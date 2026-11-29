@@ -16,6 +16,9 @@ func TestDiscordStatus(t *testing.T) {
 			t.Fatal(err)
 		}
 		d := s.Desktop
+		if d.DiscordName != "" {
+			t.Errorf("%s: discordName is %q, want empty", file, d.DiscordName)
+		}
 		if d.DiscordFirstLine != "{title}" || d.DiscordSecondLine != "{artist}" {
 			t.Errorf("%s: the lines are %q and %q", file, d.DiscordFirstLine, d.DiscordSecondLine)
 		}
@@ -24,12 +27,19 @@ func TestDiscordStatus(t *testing.T) {
 				d.DiscordCover, d.DiscordTimeLeft, d.DiscordServiceBadge, d.DiscordListenButton, d.DiscordKeepWhilePaused)
 		}
 	}
-	s, err := Decode([]byte(`{"discordFirstLine":"","discordCover":false,"discordKeepWhilePaused":true}`))
+	s, err := Decode([]byte(`{"discordName":"{title}","discordFirstLine":"","discordCover":false,"discordKeepWhilePaused":true}`))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.DiscordFirstLine != "" || s.DiscordSecondLine != "{artist}" || s.DiscordCover || !s.DiscordKeepWhilePaused {
+	if s.DiscordName != "{title}" || s.DiscordFirstLine != "" || s.DiscordSecondLine != "{artist}" || s.DiscordCover || !s.DiscordKeepWhilePaused {
 		t.Errorf("the user's choices read as %+v", s.Desktop)
+	}
+	s, err = Decode([]byte(`{"discordName":"{artist}"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.DiscordName != "{artist}" {
+		t.Errorf("discordName {artist} read as %q", s.DiscordName)
 	}
 }
 
@@ -49,10 +59,10 @@ func TestDiscordLines(t *testing.T) {
 	}
 	for _, c := range cases {
 		var s Settings
-		s.DiscordFirstLine, s.DiscordSecondLine = c.in, c.in
+		s.DiscordName, s.DiscordFirstLine, s.DiscordSecondLine = c.in, c.in, c.in
 		got := s.Clean()
-		if got.DiscordFirstLine != c.want || got.DiscordSecondLine != c.want {
-			t.Errorf("%q cleans to %q and %q, want %q", c.in, got.DiscordFirstLine, got.DiscordSecondLine, c.want)
+		if got.DiscordName != c.want || got.DiscordFirstLine != c.want || got.DiscordSecondLine != c.want {
+			t.Errorf("%q cleans to %q, %q and %q, want %q", c.in, got.DiscordName, got.DiscordFirstLine, got.DiscordSecondLine, c.want)
 		}
 	}
 }

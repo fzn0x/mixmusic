@@ -62,7 +62,7 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 		if p.client != nil {
 			p.client.Close()
 		}
-		p.client, p.appID, p.trackID, p.playing = newPresenceClient(appID), appID, "", false
+		p.client, p.appID, p.trackID, p.playing, p.warned = newPresenceClient(appID), appID, "", false, false
 	}
 	now := time.Now()
 	playing, speed, start, look := np.plays(), np.speed(), presenceStart(np, now), presenceLookOf(d)
@@ -100,6 +100,8 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 				p.warned = true
 				log.Printf("mixmusic: Discord presence: %v", err)
 			}
+		} else {
+			p.warned = false
 		}
 	}()
 }
@@ -107,13 +109,13 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 // presenceLook is what Settings › Desktop chooses that the presence shows,
 // which, once it changes, shows what plays again.
 type presenceLook struct {
-	first, second                              string
+	name, first, second                        string
 	cover, badge, timeLeft, listen, keptPaused bool
 }
 
 // presenceLookOf is what d chooses that the presence shows.
 func presenceLookOf(d settings.Desktop) presenceLook {
-	return presenceLook{d.DiscordFirstLine, d.DiscordSecondLine,
+	return presenceLook{d.DiscordName, d.DiscordFirstLine, d.DiscordSecondLine,
 		d.DiscordCover, d.DiscordServiceBadge, d.DiscordTimeLeft, d.DiscordListenButton, d.DiscordKeepWhilePaused}
 }
 

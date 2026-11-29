@@ -43,6 +43,9 @@ const (
 type Activity struct {
 	// Type is the kind of activity, Listening for music.
 	Type ActivityType
+	// Name overrides the Discord application's name on "Listening to …";
+	// empty, Discord shows the application's own name.
+	Name string
 	// Details is the activity's first line: the track's title.
 	Details string
 	// State is the activity's second line: the track's artists.
@@ -91,6 +94,7 @@ const (
 // activity is an Activity as Discord's SET_ACTIVITY command takes it.
 type activity struct {
 	Type          ActivityType  `json:"type"`
+	Name          string        `json:"name,omitempty"`
 	StatusDisplay StatusDisplay `json:"status_display_type,omitempty"`
 	Details       string        `json:"details,omitempty"`
 	State         string        `json:"state,omitempty"`
@@ -123,7 +127,7 @@ type assets struct {
 // It leaves out what is empty, an image or a URL too long for Discord,
 // which a cut would break, and the buttons past the second.
 func (a Activity) wire() *activity {
-	w := &activity{Type: a.Type, Details: fit(a.Details), State: fit(a.State)}
+	w := &activity{Type: a.Type, Name: fit(a.Name), Details: fit(a.Details), State: fit(a.State)}
 	if (a.StatusDisplay == ShowState && w.State != "") || (a.StatusDisplay == ShowDetails && w.Details != "") {
 		w.StatusDisplay = a.StatusDisplay
 	}

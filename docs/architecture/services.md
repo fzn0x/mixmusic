@@ -378,9 +378,10 @@
   (`recordingBook`), which `loves.go` sends a like's feedback by, or else
   by the MusicBrainz ID the lookup finds.
 - **`internal/discord`** shows what plays on the user's Discord profile, over
-  Discord's local pipe or socket: an activity's lines, times, picture, the
-  small image at its corner and up to two buttons, fitted to Discord's
-  limits. What the activity holds is the app's choice
+  Discord's local pipe or socket: an activity's name ("Listening to"),
+  lines, times, picture, the small image at its corner and up to two
+  buttons, fitted to Discord's limits. What the activity holds is the
+  app's choice
   (`internal/app/discordstatus.go`): `DiscordActivity` makes it of what
   plays and the settings, as a pure function that the settings page's
   preview draws too, and `presence` sends it again whenever the track, the

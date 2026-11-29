@@ -208,7 +208,7 @@ Signing in to YouTube Music, scrobbling and Discord.
 - **[Scrobble to Libre.fm](accounts.md#librefm).** Sends your listens to Libre.fm or another GNU FM server, connecting in your browser with no API account to make. *Settings › Accounts › Libre.fm* · since 0.5.12
 - **[Send likes as loves](accounts.md#lastfm).** Sends each song you like to Last.fm, ListenBrainz or Libre.fm as a love, and takes it back when you unlike. *Settings › Accounts* · since 0.5.12
 - **[Discord status](desktop.md#discord).** Shows what plays on your Discord profile, with the cover and the time left, and Listening to MixMusic in the member list. Nothing to set up. *Settings › Desktop › Show what plays on Discord* · since 0.2.0
-- **[Choose what Discord shows](desktop.md#what-your-discord-status-shows).** Chooses the two lines, the cover, a service badge, the time left, a Listen button and whether a pause keeps your Discord status, with a preview. *Settings › Desktop › Show what plays on Discord* · since 0.5.11
+- **[Choose what Discord shows](desktop.md#what-your-discord-status-shows).** Chooses what comes after "Listening to", the two lines, the cover, a service badge, the time left, a Listen button and whether a pause keeps your Discord status, with a preview. *Settings › Desktop › Show what plays on Discord* · since 0.5.11
 - **[Discord Canary and Vesktop](desktop.md#discord).** Shows what plays on Discord Canary, and on Linux on Vesktop installed with Flatpak. *Settings › Desktop › Show what plays on Discord* · since 0.3.0
 - **[Your own Discord application](desktop.md#discord).** Shows the name of a Discord application you made, in place of MixMusic's, on your profile. *Settings › Desktop › Show what plays on Discord › Discord application ID* · since 0.3.1
 

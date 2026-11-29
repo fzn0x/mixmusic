@@ -28,7 +28,7 @@ func TestDiscordStatusRows(t *testing.T) {
 	tt := testerOf(t, s, 1280, 2400)
 	show(s, tt, "/settings/desktop")
 	var above float32
-	for _, text := range []string{"Show what plays on Discord", "Discord application ID", "Preview", "First line", "Second line",
+	for _, text := range []string{"Show what plays on Discord", "Discord application ID", "Preview", "Listening to", "First line", "Second line",
 		"Cover", "Service badge", "Time left", "Listen button", "Keep while paused", "Start at login"} {
 		r, ok := tt.Find(text)
 		if !ok || r.Y <= above {
@@ -80,7 +80,7 @@ func TestDiscordStatusRows(t *testing.T) {
 	s.set.DiscordPresence = false
 	s.save()
 	tt.Frame()
-	for _, text := range []string{"Preview", "First line", "Listen button", "Keep while paused"} {
+	for _, text := range []string{"Preview", "Listening to", "First line", "Listen button", "Keep while paused"} {
 		if _, ok := tt.Find(text); ok {
 			t.Errorf("with Discord off, the settings show %q", text)
 		}
@@ -135,6 +135,69 @@ func TestDiscordStatusLines(t *testing.T) {
 	}
 }
 
+// TestDiscordStatusName types what Discord shows after "Listening to":
+// an empty template keeps MixMusic's or a custom application's name,
+// typing updates the preview header live, Enter saves it, and reset
+// clears it back to empty.
+func TestDiscordStatusName(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 2400)
+	show(s, tt, "/settings/desktop")
+	if _, ok := tt.Find("Listening to MixMusic"); !ok {
+		t.Fatalf("new install preview header: %q", tt.Texts())
+	}
+	if got := s.svc.Preferences.Get().DiscordName; got != "" {
+		t.Fatalf("new install Listening to = %q, want empty", got)
+	}
+	s.set.DiscordAppID = "123456789012345678"
+	s.save()
+	tt.Frame()
+	if _, ok := tt.Find("Listening to your application"); !ok {
+		t.Fatalf("with a custom app ID and empty Listening to, the preview header shows %q", tt.Texts())
+	}
+	click(t, s, tt, "Listening to on Discord")
+	tt.Type("{artist} · {title} {year}")
+	tt.Frame()
+	tt.Frame()
+	if _, ok := tt.Find("Listening to Artist · Song title {year}"); !ok {
+		t.Errorf("the preview header doesn't follow Listening to as it's typed: %q", tt.Texts())
+	}
+	if !tt.HasText("{year} isn't a placeholder, and shows as typed.") {
+		t.Errorf("nothing tells that {year} is no placeholder: %q", tt.Texts())
+	}
+	if got := s.svc.Preferences.Get().DiscordName; got != "" {
+		t.Errorf("Listening to was saved as it was typed: %q", got)
+	}
+	tt.Key(0, ui.KeyEnter)
+	s.drain()
+	tt.Frame()
+	if got := s.svc.Preferences.Get().DiscordName; got != "{artist} · {title} {year}" {
+		t.Errorf("Enter saved Listening to %q", got)
+	}
+	reset := ""
+	for _, text := range tt.Texts() {
+		if strings.EqualFold(text, "reset") {
+			reset = text
+		}
+	}
+	if reset == "" {
+		t.Fatalf("no reset: %q", tt.Texts())
+	}
+	click(t, s, tt, reset)
+	if got := s.svc.Preferences.Get().DiscordName; got != "" {
+		t.Errorf("reset put back %q, want empty", got)
+	}
+	if _, ok := tt.Find("Listening to your application"); !ok {
+		t.Errorf("after reset with custom app ID, the preview header shows %q", tt.Texts())
+	}
+	s.set.DiscordAppID = ""
+	s.save()
+	tt.Frame()
+	if _, ok := tt.Find("Listening to MixMusic"); !ok {
+		t.Errorf("after clearing custom app ID, the preview header shows %q", tt.Texts())
+	}
+}
+
 // TestDiscordStatusPaused previews a paused track: as Discord will show it
 // once it plays again, while the status doesn't keep it, and marked as
 // paused, without its times, while it does.
@@ -169,7 +232,8 @@ func TestDiscordStatusPaused(t *testing.T) {
 func TestDiscordStatusSearch(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 2400)
-	for q, want := range map[string]string{"placeholders": "First line", "listen button": "Listen button",
+	for q, want := range map[string]string{"listening to": "Listening to",
+		"placeholders": "First line", "listen button": "Listen button",
 		"keep while paused": "Keep while paused", "rich presence": "Service badge", "discord preview": "Preview"} {
 		show(s, tt, settingsPath("", q))
 		if _, ok := tt.Find(want); !ok {

@@ -263,11 +263,13 @@ While the Discord app runs on your computer, your Discord profile shows
 what you listen to: the title, the artists, the cover and the time left.
 Pausing clears it, and a live stream shows how long it has played. You
 can [choose what it shows](#what-your-discord-status-shows). Discord's
-member list says "Listening to MixMusic". There's nothing to set up: turn
-it off with **Show what plays on Discord** in Settings › Desktop.
+member list says "Listening to MixMusic" at first, which you can change
+to the song's title or any text. There's nothing to set up: turn it off
+with **Show what plays on Discord** in Settings › Desktop.
 
 - **Discord application ID**, under the switch, shows the name of a Discord
-  application of your own in place of MixMusic's: create one in Discord's
+  application of your own in place of MixMusic's while **Listening to** is
+  empty: create one in Discord's
   [developer portal](https://discord.com/developers/applications) and paste
   its application ID.
 - Under them, a **preview** shows your status as Discord's card does, of
@@ -288,6 +290,7 @@ left, and a pause clears it.
 
 | Row | What it does |
 |---|---|
+| Listening to | What Discord shows after "Listening to", using the same placeholders and custom text as the lines below (for example `{title}` for the song's title). Empty at first, so Discord shows the application's name (MixMusic's or your own application ID's). **reset** clears it back to the application's name. |
 | First line, Second line | What the two lines say. Type text and placeholders: `{title}`, `{artist}`, `{album}` and `{service}` (YouTube Music, Spotify or my computer), as `{artist} · {album}`. A placeholder at a line's start or end with nothing to show, as the album of a single, takes the separator beside it along. Anything else in braces shows as typed, and the row says so in red. A line holds 128 characters, as many as Discord shows; an empty one shows nothing. **reset** puts back `{title}` or `{artist}`. |
 | Cover | The track's cover, where its service has one online. A file on your computer has none Discord can read. On at first. |
 | Service badge | A small round mark at the cover's corner: a green disc for Spotify, a red square for YouTube Music, a record for a file on your computer. Without a cover, the badge takes its place. Off at first. |

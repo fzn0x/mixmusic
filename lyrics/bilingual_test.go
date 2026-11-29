@@ -248,3 +248,37 @@ Hope this helps you sing along.`
 		t.Errorf("mismatched short footer after divider should not pair as translation: %+v", lNote.Translation)
 	}
 }
+
+// TestBackingVocalsStayLyrics ensures same-language parenthesized backing vocals
+// in plain text, local files, or edits are never split off as a translation.
+func TestBackingVocalsStayLyrics(t *testing.T) {
+	text := strings.Join([]string{
+		"I've been waiting all night",
+		"(waiting all night for you)",
+		"",
+		"Standing under the lights",
+		"(standing under the lights)",
+		"",
+		"Calling out your name again",
+		"(calling out your name)",
+		"",
+		"Hoping you will hear me now",
+		"(hoping you will hear)",
+		"",
+		"Running down the empty street",
+		"(running down the street)",
+	}, "\n")
+	l, ok := FromText(text, "file")
+	if !ok {
+		t.Fatal("not read")
+	}
+	n := 0
+	for _, line := range l.Lines {
+		if strings.TrimSpace(line.Text) != "" {
+			n++
+		}
+	}
+	if n != 10 || l.Translation != nil {
+		t.Errorf("got %d sung lines (tr=%+v), want 10 and nil translation", n, l.Translation)
+	}
+}

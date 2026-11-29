@@ -27,7 +27,20 @@ func TestTrackLyricsSyncedUnsyncedAndHoldoff(t *testing.T) {
 					"lines": [
 						{"startTimeMs": "0", "words": "♪"},
 						{"startTimeMs": "13570", "words": "Look at the stars"},
-						{"startTimeMs": "16500", "words": "Look how they shine"}
+						{"startTimeMs": "16500", "words": "Look how they shine"},
+						{"startTimeMs": "20000", "words": "♪"},
+						{"startTimeMs": "30000", "words": "For you"}
+					]
+				}
+			}`))
+		case "/color-lyrics/v2/track/onlynotes":
+			w.Write([]byte(`{
+				"lyrics": {
+					"syncType": "LINE_SYNCED",
+					"language": "en",
+					"lines": [
+						{"startTimeMs": "0", "words": "♪"},
+						{"startTimeMs": "10000", "words": "♪"}
 					]
 				}
 			}`))
@@ -68,8 +81,16 @@ func TestTrackLyricsSyncedUnsyncedAndHoldoff(t *testing.T) {
 	if err != nil {
 		t.Fatalf("TrackLyrics(synced1): %v", err)
 	}
-	if !got.Synced || got.Language != "en" || len(got.Lines) != 2 || got.Lines[0].StartMs != 13570 || got.Lines[0].Words != "Look at the stars" {
+	if !got.Synced || got.Language != "en" || len(got.Lines) != 5 ||
+		got.Lines[0].StartMs != 0 || got.Lines[0].Words != "" ||
+		got.Lines[1].StartMs != 13570 || got.Lines[1].Words != "Look at the stars" ||
+		got.Lines[3].StartMs != 20000 || got.Lines[3].Words != "" ||
+		got.Lines[4].StartMs != 30000 || got.Lines[4].Words != "For you" {
 		t.Fatalf("unexpected synced lyrics: %+v", got)
+	}
+
+	if _, err := c.TrackLyrics(context.Background(), "onlynotes"); !errors.Is(err, ErrLyricsNotFound) {
+		t.Errorf("only-notes err = %v, want ErrLyricsNotFound", err)
 	}
 
 	plain, err := c.TrackLyrics(context.Background(), "plain1")

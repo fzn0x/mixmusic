@@ -23296,6 +23296,26 @@ func (msgs Messages) LyricsSearchUse() string {
 	return Catalog.Format(msgs.locale, "lyricsSearchUse", nil)
 }
 
+// LyricsSearchUseCandidate says "Show the lyrics from {source} · {candidate}"
+// in the language the app shows.
+//
+// For screen readers: the lyricsSearchUse button on a specific candidate
+// result in lyricsSearchTitle. {source} is the source's name and
+// {candidate} is the candidate's title.
+func LyricsSearchUseCandidate(source string, candidate string) string {
+	return In(i18n.Locale()).LyricsSearchUseCandidate(source, candidate)
+}
+
+// LyricsSearchUseCandidate says "Show the lyrics from {source} · {candidate}"
+// in the language of msgs.
+//
+// For screen readers: the lyricsSearchUse button on a specific candidate
+// result in lyricsSearchTitle. {source} is the source's name and
+// {candidate} is the candidate's title.
+func (msgs Messages) LyricsSearchUseCandidate(source string, candidate string) string {
+	return Catalog.Format(msgs.locale, "lyricsSearchUseCandidate", map[string]any{"source": source, "candidate": candidate})
+}
+
 // LyricsSearchUseFrom says "Show the lyrics from {source}"
 // in the language the app shows.
 //
@@ -23892,26 +23912,26 @@ func (msgs Messages) LyricsSourceYouTubeMusicSent() string {
 // in the language the app shows.
 //
 // The name of the lyrics source that reads plain lyrics from YouTube video
-// descriptions and pinned comments.
+// descriptions and top comments.
 func LyricsSourceYouTubePageName() string { return In(i18n.Locale()).LyricsSourceYouTubePageName() }
 
 // LyricsSourceYouTubePageName says "YouTube video & comments"
 // in the language of msgs.
 //
 // The name of the lyrics source that reads plain lyrics from YouTube video
-// descriptions and pinned comments.
+// descriptions and top comments.
 func (msgs Messages) LyricsSourceYouTubePageName() string {
 	return Catalog.Format(msgs.locale, "lyricsSourceYouTubePageName", nil)
 }
 
-// LyricsSourceYouTubePageSent says "Plain lyrics from matching YouTube video descriptions and pinned creator comments. Gets the video ID, or the title an…"
+// LyricsSourceYouTubePageSent says "Plain lyrics from the video's description and top comments. Gets the video ID, signed out, or the title and first art…"
 // in the language the app shows.
 //
 // Under YouTube video & comments in Settings › Playback › Lyrics
 // sources: describes what the source provides and sends.
 func LyricsSourceYouTubePageSent() string { return In(i18n.Locale()).LyricsSourceYouTubePageSent() }
 
-// LyricsSourceYouTubePageSent says "Plain lyrics from matching YouTube video descriptions and pinned creator comments. Gets the video ID, or the title an…"
+// LyricsSourceYouTubePageSent says "Plain lyrics from the video's description and top comments. Gets the video ID, signed out, or the title and first art…"
 // in the language of msgs.
 //
 // Under YouTube video & comments in Settings › Playback › Lyrics
@@ -24455,7 +24475,7 @@ func (msgs Messages) LyricsTranslate() string {
 // LyricsTranslateAbove says "above"
 // in the language the app shows.
 //
-// Segmented option next to the embedded translation switch: shows each
+// Segmented option beside the Translate switch above the lyrics: shows each
 // translated line above the original line. Lowercase, as the segmented
 // labels there.
 func LyricsTranslateAbove() string { return In(i18n.Locale()).LyricsTranslateAbove() }
@@ -24463,7 +24483,7 @@ func LyricsTranslateAbove() string { return In(i18n.Locale()).LyricsTranslateAbo
 // LyricsTranslateAbove says "above"
 // in the language of msgs.
 //
-// Segmented option next to the embedded translation switch: shows each
+// Segmented option beside the Translate switch above the lyrics: shows each
 // translated line above the original line. Lowercase, as the segmented
 // labels there.
 func (msgs Messages) LyricsTranslateAbove() string {
@@ -24489,15 +24509,17 @@ func (msgs Messages) LyricsTranslateEmbeddedTip() string {
 // LyricsTranslateHow says "Show translation"
 // in the language the app shows.
 //
-// In Settings › Playback › Lyrics and accessible label: chooses whether
-// embedded translations appear under, above, or instead of original lines.
+// Accessible label for the segmented control beside the Translate switch
+// above the lyrics, choosing whether translations appear under, above, or
+// instead of the original lines.
 func LyricsTranslateHow() string { return In(i18n.Locale()).LyricsTranslateHow() }
 
 // LyricsTranslateHow says "Show translation"
 // in the language of msgs.
 //
-// In Settings › Playback › Lyrics and accessible label: chooses whether
-// embedded translations appear under, above, or instead of original lines.
+// Accessible label for the segmented control beside the Translate switch
+// above the lyrics, choosing whether translations appear under, above, or
+// instead of the original lines.
 func (msgs Messages) LyricsTranslateHow() string {
 	return Catalog.Format(msgs.locale, "lyricsTranslateHow", nil)
 }
@@ -24515,7 +24537,7 @@ func (msgs Messages) LyricsTranslateLyrics() string {
 // LyricsTranslateOnly says "only"
 // in the language the app shows.
 //
-// Segmented option next to the embedded translation switch: replaces
+// Segmented option beside the Translate switch above the lyrics: replaces
 // original lines with the translation. Lowercase, as the segmented labels
 // there.
 func LyricsTranslateOnly() string { return In(i18n.Locale()).LyricsTranslateOnly() }
@@ -24523,7 +24545,7 @@ func LyricsTranslateOnly() string { return In(i18n.Locale()).LyricsTranslateOnly
 // LyricsTranslateOnly says "only"
 // in the language of msgs.
 //
-// Segmented option next to the embedded translation switch: replaces
+// Segmented option beside the Translate switch above the lyrics: replaces
 // original lines with the translation. Lowercase, as the segmented labels
 // there.
 func (msgs Messages) LyricsTranslateOnly() string {
@@ -24543,7 +24565,7 @@ func (msgs Messages) LyricsTranslateTip() string {
 // LyricsTranslateUnder says "under"
 // in the language the app shows.
 //
-// Segmented option next to the embedded translation switch: shows each
+// Segmented option beside the Translate switch above the lyrics: shows each
 // translated line under the original line. Lowercase, as the segmented
 // labels there.
 func LyricsTranslateUnder() string { return In(i18n.Locale()).LyricsTranslateUnder() }
@@ -24551,7 +24573,7 @@ func LyricsTranslateUnder() string { return In(i18n.Locale()).LyricsTranslateUnd
 // LyricsTranslateUnder says "under"
 // in the language of msgs.
 //
-// Segmented option next to the embedded translation switch: shows each
+// Segmented option beside the Translate switch above the lyrics: shows each
 // translated line under the original line. Lowercase, as the segmented
 // labels there.
 func (msgs Messages) LyricsTranslateUnder() string {
@@ -24602,6 +24624,70 @@ func LyricsVideoNotSynced() string { return In(i18n.Locale()).LyricsVideoNotSync
 // keep time with.
 func (msgs Messages) LyricsVideoNotSynced() string {
 	return Catalog.Format(msgs.locale, "lyricsVideoNotSynced", nil)
+}
+
+// LyricsYouTubeComment says "Comment"
+// in the language the app shows.
+//
+// In lyricsSearchTitle: label on a YouTube video & comments candidate
+// extracted from a top viewer comment.
+func LyricsYouTubeComment() string { return In(i18n.Locale()).LyricsYouTubeComment() }
+
+// LyricsYouTubeComment says "Comment"
+// in the language of msgs.
+//
+// In lyricsSearchTitle: label on a YouTube video & comments candidate
+// extracted from a top viewer comment.
+func (msgs Messages) LyricsYouTubeComment() string {
+	return Catalog.Format(msgs.locale, "lyricsYouTubeComment", nil)
+}
+
+// LyricsYouTubeCreatorComment says "Creator comment"
+// in the language the app shows.
+//
+// In lyricsSearchTitle: label on a YouTube video & comments candidate
+// extracted from a comment by the video's uploader.
+func LyricsYouTubeCreatorComment() string { return In(i18n.Locale()).LyricsYouTubeCreatorComment() }
+
+// LyricsYouTubeCreatorComment says "Creator comment"
+// in the language of msgs.
+//
+// In lyricsSearchTitle: label on a YouTube video & comments candidate
+// extracted from a comment by the video's uploader.
+func (msgs Messages) LyricsYouTubeCreatorComment() string {
+	return Catalog.Format(msgs.locale, "lyricsYouTubeCreatorComment", nil)
+}
+
+// LyricsYouTubeDescription says "Description"
+// in the language the app shows.
+//
+// In lyricsSearchTitle: label on a YouTube video & comments candidate
+// extracted from a YouTube video's description.
+func LyricsYouTubeDescription() string { return In(i18n.Locale()).LyricsYouTubeDescription() }
+
+// LyricsYouTubeDescription says "Description"
+// in the language of msgs.
+//
+// In lyricsSearchTitle: label on a YouTube video & comments candidate
+// extracted from a YouTube video's description.
+func (msgs Messages) LyricsYouTubeDescription() string {
+	return Catalog.Format(msgs.locale, "lyricsYouTubeDescription", nil)
+}
+
+// LyricsYouTubePinnedComment says "Pinned comment"
+// in the language the app shows.
+//
+// In lyricsSearchTitle: label on a YouTube video & comments candidate
+// extracted from a pinned YouTube comment.
+func LyricsYouTubePinnedComment() string { return In(i18n.Locale()).LyricsYouTubePinnedComment() }
+
+// LyricsYouTubePinnedComment says "Pinned comment"
+// in the language of msgs.
+//
+// In lyricsSearchTitle: label on a YouTube video & comments candidate
+// extracted from a pinned YouTube comment.
+func (msgs Messages) LyricsYouTubePinnedComment() string {
+	return Catalog.Format(msgs.locale, "lyricsYouTubePinnedComment", nil)
 }
 
 // MarketplaceAsksForList says "asks for {permissions}"

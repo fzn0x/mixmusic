@@ -412,9 +412,29 @@ func TestLyricsSearchMultipleCandidatesAndFilter(t *testing.T) {
 	until(t, s, tt, "lazy preview text", func() bool { return tt.HasText("QQ Lazy Preview") })
 
 	// Pick the lazy-previewed QQ Music candidate.
-	pressButton(t, s, tt, "Show the lyrics from QQ Music — Midnight City Acoustic")
+	pressButton(t, s, tt, "Show the lyrics from QQ Music · Midnight City Acoustic")
 	waitText(t, s, tt, "QQ Lazy Preview")
 	if v.open {
 		t.Error("search dialog stayed open after picking candidate")
+	}
+}
+
+func TestLyricsPickedNameTranslatesBuiltInSources(t *testing.T) {
+	usePseudoLocale(t)
+	s := newTestShell(t)
+	tt := testerOf(t, s, 800, 600)
+	tt.SetLocale("en-XA")
+	xa := locales.In("en-XA")
+	for _, tc := range []struct {
+		source string
+		want   string
+	}{
+		{app.CaptionsSource, xa.LyricsSourceAutomaticFrom(xa.LyricsSourceCaptionsName())},
+		{app.YouTubePageSource, xa.LyricsSourceAutomaticFrom(xa.LyricsSourceYouTubePageName())},
+	} {
+		got := lyricsPickedName(app.LyricsChoices{}, &lyrics.Lyrics{Source: tc.source})
+		if got != tc.want {
+			t.Errorf("lyricsPickedName(%q) = %q, want %q", tc.source, got, tc.want)
+		}
 	}
 }

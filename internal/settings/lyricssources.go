@@ -21,7 +21,7 @@ const (
 	// LyricsCaptions is the captions of the video that plays, on YouTube.
 	LyricsCaptions = "captions"
 	// LyricsYouTubePage is plain lyrics found in YouTube video
-	// descriptions and pinned creator comments.
+	// descriptions and top comments.
 	LyricsYouTubePage = "youtubepage"
 )
 

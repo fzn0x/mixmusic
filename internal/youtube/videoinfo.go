@@ -7,8 +7,9 @@ import (
 	"time"
 )
 
-// VideoComment holds one YouTube video comment's author, provenance, and text.
+// VideoComment holds one YouTube video comment's stable key, author, provenance, and text.
 type VideoComment struct {
+	Key       string
 	Author    string
 	Text      string
 	IsCreator bool
@@ -145,6 +146,7 @@ func parseVideoComments(n node) []VideoComment {
 				if text != "" {
 					key := cp.get("key").str()
 					comments = append(comments, VideoComment{
+						Key:       key,
 						Author:    cp.get("author", "displayName").str(),
 						Text:      text,
 						IsCreator: cp.get("author", "isCreator").boolean(),

@@ -131,10 +131,21 @@ func (c *Client) fetchTrackLyrics(ctx context.Context, trackID string, forceRefr
 
 	synced := payload.Lyrics.SyncType == "LINE_SYNCED" || payload.Lyrics.SyncType == "SYLLABLE_SYNCED"
 	lines := make([]LyricLine, 0, len(payload.Lyrics.Lines))
+	hasWords := false
 	for _, raw := range payload.Lyrics.Lines {
 		words := strings.TrimSpace(raw.Words)
-		if words == "" || words == "♪" {
-			continue
+		if words == "♪" || words == "♫" {
+			words = ""
+		}
+		if words == "" {
+			// In synced lyrics keep empty / "♪" lines as timed breaks so the
+			// preceding line does not stay highlighted through instrumental
+			// interludes, matching LRCLIB's empty synced lines.
+			if !synced {
+				continue
+			}
+		} else {
+			hasWords = true
 		}
 		var ms int
 		if synced && raw.StartTimeMs != "" {
@@ -144,7 +155,7 @@ func (c *Client) fetchTrackLyrics(ctx context.Context, trackID string, forceRefr
 		}
 		lines = append(lines, LyricLine{StartMs: ms, Words: words})
 	}
-	if len(lines) == 0 {
+	if !hasWords {
 		return TrackLyrics{}, false, ErrLyricsNotFound
 	}
 	return TrackLyrics{

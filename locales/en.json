@@ -7397,6 +7397,20 @@
   "@lyricsSearchUse": {
     "description": "In lyricsSearchTitle, the button on a result: shows these lyrics for the track that plays, and keeps the source, title and artist for it. Lowercase, as the labels of buttons are."
   },
+  "lyricsSearchUseCandidate": "Show the lyrics from {source} · {candidate}",
+  "@lyricsSearchUseCandidate": {
+    "description": "For screen readers: the lyricsSearchUse button on a specific candidate result in lyricsSearchTitle. {source} is the source's name and {candidate} is the candidate's title.",
+    "placeholders": {
+      "source": {
+        "type": "String",
+        "example": "LRCLIB"
+      },
+      "candidate": {
+        "type": "String",
+        "example": "Yellow (Live)"
+      }
+    }
+  },
   "lyricsSearchUseFrom": "Show the lyrics from {source}",
   "@lyricsSearchUseFrom": {
     "description": "For screen readers: the lyricsSearchUse button on a result of lyricsSearchTitle. {source} is the source's name.",
@@ -7613,9 +7627,9 @@
   "lyricsSourceYouTubeMusicSent": "Gets the video ID of the track, or of its recording there.",
   "lyricsSourceYouTubePageName": "YouTube video & comments",
   "@lyricsSourceYouTubePageName": {
-    "description": "The name of the lyrics source that reads plain lyrics from YouTube video descriptions and pinned comments."
+    "description": "The name of the lyrics source that reads plain lyrics from YouTube video descriptions and top comments."
   },
-  "lyricsSourceYouTubePageSent": "Plain lyrics from matching YouTube video descriptions and pinned creator comments. Gets the video ID, or the title and first artist, signed out.",
+  "lyricsSourceYouTubePageSent": "Plain lyrics from the video's description and top comments. Gets the video ID, signed out, or the title and first artist when you search.",
   "@lyricsSourceYouTubePageSent": {
     "description": "Under YouTube video & comments in Settings › Playback › Lyrics sources: describes what the source provides and sends."
   },
@@ -7751,7 +7765,7 @@
   "lyricsTranslate": "translate",
   "lyricsTranslateAbove": "above",
   "@lyricsTranslateAbove": {
-    "description": "Segmented option next to the embedded translation switch: shows each translated line above the original line. Lowercase, as the segmented labels there."
+    "description": "Segmented option beside the Translate switch above the lyrics: shows each translated line above the original line. Lowercase, as the segmented labels there."
   },
   "lyricsTranslateEmbeddedTip": "Shows the translation included with these lyrics, under or above each line, or on its own.",
   "@lyricsTranslateEmbeddedTip": {
@@ -7759,17 +7773,17 @@
   },
   "lyricsTranslateHow": "Show translation",
   "@lyricsTranslateHow": {
-    "description": "In Settings › Playback › Lyrics and accessible label: chooses whether embedded translations appear under, above, or instead of original lines."
+    "description": "Accessible label for the segmented control beside the Translate switch above the lyrics, choosing whether translations appear under, above, or instead of the original lines."
   },
   "lyricsTranslateLyrics": "Translate lyrics",
   "lyricsTranslateOnly": "only",
   "@lyricsTranslateOnly": {
-    "description": "Segmented option next to the embedded translation switch: replaces original lines with the translation. Lowercase, as the segmented labels there."
+    "description": "Segmented option beside the Translate switch above the lyrics: replaces original lines with the translation. Lowercase, as the segmented labels there."
   },
   "lyricsTranslateTip": "Shows each line's translation under it. While it's on, the lyrics of the track playing and its video ID go to Unison, which has Google translate them.",
   "lyricsTranslateUnder": "under",
   "@lyricsTranslateUnder": {
-    "description": "Segmented option next to the embedded translation switch: shows each translated line under the original line. Lowercase, as the segmented labels there."
+    "description": "Segmented option beside the Translate switch above the lyrics: shows each translated line under the original line. Lowercase, as the segmented labels there."
   },
   "lyricsTranslationFailed": "Translation isn't available right now.",
   "lyricsTranslationWaiting": "Translation is on its way…",
@@ -7777,6 +7791,22 @@
   "lyricsVideoNotSynced": "Not synced: the song's synced lyrics don't match this video.",
   "@lyricsVideoNotSynced": {
     "description": "Above the lyrics of a music video, which its song's synced lyrics don't keep time with."
+  },
+  "lyricsYouTubeComment": "Comment",
+  "@lyricsYouTubeComment": {
+    "description": "In lyricsSearchTitle: label on a YouTube video & comments candidate extracted from a top viewer comment."
+  },
+  "lyricsYouTubeCreatorComment": "Creator comment",
+  "@lyricsYouTubeCreatorComment": {
+    "description": "In lyricsSearchTitle: label on a YouTube video & comments candidate extracted from a comment by the video's uploader."
+  },
+  "lyricsYouTubeDescription": "Description",
+  "@lyricsYouTubeDescription": {
+    "description": "In lyricsSearchTitle: label on a YouTube video & comments candidate extracted from a YouTube video's description."
+  },
+  "lyricsYouTubePinnedComment": "Pinned comment",
+  "@lyricsYouTubePinnedComment": {
+    "description": "In lyricsSearchTitle: label on a YouTube video & comments candidate extracted from a pinned YouTube comment."
   },
   "marketplaceAsksForList": "asks for {permissions}",
   "@marketplaceAsksForList": {

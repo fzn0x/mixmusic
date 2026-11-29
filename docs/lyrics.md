@@ -37,7 +37,7 @@ MixMusic asks the sources one at a time, in this order unless you [change it](#c
 6. **QQ Music,** synced lyrics and embedded translations by the track's title and first artist. While it's out of reach, MixMusic goes on after a wait of 3 seconds at most.
 7. **YouTube Music:** its own lyrics, as plain text.
 8. **YouTube captions:** the timed captions of the video that plays, for live versions and uploads no lyrics service has. Captions YouTube makes from speech are left out. A Spotify track takes those of its recording on YouTube Music only when the two are as long, give or take 3 seconds, and a file on your computer never asks. MixMusic waits 3 seconds at most for them.
-9. **YouTube video & comments:** plain lyrics extracted from the video description or pinned creator comment of the video (or matching official and lyric uploads found on YouTube, signed out), waiting 5 seconds at most.
+9. **YouTube video & comments:** plain lyrics extracted from the description or top comments of the track's video on YouTube, signed out, waiting 5 seconds at most. Search by title and artist also searches YouTube for up to 3 matching uploads and reads their descriptions and top comments.
 
 Synced lyrics beat plain ones, whichever source has them. Of two sources with plain lyrics, the longer lyrics win, and the source higher in the list wins otherwise. Lyrics of one timed line count as plain.
 
@@ -84,7 +84,7 @@ When the lyrics are wrong, belong to another version of the song, or are plain w
 - **Automatic,** first in the menu, goes back to MixMusic's own choice.
 - **The mini player, the notch player, shared cards, translation and romanization** follow the pick.
 
-**Search by title and artist…,** in the same menu, opens a dialog with the track's title and artist, which you can change, and asks every source that is on for them at once. Providers that return multiple results (such as lrc.red, LRCLIB and QQ Music) show a scrollable list of all matching versions with their title, artist, album and length. Filter pills at the top let you view all results or focus on a single provider, **preview** loads or expands lines before choosing, and **show these** picks that exact version and keeps it for the track. Spotify, YouTube Music and YouTube captions look up the track that plays, not a typed title.
+**Search by title and artist…,** in the same menu, opens a dialog with the track's title and artist, which you can change, and asks every source that is on for them at once. Providers that return multiple results (such as lrc.red, LRCLIB, QQ Music and YouTube video & comments) show a scrollable list of all matching versions with their title, artist, album and length. Filter pills at the top let you view all results or focus on a single provider, **preview** loads or expands lines before choosing, and **show these** picks that exact version and keeps it for the track. Spotify, YouTube Music and YouTube captions look up the track that plays, not a typed title.
 
 **Edit lyrics…,** in the same menu, opens the lyrics shown as text, with their times as LRC has them: `[01:02.50]` before a line, and `<01:02.50>` before a word timed word by word. Correct a word or a line, and Save keeps your edit for the track, with the credit of the lyrics it started from. It shows before a file's lyrics and every source, and nothing is sent for it, until you pick another source or Automatic. An edit with no times shows as plain lyrics.
 
@@ -162,8 +162,9 @@ The styles use the faces MixMusic brings, so they look the same on every compute
 
 Lyrics in another language can show their translation: turn on Translate above them, in the panel or on the now playing page. Each line then shows its translation under it, smaller, moving with it in synced lyrics.
 
-- **When the switch shows:** for lyrics in another language than the one they translate to, or when the lyrics themselves already carry an embedded translation (such as bilingual TTML, LRC, or YouTube video descriptions and comments). That's your system's language by default; "Translate lyrics to", in [Settings › Playback](settings.md#playback) › Lyrics, chooses another, among 47.
-- **Placement:** when lyrics carry an embedded translation and Translate is on, choose **under** (each translated line under the original), **above** (above the original), or **only** (in place of the original). Embedded translations stay on your computer and send nothing to Unison.
+- **When the switch shows:** for lyrics in another language than the one they translate to, or when the lyrics themselves already carry an embedded translation (such as QQ Music, bilingual TTML or LRC, YouTube video descriptions and top comments, or an edit). That's your system's language by default; "Translate lyrics to", in [Settings › Playback](settings.md#playback) › Lyrics, chooses another, among 47.
+- **Embedded translations:** when the lyrics carry an embedded translation into your target language, it shows at once without sending anything to Unison. Turning Translate off hides it for that track until MixMusic restarts.
+- **Placement:** while Translate is on (for Unison's translations or embedded ones), choose **under** (each translated line under the original), **above** (above the original), or **only** (in place of the original). The choice is remembered for every song.
 - **It's remembered** for the next song in the same language: turned on for Korean lyrics, it stays on for Korean lyrics.
 - **What is sent:** while Translate is on, the lyrics of the track playing and its video ID go to Unison, which has Google translate them. Nothing is sent while it's off, as it is by default. [Your data and privacy](data-and-privacy.md#what-each-feature-sends-where) lists what every feature sends.
 - **Once per song:** each translation is kept on disk, by track and language, so a song is translated once.

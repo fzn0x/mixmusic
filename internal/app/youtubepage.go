@@ -2,7 +2,8 @@ package app
 
 import (
 	"context"
-	"fmt"
+	"crypto/sha256"
+	"encoding/hex"
 	"regexp"
 	"slices"
 	"strings"
@@ -11,11 +12,12 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/youtube"
+	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
 // YouTubePageSource names lyrics extracted from YouTube video descriptions
-// and creator/pinned comments.
+// and top comments.
 const YouTubePageSource = "YouTube video & comments"
 
 const (
@@ -24,9 +26,15 @@ const (
 	maxVideoDuration = 15 * time.Minute
 )
 
-// youtubePageLyrics returns the highest-scoring plain lyric extract from a
-// track's YouTube video or matching YouTube uploads.
+// youtubePageLyrics returns the highest-scoring plain lyric extract from the
+// track's own YouTube video description or top comments. Automatic lookup
+// reads only the track's own video to avoid firing anonymous YouTube searches
+// on every track without synced lyrics; searching other uploads happens only
+// in Search by title and artist.
 func (c *Catalog) youtubePageLyrics(ctx context.Context, track media.Track, q lyrics.Query) (lyrics.Lyrics, error) {
+	if c.a.youtube == nil || strings.TrimSpace(q.VideoID) == "" {
+		return lyrics.Lyrics{}, errNotAsked
+	}
 	cands, err := c.searchYouTubePage(ctx, track, q, false)
 	if err != nil || len(cands) == 0 {
 		if err == nil {
@@ -38,19 +46,19 @@ func (c *Catalog) youtubePageLyrics(ctx context.Context, track media.Track, q ly
 }
 
 // youtubePageSearch returns all distinct plain lyric candidates found in
-// matching YouTube video descriptions and comments.
+// matching YouTube video descriptions and top comments.
 func (c *Catalog) youtubePageSearch(ctx context.Context, track media.Track, q lyrics.Query) ([]lyrics.Candidate, error) {
 	return c.searchYouTubePage(ctx, track, q, true)
 }
 
 // youtubePageByID fetches a specific candidate ("<videoID>:desc" or
-// "<videoID>:comment:<index>") from a YouTube video page.
+// "<videoID>:comment:<key>") from a YouTube video page.
 func (c *Catalog) youtubePageByID(ctx context.Context, track media.Track, q lyrics.Query, id string) (lyrics.Lyrics, error) {
 	if c.a.youtube == nil {
 		return lyrics.Lyrics{}, errNotAsked
 	}
 	videoID, rest, ok := strings.Cut(id, ":")
-	if !ok || videoID == "" {
+	if !ok || videoID == "" || (rest != "desc" && !strings.HasPrefix(rest, "comment:")) {
 		return lyrics.Lyrics{}, lyrics.ErrNotFound
 	}
 	if cached, hit := c.youtubePageCached(track, q); hit {
@@ -69,18 +77,6 @@ func (c *Catalog) youtubePageByID(ctx context.Context, track media.Track, q lyri
 	for _, sc := range c.extractYouTubePage(info, 0) {
 		if sc.cand.ID == id {
 			return sc.cand.Lyrics, nil
-		}
-	}
-	// If the ID wasn't found directly, fall back to a full search in case
-	// ordering changed.
-	_ = rest
-	cands, err := c.youtubePageSearch(ctx, track, q)
-	if err != nil {
-		return lyrics.Lyrics{}, err
-	}
-	for _, cand := range cands {
-		if cand.ID == id {
-			return cand.Lyrics, nil
 		}
 	}
 	return lyrics.Lyrics{}, lyrics.ErrNotFound
@@ -103,8 +99,8 @@ type ytPageScored struct {
 	norm  string
 }
 
-func (c *Catalog) searchYouTubePage(ctx context.Context, track media.Track, q lyrics.Query, alwaysSearchWeb bool) ([]lyrics.Candidate, error) {
-	if c.a.youtube == nil || strings.TrimSpace(q.Title) == "" {
+func (c *Catalog) searchYouTubePage(ctx context.Context, track media.Track, q lyrics.Query, searchWeb bool) ([]lyrics.Candidate, error) {
+	if c.a.youtube == nil || (searchWeb && strings.TrimSpace(q.Title) == "") || (!searchWeb && strings.TrimSpace(q.VideoID) == "") {
 		return nil, errNotAsked
 	}
 	fetchCtx, fetchCancel := context.WithTimeout(ctx, youtubePageWait)
@@ -122,41 +118,38 @@ func (c *Catalog) searchYouTubePage(ctx context.Context, track media.Track, q ly
 			directErr = err
 		} else {
 			infos = append(infos, info)
-			if !alwaysSearchWeb && !lyrics.IsAutoTopicDescription(info.Description) {
-				if extracted := c.extractYouTubePage(info, 25); len(extracted) > 0 {
-					return finalizeYouTubePage(extracted), nil
-				}
-			}
 		}
 	}
 
-	// 2. Search YouTube for the official upload or lyric videos (essential when
-	// playing an auto-generated Topic track or Spotify track). Skip web search
-	// for DJ sets / long mixes (>15m) where unrelated track results mislead.
-	query := strings.TrimSpace(q.Artist + " " + q.Title)
+	// 2. When explicitly searching by title and artist, also search YouTube
+	// for official uploads or lyric videos (up to maxYouTubeVideos). Skip web
+	// search for DJ sets / long mixes (>15m) where unrelated results mislead.
 	var webErr error
-	if query != "" && (q.Duration == 0 || q.Duration <= maxVideoDuration) {
-		res, err := c.a.youtube.SearchWeb(fetchCtx, query)
-		if err != nil {
-			webErr = err
-		} else {
-			top := rankYouTubePageVideos(res.Videos, q, seenVID)
-			extra := make([]youtube.VideoLyricsContext, len(top))
-			extraOK := make([]bool, len(top))
-			var wg sync.WaitGroup
-			for i, item := range top {
-				wg.Go(func() {
-					info, err := c.a.youtube.VideoLyricsContext(fetchCtx, item.vid)
-					if err == nil {
-						extra[i] = info
-						extraOK[i] = true
+	if searchWeb {
+		query := strings.TrimSpace(q.Artist + " " + q.Title)
+		if query != "" && (q.Duration == 0 || q.Duration <= maxVideoDuration) {
+			res, err := c.a.youtube.SearchWeb(fetchCtx, query)
+			if err != nil {
+				webErr = err
+			} else {
+				top := rankYouTubePageVideos(res.Videos, q, seenVID)
+				extra := make([]youtube.VideoLyricsContext, len(top))
+				extraOK := make([]bool, len(top))
+				var wg sync.WaitGroup
+				for i, item := range top {
+					wg.Go(func() {
+						info, err := c.a.youtube.VideoLyricsContext(fetchCtx, item.vid)
+						if err == nil {
+							extra[i] = info
+							extraOK[i] = true
+						}
+					})
+				}
+				wg.Wait()
+				for i, ok := range extraOK {
+					if ok {
+						infos = append(infos, extra[i])
 					}
-				})
-			}
-			wg.Wait()
-			for i, ok := range extraOK {
-				if ok {
-					infos = append(infos, extra[i])
 				}
 			}
 		}
@@ -269,23 +262,22 @@ func rankYouTubePageVideos(videos []media.Track, q lyrics.Query, seen map[string
 func (c *Catalog) extractYouTubePage(info youtube.VideoLyricsContext, bonus int) []ytPageScored {
 	var out []ytPageScored
 	watchURL := "https://www.youtube.com/watch?v=" + info.VideoID
-	for i, cm := range info.Comments {
+	for _, cm := range info.Comments {
 		text, sc, ok := lyrics.ExtractFromComment(cm.Text, cm.IsCreator, cm.IsPinned)
 		if !ok {
 			continue
 		}
-		kind := "Comment"
+		kind := locales.LyricsYouTubeComment()
 		switch {
-		case cm.IsPinned && cm.IsCreator:
-			kind = "Pinned comment"
 		case cm.IsPinned:
-			kind = "Pinned comment"
+			kind = locales.LyricsYouTubePinnedComment()
 		case cm.IsCreator:
-			kind = "Creator comment"
+			kind = locales.LyricsYouTubeCreatorComment()
 		}
-		label := kind
-		if cm.Author != "" {
-			label = fmt.Sprintf("%s · %s", kind, cm.Author)
+		commentID := strings.TrimSpace(cm.Key)
+		if commentID == "" {
+			sum := sha256.Sum256([]byte(cm.Author + "\x00" + cm.Text))
+			commentID = hex.EncodeToString(sum[:8])
 		}
 		ly := lyrics.PlainBilingual(text, YouTubePageSource)
 		ly.SourceURL = watchURL
@@ -294,9 +286,10 @@ func (c *Catalog) extractYouTubePage(info youtube.VideoLyricsContext, bonus int)
 		}
 		out = append(out, ytPageScored{
 			cand: lyrics.Candidate{
-				ID:       fmt.Sprintf("%s:comment:%d", info.VideoID, i),
+				ID:       info.VideoID + ":comment:" + commentID,
 				Title:    info.Title,
-				Artist:   label,
+				Artist:   kind,
+				Album:    cm.Author,
 				Duration: info.Duration,
 				Lyrics:   ly,
 				Loaded:   true,
@@ -307,10 +300,6 @@ func (c *Catalog) extractYouTubePage(info youtube.VideoLyricsContext, bonus int)
 		})
 	}
 	if text, sc, ok := lyrics.ExtractFromDescription(info.Description); ok {
-		label := "Description"
-		if info.Author != "" {
-			label = fmt.Sprintf("Description · %s", info.Author)
-		}
 		ly := lyrics.PlainBilingual(text, YouTubePageSource)
 		ly.SourceURL = watchURL
 		if info.Author != "" {
@@ -320,7 +309,8 @@ func (c *Catalog) extractYouTubePage(info youtube.VideoLyricsContext, bonus int)
 			cand: lyrics.Candidate{
 				ID:       info.VideoID + ":desc",
 				Title:    info.Title,
-				Artist:   label,
+				Artist:   locales.LyricsYouTubeDescription(),
+				Album:    info.Author,
 				Duration: info.Duration,
 				Lyrics:   ly,
 				Loaded:   true,

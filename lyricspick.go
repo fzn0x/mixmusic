@@ -184,7 +184,7 @@ func lyricsPickedName(ch app.LyricsChoices, ly *lyrics.Lyrics) string {
 			}
 		}
 		if ly != nil && ly.Source != "" {
-			return locales.LyricsSourceAutomaticFrom(ly.Source)
+			return locales.LyricsSourceAutomaticFrom(lyricsSourceName(ly.Source))
 		}
 		return locales.LyricsSourceAutomatic()
 	case ch.Picked.Edited != nil:
@@ -557,12 +557,12 @@ func (s *shell) lyricsFoundRow(c *ui.Context, idx int, f app.LyricsChoice) {
 							v.expanded[candKey] = !expanded
 						}
 					}
-					useTarget := lyricsChoiceName(f)
+					useLabel := locales.LyricsSearchUseFrom(lyricsChoiceName(f))
 					if f.TrackTitle != "" {
-						useTarget += " — " + f.TrackTitle
+						useLabel = locales.LyricsSearchUseCandidate(lyricsChoiceName(f), f.TrackTitle)
 					}
 					use := s.dialogButton(c, fmt.Sprintf("lyrics-found-use-%d", idx), locales.LyricsSearchUse(), false).
-						Label(locales.LyricsSearchUseFrom(useTarget))
+						Label(useLabel)
 					if use.Clicked() {
 						v.open = false
 						if loaded {

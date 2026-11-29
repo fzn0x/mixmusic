@@ -775,14 +775,18 @@ func buildInterleavedPairResult(aList, bList []string, breaks []bool) (Bilingual
 	scriptAlt := max(nonLatinA, nonLatinB)*100 >= n*80
 	parenAlt := parenB*100 >= n*80
 	aLang := detectLanguage(linesFromStrings(aList))
-	bLang := detectLanguage(linesFromStrings(bList))
-	langAlt := aLang != "" && bLang != "" && aLang != bLang && blocksDistinctLanguages(aList, bList)
-	if !scriptAlt && !parenAlt && !langAlt {
-		return BilingualResult{}, false
+	bForLang := bList
+	if parenAlt {
+		bForLang = make([]string, n)
+		for i, s := range bList {
+			bForLang[i] = unwrapParenthetical(s)
+		}
 	}
-	if nonLatinB > nonLatinA && aLang != "" && bLang != aLang {
-		// Unusual Translation-then-Original layout? Keep A first unless B is clearly non-Latin and A is target English.
-		_ = bLang
+	bLang := detectLanguage(linesFromStrings(bForLang))
+	distinctLangs := aLang != "" && bLang != "" && aLang != bLang
+	langAlt := distinctLangs && blocksDistinctLanguages(aList, bForLang)
+	if !scriptAlt && !(parenAlt && distinctLangs) && !langAlt {
+		return BilingualResult{}, false
 	}
 
 	var lines []Line
@@ -798,9 +802,6 @@ func buildInterleavedPairResult(aList, bList []string, breaks []bool) (Bilingual
 			bText = unwrapParenthetical(bText)
 		}
 		trLines = append(trLines, TranslatedLine{Text: bText})
-	}
-	if bLang == aLang {
-		bLang = detectLanguage(linesFromStrings(bList))
 	}
 	return BilingualResult{
 		Lines:    lines,

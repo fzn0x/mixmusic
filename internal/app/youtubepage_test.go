@@ -3,9 +3,11 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -15,9 +17,11 @@ import (
 )
 
 func TestYouTubePageLookupFromPinnedCommentAndDescription(t *testing.T) {
+	var searchCalls atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/youtubei/v1/search":
+			searchCalls.Add(1)
 			w.Write([]byte(`{"contents":{"twoColumnSearchResultsRenderer":{"primaryContents":{"sectionListRenderer":{"contents":[{"itemSectionRenderer":{"contents":[
 				{"videoRenderer":{"videoId":"ytOfficial","title":{"runs":[{"text":"guardin - nikon"}]},"ownerText":{"runs":[{"text":"guardin"}]},"lengthText":{"simpleText":"2:28"}}},
 				{"videoRenderer":{"videoId":"ytLyricVid","title":{"runs":[{"text":"guardin - nikon (Lyrics)"}]},"ownerText":{"runs":[{"text":"Static"}]},"lengthText":{"simpleText":"2:27"}}}
@@ -79,24 +83,119 @@ func TestYouTubePageLookupFromPinnedCommentAndDescription(t *testing.T) {
 	}
 	withSources(t, ls, false, srcs...)
 
-	track := media.Track{
+	// Automatic lookup reads only the track's own video and never searches YouTube.
+	topicTrack := media.Track{
 		ID: "yt:ytTopic", Source: media.SourceYouTube, Title: "nikon",
 		Artists: []media.Ref{{Name: "guardin"}}, DurationMs: 146000,
 	}
-	l, err := ls.c.Lyrics(context.Background(), track)
+	if _, err := ls.c.Lyrics(context.Background(), topicTrack); !errors.Is(err, lyrics.ErrNotFound) {
+		t.Fatalf("topic automatic Lyrics err = %v, want ErrNotFound", err)
+	}
+	if n := searchCalls.Load(); n != 0 {
+		t.Fatalf("automatic lookup on topic track called /search %d times, want 0", n)
+	}
+
+	officialTrack := media.Track{
+		ID: "yt:ytOfficial", Source: media.SourceYouTube, Title: "nikon",
+		Artists: []media.Ref{{Name: "guardin"}}, DurationMs: 148000,
+	}
+	l, err := ls.c.Lyrics(context.Background(), officialTrack)
 	if err != nil {
-		t.Fatalf("Lyrics: %v", err)
+		t.Fatalf("Lyrics(official): %v", err)
 	}
 	if l.Source != YouTubePageSource || l.Lines[0].Text != "pinned line one" || !strings.Contains(l.SourceURL, "ytOfficial") {
 		t.Errorf("got = %+v", l)
 	}
+	if n := searchCalls.Load(); n != 0 {
+		t.Fatalf("automatic lookup on official video called /search %d times, want 0", n)
+	}
 
-	cands := ls.c.SearchLyrics(context.Background(), track, "nikon", "guardin")
+	// Explicit Search by title and artist searches YouTube and finds both uploads.
+	cands := ls.c.SearchLyrics(context.Background(), topicTrack, "nikon", "guardin")
+	if searchCalls.Load() != 1 {
+		t.Fatalf("SearchLyrics called /search %d times, want 1", searchCalls.Load())
+	}
 	if len(cands) != 2 {
 		t.Fatalf("SearchLyrics got %d candidates, want 2: %+v", len(cands), cands)
 	}
-	if cands[0].Lyrics.Lines[0].Text != "pinned line one" || cands[1].Lyrics.Lines[0].Text != "line from description one" {
-		t.Errorf("unexpected candidates: %+v, %+v", cands[0], cands[1])
+	if cands[0].Pick.CandidateID != "ytOfficial:comment:c1" || cands[0].TrackArtist != "Pinned comment" || cands[0].Album != "@guardinmusic" || cands[0].Lyrics.Lines[0].Text != "pinned line one" {
+		t.Errorf("unexpected candidate[0]: %+v", cands[0])
+	}
+	if cands[1].Pick.CandidateID != "ytLyricVid:desc" || cands[1].TrackArtist != "Description" || cands[1].Album != "Static" || cands[1].Lyrics.Lines[0].Text != "line from description one" {
+		t.Errorf("unexpected candidate[1]: %+v", cands[1])
+	}
+}
+
+func TestYouTubePageCommentPickStableAcrossReorder(t *testing.T) {
+	var swapped atomic.Bool
+	commentA := "Lyrics:\nfirst comment line one\nfirst comment line two\nfirst comment line three\nfirst comment line four\nfirst comment line five\nfirst comment line six"
+	commentB := "Lyrics:\nsecond comment line one\nsecond comment line two\nsecond comment line three\nsecond comment line four\nsecond comment line five\nsecond comment line six"
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/youtubei/v1/player":
+			w.Write([]byte(`{"videoDetails":{"videoId":"ytReord","title":"Song","author":"Artist","lengthSeconds":"180","shortDescription":"links"}}`))
+		case "/youtubei/v1/next":
+			var body map[string]any
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			if body["continuation"] == "tok-reord" {
+				mutA := map[string]any{"payload": map[string]any{"commentEntityPayload": map[string]any{
+					"key": "key-alpha", "properties": map[string]any{"content": map[string]any{"content": commentA}}, "author": map[string]any{"displayName": "@alice"},
+				}}}
+				mutB := map[string]any{"payload": map[string]any{"commentEntityPayload": map[string]any{
+					"key": "key-beta", "properties": map[string]any{"content": map[string]any{"content": commentB}}, "author": map[string]any{"displayName": "@bob"},
+				}}}
+				muts := []any{mutA, mutB}
+				if swapped.Load() {
+					muts = []any{mutB, mutA}
+				}
+				resp, _ := json.Marshal(map[string]any{
+					"frameworkUpdates": map[string]any{"entityBatchUpdate": map[string]any{"mutations": muts}},
+				})
+				w.Write(resp)
+				return
+			}
+			w.Write([]byte(`{"contents":{"twoColumnWatchNextResults":{"results":{"results":{"contents":[
+				{"itemSectionRenderer":{"sectionIdentifier":"comment-item-section","contents":[
+					{"continuationItemRenderer":{"continuationEndpoint":{"continuationCommand":{"token":"tok-reord"}}}}
+				]}}
+			]}}}}}`))
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	ls := newLyricsSources(t)
+	withPicks(t, ls)
+	ls.c.a.youtube = youtube.New()
+	ls.c.a.youtube.BaseURL = srv.URL
+
+	track := media.Track{ID: "yt:ytReord", Source: media.SourceYouTube, Title: "Song", Artists: []media.Ref{{Name: "Artist"}}}
+	q := lyrics.Query{Title: "Song", Artist: "Artist", VideoID: "ytReord"}
+	cands, err := ls.c.searchYouTubePage(context.Background(), track, q, false)
+	if err != nil || len(cands) != 2 {
+		t.Fatalf("searchYouTubePage = %+v, %v", cands, err)
+	}
+	var pickedID string
+	for _, cand := range cands {
+		if cand.Lyrics.Lines[0].Text == "second comment line one" {
+			pickedID = cand.ID
+		}
+	}
+	if pickedID != "ytReord:comment:key-beta" {
+		t.Fatalf("pickedID = %q, want ytReord:comment:key-beta", pickedID)
+	}
+
+	// Simulate app restart (empty memo) after YouTube reorders top comments.
+	ls.c.a.youtubePageMemo = newMemo[[]lyrics.Candidate](32)
+	swapped.Store(true)
+	got, err := ls.c.youtubePageByID(context.Background(), track, q, pickedID)
+	if err != nil {
+		t.Fatalf("youtubePageByID after reorder: %v", err)
+	}
+	if got.Lines[0].Text != "second comment line one" {
+		t.Fatalf("got line 0 = %q after comment reorder, want %q", got.Lines[0].Text, "second comment line one")
 	}
 }
 

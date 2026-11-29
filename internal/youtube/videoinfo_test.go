@@ -73,10 +73,10 @@ func TestVideoLyricsContextPinnedAndTopic(t *testing.T) {
 	if info.Title != "guardin - nikon" || info.Duration != 148*time.Second || len(info.Comments) != 2 {
 		t.Fatalf("info = %+v", info)
 	}
-	if !info.Comments[0].IsCreator || !info.Comments[0].IsPinned || info.Comments[0].Author != "@guardinmusic" {
+	if info.Comments[0].Key != "c1" || !info.Comments[0].IsCreator || !info.Comments[0].IsPinned || info.Comments[0].Author != "@guardinmusic" {
 		t.Errorf("comment[0] = %+v", info.Comments[0])
 	}
-	if info.Comments[1].IsCreator || info.Comments[1].IsPinned {
+	if info.Comments[1].Key != "c2" || info.Comments[1].IsCreator || info.Comments[1].IsPinned {
 		t.Errorf("comment[1] = %+v", info.Comments[1])
 	}
 }

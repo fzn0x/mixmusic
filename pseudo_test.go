@@ -138,7 +138,12 @@ func TestPseudoLocale(t *testing.T) {
 			t.Errorf("Stats shows no headline: %q", tt.Texts())
 		}
 	}
-	// Stats' last tab, Your year, looks back at the past year.
+	// Stats' last tab, Your year, looks back at the past year: as on a
+	// day before December, whatever day the test runs, as the current
+	// year's recap opens in December, first.
+	was := recapClock
+	recapClock = func() time.Time { return time.Date(2026, time.June, 1, 12, 0, 0, 0, time.Local) }
+	t.Cleanup(func() { recapClock = was })
 	s.statsRange = len(statsRanges)
 	show(s, tt, "/stats")
 	if dir != "" {

@@ -615,7 +615,7 @@
   "computerSettingsRescan": "reler",
   "computerSettingsRescanLabel": "Ler as pastas de novo",
   "computerSettingsTracks": "{count, plural, one {# faixa} many {# de faixas} other {# faixas}}",
-  "computerSettingsTracksSkipped": "{count, plural, one {# faixa} many {# de faixas} other {# faixas}} · {skipped} ignoradas, de tipos que o MixMusic não toca ou corrompidas",
+  "computerSettingsTracksSkipped": "{count, plural, one {# faixa} many {# de faixas} other {# faixas}} · {skipped} de fora por formato incompatível ou arquivo corrompido",
   "computerSettingsUnread": "{count, plural, one {# pasta nela não pode ser lida} many {# de pastas nela não podem ser lidas} other {# pastas nela não podem ser lidas}}: {count, plural, one {as faixas dela continuam} many {as faixas delas continuam} other {as faixas delas continuam}} como estavam",
   "computerShowInExplorer": "Mostrar no Explorador de Arquivos",
   "computerShowInFinder": "Mostrar no Finder",

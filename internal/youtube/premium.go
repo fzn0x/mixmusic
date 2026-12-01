@@ -44,10 +44,10 @@ func readPremium(n node) (premium, told bool) {
 }
 
 // premiumKey names the session and the account the client signs requests
-// as, whose Premium their answers tell: "" when signed out. It runs under
-// the client's mutex.
+// as, whose Premium their answers tell: "" when signed out or off. It runs
+// under the client's mutex.
 func (c *Client) premiumKey() string {
-	if signingCookie(c.cookies) == "" {
+	if c.off || signingCookie(c.cookies) == "" {
 		return ""
 	}
 	return signingCookie(c.cookies) + "\x00" + strconv.Itoa(c.authUser)

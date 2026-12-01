@@ -50,12 +50,21 @@ func (c *Client) Cookies() []*http.Cookie {
 	return out
 }
 
+// SetOff has the client ask as a visitor while off is set, as while the
+// user turned YouTube Music off: it signs nothing, and keeps the session,
+// which Cookies still gives, for when it's on again.
+func (c *Client) SetOff(off bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.off = off
+}
+
 // SignedIn reports whether the client signs requests in: it has the cookie
-// that signs them.
+// that signs them, and YouTube Music isn't off.
 func (c *Client) SignedIn() bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return signingCookie(c.cookies) != ""
+	return !c.off && signingCookie(c.cookies) != ""
 }
 
 // Rejected reports whether YouTube stopped accepting the session: it ended
@@ -149,12 +158,12 @@ func (c *Client) signRequest(req *http.Request, now time.Time) bool {
 // the client's account and channel.
 func (c *Client) signRequestAs(req *http.Request, now time.Time, account *int) bool {
 	c.mu.Lock()
-	cookies, page, user := c.cookies, c.pageID, c.authUser
+	cookies, page, user, off := c.cookies, c.pageID, c.authUser, c.off
 	c.mu.Unlock()
 	if account != nil {
 		page, user = "", max(*account, 0)
 	}
-	if signingCookie(cookies) == "" {
+	if off || signingCookie(cookies) == "" {
 		return false
 	}
 	req.Header.Set("Cookie", cookieHeader(cookies, now))
@@ -175,9 +184,9 @@ func (c *Client) keepCookies(set []*http.Cookie, now time.Time) {
 		return
 	}
 	c.mu.Lock()
-	if signingCookie(c.cookies) == "" {
+	if c.off || signingCookie(c.cookies) == "" {
 		c.mu.Unlock()
-		return // signed out: what YouTube sets for visitors is not kept
+		return // signed out or off: what YouTube sets for visitors is not kept
 	}
 	changed := false
 	for _, ck := range set {

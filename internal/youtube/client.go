@@ -48,7 +48,10 @@ type Client struct {
 	visitor  string         // the visitor ID YouTube assigned, sent back to it
 	cookies  []*http.Cookie // the signed-in session, if any
 	rejected bool           // YouTube answered the session as a visitor
-	pageID   string         // the brand channel the session acts as, if any
+	// off is set while the user turned YouTube Music off (#951): the
+	// client asks as a visitor, keeping cookies for when it's on again.
+	off    bool
+	pageID string // the brand channel the session acts as, if any
 	// authUser is the Google account the session acts as, by its index
 	// among those it is signed in to: a browser signed in to several
 	// numbers them from 0.

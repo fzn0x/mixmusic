@@ -3092,6 +3092,24 @@
   "@discordMyComputer": {
     "description": "The service of a file on the listener's computer, as {service} of a line of the Discord status says it, as in \"on my computer\". Others read it on the listener's profile."
   },
+  "discordName": "Listening to",
+  "@discordName": {
+    "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses what Discord shows after \"Listening to\"."
+  },
+  "discordNamePlaceholder": "application name",
+  "@discordNamePlaceholder": {
+    "description": "In the empty Listening to field of Settings › Desktop › Show what plays on Discord: shows that empty falls back to the Discord application's name. Lowercase."
+  },
+  "discordNamePlaceholdersLabel": "Placeholders: {placeholders}. Empty, Discord shows the application's name.",
+  "@discordNamePlaceholdersLabel": {
+    "description": "Under the Listening to field of Settings › Desktop › Show what plays on Discord. {placeholders} lists the placeholders it may hold, as they are typed.",
+    "placeholders": {
+      "placeholders": {
+        "type": "String",
+        "example": "{title}, {artist}, {album}"
+      }
+    }
+  },
   "discordNothingPlays": "Nothing plays: this is how a song would show.",
   "discordPlaceholdersLabel": "Placeholders: {placeholders}. Empty, the line shows nothing.",
   "@discordPlaceholdersLabel": {

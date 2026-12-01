@@ -309,6 +309,7 @@
   "roomAddress": "desk.tail1234.ts.net",
   "showOnDiscord": false,
   "discordAppId": "123456789012345678",
+  "discordName": "{title} · {artist}",
   "discordFirstLine": "{artist} · {title}",
   "discordSecondLine": "on {album}",
   "discordCover": false,

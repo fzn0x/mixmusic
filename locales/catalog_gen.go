@@ -10002,6 +10002,60 @@ func (msgs Messages) DiscordMyComputer() string {
 	return Catalog.Format(msgs.locale, "discordMyComputer", nil)
 }
 
+// DiscordName says "Listening to"
+// in the language the app shows.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what Discord shows after "Listening to".
+func DiscordName() string { return In(i18n.Locale()).DiscordName() }
+
+// DiscordName says "Listening to"
+// in the language of msgs.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what Discord shows after "Listening to".
+func (msgs Messages) DiscordName() string {
+	return Catalog.Format(msgs.locale, "discordName", nil)
+}
+
+// DiscordNamePlaceholder says "application name"
+// in the language the app shows.
+//
+// In the empty Listening to field of Settings › Desktop › Show what
+// plays on Discord: shows that empty falls back to the Discord
+// application's name. Lowercase.
+func DiscordNamePlaceholder() string { return In(i18n.Locale()).DiscordNamePlaceholder() }
+
+// DiscordNamePlaceholder says "application name"
+// in the language of msgs.
+//
+// In the empty Listening to field of Settings › Desktop › Show what
+// plays on Discord: shows that empty falls back to the Discord
+// application's name. Lowercase.
+func (msgs Messages) DiscordNamePlaceholder() string {
+	return Catalog.Format(msgs.locale, "discordNamePlaceholder", nil)
+}
+
+// DiscordNamePlaceholdersLabel says "Placeholders: {placeholders}. Empty, Discord shows the application's name."
+// in the language the app shows.
+//
+// Under the Listening to field of Settings › Desktop › Show what plays
+// on Discord. {placeholders} lists the placeholders it may hold, as they
+// are typed.
+func DiscordNamePlaceholdersLabel(placeholders string) string {
+	return In(i18n.Locale()).DiscordNamePlaceholdersLabel(placeholders)
+}
+
+// DiscordNamePlaceholdersLabel says "Placeholders: {placeholders}. Empty, Discord shows the application's name."
+// in the language of msgs.
+//
+// Under the Listening to field of Settings › Desktop › Show what plays
+// on Discord. {placeholders} lists the placeholders it may hold, as they
+// are typed.
+func (msgs Messages) DiscordNamePlaceholdersLabel(placeholders string) string {
+	return Catalog.Format(msgs.locale, "discordNamePlaceholdersLabel", map[string]any{"placeholders": placeholders})
+}
+
 // DiscordNothingPlays says "Nothing plays: this is how a song would show."
 // in the language the app shows.
 func DiscordNothingPlays() string { return In(i18n.Locale()).DiscordNothingPlays() }

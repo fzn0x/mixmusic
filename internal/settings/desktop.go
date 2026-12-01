@@ -75,6 +75,10 @@ type Desktop struct {
 	// DiscordAppID is the ID of the user's own Discord application, which
 	// DiscordPresence shows as; "" is MixMusic's.
 	DiscordAppID string `json:"discordAppId"`
+	// DiscordName is what Discord shows after "Listening to", a template
+	// whose placeholders, as {title}, name the track's. Empty at first,
+	// so Discord shows the application's name.
+	DiscordName string `json:"discordName"`
 	// DiscordFirstLine is the first line of the Discord status, a template
 	// whose placeholders, as {title}, name the track's (#352). Empty, the
 	// line shows nothing.
@@ -125,6 +129,7 @@ func defaultDesktop() Desktop {
 	d.MediaKeys = true
 	d.RoomSongs = RoomSongsAsk
 	d.DiscordPresence = true
+	d.DiscordName = DefaultDiscordName
 	d.DiscordFirstLine, d.DiscordSecondLine = DefaultDiscordFirstLine, DefaultDiscordSecondLine
 	d.DiscordCover, d.DiscordTimeLeft = true, true
 	d.NotchPlayer = true
@@ -144,6 +149,7 @@ func (d Desktop) clean() Desktop {
 	if d.DiscordAppID = strings.TrimSpace(d.DiscordAppID); !discordIDRe.MatchString(d.DiscordAppID) {
 		d.DiscordAppID = ""
 	}
+	d.DiscordName = cleanDiscordLine(d.DiscordName)
 	d.DiscordFirstLine, d.DiscordSecondLine = cleanDiscordLine(d.DiscordFirstLine), cleanDiscordLine(d.DiscordSecondLine)
 	d.BackupEvery, d.BackupFolder, d.BackupKeep = cleanBackups(d.BackupEvery, d.BackupFolder, d.BackupKeep)
 	return d

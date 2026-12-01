@@ -14,15 +14,17 @@ import (
 )
 
 // What the Discord status shows is chosen under Show what plays on Discord
-// (#352): a preview of the status as Discord's card has it, its two lines,
-// and switches for the cover, the service's badge, the time left, a
-// button that opens the track, and keeping it while paused.
+// (#352): a preview of the status as Discord's card has it, what comes
+// after "Listening to", its two lines, and switches for the cover, the
+// service's badge, the time left, a button that opens the track, and
+// keeping it while paused.
 
 func init() { addSettings(desktopRows, 5, (*shell).discordStatusRows) }
 
 // The keys of the inputs of the status's lines, whose drafts the preview
 // shows as they are typed.
 const (
+	discordNameKey       = "discord-name"
 	discordFirstLineKey  = "discord-first-line"
 	discordSecondLineKey = "discord-second-line"
 )
@@ -34,6 +36,8 @@ func (s *shell) discordStatusRows(c *ui.Context) {
 	}
 	shown := s.discordLook()
 	s.found(c, locales.DiscordPreview(), discordPreviewWords, func() { s.discordPreview(c, shown) })
+	s.discordTemplateRow(c, discordNameKey, locales.DiscordName(), &s.set.DiscordName, settings.DefaultDiscordName,
+		locales.DiscordNamePlaceholder(), locales.DiscordNamePlaceholdersLabel, "listening to header name application")
 	s.discordLineRow(c, discordFirstLineKey, locales.DiscordFirstLine(), &s.set.DiscordFirstLine, settings.DefaultDiscordFirstLine)
 	s.discordLineRow(c, discordSecondLineKey, locales.DiscordSecondLine(), &s.set.DiscordSecondLine, settings.DefaultDiscordSecondLine)
 	toggle := func(key, title, label, description string, v *bool) {
@@ -50,7 +54,7 @@ func (s *shell) discordStatusRows(c *ui.Context) {
 	toggle("discord-paused", locales.DiscordKeepWhilePaused(), locales.DiscordKeepWhilePausedLabel(), locales.DiscordKeepWhilePausedDescription(), &s.set.DiscordKeepWhilePaused)
 	// The preview came before the lines: what was typed since shows in
 	// the next frame.
-	if typed := s.discordLook(); typed.DiscordFirstLine != shown.DiscordFirstLine || typed.DiscordSecondLine != shown.DiscordSecondLine {
+	if typed := s.discordLook(); typed.DiscordName != shown.DiscordName || typed.DiscordFirstLine != shown.DiscordFirstLine || typed.DiscordSecondLine != shown.DiscordSecondLine {
 		c.Invalidate()
 	}
 }
@@ -62,6 +66,9 @@ const discordPreviewWords = "What your Discord profile shows of what plays, as y
 // they are typed.
 func (s *shell) discordLook() settings.Desktop {
 	d := s.set.Desktop
+	if dr := s.drafts[discordNameKey]; dr != nil && dr.focused {
+		d.DiscordName = dr.text
+	}
 	if dr := s.drafts[discordFirstLineKey]; dr != nil && dr.focused {
 		d.DiscordFirstLine = dr.text
 	}
@@ -74,6 +81,12 @@ func (s *shell) discordLook() settings.Desktop {
 // discordLineRow is the row of a line of the status: a template, which
 // tells the placeholders, and those typed that aren't any.
 func (s *shell) discordLineRow(c *ui.Context, key, title string, line *string, def string) {
+	s.discordTemplateRow(c, key, title, line, def, locales.DiscordLinePlaceholder(), locales.DiscordPlaceholdersLabel, "")
+}
+
+// discordTemplateRow is a Discord status template row with its own
+// empty-input placeholder and placeholder-list message.
+func (s *shell) discordTemplateRow(c *ui.Context, key, title string, line *string, def, emptyPlaceholder string, placeholdersMsg func(string) string, extraWords string) {
 	k := &s.lk
 	text := *line
 	if dr := s.drafts[key]; dr != nil && dr.focused {
@@ -85,10 +98,14 @@ func (s *shell) discordLineRow(c *ui.Context, key, title string, line *string, d
 		for i, name := range app.DiscordPlaceholders {
 			listed[i] = mark(0, "{"+name+"}")
 		}
-		inlineMessage(c, locales.DiscordPlaceholdersLabel(strings.Join(listed, ", ")), func(text string) { ui.Text(c, text).TextColor(k.text) })
+		inlineMessage(c, placeholdersMsg(strings.Join(listed, ", ")), func(text string) { ui.Text(c, text).TextColor(k.text) })
 		if unknown := app.UnknownDiscordPlaceholders(text); len(unknown) > 0 {
 			ui.Text(c, " "+discordUnknownNote(unknown)).TextColor(k.danger)
 		}
+	}
+	words := "discord status rich presence template placeholders title artist album service"
+	if extraWords != "" {
+		words += " " + extraWords
 	}
 	s.rowWith(c, title, describe, func() {
 		if *line != def && s.link(c, key+"-reset", locales.DiscordLineReset()) {
@@ -100,8 +117,8 @@ func (s *shell) discordLineRow(c *ui.Context, key, title string, line *string, d
 			*line = v
 			s.save()
 		})
-		in.Placeholder(locales.DiscordLinePlaceholder()).Width(260).MaxLength(settings.DiscordLineMax).Label(locales.DiscordLineLabel(title))
-	}, "discord status rich presence template placeholders title artist album service")
+		in.Placeholder(emptyPlaceholder).Width(260).MaxLength(settings.DiscordLineMax).Label(locales.DiscordLineLabel(title))
+	}, words)
 }
 
 // discordUnknownNote tells that names in braces are no placeholders.
@@ -120,10 +137,11 @@ func discordSample() media.Track {
 }
 
 // discordPreview shows what Discord shows of what plays, as d chooses, as
-// a card of Discord's: the application's name, the cover with its badge,
-// the two lines, the time, and the button. While nothing plays, it shows
-// a song of the sample's; while a track is paused that the status doesn't
-// keep, it shows it as it will once it plays again.
+// a card of Discord's: what comes after "Listening to" (or the
+// application's name), the cover with its badge, the two lines, the time,
+// and the button. While nothing plays, it shows a song of the sample's;
+// while a track is paused that the status doesn't keep, it shows it as it
+// will once it plays again.
 func (s *shell) discordPreview(c *ui.Context, d settings.Desktop) {
 	k := &s.lk
 	np, note := s.discordNowPlaying()
@@ -137,16 +155,19 @@ func (s *shell) discordPreview(c *ui.Context, d settings.Desktop) {
 	if a == nil {
 		return
 	}
-	name := "MixMusic"
-	if d.DiscordAppID != "" {
-		name = locales.DiscordYourApplication()
+	header := a.Name
+	if header == "" {
+		header = "MixMusic"
+		if d.DiscordAppID != "" {
+			header = locales.DiscordYourApplication()
+		}
 	}
 	ui.Column(c).Gap(10).Padding(16, 0).Children(func() {
 		ui.Text(c, locales.DiscordPreview()).FontSize(k.bodySize())
 		card := ui.Column(c.Key("discord-preview")).Gap(12).Padding(16).Width(360).MaxWidth(360).Shrink(1).
 			Background(k.surface2).Radius(k.radius).Label(locales.DiscordPreviewCardLabel())
 		card.Children(func() {
-			ui.Text(c, locales.DiscordListeningTo(name)).FontSize(k.captionSize()).FontWeight(600).TextColor(k.muted)
+			ui.Text(c, locales.DiscordListeningTo(header)).FontSize(k.captionSize()).FontWeight(600).TextColor(k.muted).SingleLine()
 			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 				if a.LargeImage != "" {
 					s.discordPicture(c, a)

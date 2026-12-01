@@ -89,14 +89,19 @@ func TestDiscordActivityChoices(t *testing.T) {
 		{"a file on this computer", desktop(func(d *settings.Desktop) { d.DiscordListenButton, d.DiscordServiceBadge = true, true }), statusFile, false,
 			&discord.Activity{Type: discord.Listening, Details: "Demo", State: "Me",
 				Start: start, End: start.Add(2 * time.Minute), LargeImage: discordBadges + "computer.png", LargeText: "A file on my computer"}},
+		{"song title in Listening to", desktop(func(d *settings.Desktop) { d.DiscordName = "{title}" }), statusYouTube, false,
+			&discord.Activity{Type: discord.Listening, Name: "Let It Happen", Details: "Let It Happen", State: "Tame Impala",
+				Start: start, End: start.Add(467 * time.Second), LargeImage: "https://example.com/544.jpg", LargeText: "Currents"}},
 		{"the lines chosen", desktop(func(d *settings.Desktop) {
-			d.DiscordFirstLine, d.DiscordSecondLine = "{artist} · {title}", "{album} on {service}"
+			d.DiscordName, d.DiscordFirstLine, d.DiscordSecondLine = "{title} · {artist}", "{artist} · {title}", "{album} on {service}"
 		}), statusSpotify, false,
-			&discord.Activity{Type: discord.Listening, Details: "Massive Attack · Teardrop", State: "Mezzanine on Spotify",
+			&discord.Activity{Type: discord.Listening, Name: "Teardrop · Massive Attack", Details: "Massive Attack · Teardrop", State: "Mezzanine on Spotify",
 				Start: start, End: start.Add(330 * time.Second), LargeImage: "https://i.scdn.co/image/ab67", LargeText: "Mezzanine"}},
-		{"empty lines", desktop(func(d *settings.Desktop) { d.DiscordFirstLine, d.DiscordSecondLine = "", "" }), statusYouTube, false,
+		{"empty lines", desktop(func(d *settings.Desktop) { d.DiscordName, d.DiscordFirstLine, d.DiscordSecondLine = "", "", "" }), statusYouTube, false,
 			&discord.Activity{Type: discord.Listening, Start: start, End: start.Add(467 * time.Second),
 				LargeImage: "https://example.com/544.jpg", LargeText: "Currents"}},
+		{"missing album in Listening to", desktop(func(d *settings.Desktop) { d.DiscordName = "{album}" }), media.Track{ID: "yt:s", Source: media.SourceYouTube, Title: "Single"}, false,
+			&discord.Activity{Type: discord.Listening, Details: "Single", Start: start}},
 	}
 	for _, c := range cases {
 		track := c.track
@@ -141,8 +146,8 @@ func TestDiscordActivityEveryChoice(t *testing.T) {
 				if a == nil {
 					t.Fatalf("%+v, %s: Discord shows nothing", d, name)
 				}
-				if a.Details != track.Title || a.State != track.ArtistNames() {
-					t.Errorf("%+v, %s: the lines are %q and %q", d, name, a.Details, a.State)
+				if a.Name != "" || a.Details != track.Title || a.State != track.ArtistNames() {
+					t.Errorf("%+v, %s: the lines are %q, %q and %q", d, name, a.Name, a.Details, a.State)
 				}
 				if times := !a.Start.IsZero() || !a.End.IsZero(); times != (playing && d.DiscordTimeLeft) {
 					t.Errorf("%+v, %s: times %v to %v", d, name, a.Start, a.End)
@@ -293,12 +298,27 @@ func TestPresenceFollowsTheChoices(t *testing.T) {
 	paused := NowPlaying{Track: &track}
 
 	p.update(desktop(nil), plays)
-	if a, ok := next("playing"); !ok || a == nil || a.Details != "Let It Happen" {
+	if a, ok := next("playing"); !ok || a == nil || a.Name != "" || a.Details != "Let It Happen" || a.StatusDisplay != discord.ShowName {
 		t.Fatalf("playing, Discord shows %+v", a)
 	}
 	p.update(desktop(nil), plays)
 	if a, ok := next("again"); ok {
 		t.Errorf("the same report shows %+v again", a)
+	}
+	byTitle := desktop(func(d *settings.Desktop) { d.DiscordName = "{title}" })
+	p.update(byTitle, plays)
+	if a, ok := next("Listening to title"); !ok || a == nil || a.Name != "Let It Happen" {
+		t.Errorf("after Listening to set to title, Discord shows %+v, %v", a, ok)
+	}
+	byArtist := desktop(func(d *settings.Desktop) { d.DiscordName = "{artist}" })
+	p.update(byArtist, plays)
+	if a, ok := next("another Listening to"); !ok || a == nil || a.Name != "Tame Impala" {
+		t.Errorf("after Listening to changed to artist, Discord shows %+v, %v", a, ok)
+	}
+	appDefault := desktop(func(d *settings.Desktop) { d.DiscordName = "" })
+	p.update(appDefault, plays)
+	if a, ok := next("empty Listening to"); !ok || a == nil || a.Name != "" {
+		t.Errorf("after Listening to cleared, Discord shows %+v, %v", a, ok)
 	}
 	lines := desktop(func(d *settings.Desktop) { d.DiscordFirstLine = "{title} · {album}" })
 	p.update(lines, plays)

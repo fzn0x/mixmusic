@@ -209,6 +209,7 @@
   "roomAddress": "",
   "showOnDiscord": true,
   "discordAppId": "",
+  "discordName": "",
   "discordFirstLine": "{title}",
   "discordSecondLine": "{artist}",
   "discordCover": true,

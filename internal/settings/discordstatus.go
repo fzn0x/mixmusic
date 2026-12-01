@@ -7,8 +7,10 @@ import (
 )
 
 // The lines of the Discord status of a new install, as they were before
-// they could be chosen: the title, then the artists.
+// they could be chosen: the application's name after "Listening to", then
+// the title and the artists.
 const (
+	DefaultDiscordName       = ""
 	DefaultDiscordFirstLine  = "{title}"
 	DefaultDiscordSecondLine = "{artist}"
 )

@@ -13,9 +13,10 @@ import (
 )
 
 // The Discord status shows what plays as Settings › Desktop chooses (#352):
-// two lines made from templates, the cover, a badge of the track's
-// service, the time left, a button that opens the track on its service,
-// and, while paused, the track marked as paused or nothing.
+// what comes after "Listening to" and two lines, all made from templates,
+// the cover, a badge of the track's service, the time left, a button that
+// opens the track on its service, and, while paused, the track marked as
+// paused or nothing.
 
 // DiscordPlaceholders are the placeholders of the lines of the Discord
 // status, which name the track's title, artists, album and service.
@@ -64,11 +65,10 @@ func DiscordActivity(d settings.Desktop, np NowPlaying, now time.Time) *discord.
 	}
 	t := *np.Track
 	a := &discord.Activity{
-		Type:    discord.Listening,
-		Details: ExpandDiscordLine(d.DiscordFirstLine, t),
-		State:   ExpandDiscordLine(d.DiscordSecondLine, t),
-		// The member list says "Listening to MixMusic", whether the track
-		// is Spotify's or YouTube Music's.
+		Type:          discord.Listening,
+		Name:          ExpandDiscordLine(d.DiscordName, t),
+		Details:       ExpandDiscordLine(d.DiscordFirstLine, t),
+		State:         ExpandDiscordLine(d.DiscordSecondLine, t),
 		StatusDisplay: discord.ShowName,
 	}
 	if playing && d.DiscordTimeLeft {

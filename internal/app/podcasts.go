@@ -35,8 +35,8 @@ type PodcastSearch struct {
 	Errors []string `json:"errors"`
 }
 
-// SearchPodcasts searches YouTube Music's podcasts and episodes, and
-// Spotify's when the user signed in.
+// SearchPodcasts searches YouTube Music's podcasts and episodes, unless
+// YouTube Music is off, and Spotify's when the user signed in.
 func (c *Catalog) SearchPodcasts(ctx context.Context, query string) (PodcastSearch, error) {
 	query = strings.TrimSpace(query)
 	res := PodcastSearch{YouTube: media.EmptyPodcastResults(), Spotify: media.EmptyPodcastResults(),
@@ -48,7 +48,9 @@ func (c *Catalog) SearchPodcasts(ctx context.Context, query string) (PodcastSear
 		wg           sync.WaitGroup
 		ytErr, spErr error
 	)
-	wg.Go(func() { res.YouTube, ytErr = c.a.youtube.SearchPodcasts(ctx, query) })
+	if c.a.youtubeMusicOn() {
+		wg.Go(func() { res.YouTube, ytErr = c.a.youtube.SearchPodcasts(ctx, query) })
+	}
 	if res.SpotifySignedIn {
 		wg.Go(func() { res.Spotify, spErr = c.a.spotify.SearchPodcasts(ctx, query) })
 	}
@@ -107,9 +109,10 @@ func (c *Catalog) MoreEpisodes(ctx context.Context, show media.Ref, more string)
 }
 
 // SpotifyEpisodesPlay reports whether Spotify's episodes play, as the
-// settings play Spotify: from Spotify, not from YouTube Music.
+// settings play Spotify: from Spotify, not from YouTube Music, which a
+// Spotify that's off plays from too.
 func (c *Catalog) SpotifyEpisodesPlay() bool {
-	return c.a.settings.Get().SpotifyPlayback != settings.SpotifyPlaybackMatch
+	return c.a.settings.Get().SpotifyPlays() != settings.SpotifyPlaybackMatch
 }
 
 // Podcasts returns the podcasts the user follows in MixMusic, the last

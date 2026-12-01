@@ -40,8 +40,9 @@ func emptyResults() media.SearchResults {
 	return media.SearchResults{Tracks: []media.Track{}, Videos: []media.Track{}, Albums: []media.Album{}, Artists: []media.Artist{}, Playlists: []media.Playlist{}}
 }
 
-// Search searches YouTube Music, and Spotify when the user signed in, and
-// keeps the query among the recent searches, unless it is a link (#614).
+// Search searches YouTube Music, unless it's off, and Spotify when the
+// user signed in, and keeps the query among the recent searches, unless
+// it is a link (#614).
 func (c *Catalog) Search(ctx context.Context, query string) (SearchResponse, error) {
 	res, err := c.search(ctx, query)
 	if query = strings.TrimSpace(query); err == nil && query != "" && !media.IsLink(query) {
@@ -50,8 +51,8 @@ func (c *Catalog) Search(ctx context.Context, query string) (SearchResponse, err
 	return res, err
 }
 
-// search searches YouTube Music, and Spotify when the user signed in: an
-// AI assistant's searches aren't the user's own.
+// search searches YouTube Music, unless it's off, and Spotify when the
+// user signed in: an AI assistant's searches aren't the user's own.
 func (c *Catalog) search(ctx context.Context, query string) (SearchResponse, error) {
 	query = strings.TrimSpace(query)
 	res := SearchResponse{YouTube: emptyResults(), Spotify: emptyResults(), SpotifySignedIn: c.a.spotify.SignedIn(), Errors: []string{}}
@@ -62,7 +63,9 @@ func (c *Catalog) search(ctx context.Context, query string) (SearchResponse, err
 		wg           sync.WaitGroup
 		ytErr, spErr error
 	)
-	wg.Go(func() { res.YouTube, ytErr = c.a.youtube.SearchAll(ctx, query) })
+	if c.a.youtubeMusicOn() {
+		wg.Go(func() { res.YouTube, ytErr = c.a.youtube.SearchAll(ctx, query) })
+	}
 	if res.SpotifySignedIn {
 		wg.Go(func() { res.Spotify, spErr = c.a.spotify.Search(ctx, query, c.a.spotifyUserID(ctx)) })
 	}
@@ -84,21 +87,25 @@ func (c *Catalog) search(ctx context.Context, query string) (SearchResponse, err
 // SearchYouTube searches YouTube itself, not its music catalog: the videos
 // of the website, as tutorials, vlogs and live streams, which YouTube Music
 // doesn't list. It is asked apart from Search, so that a slow or blocked
-// youtube.com never holds up a search of the music catalog.
+// youtube.com never holds up a search of the music catalog. While YouTube
+// Music is off, it finds nothing.
 func (c *Catalog) SearchYouTube(ctx context.Context, query string) (media.SearchResults, error) {
 	query = strings.TrimSpace(query)
-	if query == "" {
+	if query == "" || !c.a.youtubeMusicOn() {
 		return emptyResults(), nil
 	}
 	return c.a.youtube.SearchWeb(ctx, query)
 }
 
 // Suggestions returns what to suggest for what the user typed: YouTube
-// Music's searches, songs, albums, artists and playlists, or the recent
-// searches while nothing is typed.
+// Music's searches, songs, albums, artists and playlists, none while it's
+// off, or the recent searches while nothing is typed.
 func (c *Catalog) Suggestions(ctx context.Context, input string) (media.Suggestions, error) {
 	if strings.TrimSpace(input) == "" {
 		return media.Suggestions{Searches: c.a.library.Searches()}, nil
+	}
+	if !c.a.youtubeMusicOn() {
+		return media.Suggestions{}, nil
 	}
 	return c.a.youtube.Suggestions(ctx, input)
 }
@@ -121,8 +128,11 @@ func (c *Catalog) SpotifyHome(ctx context.Context) ([]media.Shelf, error) {
 }
 
 // YouTubeHome returns YouTube Music's shelves of the home page: the
-// user's own there once they signed in.
+// user's own there once they signed in, or none while it's off.
 func (c *Catalog) YouTubeHome(ctx context.Context) ([]media.Shelf, error) {
+	if !c.a.youtubeMusicOn() {
+		return nil, nil
+	}
 	ctx, cancel := context.WithTimeout(ctx, shelfTimeout)
 	defer cancel()
 	return c.a.youtube.Home(ctx)

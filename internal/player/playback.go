@@ -214,11 +214,11 @@ func (p *Player) SettingsChanged(s settings.Settings) {
 		// The queue passes over explicit songs while they're hidden.
 		p.hideChanged(s)
 		p.partSettings(s.SkipParts)
-		moved := s.SpotifyPlayback != p.spotifyMode
+		moved := s.SpotifyPlays() != p.spotifyMode
 		if moved || s.SkipDisliked != p.skipDisliked || s.SkipAI != p.skipAI {
 			// A Spotify track that plays on a device isn't passed over for
 			// the label of its recording on YouTube Music.
-			p.spotifyMode, p.skipDisliked, p.skipAI = s.SpotifyPlayback, s.SkipDisliked, s.SkipAI
+			p.spotifyMode, p.skipDisliked, p.skipAI = s.SpotifyPlays(), s.SkipDisliked, s.SkipAI
 			p.reflag()
 		}
 		if moved {

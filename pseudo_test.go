@@ -18,7 +18,7 @@ import (
 )
 
 // pseudoPages are the pages TestPseudoLocale reads under en-XA.
-var pseudoPages = []string{"/", "/library", "/library/liked", "/now-playing", "/search?q=midnight", "/explore", "/stats", "/marketplace",
+var pseudoPages = []string{"/", welcomePath, "/library", "/library/liked", "/now-playing", "/search?q=midnight", "/explore", "/stats", "/marketplace",
 	"/settings/appearance", "/settings/playback", "/settings/accounts", "/settings/plugins", "/settings/desktop", "/settings/shortcuts", "/settings/about"}
 
 // english is a text of two English words or more: the pseudo locale accents

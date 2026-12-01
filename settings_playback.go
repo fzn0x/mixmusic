@@ -20,8 +20,12 @@ var spotifyPlaysHere = app.SpotifyPlaysHere()
 
 func init() { addSettings("playback", 10, (*shell).spotifyTrackSettings) }
 
-// spotifyTrackSettings choose how Spotify tracks play, and where.
+// spotifyTrackSettings choose how Spotify tracks play, and where, while
+// Spotify is on: off, they play from YouTube Music.
 func (s *shell) spotifyTrackSettings(c *ui.Context) {
+	if !s.set.SpotifyOn {
+		return
+	}
 	k := &s.lk
 	sp := s.accounts().Spotify
 	signedIn := sp.SignedIn

@@ -17,8 +17,12 @@ func audioAsAccountTitle() string { return locales.AudioAsAccountTitle() }
 func audioAsAccountDescription() string { return locales.AudioAsAccountDesc() }
 
 // audioAsAccountRow asks for the audio of YouTube Music's tracks as the
-// user's account, in Settings › Playback › Sound, beside Quality.
+// user's account, in Settings › Playback › Sound, beside Quality, while
+// YouTube Music is on.
 func (s *shell) audioAsAccountRow(c *ui.Context) {
+	if !s.set.YouTubeMusicOn {
+		return
+	}
 	description := audioAsAccountDescription()
 	if !s.accounts().YouTube.SignedIn {
 		description = locales.AudioAsAccountSignIn()

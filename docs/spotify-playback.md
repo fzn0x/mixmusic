@@ -30,7 +30,11 @@ When the way you chose can't play a track, as when no device answers or
 Spotify can't play in MixMusic, the track plays from YouTube Music
 instead, and MixMusic says why once. A Spotify track always downloads as
 its recording on YouTube Music, whatever the way, and while you're
-offline it plays from its download or the offline cache that way.
+offline it plays from its download or the offline cache that way. With
+Spotify turned off in Settings › Accounts ›
+[Music services](accounts.md#music-services), the Spotify songs you saved
+play from YouTube Music too, and MixMusic sets up neither Spotify's player
+nor its DRM.
 
 ## In MixMusic, from YouTube Music
 

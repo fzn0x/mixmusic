@@ -12,6 +12,27 @@ Accounts, and MixMusic keeps each sign-in in your system's
 Windows, one the Credential Manager can't keep goes in a file encrypted for
 your Windows account.
 
+## Music services
+
+Settings › Accounts › Music services, above the sign-ins, has a switch for
+Spotify and one for YouTube Music. Both are on at first. A service you turn
+off leaves MixMusic's pages: its pivot and shelves on Home, its scopes in
+search, its part of the library, its sign-in here, and, for YouTube Music,
+Explore. Turn it on again and everything comes back as you left it.
+
+- **Spotify off.** MixMusic asks Spotify nothing, keeps your sign-in for
+  later, and sets up neither Spotify's player nor its DRM. The Spotify
+  songs you saved stay in your library and play
+  [from YouTube Music](spotify-playback.md#in-mixmusic-from-youtube-music).
+- **YouTube Music off.** MixMusic asks YouTube Music nothing as your
+  account, and keeps your sign-in for later. Songs still play from
+  YouTube, which finds the audio of every song, Spotify's too.
+
+With both off, MixMusic plays [the music on your computer](local-music.md).
+The first time MixMusic starts, a page asks which of the two it shows, with
+a tickbox for each; an update keeps both on and never asks. In
+settings.json, the switches are `spotifyOn` and `youtubeMusicOn`.
+
 ## YouTube Music
 
 Settings › Accounts › YouTube Music offers four ways to sign in. The

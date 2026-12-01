@@ -10,6 +10,21 @@ var pageIDRe = regexp.MustCompile(`^[0-9]{1,32}$`)
 
 // Accounts is how MixMusic uses the user's accounts: Settings › Accounts.
 type Accounts struct {
+	// SpotifyOn shows Spotify in MixMusic: on Home, in search, in the
+	// library and in Settings › Accounts (#951). Off, MixMusic asks
+	// Spotify nothing and opens neither its player nor its DRM; the
+	// sign-in is kept for when it's on again, and the Spotify songs the
+	// user saved play from YouTube Music.
+	SpotifyOn bool `json:"spotifyOn"`
+	// YouTubeMusicOn shows YouTube Music in MixMusic: on Home, in search,
+	// in Explore, in the library and in Settings › Accounts (#951). Off,
+	// MixMusic asks it as no account and keeps the sign-in for when it's
+	// on again; songs still play from YouTube.
+	YouTubeMusicOn bool `json:"youtubeMusicOn"`
+	// ServicesOffered is set once MixMusic asked which services to show,
+	// on the first start of a new install (#951). Settings of earlier
+	// versions have it set: they never ask.
+	ServicesOffered bool `json:"servicesOffered"`
 	// SpotifyClientID is the Client ID of the user's Spotify app, which
 	// they sign in to Spotify with; "" until they paste one.
 	SpotifyClientID string `json:"spotifyClientId"`
@@ -42,6 +57,7 @@ type Accounts struct {
 // defaultAccounts is how a new install uses the accounts.
 func defaultAccounts() Accounts {
 	var a Accounts
+	a.SpotifyOn, a.YouTubeMusicOn = true, true
 	a.Scrobbling = true
 	a.ListenBrainzScrobbling = true
 	a.LibrefmScrobbling = true

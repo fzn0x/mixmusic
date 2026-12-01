@@ -325,7 +325,7 @@ func (s *shell) playerSide(c *ui.Context) {
 		s.togglePanel("queue")
 	}
 	s.castButton(c)
-	if s.set.SpotifyPlayback == settings.SpotifyPlaybackConnect {
+	if s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect {
 		s.devicesButton(c)
 	}
 	s.speedButton(c)

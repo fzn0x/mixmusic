@@ -178,9 +178,13 @@ func TestLyricsSourceMenu(t *testing.T) {
 	waitText(t, s, tt, "From Unison")
 	openSourceMenu(t, s, tt, "Unison")
 	chooseSource(t, s, tt, "Automatic")
-	waitText(t, s, tt, "From Unison")
-	if _, ok := tt.Find(locales.LyricsSourceLabel("Automatic (Unison)")); !ok {
-		t.Errorf("the button doesn't say Automatic (Unison): %q", tt.Texts())
+	// Unison's lyrics show already, as they did when it was picked: the
+	// pick, kept beside the main thread (pickLyrics), shows once the
+	// button names Automatic.
+	auto := locales.LyricsSourceLabel("Automatic (Unison)")
+	until(t, s, tt, "the button to say Automatic (Unison)", func() bool { _, ok := tt.Find(auto); return ok })
+	if !tt.HasText("From Unison") {
+		t.Errorf("Automatic doesn't show Unison's lyrics: %q", tt.Texts())
 	}
 	if n := ls.unisonAsks.Load(); n != asks {
 		t.Errorf("Unison asked %d more times for lyrics it had found", n-asks)

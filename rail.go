@@ -102,6 +102,7 @@ func (s *shell) rail(c *ui.Context) {
 		pad = 17
 	}
 	items := s.plugins.SidebarItems()
+	nav := s.navShown()
 	entries := float32(len(nav) + len(items))
 	navLeast := entries*s.leastEntry() + (entries-1)*4
 	ui.Column(c).Width(s.railWidth()).Shrink(0).Padding(0, pad, railFoot).Gap(railGap).Background(k.bg).Clip().Children(func() {

@@ -3,6 +3,7 @@ package main
 import (
 	"math"
 	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/egoist/mygo/ui"
@@ -96,6 +97,10 @@ func (s *shell) commands() []command {
 	cmds = append(cmds, s.sleepCommands()...)
 	for _, pc := range s.plugins.Commands() {
 		cmds = append(cmds, command{pc.ID, pc.Title, pc.Shortcut, locales.CmdGroupPlugins(), pc.Run})
+	}
+	if !s.set.YouTubeMusicOn {
+		// Explore is YouTube Music's (#951).
+		cmds = slices.DeleteFunc(cmds, func(c command) bool { return c.id == "go.explore" })
 	}
 	return cmds
 }

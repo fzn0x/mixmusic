@@ -760,7 +760,8 @@ func (s *shell) choicesOf(c *ui.Context, key, label string, selected *int, optio
 }
 
 // segmented chooses one of a few options: segments in a 2px outline, the
-// chosen one flooded with the accent; -1 chooses none. It tells whether
+// chosen one flooded with the accent; -1 chooses none. An option whose
+// label is "" is left out, keeping the others' indices. It tells whether
 // the user changed the choice.
 func (s *shell) segmented(c *ui.Context, key, label string, selected *int, labels ...string) bool {
 	k := &s.lk
@@ -777,6 +778,9 @@ func (s *shell) segmented(c *ui.Context, key, label string, selected *int, label
 	}
 	seg.Track.Children(func() {
 		for i, l := range labels {
+			if l == "" {
+				continue
+			}
 			l := k.words(l)
 			part := s.pointerKeys(seg.Segment(i)).PaddingX(14).FillHeight().Label(l).Cursor(ui.CursorPointer)
 			ink := k.text

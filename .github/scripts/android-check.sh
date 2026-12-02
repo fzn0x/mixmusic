@@ -6,8 +6,8 @@
 #
 # Then it plays a song of the phone's own music, and checks the phone's
 # media session (#888): it shows the song, playing, from a service in the
-# foreground, with its notification, and pauses and plays again as its
-# controls ask.
+# foreground, with its notification, pauses and plays again as its
+# controls ask, and plays on with the screen off and Android idle.
 #
 #   bash .github/scripts/android-check.sh mixmusic-e2e.apk
 set -euo pipefail
@@ -50,6 +50,14 @@ state() {
 	local s
 	s=$(session)
 	grep -Eq "PlaybackState \{state=([A-Z_]+\()?$1[,)]" <<<"$s"
+}
+
+# position prints where the song is, in milliseconds, as the session last
+# told: at its pause, where it paused.
+position() {
+	local s
+	s=$(session)
+	grep -Eo 'PlaybackState \{state=[^,]*, position=[0-9]+' <<<"$s" | grep -Eo '[0-9]+$' | sed -n 1p || true
 }
 
 # waitstate waits up to $2 seconds for the session's state $1.
@@ -102,8 +110,30 @@ if waitstate 3 90; then
 	# send these.
 	adb shell cmd media_session dispatch pause || fail "Android couldn't send the media key pause."
 	waitstate 2 30 || fail "The phone's media controls didn't pause MixMusic."
+	before=$(position)
 	adb shell cmd media_session dispatch play || fail "Android couldn't send the media key play."
 	waitstate 3 30 || fail "The phone's media controls didn't play MixMusic again."
+	# The screen off, and Android idle, as a phone in a pocket: the service
+	# in the foreground plays on. Paused after, the song is 20 s further.
+	adb shell dumpsys battery unplug || true
+	adb shell input keyevent KEYCODE_SLEEP
+	adb shell dumpsys deviceidle force-idle || echo "::warning::Android didn't go idle."
+	sleep 20
+	adb shell dumpsys deviceidle unforce || true
+	adb shell dumpsys battery reset || true
+	adb shell input keyevent KEYCODE_WAKEUP
+	adb shell cmd media_session dispatch pause || fail "Android couldn't send the media key pause."
+	if waitstate 2 30; then
+		after=$(position)
+		echo "The song was at ${before:-?} ms, and ${after:-?} ms after 20 s with the screen off."
+		if [ -z "$before" ] || [ -z "$after" ]; then
+			fail "The phone's media session has no position."
+		elif [ $((after - before)) -lt 15000 ]; then
+			fail "MixMusic played $(((after - before) / 1000)) s of 20 with the screen off: Android stopped it."
+		fi
+	else
+		fail "The phone's media controls didn't pause MixMusic with the screen off."
+	fi
 else
 	fail "The phone's media session never played the phone's music."
 fi

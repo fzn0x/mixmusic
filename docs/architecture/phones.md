@@ -11,7 +11,8 @@ how MixMusic builds for them, and what its code does there.
 - **Android**: the Android SDK, its NDK and a JDK from 17 on, on any
   system. `bun run build -- -platform android/arm64` builds an APK for
   phones and tablets, and `android/amd64` one for the emulator, both signed
-  with the debug key, as `build/android/mixmusic-<version>.apk`.
+  with the debug key, as `build/android/mixmusic-<version>.apk`. Android
+  knows the app as `app.mixmusic` (`android.identifier`).
 - **iPhone and iPad**: a Mac with Xcode. `bun run build -- -platform
   ios/simulator` builds the app for the simulator, which
   `xcrun simctl install booted build/ios-simulator/MixMusic.app` installs.
@@ -28,6 +29,20 @@ iOS's on macOS. Their APKs and the simulator's app are the run's
 those compilers, `CGO_ENABLED=1 GOOS=android go list -deps ./...`, and the
 same with `GOOS=ios`, check the files each build takes, without compiling
 them.
+
+## Releases
+
+Each release has `mixmusic-<version>-android-arm64.apk`, for phones and
+tablets with Arm64, which nearly all are: release.yml's Android job
+builds it and signs it with MixMusic's upload key, the `ANDROID_KEYSTORE`
+secret (CONTRIBUTING.md). Every APK must be signed with that key: Android
+installs an update signed otherwise only once the user uninstalls the app,
+and its data with it. So without the key the release has no APK, rather
+than one of the debug key, and an APK of CI's, signed with a runner's
+debug key, must be uninstalled before a release's installs. Android orders
+updates by the version code, from the version: 0.5.13 is 513. Google
+Play, and a download for iPhones, aren't part of 0.5.13: iPhone users
+build from source.
 
 ## Build constraints
 

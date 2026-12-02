@@ -302,6 +302,76 @@ jobs:
       - name: Finish the site
         run: nix develop --command go run ./tools/sitefinish
 
+  # MixMusic for Android phones and tablets: an APK for phones (arm64) and
+  # one for the emulator (amd64), signed with the debug key, which testers
+  # install from the run's android artifact. Go links for Android with the
+  # NDK's clang (cgo), which the runner has with the SDK and a JDK: only
+  # this job compiles GOOS=android (docs/architecture/phones.md).
+  android:
+    name: Android
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.outputs.go || 'full') == 'full' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+      # Bun's and Go's packages, again if a download breaks off.
+      - run: bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
+      - run: bash .github/scripts/retry.sh 45 go mod download
+      # Gradle, which builds the app, and what it downloads, for each
+      # version of MyGo's CLI.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      # What MyGo finds of the SDK, the NDK and the JDK.
+      - run: bunx mygo doctor
+      # Android's emulator needs KVM: whether these runners have it, for a
+      # job that would start MixMusic in one.
+      - name: KVM
+        run: ls -l /dev/kvm || echo "This runner has no KVM."
+      - run: bun run build -- -platform android/arm64
+      - run: bun run build -- -platform android/amd64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: build/android*/*.apk
+          if-no-files-found: error
+
+  # MixMusic for iPhone and iPad, for the simulator: testers with a Mac
+  # install it from the run's ios-simulator artifact. Go links for iOS with
+  # Xcode's clang (cgo): only this job compiles GOOS=ios.
+  ios:
+    name: iOS
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.outputs.go || 'full') == 'full' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+      - run: bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
+      - run: bash .github/scripts/retry.sh 45 go mod download
+      # What MyGo finds of Xcode, its SDKs and the simulators.
+      - run: bunx mygo doctor
+      - run: bun run build -- -platform ios/simulator
+      # An artifact keeps no file's mode: a zip of the app keeps its
+      # executable's.
+      - name: Zip the app
+        run: ditto -c -k --keepParent build/ios-simulator/MixMusic.app MixMusic-ios-simulator.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ios-simulator
+          path: MixMusic-ios-simulator.zip
+          if-no-files-found: error
+
   # The release's builds, in the Nix shell release.yml builds them in.
   build:
     name: Build ${{ matrix.platform }}

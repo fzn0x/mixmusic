@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/tools"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -47,6 +48,30 @@ func TestMiniPlayerOnPhone(t *testing.T) {
 		show(s, tt, "/")
 		if _, ok := tt.Find(locales.PlayerMiniPlayer()); ok == phone {
 			t.Errorf("on a phone %v, the mini player's button shows %v", phone, ok)
+		}
+	}
+}
+
+// TestYTDLPOnPhone offers no yt-dlp on a phone, which can't run it (#887):
+// no word of it on Home, and in Settings › Playback no tools, no 5.1
+// surround and no audio as the account, which take it. A computer shows
+// them all.
+func TestYTDLPOnPhone(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, phone := range []bool{false, true} {
+		onPhone = phone
+		s := newTestShell(t)
+		tt := tester(t, s)
+		s.loads["tools"] = &loaded[tools.Status]{done: true, value: tools.Status{}}
+		show(s, tt, "/")
+		if got := tt.HasText(locales.ToolsNeedTitle()); got == phone {
+			t.Errorf("on a phone %v, Home asks for yt-dlp %v", phone, got)
+		}
+		show(s, tt, "/settings/playback")
+		for _, text := range []string{locales.ToolSettingsNotFound(), locales.SurroundTitle(), audioAsAccountTitle()} {
+			if got := tt.HasText(text); got == phone {
+				t.Errorf("on a phone %v, Settings › Playback shows %q %v", phone, text, got)
+			}
 		}
 	}
 }

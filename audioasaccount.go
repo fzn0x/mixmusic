@@ -11,9 +11,10 @@ import (
 // is off (#471): a dialog says what it brings and what it risks, and turns
 // it on only when asked. It waits while another dialog asks something.
 // Answered either way, or closed, it never shows again; the switch stays
-// in Settings › Playback › Sound.
+// in Settings › Playback › Sound. Phones, which have no such switch (#887),
+// never offer it.
 func (s *shell) audioAsAccountOffer(c *ui.Context) {
-	if s.set.AudioAsAccount || s.set.AudioAsAccountOffered || s.offer != nil || s.asking != nil {
+	if onPhone || s.set.AudioAsAccount || s.set.AudioAsAccountOffered || s.offer != nil || s.asking != nil {
 		return
 	}
 	if yt := s.accounts().YouTube; !yt.SignedIn || !yt.Premium {

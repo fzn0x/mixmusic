@@ -38,7 +38,7 @@ the phone:
 
 | On a computer | Its counterpart on phones |
 |---|---|
-| `internal/audio/output`: `output_darwin`, `devices_darwin`, `tap_darwin`, `output_linux`, `devices_linux` | `output_other`, `loopback_other` |
+| `internal/audio/output`: `output_darwin`, `devices_darwin`, `tap_darwin`, `output_linux`, `devices_linux` | `output_phone`, through `internal/phoneaudio`, and `loopback_other` |
 | `internal/nowplaying`: `nowplaying_darwin`, `nowplaying_linux` | `nowplaying_other` |
 | `internal/keypad`: `keypad_linux` | `keypad_other` |
 | `internal/portal`: `background_linux` | `background_other` |
@@ -59,8 +59,11 @@ check for `darwin` or `linux` never takes a phone. `app.OnPhone()`
 tablet, for the windows to leave out what belongs to computers; tests set
 `onPhone` to try what phones show.
 
-`internal/audio/output` has no output on phones yet, so MixMusic can't play
-there: `Available` returns `ErrUnsupported` until phones' own (#884).
+`internal/audio/output` plays on phones through `internal/phoneaudio`, a
+native module of MixMusic's own, in Swift and Kotlin, which only phones'
+builds import ([the audio engine](audio.md)). The windows offer no choice
+of output device on a phone (`onPhone` in the root package), whose system
+routes its audio.
 
 ## Configuration
 

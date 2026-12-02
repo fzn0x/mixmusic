@@ -124,6 +124,19 @@
   the visualizer and the plugins' analyser read while Spotify plays. It
   hears only while they read it; on macOS, which asks the user once, the
   tap is of WebKit's GPU process ([Spotify here](spotify-here.md#macos)).
+  On phones and tablets it plays through `internal/phoneaudio`, a native
+  module of MixMusic's own (#884): on iOS and iPadOS an `AVAudioEngine`,
+  whose player node plays the periods, in the audio session of music, and
+  on Android an `AudioTrack` of float stereo, for music. `phone.go` runs
+  the stream as a desktop's runs, periods of 10 ms held 40 ms ahead, and
+  its `Delay` is what the module holds and the system's latency;
+  `phone_test.go` runs it with a fake of the module, on any system.
+  `Devices` lists the phone alone, as its system routes its audio, so the
+  windows offer no choice of device there (`onPhone`). MyGo's native
+  modules are experimental: a release of MyGo may change the code it
+  generates in `internal/phoneaudio`, so go.mod and bun.lock pin MyGo to
+  one version, and a pull request that upgrades it passes CI's Android and
+  iOS builds before it merges.
 - **`internal/volume`** has the volume's curves, which Settings › Playback
   › Volume chooses between (#383): Natural, each tenth of the slider 6 dB
   down to -40 dB, and Linear, whose gain is the slider's position. The

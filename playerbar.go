@@ -332,7 +332,9 @@ func (s *shell) playerSide(c *ui.Context) {
 	s.sleepButton(c, room)
 	s.outputButton(c, room)
 	s.volumeControl(c)
-	if s.iconButton(c, "mini", "mini", locales.PlayerMiniPlayer(), false, 18).Clicked() {
+	// A phone shows one window, which fills its screen: it has no mini
+	// player.
+	if !onPhone && s.iconButton(c, "mini", "mini", locales.PlayerMiniPlayer(), false, 18).Clicked() {
 		s.showMini()
 	}
 }

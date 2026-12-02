@@ -28,9 +28,10 @@ type notchPlayer struct {
 }
 
 // followNotch shows and hides the player around the notch as the setting,
-// the player and the displays change, from the main window's opening.
+// the player and the displays change, from the main window's opening. A
+// phone's notch is the system's: it does nothing there.
 func (a *App) followNotch() {
-	if a.opts.Notch == nil {
+	if a.opts.Notch == nil || onPhone {
 		return
 	}
 	a.notch.once.Do(func() {

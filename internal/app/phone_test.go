@@ -1,6 +1,15 @@
 package app
 
-import "testing"
+import (
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/egoist/mygo"
+
+	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/store"
+)
 
 func TestPhoneOS(t *testing.T) {
 	for goos, want := range map[string]bool{
@@ -23,6 +32,81 @@ func TestOnPhone(t *testing.T) {
 		onPhone = want
 		if got := OnPhone(); got != want {
 			t.Errorf("with onPhone %v, OnPhone() = %v", want, got)
+		}
+	}
+}
+
+// TestPhoneLeavesOutComputersParts starts none of what belongs to
+// computers on a phone (#885): no global shortcuts, from the settings
+// either, nor media keys as such, no tray, no mini player, no player
+// around the notch, and no yt-dlp kept current.
+func TestPhoneLeavesOutComputersParts(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	a, hk, _ := newShortcutApp(t)
+	setGlobal(t, a, map[string]string{"player.toggle": "Mod+Alt+P"})
+	a.applyMediaKeys(true)
+	if a.applyGlobalShortcuts(true) {
+		t.Error("the global shortcuts' problems changed on a phone")
+	}
+	if calls := hk.take(); len(calls) != 0 {
+		t.Errorf("registered on a phone: %q", calls)
+	}
+
+	opened := 0
+	a.opts.TrayIcon = []byte("png")
+	a.opts.Mini = func(*App) *mygo.Window { opened++; return nil }
+	a.opts.Notch = func(*App) *mygo.Window { opened++; return nil }
+	var err error
+	if a.queue, err = store.Open(filepath.Join(a.opts.DataDir, "queue.json"), player.Saved{}); err != nil {
+		t.Fatal(err)
+	}
+	stream := &quietStream{}
+	p := player.New(offlineServices{playerServices{a}}, stream, connectDevice{a}, player.Saved{})
+	stream.p.Store(p)
+	a.goPlayer.Store(p)
+	t.Cleanup(p.Close)
+	a.setupTray()
+	a.showMini()
+	a.followNotch()
+	if a.tray != nil || opened != 0 {
+		t.Errorf("on a phone: a tray %v, %d windows opened", a.tray != nil, opened)
+	}
+
+	done := make(chan struct{})
+	go func() {
+		a.keepYTDLPCurrent()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Error("a phone keeps yt-dlp current")
+	}
+}
+
+// TestRegistersScheme registers mixmusic:// links as MixMusic starts only
+// where nothing else does: a copy for Windows or Linux that isn't packaged,
+// as a portable one. macOS and phones know them from the app as it
+// installs.
+func TestRegistersScheme(t *testing.T) {
+	for _, c := range []struct {
+		goos           string
+		packaged, want bool
+	}{
+		{"windows", false, true},
+		{"linux", false, true},
+		{"windows", true, false},
+		{"linux", true, false},
+		{"darwin", false, false},
+		{"darwin", true, false},
+		{"ios", true, false},
+		{"android", true, false},
+		{"ios", false, false},
+		{"android", false, false},
+	} {
+		if got := registersScheme(c.goos, c.packaged); got != c.want {
+			t.Errorf("registersScheme(%q, packaged %v) = %v, want %v", c.goos, c.packaged, got, c.want)
 		}
 	}
 }

@@ -336,10 +336,13 @@ jobs:
       # fails for what desktops need, as WebKitGTK, which this runner
       # lacks: the build below is what checks Android's tools.
       - run: bunx mygo doctor || true
-      # Android's emulator needs KVM: whether these runners have it, for a
-      # job that would start MixMusic in one.
+      # Android's emulator runs on KVM, which the runner has for root
+      # alone.
       - name: KVM
-        run: ls -l /dev/kvm || echo "This runner has no KVM."
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
       # Each build writes build/android/mixmusic-<version>.apk: named by
       # its processor, so the next one doesn't take its place. Gradle
       # downloads its tools and the app's libraries from Maven Central,
@@ -355,21 +358,45 @@ jobs:
             local wait
             for wait in 0 60 120 240 300 300 300 300 300 300 300; do
               sleep "$wait"
-              bun run build -- -platform "android/$1" 2>&1 | tee build.log && return 0
+              bun run build -- "$@" 2>&1 | tee build.log && return 0
               grep -q -e 'Could not resolve' -e 'Could not GET' -e 'Could not HEAD' -e 'Could not download'                 -e 'Server returned HTTP response code' build.log || return 1
               echo "::warning::Gradle couldn't download what the build needs: it tries again."
             done
             return 1
           }
           for abi in arm64 amd64; do
-            build "$abi"
+            build -platform "android/$abi"
             mv build/android/mixmusic-*.apk "mixmusic-android-$abi.apk"
           done
+          # The emulator's, for the check below: with MyGo's automation
+          # (e2e.go), and debuggable, which takes the environment from its
+          # launch.
+          export GOFLAGS=-tags=e2e
+          build -platform android/amd64 -debug
+          mv build/android/mixmusic-*.apk mixmusic-e2e.apk
       - uses: actions/upload-artifact@v7
         with:
           name: android
           path: mixmusic-android-*.apk
           if-no-files-found: error
+      # MixMusic opens on Android's emulator without what belongs to
+      # computers (#885): phone-check.sh says what it checks.
+      - run: go install github.com/egoist/mygo/plugins/automation/cmd/mygo-automation
+      - name: Open MixMusic in the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/android-check.sh mixmusic-e2e.apk
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: android-screenshot
+          path: mixmusic-android.png
+          if-no-files-found: ignore
 
   # MixMusic for iPhone and iPad, for the simulator: testers with a Mac
   # install it from the run's ios-simulator artifact. Go links for iOS with
@@ -400,6 +427,20 @@ jobs:
           name: ios-simulator
           path: MixMusic-ios-simulator.zip
           if-no-files-found: error
+      # MixMusic opens on an iPhone simulator without what belongs to
+      # computers (#885), as on Android's emulator: from a build with MyGo's
+      # automation (e2e.go), with -debug, which keeps it in.
+      - name: Build for the simulator's check
+        run: GOFLAGS=-tags=e2e bun run build -- -platform ios/simulator -debug
+      - run: go install github.com/egoist/mygo/plugins/automation/cmd/mygo-automation
+      - name: Open MixMusic in the simulator
+        run: bash .github/scripts/ios-check.sh build/ios-simulator/MixMusic.app
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ios-screenshot
+          path: mixmusic-ios.png
+          if-no-files-found: ignore
 
   # The release's builds, in the Nix shell release.yml builds them in.
   build:

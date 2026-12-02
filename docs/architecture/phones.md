@@ -24,7 +24,12 @@ Go links for phones with their own C compilers (cgo): the NDK's clang, and
 Xcode's. So only CI's jobs **Android** and **iOS** compile MixMusic for
 them, on every pull request: Android's on Ubuntu, with the runner's SDK, and
 iOS's on macOS. Their APKs and the simulator's app are the run's
-`android` and `ios-simulator` artifacts, for testers. On a computer without
+`android` and `ios-simulator` artifacts, for testers. Each job then opens
+MixMusic, in Android's emulator and in an iPhone simulator, from a build
+that takes MyGo's automation plugin (`e2e.go`, with `-debug`):
+`.github/scripts/phone-check.sh` reads its main window as a screen reader
+does, and its log, and the run keeps a screenshot of each (the
+`android-screenshot` and `ios-screenshot` artifacts). On a computer without
 those compilers, `CGO_ENABLED=1 GOOS=android go list -deps ./...`, and the
 same with `GOOS=ios`, check the files each build takes, without compiling
 them.
@@ -58,6 +63,39 @@ check for `darwin` or `linux` never takes a phone. `app.OnPhone()`
 (`internal/app/phone.go`) tells whether MixMusic runs on a phone or a
 tablet, for the windows to leave out what belongs to computers; tests set
 `onPhone` to try what phones show.
+
+On a phone, MixMusic starts without what belongs to computers (#885):
+
+- `App.Start` adds no tray, nor asks to play on in it, attaches no
+  taskbar buttons, and keeps no yt-dlp current. `hotkeys` gives no global
+  shortcuts, so neither the user's nor the media keys register, and
+  `MediaKeysAsShortcuts` says so for `ios` and `android`.
+- The mini player and the player around the notch don't open, and the
+  player bar has no mini player button: a phone shows one window, which
+  fills its screen.
+- Phones know `mixmusic://` links from `urlSchemes` in `mygo.config.ts`
+  as the app installs (`registersScheme`), and start it with no command
+  line, so `main` skips `--mcp`, `--allow-firewall` and the player's
+  commands.
+- The firewall (`firewall.Supported`), the Flatpak portal (`inFlatpak`),
+  macOS's menu bar and the keypad's + leave phones out by themselves.
+- The downloads go in the app's own data folder (`defaultDownloadsDir`):
+  Application Support on iOS, the app's files on Android, never the cache,
+  which the system clears.
+
+MyGo's single instance lock takes a Unix socket in the temporary folder,
+with a lock file beside it. Android's is the app's cache, where it works as
+on Linux. An iPhone app's folder has too long a path for a socket, so MyGo
+takes `/tmp`, which the sandbox refuses: MixMusic then runs as the only
+instance, as an iPhone app always is. The simulator's `/tmp` is the Mac's,
+which every simulator shares.
+
+Phones don't relaunch an app. `mygo.App.Relaunch` and `Quit` stop MyGo's
+loop there, and MixMusic shows nothing until the system ends it. Relaunch
+then starts the process's executable again, which iOS refuses, and which
+on Android is the system's `app_process`, not MixMusic. So nothing on a
+phone may offer a restart: Backups are in Settings › On the desktop, which
+phones leave out (#893), and updates install nothing there (#906).
 
 `internal/audio/output` plays on phones through `internal/phoneaudio`, a
 native module of MixMusic's own, in Swift and Kotlin, which only phones'

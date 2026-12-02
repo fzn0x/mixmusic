@@ -113,13 +113,16 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 	case r.Match("/podcast/{id}"):
 		s.podcastPage(c, r.Param("id"))
 	case r.Match("/library"):
+		r.Title(locales.RailLibrary())
 		s.libraryPage(c, "")
 	case r.Match("/library/{tab}"):
+		r.Title(locales.RailLibrary())
 		s.libraryPage(c, r.Param("tab"))
 	case r.Match(importPagePath):
 		r.Title(locales.PlaylistImportTitle())
 		s.importPage(c)
 	case r.Match("/now-playing"):
+		r.Title(locales.NowPlayingTitle())
 		s.nowPlayingPage(c)
 	case r.Match("/remote/{id}"):
 		s.remotePage(c, r.Param("id"))
@@ -129,22 +132,29 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 	case r.Match(roomsPath + "/{id}"):
 		s.roomFoundPage(c, r.Param("id"))
 	case r.Match("/settings"):
+		r.Title(locales.SettingsTitle())
 		s.settingsPage(c, "", r.Query("q"))
 	case r.Match("/settings/{tab}"):
+		r.Title(locales.SettingsTitle())
 		s.settingsPage(c, r.Param("tab"), r.Query("q"))
 	case r.Match("/explore"):
+		r.Title(locales.ExploreTitle())
 		s.explorePage(c, "")
 	case r.Match("/explore/{tab}"):
+		r.Title(locales.ExploreTitle())
 		s.explorePage(c, r.Param("tab"))
 	case r.Match("/mood/{params}"):
 		s.moodPage(c, r.Param("params"))
 	case r.Match("/stats"):
+		r.Title(locales.StatsTitle())
 		s.statsPage(c)
 	case r.Match("/plugin/{plugin}/{page}"):
 		s.pluginPage(c, "/plugin/"+r.Param("plugin")+"/"+r.Param("page"))
 	case r.Match("/marketplace"):
+		r.Title(locales.MarketplaceTitle())
 		s.marketplacePage(c, "")
 	case r.Match("/marketplace/{tab}"):
+		r.Title(locales.MarketplaceTitle())
 		s.marketplacePage(c, r.Param("tab"))
 	default:
 		s.lost(c, locales.ShellLostWhy())

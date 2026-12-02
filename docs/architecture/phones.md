@@ -34,8 +34,9 @@ does, and its log, and the run keeps a screenshot of each (the
 then plays a song of the phone's own music, and `android-check.sh` checks
 the phone's media session (#888): it shows the song, playing, from a
 service in the foreground, with its notification, whose screenshot the
-artifact keeps too, and pauses and plays again as Android's media keys
-ask. iOS's simulator has no tool that reads Now Playing. On a computer without
+artifact keeps too, pauses and plays again as Android's media keys ask,
+and plays on with the screen off and Android idle (Doze). iOS's simulator
+has no tool that reads Now Playing. On a computer without
 those compilers, `CGO_ENABLED=1 GOOS=android go list -deps ./...`, and the
 same with `GOOS=ios`, check the files each build takes, without compiling
 them.

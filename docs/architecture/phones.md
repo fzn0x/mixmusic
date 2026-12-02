@@ -11,7 +11,7 @@ how MixMusic builds for them, and what its code does there.
 - **Android**: the Android SDK, its NDK and a JDK from 17 on, on any
   system. `bun run build -- -platform android/arm64` builds an APK for
   phones and tablets, and `android/amd64` one for the emulator, both signed
-  with the debug key.
+  with the debug key, as `build/android/mixmusic-<version>.apk`.
 - **iPhone and iPad**: a Mac with Xcode. `bun run build -- -platform
   ios/simulator` builds the app for the simulator, which
   `xcrun simctl install booted build/ios-simulator/MixMusic.app` installs.

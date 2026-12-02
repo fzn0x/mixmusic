@@ -20,14 +20,16 @@ name: Rerun
 # the run stays red on its own. The release and the publishing workflows
 # aren't in the list: rerunning them is a decision. Pages and Cloudflare deploy only main's newest
 # commit, which their own "Still main's newest commit" step checks, so a
-# rerun of an older commit's run deploys nothing.
+# rerun of an older commit's run deploys nothing. Flathub's builds publish
+# nothing either: their linter fetches the links of the metainfo, and a
+# site that answers 503 once left main red until someone reran it.
 #
 # It checks out nothing and runs no code of the run it reruns: it only asks
 # GitHub to rerun it.
 
 on:
   workflow_run:
-    workflows: [CI, Linux app, Site pages, Pages, Cloudflare]
+    workflows: [CI, Linux app, Site pages, Pages, Cloudflare, Flathub]
     types: [completed]
 
 permissions:

@@ -36,7 +36,7 @@ func Open(o Options) (*Stream, error) {
 	if err != nil {
 		return nil, err
 	}
-	return openPhone(out, o)
+	return openPhone(out, o, phoneaudio.ErrInterrupted)
 }
 
 // Devices returns the phone itself: the system routes its audio to the

@@ -102,7 +102,19 @@ func (s *shell) commands() []command {
 		// Explore is YouTube Music's (#951).
 		cmds = slices.DeleteFunc(cmds, func(c command) bool { return c.id == "go.explore" })
 	}
+	if onPhone {
+		cmds = slices.DeleteFunc(cmds, func(c command) bool { return computerCommands[c.id] })
+	}
 	return cmds
+}
+
+// computerCommands are the commands a phone leaves out (#893): the mini
+// player and a window kept on top, as a phone shows one window; settings.json
+// in an editor; and the backups, whose restore starts MixMusic again,
+// which a phone never does.
+var computerCommands = map[string]bool{
+	"view.mini": true, "view.keepOnTop": true, "settings.openFile": true,
+	"backup.now": true, "backup.restore": true, "backup.undo": true,
 }
 
 // stepSpeed moves the speed of the kind of track that plays, songs or

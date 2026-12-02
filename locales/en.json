@@ -11004,6 +11004,10 @@
   "roomPageNextInRoom": "Next in the room",
   "roomPageNoGuests": "No one joined yet.",
   "roomPageNoRooms": "No room is on the network now. Rooms show here, and in the player bar's devices menu, while MixMusic hosts one on this network.",
+  "roomPageNotOnPhones": "Listen with friends isn't on phones and tablets yet.",
+  "@roomPageNotOnPhones": {
+    "description": "On a phone or a tablet, under the title of the page a link to a room of Listen with friends opens: rooms come to phones and tablets later."
+  },
   "roomPageNothingPlays": "Nothing plays in the room.",
   "roomPageOpenLink": "open the link",
   "roomPagePlays": "Plays {title}",

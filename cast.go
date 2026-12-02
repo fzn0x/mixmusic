@@ -17,8 +17,12 @@ const roomCast = 40
 // castShown reports whether the player bar shows the cast button: while a
 // cast device, or a computer with MixMusic's remote control on, is on the
 // network, or the player plays on a cast device, or a room of Listen with
-// friends runs or is found.
+// friends runs or is found. A phone shows none: casting and the rooms
+// come to phones later (#893).
 func (s *shell) castShown() bool {
+	if onPhone {
+		return false
+	}
 	if len(s.svc.Player.CastDevices()) > 0 || len(s.a.Remote().Computers()) > 0 || s.roomsShown() {
 		return true
 	}

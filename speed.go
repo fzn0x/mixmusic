@@ -59,7 +59,7 @@ func (s *shell) speedLocked() string {
 		return spotify
 	case s.st.Live:
 		return locales.SpeedMenuLockedLive()
-	case src == nil && s.set.SpotifyPlayback != settings.SpotifyPlaybackMatch:
+	case src == nil && s.set.SpotifyPlays() != settings.SpotifyPlaybackMatch:
 		if cur, ok := s.st.Current(); ok && cur.Track.Source == media.SourceSpotify {
 			return spotify
 		}

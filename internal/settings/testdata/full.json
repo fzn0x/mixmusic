@@ -282,6 +282,9 @@
     "/home/me/Music/Albums",
     "/media/me/Records"
   ],
+  "spotifyOn": false,
+  "youtubeMusicOn": false,
+  "servicesOffered": true,
   "spotifyClientId": "0123456789abcdef",
   "scrobbling": false,
   "lastfmLoves": true,

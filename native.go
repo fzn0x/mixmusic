@@ -51,6 +51,7 @@ func Open(a *app.App, hidden bool) *mygo.Window {
 	}))
 	fitOnScreen(s.win)
 	s.start()
+	s.offerServices()
 	s.useMenuBar()
 	s.useKeypad()
 	s.usePlugins()

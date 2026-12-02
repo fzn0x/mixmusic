@@ -108,8 +108,11 @@ type Client struct {
 	// OnToken is called with every new token, to keep it for the next run.
 	OnToken func(Token)
 
-	mu     sync.Mutex
-	token  Token
+	mu    sync.Mutex
+	token Token
+	// off is set while the user turned Spotify off (#951): the client
+	// acts signed out, keeping token for when it's on again.
+	off    bool
 	hashes *gqlHashStore
 	// lyricsWait records when Spotify's color-lyrics endpoint may be asked
 	// again after answering HTTP 429.
@@ -142,11 +145,20 @@ func (c *Client) SetToken(t Token) {
 	c.token = t
 }
 
-// SignedIn reports whether a user is signed in.
+// SetOff has the client act signed out while off is set, as while the
+// user turned Spotify off: it asks Spotify nothing as them, and keeps the
+// sign-in for when it's on again.
+func (c *Client) SetOff(off bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.off = off
+}
+
+// SignedIn reports whether a user is signed in, and Spotify isn't off.
 func (c *Client) SignedIn() bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.token.SPDC != "" || c.token.RefreshToken != "" || c.token.AccessToken != ""
+	return !c.off && (c.token.SPDC != "" || c.token.RefreshToken != "" || c.token.AccessToken != "")
 }
 
 // IsWebSession reports whether the client is signed in with a Spotify web
@@ -154,7 +166,7 @@ func (c *Client) SignedIn() bool {
 func (c *Client) IsWebSession() bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.token.IsWebSession()
+	return !c.off && c.token.IsWebSession()
 }
 
 func (c *Client) spT() string {
@@ -168,7 +180,7 @@ func (c *Client) spT() string {
 func (c *Client) Granted(scope string) bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return slices.Contains(strings.Fields(c.token.Scope), scope)
+	return !c.off && slices.Contains(strings.Fields(c.token.Scope), scope)
 }
 
 // AccessToken returns a valid access token of the signed-in user, for
@@ -183,9 +195,9 @@ func (c *Client) accessToken(ctx context.Context, force bool) (string, error) {
 	c.refreshing.Lock()
 	defer c.refreshing.Unlock()
 	c.mu.Lock()
-	old := c.token
+	old, off := c.token, c.off
 	c.mu.Unlock()
-	if old.AccessToken == "" && old.RefreshToken == "" && old.SPDC == "" {
+	if off || old.AccessToken == "" && old.RefreshToken == "" && old.SPDC == "" {
 		return "", ErrNotSignedIn
 	}
 	if old.Valid() && !force {

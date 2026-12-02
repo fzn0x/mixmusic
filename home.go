@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"slices"
 
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
@@ -32,11 +33,21 @@ func (s *shell) homePage(c *ui.Context) {
 			s.homeEditor(c)
 			return
 		}
-		labels := make([]string, len(homeFilters))
+		// The pivots of the services shown (#951), which a pivot of one
+		// turned off since leaves for the first.
+		var filters []int
+		var labels []string
 		for i, f := range homeFilters {
-			labels[i] = f.label()
+			if s.uses(f.source) {
+				filters, labels = append(filters, i), append(labels, f.label())
+			}
 		}
-		s.pageHeader(c, locales.HomeTitle(), labels, &s.homeFilter)
+		pivot := slices.Index(filters, s.homeFilter)
+		if pivot < 0 {
+			pivot, s.homeFilter = 0, 0
+		}
+		s.pageHeader(c, locales.HomeTitle(), labels, &pivot)
+		s.homeFilter = filters[pivot]
 		s.toolProblems(c)
 		accounts := fetch(s, "accounts", func(ctx context.Context) (app.AccountsStatus, error) { return s.svc.Accounts.Status(ctx), nil })
 
@@ -69,7 +80,7 @@ func (s *shell) homePage(c *ui.Context) {
 					s.navigate("/search")
 				}
 			}
-			offer := accounts.done && !accounts.value.Spotify.SignedIn
+			offer := accounts.done && !accounts.value.Spotify.SignedIn && s.set.SpotifyOn
 			span := tileWide
 			if offer {
 				span = tileSmall

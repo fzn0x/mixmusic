@@ -11629,6 +11629,18 @@
       }
     }
   },
+  "servicesSpotifyDesc": "Shows Spotify on Home, in search and in your library, and its sign-in. Off, MixMusic asks Spotify nothing and sets up neither its player nor its DRM; the Spotify songs you saved play from YouTube.",
+  "@servicesSpotifyDesc": {
+    "description": "Under the Spotify switch in Settings › Accounts › Music services (servicesTitle), and under its tickbox on the page of the first start (welcomeTitle): what showing Spotify brings, and what turning it off does. DRM is the copy protection of Spotify's own player."
+  },
+  "servicesTitle": "Music services",
+  "@servicesTitle": {
+    "description": "Title of the group in Settings › Accounts, above the sign-ins, with a switch for Spotify and one for YouTube Music, which choose whether MixMusic shows each."
+  },
+  "servicesYouTubeDesc": "Shows YouTube Music on Home, in search, in Explore and in your library, and its sign-in. Off, MixMusic asks it nothing as your account, and songs still play from YouTube.",
+  "@servicesYouTubeDesc": {
+    "description": "Under the YouTube Music switch in Settings › Accounts › Music services (servicesTitle), and under its tickbox on the page of the first start (welcomeTitle): what showing YouTube Music brings, and what turning it off does. YouTube finds the audio of every song, so songs still play."
+  },
   "settingsAddonProblem": "The {kind, select, plugin {plugin} other {theme}} in “{folder}” did not load: {error}",
   "@settingsAddonProblem": {
     "placeholders": {
@@ -13370,6 +13382,22 @@
         "type": "String"
       }
     }
+  },
+  "welcomeChange": "You can change this at any time in Settings › Accounts.",
+  "@welcomeChange": {
+    "description": "On the page of the first start (welcomeTitle), under the tickboxes of the services."
+  },
+  "welcomeContinue": "Continue",
+  "@welcomeContinue": {
+    "description": "On the page of the first start (welcomeTitle): the button that goes on to Home."
+  },
+  "welcomeLead": "Choose the music services MixMusic shows. With neither, it plays the music on your computer.",
+  "@welcomeLead": {
+    "description": "Under welcomeTitle, above a tickbox for Spotify and one for YouTube Music."
+  },
+  "welcomeTitle": "Welcome to MixMusic",
+  "@welcomeTitle": {
+    "description": "Title of the page MixMusic shows once, on its first start, to choose the music services it shows."
   },
   "widgetsLoading": "Loading",
   "widgetsTryAgain": "try again",

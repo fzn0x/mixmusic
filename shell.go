@@ -101,6 +101,9 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 	case r.Match("/search"):
 		r.Title(locales.ShellTitleSearch())
 		s.searchPage(c, r.Query("q"))
+	case r.Match(welcomePath):
+		r.Title(locales.WelcomeTitle())
+		s.welcomePage(c)
 	case r.Match("/album/{id}"):
 		s.albumPage(c, r.Param("id"))
 	case r.Match("/artist/{id}"):

@@ -192,6 +192,7 @@ Music files from your own folders, played like any other track.
 
 Signing in to YouTube Music, scrobbling and Discord.
 
+- **[Choose your music services](accounts.md#music-services).** Shows Spotify, YouTube Music, both or neither, as asked at the first start. One that's off leaves Home, search and the library, and Spotify off sets up neither its player nor its DRM. *Settings › Accounts › Music services* · since 0.5.13
 - **[Sign in to YouTube Music](accounts.md#the-sign-in-window).** Signs you in on Google's own page in a MixMusic window, for your home feed, library and likes. *Settings › Accounts › YouTube Music* · since 0.2.0
 - **[Sign in with your browser](accounts.md#sign-in-with-your-browser).** Signs in to YouTube Music in Firefox or Zen with a fresh profile, where Google refuses the sign-in window. *Settings › Accounts › YouTube Music* · since 0.5.11
 - **[Import a browser's session](accounts.md#import-from-a-browser).** Takes the YouTube Music session of a browser you signed in with, without using the sign-in window. *Settings › Accounts › YouTube Music* · since 0.5.9

@@ -503,6 +503,9 @@ func (a *App) apply(s settings.Settings) {
 	if a.auth.ClientID() != s.SpotifyClientID {
 		a.auth.SetClientID(s.SpotifyClientID)
 	}
+	// A service that's off acts signed out, keeping its sign-in (#951).
+	a.spotify.SetOff(!s.SpotifyOn)
+	a.youtube.SetOff(!s.YouTubeMusicOn)
 	if mygo.App.IsReady() {
 		a.applyMediaKeys(s.MediaKeys)
 	}
@@ -522,7 +525,9 @@ func (a *App) apply(s settings.Settings) {
 		p.SettingsChanged(a.roomSettings(s))
 		a.applyEngine(s)
 	}
-	if s.SpotifyPlayback != settings.SpotifyPlaybackHere {
+	// Spotify's player in MixMusic, and its DRM, go once Spotify plays
+	// otherwise, or is off.
+	if s.SpotifyPlays() != settings.SpotifyPlaybackHere {
 		a.here.close()
 	}
 	if a.youtube.SignedIn() && a.youtube.Channel() != s.YouTubeChannel {

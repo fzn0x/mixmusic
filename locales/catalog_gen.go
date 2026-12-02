@@ -35000,6 +35000,64 @@ func (msgs Messages) SeekPartTip(kind string, from string, to string) string {
 	return Catalog.Format(msgs.locale, "seekPartTip", map[string]any{"kind": kind, "from": from, "to": to})
 }
 
+// ServicesSpotifyDesc says "Shows Spotify on Home, in search and in your library, and its sign-in. Off, MixMusic asks Spotify nothing and sets up…"
+// in the language the app shows.
+//
+// Under the Spotify switch in Settings › Accounts › Music services
+// (servicesTitle), and under its tickbox on the page of the first start
+// (welcomeTitle): what showing Spotify brings, and what turning it off
+// does. DRM is the copy protection of Spotify's own player.
+func ServicesSpotifyDesc() string { return In(i18n.Locale()).ServicesSpotifyDesc() }
+
+// ServicesSpotifyDesc says "Shows Spotify on Home, in search and in your library, and its sign-in. Off, MixMusic asks Spotify nothing and sets up…"
+// in the language of msgs.
+//
+// Under the Spotify switch in Settings › Accounts › Music services
+// (servicesTitle), and under its tickbox on the page of the first start
+// (welcomeTitle): what showing Spotify brings, and what turning it off
+// does. DRM is the copy protection of Spotify's own player.
+func (msgs Messages) ServicesSpotifyDesc() string {
+	return Catalog.Format(msgs.locale, "servicesSpotifyDesc", nil)
+}
+
+// ServicesTitle says "Music services"
+// in the language the app shows.
+//
+// Title of the group in Settings › Accounts, above the sign-ins, with a
+// switch for Spotify and one for YouTube Music, which choose whether
+// MixMusic shows each.
+func ServicesTitle() string { return In(i18n.Locale()).ServicesTitle() }
+
+// ServicesTitle says "Music services"
+// in the language of msgs.
+//
+// Title of the group in Settings › Accounts, above the sign-ins, with a
+// switch for Spotify and one for YouTube Music, which choose whether
+// MixMusic shows each.
+func (msgs Messages) ServicesTitle() string {
+	return Catalog.Format(msgs.locale, "servicesTitle", nil)
+}
+
+// ServicesYouTubeDesc says "Shows YouTube Music on Home, in search, in Explore and in your library, and its sign-in. Off, MixMusic asks it nothin…"
+// in the language the app shows.
+//
+// Under the YouTube Music switch in Settings › Accounts › Music
+// services (servicesTitle), and under its tickbox on the page of the first
+// start (welcomeTitle): what showing YouTube Music brings, and what turning
+// it off does. YouTube finds the audio of every song, so songs still play.
+func ServicesYouTubeDesc() string { return In(i18n.Locale()).ServicesYouTubeDesc() }
+
+// ServicesYouTubeDesc says "Shows YouTube Music on Home, in search, in Explore and in your library, and its sign-in. Off, MixMusic asks it nothin…"
+// in the language of msgs.
+//
+// Under the YouTube Music switch in Settings › Accounts › Music
+// services (servicesTitle), and under its tickbox on the page of the first
+// start (welcomeTitle): what showing YouTube Music brings, and what turning
+// it off does. YouTube finds the audio of every song, so songs still play.
+func (msgs Messages) ServicesYouTubeDesc() string {
+	return Catalog.Format(msgs.locale, "servicesYouTubeDesc", nil)
+}
+
 // SettingsAddonProblem says "The {kind, select, plugin {plugin} other {theme}} in “{folder}” did not load: {error}"
 // in the language the app shows.
 func SettingsAddonProblem(kind string, folder string, error string) string {
@@ -40678,6 +40736,70 @@ func WebViewMissingWindows(feature string) string {
 // address as it is.
 func (msgs Messages) WebViewMissingWindows(feature string) string {
 	return Catalog.Format(msgs.locale, "webViewMissingWindows", map[string]any{"feature": feature})
+}
+
+// WelcomeChange says "You can change this at any time in Settings › Accounts."
+// in the language the app shows.
+//
+// On the page of the first start (welcomeTitle), under the tickboxes of the
+// services.
+func WelcomeChange() string { return In(i18n.Locale()).WelcomeChange() }
+
+// WelcomeChange says "You can change this at any time in Settings › Accounts."
+// in the language of msgs.
+//
+// On the page of the first start (welcomeTitle), under the tickboxes of the
+// services.
+func (msgs Messages) WelcomeChange() string {
+	return Catalog.Format(msgs.locale, "welcomeChange", nil)
+}
+
+// WelcomeContinue says "Continue"
+// in the language the app shows.
+//
+// On the page of the first start (welcomeTitle): the button that goes on to
+// Home.
+func WelcomeContinue() string { return In(i18n.Locale()).WelcomeContinue() }
+
+// WelcomeContinue says "Continue"
+// in the language of msgs.
+//
+// On the page of the first start (welcomeTitle): the button that goes on to
+// Home.
+func (msgs Messages) WelcomeContinue() string {
+	return Catalog.Format(msgs.locale, "welcomeContinue", nil)
+}
+
+// WelcomeLead says "Choose the music services MixMusic shows. With neither, it plays the music on your computer."
+// in the language the app shows.
+//
+// Under welcomeTitle, above a tickbox for Spotify and one for YouTube
+// Music.
+func WelcomeLead() string { return In(i18n.Locale()).WelcomeLead() }
+
+// WelcomeLead says "Choose the music services MixMusic shows. With neither, it plays the music on your computer."
+// in the language of msgs.
+//
+// Under welcomeTitle, above a tickbox for Spotify and one for YouTube
+// Music.
+func (msgs Messages) WelcomeLead() string {
+	return Catalog.Format(msgs.locale, "welcomeLead", nil)
+}
+
+// WelcomeTitle says "Welcome to MixMusic"
+// in the language the app shows.
+//
+// Title of the page MixMusic shows once, on its first start, to choose the
+// music services it shows.
+func WelcomeTitle() string { return In(i18n.Locale()).WelcomeTitle() }
+
+// WelcomeTitle says "Welcome to MixMusic"
+// in the language of msgs.
+//
+// Title of the page MixMusic shows once, on its first start, to choose the
+// music services it shows.
+func (msgs Messages) WelcomeTitle() string {
+	return Catalog.Format(msgs.locale, "welcomeTitle", nil)
 }
 
 // WidgetsLoading says "Loading"

@@ -219,9 +219,9 @@ func spotifyPlayer(t media.Track, st settings.Settings, now *player.Source) (Tra
 		return "", false
 	}
 	switch {
-	case st.SpotifyPlayback == settings.SpotifyPlaybackConnect:
+	case st.SpotifyPlays() == settings.SpotifyPlaybackConnect:
 		return PlaysConnect, true
-	case st.SpotifyPlayback == settings.SpotifyPlaybackHere && spotifyPlaysHere:
+	case st.SpotifyPlays() == settings.SpotifyPlaybackHere && spotifyPlaysHere:
 		return PlaysSpotify, true
 	}
 	return "", false

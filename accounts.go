@@ -17,11 +17,16 @@ import (
 
 func init() { addSettings("accounts", 10, (*shell).accountSettings) }
 
-// accountSettings sign in and out of Spotify, YouTube Music and Last.fm.
+// accountSettings sign in and out of Spotify, YouTube Music and Last.fm:
+// of the music services shown (services.go).
 func (s *shell) accountSettings(c *ui.Context) {
 	st := s.accounts()
-	s.spotifyAccount(c, st.Spotify)
-	s.youtubeAccount(c, st.YouTube)
+	if s.set.SpotifyOn {
+		s.spotifyAccount(c, st.Spotify)
+	}
+	if s.set.YouTubeMusicOn {
+		s.youtubeAccount(c, st.YouTube)
+	}
 	s.lastfmAccount(c, st.Lastfm)
 }
 

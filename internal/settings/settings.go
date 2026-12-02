@@ -66,7 +66,8 @@ var idRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
 // UnmarshalJSON reads settings, those of the versions before 0.5.6 too,
 // where Discord showed nothing until the user turned it on and pasted the
 // ID of an application of theirs. Those settings show what plays now,
-// unless the user had pasted an ID and turned it off.
+// unless the user had pasted an ID and turned it off. Settings from before
+// MixMusic asked which services to show (#951) never ask: they keep both.
 func (s *Settings) UnmarshalJSON(data []byte) error {
 	type plain Settings
 	if err := json.Unmarshal(data, (*plain)(s)); err != nil {
@@ -74,13 +75,30 @@ func (s *Settings) UnmarshalJSON(data []byte) error {
 	}
 	s.readPaths()
 	var keys struct {
-		Before *bool `json:"discordPresence"`
-		Now    *bool `json:"showOnDiscord"`
+		Before  *bool `json:"discordPresence"`
+		Now     *bool `json:"showOnDiscord"`
+		Offered *bool `json:"servicesOffered"`
 	}
-	if json.Unmarshal(data, &keys) == nil && keys.Now == nil && keys.Before != nil {
+	if json.Unmarshal(data, &keys) != nil {
+		return nil
+	}
+	if keys.Now == nil && keys.Before != nil {
 		s.DiscordPresence = *keys.Before || strings.TrimSpace(s.DiscordAppID) == ""
 	}
+	if keys.Offered == nil {
+		s.ServicesOffered = true
+	}
 	return nil
+}
+
+// SpotifyPlays is how Spotify tracks play: as SpotifyPlayback chooses,
+// or, while Spotify is off, through MixMusic's own player from YouTube
+// Music, which takes no Spotify account and no DRM (#951).
+func (s Settings) SpotifyPlays() SpotifyPlayback {
+	if !s.SpotifyOn {
+		return SpotifyPlaybackMatch
+	}
+	return s.SpotifyPlayback
 }
 
 // ValidID reports whether id can name a theme or a plugin: lowercase

@@ -65,15 +65,16 @@ func (p *Preferences) Change(base, next settings.Settings) (settings.Settings, e
 	return s, uerr
 }
 
-// Reset puts back the settings of a new install, keeping the accounts, the
-// tools set up, and the folder the downloads are in. A settings.json with
-// a mistake is kept as settings.json.broken.
+// Reset puts back the settings of a new install, keeping the accounts and
+// which services show, the tools set up, and the folder the downloads are
+// in. A settings.json with a mistake is kept as settings.json.broken.
 func (p *Preferences) Reset() (settings.Settings, error) {
 	a := p.a
 	cur := a.settings.Get()
 	prev := cur.Clean()
 	d := settings.Default()
 	d.SpotifyClientID = cur.SpotifyClientID
+	d.SpotifyOn, d.YouTubeMusicOn, d.ServicesOffered = cur.SpotifyOn, cur.YouTubeMusicOn, cur.ServicesOffered
 	d.YouTubeChannel = cur.YouTubeChannel
 	d.YTDLPPath, d.JSRuntime = cur.YTDLPPath, cur.JSRuntime
 	d.CacheFolder, d.CacheWithDownloads = cur.CacheFolder, cur.CacheWithDownloads

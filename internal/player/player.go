@@ -601,7 +601,7 @@ func New(svc Services, stream Stream, device Device, saved Saved) *Player {
 		settle: connectSettle, settleDefault: connectSettle, goOn: connectGoOn}
 	st := svc.Settings()
 	p.s = State{Index: -1, Repeat: RepeatOff, Volume: volume.Of(st.Volume), Speed: 1}
-	p.spotifyMode, p.skipDisliked, p.skipAI = st.SpotifyPlayback, st.SkipDisliked, st.SkipAI
+	p.spotifyMode, p.skipDisliked, p.skipAI = st.SpotifyPlays(), st.SkipDisliked, st.SkipAI
 	p.hideExplicit = st.HideExplicit
 	p.parts.settings = st.SkipParts
 	p.surround = st.Surround

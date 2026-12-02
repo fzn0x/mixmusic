@@ -84,6 +84,11 @@ func (s *shell) searchPage(c *ui.Context, q string) {
 			s.recentSearches(c)
 			return
 		}
+		// A scope of a service turned off (#951) goes back to all music.
+		scopes := s.searchScopesShown()
+		if scopes[s.searchScope] == "" {
+			s.searchScope = 0
+		}
 		res := fetch(s, "search:"+q, func(ctx context.Context) (app.SearchResponse, error) { return s.svc.Catalog.Search(ctx, q) })
 		var counts []int
 		if res.done && res.err == nil && s.searchScope != youtubeScope {
@@ -105,7 +110,9 @@ func (s *shell) searchPage(c *ui.Context, q string) {
 		}
 		order := sortBestMatch
 		ui.Row(c).Margin(0, 0, 24).Wrap().GapX(16).GapY(12).AlignItems(ui.Center).Children(func() {
-			s.segmented(c, "scope", locales.SearchServices(), &s.searchScope, searchScopeLabels()...)
+			if shown := len(slices.DeleteFunc(slices.Clone(scopes), func(l string) bool { return l == "" })); shown > 1 {
+				s.segmented(c, "scope", locales.SearchServices(), &s.searchScope, scopes...)
+			}
 			order = s.sortSelect(c, q, sortPivot, s.searchScope)
 		})
 		if s.searchScope == youtubeScope {
@@ -123,7 +130,7 @@ func (s *shell) searchPage(c *ui.Context, q string) {
 			s.problem(c, res.err, func() { s.forget("search:" + q) })
 			return
 		}
-		if !res.value.SpotifySignedIn && s.searchScope != 2 && s.searchScope != youtubeScope {
+		if !res.value.SpotifySignedIn && s.set.SpotifyOn && s.searchScope != 2 && s.searchScope != youtubeScope {
 			ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 16).Children(func() {
 				inlineMessage(c, locales.SearchYouTubeOnly(mark(0, locales.SearchSignInSpotify())), func(text string) {
 					s.linkOf(c, text, "/settings/accounts")

@@ -322,13 +322,16 @@ jobs:
       - run: bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
       - run: bash .github/scripts/retry.sh 45 go mod download
       # Gradle, which builds the app, and what it downloads, for each
-      # version of MyGo's CLI.
+      # version of MyGo's CLI, or else what an older one downloaded. Main
+      # saves the cache every pull request starts from: a pull request's
+      # own is its alone.
       - uses: actions/cache@v6
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: gradle-${{ runner.os }}-
       # What MyGo finds of the SDK, the NDK and the JDK, for the log. It
       # fails for what desktops need, as WebKitGTK, which this runner
       # lacks: the build below is what checks Android's tools.
@@ -338,11 +341,28 @@ jobs:
       - name: KVM
         run: ls -l /dev/kvm || echo "This runner has no KVM."
       # Each build writes build/android/mixmusic-<version>.apk: named by
-      # its processor, so the next one doesn't take its place.
+      # its processor, so the next one doesn't take its place. Gradle
+      # downloads its tools and the app's libraries from Maven Central,
+      # Google's repository and Gradle's, which refuse a busy runner for a
+      # while ("429 Too Many Requests"), as they did main's first build,
+      # before the cache held them. A build that couldn't download what it
+      # needs tries again, for about 45 minutes, as retry.sh does; one that
+      # fails otherwise fails at once.
       - name: Build
         run: |
+          set -o pipefail
+          build() {
+            local wait
+            for wait in 0 60 120 240 300 300 300 300 300 300 300; do
+              sleep "$wait"
+              bun run build -- -platform "android/$1" 2>&1 | tee build.log && return 0
+              grep -q -e 'Could not resolve' -e 'Could not GET' -e 'Could not HEAD' -e 'Could not download'                 -e 'Server returned HTTP response code' build.log || return 1
+              echo "::warning::Gradle couldn't download what the build needs: it tries again."
+            done
+            return 1
+          }
           for abi in arm64 amd64; do
-            bun run build -- -platform "android/$abi"
+            build "$abi"
             mv build/android/mixmusic-*.apk "mixmusic-android-$abi.apk"
           done
       - uses: actions/upload-artifact@v7

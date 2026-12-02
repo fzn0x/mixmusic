@@ -76,4 +76,43 @@ export default defineConfig({
     // sign-in to YouTube Music.
     depends: ["libpulse0 | libasound2 | libasound2t64", "libayatana-appindicator3-1", "libsecret-1-0"],
   },
+  // iPhone and iPad (docs/architecture/phones.md). Each key that phones'
+  // tasks need is here from the start, so that those changes keep out of
+  // this file.
+  ios: {
+    // Music goes on with the screen locked and in other apps.
+    backgroundModes: ["audio"],
+    // Both ways on iPhones, MyGo's default: iOS never turns to one left out
+    // here, and the lyrics stage turns on its side (#916) where phones
+    // otherwise stay upright (#895, with mygo.SetOrientations). iPads turn
+    // every way.
+    orientations: ["portrait", "landscape"],
+    infoPlist: {
+      // MixMusic on a phone controls MixMusic on a computer, which it finds
+      // on the network: iOS asks first, with this reason. It hides the
+      // services NSBonjourServices doesn't name, as macOS does.
+      NSLocalNetworkUsageDescription: "MixMusic finds MixMusic on your computers on the network, to control it.",
+      NSBonjourServices: ["_googlecast._tcp", "_mixmusic._tcp", "_fcast._tcp"],
+      // The pages of web views reach those over plain HTTP.
+      NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
+      // MixMusic's folder in the Files app, where the songs it plays from
+      // the phone go, opened in place.
+      UIFileSharingEnabled: true,
+      LSSupportsOpeningDocumentsInPlace: true,
+    },
+  },
+  // Android phones and tablets. MyGo declares INTERNET, the network's
+  // state and notifications (POST_NOTIFICATIONS) itself.
+  android: {
+    permissions: [
+      // Music goes on in the background, in a media playback service.
+      "FOREGROUND_SERVICE",
+      "FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+      "WAKE_LOCK",
+      // The songs on the phone.
+      "READ_MEDIA_AUDIO",
+      // Finding MixMusic on computers, and speakers, with multicast DNS.
+      "CHANGE_WIFI_MULTICAST_STATE",
+    ],
+  },
 });

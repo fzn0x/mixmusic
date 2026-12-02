@@ -1,4 +1,4 @@
-//go:build !(windows && (amd64 || arm64)) && !(darwin && (amd64 || arm64))
+//go:build (!(windows && (amd64 || arm64)) && !(darwin && (amd64 || arm64))) || ios
 
 package output
 

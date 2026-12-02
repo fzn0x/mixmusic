@@ -80,7 +80,7 @@ The **On the desktop** group:
 | Row | What it does |
 |---|---|
 | [Close to the tray](desktop.md#close-to-the-tray) | Closing the window keeps the music playing; quit from the tray icon. Off at first. |
-| Media keys | The keyboard's play, next and previous keys control MixMusic. On at first. |
+| Media keys | The keyboard's play, next and previous keys control MixMusic. On at first. Windows and Linux: on macOS, they reach MixMusic through Now Playing. |
 | [Notifications](desktop.md#notifications) | Tells what starts playing while neither MixMusic's window nor the mini player is in front. On at first. |
 | [Show what plays in the window title](desktop.md#the-window-title) | The window's title names the track that plays. On at first. |
 | [Show what plays on Discord](desktop.md#discord) | Your Discord profile shows what you listen to. On at first. Under it, **Discord application ID**, to show another application's name, a preview of your status, and [what it shows](desktop.md#what-your-discord-status-shows): what comes after "Listening to", its two lines, the cover, the service's badge, the time left, a Listen button, and whether it stays while paused. |

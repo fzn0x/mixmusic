@@ -132,7 +132,13 @@
   its `Delay` is what the module holds and the system's latency;
   `phone_test.go` runs it with a fake of the module, on any system.
   `Devices` lists the phone alone, as its system routes its audio, so the
-  windows offer no choice of device there (`onPhone`). MyGo's native
+  windows offer no choice of device there (`onPhone`). A phone call, or
+  another app's audio, stops iOS's engine: the module's `Write` returns
+  `ErrInterrupted`, and the stream's failure wraps `output.ErrInterrupted`,
+  which `internal/app` passes on as `audio.ErrInterrupted`: the engine
+  pauses with no error, and the next Play opens a new output, which the
+  media session asks once the call ends (#888). A change of the route, as
+  to headphones, stops the engine too: the module starts it again. MyGo's native
   modules are experimental: a release of MyGo may change the code it
   generates in `internal/phoneaudio`, so go.mod and bun.lock pin MyGo to
   one version, and a pull request that upgrades it passes CI's Android and

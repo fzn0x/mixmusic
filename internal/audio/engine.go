@@ -54,6 +54,12 @@ const (
 // ErrNoOutput is why an engine can't play when the output can't start.
 var ErrNoOutput = errors.New("no audio output device")
 
+// ErrInterrupted is why an output stopped when the system took the audio
+// for a while, as for a phone call on an iPhone: an output's failure that
+// wraps it pauses the engine with no error, and the engine plays again,
+// on a new output, once asked.
+var ErrInterrupted = errors.New("the system interrupted the audio")
+
 // Engine plays tracks on two decks, so that one can fade into the next,
 // each at its speed and turned down to an even loudness when its track is
 // loud, through the preamp, equalizer, levelling, volume and analyser of
@@ -874,7 +880,9 @@ func (e *Engine) report() {
 	if outFailure != nil {
 		e.stopOutput()
 		e.events.Playing(false)
-		e.events.Error(ErrNoOutput)
+		if !errors.Is(outFailure, ErrInterrupted) {
+			e.events.Error(ErrNoOutput)
+		}
 		return
 	}
 	if d != nil && (playing || ended || time.Duration(e.lastTime.Load()) != position) {

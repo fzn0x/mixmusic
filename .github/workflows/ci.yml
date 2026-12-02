@@ -380,7 +380,8 @@ jobs:
           path: mixmusic-android-*.apk
           if-no-files-found: error
       # MixMusic opens on Android's emulator without what belongs to
-      # computers (#885): phone-check.sh says what it checks.
+      # computers (#885), as phone-check.sh says, and plays the phone's
+      # music in its media session (#888), as android-check.sh says.
       - run: go install github.com/egoist/mygo/plugins/automation/cmd/mygo-automation
       - name: Open MixMusic in the emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -395,7 +396,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: android-screenshot
-          path: mixmusic-android.png
+          path: mixmusic-android*.png
           if-no-files-found: ignore
 
   # MixMusic for iPhone and iPad, for the simulator: testers with a Mac

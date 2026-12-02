@@ -30,7 +30,13 @@ MixMusic, in Android's emulator and in an iPhone simulator, from a build
 that takes MyGo's automation plugin (`e2e.go`, with `-debug`):
 `.github/scripts/phone-check.sh` reads its main window as a screen reader
 does, and its log, and the run keeps a screenshot of each (the
-`android-screenshot` and `ios-screenshot` artifacts). On a computer without
+`android-screenshot` and `ios-screenshot` artifacts). Android's emulator
+then plays a song of the phone's own music, and `android-check.sh` checks
+the phone's media session (#888): it shows the song, playing, from a
+service in the foreground, with its notification, whose screenshot the
+artifact keeps too, pauses and plays again as Android's media keys ask,
+and plays on with the screen off and Android idle (Doze). iOS's simulator
+has no tool that reads Now Playing. On a computer without
 those compilers, `CGO_ENABLED=1 GOOS=android go list -deps ./...`, and the
 same with `GOOS=ios`, check the files each build takes, without compiling
 them.
@@ -117,6 +123,30 @@ native module of MixMusic's own, in Swift and Kotlin, which only phones'
 builds import ([the audio engine](audio.md)). The windows offer no choice
 of output device on a phone (`onPhone` in the root package), whose system
 routes its audio.
+
+The same module holds the phone's media session (#888), which
+`internal/nowplaying` shows what plays in (`nowplaying_phone.go`, with
+`phone.go` and its tests run on any system with a fake). The session
+passes on what the controls ask, and what the audio session tells:
+
+- **iOS**: Now Playing (`MPNowPlayingInfoCenter`), which the lock
+  screen, Control Center and AirPlay show, and `MPRemoteCommandCenter`'s
+  play, pause, next, previous and seek, which headphones, Bluetooth and
+  CarPlay send too. A phone call or another app's audio pauses, and plays
+  again once the system says so. Headphones unplugged pause.
+- **Android**: a `MediaSession`, whose notification Android 13 and later
+  show in Quick Settings, in `PlaybackService`, a service of media
+  playback in the foreground while music plays (`kotlin/src/main/
+  AndroidManifest.xml` declares it), with a partial wake lock, so that the
+  system lets it play with the screen off. It holds the audio focus while
+  music plays: another app's sound ducks it, or pauses it, for a while or
+  for good, and `ACTION_AUDIO_BECOMING_NOISY` pauses it. A media
+  session's notification needs no `POST_NOTIFICATIONS`, which Android 13
+  exempts it from, so MixMusic asks for none.
+
+The phone shows the track only as what it shows changes: it moves the
+position on by itself. MixMusic's own notification of each track stays
+off on phones, as the media notification shows it.
 
 ## Configuration
 

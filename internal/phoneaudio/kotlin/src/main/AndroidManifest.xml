@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The service of media playback the Session keeps in the foreground while
+     music plays (Session.kt): the app's manifest takes it in as it builds,
+     with the permissions mygo.config.ts declares. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <service
+            android:name="com.github.fzn0x.mixmusic.internal.phoneaudio.PlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+    </application>
+</manifest>

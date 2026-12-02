@@ -1,6 +1,7 @@
 package output
 
 import (
+	"errors"
 	"fmt"
 	"sync/atomic"
 	"time"
@@ -26,27 +27,33 @@ type phoneHost interface {
 // of what is heard, as a desktop's device does. It ignores Options.Device:
 // the phone plays where its user chose, as on headphones or AirPlay.
 type phoneStream struct {
-	render   func([]float32, int)
-	host     phoneHost
-	stopping atomic.Bool
-	done     chan struct{}
-	delay    atomic.Int64 // frames
+	render func([]float32, int)
+	host   phoneHost
+	// interrupted is the host's error for a write the system interrupted,
+	// which the stream's failure wraps as ErrInterrupted, or nil.
+	interrupted error
+	stopping    atomic.Bool
+	done        chan struct{}
+	delay       atomic.Int64 // frames
 }
 
 // openPhone starts a stream on host, as Open does, and returns once host is
-// open.
-func openPhone(host phoneHost, o Options) (*phoneStream, error) {
+// open. A write that fails with interrupted, the host's error when the
+// system took the audio, fails the stream with ErrInterrupted.
+func openPhone(host phoneHost, o Options, interrupted error) (*phoneStream, error) {
 	ahead := int(int64(Rate) * int64(bufferDuration) / int64(time.Second))
 	if err := host.Open(Rate, ahead); err != nil {
 		host.Close()
 		return nil, err
 	}
-	s := &phoneStream{render: o.Render, host: host, done: make(chan struct{})}
+	s := &phoneStream{render: o.Render, host: host, interrupted: interrupted, done: make(chan struct{})}
 	go func() {
 		err := s.run()
 		s.host.Close()
 		close(s.done)
-		if err != nil && o.Failed != nil {
+		// A write that fails once Stop asked for the end ends the stream
+		// as Stop does: nothing failed.
+		if err != nil && !s.stopping.Load() && o.Failed != nil {
 			o.Failed(err)
 		}
 	}()
@@ -73,6 +80,9 @@ func (s *phoneStream) run() error {
 			return err
 		}
 		if err := s.host.Write(b); err != nil {
+			if s.interrupted != nil && errors.Is(err, s.interrupted) {
+				return fmt.Errorf("%w: %w", ErrInterrupted, err)
+			}
 			return fmt.Errorf("output: the phone's audio output stopped: %w", err)
 		}
 		s.delay.Store(int64(s.host.Delay()))

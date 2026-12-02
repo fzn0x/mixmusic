@@ -135,7 +135,7 @@ func (c *counting) render(out []float32, ch int) {
 func TestPhoneStream(t *testing.T) {
 	f := newFakePhone()
 	var c counting
-	s, err := openPhone(f, Options{Channels: Surround, Render: c.render, Failed: func(err error) { t.Errorf("the stream failed: %v", err) }})
+	s, err := openPhone(f, Options{Channels: Surround, Render: c.render, Failed: func(err error) { t.Errorf("the stream failed: %v", err) }}, errPhoneInterrupted)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -206,38 +206,48 @@ func TestPhoneStream(t *testing.T) {
 	}
 }
 
+// errPhoneInterrupted is the fake output's error for a write the system
+// interrupted, as phoneaudio.ErrInterrupted is the phone's.
+var errPhoneInterrupted = errors.New("the system took the audio")
+
 // TestPhoneStreamFails ends the stream once the phone's output stops of
-// itself, as for a phone call, or render panics: Failed is told why, the
-// output closes, and Stop returns at once after.
+// itself, or the system interrupts it, as for a phone call, or render
+// panics: Failed is told why, the output closes, and Stop returns at once
+// after.
 func TestPhoneStreamFails(t *testing.T) {
 	stopped := errors.New("the engine stopped")
 	for _, tt := range []struct {
-		name   string
-		render func([]float32, int)
-		fail   bool
-		want   string
+		name        string
+		render      func([]float32, int)
+		fail        error
+		want        string
+		interrupted bool
 	}{
-		{name: "the output stops", render: func(out []float32, _ int) { clear(out) }, fail: true, want: "the phone's audio output stopped: the engine stopped"},
+		{name: "the output stops", render: func(out []float32, _ int) { clear(out) }, fail: stopped, want: "the phone's audio output stopped: the engine stopped"},
+		{name: "the system interrupts it", render: func(out []float32, _ int) { clear(out) }, fail: errPhoneInterrupted, want: "the system took the audio", interrupted: true},
 		{name: "render panics", render: func([]float32, int) { panic("no") }, want: "rendering the audio failed: no"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			f := newFakePhone()
 			failed := make(chan error, 1)
-			s, err := openPhone(f, Options{Render: tt.render, Failed: func(err error) { failed <- err }})
+			s, err := openPhone(f, Options{Render: tt.render, Failed: func(err error) { failed <- err }}, errPhoneInterrupted)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if tt.fail {
+			if tt.fail != nil {
 				f.waitFull(t)
-				f.fail(stopped)
+				f.fail(tt.fail)
 			}
 			select {
 			case err := <-failed:
 				if !strings.Contains(err.Error(), tt.want) {
 					t.Errorf("failed with %q, want %q", err, tt.want)
 				}
-				if tt.fail && !errors.Is(err, stopped) {
+				if tt.fail != nil && !errors.Is(err, tt.fail) {
 					t.Errorf("failed with %v, which isn't the output's error", err)
+				}
+				if errors.Is(err, ErrInterrupted) != tt.interrupted {
+					t.Errorf("failed with %v: interrupted %v, want %v", err, errors.Is(err, ErrInterrupted), tt.interrupted)
 				}
 			case <-time.After(5 * time.Second):
 				t.Fatal("Failed wasn't called")
@@ -258,13 +268,32 @@ func TestPhoneStreamOpenFails(t *testing.T) {
 	f := newFakePhone()
 	f.openErr = errors.New("no audio session")
 	var c counting
-	if _, err := openPhone(f, Options{Render: c.render, Failed: func(err error) { t.Errorf("Failed(%v)", err) }}); !errors.Is(err, f.openErr) {
+	if _, err := openPhone(f, Options{Render: c.render, Failed: func(err error) { t.Errorf("Failed(%v)", err) }}, errPhoneInterrupted); !errors.Is(err, f.openErr) {
 		t.Fatalf("openPhone: %v, want %v", err, f.openErr)
 	}
 	time.Sleep(20 * time.Millisecond)
 	if c.periods.Load() != 0 {
 		t.Error("rendered for an output that didn't open")
 	}
+	if f.closes != 1 {
+		t.Errorf("the output closed %d times, want once", f.closes)
+	}
+}
+
+// TestPhoneStreamStopsQuietly calls no Failed for a write that fails once
+// Stop asked for the end, as one the output's Close cut short.
+func TestPhoneStreamStopsQuietly(t *testing.T) {
+	f := newFakePhone()
+	s, err := openPhone(f, Options{Render: func(out []float32, _ int) { clear(out) }, Failed: func(err error) { t.Errorf("Failed(%v) after Stop", err) }}, errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.waitFull(t)
+	s.stopping.Store(true)
+	f.fail(errors.New("closed meanwhile"))
+	s.Stop()
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	if f.closes != 1 {
 		t.Errorf("the output closed %d times, want once", f.closes)
 	}

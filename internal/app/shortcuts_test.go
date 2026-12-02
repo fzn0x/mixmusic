@@ -495,10 +495,15 @@ func TestGlobalShortcutsWaitForMyGo(t *testing.T) {
 // TestMediaKeysAsShortcuts registers the keyboard's media keys as global
 // shortcuts where they reach MixMusic so, and unregisters them as their
 // switch turns off. On macOS, where Now Playing passes them on and MyGo's
-// global shortcuts take none, it registers nothing.
+// global shortcuts take none, it registers nothing, nor on phones.
 func TestMediaKeysAsShortcuts(t *testing.T) {
-	if MediaKeysAsShortcuts("darwin") || !MediaKeysAsShortcuts("windows") || !MediaKeysAsShortcuts("linux") {
-		t.Error("media keys as global shortcuts: want them on Windows and Linux only")
+	for _, goos := range []string{"darwin", "ios", "android"} {
+		if MediaKeysAsShortcuts(goos) {
+			t.Errorf("media keys as global shortcuts on %s: want them on Windows and Linux only", goos)
+		}
+	}
+	if !MediaKeysAsShortcuts("windows") || !MediaKeysAsShortcuts("linux") {
+		t.Error("media keys as global shortcuts: want them on Windows and Linux")
 	}
 	a, hk, _ := newShortcutApp(t)
 	hk.take()

@@ -78,8 +78,12 @@ type globalShortcuts struct {
 }
 
 // hotkeys is what registers the global shortcuts: the options' Hotkeys, or
-// MyGo once the app is ready, or nil before.
+// MyGo once the app is ready, or nil before. Phones have no global
+// shortcuts, nor media keys as such: nil there.
 func (a *App) hotkeys() Hotkeys {
+	if onPhone {
+		return nil
+	}
 	if a.opts.Hotkeys != nil {
 		return a.opts.Hotkeys
 	}

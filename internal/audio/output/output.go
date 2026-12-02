@@ -21,6 +21,10 @@ var (
 	ErrNoDevice = errors.New("output: no audio output device")
 	// ErrUnsupported is returned where there is no output.
 	ErrUnsupported = errors.New("output: no audio output on this system")
+	// ErrInterrupted is why a stream stopped when the system took the
+	// audio for a while, as for a phone call on an iPhone: Options.Failed
+	// gets an error that wraps it. A stream opened after plays again.
+	ErrInterrupted = errors.New("output: the system interrupted the audio")
 )
 
 // Rate is the sample rate of a Stream, in Hz.

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestOutputDeviceOnPhone shows no choice of output device on a phone,
@@ -32,5 +33,20 @@ func TestOutputDeviceOnPhone(t *testing.T) {
 	}
 	if s.loads[outputDevicesKey] != nil {
 		t.Error("the window asked for the output devices on a phone")
+	}
+}
+
+// TestMiniPlayerOnPhone shows the mini player's button beside the volume on
+// a computer, and none on a phone, whose one window fills the screen.
+func TestMiniPlayerOnPhone(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, phone := range []bool{false, true} {
+		onPhone = phone
+		s := newTestShell(t)
+		tt := testerOf(t, s, 1280, 820)
+		show(s, tt, "/")
+		if _, ok := tt.Find(locales.PlayerMiniPlayer()); ok == phone {
+			t.Errorf("on a phone %v, the mini player's button shows %v", phone, ok)
+		}
 	}
 }

@@ -130,6 +130,21 @@ on Android is the system's `app_process`, not MixMusic. So nothing on a
 phone may offer a restart: Backups are in Settings › On the desktop, which
 phones leave out (#893), and updates install nothing there (#906).
 
+Phones leave out the settings and commands of what belongs to computers
+(#893). Settings has no On the desktop section (`shownSettingsTabs`), so
+neither shows nor finds the tray, the notch, a window kept on top,
+Discord's status, the overlay, the remote control, Listen with friends,
+the firewall, the AI assistants, the backups or settings.json; About
+resets the settings instead. Shortcuts lists no global ones, and the
+command palette no mini player, window on top, settings.json or backups
+(`computerCommands`). The player bar has no cast button, whose menu holds
+the rooms, and a link to a room says rooms aren't on phones yet. A phone
+shows no app's folders, so no row opens the downloads', the offline
+cache's, the themes', the plugins' or the logs' folder, nor picks another
+(`opensFolders`). Where a computer shows a file in its file manager, a
+phone shares it: `Shell.ShowItemInFolder` opens the share sheet there, and
+the item says Share.
+
 A phone never quits an app either: the user leaves it, and the system may
 end it in the background without a word, so that the handlers of a quit
 never run (#886). MyGo tells the app's going to the background as the

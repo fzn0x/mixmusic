@@ -75,6 +75,9 @@ with the reason. [Marketplace](marketplace.md) tells more.
 
 ### Desktop
 
+Phones and tablets have no Desktop section, as its rows belong to
+computers: **Reset settings** is in About there.
+
 The **On the desktop** group:
 
 | Row | What it does |
@@ -143,7 +146,9 @@ configuration, each with **copy**, and the assistants connected.
 Every command, by group, with its keys: **From any app** first, the global
 shortcuts, then playback, go to, view, add-ons and settings, then the
 themes and the plugins' commands. See
-[Keyboard shortcuts](#keyboard-shortcuts) below.
+[Keyboard shortcuts](#keyboard-shortcuts) below. Phones and tablets list no
+**From any app**, nor the mini player, keeping the window on top,
+settings.json or the backups, which belong to computers.
 
 ### About
 

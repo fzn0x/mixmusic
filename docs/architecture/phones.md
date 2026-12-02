@@ -148,6 +148,35 @@ so an app the user swiped away from the background comes back too. The
 page shows, and scrolls as far once it loaded as far, unless the user
 scrolled first. Desktops never ask.
 
+A window narrower than 600 DIPs, a phone's or an iPad's in Slide Over,
+takes the phone's layout (#889, `phoneshell.go`). The width decides, as
+MyGo tells no phone from a tablet, and a window that widens takes the
+computer's layout again, on the same page. The phone's has no rail, top
+bar or side panel:
+
+- The pages take the whole width, with margins of 16 DIPs (`look.phone`
+  in `layoutOf`).
+- Under them, a player bar of one row: the artwork, the title and the
+  artists, which open the now playing page, then like, play or pause and
+  next, over a line that fills as the track plays.
+- Along the foot, MyGo's `mobile.BottomBar` with Home, Search, Library and
+  More. More lists the rail's other pages, with Podcasts. A tab starts the
+  history afresh at its page, as phones' tabs do. A page any tab reaches,
+  as an album's, keeps lit the tab it was reached from.
+- Search shows the search box over its page.
+
+The router shows its pages as the system's stack (`Router.SystemStack`):
+under UIKit's navigation bar on iOS, with its swipe back from the left
+edge, and under Material's toolbar on Android, each with the page's title
+(`Route.Title`) and a way back. Where the system shows no bar, as in the
+tests, a page reached from another has a bar of its own, with the way back
+and, once a playlist's or an album's head scrolled away, the head. MyGo
+keeps the window's content inside the phone's bars and cutout, and the
+tabs reach under the home bar. The status bar's icons follow the theme:
+light over a dark one, dark over a light one (`setBarStyle`).
+`phoneshell_test.go` holds the window at 390 by 844 and 360 by 800 DIPs,
+with the bars' insets, and taps it with a finger.
+
 `internal/audio/output` plays on phones through `internal/phoneaudio`, a
 native module of MixMusic's own, in Swift and Kotlin, which only phones'
 builds import ([the audio engine](audio.md)). The windows offer no choice

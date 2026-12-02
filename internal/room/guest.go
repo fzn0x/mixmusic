@@ -263,7 +263,7 @@ func (s *Session) Preview() Preview {
 }
 
 // Join joins the room the guest knocked at, and returns once the host let
-// it in.
+// it in. It fails with why the session ended, as Err tells it.
 func (s *Session) Join(ctx context.Context) error {
 	s.mu.Lock()
 	joined := s.joined
@@ -272,8 +272,11 @@ func (s *Session) Join(ctx context.Context) error {
 		return nil
 	}
 	if err := s.f.Send(message{Type: "join"}, s.timing.silence()); err != nil {
+		// The session may have ended as the join went: the host gave the
+		// room a new code, or ended the preview, and the connection
+		// closed. That is why it failed.
 		s.end(ErrLost)
-		return err
+		return s.Err()
 	}
 	select {
 	case <-s.joinedCh:

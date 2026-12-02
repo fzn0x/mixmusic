@@ -106,13 +106,13 @@ func (a *App) commandGoPlayer(p *player.Player, cmd PlayerCommand) {
 				// The like takes the dislike back.
 				p.Disliked(cur.Track.ID, false)
 			}
-			go func() {
+			a.marking.Go(func() {
 				if err := (&Collection{a}).SetLiked(context.Background(), cur.Track, !liked); err != nil {
 					log.Printf("mixmusic: liking %s: %v", cur.Track.ID, err)
 					return
 				}
 				a.notifyLiked(cur.Track, !liked)
-			}()
+			})
 		}
 	case CommandDislike:
 		if cur, ok := p.State().Current(); ok {
@@ -129,14 +129,14 @@ func (a *App) commandGoPlayer(p *player.Player, cmd PlayerCommand) {
 // disliked songs, and hears of it again if the library can't keep it.
 func (a *App) dislikeGoPlayer(p *player.Player, t media.Track, disliked bool) {
 	p.Disliked(t.ID, disliked)
-	go func() {
+	a.marking.Go(func() {
 		if err := (&Collection{a}).SetDisliked(context.Background(), t, disliked); err != nil {
 			log.Printf("mixmusic: disliking %s: %v", t.ID, err)
 			p.Disliked(t.ID, !disliked)
 			return
 		}
 		a.notifyDisliked(t, disliked)
-	}()
+	})
 }
 
 // playerServices is the app as the services of the native interface's

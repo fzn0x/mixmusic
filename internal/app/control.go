@@ -287,13 +287,13 @@ func (h controlHost) like(p *player.Player, t media.Track, on bool) {
 	if on && a.IsDisliked(t.ID) {
 		p.Disliked(t.ID, false)
 	}
-	go func() {
+	a.marking.Go(func() {
 		if err := (&Collection{a}).SetLiked(context.Background(), t, on); err != nil {
 			log.Printf("mixmusic: control: liking %s: %v", t.ID, err)
 			return
 		}
 		p.Tell(player.Notice{Message: controlLiked(t, on)})
-	}()
+	})
 }
 
 // dislike dislikes the track that plays, or takes the dislike back, as the
@@ -304,14 +304,14 @@ func (h controlHost) like(p *player.Player, t media.Track, on bool) {
 func (h controlHost) dislike(p *player.Player, t media.Track, on bool) {
 	a := h.a
 	p.Disliked(t.ID, on)
-	go func() {
+	a.marking.Go(func() {
 		if err := (&Collection{a}).SetDisliked(context.Background(), t, on); err != nil {
 			log.Printf("mixmusic: control: disliking %s: %v", t.ID, err)
 			p.Disliked(t.ID, !on)
 			return
 		}
 		p.Tell(player.Notice{Message: controlDisliked(t, on)})
-	}()
+	})
 }
 
 // controlLiked is what the toast of a track liked, or no longer, says.

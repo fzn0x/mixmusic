@@ -30,7 +30,12 @@ MixMusic, in Android's emulator and in an iPhone simulator, from a build
 that takes MyGo's automation plugin (`e2e.go`, with `-debug`):
 `.github/scripts/phone-check.sh` reads its main window as a screen reader
 does, and its log, and the run keeps a screenshot of each (the
-`android-screenshot` and `ios-screenshot` artifacts). On a computer without
+`android-screenshot` and `ios-screenshot` artifacts). Android's emulator
+then plays a song of the phone's own music, and `android-check.sh` checks
+the phone's media session (#888): it shows the song, playing, from a
+service in the foreground, with its notification, whose screenshot the
+artifact keeps too, and pauses and plays again as Android's media keys
+ask. iOS's simulator has no tool that reads Now Playing. On a computer without
 those compilers, `CGO_ENABLED=1 GOOS=android go list -deps ./...`, and the
 same with `GOOS=ios`, check the files each build takes, without compiling
 them.

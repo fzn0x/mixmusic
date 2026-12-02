@@ -50,6 +50,8 @@ func downloadReason(reason, why string) string {
 	switch reason {
 	case downloads.ReasonNeedsYTDLP:
 		return locales.DownloadsReasonNeedsYTDLP()
+	case downloads.ReasonPhone:
+		return locales.DownloadsReasonPhone()
 	case downloads.ReasonNoAudio:
 		return locales.DownloadsReasonNoAudio()
 	case downloads.ReasonNoMatch:

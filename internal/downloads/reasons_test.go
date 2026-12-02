@@ -42,7 +42,7 @@ func TestFailureReasons(t *testing.T) {
 // TestReasonOf names the failures the windows tell in their language.
 func TestReasonOf(t *testing.T) {
 	for err, want := range map[error]string{
-		tools.ErrNoYTDLP: ReasonNeedsYTDLP, match.ErrNoMatch: ReasonNoMatch, errBadAudio: ReasonBadAudio,
+		tools.ErrNoYTDLP: ReasonNeedsYTDLP, tools.ErrPhone: ReasonPhone, match.ErrNoMatch: ReasonNoMatch, errBadAudio: ReasonBadAudio,
 		errNotYouTube: ReasonNotYouTube, errNoMatcher: ReasonNoMatcher, errHidden: ReasonExplicit, errors.New("something else"): "",
 	} {
 		if got := reasonOf(err); got != want {

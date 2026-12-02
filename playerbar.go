@@ -78,23 +78,7 @@ func (s *shell) nowPlayingInfo(c *ui.Context) {
 		}
 		ui.Row(c).Gap(6).MinWidth(0).Children(func() {
 			s.sourceMark(c, t.Source, false)
-			line := names(t.Artists)
-			if src := s.st.Source; src != nil {
-				switch {
-				case src.Mode == player.ModeStream && src.Track.ID != t.ID:
-					line = locales.PlayerViaYouTube(line)
-				case src.Mode == player.ModeConnect:
-					line = locales.PlayerOnSpotify(line)
-				}
-			}
-			// While MixMusic plays it at another speed than its own.
-			if sp := s.st.Speed; sp > 0 && sp != 1 && s.st.Source != nil {
-				line = locales.PlayerSpeed(line, speedLabel(sp))
-			}
-			if s.st.Waiting {
-				line = locales.PlayerWaiting(line)
-			}
-			ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0)
+			ui.Text(c, s.artistsLine(t)).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0)
 		})
 		if next, ok := s.st.UpNext(); ok && next.Track.ID != t.ID && s.panel != "queue" {
 			if w, _ := c.Size(); w >= 1100 {
@@ -107,6 +91,29 @@ func (s *shell) nowPlayingInfo(c *ui.Context) {
 		s.likeButton(c, "player-like", t, 18)
 		s.dislikeButton(c, "player-dislike", t, 18)
 	})
+}
+
+// artistsLine is the line under the title of t, which plays: its
+// artists, and how it plays, where it plays from elsewhere, at another
+// speed, or waits.
+func (s *shell) artistsLine(t media.Track) string {
+	line := names(t.Artists)
+	if src := s.st.Source; src != nil {
+		switch {
+		case src.Mode == player.ModeStream && src.Track.ID != t.ID:
+			line = locales.PlayerViaYouTube(line)
+		case src.Mode == player.ModeConnect:
+			line = locales.PlayerOnSpotify(line)
+		}
+	}
+	// While MixMusic plays it at another speed than its own.
+	if sp := s.st.Speed; sp > 0 && sp != 1 && s.st.Source != nil {
+		line = locales.PlayerSpeed(line, speedLabel(sp))
+	}
+	if s.st.Waiting {
+		line = locales.PlayerWaiting(line)
+	}
+	return line
 }
 
 // likeButton likes a track, or no longer.

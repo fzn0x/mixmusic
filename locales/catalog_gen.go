@@ -11572,6 +11572,28 @@ func (msgs Messages) DownloadsReasonNotYouTube() string {
 	return Catalog.Format(msgs.locale, "downloadsReasonNotYouTube", nil)
 }
 
+// DownloadsReasonPhone says "it can't download on phones and tablets yet"
+// in the language the app shows.
+//
+// Why a track couldn't download, on a phone or a tablet: only yt-dlp finds
+// its audio, and phones and tablets can't run yt-dlp. It goes in the
+// {reason} of downloadsMarkFailed, downloadsStatusFailed and
+// downloadsHoldFailing, so it starts in lowercase where the language has
+// cases.
+func DownloadsReasonPhone() string { return In(i18n.Locale()).DownloadsReasonPhone() }
+
+// DownloadsReasonPhone says "it can't download on phones and tablets yet"
+// in the language of msgs.
+//
+// Why a track couldn't download, on a phone or a tablet: only yt-dlp finds
+// its audio, and phones and tablets can't run yt-dlp. It goes in the
+// {reason} of downloadsMarkFailed, downloadsStatusFailed and
+// downloadsHoldFailing, so it starts in lowercase where the language has
+// cases.
+func (msgs Messages) DownloadsReasonPhone() string {
+	return Catalog.Format(msgs.locale, "downloadsReasonPhone", nil)
+}
+
 // DownloadsRemoveAll says "remove all downloads"
 // in the language the app shows.
 //
@@ -15580,6 +15602,26 @@ func ErrorToolsNoYTDLP() string { return In(i18n.Locale()).ErrorToolsNoYTDLP() }
 // program's name.
 func (msgs Messages) ErrorToolsNoYTDLP() string {
 	return Catalog.Format(msgs.locale, "errorToolsNoYTDLP", nil)
+}
+
+// ErrorToolsPhone says "this track can't play on phones and tablets yet"
+// in the language the app shows.
+//
+// An error, as a toast or inside a message that leads it, as
+// playerCouldntPlay, on a phone or a tablet: YouTube's player API gave no
+// audio for the track, and only yt-dlp, a program phones and tablets can't
+// run, would find it. It starts in lowercase where the language has cases.
+func ErrorToolsPhone() string { return In(i18n.Locale()).ErrorToolsPhone() }
+
+// ErrorToolsPhone says "this track can't play on phones and tablets yet"
+// in the language of msgs.
+//
+// An error, as a toast or inside a message that leads it, as
+// playerCouldntPlay, on a phone or a tablet: YouTube's player API gave no
+// audio for the track, and only yt-dlp, a program phones and tablets can't
+// run, would find it. It starts in lowercase where the language has cases.
+func (msgs Messages) ErrorToolsPhone() string {
+	return Catalog.Format(msgs.locale, "errorToolsPhone", nil)
 }
 
 // ErrorYouTubeAlreadyInPlaylist says "YouTube Music didn't add the track: that playlist has it already"

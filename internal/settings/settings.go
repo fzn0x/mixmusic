@@ -9,8 +9,10 @@ import (
 )
 
 // NativeAudio reports whether MixMusic's audio engine plays on this
-// system: 64-bit Windows, macOS and Linux.
-const NativeAudio = (runtime.GOOS == "windows" || runtime.GOOS == "darwin" || runtime.GOOS == "linux") &&
+// system: 64-bit Windows, macOS and Linux, iOS and iPadOS, and Android,
+// whose simulators and emulators on computers are amd64.
+const NativeAudio = (runtime.GOOS == "windows" || runtime.GOOS == "darwin" || runtime.GOOS == "linux" ||
+	runtime.GOOS == "ios" || runtime.GOOS == "android") &&
 	(runtime.GOARCH == "amd64" || runtime.GOARCH == "arm64")
 
 // Settings are the user's preferences, by section: each section's file

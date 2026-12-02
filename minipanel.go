@@ -520,7 +520,7 @@ func (s *shell) miniChapters(c *ui.Context, t media.Track) {
 func (s *shell) miniOutput(c *ui.Context) {
 	ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 4, 8).Children(func() {
 		shown := false
-		if settings.NativeAudio {
+		if settings.NativeAudio && !onPhone {
 			shown = true
 			s.miniOutputDevices(c)
 		}

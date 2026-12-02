@@ -61,8 +61,12 @@ func globalCommandTitle(gc app.GlobalCommand) string {
 }
 
 // globalShortcutSettings list the commands that global shortcuts run, and
-// their keys, which the user records as the window's shortcuts.
+// their keys, which the user records as the window's shortcuts. A phone
+// gives an app none (#885), so it lists none.
 func (s *shell) globalShortcutSettings(c *ui.Context) {
+	if onPhone {
+		return
+	}
 	s.group(c, locales.GlobalKeysGroup(), func() {
 		s.hint(c, globalHint(runtime.GOOS))
 		for _, gc := range app.GlobalCommands {

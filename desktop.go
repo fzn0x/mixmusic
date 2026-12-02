@@ -76,12 +76,24 @@ func (s *shell) desktopSettings(c *ui.Context) {
 				s.showSettingsFile()
 			}
 		}, "settings.json json config")
-		s.row(c, locales.DesktopSettingsReset(), locales.DesktopSettingsResetAbout(), func() {
-			if s.button(c, "reset", locales.DesktopSettingsResetButton(), false).Clicked() {
-				s.resetting = true
-			}
-		}, "defaults")
+		s.resetRow(c)
 	})
+	s.resetDialog(c)
+}
+
+// resetRow puts back the settings of a new install, once the user says so
+// in resetDialog: in Settings › On the desktop, or in About on a phone,
+// which has no such section.
+func (s *shell) resetRow(c *ui.Context) {
+	s.row(c, locales.DesktopSettingsReset(), locales.DesktopSettingsResetAbout(), func() {
+		if s.button(c, "reset", locales.DesktopSettingsResetButton(), false).Clicked() {
+			s.resetting = true
+		}
+	}, "defaults")
+}
+
+// resetDialog asks whether to reset the settings, and does.
+func (s *shell) resetDialog(c *ui.Context) {
 	if s.confirm(c, "reset-settings", &s.resetting, locales.DesktopSettingsResetTitle(), locales.DesktopSettingsResetConfirm(), locales.DesktopSettingsResetButton()) {
 		if _, err := s.svc.Preferences.Reset(); err != nil {
 			s.notes = append(s.notes, noticeOf(err))

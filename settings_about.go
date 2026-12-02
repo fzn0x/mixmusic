@@ -43,7 +43,7 @@ func (s *shell) mixmusicSettings(c *ui.Context) {
 					if s.button(c, "report", locales.AboutReport(), false).Clicked() {
 						go func() { _ = s.svc.System.OpenExternal(s.svc.System.ReportURL(context.Background())) }()
 					}
-					if s.button(c, "logs", locales.AboutOpenLogs(), false).Clicked() {
+					if opensFolders() && s.button(c, "logs", locales.AboutOpenLogs(), false).Clicked() {
 						if err := s.svc.System.OpenLogsFolder(); err != nil {
 							s.notes = append(s.notes, noticeOf(err))
 						}
@@ -51,7 +51,15 @@ func (s *shell) mixmusicSettings(c *ui.Context) {
 				})
 			})
 		})
+		// A phone has no On the desktop section, where computers reset
+		// the settings (#893).
+		if onPhone {
+			s.resetRow(c)
+		}
 	})
+	if onPhone {
+		s.resetDialog(c)
+	}
 }
 
 func init() { addSettings("about", 30, (*shell).licenseSettings) }

@@ -162,6 +162,11 @@ type conn struct {
 	features []string
 	inOnce   sync.Once
 	in       chan message
+	// members are the names of who listens that wait to go to it, which
+	// newer ones replace (tellMembers); due is set while they wait.
+	membersMu  sync.Mutex
+	members    []string
+	membersDue bool
 }
 
 // outQueue is how many messages may wait to go to a guest: one slower
@@ -176,6 +181,30 @@ func (c *conn) send(m message) {
 	default:
 		c.close()
 	}
+}
+
+// tellMembers queues names, who listens, for c. Names that wait to go
+// still are replaced, and take no other place in the queue: each guest
+// that joins tells every guest, and a room many join at once, as one
+// that moved, would fill the queue of each with names no longer true,
+// and drop it as if it were slow.
+func (c *conn) tellMembers(names []string) {
+	c.membersMu.Lock()
+	due := c.membersDue
+	c.members, c.membersDue = names, true
+	c.membersMu.Unlock()
+	if !due {
+		c.send(message{Type: "members"})
+	}
+}
+
+// takeMembers are the names of who listens that wait to go to c, as it
+// sends them.
+func (c *conn) takeMembers() []string {
+	c.membersMu.Lock()
+	defer c.membersMu.Unlock()
+	c.membersDue = false
+	return c.members
 }
 
 func (c *conn) close() {
@@ -209,6 +238,9 @@ func (c *conn) write(wait time.Duration) {
 		case <-c.gone:
 			return
 		case m := <-c.out:
+			if m.Type == "members" {
+				m.Members = c.takeMembers()
+			}
 			if err := c.f.Send(m, wait); err != nil {
 				c.close()
 				return
@@ -657,7 +689,7 @@ func (s *Server) admit(c *conn, name string, st State) {
 	}
 	g.Name, g.Here, g.conn, g.away = name, true, c, time.Time{}
 	c.send(message{Type: "joined", Name: s.Name, Features: features})
-	c.send(message{Type: "members", Members: s.memberNames()})
+	c.tellMembers(s.memberNames())
 	if s.queue != nil {
 		c.send(s.queueMessage())
 	}
@@ -711,7 +743,7 @@ func (s *Server) changed(members bool) {
 		names := s.memberNames()
 		for _, g := range s.guests {
 			if g.conn != nil {
-				g.conn.send(message{Type: "members", Members: names})
+				g.conn.tellMembers(names)
 			}
 		}
 		s.mu.Unlock()

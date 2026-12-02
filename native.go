@@ -51,6 +51,9 @@ func Open(a *app.App, hidden bool) *mygo.Window {
 	}))
 	fitOnScreen(s.win)
 	s.start()
+	// The place the system ended MixMusic at comes back, before the first
+	// start's page, which a new install shows instead.
+	s.keepPlace()
 	s.offerServices()
 	s.useMenuBar()
 	s.useKeypad()
@@ -283,6 +286,9 @@ type shell struct {
 	// here is what the top bar and the rows pinned under it know of the
 	// page shown: where it scrolled, and its head.
 	here shownPage
+	// back is where the page shown scrolled before the system ended
+	// MixMusic in the background, until it scrolls as far (place.go).
+	back *backTo
 	// Dialogs, and their subjects; naming asks for a name, as a new mix's.
 	// dialogScrolls are where the bodies of the dialogs shown are
 	// scrolled, by their keys.

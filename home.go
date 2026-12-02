@@ -176,6 +176,7 @@ func (s *shell) pageScroll(c *ui.Context, content func()) {
 	var track *ui.ScrollState
 	if s.pagePath == s.router.Path() && !s.here.built {
 		track = s.showPage(page)
+		s.scrollBack(c, track)
 	}
 	page.Children(func() {
 		if track != nil {

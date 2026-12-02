@@ -104,6 +104,17 @@ export default defineConfig({
   // Android phones and tablets. MyGo declares INTERNET, the network's
   // state and notifications (POST_NOTIFICATIONS) itself.
   android: {
+    // The package Android knows MixMusic by: an APK installs over one of
+    // the same package and key alone.
+    identifier: "app.mixmusic",
+    // The release workflow signs the APK with MixMusic's upload key, the
+    // keystore of its ANDROID_KEYSTORE secret, whose passwords are
+    // MYGO_ANDROID_KEYSTORE_PASSWORD and MYGO_ANDROID_KEY_PASSWORD
+    // (CONTRIBUTING.md). Each release must: Android installs an update
+    // signed otherwise only after the user uninstalls the app. Without
+    // it, as in CI and on a contributor's computer, the debug key signs.
+    keystore: process.env.ANDROID_KEYSTORE_FILE || undefined,
+    keyAlias: "upload",
     permissions: [
       // Music goes on in the background, in a media playback service.
       "FOREGROUND_SERVICE",

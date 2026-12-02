@@ -1,12 +1,17 @@
 name: Release
 
-# Pushing a tag such as v0.2.0 builds MixMusic for macOS, Windows and Linux
-# and publishes the release: the version's section of CHANGELOG.md, the
-# downloads of .github/release-notes.md, the installers and SHA256SUMS.
+# Pushing a tag such as v0.2.0 builds MixMusic for macOS, Windows, Linux
+# and Android and publishes the release: the version's section of
+# CHANGELOG.md, the downloads of .github/release-notes.md, the installers
+# and SHA256SUMS.
 # Nix builds: every job runs in the shell of flake.nix, whose tools
 # flake.lock pins, but the Flatpak's, which packs the Linux build in
 # Flathub's container with flatpak-builder. GoReleaser publishes, with
-# .goreleaser.yaml. Run it by hand to build an existing tag again.
+# .goreleaser.yaml. Run it by hand to build an existing tag again, or, as
+# a dry run, to try a branch's workflow on its own code: it builds as the
+# release would, signs with what secrets there are, and publishes nothing.
+#
+#   gh workflow run release.yml --ref <branch> -f tag=v<package.json's version> -f dry_run=true
 # With the secrets that CONTRIBUTING.md's "Signing and Homebrew" lists, it
 # also signs the apps, has Apple notarize the Mac's, and updates the
 # Homebrew cask; without them it skips those steps.
@@ -16,14 +21,21 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to (re)build, e.g. v0.1.0
+        description: Existing tag to (re)build, e.g. v0.1.0; for a dry run, package.json's version
         required: true
+      dry_run:
+        description: Dry run, of the branch's code, which publishes nothing
+        type: boolean
+        default: false
 
 permissions:
   contents: write # the release, and the uploads to it
 
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
+  # The code that builds: the tag's, or in a dry run the branch's.
+  REF: ${{ inputs.dry_run && github.sha || inputs.tag || github.ref_name }}
+  DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
 
 jobs:
   check:
@@ -32,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ env.REF }}
       - name: The tag matches package.json and CHANGELOG.md
         run: |
           version="$(jq -r .version package.json)"
@@ -44,8 +56,9 @@ jobs:
             echo "CHANGELOG.md has no \"## [$version] - <date>\" section" >&2
             exit 1
           fi
-          # The release notes come from CHANGELOG.md alone.
-          if ls changelog.d/*/*.md >/dev/null 2>&1; then
+          # The release notes come from CHANGELOG.md alone. A dry run builds
+          # a branch, whose changes are still there.
+          if [ "$DRY_RUN" != true ] && ls changelog.d/*/*.md >/dev/null 2>&1; then
             echo "changelog.d has entries CHANGELOG.md lacks: run go run ./tools/changelog" >&2
             ls changelog.d/*/*.md >&2
             exit 1
@@ -76,7 +89,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ env.REF }}
       # The tools of flake.nix's shell, at the versions of flake.lock.
       # From main rather than the checkout: a tag rebuilt from before the
       # action came has none of its own.
@@ -309,6 +322,105 @@ jobs:
           path: release/*
           if-no-files-found: error
 
+  # The Android app, an APK for phones and tablets with Arm64, which nearly
+  # all are, signed with MixMusic's upload key: each release with the same
+  # one, as Android installs an update signed otherwise only once the user
+  # uninstalls the app, and their data with it. Without the ANDROID_KEYSTORE
+  # secret it says so in a notice and makes no APK, rather than sign with
+  # the debug key, which would lock out the next APK, signed with ours. A
+  # dry run without it signs with a key of its own, which it throws away.
+  # Outside the Nix shell, which has no Android SDK: the runner has it, and
+  # its NDK and Java, as in ci.yml.
+  android:
+    needs: check
+    name: Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.REF }}
+      - name: The upload key
+        id: key
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          set -euo pipefail
+          if [ ! -f .github/scripts/android-build.sh ]; then
+            echo "::notice::$TAG has no Android build: the release has no APK"
+            exit 0
+          fi
+          umask 077
+          ks="$RUNNER_TEMP/upload.jks"
+          if [ -n "$ANDROID_KEYSTORE" ]; then
+            echo "$ANDROID_KEYSTORE" | base64 --decode > "$ks"
+          elif [ "$DRY_RUN" = true ]; then
+            echo "::notice::No ANDROID_KEYSTORE secret: the dry run signs with a key of its own"
+            pass="$(openssl rand -hex 16)"
+            echo "::add-mask::$pass"
+            "${JAVA_HOME:+$JAVA_HOME/bin/}keytool" -genkeypair -keystore "$ks" -storetype PKCS12 -alias upload \
+              -keyalg RSA -keysize 4096 -validity 10000 -storepass "$pass" -dname "CN=MixMusic dry run"
+            echo "MYGO_ANDROID_KEYSTORE_PASSWORD=$pass" >> "$GITHUB_ENV"
+          else
+            echo "::notice::No ANDROID_KEYSTORE secret: the release has no APK"
+            exit 0
+          fi
+          echo "ANDROID_KEYSTORE_FILE=$ks" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@v6
+        if: steps.key.outputs.signed == 'true'
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+        if: steps.key.outputs.signed == 'true'
+      - name: Bun's and Go's packages
+        if: steps.key.outputs.signed == 'true'
+        run: |
+          bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
+          bash .github/scripts/retry.sh 45 go mod download
+      # What Gradle downloaded for main's builds in ci.yml, which a tag
+      # reads: fewer downloads from Maven Central, which refuses a busy
+      # runner for a while.
+      - uses: actions/cache/restore@v6
+        if: steps.key.outputs.signed == 'true'
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - name: Build
+        if: steps.key.outputs.signed == 'true'
+        env:
+          # A dry run's key has its password in the environment already.
+          MYGO_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || env.MYGO_ANDROID_KEYSTORE_PASSWORD }}
+          # The key's own password, when it has one apart from the keystore's.
+          MYGO_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: bash .github/scripts/android-build.sh -platform android/arm64
+      # The APK is signed with the upload key, never the debug key, and
+      # its certificate goes in the log, to compare with the one before.
+      - name: The APK's signature
+        if: steps.key.outputs.signed == 'true'
+        run: |
+          set -euo pipefail
+          v="${TAG#v}"
+          mkdir -p release
+          cp "build/android/mixmusic-$v.apk" "release/mixmusic-$v-android-arm64.apk"
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          "$tools/apksigner" verify --print-certs "release/mixmusic-$v-android-arm64.apk" | tee certs.txt
+          if grep -q 'CN=Android Debug' certs.txt; then
+            echo "The APK is signed with the debug key" >&2
+            exit 1
+          fi
+          # Its package and version: the version code orders updates.
+          "$tools/aapt2" dump badging "release/mixmusic-$v-android-arm64.apk" > badging.txt
+          grep '^package:' badging.txt
+      - uses: actions/upload-artifact@v7
+        if: steps.key.outputs.signed == 'true'
+        with:
+          name: Android
+          path: release/*
+          if-no-files-found: error
+
   # The Flatpaks of the Linux build's x64 and Arm64 archives, in Flathub's
   # container with the GNOME runtime and flatpak-builder, on a runner of
   # each one's architecture, installed and checked there, as ci.yml makes
@@ -337,7 +449,7 @@ jobs:
           echo "FLATPAK_SYSTEM_DIR=$RUNNER_TEMP/flatpak" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ env.REF }}
           submodules: true # Flathub's shared modules
       # For the metadata's releases, which tools/metainfo writes.
       - uses: actions/setup-go@v6
@@ -372,18 +484,18 @@ jobs:
           path: mixmusic-${{ steps.v.outputs.version }}-linux-${{ matrix.arch }}.flatpak
           if-no-files-found: error
 
-  # The release waits for the Flatpaks, but goes out without one whose job
-  # failed: an outage of Flathub, or of a library's source, then holds
-  # back no other download. Run the failed jobs again to add it.
+  # The release waits for the Flatpaks and the APK, but goes out without one
+  # whose job failed: an outage of Flathub, or of a library's source, then
+  # holds back no other download. Run the failed jobs again to add it.
   release:
-    needs: [build, flatpak]
+    needs: [build, flatpak, android]
     if: ${{ !cancelled() && needs.build.result == 'success' }}
     name: Publish the release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ env.REF }}
           fetch-depth: 0 # the earlier tags, for the Full Changelog link
       - uses: actions/download-artifact@v8
         with:
@@ -459,6 +571,11 @@ jobs:
               sed -i "/-linux-$arch\.flatpak/d" "$downloads"
             fi
           done
+          # Without the upload key, or with its job failed, no APK.
+          if [ ! -f "release/mixmusic-$v-android-arm64.apk" ]; then
+            echo "::warning::The release has no APK: the Android job made none"
+            sed -i "/-android-arm64\.apk/d" "$downloads"
+          fi
           # Signed apps open without an allowance at their first launch: the
           # notes leave out the lines that tell how to give it.
           if [ "$MACOS_NOTARIZED" = true ]; then
@@ -509,11 +626,18 @@ jobs:
           fi
       # Every file of release/, which .gitignore leaves out, and their
       # SHA256SUMS, under these notes.
+      # A dry run publishes nothing: its downloads are its artifacts. The
+      # steps that publish refuse it themselves too.
       - name: Publish the release
+        if: env.DRY_RUN != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GORELEASER_CURRENT_TAG: ${{ env.TAG }}
-        run: nix develop --command goreleaser release --clean --release-notes "$RUNNER_TEMP/notes.md"
+        run: |
+          if [ "$DRY_RUN" = true ]; then
+            exit 1
+          fi
+          nix develop --command goreleaser release --clean --release-notes "$RUNNER_TEMP/notes.md"
       # The Homebrew cask, Casks/mixmusic.rb of fzn0x/homebrew-tap, for
       # `brew install --cask fzn0x/tap/mixmusic`: tools/cask writes it for
       # the disk image of the release, now out, and the token of the
@@ -521,6 +645,7 @@ jobs:
       # the tap, the release goes out without it. (GoReleaser's
       # homebrew_casks can't write it: see .goreleaser.yaml.)
       - name: The Homebrew cask
+        if: env.DRY_RUN != 'true'
         env:
           GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
           TAP: fzn0x/homebrew-tap
@@ -530,6 +655,9 @@ jobs:
           NOTARIZED: ${{ secrets.APPLE_API_KEY != '' }}
         run: |
           set -euo pipefail
+          if [ "$DRY_RUN" = true ]; then
+            exit 1
+          fi
           v="${TAG#v}"
           if [ -z "$GH_TOKEN" ]; then
             echo "::notice::No HOMEBREW_TAP_TOKEN secret: the Homebrew cask stays as it is"
@@ -566,10 +694,14 @@ jobs:
       # pre-releases, which pacman can't order, the release goes out
       # without it.
       - name: The AUR package
+        if: env.DRY_RUN != 'true'
         env:
           AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
         run: |
           set -euo pipefail
+          if [ "$DRY_RUN" = true ]; then
+            exit 1
+          fi
           v="${TAG#v}"
           if [ -z "$AUR_SSH_PRIVATE_KEY" ]; then
             echo "::notice::No AUR_SSH_PRIVATE_KEY secret: the AUR package stays as it is"

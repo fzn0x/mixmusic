@@ -491,3 +491,30 @@ func TestGlobalShortcutsWaitForMyGo(t *testing.T) {
 		t.Errorf("before MyGo runs: %q", got)
 	}
 }
+
+// TestMediaKeysAsShortcuts registers the keyboard's media keys as global
+// shortcuts where they reach MixMusic so, and unregisters them as their
+// switch turns off. On macOS, where Now Playing passes them on and MyGo's
+// global shortcuts take none, it registers nothing.
+func TestMediaKeysAsShortcuts(t *testing.T) {
+	if MediaKeysAsShortcuts("darwin") || !MediaKeysAsShortcuts("windows") || !MediaKeysAsShortcuts("linux") {
+		t.Error("media keys as global shortcuts: want them on Windows and Linux only")
+	}
+	a, hk, _ := newShortcutApp(t)
+	hk.take()
+	a.applyMediaKeys(true)
+	want := 0
+	if MediaKeysAsShortcuts(runtime.GOOS) {
+		want = len(mediaKeys)
+	}
+	if got := hk.registered(); len(got) != want {
+		t.Errorf("on %s, the switch on registers %q, want %d keys", runtime.GOOS, got, want)
+	}
+	a.applyMediaKeys(false)
+	if got := hk.registered(); len(got) != 0 {
+		t.Errorf("the switch off leaves %q registered", got)
+	}
+	if calls := hk.take(); len(calls) != 2*want {
+		t.Errorf("on %s, turning the switch on and off called %q", runtime.GOOS, calls)
+	}
+}

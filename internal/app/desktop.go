@@ -295,9 +295,20 @@ func (a *App) setupTray() {
 	a.mu.Unlock()
 }
 
+// MediaKeysAsShortcuts reports whether the keyboard's media keys reach
+// MixMusic as global shortcuts on goos, which the Media keys switch turns
+// on and off. On macOS they reach it through Now Playing, as the buttons
+// of headphones do (nowplaying_darwin.go): its global shortcuts take no
+// media keys, and each one failed to register at every start.
+func MediaKeysAsShortcuts(goos string) bool { return goos != "darwin" }
+
 // applyMediaKeys registers the media keys as global shortcuts, or
 // unregisters them.
 func (a *App) applyMediaKeys(on bool) {
+	hk := a.hotkeys()
+	if hk == nil || !MediaKeysAsShortcuts(runtime.GOOS) {
+		return
+	}
 	a.mu.Lock()
 	changed := a.mediaKeys != on
 	a.mediaKeys = on
@@ -307,10 +318,10 @@ func (a *App) applyMediaKeys(on bool) {
 	}
 	for key, c := range mediaKeys {
 		if !on {
-			mygo.GlobalShortcut.Unregister(key)
+			hk.Unregister(key)
 			continue
 		}
-		if err := mygo.GlobalShortcut.Register(key, func() { a.command(PlayerCommand{Command: c}) }); err != nil {
+		if err := hk.Register(key, func() { a.command(PlayerCommand{Command: c}) }); err != nil {
 			log.Printf("mixmusic: media key %s: %v", key, err)
 		}
 	}

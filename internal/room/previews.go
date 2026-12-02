@@ -114,7 +114,4 @@ func (s *Server) oldestPreview(which func(*conn) bool, c *conn) *conn {
 }
 
 // endPreview tells c its preview ended, and closes it.
-func endPreview(c *conn) {
-	_ = c.f.Send(message{Type: "ended", Reason: reasonPreviewEnded}, time.Second)
-	c.close()
-}
+func endPreview(c *conn) { c.end(reasonPreviewEnded, time.Second) }

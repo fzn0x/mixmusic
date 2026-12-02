@@ -8,6 +8,7 @@ import (
 	"net"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/remote"
@@ -153,6 +154,9 @@ type conn struct {
 	out  chan message
 	once sync.Once
 	gone chan struct{}
+	// ending is set once the host told why the connection ends (end):
+	// what the other end sends from then on goes unread.
+	ending atomic.Bool
 	// features are what the other end's hello said it can do; in are its
 	// messages, once it proved who it is (messages).
 	features []string
@@ -179,6 +183,23 @@ func (c *conn) close() {
 		close(c.gone)
 		c.raw.Close()
 	})
+}
+
+// end tells the other end why its connection ends, then closes it once
+// that end hung up, as a guest does when it read why, waiting at most
+// wait for each. Closed at once, with what the guest still sends unread
+// or on its way, the connection would be reset: the guest's next send
+// fails, and its system may drop the reason it had yet to read (Windows
+// does), and it ends as of a host that stopped answering.
+func (c *conn) end(reason string, wait time.Duration) {
+	c.ending.Store(true)
+	if c.f.Send(message{Type: "ended", Reason: reason}, wait) == nil {
+		select {
+		case <-c.gone:
+		case <-time.After(wait):
+		}
+	}
+	c.close()
 }
 
 // write sends what is queued for c, until it closes.
@@ -282,8 +303,7 @@ func (s *Server) Close() error {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			_ = c.f.Send(message{Type: "ended", Reason: reasonEnded}, 300*time.Millisecond)
-			c.close()
+			c.end(reasonEnded, 300*time.Millisecond)
 		}()
 	}
 	wg.Wait()
@@ -784,15 +804,14 @@ func (s *Server) SetCode(code string, secret []byte) {
 	s.gen++
 	var ended []*conn
 	for c := range s.previews {
+		// What it sends after the new code, its join too, goes unread.
+		c.ending.Store(true)
 		ended = append(ended, c)
 	}
 	s.previews = nil
 	s.mu.Unlock()
 	for _, c := range ended {
-		go func() {
-			_ = c.f.Send(message{Type: "ended", Reason: reasonNewCode}, time.Second)
-			c.close()
-		}()
+		go c.end(reasonNewCode, time.Second)
 	}
 }
 
@@ -862,10 +881,7 @@ func (s *Server) drop(key remote.Fingerprint, reason, what string, block bool) {
 	s.mu.Unlock()
 	s.moveEnded(mv, ErrDropped)
 	if c != nil {
-		go func() {
-			_ = c.f.Send(message{Type: "ended", Reason: reason}, time.Second)
-			c.close()
-		}()
+		go c.end(reason, time.Second)
 	}
 	if gate != nil {
 		s.ready(key, gate.seq)

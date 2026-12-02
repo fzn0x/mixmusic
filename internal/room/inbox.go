@@ -41,6 +41,11 @@ func (c *conn) messages(wait time.Duration) <-chan message {
 				if err := c.f.Receive(&m, wait); err != nil {
 					return
 				}
+				if c.ending.Load() {
+					// Told why it ends (conn.end): what it sends until
+					// it hangs up is read, and goes unanswered.
+					continue
+				}
 				select {
 				case in <- m.message():
 				case <-c.gone:

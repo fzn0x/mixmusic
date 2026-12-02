@@ -6,7 +6,11 @@ name: Release
 # Nix builds: every job runs in the shell of flake.nix, whose tools
 # flake.lock pins, but the Flatpak's, which packs the Linux build in
 # Flathub's container with flatpak-builder. GoReleaser publishes, with
-# .goreleaser.yaml. Run it by hand to build an existing tag again.
+# .goreleaser.yaml. Run it by hand to build an existing tag again, or, as
+# a dry run, to try a branch's workflow on its own code: it builds as the
+# release would, signs with what secrets there are, and publishes nothing.
+#
+#   gh workflow run release.yml --ref <branch> -f tag=v<package.json's version> -f dry_run=true
 # With the secrets that CONTRIBUTING.md's "Signing and Homebrew" lists, it
 # also signs the apps, has Apple notarize the Mac's, and updates the
 # Homebrew cask; without them it skips those steps.
@@ -16,14 +20,21 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to (re)build, e.g. v0.1.0
+        description: Existing tag to (re)build, e.g. v0.1.0; for a dry run, package.json's version
         required: true
+      dry_run:
+        description: Dry run, of the branch's code, which publishes nothing
+        type: boolean
+        default: false
 
 permissions:
   contents: write # the release, and the uploads to it
 
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
+  # The code that builds: the tag's, or in a dry run the branch's.
+  REF: ${{ inputs.dry_run && github.sha || inputs.tag || github.ref_name }}
+  DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
 
 jobs:
   check:
@@ -32,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ env.REF }}
       - name: The tag matches package.json and CHANGELOG.md
         run: |
           version="$(jq -r .version package.json)"
@@ -44,8 +55,9 @@ jobs:
             echo "CHANGELOG.md has no \"## [$version] - <date>\" section" >&2
             exit 1
           fi
-          # The release notes come from CHANGELOG.md alone.
-          if ls changelog.d/*/*.md >/dev/null 2>&1; then
+          # The release notes come from CHANGELOG.md alone. A dry run builds
+          # a branch, whose changes are still there.
+          if [ "$DRY_RUN" != true ] && ls changelog.d/*/*.md >/dev/null 2>&1; then
             echo "changelog.d has entries CHANGELOG.md lacks: run go run ./tools/changelog" >&2
             ls changelog.d/*/*.md >&2
             exit 1
@@ -76,7 +88,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ env.REF }}
       # The tools of flake.nix's shell, at the versions of flake.lock.
       # From main rather than the checkout: a tag rebuilt from before the
       # action came has none of its own.
@@ -337,7 +349,7 @@ jobs:
           echo "FLATPAK_SYSTEM_DIR=$RUNNER_TEMP/flatpak" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ env.REF }}
           submodules: true # Flathub's shared modules
       # For the metadata's releases, which tools/metainfo writes.
       - uses: actions/setup-go@v6
@@ -383,7 +395,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ env.REF }}
           fetch-depth: 0 # the earlier tags, for the Full Changelog link
       - uses: actions/download-artifact@v8
         with:
@@ -509,11 +521,17 @@ jobs:
           fi
       # Every file of release/, which .gitignore leaves out, and their
       # SHA256SUMS, under these notes.
+      # A dry run publishes nothing: its downloads are its artifacts.
       - name: Publish the release
+        if: env.DRY_RUN != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GORELEASER_CURRENT_TAG: ${{ env.TAG }}
-        run: nix develop --command goreleaser release --clean --release-notes "$RUNNER_TEMP/notes.md"
+        run: |
+          if [ "$DRY_RUN" = true ]; then
+            exit 1
+          fi
+          nix develop --command goreleaser release --clean --release-notes "$RUNNER_TEMP/notes.md"
       # The Homebrew cask, Casks/mixmusic.rb of fzn0x/homebrew-tap, for
       # `brew install --cask fzn0x/tap/mixmusic`: tools/cask writes it for
       # the disk image of the release, now out, and the token of the
@@ -521,6 +539,7 @@ jobs:
       # the tap, the release goes out without it. (GoReleaser's
       # homebrew_casks can't write it: see .goreleaser.yaml.)
       - name: The Homebrew cask
+        if: env.DRY_RUN != 'true'
         env:
           GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
           TAP: fzn0x/homebrew-tap
@@ -566,6 +585,7 @@ jobs:
       # pre-releases, which pacman can't order, the release goes out
       # without it.
       - name: The AUR package
+        if: env.DRY_RUN != 'true'
         env:
           AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
         run: |

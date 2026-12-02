@@ -1,0 +1,398 @@
+package com.github.fzn0x.mixmusic.internal.phoneaudio
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.drawable.Icon
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaMetadata
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
+import android.util.Log
+import dev.mygo.Native
+import dev.mygo.NativeCloser
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+
+// The media session of Android phones and tablets: a MediaSession, which
+// the notification, the lock screen, Quick Settings, headphones and
+// Bluetooth reach, in a service of media playback that stays in the
+// foreground while music plays, so that the system lets it play with the
+// screen off, with a partial wake lock. It holds the audio focus while music
+// plays: other apps' sound ducks it, as the system does by itself, or pauses
+// it, and a call's pauses it until the call ends. Unplugged headphones
+// (ACTION_AUDIO_BECOMING_NOISY) pause it. Everything runs on the main
+// thread, as MediaSession wants: the methods post there.
+
+fun makeSession(): Session = PlaybackSession()
+
+private const val TAG = "MixMusic"
+private const val CHANNEL = "playback"
+private const val NOTIFICATION = 1
+
+internal class PlaybackSession : Session {
+    private val main = Handler(Looper.getMainLooper())
+    private val ctx: Context = Native.context
+    private val asks = ConcurrentHashMap<Long, (Command, Duration) -> Unit>()
+    private val nextAsk = AtomicLong()
+
+    // The main thread's alone.
+    private var session: MediaSession? = null
+    private var playing = false
+    private var resumeOnGain = false
+    private var focus: AudioFocusRequest? = null
+    private var noisy: BroadcastReceiver? = null
+    private var wake: PowerManager.WakeLock? = null
+    private var cover = ByteArray(0)
+    private var coverBitmap: Bitmap? = null
+    private var last: NowPlaying? = null
+
+    init {
+        main.post {
+            val s = MediaSession(ctx, "MixMusic")
+            s.setCallback(object : MediaSession.Callback() {
+                override fun onPlay() = tell(Command.COMMAND_PLAY)
+                override fun onPause() = tell(Command.COMMAND_PAUSE)
+                override fun onSkipToNext() = tell(Command.COMMAND_NEXT)
+                override fun onSkipToPrevious() = tell(Command.COMMAND_PREVIOUS)
+                override fun onStop() = tell(Command.COMMAND_PAUSE)
+                override fun onSeekTo(pos: Long) = tell(Command.COMMAND_SEEK, pos.milliseconds)
+            }, main)
+            launchIntent()?.let { s.setSessionActivity(it) }
+            session = s
+            current = this
+        }
+    }
+
+    override fun listen(ask: (Command, Duration) -> Unit): AutoCloseable {
+        val id = nextAsk.getAndIncrement()
+        asks[id] = ask
+        return NativeCloser { asks.remove(id) }
+    }
+
+    internal fun tell(command: Command, position: Duration = Duration.ZERO) {
+        for (f in asks.values) f(command, position)
+    }
+
+    override fun show(info: NowPlaying) {
+        main.post { showNow(info) }
+    }
+
+    private fun showNow(info: NowPlaying) {
+        val s = session ?: return
+        if (!info.cover.contentEquals(cover)) {
+            cover = info.cover
+            coverBitmap = decode(info.cover)
+        }
+        val meta = MediaMetadata.Builder()
+            .putString(MediaMetadata.METADATA_KEY_TITLE, info.title)
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, info.artists.joinToString(", "))
+            .putString(MediaMetadata.METADATA_KEY_ALBUM, info.album)
+            .putLong(MediaMetadata.METADATA_KEY_DURATION, info.duration.inWholeMilliseconds)
+        coverBitmap?.let { meta.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it) }
+        s.setMetadata(meta.build())
+        val rate = if (info.rate > 0) info.rate.toFloat() else 1f
+        s.setPlaybackState(
+            PlaybackState.Builder()
+                .setActions(
+                    PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
+                        PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or
+                        PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_STOP,
+                )
+                .setState(
+                    if (info.playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
+                    info.position.inWholeMilliseconds,
+                    if (info.playing) rate else 0f,
+                    SystemClock.elapsedRealtime(),
+                )
+                .build(),
+        )
+        s.isActive = true
+        last = info
+        val was = playing
+        playing = info.playing
+        if (playing) {
+            holdFocus()
+            hearNoisy(true)
+            stayAwake(true)
+        } else {
+            hearNoisy(false)
+            stayAwake(false)
+        }
+        PlaybackService.show(ctx, notification(info), playing, was)
+    }
+
+    override fun clear() {
+        main.post { clearNow() }
+    }
+
+    private fun clearNow() {
+        playing = false
+        resumeOnGain = false
+        last = null
+        session?.isActive = false
+        hearNoisy(false)
+        stayAwake(false)
+        dropFocus()
+        PlaybackService.hide(ctx)
+    }
+
+    override fun close() {
+        asks.clear()
+        main.post {
+            clearNow()
+            session?.release()
+            session = null
+            if (current === this) current = null
+        }
+    }
+
+    // The audio focus: another app's sound pauses music for good, or for a
+    // while, as a call's, after which it plays again; one that may duck it
+    // does, as Android does by itself (setWillPauseWhenDucked false).
+    private fun holdFocus() {
+        if (focus != null) return
+        val am = ctx.getSystemService(AudioManager::class.java) ?: return
+        val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build(),
+            )
+            .setWillPauseWhenDucked(false)
+            .setOnAudioFocusChangeListener({ change -> focusChanged(change) }, main)
+            .build()
+        if (am.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            focus = req
+        }
+    }
+
+    private fun dropFocus() {
+        val req = focus ?: return
+        focus = null
+        ctx.getSystemService(AudioManager::class.java)?.abandonAudioFocusRequest(req)
+    }
+
+    private fun focusChanged(change: Int) {
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                resumeOnGain = false
+                dropFocus()
+                tell(Command.COMMAND_PAUSE)
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                resumeOnGain = playing
+                tell(Command.COMMAND_PAUSE)
+            }
+            AudioManager.AUDIOFOCUS_GAIN -> {
+                if (resumeOnGain) {
+                    resumeOnGain = false
+                    tell(Command.COMMAND_PLAY)
+                }
+            }
+        }
+    }
+
+    private fun hearNoisy(on: Boolean) {
+        if (on == (noisy != null)) return
+        if (on) {
+            val r = object : BroadcastReceiver() {
+                override fun onReceive(c: Context, i: Intent) {
+                    if (i.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) tell(Command.COMMAND_PAUSE)
+                }
+            }
+            val filter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+            if (Build.VERSION.SDK_INT >= 33) {
+                ctx.registerReceiver(r, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                ctx.registerReceiver(r, filter)
+            }
+            noisy = r
+        } else {
+            ctx.unregisterReceiver(noisy)
+            noisy = null
+        }
+    }
+
+    // The CPU stays awake while music plays, with the screen off: the
+    // service in the foreground keeps the process, not the CPU.
+    private fun stayAwake(on: Boolean) {
+        if (wake == null) {
+            val pm = ctx.getSystemService(PowerManager::class.java) ?: return
+            wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MixMusic:playback").apply { setReferenceCounted(false) }
+        }
+        val w = wake ?: return
+        if (on && !w.isHeld) w.acquire()
+        if (!on && w.isHeld) w.release()
+    }
+
+    private fun launchIntent(): PendingIntent? {
+        val i = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName) ?: return null
+        return PendingIntent.getActivity(ctx, 0, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    // The notification of the media session, whose controls Android 13 and
+    // later take from the session's state, and older ones from its actions.
+    private fun notification(info: NowPlaying): Notification {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        if (nm != null && nm.getNotificationChannel(CHANNEL) == null) {
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, "Playback", NotificationManager.IMPORTANCE_LOW))
+        }
+        val action = { icon: Int, title: String, command: Command ->
+            Notification.Action.Builder(Icon.createWithResource(ctx, icon), title, PlaybackService.intent(ctx, command)).build()
+        }
+        val b = Notification.Builder(ctx, CHANNEL)
+            .setSmallIcon(ctx.applicationInfo.icon)
+            .setContentTitle(info.title)
+            .setContentText(info.artists.joinToString(", "))
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setOngoing(info.playing)
+            .addAction(action(android.R.drawable.ic_media_previous, "Previous", Command.COMMAND_PREVIOUS))
+            .addAction(
+                if (info.playing) {
+                    action(android.R.drawable.ic_media_pause, "Pause", Command.COMMAND_PAUSE)
+                } else {
+                    action(android.R.drawable.ic_media_play, "Play", Command.COMMAND_PLAY)
+                },
+            )
+            .addAction(action(android.R.drawable.ic_media_next, "Next", Command.COMMAND_NEXT))
+            .setStyle(
+                Notification.MediaStyle()
+                    .setMediaSession(session?.sessionToken)
+                    .setShowActionsInCompactView(0, 1, 2),
+            )
+        coverBitmap?.let { b.setLargeIcon(it) }
+        launchIntent()?.let { b.setContentIntent(it) }
+        return b.build()
+    }
+
+    companion object {
+        // The session the service's notification actions reach.
+        @Volatile internal var current: PlaybackSession? = null
+    }
+}
+
+// decode makes a bitmap of a cover, at most 512 pixels a side, as the
+// notification and the lock screen show it.
+private fun decode(data: ByteArray): Bitmap? {
+    if (data.isEmpty()) return null
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
+    var sample = 1
+    while (bounds.outWidth / (sample * 2) >= 512 && bounds.outHeight / (sample * 2) >= 512) sample *= 2
+    return BitmapFactory.decodeByteArray(data, 0, data.size, BitmapFactory.Options().apply { inSampleSize = sample })
+}
+
+// The service of media playback, in the foreground while music plays with
+// the session's notification, which stays, dismissable, while it's paused.
+// The notification's actions on Android 12 and older come here.
+class PlaybackService : Service() {
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        intent?.getStringExtra(EXTRA_COMMAND)?.let { value ->
+            Command.entries.firstOrNull { it.value == value }?.let { PlaybackSession.current?.tell(it) }
+        }
+        // A start of startForegroundService must reach startForeground,
+        // or Android ends the app: so does each, then leaves the foreground
+        // at once if the music paused meanwhile.
+        val n = notification
+        if (n != null) {
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    startForeground(NOTIFICATION, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+                } else {
+                    startForeground(NOTIFICATION, n)
+                }
+                if (!foreground) detach(this)
+            } catch (e: RuntimeException) {
+                // As a start from the background, which Android 12 and later
+                // refuse to most: the music plays on while the app is seen.
+                Log.w(TAG, "mixmusic: the playback service can't stay in the foreground: $e")
+            }
+        }
+        instance = this
+        return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        if (instance === this) instance = null
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val EXTRA_COMMAND = "command"
+        @Volatile private var instance: PlaybackService? = null
+        @Volatile private var notification: Notification? = null
+        @Volatile private var foreground = false
+
+        fun intent(ctx: Context, command: Command): PendingIntent {
+            val i = Intent(ctx, PlaybackService::class.java).putExtra(EXTRA_COMMAND, command.value)
+            return PendingIntent.getService(ctx, command.ordinal + 1, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        }
+
+        // show shows n: in the foreground while playing, from the start of
+        // playing on, and as a notification the user may dismiss once paused.
+        fun show(ctx: Context, n: Notification, playing: Boolean, was: Boolean) {
+            notification = n
+            foreground = playing
+            val s = instance
+            if (playing && (!was || s == null)) {
+                try {
+                    ctx.startForegroundService(Intent(ctx, PlaybackService::class.java))
+                } catch (e: RuntimeException) {
+                    Log.w(TAG, "mixmusic: the playback service can't start: $e")
+                }
+                return
+            }
+            if (!playing && s != null) detach(s)
+            ctx.getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION, n)
+        }
+
+        // detach takes s out of the foreground, leaving its notification.
+        private fun detach(s: Service) {
+            if (Build.VERSION.SDK_INT >= 33) {
+                s.stopForeground(Service.STOP_FOREGROUND_DETACH)
+            } else {
+                @Suppress("DEPRECATION")
+                s.stopForeground(false)
+            }
+        }
+
+        // hide ends the service and takes its notification away.
+        fun hide(ctx: Context) {
+            notification = null
+            foreground = false
+            instance?.let {
+                if (Build.VERSION.SDK_INT >= 33) {
+                    it.stopForeground(Service.STOP_FOREGROUND_REMOVE)
+                } else {
+                    @Suppress("DEPRECATION")
+                    it.stopForeground(true)
+                }
+                it.stopSelf()
+            }
+            ctx.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION)
+        }
+    }
+}

@@ -1,4 +1,4 @@
-//go:build (windows || darwin || linux) && (amd64 || arm64)
+//go:build (windows || darwin || linux) && !ios && !android && (amd64 || arm64)
 
 package output
 

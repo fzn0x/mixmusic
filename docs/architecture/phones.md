@@ -118,6 +118,30 @@ builds import ([the audio engine](audio.md)). The windows offer no choice
 of output device on a phone (`onPhone` in the root package), whose system
 routes its audio.
 
+The same module holds the phone's media session (#888), which
+`internal/nowplaying` shows what plays in (`nowplaying_phone.go`, with
+`phone.go` and its tests run on any system with a fake). The session
+passes on what the controls ask, and what the audio session tells:
+
+- **iOS**: Now Playing (`MPNowPlayingInfoCenter`), which the lock
+  screen, Control Center and AirPlay show, and `MPRemoteCommandCenter`'s
+  play, pause, next, previous and seek, which headphones, Bluetooth and
+  CarPlay send too. A phone call or another app's audio pauses, and plays
+  again once the system says so. Headphones unplugged pause.
+- **Android**: a `MediaSession`, whose notification Android 13 and later
+  show in Quick Settings, in `PlaybackService`, a service of media
+  playback in the foreground while music plays (`kotlin/src/main/
+  AndroidManifest.xml` declares it), with a partial wake lock, so that the
+  system lets it play with the screen off. It holds the audio focus while
+  music plays: another app's sound ducks it, or pauses it, for a while or
+  for good, and `ACTION_AUDIO_BECOMING_NOISY` pauses it. A media
+  session's notification needs no `POST_NOTIFICATIONS`, which Android 13
+  exempts it from, so MixMusic asks for none.
+
+The phone shows the track only as what it shows changes: it moves the
+position on by itself. MixMusic's own notification of each track stays
+off on phones, as the media notification shows it.
+
 ## Configuration
 
 The `ios` and `android` sections of `mygo.config.ts` hold what phones need

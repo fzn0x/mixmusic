@@ -29,5 +29,8 @@ mygo native check internal/phoneaudio   # generate, build and vet: every problem
 ```
 
 It plays only on phones, in the app: `go test ./internal/audio/output -run
-TestPhoneStream` tests the stream that writes to it with a fake, and CI's
-Android and iOS jobs build it.
+TestPhoneStream` tests the stream that writes to it with a fake, and
+`go test ./internal/nowplaying -run TestPhoneControls` the media controls
+that show in its `Session`. CI's Android and iOS jobs build it. The Kotlin
+has an `AndroidManifest.xml` of its own, for the Session's service, which
+the app's manifest takes in.

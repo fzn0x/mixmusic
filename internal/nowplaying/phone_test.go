@@ -1,0 +1,154 @@
+package nowplaying
+
+import (
+	"io"
+	"slices"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/fzn0x/mixmusic/internal/phoneaudio"
+)
+
+// fakeSession is a phone's media session, as internal/phoneaudio's: it
+// keeps what it was shown, and asks as the test tells it.
+type fakeSession struct {
+	mu      sync.Mutex
+	ask     func(phoneaudio.Command, time.Duration)
+	shown   []phoneaudio.NowPlaying
+	clears  int
+	closed  bool
+	stopped bool // the subscription closed
+}
+
+func (f *fakeSession) Listen(ask func(phoneaudio.Command, time.Duration)) io.Closer {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.ask = ask
+	return closerFunc(func() error {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		f.stopped = true
+		f.ask = nil
+		return nil
+	})
+}
+
+func (f *fakeSession) Show(info phoneaudio.NowPlaying) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.shown = append(f.shown, info)
+	return nil
+}
+
+func (f *fakeSession) Clear() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.clears++
+}
+
+func (f *fakeSession) Close() error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.closed = true
+	return nil
+}
+
+// press has the phone's controls ask command.
+func (f *fakeSession) press(command phoneaudio.Command, position time.Duration) {
+	f.mu.Lock()
+	ask := f.ask
+	f.mu.Unlock()
+	if ask != nil {
+		ask(command, position)
+	}
+}
+
+type closerFunc func() error
+
+func (f closerFunc) Close() error { return f() }
+
+// TestPhoneControls passes on to the player what the phone's controls
+// ask, a seek with its position, and nothing of what it doesn't know.
+func TestPhoneControls(t *testing.T) {
+	f := &fakeSession{}
+	var got []Request
+	c := openPhone(f, func(r Request) { got = append(got, r) })
+	for _, cmd := range []phoneaudio.Command{
+		phoneaudio.CommandPlay, phoneaudio.CommandPause, phoneaudio.CommandToggle,
+		phoneaudio.CommandNext, phoneaudio.CommandPrevious, "rewind",
+	} {
+		f.press(cmd, 0)
+	}
+	f.press(phoneaudio.CommandSeek, 83*time.Second)
+	want := []Request{{Command: Play}, {Command: Pause}, {Command: Toggle}, {Command: Next}, {Command: Previous},
+		{Command: Seek, Position: 83 * time.Second}}
+	if !slices.Equal(got, want) {
+		t.Errorf("asked %+v, want %+v", got, want)
+	}
+	c.close()
+	if !f.stopped || !f.closed || f.clears != 1 {
+		t.Errorf("closed: subscription %v, session %v, cleared %d times, want all once", f.stopped, f.closed, f.clears)
+	}
+	f.press(phoneaudio.CommandPlay, 0)
+	if len(got) != len(want) {
+		t.Error("asked after the controls closed")
+	}
+}
+
+// TestPhoneControlsShow shows the track on the phone with where it is now,
+// its cover and its rate, and again only as what the phone shows changes:
+// not for a second's progress, which the phone moves on by itself, nor the
+// volume. Nothing clears it.
+func TestPhoneControlsShow(t *testing.T) {
+	f := &fakeSession{}
+	c := openPhone(f, func(Request) {})
+	at := time.Now().Add(-2 * time.Second)
+	info := &Info{ID: "a", Title: "Song", Artists: []string{"One", "Two"}, Album: "Album", Artwork: "https://x/a.jpg",
+		Cover: []byte("jpeg"), Duration: 3 * time.Minute, Position: 10 * time.Second, At: at, Playing: true, Volume: 0.5}
+	c.show(info)
+	if len(f.shown) != 1 {
+		t.Fatalf("shown %d times, want once", len(f.shown))
+	}
+	s := f.shown[0]
+	if s.Title != "Song" || !slices.Equal(s.Artists, []string{"One", "Two"}) || s.Album != "Album" ||
+		string(s.Cover) != "jpeg" || s.Duration != 3*time.Minute || !s.Playing || s.Rate != 1 {
+		t.Errorf("shown %+v", s)
+	}
+	if s.Position < 12*time.Second || s.Position > 13*time.Second {
+		t.Errorf("position %v, want about 12s: 10s two seconds ago", s.Position)
+	}
+
+	// A second on, and another volume: nothing new for the phone.
+	next := *info
+	next.Position, next.At, next.Volume = 13*time.Second, at.Add(3*time.Second), 0.8
+	c.show(&next)
+	if len(f.shown) != 1 {
+		t.Errorf("shown again for a second's progress and the volume: %+v", f.shown[1:])
+	}
+	// Paused, then at another speed, then sought: each shows.
+	paused := next
+	paused.Playing = false
+	c.show(&paused)
+	faster := paused
+	faster.Rate = 1.5
+	c.show(&faster)
+	sought := faster
+	sought.Position = time.Minute
+	c.show(&sought)
+	if len(f.shown) != 4 {
+		t.Fatalf("shown %d times, want 4: paused, faster and sought", len(f.shown))
+	}
+	if f.shown[1].Playing || f.shown[2].Rate != 1.5 || f.shown[3].Position != time.Minute {
+		t.Errorf("shown %+v", f.shown[1:])
+	}
+	c.show(nil)
+	if f.clears != 1 {
+		t.Errorf("cleared %d times for nothing playing, want once", f.clears)
+	}
+	// After it, the same track shows again.
+	c.show(&sought)
+	if len(f.shown) != 5 {
+		t.Error("the track didn't show again after nothing played")
+	}
+}

@@ -1,4 +1,4 @@
-//go:build !((darwin || linux || windows) && (amd64 || arm64)) || ios || android
+//go:build !((darwin || linux || windows) && (amd64 || arm64))
 
 package nowplaying
 

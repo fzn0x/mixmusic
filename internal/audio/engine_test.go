@@ -443,6 +443,28 @@ func TestEngineOutputFailures(t *testing.T) {
 			t.Error("the failed output wasn't stopped")
 		}
 	})
+	// The system took the audio, as for a phone call: the engine pauses,
+	// with no error, and plays again on a new output once asked.
+	t.Run("interrupted", func(t *testing.T) {
+		e, dev, rec := newTestEngine(t)
+		e.Load(cuesFront, Cue{Autoplay: true})
+		buffered(t, e, 0, 4800)
+		dev.play(t, 4800)
+		dev.failed(fmt.Errorf("output: the phone's audio output stopped: %w", ErrInterrupted))
+		rec.waitFor(t, "playing false")
+		if !dev.isStopped() {
+			t.Error("the interrupted output wasn't stopped")
+		}
+		if rec.has("error: " + ErrNoOutput.Error()) {
+			t.Error("an interruption was told as an error")
+		}
+		if err := e.Play(); err != nil {
+			t.Fatal(err)
+		}
+		if dev.starts != 2 {
+			t.Errorf("%d starts, want a new output after the interruption", dev.starts)
+		}
+	})
 }
 
 func TestEngineReleasesIdleOutput(t *testing.T) {

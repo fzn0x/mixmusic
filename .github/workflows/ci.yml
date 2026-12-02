@@ -335,12 +335,18 @@ jobs:
       # job that would start MixMusic in one.
       - name: KVM
         run: ls -l /dev/kvm || echo "This runner has no KVM."
-      - run: bun run build -- -platform android/arm64
-      - run: bun run build -- -platform android/amd64
+      # Each build writes build/android/mixmusic-<version>.apk: named by
+      # its processor, so the next one doesn't take its place.
+      - name: Build
+        run: |
+          for abi in arm64 amd64; do
+            bun run build -- -platform "android/$abi"
+            mv build/android/mixmusic-*.apk "mixmusic-android-$abi.apk"
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: android
-          path: build/android*/*.apk
+          path: mixmusic-android-*.apk
           if-no-files-found: error
 
   # MixMusic for iPhone and iPad, for the simulator: testers with a Mac

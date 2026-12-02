@@ -169,6 +169,10 @@ type App struct {
 	// the logs folder (memory.go): made at its first use.
 	memory     *diag.MemoryRecorder
 	memoryOnce sync.Once
+	// marking are the likes and dislikes kept beside their callers, from
+	// the media keys (goplayer.go) and the programs' control (control.go),
+	// which Close waits for.
+	marking sync.WaitGroup
 
 	settings     *store.File[settings.Settings]
 	library      *library.Library

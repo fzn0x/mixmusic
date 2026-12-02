@@ -37,11 +37,7 @@ func (a *App) watchNetwork() {
 		// The windows tell once the network went.
 		go a.online.Check(context.Background())
 	})
-	mygo.Power.OnSuspend(func() {
-		if p := a.goPlayer.Load(); p != nil {
-			p.Sleeping()
-		}
-	})
+	mygo.Power.OnSuspend(a.suspended)
 	mygo.Power.OnResume(func() {
 		// Sleep may have left the connections kept for reuse dead.
 		if t, ok := http.DefaultTransport.(*http.Transport); ok {
@@ -53,6 +49,18 @@ func (a *App) watchNetwork() {
 			p.Woke()
 		}
 	})
+}
+
+// suspended takes in the computer going to sleep: what MixMusic plays
+// pauses (Player.Sleeping). MyGo tells the same as a phone's app goes to
+// the background, where music plays on (#888), so phones skip it.
+func (a *App) suspended() {
+	if onPhone {
+		return
+	}
+	if p := a.goPlayer.Load(); p != nil {
+		p.Sleeping()
+	}
 }
 
 // setMetered takes in whether the connection is metered.

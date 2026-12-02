@@ -11,6 +11,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/audio/output"
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/store"
 )
@@ -125,5 +126,46 @@ func TestEngineFailure(t *testing.T) {
 	lost := errors.New("the device went away")
 	if err := engineFailure(lost); err != lost {
 		t.Errorf("engineFailure(%v) = %v, want it as it is", lost, err)
+	}
+}
+
+// TestPhonePlaysOnInTheBackground keeps playing as a phone's app goes to
+// the background, which MyGo tells as the computer's sleep (#888): only a
+// computer's sleep pauses.
+func TestPhonePlaysOnInTheBackground(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	a := newPlainApp(t, newFakeHotkeys())
+	var err error
+	if a.queue, err = store.Open(filepath.Join(a.opts.DataDir, "queue.json"), player.Saved{}); err != nil {
+		t.Fatal(err)
+	}
+	stream := &quietStream{}
+	p := player.New(offlineServices{playerServices{a}}, stream, connectDevice{a}, player.Saved{})
+	stream.p.Store(p)
+	a.goPlayer.Store(p)
+	t.Cleanup(p.Close)
+	playing := func(want bool, within time.Duration) bool {
+		for deadline := time.Now().Add(within); p.State().Playing != want; time.Sleep(time.Millisecond) {
+			if time.Now().After(deadline) {
+				return false
+			}
+		}
+		return true
+	}
+	p.PlayTracks([]media.Track{{ID: "yt:a", Source: media.SourceYouTube, Title: "a", DurationMs: 200000}}, 0)
+	if !playing(true, 5*time.Second) {
+		t.Fatal("a never played")
+	}
+
+	onPhone = true
+	a.suspended()
+	time.Sleep(300 * time.Millisecond)
+	if !p.State().Playing {
+		t.Error("a phone's app paused as it went to the background")
+	}
+	onPhone = false
+	a.suspended()
+	if !playing(false, 5*time.Second) {
+		t.Error("a computer's sleep didn't pause")
 	}
 }

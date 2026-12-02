@@ -164,7 +164,9 @@ beside it, from MixMusic's copy in its cache.
 
 **Media keys**, in Settings › Desktop and on by default, has the keyboard's
 play or pause, next and previous keys control MixMusic, and its stop key
-pause it. While a track loads, they and the system's controls do nothing:
+pause it, on Windows and Linux. macOS has no such switch: there the media
+keys reach MixMusic through Now Playing, as the buttons of headphones do.
+While a track loads, they and the system's controls do nothing:
 a track can't be paused or moved until you hear it.
 
 ### The taskbar thumbnail on Windows

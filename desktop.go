@@ -3,6 +3,7 @@ package main
 import (
 	"cmp"
 	"context"
+	"runtime"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -27,7 +28,11 @@ func (s *shell) desktopSettings(c *ui.Context) {
 			}, words...)
 		}
 		toggle("tray", locales.DesktopSettingsTrayTitle(), locales.DesktopSettingsTrayAbout(), &s.set.CloseToTray, "minimize background")
-		toggle("media-keys", locales.DesktopSettingsMediaKeysTitle(), locales.DesktopSettingsMediaKeysAbout(), &s.set.MediaKeys)
+		// On macOS the media keys reach MixMusic through Now Playing,
+		// switch or not.
+		if app.MediaKeysAsShortcuts(runtime.GOOS) {
+			toggle("media-keys", locales.DesktopSettingsMediaKeysTitle(), locales.DesktopSettingsMediaKeysAbout(), &s.set.MediaKeys)
+		}
 		toggle("notifications", locales.DesktopSettingsNotificationsTitle(), locales.DesktopSettingsNotificationsAbout(), &s.set.Notifications)
 		toggle("title", locales.DesktopSettingsTitleTitle(), locales.DesktopSettingsTitleAbout(), &s.set.ShowInTitle)
 		toggle("discord", locales.DesktopSettingsDiscordTitle(), locales.DesktopSettingsDiscordAbout(), &s.set.DiscordPresence)

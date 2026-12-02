@@ -626,7 +626,8 @@ jobs:
           fi
       # Every file of release/, which .gitignore leaves out, and their
       # SHA256SUMS, under these notes.
-      # A dry run publishes nothing: its downloads are its artifacts.
+      # A dry run publishes nothing: its downloads are its artifacts. The
+      # steps that publish refuse it themselves too.
       - name: Publish the release
         if: env.DRY_RUN != 'true'
         env:
@@ -654,6 +655,9 @@ jobs:
           NOTARIZED: ${{ secrets.APPLE_API_KEY != '' }}
         run: |
           set -euo pipefail
+          if [ "$DRY_RUN" = true ]; then
+            exit 1
+          fi
           v="${TAG#v}"
           if [ -z "$GH_TOKEN" ]; then
             echo "::notice::No HOMEBREW_TAP_TOKEN secret: the Homebrew cask stays as it is"
@@ -695,6 +699,9 @@ jobs:
           AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
         run: |
           set -euo pipefail
+          if [ "$DRY_RUN" = true ]; then
+            exit 1
+          fi
           v="${TAG#v}"
           if [ -z "$AUR_SSH_PRIVATE_KEY" ]; then
             echo "::notice::No AUR_SSH_PRIVATE_KEY secret: the AUR package stays as it is"

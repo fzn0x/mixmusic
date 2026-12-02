@@ -6,8 +6,8 @@
 # locales check the rest (sorted keys, unused messages, missing
 # translations, plural cases).
 #
-# It runs MyGo's CLI by Go, from the module's cache, and on a copy of the
-# catalogs beside a mygo.json of only them: mygo.config.ts would need Bun,
+# It runs MyGo's CLI by Go, at the version go.mod names, and on a copy of
+# the catalogs beside a mygo.json of only them: mygo.config.ts would need Bun,
 # and its bindings would build and start the app.
 #
 # MyGo reads the catalogs at the root of locales/ alone. Those of
@@ -20,10 +20,16 @@ trap 'rm -rf "$work"' EXIT
 cp -R locales "$work/"
 rm "$work/locales/catalog_gen.go"
 echo '{"name": "MixMusic", "i18n": {"dir": "locales", "source": "en"}}' >"$work/mygo.json"
+# A module of its own: since MyGo 0.11.0, generate lists the app's packages
+# for native modules first, which takes a go.mod (none here).
+printf 'module mixmusic/catalogs\n\ngo %s\n' "$(go list -m -f '{{.GoVersion}}')" >"$work/go.mod"
 
-go run github.com/egoist/mygo/cmd/mygo i18n check "$work"
-# It warns that the copy has no go.mod, which only the import check needs.
-go run github.com/egoist/mygo/cmd/mygo generate "$work"
+# The CLI at the version go.mod names, with the modules of its own: those
+# MixMusic doesn't import aren't in go.sum (MyGo 0.11.0's rpm writer).
+mygo="github.com/egoist/mygo/cmd/mygo@$(go list -m -f '{{.Version}}' github.com/egoist/mygo)"
+
+go run "$mygo" i18n check "$work"
+go run "$mygo" generate "$work"
 if ! diff -u locales/catalog_gen.go "$work/locales/catalog_gen.go" >"$work/diff"; then
   head -40 "$work/diff"
   echo "locales/catalog_gen.go is stale: run \`bunx mygo generate\` and commit it." >&2
@@ -42,5 +48,5 @@ for f in locales/more/*.json; do
   cp "$f" "$more/locales/"
 done
 cp "$work/mygo.json" "$more/"
-go run github.com/egoist/mygo/cmd/mygo i18n check "$more"
+go run "$mygo" i18n check "$more"
 echo "The catalogs check, locales/more's too, and locales/catalog_gen.go is up to date."

@@ -38,9 +38,12 @@ type fakeImportYT struct {
 }
 
 func (f *fakeImportYT) Search(ctx context.Context, query string, filter youtube.Filter) ([]media.Item, error) {
+	// A search starts as it's called, not once it has the lock, which
+	// another may hold as it's held back.
+	start := time.Now()
 	f.mu.Lock()
 	f.queries = append(f.queries, query+"/"+string(filter))
-	f.starts = append(f.starts, time.Now())
+	f.starts = append(f.starts, start)
 	f.active++
 	f.most = max(f.most, f.active)
 	gate, fail := f.gate, f.fail
@@ -239,6 +242,7 @@ func TestPlaylistImportPace(t *testing.T) {
 	yt.mu.Lock()
 	starts, most := slices.Clone(yt.starts), yt.most
 	yt.mu.Unlock()
+	slices.SortFunc(starts, time.Time.Compare)
 	if most > importSearches {
 		t.Errorf("%d searches ran at once", most)
 	}

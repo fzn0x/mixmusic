@@ -100,24 +100,28 @@ func (p *pacer) do(ctx context.Context, fn func() error) error {
 		return ctx.Err()
 	}
 	defer func() { <-p.slots }()
-	p.mu.Lock()
-	now := time.Now()
-	start := now
-	if p.next.After(now) {
-		start = p.next
-	}
-	p.next = start.Add(importGap)
-	p.mu.Unlock()
-	if wait := start.Sub(now); wait > 0 {
+	// The next search starts importGap after this one did, not after it
+	// was due: a busy computer wakes a search late, and the one after it
+	// on time, which then started closer to it than importGap. So a search
+	// woken looks again, and waits on when another went first.
+	for {
+		p.mu.Lock()
+		now := time.Now()
+		if !p.next.After(now) {
+			p.next = now.Add(importGap)
+			p.mu.Unlock()
+			return fn()
+		}
+		wait := p.next.Sub(now)
+		p.mu.Unlock()
 		t := time.NewTimer(wait)
-		defer t.Stop()
 		select {
 		case <-t.C:
 		case <-ctx.Done():
+			t.Stop()
 			return ctx.Err()
 		}
 	}
-	return fn()
 }
 
 // pacedSearch searches in its turn.

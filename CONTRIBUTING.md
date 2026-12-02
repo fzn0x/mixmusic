@@ -139,9 +139,9 @@ a red check means something is wrong:
   Docker images and files fetched with curl for up to 30 or 45 minutes
   (`.github/scripts/retry.sh`), and Nix and its binary cache for up to 45
   (`nix-retry.sh` and the install-nix action).
-- **Whole runs.** A run of CI, Linux app, Site pages, Pages or Cloudflare
-  that fails runs its failed jobs again by itself, waiting longer each
-  time, for up to 5 hours (`rerun.yml`).
+- **Whole runs.** A run of CI, Linux app, Site pages, Pages, Cloudflare or
+  Flathub that fails runs its failed jobs again by itself, waiting longer
+  each time, for up to 5 hours (`rerun.yml`).
 
 A failure that's left after all that is real: a test or a step that
 fails every time it's tried. Fix it rather than run it again.

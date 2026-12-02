@@ -109,6 +109,8 @@ type shell struct {
 	win *mygo.Window
 
 	router *ui.Router
+	// phone is the phone's layout, while the window is narrow (#889).
+	phone phoneState
 	// set is the settings, as the window's controls change them, and base
 	// what refresh read last, which save tells the changes from.
 	set, base settings.Settings
@@ -632,6 +634,12 @@ func (s *shell) restyle() {
 	}
 	s.art.phosphor = s.lk.fx.phosphor
 	s.plugins.SetTheme(pluginTheme(&s.lk))
+	// The look made again keeps the phone's measures, and a phone's
+	// status bar draws its icons to read on the theme's ground.
+	s.phoneLook(s.phone.on)
+	if onPhone {
+		setBarStyle(barStyleOf(s.lk.dark))
+	}
 }
 
 // artColorRetry is how long the accent waits to ask for the colour of

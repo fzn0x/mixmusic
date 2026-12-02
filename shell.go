@@ -11,12 +11,14 @@ import (
 )
 
 // view builds the main window: the rail, the top bar over the main pane
-// and the side panel, and the player bar across the bottom.
+// and the side panel, and the player bar across the bottom; or, in a
+// window as narrow as a phone's, the phone's layout (phoneShell).
 func (s *shell) view(c *ui.Context) {
 	s.st = s.p.State()
 	s.startPage()
 	s.kept = s.svc.Downloads.Snapshot()
 	s.applyZoom(c)
+	s.usePhone(c)
 	// A window that turns narrow or wide drops the fold the user gave
 	// its rail.
 	if w, _ := c.Size(); (w <= narrowWidth) != s.narrow {
@@ -39,22 +41,11 @@ func (s *shell) view(c *ui.Context) {
 	root := ui.Column(c).Fill().Background(k.bg).TextColor(k.text).Font(k.body).DrawOver(s.notePixels)
 	s.ground(c, root)
 	root.Children(func() {
-		ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
-			s.rail(c)
-			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-				s.topBar(c)
-				ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
-					s.mainPane(c)
-					if s.panel != "" {
-						// The panel's lyrics refresh with the page.
-						s.collecting = true
-						s.sidePanel(c)
-						s.collecting = false
-					}
-				})
-			})
-		})
-		s.playerBar(c)
+		if s.phone.on {
+			s.phoneShell(c)
+		} else {
+			s.computerShell(c)
+		}
 		s.picksBar(c)
 		s.overlay(c)
 	})
@@ -80,6 +71,28 @@ func (s *shell) view(c *ui.Context) {
 	s.followVideo()
 	s.sweepMovingCovers()
 	s.keepShown(c)
+}
+
+// computerShell is the main window's layout on a computer: the rail, the
+// top bar over the main pane and the side panel, and the player bar
+// across the bottom.
+func (s *shell) computerShell(c *ui.Context) {
+	ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
+		s.rail(c)
+		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
+			s.topBar(c)
+			ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
+				s.mainPane(c)
+				if s.panel != "" {
+					// The panel's lyrics refresh with the page.
+					s.collecting = true
+					s.sidePanel(c)
+					s.collecting = false
+				}
+			})
+		})
+	})
+	s.playerBar(c)
 }
 
 // mainPane shows the page of the router's path. Pages scroll themselves,
@@ -148,6 +161,9 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 	case r.Match("/stats"):
 		r.Title(locales.StatsTitle())
 		s.statsPage(c)
+	case r.Match(morePath):
+		r.Title(locales.PhoneTabMore())
+		s.morePage(c)
 	case r.Match("/plugin/{plugin}/{page}"):
 		s.pluginPage(c, "/plugin/"+r.Param("plugin")+"/"+r.Param("page"))
 	case r.Match("/marketplace"):

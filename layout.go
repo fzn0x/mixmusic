@@ -108,6 +108,12 @@ func (k *look) layoutOf(d layoutDesign) {
 		k.row = max(40, scale(k.row, 52, 40))
 		k.rail, k.player, k.gutter = scale(k.rail, 248, 224), scale(k.player, 92, 80), scale(k.gutter, 40, 28)
 	}
+	if k.phone {
+		// A phone's screen is some 360 to 430 DIPs wide: the pages keep
+		// a narrow margin, and the covers leave room for a second one
+		// beside the first.
+		k.gutter, k.gap, k.cover = phoneGutter, min(k.gap, 12), min(k.cover, 148)
+	}
 }
 
 // round is the corner radius of a control of height h: a pill's, or the

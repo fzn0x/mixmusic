@@ -2651,6 +2651,7 @@
   "roomPageNextInRoom": "রুমে এরপর",
   "roomPageNoGuests": "এখনও কেউ যোগ দেননি।",
   "roomPageNoRooms": "এখন নেটওয়ার্কে কোনো রুম নেই। এই নেটওয়ার্কে MixMusic কোনো রুম হোস্ট করলে তা এখানে, আর প্লেয়ার বারের ডিভাইস মেনুতে দেখায়।",
+  "roomPageNotOnPhones": "“বন্ধুদের সঙ্গে শুনুন” ফোন ও ট্যাবলেটে এখনও পাওয়া যায় না।",
   "roomPageNothingPlays": "রুমে কিছু বাজছে না।",
   "roomPageOpenLink": "লিংক খুলুন",
   "roomPagePlays": "বাজছে {title}",

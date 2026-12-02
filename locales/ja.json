@@ -2652,6 +2652,7 @@
   "roomPageNextInRoom": "ルームの次の曲",
   "roomPageNoGuests": "まだ誰も参加していません。",
   "roomPageNoRooms": "現在、ネットワーク上にルームはありません。このネットワークでMixMusicがルームを開いている間、ルームがここと、プレーヤーバーのデバイスメニューに表示されます。",
+  "roomPageNotOnPhones": "「友達と一緒に聴く」は、スマートフォンとタブレットではまだ使えません。",
   "roomPageNothingPlays": "ルームでは何も再生されていません。",
   "roomPageOpenLink": "リンクを開く",
   "roomPagePlays": "{title}を再生",

@@ -2652,6 +2652,7 @@
   "roomPageNextInRoom": "Hurrengoak gelan",
   "roomPageNoGuests": "Oraindik inor ez da sartu.",
   "roomPageNoRooms": "Ez dago gelarik sarean orain. Gelak hemen ageri dira, eta erreproduzitzaile-barrako gailuen menuan, MixMusic-ek bat ostatatzen duen bitartean sare honetan.",
+  "roomPageNotOnPhones": "“Entzun lagunekin” ez dago oraindik erabilgarri telefono eta tabletetan.",
   "roomPageNothingPlays": "Ez dago ezer erreproduzitzen gelan.",
   "roomPageOpenLink": "ireki esteka",
   "roomPagePlays": "Erreproduzitzen: {title}",

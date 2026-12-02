@@ -2652,6 +2652,7 @@
   "roomPageNextInRoom": "Urmează în cameră",
   "roomPageNoGuests": "Încă nu a intrat nimeni.",
   "roomPageNoRooms": "Nicio cameră nu este acum în rețea. Camerele apar aici și în meniul de dispozitive al barei playerului cât timp MixMusic găzduiește una în această rețea.",
+  "roomPageNotOnPhones": "„Ascultă cu prietenii” nu este încă disponibil pe telefoane și tablete.",
   "roomPageNothingPlays": "Nu se redă nimic în cameră.",
   "roomPageOpenLink": "deschide linkul",
   "roomPagePlays": "Redă {title}",

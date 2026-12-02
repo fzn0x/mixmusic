@@ -2652,6 +2652,7 @@
   "roomPageNextInRoom": "Als Nächstes im Raum",
   "roomPageNoGuests": "Noch niemand ist beigetreten.",
   "roomPageNoRooms": "Derzeit ist kein Raum im Netzwerk. Räume erscheinen hier und im Gerätemenü der Player-Leiste, solange MixMusic in diesem Netzwerk einen betreibt.",
+  "roomPageNotOnPhones": "„Mit Freunden hören“ gibt es auf Telefonen und Tablets noch nicht.",
   "roomPageNothingPlays": "Im Raum läuft nichts.",
   "roomPageOpenLink": "Link öffnen",
   "roomPagePlays": "Spielt {title}",

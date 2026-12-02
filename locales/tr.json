@@ -2652,6 +2652,7 @@
   "roomPageNextInRoom": "Odada sıradaki",
   "roomPageNoGuests": "Henüz kimse katılmadı.",
   "roomPageNoRooms": "Şu an ağda oda yok. MixMusic bu ağda bir oda barındırırken odalar burada ve oynatıcı çubuğunun cihaz menüsünde görünür.",
+  "roomPageNotOnPhones": "“Arkadaşlarla dinle” henüz telefonlarda ve tabletlerde kullanılamıyor.",
   "roomPageNothingPlays": "Odada hiçbir şey çalmıyor.",
   "roomPageOpenLink": "bağlantıyı aç",
   "roomPagePlays": "Çalan: {title}",

@@ -2652,6 +2652,7 @@
   "roomPageNextInRoom": "Næste i rummet",
   "roomPageNoGuests": "Ingen har deltaget endnu.",
   "roomPageNoRooms": "Intet rum er på netværket nu. Rum vises her og i enhedsmenuen i afspillerlinjen, mens MixMusic er vært for et på dette netværk.",
+  "roomPageNotOnPhones": "“Lyt sammen med venner” findes ikke på telefoner og tablets endnu.",
   "roomPageNothingPlays": "Intet afspilles i rummet.",
   "roomPageOpenLink": "åbn linket",
   "roomPagePlays": "Afspiller {title}",

@@ -2654,6 +2654,7 @@
   "roomPageNextInRoom": "房间中的下一首",
   "roomPageNoGuests": "还没有人加入。",
   "roomPageNoRooms": "目前网络中没有房间。当 MixMusic 在这个网络中开设房间时，房间会显示在这里和播放栏的设备菜单中。",
+  "roomPageNotOnPhones": "“和朋友一起听”暂时还不能在手机和平板电脑上使用。",
   "roomPageNothingPlays": "房间里没有在播放。",
   "roomPageOpenLink": "打开链接",
   "roomPagePlays": "正在播放 {title}",

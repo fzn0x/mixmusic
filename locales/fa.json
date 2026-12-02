@@ -2652,6 +2652,7 @@
   "roomPageNextInRoom": "بعدی در اتاق",
   "roomPageNoGuests": "هنوز کسی وارد نشده است.",
   "roomPageNoRooms": "اکنون اتاقی در شبکه نیست. اتاق‌ها تا وقتی MixMusic در این شبکه یکی را میزبانی می‌کند اینجا و در منوی دستگاه‌های نوار پخش‌کننده نشان داده می‌شوند.",
+  "roomPageNotOnPhones": "«گوش دادن با دوستان» هنوز روی گوشی‌ها و تبلت‌ها در دسترس نیست.",
   "roomPageNothingPlays": "چیزی در اتاق پخش نمی‌شود.",
   "roomPageOpenLink": "باز کردن پیوند",
   "roomPagePlays": "در حال پخش {title}",

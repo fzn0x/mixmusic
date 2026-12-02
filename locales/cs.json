@@ -2652,6 +2652,7 @@
   "roomPageNextInRoom": "Další v místnosti",
   "roomPageNoGuests": "Zatím se nikdo nepřipojil.",
   "roomPageNoRooms": "V síti teď není žádná místnost. Místnosti se tu a v nabídce zařízení na panelu přehrávače zobrazí, dokud MixMusic hostí nějakou v této síti.",
+  "roomPageNotOnPhones": "Poslech s přáteli zatím na telefonech a tabletech není k dispozici.",
   "roomPageNothingPlays": "V místnosti nic nehraje.",
   "roomPageOpenLink": "otevřít odkaz",
   "roomPagePlays": "Hraje {title}",

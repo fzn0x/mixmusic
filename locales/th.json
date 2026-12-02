@@ -2652,6 +2652,7 @@
   "roomPageNextInRoom": "ถัดไปในห้อง",
   "roomPageNoGuests": "ยังไม่มีใครเข้าร่วม",
   "roomPageNoRooms": "ตอนนี้ไม่มีห้องบนเครือข่าย ห้องจะแสดงที่นี่และในเมนูอุปกรณ์ของแถบเครื่องเล่น ขณะที่ MixMusic เปิดห้องหนึ่งบนเครือข่ายนี้",
+  "roomPageNotOnPhones": "“ฟังกับเพื่อน” ยังใช้บนโทรศัพท์และแท็บเล็ตไม่ได้",
   "roomPageNothingPlays": "ไม่มีเพลงที่กำลังเล่นในห้อง",
   "roomPageOpenLink": "เปิดลิงก์",
   "roomPagePlays": "กำลังเล่น {title}",

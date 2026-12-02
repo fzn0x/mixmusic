@@ -2652,6 +2652,7 @@
   "roomPageNextInRoom": "房間中的下一首",
   "roomPageNoGuests": "還沒有人加入。",
   "roomPageNoRooms": "網路上目前沒有房間。當 MixMusic 在這個網路上主持房間時，房間會顯示在這裡和播放列的裝置選單（投放按鈕）中。",
+  "roomPageNotOnPhones": "「與朋友一起聽」目前還無法在手機和平板電腦上使用。",
   "roomPageNothingPlays": "房間中沒有播放任何內容。",
   "roomPageOpenLink": "開啟連結",
   "roomPagePlays": "播放 {title}",

@@ -329,8 +329,10 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-      # What MyGo finds of the SDK, the NDK and the JDK.
-      - run: bunx mygo doctor
+      # What MyGo finds of the SDK, the NDK and the JDK, for the log. It
+      # fails for what desktops need, as WebKitGTK, which this runner
+      # lacks: the build below is what checks Android's tools.
+      - run: bunx mygo doctor || true
       # Android's emulator needs KVM: whether these runners have it, for a
       # job that would start MixMusic in one.
       - name: KVM
@@ -365,8 +367,9 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
       - run: bash .github/scripts/retry.sh 45 go mod download
-      # What MyGo finds of Xcode, its SDKs and the simulators.
-      - run: bunx mygo doctor
+      # What MyGo finds of Xcode, its SDKs and the simulators, for the log,
+      # as in the Android job.
+      - run: bunx mygo doctor || true
       - run: bun run build -- -platform ios/simulator
       # An artifact keeps no file's mode: a zip of the app keeps its
       # executable's.

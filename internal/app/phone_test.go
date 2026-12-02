@@ -143,7 +143,12 @@ func TestPhonePlaysOnInTheBackground(t *testing.T) {
 	p := player.New(offlineServices{playerServices{a}}, stream, connectDevice{a}, player.Saved{})
 	stream.p.Store(p)
 	a.goPlayer.Store(p)
-	t.Cleanup(p.Close)
+	// The app's Close waits for the queue's write, which the player's
+	// doesn't, before the data folder goes.
+	t.Cleanup(func() {
+		p.Close()
+		a.Close()
+	})
 	playing := func(want bool, within time.Duration) bool {
 		for deadline := time.Now().Add(within); p.State().Playing != want; time.Sleep(time.Millisecond) {
 			if time.Now().After(deadline) {

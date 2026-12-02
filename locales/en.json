@@ -3640,6 +3640,10 @@
   "@downloadsReasonNotYouTube": {
     "description": "Why a track couldn't download: it goes in the {reason} of downloadsMarkFailed, downloadsStatusFailed and downloadsHoldFailing."
   },
+  "downloadsReasonPhone": "it can't download on phones and tablets yet",
+  "@downloadsReasonPhone": {
+    "description": "Why a track couldn't download, on a phone or a tablet: only yt-dlp finds its audio, and phones and tablets can't run yt-dlp. It goes in the {reason} of downloadsMarkFailed, downloadsStatusFailed and downloadsHoldFailing, so it starts in lowercase where the language has cases."
+  },
   "downloadsRemoveAll": "remove all downloads",
   "@downloadsRemoveAll": {
     "description": "Button and question title. Lowercase."
@@ -4960,6 +4964,10 @@
   "errorToolsNoYTDLP": "yt-dlp is not installed: install it from Settings › Playback",
   "@errorToolsNoYTDLP": {
     "description": "An error, as a toast or inside a message that leads it. yt-dlp is a program's name."
+  },
+  "errorToolsPhone": "this track can't play on phones and tablets yet",
+  "@errorToolsPhone": {
+    "description": "An error, as a toast or inside a message that leads it, as playerCouldntPlay, on a phone or a tablet: YouTube's player API gave no audio for the track, and only yt-dlp, a program phones and tablets can't run, would find it. It starts in lowercase where the language has cases."
   },
   "errorYouTubeAlreadyInPlaylist": "YouTube Music didn't add the track: that playlist has it already",
   "@errorYouTubeAlreadyInPlaylist": {

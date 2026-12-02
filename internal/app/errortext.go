@@ -222,6 +222,8 @@ func systemErrorText(err error) (string, bool) {
 	switch {
 	case err == tools.ErrNoYTDLP:
 		return locales.ErrorToolsNoYTDLP(), true
+	case err == tools.ErrPhone:
+		return locales.ErrorToolsPhone(), true
 	case err == tools.ErrBrowserOpen:
 		return locales.ErrorToolsBrowserOpen(), true
 	case err == tools.ErrCookiesSealed:

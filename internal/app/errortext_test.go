@@ -82,7 +82,7 @@ func TestErrorWordsKnowsServices(t *testing.T) {
 	was := i18n.Locale()
 	i18n.SetLocaleFunc(func() string { return "en-XA" })
 	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
-	for _, err := range []error{listenbrainz.ErrNotServer, fmt.Errorf("importing: %w", tools.ErrNoYTDLP)} {
+	for _, err := range []error{listenbrainz.ErrNotServer, fmt.Errorf("importing: %w", tools.ErrNoYTDLP), fmt.Errorf("stream: %w", tools.ErrPhone)} {
 		if got := ErrorWords(err); !strings.Contains(got, "[") {
 			t.Errorf("%v says %q, which no catalog translates", err, got)
 		}

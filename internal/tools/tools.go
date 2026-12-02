@@ -58,6 +58,17 @@ type missingError struct{ path string }
 func (e missingError) Error() string        { return "yt-dlp not found at " + e.path }
 func (e missingError) Is(target error) bool { return target == ErrNoYTDLP }
 
+// ErrPhone is why a phone or a tablet runs no yt-dlp, nor a JavaScript
+// runtime: iOS runs no other program, and Android none an app downloaded
+// (#887). It is ErrNoYTDLP to errors.Is, so that what needs yt-dlp gives
+// up as without it, and the windows tell it apart.
+var ErrPhone error = phoneError{}
+
+type phoneError struct{}
+
+func (phoneError) Error() string        { return "yt-dlp doesn't run on phones and tablets" }
+func (phoneError) Is(target error) bool { return target == ErrNoYTDLP }
+
 // latestTTL is how long the latest yt-dlp release found is trusted before
 // GitHub is asked again, and retryTTL how long a failure to find it is.
 const (
@@ -76,6 +87,10 @@ type Manager struct {
 	// there, MixMusic runs it unless the user chose another, and downloads
 	// none.
 	Bundled string
+	// Phone is set on phones and tablets, which run no yt-dlp nor a
+	// JavaScript runtime: YTDLP returns ErrPhone, JSRuntime finds none,
+	// and nothing installs. It is set before the manager is used.
+	Phone bool
 
 	mu        sync.Mutex
 	ytdlpPath string    // a path the user chose, overriding the search
@@ -185,6 +200,9 @@ func lookPath(name string) (string, error) {
 // that comes with MixMusic, else the one MixMusic installed, else one
 // installed on the system.
 func (m *Manager) YTDLP() (string, error) {
+	if m.Phone {
+		return "", ErrPhone
+	}
 	m.mu.Lock()
 	chosen := m.ytdlpPath
 	m.mu.Unlock()
@@ -217,6 +235,9 @@ var jsRuntimes = []struct{ name, command string }{
 
 // JSRuntime returns the JavaScript runtime yt-dlp should use, and its path.
 func (m *Manager) JSRuntime() (name, path string, ok bool) {
+	if m.Phone {
+		return "", "", false
+	}
 	m.mu.Lock()
 	chosen := m.jsRuntime
 	m.mu.Unlock()
@@ -468,6 +489,9 @@ type Progress func(done, total int64)
 // comes with MixMusic there, it downloads none: that one runs once the
 // user's choice of another is cleared.
 func (m *Manager) InstallYTDLP(ctx context.Context, progress Progress) error {
+	if m.Phone {
+		return ErrPhone
+	}
 	if m.bundled() != "" {
 		return nil
 	}
@@ -624,6 +648,9 @@ func (m *Manager) latestOfPage(ctx context.Context) (string, error) {
 // or chose, which they keep up to date, and one installed before the
 // yt-dlp that comes with MixMusic, which runs in its place.
 func (m *Manager) UpdateYTDLP(ctx context.Context) (bool, error) {
+	if m.Phone {
+		return false, nil
+	}
 	m.mu.Lock()
 	chosen := m.ytdlpPath
 	m.mu.Unlock()

@@ -63,8 +63,11 @@ func (s *shell) installButton(c *ui.Context, key, label string) {
 }
 
 // toolProblems tells, on the home page, that some tracks need yt-dlp, or
-// that the user's own is too old.
+// that the user's own is too old. Phones run no yt-dlp (#887).
 func (s *shell) toolProblems(c *ui.Context) {
+	if onPhone {
+		return
+	}
 	st := s.toolStatus()
 	if !st.done {
 		return
@@ -93,8 +96,13 @@ func (s *shell) toolProblems(c *ui.Context) {
 
 func init() { addSettings("playback", 90, (*shell).toolSettings) }
 
-// toolSettings show the tools MixMusic runs, and install yt-dlp.
+// toolSettings show the tools MixMusic runs, and install yt-dlp. Phones
+// have none of them: YouTube's player API alone finds the streams there
+// (#887).
 func (s *shell) toolSettings(c *ui.Context) {
+	if onPhone {
+		return
+	}
 	k := &s.lk
 	s.group(c, locales.ToolSettingsGroup(), func() {
 		st := s.toolStatus()

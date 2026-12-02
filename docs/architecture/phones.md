@@ -111,6 +111,18 @@ takes `/tmp`, which the sandbox refuses: MixMusic then runs as the only
 instance, as an iPhone app always is. The simulator's `/tmp` is the Mac's,
 which every simulator shares.
 
+Phones run no yt-dlp: iOS runs no other program, and Android none an app
+downloaded (#887). There `tools.Manager.Phone` is set: `YTDLP` returns
+`tools.ErrPhone`, which is `ErrNoYTDLP` too, `JSRuntime` finds none, and
+nothing installs or updates. The resolver finds every stream through
+YouTube's player API (`Direct`), and a track that API doesn't give, as a
+video made for children, fails with `ErrPhone`, which the windows tell as
+a track that can't play on phones yet, and the downloads as one that
+can't download there yet. Asking as the account and 5.1 surround take
+yt-dlp, so phones turn them off, whatever the settings say, and hide
+their rows, the tools' group of Settings › Playback, and Home's word of
+a yt-dlp to install.
+
 Phones don't relaunch an app. `mygo.App.Relaunch` and `Quit` stop MyGo's
 loop there, and MixMusic shows nothing until the system ends it. Relaunch
 then starts the process's executable again, which iOS refuses, and which

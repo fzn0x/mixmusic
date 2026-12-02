@@ -32,7 +32,7 @@ func (s *shell) memorySettings(c *ui.Context) {
 			if s.button(c, "heap-profile", locales.MemorySaveHeap(), false).Clicked() {
 				s.saveHeapProfile()
 			}
-			if s.button(c, "memory-logs", locales.MemoryOpenLogs(), false).Clicked() {
+			if opensFolders() && s.button(c, "memory-logs", locales.MemoryOpenLogs(), false).Clicked() {
 				if err := sys.OpenLogsFolder(); err != nil {
 					s.notes = append(s.notes, noticeOf(err))
 				}

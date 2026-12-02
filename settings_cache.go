@@ -164,6 +164,10 @@ func (s *shell) cacheLocationRows(c *ui.Context) {
 			ui.Text(c, k.sentence(locales.CacheSettingsMovingNow())).FontSize(k.smallSize()).TextColor(k.muted)
 			return
 		}
+		// As the downloads' folder, on a phone (#893).
+		if !opensFolders() {
+			return
+		}
 		if s.button(c, "cache-folder-open", locales.CacheSettingsOpen(), false).Label(locales.CacheSettingsOpenLabel()).Clicked() {
 			s.openCacheFolder()
 		}

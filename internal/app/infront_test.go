@@ -143,3 +143,14 @@ func TestNotchInFront(t *testing.T) {
 	n.rate()
 	n.want(t, "liked and disliked", "liked", "disliked")
 }
+
+// TestNoTrackNotificationOnPhone tells nothing of the track that starts on
+// a phone, whose media notification shows it already, with MixMusic
+// behind.
+func TestNoTrackNotificationOnPhone(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	n := newNotes(t)
+	n.start()
+	n.want(t, "a track starts on a phone")
+}

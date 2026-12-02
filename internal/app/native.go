@@ -165,7 +165,7 @@ func (a *App) startNative(channels int, render func([]float32, int), failed func
 	s, err := output.Open(output.Options{
 		Channels: channels,
 		Render:   render,
-		Failed:   failed,
+		Failed:   func(err error) { failed(engineFailure(err)) },
 		Device:   chosen.ID,
 		Moved:    func(fallback bool) { a.outputMoved(chosen, fallback) },
 	})
@@ -176,6 +176,16 @@ func (a *App) startNative(channels int, render func([]float32, int), failed func
 		return nil, worded(fmt.Sprintf("the audio device couldn't start (%v)", err), locales.ErrorAudioCantStart(err.Error()), nil)
 	}
 	return s, nil
+}
+
+// engineFailure is why an output failed, as the native engine takes it:
+// one the system interrupted, as a phone call does, wraps
+// audio.ErrInterrupted, for the engine to pause with no error.
+func engineFailure(err error) error {
+	if errors.Is(err, output.ErrInterrupted) {
+		return fmt.Errorf("%w: %w", audio.ErrInterrupted, err)
+	}
+	return err
 }
 
 // NativeAnalysis is what the native engine's analyser gives, as an

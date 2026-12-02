@@ -287,7 +287,8 @@ func (p *Player) Report(np NowPlaying) {
 	if windowTitle(np, s.ShowInTitle) != windowTitle(prev, s.ShowInTitle) {
 		p.a.retitle()
 	}
-	if started && s.Notifications && !p.a.playingInFront() {
+	// A phone's media notification shows the track already (internal/nowplaying).
+	if started && s.Notifications && !onPhone && !p.a.playingInFront() {
 		go p.a.notifyTrack(*np.Track)
 	}
 }

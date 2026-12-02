@@ -1,12 +1,16 @@
 package app
 
 import (
+	"errors"
+	"fmt"
 	"path/filepath"
 	"testing"
 	"time"
 
 	"github.com/egoist/mygo"
 
+	"github.com/fzn0x/mixmusic/internal/audio"
+	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/store"
 )
@@ -108,5 +112,18 @@ func TestRegistersScheme(t *testing.T) {
 		if got := registersScheme(c.goos, c.packaged); got != c.want {
 			t.Errorf("registersScheme(%q, packaged %v) = %v, want %v", c.goos, c.packaged, got, c.want)
 		}
+	}
+}
+
+// TestEngineFailure has the engine pause with no error for an output the
+// system interrupted, as a phone call does, and tell any other failure.
+func TestEngineFailure(t *testing.T) {
+	interrupted := fmt.Errorf("output: the phone's audio output stopped: %w", output.ErrInterrupted)
+	if err := engineFailure(interrupted); !errors.Is(err, audio.ErrInterrupted) || !errors.Is(err, output.ErrInterrupted) {
+		t.Errorf("engineFailure(%v) = %v, want it to wrap audio.ErrInterrupted", interrupted, err)
+	}
+	lost := errors.New("the device went away")
+	if err := engineFailure(lost); err != lost {
+		t.Errorf("engineFailure(%v) = %v, want it as it is", lost, err)
 	}
 }

@@ -65,7 +65,13 @@ func TestPhoneLeavesOutComputersParts(t *testing.T) {
 	p := player.New(offlineServices{playerServices{a}}, stream, connectDevice{a}, player.Saved{})
 	stream.p.Store(p)
 	a.goPlayer.Store(p)
-	t.Cleanup(p.Close)
+	// The player keeps the queue beside its goroutine, which Close doesn't
+	// wait for: the app's Close does, by its flush, before the data folder
+	// goes.
+	t.Cleanup(func() {
+		p.Close()
+		a.Close()
+	})
 	a.setupTray()
 	a.showMini()
 	a.followNotch()

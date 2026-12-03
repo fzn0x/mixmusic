@@ -25,7 +25,9 @@ func TestHaptics(t *testing.T) {
 	played := feels(t, true)
 	s := newTestShell(t)
 	s.setLiked(testTracks[0], true)
+	eventually(t, s, "the like", func() bool { return s.a.IsLiked(testTracks[0].ID) })
 	s.setLiked(testTracks[0], false)
+	eventually(t, s, "the unlike", func() bool { return !s.a.IsLiked(testTracks[0].ID) })
 	open := true
 	s.startSleep(player.SleepTimer{Mode: player.SleepMinutes, N: 15}, &open)
 	for _, cmd := range s.sleepCommands() {
@@ -45,6 +47,9 @@ func TestNoHapticsOnComputers(t *testing.T) {
 	played := feels(t, false)
 	s := newTestShell(t)
 	s.setLiked(testTracks[0], true)
+	// The library writes the like beside the main thread: it lands before
+	// the test's folder goes.
+	eventually(t, s, "the like", func() bool { return s.a.IsLiked(testTracks[0].ID) })
 	open := true
 	s.startSleep(player.SleepTimer{Mode: player.SleepQueue}, &open)
 	s.drain()

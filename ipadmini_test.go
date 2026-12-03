@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"regexp"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -67,5 +69,19 @@ func TestComputerMiniPlayer(t *testing.T) {
 	}
 	if !hasMini() || miniScene() || newTestShell(t).miniWindow().OwnScene {
 		t.Errorf("a computer: hasMini %v, miniScene %v", hasMini(), miniScene())
+	}
+}
+
+// TestIPadMultipleWindows keeps ios.multipleWindows on in mygo.config.ts:
+// without it, OwnScene opens the mini player over MixMusic's window, as
+// on a phone, rather than beside it (#913).
+func TestIPadMultipleWindows(t *testing.T) {
+	config, err := os.ReadFile("mygo.config.ts")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ios := regexp.MustCompile(`(?s)ios: \{.*`).Find(config)
+	if !regexp.MustCompile(`(?m)^\s*multipleWindows: true,`).Match(ios) {
+		t.Error("mygo.config.ts's ios has no multipleWindows: true")
 	}
 }

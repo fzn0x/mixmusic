@@ -201,8 +201,9 @@ bar or side panel:
   `lyricsView.sheet`, with the full-screen lyrics and their search), and
   the queue (`queueEntries`, the queue panel's list). A swipe down, a tap
   above it, back and its button close it, and so does a link in it that
-  shows another page, as an artist's, or a window that widens past a
-  phone's.
+  shows another page, as an artist's, or a window that widens past two
+  panes'. Its first page also holds the speed and the sleep timer, which
+  no player bar of a phone or of two panes has room for.
 - Along the foot, MyGo's `mobile.BottomBar` with Home, Search, Library and
   More. More lists the rail's other pages, with Podcasts. A tab starts the
   history afresh at its page, as phones' tabs do. A page any tab reaches,
@@ -220,6 +221,24 @@ tabs reach under the home bar. The status bar's icons follow the theme:
 light over a dark one, dark over a light one (`setBarStyle`).
 `phoneshell_test.go` holds the window at 390 by 844 and 360 by 800 DIPs,
 with the bars' insets, and taps it with a finger.
+
+A window from 600 to 940 DIPs wide, a tablet's in portrait or an iPad's
+in Split View, shows two panes (#892, `tablet.go`): the rail, folded to its
+icons as in any window narrower than 1180, and the main pane, over the
+player bar. There is no side panel: the lyrics and the queue are the now
+playing sheet's pages, which the player bar's buttons, their commands and
+Find in the lyrics open (`togglePanel`, `sheetPanels`), as in the phone's
+layout. The side panel the user chose stays, for a window that widens:
+one that widens with the sheet on the lyrics or the queue shows them
+there. The bar of two panes sits closer, and what plays gives up its room
+first; it leaves shuffle, repeat, dislike, the speed and the volume's
+slider to the sheet and the tablet's own buttons. From 940 DIPs, a tablet
+shows the computer's layout, with touch (#891). A turn or a resize lays
+the window out again on the same page, where it was: MyGo's Android
+manifest lists the `configChanges` that keep the activity through them,
+and iOS keeps its scene. `tablet_test.go` holds the window at each iPad's
+size and an Android tablet's, in portrait and landscape, and at Split
+View's widths of 320, 375, 507 and 694.
 
 `internal/audio/output` plays on phones through `internal/phoneaudio`, a
 native module of MixMusic's own, in Swift and Kotlin, which only phones'

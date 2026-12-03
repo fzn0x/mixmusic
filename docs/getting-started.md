@@ -18,6 +18,8 @@ Download the file for your system from the
 
 - **Windows 10 and 11**, on x64 or Arm: the installer, `mixmusic-<version>-windows-<arch>-setup.exe`, or the portable zip, `mixmusic-<version>-windows-<arch>-portable.zip`, which you unpack anywhere and start with `MixMusic.exe`. When MixMusic runs from the install folder, the installer, and the uninstaller, asks "MixMusic is running. Close it to continue?": **OK** asks its windows to close and, after 10 seconds, stops what still runs, as a copy hidden in the tray; **Cancel** stops the install. If one still won't stop, it says "MixMusic is still running. Quit it, then try again." and quits. A silent install, with `/S`, closes MixMusic without asking. MixMusic's own updates don't run the installer: they replace its files while it runs, and the new version starts when MixMusic restarts.
 - **Linux**, on x64 or Arm64: the `.deb` for Debian, Ubuntu and their derivatives, the `.rpm` for Fedora and openSUSE, the AppImage for any Linux (make it executable with `chmod +x`, then open it), the Flatpak for any Linux, or the `.tar.gz` archive with its `install.sh`, which installs MixMusic in your home folder.
+- **Android 8 and later**, phones and tablets with Arm64: `mixmusic-<version>-android-arm64.apk`. Open it on the device, and let your browser install apps when Android asks.
+- **iPhone and iPad**, iOS and iPadOS 17 and later: no download yet. On a Mac with Xcode, you [build MixMusic](../README.md#phones-and-tablets) for your own device, with a free Apple ID.
 
 `<arch>` is `amd64` for x64 and `arm64` for Arm. Each release lists `SHA256SUMS` to check the downloads with, and files you don't need, which installed copies update from. The [README](../README.md#install) has the full table of downloads.
 

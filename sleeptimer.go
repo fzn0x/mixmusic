@@ -217,7 +217,7 @@ func (s *shell) sleepDivider(c *ui.Context) { ui.Box(c).Height(1).Margin(4, 6).B
 func (s *shell) sleepField(c *ui.Context, open *bool, m *sleepMenuState) {
 	k := &s.lk
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Padding(4, 10).Children(func() {
-		in := ui.TextInput(c.Key("sleep-minutes"), &m.minutes).Placeholder(k.sentence(locales.SleepMinutesField())).
+		in := keyboard(ui.TextInput(c.Key("sleep-minutes"), &m.minutes), fieldDigits).Placeholder(k.sentence(locales.SleepMinutesField())).
 			Label(locales.SleepMinutesFieldLabel()).Grow(1).MinWidth(0)
 		if in.Changed() {
 			m.bad = false

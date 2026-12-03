@@ -406,7 +406,7 @@ func (s *shell) palette(c *ui.Context) {
 	s.paletteAt = min(max(s.paletteAt, 0), max(len(found)-1, 0))
 	s.dialogFrame(c, &s.paletteOpen, dialogOptions{key: "palette", title: locales.CmdViewPalette(), width: 640}, func(panel ui.Element) {
 		panel.Padding(24).Gap(12)
-		in := ui.TextInputBase(c.Key("palette-input"), &s.paletteQuery).Placeholder(k.sentence(locales.CmdPalettePlaceholder())).AutoFocus().
+		in := keyboard(ui.TextInputBase(c.Key("palette-input"), &s.paletteQuery), fieldFind).Placeholder(k.sentence(locales.CmdPalettePlaceholder())).AutoFocus().
 			Label(locales.CmdViewPalette()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).TextColor(k.accent).Padding(8, 0).Shrink(0)
 		if in.Changed() {
 			s.paletteAt, s.paletteMoved = 0, true

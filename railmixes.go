@@ -340,7 +340,7 @@ func (s *shell) sideSearch(c *ui.Context) {
 	var in ui.Element
 	box.Children(func() {
 		ui.Icon(c, icon("search")).FontSize(14).TextColor(k.muted)
-		in = ui.TextInputBase(c.Key("side-search"), &s.order.side).Placeholder(k.sentence(locales.RailSearch())).Grow(1).MinWidth(0).
+		in = keyboard(ui.TextInputBase(c.Key("side-search"), &s.order.side), fieldFind).Placeholder(k.sentence(locales.RailSearch())).Grow(1).MinWidth(0).
 			Label(locales.LibraryMixesSearchLabel()).FontSize(k.smallSize())
 		if s.order.side != "" {
 			in.OnShortcut(0, ui.KeyEscape, func() { s.order.side = "" })

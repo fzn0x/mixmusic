@@ -53,10 +53,10 @@ func (s *shell) listenbrainzSettings(c *ui.Context) {
 			)
 			token, server := s.listenbrainzDraft(listenbrainzTokenKey), s.listenbrainzDraft(listenbrainzServerKey)
 			s.row(c, locales.ListenBrainzSettingsUserToken(), "", func() {
-				ui.TextInput(c.Key(listenbrainzTokenKey), &token.text).Password().Placeholder(locales.ListenBrainzSettingsTokenPlaceholder()).Width(260).Label(locales.ListenBrainzSettingsUserToken())
+				keyboard(ui.TextInput(c.Key(listenbrainzTokenKey), &token.text), fieldCode).Password().Placeholder(locales.ListenBrainzSettingsTokenPlaceholder()).Width(260).Label(locales.ListenBrainzSettingsUserToken())
 			})
 			s.row(c, locales.ListenBrainzSettingsServerLabel(), locales.ListenBrainzSettingsServer(), func() {
-				ui.TextInput(c.Key(listenbrainzServerKey), &server.text).Placeholder("https://api.listenbrainz.org").Width(260).Label(locales.ListenBrainzSettingsServerLabel())
+				keyboard(ui.TextInput(c.Key(listenbrainzServerKey), &server.text), fieldURL).Placeholder("https://api.listenbrainz.org").Width(260).Label(locales.ListenBrainzSettingsServerLabel())
 			})
 			if plainHTTP(server.text) {
 				s.listenbrainzWarning(c)
@@ -102,7 +102,7 @@ func (s *shell) listenbrainzConnected(c *ui.Context, lb app.ListenBrainzAccount)
 		s.found(c, title, text, func() {
 			s.alert(c, title, text, func() {
 				again := s.listenbrainzDraft(listenbrainzAgainKey)
-				ui.TextInput(c.Key(listenbrainzAgainKey), &again.text).Password().Placeholder(locales.ListenBrainzSettingsNewTokenPlaceholder()).Width(260).Label(locales.ListenBrainzSettingsNewTokenLabel())
+				keyboard(ui.TextInput(c.Key(listenbrainzAgainKey), &again.text), fieldCode).Password().Placeholder(locales.ListenBrainzSettingsNewTokenPlaceholder()).Width(260).Label(locales.ListenBrainzSettingsNewTokenLabel())
 				busy := s.signingIn == "listenbrainz"
 				label := locales.ListenBrainzSettingsConnectAgain()
 				if busy {

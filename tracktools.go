@@ -110,7 +110,7 @@ func (s *shell) filterBox(c *ui.Context, key, placeholder, label string, query *
 	var in ui.Element
 	box.Children(func() {
 		ui.Icon(c, icon("search")).FontSize(16).TextColor(k.muted)
-		in = ui.TextInputBase(c.Key(key), query).Placeholder(k.sentence(placeholder)).Grow(1).MinWidth(0).
+		in = keyboard(ui.TextInputBase(c.Key(key), query), fieldFind).Placeholder(k.sentence(placeholder)).Grow(1).MinWidth(0).
 			Label(label).FontSize(k.bodySize())
 		if *query != "" {
 			in.OnShortcut(0, ui.KeyEscape, clear)

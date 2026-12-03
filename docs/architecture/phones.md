@@ -230,6 +230,16 @@ bar or side panel:
   history afresh at its page, as phones' tabs do. A page any tab reaches,
   as an album's, keeps lit the tab it was reached from.
 - Search shows the search box over its page.
+- Each text field brings the keyboard of the text it takes (#903,
+  `keyboards.go`): the search box the Search key and no corrections;
+  keys, tokens, IDs and paths no corrections and no capitals; addresses the
+  keyboard of addresses; codes of digits the digits'; rooms' codes
+  capitals; and the names the user gives a capital to start. Fields of
+  free text, as tags and lyrics, keep the default keyboard.
+  `TestEveryFieldHasItsKeyboard` reads the sources for a field without
+  one, as no test can read what a phone's keyboard shows; Android's
+  `dumpsys input_method` shows a focused field's `inputType` and
+  `imeOptions` on a device.
 
 The router shows its pages as the system's stack (`Router.SystemStack`):
 under UIKit's navigation bar on iOS, with its swipe back from the left

@@ -447,7 +447,7 @@ func (s *shell) playlistPage(c *ui.Context, id string) {
 func (s *shell) mixDialogs(c *ui.Context, key string) {
 	var in ui.Element
 	s.dialog(c, &s.renaming, dialogOptions{key: "rename", title: locales.CollectionRenameMix()}, func() {
-		in = ui.TextInput(c.Key("rename"), &s.renameTo).AutoFocus().Label(locales.RailName()).Width(360)
+		in = keyboard(ui.TextInput(c.Key("rename"), &s.renameTo), fieldName).AutoFocus().Label(locales.RailName()).Width(360)
 	}, func() {
 		if s.dialogButton(c, "rename-cancel", locales.LibraryCancel(), false).Clicked() {
 			s.renaming = false

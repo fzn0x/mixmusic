@@ -192,7 +192,7 @@ func (s *shell) headphonesDialog(c *ui.Context) {
 	s.dialogFrame(c, &hp.open, dialogOptions{key: "headphones", title: locales.EqualizerHeadphones(), width: 640}, func(panel ui.Element) {
 		panel.Padding(24).Gap(12)
 		ui.Text(c, locales.EqualizerHeadphones()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).Shrink(0)
-		ui.TextInput(c.Key("headphones-search"), &hp.query).Placeholder(k.sentence(locales.EqualizerHeadphonesSearch())).
+		keyboard(ui.TextInput(c.Key("headphones-search"), &hp.query), fieldFind).Placeholder(k.sentence(locales.EqualizerHeadphonesSearch())).
 			AutoFocus().Label(locales.EqualizerHeadphonesSearch()).Shrink(0)
 		status := func(text string) {
 			ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.muted).Shrink(0)

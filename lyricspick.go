@@ -378,7 +378,7 @@ func (s *shell) lyricsSearchDialog(c *ui.Context) {
 			field := func(key, label string, value *string, focus bool) {
 				ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
 					ui.Text(c, label).FontSize(k.smallSize()).TextColor(k.muted).Width(96).Shrink(0)
-					in := ui.TextInput(c.Key("lyrics-search-"+key), value).Label(label).Grow(1).MinWidth(0)
+					in := keyboard(ui.TextInput(c.Key("lyrics-search-"+key), value), fieldFind).Label(label).Grow(1).MinWidth(0)
 					if focus {
 						in.AutoFocus()
 					}

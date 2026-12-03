@@ -193,7 +193,7 @@ func (s *shell) copiesDialog(c *ui.Context) {
 			}
 		})
 		ui.Text(c, k.sentence(locales.CopiesLinkAnother())).FontSize(k.bodySize()).FontWeight(k.leadWeight()).Margin(8, 0, 0)
-		ui.TextInput(c.Key("copies-find"), &v.query).Label(locales.CopiesFindLabel()).
+		keyboard(ui.TextInput(c.Key("copies-find"), &v.query), fieldFind).Label(locales.CopiesFindLabel()).
 			Placeholder(k.sentence(locales.CopiesFindPlaceholder())).Width(400)
 		found := s.copiesFound(v, own)
 		ui.Column(c).Gap(4).Children(func() {

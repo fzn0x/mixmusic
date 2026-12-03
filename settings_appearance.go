@@ -62,7 +62,7 @@ func (s *shell) themeSettings(c *ui.Context) {
 		if s.link(c, "more-themes", locales.AppearanceGetMoreThemes()) {
 			s.navigate("/marketplace/themes")
 		}
-		if s.link(c, "themes-folder", locales.AppearanceOpenThemesFolder()) {
+		if opensFolders() && s.link(c, "themes-folder", locales.AppearanceOpenThemesFolder()) {
 			s.openFolder(addons.KindTheme)
 		}
 	}, func() {

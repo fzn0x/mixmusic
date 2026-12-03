@@ -19,7 +19,7 @@ func (s *shell) pluginSettings(c *ui.Context) {
 		if s.link(c, "get-plugins", locales.PluginSettingsGetPlugins()) {
 			s.navigate("/marketplace/plugins")
 		}
-		if s.link(c, "plugins-folder", locales.PluginSettingsOpenFolder()) {
+		if opensFolders() && s.link(c, "plugins-folder", locales.PluginSettingsOpenFolder()) {
 			s.openFolder(addons.KindPlugin)
 		}
 		if s.link(c, "reload-plugins", locales.PluginSettingsReload()) {

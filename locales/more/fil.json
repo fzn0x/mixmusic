@@ -2652,6 +2652,7 @@
   "roomPageNextInRoom": "Susunod sa room",
   "roomPageNoGuests": "Wala pang sumali.",
   "roomPageNoRooms": "Walang room sa network ngayon. Lumalabas dito ang mga room, at sa menu ng mga device ng player bar, habang may hino-host na isa ang MixMusic sa network na ito.",
+  "roomPageNotOnPhones": "Wala pa ang “Makinig kasama ang mga kaibigan” sa mga telepono at tablet.",
   "roomPageNothingPlays": "Walang tumutugtog sa room.",
   "roomPageOpenLink": "buksan ang link",
   "roomPagePlays": "Tumutugtog ang {title}",

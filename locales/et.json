@@ -2653,6 +2653,7 @@
   "roomPageNextInRoom": "Järgmisena ruumis",
   "roomPageNoGuests": "Keegi pole veel liitunud.",
   "roomPageNoRooms": "Praegu pole võrgus ühtki ruumi. Ruumid ilmuvad siia ja pleieririba seadmemenüüsse, kui MixMusic majutab selles võrgus ühte.",
+  "roomPageNotOnPhones": "„Kuula koos sõpradega” pole telefonides ja tahvelarvutites veel saadaval.",
   "roomPageNothingPlays": "Ruumis ei mängi midagi.",
   "roomPageOpenLink": "ava link",
   "roomPagePlays": "Mängib: {title}",

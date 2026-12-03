@@ -360,11 +360,14 @@ func (s *shell) localItems(m *ui.Menu, t media.Track) {
 	if !ok || s.missingFile(t) {
 		return
 	}
+	// A phone has no file manager: it shares the file (#893).
 	label := locales.ComputerShowInExplorer()
-	switch runtime.GOOS {
-	case "darwin":
+	switch {
+	case onPhone:
+		label = locales.ShareMenu()
+	case runtime.GOOS == "darwin":
 		label = locales.ComputerShowInFinder()
-	case "linux":
+	case runtime.GOOS == "linux":
 		label = locales.ComputerShowInFolder()
 	}
 	if m.Item(label).Chosen() {

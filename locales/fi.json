@@ -2653,6 +2653,7 @@
   "roomPageNextInRoom": "Seuraavaksi huoneessa",
   "roomPageNoGuests": "Kukaan ei ole vielä liittynyt.",
   "roomPageNoRooms": "Verkossa ei ole nyt huoneita. Huoneet näkyvät täällä ja soitinpalkin laitevalikossa, kun MixMusic isännöi sellaista tässä verkossa.",
+  "roomPageNotOnPhones": "”Kuuntele ystävien kanssa” ei ole vielä käytettävissä puhelimissa ja tableteissa.",
   "roomPageNothingPlays": "Huoneessa ei soi mikään.",
   "roomPageOpenLink": "avaa linkki",
   "roomPagePlays": "Soi: {title}",

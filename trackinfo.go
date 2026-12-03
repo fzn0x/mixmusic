@@ -117,8 +117,12 @@ func waitsForEngine(info app.TrackInfo, now *player.Source) bool {
 }
 
 // showInFolderLabel names the action that shows a file in the system's
-// file manager.
+// file manager: on a phone, which has none, Share, as the share sheet
+// opens then.
 func showInFolderLabel() string {
+	if onPhone {
+		return locales.ShareMenu()
+	}
 	switch runtime.GOOS {
 	case "darwin":
 		return locales.TrackInfoShowInFinder()

@@ -2653,6 +2653,7 @@
   "roomPageNextInRoom": "A seguir na sala",
   "roomPageNoGuests": "Ninguém entrou ainda.",
   "roomPageNoRooms": "Nenhuma sala está na rede agora. As salas aparecem aqui, e no menu de dispositivos da barra do player, enquanto o MixMusic hospeda uma nesta rede.",
+  "roomPageNotOnPhones": "“Ouvir com amigos” ainda não está disponível em celulares e tablets.",
   "roomPageNothingPlays": "Nada toca na sala.",
   "roomPageOpenLink": "abrir o link",
   "roomPagePlays": "Toca {title}",

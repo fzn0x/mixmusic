@@ -2653,6 +2653,7 @@
   "roomPageNextInRoom": "التالي في الغرفة",
   "roomPageNoGuests": "لم ينضم أحد بعد.",
   "roomPageNoRooms": "لا غرفة على الشبكة الآن. تظهر الغرف هنا، وفي قائمة أجهزة شريط المشغّل، ما دام MixMusic يستضيف واحدة على هذه الشبكة.",
+  "roomPageNotOnPhones": "ميزة «الاستماع مع الأصدقاء» غير متاحة على الهواتف والأجهزة اللوحية حتى الآن.",
   "roomPageNothingPlays": "لا شيء قيد التشغيل في الغرفة.",
   "roomPageOpenLink": "فتح الرابط",
   "roomPagePlays": "يشغّل {title}",

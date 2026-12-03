@@ -497,7 +497,7 @@ func (s *shell) downloadsFolderLine(c *ui.Context, st downloads.Status) {
 	k := &s.lk
 	ui.Row(c).Gap(16).Wrap().AlignItems(ui.Center).Margin(0, 0, 24).Children(func() {
 		ui.Text(c, locales.DownloadsFolderLine(st.Tracks, byteSize(st.Bytes), st.Folder)).FontSize(k.smallSize()).TextColor(k.muted).MinWidth(0)
-		if s.link(c, "downloads-open", locales.DownloadsOpenFolder()) {
+		if opensFolders() && s.link(c, "downloads-open", locales.DownloadsOpenFolder()) {
 			s.openDownloads()
 		}
 		if s.link(c, "downloads-settings", locales.DownloadsSettings()) {
@@ -661,6 +661,11 @@ func (s *shell) downloadSettings(c *ui.Context) {
 				}
 				ui.Progress(c, v).Width(160).Label(locales.DownloadSettingsMoving())
 				ui.Text(c, k.sentence(locales.DownloadSettingsMovingNow())).FontSize(k.smallSize()).TextColor(k.muted)
+				return
+			}
+			// A phone keeps the downloads in MixMusic's own folder, which
+			// no file manager shows, and no picker gives another (#893).
+			if !opensFolders() {
 				return
 			}
 			if s.button(c, "downloads-folder-open", locales.DownloadSettingsOpen(), false).Label(locales.DownloadSettingsOpenLabel()).Clicked() {

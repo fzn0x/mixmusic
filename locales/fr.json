@@ -2653,6 +2653,7 @@
   "roomPageNextInRoom": "À suivre dans le salon",
   "roomPageNoGuests": "Personne n’a encore rejoint le salon.",
   "roomPageNoRooms": "Aucun salon n’est sur le réseau pour l’instant. Les salons s’affichent ici, et dans le menu des appareils de la barre du lecteur, tant que MixMusic en héberge un sur ce réseau.",
+  "roomPageNotOnPhones": "« Écouter avec des amis » n’est pas encore disponible sur les téléphones et les tablettes.",
   "roomPageNothingPlays": "Rien n’est lu dans le salon.",
   "roomPageOpenLink": "ouvrir le lien",
   "roomPagePlays": "Lit {title}",

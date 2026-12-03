@@ -2653,6 +2653,7 @@
   "roomPageNextInRoom": "Sljedeće u sobi",
   "roomPageNoGuests": "Još se nitko nije pridružio.",
   "roomPageNoRooms": "Trenutačno nijedna soba nije na mreži. Sobe se prikazuju ovdje i u izborniku uređaja na traci playera dok MixMusic na ovoj mreži ima domaćina jedne.",
+  "roomPageNotOnPhones": "„Slušajte s prijateljima” još nije dostupno na telefonima i tabletima.",
   "roomPageNothingPlays": "U sobi ništa ne svira.",
   "roomPageOpenLink": "otvori poveznicu",
   "roomPagePlays": "Svira: {title}",

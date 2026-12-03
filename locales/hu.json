@@ -2653,6 +2653,7 @@
   "roomPageNextInRoom": "Következő a szobában",
   "roomPageNoGuests": "Még senki nem csatlakozott.",
   "roomPageNoRooms": "Most nincs szoba a hálózaton. A szobák itt és a lejátszósáv eszközmenüjében jelennek meg, amíg egy MixMusic szobát üzemeltet ezen a hálózaton.",
+  "roomPageNotOnPhones": "A „Hallgatás barátokkal” telefonon és táblagépen még nem érhető el.",
   "roomPageNothingPlays": "A szobában nem szól semmi.",
   "roomPageOpenLink": "a hivatkozás megnyitása",
   "roomPagePlays": "Szól: {title}",

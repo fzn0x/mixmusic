@@ -2653,6 +2653,7 @@
   "roomPageNextInRoom": "A continuació a la sala",
   "roomPageNoGuests": "Encara no s’hi ha unit ningú.",
   "roomPageNoRooms": "Ara no hi ha cap sala a la xarxa. Les sales es mostren aquí, i al menú de dispositius de la barra del reproductor, mentre MixMusic n’allotja una en aquesta xarxa.",
+  "roomPageNotOnPhones": "«Escolta amb els amics» encara no està disponible en telèfons i tauletes.",
   "roomPageNothingPlays": "No sona res a la sala.",
   "roomPageOpenLink": "obre l’enllaç",
   "roomPagePlays": "Reprodueix {title}",

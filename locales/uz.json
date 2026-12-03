@@ -2653,6 +2653,7 @@
   "roomPageNextInRoom": "Xonadagi keyingi",
   "roomPageNoGuests": "Hali hech kim qoʻshilmagan.",
   "roomPageNoRooms": "Hozir tarmoqda xona yoʻq. MixMusic shu tarmoqda xona ochib turganda xonalar shu yerda va pleyer panelining qurilmalar menyusida koʻrinadi.",
+  "roomPageNotOnPhones": "“Doʻstlar bilan tinglash” telefon va planshetlarda hozircha mavjud emas.",
   "roomPageNothingPlays": "Xonada hech narsa ijro etilmayapti.",
   "roomPageOpenLink": "havolani ochish",
   "roomPagePlays": "Ijro etilmoqda: {title}",

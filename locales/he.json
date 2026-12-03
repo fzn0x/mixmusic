@@ -2653,6 +2653,7 @@
   "roomPageNextInRoom": "הבא בחדר",
   "roomPageNoGuests": "עדיין אף אחד לא הצטרף.",
   "roomPageNoRooms": "אין חדר ברשת כרגע. חדרים מוצגים כאן, ובתפריט ההתקנים של סרגל הנגן, כש-MixMusic מארחת אחד ברשת הזו.",
+  "roomPageNotOnPhones": "האזנה עם חברים עדיין לא זמינה בטלפונים ובטאבלטים.",
   "roomPageNothingPlays": "שום דבר לא מושמע בחדר.",
   "roomPageOpenLink": "פתיחת הקישור",
   "roomPagePlays": "משמיע את {title}",

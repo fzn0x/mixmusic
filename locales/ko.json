@@ -2653,6 +2653,7 @@
   "roomPageNextInRoom": "룸의 다음 곡",
   "roomPageNoGuests": "아직 참여한 사람이 없습니다.",
   "roomPageNoRooms": "지금 네트워크에 룸이 없습니다. 이 네트워크에서 MixMusic이 룸을 호스트하는 동안 여기와 플레이어 바의 기기 메뉴에 룸이 표시됩니다.",
+  "roomPageNotOnPhones": "“친구와 함께 듣기”는 휴대전화와 태블릿에서 아직 사용할 수 없습니다.",
   "roomPageNothingPlays": "룸에서 재생 중인 곡이 없습니다.",
   "roomPageOpenLink": "링크 열기",
   "roomPagePlays": "{title} 재생 중",

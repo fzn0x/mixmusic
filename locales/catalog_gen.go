@@ -33170,6 +33170,22 @@ func (msgs Messages) RoomPageNoRooms() string {
 	return Catalog.Format(msgs.locale, "roomPageNoRooms", nil)
 }
 
+// RoomPageNotOnPhones says "Listen with friends isn't on phones and tablets yet."
+// in the language the app shows.
+//
+// On a phone or a tablet, under the title of the page a link to a room of
+// Listen with friends opens: rooms come to phones and tablets later.
+func RoomPageNotOnPhones() string { return In(i18n.Locale()).RoomPageNotOnPhones() }
+
+// RoomPageNotOnPhones says "Listen with friends isn't on phones and tablets yet."
+// in the language of msgs.
+//
+// On a phone or a tablet, under the title of the page a link to a room of
+// Listen with friends opens: rooms come to phones and tablets later.
+func (msgs Messages) RoomPageNotOnPhones() string {
+	return Catalog.Format(msgs.locale, "roomPageNotOnPhones", nil)
+}
+
 // RoomPageNothingPlays says "Nothing plays in the room."
 // in the language the app shows.
 func RoomPageNothingPlays() string { return In(i18n.Locale()).RoomPageNothingPlays() }

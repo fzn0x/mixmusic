@@ -2653,6 +2653,7 @@
   "roomPageNextInRoom": "Nākamās istabā",
   "roomPageNoGuests": "Neviens vēl nav pievienojies.",
   "roomPageNoRooms": "Šobrīd tīklā nav nevienas istabas. Istabas tiek rādītas šeit un atskaņotāja joslas ierīču izvēlnē, kamēr MixMusic šajā tīklā tur kādu.",
+  "roomPageNotOnPhones": "„Klausīties kopā ar draugiem” tālruņos un planšetdatoros vēl nav pieejams.",
   "roomPageNothingPlays": "Istabā nekas neskan.",
   "roomPageOpenLink": "atvērt saiti",
   "roomPagePlays": "Skan {title}",

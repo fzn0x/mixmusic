@@ -48,6 +48,23 @@ over. Files and folders play whatever their names hold, even names that
 aren't valid UTF-8, as on some Linux drives: MixMusic keeps their paths
 in base64, so that they name the same files after a restart.
 
+## On phones and tablets
+
+A phone or a tablet has one folder of music, and Library › On this device
+shows its songs:
+
+- **Android**: the device's Music folder, which you fill from a computer
+  over USB or with another app. MixMusic asks first: Allow shows
+  Android's prompt. If you turned it down, allow it in Android's Settings
+  › Apps › MixMusic › Permissions.
+- **iPhone and iPad**: MixMusic's folder in the Files app, under On My
+  iPhone or On My iPad. Put songs there, or use Add songs in MixMusic,
+  which copies the songs you pick into it.
+
+Settings › Playback › Music on this device shows the folder, with the same
+ways. There is no folder to add or remove there: the system decides where
+an app may read.
+
 ## Open files without a folder
 
 Open music files…, in the [command palette](settings.md#the-command-palette)

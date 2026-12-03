@@ -1,0 +1,123 @@
+package main
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// phoneAccess is Android's permission to read the songs, which Ask gives
+// as the user answers.
+type phoneAccess struct {
+	mu              sync.Mutex
+	granted, answer bool
+}
+
+func (f *phoneAccess) Granted() bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.granted
+}
+
+func (f *phoneAccess) Ask(context.Context) (bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.granted = f.answer
+	return f.granted, nil
+}
+
+// phoneMusicShell is a phone's window whose folder of music holds a song,
+// with Android's permission acc, or none, as on iOS, for a nil acc.
+func phoneMusicShell(t *testing.T, acc app.MediaAccess) (*shell, *ui.Tester, string) {
+	t.Helper()
+	was := onPhone
+	onPhone = true
+	t.Cleanup(func() { onPhone = was })
+	dir := filepath.Join(t.TempDir(), "Music")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join("flac", "testdata", "stereo-16.flac"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "Slow Tide.flac"), data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := newTestShellOf(t, func(o *app.Options) { o.PhoneMusic = &app.PhoneMusicOptions{Dir: dir, Access: acc} })
+	tt := testerOf(t, s, 390, 844)
+	show(s, tt, "/library/computer")
+	return s, tt, dir
+}
+
+// untilText advances the window until it shows text.
+func untilText(t *testing.T, s *shell, tt *ui.Tester, text string) {
+	t.Helper()
+	for deadline := time.Now().Add(10 * time.Second); !tt.HasText(text); time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("no %q: %q", text, tt.Texts())
+		}
+		s.drain()
+		tt.Frame()
+	}
+}
+
+// TestPhoneMusicAllow shows Library › On this device of an Android phone
+// that hasn't let MixMusic read its songs (#902): what Allow does, which
+// asks, then shows the song of its Music folder.
+func TestPhoneMusicAllow(t *testing.T) {
+	s, tt, _ := phoneMusicShell(t, &phoneAccess{answer: true})
+	for _, want := range []string{s.lk.words(locales.LibraryOnThisDevice()), s.lk.words(locales.PhoneMusicEmptyTitle()), locales.PhoneMusicAllowText()} {
+		if !tt.HasText(want) {
+			t.Errorf("no %q: %q", want, tt.Texts())
+		}
+	}
+	if tt.HasText(locales.ComputerSettingsAddFolder()) {
+		t.Error("a phone offers to add a folder")
+	}
+	if tt.HasText(s.lk.words(locales.LibraryOnThisComputer())) {
+		t.Error("a phone's library says on this computer")
+	}
+	click(t, s, tt, locales.PhoneMusicAllow())
+	untilText(t, s, tt, "Slow Tide")
+}
+
+// TestPhoneMusicTurnedDown says where to allow it once the user turned the
+// permission down.
+func TestPhoneMusicTurnedDown(t *testing.T) {
+	s, tt, _ := phoneMusicShell(t, &phoneAccess{})
+	click(t, s, tt, locales.PhoneMusicAllow())
+	untilText(t, s, tt, locales.PhoneMusicDenied())
+}
+
+// TestPhoneMusicFilesApp shows, as on iPhone and iPad, the song of
+// MixMusic's folder at once, and Settings › Playback shows that folder,
+// with Add songs, and no way to add or remove a folder.
+func TestPhoneMusicFilesApp(t *testing.T) {
+	defer func(was bool) { phoneFilesApp = was }(phoneFilesApp)
+	phoneFilesApp = true
+	s, tt, dir := phoneMusicShell(t, nil)
+	// As MixMusic reads its folders as it starts, which test windows don't.
+	s.svc.LocalFiles.Rescan()
+	untilText(t, s, tt, "Slow Tide")
+	show(s, tt, "/settings/playback")
+	reveal(tt, s.lk.words(locales.PhoneMusicSettingsGroup()))
+	for _, want := range []string{s.lk.words(locales.PhoneMusicSettingsGroup()), locales.PhoneMusicFilesText(), dir, locales.PhoneMusicAddSongs()} {
+		if _, ok := tt.Find(want); !ok {
+			t.Errorf("Settings › Playback shows no %q", want)
+		}
+	}
+	for _, gone := range []string{locales.ComputerSettingsAddFolder(), locales.ComputerSettingsRemove()} {
+		if _, ok := tt.Find(gone); ok {
+			t.Errorf("Settings › Playback shows %q on a phone", gone)
+		}
+	}
+}

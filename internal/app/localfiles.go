@@ -74,7 +74,7 @@ func (a *App) startLocalFiles() {
 	a.localScans.mu.Lock()
 	a.localScans.started = true
 	a.localScans.mu.Unlock()
-	a.scanLocalFiles(a.settings.Get().Clean().MusicFolders, false)
+	a.scanLocalFiles(a.musicFolders(a.settings.Get()), false)
 }
 
 // followLocalFiles scans the folders the settings s name, once they differ
@@ -83,11 +83,12 @@ func (a *App) followLocalFiles(s settings.Settings) {
 	if a.localFiles == nil {
 		return
 	}
+	folders := a.musicFolders(s)
 	a.localScans.mu.Lock()
-	started, same := a.localScans.started, slices.Equal(a.localScans.folders, s.MusicFolders)
+	started, same := a.localScans.started, slices.Equal(a.localScans.folders, folders)
 	a.localScans.mu.Unlock()
 	if started && !same {
-		a.scanLocalFiles(s.MusicFolders, false)
+		a.scanLocalFiles(folders, false)
 	}
 }
 
@@ -135,8 +136,9 @@ func (l *LocalFiles) Version() uint64 { return l.a.localFiles.Version() }
 // changes, until cancel.
 func (l *LocalFiles) Watch(fn func()) (cancel func()) { return l.a.localFiles.Watch(fn) }
 
-// Rescan scans the folders of the settings again, now.
-func (l *LocalFiles) Rescan() { l.a.scanLocalFiles(l.a.settings.Get().Clean().MusicFolders, true) }
+// Rescan scans the folders of the settings again, now: on a phone, its
+// own folder (phonemusic.go).
+func (l *LocalFiles) Rescan() { l.a.scanLocalFiles(l.a.musicFolders(l.a.settings.Get()), true) }
 
 // Tracks, Albums and Artists return what the index holds.
 func (l *LocalFiles) Tracks() []media.Track   { return l.a.localFiles.Tracks() }

@@ -1,0 +1,226 @@
+package app
+
+// The music on a phone (#902). A phone has one folder of music, which the
+// user doesn't choose: on Android, the shared Music folder, which other
+// apps and a computer over USB fill, and which MixMusic reads once the
+// user lets it (internal/phonemedia); on iPhone and iPad, MixMusic's own
+// folder, which the Files app shows under On My iPhone › MixMusic and
+// opens in place, and where Add songs copies the songs the user picks.
+// The index scans it as a computer's folders, and Android's inotify
+// watches it, as Linux's does.
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+
+	"github.com/egoist/mygo"
+
+	"github.com/fzn0x/mixmusic/internal/phonemedia"
+	"github.com/fzn0x/mixmusic/internal/settings"
+)
+
+// MediaAccess is Android's permission to read the songs on the phone.
+type MediaAccess interface {
+	Granted() bool
+	Ask(ctx context.Context) (bool, error)
+}
+
+// PhoneMusicOptions stand in, in tests, for a phone's folder of music and
+// Android's permission to read it.
+type PhoneMusicOptions struct {
+	// Dir is the folder.
+	Dir string
+	// Access is Android's permission: nil reads the folder as iOS does,
+	// asking nothing.
+	Access MediaAccess
+}
+
+// phoneMusicDir is the phone's folder of music here (phoneMusicDirOn).
+func phoneMusicDir() (string, error) {
+	return phoneMusicDirOn(runtime.GOOS, os.Getenv, mygo.App.Path)
+}
+
+// phoneMusicDirOn is the phone's folder of music on the system goos:
+// Android's shared Music folder, or the app's Documents, which the Files
+// app shows. MyGo's HOME on Android is the app's own files, so its
+// PathMusic there is the app's, out of the user's reach: the shared one is
+// in the external storage, which Android names in EXTERNAL_STORAGE,
+// /sdcard for the user of the app.
+func phoneMusicDirOn(goos string, getenv func(string) string, path func(mygo.PathName) (string, error)) (string, error) {
+	switch goos {
+	case "android":
+		root := getenv("EXTERNAL_STORAGE")
+		if root == "" {
+			root = "/sdcard"
+		}
+		return filepath.Join(root, "Music"), nil
+	case "ios":
+		return path(mygo.PathDocuments)
+	}
+	return path(mygo.PathMusic)
+}
+
+// phoneMedia is what the app keeps of the phone's music: the permission,
+// made at its first use, as the module can't load while Go starts.
+type phoneMedia struct {
+	once   sync.Once
+	access MediaAccess
+}
+
+// readsPhone reports whether the app reads its music as a phone does: on
+// a phone or a tablet, or in tests that stand in for one.
+func (a *App) readsPhone() bool { return onPhone || a.opts.PhoneMusic != nil }
+
+// mediaAccess is the permission to read the phone's songs, nil where none
+// is needed or it can't be made.
+func (a *App) mediaAccess() MediaAccess {
+	if o := a.opts.PhoneMusic; o != nil {
+		return o.Access
+	}
+	m := &a.phoneMedia
+	m.once.Do(func() {
+		if runtime.GOOS != "android" {
+			return
+		}
+		acc, err := phonemedia.NewAccess()
+		if err != nil {
+			log.Printf("mixmusic: the permission to read the phone's songs: %v", err)
+			return
+		}
+		m.access = acc
+	})
+	return m.access
+}
+
+// phoneFolder is the phone's folder of music, "" off phones or where the
+// system tells none.
+func (a *App) phoneFolder() string {
+	if o := a.opts.PhoneMusic; o != nil {
+		return o.Dir
+	}
+	if !onPhone {
+		return ""
+	}
+	dir, err := phoneMusicDir()
+	if err != nil {
+		log.Printf("mixmusic: the phone's folder of music: %v", err)
+		return ""
+	}
+	return dir
+}
+
+// musicFolders are the folders whose music the library holds: the
+// settings' on a computer, and on a phone its own folder, once the user
+// lets MixMusic read it.
+func (a *App) musicFolders(s settings.Settings) []string {
+	if !a.readsPhone() {
+		return s.Clean().MusicFolders
+	}
+	dir := a.phoneFolder()
+	if dir == "" {
+		return nil
+	}
+	if acc := a.mediaAccess(); acc != nil && !acc.Granted() {
+		return nil
+	}
+	return []string{dir}
+}
+
+// PhoneFolder is the phone's folder of music, "" on a computer.
+func (l *LocalFiles) PhoneFolder() string { return l.a.phoneFolder() }
+
+// PhoneAllowed reports whether MixMusic may read the phone's songs:
+// Android asks the user first, and iOS and computers never.
+func (l *LocalFiles) PhoneAllowed() bool {
+	if !l.a.readsPhone() {
+		return true
+	}
+	acc := l.a.mediaAccess()
+	return acc == nil || acc.Granted()
+}
+
+// AllowPhone asks Android to let MixMusic read the phone's songs, with the
+// system's prompt, and reads them once the user does. It reports whether
+// the user did.
+func (l *LocalFiles) AllowPhone(ctx context.Context) (bool, error) {
+	acc := l.a.mediaAccess()
+	if !l.a.readsPhone() || acc == nil {
+		return true, nil
+	}
+	ok, err := acc.Ask(ctx)
+	if err != nil || !ok {
+		return false, err
+	}
+	l.Rescan()
+	return true, nil
+}
+
+// AddToPhone copies the music files at paths, as the system's picker gives
+// them, into the phone's folder, beside the songs there under a new name
+// where one has theirs, and reads them. It returns how many it copied,
+// and the first error.
+func (l *LocalFiles) AddToPhone(paths []string) (int, error) {
+	dir := l.PhoneFolder()
+	if dir == "" {
+		return 0, errors.New("no folder of music on this phone")
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return 0, err
+	}
+	n := 0
+	var first error
+	for _, p := range paths {
+		if err := copyInto(dir, p); err != nil {
+			if first == nil {
+				first = err
+			}
+			continue
+		}
+		n++
+	}
+	if n > 0 {
+		l.Rescan()
+	}
+	return n, first
+}
+
+// copyInto copies the file at src into dir, under its name, or "name (2)"
+// and on where dir has one of that name.
+func copyInto(dir, src string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	base := filepath.Base(src)
+	ext := filepath.Ext(base)
+	stem := strings.TrimSuffix(base, ext)
+	var out *os.File
+	for i := 1; ; i++ {
+		name := base
+		if i > 1 {
+			name = fmt.Sprintf("%s (%d)%s", stem, i, ext)
+		}
+		out, err = os.OpenFile(filepath.Join(dir, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+		if !errors.Is(err, os.ErrExist) {
+			break
+		}
+	}
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		out.Close()
+		os.Remove(out.Name())
+		return err
+	}
+	return out.Close()
+}

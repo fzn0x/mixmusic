@@ -22,7 +22,7 @@ type librarySection struct {
 // librarySections are the library's pivots, in their own order.
 var librarySections = []librarySection{
 	{"liked", locales.LibraryLiked}, {"mixes", locales.LibraryMixes}, {"tags", locales.LibraryTagsTab}, {"podcasts", locales.LibraryPodcasts}, {"artists", locales.LibraryArtists}, {"downloads", locales.RailDownloads},
-	{"computer", locales.LibraryOnThisComputer}, {"history", locales.LibraryHistory},
+	{"computer", onThisDevice}, {"history", locales.LibraryHistory},
 	{"disliked", locales.LibraryDisliked}, {"spotify", func() string { return "Spotify" }}, {"youtube", func() string { return "YouTube Music" }},
 }
 

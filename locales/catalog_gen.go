@@ -18860,6 +18860,22 @@ func (msgs Messages) LibraryOnThisComputer() string {
 	return Catalog.Format(msgs.locale, "libraryOnThisComputer", nil)
 }
 
+// LibraryOnThisDevice says "On this device"
+// in the language the app shows.
+//
+// Pivot and shelf title, on a phone or a tablet, for the music in the
+// device's own folder, as libraryOnThisComputer says on a computer.
+func LibraryOnThisDevice() string { return In(i18n.Locale()).LibraryOnThisDevice() }
+
+// LibraryOnThisDevice says "On this device"
+// in the language of msgs.
+//
+// Pivot and shelf title, on a phone or a tablet, for the music in the
+// device's own folder, as libraryOnThisComputer says on a computer.
+func (msgs Messages) LibraryOnThisDevice() string {
+	return Catalog.Format(msgs.locale, "libraryOnThisDevice", nil)
+}
+
 // LibraryOpenOn says "Open on {source}"
 // in the language the app shows.
 //
@@ -27002,6 +27018,162 @@ func PanelUpNext() string { return In(i18n.Locale()).PanelUpNext() }
 // in the language of msgs.
 func (msgs Messages) PanelUpNext() string {
 	return Catalog.Format(msgs.locale, "panelUpNext", nil)
+}
+
+// PhoneMusicAddSongs says "add songs"
+// in the language the app shows.
+//
+// Button, lowercase as the other buttons, on iPhone and iPad: picks songs
+// with the system's picker and copies them into MixMusic's folder.
+func PhoneMusicAddSongs() string { return In(i18n.Locale()).PhoneMusicAddSongs() }
+
+// PhoneMusicAddSongs says "add songs"
+// in the language of msgs.
+//
+// Button, lowercase as the other buttons, on iPhone and iPad: picks songs
+// with the system's picker and copies them into MixMusic's folder.
+func (msgs Messages) PhoneMusicAddSongs() string {
+	return Catalog.Format(msgs.locale, "phoneMusicAddSongs", nil)
+}
+
+// PhoneMusicAdded says "{count, plural, one {Added # song} other {Added # songs}}"
+// in the language the app shows.
+//
+// Notice once songs were copied into MixMusic's folder on an iPhone or
+// iPad.
+func PhoneMusicAdded(count int) string { return In(i18n.Locale()).PhoneMusicAdded(count) }
+
+// PhoneMusicAdded says "{count, plural, one {Added # song} other {Added # songs}}"
+// in the language of msgs.
+//
+// Notice once songs were copied into MixMusic's folder on an iPhone or
+// iPad.
+func (msgs Messages) PhoneMusicAdded(count int) string {
+	return Catalog.Format(msgs.locale, "phoneMusicAdded", map[string]any{"count": count})
+}
+
+// PhoneMusicAllow says "allow"
+// in the language the app shows.
+//
+// Button, lowercase as the other buttons, on Android: shows Android's
+// prompt to let MixMusic read the songs on the device.
+func PhoneMusicAllow() string { return In(i18n.Locale()).PhoneMusicAllow() }
+
+// PhoneMusicAllow says "allow"
+// in the language of msgs.
+//
+// Button, lowercase as the other buttons, on Android: shows Android's
+// prompt to let MixMusic read the songs on the device.
+func (msgs Messages) PhoneMusicAllow() string {
+	return Catalog.Format(msgs.locale, "phoneMusicAllow", nil)
+}
+
+// PhoneMusicAllowText says "Let MixMusic read the songs in the Music folder of this device, and they play here, beside Spotify and YouTube Music.…"
+// in the language the app shows.
+//
+// On Android, before the user let MixMusic read the songs on the device:
+// under the title of Library › On this device, and in Settings ›
+// Playback.
+func PhoneMusicAllowText() string { return In(i18n.Locale()).PhoneMusicAllowText() }
+
+// PhoneMusicAllowText says "Let MixMusic read the songs in the Music folder of this device, and they play here, beside Spotify and YouTube Music.…"
+// in the language of msgs.
+//
+// On Android, before the user let MixMusic read the songs on the device:
+// under the title of Library › On this device, and in Settings ›
+// Playback.
+func (msgs Messages) PhoneMusicAllowText() string {
+	return Catalog.Format(msgs.locale, "phoneMusicAllowText", nil)
+}
+
+// PhoneMusicAndroidText says "The songs in the Music folder of this device play here: copy some there from a computer, or with another app. MP3, FL…"
+// in the language the app shows.
+//
+// On Android, once MixMusic may read the songs: where they come from, under
+// the title of an empty Library › On this device, and in Settings ›
+// Playback.
+func PhoneMusicAndroidText() string { return In(i18n.Locale()).PhoneMusicAndroidText() }
+
+// PhoneMusicAndroidText says "The songs in the Music folder of this device play here: copy some there from a computer, or with another app. MP3, FL…"
+// in the language of msgs.
+//
+// On Android, once MixMusic may read the songs: where they come from, under
+// the title of an empty Library › On this device, and in Settings ›
+// Playback.
+func (msgs Messages) PhoneMusicAndroidText() string {
+	return Catalog.Format(msgs.locale, "phoneMusicAndroidText", nil)
+}
+
+// PhoneMusicDenied says "Android doesn't let MixMusic read the songs. Allow it in Android's Settings › Apps › MixMusic › Permissions."
+// in the language the app shows.
+//
+// Notice on Android when the user turned down the permission to read the
+// songs. The path is Android's own Settings app: use the names Android
+// shows in the language.
+func PhoneMusicDenied() string { return In(i18n.Locale()).PhoneMusicDenied() }
+
+// PhoneMusicDenied says "Android doesn't let MixMusic read the songs. Allow it in Android's Settings › Apps › MixMusic › Permissions."
+// in the language of msgs.
+//
+// Notice on Android when the user turned down the permission to read the
+// songs. The path is Android's own Settings app: use the names Android
+// shows in the language.
+func (msgs Messages) PhoneMusicDenied() string {
+	return Catalog.Format(msgs.locale, "phoneMusicDenied", nil)
+}
+
+// PhoneMusicEmptyTitle says "Nothing on this device yet"
+// in the language the app shows.
+//
+// Title of Library › On this device on a phone or a tablet while it holds
+// no song.
+func PhoneMusicEmptyTitle() string { return In(i18n.Locale()).PhoneMusicEmptyTitle() }
+
+// PhoneMusicEmptyTitle says "Nothing on this device yet"
+// in the language of msgs.
+//
+// Title of Library › On this device on a phone or a tablet while it holds
+// no song.
+func (msgs Messages) PhoneMusicEmptyTitle() string {
+	return Catalog.Format(msgs.locale, "phoneMusicEmptyTitle", nil)
+}
+
+// PhoneMusicFilesText says "The songs in MixMusic's folder in the Files app play here: add some there, under On My iPhone or On My iPad, or here.…"
+// in the language the app shows.
+//
+// On iPhone and iPad: where the songs come from, under the title of an
+// empty Library › On this device, and in Settings › Playback. "Files",
+// "On My iPhone" and "On My iPad" are the names Apple's Files app shows:
+// use those it shows in the language.
+func PhoneMusicFilesText() string { return In(i18n.Locale()).PhoneMusicFilesText() }
+
+// PhoneMusicFilesText says "The songs in MixMusic's folder in the Files app play here: add some there, under On My iPhone or On My iPad, or here.…"
+// in the language of msgs.
+//
+// On iPhone and iPad: where the songs come from, under the title of an
+// empty Library › On this device, and in Settings › Playback. "Files",
+// "On My iPhone" and "On My iPad" are the names Apple's Files app shows:
+// use those it shows in the language.
+func (msgs Messages) PhoneMusicFilesText() string {
+	return Catalog.Format(msgs.locale, "phoneMusicFilesText", nil)
+}
+
+// PhoneMusicSettingsGroup says "Music on this device"
+// in the language the app shows.
+//
+// Title of the group of Settings › Playback, on a phone or a tablet, for
+// the songs in the device's own folder, as computerSettingsGroup is on a
+// computer.
+func PhoneMusicSettingsGroup() string { return In(i18n.Locale()).PhoneMusicSettingsGroup() }
+
+// PhoneMusicSettingsGroup says "Music on this device"
+// in the language of msgs.
+//
+// Title of the group of Settings › Playback, on a phone or a tablet, for
+// the songs in the device's own folder, as computerSettingsGroup is on a
+// computer.
+func (msgs Messages) PhoneMusicSettingsGroup() string {
+	return Catalog.Format(msgs.locale, "phoneMusicSettingsGroup", nil)
 }
 
 // PhoneTabMore says "More"

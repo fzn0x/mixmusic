@@ -6063,6 +6063,10 @@
   "@libraryOnThisComputer": {
     "description": "Pivot and shelf title for the music on this computer."
   },
+  "libraryOnThisDevice": "On this device",
+  "@libraryOnThisDevice": {
+    "description": "Pivot and shelf title, on a phone or a tablet, for the music in the device's own folder, as libraryOnThisComputer says on a computer."
+  },
   "libraryOpenOn": "Open on {source}",
   "@libraryOpenOn": {
     "description": "Menu item that opens the page on its service. The source is a brand name.",
@@ -8563,6 +8567,47 @@
   },
   "panelUnlike": "Remove from liked songs",
   "panelUpNext": "Up next",
+  "phoneMusicAddSongs": "add songs",
+  "@phoneMusicAddSongs": {
+    "description": "Button, lowercase as the other buttons, on iPhone and iPad: picks songs with the system's picker and copies them into MixMusic's folder."
+  },
+  "phoneMusicAdded": "{count, plural, one {Added # song} other {Added # songs}}",
+  "@phoneMusicAdded": {
+    "description": "Notice once songs were copied into MixMusic's folder on an iPhone or iPad.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneMusicAllow": "allow",
+  "@phoneMusicAllow": {
+    "description": "Button, lowercase as the other buttons, on Android: shows Android's prompt to let MixMusic read the songs on the device."
+  },
+  "phoneMusicAllowText": "Let MixMusic read the songs in the Music folder of this device, and they play here, beside Spotify and YouTube Music. Nothing of them is uploaded.",
+  "@phoneMusicAllowText": {
+    "description": "On Android, before the user let MixMusic read the songs on the device: under the title of Library › On this device, and in Settings › Playback."
+  },
+  "phoneMusicAndroidText": "The songs in the Music folder of this device play here: copy some there from a computer, or with another app. MP3, FLAC, WAV, M4A, Opus and Vorbis.",
+  "@phoneMusicAndroidText": {
+    "description": "On Android, once MixMusic may read the songs: where they come from, under the title of an empty Library › On this device, and in Settings › Playback."
+  },
+  "phoneMusicDenied": "Android doesn't let MixMusic read the songs. Allow it in Android's Settings › Apps › MixMusic › Permissions.",
+  "@phoneMusicDenied": {
+    "description": "Notice on Android when the user turned down the permission to read the songs. The path is Android's own Settings app: use the names Android shows in the language."
+  },
+  "phoneMusicEmptyTitle": "Nothing on this device yet",
+  "@phoneMusicEmptyTitle": {
+    "description": "Title of Library › On this device on a phone or a tablet while it holds no song."
+  },
+  "phoneMusicFilesText": "The songs in MixMusic's folder in the Files app play here: add some there, under On My iPhone or On My iPad, or here. MP3, FLAC, WAV, M4A, Opus and Vorbis.",
+  "@phoneMusicFilesText": {
+    "description": "On iPhone and iPad: where the songs come from, under the title of an empty Library › On this device, and in Settings › Playback. \"Files\", \"On My iPhone\" and \"On My iPad\" are the names Apple's Files app shows: use those it shows in the language."
+  },
+  "phoneMusicSettingsGroup": "Music on this device",
+  "@phoneMusicSettingsGroup": {
+    "description": "Title of the group of Settings › Playback, on a phone or a tablet, for the songs in the device's own folder, as computerSettingsGroup is on a computer."
+  },
   "phoneTabMore": "More",
   "@phoneTabMore": {
     "description": "On a phone, the last tab of the bar at the foot of the window, and the title of its page, which lists the pages the bar has no room for: Explore, Podcasts, Stats, Marketplace and Settings."

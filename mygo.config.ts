@@ -87,6 +87,9 @@ export default defineConfig({
     // otherwise stay upright (#895, with mygo.SetOrientations). iPads turn
     // every way.
     orientations: ["portrait", "landscape"],
+    // While MixMusic starts: its rings on the black of its icon's tile,
+    // which tools/phoneicons draws from brand/icon.png (#908).
+    launchScreen: { background: "#000000", image: "brand/launch.png" },
     infoPlist: {
       // MixMusic on a phone controls MixMusic on a computer, which it finds
       // on the network: iOS asks first, with this reason. It hides the
@@ -107,6 +110,11 @@ export default defineConfig({
     // The package Android knows MixMusic by: an APK installs over one of
     // the same package and key alone.
     identifier: "app.mixmusic",
+    // The launchers' icon, which they mask and move: the rings, which
+    // tools/phoneicons draws from brand/icon.png, on the black of its tile;
+    // and the same black while MixMusic starts (#908).
+    adaptiveIcon: { foreground: "brand/android-foreground.png", background: "#000000" },
+    splash: "#000000",
     // The release workflow signs the APK with MixMusic's upload key, the
     // keystore of its ANDROID_KEYSTORE secret, whose passwords are
     // MYGO_ANDROID_KEYSTORE_PASSWORD and MYGO_ANDROID_KEY_PASSWORD

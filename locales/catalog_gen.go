@@ -40224,6 +40224,22 @@ func (msgs Messages) UpdatesAsks() string {
 	return Catalog.Format(msgs.locale, "updatesAsks", nil)
 }
 
+// UpdatesBuildApk says "APK"
+// in the language the app shows.
+//
+// How this copy was installed, after its version in Settings › About, on
+// Android: the release's APK file.
+func UpdatesBuildApk() string { return In(i18n.Locale()).UpdatesBuildApk() }
+
+// UpdatesBuildApk says "APK"
+// in the language of msgs.
+//
+// How this copy was installed, after its version in Settings › About, on
+// Android: the release's APK file.
+func (msgs Messages) UpdatesBuildApk() string {
+	return Catalog.Format(msgs.locale, "updatesBuildApk", nil)
+}
+
 // UpdatesBuildApp says "app"
 // in the language the app shows.
 func UpdatesBuildApp() string { return In(i18n.Locale()).UpdatesBuildApp() }
@@ -40400,6 +40416,22 @@ func UpdatesDownloadAny() string { return In(i18n.Locale()).UpdatesDownloadAny()
 // in the language of msgs.
 func (msgs Messages) UpdatesDownloadAny() string {
 	return Catalog.Format(msgs.locale, "updatesDownloadAny", nil)
+}
+
+// UpdatesDownloadApk says "download the APK"
+// in the language the app shows.
+//
+// On Android, the button that opens the download of the new version's APK,
+// as updatesDownloadDeb does a .deb's.
+func UpdatesDownloadApk() string { return In(i18n.Locale()).UpdatesDownloadApk() }
+
+// UpdatesDownloadApk says "download the APK"
+// in the language of msgs.
+//
+// On Android, the button that opens the download of the new version's APK,
+// as updatesDownloadDeb does a .deb's.
+func (msgs Messages) UpdatesDownloadApk() string {
+	return Catalog.Format(msgs.locale, "updatesDownloadApk", nil)
 }
 
 // UpdatesDownloadApp says "download the disk image"
@@ -40756,6 +40788,24 @@ func UpdatesOutSinceHow(date time.Time, how string) string {
 // updatesReplaceDeb.
 func (msgs Messages) UpdatesOutSinceHow(date time.Time, how string) string {
 	return Catalog.Format(msgs.locale, "updatesOutSinceHow", map[string]any{"date": date, "how": how})
+}
+
+// UpdatesReplaceApk says "Open {file} once your browser downloaded it, and let the browser install apps if Android asks: it installs over this …"
+// in the language the app shows.
+//
+// On Android, how the new version's APK, the file named {file}, replaces
+// this copy: the browser downloads it, and Android may ask to let the
+// browser install apps first.
+func UpdatesReplaceApk(file string) string { return In(i18n.Locale()).UpdatesReplaceApk(file) }
+
+// UpdatesReplaceApk says "Open {file} once your browser downloaded it, and let the browser install apps if Android asks: it installs over this …"
+// in the language of msgs.
+//
+// On Android, how the new version's APK, the file named {file}, replaces
+// this copy: the browser downloads it, and Android may ask to let the
+// browser install apps first.
+func (msgs Messages) UpdatesReplaceApk(file string) string {
+	return Catalog.Format(msgs.locale, "updatesReplaceApk", map[string]any{"file": file})
 }
 
 // UpdatesReplaceAppImage says "Make {file} executable and use it in place of this AppImage. Your library and settings stay."

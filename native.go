@@ -402,6 +402,9 @@ type shell struct {
 	// themeCommands choose the themes, made once for the add-ons.
 	plainKeys     []plainKey
 	themeCommands []command
+	// keyboardSeen is set once a phone or a tablet has a keyboard
+	// attached, which its keys told (#898).
+	keyboardSeen bool
 	// offer is the new version the window offers, until the user answers;
 	// updating is set while it downloads, updated once it is installed.
 	offer                   *app.Release

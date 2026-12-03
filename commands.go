@@ -452,7 +452,9 @@ func (s *shell) palette(c *ui.Context) {
 					row.Children(func() {
 						ui.Text(c, cmd.group).FontSize(k.captionSize()).TextColor(ink.Alpha(0.6)).Width(72).Shrink(0).SingleLine()
 						ui.Text(c, cmd.title).FontSize(k.bodySize()).TextColor(ink).SingleLine().Grow(1).MinWidth(0)
-						ui.Text(c, shortcutLabel(s.shortcutOf(cmd))).FontSize(k.captionSize()).TextColor(ink.Alpha(0.7))
+						if s.showsKeys() {
+							ui.Text(c, shortcutLabel(s.shortcutOf(cmd))).FontSize(k.captionSize()).TextColor(ink.Alpha(0.7))
+						}
 					})
 				}
 				s.paletteMoved = false

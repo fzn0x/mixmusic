@@ -45,7 +45,15 @@ func (s *shell) topBar(c *ui.Context) {
 		if palette.Clicked() {
 			s.paletteOpen = true
 		}
-		palette.Children(func() { ui.Text(c, shortcutLabel("Mod+K")).FontSize(k.captionSize()).TextColor(ink) })
+		palette.Children(func() {
+			// Over a screen that only fingers touch, the keys say nothing
+			// (#898).
+			if s.showsKeys() {
+				ui.Text(c, shortcutLabel("Mod+K")).FontSize(k.captionSize()).TextColor(ink)
+			} else {
+				ui.Icon(c, icon("more")).FontSize(18).TextColor(ink)
+			}
+		})
 	})
 }
 

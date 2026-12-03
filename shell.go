@@ -34,6 +34,7 @@ func (s *shell) view(c *ui.Context) {
 	s.followLink()
 	s.toasts(c)
 	s.fileToast(c)
+	s.noteKeyboard(c)
 	s.runShortcuts(c)
 	s.zoomInKey()
 	s.followOnTop()

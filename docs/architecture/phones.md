@@ -353,11 +353,25 @@ now playing sheet between the phone's layout and two panes. Both layouts
 hold the page and the search box by the same keys (`keyBody` in
 `shell.go`), which MyGo knows an element and its focus by, and
 `multitask_test.go` drags Split View's divider across 600 and 940 both
-ways. iPads keep MyGo's one scene, with multitasking on. MyGo's Android
+ways. The main window is MyGo's first scene on iPad, with multitasking
+on. MyGo's Android
 manifest lists the `configChanges` that keep the activity through them,
 and iOS keeps its scene. `tablet_test.go` holds the window at each iPad's
 size and an Android tablet's, in portrait and landscape, and at Split
 View's widths of 320, 375, 507 and 694.
+
+An iPad shows the mini player in a window of the system's own (#913),
+beside MixMusic's main window and other apps, in Split View, Slide Over
+or Stage Manager: `ios.multipleWindows` in `mygo.config.ts` lets
+`WindowOptions.OwnScene` open it (`miniWindow` in `mini.go`). The window
+is the whole scene, which the user sizes, so the mini player's own
+resizing for its panels changes nothing there. `miniScene` (`ipadmini.go`)
+knows an iPad as iOS on a screen at least 600 DIPs wide at its narrowest,
+whatever the main window takes of it; `hasMini` then keeps the player
+bar's button and the palette's command, and `Options.MiniOnPhone` has
+`App.showMini` open it. An iPhone has no mini player, as its one window
+fills the screen, nor has an Android tablet, which splits the screen
+with other apps by itself.
 
 A phone's screen stays upright, and a tablet's turns every way (#895,
 `orientation.go`): a screen whose smaller side is under 600 DIPs is a

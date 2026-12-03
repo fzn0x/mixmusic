@@ -78,11 +78,11 @@ func (s *shell) view(c *ui.Context) {
 // across the bottom. A tablet's two panes have no side panel: its lyrics
 // and queue are the now playing sheet's, over the window (tablet.go).
 func (s *shell) computerShell(c *ui.Context) {
-	ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
+	ui.Row(c.Key(keyBody)).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
 		s.rail(c)
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
+		ui.Column(c.Key(keyMain)).Grow(1).MinWidth(0).Children(func() {
 			s.topBar(c)
-			ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
+			ui.Row(c.Key(keyPane)).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
 				s.mainPane(c)
 				if s.sidePanelShown() {
 					// The panel's lyrics refresh with the page.
@@ -98,6 +98,20 @@ func (s *shell) computerShell(c *ui.Context) {
 		s.nowSheet(c)
 	}
 }
+
+// The keys of what holds the page and the search box, alike in the
+// computer's layout and the phone's (#896). MyGo knows an element by its
+// parents' keys, and keeps what it holds of it by that: whether it has the
+// focus, and a field's caret and selection. A window that crosses
+// phoneWidth, as an iPad's in Split View or Slide Over, or an Android
+// tablet's in split screen, then keeps them, rather than drop the focus
+// of the field the user types in.
+const (
+	keyBody = "shell-body"
+	keyMain = "shell-main"
+	keyTop  = "shell-top"
+	keyPane = "shell-pane"
+)
 
 // mainPane shows the page of the router's path. Pages scroll themselves,
 // as pageScroll does, or as lists, which build only the rows in view.

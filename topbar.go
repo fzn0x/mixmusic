@@ -20,7 +20,7 @@ func (s *shell) topBar(c *ui.Context) {
 	k := &s.lk
 	bar := c.TitleBar()
 	_, end := barInsets(c)
-	row := ui.Row(c).Height(max(bar.Height, 48)).Shrink(0).PaddingStart(k.gutter).PaddingEnd(end + 16).Gap(16)
+	row := ui.Row(c.Key(keyTop)).Height(max(bar.Height, 48)).Shrink(0).PaddingStart(k.gutter).PaddingEnd(end + 16).Gap(16)
 	if bar.Height > 0 {
 		row.DragWindow()
 	}
@@ -63,7 +63,8 @@ const suggestPause = 180 * time.Millisecond
 // instead, with what it names as the only suggestion (links.go).
 func (s *shell) searchField(c *ui.Context) {
 	k := &s.lk
-	box := ui.Row(c).Height(36).MaxWidth(520).Grow(1).Shrink(1).MinWidth(160).Gap(8).PaddingX(12).
+	// Keyed, it is the same box in the phone's layout (keyBody).
+	box := ui.Row(c.Key("search-box")).Height(36).MaxWidth(520).Grow(1).Shrink(1).MinWidth(160).Gap(8).PaddingX(12).
 		Radius(k.round(36)).Background(k.bg).Cursor(ui.CursorText)
 	if k.pill {
 		box.PaddingX(16)

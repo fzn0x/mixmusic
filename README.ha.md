@@ -353,6 +353,8 @@ Zazzage fayil ɗin tsarinka daga
 | Duk Linux, fayil ɗaya | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Duk Linux, a keɓe (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Duk Linux, a babban fayil ɗin gidanka | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), tare da `install.sh` |
+| Android 8 zuwa gaba, wayoyi da kwamfutar hannu (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| iPhone da iPad, iOS da iPadOS 17 zuwa gaba | Babu zazzagewa tukuna: [gina shi](#wayoyi-da-kwamfutar-hannu) a Mac, da Apple ID kyauta |
 
 `<arch>` shi ne `amd64` don x64 da `arm64` don Arm. Kowace fitarwa tana da
 jerin `SHA256SUMS` don tabbatar da abubuwan da ka zazzage. Ba ka buƙatar
@@ -376,6 +378,12 @@ A Mac, [Homebrew](https://brew.sh) yana shigar da MixMusic ma, kuma
 ```sh
 brew install --cask fzn0x/tap/mixmusic
 ```
+
+A Android, buɗe APK ɗin a wayar ko kwamfutar hannu, kuma ka bar burauzarka ta
+shigar da manhajoji idan Android ta tambaya. Sabuwar siga tana shiga a kanta:
+Settings › About yana gaya maka idan wata ta fito kuma yana ba ka APK ɗinta.
+iPhone da iPad ba su da zazzagewa tukuna: kai ne kake
+[gina MixMusic](#wayoyi-da-kwamfutar-hannu) don naʼurarka a Mac.
 
 [Farawa](docs/getting-started.md) yana jagorantarka a shigarwa da farawa na
 farko a kowane tsari.
@@ -576,6 +584,36 @@ fitarwa da su, a sigogin da `flake.lock` ya kulle: Go 1.27, Bun, GoReleaser,
 jq, zip da Zola, kuma a Linux NSIS, osslsigncode da binutils. `nix build`
 yana gina MixMusic don Linux daga tushe, zuwa cikin `result/`, kuma
 `nix run github:fzn0x/mixmusic` yana gudanar da shi.
+
+### Wayoyi da kwamfutar hannu
+
+Don Android, duk tsarin da ke da Android SDK, NDK ɗinsa da JDK 17 zuwa gaba:
+`bun run build -- -platform android/arm64` yana gina APK don wayoyi da
+kwamfutar hannu, a cikin `build/android/`. Ana sa hannu a kansa da maɓallin
+debug, don haka ka cire shi kafin ka shigar da APK na fitarwa, wanda maɓallin
+MixMusic na kansa ke sa hannu a kai.
+
+Don iPhone ko iPad, Mac mai Xcode:
+
+1. A Xcode, ƙara Apple ID ɗinka a ƙarƙashin Settings › Accounts. Na kyauta ya
+   isa.
+2. A naʼurar, kunna Developer Mode (Settings › Privacy & Security), kuma ka
+   haɗa ta da Mac ɗin.
+3. Gudanar da `bunx mygo devices` don sunanta, sannan
+   `bun run dev -- -platform ios -device "<its name>"`, wanda yake gina
+   MixMusic gare ta, ya sa hannu a kai don Apple ID ɗinka kuma ya shigar da shi.
+
+Manhajojin Apple ID na kyauta suna daina buɗewa bayan kwana 7, sai ka sake
+gina su. Kuma Apple yana bar asusun kyauta ya sa hannu don na'urori da
+manhajoji kaɗan kawai
+([kwatancen membobin Apple](https://developer.apple.com/support/compare-memberships/)).
+Ba a taɓa shigar da MixMusic a iPhone ta wannan hanya ba tukuna: gaya mana yadda
+ta kasance a cikin [issue](https://github.com/fzn0x/mixmusic/issues).
+
+`bunx mygo doctor` yana faɗin waɗanne daga cikin waɗannan kayan aikin kwamfuta
+take da su, da yadda za a samo waɗanda ba ta da su.
+[Wayoyi da kwamfutar hannu](docs/architecture/phones.md) yana bayyana yadda
+MixMusic yake ginuwa don su.
 
 ### Haɓakawa
 

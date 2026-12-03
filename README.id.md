@@ -359,6 +359,8 @@ Unduh file untuk sistem Anda dari
 | Linux apa saja, satu file | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Linux apa saja, dalam sandbox (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Linux apa saja, di folder home Anda | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), beserta `install.sh` |
+| Android 8 dan yang lebih baru, ponsel dan tablet (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| iPhone dan iPad, iOS dan iPadOS 17 dan yang lebih baru | Belum ada unduhan: [bangun sendiri](#ponsel-dan-tablet) di Mac, dengan Apple ID gratis |
 
 `<arch>` adalah `amd64` untuk x64 dan `arm64` untuk Arm. Setiap rilis
 menyertakan `SHA256SUMS` untuk memeriksa file yang Anda unduh. Anda tidak
@@ -383,6 +385,13 @@ Di Mac, [Homebrew](https://brew.sh) juga bisa memasang MixMusic, dan
 ```sh
 brew install --cask fzn0x/tap/mixmusic
 ```
+
+Di Android, buka APK-nya di ponsel atau tablet, dan izinkan browser Anda
+memasang aplikasi saat Android memintanya. Versi baru terpasang di atasnya:
+Settings › About (Pengaturan › Tentang) memberi tahu saat versi baru keluar
+dan menawarkan APK-nya. iPhone dan iPad belum punya unduhan: Anda
+[membangun MixMusic](#ponsel-dan-tablet) untuk perangkat Anda sendiri di
+Mac.
 
 [Memulai](docs/getting-started.md) memandu pemasangan dan peluncuran pertama
 di setiap sistem.
@@ -593,6 +602,37 @@ Go 1.27, Bun, GoReleaser, jq, zip, dan Zola, serta di Linux NSIS,
 osslsigncode, dan binutils. `nix build` membangun MixMusic untuk Linux dari
 kode sumber, ke dalam `result/`, dan `nix run github:fzn0x/mixmusic`
 menjalankannya.
+
+### Ponsel dan tablet
+
+Untuk Android, sistem apa pun dengan Android SDK, NDK-nya, dan JDK 17 atau
+yang lebih baru: `bun run build -- -platform android/arm64` membangun APK
+untuk ponsel dan tablet, di `build/android/`. APK ini ditandatangani dengan
+kunci debug, jadi copot pemasangannya sebelum Anda memasang APK dari rilis,
+yang ditandatangani dengan kunci MixMusic sendiri.
+
+Untuk iPhone atau iPad, Mac dengan Xcode:
+
+1. Di Xcode, tambahkan Apple ID Anda di Settings › Accounts. Apple ID gratis
+   pun cukup.
+2. Di perangkat, aktifkan Mode Pengembang (Pengaturan › Privasi & Keamanan),
+   lalu sambungkan ke Mac.
+3. Jalankan `bunx mygo devices` untuk melihat namanya, lalu
+   `bun run dev -- -platform ios -device "<its name>"`, yang membangun
+   MixMusic untuknya, menandatanganinya untuk Apple ID Anda, dan
+   memasangnya.
+
+Aplikasi dari Apple ID gratis berhenti terbuka setelah 7 hari, sampai Anda
+membangunnya lagi, dan Apple hanya mengizinkan akun gratis menandatangani
+untuk beberapa perangkat dan aplikasi
+([perbandingan keanggotaan dari Apple](https://developer.apple.com/support/compare-memberships/)).
+MixMusic belum pernah dipasang di iPhone dengan cara ini: ceritakan
+hasilnya kepada kami di sebuah [issue](https://github.com/fzn0x/mixmusic/issues).
+
+`bunx mygo doctor` memberi tahu alat mana saja yang dimiliki sebuah
+komputer, dan cara mendapatkan yang belum ada.
+[Ponsel dan tablet](docs/architecture/phones.md) menjelaskan cara MixMusic
+dibangun untuk perangkat tersebut.
 
 ### Pengembangan
 

@@ -334,6 +334,8 @@ MixMusic কী কী করে, এলাকা ধরে ধরে, আর �
 | যেকোনো Linux, একটি ফাইল | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | যেকোনো Linux, স্যান্ডবক্সড (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | যেকোনো Linux, আপনার হোম ফোল্ডারে | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), সঙ্গে `install.sh` |
+| Android 8 ও তার পরের, ফোন ও ট্যাবলেট (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| iPhone ও iPad, iOS ও iPadOS 17 ও তার পরের | এখনো ডাউনলোড নেই: একটি Mac-এ, বিনামূল্যের Apple ID দিয়ে [বিল্ড করুন](#ফোন-ও-ট্যাবলেট) |
 
 `<arch>` হলো x64-এর জন্য `amd64` আর Arm-এর জন্য `arm64`। প্রতিটি রিলিজে
 ডাউনলোড যাচাইয়ের জন্য `SHA256SUMS` দেওয়া থাকে। `update-…`, `….delta`,
@@ -356,6 +358,12 @@ Mac-এ [Homebrew](https://brew.sh)-ও MixMusic ইনস্টল করে, �
 ```sh
 brew install --cask fzn0x/tap/mixmusic
 ```
+
+Android-এ, ফোন বা ট্যাবলেটে APK-টি খুলুন, আর Android জিজ্ঞেস করলে আপনার
+ব্রাউজারকে অ্যাপ ইনস্টল করতে দিন। নতুন সংস্করণ এর ওপরেই ইনস্টল হয়:
+Settings › About জানায় কখন নতুন সংস্করণ এসেছে এবং তার APK দেয়। iPhone ও
+iPad-এর এখনো কোনো ডাউনলোড নেই: আপনি একটি Mac-এ নিজের ডিভাইসের জন্য
+[MixMusic বিল্ড করেন](#ফোন-ও-ট্যাবলেট)।
 
 [Getting started](docs/getting-started.md) প্রতিটি সিস্টেমে ইনস্টল ও প্রথমবার
 চালু করার ধাপ দেখিয়ে দেয়।
@@ -555,6 +563,35 @@ bun run dev
 GoReleaser, jq, zip ও Zola, আর Linux-এ NSIS, osslsigncode ও binutils।
 `nix build` সোর্স থেকে Linux-এর জন্য MixMusic বিল্ড করে, `result/`-এ, আর
 `nix run github:fzn0x/mixmusic` সেটি চালায়।
+
+### ফোন ও ট্যাবলেট
+
+Android-এর জন্য, Android SDK, তার NDK এবং 17 বা তার পরের JDK আছে এমন যেকোনো
+সিস্টেমে: `bun run build -- -platform android/arm64` ফোন ও ট্যাবলেটের জন্য
+একটি APK বিল্ড করে, `build/android/`-এ। এটি debug key দিয়ে সাইন করা, তাই
+রিলিজের APK ইনস্টল করার আগে এটি আনইনস্টল করুন, কারণ রিলিজের APK সাইন করে
+MixMusic-এর নিজের key।
+
+iPhone বা iPad-এর জন্য, Xcode-সহ একটি Mac:
+
+1. Xcode-এ, Settings › Accounts-এ আপনার Apple ID যোগ করুন। বিনামূল্যেরটাই
+   চলবে।
+2. ডিভাইসে Developer Mode চালু করুন (Settings › Privacy & Security), এবং
+   সেটি Mac-এ যুক্ত করুন।
+3. এর নামের জন্য `bunx mygo devices` চালান, তারপর
+   `bun run dev -- -platform ios -device "<its name>"`, যা ডিভাইসটির জন্য
+   MixMusic বিল্ড করে, আপনার Apple ID দিয়ে সাইন করে এবং ইনস্টল করে।
+
+বিনামূল্যের Apple ID-র অ্যাপ 7 দিন পর আর খোলে না, যতক্ষণ না আপনি আবার
+বিল্ড করেন। আর Apple বিনামূল্যের অ্যাকাউন্টকে অল্প কয়েকটি ডিভাইস ও অ্যাপের
+জন্যই সাইন করতে দেয়
+([Apple-এর মেম্বারশিপের তুলনা](https://developer.apple.com/support/compare-memberships/))।
+এভাবে iPhone-এ MixMusic এখনো ইনস্টল করা হয়নি: কেমন হলো, একটি
+[issue](https://github.com/fzn0x/mixmusic/issues)-এ আমাদের জানান।
+
+`bunx mygo doctor` জানায় কোনো কম্পিউটারে এই টুলগুলোর কোনগুলো আছে, আর
+যেগুলো নেই সেগুলো কীভাবে পাওয়া যায়। [Phones and tablets](docs/architecture/phones.md)
+বলে MixMusic কীভাবে এগুলোর জন্য বিল্ড হয়।
 
 ### ডেভেলপ
 

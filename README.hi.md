@@ -337,6 +337,8 @@ Settings › Playback › Spotify tracks में चुनें।
 | कोई भी Linux, एक फ़ाइल | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | कोई भी Linux, सैंडबॉक्स में (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | कोई भी Linux, आपके होम फ़ोल्डर में | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), `install.sh` के साथ |
+| Android 8 और उसके बाद, फ़ोन और टैबलेट (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| iPhone और iPad, iOS और iPadOS 17 और उसके बाद | अभी कोई डाउनलोड नहीं: Mac पर, मुफ़्त Apple ID के साथ, [इसे बनाएँ](#फ़ोन-और-टैबलेट) |
 
 `<arch>` x64 के लिए `amd64` और Arm के लिए `arm64` है। हर रिलीज़ में
 `SHA256SUMS` दिया गया है, जिससे आप डाउनलोड जाँच सकते हैं। `update-…`,
@@ -359,6 +361,12 @@ Mac पर [Homebrew](https://brew.sh) भी MixMusic इंस्टॉल क
 ```sh
 brew install --cask fzn0x/tap/mixmusic
 ```
+
+Android पर, फ़ोन या टैबलेट पर APK खोलें, और जब Android पूछे तो अपने ब्राउज़र को
+ऐप इंस्टॉल करने दें। नया संस्करण उसी के ऊपर इंस्टॉल होता है: Settings › About
+बताता है कि नया संस्करण कब आया है और उसका APK देता है। iPhone और iPad के लिए अभी
+कोई डाउनलोड नहीं है: आप Mac पर अपने डिवाइस के लिए
+[MixMusic बनाते हैं](#फ़ोन-और-टैबलेट)।
 
 [Getting started](docs/getting-started.md) हर सिस्टम पर इंस्टॉल और पहली बार
 चलाने का तरीका क़दम-दर-क़दम बताता है।
@@ -555,6 +563,33 @@ bun run dev
 GoReleaser, jq, zip और Zola, और Linux पर NSIS, osslsigncode और binutils।
 `nix build` MixMusic को Linux के लिए सोर्स से `result/` में बनाता है, और
 `nix run github:fzn0x/mixmusic` उसे चलाता है।
+
+### फ़ोन और टैबलेट
+
+Android के लिए, Android SDK, उसके NDK और 17 या उसके बाद के JDK वाला कोई भी
+सिस्टम: `bun run build -- -platform android/arm64` फ़ोन और टैबलेट के लिए APK
+`build/android/` में बनाता है। यह debug key से साइन होता है, इसलिए किसी रिलीज़ का
+APK इंस्टॉल करने से पहले इसे अनइंस्टॉल करें, क्योंकि उसे MixMusic की अपनी key साइन
+करती है।
+
+iPhone या iPad के लिए, Xcode वाला Mac:
+
+1. Xcode में, Settings › Accounts के तहत अपनी Apple ID जोड़ें। मुफ़्त वाली भी चलती है।
+2. डिवाइस पर, Developer Mode चालू करें (Settings › Privacy & Security),
+   और उसे Mac से जोड़ें।
+3. उसका नाम जानने के लिए `bunx mygo devices` चलाएँ, फिर
+   `bun run dev -- -platform ios -device "<its name>"`, जो उसके लिए MixMusic
+   बनाता है, उसे आपकी Apple ID के लिए साइन करता है और इंस्टॉल करता है।
+
+मुफ़्त Apple ID के ऐप 7 दिन बाद खुलना बंद कर देते हैं, जब तक आप उन्हें दोबारा न
+बनाएँ, और Apple मुफ़्त अकाउंट को सिर्फ़ कुछ डिवाइस और ऐप के लिए साइन करने देता है
+([Apple's comparison of memberships](https://developer.apple.com/support/compare-memberships/))।
+MixMusic अभी तक इस तरह iPhone पर इंस्टॉल नहीं किया गया है: एक
+[issue](https://github.com/fzn0x/mixmusic/issues) में बताएँ कि कैसा रहा।
+
+`bunx mygo doctor` बताता है कि किसी कंप्यूटर में इनमें से कौन से टूल हैं, और जो
+नहीं हैं उन्हें कैसे पाएँ। [Phones and tablets](docs/architecture/phones.md)
+बताता है कि MixMusic उनके लिए कैसे बनता है।
 
 ### विकास करें
 

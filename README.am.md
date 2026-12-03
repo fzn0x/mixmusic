@@ -338,6 +338,8 @@ MixMusic ምን እንደሚሠራ፣ በየመስኩ፣ በመተግበሪያ�
 | ማንኛውም Linux፣ አንድ ፋይል | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | ማንኛውም Linux፣ በሳንድቦክስ (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | ማንኛውም Linux፣ በhome ፎልደርዎ ውስጥ | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest)፣ ከ`install.sh` ጋር |
+| Android 8 እና ከዚያ በኋላ፣ ስልኮችና ታብሌቶች (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| iPhone እና iPad፣ iOS እና iPadOS 17 እና ከዚያ በኋላ | ገና ማውረጃ የለም፦ በMac ላይ በነጻ Apple ID [ይገንቡት](#ስልኮችና-ታብሌቶች) |
 
 `<arch>` ለx64 `amd64` ሲሆን ለArm `arm64` ነው። እያንዳንዱ ልቀት ውርዶችን
 ለመፈተሽ `SHA256SUMS` ይዘረዝራል። `update-…`፣ `….delta`፣
@@ -359,6 +361,12 @@ MixMusic ምን እንደሚሠራ፣ በየመስኩ፣ በመተግበሪያ�
 ```sh
 brew install --cask fzn0x/tap/mixmusic
 ```
+
+በAndroid ላይ APK ን በስልኩ ወይም በታብሌቱ ይክፈቱ፣ Android ሲጠይቅም
+ብሮውዘርዎ መተግበሪያዎችን እንዲጭን ይፍቀዱ። አዲስ ስሪት በላዩ ላይ ይጫናል፦
+Settings › About አዲስ ሲወጣ ይነግርዎታል፣ APK ውንም ያቀርባል። iPhone እና
+iPad ገና ማውረጃ የላቸውም፦ በMac ላይ [MixMusic ን](#ስልኮችና-ታብሌቶች) ለራስዎ
+መሣሪያ ይገነባሉ።
 
 [መጀመር](docs/getting-started.md) በእያንዳንዱ ሲስተም ላይ መጫንንና የመጀመሪያውን
 ማስጀመር ደረጃ በደረጃ ያሳያል።
@@ -552,6 +560,32 @@ bun run dev
 GoReleaser፣ jq፣ zip እና Zola፣ እንዲሁም በLinux ላይ NSIS፣ osslsigncode እና
 binutils። `nix build` MixMusic ን ለLinux ከምንጭ ወደ `result/` ይገነባል፣
 `nix run github:fzn0x/mixmusic` ደግሞ ያሠራዋል።
+
+### ስልኮችና ታብሌቶች
+
+ለAndroid፣ Android SDK፣ የእሱ NDK እና JDK 17 ወይም ከዚያ በላይ ያለው ማንኛውም
+ሲስተም፦ `bun run build -- -platform android/arm64` ለስልኮችና ለታብሌቶች APK
+ን በ`build/android/` ውስጥ ይገነባል። በdebug ቁልፍ ይፈረማል፣ ስለዚህ የልቀት
+APK ከመጫንዎ በፊት ያራግፉት፤ የልቀቱን APK የሚፈርመው የMixMusic የራሱ ቁልፍ ነው።
+
+ለiPhone ወይም ለiPad፣ Xcode ያለው Mac፦
+
+1. በXcode ውስጥ Apple ID ዎን በSettings › Accounts ስር ያክሉ። ነጻው ይበቃል።
+2. በመሣሪያው ላይ Developer Mode ን ያብሩ (Settings › Privacy & Security)፣
+   ከMac ጋርም ያገናኙት።
+3. ስሙን ለማግኘት `bunx mygo devices` ን ያሂዱ፣ ከዚያ
+   `bun run dev -- -platform ios -device "<its name>"` ን ያሂዱ፤ እሱም
+   MixMusic ን ለመሣሪያው ይገነባል፣ ለApple ID ዎ ይፈርመዋል፣ ይጭነዋልም።
+
+የነጻ Apple ID መተግበሪያዎች ከ7 ቀናት በኋላ መከፈት ያቆማሉ፣ እንደገና
+እስኪገነቧቸው ድረስ። Apple ነጻ መለያ ለጥቂት መሣሪያዎችና መተግበሪያዎች ብቻ
+እንዲፈርም ይፈቅዳል ([የApple የአባልነቶች ንጽጽር](https://developer.apple.com/support/compare-memberships/))።
+MixMusic በዚህ መንገድ በiPhone ላይ ገና አልተጫነም፦ እንዴት እንደሄደ በ
+[issue](https://github.com/fzn0x/mixmusic/issues) ይንገሩን።
+
+`bunx mygo doctor` ኮምፒውተሩ ከእነዚህ መሣሪያዎች የትኞቹ እንዳሉት፣ የጎደሉትንም
+እንዴት ማግኘት እንደሚቻል ይናገራል። [ስልኮችና ታብሌቶች](docs/architecture/phones.md)
+MixMusic ለእነሱ እንዴት እንደሚገነባ ይናገራል።
 
 ### አዳብር
 

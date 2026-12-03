@@ -38,6 +38,9 @@ func TestIPadMiniPlayer(t *testing.T) {
 				t.Fatalf("miniScene() = %v", got)
 			}
 			s := newTestShell(t)
+			if got := s.miniWindow().OwnScene; got != want {
+				t.Errorf("the mini player's window is of its own scene: %v", got)
+			}
 			has := false
 			for _, cmd := range s.commands() {
 				has = has || cmd.id == "view.mini"
@@ -62,7 +65,7 @@ func TestComputerMiniPlayer(t *testing.T) {
 	if onPhone {
 		t.Skip("the tests run as a phone")
 	}
-	if !hasMini() || miniScene() {
+	if !hasMini() || miniScene() || newTestShell(t).miniWindow().OwnScene {
 		t.Errorf("a computer: hasMini %v, miniScene %v", hasMini(), miniScene())
 	}
 }

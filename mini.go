@@ -35,8 +35,20 @@ const (
 func OpenMini(a *app.App) *mygo.Window {
 	registerFonts()
 	s := newShell(a, a.GoPlayer())
+	s.attach(mygo.NewWindow(s.miniWindow()))
+	s.mini.win = nativeMini{s.win}
+	// Closed with its panel open, the window keeps the player's size for
+	// the next time, which opens the panel again.
+	s.follow(append(s.followMiniPanel(), s.win.OnClose(func(*mygo.CloseEvent) { s.compactMini() }))...)
+	s.captureMiniFromEnv()
+	return s.win
+}
+
+// miniWindow is the mini player's window: a small one over the others, or
+// on an iPad a window of the system's own, beside them (#913).
+func (s *shell) miniWindow() mygo.WindowOptions {
 	w, h, minW, minH, maxH := miniSize(s.set.Zoom)
-	s.attach(mygo.NewWindow(mygo.WindowOptions{
+	return mygo.WindowOptions{
 		// An iPad's is a window of the system's own, beside MixMusic's
 		// and other apps' (#913); a computer's floats over them.
 		OwnScene:    miniScene(),
@@ -54,13 +66,7 @@ func OpenMini(a *app.App) *mygo.Window {
 		BackgroundColor: hexColor(s.lk.bg),
 		StateKey:        "mini",
 		Content:         ui.View(s.miniView),
-	}))
-	s.mini.win = nativeMini{s.win}
-	// Closed with its panel open, the window keeps the player's size for
-	// the next time, which opens the panel again.
-	s.follow(append(s.followMiniPanel(), s.win.OnClose(func(*mygo.CloseEvent) { s.compactMini() }))...)
-	s.captureMiniFromEnv()
-	return s.win
+	}
 }
 
 // miniView builds the mini player: the artwork the height of the player,

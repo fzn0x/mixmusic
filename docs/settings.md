@@ -301,6 +301,9 @@ wheel over a shelf, or scrolling the lyrics on the now playing page. Pages
 whose refresh button is dimmed don't pull. While your system asks for less
 motion, the strip opens and closes at once.
 
+On phones and tablets, a finger pulls the page as other apps there do:
+the system's own indicator spins until the page has refreshed.
+
 ## Keyboard shortcuts
 
 These are the keys of a new install. <kbd>Ctrl</kbd> on Windows and Linux

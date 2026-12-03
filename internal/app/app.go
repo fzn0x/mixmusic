@@ -619,6 +619,14 @@ func (m *memo[T]) get(key string) (T, bool) {
 	return v, ok
 }
 
+// clear forgets every result.
+func (m *memo[T]) clear() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	clear(m.items)
+	m.order = nil
+}
+
 func (m *memo[T]) put(key string, v T) {
 	m.mu.Lock()
 	defer m.mu.Unlock()

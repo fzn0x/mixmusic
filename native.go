@@ -56,6 +56,7 @@ func Open(a *app.App, hidden bool) *mygo.Window {
 	s.keepPlace()
 	s.offerServices()
 	s.useMenuBar()
+	s.watchMemory()
 	s.useKeypad()
 	s.usePlugins()
 	s.offerCrashReport()

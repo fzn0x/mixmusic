@@ -1,7 +1,8 @@
 package main
 
-// The phone's now playing sheet (#890): the player bar of the phone's
-// layout opens it, full height, over the page. Its three pages, which a
+// The now playing sheet (#890): the player bar of the phone's layout
+// opens it, full height, over the page, as the lyrics and queue buttons of
+// a tablet's two panes do at their pages (#892). Its three pages, which a
 // finger swipes between or its chips choose, hold the cover and the
 // controls, the lyrics, and the queue. A swipe down, a tap above it and
 // back close it.
@@ -23,6 +24,10 @@ const (
 
 // sheetGap is the room the sheet leaves above it, under the status bar.
 const sheetGap = 8
+
+// sheetRoom is the room the sleep timer's button has in the sheet: always
+// enough, as no device button takes it there.
+const sheetRoom = 1 << 10
 
 // openNowSheet opens the now playing sheet over the page shown, at its
 // first page.
@@ -114,6 +119,10 @@ func (s *shell) sheetPlayingPage(c *ui.Context) {
 			ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
 				s.likeButton(c, "sheet-like", t, 20)
 				s.dislikeButton(c, "sheet-dislike", t, 20)
+				// The speed and the sleep timer, which no player bar of a
+				// phone or of two panes has room for (#892).
+				s.speedButton(c)
+				s.sleepButton(c, &outputSlot{free: sheetRoom, shown: true})
 				// An episode has details, not lyrics: nothing to show full screen.
 				if !t.IsEpisode() && s.iconButton(c, "sheet-stage", "expand", locales.LyricsFullScreen(), false, 20).Clicked() {
 					s.toggleStage()

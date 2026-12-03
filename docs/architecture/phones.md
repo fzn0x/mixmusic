@@ -114,7 +114,14 @@ On a phone, MixMusic starts without what belongs to computers (#885):
   macOS's menu bar and the keypad's + leave phones out by themselves.
 - The downloads go in the app's own data folder (`defaultDownloadsDir`):
   Application Support on iOS, the app's files on Android, never the cache,
-  which the system clears.
+  which the system clears. On iPhone and iPad the folder stays out of
+  iCloud's backup (#905), as Apple asks of what an app can fetch again:
+  `internal/phonefiles`, a native module in Swift, marks it
+  (`isExcludedFromBackup`) once MyGo is ready, and a folder's mark leaves
+  out all it holds. They wait for Wi-Fi at first: a phone's mobile data is
+  a metered connection to MyGo (`mygo.Network`), which the downloads wait
+  out unless `DownloadOnMetered` lets them, and the setting and the hold
+  say Wi-Fi and mobile data there.
 
 MyGo's single instance lock takes a Unix socket in the temporary folder,
 with a lock file beside it. Android's is the app's cache, where it works as

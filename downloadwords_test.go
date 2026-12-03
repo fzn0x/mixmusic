@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/downloads"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestDownloadWords says each hold, failure reason, phase and move error
@@ -41,5 +42,33 @@ func TestDownloadWords(t *testing.T) {
 	// around it leads.
 	if got := downloadReason("", "YouTube answered HTTP 500"); got != "YouTube answered HTTP 500" {
 		t.Errorf("another failure says %q", got)
+	}
+}
+
+// TestPhoneDownloadsWaitForWiFi says, on a phone or a tablet, that the
+// downloads wait for Wi-Fi, where a computer says a connection that isn't
+// metered, and names the switch that lets them go on after mobile data's
+// (#905).
+func TestPhoneDownloadsWaitForWiFi(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = false
+	if got := downloadHold(downloads.Status{HoldKind: downloads.HoldMetered}); got != locales.DownloadsHoldMetered() {
+		t.Errorf("a computer says %q", got)
+	}
+	onPhone = true
+	if got := downloadHold(downloads.Status{HoldKind: downloads.HoldMetered}); got != locales.DownloadsHoldWiFi() {
+		t.Errorf("a phone says %q", got)
+	}
+	s := newTestShell(t)
+	tt := testerOf(t, s, 390, 6000)
+	show(s, tt, settingsPath("playback", ""))
+	if !tt.HasText(locales.DownloadSettingsMobileData()) || !tt.HasText(locales.DownloadSettingsMobileDataDesc()) {
+		t.Errorf("a phone's switch isn't of mobile data: %q", tt.Texts())
+	}
+	if tt.HasText(locales.DownloadSettingsMetered()) {
+		t.Error("a phone's switch says metered")
+	}
+	if s.set.DownloadOnMetered {
+		t.Error("a phone downloads on mobile data at first")
 	}
 }

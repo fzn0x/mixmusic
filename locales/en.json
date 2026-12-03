@@ -3209,6 +3209,14 @@
   },
   "downloadSettingsMetered": "Download on metered connections",
   "downloadSettingsMeteredDesc": "Off: downloads wait on a metered connection, such as a phone's hotspot.",
+  "downloadSettingsMobileData": "Download on mobile data",
+  "@downloadSettingsMobileData": {
+    "description": "On a phone or a tablet, the switch of Settings › Playback › Downloads that lets downloads go on over mobile data, as downloadSettingsMetered on a computer."
+  },
+  "downloadSettingsMobileDataDesc": "Off: downloads wait for Wi-Fi, and use none of your mobile data, nor a metered Wi-Fi's.",
+  "@downloadSettingsMobileDataDesc": {
+    "description": "On a phone or a tablet, under the switch that lets downloads go on over mobile data."
+  },
   "downloadSettingsMoving": "Moving the downloads",
   "downloadSettingsMovingNow": "moving…",
   "downloadSettingsOpen": "open",
@@ -3451,6 +3459,10 @@
         "type": "String"
       }
     }
+  },
+  "downloadsHoldWiFi": "Waiting for Wi-Fi, as set in Settings › Playback",
+  "@downloadsHoldWiFi": {
+    "description": "On a phone or a tablet, why the downloads wait: the connection is mobile data, or a metered Wi-Fi, which downloadSettingsMobileData keeps them off."
   },
   "downloadsLikedSongs": "Liked songs",
   "@downloadsLikedSongs": {

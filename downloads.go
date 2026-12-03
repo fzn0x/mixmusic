@@ -678,8 +678,14 @@ func (s *shell) downloadSettings(c *ui.Context) {
 				s.askMoveDownloads(def, st)
 			}
 		}, folder, st.Problem)
-		s.row(c, locales.DownloadSettingsMetered(), locales.DownloadSettingsMeteredDesc(), func() {
-			if s.switchOf(c.Key("download-metered"), &s.set.DownloadOnMetered).Label(locales.DownloadSettingsMetered()).Changed() {
+		// A phone's metered connection is its mobile data, which its
+		// downloads wait out at first, for Wi-Fi (#905).
+		metered, meteredDesc := locales.DownloadSettingsMetered(), locales.DownloadSettingsMeteredDesc()
+		if onPhone {
+			metered, meteredDesc = locales.DownloadSettingsMobileData(), locales.DownloadSettingsMobileDataDesc()
+		}
+		s.row(c, metered, meteredDesc, func() {
+			if s.switchOf(c.Key("download-metered"), &s.set.DownloadOnMetered).Label(metered).Changed() {
 				s.save()
 			}
 		})

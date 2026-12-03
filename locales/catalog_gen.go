@@ -10476,6 +10476,42 @@ func (msgs Messages) DownloadSettingsMeteredDesc() string {
 	return Catalog.Format(msgs.locale, "downloadSettingsMeteredDesc", nil)
 }
 
+// DownloadSettingsMobileData says "Download on mobile data"
+// in the language the app shows.
+//
+// On a phone or a tablet, the switch of Settings › Playback › Downloads
+// that lets downloads go on over mobile data, as downloadSettingsMetered on
+// a computer.
+func DownloadSettingsMobileData() string { return In(i18n.Locale()).DownloadSettingsMobileData() }
+
+// DownloadSettingsMobileData says "Download on mobile data"
+// in the language of msgs.
+//
+// On a phone or a tablet, the switch of Settings › Playback › Downloads
+// that lets downloads go on over mobile data, as downloadSettingsMetered on
+// a computer.
+func (msgs Messages) DownloadSettingsMobileData() string {
+	return Catalog.Format(msgs.locale, "downloadSettingsMobileData", nil)
+}
+
+// DownloadSettingsMobileDataDesc says "Off: downloads wait for Wi-Fi, and use none of your mobile data, nor a metered Wi-Fi's."
+// in the language the app shows.
+//
+// On a phone or a tablet, under the switch that lets downloads go on over
+// mobile data.
+func DownloadSettingsMobileDataDesc() string {
+	return In(i18n.Locale()).DownloadSettingsMobileDataDesc()
+}
+
+// DownloadSettingsMobileDataDesc says "Off: downloads wait for Wi-Fi, and use none of your mobile data, nor a metered Wi-Fi's."
+// in the language of msgs.
+//
+// On a phone or a tablet, under the switch that lets downloads go on over
+// mobile data.
+func (msgs Messages) DownloadSettingsMobileDataDesc() string {
+	return Catalog.Format(msgs.locale, "downloadSettingsMobileDataDesc", nil)
+}
+
 // DownloadSettingsMoving says "Moving the downloads"
 // in the language the app shows.
 func DownloadSettingsMoving() string { return In(i18n.Locale()).DownloadSettingsMoving() }
@@ -11018,6 +11054,24 @@ func DownloadsHoldUnreadable(folder string, error string) string {
 // in English.
 func (msgs Messages) DownloadsHoldUnreadable(folder string, error string) string {
 	return Catalog.Format(msgs.locale, "downloadsHoldUnreadable", map[string]any{"folder": folder, "error": error})
+}
+
+// DownloadsHoldWiFi says "Waiting for Wi-Fi, as set in Settings › Playback"
+// in the language the app shows.
+//
+// On a phone or a tablet, why the downloads wait: the connection is mobile
+// data, or a metered Wi-Fi, which downloadSettingsMobileData keeps them
+// off.
+func DownloadsHoldWiFi() string { return In(i18n.Locale()).DownloadsHoldWiFi() }
+
+// DownloadsHoldWiFi says "Waiting for Wi-Fi, as set in Settings › Playback"
+// in the language of msgs.
+//
+// On a phone or a tablet, why the downloads wait: the connection is mobile
+// data, or a metered Wi-Fi, which downloadSettingsMobileData keeps them
+// off.
+func (msgs Messages) DownloadsHoldWiFi() string {
+	return Catalog.Format(msgs.locale, "downloadsHoldWiFi", nil)
 }
 
 // DownloadsLikedSongs says "Liked songs"

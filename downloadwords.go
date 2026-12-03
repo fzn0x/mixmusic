@@ -26,6 +26,9 @@ func downloadHold(st downloads.Status) string {
 	case downloads.HoldOffline:
 		return locales.DownloadsHoldOffline()
 	case downloads.HoldMetered:
+		if onPhone {
+			return locales.DownloadsHoldWiFi()
+		}
 		return locales.DownloadsHoldMetered()
 	case downloads.HoldThrottled:
 		return locales.DownloadsHoldThrottled()

@@ -55,6 +55,15 @@ updates by the version code, from the version: 0.5.13 is 513. Google
 Play, and a download for iPhones, aren't part of 0.5.13: iPhone users
 build from source.
 
+A copy of the release's APK tells when a new version is out (#906): its
+kind is `android` (`kindOf`), and Settings › About and the update's offer
+give the new version's APK to download (`releaseFile`), for Arm64 alone,
+as the release has no other. The browser downloads it, and Android
+installs it over this copy, which the same key signs. MyGo's updater does
+nothing on phones, so nothing installs by itself. An iPhone's copy, built
+from the source, is of the kind `ios`: it looks for no new version, and
+About shows no row of one (`noReleases`).
+
 ## Build constraints
 
 Go's `ios` satisfies the `darwin` build tag and `_darwin.go` names, and

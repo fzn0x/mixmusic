@@ -47,11 +47,10 @@ func (s *shell) noteKeyboard(c *ui.Context, root ui.Element) {
 	}
 }
 
-// noteKeyEvent notes a keyboard from a key that comes to the window.
+// noteKeyEvent notes a keyboard from the input that comes to the window: a
+// key only a keyboard sends, or any input with Control, Alt or Command
+// held, as a click is.
 func (s *shell) noteKeyEvent(ev ui.InputEvent) {
-	if ev.Kind != ui.InputKeyDown && ev.Kind != ui.InputKeyUp {
-		return
-	}
 	if keyboardKeys[ev.Key] || ev.Mods&shortcutMods != 0 {
 		s.keyboardSeen = true
 	}

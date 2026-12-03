@@ -294,7 +294,7 @@ func (s *shell) picksBar(c *ui.Context) {
 	switch {
 	case s.phone.on:
 		foot = s.phone.foot
-	case s.panel != "":
+	case s.sidePanelShown():
 		right = s.panelWidth(c)
 		if k.floating {
 			right += floatMargin

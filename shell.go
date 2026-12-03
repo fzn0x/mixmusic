@@ -75,7 +75,8 @@ func (s *shell) view(c *ui.Context) {
 
 // computerShell is the main window's layout on a computer: the rail, the
 // top bar over the main pane and the side panel, and the player bar
-// across the bottom.
+// across the bottom. A tablet's two panes have no side panel: its lyrics
+// and queue are the now playing sheet's, over the window (tablet.go).
 func (s *shell) computerShell(c *ui.Context) {
 	ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
 		s.rail(c)
@@ -83,7 +84,7 @@ func (s *shell) computerShell(c *ui.Context) {
 			s.topBar(c)
 			ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
 				s.mainPane(c)
-				if s.panel != "" {
+				if s.sidePanelShown() {
 					// The panel's lyrics refresh with the page.
 					s.collecting = true
 					s.sidePanel(c)
@@ -93,6 +94,9 @@ func (s *shell) computerShell(c *ui.Context) {
 		})
 	})
 	s.playerBar(c)
+	if s.twoPanes {
+		s.nowSheet(c)
+	}
 }
 
 // mainPane shows the page of the router's path. Pages scroll themselves,

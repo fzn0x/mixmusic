@@ -111,6 +111,9 @@ type shell struct {
 	router *ui.Router
 	// phone is the phone's layout, while the window is narrow (#889).
 	phone phoneState
+	// twoPanes is set while the window is a tablet's two panes, from
+	// phoneWidth to tabletWidth wide (#892).
+	twoPanes bool
 	// set is the settings, as the window's controls change them, and base
 	// what refresh read last, which save tells the changes from.
 	set, base settings.Settings

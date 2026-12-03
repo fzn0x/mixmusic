@@ -84,18 +84,15 @@ func tabOf(path string) int {
 // usePhone lays the window out as a phone's while it is narrower than
 // phoneWidth: the phone's measures in the look, and the router's pages as
 // the system's stack of screens, under its navigation bar. A window that
-// widens takes the computer's layout again, as an iPad does from Slide
-// Over.
+// widens takes a tablet's two panes, then the computer's layout, as an
+// iPad does from Slide Over (widthClasses).
 func (s *shell) usePhone(c *ui.Context) {
 	w, _ := c.Size()
 	on := w < phoneWidth
 	s.phone.on = on
 	s.router.SystemStack = on
 	s.phoneLook(on)
-	if !on {
-		// A window that widens shows the computer's now playing.
-		s.phone.sheet = false
-	}
+	s.widthClasses(w)
 	if t := tabOf(s.router.Path()); t >= 0 {
 		s.phone.tab = t
 	}

@@ -331,3 +331,14 @@ from the start, so that each phone's task keeps out of that file:
   the songs on the phone (`READ_MEDIA_AUDIO`) and multicast DNS
   (`CHANGE_WIFI_MULTICAST_STATE`). MyGo declares the network and
   notifications itself.
+- **Icons** (#908): Android's adaptive icon (`adaptiveIcon`) is the rings
+  on transparency over the black of the icon's tile, which launchers mask
+  to their shape, and the same black shows while MixMusic starts
+  (`splash`), under the icon; iOS shows the rings centred on black
+  (`launchScreen`). `go run ./tools/phoneicons` draws both images,
+  `brand/android-foreground.png` and `brand/launch.png`, from
+  `brand/icon.png`, taking the rings out of its black tile by their colour,
+  and its test keeps them as it draws them. The rings span 0.56 of the
+  foreground, inside the middle 72 of its 108 that launchers show, and
+  inside the circle they may mask that to. The phone's tabs draw
+  MixMusic's own icons (#889).

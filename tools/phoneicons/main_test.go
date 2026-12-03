@@ -1,0 +1,105 @@
+package main
+
+import (
+	"image"
+	"image/color"
+	"math"
+	"path/filepath"
+	"testing"
+)
+
+// TestCoverage reads how much of a pixel of the tile the pink covers: none
+// of the black, all of the pink, and half of their blend.
+func TestCoverage(t *testing.T) {
+	for _, c := range []struct {
+		px   color.NRGBA
+		want float64
+	}{
+		{color.NRGBA{0, 0, 0, 0xff}, 0},
+		{pink, 1},
+		{color.NRGBA{0x73, 0x00, 0x3f, 0xff}, 0.5},
+	} {
+		if got := coverage(c.px); math.Abs(got-c.want) > 0.01 {
+			t.Errorf("coverage(%v) = %v, want %v", c.px, got, c.want)
+		}
+	}
+}
+
+// TestRingsOf takes a pink ring out of a black tile with transparent
+// corners, cropped to it, as opaque as the pink covers each pixel.
+func TestRingsOf(t *testing.T) {
+	tile := image.NewNRGBA(image.Rect(0, 0, 40, 40))
+	for y := 0; y < 40; y++ {
+		for x := 0; x < 40; x++ {
+			c := color.NRGBA{0, 0, 0, 0xff}
+			if x < 2 && y < 2 {
+				c = color.NRGBA{} // a corner, rounded off
+			}
+			if x >= 10 && x < 30 && y >= 15 && y < 25 {
+				c = pink
+			}
+			if x == 9 && y == 20 {
+				c = color.NRGBA{0x73, 0x00, 0x3f, 0xff} // an edge, half covered
+			}
+			tile.SetNRGBA(x, y, c)
+		}
+	}
+	rings, err := ringsOf(tile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b := rings.Bounds(); b != image.Rect(9, 15, 30, 25) {
+		t.Errorf("the rings are cropped to %v", b)
+	}
+	if c := rings.NRGBAAt(20, 20); c != pink {
+		t.Errorf("the middle of the ring is %v", c)
+	}
+	if c := rings.NRGBAAt(9, 20); c.A < 120 || c.A > 135 || c.R != pink.R {
+		t.Errorf("the edge is %v", c)
+	}
+	if _, err := ringsOf(image.NewNRGBA(image.Rect(0, 0, 4, 4))); err == nil {
+		t.Error("an icon without rings gave rings")
+	}
+}
+
+// TestIcons keeps brand's icons as the tool draws them from brand/icon.png:
+// of their sizes, the rings across their width in the middle, with
+// transparent corners and edges, where Android's launchers mask.
+func TestIcons(t *testing.T) {
+	brand := filepath.Join("..", "..", "brand")
+	src, err := readPNG(filepath.Join(brand, "icon.png"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rings, err := ringsOf(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, ic := range icons {
+		got, err := readPNG(filepath.Join(brand, ic.file))
+		if err != nil {
+			t.Fatalf("%s: %v; run go run ./tools/phoneicons", ic.file, err)
+		}
+		if b := got.Bounds(); b.Dx() != ic.size || b.Dy() != ic.size {
+			t.Errorf("%s is %v, not %d pixels square", ic.file, b, ic.size)
+		}
+		want := place(rings, ic.size, ic.width)
+		for _, at := range [][2]int{{0, 0}, {ic.size - 1, ic.size / 2}, {ic.size / 2, ic.size / 2}, {ic.size / 4, ic.size / 2}, {ic.size * 3 / 4, ic.size / 2}} {
+			wr, wg, wb, wa := want.At(at[0], at[1]).RGBA()
+			r, g, b, a := got.At(at[0], at[1]).RGBA()
+			if r != wr || g != wg || b != wb || a != wa {
+				t.Errorf("%s at %v is %x %x %x %x, not %x %x %x %x: run go run ./tools/phoneicons", ic.file, at, r, g, b, a, wr, wg, wb, wa)
+			}
+		}
+		// Nothing past the rings' width: a launcher's mask cuts none of
+		// them.
+		edge := int(float64(ic.size) * (1 - ic.width) / 2)
+		for y := 0; y < ic.size; y++ {
+			for _, x := range []int{edge - 2, ic.size - edge + 1} {
+				if _, _, _, a := got.At(x, y).RGBA(); a != 0 {
+					t.Fatalf("%s shows at (%d, %d), past the rings' width", ic.file, x, y)
+				}
+			}
+		}
+	}
+}

@@ -231,7 +231,7 @@ func init() { addSettings("about", 20, (*shell).updateSettings) }
 // updateSettings check for new versions, and install them without asking.
 func (s *shell) updateSettings(c *ui.Context) {
 	u := s.svc.System.Updates()
-	if u.Kind == "development" {
+	if noReleases(u.Kind) {
 		return
 	}
 	s.group(c, locales.UpdatesGroup(), func() {
@@ -260,6 +260,11 @@ func (s *shell) updateSettings(c *ui.Context) {
 		}
 	})
 }
+
+// noReleases tells whether a copy of kind looks for no new version: a
+// development build, and an iPhone's or an iPad's, which their users
+// build from the source (#906).
+func noReleases(kind string) bool { return kind == "development" || kind == "ios" }
 
 // newVersionDoes tells, after the row of the checks, what a new version
 // found does in a copy of u's: Flathub's comes through the software
@@ -300,6 +305,8 @@ func buildName(kind string) (name string, ok bool) {
 		return locales.UpdatesBuildFlatpak(), true
 	case "flathub":
 		return locales.UpdatesBuildFlathub(), true
+	case "android":
+		return locales.UpdatesBuildApk(), true
 	case "development":
 		return locales.UpdatesBuildDevelopment(), true
 	}
@@ -310,6 +317,10 @@ func buildName(kind string) (name string, ok bool) {
 // offers its download where this copy can't replace itself; once one is
 // installed, it restarts MixMusic.
 func (s *shell) releaseRow(c *ui.Context, u app.UpdateStatus) {
+	// An iPhone's copy, built from the source, has no release (#906).
+	if u.Kind == "ios" {
+		return
+	}
 	if installed := cmp.Or(s.updated, u.Installed); installed != "" {
 		s.row(c, locales.UpdatesInstalledTitle(installed), locales.UpdatesRestartHint(), func() {
 			if s.button(c, "restart", locales.UpdatesRestartNow(), true).Clicked() {
@@ -395,6 +406,8 @@ func downloadLabel(kind string) string {
 		return locales.UpdatesDownloadAppImage()
 	case "flatpak":
 		return locales.UpdatesDownloadFlatpak()
+	case "android":
+		return locales.UpdatesDownloadApk()
 	}
 	return locales.UpdatesDownloadAny()
 }
@@ -426,6 +439,13 @@ func replacing(kind, file string) string {
 		return locales.UpdatesReplaceFlathub()
 	case "development":
 		return locales.UpdatesReplaceDevelopment()
+	case "android":
+		// The browser downloads the APK, and Android installs it over
+		// this copy, which the same key signs (#894, #906).
+		if file == "" {
+			return ""
+		}
+		return locales.UpdatesReplaceApk(file)
 	}
 	if file == "" {
 		return ""

@@ -227,6 +227,15 @@ cache's, the themes', the plugins' or the logs' folder, nor picks another
 phone shares it: `Shell.ShowItemInFolder` opens the share sheet there, and
 the item says Share.
 
+A row of the settings in a window narrower than 600 DIPs puts its control
+under its title and description, at its start, and they take the row's
+width (#978, `settingRow`): beside them, a select or a few buttons left
+a column a few words wide, as the language's description over twelve
+lines at 390. The row wraps, its text growing from no width to at least
+three quarters of it, so a control that fits beside those three quarters,
+as one switch does, stays beside the title, as phones' settings keep
+their switches. A wider window lays the rows out as before.
+
 A finger has no double click and no pointer to hover (#891). On a phone
 or a tablet, a tap on a track's row plays it, and a long press opens its
 menu, as MyGo opens context menus, with Select, which starts picking

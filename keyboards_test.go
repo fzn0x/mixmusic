@@ -23,8 +23,9 @@ func TestEveryFieldHasItsKeyboard(t *testing.T) {
 		`pluginui.go key`:                       true, // a plugin's field
 		`settings.go key`:                       true, // settingInput: settingKeyboards
 		`settings_cache.go "cache-custom-size"`: true,
+		`topbar.go "search"`:                    true, // its box: keyboard(cb.Input, fieldFind)
 	}
-	field := regexp.MustCompile(`(keyboard\()?ui\.Text(?:Input|Area)\(c\.Key\(([^)]*)\)`)
+	field := regexp.MustCompile(`(keyboard\()?ui\.(?:TextInput|TextInputBase|TextArea|ComboboxBase)\(c\.Key\(([^)]*)\)`)
 	setting := regexp.MustCompile(`settingInput\(c, "([^"]+)"`)
 	files, err := filepath.Glob("*.go")
 	if err != nil {

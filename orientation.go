@@ -1,0 +1,64 @@
+package main
+
+// How a phone's screen turns (#895): a phone stays upright, as a music
+// player is held, and a tablet turns every way, its window laid out by its
+// width (tablet.go). A phone is a screen whose smaller side is narrower than
+// phoneWidth: every iPhone and Android phone, and a foldable folded, where
+// iPads and Android tablets, and a foldable open, are wider.
+//
+// MixMusic holds a phone upright itself, with mygo.SetOrientations, on
+// Android and on iPhones alike: Info.plist lets iPhones turn both ways
+// (mygo.config.ts), as the lyrics stage turns on its side (#916), and iOS
+// never turns to a way it leaves out. It asks as the window's size changes,
+// so a foldable opened turns again, and closed stays upright.
+
+import "github.com/egoist/mygo"
+
+// screenSize gives the size of the device's screen, in points, once MyGo
+// is ready to tell it; tests set it.
+var screenSize = func() (w, h int, ok bool) {
+	if !mygo.App.IsReady() {
+		return 0, 0, false
+	}
+	b := mygo.Screen.PrimaryDisplay().Bounds
+	return b.Width, b.Height, b.Width > 0 && b.Height > 0
+}
+
+// setOrientations limits how the screen turns; tests set it.
+var setOrientations = mygo.SetOrientations
+
+// orientationsOf gives the ways a screen w by h may turn: upright alone on
+// a phone's, any way on a tablet's.
+func orientationsOf(w, h int) mygo.Orientation {
+	if min(w, h) < phoneWidth {
+		return mygo.OrientationPortrait
+	}
+	return mygo.OrientationAny
+}
+
+// orientationState is what the main window keeps of how the screen turns.
+type orientationState struct {
+	// size is the window's size when the screen's was last read.
+	size [2]float32
+	// asked is how the screen may turn as MixMusic last asked: any way,
+	// the system's own, until it asks.
+	asked mygo.Orientation
+}
+
+// turnScreen lets a phone's screen turn the ways its size takes
+// (orientationsOf), as the window of w by h first shows and each time its
+// size changes. Computers' screens turn as their systems do.
+func (s *shell) turnScreen(w, h float32) {
+	if !onPhone || s.orient.size == [2]float32{w, h} {
+		return
+	}
+	sw, sh, ok := screenSize()
+	if !ok {
+		return
+	}
+	s.orient.size = [2]float32{w, h}
+	if o := orientationsOf(sw, sh); o != s.orient.asked {
+		s.orient.asked = o
+		setOrientations(o)
+	}
+}

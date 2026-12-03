@@ -79,8 +79,10 @@ type Scrobbler struct {
 	gen int
 	// tryQueue is set when Send should send the queue: a scrobble joined
 	// it, or the service answered. An error that keeps the plays clears
-	// it.
+	// it, unless Retry asked again while the call that failed ran:
+	// retried counts the calls of Retry.
 	tryQueue bool
+	retried  int
 	sending  bool
 	// size is how many plays the next Scrobble call takes, fewer than
 	// batch while a rejected batch is split to find the play at fault.
@@ -267,11 +269,11 @@ func (s *Scrobbler) Send(ctx context.Context) error {
 	s.sending = true
 	defer func() { s.sending = false }()
 	for s.active() {
-		key := s.session
+		key, retried := s.session, s.retried
 		if t := s.nowPlaying; t != nil {
 			s.nowPlaying = nil
 			if err := s.unlocked(func() error { return s.api.NowPlaying(ctx, key, *t) }); err != nil {
-				return s.failed(key, err)
+				return s.failed(key, retried, err)
 			}
 			s.tryQueue = true
 			continue
@@ -285,7 +287,7 @@ func (s *Scrobbler) Send(ctx context.Context) error {
 		err := s.unlocked(func() error { return s.api.Scrobble(ctx, key, batch) })
 		switch {
 		case err != nil && !IsRejected(err):
-			return s.failed(key, err)
+			return s.failed(key, retried, err)
 		case gen != s.gen:
 			continue // the queue was replaced meanwhile: its head goes next
 		case err != nil && len(batch) > 1:
@@ -314,9 +316,9 @@ func (s *Scrobbler) unlocked(f func() error) error {
 	return f()
 }
 
-// failed handles the error of a call made with key, and returns the error
-// Send returns.
-func (s *Scrobbler) failed(key string, err error) error {
+// failed handles the error of a call made with key, as Retry had been
+// called retried times, and returns the error Send returns.
+func (s *Scrobbler) failed(key string, retried int, err error) error {
 	switch {
 	case errors.Is(err, ErrKeyRefused):
 		if key != s.session {
@@ -324,7 +326,7 @@ func (s *Scrobbler) failed(key string, err error) error {
 		}
 		s.expired = true
 		s.nowPlaying = nil
-	case !IsRejected(err):
+	case !IsRejected(err) && s.retried == retried:
 		s.tryQueue = false
 	}
 	return err

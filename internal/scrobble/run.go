@@ -28,11 +28,13 @@ func RetryAfter(err error) time.Duration {
 }
 
 // Retry has the queue sent again at once, as when the network came back,
-// unless the service refused the key.
+// unless the service refused the key: during a Send too, whose failure
+// then keeps it to try.
 func (s *Scrobbler) Retry() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.tryQueue = true
+	s.retried++
 	s.woken()
 }
 

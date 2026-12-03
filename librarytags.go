@@ -392,7 +392,7 @@ func (it taggedItem) mark() library.Mark {
 
 // kindOf tells what it is and where, under its name in Choose items.
 func (it taggedItem) kindOf() string {
-	service := locales.LibraryOnThisComputer()
+	service := onThisDevice()
 	switch it.from {
 	case "mix":
 		return locales.LibraryTagsKindOf("mix", "")

@@ -43,14 +43,29 @@ type PhoneMusicOptions struct {
 	Access MediaAccess
 }
 
-// phoneMusicDir is the phone's folder of music: Android's Music folder,
-// or the app's Documents, which the Files app shows.
+// phoneMusicDir is the phone's folder of music here (phoneMusicDirOn).
 func phoneMusicDir() (string, error) {
-	name := mygo.PathMusic
-	if runtime.GOOS == "ios" {
-		name = mygo.PathDocuments
+	return phoneMusicDirOn(runtime.GOOS, os.Getenv, mygo.App.Path)
+}
+
+// phoneMusicDirOn is the phone's folder of music on the system goos:
+// Android's shared Music folder, or the app's Documents, which the Files
+// app shows. MyGo's HOME on Android is the app's own files, so its
+// PathMusic there is the app's, out of the user's reach: the shared one is
+// in the external storage, which Android names in EXTERNAL_STORAGE,
+// /sdcard for the user of the app.
+func phoneMusicDirOn(goos string, getenv func(string) string, path func(mygo.PathName) (string, error)) (string, error) {
+	switch goos {
+	case "android":
+		root := getenv("EXTERNAL_STORAGE")
+		if root == "" {
+			root = "/sdcard"
+		}
+		return filepath.Join(root, "Music"), nil
+	case "ios":
+		return path(mygo.PathDocuments)
 	}
-	return mygo.App.Path(name)
+	return path(mygo.PathMusic)
 }
 
 // phoneMedia is what the app keeps of the phone's music: the permission,

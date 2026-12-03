@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo"
+
 	"github.com/fzn0x/mixmusic/builtin"
 	"github.com/fzn0x/mixmusic/internal/settings"
 )
@@ -157,5 +159,27 @@ func TestComputerMusicFolders(t *testing.T) {
 	l := &LocalFiles{a}
 	if got := a.musicFolders(a.settings.Get()); len(got) != 1 || l.PhoneFolder() != "" || !l.PhoneAllowed() {
 		t.Errorf("a computer: folders %q, phone folder %q, allowed %v", got, l.PhoneFolder(), l.PhoneAllowed())
+	}
+}
+
+// TestPhoneMusicDir finds the phone's folder: on Android the shared Music
+// folder of the external storage, not MyGo's PathMusic, which the app's
+// own HOME makes private there; on iOS the app's Documents.
+func TestPhoneMusicDir(t *testing.T) {
+	path := func(name mygo.PathName) (string, error) { return "/home/" + string(name), nil }
+	env := map[string]string{}
+	getenv := func(k string) string { return env[k] }
+	for _, c := range []struct {
+		goos, storage, want string
+	}{
+		{"android", "/sdcard", filepath.Join("/sdcard", "Music")},
+		{"android", "/storage/emulated/10", filepath.Join("/storage/emulated/10", "Music")},
+		{"android", "", filepath.Join("/sdcard", "Music")},
+		{"ios", "/sdcard", "/home/documents"},
+	} {
+		env["EXTERNAL_STORAGE"] = c.storage
+		if got, err := phoneMusicDirOn(c.goos, getenv, path); got != c.want || err != nil {
+			t.Errorf("%s with %q: %q, %v; want %q", c.goos, c.storage, got, err, c.want)
+		}
 	}
 }

@@ -182,7 +182,9 @@ func (s *shell) miniPanelButtons(c *ui.Context) {
 			s.toggleMini(c, key)
 		}
 	}
-	ui.Row(c).Shrink(0).Children(func() {
+	// Keyed: the track's source and time come before the buttons once a
+	// track shows, and a press as it shows stays on its button.
+	ui.Row(c.Key("mini-panel-buttons")).Shrink(0).Children(func() {
 		button(settings.MiniQueue, "queue", locales.PlayerQueue())
 		button(settings.MiniLyrics, s.lyricsIcon(), s.lyricsTitle())
 		button(settings.MiniOutput, "speaker", locales.OutputDevice())

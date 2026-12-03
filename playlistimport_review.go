@@ -181,7 +181,7 @@ func (s *shell) importWhere(c *ui.Context, picked []app.ImportList) {
 		if iv.named != picked[0].Source {
 			iv.named, iv.name = picked[0].Source, picked[0].Name
 		}
-		ui.TextInput(c.Key("import-name"), &iv.name).Label(locales.RailName()).Width(360)
+		keyboard(ui.TextInput(c.Key("import-name"), &iv.name), fieldName).Label(locales.RailName()).Width(360)
 	case iv.where == importToMix && len(mixes) > 0:
 		titles := importMixTitles(mixes)
 		if !containsString(titles, iv.mix) {
@@ -353,7 +353,7 @@ func (s *shell) importReplaceDialog(c *ui.Context) {
 		return
 	}
 	s.dialog(c, &rp.open, dialogOptions{key: "import-replace", title: locales.PlaylistImportReplaceTitle(rp.title), width: 560}, func() {
-		in := ui.TextInput(c.Key("import-replace-query"), &rp.query).AutoFocus().Label(locales.RailSearch()).Width(480)
+		in := keyboard(ui.TextInput(c.Key("import-replace-query"), &rp.query), fieldFind).AutoFocus().Label(locales.RailSearch()).Width(480)
 		if in.Submitted() && strings.TrimSpace(rp.query) != "" {
 			s.searchImportReplace()
 		}

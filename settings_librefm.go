@@ -76,7 +76,7 @@ func (s *shell) librefmConnect(c *ui.Context) {
 	server := ""
 	if f.other {
 		s.row(c, locales.LibrefmSettingsAddress(), "", func() {
-			ui.TextInput(c.Key(librefmAddressKey), &addr.text).Placeholder("https://gnufm.example.com").Width(260).Label(locales.LibrefmSettingsAddress())
+			keyboard(ui.TextInput(c.Key(librefmAddressKey), &addr.text), fieldURL).Placeholder("https://gnufm.example.com").Width(260).Label(locales.LibrefmSettingsAddress())
 		})
 		if plainHTTP(addr.text) {
 			s.librefmWarning(c)
@@ -89,10 +89,10 @@ func (s *shell) librefmConnect(c *ui.Context) {
 	key, secret := s.librefmDraft(librefmKeyKey), s.librefmDraft(librefmSecretKey)
 	if f.own {
 		s.row(c, locales.AccountSettingsAPIKey(), "", func() {
-			ui.TextInput(c.Key(librefmKeyKey), &key.text).Placeholder(locales.AccountSettingsCharsPlaceholder()).Width(260).Label(locales.AccountSettingsAPIKey())
+			keyboard(ui.TextInput(c.Key(librefmKeyKey), &key.text), fieldCode).Placeholder(locales.AccountSettingsCharsPlaceholder()).Width(260).Label(locales.AccountSettingsAPIKey())
 		})
 		s.row(c, locales.AccountSettingsSharedSecret(), "", func() {
-			ui.TextInput(c.Key(librefmSecretKey), &secret.text).Password().Placeholder(locales.AccountSettingsCharsPlaceholder()).Width(260).Label(locales.AccountSettingsSharedSecret())
+			keyboard(ui.TextInput(c.Key(librefmSecretKey), &secret.text), fieldCode).Password().Placeholder(locales.AccountSettingsCharsPlaceholder()).Width(260).Label(locales.AccountSettingsSharedSecret())
 		})
 	}
 	name := librefmFormName(server)

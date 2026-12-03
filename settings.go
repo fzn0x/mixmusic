@@ -228,6 +228,9 @@ func (s *shell) settingInput(c *ui.Context, key, saved string, commit func(strin
 		s.drafts[key] = d
 	}
 	in := ui.TextInput(c.Key(key), &d.text)
+	if kind, ok := settingKeyboards[key]; ok {
+		keyboard(in, kind)
+	}
 	focused := in.Focused()
 	switch {
 	case in.Submitted() || (d.focused && !focused):

@@ -524,7 +524,7 @@ func (s *shell) moveDialog(c *ui.Context) {
 	s.dialog(c, &mv.open, dialogOptions{key: "move-album", title: locales.LocalTagsMoveTitle(), width: 520, alert: mv.saving}, func() {
 		ui.Text(c, locales.LocalTagsMoveAbout(mv.track.Title)).
 			FontSize(k.bodySize()).TextColor(k.muted)
-		in = ui.TextInput(c.Key("move-album-find"), &mv.query).AutoFocus().Label(locales.LocalTagsAlbum()).
+		in = keyboard(ui.TextInput(c.Key("move-album-find"), &mv.query), fieldFind).AutoFocus().Label(locales.LocalTagsAlbum()).
 			Placeholder(k.sentence(locales.LocalTagsFindAlbum())).Width(400)
 		found := s.moveFound(mv)
 		ui.Column(c).Gap(4).Children(func() {

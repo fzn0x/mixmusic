@@ -238,7 +238,7 @@ func (s *shell) importStart(c *ui.Context) {
 	if s.button(c, "import-choose", locales.PlaylistImportChoose(), true).Clicked() {
 		s.chooseImportFiles()
 	}
-	ui.TextArea(c.Key("import-paste"), &iv.pasted).Placeholder(locales.PlaylistImportPastePlaceholder()).Height(160).MaxWidth(720).
+	keyboard(ui.TextArea(c.Key("import-paste"), &iv.pasted), fieldURL).Placeholder(locales.PlaylistImportPastePlaceholder()).Height(160).MaxWidth(720).
 		Label(locales.PlaylistImportPasteLabel())
 	if s.button(c, "import-paste-go", locales.PlaylistImportPasteButton(), false).Disabled(strings.TrimSpace(iv.pasted) == "").Clicked() {
 		s.importText(iv.pasted)

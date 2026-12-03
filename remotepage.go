@@ -73,7 +73,7 @@ func (s *shell) remoteCodeEntry(c *ui.Context, id, name string) {
 	v := &s.remote
 	var pair bool
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		in := ui.TextInput(c.Key("remote-code"), &v.code).Width(160).Label(locales.RemotePageCode()).Placeholder("000 000").AutoFocus()
+		in := keyboard(ui.TextInput(c.Key("remote-code"), &v.code), fieldDigits).Width(160).Label(locales.RemotePageCode()).Placeholder("000 000").AutoFocus()
 		pair = in.Submitted()
 		_, ok := remote.CodeValue(v.code)
 		if s.button(c, "remote-code-pair", locales.RemotePagePair(), true).Disabled(!ok).Clicked() {

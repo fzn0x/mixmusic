@@ -107,8 +107,8 @@ func (s *shell) joinAtAddress(c *ui.Context) {
 	ui.Text(c, locales.RoomReachAddressIntro()).
 		FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640)
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.TextInput(c.Key("room-at-addr"), &v.addr).Width(220).Label(locales.RoomReachAddressLabel()).Placeholder("203.0.113.7:41234")
-		in := ui.TextInput(c.Key("room-at-code"), &v.addrCode).Width(120).Label(locales.RoomReachCodeLabel()).Placeholder("ABC 123")
+		keyboard(ui.TextInput(c.Key("room-at-addr"), &v.addr), fieldURL).Width(220).Label(locales.RoomReachAddressLabel()).Placeholder("203.0.113.7:41234")
+		in := keyboard(ui.TextInput(c.Key("room-at-code"), &v.addrCode), fieldLetters).Width(120).Label(locales.RoomReachCodeLabel()).Placeholder("ABC 123")
 		_, codeOK := room.ParseCode(v.addrCode)
 		_, addrOK := room.InviteAddr(v.addr, 0)
 		knock := in.Submitted()

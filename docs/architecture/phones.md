@@ -245,6 +245,20 @@ bar or side panel:
   one, as no test can read what a phone's keyboard shows; Android's
   `dumpsys input_method` shows a focused field's `inputType` and
   `imeOptions` on a device.
+- A keyboard attached to an iPad or an Android tablet, or a phone, runs
+  MixMusic's shortcuts (#898). On an iPad, Mod is Command, as MyGo's
+  `ui.Cmd` is on iOS, and the shortcuts read as macOS writes them (⌘K,
+  `macKeys`); Refresh is ⇧⌘R there, as iPads' keyboards have no F5. The
+  keys of shortcuts show once a keyboard is attached (`hardkeys.go`): the
+  palette's button shows them, rather than an icon, its rows show each
+  command's, and Settings shows Shortcuts. MyGo tells no keyboard apart
+  from the on-screen one, so MixMusic takes the first key only a keyboard
+  sends, as Tab, the arrows or a function key, or Control, Alt or Command
+  held, as a shortcut's: on-screen keyboards type text, and send Return,
+  Backspace and Shift for a capital, and Android's back sends Escape, then
+  Back. The window observes each key as it comes (`ObserveInput`), as a
+  key let go before the next frame is never seen held, and each frame
+  reads the keys held, for those that come while nothing has the focus.
 
 The router shows its pages as the system's stack (`Router.SystemStack`):
 under UIKit's navigation bar on iOS, with its swipe back from the left

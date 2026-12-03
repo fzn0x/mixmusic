@@ -302,17 +302,24 @@ func parseShortcut(s string) (ui.Modifiers, ui.Key, bool) {
 	return mods, key, true
 }
 
-// shortcutLabel writes a shortcut as the system does: ⌘K on macOS, Ctrl+K
-// elsewhere.
-func shortcutLabel(s string) string {
+// shortcutLabel writes a shortcut as the system does: ⌘K on macOS and on
+// an iPad, Ctrl+K elsewhere.
+func shortcutLabel(s string) string { return shortcutLabelOn(runtime.GOOS, s) }
+
+// shortcutLabelOn is shortcutLabel on goos.
+func shortcutLabelOn(goos, s string) string {
 	if s == "" {
 		return ""
 	}
-	if runtime.GOOS == "darwin" {
+	if macKeys(goos) {
 		return macKeyLabels.Replace(s)
 	}
 	return arrowLabels.Replace(strings.ReplaceAll(s, "Mod+", "Ctrl+"))
 }
+
+// macKeys tells whether goos's keyboards have Apple's keys, where Mod is
+// Command, as MyGo's ui.Cmd is: macOS's, and iOS's on an iPad (#898).
+func macKeys(goos string) bool { return goos == "darwin" || goos == "ios" }
 
 // arrowLabels write the arrows of shortcuts as arrows, and macKeyLabels
 // the modifiers too, as macOS does. Shortcuts' labels show in every frame
@@ -445,7 +452,9 @@ func (s *shell) palette(c *ui.Context) {
 					row.Children(func() {
 						ui.Text(c, cmd.group).FontSize(k.captionSize()).TextColor(ink.Alpha(0.6)).Width(72).Shrink(0).SingleLine()
 						ui.Text(c, cmd.title).FontSize(k.bodySize()).TextColor(ink).SingleLine().Grow(1).MinWidth(0)
-						ui.Text(c, shortcutLabel(s.shortcutOf(cmd))).FontSize(k.captionSize()).TextColor(ink.Alpha(0.7))
+						if s.showsKeys() {
+							ui.Text(c, shortcutLabel(s.shortcutOf(cmd))).FontSize(k.captionSize()).TextColor(ink.Alpha(0.7))
+						}
 					})
 				}
 				s.paletteMoved = false

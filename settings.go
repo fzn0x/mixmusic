@@ -16,12 +16,13 @@ import (
 var settingsTabs = []string{"appearance", "playback", "accounts", "plugins", "desktop", "shortcuts", "about"}
 
 // shownSettingsTabs are the sections of settingsTabs the settings show: on a
-// phone, all but On the desktop, whose rows belong to computers (#893).
-func shownSettingsTabs() []string {
+// phone, all but On the desktop, whose rows belong to computers (#893),
+// and Shortcuts until a keyboard is attached, which keys tells (#898).
+func shownSettingsTabs(keys bool) []string {
 	if !onPhone {
 		return settingsTabs
 	}
-	return slices.DeleteFunc(slices.Clone(settingsTabs), func(t string) bool { return t == "desktop" })
+	return slices.DeleteFunc(slices.Clone(settingsTabs), func(t string) bool { return t == "desktop" || t == "shortcuts" && !keys })
 }
 
 // settingsTabName names a section of settingsTabs, in the language shown.
@@ -56,7 +57,7 @@ func (s *shell) settingsPage(c *ui.Context, tab, q string) {
 	if current && q != f.route {
 		f.query, f.route, f.typedAt = q, q, c.Now()
 	}
-	tabs := shownSettingsTabs()
+	tabs := shownSettingsTabs(s.showsKeys())
 	selected := max(slices.Index(tabs, tab), 0)
 	s.pageScroll(c, func() {
 		f.begin(q, current)

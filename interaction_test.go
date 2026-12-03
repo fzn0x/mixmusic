@@ -1443,11 +1443,21 @@ func TestSettingsKeep(t *testing.T) {
 	}
 }
 
-// TestShortcutLabel writes shortcuts as the system does.
+// TestShortcutLabel writes shortcuts as the system does: as macOS does on
+// an iPad too (#898), and as Windows does on Android.
 func TestShortcutLabel(t *testing.T) {
-	want := map[string]string{"Mod+Shift+ArrowLeft": "Ctrl+Shift+←", "Alt+1": "Alt+1", "Space": "Space", "": ""}
+	ctrl := map[string]string{"Mod+Shift+ArrowLeft": "Ctrl+Shift+←", "Alt+1": "Alt+1", "Space": "Space", "": ""}
+	apple := map[string]string{"Mod+Shift+ArrowLeft": "⌘⇧←", "Alt+1": "⌥1", "Space": "Space", "": ""}
+	for goos, want := range map[string]map[string]string{"windows": ctrl, "linux": ctrl, "android": ctrl, "darwin": apple, "ios": apple} {
+		for in, w := range want {
+			if got := shortcutLabelOn(goos, in); got != w {
+				t.Errorf("on %s, shortcutLabel(%q) = %q, not %q", goos, in, got, w)
+			}
+		}
+	}
+	want := ctrl
 	if runtime.GOOS == "darwin" {
-		want = map[string]string{"Mod+Shift+ArrowLeft": "⌘⇧←", "Alt+1": "⌥1", "Space": "Space", "": ""}
+		want = apple
 	}
 	for in, w := range want {
 		if got := shortcutLabel(in); got != w {

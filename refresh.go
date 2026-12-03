@@ -10,12 +10,13 @@ import (
 )
 
 // refreshKeys are the keys of Refresh this page: F5, but ⇧⌘R on macOS,
-// where F5 takes Fn on most keyboards. Mod+R stays Repeat's.
+// where F5 takes Fn on most keyboards, and on an iPad, whose keyboards
+// have no F5 (#898). Mod+R stays Repeat's.
 var refreshKeys = refreshKeysOn(runtime.GOOS)
 
 // refreshKeysOn are refreshKeys on goos.
 func refreshKeysOn(goos string) string {
-	if goos == "darwin" {
+	if macKeys(goos) {
 		return "Mod+Shift+R"
 	}
 	return "F5"

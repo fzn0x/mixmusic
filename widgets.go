@@ -678,11 +678,12 @@ func (s *shell) emptyLine(c *ui.Context, text string) {
 }
 
 // paneWidth is the width of the main pane: the window's, but the rail's
-// and the side panel's, which the phone's layout has none of.
+// and the side panel's, which the phone's layout and two panes have none
+// of.
 func (s *shell) paneWidth(c *ui.Context) float32 {
 	w, _ := c.Size()
 	w -= s.railWidth()
-	if s.panel != "" && !s.phone.on {
+	if s.sidePanelShown() {
 		w -= s.panelWidth(c)
 		if s.lk.floating {
 			w -= floatMargin

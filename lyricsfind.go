@@ -279,7 +279,8 @@ func (s *shell) lyricsFindButton(c *ui.Context, where string, size float32) {
 
 // findInLyrics is the palette's Find in the lyrics: it focuses the box of
 // the now playing page, there, and else opens the lyrics panel with its
-// box. The full-screen lyrics, which have none, close.
+// box, or, where the lyrics are the now playing sheet's, the sheet at
+// them. The full-screen lyrics, which have none, close.
 func (s *shell) findInLyrics() {
 	cur, ok := s.st.Current()
 	switch {
@@ -292,10 +293,17 @@ func (s *shell) findInLyrics() {
 	}
 	s.stage.open = false
 	where := "page"
-	if s.router.Path() != "/now-playing" {
+	switch {
+	case s.router.Path() == "/now-playing":
+	case s.sheetPanels():
+		where = "sheet"
+		if !s.panelOpen(panelLyrics) {
+			s.toggleSheetPage(panelLyrics)
+		}
+	default:
 		where = "panel"
-		if s.panel != "lyrics" {
-			s.showPanel("lyrics")
+		if s.panel != panelLyrics {
+			s.showPanel(panelLyrics)
 		}
 	}
 	f := s.lyricsFindOf(where)

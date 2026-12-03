@@ -85,6 +85,13 @@ check for `darwin` or `linux` never takes a phone. `app.OnPhone()`
 tablet, for the windows to leave out what belongs to computers; tests set
 `onPhone` to try what phones show.
 
+Nothing says a message as Go starts, in a package's variables or its
+`init`: the message's language asks MyGo's `App`, which on a phone then
+makes its backend before the host has started Go, without the host, and
+the app never opens. An error kept in a variable takes the message's
+function, as `wordedLater` does. `TestNoMessageAsGoStarts` (`locales`)
+reads the sources for it, as the desktops' tests can't tell.
+
 On a phone, MixMusic starts without what belongs to computers (#885):
 
 - `App.Start` adds no tray, nor asks to play on in it, attaches no

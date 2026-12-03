@@ -62,8 +62,9 @@ type UpdateStatus struct {
 	// a release that replaces it: "installer", "portable", "app",
 	// "archive", "deb", "rpm", "pacman" (the AUR's mixmusic-bin, which
 	// pacman updates, and no download replaces), "appimage", "flatpak",
-	// "flathub" (Flathub's, which the software center updates) or
-	// "development".
+	// "flathub" (Flathub's, which the software center updates), "android"
+	// (the release's APK, which the user installs over it), "ios" (built
+	// from the source, which nothing replaces) or "development".
 	Kind string `json:"kind"`
 	// AutomaticChecks looks for a new version at start and every few
 	// hours.
@@ -99,7 +100,7 @@ func (a *App) updateStatus() UpdateStatus {
 // every few hours, when the computer wakes up after a check is due, and
 // when the user turns checks on. Development builds never look.
 func (a *App) watchUpdates() {
-	if installKind() == "development" {
+	if kind := installKind(); kind == "development" || kind == "ios" {
 		return
 	}
 	mygo.Power.OnResume(func() {
@@ -475,6 +476,11 @@ func releaseFile(kind, version, arch string) string {
 		return fmt.Sprintf("mixmusic-%s-linux-%s.AppImage", version, arch)
 	case "flatpak":
 		return fmt.Sprintf("mixmusic-%s-linux-%s.flatpak", version, arch)
+	case "android":
+		// The release has an APK for Arm phones and tablets alone (#894).
+		if arch == "arm64" {
+			return fmt.Sprintf("mixmusic-%s-android-arm64.apk", version)
+		}
 	}
 	return ""
 }
@@ -512,6 +518,14 @@ func kindOf(goos, dir string, appImage bool, exists func(string) bool) string {
 		return "portable"
 	case "darwin":
 		return "app"
+	case "android":
+		// MyGo's updater does nothing on phones: the release's APK
+		// installs over this copy, as the user downloads it (#906).
+		return "android"
+	case "ios":
+		// The release has nothing for iPhone and iPad, which their users
+		// build from the source: nothing tells of it there.
+		return "ios"
 	}
 	switch {
 	case exists(flathubMarker):

@@ -34,12 +34,12 @@ func (s *shell) view(c *ui.Context) {
 	s.followLink()
 	s.toasts(c)
 	s.fileToast(c)
-	s.noteKeyboard(c)
 	s.runShortcuts(c)
 	s.zoomInKey()
 	s.followOnTop()
 	k := &s.lk
 	root := ui.Column(c).Fill().Background(k.bg).TextColor(k.text).Font(k.body).DrawOver(s.notePixels)
+	s.noteKeyboard(c, root)
 	s.ground(c, root)
 	root.Children(func() {
 		if s.phone.on {

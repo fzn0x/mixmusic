@@ -4,9 +4,15 @@ package main
 // keyboard is attached, as an iPad's or an Android tablet's, and not over
 // a screen that only fingers touch. MyGo tells no keyboard apart from the
 // system's on-screen one, so MixMusic takes the first key only a keyboard
-// sends (keyboardKeys), or a modifier held. On-screen keyboards type their
-// text, and send Return and Backspace; Android's back sends Escape, then
-// Back. Computers always show the keys.
+// sends (keyboardKeys), or Control, Alt or Command held, as a shortcut's.
+// On-screen keyboards type their text, and send Return and Backspace, and
+// Shift for a capital; Android's back sends Escape, then Back. Computers
+// always show the keys.
+//
+// The window observes each key as it comes (noteKeyEvent), which a key
+// pressed and let go between two frames can't escape, while the focus is
+// in it, as on a page; and each frame reads the keys held, for the keys
+// that come while nothing has the focus.
 
 import "github.com/egoist/mygo/ui"
 
@@ -18,14 +24,18 @@ var keyboardKeys = map[ui.Key]bool{
 	ui.KeyF6: true, ui.KeyF7: true, ui.KeyF8: true, ui.KeyF9: true, ui.KeyF10: true, ui.KeyF11: true, ui.KeyF12: true,
 }
 
+// shortcutMods are the modifiers that only a keyboard holds.
+const shortcutMods = ui.Ctrl | ui.Alt | ui.Super
+
 // noteKeyboard notes a keyboard attached to a phone or a tablet, from the
-// keys held in the window: then the window shows the keys of shortcuts
-// (showsKeys), until MixMusic quits.
-func (s *shell) noteKeyboard(c *ui.Context) {
+// keys held in the window, and has root observe those that come: then the
+// window shows the keys of shortcuts (showsKeys), until MixMusic quits.
+func (s *shell) noteKeyboard(c *ui.Context, root ui.Element) {
 	if !onPhone || s.keyboardSeen {
 		return
 	}
-	if c.Modifiers()&(ui.Ctrl|ui.Alt|ui.Super|ui.Shift) != 0 {
+	root.ObserveInput(s.noteKeyEvent)
+	if c.Modifiers()&shortcutMods != 0 {
 		s.keyboardSeen = true
 		return
 	}
@@ -34,6 +44,16 @@ func (s *shell) noteKeyboard(c *ui.Context) {
 			s.keyboardSeen = true
 			return
 		}
+	}
+}
+
+// noteKeyEvent notes a keyboard from a key that comes to the window.
+func (s *shell) noteKeyEvent(ev ui.InputEvent) {
+	if ev.Kind != ui.InputKeyDown && ev.Kind != ui.InputKeyUp {
+		return
+	}
+	if keyboardKeys[ev.Key] || ev.Mods&shortcutMods != 0 {
+		s.keyboardSeen = true
 	}
 }
 

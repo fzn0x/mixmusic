@@ -120,8 +120,10 @@ export default defineConfig({
       "FOREGROUND_SERVICE",
       "FOREGROUND_SERVICE_MEDIA_PLAYBACK",
       "WAKE_LOCK",
-      // The songs on the phone.
+      // The songs on the phone (#902): READ_MEDIA_AUDIO from Android 13,
+      // READ_EXTERNAL_STORAGE on 8 to 12, which later ones ignore.
       "READ_MEDIA_AUDIO",
+      "READ_EXTERNAL_STORAGE",
       // Finding MixMusic on computers, and speakers, with multicast DNS.
       "CHANGE_WIFI_MULTICAST_STATE",
     ],

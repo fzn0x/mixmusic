@@ -246,8 +246,10 @@ func TestRefreshYieldsKeys(t *testing.T) {
 	if keys := s.shortcutOf(command{id: "view.refresh", shortcut: refreshKeys}); keys != "" {
 		t.Errorf("Refresh this page keeps %q", keys)
 	}
-	if refreshKeysOn("darwin") != "Mod+Shift+R" || refreshKeysOn("windows") != "F5" || refreshKeysOn("linux") != "F5" {
-		t.Errorf("Refresh's keys: macOS %q, Windows %q", refreshKeysOn("darwin"), refreshKeysOn("windows"))
+	for goos, want := range map[string]string{"darwin": "Mod+Shift+R", "ios": "Mod+Shift+R", "windows": "F5", "linux": "F5", "android": "F5"} {
+		if got := refreshKeysOn(goos); got != want {
+			t.Errorf("Refresh's keys on %s: %q, want %q", goos, got, want)
+		}
 	}
 }
 

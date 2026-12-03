@@ -31,6 +31,7 @@ func (a *App) openDownloads(folder string) {
 		Hides: a.hidesExplicit}
 	a.downloads = downloads.Open(folder, o)
 	a.proxy.Kept = a.downloads
+	keepOutOfBackup(folder)
 }
 
 // hidesExplicit reports whether the settings hide t, an explicit song or

@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "最高",
   "playbackQualityDesc": "データセーバーでは、YouTube Musicの小さいファイルをストリーミングします。",
   "playbackQualitySaver": "データセーバー",
+  "playbackSaverOnMobile": "モバイルデータ通信でデータセーバーを使用",
+  "playbackSaverOnMobileDesc": "モバイルデータ通信または従量制課金のWi-Fiでは、「音質」の設定にかかわらず、曲とミュージックビデオをデータセーバーの低い品質でストリーミングします。",
   "playbackSignInAgain": "再度サインイン",
   "playbackSignInAgainBody": "MixMusicがSpotifyを自分で再生する機能の追加前にサインインしたため、現在のサインインでは利用できません。もう一度サインインするまで、Spotifyの曲はYouTube Musicから再生されます。",
   "playbackSignInAgainTitle": "Spotifyに再度サインイン",

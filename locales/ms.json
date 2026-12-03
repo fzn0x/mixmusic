@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "terbaik",
   "playbackQualityDesc": "Penjimat data menstrim fail YouTube Music yang lebih kecil.",
   "playbackQualitySaver": "penjimat data",
+  "playbackSaverOnMobile": "Penjimat data pada data mudah alih",
+  "playbackSaverOnMobileDesc": "Pada data mudah alih atau Wi-Fi bermeter, lagu dan video muzik distrim pada kualiti penjimat data yang lebih kecil, walau apa pun tetapan Kualiti.",
   "playbackSignInAgain": "log masuk semula",
   "playbackSignInAgainBody": "Anda log masuk sebelum MixMusic boleh memainkan Spotify sendiri, yang belum dibenarkan oleh log masuk anda. Sehingga anda log masuk semula, lagu Spotify dimainkan daripada YouTube Music.",
   "playbackSignInAgainTitle": "Log masuk ke Spotify semula",

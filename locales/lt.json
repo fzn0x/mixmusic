@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "geriausia",
   "playbackQualityDesc": "Duomenų taupymas transliuoja mažesnius YouTube Music failus.",
   "playbackQualitySaver": "duomenų taupymas",
+  "playbackSaverOnMobile": "Duomenų taupymas naudojant mobiliojo ryšio duomenis",
+  "playbackSaverOnMobileDesc": "Naudojant mobiliojo ryšio duomenis arba riboto srauto Wi-Fi, dainos ir muzikiniai klipai transliuojami mažesne duomenų taupymo kokybe, nepaisant nustatymo „Kokybė“.",
   "playbackSignInAgain": "prisijungti iš naujo",
   "playbackSignInAgainBody": "Prisijungėte prieš MixMusic pradedant pati groti Spotify, o jūsų prisijungimas to dar neleidžia. Kol neprisijungsite iš naujo, Spotify takeliai groja iš YouTube Music.",
   "playbackSignInAgainTitle": "Prisijunkite prie Spotify iš naujo",

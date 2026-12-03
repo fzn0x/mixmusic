@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "najlepsza",
   "playbackQualityDesc": "Oszczędzanie danych strumieniuje mniejsze pliki z YouTube Music.",
   "playbackQualitySaver": "oszczędzanie danych",
+  "playbackSaverOnMobile": "Oszczędzanie danych przy danych mobilnych",
+  "playbackSaverOnMobileDesc": "Przy danych mobilnych lub Wi-Fi z limitem utwory i teledyski są strumieniowane w mniejszej jakości oszczędzania danych, niezależnie od ustawienia „Jakość”.",
   "playbackSignInAgain": "zaloguj się ponownie",
   "playbackSignInAgainBody": "Zalogowano się, zanim MixMusic zaczął sam odtwarzać Spotify, na co twoje logowanie jeszcze nie pozwala. Dopóki nie zalogujesz się ponownie, utwory Spotify odtwarzają się z YouTube Music.",
   "playbackSignInAgainTitle": "Zaloguj się w Spotify ponownie",

@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "լավագույն",
   "playbackQualityDesc": "Տվյալների խնայումը հոսքով փոխանցում է YouTube Music-ի ավելի փոքր ֆայլեր։",
   "playbackQualitySaver": "տվյալների խնայում",
+  "playbackSaverOnMobile": "Տվյալների խնայում բջջային ինտերնետում",
+  "playbackSaverOnMobileDesc": "Բջջային ինտերնետում կամ սահմանափակ Wi-Fi-ում երգերն ու տեսահոլովակները հոսքով փոխանցվում են տվյալների խնայման ավելի ցածր որակով՝ անկախ «Որակ» կարգավորումից։",
   "playbackSignInAgain": "կրկին մուտք գործել",
   "playbackSignInAgainBody": "Դուք մուտք եք գործել նախքան MixMusic-ը կսկսեր ինքը նվագարկել Spotify-ը, ինչը Ձեր մուտքը դեռ թույլ չի տալիս։ Մինչև կրկին մուտք գործեք, Spotify-ի երգերը կնվագարկվեն YouTube Music-ից։",
   "playbackSignInAgainTitle": "Կրկին մուտք գործեք Spotify",

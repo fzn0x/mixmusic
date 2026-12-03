@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "paras",
   "playbackQualityDesc": "Datansäästö suoratoistaa YouTube Musicin pienempiä tiedostoja.",
   "playbackQualitySaver": "datansäästö",
+  "playbackSaverOnMobile": "Datansäästö mobiilidatalla",
+  "playbackSaverOnMobileDesc": "Mobiilidatalla tai mitatulla Wi-Fi-yhteydellä kappaleet ja musiikkivideot suoratoistetaan datansäästön pienemmällä laadulla, sanoipa Laatu mitä tahansa.",
   "playbackSignInAgain": "kirjaudu uudelleen",
   "playbackSignInAgainBody": "Kirjauduit ennen kuin MixMusic toisti Spotifyta itse, mitä kirjautumisesi ei vielä salli. Kunnes kirjaudut uudelleen, Spotify-kappaleet soivat YouTube Musicista.",
   "playbackSignInAgainTitle": "Kirjaudu Spotifyyn uudelleen",

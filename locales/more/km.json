@@ -2216,6 +2216,8 @@
   "playbackQualityBest": "ល្អបំផុត",
   "playbackQualityDesc": "កម្មវិធីសន្សំទិន្នន័យ ផ្សាយឯកសារតូចជាងរបស់ YouTube Music។",
   "playbackQualitySaver": "កម្មវិធីសន្សំទិន្នន័យ",
+  "playbackSaverOnMobile": "កម្មវិធីសន្សំទិន្នន័យនៅលើទិន្នន័យចល័ត",
+  "playbackSaverOnMobileDesc": "នៅលើទិន្នន័យចល័ត ឬ Wi-Fi ដែលកំណត់ទិន្នន័យ ចម្រៀង និងវីដេអូចម្រៀងត្រូវបានផ្សាយក្នុងគុណភាពទាបជាងរបស់កម្មវិធីសន្សំទិន្នន័យ ទោះបី គុណភាព កំណត់យ៉ាងណាក៏ដោយ។",
   "playbackSignInAgain": "ចូលម្ដងទៀត",
   "playbackSignInAgainBody": "អ្នកបានចូលមុនពេល MixMusic ចាក់ Spotify ដោយខ្លួនឯង ដែលការចូលរបស់អ្នកមិនទាន់អនុញ្ញាតនៅឡើយ។ រហូតដល់អ្នកចូលម្ដងទៀត បទ Spotify ចាក់ពី YouTube Music។",
   "playbackSignInAgainTitle": "ចូល Spotify ម្ដងទៀត",

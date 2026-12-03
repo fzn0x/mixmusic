@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "máxima",
   "playbackQualityDesc": "El ahorro de datos transmite archivos más pequeños de YouTube Music.",
   "playbackQualitySaver": "ahorro de datos",
+  "playbackSaverOnMobile": "Ahorro de datos con datos móviles",
+  "playbackSaverOnMobileDesc": "Con datos móviles o una red Wi-Fi de uso medido, las canciones y los videoclips se transmiten con la calidad más baja del ahorro de datos, diga lo que diga Calidad.",
   "playbackSignInAgain": "iniciar sesión de nuevo",
   "playbackSignInAgainBody": "Iniciaste sesión antes de que MixMusic reprodujera Spotify por sí mismo, algo que tu inicio de sesión aún no permite. Hasta que vuelvas a iniciar sesión, las pistas de Spotify se reproducen desde YouTube Music.",
   "playbackSignInAgainTitle": "Iniciar sesión de nuevo en Spotify",

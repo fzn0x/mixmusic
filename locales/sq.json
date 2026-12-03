@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "më e mira",
   "playbackQualityDesc": "Kursimi i të dhënave transmeton skedarë më të vegjël të YouTube Music.",
   "playbackQualitySaver": "kursim të dhënash",
+  "playbackSaverOnMobile": "Kursim të dhënash në të dhënat celulare",
+  "playbackSaverOnMobileDesc": "Në të dhënat celulare ose në një Wi-Fi me të dhëna të kufizuara, këngët dhe klipet muzikore transmetohen me cilësinë më të ulët të kursimit të të dhënave, pavarësisht nga “Cilësia”.",
   "playbackSignInAgain": "hyni sërish",
   "playbackSignInAgainBody": "Keni hyrë para se MixMusic të luante vetë Spotify, gjë që hyrja juaj nuk e lejon ende. Derisa të hyni sërish, këngët e Spotify luhen nga YouTube Music.",
   "playbackSignInAgainTitle": "Hyni sërish në Spotify",

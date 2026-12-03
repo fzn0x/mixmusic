@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "maximă",
   "playbackQualityDesc": "Economizorul de date transmite fișiere mai mici din YouTube Music.",
   "playbackQualitySaver": "economizor de date",
+  "playbackSaverOnMobile": "Economizor de date pe datele mobile",
+  "playbackSaverOnMobileDesc": "Pe datele mobile sau pe o rețea Wi-Fi cu taxare, melodiile și videoclipurile muzicale se transmit la calitatea mai mică a economizorului de date, indiferent de setarea „Calitate”.",
   "playbackSignInAgain": "conectează-te din nou",
   "playbackSignInAgainBody": "Te-ai conectat înainte ca MixMusic să redea singur Spotify, lucru pe care conectarea ta încă nu îl permite. Până te conectezi din nou, piesele Spotify se redau din YouTube Music.",
   "playbackSignInAgainTitle": "Conectează-te din nou la Spotify",

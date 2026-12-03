@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "بهترین",
   "playbackQualityDesc": "«صرفه‌جویی در داده» فایل‌های کوچک‌تر YouTube Music را پخش می‌کند.",
   "playbackQualitySaver": "صرفه‌جویی در داده",
+  "playbackSaverOnMobile": "صرفه‌جویی در داده روی داده تلفن همراه",
+  "playbackSaverOnMobileDesc": "روی داده تلفن همراه یا Wi-Fi حجمی، آهنگ‌ها و موزیک‌ویدیوها با کیفیت پایین‌تر «صرفه‌جویی در داده» پخش می‌شوند، «کیفیت» هر چه باشد.",
   "playbackSignInAgain": "ورود دوباره",
   "playbackSignInAgainBody": "پیش از آنکه MixMusic بتواند خودش Spotify را پخش کند وارد شده‌اید و ورود شما هنوز اجازهٔ این کار را نمی‌دهد. تا وقتی دوباره وارد نشوید، آهنگ‌های Spotify از YouTube Music پخش می‌شوند.",
   "playbackSignInAgainTitle": "ورود دوباره به Spotify",

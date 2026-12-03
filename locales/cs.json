@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "nejlepší",
   "playbackQualityDesc": "Spořič dat streamuje menší soubory z YouTube Music.",
   "playbackQualitySaver": "spořič dat",
+  "playbackSaverOnMobile": "Spořič dat při mobilních datech",
+  "playbackSaverOnMobileDesc": "Při mobilních datech nebo v měřené síti Wi-Fi se skladby a hudební videa streamují v nižší kvalitě spořiče dat bez ohledu na nastavení Kvalita.",
   "playbackSignInAgain": "přihlásit se znovu",
   "playbackSignInAgainBody": "Přihlásili jste se dřív, než MixMusic začal Spotify přehrávat sám, což vaše přihlášení zatím nepovoluje. Dokud se nepřihlásíte znovu, skladby ze Spotify se přehrávají z YouTube Music.",
   "playbackSignInAgainTitle": "Přihlásit se ke Spotify znovu",

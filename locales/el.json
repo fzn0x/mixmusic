@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "καλύτερη",
   "playbackQualityDesc": "Η εξοικονόμηση δεδομένων μεταδίδει μικρότερα αρχεία του YouTube Music.",
   "playbackQualitySaver": "εξοικονόμηση δεδομένων",
+  "playbackSaverOnMobile": "Εξοικονόμηση δεδομένων με δεδομένα κινητής τηλεφωνίας",
+  "playbackSaverOnMobileDesc": "Με δεδομένα κινητής τηλεφωνίας ή δίκτυο Wi-Fi με μέτρηση δεδομένων, τα τραγούδια και τα μουσικά βίντεο μεταδίδονται στη χαμηλότερη ποιότητα της εξοικονόμησης δεδομένων, ό,τι κι αν λέει η Ποιότητα.",
   "playbackSignInAgain": "νέα σύνδεση",
   "playbackSignInAgainBody": "Συνδεθήκατε πριν παίξει το MixMusic το ίδιο το Spotify, κάτι που η σύνδεσή σας δεν επιτρέπει ακόμη. Μέχρι να συνδεθείτε ξανά, τα κομμάτια Spotify παίζουν από το YouTube Music.",
   "playbackSignInAgainTitle": "Νέα σύνδεση στο Spotify",

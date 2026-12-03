@@ -2216,6 +2216,8 @@
   "playbackQualityBest": "શ્રેષ્ઠ",
   "playbackQualityDesc": "ડેટા સેવર YouTube Music ની નાની ફાઇલો સ્ટ્રીમ કરે છે.",
   "playbackQualitySaver": "ડેટા સેવર",
+  "playbackSaverOnMobile": "મોબાઇલ ડેટા પર ડેટા સેવર",
+  "playbackSaverOnMobileDesc": "મોબાઇલ ડેટા અથવા મીટર કરેલા વાઇ-ફાઇ પર, \"ગુણવત્તા\" ગમે તે હોય, ગીતો અને મ્યુઝિક વીડિયો ડેટા સેવરની નાની ગુણવત્તામાં સ્ટ્રીમ થાય છે.",
   "playbackSignInAgain": "ફરી સાઇન ઇન કરો",
   "playbackSignInAgainBody": "MixMusic પોતે Spotify વગાડતું થયું તે પહેલાં તમે સાઇન ઇન કર્યું હતું, જેની તમારું સાઇન ઇન હજી મંજૂરી આપતું નથી. તમે ફરી સાઇન ઇન કરો ત્યાં સુધી, Spotify ગીતો YouTube Music માંથી વાગે છે.",
   "playbackSignInAgainTitle": "Spotify માં ફરી સાઇન ઇન કરો",

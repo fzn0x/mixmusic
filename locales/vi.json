@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "tốt nhất",
   "playbackQualityDesc": "Tiết kiệm dữ liệu sẽ phát các tệp nhỏ hơn của YouTube Music.",
   "playbackQualitySaver": "tiết kiệm dữ liệu",
+  "playbackSaverOnMobile": "Tiết kiệm dữ liệu khi dùng dữ liệu di động",
+  "playbackSaverOnMobileDesc": "Khi dùng dữ liệu di động hoặc Wi-Fi giới hạn dữ liệu, bài hát và video nhạc sẽ phát trực tuyến ở chất lượng thấp hơn của tiết kiệm dữ liệu, bất kể Chất lượng được đặt thế nào.",
   "playbackSignInAgain": "đăng nhập lại",
   "playbackSignInAgainBody": "Bạn đã đăng nhập trước khi MixMusic tự phát Spotify, điều mà lần đăng nhập của bạn chưa cho phép. Cho đến khi bạn đăng nhập lại, các bài hát Spotify sẽ phát từ YouTube Music.",
   "playbackSignInAgainTitle": "Đăng nhập lại vào Spotify",

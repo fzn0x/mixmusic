@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "საუკეთესო",
   "playbackQualityDesc": "მონაცემების დაზოგვა YouTube Music-ის უფრო მცირე ფაილებს სტრიმავს.",
   "playbackQualitySaver": "მონაცემების დაზოგვა",
+  "playbackSaverOnMobile": "მონაცემების დაზოგვა მობილურ ინტერნეტზე",
+  "playbackSaverOnMobileDesc": "მობილურ ინტერნეტზე ან ლიმიტირებულ Wi-Fi-ზე სიმღერები და მუსიკალური კლიპები მონაცემების დაზოგვის უფრო დაბალი ხარისხით სტრიმდება, მიუხედავად „ხარისხის“ პარამეტრისა.",
   "playbackSignInAgain": "ხელახლა შესვლა",
   "playbackSignInAgainBody": "თქვენ შეხვედით მანამდე, სანამ MixMusic Spotify-ს თავად დაუკრავდა, რასაც თქვენი შესვლა ჯერ არ უშვებს. სანამ ხელახლა არ შეხვალთ, Spotify-ის ტრეკები YouTube Music-იდან დაიკვრება.",
   "playbackSignInAgainTitle": "Spotify-ში ხელახლა შესვლა",

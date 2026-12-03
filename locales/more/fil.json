@@ -2216,6 +2216,8 @@
   "playbackQualityBest": "pinakamahusay",
   "playbackQualityDesc": "Nagsi-stream ang Data saver ng mas maliliit na file ng YouTube Music.",
   "playbackQualitySaver": "data saver",
+  "playbackSaverOnMobile": "Data saver sa mobile data",
+  "playbackSaverOnMobileDesc": "Sa mobile data, o sa metered na Wi-Fi, nagsi-stream ang mga kanta at music video sa mas mababang kalidad ng data saver, anuman ang nakatakda sa Kalidad.",
   "playbackSignInAgain": "mag-sign in ulit",
   "playbackSignInAgainBody": "Nag-sign in ka bago nag-play ng Spotify mismo ang MixMusic, na hindi pa pinapayagan ng sign-in mo. Hanggang mag-sign in ka ulit, magpe-play ang mga Spotify track mula sa YouTube Music.",
   "playbackSignInAgainTitle": "Mag-sign in ulit sa Spotify",

@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "maximale",
   "playbackQualityDesc": "Économie de données diffuse des fichiers YouTube Music plus petits.",
   "playbackQualitySaver": "économie de données",
+  "playbackSaverOnMobile": "Économie de données avec les données mobiles",
+  "playbackSaverOnMobileDesc": "Avec les données mobiles ou sur un Wi-Fi limité, les titres et les clips sont diffusés dans la qualité réduite d’Économie de données, quel que soit le réglage Qualité.",
   "playbackSignInAgain": "se reconnecter",
   "playbackSignInAgainBody": "Vous vous êtes connecté avant que MixMusic lise Spotify lui-même, ce que votre connexion n’autorise pas encore. Tant que vous ne vous reconnectez pas, les titres Spotify sont lus depuis YouTube Music.",
   "playbackSignInAgainTitle": "Se reconnecter à Spotify",

@@ -2216,6 +2216,8 @@
   "playbackQualityBest": "सबसे अच्छी",
   "playbackQualityDesc": "डेटा सेवर YouTube Music की छोटी फ़ाइलें स्ट्रीम करता है।",
   "playbackQualitySaver": "डेटा सेवर",
+  "playbackSaverOnMobile": "मोबाइल डेटा पर डेटा सेवर",
+  "playbackSaverOnMobileDesc": "मोबाइल डेटा या मीटर्ड वाई-फ़ाई पर, क्वालिटी में जो भी चुना हो, गाने और म्यूज़िक वीडियो डेटा सेवर की कम क्वालिटी में स्ट्रीम होते हैं।",
   "playbackSignInAgain": "फिर से साइन इन करें",
   "playbackSignInAgainBody": "आपने तब साइन इन किया था जब MixMusic खुद Spotify नहीं चलाता था, जिसकी आपका साइन इन अभी अनुमति नहीं देता। जब तक आप फिर से साइन इन नहीं करते, Spotify के गाने YouTube Music से चलते हैं।",
   "playbackSignInAgainTitle": "Spotify में फिर से साइन इन करें",

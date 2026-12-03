@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "labākā",
   "playbackQualityDesc": "Datu taupīšana straumē mazākus YouTube Music failus.",
   "playbackQualitySaver": "datu taupīšana",
+  "playbackSaverOnMobile": "Datu taupīšana mobilajos datos",
+  "playbackSaverOnMobileDesc": "Mobilajos datos vai mērītā Wi-Fi tīklā dziesmas un mūzikas video tiek straumēti datu taupīšanas mazākajā kvalitātē neatkarīgi no iestatījuma „Kvalitāte”.",
   "playbackSignInAgain": "pierakstīties vēlreiz",
   "playbackSignInAgainBody": "Tu pierakstījies, pirms MixMusic pats atskaņoja Spotify, ko tava pierakstīšanās vēl neatļauj. Līdz pierakstīsies vēlreiz, Spotify dziesmas skan no YouTube Music.",
   "playbackSignInAgainTitle": "Pierakstīties pakalpojumā Spotify vēlreiz",

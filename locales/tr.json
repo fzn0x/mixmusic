@@ -2217,6 +2217,8 @@
   "playbackQualityBest": "en iyi",
   "playbackQualityDesc": "Veri tasarrufu, YouTube Music'in daha küçük dosyalarını akıtır.",
   "playbackQualitySaver": "veri tasarrufu",
+  "playbackSaverOnMobile": "Mobil veride veri tasarrufu",
+  "playbackSaverOnMobileDesc": "Mobil veride veya tarifeli bir Wi-Fi'da şarkılar ve müzik videoları, Kalite ne olursa olsun veri tasarrufunun daha düşük kalitesinde akar.",
   "playbackSignInAgain": "yeniden oturum aç",
   "playbackSignInAgainBody": "MixMusic Spotify'ı kendisi çalmadan önce oturum açmıştınız; oturumunuz buna henüz izin vermiyor. Yeniden oturum açana kadar Spotify parçaları YouTube Music'ten çalar.",
   "playbackSignInAgainTitle": "Spotify'da yeniden oturum aç",

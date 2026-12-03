@@ -2216,6 +2216,8 @@
   "playbackQualityBest": "മികച്ചത്",
   "playbackQualityDesc": "ഡാറ്റ സേവർ YouTube Music-ന്റെ ചെറിയ ഫയലുകൾ സ്ട്രീം ചെയ്യുന്നു.",
   "playbackQualitySaver": "ഡാറ്റ സേവർ",
+  "playbackSaverOnMobile": "മൊബൈൽ ഡാറ്റയിൽ ഡാറ്റ സേവർ",
+  "playbackSaverOnMobileDesc": "മൊബൈൽ ഡാറ്റയിലോ മീറ്റേർഡ് വൈഫൈയിലോ, “നിലവാരം” എന്തായിരുന്നാലും, പാട്ടുകളും മ്യൂസിക് വീഡിയോകളും ഡാറ്റ സേവറിന്റെ കുറഞ്ഞ നിലവാരത്തിൽ സ്ട്രീം ചെയ്യും.",
   "playbackSignInAgain": "വീണ്ടും സൈൻ ഇൻ ചെയ്യുക",
   "playbackSignInAgainBody": "MixMusic സ്വയം Spotify പ്ലേ ചെയ്യുന്നതിന് മുമ്പാണ് നിങ്ങൾ സൈൻ ഇൻ ചെയ്തത്, നിങ്ങളുടെ സൈൻ ഇൻ ഇതുവരെ അത് അനുവദിക്കുന്നില്ല. നിങ്ങൾ വീണ്ടും സൈൻ ഇൻ ചെയ്യുന്നത് വരെ, Spotify പാട്ടുകൾ YouTube Music-ൽ നിന്ന് പ്ലേ ചെയ്യും.",
   "playbackSignInAgainTitle": "Spotify-ലേക്ക് വീണ്ടും സൈൻ ഇൻ ചെയ്യുക",

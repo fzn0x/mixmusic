@@ -2216,6 +2216,8 @@
   "playbackQualityBest": "အကောင်းဆုံး",
   "playbackQualityDesc": "ဒေတာချွေတာမုဒ်သည် YouTube Music ၏ ဖိုင်ငယ်များကို အွန်လိုင်းမှ ဖွင့်သည်။",
   "playbackQualitySaver": "ဒေတာချွေတာ",
+  "playbackSaverOnMobile": "မိုဘိုင်းဒေတာတွင် ဒေတာချွေတာ",
+  "playbackSaverOnMobileDesc": "မိုဘိုင်းဒေတာ သို့မဟုတ် ပမာဏကန့်သတ် Wi-Fi တွင် “အရည်အသွေး” မည်သို့ပင်ဖြစ်စေ သီချင်းများနှင့် သီချင်းဗီဒီယိုများကို ဒေတာချွေတာ၏ ပိုသေးသော အရည်အသွေးဖြင့် အွန်လိုင်းမှ ဖွင့်သည်။",
   "playbackSignInAgain": "ထပ်မံလက်မှတ်ထိုးဝင်ရန်",
   "playbackSignInAgainBody": "MixMusic က Spotify ကို ကိုယ်တိုင်မဖွင့်မီ သင်လက်မှတ်ထိုးဝင်ခဲ့ပြီး သင့်လက်မှတ်ထိုးဝင်မှုက ၎င်းကို မခွင့်ပြုသေးပါ။ ထပ်မံလက်မှတ်ထိုးဝင်သည်အထိ Spotify သီချင်းများကို YouTube Music မှ ဖွင့်သည်။",
   "playbackSignInAgainTitle": "Spotify သို့ ထပ်မံလက်မှတ်ထိုးဝင်ရန်",

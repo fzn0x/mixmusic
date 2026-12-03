@@ -2216,6 +2216,8 @@
   "playbackQualityBest": "সেরা",
   "playbackQualityDesc": "ডেটা সেভার YouTube Music-এর ছোট ফাইল স্ট্রিম করে।",
   "playbackQualitySaver": "ডেটা সেভার",
+  "playbackSaverOnMobile": "মোবাইল ডেটায় ডেটা সেভার",
+  "playbackSaverOnMobileDesc": "মোবাইল ডেটা বা মিটারড ওয়াই-ফাইয়ে, “মান” যা-ই থাকুক, গান ও মিউজিক ভিডিও ডেটা সেভারের ছোট মানে স্ট্রিম হয়।",
   "playbackSignInAgain": "আবার সাইন ইন করুন",
   "playbackSignInAgainBody": "MixMusic নিজে Spotify বাজানোর আগে আপনি সাইন ইন করেছিলেন, যা আপনার সাইন ইন এখনও অনুমতি দেয় না। আবার সাইন ইন না করা পর্যন্ত Spotify গান YouTube Music থেকে বাজবে।",
   "playbackSignInAgainTitle": "আবার Spotify-তে সাইন ইন করুন",

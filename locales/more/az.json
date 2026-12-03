@@ -2216,6 +2216,8 @@
   "playbackQualityBest": "ən yaxşı",
   "playbackQualityDesc": "Data qənaəti YouTube Music'in daha kiçik fayllarını yayımlayır.",
   "playbackQualitySaver": "data qənaəti",
+  "playbackSaverOnMobile": "Mobil datada data qənaəti",
+  "playbackSaverOnMobileDesc": "Mobil data və ya limitli Wi-Fi ilə mahnılar və musiqi videoları, Keyfiyyət ayarı nə olursa olsun, data qənaətinin daha kiçik keyfiyyətində yayımlanır.",
   "playbackSignInAgain": "yenidən daxil ol",
   "playbackSignInAgainBody": "MixMusic Spotify'ı özü oxumazdan əvvəl daxil olmusunuz, girişiniz buna hələ icazə vermir. Yenidən daxil olana qədər Spotify mahnıları YouTube Music'dən oxunur.",
   "playbackSignInAgainTitle": "Spotify'a yenidən daxil olun",

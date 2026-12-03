@@ -306,7 +306,9 @@ func TestSettingsFindNothingElse(t *testing.T) {
 		c.set(s)
 		for _, x := range paneTexts(t, s, settingsPath("", "zzzz")) {
 			switch {
-			case x == "settings", x == "Search the settings", x == "zzzz", x == "No setting matches “zzzz”.", slices.Contains(settingsTabs, x):
+			// The page's title, which the router announces, shows too.
+			case x == "settings", x == "Settings", x == "Search the settings", x == "zzzz", x == "No setting matches “zzzz”.",
+				slices.Contains(settingsTabs, x):
 			default:
 				t.Errorf("%s, a search that found nothing shows %q", c.name, x)
 			}

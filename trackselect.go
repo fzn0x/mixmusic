@@ -288,15 +288,19 @@ func (s *shell) picksBar(c *ui.Context) {
 	}
 	k := &s.lk
 	tracks := p.inOrder()
-	// Over the main pane, between the rail and the side panel.
-	right := float32(0)
-	if s.panel != "" {
+	// Over the main pane, between the rail and the side panel, or above
+	// the phone's player bar and tabs.
+	right, foot := float32(0), k.barRoom()
+	switch {
+	case s.phone.on:
+		foot = s.phone.foot
+	case s.panel != "":
 		right = s.panelWidth(c)
 		if k.floating {
 			right += floatMargin
 		}
 	}
-	ui.Row(c.Key("picks")).Absolute().Start(s.railWidth()).End(right).Bottom(k.barRoom()+pickGap).Padding(0, 16).
+	ui.Row(c.Key("picks")).Absolute().Start(s.railWidth()).End(right).Bottom(foot+pickGap).Padding(0, 16).
 		Justify(ui.Center).PassThrough().Children(func() {
 		bar := ui.Row(c.Key("picks-bar")).MinHeight(pickBar).Padding(8).PaddingStart(20).Gap(8).Wrap().AlignItems(ui.Center).
 			Justify(ui.Center).Radius(k.round(pickBar)).Background(k.raised).Border(1, k.border).

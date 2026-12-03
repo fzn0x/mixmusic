@@ -27004,6 +27004,24 @@ func (msgs Messages) PanelUpNext() string {
 	return Catalog.Format(msgs.locale, "panelUpNext", nil)
 }
 
+// PhoneTabMore says "More"
+// in the language the app shows.
+//
+// On a phone, the last tab of the bar at the foot of the window, and the
+// title of its page, which lists the pages the bar has no room for:
+// Explore, Podcasts, Stats, Marketplace and Settings.
+func PhoneTabMore() string { return In(i18n.Locale()).PhoneTabMore() }
+
+// PhoneTabMore says "More"
+// in the language of msgs.
+//
+// On a phone, the last tab of the bar at the foot of the window, and the
+// title of its page, which lists the pages the bar has no room for:
+// Explore, Podcasts, Stats, Marketplace and Settings.
+func (msgs Messages) PhoneTabMore() string {
+	return Catalog.Format(msgs.locale, "phoneTabMore", nil)
+}
+
 // PlaybackActiveDevice says "The active device"
 // in the language the app shows.
 func PlaybackActiveDevice() string { return In(i18n.Locale()).PlaybackActiveDevice() }

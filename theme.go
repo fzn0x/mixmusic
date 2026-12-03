@@ -42,6 +42,9 @@ type look struct {
 	body, display    string
 	scale            float32
 	compact          bool
+	// phone is set while the main window takes the phone's layout, whose
+	// measures layoutOf gives (#889).
+	phone bool
 	// fx are the effects of the built-in themes.
 	fx effects
 

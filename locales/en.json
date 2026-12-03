@@ -8563,6 +8563,10 @@
   },
   "panelUnlike": "Remove from liked songs",
   "panelUpNext": "Up next",
+  "phoneTabMore": "More",
+  "@phoneTabMore": {
+    "description": "On a phone, the last tab of the bar at the foot of the window, and the title of its page, which lists the pages the bar has no room for: Explore, Podcasts, Stats, Marketplace and Settings."
+  },
   "playbackActiveDevice": "The active device",
   "playbackAutoplay": "Autoplay",
   "playbackAutoplayDesc": "When the queue runs out, a radio of what you played carries on.",

@@ -2184,6 +2184,7 @@
   "panelStartingRadio": "正在开始 {title} 的电台…",
   "panelUnlike": "从喜欢的歌曲中移除",
   "panelUpNext": "接下来播放",
+  "phoneTabMore": "更多",
   "playbackActiveDevice": "当前活动设备",
   "playbackAutoplay": "自动播放",
   "playbackAutoplayDesc": "播放队列播完后，将继续播放一个基于你所听歌曲的电台。",

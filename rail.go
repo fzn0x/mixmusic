@@ -57,8 +57,12 @@ func (s *shell) railFolded() bool {
 	return s.set.SidebarCollapsed || s.narrow
 }
 
-// railWidth is the rail's width, folded or not.
+// railWidth is the rail's width, folded or not, and 0 in the phone's
+// layout, which has none.
 func (s *shell) railWidth() float32 {
+	if s.phone.on {
+		return 0
+	}
 	if s.railFolded() {
 		return 76
 	}

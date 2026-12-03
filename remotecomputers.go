@@ -66,8 +66,11 @@ func (s *shell) remoteComputersPage(c *ui.Context) {
 			ui.Text(c, locales.RemotePhoneAddressHint()).FontSize(k.smallSize()).TextColor(k.muted)
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				typed := strings.TrimSpace(v.addr) != ""
+				// A phone's keyboard of addresses, as typed: no capitals, no
+				// corrections, and Go to add it.
 				in := ui.TextInput(c.Key("remote-address"), &v.addr).Grow(1).MinWidth(0).Placeholder("192.168.1.20:52341").
-					Label(locales.RemotePhoneAddress())
+					Label(locales.RemotePhoneAddress()).Keyboard(ui.KeyboardURL).Capitalize(ui.CapitalizeNone).Autocorrect(false).
+					ReturnKey(ui.ReturnGo)
 				add := s.button(c, "remote-add", locales.RemotePhoneAdd(), true).Disabled(v.busy || !typed)
 				if (add.Clicked() || in.Submitted()) && typed && !v.busy {
 					s.addComputer(v.addr)

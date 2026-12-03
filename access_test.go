@@ -8,6 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // controlRoles are the roles of what the user acts on, which screen
@@ -73,5 +74,25 @@ func TestPhoneControlsHaveNames(t *testing.T) {
 		tt.Frame()
 		settle(tt)
 		unnamed(t, fmt.Sprintf("the sheet's page %d", page), tt)
+	}
+}
+
+// TestPageNamedByWhatItShows names an album's page, which the router
+// gives screen readers, by the album's title, and by its kind while it
+// loads (#915).
+func TestPageNamedByWhatItShows(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	s := newTestShell(t)
+	s.loads["album:al-x"] = &loaded[media.Album]{done: true, value: media.Album{ID: "al-x", Title: "Paper Lanterns",
+		Source: media.SourceYouTube, Tracks: testTracks[:1]}}
+	s.loads["album:al-wait"] = &loaded[media.Album]{}
+	tt := testerOf(t, s, 390, 844)
+	for path, want := range map[string]string{"/album/al-x": "Paper Lanterns", "/album/al-wait": locales.CollectionKindAlbum()} {
+		show(s, tt, path)
+		settle(tt)
+		if _, ok := tt.AccessByRole(ui.RoleGroup, want); !ok {
+			t.Errorf("%s: no page named %q", path, want)
+		}
 	}
 }

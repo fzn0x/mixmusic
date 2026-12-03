@@ -83,6 +83,7 @@ func (a *App) Start() {
 	}
 	a.watchUpdates()
 	a.watchBackups()
+	a.watchMemory()
 	a.watchNetwork()
 	a.saveAsSuspended()
 	a.watchCast()

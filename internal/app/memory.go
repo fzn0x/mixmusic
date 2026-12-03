@@ -14,6 +14,8 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/diag"
 	"github.com/fzn0x/mixmusic/locales"
+
+	"github.com/egoist/mygo"
 )
 
 // errNoLogs is returned where MixMusic keeps no log.
@@ -101,4 +103,19 @@ func (a *App) stopMemory() {
 	if r := a.memoryRecorder(); r != nil {
 		r.Stop()
 	}
+}
+
+// watchMemory has MixMusic let go of what it can ask for again as the
+// system runs short of memory (#907): phones say so, desktops never do.
+func (a *App) watchMemory() {
+	mygo.App.OnMemoryWarning(a.freeMemory)
+}
+
+// freeMemory forgets the results MixMusic keeps of what it asked for, which
+// it asks for again: the shelves of related music, the details of
+// episodes and the colours of artwork.
+func (a *App) freeMemory() {
+	a.related.clear()
+	a.episodeDetails.clear()
+	a.colors.clear()
 }

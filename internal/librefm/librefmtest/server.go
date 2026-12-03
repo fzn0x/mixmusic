@@ -30,8 +30,9 @@ type Server struct {
 	// sessions are the session keys given, with their users.
 	sessions map[string]string
 	// fail, when not 0, is the error every call of the API fails with,
-	// as GNU FM writes the errors of the calls it fails on its side.
-	fail int
+	// as GNU FM writes the errors of the calls it fails on its side, and
+	// failed counts the calls it failed.
+	fail, failed int
 	// heard are the calls of the API, as "method user artist track",
 	// and pages the approval pages asked for.
 	heard []string
@@ -84,6 +85,13 @@ func (s *Server) Fail(code int) {
 	s.fail = code
 }
 
+// Failed returns how many calls of the API the server failed, as Fail asked.
+func (s *Server) Failed() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.failed
+}
+
 // Heard returns the calls of the API that the server took, each as
 // "method user artist track", in order; a scrobble of several plays is
 // one of each.
@@ -134,6 +142,7 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.fail != 0 {
+		s.failed++
 		writeJSON(w, map[string]any{"error": map[string]string{"#text": "The service is temporarily unavailable, please try again.", "code": fmt.Sprint(s.fail)}})
 		return
 	}

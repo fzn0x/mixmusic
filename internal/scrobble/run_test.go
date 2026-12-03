@@ -233,3 +233,43 @@ func TestNextWait(t *testing.T) {
 		}
 	}
 }
+
+// heldAPI is an API whose first call to scrobble waits for release, then
+// fails with errBusy; the others succeed.
+type heldAPI struct {
+	fakeAPI
+	in, release chan struct{}
+	once        sync.Once
+}
+
+func (h *heldAPI) Scrobble(ctx context.Context, key string, plays []Play) error {
+	first := false
+	h.once.Do(func() { first = true })
+	if first {
+		close(h.in)
+		<-h.release
+		return errBusy
+	}
+	return h.fakeAPI.Scrobble(ctx, key, plays)
+}
+
+// TestRetryWhileSending keeps the queue to try when Retry asks for it
+// while the call that then fails runs, as when the network comes back
+// meanwhile: the next Send sends it at once, rather than after the wait.
+func TestRetryWhileSending(t *testing.T) {
+	api := &heldAPI{in: make(chan struct{}), release: make(chan struct{})}
+	s := New(api, "SK", Options{})
+	s.SetQueue(queued(1))
+	ctx := context.Background()
+	done := make(chan error, 1)
+	go func() { done <- s.Send(ctx) }()
+	<-api.in
+	s.Retry()
+	close(api.release)
+	if err := <-done; !errors.Is(err, errBusy) {
+		t.Fatalf("the call held: %v", err)
+	}
+	if err := s.Send(ctx); err != nil || len(s.Queue()) != 0 {
+		t.Errorf("after a retry asked during the failing call: %v, %d waiting", err, len(s.Queue()))
+	}
+}

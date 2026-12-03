@@ -235,6 +235,8 @@ func TestListenBrainzSendsAndKeeps(t *testing.T) {
 	if got, types := f.took(); got[1] != "Two" || got[2] != "Three" || types[1] != "import" {
 		t.Errorf("took %q as %q", got, types)
 	}
+	// The server has them before the app hears it took them.
+	eventually(t, "the queue emptied", func() bool { return a.listenbrainzAccount().Waiting == 0 })
 	if got := a.listenbrainzAccount(); got.Expired || got.Waiting != 0 || got.Name != "ann" {
 		t.Errorf("account = %+v", got)
 	}

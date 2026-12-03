@@ -80,11 +80,14 @@ func findKeyOf(query, track string, ly lyrics.Lyrics, x lyricsExtra) lyricsFindK
 	return k
 }
 
-// lyricsFindOf is the box of the lyrics view where: the panel's, or the
-// now playing page's.
+// lyricsFindOf is the box of the lyrics view where: the panel's, the now
+// playing page's, or the phone's now playing sheet's.
 func (s *shell) lyricsFindOf(where string) *lyricsFind {
-	if where == "page" {
+	switch where {
+	case "page":
 		return &s.lyricsView.page.find
+	case "sheet":
+		return &s.lyricsView.sheet.find
 	}
 	return &s.lyricsView.panel.find
 }

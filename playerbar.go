@@ -187,6 +187,12 @@ func (s *shell) ratingButton(c *ui.Context, key, name, label string, on bool, si
 // Spotify track asks Spotify. Liking a disliked track takes the dislike
 // back, which the player hears of at once.
 func (s *shell) setLiked(t media.Track, on bool) {
+	// A phone's tick, as the heart fills or empties (#910).
+	if on {
+		tick(feelLight)
+	} else {
+		tick(feelSelection)
+	}
 	if on && s.a.IsDisliked(t.ID) {
 		s.p.Disliked(t.ID, false)
 	}

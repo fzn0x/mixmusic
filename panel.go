@@ -218,6 +218,7 @@ func (s *shell) reorderable(row ui.Element, uid string, i int) {
 		from := slices.IndexFunc(s.st.Queue, func(it player.Item) bool { return it.UID == d.uid })
 		if from >= 0 && from != i {
 			s.p.Move(from, i)
+			tick(feelSelection)
 		}
 	}
 }

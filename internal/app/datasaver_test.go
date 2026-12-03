@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -51,5 +52,30 @@ func TestSaverOnMetered(t *testing.T) {
 	a.setMetered(false)
 	if got := a.resolver.Quality(); got != stream.QualityBest {
 		t.Errorf("off the metered connection, the streams are %s", got)
+	}
+	// The setting turned on while the connection is metered already.
+	set(settings.QualityBest, false)
+	a.setMetered(true)
+	set(settings.QualityBest, true)
+	if got := a.resolver.Quality(); got != stream.QualitySaver {
+		t.Errorf("turned on over a metered connection, the streams are %s", got)
+	}
+}
+
+// TestVideoSaverOnMetered gives a music video the smaller picture over a
+// metered connection while the settings ask (#914), and the larger off it.
+func TestVideoSaverOnMetered(t *testing.T) {
+	set := settings.Default()
+	set.SaverOnMetered = true
+	for _, c := range []struct {
+		metered bool
+		width   int
+	}{{true, 256}, {false, 640}} {
+		a := videoApp(t, set)
+		a.metered.Store(c.metered)
+		src, err := (&Player{a}).Video(context.Background(), musicVideo, 630, 354, []string{"vp9"})
+		if err != nil || src.Width != c.width {
+			t.Errorf("metered %v: %d × %d, %v; want %d wide", c.metered, src.Width, src.Height, err, c.width)
+		}
 	}
 }

@@ -75,7 +75,7 @@ func tabOf(path string) int {
 		return 1
 	case "library":
 		return 2
-	case "more", "settings", "stats", "explore", "marketplace", "plugin":
+	case "more", "settings", "stats", "explore", "marketplace", "plugin", "remote":
 		return 3
 	}
 	return -1
@@ -258,8 +258,8 @@ func (s *shell) playedLine(c *ui.Context) {
 }
 
 // morePages are the pages of the More tab: those of the rail the phone's
-// bar has no room for, with the podcasts the library keeps, then the
-// plugins' pages.
+// bar has no room for, with the podcasts the library keeps and the
+// computers the phone controls, then the plugins' pages.
 func (s *shell) morePages() []navItem {
 	var pages []navItem
 	for _, n := range s.navShown() {
@@ -268,6 +268,9 @@ func (s *shell) morePages() []navItem {
 			continue
 		case "stats":
 			pages = append(pages, navItem{"podcasts", locales.LibraryPodcasts, "mic", "/library/podcasts"})
+		case "settings":
+			// The computers the phone controls (#900).
+			pages = append(pages, navItem{"remote", locales.RemoteTitle, "devices", remoteComputersPath})
 		}
 		pages = append(pages, n)
 	}

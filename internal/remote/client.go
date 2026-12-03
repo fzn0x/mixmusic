@@ -61,6 +61,21 @@ func (d *Dialer) connect(ctx context.Context, addr string, pinned *Fingerprint) 
 	return tc, peer, nil
 }
 
+// Probe connects to addr, a host and its port, and tells what discovery
+// would of the computer there: its ID, which its key gives, and addr, by
+// which it is named until it pairs and tells its name. Its server must speak
+// MixMusic's protocol. A phone that can't find computers on the network,
+// as on a network that drops multicast, pairs with one by its address so
+// (#900).
+func (d *Dialer) Probe(ctx context.Context, addr string) (Found, error) {
+	tc, key, err := d.connect(ctx, addr, nil)
+	if err != nil {
+		return Found{}, err
+	}
+	tc.Close()
+	return Found{ID: key.ID(), Name: addr, Addr: addr}, nil
+}
+
 // Pair pairs with the computer at addr: once it shows its code, code is
 // asked for what the user typed, and may wait for them until ctx ends. It
 // returns the computer's key and name, which the caller keeps.

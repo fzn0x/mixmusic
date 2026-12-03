@@ -8,7 +8,9 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
+	"net"
 	"slices"
 	"strings"
 	"sync"
@@ -39,9 +41,13 @@ type RemoteComputer struct {
 	Paired   bool
 }
 
+// remoteFound is a computer found: by discovery, when it was last seen, or
+// typed, at an address the user typed or a pairing kept (#900), which
+// stays while MixMusic runs, as nothing announces it.
 type remoteFound struct {
 	found remote.Found
 	seen  time.Time
+	typed bool
 }
 
 // Computers returns the computers with remote control on found on the
@@ -77,7 +83,9 @@ func (a *App) browseRemote() {
 	r.browsing = true
 	r.mu.Unlock()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	found, err := a.remoteOptions().Discovery.Browse(ctx)
+	var found []remote.Found
+	var err error
+	withMulticast(func() { found, err = a.remoteOptions().Discovery.Browse(ctx) })
 	cancel()
 	if err != nil {
 		log.Printf("mixmusic: looking for computers with remote control on: %v", err)
@@ -92,8 +100,15 @@ func (a *App) browseRemote() {
 		r.found[f.ID] = remoteFound{found: f, seen: now}
 	}
 	for id, f := range r.found {
-		if now.Sub(f.seen) > castForget && (r.control == nil || r.control.id != id) {
+		if !f.typed && now.Sub(f.seen) > castForget && (r.control == nil || r.control.id != id) {
 			delete(r.found, id)
+		}
+	}
+	// The computers paired with at their address, which discovery may
+	// never find, as a phone's on a network that drops multicast.
+	for _, c := range a.remoteKept().Computers {
+		if _, ok := r.found[c.ID]; !ok && c.Addr != "" && c.Controlled {
+			r.found[c.ID] = remoteFound{found: remote.Found{ID: c.ID, Name: c.Name, Addr: c.Addr}, seen: now, typed: true}
 		}
 	}
 	r.mu.Unlock()
@@ -454,6 +469,71 @@ func (rc *Remote) Pair(id string) {
 	go a.pair(ctx, d, p, f.found)
 }
 
+// errRemoteAddress: what the user typed isn't a host and its port. Its
+// words are said as it shows: said as Go starts, they would ask MyGo for
+// the language before a phone's host started Go, and the app would never
+// open there.
+var errRemoteAddress = wordedLater("type the computer's address with its port, as 192.168.1.20:52341",
+	locales.RemoteErrorAddress, nil)
+
+// AddAddress finds the computer with remote control on at addr, which the
+// user typed: a host and its port, as Settings › Remote control shows them
+// on that computer. It lists it among the computers found, as discovery
+// would, and returns its ID, for its page, which pairs with it. A phone
+// whose network drops multicast, or an emulator behind its NAT, finds
+// computers so (#900).
+func (rc *Remote) AddAddress(addr string) (string, error) {
+	a := rc.a
+	addr = strings.TrimSpace(addr)
+	if host, port, err := net.SplitHostPort(addr); err != nil || host == "" || port == "" {
+		return "", errRemoteAddress
+	}
+	d, err := a.dialer(true)
+	if err != nil {
+		return "", err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	f, err := d.Probe(ctx, addr)
+	if err != nil {
+		return "", wordedLater(fmt.Sprintf("no MixMusic answers at %s: %v", addr, err),
+			func() string { return locales.RemoteErrorNoAnswer(addr) }, err)
+	}
+	for _, c := range a.remoteKept().Computers {
+		if c.ID == f.ID && c.Name != "" {
+			f.Name = c.Name
+		}
+	}
+	r := &a.remote
+	r.mu.Lock()
+	if r.found == nil {
+		r.found = map[string]remoteFound{}
+	}
+	r.found[f.ID] = remoteFound{found: f, seen: time.Now(), typed: true}
+	r.mu.Unlock()
+	if a.relistRemote() {
+		a.notifyRemote("")
+	}
+	return f.ID, nil
+}
+
+// keepAddress keeps addr as where the computer id paired at by hand, for
+// the next starts to find it there.
+func (a *App) keepAddress(id, addr string) error {
+	f, err := a.remoteFile()
+	if err != nil {
+		return err
+	}
+	return f.Update(func(v *remoteFile) error {
+		cs := slices.Clone(v.Computers)
+		if i := slices.IndexFunc(cs, func(c PairedComputer) bool { return c.ID == id }); i >= 0 {
+			cs[i].Addr = addr
+		}
+		v.Computers = cs
+		return nil
+	})
+}
+
 // pair runs p with the computer found at f.
 func (a *App) pair(ctx context.Context, d *remote.Dialer, p *remotePairing, f remote.Found) {
 	defer p.cancel()
@@ -480,6 +560,17 @@ func (a *App) pair(ctx context.Context, d *remote.Dialer, p *remotePairing, f re
 	}
 	if err == nil {
 		err = a.keepPaired(peer.Key, peer.Name, false)
+	}
+	r.mu.Lock()
+	typed := false
+	if fd, ok := r.found[f.ID]; ok && fd.typed {
+		// Named by its address until now.
+		typed, fd.found.Name = true, peer.Name
+		r.found[f.ID] = fd
+	}
+	r.mu.Unlock()
+	if err == nil && typed {
+		err = a.keepAddress(f.ID, f.Addr)
 	}
 	r.mu.Lock()
 	mine := r.pairing == p

@@ -85,6 +85,13 @@ check for `darwin` or `linux` never takes a phone. `app.OnPhone()`
 tablet, for the windows to leave out what belongs to computers; tests set
 `onPhone` to try what phones show.
 
+Nothing says a message as Go starts, in a package's variables or its
+`init`: the message's language asks MyGo's `App`, which on a phone then
+makes its backend before the host has started Go, without the host, and
+the app never opens. An error kept in a variable takes the message's
+function, as `wordedLater` does. `TestNoMessageAsGoStarts` (`locales`)
+reads the sources for it, as the desktops' tests can't tell.
+
 On a phone, MixMusic starts without what belongs to computers (#885):
 
 - `App.Start` adds no tray, nor asks to play on in it, attaches no
@@ -110,6 +117,20 @@ on Linux. An iPhone app's folder has too long a path for a socket, so MyGo
 takes `/tmp`, which the sandbox refuses: MixMusic then runs as the only
 instance, as an iPhone app always is. The simulator's `/tmp` is the Mac's,
 which every simulator shares.
+
+A phone controls computers by remote control, and nothing controls it
+(#900): `hostsAtStart` never starts the server there, and the phone's
+More tab opens `/remote` (`remotecomputers.go`), the computers found, with
+a box that adds one by its address and port. `remote.Dialer.Probe`
+connects there and learns the computer's ID from its key, as discovery
+would tell it; once paired, `PairedComputer.Addr` keeps the address, which
+the next starts list as found. The computers keep the port they listen on
+in `remote.json`, and Settings shows their addresses. Android's phones
+often drop multicast to save the battery: `internal/phonenet`, a native
+module in Kotlin, holds Wi-Fi's multicast lock while MixMusic looks for
+computers (`withMulticast`). iOS finds none by itself yet: its own mDNS
+needs Apple's multicast entitlement, and browsing with Bonjour in Swift is
+#982.
 
 Phones run no yt-dlp: iOS runs no other program, and Android none an app
 downloaded (#887). There `tools.Manager.Phone` is set: `YTDLP` returns

@@ -10112,6 +10112,14 @@
       }
     }
   },
+  "remoteAddresses": "Address for a phone",
+  "@remoteAddresses": {
+    "description": "In Settings › Desktop › Remote control, while it's on: the title of the row listing this computer's addresses, which MixMusic on a phone types to pair with it."
+  },
+  "remoteAddressesAbout": "A phone that doesn't find this computer pairs with it at one of these, typed there under More › Remote control.",
+  "@remoteAddressesAbout": {
+    "description": "Under remoteAddresses, in Settings › Desktop › Remote control, beside the addresses."
+  },
   "remoteAnotherComputer": "Another computer",
   "@remoteAnotherComputer": {
     "description": "The name of a computer paired for remote control that MixMusic no longer knows by name."
@@ -10201,6 +10209,10 @@
     }
   },
   "remoteControlled": "You control it from here",
+  "remoteErrorAddress": "Type the computer's address with its port, as 192.168.1.20:52341",
+  "@remoteErrorAddress": {
+    "description": "Why an address typed on the phone's Remote control page didn't do: it has no port. Keep the example address as it is."
+  },
   "remoteErrorAnnounce": "Remote control can't announce this computer on the network: {error}",
   "@remoteErrorAnnounce": {
     "description": "Toast when remote control couldn't turn on. {error} is the system's own words, often in English.",
@@ -10256,6 +10268,16 @@
     "placeholders": {
       "error": {
         "type": "String"
+      }
+    }
+  },
+  "remoteErrorNoAnswer": "No MixMusic answers at {address}. Check the address, and that Remote control is on there.",
+  "@remoteErrorNoAnswer": {
+    "description": "Why an address typed on the phone's Remote control page found no computer. {address} is what the user typed.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "192.168.1.20:52341"
       }
     }
   },
@@ -10441,6 +10463,26 @@
         "type": "DateTime"
       }
     }
+  },
+  "remotePhoneAdd": "add",
+  "@remotePhoneAdd": {
+    "description": "On the phone's Remote control page, the button that finds the computer at the address typed. Lowercase, as remote control's other buttons."
+  },
+  "remotePhoneAddress": "Add one by its address",
+  "@remotePhoneAddress": {
+    "description": "On the phone's Remote control page, opened from the More tab: the label of the box that takes a computer's address and port, typed by hand."
+  },
+  "remotePhoneAddressHint": "The address its Settings › Desktop › Remote control shows, as 192.168.1.20:52341.",
+  "@remotePhoneAddressHint": {
+    "description": "Under remotePhoneAddress, on the phone's Remote control page. Keep the example address as it is."
+  },
+  "remotePhoneIntro": "Control MixMusic on a computer from here: those on this network with Settings › Desktop › Remote control on show here.",
+  "@remotePhoneIntro": {
+    "description": "On a phone, under the title of the Remote control page, which the More tab opens: it lists the computers the phone can control."
+  },
+  "remotePhoneNone": "No computer found yet.",
+  "@remotePhoneNone": {
+    "description": "On the phone's Remote control page, while it finds no computer."
   },
   "remoteProblemBusy": "{name} is pairing with another computer: try again in a moment.",
   "@remoteProblemBusy": {

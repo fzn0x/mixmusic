@@ -30,13 +30,6 @@ fail() {
 	failed=1
 }
 
-# put copies a file to a path in the app's folder, which run-as writes.
-put() {
-	adb push "$1" /data/local/tmp/mixmusic-put >/dev/null
-	adb shell "cat /data/local/tmp/mixmusic-put | run-as $pkg sh -c 'cat >$2'"
-	adb shell rm /data/local/tmp/mixmusic-put
-}
-
 # session prints MixMusic's media session, as Android tells it.
 session() {
 	local all
@@ -69,8 +62,9 @@ waitstate() {
 	return 1
 }
 
-# The phone's music: a folder of the app's own, with a minute and a half
-# of a quiet tone, which Settings › Playback › Music on this computer holds.
+# The phone's music: Android's Music folder, which MixMusic reads once the
+# user lets it (#902), as pm grant does here, with a minute and a half of a
+# quiet tone.
 adb shell am force-stop "$pkg"
 python3 - <<'EOF'
 import math, struct, wave
@@ -82,11 +76,9 @@ with wave.open("Tone.wav", "wb") as w:
     w.writeframes(b"".join(struct.pack("<h", int(3000 * math.sin(2 * math.pi * 440 * i / rate))) for i in range(rate * 90)))
 EOF
 home=$(adb shell run-as "$pkg" pwd | tr -d '\r')/files
-adb shell run-as "$pkg" mkdir -p files/Music
-put Tone.wav files/Music/Tone.wav
-adb shell run-as "$pkg" cat files/MixMusic/settings.json >settings.json
-jq --arg music "$home/Music" '.musicFolders = [$music]' settings.json >settings.new.json
-put settings.new.json files/MixMusic/settings.json
+adb shell mkdir -p /sdcard/Music
+adb push Tone.wav /sdcard/Music/Tone.wav >/dev/null
+adb shell pm grant "$pkg" android.permission.READ_MEDIA_AUDIO
 
 # MixMusic plays it, muted, as its captures play (capture.go): the phone's
 # own output plays it all the same.

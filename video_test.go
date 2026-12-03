@@ -576,3 +576,40 @@ func TestNowPlayingVideoNoWebView(t *testing.T) {
 		t.Error("the button shows without a web view")
 	}
 }
+
+// TestPhoneSheetVideo plays the picture of a music video in a phone's now
+// playing sheet, in place of its cover (#904), in a frame of its shape: a
+// box over it keeps the fingers from the page, and opens the track's menu.
+func TestPhoneSheetVideo(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	track := musicVideo()
+	s, tt, page, src := videoShell(t, track)
+	tt.SetSize(390, 844)
+	show(s, tt, "/")
+	click(t, s, tt, "Open now playing")
+	if !s.phone.sheet {
+		t.Fatal("the sheet didn't open")
+	}
+	tt.Advance(time.Second)
+	r, ok := tt.Find("Music video: " + track.Title)
+	if !ok {
+		t.Fatalf("the sheet shows no picture: %q", tt.Texts())
+	}
+	if r.W > 390 || r.H >= r.W {
+		t.Errorf("the sheet's frame is %v × %v", r.W, r.H)
+	}
+	if js := waitScript(t, s, page, "mv.load("); !strings.Contains(js, src.Src) {
+		t.Errorf("loads %s", js)
+	}
+	waitScript(t, s, page, "playing: true, active: true")
+	x, y := r.X+r.W/2, r.Y+r.H/2
+	if v := tt.WebViewAt(x, y); v != nil {
+		t.Error("the page takes the finger")
+	}
+	tt.RightClickAt(x, y)
+	if !slices.Contains(tt.Menu(), "Add to queue") {
+		t.Errorf("the picture's menu holds %q", tt.Menu())
+	}
+	tt.CloseMenu()
+}

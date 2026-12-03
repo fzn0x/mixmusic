@@ -11,6 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/mobile"
 
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -105,7 +106,12 @@ func (s *shell) sheetPlayingPage(c *ui.Context) {
 			t := cur.Track
 			w, h := c.Size()
 			size := max(min(w-48, h*0.42), 120)
-			s.coverLarge(c, "sheet-cover", t.Artwork, size, false)
+			// The picture of the music video that plays, or the clip of
+			// the album that loops, as the now playing page shows them
+			// (#904); else the cover.
+			if !s.sheetSleeve(c, t, size) {
+				s.coverLarge(c, "sheet-cover", t.Artwork, size, false)
+			}
 			ui.Column(c).FillWidth().Gap(4).Children(func() {
 				title := ui.Text(c, t.Title).FontSize(k.subtitleSize()).Font(k.display).MaxLines(2)
 				k.labelWeight(title)
@@ -130,6 +136,18 @@ func (s *shell) sheetPlayingPage(c *ui.Context) {
 			})
 		})
 	})
+}
+
+// sheetSleeve shows, size wide, the picture of the music video that plays,
+// or the clip of t's album that loops, as the now playing page's sleeve
+// does, with the box over it that keeps fingers from the page and opens the
+// track's menu: false when it shows neither.
+func (s *shell) sheetSleeve(c *ui.Context, t media.Track, size float32) bool {
+	if rec, ok := s.videoTrack(); ok {
+		s.videoSleeve(c, t, rec, size)
+		return true
+	}
+	return s.clipSleeve(c, t, size)
 }
 
 // sheetLyricsPage is the sheet's lyrics, large, with the full-screen

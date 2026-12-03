@@ -214,3 +214,28 @@ func TestVideoSendLoop(t *testing.T) {
 		t.Error("the page of a clip doesn't hear it paused")
 	}
 }
+
+// TestPhoneSheetClip loops the clip of the album that plays in a phone's
+// now playing sheet, in place of its cover (#904), square: a box over it
+// keeps the fingers from the page.
+func TestPhoneSheetClip(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	s, tt, page, _ := clipShell(t)
+	track := testTracks[0]
+	tt.SetSize(390, 844)
+	show(s, tt, "/")
+	click(t, s, tt, "Open now playing")
+	framesUntil(t, s, tt, page, "playing: true, active: true")
+	tt.Frame()
+	r, ok := tt.Find("Album clip: " + track.Title)
+	if !ok {
+		t.Fatalf("the sheet shows no clip: %q", tt.Texts())
+	}
+	if r.W != r.H || r.W > 390 {
+		t.Errorf("the sheet's clip is %v × %v", r.W, r.H)
+	}
+	if v := tt.WebViewAt(r.X+r.W/2, r.Y+r.H/2); v != nil {
+		t.Error("the page takes the finger")
+	}
+}

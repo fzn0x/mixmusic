@@ -581,12 +581,21 @@ func webViewAvailable() bool {
 	return available
 }
 
-// schemeURL returns the base URL of a custom scheme, as WebView2 serves
-// custom schemes, at http://<scheme>.localhost: the stream addresses
-// PrepareStream gives keep that form.
-func schemeURL(scheme string) string {
-	if runtime.GOOS == "windows" {
+// schemeURL returns the base URL of a custom scheme, as the system's web
+// view serves custom schemes: the stream addresses PrepareStream gives keep
+// that form.
+func schemeURL(scheme string) string { return schemeURLOn(runtime.GOOS, scheme) }
+
+// schemeURLOn is schemeURL on goos: WebView2 serves custom schemes at
+// http://<scheme>.localhost, and Android's WebView, through MyGo, at
+// https://<scheme>.localhost (#904); WebKit at <scheme>://localhost. The
+// engine reads a stream's address by its path alone, whichever it is.
+func schemeURLOn(goos, scheme string) string {
+	switch goos {
+	case "windows":
 		return "http://" + scheme + ".localhost/"
+	case "android":
+		return "https://" + scheme + ".localhost/"
 	}
 	return scheme + "://localhost/"
 }

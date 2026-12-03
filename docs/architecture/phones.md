@@ -243,7 +243,15 @@ bar or side panel:
   above it, back and its button close it, and so does a link in it that
   shows another page, as an artist's, or a window that widens past two
   panes'. Its first page also holds the speed and the sleep timer, which
-  no player bar of a phone or of two panes has room for.
+  no player bar of a phone or of two panes has room for. It shows the
+  picture of the music video that plays, or the clip of the album that
+  loops, in place of the cover, as the now playing page does
+  (`sheetSleeve`, #904), under the box that keeps the finger from the page
+  and opens the track's menu. The picture's page may play what MixMusic
+  starts (`AutoplayAllow`): phones' web views play nothing a page starts
+  by itself otherwise. Android's WebView serves the app's schemes at
+  `https://<scheme>.localhost`, where the streams' addresses go there
+  (`schemeURLOn`): the engine reads an address by its path alone.
 - Along the foot, MyGo's `mobile.BottomBar` with Home, Search, Library and
   More. More lists the rail's other pages, with Podcasts. A tab starts the
   history afresh at its page, as phones' tabs do. A page any tab reaches,

@@ -555,9 +555,12 @@ func (s *shell) makeVideoView() {
 }
 
 // openVideoPage makes the web view of the picture in win, and waits for its
-// page, which tells the codecs it plays.
+// page, which tells the codecs it plays. The page plays muted, as the code
+// asks it, not the user: phones' web views play nothing a page starts by
+// itself unless it may (#904).
 func openVideoPage(win *mygo.Window) (*mygo.WebView, []string, error) {
-	web, err := win.NewWebView(mygo.WebViewOptions{URL: "/video.html", BackgroundColor: "#000000"})
+	web, err := win.NewWebView(mygo.WebViewOptions{URL: "/video.html", BackgroundColor: "#000000",
+		Page: mygo.PageOptions{Autoplay: mygo.AutoplayAllow}})
 	if err != nil {
 		return nil, nil, err
 	}

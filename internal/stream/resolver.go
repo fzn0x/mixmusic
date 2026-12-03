@@ -286,6 +286,13 @@ func (r *Resolver) SetQuality(q Quality) {
 	}
 }
 
+// Quality returns the quality of the streams resolved from now on.
+func (r *Resolver) Quality() Quality {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.quality
+}
+
 // Resolve returns the audio stream of a video. While 5.1 is on, one that
 // yt-dlp's quick run found has the full run look for its 5.1 audio behind
 // it (lookBehind).

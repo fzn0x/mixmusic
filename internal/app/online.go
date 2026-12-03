@@ -12,6 +12,7 @@ import (
 	"github.com/egoist/mygo"
 
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/stream"
 )
 
@@ -66,7 +67,19 @@ func (a *App) suspended() {
 // setMetered takes in whether the connection is metered.
 func (a *App) setMetered(metered bool) {
 	a.metered.Store(metered)
-	a.downloads.SetMetered(metered, a.settings.Get().DownloadOnMetered)
+	s := a.settings.Get()
+	a.downloads.SetMetered(metered, s.DownloadOnMetered)
+	a.resolver.SetQuality(stream.Quality(a.streamQuality(s)))
+}
+
+// streamQuality is the quality the streams take under the settings s: data
+// saver's when they say so, or over a metered connection, as a phone's
+// mobile data, when they ask (SaverOnMetered, #914).
+func (a *App) streamQuality(s settings.Settings) settings.Quality {
+	if s.Quality == settings.QualitySaver || s.SaverOnMetered && a.metered.Load() {
+		return settings.QualitySaver
+	}
+	return settings.QualityBest
 }
 
 // offlineErr returns err, why something that needs the network failed, as

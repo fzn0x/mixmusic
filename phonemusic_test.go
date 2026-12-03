@@ -83,6 +83,9 @@ func TestPhoneMusicAllow(t *testing.T) {
 	if tt.HasText(locales.ComputerSettingsAddFolder()) {
 		t.Error("a phone offers to add a folder")
 	}
+	if tt.HasText(s.lk.words(locales.LibraryOnThisComputer())) {
+		t.Error("a phone's library says on this computer")
+	}
 	click(t, s, tt, locales.PhoneMusicAllow())
 	untilText(t, s, tt, "Slow Tide")
 }

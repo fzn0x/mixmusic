@@ -37,7 +37,9 @@ settings.json, the switches are `spotifyOn` and `youtubeMusicOn`.
 
 Settings › Accounts › YouTube Music offers four ways to sign in. The
 first is the simplest; the others are for when it can't open, or Google
-refuses it.
+refuses it. A phone or a tablet signs in
+[from MixMusic on your computer](#on-a-phone-or-a-tablet), or with a
+pasted cookie header.
 
 ![Settings › Accounts › YouTube Music, signed out: the sign in to youtube music button and a note on Google's own page, Import from a browser with Firefox chosen, Profile, "The browser's own", and the Import button, then Paste a cookie header, with its box and the sign in with it button](shots/accounts-youtube.webp)
 
@@ -140,6 +142,28 @@ Where neither of the ways above works, paste the session yourself:
 A cookie header is as good as your password: paste it there and nowhere
 else. YouTube may end a session that goes on being used in the browser;
 one copied from a private window that you then close lasts longest.
+
+### On a phone or a tablet
+
+A phone or a tablet can't open Google's sign-in in a window of MixMusic, nor
+read a browser's session. It signs in with the sign-in of MixMusic on your
+computer instead, once the two are paired by
+[remote control](remote-control.md#from-a-phone-or-a-tablet):
+
+1. Sign in to YouTube Music on the computer, any way above, and turn
+   remote control on there.
+2. Pair the phone with the computer, under **More › Remote control**.
+3. On the phone, in Settings › Accounts › YouTube Music, choose **Sign in
+   from** the computer.
+4. The computer asks whether the phone may have its sign-in: **Allow** it
+   there. It waits two minutes for you.
+
+The computer hands the phone the cookies of its YouTube Music session,
+encrypted, to the phone paired alone, and the phone keeps them as it keeps
+its own, as the same Google account. The two share the session from then
+on: signing out on either signs that one out alone, but signing out of
+Google, or YouTube ending the session, ends it on both. A phone without a
+computer pastes a cookie header, as below.
 
 ### Several Google accounts and brand channels
 

@@ -160,6 +160,20 @@ plain HTTP a phone's web view may refuse. Closing the window first ends
 the sign-in at once. Spotify tracks play on Spotify Connect there, as on
 Linux: only Windows and macOS decrypt them in MixMusic.
 
+YouTube Music's sign-in comes from a computer (#901): Google may refuse a
+sign-in in a phone's web view, and MyGo reads no cookies on phones, so
+Settings › Accounts on a phone offers a computer it controls, paired, in
+place of the sign-in window and a browser's cookies, and keeps a pasted
+Cookie header. `Remote.YouTubeSignIn` (`internal/app/youtube_remote.go`)
+dials that computer and asks for its sign-in (`remote.Session.SignIn`,
+`FeatureSignIn`). The computer's server waits for its user beside the
+session's messages, one ask at a time, for `signInFor`, two minutes:
+`remoteHost.SignIn` shows the ask (`SignInAsk`), and the window's dialog
+answers it (`remotesignin.go`). Allowed, the computer hands over the
+cookies of its session, cleaned, with the Google account it uses, to a
+computer still paired; the phone signs in with them as with any session
+(`youtubeSignIn`), as that account, and keeps them in its own store.
+
 Phones don't relaunch an app. `mygo.App.Relaunch` and `Quit` stop MyGo's
 loop there, and MixMusic shows nothing until the system ends it. Relaunch
 then starts the process's executable again, which iOS refuses, and which

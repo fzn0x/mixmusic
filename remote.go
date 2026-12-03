@@ -32,6 +32,9 @@ type remoteView struct {
 	// open, for the code codeOf: closing it refuses the pairing.
 	codeOpen bool
 	codeOf   string
+	// signInOpen is whether the dialog of the computer that asks for this
+	// one's YouTube Music sign-in is open (#901): closing it refuses.
+	signInOpen bool
 	// turning is the switch of Settings › Remote control while it turns
 	// remote control on or off.
 	turning *bool

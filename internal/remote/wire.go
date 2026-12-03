@@ -121,6 +121,11 @@ type message struct {
 	HandOver *HandOver `json:"handOver,omitempty"`
 	Taken    *Taken    `json:"taken,omitempty"`
 	Bring    *Bring    `json:"bring,omitempty"`
+	// signin and signedin: the computer that controls asks for the
+	// YouTube Music sign-in of the one controlled, which hands it over, or
+	// tells why not.
+	SignInAsk *SignInAsk `json:"signInAsk,omitempty"`
+	SignIn    *SignIn    `json:"signIn,omitempty"`
 }
 
 // wire sends and receives messages over a connection, as Frames does.

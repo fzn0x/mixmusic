@@ -75,6 +75,11 @@ type Host interface {
 	// Given tells that the computer of the key fp took what Give handed it
 	// over, as t tells, a track or more: the player pauses.
 	Given(fp Fingerprint, t Taken)
+	// SignIn asks this computer's user whether the computer of the key fp
+	// may have its YouTube Music sign-in, until ctx ends, and returns it
+	// once allowed: or ErrSignInDenied, ErrNotSignedIn or ErrSignInBusy,
+	// or ctx's error.
+	SignIn(ctx context.Context, fp Fingerprint) (SignIn, error)
 	// Watch has fn told, without waiting on it, when the state changes,
 	// until cancel.
 	Watch(fn func()) (cancel func())
@@ -431,8 +436,13 @@ func (s *Server) session(c *serverConn) {
 	})
 	defer cancel()
 	ended := make(chan struct{})
+	// The asks for a sign-in wait for this computer's user beside the
+	// messages, as long as the session lasts.
+	asking, stopAsking := context.WithCancel(context.Background())
+	var asks signInAsks
 	go func() {
 		defer close(ended)
+		defer stopAsking()
 		defer c.conn.Close()
 		// gave is the ID of the last hand-over this computer gave as asked,
 		// which the other tells how it took.
@@ -446,7 +456,8 @@ func (s *Server) session(c *serverConn) {
 			handOver := m.Type == "handover" && m.HandOver != nil
 			bring := m.Type == "bring" && m.Bring != nil
 			took := m.Type == "took" && m.Taken != nil
-			if !command && !handOver && !bring && !took {
+			signIn := m.Type == "signin" && m.SignInAsk != nil
+			if !command && !handOver && !bring && !took && !signIn {
 				continue
 			}
 			// A computer removed a moment ago may still have a command
@@ -467,6 +478,8 @@ func (s *Server) session(c *serverConn) {
 			case took:
 				s.given(c, gave, *m.Taken)
 				gave = 0
+			case signIn:
+				go s.signIn(asking, c, &asks, *m.SignInAsk)
 			default:
 				if cmd, ok := m.Command.clean(); ok {
 					s.Host.Do(cmd)

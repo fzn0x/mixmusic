@@ -1968,6 +1968,96 @@ func (msgs Messages) AccountSettingsYouTubeChannelTitle() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeChannelTitle", nil)
 }
 
+// AccountSettingsYouTubeComputerButton says "Sign in from {name}"
+// in the language the app shows.
+//
+// On a phone or a tablet, the button that signs in to YouTube Music with
+// the sign-in of the computer named {name}, paired with it.
+func AccountSettingsYouTubeComputerButton(name string) string {
+	return In(i18n.Locale()).AccountSettingsYouTubeComputerButton(name)
+}
+
+// AccountSettingsYouTubeComputerButton says "Sign in from {name}"
+// in the language of msgs.
+//
+// On a phone or a tablet, the button that signs in to YouTube Music with
+// the sign-in of the computer named {name}, paired with it.
+func (msgs Messages) AccountSettingsYouTubeComputerButton(name string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeComputerButton", map[string]any{"name": name})
+}
+
+// AccountSettingsYouTubeComputerDesc says "MixMusic on a computer paired with this phone gives it its YouTube Music sign-in, once you allow it there. It goes en…"
+// in the language the app shows.
+//
+// On a phone or a tablet, under the title of the way to sign in with
+// MixMusic on a computer.
+func AccountSettingsYouTubeComputerDesc() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeComputerDesc()
+}
+
+// AccountSettingsYouTubeComputerDesc says "MixMusic on a computer paired with this phone gives it its YouTube Music sign-in, once you allow it there. It goes en…"
+// in the language of msgs.
+//
+// On a phone or a tablet, under the title of the way to sign in with
+// MixMusic on a computer.
+func (msgs Messages) AccountSettingsYouTubeComputerDesc() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeComputerDesc", nil)
+}
+
+// AccountSettingsYouTubeComputerNone says "No computer is paired with this phone yet. Pair one in Remote control, then sign in from it here."
+// in the language the app shows.
+//
+// On a phone or a tablet with no computer paired, in place of the buttons
+// that sign in from one. Remote control is the page's name, as remoteTitle.
+func AccountSettingsYouTubeComputerNone() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeComputerNone()
+}
+
+// AccountSettingsYouTubeComputerNone says "No computer is paired with this phone yet. Pair one in Remote control, then sign in from it here."
+// in the language of msgs.
+//
+// On a phone or a tablet with no computer paired, in place of the buttons
+// that sign in from one. Remote control is the page's name, as remoteTitle.
+func (msgs Messages) AccountSettingsYouTubeComputerNone() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeComputerNone", nil)
+}
+
+// AccountSettingsYouTubeComputerTitle says "Sign in with MixMusic on your computer"
+// in the language the app shows.
+//
+// On a phone or a tablet, the title of the way to sign in to YouTube Music
+// with the sign-in of MixMusic on a computer paired with it.
+func AccountSettingsYouTubeComputerTitle() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeComputerTitle()
+}
+
+// AccountSettingsYouTubeComputerTitle says "Sign in with MixMusic on your computer"
+// in the language of msgs.
+//
+// On a phone or a tablet, the title of the way to sign in to YouTube Music
+// with the sign-in of MixMusic on a computer paired with it.
+func (msgs Messages) AccountSettingsYouTubeComputerTitle() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeComputerTitle", nil)
+}
+
+// AccountSettingsYouTubeComputerWaiting says "Allow it on {name}…"
+// in the language the app shows.
+//
+// On a phone or a tablet, the button's text while the computer named {name}
+// asks its user to allow the sign-in.
+func AccountSettingsYouTubeComputerWaiting(name string) string {
+	return In(i18n.Locale()).AccountSettingsYouTubeComputerWaiting(name)
+}
+
+// AccountSettingsYouTubeComputerWaiting says "Allow it on {name}…"
+// in the language of msgs.
+//
+// On a phone or a tablet, the button's text while the computer named {name}
+// asks its user to allow the sign-in.
+func (msgs Messages) AccountSettingsYouTubeComputerWaiting(name string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeComputerWaiting", map[string]any{"name": name})
+}
+
 // AccountSettingsYouTubeCookieForm says "Import from a browser. Sign in with the session of a browser you signed in to YouTube Music with. Browser. Profile. A…"
 // in the language the app shows.
 //
@@ -32250,6 +32340,24 @@ func (msgs Messages) RemoteProblemNotSame(name string) string {
 	return Catalog.Format(msgs.locale, "remoteProblemNotSame", map[string]any{"name": name})
 }
 
+// RemoteProblemNotSignedIn says "MixMusic on {name} isn't signed in to YouTube Music: sign in there first."
+// in the language the app shows.
+//
+// On a phone, why signing in to YouTube Music from the computer named
+// {name} failed.
+func RemoteProblemNotSignedIn(name string) string {
+	return In(i18n.Locale()).RemoteProblemNotSignedIn(name)
+}
+
+// RemoteProblemNotSignedIn says "MixMusic on {name} isn't signed in to YouTube Music: sign in there first."
+// in the language of msgs.
+//
+// On a phone, why signing in to YouTube Music from the computer named
+// {name} failed.
+func (msgs Messages) RemoteProblemNotSignedIn(name string) string {
+	return Catalog.Format(msgs.locale, "remoteProblemNotSignedIn", map[string]any{"name": name})
+}
+
 // RemoteProblemOff says "Remote control is off on {name}."
 // in the language the app shows.
 //
@@ -32276,6 +32384,60 @@ func RemoteProblemOlder(name string) string { return In(i18n.Locale()).RemotePro
 // Why remote control with the computer named {name} failed.
 func (msgs Messages) RemoteProblemOlder(name string) string {
 	return Catalog.Format(msgs.locale, "remoteProblemOlder", map[string]any{"name": name})
+}
+
+// RemoteProblemSignInBusy says "{name} asks its user about another sign-in: try again in a moment."
+// in the language the app shows.
+//
+// On a phone, why signing in to YouTube Music from the computer named
+// {name} failed.
+func RemoteProblemSignInBusy(name string) string {
+	return In(i18n.Locale()).RemoteProblemSignInBusy(name)
+}
+
+// RemoteProblemSignInBusy says "{name} asks its user about another sign-in: try again in a moment."
+// in the language of msgs.
+//
+// On a phone, why signing in to YouTube Music from the computer named
+// {name} failed.
+func (msgs Messages) RemoteProblemSignInBusy(name string) string {
+	return Catalog.Format(msgs.locale, "remoteProblemSignInBusy", map[string]any{"name": name})
+}
+
+// RemoteProblemSignInDenied says "{name} didn't allow the sign-in."
+// in the language the app shows.
+//
+// On a phone, why signing in to YouTube Music from the computer named
+// {name} failed: its user refused.
+func RemoteProblemSignInDenied(name string) string {
+	return In(i18n.Locale()).RemoteProblemSignInDenied(name)
+}
+
+// RemoteProblemSignInDenied says "{name} didn't allow the sign-in."
+// in the language of msgs.
+//
+// On a phone, why signing in to YouTube Music from the computer named
+// {name} failed: its user refused.
+func (msgs Messages) RemoteProblemSignInDenied(name string) string {
+	return Catalog.Format(msgs.locale, "remoteProblemSignInDenied", map[string]any{"name": name})
+}
+
+// RemoteProblemSignInLate says "Nobody allowed the sign-in on {name} in time: try again, and allow it there."
+// in the language the app shows.
+//
+// On a phone, why signing in to YouTube Music from the computer named
+// {name} failed: nobody answered there within two minutes.
+func RemoteProblemSignInLate(name string) string {
+	return In(i18n.Locale()).RemoteProblemSignInLate(name)
+}
+
+// RemoteProblemSignInLate says "Nobody allowed the sign-in on {name} in time: try again, and allow it there."
+// in the language of msgs.
+//
+// On a phone, why signing in to YouTube Music from the computer named
+// {name} failed: nobody answered there within two minutes.
+func (msgs Messages) RemoteProblemSignInLate(name string) string {
+	return Catalog.Format(msgs.locale, "remoteProblemSignInLate", map[string]any{"name": name})
 }
 
 // RemoteProblemTooLong says "The pairing took too long. Pair again to get a new code."
@@ -32452,6 +32614,68 @@ func RemoteRemoved(name string) string { return In(i18n.Locale()).RemoteRemoved(
 // in the language of msgs.
 func (msgs Messages) RemoteRemoved(name string) string {
 	return Catalog.Format(msgs.locale, "remoteRemoved", map[string]any{"name": name})
+}
+
+// RemoteSignInAllow says "Allow"
+// in the language the app shows.
+//
+// The dialog's button that hands the YouTube Music sign-in over to the
+// phone or computer that asks.
+func RemoteSignInAllow() string { return In(i18n.Locale()).RemoteSignInAllow() }
+
+// RemoteSignInAllow says "Allow"
+// in the language of msgs.
+//
+// The dialog's button that hands the YouTube Music sign-in over to the
+// phone or computer that asks.
+func (msgs Messages) RemoteSignInAllow() string {
+	return Catalog.Format(msgs.locale, "remoteSignInAllow", nil)
+}
+
+// RemoteSignInAsks says "{name} asks for this computer's YouTube Music sign-in. Allowed, it uses your Google account as this computer does, un…"
+// in the language the app shows.
+//
+// The dialog's text on a computer, when the phone or computer named {name}
+// asks for its YouTube Music sign-in.
+func RemoteSignInAsks(name string) string { return In(i18n.Locale()).RemoteSignInAsks(name) }
+
+// RemoteSignInAsks says "{name} asks for this computer's YouTube Music sign-in. Allowed, it uses your Google account as this computer does, un…"
+// in the language of msgs.
+//
+// The dialog's text on a computer, when the phone or computer named {name}
+// asks for its YouTube Music sign-in.
+func (msgs Messages) RemoteSignInAsks(name string) string {
+	return Catalog.Format(msgs.locale, "remoteSignInAsks", map[string]any{"name": name})
+}
+
+// RemoteSignInDeny says "Don't allow"
+// in the language the app shows.
+//
+// The dialog's button that refuses to hand the YouTube Music sign-in over.
+func RemoteSignInDeny() string { return In(i18n.Locale()).RemoteSignInDeny() }
+
+// RemoteSignInDeny says "Don't allow"
+// in the language of msgs.
+//
+// The dialog's button that refuses to hand the YouTube Music sign-in over.
+func (msgs Messages) RemoteSignInDeny() string {
+	return Catalog.Format(msgs.locale, "remoteSignInDeny", nil)
+}
+
+// RemoteSignInTitle says "Sign {name} in to YouTube Music?"
+// in the language the app shows.
+//
+// Title of the dialog on a computer, when the phone or computer named
+// {name}, paired with it, asks for its YouTube Music sign-in.
+func RemoteSignInTitle(name string) string { return In(i18n.Locale()).RemoteSignInTitle(name) }
+
+// RemoteSignInTitle says "Sign {name} in to YouTube Music?"
+// in the language of msgs.
+//
+// Title of the dialog on a computer, when the phone or computer named
+// {name}, paired with it, asks for its YouTube Music sign-in.
+func (msgs Messages) RemoteSignInTitle(name string) string {
+	return Catalog.Format(msgs.locale, "remoteSignInTitle", map[string]any{"name": name})
 }
 
 // RemoteSwitch says "Allow remote control"

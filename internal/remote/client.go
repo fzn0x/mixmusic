@@ -204,8 +204,10 @@ type Session struct {
 	// version, as its welcome told.
 	features []string
 	timing   Timing
-	// handing runs one hand-over at a time.
+	// handing runs one hand-over at a time, and signing one ask for a
+	// sign-in.
 	handing sync.Mutex
+	signing sync.Mutex
 
 	mu       sync.Mutex
 	state    State
@@ -221,6 +223,10 @@ type Session struct {
 	handed  int64
 	taken   chan Taken
 	brought chan HandOver
+	// asked counts the asks for a sign-in, and signedIn waits for the
+	// answer to the one under way (SignIn).
+	asked    int64
+	signedIn chan SignIn
 }
 
 // Name returns the name of the computer controlled, as it told it.
@@ -333,6 +339,10 @@ func (s *Session) read() {
 		case "brought":
 			if m.HandOver != nil {
 				s.broughtOver(cleanHandOver(*m.HandOver))
+			}
+		case "signedin":
+			if m.SignIn != nil {
+				s.signedInAnswer(cleanSignIn(*m.SignIn))
 			}
 		case "refused":
 			s.end(errOf(m.Reason))

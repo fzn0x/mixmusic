@@ -62,6 +62,12 @@ remembers that address, and connects there from then on.
 On Android, MixMusic holds Wi-Fi's multicast lock while it looks for the
 computers, which many phones need to hear them, and lets it go after.
 
+A phone paired signs in to YouTube Music with the computer's sign-in, as
+[Accounts](accounts.md#on-a-phone-or-a-tablet) says: the computer asks you
+first, in a dialog that names the phone, and hands it over only once you
+**Allow** it there. **Don't allow**, closing the dialog, or two minutes
+without an answer, refuses it.
+
 ## Control it
 
 The page of a computer paired shows what plays there: the cover, the

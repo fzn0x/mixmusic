@@ -521,6 +521,36 @@
   "accountSettingsYouTubeBrowser": "Browser",
   "accountSettingsYouTubeChannelAbout": "Brand channels of your account have their own home feed, library and likes.",
   "accountSettingsYouTubeChannelTitle": "Channel",
+  "accountSettingsYouTubeComputerButton": "Sign in from {name}",
+  "@accountSettingsYouTubeComputerButton": {
+    "description": "On a phone or a tablet, the button that signs in to YouTube Music with the sign-in of the computer named {name}, paired with it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSettingsYouTubeComputerDesc": "MixMusic on a computer paired with this phone gives it its YouTube Music sign-in, once you allow it there. It goes encrypted, between the two alone.",
+  "@accountSettingsYouTubeComputerDesc": {
+    "description": "On a phone or a tablet, under the title of the way to sign in with MixMusic on a computer."
+  },
+  "accountSettingsYouTubeComputerNone": "No computer is paired with this phone yet. Pair one in Remote control, then sign in from it here.",
+  "@accountSettingsYouTubeComputerNone": {
+    "description": "On a phone or a tablet with no computer paired, in place of the buttons that sign in from one. Remote control is the page's name, as remoteTitle."
+  },
+  "accountSettingsYouTubeComputerTitle": "Sign in with MixMusic on your computer",
+  "@accountSettingsYouTubeComputerTitle": {
+    "description": "On a phone or a tablet, the title of the way to sign in to YouTube Music with the sign-in of MixMusic on a computer paired with it."
+  },
+  "accountSettingsYouTubeComputerWaiting": "Allow it on {name}…",
+  "@accountSettingsYouTubeComputerWaiting": {
+    "description": "On a phone or a tablet, the button's text while the computer named {name} asks its user to allow the sign-in.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "accountSettingsYouTubeCookieForm": "Import from a browser. Sign in with the session of a browser you signed in to YouTube Music with. Browser. Profile. Another profile than the browser's own, by its name or its folder. MixMusic finds those of Zen, Helium and the browsers installed as Flatpaks in their folders. Import. MixMusic reads the browser's cookies with yt-dlp, keeps YouTube's alone, encrypted on this computer, and deletes the rest at once. Close the browser first: while it's open, it may hold its cookies, or not have saved a new sign-in yet. Recent Chrome on Windows seals its cookies against other programs: use Firefox there, or paste a cookie header. Paste a cookie header. In a tab signed in to music.youtube.com, open the developer tools, and copy the Cookie header of a request to music.youtube.com from the Network panel. The text of a cookies.txt file will do too. Sign in with it. Log in. A cookie header is as good as your password: paste it here alone. YouTube may end a session that goes on in the browser; one from a private window you then close lasts longest.",
   "@accountSettingsYouTubeCookieForm": {
     "description": "Never shown: what Settings' search finds the form that imports a browser's YouTube Music session by, its steps and labels, then words people search for. Translate it, and give the words and synonyms people search for in your language."
@@ -10583,6 +10613,15 @@
       }
     }
   },
+  "remoteProblemNotSignedIn": "MixMusic on {name} isn't signed in to YouTube Music: sign in there first.",
+  "@remoteProblemNotSignedIn": {
+    "description": "On a phone, why signing in to YouTube Music from the computer named {name} failed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "remoteProblemOff": "Remote control is off on {name}.",
   "@remoteProblemOff": {
     "description": "Why remote control with the computer named {name} failed.",
@@ -10595,6 +10634,33 @@
   "remoteProblemOlder": "MixMusic on {name} is older, and can't do that: update it there.",
   "@remoteProblemOlder": {
     "description": "Why remote control with the computer named {name} failed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteProblemSignInBusy": "{name} asks its user about another sign-in: try again in a moment.",
+  "@remoteProblemSignInBusy": {
+    "description": "On a phone, why signing in to YouTube Music from the computer named {name} failed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteProblemSignInDenied": "{name} didn't allow the sign-in.",
+  "@remoteProblemSignInDenied": {
+    "description": "On a phone, why signing in to YouTube Music from the computer named {name} failed: its user refused.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteProblemSignInLate": "Nobody allowed the sign-in on {name} in time: try again, and allow it there.",
+  "@remoteProblemSignInLate": {
+    "description": "On a phone, why signing in to YouTube Music from the computer named {name} failed: nobody answered there within two minutes.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -10697,6 +10763,32 @@
   },
   "remoteRemoved": "Removed {name}",
   "@remoteRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteSignInAllow": "Allow",
+  "@remoteSignInAllow": {
+    "description": "The dialog's button that hands the YouTube Music sign-in over to the phone or computer that asks."
+  },
+  "remoteSignInAsks": "{name} asks for this computer's YouTube Music sign-in. Allowed, it uses your Google account as this computer does, until you sign out there.",
+  "@remoteSignInAsks": {
+    "description": "The dialog's text on a computer, when the phone or computer named {name} asks for its YouTube Music sign-in.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteSignInDeny": "Don't allow",
+  "@remoteSignInDeny": {
+    "description": "The dialog's button that refuses to hand the YouTube Music sign-in over."
+  },
+  "remoteSignInTitle": "Sign {name} in to YouTube Music?",
+  "@remoteSignInTitle": {
+    "description": "Title of the dialog on a computer, when the phone or computer named {name}, paired with it, asks for its YouTube Music sign-in.",
     "placeholders": {
       "name": {
         "type": "String"

@@ -114,6 +114,8 @@ type shell struct {
 	// twoPanes is set while the window is a tablet's two panes, from
 	// phoneWidth to tabletWidth wide (#892).
 	twoPanes bool
+	// orient is how a phone's screen may turn (#895).
+	orient orientationState
 	// set is the settings, as the window's controls change them, and base
 	// what refresh read last, which save tells the changes from.
 	set, base settings.Settings

@@ -94,6 +94,7 @@ func main() {
 		LastCrash:    lastCrash,
 		Interface:    Open,
 		Mini:         OpenMini,
+		MiniOnPhone:  miniScene,
 		Notch:        OpenNotch,
 		BackupsDir:   portableBackups(portable),
 		Restored:     &restored,

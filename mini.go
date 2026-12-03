@@ -37,6 +37,9 @@ func OpenMini(a *app.App) *mygo.Window {
 	s := newShell(a, a.GoPlayer())
 	w, h, minW, minH, maxH := miniSize(s.set.Zoom)
 	s.attach(mygo.NewWindow(mygo.WindowOptions{
+		// An iPad's is a window of the system's own, beside MixMusic's
+		// and other apps' (#913); a computer's floats over them.
+		OwnScene:    miniScene(),
 		Title:       locales.MiniWindowTitle(),
 		Width:       w,
 		Height:      h,

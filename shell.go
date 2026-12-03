@@ -14,6 +14,8 @@ import (
 // and the side panel, and the player bar across the bottom; or, in a
 // window as narrow as a phone's, the phone's layout (phoneShell).
 func (s *shell) view(c *ui.Context) {
+	s.art.startFrame()
+	s.moving.frameAt = s.moving.clock()
 	s.st = s.p.State()
 	s.startPage()
 	s.kept = s.svc.Downloads.Snapshot()

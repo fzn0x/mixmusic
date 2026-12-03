@@ -57,6 +57,9 @@ type movingCovers struct {
 	sweep *time.Timer
 	// now is time.Now, which tests replace.
 	now func() time.Time
+	// frameAt is when the last frame of the main window began: the GIFs it
+	// built are those trim keeps.
+	frameAt time.Time
 	// clips are the albums' clips (movingclip.go).
 	clips movingClips
 }

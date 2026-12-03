@@ -79,6 +79,9 @@ type artworks struct {
 	m      map[artKey]*artEntry
 	bytes  int
 	clock  uint64
+	// frame is the clock as the last frame began: the images it showed
+	// were used since (trim).
+	frame uint64
 	// phosphor tints the artwork as the theme asks.
 	phosphor bool
 	// failing are the hosts whose images failed, until one loads.
@@ -331,6 +334,21 @@ func scaleDown(img image.Image, px int) image.Image {
 	dst := image.NewRGBA(image.Rect(0, 0, w, h))
 	draw.CatmullRom.Scale(dst, dst.Bounds(), img, b, draw.Src, nil)
 	return dst
+}
+
+// startFrame marks a frame's start, whose images trim keeps.
+func (a *artworks) startFrame() { a.frame = a.clock }
+
+// trim drops every image the last frame didn't show, as the system runs
+// short of memory (#907): what shows stays, and what showed before loads
+// again from the store on the disk once it shows again.
+func (a *artworks) trim() {
+	for k, e := range a.m {
+		if e.bmp != nil && e.used <= a.frame {
+			a.bytes -= e.size
+			delete(a.m, k)
+		}
+	}
 }
 
 // evict drops the images shown least recently, past the budget.

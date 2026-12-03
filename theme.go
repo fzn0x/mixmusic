@@ -109,6 +109,9 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	if th.Builtin {
 		fx = themeEffects(th, s.ThemeOptions[th.ID])
 	}
+	if onPhone {
+		fx = phoneEffects(fx)
+	}
 	// The accent: the artwork's, the user's, or the theme's.
 	pick := s.Accent
 	if s.DynamicAccent && artwork != "" {

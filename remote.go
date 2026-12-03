@@ -38,6 +38,9 @@ type remoteView struct {
 	// handing is set while what plays here moves to another computer, and
 	// bringing while what plays there moves here.
 	handing, bringing bool
+	// add is the box of the phone's Remote control page that adds a
+	// computer by its address (remotecomputers.go).
+	add remoteAdd
 }
 
 // remotePath is the page of the computer id.

@@ -137,6 +137,9 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 	case r.Match("/now-playing"):
 		r.Title(locales.NowPlayingTitle())
 		s.nowPlayingPage(c)
+	case r.Match(remoteComputersPath):
+		r.Title(locales.RemoteTitle())
+		s.remoteComputersPage(c)
 	case r.Match("/remote/{id}"):
 		s.remotePage(c, r.Param("id"))
 	case r.Match(roomsPath):

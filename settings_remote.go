@@ -2,7 +2,8 @@ package main
 
 // Settings › Desktop › Remote control (#353): whether the other computers
 // with MixMusic on the network may find this one, pair with it and
-// control it, and the computers paired, each with Remove.
+// control it, the addresses a phone types to pair with it (#900), and the
+// computers paired, each with Remove.
 
 import (
 	"github.com/egoist/mygo/ui"
@@ -33,6 +34,16 @@ func (s *shell) remoteSettings(c *ui.Context) {
 			if s.firewallKeepsOut() {
 				s.hint(c, locales.RemoteFirewallHint())
 			}
+		}
+		// Where a phone that doesn't find it types it (#900).
+		if addrs := rc.Addresses(); on && len(addrs) > 0 {
+			s.row(c, locales.RemoteAddresses(), locales.RemoteAddressesAbout(), func() {
+				ui.Column(c).AlignItems(ui.End).Gap(2).Children(func() {
+					for _, a := range addrs {
+						ui.Text(c, a).FontSize(s.lk.smallSize()).FontFeatures("tnum").Selectable()
+					}
+				})
+			}, "address ip port phone")
 		}
 		paired := rc.Paired()
 		if len(paired) == 0 {

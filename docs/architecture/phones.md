@@ -367,7 +367,12 @@ iPhones alike, as its size first shows and again as it changes, so a
 foldable opened turns, and closed stays upright again. A tablet's screen is
 left to the system. iPhones' Info.plist keeps both ways (`ios.orientations`),
 as iOS never turns to a way it leaves out, for the lyrics stage on its side
-(#916). Android 16 may turn a large screen whatever an app asks, which
+(#916): while the stage shows, a phone may turn every way, for its lines
+to run across the screen held on its side, and the window asks again as
+it opens and closes (`orientationState.stage`). The stage shows over
+either layout, so the phone on its side lays out two panes beneath it;
+closed, the phone is held upright again, which turns its screen back.
+Android 16 may turn a large screen whatever an app asks, which
 tablets need not mind: their window is laid out by its width.
 `orientation_test.go` stands in for the screen and the system.
 

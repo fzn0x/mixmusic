@@ -62,6 +62,51 @@ waitstate() {
 	return 1
 }
 
+# A tablet's window, resized as split screen and free-form windows resize
+# it, and a display's density changed (#897): MixMusic lays the window out
+# again by its width, in the same process, as MyGo's manifest keeps the
+# activity through these changes. At a density of 160, a pixel is a dp:
+# 800 wide shows two panes, 1280 the computer's layout and 480 the phone's,
+# and 1280 at 240 is 853 dp wide, two panes again.
+layout() {
+	local snap
+	snap=$(mygo-automation snapshot 2>&1)
+	if grep -q 'key=phone-tabs' <<<"$snap"; then
+		echo phone
+	elif grep -q 'key=shuffle' <<<"$snap"; then
+		echo computer
+	elif grep -q 'key=palette' <<<"$snap"; then
+		echo two-panes
+	else
+		echo none
+	fi
+}
+pid=$(adb shell pidof "$pkg" | tr -d '\r')
+if mygo-automation open --socket tcp:localhost:9000; then
+	adb shell wm density 160
+	for step in "800x1280 160 two-panes" "1280x800 160 computer" "480x800 160 phone" "1280x800 240 two-panes"; do
+		read -r size density want <<<"$step"
+		adb shell wm size "$size"
+		adb shell wm density "$density"
+		got=none
+		for _ in $(seq 15); do
+			sleep 1
+			got=$(layout)
+			[ "$got" = "$want" ] && break
+		done
+		now=$(adb shell pidof "$pkg" | tr -d '\r')
+		echo "A screen of $size at $density: the $got layout, process $now."
+		[ "$got" = "$want" ] || fail "A screen of $size at $density shows the $got layout, not $want."
+		[ "$now" = "$pid" ] || fail "A screen of $size at $density started MixMusic again: process $now, not $pid."
+	done
+	mygo-automation screenshot mixmusic-android-resized.png || echo "::warning::No screenshot of the resized window."
+	mygo-automation close
+else
+	fail "MixMusic no longer listened for automation."
+fi
+adb shell wm size reset
+adb shell wm density reset
+
 # The phone's music: Android's Music folder, which MixMusic reads once the
 # user lets it (#902), as pm grant does here, with a minute and a half of a
 # quiet tone.

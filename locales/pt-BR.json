@@ -2396,7 +2396,7 @@
   "playlistImportUntickAll": "Desmarcar todas",
   "playlistImportWhere": "Para onde vão",
   "playlistImportYourLibrary": "Sua Biblioteca",
-  "playlistReadCut": "O MixMusic mostra e toca {max, plural, one {a primeira # faixa} many {as primeiras # de faixas} other {as primeiras # faixas}} de {noun, select, mix {um mix} playlist {uma playlist} other {uma lista}}: este tem mais.",
+  "playlistReadCut": "O MixMusic mostra e toca apenas o início {noun, select, mix {deste mix} playlist {desta playlist} other {desta lista}}, com limite de {max, plural, one {# faixa} many {# de faixas} other {# faixas}}. Há mais faixas.",
   "playlistReadCutOf": "{noun, select, mix {Este mix tem} playlist {Esta playlist tem} other {Esta lista tem}} {count, plural, one {# faixa} many {# de faixas} other {# faixas}}: o MixMusic mostra e toca as primeiras {n}.",
   "playlistReadLoading": "Carregando faixas · {n}",
   "playlistReadLoadingLabel": "Carregando faixas",

@@ -122,6 +122,9 @@ type Options struct {
 	// listen and keep its key in place of the network and the credential
 	// store: tests set it (remote.go).
 	Remote *RemoteOptions
+	// PhoneMusic, when set, has the app read its music as a phone does,
+	// from the folder it names: tests set it (phonemusic.go).
+	PhoneMusic *PhoneMusicOptions
 	// Room, when set, has the rooms of Listen with friends find each other
 	// and listen in place of the network, and play in step without the
 	// engine: tests set it (room.go).
@@ -190,9 +193,11 @@ type App struct {
 	cache        *stream.Cache
 	downloads    *downloads.Manager
 	// localFiles is the index of the music on the computer, and
-	// localScans its scans.
+	// localScans its scans; phoneMedia the permission to read a phone's
+	// (phonemusic.go).
 	localFiles   *localfiles.Index
 	localScans   localScans
+	phoneMedia   phoneMedia
 	loudness     *loudnessBook
 	matcher      *match.Matcher
 	labels       *labelCache

@@ -1,0 +1,161 @@
+package app
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/fzn0x/mixmusic/builtin"
+	"github.com/fzn0x/mixmusic/internal/settings"
+)
+
+// fakeAccess is Android's permission to read the songs, which Ask gives
+// as the user answers.
+type fakeAccess struct {
+	granted, answer bool
+	asked           int
+}
+
+func (f *fakeAccess) Granted() bool { return f.granted }
+func (f *fakeAccess) Ask(context.Context) (bool, error) {
+	f.asked++
+	f.granted = f.answer
+	return f.granted, nil
+}
+
+// phoneApp is an app that reads its music as a phone does, from a folder
+// holding a song, with Android's permission acc, nil for iOS; and with a
+// computer's folder of another song in its settings, which a phone never
+// reads.
+func phoneApp(t *testing.T, acc MediaAccess) (*App, string) {
+	t.Helper()
+	dir := t.TempDir()
+	phone, computer := filepath.Join(dir, "Music"), filepath.Join(dir, "computer")
+	for _, d := range []string{phone, computer} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	flacData, err := os.ReadFile(filepath.Join("..", "..", "flac", "testdata", "stereo-16.flac"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []string{filepath.Join(phone, "Slow Tide.flac"), filepath.Join(computer, "Low Water.flac")} {
+		if err := os.WriteFile(p, flacData, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a, err := New(Options{DataDir: filepath.Join(dir, "data"), CacheDir: filepath.Join(dir, "cache"), Builtin: builtin.FS, Version: "test",
+		PhoneMusic: &PhoneMusicOptions{Dir: phone, Access: acc}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(a.Close)
+	st := a.settings.Get()
+	st.LocalFiles = settings.LocalFiles{MusicFolders: []string{computer}}
+	if err := a.settings.Set(st); err != nil {
+		t.Fatal(err)
+	}
+	return a, phone
+}
+
+// titles are the titles of the tracks the index holds, in order.
+func titles(l *LocalFiles) []string {
+	var out []string
+	for _, t := range l.Tracks() {
+		out = append(out, t.Title)
+	}
+	slices.Sort(out)
+	return out
+}
+
+// untilTitles waits for the index to hold the tracks of titles.
+func untilTitles(t *testing.T, l *LocalFiles, want ...string) {
+	t.Helper()
+	for deadline := time.Now().Add(10 * time.Second); !slices.Equal(titles(l), want); time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("the index holds %q, want %q", titles(l), want)
+		}
+	}
+}
+
+// TestPhoneMusicAllowed reads the phone's own folder alone (#902), and on
+// Android only once the user let MixMusic read it: before, the index holds
+// nothing, and Allow asks, then reads the folder.
+func TestPhoneMusicAllowed(t *testing.T) {
+	acc := &fakeAccess{answer: true}
+	a, phone := phoneApp(t, acc)
+	l := &LocalFiles{a}
+	if l.PhoneFolder() != phone || l.PhoneAllowed() {
+		t.Fatalf("before asking: folder %q, allowed %v", l.PhoneFolder(), l.PhoneAllowed())
+	}
+	a.startLocalFiles()
+	time.Sleep(100 * time.Millisecond)
+	if got := titles(l); len(got) != 0 {
+		t.Fatalf("before the user let MixMusic read the songs, the index holds %q", got)
+	}
+	ok, err := l.AllowPhone(context.Background())
+	if !ok || err != nil || acc.asked != 1 || !l.PhoneAllowed() {
+		t.Fatalf("AllowPhone = %v, %v; asked %d", ok, err, acc.asked)
+	}
+	untilTitles(t, l, "Slow Tide")
+}
+
+// TestPhoneMusicDenied keeps the index empty while the user turns the
+// permission down, and asks again at each Allow.
+func TestPhoneMusicDenied(t *testing.T) {
+	acc := &fakeAccess{}
+	a, _ := phoneApp(t, acc)
+	l := &LocalFiles{a}
+	a.startLocalFiles()
+	for range 2 {
+		if ok, err := l.AllowPhone(context.Background()); ok || err != nil {
+			t.Fatalf("AllowPhone, turned down = %v, %v", ok, err)
+		}
+	}
+	time.Sleep(100 * time.Millisecond)
+	if got := titles(l); len(got) != 0 || acc.asked != 2 || l.PhoneAllowed() {
+		t.Errorf("turned down: the index holds %q, asked %d, allowed %v", got, acc.asked, l.PhoneAllowed())
+	}
+}
+
+// TestPhoneMusicFilesApp reads the folder at once where nothing is asked,
+// as on iOS, and copies the songs the user adds into it, beside one of the
+// same name, then reads them.
+func TestPhoneMusicFilesApp(t *testing.T) {
+	a, phone := phoneApp(t, nil)
+	l := &LocalFiles{a}
+	a.startLocalFiles()
+	untilTitles(t, l, "Slow Tide")
+	if ok, err := l.AllowPhone(context.Background()); !ok || err != nil {
+		t.Errorf("AllowPhone on iOS = %v, %v", ok, err)
+	}
+	picked := filepath.Join(t.TempDir(), "Slow Tide.flac")
+	data, err := os.ReadFile(filepath.Join(phone, "Slow Tide.flac"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(picked, data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := l.AddToPhone([]string{picked, filepath.Join(t.TempDir(), "gone.flac")}); n != 1 || err == nil {
+		t.Errorf("AddToPhone = %d, %v; want 1 and the missing file's error", n, err)
+	}
+	if _, err := os.Stat(filepath.Join(phone, "Slow Tide (2).flac")); err != nil {
+		t.Errorf("the song added beside one of its name: %v", err)
+	}
+	untilTitles(t, l, "Slow Tide", "Slow Tide (2)")
+}
+
+// TestComputerMusicFolders reads the settings' folders off phones, as
+// before, and says no folder of a phone.
+func TestComputerMusicFolders(t *testing.T) {
+	a, _ := localApp(t)
+	l := &LocalFiles{a}
+	if got := a.musicFolders(a.settings.Get()); len(got) != 1 || l.PhoneFolder() != "" || !l.PhoneAllowed() {
+		t.Errorf("a computer: folders %q, phone folder %q, allowed %v", got, l.PhoneFolder(), l.PhoneAllowed())
+	}
+}

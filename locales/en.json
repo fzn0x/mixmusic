@@ -8643,6 +8643,14 @@
   "playbackQualityBest": "best",
   "playbackQualityDesc": "Data saver streams smaller files of YouTube Music.",
   "playbackQualitySaver": "data saver",
+  "playbackSaverOnMobile": "Data saver on mobile data",
+  "@playbackSaverOnMobile": {
+    "description": "On a phone or a tablet, the switch of Settings › Playback that streams at data saver's quality over mobile data, beside the Quality setting."
+  },
+  "playbackSaverOnMobileDesc": "Over mobile data, or a metered Wi-Fi, songs and music videos stream at data saver's smaller quality, whatever Quality says.",
+  "@playbackSaverOnMobileDesc": {
+    "description": "Under the switch that streams at data saver's quality over mobile data."
+  },
   "playbackSignInAgain": "sign in again",
   "playbackSignInAgainBody": "You signed in before MixMusic played Spotify itself, which your sign-in doesn't allow yet. Until you sign in again, Spotify tracks play from YouTube Music.",
   "playbackSignInAgainTitle": "Sign in to Spotify again",

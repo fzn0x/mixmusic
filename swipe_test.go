@@ -76,6 +76,10 @@ func TestComputerRowsDontSwipe(t *testing.T) {
 	s.loads["album:al-x"] = &loaded[media.Album]{done: true, value: album}
 	tt := testerOf(t, s, 1280, 900)
 	show(s, tt, "/album/al-x")
+	// No actions behind its rows, which a phone's swipe would reveal.
+	if _, ok := tt.Find(locales.PanelPlayNext()); ok {
+		t.Error("a computer's row has swipe actions")
+	}
 	row, _ := tt.Find(tr.Title)
 	fingerSwipe(tt, row.X+row.W-20, row.Y+row.H/2, row.X+20, row.Y+row.H/2)
 	if r, _ := tt.Find(tr.Title); r.X != row.X || tt.HasText(locales.SwipeUnlike()) {

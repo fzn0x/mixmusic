@@ -179,7 +179,7 @@ func (s *shell) pageScroll(c *ui.Context, content func()) {
 		s.scrollBack(c, track)
 	}
 	page.Children(func() {
-		if track != nil {
+		if track != nil && !onPhone {
 			s.pullStrip(c)
 		}
 		col := ui.Column(c.Key("page-content")).Padding(0, s.lk.gutter, 64)
@@ -192,7 +192,11 @@ func (s *shell) pageScroll(c *ui.Context, content func()) {
 		}
 	})
 	// Once the content took where the page is: it may have moved it.
-	if track != nil {
+	switch {
+	case track != nil && onPhone:
+		page.TrackScroll(track)
+		s.touchPull(page)
+	case track != nil:
 		page.TrackScroll(track).HandleInput(s.pullInput)
 	}
 }

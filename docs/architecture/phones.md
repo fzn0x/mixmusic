@@ -145,6 +145,15 @@ cache's, the themes', the plugins' or the logs' folder, nor picks another
 phone shares it: `Shell.ShowItemInFolder` opens the share sheet there, and
 the item says Share.
 
+A finger has no double click and no pointer to hover (#891). On a phone
+or a tablet, a tap on a track's row plays it, and a long press opens its
+menu, as MyGo opens context menus, with Select, which starts picking
+tracks; while tracks are picked a tap picks. Each row's menu button always
+shows, and so does the play circle of each tile that plays: the queue's
+buttons of a song's tile stay in its menu. A page pulls to refresh with
+MyGo's `PullToRefresh` (`touchPull`), the system's own indicator, in place
+of the strip a wheel or a touchpad pulls on computers.
+
 A phone never quits an app either: the user leaves it, and the system may
 end it in the background without a word, so that the handlers of a quit
 never run (#886). MyGo tells the app's going to the background as the

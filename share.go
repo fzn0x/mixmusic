@@ -113,6 +113,18 @@ func playlistShare(p media.Playlist) shareTarget {
 func (s *shell) shareItem(m *ui.Menu, t shareTarget) {
 	m.Submenu(locales.ShareMenu(), func(m *ui.Menu) {
 		for _, l := range t.links {
+			// A phone shares through the system's sheet (#911), which
+			// copies the link too.
+			if onPhone {
+				label := locales.ShareSendLink()
+				if len(t.links) > 1 {
+					label = locales.ShareSendOn(l.service)
+				}
+				if m.Item(label).Chosen() {
+					s.sendLink(l.url)
+				}
+				continue
+			}
 			label := locales.ShareCopyLink()
 			if len(t.links) > 1 {
 				label = locales.ShareCopyOn(l.service)
@@ -128,11 +140,15 @@ func (s *shell) shareItem(m *ui.Menu, t shareTarget) {
 		if len(t.links) > 0 || t.onService != nil {
 			m.Separator()
 		}
-		if m.Item(locales.ShareSaveImage()).Chosen() {
-			s.saveCard(t.title, t.art, sharecard.Square, s.titleCard(t))
+		image, story := locales.ShareSaveImage(), locales.ShareSaveStory()
+		if onPhone {
+			image, story = locales.ShareSendImage(), locales.ShareSendStory()
 		}
-		if m.Item(locales.ShareSaveStory()).Chosen() {
-			s.saveCard(t.title, t.art, sharecard.Story, s.titleCard(t))
+		if m.Item(image).Chosen() {
+			s.keepCard(t.title, t.art, sharecard.Square, s.titleCard(t))
+		}
+		if m.Item(story).Chosen() {
+			s.keepCard(t.title, t.art, sharecard.Story, s.titleCard(t))
 		}
 	})
 }
@@ -216,6 +232,50 @@ var saveFileDialog = func(opts mygo.SaveDialogOptions) (string, error) { return 
 
 // cardCoverWait is how long the cover of a card may take to come.
 const cardCoverWait = 20 * time.Second
+
+// shareSheet opens the system's share sheet with o, as a phone shares;
+// tests replace it.
+var shareSheet = func(o mygo.ShareOptions) error { return mygo.Share(o) }
+
+// sendLink opens the share sheet with url, beside the main thread, and says
+// why when it can't.
+func (s *shell) sendLink(url string) {
+	go func() {
+		if err := shareSheet(mygo.ShareOptions{URL: url}); err != nil {
+			s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+		}
+	}()
+}
+
+// keepCard keeps the card build makes, at size: a computer saves it where
+// the user says (saveCard), and a phone, which has no such dialog, shares
+// it through the system's sheet (sendCard), whose Save Image saves it.
+func (s *shell) keepCard(name string, art []media.Image, size sharecard.Size, build cardBuilder) {
+	if onPhone {
+		s.sendCard(name, art, size, build)
+		return
+	}
+	s.saveCard(name, art, size, build)
+}
+
+// sendCard draws the card build makes, at size, beside the main thread,
+// into the temporary folder, and opens the share sheet with it (#911).
+func (s *shell) sendCard(name string, art []media.Image, size sharecard.Size, build cardBuilder) {
+	fam := s.lk.cardFamily()
+	go func() {
+		dir := filepath.Join(os.TempDir(), "mixmusic-share")
+		path, err := "", os.MkdirAll(dir, 0o755)
+		if err == nil {
+			path, err = s.writeCard(filepath.Join(dir, cardFileName(name)), art, size, fam, build)
+		}
+		if err == nil {
+			err = shareSheet(mygo.ShareOptions{Files: []string{path}})
+		}
+		if err != nil {
+			s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+		}
+	}()
+}
 
 // saveCard asks where to save the card build makes, at size, beside the
 // main thread, then draws it with the cover art gives, if it comes, and

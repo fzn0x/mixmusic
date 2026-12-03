@@ -88,15 +88,19 @@ func (s *shell) lyricsShareBar(c *ui.Context, t media.Track, ly lyrics.Lyrics, w
 		}
 		n := len(pick.lines)
 		hint := locales.LyricsShareHint()
+		save, story := locales.LyricsShareSave(), locales.LyricsShareStory()
+		if onPhone {
+			hint, save, story = locales.LyricsShareHintTap(), locales.LyricsShareSend(), locales.LyricsShareSendStory()
+		}
 		if n > 0 {
 			hint = locales.LyricsShareChosen(n)
 		}
 		ui.Text(c, hint).FontSize(k.smallSize()).TextColor(k.muted)
 		if n > 0 {
-			if s.button(c, "lyrics-share-save-"+where, locales.LyricsShareSave(), true).Clicked() {
+			if s.button(c, "lyrics-share-save-"+where, save, true).Clicked() {
 				s.saveLyricsCard(t, ly, sharecard.Square)
 			}
-			if s.button(c, "lyrics-share-story-"+where, locales.LyricsShareStory(), false).Clicked() {
+			if s.button(c, "lyrics-share-story-"+where, story, false).Clicked() {
 				s.saveLyricsCard(t, ly, sharecard.Story)
 			}
 		}
@@ -133,7 +137,7 @@ func (s *shell) saveLyricsCard(t media.Track, ly lyrics.Lyrics, size sharecard.S
 	default:
 		credit = locales.LyricsShareCreditBy(lyricsSourceName(ly.Source), ly.By)
 	}
-	s.saveCard(t.Title, t.Artwork, size, func(cover image.Image, size sharecard.Size) sharecard.Card {
+	s.keepCard(t.Title, t.Artwork, size, func(cover image.Image, size sharecard.Size) sharecard.Card {
 		c := sharecard.Card{Size: size, Colors: colors, Cover: cover, CoverAt: sharecard.CoverFoot}
 		for n, text := range lines {
 			gap := 30.0

@@ -119,6 +119,9 @@ type remoteState struct {
 	addrsAt    time.Time
 	// code is the code this computer shows while another pairs with it.
 	code *RemoteCode
+	// signInAsk is the computer that asks for this one's YouTube Music
+	// sign-in, which the window asks its user about (#901).
+	signInAsk *remoteSignInAsk
 	// The computers found, and when a look last ran.
 	found    map[string]remoteFound
 	browsing bool

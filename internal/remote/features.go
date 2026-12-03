@@ -28,10 +28,14 @@ const (
 	// can play, its sound outputs and the cast devices it found, and it
 	// takes OpOutput.
 	FeatureOutputs = "outputs"
+	// FeatureSignIn: the computer controlled hands its YouTube Music
+	// sign-in to the one that controls it, as that one asks and its user
+	// allows (SignIn, #901).
+	FeatureSignIn = "signin"
 )
 
 // features are those of this MixMusic.
-var features = []string{FeatureQueue, FeatureHandOver, FeatureBring, FeatureModes, FeatureOutputs}
+var features = []string{FeatureQueue, FeatureHandOver, FeatureBring, FeatureModes, FeatureOutputs, FeatureSignIn}
 
 // FeatureKeep: the computer that pairs, which tells it in its hello to
 // pair, waits for paired as long as the one controlled may take to keep

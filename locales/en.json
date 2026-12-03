@@ -7491,8 +7491,20 @@
   },
   "lyricsShareDone": "done",
   "lyricsShareHint": "Click the lines to share.",
+  "lyricsShareHintTap": "Tap the lines to share.",
+  "@lyricsShareHintTap": {
+    "description": "On a phone or a tablet, above the lyrics while the user chooses the lines to share, as lyricsShareHint says on a computer."
+  },
   "lyricsShareLines": "share lines",
   "lyricsShareSave": "save image",
+  "lyricsShareSend": "share image",
+  "@lyricsShareSend": {
+    "description": "On a phone or a tablet, the button that opens the system's share sheet with a square image of the lyrics' lines chosen, or of a recap of what the user listened to, as lyricsShareSave and recapSaveImage save it on a computer."
+  },
+  "lyricsShareSendStory": "share for a story",
+  "@lyricsShareSendStory": {
+    "description": "On a phone or a tablet, the button that opens the system's share sheet with a tall image for a story, of the lyrics' lines chosen or of a recap, as lyricsShareStory and recapSaveStory save it on a computer."
+  },
   "lyricsShareStory": "save for a story",
   "lyricsShowAs": "Show lyrics as",
   "lyricsShowInLatin": "Show lyrics in Latin letters",
@@ -11907,6 +11919,27 @@
         "type": "String"
       }
     }
+  },
+  "shareSendImage": "Share image…",
+  "@shareSendImage": {
+    "description": "On a phone or a tablet, the item of the Share menu that opens the system's share sheet with a square image of a song, an album or a playlist, as shareSaveImage saves it on a computer."
+  },
+  "shareSendLink": "Share link…",
+  "@shareSendLink": {
+    "description": "On a phone or a tablet, the item of the Share menu that opens the system's share sheet with the link of a song, an album or a playlist, as shareCopyLink copies it on a computer."
+  },
+  "shareSendOn": "Share the link on {service}…",
+  "@shareSendOn": {
+    "description": "On a phone or a tablet, the item of the Share menu that opens the system's share sheet with the link to its page on the service named {service}, as shareCopyOn copies it on a computer.",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "shareSendStory": "Share image for a story…",
+  "@shareSendStory": {
+    "description": "On a phone or a tablet, the item of the Share menu that opens the system's share sheet with a tall image for a story, as shareSaveStory saves it on a computer."
   },
   "shellGoHome": "go home",
   "shellLost": "Lost",

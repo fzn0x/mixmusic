@@ -23538,6 +23538,22 @@ func (msgs Messages) LyricsShareHint() string {
 	return Catalog.Format(msgs.locale, "lyricsShareHint", nil)
 }
 
+// LyricsShareHintTap says "Tap the lines to share."
+// in the language the app shows.
+//
+// On a phone or a tablet, above the lyrics while the user chooses the lines
+// to share, as lyricsShareHint says on a computer.
+func LyricsShareHintTap() string { return In(i18n.Locale()).LyricsShareHintTap() }
+
+// LyricsShareHintTap says "Tap the lines to share."
+// in the language of msgs.
+//
+// On a phone or a tablet, above the lyrics while the user chooses the lines
+// to share, as lyricsShareHint says on a computer.
+func (msgs Messages) LyricsShareHintTap() string {
+	return Catalog.Format(msgs.locale, "lyricsShareHintTap", nil)
+}
+
 // LyricsShareLines says "share lines"
 // in the language the app shows.
 func LyricsShareLines() string { return In(i18n.Locale()).LyricsShareLines() }
@@ -23556,6 +23572,44 @@ func LyricsShareSave() string { return In(i18n.Locale()).LyricsShareSave() }
 // in the language of msgs.
 func (msgs Messages) LyricsShareSave() string {
 	return Catalog.Format(msgs.locale, "lyricsShareSave", nil)
+}
+
+// LyricsShareSend says "share image"
+// in the language the app shows.
+//
+// On a phone or a tablet, the button that opens the system's share sheet
+// with a square image of the lyrics' lines chosen, or of a recap of what
+// the user listened to, as lyricsShareSave and recapSaveImage save it on a
+// computer.
+func LyricsShareSend() string { return In(i18n.Locale()).LyricsShareSend() }
+
+// LyricsShareSend says "share image"
+// in the language of msgs.
+//
+// On a phone or a tablet, the button that opens the system's share sheet
+// with a square image of the lyrics' lines chosen, or of a recap of what
+// the user listened to, as lyricsShareSave and recapSaveImage save it on a
+// computer.
+func (msgs Messages) LyricsShareSend() string {
+	return Catalog.Format(msgs.locale, "lyricsShareSend", nil)
+}
+
+// LyricsShareSendStory says "share for a story"
+// in the language the app shows.
+//
+// On a phone or a tablet, the button that opens the system's share sheet
+// with a tall image for a story, of the lyrics' lines chosen or of a recap,
+// as lyricsShareStory and recapSaveStory save it on a computer.
+func LyricsShareSendStory() string { return In(i18n.Locale()).LyricsShareSendStory() }
+
+// LyricsShareSendStory says "share for a story"
+// in the language of msgs.
+//
+// On a phone or a tablet, the button that opens the system's share sheet
+// with a tall image for a story, of the lyrics' lines chosen or of a recap,
+// as lyricsShareStory and recapSaveStory save it on a computer.
+func (msgs Messages) LyricsShareSendStory() string {
+	return Catalog.Format(msgs.locale, "lyricsShareSendStory", nil)
 }
 
 // LyricsShareStory says "save for a story"
@@ -35946,6 +36000,78 @@ func ShareSaved(file string) string { return In(i18n.Locale()).ShareSaved(file) 
 // in the language of msgs.
 func (msgs Messages) ShareSaved(file string) string {
 	return Catalog.Format(msgs.locale, "shareSaved", map[string]any{"file": file})
+}
+
+// ShareSendImage says "Share image…"
+// in the language the app shows.
+//
+// On a phone or a tablet, the item of the Share menu that opens the
+// system's share sheet with a square image of a song, an album or a
+// playlist, as shareSaveImage saves it on a computer.
+func ShareSendImage() string { return In(i18n.Locale()).ShareSendImage() }
+
+// ShareSendImage says "Share image…"
+// in the language of msgs.
+//
+// On a phone or a tablet, the item of the Share menu that opens the
+// system's share sheet with a square image of a song, an album or a
+// playlist, as shareSaveImage saves it on a computer.
+func (msgs Messages) ShareSendImage() string {
+	return Catalog.Format(msgs.locale, "shareSendImage", nil)
+}
+
+// ShareSendLink says "Share link…"
+// in the language the app shows.
+//
+// On a phone or a tablet, the item of the Share menu that opens the
+// system's share sheet with the link of a song, an album or a playlist, as
+// shareCopyLink copies it on a computer.
+func ShareSendLink() string { return In(i18n.Locale()).ShareSendLink() }
+
+// ShareSendLink says "Share link…"
+// in the language of msgs.
+//
+// On a phone or a tablet, the item of the Share menu that opens the
+// system's share sheet with the link of a song, an album or a playlist, as
+// shareCopyLink copies it on a computer.
+func (msgs Messages) ShareSendLink() string {
+	return Catalog.Format(msgs.locale, "shareSendLink", nil)
+}
+
+// ShareSendOn says "Share the link on {service}…"
+// in the language the app shows.
+//
+// On a phone or a tablet, the item of the Share menu that opens the
+// system's share sheet with the link to its page on the service named
+// {service}, as shareCopyOn copies it on a computer.
+func ShareSendOn(service string) string { return In(i18n.Locale()).ShareSendOn(service) }
+
+// ShareSendOn says "Share the link on {service}…"
+// in the language of msgs.
+//
+// On a phone or a tablet, the item of the Share menu that opens the
+// system's share sheet with the link to its page on the service named
+// {service}, as shareCopyOn copies it on a computer.
+func (msgs Messages) ShareSendOn(service string) string {
+	return Catalog.Format(msgs.locale, "shareSendOn", map[string]any{"service": service})
+}
+
+// ShareSendStory says "Share image for a story…"
+// in the language the app shows.
+//
+// On a phone or a tablet, the item of the Share menu that opens the
+// system's share sheet with a tall image for a story, as shareSaveStory
+// saves it on a computer.
+func ShareSendStory() string { return In(i18n.Locale()).ShareSendStory() }
+
+// ShareSendStory says "Share image for a story…"
+// in the language of msgs.
+//
+// On a phone or a tablet, the item of the Share menu that opens the
+// system's share sheet with a tall image for a story, as shareSaveStory
+// saves it on a computer.
+func (msgs Messages) ShareSendStory() string {
+	return Catalog.Format(msgs.locale, "shareSendStory", nil)
 }
 
 // ShellGoHome says "go home"

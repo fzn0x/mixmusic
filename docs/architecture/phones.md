@@ -172,8 +172,17 @@ bar or side panel:
 - The pages take the whole width, with margins of 16 DIPs (`look.phone`
   in `layoutOf`).
 - Under them, a player bar of one row: the artwork, the title and the
-  artists, which open the now playing page, then like, play or pause and
+  artists, which open the now playing sheet, then like, play or pause and
   next, over a line that fills as the track plays.
+- The now playing sheet (#890, `nowsheet.go`) is MyGo's `mobile.Sheet`,
+  as tall as the window under its status bar, over the page. Its pages,
+  in a `mobile.PageView` that a finger swipes and its chips choose, hold
+  the cover with the transport and the seek bar, the lyrics (their own
+  `lyricsView.sheet`, with the full-screen lyrics and their search), and
+  the queue (`queueEntries`, the queue panel's list). A swipe down, a tap
+  above it, back and its button close it, and so does a link in it that
+  shows another page, as an artist's, or a window that widens past a
+  phone's.
 - Along the foot, MyGo's `mobile.BottomBar` with Home, Search, Library and
   More. More lists the rail's other pages, with Podcasts. A tab starts the
   history afresh at its page, as phones' tabs do. A page any tab reaches,

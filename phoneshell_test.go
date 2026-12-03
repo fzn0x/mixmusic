@@ -222,7 +222,7 @@ func TestPhoneSearchKey(t *testing.T) {
 }
 
 // TestPhonePlayerBar shows in the phone's player bar the title and the
-// artists of what plays, which open the now playing page, with play and
+// artists of what plays, which open the now playing sheet, with play and
 // next; and, with nothing to play, what to do, and play dimmed.
 func TestPhonePlayerBar(t *testing.T) {
 	s := newTestShellWith(t, nil, func(a *app.App) player.Services { return testPlayer{a: a} },
@@ -240,8 +240,8 @@ func TestPhonePlayerBar(t *testing.T) {
 		}
 	}
 	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
-	if s.router.Path() != "/now-playing" {
-		t.Errorf("the player bar went to %q", s.router.Path())
+	if !s.phone.sheet || s.router.Path() != "/" {
+		t.Errorf("the player bar opened the now playing sheet %v, and went to %q", s.phone.sheet, s.router.Path())
 	}
 
 	s = newTestShell(t)

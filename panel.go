@@ -56,21 +56,37 @@ func (s *shell) panelHead(c *ui.Context, title string, actions func()) {
 
 // queuePanel lists the track playing, and what plays next.
 func (s *shell) queuePanel(c *ui.Context) {
+	s.panelHead(c, locales.PanelUpNext(), func() { s.clearQueueButton(c) })
+	s.queueEntries(c)
+}
+
+// upcoming is how many entries of the queue come after the one playing.
+func (s *shell) upcoming() int {
+	if q, at := s.st.Queue, s.st.Index; at+1 < len(q) {
+		return len(q) - at - 1
+	}
+	return 0
+}
+
+// clearQueueButton clears what plays next, while something does.
+func (s *shell) clearQueueButton(c *ui.Context) {
+	k := &s.lk
+	if s.upcoming() == 0 {
+		return
+	}
+	clear := s.buttonBase(c.Key("clear-queue")).Label(locales.PanelClearQueue()).Cursor(ui.CursorPointer)
+	if clear.Clicked() {
+		s.p.ClearUpcoming()
+	}
+	clear.Children(func() { ui.Text(c, k.words(locales.PanelClear())).FontSize(k.smallSize()).TextColor(k.accent) })
+}
+
+// queueEntries is the track playing and what plays next, as the queue panel
+// and the phone's now playing sheet list them.
+func (s *shell) queueEntries(c *ui.Context) {
 	k := &s.lk
 	q, at := s.st.Queue, s.st.Index
-	upcoming := 0
-	if at+1 < len(q) {
-		upcoming = len(q) - at - 1
-	}
-	s.panelHead(c, locales.PanelUpNext(), func() {
-		if upcoming > 0 {
-			clear := s.buttonBase(c.Key("clear-queue")).Label(locales.PanelClearQueue()).Cursor(ui.CursorPointer)
-			if clear.Clicked() {
-				s.p.ClearUpcoming()
-			}
-			clear.Children(func() { ui.Text(c, k.words(locales.PanelClear())).FontSize(k.smallSize()).TextColor(k.accent) })
-		}
-	})
+	upcoming := s.upcoming()
 	ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 12, 24).Children(func() {
 		if cur, ok := s.st.Current(); ok {
 			ui.Text(c, k.words(locales.NowPlayingTitle())).FontSize(k.smallSize()).TextColor(k.accent).Padding(0, 8, 6)
@@ -233,6 +249,8 @@ func (s *shell) lyricsPanel(c *ui.Context) {
 type lyricsState struct {
 	track       string
 	panel, page lyricsScroll
+	// sheet is the phone's now playing sheet's (nowsheet.go).
+	sheet lyricsScroll
 	// stage is the full-screen lyrics' (lyricsstage.go).
 	stage lyricsScroll
 	// previewAt is when the preview's made-up song started, in Settings
@@ -275,6 +293,9 @@ func (s *shell) lyrics(c *ui.Context, large bool) { s.lyricsWith(c, lyricsOption
 type lyricsOptions struct {
 	// large sets them at the size of the now playing page.
 	large bool
+	// sheet shows them in the phone's now playing sheet, which keeps
+	// where they scrolled apart from the page's (nowsheet.go).
+	sheet bool
 	// stage, when set, shows them as the full-screen lyrics do
 	// (lyricsstage.go), each line drawn in the style: with no switches,
 	// share bar or note above them, and no way to choose lines to share.
@@ -289,6 +310,8 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 	switch {
 	case o.stage != nil:
 		view, where = &ls.stage, "stage"
+	case o.sheet:
+		view, where = &ls.sheet, "sheet"
 	case o.large:
 		view, where = &ls.page, "page"
 	}

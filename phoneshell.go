@@ -40,6 +40,11 @@ type phoneState struct {
 	// player bar and the tabs, which what floats over the pages, as the
 	// bar of the tracks picked, keeps above.
 	foot float32
+	// sheet is set while the now playing sheet shows (nowsheet.go),
+	// opened over the page at sheetAt, and pages is its page.
+	sheet   bool
+	sheetAt string
+	pages   mobile.PageState
 }
 
 // morePath is the page of the More tab.
@@ -87,6 +92,10 @@ func (s *shell) usePhone(c *ui.Context) {
 	s.phone.on = on
 	s.router.SystemStack = on
 	s.phoneLook(on)
+	if !on {
+		// A window that widens shows the computer's now playing.
+		s.phone.sheet = false
+	}
 	if t := tabOf(s.router.Path()); t >= 0 {
 		s.phone.tab = t
 	}
@@ -117,6 +126,7 @@ func (s *shell) phoneShell(c *ui.Context) {
 		s.phoneTabBar(c)
 	})
 	s.phone.foot = foot.Bounds().H
+	s.nowSheet(c)
 }
 
 // phoneTopBar is the bar over a page that the user went to from another,
@@ -166,7 +176,7 @@ func (s *shell) focusSearch() {
 }
 
 // phonePlayerBar is the phone's player bar: the artwork, the title and
-// the artists of what plays, which open the now playing page, then like,
+// the artists of what plays, which open the now playing sheet, then like,
 // play or pause, and next, over a line that fills as the track plays.
 func (s *shell) phonePlayerBar(c *ui.Context) {
 	k := &s.lk
@@ -193,7 +203,7 @@ func (s *shell) phonePlayerBar(c *ui.Context) {
 					Label(locales.PlayerOpenNowPlaying()).Cursor(ui.CursorPointer)
 				open.ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
 				if open.Clicked() {
-					s.navigate("/now-playing")
+					s.openNowSheet()
 				}
 				open.Children(func() {
 					s.cover(c, "phone-cover", t.Artwork, phoneArt, false)

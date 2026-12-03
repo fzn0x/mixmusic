@@ -1,0 +1,143 @@
+package main
+
+// The phone's now playing sheet (#890): the player bar of the phone's
+// layout opens it, full height, over the page. Its three pages, which a
+// finger swipes between or its chips choose, hold the cover and the
+// controls, the lyrics, and the queue. A swipe down, a tap above it and
+// back close it.
+
+import (
+	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/ui/mobile"
+
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// The sheet's pages, in their order.
+const (
+	sheetPlaying = iota
+	sheetLyrics
+	sheetQueue
+	sheetPages
+)
+
+// sheetGap is the room the sheet leaves above it, under the status bar.
+const sheetGap = 8
+
+// openNowSheet opens the now playing sheet over the page shown, at its
+// first page.
+func (s *shell) openNowSheet() {
+	s.phone.sheet, s.phone.sheetAt = true, s.router.Location()
+	s.phone.pages.Page = sheetPlaying
+}
+
+// nowSheet is the now playing sheet, while it's open: as tall as the
+// window under its status bar. A link in it to another page, as an
+// album's, closes it as that page shows.
+func (s *shell) nowSheet(c *ui.Context) {
+	if s.phone.sheet && s.router.Location() != s.phone.sheetAt {
+		s.phone.sheet = false
+	}
+	_, h := c.Size()
+	if h <= 0 {
+		return
+	}
+	top, _, _, _ := c.SafeArea()
+	tall := max((h-top-sheetGap)/h, 0.5)
+	bg := s.lk.bg
+	mobile.Sheet(c, &s.phone.sheet, mobile.SheetOptions{Detents: []float32{tall}, Background: &bg, Label: locales.NowPlayingTitle()}, func() {
+		s.nowSheetContent(c)
+	})
+}
+
+// nowSheetContent is what the sheet holds: a way to close it and the chips
+// of its pages, over the pages.
+func (s *shell) nowSheetContent(c *ui.Context) {
+	pg := &s.phone.pages
+	titles := []string{locales.NowPlayingTitle(), s.lyricsTitle(), locales.PanelUpNext()}
+	ui.Row(c).Shrink(0).Gap(8).Padding(0, 12, 8).AlignItems(ui.Center).Children(func() {
+		if s.iconButton(c, "sheet-close", "chevronDown", locales.PanelClose(locales.NowPlayingTitle()), false, 20).Clicked() {
+			s.phone.sheet = false
+		}
+		ui.Row(c).Grow(1).MinWidth(0).Children(func() {
+			words := make([]string, len(titles))
+			for i, t := range titles {
+				words[i] = s.lk.words(t)
+			}
+			s.chips(c, words, nil, &pg.Page)
+		})
+	})
+	mobile.PageView(c, pg, sheetPages, func(i int) {
+		switch i {
+		case sheetPlaying:
+			s.sheetPlayingPage(c)
+		case sheetLyrics:
+			s.sheetLyricsPage(c)
+		case sheetQueue:
+			ui.Column(c).Fill().Children(func() {
+				ui.Row(c).Shrink(0).Justify(ui.End).Padding(0, 20, 4).Children(func() { s.clearQueueButton(c) })
+				s.queueEntries(c)
+			})
+		}
+	}).Grow(1).MinHeight(0)
+}
+
+// sheetPlayingPage is the sheet's first page: the cover, the title and the
+// artists of what plays, where it is in the track, and its controls, or
+// that nothing plays.
+func (s *shell) sheetPlayingPage(c *ui.Context) {
+	k := &s.lk
+	cur, ok := s.st.Current()
+	ui.Scroll(c).Fill().Children(func() {
+		col := ui.Column(c).Padding(8, 24, 24).Gap(16).AlignItems(ui.Center)
+		col.Children(func() {
+			if !ok {
+				ui.Text(c, k.words(locales.NowPlayingNothing())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).
+					TextColor(k.accent).TextAlign(ui.Center)
+				ui.Text(c, locales.NowPlayingEmpty()).FontSize(k.bodySize()).TextColor(k.muted).TextAlign(ui.Center)
+				return
+			}
+			t := cur.Track
+			w, h := c.Size()
+			size := max(min(w-48, h*0.42), 120)
+			s.coverLarge(c, "sheet-cover", t.Artwork, size, false)
+			ui.Column(c).FillWidth().Gap(4).Children(func() {
+				title := ui.Text(c, t.Title).FontSize(k.subtitleSize()).Font(k.display).MaxLines(2)
+				k.labelWeight(title)
+				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
+					s.sourceMark(c, t.Source, false)
+					s.artistLinks(c, "sheet-artists", t.Artists, k.muted)
+				})
+			})
+			s.progress(c)
+			s.transport(c)
+			ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
+				s.likeButton(c, "sheet-like", t, 20)
+				s.dislikeButton(c, "sheet-dislike", t, 20)
+				// An episode has details, not lyrics: nothing to show full screen.
+				if !t.IsEpisode() && s.iconButton(c, "sheet-stage", "expand", locales.LyricsFullScreen(), false, 20).Clicked() {
+					s.toggleStage()
+				}
+			})
+		})
+	})
+}
+
+// sheetLyricsPage is the sheet's lyrics, large, with the full-screen
+// lyrics and their search above them once they came: or an episode's
+// details.
+func (s *shell) sheetLyricsPage(c *ui.Context) {
+	ui.Column(c).Fill().Children(func() {
+		if cur, ok := s.st.Current(); ok && !cur.Track.IsEpisode() {
+			ui.Row(c).Shrink(0).Justify(ui.End).Gap(4).Padding(0, 16, 4).Children(func() {
+				if s.findableLyrics(cur.Track) {
+					s.lyricsFindButton(c, "sheet", 18)
+				}
+				if s.iconButton(c, "sheet-lyrics-stage", "expand", locales.LyricsFullScreen(), false, 18).Clicked() {
+					s.toggleStage()
+				}
+			})
+		}
+		s.lyricsWith(c, lyricsOptions{large: true, sheet: true})
+	})
+}

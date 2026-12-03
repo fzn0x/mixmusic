@@ -241,6 +241,26 @@ func off(host, guest *roomApp) time.Duration {
 	return max(d, -d)
 }
 
+// inStepWithin is how long a guest may take to come in step with its host:
+// a seek's rest, then as far as a seek leaves it at most, short of seeking
+// again, made up by playing room.MaxAdjust faster or slower. A busy
+// computer's seek lands late, and the guest catches up so: under load,
+// TestRoomMakeHost's Tab, 250 ms off, took 12 s, past a 10 s wait.
+const inStepWithin = room.SeekRest + time.Duration(float64(room.SeekPast)/room.MaxAdjust)
+
+// untilInStep waits until guest plays within room.InStep of host, as long
+// as a guest may take, and fails with how far apart they still are.
+func untilInStep(t *testing.T, what string, host, guest *roomApp) {
+	t.Helper()
+	deadline := time.Now().Add(inStepWithin)
+	for d := off(host, guest); d >= room.InStep; d = off(host, guest) {
+		if time.Now().After(deadline) {
+			t.Fatalf("%s didn't happen: %v apart after %v", what, d, inStepWithin)
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+}
+
 // TestRoomBetweenApps hosts a room on one app, which another joins by its
 // code: the guest plays what the host plays, in step, as it changes track,
 // pauses and seeks, and gets its own queue back as it leaves.
@@ -271,7 +291,7 @@ func TestRoomBetweenApps(t *testing.T) {
 		cur, ok := s.Current()
 		return ok && cur.Track.ID == vid("a") && s.Playing && len(s.Queue) == 1
 	})
-	until(t, "the guest in step", func() bool { return off(desk, lap) < room.InStep })
+	untilInStep(t, "the guest in step", desk, lap)
 	hosted, _ := desk.Rooms().Hosted()
 	if len(hosted.Guests) != 1 || hosted.Guests[0].Name != "Lap" || !hosted.Guests[0].Here {
 		t.Fatalf("the host shows %+v", hosted)
@@ -287,16 +307,15 @@ func TestRoomBetweenApps(t *testing.T) {
 	if lap.engine.loads == loads {
 		t.Fatal("the guest didn't load b")
 	}
-	until(t, "b in step", func() bool { return off(desk, lap) < room.InStep })
+	untilInStep(t, "b in step", desk, lap)
 	// A pause, and a seek, follow.
 	dp.Pause()
 	waitPlayer(t, lp, "the guest paused", func(s player.State) bool { return !s.Playing })
 	dp.Play()
 	waitPlayer(t, lp, "the guest playing", func(s player.State) bool { return s.Playing })
 	dp.Seek(2 * time.Minute)
-	until(t, "the seek followed", func() bool {
-		return lap.engine.heard(player.State{}) > 2*time.Minute-time.Second && off(desk, lap) < room.InStep
-	})
+	until(t, "the seek followed", func() bool { return lap.engine.heard(player.State{}) > 2*time.Minute-time.Second })
+	untilInStep(t, "the seek in step", desk, lap)
 	// The guest's queue, apart from its own, isn't kept.
 	saved := lap.queue.Get()
 	if len(saved.Tracks) != 2 || saved.Index != 1 {
@@ -404,7 +423,7 @@ func TestRoomGuestComesBack(t *testing.T) {
 	if len(hosted.Guests) != 1 || len(hosted.Activity) != 1 {
 		t.Fatalf("the host shows %+v", hosted)
 	}
-	until(t, "in step again", func() bool { return off(desk, lap) < room.InStep })
+	untilInStep(t, "in step again", desk, lap)
 }
 
 // TestRoomEndReleasesTheStart ends a room while the host's next track

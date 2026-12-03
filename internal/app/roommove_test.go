@@ -68,8 +68,8 @@ func TestRoomMakeHost(t *testing.T) {
 			return v.Step == RoomIn && v.Host == "Lap" && v.HasState && v.State.Entry != ""
 		})
 	}
-	until(t, "the old host in step with Lap", func() bool { return off(lap, desk) < room.InStep })
-	until(t, "Tab in step with Lap", func() bool { return off(lap, tab) < room.InStep })
+	untilInStep(t, "the old host in step with Lap", lap, desk)
+	untilInStep(t, "Tab in step with Lap", lap, tab)
 	h, _ := lap.Rooms().Hosted()
 	if len(h.Guests) != 2 {
 		t.Fatalf("Lap's guests %+v", h.Guests)

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"runtime"
 	"strings"
 	"testing"
 	"unicode"
@@ -103,10 +104,22 @@ func TestDeepLinkPaths(t *testing.T) {
 	}
 }
 
+// TestSchemeURL gives the base of a custom scheme as each system's web
+// view serves it: Android's at https://<scheme>.localhost (#904).
 func TestSchemeURL(t *testing.T) {
-	got := schemeURL("stream")
-	if got != "http://stream.localhost/" && got != "stream://localhost/" {
-		t.Errorf("schemeURL = %q", got)
+	for goos, want := range map[string]string{
+		"windows": "http://stream.localhost/",
+		"android": "https://stream.localhost/",
+		"darwin":  "stream://localhost/",
+		"ios":     "stream://localhost/",
+		"linux":   "stream://localhost/",
+	} {
+		if got := schemeURLOn(goos, "stream"); got != want {
+			t.Errorf("on %s, schemeURL = %q, want %q", goos, got, want)
+		}
+	}
+	if got, want := schemeURL("stream"), schemeURLOn(runtime.GOOS, "stream"); got != want {
+		t.Errorf("schemeURL = %q, want %q", got, want)
 	}
 }
 

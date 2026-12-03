@@ -339,6 +339,8 @@ Download the file for your system from the
 | Any Linux, one file | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Any Linux, sandboxed (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Any Linux, in your home folder | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), with `install.sh` |
+| Android 8 and later, phones and tablets (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| iPhone and iPad, iOS and iPadOS 17 and later | No download yet: [build it](#phones-and-tablets) on a Mac, with a free Apple ID |
 
 `<arch>` is `amd64` for x64 and `arm64` for Arm. Each release lists
 `SHA256SUMS` to check the downloads with. You don't need the files named
@@ -361,6 +363,12 @@ On a Mac, [Homebrew](https://brew.sh) installs MixMusic too, and
 ```sh
 brew install --cask fzn0x/tap/mixmusic
 ```
+
+On Android, open the APK on the phone or tablet, and let your browser
+install apps when Android asks. A new version installs over it: Settings
+› About says when one is out and offers its APK. iPhone and iPad have no
+download yet: you [build MixMusic](#phones-and-tablets) for your own
+device on a Mac.
 
 [Getting started](docs/getting-started.md) walks through the install and
 the first launch on each system.
@@ -558,6 +566,33 @@ are built with, at the versions `flake.lock` pins: Go 1.27, Bun,
 GoReleaser, jq, zip and Zola, and on Linux NSIS, osslsigncode and
 binutils. `nix build` builds MixMusic for Linux from source, into
 `result/`, and `nix run github:fzn0x/mixmusic` runs it.
+
+### Phones and tablets
+
+For Android, any system with the Android SDK, its NDK and a JDK from 17
+on: `bun run build -- -platform android/arm64` builds an APK for phones
+and tablets, in `build/android/`. It is signed with the debug key, so
+uninstall it before you install a release's APK, which MixMusic's own key
+signs.
+
+For an iPhone or iPad, a Mac with Xcode:
+
+1. In Xcode, add your Apple ID under Settings › Accounts. A free one does.
+2. On the device, turn on Developer Mode (Settings › Privacy & Security),
+   and connect it to the Mac.
+3. Run `bunx mygo devices` for its name, then
+   `bun run dev -- -platform ios -device "<its name>"`, which builds
+   MixMusic for it, signs it for your Apple ID and installs it.
+
+A free Apple ID's apps stop opening after 7 days, until you build them
+again, and Apple lets a free account sign for only a few devices and
+apps ([Apple's comparison of memberships](https://developer.apple.com/support/compare-memberships/)).
+MixMusic hasn't been installed on an iPhone this way yet: tell us how it
+goes in an [issue](https://github.com/fzn0x/mixmusic/issues).
+
+`bunx mygo doctor` says which of these tools a computer has, and how to
+get those it lacks. [Phones and tablets](docs/architecture/phones.md)
+tells how MixMusic builds for them.
 
 ### Develop
 

@@ -8,6 +8,7 @@ import (
 	"github.com/egoist/mygo"
 
 	"github.com/fzn0x/mixmusic/internal/spotify"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // loginTimeout is how long signing in waits for the user in the browser.
@@ -195,13 +196,20 @@ func (a *App) spotifyUserID(ctx context.Context) string {
 	return me.ID
 }
 
-// SpotifyLogin signs the user in to Spotify in their browser, with the
-// Client ID of Settings › Accounts.
+// SpotifyLogin signs the user in to Spotify in their browser, or on a
+// phone in a window of MixMusic's own (spotifyphone.go), with the Client ID
+// of Settings › Accounts.
 func (s *Accounts) SpotifyLogin(ctx context.Context) (AccountsStatus, error) {
 	ctx, cancel := context.WithTimeout(ctx, loginTimeout)
 	defer cancel()
-	t, err := s.a.auth.Login(ctx, mygo.Shell.OpenExternal)
+	in := &spotifySignIn{cancel: cancel}
+	defer in.close()
+	t, err := s.a.auth.Login(ctx, in.open)
 	if err != nil {
+		if in.closedEarly.Load() {
+			return AccountsStatus{}, worded("the Spotify sign-in window closed before signing in",
+				locales.AccountSettingsSpotifyWindowClosed(), nil)
+		}
 		return AccountsStatus{}, err
 	}
 	s.a.spotify.SetToken(t)

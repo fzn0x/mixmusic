@@ -90,7 +90,9 @@ func TestKeyEventsTellAKeyboard(t *testing.T) {
 		{"Backspace", ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyBackspace}, false},
 		{"Android's back, as Escape", ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyEscape}, false},
 		{"Android's back, as Back", ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyBack}, false},
-		{"text typed", ui.InputEvent{Kind: ui.InputText, Text: "\t"}, false},
+		{"text typed", ui.InputEvent{Kind: ui.InputText, Text: "abc"}, false},
+		{"a tap", ui.InputEvent{Kind: ui.InputPointerDown}, false},
+		{"a click with Control held", ui.InputEvent{Kind: ui.InputPointerDown, Mods: ui.Ctrl}, true},
 	} {
 		s := &shell{}
 		s.noteKeyEvent(c.ev)

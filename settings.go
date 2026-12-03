@@ -201,13 +201,32 @@ func (s *shell) row(c *ui.Context, title, description string, control func(), wo
 // rowOf builds a setting's row.
 func (s *shell) rowOf(c *ui.Context, title, description string, control func()) {
 	k := &s.lk
-	ui.Row(c).Gap(24).Padding(14, 0).Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
+	s.settingRow(c, func(text ui.Element) {
+		text.Children(func() {
 			ui.Text(c, title).FontSize(k.bodySize())
 			if description != "" {
 				ui.Text(c, description).FontSize(k.smallSize()).TextColor(k.muted)
 			}
 		})
+	}, control)
+}
+
+// settingRow lays a row of the settings out: its text, which text builds
+// in the column it gets, and its control. Beside each other in a wide
+// window; in one as narrow as a phone's (#978), the control goes under the
+// text, at its start, unless it fits beside the text's three quarters of
+// the row, as one switch does, which phones' settings keep beside their
+// titles. The text then takes the row's width, rather than wrapping in a
+// column a few words wide.
+func (s *shell) settingRow(c *ui.Context, text func(ui.Element), control func()) {
+	row := ui.Row(c).Gap(24).Padding(14, 0)
+	col := func() ui.Element { return ui.Column(c).Grow(1).MinWidth(0).Gap(4) }
+	if w, _ := c.Size(); w < phoneWidth {
+		row.GapY(10).Wrap()
+		col = func() ui.Element { return ui.Column(c).Basis(0).Grow(1).MinWidthPercent(75).Gap(4) }
+	}
+	row.Children(func() {
+		text(col())
 		ui.Row(c).Shrink(0).Gap(8).Children(control)
 	})
 }
@@ -253,13 +272,12 @@ func (s *shell) rowWith(c *ui.Context, title string, describe, control func(), w
 	}
 	k := &s.lk
 	s.show(c, func() {
-		ui.Row(c).Gap(24).Padding(14, 0).Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
+		s.settingRow(c, func(text ui.Element) {
+			text.Children(func() {
 				ui.Text(c, title).FontSize(k.bodySize())
 				ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Children(describe)
 			})
-			ui.Row(c).Shrink(0).Gap(8).Children(control)
-		})
+		}, control)
 	})
 }
 

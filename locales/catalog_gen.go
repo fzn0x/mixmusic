@@ -31198,6 +31198,40 @@ func (msgs Messages) RemoteAbout(name string) string {
 	return Catalog.Format(msgs.locale, "remoteAbout", map[string]any{"name": name})
 }
 
+// RemoteAddresses says "Address for a phone"
+// in the language the app shows.
+//
+// In Settings › Desktop › Remote control, while it's on: the title of
+// the row listing this computer's addresses, which MixMusic on a phone
+// types to pair with it.
+func RemoteAddresses() string { return In(i18n.Locale()).RemoteAddresses() }
+
+// RemoteAddresses says "Address for a phone"
+// in the language of msgs.
+//
+// In Settings › Desktop › Remote control, while it's on: the title of
+// the row listing this computer's addresses, which MixMusic on a phone
+// types to pair with it.
+func (msgs Messages) RemoteAddresses() string {
+	return Catalog.Format(msgs.locale, "remoteAddresses", nil)
+}
+
+// RemoteAddressesAbout says "A phone that doesn't find this computer pairs with it at one of these, typed there under More › Remote control."
+// in the language the app shows.
+//
+// Under remoteAddresses, in Settings › Desktop › Remote control, beside
+// the addresses.
+func RemoteAddressesAbout() string { return In(i18n.Locale()).RemoteAddressesAbout() }
+
+// RemoteAddressesAbout says "A phone that doesn't find this computer pairs with it at one of these, typed there under More › Remote control."
+// in the language of msgs.
+//
+// Under remoteAddresses, in Settings › Desktop › Remote control, beside
+// the addresses.
+func (msgs Messages) RemoteAddressesAbout() string {
+	return Catalog.Format(msgs.locale, "remoteAddressesAbout", nil)
+}
+
 // RemoteAnotherComputer says "Another computer"
 // in the language the app shows.
 //
@@ -31366,6 +31400,22 @@ func (msgs Messages) RemoteControlled() string {
 	return Catalog.Format(msgs.locale, "remoteControlled", nil)
 }
 
+// RemoteErrorAddress says "Type the computer's address with its port, as 192.168.1.20:52341"
+// in the language the app shows.
+//
+// Why an address typed on the phone's Remote control page didn't do: it has
+// no port. Keep the example address as it is.
+func RemoteErrorAddress() string { return In(i18n.Locale()).RemoteErrorAddress() }
+
+// RemoteErrorAddress says "Type the computer's address with its port, as 192.168.1.20:52341"
+// in the language of msgs.
+//
+// Why an address typed on the phone's Remote control page didn't do: it has
+// no port. Keep the example address as it is.
+func (msgs Messages) RemoteErrorAddress() string {
+	return Catalog.Format(msgs.locale, "remoteErrorAddress", nil)
+}
+
 // RemoteErrorAnnounce says "Remote control can't announce this computer on the network: {error}"
 // in the language the app shows.
 //
@@ -31482,6 +31532,24 @@ func RemoteErrorListen(error string) string { return In(i18n.Locale()).RemoteErr
 // words, often in English.
 func (msgs Messages) RemoteErrorListen(error string) string {
 	return Catalog.Format(msgs.locale, "remoteErrorListen", map[string]any{"error": error})
+}
+
+// RemoteErrorNoAnswer says "No MixMusic answers at {address}. Check the address, and that Remote control is on there."
+// in the language the app shows.
+//
+// Why an address typed on the phone's Remote control page found no
+// computer. {address} is what the user typed.
+func RemoteErrorNoAnswer(address string) string {
+	return In(i18n.Locale()).RemoteErrorNoAnswer(address)
+}
+
+// RemoteErrorNoAnswer says "No MixMusic answers at {address}. Check the address, and that Remote control is on there."
+// in the language of msgs.
+//
+// Why an address typed on the phone's Remote control page found no
+// computer. {address} is what the user typed.
+func (msgs Messages) RemoteErrorNoAnswer(address string) string {
+	return Catalog.Format(msgs.locale, "remoteErrorNoAnswer", map[string]any{"address": address})
 }
 
 // RemoteErrorNotConnected says "Not connected to that computer"
@@ -31840,6 +31908,84 @@ func RemotePaired(about string, date time.Time) string {
 // other, as remoteBothWays.
 func (msgs Messages) RemotePaired(about string, date time.Time) string {
 	return Catalog.Format(msgs.locale, "remotePaired", map[string]any{"about": about, "date": date})
+}
+
+// RemotePhoneAdd says "add"
+// in the language the app shows.
+//
+// On the phone's Remote control page, the button that finds the computer at
+// the address typed. Lowercase, as remote control's other buttons.
+func RemotePhoneAdd() string { return In(i18n.Locale()).RemotePhoneAdd() }
+
+// RemotePhoneAdd says "add"
+// in the language of msgs.
+//
+// On the phone's Remote control page, the button that finds the computer at
+// the address typed. Lowercase, as remote control's other buttons.
+func (msgs Messages) RemotePhoneAdd() string {
+	return Catalog.Format(msgs.locale, "remotePhoneAdd", nil)
+}
+
+// RemotePhoneAddress says "Add one by its address"
+// in the language the app shows.
+//
+// On the phone's Remote control page, opened from the More tab: the label
+// of the box that takes a computer's address and port, typed by hand.
+func RemotePhoneAddress() string { return In(i18n.Locale()).RemotePhoneAddress() }
+
+// RemotePhoneAddress says "Add one by its address"
+// in the language of msgs.
+//
+// On the phone's Remote control page, opened from the More tab: the label
+// of the box that takes a computer's address and port, typed by hand.
+func (msgs Messages) RemotePhoneAddress() string {
+	return Catalog.Format(msgs.locale, "remotePhoneAddress", nil)
+}
+
+// RemotePhoneAddressHint says "The address its Settings › Desktop › Remote control shows, as 192.168.1.20:52341."
+// in the language the app shows.
+//
+// Under remotePhoneAddress, on the phone's Remote control page. Keep the
+// example address as it is.
+func RemotePhoneAddressHint() string { return In(i18n.Locale()).RemotePhoneAddressHint() }
+
+// RemotePhoneAddressHint says "The address its Settings › Desktop › Remote control shows, as 192.168.1.20:52341."
+// in the language of msgs.
+//
+// Under remotePhoneAddress, on the phone's Remote control page. Keep the
+// example address as it is.
+func (msgs Messages) RemotePhoneAddressHint() string {
+	return Catalog.Format(msgs.locale, "remotePhoneAddressHint", nil)
+}
+
+// RemotePhoneIntro says "Control MixMusic on a computer from here: those on this network with Settings › Desktop › Remote control on show …"
+// in the language the app shows.
+//
+// On a phone, under the title of the Remote control page, which the More
+// tab opens: it lists the computers the phone can control.
+func RemotePhoneIntro() string { return In(i18n.Locale()).RemotePhoneIntro() }
+
+// RemotePhoneIntro says "Control MixMusic on a computer from here: those on this network with Settings › Desktop › Remote control on show …"
+// in the language of msgs.
+//
+// On a phone, under the title of the Remote control page, which the More
+// tab opens: it lists the computers the phone can control.
+func (msgs Messages) RemotePhoneIntro() string {
+	return Catalog.Format(msgs.locale, "remotePhoneIntro", nil)
+}
+
+// RemotePhoneNone says "No computer found yet."
+// in the language the app shows.
+//
+// On the phone's Remote control page, while it finds no computer.
+func RemotePhoneNone() string { return In(i18n.Locale()).RemotePhoneNone() }
+
+// RemotePhoneNone says "No computer found yet."
+// in the language of msgs.
+//
+// On the phone's Remote control page, while it finds no computer.
+func (msgs Messages) RemotePhoneNone() string {
+	return Catalog.Format(msgs.locale, "remotePhoneNone", nil)
 }
 
 // RemoteProblemBusy says "{name} is pairing with another computer: try again in a moment."

@@ -67,7 +67,8 @@ waitstate() {
 # again by its width, in the same process, as MyGo's manifest keeps the
 # activity through these changes. At a density of 160, a pixel is a dp:
 # 800 wide shows two panes, 1280 the computer's layout and 480 the phone's,
-# and 1280 at 240 is 853 dp wide, two panes again.
+# and 1280 at 240 is 853 dp wide, two panes again. Then a second display,
+# as a tablet's connected one.
 layout() {
 	local snap
 	snap=$(mygo-automation snapshot 2>&1)
@@ -100,6 +101,37 @@ if mygo-automation open --socket tcp:localhost:9000; then
 		[ "$now" = "$pid" ] || fail "A screen of $size at $density started MixMusic again: process $now, not $pid."
 	done
 	mygo-automation screenshot mixmusic-android-resized.png || echo "::warning::No screenshot of the resized window."
+	# A connected display, 1280 by 800 at 160, the computer's layout, to
+	# which MixMusic's task moves, and back: MyGo's surface is made again
+	# on each.
+	adb shell settings put global overlay_display_devices 1280x800/160
+	display=""
+	for _ in $(seq 15); do
+		sleep 1
+		display=$(adb shell dumpsys display | grep -Eo 'mDisplayId=[1-9][0-9]*' | head -n 1 | cut -d= -f2 | tr -d '\r')
+		[ -n "$display" ] && break
+	done
+	task=$(adb shell dumpsys activity activities | grep -E "Task\{.*A=[0-9]+:$pkg" | grep -Eo '#[0-9]+' | head -n 1 | tr -d '#')
+	if [ -z "$display" ] || [ -z "$task" ]; then
+		echo "::warning::No second display (${display:-none}) or no task of MixMusic (${task:-none}) to move to it."
+	else
+		for to in "$display computer" "0 two-panes"; do
+			read -r id want <<<"$to"
+			adb shell am display move-stack "$task" "$id"
+			got=none
+			for _ in $(seq 15); do
+				sleep 1
+				got=$(layout)
+				[ "$got" = "$want" ] && break
+			done
+			now=$(adb shell pidof "$pkg" | tr -d '\r')
+			echo "On display $id: the $got layout, process $now."
+			[ "$got" = "$want" ] || fail "On display $id, MixMusic shows the $got layout, not $want."
+			[ "$now" = "$pid" ] || fail "Moved to display $id, MixMusic started again: process $now, not $pid."
+		done
+		mygo-automation screenshot mixmusic-android-display.png || echo "::warning::No screenshot after the second display."
+	fi
+	adb shell settings delete global overlay_display_devices
 	mygo-automation close
 else
 	fail "MixMusic no longer listened for automation."

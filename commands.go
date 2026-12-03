@@ -103,7 +103,10 @@ func (s *shell) commands() []command {
 		cmds = slices.DeleteFunc(cmds, func(c command) bool { return c.id == "go.explore" })
 	}
 	if onPhone {
-		cmds = slices.DeleteFunc(cmds, func(c command) bool { return computerCommands[c.id] })
+		cmds = slices.DeleteFunc(cmds, func(c command) bool {
+			// An iPad keeps the mini player's (#913).
+			return computerCommands[c.id] && !(c.id == "view.mini" && hasMini())
+		})
 	}
 	return cmds
 }

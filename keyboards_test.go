@@ -24,6 +24,9 @@ func TestEveryFieldHasItsKeyboard(t *testing.T) {
 		`settings.go key`:                       true, // settingInput: settingKeyboards
 		`settings_cache.go "cache-custom-size"`: true,
 		`topbar.go "search"`:                    true, // its box: keyboard(cb.Input, fieldFind)
+		// The phone's address of a computer (#900) sets its own: the
+		// keyboard of addresses, with the Go key.
+		`remotecomputers.go "remote-address"`: true,
 	}
 	field := regexp.MustCompile(`(keyboard\()?ui\.(?:TextInput|TextInputBase|TextArea|ComboboxBase)\(c\.Key\(([^)]*)\)`)
 	setting := regexp.MustCompile(`settingInput\(c, "([^"]+)"`)

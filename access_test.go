@@ -58,7 +58,8 @@ func TestPhoneControlsHaveNames(t *testing.T) {
 			"/library/artists", "/library/downloads", "/library/podcasts", "/library/youtube", "/library/spotify",
 			"/library/computer", "/library/disliked", "/library/tags", "/album/al-x", "/artist/ar-x",
 			"/playlist/pl-road", "/stats", "/now-playing", morePath, "/nowhere"}
-		for _, tab := range shownSettingsTabs() {
+		// Each of the settings' sections, those a phone hides too.
+		for _, tab := range settingsTabs {
 			paths = append(paths, "/settings/"+tab)
 		}
 		for _, p := range paths {

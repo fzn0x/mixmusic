@@ -95,7 +95,7 @@ if mygo-automation open --socket tcp:localhost:9000; then
 			got=$(layout)
 			[ "$got" = "$want" ] && break
 		done
-		now=$(adb shell pidof "$pkg" | tr -d '\r')
+		now=$(adb shell pidof "$pkg" | tr -d '\r' || true)
 		echo "A screen of $size at $density: the $got layout, process $now."
 		[ "$got" = "$want" ] || fail "A screen of $size at $density shows the $got layout, not $want."
 		[ "$now" = "$pid" ] || fail "A screen of $size at $density started MixMusic again: process $now, not $pid."
@@ -108,23 +108,25 @@ if mygo-automation open --socket tcp:localhost:9000; then
 	display=""
 	for _ in $(seq 15); do
 		sleep 1
-		display=$(adb shell dumpsys display | grep -Eo 'mDisplayId=[1-9][0-9]*' | head -n 1 | cut -d= -f2 | tr -d '\r')
+		# Nothing found yet is no failure: pipefail would end the script
+		# here without a word, as the display comes a moment later.
+		display=$(adb shell dumpsys display | grep -Eo 'mDisplayId=[1-9][0-9]*' | head -n 1 | cut -d= -f2 | tr -d '\r' || true)
 		[ -n "$display" ] && break
 	done
-	task=$(adb shell dumpsys activity activities | grep -E "Task\{.*A=[0-9]+:$pkg" | grep -Eo '#[0-9]+' | head -n 1 | tr -d '#')
+	task=$(adb shell dumpsys activity activities | grep -E "Task\{.*A=[0-9]+:$pkg" | grep -Eo '#[0-9]+' | head -n 1 | tr -d '#' || true)
 	if [ -z "$display" ] || [ -z "$task" ]; then
 		echo "::warning::No second display (${display:-none}) or no task of MixMusic (${task:-none}) to move to it."
 	else
 		for to in "$display computer" "0 two-panes"; do
 			read -r id want <<<"$to"
-			adb shell am display move-stack "$task" "$id"
+			adb shell am display move-stack "$task" "$id" || fail "Android didn't move MixMusic's task $task to display $id."
 			got=none
 			for _ in $(seq 15); do
 				sleep 1
 				got=$(layout)
 				[ "$got" = "$want" ] && break
 			done
-			now=$(adb shell pidof "$pkg" | tr -d '\r')
+			now=$(adb shell pidof "$pkg" | tr -d '\r' || true)
 			echo "On display $id: the $got layout, process $now."
 			[ "$got" = "$want" ] || fail "On display $id, MixMusic shows the $got layout, not $want."
 			[ "$now" = "$pid" ] || fail "Moved to display $id, MixMusic started again: process $now, not $pid."

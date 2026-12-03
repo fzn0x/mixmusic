@@ -1,0 +1,126 @@
+package main
+
+import (
+	"testing"
+	"time"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// sheetShell is a phone's window, 390 by 844 with an iPhone's bars, with
+// three tracks queued, and its now playing sheet open from the player bar.
+func sheetShell(t *testing.T) (*shell, *ui.Tester) {
+	t.Helper()
+	s := newTestShellWith(t, nil, func(a *app.App) player.Services { return testPlayer{a: a} },
+		player.Saved{Tracks: []media.Track{testTracks[0], testTracks[1], testTracks[2]}})
+	tt := testerOf(t, s, 390, 844)
+	tt.SetInsets(47, 0, 34, 0)
+	show(s, tt, "/")
+	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
+	settle(tt)
+	if !s.phone.sheet {
+		t.Fatal("the player bar opened no sheet")
+	}
+	return s, tt
+}
+
+// settle lets what moves, as the sheet and its pages, come to rest.
+func settle(tt *ui.Tester) {
+	for range 10 {
+		tt.Advance(100 * time.Millisecond)
+	}
+}
+
+// fingerSwipe drags a finger from (x0, y0) to (x1, y1) and lets it go.
+func fingerSwipe(tt *ui.Tester, x0, y0, x1, y1 float32) {
+	tt.FingerDown(x0, y0)
+	for i := float32(1); i <= 10; i++ {
+		tt.FingerMove(x0+(x1-x0)*i/10, y0+(y1-y0)*i/10)
+		tt.Advance(16 * time.Millisecond)
+	}
+	tt.FingerUp(x1, y1)
+	settle(tt)
+}
+
+// TestPhoneNowPlayingSheet opens the now playing sheet from the phone's
+// player bar, over the page shown: the cover and the controls first, then
+// the queue by its chip and the lyrics by a swipe. Escape, as Android's
+// back, closes it.
+func TestPhoneNowPlayingSheet(t *testing.T) {
+	s, tt := sheetShell(t)
+	if s.router.Path() != "/" {
+		t.Errorf("the sheet went to %q", s.router.Path())
+	}
+	for _, label := range []string{locales.PlayerShuffle(), locales.PlayerPrevious(), locales.PlayerSeek(), locales.LyricsFullScreen()} {
+		if _, ok := tt.Find(label); !ok {
+			t.Errorf("the sheet's first page has no %q", label)
+		}
+	}
+	tapOn(t, s, tt, s.lk.words(locales.PanelUpNext()))
+	settle(tt)
+	if s.phone.pages.Page != sheetQueue || !tt.HasText("Strobe") {
+		t.Fatalf("Up next shows page %d: %q", s.phone.pages.Page, tt.Texts())
+	}
+	fingerSwipe(tt, 60, 500, 340, 500)
+	if s.phone.pages.Page != sheetLyrics {
+		t.Errorf("a swipe from the queue went to page %d, want the lyrics", s.phone.pages.Page)
+	}
+	tt.Key(0, ui.KeyEscape)
+	settle(tt)
+	if _, ok := tt.Find(locales.PlayerShuffle()); s.phone.sheet || ok {
+		t.Errorf("Escape left the sheet open %v, its controls showing %v", s.phone.sheet, ok)
+	}
+}
+
+// TestPhoneNowPlayingSheetCloses closes the sheet by a swipe down from its
+// top, by its button, as the window widens past a phone's, and as a link in
+// it opens another page.
+func TestPhoneNowPlayingSheetCloses(t *testing.T) {
+	s, tt := sheetShell(t)
+	fingerSwipe(tt, 195, 60, 195, 820)
+	if s.phone.sheet {
+		t.Error("a swipe down left the sheet open")
+	}
+
+	s, tt = sheetShell(t)
+	tapOn(t, s, tt, locales.PanelClose(locales.NowPlayingTitle()))
+	settle(tt)
+	if s.phone.sheet {
+		t.Error("its close button left the sheet open")
+	}
+
+	s, tt = sheetShell(t)
+	tt.SetSize(1280, 820)
+	if s.phone.sheet {
+		t.Error("a window as wide as a computer's kept the sheet")
+	}
+
+	s, tt = sheetShell(t)
+	s.navigate(albumPath("yt:album"))
+	tt.Frame()
+	if s.phone.sheet {
+		t.Error("another page shown, the sheet stayed open over it")
+	}
+}
+
+// TestPhoneNowPlayingSheetStage opens the full-screen lyrics from the
+// sheet's first page and from its lyrics.
+func TestPhoneNowPlayingSheetStage(t *testing.T) {
+	s, tt := sheetShell(t)
+	tapOn(t, s, tt, locales.LyricsFullScreen())
+	if !s.stage.open {
+		t.Error("the sheet's full screen button left the lyrics closed")
+	}
+	s.stage.open = false
+	s.phone.pages.Page = sheetLyrics
+	settle(tt)
+	tapOn(t, s, tt, locales.LyricsFullScreen())
+	if !s.stage.open {
+		t.Error("the sheet's lyrics' full screen button left them closed")
+	}
+}

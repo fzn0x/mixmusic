@@ -115,6 +115,10 @@ Settings › Playback chooses:
   crossfade and the visualizer. It works without Premium. When a match is
   wrong, choose **Find another YouTube Music match** in the track's menu.
 
+On Android phones and tablets, and on iPhone and iPad, Spotify tracks play
+as on Linux: on Spotify Connect, the default there, or from YouTube Music.
+Only Windows and macOS play them in MixMusic from Spotify.
+
 ![Settings › Playback › Spotify tracks: In MixMusic, from Spotify, On Spotify Connect and In MixMusic, from YouTube Music, the one chosen, each with a line on what it needs, and a link to sign in to Spotify in accounts](shots/playback.webp)
 
 [How Spotify tracks play](spotify-playback.md), under How it works, tells

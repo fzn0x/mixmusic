@@ -123,6 +123,17 @@ yt-dlp, so phones turn them off, whatever the settings say, and hide
 their rows, the tools' group of Settings › Playback, and Home's word of
 a yt-dlp to install.
 
+Spotify's sign-in through the developer API (#899) opens Spotify's page in
+a window of MixMusic on a phone (`internal/app/spotifyphone.go`), not in the
+browser, which would take the user out of MixMusic, and would land
+Spotify's way back, its redirect to `http://127.0.0.1:47823/callback`, in
+the browser. The window's `OnWillNavigate` catches that redirect as it
+starts, cancels it, and hands it to the listener of `spotify.Auth.Login`
+over the loopback, with no proxy: the window never loads the page, whose
+plain HTTP a phone's web view may refuse. Closing the window first ends
+the sign-in at once. Spotify tracks play on Spotify Connect there, as on
+Linux: only Windows and macOS decrypt them in MixMusic.
+
 Phones don't relaunch an app. `mygo.App.Relaunch` and `Quit` stop MyGo's
 loop there, and MixMusic shows nothing until the system ends it. Relaunch
 then starts the process's executable again, which iOS refuses, and which

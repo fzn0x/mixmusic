@@ -37,7 +37,9 @@ If you want to stream Spotify's own audio directly (via the Web Playback SDK or 
 4. Copy the app's **Client ID**.
 5. In MixMusic, open [Settings › Accounts](accounts.md#spotify), paste the
    Client ID and choose **sign in to spotify**. Your browser opens Spotify's
-   sign-in page; once you agree, it sends you back to MixMusic.
+   sign-in page; once you agree, it sends you back to MixMusic. On phones
+   and tablets the page opens in a window of MixMusic, which closes once
+   you agree, so you never leave MixMusic.
 
 To let a friend sign in with your app, add their name and Spotify e-mail
 address under **Users Management** too.

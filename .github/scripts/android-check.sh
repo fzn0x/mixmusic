@@ -62,6 +62,83 @@ waitstate() {
 	return 1
 }
 
+# A tablet's window, resized as split screen and free-form windows resize
+# it, and a display's density changed (#897): MixMusic lays the window out
+# again by its width, in the same process, as MyGo's manifest keeps the
+# activity through these changes. At a density of 160, a pixel is a dp:
+# 800 wide shows two panes, 1280 the computer's layout and 480 the phone's,
+# and 1280 at 240 is 853 dp wide, two panes again. Then a second display,
+# as a tablet's connected one.
+layout() {
+	local snap
+	snap=$(mygo-automation snapshot 2>&1)
+	if grep -q 'key=phone-tabs' <<<"$snap"; then
+		echo phone
+	elif grep -q 'key=shuffle' <<<"$snap"; then
+		echo computer
+	elif grep -q 'key=palette' <<<"$snap"; then
+		echo two-panes
+	else
+		echo none
+	fi
+}
+pid=$(adb shell pidof "$pkg" | tr -d '\r')
+if mygo-automation open --socket tcp:localhost:9000; then
+	adb shell wm density 160
+	for step in "800x1280 160 two-panes" "1280x800 160 computer" "480x800 160 phone" "1280x800 240 two-panes"; do
+		read -r size density want <<<"$step"
+		adb shell wm size "$size"
+		adb shell wm density "$density"
+		got=none
+		for _ in $(seq 15); do
+			sleep 1
+			got=$(layout)
+			[ "$got" = "$want" ] && break
+		done
+		now=$(adb shell pidof "$pkg" | tr -d '\r')
+		echo "A screen of $size at $density: the $got layout, process $now."
+		[ "$got" = "$want" ] || fail "A screen of $size at $density shows the $got layout, not $want."
+		[ "$now" = "$pid" ] || fail "A screen of $size at $density started MixMusic again: process $now, not $pid."
+	done
+	mygo-automation screenshot mixmusic-android-resized.png || echo "::warning::No screenshot of the resized window."
+	# A connected display, 1280 by 800 at 160, the computer's layout, to
+	# which MixMusic's task moves, and back: MyGo's surface is made again
+	# on each.
+	adb shell settings put global overlay_display_devices 1280x800/160
+	display=""
+	for _ in $(seq 15); do
+		sleep 1
+		display=$(adb shell dumpsys display | grep -Eo 'mDisplayId=[1-9][0-9]*' | head -n 1 | cut -d= -f2 | tr -d '\r')
+		[ -n "$display" ] && break
+	done
+	task=$(adb shell dumpsys activity activities | grep -E "Task\{.*A=[0-9]+:$pkg" | grep -Eo '#[0-9]+' | head -n 1 | tr -d '#')
+	if [ -z "$display" ] || [ -z "$task" ]; then
+		echo "::warning::No second display (${display:-none}) or no task of MixMusic (${task:-none}) to move to it."
+	else
+		for to in "$display computer" "0 two-panes"; do
+			read -r id want <<<"$to"
+			adb shell am display move-stack "$task" "$id"
+			got=none
+			for _ in $(seq 15); do
+				sleep 1
+				got=$(layout)
+				[ "$got" = "$want" ] && break
+			done
+			now=$(adb shell pidof "$pkg" | tr -d '\r')
+			echo "On display $id: the $got layout, process $now."
+			[ "$got" = "$want" ] || fail "On display $id, MixMusic shows the $got layout, not $want."
+			[ "$now" = "$pid" ] || fail "Moved to display $id, MixMusic started again: process $now, not $pid."
+		done
+		mygo-automation screenshot mixmusic-android-display.png || echo "::warning::No screenshot after the second display."
+	fi
+	adb shell settings delete global overlay_display_devices
+	mygo-automation close
+else
+	fail "MixMusic no longer listened for automation."
+fi
+adb shell wm size reset
+adb shell wm density reset
+
 # The phone's music: Android's Music folder, which MixMusic reads once the
 # user lets it (#902), as pm grant does here, with a minute and a half of a
 # quiet tone.

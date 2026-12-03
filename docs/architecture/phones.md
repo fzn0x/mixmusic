@@ -31,7 +31,12 @@ that takes MyGo's automation plugin (`e2e.go`, with `-debug`):
 `.github/scripts/phone-check.sh` reads its main window as a screen reader
 does, and its log, and the run keeps a screenshot of each (the
 `android-screenshot` and `ios-screenshot` artifacts). Android's emulator
-then plays a song of the phone's own music, and `android-check.sh` checks
+then resizes its screen as a tablet's split screen and free-form windows
+resize the window, and changes its density, as a connected display's
+differs (#897): `android-check.sh` checks that MixMusic lays the window
+out by its width each time, two panes, the computer's layout and the
+phone's, in the same process. Android's emulator then plays a song of the
+phone's own music, and `android-check.sh` checks
 the phone's media session (#888): it shows the song, playing, from a
 service in the foreground, with its notification, whose screenshot the
 artifact keeps too, pauses and plays again as Android's media keys ask,

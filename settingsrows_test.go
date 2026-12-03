@@ -13,7 +13,8 @@ import (
 func TestPhoneSettingsRows(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true
-	for _, size := range [][2]int{{390, 844}, {360, 800}} {
+	// Tall, so that every row of the section lays out.
+	for _, size := range [][2]int{{390, 3000}, {360, 3000}} {
 		s := newTestShell(t)
 		tt := testerOf(t, s, size[0], size[1])
 		show(s, tt, settingsPath("appearance", ""))
@@ -36,7 +37,7 @@ func TestPhoneSettingsRows(t *testing.T) {
 			t.Fatalf("%v: no row of following the computer", size)
 		}
 		// The switch beside it keeps it narrower than a row's whole width.
-		if follow.W > desc.W-40 {
+		if follow.W == 0 || follow.W > desc.W-40 {
 			t.Errorf("%v: the switch's row is %v wide, as wide as a row without one (%v)", size, follow.W, desc.W)
 		}
 	}

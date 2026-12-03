@@ -269,6 +269,9 @@ type shell struct {
 	stage stageState
 	// pagePath is the path of the page being built.
 	pagePath string
+	// headTitle is the title the header of the page being built shows,
+	// which names a page that shows what it is named by (titleByHead).
+	headTitle string
 	// shown are the keys of what the page shown and the side panel fetched
 	// in the frame before, which a refresh asks again for; showing those
 	// of the frame being built, while collecting is set. refreshAt is the

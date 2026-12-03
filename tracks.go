@@ -79,8 +79,10 @@ func (s *shell) trackRow(c *ui.Context, key string, i int, t media.Track, tracks
 		}
 	}
 	// While the list has tracks selected, a click selects, and a double
-	// click is two of them.
-	if row.DoubleClicked() && !s.picking(key) {
+	// click is two of them. On a phone or a tablet a tap plays, as a
+	// finger has no double click (#891); held, it opens the menu, and
+	// lifted then, it taps nothing.
+	if (row.DoubleClicked() || onPhone && row.Clicked()) && !s.picking(key) {
 		play()
 	}
 	s.pickRow(row, key, i, t, tracks, current)
@@ -198,8 +200,9 @@ func (s *shell) trackRow(c *ui.Context, key string, i int, t media.Track, tracks
 		// on, or while its focus shows a ring, as Tab's does, and kept in
 		// its place on the others. The focus a click leaves on it shows
 		// none, and it goes with the pointer.
+		// A finger has no pointer to show it: on a phone it always shows.
 		more := s.iconButton(c, key+"-more-"+count(i), "more", locales.TracksMoreFor(t.Title), false, 18).Menu(menu)
-		if !hovered && !more.FocusVisible() {
+		if !hovered && !more.FocusVisible() && !onPhone {
 			more.Opacity(0)
 		}
 	})

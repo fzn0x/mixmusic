@@ -221,6 +221,22 @@ light over a dark one, dark over a light one (`setBarStyle`).
 `phoneshell_test.go` holds the window at 390 by 844 and 360 by 800 DIPs,
 with the bars' insets, and taps it with a finger.
 
+A phone's music on the device (#902, `internal/app/phonemusic.go`) is one
+folder, which the user doesn't choose, in place of the settings'
+`MusicFolders`: Android's shared Music folder (`mygo.PathMusic`), and on
+iPhone and iPad MixMusic's Documents (`mygo.PathDocuments`), which the
+Files app shows, as `UIFileSharingEnabled` and
+`LSSupportsOpeningDocumentsInPlace` in `mygo.config.ts` let it. Android
+reads it only once the user allows it: `internal/phonemedia`, a native
+module in Kotlin, asks for `READ_MEDIA_AUDIO` from Android 13 and
+`READ_EXTERNAL_STORAGE` before, both in the manifest, through MyGo's
+`PluginHost.requestPermissions`, and the module loads at its first use,
+never as Go starts. Library › On this device and Settings › Playback show
+Allow until then, and on iPhone and iPad Add songs, which copies what the
+system's picker gives into the folder. The index scans the folder as a
+computer's, and inotify watches it on Android. Tests stand in for a phone
+with `Options.PhoneMusic`.
+
 `internal/audio/output` plays on phones through `internal/phoneaudio`, a
 native module of MixMusic's own, in Swift and Kotlin, which only phones'
 builds import ([the audio engine](audio.md)). The windows offer no choice

@@ -100,6 +100,12 @@ func TestTabletLayoutFollowsWidth(t *testing.T) {
 				t.Errorf("%s: the player bar's %q at %+v, shown %v, isn't inside the window", c.name, label, r, ok)
 			}
 		}
+		// Two panes leave them to the sheet, for what plays to show.
+		for _, label := range []string{locales.PlayerShuffle(), locales.PlayerRepeatOff(), locales.PlayerDislike()} {
+			if _, ok := tt.Find(label); ok == (c.layout == twoPanesLayout) {
+				t.Errorf("%s: the player bar shows %q %v", c.name, label, ok)
+			}
+		}
 		if s.set.Panel != panelQueue {
 			t.Errorf("%s: the side panel chosen became %q", c.name, s.set.Panel)
 		}

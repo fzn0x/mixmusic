@@ -18,6 +18,11 @@ windows, with what plays and the buttons to control it. Open it with:
   **Mini player** in the command palette;
 - **Mini player** in the tray icon's menu.
 
+On an iPad, the button and the command open it in a window of its own,
+beside MixMusic and other apps in Split View, Slide Over or Stage
+Manager, which you size as any. An iPhone and an Android phone or tablet
+show MixMusic in one window, and have no mini player.
+
 It shows the cover, the title, the artists with the mark of their service,
 and the time and the length ("live" for a live stream), with a line of the
 accent along its foot for the progress. Its buttons:

@@ -15,9 +15,11 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -62,6 +64,10 @@ type remoteFile struct {
 	On bool `json:"on"`
 	// Computers are those paired, in the order they paired.
 	Computers []PairedComputer `json:"computers"`
+	// Port is the port remote control listens on, kept so that the
+	// address a phone typed (#900) stays from start to start: the one the
+	// system picked at the first start, 0 before.
+	Port int `json:"port,omitempty"`
 }
 
 // PairedComputer is a computer paired with this one: its ID, its key's
@@ -75,6 +81,10 @@ type PairedComputer struct {
 	ControlsThis bool      `json:"controlsThis,omitempty"`
 	Controlled   bool      `json:"controlled,omitempty"`
 	Paired       time.Time `json:"paired"`
+	// Addr is the address this computer paired with it at by hand, a host
+	// and its port, where discovery doesn't find it (#900); "" for one
+	// found.
+	Addr string `json:"addr,omitempty"`
 }
 
 // remoteKey is the computer's key, as the credential store keeps it.
@@ -99,9 +109,14 @@ type remoteState struct {
 	keys *secretStore
 
 	mu sync.Mutex
-	// server runs while remote control is on, announced until unannounce.
+	// server runs while remote control is on, announced until unannounce,
+	// at port; addrs are this computer's addresses, as last read, at
+	// addrsAt.
 	server     *remote.Server
 	unannounce func()
+	port       int
+	addrs      []netip.Addr
+	addrsAt    time.Time
 	// code is the code this computer shows while another pairs with it.
 	code *RemoteCode
 	// The computers found, and when a look last ran.
@@ -138,14 +153,98 @@ func (a *App) remoteOptions() RemoteOptions {
 		o.Discovery = remote.MDNS{}
 	}
 	if o.Listen == nil {
-		// Every network of the computer, at a port the system picks: the
-		// others learn it from the announcement.
-		o.Listen = func() (net.Listener, error) { return net.Listen("tcp", ":0") }
+		o.Listen = a.listenRemote
 	}
 	if o.Name == "" {
 		o.Name = computerName()
 	}
 	return o
+}
+
+// listenRemote listens for the others' connections on every network of the
+// computer, at the port remote.json keeps: the others find it by the
+// announcement, and a phone that typed the address (#900) keeps finding
+// it. The system picks the port at the first start, or again when another
+// program took the one kept, which stays kept for the next start.
+func (a *App) listenRemote() (net.Listener, error) {
+	if p := a.remoteKept().Port; p != 0 {
+		if ln, err := net.Listen("tcp", net.JoinHostPort(remoteListenHost, strconv.Itoa(p))); err == nil {
+			return ln, nil
+		}
+	}
+	ln, err := net.Listen("tcp", net.JoinHostPort(remoteListenHost, "0"))
+	if err != nil {
+		return nil, err
+	}
+	if addr, ok := ln.Addr().(*net.TCPAddr); ok && a.remoteKept().Port == 0 {
+		if f, err := a.remoteFile(); err == nil {
+			if err := f.Update(func(v *remoteFile) error { v.Port = addr.Port; return nil }); err != nil {
+				log.Printf("mixmusic: remote control: keeping its port: %v", err)
+			}
+		}
+	}
+	return ln, nil
+}
+
+// remoteListenHost is where listenRemote listens: every network of the
+// computer, or, in tests, 127.0.0.1 alone, which no firewall asks about.
+var remoteListenHost = ""
+
+// Addresses are where a phone reaches this computer's remote control by
+// hand (#900), while it's on: its port at each address of the computer's
+// own networks, private ones and a VPN's, as "192.168.1.20:52341". The
+// addresses are read again each half minute.
+func (rc *Remote) Addresses() []string {
+	r := &rc.a.remote
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.port == 0 {
+		return nil
+	}
+	if r.addrsAt.IsZero() || time.Since(r.addrsAt) > 30*time.Second {
+		r.addrs, r.addrsAt = ownAddrs(), time.Now()
+	}
+	out := make([]string, len(r.addrs))
+	for i, ip := range r.addrs {
+		out[i] = net.JoinHostPort(ip.String(), strconv.Itoa(r.port))
+	}
+	return out
+}
+
+// sharedRange is the range VPNs such as Tailscale give their computers
+// (RFC 6598).
+var sharedRange = netip.MustParsePrefix("100.64.0.0/10")
+
+// ownAddrs are the IPv4 addresses of the computer's interfaces that are up
+// on a private network or a VPN's, which a phone on the same network or
+// VPN reaches. Tests give theirs.
+var ownAddrs = func() []netip.Addr {
+	ifaces, err := net.Interfaces()
+	if err != nil {
+		return nil
+	}
+	var out []netip.Addr
+	for _, ifi := range ifaces {
+		if ifi.Flags&net.FlagUp == 0 || ifi.Flags&net.FlagLoopback != 0 {
+			continue
+		}
+		addrs, err := ifi.Addrs()
+		if err != nil {
+			continue
+		}
+		for _, a := range addrs {
+			ipn, ok := a.(*net.IPNet)
+			if !ok {
+				continue
+			}
+			ip, ok := netip.AddrFromSlice(ipn.IP)
+			if ip = ip.Unmap(); ok && ip.Is4() && (ip.IsPrivate() || sharedRange.Contains(ip)) {
+				out = append(out, ip)
+			}
+		}
+	}
+	slices.SortFunc(out, func(x, y netip.Addr) int { return x.Compare(y) })
+	return slices.Compact(out)
 }
 
 // computerName is the computer's name, which the others show: its host
@@ -435,7 +534,7 @@ func (a *App) startRemote() error {
 		return wordedLater("remote control can't announce this computer on the network: "+err.Error(),
 			func() string { return locales.RemoteErrorAnnounce(ErrorText(err)) }, err)
 	}
-	r.server, r.unannounce = srv, stop
+	r.server, r.unannounce, r.port = srv, stop, port
 	log.Printf("mixmusic: remote control: on, at port %d, as %s", port, o.Name)
 	return nil
 }
@@ -446,7 +545,7 @@ func (a *App) stopRemote() {
 	r := &a.remote
 	r.mu.Lock()
 	srv, stop := r.server, r.unannounce
-	r.server, r.unannounce = nil, nil
+	r.server, r.unannounce, r.port = nil, nil, 0
 	code := r.code
 	r.mu.Unlock()
 	if code != nil {
@@ -479,9 +578,11 @@ func (a *App) closeRemote() {
 
 // watchRemote starts the server at start, where remote control was on,
 // and looks for the other computers a moment after, then every
-// castBrowseEvery, as for cast devices.
+// castBrowseEvery, as for cast devices. A phone controls computers alone:
+// it never starts the server (#900), whatever remote.json brought over
+// from a computer says.
 func (a *App) watchRemote() {
-	if a.remoteKept().On {
+	if a.hostsAtStart() {
 		if err := a.startRemote(); err != nil {
 			log.Printf("mixmusic: remote control: %v", err)
 		}
@@ -494,6 +595,10 @@ func (a *App) watchRemote() {
 		}
 	}()
 }
+
+// hostsAtStart reports whether the server starts as MixMusic does: where
+// remote control was on, but on a phone.
+func (a *App) hostsAtStart() bool { return a.remoteKept().On && !onPhone }
 
 // OnRemote has fn told, from any goroutine, as what remote control shows
 // changes, until cancel: note, when not "", is what to tell, as a pairing

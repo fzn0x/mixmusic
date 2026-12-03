@@ -248,9 +248,12 @@ bar or side panel:
   palette's button shows them, rather than an icon, its rows show each
   command's, and Settings shows Shortcuts. MyGo tells no keyboard apart
   from the on-screen one, so MixMusic takes the first key only a keyboard
-  sends, as Tab, the arrows or a function key, or a modifier held, as a
-  shortcut's: on-screen keyboards type text, and send Return and
-  Backspace, and Android's back sends Escape, then Back.
+  sends, as Tab, the arrows or a function key, or Control, Alt or Command
+  held, as a shortcut's: on-screen keyboards type text, and send Return,
+  Backspace and Shift for a capital, and Android's back sends Escape, then
+  Back. The window observes each key as it comes (`ObserveInput`), as a
+  key let go before the next frame is never seen held, and each frame
+  reads the keys held, for those that come while nothing has the focus.
 
 The router shows its pages as the system's stack (`Router.SystemStack`):
 under UIKit's navigation bar on iOS, with its swipe back from the left

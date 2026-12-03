@@ -223,8 +223,10 @@ with the bars' insets, and taps it with a finger.
 
 A phone's music on the device (#902, `internal/app/phonemusic.go`) is one
 folder, which the user doesn't choose, in place of the settings'
-`MusicFolders`: Android's shared Music folder (`mygo.PathMusic`), and on
-iPhone and iPad MixMusic's Documents (`mygo.PathDocuments`), which the
+`MusicFolders`: Android's shared Music folder (`$EXTERNAL_STORAGE/Music`:
+MyGo's `PathMusic` is the app's own there, as its HOME is the app's
+files), and on iPhone and iPad MixMusic's Documents (`mygo.PathDocuments`),
+which the
 Files app shows, as `UIFileSharingEnabled` and
 `LSSupportsOpeningDocumentsInPlace` in `mygo.config.ts` let it. Android
 reads it only once the user allows it: `internal/phonemedia`, a native

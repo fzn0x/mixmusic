@@ -1,3 +1,4 @@
 - On Android tablets, MixMusic follows split screen and free-form windows
-  as they are resized, and a change of the screen's density, laying the
-  window out again without starting over (#897).
+  as they are resized, a change of the screen's density, and a move to a
+  connected display, laying the window out again without starting over
+  (#897).

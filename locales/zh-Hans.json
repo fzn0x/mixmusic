@@ -3069,6 +3069,7 @@
   "suggestionsTryAgain": "重试",
   "surroundDescription": "部分歌曲在立体声混音之外还有 5.1 环绕声混音。若输出设备有六个扬声器，则在这些扬声器上播放，否则混缩为立体声。播放器旁的 5.1 按钮也可开启和关闭它。",
   "surroundTitle": "歌曲提供 5.1 环绕声时将其播放",
+  "swipeUnlike": "取消喜欢",
   "taskbarNext": "下一首",
   "taskbarPause": "暂停",
   "taskbarPlay": "播放",

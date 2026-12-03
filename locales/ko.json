@@ -3067,6 +3067,7 @@
   "suggestionsTryAgain": "다시 시도",
   "surroundDescription": "일부 곡에는 스테레오 믹스와 별도로 5.1 서라운드 믹스가 있습니다. 출력이 스피커 6개를 지원하면 6개로 재생하고, 아니면 스테레오로 다운믹스합니다. 플레이어의 5.1 버튼으로도 켜고 끌 수 있습니다.",
   "surroundTitle": "5.1 서라운드가 있는 곡은 서라운드로 재생",
+  "swipeUnlike": "좋아요 취소",
   "taskbarNext": "다음",
   "taskbarPause": "일시정지",
   "taskbarPlay": "재생",

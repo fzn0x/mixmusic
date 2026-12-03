@@ -302,17 +302,24 @@ func parseShortcut(s string) (ui.Modifiers, ui.Key, bool) {
 	return mods, key, true
 }
 
-// shortcutLabel writes a shortcut as the system does: ⌘K on macOS, Ctrl+K
-// elsewhere.
-func shortcutLabel(s string) string {
+// shortcutLabel writes a shortcut as the system does: ⌘K on macOS and on
+// an iPad, Ctrl+K elsewhere.
+func shortcutLabel(s string) string { return shortcutLabelOn(runtime.GOOS, s) }
+
+// shortcutLabelOn is shortcutLabel on goos.
+func shortcutLabelOn(goos, s string) string {
 	if s == "" {
 		return ""
 	}
-	if runtime.GOOS == "darwin" {
+	if macKeys(goos) {
 		return macKeyLabels.Replace(s)
 	}
 	return arrowLabels.Replace(strings.ReplaceAll(s, "Mod+", "Ctrl+"))
 }
+
+// macKeys tells whether goos's keyboards have Apple's keys, where Mod is
+// Command, as MyGo's ui.Cmd is: macOS's, and iOS's on an iPad (#898).
+func macKeys(goos string) bool { return goos == "darwin" || goos == "ios" }
 
 // arrowLabels write the arrows of shortcuts as arrows, and macKeyLabels
 // the modifiers too, as macOS does. Shortcuts' labels show in every frame

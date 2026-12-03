@@ -270,13 +270,13 @@ func (s *shell) findBox(c *ui.Context, tab, q string, current bool) {
 
 // shortcutWords are the words the search of the settings finds a command's
 // shortcut by: as Settings shows it, and with Mod spelled as the key's
-// name, "ctrl+k", or "cmd+k" on macOS.
+// name, "ctrl+k", or "cmd+k" on macOS and an iPad.
 func shortcutWords(keys string) string {
 	if keys == "" {
 		return ""
 	}
 	mod := "Ctrl+"
-	if runtime.GOOS == "darwin" {
+	if macKeys(runtime.GOOS) {
 		mod = "Cmd+"
 	}
 	return shortcutLabel(keys) + " " + strings.ReplaceAll(keys, "Mod+", mod)

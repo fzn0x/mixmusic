@@ -110,19 +110,25 @@ func (s *shell) phoneLook(on bool) {
 
 // phoneShell is the phone's layout of the main window: the page, under
 // a bar with the way back where the system shows none, the player bar,
-// and the tabs. The search box shows over the search's page.
+// and the tabs. The search box shows over the search's page. It holds the
+// page and the search box by the keys of the computer's layout (keyBody).
 func (s *shell) phoneShell(c *ui.Context) {
-	if !s.router.InSystemStack(c) && s.router.CanGoBack() {
-		s.phoneTopBar(c)
-	}
-	if section(s.router.Path()) == "search" {
-		ui.Row(c.Key("phone-search")).Shrink(0).Padding(8, phoneGutter).Children(func() { s.searchField(c) })
-	}
-	ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() { s.mainPane(c) })
-	// The tabs reach under the home bar, past the foot's own height.
-	foot := ui.Column(c.Key("phone-foot")).Shrink(0).Children(func() {
-		s.phonePlayerBar(c)
-		s.phoneTabBar(c)
+	var foot ui.Element
+	ui.Row(c.Key(keyBody)).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
+		ui.Column(c.Key(keyMain)).Grow(1).MinWidth(0).Children(func() {
+			if !s.router.InSystemStack(c) && s.router.CanGoBack() {
+				s.phoneTopBar(c)
+			}
+			if section(s.router.Path()) == "search" {
+				ui.Row(c.Key(keyTop)).Shrink(0).Padding(8, phoneGutter).Children(func() { s.searchField(c) })
+			}
+			ui.Row(c.Key(keyPane)).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() { s.mainPane(c) })
+			// The tabs reach under the home bar, past the foot's own height.
+			foot = ui.Column(c.Key("phone-foot")).Shrink(0).Children(func() {
+				s.phonePlayerBar(c)
+				s.phoneTabBar(c)
+			})
+		})
 	})
 	s.phone.foot = foot.Bounds().H
 	s.nowSheet(c)

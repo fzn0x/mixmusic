@@ -265,7 +265,14 @@ there. The bar of two panes sits closer, and what plays gives up its room
 first; it leaves shuffle, repeat, dislike, the speed and the volume's
 slider to the sheet and the tablet's own buttons. From 940 DIPs, a tablet
 shows the computer's layout, with touch (#891). A turn or a resize lays
-the window out again on the same page, where it was: MyGo's Android
+the window out again on the same page, where it was, as an iPad's Split
+View, Slide Over and Stage Manager do while the user drags (#896): with
+the focus, the text of the field being typed in, an open dialog, and the
+now playing sheet between the phone's layout and two panes. Both layouts
+hold the page and the search box by the same keys (`keyBody` in
+`shell.go`), which MyGo knows an element and its focus by, and
+`multitask_test.go` drags Split View's divider across 600 and 940 both
+ways. iPads keep MyGo's one scene, with multitasking on. MyGo's Android
 manifest lists the `configChanges` that keep the activity through them,
 and iOS keeps its scene. `tablet_test.go` holds the window at each iPad's
 size and an Android tablet's, in portrait and landscape, and at Split

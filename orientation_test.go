@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo"
+
+	"github.com/fzn0x/mixmusic/internal/player"
 )
 
 // TestOrientationsOf holds a phone's screen upright and lets a tablet's
@@ -25,8 +27,12 @@ func TestOrientationsOf(t *testing.T) {
 		{"an iPad mini", 744, 1133, free},
 		{"an Android tablet, on its side", 1280, 800, free},
 	} {
-		if got := orientationsOf(c.w, c.h); got != c.want {
+		if got := orientationsOf(c.w, c.h, false); got != c.want {
 			t.Errorf("%s, %d by %d: the screen may turn %v, want %v", c.name, c.w, c.h, got, c.want)
+		}
+		// The lyrics stage turns any screen (#916).
+		if got := orientationsOf(c.w, c.h, true); got != free {
+			t.Errorf("%s, %d by %d, with the lyrics stage: the screen may turn %v", c.name, c.w, c.h, got)
 		}
 	}
 }
@@ -105,6 +111,55 @@ func TestTabletAndComputerTurnFreely(t *testing.T) {
 		tt.Frame()
 		if len(*asked) != 0 {
 			t.Errorf("a computer's screen was asked %v", *asked)
+		}
+	})
+}
+
+// TestLyricsStageTurnsThePhone lets a phone's screen turn every way while
+// the lyrics stage shows (#916), which stays as the phone turns on its side
+// and its window lays out two panes beneath; closed, the phone is upright
+// again. A tablet, which turns freely, is asked nothing more.
+func TestLyricsStageTurnsThePhone(t *testing.T) {
+	upright, free := mygo.OrientationPortrait, mygo.OrientationAny
+	screen, ready := [2]int{390, 844}, true
+	s, asked := screenTurns(t, true, &screen, &ready)
+	s.p.PlayTracks(testTracks[:1], 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := testerOf(t, s, 390, 844)
+	tt.Frame()
+	s.toggleStage()
+	tt.Frame()
+	if want := []mygo.Orientation{upright, free}; !slices.Equal(*asked, want) {
+		t.Fatalf("with the lyrics stage, the screen was asked %v, want %v", *asked, want)
+	}
+	screen = [2]int{844, 390}
+	tt.SetSize(844, 390)
+	tt.Frame()
+	if !s.stage.open || s.phone.on {
+		t.Errorf("on its side: the stage open %v, the phone's layout %v", s.stage.open, s.phone.on)
+	}
+	if want := []mygo.Orientation{upright, free}; !slices.Equal(*asked, want) {
+		t.Errorf("turned on its side, the screen was asked %v, want %v", *asked, want)
+	}
+	s.toggleStage()
+	tt.Frame()
+	if want := []mygo.Orientation{upright, free, upright}; !slices.Equal(*asked, want) {
+		t.Errorf("the stage closed, the screen was asked %v, want %v", *asked, want)
+	}
+
+	t.Run("tablet", func(t *testing.T) {
+		screen, ready := [2]int{820, 1180}, true
+		s, asked := screenTurns(t, true, &screen, &ready)
+		s.p.PlayTracks(testTracks[:1], 0)
+		s.settle(t, func(st player.State) bool { return st.Playing })
+		tt := testerOf(t, s, 820, 1180)
+		tt.Frame()
+		s.toggleStage()
+		tt.Frame()
+		s.toggleStage()
+		tt.Frame()
+		if len(*asked) != 0 {
+			t.Errorf("a tablet, which turns freely, was asked %v", *asked)
 		}
 	})
 }

@@ -22,6 +22,12 @@ func TestTabletShowsKeysWithAKeyboard(t *testing.T) {
 		tt.Key(0, k)
 		tt.Frame()
 	}
+	// A capital, which an on-screen keyboard may send with Shift.
+	tt.HoldModifiers(ui.Shift)
+	tt.Key(ui.Shift, ui.KeyA)
+	tt.Frame()
+	tt.HoldModifiers(0)
+	tt.Frame()
 	if tt.HasText(paletteKeys) || shortcuts() {
 		t.Fatalf("a tablet without a keyboard shows the keys of shortcuts: %q on the palette's button %v, Shortcuts %v",
 			paletteKeys, tt.HasText(paletteKeys), shortcuts())
@@ -61,5 +67,35 @@ func TestComputerAlwaysShowsKeys(t *testing.T) {
 	tt := testerOf(t, s, 1180, 820)
 	if !tt.HasText(paletteKeys) || !slices.Contains(shownSettingsTabs(s.showsKeys()), "shortcuts") {
 		t.Error("a computer hides the keys of shortcuts")
+	}
+}
+
+// TestKeyEventsTellAKeyboard tells a keyboard from the keys that come to
+// the window, as the window observes them (#898): those a key pressed and
+// let go between two frames sends, which no frame sees held.
+func TestKeyEventsTellAKeyboard(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		ev   ui.InputEvent
+		want bool
+	}{
+		{"Tab pressed", ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyTab}, true},
+		{"Tab let go, where the focus went", ui.InputEvent{Kind: ui.InputKeyUp, Key: ui.KeyTab}, true},
+		{"an arrow", ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyDown}, true},
+		{"⌘K", ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyK, Mods: ui.Super}, true},
+		{"Ctrl+K", ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyK, Mods: ui.Ctrl}, true},
+		{"a capital", ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyA, Mods: ui.Shift}, false},
+		{"a letter", ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyA}, false},
+		{"Return", ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyEnter}, false},
+		{"Backspace", ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyBackspace}, false},
+		{"Android's back, as Escape", ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyEscape}, false},
+		{"Android's back, as Back", ui.InputEvent{Kind: ui.InputKeyDown, Key: ui.KeyBack}, false},
+		{"text typed", ui.InputEvent{Kind: ui.InputText, Text: "\t"}, false},
+	} {
+		s := &shell{}
+		s.noteKeyEvent(c.ev)
+		if s.keyboardSeen != c.want {
+			t.Errorf("%s tells a keyboard: %v, want %v", c.name, s.keyboardSeen, c.want)
+		}
 	}
 }

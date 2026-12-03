@@ -14,6 +14,7 @@
 | **Any Linux**, sandboxed, x64 | [`mixmusic-{version}-linux-amd64.flatpak`](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-amd64.flatpak): `flatpak install ./mixmusic-{version}-linux-amd64.flatpak`, which fetches the GNOME runtime from Flathub the first time |
 | **Any Linux**, sandboxed, Arm64 | [`mixmusic-{version}-linux-arm64.flatpak`](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-arm64.flatpak): `flatpak install ./mixmusic-{version}-linux-arm64.flatpak`, which fetches the GNOME runtime from Flathub the first time |
 | **Android** 8 and later, phones and tablets | [`mixmusic-{version}-android-arm64.apk`](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-arm64.apk): open it on the phone, and let the browser install apps when Android asks; the next one installs over it |
+| **iPhone and iPad**, iOS and iPadOS 17 and later | No download yet: [build it on a Mac](https://github.com/{repo}/blob/{tag}/README.md#phones-and-tablets), with a free Apple ID |
 | **Any Linux**, x64 or Arm64 | `mixmusic-{version}-linux-<arch>.tar.gz` and [`install.sh`](https://github.com/{repo}/releases/download/{tag}/install.sh) side by side, then `sh install.sh` |
 
 **First launch on macOS.** The app is not notarized yet: open it once from System Settings › Privacy & Security › Open Anyway, or run `xattr -dr com.apple.quarantine /Applications/MixMusic.app`.

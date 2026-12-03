@@ -94,7 +94,9 @@ func TestPlaceLeftAlone(t *testing.T) {
 	if s.back == nil {
 		t.Fatal("20 tracks scrolled as far as 3000")
 	}
-	s.back.until = time.Now()
+	// Over before the frames: Windows' clock moves in steps, and in
+	// the same step time.Now() is not after the wait's end.
+	s.back.until = time.Now().Add(-time.Millisecond)
 	tt.Frame()
 	tt.Frame()
 	if s.back != nil || s.pageY() == 0 {

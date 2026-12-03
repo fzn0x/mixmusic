@@ -111,6 +111,20 @@ takes `/tmp`, which the sandbox refuses: MixMusic then runs as the only
 instance, as an iPhone app always is. The simulator's `/tmp` is the Mac's,
 which every simulator shares.
 
+A phone controls computers by remote control, and nothing controls it
+(#900): `hostsAtStart` never starts the server there, and the phone's
+More tab opens `/remote` (`remotecomputers.go`), the computers found, with
+a box that adds one by its address and port. `remote.Dialer.Probe`
+connects there and learns the computer's ID from its key, as discovery
+would tell it; once paired, `PairedComputer.Addr` keeps the address, which
+the next starts list as found. The computers keep the port they listen on
+in `remote.json`, and Settings shows their addresses. Android's phones
+often drop multicast to save the battery: `internal/phonenet`, a native
+module in Kotlin, holds Wi-Fi's multicast lock while MixMusic looks for
+computers (`withMulticast`). iOS finds none by itself yet: its own mDNS
+needs Apple's multicast entitlement, and browsing with Bonjour in Swift is
+#982.
+
 Phones run no yt-dlp: iOS runs no other program, and Android none an app
 downloaded (#887). There `tools.Manager.Phone` is set: `YTDLP` returns
 `tools.ErrPhone`, which is `ErrNoYTDLP` too, `JSRuntime` finds none, and

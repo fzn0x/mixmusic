@@ -18,6 +18,11 @@ by its name, which the setting tells.
 Turned off, no other computer finds it or controls it, those paired
 included, until you turn it on again.
 
+While it's on, the setting also lists the computer's **Address for a
+phone**: its address on each of its networks with the port remote control
+listens on, as `192.168.1.20:52341`. The port stays the same from start to
+start, so an address typed once keeps working.
+
 ## Pair once
 
 On the computer you control from:
@@ -40,6 +45,22 @@ other, and the one you control says the pairing didn't finish. Click
 **Pair** again.
 
 The two computers remember each other from then on, and pair no more.
+
+### From a phone or a tablet
+
+MixMusic on a phone or a tablet controls MixMusic on a computer; nothing
+controls the phone. Open the **More** tab, then **Remote control**: it lists
+the computers with remote control on that it finds on the same network.
+Choose one to pair with it as above.
+
+A phone that finds none, as on a network that drops the multicast
+computers are found by, or an iPhone, which finds none by itself yet, adds
+one by hand: type one of the computer's **Address for a phone** under **Add
+one by its address**, and **add**. Its page opens, to pair. The phone
+remembers that address, and connects there from then on.
+
+On Android, MixMusic holds Wi-Fi's multicast lock while it looks for the
+computers, which many phones need to hear them, and lets it go after.
 
 ## Control it
 

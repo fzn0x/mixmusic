@@ -54,6 +54,8 @@ type pullState struct {
 	// inside is set by a scroller inside the page, as the lyrics, for the
 	// scrolling over it, which the page takes next (scrollsInside).
 	inside bool
+	// touch is a phone's pull, which MyGo draws (touchPull).
+	touch ui.RefreshState
 	// shown is how tall the strip opened in the frame before.
 	shown float32
 }
@@ -140,6 +142,23 @@ func pullHeight(by float32) float32 {
 	over := by - pullFar
 	return pullBar + pullStretch*over/(over+pullFar)
 }
+
+// touchPull lets a finger pull the page shown past its top to refresh it,
+// on a phone or a tablet, with the system's own indicator (#891), which
+// spins until what the page asked again for came.
+func (s *shell) touchPull(page ui.Element) {
+	r := &s.pull.touch
+	if pullToRefresh(page, r) {
+		s.refreshPage()
+	}
+	if r.Refreshing && !s.refreshing() {
+		r.Refreshing = false
+	}
+}
+
+// pullToRefresh is MyGo's pull to refresh of page. Tests pull with it: a
+// desktop's scrolling, which tests run on, has no overscroll to pull.
+var pullToRefresh = func(page ui.Element, r *ui.RefreshState) bool { return page.PullToRefresh(r) }
 
 // pullInput is the input handler of the page shown: the scrolling over it
 // may pull it. What a pull takes, the page doesn't scroll by, which it

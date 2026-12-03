@@ -110,7 +110,7 @@ func (s *shell) sheetPlayingPage(c *ui.Context) {
 				})
 			})
 			s.progress(c)
-			s.transport(c)
+			s.transport(c, true)
 			ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
 				s.likeButton(c, "sheet-like", t, 20)
 				s.dislikeButton(c, "sheet-dislike", t, 20)

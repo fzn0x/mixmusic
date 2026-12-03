@@ -14,27 +14,40 @@ import (
 
 // playerBar shows what plays, the transport and where it is in the track,
 // and the volume; the next track waits in view under the current one. It
-// runs across the window's foot, or floats over it as a raised card.
+// runs across the window's foot, or floats over it as a raised card. In
+// a tablet's two panes, from 600 to 940 wide, its parts sit closer, and
+// what plays gives up its room first: the buttons at the end keep theirs.
 func (s *shell) playerBar(c *ui.Context) {
 	k := &s.lk
-	bar := ui.Row(c).Height(k.player).Shrink(0).PaddingStart(16).PaddingEnd(24).Gap(24)
+	gap, end, floatEnd := float32(24), float32(24), float32(20)
+	infoLeast, midLeast, sideLeast, midGrow := float32(220), float32(320), float32(220), float32(1.6)
+	if s.twoPanes {
+		gap, end, floatEnd, infoLeast, midLeast, sideLeast, midGrow = 12, 12, 12, 0, 200, 0, 1
+	}
+	bar := ui.Row(c).Height(k.player).Shrink(0).PaddingStart(16).PaddingEnd(end).Gap(gap)
 	if k.floating {
 		shade := 0.16
 		if k.dark {
 			shade = 0.4
 		}
-		bar.Margin(0, floatMargin, floatMargin).PaddingStart(9).PaddingEnd(20).Radius(k.radius).Background(col(over(nrgba(k.surface2), nrgba(k.bg)))).
+		bar.Margin(0, floatMargin, floatMargin).PaddingStart(9).PaddingEnd(floatEnd).Radius(k.radius).Background(col(over(nrgba(k.surface2), nrgba(k.bg)))).
 			Shadow(0, 6, 20, -6, ui.RGBA(0, 0, 0, float32(shade)))
 	} else {
 		bar.Background(k.surface).BorderWidth(1, 0, 0, 0).BorderColor(k.border)
 	}
 	bar.Children(func() {
-		ui.Row(c).Grow(1).Basis(0).MinWidth(220).Gap(12).Children(func() { s.nowPlayingInfo(c) })
-		ui.Column(c).Grow(1.6).Basis(0).MinWidth(320).Gap(6).AlignItems(ui.Center).Children(func() {
-			s.transport(c)
+		ui.Row(c).Grow(1).Basis(0).MinWidth(infoLeast).Gap(12).Children(func() { s.nowPlayingInfo(c) })
+		ui.Column(c).Grow(midGrow).Basis(0).MinWidth(midLeast).Gap(6).AlignItems(ui.Center).Children(func() {
+			s.transport(c, !s.twoPanes)
 			s.progress(c)
 		})
-		ui.Row(c).Grow(1).Basis(0).MinWidth(220).Gap(4).Justify(ui.End).Children(func() { s.playerSide(c) })
+		side := ui.Row(c).Gap(4).Justify(ui.End)
+		if s.twoPanes {
+			side.Shrink(0)
+		} else {
+			side.Grow(1).Basis(0).MinWidth(sideLeast)
+		}
+		side.Children(func() { s.playerSide(c) })
 	})
 }
 
@@ -89,7 +102,10 @@ func (s *shell) nowPlayingInfo(c *ui.Context) {
 	})
 	ui.Row(c).Shrink(0).Children(func() {
 		s.likeButton(c, "player-like", t, 18)
-		s.dislikeButton(c, "player-dislike", t, 18)
+		// Two panes leave it to the now playing sheet.
+		if !s.twoPanes {
+			s.dislikeButton(c, "player-dislike", t, 18)
+		}
 	})
 }
 
@@ -227,11 +243,14 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 	}})
 }
 
-func (s *shell) transport(c *ui.Context) {
+// transport is previous, play or pause, and next, between shuffle and
+// repeat where ends is set: the bar of two panes leaves those to the now
+// playing sheet.
+func (s *shell) transport(c *ui.Context, ends bool) {
 	k := &s.lk
 	_, hasTrack := s.st.Current()
 	ui.Row(c).Direction(ui.LeftToRight).Gap(12).Children(func() {
-		if s.iconButton(c, "shuffle", "shuffle", locales.PlayerShuffle(), s.st.Shuffle, 18).Clicked() {
+		if ends && s.iconButton(c, "shuffle", "shuffle", locales.PlayerShuffle(), s.st.Shuffle, 18).Clicked() {
 			s.p.ToggleShuffle()
 		}
 		if s.roundButton(c, "previous", "previous", locales.PlayerPrevious(), false, false).Clicked() {
@@ -255,7 +274,7 @@ func (s *shell) transport(c *ui.Context) {
 		case player.RepeatOne:
 			rep, label = "repeatOne", locales.PlayerRepeatOne()
 		}
-		if s.iconButton(c, "repeat", rep, label, s.st.Repeat != player.RepeatOff, 18).Clicked() {
+		if ends && s.iconButton(c, "repeat", rep, label, s.st.Repeat != player.RepeatOff, 18).Clicked() {
 			s.p.CycleRepeat()
 		}
 	})
@@ -325,17 +344,21 @@ func (s *shell) playerSide(c *ui.Context) {
 	if hasSurround(s.st) {
 		s.surroundButton(c)
 	}
-	if s.iconButton(c, "lyrics", s.lyricsIcon(), s.lyricsTitle(), s.panel == "lyrics", 18).Clicked() {
-		s.togglePanel("lyrics")
+	if s.iconButton(c, "lyrics", s.lyricsIcon(), s.lyricsTitle(), s.panelOpen(panelLyrics), 18).Clicked() {
+		s.togglePanel(panelLyrics)
 	}
-	if s.iconButton(c, "queue", "queue", locales.PlayerQueue(), s.panel == "queue", 18).Clicked() {
-		s.togglePanel("queue")
+	if s.iconButton(c, "queue", "queue", locales.PlayerQueue(), s.panelOpen(panelQueue), 18).Clicked() {
+		s.togglePanel(panelQueue)
 	}
 	s.castButton(c)
 	if s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect {
 		s.devicesButton(c)
 	}
-	s.speedButton(c)
+	// Two panes leave the speed to the now playing sheet, which shows the
+	// sleep timer too: here the moon gives way, as in any narrow bar.
+	if !s.twoPanes {
+		s.speedButton(c)
+	}
 	s.sleepButton(c, room)
 	s.outputButton(c, room)
 	s.volumeControl(c)
@@ -388,7 +411,14 @@ func (s *shell) surroundButton(c *ui.Context) {
 	}
 }
 
+// togglePanel shows the side panel p, or none where it shows: in the
+// phone's layout and in two panes, the now playing sheet at its page
+// (tablet.go).
 func (s *shell) togglePanel(p string) {
+	if s.sheetPanels() {
+		s.toggleSheetPage(p)
+		return
+	}
 	if s.panel == p {
 		p = ""
 	}
@@ -412,13 +442,20 @@ func (s *shell) volumeControl(c *ui.Context) {
 	if s.st.Muted {
 		v = 0
 	}
-	s.wheelVolume(ui.Row(c).Direction(ui.LeftToRight).Gap(4).Width(140).MinWidth(80)).Children(func() {
+	box := ui.Row(c).Direction(ui.LeftToRight).Gap(4).Width(140).MinWidth(80)
+	// Two panes have no room for the slider: a tablet's own buttons set
+	// its volume.
+	slider := !s.twoPanes
+	if !slider {
+		box.Width(32).MinWidth(32)
+	}
+	s.wheelVolume(box).Children(func() {
 		name, label := muteOf(s.st)
 		if s.iconButton(c, "mute", name, label, false, 18).Clicked() {
 			s.p.ToggleMute()
 		}
 		s.volume = v
-		if ui.Slider(c.Key("volume"), &s.volume, 0, 1).Grow(1).MinWidth(0).KeepFocus().Label(locales.PlayerVolume()).Changed() {
+		if slider && ui.Slider(c.Key("volume"), &s.volume, 0, 1).Grow(1).MinWidth(0).KeepFocus().Label(locales.PlayerVolume()).Changed() {
 			s.p.SetVolume(s.volume)
 		}
 	})

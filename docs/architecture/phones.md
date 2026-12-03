@@ -230,6 +230,11 @@ bar or side panel:
   history afresh at its page, as phones' tabs do. A page any tab reaches,
   as an album's, keeps lit the tab it was reached from.
 - Search shows the search box over its page.
+- A finger swipes a track's row aside (#912, `trackSwipes`, MyGo's
+  `mobile.SwipeRow`): to the right, Like, or Unlike for a song liked; to
+  the left, Play next and Add to queue. A long swipe takes the first of
+  its side, and the row closes after its action. While tracks are picked,
+  rows don't swipe, as a tap picks them.
 - Each text field brings the keyboard of the text it takes (#903,
   `keyboards.go`): the search box the Search key and no corrections;
   keys, tokens, IDs and paths no corrections and no capitals; addresses the

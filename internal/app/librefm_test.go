@@ -194,9 +194,9 @@ func TestLibrefmSendsAndKeeps(t *testing.T) {
 	// The server fails on its side: the scrobbles wait, and go after.
 	srv.Fail(16)
 	l.scrobbler.SetQueue([]scrobble.Play{play("Two", 1_790_000_100)})
-	if err := l.scrobbler.Send(ctx); !lastfm.IsTemporary(err) {
-		t.Errorf("a failure on the server's side: %v", err)
-	}
+	// The app's own sender may send first, and Send then returns nil at
+	// once, or, after its failure, waits for a retry: the server tells.
+	eventually(t, "a failure on the server's side", func() bool { return lastfm.IsTemporary(l.scrobbler.Send(ctx)) || srv.Failed() > 0 })
 	if got := a.librefmAccount(); got.Waiting != 1 || got.Expired {
 		t.Errorf("account = %+v", got)
 	}
@@ -218,6 +218,8 @@ func TestLibrefmSendsAndKeeps(t *testing.T) {
 	if got := scrobbled(); !slices.Equal(got, []string{"One", "Two", "Three", "Four"}) {
 		t.Errorf("scrobbled %q", got)
 	}
+	// The server has them before the app hears it took them.
+	eventually(t, "the queue emptied", func() bool { return a.librefmAccount().Waiting == 0 })
 	if got := a.librefmAccount(); got.Expired || got.Waiting != 0 || got.Name != "ann" || got.Server != srv.URL {
 		t.Errorf("account = %+v", got)
 	}

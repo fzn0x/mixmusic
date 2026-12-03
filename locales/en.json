@@ -13333,6 +13333,10 @@
     }
   },
   "updatesAsks": " A new version asks to install.",
+  "updatesBuildApk": "APK",
+  "@updatesBuildApk": {
+    "description": "How this copy was installed, after its version in Settings › About, on Android: the release's APK file."
+  },
   "updatesBuildApp": "app",
   "updatesBuildAppImage": "AppImage",
   "updatesBuildArchive": "installed with install.sh",
@@ -13363,6 +13367,10 @@
   "updatesCheckTitle": "Check for updates",
   "updatesCouldntLook": "Couldn't look for a newer version",
   "updatesDownloadAny": "download it",
+  "updatesDownloadApk": "download the APK",
+  "@updatesDownloadApk": {
+    "description": "On Android, the button that opens the download of the new version's APK, as updatesDownloadDeb does a .deb's."
+  },
   "updatesDownloadApp": "download the disk image",
   "updatesDownloadAppImage": "download the AppImage",
   "updatesDownloadArchive": "download the archive",
@@ -13476,6 +13484,15 @@
         "type": "DateTime"
       },
       "how": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesReplaceApk": "Open {file} once your browser downloaded it, and let the browser install apps if Android asks: it installs over this copy. Your library and settings stay.",
+  "@updatesReplaceApk": {
+    "description": "On Android, how the new version's APK, the file named {file}, replaces this copy: the browser downloads it, and Android may ask to let the browser install apps first.",
+    "placeholders": {
+      "file": {
         "type": "String"
       }
     }

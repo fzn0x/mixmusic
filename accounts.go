@@ -294,6 +294,14 @@ func (s *shell) youtubeAccount(c *ui.Context, yt app.YouTubeAccount) {
 		if !yt.SignedIn {
 			// One sign-in at a time, of the three ways.
 			busy := strings.HasPrefix(s.signingIn, "youtube")
+			if onPhone {
+				// A phone's web view reads no cookies, and Google may
+				// refuse it: a computer's sign-in comes in its place, and
+				// a Cookie header pasted (#901).
+				s.youtubeComputerSignIn(c, busy)
+				s.youtubeCookieSignIn(c, busy)
+				return
+			}
 			s.found(c, locales.AccountSettingsYouTubeSignInTitle(), locales.AccountSettingsYouTubeForm(), func() {
 				s.hint(c, locales.AccountSettingsYouTubeHint())
 				label := locales.AccountSettingsYouTubeSignInButton()
@@ -347,7 +355,9 @@ func (s *shell) youtubeAccount(c *ui.Context, yt app.YouTubeAccount) {
 // whole, with why the last try failed: the buttons need the fields.
 func (s *shell) youtubeCookieSignIn(c *ui.Context, busy bool) {
 	k, yc := &s.lk, &s.youtubeCookies
-	if yc.browsers == nil {
+	// A phone reads no browser's cookies (#901): it takes a pasted header
+	// alone.
+	if yc.browsers == nil && !onPhone {
 		yc.browsers = s.svc.Accounts.YouTubeBrowsers()
 		for _, b := range yc.browsers {
 			yc.names = append(yc.names, b.Name)
@@ -362,30 +372,32 @@ func (s *shell) youtubeCookieSignIn(c *ui.Context, busy bool) {
 		if yc.problem != "" {
 			s.alert(c, locales.AccountSettingsYouTubeDidntSignIn(), yc.problem, nil).Margin(12, 0)
 		}
-		s.row(c, locales.AccountSettingsYouTubeImportTitle(), locales.AccountSettingsYouTubeImportDesc(), func() {
-			// Wide enough for "Chromium (Flatpak)".
-			s.selectOf(c.Key("youtube-browser"), &yc.browser, yc.names).Width(200).Label(locales.AccountSettingsYouTubeBrowser())
-		})
-		s.row(c, locales.AccountSettingsYouTubeProfileTitle(), locales.AccountSettingsYouTubeProfileDesc(), func() {
-			keyboard(ui.TextInput(c.Key("youtube-profile"), &yc.profile), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Width(260).Label(locales.AccountSettingsYouTubeProfileTitle())
-		})
-		ui.Row(c).Padding(12, 0).Children(func() {
-			label := locales.AccountSettingsYouTubeImportButton()
-			if s.signingIn == "youtube-import" {
-				label = locales.AccountSettingsYouTubeImporting()
-			}
-			if s.button(c, "youtube-import", label, false).Disabled(busy).Clicked() {
-				browser, profile := "", yc.profile
-				if i := slices.Index(yc.names, yc.browser); i >= 0 {
-					browser = yc.browsers[i].ID
+		if !onPhone {
+			s.row(c, locales.AccountSettingsYouTubeImportTitle(), locales.AccountSettingsYouTubeImportDesc(), func() {
+				// Wide enough for "Chromium (Flatpak)".
+				s.selectOf(c.Key("youtube-browser"), &yc.browser, yc.names).Width(200).Label(locales.AccountSettingsYouTubeBrowser())
+			})
+			s.row(c, locales.AccountSettingsYouTubeProfileTitle(), locales.AccountSettingsYouTubeProfileDesc(), func() {
+				keyboard(ui.TextInput(c.Key("youtube-profile"), &yc.profile), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Width(260).Label(locales.AccountSettingsYouTubeProfileTitle())
+			})
+			ui.Row(c).Padding(12, 0).Children(func() {
+				label := locales.AccountSettingsYouTubeImportButton()
+				if s.signingIn == "youtube-import" {
+					label = locales.AccountSettingsYouTubeImporting()
 				}
-				s.youtubeSignIn("youtube-import", func(ctx context.Context) error {
-					_, err := s.svc.Accounts.YouTubeImportCookies(ctx, browser, profile)
-					return err
-				})
-			}
-		})
-		s.hint(c, locales.AccountSettingsYouTubeImportHint())
+				if s.button(c, "youtube-import", label, false).Disabled(busy).Clicked() {
+					browser, profile := "", yc.profile
+					if i := slices.Index(yc.names, yc.browser); i >= 0 {
+						browser = yc.browsers[i].ID
+					}
+					s.youtubeSignIn("youtube-import", func(ctx context.Context) error {
+						_, err := s.svc.Accounts.YouTubeImportCookies(ctx, browser, profile)
+						return err
+					})
+				}
+			})
+			s.hint(c, locales.AccountSettingsYouTubeImportHint())
+		}
 		ui.Column(c).Gap(8).Padding(14, 0).Children(func() {
 			ui.Text(c, locales.AccountSettingsYouTubePasteTitle()).FontSize(k.bodySize())
 			ui.Text(c, locales.AccountSettingsYouTubePasteDesc()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(720)

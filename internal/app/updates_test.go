@@ -57,6 +57,8 @@ func TestKindOf(t *testing.T) {
 		{"AppImage", "linux", "/tmp/.mount_MixMusXYZ/usr/bin", true, nil, "appimage"},
 		{"Flatpak", "linux", "/app/lib/mixmusic", false, []string{"/.flatpak-info"}, "flatpak"},
 		{"install.sh", "linux", "/home/me/.local/share/mixmusic", false, nil, "archive"},
+		{"Android's APK", "android", "/data/app/~~x==/app.mixmusic-y==/lib/arm64", false, nil, "android"},
+		{"iPhone, built from the source", "ios", "/private/var/containers/Bundle/Application/X/MixMusic.app", false, nil, "ios"},
 	} {
 		exists := func(p string) bool {
 			for _, f := range c.files {
@@ -84,10 +86,16 @@ func TestReleaseFile(t *testing.T) {
 		"flatpak":     "mixmusic-0.3.0-linux-amd64.flatpak",
 		"pacman":      "",
 		"development": "",
+		"ios":         "",
+		// The release has an APK for Arm alone (#906).
+		"android": "",
 	} {
 		if got := releaseFile(kind, "0.3.0", "amd64"); got != want {
 			t.Errorf("releaseFile(%q) = %q, want %q", kind, got, want)
 		}
+	}
+	if got, want := releaseFile("android", "0.3.0", "arm64"), "mixmusic-0.3.0-android-arm64.apk"; got != want {
+		t.Errorf("releaseFile(android, arm64) = %q, want %q", got, want)
 	}
 }
 

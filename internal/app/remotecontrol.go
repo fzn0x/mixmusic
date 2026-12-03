@@ -469,9 +469,12 @@ func (rc *Remote) Pair(id string) {
 	go a.pair(ctx, d, p, f.found)
 }
 
-// errRemoteAddress: what the user typed isn't a host and its port.
-var errRemoteAddress = worded("type the computer's address with its port, as 192.168.1.20:52341",
-	locales.RemoteErrorAddress(), nil)
+// errRemoteAddress: what the user typed isn't a host and its port. Its
+// words are said as it shows: said as Go starts, they would ask MyGo for
+// the language before a phone's host started Go, and the app would never
+// open there.
+var errRemoteAddress = wordedLater("type the computer's address with its port, as 192.168.1.20:52341",
+	locales.RemoteErrorAddress, nil)
 
 // AddAddress finds the computer with remote control on at addr, which the
 // user typed: a host and its port, as Settings › Remote control shows them

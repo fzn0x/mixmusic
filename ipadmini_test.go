@@ -80,7 +80,7 @@ func TestIPadMultipleWindows(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ios := regexp.MustCompile(`(?s)ios: \{.*`).Find(config)
+	ios := regexp.MustCompile(`(?s)\bios: \{.*`).Find(config)
 	if !regexp.MustCompile(`(?m)^\s*multipleWindows: true,`).Match(ios) {
 		t.Error("mygo.config.ts's ios has no multipleWindows: true")
 	}

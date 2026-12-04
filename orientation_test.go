@@ -91,7 +91,8 @@ func TestPhoneHeldUpright(t *testing.T) {
 }
 
 // TestTabletAndComputerTurnFreely asks nothing of a tablet's screen, which
-// turns any way as the system's own, held either way, nor of a computer's.
+// turns any way as the system's own, held either way, nor of a computer's,
+// nor of a TV's, whose smaller side is a phone's (#1013).
 func TestTabletAndComputerTurnFreely(t *testing.T) {
 	t.Run("tablet", func(t *testing.T) {
 		screen, ready := [2]int{800, 1280}, true
@@ -111,6 +112,18 @@ func TestTabletAndComputerTurnFreely(t *testing.T) {
 		tt.Frame()
 		if len(*asked) != 0 {
 			t.Errorf("a computer's screen was asked %v", *asked)
+		}
+	})
+	t.Run("tv", func(t *testing.T) {
+		was := television
+		television = func() bool { return true }
+		t.Cleanup(func() { television = was })
+		screen, ready := [2]int{960, 540}, true
+		s, asked := screenTurns(t, true, &screen, &ready)
+		tt := testerOf(t, s, 960, 540)
+		tt.Frame()
+		if len(*asked) != 0 {
+			t.Errorf("a TV's screen was asked %v", *asked)
 		}
 	})
 }

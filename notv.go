@@ -6,4 +6,5 @@ package main
 const tvBuild = false
 
 // television tells whether the device is a TV: only the TV build asks.
-func television() bool { return false }
+// Tests set it.
+var television = func() bool { return false }

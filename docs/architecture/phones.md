@@ -21,7 +21,8 @@ how MixMusic builds for them, and what its code does there.
   leanback launcher's category), with its banner, which `tools/phoneicons`
   draws, and asks for no touchscreen. `phonetv.Screen` tells whether the
   device is a TV (`UI_MODE_TYPE_TELEVISION`), which the log's start says.
-  A TV's screen is 960 by 540 DIPs, which shows the computer's layout.
+  A TV's screen is 960 by 540 DIPs, which shows the computer's layout,
+  and turns as the TV's system does, not held upright as a phone's.
 - **iPhone and iPad**: a Mac with Xcode. `bun run build -- -platform
   ios/simulator` builds the app for the simulator, which
   `xcrun simctl install booted build/ios-simulator/MixMusic.app` installs.
@@ -444,7 +445,9 @@ phone's, as every iPhone and Android phone, and a foldable closed. The main
 window asks MyGo's `SetOrientations` for portrait there, on Android and on
 iPhones alike, as its size first shows and again as it changes, so a
 foldable opened turns, and closed stays upright again. A tablet's screen is
-left to the system. iPhones' Info.plist keeps both ways (`ios.orientations`),
+left to the system, and so is a TV's (#1013), though its smaller side is a
+phone's, 540 DIPs: held upright, Android would show MixMusic in a box of a
+phone's shape across the TV. iPhones' Info.plist keeps both ways (`ios.orientations`),
 as iOS never turns to a way it leaves out, for the lyrics stage on its side
 (#916): while the stage shows, a phone may turn every way, for its lines
 to run across the screen held on its side, and the window asks again as

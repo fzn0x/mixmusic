@@ -123,9 +123,15 @@ func (s *shell) mainPane(c *ui.Context) {
 	s.router.View(c, func(r *ui.Route) { s.page(c, r) }).Grow(1).MinWidth(0)
 }
 
+// titleByHead names the page of r, which is named by what it shows, as an
+// album's, by the title its header showed, or the kind of page while it
+// loads: screen readers read the name as the page shows (#915).
+func (s *shell) titleByHead(r *ui.Route) { r.Title(s.headTitle) }
+
 // page builds the page of a route.
 func (s *shell) page(c *ui.Context, r *ui.Route) {
 	s.pagePath = r.Path()
+	s.headTitle = ""
 	// The page shown, not one that slides away, is what a refresh asks
 	// again for.
 	s.collecting = r.Path() == s.router.Path()
@@ -141,12 +147,16 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 		s.welcomePage(c)
 	case r.Match("/album/{id}"):
 		s.albumPage(c, r.Param("id"))
+		s.titleByHead(r)
 	case r.Match("/artist/{id}"):
 		s.artistPage(c, r.Param("id"))
+		s.titleByHead(r)
 	case r.Match("/playlist/{id}"):
 		s.playlistPage(c, r.Param("id"))
+		s.titleByHead(r)
 	case r.Match("/podcast/{id}"):
 		s.podcastPage(c, r.Param("id"))
+		s.titleByHead(r)
 	case r.Match("/library"):
 		r.Title(locales.RailLibrary())
 		s.libraryPage(c, "")
@@ -164,11 +174,13 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 		s.remoteComputersPage(c)
 	case r.Match("/remote/{id}"):
 		s.remotePage(c, r.Param("id"))
+		s.titleByHead(r)
 	case r.Match(roomsPath):
 		r.Title(roomsTitle())
 		s.roomPage(c)
 	case r.Match(roomsPath + "/{id}"):
 		s.roomFoundPage(c, r.Param("id"))
+		s.titleByHead(r)
 	case r.Match("/settings"):
 		r.Title(locales.SettingsTitle())
 		s.settingsPage(c, "", r.Query("q"))
@@ -183,6 +195,7 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 		s.explorePage(c, r.Param("tab"))
 	case r.Match("/mood/{params}"):
 		s.moodPage(c, r.Param("params"))
+		s.titleByHead(r)
 	case r.Match("/stats"):
 		r.Title(locales.StatsTitle())
 		s.statsPage(c)
@@ -191,6 +204,7 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 		s.morePage(c)
 	case r.Match("/plugin/{plugin}/{page}"):
 		s.pluginPage(c, "/plugin/"+r.Param("plugin")+"/"+r.Param("page"))
+		s.titleByHead(r)
 	case r.Match("/marketplace"):
 		r.Title(locales.MarketplaceTitle())
 		s.marketplacePage(c, "")
@@ -199,6 +213,7 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 		s.marketplacePage(c, r.Param("tab"))
 	default:
 		s.lost(c, locales.ShellLostWhy())
+		s.titleByHead(r)
 	}
 	s.collecting = false
 }

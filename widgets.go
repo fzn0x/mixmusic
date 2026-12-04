@@ -261,6 +261,9 @@ func (s *shell) pageHeaderCounts(c *ui.Context, title string, pivots []string, c
 // pageHeaderWith is pageHeaderCounts with end at the end of its pivots,
 // if set, as the Library's Edit tabs.
 func (s *shell) pageHeaderWith(c *ui.Context, title string, pivots []string, counts []int, selected *int, end func()) {
+	if s.headTitle == "" {
+		s.headTitle = title
+	}
 	k := &s.lk
 	if k.headings != headingsLight {
 		s.plainHeader(c, title, pivots, counts, selected, end)

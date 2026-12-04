@@ -337,7 +337,7 @@ Settings › Playback › Spotify tracks में चुनें।
 | कोई भी Linux, एक फ़ाइल | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | कोई भी Linux, सैंडबॉक्स में (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | कोई भी Linux, आपके होम फ़ोल्डर में | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), `install.sh` के साथ |
-| Android 8 और उसके बाद, फ़ोन और टैबलेट (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| Android 8 और उसके बाद, फ़ोन और टैबलेट | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest), या आपके डिवाइस की चिप का APK |
 | iPhone और iPad, iOS और iPadOS 17 और उसके बाद | अभी कोई डाउनलोड नहीं: Mac पर, मुफ़्त Apple ID के साथ, [इसे बनाएँ](#फ़ोन-और-टैबलेट) |
 
 `<arch>` x64 के लिए `amd64` और Arm के लिए `arm64` है। हर रिलीज़ में
@@ -362,11 +362,14 @@ Mac पर [Homebrew](https://brew.sh) भी MixMusic इंस्टॉल क
 brew install --cask fzn0x/tap/mixmusic
 ```
 
-Android पर, फ़ोन या टैबलेट पर APK खोलें, और जब Android पूछे तो अपने ब्राउज़र को
-ऐप इंस्टॉल करने दें। नया संस्करण उसी के ऊपर इंस्टॉल होता है: Settings › About
-बताता है कि नया संस्करण कब आया है और उसका APK देता है। iPhone और iPad के लिए अभी
-कोई डाउनलोड नहीं है: आप Mac पर अपने डिवाइस के लिए
-[MixMusic बनाते हैं](#फ़ोन-और-टैबलेट)।
+Android पर, `mixmusic-<version>-android.apk` हर फ़ोन और टैबलेट पर चलता है।
+आपके डिवाइस की चिप का APK छोटा होता है: 2017 के बाद के लगभग हर डिवाइस के लिए
+`-arm64-v8a.apk`, पुराने और सस्ते डिवाइस के लिए `-armeabi-v7a.apk`, Chromebook
+के लिए `-x86_64.apk`। फ़ोन या टैबलेट पर APK खोलें, और जब Android पूछे तो अपने
+ब्राउज़र को ऐप इंस्टॉल करने दें। नया संस्करण उसी के ऊपर इंस्टॉल होता है:
+Settings › About बताता है कि नया संस्करण कब आया है और उसका APK देता है। iPhone
+और iPad के लिए अभी कोई डाउनलोड नहीं है: आप Mac पर अपने डिवाइस के लिए [MixMusic
+बनाते हैं](#फ़ोन-और-टैबलेट)।
 
 [Getting started](docs/getting-started.md) हर सिस्टम पर इंस्टॉल और पहली बार
 चलाने का तरीका क़दम-दर-क़दम बताता है।

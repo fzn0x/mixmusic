@@ -356,7 +356,7 @@
 | Любой Linux, один файл | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Любой Linux, в песочнице (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Любой Linux, в вашей домашней папке | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), с `install.sh` |
-| Android 8 и новее, телефоны и планшеты (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| Android 8 и новее, телефоны и планшеты | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest), или APK для чипа вашего устройства |
 | iPhone и iPad, iOS и iPadOS 17 и новее | Загрузки пока нет: [соберите его](#телефоны-и-планшеты) на Mac с бесплатным Apple ID |
 
 `<arch>` это `amd64` для x64 и `arm64` для Arm. В каждом релизе есть
@@ -381,10 +381,13 @@ MixMusic сообщает, что вышла новая версия, и ска�
 brew install --cask fzn0x/tap/mixmusic
 ```
 
-На Android откройте APK на телефоне или планшете и разрешите браузеру
-устанавливать приложения, когда Android спросит. Новая версия ставится
-поверх: Настройки › О программе сообщает, что она вышла, и предлагает её
-APK. Для iPhone и iPad загрузки пока нет: вы [собираете MixMusic](#телефоны-и-планшеты)
+На Android `mixmusic-<version>-android.apk` работает на любом телефоне и
+планшете. APK для чипа вашего устройства меньше: `-arm64-v8a.apk` почти для
+всех с 2017 года, `-armeabi-v7a.apk` для старых и недорогих, `-x86_64.apk` для
+Chromebook. Откройте APK на телефоне или планшете и разрешите браузеру
+устанавливать приложения, когда Android спросит. Новая версия ставится поверх:
+Настройки › О программе сообщает, что она вышла, и предлагает её APK. Для
+iPhone и iPad загрузки пока нет: вы [собираете MixMusic](#телефоны-и-планшеты)
 для своего устройства на Mac.
 
 [Начало работы](docs/getting-started.md) проводит через установку и первый

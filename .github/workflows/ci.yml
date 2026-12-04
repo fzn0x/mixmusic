@@ -344,7 +344,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       # Each build writes build/android/mixmusic-<version>.apk: named by
-      # its processor, so the next one doesn't take its place. Gradle
+      # its ABI, so the next one doesn't take its place. Gradle
       # downloads its tools and the app's libraries from Maven Central,
       # Google's repository and Gradle's, which refuse a busy runner for a
       # while ("429 Too Many Requests"), as they did main's first build,
@@ -364,9 +364,11 @@ jobs:
             done
             return 1
           }
-          for abi in arm64 amd64; do
-            build -platform "android/$abi"
-            mv build/android/mixmusic-*.apk "mixmusic-android-$abi.apk"
+          # One of each ABI, as the release builds them (#1012): 32-bit Arm
+          # too, which no other job compiles.
+          for abi in arm64:arm64-v8a arm:armeabi-v7a amd64:x86_64; do
+            build -platform "android/${abi%%:*}"
+            mv build/android/mixmusic-*.apk "mixmusic-android-${abi#*:}.apk"
           done
           # The emulator's, for the check below: with MyGo's automation
           # (e2e.go), and debuggable, which takes the environment from its

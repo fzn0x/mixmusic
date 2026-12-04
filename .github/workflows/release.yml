@@ -322,8 +322,10 @@ jobs:
           path: release/*
           if-no-files-found: error
 
-  # The Android app, an APK for phones and tablets with Arm64, which nearly
-  # all are, signed with MixMusic's upload key: each release with the same
+  # The Android app, as four APKs for phones and tablets (#1012): one of
+  # every ABI, for whoever doesn't know their chip, and one of each ABI,
+  # smaller, as Android names them: arm64-v8a, armeabi-v7a and x86_64.
+  # Each is signed with MixMusic's upload key: each release with the same
   # one, as Android installs an update signed otherwise only once the user
   # uninstalls the app, and their data with it. Without the ANDROID_KEYSTORE
   # secret it says so in a notice and makes no APK, rather than sign with
@@ -395,25 +397,43 @@ jobs:
           MYGO_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || env.MYGO_ANDROID_KEYSTORE_PASSWORD }}
           # The key's own password, when it has one apart from the keystore's.
           MYGO_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: bash .github/scripts/android-build.sh -platform android/arm64
-      # The APK is signed with the upload key, never the debug key, and
-      # its certificate goes in the log, to compare with the one before.
-      - name: The APK's signature
-        if: steps.key.outputs.signed == 'true'
+        # Each build writes build/android/mixmusic-<version>.apk: -platform
+        # android builds every ABI into it, android/<arch> one.
         run: |
           set -euo pipefail
           v="${TAG#v}"
           mkdir -p release
-          cp "build/android/mixmusic-$v.apk" "release/mixmusic-$v-android-arm64.apk"
+          for build in android:android android/arm64:android-arm64-v8a android/arm:android-armeabi-v7a \
+            android/amd64:android-x86_64; do
+            bash .github/scripts/android-build.sh -platform "${build%%:*}"
+            mv "build/android/mixmusic-$v.apk" "release/mixmusic-$v-${build#*:}.apk"
+          done
+      # Each APK is signed with the upload key, never the debug key, and
+      # its certificate goes in the log, to compare with the one before. It
+      # holds the ABIs its name says.
+      - name: The APKs' signatures and ABIs
+        if: steps.key.outputs.signed == 'true'
+        run: |
+          set -euo pipefail
+          v="${TAG#v}"
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
-          "$tools/apksigner" verify --print-certs "release/mixmusic-$v-android-arm64.apk" | tee certs.txt
-          if grep -q 'CN=Android Debug' certs.txt; then
-            echo "The APK is signed with the debug key" >&2
-            exit 1
-          fi
-          # Its package and version: the version code orders updates.
-          "$tools/aapt2" dump badging "release/mixmusic-$v-android-arm64.apk" > badging.txt
-          grep '^package:' badging.txt
+          for abis in ":arm64-v8a armeabi-v7a x86_64" "-arm64-v8a:arm64-v8a" "-armeabi-v7a:armeabi-v7a" \
+            "-x86_64:x86_64"; do
+            apk="release/mixmusic-$v-android${abis%%:*}.apk"
+            "$tools/apksigner" verify --print-certs "$apk" | tee certs.txt
+            if grep -q 'CN=Android Debug' certs.txt; then
+              echo "$apk is signed with the debug key" >&2
+              exit 1
+            fi
+            # Its package and version: the version code orders updates.
+            "$tools/aapt2" dump badging "$apk" > badging.txt
+            grep '^package:' badging.txt
+            got="$(sed -n "s/^native-code: //p" badging.txt | tr -d "'" | tr ' ' '\n' | sort | xargs)"
+            if [ "$got" != "${abis#*:}" ]; then
+              echo "$apk holds the ABIs ${got:-none}, not ${abis#*:}" >&2
+              exit 1
+            fi
+          done
       - uses: actions/upload-artifact@v7
         if: steps.key.outputs.signed == 'true'
         with:
@@ -572,9 +592,9 @@ jobs:
             fi
           done
           # Without the upload key, or with its job failed, no APK.
-          if [ ! -f "release/mixmusic-$v-android-arm64.apk" ]; then
+          if [ ! -f "release/mixmusic-$v-android.apk" ]; then
             echo "::warning::The release has no APK: the Android job made none"
-            sed -i "/-android-arm64\.apk/d" "$downloads"
+            sed -i "/-android\.apk/d" "$downloads"
           fi
           # Signed apps open without an allowance at their first launch: the
           # notes leave out the lines that tell how to give it.

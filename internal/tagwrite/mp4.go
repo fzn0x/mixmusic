@@ -126,7 +126,8 @@ func boxBytes(kind string, data ...[]byte) []byte {
 		n += len(d)
 	}
 	var b []byte
-	if n > 1<<32-1 {
+	// int64: an int of 32 bits, as on 32-bit Arm, holds no larger box.
+	if int64(n) > 1<<32-1 {
 		b = binary.BigEndian.AppendUint32(nil, 1)
 		b = append(b, kind...)
 		b = binary.BigEndian.AppendUint64(b, uint64(n+8))

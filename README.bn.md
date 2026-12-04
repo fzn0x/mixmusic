@@ -334,7 +334,7 @@ MixMusic কী কী করে, এলাকা ধরে ধরে, আর �
 | যেকোনো Linux, একটি ফাইল | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | যেকোনো Linux, স্যান্ডবক্সড (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | যেকোনো Linux, আপনার হোম ফোল্ডারে | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), সঙ্গে `install.sh` |
-| Android 8 ও তার পরের, ফোন ও ট্যাবলেট (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| Android 8 ও তার পরের, ফোন ও ট্যাবলেট | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest), অথবা আপনার ডিভাইসের চিপের APK |
 | iPhone ও iPad, iOS ও iPadOS 17 ও তার পরের | এখনো ডাউনলোড নেই: একটি Mac-এ, বিনামূল্যের Apple ID দিয়ে [বিল্ড করুন](#ফোন-ও-ট্যাবলেট) |
 
 `<arch>` হলো x64-এর জন্য `amd64` আর Arm-এর জন্য `arm64`। প্রতিটি রিলিজে
@@ -359,11 +359,14 @@ Mac-এ [Homebrew](https://brew.sh)-ও MixMusic ইনস্টল করে, �
 brew install --cask fzn0x/tap/mixmusic
 ```
 
-Android-এ, ফোন বা ট্যাবলেটে APK-টি খুলুন, আর Android জিজ্ঞেস করলে আপনার
-ব্রাউজারকে অ্যাপ ইনস্টল করতে দিন। নতুন সংস্করণ এর ওপরেই ইনস্টল হয়:
+Android-এ, `mixmusic-<version>-android.apk` প্রতিটি ফোন ও ট্যাবলেটে চলে। আপনার
+ডিভাইসের চিপের APK ছোট: 2017 সালের পর থেকে প্রায় সবকটির জন্য
+`-arm64-v8a.apk`, পুরোনো ও কম দামিগুলোর জন্য `-armeabi-v7a.apk`, Chromebook-এর
+জন্য `-x86_64.apk`। ফোন বা ট্যাবলেটে APK-টি খুলুন, আর Android জিজ্ঞেস করলে
+আপনার ব্রাউজারকে অ্যাপ ইনস্টল করতে দিন। নতুন সংস্করণ এর ওপরেই ইনস্টল হয়:
 Settings › About জানায় কখন নতুন সংস্করণ এসেছে এবং তার APK দেয়। iPhone ও
-iPad-এর এখনো কোনো ডাউনলোড নেই: আপনি একটি Mac-এ নিজের ডিভাইসের জন্য
-[MixMusic বিল্ড করেন](#ফোন-ও-ট্যাবলেট)।
+iPad-এর এখনো কোনো ডাউনলোড নেই: আপনি একটি Mac-এ নিজের ডিভাইসের জন্য [MixMusic
+বিল্ড করেন](#ফোন-ও-ট্যাবলেট)।
 
 [Getting started](docs/getting-started.md) প্রতিটি সিস্টেমে ইনস্টল ও প্রথমবার
 চালু করার ধাপ দেখিয়ে দেয়।

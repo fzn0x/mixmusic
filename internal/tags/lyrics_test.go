@@ -32,6 +32,8 @@ func syltFrame(enc, unit, content byte, desc []byte, pieces ...any) []byte {
 			b = cat(b, p)
 		case int:
 			b = cat(b, be32(p))
+		case uint32: // a time above an int of 32 bits, as on 32-bit Arm
+			b = binary.BigEndian.AppendUint32(b, p)
 		}
 	}
 	return b
@@ -213,7 +215,7 @@ func TestLyricsBroken(t *testing.T) {
 		{"a USLT of no text", frame4("USLT", 0, []byte{3, 'e', 'n'}), "", ""},
 		{"a SYLT of no pieces", frame4("SYLT", 0, []byte{3, 'e', 'n', 'g', 2}), "", ""},
 		{"a SYLT cut in a time", frame4("SYLT", 0, cat(syltFrame(3, 2, 1, z8, cat([]byte("One"), z8), 1000), []byte("Two\x00\x00\x00"))), "", "[00:01.000]One"},
-		{"a SYLT of a time no song lasts", frame4("SYLT", 0, syltFrame(0, 1, 1, z8, cat([]byte("Late"), z8), 0xFFFFFFFF, cat([]byte("On time"), z8), 0)), "", "[00:00.000]On time"},
+		{"a SYLT of a time no song lasts", frame4("SYLT", 0, syltFrame(0, 1, 1, z8, cat([]byte("Late"), z8), uint32(0xFFFFFFFF), cat([]byte("On time"), z8), 0)), "", "[00:00.000]On time"},
 		{"a SYLT in an unknown unit", frame4("SYLT", 0, syltFrame(0, 3, 1, z8, cat([]byte("One"), z8), 1000)), "", ""},
 	} {
 		t.Run(c.name, func(t *testing.T) { checkLyrics(t, read(t, cat(id3(4, 0, c.frames), mp3)), c.plain, c.synced) })

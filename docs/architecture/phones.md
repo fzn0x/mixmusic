@@ -12,9 +12,10 @@ how MixMusic builds for them, and what its code does there.
 
 - **Android**: the Android SDK, its NDK and a JDK from 17 on, on any
   system. `bun run build -- -platform android/arm64` builds an APK for
-  phones and tablets, and `android/amd64` one for the emulator, both signed
-  with the debug key, as `build/android/mixmusic-<version>.apk`. Android
-  knows the app as `app.mixmusic` (`android.identifier`).
+  phones and tablets, `android/arm` one for 32-bit Arm, `android/amd64`
+  one for the emulator, and `android` one of all three, each signed with
+  the debug key, as `build/android/mixmusic-<version>.apk`. Android knows
+  the app as `app.mixmusic` (`android.identifier`).
 - **iPhone and iPad**: a Mac with Xcode. `bun run build -- -platform
   ios/simulator` builds the app for the simulator, which
   `xcrun simctl install booted build/ios-simulator/MixMusic.app` installs.
@@ -54,9 +55,13 @@ them.
 
 ## Releases
 
-Each release has `mixmusic-<version>-android-arm64.apk`, for phones and
-tablets with Arm64, which nearly all are: release.yml's Android job
-builds it and signs it with MixMusic's upload key, the `ANDROID_KEYSTORE`
+Each release has four APKs for phones and tablets (#1012), with every
+chip's code or one chip's, as Android names them:
+`mixmusic-<version>-android.apk`, of all three, for whoever doesn't know
+their phone's chip; `-arm64-v8a.apk`, which nearly every phone since 2017
+takes; `-armeabi-v7a.apk`, for 32-bit Arm; and `-x86_64.apk`, for
+Chromebooks and the emulator. release.yml's Android job builds them, and
+signs each with MixMusic's upload key, the `ANDROID_KEYSTORE`
 secret (CONTRIBUTING.md). Every APK must be signed with that key: Android
 installs an update signed otherwise only once the user uninstalls the app,
 and its data with it. So without the key the release has no APK, rather
@@ -68,10 +73,11 @@ build from source.
 
 A copy of the release's APK tells when a new version is out (#906): its
 kind is `android` (`kindOf`), and Settings › About and the update's offer
-give the new version's APK to download (`releaseFile`), for Arm64 alone,
-as the release has no other. The browser downloads it, and Android
-installs it over this copy, which the same key signs. MyGo's updater does
-nothing on phones, so nothing installs by itself. An iPhone's copy, built
+give the new version's APK to download: the one of the ABI this copy
+runs as (`releaseFile`), or else the one of every ABI (`anyChipFile`).
+The browser downloads it, and Android installs it over this copy, which
+the same key signs. MyGo's updater does nothing on phones, so nothing
+installs by itself. An iPhone's copy, built
 from the source, is of the kind `ios`: it looks for no new version, and
 About shows no row of one (`noReleases`).
 

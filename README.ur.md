@@ -347,7 +347,7 @@ Settings › Playback › Spotify tracks میں چنیں۔
 | کوئی بھی Linux، ایک فائل | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | کوئی بھی Linux، سینڈ باکس میں (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | کوئی بھی Linux، آپ کے ہوم فولڈر میں | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest)، `install.sh` کے ساتھ |
-| Android 8 اور بعد کے، فون اور ٹیبلیٹ (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| Android 8 اور بعد کے، فون اور ٹیبلیٹ | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest)، یا آپ کے آلے کی چپ کا APK |
 | iPhone اور iPad، iOS اور iPadOS 17 اور بعد کے | ابھی کوئی ڈاؤن لوڈ نہیں: Mac پر مفت Apple ID کے ساتھ [اسے بنائیں](#فون-اور-ٹیبلیٹ) |
 
 `<arch>` x64 کے لیے `amd64` اور Arm کے لیے `arm64` ہے۔ ہر ریلیز میں
@@ -376,11 +376,14 @@ brew install --cask fzn0x/tap/mixmusic
 
 <div dir="rtl">
 
-Android پر، APK کو فون یا ٹیبلیٹ پر کھولیں، اور جب Android پوچھے تو اپنے
-براؤزر کو ایپس انسٹال کرنے دیں۔ نیا ورژن اسی کے اوپر انسٹال ہوتا ہے:
-Settings › About (ترتیبات › تعارف) بتاتا ہے کہ نیا ورژن آ گیا ہے اور اس کا APK پیش
-کرتا ہے۔ iPhone اور iPad کے لیے ابھی کوئی ڈاؤن لوڈ نہیں: آپ Mac پر اپنے آلے
-کے لیے [MixMusic بناتے ہیں](#فون-اور-ٹیبلیٹ)۔
+Android پر `mixmusic-<version>-android.apk` ہر فون اور ٹیبلیٹ پر چلتا ہے۔ آپ
+کے آلے کی چپ کا APK چھوٹا ہے: 2017 کے بعد کے تقریباً ہر آلے کے لیے
+`-arm64-v8a.apk`، پرانے اور سستے آلوں کے لیے `-armeabi-v7a.apk`، Chromebook کے
+لیے `-x86_64.apk`۔ APK کو فون یا ٹیبلیٹ پر کھولیں، اور جب Android پوچھے تو
+اپنے براؤزر کو ایپس انسٹال کرنے دیں۔ نیا ورژن اسی کے اوپر انسٹال ہوتا ہے:
+Settings › About (ترتیبات › تعارف) بتاتا ہے کہ نیا ورژن آ گیا ہے اور اس کا APK
+پیش کرتا ہے۔ iPhone اور iPad کے لیے ابھی کوئی ڈاؤن لوڈ نہیں: آپ Mac پر اپنے
+آلے کے لیے [MixMusic بناتے ہیں](#فون-اور-ٹیبلیٹ)۔
 
 [شروعات](docs/getting-started.md) ہر سسٹم پر انسٹال اور پہلی بار چلانے کا
 طریقہ بتاتی ہے۔

@@ -218,10 +218,11 @@ release, and the page reads the latest version from GitHub's API. Once the
 release is published, set the two `data-version` spans to it, for when the
 API does not answer.
 
-The release has an APK for Android phones and tablets, signed with
-MixMusic's upload key (see [Signing and Homebrew](#signing-and-homebrew)):
-when its job fails, or the key isn't there, the release goes out without
-it, and its line leaves the release notes.
+The release has four APKs for Android phones and tablets, one of every
+chip and one of each chip, signed with MixMusic's upload key (see
+[Signing and Homebrew](#signing-and-homebrew)): when their job fails, or
+the key isn't there, the release goes out without them, and their line
+leaves the release notes.
 
 The release has a Flatpak for each architecture too, which the workflow
 packs from the Linux build's x64 and Arm64 archives (see
@@ -238,7 +239,7 @@ release has no update files and apps stay on the version they have.
 ### Signing and Homebrew
 
 The workflow signs and notarizes the macOS app, signs the Windows apps and
-installers, makes the Android APK, signed with MixMusic's upload key, and
+installers, makes the Android APKs, signed with MixMusic's upload key, and
 updates the Homebrew cask, each once its secrets are in the repository;
 without them it says so in a notice and skips that part: the apps go out
 unsigned, as before, and the release has no APK, which the debug key must

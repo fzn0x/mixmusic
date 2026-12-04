@@ -383,7 +383,7 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 	p.unsounded = false
 	p.emit(TrackChange)
 	p.report()
-	await(p, func(ctx context.Context) (Source, error) { return p.svc.Prepare(ctx, entry.Track) }, func(src Source, err error) {
+	await(p, func(ctx context.Context) (Source, error) { return p.svc.Prepare(PlayingNow(ctx), entry.Track) }, func(src Source, err error) {
 		if token != p.loadToken {
 			return
 		}
@@ -466,7 +466,7 @@ func (p *Player) playOnDevice(token int, entry Item, src Source, start time.Dura
 // unless the settings hide that recording, as explicit.
 func (p *Player) streamInstead(token int, entry Item, start time.Duration, autoplay bool) {
 	p.checkFallback(token, entry, func() {
-		await(p, func(ctx context.Context) (Source, error) { return p.svc.PrepareStream(ctx, entry.Track) }, func(src Source, err error) {
+		await(p, func(ctx context.Context) (Source, error) { return p.svc.PrepareStream(PlayingNow(ctx), entry.Track) }, func(src Source, err error) {
 			if token != p.loadToken {
 				return
 			}

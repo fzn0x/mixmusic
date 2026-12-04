@@ -49,9 +49,9 @@ runner's emulator draws with a software GPU, which at times crashes the
 emulator, or Android's system server, as MyGo makes its EGL surface anew
 on a new size: `android-check.sh` tells that apart from a failure of
 MixMusic's, and the job runs the check once more on a new emulator. The
-TV build opens on Android TV's emulator too (`tv-check.sh`, #1013): its
-home screen lists MixMusic, which knows it runs on a TV, and shows the
-computer's layout. Android's emulator then plays a song of the
+TV build opens on Android TV's emulator too (`tv-check.sh`, #1013), on a
+1080p TV's screen (`tv_1080p`): its home screen lists MixMusic, which
+knows it runs on a TV, and shows the computer's layout. Android's emulator then plays a song of the
 phone's own music, and `android-check.sh` checks
 the phone's media session (#888): it shows the song, playing, from a
 service in the foreground, with its notification, whose screenshot the

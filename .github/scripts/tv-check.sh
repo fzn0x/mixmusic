@@ -13,6 +13,8 @@ apk=$1
 aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
 pkg=$("$aapt2" dump packagename "$apk")
 adb install -r "$apk"
+# The screen the layout depends on: ci.yml's profile, tv_1080p.
+echo "The TV's screen: $(adb shell wm size | tr -d '\r'), $(adb shell wm density | tr -d '\r')."
 failed=0
 fail() {
 	echo "::error::$1"

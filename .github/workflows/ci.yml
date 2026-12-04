@@ -426,13 +426,15 @@ jobs:
           script: bash .github/scripts/android-check.sh mixmusic-e2e.apk
       # The TV build on Android TV's emulator (#1013): on the TV's home
       # screen, it opens, and shows the computer's layout, as tv-check.sh
-      # says.
+      # says. Its screen is a 1080p TV's, 960 by 540 DIPs, as most TVs'
+      # are: without the profile, the emulator's is a small phone's.
       - name: Open MixMusic on Android TV's emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
           arch: x86_64
           target: android-tv
+          profile: tv_1080p
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
           disable-animations: true
           script: bash .github/scripts/tv-check.sh mixmusic-tv-e2e.apk

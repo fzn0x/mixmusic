@@ -313,6 +313,12 @@
 на [fzn0x.github.io/mixmusic/docs](https://fzn0x.github.io/mixmusic/docs/),
 где любое из них находит поиск, и здесь, в [`docs/`](docs).
 
+На телевизоре с Android TV или Google TV возьмите
+`mixmusic-<version>-android-tv.apk` или APK поменьше для чипа телевизора, он
+называется так же: `-armeabi-v7a.apk` для большинства ТВ-приставок и стиков.
+Установите его файловым менеджером, который умеет устанавливать приложения, и
+MixMusic появится на главном экране телевизора.
+
 - **Начало работы:** [Начало работы](docs/getting-started.md),
   [Возможности](docs/features.md), [Учётные записи](docs/accounts.md),
   [Spotify](docs/spotify.md), [Устранение неполадок](docs/troubleshooting.md)
@@ -357,6 +363,7 @@
 | Любой Linux, в песочнице (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Любой Linux, в вашей домашней папке | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), с `install.sh` |
 | Android 8 и новее, телефоны и планшеты | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest), или APK для чипа вашего устройства |
+| Android TV и Google TV | [`mixmusic-<version>-android-tv.apk`](https://github.com/fzn0x/mixmusic/releases/latest), или APK для чипа вашего телевизора |
 | iPhone и iPad, iOS и iPadOS 17 и новее | Загрузки пока нет: [соберите его](#телефоны-и-планшеты) на Mac с бесплатным Apple ID |
 
 `<arch>` это `amd64` для x64 и `arm64` для Arm. В каждом релизе есть

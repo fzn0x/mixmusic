@@ -293,6 +293,11 @@ MixMusic কী কী করে, এলাকা ধরে ধরে, আর �
 [fzn0x.github.io/mixmusic/docs](https://fzn0x.github.io/mixmusic/docs/)-এও,
 যেখানে সার্চ করে যেকোনোটি পাওয়া যায়, আর এখানে [`docs/`](docs)-এ।
 
+Android TV বা Google TV-এর টিভিতে `mixmusic-<version>-android-tv.apk` নিন,
+অথবা টিভির চিপের ছোট APK, একই নামের ধরনে: বেশিরভাগ টিভি বক্স ও স্টিকের জন্য
+`-armeabi-v7a.apk`। অ্যাপ ইনস্টল করতে পারে এমন একটি ফাইল ম্যানেজার দিয়ে এটি
+ইনস্টল করুন, তাহলে MixMusic টিভির হোম স্ক্রিনে দেখা যাবে।
+
 - **শুরু করা:** [Getting started](docs/getting-started.md),
   [Features](docs/features.md), [Accounts](docs/accounts.md),
   [Spotify](docs/spotify.md), [Troubleshooting](docs/troubleshooting.md)
@@ -335,6 +340,7 @@ MixMusic কী কী করে, এলাকা ধরে ধরে, আর �
 | যেকোনো Linux, স্যান্ডবক্সড (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | যেকোনো Linux, আপনার হোম ফোল্ডারে | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), সঙ্গে `install.sh` |
 | Android 8 ও তার পরের, ফোন ও ট্যাবলেট | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest), অথবা আপনার ডিভাইসের চিপের APK |
+| Android TV ও Google TV | [`mixmusic-<version>-android-tv.apk`](https://github.com/fzn0x/mixmusic/releases/latest), অথবা আপনার টিভির চিপের APK |
 | iPhone ও iPad, iOS ও iPadOS 17 ও তার পরের | এখনো ডাউনলোড নেই: একটি Mac-এ, বিনামূল্যের Apple ID দিয়ে [বিল্ড করুন](#ফোন-ও-ট্যাবলেট) |
 
 `<arch>` হলো x64-এর জন্য `amd64` আর Arm-এর জন্য `arm64`। প্রতিটি রিলিজে

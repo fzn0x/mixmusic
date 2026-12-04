@@ -177,6 +177,8 @@ MixMusic 能做什么，按领域分类，并说明在应用的哪里可以找�
 
 指南放在网站上，地址是 [mixmusic.functionx.dev/docs](https://mixmusic.functionx.dev/docs/)，也可以在 [fzn0x.github.io/mixmusic/docs](https://fzn0x.github.io/mixmusic/docs/) 看到，那里可以搜索任何一篇；这里的 [`docs/`](docs) 中也有。
 
+在装有 Android TV 或 Google TV 的电视上，用 `mixmusic-<version>-android-tv.apk`，或电视芯片对应的较小 APK，命名方式相同：大多数电视盒子和电视棒用 `-armeabi-v7a.apk`。用能安装应用的文件管理器安装，MixMusic 就会出现在电视的主屏幕上。
+
 - **入门**：[入门](docs/getting-started.md)、[功能](docs/features.md)、[账号](docs/accounts.md)、[Spotify](docs/spotify.md)、[疑难解答](docs/troubleshooting.md)
 - **使用 MixMusic**：[播放音乐](docs/playing-music.md)、[主页](docs/home.md)、[你的音乐库](docs/library.md)、[导入和导出歌单](docs/import-export.md)、[这台电脑上的音乐](docs/local-music.md)、[歌词](docs/lyrics.md)、[播客](docs/podcasts.md)、[外观与体验](docs/look-and-feel.md)、[在桌面上](docs/desktop.md)、[直播叠加层](docs/stream-overlay.md)、[投放](docs/casting.md)、[远程控制](docs/remote-control.md)、[和朋友一起听](docs/listen-with-friends.md)、[AI 助手](docs/ai-assistants.md)、[市场](docs/marketplace.md)、[设置](docs/settings.md)
 - **工作原理**：[MixMusic 如何工作](docs/how-it-works.md)、[音频引擎](docs/audio-engine.md)、[音频流从哪里来](docs/streams.md)、[Spotify 歌曲如何播放](docs/spotify-playback.md)、[你的数据与隐私](docs/data-and-privacy.md)
@@ -199,6 +201,7 @@ MixMusic 能做什么，按领域分类，并说明在应用的哪里可以找�
 | 任意 Linux，沙盒运行（Flatpak） | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | 任意 Linux，装在你的主文件夹中 | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest)，附带 `install.sh` |
 | Android 8 及更高版本，手机和平板 | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest)，或你设备芯片对应的 APK |
+| Android TV 和 Google TV | [`mixmusic-<version>-android-tv.apk`](https://github.com/fzn0x/mixmusic/releases/latest)，或你电视芯片对应的 APK |
 | iPhone 和 iPad，iOS 和 iPadOS 17 及更高版本 | 暂无下载：用免费的 Apple ID 在 Mac 上[构建它](#手机和平板) |
 
 `<arch>` 在 x64 上是 `amd64`，在 Arm 上是 `arm64`。每个版本都附有 `SHA256SUMS`，可以用来校验下载的文件。名为 `update-…`、`….delta`、`mixmusic-<version>-darwin-universal.tar.gz` 或 `-windows-<arch>.tar.gz` 的文件不需要下载：它们是已安装的应用自动更新时用的。

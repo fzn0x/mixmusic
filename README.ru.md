@@ -356,6 +356,8 @@
 | Любой Linux, один файл | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Любой Linux, в песочнице (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Любой Linux, в вашей домашней папке | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), с `install.sh` |
+| Android 8 и новее, телефоны и планшеты (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| iPhone и iPad, iOS и iPadOS 17 и новее | Загрузки пока нет: [соберите его](#телефоны-и-планшеты) на Mac с бесплатным Apple ID |
 
 `<arch>` это `amd64` для x64 и `arm64` для Arm. В каждом релизе есть
 `SHA256SUMS`, по которому можно проверить загрузки. Файлы с именами
@@ -378,6 +380,12 @@ MixMusic сообщает, что вышла новая версия, и ска�
 ```sh
 brew install --cask fzn0x/tap/mixmusic
 ```
+
+На Android откройте APK на телефоне или планшете и разрешите браузеру
+устанавливать приложения, когда Android спросит. Новая версия ставится
+поверх: Настройки › О программе сообщает, что она вышла, и предлагает её
+APK. Для iPhone и iPad загрузки пока нет: вы [собираете MixMusic](#телефоны-и-планшеты)
+для своего устройства на Mac.
 
 [Начало работы](docs/getting-started.md) проводит через установку и первый
 запуск в каждой системе.
@@ -576,6 +584,35 @@ bun run dev
 GoReleaser, jq, zip и Zola, а в Linux ещё NSIS, osslsigncode и binutils.
 `nix build` собирает MixMusic для Linux из исходников в `result/`, а
 `nix run github:fzn0x/mixmusic` запускает его.
+
+### Телефоны и планшеты
+
+Для Android подойдёт любая система с Android SDK, его NDK и JDK 17 или
+новее: `bun run build -- -platform android/arm64` собирает APK для
+телефонов и планшетов в `build/android/`. Он подписан отладочным ключом,
+поэтому удалите его, прежде чем ставить APK из релиза, который подписан
+собственным ключом MixMusic.
+
+Для iPhone или iPad нужен Mac с Xcode:
+
+1. В Xcode добавьте свой Apple ID в Settings › Accounts. Подойдёт и
+   бесплатный.
+2. На устройстве включите Режим разработчика (Настройки ›
+   Конфиденциальность и безопасность) и подключите его к Mac.
+3. Выполните `bunx mygo devices`, чтобы узнать его имя, затем
+   `bun run dev -- -platform ios -device "<its name>"`: эта команда
+   собирает для него MixMusic, подписывает его вашим Apple ID и ставит.
+
+Приложения с бесплатного Apple ID перестают открываться через 7 дней, пока
+вы не соберёте их снова, а Apple позволяет бесплатной учётной записи
+подписывать лишь несколько устройств и приложений
+([сравнение членств от Apple](https://developer.apple.com/support/compare-memberships/)).
+Так MixMusic на iPhone ещё не ставили: расскажите, как всё прошло, в
+[issue](https://github.com/fzn0x/mixmusic/issues).
+
+`bunx mygo doctor` говорит, какие из этих инструментов есть на компьютере
+и как получить недостающие. [Телефоны и планшеты](docs/architecture/phones.md)
+рассказывает, как MixMusic собирается для них.
 
 ### Разработка
 

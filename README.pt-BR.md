@@ -352,6 +352,8 @@ Baixe o arquivo para o seu sistema na
 | Qualquer Linux, um único arquivo | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Qualquer Linux, em sandbox (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Qualquer Linux, na sua pasta pessoal | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), com `install.sh` |
+| Android 8 ou posterior, celulares e tablets (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| iPhone e iPad, iOS e iPadOS 17 ou posterior | Ainda sem download: [compile-o](#celulares-e-tablets) num Mac, com um Apple ID gratuito |
 
 `<arch>` é `amd64` para x64 e `arm64` para Arm. Cada versão lista os
 `SHA256SUMS` para você conferir os downloads. Você não precisa dos arquivos
@@ -374,6 +376,13 @@ No Mac, o [Homebrew](https://brew.sh) também instala o MixMusic, e
 ```sh
 brew install --cask fzn0x/tap/mixmusic
 ```
+
+No Android, abra o APK no celular ou tablet e deixe o seu navegador
+instalar apps quando o Android pedir. Uma versão nova se instala por cima:
+Settings › About (Configurações › Sobre) avisa quando sai uma e oferece o
+APK dela. iPhone e iPad ainda não têm download: você
+[compila o MixMusic](#celulares-e-tablets) para o seu próprio aparelho num
+Mac.
 
 [Primeiros passos](docs/getting-started.md) mostra a instalação e a primeira
 execução em cada sistema.
@@ -576,6 +585,35 @@ que as versões são compiladas, nas versões que o `flake.lock` fixa: Go 1.27,
 Bun, GoReleaser, jq, zip e Zola, e, no Linux, NSIS, osslsigncode e binutils.
 `nix build` compila o MixMusic para Linux a partir do código-fonte, em
 `result/`, e `nix run github:fzn0x/mixmusic` o executa.
+
+### Celulares e tablets
+
+Para Android, qualquer sistema com o Android SDK, o NDK dele e um JDK 17 ou
+posterior: `bun run build -- -platform android/arm64` compila um APK para
+celulares e tablets, em `build/android/`. Ele é assinado com a chave de
+debug, então desinstale-o antes de instalar o APK de uma versão, que a
+própria chave do MixMusic assina.
+
+Para um iPhone ou iPad, um Mac com Xcode:
+
+1. No Xcode, adicione o seu Apple ID em Settings › Accounts. Um gratuito
+   serve.
+2. No aparelho, ative o Modo de Desenvolvedor (Ajustes › Privacidade e
+   Segurança) e conecte-o ao Mac.
+3. Rode `bunx mygo devices` para ver o nome dele e depois
+   `bun run dev -- -platform ios -device "<its name>"`, que compila o
+   MixMusic para ele, o assina para o seu Apple ID e o instala.
+
+Os apps de um Apple ID gratuito param de abrir depois de 7 dias, até você
+compilá-los de novo, e a Apple deixa uma conta gratuita assinar para poucos
+aparelhos e apps
+([a comparação de associações da Apple](https://developer.apple.com/support/compare-memberships/)).
+O MixMusic ainda não foi instalado num iPhone desse jeito: conte para a
+gente como foi numa [issue](https://github.com/fzn0x/mixmusic/issues).
+
+`bunx mygo doctor` diz quais dessas ferramentas um computador tem e como
+conseguir as que faltam. [Celulares e tablets](docs/architecture/phones.md)
+explica como o MixMusic é compilado para eles.
 
 ### Desenvolvimento
 

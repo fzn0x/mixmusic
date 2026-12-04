@@ -789,17 +789,22 @@
     ? "mac"
     : /Win/.test(platform)
       ? "windows"
-      : /Linux|X11/.test(platform) && !/Android/.test(ua)
-        ? "linux"
-        : "other";
-  const names = { mac: "macOS", windows: "Windows", linux: "Linux" };
+      : /Android/.test(ua)
+        ? "android"
+        : /iPhone|iPad/.test(ua)
+          ? "ios"
+          : /Linux|X11/.test(platform)
+            ? "linux"
+            : "other";
+  // An iPhone or iPad has no download to name: only its card is marked.
+  const names = { mac: "macOS", windows: "Windows", linux: "Linux", android: "Android" };
   // Words that change in place morph into the new ones where morph.js
   // runs; without it, they are simply set.
   const say = (el, words) => (window.MixMorph ? window.MixMorph.say(el, words) : (el.textContent = words));
   if (names[os]) {
     $$("[data-download-label]").forEach((label) => say(label, text("download_for", "Download for {os}", { os: names[os] })));
-    $(`.system[data-os="${os}"]`)?.classList.add("is-yours");
   }
+  $(`.system[data-os="${os}"]`)?.classList.add("is-yours");
   if (mac) {
     $$("kbd[data-mod]").forEach((k) => (k.textContent = "⌘"));
     $$("[data-mod-hint]").forEach((k) => (k.textContent = "⌘K"));

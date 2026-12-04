@@ -198,6 +198,8 @@ MixMusic 能做什么，按领域分类，并说明在应用的哪里可以找�
 | 任意 Linux，单个文件 | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | 任意 Linux，沙盒运行（Flatpak） | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | 任意 Linux，装在你的主文件夹中 | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest)，附带 `install.sh` |
+| Android 8 及更高版本，手机和平板（Arm64） | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| iPhone 和 iPad，iOS 和 iPadOS 17 及更高版本 | 暂无下载：用免费的 Apple ID 在 Mac 上[构建它](#手机和平板) |
 
 `<arch>` 在 x64 上是 `amd64`，在 Arm 上是 `arm64`。每个版本都附有 `SHA256SUMS`，可以用来校验下载的文件。名为 `update-…`、`….delta`、`mixmusic-<version>-darwin-universal.tar.gz` 或 `-windows-<arch>.tar.gz` 的文件不需要下载：它们是已安装的应用自动更新时用的。
 
@@ -208,6 +210,8 @@ MixMusic 能做什么，按领域分类，并说明在应用的哪里可以找�
 ```sh
 brew install --cask fzn0x/tap/mixmusic
 ```
+
+Android 用户在手机或平板上打开 APK 即可，Android 询问时，允许你的浏览器安装应用。新版本直接覆盖安装：有新版本时，设置 › 关于会告诉你，并提供它的 APK。iPhone 和 iPad 暂无下载：你要在 Mac 上为自己的设备[构建 MixMusic](#手机和平板)。
 
 [入门](docs/getting-started.md)会带你走完每个系统上的安装和首次启动。
 
@@ -327,6 +331,20 @@ bun run dev
 ### Nix
 
 如果你用 [Nix](https://nixos.org)，`nix develop` 会提供构建正式版本所用的工具，版本由 `flake.lock` 锁定：Go 1.27、Bun、GoReleaser、jq、zip 和 Zola，在 Linux 上还有 NSIS、osslsigncode 和 binutils。`nix build` 会从源码构建 Linux 版 MixMusic，输出到 `result/`，`nix run github:fzn0x/mixmusic` 则直接运行它。
+
+### 手机和平板
+
+Android 版可以在任何装有 Android SDK、它的 NDK 和 JDK 17 或更高版本的系统上构建：`bun run build -- -platform android/arm64` 会为手机和平板构建 APK，输出到 `build/android/`。它用调试密钥签名，所以安装正式版本的 APK 之前，要先卸载它，因为正式版本的 APK 由 MixMusic 自己的密钥签名。
+
+iPhone 或 iPad 版需要一台装有 Xcode 的 Mac：
+
+1. 在 Xcode 中，到 Settings › Accounts 下添加你的 Apple ID。免费的就可以。
+2. 在设备上打开开发者模式（设置 › 隐私与安全性），并把它连接到 Mac。
+3. 运行 `bunx mygo devices` 查看它的名称，然后运行 `bun run dev -- -platform ios -device "<its name>"`，它会为该设备构建 MixMusic，用你的 Apple ID 签名并安装。
+
+用免费 Apple ID 签名的应用 7 天后就打不开了，要重新构建才行；而且 Apple 只允许免费账号为少数几台设备和几个应用签名（[Apple 的会员资格对比](https://developer.apple.com/support/compare-memberships/)）。MixMusic 还没有用这种方式在 iPhone 上安装过：欢迎在 [issue](https://github.com/fzn0x/mixmusic/issues) 中告诉我们结果如何。
+
+`bunx mygo doctor` 会告诉你电脑上有这些工具中的哪些，以及如何获取缺少的。[手机和平板](docs/architecture/phones.md)介绍了 MixMusic 如何为它们构建。
 
 ### 开发
 

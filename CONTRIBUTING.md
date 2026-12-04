@@ -25,6 +25,16 @@ bun run dev
 Development builds keep their data apart from an installed MixMusic, under
 the name `MixMusic Dev`.
 
+For phones and tablets, `bunx mygo doctor` says which tools a computer
+has, and how to get those it lacks. On any system with the Android SDK,
+its NDK and a JDK from 17 on, `bun run dev -- -platform android` runs
+MixMusic in the emulator, or on a phone `adb` reaches, and
+`bun run build -- -platform android/arm64` builds an APK. iPhone and iPad
+need a Mac with Xcode: `bun run dev -- -platform ios` runs MixMusic in the
+simulator, or on a device with `-device`.
+[Phones and tablets](docs/architecture/phones.md) tells how MixMusic
+builds for them, and what CI checks there.
+
 Before you open a pull request:
 
 ```sh

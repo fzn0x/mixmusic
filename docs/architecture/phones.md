@@ -1,9 +1,11 @@
 # Phones and tablets
 
-MixMusic is coming to iPhone, iPad, and Android phones and tablets (#2),
+MixMusic runs on iPhone, iPad, and Android phones and tablets (#2),
 through [MyGo's support for phones](https://github.com/egoist/mygo/blob/main/docs/mobile/README.md):
 the same Go code and the same windows, which MyGo draws with the GPU there
-too. The 0.5.13 plan (#140) lists what phones still need. This page says
+too. Android installs the APK of each release, and an iPhone or iPad a
+build of the user's own, made on a Mac with a free Apple ID (the README's
+[Phones and tablets](../../README.md#phones-and-tablets)). This page says
 how MixMusic builds for them, and what its code does there.
 
 ## Building

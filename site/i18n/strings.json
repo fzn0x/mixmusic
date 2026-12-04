@@ -1090,7 +1090,7 @@
     "where": "h2#download-title"
   },
   {
-    "text": "Free for macOS, Windows and Linux. Version \u003cspan data-version=\"\"\u003e0.5.12\u003c/span\u003e; every file is on the GitHub releases page.",
+    "text": "Free for macOS, Windows, Linux and Android, and for iPhone and iPad built on a Mac. Version \u003cspan data-version=\"\"\u003e0.5.12\u003c/span\u003e; every file is on the GitHub releases page.",
     "kind": "html",
     "where": "#download p"
   },
@@ -1148,6 +1148,36 @@
     "text": ".deb · .rpm · AppImage · Flatpak · .tar.gz with an install script",
     "kind": "text",
     "where": "#download p"
+  },
+  {
+    "text": "Android",
+    "kind": "text",
+    "where": "#download h3"
+  },
+  {
+    "text": "Android 8 and later, phones and tablets with Arm64.",
+    "kind": "text",
+    "where": "#download p"
+  },
+  {
+    "text": ".apk, which your browser installs",
+    "kind": "text",
+    "where": "#download p"
+  },
+  {
+    "text": "iPhone and iPad",
+    "kind": "text",
+    "where": "#download h3"
+  },
+  {
+    "text": "iOS and iPadOS 17 and later. No download yet: you build MixMusic for your own device on a Mac, with Xcode and a free Apple ID.",
+    "kind": "text",
+    "where": "#download p"
+  },
+  {
+    "text": "How to build it",
+    "kind": "text",
+    "where": "#download span"
   },
   {
     "text": "What it needs",

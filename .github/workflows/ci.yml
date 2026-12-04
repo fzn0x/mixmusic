@@ -429,7 +429,7 @@ jobs:
       # says. Its screen is a 720p TV's, 960 by 540 DIPs, as most TVs'
       # are: without the profile, the emulator's is a small phone's. A
       # 1080p one's is as wide, but the software GPU draws twice the
-      # pixels, and crashed. A crash runs the check again, as above.
+      # pixels. A crash runs the check again, as above.
       - name: Open MixMusic on Android TV's emulator
         id: tv
         continue-on-error: true
@@ -439,6 +439,10 @@ jobs:
           arch: x86_64
           target: android-tv
           profile: tv_720p
+          # The runner's 4 CPUs and room for Google TV's own services,
+          # which start for a while after it boots.
+          cores: 4
+          ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
           disable-animations: true
           script: bash .github/scripts/tv-check.sh mixmusic-tv-e2e.apk
@@ -460,6 +464,10 @@ jobs:
           arch: x86_64
           target: android-tv
           profile: tv_720p
+          # The runner's 4 CPUs and room for Google TV's own services,
+          # which start for a while after it boots.
+          cores: 4
+          ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
           disable-animations: true
           script: bash .github/scripts/tv-check.sh mixmusic-tv-e2e.apk

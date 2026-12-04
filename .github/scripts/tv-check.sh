@@ -15,7 +15,20 @@ pkg=$("$aapt2" dump packagename "$apk")
 # A crash of the emulator's software GPU, as in android-check.sh, leaves
 # emulator-crashed, and ci.yml runs the check again on a new emulator.
 . .github/scripts/emulator-crash.sh
+# Google TV's Play Store scans each app adb installs, and its own services
+# start for a minute or more after it boots: on the runner's emulator, they
+# took the CPU as MixMusic started, which didn't answer in time (an ANR).
+# The check leaves out the scan, and waits for the TV to settle first.
+adb shell settings put global verifier_verify_adb_installs 0 || true
+adb shell settings put global package_verifier_enable 0 || true
 adb install -r "$apk"
+load=
+for _ in $(seq 60); do
+	load=$(adb shell cat /proc/loadavg | cut -d' ' -f1)
+	awk -v l="$load" 'BEGIN { exit !(l < 4) }' && break
+	sleep 3
+done
+echo "The TV's load as MixMusic opens: $load."
 # The screen the layout depends on: ci.yml's profile, tv_720p.
 echo "The TV's screen: $(adb shell wm size | tr -d '\r'), $(adb shell wm density | tr -d '\r')."
 failed=0

@@ -135,7 +135,8 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	videoID, ok := strings.CutPrefix(r.URL.Path, "/yt/")
 	videoID, surround := strings.CutSuffix(videoID, SurroundSuffix)
 	videoID, aac := strings.CutSuffix(videoID, AACSuffix)
-	if !ok || !ValidVideoID(videoID) || surround && aac {
+	videoID, signedOut := strings.CutSuffix(videoID, SignedOutSuffix)
+	if !ok || !ValidVideoID(videoID) || surround && aac || signedOut && (surround || aac) {
 		http.Error(w, "not found", http.StatusNotFound)
 		return
 	}
@@ -147,7 +148,9 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// What is kept holds stereo audio only: 5.1 surround audio comes from
 	// the cache or YouTube, and with no network fails, which the player
 	// plays in stereo instead.
-	if !surround && !aac && p.Kept != nil && fromHere(w, func() bool { return p.Kept.Serve(w, r, videoID) }) {
+	// The stream a track started with signed out plays to its end from
+	// YouTube (ResolveFirst): neither what is kept nor the cache holds it.
+	if !surround && !aac && !signedOut && p.Kept != nil && fromHere(w, func() bool { return p.Kept.Serve(w, r, videoID) }) {
 		return
 	}
 	key := videoID
@@ -157,7 +160,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case aac:
 		key = AACKey(videoID)
 	}
-	if p.Cache != nil && fromHere(w, func() bool { return p.Cache.Serve(w, r, key) }) {
+	if p.Cache != nil && !signedOut && fromHere(w, func() bool { return p.Cache.Serve(w, r, key) }) {
 		return
 	}
 	resolve := func() (Stream, error) {
@@ -166,6 +169,8 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return p.resolveSurround(r.Context(), videoID)
 		case aac:
 			return p.resolveAAC(r.Context(), videoID)
+		case signedOut:
+			return p.resolveSignedOut(r.Context(), videoID)
 		}
 		return p.resolve(r.Context(), videoID)
 	}
@@ -191,7 +196,11 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// still be resolved again and a failure reported as an error.
 	first, err := p.fetch(r.Context(), s, start, min(start+chunkSize-1, end))
 	if errors.Is(err, errExpired) {
-		p.Resolver.Forget(videoID)
+		if signedOut {
+			p.Resolver.ForgetSignedOut(videoID)
+		} else {
+			p.Resolver.Forget(videoID)
+		}
 		if s, err = resolve(); err == nil {
 			first, err = p.fetch(r.Context(), s, start, min(start+chunkSize-1, end))
 		}
@@ -219,7 +228,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	var out io.Writer = w
 	var capture *capture
-	if p.Cache != nil && start == 0 && end == s.Size-1 {
+	if p.Cache != nil && !signedOut && start == 0 && end == s.Size-1 {
 		if capture = p.Cache.Begin(key, s.MimeType, s.Size); capture != nil {
 			out = io.MultiWriter(w, capture)
 			defer capture.Abort() // a no-op once committed
@@ -331,6 +340,19 @@ func (p *Proxy) resolve(ctx context.Context, videoID string) (Stream, error) {
 // later then.
 func (p *Proxy) resolveSurround(ctx context.Context, videoID string) (Stream, error) {
 	s, err := p.Resolver.Surround(ctx, videoID)
+	if err != nil {
+		return s, err
+	}
+	if err := p.served(ctx, videoID, s); err != nil {
+		return Stream{}, err
+	}
+	return s, nil
+}
+
+// resolveSignedOut is resolve for the stream found signed out that a track
+// started with (ResolveFirst).
+func (p *Proxy) resolveSignedOut(ctx context.Context, videoID string) (Stream, error) {
+	s, err := p.Resolver.ResolveSignedOut(ctx, videoID)
 	if err != nil {
 		return s, err
 	}

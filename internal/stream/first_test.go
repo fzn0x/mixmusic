@@ -1,8 +1,10 @@
 package stream
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"net/http/httptest"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -153,5 +155,38 @@ func TestResolveFirstWithoutTheAccount(t *testing.T) {
 	}
 	if _, ok := r.KnownSignedOut(songID); ok || strings.Contains(logs.String(), "starts with its stream found signed out") {
 		t.Errorf("started signed out: %s", logs.String())
+	}
+}
+
+// TestProxyServesTheSignedOutStart serves the stream a track started with
+// signed out at SignedOutPath, from YouTube, and caches none of it: the
+// video's next play takes the account's.
+func TestProxyServesTheSignedOutStart(t *testing.T) {
+	var minGen atomic.Int32
+	srv, data := upstream(t, 1000, &minGen)
+	var runs atomic.Int32
+	found := fakeYTDLP(srv.URL+"/a", &runs)
+	y, _ := slowAccount(t, func(ctx context.Context) ([]byte, error) { return found(ctx, "--") })
+	r := accountResolver(t, y)
+	r.Direct = refusedDirect(t)
+	p := NewProxy(r)
+	p.Cache = NewCache(t.TempDir(), 1<<20)
+	if _, signedOut, err := r.ResolveFirst(context.Background(), songID); err != nil || !signedOut {
+		t.Fatalf("signed out %v, %v", signedOut, err)
+	}
+	rec := httptest.NewRecorder()
+	p.ServeHTTP(rec, httptest.NewRequest("GET", SignedOutPath(songID), nil))
+	if rec.Code != 200 || !bytes.Equal(rec.Body.Bytes(), data) {
+		t.Errorf("%d, %d bytes", rec.Code, rec.Body.Len())
+	}
+	if p.Cache.Has(songID) {
+		t.Error("the cache keeps the stream found signed out")
+	}
+	for _, bad := range []string{SignedOutPath(songID) + SurroundSuffix, Path(songID) + SurroundSuffix + SignedOutSuffix} {
+		rec := httptest.NewRecorder()
+		p.ServeHTTP(rec, httptest.NewRequest("GET", bad, nil))
+		if rec.Code != 404 {
+			t.Errorf("%s: %d", bad, rec.Code)
+		}
 	}
 }

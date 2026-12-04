@@ -51,13 +51,18 @@ status=0
 bash .github/scripts/phone-check.sh tcp:localhost:9000 mixmusic-tv.png \
 	adb shell run-as "$pkg" cat files/MixMusic/logs/mixmusic.log || status=$?
 
-grep -q 'mixmusic: the TV build, on a TV: true' app.log || fail "MixMusic doesn't know it runs on a TV."
-if mygo-automation open --socket tcp:localhost:9000; then
-	mygo-automation snapshot >snapshot.txt 2>&1 || true
-	grep -q 'key=shuffle' snapshot.txt || fail "The TV's screen doesn't show the computer's layout."
-	mygo-automation close
-else
-	fail "MixMusic no longer listened for automation."
+# MixMusic's log, from its file: phone-check.sh keeps app.log only once
+# MixMusic answered.
+adb shell run-as "$pkg" cat files/MixMusic/logs/mixmusic.log >tv-app.log 2>&1 || true
+grep -q 'mixmusic: the TV build, on a TV: true' tv-app.log || fail "MixMusic doesn't know it runs on a TV."
+if [ "$status" = 0 ]; then
+	if mygo-automation open --socket tcp:localhost:9000; then
+		mygo-automation snapshot >snapshot.txt 2>&1 || true
+		grep -q 'key=shuffle' snapshot.txt || fail "The TV's screen doesn't show the computer's layout."
+		mygo-automation close
+	else
+		fail "MixMusic no longer listened for automation."
+	fi
 fi
 [ "$failed" = 0 ] || status=1
 
@@ -66,5 +71,10 @@ fi
 if [ "$status" != 0 ]; then
 	echo "Android's log of MixMusic:"
 	androidlog -s mygo Go AndroidRuntime DEBUG libc ActivityManager:W WindowManager:W
+	# Where each of MixMusic's threads was when it didn't answer.
+	if adb get-state >/dev/null 2>&1; then
+		echo "Android's report of MixMusic not answering:"
+		timeout 60 adb shell dumpsys dropbox --print data_app_anr | head -n 400 || true
+	fi
 fi
 exit "$status"

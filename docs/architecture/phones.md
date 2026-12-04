@@ -212,6 +212,15 @@ on Android is the system's `app_process`, not MixMusic. So nothing on a
 phone may offer a restart: Backups are in Settings › On the desktop, which
 phones leave out (#893), and updates install nothing there (#906).
 
+Share sends through the system's share sheet on a phone or a tablet
+(#911, `mygo.Share`): in the menu of a song, an album or a playlist, Share
+link… opens it with the link, where a computer copies it, and Share
+image… with the card's PNG, which MixMusic draws into the temporary folder
+(`sendCard`), where a computer asks where to save it (`keepCard`). The
+sheet saves the image, or sends it on. The lyrics' lines and the recap
+share their images the same way, and a phone's user taps the lines to
+share.
+
 Phones leave out the settings and commands of what belongs to computers
 (#893). Settings has no On the desktop section (`shownSettingsTabs`), so
 neither shows nor finds the tray, the notch, a window kept on top,

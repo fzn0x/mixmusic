@@ -88,11 +88,16 @@ func (s *shell) recapView(c *ui.Context, years []int) {
 
 	s.sectionTitle(c, locales.RecapShare())
 	ui.Row(c).Gap(8).Wrap().Margin(0, 0, 24).Children(func() {
-		if s.button(c, "recap-save", locales.RecapSaveImage(), true).Clicked() {
-			s.saveCard(recapFileName(r, sharecard.Square), nil, sharecard.Square, s.recapCard(r))
+		// A phone shares the recap's image through the system's sheet (#911).
+		save, story := locales.RecapSaveImage(), locales.RecapSaveStory()
+		if onPhone {
+			save, story = locales.LyricsShareSend(), locales.LyricsShareSendStory()
 		}
-		if s.button(c, "recap-save-story", locales.RecapSaveStory(), false).Clicked() {
-			s.saveCard(recapFileName(r, sharecard.Story), nil, sharecard.Story, s.recapCard(r))
+		if s.button(c, "recap-save", save, true).Clicked() {
+			s.keepCard(recapFileName(r, sharecard.Square), nil, sharecard.Square, s.recapCard(r))
+		}
+		if s.button(c, "recap-save-story", story, false).Clicked() {
+			s.keepCard(recapFileName(r, sharecard.Story), nil, sharecard.Story, s.recapCard(r))
 		}
 	})
 }

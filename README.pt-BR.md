@@ -315,7 +315,8 @@ Em uma TV com Android TV ou Google TV, use
 `mixmusic-<version>-android-tv.apk`, ou o APK menor do chip da TV, com o nome
 no mesmo padrão: `-armeabi-v7a.apk` para a maioria dos TV boxes e sticks.
 Instale com um gerenciador de arquivos que instale apps, e o MixMusic aparece
-na tela inicial da TV.
+na tela inicial da TV. As setas do controle remoto se movem pelo MixMusic, e o
+OK dele aperta o que elas alcançam.
 
 - **Primeiros passos:** [Primeiros passos](docs/getting-started.md),
   [Recursos](docs/features.md), [Contas](docs/accounts.md),

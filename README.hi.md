@@ -299,7 +299,9 @@ Settings › Playback › Spotify tracks में चुनें।
 Android TV या Google TV वाले टीवी पर `mixmusic-<version>-android-tv.apk` लें,
 या टीवी की चिप का छोटा APK, जिसका नाम उसी तरह रखा जाता है: ज़्यादातर टीवी
 बॉक्स और स्टिक के लिए `-armeabi-v7a.apk`। इसे ऐसे फ़ाइल मैनेजर से इंस्टॉल करें
-जो ऐप इंस्टॉल कर सके, और MixMusic टीवी की होम स्क्रीन पर दिखेगा।
+जो ऐप इंस्टॉल कर सके, और MixMusic टीवी की होम स्क्रीन पर दिखेगा। रिमोट के तीर
+MixMusic में आगे बढ़ते हैं, और उसका OK उस चीज़ को दबाता है जहाँ वे पहुँचते
+हैं।
 
 - **शुरुआत:** [Getting started](docs/getting-started.md),
   [Features](docs/features.md), [Accounts](docs/accounts.md),

@@ -308,7 +308,9 @@ Settings › Playback › Spotify tracks میں چنیں۔
 Android TV یا Google TV والے ٹی وی پر `mixmusic-<version>-android-tv.apk` لیں،
 یا ٹی وی کی چپ کا چھوٹا APK، جس کا نام اسی طرح رکھا جاتا ہے: زیادہ تر ٹی وی
 باکس اور اسٹک کے لیے `-armeabi-v7a.apk`۔ اسے ایسے فائل مینیجر سے انسٹال کریں
-جو ایپس انسٹال کرتا ہو، اور MixMusic ٹی وی کی ہوم اسکرین پر نظر آئے گا۔
+جو ایپس انسٹال کرتا ہو، اور MixMusic ٹی وی کی ہوم اسکرین پر نظر آئے گا۔ ریموٹ
+کے تیر MixMusic میں چلتے ہیں، اور اس کا OK اس چیز کو دباتا ہے جہاں وہ پہنچتے
+ہیں۔
 
 - **شروعات:** [شروعات](docs/getting-started.md)،
   [خصوصیات](docs/features.md)، [اکاؤنٹس](docs/accounts.md)،

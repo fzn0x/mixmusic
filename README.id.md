@@ -322,7 +322,8 @@ Di TV dengan Android TV atau Google TV, ambil
 `mixmusic-<version>-android-tv.apk`, atau APK yang lebih kecil untuk chip
 TV-nya, dengan penamaan yang sama: `-armeabi-v7a.apk` untuk sebagian besar
 boks dan stik TV. Pasang dengan pengelola berkas yang bisa memasang aplikasi,
-dan MixMusic muncul di layar utama TV.
+dan MixMusic muncul di layar utama TV. Tombol panah remote bergerak di
+MixMusic, dan OK-nya menekan apa yang dijangkau panah itu.
 
 - **Memulai:** [Memulai](docs/getting-started.md),
   [Fitur](docs/features.md), [Akun](docs/accounts.md),

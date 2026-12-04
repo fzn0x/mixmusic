@@ -314,7 +314,9 @@ A talabijin mai Android TV ko Google TV, ɗauki
 `mixmusic-<version>-android-tv.apk`, ko APK ɗin chip ɗin talabijin ɗin da ya
 fi ƙanƙanta, mai suna iri ɗaya: `-armeabi-v7a.apk` ga yawancin akwatuna da
 sandunan talabijin. Shigar da shi da manhajar sarrafa fayiloli da ke shigar da
-manhajoji, kuma MixMusic zai bayyana a allon gida na talabijin ɗin.
+manhajoji, kuma MixMusic zai bayyana a allon gida na talabijin ɗin. Kibiyoyin
+remote ɗin suna motsawa cikin MixMusic, kuma OK ɗinsa yana danna abin da suka
+kai.
 
 - **Farawa:** [Farawa](docs/getting-started.md),
   [Siffofi](docs/features.md), [Asusu](docs/accounts.md),

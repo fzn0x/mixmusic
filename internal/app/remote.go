@@ -152,7 +152,12 @@ func (a *App) remoteOptions() RemoteOptions {
 	if a.opts.Remote != nil {
 		o = *a.opts.Remote
 	}
-	if o.Discovery == nil {
+	switch {
+	case o.Discovery != nil:
+	case browsesBonjour:
+		// iOS's own Bonjour, as its raw multicast needs an entitlement (#982).
+		o.Discovery = bonjourDiscovery{}
+	default:
 		o.Discovery = remote.MDNS{}
 	}
 	if o.Listen == nil {

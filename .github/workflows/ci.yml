@@ -383,7 +383,33 @@ jobs:
       # computers (#885), as phone-check.sh says, and plays the phone's
       # music in its media session (#888), as android-check.sh says.
       - run: go install github.com/egoist/mygo/plugins/automation/cmd/mygo-automation
+      # The emulator's software GPU at times crashes the emulator, or
+      # Android's system server, as MixMusic's window resizes: then
+      # android-check.sh leaves emulator-crashed, and the check runs again,
+      # once, on a new emulator. A failure of MixMusic's fails the job.
       - name: Open MixMusic in the emulator
+        id: emulator
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/android-check.sh mixmusic-e2e.apk
+      - name: Did the emulator crash, or MixMusic fail
+        id: crash
+        if: ${{ steps.emulator.outcome == 'failure' }}
+        run: |
+          if [ ! -e emulator-crashed ]; then
+            echo "::error::MixMusic failed in the emulator: the step \"Open MixMusic in the emulator\" says how."
+            exit 1
+          fi
+          echo "::warning::The emulator crashed, not MixMusic: the check runs again on a new emulator."
+          echo crashed=true >>"$GITHUB_OUTPUT"
+      - name: Open MixMusic in a new emulator, as the first crashed
+        if: ${{ steps.crash.outputs.crashed == 'true' }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35

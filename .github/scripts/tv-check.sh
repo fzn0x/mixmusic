@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Opens MixMusic's TV build in Android TV's emulator, which the Android
+# job starts (#1013), and checks it there: the TV's home screen lists it,
+# by the leanback launcher's category; it opens from there, and
+# phone-check.sh reads its window; it knows it runs on a TV, as its log
+# says; and the TV's screen, 960 by 540 DIPs, shows the computer's layout.
+# The APK is the TV build of e2e.go, debuggable, as android-check.sh's.
+#
+#   bash .github/scripts/tv-check.sh mixmusic-tv-e2e.apk
+set -euo pipefail
+
+apk=$1
+aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+pkg=$("$aapt2" dump packagename "$apk")
+adb install -r "$apk"
+failed=0
+fail() {
+	echo "::error::$1"
+	failed=1
+}
+
+home=$(adb shell cmd package query-activities --brief -a android.intent.action.MAIN \
+	-c android.intent.category.LEANBACK_LAUNCHER | tr -d '\r')
+echo "The TV's home screen lists:"
+echo "$home"
+grep -q "^ *$pkg/" <<<"$home" || fail "The TV's home screen doesn't list MixMusic."
+
+# As the home screen opens it, with MyGo's automation.
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER \
+	-n "$pkg/dev.mygo.MyGoActivity" --es mygo.env MYGO_AUTOMATION=@mixmusic
+adb forward tcp:9000 localabstract:mixmusic
+status=0
+bash .github/scripts/phone-check.sh tcp:localhost:9000 mixmusic-tv.png \
+	adb shell run-as "$pkg" cat files/MixMusic/logs/mixmusic.log || status=$?
+
+grep -q 'mixmusic: the TV build, on a TV: true' app.log || fail "MixMusic doesn't know it runs on a TV."
+if mygo-automation open --socket tcp:localhost:9000; then
+	mygo-automation snapshot >snapshot.txt 2>&1 || true
+	grep -q 'key=shuffle' snapshot.txt || fail "The TV's screen doesn't show the computer's layout."
+	mygo-automation close
+else
+	fail "MixMusic no longer listened for automation."
+fi
+[ "$failed" = 0 ] || status=1
+exit "$status"

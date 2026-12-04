@@ -376,6 +376,10 @@ jobs:
           export GOFLAGS=-tags=e2e
           build -platform android/amd64 -debug
           mv build/android/mixmusic-*.apk mixmusic-e2e.apk
+          # The TV build's (#1013), for Android TV's emulator below.
+          export GOFLAGS=-tags=e2e,tv
+          build -platform android/amd64 -debug
+          mv build/android/mixmusic-*.apk mixmusic-tv-e2e.apk
       - uses: actions/upload-artifact@v7
         with:
           name: android
@@ -420,11 +424,25 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
           disable-animations: true
           script: bash .github/scripts/android-check.sh mixmusic-e2e.apk
+      # The TV build on Android TV's emulator (#1013): on the TV's home
+      # screen, it opens, and shows the computer's layout, as tv-check.sh
+      # says.
+      - name: Open MixMusic on Android TV's emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: android-tv
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/tv-check.sh mixmusic-tv-e2e.apk
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: android-screenshot
-          path: mixmusic-android*.png
+          path: |
+            mixmusic-android*.png
+            mixmusic-tv*.png
           if-no-files-found: ignore
 
   # MixMusic for iPhone and iPad, for the simulator: testers with a Mac

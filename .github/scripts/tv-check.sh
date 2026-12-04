@@ -12,8 +12,11 @@ set -euo pipefail
 apk=$1
 aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
 pkg=$("$aapt2" dump packagename "$apk")
+# A crash of the emulator's software GPU, as in android-check.sh, leaves
+# emulator-crashed, and ci.yml runs the check again on a new emulator.
+. .github/scripts/emulator-crash.sh
 adb install -r "$apk"
-# The screen the layout depends on: ci.yml's profile, tv_1080p.
+# The screen the layout depends on: ci.yml's profile, tv_720p.
 echo "The TV's screen: $(adb shell wm size | tr -d '\r'), $(adb shell wm density | tr -d '\r')."
 failed=0
 fail() {

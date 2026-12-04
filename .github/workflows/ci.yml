@@ -426,15 +426,40 @@ jobs:
           script: bash .github/scripts/android-check.sh mixmusic-e2e.apk
       # The TV build on Android TV's emulator (#1013): on the TV's home
       # screen, it opens, and shows the computer's layout, as tv-check.sh
-      # says. Its screen is a 1080p TV's, 960 by 540 DIPs, as most TVs'
-      # are: without the profile, the emulator's is a small phone's.
+      # says. Its screen is a 720p TV's, 960 by 540 DIPs, as most TVs'
+      # are: without the profile, the emulator's is a small phone's. A
+      # 1080p one's is as wide, but the software GPU draws twice the
+      # pixels, and crashed. A crash runs the check again, as above.
       - name: Open MixMusic on Android TV's emulator
+        id: tv
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
           arch: x86_64
           target: android-tv
-          profile: tv_1080p
+          profile: tv_720p
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/tv-check.sh mixmusic-tv-e2e.apk
+      - name: Did the TV's emulator crash, or MixMusic fail
+        id: tvcrash
+        if: ${{ steps.tv.outcome == 'failure' }}
+        run: |
+          if [ ! -e emulator-crashed ]; then
+            echo "::error::MixMusic failed in Android TV's emulator: the step \"Open MixMusic on Android TV's emulator\" says how."
+            exit 1
+          fi
+          echo "::warning::The TV's emulator crashed, not MixMusic: the check runs again on a new emulator."
+          echo crashed=true >>"$GITHUB_OUTPUT"
+      - name: Open MixMusic on a new TV emulator, as the first crashed
+        if: ${{ steps.tvcrash.outputs.crashed == 'true' }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: android-tv
+          profile: tv_720p
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
           disable-animations: true
           script: bash .github/scripts/tv-check.sh mixmusic-tv-e2e.apk

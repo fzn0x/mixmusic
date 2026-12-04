@@ -53,9 +53,13 @@ controls the phone. Open the **More** tab, then **Remote control**: it lists
 the computers with remote control on that it finds on the same network.
 Choose one to pair with it as above.
 
+On an iPhone or an iPad, iOS asks first whether MixMusic may find devices
+on your local network: allow it, or the phone finds no computer. You can
+allow it later in the iPhone's Settings › Privacy & Security › Local
+Network.
+
 A phone that finds none, as on a network that drops the multicast
-computers are found by, or an iPhone, which finds none by itself yet, adds
-one by hand: type one of the computer's **Address for a phone** under **Add
+computers are found by, adds one by hand: type one of the computer's **Address for a phone** under **Add
 one by its address**, and **add**. Its page opens, to pair. The phone
 remembers that address, and connects there from then on.
 

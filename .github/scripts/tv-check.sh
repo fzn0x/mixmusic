@@ -28,7 +28,7 @@ for _ in $(seq 60); do
 	awk -v l="$load" 'BEGIN { exit !(l < 4) }' && break
 	sleep 3
 done
-echo "The TV's load as MixMusic opens: $load."
+echo "The TV's load as MixMusic opens: $load. The runner's memory free: $(free -m | awk '/^Mem/ {print $7}') MB."
 # The screen the layout depends on: ci.yml's profile, tv_720p.
 echo "The TV's screen: $(adb shell wm size | tr -d '\r'), $(adb shell wm density | tr -d '\r')."
 failed=0

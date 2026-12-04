@@ -240,6 +240,9 @@ type Resolver struct {
 	// surrounds are the 5.1 surround audio yt-dlp found of videos whose
 	// stream YouTube's player API gave.
 	surrounds map[string]*resolution
+	// startedSignedOut are the streams found signed out that tracks started
+	// with while the account's were found (ResolveFirst, first.go).
+	startedSignedOut map[string]*resolution
 	// surround is set while 5.1 surround is on (SetSurround).
 	surround bool
 }
@@ -283,6 +286,7 @@ func (r *Resolver) SetQuality(q Quality) {
 	if r.quality != q {
 		r.quality = q
 		r.calls = map[string]*resolution{}
+		r.startedSignedOut = nil
 	}
 }
 

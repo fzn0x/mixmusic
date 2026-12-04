@@ -65,6 +65,7 @@ func (r *Resolver) SetAsAccount(on bool) {
 	if r.asAccount != on {
 		r.asAccount = on
 		r.calls = map[string]*resolution{}
+		r.startedSignedOut = nil
 		r.refusedAsAccount = nil
 	}
 }

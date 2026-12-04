@@ -227,9 +227,10 @@ func (a *App) showMain() {
 }
 
 // showMini shows the mini player. Phones have none: the window shown last
-// fills their screen.
+// fills their screen. An iPad shows it in a window of its own
+// (Options.MiniOnPhone, #913).
 func (a *App) showMini() {
-	if onPhone {
+	if onPhone && (a.opts.MiniOnPhone == nil || !a.opts.MiniOnPhone()) {
 		return
 	}
 	a.mu.Lock()
@@ -244,6 +245,9 @@ func (a *App) showMini() {
 		return
 	}
 	mini = a.opts.Mini(a)
+	if mini == nil {
+		return
+	}
 	mini.OnClosed(func() {
 		a.mu.Lock()
 		if a.mini == mini {

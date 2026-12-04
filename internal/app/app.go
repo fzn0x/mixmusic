@@ -81,6 +81,10 @@ type Options struct {
 	// mini player: windows that MyGo draws, of the root package.
 	Interface func(a *App, hidden bool) *mygo.Window
 	Mini      func(a *App) *mygo.Window
+	// MiniOnPhone reports whether a phone or tablet shows the mini player
+	// all the same: an iPad does, in a window of the system's own beside
+	// the others (#913). Nil for none.
+	MiniOnPhone func() bool
 	// Notch opens the player around the notch of a MacBook's screen, or
 	// returns nil where no screen has a camera housing (#46).
 	Notch func(a *App) *mygo.Window

@@ -80,6 +80,9 @@ export default defineConfig({
   // tasks need is here from the start, so that those changes keep out of
   // this file.
   ios: {
+    // The mini player opens in a window of the system's own on iPad,
+    // beside MixMusic's and other apps' (#913, WindowOptions.OwnScene).
+    multipleWindows: true,
     // Music goes on with the screen locked and in other apps.
     backgroundModes: ["audio"],
     // Both ways on iPhones, MyGo's default: iOS never turns to one left out

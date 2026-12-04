@@ -379,7 +379,8 @@ On a TV with Android TV or Google TV, take
 `mixmusic-<version>-android-tv.apk`, or the smaller APK of the TV's chip,
 named the same way: `-armeabi-v7a.apk` for most TV boxes and sticks.
 Install it with a file manager that installs apps, and MixMusic shows on
-the TV's home screen.
+the TV's home screen. The remote's arrows move through MixMusic, and its
+OK presses what they reach.
 
 [Getting started](docs/getting-started.md) walks through the install and
 the first launch on each system.

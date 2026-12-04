@@ -29,6 +29,16 @@ how MixMusic builds for them, and what its code does there.
   every app, Android's first draw of MixMusic's window waited behind
   MixMusic's own drawing for more than 5 seconds, and a TV, unlike a
   phone, kills an app that leaves its input waiting that long.
+  A TV's remote (#1014, `tvremote.go`): MyGo moves the focus by Tab, and by
+  the arrows only inside a focus group or a list; elsewhere they scroll.
+  So on a TV the window takes the arrows nothing else takes as shortcuts,
+  which keeps them from scrolling, and `phonetv.Remote` presses Tab for
+  them (Down and Right) or Shift+Tab (Up and Left), on Android's main
+  thread, from a goroutine. Its `Start` wraps the activity's window
+  callback, which passes OK (`DPAD_CENTER`) and a game pad's A on as
+  Enter, which MyGo names neither. The arrows' commands, seek and volume,
+  give them up there; the focus ring is 4 DIPs wide; and the remote's keys
+  show no shortcut's keys, as a keyboard's would.
 - **iPhone and iPad**: a Mac with Xcode. `bun run build -- -platform
   ios/simulator` builds the app for the simulator, which
   `xcrun simctl install booted build/ios-simulator/MixMusic.app` installs.

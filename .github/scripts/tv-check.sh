@@ -47,4 +47,11 @@ else
 	fail "MixMusic no longer listened for automation."
 fi
 [ "$failed" = 0 ] || status=1
+
+# What Android logged of MixMusic, as android-check.sh keeps it: a crash's
+# report, a native one's too, and an app not responding.
+if [ "$status" != 0 ]; then
+	echo "Android's log of MixMusic:"
+	adb logcat -d -s mygo Go AndroidRuntime DEBUG libc ActivityManager:W WindowManager:W || true
+fi
 exit "$status"

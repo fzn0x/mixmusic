@@ -2227,6 +2227,8 @@
   "playbackQualityBest": "بہترین",
   "playbackQualityDesc": "ڈیٹا سیور YouTube Music کی چھوٹی فائلیں اسٹریم کرتا ہے۔",
   "playbackQualitySaver": "ڈیٹا سیور",
+  "playbackSaverOnMobile": "موبائل ڈیٹا پر ڈیٹا سیور",
+  "playbackSaverOnMobileDesc": "موبائل ڈیٹا یا میٹرڈ Wi-Fi پر، “معیار” جو بھی ہو، گانے اور میوزک ویڈیوز ڈیٹا سیور کے کم معیار پر اسٹریم ہوتے ہیں۔",
   "playbackSignInAgain": "دوبارہ سائن اِن کریں",
   "playbackSignInAgainBody": "آپ نے تب سائن اِن کیا تھا جب MixMusic خود Spotify نہیں چلاتا تھا، جس کی آپ کا سائن اِن ابھی اجازت نہیں دیتا۔ دوبارہ سائن اِن کرنے تک Spotify ٹریکس YouTube Music سے چلتے ہیں۔",
   "playbackSignInAgainTitle": "Spotify میں دوبارہ سائن اِن کریں",

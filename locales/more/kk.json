@@ -2227,6 +2227,8 @@
   "playbackQualityBest": "ең жақсы",
   "playbackQualityDesc": "«Трафикті үнемдеу» YouTube Music-тің кішірек файлдарын ағынмен береді.",
   "playbackQualitySaver": "трафикті үнемдеу",
+  "playbackSaverOnMobile": "Мобильдік интернетте трафикті үнемдеу",
+  "playbackSaverOnMobileDesc": "Мобильдік интернетте немесе шектеулі Wi-Fi желісінде әндер мен музыкалық бейнелер «Сапа» параметріне қарамастан «Трафикті үнемдеу» режимінің төменірек сапасымен ағынмен беріледі.",
   "playbackSignInAgain": "қайта кіру",
   "playbackSignInAgainBody": "Сіз MixMusic Spotify-ды өзі ойната бастамай тұрып кірдіңіз, ал сол кірудің рұқсаттары мұны әлі қамтымайды. Қайта кіргенше Spotify тректері YouTube Music-тен ойналады.",
   "playbackSignInAgainTitle": "Spotify-ға қайта кіру",

@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "най-добро",
   "playbackQualityDesc": "Икономията на данни използва по-малки файлове от YouTube Music.",
   "playbackQualitySaver": "икономия на данни",
+  "playbackSaverOnMobile": "Икономия на данни при мобилни данни",
+  "playbackSaverOnMobileDesc": "При мобилни данни или Wi-Fi с ограничен трафик песните и музикалните клипове се предават с по-ниското качество на икономията на данни, независимо от настройката „Качество“.",
   "playbackSignInAgain": "влез отново",
   "playbackSignInAgainBody": "Влязохте, преди MixMusic да започне сам да пуска Spotify, а влизането Ви още не позволява това. Докато не влезете отново, песните от Spotify се пускат от YouTube Music.",
   "playbackSignInAgainTitle": "Влезте отново в Spotify",

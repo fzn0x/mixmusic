@@ -2227,6 +2227,8 @@
   "playbackQualityBest": "सबैभन्दा राम्रो",
   "playbackQualityDesc": "डेटा बचतले YouTube Music का साना फाइलहरू स्ट्रिम गर्छ।",
   "playbackQualitySaver": "डेटा बचत",
+  "playbackSaverOnMobile": "मोबाइल डेटामा डेटा बचत",
+  "playbackSaverOnMobileDesc": "मोबाइल डेटा वा मिटर गरिएको Wi-Fi मा, “गुणस्तर” जे भए पनि, गीत र म्युजिक भिडियोहरू डेटा बचतको सानो गुणस्तरमा स्ट्रिम हुन्छन्।",
   "playbackSignInAgain": "फेरि साइन इन गर्नुहोस्",
   "playbackSignInAgainBody": "MixMusic आफैँले Spotify बजाउनुअघि तपाईंले साइन इन गर्नुभएको थियो, जुन तपाईंको साइन इनले अझै अनुमति दिँदैन। तपाईं फेरि साइन इन नगरेसम्म, Spotify ट्र्याकहरू YouTube Music बाट बज्छन्।",
   "playbackSignInAgainTitle": "Spotify मा फेरि साइन इन गर्नुहोस्",

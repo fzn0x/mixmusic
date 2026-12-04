@@ -2227,6 +2227,8 @@
   "playbackQualityBest": "ምርጥ",
   "playbackQualityDesc": "ዳታ ቆጣቢ የYouTube Music ትናንሽ ፋይሎችን ያሰራጫል።",
   "playbackQualitySaver": "ዳታ ቆጣቢ",
+  "playbackSaverOnMobile": "በተንቀሳቃሽ ስልክ ውሂብ ላይ ዳታ ቆጣቢ",
+  "playbackSaverOnMobileDesc": "በተንቀሳቃሽ ስልክ ውሂብ ወይም በሚለካ Wi-Fi ላይ ዘፈኖችና የሙዚቃ ቪዲዮዎች “ጥራት” ምንም ቢል በዳታ ቆጣቢ አነስተኛ ጥራት ይሰራጫሉ።",
   "playbackSignInAgain": "እንደገና ግባ",
   "playbackSignInAgainBody": "MixMusic ራሱ Spotify ን ከማጫወቱ በፊት ገብተዋል፣ መግቢያዎም ይህን ገና አይፈቅድም። እንደገና እስኪገቡ ድረስ የSpotify ትራኮች ከYouTube Music ይጫወታሉ።",
   "playbackSignInAgainTitle": "እንደገና ወደ Spotify ይግቡ",

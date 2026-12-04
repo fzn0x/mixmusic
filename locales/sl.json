@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "najboljša",
   "playbackQualityDesc": "Varčevanje s podatki pretaka manjše datoteke YouTube Music.",
   "playbackQualitySaver": "varčevanje s podatki",
+  "playbackSaverOnMobile": "Varčevanje s podatki pri mobilnih podatkih",
+  "playbackSaverOnMobileDesc": "Pri mobilnih podatkih ali merjenem omrežju Wi-Fi se skladbe in glasbeni videoposnetki pretakajo v manjši kakovosti varčevanja s podatki, ne glede na nastavitev »Kakovost«.",
   "playbackSignInAgain": "znova se prijavite",
   "playbackSignInAgainBody": "Prijavili ste se, preden je MixMusic sam predvajal Spotify, kar vaša prijava še ne dovoljuje. Dokler se ne prijavite znova, se skladbe Spotify predvajajo iz YouTube Music.",
   "playbackSignInAgainTitle": "Znova se prijavite v Spotify",

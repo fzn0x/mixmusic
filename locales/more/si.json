@@ -2227,6 +2227,8 @@
   "playbackQualityBest": "හොඳම",
   "playbackQualityDesc": "දත්ත ඉතිරිකරනය YouTube Music හි කුඩා ගොනු ප්‍රවාහ කරයි.",
   "playbackQualitySaver": "දත්ත ඉතිරිකරනය",
+  "playbackSaverOnMobile": "ජංගම දත්තවල දත්ත ඉතිරිකරනය",
+  "playbackSaverOnMobileDesc": "ජංගම දත්ත හෝ මනින ලද Wi-Fi හරහා, “ගුණත්වය” කුමක් වුවත්, ගීත සහ සංගීත වීඩියෝ දත්ත ඉතිරිකරනයේ කුඩා ගුණත්වයෙන් ප්‍රවාහ වේ.",
   "playbackSignInAgain": "නැවත පුරන්න",
   "playbackSignInAgainBody": "MixMusic විසින්ම Spotify වාදනය කිරීමට පෙර ඔබ පුරනය වූ අතර, ඔබේ පුරනය තවම එයට ඉඩ නොදෙයි. ඔබ නැවත පුරනය වන තුරු, Spotify ගීත YouTube Music වෙතින් වාදනය වේ.",
   "playbackSignInAgainTitle": "Spotify වෙත නැවත පුරන්න",

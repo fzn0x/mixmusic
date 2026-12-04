@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "la millor",
   "playbackQualityDesc": "L’estalvi de dades emet fitxers més petits de YouTube Music.",
   "playbackQualitySaver": "estalvi de dades",
+  "playbackSaverOnMobile": "Estalvi de dades amb dades mòbils",
+  "playbackSaverOnMobileDesc": "Amb dades mòbils o una Wi-Fi de dades limitades, les cançons i els videoclips s’emeten a la qualitat més baixa de l’estalvi de dades, digui el que digui Qualitat.",
   "playbackSignInAgain": "inicia la sessió de nou",
   "playbackSignInAgainBody": "Vas iniciar la sessió abans que MixMusic reproduís Spotify ell mateix, cosa que el teu inici de sessió encara no permet. Fins que tornis a iniciar la sessió, les cançons de Spotify es reprodueixen des de YouTube Music.",
   "playbackSignInAgainTitle": "Torna a iniciar la sessió a Spotify",

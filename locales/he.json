@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "הטובה ביותר",
   "playbackQualityDesc": "חיסכון בנתונים מזרים קבצים קטנים יותר של YouTube Music.",
   "playbackQualitySaver": "חיסכון בנתונים",
+  "playbackSaverOnMobile": "חיסכון בנתונים בחבילת גלישה",
+  "playbackSaverOnMobileDesc": "בחבילת גלישה או ב-Wi-Fi מוגבל נפח, שירים וקליפים מוזרמים באיכות הנמוכה יותר של חיסכון בנתונים, לא משנה מה מוגדר ב\"איכות\".",
   "playbackSignInAgain": "התחברות מחדש",
   "playbackSignInAgainBody": "התחברת לפני ש-MixMusic השמיעה את Spotify בעצמה, דבר שההתחברות שלך עדיין לא מאפשרת. עד שתתחבר מחדש, רצועות Spotify מושמעות מ-YouTube Music.",
   "playbackSignInAgainTitle": "התחברות מחדש ל-Spotify",

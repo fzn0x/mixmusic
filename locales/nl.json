@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "beste",
   "playbackQualityDesc": "Databesparing streamt kleinere bestanden van YouTube Music.",
   "playbackQualitySaver": "databesparing",
+  "playbackSaverOnMobile": "Databesparing bij mobiele data",
+  "playbackSaverOnMobileDesc": "Via mobiele data of een wifi-netwerk met datalimiet streamen nummers en muziekvideo's in de kleinere kwaliteit van databesparing, wat Kwaliteit ook zegt.",
   "playbackSignInAgain": "opnieuw inloggen",
   "playbackSignInAgainBody": "Je bent ingelogd voordat MixMusic Spotify zelf afspeelde, wat je login nog niet toestaat. Tot je opnieuw inlogt, spelen Spotify-nummers af vanaf YouTube Music.",
   "playbackSignInAgainTitle": "Opnieuw inloggen bij Spotify",

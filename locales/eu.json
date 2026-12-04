@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "onena",
   "playbackQualityDesc": "Datu-aurrezleak YouTube Music-eko fitxategi txikiagoak streaming bidez jasotzen ditu.",
   "playbackQualitySaver": "datu-aurrezlea",
+  "playbackSaverOnMobile": "Datu-aurrezlea datu mugikorrekin",
+  "playbackSaverOnMobileDesc": "Datu mugikorrekin edo neurtutako Wi-Fi batekin, abestiak eta bideo-klipak datu-aurrezlearen kalitate txikiagoan jasotzen dira streaming bidez, Kalitatea ezarpenak dioena dioela.",
   "playbackSignInAgain": "hasi saioa berriro",
   "playbackSignInAgainBody": "MixMusic-ek Spotify zuzenean erreproduzitzen ez zuenean hasi zenuen saioa, eta zure saio-hasierak ez du oraindik hori baimentzen. Berriro saioa hasi arte, Spotify-ko pistak YouTube Music-etik erreproduzitzen dira.",
   "playbackSignInAgainTitle": "Hasi saioa Spotify-n berriro",

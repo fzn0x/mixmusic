@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "beste",
   "playbackQualityDesc": "Datensparmodus streamt kleinere Dateien von YouTube Music.",
   "playbackQualitySaver": "Datensparmodus",
+  "playbackSaverOnMobile": "Datensparmodus bei mobilen Daten",
+  "playbackSaverOnMobileDesc": "Bei mobilen Daten oder einem getakteten WLAN werden Songs und Musikvideos in der geringeren Qualität des Datensparmodus gestreamt, egal was unter Qualität eingestellt ist.",
   "playbackSignInAgain": "erneut anmelden",
   "playbackSignInAgainBody": "Du hast dich angemeldet, bevor MixMusic Spotify selbst abspielte, was deine Anmeldung noch nicht erlaubt. Bis du dich erneut anmeldest, spielen Spotify-Titel von YouTube Music.",
   "playbackSignInAgainTitle": "Erneut bei Spotify anmelden",

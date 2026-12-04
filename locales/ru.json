@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "лучшее",
   "playbackQualityDesc": "Экономия трафика передаёт файлы YouTube Music меньшего размера.",
   "playbackQualitySaver": "экономия трафика",
+  "playbackSaverOnMobile": "Экономия трафика в мобильном интернете",
+  "playbackSaverOnMobileDesc": "В мобильном интернете или в лимитной сети Wi-Fi песни и клипы передаются в меньшем качестве экономии трафика, независимо от настройки «Качество».",
   "playbackSignInAgain": "войти снова",
   "playbackSignInAgainBody": "Вы вошли до того, как MixMusic начал сам воспроизводить Spotify, чего ваш вход пока не позволяет. Пока вы не войдёте снова, треки Spotify играют из YouTube Music.",
   "playbackSignInAgainTitle": "Войдите в Spotify снова",

@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "најдобар",
   "playbackQualityDesc": "Штедачот на податоци емитува помали датотеки од YouTube Music.",
   "playbackQualitySaver": "штедач на податоци",
+  "playbackSaverOnMobile": "Штедач на податоци на мобилни податоци",
+  "playbackSaverOnMobileDesc": "На мобилни податоци или на мерена Wi-Fi мрежа, песните и музичките спотови се емитуваат со помалиот квалитет на штедачот на податоци, без оглед на поставката „Квалитет“.",
   "playbackSignInAgain": "најави се повторно",
   "playbackSignInAgainBody": "Се најавивте пред MixMusic сам да пушта Spotify, што Вашата најава сè уште не го дозволува. Додека не се најавите повторно, песните од Spotify се пуштаат од YouTube Music.",
   "playbackSignInAgainTitle": "Најавете се повторно на Spotify",

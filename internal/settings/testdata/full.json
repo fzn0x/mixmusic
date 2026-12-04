@@ -99,6 +99,7 @@
   "spotifyPlayback": "match",
   "spotifyDevice": "device-1",
   "quality": "saver",
+  "saverOnMetered": true,
   "audioAsAccount": true,
   "audioAsAccountOffered": true,
   "crossfade": 6,

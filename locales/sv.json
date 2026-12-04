@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "bäst",
   "playbackQualityDesc": "Dataspar strömmar mindre filer från YouTube Music.",
   "playbackQualitySaver": "dataspar",
+  "playbackSaverOnMobile": "Dataspar på mobildata",
+  "playbackSaverOnMobileDesc": "På mobildata eller ett Wi-Fi med datakostnad strömmas låtar och musikvideor i datasparets lägre kvalitet, oavsett vad ”Kvalitet” är inställd på.",
   "playbackSignInAgain": "logga in igen",
   "playbackSignInAgainBody": "Du loggade in innan MixMusic spelade Spotify själv, vilket din inloggning inte tillåter än. Tills du loggar in igen spelas Spotify-låtar från YouTube Music.",
   "playbackSignInAgainTitle": "Logga in på Spotify igen",

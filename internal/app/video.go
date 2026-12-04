@@ -62,7 +62,7 @@ func (p *Player) Video(ctx context.Context, t media.Track, w, h int, families []
 	case p.a.online != nil && p.a.online.Offline():
 		return VideoSource{}, player.ErrOffline
 	}
-	saver := p.a.settings.Get().Quality == settings.QualitySaver
+	saver := p.a.streamQuality(p.a.settings.Get()) == settings.QualitySaver
 	pic, err := p.a.proxy.Picture(ctx, videoID, func(vs []stream.Video) (stream.Video, bool) {
 		return stream.PickVideo(vs, families, w, h, saver)
 	})

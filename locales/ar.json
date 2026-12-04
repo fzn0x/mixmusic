@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "الأفضل",
   "playbackQualityDesc": "موفّر البيانات يبث ملفات أصغر من YouTube Music.",
   "playbackQualitySaver": "موفّر البيانات",
+  "playbackSaverOnMobile": "موفّر البيانات على بيانات الجوّال",
+  "playbackSaverOnMobileDesc": "على بيانات الجوّال أو شبكة Wi-Fi محدودة، تُبث الأغاني والفيديوهات الموسيقية بالجودة الأصغر لموفّر البيانات، أيًا كان ما تقوله «الجودة».",
   "playbackSignInAgain": "تسجيل الدخول مرة أخرى",
   "playbackSignInAgainBody": "سجّلت الدخول قبل أن يشغّل MixMusic Spotify بنفسه، وهو ما لا يسمح به تسجيل دخولك بعد. وإلى أن تسجّل الدخول مرة أخرى، تُشغَّل أغاني Spotify من YouTube Music.",
   "playbackSignInAgainTitle": "تسجيل الدخول إلى Spotify مرة أخرى",

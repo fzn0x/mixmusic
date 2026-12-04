@@ -2227,6 +2227,8 @@
   "playbackQualityBest": "bora zaidi",
   "playbackQualityDesc": "Kiokoa data hutiririsha faili ndogo zaidi za YouTube Music.",
   "playbackQualitySaver": "kiokoa data",
+  "playbackSaverOnMobile": "Kiokoa data kwenye data ya simu",
+  "playbackSaverOnMobileDesc": "Kwenye data ya simu, au Wi-Fi inayopimwa, nyimbo na video za muziki hutiririshwa kwa ubora mdogo wa kiokoa data, bila kujali “Ubora” umewekwa vipi.",
   "playbackSignInAgain": "ingia tena",
   "playbackSignInAgainBody": "Uliingia kabla MixMusic haijaanza kucheza Spotify yenyewe, jambo ambalo kuingia kwako bado hakuruhusu. Hadi utakapoingia tena, nyimbo za Spotify hucheza kutoka YouTube Music.",
   "playbackSignInAgainTitle": "Ingia kwenye Spotify tena",

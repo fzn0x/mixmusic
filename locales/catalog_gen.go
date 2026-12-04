@@ -27634,6 +27634,36 @@ func (msgs Messages) PlaybackQualitySaver() string {
 	return Catalog.Format(msgs.locale, "playbackQualitySaver", nil)
 }
 
+// PlaybackSaverOnMobile says "Data saver on mobile data"
+// in the language the app shows.
+//
+// On a phone or a tablet, the switch of Settings › Playback that streams
+// at data saver's quality over mobile data, beside the Quality setting.
+func PlaybackSaverOnMobile() string { return In(i18n.Locale()).PlaybackSaverOnMobile() }
+
+// PlaybackSaverOnMobile says "Data saver on mobile data"
+// in the language of msgs.
+//
+// On a phone or a tablet, the switch of Settings › Playback that streams
+// at data saver's quality over mobile data, beside the Quality setting.
+func (msgs Messages) PlaybackSaverOnMobile() string {
+	return Catalog.Format(msgs.locale, "playbackSaverOnMobile", nil)
+}
+
+// PlaybackSaverOnMobileDesc says "Over mobile data, or a metered Wi-Fi, songs and music videos stream at data saver's smaller quality, whatever Quality…"
+// in the language the app shows.
+//
+// Under the switch that streams at data saver's quality over mobile data.
+func PlaybackSaverOnMobileDesc() string { return In(i18n.Locale()).PlaybackSaverOnMobileDesc() }
+
+// PlaybackSaverOnMobileDesc says "Over mobile data, or a metered Wi-Fi, songs and music videos stream at data saver's smaller quality, whatever Quality…"
+// in the language of msgs.
+//
+// Under the switch that streams at data saver's quality over mobile data.
+func (msgs Messages) PlaybackSaverOnMobileDesc() string {
+	return Catalog.Format(msgs.locale, "playbackSaverOnMobileDesc", nil)
+}
+
 // PlaybackSignInAgain says "sign in again"
 // in the language the app shows.
 func PlaybackSignInAgain() string { return In(i18n.Locale()).PlaybackSignInAgain() }

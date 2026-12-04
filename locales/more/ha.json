@@ -2227,6 +2227,8 @@
   "playbackQualityBest": "mafi kyau",
   "playbackQualityDesc": "Mai tattalin bayanai yana yaɗa ƙananan fayilolin YouTube Music.",
   "playbackQualitySaver": "mai tattalin bayanai",
+  "playbackSaverOnMobile": "Mai tattalin bayanai a bayanan wayar hannu",
+  "playbackSaverOnMobileDesc": "A bayanan wayar hannu, ko Wi-Fi da ake auna amfani, waƙoƙi da bidiyon kiɗa suna yaɗuwa a ƙaramin ingancin mai tattalin bayanai, ko me Inganci ya faɗa.",
   "playbackSignInAgain": "sake shiga",
   "playbackSignInAgainBody": "Ka shiga kafin MixMusic ya fara kunna Spotify da kansa, wanda shigarka ba ta ba da izini ba tukuna. Har sai ka sake shiga, waƙoƙin Spotify suna kunnawa daga YouTube Music.",
   "playbackSignInAgainTitle": "Sake shiga Spotify",

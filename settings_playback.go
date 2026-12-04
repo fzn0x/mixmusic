@@ -147,6 +147,22 @@ func (s *shell) qualityRow(c *ui.Context) {
 	}, "best bitrate")
 }
 
+func init() { addSettings(soundRows, 12, (*shell).saverOnMobileRow) }
+
+// saverOnMobileRow, on a phone or a tablet, streams at data saver's
+// quality over mobile data (#914), as the user asks: a computer's Quality
+// alone says.
+func (s *shell) saverOnMobileRow(c *ui.Context) {
+	if !onPhone {
+		return
+	}
+	s.row(c, locales.PlaybackSaverOnMobile(), locales.PlaybackSaverOnMobileDesc(), func() {
+		if s.switchOf(c.Key("saver-on-mobile"), &s.set.SaverOnMetered).Label(locales.PlaybackSaverOnMobile()).Changed() {
+			s.save()
+		}
+	}, "cellular metered")
+}
+
 func init() { addSettings(soundRows, 60, (*shell).autoplayRow) }
 
 // autoplayRow carries on with a radio as the queue runs out.

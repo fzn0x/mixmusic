@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "најбољи",
   "playbackQualityDesc": "Уштеда података стримује мање датотеке са YouTube Music.",
   "playbackQualitySaver": "уштеда података",
+  "playbackSaverOnMobile": "Уштеда података на мобилним подацима",
+  "playbackSaverOnMobileDesc": "На мобилним подацима или на Wi-Fi мрежи са ограниченим протоком, песме и музички спотови се стримују у мањем квалитету уштеде података, без обзира на подешавање „Квалитет”.",
   "playbackSignInAgain": "пријави се поново",
   "playbackSignInAgainBody": "Пријавили сте се пре него што је MixMusic сам пуштао Spotify, што ваша пријава још не дозвољава. Док се поново не пријавите, Spotify нумере се пуштају са YouTube Music.",
   "playbackSignInAgainTitle": "Поново се пријавите на Spotify",

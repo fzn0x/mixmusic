@@ -43,6 +43,10 @@ type Playback struct {
 	// Quality chooses between the best audio of YouTube Music and smaller
 	// streams.
 	Quality Quality `json:"quality"`
+	// SaverOnMetered streams at QualitySaver over a metered connection, as
+	// a phone's mobile data, whatever Quality says (#914). It is off at
+	// first, and a phone's Settings alone shows it.
+	SaverOnMetered bool `json:"saverOnMetered"`
 	// AudioAsAccount asks for the audio of YouTube Music's tracks as the
 	// user's account, while they're signed in to YouTube Music, for
 	// Premium's higher bitrate (#471). It is off at first: YouTube may flag

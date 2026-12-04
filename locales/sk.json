@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "najlepšia",
   "playbackQualityDesc": "Šetrič dát streamuje menšie súbory z YouTube Music.",
   "playbackQualitySaver": "šetrič dát",
+  "playbackSaverOnMobile": "Šetrič dát pri mobilných dátach",
+  "playbackSaverOnMobileDesc": "Pri mobilných dátach alebo Wi-Fi s obmedzenými dátami sa skladby a hudobné videá streamujú v menšej kvalite šetriča dát bez ohľadu na nastavenie „Kvalita“.",
   "playbackSignInAgain": "prihlásiť sa znova",
   "playbackSignInAgainBody": "Prihlásili ste sa predtým, než MixMusic sám prehrával Spotify, čo vaše prihlásenie zatiaľ nepovoľuje. Kým sa neprihlásite znova, skladby zo Spotify sa prehrávajú z YouTube Music.",
   "playbackSignInAgainTitle": "Prihlásiť sa do Spotify znova",

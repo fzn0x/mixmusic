@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "eng yaxshi",
   "playbackQualityDesc": "Trafik tejash rejimi YouTube Music-ning kichikroq fayllarini oqim qiladi.",
   "playbackQualitySaver": "trafik tejash",
+  "playbackSaverOnMobile": "Mobil internetda trafik tejash",
+  "playbackSaverOnMobileDesc": "Mobil internetda yoki trafigi hisoblanadigan Wi-Fi tarmogʻida qoʻshiqlar va videokliplar Sifat qanday boʻlishidan qatʼi nazar, trafik tejashning kichikroq sifatida oqim qilinadi.",
   "playbackSignInAgain": "qayta kirish",
   "playbackSignInAgainBody": "Siz MixMusic Spotify-ni oʻzi ijro etishidan oldin kirgansiz, kirishingiz buni hali ruxsat etmaydi. Qayta kirmaguningizcha Spotify treklari YouTube Music-dan ijro etiladi.",
   "playbackSignInAgainTitle": "Spotify hisobiga qayta kirish",

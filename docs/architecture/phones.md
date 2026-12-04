@@ -180,6 +180,14 @@ yt-dlp, so phones turn them off, whatever the settings say, and hide
 their rows, the tools' group of Settings › Playback, and Home's word of
 a yt-dlp to install.
 
+Data saver on mobile data (#914, `SaverOnMetered`), a switch of a phone's
+Settings › Playback, off at first, has the streams and the picture of
+music videos take data saver's quality while the connection is metered,
+as MyGo's `Network` tells it, whatever Quality says (`streamQuality`): the
+resolver's quality follows the settings (`apply`) and the network
+(`setMetered`). The moving covers' clips wait out a metered connection
+already.
+
 Spotify's sign-in through the developer API (#899) opens Spotify's page in
 a window of MixMusic on a phone (`internal/app/spotifyphone.go`), not in the
 browser, which would take the user out of MixMusic, and would land

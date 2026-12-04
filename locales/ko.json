@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "최고",
   "playbackQualityDesc": "데이터 절약은 더 작은 YouTube Music 파일을 스트리밍합니다.",
   "playbackQualitySaver": "데이터 절약",
+  "playbackSaverOnMobile": "모바일 데이터 사용 시 데이터 절약",
+  "playbackSaverOnMobileDesc": "모바일 데이터나 데이터 요금제 와이파이에서는 음질 설정과 관계없이 노래와 뮤직비디오를 데이터 절약의 낮은 품질로 스트리밍합니다.",
   "playbackSignInAgain": "다시 로그인",
   "playbackSignInAgainBody": "MixMusic이 Spotify를 직접 재생하기 전에 로그인했기 때문에 현재 로그인으로는 아직 직접 재생할 수 없습니다. 다시 로그인할 때까지 Spotify 곡은 YouTube Music에서 재생됩니다.",
   "playbackSignInAgainTitle": "Spotify에 다시 로그인",

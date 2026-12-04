@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "legjobb",
   "playbackQualityDesc": "Az adatspórolás kisebb YouTube Music-fájlokat streamel.",
   "playbackQualitySaver": "adatspórolás",
+  "playbackSaverOnMobile": "Adatspórolás mobiladat-kapcsolaton",
+  "playbackSaverOnMobileDesc": "Mobiladat-kapcsolaton vagy forgalomkorlátos Wi-Fi-n a dalok és a klipek az adatspórolás kisebb minőségében streamelődnek, bármit is mutat a Minőség beállítás.",
   "playbackSignInAgain": "bejelentkezés újra",
   "playbackSignInAgainBody": "Azelőtt jelentkezett be, hogy a MixMusic maga játszotta volna a Spotify-t, amit a bejelentkezése még nem tesz lehetővé. Amíg újra be nem jelentkezik, a Spotify-számok a YouTube Music-ról szólnak.",
   "playbackSignInAgainTitle": "Jelentkezzen be újra a Spotify-ba",

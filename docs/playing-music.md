@@ -337,6 +337,7 @@ Quality, in Settings › Playback › Sound, chooses between best and data saver
 - **Data saver** plays the smallest audio YouTube offers for each track, and a live stream's 22 kHz stream. For the few videos that also come in YouTube's stable-volume version, which is no smaller and squeezes the sound, it plays the original.
 - The picture of music videos takes its lowest quality.
 - [Downloads](library.md#how-they-download) take the quality chosen here.
+- **Data saver on mobile data**, on a phone or a tablet, plays at data saver's quality over mobile data, or a metered Wi-Fi, whatever Quality says, and at Quality's again on Wi-Fi. It is off at first.
 
 ## Play audio as your account
 

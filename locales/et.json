@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "parim",
   "playbackQualityDesc": "Andmesääst voogedastab YouTube Music-i väiksemaid faile.",
   "playbackQualitySaver": "andmesääst",
+  "playbackSaverOnMobile": "Andmesääst mobiilse andmesidega",
+  "playbackSaverOnMobileDesc": "Mobiilse andmesidega või piiratud mahuga Wi-Fi-võrgus voogedastatakse lugusid ja muusikavideoid andmesäästu väiksemas kvaliteedis, olenemata seadest Kvaliteet.",
   "playbackSignInAgain": "logi uuesti sisse",
   "playbackSignInAgainBody": "Logisid sisse enne, kui MixMusic Spotify ise mängis, mida sinu sisselogimine veel ei luba. Kuni logid uuesti sisse, mängivad Spotify lood YouTube Music-ist.",
   "playbackSignInAgainTitle": "Logi uuesti Spotify-sse sisse",

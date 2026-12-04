@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "najbolja",
   "playbackQualityDesc": "Ušteda podataka strujno šalje manje datoteke s YouTube Musica.",
   "playbackQualitySaver": "ušteda podataka",
+  "playbackSaverOnMobile": "Ušteda podataka na mobilnim podacima",
+  "playbackSaverOnMobileDesc": "Na mobilnim podacima ili Wi-Fi mreži s ograničenim prometom pjesme i glazbeni spotovi strujno se šalju u nižoj kvaliteti uštede podataka, bez obzira na postavku Kvaliteta.",
   "playbackSignInAgain": "prijavi se ponovno",
   "playbackSignInAgainBody": "Prijavili ste se prije nego što je MixMusic sam reproducirao Spotify, što vaša prijava još ne dopušta. Dok se ponovno ne prijavite, Spotify skladbe reproduciraju se s YouTube Musica.",
   "playbackSignInAgainTitle": "Ponovno se prijavite u Spotify",

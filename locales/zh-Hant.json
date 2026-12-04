@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "最佳",
   "playbackQualityDesc": "「省流量」會串流較小的 YouTube Music 檔案。",
   "playbackQualitySaver": "省流量",
+  "playbackSaverOnMobile": "使用行動數據時省流量",
+  "playbackSaverOnMobileDesc": "使用行動數據或計量付費 Wi-Fi 時，無論「音質」如何設定，歌曲和音樂影片都會以省流量的較低音質串流。",
   "playbackSignInAgain": "重新登入",
   "playbackSignInAgainBody": "你是在 MixMusic 自行播放 Spotify 之前登入的，而你的登入目前不允許這項功能。在你重新登入之前，Spotify 曲目會從 YouTube Music 播放。",
   "playbackSignInAgainTitle": "重新登入 Spotify",

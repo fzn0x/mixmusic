@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "ดีที่สุด",
   "playbackQualityDesc": "ตัวประหยัดข้อมูลจะสตรีมไฟล์ YouTube Music ที่เล็กกว่า",
   "playbackQualitySaver": "ประหยัดข้อมูล",
+  "playbackSaverOnMobile": "ประหยัดข้อมูลเมื่อใช้อินเทอร์เน็ตมือถือ",
+  "playbackSaverOnMobileDesc": "เมื่อใช้อินเทอร์เน็ตมือถือหรือ Wi-Fi แบบจำกัดปริมาณ เพลงและมิวสิกวิดีโอจะสตรีมด้วยคุณภาพที่เล็กกว่าของตัวประหยัดข้อมูล ไม่ว่า “คุณภาพ” จะตั้งไว้อย่างไร",
   "playbackSignInAgain": "เข้าสู่ระบบอีกครั้ง",
   "playbackSignInAgainBody": "คุณเข้าสู่ระบบก่อนที่ MixMusic จะเล่น Spotify ได้เอง ซึ่งการเข้าสู่ระบบของคุณยังไม่อนุญาต จนกว่าคุณจะเข้าสู่ระบบอีกครั้ง เพลงของ Spotify จะเล่นจาก YouTube Music",
   "playbackSignInAgainTitle": "เข้าสู่ระบบ Spotify อีกครั้ง",

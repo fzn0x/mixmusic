@@ -2227,6 +2227,8 @@
   "playbackQualityBest": "சிறந்தது",
   "playbackQualityDesc": "தரவுச் சேமிப்பான் YouTube Music-இன் சிறிய கோப்புகளை ஸ்ட்ரீம் செய்யும்.",
   "playbackQualitySaver": "தரவுச் சேமிப்பான்",
+  "playbackSaverOnMobile": "மொபைல் டேட்டாவில் தரவுச் சேமிப்பான்",
+  "playbackSaverOnMobileDesc": "மொபைல் டேட்டா அல்லது அளவிடப்பட்ட Wi-Fi-இல், “தரம்” எதுவாக இருந்தாலும், பாடல்களும் இசை வீடியோக்களும் தரவுச் சேமிப்பானின் குறைந்த தரத்தில் ஸ்ட்ரீம் செய்யப்படும்.",
   "playbackSignInAgain": "மீண்டும் உள்நுழை",
   "playbackSignInAgainBody": "MixMusic தானே Spotify-ஐ இயக்குவதற்கு முன் நீங்கள் உள்நுழைந்தீர்கள், உங்கள் உள்நுழைவு இன்னும் அதை அனுமதிக்கவில்லை. நீங்கள் மீண்டும் உள்நுழையும் வரை, Spotify பாடல்கள் YouTube Music-இலிருந்து இயங்கும்.",
   "playbackSignInAgainTitle": "Spotify-இல் மீண்டும் உள்நுழை",

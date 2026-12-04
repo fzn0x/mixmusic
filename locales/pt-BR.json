@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "máxima",
   "playbackQualityDesc": "A economia de dados transmite arquivos menores do YouTube Music.",
   "playbackQualitySaver": "economia de dados",
+  "playbackSaverOnMobile": "Economia de dados nos dados móveis",
+  "playbackSaverOnMobileDesc": "Nos dados móveis ou em um Wi-Fi limitado, músicas e videoclipes são transmitidos na qualidade menor da economia de dados, seja qual for a Qualidade.",
   "playbackSignInAgain": "entrar de novo",
   "playbackSignInAgainBody": "Você entrou antes de o MixMusic tocar o Spotify por conta própria, o que o seu login ainda não permite. Até você entrar de novo, as faixas do Spotify tocam pelo YouTube Music.",
   "playbackSignInAgainTitle": "Entrar no Spotify de novo",

@@ -2227,6 +2227,8 @@
   "playbackQualityBest": "ఉత్తమం",
   "playbackQualityDesc": "డేటా సేవర్ YouTube Music యొక్క చిన్న ఫైల్‌లను స్ట్రీమ్ చేస్తుంది.",
   "playbackQualitySaver": "డేటా సేవర్",
+  "playbackSaverOnMobile": "మొబైల్ డేటాలో డేటా సేవర్",
+  "playbackSaverOnMobileDesc": "మొబైల్ డేటా లేదా మీటర్ Wi-Fiలో, “నాణ్యత” ఏదైనా సరే, పాటలు, మ్యూజిక్ వీడియోలు డేటా సేవర్ యొక్క తక్కువ నాణ్యతలో స్ట్రీమ్ అవుతాయి.",
   "playbackSignInAgain": "మళ్లీ సైన్ ఇన్ చేయండి",
   "playbackSignInAgainBody": "MixMusic స్వయంగా Spotifyని ప్లే చేయడానికి ముందే మీరు సైన్ ఇన్ చేశారు, మీ సైన్ ఇన్ దీన్ని ఇంకా అనుమతించదు. మీరు మళ్లీ సైన్ ఇన్ చేసే వరకు, Spotify ట్రాక్‌లు YouTube Music నుండి ప్లే అవుతాయి.",
   "playbackSignInAgainTitle": "Spotifyకి మళ్లీ సైన్ ఇన్ చేయండి",

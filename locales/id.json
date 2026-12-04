@@ -2228,6 +2228,8 @@
   "playbackQualityBest": "terbaik",
   "playbackQualityDesc": "Hemat data menyiarkan file YouTube Music yang lebih kecil.",
   "playbackQualitySaver": "hemat data",
+  "playbackSaverOnMobile": "Hemat data di data seluler",
+  "playbackSaverOnMobileDesc": "Di data seluler atau Wi-Fi berbayar, lagu dan video musik disiarkan dengan kualitas hemat data yang lebih kecil, apa pun setelan Kualitas.",
   "playbackSignInAgain": "masuk lagi",
   "playbackSignInAgainBody": "Anda masuk sebelum MixMusic memutar Spotify sendiri, yang belum diizinkan oleh sesi masuk Anda. Sampai Anda masuk lagi, lagu Spotify diputar dari YouTube Music.",
   "playbackSignInAgainTitle": "Masuk ke Spotify lagi",

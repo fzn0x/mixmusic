@@ -111,6 +111,24 @@ func TestReleaseFile(t *testing.T) {
 	}
 }
 
+// The release notes link each APK an update offers, by its name (#1012).
+func TestReleaseNotesLinkEachAPK(t *testing.T) {
+	b, err := os.ReadFile("../../.github/release-notes.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	notes := strings.NewReplacer("{repo}", "fzn0x/mixmusic", "{tag}", "v1.2.3", "{version}", "1.2.3").Replace(string(b))
+	files := []string{anyChipFile("android", "1.2.3")}
+	for arch := range androidABIs {
+		files = append(files, releaseFile("android", "1.2.3", arch))
+	}
+	for _, file := range files {
+		if !strings.Contains(notes, "(https://github.com/fzn0x/mixmusic/releases/download/v1.2.3/"+file+")") {
+			t.Errorf(".github/release-notes.md links to no %s", file)
+		}
+	}
+}
+
 // TestAndroidReleaseFile offers Android the APK of its own ABI, and the
 // one of every ABI when the release has none of its own (#1012).
 func TestAndroidReleaseFile(t *testing.T) {

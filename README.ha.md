@@ -353,7 +353,7 @@ Zazzage fayil ɗin tsarinka daga
 | Duk Linux, fayil ɗaya | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Duk Linux, a keɓe (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Duk Linux, a babban fayil ɗin gidanka | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), tare da `install.sh` |
-| Android 8 zuwa gaba, wayoyi da kwamfutar hannu (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| Android 8 zuwa gaba, wayoyi da kwamfutar hannu | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest), ko APK na chip ɗin naʼurarka |
 | iPhone da iPad, iOS da iPadOS 17 zuwa gaba | Babu zazzagewa tukuna: [gina shi](#wayoyi-da-kwamfutar-hannu) a Mac, da Apple ID kyauta |
 
 `<arch>` shi ne `amd64` don x64 da `arm64` don Arm. Kowace fitarwa tana da
@@ -379,10 +379,13 @@ A Mac, [Homebrew](https://brew.sh) yana shigar da MixMusic ma, kuma
 brew install --cask fzn0x/tap/mixmusic
 ```
 
-A Android, buɗe APK ɗin a wayar ko kwamfutar hannu, kuma ka bar burauzarka ta
-shigar da manhajoji idan Android ta tambaya. Sabuwar siga tana shiga a kanta:
-Settings › About yana gaya maka idan wata ta fito kuma yana ba ka APK ɗinta.
-iPhone da iPad ba su da zazzagewa tukuna: kai ne kake
+A Android, `mixmusic-<version>-android.apk` yana aiki a kowace waya da
+kwamfutar hannu. APK na chip ɗin naʼurarka ya fi ƙanƙanta: `-arm64-v8a.apk` ga
+kusan kowacce tun 2017, `-armeabi-v7a.apk` ga tsofaffi da masu arha,
+`-x86_64.apk` ga Chromebook. Buɗe APK ɗin a wayar ko kwamfutar hannu, kuma ka
+bar burauzarka ta shigar da manhajoji idan Android ta tambaya. Sabuwar siga
+tana shiga a kanta: Settings › About yana gaya maka idan wata ta fito kuma
+yana ba ka APK ɗinta. iPhone da iPad ba su da zazzagewa tukuna: kai ne kake
 [gina MixMusic](#wayoyi-da-kwamfutar-hannu) don naʼurarka a Mac.
 
 [Farawa](docs/getting-started.md) yana jagorantarka a shigarwa da farawa na

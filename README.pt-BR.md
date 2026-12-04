@@ -352,7 +352,7 @@ Baixe o arquivo para o seu sistema na
 | Qualquer Linux, um único arquivo | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Qualquer Linux, em sandbox (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Qualquer Linux, na sua pasta pessoal | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), com `install.sh` |
-| Android 8 ou posterior, celulares e tablets (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| Android 8 ou posterior, celulares e tablets | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest), ou o APK do chip do seu aparelho |
 | iPhone e iPad, iOS e iPadOS 17 ou posterior | Ainda sem download: [compile-o](#celulares-e-tablets) num Mac, com um Apple ID gratuito |
 
 `<arch>` é `amd64` para x64 e `arm64` para Arm. Cada versão lista os
@@ -377,12 +377,14 @@ No Mac, o [Homebrew](https://brew.sh) também instala o MixMusic, e
 brew install --cask fzn0x/tap/mixmusic
 ```
 
-No Android, abra o APK no celular ou tablet e deixe o seu navegador
-instalar apps quando o Android pedir. Uma versão nova se instala por cima:
-Settings › About (Configurações › Sobre) avisa quando sai uma e oferece o
-APK dela. iPhone e iPad ainda não têm download: você
-[compila o MixMusic](#celulares-e-tablets) para o seu próprio aparelho num
-Mac.
+No Android, `mixmusic-<version>-android.apk` funciona em todo celular e
+tablet. O APK do chip do seu aparelho é menor: `-arm64-v8a.apk` para quase
+todos desde 2017, `-armeabi-v7a.apk` para os mais antigos e baratos,
+`-x86_64.apk` para Chromebooks. Abra o APK no celular ou tablet e deixe o seu
+navegador instalar apps quando o Android pedir. Uma versão nova se instala por
+cima: Settings › About (Configurações › Sobre) avisa quando sai uma e oferece
+o APK dela. iPhone e iPad ainda não têm download: você [compila o
+MixMusic](#celulares-e-tablets) para o seu próprio aparelho num Mac.
 
 [Primeiros passos](docs/getting-started.md) mostra a instalação e a primeira
 execução em cada sistema.

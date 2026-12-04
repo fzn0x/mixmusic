@@ -198,7 +198,7 @@ MixMusic 能做什么，按领域分类，并说明在应用的哪里可以找�
 | 任意 Linux，单个文件 | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | 任意 Linux，沙盒运行（Flatpak） | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | 任意 Linux，装在你的主文件夹中 | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest)，附带 `install.sh` |
-| Android 8 及更高版本，手机和平板（Arm64） | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| Android 8 及更高版本，手机和平板 | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest)，或你设备芯片对应的 APK |
 | iPhone 和 iPad，iOS 和 iPadOS 17 及更高版本 | 暂无下载：用免费的 Apple ID 在 Mac 上[构建它](#手机和平板) |
 
 `<arch>` 在 x64 上是 `amd64`，在 Arm 上是 `arm64`。每个版本都附有 `SHA256SUMS`，可以用来校验下载的文件。名为 `update-…`、`….delta`、`mixmusic-<version>-darwin-universal.tar.gz` 或 `-windows-<arch>.tar.gz` 的文件不需要下载：它们是已安装的应用自动更新时用的。
@@ -211,7 +211,7 @@ MixMusic 能做什么，按领域分类，并说明在应用的哪里可以找�
 brew install --cask fzn0x/tap/mixmusic
 ```
 
-Android 用户在手机或平板上打开 APK 即可，Android 询问时，允许你的浏览器安装应用。新版本直接覆盖安装：有新版本时，设置 › 关于会告诉你，并提供它的 APK。iPhone 和 iPad 暂无下载：你要在 Mac 上为自己的设备[构建 MixMusic](#手机和平板)。
+在 Android 上，`mixmusic-<version>-android.apk` 适用于所有手机和平板。对应你设备芯片的 APK 更小：2017 年以来的几乎所有设备用 `-arm64-v8a.apk`，较旧和低价的设备用 `-armeabi-v7a.apk`，Chromebook 用 `-x86_64.apk`。在手机或平板上打开 APK 即可，Android 询问时，允许你的浏览器安装应用。新版本直接覆盖安装：有新版本时，设置 › 关于会告诉你，并提供它的 APK。iPhone 和 iPad 暂无下载：你要在 Mac 上为自己的设备[构建 MixMusic](#手机和平板)。
 
 [入门](docs/getting-started.md)会带你走完每个系统上的安装和首次启动。
 

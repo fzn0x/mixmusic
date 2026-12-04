@@ -338,7 +338,7 @@ MixMusic ምን እንደሚሠራ፣ በየመስኩ፣ በመተግበሪያ�
 | ማንኛውም Linux፣ አንድ ፋይል | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | ማንኛውም Linux፣ በሳንድቦክስ (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | ማንኛውም Linux፣ በhome ፎልደርዎ ውስጥ | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest)፣ ከ`install.sh` ጋር |
-| Android 8 እና ከዚያ በኋላ፣ ስልኮችና ታብሌቶች (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| Android 8 እና ከዚያ በኋላ፣ ስልኮችና ታብሌቶች | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest)፣ ወይም የመሣሪያዎ ቺፕ APK |
 | iPhone እና iPad፣ iOS እና iPadOS 17 እና ከዚያ በኋላ | ገና ማውረጃ የለም፦ በMac ላይ በነጻ Apple ID [ይገንቡት](#ስልኮችና-ታብሌቶች) |
 
 `<arch>` ለx64 `amd64` ሲሆን ለArm `arm64` ነው። እያንዳንዱ ልቀት ውርዶችን
@@ -362,11 +362,12 @@ MixMusic ምን እንደሚሠራ፣ በየመስኩ፣ በመተግበሪያ�
 brew install --cask fzn0x/tap/mixmusic
 ```
 
-በAndroid ላይ APK ን በስልኩ ወይም በታብሌቱ ይክፈቱ፣ Android ሲጠይቅም
-ብሮውዘርዎ መተግበሪያዎችን እንዲጭን ይፍቀዱ። አዲስ ስሪት በላዩ ላይ ይጫናል፦
-Settings › About አዲስ ሲወጣ ይነግርዎታል፣ APK ውንም ያቀርባል። iPhone እና
-iPad ገና ማውረጃ የላቸውም፦ በMac ላይ [MixMusic ን](#ስልኮችና-ታብሌቶች) ለራስዎ
-መሣሪያ ይገነባሉ።
+በAndroid ላይ `mixmusic-<version>-android.apk` በእያንዳንዱ ስልክና ታብሌት ላይ ይሠራል። የመሣሪያዎ
+ቺፕ APK ያነሰ ነው፦ `-arm64-v8a.apk` ከ2017 ጀምሮ ለሁሉም ማለት ይቻላል፣ `-armeabi-v7a.apk`
+ለቆዩና ርካሽ ለሆኑ፣ `-x86_64.apk` ለChromebook። APK ን በስልኩ ወይም በታብሌቱ ይክፈቱ፣ Android
+ሲጠይቅም ብሮውዘርዎ መተግበሪያዎችን እንዲጭን ይፍቀዱ። አዲስ ስሪት በላዩ ላይ ይጫናል፦ Settings › About አዲስ
+ሲወጣ ይነግርዎታል፣ APK ውንም ያቀርባል። iPhone እና iPad ገና ማውረጃ የላቸውም፦ በMac ላይ [MixMusic
+ን](#ስልኮችና-ታብሌቶች) ለራስዎ መሣሪያ ይገነባሉ።
 
 [መጀመር](docs/getting-started.md) በእያንዳንዱ ሲስተም ላይ መጫንንና የመጀመሪያውን
 ማስጀመር ደረጃ በደረጃ ያሳያል።

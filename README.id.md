@@ -359,7 +359,7 @@ Unduh file untuk sistem Anda dari
 | Linux apa saja, satu file | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Linux apa saja, dalam sandbox (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Linux apa saja, di folder home Anda | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), beserta `install.sh` |
-| Android 8 dan yang lebih baru, ponsel dan tablet (Arm64) | [`mixmusic-<version>-android-arm64.apk`](https://github.com/fzn0x/mixmusic/releases/latest) |
+| Android 8 dan yang lebih baru, ponsel dan tablet | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest), atau APK untuk chip perangkat Anda |
 | iPhone dan iPad, iOS dan iPadOS 17 dan yang lebih baru | Belum ada unduhan: [bangun sendiri](#ponsel-dan-tablet) di Mac, dengan Apple ID gratis |
 
 `<arch>` adalah `amd64` untuk x64 dan `arm64` untuk Arm. Setiap rilis
@@ -386,12 +386,15 @@ Di Mac, [Homebrew](https://brew.sh) juga bisa memasang MixMusic, dan
 brew install --cask fzn0x/tap/mixmusic
 ```
 
-Di Android, buka APK-nya di ponsel atau tablet, dan izinkan browser Anda
-memasang aplikasi saat Android memintanya. Versi baru terpasang di atasnya:
-Settings › About (Pengaturan › Tentang) memberi tahu saat versi baru keluar
-dan menawarkan APK-nya. iPhone dan iPad belum punya unduhan: Anda
-[membangun MixMusic](#ponsel-dan-tablet) untuk perangkat Anda sendiri di
-Mac.
+Di Android, `mixmusic-<version>-android.apk` berfungsi di semua ponsel dan
+tablet. APK untuk chip perangkat Anda lebih kecil: `-arm64-v8a.apk` untuk
+hampir semua perangkat sejak 2017, `-armeabi-v7a.apk` untuk yang lebih lama
+dan murah, `-x86_64.apk` untuk Chromebook. Buka APK-nya di ponsel atau tablet,
+dan izinkan browser Anda memasang aplikasi saat Android memintanya. Versi baru
+terpasang di atasnya: Settings › About (Pengaturan › Tentang) memberi tahu
+saat versi baru keluar dan menawarkan APK-nya. iPhone dan iPad belum punya
+unduhan: Anda [membangun MixMusic](#ponsel-dan-tablet) untuk perangkat Anda
+sendiri di Mac.
 
 [Memulai](docs/getting-started.md) memandu pemasangan dan peluncuran pertama
 di setiap sistem.

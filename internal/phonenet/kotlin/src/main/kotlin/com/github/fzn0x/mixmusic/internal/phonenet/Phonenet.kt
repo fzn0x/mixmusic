@@ -6,8 +6,11 @@ import dev.mygo.*
 
 // The implementation of package phonenet on Android: Wi-Fi's multicast lock,
 // which the app's CHANGE_WIFI_MULTICAST_STATE permission lets it take.
+// Bonjour is iOS's: Android browses with Go's own mDNS, under the lock.
 
 fun makeMulticast(): Multicast = WifiMulticast()
+
+fun makeBonjour(): Bonjour = throw NativeUnsupportedException()
 
 private class WifiMulticast : Multicast {
     private val lock: WifiManager.MulticastLock? =

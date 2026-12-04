@@ -62,12 +62,12 @@ func (MDNS) Browse(ctx context.Context) ([]Found, error) {
 	if err != nil {
 		return nil, err
 	}
-	return foundOf(insts), nil
+	return FoundOf(insts), nil
 }
 
-// foundOf returns the computers of the instances found that speak this
-// version of the protocol.
-func foundOf(insts []dnssd.Instance) []Found {
+// FoundOf returns the computers of the instances found that speak this
+// version of the protocol: mDNS's, or those iOS's Bonjour finds (#982).
+func FoundOf(insts []dnssd.Instance) []Found {
 	var out []Found
 	for _, in := range insts {
 		id := in.Text["id"]

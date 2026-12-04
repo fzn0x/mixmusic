@@ -161,9 +161,18 @@ the next starts list as found. The computers keep the port they listen on
 in `remote.json`, and Settings shows their addresses. Android's phones
 often drop multicast to save the battery: `internal/phonenet`, a native
 module in Kotlin, holds Wi-Fi's multicast lock while MixMusic looks for
-computers (`withMulticast`). iOS finds none by itself yet: its own mDNS
-needs Apple's multicast entitlement, and browsing with Bonjour in Swift is
-#982.
+computers (`withMulticast`). On iOS, raw multicast, as Go's mDNS sends,
+needs Apple's multicast entitlement, which a paid team asks Apple for: so
+there remote control finds the computers by the system's own Bonjour
+(#982), `bonjourDiscovery`, whose `phonenet.Bonjour` is Network's
+`NWBrowser` in Swift. It browses `_mixmusic._tcp`, which
+`NSBonjourServices` names, for a second, then connects to each instance
+found, over IPv4, to learn its address, and gives Go its name, address and
+TXT record, which `remote.FoundOf` reads as mDNS's. iOS asks the user
+first, with `NSLocalNetworkUsageDescription`'s reason; until they allow it,
+the browser finds nothing. CI's iOS check announces a computer from the
+runner with `dns-sd`, and finds it on the simulator's page of the
+computers.
 
 Phones end an app that keeps too much memory, and their users watch the
 battery (#907). As the system runs short of memory (`mygo.App.OnMemoryWarning`),

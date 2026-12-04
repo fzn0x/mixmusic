@@ -34,6 +34,35 @@ data=$(xcrun simctl get_app_container "$udid" "$id" data)
 status=0
 bash .github/scripts/phone-check.sh /tmp/mixmusic.sock mixmusic-ios.png \
 	cat "$data/Library/Application Support/MixMusic/logs/mixmusic.log" || status=$?
+
+# A computer with remote control on, as the runner announces one, with
+# dns-sd, and listens at its port: MixMusic on the iPhone finds it by
+# Bonjour (#982), as the simulator browses the Mac's network, and lists it
+# on the page of the computers, which the More tab opens.
+version=$(sed -n 's/^const version = \([0-9]*\)$/\1/p' internal/remote/wire.go)
+python3 -m http.server 52399 --bind 0.0.0.0 >/dev/null 2>&1 &
+listener=$!
+dns-sd -R "MixMusic ci0001" _mixmusic._tcp local 52399 id=ci0001 "name=CI Mac" "v=$version" >/dev/null &
+announcer=$!
+trap 'kill "$listener" "$announcer" 2>/dev/null || true' EXIT
+found=0
+if mygo-automation open --socket /tmp/mixmusic.sock; then
+	more=$(mygo-automation snapshot | sed -n 's/^ *\(@e[0-9]*\) \[tab\] "More".*/\1/p' | head -n 1)
+	if [ -n "$more" ] && mygo-automation press "$more" --settle >/dev/null &&
+		mygo-automation press key=more-remote --settle >/dev/null &&
+		mygo-automation wait key=computer-ci0001 --timeout 60000; then
+		found=1
+		echo "The page of the computers lists the runner's, which Bonjour found."
+	fi
+	mygo-automation screenshot mixmusic-ios-computers.png || echo "::warning::No screenshot of the computers."
+	mygo-automation snapshot || true
+	mygo-automation close
+fi
+if [ "$found" = 0 ]; then
+	echo "::error::MixMusic on the iPhone didn't find the computer the runner announces by Bonjour."
+	status=1
+fi
+
 if [ "$status" != 0 ]; then
 	echo "MixMusic's standard error:"
 	cat ios-stderr.txt || true

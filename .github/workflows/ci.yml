@@ -468,7 +468,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: ios-screenshot
-          path: mixmusic-ios.png
+          path: mixmusic-ios*.png
           if-no-files-found: ignore
 
   # The release's builds, in the Nix shell release.yml builds them in.

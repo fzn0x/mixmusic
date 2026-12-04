@@ -2,6 +2,7 @@ package main
 
 import (
 	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/ui/mobile"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
@@ -56,6 +57,37 @@ func (s *shell) trackList(c *ui.Context, key string, tracks []media.Track, o tra
 }
 
 func (s *shell) trackRow(c *ui.Context, key string, i int, t media.Track, tracks []media.Track, current bool, o trackListOptions) {
+	// A finger swipes a phone's row aside to like the track, or to queue
+	// it (#912), but while tracks are picked, when a tap picks.
+	if onPhone && !s.picking(key) {
+		mobile.SwipeRow(c.Key(key+"-swipe-"+count(i)+"-"+t.ID), nil, s.trackSwipes(t), func() {
+			s.trackRowBody(c, key, i, t, tracks, current, o)
+		})
+		return
+	}
+	s.trackRowBody(c, key, i, t, tracks, current, o)
+}
+
+// trackSwipes are the actions a finger reveals behind a track's row: going
+// right, like it, or no longer; going left, play it next, or add it to the
+// queue. A long swipe takes the first of its side.
+func (s *shell) trackSwipes(t media.Track) mobile.SwipeOptions {
+	// Short words, for buttons 80 points wide.
+	like := locales.PlayerLike()
+	if s.a.IsLiked(t.ID) {
+		like = locales.SwipeUnlike()
+	}
+	return mobile.SwipeOptions{
+		Leading: []mobile.SwipeAction{{Label: like, OnTap: func() { s.setLiked(t, !s.a.IsLiked(t.ID)) }}},
+		Trailing: []mobile.SwipeAction{
+			{Label: locales.PanelPlayNext(), OnTap: func() { s.playNextTrack(t) }},
+			{Label: locales.PanelAddToQueue(), OnTap: func() { s.queueTrack(t) }},
+		},
+	}
+}
+
+// trackRowBody is the row of a track itself, as trackRow shows it.
+func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tracks []media.Track, current bool, o trackListOptions) {
 	k := &s.lk
 	row := ui.Row(c.Key(key+"-"+count(i)+"-"+t.ID)).Height(k.row).Padding(0, 8).Gap(16).Radius(k.radiusSm)
 	ink, sub := k.text, k.muted

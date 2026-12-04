@@ -3090,6 +3090,7 @@
   "suggestionsTryAgain": "再試一次",
   "surroundDescription": "有些曲目除了立體聲，還有 5.1 環繞混音。你的輸出裝置有六個喇叭時會以六聲道播放，否則會混縮為立體聲。播放器旁的 5.1 按鈕也能開啟或關閉它。",
   "surroundTitle": "曲目有 5.1 環繞音效時就播放",
+  "swipeUnlike": "移除喜歡",
   "taskbarNext": "下一首",
   "taskbarPause": "暫停",
   "taskbarPlay": "播放",

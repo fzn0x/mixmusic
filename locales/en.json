@@ -12723,6 +12723,10 @@
   "suggestionsTryAgain": "try again",
   "surroundDescription": "Some tracks have a 5.1 surround mix beside their stereo one. It plays on six speakers where your output has them, else mixed down to stereo. The 5.1 button by the player turns it on and off too.",
   "surroundTitle": "Play 5.1 surround when a track has it",
+  "swipeUnlike": "Unlike",
+  "@swipeUnlike": {
+    "description": "On a phone or a tablet, the short button a finger reveals by swiping a liked song's row to the right, which takes the song out of the liked songs, as playerLike likes one. It is 80 points wide: keep it to a word or two."
+  },
   "taskbarNext": "Next",
   "@taskbarNext": {
     "description": "The tooltip of a button on the main window's thumbnail in Windows' taskbar: the next track."

@@ -38494,6 +38494,26 @@ func (msgs Messages) SurroundTitle() string {
 	return Catalog.Format(msgs.locale, "surroundTitle", nil)
 }
 
+// SwipeUnlike says "Unlike"
+// in the language the app shows.
+//
+// On a phone or a tablet, the short button a finger reveals by swiping a
+// liked song's row to the right, which takes the song out of the liked
+// songs, as playerLike likes one. It is 80 points wide: keep it to a word
+// or two.
+func SwipeUnlike() string { return In(i18n.Locale()).SwipeUnlike() }
+
+// SwipeUnlike says "Unlike"
+// in the language of msgs.
+//
+// On a phone or a tablet, the short button a finger reveals by swiping a
+// liked song's row to the right, which takes the song out of the liked
+// songs, as playerLike likes one. It is 80 points wide: keep it to a word
+// or two.
+func (msgs Messages) SwipeUnlike() string {
+	return Catalog.Format(msgs.locale, "swipeUnlike", nil)
+}
+
 // TaskbarNext says "Next"
 // in the language the app shows.
 //

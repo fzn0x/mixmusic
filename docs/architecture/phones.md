@@ -245,6 +245,14 @@ buttons of a song's tile stay in its menu. A page pulls to refresh with
 MyGo's `PullToRefresh` (`touchPull`), the system's own indicator, in place
 of the strip a wheel or a touchpad pulls on computers.
 
+A tick plays under the finger (#910, `haptics.go`), through MyGo's
+`Haptics`: UIKit's feedback generators on iOS and Android's haptic
+constants, as the user's settings allow. A track liked plays a light
+impact, and one no longer liked, or a row of the queue that drops in its
+new place, a selection's tick; the sleep timer set, from its menu, a
+track's or a command, plays success. iPads have no haptics, and computers
+play nothing (`tick`).
+
 A phone never quits an app either: the user leaves it, and the system may
 end it in the background without a word, so that the handlers of a quit
 never run (#886). MyGo tells the app's going to the background as the

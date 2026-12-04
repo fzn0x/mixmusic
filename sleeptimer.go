@@ -30,8 +30,14 @@ type sleepMenuState struct {
 
 // startSleep starts the sleep timer t, and closes the menu.
 func (s *shell) startSleep(t player.SleepTimer, open *bool) {
-	s.p.StartSleep(t)
+	s.setSleep(t)
 	*open = false
+}
+
+// setSleep starts the sleep timer t, with a phone's tick (#910).
+func (s *shell) setSleep(t player.SleepTimer) {
+	s.p.StartSleep(t)
+	tick(feelSuccess)
 }
 
 // sleepButton is the moon button by the player, beside the speed button:
@@ -283,17 +289,17 @@ func (s *shell) sleepItems(m *ui.Menu) {
 		}
 		for _, n := range player.SleepLengths {
 			if m.Item(locales.SleepMinutes(n)).Chosen() {
-				s.p.StartSleep(player.SleepTimer{Mode: player.SleepMinutes, N: n})
+				s.setSleep(player.SleepTimer{Mode: player.SleepMinutes, N: n})
 			}
 		}
 		if s.st.Live {
 			return
 		}
 		if m.Item(locales.SleepEndOfTrack()).Radio(sl != nil && sl.Mode == player.SleepTracks && sl.Tracks == 1).Chosen() {
-			s.p.StartSleep(player.SleepTimer{Mode: player.SleepTracks, N: 1})
+			s.setSleep(player.SleepTimer{Mode: player.SleepTracks, N: 1})
 		}
 		if m.Item(locales.SleepEndOfQueue()).Radio(sl != nil && sl.Mode == player.SleepQueue).Chosen() {
-			s.p.StartSleep(player.SleepTimer{Mode: player.SleepQueue})
+			s.setSleep(player.SleepTimer{Mode: player.SleepQueue})
 		}
 	})
 }
@@ -303,7 +309,7 @@ func (s *shell) sleepItems(m *ui.Menu) {
 // whose IDs the last two's global shortcuts share.
 func (s *shell) sleepCommands() []command {
 	group := locales.CmdGroupPlayback()
-	start := func(t player.SleepTimer) func() { return func() { s.p.StartSleep(t) } }
+	start := func(t player.SleepTimer) func() { return func() { s.setSleep(t) } }
 	cmds := make([]command, 0, len(player.SleepLengths)+4)
 	for _, n := range player.SleepLengths {
 		cmds = append(cmds, command{"player.sleep" + strconv.Itoa(n), locales.CmdSleepMinutes(n), "", group,
@@ -313,7 +319,7 @@ func (s *shell) sleepCommands() []command {
 		command{"player.sleepTrack", locales.CmdSleepTrack(), "", group, start(player.SleepTimer{Mode: player.SleepTracks, N: 1})},
 		command{"player.sleepQueue", locales.CmdSleepQueue(), "", group, start(player.SleepTimer{Mode: player.SleepQueue})},
 		command{"player.sleepLast", locales.CmdSleepLast(), "", group, func() {
-			s.p.StartSleep(player.SleepTimer{Mode: player.SleepMinutes, N: s.set.SleepTimer.Minutes})
+			s.setSleep(player.SleepTimer{Mode: player.SleepMinutes, N: s.set.SleepTimer.Minutes})
 		}},
 		command{"player.sleepCancel", locales.CmdSleepCancel(), "", group, func() { s.p.CancelSleep(false) }})
 }

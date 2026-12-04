@@ -429,10 +429,12 @@ jobs:
       # says. Its screen is a 720p TV's, 960 by 540 DIPs, as most TVs'
       # are: without the profile, the emulator's is a small phone's. A
       # 1080p one's is as wide, but the software GPU draws twice the
-      # pixels. A crash runs the check again, as above.
+      # pixels. A crash runs the check again, as above. Each step stops
+      # within 20 minutes, should the emulator hang.
       - name: Open MixMusic on Android TV's emulator
         id: tv
         continue-on-error: true
+        timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
@@ -458,6 +460,7 @@ jobs:
           echo crashed=true >>"$GITHUB_OUTPUT"
       - name: Open MixMusic on a new TV emulator, as the first crashed
         if: ${{ steps.tvcrash.outputs.crashed == 'true' }}
+        timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36

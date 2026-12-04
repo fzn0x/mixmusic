@@ -425,9 +425,9 @@ func latestRelease(ctx context.Context, client *http.Client, api, kind, arch, ru
 		return Release{}, wordedLater("reading the newest version: the release has no version", locales.UpdatesUnreadable, nil)
 	}
 	r := Release{Version: version, Newer: newerVersion(version, running), Date: gh.PublishedAt, Notes: summary(gh.Body), Page: gh.HTMLURL}
-	if file := releaseFile(kind, version, arch); file != "" {
+	for _, file := range []string{releaseFile(kind, version, arch), anyChipFile(kind, version)} {
 		for _, a := range gh.Assets {
-			if a.Name == file {
+			if file != "" && a.Name == file && r.File == "" {
 				r.Download, r.File = a.URL, file
 			}
 		}
@@ -477,10 +477,23 @@ func releaseFile(kind, version, arch string) string {
 	case "flatpak":
 		return fmt.Sprintf("mixmusic-%s-linux-%s.flatpak", version, arch)
 	case "android":
-		// The release has an APK for Arm phones and tablets alone (#894).
-		if arch == "arm64" {
-			return fmt.Sprintf("mixmusic-%s-android-arm64.apk", version)
+		// The APK of the ABI this copy runs as, as Android names it (#1012).
+		if abi := androidABIs[arch]; abi != "" {
+			return fmt.Sprintf("mixmusic-%s-android-%s.apk", version, abi)
 		}
+	}
+	return ""
+}
+
+// androidABIs are Android's names of the GOARCHes its APKs are built for.
+var androidABIs = map[string]string{"arm64": "arm64-v8a", "arm": "armeabi-v7a", "amd64": "x86_64"}
+
+// anyChipFile names the file of a release that replaces a copy installed
+// as kind on any architecture, when the release has none of its own: on
+// Android, the APK of every ABI (#1012). "" for the other kinds.
+func anyChipFile(kind, version string) string {
+	if kind == "android" {
+		return fmt.Sprintf("mixmusic-%s-android.apk", version)
 	}
 	return ""
 }

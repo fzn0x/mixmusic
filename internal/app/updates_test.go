@@ -87,15 +87,57 @@ func TestReleaseFile(t *testing.T) {
 		"pacman":      "",
 		"development": "",
 		"ios":         "",
-		// The release has an APK for Arm alone (#906).
-		"android": "",
+		"android":     "mixmusic-0.3.0-android-x86_64.apk",
 	} {
 		if got := releaseFile(kind, "0.3.0", "amd64"); got != want {
 			t.Errorf("releaseFile(%q) = %q, want %q", kind, got, want)
 		}
 	}
-	if got, want := releaseFile("android", "0.3.0", "arm64"), "mixmusic-0.3.0-android-arm64.apk"; got != want {
-		t.Errorf("releaseFile(android, arm64) = %q, want %q", got, want)
+	// Android's APKs are named by the ABI, as Android names it (#1012).
+	for arch, want := range map[string]string{
+		"arm64": "mixmusic-0.3.0-android-arm64-v8a.apk",
+		"arm":   "mixmusic-0.3.0-android-armeabi-v7a.apk",
+		"386":   "",
+	} {
+		if got := releaseFile("android", "0.3.0", arch); got != want {
+			t.Errorf("releaseFile(android, %s) = %q, want %q", arch, got, want)
+		}
+	}
+	if got, want := anyChipFile("android", "0.3.0"), "mixmusic-0.3.0-android.apk"; got != want {
+		t.Errorf("anyChipFile(android) = %q, want %q", got, want)
+	}
+	if got := anyChipFile("deb", "0.3.0"); got != "" {
+		t.Errorf("anyChipFile(deb) = %q", got)
+	}
+}
+
+// TestAndroidReleaseFile offers Android the APK of its own ABI, and the
+// one of every ABI when the release has none of its own (#1012).
+func TestAndroidReleaseFile(t *testing.T) {
+	assets := func(names ...string) string {
+		var a []string
+		for _, n := range names {
+			a = append(a, `{"name": "`+n+`", "browser_download_url": "https://example.com/`+n+`"}`)
+		}
+		return `{"tag_name": "v0.3.0", "assets": [` + strings.Join(a, ",") + `]}`
+	}
+	for _, c := range []struct {
+		name, body, arch, want string
+	}{
+		{"its own ABI's", assets("mixmusic-0.3.0-android.apk", "mixmusic-0.3.0-android-arm64-v8a.apk", "mixmusic-0.3.0-android-armeabi-v7a.apk"), "arm64", "mixmusic-0.3.0-android-arm64-v8a.apk"},
+		{"32-bit Arm's", assets("mixmusic-0.3.0-android-armeabi-v7a.apk", "mixmusic-0.3.0-android.apk"), "arm", "mixmusic-0.3.0-android-armeabi-v7a.apk"},
+		{"every ABI's, as none is its own", assets("mixmusic-0.3.0-android.apk", "mixmusic-0.3.0-android-arm64-v8a.apk"), "amd64", "mixmusic-0.3.0-android.apk"},
+		{"none", assets("mixmusic-0.3.0-linux-amd64.deb"), "arm64", ""},
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(c.body)) }))
+		r, err := latestRelease(context.Background(), srv.Client(), srv.URL, "android", c.arch, "0.2.0")
+		srv.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r.File != c.want || (c.want != "" && r.Download != "https://example.com/"+c.want) {
+			t.Errorf("%s: the update offers %q (%s)", c.name, r.File, r.Download)
+		}
 	}
 }
 

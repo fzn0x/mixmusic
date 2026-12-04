@@ -18,7 +18,7 @@ func TestAndroidUpdates(t *testing.T) {
 	if got := downloadLabel("android"); got != locales.UpdatesDownloadApk() {
 		t.Errorf("Android's download is %q", got)
 	}
-	const apk = "mixmusic-0.6.0-android-arm64.apk"
+	const apk = "mixmusic-0.6.0-android-arm64-v8a.apk"
 	if got := replacing("android", apk); !strings.Contains(got, apk) || got != locales.UpdatesReplaceApk(apk) {
 		t.Errorf("a new version on Android says %q", got)
 	}

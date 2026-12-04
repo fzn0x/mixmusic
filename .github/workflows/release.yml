@@ -324,7 +324,9 @@ jobs:
 
   # The Android app, as four APKs for phones and tablets (#1012): one of
   # every ABI, for whoever doesn't know their chip, and one of each ABI,
-  # smaller, as Android names them: arm64-v8a, armeabi-v7a and x86_64.
+  # smaller, as Android names them: arm64-v8a, armeabi-v7a and x86_64. And
+  # four of the TV build (#1013), the build tag tv's, named android-tv, on a
+  # runner of their own.
   # Each is signed with MixMusic's upload key: each release with the same
   # one, as Android installs an update signed otherwise only once the user
   # uninstalls the app, and their data with it. Without the ANDROID_KEYSTORE
@@ -335,8 +337,16 @@ jobs:
   # its NDK and Java, as in ci.yml.
   android:
     needs: check
-    name: Android
+    name: Android${{ matrix.tv && ' TV' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        tv: [false, true]
     runs-on: ubuntu-latest
+    env:
+      # The APKs' names, after the version: android, or android-tv.
+      APK: android${{ matrix.tv && '-tv' || '' }}
+      GOFLAGS: ${{ matrix.tv && '-tags=tv' || '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -403,23 +413,25 @@ jobs:
           set -euo pipefail
           v="${TAG#v}"
           mkdir -p release
-          for build in android:android android/arm64:android-arm64-v8a android/arm:android-armeabi-v7a \
-            android/amd64:android-x86_64; do
+          for build in android: android/arm64:-arm64-v8a android/arm:-armeabi-v7a android/amd64:-x86_64; do
             bash .github/scripts/android-build.sh -platform "${build%%:*}"
-            mv "build/android/mixmusic-$v.apk" "release/mixmusic-$v-${build#*:}.apk"
+            mv "build/android/mixmusic-$v.apk" "release/mixmusic-$v-$APK${build#*:}.apk"
           done
       # Each APK is signed with the upload key, never the debug key, and
       # its certificate goes in the log, to compare with the one before. It
-      # holds the ABIs its name says.
+      # holds the ABIs its name says. The TV's show on the TV's home screen,
+      # and the others don't.
       - name: The APKs' signatures and ABIs
         if: steps.key.outputs.signed == 'true'
+        env:
+          TV: ${{ matrix.tv }}
         run: |
           set -euo pipefail
           v="${TAG#v}"
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
           for abis in ":arm64-v8a armeabi-v7a x86_64" "-arm64-v8a:arm64-v8a" "-armeabi-v7a:armeabi-v7a" \
             "-x86_64:x86_64"; do
-            apk="release/mixmusic-$v-android${abis%%:*}.apk"
+            apk="release/mixmusic-$v-$APK${abis%%:*}.apk"
             "$tools/apksigner" verify --print-certs "$apk" | tee certs.txt
             if grep -q 'CN=Android Debug' certs.txt; then
               echo "$apk is signed with the debug key" >&2
@@ -433,11 +445,17 @@ jobs:
               echo "$apk holds the ABIs ${got:-none}, not ${abis#*:}" >&2
               exit 1
             fi
+            tv=false
+            grep -q '^leanback-launchable-activity:' badging.txt && tv=true
+            if [ "$tv" != "$TV" ]; then
+              echo "$apk shows on a TV's home screen: $tv" >&2
+              exit 1
+            fi
           done
       - uses: actions/upload-artifact@v7
         if: steps.key.outputs.signed == 'true'
         with:
-          name: Android
+          name: Android${{ matrix.tv && ' TV' || '' }}
           path: release/*
           if-no-files-found: error
 
@@ -595,6 +613,10 @@ jobs:
           if [ ! -f "release/mixmusic-$v-android.apk" ]; then
             echo "::warning::The release has no APK: the Android job made none"
             sed -i "/-android\.apk/d" "$downloads"
+          fi
+          if [ ! -f "release/mixmusic-$v-android-tv.apk" ]; then
+            echo "::warning::The release has no TV APK: the Android TV job made none"
+            sed -i "/-android-tv\.apk/d" "$downloads"
           fi
           # Signed apps open without an allowance at their first launch: the
           # notes leave out the lines that tell how to give it.

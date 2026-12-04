@@ -40,18 +40,28 @@ func (s *shell) noteKeyboard(c *ui.Context, root ui.Element) {
 		return
 	}
 	for _, k := range c.KeysDown() {
-		if keyboardKeys[k] {
+		if keyboardKey(k) {
 			s.keyboardSeen = true
 			return
 		}
 	}
 }
 
+// keyboardKey tells whether only a keyboard sends k. A TV's remote sends
+// the arrows, and the Tab they press (#1014): there, those aren't a
+// keyboard's.
+func keyboardKey(k ui.Key) bool {
+	if television() && (k == ui.KeyTab || remoteArrow(0, k)) {
+		return false
+	}
+	return keyboardKeys[k]
+}
+
 // noteKeyEvent notes a keyboard from the input that comes to the window: a
 // key only a keyboard sends, or any input with Control, Alt or Command
 // held, as a click is.
 func (s *shell) noteKeyEvent(ev ui.InputEvent) {
-	if keyboardKeys[ev.Key] || ev.Mods&shortcutMods != 0 {
+	if keyboardKey(ev.Key) || ev.Mods&shortcutMods != 0 {
 		s.keyboardSeen = true
 	}
 }

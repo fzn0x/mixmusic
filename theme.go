@@ -250,6 +250,10 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	t.Radius = k.radiusSm
 	t.FontSize = k.size(0.9375)
 	t.Font = k.body
+	if television() {
+		// The focus a remote moves shows from across the room (#1014).
+		t.FocusRingWidth, t.FocusRingOffset = tvFocusRing, tvFocusRing/2
+	}
 	k.theme = t
 	return k
 }

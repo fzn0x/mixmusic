@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MixMusic on Android TV and Google TV (#1013), in the TV build alone: the
+     app's manifest takes these in as it builds. The leanback launcher's
+     category shows MixMusic on the TV's home screen, with its banner, which
+     tools/phoneicons draws; a TV has no touchscreen, which the app then
+     doesn't ask for. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:name="android.software.leanback" android:required="true" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <application android:banner="@drawable/mixmusic_tv_banner">
+        <activity android:name="dev.mygo.MyGoActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

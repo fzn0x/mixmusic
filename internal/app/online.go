@@ -101,26 +101,45 @@ func (a *App) offlineErr(ctx context.Context, err error) error {
 // doesn't answer, resolveStream returns player.ErrOffline at once: yt-dlp's
 // run goes on, and what it finds stays for the next try.
 func (a *App) resolveStream(ctx context.Context, videoID string) (stream.Stream, error) {
+	s, _, err := a.resolveWith(ctx, func(ctx context.Context) (stream.Stream, bool, error) {
+		s, err := a.resolver.Resolve(ctx, videoID)
+		return s, false, err
+	})
+	return s, err
+}
+
+// resolveFirst is resolveStream for the track that plays now
+// (player.PlaysNow): one found as the user's account may start with the
+// stream found signed out, which signedOut tells (ResolveFirst, #955).
+func (a *App) resolveFirst(ctx context.Context, videoID string) (s stream.Stream, signedOut bool, err error) {
+	return a.resolveWith(ctx, func(ctx context.Context) (stream.Stream, bool, error) {
+		return a.resolver.ResolveFirst(ctx, videoID)
+	})
+}
+
+// resolveWith returns what resolve finds, as resolveStream tells.
+func (a *App) resolveWith(ctx context.Context, resolve func(context.Context) (stream.Stream, bool, error)) (stream.Stream, bool, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	type found struct {
-		s   stream.Stream
-		err error
+		s         stream.Stream
+		signedOut bool
+		err       error
 	}
 	done := make(chan found, 1)
 	go func() {
-		s, err := a.resolver.Resolve(ctx, videoID)
-		done <- found{s, err}
+		s, signedOut, err := resolve(ctx)
+		done <- found{s, signedOut, err}
 	}()
 	if a.online == nil {
 		f := <-done
-		return f.s, f.err
+		return f.s, f.signedOut, f.err
 	}
 	t := time.NewTimer(resolveCheck)
 	defer t.Stop()
 	select {
 	case f := <-done:
-		return f.s, a.offlineErr(ctx, f.err)
+		return f.s, f.signedOut, a.offlineErr(ctx, f.err)
 	case <-t.C:
 	}
 	gone := make(chan struct{})
@@ -131,8 +150,8 @@ func (a *App) resolveStream(ctx context.Context, videoID string) (stream.Stream,
 	}()
 	select {
 	case f := <-done:
-		return f.s, a.offlineErr(ctx, f.err)
+		return f.s, f.signedOut, a.offlineErr(ctx, f.err)
 	case <-gone:
-		return stream.Stream{}, player.ErrOffline
+		return stream.Stream{}, false, player.ErrOffline
 	}
 }

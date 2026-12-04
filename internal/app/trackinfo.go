@@ -178,14 +178,20 @@ func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Sourc
 		key = stream.SurroundKey(video)
 	}
 	// What plays of a video, as the proxy serves it: its download, which
-	// holds its stereo audio, else the cache's copy, else its stream.
-	if path, ok := a.downloads.Snapshot().VideoFile(video); ok && !info.Surround {
+	// holds its stereo audio, else the cache's copy, else its stream. A
+	// track that started with the stream found signed out plays that to
+	// its end, from YouTube (#955).
+	signedOut := now != nil && strings.HasSuffix(now.URL, stream.SignedOutSuffix)
+	if path, ok := a.downloads.Snapshot().VideoFile(video); ok && !info.Surround && !signedOut {
 		info.File = readTrackFile(FileDownload, path, false)
-	} else if path, _, ok := a.cache.Find(key); ok {
+	} else if path, _, ok := a.cache.Find(key); ok && !signedOut {
 		info.File = readTrackFile(FileCache, path, false)
 	} else {
 		known := a.resolver.Known
-		if info.Surround {
+		switch {
+		case signedOut:
+			known = a.resolver.KnownSignedOut
+		case info.Surround:
 			known = a.resolver.KnownSurround
 		}
 		if s, ok := known(video); ok {

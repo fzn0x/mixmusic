@@ -15,6 +15,33 @@ set -euo pipefail
 apk=$1
 aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
 pkg=$("$aapt2" dump packagename "$apk")
+
+# The emulator's software GPU (the runner has no other) at times crashes
+# the emulator, or Android's system server, as MixMusic's window resizes:
+# MyGo makes its EGL surface anew on each new size, which a phone's GPU
+# and the emulator's on a computer with one take. That is no failure of
+# MixMusic's: crashed says so, and leaves emulator-crashed for ci.yml,
+# which runs this check again on a new emulator. MixMusic's own failures
+# still fail, the emulator alive.
+rm -f emulator-crashed
+system=$(adb shell pidof system_server | tr -d '\r')
+crashed() {
+	[ -e emulator-crashed ] && return 0
+	if adb get-state >/dev/null 2>&1; then
+		[ "$(adb shell pidof system_server 2>/dev/null | tr -d '\r' || true)" = "$system" ] && return 1
+		echo "::warning::Android's system server started again (process $system before): the emulator's software GPU crashed it, not MixMusic."
+	else
+		echo "::warning::The emulator stopped: its software GPU crashed, not MixMusic."
+	fi
+	touch emulator-crashed
+}
+ended() {
+	local code=$?
+	[ "$code" = 0 ] || crashed || true
+	exit "$code"
+}
+trap ended EXIT
+
 adb install -r "$apk"
 # A socket of the abstract namespace, which adb forwards to: the app's
 # files are out of adb's reach.
@@ -96,6 +123,7 @@ if mygo-automation open --socket tcp:localhost:9000; then
 			[ "$got" = "$want" ] && break
 		done
 		now=$(adb shell pidof "$pkg" | tr -d '\r' || true)
+		crashed && exit 1
 		echo "A screen of $size at $density: the $got layout, process $now."
 		[ "$got" = "$want" ] || fail "A screen of $size at $density shows the $got layout, not $want."
 		[ "$now" = "$pid" ] || fail "A screen of $size at $density started MixMusic again: process $now, not $pid."
@@ -127,6 +155,7 @@ if mygo-automation open --socket tcp:localhost:9000; then
 				[ "$got" = "$want" ] && break
 			done
 			now=$(adb shell pidof "$pkg" | tr -d '\r' || true)
+			crashed && exit 1
 			echo "On display $id: the $got layout, process $now."
 			[ "$got" = "$want" ] || fail "On display $id, MixMusic shows the $got layout, not $want."
 			[ "$now" = "$pid" ] || fail "Moved to display $id, MixMusic started again: process $now, not $pid."

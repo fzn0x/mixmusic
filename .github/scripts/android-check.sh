@@ -16,31 +16,9 @@ apk=$1
 aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
 pkg=$("$aapt2" dump packagename "$apk")
 
-# The emulator's software GPU (the runner has no other) at times crashes
-# the emulator, or Android's system server, as MixMusic's window resizes:
-# MyGo makes its EGL surface anew on each new size, which a phone's GPU
-# and the emulator's on a computer with one take. That is no failure of
-# MixMusic's: crashed says so, and leaves emulator-crashed for ci.yml,
-# which runs this check again on a new emulator. MixMusic's own failures
-# still fail, the emulator alive.
-rm -f emulator-crashed
-system=$(adb shell pidof system_server | tr -d '\r')
-crashed() {
-	[ -e emulator-crashed ] && return 0
-	if adb get-state >/dev/null 2>&1; then
-		[ "$(adb shell pidof system_server 2>/dev/null | tr -d '\r' || true)" = "$system" ] && return 1
-		echo "::warning::Android's system server started again (process $system before): the emulator's software GPU crashed it, not MixMusic."
-	else
-		echo "::warning::The emulator stopped: its software GPU crashed, not MixMusic."
-	fi
-	touch emulator-crashed
-}
-ended() {
-	local code=$?
-	[ "$code" = 0 ] || crashed || true
-	exit "$code"
-}
-trap ended EXIT
+# A crash of the emulator's software GPU is no failure of MixMusic's:
+# crashed tells it apart, and ci.yml runs the check again.
+. .github/scripts/emulator-crash.sh
 
 adb install -r "$apk"
 # A socket of the abstract namespace, which adb forwards to: the app's

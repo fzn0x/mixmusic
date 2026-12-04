@@ -486,6 +486,36 @@ func TestMiniErrorPanel(t *testing.T) {
 	}
 }
 
+// TestMiniPanelButtonAsATrackShows opens a panel from a press on its
+// button that a track showing interrupts: the track's source and time come
+// before the panels' buttons, which stay where the press began. The error's
+// button can show before its track does, as the player tells of the
+// failure first, and a click on it then went nowhere (TestMiniErrorPanel,
+// under load).
+func TestMiniPanelButtonAsATrackShows(t *testing.T) {
+	s := newTestShell(t)
+	tt, f := miniAt(t, s, 100, 100, 420, 132)
+	current := func() bool { _, ok := s.st.Current(); return ok }
+	if current() {
+		t.Fatal("a track shows at first")
+	}
+	r, ok := tt.Find("Queue")
+	if !ok {
+		t.Fatalf("no Queue button: %q", tt.Texts())
+	}
+	x, y := r.X+r.W/2, r.Y+r.H/2
+	tt.Press(x, y)
+	s.p.PlayTracks(testTracks[:1], 0)
+	until(t, s, tt, "the track", current)
+	tt.Release(x, y)
+	s.drain()
+	tt.Frame()
+	f.settle(t, s)
+	if s.mini.panel != settings.MiniQueue {
+		t.Fatalf("the press opened %q; the window shows %q", s.mini.panel, tt.Texts())
+	}
+}
+
 // TestMiniPages opens the page a menu of the mini player goes to in the
 // main window: the mini player shows none.
 func TestMiniPages(t *testing.T) {

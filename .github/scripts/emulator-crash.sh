@@ -16,8 +16,19 @@ crashed() {
 		echo "::warning::Android's system server started again (process $system before): the emulator's software GPU crashed it, not MixMusic."
 	else
 		echo "::warning::The emulator stopped: its software GPU crashed, not MixMusic."
+		# Or the runner's kernel stopped it, short of memory: it says which.
+		sudo dmesg 2>/dev/null | grep -i -E 'out of memory|killed process|segfault|qemu|emulator' | tail -5 || true
 	fi
 	touch emulator-crashed
+}
+# androidlog prints Android's log with logcat's arguments. With the emulator
+# gone, logcat would wait for it until the job's time ran out.
+androidlog() {
+	if ! adb get-state >/dev/null 2>&1; then
+		echo "The emulator is gone, and Android's log with it."
+		return 0
+	fi
+	timeout 60 adb logcat -d "$@" || true
 }
 ended() {
 	local code=$?

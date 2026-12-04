@@ -65,6 +65,6 @@ fi
 # report, a native one's too, and an app not responding.
 if [ "$status" != 0 ]; then
 	echo "Android's log of MixMusic:"
-	adb logcat -d -s mygo Go AndroidRuntime DEBUG libc ActivityManager:W WindowManager:W || true
+	androidlog -s mygo Go AndroidRuntime DEBUG libc ActivityManager:W WindowManager:W
 fi
 exit "$status"

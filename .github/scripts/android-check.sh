@@ -223,7 +223,7 @@ adb shell run-as "$pkg" cat files/MixMusic/logs/mixmusic.log || true
 [ "$failed" = 0 ] || status=1
 
 # What Android logged of MixMusic, a crash's report among it.
-adb logcat -d -s mygo Go AndroidRuntime >logcat.txt || true
+androidlog -s mygo Go AndroidRuntime >logcat.txt
 if [ "$status" != 0 ]; then
 	echo "Android's log of MixMusic:"
 	cat logcat.txt

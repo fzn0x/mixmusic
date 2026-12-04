@@ -389,9 +389,12 @@ jobs:
       # Android's system server, as MixMusic's window resizes: then
       # android-check.sh leaves emulator-crashed, and the check runs again,
       # once, on a new emulator. A failure of MixMusic's fails the job.
+      # Each step stops within 30 minutes, should the emulator hang: the
+      # check takes about 4.
       - name: Open MixMusic in the emulator
         id: emulator
         continue-on-error: true
+        timeout-minutes: 30
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -412,6 +415,7 @@ jobs:
           echo crashed=true >>"$GITHUB_OUTPUT"
       - name: Open MixMusic in a new emulator, as the first crashed
         if: ${{ steps.crash.outputs.crashed == 'true' }}
+        timeout-minutes: 30
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35

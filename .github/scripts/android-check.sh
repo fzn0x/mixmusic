@@ -244,8 +244,13 @@ echo "MixMusic's log:"
 adb shell run-as "$pkg" cat files/MixMusic/logs/mixmusic.log || true
 [ "$failed" = 0 ] || status=1
 
-# What Android logged of MixMusic, a crash's report among it.
-adb logcat -d -s mygo Go AndroidRuntime >logcat.txt || true
+# What Android logged of MixMusic, a crash's report among it. With the
+# emulator gone, logcat would wait for it until the job's time ran out.
+if adb get-state >/dev/null 2>&1; then
+	timeout 60 adb logcat -d -s mygo Go AndroidRuntime >logcat.txt || true
+else
+	echo "The emulator is gone, and Android's log with it." >logcat.txt
+fi
 if [ "$status" != 0 ]; then
 	echo "Android's log of MixMusic:"
 	cat logcat.txt

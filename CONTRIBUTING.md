@@ -219,7 +219,8 @@ release is published, set the two `data-version` spans to it, for when the
 API does not answer.
 
 The release has four APKs for Android phones and tablets, one of every
-chip and one of each chip, signed with MixMusic's upload key (see
+chip and one of each chip, and four of the TV build, signed with
+MixMusic's upload key (see
 [Signing and Homebrew](#signing-and-homebrew)): when their job fails, or
 the key isn't there, the release goes out without them, and their line
 leaves the release notes.

@@ -15,7 +15,13 @@ how MixMusic builds for them, and what its code does there.
   phones and tablets, `android/arm` one for 32-bit Arm, `android/amd64`
   one for the emulator, and `android` one of all three, each signed with
   the debug key, as `build/android/mixmusic-<version>.apk`. Android knows
-  the app as `app.mixmusic` (`android.identifier`).
+  the app as `app.mixmusic` (`android.identifier`). `GOFLAGS=-tags=tv`
+  builds the TV's (#1013): `tv.go` takes in `internal/phonetv`, a native
+  module whose manifest puts MixMusic on Android TV's home screen (the
+  leanback launcher's category), with its banner, which `tools/phoneicons`
+  draws, and asks for no touchscreen. `phonetv.Screen` tells whether the
+  device is a TV (`UI_MODE_TYPE_TELEVISION`), which the log's start says.
+  A TV's screen is 960 by 540 DIPs, which shows the computer's layout.
 - **iPhone and iPad**: a Mac with Xcode. `bun run build -- -platform
   ios/simulator` builds the app for the simulator, which
   `xcrun simctl install booted build/ios-simulator/MixMusic.app` installs.
@@ -42,7 +48,10 @@ panes, the computer's layout and the phone's, in the same process. The
 runner's emulator draws with a software GPU, which at times crashes the
 emulator, or Android's system server, as MyGo makes its EGL surface anew
 on a new size: `android-check.sh` tells that apart from a failure of
-MixMusic's, and the job runs the check once more on a new emulator. Android's emulator then plays a song of the
+MixMusic's, and the job runs the check once more on a new emulator. The
+TV build opens on Android TV's emulator too (`tv-check.sh`, #1013): its
+home screen lists MixMusic, which knows it runs on a TV, and shows the
+computer's layout. Android's emulator then plays a song of the
 phone's own music, and `android-check.sh` checks
 the phone's media session (#888): it shows the song, playing, from a
 service in the foreground, with its notification, whose screenshot the
@@ -60,7 +69,10 @@ chip's code or one chip's, as Android names them:
 `mixmusic-<version>-android.apk`, of all three, for whoever doesn't know
 their phone's chip; `-arm64-v8a.apk`, which nearly every phone since 2017
 takes; `-armeabi-v7a.apk`, for 32-bit Arm; and `-x86_64.apk`, for
-Chromebooks and the emulator. release.yml's Android job builds them, and
+Chromebooks and the emulator. And four of the TV build, named the same
+way after `-android-tv` (#1013), from a job of their own. The TV's show on
+its home screen, which release.yml checks (`leanback-launchable-activity`),
+and the others don't. release.yml's Android job builds them, and
 signs each with MixMusic's upload key, the `ANDROID_KEYSTORE`
 secret (CONTRIBUTING.md). Every APK must be signed with that key: Android
 installs an update signed otherwise only once the user uninstalls the app,
@@ -74,7 +86,8 @@ build from source.
 A copy of the release's APK tells when a new version is out (#906): its
 kind is `android` (`kindOf`), and Settings › About and the update's offer
 give the new version's APK to download: the one of the ABI this copy
-runs as (`releaseFile`), or else the one of every ABI (`anyChipFile`).
+runs as (`releaseFile`), or else the one of every ABI (`anyChipFile`),
+the TV's for the TV build (`releaseKind`, `Options.TVApp`).
 The browser downloads it, and Android installs it over this copy, which
 the same key signs. MyGo's updater does nothing on phones, so nothing
 installs by itself. An iPhone's copy, built

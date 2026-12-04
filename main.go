@@ -95,6 +95,7 @@ func main() {
 		Interface:    Open,
 		Mini:         OpenMini,
 		MiniOnPhone:  miniScene,
+		TVApp:        tvBuild,
 		Notch:        OpenNotch,
 		BackupsDir:   portableBackups(portable),
 		Restored:     &restored,

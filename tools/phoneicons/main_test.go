@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"math"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -101,5 +102,50 @@ func TestIcons(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// TestBanner draws the TV's banner (#1013): 320 by 180, black, the rings at
+// the left and the name in white at the right, the two centred together.
+func TestBanner(t *testing.T) {
+	rings := image.NewNRGBA(image.Rect(0, 0, 40, 20))
+	for y := 0; y < 20; y++ {
+		for x := 0; x < 40; x++ {
+			rings.SetNRGBA(x, y, pink)
+		}
+	}
+	f, err := nameFont(filepath.Join("..", "..", "fonts", "robotoflex-bold.ttf"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := banner(rings, f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b.Bounds() != image.Rect(0, 0, bannerW, bannerH) {
+		t.Fatalf("the banner is %v", b.Bounds())
+	}
+	if c := b.NRGBAAt(0, 0); c != (color.NRGBA{0, 0, 0, 0xff}) {
+		t.Errorf("the banner's corner is %v", c)
+	}
+	var pinkX, whiteX []int
+	for y := 0; y < bannerH; y++ {
+		for x := 0; x < bannerW; x++ {
+			switch b.NRGBAAt(x, y) {
+			case pink:
+				pinkX = append(pinkX, x)
+			case color.NRGBA{0xff, 0xff, 0xff, 0xff}:
+				whiteX = append(whiteX, x)
+			}
+		}
+	}
+	if len(pinkX) == 0 || len(whiteX) == 0 {
+		t.Fatalf("the banner has %d pixels of the rings and %d of the name", len(pinkX), len(whiteX))
+	}
+	if slices.Max(pinkX) >= slices.Min(whiteX) {
+		t.Errorf("the rings end at %d, after the name starts at %d", slices.Max(pinkX), slices.Min(whiteX))
+	}
+	if left, right := slices.Min(pinkX), bannerW-1-slices.Max(whiteX); left < bannerMargin || right < bannerMargin || math.Abs(float64(left-right)) > 12 {
+		t.Errorf("the rings and the name aren't centred: %d at the left, %d at the right", left, right)
 	}
 }

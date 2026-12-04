@@ -297,6 +297,10 @@ MixMusic ምን እንደሚሠራ፣ በየመስኩ፣ በመተግበሪያ�
 [fzn0x.github.io/mixmusic/docs](https://fzn0x.github.io/mixmusic/docs/)
 ላይ፣ እዚያም ፍለጋ ማንኛውንም ያገኛል፣ እና እዚህ በ[`docs/`](docs) ውስጥ።
 
+Android TV ወይም Google TV ባለው ቲቪ ላይ `mixmusic-<version>-android-tv.apk` ይውሰዱ፣
+ወይም በተመሳሳይ መንገድ የሚሰየመውን የቲቪዎን ቺፕ ያነሰ APK፦ `-armeabi-v7a.apk` ለአብዛኞቹ የቲቪ ሳጥኖችና
+ዱላዎች። APK ን መተግበሪያዎችን በሚጭን ፋይል አስተዳዳሪ ይጫኑ፣ MixMusic በቲቪው መነሻ ማያ ላይ ይታያል።
+
 - **መጀመር፦** [መጀመር](docs/getting-started.md)፣
   [ባህሪያት](docs/features.md)፣ [መለያዎች](docs/accounts.md)፣
   [Spotify](docs/spotify.md)፣ [የችግር መፍትሔ](docs/troubleshooting.md)
@@ -339,6 +343,7 @@ MixMusic ምን እንደሚሠራ፣ በየመስኩ፣ በመተግበሪያ�
 | ማንኛውም Linux፣ በሳንድቦክስ (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | ማንኛውም Linux፣ በhome ፎልደርዎ ውስጥ | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest)፣ ከ`install.sh` ጋር |
 | Android 8 እና ከዚያ በኋላ፣ ስልኮችና ታብሌቶች | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest)፣ ወይም የመሣሪያዎ ቺፕ APK |
+| Android TV እና Google TV | [`mixmusic-<version>-android-tv.apk`](https://github.com/fzn0x/mixmusic/releases/latest)፣ ወይም የቲቪዎ ቺፕ APK |
 | iPhone እና iPad፣ iOS እና iPadOS 17 እና ከዚያ በኋላ | ገና ማውረጃ የለም፦ በMac ላይ በነጻ Apple ID [ይገንቡት](#ስልኮችና-ታብሌቶች) |
 
 `<arch>` ለx64 `amd64` ሲሆን ለArm `arm64` ነው። እያንዳንዱ ልቀት ውርዶችን

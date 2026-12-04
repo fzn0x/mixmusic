@@ -69,6 +69,10 @@ func main() {
 	} else {
 		defer logs.Close()
 	}
+	if tvBuild {
+		// The TV build (#1013), and whether Android says the device is a TV.
+		log.Printf("mixmusic: the TV build, on a TV: %v", television())
+	}
 	// The proxy of Windows' settings, followed from now on, and logged.
 	sysproxy.Install()
 	dataDir, err := mygo.App.Path(mygo.PathUserData)
@@ -95,6 +99,7 @@ func main() {
 		Interface:    Open,
 		Mini:         OpenMini,
 		MiniOnPhone:  miniScene,
+		TVApp:        tvBuild,
 		Notch:        OpenNotch,
 		BackupsDir:   portableBackups(portable),
 		Restored:     &restored,

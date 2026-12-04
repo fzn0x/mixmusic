@@ -1,0 +1,19 @@
+// Package phonetv is MixMusic on Android TV and Google TV (#1013), a native
+// module of MixMusic's own, in kotlin/, which only the TV build takes
+// (tv.go, the build tag tv): its manifest (kotlin/src/main) shows MixMusic
+// on the TV's home screen, with its banner, and asks for no touchscreen;
+// Screen tells whether the device is a TV.
+//
+// MyGo's native modules are experimental: a release of MyGo may change what
+// it generates here, phonetv_native.go and the files named .mygo., which
+// mygo build and mygo dev make again. AGENTS.md says how to change the module.
+package phonetv
+
+// Screen is the device's screen, as Android tells it.
+//
+//mygo:native
+type Screen interface {
+	// Television tells whether the device is a TV: Android's UI mode is
+	// UI_MODE_TYPE_TELEVISION.
+	Television() (bool, error)
+}

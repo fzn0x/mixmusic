@@ -162,7 +162,7 @@ func (a *App) lookForUpdate() time.Duration {
 		return updateEvery
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	r, err := latestRelease(ctx, http.DefaultClient, releasesAPI, installKind(), runtime.GOARCH, a.version())
+	r, err := latestRelease(ctx, http.DefaultClient, releasesAPI, a.releaseKind(), runtime.GOARCH, a.version())
 	cancel()
 	if err != nil {
 		log.Printf("mixmusic: looking for a new version: %v", err)
@@ -285,7 +285,7 @@ type Release struct {
 func (s *System) LatestRelease(ctx context.Context) (Release, error) {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	return latestRelease(ctx, http.DefaultClient, releasesAPI, installKind(), runtime.GOARCH, s.a.version())
+	return latestRelease(ctx, http.DefaultClient, releasesAPI, s.a.releaseKind(), runtime.GOARCH, s.a.version())
 }
 
 // installUpdate installs the newest version, telling progress, when not
@@ -331,7 +331,7 @@ func (a *App) installUpdate(ctx context.Context, progress func(done, total int64
 func (a *App) checkTagged(ctx context.Context, failed error) (*mygo.Update, error) {
 	log.Printf("mixmusic: checking for updates again, at the release's address: %v", failed)
 	apiCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
-	r, err := latestRelease(apiCtx, http.DefaultClient, releasesAPI, installKind(), runtime.GOARCH, a.version())
+	r, err := latestRelease(apiCtx, http.DefaultClient, releasesAPI, a.releaseKind(), runtime.GOARCH, a.version())
 	cancel()
 	if err != nil || r.manifest == "" {
 		return nil, failed
@@ -476,13 +476,25 @@ func releaseFile(kind, version, arch string) string {
 		return fmt.Sprintf("mixmusic-%s-linux-%s.AppImage", version, arch)
 	case "flatpak":
 		return fmt.Sprintf("mixmusic-%s-linux-%s.flatpak", version, arch)
-	case "android":
-		// The APK of the ABI this copy runs as, as Android names it (#1012).
+	case "android", "android-tv":
+		// The APK of the ABI this copy runs as, as Android names it (#1012),
+		// the TV's for the TV build (#1013).
 		if abi := androidABIs[arch]; abi != "" {
-			return fmt.Sprintf("mixmusic-%s-android-%s.apk", version, abi)
+			return fmt.Sprintf("mixmusic-%s-%s-%s.apk", version, kind, abi)
 		}
 	}
 	return ""
+}
+
+// releaseKind is the kind of copy whose files of a release replace this
+// one: the kind it was installed as, but on Android the TV build's for the
+// TV build (#1013), which updates from the TV APKs.
+func (a *App) releaseKind() string {
+	kind := installKind()
+	if kind == "android" && a.opts.TVApp {
+		return "android-tv"
+	}
+	return kind
 }
 
 // androidABIs are Android's names of the GOARCHes its APKs are built for.
@@ -490,10 +502,11 @@ var androidABIs = map[string]string{"arm64": "arm64-v8a", "arm": "armeabi-v7a", 
 
 // anyChipFile names the file of a release that replaces a copy installed
 // as kind on any architecture, when the release has none of its own: on
-// Android, the APK of every ABI (#1012). "" for the other kinds.
+// Android, the APK of every ABI (#1012), the TV's for the TV build (#1013).
+// "" for the other kinds.
 func anyChipFile(kind, version string) string {
-	if kind == "android" {
-		return fmt.Sprintf("mixmusic-%s-android.apk", version)
+	if kind == "android" || kind == "android-tv" {
+		return fmt.Sprintf("mixmusic-%s-%s.apk", version, kind)
 	}
 	return ""
 }

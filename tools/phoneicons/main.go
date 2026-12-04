@@ -6,7 +6,9 @@
 //     that launchers mask to a circle, a squircle or a rounded square, over
 //     the black of android.adaptiveIcon.background;
 //   - brand/launch.png, the logo iOS shows centred on black while
-//     MixMusic starts (ios.launchScreen.image).
+//     MixMusic starts (ios.launchScreen.image);
+//   - the TV's banner, which Android TV's home screen shows (#1013), the
+//     rings beside MixMusic's name, in internal/phonetv's resources.
 //
 // It takes the rings out of the tile by their colour: each pixel of the
 // tile is the pink over the black by some coverage, which its red and blue
@@ -28,6 +30,9 @@ import (
 	"path/filepath"
 
 	"golang.org/x/image/draw"
+	"golang.org/x/image/font"
+	"golang.org/x/image/font/opentype"
+	"golang.org/x/image/math/fixed"
 )
 
 // pink is the rings' colour, brand/mark.svg's fill.
@@ -53,6 +58,8 @@ var icons = []icon{
 
 func main() {
 	brand := flag.String("brand", "brand", "the folder of icon.png, where the icons go")
+	tv := flag.String("tv", "internal/phonetv/kotlin/src/main/res/drawable-xhdpi/mixmusic_tv_banner.png", "where the TV's banner goes")
+	fontFile := flag.String("font", "fonts/robotoflex-bold.ttf", "the font of the banner's name")
 	flag.Parse()
 	src, err := readPNG(filepath.Join(*brand, "icon.png"))
 	if err != nil {
@@ -67,6 +74,90 @@ func main() {
 			log.Fatal(err)
 		}
 	}
+	f, err := nameFont(*fontFile)
+	if err != nil {
+		log.Fatal(err)
+	}
+	b, err := banner(rings, f)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(*tv), 0o755); err != nil {
+		log.Fatal(err)
+	}
+	if err := writePNG(*tv, b); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// The TV's banner (#1013), which Android TV's home screen shows for
+// MixMusic: 320 by 180 pixels, its size for xhdpi, on the black of the
+// icon's tile, the rings at the left of MixMusic's name, in white, the two
+// centred together, within a margin all round.
+const (
+	bannerW, bannerH = 320, 180
+	bannerMargin     = 24
+	// The rings' height, and the name's size, by the rings' height: as
+	// large as the width between the margins holds.
+	bannerRingsH = 72
+	bannerName   = 0.6
+	bannerGap    = 0.2
+)
+
+// nameFont is the font of the banner's name, from a TrueType file.
+func nameFont(path string) (*opentype.Font, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	f, err := opentype.Parse(b)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return f, nil
+}
+
+// banner draws the TV's banner.
+func banner(rings *image.NRGBA, f *opentype.Font) (*image.NRGBA, error) {
+	rb := rings.Bounds()
+	aspect := float64(rb.Dx()) / float64(rb.Dy())
+	// The rings, the gap and the name grow alike with the rings' height:
+	// measured at one height, they scale to fit the width.
+	layout := func(h float64) (rw, gap, nameW int, face font.Face, err error) {
+		face, err = opentype.NewFace(f, &opentype.FaceOptions{Size: h * bannerName, DPI: 72, Hinting: font.HintingNone})
+		if err != nil {
+			return 0, 0, 0, nil, err
+		}
+		nameW = font.MeasureString(face, "MixMusic").Ceil()
+		return int(math.Round(h * aspect)), int(math.Round(h * bannerGap)), nameW, face, nil
+	}
+	h := float64(bannerRingsH)
+	rw, gap, nameW, face, err := layout(h)
+	if err != nil {
+		return nil, err
+	}
+	if room := bannerW - 2*bannerMargin; rw+gap+nameW > room {
+		h = math.Floor(h * float64(room) / float64(rw+gap+nameW))
+		if rw, gap, nameW, face, err = layout(h); err != nil {
+			return nil, err
+		}
+	}
+	out := image.NewNRGBA(image.Rect(0, 0, bannerW, bannerH))
+	draw.Draw(out, out.Bounds(), image.NewUniform(color.NRGBA{0, 0, 0, 0xff}), image.Point{}, draw.Src)
+	x := (bannerW - rw - gap - nameW) / 2
+	rh := int(h)
+	y := (bannerH - rh) / 2
+	draw.CatmullRom.Scale(out, image.Rect(x, y, x+rw, y+rh), rings, rb, draw.Over, nil)
+	// The name's capitals, centred on the rings' middle.
+	m := face.Metrics()
+	capH := m.CapHeight.Ceil()
+	if capH == 0 {
+		capH = m.Ascent.Ceil() * 7 / 10
+	}
+	d := &font.Drawer{Dst: out, Src: image.NewUniform(color.NRGBA{0xff, 0xff, 0xff, 0xff}), Face: face,
+		Dot: fixed.P(x+rw+gap, bannerH/2+capH/2)}
+	d.DrawString("MixMusic")
+	return out, nil
 }
 
 // ringsOf takes the rings out of the icon's black tile: the pink, each

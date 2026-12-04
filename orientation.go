@@ -12,6 +12,11 @@ package main
 // never turns to a way it leaves out. It asks as the window's size changes,
 // so a foldable opened turns again, and closed stays upright.
 //
+// A TV's screen turns as its system does, though its smaller side is a
+// phone's: a 1080p TV's is 540 DIPs. Held upright, Android shows MixMusic in
+// a box of a phone's shape across the TV, and the phone's layout in it
+// (#1013).
+//
 // The lyrics stage turns a phone every way while it shows (#916), for its
 // lines to run across the screen held on its side; closed, the phone is
 // upright again, which turns its screen back.
@@ -53,11 +58,11 @@ type orientationState struct {
 
 // turnScreen lets a phone's screen turn the ways its size takes
 // (orientationsOf), as the window of w by h first shows, each time its
-// size changes, and as the lyrics stage opens or closes. Computers'
-// screens turn as their systems do.
+// size changes, and as the lyrics stage opens or closes. Computers' and
+// TVs' screens turn as their systems do.
 func (s *shell) turnScreen(w, h float32) {
 	stage := s.stage.open
-	if !onPhone || s.orient.size == [2]float32{w, h} && s.orient.stage == stage {
+	if !onPhone || television() || s.orient.size == [2]float32{w, h} && s.orient.stage == stage {
 		return
 	}
 	sw, sh, ok := screenSize()

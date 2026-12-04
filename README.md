@@ -340,6 +340,7 @@ Download the file for your system from the
 | Any Linux, sandboxed (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Any Linux, in your home folder | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), with `install.sh` |
 | Android 8 and later, phones and tablets | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest), or the APK of your device's chip |
+| Android TV and Google TV | [`mixmusic-<version>-android-tv.apk`](https://github.com/fzn0x/mixmusic/releases/latest), or the APK of your TV's chip |
 | iPhone and iPad, iOS and iPadOS 17 and later | No download yet: [build it](#phones-and-tablets) on a Mac, with a free Apple ID |
 
 `<arch>` is `amd64` for x64 and `arm64` for Arm. Each release lists
@@ -373,6 +374,12 @@ installs over it: Settings
 › About says when one is out and offers its APK. iPhone and iPad have no
 download yet: you [build MixMusic](#phones-and-tablets) for your own
 device on a Mac.
+
+On a TV with Android TV or Google TV, take
+`mixmusic-<version>-android-tv.apk`, or the smaller APK of the TV's chip,
+named the same way: `-armeabi-v7a.apk` for most TV boxes and sticks.
+Install it with a file manager that installs apps, and MixMusic shows on
+the TV's home screen.
 
 [Getting started](docs/getting-started.md) walks through the install and
 the first launch on each system.

@@ -109,18 +109,45 @@ func TestReleaseFile(t *testing.T) {
 	if got := anyChipFile("deb", "0.3.0"); got != "" {
 		t.Errorf("anyChipFile(deb) = %q", got)
 	}
+	// The TV build's, the TV's (#1013).
+	if got, want := releaseFile("android-tv", "0.3.0", "arm"), "mixmusic-0.3.0-android-tv-armeabi-v7a.apk"; got != want {
+		t.Errorf("releaseFile(android-tv, arm) = %q, want %q", got, want)
+	}
+	if got, want := anyChipFile("android-tv", "0.3.0"), "mixmusic-0.3.0-android-tv.apk"; got != want {
+		t.Errorf("anyChipFile(android-tv) = %q, want %q", got, want)
+	}
 }
 
-// The release notes link each APK an update offers, by its name (#1012).
+// TestTVReleaseKind updates the TV build from the TV's APKs, and every
+// other copy as it was installed (#1013).
+func TestTVReleaseKind(t *testing.T) {
+	tv := &App{opts: Options{TVApp: true}}
+	want := installKind()
+	if want == "android" {
+		want = "android-tv"
+	}
+	if got := tv.releaseKind(); got != want {
+		t.Errorf("the TV build updates as %q, want %q", got, want)
+	}
+	if got := (&App{}).releaseKind(); got != installKind() {
+		t.Errorf("a copy updates as %q, installed as %q", got, installKind())
+	}
+}
+
+// The release notes link each APK an update offers, by its name (#1012),
+// the TV's too (#1013).
 func TestReleaseNotesLinkEachAPK(t *testing.T) {
 	b, err := os.ReadFile("../../.github/release-notes.md")
 	if err != nil {
 		t.Fatal(err)
 	}
 	notes := strings.NewReplacer("{repo}", "fzn0x/mixmusic", "{tag}", "v1.2.3", "{version}", "1.2.3").Replace(string(b))
-	files := []string{anyChipFile("android", "1.2.3")}
-	for arch := range androidABIs {
-		files = append(files, releaseFile("android", "1.2.3", arch))
+	var files []string
+	for _, kind := range []string{"android", "android-tv"} {
+		files = append(files, anyChipFile(kind, "1.2.3"))
+		for arch := range androidABIs {
+			files = append(files, releaseFile(kind, "1.2.3", arch))
+		}
 	}
 	for _, file := range files {
 		if !strings.Contains(notes, "(https://github.com/fzn0x/mixmusic/releases/download/v1.2.3/"+file+")") {

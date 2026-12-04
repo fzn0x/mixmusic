@@ -15,7 +15,20 @@ how MixMusic builds for them, and what its code does there.
   phones and tablets, `android/arm` one for 32-bit Arm, `android/amd64`
   one for the emulator, and `android` one of all three, each signed with
   the debug key, as `build/android/mixmusic-<version>.apk`. Android knows
-  the app as `app.mixmusic` (`android.identifier`).
+  the app as `app.mixmusic` (`android.identifier`). `GOFLAGS=-tags=tv`
+  builds the TV's (#1013): `tv.go` takes in `internal/phonetv`, a native
+  module whose manifest puts MixMusic on Android TV's home screen (the
+  leanback launcher's category), with its banner, which `tools/phoneicons`
+  draws, and asks for no touchscreen. `phonetv.Screen` tells whether the
+  device is a TV (`UI_MODE_TYPE_TELEVISION`), which the log's start says.
+  A TV's screen is 960 by 540 DIPs, which shows the computer's layout,
+  and turns as the TV's system does, not held upright as a phone's.
+  CI's Android job builds the TV's too, and checks that a TV's home screen
+  lists it (`leanback-launchable-activity`). No emulator opens it: on
+  Android TV's, whose one software renderer on the runner draws for
+  every app, Android's first draw of MixMusic's window waited behind
+  MixMusic's own drawing for more than 5 seconds, and a TV, unlike a
+  phone, kills an app that leaves its input waiting that long.
 - **iPhone and iPad**: a Mac with Xcode. `bun run build -- -platform
   ios/simulator` builds the app for the simulator, which
   `xcrun simctl install booted build/ios-simulator/MixMusic.app` installs.
@@ -60,7 +73,10 @@ chip's code or one chip's, as Android names them:
 `mixmusic-<version>-android.apk`, of all three, for whoever doesn't know
 their phone's chip; `-arm64-v8a.apk`, which nearly every phone since 2017
 takes; `-armeabi-v7a.apk`, for 32-bit Arm; and `-x86_64.apk`, for
-Chromebooks and the emulator. release.yml's Android job builds them, and
+Chromebooks and the emulator. And four of the TV build, named the same
+way after `-android-tv` (#1013), from a job of their own. The TV's show on
+its home screen, which release.yml checks (`leanback-launchable-activity`),
+and the others don't. release.yml's Android job builds them, and
 signs each with MixMusic's upload key, the `ANDROID_KEYSTORE`
 secret (CONTRIBUTING.md). Every APK must be signed with that key: Android
 installs an update signed otherwise only once the user uninstalls the app,
@@ -74,7 +90,8 @@ build from source.
 A copy of the release's APK tells when a new version is out (#906): its
 kind is `android` (`kindOf`), and Settings › About and the update's offer
 give the new version's APK to download: the one of the ABI this copy
-runs as (`releaseFile`), or else the one of every ABI (`anyChipFile`).
+runs as (`releaseFile`), or else the one of every ABI (`anyChipFile`),
+the TV's for the TV build (`releaseKind`, `Options.TVApp`).
 The browser downloads it, and Android installs it over this copy, which
 the same key signs. MyGo's updater does nothing on phones, so nothing
 installs by itself. An iPhone's copy, built
@@ -429,7 +446,9 @@ phone's, as every iPhone and Android phone, and a foldable closed. The main
 window asks MyGo's `SetOrientations` for portrait there, on Android and on
 iPhones alike, as its size first shows and again as it changes, so a
 foldable opened turns, and closed stays upright again. A tablet's screen is
-left to the system. iPhones' Info.plist keeps both ways (`ios.orientations`),
+left to the system, and so is a TV's (#1013), though its smaller side is a
+phone's, 540 DIPs: held upright, Android would show MixMusic in a box of a
+phone's shape across the TV. iPhones' Info.plist keeps both ways (`ios.orientations`),
 as iOS never turns to a way it leaves out, for the lyrics stage on its side
 (#916): while the stage shows, a phone may turn every way, for its lines
 to run across the screen held on its side, and the window asks again as

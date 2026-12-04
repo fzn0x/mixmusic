@@ -296,6 +296,11 @@ Settings › Playback › Spotify tracks में चुनें।
 [fzn0x.github.io/mixmusic/docs](https://fzn0x.github.io/mixmusic/docs/) पर भी,
 जहाँ सर्च किसी भी गाइड को ढूँढ देता है, और यहाँ [`docs/`](docs) में भी।
 
+Android TV या Google TV वाले टीवी पर `mixmusic-<version>-android-tv.apk` लें,
+या टीवी की चिप का छोटा APK, जिसका नाम उसी तरह रखा जाता है: ज़्यादातर टीवी
+बॉक्स और स्टिक के लिए `-armeabi-v7a.apk`। इसे ऐसे फ़ाइल मैनेजर से इंस्टॉल करें
+जो ऐप इंस्टॉल कर सके, और MixMusic टीवी की होम स्क्रीन पर दिखेगा।
+
 - **शुरुआत:** [Getting started](docs/getting-started.md),
   [Features](docs/features.md), [Accounts](docs/accounts.md),
   [Spotify](docs/spotify.md), [Troubleshooting](docs/troubleshooting.md)
@@ -338,6 +343,7 @@ Settings › Playback › Spotify tracks में चुनें।
 | कोई भी Linux, सैंडबॉक्स में (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | कोई भी Linux, आपके होम फ़ोल्डर में | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), `install.sh` के साथ |
 | Android 8 और उसके बाद, फ़ोन और टैबलेट | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest), या आपके डिवाइस की चिप का APK |
+| Android TV और Google TV | [`mixmusic-<version>-android-tv.apk`](https://github.com/fzn0x/mixmusic/releases/latest), या आपके टीवी की चिप का APK |
 | iPhone और iPad, iOS और iPadOS 17 और उसके बाद | अभी कोई डाउनलोड नहीं: Mac पर, मुफ़्त Apple ID के साथ, [इसे बनाएँ](#फ़ोन-और-टैबलेट) |
 
 `<arch>` x64 के लिए `amd64` और Arm के लिए `arm64` है। हर रिलीज़ में

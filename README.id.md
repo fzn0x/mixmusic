@@ -318,6 +318,12 @@ Panduannya ada di situs web, di
 tempat pencarian bisa menemukan panduan mana pun, dan di
 [`docs/`](docs) di sini.
 
+Di TV dengan Android TV atau Google TV, ambil
+`mixmusic-<version>-android-tv.apk`, atau APK yang lebih kecil untuk chip
+TV-nya, dengan penamaan yang sama: `-armeabi-v7a.apk` untuk sebagian besar
+boks dan stik TV. Pasang dengan pengelola berkas yang bisa memasang aplikasi,
+dan MixMusic muncul di layar utama TV.
+
 - **Memulai:** [Memulai](docs/getting-started.md),
   [Fitur](docs/features.md), [Akun](docs/accounts.md),
   [Spotify](docs/spotify.md), [Pemecahan masalah](docs/troubleshooting.md)
@@ -360,6 +366,7 @@ Unduh file untuk sistem Anda dari
 | Linux apa saja, dalam sandbox (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Linux apa saja, di folder home Anda | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), beserta `install.sh` |
 | Android 8 dan yang lebih baru, ponsel dan tablet | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest), atau APK untuk chip perangkat Anda |
+| Android TV dan Google TV | [`mixmusic-<version>-android-tv.apk`](https://github.com/fzn0x/mixmusic/releases/latest), atau APK untuk chip TV Anda |
 | iPhone dan iPad, iOS dan iPadOS 17 dan yang lebih baru | Belum ada unduhan: [bangun sendiri](#ponsel-dan-tablet) di Mac, dengan Apple ID gratis |
 
 `<arch>` adalah `amd64` untuk x64 dan `arm64` untuk Arm. Setiap rilis

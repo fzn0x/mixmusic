@@ -94,8 +94,11 @@ waitstate() {
 # again by its width, in the same process, as MyGo's manifest keeps the
 # activity through these changes. At a density of 160, a pixel is a dp:
 # 800 wide shows two panes, 1280 the computer's layout and 480 the phone's,
-# and 1280 at 240 is 853 dp wide, two panes again. Then a second display,
-# as a tablet's connected one.
+# and 1200 by 1920 at 240 is 800 by 1280 dp, two panes again. Its smaller
+# side is a tablet's: one under 600 dp is a phone's, which MixMusic holds
+# upright (#895), so 1280 by 800 at 240, 853 by 533 dp, turned upright or
+# not as Android took it, and showed two panes or the phone's layout.
+# Then a second display, as a tablet's connected one.
 layout() {
 	local snap
 	snap=$(mygo-automation snapshot 2>&1)
@@ -112,7 +115,7 @@ layout() {
 pid=$(adb shell pidof "$pkg" | tr -d '\r')
 if mygo-automation open --socket tcp:localhost:9000; then
 	adb shell wm density 160
-	for step in "800x1280 160 two-panes" "1280x800 160 computer" "480x800 160 phone" "1280x800 240 two-panes"; do
+	for step in "800x1280 160 two-panes" "1280x800 160 computer" "480x800 160 phone" "1200x1920 240 two-panes"; do
 		read -r size density want <<<"$step"
 		adb shell wm size "$size"
 		adb shell wm density "$density"

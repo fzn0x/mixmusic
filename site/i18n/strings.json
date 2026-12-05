@@ -285,9 +285,9 @@
     "where": "#top div @aria-label"
   },
   {
-    "text": "Up next",
+    "text": "A working copy of MixMusic on an Android phone, in the same look",
     "kind": "text",
-    "where": "#top ol @aria-label"
+    "where": "#top div @aria-label"
   },
   {
     "text": "A working copy of MixMusic's player in its default look: the Blend layout, the Mix theme, and an accent that follows the cover playing. \u003cspan class=\"note-full\"\u003ePlay, skip, seek, like or dislike, change the speed, search, or open the mini player.\u003c/span\u003e\u003cspan class=\"note-mini\"\u003ePlay, skip, or pick a song from up next.\u003c/span\u003e Music: “Local Forecast - Elevator”, “Carefree”, “Wallpaper”, “Inspired”, “Fluffing a Duck” and “Monkeys Spinning Monkeys” by Kevin MacLeod (\u003ca href=\"https://incompetech.com/\"\u003eincompetech.com\u003c/a\u003e), licensed under \u003ca href=\"https://creativecommons.org/licenses/by/4.0/\"\u003eCC BY 4.0\u003c/a\u003e, converted to AAC for this page. The covers are made for this page. In the app, every track carries the mark of the service it plays from; these songs play from this site, so they have none.",

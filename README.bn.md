@@ -296,7 +296,9 @@ MixMusic কী কী করে, এলাকা ধরে ধরে, আর �
 Android TV বা Google TV-এর টিভিতে `mixmusic-<version>-android-tv.apk` নিন,
 অথবা টিভির চিপের ছোট APK, একই নামের ধরনে: বেশিরভাগ টিভি বক্স ও স্টিকের জন্য
 `-armeabi-v7a.apk`। অ্যাপ ইনস্টল করতে পারে এমন একটি ফাইল ম্যানেজার দিয়ে এটি
-ইনস্টল করুন, তাহলে MixMusic টিভির হোম স্ক্রিনে দেখা যাবে।
+ইনস্টল করুন, তাহলে MixMusic টিভির হোম স্ক্রিনে দেখা যাবে। রিমোটের তীর
+বোতামগুলো MixMusic-এর মধ্যে সরে, আর রিমোটের OK সেগুলো যেখানে পৌঁছায় সেটি
+চাপে।
 
 - **শুরু করা:** [Getting started](docs/getting-started.md),
   [Features](docs/features.md), [Accounts](docs/accounts.md),

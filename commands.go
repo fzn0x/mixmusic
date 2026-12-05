@@ -343,7 +343,7 @@ func (s *shell) runShortcuts(c *ui.Context) {
 	for _, cmd := range s.commands() {
 		for _, keys := range s.shortcutsOf(cmd) {
 			mods, key, ok := parseShortcut(keys)
-			if !ok {
+			if !ok || remoteArrow(mods, key) {
 				continue
 			}
 			if c.Shortcut(mods, key) {

@@ -299,7 +299,8 @@ MixMusic ምን እንደሚሠራ፣ በየመስኩ፣ በመተግበሪያ�
 
 Android TV ወይም Google TV ባለው ቲቪ ላይ `mixmusic-<version>-android-tv.apk` ይውሰዱ፣
 ወይም በተመሳሳይ መንገድ የሚሰየመውን የቲቪዎን ቺፕ ያነሰ APK፦ `-armeabi-v7a.apk` ለአብዛኞቹ የቲቪ ሳጥኖችና
-ዱላዎች። APK ን መተግበሪያዎችን በሚጭን ፋይል አስተዳዳሪ ይጫኑ፣ MixMusic በቲቪው መነሻ ማያ ላይ ይታያል።
+ዱላዎች። APK ን መተግበሪያዎችን በሚጭን ፋይል አስተዳዳሪ ይጫኑ፣ MixMusic በቲቪው መነሻ ማያ ላይ ይታያል። የርቀት
+መቆጣጠሪያው ቀስቶች በMixMusic ውስጥ ይንቀሳቀሳሉ፣ OK ደግሞ የደረሱበትን ይጫናል።
 
 - **መጀመር፦** [መጀመር](docs/getting-started.md)፣
   [ባህሪያት](docs/features.md)፣ [መለያዎች](docs/accounts.md)፣

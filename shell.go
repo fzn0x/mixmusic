@@ -37,6 +37,7 @@ func (s *shell) view(c *ui.Context) {
 	s.toasts(c)
 	s.fileToast(c)
 	s.runShortcuts(c)
+	s.remoteKeys(c)
 	s.zoomInKey()
 	s.followOnTop()
 	k := &s.lk

@@ -1,7 +1,7 @@
 # Getting started
 <!-- docs: group=start order=10 -->
 
-MixMusic is a free desktop player for Spotify and YouTube Music on macOS, Windows and Linux. This page installs it and shows you around.
+MixMusic is a free music player for Spotify and YouTube Music on macOS, Windows, Linux, Android, iPhone and iPad. This page installs it and shows you around.
 
 MixMusic puts both services in one window: one search looks through YouTube Music and Spotify at once, one queue plays tracks of either, and your liked songs and mixes hold tracks of both. YouTube Music plays as soon as you open it, with no account. Spotify, and your own YouTube Music library, are there once you sign in. MixMusic has no account, server, analytics or telemetry of its own, and it is open source, under the MIT license or the GPL 3.0.
 

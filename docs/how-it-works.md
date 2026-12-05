@@ -1,7 +1,7 @@
 # How MixMusic works
 <!-- docs: group=inside order=10 -->
 
-MixMusic is a native desktop player for YouTube Music and Spotify, written in Go. Here is how its engine, streams, Spotify, services and updates fit together.
+MixMusic is a native music player for YouTube Music and Spotify, written in Go. Here is how its engine, streams, Spotify, services and updates fit together.
 
 This page is the big picture for people who use MixMusic and want to know
 what happens behind a click. The pages after it go deeper: the

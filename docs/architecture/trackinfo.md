@@ -25,7 +25,9 @@ MixMusic's files, the resolver and the engine hold.
   follows it, from its download (`Snapshot.VideoFile`), else the offline
   cache's copy (`Cache.Find`), else the stream the resolver holds of it
   (`Resolver.Known`, `Resolver.KnownSurround` while it plays its 5.1
-  surround audio), which it doesn't find when it holds none. The book of
+  surround audio), which it doesn't find when it holds none. A track that
+  started with the stream found signed out (#955) plays that from
+  YouTube to its end, which it tells (`Resolver.KnownSignedOut`). The book of
   loudness tells how loud YouTube measured it. Of the track that plays in
   the engine, while the engine's active deck plays its URL, or its 5.1
   surround audio's, what the engine tells takes the place of the rest.

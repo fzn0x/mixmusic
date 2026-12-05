@@ -184,7 +184,13 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 	if offline {
 		return PlaybackSource{}, player.ErrOffline
 	}
-	s, err := p.a.resolveStream(ctx, videoID)
+	var s stream.Stream
+	signedOut := false
+	if player.PlaysNow(ctx) {
+		s, signedOut, err = p.a.resolveFirst(ctx, videoID)
+	} else {
+		s, err = p.a.resolveStream(ctx, videoID)
+	}
 	if err != nil {
 		return PlaybackSource{}, err
 	}
@@ -192,7 +198,14 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 	if s.Live {
 		return liveSource(src, videoID), nil
 	}
-	if s.Surround != nil {
+	switch {
+	case signedOut:
+		// It starts with the stream found signed out, which plays to its
+		// end from a path of its own: the one found as the account, as it
+		// is found on, is the next play's, in 5.1 when YouTube has some
+		// (#955).
+		src.URL = signedOutURL(videoID)
+	case s.Surround != nil:
 		src.SurroundURL = surroundURL
 	}
 	if s.Measured {
@@ -257,6 +270,12 @@ func (p *Player) ForgetMatch(trackID string) error {
 // streamURL is the address of a video's audio, which the engine opens.
 func streamURL(videoID string) string {
 	return schemeURL(streamScheme) + strings.TrimPrefix(stream.Path(videoID), "/")
+}
+
+// signedOutURL is streamURL of the stream found signed out that a track
+// started with (stream.SignedOutPath).
+func signedOutURL(videoID string) string {
+	return schemeURL(streamScheme) + strings.TrimPrefix(stream.SignedOutPath(videoID), "/")
 }
 
 // Report tells the app what the player plays, for the tray, the main

@@ -18,9 +18,22 @@ import (
 // higher bitrate, Opus of format 774 and AAC-LC of format 141, only to a
 // request made as a Premium account. yt-dlp asks as one with the cookies
 // of its session (--cookies), with the clients it picks for a signed-in
-// session, and YouTube Music's own web client too for a music.youtube.com
-// address. Those need a challenge solved, which takes a JavaScript
-// runtime.
+// session, but those accountArgs leaves out, and YouTube Music's own web
+// client too for a music.youtube.com address. Those need a challenge
+// solved, which takes a JavaScript runtime.
+
+// accountArgs are the extractor arguments of yt-dlp's run as the
+// account. Of the clients yt-dlp 2026.11.23 asks for a Premium account,
+// web_creator, tv_samsung and web, and web_music for a music.youtube.com
+// address, it leaves out web_creator and web, YouTube's own web clients,
+// whose audio is the same as tv_samsung's: web_music, YouTube Music's,
+// serves Premium's formats, and tv_samsung, which needs no PO token, an
+// account without Premium. Of those yt-dlp asks for one without, web
+// goes too. It skips the HLS and DASH manifests, which take a request
+// each and hold no stream it takes but a live one's, which the account
+// doesn't take (takenAsAccount). Each client and manifest left out is a
+// request less, of the several seconds the run takes (#955).
+const accountArgs = "youtube:player_client=default,-web_creator,-web;skip=hls,dash"
 
 // SessionFilePrefix begins the names of the files that hand the session of
 // the user's YouTube Music account to yt-dlp, one a run: the app removes
@@ -52,6 +65,7 @@ func (r *Resolver) SetAsAccount(on bool) {
 	if r.asAccount != on {
 		r.asAccount = on
 		r.calls = map[string]*resolution{}
+		r.startedSignedOut = nil
 		r.refusedAsAccount = nil
 	}
 }
@@ -294,7 +308,7 @@ func (r *Resolver) ytdlpAsAccount(ctx context.Context, videoID string, quality Q
 		return Stream{}, err
 	}
 	defer os.Remove(file)
-	args := []string{"-J", "--no-playlist", "-f", formats[quality], "--cookies", file}
+	args := []string{"-J", "--no-playlist", "-f", formats[quality], "--cookies", file, "--extractor-args", accountArgs}
 	if r.Tools != nil {
 		args = append(args, r.Tools.YTDLPArgs(r.CacheDir)...)
 	}

@@ -106,8 +106,8 @@ func accountResolver(t *testing.T, y *accountYTDLP) *Resolver {
 }
 
 // TestAccountStreamAsksWithTheSession has yt-dlp find the stream as the
-// account: the full way, with the JavaScript runtime and its default
-// clients, and the session in a file of the Netscape format, readable by
+// account: the full way, with the JavaScript runtime and the clients
+// accountArgs keeps, and the session in a file of the Netscape format, readable by
 // the user alone and gone once yt-dlp ran. The stream is Premium's Opus
 // of format 774, marked as found as the account, and the log tells how it
 // went, never the session.
@@ -136,7 +136,7 @@ func TestAccountStreamAsksWithTheSession(t *testing.T) {
 	}
 	args := runs[0]
 	if i := slices.Index(args, "-f"); i < 0 || args[i+1] != formats[QualityBest] || !slices.Contains(args, "-J") ||
-		!slices.Contains(args, "--js-runtimes") || slices.Contains(args, "--extractor-args") {
+		!slices.Contains(args, "--js-runtimes") || !slices.Contains(args, accountArgs) {
 		t.Errorf("the run as the account: %q", args)
 	}
 	if n := len(args); n < 2 || args[n-2] != "--" || args[n-1] != "https://music.youtube.com/watch?v="+songID {

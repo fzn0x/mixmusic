@@ -240,6 +240,9 @@ type Resolver struct {
 	// surrounds are the 5.1 surround audio yt-dlp found of videos whose
 	// stream YouTube's player API gave.
 	surrounds map[string]*resolution
+	// startedSignedOut are the streams found signed out that tracks started
+	// with while the account's were found (ResolveFirst, first.go).
+	startedSignedOut map[string]*resolution
 	// surround is set while 5.1 surround is on (SetSurround).
 	surround bool
 }
@@ -283,6 +286,7 @@ func (r *Resolver) SetQuality(q Quality) {
 	if r.quality != q {
 		r.quality = q
 		r.calls = map[string]*resolution{}
+		r.startedSignedOut = nil
 	}
 }
 
@@ -362,6 +366,16 @@ func (r *Resolver) share(ctx context.Context, videoID string, surround bool,
 	if surround {
 		calls = r.surrounds
 	}
+	res := r.begin(calls, videoID, find)
+	r.mu.Unlock()
+	return r.wait(ctx, res)
+}
+
+// begin returns the resolution of a video in calls: the one that runs, or
+// that holds a stream not about to expire, else a new one, which find
+// runs. It runs under the resolver's mutex.
+func (r *Resolver) begin(calls map[string]*resolution, videoID string,
+	find func(ctx context.Context, videoID string, quality Quality) (Stream, error)) *resolution {
 	res := calls[videoID]
 	if res != nil {
 		select {
@@ -369,7 +383,7 @@ func (r *Resolver) share(ctx context.Context, videoID string, surround bool,
 			if !res.fresh() {
 				res = nil // failed or about to expire: resolve again
 			}
-		default: // running: wait for it below
+		default: // running: the caller waits for it
 		}
 	}
 	if res == nil {
@@ -391,8 +405,12 @@ func (r *Resolver) share(ctx context.Context, videoID string, surround bool,
 			}
 		}()
 	}
-	r.mu.Unlock()
+	return res
+}
 
+// wait returns what a resolution found once it ends, or why ctx ended
+// first.
+func (r *Resolver) wait(ctx context.Context, res *resolution) (Stream, error) {
 	select {
 	case <-res.done:
 		return r.result(res)

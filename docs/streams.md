@@ -113,8 +113,18 @@ does, and what it risks.
   yt-dlp's own apps for a signed-in session, which it picks itself: for a
   Premium account, apps that need no proof-of-origin token for their
   streams, and YouTube Music's own web app too for a music.youtube.com
-  address. yt-dlp asks as an account only with your session's LOGIN_INFO
-  and SAPISID cookies; the log says when they're missing.
+  address. MixMusic leaves out YouTube's own web apps, whose audio is
+  the same as the TV app's, and the HLS and DASH manifests, each a
+  request less: YouTube Music's web app serves Premium's audio. yt-dlp
+  asks as an account only with your session's LOGIN_INFO and SAPISID
+  cookies; the log says when they're missing.
+- **A track you play starts at once.** yt-dlp takes a few seconds for
+  it, so the signed-out ways look for the track beside it, and the
+  track starts with whichever finds its audio first. Audio found signed
+  out plays to the track's end, and the log says so; the audio found as
+  your account, which comes on, is the track's next play, in 5.1 too
+  when YouTube has some. The tracks after it in the queue are found
+  while the one before plays, so they start as your account.
 - **What it picks.** The same formats as signed out, best first: Opus of
   the most bits, so 774 when YouTube lists it, else AAC-LC, so 141 before
   140.

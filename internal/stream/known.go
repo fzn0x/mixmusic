@@ -29,6 +29,12 @@ func (r *Resolver) known(videoID string, surround bool) (Stream, bool) {
 	}
 	res := calls[videoID]
 	r.mu.Unlock()
+	return r.knownOf(res)
+}
+
+// knownOf returns the stream of a resolution, nil for none, when it ended
+// with one that isn't about to expire.
+func (r *Resolver) knownOf(res *resolution) (Stream, bool) {
 	if res == nil {
 		return Stream{}, false
 	}

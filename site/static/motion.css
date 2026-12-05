@@ -33,6 +33,9 @@
   .btn:active,
   .a-btn:active,
   .a-round:active,
+  .p-tile:hover img,
+  .p-tile:active img,
+  .p-tabs button:active .p-tab-icon,
   .link:hover .icon {
     transform: none !important;
   }

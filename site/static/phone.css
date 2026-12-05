@@ -8,14 +8,19 @@
  * lyrics and up next. It plays what the laptop plays (app.js).
  *
  * The phone is drawn at 384 by 804: a screen of 360 by 780, a phone's
- * DIPs, in a bezel of 12. The script scales it with --pfit, to 22% of the
- * hero's width beside the laptop, and to the column's width where the
- * column is too narrow for the laptop, where the phone stands alone.
+ * DIPs, in a bezel of 12. The script scales it with --pfit: to 22% of the
+ * hero's width in front of the laptop, where the hero is 980 or wider,
+ * and to the column's width where the column is too narrow for the
+ * laptop, 700 or narrower, where the phone stands alone. In between, the
+ * laptop stands alone, as a phone small enough to fit beside it would
+ * have controls too small and too close together for a finger (axe's
+ * target-size, which the site's check runs).
  */
 
-/* Beside the laptop: a point on the line the base stands on, a little
-   nearer, which the phone's foot stands at. */
+/* In front of the laptop: a point on the line the base stands on, a
+   little nearer, which the phone's foot stands at. */
 .demo-wrap .phone-stand {
+  display: none;
   position: absolute;
   z-index: 1;
   left: 0;
@@ -23,7 +28,9 @@
   width: 0;
   height: 0;
 }
-.demo-wrap[data-view="mini"] .phone-stand { display: none; }
+@container (min-width: 980px) {
+  .demo-wrap:not([data-view="mini"]) .phone-stand { display: block; }
+}
 
 /* The phone: a black bezel with a thin rim, rounder than the screen it
    holds, the side buttons on its right, and its soft shadow on the table. */

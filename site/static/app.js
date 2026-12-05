@@ -810,8 +810,8 @@
     // The window is drawn at the app's 1280x820 and scaled to its frame,
     // the laptop's screen; it lies down flat as it scrolls up to the
     // middle. The phone is drawn at 384x804 and scaled to 22% of the
-    // column beside the laptop (phone.css), or to the column where it
-    // stands alone.
+    // column in front of the laptop, from 980 wide, or to the column where
+    // it stands alone, up to 700 wide (phone.css).
     const frameEl = $("[data-app-frame]", wrap);
     const mini = $("[data-mini]", wrap);
     function fit() {

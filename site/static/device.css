@@ -7,9 +7,10 @@
  * theme: the screen is dark in either, as the app is, and the base takes
  * the theme's metal.
  *
- * The laptop stands at the right, and a phone in front of it at its lower
- * left (phone.css). Narrow screens have no laptop: they see the phone
- * alone, and the screenshot without script as it is.
+ * Where the hero has room, the laptop stands at the right, and a phone in
+ * front of it at its lower left (phone.css). Narrow screens have no
+ * laptop: they see the phone alone, and the screenshot without script as
+ * it is.
  */
 
 :root {
@@ -46,16 +47,23 @@
   --lap-shadow-near: rgba(66, 38, 46, 0.34);
 }
 
-/* The laptop's width, the hero's less the room of the phone in front of
-   it, and how much nearer the phone stands, its foot under the base's.
-   The mini player, alone, takes the whole width. */
-.demo-wrap {
-  --lap: 88cqw;
-  --drop: clamp(12px, 2.4cqw, 30px);
-}
-.demo-wrap[data-view="mini"] {
+/* The laptop's width, and how much nearer the phone stands, its foot
+   under the base's. The laptop takes the whole width, unless the phone
+   stands in front of it (phone.css): then the hero's less the phone's
+   room. */
+.demo-wrap .app-frame,
+.demo-wrap::after,
+.demo-wrap .phone-stand {
   --lap: 100cqw;
   --drop: 0px;
+}
+@container (min-width: 980px) {
+  .demo-wrap:not([data-view="mini"]) .app-frame,
+  .demo-wrap:not([data-view="mini"])::after,
+  .demo-wrap:not([data-view="mini"]) .phone-stand {
+    --lap: 88cqw;
+    --drop: clamp(12px, 2.4cqw, 30px);
+  }
 }
 
 /* The measures of the laptop, which follow the width it has. The live

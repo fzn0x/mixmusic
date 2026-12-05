@@ -8,7 +8,7 @@
 
 <p align="center"><strong>YouTube Music ও Spotify-র জন্য একটি প্লেয়ার।</strong></p>
 
-<p align="center">macOS, Windows ও Linux-এর জন্য YouTube Music ও Spotify ক্লায়েন্ট। YouTube Music চলে কোনো অ্যাকাউন্ট ছাড়াই। একটি সার্চ, একটি কিউ, মিশ্র প্লেলিস্ট, সিঙ্ক করা লিরিক্স, পডকাস্ট, আপনার নিজের গানের ফাইল, কাস্টিং, থিম ও প্লাগইন।</p>
+<p align="center">macOS, Windows, Linux, Android, iPhone ও iPad-এর জন্য YouTube Music ও Spotify ক্লায়েন্ট। YouTube Music চলে কোনো অ্যাকাউন্ট ছাড়াই। একটি সার্চ, একটি কিউ, মিশ্র প্লেলিস্ট, সিঙ্ক করা লিরিক্স, পডকাস্ট, আপনার নিজের গানের ফাইল, কাস্টিং, থিম ও প্লাগইন।</p>
 
 <p align="center"><sub>এটি <a href="README.md">ইংরেজি README</a>-এর অনুবাদ। দুটির মধ্যে পার্থক্য থাকলে ইংরেজি সংস্করণটিই সর্বশেষ ও সঠিক।</sub></p>
 
@@ -20,7 +20,7 @@
   <a href="https://pkg.go.dev/github.com/fzn0x/mixmusic"><img src="https://pkg.go.dev/badge/github.com/fzn0x/mixmusic.svg" alt="Go Reference" /></a>
   <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/fzn0x/mixmusic" alt="Go সংস্করণ" /></a>
   <a href="https://awesomemygo.dev/apps/mixmusic"><img src="https://awesomemygo.dev/badge.svg" height="20" alt="Awesome MyGo-তে তালিকাভুক্ত" /></a>
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey" alt="macOS, Windows ও Linux" />
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-lightgrey" alt="macOS, Windows, Linux, Android, iPhone ও iPad" />
   <a href="#লাইসেন্স"><img src="https://img.shields.io/badge/license-MIT%20or%20GPL--3.0-blue" alt="MIT বা GPL-3.0" /></a>
 </p>
 
@@ -469,10 +469,15 @@ Flatpak-এ লগইনের সময় চালু হওয়া আপ�
   সাইন ইন করেছেন তার সেশন ইমপোর্ট করুন (MixMusic সেটি তার yt-dlp দিয়ে
   পড়ে, এবং কেবল YouTube-এর কুকি রাখে); অথবা সাইন ইন করা music.youtube.com
   ট্যাবের Cookie হেডার পেস্ট করুন।
-- **Spotify:** Spotify একটি অ্যাপকে সর্বোচ্চ পাঁচজন ব্যবহারকারীকে সেবা দিতে
-  দেয়, তা-ও কেবল যতক্ষণ এর মালিকের Premium আছে, তাই আপনি নিজের একটি
-  Spotify অ্যাপ দিয়ে সাইন ইন করেন। এতে দুই মিনিট লাগে:
-  [docs/spotify.md](docs/spotify.md) আপনাকে ধাপে ধাপে দেখিয়ে দেয়।
+- **Spotify:** Settings › Accounts (সেটিংস › অ্যাকাউন্ট)-এ ওয়েব সেশন (`sp_dc`)
+  বেছে নিন, এবং যে উইন্ডো খোলে সেখানে Spotify-তে সাইন ইন করুন, অথবা
+  MixMusic-এর খোলা ব্রাউজারে, যাতে তার নিজের একটি নতুন প্রোফাইল থাকে, অথবা
+  `sp_dc` কুকি ইমপোর্ট বা পেস্ট করে। এতে ডেভেলপার অ্যাপ বা Premium লাগে না,
+  আর Spotify-র গান YouTube Music-এ থাকা তার রেকর্ডিং থেকে বাজে। Spotify-র
+  নিজস্ব অডিও বাজাতে তার বদলে নিজের একটি Spotify অ্যাপ দিয়ে সাইন ইন করুন,
+  যাকে Spotify সর্বোচ্চ পাঁচজন ব্যবহারকারীকে সেবা দিতে দেয়, তা-ও কেবল যতক্ষণ
+  এর মালিকের Premium আছে।
+  [docs/spotify.md](docs/spotify.md) আপনাকে দুটি উপায়ই ধাপে ধাপে দেখিয়ে দেয়।
 - **Last.fm:** [last.fm/api/account/create](https://www.last.fm/api/account/create)-এ
   একটি API অ্যাকাউন্ট তৈরি করুন (যেকোনো নাম, কোনো callback URL নয়), এর API
   key ও shared secret Settings › Accounts (সেটিংস › অ্যাকাউন্ট)-এ পেস্ট করুন,

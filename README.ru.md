@@ -8,7 +8,7 @@
 
 <p align="center"><strong>Один плеер для YouTube Music и Spotify.</strong></p>
 
-<p align="center">Клиент YouTube Music и Spotify для macOS, Windows и Linux. YouTube Music работает без учётной записи. Один поиск, одна очередь, смешанные плейлисты, синхронизированные тексты песен, подкасты, ваши собственные музыкальные файлы, трансляция на другие устройства, темы и плагины.</p>
+<p align="center">Клиент YouTube Music и Spotify для macOS, Windows, Linux, Android, iPhone и iPad. YouTube Music работает без учётной записи. Один поиск, одна очередь, смешанные плейлисты, синхронизированные тексты песен, подкасты, ваши собственные музыкальные файлы, трансляция на другие устройства, темы и плагины.</p>
 
 <p align="center"><sub>Это перевод <a href="README.md">английского README</a>. Если есть расхождения, верна актуальная английская версия.</sub></p>
 
@@ -20,7 +20,7 @@
   <a href="https://pkg.go.dev/github.com/fzn0x/mixmusic"><img src="https://pkg.go.dev/badge/github.com/fzn0x/mixmusic.svg" alt="Справочник Go" /></a>
   <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/fzn0x/mixmusic" alt="Версия Go" /></a>
   <a href="https://awesomemygo.dev/apps/mixmusic"><img src="https://awesomemygo.dev/badge.svg" height="20" alt="Есть в списке Awesome MyGo" /></a>
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey" alt="macOS, Windows и Linux" />
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-lightgrey" alt="macOS, Windows, Linux, Android, iPhone и iPad" />
   <a href="#лицензия"><img src="https://img.shields.io/badge/license-MIT%20or%20GPL--3.0-blue" alt="MIT или GPL-3.0" /></a>
 </p>
 
@@ -492,10 +492,15 @@ Flatpak хранит настройки и медиатеку в `~/.var/app/io.
   браузера, в котором вы вошли (MixMusic читает его через свой yt-dlp и
   оставляет только cookie YouTube); или вставьте заголовок Cookie вкладки
   music.youtube.com, где вы вошли.
-- **Spotify:** Spotify позволяет приложению обслуживать до пяти
-  пользователей и только пока у его владельца есть Premium, поэтому вы
-  входите через собственное приложение Spotify. Это занимает две минуты:
-  [docs/spotify.md](docs/spotify.md) проведёт вас по шагам.
+- **Spotify:** выберите Веб-сеанс (`sp_dc`) в Настройки › Учётные записи
+  и войдите в Spotify в открывшемся окне, в браузере, который MixMusic
+  открывает с новым профилем, или импортировав либо вставив cookie
+  `sp_dc`. Приложение разработчика и Premium не нужны, а треки Spotify
+  играют из их записи на YouTube Music. Чтобы играл собственный звук
+  Spotify, войдите вместо этого через собственное приложение Spotify,
+  которое Spotify позволяет использовать до пяти пользователям, пока у его
+  владельца есть Premium. [docs/spotify.md](docs/spotify.md) проведёт вас
+  по шагам в обоих случаях.
 - **Last.fm:** создайте учётную запись API на
   [last.fm/api/account/create](https://www.last.fm/api/account/create)
   (любое имя, без callback URL), вставьте её API key и shared secret в

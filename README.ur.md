@@ -8,7 +8,7 @@
 
 <p align="center" dir="rtl"><strong>YouTube Music اور Spotify کے لیے ایک ہی پلیئر۔</strong></p>
 
-<p align="center" dir="rtl">macOS، Windows اور Linux کے لیے YouTube Music اور Spotify کا کلائنٹ۔ YouTube Music بغیر اکاؤنٹ کے چلتا ہے۔ ایک سرچ، ایک قطار (queue)، ملے جلے پلے لسٹس، ہم وقت بول (lyrics)، پوڈ کاسٹس، آپ کی اپنی موسیقی کی فائلیں، کاسٹنگ، تھیمز اور پلگ اِنز۔</p>
+<p align="center" dir="rtl">macOS، Windows، Linux، Android، iPhone اور iPad کے لیے YouTube Music اور Spotify کا کلائنٹ۔ YouTube Music بغیر اکاؤنٹ کے چلتا ہے۔ ایک سرچ، ایک قطار (queue)، ملے جلے پلے لسٹس، ہم وقت بول (lyrics)، پوڈ کاسٹس، آپ کی اپنی موسیقی کی فائلیں، کاسٹنگ، تھیمز اور پلگ اِنز۔</p>
 
 <p align="center" dir="rtl"><sub>یہ <a href="README.md">انگریزی README</a> کا ترجمہ ہے۔ کسی فرق کی صورت میں انگریزی نسخہ ہی تازہ ترین مانا جائے۔</sub></p>
 
@@ -20,7 +20,7 @@
   <a href="https://pkg.go.dev/github.com/fzn0x/mixmusic"><img src="https://pkg.go.dev/badge/github.com/fzn0x/mixmusic.svg" alt="Go Reference" /></a>
   <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/fzn0x/mixmusic" alt="Go کا ورژن" /></a>
   <a href="https://awesomemygo.dev/apps/mixmusic"><img src="https://awesomemygo.dev/badge.svg" height="20" alt="Awesome MyGo میں درج" /></a>
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey" alt="macOS، Windows اور Linux" />
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-lightgrey" alt="macOS، Windows، Linux، Android، iPhone اور iPad" />
   <a href="#لائسنس"><img src="https://img.shields.io/badge/license-MIT%20or%20GPL--3.0-blue" alt="MIT یا GPL-3.0" /></a>
 </p>
 
@@ -502,10 +502,14 @@ Flatpak میں لاگ اِن پر شروع ہونا آپ کے ڈیسک ٹاپ ک
   مٹا دیتا ہے؛ اس براؤزر کا سیشن امپورٹ کریں جس میں آپ سائن اِن ہیں
   (MixMusic اسے اپنے yt-dlp سے پڑھتا ہے، اور صرف YouTube کی کوکیز رکھتا ہے)؛ یا
   music.youtube.com کے سائن اِن شدہ ٹیب کا Cookie header پیسٹ کریں۔
-- **Spotify:** Spotify ایک ایپ کو زیادہ سے زیادہ پانچ صارفین کی خدمت کرنے دیتا
-  ہے، اور صرف تب تک جب تک اس کے مالک کے پاس Premium ہو، اس لیے آپ اپنی
-  ذاتی Spotify ایپ سے سائن اِن کرتے ہیں۔ اس میں دو منٹ لگتے ہیں:
-  [docs/spotify.md](docs/spotify.md) آپ کو قدم بہ قدم بتاتا ہے۔
+- **Spotify:** Settings › Accounts میں ویب سیشن (`sp_dc`) چنیں، اور کھلنے والی
+  ونڈو میں Spotify میں سائن اِن کریں، یا اس براؤزر میں جو MixMusic اپنے نئے
+  پروفائل کے ساتھ کھولتا ہے، یا `sp_dc` کوکی امپورٹ یا پیسٹ کر کے۔ اس کے لیے
+  ڈویلپر ایپ اور Premium درکار نہیں، اور Spotify کے ٹریکس YouTube Music پر ان
+  کی ریکارڈنگ سے چلتے ہیں۔ Spotify کی اپنی آڈیو چلانے کے لیے اس کی جگہ اپنی
+  ذاتی Spotify ایپ سے سائن اِن کریں، جسے Spotify زیادہ سے زیادہ پانچ صارفین کی
+  خدمت کرنے دیتا ہے، اور صرف تب تک جب تک اس کے مالک کے پاس Premium ہو۔
+  [docs/spotify.md](docs/spotify.md) آپ کو دونوں طریقے قدم بہ قدم بتاتا ہے۔
 - **Last.fm:** [last.fm/api/account/create](https://www.last.fm/api/account/create)
   پر ایک API اکاؤنٹ بنائیں (کوئی بھی نام، کوئی callback URL نہیں)، اس کی API
   key اور shared secret کو Settings › Accounts میں پیسٹ کریں، اور اپنے براؤزر

@@ -85,13 +85,15 @@ quality, for Premium's higher bitrate.
 
 ## Spotify
 
-MixMusic reads Spotify through the Spotify Web API: search, albums,
-artists, playlists, your library and your Spotify Connect devices. You
-sign in with a Spotify app of your own, as Spotify allows a development
-app only five users and only while its owner has Premium:
-[Spotify](spotify.md) walks you through it. The sign-in happens in your
-browser, with PKCE, and comes back to MixMusic at
-`http://127.0.0.1:47823/callback` on your own computer.
+MixMusic reads Spotify's search, albums, artists, playlists and your
+library one of two ways. With your Spotify web session (`sp_dc`), it
+asks the web player's own API, as open.spotify.com does, with no
+developer app and no Premium. With a Spotify app of your own, it asks the
+Spotify Web API, which also lists your Spotify Connect devices; Spotify
+allows a development app only five users and only while its owner has
+Premium. That sign-in happens in your browser, with PKCE, and comes back
+to MixMusic at `http://127.0.0.1:47823/callback` on your own computer.
+[Spotify](spotify.md) walks you through both.
 
 ## The services it talks to
 

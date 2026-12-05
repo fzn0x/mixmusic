@@ -7,8 +7,9 @@
  * theme: the screen is dark in either, as the app is, and the base takes
  * the theme's metal.
  *
- * Phones have no laptop. They see the mini player, which has no frame,
- * and the screenshot without script as it is.
+ * The laptop stands at the right, and a phone in front of it at its lower
+ * left (phone.css). Narrow screens have no laptop: they see the phone
+ * alone, and the screenshot without script as it is.
  */
 
 :root {
@@ -45,12 +46,26 @@
   --lap-shadow-near: rgba(66, 38, 46, 0.34);
 }
 
+/* The laptop's width, the hero's less the room of the phone in front of
+   it, and how much nearer the phone stands, its foot under the base's.
+   The mini player, alone, takes the whole width. */
+.demo-wrap {
+  --lap: 88cqw;
+  --drop: clamp(12px, 2.4cqw, 30px);
+}
+.demo-wrap[data-view="mini"] {
+  --lap: 100cqw;
+  --drop: 0px;
+}
+
 /* The measures of the laptop, which follow the width it has. The live
    player's container is .demo-wrap, whose pieces are its screen, the
    frame, and its base, drawn by its ::after, as the frame clips what
-   reaches past its sides. The screenshot's container is the window. */
+   reaches past its sides. The phone stands on the base's line. The
+   screenshot's container is the window. */
 .demo-wrap .app-frame,
-.demo-wrap::after {
+.demo-wrap::after,
+.demo-wrap .phone-stand {
   --bez: clamp(7px, 1.1cqw, 13px);
   --deck: clamp(9px, 1.5cqw, 17px);
   --over: clamp(8px, 1.4cqw, 16px);
@@ -73,8 +88,10 @@
 }
 .demo-wrap .app-frame {
   position: relative;
-  /* The room of the base and its shadow under the lid. */
-  margin: var(--bez) 0 calc(var(--bez) + var(--deck) + 14px);
+  width: var(--lap);
+  /* The room of the base and its shadow under the lid, and of the phone's
+     foot in front of it. */
+  margin: var(--bez) 0 calc(var(--bez) + var(--deck) + 14px + var(--drop)) auto;
 }
 /* The screen lies flat: the app's tilt, with the page's scroll, is not for
    a screen. Its corners are the screen's. */
@@ -106,9 +123,10 @@
 }
 
 /* The live player's base sits under its frame, whose height is its width's
-   share, with the bezel above and under it. */
+   share, with the bezel above and under it, as wide as the frame. */
 .demo-wrap::after {
-  top: calc(100cqw * 820 / 1280 + 2 * var(--bez) + 2px);
+  left: calc(100cqw - var(--lap) - var(--bez) - var(--over));
+  top: calc(var(--lap) * 820 / 1280 + 2 * var(--bez) + 2px);
 }
 
 /* The glass, a faint reflection over the screen, and the camera in the

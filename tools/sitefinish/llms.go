@@ -87,9 +87,9 @@ func llms(pages []docPage, canonical, description string) (index, full string) {
 	var b strings.Builder
 	b.WriteString("# MixMusic\n\n")
 	fmt.Fprintf(&b, "> %s\n\n", description)
-	b.WriteString("MixMusic is one desktop player for YouTube Music and Spotify: one search, one queue and one library across both, with synced lyrics, podcasts, downloads, themes and plugins. YouTube Music works with no account; Spotify needs Premium. It is free and open source, under the MIT license or the GNU GPL version 3, for macOS 12 or later, Windows 10 and 11, and Linux.\n\n")
+	b.WriteString("MixMusic is one music player for YouTube Music and Spotify: one search, one queue and one library across both, with synced lyrics, podcasts, downloads, themes and plugins. YouTube Music works with no account; Spotify needs only your Spotify account, free or Premium. It is free and open source, under the MIT license or the GNU GPL version 3, for macOS 12 or later, Windows 10 and 11, Linux, Android 8 or later, Android TV among them, and for iPhone and iPad with iOS and iPadOS 17 or later, built on a Mac.\n\n")
 	b.WriteString("## Get it\n\n")
-	b.WriteString("- [Latest release](https://github.com/fzn0x/mixmusic/releases/latest): installers and archives for macOS, Windows and Linux\n")
+	b.WriteString("- [Latest release](https://github.com/fzn0x/mixmusic/releases/latest): installers and archives for macOS, Windows and Linux, and APKs for Android phones, tablets and TVs\n")
 	b.WriteString("- [Source code](https://github.com/fzn0x/mixmusic): the repository, its README and its issues\n")
 	fmt.Fprintf(&b, "- [Website](%s): the landing page\n", canonical)
 	fmt.Fprintf(&b, "- [Docs](%sdocs/): every page below\n\n", canonical)

@@ -69,8 +69,8 @@ bibliotecas. O MixMusic reúne os dois serviços em um só player:
 
 O que o MixMusic faz, área por área, e onde você encontra cada coisa no
 app. **Embutido** quer dizer que funciona por conta própria.
-[Recursos](docs/features.md) lista os 363 recursos das versões de 0.1.0 a
-0.5.12, um por linha, com a versão em que cada um chegou.
+[Recursos](docs/features.md) lista os 397 recursos das versões de 0.1.0 a
+0.5.13, um por linha, com a versão em que cada um chegou.
 
 ### Buscar e tocar
 

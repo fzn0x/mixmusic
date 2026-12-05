@@ -71,8 +71,8 @@ MixMusic menyatukan kedua layanan itu dalam satu pemutar:
 
 Apa yang bisa dilakukan MixMusic, bidang demi bidang, dan di mana
 menemukannya di aplikasi. **Built in** (Bawaan) berarti fitur itu berjalan
-sendiri. [Fitur](docs/features.md) mencantumkan 363 fitur dari 0.1.0 sampai
-0.5.12, satu baris untuk tiap fitur, beserta versi saat fitur itu hadir.
+sendiri. [Fitur](docs/features.md) mencantumkan 397 fitur dari 0.1.0 sampai
+0.5.13, satu baris untuk tiap fitur, beserta versi saat fitur itu hadir.
 
 ### Cari dan putar
 

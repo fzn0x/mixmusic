@@ -69,8 +69,8 @@ biyu. MixMusic yana haɗa ayyukan biyu a cikin mai kunnawa guda ɗaya:
 
 Abin da MixMusic yake yi, fanni da fanni, da inda za ka same shi a cikin
 manhajar. **Built in** (a ciki) yana nufin yana aiki da kansa.
-[Siffofi](docs/features.md) yana lissafa duka siffofi 363 daga 0.1.0 zuwa
-0.5.12, layi ɗaya kowacce, tare da sigar da ta shigo a cikinta.
+[Siffofi](docs/features.md) yana lissafa duka siffofi 397 daga 0.1.0 zuwa
+0.5.13, layi ɗaya kowacce, tare da sigar da ta shigo a cikinta.
 
 ### Bincike da kunnawa
 

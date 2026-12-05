@@ -6,6 +6,224 @@ All notable changes to MixMusic are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.13] - 2026-12-06
+
+MixMusic for iPhone, iPad, and Android phones and tablets, on MyGo
+0.11.0 (#882): its pages laid out for a phone, a sheet of what plays,
+and two panes on a tablet (#889, #890, #892), music that plays on with
+the screen locked (#888), touch, swipes and haptics (#891, #912, #910),
+the music on the phone (#902), downloads (#905), and remote control of a
+computer (#900, #982). Each release has Android APKs, one for every chip
+and one for each (#894, #1012), which Settings › About updates (#906).
+MixMusic runs on Android TV and Google TV, from its home screen, with
+the remote (#1013, #1014). Choose which music services MixMusic shows
+(#951), control it over HTTP from a Stream Deck or a script (#591),
+play a show's episodes forward in time (#589), and get lyrics from more
+sources (#636). With Play audio as your account on, a track you play
+starts at once (#955). MixMusic 0.3.0 and later offer this version in
+Settings › About, except the Linux x64 copies of 0.5.6, which don't
+start: install it from the release page.
+
+### Added
+
+- A show's episodes play forward in time: starting one from its show's page
+  or its tile queues the episodes that came out after it, leaving out those
+  you heard. A queue that ends on an episode adds the show's next newer
+  episode you haven't heard, with Autoplay on, and plays it, rather than
+  stopping (#589).
+- Programs on this computer can control MixMusic over HTTP: a Stream Deck
+  plugin, a macro or a script plays, pauses, skips, seeks, sets the volume,
+  shuffles, repeats, likes and plays a track of the queue, with a token in
+  `control.json`, and streams the whole state as it changes (#591).
+- Added lrc.red, Spotify (with a Spotify web session), QQ Music, and
+  YouTube description/comment lyrics providers, multi-result lyrics
+  search with source filters and line previews, and Under/Above/Only
+  display modes for embedded bilingual translations (#636).
+- On phones and tablets, MixMusic saves the queue, where episodes were
+  left and the settings as it goes to the background, and comes back to
+  the page it showed, scrolled as far, if the system ended it there
+  (#886).
+- On phones and tablets, YouTube Music's tracks play through YouTube's
+  player API, with no yt-dlp. A track only yt-dlp finds, as one made for
+  children, says it can't play there yet, and Settings shows no yt-dlp,
+  5.1 surround or audio as your account (#887).
+- On phones and tablets, music plays on with the screen locked and in other
+  apps, and the lock screen, the notification, headphones and Bluetooth
+  control it. A phone call pauses it, and it plays again after; unplugged
+  headphones pause it (#888).
+- On phones, and in windows as narrow, MixMusic shows its pages across the
+  whole screen, with tabs along the foot for Home, Search, Library and
+  More, and a player bar of one row above them, which opens now playing.
+  Pages slide in under the system's bar, which leads back (#889).
+- On phones, the player bar opens a sheet of what plays: the cover, the
+  seek bar and the controls, then the lyrics and the queue a swipe away.
+  The full-screen lyrics open from it, and a swipe down closes it (#890).
+- On phones and tablets, a tap plays a track and holding it opens its
+  menu, each row shows its menu button, tiles show their play button,
+  and a finger pulls a page to refresh it with the system's own spinner
+  (#891).
+- On tablets in portrait, and in an iPad's Split View, MixMusic shows two
+  panes: the rail folded to its icons and the page, over a player bar that
+  fits them. The lyrics and the queue open as the now playing sheet. In
+  landscape, a tablet shows the computer's layout, and a turn keeps the
+  page and its place (#892).
+- The now playing sheet of phones and tablets sets the speed and the
+  sleep timer (#892).
+- On phones and tablets, Settings and the command palette leave out what
+  belongs to computers: the On the desktop section, global shortcuts, the
+  mini player, keeping the window on top, the backups, casting and
+  Listen with friends, and the buttons that open MixMusic's folders.
+  Reset settings is in About, and a file is shared where a computer shows
+  it in its folder (#893).
+- MixMusic for Android phones and tablets: each release has APKs for
+  Android 8 and later, signed with MixMusic's own key, so that the next one
+  installs over it (#894).
+- On phones, MixMusic stays upright, as a music player is held. Tablets,
+  and foldables once open, turn every way (#895).
+- On an iPad, Split View, Slide Over and Stage Manager resize MixMusic
+  without losing its place: the page, the field being typed in, an open
+  dialog and the now playing sheet stay as they were (#896).
+- On Android tablets, MixMusic follows split screen and free-form windows
+  as they are resized, a change of the screen's density, and a move to a
+  connected display, laying the window out again without starting over
+  (#897).
+- A keyboard attached to an iPad or an Android tablet runs MixMusic's
+  shortcuts, with Command on an iPad, where they read as ⌘K. Their keys
+  show once a keyboard is attached, and stay out of a screen that only
+  fingers touch (#898).
+- On phones and tablets, signing in to Spotify with your Client ID opens
+  Spotify's page in a window of MixMusic, which closes once you agree,
+  rather than in the browser (#899).
+- On phones and tablets, More › Remote control lists the computers with
+  remote control on, to pair with and control. A computer the phone
+  doesn't find, as from an iPhone, is added by the address its Settings ›
+  Desktop › Remote control now shows, which stays the same from start to
+  start (#900).
+- A phone or a tablet signs in to YouTube Music with the sign-in of
+  MixMusic on your computer, paired by remote control: the computer asks
+  you first, and hands it over once you allow it there (#901).
+- MixMusic plays the songs on a phone or a tablet: on Android those of the
+  device's Music folder, once you allow it, and on iPhone and iPad those of
+  MixMusic's folder in the Files app, where Add songs copies more. Library
+  › On this device shows them (#902).
+- On phones and tablets, each text field brings the right keyboard: the
+  search box a Search key, addresses the keyboard of addresses, codes of
+  digits the digits, and keys and tokens no corrections or capitals (#903).
+- On phones and tablets, the picture of music videos and albums' moving
+  covers play: on a phone in the now playing sheet, in place of the cover
+  (#904).
+- On phones and tablets, downloads wait for Wi-Fi unless Download on
+  mobile data lets them go on, and on iPhone and iPad they stay out of
+  iCloud's backup (#905).
+- On Android, Settings › About says a new version is out, and offers its
+  APK, which installs over this copy (#906).
+- On Android, MixMusic's icon is its rings, which launchers fit to their
+  shape, and Android and iPhone show the rings on black while it starts
+  (#908).
+- The README, Getting started and the website tell how to install
+  MixMusic on Android phones and tablets, and how to build it for an
+  iPhone or iPad on a Mac with a free Apple ID (#909).
+- On phones, a small tick plays under the finger as a track is liked, a
+  row of the queue moves or the sleep timer is set (#910).
+- On phones and tablets, Share opens the system's share sheet with the
+  link, or with the image of a song, an album, a playlist, the lyrics'
+  lines or a recap (#911).
+- On phones and tablets, a finger swipes a song's row to like it, or to
+  play it next or add it to the queue (#912).
+- On iPad, the mini player opens in a window of its own, beside
+  MixMusic and other apps in Split View, Slide Over or Stage Manager
+  (#913).
+- On phones and tablets, Data saver on mobile data, in Settings ›
+  Playback, plays songs and music videos at data saver's quality over
+  mobile data, whatever Quality says (#914).
+- VoiceOver and TalkBack read the name of an album's, an artist's or a
+  playlist's page as it shows, and every control of a phone's and a
+  tablet's pages has a name (#915).
+- On phones, the full-screen lyrics turn with the phone on its side, for
+  longer lines across the screen; closed, MixMusic is upright again
+  (#916).
+- A music video's or an upload's cover shows in the largest picture
+  YouTube keeps of it, on the now playing page, the video page, the lyrics
+  stage, the mini player, notifications, the system's media controls and
+  the covers downloads and exports keep, where lists and tiles keep the
+  small one, so scrolling asks YouTube for nothing more. A still with
+  black bars is cropped to its picture before its centre square is cut
+  (#919).
+- You can move the offline audio cache to another folder, merge it with
+  the downloads folder, and set its size to any custom limit up to 1 TB
+  or to Unlimited in Settings › Playback › Offline cache (#946).
+- Settings › Accounts › Music services turns Spotify or YouTube Music
+  off, and a new install asks which to show at its first start (#951). A
+  service that's off leaves Home, search, the library and its sign-in.
+  With Spotify off, MixMusic sets up neither its player nor its DRM, and
+  the Spotify songs you saved play from YouTube Music.
+- iPhone and iPad find the computers with remote control on by themselves,
+  by Bonjour, once you let MixMusic use the local network, as Android and
+  the computers do (#982).
+- An APK for every chip: `mixmusic-<version>-android.apk` holds them all,
+  and `-arm64-v8a.apk`, `-armeabi-v7a.apk` and `-x86_64.apk` one each, so
+  MixMusic installs on phones with a 32-bit Arm chip and on Chromebooks
+  too. Settings › About offers the APK of the phone's own chip (#1012).
+- MixMusic on Android TV and Google TV: each release has TV APKs,
+  `mixmusic-<version>-android-tv.apk` for every chip and one for each, and
+  MixMusic shows on the TV's home screen, with its banner (#1013).
+- On Android TV and Google TV, the remote's arrows move the focus from
+  one control to the next, and its OK presses what has it. The focus shows
+  wider there, to see from across the room (#1014).
+- Settings › Desktop › Show what plays on Discord has a **Listening to**
+  template that overrides what Discord shows after "Listening to", using
+  the same placeholders as the status lines (such as `{title}` for the
+  song's title), or custom text. Empty at first, so Discord keeps showing
+  MixMusic's or your own application's name.
+- Spotify sign-in with a web session (`sp_dc`) in Settings › Accounts ›
+  Spotify, via an in-app sign-in window, an isolated Firefox or Zen
+  profile, browser cookie import, or a pasted `sp_dc` cookie, with a
+  Sign-in method switcher alongside Client ID (Developer API). Uses
+  Spotify's Pathfinder GraphQL API for full search, Home shelves, artist
+  pages, library and playlists, played via YouTube Music.
+
+### Changed
+
+- MixMusic is built on MyGo 0.11.0, which lets it run on phones and
+  tablets later. On the desktop, a menu longer than the window scrolls
+  inside it, as the sleep timer's and the speed's do in a short or zoomed
+  window, a finger scrolls on Windows touchscreens, and Arabic and
+  Persian marks sit where their letters place them. On KDE Plasma, show
+  or hide MixMusic's tray icon once more, as it now keeps its name across
+  launches. The Windows installer puts MixMusic in a folder of its own
+  when the folder you choose holds other files (#882).
+- On phones and tablets, MixMusic lets go of the artwork and moving covers
+  it doesn't show as the system runs short of memory, and draws no blur
+  or glow, which cost the battery (#907).
+
+### Fixed
+
+- With Play audio as your account on, a track you play starts at once, as
+  it does signed out, rather than after yt-dlp's few seconds: it plays the
+  audio found signed out, if that comes first, and plays as your account
+  from its next play, as the tracks after it in the queue do. yt-dlp also
+  asks YouTube less as your account, so that audio comes sooner (#955).
+- On macOS, MixMusic starts without four errors about the media keys, and
+  Settings › Desktop no longer shows a Media keys switch that did nothing
+  there: the media keys reach MixMusic through Now Playing, as the buttons
+  of headphones do.
+- On a phone, a row of the settings puts its control under its title and
+  description, which take the row's width, rather than squeezing them
+  into a narrow column; a switch stays beside its title (#978).
+- A click on a button of the mini player's panels, such as Queue or Why
+  it couldn't play, no longer goes nowhere when a track shows as it's
+  pressed.
+- A guest whose room got a new code, whose preview ended, who was
+  removed, or whose room ended, as it still sent the host something, is
+  told why, rather than that the host stopped answering.
+- A room that many guests join at once, as one that moved to another
+  host, keeps them all: a busy host told each the guests that joined, one
+  list after another, and dropped those it fell behind with, as if their
+  connection were slow.
+- Scrobbles and listens waiting since the network went now go as soon as
+  it comes back, even when it comes back while a send is failing; they
+  waited for the next try, up to a few minutes later.
+
 ## [0.5.12] - 2026-11-19
 
 Listen with friends: rooms on your network play the host's music in
@@ -2563,7 +2781,8 @@ player, for macOS, Windows and Linux.
 - Apps for macOS 12 and later (Apple silicon and Intel), Windows 10 and 11,
   and Linux, on x64 and Arm64.
 
-[Unreleased]: https://github.com/fzn0x/mixmusic/compare/v0.5.12...HEAD
+[Unreleased]: https://github.com/fzn0x/mixmusic/compare/v0.5.13...HEAD
+[0.5.13]: https://github.com/fzn0x/mixmusic/compare/v0.5.12...v0.5.13
 [0.5.12]: https://github.com/fzn0x/mixmusic/compare/v0.5.11...v0.5.12
 [0.5.11]: https://github.com/fzn0x/mixmusic/compare/v0.5.10...v0.5.11
 [0.5.10]: https://github.com/fzn0x/mixmusic/compare/v0.5.9...v0.5.10

@@ -282,7 +282,8 @@
 
   // The player in the hero: a working copy of MixMusic's window in its
   // default look, playing Creative Commons songs from this site, with its
-  // mini player for narrow screens and for the mini player button.
+  // mini player for the mini player button, and the same player on an
+  // Android phone in front of it, which narrow screens show alone.
   const wrap = $("[data-demo-wrap]");
   if (wrap) {
     const SONGS = [
@@ -373,6 +374,7 @@
     }
 
     function drawLists() {
+      drawPhone();
       all("[data-queue]").forEach((list) => {
         list.replaceChildren();
         st.order.forEach((i, at) => {
@@ -476,16 +478,20 @@
         if (on && !audio.paused) next(false);
       }),
     );
-    const repeat = $("[data-repeat]", wrap);
-    repeat.addEventListener("click", () => {
-      st.repeat = { off: "all", all: "one", one: "off" }[st.repeat];
-      repeat.dataset.mode = st.repeat;
-      repeat.setAttribute("aria-pressed", String(st.repeat !== "off"));
-      repeat.setAttribute("aria-label", `Repeat: ${st.repeat}`);
-      drawSong();
-    });
-    const shuffle = $("[data-shuffle]", wrap);
-    shuffle.addEventListener("click", () => {
+    // Repeat and shuffle: the laptop's bar and the phone's sheet each have
+    // one, which show the same.
+    all("[data-repeat]").forEach((b) =>
+      b.addEventListener("click", () => {
+        st.repeat = { off: "all", all: "one", one: "off" }[st.repeat];
+        all("[data-repeat]").forEach((r) => {
+          r.dataset.mode = st.repeat;
+          r.setAttribute("aria-pressed", String(st.repeat !== "off"));
+          r.setAttribute("aria-label", `Repeat: ${st.repeat}`);
+        });
+        drawSong();
+      }),
+    );
+    all("[data-shuffle]").forEach((b) => b.addEventListener("click", () => {
       const head = st.order.slice(0, st.pos + 1);
       if (!st.ordered) {
         // Shuffle what is still to come; turning it off puts it back.
@@ -500,10 +506,10 @@
         st.order = head.concat(st.ordered);
         st.ordered = null;
       }
-      shuffle.setAttribute("aria-pressed", String(!!st.ordered));
+      all("[data-shuffle]").forEach((x) => x.setAttribute("aria-pressed", String(!!st.ordered)));
       drawSong();
       drawLists();
-    });
+    }));
     // The speed: each click the next step, at the song's own pitch.
     all("[data-speed]").forEach((b) =>
       b.addEventListener("click", () => {
@@ -649,15 +655,171 @@
       }
     }
 
-    // The window is drawn at the app's 1280x820 and scaled to the column;
-    // it lies down flat as it scrolls up to the middle.
+    // The phone: MixMusic's phone layout (phoneshell.go). Its tabs show
+    // their pages afresh; Home's tiles and quick picks, the search and the
+    // liked songs play what they show, as the laptop does; and its player
+    // bar opens the now playing sheet (nowsheet.go), whose chips or a
+    // sideways swipe choose its page, and which a swipe down, a tap above
+    // it, Escape or its button close.
+    const phone = $("[data-phone]", wrap);
+    const pst = { query: "" };
+    const playSong = (i) => play(st.order.indexOf(i));
+    const tiles = $("[data-p-tiles]", phone);
+    // Listen again: the first four, two by two.
+    SONGS.slice(0, 4).forEach((t, i) => {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "p-tile";
+      b.dataset.pTile = String(i);
+      b.innerHTML = `<img alt="" width="148" height="148" /><b></b><small></small>`;
+      $("img", b).src = `${ROOT}assets/covers/cover-${t.cover}.webp`;
+      $("b", b).textContent = t.title;
+      $("small", b).textContent = `Song · ${ARTIST}`;
+      b.setAttribute("aria-label", `Play ${t.title} by ${ARTIST}`);
+      b.addEventListener("click", () => playSong(i));
+      li.append(b);
+      tiles.append(li);
+    });
+    function rows(list, found) {
+      list.replaceChildren(...found.map((i) => row(i, i === st.order[st.pos], () => playSong(i))));
+    }
+    function drawPhone() {
+      const cur = st.order[st.pos];
+      $$("[data-p-tile]", phone).forEach((b) => {
+        const on = Number(b.dataset.pTile) === cur;
+        b.classList.toggle("is-current", on);
+        if (on) b.setAttribute("aria-current", "true");
+        else b.removeAttribute("aria-current");
+      });
+      rows($("[data-p-picks]", phone), SONGS.map((_, i) => i));
+      const q = pst.query.trim().toLowerCase();
+      const found = SONGS.map((_, i) => i).filter((i) => `${SONGS[i].title} ${ARTIST}`.toLowerCase().includes(q));
+      const results = $("[data-p-results]", phone);
+      rows(results, found);
+      if (!found.length) {
+        const li = document.createElement("li");
+        li.className = "app-empty p-empty";
+        li.textContent = `Nothing here matches “${pst.query.trim()}”. These six songs are all by Kevin MacLeod.`;
+        results.append(li);
+      }
+      const liked = SONGS.map((_, i) => i).filter((i) => st.liked.has(SONGS[i].file));
+      rows($("[data-p-liked]", phone), liked);
+      $("[data-p-liked-empty]", phone).hidden = liked.length > 0;
+    }
+    const pSearch = $("[data-p-search]", phone);
+    pSearch.addEventListener("input", () => {
+      pst.query = pSearch.value;
+      drawPhone();
+    });
+
+    function showTab(tab) {
+      $$("[data-p-page]", phone).forEach((pg) => {
+        pg.hidden = pg.dataset.pPage !== tab;
+        pg.scrollTop = 0;
+      });
+      $$("[data-p-tab]", phone).forEach((b) => b.setAttribute("aria-current", b.dataset.pTab === tab ? "page" : "false"));
+    }
+    $$("[data-p-tab]", phone).forEach((b) => b.addEventListener("click", () => showTab(b.dataset.pTab)));
+
+    const sheet = $("[data-p-sheet]", phone);
+    const pages = $("[data-p-sheet-pages]", phone);
+    const sheetPages = $$("[data-p-sheet-page]", phone);
+    const chips = $$("[data-p-chip]", phone);
+    const opener = $("[data-p-open]", phone);
+    let page = 0;
+    function choose(n) {
+      if (n < 0 || n >= sheetPages.length) return;
+      const from = n > page ? 1 : -1;
+      sheetPages.forEach((pg, i) => {
+        pg.hidden = i !== n;
+        pg.classList.toggle("is-in", i === n && n !== page);
+        pg.style.setProperty("--from", String(from));
+      });
+      chips.forEach((c, i) => c.setAttribute("aria-pressed", String(i === n)));
+      page = n;
+    }
+    function openSheet() {
+      sheet.inert = false;
+      phone.classList.add("is-sheet");
+      choose(0);
+      sheetPages[0].scrollTop = 0;
+      $("[data-p-close]", phone).focus({ preventScroll: true });
+    }
+    function closeSheet() {
+      phone.classList.remove("is-sheet");
+      sheet.inert = true;
+      opener.focus({ preventScroll: true });
+    }
+    opener.addEventListener("click", openSheet);
+    $("[data-p-close]", phone).addEventListener("click", closeSheet);
+    $("[data-p-scrim]", phone).addEventListener("click", closeSheet);
+    phone.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && phone.classList.contains("is-sheet")) {
+        e.stopPropagation();
+        closeSheet();
+      }
+    });
+    chips.forEach((c, i) => c.addEventListener("click", () => choose(i)));
+    // A sideways swipe over the pages goes to the next or the one before.
+    pages.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      const x0 = e.clientX;
+      const y0 = e.clientY;
+      const up = (ev) => {
+        const dx = ev.clientX - x0;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(ev.clientY - y0)) choose(page + (dx < 0 ? 1 : -1));
+      };
+      pages.addEventListener("pointerup", up, { once: true });
+      pages.addEventListener("pointercancel", () => pages.removeEventListener("pointerup", up), { once: true });
+    });
+    // A swipe down the sheet's head closes it, past a third of the way it
+    // would have to go; a shorter one lets it back.
+    const head = $("[data-p-sheet-head]", phone);
+    head.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest("button")) return;
+      const scale = phone.getBoundingClientRect().height / phone.offsetHeight || 1;
+      const y0 = e.clientY;
+      let dy = 0;
+      head.setPointerCapture(e.pointerId);
+      sheet.classList.add("is-dragged");
+      const move = (ev) => {
+        dy = Math.max(0, (ev.clientY - y0) / scale);
+        sheet.style.transform = `translateY(${dy}px)`;
+      };
+      const end = () => {
+        head.removeEventListener("pointermove", move);
+        sheet.classList.remove("is-dragged");
+        sheet.style.transform = "";
+        if (dy > sheet.offsetHeight / 3) closeSheet();
+      };
+      head.addEventListener("pointermove", move);
+      head.addEventListener("pointerup", end, { once: true });
+      head.addEventListener("pointercancel", end, { once: true });
+    });
+
+    // The status bar's clock: the visitor's own time.
+    const clockEl = $("[data-p-clock]", phone);
+    const tick = () => {
+      const d = new Date();
+      clockEl.textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+    };
+    tick();
+    setInterval(tick, 30000);
+
+    // The window is drawn at the app's 1280x820 and scaled to its frame,
+    // the laptop's screen; it lies down flat as it scrolls up to the
+    // middle. The phone is drawn at 384x804 and scaled to 22% of the
+    // column in front of the laptop, from 980 wide, or to the column where
+    // it stands alone, up to 700 wide (phone.css).
     const frameEl = $("[data-app-frame]", wrap);
     const mini = $("[data-mini]", wrap);
     function fit() {
       const w = wrap.clientWidth;
-      frameEl.style.setProperty("--fit", (w / 1280).toFixed(4));
       const narrow = w <= 700;
-      mini.style.setProperty("--mfit", (narrow ? w / 440 : Math.min(1.5, w / 440)).toFixed(4));
+      frameEl.style.setProperty("--fit", (frameEl.clientWidth / 1280).toFixed(4));
+      mini.style.setProperty("--mfit", Math.min(1.5, w / 440).toFixed(4));
+      phone.style.setProperty("--pfit", (narrow ? Math.min(0.92, (w - 8) / 384) : (w * 0.22) / 384).toFixed(4));
     }
     addEventListener("resize", fit);
     fit();

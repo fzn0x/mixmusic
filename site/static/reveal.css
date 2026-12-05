@@ -35,13 +35,20 @@
   animation: rv-rise 900ms var(--ease-glide, cubic-bezier(0.22, 1, 0.36, 1)) both;
   animation-delay: calc(var(--rv-step, 0) * 100ms);
 }
+.rv-on .hero > .demo-wrap .phone-stand {
+  animation: rv-rise 1000ms var(--ease-glide, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation-delay: calc(var(--rv-step, 0) * 100ms);
+}
 .rv-on:not(.rv-go) .hero-copy > *,
-.rv-on:not(.rv-go) .hero > .demo-wrap { animation-play-state: paused; }
+.rv-on:not(.rv-go) .hero > .demo-wrap,
+.rv-on:not(.rv-go) .hero > .demo-wrap .phone-stand { animation-play-state: paused; }
 .rv-on .hero-copy > :nth-child(1) { --rv-step: 0; }
 .rv-on .hero-copy > :nth-child(2) { --rv-step: 1; }
 .rv-on .hero-copy > :nth-child(3) { --rv-step: 2; }
 .rv-on .hero-copy > :nth-child(4) { --rv-step: 3; }
 .rv-on .hero > .demo-wrap { --rv-step: 4; --rv-rise: 32px; }
+/* The phone comes after the laptop, from nearer. */
+.rv-on .hero > .demo-wrap .phone-stand { --rv-step: 7; --rv-rise: 56px; }
 
 /* What scrolls in: marked by the script, shown once in the window. */
 .rv {
@@ -64,7 +71,8 @@
 
 @media (prefers-reduced-motion: reduce), print {
   .rv-on .hero-copy > *,
-  .rv-on .hero > .demo-wrap { animation: none; }
+  .rv-on .hero > .demo-wrap,
+  .rv-on .hero > .demo-wrap .phone-stand { animation: none; }
   .rv,
   .rv.is-in { opacity: 1; transform: none; filter: none; transition: none; }
 }

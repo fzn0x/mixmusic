@@ -396,8 +396,9 @@ After Zola, [tools/sitefinish](tools/sitefinish) finishes the site:
   `/ru/`, `/am/` and `/ha/`. It replaces each piece of the English page with its
   translation from `site/i18n/<language>.json`, keyed by its English.
   [site/i18n/strings.json](site/i18n/strings.json) lists every piece, with
-  where it is. The working copy of the player and the made-up queue keep
-  their English (`translate="no"`). The docs
+  where it is. The working copies of the player, on the laptop and on the
+  phone in front of it, and the made-up queue keep their English
+  (`translate="no"`). The docs
   stay in English.
 - **The alternates search engines read**: each landing page's `hreflang`
   links, canonical address and Open Graph locale, the language menus, and

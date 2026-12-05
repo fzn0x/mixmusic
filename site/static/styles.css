@@ -1302,29 +1302,13 @@ html.no-js .demo-wrap { display: none; }
 .mini-corner { padding: 4px; align-self: start; }
 .mini-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
 .mini-progress span { display: block; height: 100%; width: 0; background: var(--m-accent); }
-.mini-queue { display: none; }
 
-/* Narrow screens: the app is for desktops, so a phone sees its mini
-   player, with up next under it. */
+/* Narrow screens: no laptop and no mini player, but the phone alone, as
+   MixMusic lays itself out there (phone.css). */
 @container (max-width: 700px) {
-  .demo-wrap .app-frame { display: none; }
-  .demo-wrap .mini-frame { display: grid; justify-items: stretch; gap: 12px; }
-  .mini-frame > .mini { width: auto; transform: none; margin-bottom: 0; }
-  .mini-open { display: none; }
-  .mini-queue {
-    --m-ink: #ffffff;
-    --m-muted: #a3a3a3;
-    --m-surface3: #272727;
-    --m-hover: rgba(255, 255, 255, 0.07);
-    --m-accent: var(--art);
-    --m-selected-ink: color-mix(in oklab, var(--art) 84%, #ffffff);
-    display: grid;
-    padding: 8px;
-    border-radius: 20px;
-    background: #0b0b0b;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
-    font: 400 15px/1.35 Selawik, "Segoe UI", system-ui, sans-serif;
-  }
+  .demo-wrap .app-frame,
+  .demo-wrap .mini-frame,
+  .demo-wrap[data-view="mini"] .mini-frame { display: none; }
 }
 
 .demo-note { margin: 18px auto 0; max-width: 80ch; text-align: center; color: var(--ink-2); font-size: 0.8125rem; }

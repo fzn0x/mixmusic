@@ -1,0 +1,404 @@
+/*
+ * The hero's phone: MixMusic on an Android phone, standing in front of the
+ * laptop at its lower left (device.css draws the laptop), in CSS alone. Its
+ * screen is a working copy of MixMusic's phone layout, as phoneshell.go and
+ * nowsheet.go lay it out: the pages across the screen with their gutters of
+ * 16, the player bar of one row, the tabs along the foot, and the now
+ * playing sheet the bar opens, whose pages are the cover and controls, the
+ * lyrics and up next. It plays what the laptop plays (app.js).
+ *
+ * The phone is drawn at 384 by 804: a screen of 360 by 780, a phone's
+ * DIPs, in a bezel of 12. The script scales it with --pfit, to 22% of the
+ * hero's width beside the laptop, and to the column's width where the
+ * column is too narrow for the laptop, where the phone stands alone.
+ */
+
+/* Beside the laptop: a point on the line the base stands on, a little
+   nearer, which the phone's foot stands at. */
+.demo-wrap .phone-stand {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: calc(2 * var(--bez) + var(--lap) * 820 / 1280 + 2px + var(--deck) + var(--drop));
+  width: 0;
+  height: 0;
+}
+.demo-wrap[data-view="mini"] .phone-stand { display: none; }
+
+/* The phone: a black bezel with a thin rim, rounder than the screen it
+   holds, the side buttons on its right, and its soft shadow on the table. */
+.phone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 384px;
+  height: 804px;
+  padding: 12px;
+  border-radius: 52px;
+  background: var(--lap-bezel);
+  box-shadow:
+    0 0 0 1px var(--lap-rim),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 34px 48px -26px var(--lap-shadow),
+    0 14px 18px -12px var(--lap-shadow-near);
+  transform: scale(var(--pfit, 0.6));
+  transform-origin: 0 100%;
+}
+.phone::before {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 168px;
+  width: 3px;
+  height: 196px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(to bottom, var(--lap-rim) 0 58px, transparent 58px 92px, var(--lap-rim) 92px 100%);
+  pointer-events: none;
+}
+
+/* The screen, in Blend's look with the Mix theme, as the laptop's. */
+.phone-screen {
+  --m-bg: #000000;
+  --m-surface: #0b0b0b;
+  --m-surface2: #181818;
+  --m-surface3: #272727;
+  --m-border: rgba(255, 255, 255, 0.16);
+  --m-track: #3b3b3b;
+  --m-ink: #ffffff;
+  --m-muted: #a3a3a3;
+  --m-hover: rgba(255, 255, 255, 0.07);
+  --m-press: rgba(255, 255, 255, 0.13);
+  --m-accent: var(--art);
+  --m-accent-ink: #000000;
+  --m-selected-ink: color-mix(in oklab, var(--art) 84%, #ffffff);
+  position: relative;
+  display: grid;
+  grid-template-rows: 30px minmax(0, 1fr) auto;
+  width: 360px;
+  height: 780px;
+  overflow: hidden;
+  border-radius: 40px;
+  background: var(--m-bg);
+  color: var(--m-ink);
+  font: 400 15px/1.35 Selawik, "Segoe UI", system-ui, sans-serif;
+}
+.phone-screen svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: square; stroke-linejoin: miter; }
+.phone-screen ::selection { background: var(--m-accent); color: var(--m-accent-ink); }
+.phone-screen :focus-visible { outline: 2px solid var(--m-accent); outline-offset: 2px; border-radius: 10px; }
+/* The glass over it. */
+.phone-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.07) 0, rgba(255, 255, 255, 0) 34%);
+  pointer-events: none;
+}
+
+/* The status bar, with the camera's hole in its middle. */
+.p-status {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 26px 0 30px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.p-status::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, var(--lap-camera-lens) 0 1.8px, #050507 2.6px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+.p-status-icons { display: flex; gap: 4px; }
+.phone-screen .p-status svg { fill: currentColor; stroke: none; width: 14px; height: 14px; }
+
+/* The pages, each scrolled on its own, a tab's afresh. */
+.p-pages { position: relative; min-height: 0; }
+.p-page {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 20px;
+  scrollbar-width: none;
+}
+.p-page::-webkit-scrollbar { display: none; }
+.p-page[hidden] { display: none; }
+.p-title { margin: 14px 0 18px; font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.01em; }
+.p-shelf { margin: 22px 0 10px; font-size: 20px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+.p-title + .p-shelf { margin-top: 0; }
+
+/* A shelf of tiles, two beside each other: a phone's covers of 148
+   leave room for the second (layout.go). */
+.p-tiles {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 148px);
+  justify-content: space-between;
+  gap: 16px 12px;
+  margin: 0;
+  padding: 0;
+}
+.p-tile {
+  display: grid;
+  gap: 2px;
+  width: 148px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--m-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.p-tile img {
+  width: 148px;
+  height: 148px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  object-fit: cover;
+  transition: transform var(--medium) var(--spring), box-shadow var(--fast) var(--ease);
+}
+.p-tile:hover img { transform: scale(1.03); }
+.p-tile:active img { transform: scale(0.97); }
+.p-tile.is-current img { box-shadow: 0 0 0 2px var(--m-accent); }
+.p-tile b,
+.p-tile small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-tile b { font-weight: 400; }
+.p-tile.is-current b { color: var(--m-selected-ink); }
+.p-tile small { color: var(--m-muted); font-size: 13px; }
+
+/* The rows of songs reach the gutter with their covers. */
+.p-page .app-rows { padding: 0; margin: 0 -8px; }
+.p-empty { padding: 12px 0; font-size: 15px; }
+.p-empty[hidden] { display: none; }
+
+/* Chips: the library's kinds, and the sheet's pages. */
+.p-chips { display: flex; gap: 8px; margin: 0; }
+.p-filters { flex-wrap: wrap; margin-bottom: 18px; }
+.p-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 17px;
+  background: var(--m-surface2);
+  color: var(--m-ink);
+  font: 600 14px/1 Selawik, "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+}
+.p-chip b { color: var(--m-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.p-chip.is-on,
+.p-chip[aria-pressed="true"] { background: var(--m-surface3); color: var(--m-selected-ink); }
+button.p-chip { cursor: pointer; transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease); }
+button.p-chip:hover { background: var(--m-surface3); }
+
+/* The More tab's pages: those the tabs have no room for. */
+.p-more { list-style: none; display: grid; margin: 0 -4px; padding: 0; }
+.p-more li { display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 12px; border-radius: 12px; }
+.p-more svg { color: var(--m-muted); }
+
+.p-search { width: auto; height: 44px; margin: 10px 0 0; border-radius: 22px; }
+.p-search input { caret-color: var(--m-accent); }
+
+/* The foot: the player bar floating over the tabs, Blend's way. */
+.p-foot { position: relative; z-index: 1; }
+.p-bar {
+  margin: 0 8px 8px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--m-surface2);
+  box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.4);
+}
+.p-bar-row { display: flex; align-items: center; gap: 4px; height: 64px; padding: 0 4px 0 8px; }
+.p-now {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 56px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--m-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease);
+}
+.p-now:hover { background: var(--m-hover); }
+.p-now:active { background: var(--m-press); }
+.p-now img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
+.p-now-text { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.p-now-text b,
+.p-now-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-now-text b { font-weight: 400; }
+.p-now-text small { color: var(--m-muted); font-size: 13px; }
+.p-bar .a-ico { width: 40px; height: 40px; }
+.p-bar .a-round { width: 44px; height: 44px; }
+.p-toggle svg { fill: currentColor; }
+.p-toggle .i-play { margin-left: 2px; }
+.p-toggle .i-pause { display: none; fill: none; }
+.p-toggle.is-playing .i-play { display: none; }
+.p-toggle.is-playing .i-pause { display: block; }
+.p-played { display: block; height: 2px; background: var(--m-border); }
+.p-played span { display: block; width: 0; height: 100%; background: var(--m-accent); }
+
+/* The tabs: Material's navigation bar, the one shown in the accent, on a
+   pill. Under them, the system's gesture bar. */
+.p-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: 84px;
+  padding: 12px 0 0;
+  background: #0f0f10;
+}
+.p-tabs::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 108px;
+  height: 4px;
+  margin-left: -54px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.78);
+  pointer-events: none;
+}
+.p-tabs button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--m-muted);
+  font: 600 12px/1.2 Selawik, "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+.p-tab-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 32px;
+  border-radius: 16px;
+  transition: background-color var(--medium) var(--ease), transform var(--medium) var(--spring);
+}
+.p-tabs button:hover .p-tab-icon { background: var(--m-hover); }
+.p-tabs button:active .p-tab-icon { transform: scale(0.92); }
+.p-tabs [aria-current="page"] { color: var(--m-selected-ink); }
+.p-tabs [aria-current="page"] .p-tab-icon { background: color-mix(in srgb, var(--m-accent) 22%, transparent); }
+
+/* The now playing sheet: up from the foot over the page, which dims, to
+   just under the status bar. */
+.p-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms var(--ease);
+}
+.phone.is-sheet .p-scrim { opacity: 1; pointer-events: auto; }
+.p-sheet {
+  position: absolute;
+  inset: 38px 0 0;
+  z-index: 3;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border-radius: 28px 28px 0 0;
+  background: var(--m-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 -12px 32px -8px rgba(0, 0, 0, 0.7);
+  transform: translateY(104%);
+  transition: transform 460ms var(--ease-glide);
+}
+.phone.is-sheet .p-sheet { transform: none; }
+.p-sheet.is-dragged { transition: none; }
+.p-sheet-head { padding: 8px 12px 10px; touch-action: none; cursor: grab; }
+.p-handle { display: block; width: 32px; height: 4px; margin: 0 auto 8px; border-radius: 2px; background: var(--m-track); }
+.p-sheet-bar { display: flex; align-items: center; gap: 8px; }
+.p-sheet-bar .a-ico { width: 40px; height: 40px; cursor: pointer; }
+.p-sheet-bar .p-chips { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+/* The sheet's pages: the one chosen, which a sideways swipe changes. It
+   comes in from the side it was swiped from. */
+.p-sheet-pages { position: relative; min-height: 0; touch-action: pan-y; }
+.p-sheet-bar .p-chips::-webkit-scrollbar,
+.p-sheet-page::-webkit-scrollbar { display: none; }
+.p-sheet-page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.p-sheet-page[hidden] { display: none; }
+@keyframes p-page-in {
+  from { opacity: 0; transform: translateX(calc(var(--from, 1) * 28px)); }
+}
+.p-sheet-page.is-in { animation: p-page-in 280ms var(--ease-glide); }
+.p-playing { display: grid; justify-items: center; align-content: start; gap: 16px; padding: 8px 24px 24px; }
+.p-sheet-cover { width: 312px; height: 312px; border-radius: 12px; object-fit: cover; box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--art) 60%, transparent); }
+.p-sheet-titles { display: grid; gap: 4px; justify-self: stretch; min-width: 0; }
+.p-sheet-titles b { font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-sheet-titles small { color: var(--m-muted); font-size: 15px; }
+.p-progress { justify-self: stretch; grid-template-columns: 40px minmax(0, 1fr) 40px; }
+.p-progress .a-slider { margin: 0 8px; }
+.p-transport { display: flex; align-items: center; gap: 12px; }
+.p-transport .a-ico { width: 40px; height: 40px; }
+.p-transport .a-round { width: 48px; height: 48px; }
+.p-transport .a-main { width: 64px; height: 64px; }
+.p-actions { display: flex; align-items: center; gap: 4px; }
+.p-actions .a-ico { width: 40px; height: 40px; }
+.p-actions .a-speed { width: auto; min-width: 40px; }
+.p-lyrics { display: grid; place-items: center; padding: 24px; }
+.p-lyrics .app-empty { font-size: 22px; font-weight: 700; text-align: center; }
+.p-queue { padding: 8px 8px 24px; }
+.p-queue .app-cap { padding-left: 16px; }
+
+/* Narrow screens: the phone alone, in the middle, as wide as the column
+   lets it be. */
+@container (max-width: 700px) {
+  .demo-wrap .phone-stand,
+  .demo-wrap[data-view="mini"] .phone-stand {
+    position: static;
+    /* Flex centres the phone's box, which is wider than the column before
+       its scale, on the column's middle, past both of its sides. */
+    display: flex;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    overflow-x: clip;
+    padding-bottom: 8px;
+  }
+  .demo-wrap .phone {
+    position: relative;
+    transform-origin: 50% 0;
+    margin-bottom: calc(804px * (var(--pfit, 0.8) - 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p-sheet,
+  .p-scrim,
+  .p-tile img,
+  .p-tab-icon { transition: none; }
+  .p-sheet-page.is-in { animation: none; }
+}

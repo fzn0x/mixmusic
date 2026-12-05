@@ -8,7 +8,7 @@
 
 <p align="center"><strong>Mai kunnawa guda ɗaya don YouTube Music da Spotify.</strong></p>
 
-<p align="center">Manhajar YouTube Music da Spotify don macOS, Windows da Linux. YouTube Music yana aiki ba tare da asusu ba. Bincike ɗaya, jerin gaba ɗaya, playlist ɗin da aka haɗa, kalmomin waƙa masu daidaita da waƙar, podcast, fayilolin kiɗanka na kanka, kunna a wata naʼura, jigogi da plugin.</p>
+<p align="center">Manhajar YouTube Music da Spotify don macOS, Windows, Linux, Android, iPhone da iPad. YouTube Music yana aiki ba tare da asusu ba. Bincike ɗaya, jerin gaba ɗaya, playlist ɗin da aka haɗa, kalmomin waƙa masu daidaita da waƙar, podcast, fayilolin kiɗanka na kanka, kunna a wata naʼura, jigogi da plugin.</p>
 
 <p align="center"><sub>Wannan fassara ce ta <a href="README.md">README na Turanci</a>. Idan akwai bambanci, na Turanci shi ne mafi sabo.</sub></p>
 
@@ -20,7 +20,7 @@
   <a href="https://pkg.go.dev/github.com/fzn0x/mixmusic"><img src="https://pkg.go.dev/badge/github.com/fzn0x/mixmusic.svg" alt="Go Reference" /></a>
   <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/fzn0x/mixmusic" alt="Sigar Go" /></a>
   <a href="https://awesomemygo.dev/apps/mixmusic"><img src="https://awesomemygo.dev/badge.svg" height="20" alt="An saka shi a Awesome MyGo" /></a>
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey" alt="macOS, Windows da Linux" />
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-lightgrey" alt="macOS, Windows, Linux, Android, iPhone da iPad" />
   <a href="#lasisi"><img src="https://img.shields.io/badge/license-MIT%20or%20GPL--3.0-blue" alt="MIT ko GPL-3.0" /></a>
 </p>
 
@@ -493,10 +493,15 @@ yake aiki a kwamfutarka.
   zaman burauzar da ka shiga da ita (MixMusic yana karanta shi da yt-dlp
   ɗinsa, kuma yana riƙe da kukis na YouTube kaɗai); ko ka liƙa Cookie header
   na shafin music.youtube.com da aka shiga.
-- **Spotify:** Spotify yana barin manhaja ta yi wa masu amfani har biyar
-  hidima, kuma muddin mai ita yana da Premium kawai, don haka kana shiga ne
-  da manhajar Spotify ta kanka. Yana ɗaukar minti biyu:
-  [docs/spotify.md](docs/spotify.md) yana jagorantarka.
+- **Spotify:** zaɓi Zaman yanar gizo (`sp_dc`) a Settings › Accounts, sannan
+  ka shiga Spotify a taga da ke buɗewa, a burauzar da MixMusic yake buɗewa
+  da sabon bayanin martaba na kansa, ko ta shigo da ko liƙa kukis ɗin
+  `sp_dc`. Ba a buƙatar manhajar masu haɓaka ko Premium, kuma waƙoƙin
+  Spotify suna kunnawa daga rikodinsu a YouTube Music. Don kunna sautin
+  Spotify na kansa, ka shiga da manhajar Spotify ta kanka maimakon haka,
+  wadda Spotify yake barin ta yi wa masu amfani har biyar hidima muddin
+  mai ita yana da Premium. [docs/spotify.md](docs/spotify.md) yana
+  jagorantarka a duka biyun.
 - **Last.fm:** ƙirƙiri asusun API a
   [last.fm/api/account/create](https://www.last.fm/api/account/create)
   (kowane suna, ba callback URL), liƙa API key da shared secret ɗinsa a

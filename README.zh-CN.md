@@ -8,7 +8,7 @@
 
 <p align="center"><strong>一个播放器，同时播放 YouTube Music 和 Spotify。</strong></p>
 
-<p align="center">适用于 macOS、Windows 和 Linux 的 YouTube Music 与 Spotify 客户端。YouTube Music 无需账号即可使用。统一的搜索和播放队列，还有混合歌单、同步歌词、播客、你自己的音乐文件、投放、主题和插件。</p>
+<p align="center">适用于 macOS、Windows、Linux、Android、iPhone 和 iPad 的 YouTube Music 与 Spotify 客户端。YouTube Music 无需账号即可使用。统一的搜索和播放队列，还有混合歌单、同步歌词、播客、你自己的音乐文件、投放、主题和插件。</p>
 
 <p align="center"><sub>本文译自<a href="README.md">英文 README</a>，如有出入，以最新的英文版为准。</sub></p>
 
@@ -20,7 +20,7 @@
   <a href="https://pkg.go.dev/github.com/fzn0x/mixmusic"><img src="https://pkg.go.dev/badge/github.com/fzn0x/mixmusic.svg" alt="Go 参考文档" /></a>
   <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/fzn0x/mixmusic" alt="Go 版本" /></a>
   <a href="https://awesomemygo.dev/apps/mixmusic"><img src="https://awesomemygo.dev/badge.svg" height="20" alt="已被 Awesome MyGo 收录" /></a>
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey" alt="macOS、Windows 和 Linux" />
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-lightgrey" alt="macOS、Windows、Linux、Android、iPhone 和 iPad" />
   <a href="#许可证"><img src="https://img.shields.io/badge/license-MIT%20or%20GPL--3.0-blue" alt="MIT 或 GPL-3.0" /></a>
 </p>
 
@@ -258,7 +258,7 @@ Flatpak 版把设置和音乐库保存在 `~/.var/app/io.github.fzn0x.mixmusic` 
 ### 账号（均为可选）
 
 - **YouTube Music**：在 Settings › Accounts（设置 › 账号）中选择 Sign in to YouTube Music（登录 YouTube Music），然后在弹出的窗口中登录 Google。你输入的内容只会发送给 Google。MixMusic 会加密保存登录会话；系统有密钥环时，密钥就存放在密钥环中。如果那个窗口打不开，或者 Google 拒绝它，可以用你自己的浏览器登录，MixMusic 会用一个它自己的新配置文件打开浏览器，你登录完成后再把这个配置文件删除；也可以导入你已登录的某个浏览器的会话（MixMusic 用它的 yt-dlp 读取，并且只保留 YouTube 的 cookie）；或者粘贴已登录的 music.youtube.com 标签页的 Cookie 请求头。
-- **Spotify**：Spotify 规定一个应用最多只能服务五个用户，而且只有在应用的所有者订阅了 Premium 时才行，所以你需要用自己创建的 Spotify 应用登录。只需两分钟：[docs/spotify.md](docs/spotify.md) 会一步步带你完成。
+- **Spotify**：在 Settings › Accounts（设置 › 账号）中选择“网页会话（`sp_dc`）”，然后在打开的窗口里登录 Spotify，或在 MixMusic 用全新的独立配置文件打开的浏览器里登录，也可以导入或粘贴 `sp_dc` cookie。不需要开发者应用，也不需要 Premium，Spotify 的歌曲会播放它们在 YouTube Music 上的录音。想播放 Spotify 自己的音频，就改用你自己的 Spotify 应用登录；Spotify 规定一个应用最多只能服务五个用户，而且只有在应用的所有者订阅了 Premium 时才行。[docs/spotify.md](docs/spotify.md) 会一步步带你完成这两种方式。
 - **Last.fm**：在 [last.fm/api/account/create](https://www.last.fm/api/account/create) 创建一个 API 账号（名称随意，不用填回调 URL），把它的 API key 和 shared secret 粘贴到 Settings › Accounts 中，然后在浏览器中授权 MixMusic。
 - **ListenBrainz**：把你的 [ListenBrainz 设置](https://listenbrainz.org/settings/)中的 user token，或你自己服务器上的 user token，粘贴到 Settings › Accounts 中。
 - **Libre.fm**：在 Settings › Accounts 中连接，然后在浏览器中，于 Libre.fm 的页面（或其他 GNU FM 服务器的页面）上批准 MixMusic。

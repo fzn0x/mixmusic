@@ -7,8 +7,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MixMusic: Spotify and YouTube Music in one desktop player</title>
-  <meta name="description" content="A free, open-source desktop player for macOS, Windows and Linux: one search, queue and library for Spotify and YouTube Music, with lyrics and podcasts." />
+  <title>MixMusic: Spotify and YouTube Music in one music player</title>
+  <meta name="description" content="A free, open-source music player for macOS, Windows, Linux, Android, iPhone and iPad: one search, queue and library for Spotify and YouTube Music, with lyrics and podcasts." />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#fff8f8" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
@@ -34,8 +34,8 @@
   {%- set base = config.extra.canonical_url | trim_end(pat='/') %}
   {%- set root = base ~ "/" %}
   {%- set image = base ~ "/assets/og.jpg" %}
-  {%- set social_title = "MixMusic: Spotify and YouTube Music in one desktop player" %}
-  {%- set social_description = "One search, one queue and one library across Spotify and YouTube Music, with lyrics, podcasts and downloads, in a free, open-source desktop player you can theme and extend." %}
+  {%- set social_title = "MixMusic: Spotify and YouTube Music in one music player" %}
+  {%- set social_description = "One search, one queue and one library across Spotify and YouTube Music, with lyrics, podcasts and downloads, in a free, open-source music player you can theme and extend." %}
   {%- set social_url = root %}
   {%- set social_kind = "website" %}
   {%- set social_base = base %}
@@ -45,9 +45,9 @@
     {"@type": "SoftwareApplication",
      "name": "MixMusic",
      "url": {{ root | json_encode | safe }},
-     "description": "A free, open-source desktop player for Spotify and YouTube Music: one search, one queue and one library across both, with synced lyrics, podcasts, downloads, themes and plugins.",
+     "description": "A free, open-source music player for Spotify and YouTube Music: one search, one queue and one library across both, with synced lyrics, podcasts, downloads, themes and plugins.",
      "applicationCategory": "MultimediaApplication",
-     "operatingSystem": "macOS 12 or later, Windows 10 and 11, Linux",
+     "operatingSystem": "macOS 12 or later, Windows 10 and 11, Linux, Android 8 or later, Android TV, iOS 17 or later, iPadOS 17 or later",
      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
      "isAccessibleForFree": true,
      "license": ["https://github.com/fzn0x/mixmusic/blob/main/LICENSE-MIT", "https://github.com/fzn0x/mixmusic/blob/main/LICENSE-GPL"],
@@ -197,7 +197,7 @@
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title">Spotify and YouTube&nbsp;Music <br class="hero-break" />in one player.</h1>
-        <p class="hero-sub">One search across both services, one queue that mixes them and one library that keeps them, with synced lyrics, podcasts and downloads, in a free, open-source desktop player you can theme and extend.</p>
+        <p class="hero-sub">One search across both services, one queue that mixes them and one library that keeps them, with synced lyrics, podcasts and downloads, in a free, open-source music player you can theme and extend.</p>
         <div class="actions">
           <a class="btn btn-filled btn-large" data-download href="https://github.com/fzn0x/mixmusic/releases/latest">
             <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-download" /></svg>
@@ -208,7 +208,7 @@
             <span>Star on GitHub</span>
           </a>
         </div>
-        <p class="meta">Version <span data-version>0.5.12</span> · MIT or GPLv3 · macOS, Windows and Linux · YouTube Music needs no account</p>
+        <p class="meta">Version <span data-version>0.5.12</span> · MIT or GPLv3 · macOS, Windows, Linux, Android, iPhone and iPad · YouTube Music needs no account</p>
       </div>
       {#- The screenshot for visitors without script, where the working
           copy below doesn't run. It is in a noscript, so that a browser
@@ -508,7 +508,7 @@
               <li><span class="mark mark-spotify" aria-hidden="true"></span>A disc for Spotify</li>
               <li><span class="mark mark-youtube" aria-hidden="true"></span>A square for YouTube Music</li>
             </ul>
-            <p class="note">YouTube Music needs no account. Spotify joins the same search once you sign in with an app of your own; <a href="{{ get_url(path='@/docs/spotify/index.md') }}">the guide</a> takes two minutes.</p>
+            <p class="note">YouTube Music needs no account. Spotify joins the same search once you sign in, with no developer app and no Premium; <a href="{{ get_url(path='@/docs/spotify/index.md') }}">the guide</a> shows how.</p>
           </div>
 
           <div class="panel" role="tabpanel" id="panel-queue" aria-labelledby="tab-queue" data-shot="home" data-alt="MixMusic's home page: Jump back in, Add Spotify, Liked songs and Your mixes as rounded cards, and Recently played under them." hidden>
@@ -548,7 +548,7 @@
 
           <div class="panel" role="tabpanel" id="panel-accounts" aria-labelledby="tab-accounts" data-shot="accounts" data-alt="Settings › Accounts, with the four steps to sign in to Spotify." hidden>
             <h3>Your own music comes along</h3>
-            <p>Sign in to YouTube Music on Google's own page, or import the sign-in of a browser you use, for your home feed and library, and to Spotify with an app of your own. Likes and saves reach the service too.</p>
+            <p>Sign in to YouTube Music on Google's own page, or import the sign-in of a browser you use, for your home feed and library, and to Spotify the same ways, with no app of your own. Likes and saves reach the service too.</p>
             <p class="note">Last.fm gets every track you hear, and Discord shows what plays on your profile.</p>
           </div>
         </div>
@@ -748,7 +748,7 @@
         <h3>What it needs</h3>
         <dl>
           <div><dt>YouTube Music</dt><dd>yt-dlp, which MixMusic installs for you from Settings › Playback, and a JavaScript runtime on your PATH: Deno, Node.js, Bun or QuickJS.</dd></div>
-          <div><dt>Spotify</dt><dd>An app of your own from the Spotify developer dashboard, made with a Spotify account that has Premium. <a href="{{ get_url(path='@/docs/spotify/index.md') }}">The guide</a> walks through it.</dd></div>
+          <div><dt>Spotify</dt><dd>Only your Spotify account, free or Premium: MixMusic signs in with your web session, and Spotify tracks play from their recording on YouTube Music. To play Spotify's own audio, an app of your own from the Spotify developer dashboard, made with an account that has Premium. <a href="{{ get_url(path='@/docs/spotify/index.md') }}">The guide</a> walks through both.</dd></div>
           <div><dt>First launch</dt><dd>The macOS app is not notarized yet: open it once from System Settings › Privacy &amp; Security › Open Anyway. The Windows installer is not signed yet: if SmartScreen warns, choose More info › Run anyway.</dd></div>
           <div><dt>Linux</dt><dd>GTK 3, and PulseAudio (which PipeWire serves too) or ALSA; signing in to YouTube Music takes WebKitGTK 4.1. The Flatpak needs only Flatpak, and brings the rest with it. On Debian and Ubuntu:<pre class="cmd" data-copy="Copy the command"><code>sudo apt install libgtk-3-0 libpulse0 libwebkit2gtk-4.1-0</code></pre></dd></div>
         </dl>

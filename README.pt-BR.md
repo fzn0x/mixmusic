@@ -8,7 +8,7 @@
 
 <p align="center"><strong>Um único player para YouTube Music e Spotify.</strong></p>
 
-<p align="center">Cliente de YouTube Music e Spotify para macOS, Windows e Linux. O YouTube Music funciona sem conta. Uma busca, uma fila, playlists mistas, letras sincronizadas, podcasts, seus próprios arquivos de música, transmissão para outros aparelhos, temas e plugins.</p>
+<p align="center">Cliente de YouTube Music e Spotify para macOS, Windows, Linux, Android, iPhone e iPad. O YouTube Music funciona sem conta. Uma busca, uma fila, playlists mistas, letras sincronizadas, podcasts, seus próprios arquivos de música, transmissão para outros aparelhos, temas e plugins.</p>
 
 <p align="center"><sub>Esta é uma tradução do <a href="README.md">README em inglês</a>. Se houver diferenças, vale a versão atual em inglês.</sub></p>
 
@@ -20,7 +20,7 @@
   <a href="https://pkg.go.dev/github.com/fzn0x/mixmusic"><img src="https://pkg.go.dev/badge/github.com/fzn0x/mixmusic.svg" alt="Referência do Go" /></a>
   <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/fzn0x/mixmusic" alt="Versão do Go" /></a>
   <a href="https://awesomemygo.dev/apps/mixmusic"><img src="https://awesomemygo.dev/badge.svg" height="20" alt="Listado no Awesome MyGo" /></a>
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey" alt="macOS, Windows e Linux" />
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-lightgrey" alt="macOS, Windows, Linux, Android, iPhone e iPad" />
   <a href="#licença"><img src="https://img.shields.io/badge/license-MIT%20or%20GPL--3.0-blue" alt="MIT ou GPL-3.0" /></a>
 </p>
 
@@ -492,10 +492,14 @@ desktop.
   você entrou (o MixMusic a lê com o yt-dlp e guarda só os cookies do
   YouTube); ou cole o cabeçalho Cookie de uma aba music.youtube.com em que
   você já entrou.
-- **Spotify:** o Spotify deixa um app atender até cinco usuários, e só
-  enquanto o dono dele tem Premium, então você entra com um app do Spotify
-  seu. Leva dois minutos: [docs/spotify.md](docs/spotify.md) guia você
-  pelo processo.
+- **Spotify:** escolha Sessão web (`sp_dc`) em Settings › Accounts e
+  entre no Spotify na janela que abre, em um navegador que o MixMusic abre
+  com um perfil novo só dele, ou importando ou colando o cookie `sp_dc`.
+  Não precisa de app de desenvolvedor nem de Premium, e as faixas do
+  Spotify tocam pela gravação delas no YouTube Music. Para tocar o áudio
+  do próprio Spotify, entre com um app do Spotify seu, que o Spotify deixa
+  atender até cinco usuários enquanto o dono dele tem Premium.
+  [docs/spotify.md](docs/spotify.md) guia você pelos dois processos.
 - **Last.fm:** crie uma conta de API em
   [last.fm/api/account/create](https://www.last.fm/api/account/create)
   (qualquer nome, sem URL de callback), cole a chave de API e o segredo

@@ -8,7 +8,7 @@
 
 <p align="center"><strong>Satu pemutar untuk YouTube Music dan Spotify.</strong></p>
 
-<p align="center">Klien YouTube Music dan Spotify untuk macOS, Windows, dan Linux. YouTube Music bisa dipakai tanpa akun. Satu pencarian, satu antrean, playlist campuran, lirik tersinkron, podcast, file musik Anda sendiri, casting, tema, dan plugin.</p>
+<p align="center">Klien YouTube Music dan Spotify untuk macOS, Windows, Linux, Android, iPhone, dan iPad. YouTube Music bisa dipakai tanpa akun. Satu pencarian, satu antrean, playlist campuran, lirik tersinkron, podcast, file musik Anda sendiri, casting, tema, dan plugin.</p>
 
 <p align="center"><sub>Ini terjemahan dari <a href="README.md">README berbahasa Inggris</a>. Jika ada perbedaan, yang terbaru adalah versi bahasa Inggris.</sub></p>
 
@@ -20,7 +20,7 @@
   <a href="https://pkg.go.dev/github.com/fzn0x/mixmusic"><img src="https://pkg.go.dev/badge/github.com/fzn0x/mixmusic.svg" alt="Referensi Go" /></a>
   <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/fzn0x/mixmusic" alt="Versi Go" /></a>
   <a href="https://awesomemygo.dev/apps/mixmusic"><img src="https://awesomemygo.dev/badge.svg" height="20" alt="Terdaftar di Awesome MyGo" /></a>
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey" alt="macOS, Windows, dan Linux" />
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-lightgrey" alt="macOS, Windows, Linux, Android, iPhone, dan iPad" />
   <a href="#lisensi"><img src="https://img.shields.io/badge/license-MIT%20or%20GPL--3.0-blue" alt="MIT atau GPL-3.0" /></a>
 </p>
 
@@ -506,11 +506,16 @@ bagaimana Flatpak berjalan di desktop Anda.
   (MixMusic membacanya dengan yt-dlp-nya, dan hanya menyimpan cookie
   YouTube); atau tempelkan header Cookie dari tab music.youtube.com yang
   sudah masuk.
-- **Spotify:** Spotify hanya mengizinkan sebuah aplikasi melayani paling
-  banyak lima pengguna, dan hanya selama pemiliknya berlangganan Premium,
-  jadi Anda masuk dengan aplikasi Spotify buatan Anda sendiri. Hanya butuh
-  dua menit: [docs/spotify.md](docs/spotify.md) memandu Anda langkah demi
-  langkah.
+- **Spotify:** pilih Sesi web (`sp_dc`) di Settings › Accounts (Pengaturan
+  › Akun), lalu masuk ke Spotify di jendela yang terbuka, di browser yang
+  dibuka MixMusic dengan profil baru miliknya sendiri, atau dengan
+  mengimpor atau menempelkan cookie `sp_dc`. Tidak perlu aplikasi
+  developer dan tidak perlu Premium, dan lagu Spotify diputar dari
+  rekamannya di YouTube Music. Untuk memutar audio Spotify sendiri, masuk
+  saja dengan aplikasi Spotify buatan Anda sendiri, yang oleh Spotify
+  boleh melayani paling banyak lima pengguna selama pemiliknya
+  berlangganan Premium. [docs/spotify.md](docs/spotify.md) memandu Anda
+  langkah demi langkah untuk keduanya.
 - **Last.fm:** buat akun API di
   [last.fm/api/account/create](https://www.last.fm/api/account/create)
   (nama apa saja, tanpa callback URL), tempelkan API key dan shared secret

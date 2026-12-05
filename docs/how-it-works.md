@@ -1,7 +1,7 @@
 # How MixMusic works
 <!-- docs: group=inside order=10 -->
 
-MixMusic is a native desktop player for YouTube Music and Spotify, written in Go. Here is how its engine, streams, Spotify, services and updates fit together.
+MixMusic is a native music player for YouTube Music and Spotify, written in Go. Here is how its engine, streams, Spotify, services and updates fit together.
 
 This page is the big picture for people who use MixMusic and want to know
 what happens behind a click. The pages after it go deeper: the
@@ -85,13 +85,15 @@ quality, for Premium's higher bitrate.
 
 ## Spotify
 
-MixMusic reads Spotify through the Spotify Web API: search, albums,
-artists, playlists, your library and your Spotify Connect devices. You
-sign in with a Spotify app of your own, as Spotify allows a development
-app only five users and only while its owner has Premium:
-[Spotify](spotify.md) walks you through it. The sign-in happens in your
-browser, with PKCE, and comes back to MixMusic at
-`http://127.0.0.1:47823/callback` on your own computer.
+MixMusic reads Spotify's search, albums, artists, playlists and your
+library one of two ways. With your Spotify web session (`sp_dc`), it
+asks the web player's own API, as open.spotify.com does, with no
+developer app and no Premium. With a Spotify app of your own, it asks the
+Spotify Web API, which also lists your Spotify Connect devices; Spotify
+allows a development app only five users and only while its owner has
+Premium. That sign-in happens in your browser, with PKCE, and comes back
+to MixMusic at `http://127.0.0.1:47823/callback` on your own computer.
+[Spotify](spotify.md) walks you through both.
 
 ## The services it talks to
 

@@ -29,7 +29,7 @@ test.describe("languages", () => {
       }));
       expect(got.lang).toBe(l.tag);
       expect(got.dir).toBe(l.rtl ? "rtl" : "");
-      expect(got.title, "the title is translated").not.toBe("MixMusic: Spotify and YouTube Music in one desktop player");
+      expect(got.title, "the title is translated").not.toBe("MixMusic: Spotify and YouTube Music in one music player");
       expect(got.canonical).toMatch(new RegExp(`/${l.dir}/$`));
       expect(got.alternates).toHaveLength(all + 1);
       expect(got.alternates).toContain("x-default");

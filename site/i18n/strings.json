@@ -1,11 +1,11 @@
 [
   {
-    "text": "MixMusic: Spotify and YouTube Music in one desktop player",
+    "text": "MixMusic: Spotify and YouTube Music in one music player",
     "kind": "text",
     "where": "title"
   },
   {
-    "text": "A free, open-source desktop player for macOS, Windows and Linux: one search, queue and library for Spotify and YouTube Music, with lyrics and podcasts.",
+    "text": "A free, open-source music player for macOS, Windows, Linux, Android, iPhone and iPad: one search, queue and library for Spotify and YouTube Music, with lyrics and podcasts.",
     "kind": "text",
     "where": "meta description"
   },
@@ -90,7 +90,7 @@
     "where": "#site-text video_play"
   },
   {
-    "text": "One search, one queue and one library across Spotify and YouTube Music, with lyrics, podcasts and downloads, in a free, open-source desktop player you can theme and extend.",
+    "text": "One search, one queue and one library across Spotify and YouTube Music, with lyrics, podcasts and downloads, in a free, open-source music player you can theme and extend.",
     "kind": "text",
     "where": "meta og:description"
   },
@@ -100,7 +100,7 @@
     "where": "meta og:image:alt"
   },
   {
-    "text": "A free, open-source desktop player for Spotify and YouTube Music: one search, one queue and one library across both, with synced lyrics, podcasts, downloads, themes and plugins.",
+    "text": "A free, open-source music player for Spotify and YouTube Music: one search, one queue and one library across both, with synced lyrics, podcasts, downloads, themes and plugins.",
     "kind": "text",
     "where": "structured data SoftwareApplication.description"
   },
@@ -125,7 +125,7 @@
     "where": "structured data Question.name"
   },
   {
-    "text": "Only for Spotify. Spotify lets an app serve up to five accounts, and only while its owner has Premium, so you sign in with a Spotify app of your own, made with an account that has Premium. Spotify tracks then play in MixMusic itself, on Windows and macOS, or on Spotify Connect, both with Premium, or from their recording on YouTube Music, which needs no Premium. \u003ca href=\"https://mixmusic.functionx.dev/docs/spotify/\"\u003eSpotify\u003c/a\u003e walks through it.",
+    "text": "No. Sign in to Spotify with your web session, free or Premium, and Spotify tracks play from their recording on YouTube Music. Premium is only for Spotify's own audio, in MixMusic itself, on Windows and macOS, or on Spotify Connect: that takes a Spotify app of your own, made with an account that has Premium, as Spotify lets an app serve up to five accounts, and only while its owner has Premium. \u003ca href=\"https://mixmusic.functionx.dev/docs/spotify/\"\u003eSpotify\u003c/a\u003e walks through both.",
     "kind": "text",
     "where": "structured data Answer.text"
   },
@@ -260,12 +260,12 @@
     "where": "h1#hero-title"
   },
   {
-    "text": "One search across both services, one queue that mixes them and one library that keeps them, with synced lyrics, podcasts and downloads, in a free, open-source desktop player you can theme and extend.",
+    "text": "One search across both services, one queue that mixes them and one library that keeps them, with synced lyrics, podcasts and downloads, in a free, open-source music player you can theme and extend.",
     "kind": "text",
     "where": "#top p"
   },
   {
-    "text": "Version \u003cspan data-version=\"\"\u003e0.5.12\u003c/span\u003e · MIT or GPLv3 · macOS, Windows and Linux · YouTube Music needs no account",
+    "text": "Version \u003cspan data-version=\"\"\u003e0.5.12\u003c/span\u003e · MIT or GPLv3 · macOS, Windows, Linux, Android, iPhone and iPad · YouTube Music needs no account",
     "kind": "html",
     "where": "#top p"
   },
@@ -570,7 +570,7 @@
     "where": "#panel-search li"
   },
   {
-    "text": "YouTube Music needs no account. Spotify joins the same search once you sign in with an app of your own; \u003ca href=\"https://mixmusic.functionx.dev/docs/spotify/\"\u003ethe guide\u003c/a\u003e takes two minutes.",
+    "text": "YouTube Music needs no account. Spotify joins the same search once you sign in, with no developer app and no Premium; \u003ca href=\"https://mixmusic.functionx.dev/docs/spotify/\"\u003ethe guide\u003c/a\u003e shows how.",
     "kind": "html",
     "where": "#panel-search p"
   },
@@ -700,7 +700,7 @@
     "where": "#panel-accounts h3"
   },
   {
-    "text": "Sign in to YouTube Music on Google's own page, or import the sign-in of a browser you use, for your home feed and library, and to Spotify with an app of your own. Likes and saves reach the service too.",
+    "text": "Sign in to YouTube Music on Google's own page, or import the sign-in of a browser you use, for your home feed and library, and to Spotify the same ways, with no app of your own. Likes and saves reach the service too.",
     "kind": "text",
     "where": "#panel-accounts p"
   },
@@ -1200,7 +1200,7 @@
     "where": "#download dt"
   },
   {
-    "text": "An app of your own from the Spotify developer dashboard, made with a Spotify account that has Premium. \u003ca href=\"https://mixmusic.functionx.dev/docs/spotify/\"\u003eThe guide\u003c/a\u003e walks through it.",
+    "text": "Only your Spotify account, free or Premium: MixMusic signs in with your web session, and Spotify tracks play from their recording on YouTube Music. To play Spotify's own audio, an app of your own from the Spotify developer dashboard, made with an account that has Premium. \u003ca href=\"https://mixmusic.functionx.dev/docs/spotify/\"\u003eThe guide\u003c/a\u003e walks through both.",
     "kind": "html",
     "where": "#download dd"
   },

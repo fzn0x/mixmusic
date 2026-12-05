@@ -8,7 +8,7 @@
 
 <p align="center"><strong>ለYouTube Music እና ለSpotify አንድ ማጫወቻ።</strong></p>
 
-<p align="center">ለmacOS፣ Windows እና Linux የYouTube Music እና የSpotify ደንበኛ። YouTube Music ያለ መለያ ይሠራል። አንድ ፍለጋ፣ አንድ ሰልፍ (ወረፋ)፣ የተቀላቀሉ ፕሌይሊስቶች፣ ከዘፈኑ ጋር የሚሄድ ግጥም፣ ፖድካስቶች፣ የራስዎ የሙዚቃ ፋይሎች፣ ካስቲንግ፣ ገጽታዎችና ፕለጊኖች።</p>
+<p align="center">ለmacOS፣ Windows፣ Linux፣ Android፣ iPhone እና iPad የYouTube Music እና የSpotify ደንበኛ። YouTube Music ያለ መለያ ይሠራል። አንድ ፍለጋ፣ አንድ ሰልፍ (ወረፋ)፣ የተቀላቀሉ ፕሌይሊስቶች፣ ከዘፈኑ ጋር የሚሄድ ግጥም፣ ፖድካስቶች፣ የራስዎ የሙዚቃ ፋይሎች፣ ካስቲንግ፣ ገጽታዎችና ፕለጊኖች።</p>
 
 <p align="center"><sub>ይህ የ<a href="README.md">እንግሊዝኛው README</a> ትርጉም ነው። በሁለቱ መካከል ልዩነት ካለ፣ ትክክለኛው የአሁኑ የእንግሊዝኛው ነው።</sub></p>
 
@@ -20,7 +20,7 @@
   <a href="https://pkg.go.dev/github.com/fzn0x/mixmusic"><img src="https://pkg.go.dev/badge/github.com/fzn0x/mixmusic.svg" alt="Go Reference" /></a>
   <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/fzn0x/mixmusic" alt="የGo ስሪት" /></a>
   <a href="https://awesomemygo.dev/apps/mixmusic"><img src="https://awesomemygo.dev/badge.svg" height="20" alt="በAwesome MyGo ላይ ተዘርዝሯል" /></a>
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey" alt="macOS፣ Windows እና Linux" />
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-lightgrey" alt="macOS፣ Windows፣ Linux፣ Android፣ iPhone እና iPad" />
   <a href="#ፈቃድ"><img src="https://img.shields.io/badge/license-MIT%20or%20GPL--3.0-blue" alt="MIT ወይም GPL-3.0" /></a>
 </p>
 
@@ -465,10 +465,14 @@ Flatpak አዲስ ነው፦ በዴስክቶፕዎ ላይ እንዴት እንደ�
   እና ከገቡ በኋላ ይሰርዘዋል፤ ወይም የገቡበትን ብሮውዘር ክፍለ ጊዜ ያስመጡ
   (MixMusic በyt-dlp ያነበዋል፣ የYouTube ኩኪዎችን ብቻ ያቆያል)፤ ወይም
   የገባ music.youtube.com ታብ የCookie header ይለጥፉ።
-- **Spotify፦** Spotify አንድ መተግበሪያ እስከ አምስት ተጠቃሚዎች እንዲያገለግል
-  ይፈቅዳል፣ ይህም ባለቤቱ Premium እስካለው ድረስ ብቻ ነው፣ ስለዚህ በራስዎ
-  Spotify መተግበሪያ ይገባሉ። ሁለት ደቂቃ ይወስዳል፦ [docs/spotify.md](docs/spotify.md)
-  ደረጃ በደረጃ ይመራዎታል።
+- **Spotify፦** በSettings › Accounts ውስጥ የድር ክፍለ ጊዜ (`sp_dc`) ይምረጡ፣
+  እና በሚከፈተው መስኮት ውስጥ፣ MixMusic በራሱ አዲስ መገለጫ በሚከፍተው ብሮውዘር
+  ውስጥ፣ ወይም የ`sp_dc` ኩኪውን በማስመጣት ወይም በመለጠፍ ወደ Spotify ይግቡ።
+  የገንቢ መተግበሪያም ሆነ Premium አያስፈልግም፣ የSpotify ትራኮችም በYouTube Music
+  ላይ ካለው ቅጂያቸው ይጫወታሉ። የSpotify የራሱን ድምፅ ለማጫወት በምትኩ በራስዎ
+  Spotify መተግበሪያ ይግቡ፣ Spotify ባለቤቱ Premium እስካለው ድረስ እስከ አምስት
+  ተጠቃሚዎች እንዲያገለግለው ይፈቅዳል። [docs/spotify.md](docs/spotify.md)
+  ሁለቱንም ደረጃ በደረጃ ይመራዎታል።
 - **Last.fm፦** በ[last.fm/api/account/create](https://www.last.fm/api/account/create)
   የAPI መለያ ይፍጠሩ (ማንኛውም ስም፣ callback URL አያስፈልግም)፣ የAPI ቁልፉንና
   shared secret ን በSettings › Accounts ውስጥ ይለጥፉ፣ እና MixMusic ን

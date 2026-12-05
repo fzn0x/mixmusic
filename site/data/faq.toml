@@ -25,13 +25,13 @@ how.
 [[questions]]
 question = "Do I need Spotify Premium?"
 answer = '''
-Only for Spotify. Spotify lets an app serve up to five accounts, and only
-while its owner has Premium, so you sign in with a Spotify app of your
-own, made with an account that has Premium. Spotify tracks then play in
-MixMusic itself, on Windows and macOS, or on Spotify Connect, both with
-Premium, or from their recording on YouTube Music, which needs no
-Premium.
-[Spotify](@/docs/spotify/index.md) walks through it.
+No. Sign in to Spotify with your web session, free or Premium, and
+Spotify tracks play from their recording on YouTube Music. Premium is
+only for Spotify's own audio, in MixMusic itself, on Windows and macOS,
+or on Spotify Connect: that takes a Spotify app of your own, made with an
+account that has Premium, as Spotify lets an app serve up to five
+accounts, and only while its owner has Premium.
+[Spotify](@/docs/spotify/index.md) walks through both.
 '''
 
 [[questions]]

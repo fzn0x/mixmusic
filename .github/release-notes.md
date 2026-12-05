@@ -22,6 +22,6 @@
 
 **First launch on Windows.** The installer is not signed yet: if SmartScreen warns, choose More info › Run anyway.
 
-**Playing music.** YouTube Music plays without anything else, apart from a few tracks, such as those made for children, which need yt-dlp: MixMusic installs it for you from Settings › Playback. Spotify needs an app of your own, which the [setup guide](https://github.com/{repo}/blob/{tag}/docs/spotify.md) walks through. The [README](https://github.com/{repo}/blob/{tag}/README.md#install) lists what each system needs.
+**Playing music.** YouTube Music plays without anything else, apart from a few tracks, such as those made for children, which need yt-dlp: MixMusic installs it for you from Settings › Playback. Spotify needs only your Spotify account, free or Premium: MixMusic signs in with your web session, and Spotify tracks play from their recording on YouTube Music. To play Spotify's own audio, the [setup guide](https://github.com/{repo}/blob/{tag}/docs/spotify.md) walks through an app of your own. The [README](https://github.com/{repo}/blob/{tag}/README.md#install) lists what each system needs.
 
 Verify downloads with `SHA256SUMS`.

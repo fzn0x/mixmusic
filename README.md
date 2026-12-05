@@ -67,7 +67,7 @@ both services in one player:
 
 What MixMusic does, area by area, and where you find it in the app.
 **Built in** means it works by itself. [Features](docs/features.md) lists
-all 363 features from 0.1.0 to 0.5.12, one line each, with the version
+all 397 features from 0.1.0 to 0.5.13, one line each, with the version
 each came in.
 
 ### Search and play

@@ -1,7 +1,7 @@
 # Features
 <!-- docs: group=start order=15 -->
 
-Every feature of MixMusic, from 0.1.0 to 0.5.12, one line each: what it does and where to find it. "Built in" means it works by itself, with nothing to open or turn on. Each name links to the page that tells more. A feature of only one or two systems says which.
+Every feature of MixMusic, from 0.1.0 to 0.5.13, one line each: what it does and where to find it. "Built in" means it works by itself, with nothing to open or turn on. Each name links to the page that tells more. A feature of only one or two systems says which.
 
 ## Search and play
 
@@ -105,6 +105,7 @@ Shows and episodes of YouTube Music and Spotify, kept apart from songs.
 - **[Mark as played](podcasts.md#an-episodes-menu).** Marks an episode as played or unplayed from its menu. *An episode's menu* · since 0.5.9
 - **[Continue on your phone](podcasts.md#with-youtube-music).** Signed in to YouTube Music, episodes start where your other devices left them and tell YouTube Music how far you got. *Built in* · since 0.5.9
 - **[Spotify's episodes](podcasts.md#spotifys-episodes).** Plays Spotify's podcast episodes from Spotify itself, in MixMusic on Windows and macOS, or on Spotify Connect. It needs Premium. *A show's page* · since 0.5.9
+- **[Episodes play forward](podcasts.md#a-shows-page).** Queues the episodes that came out after the one you start, leaving out those you heard, and, with Autoplay on, adds the show's next newer episode when the queue ends on one. *A show's page, a show's tile* · since 0.5.13
 - **[Episode details and chapters](podcasts.md#episode-details-and-chapters).** Shows an episode's show, views, date and description where a song shows lyrics. Times play from there and the chapter lights up. *Lyrics panel, Now playing* · since 0.5.9
 - **[Episode transcript](podcasts.md#episode-details-and-chapters).** Shows the captions of a YouTube Music episode under its details as a timed transcript, where a click plays from there. *Now playing* · since 0.5.12
 - **[Podcast speed](podcasts.md#speed).** Plays episodes at a speed of their own, apart from songs. *Settings › Playback › Speed, Player bar* · since 0.5.9
@@ -164,6 +165,7 @@ What you keep in MixMusic and on your services, and what you did with it.
 - **[Download folder and metered connections](library.md#where-they-are).** Chooses where downloads are kept, and whether they download on metered connections. *Settings › Playback › Downloads* · since 0.5.9
 - **[Offline cache](library.md#the-offline-cache).** Keeps the tracks you played so they play again without the network, up to a size you choose. *Settings › Playback › Offline cache* · since 0.1.0
 - **[Kept covers](library.md#the-offline-cache).** Keeps the covers you saw on disk, up to 256 MB, so they show at once and offline. *Settings › Playback › Offline cache* · since 0.5.6
+- **[Move the offline cache](library.md#the-offline-cache).** Moves the offline audio cache to another folder, merges it with the downloads folder, and sets its size to any limit up to 1 TB, or Unlimited. *Settings › Playback › Offline cache* · since 0.5.13
 
 ## Music on this computer
 
@@ -197,6 +199,7 @@ Signing in to YouTube Music, scrobbling and Discord.
 - **[Sign in with your browser](accounts.md#sign-in-with-your-browser).** Signs in to YouTube Music in Firefox or Zen with a fresh profile, where Google refuses the sign-in window. *Settings › Accounts › YouTube Music* · since 0.5.11
 - **[Import a browser's session](accounts.md#import-from-a-browser).** Takes the YouTube Music session of a browser you signed in with, without using the sign-in window. *Settings › Accounts › YouTube Music* · since 0.5.9
 - **[Flatpak browsers](accounts.md#import-from-a-browser).** Imports a YouTube Music sign-in from browsers installed from Flathub too. *Settings › Accounts › YouTube Music* · Linux only · since 0.5.9
+- **[Spotify web session](spotify.md#web-session-sp_dc-recommended).** Signs in to Spotify with your web session (`sp_dc`), with no developer app and no Premium: in a window, in a browser profile of its own, or by importing or pasting the cookie. Its search, Home shelves and playlists all show, and the songs play from YouTube Music. *Settings › Accounts › Spotify* · since 0.5.13
 - **[Paste a cookie header](accounts.md#paste-a-cookie-header).** Signs in to YouTube Music with a pasted Cookie header or a cookies.txt file. *Settings › Accounts › YouTube Music* · since 0.5.9
 - **[Several Google accounts and brand channels](accounts.md#several-google-accounts-and-brand-channels).** Chooses which Google account or brand channel to use, each with its own home feed, library and likes. *Settings › Accounts › YouTube Music* · brand channels since 0.3.0, several accounts since 0.5.9
 - **[YouTube Music history](accounts.md#your-youtube-music-history).** Adds what you play to your YouTube Music history, which its home and radios learn from, unless you turn it off. *Settings › Accounts › YouTube Music* · since 0.3.0
@@ -345,7 +348,7 @@ How MixMusic sits in your system.
 - **[mixmusic:// links](desktop.md#mixmusic-links).** Opens a page of MixMusic, a search or a track from a browser or another app. *A mixmusic:// link* · since 0.1.0
 - **[Now playing for overlays](stream-overlay.md#show-it-in-obs).** Serves what plays to a stream overlay, as a card with the cover, title and progress bar for an OBS browser source. *Settings › Desktop › Now playing for overlays* · since 0.5.11
 - **[Overlay data for your own page](stream-overlay.md#make-your-own-overlay).** Tells what plays as JSON, the cover and Server-Sent Events on this computer, for an overlay of your own. *Settings › Desktop › Now playing for overlays* · since 0.5.11
-- **[Control from another program](control-api.md).** Plays, pauses, skips, seeks, sets the volume, shuffles, repeats, likes and plays a track of the queue from a Stream Deck plugin, a macro or a script, over HTTP on `127.0.0.1`, each request with a token, and streams the whole state as it changes. *Settings › Desktop › Programs on this computer* · since 0.5.14
+- **[Control from another program](control-api.md).** Plays, pauses, skips, seeks, sets the volume, shuffles, repeats, likes and plays a track of the queue from a Stream Deck plugin, a macro or a script, over HTTP on `127.0.0.1`, each request with a token, and streams the whole state as it changes. *Settings › Desktop › Programs on this computer* · since 0.5.13
 - **[Windows proxy](streams.md#proxies).** Connects through the proxy set in Windows' settings, as browsers do, and follows it as VPN and proxy apps turn it on and off. *Built in* · Windows only · since 0.5.9
 
 ## Look and feel
@@ -370,6 +373,7 @@ Themes, colours, sizes and motion.
 - **[Reduced motion](look-and-feel.md#reduced-motion).** Moves less while the system asks for less motion: theme effects, springs, the visualizer and the wavy bar hold still. *Built in* · since 0.1.0
 - **[Title bar follows the theme](getting-started.md#the-window).** Draws the window's title bar and buttons light or dark as the theme is. *Built in* · since 0.5.0
 - **Sharp covers on dense screens.** Fetches covers and music videos at the display's own pixels, so they stay sharp on Retina and other high-density screens. *Built in* · since 0.5.12
+- **Sharp covers of videos.** Shows a music video's or an upload's cover in the largest picture YouTube keeps of it, on the now playing page, the video page, the lyrics stage, the mini player, notifications and the system's media controls, and in downloads and exports. Lists and tiles keep the small one. *Built in* · since 0.5.13
 
 ## Marketplace and plugins
 
@@ -390,6 +394,38 @@ Community themes and plugins, and the plugin system itself.
 - **[Plugin widgets](plugins.md#pages-and-widgets).** Lets a plugin add widgets to the now playing page, under the lyrics. *Now playing* · since 0.5.0
 - **[Plugin storage and quit](plugins.md#the-api).** Keeps up to 1 MB of storage for each plugin, and stops plugins when you quit so they can save. *Settings › Plugins* · since 0.1.0
 - **[Sleep Timer and Spectrum plugins](marketplace.md#install-and-enable-a-plugin).** Come from the community: a sleep timer that fades out then pauses, beside MixMusic's own, and a radial spectrum of what plays on Now playing. *Marketplace* · since 0.1.0
+
+## Phones, tablets and TVs
+
+MixMusic on Android phones and tablets, iPhone and iPad, and Android TV, laid out for each.
+
+- **[Android phones and tablets](getting-started.md#install).** Installs from the release's APK on Android 8 and later: one for every chip, or the smaller one of the device's own, Chromebooks and 32-bit Arm phones too. *The release page* · Android only · since 0.5.13
+- **[iPhone and iPad](getting-started.md#install).** Builds for your own iPhone or iPad on a Mac with Xcode and a free Apple ID. *A Mac with Xcode* · iPhone and iPad · since 0.5.13
+- **[Updates on Android](getting-started.md#install).** Says a new version is out, and offers the APK of the device's chip, which installs over this copy. *Settings › About* · Android only · since 0.5.13
+- **[Android TV and Google TV](getting-started.md#install).** Installs from the TV's APK, and shows on the TV's home screen with its banner, in the computer's layout. *The TV's home screen* · Android TV and Google TV · since 0.5.13
+- **[The TV's remote](getting-started.md#install).** Moves the focus from one control to the next with the remote's arrows, and presses what has it with OK. The focus ring shows wider, to see from across the room. *Built in* · Android TV and Google TV · since 0.5.13
+- **Pages for a phone.** Shows each page across the whole screen, with tabs for Home, Search, Library and More along the foot, and a player bar of one row above them. *Built in* · Phones · since 0.5.13
+- **Now playing sheet.** Opens from the player bar with the cover, the seek bar and the controls, the lyrics and the queue a swipe away, and the speed and the sleep timer. A swipe down closes it. *Player bar* · Phones and tablets · since 0.5.13
+- **Two panes on a tablet.** Shows the rail folded to its icons beside the page in portrait and in an iPad's Split View, and the computer's layout in landscape, keeping the page and its place as it turns. *Built in* · Tablets · since 0.5.13
+- **Upright on a phone.** Stays upright on a phone, as a music player is held, where tablets and open foldables turn every way. *Built in* · Phones and tablets · since 0.5.13
+- **[Lyrics on its side](lyrics.md#full-screen-lyrics).** Turns the full-screen lyrics with the phone on its side, for longer lines across the screen. *Full-screen lyrics* · Phones · since 0.5.13
+- **Touch.** Plays a track with a tap and opens its menu with a long press. Rows show their menu button, tiles their play button, and pulling a page down refreshes it. *Built in* · Phones and tablets · since 0.5.13
+- **Swipe a song.** Likes a song with a swipe across its row, or plays it next or adds it to the queue. *A song's row* · Phones and tablets · since 0.5.13
+- **A tick under the finger.** Plays a small tick as a track is liked, a row of the queue moves or the sleep timer is set. *Built in* · Phones · since 0.5.13
+- **Resized without losing its place.** Keeps the page, the field you type in and an open dialog through an iPad's Split View, Slide Over and Stage Manager, and Android's split screen, free-form windows, a new density and a connected display. *Built in* · Tablets · since 0.5.13
+- **[Mini player on iPad](desktop.md#the-mini-player).** Opens the mini player in a window of its own, beside MixMusic and other apps. *Player bar* · iPad only · since 0.5.13
+- **Shortcuts on a tablet's keyboard.** Runs MixMusic's shortcuts from a keyboard attached to an iPad or an Android tablet, with Command on an iPad, and shows their keys once one is attached. *Keyboard* · Tablets · since 0.5.13
+- **The right keyboard.** Brings each text field its keyboard: a Search key for search, the keyboard of addresses, digits for codes, and no corrections or capitals for keys and tokens. *Built in* · Phones and tablets · since 0.5.13
+- **Plays in the background.** Plays on with the screen locked and in other apps, controlled from the lock screen, the notification, headphones and Bluetooth. A call pauses it and it plays again after; unplugged headphones pause it. *Built in* · Phones and tablets · since 0.5.13
+- **Comes back where it was.** Keeps the queue, where episodes were left and the settings as it goes to the background, and comes back to the page it showed, scrolled as far, when the system ended it there. *Built in* · Phones and tablets · since 0.5.13
+- **[Music on the phone](local-music.md#on-phones-and-tablets).** Plays the songs of Android's Music folder, once you allow it, or of MixMusic's folder in the Files app on iPhone and iPad, where Add songs copies more. *Library › On this device* · Phones and tablets · since 0.5.13
+- **[Music videos on a phone](playing-music.md#the-picture-of-music-videos).** Plays the picture of music videos and albums' moving covers, on a phone in the now playing sheet in place of the cover. *Now playing* · Phones and tablets · since 0.5.13
+- **[Downloads wait for Wi-Fi](library.md#where-they-are).** Holds downloads until Wi-Fi unless Download on mobile data lets them go on, and keeps them out of iCloud's backup on iPhone and iPad. *Settings › Playback › Downloads* · Phones and tablets · since 0.5.13
+- **[Data saver on mobile data](playing-music.md#data-saver).** Plays songs and music videos at data saver's quality over mobile data, whatever Quality says. *Settings › Playback* · Phones and tablets · since 0.5.13
+- **Share sheet.** Opens the system's share sheet with the link, or with the image of a song, an album, a playlist, the lyrics' lines or a recap. *Share* · Phones and tablets · since 0.5.13
+- **[Remote control from a phone](remote-control.md#from-a-phone-or-a-tablet).** Lists the computers with remote control on, found by themselves, to pair with and control. One it doesn't find is added by the address the computer shows. *More › Remote control* · Phones and tablets · since 0.5.13
+- **[YouTube Music sign-in from your computer](accounts.md#on-a-phone-or-a-tablet).** Signs in to YouTube Music with the sign-in of MixMusic on your computer, paired by remote control, once you allow it there. *Settings › Accounts › YouTube Music* · Phones and tablets · since 0.5.13
+- **Spotify sign-in in a window.** Opens Spotify's page for a Client ID's sign-in in a window of MixMusic, which closes once you agree, rather than in the browser. *Settings › Accounts › Spotify* · Phones and tablets · since 0.5.13
 
 ## Settings, languages and accessibility
 

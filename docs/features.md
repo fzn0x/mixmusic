@@ -181,6 +181,7 @@ Music files from your own folders, played like any other track.
 - **[Your music files in the library](local-music.md#library--on-this-computer).** Lists the songs, albums and artists of your folders with the tags and covers your files hold. *Library › On this computer* · since 0.5.10
 - **[Search your music files](local-music.md#search).** The search finds your own music files by title, artist and album, in a section of their own, even offline. *Search* · since 0.5.10
 - **[Formats played](local-music.md#what-plays).** Plays MP3 without gaps, FLAC, WAV, M4A with AAC-LC, and Opus and Vorbis in Ogg. Files of more than two channels play in stereo. *Built in* · since 0.5.10
+- **[More formats](local-music.md#what-plays).** Plays Apple Lossless, AIFF, `.aac` files with their length, Opus in WebM and Matroska with their tags and lyrics, and audiobooks in `.m4b`; Apple Lossless and AIFF count as lossless copies. *Built in* · since 0.5.14
 - **[Tags and covers from files](local-music.md#tags-and-covers).** Reads titles, artists, albums and covers from your files' tags, or from an image beside the file. *Built in* · since 0.5.10
 - **[Watch folders for changes](local-music.md#add-a-folder).** A file you add, change, rename or remove in your music folders shows in the library within seconds. *Built in* · since 0.5.11
 - **[Rescan and remove folders](local-music.md#add-a-folder).** Reads your music folders again now, or takes a folder out of the library and leaves its files alone. *Settings › Playback › Music on this computer* · since 0.5.10

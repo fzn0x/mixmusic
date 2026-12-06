@@ -9,13 +9,16 @@ on this computer (#339). MixMusic changes a file only then.
   fields a `Fields` mask names, and keeps the rest; `Write` changes a
   file on the disk, and `Writable` tells first why it can't: a file
   read-only, a folder that can't take a new file, or a kind it doesn't
-  write (`ErrUnsupported`, as WAV). Each kind has its file:
-  - `id3.go`: ID3v2 at the start of an MP3, of the version the file had,
-    2.3 or 2.4, else 2.4; a 2.2 tag becomes 2.4, with the frames 2.4 has
-    names for. Text of 2.4 is UTF-8, of 2.3 ISO-8859-1 or UTF-16, several
-    values between NULs. Unsynchronisation is undone, an extended header
-    dropped, and frames that ask to go once the tag changes go. An ID3v1
-    tag at the end takes the new values as far as it holds them.
+  write (`ErrUnsupported`, as WAV, AIFF and Matroska). Each kind has its
+  file:
+  - `id3.go`: ID3v2 at the start of an MP3, or of a `.aac` file's ADTS
+    frames (`AAC`, which an export copies as `.aac`), of the version the
+    file had, 2.3 or 2.4, else 2.4; a 2.2 tag becomes 2.4, with the
+    frames 2.4 has names for. Text of 2.4 is UTF-8, of 2.3 ISO-8859-1 or
+    UTF-16, several values between NULs. Unsynchronisation is undone, an
+    extended header dropped, and frames that ask to go once the tag
+    changes go. An ID3v1 tag at the end takes the new values as far as it
+    holds them.
   - `flac.go`: the VORBIS_COMMENT block, and a PICTURE block for the
     cover; STREAMINFO stays first, the other blocks in their order, and
     padding fills the room the old metadata took when the new fits, so
@@ -27,11 +30,11 @@ on this computer (#339). MixMusic changes a file only then.
     sequence numbers and checksums, and a damaged page stops the write
     then. A file whose headers share a page with its audio is refused.
   - `mp4.go`: the items of the ilst of the moov's udta's meta, and of a
-    QuickTime moov's meta. When the moov changes size before the audio,
-    a free box after the ilst or after the moov takes up the difference
-    where it can; else the chunk offsets (`stco`, `co64`), the
-    fragments' base offsets (`tfhd`) and the random access index (`tfra`)
-    move with the audio.
+    QuickTime moov's meta, of AAC or Apple Lossless alike. When the moov
+    changes size before the audio, a free box after the ilst or after the
+    moov takes up the difference where it can; else the chunk offsets
+    (`stco`, `co64`), the fragments' base offsets (`tfhd`) and the random
+    access index (`tfra`) move with the audio.
   - `vorbis.go`: Vorbis comments, of FLAC, Opus and Vorbis. New values
     come first everywhere, so that a reader that takes the first of a
     key finds them.

@@ -22,11 +22,14 @@ song, which shows once and plays its best copy (#340).
   and length; else, of two files or more, a new song. A song whose files
   all went to another's group became that one. One without files is
   kept, with its key, for them to come back.
-- **The best copy** (`compareCopies`): lossless before lossy, then the
-  higher bitrate, of its file's size over its length, then the higher
-  sample rate. Until `Index.Inspect`'s function, `audio.Inspect` in the
-  app, read a copy's audio, its extension tells its codec; what it read
-  is kept by the copy's size and time of change.
+- **The best copy** (`compareCopies`): lossless (FLAC, ALAC, and the
+  PCM of WAV and AIFF) before lossy, then the higher bitrate, of its
+  file's size over its length, then the higher sample rate. Until
+  `Index.Inspect`'s function, `audio.Inspect` in the app, read a copy's
+  audio, its extension tells its codec, from the one list of the kinds
+  the library takes (`localfiles/kinds.go`): an M4A's is AAC until its
+  audio says ALAC; what it read is kept by the copy's size and time of
+  change.
 - **Kept in the data folder** (`internal/localfiles/songs.go`), in
   `local-copies.json`, beside the index, never in the files: the songs,
   their copies best first, those linked by hand, their keys and lengths,

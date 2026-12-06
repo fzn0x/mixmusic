@@ -116,9 +116,11 @@ on FCast receivers.
   it lists it, else the stream's AAC (`stream.AACPath`), and a song on this
   computer in its own format. A Google Cast session takes a stream as it
   comes, and a song on this computer in its own format
-  (`googleSource`): the default media receiver plays every kind the
-  library plays, but FLAC beyond 96 kHz and 24 bits and WAV of
+  (`googleSource`): the default media receiver plays the kinds of
+  `fileFormats`, but FLAC beyond 96 kHz and 24 bits and WAV of
   floating-point samples, which are refused, with why (`googleBeyond`).
+  The library's other kinds, Apple Lossless, AIFF, `.aac`, WebM and
+  Matroska, aren't cast.
 - **The device's queue** (`castqueue.go`): `castOut` is the player's
   `Queuer`. Its load of a track on a device with a queue (`castQueue`:
   Google Cast, FCast v4) loads the entries after it too, but for a track

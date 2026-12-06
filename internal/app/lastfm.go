@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -148,8 +149,16 @@ func (a *App) lastfmApprove(ctx context.Context, apiKey, secret string) (lastfm.
 	defer cancel()
 	client := lastfm.NewClient(apiKey, secret)
 	client.UserAgent = a.userAgent()
+	// Asking for the token checks the key and the secret with Last.fm,
+	// before the browser opens.
 	token, err := client.Token(ctx)
 	if err != nil {
+		switch lastfm.KeyProblem(err) {
+		case lastfm.BadKey:
+			return lastfm.Session{}, worded("Last.fm does not accept this API key: copy it again from your API accounts page", locales.AccountSettingsLastfmKeyRefused(), err)
+		case lastfm.BadSecret:
+			return lastfm.Session{}, worded("Last.fm does not accept this shared secret: copy it again, from the same API account as the key", locales.AccountSettingsLastfmSecretRefused(), err)
+		}
 		return lastfm.Session{}, err
 	}
 	if err := mygo.Shell.OpenExternal(client.AuthURL(token)); err != nil {
@@ -171,13 +180,44 @@ func (a *App) lastfmApprove(ctx context.Context, apiKey, secret string) (lastfm.
 	}
 }
 
+// lastfmKeyShape is what a Last.fm API key and shared secret look like: 32
+// hexadecimal digits.
+var lastfmKeyShape = regexp.MustCompile(`^[0-9a-fA-F]{32}$`)
+
+// lastfmBlock finds the two values in what Last.fm's page shows, pasted
+// whole: "API key  ...  Shared secret  ...".
+var (
+	lastfmBlockKey    = regexp.MustCompile(`(?i)api\s*key\W*([0-9a-f]{32})`)
+	lastfmBlockSecret = regexp.MustCompile(`(?i)secret\W*([0-9a-f]{32})`)
+)
+
+// SplitLastfmKeys cleans what the user pasted for the API key and the
+// shared secret: spaces around them go, and a block copied whole from
+// Last.fm's page, with its "API key" and "Shared secret" labels, in either
+// box, gives both.
+func SplitLastfmKeys(apiKey, secret string) (string, string) {
+	for _, text := range []string{apiKey, secret} {
+		k, sec := lastfmBlockKey.FindStringSubmatch(text), lastfmBlockSecret.FindStringSubmatch(text)
+		if k != nil && sec != nil {
+			return k[1], sec[1]
+		}
+	}
+	return strings.TrimSpace(apiKey), strings.TrimSpace(secret)
+}
+
 // LastfmLogin connects MixMusic to the user's Last.fm account, with the
 // API account they made on Last.fm: the user approves in their browser,
 // and MixMusic waits for it.
 func (s *Accounts) LastfmLogin(ctx context.Context, apiKey, secret string) (AccountsStatus, error) {
-	apiKey, secret = strings.TrimSpace(apiKey), strings.TrimSpace(secret)
+	apiKey, secret = SplitLastfmKeys(apiKey, secret)
 	if apiKey == "" || secret == "" {
 		return AccountsStatus{}, worded("paste the API key and the shared secret of your Last.fm API account", locales.AccountSettingsLastfmPasteKeys(), nil)
+	}
+	if !lastfmKeyShape.MatchString(apiKey) {
+		return AccountsStatus{}, worded("the API key is 32 letters and digits, 0 to 9 and a to f: copy it again from Last.fm", locales.AccountSettingsLastfmBadKey(), nil)
+	}
+	if !lastfmKeyShape.MatchString(secret) {
+		return AccountsStatus{}, worded("the shared secret is 32 letters and digits, 0 to 9 and a to f: copy it again from Last.fm", locales.AccountSettingsLastfmBadSecret(), nil)
 	}
 	session, err := s.a.lastfmApprove(ctx, apiKey, secret)
 	if err != nil {

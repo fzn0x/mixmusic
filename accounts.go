@@ -622,13 +622,25 @@ func (s *shell) lastfmAccount(c *ui.Context, lf app.LastfmAccount) {
 		s.found(c, locales.AccountSettingsConnectLastfm(), locales.AccountSettingsLastfmForm(), func() {
 			s.steps(c,
 				func() {
-					inlineMessage(c, locales.AccountSettingsLastfmStep1(mark(0, "Last.fm")), func(text string) {
+					inlineMessage(c, locales.AccountSettingsLastfmStep1(mark(0, "last.fm/api/account/create")), func(text string) {
 						s.linkOf(c, text, "https://www.last.fm/api/account/create")
 					})
 				},
-				func() { ui.Text(c, locales.AccountSettingsLastfmStep2()) },
+				func() {
+					inlineMessage(c, locales.AccountSettingsLastfmStep2(mark(0, "last.fm/api/accounts")), func(text string) {
+						s.linkOf(c, text, "https://www.last.fm/api/accounts")
+					})
+				},
 				func() { ui.Text(c, locales.AccountSettingsLastfmStep3()) },
+				func() { ui.Text(c, locales.AccountSettingsLastfmStep4()) },
 			)
+			ui.Row(c).Padding(4, 0).Children(func() {
+				if s.button(c, "lastfm-open", locales.AccountSettingsLastfmOpenPage(), false).Clicked() {
+					go s.svc.System.OpenExternal("https://www.last.fm/api/account/create")
+				}
+			})
+			// A block copied whole from Last.fm's page fills both boxes.
+			s.lastfmKey, s.lastfmSecret = app.SplitLastfmKeys(s.lastfmKey, s.lastfmSecret)
 			s.row(c, locales.AccountSettingsAPIKey(), "", func() {
 				keyboard(ui.TextInput(c.Key("lastfm-key"), &s.lastfmKey), fieldCode).Placeholder(locales.AccountSettingsCharsPlaceholder()).Width(260).Label(locales.AccountSettingsAPIKey())
 			})
@@ -641,7 +653,7 @@ func (s *shell) lastfmAccount(c *ui.Context, lf app.LastfmAccount) {
 				label = locales.AccountSettingsWaitingLastfm()
 			}
 			ui.Row(c).Padding(12, 0).Children(func() {
-				key, secret := strings.TrimSpace(s.lastfmKey), strings.TrimSpace(s.lastfmSecret)
+				key, secret := app.SplitLastfmKeys(s.lastfmKey, s.lastfmSecret)
 				if s.button(c, "lastfm-in", label, true).Disabled(busy || key == "" || secret == "").Clicked() {
 					s.notes = append(s.notes, notice(locales.AccountSettingsApproveLastfm()))
 					s.account("lastfm", locales.AccountSettingsConnectedLastfm(), func(ctx context.Context) error {

@@ -48,3 +48,19 @@ func TestLastfmWaitingAndLoves(t *testing.T) {
 		t.Errorf("expired: %q", got)
 	}
 }
+
+// TestLastfmFormGuide walks the user through making a Last.fm API account:
+// the steps, with the page to open and where the key and secret show.
+func TestLastfmFormGuide(t *testing.T) {
+	_, texts := showAccounts(t, app.AccountsStatus{})
+	got := texts()
+	for _, want := range []string{
+		"Open last.fm/api/account/create, sign in", "Leave the callback URL empty",
+		"lists them again on last.fm/api/accounts", "fills both boxes", "Approve MixMusic on the page",
+		"Open Last.fm's API page", "API key", "Shared secret",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the Last.fm form lacks %q: %q", want, got)
+		}
+	}
+}

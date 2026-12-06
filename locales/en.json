@@ -1,5 +1,4 @@
 {
-  "@@locale": "en",
   "aboutContribute": "contribute",
   "aboutDescription": "Spotify and YouTube Music in one player, open source under the MIT license or the GNU GPL, version 3. Your data lives in {dir}.",
   "@aboutDescription": {
@@ -172,6 +171,14 @@
   "accountSettingsDisconnectAskTitle": "disconnect Last.fm",
   "accountSettingsFinishSpotify": "Finish signing in in your browser",
   "accountSettingsLastfmAgain": "Connect again to go on scrobbling.",
+  "accountSettingsLastfmBadKey": "the API key is 32 letters and digits, 0 to 9 and a to f: copy it again from Last.fm",
+  "@accountSettingsLastfmBadKey": {
+    "description": "Why connecting to Last.fm didn't start, as a toast: what was pasted as the API key is not one."
+  },
+  "accountSettingsLastfmBadSecret": "the shared secret is 32 letters and digits, 0 to 9 and a to f: copy it again from Last.fm",
+  "@accountSettingsLastfmBadSecret": {
+    "description": "Why connecting to Last.fm didn't start, as a toast: what was pasted as the shared secret is not one."
+  },
   "accountSettingsLastfmConnectAgain": "connect again",
   "accountSettingsLastfmConnectFirst": "connect to Last.fm first",
   "@accountSettingsLastfmConnectFirst": {
@@ -186,15 +193,23 @@
       }
     }
   },
-  "accountSettingsLastfmForm": "Create an API account on Last.fm; any name and description will do, and the callback URL can stay empty. Paste its API key and shared secret here, and connect. Approve MixMusic on the page that opens in your browser. Connect to Last.fm. Scrobble, scrobbling. Sign in, log in. MixMusic keeps them in your system's credential store, with the connection.",
+  "accountSettingsLastfmForm": "Create an API account on Last.fm: open the API account page, sign in, and fill in the form, any application name and description, the callback URL empty. Last.fm shows the API key and the shared secret, and lists them on its API accounts page. Paste them here, or the whole block, and connect. Approve MixMusic on the page that opens in your browser. Connect to Last.fm. Scrobble, scrobbling. Sign in, log in. MixMusic keeps them in your system's credential store, with the connection.",
   "@accountSettingsLastfmForm": {
     "description": "Never shown: what Settings' search finds the Last.fm form by, its steps and labels, then words people search for, as \"Scrobble, scrobbling. Sign in, log in.\". Translate it, and give the words and synonyms people search for in your language."
   },
   "accountSettingsLastfmGone": "Last.fm no longer accepts this connection",
   "accountSettingsLastfmHint": "MixMusic keeps them in your system's credential store, with the connection.",
+  "accountSettingsLastfmKeyRefused": "Last.fm does not accept this API key: copy it again from your API accounts page",
+  "@accountSettingsLastfmKeyRefused": {
+    "description": "Why connecting to Last.fm failed, as a toast: Last.fm answered that it doesn't know the API key, or has suspended it."
+  },
   "accountSettingsLastfmLoves": "Send likes as loves",
   "accountSettingsLastfmLovesDesc": "A like loves the song on Last.fm, and an unlike takes the love back.",
   "accountSettingsLastfmLovesLabel": "Send likes to Last.fm as loves",
+  "accountSettingsLastfmOpenPage": "Open Last.fm's API page",
+  "@accountSettingsLastfmOpenPage": {
+    "description": "A button in Settings › Accounts › Last.fm that opens, in the browser, the page where an API account is made."
+  },
   "accountSettingsLastfmOther": "{count, plural, one {# scrobble was} other {# scrobbles were}} heard as {name} and not sent yet. Send them to {other}'s profile, or drop them.",
   "@accountSettingsLastfmOther": {
     "placeholders": {
@@ -213,6 +228,10 @@
   "@accountSettingsLastfmPasteKeys": {
     "description": "Why connecting to Last.fm didn't start, as a toast."
   },
+  "accountSettingsLastfmSecretRefused": "Last.fm does not accept this shared secret: copy it again, from the same API account as the key",
+  "@accountSettingsLastfmSecretRefused": {
+    "description": "Why connecting to Last.fm failed, as a toast: Last.fm answered that the shared secret doesn't match the API key."
+  },
   "accountSettingsLastfmSend": "send them",
   "accountSettingsLastfmSendTitle": "Send the waiting scrobbles to {other}?",
   "@accountSettingsLastfmSendTitle": {
@@ -222,18 +241,34 @@
       }
     }
   },
-  "accountSettingsLastfmStep1": "Create an API account on {link}; any name and description will do, and the callback URL can stay empty.",
+  "accountSettingsLastfmStep1": "Open {link}, sign in, and fill in the form: any application name, such as MixMusic, and a short description. Leave the callback URL empty.",
   "@accountSettingsLastfmStep1": {
-    "description": "The first step of connecting to Last.fm. {link} is Last.fm's name, a link to its page that makes an API account.",
+    "description": "The first step of connecting to Last.fm, in Settings › Accounts. {link} is the address of Last.fm's page that makes an API account, a link.",
     "placeholders": {
       "link": {
         "type": "String",
-        "example": "Last.fm"
+        "example": "last.fm/api/account/create"
       }
     }
   },
-  "accountSettingsLastfmStep2": "Paste its API key and shared secret here, and connect.",
-  "accountSettingsLastfmStep3": "Approve MixMusic on the page that opens in your browser.",
+  "accountSettingsLastfmStep2": "Send the form. Last.fm then shows the API key and the shared secret, and lists them again on {link}.",
+  "@accountSettingsLastfmStep2": {
+    "description": "The second step of connecting to Last.fm. {link} is the address of Last.fm's page that lists the user's API accounts, a link.",
+    "placeholders": {
+      "link": {
+        "type": "String",
+        "example": "last.fm/api/accounts"
+      }
+    }
+  },
+  "accountSettingsLastfmStep3": "Paste them below. The whole block Last.fm shows, pasted in the API key box, fills both boxes.",
+  "@accountSettingsLastfmStep3": {
+    "description": "The third step of connecting to Last.fm: the two boxes below it take the API key and the shared secret."
+  },
+  "accountSettingsLastfmStep4": "Approve MixMusic on the page that opens in your browser.",
+  "@accountSettingsLastfmStep4": {
+    "description": "The last step of connecting to Last.fm, after its connect button."
+  },
   "accountSettingsLastfmTooLong": "Last.fm did not hear from you in time: approve MixMusic in the browser, then connect again",
   "@accountSettingsLastfmTooLong": {
     "description": "Why connecting to Last.fm failed, as a toast."
@@ -15062,5 +15097,6 @@
       }
     }
   },
-  "zoomMenuReset": "reset"
+  "zoomMenuReset": "reset",
+  "@@locale": "en"
 }

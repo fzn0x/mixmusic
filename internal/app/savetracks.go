@@ -226,11 +226,14 @@ func (a *App) youtubeVideos(ctx context.Context, tracks []media.Track, finding f
 	ids := make([]string, len(tracks))
 	var look []int
 	for i, t := range tracks {
-		switch t.Source {
-		case media.SourceFile:
+		switch {
+		case t.Source == media.SourceFile:
 			saved.Files++
-		case media.SourceYouTube:
+		case t.Source == media.SourceYouTube:
 			_, ids[i], _ = media.ParseID(t.ID)
+		case t.IsEpisode():
+			// A podcast's episode on Spotify has no recording to find.
+			saved.NotFound++
 		default:
 			look = append(look, i)
 		}

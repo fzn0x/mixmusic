@@ -369,6 +369,7 @@ func (s *shell) mixShare(p media.Playlist, tracks []media.Track) shareTarget {
 				s.promptName(locales.CollabShareAsTitle(), locales.CollabNameLabel(), p.Title, locales.CollabShareButton(), func(name string) {
 					s.shareMixOnYouTube(name, tracks)
 				})
+				s.offerKeepInStep(p, tracks, media.Unlisted)
 			}
 		}
 	}

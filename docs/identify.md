@@ -2,7 +2,8 @@
 <!-- docs: group=using order=35 -->
 
 **Identify a song** names the song another app, MixMusic or a file plays,
-plays it, and keeps it in Library › Identified, where you find it again.
+or one playing in the room, plays it, and keeps it in Library ›
+Identified, where you find it again.
 MixMusic doesn't name songs itself: it asks [AudD](https://audd.io) or
 [ACRCloud](https://www.acrcloud.com), with a key of yours, and sends them
 nothing until you start a take.
@@ -31,7 +32,8 @@ time: saving another replaces it.
 **Identify a song…** is in the command palette, on <kbd>Ctrl</kbd>
 <kbd>Shift</kbd> <kbd>I</kbd> (<kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>I</kbd>
 on macOS), and a button at the end of the search box. It opens a sheet
-that starts listening at once to the source you chose last:
+that starts listening at once to the source you chose last, which
+**Source** changes:
 
 - **This computer's sound**, at first: what plays on this computer, in
   any app, a browser's tab or a video. MixMusic pauses what it plays
@@ -42,8 +44,15 @@ that starts listening at once to the source you chose last:
   macOS asks the first time, the visualizer's permission. On Linux, it
   hears the monitor of the default output through PulseAudio, or
   PipeWire's PulseAudio server. Before macOS 14.2, on Linux without either,
-  and with the permission refused, the sheet says why, and the other two
+  and with the permission refused, the sheet says why, and the other
   sources still work.
+- **Microphone**: the room around this computer, through its microphone:
+  a song in a shop, a car or on another device. MixMusic opens the
+  microphone only while a take runs, and closes it as the take names the
+  song, as you choose **Cancel**, and as the sheet closes. It pauses what
+  it plays itself during the take, as the microphone would hear it too,
+  and plays it again after. [The microphone](#the-microphone) tells what
+  each system asks first.
 - **What MixMusic plays**: the last 12 seconds MixMusic's own player
   played, at most, and what it plays during the take: for a DJ mix or an
   upload with no title. It hears the sound before the volume, so a song
@@ -64,6 +73,35 @@ When the take names no song, the sheet says why, with **Try again**: no
 song matches, it heard nothing, the service is busy, no answer came, the
 service refused your key or it has no requests left, the sound couldn't be
 heard, or the service answered what MixMusic can't read.
+
+## The microphone
+
+MixMusic asks for the microphone only when you start a take of
+**Microphone**: choosing it in the sheet, or opening the sheet, the tray's
+item or the global shortcut while it's the source of your last take.
+
+- **macOS** asks you the first time, with MixMusic's reason. Refused, the
+  sheet says so, and **Open settings** opens System Settings › Privacy &
+  Security › Microphone, where you allow it.
+- **Windows** asks nothing, but **Let desktop apps access your
+  microphone**, in Settings › Privacy & security › Microphone, keeps every
+  desktop app from it while it's off. The sheet then says so, and **Open
+  settings** opens that page. MixMusic hears the default recording device
+  in its raw mode, without the echo cancelling and noise suppression made
+  for calls, where the device has one.
+- **Linux** asks nothing: MixMusic hears the default source of PulseAudio
+  or PipeWire, or ALSA's default capture device where neither answers.
+  The Flatpak's permission of the sound server lets it record.
+
+A take that heard nothing says the microphone may be muted, or blocked in
+the system's settings, with **Open settings** on macOS and Windows. Without
+a microphone, the sheet says **No microphone found**, and while another
+app holds it alone, **Another app is using the microphone**.
+
+A Bluetooth headset may switch to its call mode while an app records from
+its microphone, at a lower sound quality, until the take ends: the sheet
+says so under **Microphone**. A computer's own microphone, or another
+one, keeps your headset as it was.
 
 ## The song's card
 
@@ -118,7 +156,8 @@ its notifications are off, the window shows the card at once.
 ## What a take sends
 
 Only a take you start sends anything, and only to the service of your key:
-up to 12 seconds of the sound it heard, as a WAV file of 16 kHz mono, with
+up to 12 seconds of the sound it heard, as a WAV file of 16 kHz mono, of
+this computer, of the microphone, of what MixMusic played or of a file, with
 your key: AudD's API token, or ACRCloud's access key and a signature made
 with its secret, which never leaves your computer. MixMusic makes one
 request at a time, a second apart; it tries again twice when the service
@@ -130,4 +169,4 @@ characters, and its cover shows only from the service's own image hosts,
 over HTTPS. [Your data and privacy](data-and-privacy.md#what-each-feature-sends-where)
 lists it with the others.
 
-Phones have no Identify a song: it hears a computer.
+Phones have no Identify a song, nor its microphone: it hears a computer.

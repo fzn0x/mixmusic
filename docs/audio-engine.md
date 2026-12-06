@@ -686,6 +686,14 @@ key, and nothing else, nor at any other time.
   `@DEFAULT_MONITOR@`, the monitor of the default output. Each gives
   float32 stereo at 48 kHz, which a take mixes down to mono and resamples
   to 16 kHz with the engine's own resampler.
+- **Microphone.** The system's default input device, opened as the take
+  starts and closed as it ends (`output.CaptureMicrophone`): on Windows,
+  WASAPI in shared mode on the default capture device, its raw stream
+  where it has one; on macOS, an input queue beside the output queue; on
+  Linux, a record stream of PulseAudio's on the default source, or ALSA's
+  default capture device where no server answers. Each gives float32 mono
+  at 48 kHz, which a take resamples to 16 kHz. MixMusic pauses what it
+  plays for the take, as the microphone would hear it.
 - **A file** decodes as a deck decodes it, from 30 seconds in, then from
   its middle.
 

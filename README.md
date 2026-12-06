@@ -144,8 +144,9 @@ each came in.
   releases. *An artist's page, Library › Artists*
 - **History, Stats and Your year:** minutes per day, your top songs and
   artists, and cards of them to share. *Library › History, Stats*
-- **Identify a song** another app, MixMusic or a file plays, through AudD
-  or ACRCloud with a key of yours, then play it, and find it again later.
+- **Identify a song** another app, MixMusic or a file plays, or one in
+  the room through the microphone, through AudD or ACRCloud with a key of
+  yours, then play it, and find it again later.
   *Search box, Ctrl+Shift+I, Tray, Library › Identified*
 - **Downloads** to play without the network, and an offline cache of the
   tracks you played. *A track's menu, Library › Downloads*

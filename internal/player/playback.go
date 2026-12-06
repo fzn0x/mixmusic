@@ -695,6 +695,7 @@ func (p *Player) retryStream(why error) {
 // onProgress counts the play, prepares the next track, or asks for
 // autoplay's radio after the last one, and crossfades.
 func (p *Player) onProgress() {
+	p.hear()
 	entry, ok := p.s.Current()
 	if !ok {
 		return
@@ -723,11 +724,12 @@ func (p *Player) onProgress() {
 		p.counted = entry.UID
 		track := entry.Track
 		if track.DurationMs == 0 && !p.s.Live && p.s.Duration > 0 {
-			// The list gave no length, and minutes are the lengths of the
-			// plays: record the length the stream told.
+			// The list gave no length, which the app may count where it
+			// doesn't hear how long plays sound: record the length the
+			// stream told.
 			track.DurationMs = int(p.s.Duration / time.Millisecond)
 		}
-		go p.svc.RecordPlay(track)
+		p.countHeard(track)
 	}
 	next, hasNext := p.s.UpNext()
 	if hasNext && next.UID != entry.UID && p.prepared != next.UID && pos > prepareAfter {
@@ -1049,6 +1051,9 @@ func (p *Player) stopAtEnd(ended bool) {
 	p.s.Playing = false
 	p.s.Position = 0
 	p.atEnd = true
+	// The track ended: the app hears how long it sounded.
+	p.hear()
+	p.tellHeard()
 	p.report()
 	p.emit(StateChange)
 }
@@ -1166,12 +1171,14 @@ func (p *Player) writeQueue() {
 }
 
 // Flush keeps the queue and the volume as the player last published them,
+// and tells the app how long the current entry's play sounded by then,
 // before it returns, for the app to call as it quits, on the main thread.
 // It writes the queue again only if the player published since the last
 // write. It never waits on the player's goroutine, which may itself wait
 // on the main thread, as the app's Report does for the tray: a flush that
 // waited for it, or a call of Close in its place, would hang the quit.
 func (p *Player) Flush() {
+	p.flushHeard()
 	p.writeQueue()
 	p.mu.Lock()
 	v := p.keptVolume(p.snap)

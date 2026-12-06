@@ -714,6 +714,40 @@ func (msgs Messages) AccountSettingsLastfmAgain() string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmAgain", nil)
 }
 
+// AccountSettingsLastfmBadKey says "the API key is 32 letters and digits, 0 to 9 and a to f: copy it again from Last.fm"
+// in the language the app shows.
+//
+// Why connecting to Last.fm didn't start, as a toast: what was pasted as
+// the API key is not one.
+func AccountSettingsLastfmBadKey() string { return In(i18n.Locale()).AccountSettingsLastfmBadKey() }
+
+// AccountSettingsLastfmBadKey says "the API key is 32 letters and digits, 0 to 9 and a to f: copy it again from Last.fm"
+// in the language of msgs.
+//
+// Why connecting to Last.fm didn't start, as a toast: what was pasted as
+// the API key is not one.
+func (msgs Messages) AccountSettingsLastfmBadKey() string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmBadKey", nil)
+}
+
+// AccountSettingsLastfmBadSecret says "the shared secret is 32 letters and digits, 0 to 9 and a to f: copy it again from Last.fm"
+// in the language the app shows.
+//
+// Why connecting to Last.fm didn't start, as a toast: what was pasted as
+// the shared secret is not one.
+func AccountSettingsLastfmBadSecret() string {
+	return In(i18n.Locale()).AccountSettingsLastfmBadSecret()
+}
+
+// AccountSettingsLastfmBadSecret says "the shared secret is 32 letters and digits, 0 to 9 and a to f: copy it again from Last.fm"
+// in the language of msgs.
+//
+// Why connecting to Last.fm didn't start, as a toast: what was pasted as
+// the shared secret is not one.
+func (msgs Messages) AccountSettingsLastfmBadSecret() string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmBadSecret", nil)
+}
+
 // AccountSettingsLastfmConnectAgain says "connect again"
 // in the language the app shows.
 func AccountSettingsLastfmConnectAgain() string {
@@ -764,7 +798,7 @@ func (msgs Messages) AccountSettingsLastfmDropped(count int) string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmDropped", map[string]any{"count": count})
 }
 
-// AccountSettingsLastfmForm says "Create an API account on Last.fm; any name and description will do, and the callback URL can stay empty. Paste its AP…"
+// AccountSettingsLastfmForm says "Create an API account on Last.fm: open the API account page, sign in, and fill in the form, any application name and …"
 // in the language the app shows.
 //
 // Never shown: what Settings' search finds the Last.fm form by, its steps
@@ -773,7 +807,7 @@ func (msgs Messages) AccountSettingsLastfmDropped(count int) string {
 // for in your language.
 func AccountSettingsLastfmForm() string { return In(i18n.Locale()).AccountSettingsLastfmForm() }
 
-// AccountSettingsLastfmForm says "Create an API account on Last.fm; any name and description will do, and the callback URL can stay empty. Paste its AP…"
+// AccountSettingsLastfmForm says "Create an API account on Last.fm: open the API account page, sign in, and fill in the form, any application name and …"
 // in the language of msgs.
 //
 // Never shown: what Settings' search finds the Last.fm form by, its steps
@@ -802,6 +836,24 @@ func AccountSettingsLastfmHint() string { return In(i18n.Locale()).AccountSettin
 // in the language of msgs.
 func (msgs Messages) AccountSettingsLastfmHint() string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmHint", nil)
+}
+
+// AccountSettingsLastfmKeyRefused says "Last.fm does not accept this API key: copy it again from your API accounts page"
+// in the language the app shows.
+//
+// Why connecting to Last.fm failed, as a toast: Last.fm answered that it
+// doesn't know the API key, or has suspended it.
+func AccountSettingsLastfmKeyRefused() string {
+	return In(i18n.Locale()).AccountSettingsLastfmKeyRefused()
+}
+
+// AccountSettingsLastfmKeyRefused says "Last.fm does not accept this API key: copy it again from your API accounts page"
+// in the language of msgs.
+//
+// Why connecting to Last.fm failed, as a toast: Last.fm answered that it
+// doesn't know the API key, or has suspended it.
+func (msgs Messages) AccountSettingsLastfmKeyRefused() string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmKeyRefused", nil)
 }
 
 // AccountSettingsLastfmLoves says "Send likes as loves"
@@ -838,6 +890,22 @@ func (msgs Messages) AccountSettingsLastfmLovesLabel() string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmLovesLabel", nil)
 }
 
+// AccountSettingsLastfmOpenPage says "Open Last.fm's API page"
+// in the language the app shows.
+//
+// A button in Settings › Accounts › Last.fm that opens, in the browser,
+// the page where an API account is made.
+func AccountSettingsLastfmOpenPage() string { return In(i18n.Locale()).AccountSettingsLastfmOpenPage() }
+
+// AccountSettingsLastfmOpenPage says "Open Last.fm's API page"
+// in the language of msgs.
+//
+// A button in Settings › Accounts › Last.fm that opens, in the browser,
+// the page where an API account is made.
+func (msgs Messages) AccountSettingsLastfmOpenPage() string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmOpenPage", nil)
+}
+
 // AccountSettingsLastfmOther says "{count, plural, one {# scrobble was} other {# scrobbles were}} heard as {name} and not sent yet. Send them to {other}…"
 // in the language the app shows.
 func AccountSettingsLastfmOther(count int, name string, other string) string {
@@ -866,6 +934,24 @@ func (msgs Messages) AccountSettingsLastfmPasteKeys() string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmPasteKeys", nil)
 }
 
+// AccountSettingsLastfmSecretRefused says "Last.fm does not accept this shared secret: copy it again, from the same API account as the key"
+// in the language the app shows.
+//
+// Why connecting to Last.fm failed, as a toast: Last.fm answered that the
+// shared secret doesn't match the API key.
+func AccountSettingsLastfmSecretRefused() string {
+	return In(i18n.Locale()).AccountSettingsLastfmSecretRefused()
+}
+
+// AccountSettingsLastfmSecretRefused says "Last.fm does not accept this shared secret: copy it again, from the same API account as the key"
+// in the language of msgs.
+//
+// Why connecting to Last.fm failed, as a toast: Last.fm answered that the
+// shared secret doesn't match the API key.
+func (msgs Messages) AccountSettingsLastfmSecretRefused() string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmSecretRefused", nil)
+}
+
 // AccountSettingsLastfmSend says "send them"
 // in the language the app shows.
 func AccountSettingsLastfmSend() string { return In(i18n.Locale()).AccountSettingsLastfmSend() }
@@ -888,42 +974,70 @@ func (msgs Messages) AccountSettingsLastfmSendTitle(other string) string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmSendTitle", map[string]any{"other": other})
 }
 
-// AccountSettingsLastfmStep1 says "Create an API account on {link}; any name and description will do, and the callback URL can stay empty."
+// AccountSettingsLastfmStep1 says "Open {link}, sign in, and fill in the form: any application name, such as MixMusic, and a short description. Leave th…"
 // in the language the app shows.
 //
-// The first step of connecting to Last.fm. {link} is Last.fm's name, a link
-// to its page that makes an API account.
+// The first step of connecting to Last.fm, in Settings › Accounts. {link}
+// is the address of Last.fm's page that makes an API account, a link.
 func AccountSettingsLastfmStep1(link string) string {
 	return In(i18n.Locale()).AccountSettingsLastfmStep1(link)
 }
 
-// AccountSettingsLastfmStep1 says "Create an API account on {link}; any name and description will do, and the callback URL can stay empty."
+// AccountSettingsLastfmStep1 says "Open {link}, sign in, and fill in the form: any application name, such as MixMusic, and a short description. Leave th…"
 // in the language of msgs.
 //
-// The first step of connecting to Last.fm. {link} is Last.fm's name, a link
-// to its page that makes an API account.
+// The first step of connecting to Last.fm, in Settings › Accounts. {link}
+// is the address of Last.fm's page that makes an API account, a link.
 func (msgs Messages) AccountSettingsLastfmStep1(link string) string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmStep1", map[string]any{"link": link})
 }
 
-// AccountSettingsLastfmStep2 says "Paste its API key and shared secret here, and connect."
+// AccountSettingsLastfmStep2 says "Send the form. Last.fm then shows the API key and the shared secret, and lists them again on {link}."
 // in the language the app shows.
-func AccountSettingsLastfmStep2() string { return In(i18n.Locale()).AccountSettingsLastfmStep2() }
-
-// AccountSettingsLastfmStep2 says "Paste its API key and shared secret here, and connect."
-// in the language of msgs.
-func (msgs Messages) AccountSettingsLastfmStep2() string {
-	return Catalog.Format(msgs.locale, "accountSettingsLastfmStep2", nil)
+//
+// The second step of connecting to Last.fm. {link} is the address of
+// Last.fm's page that lists the user's API accounts, a link.
+func AccountSettingsLastfmStep2(link string) string {
+	return In(i18n.Locale()).AccountSettingsLastfmStep2(link)
 }
 
-// AccountSettingsLastfmStep3 says "Approve MixMusic on the page that opens in your browser."
+// AccountSettingsLastfmStep2 says "Send the form. Last.fm then shows the API key and the shared secret, and lists them again on {link}."
+// in the language of msgs.
+//
+// The second step of connecting to Last.fm. {link} is the address of
+// Last.fm's page that lists the user's API accounts, a link.
+func (msgs Messages) AccountSettingsLastfmStep2(link string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmStep2", map[string]any{"link": link})
+}
+
+// AccountSettingsLastfmStep3 says "Paste them below. The whole block Last.fm shows, pasted in the API key box, fills both boxes."
 // in the language the app shows.
+//
+// The third step of connecting to Last.fm: the two boxes below it take the
+// API key and the shared secret.
 func AccountSettingsLastfmStep3() string { return In(i18n.Locale()).AccountSettingsLastfmStep3() }
 
-// AccountSettingsLastfmStep3 says "Approve MixMusic on the page that opens in your browser."
+// AccountSettingsLastfmStep3 says "Paste them below. The whole block Last.fm shows, pasted in the API key box, fills both boxes."
 // in the language of msgs.
+//
+// The third step of connecting to Last.fm: the two boxes below it take the
+// API key and the shared secret.
 func (msgs Messages) AccountSettingsLastfmStep3() string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmStep3", nil)
+}
+
+// AccountSettingsLastfmStep4 says "Approve MixMusic on the page that opens in your browser."
+// in the language the app shows.
+//
+// The last step of connecting to Last.fm, after its connect button.
+func AccountSettingsLastfmStep4() string { return In(i18n.Locale()).AccountSettingsLastfmStep4() }
+
+// AccountSettingsLastfmStep4 says "Approve MixMusic on the page that opens in your browser."
+// in the language of msgs.
+//
+// The last step of connecting to Last.fm, after its connect button.
+func (msgs Messages) AccountSettingsLastfmStep4() string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmStep4", nil)
 }
 
 // AccountSettingsLastfmTooLong says "Last.fm did not hear from you in time: approve MixMusic in the browser, then connect again"

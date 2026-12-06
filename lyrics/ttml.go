@@ -1,6 +1,7 @@
 package lyrics
 
 import (
+	"cmp"
 	"encoding/xml"
 	"errors"
 	"fmt"
@@ -16,7 +17,9 @@ import (
 // (<p>) is a line, sung at its begin time; the words of a line synced word
 // by word, its spans with times, are read as its text and as its Words.
 // Background vocals (spans of the role x-bg) follow the line's words, in
-// parentheses.
+// parentheses, and are its Background too. The singer of each line, its
+// agent, is its Singer, in lyrics sung by more than one, whose Singers
+// are the agents the lyrics name.
 //
 // As ParseLRC, it leaves out lines without times in lyrics that have some.
 // Lyrics without any times are plain. The Source of the lyrics is left
@@ -36,6 +39,18 @@ func ParseTTML(ttml string) (Lyrics, error) {
 		end            int // the paragraph's, -1 when it doesn't tell
 		text, bg       lineText
 		words          wordTimes
+		// vocals are the paragraph's background vocals, as its text has
+		// them, and agent its singer.
+		vocals []lineText
+		agent  string
+		// singers are the agents the lyrics name, agentIn tells that one
+		// is read, and named the one whose name is, -1 outside of one;
+		// divAgent is the singer of the division read, which its
+		// paragraphs take when they name none.
+		singers  []Singer
+		agentIn  bool
+		named    = -1
+		divAgent string
 		// skip is the depth of an element whose text isn't sung, as a
 		// translation, and bgAt the depth of a background vocal, 0
 		// outside of them; depth counts the elements open in the
@@ -53,8 +68,20 @@ func ParseTTML(ttml string) (Lyrics, error) {
 		switch t := tok.(type) {
 		case xml.StartElement:
 			if !in {
+				switch t.Name.Local {
+				case "agent":
+					singers = append(singers, Singer{ID: attr(t, "id"), Kind: attr(t, "type")})
+					agentIn = true
+				case "name":
+					if agentIn {
+						named = len(singers) - 1
+					}
+				case "div":
+					divAgent = attr(t, "agent")
+				}
 				if t.Name.Local == "p" {
 					in, depth, skip, bgAt = true, 0, 0, 0
+					agent, vocals = cmp.Or(attr(t, "agent"), divAgent), nil
 					begin = attr(t, "begin")
 					ms, ok := clockTime(begin)
 					if !ok {
@@ -88,12 +115,20 @@ func ParseTTML(ttml string) (Lyrics, error) {
 			}
 		case xml.EndElement:
 			if !in {
+				switch t.Name.Local {
+				case "name":
+					named = -1
+				case "agent":
+					agentIn, named = false, -1
+				case "div":
+					divAgent = ""
+				}
 				continue
 			}
 			if depth == 0 { // the paragraph's own end
 				in = false
 				said := text.collapsed()
-				line := Line{Text: string(said.runes)}
+				line := Line{Text: string(said.runes), Singer: agent}
 				ms, ok := clockTime(begin)
 				if !ok {
 					untimed = append(untimed, line)
@@ -101,6 +136,9 @@ func ParseTTML(ttml string) (Lyrics, error) {
 				}
 				line.TimeMs = ms
 				line.Words = words.words(said, end)
+				for _, v := range vocals {
+					line.Background = append(line.Background, Vocal{Text: string(v.runes), Words: words.words(v, end)})
+				}
 				timed = append(timed, line)
 				continue
 			}
@@ -110,26 +148,64 @@ func ParseTTML(ttml string) (Lyrics, error) {
 			case bgAt:
 				bgAt = 0
 				if vocal := bg.collapsed(); len(vocal.runes) > 0 {
+					p := vocal.parenthesized()
 					text.write(" ", -1)
-					text.add(vocal.parenthesized())
+					text.add(p)
+					vocals = append(vocals, p)
 				}
 			}
 			words.leave()
 			depth--
 		case xml.CharData:
-			if in && skip == 0 {
+			switch {
+			case in && skip == 0:
 				write(&text, &bg, bgAt, string(t), words.at())
+			case !in && named >= 0:
+				singers[named].Name += strings.TrimSpace(string(t))
 			}
 		}
 	}
 	if len(timed) > 0 {
 		slices.SortStableFunc(timed, func(a, b Line) int { return a.TimeMs - b.TimeMs })
-		return timedLyrics(timed, ""), nil
+		l := timedLyrics(timed, "")
+		l.Singers = sungBy(l.Lines, singers)
+		return l, nil
 	}
 	if untimed == nil {
 		untimed = []Line{}
 	}
-	return Lyrics{Lines: untimed}, nil
+	return Lyrics{Lines: untimed, Singers: sungBy(untimed, singers)}, nil
+}
+
+// sungBy returns the singers of lines sung by more than one: those the
+// lyrics name, declared, in their order, then those only lines name, in
+// the order they first sing. Lines all sung by one, or by none named, have
+// nobody's: their Singer is cleared, and sungBy returns nil.
+func sungBy(lines []Line, declared []Singer) []Singer {
+	var ids []string
+	for _, l := range lines {
+		if l.Singer != "" && !slices.Contains(ids, l.Singer) {
+			ids = append(ids, l.Singer)
+		}
+	}
+	if len(ids) < 2 {
+		for i := range lines {
+			lines[i].Singer = ""
+		}
+		return nil
+	}
+	var out []Singer
+	for _, s := range declared {
+		if s.ID != "" && slices.Contains(ids, s.ID) && !slices.ContainsFunc(out, func(o Singer) bool { return o.ID == s.ID }) {
+			out = append(out, s)
+		}
+	}
+	for _, id := range ids {
+		if !slices.ContainsFunc(out, func(o Singer) bool { return o.ID == id }) {
+			out = append(out, Singer{ID: id})
+		}
+	}
+	return out
 }
 
 // unsung are the roles of spans that hold what isn't sung, as the

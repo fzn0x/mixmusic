@@ -42,6 +42,84 @@ type Line struct {
 	// times; nil for lines synchronized line by line, and lyrics that
 	// aren't synchronized.
 	Words []Word `json:"words,omitempty"`
+	// Singer is the ID of the singer of the line, one of the lyrics'
+	// Singers, in lyrics sung by more than one that tell who sings each
+	// line; "" else.
+	Singer string `json:"singer,omitempty"`
+	// Background are the line's background vocals, sung behind its words,
+	// which Text and Words hold too, each where it comes, in parentheses:
+	// lyrics in TTML mark them so. Lead is the line without them.
+	Background []Vocal `json:"background,omitempty"`
+}
+
+// Vocal is a background vocal of a line: its text, as the line's Text has
+// it, in parentheses, and its words, as the line's Words have them, with
+// their times, where they have some.
+type Vocal struct {
+	Text  string `json:"text"`
+	Words []Word `json:"words,omitempty"`
+}
+
+// Singer is a singer of lyrics sung by more than one, as TTML's agents
+// name them: its ID, which lines name, its kind, "person", "group",
+// "character" or "other" as TTML has them, "" when unknown, and its name,
+// "" when the lyrics don't give it.
+type Singer struct {
+	ID   string `json:"id"`
+	Kind string `json:"kind,omitempty"`
+	Name string `json:"name,omitempty"`
+}
+
+// Lead returns the line without its background vocals: its text without
+// them and the space before each, and its words without theirs. A line
+// without any, or whose text doesn't hold them in their order, is as it
+// is; one whose words its text doesn't hold has none.
+func (l Line) Lead() (string, []Word) {
+	if len(l.Background) == 0 {
+		return l.Text, l.Words
+	}
+	var cuts [][2]int
+	from := 0
+	for _, v := range l.Background {
+		at := strings.Index(l.Text[from:], v.Text)
+		if at < 0 || v.Text == "" {
+			return l.Text, l.Words
+		}
+		a, b := from+at, from+at+len(v.Text)
+		from = b
+		switch {
+		case a > 0 && l.Text[a-1] == ' ':
+			a--
+		case b < len(l.Text) && l.Text[b] == ' ':
+			b++
+		}
+		cuts = append(cuts, [2]int{a, b})
+	}
+	var text strings.Builder
+	prev := 0
+	for _, c := range cuts {
+		text.WriteString(l.Text[prev:c[0]])
+		prev = c[1]
+	}
+	text.WriteString(l.Text[prev:])
+	lead := strings.TrimSpace(text.String())
+	if l.Words == nil {
+		return lead, nil
+	}
+	words := make([]Word, 0, len(l.Words))
+	from = 0
+	for _, w := range l.Words {
+		at := strings.Index(l.Text[from:], w.Text)
+		if at < 0 {
+			return lead, nil
+		}
+		start := from + at
+		from = start + len(w.Text)
+		if !slices.ContainsFunc(cuts, func(c [2]int) bool { return start >= c[0] && start < c[1] }) {
+			words = append(words, w)
+		}
+	}
+	return lead, words
 }
 
 // Word is a word of a line synchronized word by word, or a syllable of
@@ -84,13 +162,17 @@ type Lyrics struct {
 	// Note says why the lyrics don't show as their source has them, as
 	// synchronized lyrics shown without their times; "" when they do.
 	Note string `json:"note,omitempty"`
+	// Singers are the singers of lyrics sung by more than one that tell who
+	// sings each line, as a duet's in TTML, in the order the lyrics name
+	// them; nil else.
+	Singers []Singer `json:"singers,omitempty"`
 }
 
 // Untimed returns the lyrics without their times, as plain lyrics.
 func (l Lyrics) Untimed() Lyrics {
 	lines := make([]Line, len(l.Lines))
 	for i, line := range l.Lines {
-		lines[i] = Line{Text: line.Text}
+		lines[i] = Line{Text: line.Text, Singer: line.Singer}
 	}
 	l.Synced, l.Lines = false, lines
 	return l

@@ -94,7 +94,18 @@ func (s *shell) homePage(c *ui.Context) {
 					wrap := ui.Grid(c.Key("tile-spotify-wrap")).Columns(1).ColumnSpan(tileTall.cols).RowSpan(tileTall.rows).MinHeight(150)
 					wrap.Children(func() {
 						opened = s.flatTile(c, "tile-spotify", 3, tileSmall, columns, locales.HomeAddSpotify(), k.words(locales.HomeAddSpotifyCaption()), locales.HomeAddSpotify(), icon("plus"), nil)
-						dismiss := s.iconButton(c, "tile-spotify-hide", "close", locales.HomeEditHide(locales.HomeAddSpotify()), false, 14)
+						var dismiss ui.Element
+						if k.cards {
+							dismiss = s.iconButton(c, "tile-spotify-hide", "close", locales.HomeEditHide(locales.HomeAddSpotify()), false, 14)
+						} else {
+							dismiss = s.buttonBase(c.Key("tile-spotify-hide")).Size(28, 28).Radius(k.round(28)).
+								Label(locales.HomeEditHide(locales.HomeAddSpotify())).Tooltip(locales.HomeEditHide(locales.HomeAddSpotify())).
+								Cursor(ui.CursorPointer)
+							if hovers(c, dismiss) {
+								dismiss.Background(k.tileText.Alpha(0.18))
+							}
+							dismiss.Children(func() { ui.Icon(c, lineIcon(c, "close")).FontSize(14).TextColor(k.tileText) })
+						}
 						dismiss.Absolute().Top(8).End(8)
 						if dismiss.Clicked() {
 							dismissed = true

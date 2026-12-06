@@ -92,6 +92,9 @@ func (o *castOut) Queue(current string, ahead []player.Ahead) {
 	}
 	stray := o.followed != nil && o.followed.item.uid != current
 	if stray {
+		// What it plays tells the player nothing more.
+		o.gen++
+		o.media, o.idle = 0, true
 		o.dropQueue()
 	}
 	o.mu.Unlock()

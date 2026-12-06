@@ -40,6 +40,11 @@
   "lyricsSize": 1.3,
   "lyricsBall": false,
   "lyricsBallMotion": "boomerang",
+  "lyricsTextSize": 1.45,
+  "lyricsAlign": "center",
+  "lyricsSpacing": 2.5,
+  "lyricsOthers": "blur",
+  "lyricsDuets": false,
   "lyricsTranslate": [
     "ja",
     ""

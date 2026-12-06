@@ -24,8 +24,9 @@ const (
 	TranslateOnly = "only"
 )
 
-// languageRe matches the code of a language, as "ja" or "zh-Hant".
-var languageRe = regexp.MustCompile(`^[a-z]{2,3}(-[A-Z][a-z]{3})?$`)
+// languageRe matches the code of a language, as "ja", of one in a script,
+// as "zh-Hant", or of one in a region, as "pt-PT".
+var languageRe = regexp.MustCompile(`^[a-z]{2,3}(-([A-Z][a-z]{3}|[A-Z]{2}))?$`)
 
 // LyricStyle chooses how the full-screen lyrics look: their face, weight
 // and size, how the lines away from the one sung fade and blur, and the glow
@@ -66,6 +67,61 @@ const (
 	MaxLyricsSize  = 1.8
 	LyricsSizeStep = 0.1
 )
+
+// The bounds of the scale of the lyrics' text in the panel, on the now
+// playing page and in the mini player (LyricsTextSize), over Text size and
+// Zoom, and the step the settings move it by.
+const (
+	MinLyricsTextSize  = 0.75
+	MaxLyricsTextSize  = 2.5
+	LyricsTextSizeStep = 0.05
+)
+
+// The bounds of the room between the lines of lyrics (LyricsSpacing), as
+// a multiple of the room they have at 1, and the step the settings move it
+// by.
+const (
+	MinLyricsSpacing  = 1
+	MaxLyricsSpacing  = 4
+	LyricsSpacingStep = 0.1
+)
+
+// LyricAlign chooses the side the lines of lyrics line up on.
+type LyricAlign string
+
+const (
+	// LyricAlignStart lines them up on the side they read from: the left
+	// for a line in Latin letters, the right for one in Arabic.
+	LyricAlignStart LyricAlign = "start"
+	// LyricAlignCenter centres them.
+	LyricAlignCenter LyricAlign = "center"
+	// LyricAlignEnd lines them up on the side they read to.
+	LyricAlignEnd LyricAlign = "end"
+)
+
+// LyricAligns are the sides lyrics line up on, in the order the settings
+// list them. The first is the one a new install has, and the one a side the
+// settings don't know becomes.
+var LyricAligns = []LyricAlign{LyricAlignStart, LyricAlignCenter, LyricAlignEnd}
+
+// LyricOthers chooses how the lines of synced lyrics away from the line
+// sung show.
+type LyricOthers string
+
+const (
+	// LyricOthersSame shows them as they always did: those sung muted.
+	LyricOthersSame LyricOthers = "same"
+	// LyricOthersDim fades them, and shrinks them, the more the farther
+	// they lie from the line sung.
+	LyricOthersDim LyricOthers = "dim"
+	// LyricOthersBlur blurs them, the more the farther they lie.
+	LyricOthersBlur LyricOthers = "blur"
+)
+
+// LyricOthersWays are the ways the lines away from the line sung show, in
+// the order the settings list them. The first is the one a new install
+// has, and the one a way the settings don't know becomes.
+var LyricOthersWays = []LyricOthers{LyricOthersSame, LyricOthersDim, LyricOthersBlur}
 
 // The bounds of the timing of lyrics, in milliseconds (LyricsOffset, and
 // each song's own), and the steps the controls move it by: the slider of
@@ -151,6 +207,27 @@ type Lyrics struct {
 	// LyricsBallMotion is how the ball goes from one line to the next, one of
 	// LyricBallMotions.
 	LyricsBallMotion LyricBallMotion `json:"lyricsBallMotion"`
+	// LyricsTextSize scales the text of the lyrics in the panel, on the now
+	// playing page and in the mini player, over Text size and Zoom, from
+	// MinLyricsTextSize to MaxLyricsTextSize, in steps of
+	// LyricsTextSizeStep. The full-screen lyrics have LyricsSize.
+	LyricsTextSize float64 `json:"lyricsTextSize"`
+	// LyricsAlign is the side the lines of lyrics line up on, one of
+	// LyricAligns, there and in the full-screen lyrics.
+	LyricsAlign LyricAlign `json:"lyricsAlign"`
+	// LyricsSpacing multiplies the room between the lines of lyrics, there
+	// and in the full-screen lyrics, from MinLyricsSpacing to
+	// MaxLyricsSpacing, in steps of LyricsSpacingStep.
+	LyricsSpacing float64 `json:"lyricsSpacing"`
+	// LyricsOthers is how the lines of synced lyrics away from the line
+	// sung show in the panel and on the now playing page, one of
+	// LyricOthersWays.
+	LyricsOthers LyricOthers `json:"lyricsOthers"`
+	// LyricsDuets sets the lines of a duet's singers apart, where the lyrics
+	// tell who sings each: the first singer's on the start side, the
+	// second's on the end side, and a group's in the middle, whatever
+	// LyricsAlign says.
+	LyricsDuets bool `json:"lyricsDuets"`
 	// LyricsTranslate are the languages of the lyrics the user translates,
 	// codes of ISO 639-1 as "ja": their translation shows under each line.
 	// "" stands for lyrics whose language MixMusic can't tell.
@@ -173,6 +250,11 @@ func defaultLyrics() Lyrics {
 	l.LyricsSize = 1
 	l.LyricsBall = true
 	l.LyricsBallMotion = LyricBallMotions[0]
+	l.LyricsTextSize = 1
+	l.LyricsAlign = LyricAligns[0]
+	l.LyricsSpacing = 1
+	l.LyricsOthers = LyricOthersWays[0]
+	l.LyricsDuets = true
 	l.LyricsTranslate = []string{}
 	l.LyricsTranslateMode = TranslateUnder
 	l.LyricsRomanize = map[string]string{}
@@ -196,6 +278,14 @@ func (l Lyrics) clean() Lyrics {
 	if !slices.Contains(LyricBallMotions, l.LyricsBallMotion) {
 		l.LyricsBallMotion = LyricBallMotions[0]
 	}
+	l.LyricsTextSize = cleanStep(l.LyricsTextSize, MinLyricsTextSize, MaxLyricsTextSize, LyricsTextSizeStep)
+	if !slices.Contains(LyricAligns, l.LyricsAlign) {
+		l.LyricsAlign = LyricAligns[0]
+	}
+	l.LyricsSpacing = cleanStep(l.LyricsSpacing, MinLyricsSpacing, MaxLyricsSpacing, LyricsSpacingStep)
+	if !slices.Contains(LyricOthersWays, l.LyricsOthers) {
+		l.LyricsOthers = LyricOthersWays[0]
+	}
 	translate := []string{}
 	for _, lang := range l.LyricsTranslate {
 		if (lang == "" || languageRe.MatchString(lang)) && !slices.Contains(translate, lang) && len(translate) < 200 {
@@ -216,6 +306,16 @@ func (l Lyrics) clean() Lyrics {
 	}
 	l.LyricsRomanize = romanize
 	return l
+}
+
+// cleanStep is x within lo and hi, rounded to their step, which divides
+// 1; 1 for an x outside them, as one a hand typed into settings.json.
+func cleanStep(x, lo, hi, step float64) float64 {
+	if !(x >= lo && x <= hi) {
+		return 1
+	}
+	per := math.Round(1 / step)
+	return math.Round(x*per) / per
 }
 
 // Translation is the language lyrics translate to, as Settings › Playback

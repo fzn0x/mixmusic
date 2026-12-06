@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "ಸಿಗಲಿಲ್ಲ",
   "lyricsSourceOff": "ಆಫ್",
   "lyricsSourceOn": "ಆನ್",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "ಪ್ಲಗಿನ್ ಸೇರಿಸಿದ್ದು. ಕೇಳಲಾಗುವ ಪ್ರತಿ ಹಾಡಿನ ಶೀರ್ಷಿಕೆ, ಕಲಾವಿದರು, ಆಲ್ಬಮ್, ಅವಧಿ ಮತ್ತು ID ಗಳನ್ನು ಪಡೆಯುತ್ತದೆ.",
   "lyricsSourceQQMusicSent": "QQ Music ನಿಂದ ಸಿಂಕ್ ಆದ ಸಾಹಿತ್ಯ. ಶೀರ್ಷಿಕೆ ಮತ್ತು ಮೊದಲ ಕಲಾವಿದನನ್ನು ಕಳುಹಿಸುತ್ತದೆ.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "ಶೀರ್ಷಿಕೆ ಮತ್ತು ಕಲಾವಿದನ ಮೂಲಕ ಹುಡುಕಿ…",

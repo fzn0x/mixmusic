@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "រកមិនឃើញ",
   "lyricsSourceOff": "បិទ",
   "lyricsSourceOn": "បើក",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "បន្ថែមដោយកម្មវិធីជំនួយ។ ទទួលចំណងជើង សិល្បករ អាល់ប៊ុម រយៈពេល និង ID នៃបទនីមួយៗដែលវាត្រូវបានសួរ។",
   "lyricsSourceQQMusicSent": "ទំនុកច្រៀងធ្វើសមកាលកម្មពី QQ Music។ ផ្ញើចំណងជើង និងសិល្បករដំបូង។",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "ស្វែងរកតាមចំណងជើង និងសិល្បករ…",

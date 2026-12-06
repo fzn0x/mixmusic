@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "കണ്ടെത്തിയില്ല",
   "lyricsSourceOff": "ഓഫ്",
   "lyricsSourceOn": "ഓൺ",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "ഒരു പ്ലഗിൻ ചേർത്തത്. ചോദിക്കുന്ന ഓരോ പാട്ടിന്റെയും പേര്, ആർട്ടിസ്റ്റുകൾ, ആൽബം, ദൈർഘ്യം, ID-കൾ എന്നിവ ലഭിക്കുന്നു.",
   "lyricsSourceQQMusicSent": "QQ Music-ൽ നിന്നുള്ള സമന്വയിപ്പിച്ച വരികൾ. ശീർഷകവും ആദ്യ കലാകാരനും അയയ്ക്കുന്നു.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "പേരും ആർട്ടിസ്റ്റും കൊണ്ട് തിരയുക…",

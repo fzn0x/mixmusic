@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Ez da aurkitu",
   "lyricsSourceOff": "desaktibatuta",
   "lyricsSourceOn": "aktibatuta",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Plugin batek gehitua. Galdetzen zaion pista bakoitza jasotzen du: bere izenburua, artistak, albuma, iraupena eta IDak.",
   "lyricsSourceQQMusicSent": "QQ Music-eko letra sinkronizatuak. Izenburua eta lehen artista bidaltzen ditu.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Bilatu izenburuaren eta artistaren arabera…",

@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "सापडले नाहीत",
   "lyricsSourceOff": "बंद",
   "lyricsSourceOn": "चालू",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "प्लगइनने जोडलेले. ज्याबद्दल विचारले जाते त्या प्रत्येक ट्रॅकचे शीर्षक, कलाकार, अल्बम, लांबी आणि ID मिळवते.",
   "lyricsSourceQQMusicSent": "QQ Music कडून सिंक केलेले बोल. शीर्षक आणि पहिला कलाकार पाठवते.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "शीर्षक आणि कलाकारानुसार शोधा…",

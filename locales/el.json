@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Δεν βρέθηκαν",
   "lyricsSourceOff": "ανενεργή",
   "lyricsSourceOn": "ενεργή",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Προστέθηκε από προσθήκη. Λαμβάνει κάθε κομμάτι για το οποίο ερωτάται: τον τίτλο, τους καλλιτέχνες, το άλμπουμ, τη διάρκεια και τα αναγνωριστικά του.",
   "lyricsSourceQQMusicSent": "Συγχρονισμένοι στίχοι από το QQ Music. Στέλνει τον τίτλο και τον πρώτο καλλιτέχνη.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Αναζήτηση με τίτλο και καλλιτέχνη…",

@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "見つかりません",
   "lyricsSourceOff": "オフ",
   "lyricsSourceOn": "オン",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "プラグインが追加したソースです。問い合わせる曲ごとに、曲名、アーティスト、アルバム、長さ、IDを送信します。",
   "lyricsSourceQQMusicSent": "QQ Music の同期歌詞です。曲名と最初のアーティストを送信します。",
   "lyricsSourceRowLabel": "{name}、{state}",
   "lyricsSourceSearch": "タイトルとアーティストで検索…",

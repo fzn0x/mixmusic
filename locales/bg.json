@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Не е намерен",
   "lyricsSourceOff": "изключен",
   "lyricsSourceOn": "включен",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Добавен от приставка. Получава всяка песен, за която го питат: заглавието, изпълнителите, албума, дължината и идентификаторите ѝ.",
   "lyricsSourceQQMusicSent": "Синхронизиран текст от QQ Music. Изпраща заглавието и първия изпълнител.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Търсене по заглавие и изпълнител…",

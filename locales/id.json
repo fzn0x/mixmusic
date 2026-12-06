@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Tidak ditemukan",
   "lyricsSourceOff": "mati",
   "lyricsSourceOn": "menyala",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Ditambahkan oleh plugin. Mengambil setiap lagu yang ditanyakan kepadanya: judul, artis, album, durasi, dan ID-nya.",
   "lyricsSourceQQMusicSent": "Lirik tersinkron dari QQ Music. Mengirim judul dan artis pertama.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Cari menurut judul dan artis…",

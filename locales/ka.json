@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "ვერ მოიძებნა",
   "lyricsSourceOff": "გამორთული",
   "lyricsSourceOn": "ჩართული",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "დამატებულია პლაგინის მიერ. იღებს ყველა ტრეკს, რომლის შესახებაც ეკითხებიან: მის სათაურს, შემსრულებლებს, ალბომს, ხანგრძლივობასა და ID-ებს.",
   "lyricsSourceQQMusicSent": "სინქრონიზებული ტექსტი QQ Music-დან. აგზავნის სათაურსა და პირველ შემსრულებელს.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "ძიება სათაურით და შემსრულებლით…",

@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Nem található",
   "lyricsSourceOff": "ki",
   "lyricsSourceOn": "be",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Beépülő adta hozzá. Megkap minden számot, amelyről kérdezik: a címét, az előadóit, az albumát, a hosszát és az azonosítóit.",
   "lyricsSourceQQMusicSent": "Időzített dalszövegek a QQ Music szolgáltatásból. A címet és az első előadót küldi el.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Keresés cím és előadó alapján…",

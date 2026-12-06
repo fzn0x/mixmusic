@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Bulunamadı",
   "lyricsSourceOff": "kapalı",
   "lyricsSourceOn": "açık",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Bir eklenti tarafından eklendi. Sorulduğu her parçayı alır: başlığını, sanatçılarını, albümünü, süresini ve kimliklerini.",
   "lyricsSourceQQMusicSent": "QQ Music kaynağından zamanlı şarkı sözleri. Başlığı ve ilk sanatçıyı gönderir.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Başlığa ve sanatçıya göre ara…",

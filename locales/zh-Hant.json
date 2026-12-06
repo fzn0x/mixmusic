@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "找不到",
   "lyricsSourceOff": "關閉",
   "lyricsSourceOn": "開啟",
+  "lyricsSourcePluginName": "{name}（{plugin}）",
+  "lyricsSourcePluginSent": "由外掛程式新增。會取得向它查詢的每首曲目：標題、藝人、專輯、長度和 ID。",
   "lyricsSourceQQMusicSent": "來自 QQ Music 的同步歌詞。會傳送曲名與首位藝人。",
   "lyricsSourceRowLabel": "{name}，{state}",
   "lyricsSourceSearch": "依標題和藝人搜尋…",

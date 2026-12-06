@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "भेटिएन",
   "lyricsSourceOff": "निष्क्रिय",
   "lyricsSourceOn": "सक्रिय",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "प्लगइनले थपेको। सोधिएको हरेक ट्र्याकको शीर्षक, कलाकार, एल्बम, लम्बाइ र ID हरू पाउँछ।",
   "lyricsSourceQQMusicSent": "QQ Music बाट सिङ्क गरिएका शब्दहरू। शीर्षक र पहिलो कलाकार पठाउँछ।",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "शीर्षक र कलाकारद्वारा खोज्नुहोस्…",

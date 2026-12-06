@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Hayajapatikana",
   "lyricsSourceOff": "imezimwa",
   "lyricsSourceOn": "imewashwa",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Imeongezwa na programu-jalizi. Hupokea kila wimbo inaoulizwa: kichwa chake, wasanii, albamu, urefu na ID zake.",
   "lyricsSourceQQMusicSent": "Maneno yaliyosawazishwa kutoka QQ Music. Hutuma jina na msanii wa kwanza.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Tafuta kwa kichwa na msanii…",

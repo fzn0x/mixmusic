@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Nav atrasti",
   "lyricsSourceOff": "izslēgts",
   "lyricsSourceOn": "ieslēgts",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Pievienots ar spraudni. Saņem katru dziesmu, par kuru tam jautā: tās nosaukumu, izpildītājus, albumu, garumu un ID.",
   "lyricsSourceQQMusicSent": "Sinhronizēti dziesmu vārdi no QQ Music. Nosūta nosaukumu un pirmo izpildītāju.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Meklēt pēc nosaukuma un izpildītāja…",

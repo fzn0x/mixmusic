@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "મળ્યા નથી",
   "lyricsSourceOff": "બંધ",
   "lyricsSourceOn": "ચાલુ",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "પ્લગઇને ઉમેરેલું. જેના વિશે પૂછવામાં આવે તે દરેક ગીતનાં શીર્ષક, કલાકારો, આલ્બમ, લંબાઈ અને ID મેળવે છે.",
   "lyricsSourceQQMusicSent": "QQ Music માંથી સિંક કરેલા ગીતના બોલ. શીર્ષક અને પ્રથમ કલાકાર મોકલે છે.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "શીર્ષક અને કલાકાર દ્વારા શોધો…",

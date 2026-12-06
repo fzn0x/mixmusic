@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Nenašli sa",
   "lyricsSourceOff": "vypnuté",
   "lyricsSourceOn": "zapnuté",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Pridaný pluginom. Získa každú skladbu, na ktorú sa ho pýtajú: jej názov, interpretov, album, dĺžku a ID.",
   "lyricsSourceQQMusicSent": "Synchronizovaný text z QQ Music. Odosiela názov a prvého interpreta.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Hľadať podľa názvu a interpreta…",

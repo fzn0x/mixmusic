@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Ei löytynyt",
   "lyricsSourceOff": "pois",
   "lyricsSourceOn": "päällä",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Laajennuksen lisäämä. Saa jokaisen kappaleen, jota siltä kysytään: sen nimen, artistit, albumin, keston ja tunnukset.",
   "lyricsSourceQQMusicSent": "Ajastetut sanoitukset QQ Music -palvelusta. Lähettää kappaleen nimen ja ensimmäisen artistin.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Hae nimen ja artistin mukaan…",

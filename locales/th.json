@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "ไม่พบ",
   "lyricsSourceOff": "ปิด",
   "lyricsSourceOn": "เปิด",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "เพิ่มโดยปลั๊กอิน ส่งชื่อเพลง ศิลปิน อัลบั้ม ความยาว และรหัสของทุกเพลงที่ถูกถามถึง",
   "lyricsSourceQQMusicSent": "เนื้อเพลงแบบซิงก์เวลาจาก QQ Music ส่งชื่อเพลงและศิลปินคนแรก",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "ค้นหาตามชื่อเพลงและศิลปิน…",

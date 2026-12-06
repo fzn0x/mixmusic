@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Не знайдено",
   "lyricsSourceOff": "вимкнено",
   "lyricsSourceOn": "увімкнено",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Додано плагіном. Отримує кожен трек, про який його запитують: назву, виконавців, альбом, тривалість та ідентифікатори.",
   "lyricsSourceQQMusicSent": "Синхронізовані тексти з QQ Music. Надсилає назву та першого виконавця.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Шукати за назвою й виконавцем…",

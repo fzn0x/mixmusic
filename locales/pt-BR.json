@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Não encontrada",
   "lyricsSourceOff": "desativada",
   "lyricsSourceOn": "ativada",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Adicionada por um plugin. Recebe cada faixa sobre a qual é consultada: título, artistas, álbum, duração e IDs.",
   "lyricsSourceQQMusicSent": "Letras sincronizadas do QQ Music. Envia o título e o primeiro artista.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Buscar por título e artista…",

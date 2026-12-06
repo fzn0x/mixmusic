@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "نہیں ملے",
   "lyricsSourceOff": "بند",
   "lyricsSourceOn": "آن",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "ایک پلگ اِن نے شامل کیا۔ جس ٹریک کے بارے میں پوچھا جائے، اس کا عنوان، فنکار، البم، دورانیہ اور IDs لیتا ہے۔",
   "lyricsSourceQQMusicSent": "QQ Music سے ہم آہنگ بول۔ عنوان اور پہلے فنکار کو بھیجتا ہے۔",
   "lyricsSourceRowLabel": "{name}، {state}",
   "lyricsSourceSearch": "عنوان اور فنکار سے سرچ کریں…",

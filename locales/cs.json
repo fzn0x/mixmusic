@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Nenalezeno",
   "lyricsSourceOff": "vypnuto",
   "lyricsSourceOn": "zapnuto",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Přidaný modulem. Získá každou skladbu, na kterou se ho MixMusic zeptá: její název, interprety, album, délku a ID.",
   "lyricsSourceQQMusicSent": "Synchronizovaný text z QQ Music. Odesílá název a prvního interpreta.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Hledat podle názvu a interpreta…",

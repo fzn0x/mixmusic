@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Hittades inte",
   "lyricsSourceOff": "av",
   "lyricsSourceOn": "på",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Tillagd av ett plugin. Hämtar varje låt den tillfrågas om: titel, artister, album, längd och ID:n.",
   "lyricsSourceQQMusicSent": "Synkade låttexter från QQ Music. Skickar titel och första artist.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Sök efter titel och artist…",

@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Ni najdeno",
   "lyricsSourceOff": "izklopljeno",
   "lyricsSourceOn": "vklopljeno",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Dodal ga je vtičnik. Prejme vsako skladbo, za katero ga vprašajo: njen naslov, izvajalce, album, dolžino in ID-je.",
   "lyricsSourceQQMusicSent": "Časovno usklajena besedila iz QQ Music. Pošlje naslov in prvega izvajalca.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Iskanje po naslovu in izvajalcu …",

@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Nie znaleziono",
   "lyricsSourceOff": "wyłączone",
   "lyricsSourceOn": "włączone",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Dodane przez wtyczkę. Pobiera każdy utwór, o który jest pytane: jego tytuł, wykonawców, album, długość i identyfikatory.",
   "lyricsSourceQQMusicSent": "Synchronizowany tekst z QQ Music. Wysyła tytuł i pierwszego wykonawcę.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Szukaj według tytułu i wykonawcy…",

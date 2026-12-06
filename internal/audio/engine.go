@@ -124,7 +124,9 @@ type Engine struct {
 	underrun   bool
 	outFailure error
 
-	an     *analyser
+	an *analyser
+	// heard is what played last, for song recognition (heard.go).
+	heard  heardRing
 	notify chan struct{}
 	closed chan struct{}
 	wg     sync.WaitGroup
@@ -758,8 +760,8 @@ func (e *Engine) renderQuantum() {
 
 // shape runs a quantum of the decks' mix, of ch channels interleaved,
 // through the equalizer, the echo, the reverb and the stages after them
-// (sound.go), the correction of headphones, the compressor, the volume,
-// and into the analyser.
+// (sound.go), the correction of headphones, the compressor, the ring of
+// what played last (heard.go), the volume, and into the analyser.
 func (e *Engine) shape(buf []float32, ch int) {
 	e.eq.process(buf, ch)
 	e.echo.process(buf, ch)
@@ -769,6 +771,7 @@ func (e *Engine) shape(buf []float32, ch int) {
 	if e.normalize {
 		e.comp.process(buf, ch, levelThreshold, levelKnee, levelRatio, levelAttack, levelRelease)
 	}
+	e.heard.write(buf, ch)
 	for i := 0; i < len(buf); i += ch {
 		g := float32(e.master.next() * e.away.gain())
 		for c := range ch {

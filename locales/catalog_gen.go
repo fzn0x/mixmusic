@@ -17012,6 +17012,24 @@ func (msgs Messages) ExportOnlyDownloaded() string {
 	return Catalog.Format(msgs.locale, "exportOnlyDownloaded", nil)
 }
 
+// ExportProgress says "Exporting {done} of {total}"
+// in the language the app shows.
+//
+// The toast of an export under way, as each track is done: {done} tracks of
+// {total} were exported, found there already, or failed. Its button is
+// exportStop.
+func ExportProgress(done int, total int) string { return In(i18n.Locale()).ExportProgress(done, total) }
+
+// ExportProgress says "Exporting {done} of {total}"
+// in the language of msgs.
+//
+// The toast of an export under way, as each track is done: {done} tracks of
+// {total} were exported, found there already, or failed. Its button is
+// exportStop.
+func (msgs Messages) ExportProgress(done int, total int) string {
+	return Catalog.Format(msgs.locale, "exportProgress", map[string]any{"done": done, "total": total})
+}
+
 // ExportSelected says "Export the selected tracks"
 // in the language the app shows.
 func ExportSelected() string { return In(i18n.Locale()).ExportSelected() }
@@ -17030,6 +17048,62 @@ func ExportShow() string { return In(i18n.Locale()).ExportShow() }
 // in the language of msgs.
 func (msgs Messages) ExportShow() string {
 	return Catalog.Format(msgs.locale, "exportShow", nil)
+}
+
+// ExportStop says "stop"
+// in the language the app shows.
+//
+// The button of the toast of an export under way: it ends the export before
+// its next track. Lowercase, as the toasts' buttons are.
+func ExportStop() string { return In(i18n.Locale()).ExportStop() }
+
+// ExportStop says "stop"
+// in the language of msgs.
+//
+// The button of the toast of an export under way: it ends the export before
+// its next track. Lowercase, as the toasts' buttons are.
+func (msgs Messages) ExportStop() string {
+	return Catalog.Format(msgs.locale, "exportStop", nil)
+}
+
+// ExportStoppedSummary says "Export to {dir} stopped: {exported} exported, {there} already there, {failed} failed"
+// in the language the app shows.
+//
+// The toast as an export ends that the user stopped with exportStop: how
+// many tracks it wrote, how many were there already, and how many failed,
+// before it stopped. {dir} is the folder chosen.
+func ExportStoppedSummary(dir string, exported int, there int, failed int) string {
+	return In(i18n.Locale()).ExportStoppedSummary(dir, exported, there, failed)
+}
+
+// ExportStoppedSummary says "Export to {dir} stopped: {exported} exported, {there} already there, {failed} failed"
+// in the language of msgs.
+//
+// The toast as an export ends that the user stopped with exportStop: how
+// many tracks it wrote, how many were there already, and how many failed,
+// before it stopped. {dir} is the folder chosen.
+func (msgs Messages) ExportStoppedSummary(dir string, exported int, there int, failed int) string {
+	return Catalog.Format(msgs.locale, "exportStoppedSummary", map[string]any{"dir": dir, "exported": exported, "there": there, "failed": failed})
+}
+
+// ExportSummary says "Export to {dir} done: {exported} exported, {there} already there, {failed} failed"
+// in the language the app shows.
+//
+// The toast as an export ends, when some of its tracks were in the folder
+// already, from an export before: how many tracks it wrote, how many were
+// there already, and how many failed. {dir} is the folder chosen.
+func ExportSummary(dir string, exported int, there int, failed int) string {
+	return In(i18n.Locale()).ExportSummary(dir, exported, there, failed)
+}
+
+// ExportSummary says "Export to {dir} done: {exported} exported, {there} already there, {failed} failed"
+// in the language of msgs.
+//
+// The toast as an export ends, when some of its tracks were in the folder
+// already, from an export before: how many tracks it wrote, how many were
+// there already, and how many failed. {dir} is the folder chosen.
+func (msgs Messages) ExportSummary(dir string, exported int, there int, failed int) string {
+	return Catalog.Format(msgs.locale, "exportSummary", map[string]any{"dir": dir, "exported": exported, "there": there, "failed": failed})
 }
 
 // ExportTracks says "{count, plural, one {# track} other {# tracks}}"

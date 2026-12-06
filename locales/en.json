@@ -5377,8 +5377,60 @@
     "description": "Why a track didn't export, in the {error} of exportFailed."
   },
   "exportOnlyDownloaded": "Only tracks downloaded or on this computer export",
+  "exportProgress": "Exporting {done} of {total}",
+  "@exportProgress": {
+    "description": "The toast of an export under way, as each track is done: {done} tracks of {total} were exported, found there already, or failed. Its button is exportStop.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "exportSelected": "Export the selected tracks",
   "exportShow": "show",
+  "exportStop": "stop",
+  "@exportStop": {
+    "description": "The button of the toast of an export under way: it ends the export before its next track. Lowercase, as the toasts' buttons are."
+  },
+  "exportStoppedSummary": "Export to {dir} stopped: {exported} exported, {there} already there, {failed} failed",
+  "@exportStoppedSummary": {
+    "description": "The toast as an export ends that the user stopped with exportStop: how many tracks it wrote, how many were there already, and how many failed, before it stopped. {dir} is the folder chosen.",
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      },
+      "exported": {
+        "type": "int"
+      },
+      "there": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSummary": "Export to {dir} done: {exported} exported, {there} already there, {failed} failed",
+  "@exportSummary": {
+    "description": "The toast as an export ends, when some of its tracks were in the folder already, from an export before: how many tracks it wrote, how many were there already, and how many failed. {dir} is the folder chosen.",
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      },
+      "exported": {
+        "type": "int"
+      },
+      "there": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
   "exportTracks": "{count, plural, one {# track} other {# tracks}}",
   "@exportTracks": {
     "placeholders": {

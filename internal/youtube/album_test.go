@@ -34,6 +34,9 @@ func TestParseAlbum(t *testing.T) {
 	if first.Album == nil || first.Album.ID != a.ID || len(first.Artists) == 0 || len(first.Artwork) == 0 {
 		t.Errorf("track not completed from the album: %+v", first)
 	}
+	if a.Year == "" || first.Year != a.Year {
+		t.Errorf("the track's year %q, the album's %q", first.Year, a.Year)
+	}
 }
 
 // TestAlbumTrackNumbers numbers an album's tracks by their rows, from 1:

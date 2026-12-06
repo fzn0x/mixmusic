@@ -121,6 +121,11 @@ type Track struct {
 	// page by its rows, and a file by its tags. 0 is unknown.
 	TrackNumber int `json:"trackNumber,omitempty"`
 	DiscNumber  int `json:"discNumber,omitempty"`
+	// Year is the year its album came out, as "1997", where its source
+	// tells it: Spotify does of a track, an album's page of its tracks,
+	// and a file by its tags. The play log keeps it, for the decades of
+	// Stats (#544). "" is unknown.
+	Year string `json:"year,omitempty"`
 }
 
 // The kinds of video of YouTube Music that MusicVideo takes, as VideoType

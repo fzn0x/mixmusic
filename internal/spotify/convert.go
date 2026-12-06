@@ -162,6 +162,7 @@ func toTrack(t *track, from *album) (media.Track, bool) {
 	if al != nil {
 		mt.Album = &media.Ref{ID: media.ID(media.SourceSpotify, al.ID), Name: al.Name}
 		mt.Artwork = images(al.Images)
+		mt.Year, _, _ = strings.Cut(al.ReleaseDate, "-")
 	}
 	return mt, true
 }

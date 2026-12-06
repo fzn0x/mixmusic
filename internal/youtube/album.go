@@ -60,6 +60,7 @@ func parseAlbum(n node, browseID string) (media.Album, error) {
 			t.Artists = artists
 		}
 		t.Album = ref
+		t.Year = album.Year
 		if len(t.Artwork) == 0 {
 			t.Artwork = album.Artwork
 		}

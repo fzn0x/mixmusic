@@ -306,6 +306,9 @@ func gqlTrackToMedia(t *gqlTrack, uriOverride string, fromAlbum *media.Album) (m
 		mt.Album = &media.Ref{ID: fromAlbum.ID, Name: fromAlbum.Title}
 		mt.Artwork = fromAlbum.Artwork
 	}
+	if fromAlbum != nil {
+		mt.Year = fromAlbum.Year
+	}
 	return mt, true
 }
 

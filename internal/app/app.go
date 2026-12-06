@@ -259,6 +259,8 @@ type App struct {
 	episodeDetails *memo[media.EpisodeDetails]
 	// releases keeps what the artists the user follows put out lately.
 	releases releaseBook
+	// genres keeps the genres of the artists played, for the stats.
+	genres genreBook
 	// mixes keeps the mixes as they were sorted last (order.go).
 	mixes mixMemo
 

@@ -116,6 +116,21 @@ belongs to its main thread: what finishes elsewhere comes back through
   its start under them, and the page keeps the room for it. Nothing
   scans a list for this in a frame.
 
+- **Pages of sections** (`sectionview.go`, #1063). Settings, the Library,
+  Explore and the Marketplace switch their sections with their pivots,
+  each section at a path of its own, as `/settings/playback`. Each page is
+  a layout (MyGo's `Route.View`), matched with a rest, as
+  `/settings/{tab...}`: its header, the pivots and the search of the
+  settings stay as the sections change, where they were and with their
+  state, as the focus of the pivot pressed, and the section alone fades
+  in. The router slides a page in that goes deeper, as from `/settings` to
+  `/settings/playback`, so the view of the sections builds with the
+  router's `Transition` at fade. The page scrolls as one, its header with
+  the section: a section shown anew keeps the page where it was while it
+  showed where the sections start, as for a pivot pressed, or shows it from
+  its top, as a link far down another section opens it; one that Back
+  shows again goes back to where it was, which its page keeps.
+
 - **Sorting by plays and putting a mix in order.** A list of tracks
   sorted by plays (`trackplays.go`) counts them from the play log
   (`Collection.PlayCounts`), and sorts again once the library's version

@@ -114,6 +114,18 @@ type stretcher struct {
 	from, to int64
 	// done is set once it played the end of the track.
 	done bool
+	// narrow, when set, is how far from where the speed puts a window it
+	// may start, in place of stretchSearch: less, so that the beats of a
+	// track matched to another's keep time with them (mix.go).
+	narrow int64
+}
+
+// search is how far from where the speed puts a window it may start.
+func (s *stretcher) search() int64 {
+	if s.narrow > 0 {
+		return s.narrow
+	}
+	return stretchSearch
 }
 
 // reset starts the stretcher over on r, at 1×.
@@ -220,8 +232,9 @@ func (s *stretcher) read(r *ring, out []float32, speed float64) int {
 // input it needs.
 func (s *stretcher) step(r *ring, speed float64) bool {
 	center := int64(math.Round(s.nominal))
-	lo := max(center-stretchSearch, s.floor, s.lo)
-	hi := max(center+stretchSearch, lo)
+	search := s.search()
+	lo := max(center-search, s.floor, s.lo)
+	hi := max(center+search, lo)
 	// The window before goes on from tpl: the next one is the stretch of
 	// the input most like it.
 	tpl := s.prev + stretchHop
@@ -270,7 +283,7 @@ func (s *stretcher) step(r *ring, speed float64) bool {
 	s.nominal += stretchHop * speed
 	s.outAt = 0
 	// What the next window may start from, and what it continues.
-	s.drop(min(x+stretchHop, int64(math.Round(s.nominal))-stretchSearch))
+	s.drop(min(x+stretchHop, int64(math.Round(s.nominal))-search))
 	return true
 }
 

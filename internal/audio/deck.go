@@ -123,6 +123,12 @@ type deck struct {
 	// thread's.
 	speed   float64
 	stretch stretcher
+	// base is the speed the deck plays at once a blend that matched it to
+	// another's beats ended, glide its way back to it, and fx its filters
+	// through a blend (mix.go): the audio thread's.
+	base  float64
+	glide speedGlide
+	fx    deckFilter
 	// plan is what the deck passes over of its track (skip.go), once it
 	// knows the track's length: nil for nothing. jump is the part of it
 	// the audio thread found the deck in, until the engine's loop moves it
@@ -169,6 +175,7 @@ func newDeckSkipping(url string, start time.Duration, skips []Skip, open Opener,
 		gain:     ramp{value: 1, target: 1},
 		trim:     newSmoother(1, glide),
 		speed:    1,
+		base:     1,
 		cancel:   cancel,
 		done:     make(chan struct{}),
 		changed:  make(chan struct{}, 1),

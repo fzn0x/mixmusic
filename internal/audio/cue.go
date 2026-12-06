@@ -12,7 +12,8 @@ import (
 // whose zero value starts it as before: the callers that don't use it
 // don't change.
 type Cue struct {
-	// Start is where Load starts the track. Preload and Crossfade start it
+	// Start is where Load and Crossfade start the track, past the silence
+	// before its sound, as a crossfade starts it (#551). Preload starts it
 	// from its start.
 	Start time.Duration
 	// Autoplay has Load play the track at once, rather than hold it at
@@ -34,4 +35,12 @@ type Cue struct {
 	// plays at, under Even loudness, and glide to its own, as the songs of
 	// one album do, so that the album doesn't step in level.
 	Glide bool
+	// At has Crossfade start the fade as the track that plays reaches it,
+	// within a quantum, rather than at once: the track it fades into
+	// waits on the idle deck, and the engine tells Mixed as it starts
+	// (mix.go). The track that plays ending first starts it there.
+	At time.Duration
+	// Blend has Crossfade blend the two tracks as it says, rather than
+	// fade them evenly (mix.go).
+	Blend *Blend
 }

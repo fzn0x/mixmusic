@@ -2694,10 +2694,6 @@
   "@computerHiddenTitle": {
     "description": "Settings › Playback › Music on this computer: the title of the list of files hidden with Hide from library."
   },
-  "computerHide": "Hide from library",
-  "@computerHide": {
-    "description": "An item of the menu of a song on this computer: it leaves the song's file out of the library, without touching the file. Settings › Playback lists it, to show it again."
-  },
   "computerInLibrary": "{folder} is in the library already",
   "@computerInLibrary": {
     "placeholders": {
@@ -2904,19 +2900,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "computerShowAgain": "show again",
-  "@computerShowAgain": {
-    "description": "The button of a file hidden from the library, in Settings › Playback › Music on this computer, lowercase as the buttons beside it: it puts the file back in the library."
-  },
-  "computerShowAgainLabel": "Show {file} in the library again",
-  "@computerShowAgainLabel": {
-    "description": "What screen readers call the button show again. {file} is the file's name.",
-    "placeholders": {
-      "file": {
-        "type": "String"
       }
     }
   },
@@ -6561,7 +6544,7 @@
   },
   "libraryHideFromLibrary": "Hide from library",
   "@libraryHideFromLibrary": {
-    "description": "Menu item of a playlist or an album in Library › Spotify or Library › YouTube Music: it takes it out of MixMusic's library and changes nothing on the service."
+    "description": "Menu item of a playlist or an album in Library › Spotify or Library › YouTube Music: it takes it out of MixMusic's library and changes nothing on the service. Also of a song on this computer: it leaves the song's file out of the library, without touching the file, and Settings › Playback › Music on this computer lists it."
   },
   "libraryHistory": "History",
   "@libraryHistory": {
@@ -6772,11 +6755,11 @@
   },
   "libraryShowAgain": "show again",
   "@libraryShowAgain": {
-    "description": "Button of a row of the Hidden section of Library › Spotify or Library › YouTube Music: it puts the playlist or album back in the library."
+    "description": "Button of a row of the Hidden section of Library › Spotify or Library › YouTube Music: it puts the playlist or album back in the library. Also of a file hidden from the library, in Settings › Playback › Music on this computer."
   },
   "libraryShowAgainTitle": "Show {title} again",
   "@libraryShowAgainTitle": {
-    "description": "What screen readers call libraryShowAgain, with the name of the playlist or album it shows again.",
+    "description": "What screen readers call libraryShowAgain, with the name of the playlist or album it shows again, or of the file.",
     "placeholders": {
       "title": {
         "type": "String"

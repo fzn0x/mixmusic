@@ -8698,24 +8698,6 @@ func (msgs Messages) ComputerHiddenTitle() string {
 	return Catalog.Format(msgs.locale, "computerHiddenTitle", nil)
 }
 
-// ComputerHide says "Hide from library"
-// in the language the app shows.
-//
-// An item of the menu of a song on this computer: it leaves the song's file
-// out of the library, without touching the file. Settings › Playback
-// lists it, to show it again.
-func ComputerHide() string { return In(i18n.Locale()).ComputerHide() }
-
-// ComputerHide says "Hide from library"
-// in the language of msgs.
-//
-// An item of the menu of a song on this computer: it leaves the song's file
-// out of the library, without touching the file. Settings › Playback
-// lists it, to show it again.
-func (msgs Messages) ComputerHide() string {
-	return Catalog.Format(msgs.locale, "computerHide", nil)
-}
-
 // ComputerInLibrary says "{folder} is in the library already"
 // in the language the app shows.
 func ComputerInLibrary(folder string) string { return In(i18n.Locale()).ComputerInLibrary(folder) }
@@ -9190,42 +9172,6 @@ func ComputerSettingsUnread(count int) string { return In(i18n.Locale()).Compute
 // in the language of msgs.
 func (msgs Messages) ComputerSettingsUnread(count int) string {
 	return Catalog.Format(msgs.locale, "computerSettingsUnread", map[string]any{"count": count})
-}
-
-// ComputerShowAgain says "show again"
-// in the language the app shows.
-//
-// The button of a file hidden from the library, in Settings › Playback
-// › Music on this computer, lowercase as the buttons beside it: it puts
-// the file back in the library.
-func ComputerShowAgain() string { return In(i18n.Locale()).ComputerShowAgain() }
-
-// ComputerShowAgain says "show again"
-// in the language of msgs.
-//
-// The button of a file hidden from the library, in Settings › Playback
-// › Music on this computer, lowercase as the buttons beside it: it puts
-// the file back in the library.
-func (msgs Messages) ComputerShowAgain() string {
-	return Catalog.Format(msgs.locale, "computerShowAgain", nil)
-}
-
-// ComputerShowAgainLabel says "Show {file} in the library again"
-// in the language the app shows.
-//
-// What screen readers call the button show again. {file} is the file's
-// name.
-func ComputerShowAgainLabel(file string) string {
-	return In(i18n.Locale()).ComputerShowAgainLabel(file)
-}
-
-// ComputerShowAgainLabel says "Show {file} in the library again"
-// in the language of msgs.
-//
-// What screen readers call the button show again. {file} is the file's
-// name.
-func (msgs Messages) ComputerShowAgainLabel(file string) string {
-	return Catalog.Format(msgs.locale, "computerShowAgainLabel", map[string]any{"file": file})
 }
 
 // ComputerShowInExplorer says "Show in Explorer"
@@ -20479,7 +20425,9 @@ func (msgs Messages) LibraryHiddenTitle() string {
 //
 // Menu item of a playlist or an album in Library › Spotify or Library ›
 // YouTube Music: it takes it out of MixMusic's library and changes nothing
-// on the service.
+// on the service. Also of a song on this computer: it leaves the song's
+// file out of the library, without touching the file, and Settings ›
+// Playback › Music on this computer lists it.
 func LibraryHideFromLibrary() string { return In(i18n.Locale()).LibraryHideFromLibrary() }
 
 // LibraryHideFromLibrary says "Hide from library"
@@ -20487,7 +20435,9 @@ func LibraryHideFromLibrary() string { return In(i18n.Locale()).LibraryHideFromL
 //
 // Menu item of a playlist or an album in Library › Spotify or Library ›
 // YouTube Music: it takes it out of MixMusic's library and changes nothing
-// on the service.
+// on the service. Also of a song on this computer: it leaves the song's
+// file out of the library, without touching the file, and Settings ›
+// Playback › Music on this computer lists it.
 func (msgs Messages) LibraryHideFromLibrary() string {
 	return Catalog.Format(msgs.locale, "libraryHideFromLibrary", nil)
 }
@@ -21131,6 +21081,8 @@ func (msgs Messages) LibraryServerShuffleAll() string {
 //
 // Button of a row of the Hidden section of Library › Spotify or Library
 // › YouTube Music: it puts the playlist or album back in the library.
+// Also of a file hidden from the library, in Settings › Playback ›
+// Music on this computer.
 func LibraryShowAgain() string { return In(i18n.Locale()).LibraryShowAgain() }
 
 // LibraryShowAgain says "show again"
@@ -21138,6 +21090,8 @@ func LibraryShowAgain() string { return In(i18n.Locale()).LibraryShowAgain() }
 //
 // Button of a row of the Hidden section of Library › Spotify or Library
 // › YouTube Music: it puts the playlist or album back in the library.
+// Also of a file hidden from the library, in Settings › Playback ›
+// Music on this computer.
 func (msgs Messages) LibraryShowAgain() string {
 	return Catalog.Format(msgs.locale, "libraryShowAgain", nil)
 }
@@ -21146,7 +21100,7 @@ func (msgs Messages) LibraryShowAgain() string {
 // in the language the app shows.
 //
 // What screen readers call libraryShowAgain, with the name of the playlist
-// or album it shows again.
+// or album it shows again, or of the file.
 func LibraryShowAgainTitle(title string) string {
 	return In(i18n.Locale()).LibraryShowAgainTitle(title)
 }
@@ -21155,7 +21109,7 @@ func LibraryShowAgainTitle(title string) string {
 // in the language of msgs.
 //
 // What screen readers call libraryShowAgain, with the name of the playlist
-// or album it shows again.
+// or album it shows again, or of the file.
 func (msgs Messages) LibraryShowAgainTitle(title string) string {
 	return Catalog.Format(msgs.locale, "libraryShowAgainTitle", map[string]any{"title": title})
 }

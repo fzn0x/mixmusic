@@ -133,7 +133,7 @@ func (s *shell) hiddenRows(c *ui.Context) {
 		name := filepath.Base(p)
 		// The search of the settings finds them as hidden too.
 		s.rowWith(c, name, func() { ui.Text(c, filepath.Dir(p)) }, func() {
-			if s.button(c, "computer-hidden-"+count(j), locales.ComputerShowAgain(), false).Label(locales.ComputerShowAgainLabel(name)).Clicked() {
+			if s.button(c, "computer-hidden-"+count(j), locales.LibraryShowAgain(), false).Label(locales.LibraryShowAgainTitle(name)).Clicked() {
 				s.showAgain(p)
 			}
 		}, p, locales.ComputerHiddenTitle())
@@ -146,7 +146,7 @@ func (s *shell) hideFileItem(m *ui.Menu, t media.Track, path string) {
 	if !s.svc.LocalFiles.Holds(path) {
 		return
 	}
-	if m.Item(locales.ComputerHide()).Chosen() {
+	if m.Item(locales.LibraryHideFromLibrary()).Chosen() {
 		s.hideFile(path, t.Title)
 	}
 }

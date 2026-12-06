@@ -7,6 +7,8 @@ package app
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net"
@@ -19,6 +21,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/jellyfin"
 	"github.com/fzn0x/mixmusic/internal/listenbrainz"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/scrobble"
@@ -56,11 +59,13 @@ type serverCredentials struct {
 	Server string     `json:"server"`
 	User   string     `json:"user,omitempty"`
 	// Password or APIKey sign in to a Subsonic server; Token and UserID
-	// are Jellyfin's, which its sign-in gives.
+	// are Jellyfin's, which its sign-in gives, and DeviceID the ID this
+	// copy of MixMusic signed in with there.
 	Password string `json:"password,omitempty"`
 	APIKey   string `json:"apiKey,omitempty"`
 	Token    string `json:"token,omitempty"`
 	UserID   string `json:"userId,omitempty"`
+	DeviceID string `json:"deviceId,omitempty"`
 	// Name names the server, as it tells it: "Navidrome".
 	Name string `json:"name,omitempty"`
 }
@@ -184,7 +189,15 @@ func (a *App) serverClients() (api, streams *http.Client) {
 // serverClient is the client of the server c signs in to.
 func (a *App) serverClient(c serverCredentials) musicServer {
 	api, _ := a.serverClients()
+	if c.Kind == ServerJellyfin {
+		return a.jellyfinClient(c, api)
+	}
 	return subsonic.New(subsonic.Credentials{Server: c.Server, User: c.User, Password: c.Password, APIKey: c.APIKey}, api)
+}
+
+// jellyfinClient is the client of the Jellyfin server c signs in to.
+func (a *App) jellyfinClient(c serverCredentials, api *http.Client) *jellyfin.Client {
+	return jellyfin.New(jellyfin.Credentials{Server: c.Server, Token: c.Token, UserID: c.UserID, DeviceID: c.DeviceID, Version: a.opts.Version}, api)
 }
 
 // openServer connects to the user's music server with the sign-in kept,
@@ -265,11 +278,47 @@ func (a *App) serverCheck(ctx context.Context, address, user, secret string) (se
 		}
 		return c, ServerCheck{Kind: ServerSubsonic, Name: info.Name, Version: info.Version, User: c.User}, nil
 	case errors.Is(err, subsonic.ErrNotServer):
+		return a.jellyfinCheck(ctx, server, user, secret)
+	}
+	return serverCredentials{}, ServerCheck{}, a.serverWords(c, err)
+}
+
+// jellyfinCheck finds a Jellyfin server at server, of no Subsonic API, and
+// signs in to it as user with password, which Jellyfin trades for a token:
+// the credentials keep the token, not the password.
+func (a *App) jellyfinCheck(ctx context.Context, server, user, password string) (serverCredentials, ServerCheck, error) {
+	api, _ := a.serverClients()
+	c := serverCredentials{Kind: ServerJellyfin, Server: server, User: user, Name: "Jellyfin", DeviceID: newDeviceID()}
+	client := a.jellyfinClient(c, api)
+	info, err := client.PublicInfo(ctx)
+	if errors.Is(err, jellyfin.ErrNotServer) {
 		host := c.host()
 		return serverCredentials{}, ServerCheck{}, wordedLater(host+" isn't a Subsonic or Jellyfin server",
 			func() string { return locales.ServerErrorNotServer(host) }, err)
 	}
-	return serverCredentials{}, ServerCheck{}, a.serverWords(c, err)
+	if err != nil {
+		return serverCredentials{}, ServerCheck{}, a.serverWords(c, err)
+	}
+	if user == "" {
+		return serverCredentials{}, ServerCheck{}, worded("type your user name: Jellyfin signs in with it", locales.ServerErrorUser(), nil)
+	}
+	session, err := client.SignIn(ctx, user, password)
+	if err != nil {
+		return serverCredentials{}, ServerCheck{}, a.serverWords(c, err)
+	}
+	c.Token, c.UserID = session.Token, session.UserID
+	if session.User != "" {
+		c.User = session.User
+	}
+	return c, ServerCheck{Kind: ServerJellyfin, Name: c.Name, Version: info.Version, User: c.User}, nil
+}
+
+// newDeviceID is the ID of a new sign-in to Jellyfin, which its dashboard
+// lists the device by.
+func newDeviceID() string {
+	var b [16]byte
+	rand.Read(b[:])
+	return hex.EncodeToString(b[:])
 }
 
 // serverWords is err, of a call of the server of c, in the words the
@@ -289,7 +338,7 @@ func (a *App) serverWords(c serverCredentials, err error) error {
 		return wordedLater(host+" doesn't answer", func() string { return locales.ServerErrorNoAnswer(host) }, err)
 	case errors.Is(err, subsonic.ErrNoAPIKeys):
 		return worded("this server takes no API keys", locales.ServerErrorNoKeys(), err)
-	case subsonic.Refused(err):
+	case subsonic.Refused(err) || errors.Is(err, jellyfin.ErrRefused):
 		return wordedLater(name+" refused the user name or the password", func() string { return locales.ServerErrorPassword(name) }, err)
 	case errors.As(err, &se) && se.Message != "":
 		return wordedLater(fmt.Sprintf("%s refused it: %s", name, se.Message), func() string { return locales.ServerErrorRefused(name, se.Message) }, err)
@@ -309,7 +358,12 @@ func unreachable(err error) bool {
 // ServerTest finds the server at address, and checks that it takes the
 // sign-in of user and secret, without signing in.
 func (s *Accounts) ServerTest(ctx context.Context, address, user, secret string) (ServerCheck, error) {
-	_, check, err := s.a.serverCheck(ctx, address, user, secret)
+	c, check, err := s.a.serverCheck(ctx, address, user, secret)
+	if err == nil && c.Kind == ServerJellyfin {
+		// The test's session ends: the sign-in makes its own.
+		api, _ := s.a.serverClients()
+		s.a.jellyfinClient(c, api).SignOut(ctx)
+	}
 	return check, err
 }
 
@@ -337,6 +391,10 @@ func (s *Accounts) ServerLogout(ctx context.Context) (AccountsStatus, error) {
 	s.a.mu.Unlock()
 	if c != nil {
 		c.sends.stop() // before its files go
+		if j, ok := c.src.(*jellyfin.Client); ok {
+			// Jellyfin forgets the token, as its own apps sign out.
+			j.SignOut(ctx)
+		}
 	}
 	err := s.a.server.store.Clear()
 	if rmErr := os.Remove(filepath.Join(s.a.opts.DataDir, serverQueueFile)); rmErr != nil && !errors.Is(rmErr, os.ErrNotExist) {
@@ -368,7 +426,7 @@ func (p serverPlays) Scrobble(ctx context.Context, _ string, plays []scrobble.Pl
 		}
 	}
 	err := p.src.Played(ctx, mine)
-	if err != nil && !unreachable(err) && !subsonic.Refused(err) {
+	if err != nil && !unreachable(err) && !subsonic.Refused(err) && !errors.Is(err, jellyfin.ErrRefused) {
 		// The server's answer, as a song it no longer holds: they go.
 		return refusedPlays{err}
 	}

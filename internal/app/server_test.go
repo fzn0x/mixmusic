@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/jellyfin/jellyfintest"
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -273,5 +274,60 @@ func TestServerScrobbles(t *testing.T) {
 			t.Fatalf("the server wasn't told what plays: %+v", srv.Calls())
 		}
 		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+// TestServerJellyfin finds a Jellyfin server where there is no Subsonic
+// API, signs in to it, keeping its token and not the password, opens,
+// likes and plays its tracks, and ends the session as it signs out.
+func TestServerJellyfin(t *testing.T) {
+	srv := jellyfintest.New("alice", "sesame")
+	defer srv.Close()
+	a, keep := serverApp(t)
+	acc := &Accounts{a}
+	ctx := context.Background()
+	if _, err := acc.ServerTest(ctx, srv.URL, "", "sesame"); err == nil || ErrorWords(err) != "type your user name: Jellyfin signs in with it" {
+		t.Errorf("no user name: %q", ErrorWords(err))
+	}
+	if _, err := acc.ServerTest(ctx, srv.URL+"/web/#/home.html", "alice", "wrong"); err == nil || ErrorWords(err) != "Jellyfin refused the user name or the password" {
+		t.Errorf("a wrong password: %q", ErrorWords(err))
+	}
+	status, err := acc.ServerLogin(ctx, srv.URL, "alice", "sesame")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := status.Server; !got.SignedIn || got.Kind != ServerJellyfin || got.Name != "Jellyfin" || got.User != "alice" {
+		t.Errorf("status = %+v", got)
+	}
+	kept := string(keep.kept[serverSecret])
+	if strings.Contains(kept, "sesame") || !strings.Contains(kept, jellyfintest.Token) {
+		t.Errorf("the credential store keeps %s", kept)
+	}
+	if al, err := (&Catalog{a}).Album(ctx, "srv:al1"); err != nil || len(al.Tracks) != 2 {
+		t.Errorf("Album = %+v, %v", al, err)
+	}
+	song := media.Track{ID: "srv:a1", Source: media.SourceServer, Title: "BrownSmoke", Artists: []media.Ref{{Name: "Synthetic"}}}
+	if err := (&Collection{a}).SetLiked(ctx, song, true); err != nil || !srv.Favorite("a1") {
+		t.Errorf("SetLiked: %v, favourite %v", err, srv.Favorite("a1"))
+	}
+	src, err := (&Player{a}).Prepare(ctx, song)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := a.openNative(ctx, src.URL, func() bool { return false })
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, _ := io.ReadAll(r)
+	r.Close()
+	if !bytes.Equal(data, srv.Songs[0].Data) {
+		t.Errorf("played %d bytes", len(data))
+	}
+	if _, err := acc.ServerLogout(ctx); err != nil {
+		t.Fatal(err)
+	}
+	calls := srv.Calls()
+	if last := calls[len(calls)-1]; last.Path != "/Sessions/Logout" {
+		t.Errorf("signing out called %s last", last.Path)
 	}
 }

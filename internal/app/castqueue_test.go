@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/cast"
 	"github.com/fzn0x/mixmusic/internal/cast/casttest"
 	"github.com/fzn0x/mixmusic/internal/fcast"
@@ -336,4 +337,93 @@ func TestCastOutWanted(t *testing.T) {
 		!queueRefused(cast.ErrQueueIDs) {
 		t.Error("a failed track taken for a queue turned down, or the other way")
 	}
+}
+
+// queueFake is a fakeSession with a queue of its own, which numbers the
+// items it's handed from 1.
+type queueFake struct {
+	*fakeSession
+	ids int
+}
+
+func (q *queueFake) LoadQueue(ctx context.Context, items []cast.Media) (cast.MediaStatus, []int, error) {
+	st, err := q.fakeSession.Load(ctx, items[0])
+	q.record("queue %d", len(items))
+	return st, q.number(len(items)), err
+}
+
+func (q *queueFake) InsertQueue(_ context.Context, items []cast.Media) ([]int, error) {
+	q.record("insert %d", len(items))
+	return q.number(len(items)), nil
+}
+
+func (q *queueFake) RemoveQueue(_ context.Context, ids []int) error {
+	q.record("remove %v", ids)
+	return nil
+}
+
+func (q *queueFake) number(n int) []int {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	var ids []int
+	for range n {
+		q.ids++
+		ids = append(ids, q.ids)
+	}
+	return ids
+}
+
+// TestCastOutFollows takes the player's load of the entry the device went
+// on to by itself as what the device plays, and stops the device that went
+// on to one the player didn't move on to.
+func TestCastOutFollows(t *testing.T) {
+	ev := &heardEvents{}
+	q := &queueFake{fakeSession: &fakeSession{volume: cast.Volume{Level: 0.5}}}
+	o := newCastOut(ev)
+	o.served = func(path string) string { return "http://lan" + path }
+	o.fetched = func() int64 { return 0 }
+	o.contentType = func(string, bool) string { return "audio/webm" }
+	o.castable = func(t media.Track) (string, bool) {
+		_, id, _ := media.ParseID(t.ID)
+		return streamURL(id), true
+	}
+	o.start(q)
+	t.Cleanup(o.close)
+	ahead := func(letters ...string) []player.Ahead {
+		var out []player.Ahead
+		for _, l := range letters {
+			out = append(out, player.Ahead{UID: l, Track: castTrack(strings.Repeat(l, 11)), Speed: 1})
+		}
+		return out
+	}
+	o.Queue("a", ahead("b", "c"))
+	o.Load(streamURL("aaaaaaaaaaa"), audio.Cue{Autoplay: true})
+	q.wait(t, "queue 3")
+	ev.wait(t, "playing true")
+
+	// The device goes on to b: the player hears the end of a, moves on to b
+	// and loads it, which the device plays already.
+	o.onMedia(cast.MediaStatus{Session: 1, State: cast.Playing, Item: 2, Rate: 1, At: time.Now()})
+	ev.wait(t, "ended")
+	o.Unload()
+	o.Queue("b", ahead("c"))
+	o.Load(streamURL("bbbbbbbbbbb"), audio.Cue{Autoplay: true, Speed: 1.25})
+	q.wait(t, "rate 1.25")
+	q.wait(t, "remove [1]")
+	if q.has("stop") || strings.Count(strings.Join(q.copyCalls(), ","), "load") != 1 {
+		t.Errorf("b loaded again: %q", q.copyCalls())
+	}
+
+	// It goes on to c, but the player went elsewhere: it stops there.
+	o.onMedia(cast.MediaStatus{Session: 1, State: cast.Playing, Item: 3, Rate: 1, At: time.Now()})
+	for deadline := time.Now().Add(5 * time.Second); strings.Count(strings.Join(ev.all(), ","), "ended") < 2; time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("not told the end of b: %q", ev.all())
+		}
+	}
+	o.Unload()
+	o.Queue("d", nil)
+	q.wait(t, "stop")
+	o.Load(streamURL("ddddddddddd"), audio.Cue{Autoplay: true})
+	q.wait(t, "load http://lan/yt/ddddddddddd 0s true")
 }

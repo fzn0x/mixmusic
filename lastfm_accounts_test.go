@@ -55,7 +55,7 @@ func TestLastfmFormGuide(t *testing.T) {
 	_, texts := showAccounts(t, app.AccountsStatus{})
 	got := texts()
 	for _, want := range []string{
-		"Open last.fm/api/account/create, sign in", "Leave the callback URL empty",
+		"Open last.fm/api/account/create, sign in", "Leave Callback URL empty", "only Last.fm Pro members", "ListenBrainz and Libre.fm scrobble for free",
 		"lists them again on last.fm/api/accounts", "fills both boxes", "Approve MixMusic on the page",
 		"Open Last.fm's API page", "API key", "Shared secret",
 	} {

@@ -193,7 +193,7 @@
       }
     }
   },
-  "accountSettingsLastfmForm": "Create an API account on Last.fm: open the API account page, sign in, and fill in the form, any application name and description, the callback URL empty. Last.fm shows the API key and the shared secret, and lists them on its API accounts page. Paste them here, or the whole block, and connect. Approve MixMusic on the page that opens in your browser. Connect to Last.fm. Scrobble, scrobbling. Sign in, log in. MixMusic keeps them in your system's credential store, with the connection.",
+  "accountSettingsLastfmForm": "Create an API account on Last.fm: it needs Last.fm Pro, the paid plan; a key made during Pro keeps scrobbling after it ends. Without Pro, use ListenBrainz or Libre.fm, which are free. Open the API account page, sign in, and fill in the form: the application name is the only field you must fill in, the callback URL stays empty. Last.fm shows the API key and the shared secret, and lists them on its API accounts page. Paste them here, or the whole block, and connect. Approve MixMusic on the page that opens in your browser. Connect to Last.fm. Scrobble, scrobbling. Sign in, log in. MixMusic keeps them in your system's credential store, with the connection.",
   "@accountSettingsLastfmForm": {
     "description": "Never shown: what Settings' search finds the Last.fm form by, its steps and labels, then words people search for, as \"Scrobble, scrobbling. Sign in, log in.\". Translate it, and give the words and synonyms people search for in your language."
   },
@@ -228,6 +228,10 @@
   "@accountSettingsLastfmPasteKeys": {
     "description": "Why connecting to Last.fm didn't start, as a toast."
   },
+  "accountSettingsLastfmPro": "Last.fm lets only Last.fm Pro members, its paid plan, make a new API key. A key made during one month of Pro keeps scrobbling after Pro ends. Without Pro, ListenBrainz and Libre.fm scrobble for free: connect one of them in these settings.",
+  "@accountSettingsLastfmPro": {
+    "description": "A note above the steps of connecting to Last.fm in Settings › Accounts: making an API key needs Last.fm Pro, and the free services to use instead."
+  },
   "accountSettingsLastfmSecretRefused": "Last.fm does not accept this shared secret: copy it again, from the same API account as the key",
   "@accountSettingsLastfmSecretRefused": {
     "description": "Why connecting to Last.fm failed, as a toast: Last.fm answered that the shared secret doesn't match the API key."
@@ -241,9 +245,9 @@
       }
     }
   },
-  "accountSettingsLastfmStep1": "Open {link}, sign in, and fill in the form: any application name, such as MixMusic, and a short description. Leave the callback URL empty.",
+  "accountSettingsLastfmStep1": "Open {link}, sign in, and fill in the form. The application name, such as MixMusic, is the only field you must fill in. Leave Callback URL empty: desktop apps don't use it.",
   "@accountSettingsLastfmStep1": {
-    "description": "The first step of connecting to Last.fm, in Settings › Accounts. {link} is the address of Last.fm's page that makes an API account, a link.",
+    "description": "The first step of connecting to Last.fm, in Settings › Accounts. {link} is the address of Last.fm's page that makes an API account, a link. Callback URL is the label of a field of that page.",
     "placeholders": {
       "link": {
         "type": "String",

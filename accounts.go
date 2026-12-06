@@ -620,6 +620,8 @@ func (s *shell) lastfmAccount(c *ui.Context, lf app.LastfmAccount) {
 		}
 		// The form shows whole, as its button needs its fields.
 		s.found(c, locales.AccountSettingsConnectLastfm(), locales.AccountSettingsLastfmForm(), func() {
+			// Last.fm asks for Pro to make a key: say so before the steps.
+			ui.Text(c, locales.AccountSettingsLastfmPro()).FontSize(s.lk.bodySize()).MaxWidth(720).Padding(12, 0)
 			s.steps(c,
 				func() {
 					inlineMessage(c, locales.AccountSettingsLastfmStep1(mark(0, "last.fm/api/account/create")), func(text string) {

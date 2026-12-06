@@ -174,6 +174,7 @@ func TestReadEnvironPrefersLowerCase(t *testing.T) {
 }
 
 func TestYTDLPArgs(t *testing.T) {
+	captureLogs(t)
 	withEnv(t, nil)
 	const target = "https://music.youtube.com/"
 	now := time.Unix(1_800_000_000, 0)

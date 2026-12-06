@@ -281,15 +281,22 @@ MixMusic scrobbles what you listen to to your Last.fm profile. It comes
 with no Last.fm key of its own: Last.fm gives each app a key and a shared
 secret, and one shared by everyone would be one rate limit and one ban for
 all of them, and, in an open-source app, a secret anyone can read. So you
-make a free API account of your own, once, which takes a minute:
+make an API account of your own, once.
+
+**Making a key needs Last.fm Pro**, Last.fm's paid plan: since 1 December
+2026, [Last.fm](https://support.last.fm/t/api-update-pro-will-not-be-required-to-use-scrobbling-methods/121188)
+asks for it to create a new API key. A key made during Pro, even one month
+of it, keeps scrobbling after Pro ends. Without Pro, and without a key
+made earlier, scrobble to [ListenBrainz](#listenbrainz) or
+Libre.fm instead: both are free, and both have a section below.
 
 1. Settings › Accounts › Last.fm has an **Open Last.fm's API page**
    button; it opens
    [last.fm/api/account/create](https://www.last.fm/api/account/create).
-   Sign in to Last.fm, and fill in the form: any application name, such
-   as MixMusic, and a short description. Leave the callback URL empty.
-   If the form asks for more, such as a contact email or a homepage, any
-   honest value will do.
+   Sign in to Last.fm, and fill in the form. The **application name**,
+   such as MixMusic, is the only field you must fill in; the contact
+   email, the description and the homepage are optional. Leave **Callback
+   URL** empty: it is for websites, and desktop apps don't use it.
 2. Send the form. Last.fm then shows the **API key** and the **shared
    secret**. You can read them again, at any time, on
    [last.fm/api/accounts](https://www.last.fm/api/accounts).

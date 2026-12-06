@@ -35,12 +35,19 @@ func (s *shell) spotifyTrackSettings(c *ui.Context) {
 			here = locales.PlaybackSpotifyNoWebKit()
 		}
 		modes := []settings.SpotifyPlayback{settings.SpotifyPlaybackHere, settings.SpotifyPlaybackConnect, settings.SpotifyPlaybackMatch}
-		mode := slices.Index(modes, s.set.SpotifyPlayback)
-		if s.choices(c, "spotify-mode", locales.PlaybackHowSpotifyPlays(), &mode, []choice{
+		choices := []choice{
 			{k.words(locales.PlaybackFromSpotify()), here, !spotifyPlaysHere},
 			{k.words(locales.PlaybackOnConnect()), locales.PlaybackOnConnectDesc(), false},
 			{k.words(locales.PlaybackFromYouTube()), locales.PlaybackFromYouTubeDesc(), false},
-		}) {
+		}
+		if onPhone {
+			// A phone plays Spotify in the Spotify app or on a Spotify Connect
+			// device (#899), never itself: a computer's reason, its webview,
+			// isn't a phone's, and named WebKitGTK on Android (#1048).
+			modes, choices = modes[1:], choices[1:]
+		}
+		mode := slices.Index(modes, s.set.SpotifyPlayback)
+		if s.choices(c, "spotify-mode", locales.PlaybackHowSpotifyPlays(), &mode, choices) {
 			s.set.SpotifyPlayback = modes[mode]
 			s.save()
 		}

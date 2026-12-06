@@ -23,8 +23,8 @@ YouTube's own apps do: as YouTube's app for visionOS, signed out.
 - **Signed out, always.** MixMusic sends no cookie and no account with
   it, also while you're signed in to YouTube Music: with an account,
   YouTube answers with fewer streams, often none that plays. Only
-  [Play audio as your account](#as-your-account) asks as you, through
-  yt-dlp.
+  [Play audio as your account](#as-your-account), and a track you choose
+  **play as your account** for, ask as you, through yt-dlp.
 - **A visitor ID.** YouTube gives each visitor an ID, which MixMusic keeps
   and sends back, as a browser would.
 - **Checked before it plays.** MixMusic asks YouTube's server for the
@@ -97,9 +97,12 @@ yt-dlp runs twice at most for a track, a quick way first:
 YouTube Music Premium's audio has a higher bitrate: Opus of format 774
 and AAC-LC of format 141, near 256 kbit/s, beside the 130 or so of
 formats 251 and 140. YouTube serves them only to a request made as a
-Premium account. With **Play audio as your account** on, in Settings ›
-Playback › Sound, and off at first, MixMusic asks for each track as your
-account before anything else; see
+Premium account. **Play audio as your account**, in Settings › Playback
+› Sound, chooses when MixMusic asks as your account: Off, as at first,
+never but for a track you choose **play as your account** for in its
+toast; Only when YouTube asks to sign in, after the signed-out ways, for
+a track they can't find as YouTube asks to sign in; and Every track,
+before anything else, for each track. See
 [Playing music](playing-music.md#play-audio-as-your-account) for when it
 does, and what it risks.
 
@@ -118,7 +121,8 @@ does, and what it risks.
   request less: YouTube Music's web app serves Premium's audio. yt-dlp
   asks as an account only with your session's LOGIN_INFO and SAPISID
   cookies; the log says when they're missing.
-- **A track you play starts at once.** yt-dlp takes a few seconds for
+- **A track you play starts at once.** With Every track, or a track
+  played from its toast, yt-dlp takes a few seconds for
   it, so the signed-out ways look for the track beside it, and the
   track starts with whichever finds its audio first. Audio found signed
   out plays to the track's end, and the log says so; the audio found as
@@ -128,13 +132,13 @@ does, and what it risks.
 - **What it picks.** The same formats as signed out, best first: Opus of
   the most bits, so 774 when YouTube lists it, else AAC-LC, so 141 before
   140.
-- **When it fails.** yt-dlp gets 30 seconds. A run as your account that
-  fails, finds no audio the engine plays, or finds a live stream, whose
-  audio is the same either way, is followed by the signed-out ways, as
-  without the switch: YouTube's player API, then yt-dlp signed out. A
-  stream found as your account that YouTube refuses, as after a move to
-  another network or a VPN, is found signed out for that track for 10
-  minutes at most. Turning the switch off or on, signing in, or choosing
+- **When it fails, with Every track.** yt-dlp gets 30 seconds. A run as
+  your account that fails, finds no audio the engine plays, or finds a
+  live stream, whose audio is the same either way, is followed by the
+  signed-out ways, as with Off: YouTube's player API, then yt-dlp signed
+  out. A stream found as your account that YouTube refuses, as after a
+  move to another network or a VPN, is found signed out for that track
+  for 10 minutes at most. Changing the choice, signing in, or choosing
   another Google account or channel in Settings › Accounts ends that at
   once, and any other change of your YouTube Music session as the next
   track is found. When YouTube plays the track only to signed-in viewers
@@ -144,6 +148,28 @@ does, and what it risks.
   Premium, a Premium-only track plays; without it, the track fails as it
   does signed out. Its check of bots never asks again. Data saver never
   asks as your account.
+- **Only when YouTube asks to sign in.** The signed-out ways look for
+  each track first, as with Off. When they find nothing as YouTube asks
+  to sign in to play it, with its "Please sign in", its check of age, a
+  channel's members only, YouTube Music Premium's members only, or its
+  check of bots, which an account passes too, yt-dlp asks as your
+  account, once a play, in the 30 seconds above. Any other failure, such
+  as a track not in your country, never asks. When YouTube gives your
+  account nothing that plays either, the track fails, and isn't asked
+  for as your account again for 10 minutes, as long as your session is
+  the same: changing the choice, signing in, or choosing another Google
+  account or channel ends that at once. A stream found so that YouTube
+  refuses later leaves no mark: the track's next play asks again.
+- **Play as your account.** With the choice Off, the failure of a track
+  YouTube asks to sign in to play, of the same kinds, offers **play as
+  your account** in its toast, while asking as your account would ask:
+  signed in, the session's first Google account, the best quality and a
+  JavaScript runtime, and your account not refused the track in the last
+  10 minutes. It plays the track again from its place in the queue, asked
+  for as your account first, as Every track does, once: the stream found
+  so plays until it expires, after a few hours, and the track's play
+  after that is signed out again. When YouTube refuses your account too,
+  the toast doesn't offer it again for 10 minutes.
 - **The log** says when a stream was found as your account, in how long,
   and its codec and bitrate, or why it wasn't. It never names the session.
 
@@ -153,25 +179,30 @@ YouTube plays some tracks only to signed-in viewers, signed-in adults, a
 channel's members or YouTube Music Premium's members. When one doesn't
 play, MixMusic says why, and how asking as your account went:
 
-- **The switch off.** Signed in, that Play audio as your account can play
+- **The choice Off.** Signed in, that Play audio as your account can play
   a track for signed-in viewers, or, of the others, that your account
-  wasn't asked. Signed out, to sign in to YouTube Music, then turn the
-  switch on.
-- **The switch on, your account not asked.** What to change: sign in to
-  YouTube Music, or sign in again once YouTube ended the session; use the
-  first Google account of your session, which yt-dlp asks as; set Quality
-  to best; or install yt-dlp and a JavaScript runtime, in Settings ›
-  Playback › Tools. The words never tell you to turn on the switch while
-  it is on.
+  wasn't asked. Signed out, to sign in to YouTube Music, then turn Play
+  audio as your account on.
+- **Your account not asked, with another choice.** What to change: sign
+  in to YouTube Music, or sign in again once YouTube ended the session;
+  use the first Google account of your session, which yt-dlp asks as; set
+  Quality to best; or install yt-dlp and a JavaScript runtime, in
+  Settings › Playback › Tools. The words never tell you to turn on Play
+  audio as your account while it is on.
 - **Your account asked too.** That YouTube didn't give it to your account
   either: its run failed, took longer than 30 seconds, or found nothing
-  that plays, or YouTube refused the stream it found a while ago.
+  that plays, or YouTube refused the stream it found a while ago; or,
+  asked in the last 10 minutes, the account wasn't asked again.
 
 While there is something to change, the toast offers **settings**, which
 opens Settings › Playback, in place of **details**: the track's details
-stay in Settings › About › Recent playback errors. They start with a step
-"As your account": asked, and why it failed, or not asked, and why. With
-the switch on, the details of every track that couldn't play have it.
+stay in Settings › About › Recent playback errors. While the choice is
+Off and your account would be asked, it offers **play as your account**
+in their place, which plays the track as your account once, its check of
+bots too. The details tell a step "As your account": asked, and why it
+failed, or not asked, and why. With Every track, the details of every
+track that couldn't play start with it; with Only when YouTube asks to
+sign in, those of a track YouTube asked to sign in to play end with it.
 
 ## Formats and quality
 
@@ -406,7 +437,9 @@ bot", which it asks of a visitor it doesn't trust.
   now".
 - **What to do.** Wait a while and play the track again. Signing in to
   YouTube Music alone doesn't change it, as MixMusic asks for streams
-  signed out. With Play audio as your account on, yt-dlp asks as your
-  account first, at the best quality. An old yt-dlp fails more often as YouTube changes: Settings ›
+  signed out. With Play audio as your account on Every track, yt-dlp asks
+  as your account first, at the best quality; with Only when YouTube asks
+  to sign in, after the check of bots stopped the track; with it Off, the
+  toast offers **play as your account**, for that track. An old yt-dlp fails more often as YouTube changes: Settings ›
   Playback › Tools shows whether yours is up to date.
   [Troubleshooting](troubleshooting.md) has more.

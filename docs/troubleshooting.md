@@ -44,7 +44,9 @@ Settings › Playback; its details stay in Settings › About.
   [Play audio as your account](playing-music.md#play-audio-as-your-account)
   may play: the toast says whether your account was asked, and
   [what to change](streams.md#when-a-track-needs-an-account) when it
-  wasn't, with **settings**, which opens Settings › Playback. The log says
+  wasn't, with **settings**, which opens Settings › Playback. While Play
+  audio as your account is off, it offers **play as your account** in
+  its place, which plays that track as your account, once. The log says
   why too. The tracks MixMusic can't find the audio of itself, such as those
   made for children, [need yt-dlp](streams.md#when-yt-dlp-is-needed): check
   Settings › Playback that it is installed, and a JavaScript runtime found. MixMusic updates the yt-dlp it
@@ -142,8 +144,10 @@ Settings › Playback; its details stay in Settings › About.
   each kind, and the tracks of playlists you do not own stay hidden.
 - Tracks YouTube restricts to some countries, to signed-in adults or to a
   channel's members do not play, as streams are found signed out while
-  Play audio as your account is off. With it on, yt-dlp asks as your
-  account first, at the best quality, which may play some of them.
+  Play audio as your account is off. With it on, Every track or Only when
+  YouTube asks to sign in, yt-dlp asks as your account, at the best
+  quality, which may play those for adults or members, but not those of
+  another country.
 - The macOS app is not notarized and the Windows installer is not signed
   yet, so the first launch asks you to allow it.
 - The portable zip does not register

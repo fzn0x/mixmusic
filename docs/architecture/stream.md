@@ -103,6 +103,27 @@
   channel's members only, YouTube Music Premium's members only, never
   the check of bots) is asked for as the account once more, once a
   resolve (`againAsAccount`), never with data saver.
+  Play audio as your account is a choice of three (#644): Off, Only
+  when YouTube asks to sign in (`settings.AudioAsAccountWhenAsked`,
+  `Resolver.SetAsAccountWhenAsked`, `whenasked.go`) and Every track
+  (`AudioAsAccount`, `SetAsAccount`, which outranks it). The one between
+  never asks first (`accountLater`): the signed-out ways find the
+  stream, and `againAsAccount` asks as the account, once, only when they
+  meet YouTube asking to sign in (`asksToSignIn`: the sign-in wall, and
+  the check of bots, which an account passes). A run as the account that
+  fails then marks the video (`markAsked`, `mark`), for `refusalMark`,
+  of the same session, and a marked video isn't asked for again; a
+  stream found so that YouTube refuses later marks nothing (`refused`
+  marks for Every track alone), so its next play asks again.
+  `SetAsAccountWhenAsked` drops the streams found as the account and the
+  marks as it changes. While the choice is Off, `Resolver.AsAccountOnce`
+  has the next resolve of a video ask as the account first, as Every
+  track does, once (`onceAsAccount`, taken by `resolve`, `asking.once`):
+  `ResolveFirst` races the signed-out ways beside it, and a run that
+  fails at the wall marks the video too. A failure at YouTube asking to
+  sign in, while the choice is Off and `accountSession` would ask for
+  the video once, offers it (`accountFailure.offer`, `OffersAccount`);
+  of a marked one, it says the account was refused too.
   A resolve that fails tells how asking as the account went
   (`needsaccount.go`, #577): `accountSession` says why it didn't ask
   (the switch off, no session, and why, as `Resolver.NoSession` tells,
@@ -112,7 +133,12 @@
   wall, say what to change, or that the account was asked too
   (`Account`, which the app says in the language). One that names
   something to change is an `ErrNeedsAccount`, whose toast offers the
-  playback settings (`Player.SetSettingsErrors`).
+  playback settings (`Player.SetSettingsErrors`). One `OffersAccount`
+  reports sets the notice's `AsAccount` (`Player.SetAccountErrors`),
+  whose toast offers play as your account in their place: the app's
+  `Player.AsAccountOnce` tells the resolver the track's video, or its
+  recording's, and the player plays the failure's entry again
+  (`Failure.UID`, `PlayEntry`).
   The track that plays now (`player.PlaysNow`, which the player marks on
   its Prepare's context) doesn't wait for that run (`ResolveFirst`,
   `first.go`, #955): the signed-out ways look beside it, each shared as

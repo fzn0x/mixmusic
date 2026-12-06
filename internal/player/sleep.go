@@ -353,6 +353,7 @@ func (p *Player) sleepRanOut() {
 // doesn't play once it's back. A Spotify Connect device elsewhere pauses
 // too. The timer ends.
 func (p *Player) sleepStop() {
+	p.silenceFade()
 	switch {
 	case p.s.Waiting:
 		p.s.WillPlay = false
@@ -534,6 +535,20 @@ func (p *Player) stepFade(gen int) {
 	}
 	if at < p.sleep.fadeFor {
 		p.sleep.step = p.after(min(sleepSecond, p.sleep.fadeFor-at), func() { p.stepFade(gen) })
+	}
+}
+
+// silenceFade sets the Spotify device that plays, and a cast speaker, to
+// the fade's end, silent, while a fade is under way: the timer pauses
+// them right after, and the fade's last step, which its own timer sends,
+// may come after it on a busy computer, where they paused a little loud.
+func (p *Player) silenceFade() {
+	if p.sleep.fadeAt.IsZero() || p.s.Muted {
+		return
+	}
+	p.connect.setVolume(0)
+	if p.out.Stream != nil {
+		p.stream.SetVolume(0)
 	}
 }
 

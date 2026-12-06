@@ -54,7 +54,8 @@ func (pl *plugin) addLyricsSource(id, name, credit string, get jsFunc) func() {
 }
 
 // lyricsOf asks get, on the plugin's loop, for the lyrics of t, which q
-// names, and waits for its answer, or for ctx to end.
+// names, and waits for its answer, for ctx to end, or for the plugin to
+// stop. A lookup that ended before the loop came to it isn't asked.
 func (pl *plugin) lyricsOf(ctx context.Context, get jsFunc, t media.Track, q lyrics.Query) (lyrics.Lyrics, error) {
 	type answer struct {
 		l   lyrics.Lyrics
@@ -67,7 +68,12 @@ func (pl *plugin) lyricsOf(ctx context.Context, get jsFunc, t media.Track, q lyr
 		default:
 		}
 	}
-	if !pl.loop.post(func() { pl.askLyrics(get, t, q, tell) }) {
+	asked := pl.loop.post(func() {
+		if ctx.Err() == nil {
+			pl.askLyrics(get, t, q, tell)
+		}
+	})
+	if !asked {
 		return lyrics.Lyrics{}, errStopped
 	}
 	select {
@@ -75,6 +81,8 @@ func (pl *plugin) lyricsOf(ctx context.Context, get jsFunc, t media.Track, q lyr
 		return a.l, a.err
 	case <-ctx.Done():
 		return lyrics.Lyrics{}, ctx.Err()
+	case <-pl.ctx.Done():
+		return lyrics.Lyrics{}, errStopped
 	}
 }
 

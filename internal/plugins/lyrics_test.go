@@ -210,3 +210,30 @@ export default function activate(api) {
 		t.Errorf("a song the catalogue doesn't have: %v", err)
 	}
 }
+
+// TestLyricsSourceStopsWaiting stops waiting for a plugin's source of
+// lyrics once its plugin stops, rather than for the rest of its 3 seconds.
+func TestLyricsSourceStopsWaiting(t *testing.T) {
+	h := newTestHost(t)
+	onlyPluginSources(t, h)
+	h.install("slow", manifest("slow"), map[string]string{"index.js": `
+export default (api) => api.lyrics.addSource({ id: "s", name: "Slow", get() { api.ui.toast("asked"); return new Promise(() => {}) } });`})
+	h.enable("slow")
+	catalog := h.a.Services().Catalog
+	h.wait("the source", func() bool { return catalog.PluginLyricsSourceName("slow.s") != "" })
+	done := make(chan error, 1)
+	go func() {
+		_, err := catalog.Lyrics(context.Background(), songTitled("jjjjjjjjjjj", "Song"))
+		done <- err
+	}()
+	h.wait("the source to be asked", func() bool { return h.ui.said("asked") })
+	h.enable()
+	select {
+	case err := <-done:
+		if !errors.Is(err, lyrics.ErrUnavailable) {
+			t.Errorf("the lookup: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("the lookup waits on a plugin that stopped")
+	}
+}

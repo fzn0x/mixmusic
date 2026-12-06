@@ -262,7 +262,10 @@ internal class PlaybackSession : Session {
             Notification.Action.Builder(Icon.createWithResource(ctx, icon), title, PlaybackService.intent(ctx, command)).build()
         }
         val b = Notification.Builder(ctx, CHANNEL)
-            .setSmallIcon(ctx.applicationInfo.icon)
+            // A silhouette, which Android tints in the status bar and the
+            // notification, where the launcher's coloured icon washed out
+            // (#1073).
+            .setSmallIcon(R.drawable.ic_stat_mixmusic)
             .setContentTitle(info.title)
             .setContentText(info.artists.joinToString(", "))
             .setVisibility(Notification.VISIBILITY_PUBLIC)

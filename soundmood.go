@@ -106,7 +106,10 @@ func (s *shell) moodRows(c *ui.Context, open *bool) {
 		if why := s.moodWhy(m); why != "" {
 			label = locales.MoodMenuLabel(name, why)
 		}
-		tip := ui.Box(c.Key("mood-tip-" + string(m))).Tooltip(label)
+		tip := ui.Box(c.Key("mood-tip-" + string(m)))
+		if label != name {
+			tip.Tooltip(label)
+		}
 		tip.Children(func() {
 			b := s.buttonBase(c.Key("mood-" + string(m))).Height(32).PaddingX(10).Gap(10).Radius(k.radiusSm).
 				Justify(ui.Start).AlignItems(ui.Center).Label(label).Role(ui.RoleMenuItemRadio).Checked(on).

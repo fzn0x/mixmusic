@@ -369,3 +369,56 @@ listen on 127.0.0.1 alone, and find the computers through
 
 Not yet: seeing more than the other's 40 next tracks (`MaxNext`). A
 computer with an older MixMusic still shows the first 20.
+
+## A phone's browser
+
+A phone's browser can't speak the protocol above: it has no key of its own
+and can't take the computer's certificate. So control from a phone (#560)
+is a page of its own, which `internal/phoneremote` serves over plain HTTP,
+off at first, on one private address of the computer
+(`internal/app/phoneremote.go` picks it: Wi-Fi and Ethernet before virtual
+and VPN adapters) and a port remote.json keeps, 8285 at first. The page,
+`page/index.html`, `app.js` and `app.css`, is embedded in the binary and
+served under a Content Security Policy that runs and loads those files
+alone; nothing else is served.
+
+Pairing:
+
+- **By the QR code.** Settings shows `http://<address>:<port>/#<secret>`,
+  a secret of 256 random bits after the `#`, which the browser never
+  sends: the page takes it, removes it from the address, and posts it to
+  `/api/pair` with the phone's name. The secret works once, for 2 minutes;
+  the window then asks its user (`Host.Ask`), and the phone waits for the
+  answer.
+- **By a code.** A page opened by its address posts the phone's name to
+  `/api/code`; the computer shows a code of 6 digits in the dialog of the
+  pairing codes, which the page posts to `/api/pair`. It's tried once,
+  for 2 minutes, and Cancel refuses it.
+
+A phone paired gets a token of 256 bits, which the page keeps in its
+browser's storage and sends only in an `Authorization` header. The server
+keeps its SHA-256 alone, compared in constant time. While **Keep phones
+paired** is off, phones live in memory only, and one unused for 30
+minutes pairs again; on, remote.json keeps the hashes until Remove.
+
+The calls: `/api/look` (the computer's name, colors and words, for the
+pairing screen too), `/api/state`, `/api/events` (the state as
+Server-Sent Events, read with `fetch` so that the header goes, at once and
+as it changes, a fifth of a second apart at most), `/api/command` (the
+commands of the protocol's `Command`, but like and output, each with an ID
+that runs once: the last 64 are kept), `/api/cover` (a queue entry's cover,
+which the computer fetches or reads from a music file, so the phone asks
+no other site), `/api/search` and `/api/play` (the assistants' search and
+play_result).
+
+What it refuses: a Host that isn't the address it listens at, which stops
+DNS rebinding; an Origin or a `Sec-Fetch-Site` of another site on its
+calls; a write that isn't JSON, or over 1 KB; headers over 8 KB, or slower
+than 2 seconds; more than 10 calls at once from a phone, or an address
+before it pairs, then one each 200 ms; more than 16 event streams.
+Removing a phone ends its stream within a second, and turning the switch
+off closes the server.
+
+The page is plain HTTP, so someone on the same network could read the
+state and a token, and use the token until the phone is removed:
+docs/remote-control.md says so, and the setting does.

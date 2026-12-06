@@ -814,13 +814,13 @@ func (msgs Messages) AccountSettingsLastfmLoves() string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmLoves", nil)
 }
 
-// AccountSettingsLastfmLovesDesc says "A like loves the song on Last.fm, and an unlike takes the love back."
+// AccountSettingsLastfmLovesDesc says "A like loves the song on Last.fm, and an unlike takes the love back. Last.fm takes loves only from an API key whose a…"
 // in the language the app shows.
 func AccountSettingsLastfmLovesDesc() string {
 	return In(i18n.Locale()).AccountSettingsLastfmLovesDesc()
 }
 
-// AccountSettingsLastfmLovesDesc says "A like loves the song on Last.fm, and an unlike takes the love back."
+// AccountSettingsLastfmLovesDesc says "A like loves the song on Last.fm, and an unlike takes the love back. Last.fm takes loves only from an API key whose a…"
 // in the language of msgs.
 func (msgs Messages) AccountSettingsLastfmLovesDesc() string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmLovesDesc", nil)
@@ -19802,6 +19802,28 @@ func LanguageTitle() string { return In(i18n.Locale()).LanguageTitle() }
 // in the language of msgs.
 func (msgs Messages) LanguageTitle() string {
 	return Catalog.Format(msgs.locale, "languageTitle", nil)
+}
+
+// LastfmLovesProRequired says "Last.fm takes loves only from an API key whose account has Last.fm Pro, so your likes stay in MixMusic. Scrobbles go on."
+// in the language the app shows.
+//
+// A message shown once, after a like, when Last.fm refused to love the song
+// because the account that owns the user's Last.fm API key has no Last.fm
+// Pro subscription (Last.fm's paid plan, named as Last.fm names it).
+// Scrobbling still works without Pro. Send likes as loves is
+// accountSettingsLastfmLoves.
+func LastfmLovesProRequired() string { return In(i18n.Locale()).LastfmLovesProRequired() }
+
+// LastfmLovesProRequired says "Last.fm takes loves only from an API key whose account has Last.fm Pro, so your likes stay in MixMusic. Scrobbles go on."
+// in the language of msgs.
+//
+// A message shown once, after a like, when Last.fm refused to love the song
+// because the account that owns the user's Last.fm API key has no Last.fm
+// Pro subscription (Last.fm's paid plan, named as Last.fm names it).
+// Scrobbling still works without Pro. Send likes as loves is
+// accountSettingsLastfmLoves.
+func (msgs Messages) LastfmLovesProRequired() string {
+	return Catalog.Format(msgs.locale, "lastfmLovesProRequired", nil)
 }
 
 // LibraryAddToLibrary says "Add to library"

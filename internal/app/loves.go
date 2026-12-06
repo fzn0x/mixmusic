@@ -4,9 +4,12 @@ import (
 	"context"
 	"log"
 
+	"github.com/fzn0x/mixmusic/internal/lastfm"
 	"github.com/fzn0x/mixmusic/internal/listenbrainz"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/scrobble"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // sendLoves sends a like of track to each scrobbling service whose Send
@@ -26,7 +29,7 @@ func (a *App) sendLoves(ctx context.Context, track media.Track, liked bool) {
 	var lfOn, lbOn, fmOn bool
 	var token, fmKey string
 	if lf != nil {
-		lfOn = s.LastfmLoves && !lf.expired
+		lfOn = s.LastfmLoves && !lf.expired && !lf.lovesRefused
 	}
 	if lb != nil {
 		lbOn, token = s.ListenBrainzLoves && !lb.expired, lb.creds.Token
@@ -40,7 +43,10 @@ func (a *App) sendLoves(ctx context.Context, track media.Track, liked bool) {
 		if err == nil {
 			err = lf.client.Love(ctx, c.Session.Key, t, liked)
 		}
-		if err != nil {
+		switch {
+		case lastfm.ProRequired(err):
+			a.lastfmLovesRefused(lf)
+		case err != nil:
 			log.Printf("mixmusic: sending a love to Last.fm: %v", err)
 		}
 	}
@@ -53,6 +59,28 @@ func (a *App) sendLoves(ctx context.Context, track media.Track, liked bool) {
 		if err := fm.client.Love(ctx, fmKey, t, liked); err != nil {
 			log.Printf("mixmusic: sending a love to Libre.fm: %v", err)
 		}
+	}
+}
+
+// lastfmLovesRefused stops the loves of the Last.fm connection lf, which
+// Last.fm refused for want of Last.fm Pro on the API key's account, till
+// the connection is made again, and says so once: the likes stay in
+// MixMusic, and scrobbles go on, as Last.fm takes them without Pro.
+func (a *App) lastfmLovesRefused(lf *scrobbles) {
+	a.mu.Lock()
+	told := lf.lovesRefused
+	lf.lovesRefused = true
+	a.mu.Unlock()
+	if !told {
+		log.Printf("mixmusic: Last.fm takes loves only from an API key whose account has Last.fm Pro: no more are sent")
+		tellLoves(a, player.Notice{Message: locales.LastfmLovesProRequired()})
+	}
+}
+
+// tellLoves has the windows tell n, through the player, once it's there.
+var tellLoves = func(a *App, n player.Notice) {
+	if p := a.goPlayer.Load(); p != nil {
+		p.Tell(n)
 	}
 }
 

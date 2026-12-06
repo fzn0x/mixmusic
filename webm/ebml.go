@@ -26,6 +26,7 @@ const (
 	idInfo           = 0x1549A966
 	idTimestampScale = 0x2AD7B1
 	idDuration       = 0x4489
+	idTitle          = 0x7BA9
 
 	idTracks            = 0x1654AE6B
 	idTrackEntry        = 0xAE
@@ -59,6 +60,17 @@ const (
 	idTags        = 0x1254C367
 	idChapters    = 0x1043A770
 	idAttachments = 0x1941A469
+
+	idTag              = 0x7373
+	idTargets          = 0x63C0
+	idTargetTypeValue  = 0x68CA
+	idTagTrackUID      = 0x63C5
+	idTagEditionUID    = 0x63C9
+	idTagChapterUID    = 0x63C4
+	idTagAttachmentUID = 0x63C6
+	idSimpleTag        = 0x67C8
+	idTagName          = 0x45A3
+	idTagString        = 0x4487
 )
 
 // trackAudio is the TrackType of audio tracks.

@@ -186,9 +186,11 @@ type shell struct {
 	showSuggestions *bool
 	searchBox       ui.Handle
 	queueList       ui.ListState
-	// seeking and seekTo are the seek bar while the user drags it.
+	// seeking and seekTo are the seek bar while the user drags it, and
+	// seekPin its offset as a Draggable, which never moves (pinAcross).
 	seeking bool
 	seekTo  float64
+	seekPin ui.Point
 	volume  float64
 	// linkOpens is the link the search box or the palette opens once it
 	// is read (links.go).

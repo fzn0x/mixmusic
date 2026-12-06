@@ -9,6 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/remote"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -21,7 +22,9 @@ type fakeSignIns struct {
 	answers []bool
 	paired  []app.PairedComputer
 	asked   []string
-	result  chan error
+	// spotifyAsked are the computers the phone signed in to Spotify from.
+	spotifyAsked []string
+	result       chan error
 }
 
 func (f *fakeSignIns) SignInAsk() (app.RemoteSignInAsk, bool) {
@@ -47,6 +50,13 @@ func (f *fakeSignIns) Paired() []app.PairedComputer { return slices.Clone(f.pair
 func (f *fakeSignIns) YouTubeSignIn(_ context.Context, id string) (app.AccountsStatus, error) {
 	f.mu.Lock()
 	f.asked = append(f.asked, id)
+	f.mu.Unlock()
+	return app.AccountsStatus{}, <-f.result
+}
+
+func (f *fakeSignIns) SpotifySignIn(_ context.Context, id string) (app.AccountsStatus, error) {
+	f.mu.Lock()
+	f.spotifyAsked = append(f.spotifyAsked, id)
 	f.mu.Unlock()
 	return app.AccountsStatus{}, <-f.result
 }
@@ -124,7 +134,18 @@ func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 	if !tt.HasText(locales.AccountSettingsYouTubePasteTitle()) {
 		t.Error("a phone doesn't take a pasted Cookie header")
 	}
-	click(t, s, tt, button)
+	// YouTube Music's button, under its words: Spotify has one too (#1041).
+	desc, ok := tt.Find(locales.AccountSettingsYouTubeComputerDesc())
+	if !ok {
+		t.Fatalf("no words of a computer's YouTube Music sign-in: %q", tt.Texts())
+	}
+	var at ui.Rect
+	for _, a := range tt.AccessAll() {
+		if a.Name == button && a.Bounds.Y > desc.Y && (at.H == 0 || a.Bounds.Y < at.Y) {
+			at = a.Bounds
+		}
+	}
+	tt.ClickAt(at.X+at.W/2, at.Y+at.H/2)
 	waiting := locales.AccountSettingsYouTubeComputerWaiting("Desktop")
 	untilShown(t, s, tt, waiting)
 	f.result <- nil
@@ -135,7 +156,7 @@ func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 			break
 		}
 	}
-	if !slices.Equal(f.asked, []string{"d1"}) || s.signingIn != "" {
+	if !slices.Equal(f.asked, []string{"d1"}) || len(f.spotifyAsked) != 0 || s.signingIn != "" {
 		t.Errorf("signed in from %q, still waiting %q", f.asked, s.signingIn)
 	}
 
@@ -148,5 +169,75 @@ func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 	click(t, s, tt, locales.RemoteTitle())
 	if s.router.Path() != remoteComputersPath {
 		t.Errorf("Remote control went to %q", s.router.Path())
+	}
+}
+
+// TestRemoteSignInDialogSpotify asks this computer's user whether the phone
+// that asks may have its Spotify sign-in (#1041), in the words of Spotify.
+func TestRemoteSignInDialogSpotify(t *testing.T) {
+	f := &fakeSignIns{ask: &app.RemoteSignInAsk{Name: "Phone", Account: "Ada", Service: remote.ServiceSpotify}}
+	s := signInsShell(t, f)
+	tt := testerOf(t, s, 1180, 820)
+	for _, want := range []string{locales.RemoteSignInSpotifyTitle("Phone"), locales.RemoteSignInSpotifyAsks("Phone"), locales.AccountSettingsSignedInAs("Ada")} {
+		if !tt.HasText(want) {
+			t.Fatalf("the dialog doesn't show %q: %q", want, tt.Texts())
+		}
+	}
+	if tt.HasText(locales.RemoteSignInTitle("Phone")) {
+		t.Error("the dialog asks about YouTube Music")
+	}
+	tt.Click(locales.RemoteSignInAllow())
+	if !slices.Equal(f.answers, []bool{true}) {
+		t.Errorf("answered %v", f.answers)
+	}
+}
+
+// TestPhoneSpotifyComputerSignIn signs a phone in to Spotify with the web
+// session of a computer it controls, paired (#1041), in place of the
+// sign-in window, whose session a phone can't read, and a browser's; an
+// sp_dc pasted stays.
+func TestPhoneSpotifyComputerSignIn(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	f := &fakeSignIns{result: make(chan error, 1), paired: []app.PairedComputer{{ID: "d1", Name: "Desktop", Controlled: true}}}
+	s := signInsShell(t, f)
+	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{}}
+	tt := testerOf(t, s, 390, 4000)
+	show(s, tt, "/settings/accounts")
+	desc, ok := tt.Find(locales.AccountSettingsSpotifyComputerDesc())
+	if !ok {
+		t.Fatalf("a phone doesn't offer a computer's Spotify sign-in: %q", tt.Texts())
+	}
+	for _, gone := range []string{locales.AccountSettingsSpotifyWebButton(), locales.AccountSettingsSpotifyBrowserTitle()} {
+		if tt.HasText(gone) {
+			t.Errorf("a phone shows %q", gone)
+		}
+	}
+	if !tt.HasText(locales.AccountSettingsSpotifyPasteSPDCTitle()) {
+		t.Error("a phone doesn't take a pasted sp_dc")
+	}
+	// Spotify's button, under its words: YouTube Music has one too.
+	var button ui.Rect
+	for _, a := range tt.AccessAll() {
+		if a.Name == locales.AccountSettingsYouTubeComputerButton("Desktop") && a.Bounds.Y > desc.Y && (button.H == 0 || a.Bounds.Y < button.Y) {
+			button = a.Bounds
+		}
+	}
+	if button.H == 0 {
+		t.Fatal("no button signs in from Desktop under Spotify's words")
+	}
+	tt.ClickAt(button.X+button.W/2, button.Y+button.H/2)
+	waiting := locales.AccountSettingsYouTubeComputerWaiting("Desktop")
+	untilShown(t, s, tt, waiting)
+	f.result <- nil
+	for range 50 {
+		s.drain()
+		tt.Frame()
+		if !tt.HasText(waiting) {
+			break
+		}
+	}
+	if !slices.Equal(f.spotifyAsked, []string{"d1"}) || len(f.asked) != 0 || s.signingIn != "" {
+		t.Errorf("signed in to Spotify from %q, YouTube Music from %q, still waiting %q", f.spotifyAsked, f.asked, s.signingIn)
 	}
 }

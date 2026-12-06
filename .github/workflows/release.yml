@@ -414,7 +414,11 @@ jobs:
           v="${TAG#v}"
           mkdir -p release
           for build in android: android/arm64:-arm64-v8a android/arm:-armeabi-v7a android/amd64:-x86_64; do
-            bash .github/scripts/android-build.sh -platform "${build%%:*}"
+            # The APK of every chip compresses its three libraries (#1078):
+            # mygo.config.ts's extractNativeLibs.
+            compressed=0
+            [ "${build%%:*}" = android ] && compressed=1
+            MIXMUSIC_ANDROID_COMPRESSED_LIBS=$compressed bash .github/scripts/android-build.sh -platform "${build%%:*}"
             mv "build/android/mixmusic-$v.apk" "release/mixmusic-$v-$APK${build#*:}.apk"
           done
       # Each APK is signed with the upload key, never the debug key, and
@@ -443,6 +447,14 @@ jobs:
             got="$(sed -n "s/^native-code: //p" badging.txt | tr -d "'" | tr ' ' '\n' | sort | xargs)"
             if [ "$got" != "${abis#*:}" ]; then
               echo "$apk holds the ABIs ${got:-none}, not ${abis#*:}" >&2
+              exit 1
+            fi
+            # The APK of every chip holds its libraries compressed, each
+            # chip's stored, as Android loads it from the APK (#1078).
+            want=Stored
+            [ -z "${abis%%:*}" ] && want=Defl
+            if unzip -v "$apk" 'lib/*/libmygoapp.so' | awk 'NR>3 && /lib\//{print $2}' | grep -v "^$want"; then
+              echo "$apk stores its libraries otherwise than $want" >&2
               exit 1
             fi
             tv=false

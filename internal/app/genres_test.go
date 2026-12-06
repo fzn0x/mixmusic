@@ -125,3 +125,36 @@ func TestTopGenresAskNothingInTests(t *testing.T) {
 		t.Errorf("%+v, waits %v", got, waits)
 	}
 }
+
+// TestTopGenresWaitAfterAFailure stops looking up for a while once a
+// lookup failed, as while MusicBrainz turns requests away.
+func TestTopGenresWaitAfterAFailure(t *testing.T) {
+	var mu sync.Mutex
+	asked := 0
+	a := newQuietApp(t, nil)
+	a.genres.find = func(context.Context, string) (string, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		asked++
+		return "", musicbrainz.ErrBusy
+	}
+	a.genres.lookup = func(context.Context, string) ([]musicbrainz.Genre, error) { return nil, nil }
+	t.Cleanup(a.stopGenres)
+	c := &Collection{a}
+	artists := artistsPlayed(map[string]int{"North Pier": 2, "Quiet Tide": 1})
+	c.TopGenres(artists)
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		if _, waits := c.TopGenres(artists); !waits {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the lookups don't stop")
+		}
+	}
+	c.TopGenres(artists)
+	mu.Lock()
+	defer mu.Unlock()
+	if asked != 1 {
+		t.Errorf("asked %d times after a failure, want 1", asked)
+	}
+}

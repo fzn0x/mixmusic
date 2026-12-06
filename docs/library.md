@@ -231,7 +231,7 @@ What counts as a play doesn't change: 30 seconds, or half of a shorter track. Pl
 
 ### Top genres
 
-Stats and Your year rank the 5 genres your artists played most, by the genres [MusicBrainz](https://musicbrainz.org) gives each artist: at most 2 an artist, of some 190 genres MixMusic counts, as rock, hip hop or shoegaze. MixMusic looks each artist up once, by name, and takes an artist only when MusicBrainz finds one with confidence; what it finds is kept in `artist-genres.json` in your [cache folder](data-and-privacy.md#the-cache-folder), and an artist MusicBrainz didn't know is asked again after 90 days. The lookups run in the background, one at a time, at most one request a second, never while the network is gone, the most played artists first; the list shows what is known meanwhile, and doesn't show before anything is. No account is needed.
+Stats and Your year rank the 5 genres your artists played most, by the genres [MusicBrainz](https://musicbrainz.org) gives each artist: at most 2 an artist, of some 190 genres MixMusic counts, as rock, hip hop or shoegaze. MixMusic looks each artist up once, by name, and takes an artist only when MusicBrainz finds one with confidence; what it finds is kept in `artist-genres.json` in your [cache folder](data-and-privacy.md#the-cache-folder), and an artist MusicBrainz didn't know is asked again after 90 days. The lookups run in the background, one at a time, at most one request a second, never while the network is gone and for a minute after one failed, the most played artists first; the list shows what is known meanwhile, and doesn't show before anything is. No account is needed.
 
 ### The plays kept
 

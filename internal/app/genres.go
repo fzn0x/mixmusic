@@ -6,9 +6,9 @@ package app
 // confidence, and what is found is kept in artist-genres.json in the
 // cache folder; an artist MusicBrainz didn't know is asked again after
 // genresAgain. The lookups run in the background, one at a time, at most
-// one request a second, never while the network is gone, for the most
-// played artists of the span shown first; the stats rank the genres of the
-// artists known meanwhile.
+// one request a second, never while the network is gone, and a minute
+// after one failed, for the most played artists of the span shown first;
+// the stats rank the genres of the artists known meanwhile.
 
 import (
 	"context"
@@ -23,6 +23,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/genres"
 	"github.com/fzn0x/mixmusic/internal/library"
+	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/musicbrainz"
 	"github.com/fzn0x/mixmusic/internal/store"
 )
@@ -38,6 +39,10 @@ const (
 	// genreWait bounds the lookup of one artist.
 	genreWait = 30 * time.Second
 )
+
+// genresRetry is how long the lookups wait after one failed, as while
+// MusicBrainz turns requests away; tests change it.
+var genresRetry = time.Minute
 
 // genresAgain is how long an artist MusicBrainz didn't know waits to be
 // asked again; tests change it.
@@ -78,9 +83,11 @@ type genreBook struct {
 	queued  map[string]bool
 	running bool
 	closed  bool
-	done    chan struct{}
-	ctx     context.Context
-	cancel  context.CancelFunc
+	// retry is when the lookups go on after one failed.
+	retry  time.Time
+	done   chan struct{}
+	ctx    context.Context
+	cancel context.CancelFunc
 
 	// find and lookup ask MusicBrainz, and now tells the time: App's,
 	// unless tests set them. A test binary asks nothing unless its test
@@ -134,6 +141,9 @@ func (c *Collection) TopGenres(artists []library.ArtistPlays) ([]GenrePlays, boo
 	plays := map[string]int{}
 	var due []string
 	for i, ap := range artists {
+		if ap.Artist.ID == "" && ap.Artist.Name == localfiles.UnknownArtist {
+			continue // a file that names no artist
+		}
 		e, ok := known[foldName(ap.Artist.Name)]
 		if !ok || e.MBID == "" && now.Sub(e.Asked) >= genresAgain {
 			if i < genresLooked {
@@ -178,7 +188,7 @@ func (b *genreBook) ask(a *App, names []string) bool {
 			b.queue = append(b.queue, n)
 		}
 	}
-	if len(b.queue) > 0 && !b.running && !a.offline() {
+	if len(b.queue) > 0 && !b.running && !a.offline() && !b.now().Before(b.retry) {
 		b.running = true
 		b.done = make(chan struct{})
 		go b.run(a, b.done)
@@ -209,7 +219,11 @@ func (b *genreBook) run(a *App, done chan struct{}) {
 			if !errors.Is(err, context.Canceled) {
 				log.Printf("mixmusic: looking up the genres of an artist on MusicBrainz: %v", err)
 			}
-			continue
+			// MusicBrainz may be busy, or gone: the lookups wait a while.
+			b.mu.Lock()
+			b.retry, b.running = b.now().Add(genresRetry), false
+			b.mu.Unlock()
+			return
 		}
 		if err := b.file.Update(func(m *map[string]artistGenres) error { (*m)[foldName(name)] = e; return nil }); err != nil {
 			log.Printf("mixmusic: keeping the genres of an artist: %v", err)

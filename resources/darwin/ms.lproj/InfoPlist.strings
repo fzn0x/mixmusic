@@ -1,4 +1,4 @@
 /* The reasons macOS shows as it asks for a permission: those of
    mygo.config.ts's infoPlist, translated. */
 "NSLocalNetworkUsageDescription" = "MixMusic mencari pembesar suara dan TV dalam rangkaian anda, seperti Chromecast, pembesar suara Nest, pemapar DLNA dan penerima FCast, untuk memainkan muzik padanya, dan MixMusic pada komputer anda yang lain, untuk mengawalnya.";
-"NSAudioCaptureUsageDescription" = "MixMusic mendengar lagu Spotify yang dimainkannya, untuk visualisasinya dan penganalisis pemalam. MixMusic tidak pernah merakam atau menghantarnya.";
+"NSAudioCaptureUsageDescription" = "MixMusic mendengar lagu Spotify yang dimainkannya, untuk visualisasinya dan penganalisis pemalam. MixMusic tidak pernah merakam atau menghantarnya. Hanya apabila anda memulakan Kenal pasti lagu, ia mendengar apa yang dimainkan oleh komputer ini, dan menghantar sehingga 12 saat daripadanya kepada AudD atau ACRCloud, perkhidmatan yang kuncinya anda masukkan, untuk menamakan lagu itu.";

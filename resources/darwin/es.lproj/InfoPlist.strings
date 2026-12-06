@@ -1,4 +1,4 @@
 /* The reasons macOS shows as it asks for a permission: those of
    mygo.config.ts's infoPlist, translated. */
 "NSLocalNetworkUsageDescription" = "MixMusic busca los altavoces y televisores de tu red, como los Chromecast, los altavoces Nest, los renderizadores DLNA y los receptores FCast, para reproducir en ellos, y MixMusic en tus otros equipos, para controlarlo.";
-"NSAudioCaptureUsageDescription" = "MixMusic escucha las canciones de Spotify que reproduce, para su visualizador y el analizador de los plugins. Nunca las graba ni las envía.";
+"NSAudioCaptureUsageDescription" = "MixMusic escucha las canciones de Spotify que reproduce, para su visualizador y el analizador de los plugins. Nunca las graba ni las envía. Solo cuando inicias Identificar una canción, escucha lo que reproduce este equipo y envía hasta 12 segundos de ello a AudD o ACRCloud, el servicio de la clave que has introducido, para averiguar el nombre de la canción.";

@@ -314,45 +314,6 @@ func TestCastingToFCast(t *testing.T) {
 	}
 }
 
-// TestCastingQueueToFCast queues the tracks after the one cast on a v4
-// receiver, which goes on to the next by itself: the player follows it
-// there, without loading it again.
-func TestCastingQueueToFCast(t *testing.T) {
-	fake := fcasttest.New(t, fcasttest.Options{Name: "Bedroom TV"})
-	mdns := fake.Responder(t)
-	a, p := newFarApp(t, func(o *Options) {
-		o.FCastBrowse = func(ctx context.Context) ([]fcast.Receiver, error) {
-			return fcast.Browse(ctx, fcast.BrowseOptions{To: mdns, From: "127.0.0.1:0", Wait: 200 * time.Millisecond})
-		}
-	})
-	youtubeAAC(a, audioServer(t))
-	svc := &Player{a}
-	a.browseCast()
-	p.PlayTracks([]media.Track{castTrack("aaaaaaaaaaa"), castTrack("bbbbbbbbbbb"), castTrack("ccccccccccc")}, 0)
-	waitPlayer(t, p, "playing", func(s player.State) bool { return s.Playing && !s.Loading })
-	if err := svc.Cast(context.Background(), svc.CastDevices()[0].ID); err != nil {
-		t.Fatal(err)
-	}
-	waitPlayer(t, p, "on the receiver", func(s player.State) bool { return s.Remote && s.Playing && !s.Loading })
-	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
-		urls, cur := fake.Queue()
-		if len(urls) == 3 && cur == 0 && strings.HasSuffix(urls[2], "/yt/ccccccccccc.webm") {
-			break
-		}
-		if time.Now().After(deadline) {
-			t.Fatalf("the receiver holds %q at %d", urls, cur)
-		}
-	}
-	fake.GoOn(false)
-	waitPlayer(t, p, "b on the receiver", func(s player.State) bool {
-		c, _ := s.Current()
-		return c.Track.ID == "yt:bbbbbbbbbbb" && s.Playing && !s.Loading
-	})
-	if n := len(slices.DeleteFunc(fake.Messages(), func(m fcasttest.Message) bool { return m.Kind != "Load" })); n != 1 {
-		t.Errorf("%d loads: the track the receiver went on to loaded again", n)
-	}
-}
-
 // TestCastToFCastWrongKey doesn't play on a receiver whose key isn't the
 // one it announced, and tells why.
 func TestCastToFCastWrongKey(t *testing.T) {

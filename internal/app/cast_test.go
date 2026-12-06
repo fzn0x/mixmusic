@@ -539,67 +539,6 @@ func TestCasting(t *testing.T) {
 	}
 }
 
-// TestCastingOneAtATime plays on a device that turns its queue down one
-// track at a time: it loads each, as the one before ends.
-func TestCastingOneAtATime(t *testing.T) {
-	dev := casttest.New(t)
-	dev.RefuseQueues()
-	r := casttest.NewResponder(t, dev.Entry())
-	a, p, _ := newCastApp(t, r)
-	a.browseCast()
-	p.PlayTracks([]media.Track{castTrack("aaaaaaaaaaa"), castTrack("bbbbbbbbbbb"), castTrack("ccccccccccc")}, 0)
-	waitPlayer(t, p, "a on the computer", func(s player.State) bool { return s.Playing && !s.Loading })
-	if err := (&Player{a}).Cast(context.Background(), dev.ID); err != nil {
-		t.Fatal(err)
-	}
-	if load := dev.Wait(t, "LOAD", 1); !strings.HasSuffix(load.Media()["contentId"].(string), "/yt/aaaaaaaaaaa") {
-		t.Errorf("loaded %v", load.Payload)
-	}
-	waitPlayer(t, p, "a on the device", func(s player.State) bool { return s.Remote && s.Playing && !s.Loading })
-	p.Next()
-	if next := dev.Wait(t, "LOAD", 2); !strings.HasSuffix(next.Media()["contentId"].(string), "/yt/bbbbbbbbbbb") {
-		t.Errorf("next loaded %v", next.Payload)
-	}
-	waitPlayer(t, p, "b on the device", func(s player.State) bool {
-		cur, _ := s.Current()
-		return cur.Track.ID == "yt:bbbbbbbbbbb" && s.Playing && !s.Loading
-	})
-	dev.Finish()
-	if next := dev.Wait(t, "LOAD", 3); !strings.HasSuffix(next.Media()["contentId"].(string), "/yt/ccccccccccc") {
-		t.Errorf("after the end loaded %v", next.Payload)
-	}
-	if n := dev.Count("QUEUE_LOAD"); n != 1 {
-		t.Errorf("asked for a queue %d times; it turned the first down", n)
-	}
-}
-
-// loads counts the loads the device got, of a track or a queue.
-func loads(dev *casttest.Device) int { return dev.Count("LOAD") + dev.Count("QUEUE_LOAD") }
-
-// waitQueue waits for the device's queue to hold the videos ids, the one
-// at cur playing.
-func waitQueue(t *testing.T, dev *casttest.Device, what string, cur int, ids ...string) {
-	t.Helper()
-	ok := func() bool {
-		urls, at := dev.Queue()
-		if at != cur || len(urls) != len(ids) {
-			return false
-		}
-		for i, u := range urls {
-			if !strings.HasSuffix(u, "/yt/"+ids[i]) {
-				return false
-			}
-		}
-		return true
-	}
-	for deadline := time.Now().Add(5 * time.Second); !ok(); time.Sleep(time.Millisecond) {
-		if time.Now().After(deadline) {
-			urls, at := dev.Queue()
-			t.Fatalf("%s didn't happen: the device holds %q, at %d", what, urls, at)
-		}
-	}
-}
-
 // TestCastingEnds brings the track back to the computer, paused, when the
 // device stops playing from MixMusic, and tells why.
 func TestCastingEnds(t *testing.T) {

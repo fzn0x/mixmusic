@@ -83,6 +83,8 @@ type Device struct {
 	noQueue        bool
 	hideItems      bool
 	sessionPerItem bool
+	// failNext has the next item the queue goes on to fail.
+	failNext bool
 	// launchLate has the receiver run only once asked again after LAUNCH.
 	launchLate bool
 	// pings counts the pings the device got.
@@ -319,7 +321,19 @@ func (d *Device) Finish() {
 			d.session++
 			m.session = d.session
 		}
+		if d.failNext {
+			d.failNext = false
+			m.state, m.idle = "IDLE", "ERROR"
+		}
 	})
+}
+
+// FailNext has the next item the queue goes on to fail, as one whose audio
+// the device can't play.
+func (d *Device) FailNext() {
+	d.mu.Lock()
+	d.failNext = true
+	d.mu.Unlock()
 }
 
 // GoOn has the device go on to the next item of its queue by itself, as

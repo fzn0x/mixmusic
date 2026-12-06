@@ -14,7 +14,8 @@ import (
 
 // The preview in Settings › Appearance › Lyrics style shows the style, the
 // size of its text, the ball and its motion between lines as the full-screen
-// lyrics will, in small: made-up lines, sung one after another in a loop,
+// lyrics will, lined up and spaced as Settings › Playback › Lyrics has
+// them, in small: made-up lines, sung one after another in a loop,
 // over the ground of the cover that plays, so that the user sees what each
 // setting does as it is changed. It draws its lines as the stage does
 // (stageLineView), and follows a made-up song's clock rather than the
@@ -104,9 +105,12 @@ func (s *shell) lyricPreview(c *ui.Context) {
 				if dist < 0 {
 					dist = -dist
 				}
+				// The lines line up, and keep the room between them, as the
+				// full-screen lyrics' do (lyricslook.go).
 				v := stageLineView{
 					style: style, scale: previewScale, text: lines[line%n], key: "preview-" + strconv.Itoa(line%n),
 					opacity: style.opacity(dist), blur: style.blurAt(dist), state: state, ball: s.set.LyricsBall,
+					side: alignedSide(s.set.LyricsAlign, lines[line%n], c.Direction()), spacing: s.lyricsSpacing(),
 				}
 				if d == 0 {
 					v.words, v.active = previewWordsOf(line), true

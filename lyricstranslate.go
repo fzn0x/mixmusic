@@ -95,9 +95,11 @@ type lyricsExtra struct {
 	// lyrics themselves; nil while neither shows.
 	tr *lyrics.Translation
 	// ja is set for lyrics in Japanese, whose words in Latin letters are
-	// their romaji, made on the computer: nil until made.
-	ja     bool
-	romaji []string
+	// their romaji, made on the computer: nil until made, with the romaji
+	// of the words of each line synced word by word.
+	ja          bool
+	romaji      []string
+	romajiWords [][]string
 	// local is the language of lyrics romanized on the computer
 	// (lyricsromanize.go), and roman their lines romanized: nil until made.
 	local string
@@ -244,7 +246,7 @@ func (s *shell) lyricsChoicesWith(c *ui.Context, t media.Track, ly lyrics.Lyrics
 		s.lyricsSwitches(c, t, ly, lang, where, canTranslate, canRomanize, hasEmbeddedTrans, &x)
 	}
 	if x.ja && !hasEmbeddedRoman && x.romanize != "" {
-		x.romaji = s.lyricsRomaji(c, t, ly, where, o.quiet)
+		x.romaji, x.romajiWords = s.lyricsRomaji(c, t, ly, where, o.quiet)
 	}
 	if x.local != "" && !hasEmbeddedRoman && x.romanize != "" {
 		x.roman = s.lyricsRomanized(t, ly, x.local)

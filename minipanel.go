@@ -441,10 +441,14 @@ func (s *shell) miniLyrics(c *ui.Context) {
 		return
 	}
 	ly := l.value
+	// The lyrics' own size, side and spacing, as the panel's (lyricslook.go);
+	// their background vocals stay in their lines, in parentheses.
+	scale, spacing, dir := s.lyricsTextScale(), s.lyricsSpacing(), c.Direction()
 	if !ly.Synced || len(ly.Lines) == 0 {
-		ui.Scroll(c).Grow(1).MinHeight(0).Padding(4, 12, 12).Children(func() {
+		ui.Scroll(c).Grow(1).MinHeight(0).Padding(4, 12, 12).Gap(6 * (spacing - 1)).Children(func() {
 			for _, line := range ly.Lines {
-				ui.Text(c, cmp.Or(line.Text, "♪")).FontSize(k.smallSize())
+				text := cmp.Or(line.Text, "♪")
+				textAlign(ui.Text(c, text).FontSize(k.smallSize()*scale), s.lineSide(ly, line, text, dir))
 			}
 			s.miniCredit(c, ly)
 		})
@@ -454,18 +458,24 @@ func (s *shell) miniLyrics(c *ui.Context) {
 	at := s.sungAt(c, t, ly)
 	latin, how := s.latinLines(t, ly)
 	line := func(i int) string { return notchLine(lines, latin, how, i) }
-	ui.Column(c).Grow(1).MinHeight(0).Padding(4, 12, 8).Gap(6).Justify(ui.Center).Children(func() {
+	ui.Column(c).Grow(1).MinHeight(0).Padding(4, 12, 8).Gap(6 * spacing).Justify(ui.Center).Children(func() {
 		text := line(at)
 		var words []lyrics.Word
+		var sung lyrics.Line
+		if at >= 0 {
+			sung = lines[at]
+		}
 		if at >= 0 && text == lines[at].Text {
 			words = lines[at].Words
 		}
-		s.lyricsText(c, text, k.size(1.25), k.accent, words, s.lyricsShift(t, ly), 0, 0).MinWidth(0)
+		side := s.lineSide(ly, sung, text, dir)
+		s.lyricsTextWith(c, text, words, lyricsTextOptions{size: k.size(1.25) * scale, ink: k.accent, shift: s.lyricsShift(t, ly), side: side}).MinWidth(0)
 		if under := notchUnder(latin, how, at); under != "" {
-			ui.Text(c, under).FontSize(k.smallSize()).TextColor(k.muted).MinWidth(0)
+			textAlign(ui.Text(c, under).FontSize(k.smallSize()*scale).TextColor(k.muted).MinWidth(0), side)
 		}
 		if at+1 < len(lines) {
-			ui.Text(c, line(at+1)).FontSize(k.bodySize()).TextColor(k.muted).MaxLines(2).MinWidth(0)
+			next := line(at + 1)
+			textAlign(ui.Text(c, next).FontSize(k.bodySize()*scale).TextColor(k.muted).MaxLines(2).MinWidth(0), s.lineSide(ly, lines[at+1], next, dir))
 		}
 	})
 	s.miniCredit(c, ly)

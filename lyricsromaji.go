@@ -49,11 +49,12 @@ func (s *shell) japanese(ly lyrics.Lyrics) bool {
 func romajiKey(t media.Track) string { return "lyrics-romaji:" + t.ID }
 
 // lyricsRomaji returns the lines of Japanese lyrics in romaji, made once,
-// nil until they are; and says, above the lyrics, while the readings of
-// their kanji download, or that they couldn't, with try again. Where quiet is
-// set, as for the full-screen lyrics, it says nothing: kanji show as they
-// are until the readings come.
-func (s *shell) lyricsRomaji(c *ui.Context, t media.Track, ly lyrics.Lyrics, where string, quiet bool) []string {
+// nil until they are, and the romaji of the words of each line synced word
+// by word (romaji.Lines' Words); and says, above the lyrics, while the
+// readings of their kanji download, or that they couldn't, with try again.
+// Where quiet is set, as for the full-screen lyrics, it says nothing: kanji
+// show as they are until the readings come.
+func (s *shell) lyricsRomaji(c *ui.Context, t media.Track, ly lyrics.Lyrics, where string, quiet bool) ([]string, [][]string) {
 	key := romajiKey(t)
 	r := fetch(s, key, func(ctx context.Context) (romaji.Lines, error) { return s.svc.Catalog.LyricsRomaji(ctx, ly) })
 	switch {
@@ -61,10 +62,10 @@ func (s *shell) lyricsRomaji(c *ui.Context, t media.Track, ly lyrics.Lyrics, whe
 		if !quiet {
 			s.lyricsNote(c, locales.LyricsRomajiWaiting())
 		}
-		return nil
+		return nil, nil
 	case r.err != nil || len(r.value.Romaji) != len(ly.Lines):
 		// The romaji of other lyrics of the track.
-		return nil
+		return nil, nil
 	}
 	// Romaji made before the dictionary came, for another track since, is
 	// made again, once.
@@ -91,7 +92,39 @@ func (s *shell) lyricsRomaji(c *ui.Context, t media.Track, ly lyrics.Lyrics, whe
 			}
 		})
 	}
-	return r.value.Romaji
+	return r.value.Romaji, r.value.Words
+}
+
+// timedRomaji returns the words of line, synced word by word, in romaji,
+// romaji[k] that of its word k, with their times, to light as they're
+// sung: a word whose romaji is part of the next's, as a kanji read with
+// the next, is sung with the word before it, or after it, the first. It is
+// nil for romaji not of the line's words.
+func timedRomaji(line lyrics.Line, romaji []string) []lyrics.Word {
+	if len(romaji) == 0 || len(romaji) != len(line.Words) {
+		return nil
+	}
+	out := make([]lyrics.Word, 0, len(romaji))
+	start := -1
+	for k, w := range line.Words {
+		if romaji[k] == "" {
+			if n := len(out); n > 0 {
+				out[n-1].EndMs = max(out[n-1].EndMs, w.EndMs)
+			} else if start < 0 {
+				start = w.StartMs
+			}
+			continue
+		}
+		word := lyrics.Word{Text: romaji[k], StartMs: w.StartMs, EndMs: w.EndMs}
+		if start >= 0 {
+			word.StartMs, start = min(start, word.StartMs), -1
+		}
+		out = append(out, word)
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
 }
 
 // awaitRomaji makes the romaji of key again once the dictionary of the

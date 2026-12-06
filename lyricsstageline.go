@@ -37,6 +37,13 @@ type stageLine struct {
 	next ballNext
 	// shift is how far the lyrics show moved (lyricsShift).
 	shift time.Duration
+	// side is the side the line lines up on, vocal its background vocals,
+	// in a row of their own under it, and rest the break in the singing
+	// under way after it, or before it, the first, whose dots show there
+	// (lyricslook.go).
+	side  ui.Align
+	vocal *lineVocal
+	rest  *lyricsBreak
 }
 
 // ballNext is the line after the one sung, as the ball goes on to it: set
@@ -72,6 +79,7 @@ func (s *shell) stageLine(c *ui.Context, a stageLine) {
 		style: a.style, scale: s.stage.lineScale(), text: a.text, roman: a.roman, meaning: a.meaning,
 		words: a.words, active: active, opacity: opacity, blur: blur, ball: a.ball,
 		rig: &s.stage.ball, line: a.index, motion: s.set.LyricsBallMotion, next: a.next, shift: a.shift,
+		side: a.side, spacing: s.lyricsSpacing(), vocal: a.vocal, rest: a.rest,
 	})
 	if a.glide && active {
 		// Once, in the frame the song goes on to this line: the lyrics glide
@@ -120,6 +128,16 @@ type stageLineView struct {
 	// shift is how far the lyrics show moved from the song's time
 	// (lyricsShift): none in the preview.
 	shift time.Duration
+	// side is the side the line lines up on, and spacing how many times the
+	// room around it it keeps (Settings' Alignment and Line spacing):
+	// below 1, 1.
+	side    ui.Align
+	spacing float32
+	// vocal are the line's background vocals, in a row of their own under
+	// it, and rest the break in the singing under way after it, or before
+	// it, the first line, whose dots show there.
+	vocal *lineVocal
+	rest  *lyricsBreak
 }
 
 // stageLineView builds a line of lyrics in the style, and returns it. The
@@ -130,7 +148,7 @@ type stageLineView struct {
 func (s *shell) stageLineView(c *ui.Context, v stageLineView) ui.Element {
 	k, st := &s.lk, v.style
 	size := k.size(st.size*float32(s.set.LyricsSize)) * v.scale
-	pad := 0.14 * size
+	pad := 0.14 * size * max(v.spacing, 1)
 	top := pad
 	if v.ball {
 		top += 0.42 * size
@@ -161,19 +179,31 @@ func (s *shell) stageLineView(c *ui.Context, v stageLineView) ui.Element {
 		}
 	}
 	col.Children(func() {
+		// The dots of a break go over the first line, before it, and under
+		// the line sung else, which the ball's flight to the next takes in.
+		above := v.rest != nil && v.rest.before == v.line
+		if above {
+			s.breakDots(c, *v.rest, v.shift, 0.3*size, stageInk, v.side, 0).PaddingBottom(0.2 * size)
+		}
 		s.stageLineText(c, v, size)
+		if v.vocal != nil {
+			s.vocalRow(c, v.vocal, size, v.active, stageInk, stageDim, st.family, v.shift, v.side)
+		}
 		if v.roman != "" {
-			ui.Text(c, v.roman).Font(st.family).FontSize(0.55 * size).FontWeight(400).TextColor(stageDim)
+			textAlign(ui.Text(c, v.roman).Font(st.family).FontSize(0.55*size).FontWeight(400).TextColor(stageDim), v.side)
 		}
 		if v.meaning != "" {
-			ui.Text(c, v.meaning).Font(st.family).FontSize(0.5 * size).FontWeight(400).TextColor(stageDim)
+			textAlign(ui.Text(c, v.meaning).Font(st.family).FontSize(0.5*size).FontWeight(400).TextColor(stageDim), v.side)
+		}
+		if v.rest != nil && !above {
+			s.breakDots(c, *v.rest, v.shift, 0.3*size, stageInk, v.side, 0).PaddingTop(0.2 * size)
 		}
 	})
 	return col
 }
 
 // stageLineText is the words of a line, size big. The line sung now lights
-// word by word when its words have times (sungText), has the ball hop over
+// word by word when its words have times (sungTextWith), has the ball hop over
 // them when the ball is on, and, where the style has a glow, has a blurred
 // copy of its lit part under it, as the Terminal theme's headings have,
 // which a blur of the line's own drawing (Blur) makes: the glow follows the
@@ -182,7 +212,7 @@ func (s *shell) stageLineText(c *ui.Context, v stageLineView, size float32) {
 	st := v.style
 	font := ui.Font{Family: st.family, Size: size, Weight: st.weight, LineHeight: st.leading}
 	plain := func(ink ui.Color) ui.Element {
-		return ui.Text(c, v.text).Font(st.family).FontSize(size).FontWeight(st.weight).LineHeight(st.leading).TextColor(ink)
+		return textAlign(ui.Text(c, v.text).Font(st.family).FontSize(size).FontWeight(st.weight).LineHeight(st.leading).TextColor(ink), v.side)
 	}
 	if !v.active {
 		plain(stageInk)
@@ -194,8 +224,8 @@ func (s *shell) stageLineText(c *ui.Context, v stageLineView, size float32) {
 		if len(v.words) == 0 {
 			return plain(lit)
 		}
-		e := ui.Text(c, v.text).FontSize(size).LineHeight(st.leading).TextColor(lit)
-		o := sungOptions{state: v.state, shift: v.shift}
+		e := textAlign(ui.Text(c, v.text).FontSize(size).LineHeight(st.leading).TextColor(lit), v.side)
+		o := sungOptions{state: v.state, shift: v.shift, look: sungLook{align: v.side}}
 		if ball && v.feed != nil {
 			o.ball = v.feed
 		}

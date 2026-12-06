@@ -236,8 +236,11 @@ func TestSungWordsAsLines(t *testing.T) {
 		}
 		plain := line
 		plain.Words = nil
-		whole, r := shown([]lyrics.Line{plain, lanterns[1]})
-		sung, r2 := shown([]lyrics.Line{line, lanterns[1]})
+		// The next line comes soon after: a break in the singing would show
+		// its dots under the line (lyricsbreaks.go).
+		next := lyrics.Line{TimeMs: 5000, Text: "Quiet harbour"}
+		whole, r := shown([]lyrics.Line{plain, next})
+		sung, r2 := shown([]lyrics.Line{line, next})
 		if r != r2 {
 			t.Fatalf("%q moved: %v, %v", line.Text, r2, r)
 		}

@@ -32,10 +32,14 @@ const (
 	// sign-in to the one that controls it, as that one asks and its user
 	// allows (SignIn, #901).
 	FeatureSignIn = "signin"
+	// FeatureSignInSpotify: the computer controlled hands its Spotify
+	// sign-in, a web session (sp_dc), too, as an ask names it
+	// (SignInAsk.Service, #1041).
+	FeatureSignInSpotify = "signin-spotify"
 )
 
 // features are those of this MixMusic.
-var features = []string{FeatureQueue, FeatureHandOver, FeatureBring, FeatureModes, FeatureOutputs, FeatureSignIn}
+var features = []string{FeatureQueue, FeatureHandOver, FeatureBring, FeatureModes, FeatureOutputs, FeatureSignIn, FeatureSignInSpotify}
 
 // FeatureKeep: the computer that pairs, which tells it in its hello to
 // pair, waits for paired as long as the one controlled may take to keep

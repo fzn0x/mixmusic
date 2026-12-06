@@ -90,7 +90,19 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 			}
 		}, locales.AccountSettingsSpotifyMethodWords())
 		busy := strings.HasPrefix(s.signingIn, "spotify")
-		if s.spotifyMethod == 0 || s.find.on() {
+		if (s.spotifyMethod == 0 || s.find.on()) && onPhone {
+			// A phone's web view reads no cookies, so its own sign-in window
+			// never got the web session, and it has no browser to sign in
+			// through or import from: a computer's web session comes in their
+			// place, and an sp_dc pasted (#1041).
+			if s.spotifyWebProblem != "" {
+				s.found(c, locales.AccountSettingsSpotifyDidntSignIn(), s.spotifyWebProblem, func() {
+					s.alert(c, locales.AccountSettingsSpotifyDidntSignIn(), s.spotifyWebProblem, nil).Margin(12, 0)
+				})
+			}
+			s.spotifyComputerSignIn(c, busy)
+			s.spotifyCookieSignIn(c, busy)
+		} else if s.spotifyMethod == 0 || s.find.on() {
 			s.found(c, locales.AccountSettingsSpotifyWebSignInTitle(), locales.AccountSettingsSpotifyWebForm()+" "+s.spotifyWebProblem, func() {
 				if s.spotifyWebProblem != "" {
 					s.alert(c, locales.AccountSettingsSpotifyDidntSignIn(), s.spotifyWebProblem, nil).Margin(12, 0)

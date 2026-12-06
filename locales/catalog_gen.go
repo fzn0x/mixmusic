@@ -1174,6 +1174,24 @@ func (msgs Messages) AccountSettingsSpotifyBrowserWith(browser string) string {
 	return Catalog.Format(msgs.locale, "accountSettingsSpotifyBrowserWith", map[string]any{"browser": browser})
 }
 
+// AccountSettingsSpotifyComputerDesc says "MixMusic on a computer paired with this phone gives it its Spotify sign-in, once you allow it there. It goes encrypte…"
+// in the language the app shows.
+//
+// Under the title that signs a phone in to Spotify with the sign-in of
+// MixMusic on a computer paired with it: what it does.
+func AccountSettingsSpotifyComputerDesc() string {
+	return In(i18n.Locale()).AccountSettingsSpotifyComputerDesc()
+}
+
+// AccountSettingsSpotifyComputerDesc says "MixMusic on a computer paired with this phone gives it its Spotify sign-in, once you allow it there. It goes encrypte…"
+// in the language of msgs.
+//
+// Under the title that signs a phone in to Spotify with the sign-in of
+// MixMusic on a computer paired with it: what it does.
+func (msgs Messages) AccountSettingsSpotifyComputerDesc() string {
+	return Catalog.Format(msgs.locale, "accountSettingsSpotifyComputerDesc", nil)
+}
+
 // AccountSettingsSpotifyCookieForm says "Import a Spotify session from a browser, or paste an sp_dc cookie. sp_dc web session."
 // in the language the app shows.
 //
@@ -32578,6 +32596,28 @@ func (msgs Messages) RemoteProblemSignInLate(name string) string {
 	return Catalog.Format(msgs.locale, "remoteProblemSignInLate", map[string]any{"name": name})
 }
 
+// RemoteProblemSpotifyNotSignedIn says "MixMusic on {name} isn't signed in to Spotify (Web session): sign in there first."
+// in the language the app shows.
+//
+// A phone tried to sign in to Spotify with the sign-in of the computer
+// named {name}, which isn't signed in to Spotify with a web session. Web
+// session is the name of that way to sign in, in Settings › Accounts (Web
+// session (sp_dc)).
+func RemoteProblemSpotifyNotSignedIn(name string) string {
+	return In(i18n.Locale()).RemoteProblemSpotifyNotSignedIn(name)
+}
+
+// RemoteProblemSpotifyNotSignedIn says "MixMusic on {name} isn't signed in to Spotify (Web session): sign in there first."
+// in the language of msgs.
+//
+// A phone tried to sign in to Spotify with the sign-in of the computer
+// named {name}, which isn't signed in to Spotify with a web session. Web
+// session is the name of that way to sign in, in Settings › Accounts (Web
+// session (sp_dc)).
+func (msgs Messages) RemoteProblemSpotifyNotSignedIn(name string) string {
+	return Catalog.Format(msgs.locale, "remoteProblemSpotifyNotSignedIn", map[string]any{"name": name})
+}
+
 // RemoteProblemTooLong says "The pairing took too long. Pair again to get a new code."
 // in the language the app shows.
 //
@@ -32798,6 +32838,42 @@ func RemoteSignInDeny() string { return In(i18n.Locale()).RemoteSignInDeny() }
 // The dialog's button that refuses to hand the YouTube Music sign-in over.
 func (msgs Messages) RemoteSignInDeny() string {
 	return Catalog.Format(msgs.locale, "remoteSignInDeny", nil)
+}
+
+// RemoteSignInSpotifyAsks says "{name} asks for this computer's Spotify sign-in. Allowed, it uses your Spotify account as this computer does, until y…"
+// in the language the app shows.
+//
+// The dialog's text on a computer, when the phone or computer named {name}
+// asks for its Spotify sign-in.
+func RemoteSignInSpotifyAsks(name string) string {
+	return In(i18n.Locale()).RemoteSignInSpotifyAsks(name)
+}
+
+// RemoteSignInSpotifyAsks says "{name} asks for this computer's Spotify sign-in. Allowed, it uses your Spotify account as this computer does, until y…"
+// in the language of msgs.
+//
+// The dialog's text on a computer, when the phone or computer named {name}
+// asks for its Spotify sign-in.
+func (msgs Messages) RemoteSignInSpotifyAsks(name string) string {
+	return Catalog.Format(msgs.locale, "remoteSignInSpotifyAsks", map[string]any{"name": name})
+}
+
+// RemoteSignInSpotifyTitle says "Sign {name} in to Spotify?"
+// in the language the app shows.
+//
+// Title of the dialog on a computer, when the phone or computer named
+// {name}, paired with it, asks for its Spotify sign-in.
+func RemoteSignInSpotifyTitle(name string) string {
+	return In(i18n.Locale()).RemoteSignInSpotifyTitle(name)
+}
+
+// RemoteSignInSpotifyTitle says "Sign {name} in to Spotify?"
+// in the language of msgs.
+//
+// Title of the dialog on a computer, when the phone or computer named
+// {name}, paired with it, asks for its Spotify sign-in.
+func (msgs Messages) RemoteSignInSpotifyTitle(name string) string {
+	return Catalog.Format(msgs.locale, "remoteSignInSpotifyTitle", map[string]any{"name": name})
 }
 
 // RemoteSignInTitle says "Sign {name} in to YouTube Music?"

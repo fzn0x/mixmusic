@@ -312,6 +312,10 @@
       }
     }
   },
+  "accountSettingsSpotifyComputerDesc": "MixMusic on a computer paired with this phone gives it its Spotify sign-in, once you allow it there. It goes encrypted, between the two alone.",
+  "@accountSettingsSpotifyComputerDesc": {
+    "description": "Under the title that signs a phone in to Spotify with the sign-in of MixMusic on a computer paired with it: what it does."
+  },
   "accountSettingsSpotifyCookieForm": "Import a Spotify session from a browser, or paste an sp_dc cookie. sp_dc web session.",
   "@accountSettingsSpotifyCookieForm": {
     "description": "Never shown: what Settings' search finds the Spotify cookie import and paste form by. Translate it, and give the words and synonyms people search for in your language."
@@ -10699,6 +10703,15 @@
       }
     }
   },
+  "remoteProblemSpotifyNotSignedIn": "MixMusic on {name} isn't signed in to Spotify (Web session): sign in there first.",
+  "@remoteProblemSpotifyNotSignedIn": {
+    "description": "A phone tried to sign in to Spotify with the sign-in of the computer named {name}, which isn't signed in to Spotify with a web session. Web session is the name of that way to sign in, in Settings › Accounts (Web session (sp_dc)).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "remoteProblemTooLong": "The pairing took too long. Pair again to get a new code.",
   "@remoteProblemTooLong": {
     "description": "Why the pairing for remote control failed."
@@ -10817,6 +10830,24 @@
   "remoteSignInDeny": "Don't allow",
   "@remoteSignInDeny": {
     "description": "The dialog's button that refuses to hand the YouTube Music sign-in over."
+  },
+  "remoteSignInSpotifyAsks": "{name} asks for this computer's Spotify sign-in. Allowed, it uses your Spotify account as this computer does, until you sign out there.",
+  "@remoteSignInSpotifyAsks": {
+    "description": "The dialog's text on a computer, when the phone or computer named {name} asks for its Spotify sign-in.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteSignInSpotifyTitle": "Sign {name} in to Spotify?",
+  "@remoteSignInSpotifyTitle": {
+    "description": "Title of the dialog on a computer, when the phone or computer named {name}, paired with it, asks for its Spotify sign-in.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "remoteSignInTitle": "Sign {name} in to YouTube Music?",
   "@remoteSignInTitle": {

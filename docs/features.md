@@ -426,6 +426,7 @@ MixMusic on Android phones and tablets, iPhone and iPad, and Android TV, laid ou
 - **[Remote control from a phone](remote-control.md#from-a-phone-or-a-tablet).** Lists the computers with remote control on, found by themselves, to pair with and control. One it doesn't find is added by the address the computer shows. *More › Remote control* · Phones and tablets · since 0.5.13
 - **[YouTube Music sign-in from your computer](accounts.md#on-a-phone-or-a-tablet).** Signs in to YouTube Music with the sign-in of MixMusic on your computer, paired by remote control, once you allow it there. *Settings › Accounts › YouTube Music* · Phones and tablets · since 0.5.13
 - **Spotify sign-in in a window.** Opens Spotify's page for a Client ID's sign-in in a window of MixMusic, which closes once you agree, rather than in the browser. *Settings › Accounts › Spotify* · Phones and tablets · since 0.5.13
+- **[Spotify sign-in from your computer](spotify.md#on-a-phone-or-a-tablet).** Signs in to Spotify with the web session (`sp_dc`) of MixMusic on your computer, paired by remote control, once you allow it there. *Settings › Accounts › Spotify* · Phones and tablets · since 0.5.14
 
 ## Settings, languages and accessibility
 

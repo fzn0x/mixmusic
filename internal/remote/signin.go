@@ -16,10 +16,19 @@ import (
 )
 
 // SignInAsk is what the computer that controls asks for: the sign-in of
-// the one controlled. ID tells the answer apart from another ask's.
+// the one controlled to Service, YouTube Music's where it is "". ID tells
+// the answer apart from another ask's.
 type SignInAsk struct {
-	ID int64 `json:"id"`
+	ID      int64  `json:"id"`
+	Service string `json:"service,omitempty"`
 }
+
+// The services a computer hands its sign-in to: YouTube Music's, as a
+// MixMusic before #1041 asks it, and Spotify's, a web session (sp_dc).
+const (
+	ServiceYouTube = ""
+	ServiceSpotify = "spotify"
+)
 
 // Cookie is a cookie of a sign-in, as a browser keeps it: Expires is in
 // Unix seconds, 0 for a cookie of the browser's session.
@@ -131,7 +140,14 @@ func cleanSignIn(si SignIn) SignIn {
 // FeatureSignIn can't: ErrOlder. ErrSignInDenied, ErrNotSignedIn,
 // ErrSignInLate and ErrSignInBusy tell why it handed none over.
 func (s *Session) SignIn(ctx context.Context) (SignIn, error) {
-	if !s.Can(FeatureSignIn) {
+	return s.SignInTo(ctx, ServiceYouTube)
+}
+
+// SignInTo is SignIn for service: Spotify's needs a computer whose welcome
+// tells FeatureSignInSpotify, as an older one would hand its YouTube
+// Music sign-in over in its place.
+func (s *Session) SignInTo(ctx context.Context, service string) (SignIn, error) {
+	if !s.Can(FeatureSignIn) || service == ServiceSpotify && !s.Can(FeatureSignInSpotify) {
 		return SignIn{}, ErrOlder
 	}
 	s.signing.Lock()
@@ -154,7 +170,7 @@ func (s *Session) SignIn(ctx context.Context) (SignIn, error) {
 		return SignIn{}, s.Err()
 	default:
 	}
-	if err := s.w.send(message{Type: "signin", SignInAsk: &SignInAsk{ID: id}}, s.timing.silence()); err != nil {
+	if err := s.w.send(message{Type: "signin", SignInAsk: &SignInAsk{ID: id, Service: service}}, s.timing.silence()); err != nil {
 		return SignIn{}, err
 	}
 	for {
@@ -220,7 +236,7 @@ func (s *Server) signIn(ctx context.Context, c *serverConn, asks *signInAsks, as
 	}()
 	ctx, cancel := context.WithTimeout(ctx, signInFor)
 	defer cancel()
-	si, err := s.Host.SignIn(ctx, c.peer)
+	si, err := s.Host.SignIn(ctx, c.peer, ask.Service)
 	switch {
 	case err != nil:
 		si = SignIn{Refused: refusedOf(err)}

@@ -25,40 +25,11 @@ var remoteSignInFor = 3 * time.Minute
 // there.
 func (rc *Remote) YouTubeSignIn(ctx context.Context, id string) (AccountsStatus, error) {
 	a := rc.a
-	kept, ok := a.paired(id)
-	if !ok {
-		return AccountsStatus{}, wordedLater(remote.ErrNotPaired.Error(), func() string { return locales.RemoteProblemNotPaired(locales.RemoteThatComputer()) }, remote.ErrNotPaired)
-	}
-	name := kept.Name
-	r := &a.remote
-	r.mu.Lock()
-	f, found := r.found[id]
-	r.mu.Unlock()
-	if !found {
-		rc.Find()
-		return AccountsStatus{}, wordedLater(name+" isn't on the network now", func() string { return locales.RemotePageAway(name) }, nil)
-	}
-	key, err := remote.ParseFingerprint(kept.Key)
-	if err != nil {
-		return AccountsStatus{}, err
-	}
-	d, err := a.dialer(true)
-	if err != nil {
-		return AccountsStatus{}, err
-	}
 	ctx, cancel := context.WithTimeout(ctx, remoteSignInFor)
 	defer cancel()
-	dialing, stop := context.WithTimeout(ctx, 10*time.Second)
-	s, err := d.Connect(dialing, f.found.Addr, key)
-	stop()
+	si, err := rc.signInFrom(ctx, id, remote.ServiceYouTube)
 	if err != nil {
-		rc.Find()
-		return AccountsStatus{}, remoteSignInError(name, err)
-	}
-	defer s.Close()
-	si, err := s.SignIn(ctx)
-	if err != nil {
-		return AccountsStatus{}, remoteSignInError(name, err)
+		return AccountsStatus{}, err
 	}
 	var cookies []*http.Cookie
 	for _, c := range si.Cookies {
@@ -83,11 +54,54 @@ func (rc *Remote) YouTubeSignIn(ctx context.Context, id string) (AccountsStatus,
 	return status, nil
 }
 
-// remoteSignInError says why signing in from the computer name failed.
-func remoteSignInError(name string, err error) error {
+// signInFrom asks the computer id, which this one controls, paired, for its
+// sign-in to service, which its user allows or not there.
+func (rc *Remote) signInFrom(ctx context.Context, id, service string) (remote.SignIn, error) {
+	a := rc.a
+	kept, ok := a.paired(id)
+	if !ok {
+		return remote.SignIn{}, wordedLater(remote.ErrNotPaired.Error(), func() string { return locales.RemoteProblemNotPaired(locales.RemoteThatComputer()) }, remote.ErrNotPaired)
+	}
+	name := kept.Name
+	r := &a.remote
+	r.mu.Lock()
+	f, found := r.found[id]
+	r.mu.Unlock()
+	if !found {
+		rc.Find()
+		return remote.SignIn{}, wordedLater(name+" isn't on the network now", func() string { return locales.RemotePageAway(name) }, nil)
+	}
+	key, err := remote.ParseFingerprint(kept.Key)
+	if err != nil {
+		return remote.SignIn{}, err
+	}
+	d, err := a.dialer(true)
+	if err != nil {
+		return remote.SignIn{}, err
+	}
+	dialing, stop := context.WithTimeout(ctx, 10*time.Second)
+	s, err := d.Connect(dialing, f.found.Addr, key)
+	stop()
+	if err != nil {
+		rc.Find()
+		return remote.SignIn{}, remoteSignInError(name, service, err)
+	}
+	defer s.Close()
+	si, err := s.SignInTo(ctx, service)
+	if err != nil {
+		return remote.SignIn{}, remoteSignInError(name, service, err)
+	}
+	return si, nil
+}
+
+// remoteSignInError says why signing in to service from the computer name
+// failed.
+func remoteSignInError(name, service string, err error) error {
 	switch {
 	case errors.Is(err, remote.ErrSignInDenied):
 		return wordedLater(name+" didn't allow the sign-in", func() string { return locales.RemoteProblemSignInDenied(name) }, err)
+	case errors.Is(err, remote.ErrNotSignedIn) && service == remote.ServiceSpotify:
+		return wordedLater("MixMusic on "+name+" isn't signed in to Spotify with a web session", func() string { return locales.RemoteProblemSpotifyNotSignedIn(name) }, err)
 	case errors.Is(err, remote.ErrNotSignedIn):
 		return wordedLater("MixMusic on "+name+" isn't signed in to YouTube Music", func() string { return locales.RemoteProblemNotSignedIn(name) }, err)
 	case errors.Is(err, remote.ErrSignInLate), errors.Is(err, context.DeadlineExceeded):

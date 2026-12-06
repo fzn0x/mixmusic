@@ -27,6 +27,7 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"github.com/fzn0x/mixmusic/internal/phoneremote"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/remote"
 	"github.com/fzn0x/mixmusic/internal/store"
@@ -51,6 +52,9 @@ type RemoteOptions struct {
 	// Player is the player the others control, in place of the app's:
 	// the window's, in tests of the windows.
 	Player func() *player.Player
+	// PhoneListen listens for phones in place of the network chosen and
+	// its port (#560).
+	PhoneListen func() (net.Listener, error)
 }
 
 // remoteSecret is the key of the computer's key in the credential store.
@@ -68,6 +72,17 @@ type remoteFile struct {
 	// address a phone typed (#900) stays from start to start: the one the
 	// system picked at the first start, 0 before.
 	Port int `json:"port,omitempty"`
+	// Phone lets a phone's browser control this computer (#560); off at
+	// first. PhoneAddr is the address of the network it listens on, ""
+	// for the first, and PhonePort its port, 0 for PhonePort.
+	Phone     bool   `json:"phone,omitempty"`
+	PhoneAddr string `json:"phoneAddr,omitempty"`
+	PhonePort int    `json:"phonePort,omitempty"`
+	// KeepPhones keeps phones paired while unused and from start to start,
+	// and Phones are those kept: the hashes of their tokens, never the
+	// tokens.
+	KeepPhones bool                `json:"keepPhones,omitempty"`
+	Phones     []phoneremote.Phone `json:"phones,omitempty"`
 }
 
 // PairedComputer is a computer paired with this one: its ID, its key's
@@ -137,6 +152,8 @@ type remoteState struct {
 	// changes otherwise than as the player does, as a track liked.
 	sounds remoteSounds
 	pokes  []*func()
+	// phone is control from a phone's (phoneremote.go).
+	phone phoneState
 }
 
 // Remote is remote control, for the windows.
@@ -568,9 +585,11 @@ func (a *App) stopRemote() {
 	}
 }
 
-// closeRemote stops remote control on both sides, as MixMusic quits.
+// closeRemote stops remote control on both sides, and control from a
+// phone, as MixMusic quits.
 func (a *App) closeRemote() {
 	a.stopRemote()
+	a.stopPhone()
 	r := &a.remote
 	r.mu.Lock()
 	ctl, p := r.control, r.pairing
@@ -594,6 +613,9 @@ func (a *App) watchRemote() {
 		if err := a.startRemote(); err != nil {
 			log.Printf("mixmusic: remote control: %v", err)
 		}
+	}
+	if a.remoteKept().Phone && !onPhone {
+		a.startPhone()
 	}
 	go func() {
 		time.Sleep(castFirstBrowse)

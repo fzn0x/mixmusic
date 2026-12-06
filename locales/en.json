@@ -8625,6 +8625,19 @@
   },
   "panelUnlike": "Remove from liked songs",
   "panelUpNext": "Up next",
+  "phoneAskMessage": "“{name}” asks to control what MixMusic plays here, from its browser. Allow it only if it's a phone you know.",
+  "@phoneAskMessage": {
+    "description": "The dialog on the computer when a phone asks to pair. {name} is the name given on the phone.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneAskTitle": "A phone asks to control this computer",
+  "@phoneAskTitle": {
+    "description": "The title of the dialog on the computer when a phone that scanned the QR code asks to pair."
+  },
   "phoneMusicAddSongs": "add songs",
   "@phoneMusicAddSongs": {
     "description": "Button, lowercase as the other buttons, on iPhone and iPad: picks songs with the system's picker and copies them into MixMusic's folder."
@@ -8665,6 +8678,206 @@
   "phoneMusicSettingsGroup": "Music on this device",
   "@phoneMusicSettingsGroup": {
     "description": "Title of the group of Settings › Playback, on a phone or a tablet, for the songs in the device's own folder, as computerSettingsGroup is on a computer."
+  },
+  "phonePageBusy": "Another phone is pairing with {name}. Try again in a moment.",
+  "@phonePageBusy": {
+    "description": "The phone's page when another phone pairs at the same time. {name} is the computer's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phonePageCanceled": "The pairing was canceled on {name}.",
+  "@phonePageCanceled": {
+    "description": "The phone's page when the code was canceled on the computer. {name} is the computer's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phonePageExpired": "That ran out. Scan the QR code again, or get a code.",
+  "@phonePageExpired": {
+    "description": "The phone's page when the QR code's secret or the code ran out, or was used."
+  },
+  "phonePageGetCode": "get a code",
+  "@phonePageGetCode": {
+    "description": "The phone's page, opened by its address: the button that asks the computer to show a code."
+  },
+  "phonePageIntro": "Pair this phone with {name} to see what plays there and control it from here. {name} asks you to allow it.",
+  "@phonePageIntro": {
+    "description": "The phone's page, opened by the QR code, before it pairs. {name} is the computer's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phonePageMoveDown": "Move down",
+  "@phonePageMoveDown": {
+    "description": "The phone's page: the button that moves a track of the queue one place later."
+  },
+  "phonePageMoveUp": "Move up",
+  "@phonePageMoveUp": {
+    "description": "The phone's page: the button that moves a track of the queue one place earlier."
+  },
+  "phonePageName": "Name this phone",
+  "@phonePageName": {
+    "description": "The phone's page: the label of the box where the phone is given the name the computer lists it by."
+  },
+  "phonePageNameNeeded": "Give this phone a name first.",
+  "@phonePageNameNeeded": {
+    "description": "The phone's page when the name box is empty."
+  },
+  "phonePageNoResults": "Nothing found.",
+  "@phonePageNoResults": {
+    "description": "The phone's page when its search finds nothing."
+  },
+  "phonePageOffline": "Not connected to {name}. Trying again…",
+  "@phonePageOffline": {
+    "description": "The phone's page when it lost the computer. {name} is the computer's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phonePageRefused": "{name} didn't allow this phone.",
+  "@phonePageRefused": {
+    "description": "The phone's page when the computer's user refused it. {name} is the computer's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phonePageSearchFailed": "The search didn't work. Try again.",
+  "@phonePageSearchFailed": {
+    "description": "The phone's page when its search fails."
+  },
+  "phonePageSearching": "Searching…",
+  "@phonePageSearching": {
+    "description": "The phone's page while its search runs."
+  },
+  "phonePageTitle": "MixMusic on {name}",
+  "@phonePageTitle": {
+    "description": "The phone's page: its title in the browser. {name} is the computer's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phonePageUnpaired": "This phone is no longer paired with {name}. Pair it again.",
+  "@phonePageUnpaired": {
+    "description": "The phone's page when the computer removed it, or it went unused. {name} is the computer's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phonePageWaiting": "Allow this phone on {name}, where MixMusic asks.",
+  "@phonePageWaiting": {
+    "description": "The phone's page while the computer asks its user whether the phone may control it. {name} is the computer's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phonePageWrong": "That isn't the code {name} showed. Get another.",
+  "@phonePageWrong": {
+    "description": "The phone's page when the code typed is wrong. {name} is the computer's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneRemoteAbout": "A page in a phone's browser plays, pauses, skips and searches here, with nothing to install, once you allow the phone. The page isn't encrypted: someone on the same network could see what plays, and use a phone's access until you remove it.",
+  "@phoneRemoteAbout": {
+    "description": "Settings › Desktop › Remote control: under Control from a phone."
+  },
+  "phoneRemoteCantStart": "Control from a phone can't start: {detail}.",
+  "@phoneRemoteCantStart": {
+    "description": "Settings › Desktop › Remote control: in place of the QR code, when the server doesn't start. {detail} is the system's error, a lowercase fragment.",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneRemoteControls": "Controls this computer from its browser",
+  "@phoneRemoteControls": {
+    "description": "Settings › Desktop › Remote control: under a phone paired, as the {about} of remotePaired."
+  },
+  "phoneRemoteFirewallHint": "Windows Firewall keeps phones from reaching this computer. Windows Firewall, below, tells why, and how to let them in.",
+  "@phoneRemoteFirewallHint": {
+    "description": "Settings › Desktop › Remote control: under Control from a phone, on Windows, when its firewall keeps the network out."
+  },
+  "phoneRemoteKeep": "Keep phones paired",
+  "@phoneRemoteKeep": {
+    "description": "Settings › Desktop › Remote control: the switch that keeps phones paired while unused and from start to start."
+  },
+  "phoneRemoteKeepAbout": "Off, a phone pairs again after 30 minutes unused, and each time MixMusic starts. On, it stays paired until you remove it.",
+  "@phoneRemoteKeepAbout": {
+    "description": "Settings › Desktop › Remote control: under Keep phones paired."
+  },
+  "phoneRemoteNetwork": "Network for phones",
+  "@phoneRemoteNetwork": {
+    "description": "Settings › Desktop › Remote control: the row that picks which of the computer's networks phones reach it on."
+  },
+  "phoneRemoteNetworkAbout": "Phones reach this computer at this address. Wi-Fi and Ethernet come before virtual and VPN networks.",
+  "@phoneRemoteNetworkAbout": {
+    "description": "Settings › Desktop › Remote control: under Network for phones."
+  },
+  "phoneRemoteNoAddress": "This computer has no address on a private network that a phone could reach. Connect it to your Wi-Fi or Ethernet network.",
+  "@phoneRemoteNoAddress": {
+    "description": "Settings › Desktop › Remote control: in place of the QR code, when the computer has no private network address."
+  },
+  "phoneRemoteNoPhones": "No phone is paired.",
+  "@phoneRemoteNoPhones": {
+    "description": "Settings › Desktop › Remote control: where the phones paired are listed, while none is."
+  },
+  "phoneRemotePort": "Port for phones",
+  "@phoneRemotePort": {
+    "description": "Settings › Desktop › Remote control: the row with the port phones reach the computer at."
+  },
+  "phoneRemotePortAbout": "From 1024 to 65535, 8285 at first. It stays from start to start, so a bookmark and a firewall rule keep working.",
+  "@phoneRemotePortAbout": {
+    "description": "Settings › Desktop › Remote control: under Port for phones."
+  },
+  "phoneRemotePortBusy": "Another program uses port {port}. Choose another port for phones.",
+  "@phoneRemotePortBusy": {
+    "description": "Settings › Desktop › Remote control: in place of the QR code, when the port is taken.",
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneRemotePortInvalid": "The port is a number from 1024 to 65535.",
+  "@phoneRemotePortInvalid": {
+    "description": "Settings › Desktop › Remote control: shown when the port typed is out of range."
+  },
+  "phoneRemoteQRLabel": "QR code that opens {address}",
+  "@phoneRemoteQRLabel": {
+    "description": "Read by screen readers for the QR code a phone scans. {address} is the page's address, as http://192.168.1.20:8285.",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneRemoteScan": "Scan this code with the phone's camera, or type the address in its browser. The code works once, for 2 minutes.",
+  "@phoneRemoteScan": {
+    "description": "Settings › Desktop › Remote control: beside the QR code a phone scans, above the address it types."
+  },
+  "phoneRemoteSwitch": "Control from a phone",
+  "@phoneRemoteSwitch": {
+    "description": "Settings › Desktop › Remote control: the switch that lets a phone's browser control this computer (#560)."
   },
   "phoneTabMore": "More",
   "@phoneTabMore": {

@@ -39,7 +39,7 @@ const RuleName = "MixMusic"
 
 // ruleAbout is the description of the rule Allow adds, as the firewall's
 // settings show it.
-const ruleAbout = "Lets other computers and cast devices on private networks reach MixMusic, for remote control and casting. MixMusic's Settings › Desktop › Windows Firewall added it."
+const ruleAbout = "Lets other computers, phones and cast devices on private networks reach MixMusic, for remote control, control from a phone and casting. MixMusic's Settings › Desktop › Windows Firewall added it."
 
 var (
 	// ErrUnsupported is the error of a system whose firewall MixMusic

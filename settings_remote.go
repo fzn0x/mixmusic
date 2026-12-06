@@ -3,7 +3,8 @@ package main
 // Settings › Desktop › Remote control (#353): whether the other computers
 // with MixMusic on the network may find this one, pair with it and
 // control it, the addresses a phone types to pair with it (#900), and the
-// computers paired, each with Remove.
+// computers paired, each with Remove; then control from a phone's browser
+// (#560, remotephone.go).
 
 import (
 	"github.com/egoist/mygo/ui"
@@ -48,7 +49,6 @@ func (s *shell) remoteSettings(c *ui.Context) {
 		paired := rc.Paired()
 		if len(paired) == 0 {
 			s.hint(c, locales.RemoteNoPaired())
-			return
 		}
 		for _, p := range paired {
 			s.row(c, p.Name, pairedAbout(p), func() {
@@ -57,6 +57,8 @@ func (s *shell) remoteSettings(c *ui.Context) {
 				}
 			}, "paired computer remove forget")
 		}
+		// A phone's browser (#560).
+		s.phoneSettings(c)
 	})
 }
 

@@ -154,6 +154,65 @@ each does: one that **can control this computer**, or one **you control
 from here**. **Remove** forgets it. A computer removed while it controls
 this one stops at once, and its page says so: it has to pair again.
 
+## From a phone's browser
+
+A phone on the same network can control this computer from its web
+browser, with nothing to install: play and pause, previous and next,
+seeking, the volume and mute, shuffle and repeat, the next 40 tracks of
+the queue, which it plays, moves, removes or clears, and a search that
+plays a song, an album, an artist's songs or a playlist now, next or last.
+It shows the cover, the title, the artists, the album, where the track is,
+and whether it's connected, in the colors and the language of MixMusic
+here.
+
+1. In **Settings › Desktop › Remote control**, turn on **Control from a
+   phone**. It's off at first.
+2. Scan the QR code it shows with the phone's camera, and open the page.
+   Or type the address under it, as `http://192.168.1.20:8285`, in the
+   phone's browser.
+3. Give the phone a name, then **pair**:
+   - Opened by the QR code, the phone asks here: **A phone asks to control
+     this computer**. **Allow** lets it, **Don't allow** refuses it. The
+     QR code works once, for 2 minutes, then MixMusic shows another.
+   - Opened by the address, **get a code**: MixMusic shows a code of 6
+     digits here, as it does for a computer, which you type on the phone.
+     It works once, for 2 minutes.
+
+The phone stays paired while you use it: after 30 minutes unused, and each
+time MixMusic starts, it pairs again. With **Keep phones paired** on, it
+stays paired until you remove it. The phones paired are listed under the
+switch, each with **Remove**, which cuts it off at once; turning **Control
+from a phone** off cuts them all off.
+
+**Network for phones** picks which of the computer's networks the page
+listens on, when it has several: Wi-Fi and Ethernet come first, virtual
+machines' and VPNs' networks after. **Port for phones** is 8285 at first,
+and can be any from 1024 to 65535: it stays from start to start, so a
+bookmark on the phone and a firewall rule keep working. When the computer
+has no private network address, or another program has the port, the
+setting says so in place of the QR code.
+
+### What it promises, and what it doesn't
+
+The page is plain HTTP, as phones' browsers open a page on the network
+without a warning, so what it sends isn't encrypted. Someone else on the
+same Wi-Fi could read what plays, and a phone's access key, and use that
+key to control this computer until you remove that phone. Turn it on at
+home or on a network you trust, not on a café's or a hotel's.
+
+Within that, MixMusic keeps the rest out:
+
+- A phone pairs only as you allow it here, or by the code shown here.
+- Each phone gets a key of its own, sent only in a header, never in an
+  address. MixMusic keeps only a fingerprint of it, from which the key
+  can't be read back.
+- The page listens on one address of your local network only, never on
+  the internet's side of your router.
+- Another website's page can't send it commands, nor reach it under
+  another name, and the page loads nothing but its own files.
+- Each phone gets 10 commands at once, then one each fifth of a second,
+  and a command sent twice runs once.
+
 ## Safe on a shared network
 
 What the two send is encrypted, and only they can read it. Each MixMusic
@@ -200,6 +259,13 @@ it on, your system may ask about it:
   incoming connections from your local network, as
   `sudo ufw allow from 192.168.1.0/24` does for the addresses 192.168.1.x.
 
+For a phone's browser, the firewall must let in the port of **Port for
+phones**, 8285 at first, from your local network: on Linux, as
+`sudo ufw allow from 192.168.1.0/24 to any port 8285 proto tcp` or
+`sudo firewall-cmd --add-port=8285/tcp --permanent` then
+`sudo firewall-cmd --reload`. On Windows and macOS, allowing MixMusic
+covers it.
+
 ## When it doesn't work
 
 - **The computer isn't in the menu.** Remote control must be on there,
@@ -223,6 +289,16 @@ it on, your system may ask about it:
   it or what plays there here, shuffle, repeat, mute, like or its output
   device. Its page shows the next 20 tracks.
 
+- **The phone's page doesn't load.** The phone must be on the same
+  network as the computer, not on mobile data or a guest network, and the
+  firewall must let in the port (see above). If the computer has several
+  networks, pick the one the phone is on in **Network for phones**.
+- **"That ran out"**: scan the QR code again, or get another code.
+- **"This phone is no longer paired"**: it was removed, went 30 minutes
+  unused, or MixMusic started again. Pair it again, or turn on **Keep
+  phones paired**.
+
 ## Not yet
 
-Seeing more than the other computer's next 40 tracks.
+Seeing more than the other computer's next 40 tracks. The phone's page
+shows no lyrics yet.

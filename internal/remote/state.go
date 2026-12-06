@@ -161,6 +161,10 @@ type Command struct {
 	Output  string `json:"output,omitempty"`
 }
 
+// Clean is c with its values in range, or false for a command the
+// protocol doesn't have: a phone's page sends the same commands (#560).
+func (c Command) Clean() (Command, bool) { return c.clean() }
+
 // clean is c with its values in range, or false for a command the
 // protocol doesn't have.
 func (c Command) clean() (Command, bool) {

@@ -44,6 +44,8 @@ type remoteView struct {
 	// add is the box of the phone's Remote control page that adds a
 	// computer by its address (remotecomputers.go).
 	add remoteAdd
+	// phone is control from a phone's (remotephone.go).
+	phone phoneView
 }
 
 // remotePath is the page of the computer id.

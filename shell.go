@@ -71,6 +71,7 @@ func (s *shell) view(c *ui.Context) {
 	s.failureDialog(c)
 	s.remoteCodeDialog(c)
 	s.remoteSignInDialog(c)
+	s.phoneDialogs(c)
 	s.sweepDialogs()
 	s.sweepViews()
 	s.followVideo()

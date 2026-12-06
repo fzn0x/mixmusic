@@ -8,6 +8,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/tools"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -51,9 +52,17 @@ func (s *shell) installButton(c *ui.Context, key, label string) {
 					s.notes = append(s.notes, noticeOf(errors.New(locales.ToolsInstallFailed(errorText(err)))))
 					return
 				}
+				changed := false
 				if s.set.YTDLPPath != "" {
 					// The yt-dlp the user chose would go on running instead.
 					s.set.YTDLPPath = ""
+					changed = true
+				}
+				if s.set.SkippedYTDLP == settings.SkippedYTDLPMissing {
+					s.set.SkippedYTDLP = ""
+					changed = true
+				}
+				if changed {
 					s.save()
 				}
 				s.notes = append(s.notes, notice(locales.ToolsReady(st.YTDLP.Version)))
@@ -75,9 +84,15 @@ func (s *shell) toolProblems(c *ui.Context) {
 	y := st.value.YTDLP
 	panel := func(title, message string, actions func()) { s.alert(c, title, message, actions).Margin(0, 0, 32) }
 	switch {
-	case !y.Found:
+	case !y.Found && s.set.SkippedYTDLP != settings.SkippedYTDLPMissing:
 		panel(locales.ToolsNeedTitle(), locales.ToolsNeedMessage(),
-			func() { s.installButton(c, "install-ytdlp", locales.ToolSettingsInstall()) })
+			func() {
+				s.installButton(c, "install-ytdlp", locales.ToolSettingsInstall())
+				if s.button(c, "not-now-missing", locales.ToolsNotNow(), false).Clicked() {
+					s.set.SkippedYTDLP = settings.SkippedYTDLPMissing
+					s.save()
+				}
+			})
 	case outdated(y) && s.set.SkippedYTDLP != y.Latest:
 		how := locales.ToolsHowInstalled()
 		if y.UpdateCommand != "" {

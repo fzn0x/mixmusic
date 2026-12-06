@@ -79,21 +79,31 @@ func Install() {
 
 // YTDLPArgs returns the --proxy yt-dlp needs to reach target through the
 // proxy MixMusic would use, when yt-dlp wouldn't find it itself. yt-dlp
-// reads the environment. Of the system's settings it reads the proxy
-// server of Windows' and the manual proxies of macOS's, but not a setup
-// script, automatic detection or Windows' bypass list; on Linux it reads
-// none.
+// reads the environment, a little differently: it takes HTTP_PROXY for
+// https too. Of the system's settings it reads the proxy server of
+// Windows' and the manual proxies of macOS's, but not a setup script,
+// automatic detection or Windows' bypass list; on Linux it reads none.
 func YTDLPArgs(target string) []string {
-	f := current.Load()
-	if f == nil || environment().decides {
-		return nil
-	}
 	u, err := url.Parse(target)
 	if err != nil {
 		return nil
 	}
-	got := f.Pick(u)
-	if own, known := f.ytdlpFinds(u); known && address(got) == address(own) {
+	var got, own *url.URL
+	known := true
+	if e := environment(); e.decides {
+		if got, err = e.proxy(u); err != nil {
+			return nil
+		}
+		own, _ = e.ytdlp(u)
+	} else {
+		f := current.Load()
+		if f == nil {
+			return nil
+		}
+		got = f.Pick(u)
+		own, known = f.ytdlpFinds(u)
+	}
+	if known && address(got) == address(own) {
 		return nil
 	}
 	// An empty --proxy connects directly.

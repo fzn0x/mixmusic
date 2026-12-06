@@ -187,6 +187,9 @@ func TestYTDLPArgs(t *testing.T) {
 		// yt-dlp reads the proxy server itself.
 		{"the server", Settings{Server: "server.test:3128"}, "", nil},
 		{"the server, per scheme", Settings{Server: "http=one.test:80;https=two.test:443"}, "", nil},
+		// It takes the http proxy for https when none is set for it, where
+		// MixMusic connects directly, as browsers do.
+		{"http= alone", Settings{Server: "http=one.test:80"}, "", []string{"--proxy", ""}},
 		// It doesn't read the bypass list…
 		{"bypassed", Settings{Server: "server.test:3128", Bypass: "*.youtube.com"}, "", []string{"--proxy", ""}},
 		// …or automatic setup.
@@ -223,12 +226,24 @@ func TestYTDLPArgs(t *testing.T) {
 		t.Errorf("macOS, no proxy: %q, want %q", got, want)
 	}
 
-	// With the environment deciding, yt-dlp reads it there.
+	// With the environment deciding, yt-dlp reads it too, but takes
+	// HTTP_PROXY for https as well.
 	withSystem(t, NewPicker(Settings{Server: "server.test:3128", Bypass: "*.youtube.com"}))
-	for _, name := range []string{"HTTPS_PROXY", "ALL_PROXY", "NO_PROXY"} {
-		withEnv(t, map[string]string{name: "env.test:8080"})
-		if got := YTDLPArgs(target); got != nil {
-			t.Errorf("%s: %q", name, got)
+	for _, tc := range []struct {
+		vars map[string]string
+		want []string
+	}{
+		{map[string]string{"HTTPS_PROXY": "http://env.test:8080"}, nil},
+		{map[string]string{"ALL_PROXY": "socks5://env.test:1080"}, nil},
+		{map[string]string{"NO_PROXY": "intranet.test"}, nil},
+		{map[string]string{"HTTPS_PROXY": "http://env.test:8080", "NO_PROXY": "youtube.com"}, nil},
+		{map[string]string{"HTTP_PROXY": "http://env.test:8080"}, []string{"--proxy", ""}},
+		{map[string]string{"HTTP_PROXY": "http://env.test:8080", "ALL_PROXY": "socks5://env.test:1080"}, []string{"--proxy", "socks5://env.test:1080"}},
+		{map[string]string{"HTTP_PROXY": "http://env.test:8080", "NO_PROXY": ".youtube.com"}, nil},
+	} {
+		withEnv(t, tc.vars)
+		if got := YTDLPArgs(target); !slices.Equal(got, tc.want) {
+			t.Errorf("environment %v: %q, want %q", tc.vars, got, tc.want)
 		}
 	}
 	withSystem(t, nil)

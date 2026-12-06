@@ -21,8 +21,8 @@ type environ struct {
 	// first of HTTPS_PROXY, HTTP_PROXY and ALL_PROXY that is set, and
 	// server its value; both "" when only NO_PROXY is.
 	from, server string
-	// proxy is MixMusic's choice for an address.
-	proxy func(*url.URL) (*url.URL, error)
+	// proxy is MixMusic's choice for an address, ytdlp yt-dlp's.
+	proxy, ytdlp func(*url.URL) (*url.URL, error)
 }
 
 // readEnviron reads the environment's proxy setup with getenv: the proxy
@@ -46,6 +46,8 @@ func readEnviron(getenv func(string) string) environ {
 	}
 	https, http, all, no := value["HTTPS_PROXY"], value["HTTP_PROXY"], value["ALL_PROXY"], value["NO_PROXY"]
 	e.proxy = (&httpproxy.Config{HTTPSProxy: or(https, all), HTTPProxy: or(http, all), NoProxy: no}).ProxyFunc()
+	// yt-dlp takes HTTP_PROXY for https too when HTTPS_PROXY is not set.
+	e.ytdlp = (&httpproxy.Config{HTTPSProxy: or(https, http, all), HTTPProxy: or(http, all), NoProxy: no}).ProxyFunc()
 	return e
 }
 

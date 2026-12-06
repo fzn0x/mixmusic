@@ -2,3 +2,4 @@
    mygo.config.ts's infoPlist, translated. */
 "NSLocalNetworkUsageDescription" = "MixMusic 会查找你网络中的音箱和电视（如 Chromecast、Nest 音箱、DLNA 渲染器和 FCast 接收器）以在其上播放，并查找你其他电脑上的 MixMusic 以控制它。";
 "NSAudioCaptureUsageDescription" = "MixMusic 会收听它播放的 Spotify 曲目，用于可视化效果和插件的分析器。它从不录制或发送这些曲目。只有在你开始“识别歌曲”时，它才会收听这台电脑播放的声音，并将其中最多 12 秒发送给你填写了 API 密钥的识别服务 AudD 或 ACRCloud，以确定歌曲名称。";
+"NSMicrophoneUsageDescription" = "只有在你通过麦克风开始“识别歌曲”时，MixMusic 才会通过麦克风收听房间里的声音，并将其中最多 12 秒发送给你填写了 API 密钥的识别服务 AudD 或 ACRCloud，以确定歌曲名称。除此之外，它从不录音。";

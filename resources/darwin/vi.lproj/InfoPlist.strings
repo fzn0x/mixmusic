@@ -2,3 +2,4 @@
    mygo.config.ts's infoPlist, translated. */
 "NSLocalNetworkUsageDescription" = "MixMusic tìm các loa và TV trong mạng của bạn, như Chromecast, loa Nest, trình kết xuất DLNA và bộ thu FCast, để phát nhạc trên đó, và MixMusic trên các máy tính khác của bạn, để điều khiển nó.";
 "NSAudioCaptureUsageDescription" = "MixMusic nghe các bản nhạc Spotify mà nó phát, cho hiệu ứng hình ảnh và bộ phân tích của plugin. Nó không bao giờ ghi âm hay gửi chúng đi. Chỉ khi bạn bắt đầu Nhận dạng bài hát, nó mới nghe những gì máy tính này phát và gửi tối đa 12 giây âm thanh đó đến AudD hoặc ACRCloud, dịch vụ mà bạn đã nhập khóa, để gọi tên bài hát.";
+"NSMicrophoneUsageDescription" = "Chỉ khi bạn bắt đầu Nhận dạng bài hát từ micrô, MixMusic mới nghe căn phòng qua micrô và gửi tối đa 12 giây âm thanh đến AudD hoặc ACRCloud, dịch vụ mà bạn đã nhập khóa, để gọi tên bài hát. Ngoài ra, nó không bao giờ ghi âm.";

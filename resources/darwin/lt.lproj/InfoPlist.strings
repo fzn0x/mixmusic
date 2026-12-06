@@ -2,3 +2,4 @@
    mygo.config.ts's infoPlist, translated. */
 "NSLocalNetworkUsageDescription" = "MixMusic randa jūsų tinkle esančius garsiakalbius ir televizorius, pavyzdžiui, Chromecast, Nest garsiakalbius, DLNA atkūrimo įrenginius ir FCast imtuvus, kad galėtų juose groti, ir MixMusic kituose jūsų kompiuteriuose, kad galėtų jį valdyti.";
 "NSAudioCaptureUsageDescription" = "MixMusic girdi grojamus Spotify kūrinius savo vizualizatoriui ir papildinių analizatoriui. Jis niekada jų neįrašo ir nesiunčia. Tik kai pradedate Atpažinti dainą, jis girdi, ką groja šis kompiuteris, ir iki 12 sekundžių to garso siunčia AudD arba ACRCloud, paslaugai, kurios raktą įvedėte, kad nustatytų dainos pavadinimą.";
+"NSMicrophoneUsageDescription" = "Tik kai pradedate Atpažinti dainą per mikrofoną, MixMusic per jį girdi kambarį ir iki 12 sekundžių garso siunčia AudD arba ACRCloud, paslaugai, kurios raktą įvedėte, kad nustatytų dainos pavadinimą. Kitais atvejais jis niekada neįrašo.";

@@ -2,3 +2,4 @@
    mygo.config.ts's infoPlist, translated. */
 "NSLocalNetworkUsageDescription" = "MixMusic trova gli altoparlanti e le TV sulla tua rete, come i Chromecast, gli altoparlanti Nest, i renderer DLNA e i ricevitori FCast, per riprodurre su di essi, e MixMusic sugli altri tuoi computer, per controllarlo.";
 "NSAudioCaptureUsageDescription" = "MixMusic ascolta i brani di Spotify che riproduce, per il suo visualizzatore e l’analizzatore dei plugin. Non li registra né li invia mai. Solo quando avvii Identifica un brano, ascolta ciò che riproduce questo computer e ne invia fino a 12 secondi ad AudD o ACRCloud, il servizio della chiave che hai inserito, per dare un nome al brano.";
+"NSMicrophoneUsageDescription" = "Solo quando avvii Identifica un brano dal microfono, MixMusic ascolta l’ambiente attraverso di esso e invia fino a 12 secondi del suono ad AudD o ACRCloud, il servizio della chiave che hai inserito, per dare un nome al brano. Altrimenti non registra mai.";

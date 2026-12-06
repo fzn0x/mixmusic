@@ -2,3 +2,4 @@
    mygo.config.ts's infoPlist, translated. */
 "NSLocalNetworkUsageDescription" = "MixMusic poišče zvočnike in televizorje v vašem omrežju, na primer Chromecaste, zvočnike Nest, upodabljalnike DLNA in sprejemnike FCast, da predvaja na njih, in MixMusic na vaših drugih računalnikih, da ga upravlja.";
 "NSAudioCaptureUsageDescription" = "MixMusic posluša skladbe iz Spotifyja, ki jih predvaja, za svoj vizualizator in analizator vtičnikov. Nikoli jih ne snema in ne pošilja. Samo ko zaženete Prepoznaj pesem, posluša, kaj ta računalnik predvaja, in do 12 sekund tega pošlje storitvi AudD ali ACRCloud, katere ključ ste vnesli, da poimenuje pesem.";
+"NSMicrophoneUsageDescription" = "Samo ko zaženete Prepoznaj pesem z mikrofona, MixMusic prek njega posluša prostor in do 12 sekund zvoka pošlje storitvi AudD ali ACRCloud, katere ključ ste vnesli, da poimenuje pesem. Sicer nikoli ne snema.";

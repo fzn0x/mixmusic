@@ -2,3 +2,4 @@
    mygo.config.ts's infoPlist, translated. */
 "NSLocalNetworkUsageDescription" = "MixMusic trouve les enceintes et les téléviseurs de votre réseau, comme les Chromecast, les enceintes Nest, les lecteurs DLNA et les récepteurs FCast, pour y lire la musique, et MixMusic sur vos autres ordinateurs, pour le contrôler.";
 "NSAudioCaptureUsageDescription" = "MixMusic écoute les titres Spotify qu’il lit, pour son visualiseur et l’analyseur des plugins. Il ne les enregistre ni ne les envoie jamais. Seulement lorsque vous lancez Identifier un titre, il écoute ce que cet ordinateur lit et en envoie jusqu’à 12 secondes à AudD ou ACRCloud, le service de votre clé, pour en trouver le titre.";
+"NSMicrophoneUsageDescription" = "Seulement lorsque vous lancez Identifier un titre depuis le micro, MixMusic écoute la pièce à travers lui et envoie jusqu’à 12 secondes du son à AudD ou ACRCloud, le service de votre clé, pour en trouver le titre. Sinon, il n’enregistre jamais.";

@@ -427,3 +427,25 @@ func TestCastOutFollows(t *testing.T) {
 	o.Load(streamURL("ddddddddddd"), audio.Cue{Autoplay: true})
 	q.wait(t, "load http://lan/yt/ddddddddddd 0s true")
 }
+
+// TestCastQueuePaused loads a track to wait paused alone, as before, and
+// queues the tracks after it in the queue that load makes.
+func TestCastQueuePaused(t *testing.T) {
+	dev := casttest.New(t)
+	a, p, _ := newCastApp(t, casttest.NewResponder(t, dev.Entry()))
+	p.PlayTracks(castTracks("a", "b", "c"), 0)
+	a.browseCast()
+	waitPlayer(t, p, "playing on the computer", func(s player.State) bool { return s.Playing && !s.Loading })
+	p.Pause()
+	waitPlayer(t, p, "paused", func(s player.State) bool { return !s.Playing })
+	if err := (&Player{a}).Cast(context.Background(), dev.ID); err != nil {
+		t.Fatal(err)
+	}
+	if load := dev.Wait(t, "LOAD", 1); load.Payload["autoplay"] != false {
+		t.Errorf("loaded %v", load.Payload)
+	}
+	queued(t, dev, "the tracks after a queued", "a", "b", "c")
+	if _, state, _, _ := dev.Media(); state != "PAUSED" || dev.Count("QUEUE_LOAD") != 0 {
+		t.Errorf("the device %s, with %d queues loaded", state, dev.Count("QUEUE_LOAD"))
+	}
+}

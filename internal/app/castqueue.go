@@ -254,7 +254,8 @@ func queueRefused(err error) bool {
 // the device's queue, with the entries ahead after it as far as one
 // message holds them, on a device that queues; the rest are added once it
 // plays (sync). A device that doesn't, or turned its queue down, loads m
-// alone. It returns the device's items, the one that plays first.
+// alone, as before. It returns the device's items, the one that plays
+// first.
 func (o *castOut) loadQueue(ctx context.Context, m cast.Media, first castItem, ahead []player.Ahead) (cast.MediaStatus, []castItem, error) {
 	o.mu.Lock()
 	no := o.noQueue
@@ -263,6 +264,16 @@ func (o *castOut) loadQueue(ctx context.Context, m cast.Media, first castItem, a
 	if !ok || no {
 		st, err := o.session.Load(ctx, m)
 		return st, nil, err
+	}
+	if !m.Autoplay {
+		// A track to wait paused loads alone, as before: the entries after
+		// it join the queue the load makes, as the device tells its item.
+		st, err := o.session.Load(ctx, m)
+		if err != nil || st.Item == 0 {
+			return st, nil, err
+		}
+		first.id, first.key = st.Item, keyOf(m)
+		return st, []castItem{first}, nil
 	}
 	want, medias := o.wanted(ahead)
 	first.key = keyOf(m)

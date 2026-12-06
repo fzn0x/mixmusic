@@ -3,8 +3,8 @@
 
 A plugin adds to MixMusic: a page, a command, an item in the menu of every
 track, a widget on the
-[now playing page](getting-started.md#up-next-lyrics-and-now-playing). It
-is a folder holding a manifest
+[now playing page](getting-started.md#up-next-lyrics-and-now-playing), a
+[source of lyrics](#lyrics-sources). It is a folder holding a manifest
 and an ES module, written in TypeScript and compiled to the JavaScript
 MixMusic runs:
 
@@ -70,8 +70,9 @@ export default function activate(api: MixMusicAPI) {
 ```
 
 Everything a plugin adds through the API (pages, sidebar items, commands,
-track actions, widgets and listeners) is removed for it when it stops, and
-its timers stop: return a function only for what else you started.
+track actions, widgets, sources of lyrics and listeners) is removed for it
+when it stops, and its timers stop: return a function only for what else
+you started.
 
 Make that function quick, and have it do its work at once. MixMusic waits
 3 seconds for it, then interrupts it; as it quits, it waits 3 seconds for
@@ -120,6 +121,7 @@ its artists name the show.
 |---|---|
 | `api.player` | the state of the player (`state()`, with the `speed` the track plays at), the transport, the queue (`playTracks`, `playNext`, `enqueue`), events (`on("trackchange" \| "statechange" \| "progress" \| "queuechange")`) and the `analyser()` of what plays, which has the reading methods of the web's AnalyserNode: MixMusic's own player, and on Windows Spotify too, in MixMusic or the Spotify app on this computer, and on macOS 14.2 and later Spotify in MixMusic, once macOS allowed it. While Settings › Playback skips the songs YouTube labels as made with AI, the player passes over them in what plugins queue too, but the track `playTracks` starts from, and one queued by itself |
 | `api.catalog` | search both services, and read albums, artists, playlists, radios and lyrics, with how far the user moved them (`offsetMs`); a line timed word by word carries `words`, each with its `text`, `startMs` and `endMs`, in the order they come in the line's text; while Settings › Playback skips the songs the user dislikes, radios leave them out |
+| `api.lyrics` | `addSource`, a [source of lyrics](#lyrics-sources) MixMusic asks as it asks its own |
 | `api.library` | liked and disliked songs (`isLiked`, `setLiked`, `isDisliked`, `setDisliked`), and the user's mixes; while Settings › Playback skips disliked songs, `api.player.next()` passes over them as Next does, and they never fire `trackchange` |
 | `api.ui` | `toast`, `navigate`, `theme`, `addSidebarItem`, `addPage`, `addTrackAction`, `addWidget`, and the elements pages show |
 | `api.commands` | `register` a command of the command palette, with an optional shortcut |
@@ -225,6 +227,63 @@ api.ui.addTrackAction({
   run: (track) => api.openExternal(`https://duckduckgo.com/?q=${encodeURIComponent(`${track.title} ${track.artists[0]?.name ?? ""}`)}`),
 });
 ```
+
+### Lyrics sources
+
+A plugin may add a source of lyrics, for a catalogue MixMusic doesn't ask
+itself. MixMusic asks it as it asks its own sources, one at a time, in
+the order of [Lyrics sources](lyrics.md#choose-and-order-the-sources):
+
+```js
+api.lyrics.addSource({
+  id: "archive",
+  name: "Archive",
+  credit: "The Lyrics Archive",
+  async get(track, query) {
+    const find = `title=${encodeURIComponent(query.title)}&artist=${encodeURIComponent(query.artist)}`;
+    const res = await fetch(`https://lyrics.example/find?${find}`);
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`the archive answered ${res.status}`);
+    return await res.text(); // LRC, or plain text
+  },
+});
+```
+
+- **Where it shows.** Settings › Playback › Lyrics lists it as "name
+  (plugin name)", Archive (My Plugin) here, after MixMusic's own sources,
+  in the order the plugin added its sources. The user can move it or switch
+  it off, as any source; it keeps its place while the plugin is off, and
+  shows there, and in the menu of the lyrics' sources, only while the
+  plugin runs.
+- **What it's asked.** `get(track, query)` gets the track, as plugins see
+  tracks, and what MixMusic looks the lyrics up by: `query.title`, the
+  track's title without what YouTube adds, as "(Official Video)", and
+  `query.artist`, its first artist, or those the listener typed in [Search
+  by title and artist…](lyrics.md#pick-another-source); its `album` and
+  `durationMs`, and, but for a search, its `isrc`, `videoId` and
+  `spotifyId` where they're known. Such a source learns every track it's
+  asked about, a file's on this computer too.
+- **What it answers.** Lyrics, as `{ synced, lines: [{ timeMs, text,
+  words }] }`, the shape of `SourceLyrics` in the
+  [SDK](../sdk/index.d.ts); or their text, as LRC, enhanced LRC, TTML or
+  plain text; or `null` for a track it has none of. A promise of one of
+  these does too.
+- **The same checks as MixMusic's own sources.** Lyrics count as synced
+  only when two lines or more have different times; the words of a line
+  stay timed only when its text holds them, in their order; and lyrics of
+  no words are none.
+- **3 seconds.** A source that takes longer, throws or rejects counts as
+  out of reach for that track: the lyrics panel says so, and MixMusic
+  asks the sources after it. While it answers for a track, MixMusic
+  doesn't ask it again for that one: `api.catalog.lyrics` of the track,
+  inside `get`, has the other sources' lyrics.
+- **The credit.** Under its lyrics, "lyrics from <credit>", or its name
+  when it gives no credit, as the catalogue's terms ask. Lyrics with a
+  `sourceUrl` link the credit to it; with `by`, and `byUrl`, they credit
+  who gave them to the catalogue too: "lyrics from <credit> · submitted by
+  <by>". Addresses that aren't `http` or `https` are left out.
+- **Away.** `addSource` returns the function that takes the source away;
+  it goes too as the plugin stops.
 
 ## Try it
 

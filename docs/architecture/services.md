@@ -239,7 +239,18 @@
   `settings.LyricsSourceKeys` (Better Lyrics, Unison, lrc.red, Spotify, LRCLIB,
   QQ Music, YouTube Music, YouTube captions, and YouTube video & comments); YouTube captions come through
   `stream.Direct.Captions` (`lyricscaptions.go`), as does an episode's
-  transcript (`Catalog.Transcript`). Multi-result providers also expose
+  transcript (`Catalog.Transcript`). A source a plugin adds
+  (`lyricsplugins.go`, #636) is a `pluginLyrics` of `App.AddLyricsSource`,
+  which `lookupOf` finds beside `lyricsLookups`: its key, its plugin's ID
+  and its own joined by a dot, takes its place in
+  `settings.Lyrics.SourceOrderWith`, where the user put it, else after
+  MixMusic's own, and keeps it while its plugin is off (`Arranged`). It
+  answers within `pluginLyricsWait`, 3 seconds, else counts as out of
+  reach, isn't asked for a track again while it answers for it, and its
+  lyrics are held to the checks of MixMusic's own (`lyrics.Checked`). One
+  coming or going changes the setup (`lyricsSetup`), and has the windows
+  look the track that plays up again (`OnLyricsPicked`).
+  Multi-result providers also expose
   `Search` (`lyricsSearchLookups`) and `GetByID` (`lyricsByIDLookups`) so
   the search dialog can list, filter, preview, and persist an exact
   `CandidateID` in `LyricsPick`. The lyrics kept of a track are kept

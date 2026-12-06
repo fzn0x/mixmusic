@@ -109,11 +109,12 @@ When the song has no clear match, as for a live take, a video that cuts a verse 
 
 ## Synced and plain lyrics
 
-Synced lyrics have a time for each line. The line sung now lights in the accent colour, the lines sung before it dim, and the view keeps it in the middle.
+Synced lyrics have a time for each line. The line sung now lights in the accent colour, the lines sung before it dim, and the view keeps it in the middle: as the song goes on to the next line, the view glides up to it, and jumps to a line further away. While your system asks for [less motion](look-and-feel.md#reduced-motion), it jumps.
 
 - **Synced or Plain text:** above synced lyrics, this choice shows them as plain text instead, without following the song. MixMusic remembers it for every track.
 - **When "synced" is offered:** only for lyrics whose lines can be followed in time. Lyrics of one timed line, or whose lines all have one time, count as plain, and another source's lyrics take their place when it has more of them.
 - **At another [speed](playing-music.md#speed),** synced lyrics keep the track's own time, so they still light as the words are sung.
+- **A break in the singing:** where more than 4 seconds pass between the end of a line's words and the next line, the line goes out a second after its words end, and three dots under it fill one after another until the next line starts. Before the first line, the dots show over it from the song's start. A line's words end as lyrics timed word by word say: lyrics timed only line by line keep a line lit until the next starts, as before. While your system asks for less motion, each dot lights whole as its third of the break starts.
 
 Plain lyrics show as they are, with only their source above them.
 
@@ -123,9 +124,21 @@ Lyrics timed word by word, as Unison has many, light each word of the line sung 
 
 - each word fills with the accent from its start to its end;
 - words sung stay lit, and words to come keep the colour of the lines to come;
-- background vocals light the same way.
+- background vocals, in a smaller row of their own under their line, light the same way, at their own times.
 
-Lines shown in Latin letters made on your computer light word by word too. Romaji, and Arabic's romanization from Unison, don't: shown in place of the line, they light a whole line at a time, as lyrics timed line by line do. While your system asks for [less motion](look-and-feel.md#reduced-motion), each word lights whole as it starts.
+Lines shown in Latin letters made on your computer light word by word too, romaji with them: under the line, or in its place. A word of the line that's part of a word in romaji, as 名 of 名前 (namae), lights its share of it, "na"; a line whose words aren't found in its romaji lights whole. Arabic's romanization from Unison doesn't: shown in place of the line, it lights a whole line at a time, as lyrics timed line by line do. While your system asks for [less motion](look-and-feel.md#reduced-motion), each word lights whole as it starts.
+
+## How lyrics look
+
+Settings › Playback › Lyrics sets how the lyrics look:
+
+- **Lyrics size**, from 75% to 250% in steps of 5%, 100% at first: the size of the lyrics in the panel, on the now playing page and in the mini player, on top of [Text size and Zoom](look-and-feel.md#density-text-size-and-zoom). At 100% Text size and Zoom, the now playing page's lines run from 24 to 80 pixels, 32 at first, and the panel's from about 11 to 37.5, 15 at first. The full-screen lyrics keep their own size, Lyrics text size, and the notch player and the cards of Share lines theirs.
+- **Alignment**: Start, the default, Centre or End: where the lines line up in the panel, on the now playing page, in the mini player and in the full-screen lyrics, the words lit as they're sung with them. A line written right to left, as one in Arabic or Hebrew, takes the other side: at Start, it lines up on the right.
+- **Line spacing**, from 1× to 4× in steps of 0.1, 1× at first: the room between the lines, there too.
+- **Other lines**: Unchanged, the default, Dim or Blur: how the lines of synced lyrics away from the line sung show in the panel and on the now playing page. Dim fades them the farther they lie, to 60%, 40%, then 20%, and shrinks them, to 90%, 80%, and down to 60%; Blur blurs them, 1, 2, then 3 pixels. A blur is drawn apart from the window, and can cost a computer that draws without the help of its graphics card some smoothness. While your system asks for [less motion](look-and-feel.md#reduced-motion), nothing shrinks or blurs. While [Find in the lyrics](#find-in-the-lyrics) holds words, or you choose lines to [share](#share-lines), no line dims, shrinks or blurs, and lines you scroll to read show whole. On a phone or a tablet, Unchanged keeps the line sung a little larger than the others, as before.
+- **Show duet singers apart**, on at first: in lyrics that say who sings each line, as many timed word by word do for a duet, the first singer's lines line up at the start, the second's at the end, and a group's in the middle, whatever Alignment says. A third singer's go to the start again, and a fourth's to the end.
+- **Background vocals**, which lyrics timed word by word mark, show in a smaller, muted row of their own under their line in the panel, on the now playing page and in the full-screen lyrics, and light word by word as they're sung. The mini player, the notch player and the cards of Share lines keep them in their line, in parentheses.
+- **[Plugins](plugins.md)** get each line's singer, the singers, and the background vocals with the lyrics.
 
 ## Timing
 
@@ -146,7 +159,7 @@ The full-screen lyrics cover the window with the lyrics of the track playing. It
 - **Open them** with the full-screen button of the lyrics panel's head, beside its search and close buttons, or of the now playing page, with Ctrl+Shift+F (⇧⌘F on macOS), with "Show or hide the full-screen lyrics" in the [command palette](settings.md#the-command-palette), or with **show** in Settings › Appearance › Lyrics style. Some input methods take Ctrl+Shift+F (Microsoft Pinyin on Windows, for one): [Settings › Shortcuts](settings.md#change-a-shortcut) gives the command other keys, as it does any command. Escape, the close button at the top right, or the same shortcut closes them. A podcast episode has no lyrics, so they don't open for one, and close when one starts.
 - **On a phone**, the full-screen button of the now playing sheet, and of its lyrics, opens them. While they show, the phone turns on its side as you hold it, for longer lines across the screen; closed, MixMusic is upright again.
 - **The queue.** The covers at the right are those of the tracks after the one playing, as the queue panel lists them: click one to play it. In a window narrower than 760 pixels they give way to the lyrics, and, narrower than 600, so do the buttons.
-- **The style, the size and the ball** are Settings', and the full-screen lyrics have no controls for them. Settings › Appearance › Lyrics style has the styles (Spotlight, the default, and five others, below), **Lyrics text size**, from 60% to 180% in steps of 10%, the **Bouncing ball** switch, **Ball between lines** (below), and a small preview that moves as you change them, so that you see what each does. "Lyrics style: …" in the [command palette](settings.md#the-command-palette) chooses a style too.
+- **The style, the size and the ball** are Settings', and the full-screen lyrics have no controls for them. They line up, and keep the room between their lines, as [Alignment and Line spacing](#how-lyrics-look) say. Settings › Appearance › Lyrics style has the styles (Spotlight, the default, and five others, below), **Lyrics text size**, from 60% to 180% in steps of 10%, the **Bouncing ball** switch, **Ball between lines** (below), and a small preview that moves as you change them, so that you see what each does. "Lyrics style: …" in the [command palette](settings.md#the-command-palette) chooses a style too.
 - **The bouncing ball.** For lyrics timed word by word, a ball hops from word to word over the line sung. It waits on a word until the last moments before the next one starts, hops, and lands as it starts, with a squash and a ring that spreads over the word: it touches the tops of the letters, as high as the tall ones or as low as the small ones of the word. Lines timed only line by line have no ball. The switch is on at first. While your system asks for [less motion](look-and-feel.md#reduced-motion) the ball doesn't hop: it sits on the word being sung.
 - **Ball between lines.** From the last word of a line the ball goes to the first word of the next, landing on it as it starts, in a motion Settings › Appearance › Lyrics style chooses while the ball is on: **Mix** (the default), a different one for each line, in turn, and the next that fits where the pause is short; **Hop**, one arc; **Boomerang**, thrown out past the end of the line and curved back to the next; **Loop**, a loop over the last word and a swoop down; **Dive**, a small rise and a drop; or **Ricochet**, off the right edge of the lyrics and their floor and up to the next line. A motion needs time, which the pause between two lines gives: where it is too short for the one chosen, the ball hops, and where there is no time for a hop it waits for the next line. The fast motions leave a short trail. The ball flies over the lyrics, past their edges, and is the same in the preview.
 - **The motion.** As the song goes on to the next line, the lyrics glide up to it slowly, and the lines fade and blur to where their distance puts them, rather than jump. A new style or size centers the line sung again at once. While your system asks for [less motion](look-and-feel.md#reduced-motion), they jump.
@@ -168,7 +181,7 @@ The styles use the faces MixMusic brings, so they look the same on every compute
 
 Lyrics in another language can show their translation: turn on Translate above them, in the panel or on the now playing page. Each line then shows its translation under it, smaller, moving with it in synced lyrics.
 
-- **When the switch shows:** for lyrics in another language than the one they translate to, or when the lyrics themselves already carry an embedded translation (such as QQ Music, bilingual TTML or LRC, YouTube video descriptions and top comments, or an edit). That's your system's language by default; "Translate lyrics to", in [Settings › Playback](settings.md#playback) › Lyrics, chooses another, among 47.
+- **When the switch shows:** for lyrics in another language than the one they translate to, or when the lyrics themselves already carry an embedded translation (such as QQ Music, bilingual TTML or LRC, YouTube video descriptions and top comments, or an edit). That's your system's language by default; "Translate lyrics to", in [Settings › Playback](settings.md#playback) › Lyrics, chooses another, among 109: those of Google's translation that Unison translates to.
 - **Embedded translations:** when the lyrics carry an embedded translation into your target language, it shows at once without sending anything to Unison. Turning Translate off hides it for that track until MixMusic restarts.
 - **Placement:** while Translate is on (for Unison's translations or embedded ones), choose **under** (each translated line under the original), **above** (above the original), or **only** (in place of the original). The choice is remembered for every song.
 - **It's remembered** for the next song in the same language: turned on for Korean lyrics, it stays on for Korean lyrics.
@@ -226,10 +239,11 @@ These are romanized on your computer, and nothing of them is sent, each by the o
 | Lao | BGN/PCGN (1966), a syllable apart: ຫຼວງພະບາງ is "louang pha bang" |
 | Khmer | The UN's system of 1972, its vowels read by their consonants, a syllable apart: ភ្នំពេញ is "phnum pénh" |
 | Burmese | BGN/PCGN (1970), its sounds voiced as said, a syllable apart: မင်္ဂလာပါ is "min ga la ba" |
-| Tibetan | Extended Wylie |
+| Tibetan and Dzongkha | Extended Wylie |
 | Hebrew | The rules of the Academy of the Hebrew Language (2006) |
+| Yiddish | YIVO's rules |
 | Persian and Urdu | The plain form of ALA-LC's romanization |
-| Amharic | BGN/PCGN (1967), for its Ethiopic script |
+| Amharic and Tigrinya | BGN/PCGN (1967), for their Ethiopic script |
 
 - **The Latin letters of a line,** as the English in a K-pop song, stay as they are.
 - **Lyrics said to be in another language,** as English lyrics with lines in Hangul, are romanized as the language of their script.

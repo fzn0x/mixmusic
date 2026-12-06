@@ -229,6 +229,13 @@
 - **`lyrics`** finds synced lyrics on Better Lyrics, Unison and LRCLIB,
   reads TTML and LRC, and LRCLIB's Lyricsfile, the YAML whose words are
   timed (`readLyricsfile`), and translates and romanizes lyrics on Unison.
+  TTML's agents, declared in its head and named by each paragraph or its
+  division (`ttm:agent`), are the `Singers` of lyrics sung by more than one
+  and each line's `Singer` (`sungBy`: lyrics of one singer have none); its
+  background vocals, spans of the role `x-bg`, stay in the line's text, in
+  parentheses, and are its `Background` too, each a `Vocal` with its own
+  words, which `Line.Lead` takes out of the line and `Lyrics.Shifted`
+  moves with it.
   `FromText` reads lyrics kept as text, as a file's tags and a .lrc file
   hold them: LRC, its words timed by enhanced LRC's `<mm:ss.xx>` stamps
   (`parseLRC`, which `ParseLRC` reads without them), else TTML, else plain
@@ -317,7 +324,11 @@
   lines' kana are in romaji and their kanji stay as they are. Loaded, the
   dictionary takes some 89 MB of memory: it loads in about 0.4 s when
   lines need it, and goes 5 minutes after they last did. The windows make
-  each track's romaji once, with its lyrics. Its tests read the
+  each track's romaji once, with its lyrics. `Romanizer.Words` and
+  `KanaWords` write the romaji of each timed word too (`RomanizeWords`):
+  the pieces of a line, its dictionary's words, or a kana at a time, mark
+  where their romaji ends (`mark`), and a word that is part of one takes
+  its share of the romaji by its letters (`outAt`). Its tests read the
   dictionary from the Go module cache, where
   `go mod download github.com/ikawaha/kagome-dict/ipa@v1.2.6` puts it.
 - **`internal/romanize`** writes lyrics in the other scripts in Latin

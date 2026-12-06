@@ -49,3 +49,29 @@ func TestTokenAndSession(t *testing.T) {
 		t.Errorf("session = %+v", s)
 	}
 }
+
+// TestKeyProblem tells a wrong API key and a wrong shared secret apart, as
+// asking for a token shows them before the browser opens.
+func TestKeyProblem(t *testing.T) {
+	for _, c := range []struct {
+		body string
+		want KeyFault
+	}{
+		{`{"error": 10, "message": "Invalid API key - You must be granted a valid key by last.fm"}`, BadKey},
+		{`{"error": 26, "message": "Suspended API key - Access for your account has been suspended, please contact Last.fm"}`, BadKey},
+		{`{"error": 13, "message": "Invalid method signature supplied"}`, BadSecret},
+		{`{"error": 29, "message": "Rate limit exceeded"}`, None},
+	} {
+		srv := testServer(t, func(url.Values) (int, string) { return http.StatusForbidden, c.body })
+		_, err := srv.Token(context.Background())
+		if err == nil {
+			t.Fatalf("%s: no error", c.body)
+		}
+		if got := KeyProblem(err); got != c.want {
+			t.Errorf("%s: KeyProblem = %d, want %d", c.body, got, c.want)
+		}
+	}
+	if got := KeyProblem(errors.New("offline")); got != None {
+		t.Errorf("a plain error: %d", got)
+	}
+}

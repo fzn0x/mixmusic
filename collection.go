@@ -613,7 +613,7 @@ func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string
 			if m.Item(locales.LibraryAddToQueue()).Chosen() {
 				s.addToQueue(tracks, locales.LibraryAddedToQueue(title), locales.QueueButtonPlaying(title))
 			}
-			if source != media.SourceFile && m.Item(locales.LibraryStartRadio()).Chosen() {
+			if !media.Owned(source) && m.Item(locales.LibraryStartRadio()).Chosen() {
 				s.startRadio(tracks[0])
 			}
 			if m.Item(locales.CollectionSaveAsMix()).Chosen() {
@@ -626,7 +626,7 @@ func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string
 					s.notes = append(s.notes, notice(locales.LibraryCreated(p.Title)))
 				})
 			}
-			if s.accounts().YouTube.SignedIn && source != media.SourceFile && m.Item(locales.CollectionSaveAsYouTube()).Chosen() {
+			if s.accounts().YouTube.SignedIn && !media.Owned(source) && m.Item(locales.CollectionSaveAsYouTube()).Chosen() {
 				s.promptName(locales.LibraryNewYouTubePlaylist(), locales.RailName(), title, locales.RailCreate(), func(name string) {
 					s.createYouTubePlaylist(name, tracks, func(p media.Playlist) { s.navigate(playlistPath(p.ID)) })
 				})
@@ -712,7 +712,7 @@ func (s *shell) artistPage(c *ui.Context, id string) {
 				if s.pinned(a.ID) || s.followsArtist(a) {
 					s.pinItem(m, artistMark(a))
 				}
-				if len(a.TopTracks) > 0 && a.Source != media.SourceFile && m.Item(locales.LibraryStartRadio()).Chosen() {
+				if len(a.TopTracks) > 0 && !media.Owned(a.Source) && m.Item(locales.LibraryStartRadio()).Chosen() {
 					s.startRadio(a.TopTracks[0])
 				}
 				if a.URL != "" && m.Item(locales.LibraryOpenOn(sourceName(a.Source))).Chosen() {
@@ -726,9 +726,10 @@ func (s *shell) artistPage(c *ui.Context, id string) {
 		}
 		s.artistPlay(&h, a)
 		// Signed out of the artist's service, they're followed in MixMusic.
-		// An artist of the music on this computer has no releases to follow.
+		// An artist of the user's own music, on this computer or their
+		// server, has no releases to follow.
 		following := s.followsArtist(a)
-		if a.Source != media.SourceFile {
+		if !media.Owned(a.Source) {
 			h.keep, h.keepLabel, h.keptLabel, h.keeping = &following, locales.CollectionFollow(), locales.CollectionFollowing(), s.keeping[key]
 			h.onKeep = func(on bool) { s.followArtist(a, on) }
 		}

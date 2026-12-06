@@ -339,7 +339,7 @@ func (s *shell) albumTileWith(c *ui.Context, key string, a media.Album, more fun
 		if m.Item(locales.PlayerPlay()).Chosen() {
 			s.playAlbum(a.ID)
 		}
-		if a.Source != media.SourceLocal && a.Source != media.SourceFile && m.Item(locales.TilesDownload()).Chosen() {
+		if a.Source != media.SourceLocal && !media.Owned(a.Source) && m.Item(locales.TilesDownload()).Chosen() {
 			s.downloadAlbum(a.ID)
 		}
 		s.editAlbumItem(m, a)

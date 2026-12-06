@@ -684,7 +684,7 @@ func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
 		}
 		s.roomSongItem(m, t)
 	}
-	if !t.IsEpisode() && t.Source != media.SourceFile && m.Item(locales.PanelStartRadio()).Chosen() {
+	if !t.IsEpisode() && !media.Owned(t.Source) && m.Item(locales.PanelStartRadio()).Chosen() {
 		s.startRadio(t)
 	}
 	m.Separator()
@@ -770,7 +770,7 @@ func (s *shell) copyLinkItem(m *ui.Menu, rawURL string) {
 
 // startRadio plays track, then tracks like it.
 func (s *shell) startRadio(t media.Track) {
-	if t.Source == media.SourceFile {
+	if media.Owned(t.Source) {
 		s.notes = append(s.notes, notice(locales.PanelRadioSources()))
 		return
 	}

@@ -24,11 +24,13 @@ var librarySections = []librarySection{
 	{"liked", locales.LibraryLiked}, {"mixes", locales.LibraryMixes}, {"tags", locales.LibraryTagsTab}, {"podcasts", locales.LibraryPodcasts}, {"artists", locales.LibraryArtists}, {"downloads", locales.RailDownloads},
 	{"computer", onThisDevice}, {"history", locales.LibraryHistory}, {"identified", locales.LibraryIdentified},
 	{"disliked", locales.LibraryDisliked}, {"spotify", func() string { return "Spotify" }}, {"youtube", func() string { return "YouTube Music" }},
+	{"server", locales.MusicServer},
 }
 
 // libraryPage shows liked songs, the user's mixes, what they tagged once
 // they made a tag, the history, the songs they dislike once there are
-// any, and the libraries of the services the user signed in to, in the
+// any, and the libraries of the services and the music server the user
+// signed in to (librarysources.go), in the
 // tabs' order the user chose, without those they hid but the one a link
 // opened (librarytabs.go): the page of route r, of the tab its tab names.
 // The header and its tabs stay as the tabs change (sectionView).
@@ -40,7 +42,8 @@ func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
 	identified := s.a.Identified()
 	applies := func(id string) bool {
 		return (id != "spotify" || accounts.Spotify.SignedIn) && (id != "youtube" || accounts.YouTube.SignedIn) &&
-			(id != "disliked" || len(disliked) > 0) && (id != "tags" || len(tags) > 0) && (id != "identified" || len(identified) > 0)
+			(id != "server" || accounts.Server.SignedIn) && (id != "disliked" || len(disliked) > 0) && (id != "tags" || len(tags) > 0) &&
+			(id != "identified" || len(identified) > 0)
 	}
 	if s.tabs.editing {
 		s.pageScroll(c, func() {
@@ -122,6 +125,8 @@ func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
 				s.spotifyLibrary(c)
 			case "youtube":
 				s.youtubeLibrary(c)
+			case "server":
+				s.serverLibrary(c)
 			}
 		})
 	})
@@ -325,8 +330,13 @@ func (s *shell) serviceLibrary(c *ui.Context, key string,
 		s.moreComing(c, key+"-albums")
 	}
 	artistList = pinnedFirst(s, artistList, func(a media.Artist) string { return a.ID }, false)
+	// A music server lists all its artists, not those the user follows.
+	artistsTitle := locales.LibraryArtistsFollowed()
+	if media.Owned(source) {
+		artistsTitle = locales.LibraryArtists()
+	}
 	if len(artistList) > 0 {
-		s.shelf(c, key+"-artists", locales.LibraryArtistsFollowed(), func() {
+		s.shelf(c, key+"-artists", artistsTitle, func() {
 			s.nearShelfTiles(c, key+"-artists", len(artistList), func(i int) {
 				s.artistTile(c, key+"-artist-"+count(i), artistList[i])
 			})

@@ -222,24 +222,40 @@ func trackFacts(t media.Track, info app.TrackInfo) []infoRow {
 	}
 	f, ok := formatOf(info)
 	st := info.Stream
+	sv := info.Server
+	found := sv != nil && sv.Found
 	switch {
 	case ok:
 		rows = append(rows, infoRow{locales.TrackInfoFormat(), formatName(f.Codec, f.Container), false})
 	case st != nil:
 		rows = append(rows, infoRow{locales.TrackInfoFormat(), formatName(st.Codec, st.Container), false})
+	case found && info.File == nil && sv.Format != "":
+		rows = append(rows, infoRow{locales.TrackInfoFormat(), strings.ToUpper(sv.Format), false})
 	case info.File == nil && t.Source == media.SourceSpotify && info.Recording == nil:
 		rows = append(rows, infoRow{locales.TrackInfoFormat(), locales.TrackInfoFormatSpotify(), false})
 	case info.File == nil:
 		rows = append(rows, infoRow{locales.TrackInfoFormat(), locales.TrackInfoFormatStream(), false})
+	}
+	if found {
+		quality := locales.TrackInfoServerOriginal(sv.Name)
+		if !sv.Original {
+			quality = locales.TrackInfoServerTranscode(sv.Bitrate)
+		}
+		rows = append(rows, infoRow{locales.PlaybackQuality(), quality, false})
 	}
 	switch file := info.File; {
 	case st != nil && st.Bitrate > 0:
 		rows = append(rows, infoRow{locales.TrackInfoBitrate(), locales.TrackInfoBitrateValue(int(st.Bitrate + 0.5)), false})
 	case file != nil && file.Bitrate() > 0:
 		rows = append(rows, infoRow{locales.TrackInfoBitrate(), locales.TrackInfoBitrateAverage(int(file.Bitrate() + 0.5)), false})
+	case found && sv.Original && sv.Bitrate > 0:
+		rows = append(rows, infoRow{locales.TrackInfoBitrate(), locales.TrackInfoBitrateValue(sv.Bitrate), false})
 	}
-	if ok && f.SampleRate > 0 {
+	switch {
+	case ok && f.SampleRate > 0:
 		rows = append(rows, infoRow{locales.TrackInfoSampleRate(), kilohertz(f.SampleRate), false})
+	case found && sv.Original && sv.SampleRate > 0:
+		rows = append(rows, infoRow{locales.TrackInfoSampleRate(), kilohertz(sv.SampleRate), false})
 	}
 	if ok && f.BitDepth > 0 {
 		depth := locales.TrackInfoBitDepth(f.BitDepth)
@@ -286,10 +302,13 @@ func formatOf(info app.TrackInfo) (audio.Format, bool) {
 }
 
 // sourceLine tells where t comes from: its service, and whether it plays
-// from its download, or this computer.
+// from its download, or this computer, or the user's music server.
 func sourceLine(t media.Track, info app.TrackInfo) string {
 	if t.Source == media.SourceFile {
 		return locales.TrackInfoFileSource()
+	}
+	if sv := info.Server; sv != nil {
+		return locales.ServerSettingsAt(sv.Name, sv.Host)
 	}
 	line := sourceName(t.Source)
 	if f := info.File; f != nil && f.Kind == app.FileDownload {

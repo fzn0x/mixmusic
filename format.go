@@ -120,6 +120,8 @@ func sourceName(s media.Source) string {
 		return "YouTube Music"
 	case media.SourceFile:
 		return locales.FormatThisComputer()
+	case media.SourceServer:
+		return locales.MusicServer()
 	}
 	return "MixMusic"
 }

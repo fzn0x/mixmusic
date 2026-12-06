@@ -69,6 +69,8 @@ func serviceName(s media.Source) string {
 		return "Spotify"
 	case media.SourceFile:
 		return "this computer"
+	case media.SourceServer:
+		return "the user's music server"
 	case media.SourceLocal:
 		return "MixMusic"
 	}

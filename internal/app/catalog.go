@@ -14,6 +14,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/match"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/sources"
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/locales"
@@ -181,6 +182,9 @@ func (c *Catalog) Album(ctx context.Context, id string) (media.Album, error) {
 		}
 		return media.Album{}, errors.New(locales.LocalAlbumGone())
 	}
+	if apiSource(source) {
+		return fromSource(c.a, source, func(s sources.Source) (media.Album, error) { return s.Album(ctx, native) })
+	}
 	return media.Album{}, fmt.Errorf("no album %s", id)
 }
 
@@ -204,6 +208,9 @@ func (c *Catalog) Artist(ctx context.Context, id string) (media.Artist, error) {
 			return a, nil
 		}
 		return media.Artist{}, errors.New(locales.LocalArtistGone())
+	}
+	if apiSource(source) {
+		return fromSource(c.a, source, func(s sources.Source) (media.Artist, error) { return s.Artist(ctx, native) })
 	}
 	return media.Artist{}, fmt.Errorf("no artist %s", id)
 }
@@ -246,6 +253,9 @@ func (a *App) playlist(ctx context.Context, id string) (media.Playlist, error) {
 		return p, err
 	case media.SourceLocal:
 		return a.library.Playlist(native)
+	}
+	if apiSource(source) {
+		return fromSource(a, source, func(s sources.Source) (media.Playlist, error) { return s.Playlist(ctx, native) })
 	}
 	return media.Playlist{}, fmt.Errorf("no playlist %s", id)
 }

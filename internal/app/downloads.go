@@ -184,6 +184,9 @@ func (a *App) playsOffline(t media.Track) bool {
 	if t.Source == media.SourceFile {
 		return true // from its file
 	}
+	if apiSource(t.Source) {
+		return a.sourcedOffline(t)
+	}
 	if _, ok := a.downloads.Lookup(t.ID); ok {
 		return true
 	}

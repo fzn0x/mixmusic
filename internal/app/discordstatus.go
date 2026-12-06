@@ -84,7 +84,9 @@ func DiscordActivity(d settings.Desktop, np NowPlaying, now time.Time) *discord.
 			a.End = a.Start.Add(time.Duration(float64(durationMs) * float64(time.Millisecond) / np.speed()))
 		}
 	}
-	if d.DiscordCover {
+	// The covers of the user's music server ask for its sign-in, and
+	// their address would tell Discord's users where it is.
+	if d.DiscordCover && discordSource(t) != media.SourceServer {
 		a.LargeImage = largeArtwork(t.Artwork)
 		if t.Album != nil {
 			a.LargeText = t.Album.Name

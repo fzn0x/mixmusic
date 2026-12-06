@@ -41,8 +41,7 @@ var prefixes = map[Source]string{
 
 // Owned reports whether items of source are the user's own music, kept on
 // their computer or on their own server, rather than in a service's
-// catalog: MixMusic starts no radio of them, downloads none, and hands none
-// to the people it listens with, who couldn't play them.
+// catalog: MixMusic asks no service of them, as for a radio.
 func Owned(source Source) bool { return source == SourceFile || source == SourceServer }
 
 // ErrBadID is returned for IDs that name no source.

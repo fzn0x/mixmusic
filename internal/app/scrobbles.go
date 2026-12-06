@@ -32,12 +32,14 @@ type scrobbling struct {
 }
 
 // scrobble feeds what plays to the scrobbler of each scrobbling service
-// that is connected and on, which sends what it has to beside the app.
+// that is connected and on, which sends what it has to beside the app, and
+// to the user's music server, which hears of its own tracks with or
+// without them.
 func (a *App) scrobble(np NowPlaying) {
 	a.mu.Lock()
-	lf, lb, fm := a.lastfm, a.listenbrainz.conn, a.librefm.conn
+	lf, lb, fm, sv := a.lastfm, a.listenbrainz.conn, a.librefm.conn, a.server.conn
 	a.mu.Unlock()
-	if lf == nil && lb == nil && fm == nil {
+	if lf == nil && lb == nil && fm == nil && sv == nil {
 		return
 	}
 	s := a.settings.Get()
@@ -50,6 +52,9 @@ func (a *App) scrobble(np NowPlaying) {
 	}
 	if fm != nil && s.LibrefmScrobbling {
 		a.feed(&fm.scrobbling, np, id, t)
+	}
+	if sv != nil {
+		a.feed(&sv.scrobbling, np, id, t)
 	}
 }
 
@@ -237,8 +242,11 @@ func (a *App) userAgent() string {
 // stopScrobbling stops the scrobblers' sends, as the app closes.
 func (a *App) stopScrobbling() {
 	a.mu.Lock()
-	lf, lb, fm := a.lastfm, a.listenbrainz.conn, a.librefm.conn
+	lf, lb, fm, sv := a.lastfm, a.listenbrainz.conn, a.librefm.conn, a.server.conn
 	a.mu.Unlock()
+	if sv != nil {
+		sv.sends.stop()
+	}
 	if lf != nil {
 		lf.sends.stop()
 	}

@@ -100,8 +100,8 @@ app holds it alone, **Another app is using the microphone**.
 
 A Bluetooth headset may switch to its call mode while an app records from
 its microphone, at a lower sound quality, until the take ends: the sheet
-says so under **Microphone**. A computer's own microphone, or another
-one, keeps your headset as it was.
+says so under **Microphone**. With another microphone as the system's
+default input, as the computer's own, the headset stays as it was.
 
 ## The song's card
 

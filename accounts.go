@@ -17,8 +17,9 @@ import (
 
 func init() { addSettings("accounts", 10, (*shell).accountSettings) }
 
-// accountSettings sign in and out of Spotify, YouTube Music and Last.fm:
-// of the music services shown (services.go).
+// accountSettings sign in and out of Spotify, YouTube Music, the user's
+// music server (settings_server.go) and Last.fm: of the music services
+// shown (services.go).
 func (s *shell) accountSettings(c *ui.Context) {
 	st := s.accounts()
 	if s.set.SpotifyOn {
@@ -27,6 +28,7 @@ func (s *shell) accountSettings(c *ui.Context) {
 	if s.set.YouTubeMusicOn {
 		s.youtubeAccount(c, st.YouTube)
 	}
+	s.serverAccount(c, st.Server)
 	s.lastfmAccount(c, st.Lastfm)
 }
 

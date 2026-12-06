@@ -111,6 +111,10 @@ type Playback struct {
 	// an album's clip once a source of them is chosen (#569). It is off
 	// at first, as MusicVideos is.
 	MovingCovers bool `json:"movingCovers"`
+	// SongClips lets the plugins that give songs' own clips, as Spotify's
+	// Canvas, loop them in place of the cover while MovingCovers is on
+	// (#635). It is on at first: enabling such a plugin asks already.
+	SongClips bool `json:"songClips"`
 	// SleepTimer is how the sleep timer stops the music, and when it
 	// starts by itself (#594).
 	SleepTimer SleepTimer `json:"sleepTimer"`
@@ -134,6 +138,7 @@ func defaultPlayback() Playback {
 	p.SongSpeed = 1
 	p.PodcastSpeed = 1
 	p.SkipDisliked = true
+	p.SongClips = true
 	p.SkipParts = defaultSkipParts()
 	p.SleepTimer = defaultSleepTimer()
 	p.Equalizer = defaultEqualizer()

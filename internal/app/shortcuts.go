@@ -43,9 +43,9 @@ var GlobalCommands = []GlobalCommand{
 	{"player.dislike", "Dislike what plays"},
 	{"player.sleepLast", "Sleep timer: last length"},
 	{"player.sleepCancel", "Sleep timer: cancel"},
+	{"app.show", "Show MixMusic"},
 	{"view.floatingLyrics", "Show or hide floating lyrics"},
 	{"view.floatingLyricsLock", "Lock or unlock floating lyrics"},
-	{"app.show", "Show MixMusic"},
 }
 
 // globalVolumeStep is how much a press of Volume up or Volume down turns
@@ -285,14 +285,14 @@ func (a *App) globalCommand(id string) {
 		if p := a.goPlayer.Load(); p != nil {
 			p.CancelSleep(false)
 		}
-	case "view.floatingLyrics":
-		a.toggleFloatingLyrics()
-	case "view.floatingLyricsLock":
-		a.toggleFloatingLock()
 	case "app.show":
 		// At once, in the press's callback: on Wayland the window shown
 		// then takes the focus with the press's activation token.
 		a.showMain()
+	case "view.floatingLyrics":
+		a.toggleFloatingLyrics()
+	case "view.floatingLyricsLock":
+		a.toggleFloatingLock()
 	}
 }
 

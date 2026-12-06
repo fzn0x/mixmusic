@@ -54,12 +54,12 @@ func globalCommandTitle(gc app.GlobalCommand) string {
 		return locales.CmdSleepLast()
 	case "player.sleepCancel":
 		return locales.CmdSleepCancel()
+	case "app.show":
+		return locales.GlobalKeysShowApp()
 	case "view.floatingLyrics":
 		return locales.CmdViewFloatingLyrics()
 	case "view.floatingLyricsLock":
 		return locales.CmdViewFloatingLyricsLock()
-	case "app.show":
-		return locales.GlobalKeysShowApp()
 	}
 	return gc.Title
 }

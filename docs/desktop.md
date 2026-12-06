@@ -193,12 +193,12 @@ it's drawn.
 MixMusic puts an icon in the tray (the menu bar on macOS). Its menu has
 **Play / Pause**, **Next**, **Previous**, the
 [**Sleep timer**](playing-music.md#a-sleep-timer)'s lengths and ends,
-**Show MixMusic**, **Mini player**, [**Floating lyrics** and **Lock
-floating lyrics**](#floating-lyrics), checked while they show and while
-they're locked (on Linux, **Show or hide floating lyrics** and **Lock or
-unlock floating lyrics**), and the item that quits MixMusic. On
+**Show MixMusic**, **Mini player**, and the item that quits MixMusic. On
 Windows and macOS, a click on the icon shows the main window and a right
-click opens the menu; on Linux, a click opens the menu.
+click opens the menu; on Linux, a click opens the menu. It also has
+[**Floating lyrics** and **Lock floating lyrics**](#floating-lyrics),
+checked while they show and while they're locked (on Linux, **Show or hide
+floating lyrics** and **Lock or unlock floating lyrics**).
 
 ![The tray icon's menu on Windows: Play / Pause, Next and Previous, then Show MixMusic and Mini player, then Exit](shots/tray-menu.webp)
 
@@ -292,9 +292,9 @@ the **From any app** group at the top of
 - Like what plays and Dislike what plays
 - [Sleep timer](playing-music.md#a-sleep-timer): last length, and Sleep
   timer: cancel
+- Show MixMusic
 - [Show or hide floating lyrics](#floating-lyrics), and Lock or unlock
   floating lyrics
-- Show MixMusic
 
 ![Settings › Shortcuts: the From any app group at the top, "These keys control MixMusic whichever window is in front", with Play or pause, Next track, Previous track and Volume up, each with none and a Set button](shots/shortcuts.webp)
 

@@ -25,7 +25,7 @@ type table struct {
 type field struct {
 	slot  int
 	bytes []byte
-	ref   any // string, []string or *table
+	ref   any // string, []string, *table or []*table
 }
 
 func (t *table) put(slot int, b []byte) *table {
@@ -59,6 +59,12 @@ func (t *table) strs(slot int, s []string) *table {
 
 func (t *table) table(slot int, c *table) *table {
 	t.fields = append(t.fields, field{slot: slot, ref: c})
+	return t
+}
+
+// tables writes a vector of tables.
+func (t *table) tables(slot int, cs []*table) *table {
+	t.fields = append(t.fields, field{slot: slot, ref: cs})
 	return t
 }
 
@@ -163,6 +169,17 @@ func (w *flatWriter) ref(v any) int {
 		return at
 	case *table:
 		return w.table(v)
+	case []*table:
+		w.align(4)
+		at := len(w.buf)
+		w.u32(uint32(len(v)))
+		w.buf = append(w.buf, make([]byte, 4*len(v))...)
+		for i, c := range v {
+			elem := at + 4 + 4*i
+			target := w.table(c)
+			binary.LittleEndian.PutUint32(w.buf[elem:], uint32(target-elem))
+		}
+		return at
 	}
 	panic("fcast: a field of no kind")
 }

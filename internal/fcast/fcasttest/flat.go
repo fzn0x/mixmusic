@@ -126,6 +126,28 @@ func (t ftable) table(slot int) (ftable, bool, error) {
 	return c, err == nil, err
 }
 
+// tables reads a vector of tables.
+func (t ftable) tables(slot int) ([]ftable, error) {
+	to, ok, err := t.ref(slot)
+	if !ok || err != nil {
+		return nil, err
+	}
+	n := u32(t.buf, to)
+	if !inside(t.buf, to+4, 4*n) {
+		return nil, fmt.Errorf("%w: a vector of %d at %d", errFlat, n, to)
+	}
+	out := make([]ftable, n)
+	for i := range out {
+		el := to + 4 + 4*i
+		c, err := readTable(t.buf, el+u32(t.buf, el))
+		if err != nil {
+			return nil, err
+		}
+		out[i] = c
+	}
+	return out, nil
+}
+
 // union reads a union's type and value.
 func (t ftable) union(slot int) (int, ftable, error) {
 	typ, err := t.u8(slot)

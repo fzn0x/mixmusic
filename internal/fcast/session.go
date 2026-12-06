@@ -71,7 +71,7 @@ type SessionOptions struct {
 // media is what a load asks the receiver to play.
 type media struct {
 	container, url              string
-	start                       time.Duration
+	start, duration             time.Duration
 	speed                       float64
 	title, image, artist, album string
 }
@@ -99,10 +99,21 @@ type Session struct {
 	loaded chan error
 	uri    string
 	// holding is set while media loaded to wait paused waits for Play,
-	// which loads it from start.
-	holding  bool
-	pending  media
-	start    time.Duration
+	// which loads it from start: pending, as a queue when queued.
+	holding bool
+	pending []media
+	start   time.Duration
+	// queued is set while the media loaded is a queue's, whose items the
+	// session numbers in their order, queue, the one at cur playing;
+	// medias are their media, by number, and lastID the last number
+	// given; broken is set once the receiver turned a change of the queue
+	// down (queue.go).
+	queued   bool
+	queue    []int
+	cur      int
+	medias   map[int]media
+	lastID   int
+	broken   bool
 	played   bool
 	idle     bool
 	state    cast.PlayerState
@@ -321,8 +332,8 @@ func (s *Session) writeJSON(op byte, v any) error {
 
 // mediaOf is m as a load asks for it.
 func mediaOf(m cast.Media, rate float64) media {
-	return media{container: m.ContentType, url: m.URL, start: m.Start, speed: rate, title: m.Title, image: m.Image,
-		artist: m.Artist, album: m.Album}
+	return media{container: m.ContentType, url: m.URL, start: m.Start, duration: m.Duration, speed: rate, title: m.Title,
+		image: m.Image, artist: m.Artist, album: m.Album}
 }
 
 // sendLoad asks the receiver to play m.
@@ -349,31 +360,53 @@ func (s *Session) sendLoad(m media) error {
 // plays, or, for m not to play at once, as it waits for Play.
 func (s *Session) Load(ctx context.Context, m cast.Media) (cast.MediaStatus, error) {
 	s.mu.Lock()
+	s.queued, s.queue, s.medias = false, nil, nil
+	s.mu.Unlock()
+	return s.load(ctx, []cast.Media{m})
+}
+
+// load loads ms: the first alone, or all as a queue, as the session is.
+func (s *Session) load(ctx context.Context, ms []cast.Media) (cast.MediaStatus, error) {
+	m := ms[0]
+	s.mu.Lock()
 	s.media++
 	s.uri, s.holding, s.played, s.idle = m.URL, false, false, false
 	s.pos, s.posAt, s.duration, s.state = m.Start, time.Now(), m.Duration, cast.Buffering
+	mms := make([]media, len(ms))
+	for i, m := range ms {
+		mms[i] = mediaOf(m, s.rate)
+		if i > 0 {
+			mms[i].speed = 0 // the receiver's own, as it goes on to it
+		}
+	}
 	if !m.Autoplay {
-		s.holding, s.pending, s.start, s.state = true, mediaOf(m, s.rate), m.Start, cast.Paused
+		s.holding, s.pending, s.start, s.state = true, mms, m.Start, cast.Paused
 		st := s.statusLocked()
 		s.mu.Unlock()
 		return st, nil
 	}
-	mm := mediaOf(m, s.rate)
 	s.mu.Unlock()
-	return s.begin(ctx, mm)
+	return s.begin(ctx, mms)
 }
 
-// begin loads m on the receiver and waits until it plays.
-func (s *Session) begin(ctx context.Context, m media) (cast.MediaStatus, error) {
+// begin loads ms on the receiver, the first alone or all as a queue, and
+// waits until it plays.
+func (s *Session) begin(ctx context.Context, ms []media) (cast.MediaStatus, error) {
 	ch := make(chan error, 1)
 	s.mu.Lock()
 	s.loaded, s.holding = ch, false
-	s.pos, s.posAt = m.start, time.Now()
+	s.pos, s.posAt = ms[0].start, time.Now()
+	queued := s.queued
 	s.mu.Unlock()
-	if err := s.sendLoad(m); err != nil {
+	var err error
+	if queued {
+		err = s.write(opFlatbuf, v4LoadQueue(ms))
+	} else {
+		err = s.sendLoad(ms[0])
+	}
+	if err != nil {
 		return cast.MediaStatus{}, err
 	}
-	var err error
 	select {
 	case err = <-ch:
 	case <-ctx.Done():
@@ -396,11 +429,13 @@ func (s *Session) begin(ctx context.Context, m media) (cast.MediaStatus, error) 
 // was asked to start.
 func (s *Session) Play(ctx context.Context) error {
 	s.mu.Lock()
-	holding, m := s.holding, s.pending
-	m.start, m.speed = s.start, s.rate
+	holding, ms := s.holding, slices.Clone(s.pending)
+	if holding {
+		ms[0].start, ms[0].speed = s.start, s.rate
+	}
 	s.mu.Unlock()
 	if holding {
-		_, err := s.begin(ctx, m)
+		_, err := s.begin(ctx, ms)
 		if err != nil {
 			s.tell(cast.Idle, cast.Failed)
 		}
@@ -642,7 +677,12 @@ func (s *Session) onV4(m v4Message) {
 		s.loadTold(m.url)
 	case msgStopPlayback:
 		s.stopped(false)
+	case msgQueueItemSelected:
+		s.selected(m.index)
 	case msgError:
+		if s.queueRefused(m.errorKind) {
+			return
+		}
 		s.failed(fmt.Sprintf("error %d", m.errorKind), m.errorKind == errorUnsupportedFormat || m.errorKind == errorResourceNotFound)
 	}
 }
@@ -859,8 +899,12 @@ func (s *Session) statusLocked() cast.MediaStatus {
 	if rate <= 0 {
 		rate = 1
 	}
-	return cast.MediaStatus{Session: s.media, State: s.state, Position: s.pos, Rate: rate, At: s.posAt,
+	st := cast.MediaStatus{Session: s.media, State: s.state, Position: s.pos, Rate: rate, At: s.posAt,
 		Duration: s.duration, ContentID: s.uri}
+	if s.queued && s.cur < len(s.queue) {
+		st.Item = s.queue[s.cur]
+	}
+	return st
 }
 
 // tell tells OnMedia the media is in state, for reason.

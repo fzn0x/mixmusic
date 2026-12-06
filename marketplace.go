@@ -18,10 +18,12 @@ func marketTabLabels() []string {
 
 var marketTabs = []string{"themes", "plugins"}
 
-// marketplacePage shows the themes and plugins of the community registry.
-func (s *shell) marketplacePage(c *ui.Context, tab string) {
+// marketplacePage shows the themes and plugins of the community registry:
+// the page of route r, of the tab its tab names. The header, its tabs and
+// the line under them stay as the tabs change (sectionView).
+func (s *shell) marketplacePage(c *ui.Context, r *ui.Route) {
 	k := &s.lk
-	selected := max(slices.Index(marketTabs, tab), 0)
+	selected := max(slices.Index(marketTabs, r.Param("tab")), 0)
 	// A refresh asks the registry itself, past the answer the app keeps
 	// for ten minutes.
 	fresh := s.refreshingKey("registry")
@@ -36,35 +38,33 @@ func (s *shell) marketplacePage(c *ui.Context, tab string) {
 		if selected != before {
 			s.router.Replace("/marketplace/" + marketTabs[selected])
 		}
-		kind := addons.KindTheme
-		if selected == 1 {
-			kind = addons.KindPlugin
-		}
 		ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 24).Children(func() {
 			inlineMessage(c, locales.MarketplaceCommunity(mark(0, locales.MarketplaceShareYours())), func(text string) {
 				s.linkOf(c, text, "https://github.com/fzn0x/mixmusic/blob/main/community/README.md")
 			})
 		})
-		switch {
-		case !reg.done:
-			s.loading(c)
-			return
-		case reg.err != nil:
-			s.problem(c, reg.err, func() { s.forget("registry") })
-			return
-		}
-		entries := reg.value.Themes
-		if kind == addons.KindPlugin {
-			entries = reg.value.Plugins
-		}
-		if len(entries) == 0 {
-			s.emptyLine(c, locales.MarketplaceNothingHere())
-			return
-		}
-		ui.Row(c).Wrap().Gap(10).AlignItems(ui.Start).Children(func() {
-			for _, e := range entries {
-				s.marketCard(c, kind, e, reg.value.BaseURL)
+		s.sectionView(c, r, func(tab string) {
+			switch {
+			case !reg.done:
+				s.loading(c)
+				return
+			case reg.err != nil:
+				s.problem(c, reg.err, func() { s.forget("registry") })
+				return
 			}
+			kind, entries := addons.KindTheme, reg.value.Themes
+			if marketTabs[max(slices.Index(marketTabs, tab), 0)] == "plugins" {
+				kind, entries = addons.KindPlugin, reg.value.Plugins
+			}
+			if len(entries) == 0 {
+				s.emptyLine(c, locales.MarketplaceNothingHere())
+				return
+			}
+			ui.Row(c).Wrap().Gap(10).AlignItems(ui.Start).Children(func() {
+				for _, e := range entries {
+					s.marketCard(c, kind, e, reg.value.BaseURL)
+				}
+			})
 		})
 	})
 	if s.confirm(c, "install-plugin", &s.confirmingPlugin, locales.MarketplaceInstallTitle(s.pluginToInstall.Name),

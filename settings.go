@@ -46,9 +46,12 @@ func settingsTabName(tab string) string {
 	return tab
 }
 
-// settingsPage shows the settings, by section, or, searched for q, what
-// every section holds of it.
-func (s *shell) settingsPage(c *ui.Context, tab, q string) {
+// settingsPage shows the settings, by section, or, searched for the
+// location's q, what every section holds of it: the page of route r, of
+// the section its tab names. The header, its pivots and the search box
+// stay as the sections change (sectionView).
+func (s *shell) settingsPage(c *ui.Context, r *ui.Route) {
+	tab, q := r.Param("tab"), r.Query("q")
 	f := &s.find
 	// The page the router shows takes the search its location holds, as a
 	// link, Back or the palette set it. The one it leaves, which shows
@@ -78,23 +81,26 @@ func (s *shell) settingsPage(c *ui.Context, tab, q string) {
 			s.router.Replace(settingsPath(tabs[pick], ""))
 		}
 		s.findBox(c, tab, q, current)
-		ui.Column(c).MaxWidth(880).Children(func() {
-			s.settingsFileProblem(c)
-			if !f.on() {
-				s.settingsOf(c, tabs[selected])
-				if current {
-					f.reveal = "" // a group the section doesn't show
+		s.sectionView(c, r, func(tab string) {
+			selected := max(slices.Index(tabs, tab), 0)
+			ui.Column(c).MaxWidth(880).Children(func() {
+				s.settingsFileProblem(c)
+				if !f.on() {
+					s.settingsOf(c, tabs[selected])
+					if current {
+						f.reveal = "" // a group the section doesn't show
+					}
+					return
 				}
-				return
-			}
-			for _, t := range tabs {
-				f.section = t
-				s.settingsOf(c, t)
-			}
-			f.section = ""
-			if f.found == 0 {
-				s.emptyLine(c, locales.SettingsNoMatch(strings.TrimSpace(q)))
-			}
+				for _, t := range tabs {
+					f.section = t
+					s.settingsOf(c, t)
+				}
+				f.section = ""
+				if f.found == 0 {
+					s.emptyLine(c, locales.SettingsNoMatch(strings.TrimSpace(q)))
+				}
+			})
 		})
 		if current {
 			s.findTell(c)

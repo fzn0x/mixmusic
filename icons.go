@@ -24,6 +24,7 @@ var iconPaths = map[string]string{
 	"queueAdd":     "M3.5 6h11M3.5 11h11M3.5 16h7M17.5 13v8M13.5 17h8",
 	"queueNext":    "M3.5 3.5v6l5-3zM11.5 6.5h9M3.5 12h17M3.5 17.5h17",
 	"lyrics":       "M4.5 5h15v10.5H11l-4.5 4v-4h-2zM8 9h8M8 12h5",
+	"floating":     "M3.5 4.5h17v7h-17zM7 8h10M6 15.5h12M8 19.5h8",
 	"details":      "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17ZM12 11v5.5M12 7.5h.01",
 	"volume":       "M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11",
 	"volumeMute":   "M4 9.5h3.5L12 5.5v13l-4.5-4H4zM16 9.5l5 5M21 9.5l-5 5",

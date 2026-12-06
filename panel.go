@@ -233,6 +233,8 @@ func (s *shell) lyricsPanel(c *ui.Context) {
 			if s.iconButton(c, "lyrics-stage", "expand", locales.LyricsFullScreen(), false, 16).Clicked() {
 				s.toggleStage()
 			}
+			// The floating lyrics, shown or hidden (floatinglyrics.go).
+			s.floatingLyricsButton(c)
 			// Find in the lyrics, beside Close, once they came (lyricsfind.go).
 			if s.findableLyrics(cur.Track) {
 				s.lyricsFindButton(c, "panel", 16)

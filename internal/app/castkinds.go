@@ -15,7 +15,6 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/cast"
 	"github.com/fzn0x/mixmusic/internal/fcast"
-	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/upnp"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -218,20 +217,4 @@ func (p *Player) CastOwnSpeed() (CastDevice, bool) {
 		return cur.device, true
 	}
 	return CastDevice{}, false
-}
-
-// upNextOf returns what the player plays next, for the device to show as
-// it's handed the next track ahead.
-func upNextOf(a *App) func() *media.Track {
-	return func() *media.Track {
-		gp := a.goPlayer.Load()
-		if gp == nil {
-			return nil
-		}
-		if next, ok := gp.State().UpNext(); ok {
-			t := next.Track
-			return &t
-		}
-		return nil
-	}
 }

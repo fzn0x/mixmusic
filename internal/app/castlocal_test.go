@@ -21,6 +21,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/upnp"
 )
 
 // flacOf writes a FLAC file of the test's, at rate Hz, in dir: the
@@ -245,12 +246,13 @@ func TestCastingSongsToGoogleCast(t *testing.T) {
 	if err := (&Player{a}).Cast(context.Background(), dev.ID); err != nil {
 		t.Fatal(err)
 	}
-	load := dev.Wait(t, "LOAD", 1)
-	m := load.Media()
+	load := dev.Wait(t, "QUEUE_LOAD", 1)
+	items, _ := load.Payload["items"].([]any)
+	m, _ := items[0].(map[string]any)["media"].(map[string]any)
 	contentID, _ := m["contentId"].(string)
 	meta, _ := m["metadata"].(map[string]any)
 	images, _ := meta["images"].([]any)
-	if !strings.HasSuffix(contentID, ".flac") || m["contentType"] != "audio/flac" || len(images) != 1 {
+	if len(items) != 1 || !strings.HasSuffix(contentID, ".flac") || m["contentType"] != "audio/flac" || len(images) != 1 {
 		t.Fatalf("loaded %v", load.Payload)
 	}
 	image, _ := images[0].(map[string]any)["url"].(string)
@@ -287,7 +289,7 @@ func TestCastingSongsToGoogleCast(t *testing.T) {
 	waitPlayer(t, p, "told the samples", func(s player.State) bool {
 		return s.Error == "Living Room doesn't play WAV files of floating-point samples"
 	})
-	if n := dev.Count("LOAD"); n != 1 {
+	if n := loads(dev); n != 1 {
 		t.Errorf("%d loads, want the first song's alone", n)
 	}
 }
@@ -310,9 +312,8 @@ func TestCastingToGroup(t *testing.T) {
 	if err := svc.Cast(context.Background(), dev.ID); err != nil {
 		t.Fatal(err)
 	}
-	if load := dev.Wait(t, "LOAD", 1); !strings.HasSuffix(load.Media()["contentId"].(string), "/yt/aaaaaaaaaaa") {
-		t.Errorf("loaded %v", load.Payload)
-	}
+	dev.Wait(t, "QUEUE_LOAD", 1)
+	waitQueue(t, dev, "a on the group", 0, "aaaaaaaaaaa")
 	waitPlayer(t, p, "on the group", func(s player.State) bool { return s.Remote && s.Playing && !s.Loading })
 }
 
@@ -330,9 +331,11 @@ func (q *queueSession) Next(_ context.Context, m cast.Media) error {
 	return q.nextErr
 }
 
-// TestCastOutServesCastAndQueued has the server serve the stream cast and
-// the one the device took ahead alone: not one it turned down, nor one
-// after the next load.
+// TestCastOutServesCastAndQueued hands a renderer the entry after the one
+// it plays, as the player tells them, and has the server serve the stream
+// cast and the one the device took ahead alone: not one it turned down,
+// nor one after the next load. One that turns the next down for good gets
+// none after.
 func TestCastOutServesCastAndQueued(t *testing.T) {
 	ev := &heardEvents{}
 	q := &queueSession{fakeSession: &fakeSession{volume: cast.Volume{Level: 0.5}}}
@@ -340,6 +343,10 @@ func TestCastOutServesCastAndQueued(t *testing.T) {
 	o.served = func(path string) string { return "http://lan" + path }
 	o.fetched = func() int64 { return 0 }
 	o.contentType = func(string, bool) string { return "audio/webm" }
+	o.castable = func(t media.Track) (string, bool) {
+		_, id, _ := media.ParseID(t.ID)
+		return streamURL(id), true
+	}
 	var mu sync.Mutex
 	var kept [][]string
 	o.keep = func(of ...string) {
@@ -352,26 +359,41 @@ func TestCastOutServesCastAndQueued(t *testing.T) {
 		defer mu.Unlock()
 		return kept[len(kept)-1]
 	}
+	waitKept := func(what string, want ...string) {
+		t.Helper()
+		for deadline := time.Now().Add(5 * time.Second); !slices.Equal(last(), want); time.Sleep(time.Millisecond) {
+			if time.Now().After(deadline) {
+				t.Fatalf("served %q, %s", last(), what)
+			}
+		}
+	}
+	ahead := func(ids ...string) []player.Ahead {
+		var out []player.Ahead
+		for _, id := range ids {
+			out = append(out, player.Ahead{UID: id, Track: castTrack(id), Speed: 1})
+		}
+		return out
+	}
 	o.start(q)
 	t.Cleanup(o.close)
-	a, b, c := streamURL("aaaaaaaaaaa"), streamURL("bbbbbbbbbbb"), streamURL("ccccccccccc")
+	a, b := streamURL("aaaaaaaaaaa"), streamURL("bbbbbbbbbbb")
+	o.Queue("aaaaaaaaaaa", ahead("bbbbbbbbbbb", "ccccccccccc"))
 	o.Load(a, audio.Cue{Autoplay: true})
 	q.wait(t, "load http://lan/yt/aaaaaaaaaaa 0s true")
 	ev.wait(t, "playing true")
-	o.Preload(b, audio.Cue{})
 	q.wait(t, "next http://lan/yt/bbbbbbbbbbb")
-	if got := last(); !slices.Equal(got, []string{a, b}) {
-		t.Errorf("served %q, want the one cast and the one next", got)
-	}
+	waitKept("with the one cast and the one next", a, b)
+
+	// What comes next changes: the renderer gets it, or keeps the one it
+	// has when it can't take it.
 	q.mu.Lock()
-	q.nextErr = errors.New("no next")
+	q.nextErr = errors.New("no answer")
 	q.mu.Unlock()
-	o.Preload(c, audio.Cue{})
+	o.Queue("aaaaaaaaaaa", ahead("ccccccccccc"))
 	q.wait(t, "next http://lan/yt/ccccccccccc")
-	for deadline := time.Now().Add(5 * time.Second); !slices.Equal(last(), []string{a, ""}); time.Sleep(time.Millisecond) {
-		if time.Now().After(deadline) {
-			t.Fatalf("served %q, with a next the device turned down", last())
-		}
+	time.Sleep(10 * castSyncAfter)
+	if got := last(); !slices.Equal(got, []string{a, b}) {
+		t.Errorf("served %q, with a next the device didn't take", got)
 	}
 	o.Load(b, audio.Cue{Autoplay: true})
 	if got := last(); !slices.Equal(got, []string{b, ""}) {
@@ -380,5 +402,21 @@ func TestCastOutServesCastAndQueued(t *testing.T) {
 	o.Unload()
 	if got := last(); !slices.Equal(got, []string{"", ""}) {
 		t.Errorf("served %q after the unload", got)
+	}
+
+	q.mu.Lock()
+	q.nextErr = &upnp.Fault{Action: "SetNextAVTransportURI", Code: 401}
+	q.mu.Unlock()
+	o.Queue("bbbbbbbbbbb", ahead("ccccccccccc"))
+	o.Load(b, audio.Cue{Autoplay: true})
+	for deadline := time.Now().Add(5 * time.Second); strings.Count(strings.Join(q.copyCalls(), ","), "next http://lan/yt/ccccccccccc") < 2; time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("not handed ahead again: %q", q.copyCalls())
+		}
+	}
+	o.Queue("bbbbbbbbbbb", ahead("aaaaaaaaaaa"))
+	time.Sleep(10 * castSyncAfter)
+	if q.has("next http://lan/yt/aaaaaaaaaaa") {
+		t.Error("handed ahead to a renderer that turned it down")
 	}
 }

@@ -36,9 +36,9 @@ const minAhead = 3
 // device takes as far as it can.
 const PreloadTime = 20 * time.Second
 
-// errQueueIDs is why a queue's items can't be told apart: the device
-// numbered other items than were sent.
-var errQueueIDs = errors.New("cast: the device numbered other items of the queue than were sent")
+// ErrQueueIDs is why a queue's items can't be told apart: the device
+// numbered other items than were sent, as it holds others.
+var ErrQueueIDs = errors.New("cast: the device numbered other items of the queue than were sent")
 
 // queueItem is the JSON of m as an item of the queue (QueueItem): it plays
 // as it becomes current, from Start, and loads PreloadTime before the item
@@ -113,7 +113,7 @@ func (s *Session) LoadQueue(ctx context.Context, items []Media) (MediaStatus, []
 		}
 	}
 	if len(ids) != len(sent) {
-		return st, nil, fmt.Errorf("%w: %d for %d", errQueueIDs, len(ids), len(sent))
+		return st, nil, fmt.Errorf("%w: %d for %d", ErrQueueIDs, len(ids), len(sent))
 	}
 	s.know(ids, true)
 	return st, ids, nil
@@ -140,7 +140,7 @@ func (s *Session) InsertQueue(ctx context.Context, items []Media) ([]int, error)
 		return nil, err
 	}
 	if len(ids) < len(items) {
-		return nil, fmt.Errorf("%w: %d in all for %d inserted", errQueueIDs, len(ids), len(items))
+		return nil, fmt.Errorf("%w: %d in all for %d inserted", ErrQueueIDs, len(ids), len(items))
 	}
 	// The items inserted end the queue.
 	ids = ids[len(ids)-len(items):]

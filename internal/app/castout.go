@@ -10,6 +10,7 @@ import (
 	"errors"
 	"log"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -63,9 +64,11 @@ type castOut struct {
 	contentType func(videoID string, surround bool) string
 	// source, when set, picks the path and type of a stream's audio in
 	// the formats the device plays, in contentType's place (castformats.go);
-	// upNext tells what plays next, which a device that queues shows.
-	source func(rawURL string) (path, contentType string, err error)
-	upNext func() *media.Track
+	// castable returns the address of the stream of a track the device
+	// queues ahead of its turn, as the player would play it, unless it
+	// can't cast yet (castahead.go).
+	source   func(rawURL string) (path, contentType string, err error)
+	castable func(t media.Track) (rawURL string, ok bool)
 	// art, when set, serves the cover of a song on this computer, whose
 	// stream is of, and returns its address; keep has the server serve
 	// the files of the streams of alone (castServer.keep).
@@ -91,13 +94,29 @@ type castOut struct {
 	loading bool
 	gen     int
 	// loadedURL and loadedCue are the last load's, which loads again, from
-	// at, to play once the media ended or stopped (idle); nextURL is the
-	// stream handed to the device ahead, to play after it.
+	// at, to play once the media ended or stopped (idle); uid is the
+	// player's entry it loaded, once told.
 	loadedURL string
 	loadedCue audio.Cue
-	nextURL   string
+	uid       string
 	idle      bool
 	at        time.Duration
+	// toldCur and toldAhead are the player's current entry and those it
+	// moves on to by itself after it, as it last told (Queue); items are
+	// the device's queue, of which the item cur plays, and next a
+	// renderer's next; followed is the item the device went on to by
+	// itself, until the player loads it; goOn waits for the device to go
+	// on to the next item; noQueue is set once the device turned its queue
+	// down; syncDue is set while bringing it in line is due (castqueue.go).
+	toldCur   string
+	toldAhead []player.Ahead
+	items     []castItem
+	cur       int
+	next      castItem
+	followed  *castFollow
+	goOn      *time.Timer
+	noQueue   bool
+	syncDue   bool
 	// state, pos, rate and duration are the device's player's, as it told
 	// them at posAt; playing and buffering what the player was told.
 	state     cast.PlayerState
@@ -139,6 +158,7 @@ func (o *castOut) start(session castSession) {
 func (o *castOut) close() {
 	o.mu.Lock()
 	o.closed = true
+	o.dropQueue()
 	o.mu.Unlock()
 	o.cancel()
 }
@@ -181,6 +201,9 @@ func videoOf(rawURL string) (videoID string, surround bool, err error) {
 }
 
 func (o *castOut) Load(rawURL string, cue audio.Cue) error {
+	if o.adopt(rawURL, cue) {
+		return nil
+	}
 	path, contentType, err := o.pick(rawURL)
 	if err != nil {
 		go o.events.Error(err)
@@ -193,16 +216,19 @@ func (o *castOut) Load(rawURL string, cue audio.Cue) error {
 	o.gen++
 	gen := o.gen
 	o.loading, o.idle = true, false
-	o.loadedURL, o.loadedCue, o.at, o.nextURL = rawURL, cue, cue.Start, ""
+	o.loadedURL, o.loadedCue, o.at, o.uid = rawURL, cue, cue.Start, o.toldCur
 	o.pos, o.posAt, o.state = cue.Start, time.Now(), cast.Buffering
 	o.wantPlay = cue.Autoplay
+	// The device's queue starts again from the entry loaded.
+	o.dropQueue()
+	first, ahead := castItem{uid: o.uid, of: rawURL}, o.toldAhead
 	o.mu.Unlock()
 	if t := cue.Track; t != nil {
 		o.describe(&m, *t, rawURL)
 	}
 	o.serveOnly()
 	o.native(true)
-	o.load(gen, m, cue.Speed)
+	o.load(gen, m, cue.Speed, first, ahead)
 	return nil
 }
 
@@ -229,12 +255,14 @@ func coverOf(t media.Track) string {
 	return best
 }
 
-// load has the device play m, at speed, as the load gen, and tells the
-// player how it went, unless another load or an unload came since.
-func (o *castOut) load(gen int, m cast.Media, speed float64) {
+// load has the device play m, the stream of first, at speed, as the load
+// gen, with the entries ahead after it on a device that queues them, and
+// tells the player how it went, unless another load or an unload came
+// since.
+func (o *castOut) load(gen int, m cast.Media, speed float64, first castItem, ahead []player.Ahead) {
 	o.do(func(ctx context.Context) {
 		before := o.fetched()
-		st, err := o.session.Load(ctx, m)
+		st, items, err := o.loadQueue(ctx, m, first, ahead)
 		o.mu.Lock()
 		if o.closed || o.gen != gen {
 			o.mu.Unlock()
@@ -248,13 +276,18 @@ func (o *castOut) load(gen int, m cast.Media, speed float64) {
 			return
 		}
 		o.media = st.Session
+		if len(items) > 0 {
+			o.items, o.cur = items, items[0].id
+		}
 		o.mu.Unlock()
+		o.serveOnly()
 		o.take(st)
 		if speed > 0 && speed != 1 {
 			if err := o.session.SetRate(ctx, speed); err != nil {
 				log.Printf("mixmusic: the cast device didn't take the speed %v: %v", speed, err)
 			}
 		}
+		o.syncSoon()
 	})
 }
 
@@ -285,10 +318,9 @@ func (o *castOut) loadFailure(err error, fetched bool) error {
 	return worded("The cast device couldn't play the track: "+err.Error(), locales.CastCouldntPlay(err.Error()), nil)
 }
 
-// Preload hands a device that queues the next track ahead (castnext.go).
-// The cue's follow is the engine's alone: the player arms none on a cast
-// device, which plays one stream at a time.
-func (o *castOut) Preload(rawURL string, _ audio.Cue) { o.preload(rawURL) }
+// Preload does nothing: a device that queues gets the next tracks as the
+// player tells them (Queue), and the cue's follow is the engine's alone.
+func (o *castOut) Preload(string, audio.Cue) {}
 
 // Crossfade plays url at once: a cast device plays one stream at a time.
 // The player doesn't crossfade on one.
@@ -327,7 +359,7 @@ func (o *castOut) Pause() {
 // Stop stops the media, as a Spotify device takes over: the system's
 // media controls let go of it, and the player hears it paused.
 func (o *castOut) Stop() {
-	o.unload()
+	o.unload(true)
 	o.native(false)
 	o.mu.Lock()
 	was := o.playing
@@ -338,14 +370,26 @@ func (o *castOut) Stop() {
 	}
 }
 
-// Unload stops the media, as the player gets another track.
-func (o *castOut) Unload() { o.unload() }
+// Unload stops the media, as the player gets another track: but for the
+// track the device went on to by itself, which the player moves on to
+// (castqueue.go).
+func (o *castOut) Unload() { o.unload(false) }
 
-func (o *castOut) unload() {
+// unload stops the media; stop stops one the device went on to by itself
+// too.
+func (o *castOut) unload(stop bool) {
 	o.mu.Lock()
-	had := o.loading || o.media != 0 && !o.idle
+	if o.followed != nil && !stop {
+		o.gen++
+		o.loadedURL = ""
+		o.mu.Unlock()
+		o.serveOnly()
+		return
+	}
+	had := o.loading || o.media != 0 && (!o.idle || o.followed != nil)
 	o.gen++
-	o.media, o.idle, o.loading, o.loadedURL, o.nextURL = 0, true, false, "", ""
+	o.media, o.idle, o.loading, o.loadedURL, o.uid = 0, true, false, "", ""
+	o.dropQueue()
 	o.mu.Unlock()
 	o.serveOnly()
 	if had {
@@ -431,11 +475,35 @@ func (o *castOut) command(err error) {
 
 // onMedia takes in a status of the media from the device, on the
 // session's goroutine, and tells the player what changed.
+// A device that queues goes on to the next track by itself: the player
+// follows it (castqueue.go).
 func (o *castOut) onMedia(st cast.MediaStatus) {
 	o.mu.Lock()
-	stale := o.closed || o.loading || st.Session != o.media || o.media == 0
+	ours := st.Item != 0 && slices.ContainsFunc(o.items, func(it castItem) bool { return it.id == st.Item })
+	if o.closed || o.loading || o.media == 0 || st.Session != o.media && !ours {
+		o.mu.Unlock()
+		return
+	}
+	// The queue may go on to an item in a media session of its own.
+	o.media = st.Session
+	if f := o.followed; f != nil {
+		// The player moves on to the item the device went on to: its
+		// statuses wait for its load.
+		if st.Item == f.item.id || st.Item == 0 {
+			f.st = st
+			f.failed = f.failed || st.State == cast.Idle && st.IdleReason == cast.Failed
+		}
+		o.mu.Unlock()
+		return
+	}
+	if o.movedOn(st) {
+		o.mu.Unlock()
+		o.events.Ended()
+		return
+	}
+	wait := o.waitsToGoOn(st)
 	o.mu.Unlock()
-	if !stale {
+	if !wait {
 		o.take(st)
 	}
 }

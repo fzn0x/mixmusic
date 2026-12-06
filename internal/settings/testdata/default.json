@@ -54,6 +54,8 @@
   "lyricsRomanize": {},
   "skippedYtdlp": "",
   "homeShelves": [],
+  "hideHomeTiles": false,
+  "hideSpotifyTile": false,
   "mixesSort": "order",
   "mixesDescending": false,
   "playlistsSort": "service",

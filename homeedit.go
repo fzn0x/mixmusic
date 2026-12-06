@@ -129,12 +129,13 @@ func (s *shell) homeEditor(c *ui.Context) {
 			s.home.editing = false
 		}
 		s.button(c, "home-add", locales.HomeEditAddShelf(), false).Menu(func(m *ui.Menu) { s.addShelfMenu(m, full) })
-		if s.button(c, "home-reset", locales.HomeEditReset(), false).Disabled(len(layout) == 0).Clicked() {
+		if s.button(c, "home-reset", locales.HomeEditReset(), false).Disabled(len(layout) == 0 && !s.set.HideHomeTiles && !s.set.HideSpotifyTile).Clicked() {
 			s.home.resetting = true
 		}
 	})
 	ui.Text(c, s.keysOr(locales.HomeEditHint, locales.HomeEditHintTouch)).
 		FontSize(k.bodySize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 24)
+	s.homeTilesEditRow(c)
 	a := arrangement{list: "home", full: full, shown: shown, set: s.setHomeShelves, focus: &s.home.focus}
 	ui.Column(c.Key("home-shelves")).Gap(4).Margin(0, 0, k.sections()).Children(func() {
 		for i, e := range shown {
@@ -157,9 +158,35 @@ func (s *shell) homeEditor(c *ui.Context) {
 	}
 	if s.confirm(c, "home-reset", &s.home.resetting, locales.HomeEditReset(),
 		locales.HomeEditResetBody(), locales.HomeEditResetButton()) {
+		s.set.HideHomeTiles = false
+		s.set.HideSpotifyTile = false
 		s.setHomeShelves(nil)
 		c.Announce(locales.ArrangeResetDone(locales.RailHome()))
 	}
+}
+
+// homeTilesEditRow lets the user hide or bring back the top shortcut tiles
+// (Jump back in, Liked songs, Your mixes) in Edit home.
+func (s *shell) homeTilesEditRow(c *ui.Context) {
+	k := &s.lk
+	title := locales.HomeJumpBack()
+	sub := homeSourceLabel(media.SourceLocal)
+	ui.Row(c.Key("home-row-tiles")).Height(56).PaddingStart(16).PaddingEnd(8).Gap(12).Radius(k.radiusSm).
+		Background(k.surface2).Margin(0, 0, 12).Label(locales.HomeEditRowLabel(title, sub)).Children(func() {
+		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
+			k.labelWeight(ui.Text(c, title).FontSize(k.bodySize()).SingleLine())
+			ui.Text(c, sub).FontSize(k.captionSize()).TextColor(k.muted).SingleLine()
+		})
+		if s.set.HideHomeTiles {
+			if s.button(c, "home-show-tiles", locales.HomeEditShow(), false).Label(locales.HomeEditShowTitle(title)).Clicked() {
+				s.set.HideHomeTiles = false
+				s.save()
+			}
+		} else if s.iconButton(c, "home-hide-tiles", "close", locales.HomeEditHide(title), false, 16).Clicked() {
+			s.set.HideHomeTiles = true
+			s.save()
+		}
+	})
 }
 
 // homeEditRow is the row of the shelf e, at i of the shelves a shows,

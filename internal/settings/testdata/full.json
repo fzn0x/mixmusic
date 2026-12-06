@@ -88,6 +88,8 @@
       "hidden": true
     }
   ],
+  "hideHomeTiles": true,
+  "hideSpotifyTile": true,
   "mixesSort": "title",
   "mixesDescending": true,
   "playlistsSort": "tracks",

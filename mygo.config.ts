@@ -36,13 +36,18 @@ export default defineConfig({
   // hardened runtime and a timestamp, and, with a Developer ID and the App
   // Store Connect key, has Apple notarize the disk image and staples the
   // ticket to both. A certificate of our own, self-signed, only signs.
-  // MixMusic needs no entitlements: it isn't sandboxed, uses no microphone
-  // or camera, sends no Apple events and loads only the system's
-  // frameworks; its plugins run in sobek, which makes no machine code, and
-  // its web pages in WebKit's own processes. Without the secrets, as on a
-  // contributor's Mac, the app is signed ad hoc.
+  // MixMusic's one entitlement is the microphone's, audio-input, without
+  // which the hardened runtime gives it no microphone: Identify a song
+  // hears the room through it, only during a take the user starts (#638).
+  // It needs no other: it isn't sandboxed, uses no camera, sends no Apple
+  // events and loads only the system's frameworks; its plugins run in
+  // sobek, which makes no machine code, and its web pages in WebKit's own
+  // processes. Without the secrets, as on a contributor's Mac, the app is
+  // signed ad hoc.
   macos: {
     signingIdentity: process.env.MACOS_SIGNING_IDENTITY || undefined,
+    // The plist of that entitlement alone.
+    entitlements: "packaging/macos/entitlements.plist",
     notarize: process.env.NOTARY_KEYCHAIN
       ? { keychainProfile: "mixmusic-notary", keychain: process.env.NOTARY_KEYCHAIN }
       : undefined,
@@ -59,6 +64,9 @@ export default defineConfig({
       // of Identify a song first hears this computer, through a global
       // tap.
       NSAudioCaptureUsageDescription: "MixMusic hears the Spotify tracks it plays, for its visualizer and the plugins' analyser, and never records or sends them. Only when you start Identify a song, it hears what this computer plays, and sends up to 12 seconds of it to AudD or ACRCloud, the service of your key, to name the song.",
+      // And before a take of Identify a song first hears the room through
+      // the microphone (#638), as macOS asks once for each app.
+      NSMicrophoneUsageDescription: "Only when you start Identify a song from the microphone, MixMusic hears the room through it, and sends up to 12 seconds of the sound to AudD or ACRCloud, the service of your key, to name the song. It never records otherwise.",
       NSBonjourServices: ["_googlecast._tcp", "_mixmusic._tcp", "_fcast._tcp"],
     },
   },

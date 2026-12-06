@@ -11,7 +11,7 @@ import (
 // a search for "gif" finds the row.
 func TestMovingCoverRow(t *testing.T) {
 	s := newTestShell(t)
-	tt := testerOf(t, s, 1280, 4000)
+	tt := testerOf(t, s, 1280, 5000)
 	show(s, tt, "/settings/playback")
 	videos, ok := tt.Find("Show the video of music videos")
 	if !ok {

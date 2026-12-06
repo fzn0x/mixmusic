@@ -2,6 +2,7 @@ package audio
 
 import (
 	"math"
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -155,5 +156,66 @@ func TestEngineSetMood(t *testing.T) {
 	e.mu.Unlock()
 	if mood != Nightcore || tempo != 2.4 || math.Abs(rate-MaxSpeed) > 1e-12 {
 		t.Errorf("3× in Nightcore: mood %+v, at %v on the tape, heard at %v", mood, tempo, rate)
+	}
+}
+
+// TestEngineMixInMood starts a crossfade at its frame of the track that
+// plays, as heard on Nightcore's tape, into a track that waits in the same
+// mood, blended at a speed under the tape: the stages take the mood of the
+// track fading in, which glides back to its own speed after.
+func TestEngineMixInMood(t *testing.T) {
+	dir := t.TempDir()
+	a, b := filepath.Join(dir, "a.wav"), filepath.Join(dir, "b.wav")
+	level(t, a, 3*time.Second, 0.25)
+	level(t, b, 5*time.Second, 0.5)
+	e, dev, rec := newMixEngine(t)
+	if err := e.Load(a, Cue{Mood: Nightcore}); err != nil {
+		t.Fatal(err)
+	}
+	buffered(t, e, 0, ringFrames/2)
+	e.Preload(b, Cue{Mood: Nightcore})
+	buffered(t, e, 1, ringFrames/2)
+	if err := e.Play(); err != nil {
+		t.Fatal(err)
+	}
+	dev.play(t, 4800)
+	const at = time.Second
+	blend := &Blend{Speed: 1.1, Glide: 200 * time.Millisecond}
+	if err := e.Crossfade(b, 400*time.Millisecond, Cue{At: at, Mood: Nightcore, Blend: blend}); err != nil {
+		t.Fatal(err)
+	}
+	e.mu.Lock()
+	waiting := e.decks[1-e.active].mood
+	e.mu.Unlock()
+	if waiting != Nightcore {
+		t.Errorf("the track that waits plays in %+v", waiting)
+	}
+	// The track that plays reaches its frame 1/1.25 of a second of it in.
+	got := dev.play(t, int(frames(at))-4800)
+	first := -1
+	for f := range len(got) / 2 {
+		if got[2*f] > 0.25+1e-4 {
+			first = 4800 + f
+			break
+		}
+	}
+	if want := int(float64(frames(at)) / Nightcore.Shift); first < want-quantum || first > want+quantum {
+		t.Errorf("the fade starts at frame %d heard, want %d within a quantum", first, want)
+	}
+	e.report()
+	rec.waitFor(t, "mixed "+b)
+	e.mu.Lock()
+	d := e.decks[e.active]
+	tempo, rate, heard := d.tempo(), d.rate(), e.mood.heard
+	e.mu.Unlock()
+	if tempo != 1.1 || math.Abs(rate-1.1*Nightcore.Shift) > 1e-12 || heard != Nightcore {
+		t.Errorf("blending, the track fading in plays at %v on the tape, heard at %v, in %+v", tempo, rate, heard)
+	}
+	dev.play(t, int(frames(time.Second)))
+	e.mu.Lock()
+	tempo, rate = d.tempo(), d.rate()
+	e.mu.Unlock()
+	if tempo != 1 || rate != Nightcore.Shift {
+		t.Errorf("past the blend and its glide, at %v on the tape, heard at %v", tempo, rate)
 	}
 }

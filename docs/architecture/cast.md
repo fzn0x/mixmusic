@@ -36,8 +36,9 @@ on FCast receivers.
     (`cast.framework.messages`): `LoadQueue` sends `QUEUE_LOAD` of
     `QueueItem`s, each with a `preloadTime` of 20 s, `InsertQueue`
     `QUEUE_INSERT` at the end, `RemoveQueue` `QUEUE_REMOVE`, and the
-    device's numbers of the items come from the answer's status, or from
-    `QUEUE_GET_ITEM_IDS`. No message goes over the protocol's 64 KiB: a
+    device's numbers of the items come from `QUEUE_GET_ITEM_IDS`, or from
+    the answer's status, which lists them, where the device doesn't take
+    that. No message goes over the protocol's 64 KiB: a
     queue's load holds the items that fit, the first and the next 3 at
     least, bare of their metadata if need be, and an insert takes as many
     messages as its items need; the connection sends no bigger message. A

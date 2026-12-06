@@ -106,11 +106,15 @@ func (s *Session) LoadQueue(ctx context.Context, items []Media) (MediaStatus, []
 	if err != nil {
 		return MediaStatus{}, nil, err
 	}
-	ids, ok := itemIDsOf(r.msg.Payload)
-	if !ok || len(ids) != len(sent) {
-		if ids, err = s.ItemIDs(ctx); err != nil {
-			return st, nil, err
-		}
+	// The device numbers the queue's items as QUEUE_GET_ITEM_IDS tells,
+	// or as the answer's status lists them, where the device doesn't take
+	// that.
+	ids, err := s.ItemIDs(ctx)
+	if listed, ok := itemIDsOf(r.msg.Payload); err != nil && ok {
+		ids, err = listed, nil
+	}
+	if err != nil {
+		return st, nil, err
 	}
 	if len(ids) != len(sent) {
 		return st, nil, fmt.Errorf("%w: %d for %d", ErrQueueIDs, len(ids), len(sent))

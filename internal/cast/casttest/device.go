@@ -83,8 +83,10 @@ type Device struct {
 	noQueue        bool
 	hideItems      bool
 	sessionPerItem bool
-	// failNext has the next item the queue goes on to fail.
-	failNext bool
+	// failNext has the next item the queue goes on to fail; noItemIDs
+	// turns QUEUE_GET_ITEM_IDS down.
+	failNext  bool
+	noItemIDs bool
 	// launchLate has the receiver run only once asked again after LAUNCH.
 	launchLate bool
 	// pings counts the pings the device got.
@@ -359,6 +361,14 @@ func (d *Device) RefuseQueues() {
 func (d *Device) HideItems() {
 	d.mu.Lock()
 	d.hideItems = true
+	d.mu.Unlock()
+}
+
+// RefuseItemIDs has the device turn QUEUE_GET_ITEM_IDS down, as one
+// whose statuses alone list the items of its queue.
+func (d *Device) RefuseItemIDs() {
+	d.mu.Lock()
+	d.noItemIDs = true
 	d.mu.Unlock()
 }
 
@@ -691,6 +701,10 @@ func (d *Device) mediaCommand(p *peer, src, dst, typ string, id int, body map[st
 	case "SET_PLAYBACK_RATE":
 		d.media.rate, _ = body["playbackRate"].(float64)
 	case "QUEUE_INSERT", "QUEUE_REMOVE", "QUEUE_GET_ITEM_IDS":
+		if typ == "QUEUE_GET_ITEM_IDS" && d.noItemIDs {
+			reply(map[string]any{"type": "INVALID_REQUEST", "requestId": id, "reason": "INVALID_COMMAND"})
+			return
+		}
 		if typ == "QUEUE_GET_ITEM_IDS" {
 			ids := []int{}
 			for _, it := range d.media.queue {

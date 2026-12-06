@@ -68,8 +68,8 @@ func TestLoadQueue(t *testing.T) {
 	}
 }
 
-// TestQueueItemIDs asks the device for the numbers of its items when its
-// statuses don't list them.
+// TestQueueItemIDs asks the device for the numbers of its items, whether
+// its statuses list them or not.
 func TestQueueItemIDs(t *testing.T) {
 	d := casttest.New(t)
 	d.HideItems()
@@ -77,6 +77,22 @@ func TestQueueItemIDs(t *testing.T) {
 	_, ids, err := s.LoadQueue(context.Background(), queueOf(2))
 	if err != nil || len(ids) != 2 || d.Count("QUEUE_GET_ITEM_IDS") != 1 {
 		t.Fatalf("loaded %v, %v, asking %d times", ids, err, d.Count("QUEUE_GET_ITEM_IDS"))
+	}
+}
+
+// TestQueueListedIDs takes the numbers of the items of a queue from the
+// status that answers its load, from a device that doesn't tell them
+// otherwise.
+func TestQueueListedIDs(t *testing.T) {
+	d := casttest.New(t)
+	d.RefuseItemIDs()
+	s := open(t, d, newHeard())
+	if _, ids, err := s.LoadQueue(context.Background(), queueOf(3)); err != nil || len(ids) != 3 {
+		t.Fatalf("loaded %v: %v", ids, err)
+	}
+	d.HideItems()
+	if _, _, err := s.LoadQueue(context.Background(), queueOf(3)); err == nil {
+		t.Error("loaded a queue whose items it can't tell apart")
 	}
 }
 

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // queuingStream is a fake cast device that queues the next entries: it
@@ -128,11 +129,11 @@ func TestQueuerFollows(t *testing.T) {
 	}
 }
 
-// TestQueuerStops stops the entries after the current one where the sleep
-// timer stops the music, and before one whose label a move checks first.
+// TestQueuerStops stops the entries after the current one before one a
+// Spotify device plays, and where the sleep timer stops the music.
 func TestQueuerStops(t *testing.T) {
-	h := newHarness(t, Saved{})
-	h.p.PlayTracks(tracks("a", "b", "c", "d"), 0)
+	h := newHarness(t, Saved{}, func(f *fakeServices) { f.settings.SpotifyPlayback = settings.SpotifyPlaybackConnect })
+	h.p.PlayTracks(append(tracks("a", "b", "c", "d"), spotifyTrack("s"), track("e")), 0)
 	h.wait("a playing", playing("a"))
 	s := newQueuingStream(h)
 	h.p.SetOutput(Output{Stream: s})

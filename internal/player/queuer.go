@@ -81,9 +81,9 @@ func sameAhead(a, b Ahead) bool {
 // queued returns the current entry's UID, and the entries the queue moves
 // on to by itself after it, up to maxQueued: past those it passes over,
 // round it on repeat all, the current one again and again on repeat one.
-// They stop before one whose label a move would check first, or which the
-// player would pass over for want of the network, and where the sleep
-// timer stops the music.
+// They stop before one whose label a move would check first, which the
+// player would pass over for want of the network, or which a Spotify
+// device plays, and where the sleep timer stops the music.
 func (p *Player) queued() (string, []Ahead) {
 	cur, ok := p.s.Current()
 	if !ok {
@@ -136,6 +136,9 @@ func (p *Player) queued() (string, []Ahead) {
 		}
 		if kept && k.Offline() && !k.PlaysOffline(it.Track) {
 			break
+		}
+		if it.Track.Source == media.SourceSpotify && !streams(it.Track, p.spotifyMode, p.here) {
+			break // a Spotify device plays it
 		}
 		add(it)
 	}

@@ -18922,6 +18922,22 @@ func (msgs Messages) IdentifyAboutFile() string {
 	return Catalog.Format(msgs.locale, "identifyAboutFile", nil)
 }
 
+// IdentifyAboutMicrophone says "Hears the room through this computer's microphone, only while the take runs: a song in a shop, a car or on another de…"
+// in the language the app shows.
+//
+// Under the source picker of song recognition's sheet, while Microphone is
+// chosen.
+func IdentifyAboutMicrophone() string { return In(i18n.Locale()).IdentifyAboutMicrophone() }
+
+// IdentifyAboutMicrophone says "Hears the room through this computer's microphone, only while the take runs: a song in a shop, a car or on another de…"
+// in the language of msgs.
+//
+// Under the source picker of song recognition's sheet, while Microphone is
+// chosen.
+func (msgs Messages) IdentifyAboutMicrophone() string {
+	return Catalog.Format(msgs.locale, "identifyAboutMicrophone", nil)
+}
+
 // IdentifyAboutMixMusic says "Hears the last 12 seconds MixMusic played, as a DJ mix or an untitled upload. Spotify tracks that Spotify plays never…"
 // in the language the app shows.
 //
@@ -19084,6 +19100,66 @@ func (msgs Messages) IdentifyErrorLimit(service string) string {
 	return Catalog.Format(msgs.locale, "identifyErrorLimit", map[string]any{"service": service})
 }
 
+// IdentifyErrorMicrophoneBusy says "Another app is using the microphone. Close it, then try again."
+// in the language the app shows.
+//
+// Why a take of the microphone named no song: another app holds the
+// microphone for itself.
+func IdentifyErrorMicrophoneBusy() string { return In(i18n.Locale()).IdentifyErrorMicrophoneBusy() }
+
+// IdentifyErrorMicrophoneBusy says "Another app is using the microphone. Close it, then try again."
+// in the language of msgs.
+//
+// Why a take of the microphone named no song: another app holds the
+// microphone for itself.
+func (msgs Messages) IdentifyErrorMicrophoneBusy() string {
+	return Catalog.Format(msgs.locale, "identifyErrorMicrophoneBusy", nil)
+}
+
+// IdentifyErrorMicrophoneRefusedMac says "macOS doesn't let MixMusic use the microphone. Allow it in System Settings › Privacy & Security › Microphone, the…"
+// in the language the app shows.
+//
+// Why a take of the microphone named no song on macOS: the user refused
+// MixMusic the microphone. Above a button that opens System Settings there.
+// Keep the names of System Settings' pages as macOS shows them in the
+// language.
+func IdentifyErrorMicrophoneRefusedMac() string {
+	return In(i18n.Locale()).IdentifyErrorMicrophoneRefusedMac()
+}
+
+// IdentifyErrorMicrophoneRefusedMac says "macOS doesn't let MixMusic use the microphone. Allow it in System Settings › Privacy & Security › Microphone, the…"
+// in the language of msgs.
+//
+// Why a take of the microphone named no song on macOS: the user refused
+// MixMusic the microphone. Above a button that opens System Settings there.
+// Keep the names of System Settings' pages as macOS shows them in the
+// language.
+func (msgs Messages) IdentifyErrorMicrophoneRefusedMac() string {
+	return Catalog.Format(msgs.locale, "identifyErrorMicrophoneRefusedMac", nil)
+}
+
+// IdentifyErrorMicrophoneRefusedWindows says "Windows keeps the microphone from MixMusic. Turn on Let desktop apps access your microphone in Settings › Privacy &…"
+// in the language the app shows.
+//
+// Why a take of the microphone named no song on Windows: the privacy
+// settings keep the microphone from desktop apps. Above a button that opens
+// Settings there. Keep the names of the switch and of Settings' pages as
+// Windows shows them in the language.
+func IdentifyErrorMicrophoneRefusedWindows() string {
+	return In(i18n.Locale()).IdentifyErrorMicrophoneRefusedWindows()
+}
+
+// IdentifyErrorMicrophoneRefusedWindows says "Windows keeps the microphone from MixMusic. Turn on Let desktop apps access your microphone in Settings › Privacy &…"
+// in the language of msgs.
+//
+// Why a take of the microphone named no song on Windows: the privacy
+// settings keep the microphone from desktop apps. Above a button that opens
+// Settings there. Keep the names of the switch and of Settings' pages as
+// Windows shows them in the language.
+func (msgs Messages) IdentifyErrorMicrophoneRefusedWindows() string {
+	return Catalog.Format(msgs.locale, "identifyErrorMicrophoneRefusedWindows", nil)
+}
+
 // IdentifyErrorNoKey says "Song recognition sends the sound of a take to AudD or ACRCloud, with a key of yours. Add one in Settings › Playback…"
 // in the language the app shows.
 //
@@ -19128,6 +19204,22 @@ func IdentifyErrorNoMatch() string { return In(i18n.Locale()).IdentifyErrorNoMat
 // Why a take named no song: the service knows no song of the sound.
 func (msgs Messages) IdentifyErrorNoMatch() string {
 	return Catalog.Format(msgs.locale, "identifyErrorNoMatch", nil)
+}
+
+// IdentifyErrorNoMicrophone says "No microphone found. Plug one in, or choose another source."
+// in the language the app shows.
+//
+// Why a take of the microphone named no song: the computer has no
+// microphone to hear.
+func IdentifyErrorNoMicrophone() string { return In(i18n.Locale()).IdentifyErrorNoMicrophone() }
+
+// IdentifyErrorNoMicrophone says "No microphone found. Plug one in, or choose another source."
+// in the language of msgs.
+//
+// Why a take of the microphone named no song: the computer has no
+// microphone to hear.
+func (msgs Messages) IdentifyErrorNoMicrophone() string {
+	return Catalog.Format(msgs.locale, "identifyErrorNoMicrophone", nil)
 }
 
 // IdentifyErrorNoSoundServer says "MixMusic hears this computer through PulseAudio or PipeWire, and neither answers. Choose What MixMusic plays or A fil…"
@@ -19206,6 +19298,24 @@ func IdentifyErrorSilentFile() string { return In(i18n.Locale()).IdentifyErrorSi
 // Why a take of a file named no song: the parts it read were silent.
 func (msgs Messages) IdentifyErrorSilentFile() string {
 	return Catalog.Format(msgs.locale, "identifyErrorSilentFile", nil)
+}
+
+// IdentifyErrorSilentMicrophone says "The microphone heard nothing: it may be muted, or blocked in the system's settings."
+// in the language the app shows.
+//
+// Why a take of the microphone named no song: every try was silent. On
+// macOS and Windows, above a button that opens the system's settings of the
+// microphone.
+func IdentifyErrorSilentMicrophone() string { return In(i18n.Locale()).IdentifyErrorSilentMicrophone() }
+
+// IdentifyErrorSilentMicrophone says "The microphone heard nothing: it may be muted, or blocked in the system's settings."
+// in the language of msgs.
+//
+// Why a take of the microphone named no song: every try was silent. On
+// macOS and Windows, above a button that opens the system's settings of the
+// microphone.
+func (msgs Messages) IdentifyErrorSilentMicrophone() string {
+	return Catalog.Format(msgs.locale, "identifyErrorSilentMicrophone", nil)
 }
 
 // IdentifyErrorSilentMixMusic says "MixMusic played nothing the take could hear in its last 12 seconds."
@@ -19308,6 +19418,22 @@ func (msgs Messages) IdentifyListening() string {
 	return Catalog.Format(msgs.locale, "identifyListening", nil)
 }
 
+// IdentifyMicrophoneBluetooth says "A Bluetooth headset may switch to its call mode, at a lower sound quality, while the microphone is open."
+// in the language the app shows.
+//
+// Under the source picker of song recognition's sheet, after what
+// Microphone hears, while Microphone is chosen.
+func IdentifyMicrophoneBluetooth() string { return In(i18n.Locale()).IdentifyMicrophoneBluetooth() }
+
+// IdentifyMicrophoneBluetooth says "A Bluetooth headset may switch to its call mode, at a lower sound quality, while the microphone is open."
+// in the language of msgs.
+//
+// Under the source picker of song recognition's sheet, after what
+// Microphone hears, while Microphone is chosen.
+func (msgs Messages) IdentifyMicrophoneBluetooth() string {
+	return Catalog.Format(msgs.locale, "identifyMicrophoneBluetooth", nil)
+}
+
 // IdentifyNamedBy says "Named by"
 // in the language the app shows.
 //
@@ -19338,6 +19464,24 @@ func IdentifyNoTrack() string { return In(i18n.Locale()).IdentifyNoTrack() }
 // or queue.
 func (msgs Messages) IdentifyNoTrack() string {
 	return Catalog.Format(msgs.locale, "identifyNoTrack", nil)
+}
+
+// IdentifyOpenSettings says "open settings"
+// in the language the app shows.
+//
+// Button of song recognition's sheet after a take of the microphone that
+// the system refused, or that heard nothing: it opens the system's privacy
+// settings of the microphone. Lowercase.
+func IdentifyOpenSettings() string { return In(i18n.Locale()).IdentifyOpenSettings() }
+
+// IdentifyOpenSettings says "open settings"
+// in the language of msgs.
+//
+// Button of song recognition's sheet after a take of the microphone that
+// the system refused, or that heard nothing: it opens the system's privacy
+// settings of the microphone. Lowercase.
+func (msgs Messages) IdentifyOpenSettings() string {
+	return Catalog.Format(msgs.locale, "identifyOpenSettings", nil)
 }
 
 // IdentifyPaused says "MixMusic paused what it played, and plays it again once the take ends."
@@ -19684,6 +19828,24 @@ func IdentifySourceFile() string { return In(i18n.Locale()).IdentifySourceFile()
 // video file the user chooses.
 func (msgs Messages) IdentifySourceFile() string {
 	return Catalog.Format(msgs.locale, "identifySourceFile", nil)
+}
+
+// IdentifySourceMicrophone says "Microphone"
+// in the language the app shows.
+//
+// A segment of the source picker of song recognition's sheet: the room,
+// heard through the computer's microphone. Also in Library › Identified
+// and on a song's card, what the take heard.
+func IdentifySourceMicrophone() string { return In(i18n.Locale()).IdentifySourceMicrophone() }
+
+// IdentifySourceMicrophone says "Microphone"
+// in the language of msgs.
+//
+// A segment of the source picker of song recognition's sheet: the room,
+// heard through the computer's microphone. Also in Library › Identified
+// and on a song's card, what the take heard.
+func (msgs Messages) IdentifySourceMicrophone() string {
+	return Catalog.Format(msgs.locale, "identifySourceMicrophone", nil)
 }
 
 // IdentifySourceMixMusic says "What MixMusic plays"

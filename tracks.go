@@ -128,6 +128,15 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 	row.ContextMenu(menu)
 	s.queueKeys(row, t)
 	hovered := row.Hovered()
+	// A phone's row has no room for a computer's columns of the album and
+	// the plays: with them, the title's column, which starts from nothing,
+	// got none, and only the "e" of an explicit song showed. The plays go
+	// after the artists instead.
+	album, plays := o.album && !s.phone.on, o.plays && !s.phone.on
+	playsAfter := ""
+	if o.plays && s.phone.on {
+		playsAfter = playsLabel(t)
+	}
 	// A row of 60px or more shows larger artwork.
 	art := float32(40)
 	if k.row >= 60 {
@@ -175,13 +184,21 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 				ui.Text(c, t.Title).FontSize(k.bodySize()).TextColor(ink).SingleLine().MinWidth(0)
 				s.explicitMark(c, t, sub)
 			})
-			if missing {
+			switch {
+			case missing:
 				ui.Text(c, locales.TracksFileNotFound()).FontSize(k.smallSize()).TextColor(sub).SingleLine()
-			} else {
+			case playsAfter != "":
+				// The artists give way; the plays keep their width.
+				ui.Row(c).MinWidth(0).Gap(k.smallSize() / 4).Children(func() {
+					s.artistLine(c, key+"-artists-"+count(i), t, sub)
+					ui.Text(c, "·").FontSize(k.smallSize()).TextColor(sub).Shrink(0)
+					ui.Text(c, playsAfter).FontSize(k.smallSize()).TextColor(sub).FontFeatures("tnum").SingleLine().Shrink(0)
+				})
+			default:
 				s.artistLine(c, key+"-artists-"+count(i), t, sub)
 			}
 		})
-		if o.album {
+		if album {
 			ui.Row(c).Grow(1).Basis(0).MinWidth(0).Children(func() {
 				if t.Album == nil {
 					return
@@ -200,7 +217,7 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 				})
 			})
 		}
-		if o.plays {
+		if plays {
 			// Its column stays where none is said, to keep the others in
 			// line.
 			ui.Text(c, playsLabel(t)).FontSize(k.smallSize()).TextColor(sub).FontFeatures("tnum").
@@ -208,13 +225,15 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 		}
 		s.sourceMark(c, t.Source, current)
 		s.downloadMark(c, key+"-dl-"+count(i), t, current)
-		// The thumb takes the heart's place on a disliked song.
+		// The thumb takes the heart's place on a disliked song. A phone
+		// keeps no room for a heart it doesn't show: a finger likes with a
+		// swipe (#912), and the title needs the room.
 		switch {
 		case disliked:
 			s.dislikeButton(c, key+"-dislike-"+count(i), t, 16)
 		case hovered || s.a.IsLiked(t.ID):
 			s.likeButton(c, key+"-like-"+count(i), t, 16)
-		default:
+		case !s.phone.on:
 			ui.Box(c).Size(32, 32).Shrink(0)
 		}
 		duration := ""

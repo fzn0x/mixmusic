@@ -99,8 +99,8 @@ func (s *shell) globalShortcutRow(c *ui.Context, gc app.GlobalCommand) {
 // globalShortcutRowOf builds the row of a command's global shortcut.
 func (s *shell) globalShortcutRowOf(c *ui.Context, gc app.GlobalCommand, keys, problem string, recording bool) {
 	k := &s.lk
-	ui.Row(c).Gap(24).Padding(14, 0).Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
+	s.settingRow(c, func(text ui.Element) {
+		text.Children(func() {
 			ui.Text(c, globalCommandTitle(gc)).FontSize(k.bodySize())
 			switch {
 			case recording:
@@ -115,37 +115,36 @@ func (s *shell) globalShortcutRowOf(c *ui.Context, gc app.GlobalCommand, keys, p
 				})
 			}
 		})
-		ui.Row(c).Shrink(0).Gap(8).Children(func() {
-			label, ink, action, edit := shortcutLabel(keys), k.muted, locales.ShortcutsChange(), "change"
-			switch {
-			case recording:
-				label, ink, action, edit = locales.GlobalKeysRecording(), k.accent, locales.ShortcutsCancel(), "cancel"
-			case label == "":
-				label, action, edit = locales.ShortcutsNone(), locales.ShortcutsSet(), "set"
+	}, func() {
+		label, ink, action, edit := shortcutLabel(keys), k.muted, locales.ShortcutsChange(), "change"
+		switch {
+		case recording:
+			label, ink, action, edit = locales.GlobalKeysRecording(), k.accent, locales.ShortcutsCancel(), "cancel"
+		case label == "":
+			label, action, edit = locales.ShortcutsNone(), locales.ShortcutsSet(), "set"
+		}
+		ui.Text(c, label).FontSize(k.smallSize()).TextColor(ink).MinWidth(120).TextAlign(ui.End).AlignSelf(ui.Center)
+		b := s.button(c, "global-edit-"+gc.ID, action, false).Label(locales.GlobalKeysEditLabel(edit, globalCommandTitle(gc)))
+		if recording {
+			// The keys pressed name the shortcut, until the button
+			// loses the focus, as the window does.
+			b.HandleInput(func(ev ui.InputEvent) bool { return s.recordGlobalKey(gc, ev) })
+			if !b.Focused() && s.recordingFocused {
+				s.recording = ""
 			}
-			ui.Text(c, label).FontSize(k.smallSize()).TextColor(ink).MinWidth(120).TextAlign(ui.End).AlignSelf(ui.Center)
-			b := s.button(c, "global-edit-"+gc.ID, action, false).Label(locales.GlobalKeysEditLabel(edit, globalCommandTitle(gc)))
-			if recording {
-				// The keys pressed name the shortcut, until the button
-				// loses the focus, as the window does.
-				b.HandleInput(func(ev ui.InputEvent) bool { return s.recordGlobalKey(gc, ev) })
-				if !b.Focused() && s.recordingFocused {
-					s.recording = ""
-				}
-				s.recordingFocused = b.Focused()
+			s.recordingFocused = b.Focused()
+		}
+		if b.Clicked() {
+			s.recording, s.recordingFocused = "", false
+			if !recording {
+				s.recording = globalRecording + gc.ID
+				c.Announce(locales.GlobalKeysAnnounce(globalCommandTitle(gc)))
 			}
-			if b.Clicked() {
-				s.recording, s.recordingFocused = "", false
-				if !recording {
-					s.recording = globalRecording + gc.ID
-					c.Announce(locales.GlobalKeysAnnounce(globalCommandTitle(gc)))
-				}
-			}
-			if keys != "" && !recording &&
-				s.button(c, "global-remove-"+gc.ID, locales.ComputerSettingsRemove(), false).Label(locales.GlobalKeysRemoveLabel(globalCommandTitle(gc))).Clicked() {
-				s.setGlobalShortcut(gc, "")
-			}
-		})
+		}
+		if keys != "" && !recording &&
+			s.button(c, "global-remove-"+gc.ID, locales.ComputerSettingsRemove(), false).Label(locales.GlobalKeysRemoveLabel(globalCommandTitle(gc))).Clicked() {
+			s.setGlobalShortcut(gc, "")
+		}
 	})
 }
 

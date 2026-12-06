@@ -85,8 +85,8 @@ func (s *shell) colorFileSettings(c *ui.Context) {
 // what MixMusic read of it, which bad tells is a problem.
 func (s *shell) colorFileRow(c *ui.Context, source settings.ColorSource, shown, note string, bad bool) {
 	k := &s.lk
-	ui.Row(c).Gap(24).Padding(14, 0).Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
+	s.settingRow(c, func(text ui.Element) {
+		text.Children(func() {
 			ui.Text(c, locales.ColorFileTitle()).FontSize(k.bodySize())
 			if shown != "" {
 				ui.Text(c, shown).FontSize(k.smallSize()).TextColor(k.muted)
@@ -106,19 +106,18 @@ func (s *shell) colorFileRow(c *ui.Context, source settings.ColorSource, shown, 
 				}
 			})
 		})
+	}, func() {
 		if source != settings.ColorsFile {
 			return
 		}
-		ui.Row(c).Shrink(0).Gap(8).Children(func() {
-			in, _ := s.settingInput(c, "color-file", s.set.ColorFile, func(path string) {
-				s.set.ColorFile = settings.CleanPath(path)
-				s.save()
-			})
-			in.Placeholder(k.sentence(locales.ColorFilePathPlaceholder())).Width(260).Label(locales.ColorFileTitle())
-			if s.button(c, "choose-color-file", locales.ColorFileChoose(), false).Label(locales.ColorFileChooseTitle()).Clicked() {
-				s.chooseColorFile()
-			}
+		in, _ := s.settingInput(c, "color-file", s.set.ColorFile, func(path string) {
+			s.set.ColorFile = settings.CleanPath(path)
+			s.save()
 		})
+		in.Placeholder(k.sentence(locales.ColorFilePathPlaceholder())).Width(260).Label(locales.ColorFileTitle())
+		if s.button(c, "choose-color-file", locales.ColorFileChoose(), false).Label(locales.ColorFileChooseTitle()).Clicked() {
+			s.chooseColorFile()
+		}
 	})
 }
 

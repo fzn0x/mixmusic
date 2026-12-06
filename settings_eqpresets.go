@@ -48,8 +48,8 @@ func (s *shell) eqPresetRow(c *ui.Context) {
 		return
 	}
 	s.show(c, func() {
-		ui.Row(c).Gap(24).Padding(14, 0).Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
+		s.settingRow(c, func(text ui.Element) {
+			text.Children(func() {
 				ui.Text(c, locales.EqualizerPreset()).FontSize(k.bodySize())
 				ui.Text(c, locales.EqualizerPresetDesc()).FontSize(k.smallSize()).TextColor(k.muted)
 				ui.Row(c).Gap(16).Wrap().Padding(4, 0, 0).Children(func() {
@@ -73,14 +73,13 @@ func (s *shell) eqPresetRow(c *ui.Context) {
 					}
 				})
 			})
-			ui.Row(c).Shrink(0).Gap(8).Children(func() {
-				if s.selectOf(c.Key("eq-preset"), &chosen, labels).Width(200).Label(locales.EqualizerPreset()).Changed() {
-					s.chooseEqPreset(slices.Index(labels, chosen))
-				}
-				if s.button(c, "eq-save-as", locales.EqualizerSaveAs(), false).Clicked() {
-					s.saveEqPreset()
-				}
-			})
+		}, func() {
+			if s.selectOf(c.Key("eq-preset"), &chosen, labels).Width(200).Label(locales.EqualizerPreset()).Changed() {
+				s.chooseEqPreset(slices.Index(labels, chosen))
+			}
+			if s.button(c, "eq-save-as", locales.EqualizerSaveAs(), false).Clicked() {
+				s.saveEqPreset()
+			}
 		})
 	})
 }

@@ -175,10 +175,12 @@ func TestPhonePullRefresh(t *testing.T) {
 	if l.asks == asks || !s.pull.touch.Refreshing {
 		t.Fatalf("a pull asked again %v, the indicator spins %v", l.asks != asks, s.pull.touch.Refreshing)
 	}
-	s.drain()
+	// The answers come as the window's would (Window.Update): each with a
+	// frame.
 	for range 5 {
-		tt.Advance(100 * time.Millisecond)
 		s.drain()
+		tt.Frame()
+		tt.Advance(100 * time.Millisecond)
 	}
 	if s.refreshing() || s.pull.touch.Refreshing {
 		t.Errorf("the page has what it asked for: refreshing %v, the indicator spins %v", s.refreshing(), s.pull.touch.Refreshing)

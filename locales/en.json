@@ -1638,6 +1638,39 @@
   "@backupUndone": {
     "description": "The notice as MixMusic starts after the last restore was undone."
   },
+  "cacheFetchAheadAbout": "How many tracks coming up are fetched before their turn. The next one is readied to play at once; those after it are kept whole in the offline cache, with their lyrics, one at a time. With the cache off, the next one alone.",
+  "@cacheFetchAheadAbout": {
+    "description": "Under Fetch ahead, in Settings › Playback › Offline cache."
+  },
+  "cacheFetchAheadCount": "{count, plural, =1 {next track} one {# track} other {# tracks}}",
+  "@cacheFetchAheadCount": {
+    "description": "A choice of the menu of Fetch ahead, in Settings › Playback › Offline cache: how many tracks are fetched ahead, from 1, the next one alone, to 10.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cacheFetchAheadTitle": "Fetch ahead",
+  "@cacheFetchAheadTitle": {
+    "description": "Title of the row of Settings › Playback › Offline cache that chooses how many of the tracks coming up are fetched before they play, and the label of its menu."
+  },
+  "cacheFetchMetered": "Fetch ahead on metered connections",
+  "@cacheFetchMetered": {
+    "description": "Title of the switch of Settings › Playback › Offline cache that lets tracks be fetched ahead over a metered connection, as downloadSettingsMetered does downloads."
+  },
+  "cacheFetchMeteredAbout": "Off: nothing is fetched ahead on a metered connection, such as a phone's hotspot, and each track loads at its turn.",
+  "@cacheFetchMeteredAbout": {
+    "description": "Under Fetch ahead on metered connections, in Settings › Playback › Offline cache."
+  },
+  "cacheFetchMobileData": "Fetch ahead on mobile data",
+  "@cacheFetchMobileData": {
+    "description": "On a phone or a tablet, the switch of Settings › Playback › Offline cache that lets tracks be fetched ahead over mobile data, as cacheFetchMetered on a computer."
+  },
+  "cacheFetchMobileDataAbout": "Off: nothing is fetched ahead over mobile data, nor a metered Wi-Fi, and each track loads at its turn.",
+  "@cacheFetchMobileDataAbout": {
+    "description": "On a phone or a tablet, under the switch that lets tracks be fetched ahead over mobile data."
+  },
   "cacheFolderDialog": "Choose where MixMusic keeps the offline cache",
   "@cacheFolderDialog": {
     "description": "The title of the dialog that chooses the offline cache's folder, from Settings › Playback › Offline cache."
@@ -1836,6 +1869,10 @@
         "type": "String"
       }
     }
+  },
+  "cacheSettingsShowLabel": "Show the tracks the offline cache keeps",
+  "@cacheSettingsShowLabel": {
+    "description": "What screen readers say of the show button of Tracks kept, in Settings › Playback › Offline cache, which opens the list of them in Library › Downloads."
   },
   "cacheSettingsSize": "Size",
   "cacheSettingsSizeCustom": "Custom",
@@ -3414,8 +3451,9 @@
   "downloadSettingsChange": "change",
   "downloadSettingsChangeLabel": "Change the folder of the downloads",
   "downloadSettingsFolder": "Folder",
-  "downloadSettingsLine": "{count, plural, one {# track} other {# tracks}} in {size}. They take the quality above, play without the network, and stay until you remove them.",
+  "downloadSettingsLine": "{count, plural, one {# track} other {# tracks}} in {size}. They play without the network, and stay until you remove them.",
   "@downloadSettingsLine": {
+    "description": "Under Downloads, in Settings › Playback › Downloads: how many tracks the downloads hold, and their size, as 1.2 GB.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -3526,6 +3564,23 @@
         "type": "int"
       }
     }
+  },
+  "downloadsCachedLine": "Tracks you played lately, which play without the network too, until the cache makes room for others.",
+  "@downloadsCachedLine": {
+    "description": "Under In the offline cache, in Library › Downloads: what the list holds."
+  },
+  "downloadsCachedNoMatch": "No track of the offline cache matches “{query}”.",
+  "@downloadsCachedNoMatch": {
+    "description": "In place of the list In the offline cache, in Library › Downloads, when what the user searches matches none of its tracks.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsCachedTitle": "In the offline cache",
+  "@downloadsCachedTitle": {
+    "description": "Title of the list of the tracks the offline cache keeps, in Library › Downloads, below the downloads."
   },
   "downloadsCancelAll": "cancel all",
   "@downloadsCancelAll": {

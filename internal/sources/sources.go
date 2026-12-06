@@ -47,10 +47,19 @@ type Source interface {
 
 // Shelves is a Source with shelves of its own, which its pivot of the
 // library shows after the user's lists: the albums added last, played
-// last and most, as a music server tells them.
+// last and most, as a music server tells them. A shelf comes with its Key,
+// of those below, which the app titles in the language it shows.
 type Shelves interface {
 	Shelves(ctx context.Context) ([]media.Shelf, error)
 }
+
+// The keys of the shelves of a source.
+const (
+	ShelfNewest   = "newest"
+	ShelfRecent   = "recent"
+	ShelfFrequent = "frequent"
+	ShelfRandom   = "random"
+)
 
 // Shuffler is a Source that picks songs at random from all it holds, for
 // Shuffle all.

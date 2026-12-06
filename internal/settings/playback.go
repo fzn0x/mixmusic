@@ -50,9 +50,16 @@ type Playback struct {
 	SaverOnMetered bool `json:"saverOnMetered"`
 	// AudioAsAccount asks for the audio of YouTube Music's tracks as the
 	// user's account, while they're signed in to YouTube Music, for
-	// Premium's higher bitrate (#471). It is off at first: YouTube may flag
-	// an account used so, and tracks may start more slowly.
+	// Premium's higher bitrate (#471): Every track, of Play audio as your
+	// account. It is off at first: YouTube may flag an account used so,
+	// and tracks may start more slowly.
 	AudioAsAccount bool `json:"audioAsAccount"`
+	// AudioAsAccountWhenAsked asks for a track's audio as the user's
+	// account only once YouTube asked to sign in to play it, after the
+	// ways that ask signed out (#644): Only when YouTube asks to sign in,
+	// of Play audio as your account, which AudioAsAccount, Every track,
+	// outranks while both are set. It is off at first.
+	AudioAsAccountWhenAsked bool `json:"audioAsAccountWhenAsked"`
 	// AudioAsAccountOffered is set once MixMusic offered AudioAsAccount, as
 	// it saw the account has Premium, and the user answered: it offers it
 	// once.

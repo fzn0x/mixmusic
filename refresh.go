@@ -102,7 +102,10 @@ func (s *shell) nothingToRefresh() bool { return len(s.shown) == 0 && len(s.moun
 func (s *shell) keepShown(c *ui.Context) {
 	s.shown, s.showing = s.showing, s.shown
 	clear(s.showing)
-	if s.nothingToRefresh() != s.refreshOff || s.refreshing() != s.refreshBusy {
+	// It keeps what it found too: a phone builds no refresh button, and a
+	// frame asked for each frame would never let the window rest.
+	if off, busy := s.nothingToRefresh(), s.refreshing(); off != s.refreshOff || busy != s.refreshBusy {
+		s.refreshOff, s.refreshBusy = off, busy
 		c.Invalidate()
 	}
 	if s.refreshAt == "" || s.refreshing() {

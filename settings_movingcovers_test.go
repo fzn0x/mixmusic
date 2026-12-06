@@ -24,6 +24,8 @@ func TestMovingCoverRow(t *testing.T) {
 	if s.svc.Preferences.Get().MovingCovers {
 		t.Fatal("on at first")
 	}
+	// The rows above may push it past the window's foot.
+	reveal(tt, "Show moving covers")
 	sw, ok := tt.AccessByRole(ui.RoleSwitch, "Show moving covers")
 	if !ok || sw.Checked {
 		t.Fatalf("the switch is %+v", sw)

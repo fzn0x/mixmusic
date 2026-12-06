@@ -127,9 +127,10 @@ AppImage or archive copy's.
 - `audio/`: the offline cache, the tracks you played, as much as
   Settings › Playback › Offline cache allows (1 GB by default).
 - `artwork/`: the covers you saw, up to 256 MB.
-- `moving-covers/`: the clips of albums' moving covers that played, as
-  much as Settings › Playback › Offline cache allows (256 MB by default),
-  and which albums have one, once a source of them is chosen.
+- `moving-covers/`: the clips of albums' moving covers that played, once
+  a source of them is chosen, and of songs, from the plugins that give
+  them, as much as Settings › Playback › Offline cache allows (256 MB by
+  default), and which albums and songs have one.
 - `local-art/`: a copy of the covers of the music on this computer, which
   a file holds or that is beside it, by its hash.
 - `now-playing/`, on Linux: the cover of what plays, for the desktop's
@@ -248,6 +249,12 @@ Where the credential store can't keep a secret:
 - **Plugins** can send what they like: a plugin's permissions are shown
   to you, not enforced, which is why MixMusic asks you to trust a plugin
   before it enables it.
+- **Songs' own clips**, from a plugin that gives them, with Show moving
+  covers on: MixMusic hands the plugin the song that plays, its title,
+  artists, album, length, cover and ID, as plugins see what plays, and
+  fetches the clip once a song from the server of the https address the
+  plugin gives. What the plugin sends its own service is up to it. Settings › Playback › Moving covers names the plugins, and
+  Show songs' clips turns them off.
 - **Report a problem**, in Settings › About, opens a new GitHub issue in
   your browser, with your version, system, tools, theme and plugins
   filled in. Nothing goes until you send it yourself.

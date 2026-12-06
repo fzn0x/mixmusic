@@ -18,4 +18,10 @@
   and what they keep in storage, 3 seconds at most. What they add
   to the interface the windows show: pages and widgets as views of
   elements, which the windows draw in their own styles, and canvases, whose
-  drawing calls the plugin records and the window paints.
+  drawing calls the plugin records and the window paints. The sources of
+  songs' clips they add (`clips.go`) are the app's `SongClips`, which
+  `plugins.New` hands it: the app asks a plugin's `clip` function on its
+  loop, awaits the promise it returns, 30 seconds at most, checks the
+  answer, an https address or a file of the plugin's folder, and keeps
+  the clip in the store of moving covers; a source that fails three times
+  in a row isn't asked again until its plugin starts again.

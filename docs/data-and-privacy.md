@@ -136,7 +136,7 @@ AppImage or archive copy's.
 - `audio/`: the offline cache, the tracks you played, as much as
   Settings › Playback › Offline cache allows (1 GB by default).
 - `offline-tracks/`: what the offline cache records of each track it
-  holds, by video ID: its title, artists, album, cover and length, and
+  holds, by the name it keeps its audio by: its title, artists, album, cover and length, and
   its lyrics once they loaded, for the list of them in Library ›
   Downloads. A record goes with its track.
 - `artwork/`: the covers you saw, up to 256 MB.

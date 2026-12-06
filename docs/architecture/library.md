@@ -197,10 +197,11 @@
   before 30 seconds after the start, once, and for each track fetched
   ahead; offline, or as a lookup fails, nothing is kept.
 - **The offline cache's tracks** (#550, `internal/app/offlinetracks.go`).
-  The cache keeps audio alone, by video ID; the app records the track
-  that plays from it as `Prepare` readies it, and each track fetched
-  ahead, in `offline-tracks/<video id>.json` in the cache folder, with
-  its lyrics once they loaded. `Downloads.Cached` lists those whose audio
+  The cache keeps audio alone, by video ID, or a music server's track by
+  its key (`stream.TrackKey`); the app records the track that plays from
+  it as `Prepare` readies it, and each track fetched ahead, in
+  `offline-tracks/<name>.json` in the cache folder, by the name the cache
+  keeps its audio by, with its lyrics once they loaded. `Downloads.Cached` lists those whose audio
   the cache holds and the downloads don't, the last played first, as
   their audio's modification time tells, which the cache sets as it
   serves it again; a record whose audio never came, or went, goes once

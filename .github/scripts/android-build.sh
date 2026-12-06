@@ -8,6 +8,8 @@
 #   bash .github/scripts/android-build.sh -platform android/arm64
 set -uo pipefail
 
+. "$(dirname "$0")/packedlocales.sh" || exit 1
+
 for wait in 0 60 120 240 300 300 300 300 300 300 300; do
 	sleep "$wait"
 	bun run build -- "$@" 2>&1 | tee build.log && exit 0

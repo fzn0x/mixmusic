@@ -511,6 +511,9 @@ type Player struct {
 	failed failing
 	// errorWords says the errors of the notices (errorwords.go).
 	errorWords errorWords
+	// toldAhead are the tracks the app was last told to fetch whole ahead
+	// (fetchahead.go).
+	toldAhead []media.Track
 	// unshuffled is the queue in its own order while it is shuffled, and
 	// played the entries that became current since the queue was filled,
 	// by UID. Neither is changed in place, as what is published shares
@@ -823,6 +826,9 @@ func (p *Player) run() {
 			// as they are now (queuer.go).
 			p.arm()
 			p.tellQueue()
+			// The app fetches the tracks after it the queue now plays
+			// (fetchahead.go).
+			p.tellAhead()
 			if !p.saveAsked && slices.Contains(p.events, QueueChange) {
 				// An edit of the queue is kept, also while nothing plays to
 				// report it.

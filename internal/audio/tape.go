@@ -1,0 +1,218 @@
+package audio
+
+import (
+	"math"
+
+	"github.com/fzn0x/mixmusic/resample"
+)
+
+// The tape of a sound mood (#547): what a deck's stretch plays, played on
+// faster or slower, its pitch moving with its tempo, as a tape's does. It
+// is a converter of the resample package from the tape's rate to Rate: at
+// a shift of 0.85, the stretch's frames are taken as 40,800 a second and
+// played at 48,000. The converters are made off the audio thread, one for
+// each count of channels a ring has, and a new shift fades the tape out
+// and in over tapeFade, rather than jump: a mood that comes or goes as the
+// track plays doesn't click. With no shift, and none asked, the stretch
+// plays straight to the deck, as it did before the moods.
+
+const (
+	// tapeBlock is the frames of the stretch the tape takes at a time:
+	// more than a quantum takes at the fastest shift there is.
+	tapeBlock = 256
+	// tapeFade is how long the tape fades out and in over as its shift
+	// changes: 5 ms each way.
+	tapeFade = Rate / 200
+)
+
+// reels are a tape's converters at a shift, for a ring of two channels and
+// for one of six: made off the audio thread.
+type reels struct {
+	// shift is the tape's rate over Rate: the shift asked, to a whole Hz.
+	shift    float64
+	two, six *resample.Converter
+}
+
+// newReels returns the reels of a tape at shift, or nil for none: a shift
+// of 1, or one that isn't a number or is out of the speeds a deck plays
+// at, or that the resampler refuses.
+func newReels(shift float64) *reels {
+	if math.IsNaN(shift) || shift < MinSpeed || shift > MaxSpeed {
+		return nil
+	}
+	from := int(math.Round(Rate * shift))
+	if from == Rate {
+		return nil
+	}
+	two, err := resample.New(from, Rate, 2)
+	if err != nil {
+		return nil
+	}
+	six, err := resample.New(from, Rate, maxChannels)
+	if err != nil {
+		return nil
+	}
+	return &reels{shift: float64(from) / Rate, two: two, six: six}
+}
+
+// of returns the converter of ch channels.
+func (r *reels) of(ch int) *resample.Converter {
+	if ch == maxChannels {
+		return r.six
+	}
+	return r.two
+}
+
+// tape is a deck's tape, on the audio thread: it allocates nothing.
+type tape struct {
+	// play is the reels it plays on, nil for none, and src the ring whose
+	// frames they had.
+	play *reels
+	src  *ring
+	// in holds have frames of the stretch, of the ring's channels, which
+	// the converter is yet to take.
+	in   [maxChannels * tapeBlock]float32
+	have int
+	// fed is the frames of the stretch the converter took since it
+	// started, and made the frames it made of them: it holds back what
+	// fed has beyond made·shift.
+	fed, made int64
+	// drained is set once the converter gave the last of what it held, at
+	// the end of the track.
+	drained bool
+	// fadeOut is the frames left of a fade out, before the tape changes
+	// its reels, and fadeIn of the fade in after.
+	fadeOut, fadeIn int
+}
+
+// idle reports whether the tape plays no reels and asks none, nor fades:
+// the stretch plays straight through.
+func (t *tape) idle(want *reels) bool {
+	return t.play == nil && want == nil && t.fadeOut == 0 && t.fadeIn == 0
+}
+
+// restart starts the tape over on r, on want, with no fade: what it held
+// was of another ring, whose frames are gone.
+func (t *tape) restart(r *ring, want *reels) {
+	t.src, t.fadeOut, t.fadeIn = r, 0, 0
+	t.change(want)
+}
+
+// change has the tape play on want from its next frame, from silence.
+func (t *tape) change(want *reels) {
+	t.play, t.have, t.fed, t.made, t.drained = want, 0, 0, 0, false
+	if want != nil {
+		want.two.Reset()
+		want.six.Reset()
+	}
+}
+
+// read moves up to len(out)/r.channels frames of what the stretch s plays
+// of r at speed, on the tape, into out, and returns how many: fewer when
+// the ring has nothing to play, and at the end of the track. want is the
+// reels the deck asks for, to which the tape fades.
+func (t *tape) read(s *stretcher, r *ring, out []float32, speed float64, want *reels) int {
+	if r != t.src {
+		t.restart(r, want)
+	}
+	if t.idle(want) {
+		return s.read(r, out, speed)
+	}
+	ch := r.channels
+	n, got := len(out)/ch, 0
+	for got < n {
+		if t.fadeOut == 0 && t.fadeIn == 0 && t.play != want {
+			t.fadeOut = tapeFade
+		}
+		k := n - got
+		fading := t.fadeOut > 0
+		if fading {
+			k = min(k, t.fadeOut)
+		}
+		k = t.roll(s, r, out[ch*got:ch*(got+k)], speed)
+		t.fade(out[ch*got:ch*(got+k)], ch)
+		got += k
+		if fading && t.fadeOut == 0 {
+			// Faded out: the tape plays on the reels asked for, fading in.
+			if t.play != want {
+				t.change(want)
+			}
+			t.fadeIn = tapeFade
+			continue
+		}
+		if k == 0 {
+			break
+		}
+	}
+	return got
+}
+
+// fade has the frames of buf, of ch channels, fade out or in, as the tape
+// changes its reels.
+func (t *tape) fade(buf []float32, ch int) {
+	for f := 0; f < len(buf)/ch && (t.fadeOut > 0 || t.fadeIn > 0); f++ {
+		var g float32
+		if t.fadeOut > 0 {
+			t.fadeOut--
+			g = float32(t.fadeOut) / tapeFade
+		} else {
+			t.fadeIn--
+			g = 1 - float32(t.fadeIn)/tapeFade
+		}
+		for c := range ch {
+			buf[ch*f+c] *= g
+		}
+	}
+}
+
+// roll moves up to len(out)/r.channels frames of the stretch, through the
+// reels the tape plays on, into out, and returns how many.
+func (t *tape) roll(s *stretcher, r *ring, out []float32, speed float64) int {
+	if t.play == nil {
+		return s.read(r, out, speed)
+	}
+	ch := r.channels
+	c := t.play.of(ch)
+	n, got := len(out)/ch, 0
+	for {
+		read, wrote := c.Process(t.in[:ch*t.have], out[ch*got:ch*n])
+		copy(t.in[:], t.in[ch*read:ch*t.have])
+		t.have -= read
+		t.fed += int64(read)
+		t.made += int64(wrote)
+		got += wrote
+		if got == n || t.drained {
+			return got
+		}
+		// The converter took all it held: the stretch gives more.
+		k := s.read(r, t.in[:ch*tapeBlock], speed)
+		if k > 0 {
+			t.have = k
+			continue
+		}
+		if r.done.Load() && r.readable() == 0 && !s.pending(r) {
+			// The end of the track: the converter gives what it held back.
+			k := c.Flush(out[ch*got : ch*n])
+			t.made += int64(k)
+			got += k
+			t.drained = got < n
+		}
+		return got
+	}
+}
+
+// held returns the frames of the stretch's output the tape holds and is
+// yet to play, of r: what waits for the converter, and what it took and
+// holds back.
+func (t *tape) held(r *ring) float64 {
+	if t.play == nil || r != t.src || t.drained {
+		return 0
+	}
+	return max(0, float64(t.have)+float64(t.fed)-float64(t.made)*t.play.shift)
+}
+
+// pending reports whether the tape has more of r to play than the
+// stretch has.
+func (t *tape) pending(r *ring) bool {
+	return t.play != nil && r == t.src && !t.drained
+}

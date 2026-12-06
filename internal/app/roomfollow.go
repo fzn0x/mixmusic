@@ -90,7 +90,7 @@ func (a *App) followHost(on bool) {
 		p.SettingsChanged(playerServices{a}.Settings())
 		if !on {
 			// The speed of the track that plays is the settings' again.
-			a.roomSetSpeed(p.State().Speed)
+			a.roomSetSpeed(p.State().Tempo())
 		}
 	}
 }

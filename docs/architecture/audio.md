@@ -95,6 +95,23 @@
   `internal/app/reverb.go` gives the engine what the settings say, Sound
   effects off turning both off, and `internal/settings` keeps the room,
   the echo's preset and the mixes (`Reverb`, `Echo`, `EchoPresets`).
+  The sound moods of #547 (`mood.go`) belong to a deck's track, as its
+  speed does (`Cue.Mood`, `SetMood`): `tape.go` plays what the deck's
+  stretch gives through a `resample.Converter` from the mood's rate to
+  Rate, its reels made off the audio thread for two channels and six
+  (`tuneTo`), fading out and in as the shift changes, holding the deck's
+  stretch under MaxSpeed over the shift (`tempo`), and counting what it
+  holds back in where the deck is heard and in what it has left to play
+  (`held`, `pending`), so that the next track follows on its last
+  sample. Before the reverb, `Engine.moods` has the stages take the mood
+  of the active deck's track, its hall in place of the room `SetReverb`
+  set (`playRoom`), and runs `orbit.go`, 8D: Brown and Duda's spherical
+  head on stereo, a delay of Lagrange's cubic and a head-shadow shelf on
+  the ear turned from the sound, under a gain that keeps music's level;
+  pairwise constant-power panning around the five speakers on 5.1. It
+  stands still while the engine is paused, and fades over 50 ms.
+  `TestOrbitLevel`, `TestTapeShiftsPitch` and the like test them with
+  tones and clicks; `BenchmarkTape` and `BenchmarkOrbit` time them.
   Last, `correction.go` plays the correction of headphones of #616
   (`SetCorrection`), the filters of a ParametricEQ.txt, fading from one
   correction to the next, and skipped at none; `biquad.go` gives it

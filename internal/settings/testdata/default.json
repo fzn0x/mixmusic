@@ -60,6 +60,11 @@
   "autoplay": true,
   "songSpeed": 1,
   "podcastSpeed": 1,
+  "soundMood": {
+    "mood": "off",
+    "period": 8,
+    "direction": "left-to-right"
+  },
   "skipDisliked": true,
   "skipAi": false,
   "skipParts": {

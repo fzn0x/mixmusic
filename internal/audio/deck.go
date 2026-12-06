@@ -139,6 +139,12 @@ type deck struct {
 	cut  atomic.Bool
 	// sought is set once the deck was sought.
 	sought atomic.Bool
+	// mood is the sound mood the deck plays its track in (mood.go), and
+	// reels its tape's, which tape fades to: Engine.mu guards them, as it
+	// does speed, and tape is the audio thread's.
+	mood  Mood
+	reels *reels
+	tape  tape
 
 	cancel context.CancelFunc
 	done   chan struct{}
@@ -270,28 +276,56 @@ func (d *deck) position() int64 { return d.ring.Load().position() }
 
 // read moves up to len(out)/r.channels frames of r, at the deck's rate,
 // into out, and returns how many: on the audio thread.
-func (d *deck) read(r *ring, out []float32) int { return d.stretch.read(r, out, d.rate()) }
+func (d *deck) read(r *ring, out []float32) int {
+	return d.tape.read(&d.stretch, r, out, d.tempo(), d.wanted())
+}
 
-// rate is the speed the deck plays at: its speed, but a live stream's own,
-// as it comes only as fast as it is broadcast. Engine.mu guards it, as it
-// does speed.
+// rate is the speed the deck plays at, as it is heard: its tempo on the
+// tape it asks for. Engine.mu guards it, as it does speed.
 func (d *deck) rate() float64 {
+	if r := d.wanted(); r != nil {
+		return d.tempo() * r.shift
+	}
+	return d.tempo()
+}
+
+// tempo is the speed the deck's stretch plays at, at its track's own
+// pitch: its speed, slowed so that its tape plays no faster than
+// MaxSpeed, but a live stream's own, as it comes only as fast as it is
+// broadcast. Engine.mu guards it, as it does speed.
+func (d *deck) tempo() float64 {
 	if d.live.Load() {
 		return 1
 	}
+	if r := d.reels; r != nil {
+		return min(d.speed, MaxSpeed/r.shift)
+	}
 	return d.speed
+}
+
+// wanted is the reels the deck's tape plays on: none for a live stream.
+func (d *deck) wanted() *reels {
+	if d.live.Load() {
+		return nil
+	}
+	return d.reels
 }
 
 // heard returns the frame of the track the deck plays next, which the
 // stretch may hold back from what it read: on the audio thread.
 func (d *deck) heard() int64 {
 	r := d.ring.Load()
-	return r.start + d.stretch.position(r)
+	p := d.stretch.position(r)
+	if held := d.tape.held(r); held > 0 {
+		// What the tape holds plays after it.
+		p = max(0, p-int64(math.Round(held*d.tempo())))
+	}
+	return r.start + p
 }
 
 // pending reports whether the deck has more of r to play than r holds: on
 // the audio thread.
-func (d *deck) pending(r *ring) bool { return d.stretch.pending(r) }
+func (d *deck) pending(r *ring) bool { return d.stretch.pending(r) || d.tape.pending(r) }
 
 // left returns the frames heard, at the deck's rate, of its track left to
 // play, and whether it knows them: from the end of its ring, once that

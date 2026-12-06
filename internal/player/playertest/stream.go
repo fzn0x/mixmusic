@@ -35,3 +35,5 @@ func (Stream) Seek(time.Duration) {}
 func (Stream) SetVolume(float64) {}
 
 func (Stream) SetSpeed(float64) {}
+
+func (Stream) SetMood(audio.Mood) {}

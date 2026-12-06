@@ -136,7 +136,8 @@ func controlsInfo(np NowPlaying, at time.Time) *nowplaying.Info {
 
 // setSpeed keeps speed, as the system's controls ask it, as the speed of
 // the kind of track they show, which the player takes in: the podcasts'
-// for an episode, else the songs'.
+// for an episode, else the songs'. They ask the rate heard, which a sound
+// mood's tape shifts: the speed set is it over the shift.
 func (a *App) setSpeed(speed float64) {
 	a.controls.mu.Lock()
 	episode := a.controls.np.Track != nil && a.controls.np.Track.IsEpisode()
@@ -146,7 +147,7 @@ func (a *App) setSpeed(speed float64) {
 	if episode {
 		kept = &st.PodcastSpeed
 	}
-	if speed = settings.CleanSpeed(speed); speed == *kept {
+	if speed = settings.CleanSpeed(speed / a.moodShift()); speed == *kept {
 		return
 	}
 	*kept = speed

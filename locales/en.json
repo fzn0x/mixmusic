@@ -2163,6 +2163,16 @@
   "@cmdSleepTrack": {
     "description": "A command of the command palette, which takes a shortcut in Settings › Shortcuts: the music stops at the end of the track that plays."
   },
+  "cmdSoundMood": "Sound mood: {mood}",
+  "@cmdSoundMood": {
+    "description": "A command of the command palette, in its Playback group, one for each sound mood (#547): it plays songs in that mood from now on. {mood} is the mood's name: moodOff, moodSlowed, moodNightcore or mood8D.",
+    "placeholders": {
+      "mood": {
+        "type": "String",
+        "example": "Slowed + reverb"
+      }
+    }
+  },
   "cmdSpeedAt": "{kind, select, podcasts {Podcasts} other {Songs}} play at {speed}",
   "@cmdSpeedAt": {
     "placeholders": {
@@ -8733,6 +8743,134 @@
     "placeholders": {
       "title": {
         "type": "String"
+      }
+    }
+  },
+  "mood8D": "8D",
+  "@mood8D": {
+    "description": "A sound mood: the song's sound turns around the listener's head. A choice of Settings › Playback › Sound mood, of the speed button's menu by the player and of the mini player's right-click menu, and the {mood} of cmdSoundMood, moodMenuLabel and moodTurnOff; the player bar shows it after the artists while it plays. 8D is what the genre is called: keep it unless the language writes it otherwise."
+  },
+  "mood8DDesc": "The sound turns around your head, best heard in headphones.",
+  "@mood8DDesc": {
+    "description": "Under 8D (mood8D), a choice of Settings › Playback › Sound mood."
+  },
+  "moodDirection": "8D direction",
+  "@moodDirection": {
+    "description": "In Settings › Playback › Sound mood, while 8D is chosen: the row of which way 8D turns the sound around the head, and the name of its choice to screen readers."
+  },
+  "moodDirectionDesc": "Which way the sound passes in front of you.",
+  "@moodDirectionDesc": {
+    "description": "Under 8D direction (moodDirection), in Settings › Playback › Sound mood."
+  },
+  "moodHint": "A sound mood changes the songs MixMusic plays itself. Podcasts play as they are, and so does everything Spotify's players and cast devices play. The speed you set plays on top of the mood. A live stream plays as it's broadcast, and a listening room in step with its guests: they play no Nightcore, and only the reverb of Slowed + reverb.",
+  "@moodHint": {
+    "description": "Under the choices of Settings › Playback › Sound mood. Slowed + reverb and Nightcore are the moods' names, as moodSlowed and moodNightcore say them."
+  },
+  "moodLeftToRight": "Left to right",
+  "@moodLeftToRight": {
+    "description": "A choice of 8D direction (moodDirection): the sound passes in front of the listener from their left to their right."
+  },
+  "moodLockedCast": "{device} plays songs as they are",
+  "@moodLockedCast": {
+    "description": "A lowercase fragment, the {why} of moodMenuLabel: why no sound mood plays while the player plays on a cast device, which plays what MixMusic sends it.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Living Room TV"
+      }
+    }
+  },
+  "moodLockedEpisode": "podcasts play as they are",
+  "@moodLockedEpisode": {
+    "description": "A lowercase fragment, the {why} of moodMenuLabel: why no sound mood plays while a podcast's episode plays."
+  },
+  "moodLockedLive": "a live stream plays as it's broadcast",
+  "@moodLockedLive": {
+    "description": "A lowercase fragment, the {why} of moodMenuLabel: why Nightcore, which plays faster, doesn't play a live stream."
+  },
+  "moodLockedRoom": "a listening room plays in step",
+  "@moodLockedRoom": {
+    "description": "A lowercase fragment, the {why} of moodMenuLabel: why Nightcore, which plays faster, doesn't play in a listening room (Listen with friends), whose computers play the same songs at the same moment."
+  },
+  "moodLockedSpotify": "Spotify plays this one as it is",
+  "@moodLockedSpotify": {
+    "description": "A lowercase fragment, the {why} of moodMenuLabel: why no sound mood plays a track Spotify's player plays, in MixMusic or on Spotify Connect."
+  },
+  "moodMenuLabel": "{mood}: {why}",
+  "@moodMenuLabel": {
+    "description": "A sound mood that can't play what plays now, or plays only part of itself: a dimmed item of the mini player's right-click menu, and the tip of the mood in the speed button's menu by the player. {mood} is its name, as moodNightcore; {why} a lowercase fragment, as moodLockedLive or moodOnlyReverbLive.",
+    "placeholders": {
+      "mood": {
+        "type": "String",
+        "example": "Nightcore"
+      },
+      "why": {
+        "type": "String",
+        "example": "a live stream plays as it's broadcast"
+      }
+    }
+  },
+  "moodNightcore": "Nightcore",
+  "@moodNightcore": {
+    "description": "A sound mood: songs play faster and higher, as the genre of that name does. A choice of Settings › Playback › Sound mood, of the speed button's menu by the player and of the mini player's right-click menu, and the {mood} of cmdSoundMood, moodMenuLabel and moodTurnOff; the player bar shows it after the artists while it plays. Keep the genre's name unless the language writes it otherwise."
+  },
+  "moodNightcoreDesc": "Faster and higher: 1.25×, 3.86 semitones up.",
+  "@moodNightcoreDesc": {
+    "description": "Under Nightcore (moodNightcore), a choice of Settings › Playback › Sound mood: the song plays 1.25 times as fast, 3.86 semitones higher."
+  },
+  "moodOff": "Off",
+  "@moodOff": {
+    "description": "The first choice of Sound mood, in Settings › Playback, the speed button's menu and the mini player's right-click menu, and the {mood} of cmdSoundMood: songs play with no sound mood."
+  },
+  "moodOffDesc": "Songs play as they are.",
+  "@moodOffDesc": {
+    "description": "Under Off (moodOff), a choice of Settings › Playback › Sound mood."
+  },
+  "moodOnlyReverbLive": "only its reverb, on a live stream",
+  "@moodOnlyReverbLive": {
+    "description": "A lowercase fragment, the {why} of moodMenuLabel, for Slowed + reverb while a live stream plays: it doesn't slow the stream down, and plays only its reverb."
+  },
+  "moodOnlyReverbRoom": "only its reverb, in a listening room",
+  "@moodOnlyReverbRoom": {
+    "description": "A lowercase fragment, the {why} of moodMenuLabel, for Slowed + reverb in a listening room (Listen with friends): it doesn't slow the songs down, as the room's computers play them at the same moment, and plays only its reverb."
+  },
+  "moodPeriod": "8D period",
+  "@moodPeriod": {
+    "description": "In Settings › Playback › Sound mood, while 8D is chosen: the row of how long the sound takes to turn once around the head, and the name of its slider to screen readers."
+  },
+  "moodPeriodAt": "One turn every {seconds} s.",
+  "@moodPeriodAt": {
+    "description": "Under 8D period (moodPeriod), in Settings › Playback › Sound mood. {seconds} is a number of seconds from 3 to 30, in steps of 0.5, as 8.5; \"s\" is the symbol of seconds.",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "8.5"
+      }
+    }
+  },
+  "moodRightToLeft": "Right to left",
+  "@moodRightToLeft": {
+    "description": "A choice of 8D direction (moodDirection): the sound passes in front of the listener from their right to their left."
+  },
+  "moodSlowed": "Slowed + reverb",
+  "@moodSlowed": {
+    "description": "A sound mood: songs play slower and lower, with a reverb, as the genre of that name does. A choice of Settings › Playback › Sound mood, of the speed button's menu by the player and of the mini player's right-click menu, and the {mood} of cmdSoundMood, moodMenuLabel and moodTurnOff; the player bar shows it after the artists while it plays. Many languages keep the genre's English name."
+  },
+  "moodSlowedDesc": "Slower and deeper, in a hall: 0.85×, 2.81 semitones down.",
+  "@moodSlowedDesc": {
+    "description": "Under Slowed + reverb (moodSlowed), a choice of Settings › Playback › Sound mood: the song plays at 0.85 times its speed, 2.81 semitones lower, with the reverb of a concert hall."
+  },
+  "moodTitle": "Sound mood",
+  "@moodTitle": {
+    "description": "In Settings › Playback, the title of the group of sound moods and of the row of its choices; the title of their part of the speed button's menu by the player, and of the mini player's right-click submenu of them. A sound mood changes how songs sound: Slowed + reverb, Nightcore or 8D."
+  },
+  "moodTurnOff": "Turn off {mood}",
+  "@moodTurnOff": {
+    "description": "The tip, and the name to screen readers, of the sound mood's name after the artists in the player bar: a click on it turns the mood off. {mood} is its name, as moodSlowed.",
+    "placeholders": {
+      "mood": {
+        "type": "String",
+        "example": "Slowed + reverb"
       }
     }
   },

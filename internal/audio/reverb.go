@@ -532,26 +532,21 @@ func (f *reverb) level(buf []float32, ch int) {
 // or at a wet level of 0, the stage is skipped once its levels glided
 // there, and the samples come out as they went in. The first time the
 // reverb is turned on, it makes its rooms, here rather than on the audio
-// thread.
+// thread. While the active deck's track plays in a mood with a reverb of
+// its own, that one plays, and r once it no longer does (mood.go).
 func (e *Engine) SetReverb(r Reverb) {
-	e.mu.Lock()
-	built := e.verb.rooms != nil
-	e.mu.Unlock()
-	var rs *[roomCount]*room
-	if r.On && !built {
-		rs = newRooms()
+	if r.On {
+		e.readyRooms()
 	}
 	e.mu.Lock()
-	if rs != nil && e.verb.rooms == nil {
-		e.verb.rooms = rs
-	}
-	e.verb.setTo(r)
+	e.mood.room = r
+	e.playRoom()
 	e.mu.Unlock()
 }
 
-// Reverb returns what the reverb glides to, as SetReverb set it.
+// Reverb returns what SetReverb set the reverb to.
 func (e *Engine) Reverb() Reverb {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	return e.verb.set
+	return e.mood.room
 }

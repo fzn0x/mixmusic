@@ -43,4 +43,8 @@ type Cue struct {
 	// Blend has Crossfade blend the two tracks as it says, rather than
 	// fade them evenly (mix.go).
 	Blend *Blend
+	// Mood is the sound mood the track plays in (mood.go): its zero value
+	// plays it as it is. Under a mood's Shift, the track plays at Speed,
+	// and at its Blend's, on the mood's tape, its pitch moving with it.
+	Mood Mood
 }

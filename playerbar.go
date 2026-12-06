@@ -92,6 +92,7 @@ func (s *shell) nowPlayingInfo(c *ui.Context) {
 		ui.Row(c).Gap(6).MinWidth(0).Children(func() {
 			s.sourceMark(c, t.Source, false)
 			ui.Text(c, s.artistsLine(t)).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0)
+			s.moodName(c)
 		})
 		if next, ok := s.st.UpNext(); ok && next.Track.ID != t.ID && s.panel != "queue" {
 			if w, _ := c.Size(); w >= 1100 {
@@ -123,8 +124,13 @@ func (s *shell) artistsLine(t media.Track) string {
 		}
 	}
 	// While MixMusic plays it at another speed than its own.
-	if sp := s.st.Speed; sp > 0 && sp != 1 && s.st.Source != nil {
+	if sp := s.heardSpeed(); sp > 0 && sp != 1 && s.st.Source != nil {
 		line = locales.PlayerSpeed(line, speedLabel(sp))
+	}
+	// A phone's bar opens the now playing sheet as it's tapped: it names
+	// the sound mood that plays in its line, with no button of its own.
+	if onPhone && s.st.Mood.On() {
+		line = locales.PlayerSpeed(line, moodTitle(s.st.Mood))
 	}
 	if s.st.Waiting {
 		line = locales.PlayerWaiting(line)

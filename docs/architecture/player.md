@@ -104,6 +104,19 @@
   the engine follows (`Followed`), the next entry becomes current as after
   a crossfade (`becomeCurrent`); a Followed the state no longer lets moves
   on as an end does, and one after a load changes nothing.
+- **Sound moods** (`mood.go`, #547): each track the engine plays takes
+  the settings' mood with its speed (`pace`), as `Cue.Mood` and
+  `Stream.SetMood`: none for a podcast's episode, on a Spotify device or
+  a remote output (`State.Remote`), and on a live stream or while the
+  app's `InStep` tells the player plays in a listening room, only 8D and
+  Slowed + reverb's reverb, with no tape. `State.Speed` is the rate heard,
+  the speed set times the mood's `State.Shift`, no faster than 3×, which
+  everything that follows the speed follows; the engine takes the speed
+  under the tape (`State.Tempo`). Automix plans with both songs' rates
+  heard, and the engine takes a Matched blend's speed over the next
+  song's shift (`mixCue`). The app has the player take its mood
+  again as a room starts or ends (`StepChanged`), and keeps a rate the
+  system's controls ask over the shift as the speed.
 - **5.1 surround** (`surroundready.go`): a stream plays its 5.1 audio
   while the settings ask for it, once the app tells it plays at once
   (`Surrounds.SurroundReady`). Until then the engine plays its stereo

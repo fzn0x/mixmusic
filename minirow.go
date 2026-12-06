@@ -122,6 +122,7 @@ func (s *shell) miniHiddenItems(m *ui.Menu) {
 func (s *shell) miniMenu(m *ui.Menu) {
 	s.miniHiddenItems(m)
 	s.speedItems(m)
+	s.moodItems(m)
 	s.sleepItems(m)
 	s.floatingLyricsItems(m)
 }

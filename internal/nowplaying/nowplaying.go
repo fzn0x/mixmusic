@@ -53,9 +53,10 @@ type Info struct {
 // its bytes: on Linux, MPRIS hands the desktop its address.
 const CoverFiles = runtime.GOOS == "linux"
 
-// The speeds MixMusic plays at, which the system's controls may ask.
+// The speeds MixMusic plays at, which the system's controls may ask: as
+// slow as half speed in Slowed + reverb, 0.85 of it (#547).
 const (
-	MinRate = 0.5
+	MinRate = 0.425
 	MaxRate = 3
 )
 

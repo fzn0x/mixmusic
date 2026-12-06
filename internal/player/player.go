@@ -140,8 +140,14 @@ type State struct {
 	Mix *Mix
 	// Speed is the speed the current track plays at, at its own pitch: 1 is
 	// its own speed. What MixMusic's own engine plays takes the settings'
-	// speed of its kind; Spotify plays its own tracks at their own.
+	// speed of its kind; Spotify plays its own tracks at their own. Under a
+	// sound mood that shifts it, it is the rate heard: the speed set on the
+	// mood's tape, Shift.
 	Speed float64
+	// Mood is the sound mood the current track plays in, MoodOff for none,
+	// and Shift the speed of its tape, in Speed, 1 for none (mood.go).
+	Mood  settings.Mood
+	Shift float64
 	// Remote is set while the streams play on a device away from the
 	// computer, as a cast device (SetOutput): Volume and Muted are its own.
 	Remote bool
@@ -343,6 +349,9 @@ type Stream interface {
 	SetVolume(v float64)
 	// SetSpeed plays the track loaded at speed.
 	SetSpeed(speed float64)
+	// SetMood plays the track loaded in the sound mood m: its tape's
+	// shift moves its pitch with its speed (mood.go).
+	SetMood(m audio.Mood)
 }
 
 // These are the times the player keeps; tests shorten them.
@@ -588,6 +597,8 @@ type Player struct {
 	engine Stream
 	// sleep is what the sleep timer keeps beside State.Sleep (sleep.go).
 	sleep sleepState
+	// mood is how the engine plays State.Mood (mood.go).
+	mood audio.Mood
 }
 
 // New returns a player of the queue saved, which plays through stream and
@@ -635,7 +646,7 @@ func New(svc Services, stream Stream, device Device, saved Saved) *Player {
 		}
 		p.s.Duration = ms(p.s.Queue[p.s.Index].Track.DurationMs)
 		// Whether it is a live stream, its stream tells once found.
-		p.s.Speed = speedOf(st, p.s.Queue[p.s.Index].Track, false)
+		p.pace(st, p.s.Queue[p.s.Index].Track, false)
 		p.s.Shuffle = saved.Shuffle
 		if saved.Repeat == RepeatAll || saved.Repeat == RepeatOne {
 			p.s.Repeat = saved.Repeat

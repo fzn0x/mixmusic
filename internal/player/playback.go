@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/automix"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -290,20 +291,23 @@ func speedOf(s settings.Settings, t media.Track, live bool) float64 {
 // its own speed.
 func (p *Player) onDevice() bool { return p.s.Source != nil && p.s.Source.Mode != ModeStream }
 
-// applySpeed plays the current track at the speed s gives its kind, unless
-// a Spotify device plays it.
+// applySpeed plays the current track at the speed s gives its kind, in
+// the sound mood they choose for it, unless a Spotify device plays it.
 func (p *Player) applySpeed(s settings.Settings) {
 	cur, ok := p.s.Current()
 	if !ok || p.onDevice() {
 		return
 	}
-	speed := speedOf(s, cur.Track, p.s.Live)
-	if speed == p.s.Speed {
+	speed, id, mood := p.s.Speed, p.s.Mood, p.mood
+	p.pace(s, cur.Track, p.s.Live)
+	if p.s.Speed == speed && p.s.Mood == id && p.mood == mood {
 		return
 	}
-	p.s.Speed = speed
 	if p.loaded {
-		p.stream.SetSpeed(speed)
+		if p.mood != mood {
+			p.stream.SetMood(p.mood)
+		}
+		p.stream.SetSpeed(p.tempo())
 	}
 	p.emit(StateChange)
 	p.report()
@@ -421,8 +425,8 @@ func (p *Player) playOnDevice(token int, entry Item, src Source, start time.Dura
 	p.stopStream()
 	p.s.Live = false
 	p.connect.use(d)
-	// Spotify's players have no speed but the track's own.
-	p.s.Speed = 1
+	// Spotify's players have no speed but the track's own, nor a mood.
+	p.s.Speed, p.s.Mood, p.s.Shift, p.mood = 1, settings.MoodOff, 1, audio.Mood{}
 	// The device may have gone on to it by itself, from the track before.
 	followed := p.connect.take(entry.UID)
 	if !autoplay {
@@ -501,7 +505,7 @@ func (p *Player) loadStream(src Source, start time.Duration, autoplay bool) {
 	p.loaded = true
 	p.paused = !autoplay
 	cur, _ := p.s.Current()
-	p.s.Speed = speedOf(p.svc.Settings(), cur.Track, p.s.Live)
+	p.pace(p.svc.Settings(), cur.Track, p.s.Live)
 	p.unsounded, p.soundFrom = autoplay, start
 	// Its 5.1 audio, while it isn't ready, plays once it is.
 	p.knowReady(src)
@@ -679,7 +683,7 @@ func (p *Player) retryStream(why error) {
 			p.setLive(src.Live)
 			p.loaded = true
 			p.paused = !autoplay
-			p.s.Speed = speedOf(p.svc.Settings(), entry.Track, p.s.Live)
+			p.pace(p.svc.Settings(), entry.Track, p.s.Live)
 			p.unsounded, p.soundFrom = autoplay, at
 			p.loadAudio(src, p.cue(at, autoplay), true)
 			p.readySurround()
@@ -898,7 +902,7 @@ func (p *Player) becomeCurrent(i int, next Item, src Source) {
 	p.setLive(src.Live)
 	p.s.Error = ""
 	// The track fading out keeps its speed, and next plays at its own.
-	p.s.Speed = speedOf(p.svc.Settings(), next.Track, p.s.Live)
+	p.pace(p.svc.Settings(), next.Track, p.s.Live)
 	p.emit(TrackChange)
 	p.report()
 	p.loaded = true

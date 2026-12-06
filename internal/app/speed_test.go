@@ -13,10 +13,11 @@ import (
 )
 
 // TestSpeedRanges has the engine, the settings and the system's controls
-// offer the same speeds.
+// offer the same speeds, the controls the slowest heard, in Slowed +
+// reverb, too.
 func TestSpeedRanges(t *testing.T) {
 	if audio.MinSpeed != settings.MinSpeed || audio.MaxSpeed != settings.MaxSpeed ||
-		nowplaying.MinRate != settings.MinSpeed || nowplaying.MaxRate != settings.MaxSpeed {
+		nowplaying.MinRate != settings.MinSpeed*audio.Slowed.Shift || nowplaying.MaxRate != settings.MaxSpeed {
 		t.Errorf("the engine plays from %v to %v, the settings from %v to %v, the system's controls from %v to %v",
 			audio.MinSpeed, audio.MaxSpeed, settings.MinSpeed, settings.MaxSpeed, nowplaying.MinRate, nowplaying.MaxRate)
 	}

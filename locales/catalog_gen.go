@@ -24560,6 +24560,266 @@ func (msgs Messages) LyricsLocalTip() string {
 	return Catalog.Format(msgs.locale, "lyricsLocalTip", nil)
 }
 
+// LyricsLookAlign says "Alignment"
+// in the language the app shows.
+//
+// The title of a row of Settings › Playback › Lyrics: the side the
+// lines of the lyrics line up on. Its choices are lyricsLookAlignStart,
+// lyricsLookAlignCenter and lyricsLookAlignEnd.
+func LyricsLookAlign() string { return In(i18n.Locale()).LyricsLookAlign() }
+
+// LyricsLookAlign says "Alignment"
+// in the language of msgs.
+//
+// The title of a row of Settings › Playback › Lyrics: the side the
+// lines of the lyrics line up on. Its choices are lyricsLookAlignStart,
+// lyricsLookAlignCenter and lyricsLookAlignEnd.
+func (msgs Messages) LyricsLookAlign() string {
+	return Catalog.Format(msgs.locale, "lyricsLookAlign", nil)
+}
+
+// LyricsLookAlignCenter says "Centre"
+// in the language the app shows.
+//
+// A choice of lyricsLookAlign, a short button: the lines are centred.
+func LyricsLookAlignCenter() string { return In(i18n.Locale()).LyricsLookAlignCenter() }
+
+// LyricsLookAlignCenter says "Centre"
+// in the language of msgs.
+//
+// A choice of lyricsLookAlign, a short button: the lines are centred.
+func (msgs Messages) LyricsLookAlignCenter() string {
+	return Catalog.Format(msgs.locale, "lyricsLookAlignCenter", nil)
+}
+
+// LyricsLookAlignDesc says "Where the lines of the lyrics line up, here and in the full-screen lyrics. A line in a script written right to left, …"
+// in the language the app shows.
+//
+// Under lyricsLookAlign, in Settings › Playback › Lyrics.
+func LyricsLookAlignDesc() string { return In(i18n.Locale()).LyricsLookAlignDesc() }
+
+// LyricsLookAlignDesc says "Where the lines of the lyrics line up, here and in the full-screen lyrics. A line in a script written right to left, …"
+// in the language of msgs.
+//
+// Under lyricsLookAlign, in Settings › Playback › Lyrics.
+func (msgs Messages) LyricsLookAlignDesc() string {
+	return Catalog.Format(msgs.locale, "lyricsLookAlignDesc", nil)
+}
+
+// LyricsLookAlignEnd says "End"
+// in the language the app shows.
+//
+// A choice of lyricsLookAlign, a short button: the lines line up on the
+// side the text reads to, the right in English.
+func LyricsLookAlignEnd() string { return In(i18n.Locale()).LyricsLookAlignEnd() }
+
+// LyricsLookAlignEnd says "End"
+// in the language of msgs.
+//
+// A choice of lyricsLookAlign, a short button: the lines line up on the
+// side the text reads to, the right in English.
+func (msgs Messages) LyricsLookAlignEnd() string {
+	return Catalog.Format(msgs.locale, "lyricsLookAlignEnd", nil)
+}
+
+// LyricsLookAlignStart says "Start"
+// in the language the app shows.
+//
+// A choice of lyricsLookAlign, a short button: the lines line up on the
+// side the text reads from, the left in English.
+func LyricsLookAlignStart() string { return In(i18n.Locale()).LyricsLookAlignStart() }
+
+// LyricsLookAlignStart says "Start"
+// in the language of msgs.
+//
+// A choice of lyricsLookAlign, a short button: the lines line up on the
+// side the text reads from, the left in English.
+func (msgs Messages) LyricsLookAlignStart() string {
+	return Catalog.Format(msgs.locale, "lyricsLookAlignStart", nil)
+}
+
+// LyricsLookDuets says "Show duet singers apart"
+// in the language the app shows.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its switch, on at first.
+func LyricsLookDuets() string { return In(i18n.Locale()).LyricsLookDuets() }
+
+// LyricsLookDuets says "Show duet singers apart"
+// in the language of msgs.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its switch, on at first.
+func (msgs Messages) LyricsLookDuets() string {
+	return Catalog.Format(msgs.locale, "lyricsLookDuets", nil)
+}
+
+// LyricsLookDuetsDesc says "In lyrics that say who sings each line, the first singer's lines go to the start side, the second's to the end side, …"
+// in the language the app shows.
+//
+// Under lyricsLookDuets, in Settings › Playback › Lyrics. Alignment is
+// lyricsLookAlign, the row above; the start side is the left in English,
+// the end side the right.
+func LyricsLookDuetsDesc() string { return In(i18n.Locale()).LyricsLookDuetsDesc() }
+
+// LyricsLookDuetsDesc says "In lyrics that say who sings each line, the first singer's lines go to the start side, the second's to the end side, …"
+// in the language of msgs.
+//
+// Under lyricsLookDuets, in Settings › Playback › Lyrics. Alignment is
+// lyricsLookAlign, the row above; the start side is the left in English,
+// the end side the right.
+func (msgs Messages) LyricsLookDuetsDesc() string {
+	return Catalog.Format(msgs.locale, "lyricsLookDuetsDesc", nil)
+}
+
+// LyricsLookOthers says "Other lines"
+// in the language the app shows.
+//
+// The title of a row of Settings › Playback › Lyrics: how the lines of
+// synced lyrics other than the line being sung show. Its choices are
+// lyricsLookOthersSame, lyricsLookOthersDim and lyricsLookOthersBlur.
+func LyricsLookOthers() string { return In(i18n.Locale()).LyricsLookOthers() }
+
+// LyricsLookOthers says "Other lines"
+// in the language of msgs.
+//
+// The title of a row of Settings › Playback › Lyrics: how the lines of
+// synced lyrics other than the line being sung show. Its choices are
+// lyricsLookOthersSame, lyricsLookOthersDim and lyricsLookOthersBlur.
+func (msgs Messages) LyricsLookOthers() string {
+	return Catalog.Format(msgs.locale, "lyricsLookOthers", nil)
+}
+
+// LyricsLookOthersBlur says "Blur"
+// in the language the app shows.
+//
+// A choice of lyricsLookOthers, a short button: the other lines blur, the
+// more the farther they are from the line sung.
+func LyricsLookOthersBlur() string { return In(i18n.Locale()).LyricsLookOthersBlur() }
+
+// LyricsLookOthersBlur says "Blur"
+// in the language of msgs.
+//
+// A choice of lyricsLookOthers, a short button: the other lines blur, the
+// more the farther they are from the line sung.
+func (msgs Messages) LyricsLookOthersBlur() string {
+	return Catalog.Format(msgs.locale, "lyricsLookOthersBlur", nil)
+}
+
+// LyricsLookOthersDesc says "How the lines of synced lyrics away from the line sung show, in the panel and on the now playing page: as they are, d…"
+// in the language the app shows.
+//
+// Under lyricsLookOthers, in Settings › Playback › Lyrics.
+func LyricsLookOthersDesc() string { return In(i18n.Locale()).LyricsLookOthersDesc() }
+
+// LyricsLookOthersDesc says "How the lines of synced lyrics away from the line sung show, in the panel and on the now playing page: as they are, d…"
+// in the language of msgs.
+//
+// Under lyricsLookOthers, in Settings › Playback › Lyrics.
+func (msgs Messages) LyricsLookOthersDesc() string {
+	return Catalog.Format(msgs.locale, "lyricsLookOthersDesc", nil)
+}
+
+// LyricsLookOthersDim says "Dim"
+// in the language the app shows.
+//
+// A choice of lyricsLookOthers, a short button: the other lines fade, and
+// get smaller, the farther they are from the line sung.
+func LyricsLookOthersDim() string { return In(i18n.Locale()).LyricsLookOthersDim() }
+
+// LyricsLookOthersDim says "Dim"
+// in the language of msgs.
+//
+// A choice of lyricsLookOthers, a short button: the other lines fade, and
+// get smaller, the farther they are from the line sung.
+func (msgs Messages) LyricsLookOthersDim() string {
+	return Catalog.Format(msgs.locale, "lyricsLookOthersDim", nil)
+}
+
+// LyricsLookOthersSame says "Unchanged"
+// in the language the app shows.
+//
+// A choice of lyricsLookOthers, a short button: the other lines show as
+// they always did, unchanged.
+func LyricsLookOthersSame() string { return In(i18n.Locale()).LyricsLookOthersSame() }
+
+// LyricsLookOthersSame says "Unchanged"
+// in the language of msgs.
+//
+// A choice of lyricsLookOthers, a short button: the other lines show as
+// they always did, unchanged.
+func (msgs Messages) LyricsLookOthersSame() string {
+	return Catalog.Format(msgs.locale, "lyricsLookOthersSame", nil)
+}
+
+// LyricsLookSize says "Lyrics size"
+// in the language the app shows.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its slider, from 75% to 250%: how large the lyrics are in the lyrics
+// panel, on the now playing page and in the mini player.
+func LyricsLookSize() string { return In(i18n.Locale()).LyricsLookSize() }
+
+// LyricsLookSize says "Lyrics size"
+// in the language of msgs.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its slider, from 75% to 250%: how large the lyrics are in the lyrics
+// panel, on the now playing page and in the mini player.
+func (msgs Messages) LyricsLookSize() string {
+	return Catalog.Format(msgs.locale, "lyricsLookSize", nil)
+}
+
+// LyricsLookSizeDesc says "How large the lyrics are in the panel, on the now playing page and in the mini player, on top of Text size and Zoom. …"
+// in the language the app shows.
+//
+// Under lyricsLookSize, in Settings › Playback › Lyrics. Text size and
+// Zoom are the names of two settings of Settings › Appearance; Appearance
+// › Lyrics style is a group of settings.
+func LyricsLookSizeDesc() string { return In(i18n.Locale()).LyricsLookSizeDesc() }
+
+// LyricsLookSizeDesc says "How large the lyrics are in the panel, on the now playing page and in the mini player, on top of Text size and Zoom. …"
+// in the language of msgs.
+//
+// Under lyricsLookSize, in Settings › Playback › Lyrics. Text size and
+// Zoom are the names of two settings of Settings › Appearance; Appearance
+// › Lyrics style is a group of settings.
+func (msgs Messages) LyricsLookSizeDesc() string {
+	return Catalog.Format(msgs.locale, "lyricsLookSizeDesc", nil)
+}
+
+// LyricsLookSpacing says "Line spacing"
+// in the language the app shows.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its slider, from 1× to 4×: the room between the lines of the lyrics.
+func LyricsLookSpacing() string { return In(i18n.Locale()).LyricsLookSpacing() }
+
+// LyricsLookSpacing says "Line spacing"
+// in the language of msgs.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its slider, from 1× to 4×: the room between the lines of the lyrics.
+func (msgs Messages) LyricsLookSpacing() string {
+	return Catalog.Format(msgs.locale, "lyricsLookSpacing", nil)
+}
+
+// LyricsLookSpacingDesc says "The room between the lines of the lyrics, here and in the full-screen lyrics: 1× is as they were."
+// in the language the app shows.
+//
+// Under lyricsLookSpacing, in Settings › Playback › Lyrics. 1× is a
+// multiplier, as the slider shows it.
+func LyricsLookSpacingDesc() string { return In(i18n.Locale()).LyricsLookSpacingDesc() }
+
+// LyricsLookSpacingDesc says "The room between the lines of the lyrics, here and in the full-screen lyrics: 1× is as they were."
+// in the language of msgs.
+//
+// Under lyricsLookSpacing, in Settings › Playback › Lyrics. 1× is a
+// multiplier, as the slider shows it.
+func (msgs Messages) LyricsLookSpacingDesc() string {
+	return Catalog.Format(msgs.locale, "lyricsLookSpacingDesc", nil)
+}
+
 // LyricsLooking says "Looking for the lyrics…"
 // in the language the app shows.
 func LyricsLooking() string { return In(i18n.Locale()).LyricsLooking() }

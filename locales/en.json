@@ -7798,6 +7798,70 @@
   "lyricsLangUrdu": "Urdu",
   "lyricsLangVietnamese": "Vietnamese",
   "lyricsLocalTip": "Shows the lyrics in Latin letters too, made on this computer: nothing is sent.",
+  "lyricsLookAlign": "Alignment",
+  "@lyricsLookAlign": {
+    "description": "The title of a row of Settings › Playback › Lyrics: the side the lines of the lyrics line up on. Its choices are lyricsLookAlignStart, lyricsLookAlignCenter and lyricsLookAlignEnd."
+  },
+  "lyricsLookAlignCenter": "Centre",
+  "@lyricsLookAlignCenter": {
+    "description": "A choice of lyricsLookAlign, a short button: the lines are centred."
+  },
+  "lyricsLookAlignDesc": "Where the lines of the lyrics line up, here and in the full-screen lyrics. A line in a script written right to left, as Arabic, takes the other side.",
+  "@lyricsLookAlignDesc": {
+    "description": "Under lyricsLookAlign, in Settings › Playback › Lyrics."
+  },
+  "lyricsLookAlignEnd": "End",
+  "@lyricsLookAlignEnd": {
+    "description": "A choice of lyricsLookAlign, a short button: the lines line up on the side the text reads to, the right in English."
+  },
+  "lyricsLookAlignStart": "Start",
+  "@lyricsLookAlignStart": {
+    "description": "A choice of lyricsLookAlign, a short button: the lines line up on the side the text reads from, the left in English."
+  },
+  "lyricsLookDuets": "Show duet singers apart",
+  "@lyricsLookDuets": {
+    "description": "The title of a row of Settings › Playback › Lyrics, and the label of its switch, on at first."
+  },
+  "lyricsLookDuetsDesc": "In lyrics that say who sings each line, the first singer's lines go to the start side, the second's to the end side, and a group's to the middle, whatever Alignment says. Background vocals show in a smaller row under their line.",
+  "@lyricsLookDuetsDesc": {
+    "description": "Under lyricsLookDuets, in Settings › Playback › Lyrics. Alignment is lyricsLookAlign, the row above; the start side is the left in English, the end side the right."
+  },
+  "lyricsLookOthers": "Other lines",
+  "@lyricsLookOthers": {
+    "description": "The title of a row of Settings › Playback › Lyrics: how the lines of synced lyrics other than the line being sung show. Its choices are lyricsLookOthersSame, lyricsLookOthersDim and lyricsLookOthersBlur."
+  },
+  "lyricsLookOthersBlur": "Blur",
+  "@lyricsLookOthersBlur": {
+    "description": "A choice of lyricsLookOthers, a short button: the other lines blur, the more the farther they are from the line sung."
+  },
+  "lyricsLookOthersDesc": "How the lines of synced lyrics away from the line sung show, in the panel and on the now playing page: as they are, dimmer and smaller the farther they are, or blurred. Blur can slow down a computer whose graphics card doesn't help draw.",
+  "@lyricsLookOthersDesc": {
+    "description": "Under lyricsLookOthers, in Settings › Playback › Lyrics."
+  },
+  "lyricsLookOthersDim": "Dim",
+  "@lyricsLookOthersDim": {
+    "description": "A choice of lyricsLookOthers, a short button: the other lines fade, and get smaller, the farther they are from the line sung."
+  },
+  "lyricsLookOthersSame": "Unchanged",
+  "@lyricsLookOthersSame": {
+    "description": "A choice of lyricsLookOthers, a short button: the other lines show as they always did, unchanged."
+  },
+  "lyricsLookSize": "Lyrics size",
+  "@lyricsLookSize": {
+    "description": "The title of a row of Settings › Playback › Lyrics, and the label of its slider, from 75% to 250%: how large the lyrics are in the lyrics panel, on the now playing page and in the mini player."
+  },
+  "lyricsLookSizeDesc": "How large the lyrics are in the panel, on the now playing page and in the mini player, on top of Text size and Zoom. The full-screen lyrics have their own size, in Appearance › Lyrics style.",
+  "@lyricsLookSizeDesc": {
+    "description": "Under lyricsLookSize, in Settings › Playback › Lyrics. Text size and Zoom are the names of two settings of Settings › Appearance; Appearance › Lyrics style is a group of settings."
+  },
+  "lyricsLookSpacing": "Line spacing",
+  "@lyricsLookSpacing": {
+    "description": "The title of a row of Settings › Playback › Lyrics, and the label of its slider, from 1× to 4×: the room between the lines of the lyrics."
+  },
+  "lyricsLookSpacingDesc": "The room between the lines of the lyrics, here and in the full-screen lyrics: 1× is as they were.",
+  "@lyricsLookSpacingDesc": {
+    "description": "Under lyricsLookSpacing, in Settings › Playback › Lyrics. 1× is a multiplier, as the slider shows it."
+  },
   "lyricsLooking": "Looking for the lyrics…",
   "lyricsNotFound": "No lyrics found for this track.",
   "@lyricsNotFound": {

@@ -11224,6 +11224,24 @@ func (msgs Messages) DownloadQualityAbout() string {
 	return Catalog.Format(msgs.locale, "downloadQualityAbout", nil)
 }
 
+// DownloadQualityAboutPhone says "The quality new downloads are fetched in. Each keeps the quality it was added with."
+// in the language the app shows.
+//
+// On a phone or a tablet, under Download quality, in Settings › Playback
+// › Downloads: downloadQualityAbout without its sentence on Play audio as
+// your account, which phones don't offer.
+func DownloadQualityAboutPhone() string { return In(i18n.Locale()).DownloadQualityAboutPhone() }
+
+// DownloadQualityAboutPhone says "The quality new downloads are fetched in. Each keeps the quality it was added with."
+// in the language of msgs.
+//
+// On a phone or a tablet, under Download quality, in Settings › Playback
+// › Downloads: downloadQualityAbout without its sentence on Play audio as
+// your account, which phones don't offer.
+func (msgs Messages) DownloadQualityAboutPhone() string {
+	return Catalog.Format(msgs.locale, "downloadQualityAboutPhone", nil)
+}
+
 // DownloadQualityFollow says "follow playback"
 // in the language the app shows.
 //

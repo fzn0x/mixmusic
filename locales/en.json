@@ -3440,6 +3440,10 @@
   "@downloadQualityAbout": {
     "description": "Under Download quality, in Settings › Playback › Downloads. Best and Play audio as your account are the names of a choice beside it and of a setting of Settings › Playback."
   },
+  "downloadQualityAboutPhone": "The quality new downloads are fetched in. Each keeps the quality it was added with.",
+  "@downloadQualityAboutPhone": {
+    "description": "On a phone or a tablet, under Download quality, in Settings › Playback › Downloads: downloadQualityAbout without its sentence on Play audio as your account, which phones don't offer."
+  },
   "downloadQualityFollow": "follow playback",
   "@downloadQualityFollow": {
     "description": "The first choice of Download quality, beside best and data saver (playbackQualityBest, playbackQualitySaver): downloads take the quality playback streams in, Settings › Playback › Sound › Quality. Lowercase, as those are."

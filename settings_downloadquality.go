@@ -16,9 +16,14 @@ func init() { addSettings(downloadRows, 20, (*shell).downloadQualityRow) }
 // downloadQualities are the qualities the row offers, in its order.
 var downloadQualities = []settings.DownloadQuality{settings.DownloadFollow, settings.DownloadBest, settings.DownloadSaver}
 
-// downloadQualityRow chooses the quality new downloads are asked in.
+// downloadQualityRow chooses the quality new downloads are asked in. A
+// phone, which plays no audio as the account (#887), doesn't tell of it.
 func (s *shell) downloadQualityRow(c *ui.Context) {
-	s.row(c, locales.DownloadQualityTitle(), locales.DownloadQualityAbout(), func() {
+	about := locales.DownloadQualityAbout()
+	if onPhone {
+		about = locales.DownloadQualityAboutPhone()
+	}
+	s.row(c, locales.DownloadQualityTitle(), about, func() {
 		chosen := 0
 		for i, q := range downloadQualities {
 			if s.set.DownloadQuality == q {

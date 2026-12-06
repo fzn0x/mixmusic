@@ -177,3 +177,7 @@ func ms(v int) time.Duration { return time.Duration(v) * time.Millisecond }
 
 // speedLabel writes a speed as 1.25× or 2×.
 func speedLabel(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) + "×" }
+
+// widestSpeed is as wide as speedLabel's widest, of two decimals, in tabular
+// figures, which speeds' labels take: as 1.65×.
+const widestSpeed = "0.00×"

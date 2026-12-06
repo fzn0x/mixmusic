@@ -113,12 +113,22 @@ func (s *shell) speedButton(c *ui.Context) {
 			*open = !*open
 		}
 		b.Children(func() {
-			if why != "" || *speed == 1 {
-				ui.Icon(c, icon("speed")).FontSize(18).TextColor(ink)
-				return
-			}
-			ui.Text(c, speedLabel(*speed)).FontSize(k.smallSize()).FontWeight(600).FontFeatures("tnum").TextColor(ink).
-				SingleLine().Shrink(0)
+			ui.Grid(c).Columns(1).AlignItems(ui.Center).Children(func() {
+				if *open {
+					// While its menu shows, the button keeps the width of the
+					// widest speed, which its slider may set: the menu hangs from
+					// its end, and jittered across as each speed the slider
+					// passed, 3× or 1.65×, made it narrower or wider (#1051).
+					ui.Text(c, widestSpeed).FontSize(k.smallSize()).FontWeight(600).FontFeatures("tnum").SingleLine().Shrink(0).
+						ColumnStart(1).RowStart(1).Opacity(0).AccessHidden(true)
+				}
+				if why != "" || *speed == 1 {
+					ui.Icon(c, icon("speed")).FontSize(18).TextColor(ink).ColumnStart(1).RowStart(1).JustifySelf(ui.Center)
+					return
+				}
+				ui.Text(c, speedLabel(*speed)).FontSize(k.smallSize()).FontWeight(600).FontFeatures("tnum").TextColor(ink).
+					SingleLine().Shrink(0).ColumnStart(1).RowStart(1).JustifySelf(ui.Center)
+			})
 		})
 		s.speedMenu(c, b, open, speed, podcasts)
 	})

@@ -798,7 +798,7 @@ func (msgs Messages) AccountSettingsLastfmDropped(count int) string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmDropped", map[string]any{"count": count})
 }
 
-// AccountSettingsLastfmForm says "Create an API account on Last.fm: open the API account page, sign in, and fill in the form, any application name and …"
+// AccountSettingsLastfmForm says "Create an API account on Last.fm: it needs Last.fm Pro, the paid plan; a key made during Pro keeps scrobbling after i…"
 // in the language the app shows.
 //
 // Never shown: what Settings' search finds the Last.fm form by, its steps
@@ -807,7 +807,7 @@ func (msgs Messages) AccountSettingsLastfmDropped(count int) string {
 // for in your language.
 func AccountSettingsLastfmForm() string { return In(i18n.Locale()).AccountSettingsLastfmForm() }
 
-// AccountSettingsLastfmForm says "Create an API account on Last.fm: open the API account page, sign in, and fill in the form, any application name and …"
+// AccountSettingsLastfmForm says "Create an API account on Last.fm: it needs Last.fm Pro, the paid plan; a key made during Pro keeps scrobbling after i…"
 // in the language of msgs.
 //
 // Never shown: what Settings' search finds the Last.fm form by, its steps
@@ -934,6 +934,24 @@ func (msgs Messages) AccountSettingsLastfmPasteKeys() string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmPasteKeys", nil)
 }
 
+// AccountSettingsLastfmPro says "Last.fm lets only Last.fm Pro members, its paid plan, make a new API key. A key made during one month of Pro keeps sc…"
+// in the language the app shows.
+//
+// A note above the steps of connecting to Last.fm in Settings › Accounts:
+// making an API key needs Last.fm Pro, and the free services to use
+// instead.
+func AccountSettingsLastfmPro() string { return In(i18n.Locale()).AccountSettingsLastfmPro() }
+
+// AccountSettingsLastfmPro says "Last.fm lets only Last.fm Pro members, its paid plan, make a new API key. A key made during one month of Pro keeps sc…"
+// in the language of msgs.
+//
+// A note above the steps of connecting to Last.fm in Settings › Accounts:
+// making an API key needs Last.fm Pro, and the free services to use
+// instead.
+func (msgs Messages) AccountSettingsLastfmPro() string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmPro", nil)
+}
+
 // AccountSettingsLastfmSecretRefused says "Last.fm does not accept this shared secret: copy it again, from the same API account as the key"
 // in the language the app shows.
 //
@@ -974,20 +992,22 @@ func (msgs Messages) AccountSettingsLastfmSendTitle(other string) string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmSendTitle", map[string]any{"other": other})
 }
 
-// AccountSettingsLastfmStep1 says "Open {link}, sign in, and fill in the form: any application name, such as MixMusic, and a short description. Leave th…"
+// AccountSettingsLastfmStep1 says "Open {link}, sign in, and fill in the form. The application name, such as MixMusic, is the only field you must fill i…"
 // in the language the app shows.
 //
 // The first step of connecting to Last.fm, in Settings › Accounts. {link}
 // is the address of Last.fm's page that makes an API account, a link.
+// Callback URL is the label of a field of that page.
 func AccountSettingsLastfmStep1(link string) string {
 	return In(i18n.Locale()).AccountSettingsLastfmStep1(link)
 }
 
-// AccountSettingsLastfmStep1 says "Open {link}, sign in, and fill in the form: any application name, such as MixMusic, and a short description. Leave th…"
+// AccountSettingsLastfmStep1 says "Open {link}, sign in, and fill in the form. The application name, such as MixMusic, is the only field you must fill i…"
 // in the language of msgs.
 //
 // The first step of connecting to Last.fm, in Settings › Accounts. {link}
 // is the address of Last.fm's page that makes an API account, a link.
+// Callback URL is the label of a field of that page.
 func (msgs Messages) AccountSettingsLastfmStep1(link string) string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmStep1", map[string]any{"link": link})
 }

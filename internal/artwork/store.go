@@ -61,6 +61,11 @@ var pingAfter = 15 * time.Second
 type Store struct {
 	// HTTP downloads the images. Set it before the first download.
 	HTTP *http.Client
+	// Authorize, if set, adds a sign-in to the request of an image that
+	// asks for one, as the covers of the user's music server do, whose
+	// addresses carry none: the image is kept by its address alone. Set
+	// it before the first download.
+	Authorize func(req *http.Request)
 
 	dir   string
 	limit int64
@@ -440,6 +445,9 @@ func (s *Store) get(rawURL string, stale *file) ([]byte, *header, error) {
 	if err != nil {
 		return nil, nil, &Error{Host: host, Err: err}
 	}
+	if s.Authorize != nil {
+		s.Authorize(req)
+	}
 	if stale != nil {
 		// Some hosts answer one and not the other: they get both.
 		if stale.ETag != "" {
@@ -451,6 +459,12 @@ func (s *Store) get(rawURL string, stale *file) ([]byte, *header, error) {
 	}
 	res, err := s.HTTP.Do(req)
 	if err != nil {
+		// The address it names may carry the sign-in Authorize added: the
+		// error tells the host alone, which the log names.
+		var ue *url.Error
+		if errors.As(err, &ue) {
+			err = ue.Err
+		}
 		return nil, nil, &Error{Host: host, Temporary: true, Err: err}
 	}
 	defer res.Body.Close()

@@ -78,17 +78,19 @@ func (a *App) startLocalFiles() {
 }
 
 // followLocalFiles scans the folders the settings s name, once they differ
-// from those scanned last.
+// from those scanned last, or the folders the settings leave out of them
+// changed (localleaveout.go).
 func (a *App) followLocalFiles(s settings.Settings) {
 	if a.localFiles == nil {
 		return
 	}
+	left := a.leaveOut(s)
 	folders := a.musicFolders(s)
 	a.localScans.mu.Lock()
 	started, same := a.localScans.started, slices.Equal(a.localScans.folders, folders)
 	a.localScans.mu.Unlock()
-	if started && !same {
-		a.scanLocalFiles(folders, false)
+	if started && (!same || left) {
+		a.scanLocalFiles(folders, left)
 	}
 }
 

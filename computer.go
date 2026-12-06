@@ -251,12 +251,15 @@ func (s *shell) computerSettings(c *ui.Context) {
 					}
 				}
 			}, func() {
+				s.leaveOutButton(c, i, folder)
 				if s.button(c, "computer-folder-remove-"+count(i), locales.ComputerSettingsRemove(), false).Label(locales.ComputerSettingsRemoveLabel(folder)).Clicked() {
 					s.removeMusicFolder(folder)
 				}
 			}, folder)
+			s.leftOutRows(c, st, folder)
 		}
 		s.unwatchedFolders(c)
+		s.leaveOutRows(c)
 	})
 }
 
@@ -398,6 +401,7 @@ func (s *shell) localItems(m *ui.Menu, t media.Track) {
 	if m.Item(label).Chosen() {
 		mygo.Shell.ShowItemInFolder(path)
 	}
+	s.hideFileItem(m, t, path)
 	s.tagItems(m, t)
 }
 

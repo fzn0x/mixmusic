@@ -26,19 +26,29 @@ func (s Settings) MarshalJSON() ([]byte, error) {
 func (s *Settings) readPaths() { s.paths(store.DecodePath) }
 
 // paths changes each setting that names a file or a folder by fn, the
-// music folders in a list of their own: the one s held is its caller's
-// too.
+// lists of them, as the music folders, in lists of their own: the one s
+// held is its caller's too.
 func (s *Settings) paths(fn func(string) string) {
 	s.BackupFolder = fn(s.BackupFolder)
 	s.CacheFolder = fn(s.CacheFolder)
 	s.ColorFile = fn(s.ColorFile)
 	s.DownloadsFolder = fn(s.DownloadsFolder)
-	if s.MusicFolders != nil {
-		folders := make([]string, len(s.MusicFolders))
-		for i, f := range s.MusicFolders {
-			folders[i] = fn(f)
-		}
-		s.MusicFolders = folders
-	}
+	s.MusicFolders = pathList(s.MusicFolders, fn)
+	// What the library leaves out of them (#645).
+	s.LeftOutFolders = pathList(s.LeftOutFolders, fn)
+	s.HiddenFiles = pathList(s.HiddenFiles, fn)
 	s.YTDLPPath = fn(s.YTDLPPath)
+}
+
+// pathList is paths, each changed by fn, in a list of its own: nil of
+// nil.
+func pathList(paths []string, fn func(string) string) []string {
+	if paths == nil {
+		return nil
+	}
+	out := make([]string, len(paths))
+	for i, p := range paths {
+		out[i] = fn(p)
+	}
+	return out
 }

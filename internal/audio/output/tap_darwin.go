@@ -308,12 +308,21 @@ type tap struct {
 // newTap taps the process object, muted or not as mute tells, and starts
 // its device.
 func newTap(process uint32, mute int) (*tap, error) {
+	return startTap(func() objc.ID {
+		procs := class("NSArray").Send(sel("arrayWithObject:"), class("NSNumber").Send(sel("numberWithUnsignedInt:"), process))
+		return class("CATapDescription").Send(sel("alloc")).Send(sel("initStereoMixdownOfProcesses:"), procs)
+	}, mute, "MixMusic's visualizer")
+}
+
+// startTap makes the tap that describe describes, a CATapDescription it
+// owns, muted or not as mute tells, and starts its device, of the name.
+func startTap(describe func() objc.ID, mute int, name string) (*tap, error) {
 	t := &tap{full: make(chan []float32, tapBuffers), free: make(chan []float32, tapBuffers)}
 	for range tapBuffers {
 		t.free <- make([]float32, 0, 2*tapFrames)
 	}
 	var err error
-	withPool(func() { err = t.open(process, mute) })
+	withPool(func() { err = t.open(describe, mute, name) })
 	if err != nil {
 		t.close()
 		return nil, err
@@ -321,9 +330,8 @@ func newTap(process uint32, mute int) (*tap, error) {
 	return t, nil
 }
 
-func (t *tap) open(process uint32, mute int) error {
-	procs := class("NSArray").Send(sel("arrayWithObject:"), class("NSNumber").Send(sel("numberWithUnsignedInt:"), process))
-	t.desc = class("CATapDescription").Send(sel("alloc")).Send(sel("initStereoMixdownOfProcesses:"), procs)
+func (t *tap) open(describe func() objc.ID, mute int, name string) error {
+	t.desc = describe()
 	if t.desc == 0 {
 		return errors.New("output: the tap's CATapDescription wasn't made")
 	}
@@ -345,7 +353,7 @@ func (t *tap) open(process uint32, mute int) error {
 	t.rate = f.sampleRate
 	// The device of the tap alone, which starts the tap as it starts.
 	desc := nsDictionary(
-		"name", nsString("MixMusic's visualizer"),
+		"name", nsString(name),
 		"uid", class("NSUUID").Send(sel("UUID")).Send(sel("UUIDString")),
 		"private", nsNumber(1),
 		"stacked", nsNumber(0),
@@ -442,13 +450,18 @@ func startCapture(pid uint32, write func([]float32), mute int) (*Capture, error)
 	if err != nil {
 		return nil, err
 	}
+	return runTap(t, write), nil
+}
+
+// runTap runs a capture of what t hears, which it closes as it stops.
+func runTap(t *tap, write func([]float32)) *Capture {
 	c := &Capture{stop: make(chan struct{}), done: make(chan struct{})}
 	go func() {
 		defer close(c.done)
 		defer t.close()
 		c.loop(t, write)
 	}()
-	return c, nil
+	return c
 }
 
 // Stop stops the capture: write is not called once it returns.

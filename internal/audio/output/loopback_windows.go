@@ -204,7 +204,7 @@ func CaptureProcess(pid uint32, write func([]float32)) (*Capture, error) {
 	ready := make(chan error, 1)
 	go func() {
 		defer close(c.done)
-		c.run(pid, write, ready)
+		c.run(func() (*iAudioClient, error) { return activateLoopback(pid) }, write, ready)
 	}()
 	if err := <-ready; err != nil {
 		<-c.done
@@ -219,8 +219,9 @@ func (c *Capture) Stop() {
 	<-c.done
 }
 
-// run captures until Stop, after it sends to ready whether it started.
-func (c *Capture) run(pid uint32, write func([]float32), ready chan<- error) {
+// run captures until Stop, from the client activate activates, after it
+// sends to ready whether it started.
+func (c *Capture) run(activate func() (*iAudioClient, error), write func([]float32), ready chan<- error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	r, _, _ := syscall.SyscallN(procCoInitializeEx.Addr(), 0, coinitMultithreaded)
@@ -233,7 +234,7 @@ func (c *Capture) run(pid uint32, write func([]float32), ready chan<- error) {
 		ready <- check(r)
 		return
 	}
-	client, err := activateLoopback(pid)
+	client, err := activate()
 	if err != nil {
 		ready <- err
 		return

@@ -77,8 +77,8 @@ func (s *shell) headphonesRow(c *ui.Context) {
 		return
 	}
 	s.show(c, func() {
-		ui.Row(c).Gap(24).Padding(14, 0).Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
+		s.settingRow(c, func(text ui.Element) {
+			text.Children(func() {
 				ui.Text(c, locales.EqualizerHeadphones()).FontSize(k.bodySize())
 				ui.Text(c, desc).FontSize(k.smallSize()).TextColor(k.muted)
 				ui.Row(c).Gap(16).Wrap().Padding(4, 0, 0).Children(func() {
@@ -87,11 +87,10 @@ func (s *shell) headphonesRow(c *ui.Context) {
 					}
 				})
 			})
-			ui.Row(c).Shrink(0).Gap(8).Children(func() {
-				if s.button(c, "eq-headphones", locales.EqualizerHeadphonesChoose(), false).Clicked() {
-					s.openHeadphones()
-				}
-			})
+		}, func() {
+			if s.button(c, "eq-headphones", locales.EqualizerHeadphonesChoose(), false).Clicked() {
+				s.openHeadphones()
+			}
 		})
 	})
 }

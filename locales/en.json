@@ -1031,15 +1031,27 @@
   "audioAccount2Offer": "Your YouTube Music account has Premium, whose audio has a higher bitrate. MixMusic can ask for each track's audio as your account to play it. YouTube may flag an account used this way, and tracks may start more slowly. A track it can't get this way plays as before.",
   "audioAccount2Title": "play audio as your account",
   "audioAccount2TurnOn": "turn on",
-  "audioAsAccountDesc": "For YouTube Music Premium's higher bitrate, MixMusic asks for each track's audio as your YouTube Music account, which also plays the tracks YouTube plays only to signed-in viewers. YouTube may flag an account used this way, and tracks may start more slowly. A track it can't get this way plays as before.",
+  "audioAsAccountDesc": "With Only when YouTube asks to sign in, MixMusic asks for a track's audio as your YouTube Music account when the track won't play signed out, as one YouTube plays only to signed-in viewers. With Every track, it asks this way for every track, for YouTube Music Premium's higher bitrate. YouTube may flag an account used this way, and tracks asked for this way start more slowly.",
   "@audioAsAccountDesc": {
-    "description": "In Settings › Playback › Sound, under Play audio as your account (audioAsAccountTitle): what the switch brings and what it risks."
+    "description": "In Settings › Playback › Sound, under Play audio as your account (audioAsAccountTitle): what its choices Only when YouTube asks to sign in (audioAsAccountWhenAsked) and Every track (audioAsAccountEvery) bring, and what they risk. Name the choices as those messages do."
   },
-  "audioAsAccountSignIn": "For YouTube Music Premium's higher bitrate, MixMusic asks for each track's audio as your YouTube Music account, which also plays the tracks YouTube plays only to signed-in viewers. YouTube may flag an account used this way, and tracks may start more slowly. A track it can't get this way plays as before. Sign in to YouTube Music in accounts first.",
+  "audioAsAccountEvery": "Every track",
+  "@audioAsAccountEvery": {
+    "description": "A choice of Play audio as your account (audioAsAccountTitle), in Settings › Playback › Sound: MixMusic asks for every track's audio as the user's YouTube Music account, for YouTube Music Premium's higher bitrate."
+  },
+  "audioAsAccountOff": "Off",
+  "@audioAsAccountOff": {
+    "description": "A choice of Play audio as your account (audioAsAccountTitle), in Settings › Playback › Sound, as at first: MixMusic asks for every track's audio signed out."
+  },
+  "audioAsAccountSignIn": "With Only when YouTube asks to sign in, MixMusic asks for a track's audio as your YouTube Music account when the track won't play signed out, as one YouTube plays only to signed-in viewers. With Every track, it asks this way for every track, for YouTube Music Premium's higher bitrate. YouTube may flag an account used this way, and tracks asked for this way start more slowly. Sign in to YouTube Music in accounts first.",
   "@audioAsAccountSignIn": {
-    "description": "In Settings › Playback › Sound, under Play audio as your account (audioAsAccountTitle), while the user isn't signed in to YouTube Music: what the switch brings and what it risks, as audioAsAccountDesc, and to sign in first."
+    "description": "In Settings › Playback › Sound, under Play audio as your account (audioAsAccountTitle), while the user isn't signed in to YouTube Music: what its choices bring and what they risk, as audioAsAccountDesc, and to sign in first."
   },
   "audioAsAccountTitle": "Play audio as your account",
+  "audioAsAccountWhenAsked": "Only when YouTube asks to sign in",
+  "@audioAsAccountWhenAsked": {
+    "description": "A choice of Play audio as your account (audioAsAccountTitle), in Settings › Playback › Sound: MixMusic asks for a track's audio as the user's YouTube Music account only when the track won't play signed out, as YouTube asks to sign in to play it."
+  },
   "backupAbout": "Saves your library, settings and add-ons in a file, to restore here or on another computer.",
   "@backupAbout": {
     "description": "Settings › Desktop › Backups: what the Back up row does, under its title."
@@ -13258,6 +13270,10 @@
   "shellNothingHere": "Nothing lives here",
   "shellTitleHome": "Home",
   "shellTitleSearch": "Search",
+  "shellToastAsAccount": "play as your account",
+  "@shellToastAsAccount": {
+    "description": "The action of the toast of a track that couldn't play as YouTube asks to sign in to play it, while Play audio as your account (audioAsAccountTitle) is off: plays that track again, once, as the user's YouTube Music account. Lowercase, as the toasts' other actions, such as shellToastSettings."
+  },
   "shellToastSettings": "settings",
   "shelvesDownloads": "Downloads",
   "shelvesNewFrom": "New from {name}",

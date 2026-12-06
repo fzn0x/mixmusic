@@ -196,14 +196,19 @@ account signed out of since, as from another device, isn't listed.
 
 While
 [Play audio as your account](playing-music.md#play-audio-as-your-account)
-is off, as it is at first, tracks play the same signed in or out: your
+is Off, as it is at first, tracks play the same signed in or out: your
 session never goes to [yt-dlp](streams.md#when-yt-dlp-is-needed), which
-finds some tracks' audio, so tracks YouTube keeps for signed-in adults,
-or for a channel's members, don't play either way. With it on, yt-dlp
-asks for each track as your account first, for YouTube Music Premium's
-higher bitrate, at the best quality only: data saver never asks as your
-account. A track it can't get that way is found signed out. When MixMusic
-sees your account has Premium, it offers the switch once.
+finds some tracks' audio, so tracks YouTube keeps for signed-in viewers,
+signed-in adults or a channel's members don't play either way. The toast
+of such a track offers **play as your account**: then, for that track
+alone, once, yt-dlp gets your session and asks as you. With **Only when
+YouTube asks to sign in**, it gets it for every track YouTube asks to
+sign in to play, once the ways that ask signed out found nothing, and
+for no other. With **Every track**, it gets it for each track, and asks
+as your account first, for YouTube Music Premium's higher bitrate. Each
+asks at the best quality only: data saver never asks as your account.
+With Every track, a track it can't get that way is found signed out.
+When MixMusic sees your account has Premium, it offers Every track once.
 
 ### Your YouTube Music history
 

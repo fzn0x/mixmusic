@@ -80,8 +80,11 @@ uses. It needs no account and no API key:
 Audio is a separate matter: MixMusic finds streams signed out, even while
 you're signed in, as YouTube gives an account's requests fewer streams.
 The exception is [Play audio as your account](playing-music.md#play-audio-as-your-account),
-off at first: with it on, yt-dlp asks as your account first, at the best
-quality, for Premium's higher bitrate.
+off at first: on Every track, yt-dlp asks as your account first, at the
+best quality, for Premium's higher bitrate; on Only when YouTube asks to
+sign in, only for a track the signed-out ways can't find as YouTube asks
+to sign in to play it. With it off, the toast of such a track offers to
+play it as your account, once.
 
 ## Spotify
 

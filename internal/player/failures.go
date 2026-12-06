@@ -29,6 +29,9 @@ type Failure struct {
 	// was to play in its place, when another: a Spotify track's recording
 	// on YouTube Music, once it was found. Its ID is "" otherwise.
 	Track, Recording media.Track
+	// UID is the queue's entry of the track, for PlayEntry to play it
+	// again.
+	UID string
 	// Steps are what the player tried, in turn: the last one failed it.
 	Steps []Step
 	// Stopped is set when the player stopped after it, as maxFailures
@@ -149,7 +152,7 @@ func (p *Player) keepFailure(err error, stopped bool) int {
 	if t := p.failed.tries; t.token != p.loadToken || t.uid != cur.UID || t.told != err.Error() {
 		p.tried(p.way(cur), err)
 	}
-	k := Failure{At: time.Now(), Track: cur.Track, Steps: slices.Clone(p.failed.tries.steps), Stopped: stopped}
+	k := Failure{At: time.Now(), Track: cur.Track, UID: cur.UID, Steps: slices.Clone(p.failed.tries.steps), Stopped: stopped}
 	if src := p.s.Source; src != nil && src.Track.ID != "" && src.Track.ID != cur.Track.ID {
 		k.Recording = src.Track
 	}

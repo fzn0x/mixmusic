@@ -3756,37 +3756,77 @@ func (msgs Messages) AudioAccount2TurnOn() string {
 	return Catalog.Format(msgs.locale, "audioAccount2TurnOn", nil)
 }
 
-// AudioAsAccountDesc says "For YouTube Music Premium's higher bitrate, MixMusic asks for each track's audio as your YouTube Music account, which…"
+// AudioAsAccountDesc says "With Only when YouTube asks to sign in, MixMusic asks for a track's audio as your YouTube Music account when the trac…"
 // in the language the app shows.
 //
 // In Settings › Playback › Sound, under Play audio as your account
-// (audioAsAccountTitle): what the switch brings and what it risks.
+// (audioAsAccountTitle): what its choices Only when YouTube asks to sign in
+// (audioAsAccountWhenAsked) and Every track (audioAsAccountEvery) bring,
+// and what they risk. Name the choices as those messages do.
 func AudioAsAccountDesc() string { return In(i18n.Locale()).AudioAsAccountDesc() }
 
-// AudioAsAccountDesc says "For YouTube Music Premium's higher bitrate, MixMusic asks for each track's audio as your YouTube Music account, which…"
+// AudioAsAccountDesc says "With Only when YouTube asks to sign in, MixMusic asks for a track's audio as your YouTube Music account when the trac…"
 // in the language of msgs.
 //
 // In Settings › Playback › Sound, under Play audio as your account
-// (audioAsAccountTitle): what the switch brings and what it risks.
+// (audioAsAccountTitle): what its choices Only when YouTube asks to sign in
+// (audioAsAccountWhenAsked) and Every track (audioAsAccountEvery) bring,
+// and what they risk. Name the choices as those messages do.
 func (msgs Messages) AudioAsAccountDesc() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountDesc", nil)
 }
 
-// AudioAsAccountSignIn says "For YouTube Music Premium's higher bitrate, MixMusic asks for each track's audio as your YouTube Music account, which…"
+// AudioAsAccountEvery says "Every track"
+// in the language the app shows.
+//
+// A choice of Play audio as your account (audioAsAccountTitle), in Settings
+// › Playback › Sound: MixMusic asks for every track's audio as the
+// user's YouTube Music account, for YouTube Music Premium's higher bitrate.
+func AudioAsAccountEvery() string { return In(i18n.Locale()).AudioAsAccountEvery() }
+
+// AudioAsAccountEvery says "Every track"
+// in the language of msgs.
+//
+// A choice of Play audio as your account (audioAsAccountTitle), in Settings
+// › Playback › Sound: MixMusic asks for every track's audio as the
+// user's YouTube Music account, for YouTube Music Premium's higher bitrate.
+func (msgs Messages) AudioAsAccountEvery() string {
+	return Catalog.Format(msgs.locale, "audioAsAccountEvery", nil)
+}
+
+// AudioAsAccountOff says "Off"
+// in the language the app shows.
+//
+// A choice of Play audio as your account (audioAsAccountTitle), in Settings
+// › Playback › Sound, as at first: MixMusic asks for every track's
+// audio signed out.
+func AudioAsAccountOff() string { return In(i18n.Locale()).AudioAsAccountOff() }
+
+// AudioAsAccountOff says "Off"
+// in the language of msgs.
+//
+// A choice of Play audio as your account (audioAsAccountTitle), in Settings
+// › Playback › Sound, as at first: MixMusic asks for every track's
+// audio signed out.
+func (msgs Messages) AudioAsAccountOff() string {
+	return Catalog.Format(msgs.locale, "audioAsAccountOff", nil)
+}
+
+// AudioAsAccountSignIn says "With Only when YouTube asks to sign in, MixMusic asks for a track's audio as your YouTube Music account when the trac…"
 // in the language the app shows.
 //
 // In Settings › Playback › Sound, under Play audio as your account
 // (audioAsAccountTitle), while the user isn't signed in to YouTube Music:
-// what the switch brings and what it risks, as audioAsAccountDesc, and to
+// what its choices bring and what they risk, as audioAsAccountDesc, and to
 // sign in first.
 func AudioAsAccountSignIn() string { return In(i18n.Locale()).AudioAsAccountSignIn() }
 
-// AudioAsAccountSignIn says "For YouTube Music Premium's higher bitrate, MixMusic asks for each track's audio as your YouTube Music account, which…"
+// AudioAsAccountSignIn says "With Only when YouTube asks to sign in, MixMusic asks for a track's audio as your YouTube Music account when the trac…"
 // in the language of msgs.
 //
 // In Settings › Playback › Sound, under Play audio as your account
 // (audioAsAccountTitle), while the user isn't signed in to YouTube Music:
-// what the switch brings and what it risks, as audioAsAccountDesc, and to
+// what its choices bring and what they risk, as audioAsAccountDesc, and to
 // sign in first.
 func (msgs Messages) AudioAsAccountSignIn() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountSignIn", nil)
@@ -3800,6 +3840,26 @@ func AudioAsAccountTitle() string { return In(i18n.Locale()).AudioAsAccountTitle
 // in the language of msgs.
 func (msgs Messages) AudioAsAccountTitle() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountTitle", nil)
+}
+
+// AudioAsAccountWhenAsked says "Only when YouTube asks to sign in"
+// in the language the app shows.
+//
+// A choice of Play audio as your account (audioAsAccountTitle), in Settings
+// › Playback › Sound: MixMusic asks for a track's audio as the user's
+// YouTube Music account only when the track won't play signed out, as
+// YouTube asks to sign in to play it.
+func AudioAsAccountWhenAsked() string { return In(i18n.Locale()).AudioAsAccountWhenAsked() }
+
+// AudioAsAccountWhenAsked says "Only when YouTube asks to sign in"
+// in the language of msgs.
+//
+// A choice of Play audio as your account (audioAsAccountTitle), in Settings
+// › Playback › Sound: MixMusic asks for a track's audio as the user's
+// YouTube Music account only when the track won't play signed out, as
+// YouTube asks to sign in to play it.
+func (msgs Messages) AudioAsAccountWhenAsked() string {
+	return Catalog.Format(msgs.locale, "audioAsAccountWhenAsked", nil)
 }
 
 // BackupAbout says "Saves your library, settings and add-ons in a file, to restore here or on another computer."
@@ -39918,6 +39978,28 @@ func ShellTitleSearch() string { return In(i18n.Locale()).ShellTitleSearch() }
 // in the language of msgs.
 func (msgs Messages) ShellTitleSearch() string {
 	return Catalog.Format(msgs.locale, "shellTitleSearch", nil)
+}
+
+// ShellToastAsAccount says "play as your account"
+// in the language the app shows.
+//
+// The action of the toast of a track that couldn't play as YouTube asks to
+// sign in to play it, while Play audio as your account
+// (audioAsAccountTitle) is off: plays that track again, once, as the user's
+// YouTube Music account. Lowercase, as the toasts' other actions, such as
+// shellToastSettings.
+func ShellToastAsAccount() string { return In(i18n.Locale()).ShellToastAsAccount() }
+
+// ShellToastAsAccount says "play as your account"
+// in the language of msgs.
+//
+// The action of the toast of a track that couldn't play as YouTube asks to
+// sign in to play it, while Play audio as your account
+// (audioAsAccountTitle) is off: plays that track again, once, as the user's
+// YouTube Music account. Lowercase, as the toasts' other actions, such as
+// shellToastSettings.
+func (msgs Messages) ShellToastAsAccount() string {
+	return Catalog.Format(msgs.locale, "shellToastAsAccount", nil)
 }
 
 // ShellToastSettings says "settings"

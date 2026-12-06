@@ -17,6 +17,9 @@ type errorWords struct {
 	words atomic.Pointer[func(error) string]
 	// settings tells the errors the playback settings change (#577).
 	settings atomic.Pointer[func(error) bool]
+	// account tells the errors of a track the user's account may play
+	// once (#644).
+	account atomic.Pointer[func(error) bool]
 }
 
 // errSpotifyNotHere is why a Spotify track plays from YouTube Music where
@@ -38,6 +41,15 @@ func (w *errorWords) say(err error) string {
 // inSettings reports whether the playback settings change err, as set.
 func (w *errorWords) inSettings(err error) bool {
 	if fn := w.settings.Load(); fn != nil && *fn != nil {
+		return (*fn)(err)
+	}
+	return false
+}
+
+// asAccount reports whether the user's account may play the track that
+// failed for err, once, as set.
+func (w *errorWords) asAccount(err error) bool {
+	if fn := w.account.Load(); fn != nil && *fn != nil {
 		return (*fn)(err)
 	}
 	return false
@@ -65,4 +77,12 @@ func sentenceStart(text string) string {
 // none.
 func (p *Player) SetSettingsErrors(inSettings func(error) bool) {
 	p.errorWords.settings.Store(&inSettings)
+}
+
+// SetAccountErrors has the notice of a track that couldn't play for an
+// error asAccount reports tell that the user's account may play it once
+// (Notice.AsAccount), as one YouTube asks to sign in to play while Play
+// audio as your account is off; nil tells it of none.
+func (p *Player) SetAccountErrors(asAccount func(error) bool) {
+	p.errorWords.account.Store(&asAccount)
 }

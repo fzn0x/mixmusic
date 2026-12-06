@@ -3,6 +3,7 @@ package app
 import (
 	"net/http"
 
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/stream"
 )
 
@@ -34,4 +35,19 @@ func (a *App) noAudioAsAccountSession() string {
 		return stream.AccountNotFirst
 	}
 	return ""
+}
+
+// AsAccountOnce has the next play of a track ask for its audio as the
+// user's YouTube Music account, once: of a YouTube Music track, or of the
+// recording found of a Spotify track. The toast of a track YouTube asks
+// to sign in to play offers it while Play audio as your account is off
+// (stream.OffersAccount, #644).
+func (p *Player) AsAccountOnce(track media.Track) {
+	yt, ok := p.a.matcher.Matched(track)
+	if !ok {
+		return
+	}
+	if _, videoID, err := media.ParseID(yt.ID); err == nil {
+		p.a.resolver.AsAccountOnce(videoID)
+	}
 }

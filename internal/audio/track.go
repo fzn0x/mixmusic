@@ -65,8 +65,9 @@ type timing struct {
 // openTrack reads the headers of a file, from its start, and returns its
 // audio track, and when it plays: the AAC, AC-3, E-AC-3 or ALAC of an MP4
 // file, the AAC of HLS packed audio, the audio of a file kept on a
-// computer, FLAC, Opus or Vorbis in Ogg, WAV, AIFF or MP3, else the Opus
-// of a WebM file. Its errors are worded for the player.
+// computer, FLAC, Opus or Vorbis in Ogg, WAV, AIFF, MP3, or AAC in ADTS
+// frames as of HLS (onComputer), else the Opus of a WebM file. Its errors
+// are worded for the player.
 func openTrack(src io.ReadSeeker) (track, timing, error) {
 	kind, err := sniff(src)
 	if err != nil {
@@ -76,6 +77,9 @@ func openTrack(src io.ReadSeeker) (track, timing, error) {
 	case mp4File:
 		return openMP4(src)
 	case packedAudio:
+		if onComputer(src) {
+			return openADTS(src)
+		}
 		return openPacked(src)
 	case flacFile:
 		return openFLAC(src)

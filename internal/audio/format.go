@@ -10,7 +10,8 @@ import (
 // shows it of the file a track plays from, and of what the engine plays.
 type Format struct {
 	// Container is the kind of file: "MP4", "WebM", "Ogg", "FLAC", "WAV",
-	// "AIFF", "MP3", or "ADTS" for the packed audio of a live stream.
+	// "AIFF", "MP3", or "ADTS" for a .aac file and the packed audio of a
+	// live stream.
 	Container string
 	// Codec is the audio's: "AAC", "AC-3", "E-AC-3", "ALAC", "Opus",
 	// "Vorbis", "FLAC", "PCM" or "MP3".
@@ -33,11 +34,12 @@ type Format struct {
 	Duration time.Duration
 }
 
-// Inspect reads the headers of a file of audio as a deck opens it, and
-// returns what it holds, or why a deck can't play it, wrapping
-// ErrCantPlay. As Probe does, it reads only the first frame of an MP3
-// file, where a deck reads the header of every frame.
+// Inspect reads the headers of a file of audio kept on a computer as a
+// deck opens it, and returns what it holds, or why a deck can't play it,
+// wrapping ErrCantPlay. As Probe does, it reads only the first frame of
+// an MP3 file, where a deck reads the header of every frame.
 func Inspect(src io.ReadSeeker) (Format, error) {
+	src = onDisk{src}
 	kind, err := sniff(src)
 	if err != nil {
 		return Format{}, err
@@ -146,6 +148,8 @@ func describe(tr track) Format {
 			f.Container, f.Codec = "Ogg", "Vorbis"
 		case *mp3Codec:
 			f.Container, f.Codec, f.Channels = "MP3", "MP3", 0
+		case *adtsCodec:
+			f.Container, f.Codec, f.Channels = "ADTS", "AAC", c.cfg.Channels
 		}
 		return f
 	}

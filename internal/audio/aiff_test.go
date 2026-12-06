@@ -219,7 +219,7 @@ func TestAIFFAgainstFFmpeg(t *testing.T) {
 			if n := len(whole) / 2; n < Rate-48 || n > Rate+48 {
 				t.Errorf("%d frames", n)
 			}
-			checkSeeks(t, path)
+			checkSeeks(t, path, fileOpener)
 		})
 	}
 }

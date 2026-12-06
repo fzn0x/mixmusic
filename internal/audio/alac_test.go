@@ -43,13 +43,25 @@ func ffmpegFiles(t *testing.T, files map[string][]string) map[string]string {
 	return out
 }
 
-// checkSeeks starts a file at moments in it, which play as the file does
-// decoded from its start.
-func checkSeeks(t *testing.T, path string) {
+// playWith plays a file whole on a deck, which open opens.
+func playWith(t *testing.T, path string, open Opener) []float32 {
 	t.Helper()
-	whole := playAll(t, path)
+	d := newDeck(path, 0, open, func() {})
+	defer d.close()
+	got := drain(t, d)
+	if err := d.failure(); err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
+// checkSeeks starts a file, which open opens, at moments in it, which
+// play as the file does decoded from its start.
+func checkSeeks(t *testing.T, path string, open Opener) {
+	t.Helper()
+	whole := playWith(t, path, open)
 	for _, at := range []time.Duration{50 * time.Millisecond, 150 * time.Millisecond, 600 * time.Millisecond} {
-		d := newDeck(path, at, fileOpener, func() {})
+		d := newDeck(path, at, open, func() {})
 		got := drain(t, d)
 		d.close()
 		if err := d.failure(); err != nil {
@@ -95,7 +107,7 @@ func TestDeckPlaysALAC(t *testing.T) {
 			if s < 100 {
 				t.Errorf("%.1f dB from ffmpeg's decode", s)
 			}
-			checkSeeks(t, path)
+			checkSeeks(t, path, fileOpener)
 			b, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)

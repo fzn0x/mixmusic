@@ -7751,52 +7751,300 @@
   "lyricsKanjiDownloading": "The readings of kanji are downloading: kanji show as they are until then.",
   "lyricsKanjiUnavailable": "The readings of kanji couldn't be downloaded: kanji show as they are.",
   "lyricsLangAfrikaans": "Afrikaans",
+  "lyricsLangAlbanian": "Albanian",
+  "@lyricsLangAlbanian": {
+    "description": "A language lyrics translate to, by its code sq: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangAmharic": "Amharic",
+  "@lyricsLangAmharic": {
+    "description": "A language lyrics translate to, by its code am: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangArabic": "Arabic",
+  "lyricsLangArmenian": "Armenian",
+  "@lyricsLangArmenian": {
+    "description": "A language lyrics translate to, by its code hy: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangAzerbaijani": "Azerbaijani",
+  "@lyricsLangAzerbaijani": {
+    "description": "A language lyrics translate to, by its code az: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangBasque": "Basque",
+  "@lyricsLangBasque": {
+    "description": "A language lyrics translate to, by its code eu: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangBelarusian": "Belarusian",
+  "@lyricsLangBelarusian": {
+    "description": "A language lyrics translate to, by its code be: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangBengali": "Bengali",
+  "lyricsLangBosnian": "Bosnian",
+  "@lyricsLangBosnian": {
+    "description": "A language lyrics translate to, by its code bs: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangBulgarian": "Bulgarian",
+  "lyricsLangBurmese": "Burmese",
+  "@lyricsLangBurmese": {
+    "description": "A language lyrics translate to, by its code my: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangCatalan": "Catalan",
+  "lyricsLangCebuano": "Cebuano",
+  "@lyricsLangCebuano": {
+    "description": "A language lyrics translate to, by its code ceb: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangChineseSimplified": "Chinese (Simplified)",
   "lyricsLangChineseTraditional": "Chinese (Traditional)",
+  "lyricsLangCorsican": "Corsican",
+  "@lyricsLangCorsican": {
+    "description": "A language lyrics translate to, by its code co: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangCroatian": "Croatian",
   "lyricsLangCzech": "Czech",
   "lyricsLangDanish": "Danish",
   "lyricsLangDutch": "Dutch",
   "lyricsLangEnglish": "English",
+  "lyricsLangEsperanto": "Esperanto",
+  "@lyricsLangEsperanto": {
+    "description": "A language lyrics translate to, by its code eo: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangEstonian": "Estonian",
   "lyricsLangFilipino": "Filipino",
   "lyricsLangFinnish": "Finnish",
   "lyricsLangFrench": "French",
+  "lyricsLangGalician": "Galician",
+  "@lyricsLangGalician": {
+    "description": "A language lyrics translate to, by its code gl: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangGeorgian": "Georgian",
+  "@lyricsLangGeorgian": {
+    "description": "A language lyrics translate to, by its code ka: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangGerman": "German",
   "lyricsLangGreek": "Greek",
+  "lyricsLangGujarati": "Gujarati",
+  "@lyricsLangGujarati": {
+    "description": "A language lyrics translate to, by its code gu: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangHaitianCreole": "Haitian Creole",
+  "@lyricsLangHaitianCreole": {
+    "description": "A language lyrics translate to, by its code ht: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangHausa": "Hausa",
+  "@lyricsLangHausa": {
+    "description": "A language lyrics translate to, by its code ha: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangHawaiian": "Hawaiian",
+  "@lyricsLangHawaiian": {
+    "description": "A language lyrics translate to, by its code haw: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangHebrew": "Hebrew",
   "lyricsLangHindi": "Hindi",
+  "lyricsLangHmong": "Hmong",
+  "@lyricsLangHmong": {
+    "description": "A language lyrics translate to, by its code hmn: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangHungarian": "Hungarian",
+  "lyricsLangIcelandic": "Icelandic",
+  "@lyricsLangIcelandic": {
+    "description": "A language lyrics translate to, by its code is: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangIgbo": "Igbo",
+  "@lyricsLangIgbo": {
+    "description": "A language lyrics translate to, by its code ig: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangIndonesian": "Indonesian",
+  "lyricsLangIrish": "Irish",
+  "@lyricsLangIrish": {
+    "description": "A language lyrics translate to, by its code ga: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangItalian": "Italian",
   "lyricsLangJapanese": "Japanese",
+  "lyricsLangJavanese": "Javanese",
+  "@lyricsLangJavanese": {
+    "description": "A language lyrics translate to, by its code jv: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangKannada": "Kannada",
+  "@lyricsLangKannada": {
+    "description": "A language lyrics translate to, by its code kn: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangKazakh": "Kazakh",
+  "@lyricsLangKazakh": {
+    "description": "A language lyrics translate to, by its code kk: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangKhmer": "Khmer",
+  "@lyricsLangKhmer": {
+    "description": "A language lyrics translate to, by its code km: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangKinyarwanda": "Kinyarwanda",
+  "@lyricsLangKinyarwanda": {
+    "description": "A language lyrics translate to, by its code rw: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangKorean": "Korean",
+  "lyricsLangKurdish": "Kurdish",
+  "@lyricsLangKurdish": {
+    "description": "A language lyrics translate to, by its code ku: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangKyrgyz": "Kyrgyz",
+  "@lyricsLangKyrgyz": {
+    "description": "A language lyrics translate to, by its code ky: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangLao": "Lao",
+  "@lyricsLangLao": {
+    "description": "A language lyrics translate to, by its code lo: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangLatin": "Latin",
+  "@lyricsLangLatin": {
+    "description": "A language lyrics translate to, by its code la: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangLatvian": "Latvian",
   "lyricsLangLithuanian": "Lithuanian",
+  "lyricsLangLuxembourgish": "Luxembourgish",
+  "@lyricsLangLuxembourgish": {
+    "description": "A language lyrics translate to, by its code lb: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangMacedonian": "Macedonian",
+  "@lyricsLangMacedonian": {
+    "description": "A language lyrics translate to, by its code mk: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangMalagasy": "Malagasy",
+  "@lyricsLangMalagasy": {
+    "description": "A language lyrics translate to, by its code mg: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangMalay": "Malay",
+  "lyricsLangMalayalam": "Malayalam",
+  "@lyricsLangMalayalam": {
+    "description": "A language lyrics translate to, by its code ml: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangMaltese": "Maltese",
+  "@lyricsLangMaltese": {
+    "description": "A language lyrics translate to, by its code mt: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangMaori": "Māori",
+  "@lyricsLangMaori": {
+    "description": "A language lyrics translate to, by its code mi: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangMarathi": "Marathi",
+  "@lyricsLangMarathi": {
+    "description": "A language lyrics translate to, by its code mr: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangMongolian": "Mongolian",
+  "@lyricsLangMongolian": {
+    "description": "A language lyrics translate to, by its code mn: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangNepali": "Nepali",
+  "@lyricsLangNepali": {
+    "description": "A language lyrics translate to, by its code ne: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangNorwegian": "Norwegian",
+  "lyricsLangNyanja": "Nyanja",
+  "@lyricsLangNyanja": {
+    "description": "A language lyrics translate to, by its code ny: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangOdia": "Odia",
+  "@lyricsLangOdia": {
+    "description": "A language lyrics translate to, by its code or: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangPashto": "Pashto",
+  "@lyricsLangPashto": {
+    "description": "A language lyrics translate to, by its code ps: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangPersian": "Persian",
   "lyricsLangPolish": "Polish",
   "lyricsLangPortuguese": "Portuguese",
+  "lyricsLangPunjabi": "Punjabi",
+  "@lyricsLangPunjabi": {
+    "description": "A language lyrics translate to, by its code pa: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangRomanian": "Romanian",
   "lyricsLangRussian": "Russian",
+  "lyricsLangSamoan": "Samoan",
+  "@lyricsLangSamoan": {
+    "description": "A language lyrics translate to, by its code sm: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangScottishGaelic": "Scottish Gaelic",
+  "@lyricsLangScottishGaelic": {
+    "description": "A language lyrics translate to, by its code gd: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangSerbian": "Serbian",
+  "lyricsLangShona": "Shona",
+  "@lyricsLangShona": {
+    "description": "A language lyrics translate to, by its code sn: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangSindhi": "Sindhi",
+  "@lyricsLangSindhi": {
+    "description": "A language lyrics translate to, by its code sd: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangSinhala": "Sinhala",
+  "@lyricsLangSinhala": {
+    "description": "A language lyrics translate to, by its code si: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangSlovak": "Slovak",
   "lyricsLangSlovenian": "Slovenian",
+  "lyricsLangSomali": "Somali",
+  "@lyricsLangSomali": {
+    "description": "A language lyrics translate to, by its code so: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangSouthernSotho": "Southern Sotho",
+  "@lyricsLangSouthernSotho": {
+    "description": "A language lyrics translate to, by its code st: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangSpanish": "Spanish",
+  "lyricsLangSundanese": "Sundanese",
+  "@lyricsLangSundanese": {
+    "description": "A language lyrics translate to, by its code su: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangSwahili": "Swahili",
   "lyricsLangSwedish": "Swedish",
+  "lyricsLangTajik": "Tajik",
+  "@lyricsLangTajik": {
+    "description": "A language lyrics translate to, by its code tg: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangTamil": "Tamil",
+  "lyricsLangTatar": "Tatar",
+  "@lyricsLangTatar": {
+    "description": "A language lyrics translate to, by its code tt: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangTelugu": "Telugu",
   "lyricsLangThai": "Thai",
   "lyricsLangTurkish": "Turkish",
+  "lyricsLangTurkmen": "Turkmen",
+  "@lyricsLangTurkmen": {
+    "description": "A language lyrics translate to, by its code tk: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangUkrainian": "Ukrainian",
   "lyricsLangUrdu": "Urdu",
+  "lyricsLangUyghur": "Uyghur",
+  "@lyricsLangUyghur": {
+    "description": "A language lyrics translate to, by its code ug: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangUzbek": "Uzbek",
+  "@lyricsLangUzbek": {
+    "description": "A language lyrics translate to, by its code uz: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLangVietnamese": "Vietnamese",
+  "lyricsLangWelsh": "Welsh",
+  "@lyricsLangWelsh": {
+    "description": "A language lyrics translate to, by its code cy: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangWesternFrisian": "Western Frisian",
+  "@lyricsLangWesternFrisian": {
+    "description": "A language lyrics translate to, by its code fy: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangXhosa": "Xhosa",
+  "@lyricsLangXhosa": {
+    "description": "A language lyrics translate to, by its code xh: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangYiddish": "Yiddish",
+  "@lyricsLangYiddish": {
+    "description": "A language lyrics translate to, by its code yi: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangYoruba": "Yoruba",
+  "@lyricsLangYoruba": {
+    "description": "A language lyrics translate to, by its code yo: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
+  "lyricsLangZulu": "Zulu",
+  "@lyricsLangZulu": {
+    "description": "A language lyrics translate to, by its code zu: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
+  },
   "lyricsLocalTip": "Shows the lyrics in Latin letters too, made on this computer: nothing is sent.",
   "lyricsLookAlign": "Alignment",
   "@lyricsLookAlign": {

@@ -59,7 +59,7 @@ in
   # only the packages imported, so a new import of a module MixMusic already
   # uses leaves it as it is (#839).
   proxyVendor = true;
-  vendorHash = "sha256-9yZm6WHdGXUGLgaS+vfAl65VDLQiqcILoEJ/+uVWEGY=";
+  vendorHash = "sha256-yaeh2S7j8IXuuGKG5/xPe79KsaJdFxBn1FzTIJPKYyc=";
 
   subPackages = [ "." ];
   env.CGO_ENABLED = "0";

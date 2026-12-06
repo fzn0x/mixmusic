@@ -132,14 +132,14 @@ func (s *shell) moreLink(c *ui.Context, key string, sh media.Shelf, links func()
 // instead of towering over them. It reports whether it was clicked.
 func (s *shell) moreButton(c *ui.Context, key, label string) bool {
 	k := &s.lk
-	text := k.words(label)
+	text := k.sentence(k.words(label))
 	b := s.buttonBase(c.Key(key)).Height(32).PaddingX(14).Radius(k.round(32)).
 		Label(label).Border(1, k.border).Cursor(ui.CursorPointer)
 	switch {
 	case b.Pressed():
 		b.Background(k.press)
 	case b.Hovered():
-		b.Background(k.hover).Border(1, k.outline)
+		b.Background(k.surface3).Border(1, k.outline)
 	default:
 		b.Background(k.surface2)
 	}
@@ -208,10 +208,10 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 		// The buttons play all the shelf holds now, as its row's play
 		// the row.
 		if len(tracks) > 0 {
-			if s.iconButton(c, key+"-play", "play", locales.TilesPlay(sh.Title), false, 18).Clicked() {
+			if s.iconButton(c, key+"-play", "play", locales.TilesPlay(sh.Title), false, 16).Clicked() {
 				s.p.PlayAll(tracks, false)
 			}
-			if len(tracks) > 1 && s.iconButton(c, key+"-shuffle", "shuffle", locales.TilesShuffle(sh.Title), false, 18).Clicked() {
+			if len(tracks) > 1 && s.iconButton(c, key+"-shuffle", "shuffle", locales.TilesShuffle(sh.Title), false, 16).Clicked() {
 				s.shuffled(tracks)
 			}
 		}
@@ -234,7 +234,10 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 		s.sectionHead(c, sh.Title, links)
 		switch {
 		case waiting:
-			s.loading(c)
+			// Keep the already-loaded items visible underneath the spinner so
+			// clicking More never blanks out the shelf while fetching.
+			s.moreGrid(c, key, items, tracks)
+			ui.Column(c.Key(key+"-loading")).Margin(k.gap, 0, 0).Children(func() { s.loading(c) })
 		case several:
 			// Each shelf of the page shows as a row of its own, set in
 			// under the shelf's title, and opens nothing further.

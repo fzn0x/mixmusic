@@ -38,10 +38,10 @@ on FCast receivers.
     `QUEUE_INSERT` at the end, `RemoveQueue` `QUEUE_REMOVE`, and the
     device's numbers of the items come from `QUEUE_GET_ITEM_IDS`, or from
     the answer's status, which lists them, where the device doesn't take
-    that. No message goes over the protocol's 64 KiB: a
-    queue's load holds the items that fit, the first and the next 3 at
-    least, bare of their metadata if need be, and an insert takes as many
-    messages as its items need; the connection sends no bigger message. A
+    that. No message goes over the protocol's 64 KiB: a queue's load holds
+    the items that fit, the first and the next 3 at least, bare of their
+    metadata if need be, and an insert takes as many messages as its items
+    need; the connection sends no bigger message. A
     status tells its item (`currentItemId`) and the one the device loads
     next (`loadingItemId`), and a status of a later media session that
     plays an item of the queue is the queue's, not another sender's.
@@ -121,11 +121,12 @@ on FCast receivers.
   floating-point samples, which are refused, with why (`googleBeyond`).
 - **The device's queue** (`castqueue.go`): `castOut` is the player's
   `Queuer`. Its load of a track on a device with a queue (`castQueue`:
-  Google Cast, FCast v4) loads the entries after it too, and 100 ms after
-  what comes next changed, it brings the device's queue in line: the
-  items the device played go, the part after the one it plays that still
-  matches, by entry and by the address and type each was handed as,
-  stays, and the rest is replaced. A renderer (`castNext`) gets the first
+  Google Cast, FCast v4) loads the entries after it too, but for a track
+  to wait paused, which loads alone, as before, and the entries after it
+  join the queue that load makes. 100 ms after what comes next changed, it
+  brings the device's queue in line: the items the device played go, the
+  part after the one it plays that still matches, by entry and by the
+  address and type each was handed as, stays, and the rest is replaced. A renderer (`castNext`) gets the first
   of them, unless it starts elsewhere than at its start. The addresses of
   those tracks are found without the network (`castahead.go`), as
   `PrepareStream` gives them: a YouTube Music track's, or a Spotify

@@ -185,6 +185,8 @@ func (s *shell) searchField(c *ui.Context) {
 			}
 			search(s.query)
 		}
+		// Identify a song… names what plays (identify.go).
+		s.identifyButton(c)
 	})
 }
 

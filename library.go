@@ -22,7 +22,7 @@ type librarySection struct {
 // librarySections are the library's pivots, in their own order.
 var librarySections = []librarySection{
 	{"liked", locales.LibraryLiked}, {"mixes", locales.LibraryMixes}, {"tags", locales.LibraryTagsTab}, {"podcasts", locales.LibraryPodcasts}, {"artists", locales.LibraryArtists}, {"downloads", locales.RailDownloads},
-	{"computer", onThisDevice}, {"history", locales.LibraryHistory},
+	{"computer", onThisDevice}, {"history", locales.LibraryHistory}, {"identified", locales.LibraryIdentified},
 	{"disliked", locales.LibraryDisliked}, {"spotify", func() string { return "Spotify" }}, {"youtube", func() string { return "YouTube Music" }},
 }
 
@@ -35,9 +35,10 @@ func (s *shell) libraryPage(c *ui.Context, tab string) {
 	accounts := s.accounts()
 	disliked := s.svc.Collection.Disliked()
 	tags := s.svc.Collection.Tags()
+	identified := s.a.Identified()
 	applies := func(id string) bool {
 		return (id != "spotify" || accounts.Spotify.SignedIn) && (id != "youtube" || accounts.YouTube.SignedIn) &&
-			(id != "disliked" || len(disliked) > 0) && (id != "tags" || len(tags) > 0)
+			(id != "disliked" || len(disliked) > 0) && (id != "tags" || len(tags) > 0) && (id != "identified" || len(identified) > 0)
 	}
 	if s.tabs.editing {
 		s.pageScroll(c, func() {
@@ -84,6 +85,8 @@ func (s *shell) libraryPage(c *ui.Context, tab string) {
 				counts[i] = len(s.svc.LocalFiles.Tracks())
 			case "disliked":
 				counts[i] = len(disliked)
+			case "identified":
+				counts[i] = len(identified)
 			default:
 				counts[i] = -1
 			}
@@ -109,6 +112,8 @@ func (s *shell) libraryPage(c *ui.Context, tab string) {
 			s.computerLibrary(c)
 		case "history":
 			s.history(c)
+		case "identified":
+			s.identifiedHistory(c)
 		case "disliked":
 			s.dislikedSongs(c, disliked)
 		case "spotify":

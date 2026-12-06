@@ -62,6 +62,7 @@ func (s *shell) view(c *ui.Context) {
 	s.audioAsAccountOffer(c)
 	s.questionDialog(c)
 	s.trackInfoDialog(c)
+	s.identifyDialogs(c)
 	s.tagDialog(c)
 	s.moveDialog(c)
 	s.libraryTagDialogs(c)

@@ -162,6 +162,8 @@ type shell struct {
 	// failure is the dialog of the details of a track that couldn't play
 	// (playbackerrors.go).
 	failure failureView
+	// identify is song recognition's sheet, card and tab (identify.go).
+	identify identifyView
 	// remote is the page of a computer controlled, and the dialog of the
 	// code this one shows (remote.go).
 	remote remoteView
@@ -507,6 +509,7 @@ func (s *shell) start() {
 		s.followRooms(),
 		s.followOutput(),
 		s.a.OnGlobalShortcut(s.globalPress),
+		s.a.OnIdentify(s.win.Invalidate),
 		s.a.OnFlush(s.keepColors),
 		s.keepColors,
 		// No frame comes while the window is hidden, as in the tray, or
@@ -826,6 +829,9 @@ func (s *shell) navigate(path string) { s.router.Push(path) }
 func (s *shell) open(target string) {
 	if target == "/lyrics" {
 		s.showPanel("lyrics")
+		return
+	}
+	if s.openIdentified(target) {
 		return
 	}
 	if u, err := url.Parse(target); err == nil && u.Path == "/search" {

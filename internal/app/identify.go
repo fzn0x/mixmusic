@@ -23,6 +23,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"testing"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -182,6 +183,10 @@ func (a *App) identifier() *identifyState {
 	st := &a.identify
 	st.once.Do(func() {
 		st.keys = newSecretStore(a.opts.DataDir, identifySecret, "identify-key.json", "identify-key.dpapi")
+		if testing.Testing() {
+			// Tests keep keys apart from the user's credential store.
+			st.keys.keep, st.keys.seal = &memKeeper{}, nil
+		}
 		h, err := store.Open(filepath.Join(a.opts.DataDir, "identified.json"), []Identified{})
 		if err != nil {
 			log.Printf("mixmusic: opening the songs identified: %v", err)
@@ -832,4 +837,37 @@ func (a *App) ChooseIdentifyFile(parent *mygo.Window) (string, error) {
 		return "", err
 	}
 	return paths[0], nil
+}
+
+// memKeeper is a credential store in memory, for tests.
+type memKeeper struct {
+	mu   sync.Mutex
+	kept map[string][]byte
+}
+
+func (k *memKeeper) Get(key string) ([]byte, error) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	v, ok := k.kept[key]
+	if !ok {
+		return nil, mygo.ErrSecretNotFound
+	}
+	return v, nil
+}
+
+func (k *memKeeper) Set(key string, value []byte) error {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	if k.kept == nil {
+		k.kept = map[string][]byte{}
+	}
+	k.kept[key] = value
+	return nil
+}
+
+func (k *memKeeper) Delete(key string) error {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	delete(k.kept, key)
+	return nil
 }

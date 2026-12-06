@@ -127,12 +127,28 @@ func (s *shell) moreLink(c *ui.Context, key string, sh media.Shelf, links func()
 	}
 }
 
-// moreButton is a button that says label, of a shelf that opens in place:
-// in the words of the theme's headings, lowercase in the light ones, as
-// the buttons beside it say theirs, and named as written. It tells
-// whether it was clicked.
+// moreButton is a compact 32px pill button saying label (such as More, less,
+// Open, or show all) so it aligns evenly beside the 32px shelf header icons
+// instead of towering over them. It reports whether it was clicked.
 func (s *shell) moreButton(c *ui.Context, key, label string) bool {
-	return s.button(c, key, s.lk.words(label), false).Label(label).Clicked()
+	k := &s.lk
+	text := k.words(label)
+	b := s.buttonBase(c.Key(key)).Height(32).PaddingX(14).Radius(k.round(32)).
+		Label(label).Border(1, k.border).Cursor(ui.CursorPointer)
+	switch {
+	case b.Pressed():
+		b.Background(k.press)
+	case b.Hovered():
+		b.Background(k.hover).Border(1, k.outline)
+	default:
+		b.Background(k.surface2)
+	}
+	s.pressMotion(b, 0.95)
+	b.Children(func() {
+		t := ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.text).NoWrap()
+		k.labelWeight(t)
+	})
+	return b.Clicked()
 }
 
 // expandedShelf shows the shelf sh, keyed key, opened in place: all it

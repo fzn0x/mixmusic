@@ -41746,6 +41746,22 @@ func (msgs Messages) StatsArrowKeys() string {
 	return Catalog.Format(msgs.locale, "statsArrowKeys", nil)
 }
 
+// StatsArrowKeysColumns says "The arrow keys go from column to column."
+// in the language the app shows.
+//
+// Stats: what a screen reader says of a chart of the habits (by hour, by
+// day of the week, by decade), whose columns the arrow keys go through.
+func StatsArrowKeysColumns() string { return In(i18n.Locale()).StatsArrowKeysColumns() }
+
+// StatsArrowKeysColumns says "The arrow keys go from column to column."
+// in the language of msgs.
+//
+// Stats: what a screen reader says of a chart of the habits (by hour, by
+// day of the week, by decade), whose columns the arrow keys go through.
+func (msgs Messages) StatsArrowKeysColumns() string {
+	return Catalog.Format(msgs.locale, "statsArrowKeysColumns", nil)
+}
+
 // StatsArtistPlays says "{artist}: {plays, plural, one {# play} other {# plays}}"
 // in the language the app shows.
 func StatsArtistPlays(artist string, plays int) string {
@@ -41756,6 +41772,106 @@ func StatsArtistPlays(artist string, plays int) string {
 // in the language of msgs.
 func (msgs Messages) StatsArtistPlays(artist string, plays int) string {
 	return Catalog.Format(msgs.locale, "statsArtistPlays", map[string]any{"artist": artist, "plays": plays})
+}
+
+// StatsByDecade says "By decade of the album"
+// in the language the app shows.
+//
+// Stats, Habits: the title of the chart of the minutes listened by the
+// decade the album of each song came out in.
+func StatsByDecade() string { return In(i18n.Locale()).StatsByDecade() }
+
+// StatsByDecade says "By decade of the album"
+// in the language of msgs.
+//
+// Stats, Habits: the title of the chart of the minutes listened by the
+// decade the album of each song came out in.
+func (msgs Messages) StatsByDecade() string {
+	return Catalog.Format(msgs.locale, "statsByDecade", nil)
+}
+
+// StatsByHour says "By hour of the day"
+// in the language the app shows.
+//
+// Stats, Habits: the title of the chart of the minutes listened in each of
+// the 24 hours of the day.
+func StatsByHour() string { return In(i18n.Locale()).StatsByHour() }
+
+// StatsByHour says "By hour of the day"
+// in the language of msgs.
+//
+// Stats, Habits: the title of the chart of the minutes listened in each of
+// the 24 hours of the day.
+func (msgs Messages) StatsByHour() string {
+	return Catalog.Format(msgs.locale, "statsByHour", nil)
+}
+
+// StatsByWeekday says "By day of the week"
+// in the language the app shows.
+//
+// Stats, Habits: the title of the chart of the minutes listened on each day
+// of the week, Monday first.
+func StatsByWeekday() string { return In(i18n.Locale()).StatsByWeekday() }
+
+// StatsByWeekday says "By day of the week"
+// in the language of msgs.
+//
+// Stats, Habits: the title of the chart of the minutes listened on each day
+// of the week, Monday first.
+func (msgs Messages) StatsByWeekday() string {
+	return Catalog.Format(msgs.locale, "statsByWeekday", nil)
+}
+
+// StatsChangeFrom says "Changes from {span, select, days7 {the 7 days before} days30 {the 30 days before} week {the week before} month {the m…"
+// in the language the app shows.
+//
+// Stats: a small line under the totals, each of which shows its change as a
+// percent, as "+12%": what span they are compared with. {span} picks the
+// branch: keep the keywords days7, days30, week, month and other as they
+// are, and translate the text of each.
+func StatsChangeFrom(span string) string { return In(i18n.Locale()).StatsChangeFrom(span) }
+
+// StatsChangeFrom says "Changes from {span, select, days7 {the 7 days before} days30 {the 30 days before} week {the week before} month {the m…"
+// in the language of msgs.
+//
+// Stats: a small line under the totals, each of which shows its change as a
+// percent, as "+12%": what span they are compared with. {span} picks the
+// branch: keep the keywords days7, days30, week, month and other as they
+// are, and translate the text of each.
+func (msgs Messages) StatsChangeFrom(span string) string {
+	return Catalog.Format(msgs.locale, "statsChangeFrom", map[string]any{"span": span})
+}
+
+// StatsColAlbum says "album"
+// in the language the app shows.
+//
+// Stats: the title of the first column of the table Show all makes of every
+// album played.
+func StatsColAlbum() string { return In(i18n.Locale()).StatsColAlbum() }
+
+// StatsColAlbum says "album"
+// in the language of msgs.
+//
+// Stats: the title of the first column of the table Show all makes of every
+// album played.
+func (msgs Messages) StatsColAlbum() string {
+	return Catalog.Format(msgs.locale, "statsColAlbum", nil)
+}
+
+// StatsColArtist says "artist"
+// in the language the app shows.
+//
+// Stats: the title of the first column of the table Show all makes of every
+// artist played.
+func StatsColArtist() string { return In(i18n.Locale()).StatsColArtist() }
+
+// StatsColArtist says "artist"
+// in the language of msgs.
+//
+// Stats: the title of the first column of the table Show all makes of every
+// artist played.
+func (msgs Messages) StatsColArtist() string {
+	return Catalog.Format(msgs.locale, "statsColArtist", nil)
 }
 
 // StatsColDay says "day"
@@ -41778,6 +41894,22 @@ func (msgs Messages) StatsColMinutes() string {
 	return Catalog.Format(msgs.locale, "statsColMinutes", nil)
 }
 
+// StatsColMonth says "month"
+// in the language the app shows.
+//
+// Stats, Year: the title of the first column of the table of the months,
+// under the chart.
+func StatsColMonth() string { return In(i18n.Locale()).StatsColMonth() }
+
+// StatsColMonth says "month"
+// in the language of msgs.
+//
+// Stats, Year: the title of the first column of the table of the months,
+// under the chart.
+func (msgs Messages) StatsColMonth() string {
+	return Catalog.Format(msgs.locale, "statsColMonth", nil)
+}
+
 // StatsColPlays says "plays"
 // in the language the app shows.
 func StatsColPlays() string { return In(i18n.Locale()).StatsColPlays() }
@@ -41788,6 +41920,22 @@ func (msgs Messages) StatsColPlays() string {
 	return Catalog.Format(msgs.locale, "statsColPlays", nil)
 }
 
+// StatsColSong says "song"
+// in the language the app shows.
+//
+// Stats: the title of the first column of the table Show all makes of every
+// song played, beside its plays and minutes.
+func StatsColSong() string { return In(i18n.Locale()).StatsColSong() }
+
+// StatsColSong says "song"
+// in the language of msgs.
+//
+// Stats: the title of the first column of the table Show all makes of every
+// song played, beside its plays and minutes.
+func (msgs Messages) StatsColSong() string {
+	return Catalog.Format(msgs.locale, "statsColSong", nil)
+}
+
 // StatsCountRule says "Tracks count once they played for thirty seconds."
 // in the language the app shows.
 func StatsCountRule() string { return In(i18n.Locale()).StatsCountRule() }
@@ -41796,6 +41944,26 @@ func StatsCountRule() string { return In(i18n.Locale()).StatsCountRule() }
 // in the language of msgs.
 func (msgs Messages) StatsCountRule() string {
 	return Catalog.Format(msgs.locale, "statsCountRule", nil)
+}
+
+// StatsDates says "{from} – {to}"
+// in the language the app shows.
+//
+// The days a span of Stats covers, as the name of a week and on the image
+// Save image makes: {from} and {to} are dates already written in the
+// language's way, as "Mar 2" and "Mar 8, 2026". Keep the dash between them,
+// or write the range as your language does.
+func StatsDates(from string, to string) string { return In(i18n.Locale()).StatsDates(from, to) }
+
+// StatsDates says "{from} – {to}"
+// in the language of msgs.
+//
+// The days a span of Stats covers, as the name of a week and on the image
+// Save image makes: {from} and {to} are dates already written in the
+// language's way, as "Mar 2" and "Mar 8, 2026". Keep the dash between them,
+// or write the range as your language does.
+func (msgs Messages) StatsDates(from string, to string) string {
+	return Catalog.Format(msgs.locale, "statsDates", map[string]any{"from": from, "to": to})
 }
 
 // StatsDayByDay says "Day by day"
@@ -41822,6 +41990,138 @@ func StatsDayTip(day string, minutes int, plays int) string {
 // The tip of a day of Stats' chart. {day} is formatWeekdayDayMonth.
 func (msgs Messages) StatsDayTip(day string, minutes int, plays int) string {
 	return Catalog.Format(msgs.locale, "statsDayTip", map[string]any{"day": day, "minutes": minutes, "plays": plays})
+}
+
+// StatsDecade says "{decade, number, ::group-off}s"
+// in the language the app shows.
+//
+// Stats, Habits: a decade, under its column and in its tip: {decade} is its
+// first year, as 1990, written without a thousands separator. Write the
+// decade as your language does, as "the 1990s".
+func StatsDecade(decade int) string { return In(i18n.Locale()).StatsDecade(decade) }
+
+// StatsDecade says "{decade, number, ::group-off}s"
+// in the language of msgs.
+//
+// Stats, Habits: a decade, under its column and in its tip: {decade} is its
+// first year, as 1990, written without a thousands separator. Write the
+// decade as your language does, as "the 1990s".
+func (msgs Messages) StatsDecade(decade int) string {
+	return Catalog.Format(msgs.locale, "statsDecade", map[string]any{"decade": decade})
+}
+
+// StatsEarlier says "Earlier"
+// in the language the app shows.
+//
+// Stats, Week, Month or Year: the label and tip of the arrow that goes to
+// the week, month or year before the one shown.
+func StatsEarlier() string { return In(i18n.Locale()).StatsEarlier() }
+
+// StatsEarlier says "Earlier"
+// in the language of msgs.
+//
+// Stats, Week, Month or Year: the label and tip of the arrow that goes to
+// the week, month or year before the one shown.
+func (msgs Messages) StatsEarlier() string {
+	return Catalog.Format(msgs.locale, "statsEarlier", nil)
+}
+
+// StatsFileName says "MixMusic {period}"
+// in the language the app shows.
+//
+// Stats: the name the image Save image makes is first given, before its
+// .png, as "MixMusic March 2027". {period} is what Stats shows: "Last 7
+// days", "All time", a week's days, a month or a year.
+func StatsFileName(period string) string { return In(i18n.Locale()).StatsFileName(period) }
+
+// StatsFileName says "MixMusic {period}"
+// in the language of msgs.
+//
+// Stats: the name the image Save image makes is first given, before its
+// .png, as "MixMusic March 2027". {period} is what Stats shows: "Last 7
+// days", "All time", a week's days, a month or a year.
+func (msgs Messages) StatsFileName(period string) string {
+	return Catalog.Format(msgs.locale, "statsFileName", map[string]any{"period": period})
+}
+
+// StatsFileNameStory says "MixMusic {period} story"
+// in the language the app shows.
+//
+// Stats: the name the tall image Save image for a story makes is first
+// given, as statsFileName with a word that tells it from the square one.
+func StatsFileNameStory(period string) string { return In(i18n.Locale()).StatsFileNameStory(period) }
+
+// StatsFileNameStory says "MixMusic {period} story"
+// in the language of msgs.
+//
+// Stats: the name the tall image Save image for a story makes is first
+// given, as statsFileName with a word that tells it from the square one.
+func (msgs Messages) StatsFileNameStory(period string) string {
+	return Catalog.Format(msgs.locale, "statsFileNameStory", map[string]any{"period": period})
+}
+
+// StatsFilter says "Filter by artist"
+// in the language the app shows.
+//
+// Stats: the button over the lists, whose menu picks the artists the top
+// songs, artists and albums keep.
+func StatsFilter() string { return In(i18n.Locale()).StatsFilter() }
+
+// StatsFilter says "Filter by artist"
+// in the language of msgs.
+//
+// Stats: the button over the lists, whose menu picks the artists the top
+// songs, artists and albums keep.
+func (msgs Messages) StatsFilter() string {
+	return Catalog.Format(msgs.locale, "statsFilter", nil)
+}
+
+// StatsFilterAll says "All artists"
+// in the language the app shows.
+//
+// Stats: the first item of the filter's menu, ticked while the lists keep
+// every artist; choosing it lets the filter go.
+func StatsFilterAll() string { return In(i18n.Locale()).StatsFilterAll() }
+
+// StatsFilterAll says "All artists"
+// in the language of msgs.
+//
+// Stats: the first item of the filter's menu, ticked while the lists keep
+// every artist; choosing it lets the filter go.
+func (msgs Messages) StatsFilterAll() string {
+	return Catalog.Format(msgs.locale, "statsFilterAll", nil)
+}
+
+// StatsFilterNote says "The lists keep the artists you picked."
+// in the language the app shows.
+//
+// Stats: beside the filter's button while it keeps the lists to the artists
+// the user picked.
+func StatsFilterNote() string { return In(i18n.Locale()).StatsFilterNote() }
+
+// StatsFilterNote says "The lists keep the artists you picked."
+// in the language of msgs.
+//
+// Stats: beside the filter's button while it keeps the lists to the artists
+// the user picked.
+func (msgs Messages) StatsFilterNote() string {
+	return Catalog.Format(msgs.locale, "statsFilterNote", nil)
+}
+
+// StatsFilterPicked says "{count, plural, one {# artist} other {# artists}}"
+// in the language the app shows.
+//
+// Stats: the filter's button while it keeps the lists to artists the user
+// picked: how many.
+func StatsFilterPicked(count int) string { return In(i18n.Locale()).StatsFilterPicked(count) }
+
+// StatsFilterPicked says "{count, plural, one {# artist} other {# artists}}"
+// in the language of msgs.
+//
+// Stats: the filter's button while it keeps the lists to artists the user
+// picked: how many.
+func (msgs Messages) StatsFilterPicked(count int) string {
+	return Catalog.Format(msgs.locale, "statsFilterPicked", map[string]any{"count": count})
 }
 
 // StatsFromSpotify says "{count} from Spotify"
@@ -41856,6 +42156,22 @@ func (msgs Messages) StatsFromYouTube(count int) string {
 	return Catalog.Format(msgs.locale, "statsFromYouTube", map[string]any{"count": count})
 }
 
+// StatsHabits says "Habits"
+// in the language the app shows.
+//
+// Stats: the title of the section of the minutes listened by hour of the
+// day, by day of the week and by decade.
+func StatsHabits() string { return In(i18n.Locale()).StatsHabits() }
+
+// StatsHabits says "Habits"
+// in the language of msgs.
+//
+// Stats: the title of the section of the minutes listened by hour of the
+// day, by day of the week and by decade.
+func (msgs Messages) StatsHabits() string {
+	return Catalog.Format(msgs.locale, "statsHabits", nil)
+}
+
 // StatsHeadline says "You played {tracks} for {time}: {spotify} and {youtube}."
 // in the language the app shows.
 //
@@ -41880,6 +42196,54 @@ func (msgs Messages) StatsHeadline(tracks string, time_ string, spotify string, 
 	return Catalog.Format(msgs.locale, "statsHeadline", map[string]any{"tracks": tracks, "time": time_, "spotify": spotify, "youtube": youtube})
 }
 
+// StatsLast30Days says "Last 30 days"
+// in the language the app shows.
+//
+// A pivot of Stats: today and the 29 days before, whole days of the
+// calendar. It replaced "This month" there.
+func StatsLast30Days() string { return In(i18n.Locale()).StatsLast30Days() }
+
+// StatsLast30Days says "Last 30 days"
+// in the language of msgs.
+//
+// A pivot of Stats: today and the 29 days before, whole days of the
+// calendar. It replaced "This month" there.
+func (msgs Messages) StatsLast30Days() string {
+	return Catalog.Format(msgs.locale, "statsLast30Days", nil)
+}
+
+// StatsLast7Days says "Last 7 days"
+// in the language the app shows.
+//
+// A pivot of Stats: today and the 6 days before, whole days of the
+// calendar. It replaced "This week" there.
+func StatsLast7Days() string { return In(i18n.Locale()).StatsLast7Days() }
+
+// StatsLast7Days says "Last 7 days"
+// in the language of msgs.
+//
+// A pivot of Stats: today and the 6 days before, whole days of the
+// calendar. It replaced "This week" there.
+func (msgs Messages) StatsLast7Days() string {
+	return Catalog.Format(msgs.locale, "statsLast7Days", nil)
+}
+
+// StatsLater says "Later"
+// in the language the app shows.
+//
+// Stats, Week, Month or Year: the label and tip of the arrow that goes to
+// the week, month or year after the one shown, up to the current one.
+func StatsLater() string { return In(i18n.Locale()).StatsLater() }
+
+// StatsLater says "Later"
+// in the language of msgs.
+//
+// Stats, Week, Month or Year: the label and tip of the arrow that goes to
+// the week, month or year after the one shown, up to the current one.
+func (msgs Messages) StatsLater() string {
+	return Catalog.Format(msgs.locale, "statsLater", nil)
+}
+
 // StatsMinutesEachDay says "Minutes listened each day."
 // in the language the app shows.
 func StatsMinutesEachDay() string { return In(i18n.Locale()).StatsMinutesEachDay() }
@@ -41888,6 +42252,22 @@ func StatsMinutesEachDay() string { return In(i18n.Locale()).StatsMinutesEachDay
 // in the language of msgs.
 func (msgs Messages) StatsMinutesEachDay() string {
 	return Catalog.Format(msgs.locale, "statsMinutesEachDay", nil)
+}
+
+// StatsMinutesEachMonth says "Minutes listened each month"
+// in the language the app shows.
+//
+// Stats, Year: the line under the title of the chart, and what a screen
+// reader calls the chart.
+func StatsMinutesEachMonth() string { return In(i18n.Locale()).StatsMinutesEachMonth() }
+
+// StatsMinutesEachMonth says "Minutes listened each month"
+// in the language of msgs.
+//
+// Stats, Year: the line under the title of the chart, and what a screen
+// reader calls the chart.
+func (msgs Messages) StatsMinutesEachMonth() string {
+	return Catalog.Format(msgs.locale, "statsMinutesEachMonth", nil)
 }
 
 // StatsMinutesLabel says "Minutes listened each day"
@@ -41900,6 +42280,108 @@ func (msgs Messages) StatsMinutesLabel() string {
 	return Catalog.Format(msgs.locale, "statsMinutesLabel", nil)
 }
 
+// StatsMinutesTip says "{name}: {minutes} min"
+// in the language the app shows.
+//
+// Stats, Habits: the tip over a column of a chart, and what a screen reader
+// says of it. {name} is the hour ("8 PM"), the day ("Monday") or the decade
+// ("1990s"), {minutes} the minutes, a number.
+func StatsMinutesTip(name string, minutes int) string {
+	return In(i18n.Locale()).StatsMinutesTip(name, minutes)
+}
+
+// StatsMinutesTip says "{name}: {minutes} min"
+// in the language of msgs.
+//
+// Stats, Habits: the tip over a column of a chart, and what a screen reader
+// says of it. {name} is the hour ("8 PM"), the day ("Monday") or the decade
+// ("1990s"), {minutes} the minutes, a number.
+func (msgs Messages) StatsMinutesTip(name string, minutes int) string {
+	return Catalog.Format(msgs.locale, "statsMinutesTip", map[string]any{"name": name, "minutes": minutes})
+}
+
+// StatsMixEvery says "{count, plural, one {The # song played} other {All # songs played}}"
+// in the language the app shows.
+//
+// Stats and Your year: the item of Save as mix's menu that makes a mix of
+// every song the span played, the most played first. {count} is how many.
+func StatsMixEvery(count int) string { return In(i18n.Locale()).StatsMixEvery(count) }
+
+// StatsMixEvery says "{count, plural, one {The # song played} other {All # songs played}}"
+// in the language of msgs.
+//
+// Stats and Your year: the item of Save as mix's menu that makes a mix of
+// every song the span played, the most played first. {count} is how many.
+func (msgs Messages) StatsMixEvery(count int) string {
+	return Catalog.Format(msgs.locale, "statsMixEvery", map[string]any{"count": count})
+}
+
+// StatsMixName says "Top songs, {period}"
+// in the language the app shows.
+//
+// Stats and Your year: the name a mix Save as mix makes is first given.
+// {period} is what Stats shows: "Last 7 days", "All time", a week's days, a
+// month, or a year, as 2026.
+func StatsMixName(period string) string { return In(i18n.Locale()).StatsMixName(period) }
+
+// StatsMixName says "Top songs, {period}"
+// in the language of msgs.
+//
+// Stats and Your year: the name a mix Save as mix makes is first given.
+// {period} is what Stats shows: "Last 7 days", "All time", a week's days, a
+// month, or a year, as 2026.
+func (msgs Messages) StatsMixName(period string) string {
+	return Catalog.Format(msgs.locale, "statsMixName", map[string]any{"period": period})
+}
+
+// StatsMixTop says "{count, plural, one {The top song} other {The top # songs}}"
+// in the language the app shows.
+//
+// Stats and Your year: the item of Save as mix's menu that makes a mix of
+// the most played songs, in the order of their plays. {count} is 50.
+func StatsMixTop(count int) string { return In(i18n.Locale()).StatsMixTop(count) }
+
+// StatsMixTop says "{count, plural, one {The top song} other {The top # songs}}"
+// in the language of msgs.
+//
+// Stats and Your year: the item of Save as mix's menu that makes a mix of
+// the most played songs, in the order of their plays. {count} is 50.
+func (msgs Messages) StatsMixTop(count int) string {
+	return Catalog.Format(msgs.locale, "statsMixTop", map[string]any{"count": count})
+}
+
+// StatsMonth says "Month"
+// in the language the app shows.
+//
+// A pivot of Stats: a month of the calendar, the current one first, which
+// arrows step back through.
+func StatsMonth() string { return In(i18n.Locale()).StatsMonth() }
+
+// StatsMonth says "Month"
+// in the language of msgs.
+//
+// A pivot of Stats: a month of the calendar, the current one first, which
+// arrows step back through.
+func (msgs Messages) StatsMonth() string {
+	return Catalog.Format(msgs.locale, "statsMonth", nil)
+}
+
+// StatsMonthByMonth says "Month by month"
+// in the language the app shows.
+//
+// Stats, Year: the title of the chart of the minutes listened each month of
+// the year.
+func StatsMonthByMonth() string { return In(i18n.Locale()).StatsMonthByMonth() }
+
+// StatsMonthByMonth says "Month by month"
+// in the language of msgs.
+//
+// Stats, Year: the title of the chart of the minutes listened each month of
+// the year.
+func (msgs Messages) StatsMonthByMonth() string {
+	return Catalog.Format(msgs.locale, "statsMonthByMonth", nil)
+}
+
 // StatsNothingCounted says "Nothing counted yet"
 // in the language the app shows.
 func StatsNothingCounted() string { return In(i18n.Locale()).StatsNothingCounted() }
@@ -41908,6 +42390,24 @@ func StatsNothingCounted() string { return In(i18n.Locale()).StatsNothingCounted
 // in the language of msgs.
 func (msgs Messages) StatsNothingCounted() string {
 	return Catalog.Format(msgs.locale, "statsNothingCounted", nil)
+}
+
+// StatsPeakHour says "You listen most around {hour, date, ::j}."
+// in the language the app shows.
+//
+// Stats, Habits: the sentence over the charts. {hour} is the hour of the
+// day the user listened to most minutes in, written as the language writes
+// an hour of the clock, as "8 PM" or "20".
+func StatsPeakHour(hour time.Time) string { return In(i18n.Locale()).StatsPeakHour(hour) }
+
+// StatsPeakHour says "You listen most around {hour, date, ::j}."
+// in the language of msgs.
+//
+// Stats, Habits: the sentence over the charts. {hour} is the hour of the
+// day the user listened to most minutes in, written as the language writes
+// an hour of the clock, as "8 PM" or "20".
+func (msgs Messages) StatsPeakHour(hour time.Time) string {
+	return Catalog.Format(msgs.locale, "statsPeakHour", map[string]any{"hour": hour})
 }
 
 // StatsPlayedTracks says "{count, plural, one {# track} other {# tracks}}"
@@ -41920,6 +42420,88 @@ func (msgs Messages) StatsPlayedTracks(count int) string {
 	return Catalog.Format(msgs.locale, "statsPlayedTracks", map[string]any{"count": count})
 }
 
+// StatsRemove says "Remove from stats"
+// in the language the app shows.
+//
+// Stats: an item of a top song's menu, which takes all its plays out of the
+// stats, after asking.
+func StatsRemove() string { return In(i18n.Locale()).StatsRemove() }
+
+// StatsRemove says "Remove from stats"
+// in the language of msgs.
+//
+// Stats: an item of a top song's menu, which takes all its plays out of the
+// stats, after asking.
+func (msgs Messages) StatsRemove() string {
+	return Catalog.Format(msgs.locale, "statsRemove", nil)
+}
+
+// StatsRemoveQuestion says "Every play of “{title}” leaves Stats, Your year and the Plays sort. Your history keeps them."
+// in the language the app shows.
+//
+// Stats: what the dialog of Remove from stats asks. {title} is the song's
+// title. "The Plays sort" is the sort of a list by how many times each song
+// played.
+func StatsRemoveQuestion(title string) string { return In(i18n.Locale()).StatsRemoveQuestion(title) }
+
+// StatsRemoveQuestion says "Every play of “{title}” leaves Stats, Your year and the Plays sort. Your history keeps them."
+// in the language of msgs.
+//
+// Stats: what the dialog of Remove from stats asks. {title} is the song's
+// title. "The Plays sort" is the sort of a list by how many times each song
+// played.
+func (msgs Messages) StatsRemoveQuestion(title string) string {
+	return Catalog.Format(msgs.locale, "statsRemoveQuestion", map[string]any{"title": title})
+}
+
+// StatsRemoveTitle says "Remove from stats?"
+// in the language the app shows.
+//
+// Stats: the title of the dialog that asks before Remove from stats.
+func StatsRemoveTitle() string { return In(i18n.Locale()).StatsRemoveTitle() }
+
+// StatsRemoveTitle says "Remove from stats?"
+// in the language of msgs.
+//
+// Stats: the title of the dialog that asks before Remove from stats.
+func (msgs Messages) StatsRemoveTitle() string {
+	return Catalog.Format(msgs.locale, "statsRemoveTitle", nil)
+}
+
+// StatsSaveAsMix says "Save as mix"
+// in the language the app shows.
+//
+// Stats and Your year: the button whose menu makes a mix of the most played
+// songs of the span shown.
+func StatsSaveAsMix() string { return In(i18n.Locale()).StatsSaveAsMix() }
+
+// StatsSaveAsMix says "Save as mix"
+// in the language of msgs.
+//
+// Stats and Your year: the button whose menu makes a mix of the most played
+// songs of the span shown.
+func (msgs Messages) StatsSaveAsMix() string {
+	return Catalog.Format(msgs.locale, "statsSaveAsMix", nil)
+}
+
+// StatsShowAll says "{count, plural, one {show all #} other {show all #}}"
+// in the language the app shows.
+//
+// Stats: the link under the top songs, artists or albums that lists every
+// one of the span shown, with its plays and minutes. {count} is how many
+// there are, more than 10.
+func StatsShowAll(count int) string { return In(i18n.Locale()).StatsShowAll(count) }
+
+// StatsShowAll says "{count, plural, one {show all #} other {show all #}}"
+// in the language of msgs.
+//
+// Stats: the link under the top songs, artists or albums that lists every
+// one of the span shown, with its plays and minutes. {count} is how many
+// there are, more than 10.
+func (msgs Messages) StatsShowAll(count int) string {
+	return Catalog.Format(msgs.locale, "statsShowAll", map[string]any{"count": count})
+}
+
 // StatsShowTable says "Show as a table"
 // in the language the app shows.
 func StatsShowTable() string { return In(i18n.Locale()).StatsShowTable() }
@@ -41928,6 +42510,22 @@ func StatsShowTable() string { return In(i18n.Locale()).StatsShowTable() }
 // in the language of msgs.
 func (msgs Messages) StatsShowTable() string {
 	return Catalog.Format(msgs.locale, "statsShowTable", nil)
+}
+
+// StatsShowTop says "{count, plural, one {show the top #} other {show the top #}}"
+// in the language the app shows.
+//
+// Stats: the link under a list Show all opened, which goes back to its top
+// ones. {count} is 10.
+func StatsShowTop(count int) string { return In(i18n.Locale()).StatsShowTop(count) }
+
+// StatsShowTop says "{count, plural, one {show the top #} other {show the top #}}"
+// in the language of msgs.
+//
+// Stats: the link under a list Show all opened, which goes back to its top
+// ones. {count} is 10.
+func (msgs Messages) StatsShowTop(count int) string {
+	return Catalog.Format(msgs.locale, "statsShowTop", map[string]any{"count": count})
 }
 
 // StatsTheMix says "The mix"
@@ -42000,6 +42598,86 @@ func (msgs Messages) StatsTopTracks() string {
 	return Catalog.Format(msgs.locale, "statsTopTracks", nil)
 }
 
+// StatsTotalAlbums says "{count, plural, one {album} other {albums}}"
+// in the language the app shows.
+//
+// Stats: under the number of different albums played in the span shown, in
+// big digits. No number in the text.
+func StatsTotalAlbums(count int) string { return In(i18n.Locale()).StatsTotalAlbums(count) }
+
+// StatsTotalAlbums says "{count, plural, one {album} other {albums}}"
+// in the language of msgs.
+//
+// Stats: under the number of different albums played in the span shown, in
+// big digits. No number in the text.
+func (msgs Messages) StatsTotalAlbums(count int) string {
+	return Catalog.Format(msgs.locale, "statsTotalAlbums", map[string]any{"count": count})
+}
+
+// StatsTotalArtists says "{count, plural, one {artist} other {artists}}"
+// in the language the app shows.
+//
+// Stats: under the number of different artists played in the span shown, in
+// big digits. No number in the text.
+func StatsTotalArtists(count int) string { return In(i18n.Locale()).StatsTotalArtists(count) }
+
+// StatsTotalArtists says "{count, plural, one {artist} other {artists}}"
+// in the language of msgs.
+//
+// Stats: under the number of different artists played in the span shown, in
+// big digits. No number in the text.
+func (msgs Messages) StatsTotalArtists(count int) string {
+	return Catalog.Format(msgs.locale, "statsTotalArtists", map[string]any{"count": count})
+}
+
+// StatsTotalMinutes says "{count, plural, one {minute} other {minutes}}"
+// in the language the app shows.
+//
+// Stats: under the number of minutes listened in the span shown, in big
+// digits. No number in the text: the number shows above it.
+func StatsTotalMinutes(count int) string { return In(i18n.Locale()).StatsTotalMinutes(count) }
+
+// StatsTotalMinutes says "{count, plural, one {minute} other {minutes}}"
+// in the language of msgs.
+//
+// Stats: under the number of minutes listened in the span shown, in big
+// digits. No number in the text: the number shows above it.
+func (msgs Messages) StatsTotalMinutes(count int) string {
+	return Catalog.Format(msgs.locale, "statsTotalMinutes", map[string]any{"count": count})
+}
+
+// StatsTotalPlays says "{count, plural, one {play} other {plays}}"
+// in the language the app shows.
+//
+// Stats: under the number of plays counted in the span shown, in big
+// digits. No number in the text.
+func StatsTotalPlays(count int) string { return In(i18n.Locale()).StatsTotalPlays(count) }
+
+// StatsTotalPlays says "{count, plural, one {play} other {plays}}"
+// in the language of msgs.
+//
+// Stats: under the number of plays counted in the span shown, in big
+// digits. No number in the text.
+func (msgs Messages) StatsTotalPlays(count int) string {
+	return Catalog.Format(msgs.locale, "statsTotalPlays", map[string]any{"count": count})
+}
+
+// StatsTotalSongs says "{count, plural, one {song} other {songs}}"
+// in the language the app shows.
+//
+// Stats: under the number of different songs played in the span shown, in
+// big digits. No number in the text.
+func StatsTotalSongs(count int) string { return In(i18n.Locale()).StatsTotalSongs(count) }
+
+// StatsTotalSongs says "{count, plural, one {song} other {songs}}"
+// in the language of msgs.
+//
+// Stats: under the number of different songs played in the span shown, in
+// big digits. No number in the text.
+func (msgs Messages) StatsTotalSongs(count int) string {
+	return Catalog.Format(msgs.locale, "statsTotalSongs", map[string]any{"count": count})
+}
+
 // StatsVennLabel says "{spotify, plural, one {# play} other {# plays}} from Spotify, {youtube} from YouTube Music"
 // in the language the app shows.
 //
@@ -42014,6 +42692,38 @@ func StatsVennLabel(spotify int, youtube int) string {
 // What the two rings of The mix, on Stats, tell a screen reader.
 func (msgs Messages) StatsVennLabel(spotify int, youtube int) string {
 	return Catalog.Format(msgs.locale, "statsVennLabel", map[string]any{"spotify": spotify, "youtube": youtube})
+}
+
+// StatsWeek says "Week"
+// in the language the app shows.
+//
+// A pivot of Stats: a week of the calendar, Monday to Sunday, the current
+// one first, which arrows step back through.
+func StatsWeek() string { return In(i18n.Locale()).StatsWeek() }
+
+// StatsWeek says "Week"
+// in the language of msgs.
+//
+// A pivot of Stats: a week of the calendar, Monday to Sunday, the current
+// one first, which arrows step back through.
+func (msgs Messages) StatsWeek() string {
+	return Catalog.Format(msgs.locale, "statsWeek", nil)
+}
+
+// StatsYear says "Year"
+// in the language the app shows.
+//
+// A pivot of Stats: a year of the calendar, the current one first, which
+// arrows step back through; its chart has a column for each month.
+func StatsYear() string { return In(i18n.Locale()).StatsYear() }
+
+// StatsYear says "Year"
+// in the language of msgs.
+//
+// A pivot of Stats: a year of the calendar, the current one first, which
+// arrows step back through; its chart has a column for each month.
+func (msgs Messages) StatsYear() string {
+	return Catalog.Format(msgs.locale, "statsYear", nil)
 }
 
 // SuggestionsAdd says "add"

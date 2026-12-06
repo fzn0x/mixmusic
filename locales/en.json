@@ -13820,6 +13820,10 @@
   },
   "statsAllTime": "All time",
   "statsArrowKeys": "The arrow keys go from day to day.",
+  "statsArrowKeysColumns": "The arrow keys go from column to column.",
+  "@statsArrowKeysColumns": {
+    "description": "Stats: what a screen reader says of a chart of the habits (by hour, by day of the week, by decade), whose columns the arrow keys go through."
+  },
   "statsArtistPlays": "{artist}: {plays, plural, one {# play} other {# plays}}",
   "@statsArtistPlays": {
     "placeholders": {
@@ -13831,10 +13835,59 @@
       }
     }
   },
+  "statsByDecade": "By decade of the album",
+  "@statsByDecade": {
+    "description": "Stats, Habits: the title of the chart of the minutes listened by the decade the album of each song came out in."
+  },
+  "statsByHour": "By hour of the day",
+  "@statsByHour": {
+    "description": "Stats, Habits: the title of the chart of the minutes listened in each of the 24 hours of the day."
+  },
+  "statsByWeekday": "By day of the week",
+  "@statsByWeekday": {
+    "description": "Stats, Habits: the title of the chart of the minutes listened on each day of the week, Monday first."
+  },
+  "statsChangeFrom": "Changes from {span, select, days7 {the 7 days before} days30 {the 30 days before} week {the week before} month {the month before} other {the year before}}",
+  "@statsChangeFrom": {
+    "description": "Stats: a small line under the totals, each of which shows its change as a percent, as \"+12%\": what span they are compared with. {span} picks the branch: keep the keywords days7, days30, week, month and other as they are, and translate the text of each.",
+    "placeholders": {
+      "span": {
+        "type": "String"
+      }
+    }
+  },
+  "statsColAlbum": "album",
+  "@statsColAlbum": {
+    "description": "Stats: the title of the first column of the table Show all makes of every album played."
+  },
+  "statsColArtist": "artist",
+  "@statsColArtist": {
+    "description": "Stats: the title of the first column of the table Show all makes of every artist played."
+  },
   "statsColDay": "day",
   "statsColMinutes": "minutes",
+  "statsColMonth": "month",
+  "@statsColMonth": {
+    "description": "Stats, Year: the title of the first column of the table of the months, under the chart."
+  },
   "statsColPlays": "plays",
+  "statsColSong": "song",
+  "@statsColSong": {
+    "description": "Stats: the title of the first column of the table Show all makes of every song played, beside its plays and minutes."
+  },
   "statsCountRule": "Tracks count once they played for thirty seconds.",
+  "statsDates": "{from} – {to}",
+  "@statsDates": {
+    "description": "The days a span of Stats covers, as the name of a week and on the image Save image makes: {from} and {to} are dates already written in the language's way, as \"Mar 2\" and \"Mar 8, 2026\". Keep the dash between them, or write the range as your language does.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "statsDayByDay": "Day by day",
   "statsDayTip": "{day}: {minutes} min, {plays, plural, one {# play} other {# plays}}",
   "@statsDayTip": {
@@ -13849,6 +13902,58 @@
         "example": "34"
       },
       "plays": {
+        "type": "int"
+      }
+    }
+  },
+  "statsDecade": "{decade, number, ::group-off}s",
+  "@statsDecade": {
+    "description": "Stats, Habits: a decade, under its column and in its tip: {decade} is its first year, as 1990, written without a thousands separator. Write the decade as your language does, as \"the 1990s\".",
+    "placeholders": {
+      "decade": {
+        "type": "int"
+      }
+    }
+  },
+  "statsEarlier": "Earlier",
+  "@statsEarlier": {
+    "description": "Stats, Week, Month or Year: the label and tip of the arrow that goes to the week, month or year before the one shown."
+  },
+  "statsFileName": "MixMusic {period}",
+  "@statsFileName": {
+    "description": "Stats: the name the image Save image makes is first given, before its .png, as \"MixMusic March 2027\". {period} is what Stats shows: \"Last 7 days\", \"All time\", a week's days, a month or a year.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsFileNameStory": "MixMusic {period} story",
+  "@statsFileNameStory": {
+    "description": "Stats: the name the tall image Save image for a story makes is first given, as statsFileName with a word that tells it from the square one.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsFilter": "Filter by artist",
+  "@statsFilter": {
+    "description": "Stats: the button over the lists, whose menu picks the artists the top songs, artists and albums keep."
+  },
+  "statsFilterAll": "All artists",
+  "@statsFilterAll": {
+    "description": "Stats: the first item of the filter's menu, ticked while the lists keep every artist; choosing it lets the filter go."
+  },
+  "statsFilterNote": "The lists keep the artists you picked.",
+  "@statsFilterNote": {
+    "description": "Stats: beside the filter's button while it keeps the lists to the artists the user picked."
+  },
+  "statsFilterPicked": "{count, plural, one {# artist} other {# artists}}",
+  "@statsFilterPicked": {
+    "description": "Stats: the filter's button while it keeps the lists to artists the user picked: how many.",
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }
@@ -13873,6 +13978,10 @@
       }
     }
   },
+  "statsHabits": "Habits",
+  "@statsHabits": {
+    "description": "Stats: the title of the section of the minutes listened by hour of the day, by day of the week and by decade."
+  },
   "statsHeadline": "You played {tracks} for {time}: {spotify} and {youtube}.",
   "@statsHeadline": {
     "description": "The headline of Stats, over the chart. {tracks} is statsPlayedTracks, {time} how long they played (formatMinutes or formatHourMinutes), {spotify} statsFromSpotify and {youtube} statsFromYouTube: the page shows {tracks} and {time} a little bolder, and each service's part in its colour.",
@@ -13895,9 +14004,81 @@
       }
     }
   },
+  "statsLast30Days": "Last 30 days",
+  "@statsLast30Days": {
+    "description": "A pivot of Stats: today and the 29 days before, whole days of the calendar. It replaced \"This month\" there."
+  },
+  "statsLast7Days": "Last 7 days",
+  "@statsLast7Days": {
+    "description": "A pivot of Stats: today and the 6 days before, whole days of the calendar. It replaced \"This week\" there."
+  },
+  "statsLater": "Later",
+  "@statsLater": {
+    "description": "Stats, Week, Month or Year: the label and tip of the arrow that goes to the week, month or year after the one shown, up to the current one."
+  },
   "statsMinutesEachDay": "Minutes listened each day.",
+  "statsMinutesEachMonth": "Minutes listened each month",
+  "@statsMinutesEachMonth": {
+    "description": "Stats, Year: the line under the title of the chart, and what a screen reader calls the chart."
+  },
   "statsMinutesLabel": "Minutes listened each day",
+  "statsMinutesTip": "{name}: {minutes} min",
+  "@statsMinutesTip": {
+    "description": "Stats, Habits: the tip over a column of a chart, and what a screen reader says of it. {name} is the hour (\"8 PM\"), the day (\"Monday\") or the decade (\"1990s\"), {minutes} the minutes, a number.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "statsMixEvery": "{count, plural, one {The # song played} other {All # songs played}}",
+  "@statsMixEvery": {
+    "description": "Stats and Your year: the item of Save as mix's menu that makes a mix of every song the span played, the most played first. {count} is how many.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsMixName": "Top songs, {period}",
+  "@statsMixName": {
+    "description": "Stats and Your year: the name a mix Save as mix makes is first given. {period} is what Stats shows: \"Last 7 days\", \"All time\", a week's days, a month, or a year, as 2026.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsMixTop": "{count, plural, one {The top song} other {The top # songs}}",
+  "@statsMixTop": {
+    "description": "Stats and Your year: the item of Save as mix's menu that makes a mix of the most played songs, in the order of their plays. {count} is 50.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsMonth": "Month",
+  "@statsMonth": {
+    "description": "A pivot of Stats: a month of the calendar, the current one first, which arrows step back through."
+  },
+  "statsMonthByMonth": "Month by month",
+  "@statsMonthByMonth": {
+    "description": "Stats, Year: the title of the chart of the minutes listened each month of the year."
+  },
   "statsNothingCounted": "Nothing counted yet",
+  "statsPeakHour": "You listen most around {hour, date, ::j}.",
+  "@statsPeakHour": {
+    "description": "Stats, Habits: the sentence over the charts. {hour} is the hour of the day the user listened to most minutes in, written as the language writes an hour of the clock, as \"8 PM\" or \"20\".",
+    "placeholders": {
+      "hour": {
+        "type": "DateTime"
+      }
+    }
+  },
   "statsPlayedTracks": "{count, plural, one {# track} other {# tracks}}",
   "@statsPlayedTracks": {
     "placeholders": {
@@ -13906,7 +14087,46 @@
       }
     }
   },
+  "statsRemove": "Remove from stats",
+  "@statsRemove": {
+    "description": "Stats: an item of a top song's menu, which takes all its plays out of the stats, after asking."
+  },
+  "statsRemoveQuestion": "Every play of “{title}” leaves Stats, Your year and the Plays sort. Your history keeps them.",
+  "@statsRemoveQuestion": {
+    "description": "Stats: what the dialog of Remove from stats asks. {title} is the song's title. \"The Plays sort\" is the sort of a list by how many times each song played.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "statsRemoveTitle": "Remove from stats?",
+  "@statsRemoveTitle": {
+    "description": "Stats: the title of the dialog that asks before Remove from stats."
+  },
+  "statsSaveAsMix": "Save as mix",
+  "@statsSaveAsMix": {
+    "description": "Stats and Your year: the button whose menu makes a mix of the most played songs of the span shown."
+  },
+  "statsShowAll": "{count, plural, one {show all #} other {show all #}}",
+  "@statsShowAll": {
+    "description": "Stats: the link under the top songs, artists or albums that lists every one of the span shown, with its plays and minutes. {count} is how many there are, more than 10.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "statsShowTable": "Show as a table",
+  "statsShowTop": "{count, plural, one {show the top #} other {show the top #}}",
+  "@statsShowTop": {
+    "description": "Stats: the link under a list Show all opened, which goes back to its top ones. {count} is 10.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "statsTheMix": "The mix",
   "statsThisMonth": "This month",
   "statsThisWeek": "This week",
@@ -13914,6 +14134,51 @@
   "statsToday": "today",
   "statsTopArtists": "Top artists",
   "statsTopTracks": "Top tracks",
+  "statsTotalAlbums": "{count, plural, one {album} other {albums}}",
+  "@statsTotalAlbums": {
+    "description": "Stats: under the number of different albums played in the span shown, in big digits. No number in the text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsTotalArtists": "{count, plural, one {artist} other {artists}}",
+  "@statsTotalArtists": {
+    "description": "Stats: under the number of different artists played in the span shown, in big digits. No number in the text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsTotalMinutes": "{count, plural, one {minute} other {minutes}}",
+  "@statsTotalMinutes": {
+    "description": "Stats: under the number of minutes listened in the span shown, in big digits. No number in the text: the number shows above it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsTotalPlays": "{count, plural, one {play} other {plays}}",
+  "@statsTotalPlays": {
+    "description": "Stats: under the number of plays counted in the span shown, in big digits. No number in the text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsTotalSongs": "{count, plural, one {song} other {songs}}",
+  "@statsTotalSongs": {
+    "description": "Stats: under the number of different songs played in the span shown, in big digits. No number in the text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "statsVennLabel": "{spotify, plural, one {# play} other {# plays}} from Spotify, {youtube} from YouTube Music",
   "@statsVennLabel": {
     "description": "What the two rings of The mix, on Stats, tell a screen reader.",
@@ -13927,6 +14192,14 @@
         "example": "40"
       }
     }
+  },
+  "statsWeek": "Week",
+  "@statsWeek": {
+    "description": "A pivot of Stats: a week of the calendar, Monday to Sunday, the current one first, which arrows step back through."
+  },
+  "statsYear": "Year",
+  "@statsYear": {
+    "description": "A pivot of Stats: a year of the calendar, the current one first, which arrows step back through; its chart has a column for each month."
   },
   "suggestionsAdd": "add",
   "suggestionsAddLabel": "Add {title} to {playlist}",

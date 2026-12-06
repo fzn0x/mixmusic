@@ -184,19 +184,30 @@
   keeps what Spotify asked. A 403 in plain text is a refusal, never a wait.
 - **`internal/sysproxy`** picks the proxy of every request MixMusic makes,
   as the `Proxy` of `http.DefaultTransport`, which the clients use or
-  clone: the environment's (`HTTPS_PROXY` and the like) when it names
-  one; on Windows, failing that, the one of Windows' settings, which
-  browsers, WebView2 and yt-dlp use too. Automatic setup comes first,
-  detection or a setup script, which WinHTTP answers for each site and
-  which is remembered for 5 minutes, failures too; then the proxy
-  server, unless the bypass list names the address. Loopback addresses
-  always connect directly. It reads the settings again when their
-  registry key changes, as VPN and proxy apps turn them on and off,
-  logs what MixMusic connects through, without user names or passwords,
-  and gives yt-dlp a `--proxy` where yt-dlp wouldn't find that proxy
-  itself. A package that clones `http.DefaultTransport` as it
-  initializes imports it, as `internal/online` does. macOS and Linux
-  keep the environment's proxy alone.
+  clone; the update check, the update's downloads and MyGo's updater
+  (`SetHTTPClient`) go through it too. Loopback addresses always connect
+  directly. Then the environment decides alone when `HTTPS_PROXY`,
+  `HTTP_PROXY`, `ALL_PROXY` or `NO_PROXY` is set, as MyGo's `netproxy`
+  has it, read once (`environ`, through `golang.org/x/net/http/httpproxy`,
+  with `ALL_PROXY` for the schemes without a proxy of their own). Failing
+  that, the system's settings, once `Install` ran. On Windows a `Picker`
+  of Windows' settings, which browsers, WebView2 and yt-dlp use too:
+  automatic setup first, detection or a setup script, which WinHTTP
+  answers for each site and which is remembered for 5 minutes, failures
+  too; then the proxy server, unless the bypass list names the address.
+  It reads the settings again when their registry key changes, as VPN
+  and proxy apps turn them on and off. On macOS and Linux a `follower`
+  of `netproxy`, which asks CFNetwork, with PAC files, and GIO, with
+  GNOME's settings, or KDE's and PAC files through libproxy, and keeps
+  each answer for 5 seconds; where the system can't answer, it connects
+  directly. GIO's GNOME resolver hears of a change through GTK's main
+  loop, which MyGo runs. It logs what MixMusic connects through, and
+  each change, without user names or passwords, and gives yt-dlp a
+  `--proxy` where yt-dlp wouldn't find that proxy itself: on macOS
+  always, as yt-dlp reads the manual proxies but not a PAC file, which
+  `netproxy`'s answer doesn't tell apart. A package that clones
+  `http.DefaultTransport` as it initializes imports it, as
+  `internal/online` does.
 - **`internal/match`** finds a Spotify track's recording on YouTube Music, by
   title, artists and duration, for playback without a Spotify device. It
   also finds the song of a music video, by its title and artists, which

@@ -352,24 +352,42 @@ MixMusic keeps audio on disk two ways:
 ## Proxies
 
 MixMusic connects through a proxy when one is set, for every request it
-makes: the catalog, the streams, the covers and yt-dlp.
+makes: the catalog, the streams, the covers, lyrics, Spotify, updates and
+yt-dlp.
 
-- **On every system**, the proxy that the environment names, as
-  `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`, comes first.
-- **On Windows**, failing that, MixMusic takes the proxy of Windows'
-  settings, as browsers do: automatic setup first, by detecting the
-  settings or by a setup script, which Windows answers for each site and
-  MixMusic remembers for 5 minutes, then the proxy server you set, unless
-  its bypass list names the address. It follows the settings as VPN and
-  proxy apps turn them on and off, and hands yt-dlp the proxy where
-  yt-dlp wouldn't find it itself. The log says what MixMusic connects
-  through, without user names or passwords. Before 0.5.9, MixMusic
-  connected directly, so on a network that lets traffic out only through
-  a proxy, songs were found but didn't play.
-- **On macOS and Linux**, only the environment's proxy is used, not the
-  system's proxy settings.
+- **The environment comes first.** When `HTTPS_PROXY`, `HTTP_PROXY`,
+  `ALL_PROXY` or `NO_PROXY` is set, in capitals or in lower case, the
+  environment decides alone: `HTTPS_PROXY` for secure addresses,
+  `HTTP_PROXY` for the others, `ALL_PROXY` for those without one of
+  their own, and none for the hosts `NO_PROXY` names. With `NO_PROXY`
+  alone, everything connects directly. Before 0.5.14, only `HTTPS_PROXY`
+  and `HTTP_PROXY` did.
+- **Then the system's proxy settings**, as browsers follow them:
+  - **On Windows**, automatic setup first, by detecting the settings or
+    by a setup script, which Windows answers for each site and MixMusic
+    remembers for 5 minutes, then the proxy server you set, unless its
+    bypass list names the address.
+  - **On macOS**, the proxies of System Settings › Network, with their
+    exceptions, and automatic setup by a setup script (a PAC file).
+  - **On Linux**, GNOME's proxy settings, or KDE's and setup scripts
+    through libproxy, as GIO reads them; in the Flatpak, those the
+    desktop portal passes on.
+- **It follows them** as VPN and proxy apps turn them on and off: on
+  Windows as they change, on macOS and Linux within 5 seconds. Requests
+  under way keep their connections. When the settings can't be read, as
+  with a setup script that fails, or without GIO on Linux, MixMusic
+  connects directly.
+- **yt-dlp goes the same way.** MixMusic hands it the proxy where
+  yt-dlp wouldn't find it itself: yt-dlp reads the environment, Windows'
+  proxy server and macOS's manual proxies, but no setup script, and none
+  of Linux's settings.
 - **Never** for loopback addresses, such as `127.0.0.1`, which always
   connect directly.
+
+The log says what MixMusic connects through, and when that changes,
+without user names or passwords. Before 0.5.9 on Windows, and 0.5.14 on
+macOS and Linux, MixMusic connected directly, so on a network that lets
+traffic out only through a proxy, songs were found but didn't play.
 
 MixMusic has no proxy setting of its own.
 

@@ -565,7 +565,11 @@ over 5 ms each way, rather than click. The tape plays no faster than 3×,
 the speed a deck's buffer is made for: under Nightcore, the stretch slows
 to 2.4× at most. A live stream plays no tape, as it comes only as fast as
 it's broadcast. Where the track is heard counts what the tape holds back,
-a few milliseconds, so the clock and synced lyrics stay true.
+a few milliseconds, so the clock and synced lyrics stay true. Under a
+mood, Automix plans its blends as heard: the speed a blend plays the next
+song at, for its beats to meet those of the song ending, is a speed under
+the tape, both songs on the same one, and a blend that waits for its
+frame starts as the song ending reaches it, as heard.
 
 **The reverb.** Slowed + reverb and 8D play the hall of
 [the reverb](#reverb-and-echo), at a wet level of 50% and a dry one of

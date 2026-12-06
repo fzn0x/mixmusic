@@ -112,7 +112,9 @@
   Slowed + reverb's reverb, with no tape. `State.Speed` is the rate heard,
   the speed set times the mood's `State.Shift`, no faster than 3×, which
   everything that follows the speed follows; the engine takes the speed
-  under the tape (`State.Tempo`). The app has the player take its mood
+  under the tape (`State.Tempo`). Automix plans with both songs' rates
+  heard, and the engine takes a Matched blend's speed over the next
+  song's shift (`mixCue`). The app has the player take its mood
   again as a room starts or ends (`StepChanged`), and keeps a rate the
   system's controls ask over the shift as the speed.
 - **5.1 surround** (`surroundready.go`): a stream plays its 5.1 audio

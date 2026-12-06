@@ -96,14 +96,17 @@ func TestCastQueueInStep(t *testing.T) {
 // TestCastQueueFollows follows the device as it goes on by itself: the
 // player shows the track it plays, without loading it again, and sends
 // the speed of its kind again, as an episode plays at podcasts' speed.
+// The device plays the speed set, in no sound mood.
 func TestCastQueueFollows(t *testing.T) {
 	dev := casttest.New(t)
 	a, p, _ := newCastApp(t, casttest.NewResponder(t, dev.Entry()))
 	st := a.settings.Get()
 	st.PodcastSpeed = 1.5
+	st.SoundMood.Mood = settings.MoodSlowed
 	if err := a.settings.Set(st); err != nil {
 		t.Fatal(err)
 	}
+	p.SettingsChanged(st)
 	tracks := castTracks("a", "e", "b")
 	tracks[1].Episode = &media.Episode{Show: media.Ref{Name: "Show"}}
 	p.PlayTracks(tracks, 0)
@@ -123,6 +126,9 @@ func TestCastQueueFollows(t *testing.T) {
 	playingOn(t, p, "b")
 	if rate := dev.Wait(t, "SET_PLAYBACK_RATE", 2); rate.Float("playbackRate") != 1 {
 		t.Errorf("the song after it plays at %v", rate.Payload)
+	}
+	if s := p.State(); s.Mood != settings.MoodOff || s.Speed != 1 {
+		t.Errorf("the song on the device in %q at %v", s.Mood, s.Speed)
 	}
 	if n := loads(dev); n != 1 {
 		t.Errorf("%d loads: a track the device went on to loaded again", n)

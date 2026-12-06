@@ -145,6 +145,34 @@ belongs to its main thread: what finishes elsewhere comes back through
   `addPickAction(order, build)`, each in its feature's file, as the
   settings' rows do. Escape, the bar's close button, or another page or
   search, lets the tracks go.
+- **Selecting entries of Up next** (`queueselect.go`). The queue can hold
+  a track twice, so its selection holds entries, by their UIDs, in
+  MyGo's `ui.Selection[string]` (`queuePicks`), and follows an entry the
+  queue moves. The clicks, the check boxes (`pickFace`) and the menu's
+  Select are the track lists'; a phone's or a tablet's entry has a menu
+  button, as holding it drags it. The bar (`queuePickBar`, the track
+  lists' `pickBarRow`) sits over the foot of the side panel, or of the
+  now playing sheet's queue, and Remove takes the entries out at once
+  (`Player.RemoveEntries`), but the current one.
+- **Saving the queue** (`savequeue.go`, `savechoose.go`). Save's menu
+  takes the queue as `queueToSave` reads it: each entry's track in the
+  queue's order, but those it passes over and a track's second entry. A
+  new mix is one library write (`CreatePlaylist`), beside the window; a
+  playlist of a service goes through `Collection.SaveTo…`
+  (`internal/app/savetracks.go`), which returns `app.Saved`: how many
+  went in, and why the others didn't, which the toast tells. YouTube
+  Music's Spotify tracks are looked for four at a time, as
+  `SaveOptions.Finding` tells a toast with an ID (`keyedToasts`), which
+  what the save came to replaces; the save waits two minutes and three
+  seconds a track. The YouTube Music client writes 50 videos to a write,
+  the first with `playlist/create` and the rest with
+  `browse/edit_playlist` (`internal/youtube/batch.go`), waiting for a new
+  playlist and trying a write up to 3 times; a write refused for a video
+  the playlist holds goes again one video at a time. The Spotify client
+  makes a playlist with `POST /me/playlists` and adds 100 items to a
+  request (`internal/spotify/playlistwrite.go`). An album's or a
+  playlist's Save as a YouTube Music playlist and a mix's Share take the
+  same path.
 
 - **Artwork** downloads only for what shows in the window, scaled to the
   size it shows at, and the images shown most recently are kept, up to 48

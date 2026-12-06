@@ -36,12 +36,11 @@ func (c *Client) Contains(ctx context.Context, uris ...string) ([]bool, error) {
 	return out, err
 }
 
-// AddToPlaylist appends tracks to a playlist the user may edit.
+// AddToPlaylist appends tracks to a playlist the user may edit, as
+// AddItems does.
 func (c *Client) AddToPlaylist(ctx context.Context, playlistID string, uris ...string) error {
-	if c.IsWebSession() {
-		return c.gqlAddToPlaylist(ctx, playlistID, uris...)
-	}
-	return refusedChange(c.do(ctx, http.MethodPost, "/playlists/"+url.PathEscape(playlistID)+"/items", nil, map[string]any{"uris": uris}, nil))
+	_, err := c.AddItems(ctx, playlistID, uris)
+	return err
 }
 
 // FollowPlaylist follows a playlist, which saves it to the user's library,

@@ -32772,6 +32772,66 @@ func (msgs Messages) QueueButtonPlayingTracks(count int) string {
 	return Catalog.Format(msgs.locale, "queueButtonPlayingTracks", map[string]any{"count": count})
 }
 
+// QueueSelectAddPlaylist says "add to playlist"
+// in the language the app shows.
+//
+// A button of the bar of the entries selected in Up next: opens a menu of
+// the playlists on YouTube Music and Spotify to add their tracks to.
+func QueueSelectAddPlaylist() string { return In(i18n.Locale()).QueueSelectAddPlaylist() }
+
+// QueueSelectAddPlaylist says "add to playlist"
+// in the language of msgs.
+//
+// A button of the bar of the entries selected in Up next: opens a menu of
+// the playlists on YouTube Music and Spotify to add their tracks to.
+func (msgs Messages) QueueSelectAddPlaylist() string {
+	return Catalog.Format(msgs.locale, "queueSelectAddPlaylist", nil)
+}
+
+// QueueSelectAddPlaylistLabel says "Add the selected tracks to a playlist on YouTube Music or Spotify"
+// in the language the app shows.
+//
+// What screen readers say of queueSelectAddPlaylist, and its tooltip.
+func QueueSelectAddPlaylistLabel() string { return In(i18n.Locale()).QueueSelectAddPlaylistLabel() }
+
+// QueueSelectAddPlaylistLabel says "Add the selected tracks to a playlist on YouTube Music or Spotify"
+// in the language of msgs.
+//
+// What screen readers say of queueSelectAddPlaylist, and its tooltip.
+func (msgs Messages) QueueSelectAddPlaylistLabel() string {
+	return Catalog.Format(msgs.locale, "queueSelectAddPlaylistLabel", nil)
+}
+
+// QueueSelectRemove says "remove"
+// in the language the app shows.
+//
+// A button of the bar of the entries selected in Up next: takes them out of
+// the queue.
+func QueueSelectRemove() string { return In(i18n.Locale()).QueueSelectRemove() }
+
+// QueueSelectRemove says "remove"
+// in the language of msgs.
+//
+// A button of the bar of the entries selected in Up next: takes them out of
+// the queue.
+func (msgs Messages) QueueSelectRemove() string {
+	return Catalog.Format(msgs.locale, "queueSelectRemove", nil)
+}
+
+// QueueSelectRemoveLabel says "Remove the selected tracks from the queue"
+// in the language the app shows.
+//
+// What screen readers say of queueSelectRemove, and its tooltip.
+func QueueSelectRemoveLabel() string { return In(i18n.Locale()).QueueSelectRemoveLabel() }
+
+// QueueSelectRemoveLabel says "Remove the selected tracks from the queue"
+// in the language of msgs.
+//
+// What screen readers say of queueSelectRemove, and its tooltip.
+func (msgs Messages) QueueSelectRemoveLabel() string {
+	return Catalog.Format(msgs.locale, "queueSelectRemoveLabel", nil)
+}
+
 // RailCollapse says "Collapse the sidebar"
 // in the language the app shows.
 func RailCollapse() string { return In(i18n.Locale()).RailCollapse() }
@@ -37212,6 +37272,306 @@ func RoomSongsTooMany(host string) string { return In(i18n.Locale()).RoomSongsTo
 // wait for the host, {host}, to take or turn them down.
 func (msgs Messages) RoomSongsTooMany(host string) string {
 	return Catalog.Format(msgs.locale, "roomSongsTooMany", map[string]any{"host": host})
+}
+
+// SaveQueueAddedSome says "Added {added} of {count, plural, one {# track} other {# tracks}} to {title}: {why}"
+// in the language the app shows.
+//
+// Toast once tracks of the queue went into a mix or a playlist that was
+// there, when some stayed out: {why} is why, as saveQueueWhyNotFound and
+// the others, joined by saveQueueWhySeparator, or an error.
+func SaveQueueAddedSome(added int, count int, title string, why string) string {
+	return In(i18n.Locale()).SaveQueueAddedSome(added, count, title, why)
+}
+
+// SaveQueueAddedSome says "Added {added} of {count, plural, one {# track} other {# tracks}} to {title}: {why}"
+// in the language of msgs.
+//
+// Toast once tracks of the queue went into a mix or a playlist that was
+// there, when some stayed out: {why} is why, as saveQueueWhyNotFound and
+// the others, joined by saveQueueWhySeparator, or an error.
+func (msgs Messages) SaveQueueAddedSome(added int, count int, title string, why string) string {
+	return Catalog.Format(msgs.locale, "saveQueueAddedSome", map[string]any{"added": added, "count": count, "title": title, "why": why})
+}
+
+// SaveQueueButton says "Save"
+// in the language the app shows.
+//
+// Up next's head, beside Clear, and the head of the mini player's queue:
+// opens the menu that saves the whole queue as a mix or a playlist.
+func SaveQueueButton() string { return In(i18n.Locale()).SaveQueueButton() }
+
+// SaveQueueButton says "Save"
+// in the language of msgs.
+//
+// Up next's head, beside Clear, and the head of the mini player's queue:
+// opens the menu that saves the whole queue as a mix or a playlist.
+func (msgs Messages) SaveQueueButton() string {
+	return Catalog.Format(msgs.locale, "saveQueueButton", nil)
+}
+
+// SaveQueueButtonLabel says "Save the queue as a mix or a playlist"
+// in the language the app shows.
+//
+// What screen readers say of saveQueueButton, and its tooltip.
+func SaveQueueButtonLabel() string { return In(i18n.Locale()).SaveQueueButtonLabel() }
+
+// SaveQueueButtonLabel says "Save the queue as a mix or a playlist"
+// in the language of msgs.
+//
+// What screen readers say of saveQueueButton, and its tooltip.
+func (msgs Messages) SaveQueueButtonLabel() string {
+	return Catalog.Format(msgs.locale, "saveQueueButtonLabel", nil)
+}
+
+// SaveQueueChoose says "Choose playlists…"
+// in the language the app shows.
+//
+// The last item of the queue's Save menu, and of the menu of the entries
+// selected in Up next: opens a dialog that lists the mixes and the
+// playlists of YouTube Music and Spotify with check boxes, to save to
+// several at once.
+func SaveQueueChoose() string { return In(i18n.Locale()).SaveQueueChoose() }
+
+// SaveQueueChoose says "Choose playlists…"
+// in the language of msgs.
+//
+// The last item of the queue's Save menu, and of the menu of the entries
+// selected in Up next: opens a dialog that lists the mixes and the
+// playlists of YouTube Music and Spotify with check boxes, to save to
+// several at once.
+func (msgs Messages) SaveQueueChoose() string {
+	return Catalog.Format(msgs.locale, "saveQueueChoose", nil)
+}
+
+// SaveQueueChooseTitle says "Save to several playlists"
+// in the language the app shows.
+//
+// The title of the dialog saveQueueChoose opens.
+func SaveQueueChooseTitle() string { return In(i18n.Locale()).SaveQueueChooseTitle() }
+
+// SaveQueueChooseTitle says "Save to several playlists"
+// in the language of msgs.
+//
+// The title of the dialog saveQueueChoose opens.
+func (msgs Messages) SaveQueueChooseTitle() string {
+	return Catalog.Format(msgs.locale, "saveQueueChooseTitle", nil)
+}
+
+// SaveQueueCommand says "Save the queue as a mix"
+// in the language the app shows.
+//
+// A command of the command palette: asks for a name, then makes a mix of
+// the whole queue.
+func SaveQueueCommand() string { return In(i18n.Locale()).SaveQueueCommand() }
+
+// SaveQueueCommand says "Save the queue as a mix"
+// in the language of msgs.
+//
+// A command of the command palette: asks for a name, then makes a mix of
+// the whole queue.
+func (msgs Messages) SaveQueueCommand() string {
+	return Catalog.Format(msgs.locale, "saveQueueCommand", nil)
+}
+
+// SaveQueueCreated says "Created {title} with {count, plural, one {# track} other {# tracks}}"
+// in the language the app shows.
+//
+// Toast once a new mix or playlist was made of the queue, or of the entries
+// selected in Up next.
+func SaveQueueCreated(title string, count int) string {
+	return In(i18n.Locale()).SaveQueueCreated(title, count)
+}
+
+// SaveQueueCreated says "Created {title} with {count, plural, one {# track} other {# tracks}}"
+// in the language of msgs.
+//
+// Toast once a new mix or playlist was made of the queue, or of the entries
+// selected in Up next.
+func (msgs Messages) SaveQueueCreated(title string, count int) string {
+	return Catalog.Format(msgs.locale, "saveQueueCreated", map[string]any{"title": title, "count": count})
+}
+
+// SaveQueueCreatedSome says "Created {title} with {added} of {count, plural, one {# track} other {# tracks}}: {why}"
+// in the language the app shows.
+//
+// Toast once a new playlist was made of the queue, when some of its tracks
+// stayed out: {why} is why, as saveQueueWhyNotFound and the others, joined
+// by saveQueueWhySeparator, or an error.
+func SaveQueueCreatedSome(title string, added int, count int, why string) string {
+	return In(i18n.Locale()).SaveQueueCreatedSome(title, added, count, why)
+}
+
+// SaveQueueCreatedSome says "Created {title} with {added} of {count, plural, one {# track} other {# tracks}}: {why}"
+// in the language of msgs.
+//
+// Toast once a new playlist was made of the queue, when some of its tracks
+// stayed out: {why} is why, as saveQueueWhyNotFound and the others, joined
+// by saveQueueWhySeparator, or an error.
+func (msgs Messages) SaveQueueCreatedSome(title string, added int, count int, why string) string {
+	return Catalog.Format(msgs.locale, "saveQueueCreatedSome", map[string]any{"title": title, "added": added, "count": count, "why": why})
+}
+
+// SaveQueueFinding says "Finding the tracks on YouTube Music… {done} of {count}"
+// in the language the app shows.
+//
+// Toast while a save to YouTube Music looks for the recordings of Spotify
+// tracks there, which can take minutes: how many it looked for so far.
+func SaveQueueFinding(done int, count int) string {
+	return In(i18n.Locale()).SaveQueueFinding(done, count)
+}
+
+// SaveQueueFinding says "Finding the tracks on YouTube Music… {done} of {count}"
+// in the language of msgs.
+//
+// Toast while a save to YouTube Music looks for the recordings of Spotify
+// tracks there, which can take minutes: how many it looked for so far.
+func (msgs Messages) SaveQueueFinding(done int, count int) string {
+	return Catalog.Format(msgs.locale, "saveQueueFinding", map[string]any{"done": done, "count": count})
+}
+
+// SaveQueueMixName says "Queue, {date, date, ::MMMMd}"
+// in the language the app shows.
+//
+// The name a new mix or playlist of the queue starts with, in the box that
+// asks for it: the word for the queue, and today's day and month.
+func SaveQueueMixName(date time.Time) string { return In(i18n.Locale()).SaveQueueMixName(date) }
+
+// SaveQueueMixName says "Queue, {date, date, ::MMMMd}"
+// in the language of msgs.
+//
+// The name a new mix or playlist of the queue starts with, in the box that
+// asks for it: the word for the queue, and today's day and month.
+func (msgs Messages) SaveQueueMixName(date time.Time) string {
+	return Catalog.Format(msgs.locale, "saveQueueMixName", map[string]any{"date": date})
+}
+
+// SaveQueueNewSpotify says "New playlist on Spotify"
+// in the language the app shows.
+//
+// The title of the dialog that asks for the name of a new playlist on
+// Spotify.
+func SaveQueueNewSpotify() string { return In(i18n.Locale()).SaveQueueNewSpotify() }
+
+// SaveQueueNewSpotify says "New playlist on Spotify"
+// in the language of msgs.
+//
+// The title of the dialog that asks for the name of a new playlist on
+// Spotify.
+func (msgs Messages) SaveQueueNewSpotify() string {
+	return Catalog.Format(msgs.locale, "saveQueueNewSpotify", nil)
+}
+
+// SaveQueueSpotifyOnly says "Only the Spotify tracks go here: {count, plural, one {# track} other {# tracks}}"
+// in the language the app shows.
+//
+// The first line of the Spotify submenu of the queue's Save menu, not an
+// item to choose: Spotify's playlists hold Spotify's tracks alone.
+func SaveQueueSpotifyOnly(count int) string { return In(i18n.Locale()).SaveQueueSpotifyOnly(count) }
+
+// SaveQueueSpotifyOnly says "Only the Spotify tracks go here: {count, plural, one {# track} other {# tracks}}"
+// in the language of msgs.
+//
+// The first line of the Spotify submenu of the queue's Save menu, not an
+// item to choose: Spotify's playlists hold Spotify's tracks alone.
+func (msgs Messages) SaveQueueSpotifyOnly(count int) string {
+	return Catalog.Format(msgs.locale, "saveQueueSpotifyOnly", map[string]any{"count": count})
+}
+
+// SaveQueueWhole says "The whole queue: {count, plural, one {# track} other {# tracks}}"
+// in the language the app shows.
+//
+// The first line of the queue's Save menu, not an item to choose: what a
+// save takes, the tracks played too, in the order they play.
+func SaveQueueWhole(count int) string { return In(i18n.Locale()).SaveQueueWhole(count) }
+
+// SaveQueueWhole says "The whole queue: {count, plural, one {# track} other {# tracks}}"
+// in the language of msgs.
+//
+// The first line of the queue's Save menu, not an item to choose: what a
+// save takes, the tracks played too, in the order they play.
+func (msgs Messages) SaveQueueWhole(count int) string {
+	return Catalog.Format(msgs.locale, "saveQueueWhole", map[string]any{"count": count})
+}
+
+// SaveQueueWhyFiles says "{count, plural, one {# file on this computer} other {# files on this computer}}"
+// in the language the app shows.
+//
+// A reason in the {why} of saveQueueCreatedSome and saveQueueAddedSome:
+// songs on this computer, which no service's playlist takes.
+func SaveQueueWhyFiles(count int) string { return In(i18n.Locale()).SaveQueueWhyFiles(count) }
+
+// SaveQueueWhyFiles says "{count, plural, one {# file on this computer} other {# files on this computer}}"
+// in the language of msgs.
+//
+// A reason in the {why} of saveQueueCreatedSome and saveQueueAddedSome:
+// songs on this computer, which no service's playlist takes.
+func (msgs Messages) SaveQueueWhyFiles(count int) string {
+	return Catalog.Format(msgs.locale, "saveQueueWhyFiles", map[string]any{"count": count})
+}
+
+// SaveQueueWhyHeld says "{count, plural, one {# in it already} other {# in it already}}"
+// in the language the app shows.
+//
+// A reason in the {why} of saveQueueAddedSome: tracks the playlist held
+// already, which stayed out; the toast offers to add them anyway.
+func SaveQueueWhyHeld(count int) string { return In(i18n.Locale()).SaveQueueWhyHeld(count) }
+
+// SaveQueueWhyHeld says "{count, plural, one {# in it already} other {# in it already}}"
+// in the language of msgs.
+//
+// A reason in the {why} of saveQueueAddedSome: tracks the playlist held
+// already, which stayed out; the toast offers to add them anyway.
+func (msgs Messages) SaveQueueWhyHeld(count int) string {
+	return Catalog.Format(msgs.locale, "saveQueueWhyHeld", map[string]any{"count": count})
+}
+
+// SaveQueueWhyNotFound says "{count, plural, one {# not found on YouTube Music} other {# not found on YouTube Music}}"
+// in the language the app shows.
+//
+// A reason in the {why} of saveQueueCreatedSome and saveQueueAddedSome:
+// Spotify tracks without a recording on YouTube Music.
+func SaveQueueWhyNotFound(count int) string { return In(i18n.Locale()).SaveQueueWhyNotFound(count) }
+
+// SaveQueueWhyNotFound says "{count, plural, one {# not found on YouTube Music} other {# not found on YouTube Music}}"
+// in the language of msgs.
+//
+// A reason in the {why} of saveQueueCreatedSome and saveQueueAddedSome:
+// Spotify tracks without a recording on YouTube Music.
+func (msgs Messages) SaveQueueWhyNotFound(count int) string {
+	return Catalog.Format(msgs.locale, "saveQueueWhyNotFound", map[string]any{"count": count})
+}
+
+// SaveQueueWhyOthers says "{count, plural, one {# not on Spotify} other {# not on Spotify}}"
+// in the language the app shows.
+//
+// A reason in the {why} of saveQueueCreatedSome and saveQueueAddedSome:
+// tracks of YouTube Music, which a Spotify playlist doesn't take.
+func SaveQueueWhyOthers(count int) string { return In(i18n.Locale()).SaveQueueWhyOthers(count) }
+
+// SaveQueueWhyOthers says "{count, plural, one {# not on Spotify} other {# not on Spotify}}"
+// in the language of msgs.
+//
+// A reason in the {why} of saveQueueCreatedSome and saveQueueAddedSome:
+// tracks of YouTube Music, which a Spotify playlist doesn't take.
+func (msgs Messages) SaveQueueWhyOthers(count int) string {
+	return Catalog.Format(msgs.locale, "saveQueueWhyOthers", map[string]any{"count": count})
+}
+
+// SaveQueueWhySeparator says ", "
+// in the language the app shows.
+//
+// What goes between two reasons in the {why} of saveQueueCreatedSome and
+// saveQueueAddedSome, as a comma and a space.
+func SaveQueueWhySeparator() string { return In(i18n.Locale()).SaveQueueWhySeparator() }
+
+// SaveQueueWhySeparator says ", "
+// in the language of msgs.
+//
+// What goes between two reasons in the {why} of saveQueueCreatedSome and
+// saveQueueAddedSome, as a comma and a space.
+func (msgs Messages) SaveQueueWhySeparator() string {
+	return Catalog.Format(msgs.locale, "saveQueueWhySeparator", nil)
 }
 
 // SearchAlbums says "Albums"

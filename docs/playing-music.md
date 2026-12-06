@@ -62,6 +62,7 @@ Select several tracks of a list to act on them all at once:
 - **Shift-click** a row to select every track from the one you clicked last to it.
 - **The bar** above the player bar tells how many are selected, and has select all, Add to queue, Add to mix and Download, which take the tracks in the list's order. Download shows while some of them aren't downloaded yet, and [export](library.md#export-to-a-folder) while some are downloaded or on this computer.
 - **Escape**, the bar's close button, or another page or search lets them go.
+- **In Up next,** the entries of the queue select the same way, and the same track queued twice is two entries, selected each on its own. Select in an entry's menu works from the keyboard too: <kbd>Tab</kbd> to an entry's play button and press the menu key (or <kbd>Shift</kbd> <kbd>F10</kbd>), then <kbd>Tab</kbd> to the other entries' boxes and tick them with <kbd>Space</kbd>. On a phone or a tablet, each entry's ⋯ button opens its menu, as holding an entry drags it, and once one is selected a tap selects another. The bar shows over the foot of Up next, with select all, which takes the whole queue at once, Add to mix, Add to playlist (the playlists of YouTube Music and Spotify, while you're signed in there, as [Save the queue](#saving-the-queue) lists them), and Remove, which takes them out of the queue, but the track playing.
 
 ## Sharing
 
@@ -124,6 +125,19 @@ The Queue button by the player, or Ctrl+J (⌘J), shows Up next at the right of 
 - **Marks** after the artists tell what a track is: "radio" for those a radio added, "skipped" for a song the queue passes over as you dislike it, and "made with AI" for one it passes over as YouTube labels it so. Clicking a skipped track's cover still plays it.
 - **In a wide window,** the player bar shows the track that plays next under the one playing, while Up next is closed.
 - **After a restart,** the queue comes back on the track that played, where it was, with up to 500 tracks around it.
+
+### Saving the queue
+
+**Save**, beside Clear in Up next's head, and in the head of the mini player's queue, keeps a queue you built by hand, or a good radio, whole. Its menu's first line, "The whole queue: 87 tracks", says what it takes: every track of the queue in the order it plays, the tracks played too, so the shuffled order while Shuffle is on, and the radio's tracks. The tracks the queue passes over (marked skipped, made with AI, or hidden by your settings) stay out, and a track queued twice goes in once. The command palette's **Save the queue as a mix** does what New mix… does.
+
+- **New mix…** asks for a name, "Queue, 13 November" to start with, and makes the mix; the toast says "Created Queue, 13 November with 87 tracks", with **Open**. Below it, your mixes: the tracks a mix holds already stay out, and the toast offers to add them anyway.
+- **YouTube Music**, while you're signed in there: **New playlist…** makes a private playlist, and your playlists you may change take the tracks too. Spotify tracks go in as their recordings on YouTube Music, which MixMusic finds first, while a toast tells how far it is ("Finding the tracks on YouTube Music… 120 of 1,000"); files on this computer stay out.
+- **Spotify**, while you're signed in there: its first line says that only the Spotify tracks go there, and how many; **New playlist…** makes a private playlist, and your playlists you may change take them too.
+- **A playlist that was there** keeps out the tracks it holds already, and the toast offers **Add anyway**.
+- **Choose playlists…**, at the menu's foot, lists your mixes and the playlists you may change on both services, with a box that searches them by name: tick several, and one save fills each of them.
+- **The toast says** how many tracks went in, and why the others didn't, as "Created Queue, 13 November with 187 of 200 tracks: 9 not found on YouTube Music, 4 files on this computer". A new playlist opens once it's made.
+- **Long queues:** a queue of thousands saves as a mix in one write, without holding the window up. YouTube Music takes 50 tracks with the call that makes a playlist and 50 with each edit after it, and Spotify 100 in each add: a write that fails is tried up to 3 times. Save as a YouTube Music playlist, in the menu of an album or a playlist, and a mix's Share go the same way, and tell the same counts.
+- **After a restart,** the queue holds the 500 tracks around the one that played, so a save holds those at most.
 
 ## Shuffle and repeat
 

@@ -35,16 +35,15 @@ func TestLiveCollaboration(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	var made struct {
-		ID string `json:"id"`
-	}
-	if err := c.do(ctx, http.MethodPost, "/me/playlists", nil, map[string]any{
-		"name": "MixMusic live test " + time.Now().Format("2006-01-02 15:04:05"), "public": false,
-		"description": "Made by a test of MixMusic, which deletes it at its end.",
-	}, &made); err != nil {
+	// Made as Save the queue makes one (#640), by Create Playlist's route,
+	// which a Client ID made since February 2026 has (#536).
+	var made struct{ ID string }
+	id, link, err := c.CreatePlaylist(ctx, "MixMusic live test "+time.Now().Format("2006-01-02 15:04:05"))
+	if err != nil {
 		t.Fatalf("making a playlist: %v", err)
 	}
-	t.Logf("made %s", made.ID)
+	made.ID = id
+	t.Logf("made %s, %s", made.ID, link)
 	t.Cleanup(func() {
 		ctx := context.Background()
 		// Each route on its own, then FollowPlaylist, which tries the

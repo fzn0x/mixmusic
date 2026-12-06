@@ -17,6 +17,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/locales"
@@ -40,8 +41,8 @@ var (
 	addOnSpotify = func(s *shell, ctx context.Context, id string, tracks []media.Track) error {
 		return s.svc.Collection.AddToSpotifyPlaylist(ctx, id, tracks)
 	}
-	shareOnYouTube = func(s *shell, ctx context.Context, title string, tracks []media.Track) (media.Playlist, error) {
-		return s.svc.Collection.ShareOnYouTube(ctx, title, tracks)
+	shareOnYouTube = func(s *shell, ctx context.Context, title string, tracks []media.Track, o app.SaveOptions) (app.Saved, error) {
+		return s.svc.Collection.SaveToNewYouTubePlaylist(ctx, title, tracks, o)
 	}
 )
 
@@ -261,36 +262,44 @@ func (s *shell) addToSpotifyMenu(m *ui.Menu, tracks []media.Track) {
 		return
 	}
 	m.Submenu(locales.CollabAddToSpotify(), func(m *ui.Menu) {
-		own := s.spotifyPlaylists()
-		switch {
-		case !own.done:
-			m.Item(locales.CollabLoading()).Disabled(true)
-			return
-		case !listCame(own.err):
-			own.refresh()
-			m.Item(locales.CollabLoadFailed()).Disabled(true)
-			return
-		}
-		some := false
-		for _, p := range own.value {
-			if !p.Editable {
-				continue
-			}
-			some = true
-			label := p.Title
-			if !p.Mine && p.Owner != "" {
-				label += " · " + p.Owner
-			}
-			if m.Item(label).Chosen() {
-				s.addToSpotifyPlaylist(p, tracks)
-			}
-		}
-		if !some {
-			m.Item(locales.CollabNoneToAdd()).Disabled(true)
-		}
-		// Of a list that came in part, those that came, and how many.
-		s.shortListItem(m, "spotify:playlists", "playlists", media.SourceSpotify, own.err)
+		s.spotifyPlaylistItems(m, func(p media.Playlist) { s.addToSpotifyPlaylist(p, tracks) })
 	})
+}
+
+// spotifyPlaylistItems are the items of a menu that lists the playlists on
+// Spotify the user may add to, theirs or ones they collaborate on, which
+// tell whose they are, each running chosen once it's chosen; or that
+// they're still loading, or couldn't be.
+func (s *shell) spotifyPlaylistItems(m *ui.Menu, chosen func(p media.Playlist)) {
+	own := s.spotifyPlaylists()
+	switch {
+	case !own.done:
+		m.Item(locales.CollabLoading()).Disabled(true)
+		return
+	case !listCame(own.err):
+		own.refresh()
+		m.Item(locales.CollabLoadFailed()).Disabled(true)
+		return
+	}
+	some := false
+	for _, p := range own.value {
+		if !p.Editable {
+			continue
+		}
+		some = true
+		label := p.Title
+		if !p.Mine && p.Owner != "" {
+			label += " · " + p.Owner
+		}
+		if m.Item(label).Chosen() {
+			chosen(p)
+		}
+	}
+	if !some {
+		m.Item(locales.CollabNoneToAdd()).Disabled(true)
+	}
+	// Of a list that came in part, those that came, and how many.
+	s.shortListItem(m, "spotify:playlists", "playlists", media.SourceSpotify, own.err)
 }
 
 // addToSpotifyPlaylist adds tracks to p, a playlist on Spotify the user
@@ -368,23 +377,32 @@ func (s *shell) mixShare(p media.Playlist, tracks []media.Track) shareTarget {
 
 // shareMixOnYouTube makes a playlist of tracks on YouTube Music named
 // title, which anyone with its link can open, copies its link, and opens
-// its page, where Invite collaborators lets others add to it.
+// its page, where Invite collaborators lets others add to it. As a save
+// of the queue (savequeue.go), its toast tells how far it is in finding
+// the Spotify tracks there, and another how many went in, when some
+// stayed out, and why.
 func (s *shell) shareMixOnYouTube(title string, tracks []media.Track) {
-	if slices.ContainsFunc(tracks, func(t media.Track) bool { return t.Source != media.SourceYouTube }) {
-		s.notes = append(s.notes, notice(locales.CollabFinding()))
+	id := saveToast()
+	o := app.SaveOptions{Privacy: media.Unlisted, Finding: s.findingToast(id)}
+	if findsOnYouTube(tracks) {
+		s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.CollabFinding(), Timeout: -1})
 	}
 	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		ctx, cancel := context.WithTimeout(context.Background(), saveWait(len(tracks)))
 		defer cancel()
-		p, err := shareOnYouTube(s, ctx, title, tracks)
+		saved, err := shareOnYouTube(s, ctx, title, tracks, o)
 		s.update(func() {
-			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.CollabShareFailed(title, errorText(err)), Error: true})
+			p := saved.Playlist
+			if p.ID == "" {
+				s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.CollabShareFailed(title, errorText(err)), Type: "error"})
 				return
 			}
 			s.keepPlaylist("youtube:playlists", p)
 			copyText(p.URL)
-			s.notes = append(s.notes, notice(locales.CollabShared(p.Title)))
+			s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.CollabShared(p.Title)})
+			if why := saveReasons(saved, err); why != "" {
+				s.notes = append(s.notes, notice(locales.SaveQueueCreatedSome(p.Title, saved.Added, saved.Asked, why)))
+			}
 			s.navigate(playlistPath(p.ID))
 		})
 	}()

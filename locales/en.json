@@ -10583,6 +10583,22 @@
       }
     }
   },
+  "queueSelectAddPlaylist": "add to playlist",
+  "@queueSelectAddPlaylist": {
+    "description": "A button of the bar of the entries selected in Up next: opens a menu of the playlists on YouTube Music and Spotify to add their tracks to."
+  },
+  "queueSelectAddPlaylistLabel": "Add the selected tracks to a playlist on YouTube Music or Spotify",
+  "@queueSelectAddPlaylistLabel": {
+    "description": "What screen readers say of queueSelectAddPlaylist, and its tooltip."
+  },
+  "queueSelectRemove": "remove",
+  "@queueSelectRemove": {
+    "description": "A button of the bar of the entries selected in Up next: takes them out of the queue."
+  },
+  "queueSelectRemoveLabel": "Remove the selected tracks from the queue",
+  "@queueSelectRemoveLabel": {
+    "description": "What screen readers say of queueSelectRemove, and its tooltip."
+  },
   "railCollapse": "Collapse the sidebar",
   "railCreate": "create",
   "railDownloads": "Downloads",
@@ -12408,6 +12424,157 @@
         "type": "String"
       }
     }
+  },
+  "saveQueueAddedSome": "Added {added} of {count, plural, one {# track} other {# tracks}} to {title}: {why}",
+  "@saveQueueAddedSome": {
+    "description": "Toast once tracks of the queue went into a mix or a playlist that was there, when some stayed out: {why} is why, as saveQueueWhyNotFound and the others, joined by saveQueueWhySeparator, or an error.",
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "saveQueueButton": "Save",
+  "@saveQueueButton": {
+    "description": "Up next's head, beside Clear, and the head of the mini player's queue: opens the menu that saves the whole queue as a mix or a playlist."
+  },
+  "saveQueueButtonLabel": "Save the queue as a mix or a playlist",
+  "@saveQueueButtonLabel": {
+    "description": "What screen readers say of saveQueueButton, and its tooltip."
+  },
+  "saveQueueChoose": "Choose playlists…",
+  "@saveQueueChoose": {
+    "description": "The last item of the queue's Save menu, and of the menu of the entries selected in Up next: opens a dialog that lists the mixes and the playlists of YouTube Music and Spotify with check boxes, to save to several at once."
+  },
+  "saveQueueChooseTitle": "Save to several playlists",
+  "@saveQueueChooseTitle": {
+    "description": "The title of the dialog saveQueueChoose opens."
+  },
+  "saveQueueCommand": "Save the queue as a mix",
+  "@saveQueueCommand": {
+    "description": "A command of the command palette: asks for a name, then makes a mix of the whole queue."
+  },
+  "saveQueueCreated": "Created {title} with {count, plural, one {# track} other {# tracks}}",
+  "@saveQueueCreated": {
+    "description": "Toast once a new mix or playlist was made of the queue, or of the entries selected in Up next.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveQueueCreatedSome": "Created {title} with {added} of {count, plural, one {# track} other {# tracks}}: {why}",
+  "@saveQueueCreatedSome": {
+    "description": "Toast once a new playlist was made of the queue, when some of its tracks stayed out: {why} is why, as saveQueueWhyNotFound and the others, joined by saveQueueWhySeparator, or an error.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "added": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "saveQueueFinding": "Finding the tracks on YouTube Music… {done} of {count}",
+  "@saveQueueFinding": {
+    "description": "Toast while a save to YouTube Music looks for the recordings of Spotify tracks there, which can take minutes: how many it looked for so far.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveQueueMixName": "Queue, {date, date, ::MMMMd}",
+  "@saveQueueMixName": {
+    "description": "The name a new mix or playlist of the queue starts with, in the box that asks for it: the word for the queue, and today's day and month.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime"
+      }
+    }
+  },
+  "saveQueueNewSpotify": "New playlist on Spotify",
+  "@saveQueueNewSpotify": {
+    "description": "The title of the dialog that asks for the name of a new playlist on Spotify."
+  },
+  "saveQueueSpotifyOnly": "Only the Spotify tracks go here: {count, plural, one {# track} other {# tracks}}",
+  "@saveQueueSpotifyOnly": {
+    "description": "The first line of the Spotify submenu of the queue's Save menu, not an item to choose: Spotify's playlists hold Spotify's tracks alone.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveQueueWhole": "The whole queue: {count, plural, one {# track} other {# tracks}}",
+  "@saveQueueWhole": {
+    "description": "The first line of the queue's Save menu, not an item to choose: what a save takes, the tracks played too, in the order they play.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveQueueWhyFiles": "{count, plural, one {# file on this computer} other {# files on this computer}}",
+  "@saveQueueWhyFiles": {
+    "description": "A reason in the {why} of saveQueueCreatedSome and saveQueueAddedSome: songs on this computer, which no service's playlist takes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveQueueWhyHeld": "{count, plural, one {# in it already} other {# in it already}}",
+  "@saveQueueWhyHeld": {
+    "description": "A reason in the {why} of saveQueueAddedSome: tracks the playlist held already, which stayed out; the toast offers to add them anyway.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveQueueWhyNotFound": "{count, plural, one {# not found on YouTube Music} other {# not found on YouTube Music}}",
+  "@saveQueueWhyNotFound": {
+    "description": "A reason in the {why} of saveQueueCreatedSome and saveQueueAddedSome: Spotify tracks without a recording on YouTube Music.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveQueueWhyOthers": "{count, plural, one {# not on Spotify} other {# not on Spotify}}",
+  "@saveQueueWhyOthers": {
+    "description": "A reason in the {why} of saveQueueCreatedSome and saveQueueAddedSome: tracks of YouTube Music, which a Spotify playlist doesn't take.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveQueueWhySeparator": ", ",
+  "@saveQueueWhySeparator": {
+    "description": "What goes between two reasons in the {why} of saveQueueCreatedSome and saveQueueAddedSome, as a comma and a space."
   },
   "searchAlbums": "Albums",
   "searchArtists": "Artists",

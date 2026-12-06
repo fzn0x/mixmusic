@@ -20,8 +20,16 @@ func (c *Client) CreatePlaylist(ctx context.Context, title string, videoIDs []st
 }
 
 // CreatePlaylistAs is CreatePlaylist of a playlist that privacy says who
-// may open: Unlisted, anyone with its link, to share it.
+// may open: Unlisted, anyone with its link, to share it. The videos go in
+// playlistBatch at a time, as CreatePlaylistOf tells.
 func (c *Client) CreatePlaylistAs(ctx context.Context, title string, videoIDs []string, privacy media.Privacy) (string, error) {
+	id, _, err := c.CreatePlaylistOf(ctx, title, videoIDs, privacy)
+	return id, err
+}
+
+// createPlaylist makes the playlist of CreatePlaylistAs, holding the
+// videos given, at most playlistBatch of them.
+func (c *Client) createPlaylist(ctx context.Context, title string, videoIDs []string, privacy media.Privacy) (string, error) {
 	status, ok := privacyStatuses[privacy]
 	if !ok {
 		return "", errors.New("no such privacy of a playlist: " + string(privacy))
@@ -39,8 +47,8 @@ func (c *Client) CreatePlaylistAs(ctx context.Context, title string, videoIDs []
 	body := map[string]any{"title": title, "description": "", "privacyStatus": status}
 	// The first tracks go with the playlist itself: YouTube turns down
 	// edits of a playlist made a moment ago.
-	if ids := uniqueIDs(videoIDs); len(ids) > 0 {
-		body["videoIds"] = ids
+	if len(videoIDs) > 0 {
+		body["videoIds"] = videoIDs
 	}
 	n, err := c.call(ctx, "playlist/create", body, nil)
 	if err != nil {
@@ -126,6 +134,12 @@ func (c *Client) editPlaylist(ctx context.Context, playlistID string, action map
 // editPlaylistAnswer is editPlaylist, which returns YouTube's answer too,
 // and refuses with denied an edit that YouTube answers with 401 or 403.
 func (c *Client) editPlaylistAnswer(ctx context.Context, playlistID string, action map[string]any, refused, denied error) (node, error) {
+	return c.editActions(ctx, playlistID, []any{action}, refused, denied)
+}
+
+// editActions is editPlaylistAnswer of several actions in one edit, as
+// the adds of a batch (batch.go).
+func (c *Client) editActions(ctx context.Context, playlistID string, actions []any, refused, denied error) (node, error) {
 	if err := c.session(); err != nil {
 		return node{}, err
 	}
@@ -133,7 +147,7 @@ func (c *Client) editPlaylistAnswer(ctx context.Context, playlistID string, acti
 	if playlistID == "" {
 		return node{}, errors.New("no playlist given")
 	}
-	n, err := c.call(ctx, "browse/edit_playlist", map[string]any{"playlistId": playlistID, "actions": []any{action}}, nil)
+	n, err := c.call(ctx, "browse/edit_playlist", map[string]any{"playlistId": playlistID, "actions": actions}, nil)
 	if err != nil {
 		return node{}, c.refusedOrEnded(ctx, err, denied)
 	}

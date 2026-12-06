@@ -46,6 +46,7 @@ A mix is a playlist of MixMusic's own, which holds tracks of every service.
 
 - **Make one** with the New mix tile in Library › Mixes, the + beside Your mixes in the sidebar, Add to mix › New mix… in a track's menu, or Save as a new mix in the More menu of an album or a playlist, which copies its tracks.
 - **Add tracks** with Add to mix in a track's menu, then the mix's name. A track the mix holds already stays out, and the toast says Already in, with Add anyway, which adds it a second time.
+- **Save the queue** as a mix, or into one of yours, with Save in Up next's head, or the command palette's Save the queue as a mix: [Saving the queue](playing-music.md#saving-the-queue) tells how, and what goes in. After a restart the queue holds 500 tracks at most, and so does a save of it.
 - **Copy a service's playlist** with Copy into a mix you can extend, in the playlist's More menu: the mix keeps its tracks, and any track can join them. A long playlist is read whole first, which can take a while.
 - **Import a playlist** from a CSV, M3U or JSON file, from text, or from your data from Spotify or Google, with the Import a playlist tile beside New mix: see [Import and export playlists](import-export.md), which tells how to export a list too.
 - **Share a mix** with Share › As a YouTube Music playlist…, in its More menu, signed in to YouTube Music: it becomes a playlist there that anyone with its link can open, as [Collaborating on playlists](#collaborating-on-playlists) tells.

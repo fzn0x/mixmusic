@@ -54,10 +54,16 @@ func (s *shell) panelHead(c *ui.Context, title string, actions func()) {
 	})
 }
 
-// queuePanel lists the track playing, and what plays next.
+// queuePanel lists the track playing, and what plays next, with the bar
+// of the entries selected over its foot (queueselect.go). Save saves the
+// queue (savequeue.go).
 func (s *shell) queuePanel(c *ui.Context) {
-	s.panelHead(c, locales.PanelUpNext(), func() { s.clearQueueButton(c) })
+	s.panelHead(c, locales.PanelUpNext(), func() {
+		s.saveQueueButton(c, "save-queue")
+		s.clearQueueButton(c)
+	})
 	s.queueEntries(c)
+	s.queuePickBar(c)
 }
 
 // upcoming is how many entries of the queue come after the one playing.
@@ -87,7 +93,13 @@ func (s *shell) queueEntries(c *ui.Context) {
 	k := &s.lk
 	q, at := s.st.Queue, s.st.Index
 	upcoming := s.upcoming()
-	ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 12, 24).Children(func() {
+	// While entries are selected, the last can be scrolled out from under
+	// their bar.
+	foot := float32(24)
+	if s.queuePicking() {
+		foot += pickBar + pickGap
+	}
+	ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 12, foot).Children(func() {
 		if cur, ok := s.st.Current(); ok {
 			ui.Text(c, k.words(locales.NowPlayingTitle())).FontSize(k.smallSize()).TextColor(k.accent).Padding(0, 8, 6)
 			s.queueRow(c, at, cur, true)
@@ -140,15 +152,23 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 	case hovers(c, row):
 		row.Background(k.hover)
 	}
-	row.ContextMenu(func(m *ui.Menu) { s.trackMenuAt(m, t, i) })
-	if row.DoubleClicked() && !current {
+	menu := func(m *ui.Menu) {
+		s.trackMenuAt(m, t, i)
+		s.queuePickItem(m, it)
+	}
+	row.ContextMenu(menu)
+	// While entries are selected, a click selects, and a double click is
+	// two of them.
+	if row.DoubleClicked() && !current && !s.queuePicking() {
 		s.p.PlayAt(i)
 	}
+	s.queuePickRow(c, row, i, it, current)
 	if !current {
 		s.reorderable(row, it.UID, i)
 	}
 	hovered := hovers(c, row)
 	row.Children(func() {
+		s.queuePickBox(c, i, it)
 		art := s.buttonBase(c.Key("q-art-"+it.UID)).Size(40, 40).Shrink(0).Label(locales.PanelPlayTrack(t.Title)).Cursor(ui.CursorPointer)
 		if art.Clicked() {
 			if current {
@@ -191,10 +211,15 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 		if t.DurationMs > 0 {
 			ui.Text(c, clockLength(ms(t.DurationMs))).FontSize(k.captionSize()).TextColor(sub).FontFeatures("tnum")
 		}
-		if !current && hovered {
+		if !current && hovered && !s.queuePicking() {
 			if s.iconButton(c, "q-remove-"+it.UID, "close", locales.PanelRemoveTrack(t.Title), false, 14).Clicked() {
 				s.p.RemoveAt(i)
 			}
+		}
+		// A finger has no right click, and holding an entry drags it: on a
+		// phone or a tablet the menu has a button, as a track's row has.
+		if onPhone {
+			s.iconButton(c, "q-more-"+it.UID, "more", locales.TracksMoreFor(t.Title), false, 18).Menu(menu)
 		}
 	})
 }

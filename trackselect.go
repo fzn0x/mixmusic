@@ -191,7 +191,6 @@ func (s *shell) pickBox(c *ui.Context, key string, i int, t media.Track, tracks 
 	if !s.picking(key) {
 		return
 	}
-	k := &s.lk
 	p := &s.picks
 	on := p.ids[t.ID]
 	box := s.pointerKeys(ui.CheckboxBase(c.Key(key+"-pick-"+count(i)), &on)).Label(locales.TrackSelectRow(t.Title)).
@@ -204,9 +203,17 @@ func (s *shell) pickBox(c *ui.Context, key string, i int, t media.Track, tracks 
 			p.anchor = t.ID
 		}
 	}
+	s.pickFace(c, box, p.ids[t.ID])
+}
+
+// pickFace draws the check box box of a row that can be selected: ticked
+// when on, and ringed while the keyboard's focus is on it. Up next's
+// entries have it too (queueselect.go).
+func (s *shell) pickFace(c *ui.Context, box ui.Element, on bool) {
+	k := &s.lk
 	box.Children(func() {
 		face := ui.Box(c).Size(18, 18).Radius(4).Center()
-		if p.ids[t.ID] {
+		if on {
 			face.Background(k.accent).Children(func() {
 				ui.Icon(c, icon("check")).FontSize(14).TextColor(k.accentText)
 			})
@@ -302,12 +309,7 @@ func (s *shell) picksBar(c *ui.Context) {
 	}
 	ui.Row(c.Key("picks")).Absolute().Start(s.railWidth()).End(right).Bottom(foot+pickGap).Padding(0, 16).
 		Justify(ui.Center).PassThrough().Children(func() {
-		bar := ui.Row(c.Key("picks-bar")).MinHeight(pickBar).Padding(8).PaddingStart(20).Gap(8).Wrap().AlignItems(ui.Center).
-			Justify(ui.Center).Radius(k.round(pickBar)).Background(k.raised).Border(1, k.border).
-			Shadow(0, 6, 20, -6, ui.RGBA(0, 0, 0, 0.3)).Shrink(1).MinWidth(0).Label(locales.TrackSelectBar())
-		bar.Children(func() {
-			ui.Text(c, k.sentence(locales.TrackSelectCount(len(tracks)))).FontSize(k.bodySize()).FontFeatures("tnum").
-				SingleLine().Shrink(0).MarginEnd(8)
+		s.pickBarRow(c, "picks-bar", len(tracks), func() {
 			if p.inShown < len(p.shown) && s.link(c, "picks-all", locales.TrackSelectAll()) {
 				for _, t := range p.shown {
 					p.set(t, true)
@@ -320,6 +322,20 @@ func (s *shell) picksBar(c *ui.Context) {
 				s.clearPicks()
 			}
 		})
+	})
+}
+
+// pickBarRow is the bar of the rows selected, of key: how many, n, then
+// what actions builds. Up next's has it too (queueselect.go).
+func (s *shell) pickBarRow(c *ui.Context, key string, n int, actions func()) {
+	k := &s.lk
+	bar := ui.Row(c.Key(key)).MinHeight(pickBar).Padding(8).PaddingStart(20).Gap(8).Wrap().AlignItems(ui.Center).
+		Justify(ui.Center).Radius(k.round(pickBar)).Background(k.raised).Border(1, k.border).
+		Shadow(0, 6, 20, -6, ui.RGBA(0, 0, 0, 0.3)).Shrink(1).MinWidth(0).Label(locales.TrackSelectBar())
+	bar.Children(func() {
+		ui.Text(c, k.sentence(locales.TrackSelectCount(n))).FontSize(k.bodySize()).FontFeatures("tnum").
+			SingleLine().Shrink(0).MarginEnd(8)
+		actions()
 	})
 }
 

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestSpotifyLosslessHint tells under Spotify tracks' setting how Spotify's
@@ -37,4 +38,29 @@ func TestSpotifyLosslessHint(t *testing.T) {
 	}
 	show(s, tt, "/settings?q=lossless")
 	until(t, s, tt, "the search", func() bool { return tt.HasText(spotifyLossless(settings.SpotifyPlaybackMatch)) })
+}
+
+// TestPhoneSpotifyPlaybackChoices offers a phone two ways for Spotify
+// tracks to play, on Spotify Connect and from YouTube Music, without a
+// computer's third, in MixMusic, turned off with a computer's reason: the
+// webview, which named WebKitGTK on Android (#1048). A computer keeps all
+// three.
+func TestPhoneSpotifyPlaybackChoices(t *testing.T) {
+	for _, phone := range []bool{true, false} {
+		func() {
+			defer func(was bool) { onPhone = was }(onPhone)
+			onPhone = phone
+			s := newTestShell(t)
+			tt := testerOf(t, s, 392, 1800)
+			show(s, tt, "/settings/playback")
+			here := tt.HasText(s.lk.words(locales.PlaybackFromSpotify()))
+			why := tt.HasText(locales.PlaybackSpotifyNoWebKit()) || tt.HasText(locales.PlaybackSpotifyHere())
+			if !tt.HasText(s.lk.words(locales.PlaybackOnConnect())) || !tt.HasText(s.lk.words(locales.PlaybackFromYouTube())) {
+				t.Errorf("phone %v: Settings › Playback lacks Connect or YouTube Music: %q", phone, tt.Texts())
+			}
+			if here == phone || why == phone {
+				t.Errorf("phone %v: the choice in MixMusic shows %v, its reason %v", phone, here, why)
+			}
+		}()
+	}
 }

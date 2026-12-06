@@ -161,6 +161,52 @@ func TestSpeedMenuSlider(t *testing.T) {
 	}
 }
 
+// TestSpeedMenuStaysPut keeps the speed button's menu where it shows while
+// its slider sets speeds of other widths, 3× or 1.65×, as a finger drags it
+// on a phone (#1051): the menu hangs from the button's end, which a wider
+// or narrower speed on the button moved, and it jittered across. The
+// button keeps its box, which the menu hangs from.
+func TestSpeedMenuStaysPut(t *testing.T) {
+	asDevice(t, "android", 393, 873)
+	s := newTestShell(t)
+	s.p.PlayTracks(testTracks, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := testerOf(t, s, 393, 873)
+	s.openNowSheet()
+	tt.Frame()
+	tt.Advance(time.Second)
+	openSpeedMenu(t, s, tt, 1, "speed of songs")
+	r, ok := tt.Find("Speed of songs")
+	if !ok {
+		t.Fatalf("no slider in the speed's menu: %q", tt.Texts())
+	}
+	var button ui.Rect
+	for _, x := range []float32{r.X + r.W - 1, r.X + 1, r.X + 0.45*r.W, r.X + 0.2*r.W} {
+		tt.ClickAt(x, r.Y+r.H/2)
+		s.drain()
+		tt.Frame()
+		tt.Advance(200 * time.Millisecond)
+		speed := s.svc.Preferences.Get().SongSpeed
+		got, _ := tt.Find("Speed of songs")
+		b, ok := tt.Find(speedButtonLabel(speed))
+		if !ok {
+			t.Fatalf("at %v, no speed button: %q", speed, tt.Texts())
+		}
+		if button.W == 0 {
+			button = b
+		}
+		if !sameRect(got, r) || !sameRect(b, button) {
+			t.Errorf("at %v, the menu's slider moved from %v to %v, the button from %v to %v", speed, r, got, button, b)
+		}
+	}
+}
+
+// sameRect tells whether a and b are the same box, to half a DIP.
+func sameRect(a, b ui.Rect) bool {
+	near := func(x, y float32) bool { return x-y < 0.5 && y-x < 0.5 }
+	return near(a.X, b.X) && near(a.Y, b.Y) && near(a.W, b.W) && near(a.H, b.H)
+}
+
 // savedSettings are testPlayer's, whose settings are those the app keeps,
 // as the app's own services give the player.
 type savedSettings struct{ testPlayer }

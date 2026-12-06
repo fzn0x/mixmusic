@@ -46,9 +46,12 @@ func loadRecord() error {
 	return recordErr
 }
 
-// monitorCapture hears the default sink's monitor.
-type monitorCapture struct {
+// pulseCapture hears a record stream: the default sink's monitor, or the
+// microphone (mic_linux.go).
+type pulseCapture struct {
 	stopped
+	// channels are the stream's.
+	channels int
 	stopping atomic.Bool
 	done     chan struct{}
 }
@@ -70,7 +73,7 @@ func CaptureSystem(write func([]float32)) (Hearing, error) {
 	if s == 0 {
 		return nil, fmt.Errorf("%w (%s)", ErrNoSoundServer, paStrerror(code))
 	}
-	c := &monitorCapture{done: make(chan struct{})}
+	c := &pulseCapture{channels: 2, done: make(chan struct{})}
 	go func() {
 		defer close(c.done)
 		defer paSimpleFree(s)
@@ -81,8 +84,8 @@ func CaptureSystem(write func([]float32)) (Hearing, error) {
 
 // loop reads the stream and hands it to write until Stop, or until a read
 // fails, which Err then tells.
-func (c *monitorCapture) loop(s uintptr, write func([]float32)) {
-	buf := make([]float32, 2*periodFrames)
+func (c *pulseCapture) loop(s uintptr, write func([]float32)) {
+	buf := make([]float32, c.channels*periodFrames)
 	for !c.stopping.Load() {
 		var code int32
 		if paSimpleRead(s, unsafe.Pointer(&buf[0]), uintptr(len(buf)*4), &code) < 0 {
@@ -94,7 +97,7 @@ func (c *monitorCapture) loop(s uintptr, write func([]float32)) {
 }
 
 // Stop stops the capture: write is not called once it returns.
-func (c *monitorCapture) Stop() {
+func (c *pulseCapture) Stop() {
 	c.stopping.Store(true)
 	<-c.done
 }

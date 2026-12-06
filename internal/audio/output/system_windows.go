@@ -18,7 +18,7 @@ func CaptureSystem(write func([]float32)) (Hearing, error) {
 	ready := make(chan error, 1)
 	go func() {
 		defer close(c.done)
-		c.run(activateSystem, write, ready)
+		c.run(activateSystem, startLoopback, write, ready)
 	}()
 	if err := <-ready; err != nil {
 		<-c.done

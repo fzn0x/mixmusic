@@ -204,7 +204,7 @@ func CaptureProcess(pid uint32, write func([]float32)) (*Capture, error) {
 	ready := make(chan error, 1)
 	go func() {
 		defer close(c.done)
-		c.run(func() (*iAudioClient, error) { return activateLoopback(pid) }, write, ready)
+		c.run(func() (*iAudioClient, error) { return activateLoopback(pid) }, startLoopback, write, ready)
 	}()
 	if err := <-ready; err != nil {
 		<-c.done
@@ -219,9 +219,10 @@ func (c *Capture) Stop() {
 	<-c.done
 }
 
-// run captures until Stop, from the client activate activates, after it
-// sends to ready whether it started.
-func (c *Capture) run(activate func() (*iAudioClient, error), write func([]float32), ready chan<- error) {
+// run captures until Stop, from the client activate activates, which
+// start starts, after it sends to ready whether it started.
+func (c *Capture) run(activate func() (*iAudioClient, error), start func(*iAudioClient) (*loopback, error),
+	write func([]float32), ready chan<- error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	r, _, _ := syscall.SyscallN(procCoInitializeEx.Addr(), 0, coinitMultithreaded)
@@ -240,7 +241,7 @@ func (c *Capture) run(activate func() (*iAudioClient, error), write func([]float
 		return
 	}
 	defer client.release()
-	l, err := startLoopback(client)
+	l, err := start(client)
 	if err != nil {
 		ready <- err
 		return
@@ -297,13 +298,16 @@ func activateLoopback(pid uint32) (*iAudioClient, error) {
 	return client, nil
 }
 
-// loopback is a running client of process loopback.
+// loopback is a running client of process loopback, or of another
+// capture: the default device's loopback, or the microphone.
 type loopback struct {
 	client  *iAudioClient
 	capture *iAudioCaptureClient
 	event   syscall.Handle
 	// float is set when its frames are float32; else they are 16-bit PCM.
 	float bool
+	// channels are its frames': 2, or 1 for the microphone.
+	channels int
 }
 
 func (l *loopback) close() {
@@ -320,21 +324,34 @@ func (l *loopback) close() {
 // Windows converts what plays to, or else in 16-bit PCM, as Microsoft's
 // sample of process loopback does.
 func startLoopback(client *iAudioClient) (*loopback, error) {
-	l := &loopback{client: client}
-	const flags = streamflagsLoopback | streamflagsEventCallback
+	return startCapture(client, streamflagsLoopback, 2)
+}
+
+// startCapture starts a client, of flags besides the event's, to hear in
+// float32 of channels, 1 or 2, at Rate, or else in 16-bit PCM.
+func startCapture(client *iAudioClient, more uint32, channels int) (*loopback, error) {
+	l := &loopback{client: client, channels: channels}
+	flags := more | streamflagsEventCallback
+	ch := uint16(channels)
+	mask := uint32(speakerStereo)
+	if channels == 1 {
+		// KSAUDIO_SPEAKER_MONO.
+		mask = speakerFrontCenter
+	}
 	float := waveFormat{
 		formatTag:      waveFormatExtensible,
-		channels:       2,
+		channels:       ch,
 		samplesPerSec:  Rate,
-		avgBytesPerSec: Rate * 8,
-		blockAlign:     8,
+		avgBytesPerSec: Rate * 4 * uint32(ch),
+		blockAlign:     4 * ch,
 		bitsPerSample:  32,
 		size:           22,
 		validBits:      32,
-		channelMask:    speakerStereo,
+		channelMask:    mask,
 		subFormat:      subtypeIEEEFloat,
 	}
-	pcm := waveFormat{formatTag: waveFormatPCM, channels: 2, samplesPerSec: Rate, avgBytesPerSec: Rate * 4, blockAlign: 4, bitsPerSample: 16}
+	pcm := waveFormat{formatTag: waveFormatPCM, channels: ch, samplesPerSec: Rate, avgBytesPerSec: Rate * 2 * uint32(ch),
+		blockAlign: 2 * ch, bitsPerSample: 16}
 	var err error
 	for _, f := range []struct {
 		format *waveFormat
@@ -377,7 +394,10 @@ func startLoopback(client *iAudioClient) (*loopback, error) {
 // it hears nothing, or until the client fails, which Err then tells.
 func (c *Capture) loop(l *loopback, write func([]float32)) {
 	var frames []float32
+	ch := l.channels
 	q := newQuiet(time.Now())
+	// The silence of the client's channels.
+	q.silence = make([]float32, ch*periodFrames)
 	for !c.stopping.Load() {
 		syscall.WaitForSingleObject(l.event, 20)
 		got := false
@@ -398,11 +418,11 @@ func (c *Capture) loop(l *loopback, write func([]float32)) {
 			frames = frames[:0]
 			switch {
 			case flags&bufferflagsSilent != 0 || p == nil:
-				frames = append(frames, make([]float32, 2*n)...)
+				frames = append(frames, make([]float32, ch*int(n))...)
 			case l.float:
-				frames = append(frames, unsafe.Slice((*float32)(unsafe.Pointer(p)), 2*n)...)
+				frames = append(frames, unsafe.Slice((*float32)(unsafe.Pointer(p)), ch*int(n))...)
 			default:
-				for _, v := range unsafe.Slice((*int16)(unsafe.Pointer(p)), 2*n) {
+				for _, v := range unsafe.Slice((*int16)(unsafe.Pointer(p)), ch*int(n)) {
 					frames = append(frames, float32(v)/32768)
 				}
 			}

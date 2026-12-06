@@ -211,7 +211,10 @@ func (p *Player) planFor(entry, next Item, dur, fade time.Duration) (automix.Pla
 		}
 		out.Edge = &outEdge
 	}
-	in := automix.Song{Length: ms(next.Track.DurationMs), Speed: speedOf(set, next.Track, false), Vocals: p.mix.vocals[next.Track.ID]}
+	// Both songs' speeds are those heard, a sound mood's tape in them
+	// (mood.go), as the blend matches their beats as heard.
+	in := automix.Song{Length: ms(next.Track.DurationMs), Speed: rateOf(speedOf(set, next.Track, false), p.nextMood(next.Track)),
+		Vocals: p.mix.vocals[next.Track.ID]}
 	if inOk {
 		in.Edge = &inEdge
 		in.Length = max(in.Length, inEdge.To)
@@ -369,17 +372,20 @@ func (p *Player) askVocals(track media.Track) {
 }
 
 // mixCue is how the engine starts next as plan has it: from its start, at
-// its speed, blended as the plan's kind asks, and at the plan's time of
-// the track that plays when at is set.
+// its speed, in its sound mood, blended as the plan's kind asks, and at the
+// plan's time of the track that plays when at is set. The speed of a
+// Matched blend is heard, as the plan matches the beats heard: the engine
+// takes it under the mood's tape (mood.go).
 func (p *Player) mixCue(plan automix.Plan, next Item, at bool) audio.Cue {
 	t := next.Track
-	c := audio.Cue{Start: plan.In, Speed: speedOf(p.svc.Settings(), t, false), Track: &t}
+	mood := p.nextMood(t)
+	c := audio.Cue{Start: plan.In, Speed: speedOf(p.svc.Settings(), t, false), Track: &t, Mood: mood}
 	if at {
 		c.At = plan.Out
 	}
 	switch plan.Kind {
 	case automix.Matched:
-		c.Blend = &audio.Blend{Speed: plan.Speed, Glide: mixGlide, Swap: plan.Swap, SwapFor: plan.SwapFor}
+		c.Blend = &audio.Blend{Speed: plan.Speed / shiftOf(mood), Glide: mixGlide, Swap: plan.Swap, SwapFor: plan.SwapFor}
 	case automix.OnBeat:
 		c.Blend = &audio.Blend{Sweep: true}
 	}

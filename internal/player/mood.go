@@ -89,10 +89,16 @@ func shiftOf(m audio.Mood) float64 {
 func (p *Player) pace(s settings.Settings, t media.Track, live bool) {
 	p.s.Mood, p.mood = p.moodOf(s, t, live)
 	p.s.Shift = shiftOf(p.mood)
-	p.s.Speed = speedOf(s, t, live)
-	if p.s.Shift != 1 {
-		p.s.Speed = min(p.s.Speed*p.s.Shift, audio.MaxSpeed)
+	p.s.Speed = rateOf(speedOf(s, t, live), p.mood)
+}
+
+// rateOf is the rate heard of a track played at speed in the mood m: the
+// speed on the mood's tape, no faster than the engine plays.
+func rateOf(speed float64, m audio.Mood) float64 {
+	if shift := shiftOf(m); shift != 1 {
+		return min(speed*shift, audio.MaxSpeed)
 	}
+	return speed
 }
 
 // StepChanged takes in that the player plays in step with others, or no

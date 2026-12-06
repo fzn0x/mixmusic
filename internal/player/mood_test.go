@@ -1,11 +1,13 @@
 package player
 
 import (
+	"math"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/audio"
+	"github.com/fzn0x/mixmusic/internal/automix"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 )
@@ -164,5 +166,45 @@ func TestMoodFollows(t *testing.T) {
 	h.wait("b to follow in Slowed", func(p *Player) bool {
 		next, ok := p.s.UpNext()
 		return ok && p.nextMood(next.Track) == audio.Slowed
+	})
+}
+
+// TestAutomixInMood plans a blend on the beat in Slowed + reverb as heard,
+// and tells the engine the next song's mood, and the blend's speed under
+// its tape: a song of 120 BPM into one of 124 plays at 124/120 of its
+// speed through the blend, both on the same tape.
+func TestAutomixInMood(t *testing.T) {
+	ends := map[mixKey]automix.Edge{
+		{"url:yt:a", automix.End}:   gridEdge(130*time.Second, 200*time.Second, 199*time.Second, 131*time.Second, 199*time.Second, 124),
+		{"url:yt:b", automix.Start}: gridEdge(0, 45*time.Second, 500*time.Millisecond, 500*time.Millisecond, 45*time.Second, 120),
+	}
+	h, s := newMixHarness(t, true, ends, func(f *fakeServices) {
+		f.settings.Automix = true
+		f.settings.SoundMood.Mood = settings.MoodSlowed
+	})
+	measured(t, h)
+	var plan Mix
+	h.wait("a plan", func(p *Player) bool {
+		p.onProgress()
+		if p.s.Mix != nil {
+			plan = *p.s.Mix
+		}
+		return p.s.Mix != nil && p.s.Mix.Measured
+	})
+	if plan.Kind != automix.Matched {
+		t.Fatalf("a plan of %+v", plan)
+	}
+	h.p.Time(plan.Out-2*time.Second, 200*time.Second)
+	h.wait("the blend told", func(*Player) bool { return h.stream.count("crossfade") == 1 })
+	cue, _ := s.lastCue()
+	if cue.Mood != audio.Slowed || cue.Speed != 1 || cue.Blend == nil {
+		t.Fatalf("a cue of %+v, %+v", cue, cue.Blend)
+	}
+	if got := cue.Blend.Speed; math.Abs(got-124.0/120) > 1e-6 || math.Abs(got*audio.Slowed.Shift-plan.Speed) > 1e-9 {
+		t.Errorf("the blend plays at %v under the tape, for a plan of %v heard", got, plan.Speed)
+	}
+	h.p.Mixed("url:yt:b")
+	h.wait("b blending in, in Slowed", func(p *Player) bool {
+		return playing("b")(p) && p.s.Mood == settings.MoodSlowed && p.s.Shift == audio.Slowed.Shift
 	})
 }

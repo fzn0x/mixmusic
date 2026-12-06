@@ -384,6 +384,9 @@ func (s *shell) mixShare(p media.Playlist, tracks []media.Track) shareTarget {
 func (s *shell) shareMixOnYouTube(title string, tracks []media.Track) {
 	id := saveToast()
 	o := app.SaveOptions{Privacy: media.Unlisted, Finding: s.findingToast(id)}
+	if findsOnYouTube(tracks) {
+		s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.CollabFinding(), Timeout: -1})
+	}
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), saveWait(len(tracks)))
 		defer cancel()

@@ -13,6 +13,7 @@ package main
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -212,12 +213,22 @@ var saves atomic.Int64
 func (s *shell) saveOnService(to saveTarget, tracks []media.Track, o app.SaveOptions) {
 	id := saveToast()
 	o.Finding = s.findingToast(id)
+	if (to.create == media.SourceYouTube || to.create == "" && to.playlist.Source == media.SourceYouTube) && findsOnYouTube(tracks) {
+		s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.ExploreFinding(), Timeout: -1})
+	}
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), saveWait(len(tracks)))
 		defer cancel()
 		saved, err := saveOn(s, ctx, to, tracks, o)
 		s.update(func() { s.toldSave(id, to, saved, err) })
 	}()
+}
+
+// findsOnYouTube reports whether a save of tracks to YouTube Music looks
+// for some of them there first: those of Spotify, which take a while
+// each. Its toast says so from the start, before it can count them.
+func findsOnYouTube(tracks []media.Track) bool {
+	return slices.ContainsFunc(tracks, func(t media.Track) bool { return t.Source == media.SourceSpotify })
 }
 
 // saveToast is the ID of the toast of a new save.

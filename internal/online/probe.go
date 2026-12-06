@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	// The proxy of Windows' settings is in http.DefaultTransport before
-	// probeClient clones it.
+	// The system's proxy is in http.DefaultTransport before probeClient
+	// clones it.
 	_ "github.com/fzn0x/mixmusic/internal/sysproxy"
 )
 

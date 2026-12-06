@@ -1,12 +1,12 @@
 // Package sysproxy picks the proxy of MixMusic's requests: the one the
-// environment names, as Go's own clients do, and on Windows, failing that,
-// the one set in Windows' settings, which browsers, WebView2 and yt-dlp use
-// too. It sets it as the Proxy of http.DefaultTransport as it initializes,
-// so that every client using it, or cloning it later, picks it up. A
-// package that clones http.DefaultTransport as it initializes imports this
-// one, as internal/online does, so that its clone has it too.
-//
-// macOS and Linux keep the environment's proxy alone, as before.
+// environment names, as Go's own clients do, and failing that the one set
+// in the system's settings, which browsers, the web views and yt-dlp use
+// too. On Windows MixMusic reads Windows' settings itself; on macOS and
+// Linux MyGo's netproxy reads them, through CFNetwork and GIO. It sets it
+// as the Proxy of http.DefaultTransport as it initializes, so that every
+// client using it, or cloning it later, picks it up. A package that clones
+// http.DefaultTransport as it initializes imports this one, as
+// internal/online does, so that its clone has it too.
 package sysproxy
 
 import (
@@ -16,67 +16,94 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"sync"
 	"sync/atomic"
 )
 
-// current picks the proxies of Windows' settings, once Install read them;
-// nil before and elsewhere.
-var current atomic.Pointer[Picker]
+func init() {
+	if t, ok := http.DefaultTransport.(*http.Transport); ok {
+		t.Proxy = Proxy
+	}
+}
 
-// logf logs, lookupEnv reads the environment, and environment picks its
-// proxy; variables for tests.
+// A system picks proxies by the system's settings: a Picker of Windows'
+// settings, or a follower of netproxy's answers on macOS and Linux.
+type system interface {
+	// Pick returns the proxy of u, nil to connect directly.
+	Pick(u *url.URL) *url.URL
+	// ytdlpFinds returns the proxy yt-dlp finds for u in the settings by
+	// itself; known is false where MixMusic can't tell it.
+	ytdlpFinds(u *url.URL) (proxy *url.URL, known bool)
+}
+
+// following holds the system MixMusic follows.
+type following struct{ system }
+
+// current follows the system's settings, once Install ran; nil before.
+var current atomic.Pointer[following]
+
+// logf logs, and environment returns the environment's proxy setup, read
+// the first time it is asked, as Go's own clients read it; variables for
+// tests.
 var (
 	logf        = log.Printf
-	lookupEnv   = os.Getenv
-	environment = http.ProxyFromEnvironment
+	environment = sync.OnceValue(func() environ { return readEnviron(os.Getenv) })
 )
 
-// Proxy returns the proxy of r: the environment's when it names one, as
-// http.ProxyFromEnvironment does; then none for a loopback address; then
-// Windows' setting, once Install read it.
+// Proxy returns the proxy of r: none for a loopback address; then the
+// environment's, when it decides; then the system's settings', once
+// Install read them.
 func Proxy(r *http.Request) (*url.URL, error) {
-	if fromEnv() {
-		return environment(r)
-	}
 	if loopback(r.URL.Hostname()) {
 		return nil, nil
 	}
-	if p := current.Load(); p != nil {
-		return p.Proxy(r)
+	if e := environment(); e.decides {
+		return e.proxy(r.URL)
+	}
+	if f := current.Load(); f != nil {
+		return f.Pick(r.URL), nil
 	}
 	return nil, nil
 }
 
-// Install reads the proxy of Windows' settings and follows it as it
-// changes, logging what MixMusic connects through. Elsewhere it does
-// nothing.
+// Install follows the proxy of the system's settings from now on, as it
+// changes, logging what MixMusic connects through; when the environment
+// decides, it logs that instead.
 func Install() {
-	if fromEnv() {
-		for _, name := range []string{"HTTPS_PROXY", "HTTP_PROXY"} {
-			if v := getenv(name); v != "" {
-				logf("mixmusic: connecting through %s, from %s", redactedServer(v), name)
-				return
-			}
-		}
+	if e := environment(); e.decides {
+		logf("mixmusic: %s", e)
+		return
 	}
 	install()
 }
 
 // YTDLPArgs returns the --proxy yt-dlp needs to reach target through the
-// proxy MixMusic would use, when yt-dlp wouldn't find it itself: it reads
-// the environment and the proxy server of Windows' settings, but not a
-// setup script, automatic detection or the bypass list.
+// proxy MixMusic would use, when yt-dlp wouldn't find it itself. yt-dlp
+// reads the environment, a little differently: it takes HTTP_PROXY for
+// https too. Of the system's settings it reads the proxy server of
+// Windows' and the manual proxies of macOS's, but not a setup script,
+// automatic detection or Windows' bypass list; on Linux it reads none.
 func YTDLPArgs(target string) []string {
-	p := current.Load()
-	if p == nil || fromEnv() {
-		return nil
-	}
 	u, err := url.Parse(target)
 	if err != nil {
 		return nil
 	}
-	got := p.Pick(u)
-	if address(got) == address(p.servers.forScheme(u.Scheme)) {
+	var got, own *url.URL
+	known := true
+	if e := environment(); e.decides {
+		if got, err = e.proxy(u); err != nil {
+			return nil
+		}
+		own, _ = e.ytdlp(u)
+	} else {
+		f := current.Load()
+		if f == nil {
+			return nil
+		}
+		got = f.Pick(u)
+		own, known = f.ytdlpFinds(u)
+	}
+	if known && address(got) == address(own) {
 		return nil
 	}
 	// An empty --proxy connects directly.
@@ -89,26 +116,6 @@ func address(u *url.URL) string {
 		return ""
 	}
 	return u.String()
-}
-
-// fromEnv reports whether the environment names a proxy, which then
-// decides alone, as before.
-func fromEnv() bool {
-	for _, name := range []string{"HTTPS_PROXY", "HTTP_PROXY"} {
-		if getenv(name) != "" {
-			return true
-		}
-	}
-	return false
-}
-
-// getenv reads an environment variable in capitals or in lower case, as
-// http.ProxyFromEnvironment does.
-func getenv(name string) string {
-	if v := lookupEnv(name); v != "" {
-		return v
-	}
-	return lookupEnv(strings.ToLower(name))
 }
 
 // loopback reports whether host is this computer, which no proxy can reach

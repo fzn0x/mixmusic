@@ -17,7 +17,6 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/netproxy"
 
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -100,6 +99,9 @@ func (a *App) updateStatus() UpdateStatus {
 // every few hours, when the computer wakes up after a check is due, and
 // when the user turns checks on. Development builds never look.
 func (a *App) watchUpdates() {
+	// MyGo's updater downloads through the proxy of every other request
+	// too, rather than reading the system's settings itself.
+	mygo.Updater.SetHTTPClient(updateClient)
 	if kind := installKind(); kind == "development" || kind == "ios" {
 		return
 	}
@@ -354,9 +356,10 @@ func (m taggedManifest) Open(ctx context.Context, url string) (io.ReadCloser, er
 	return getUpdateFile(ctx, url)
 }
 
-// updateClient downloads updates through the proxy the user set, as
-// MyGo's updater does.
-var updateClient = &http.Client{Transport: netproxy.Transport()}
+// updateClient downloads updates through the proxy of every other
+// request, which internal/sysproxy picks for http.DefaultTransport, as the
+// check for a new version does with http.DefaultClient.
+var updateClient = &http.Client{}
 
 // getUpdateFile downloads a file of an update, over HTTPS only.
 func getUpdateFile(ctx context.Context, url string) (io.ReadCloser, error) {

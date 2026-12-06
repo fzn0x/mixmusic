@@ -5,7 +5,6 @@ package sysproxy
 import (
 	"errors"
 	"fmt"
-	"net/http"
 	"path/filepath"
 	"runtime"
 	"sync"
@@ -13,12 +12,6 @@ import (
 	"time"
 	"unsafe"
 )
-
-func init() {
-	if t, ok := http.DefaultTransport.(*http.Transport); ok {
-		t.Proxy = Proxy
-	}
-}
 
 var (
 	kernel32                    = syscall.NewLazyDLL("kernel32.dll")
@@ -110,12 +103,14 @@ func install() {
 
 // use picks proxies by s from now on, and says so when they changed.
 func use(s Settings) {
-	if old := current.Load(); old != nil && old.settings == s {
-		return
+	if f := current.Load(); f != nil {
+		if old, ok := f.system.(*Picker); ok && old.settings == s {
+			return
+		}
 	}
 	p := NewPicker(s)
 	p.auto = func(target string) (string, string, bool, error) { return askWinHTTP(s, target) }
-	current.Store(p)
+	current.Store(&following{p})
 	logf("mixmusic: the proxy settings: %s", s)
 }
 

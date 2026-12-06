@@ -372,7 +372,8 @@ On Android, take the APK of your device's chip:
 `mixmusic-<version>-android-arm64-v8a.apk` for nearly every phone and
 tablet since 2017, `-armeabi-v7a.apk` for older and low-cost ones,
 `-x86_64.apk` for Chromebooks. `mixmusic-<version>-android.apk` works on
-every one, but is three times larger. Open the APK on the phone or tablet,
+every one, but is larger, as it holds all three chips' code. Open the APK
+on the phone or tablet,
 and let your browser install apps when Android asks. A new version
 installs over it: Settings
 › About says when one is out and offers its APK. iPhone and iPad have no

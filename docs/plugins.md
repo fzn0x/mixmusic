@@ -124,6 +124,7 @@ its artists name the show.
 | `api.lyrics` | `addSource`, a [source of lyrics](#lyrics-sources) MixMusic asks as it asks its own |
 | `api.library` | liked and disliked songs (`isLiked`, `setLiked`, `isDisliked`, `setDisliked`), and the user's mixes; while Settings › Playback skips disliked songs, `api.player.next()` passes over them as Next does, and they never fire `trackchange` |
 | `api.ui` | `toast`, `navigate`, `theme`, `addSidebarItem`, `addPage`, `addTrackAction`, `addWidget`, and the elements pages show |
+| `api.clips` | `addSource`, a source of songs' own clips, which loop on the now playing page: see [Songs' clips](#songs-clips) |
 | `api.commands` | `register` a command of the command palette, with an optional shortcut |
 | `api.settings` | the user's settings, read only |
 | `api.storage` | strings, or JSON, the plugin keeps between runs, up to 1 MB |
@@ -213,6 +214,56 @@ api.ui.addWidget({
   },
 });
 ```
+
+### Songs' clips
+
+A plugin can give a song a short clip of its own, as Spotify's Canvas: a
+video that loops, muted, in place of its cover on the now playing page,
+cut to fill the square. `api.clips.addSource` adds a source of them:
+MixMusic calls its `clip` with the track that plays, the source as
+`this`, and it answers with the clip, or `null` for none, at once or as a
+promise:
+
+```js
+api.clips.addSource({
+  id: "loops",
+  async clip(track) {
+    const q = (s) => encodeURIComponent(s ?? "");
+    const res = await fetch(`https://clips.example.com/v1/clip?title=${q(track.title)}&artist=${q(track.artists[0]?.name)}`);
+    if (res.status === 404) return null; // the song has none
+    if (!res.ok) throw new Error(`clips.example.com answered HTTP ${res.status}`);
+    return { url: (await res.json()).mp4 };
+  },
+});
+```
+
+A clip is an MP4 or a WebM of 24 MB at most: H.264 plays everywhere, HEVC
+only where the system's web view plays it. It's at an https address,
+`{ url }`, which MixMusic fetches whole, or in a file of the plugin's own
+folder, `{ file: "clips/loop.mp4" }`, which `plugin.json`'s `files` list.
+`type`, `"video/mp4"` or `"video/webm"`, goes by the extension when left
+out.
+
+- **When MixMusic asks:** while Settings › Playback shows moving covers
+  and songs' clips, for the track the now playing page shows, a song, not
+  a podcast's episode, once. What the source answers is kept: the clip,
+  in the moving covers of Settings › Playback › Offline cache, and `null`
+  too, until **Find the moving cover again** in the track's menu, or the
+  plugin's next version. With data saver on, on a metered connection or
+  offline, MixMusic asks nothing, and only the clips kept play.
+- **Several sources** are asked in turn until one gives a clip. A song's
+  clip comes before its album's, and the picture of a music video before
+  either.
+- **When it can't tell,** as when its service is down or changed its
+  addresses, the source throws, or rejects, and the cover stays. MixMusic
+  waits 30 seconds for an answer. After 3 failures in a row, it stops
+  asking the source until the plugin starts again, as once it's reloaded,
+  updated or enabled again, and Settings › Playback › Moving covers says
+  why. A clip that doesn't play is asked for once more; then the track
+  keeps its cover until MixMusic starts again.
+- **What it gets** is the track, as `api.player.state()` gives it.
+  Settings names the plugins that give clips; say in your plugin's
+  description what it sends its service.
 
 ### Tracks
 

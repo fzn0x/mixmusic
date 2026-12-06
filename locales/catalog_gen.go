@@ -26160,6 +26160,26 @@ func (msgs Messages) MovingClipPlay() string {
 	return Catalog.Format(msgs.locale, "movingClipPlay", nil)
 }
 
+// MovingClipSong says "Song clip: {title}"
+// in the language the app shows.
+//
+// What a screen reader says of a song's own clip, from a plugin, that loops
+// in place of its cover on the now playing page, as Spotify's Canvas.
+// {title} is the song's title. Beside movingClipAlbum (Album clip:
+// {title}).
+func MovingClipSong(title string) string { return In(i18n.Locale()).MovingClipSong(title) }
+
+// MovingClipSong says "Song clip: {title}"
+// in the language of msgs.
+//
+// What a screen reader says of a song's own clip, from a plugin, that loops
+// in place of its cover on the now playing page, as Spotify's Canvas.
+// {title} is the song's title. Beside movingClipAlbum (Album clip:
+// {title}).
+func (msgs Messages) MovingClipSong(title string) string {
+	return Catalog.Format(msgs.locale, "movingClipSong", map[string]any{"title": title})
+}
+
 // MovingClipsAtMost says "{size} at most."
 // in the language the app shows.
 func MovingClipsAtMost(size string) string { return In(i18n.Locale()).MovingClipsAtMost(size) }
@@ -38492,6 +38512,66 @@ func SleepTimerTitle() string { return In(i18n.Locale()).SleepTimerTitle() }
 // Playback.
 func (msgs Messages) SleepTimerTitle() string {
 	return Catalog.Format(msgs.locale, "sleepTimerTitle", nil)
+}
+
+// SongClipsDesc says "A song's own short clip, from a plugin, loops muted in place of its cover on the now playing page. Plugins that give …"
+// in the language the app shows.
+//
+// Under songClipsShow, in Settings › Playback › Moving covers: what
+// songs' clips are, and what MixMusic gives the plugins. {plugins} is the
+// names of the plugins that give them, joined with commas.
+func SongClipsDesc(plugins string) string { return In(i18n.Locale()).SongClipsDesc(plugins) }
+
+// SongClipsDesc says "A song's own short clip, from a plugin, loops muted in place of its cover on the now playing page. Plugins that give …"
+// in the language of msgs.
+//
+// Under songClipsShow, in Settings › Playback › Moving covers: what
+// songs' clips are, and what MixMusic gives the plugins. {plugins} is the
+// names of the plugins that give them, joined with commas.
+func (msgs Messages) SongClipsDesc(plugins string) string {
+	return Catalog.Format(msgs.locale, "songClipsDesc", map[string]any{"plugins": plugins})
+}
+
+// SongClipsFailed says "{desc} · {plugin} can't give clips now: {error}. MixMusic asks it again once the plugin or MixMusic starts again."
+// in the language the app shows.
+//
+// Under songClipsShow, in place of songClipsDesc, once a plugin failed
+// three times in a row to give a song's clip, as when its service changed:
+// MixMusic stopped asking it. {desc} is songClipsDesc, {plugin} the
+// plugin's name, and {error} what the plugin said, in English.
+func SongClipsFailed(desc string, plugin string, error string) string {
+	return In(i18n.Locale()).SongClipsFailed(desc, plugin, error)
+}
+
+// SongClipsFailed says "{desc} · {plugin} can't give clips now: {error}. MixMusic asks it again once the plugin or MixMusic starts again."
+// in the language of msgs.
+//
+// Under songClipsShow, in place of songClipsDesc, once a plugin failed
+// three times in a row to give a song's clip, as when its service changed:
+// MixMusic stopped asking it. {desc} is songClipsDesc, {plugin} the
+// plugin's name, and {error} what the plugin said, in English.
+func (msgs Messages) SongClipsFailed(desc string, plugin string, error string) string {
+	return Catalog.Format(msgs.locale, "songClipsFailed", map[string]any{"desc": desc, "plugin": plugin, "error": error})
+}
+
+// SongClipsShow says "Show songs' clips"
+// in the language the app shows.
+//
+// Title and switch of a row of Settings › Playback › Moving covers,
+// under Show moving covers (movingCoversShow), shown while a plugin gives
+// songs' own clips: short videos that loop in place of a song's cover, as
+// Spotify's Canvas.
+func SongClipsShow() string { return In(i18n.Locale()).SongClipsShow() }
+
+// SongClipsShow says "Show songs' clips"
+// in the language of msgs.
+//
+// Title and switch of a row of Settings › Playback › Moving covers,
+// under Show moving covers (movingCoversShow), shown while a plugin gives
+// songs' own clips: short videos that loop in place of a song's cover, as
+// Spotify's Canvas.
+func (msgs Messages) SongClipsShow() string {
+	return Catalog.Format(msgs.locale, "songClipsShow", nil)
 }
 
 // SpeedAt says "{speed}, at their own pitch."

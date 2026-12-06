@@ -43,6 +43,7 @@ Find music, queue it and play it, with the controls that go with playing.
 - **[Live streams](playing-music.md#live-streams).** Plays YouTube live streams, such as 24/7 radio channels, and shows live in place of a time. *Player bar* · since 0.5.9
 - **[Video of music videos](playing-music.md#the-picture-of-music-videos).** Shows a music video's picture on the now playing page in place of the cover, muted and in time with the sound. *Settings › Playback › Music videos, Now playing* · since 0.5.9
 - **[Moving covers](playing-music.md#moving-covers).** Moves a GIF cover in the now playing page's sleeve, pausing with the music, and in the head of a mix's page. *Settings › Playback › Moving covers* · since 0.5.12
+- **[Songs' own clips](playing-music.md#songs-own-clips).** Loops a song's own short clip, as Spotify's Canvas, in the sleeve in place of its cover, from a plugin that gives them. *Settings › Playback › Moving covers* · since 0.5.14
 - **[Sleep timer](playing-music.md#a-sleep-timer).** Pauses the music after a time, at the end of the track or the queue, or after a number of tracks, fading it out first. *Player bar, Mini player, Tray menu, Command palette* · since 0.5.12
 - **[Start the sleep timer by itself](playing-music.md#a-sleep-timer).** Starts the sleep timer at its last length when music starts inside a night window, the same every day or set per weekday. *Settings › Playback › Sleep timer* · since 0.5.12
 - **[Sleep timer fade](playing-music.md#a-sleep-timer).** Sets how long the music fades out before the sleep timer pauses it, from off to 120 seconds. *Settings › Playback › Sleep timer* · since 0.5.12
@@ -395,6 +396,7 @@ Community themes and plugins, and the plugin system itself.
 - **[Plugin widgets](plugins.md#pages-and-widgets).** Lets a plugin add widgets to the now playing page, under the lyrics. *Now playing* · since 0.5.0
 - **[Plugin lyrics sources](plugins.md#lyrics-sources).** Lets a plugin add a source of lyrics, which MixMusic asks as its own and lists in Lyrics sources as "name (plugin name)", where you move it or switch it off. *Settings › Playback › Lyrics* · since 0.5.14
 - **[Plugin storage and quit](plugins.md#the-api).** Keeps up to 1 MB of storage for each plugin, and stops plugins when you quit so they can save. *Settings › Plugins* · since 0.1.0
+- **[Plugin clips of songs](plugins.md#songs-clips).** Lets a plugin give songs their own short clips, at an https address or in its folder, which loop muted in the now playing page's sleeve. *Now playing* · since 0.5.14
 - **[Sleep Timer and Spectrum plugins](marketplace.md#install-and-enable-a-plugin).** Come from the community: a sleep timer that fades out then pauses, beside MixMusic's own, and a radial spectrum of what plays on Now playing. *Marketplace* · since 0.1.0
 
 ## Phones, tablets and TVs

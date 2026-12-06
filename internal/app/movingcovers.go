@@ -7,7 +7,9 @@ package app
 // Options: until then there is none, and only the GIF covers move. A clip
 // is one rendition of those its source gives, fetched whole into a store
 // of its own beside the covers' (package clips), which keeps each album's
-// match, a miss too, and which the stream scheme serves to the page.
+// match, a miss too, and which the stream scheme serves to the page. A
+// song's own clip, which plugins give, comes first, in the same store
+// (songclips.go).
 
 import (
 	"context"
@@ -22,7 +24,6 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/clips"
 	"github.com/fzn0x/mixmusic/internal/media"
-	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 const (
@@ -78,23 +79,29 @@ type CoverClipOptions struct {
 	Failed string
 }
 
-// HasClips reports whether a source of clips is set: until one is, no
-// album's cover moves, and the settings don't offer their store.
-func (p *Player) HasClips() bool { return p.a.opts.Clips != nil }
+// HasClips reports whether a source of clips is set, of albums' or of
+// songs' (songclips.go): until one is, no clip moves, and the settings
+// don't offer their store.
+func (p *Player) HasClips() bool { return p.a.opts.Clips != nil || len(p.a.songClipSources()) > 0 }
 
-// MovingCover returns the clip of the moving cover of t's album: the one
-// kept, else the one its source gives, fetched whole and kept, unless
-// data saver is on, the connection is metered or the network is gone, as
-// only kept clips play then. ErrNoClip tells there is none.
+// MovingCover returns the clip of the moving cover of t: its song's own,
+// which a plugin gives (songclips.go), else its album's, the one kept,
+// else the one its source gives, fetched whole and kept, unless data
+// saver is on, the connection is metered or the network is gone, as only
+// kept clips play then. ErrNoClip tells there is none.
 func (p *Player) MovingCover(ctx context.Context, t media.Track, o CoverClipOptions) (VideoSource, error) {
 	a := p.a
+	if clip, err := a.songClip(ctx, t, o); err == nil {
+		return clip, nil
+	}
 	key := clipKey(t)
 	if key == "" || a.opts.Clips == nil {
 		return VideoSource{}, ErrNoClip
 	}
 	var tried []string
 	if o.Failed != "" {
-		if m, ok := a.clips.Match(key); ok && !m.Miss() {
+		// The clip that failed may have been the song's.
+		if m, ok := a.clips.Match(key); ok && !m.Miss() && coverClip(m).Src == o.Failed {
 			tried = append(tried, m.Source)
 			a.clips.Forget(key)
 		}
@@ -106,7 +113,7 @@ func (p *Player) MovingCover(ctx context.Context, t media.Track, o CoverClipOpti
 		a.clips.Played(key)
 		return coverClip(m), nil
 	}
-	if a.settings.Get().Quality == settings.QualitySaver || a.metered.Load() || a.online != nil && a.online.Offline() {
+	if a.keptClipsOnly() {
 		return VideoSource{}, ErrNoClip
 	}
 	rs, err := a.opts.Clips.Clips(ctx, clipQuery(t))
@@ -131,12 +138,13 @@ func (p *Player) MovingCover(ctx context.Context, t media.Track, o CoverClipOpti
 	return coverClip(m), nil
 }
 
-// ForgetMovingCover forgets what was found of the clip of t's album, for
-// Find the moving cover again: it is looked for anew.
+// ForgetMovingCover forgets what was found of the clips of t's song and
+// album, for Find the moving cover again: they are looked for anew.
 func (p *Player) ForgetMovingCover(t media.Track) {
 	if key := clipKey(t); key != "" {
 		p.a.clips.Forget(key)
 	}
+	p.a.forgetSongClips(t)
 }
 
 // fetchClip fetches the rendition r of the clip of the album of key,

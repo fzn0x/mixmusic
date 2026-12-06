@@ -42,6 +42,9 @@ type VideoSource struct {
 	// Loop is set on the clip of a moving cover, which the page fetches
 	// whole and loops, following no clock (movingcovers.go).
 	Loop bool `json:"loop,omitempty"`
+	// Song is set on the clip of a song, which a plugin gives (#635), in
+	// place of its album's.
+	Song bool `json:"-"`
 }
 
 // errNotMusicVideo is returned for the picture of a track that is no music

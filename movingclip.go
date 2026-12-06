@@ -13,10 +13,14 @@ package main
 // failure: a clip that didn't play is tried once more, of another
 // rendition, then the track keeps its cover until MixMusic starts again.
 // While the desktop asks for less motion, a button plays it.
+//
+// A song's own clip, as Spotify's Canvas, which a plugin gives (#635),
+// loops so too, before its album's (internal/app/songclips.go).
 
 import (
 	"context"
 	"log"
+	"strings"
 
 	"github.com/egoist/mygo/ui"
 
@@ -32,25 +36,33 @@ import (
 type movingClips struct {
 	failed         map[string]string
 	broken, played map[string]bool
+	// sources names the sources of clips the frame before asked
+	// (followClipSources).
+	sources string
 }
 
 // clipKey is the key of what fetch got of the clip of track id.
 func clipKey(id string) string { return "clip:" + id }
 
-// clipSleeve builds the sleeve of t, size wide, as the clip of its album
-// that loops, and reports whether it did: not while the clip is looked
-// for, nor before a frame told the window's pixels, nor for an album
-// of none.
+// clipSleeve builds the sleeve of t, size wide, as the clip of its song or
+// its album that loops, and reports whether it did: not while the clip is
+// looked for, nor before a frame told the window's pixels, nor for a
+// track of none.
 func (s *shell) clipSleeve(c *ui.Context, t media.Track, size float32) bool {
 	m := &s.moving.clips
 	if !s.set.MovingCovers || !s.svc.Player.HasClips() || m.broken[t.ID] || s.pixelScale <= 0 || s.videoProblem() != "" || s.svc.System.MiniPlayerOpen() {
 		return false
 	}
+	s.followClipSources()
 	res := s.clipSource(t)
 	if !res.done || res.err != nil {
 		return false
 	}
 	src := &res.value
+	label := locales.MovingClipAlbum(t.Title)
+	if src.Song {
+		label = locales.MovingClipSong(t.Title)
+	}
 	k := &s.lk
 	v := &s.video
 	asked := !c.Preferences().ReduceMotion || m.played[t.ID]
@@ -79,7 +91,7 @@ func (s *shell) clipSleeve(c *ui.Context, t media.Track, size float32) bool {
 		if shown {
 			target = 1
 		}
-		web := ui.WebView(c.Key("clip "+src.Src), v.view).Absolute().Left(0).Top(0).Size(size, size).Label(locales.MovingClipAlbum(t.Title))
+		web := ui.WebView(c.Key("clip "+src.Src), v.view).Absolute().Left(0).Top(0).Size(size, size).Label(label)
 		// Until its first frame, the page shows nothing over the cover.
 		web.Opacity(web.Animate("fade", target, videoFade))
 		ui.Box(c.Key("sleeve-clip-over")).Absolute().Left(0).Top(0).Size(size, size).ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
@@ -93,10 +105,27 @@ func (s *shell) clipSleeve(c *ui.Context, t media.Track, size float32) bool {
 	return true
 }
 
-// clipSource returns the clip of the album of t, looked for once, for the
-// largest sleeve, so that a window resized keeps it; one that didn't play
-// is left out. It follows the player, as the picture does: a refresh of
-// the page doesn't ask for it again.
+// followClipSources has the clips of the tracks looked for again once the
+// sources asked change, as when a plugin that gives songs' clips starts,
+// or stops being asked: what shows stays until the answer.
+func (s *shell) followClipSources() {
+	m := &s.moving.clips
+	sources := s.svc.Player.ClipSources()
+	if sources == m.sources {
+		return
+	}
+	m.sources = sources
+	for key := range s.loads {
+		if strings.HasPrefix(key, "clip:") {
+			s.refetch(key)
+		}
+	}
+}
+
+// clipSource returns the clip of the song or the album of t, looked for
+// once, for the largest sleeve, so that a window resized keeps it; one
+// that didn't play is left out. It follows the player, as the picture
+// does: a refresh of the page doesn't ask for it again.
 func (s *shell) clipSource(t media.Track) *loaded[app.VideoSource] {
 	key := clipKey(t.ID)
 	o := app.CoverClipOptions{Px: s.artPixels(videoFrame), Failed: s.moving.clips.failed[t.ID]}

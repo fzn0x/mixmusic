@@ -1,0 +1,44 @@
+package main
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+func init() { addSettings(movingRows, 20, (*shell).songClipsRow) }
+
+// songClipsRow lets the plugins that give songs' own clips, as Spotify's
+// Canvas, loop them in place of the cover, in Settings › Playback ›
+// Moving covers (#635). It names those plugins and what they're given, or
+// why MixMusic stopped asking one, and shows only while a plugin gives
+// clips; greyed while moving covers don't show.
+func (s *shell) songClipsRow(c *ui.Context) {
+	sources := s.plugins.ClipSources()
+	if len(sources) == 0 {
+		return
+	}
+	// The plugins in order of their names: they start in no order.
+	var names []string
+	for _, src := range sources {
+		if !slices.Contains(names, src.Name) {
+			names = append(names, src.Name)
+		}
+	}
+	slices.Sort(names)
+	desc := locales.SongClipsDesc(strings.Join(names, ", "))
+	for _, src := range sources {
+		if f := src.Failed(); f != "" {
+			desc = locales.SongClipsFailed(desc, src.Name, f)
+			break
+		}
+	}
+	s.row(c, locales.SongClipsShow(), desc, func() {
+		if s.switchOf(c.Key("song-clips"), &s.set.SongClips).Label(locales.SongClipsShow()).Disabled(!s.set.MovingCovers).Changed() {
+			s.save()
+		}
+	}, "canvas clips video loop animated")
+}

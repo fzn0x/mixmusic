@@ -75,6 +75,7 @@
   "hideExplicit": false,
   "musicVideos": false,
   "movingCovers": false,
+  "songClips": true,
   "sleepTimer": {
     "fade": 30,
     "finish": false,

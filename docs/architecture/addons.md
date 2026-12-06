@@ -8,6 +8,14 @@
   them apart by what they hold; `internal/app/colorfile.go` follows the
   file the settings name with MyGo's file watch, and keeps the colours it
   read last while the file is half written.
+- **Songs' clips from plugins** (#635): the sources of songs' clips
+  plugins add (`internal/plugins/clips.go`) are the app's `SongClips`,
+  which `plugins.New` hands it (`internal/app/songclips.go`): the app asks
+  a plugin's `clip` function on its loop, awaits the promise it returns,
+  30 seconds at most, checks the answer, an https address or a file of the
+  plugin's folder, and keeps the clip in the store of moving covers; a
+  source that fails three times in a row isn't asked again until its
+  plugin starts again.
 - **`internal/plugins`** runs the plugins the user enabled, each in a
   JavaScript runtime of its own, [sobek](https://github.com/grafana/sobek)
   (a fork of goja with ES modules), on a goroutine of its own: their

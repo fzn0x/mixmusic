@@ -131,6 +131,7 @@
   "hideExplicit": true,
   "musicVideos": true,
   "movingCovers": true,
+  "songClips": false,
   "sleepTimer": {
     "fade": 60,
     "finish": true,

@@ -244,6 +244,9 @@ type App struct {
 	artStore     *artwork.Store
 	clips        *clips.Store // the clips of moving covers (movingcovers.go)
 	colors       *memo[string]
+	// songClips gives the clips of songs, beside the clips of moving
+	// covers: the plugins' (songclips.go).
+	songClips atomic.Pointer[SongClips]
 	// colorFile follows the colour file the settings name.
 	colorFile colorFile
 	// episodeDetails keeps the details of the episodes the player showed.

@@ -23,7 +23,10 @@ var lyricsSourceNames = []string{
 func lyricsSourcesShell(t *testing.T) (*shell, *ui.Tester) {
 	t.Helper()
 	s := newTestShell(t)
-	tt := testerOf(t, s, 1280, 1400)
+	// Tall, so that Lyrics sources' rows, their drags and their reset show
+	// at once on every system: Linux's fonts lay Settings › Playback out
+	// taller, and the rows fell below a window of 1400.
+	tt := testerOf(t, s, 1280, 3000)
 	show(s, tt, "/settings/playback")
 	if !reveal(tt, "Better Lyrics, on") || !reveal(tt, "YouTube video & comments, on") {
 		t.Fatalf("Settings › Playback lists no sources of lyrics: %q", tt.Texts())

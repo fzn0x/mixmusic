@@ -10,7 +10,8 @@
 // eight short and stop windows, of sine or KBD shape. It skips data
 // stream and fill elements, the SBR and PS data of HE-AAC among them, so
 // that a stream which signals SBR only in its fill elements decodes as
-// its AAC-LC core, at the core's rate. The other object types, among them
+// its AAC-LC core, at the core's rate, which Decoder.SBR tells of. The
+// other object types, among them
 // the explicit HE-AAC ones (5 and 29), Main's prediction and LTP, and
 // streams of more than two channels, are errors.ErrUnsupported. ParseADTS
 // reads the headers of ADTS frames, as the packed audio of YouTube's live

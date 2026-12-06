@@ -607,6 +607,9 @@ type Player struct {
 	sleep sleepState
 	// mood is how the engine plays State.Mood (mood.go).
 	mood audio.Mood
+	// queueTold is what the stream that queues the next entries was last
+	// told of them (queuer.go).
+	queueTold queueTold
 }
 
 // New returns a player of the queue saved, which plays through stream and
@@ -805,8 +808,10 @@ func (p *Player) run() {
 			p.saveAsked = false
 			fn()
 			// The next track follows the current one as the state now lets
-			// it (follow.go).
+			// it (follow.go), and a stream that queues the next ones has them
+			// as they are now (queuer.go).
 			p.arm()
+			p.tellQueue()
 			if !p.saveAsked && slices.Contains(p.events, QueueChange) {
 				// An edit of the queue is kept, also while nothing plays to
 				// report it.

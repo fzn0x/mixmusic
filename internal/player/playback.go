@@ -1231,6 +1231,9 @@ func (p *Player) Ended() { p.do(p.onEnded) }
 // (#456). That try failed then, unless it resumed near the end the track
 // had before it broke: the try's own length can be the cut file's.
 func (p *Player) onEnded() {
+	// A stream that queues may have gone on by itself to the next entry: it
+	// hears where the player goes (queuer.go).
+	p.retellQueue()
 	if p.retry.n > 0 && p.loaded && p.playsOffline() && !p.endsNear(p.retry.from) {
 		p.retryStream(p.retry.why)
 		return

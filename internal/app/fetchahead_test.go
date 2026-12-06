@@ -3,12 +3,14 @@ package app
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -131,5 +133,38 @@ func TestFetchAheadAsked(t *testing.T) {
 	set(func(st *settings.Settings) { st.CacheSizeMB = 0 })
 	if n := s.Ahead(); n != 1 {
 		t.Errorf("%d ahead with the cache off", n)
+	}
+}
+
+// TestFetchAheadFailsOnce tries a track whose fetch fails once while it's
+// wanted: it loads at its turn, and the fetches stop.
+func TestFetchAheadFailsOnce(t *testing.T) {
+	a := aheadApp(t, 3000, "", nil)
+	var asked atomic.Int32
+	found := a.resolver.Run
+	a.resolver.Run = func(ctx context.Context, args ...string) ([]byte, error) {
+		if strings.Contains(args[len(args)-1], "aheadfailed") {
+			asked.Add(1)
+			return nil, errors.New("ERROR: [youtube] aheadfailed: Video unavailable")
+		}
+		return found(ctx, args...)
+	}
+	a.fetchAhead([]media.Track{ytTrack("aheadfailed"), ytTrack("aheadgooood")})
+	eventually(t, "the fetches ended", func() bool {
+		f := &a.keptOffline.ahead
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		return !f.running
+	})
+	if !a.cache.Has("aheadgooood") || a.cache.Has("aheadfailed") {
+		t.Error("the track after the one that failed wasn't fetched")
+	}
+	n := asked.Load()
+	if n == 0 {
+		t.Fatal("the track that fails was never asked for")
+	}
+	time.Sleep(50 * time.Millisecond)
+	if asked.Load() != n {
+		t.Error("the track that failed was tried again")
 	}
 }

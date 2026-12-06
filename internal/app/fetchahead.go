@@ -46,9 +46,10 @@ type aheadFetches struct {
 	want    []media.Track
 	current string
 	cancel  context.CancelFunc
-	// failed are the tracks whose fetch failed, by ID, while they're
-	// wanted: they load at their turn.
-	failed  map[string]bool
+	// tried are the tracks whose fetch ended, by ID, while they're wanted:
+	// they aren't fetched again ahead, and one that failed loads at its
+	// turn.
+	tried   map[string]bool
 	running bool
 }
 
@@ -81,9 +82,9 @@ func (a *App) fetchAhead(tracks []media.Track) {
 	wanted := func(id string) bool {
 		return slices.ContainsFunc(tracks, func(t media.Track) bool { return t.ID == id })
 	}
-	for id := range f.failed {
+	for id := range f.tried {
 		if !wanted(id) {
-			delete(f.failed, id)
+			delete(f.tried, id)
 		}
 	}
 	if f.current != "" && !wanted(f.current) {
@@ -118,33 +119,34 @@ func (a *App) fetchInTurn() {
 		f.mu.Unlock()
 		last = time.Now()
 		err := a.fetchOneAhead(ctx, t)
+		stopped := ctx.Err() != nil
 		cancel()
 		f.mu.Lock()
 		f.current, f.cancel = "", nil
-		if err != nil && ctx.Err() == nil {
-			if f.failed == nil {
-				f.failed = map[string]bool{}
+		if !stopped {
+			if f.tried == nil {
+				f.tried = map[string]bool{}
 			}
-			f.failed[t.ID] = true
-			if !errors.Is(err, errPassedOver) && !errors.Is(err, errNoRoom) {
-				log.Printf("mixmusic: fetching %s ahead: %v", t.ID, err)
-			}
+			f.tried[t.ID] = true
 		}
 		f.mu.Unlock()
+		if err != nil && !stopped && !errors.Is(err, errPassedOver) && !errors.Is(err, errNoRoom) {
+			log.Printf("mixmusic: fetching %s ahead: %v", t.ID, err)
+		}
 	}
 }
 
 // nextAhead returns the first track wanted that still waits to be fetched:
-// none failed, nor plays without the network already. It tells false,
+// none tried, nor one that plays without the network already. It tells false,
 // and the fetches stop, once there's none.
 func (a *App) nextAhead() (media.Track, bool) {
 	f := &a.keptOffline.ahead
 	for {
 		f.mu.Lock()
-		want, failed := slices.Clone(f.want), maps.Clone(f.failed)
+		want, tried := slices.Clone(f.want), maps.Clone(f.tried)
 		f.mu.Unlock()
 		for _, t := range want {
-			if !failed[t.ID] && !a.playsOffline(t) {
+			if !tried[t.ID] && !a.playsOffline(t) {
 				return t, true
 			}
 		}
@@ -213,6 +215,9 @@ func (a *App) fetchOneAhead(ctx context.Context, t media.Track) error {
 		return err
 	}
 	kept.Commit()
+	if !a.cache.Has(video) {
+		return errNoRoom // the cache moved, or filled, meanwhile
+	}
 	a.keepLyricsOf(t, video)
 	return nil
 }

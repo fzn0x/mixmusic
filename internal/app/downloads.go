@@ -50,8 +50,9 @@ func (a *App) defaultDownloads() string {
 	return filepath.Join(a.opts.DataDir, "downloads")
 }
 
-// quality is the quality downloads take: the settings'.
-func (a *App) quality() string { return string(a.settings.Get().Clean().Quality) }
+// quality is the quality downloads are asked in now: Download quality's,
+// or playback's while it follows playback (#550).
+func (a *App) quality() string { return string(a.settings.Get().Clean().DownloadsIn()) }
 
 // Snapshot returns what the downloads hold and do now: the windows read it
 // in each frame.

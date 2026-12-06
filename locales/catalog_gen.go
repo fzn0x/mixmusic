@@ -11070,6 +11070,60 @@ func (msgs Messages) DownloadAddedRowTitle() string {
 	return Catalog.Format(msgs.locale, "downloadAddedRowTitle", nil)
 }
 
+// DownloadQualityAbout says "The quality new downloads are fetched in. Each keeps the quality it was added with. Best takes YouTube Music Premium'…"
+// in the language the app shows.
+//
+// Under Download quality, in Settings › Playback › Downloads. Best and
+// Play audio as your account are the names of a choice beside it and of a
+// setting of Settings › Playback.
+func DownloadQualityAbout() string { return In(i18n.Locale()).DownloadQualityAbout() }
+
+// DownloadQualityAbout says "The quality new downloads are fetched in. Each keeps the quality it was added with. Best takes YouTube Music Premium'…"
+// in the language of msgs.
+//
+// Under Download quality, in Settings › Playback › Downloads. Best and
+// Play audio as your account are the names of a choice beside it and of a
+// setting of Settings › Playback.
+func (msgs Messages) DownloadQualityAbout() string {
+	return Catalog.Format(msgs.locale, "downloadQualityAbout", nil)
+}
+
+// DownloadQualityFollow says "follow playback"
+// in the language the app shows.
+//
+// The first choice of Download quality, beside best and data saver
+// (playbackQualityBest, playbackQualitySaver): downloads take the quality
+// playback streams in, Settings › Playback › Sound › Quality.
+// Lowercase, as those are.
+func DownloadQualityFollow() string { return In(i18n.Locale()).DownloadQualityFollow() }
+
+// DownloadQualityFollow says "follow playback"
+// in the language of msgs.
+//
+// The first choice of Download quality, beside best and data saver
+// (playbackQualityBest, playbackQualitySaver): downloads take the quality
+// playback streams in, Settings › Playback › Sound › Quality.
+// Lowercase, as those are.
+func (msgs Messages) DownloadQualityFollow() string {
+	return Catalog.Format(msgs.locale, "downloadQualityFollow", nil)
+}
+
+// DownloadQualityTitle says "Download quality"
+// in the language the app shows.
+//
+// Title of the row of Settings › Playback › Downloads that chooses the
+// quality new downloads are fetched in, and the label of its choice.
+func DownloadQualityTitle() string { return In(i18n.Locale()).DownloadQualityTitle() }
+
+// DownloadQualityTitle says "Download quality"
+// in the language of msgs.
+//
+// Title of the row of Settings › Playback › Downloads that chooses the
+// quality new downloads are fetched in, and the label of its choice.
+func (msgs Messages) DownloadQualityTitle() string {
+	return Catalog.Format(msgs.locale, "downloadQualityTitle", nil)
+}
+
 // DownloadSettingsChange says "change"
 // in the language the app shows.
 func DownloadSettingsChange() string { return In(i18n.Locale()).DownloadSettingsChange() }
@@ -16820,6 +16874,108 @@ func ExportFolderDialog() string { return In(i18n.Locale()).ExportFolderDialog()
 // The title of the dialog that chooses the folder tracks are exported to.
 func (msgs Messages) ExportFolderDialog() string {
 	return Catalog.Format(msgs.locale, "exportFolderDialog", nil)
+}
+
+// ExportLayoutAbout says "Where Export… puts each copy in the folder you choose. By artist and album names each copy by its number on its alb…"
+// in the language the app shows.
+//
+// Under Export layout, in Settings › Playback › Downloads. Export… is
+// the item of a track's menu that exports it; By artist and album and By
+// playlist are choices of the row's menu (exportLayoutAlbum,
+// exportLayoutPlaylist).
+func ExportLayoutAbout() string { return In(i18n.Locale()).ExportLayoutAbout() }
+
+// ExportLayoutAbout says "Where Export… puts each copy in the folder you choose. By artist and album names each copy by its number on its alb…"
+// in the language of msgs.
+//
+// Under Export layout, in Settings › Playback › Downloads. Export… is
+// the item of a track's menu that exports it; By artist and album and By
+// playlist are choices of the row's menu (exportLayoutAlbum,
+// exportLayoutPlaylist).
+func (msgs Messages) ExportLayoutAbout() string {
+	return Catalog.Format(msgs.locale, "exportLayoutAbout", nil)
+}
+
+// ExportLayoutAlbum says "By artist and album"
+// in the language the app shows.
+//
+// A choice of Export layout: each copy in a folder of its album, in a
+// folder of the album's artist, named by its number on the album, as "03 -
+// Title".
+func ExportLayoutAlbum() string { return In(i18n.Locale()).ExportLayoutAlbum() }
+
+// ExportLayoutAlbum says "By artist and album"
+// in the language of msgs.
+//
+// A choice of Export layout: each copy in a folder of its album, in a
+// folder of the album's artist, named by its number on the album, as "03 -
+// Title".
+func (msgs Messages) ExportLayoutAlbum() string {
+	return Catalog.Format(msgs.locale, "exportLayoutAlbum", nil)
+}
+
+// ExportLayoutArtist says "By artist"
+// in the language the app shows.
+//
+// A choice of Export layout: each copy in a folder of its first artist's
+// name.
+func ExportLayoutArtist() string { return In(i18n.Locale()).ExportLayoutArtist() }
+
+// ExportLayoutArtist says "By artist"
+// in the language of msgs.
+//
+// A choice of Export layout: each copy in a folder of its first artist's
+// name.
+func (msgs Messages) ExportLayoutArtist() string {
+	return Catalog.Format(msgs.locale, "exportLayoutArtist", nil)
+}
+
+// ExportLayoutOne says "One folder"
+// in the language the app shows.
+//
+// A choice of Export layout: every copy in the folder chosen, as before.
+func ExportLayoutOne() string { return In(i18n.Locale()).ExportLayoutOne() }
+
+// ExportLayoutOne says "One folder"
+// in the language of msgs.
+//
+// A choice of Export layout: every copy in the folder chosen, as before.
+func (msgs Messages) ExportLayoutOne() string {
+	return Catalog.Format(msgs.locale, "exportLayoutOne", nil)
+}
+
+// ExportLayoutPlaylist says "By playlist"
+// in the language the app shows.
+//
+// A choice of Export layout: the copies of an export started on a
+// playlist's or a mix's page in a folder of its name.
+func ExportLayoutPlaylist() string { return In(i18n.Locale()).ExportLayoutPlaylist() }
+
+// ExportLayoutPlaylist says "By playlist"
+// in the language of msgs.
+//
+// A choice of Export layout: the copies of an export started on a
+// playlist's or a mix's page in a folder of its name.
+func (msgs Messages) ExportLayoutPlaylist() string {
+	return Catalog.Format(msgs.locale, "exportLayoutPlaylist", nil)
+}
+
+// ExportLayoutTitle says "Export layout"
+// in the language the app shows.
+//
+// Title of the row of Settings › Playback › Downloads that chooses how
+// Export… lays its copies out in the folder chosen, and the label of its
+// menu.
+func ExportLayoutTitle() string { return In(i18n.Locale()).ExportLayoutTitle() }
+
+// ExportLayoutTitle says "Export layout"
+// in the language of msgs.
+//
+// Title of the row of Settings › Playback › Downloads that chooses how
+// Export… lays its copies out in the folder chosen, and the label of its
+// menu.
+func (msgs Messages) ExportLayoutTitle() string {
+	return Catalog.Format(msgs.locale, "exportLayoutTitle", nil)
 }
 
 // ExportMenu says "Export…"

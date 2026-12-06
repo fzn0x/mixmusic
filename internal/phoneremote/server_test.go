@@ -228,6 +228,10 @@ func TestRefusesOtherHostsAndSites(t *testing.T) {
 	if res, _ := call(t, addr, "GET", "/api/look", "", nil, func(r *http.Request) { r.Header.Set("Origin", "http://"+addr) }); res.StatusCode != 200 {
 		t.Errorf("the page's own origin: %d", res.StatusCode)
 	}
+	// A link another app opens opens the page.
+	if res, _ := call(t, addr, "GET", "/", "", nil, func(r *http.Request) { r.Header.Set("Sec-Fetch-Site", "cross-site") }); res.StatusCode != 200 {
+		t.Errorf("the page from a link elsewhere: %d", res.StatusCode)
+	}
 }
 
 func TestWritesAreSmallJSON(t *testing.T) {

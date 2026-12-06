@@ -192,16 +192,18 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unknown host", http.StatusMisdirectedRequest)
 		return
 	}
+	// The page's own files open from anywhere, as from a link a chat app
+	// opens; no other page frames them. Its calls come from it alone.
+	if !strings.HasPrefix(r.URL.Path, "/api/") {
+		s.serveFile(w, r)
+		return
+	}
 	if o := r.Header.Get("Origin"); o != "" && !strings.EqualFold(o, "http://"+s.cfg.Addr) {
 		http.Error(w, "another site", http.StatusForbidden)
 		return
 	}
 	if site := r.Header.Get("Sec-Fetch-Site"); site != "" && site != "same-origin" && site != "none" {
 		http.Error(w, "another site", http.StatusForbidden)
-		return
-	}
-	if !strings.HasPrefix(r.URL.Path, "/api/") {
-		s.serveFile(w, r)
 		return
 	}
 	h.Set("Cache-Control", "no-store")

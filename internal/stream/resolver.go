@@ -234,6 +234,11 @@ type Resolver struct {
 	asAccount        bool
 	refusedAsAccount map[string]time.Time
 	markedSession    string
+	// whenAsked is set while the user asks for streams as their account
+	// only once YouTube asks to sign in, and onceAsAccount holds the
+	// videos they asked to play as it once (whenasked.go).
+	whenAsked     bool
+	onceAsAccount map[string]bool
 	// noLogin tells the log once of a session yt-dlp can't ask as.
 	noLogin sync.Once
 	calls   map[string]*resolution
@@ -471,14 +476,18 @@ func (r *Resolver) Forget(videoID string) {
 }
 
 // resolve finds the stream of a video as the user's account first, while
-// they ask for that (accountStream), else the signed-out ways
-// (signedOutWays), and as the account once more after YouTube's sign-in
-// wall, for a video whose stream found so it refused (againAsAccount). A
-// stream the signed-out ways find only because a refusal mark sent the
-// video past the account is told so (pastMark). A failure tells how
-// asking as the account went (asAccountFailure).
+// they ask for that for every track, or for the video once
+// (accountStream), else the signed-out ways (signedOutWays), and as the
+// account after YouTube asked to sign in (againAsAccount): once more, for
+// a video whose stream found so it refused, or while they ask for that
+// only then. A stream the signed-out ways find only because a refusal
+// mark sent the video past the account is told so (pastMark). A failure
+// tells how asking as the account went (asAccountFailure), and, when the
+// account was refused too, keeps it from asking again for a while
+// (markAsked).
 func (r *Resolver) resolve(ctx context.Context, videoID string, quality Quality) (Stream, error) {
-	s, first := r.accountStream(ctx, videoID, quality, false)
+	once := r.takeOnce(videoID)
+	s, first := r.accountStream(ctx, videoID, quality, asking{once: once})
 	if first.took() {
 		return s, nil
 	}
@@ -487,11 +496,12 @@ func (r *Resolver) resolve(ctx context.Context, videoID string, quality Quality)
 		s.pastMark = first.skip == accountMarked
 		return s, nil
 	}
-	s, again := r.againAsAccount(ctx, videoID, quality, err)
+	s, again := r.againAsAccount(ctx, videoID, quality, err, once)
 	if again.took() {
 		return s, nil
 	}
-	return Stream{}, r.asAccountFailure(err, first, again)
+	r.markAsked(videoID, err, first, again)
+	return Stream{}, r.asAccountFailure(videoID, quality, err, first, again)
 }
 
 // signedOutWays finds the stream of a video through the direct route, when

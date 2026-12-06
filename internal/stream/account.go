@@ -98,17 +98,21 @@ func (r *Resolver) ForgetRefusals() {
 // a session to ask as. It tells how the try went: why it didn't ask, or
 // why it found no stream the engine plays, when it didn't take one: the
 // stream is found signed out then, as without the switch, so a track
-// never fails for it. again asks once more, after the signed-out ways
-// (againAsAccount). The log tells how it went, never the session nor the
-// stream's URL.
-func (r *Resolver) accountStream(ctx context.Context, videoID string, quality Quality, again bool) (Stream, accountTry) {
-	cookies, skip := r.accountSession(videoID, quality, again)
+// never fails for it. ask.again asks after the signed-out ways
+// (againAsAccount): once more, of Every track, or as YouTube asked to
+// sign in, of Only when YouTube asks to sign in. The log tells how it
+// went, never the session nor the stream's URL.
+func (r *Resolver) accountStream(ctx context.Context, videoID string, quality Quality, ask asking) (Stream, accountTry) {
+	cookies, skip := r.accountSession(videoID, quality, ask)
 	if cookies == nil {
 		return Stream{}, accountTry{skip: skip}
 	}
 	more, then := "", "it's found signed out"
-	if again {
+	switch {
+	case ask.again && r.everyTrack():
 		more, then = " once more", "nor is it signed out, where YouTube plays it only to some signed-in viewers"
+	case ask.again:
+		more, then = " as YouTube asked to sign in", "nor is it signed out, where YouTube asks to sign in"
 	}
 	start := time.Now()
 	actx, cancel := context.WithTimeout(ctx, accountTimeout)
@@ -135,18 +139,26 @@ func (r *Resolver) accountStream(ctx context.Context, videoID string, quality Qu
 	return s, accountTry{}
 }
 
-// againAsAccount has yt-dlp find the stream of a video as the account once
-// more, after err, why the signed-out ways found none, which is YouTube's
-// sign-in wall (signInWall), when YouTube refused the stream of the video
-// found as the account less than refusalMark ago: the account may pass
-// the wall with a stream that plays, as after a move to another network.
-// It asks once a resolve, so a track whose stream YouTube refuses again
-// fails rather than asks on.
-func (r *Resolver) againAsAccount(ctx context.Context, videoID string, quality Quality, err error) (Stream, accountTry) {
-	if ctx.Err() != nil || !signInWall(err) {
+// againAsAccount has yt-dlp find the stream of a video as the account
+// after err, why the signed-out ways found none. Of Every track, once
+// more, when err is YouTube's sign-in wall (signInWall) and YouTube
+// refused the stream of the video found as the account less than
+// refusalMark ago: the account may pass the wall with a stream that
+// plays, as after a move to another network. Of Only when YouTube asks
+// to sign in, when err is YouTube asking to sign in (asksToSignIn), its
+// check of bots too, unless the account was refused the video less than
+// refusalMark ago (#644). It asks once a resolve, and not after a run
+// as the account before the signed-out ways, so a track whose stream
+// YouTube refuses again fails rather than asks on.
+func (r *Resolver) againAsAccount(ctx context.Context, videoID string, quality Quality, err error, once bool) (Stream, accountTry) {
+	wall := signInWall(err)
+	if !r.everyTrack() {
+		wall = asksToSignIn(err)
+	}
+	if ctx.Err() != nil || !wall {
 		return Stream{}, accountTry{skip: accountOnce}
 	}
-	return r.accountStream(ctx, videoID, quality, true)
+	return r.accountStream(ctx, videoID, quality, asking{again: true, once: once})
 }
 
 // signInWalls are parts of yt-dlp's errors, as plainErrors has them, of a
@@ -174,18 +186,25 @@ func signInWall(err error) bool {
 
 // accountSession returns the session to ask for the stream of a video as,
 // or nil to ask signed out, with why (one of the Account constants,
-// accountMarked or accountOnce): while the user asks for it (SetAsAccount)
-// and session gives one, of the best quality, which alone gains from
-// Premium, with a JavaScript runtime, unless YouTube refused the stream
-// of the video found as the account less than refusalMark ago, as the
-// same session. again asks for such a video alone: once more, after the
-// signed-out ways (againAsAccount).
-func (r *Resolver) accountSession(videoID string, quality Quality, again bool) ([]*http.Cookie, string) {
+// accountMarked, accountOnce or accountLater): while the user asks for it
+// (SetAsAccount, SetAsAccountWhenAsked, AsAccountOnce) and session gives
+// one, of the best quality, which alone gains from Premium, with a
+// JavaScript runtime, unless YouTube refused the stream of the video
+// found as the account less than refusalMark ago, as the same session.
+// Every track and a video asked for once (ask.once) ask first, before
+// the signed-out ways; ask.again asks after those (againAsAccount): of
+// Every track only for a video YouTube refused so, once more, and of Only
+// when YouTube asks to sign in only for one it didn't.
+func (r *Resolver) accountSession(videoID string, quality Quality, ask asking) ([]*http.Cookie, string) {
 	r.mu.Lock()
-	on := r.asAccount
+	every, asked := r.asAccount, r.whenAsked
 	r.mu.Unlock()
-	if !on {
+	first := every || ask.once
+	switch {
+	case !first && !asked:
 		return nil, AccountOff
+	case !first && !ask.again:
+		return nil, accountLater
 	}
 	cookies, skip := r.session()
 	r.mu.Lock()
@@ -200,9 +219,11 @@ func (r *Resolver) accountSession(videoID string, quality Quality, again bool) (
 	// which takes a runtime, as the 5.1 audio does.
 	case !r.findsSurround():
 		return nil, AccountNoTools
-	case refused && !again:
+	// Every track asks once more after the wall for a video it was
+	// refused (#578); the others don't ask again for refusalMark (#644).
+	case refused && (!ask.again || !every):
 		return nil, accountMarked
-	case !refused && again:
+	case !refused && ask.again && first:
 		return nil, accountOnce
 	}
 	return cookies, ""
@@ -365,13 +386,22 @@ func writeSession(cookies []*http.Cookie, now time.Time) (string, error) {
 }
 
 // refused remembers that YouTube refused the stream of a video found as
-// the account, when res, which the resolver drops, holds one: it is found
-// signed out for refusalMark from then on. It runs under the resolver's
+// the account, when res, which the resolver drops, holds one, while it
+// asks as the account for every track: it is found signed out for
+// refusalMark from then on. Of the other ways, it is the stream of a
+// video the signed-out ways can't find, whose next play asks for one
+// again, or offers to (OffersAccount). It runs under the resolver's
 // mutex.
 func (r *Resolver) refused(videoID string, res *resolution) {
-	if res.err != nil || !res.stream.AsAccount {
+	if res.err != nil || !res.stream.AsAccount || !r.asAccount {
 		return
 	}
+	r.mark(videoID)
+}
+
+// mark remembers that YouTube refused the video as the account now. It
+// runs under the resolver's mutex.
+func (r *Resolver) mark(videoID string) {
 	if r.refusedAsAccount == nil || len(r.refusedAsAccount) >= maxRefusedAsAccount {
 		r.refusedAsAccount = map[string]time.Time{}
 	}

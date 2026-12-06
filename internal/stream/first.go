@@ -134,8 +134,12 @@ func (r *Resolver) signedOutFirst(ctx context.Context, videoID string, quality Q
 }
 
 // asksAsAccount reports whether Resolve would ask for the stream of a video
-// as the user's account first (accountSession).
+// as the user's account first (accountSession): for every track, or for
+// the video once (AsAccountOnce).
 func (r *Resolver) asksAsAccount(videoID string, quality Quality) bool {
-	cookies, _ := r.accountSession(videoID, quality, false)
+	r.mu.Lock()
+	once := r.onceAsAccount[videoID]
+	r.mu.Unlock()
+	cookies, _ := r.accountSession(videoID, quality, asking{once: once})
 	return cookies != nil
 }

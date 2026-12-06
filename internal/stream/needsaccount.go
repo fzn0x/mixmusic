@@ -51,6 +51,9 @@ const (
 	// has no refusal mark, so the account was asked first, or those met
 	// no sign-in wall.
 	accountOnce = "once"
+	// accountLater: not first, as the user asks as the account only once
+	// YouTube asks to sign in, after the signed-out ways (#644).
+	accountLater = "later"
 )
 
 // ErrNeedsAccount is the kind of the failure of a track YouTube plays only
@@ -83,6 +86,7 @@ var notAsked = map[string]string{
 	AccountSaver:     "Quality is data saver",
 	AccountNoTools:   "yt-dlp or a JavaScript runtime is missing",
 	accountMarked:    fmt.Sprintf("YouTube refused the audio found as your account less than %d minutes ago", int(refusalMark.Minutes())),
+	accountLater:     "Play audio as your account asks only when YouTube asks to sign in",
 }
 
 // said tells how a try that took no stream went, for the details: why the
@@ -127,6 +131,9 @@ type accountFailure struct {
 	// route names the signed-out way whose error err is, when it tells no
 	// steps of its own.
 	route string
+	// offer is set when the account may be asked for the video once, as
+	// the user asks (OffersAccount).
+	offer bool
 }
 
 func (e *accountFailure) Error() string {
@@ -149,10 +156,13 @@ func (e *accountFailure) Unwrap() []error {
 }
 
 // Steps tells how asking as the account went first, then the signed-out
-// ways, then the run once more as the account, when there was one.
+// ways, then the run once more as the account, when there was one. While
+// the account is asked only once YouTube asks to sign in, how that went
+// comes after the signed-out ways alone.
 func (e *accountFailure) Steps() iter.Seq2[string, error] {
 	return func(yield func(string, error) bool) {
-		if !yield("as your account", e.first.said()) {
+		later := e.first.skip == accountLater
+		if !later && !yield("as your account", e.first.said()) {
 			return
 		}
 		var st interface {
@@ -167,7 +177,10 @@ func (e *accountFailure) Steps() iter.Seq2[string, error] {
 		} else if !yield(e.route, trimmed(trimmed(e.err, "stream: "), "yt-dlp: ")) {
 			return
 		}
-		if e.again.skip == "" {
+		switch {
+		case later && e.again.skip != accountOnce:
+			yield("as your account", e.again.said())
+		case e.again.skip == "":
 			yield("as your account, tried again", e.again.said())
 		}
 	}
@@ -185,15 +198,36 @@ func Account(err error) string {
 	return ""
 }
 
+// OffersAccount reports whether err, of finding a stream, is of a track
+// the user's account may be asked for once, as they ask (AsAccountOnce):
+// one YouTube asks to sign in to play, while Play audio as your account
+// is off, signed in, with what asking as the account takes, and the
+// account not refused it a while ago (#644). The toast of the track
+// offers Play as your account then.
+func OffersAccount(err error) bool {
+	var f *accountFailure
+	return errors.As(err, &f) && f.offer
+}
+
 // asAccountFailure is err, why the signed-out ways found no stream of a
 // video, told with how asking as the account went: first, and once more
-// (again). While the switch is off, only a sign-in wall's is.
-func (r *Resolver) asAccountFailure(err error, first, again accountTry) error {
+// (again), or only once YouTube asked to sign in. While the switch is
+// off, only a sign-in wall's is, and that of a track the account may be
+// asked for once (OffersAccount); while it asks only once YouTube asks
+// to sign in, only those.
+func (r *Resolver) asAccountFailure(videoID string, quality Quality, err error, first, again accountTry) error {
 	wall := signInWall(err)
-	if first.skip == AccountOff && !wall {
+	off := first.skip == AccountOff
+	offer, marked := false, false
+	if off && asksToSignIn(err) {
+		_, why := r.accountSession(videoID, quality, asking{once: true})
+		offer, marked = why == "", why == accountMarked
+	}
+	switch {
+	case off && !wall && !offer, first.skip == accountLater && !asksToSignIn(err):
 		return err
 	}
-	f := &accountFailure{err: err, first: first, again: again, route: "yt-dlp"}
+	f := &accountFailure{err: err, first: first, again: again, route: "yt-dlp", offer: offer}
 	if r.Direct != nil {
 		// Without yt-dlp, the player API's plain words.
 		f.route = "YouTube's player API"
@@ -202,10 +236,14 @@ func (r *Resolver) asAccountFailure(err error, first, again accountTry) error {
 		return f
 	}
 	switch {
-	case first.skip == "" || again.skip == "" || first.skip == accountMarked:
+	case first.skip == "" || again.skip == "" || first.skip == accountMarked || again.skip == accountMarked || marked:
 		f.way = AccountRefused
-	case first.skip == AccountOff && r.signedOut():
+	case off && r.signedOut():
 		f.way = AccountSignIn
+	case first.skip == accountLater && again.skip == accountOnce:
+		// Time ran out before the account was asked: the wall's words alone.
+	case first.skip == accountLater:
+		f.way = again.skip
 	default:
 		f.way = first.skip
 	}

@@ -3,6 +3,7 @@ package settings
 import (
 	"math"
 	"runtime"
+	"slices"
 
 	"github.com/fzn0x/mixmusic/internal/volume"
 )
@@ -62,6 +63,14 @@ type Playback struct {
 	// crossfade, while Crossfade is on: Keep albums gapless (#601). It is
 	// on at first, as in the settings of earlier versions.
 	GaplessAlbums bool `json:"gaplessAlbums"`
+	// Automix blends each song into the next on the beat, at the tempo of
+	// the one ending where it can (#551): Crossfade's seconds are then the
+	// fade of those it can't blend so, AutomixFade at 0. It is off at
+	// first.
+	Automix bool `json:"automix"`
+	// AutomixBars is Automix's longest blend, in bars: one of
+	// AutomixBarChoices, 8 at first.
+	AutomixBars int `json:"automixBars"`
 	// Normalize runs Volume levelling, a compressor that squeezes loud and
 	// quiet moments closer together as they play.
 	Normalize bool `json:"normalize"`
@@ -129,6 +138,7 @@ func defaultPlayback() Playback {
 	p.SpotifyPlayback = defaultSpotifyPlayback(runtime.GOOS)
 	p.Quality = QualityBest
 	p.GaplessAlbums = true
+	p.AutomixBars = 8
 	p.Loudness = true
 	p.Autoplay = true
 	p.SongSpeed = 1
@@ -165,6 +175,9 @@ func (p Playback) clean(d Playback) Playback {
 		p.Quality = QualityBest
 	}
 	p.Crossfade = min(max(p.Crossfade, 0), 12)
+	if !slices.Contains(AutomixBarChoices, p.AutomixBars) {
+		p.AutomixBars = d.AutomixBars
+	}
 	p.OutputDevice = p.OutputDevice.clean()
 	p.SongSpeed = CleanSpeed(p.SongSpeed)
 	p.PodcastSpeed = CleanSpeed(p.PodcastSpeed)
@@ -174,6 +187,23 @@ func (p Playback) clean(d Playback) Playback {
 	p.VolumeCurve = cleanVolumeCurve(p.VolumeCurve, d.VolumeCurve)
 	p.Equalizer = p.Equalizer.clean()
 	return p
+}
+
+// AutomixBarChoices are the longest blends Automix offers, in bars.
+var AutomixBarChoices = []int{4, 8, 16, 32}
+
+// AutomixFade is the fade of the songs Automix can't blend on the beat,
+// while Crossfade is at 0.
+const AutomixFade = 6
+
+// FadeSeconds returns how long a crossfade lasts, in seconds, as heard:
+// Crossfade's, or AutomixFade while Automix is on and Crossfade at 0. At
+// 0, tracks don't crossfade.
+func (p Playback) FadeSeconds() int {
+	if p.Crossfade == 0 && p.Automix {
+		return AutomixFade
+	}
+	return p.Crossfade
 }
 
 // The speeds MixMusic's own player plays at: from half a track's own speed

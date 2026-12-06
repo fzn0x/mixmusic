@@ -86,7 +86,7 @@ func (s *shell) openCopies(t media.Track) {
 // one its bit depth and sample rate, else its bitrate, as "FLAC · 24-bit
 // · 96 kHz" or "MP3 · 320 kbit/s · 44.1 kHz".
 func copyFormat(cp localfiles.Copy) string {
-	parts := []string{codecLabel(cp.Codec)}
+	parts := []string{codecLabel(cp.Codec, cp.Path)}
 	if cp.Lossless() && cp.BitDepth > 0 {
 		parts = append(parts, locales.FormatBitDepth(cp.BitDepth))
 	}
@@ -103,10 +103,14 @@ func copyFormat(cp localfiles.Copy) string {
 }
 
 // codecLabel names a codec as people know its files: the PCM of WAV as
-// WAV.
-func codecLabel(codec string) string {
+// WAV, and of AIFF, by its file's name, as AIFF.
+func codecLabel(codec, path string) string {
 	switch codec {
 	case "PCM":
+		switch strings.ToLower(filepath.Ext(path)) {
+		case ".aif", ".aiff", ".aifc":
+			return "AIFF"
+		}
 		return "WAV"
 	case "":
 		return locales.CopiesAudio()

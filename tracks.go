@@ -225,13 +225,15 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 		}
 		s.sourceMark(c, t.Source, current)
 		s.downloadMark(c, key+"-dl-"+count(i), t, current)
-		// The thumb takes the heart's place on a disliked song.
+		// The thumb takes the heart's place on a disliked song. A phone
+		// keeps no room for a heart it doesn't show: a finger likes with a
+		// swipe (#912), and the title needs the room.
 		switch {
 		case disliked:
 			s.dislikeButton(c, key+"-dislike-"+count(i), t, 16)
 		case hovered || s.a.IsLiked(t.ID):
 			s.likeButton(c, key+"-like-"+count(i), t, 16)
-		default:
+		case !s.phone.on:
 			ui.Box(c).Size(32, 32).Shrink(0)
 		}
 		duration := ""

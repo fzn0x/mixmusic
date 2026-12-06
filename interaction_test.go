@@ -1727,6 +1727,50 @@ func TestSearchSuggestions(t *testing.T) {
 	}
 }
 
+// TestSearchAgainOnPhones searches what was typed once the box was
+// cleared, as a phone's keyboard types it: composed, then committed by
+// its search key (#1035). The keyboard commits and presses Enter in one
+// frame, which a Tester can't send, so typedChoice, which the box asks in
+// that frame, is tested too: the option a frame of new text chose is
+// one of the text before, and what was typed is searched.
+func TestSearchAgainOnPhones(t *testing.T) {
+	for _, c := range []struct {
+		v, query string
+		changed  bool
+		want     string
+	}{
+		{"boards of canada", "M2m", true, "M2m"},
+		{"daft punk", "daft", false, "daft punk"},
+		{"boards of canada", "", true, ""},
+	} {
+		if got := typedChoice(c.v, c.query, c.changed); got != c.want {
+			t.Errorf("typedChoice(%q, %q, %v) = %q, want %q", c.v, c.query, c.changed, got, c.want)
+		}
+	}
+	asDevice(t, "android", 360, 800)
+	s := newTestShell(t)
+	s.loads["suggest:"] = &loaded[media.Suggestions]{done: true, value: media.Suggestions{Searches: []string{"boards of canada"}}}
+	for _, q := range []string{"boards of canada", "M2m"} {
+		s.loads["search:"+q] = &loaded[app.SearchResponse]{done: true}
+	}
+	tt := testerOf(t, s, 360, 800)
+	show(s, tt, searchPath("boards of canada"))
+	s.searchBox.Focus()
+	tt.Frame()
+	s.query = ""
+	tt.Frame()
+	tt.Compose("M2m", 3)
+	if s.query != "" {
+		t.Fatalf("the box holds %q while the keyboard composes", s.query)
+	}
+	tt.Compose("", 0)
+	tt.Type("M2m")
+	tt.Key(0, ui.KeyEnter)
+	if got := s.router.Location(); got != "/search?q=M2m" {
+		t.Errorf("searching again went to %q, with %q in the box", got, s.query)
+	}
+}
+
 // TestNarrowRail folds the rail of a narrow window to its icons, which the
 // user unfolds there without changing the settings, until the window
 // widens; a wide window's button folds it in the settings.

@@ -150,11 +150,13 @@ func playerSource(src PlaybackSource) player.Source {
 
 func (s playerServices) Prepare(ctx context.Context, t media.Track) (player.Source, error) {
 	src, err := (&Player{s.a}).Prepare(ctx, t)
+	s.a.noteCached(t, src, err)
 	return playerSource(src), err
 }
 
 func (s playerServices) PrepareStream(ctx context.Context, t media.Track) (player.Source, error) {
 	src, err := (&Player{s.a}).PrepareStream(ctx, t)
+	s.a.noteCached(t, src, err)
 	return playerSource(src), err
 }
 

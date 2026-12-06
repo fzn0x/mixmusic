@@ -202,6 +202,10 @@ type App struct {
 	online       *online.Watch
 	cache        *stream.Cache
 	downloads    *downloads.Manager
+	// keptOffline is what the app keeps of the offline cache's tracks,
+	// the lookups of the lyrics it keeps of them and of the downloads, and
+	// the tracks fetched ahead (offlinetracks.go).
+	keptOffline offlineState
 	// localFiles is the index of the music on the computer, and
 	// localScans its scans; phoneMedia the permission to read a phone's
 	// (phonemusic.go).

@@ -25,19 +25,21 @@ import (
 const maxLRC = 1 << 20
 
 // Lyrics returns the lyrics of a track. Those the listener picked
-// (pickedLyrics) come first. Then those a file of this computer holds
-// (localLyrics): synced, they are final; plain, they give way only to
-// synced lyrics of the sources, and stay when the sources have none or
-// can't be reached. Other tracks' come from the sources of lyrics that
-// are on (onlineLyrics).
+// (pickedLyrics) come first, or, when they can't load, those kept of it
+// (keptPick). Then those a file of this computer holds (localLyrics):
+// synced, they are final; plain, they give way only to synced lyrics of
+// the sources, and stay when the sources have none or can't be reached.
+// Other tracks' are those kept of their download or of the offline
+// cache, else they come from the sources of lyrics that are on, and are
+// kept (keptOrOnline, lyricskept.go).
 func (c *Catalog) Lyrics(ctx context.Context, track media.Track) (lyrics.Lyrics, error) {
 	if l, ok, err := c.pickedLyrics(ctx, track); ok {
-		return l, err
+		return c.keptPick(track, l, err)
 	}
 	asked := c.askedOf(track, c.a.settings.Get().Lyrics)
 	local, ok := c.localLyrics(track)
 	if !ok {
-		return c.onlineLyrics(ctx, track, asked)
+		return c.keptOrOnline(ctx, track, asked)
 	}
 	if local.Synced {
 		asked.chose("", true)

@@ -166,6 +166,23 @@ func (s playerServices) RecordPlay(t media.Track) {
 	}
 }
 
+var _ player.Hearing = playerServices{}
+
+// RecordPlayHeard counts a play that sounded for heard so far, whose whole
+// time Heard tells as it ends (#544).
+func (s playerServices) RecordPlayHeard(t media.Track, heard time.Duration) {
+	if err := (&Collection{s.a}).RecordPlayHeard(t, heard); err != nil {
+		log.Printf("mixmusic: counting a play of %s: %v", t.ID, err)
+	}
+}
+
+// Heard keeps how long the play of t counted last sounded in all.
+func (s playerServices) Heard(t media.Track, heard time.Duration) {
+	if err := s.a.library.Heard(s.a.asSong(t).ID, heard); err != nil {
+		log.Printf("mixmusic: keeping how long %s played: %v", t.ID, err)
+	}
+}
+
 func (s playerServices) Radio(ctx context.Context, t media.Track) ([]media.Track, error) {
 	tracks, err := (&Catalog{s.a}).Radio(ctx, t)
 	return tracks, s.a.offlineErr(ctx, err)

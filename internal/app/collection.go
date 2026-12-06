@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"time"
 
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -190,8 +191,12 @@ func (c *Collection) ImportPlaylist(ctx context.Context, id string) (media.Playl
 
 // RecordPlay adds a track to the history, once it played long enough to
 // count.
-func (c *Collection) RecordPlay(track media.Track) error {
-	err := c.a.library.RecordPlay(c.a.asSong(track))
+func (c *Collection) RecordPlay(track media.Track) error { return c.RecordPlayHeard(track, 0) }
+
+// RecordPlayHeard is RecordPlay of a play that sounded for heard so far,
+// 0 when unknown (#544).
+func (c *Collection) RecordPlayHeard(track media.Track, heard time.Duration) error {
+	err := c.a.library.RecordPlayHeard(c.a.asSong(track), heard)
 	c.a.reportYouTubePlay(track)
 	return err
 }
@@ -204,6 +209,18 @@ func (c *Collection) ClearHistory() error { return c.a.library.ClearHistory() }
 
 // Stats sums up the plays of the last days, or of all time when days is 0.
 func (c *Collection) Stats(days int) library.Stats { return c.a.library.Stats(days) }
+
+// StatsOf sums up the plays of a span of the calendar, as a week, a month
+// or a year (#544).
+func (c *Collection) StatsOf(sp library.Span) library.Stats { return c.a.library.StatsOf(sp) }
+
+// FirstPlayed is when the first play the stats count counted, false
+// before any did.
+func (c *Collection) FirstPlayed() (time.Time, bool) { return c.a.library.FirstPlayed() }
+
+// RemoveFromStats takes every play of the track of id out of the stats,
+// Your year and the Plays sort, and returns how many it took out.
+func (c *Collection) RemoveFromStats(id string) (int, error) { return c.a.library.RemoveFromStats(id) }
 
 // RecapYears lists the years the play log has plays in, the latest first.
 func (c *Collection) RecapYears() []int { return c.a.library.RecapYears() }

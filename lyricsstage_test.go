@@ -14,6 +14,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
@@ -562,6 +563,58 @@ func TestStageFollowsTheWindow(t *testing.T) {
 	narrow.Advance(time.Second)
 	if d := stageMid(t, narrow, "Slow wind over the pier") - float32(640)/2; stageAbs(d) > 50 {
 		t.Errorf("in a narrow window the line sung lies %v from the middle", d)
+	}
+}
+
+// TestStageUpright stacks the stage on a phone held upright: the cover
+// small, beside the title, at the top, and the lyrics across the width
+// under them, in smaller lines. A computer's stage left the lyrics a column
+// a third of the width, a word or two a line. The close button shows, and
+// the system's bar goes while the stage shows.
+func TestStageUpright(t *testing.T) {
+	asDevice(t, "android", 360, 800)
+	s, _ := stageOn(t, stageSong, 15200*time.Millisecond, false)
+	tt := testerOf(t, s, 360, 800)
+	// The status bar over the top, the home bar under the foot.
+	tt.SetInsets(24, 0, 48, 0)
+	tt.Advance(time.Second)
+	// The player bar under the stage shows the title too.
+	var head, closer ui.Rect
+	for _, a := range tt.AccessAll() {
+		switch {
+		case a.Name == "Midnight City" && a.Bounds.Y < 200:
+			head = a.Bounds
+		case a.Name == locales.LyricsStageClose():
+			closer = a.Bounds
+		}
+	}
+	if head.H == 0 || head.Y < 24 {
+		t.Errorf("the title isn't at the top, under the status bar: at %v", head)
+	}
+	if closer.H == 0 || closer.Y < 24 || closer.Y+closer.H < head.Y {
+		t.Errorf("the close button lies at %v, the title at %v", closer, head)
+	}
+	if s.router.SystemStack {
+		t.Error("the system's bar stays over the stage")
+	}
+	r, ok := tt.Find("Lifts me, sets me down again")
+	if !ok {
+		t.Fatalf("the next line doesn't show: %q", tt.Texts())
+	}
+	// A line of the default style is 51 DIPs high on a computer: on a phone,
+	// this one takes two lines at most, from the start of the window.
+	if r.X > 40 || r.H > 100 {
+		t.Errorf("the line lies at %v, not across the width", r)
+	}
+	if d := stageMid(t, tt, "Slow wind over the pier") - float32(800)/2; stageAbs(d) > 80 {
+		t.Errorf("the line sung lies %v from the middle", d)
+	}
+	if err := tt.Click(locales.LyricsStageClose()); err != nil {
+		t.Fatalf("closing: %v", err)
+	}
+	tt.Frame()
+	if s.stage.open || !s.router.SystemStack {
+		t.Errorf("closed, the stage shows %v, the system's bar %v", s.stage.open, s.router.SystemStack)
 	}
 }
 

@@ -25,16 +25,27 @@ const (
 // hover so the scroll pauses briefly, glides smoothly, and resets on leave.
 type marqueeState struct {
 	since map[string]time.Time
+	seen  map[string]time.Time
 }
 
 func (m *marqueeState) clear(key string) {
 	delete(m.since, key)
+	delete(m.seen, key)
 }
 
 func (m *marqueeState) start(key string, now time.Time) time.Time {
 	if m.since == nil {
 		m.since = map[string]time.Time{}
+		m.seen = map[string]time.Time{}
 	}
+	// Evict keys for rows that disappeared while hovered (e.g. removed from queue).
+	for k, at := range m.seen {
+		if k != key && now.Sub(at) > 5*time.Second {
+			delete(m.since, k)
+			delete(m.seen, k)
+		}
+	}
+	m.seen[key] = now
 	if t, ok := m.since[key]; ok {
 		return t
 	}
@@ -80,7 +91,7 @@ func marqueeOffset(overflow float32, elapsed time.Duration) (offset float32, mov
 // natural width exceeds the slot width and motion is allowed, it smoothly
 // scrolls to reveal the clipped tail and returns on leave.
 func (s *shell) hoverScrollText(c *ui.Context, key, text string, size float32, weight int, color ui.Color, hovered bool) {
-	slot := ui.Box(c.Key("mq-" + key)).Grow(1).MinWidth(0).Clip()
+	slot := ui.Box(c.Key("mq-" + key)).Shrink(1).MinWidth(0).Clip()
 	if !hovered || text == "" || c.Preferences().ReduceMotion {
 		s.marquee.clear(key)
 		slot.Children(func() {

@@ -16,7 +16,6 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/builtin"
-	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/cast"
 	"github.com/fzn0x/mixmusic/internal/fcast"
 	"github.com/fzn0x/mixmusic/internal/fcast/fcasttest"
@@ -112,7 +111,7 @@ func audioServer(t *testing.T) *httptest.Server {
 // with DLNA's headers and what shows on its screen, plays, pauses and
 // seeks there, sets its volume, plays at its own speed as it turns
 // another down, hands it the next track ahead, which it moves on to with
-// no gap, and brings the track back.
+// no gap, then the one after that, and brings the track back.
 func TestCastingToRenderer(t *testing.T) {
 	fake := upnptest.New(t, upnptest.Options{Name: "Kitchen TV", Sink: "http-get:*:audio/mpeg:*,http-get:*:audio/x-m4a:DLNA.ORG_PN=AAC_ISO"})
 	ssdp := upnptest.NewResponder(t, fake.Location())
@@ -196,8 +195,7 @@ func TestCastingToRenderer(t *testing.T) {
 		}
 	}
 
-	// The next track goes ahead, as the player preloads it.
-	cur.out.Preload(streamURL("bbbbbbbbbbb"), audio.Cue{})
+	// The next track goes ahead, as the player tells it.
 	next := fake.Wait(t, "SetNextAVTransportURI", 1)
 	if !strings.HasSuffix(next.Args["NextURI"], "/yt/bbbbbbbbbbb/aac.m4a") ||
 		!strings.Contains(next.Args["NextURIMetaData"], "<dc:title>Song bbbbbbbbbbb</dc:title>") {
@@ -210,6 +208,9 @@ func TestCastingToRenderer(t *testing.T) {
 	})
 	if n := len(slices.DeleteFunc(fake.Actions(), func(a upnptest.Action) bool { return a.Name != "SetAVTransportURI" })); n != 1 {
 		t.Errorf("loaded %d times: the next track wasn't taken in", n)
+	}
+	if next := fake.Wait(t, "SetNextAVTransportURI", 2); !strings.HasSuffix(next.Args["NextURI"], "/yt/ccccccccccc/aac.m4a") {
+		t.Errorf("handed ahead after b %v", next.Args)
 	}
 
 	svc.StopCasting()

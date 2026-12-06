@@ -211,6 +211,10 @@ type Notice struct {
 	Failure int
 	// Settings is set when the playback settings change what it tells.
 	Settings bool
+	// AsAccount is set when the user's account may play the track that
+	// couldn't play, once, as for one YouTube asks to sign in to play
+	// while Play audio as your account is off (#644).
+	AsAccount bool
 	// Undo, when set, takes back what it tells, as the user asks.
 	Undo func()
 }

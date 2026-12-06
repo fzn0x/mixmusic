@@ -550,6 +550,7 @@ func (p *Player) fellBack(why error) {
 // settings when they change it: its log and the state keep its English.
 func (p *Player) failWith(err error) {
 	message, said, settings := err.Error(), p.errorWords.say(err), p.errorWords.inSettings(err)
+	asAccount := p.errorWords.asAccount(err)
 	cur, ok := p.s.Current()
 	p.askedAt = time.Time{}
 	p.unsounded = false
@@ -575,7 +576,7 @@ func (p *Player) failWith(err error) {
 		// goes, and the details last until MixMusic closes.
 		log.Printf("mixmusic: couldn't play %s: %s", cur.Track.ID, message)
 	}
-	p.notify(Notice{Message: why, Error: true, Failure: p.keepFailure(err, stop), Settings: settings})
+	p.notify(Notice{Message: why, Error: true, Failure: p.keepFailure(err, stop), Settings: settings, AsAccount: asAccount})
 	if stop {
 		return
 	}

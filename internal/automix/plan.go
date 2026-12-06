@@ -234,7 +234,7 @@ func (b *blender) match() (float64, time.Duration, bool) {
 // apart as matched.
 func (b *blender) matched(speed float64, period time.Duration) (Plan, bool) {
 	ga := b.out.Edge.Grid
-	in, ok := b.inPoint(true)
+	in, ok := b.inPoint()
 	if !ok {
 		return Plan{}, false
 	}
@@ -272,7 +272,7 @@ func (b *blender) onBeat(onA, onB bool) (Plan, bool) {
 	p := b.base
 	p.Kind, p.Why = OnBeat, Planned
 	if onB {
-		in, ok := b.inPoint(false)
+		in, ok := b.inPoint()
 		if !ok {
 			if !onA {
 				return Plan{}, false
@@ -376,8 +376,8 @@ func (b *blender) exits(beats int, matched bool) []time.Duration {
 
 // inPoint returns where the next song starts on the beat: its first
 // downbeat past its silence, a quarter of it in at most, passing over at
-// most MaxCut of its music. Matched, a downbeat must be clear.
-func (b *blender) inPoint(matched bool) (time.Duration, bool) {
+// most MaxCut of its music.
+func (b *blender) inPoint() (time.Duration, bool) {
 	e := b.next.Edge
 	g := e.Grid
 	limit := min(e.Sound+MaxCut, e.To)

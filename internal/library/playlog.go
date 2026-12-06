@@ -9,6 +9,11 @@ package library
 // the next append starts a line of its own; a play whose append failed is
 // written with the next one. The log is read once, as the library opens,
 // into memory, where a track is kept once however often it played.
+//
+// How long a play sounded (#544) is known as the play ends, after its line
+// was written as it counted: a line of its own then amends it, a heard
+// line, which the reader applies to the play it names, and a whole write
+// folds into the play's own line.
 
 import (
 	"bufio"
@@ -18,6 +23,7 @@ import (
 	"io"
 	"io/fs"
 	"log"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -38,9 +44,10 @@ const playLogName = "plays.jsonl"
 type playLine struct {
 	// At is when the play counted, to the second, in local time.
 	At string `json:"at"`
-	// HeardMs is how long the play's audio sounded, in milliseconds: room
-	// for #544 to write. 0 is unknown, and the stats count the listed
-	// length.
+	// HeardMs is how long the play's audio sounded, in milliseconds, as
+	// far as it was known when the line was written: a heard line after
+	// it may tell more. 0 is unknown, as for the plays written before
+	// MixMusic knew it, and the stats count the listed length.
 	HeardMs int `json:"heardMs,omitempty"`
 	trackLine
 }
@@ -53,8 +60,7 @@ type trackLine struct {
 	Title   string       `json:"title,omitempty"`
 	Artists []media.Ref  `json:"artists,omitempty"`
 	Album   *media.Ref   `json:"album,omitempty"`
-	// Year is the year of the album, where it is known: no track tells
-	// it yet, which #544 brings.
+	// Year is the year of the album, where the track tells it.
 	Year string `json:"year,omitempty"`
 	// DurationMs is the track's listed length.
 	DurationMs int  `json:"durationMs,omitempty"`
@@ -73,12 +79,26 @@ type loggedPlay struct {
 	track int32
 }
 
-// loggedTrack is a track the log holds, as the stats see it, and the year
-// of its album.
+// loggedTrack is a track the log holds, as the stats see it.
 type loggedTrack struct {
 	media.Track
-	year string
 }
+
+// heardLine is a line that amends a play written before with how long it
+// sounded in all, as the play ended: the play of the track of ID at the
+// time Heard, as the play's own line writes it.
+type heardLine struct {
+	Heard   string `json:"heard"`
+	HeardMs int    `json:"heardMs"`
+	ID      string `json:"id"`
+}
+
+// heardPrefix starts a heard line, which no play's line does.
+var heardPrefix = []byte(`{"heard":`)
+
+// heardReach is how many of the latest plays a heard line may amend: a
+// play ends before many others count.
+const heardReach = 64
 
 // playLog is the log of the plays, in memory as in its file. Plays and
 // tracks only grow, but for a clear or a retarget, which put new slices in
@@ -194,6 +214,9 @@ func openPlayLog(path string) (g *playLog, found bool, err error) {
 // that is the one before it again, as one written again after its append
 // failed partway, counts once.
 func (g *playLog) read(line []byte) bool {
+	if bytes.HasPrefix(line, heardPrefix) {
+		return g.readHeard(line)
+	}
 	at, heardMs, track, split := splitLine(line)
 	i, known := g.byKey[string(track)]
 	if !split || !known {
@@ -211,13 +234,44 @@ func (g *playLog) read(line []byte) bool {
 		}
 		at, heardMs, i = t.Unix(), l.HeardMs, g.internAs(key, l.trackLine)
 	}
-	p := loggedPlay{at: at, heardMs: int32(heardMs), track: i}
+	p := loggedPlay{at: at, heardMs: clampMs(heardMs), track: i}
 	if n := len(g.plays); n > 0 && g.plays[n-1] == p {
 		return true
 	}
 	g.plays = append(g.plays, p)
 	return true
 }
+
+// readHeard takes in a heard line, and reports whether it read: one whose
+// play isn't among the latest plays amends nothing.
+func (g *playLog) readHeard(line []byte) bool {
+	var h heardLine
+	if err := json.Unmarshal(line, &h); err != nil || h.ID == "" {
+		return false
+	}
+	t, err := time.Parse(time.RFC3339, h.Heard)
+	if err != nil {
+		return false
+	}
+	if i := g.latest(h.ID, t.Unix()); i >= 0 {
+		g.plays[i].heardMs = max(g.plays[i].heardMs, clampMs(h.HeardMs))
+	}
+	return true
+}
+
+// latest returns the index of the latest play of the track of id among
+// the last heardReach plays, at at unless at is 0, or -1.
+func (g *playLog) latest(id string, at int64) int {
+	for i := len(g.plays) - 1; i >= max(0, len(g.plays)-heardReach); i-- {
+		if p := g.plays[i]; g.tracks[p.track].ID == id && (at == 0 || p.at == at) {
+			return i
+		}
+	}
+	return -1
+}
+
+// clampMs returns ms as a play holds it.
+func clampMs(ms int) int32 { return int32(min(max(ms, 0), math.MaxInt32)) }
 
 // splitLine splits a line as the log writes it into the play's time, how
 // long it was heard, and the rest, which tells the track: alike in each
@@ -273,7 +327,7 @@ func (g *playLog) internAs(key string, l trackLine) int32 {
 // track returns the track of a line, as the stats see it.
 func (l trackLine) track() loggedTrack {
 	t := loggedTrack{Track: media.Track{ID: l.ID, Source: l.Source, Title: l.Title, Artists: l.Artists, Album: l.Album,
-		DurationMs: l.DurationMs, Video: l.Video}, year: l.Year}
+		DurationMs: l.DurationMs, Video: l.Video, Year: l.Year}}
 	if t.Artists == nil {
 		t.Artists = []media.Ref{}
 	}
@@ -296,7 +350,7 @@ func (l trackLine) key() string {
 // lineOf returns the line of a play of t at at.
 func lineOf(at time.Time, heardMs int, t loggedTrack) playLine {
 	l := playLine{At: at.Format(time.RFC3339), HeardMs: heardMs, trackLine: trackLine{ID: t.ID, Source: t.Source,
-		Title: t.Title, Artists: t.Artists, Album: t.Album, Year: t.year, DurationMs: t.DurationMs, Video: t.Video,
+		Title: t.Title, Artists: t.Artists, Album: t.Album, Year: t.Year, DurationMs: t.DurationMs, Video: t.Video,
 		Episode: t.IsEpisode()}}
 	if l.Album != nil && l.Album.ID == "" && l.Album.Name == "" {
 		l.Album = nil
@@ -313,16 +367,73 @@ func (l playLine) encode() []byte {
 	return append(b, '\n')
 }
 
-// add logs a play of t at at: in memory at once, and in the file.
-func (g *playLog) add(at time.Time, t media.Track) error {
+// encode returns a heard line as the file holds it, its line break too.
+func (h heardLine) encode() []byte {
+	b, err := json.Marshal(h)
+	if err != nil {
+		return nil // strings and numbers always marshal
+	}
+	return append(b, '\n')
+}
+
+// add logs a play of t at at, heard for heardMs so far, 0 when unknown:
+// in memory at once, and in the file.
+func (g *playLog) add(at time.Time, t media.Track, heardMs int) error {
 	g.mu.Lock()
-	l := lineOf(at, 0, loggedTrack{Track: t})
-	g.plays = append(g.plays, loggedPlay{at: at.Unix(), track: g.intern(l.trackLine)})
+	l := lineOf(at, heardMs, loggedTrack{Track: t})
+	g.plays = append(g.plays, loggedPlay{at: at.Unix(), heardMs: clampMs(heardMs), track: g.intern(l.trackLine)})
 	g.changes++
 	v, done := g.write()
 	defer done()
 	g.pending = append(g.pending, l.encode()...)
 	return g.flush(v)
+}
+
+// heard tells that the latest play of the track of id, among the last
+// heardReach, sounded for heardMs in all: a heard line amends it, unless
+// it is known to have sounded as long already. The plays change in a
+// copy, as views of them stay as they were.
+func (g *playLog) heard(id string, heardMs int) error {
+	g.mu.Lock()
+	i := g.latest(id, 0)
+	if i < 0 || g.plays[i].heardMs >= clampMs(heardMs) {
+		g.mu.Unlock()
+		return nil
+	}
+	plays := slices.Clone(g.plays)
+	plays[i].heardMs = clampMs(heardMs)
+	g.plays = plays
+	g.changes++
+	p := plays[i]
+	v, done := g.write()
+	defer done()
+	g.pending = append(g.pending, heardLine{Heard: time.Unix(p.at, 0).Format(time.RFC3339), HeardMs: int(p.heardMs), ID: id}.encode()...)
+	return g.flush(v)
+}
+
+// remove forgets every play of the track of id, and writes the log anew,
+// whole; it returns how many it forgot. Nothing is written when the log
+// holds none.
+func (g *playLog) remove(id string) (int, error) {
+	g.mu.Lock()
+	keep := make([]loggedPlay, 0, len(g.plays))
+	for _, p := range g.plays {
+		if g.tracks[p.track].ID != id {
+			keep = append(keep, p)
+		}
+	}
+	gone := len(g.plays) - len(keep)
+	if gone == 0 {
+		g.mu.Unlock()
+		return 0, nil
+	}
+	g.plays = keep
+	g.changes++
+	g.rewrites++
+	v, done := g.write()
+	defer done()
+	g.whole = true
+	return gone, g.flush(v)
 }
 
 // fill makes a new log hold the plays of the history, which is the latest

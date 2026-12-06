@@ -14,9 +14,10 @@ const recapTop = 5
 // AlbumPlays is an album and how often its tracks were played.
 type AlbumPlays struct {
 	Album media.Ref `json:"album"`
-	// Artist is the first artist of the first track played from it.
-	Artist string `json:"artist,omitempty"`
-	Plays  int    `json:"plays"`
+	// Artist is the first artist of the latest track played from it.
+	Artist  string `json:"artist,omitempty"`
+	Plays   int    `json:"plays"`
+	Minutes int    `json:"minutes"`
 }
 
 // Recap sums up what the user played in one calendar year of their own
@@ -120,9 +121,10 @@ func countRecap(v playsView, loc *time.Location, year int) Recap {
 			continue
 		}
 		at := time.Unix(p.at, 0).In(loc)
+		heard := playMs(p, t)
 		r.Plays++
-		ms += t.DurationMs
-		months[at.Month()] += t.DurationMs
+		ms += heard
+		months[at.Month()] += heard
 		if first < 0 || p.at < v.plays[first].at {
 			first = i
 		}
@@ -181,14 +183,8 @@ func countRecap(v playsView, loc *time.Location, year int) Recap {
 			}
 		}
 	}
-	r.TopTracks = topOf(tracks, recapTop, func(a, b *TrackPlays) int {
-		return cmp.Or(b.Plays-a.Plays, cmp.Compare(a.Track.Title, b.Track.Title), cmp.Compare(a.Track.ID, b.Track.ID))
-	})
-	r.TopArtists = topOf(artists, recapTop, func(a, b *ArtistPlays) int {
-		return cmp.Or(b.Plays-a.Plays, cmp.Compare(a.Artist.Name, b.Artist.Name))
-	})
-	r.TopAlbums = topOf(albums, recapTop, func(a, b *AlbumPlays) int {
-		return cmp.Or(b.Plays-a.Plays, cmp.Compare(a.Album.Name, b.Album.Name), cmp.Compare(a.Album.ID, b.Album.ID))
-	})
+	r.TopTracks = topOf(tracks, recapTop, byTrackPlays)
+	r.TopArtists = topOf(artists, recapTop, byArtistPlays)
+	r.TopAlbums = topOf(albums, recapTop, byAlbumPlays)
 	return r
 }

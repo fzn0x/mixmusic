@@ -151,6 +151,9 @@ func (s *shell) trackInfoBody(c *ui.Context, t media.Track, l *loaded[app.TrackI
 		return
 	}
 	s.infoRows(c, trackFacts(t, l.value))
+	if rows := s.automixRows(t); len(rows) > 0 {
+		s.infoRows(c, rows)
+	}
 	s.streamCopy(c, l.value.Stream)
 	if rows := tagRows(l.value); len(rows) > 0 {
 		ui.Text(c, k.sentence(locales.TrackInfoTags())).FontSize(k.smallSize()).FontWeight(k.leadWeight()).Margin(8, 0, 0)

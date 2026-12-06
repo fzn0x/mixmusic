@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/automix"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/volume"
@@ -755,12 +756,15 @@ func (p *Player) onProgress() {
 	}
 	// The crossfade's seconds are those heard: at 2×, a fade of 5 s starts
 	// 10 s of the track before its end. A track paused, whose time a seek
-	// tells, waits to play again.
-	fade := time.Duration(p.svc.Settings().Crossfade) * time.Second
-	if fade > 0 && !p.crossfading && !p.paused && p.s.Source != nil && p.s.Source.Mode == ModeStream &&
-		hasNext && next.UID != entry.UID && dur > 0 && p.heard(p.endOf(dur)-pos) <= fade && p.heard(dur) > 3*fade && p.mayStart(next) &&
+	// tells, waits to play again. The silence at the songs' ends, and
+	// Automix, move it once they're measured (automix.go).
+	fade := time.Duration(p.svc.Settings().FadeSeconds()) * time.Second
+	if fade > 0 && p.s.Source != nil && p.s.Source.Mode == ModeStream &&
+		hasNext && next.UID != entry.UID && dur > 0 && p.mayStart(next) &&
 		!spoken(entry.Track) && !spoken(next.Track) && !p.gapless(entry, next) {
-		p.crossfadeTo(next, fade)
+		p.fadeOrMix(entry, next, pos, dur, fade)
+	} else {
+		p.unmix()
 	}
 	// The sleep timer's fade, in the last seconds of the last track it lets
 	// play (sleep.go).
@@ -816,7 +820,12 @@ func (p *Player) fadeEnded() {
 // remote output plays one stream at a time: next starts there as the
 // current track ends. The last track the sleep timer lets play plays to
 // its end.
-func (p *Player) crossfadeTo(next Item, fade time.Duration) {
+func (p *Player) crossfadeTo(next Item, fade time.Duration) { p.fadeTo(next, fade, nil) }
+
+// fadeTo is crossfadeTo as plan, when not nil, has it: from next's start,
+// blended as it says, and at its time of the current track where the
+// stream starts it so, which next becomes current at (automix.go).
+func (p *Player) fadeTo(next Item, fade time.Duration, plan *automix.Plan) {
 	if p.out.Stream != nil || p.sleepLast() {
 		return
 	}
@@ -830,10 +839,14 @@ func (p *Player) crossfadeTo(next Item, fade time.Duration) {
 			p.crossfading = false
 			return
 		}
-		p.after(fade, p.fadeEnded)
+		waits := plan != nil && p.schedules()
+		if !waits {
+			p.after(fade, p.fadeEnded)
+		}
 		// A track the user chose meanwhile, or a Connect track, starts as
 		// the current one ends.
 		if err != nil || token != p.loadToken || src.Mode != ModeStream || src.URL == "" {
+			p.crossfading = p.crossfading && !waits
 			return
 		}
 		if p.hidesFound(next.Track, src) {
@@ -841,13 +854,24 @@ func (p *Player) crossfadeTo(next Item, fade time.Duration) {
 		}
 		i := p.indexOf(next.UID)
 		if i < 0 || p.s.Queue[i].Skip != "" {
+			p.crossfading = p.crossfading && !waits
 			return // gone, labeled or found explicit meanwhile: it's passed over in turn
+		}
+		if waits {
+			url := p.nextAudio(src)
+			p.awaitMix(next, src, url, fade)
+			_ = p.stream.Crossfade(url, fade, p.mixCue(*plan, next, true))
+			return
 		}
 		p.becomeCurrent(i, next, src)
 		p.paused = false
 		url := p.audioOf(src)
 		p.playsAudio(url, src)
-		_ = p.stream.Crossfade(url, fade, p.cue(0, false))
+		cue := p.cue(0, false)
+		if plan != nil {
+			cue = p.mixCue(*plan, next, false)
+		}
+		_ = p.stream.Crossfade(url, fade, cue)
 		p.readySurround()
 	})
 }
@@ -982,6 +1006,7 @@ func (p *Player) seek(t time.Duration) {
 		p.connect.seek(t)
 	case p.loaded:
 		p.stream.Seek(t)
+		p.mixSought()
 	default:
 		if _, ok := p.s.Current(); ok {
 			// A track loading goes on to play, from t.

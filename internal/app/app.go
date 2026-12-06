@@ -236,6 +236,9 @@ type App struct {
 	lyricsPlugins lyricsPlugins
 	// lyricsTiming times music videos' lyrics to them (lyricsvideo.go).
 	lyricsTiming lyricsTiming
+	// mixpoints keeps the ends of songs measured, for crossfades and
+	// Automix (automix.go).
+	mixpoints mixpoints
 	// lyricsOffset keeps how far the listener moved tracks' lyrics
 	// (lyricsoffset.go).
 	lyricsOffset *lyricsOffsets

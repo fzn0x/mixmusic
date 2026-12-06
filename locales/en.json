@@ -2979,6 +2979,28 @@
   "copySongMenu": "Copy",
   "copySongTitle": "Copy title",
   "copySongTitleCopied": "Copied the title",
+  "crossfadeAutomix": "Automix",
+  "@crossfadeAutomix": {
+    "description": "In Settings › Playback › Sound, in the Crossfade row: the label beside the switch that turns Automix on, which blends each song into the next on the beat, the next one at the tempo of the one ending where it can. A feature's name: keep it short."
+  },
+  "crossfadeAutomixOn": "Songs blend on the beat, the next at the tempo of the one ending where it can. Others fade over {seconds, plural, one {# second} other {# seconds}}.",
+  "@crossfadeAutomixOn": {
+    "description": "In Settings › Playback › Sound, under the title Crossfade while Automix (crossfadeAutomix) is on: what it does. {seconds} is the fade of the songs it can't blend on the beat, as the Crossfade slider sets it, or 6 at 0.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "crossfadeBars": "{bars, plural, one {# bar} other {# bars}}",
+  "@crossfadeBars": {
+    "description": "In Settings › Playback › Sound, the choices of Longest blend (crossfadeLongestBlend), while Automix is on: 4, 8, 16 or 32 bars of music, a bar being four beats.",
+    "placeholders": {
+      "bars": {
+        "type": "int"
+      }
+    }
+  },
   "crossfadeGapless": "Keep albums gapless",
   "@crossfadeGapless": {
     "description": "In Settings › Playback › Sound, the title and the label of the switch right under Crossfade, which shows while Crossfade is on: the songs of one album then play straight on, without a crossfade between them."
@@ -2986,6 +3008,10 @@
   "crossfadeGaplessDesc": "The songs of one album play straight on, without a crossfade. The step out of an album still crossfades.",
   "@crossfadeGaplessDesc": {
     "description": "In Settings › Playback › Sound, under Keep albums gapless (crossfadeGapless): what the switch does. 'The step out of an album' is the change from an album's last song played to a track of something else."
+  },
+  "crossfadeLongestBlend": "Longest blend",
+  "@crossfadeLongestBlend": {
+    "description": "In Settings › Playback › Sound, in the Crossfade row while Automix is on: the label of the choice of how long, at most, two songs play together as one blends into the next, in bars of music (crossfadeBars)."
   },
   "crossfadeOff": "Off: tracks follow each other.",
   "crossfadeOverlap": "Tracks overlap by {seconds} seconds.",
@@ -9400,6 +9426,15 @@
   "playerLoading": "Loading",
   "playerLooking": "Looking for devices…",
   "playerMiniPlayer": "Open the mini player",
+  "playerMixCountdown": "{beats, plural, one {# beat} other {# beats}} to the next song",
+  "@playerMixCountdown": {
+    "description": "The tooltip of the number that counts down, beside the time of the song that plays, the last 16 beats before Automix blends it into the next song.",
+    "placeholders": {
+      "beats": {
+        "type": "int"
+      }
+    }
+  },
   "playerNext": "Next",
   "playerNextEpisodeUnread": "Autoplay stopped: the show's next episode couldn't be read. {error}",
   "@playerNextEpisodeUnread": {
@@ -12425,6 +12460,15 @@
       }
     }
   },
+  "seekMixTip": "The next song comes in at {at}",
+  "@seekMixTip": {
+    "description": "On the seek bars, the tooltip of the mark where Automix starts to blend the song that plays into the next one. {at} is the time of the song there, as 3:12.",
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
   "seekPartTip": "{kind}, {from} to {to}",
   "@seekPartTip": {
     "placeholders": {
@@ -13753,6 +13797,67 @@
     }
   },
   "trackInfoMenuItem": "Track info",
+  "trackInfoMix": "Next song",
+  "@trackInfoMix": {
+    "description": "In Track info of the song that plays, the label of the row that tells how it blends into the next song, as Crossfade or Automix plans it."
+  },
+  "trackInfoMixFade": "Fades in at {at}, over {seconds, plural, one {# second} other {# seconds}}",
+  "@trackInfoMixFade": {
+    "description": "In Track info of the song that plays, beside Next song (trackInfoMix): the next song fades in as the one playing fades out, from {at}, the time of the song that plays, as 3:12, past the silence at either end.",
+    "placeholders": {
+      "at": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "trackInfoMixMatched": "Comes in on the beat at {at}, at this song's tempo, over {bars, plural, one {# bar} other {# bars}}",
+  "@trackInfoMixMatched": {
+    "description": "In Track info of the song that plays, beside Next song (trackInfoMix): Automix plays the next song a little slower or faster, at its own pitch, for its beats to fall on this song's, from {at}, the time of the song that plays, as 3:12, over {bars} bars of four beats.",
+    "placeholders": {
+      "at": {
+        "type": "String"
+      },
+      "bars": {
+        "type": "int"
+      }
+    }
+  },
+  "trackInfoMixOnBeat": "Comes in on the beat at {at}",
+  "@trackInfoMixOnBeat": {
+    "description": "In Track info of the song that plays, beside Next song (trackInfoMix): Automix starts the next song on a beat, each song at its own tempo, at {at}, the time of the song that plays, as 3:12.",
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "trackInfoMixWhyApart": "Their tempos are too far apart to match.",
+  "@trackInfoMixWhyApart": {
+    "description": "In Track info of the song that plays, under how it blends into the next song: why Automix doesn't play the next song at this one's tempo. It would have to play more than 10% slower or 25% faster."
+  },
+  "trackInfoMixWhyNoBeats": "Neither song has a clear beat.",
+  "@trackInfoMixWhyNoBeats": {
+    "description": "In Track info of the song that plays, under how it blends into the next song: why Automix fades them as Crossfade does, rather than on the beat."
+  },
+  "trackInfoMixWhyNoRoom": "The songs leave no room for a longer blend.",
+  "@trackInfoMixWhyNoRoom": {
+    "description": "In Track info of the song that plays, under how it blends into the next song: why the blend is shorter, or plainer, than Automix would make it, as the end of this song or the start of the next is too short for it."
+  },
+  "trackInfoMixWhyShort": "One of the songs is under 45 seconds.",
+  "@trackInfoMixWhyShort": {
+    "description": "In Track info of the song that plays, under how it blends into the next song: why Automix fades them as Crossfade does, rather than on the beat."
+  },
+  "trackInfoMixWhyUnclear": "A song's beat isn't clear enough to match their tempos.",
+  "@trackInfoMixWhyUnclear": {
+    "description": "In Track info of the song that plays, under how it blends into the next song: why Automix starts the next song on the beat but at its own tempo."
+  },
+  "trackInfoMixWhyUnmeasured": "One of the songs isn't measured yet: its audio hasn't all come.",
+  "@trackInfoMixWhyUnmeasured": {
+    "description": "In Track info of the song that plays, under how it blends into the next song: why Automix fades them as Crossfade does for now. MixMusic measures the end of this song and the start of the next from their audio as it downloads."
+  },
   "trackInfoMono": "Mono",
   "trackInfoNoMeasure": "MixMusic has no measure of it yet: it plays at its own level.",
   "trackInfoOfflineCopy": "Offline copy",
@@ -13797,6 +13902,19 @@
   "trackInfoTagTrack": "Track",
   "trackInfoTagYear": "Year",
   "trackInfoTags": "its tags",
+  "trackInfoTempo": "Tempo",
+  "@trackInfoTempo": {
+    "description": "In Track info of the song that plays, the label of the row of its tempo at its end, in beats a minute (trackInfoTempoValue), as Automix measured it."
+  },
+  "trackInfoTempoValue": "{bpm, number, ::group-off} BPM",
+  "@trackInfoTempoValue": {
+    "description": "In Track info, beside Tempo (trackInfoTempo): the song's tempo in beats per minute, a whole number. BPM is the usual abbreviation of beats per minute: use the one of the language.",
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
   "trackInfoTitle": "track info",
   "trackInfoYtDlpRan": "yt-dlp ran",
   "trackSelectAddMix": "add to mix",

@@ -19,17 +19,21 @@ import (
 )
 
 // seekMarks are what a seek bar marks of a track: the parts the player
-// passes over, and the highlight, 0 for none.
+// passes over, the highlight, 0 for none, and where Automix blends it into
+// the next song, 0 for nowhere (playermix.go).
 type seekMarks struct {
 	parts     []player.Part
 	highlight time.Duration
+	mix       time.Duration
 }
 
 // any reports whether m marks anything.
-func (m seekMarks) any() bool { return len(m.parts) > 0 || m.highlight > 0 }
+func (m seekMarks) any() bool { return len(m.parts) > 0 || m.highlight > 0 || m.mix > 0 }
 
 // marks are the marks of the track that plays here.
-func (s *shell) marks() seekMarks { return seekMarks{parts: s.st.Parts, highlight: s.st.Highlight} }
+func (s *shell) marks() seekMarks {
+	return seekMarks{parts: s.st.Parts, highlight: s.st.Highlight, mix: automixMark(s.st)}
+}
 
 // hasMarks reports whether the seek bars mark anything of the track that
 // plays.
@@ -85,6 +89,9 @@ func (m seekMarks) paint(p *ui.Painter, k *look, line ui.Rect, dur time.Duration
 		d := line.H + 3
 		p.Fill(ui.Rect{X: at(h) - d/2, Y: line.Y + line.H/2 - d/2, W: d, H: d}, k.danger, d/2)
 	}
+	if x := m.mix; x > 0 && x < dur {
+		p.Fill(ui.Rect{X: at(x) - 1, Y: line.Y - 3, W: 2, H: line.H + 6}, k.accent, 1)
+	}
 }
 
 // markAt returns what is marked at f of a seek bar of the track that
@@ -101,6 +108,9 @@ func (m seekMarks) at(f float64, dur time.Duration, near float64) (string, bool)
 		return "", false
 	}
 	t := time.Duration(f * float64(dur))
+	if x := m.mix; x > 0 && (t-x).Abs() <= time.Duration(near*float64(dur)) {
+		return locales.SeekMixTip(clock(x)), true
+	}
 	if h := m.highlight; h > 0 && (t-h).Abs() <= time.Duration(near*float64(dur)) {
 		return locales.SeekHighlightTip(partKindName(sponsorblock.Highlight), clock(h)), true
 	}

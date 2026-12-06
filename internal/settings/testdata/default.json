@@ -48,6 +48,8 @@
   "audioAsAccountOffered": false,
   "crossfade": 0,
   "gaplessAlbums": true,
+  "automix": false,
+  "automixBars": 8,
   "normalize": false,
   "loudness": true,
   "surround": false,

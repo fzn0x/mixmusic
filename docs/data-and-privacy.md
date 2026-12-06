@@ -157,6 +157,10 @@ AppImage or archive copy's.
   start in them, and how fast they play there, for
   [their lyrics](lyrics.md#music-videos), kept 180 days, and the videos
   whose song has no clear match, kept 7, 400 videos at most.
+- `mixpoints.json`: where the songs you played start and end past their
+  silence, and their tempo, beats and key there, for
+  [crossfades and Automix](audio-engine.md#automix), 2,500 songs at most,
+  the latest, by video ID or a file's path and modification time.
 - `romaji/`: the dictionary of the readings of kanji, once you turn on
   romaji (11.7 MB).
 - `yt-dlp/`: what yt-dlp keeps of YouTube's player.
@@ -238,6 +242,7 @@ Where the credential store can't keep a secret:
 | Lyrics of a track on this computer | the sources on, but YouTube captions and YouTube video & comments | its title, artists, album and length, as its tags tell, unless they name no artist or [its file holds synced lyrics](lyrics.md#songs-on-this-computer); never its file, nor the lyrics it holds. A plugin's source gets the track as plugins see it, as above |
 | Translate, or romanized Arabic, while it's on beside the lyrics | Unison, which has Google translate them | the lyrics of the track that plays, with its video ID |
 | Romaji, the first time you turn it on | GitHub | a download of the dictionary of kanji readings; the lyrics stay on your computer |
+| [Automix](audio-engine.md#automix), while it's on | the sources of lyrics above, the same way | the same details of the song that plays next, to tell when it sings, beside the one playing. Its audio is measured on your computer, from what is downloaded to play it: nothing is sent, nor fetched for it |
 | Last.fm, once you connect it | Last.fm | the title, artists, album and length of what you play, and when; with Send likes as loves on, the songs you like and unlike |
 | ListenBrainz, once you connect it | ListenBrainz (`api.listenbrainz.org`), or the server you name | the title, first artist, album and length of what you play, and when, that MixMusic sent it, and for YouTube Music and Spotify tracks the service, the track's page, and Spotify's address and the ISRC where known; with Send likes as loves on, the songs you like and unlike, and the title, artist and album of a song looked up for its love |
 | Libre.fm, once you connect it | Libre.fm (`libre.fm`), or the GNU FM server you name | the title, first artist, album and length of what you play, and when; with Send likes as loves on, the songs you like and unlike |

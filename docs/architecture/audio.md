@@ -50,6 +50,12 @@
   glides to its own. Preload of the track the idle deck holds takes a new
   cue alone, and Load, Crossfade, Stop and Unload disarm it. The stretch's
   windows stay within the track, whose end plays as it is.
+  Crossfade starts the track from its `Cue.Start`, and with a `Cue.At`,
+  as the track that plays reaches that frame, telling `Mixed`
+  (`MixEvents`); a `Cue.Blend` shapes it a quantum at a time: a speed for
+  the track fading in, the bass handed over through each deck's own
+  filters, or a sweep. A seek ends a crossfade (`mix.go`,
+  [automix.md](automix.md), #551).
   `MIXMUSIC_STRETCH_WAV=<dir> go test ./internal/audio -run StretchListen`
   writes the test files at each speed, to listen to. `Stretches`
   decodes stretches of a file as a deck plays them, from the frame a seek

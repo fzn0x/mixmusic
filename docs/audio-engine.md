@@ -1,7 +1,7 @@
 # The audio engine
 <!-- docs: group=inside order=20 -->
 
-MixMusic plays YouTube Music through an audio engine of its own, written in Go. This page covers its decoders, loudness, equalizer, reverb and echo, crossfade, speed and 5.1.
+MixMusic plays YouTube Music through an audio engine of its own, written in Go. This page covers its decoders, loudness, equalizer, reverb and echo, crossfade and Automix, speed and 5.1.
 
 The engine plays everything MixMusic plays itself: YouTube Music tracks
 and podcast episodes, live streams, and Spotify tracks played from their
@@ -407,6 +407,13 @@ seconds; at 0, the default, it is off.
 
 - The next track starts on the other deck while the one playing fades
   out: one goes down and the other up, evenly, over the seconds you set.
+- **Past the silence.** Once the end of the track playing and the start
+  of the next are measured (below), the fade ends where the track falls
+  silent, a second or more under -50 dBFS, or has faded out, 30 dB under
+  its loud level, and the next starts after the silence it opens with. A
+  fade never passes over more than 12 seconds of audible music, nor
+  starts the next track past a quarter of its length. Until both are
+  measured, it starts as before.
 - A next track whose audio comes late holds the fade, a live stream's
   too: the one playing keeps its volume until the audio is there, then
   the next fades in from silence, over the seconds you set or what is
@@ -466,6 +473,54 @@ track change.
   at both ends of a track, as its file tells them, and YouTube's Opus
   files tell their ends to the sample. A few of YouTube's files start
   with up to 20 ms of near silence of their own, which plays.
+
+### Automix
+
+**Automix**, a switch in the Crossfade row, off by default, blends each
+song into the next on the beat, with **Longest blend** beside it: 4, 8
+(the default), 16 or 32 bars. The slider's seconds become the fade of
+the songs it can't blend so, or 6 seconds at 0.
+
+- **Measured on your computer.** MixMusic reads the last 70 seconds of
+  the song playing and the first 45 of the next, only from what is
+  downloaded of them (a file, a download, the offline cache, or the bytes
+  already fetched to play them), so it never fetches more. It keeps a
+  small envelope of them, never the whole decoded song, and finds their
+  tempo, from 40 to 220 BPM, guarded against half and double tempo, their
+  beats and downbeats, each with a confidence from 0 to 1, where the sound
+  starts and ends, and their key, one of 24, from the notes heard. A
+  minute of audio takes a fraction of a second. What it found is kept in
+  `mixpoints.json` in the cache folder, 2,500 songs at most. The song
+  after the next is measured too, from its start, when its audio is on
+  the computer already.
+- **Beat-matched** when both songs' beats are clear (0.55 or more) and
+  the next song reaches the tempo of the one ending by playing up to 10%
+  slower or 25% faster, after halving or doubling its tempo. Only the
+  next song is stretched, at its own pitch, and it glides back to your
+  song speed over 8 seconds once the blend ends. It comes up without its
+  bass, which hands over from one song to the other at 200 Hz in half a
+  beat, near 70% of the blend, never past 85% or 6 seconds in; then the
+  song ending fades out.
+- **On the beat** when either song's beats are clear enough (0.2 or
+  more): the blend starts on a beat of each, each at its own tempo, the
+  song ending riding a low-pass filter from 7 kHz down to 300 Hz while a
+  high-pass on the next one opens. Otherwise, the songs fade evenly.
+- **Whole bars.** The blend fills whole bars of the song ending, at least
+  4 beats and 4 seconds, and the longest blend at most, from a downbeat
+  or the line of an 8-bar phrase. Matched, the two songs' beats keep
+  within 10 ms of each other: the engine starts the next song within a
+  quantum (2.7 ms) of the frame the player names a few seconds ahead,
+  and the speed's stretch looks for its windows within 7.5 ms of where the
+  speed puts them, rather than 15.
+- **Keys and voices.** Keys that clash, both clear (0.25 or more),
+  shorten the blend to 8 beats. The synced lyrics of both songs tell when
+  each sings: when both sing through over 30% of the blend, up to 3
+  other exits are tried, and one is taken only if it halves that.
+- **What stays as before.** Songs under 45 seconds, and songs not
+  measured yet, fade as with Crossfade. Episodes, live streams, cast
+  devices and tracks Spotify plays never crossfade. A pause holds a
+  blend, and a seek or Next ends it: the song ending goes, and the next
+  plays on at its own speed.
 
 ## Speed, at the track's own pitch
 

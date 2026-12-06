@@ -9442,6 +9442,64 @@ func (msgs Messages) CopySongTitleCopied() string {
 	return Catalog.Format(msgs.locale, "copySongTitleCopied", nil)
 }
 
+// CrossfadeAutomix says "Automix"
+// in the language the app shows.
+//
+// In Settings › Playback › Sound, in the Crossfade row: the label
+// beside the switch that turns Automix on, which blends each song into the
+// next on the beat, the next one at the tempo of the one ending where it
+// can. A feature's name: keep it short.
+func CrossfadeAutomix() string { return In(i18n.Locale()).CrossfadeAutomix() }
+
+// CrossfadeAutomix says "Automix"
+// in the language of msgs.
+//
+// In Settings › Playback › Sound, in the Crossfade row: the label
+// beside the switch that turns Automix on, which blends each song into the
+// next on the beat, the next one at the tempo of the one ending where it
+// can. A feature's name: keep it short.
+func (msgs Messages) CrossfadeAutomix() string {
+	return Catalog.Format(msgs.locale, "crossfadeAutomix", nil)
+}
+
+// CrossfadeAutomixOn says "Songs blend on the beat, the next at the tempo of the one ending where it can. Others fade over {seconds, plural, one…"
+// in the language the app shows.
+//
+// In Settings › Playback › Sound, under the title Crossfade while
+// Automix (crossfadeAutomix) is on: what it does. {seconds} is the fade of
+// the songs it can't blend on the beat, as the Crossfade slider sets it, or
+// 6 at 0.
+func CrossfadeAutomixOn(seconds int) string { return In(i18n.Locale()).CrossfadeAutomixOn(seconds) }
+
+// CrossfadeAutomixOn says "Songs blend on the beat, the next at the tempo of the one ending where it can. Others fade over {seconds, plural, one…"
+// in the language of msgs.
+//
+// In Settings › Playback › Sound, under the title Crossfade while
+// Automix (crossfadeAutomix) is on: what it does. {seconds} is the fade of
+// the songs it can't blend on the beat, as the Crossfade slider sets it, or
+// 6 at 0.
+func (msgs Messages) CrossfadeAutomixOn(seconds int) string {
+	return Catalog.Format(msgs.locale, "crossfadeAutomixOn", map[string]any{"seconds": seconds})
+}
+
+// CrossfadeBars says "{bars, plural, one {# bar} other {# bars}}"
+// in the language the app shows.
+//
+// In Settings › Playback › Sound, the choices of Longest blend
+// (crossfadeLongestBlend), while Automix is on: 4, 8, 16 or 32 bars of
+// music, a bar being four beats.
+func CrossfadeBars(bars int) string { return In(i18n.Locale()).CrossfadeBars(bars) }
+
+// CrossfadeBars says "{bars, plural, one {# bar} other {# bars}}"
+// in the language of msgs.
+//
+// In Settings › Playback › Sound, the choices of Longest blend
+// (crossfadeLongestBlend), while Automix is on: 4, 8, 16 or 32 bars of
+// music, a bar being four beats.
+func (msgs Messages) CrossfadeBars(bars int) string {
+	return Catalog.Format(msgs.locale, "crossfadeBars", map[string]any{"bars": bars})
+}
+
 // CrossfadeGapless says "Keep albums gapless"
 // in the language the app shows.
 //
@@ -9476,6 +9534,24 @@ func CrossfadeGaplessDesc() string { return In(i18n.Locale()).CrossfadeGaplessDe
 // the change from an album's last song played to a track of something else.
 func (msgs Messages) CrossfadeGaplessDesc() string {
 	return Catalog.Format(msgs.locale, "crossfadeGaplessDesc", nil)
+}
+
+// CrossfadeLongestBlend says "Longest blend"
+// in the language the app shows.
+//
+// In Settings › Playback › Sound, in the Crossfade row while Automix is
+// on: the label of the choice of how long, at most, two songs play together
+// as one blends into the next, in bars of music (crossfadeBars).
+func CrossfadeLongestBlend() string { return In(i18n.Locale()).CrossfadeLongestBlend() }
+
+// CrossfadeLongestBlend says "Longest blend"
+// in the language of msgs.
+//
+// In Settings › Playback › Sound, in the Crossfade row while Automix is
+// on: the label of the choice of how long, at most, two songs play together
+// as one blends into the next, in bars of music (crossfadeBars).
+func (msgs Messages) CrossfadeLongestBlend() string {
+	return Catalog.Format(msgs.locale, "crossfadeLongestBlend", nil)
 }
 
 // CrossfadeOff says "Off: tracks follow each other."
@@ -29748,6 +29824,24 @@ func (msgs Messages) PlayerMiniPlayer() string {
 	return Catalog.Format(msgs.locale, "playerMiniPlayer", nil)
 }
 
+// PlayerMixCountdown says "{beats, plural, one {# beat} other {# beats}} to the next song"
+// in the language the app shows.
+//
+// The tooltip of the number that counts down, beside the time of the song
+// that plays, the last 16 beats before Automix blends it into the next
+// song.
+func PlayerMixCountdown(beats int) string { return In(i18n.Locale()).PlayerMixCountdown(beats) }
+
+// PlayerMixCountdown says "{beats, plural, one {# beat} other {# beats}} to the next song"
+// in the language of msgs.
+//
+// The tooltip of the number that counts down, beside the time of the song
+// that plays, the last 16 beats before Automix blends it into the next
+// song.
+func (msgs Messages) PlayerMixCountdown(beats int) string {
+	return Catalog.Format(msgs.locale, "playerMixCountdown", map[string]any{"beats": beats})
+}
+
 // PlayerNext says "Next"
 // in the language the app shows.
 func PlayerNext() string { return In(i18n.Locale()).PlayerNext() }
@@ -37448,6 +37542,24 @@ func (msgs Messages) SeekHighlightTip(kind string, time_ string) string {
 	return Catalog.Format(msgs.locale, "seekHighlightTip", map[string]any{"kind": kind, "time": time_})
 }
 
+// SeekMixTip says "The next song comes in at {at}"
+// in the language the app shows.
+//
+// On the seek bars, the tooltip of the mark where Automix starts to blend
+// the song that plays into the next one. {at} is the time of the song
+// there, as 3:12.
+func SeekMixTip(at string) string { return In(i18n.Locale()).SeekMixTip(at) }
+
+// SeekMixTip says "The next song comes in at {at}"
+// in the language of msgs.
+//
+// On the seek bars, the tooltip of the mark where Automix starts to blend
+// the song that plays into the next one. {at} is the time of the song
+// there, as 3:12.
+func (msgs Messages) SeekMixTip(at string) string {
+	return Catalog.Format(msgs.locale, "seekMixTip", map[string]any{"at": at})
+}
+
 // SeekPartTip says "{kind}, {from} to {to}"
 // in the language the app shows.
 func SeekPartTip(kind string, from string, to string) string {
@@ -41592,6 +41704,186 @@ func (msgs Messages) TrackInfoMenuItem() string {
 	return Catalog.Format(msgs.locale, "trackInfoMenuItem", nil)
 }
 
+// TrackInfoMix says "Next song"
+// in the language the app shows.
+//
+// In Track info of the song that plays, the label of the row that tells how
+// it blends into the next song, as Crossfade or Automix plans it.
+func TrackInfoMix() string { return In(i18n.Locale()).TrackInfoMix() }
+
+// TrackInfoMix says "Next song"
+// in the language of msgs.
+//
+// In Track info of the song that plays, the label of the row that tells how
+// it blends into the next song, as Crossfade or Automix plans it.
+func (msgs Messages) TrackInfoMix() string {
+	return Catalog.Format(msgs.locale, "trackInfoMix", nil)
+}
+
+// TrackInfoMixFade says "Fades in at {at}, over {seconds, plural, one {# second} other {# seconds}}"
+// in the language the app shows.
+//
+// In Track info of the song that plays, beside Next song (trackInfoMix):
+// the next song fades in as the one playing fades out, from {at}, the time
+// of the song that plays, as 3:12, past the silence at either end.
+func TrackInfoMixFade(at string, seconds int) string {
+	return In(i18n.Locale()).TrackInfoMixFade(at, seconds)
+}
+
+// TrackInfoMixFade says "Fades in at {at}, over {seconds, plural, one {# second} other {# seconds}}"
+// in the language of msgs.
+//
+// In Track info of the song that plays, beside Next song (trackInfoMix):
+// the next song fades in as the one playing fades out, from {at}, the time
+// of the song that plays, as 3:12, past the silence at either end.
+func (msgs Messages) TrackInfoMixFade(at string, seconds int) string {
+	return Catalog.Format(msgs.locale, "trackInfoMixFade", map[string]any{"at": at, "seconds": seconds})
+}
+
+// TrackInfoMixMatched says "Comes in on the beat at {at}, at this song's tempo, over {bars, plural, one {# bar} other {# bars}}"
+// in the language the app shows.
+//
+// In Track info of the song that plays, beside Next song (trackInfoMix):
+// Automix plays the next song a little slower or faster, at its own pitch,
+// for its beats to fall on this song's, from {at}, the time of the song
+// that plays, as 3:12, over {bars} bars of four beats.
+func TrackInfoMixMatched(at string, bars int) string {
+	return In(i18n.Locale()).TrackInfoMixMatched(at, bars)
+}
+
+// TrackInfoMixMatched says "Comes in on the beat at {at}, at this song's tempo, over {bars, plural, one {# bar} other {# bars}}"
+// in the language of msgs.
+//
+// In Track info of the song that plays, beside Next song (trackInfoMix):
+// Automix plays the next song a little slower or faster, at its own pitch,
+// for its beats to fall on this song's, from {at}, the time of the song
+// that plays, as 3:12, over {bars} bars of four beats.
+func (msgs Messages) TrackInfoMixMatched(at string, bars int) string {
+	return Catalog.Format(msgs.locale, "trackInfoMixMatched", map[string]any{"at": at, "bars": bars})
+}
+
+// TrackInfoMixOnBeat says "Comes in on the beat at {at}"
+// in the language the app shows.
+//
+// In Track info of the song that plays, beside Next song (trackInfoMix):
+// Automix starts the next song on a beat, each song at its own tempo, at
+// {at}, the time of the song that plays, as 3:12.
+func TrackInfoMixOnBeat(at string) string { return In(i18n.Locale()).TrackInfoMixOnBeat(at) }
+
+// TrackInfoMixOnBeat says "Comes in on the beat at {at}"
+// in the language of msgs.
+//
+// In Track info of the song that plays, beside Next song (trackInfoMix):
+// Automix starts the next song on a beat, each song at its own tempo, at
+// {at}, the time of the song that plays, as 3:12.
+func (msgs Messages) TrackInfoMixOnBeat(at string) string {
+	return Catalog.Format(msgs.locale, "trackInfoMixOnBeat", map[string]any{"at": at})
+}
+
+// TrackInfoMixWhyApart says "Their tempos are too far apart to match."
+// in the language the app shows.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song: why Automix doesn't play the next song at this one's tempo. It
+// would have to play more than 10% slower or 25% faster.
+func TrackInfoMixWhyApart() string { return In(i18n.Locale()).TrackInfoMixWhyApart() }
+
+// TrackInfoMixWhyApart says "Their tempos are too far apart to match."
+// in the language of msgs.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song: why Automix doesn't play the next song at this one's tempo. It
+// would have to play more than 10% slower or 25% faster.
+func (msgs Messages) TrackInfoMixWhyApart() string {
+	return Catalog.Format(msgs.locale, "trackInfoMixWhyApart", nil)
+}
+
+// TrackInfoMixWhyNoBeats says "Neither song has a clear beat."
+// in the language the app shows.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song: why Automix fades them as Crossfade does, rather than on the beat.
+func TrackInfoMixWhyNoBeats() string { return In(i18n.Locale()).TrackInfoMixWhyNoBeats() }
+
+// TrackInfoMixWhyNoBeats says "Neither song has a clear beat."
+// in the language of msgs.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song: why Automix fades them as Crossfade does, rather than on the beat.
+func (msgs Messages) TrackInfoMixWhyNoBeats() string {
+	return Catalog.Format(msgs.locale, "trackInfoMixWhyNoBeats", nil)
+}
+
+// TrackInfoMixWhyNoRoom says "The songs leave no room for a longer blend."
+// in the language the app shows.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song: why the blend is shorter, or plainer, than Automix would make it,
+// as the end of this song or the start of the next is too short for it.
+func TrackInfoMixWhyNoRoom() string { return In(i18n.Locale()).TrackInfoMixWhyNoRoom() }
+
+// TrackInfoMixWhyNoRoom says "The songs leave no room for a longer blend."
+// in the language of msgs.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song: why the blend is shorter, or plainer, than Automix would make it,
+// as the end of this song or the start of the next is too short for it.
+func (msgs Messages) TrackInfoMixWhyNoRoom() string {
+	return Catalog.Format(msgs.locale, "trackInfoMixWhyNoRoom", nil)
+}
+
+// TrackInfoMixWhyShort says "One of the songs is under 45 seconds."
+// in the language the app shows.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song: why Automix fades them as Crossfade does, rather than on the beat.
+func TrackInfoMixWhyShort() string { return In(i18n.Locale()).TrackInfoMixWhyShort() }
+
+// TrackInfoMixWhyShort says "One of the songs is under 45 seconds."
+// in the language of msgs.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song: why Automix fades them as Crossfade does, rather than on the beat.
+func (msgs Messages) TrackInfoMixWhyShort() string {
+	return Catalog.Format(msgs.locale, "trackInfoMixWhyShort", nil)
+}
+
+// TrackInfoMixWhyUnclear says "A song's beat isn't clear enough to match their tempos."
+// in the language the app shows.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song: why Automix starts the next song on the beat but at its own tempo.
+func TrackInfoMixWhyUnclear() string { return In(i18n.Locale()).TrackInfoMixWhyUnclear() }
+
+// TrackInfoMixWhyUnclear says "A song's beat isn't clear enough to match their tempos."
+// in the language of msgs.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song: why Automix starts the next song on the beat but at its own tempo.
+func (msgs Messages) TrackInfoMixWhyUnclear() string {
+	return Catalog.Format(msgs.locale, "trackInfoMixWhyUnclear", nil)
+}
+
+// TrackInfoMixWhyUnmeasured says "One of the songs isn't measured yet: its audio hasn't all come."
+// in the language the app shows.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song: why Automix fades them as Crossfade does for now. MixMusic measures
+// the end of this song and the start of the next from their audio as it
+// downloads.
+func TrackInfoMixWhyUnmeasured() string { return In(i18n.Locale()).TrackInfoMixWhyUnmeasured() }
+
+// TrackInfoMixWhyUnmeasured says "One of the songs isn't measured yet: its audio hasn't all come."
+// in the language of msgs.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song: why Automix fades them as Crossfade does for now. MixMusic measures
+// the end of this song and the start of the next from their audio as it
+// downloads.
+func (msgs Messages) TrackInfoMixWhyUnmeasured() string {
+	return Catalog.Format(msgs.locale, "trackInfoMixWhyUnmeasured", nil)
+}
+
 // TrackInfoMono says "Mono"
 // in the language the app shows.
 func TrackInfoMono() string { return In(i18n.Locale()).TrackInfoMono() }
@@ -41932,6 +42224,42 @@ func TrackInfoTags() string { return In(i18n.Locale()).TrackInfoTags() }
 // in the language of msgs.
 func (msgs Messages) TrackInfoTags() string {
 	return Catalog.Format(msgs.locale, "trackInfoTags", nil)
+}
+
+// TrackInfoTempo says "Tempo"
+// in the language the app shows.
+//
+// In Track info of the song that plays, the label of the row of its tempo
+// at its end, in beats a minute (trackInfoTempoValue), as Automix measured
+// it.
+func TrackInfoTempo() string { return In(i18n.Locale()).TrackInfoTempo() }
+
+// TrackInfoTempo says "Tempo"
+// in the language of msgs.
+//
+// In Track info of the song that plays, the label of the row of its tempo
+// at its end, in beats a minute (trackInfoTempoValue), as Automix measured
+// it.
+func (msgs Messages) TrackInfoTempo() string {
+	return Catalog.Format(msgs.locale, "trackInfoTempo", nil)
+}
+
+// TrackInfoTempoValue says "{bpm, number, ::group-off} BPM"
+// in the language the app shows.
+//
+// In Track info, beside Tempo (trackInfoTempo): the song's tempo in beats
+// per minute, a whole number. BPM is the usual abbreviation of beats per
+// minute: use the one of the language.
+func TrackInfoTempoValue(bpm int) string { return In(i18n.Locale()).TrackInfoTempoValue(bpm) }
+
+// TrackInfoTempoValue says "{bpm, number, ::group-off} BPM"
+// in the language of msgs.
+//
+// In Track info, beside Tempo (trackInfoTempo): the song's tempo in beats
+// per minute, a whole number. BPM is the usual abbreviation of beats per
+// minute: use the one of the language.
+func (msgs Messages) TrackInfoTempoValue(bpm int) string {
+	return Catalog.Format(msgs.locale, "trackInfoTempoValue", map[string]any{"bpm": bpm})
 }
 
 // TrackInfoTitle says "track info"

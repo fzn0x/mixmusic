@@ -304,6 +304,42 @@ func readingLyrics(view *lyricsScroll) bool {
 	return lyricsNow().Sub(view.userAt) <= lyricsPause()
 }
 
+// The lines of synced lyrics other than the line sung are drawn at
+// restScale of their size, and those still to come at restOpacity too,
+// each moving there over rankMotion as the song goes from line to line.
+const (
+	restScale   = 0.9
+	restOpacity = 0.75
+	rankMotion  = 300 * time.Millisecond
+)
+
+// lineRank sets line i of synced lyrics apart from the line sung, active,
+// while on: smaller, and fainter when it's still to come, as the line sung
+// grows back to its size. The line is scaled as it's drawn, not laid out
+// again, so the lines keep their places as the song moves on: about the
+// start of its words, padX in from its edge, halfway down.
+func lineRank(c *ui.Context, line ui.Element, on bool, i, active int, padX float32) {
+	scale, opacity := float32(1), float32(1)
+	if on && i != active {
+		scale = restScale
+		if i > active {
+			opacity = restOpacity
+		}
+	}
+	scale = line.Animate("rank-scale", scale, rankMotion)
+	opacity = line.Animate("rank-opacity", opacity, rankMotion)
+	if scale != 1 {
+		x, dx := float32(0), padX*(1-scale)
+		if c.Direction() == ui.RightToLeft {
+			x, dx = 1, -dx
+		}
+		line.TransformOrigin(x, 0.5).Scale(scale, scale).Translate(dx, 0)
+	}
+	if opacity != 1 {
+		line.Opacity(opacity)
+	}
+}
+
 // lyrics follows the track playing: synchronized lines light up as they
 // are sung. large sets them at the size of the now playing page.
 func (s *shell) lyrics(c *ui.Context, large bool) { s.lyricsWith(c, lyricsOptions{large: large}) }
@@ -481,6 +517,11 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 					ui.Text(c, meaning).FontSize(sub).TextColor(k.muted)
 				}
 			})
+		}
+		// In the phone's now playing sheet, the line sung stands out by its
+		// size too (#1057).
+		if o.sheet {
+			lineRank(c, p, synced && active >= 0 && !finding && !s.lyricPick.picking(t.ID), i, active, 24)
 		}
 		// A line found shows the accent behind it, the current one more.
 		if finding {

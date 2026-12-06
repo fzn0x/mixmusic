@@ -217,31 +217,7 @@ func TestPhoneNowPlayingSheetStage(t *testing.T) {
 // song goes on to other lines, then follows the song again (#1053): they
 // went back to the line sung after four, while still read.
 func TestPhoneLyricsStayWhereScrolled(t *testing.T) {
-	asDevice(t, "android", 393, 873)
-	s := newTestShell(t)
-	track := testTracks[0]
-	var lines []lyrics.Line
-	for i := range 40 {
-		lines = append(lines, lyrics.Line{TimeMs: i * 2000, Text: "Line number " + count(i)})
-	}
-	s.loads["lyrics:"+track.ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "Unison", Language: "en", Lines: lines}}
-	s.p.PlayTracks([]media.Track{track}, 0)
-	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
-	tt := testerOf(t, s, 393, 873)
-	defer func(was func() time.Time) { lyricsNow = was }(lyricsNow)
-	lyricsNow = tt.Now
-	at := func(sec int) {
-		t.Helper()
-		pos := time.Duration(sec) * time.Second
-		s.p.Time(pos, 200*time.Second)
-		s.settle(t, func(st player.State) bool { return st.Position == pos })
-		tt.Frame()
-	}
-	at(20)
-	s.openNowSheet()
-	s.phone.pages.Page = sheetLyrics
-	tt.Frame()
-	tt.Advance(time.Second)
+	s, tt, at := sheetLyricsAt(t, 20)
 	if got := s.lyricsView.sheet.scrolled; got != 10 {
 		t.Fatalf("at 20 s the lyrics follow line %d, want 10", got)
 	}
@@ -271,5 +247,79 @@ func TestPhoneLyricsStayWhereScrolled(t *testing.T) {
 	tt.Advance(time.Second)
 	if got := s.lyricsView.sheet.scrolled; got != 16 {
 		t.Errorf("eleven seconds on, the lyrics follow line %d, want 16", got)
+	}
+}
+
+// sheetLyricsAt opens the now playing sheet's lyrics on an Android phone,
+// 393 by 873, with a song playing whose 40 synced lines, "Line number
+// one" on, each last two seconds, at sec seconds into it. at moves the
+// song to another second. The time of the user's scrolling is the
+// Tester's.
+func sheetLyricsAt(t *testing.T, sec int) (s *shell, tt *ui.Tester, at func(sec int)) {
+	t.Helper()
+	asDevice(t, "android", 393, 873)
+	s = newTestShell(t)
+	track := testTracks[0]
+	var lines []lyrics.Line
+	for i := range 40 {
+		lines = append(lines, lyrics.Line{TimeMs: i * 2000, Text: "Line number " + count(i)})
+	}
+	s.loads["lyrics:"+track.ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "Unison", Language: "en", Lines: lines}}
+	s.p.PlayTracks([]media.Track{track}, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
+	tt = testerOf(t, s, 393, 873)
+	was := lyricsNow
+	t.Cleanup(func() { lyricsNow = was })
+	lyricsNow = tt.Now
+	at = func(sec int) {
+		t.Helper()
+		pos := time.Duration(sec) * time.Second
+		s.p.Time(pos, 200*time.Second)
+		s.settle(t, func(st player.State) bool { return st.Position == pos })
+		tt.Frame()
+	}
+	at(sec)
+	s.openNowSheet()
+	s.phone.pages.Page = sheetLyrics
+	tt.Frame()
+	tt.Advance(time.Second)
+	return s, tt, at
+}
+
+// TestPhoneLyricsRank sets the line sung apart in the sheet's synced
+// lyrics by its size too (#1057): the others are drawn at restScale, their
+// words starting where the line sung's do, and the next line sung grows
+// to its size as the song reaches it, rather than jumps.
+func TestPhoneLyricsRank(t *testing.T) {
+	_, tt, at := sheetLyricsAt(t, 20)
+	box := func(n int) ui.Rect {
+		t.Helper()
+		r, ok := tt.Find("Line number " + count(n))
+		if !ok {
+			t.Fatalf("no line %d: %q", n, tt.Texts())
+		}
+		return r
+	}
+	// The width of a line, and where its words start, 24 DIPs in by its
+	// scale.
+	width := func(r ui.Rect) float32 { return r.W / 393 }
+	start := func(r ui.Rect) float32 { return r.X + 24*r.W/393 }
+	near := func(a, b float32) bool { return a-b < 0.01 && b-a < 0.01 }
+	sung, before, after := box(10), box(9), box(11)
+	if !near(width(sung), 1) || !near(width(before), restScale) || !near(width(after), restScale) {
+		t.Errorf("at line 10, lines 9, 10 and 11 are drawn at %v, %v and %v of their size, want %v, 1 and %v",
+			width(before), width(sung), width(after), restScale, restScale)
+	}
+	if !near(start(before), start(sung)) || !near(start(after), start(sung)) {
+		t.Errorf("the words of lines 9, 10 and 11 start at %v, %v and %v", start(before), start(sung), start(after))
+	}
+	at(22)
+	tt.Advance(rankMotion / 3)
+	if w := width(box(11)); w <= restScale+0.01 || w >= 0.99 {
+		t.Errorf("a third of the way, line 11 is drawn at %v of its size, want between %v and 1", w, restScale)
+	}
+	tt.Advance(time.Second)
+	if w, was := width(box(11)), width(box(10)); !near(w, 1) || !near(was, restScale) {
+		t.Errorf("at line 11, lines 10 and 11 are drawn at %v and %v of their size, want %v and 1", was, w, restScale)
 	}
 }

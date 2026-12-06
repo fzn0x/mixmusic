@@ -14,7 +14,7 @@ Lyrics come from Better Lyrics, Unison, lrc.red, Spotify, LRCLIB, QQ Music, YouT
 
 ![The lyrics panel at the right of the window, beside Library › Liked: its Synced and Plain text choice, the Translate and Romaji switches, and the lyrics of アイドル by YOASOBI, the line sung now lighting up in the accent colour](shots/lyrics.webp)
 
-The panel and the page show the same lyrics, with the same switches above them, and each keeps where it was scrolled. Synced lyrics follow the song; scroll them to read back or ahead, and they stay where you put them for a few seconds, ten on a phone or a tablet, before they follow again. Click a line of synced lyrics to play the song from there, once it plays: a song you paused stays paused. To find a line by its words, use [Find in the lyrics](#find-in-the-lyrics).
+The panel and the page show the same lyrics, with the same switches above them, and each keeps where it was scrolled. Synced lyrics follow the song; scroll them to read back or ahead, and they stay where you put them for a few seconds, ten on a phone or a tablet, before they follow again. On a phone or a tablet, the line sung is a little larger than the others, the lines still to come are fainter, and each line grows as the song reaches it. Click a line of synced lyrics to play the song from there, once it plays: a song you paused stays paused. To find a line by its words, use [Find in the lyrics](#find-in-the-lyrics).
 
 The panel says what it found:
 

@@ -1,10 +1,11 @@
 package app
 
 // The tracks of the offline cache (#550): the cache keeps the audio of the
-// tracks played, by video ID, and the app records beside it what Library ›
+// tracks played, by video ID, or a key of a music server's track
+// (stream.TrackKey), and the app records beside it what Library ›
 // Downloads' In the offline cache lists of each, its title, artists,
 // album, cover and length, as the track it played as, and its lyrics once
-// they loaded, in a file of its own by video ID in the cache folder's
+// they loaded, in a file of its own by that name in the cache folder's
 // "offline-tracks". A track is recorded as it is readied to play, or to
 // be fetched ahead: a track cached before gets its record as it plays
 // again. A record whose audio the cache no longer holds goes as the list
@@ -147,9 +148,16 @@ func sameLook(a, b media.Track) bool {
 // noteCached records a track readied to play from the audio of src, as
 // Prepare found it, for the list of the cache's tracks, beside the
 // player: a stream of YouTube that isn't live, of a track that isn't an
-// episode.
+// episode, or a track of the user's music server, by the name the cache
+// keeps its audio by.
 func (a *App) noteCached(t media.Track, src PlaybackSource, err error) {
 	if err != nil || src.Mode != PlaybackStream || src.Live || t.IsEpisode() || t.Source == media.SourceFile {
+		return
+	}
+	if t.Source == media.SourceServer {
+		if key := a.cachedKey(t); key != "" {
+			go a.recordCached(key, t)
+		}
 		return
 	}
 	source, video, perr := media.ParseID(src.Track.ID)
@@ -157,6 +165,18 @@ func (a *App) noteCached(t media.Track, src PlaybackSource, err error) {
 		return
 	}
 	go a.recordCached(video, t)
+}
+
+// cachedKey is the name the offline cache keeps the audio of t, a track of
+// the user's music server, by, at the quality the settings stream it at:
+// "" while signed out.
+func (a *App) cachedKey(t media.Track) string {
+	c := a.serverConnection()
+	_, native, err := media.ParseID(t.ID)
+	if c == nil || err != nil {
+		return ""
+	}
+	return serverCacheKey(c, native, a.serverQuality())
 }
 
 // cachedTrack is a track of the cache, and when it last played.

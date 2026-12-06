@@ -50,8 +50,13 @@ type keptFile struct {
 }
 
 // keptVideo is the video whose audio plays t, as the downloads, YouTube
-// Music or the recording found before tell it: "" when unknown.
+// Music or the recording found before tell it, or of a track of the
+// user's music server, the name the offline cache keeps its audio by
+// (cachedKey): "" when unknown.
 func (a *App) keptVideo(t media.Track) string {
+	if t.Source == media.SourceServer {
+		return a.cachedKey(t)
+	}
 	if k, ok := a.downloads.Lookup(t.ID); ok {
 		return k.Video
 	}

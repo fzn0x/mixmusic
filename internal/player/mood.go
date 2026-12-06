@@ -95,6 +95,11 @@ func (p *Player) pace(s settings.Settings, t media.Track, live bool) {
 	}
 }
 
+// StepChanged takes in that the player plays in step with others, or no
+// longer, as its Services' InStep tells: the current track takes its mood
+// again.
+func (p *Player) StepChanged() { p.do(func() { p.applySpeed(p.svc.Settings()) }) }
+
 // repace takes the current track's pace again, as where it plays changed:
 // the stream that loads it there next plays at it.
 func (p *Player) repace() {

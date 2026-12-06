@@ -70,6 +70,9 @@ type Folder struct {
 	// MixMusic isn't allowed to: their tracks stay as the scan before
 	// found them, until a scan reads them.
 	Unread []string
+	// LeftOut are the folders in it that the settings leave out, which
+	// the scan passed over, with how many music files each holds (#645).
+	LeftOut []LeftOut
 	// Problem is why the folder can't be read, as when it is on a drive
 	// that isn't there: "" when it can. Its tracks stay meanwhile.
 	Problem string
@@ -115,6 +118,8 @@ type Index struct {
 	// did, and stats what the files beyond the index looked like lately.
 	gone  map[string]bool
 	stats map[string]stat
+	// leave is what the library leaves out of the folders (leaveout.go).
+	leave leaveOut
 	// version counts the changes to the entries, which views is of.
 	version uint64
 	views   *views

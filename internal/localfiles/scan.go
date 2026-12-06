@@ -70,6 +70,7 @@ type found struct {
 
 func (x *Index) scan(ctx context.Context, folders []string) error {
 	var files []found
+	left := x.leftOutFolders()
 	status := make([]Folder, len(folders))
 	why := make([]error, len(folders))
 	// same is the earlier folder a folder is the same as, reached by
@@ -85,7 +86,7 @@ func (x *Index) scan(ctx context.Context, folders []string) error {
 			same[i] = j
 			continue
 		}
-		w, err := x.walkFolder(ctx, i, root)
+		w, err := x.walkFolder(ctx, i, root, left)
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
@@ -98,6 +99,7 @@ func (x *Index) scan(ctx context.Context, folders []string) error {
 		}
 		files = append(files, w.files...)
 		status[i].Unread, why[i] = w.unread, w.why
+		status[i].LeftOut = w.leftOut
 	}
 	x.changed()
 
@@ -168,7 +170,7 @@ func (x *Index) scan(ctx context.Context, folders []string) error {
 		}
 	}
 	for i, j := range same {
-		status[i].Tracks, status[i].Skipped = status[j].Tracks, status[j].Skipped
+		status[i].Tracks, status[i].Skipped, status[i].LeftOut = status[j].Tracks, status[j].Skipped, status[j].LeftOut
 	}
 	x.mu.Lock()
 	x.entries, x.folders = next, status
@@ -182,21 +184,23 @@ func (x *Index) scan(ctx context.Context, folders []string) error {
 	return nil
 }
 
-// walked is what a scan found in a music folder: its music files, and the
+// walked is what a scan found in a music folder: its music files, the
 // folders in it that it couldn't read, of the first of which why tells
-// why.
+// why, and those it passed over, as the settings leave them out.
 type walked struct {
-	files  []found
-	unread []string
-	why    error
+	files   []found
+	unread  []string
+	why     error
+	leftOut []LeftOut
 }
 
 // walkFolder finds the music files of root, the folder scanned i, and of
-// the folders in it, but hidden ones. A folder in it that can't be read,
-// as one MixMusic isn't allowed to, or one that holds a file that can't
-// be looked at, is unread; one that's gone holds nothing. err is why root
-// itself can't be read.
-func (x *Index) walkFolder(ctx context.Context, i int, root string) (w walked, err error) {
+// the folders in it, but hidden ones and those of left, the folders left
+// out, by pathKey, whose music files it only counts. A folder in it that
+// can't be read, as one MixMusic isn't allowed to, or one that holds a
+// file that can't be looked at, is unread; one that's gone holds nothing.
+// err is why root itself can't be read.
+func (x *Index) walkFolder(ctx context.Context, i int, root string, left map[string]bool) (w walked, err error) {
 	walk := x.walk
 	if walk == nil {
 		walk = WalkRoot
@@ -229,6 +233,10 @@ func (x *Index) walkFolder(ctx context.Context, i int, root string) (w walked, e
 			if path != root && strings.HasPrefix(d.Name(), ".") {
 				return filepath.SkipDir
 			}
+			if path != root && left[pathKey(path)] {
+				w.leftOut = append(w.leftOut, LeftOut{Path: path, Tracks: countMusic(walk, path)})
+				return filepath.SkipDir
+			}
 			return nil
 		case !d.Type().IsRegular() || !Plays(path):
 			return nil
@@ -250,6 +258,7 @@ func (x *Index) walkFolder(ctx context.Context, i int, root string) (w walked, e
 		err = rootErr
 	}
 	slices.Sort(w.unread)
+	sortLeftOut(w.leftOut)
 	return w, err
 }
 

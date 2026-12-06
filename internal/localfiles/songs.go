@@ -315,17 +315,6 @@ func songTrack(s *linkedSong, entries map[string]Entry) media.Track {
 	return t
 }
 
-// leadOf is the path of the first copy of a song the index holds, which
-// the lists show, while the lock is held.
-func (x *Index) leadOf(s *linkedSong) string {
-	for _, p := range s.copies {
-		if e, ok := x.entries[p]; ok && e.Skipped == "" {
-			return p
-		}
-	}
-	return ""
-}
-
 // songOf returns the song of a song's ID or of a copy's, while the lock
 // is held.
 func (x *Index) songOf(id string) *linkedSong {

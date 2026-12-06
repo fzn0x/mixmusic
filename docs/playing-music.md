@@ -240,6 +240,21 @@ The player bar shows the speed after the artists while it isn't 1×. The clock, 
 
 Spotify plays its own tracks and episodes at their own speed, in MixMusic or on Spotify Connect, and live streams play as they're broadcast: for those, the speed button is dimmed, and its tip tells why. Spotify tracks played from YouTube Music take the speed.
 
+## Sound moods
+
+A sound mood changes how songs sound, beside their speed: as a fan's upload of a song slowed down, sped up or turning around your head would, while the plays and the likes count for the song itself.
+
+- **Off,** the default: songs play as they are, sample for sample.
+- **Slowed + reverb** plays at 0.85×, 2.81 semitones lower, in the concert hall of [the reverb](#reverb-and-echo), its room at 50% and the song's own sound at 80%.
+- **Nightcore** plays at 1.25×, 3.86 semitones higher, with no reverb.
+- **8D** plays at 1×, turning around your head in the same hall, at 22% and the song's sound at 91%. The ear turned from the sound hears it up to 0.66 ms later, with fewer highs, as a head shades it; each ear keeps its own side of the song, and the level stays within 1 dB all the way around. It's best heard in headphones; on [5.1 speakers](#51-surround), the sound turns around the five of them. **8D period,** from 3 to 30 seconds by 0.5 (8 at first), is how long a turn takes, and **8D direction** which way it passes in front of you, left to right or right to left. Turning 8D on or off fades over 50 ms. One turn carries on through a crossfade, into the next track and across a seek, and stands still while the music is paused.
+
+Choose one in **Settings › Playback › Sound mood**, under the speed, in the speed button's menu, in the [mini player](desktop.md#the-mini-player)'s menu on a right click, or with the commands Sound mood: Off, Slowed + reverb, Nightcore and 8D. While one plays, the player bar names it after the artists; a click on its name turns it off. While a mood plays, its reverb takes the place of the room you set.
+
+The speed you set plays on top of the mood and moves only the tempo: 1.5× in Slowed + reverb plays at 1.275×, 2.81 semitones lower. The rate you hear goes no faster than 3×, so it runs from 0.425× to 2.55× in Slowed + reverb and from 0.625× to 3× in Nightcore. The speed button and Settings show the speed you set; the clock, synced lyrics, crossfade, Last.fm, Discord, plugins, the system's media controls and the picture of music videos follow the rate you hear, and a rate set over MPRIS on Linux is a rate to hear: MixMusic keeps it over the mood's shift as the speed.
+
+Moods play the songs MixMusic plays itself. Podcast episodes play as they are, and so does what Spotify's players and a [cast device](casting.md) play, which takes only a speed: there, the moods are dimmed in the menus, and their tips tell why. A live stream plays as it's broadcast, and a [listening room](listen-with-friends.md) in step with its guests: they play no Nightcore, and only the reverb of Slowed + reverb. The moods sound the same on Windows, macOS and Linux, and [the audio engine](audio-engine.md#sound-moods) tells how they're made.
+
 ## Dislikes and skipping
 
 Dislike a song you never want to hear again:

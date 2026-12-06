@@ -1,7 +1,7 @@
 # The audio engine
 <!-- docs: group=inside order=20 -->
 
-MixMusic plays YouTube Music through an audio engine of its own, written in Go. This page covers its decoders, loudness, equalizer, reverb and echo, crossfade and Automix, speed and 5.1.
+MixMusic plays YouTube Music through an audio engine of its own, written in Go. This page covers its decoders, loudness, equalizer, reverb and echo, crossfade and Automix, speed, sound moods and 5.1.
 
 The engine plays everything MixMusic plays itself: YouTube Music tracks
 and podcast episodes, live streams, and Spotify tracks played from their
@@ -81,12 +81,14 @@ In order:
 
 1. **The deck** reads the track and decodes it into a buffer of about 1.4
    seconds of audio.
-2. **Speed** stretches or squeezes it, at its own pitch, when it isn't 1×.
+2. **Speed** stretches or squeezes it, at its own pitch, when it isn't 1×,
+   and a **sound mood**'s tape plays it faster or slower, pitch and all.
 3. **Even loudness** turns the track down when it is loud, as below.
 4. **The two decks are mixed**, which a crossfade moves from one to the
    other.
 5. **The preamp and the equalizer** shape the sound.
-6. **The echo**, then **the reverb**, when they're on.
+6. **The echo**, then **8D**'s turn around the head, then **the reverb**,
+   when they're on.
 7. **Stereo width and crossfeed**, on stereo, then **mono and balance**.
 8. **The correction of your headphones**, when one is chosen.
 9. **Volume levelling**, when it's on, squeezes loud and quiet moments
@@ -542,6 +544,55 @@ last sample, rather than fade into silence, and the next one follows on.
 The clock, the seek bar and synced lyrics keep the track's own time.
 Spotify's players and live streams keep their own speed, and the speed
 button is dimmed for them.
+
+## Sound moods
+
+A sound mood (#547) plays songs as Slowed + reverb, Nightcore or 8D;
+[playing music](playing-music.md#sound-moods) tells what each sounds like
+and where to choose it. Off, the engine plays as it did before the moods,
+sample for sample: each stage of them is skipped.
+
+**The tape.** Slowed + reverb and Nightcore play a deck's track on a tape
+at 0.85× and 1.25×, after the stretch that plays it at its speed, so that
+its pitch moves with its tempo, 2.81 semitones down or 3.86 up, as a tape
+played slower or faster moves it, and the speed set moves the tempo
+alone. The tape is a converter of [the resampler](#resampling): at 0.85×,
+the stretch's frames are taken as 40,800 a second and played at 48,000, at
+1.25×, as 60,000. Its converters, one for stereo and one for 5.1, are made
+as the track loads or the mood changes, not on the audio thread, and a
+mood that comes or goes while the track plays fades the tape out and in
+over 5 ms each way, rather than click. The tape plays no faster than 3×,
+the speed a deck's buffer is made for: under Nightcore, the stretch slows
+to 2.4× at most. A live stream plays no tape, as it comes only as fast as
+it's broadcast. Where the track is heard counts what the tape holds back,
+a few milliseconds, so the clock and synced lyrics stay true.
+
+**The reverb.** Slowed + reverb and 8D play the hall of
+[the reverb](#reverb-and-echo), at a wet level of 50% and a dry one of
+80%, and of 22% and 91%: while the track that plays has one of them, its
+hall takes the place of the room set in Settings, gliding as a new room
+does, and gives way back as it goes. Between two tracks, the mood stays,
+so that its tail rings out.
+
+**8D** turns the sound around the head, once every 3 to 30 seconds, after
+the echo and before the reverb. For headphones, a spherical head after
+Brown and Duda (1998) keeps each ear's own channel: the ear turned from
+the sound hears it later, by Woodworth's path around a head of 8.75 cm,
+up to 0.66 ms as the sound passes beside it, through a fractional delay of
+Lagrange's cubic, and through the head's shadow, a shelf that turns at
+1.25 kHz and takes the highs down to Brown and Duda's gain at its angle,
+the most 60° to the side. The ear turned to the sound hears it as it is.
+A gain that follows the shadow keeps the level of music, whose power
+spreads evenly over its octaves, within 1 dB around the circle. On 5.1,
+the left and the right of the sound turn around the five speakers, 60°
+apart as the front speakers are, each played on the two speakers beside
+it at a constant power; the subwoofer stays. One turn serves both decks
+of a crossfade, carries on into the next track and across a seek, and
+stands still while the music is paused; 8D fades in and out over 50 ms.
+
+The stages allocate nothing on the audio thread, and run in a small part
+of a block's time: on a desktop processor, about 7 µs a block of 128
+frames for the tape and 3 µs for 8D, of the 2.7 ms the block lasts.
 
 ## Surround sound
 

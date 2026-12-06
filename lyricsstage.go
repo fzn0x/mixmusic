@@ -57,6 +57,28 @@ type stageState struct {
 	// ball is what the line sung tells the ball of itself, which the overlay
 	// over the lyrics paints it from (lyricsballrig.go).
 	ball ballRig
+	// scale is how big the lines are drawn (stageScale): 1, and less in a
+	// window narrower than a phone's.
+	scale float32
+}
+
+// lineScale is the scale of the stage's lines, 1 before the stage set one.
+func (st *stageState) lineScale() float32 {
+	if st.scale <= 0 {
+		return 1
+	}
+	return st.scale
+}
+
+// stageScale is how big the stage draws its lines in a window w wide: as
+// set on a computer, and smaller in a window narrower than a phone's, as a
+// phone held upright, down to half, about 30 DIPs a line in the default
+// style, so that a long word fits the width rather than breaking.
+func stageScale(w float32) float32 {
+	if w >= phoneWidth {
+		return 1
+	}
+	return min(max(w/640, 0.5), 1)
 }
 
 // stageLook is what sets the height of the stage's lines: the style, the
@@ -109,6 +131,7 @@ func (s *shell) lyricStage(c *ui.Context) {
 	t, k := cur.Track, &s.lk
 	style := lyricStyleOf(s.set.LyricsStyle)
 	w, h := c.Size()
+	s.stage.scale = stageScale(w)
 	// A style, a size, the ball or a window sets the height of the lines, so
 	// the line sung is no longer in the middle: center it again, at once, and
 	// let the user's scrolling go, which would hold it back.
@@ -132,6 +155,12 @@ func (s *shell) lyricStage(c *ui.Context) {
 		ui.Box(c.Key("stage-focus")).Absolute().Top(0).Left(0).Size(1, 1).Label(locales.LyricsFullScreen()).Focusable().AutoFocus().FocusRing(false)
 		s.stageGround(c, panel, t, style)
 		s.stageKeys(c)
+		top, _, bottom, _ := c.SafeArea()
+		if w < phoneWidth {
+			s.stageUpright(c, t, w, h, top, bottom, style)
+			s.stageClose(c, top+28)
+			return
+		}
 		margin := max(24, 0.03*w)
 		left := min(max(0.26*w, 190), 380)
 		cover := min(left, 0.42*h)
@@ -158,7 +187,31 @@ func (s *shell) lyricStage(c *ui.Context) {
 				s.stageQueue(c, h)
 			}
 		})
-		s.stageClose(c)
+		s.stageClose(c, top+20)
+	})
+}
+
+// stageUpright lays the stage out in a window narrower than a phone's, as
+// a phone held upright: the cover small, beside the title and the artist,
+// over the lyrics, which take the whole width. The cover's column of a
+// computer's stage would leave the lyrics a third of the width, a word or
+// two a line. It keeps clear of the system's bars, top and bottom.
+func (s *shell) stageUpright(c *ui.Context, t media.Track, w, h, top, bottom float32, style lyricStyle) {
+	k := &s.lk
+	ui.Column(c).Size(w, h).Padding(top+20, 0, bottom, 0).Children(func() {
+		// The end leaves room for the close button (stageClose).
+		ui.Row(c.Key("stage-head")).Shrink(0).AlignItems(ui.Center).Gap(12).PaddingStart(20).PaddingEnd(72).PaddingBottom(8).Children(func() {
+			s.stageCover(c, t, 56, style)
+			ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
+				ui.Text(c, t.Title).FontSize(k.bodySize()).FontWeight(700).TextColor(stageInk).MaxLines(1)
+				ui.Text(c, names(t.Artists)).FontSize(k.smallSize()).TextColor(stageDim).MaxLines(1)
+			})
+		})
+		ui.Column(c).Grow(1).MinHeight(0).Children(func() {
+			s.lyricsWith(c, lyricsOptions{stage: &style})
+			// The ball flies over the lyrics, and past the list's edges.
+			ballOverlay(c, &s.stage.ball)
+		})
 	})
 }
 
@@ -204,9 +257,10 @@ func (s *shell) stageCover(c *ui.Context, t media.Track, size float32, st lyricS
 	})
 }
 
-// stageClose is the button that closes the stage, at its top end.
-func (s *shell) stageClose(c *ui.Context) {
-	b := s.buttonBase(c.Key("stage-close")).Absolute().Top(20).End(20).Size(40, 40).Radius(20).Label(locales.LyricsStageClose()).Cursor(ui.CursorPointer).Tooltip(locales.LyricsStageCloseTip())
+// stageClose is the button that closes the stage, at its top end, top
+// down from the window's top.
+func (s *shell) stageClose(c *ui.Context, top float32) {
+	b := s.buttonBase(c.Key("stage-close")).Absolute().Top(top).End(20).Size(40, 40).Radius(20).Label(locales.LyricsStageClose()).Cursor(ui.CursorPointer).Tooltip(locales.LyricsStageCloseTip())
 	if b.Hovered() {
 		b.Background(stageInk.Alpha(0.16))
 	}

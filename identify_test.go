@@ -11,6 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/recognize"
 	"github.com/fzn0x/mixmusic/internal/settings"
 )
@@ -133,16 +134,23 @@ func TestIdentifiedTab(t *testing.T) {
 		t.Errorf("searching dragons shows %q", tt.Texts())
 	}
 	s.identify.query = ""
+	// The card's track, as YouTube Music would find it.
+	hello := testTrack("yt:hello", "Hello", "Adele", "25", media.SourceYouTube)
+	s.loads[identifiedTrackKey(songs[0])] = &loaded[media.Track]{done: true, value: hello}
 	tt.Frame()
 	click(t, s, tt, "Hello")
 	if !s.identify.cardOpen || s.identify.card.ID != "b" {
 		t.Fatalf("the card is %+v", s.identify)
 	}
 	got = strings.Join(tt.Texts(), " ")
-	for _, want := range []string{"XL Recording", "GBBKS1500214", "2015-10-23", "ACRCloud", "Pop"} {
+	for _, want := range []string{"XL Recording", "GBBKS1500214", "2015-10-23", "ACRCloud", "Pop", "play next", "add to queue"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the card lacks %q: %q", want, got)
 		}
+	}
+	click(t, s, tt, "add to queue")
+	if q := s.p.State().Queue; len(q) != 1 || q[0].Track.ID != "yt:hello" {
+		t.Errorf("the queue holds %+v", q)
 	}
 	click(t, s, tt, "close")
 	click(t, s, tt, "clear identified songs")

@@ -135,7 +135,7 @@ func (s *shell) identifyDialogs(c *ui.Context) {
 		return
 	}
 	s.dialog(c, &v.cardOpen, dialogOptions{key: "identified-card", title: v.card.Song.Title, width: 560}, func() {
-		s.identifiedCard(c, v.card)
+		s.identifiedCard(c, v.card, false)
 	}, func() {
 		if s.dialogButton(c, "identified-close", locales.TrackInfoClose(), true).AutoFocus().Clicked() {
 			v.cardOpen = false
@@ -164,7 +164,7 @@ func (s *shell) identifySheet(c *ui.Context) {
 		case t.Running:
 			s.identifyListening(c, t)
 		case t.Found != nil:
-			s.identifiedCard(c, *t.Found)
+			s.identifiedCard(c, *t.Found, true)
 		case t.Err != nil:
 			ui.Text(c, app.IdentifyErrorText(t.Err, t.Source)).FontSize(k.bodySize()).TextColor(k.danger).Role(ui.RoleAlert)
 		}
@@ -191,7 +191,8 @@ func (s *shell) identifySheet(c *ui.Context) {
 				}
 			}
 		}
-		if !t.Running && s.dialogButton(c, "identify-close", locales.TrackInfoClose(), t.Err == nil).Clicked() {
+		// Close leads where no other button does.
+		if !t.Running && s.dialogButton(c, "identify-close", locales.TrackInfoClose(), key.Service != "" && t.Err == nil).Clicked() {
 			v.open = false
 		}
 	})
@@ -270,8 +271,9 @@ func (s *shell) identifyListening(c *ui.Context, t app.IdentifyTake) {
 }
 
 // identifiedCard is the card of a song named: its cover, title, artist and
-// facts, and what to do with it.
-func (s *shell) identifiedCard(c *ui.Context, e app.Identified) {
+// facts, and what to do with it. The title shows unless the dialog's
+// title is the song's.
+func (s *shell) identifiedCard(c *ui.Context, e app.Identified, titled bool) {
 	k := &s.lk
 	song := e.Song
 	ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
@@ -281,7 +283,9 @@ func (s *shell) identifiedCard(c *ui.Context, e app.Identified) {
 		}
 		s.cover(c, "identified-cover-"+e.ID, art, 96, false)
 		ui.Column(c).Gap(4).Grow(1).MinWidth(0).Children(func() {
-			ui.Text(c, song.Title).FontSize(k.size(1.25)).FontWeight(k.titleWeight()).Selectable()
+			if titled {
+				ui.Text(c, song.Title).FontSize(k.size(1.25)).FontWeight(k.titleWeight()).Selectable()
+			}
 			if song.Artist != "" {
 				ui.Text(c, song.Artist).FontSize(k.bodySize()).Selectable()
 			}
@@ -328,8 +332,8 @@ func (s *shell) identifiedTrack(e app.Identified) *loaded[media.Track] {
 
 // identifiedActions are the card's actions: on the closest track, once
 // found, Play now, Play next, Add to queue, Like and Add to playlist; then
-// Search, Share, Copy, Open on the service, and Fill tags for a file on
-// this computer.
+// Search; Share, Copy and Open on the service in a menu; and Fill tags for
+// a file on this computer.
 func (s *shell) identifiedActions(c *ui.Context, e app.Identified) {
 	k := &s.lk
 	l := s.identifiedTrack(e)
@@ -367,7 +371,7 @@ func (s *shell) identifiedActions(c *ui.Context, e app.Identified) {
 			s.open(searchPath(strings.TrimSpace(e.Song.Title + " " + e.Song.Artist)))
 		}
 		card := s.identifiedShareTrack(e, t, found)
-		s.button(c, "identified-more", strings.ToLower(locales.ShareMenu()), false).Menu(func(m *ui.Menu) {
+		s.iconButton(c, "identified-more", "more", locales.CompactHeadMore(e.Song.Title), false, 18).Menu(func(m *ui.Menu) {
 			s.shareItem(m, s.identifiedShare(e, t, found))
 			s.copySongItems(m, card)
 			if u := e.Song.Link; u != "" && m.Item(locales.PanelOpenIn(e.Song.LinkName)).Chosen() {

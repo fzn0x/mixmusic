@@ -295,6 +295,7 @@
   "youtubeMusicOn": false,
   "servicesOffered": true,
   "spotifyClientId": "0123456789abcdef",
+  "serverQuality": 192,
   "scrobbling": false,
   "lastfmLoves": true,
   "listenbrainzScrobbling": false,

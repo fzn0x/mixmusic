@@ -195,6 +195,7 @@
   "youtubeMusicOn": true,
   "servicesOffered": false,
   "spotifyClientId": "",
+  "serverQuality": 0,
   "scrobbling": true,
   "lastfmLoves": false,
   "listenbrainzScrobbling": true,

@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Не найден",
   "lyricsSourceOff": "выкл.",
   "lyricsSourceOn": "вкл.",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Добавлен плагином. Получает каждый трек, о котором его спрашивают: название, исполнителей, альбом, длину и ID.",
   "lyricsSourceQQMusicSent": "Синхронизированный текст из QQ Music. Отправляет название и первого исполнителя.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Найти по названию и исполнителю…",

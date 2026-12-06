@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "ਨਹੀਂ ਮਿਲੇ",
   "lyricsSourceOff": "ਬੰਦ",
   "lyricsSourceOn": "ਚਾਲੂ",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "ਇੱਕ ਪਲੱਗਇਨ ਵੱਲੋਂ ਜੋੜਿਆ ਗਿਆ। ਜਿਸ ਵੀ ਗੀਤ ਬਾਰੇ ਪੁੱਛਿਆ ਜਾਵੇ, ਉਸਦਾ ਸਿਰਲੇਖ, ਕਲਾਕਾਰ, ਐਲਬਮ, ਲੰਬਾਈ ਅਤੇ ID ਲੈਂਦਾ ਹੈ।",
   "lyricsSourceQQMusicSent": "QQ Music ਤੋਂ ਸਿੰਕ ਕੀਤੇ ਬੋਲ। ਸਿਰਲੇਖ ਅਤੇ ਪਹਿਲਾ ਕਲਾਕਾਰ ਭੇਜਦਾ ਹੈ।",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "ਸਿਰਲੇਖ ਅਤੇ ਕਲਾਕਾਰ ਨਾਲ ਖੋਜੋ…",

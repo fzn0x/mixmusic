@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "கிடைக்கவில்லை",
   "lyricsSourceOff": "முடக்கம்",
   "lyricsSourceOn": "இயக்கம்",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "ஒரு செருகுநிரல் சேர்த்தது. கேட்கப்படும் ஒவ்வொரு பாடலின் தலைப்பு, கலைஞர்கள், ஆல்பம், நீளம், ID-களைப் பெறும்.",
   "lyricsSourceQQMusicSent": "QQ Music-இலிருந்து ஒத்திசைக்கப்பட்ட பாடல் வரிகள். தலைப்பு மற்றும் முதல் கலைஞரை அனுப்புகிறது.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "தலைப்பு, கலைஞர் மூலம் தேடு…",

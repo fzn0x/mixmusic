@@ -1775,6 +1775,8 @@
   "lyricsSourceNotFound": "未找到",
   "lyricsSourceOff": "关闭",
   "lyricsSourceOn": "开启",
+  "lyricsSourcePluginName": "{name}（{plugin}）",
+  "lyricsSourcePluginSent": "由插件添加。获取向它查询的每首歌曲：标题、艺人、专辑、时长和 ID。",
   "lyricsSourceQQMusicSent": "来自 QQ Music 的同步歌词。会发送曲名和首位艺人。",
   "lyricsSourceRowLabel": "{name}，{state}",
   "lyricsSourceSearch": "按标题和艺人搜索…",

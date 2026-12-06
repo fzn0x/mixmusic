@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "မတွေ့ပါ",
   "lyricsSourceOff": "ပိတ်",
   "lyricsSourceOn": "ဖွင့်",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "ပလပ်အင်က ထည့်ထားသည်။ မေးမြန်းခံရသော သီချင်းတိုင်း၏ ခေါင်းစဉ်၊ အနုပညာရှင်များ၊ အယ်လ်ဘမ်၊ ကြာချိန်နှင့် ID များကို ရယူသည်။",
   "lyricsSourceQQMusicSent": "QQ Music မှ ချိန်ကိုက်ထားသော သီချင်းစာသားများ။ ခေါင်းစဉ်နှင့် ပထမအဆိုတော်ကို ပို့သည်။",
   "lyricsSourceRowLabel": "{name}၊ {state}",
   "lyricsSourceSearch": "ခေါင်းစဉ်နှင့် အနုပညာရှင်ဖြင့် ရှာရန်…",

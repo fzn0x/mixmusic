@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Nerasta",
   "lyricsSourceOff": "išjungta",
   "lyricsSourceOn": "įjungta",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Pridėtas papildinio. Gauna kiekvieną takelį, apie kurį jo klausiama: jo pavadinimą, atlikėjus, albumą, trukmę ir ID.",
   "lyricsSourceQQMusicSent": "Sinchronizuoti dainų žodžiai iš QQ Music. Siunčia pavadinimą ir pirmąjį atlikėją.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Ieškoti pagal pavadinimą ir atlikėją…",

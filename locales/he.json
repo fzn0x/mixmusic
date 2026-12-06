@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "לא נמצא",
   "lyricsSourceOff": "כבוי",
   "lyricsSourceOn": "פועל",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "נוסף על ידי פלאגין. מקבל כל רצועה שהוא נשאל עליה: השם, האמנים, האלבום, האורך והמזהים שלה.",
   "lyricsSourceQQMusicSent": "מילים מתוזמנות מ-QQ Music. שולח את השם והאמן הראשון.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "חיפוש לפי שם ואמן…",

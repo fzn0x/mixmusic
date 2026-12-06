@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Ikke fundet",
   "lyricsSourceOff": "fra",
   "lyricsSourceOn": "til",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Tilføjet af et plugin. Henter hvert nummer, den bliver spurgt om: dets titel, kunstnere, album, længde og id'er.",
   "lyricsSourceQQMusicSent": "Synkroniseret sangtekst fra QQ Music. Sender titel og første kunstner.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Søg efter titel og kunstner…",

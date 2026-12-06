@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "አልተገኘም",
   "lyricsSourceOff": "ጠፍቷል",
   "lyricsSourceOn": "በርቷል",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "በፕለጊን የታከለ። የሚጠየቅበትን እያንዳንዱን ትራክ ይቀበላል፦ ርዕሱን፣ አርቲስቶቹን፣ አልበሙን፣ ርዝመቱንና IDዎቹን።",
   "lyricsSourceQQMusicSent": "ከQQ Music የተሰመሩ ግጥሞች። ርዕሱን እና የመጀመሪያውን አርቲስት ይልካል።",
   "lyricsSourceRowLabel": "{name}፣ {state}",
   "lyricsSourceSearch": "በርዕስና በአርቲስት ፈልግ…",

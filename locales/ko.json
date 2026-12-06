@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "찾을 수 없음",
   "lyricsSourceOff": "꺼짐",
   "lyricsSourceOn": "켜짐",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "플러그인이 추가한 소스입니다. 요청받는 모든 곡의 제목, 아티스트, 앨범, 길이, ID를 전송합니다.",
   "lyricsSourceQQMusicSent": "QQ Music의 동기화 가사입니다. 제목과 첫 번째 아티스트를 전송합니다.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "제목과 아티스트로 검색…",

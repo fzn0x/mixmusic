@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "No trobada",
   "lyricsSourceOff": "desactivada",
   "lyricsSourceOn": "activada",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Afegida per un connector. Obté cada cançó per la qual se li pregunta: el títol, els artistes, l’àlbum, la durada i els ID.",
   "lyricsSourceQQMusicSent": "Lletres sincronitzades de QQ Music. Envia el títol i el primer artista.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Cerca per títol i artista…",

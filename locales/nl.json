@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Niet gevonden",
   "lyricsSourceOff": "uit",
   "lyricsSourceOn": "aan",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Toegevoegd door een plug-in. Ontvangt elk nummer waarnaar hij wordt gevraagd: de titel, artiesten, het album, de lengte en de ID's.",
   "lyricsSourceQQMusicSent": "Gesynchroniseerde songteksten van QQ Music. Stuurt de titel en eerste artiest.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Zoeken op titel en artiest…",

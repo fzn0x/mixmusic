@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Tapılmadı",
   "lyricsSourceOff": "söndürülüb",
   "lyricsSourceOn": "açıq",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Plagin tərəfindən əlavə edilib. Haqqında soruşulan hər mahnını alır: adını, ifaçılarını, albomunu, uzunluğunu və ID-lərini.",
   "lyricsSourceQQMusicSent": "QQ Music mənbəyindən sinxron mahnı sözləri. Başlığı və ilk ifaçını göndərir.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Ada və ifaçıya görə axtar…",

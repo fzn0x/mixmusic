@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Nije pronađeno",
   "lyricsSourceOff": "isključeno",
   "lyricsSourceOn": "uključeno",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Dodao ga je plugin. Dobiva svaku skladbu za koju ga se pita: njezin naslov, izvođače, album, trajanje i ID-ove.",
   "lyricsSourceQQMusicSent": "Sinkronizirani stihovi s QQ Music. Šalje naslov i prvog izvođača.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Traži po naslovu i izvođaču…",

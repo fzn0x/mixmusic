@@ -16,8 +16,8 @@
 //
 // MixMusic runs the JavaScript a plugin's TypeScript compiles to.
 // Everything a plugin adds through the API (sidebar items, pages, track
-// actions, widgets, commands and listeners) is removed for it when it
-// stops, and its timers stop. See docs/plugins.md.
+// actions, widgets, commands, sources of lyrics and listeners) is removed
+// for it when it stops, and its timers stop. See docs/plugins.md.
 
 /** A service tracks come from; "local" is a mix made in MixMusic. */
 export type Source = "youtube" | "spotify" | "local";
@@ -179,6 +179,70 @@ export interface Lyrics {
   offsetMs: number;
 }
 
+/**
+ * What a source of lyrics a plugin adds is asked for: the title and first
+ * artist MixMusic looks the lyrics up by (the track's title without what
+ * YouTube adds, as "(Official Video)", or those the listener typed in
+ * Search by title and artist…), with the track's album, length and IDs
+ * where they're known.
+ */
+export interface LyricsQuery {
+  title: string;
+  artist: string;
+  album?: string;
+  durationMs: number;
+  /** The recording's International Standard Recording Code, where its service gives one, as Spotify does. Not set for a search. */
+  isrc?: string;
+  /** The ID of the track's recording on YouTube: its own, or the one matched to it. Not set for a search. */
+  videoId?: string;
+  /** A Spotify track's ID. Not set for a search. */
+  spotifyId?: string;
+}
+
+/**
+ * Lyrics a plugin's source of lyrics gives: synced, each line with the
+ * time it's sung at, in milliseconds, and its words timed too where they
+ * are, or plain. MixMusic holds them to what its own sources give: they
+ * count as synced only when two lines or more have different times, the
+ * words of a line stay timed only when its text holds them in their order,
+ * and lyrics of no words are none.
+ */
+export interface SourceLyrics {
+  synced?: boolean;
+  /** Set for a track that has no words. */
+  instrumental?: boolean;
+  lines: {
+    timeMs?: number;
+    text: string;
+    words?: { text: string; startMs: number; endMs: number }[];
+  }[];
+  /** The page of the song on the source, which the credit links to, where its terms ask for it. */
+  sourceUrl?: string;
+  /** Who gave the lyrics to the source, which the credit names, where its terms ask for it: "lyrics from <credit> · submitted by <by>". */
+  by?: string;
+  /** The address of by's page on the source. */
+  byUrl?: string;
+  /** The language of the lyrics, as "ja", when the source tells it. */
+  language?: string;
+  /** A translation and/or romanization, a line for each line of lyrics. */
+  translation?: Lyrics["translation"];
+}
+
+/** What a source of lyrics a plugin adds answers: lyrics, their text (LRC, enhanced LRC, TTML or plain text), or null for a track it has none of. */
+export type SourceAnswer = SourceLyrics | string | null | undefined;
+
+/** A source of lyrics a plugin adds (api.lyrics.addSource). */
+export interface LyricsSource {
+  /** Lowercase letters, digits and dashes, unique among the plugin's sources. */
+  id: string;
+  /** Its name, which Settings › Playback › Lyrics sources and the lyrics panel show beside the plugin's: "name (plugin name)". At most 60 characters. */
+  name: string;
+  /** What the lyrics it finds are credited to, "lyrics from <credit>", as its terms ask; name when not given. At most 60 characters. */
+  credit?: string;
+  /** Finds the lyrics of track, which query names. It gets 3 seconds: one that throws, rejects or takes longer counts as out of reach for that track. */
+  get(track: Track, query: LyricsQuery): SourceAnswer | Promise<SourceAnswer>;
+}
+
 export interface PlayerSnapshot {
   track: Track | null;
   playing: boolean;
@@ -320,6 +384,17 @@ export interface MixMusicAPI {
     /** Tracks like the one given. While Settings › Playback skips the songs the user dislikes, it leaves them out. */
     radio(track: Track): Promise<Track[]>;
     lyrics(track: Track): Promise<Lyrics>;
+  };
+
+  lyrics: {
+    /**
+     * Adds a source of lyrics, which MixMusic asks as it asks its own: it
+     * joins Settings › Playback › Lyrics sources after them, where the user
+     * can move it or switch it off, and keeps its place while the plugin is
+     * off. It learns every track it's asked about. Returns the function
+     * that takes it away; it goes too as the plugin stops.
+     */
+    addSource(source: LyricsSource): () => void;
   };
 
   library: {

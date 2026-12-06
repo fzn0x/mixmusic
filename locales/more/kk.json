@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Табылмады",
   "lyricsSourceOff": "өшірулі",
   "lyricsSourceOn": "қосулы",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Плагин қосқан. Сұралған әр тректі алады: оның атауын, орындаушыларын, альбомын, ұзақтығын және идентификаторларын.",
   "lyricsSourceQQMusicSent": "QQ Music көзінен синхрондалған мәтіндер. Атауын және бірінші орындаушыны жібереді.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Атауы мен орындаушысы бойынша іздеу…",

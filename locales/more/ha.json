@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Ba a samu ba",
   "lyricsSourceOff": "a kashe",
   "lyricsSourceOn": "a kunne",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Wani plugin ne ya ƙara shi. Yana samun kowace waƙa da aka tambaye shi game da ita: sunanta, mawaƙa, albam, tsawo da ID ɗinta.",
   "lyricsSourceQQMusicSent": "Kalmomin waƙa masu lokaci daga QQ Music. Yana aika take da mawaƙi na farko.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Bincika da suna da mawaƙi…",

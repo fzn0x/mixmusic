@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Tidak ditemui",
   "lyricsSourceOff": "mati",
   "lyricsSourceOn": "hidup",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Ditambah oleh pemalam. Mendapat setiap lagu yang ditanya kepadanya: tajuk, artis, album, tempoh dan ID lagu itu.",
   "lyricsSourceQQMusicSent": "Lirik disegerakkan daripada QQ Music. Menghantar tajuk dan artis pertama.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Cari mengikut tajuk dan artis…",

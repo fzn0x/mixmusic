@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "لم يُعثر عليها",
   "lyricsSourceOff": "متوقف",
   "lyricsSourceOn": "مفعّل",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "من مكوّن إضافي. يحصل على كل أغنية يُسأل عنها: عنوانها وفنانيها وألبومها ومدتها ومعرّفاتها.",
   "lyricsSourceQQMusicSent": "كلمات متزامنة من QQ Music. يرسل العنوان والفنان الأول.",
   "lyricsSourceRowLabel": "{name}، {state}",
   "lyricsSourceSearch": "البحث بالعنوان والفنان…",

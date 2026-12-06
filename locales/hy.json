@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Չի գտնվել",
   "lyricsSourceOff": "անջատված",
   "lyricsSourceOn": "միացված",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Ավելացրել է պլագինը։ Ստանում է յուրաքանչյուր երգ, որի մասին իրեն հարցնում են՝ դրա անվանումը, կատարողներին, ալբոմը, տևողությունը և ID-ները։",
   "lyricsSourceQQMusicSent": "Համաժամեցված բառեր QQ Music-ից։ Ուղարկում է վերնագիրը և առաջին կատարողին։",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Որոնել ըստ անվանման և կատարողի…",

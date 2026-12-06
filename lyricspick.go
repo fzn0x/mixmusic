@@ -104,10 +104,13 @@ func searchedChoiceLabel(f app.LyricsChoice) string {
 	return locales.LyricsSourceSearched(name, f.Pick.Title, f.Pick.Artist)
 }
 
-// lyricsChoiceName names the source of a choice: a caption track by its
-// language.
+// lyricsChoiceName names the source of a choice: a plugin's as the app
+// names it, and a caption track by its language.
 func lyricsChoiceName(f app.LyricsChoice) string {
-	name := lyricsSourceText()[f.Pick.Source].name
+	name := f.Name
+	if name == "" {
+		name = lyricsSourceText()[f.Pick.Source].name
+	}
 	if f.Pick.Caption != "" {
 		return locales.LyricsSourceCaptionTrack(name, captionLanguageName(f.Pick.Caption, f.CaptionName))
 	}

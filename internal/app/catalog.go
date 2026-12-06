@@ -466,7 +466,7 @@ func (c *Catalog) videoLength(ctx context.Context, video media.Track) time.Durat
 // keeping their answers in asked.
 func (c *Catalog) onlineLyrics(ctx context.Context, track media.Track, asked *lyricsAsked) (lyrics.Lyrics, error) {
 	set := c.a.settings.Get().Lyrics
-	kept := track.ID + " " + lyricsSetup(set)
+	kept := track.ID + " " + c.a.lyricsSetup(set)
 	if l, ok := c.a.lyricsMemo.get(kept); ok {
 		return l, nil
 	}

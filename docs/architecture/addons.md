@@ -18,4 +18,10 @@
   and what they keep in storage, 3 seconds at most. What they add
   to the interface the windows show: pages and widgets as views of
   elements, which the windows draw in their own styles, and canvases, whose
-  drawing calls the plugin records and the window paints.
+  drawing calls the plugin records and the window paints. The sources of
+  lyrics they add (`lyrics.go`) go to the app (`App.AddLyricsSource`),
+  which asks them as its own: a lookup posts the plugin's `get` to its
+  loop and waits for what it settles to, a promise's value too, read as
+  lyrics or as their text (`lyrics.FromText`), until the lookup's context
+  ends; a source goes as its plugin stops (`context.AfterFunc` of the
+  plugin's context).

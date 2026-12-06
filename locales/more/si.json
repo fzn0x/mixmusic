@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "හමු නොවීය",
   "lyricsSourceOff": "අක්‍රියයි",
   "lyricsSourceOn": "සක්‍රියයි",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "ප්ලගිනයක් එක් කළ මූලාශ්‍රයකි. විමසන සෑම ගීතයකම මාතෘකාව, කලාකරුවන්, ඇල්බමය, දිග සහ ID ලබා ගනී.",
   "lyricsSourceQQMusicSent": "QQ Music වෙතින් සමමුහුර්ත ගී පද. මාතෘකාව සහ පළමු ශිල්පියා යවයි.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "මාතෘකාව සහ කලාකරුවා අනුව සොයන්න…",

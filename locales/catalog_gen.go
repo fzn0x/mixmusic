@@ -24100,6 +24100,50 @@ func (msgs Messages) LyricsSourceOn() string {
 	return Catalog.Format(msgs.locale, "lyricsSourceOn", nil)
 }
 
+// LyricsSourcePluginName says "{name} ({plugin})"
+// in the language the app shows.
+//
+// A source of lyrics a plugin adds, as Settings › Playback › Lyrics
+// sources lists it, and as the menu of the lyrics sources, its button and
+// the results of lyricsSearchTitle name it. {name} is the name the plugin
+// gives the source, {plugin} the plugin's name.
+func LyricsSourcePluginName(name string, plugin string) string {
+	return In(i18n.Locale()).LyricsSourcePluginName(name, plugin)
+}
+
+// LyricsSourcePluginName says "{name} ({plugin})"
+// in the language of msgs.
+//
+// A source of lyrics a plugin adds, as Settings › Playback › Lyrics
+// sources lists it, and as the menu of the lyrics sources, its button and
+// the results of lyricsSearchTitle name it. {name} is the name the plugin
+// gives the source, {plugin} the plugin's name.
+func (msgs Messages) LyricsSourcePluginName(name string, plugin string) string {
+	return Catalog.Format(msgs.locale, "lyricsSourcePluginName", map[string]any{"name": name, "plugin": plugin})
+}
+
+// LyricsSourcePluginSent says "Added by a plugin. Gets every track it's asked about: its title, artists, album, length and IDs."
+// in the language the app shows.
+//
+// Under a source of lyrics a plugin adds, in Settings › Playback ›
+// Lyrics sources, as lyricsSourceLRCLIBSent is under LRCLIB: where the
+// source comes from, and what it gets. The plugin gets each track MixMusic
+// asks it about, with its title, artists, album, length, and its IDs, such
+// as its ID on its service and its ISRC.
+func LyricsSourcePluginSent() string { return In(i18n.Locale()).LyricsSourcePluginSent() }
+
+// LyricsSourcePluginSent says "Added by a plugin. Gets every track it's asked about: its title, artists, album, length and IDs."
+// in the language of msgs.
+//
+// Under a source of lyrics a plugin adds, in Settings › Playback ›
+// Lyrics sources, as lyricsSourceLRCLIBSent is under LRCLIB: where the
+// source comes from, and what it gets. The plugin gets each track MixMusic
+// asks it about, with its title, artists, album, length, and its IDs, such
+// as its ID on its service and its ISRC.
+func (msgs Messages) LyricsSourcePluginSent() string {
+	return Catalog.Format(msgs.locale, "lyricsSourcePluginSent", nil)
+}
+
 // LyricsSourceQQMusicSent says "Synced lyrics from QQ Music. Gets the title and first artist."
 // in the language the app shows.
 //

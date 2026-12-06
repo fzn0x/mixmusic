@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "नहीं मिले",
   "lyricsSourceOff": "बंद",
   "lyricsSourceOn": "चालू",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "एक प्लगइन ने जोड़ा। जिस भी गाने के बारे में पूछा जाए, उसका शीर्षक, कलाकार, एल्बम, लंबाई और ID पाता है।",
   "lyricsSourceQQMusicSent": "QQ Music से सिंक किए गए बोल। शीर्षक और पहला कलाकार भेजता है।",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "शीर्षक और कलाकार से सर्च करें…",

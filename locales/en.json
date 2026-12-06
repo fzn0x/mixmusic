@@ -7652,6 +7652,24 @@
   },
   "lyricsSourceOff": "off",
   "lyricsSourceOn": "on",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "@lyricsSourcePluginName": {
+    "description": "A source of lyrics a plugin adds, as Settings › Playback › Lyrics sources lists it, and as the menu of the lyrics sources, its button and the results of lyricsSearchTitle name it. {name} is the name the plugin gives the source, {plugin} the plugin's name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Archive"
+      },
+      "plugin": {
+        "type": "String",
+        "example": "More Lyrics"
+      }
+    }
+  },
+  "lyricsSourcePluginSent": "Added by a plugin. Gets every track it's asked about: its title, artists, album, length and IDs.",
+  "@lyricsSourcePluginSent": {
+    "description": "Under a source of lyrics a plugin adds, in Settings › Playback › Lyrics sources, as lyricsSourceLRCLIBSent is under LRCLIB: where the source comes from, and what it gets. The plugin gets each track MixMusic asks it about, with its title, artists, album, length, and its IDs, such as its ID on its service and its ISRC."
+  },
   "lyricsSourceQQMusicSent": "Synced lyrics from QQ Music. Gets the title and first artist.",
   "@lyricsSourceQQMusicSent": {
     "description": "Under QQ Music in Settings › Playback › Lyrics sources: describes what the source provides and sends."

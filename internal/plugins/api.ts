@@ -7,6 +7,7 @@
 
 type API = import("../../sdk").MixMusicAPI;
 type Track = import("../../sdk").Track;
+type LyricsSource = import("../../sdk").LyricsSource;
 
 /** What the Go side gives the API to build on (natives.go). */
 interface Natives {
@@ -31,6 +32,7 @@ interface Natives {
   playlist(id: string): ReturnType<API["catalog"]["playlist"]>;
   radio(track: Track): ReturnType<API["catalog"]["radio"]>;
   lyrics(track: Track): ReturnType<API["catalog"]["lyrics"]>;
+  addLyricsSource(id: string, name: string, credit: string, get: LyricsSource["get"]): () => void;
   isLiked(id: string): boolean;
   setLiked(track: Track, liked: boolean): Promise<void>;
   isDisliked(id: string): boolean;
@@ -113,6 +115,15 @@ interface Natives {
       playlist: (id: string) => native.playlist(String(id)),
       radio: (track: Track) => native.radio(track),
       lyrics: (track: Track) => native.lyrics(track),
+    }),
+    lyrics: Object.freeze({
+      addSource: (source: LyricsSource) => {
+        const get = source.get;
+        if (typeof get !== "function") throw new TypeError("the source's get is not a function");
+        return native.addLyricsSource(String(source.id), String(source.name), String(source.credit ?? ""), (track, query) =>
+          get.call(source, track, query),
+        );
+      },
     }),
     library: Object.freeze({
       isLiked: (id: string) => native.isLiked(String(id)),

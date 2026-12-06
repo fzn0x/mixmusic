@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Није пронађен",
   "lyricsSourceOff": "искључено",
   "lyricsSourceOn": "укључено",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Додао га је плагин. Добија сваку нумеру за коју га питају: њен наслов, извођаче, албум, дужину и ID-јеве.",
   "lyricsSourceQQMusicSent": "Синхронизовани текстови са QQ Music. Шаље наслов и првог извођача.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Тражи по наслову и извођачу…",

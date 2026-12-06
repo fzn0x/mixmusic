@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Hindi nakita",
   "lyricsSourceOff": "naka-off",
   "lyricsSourceOn": "naka-on",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Idinagdag ng isang plugin. Kinukuha ang bawat track na itinatanong dito: ang pamagat, mga artist, album, haba at mga ID nito.",
   "lyricsSourceQQMusicSent": "Mga naka-sync na liriko mula sa QQ Music. Nagpapadala ng pamagat at unang artista.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Hanapin ayon sa pamagat at artist…",

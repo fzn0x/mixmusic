@@ -231,6 +231,9 @@ type App struct {
 	captionLists    *memo[[]stream.CaptionTrack]
 	youtubePageMemo *memo[[]lyrics.Candidate]
 	lyricsTold      lyricsTold
+	// lyricsPlugins are the sources of lyrics plugins add
+	// (lyricsplugins.go).
+	lyricsPlugins lyricsPlugins
 	// lyricsTiming times music videos' lyrics to them (lyricsvideo.go).
 	lyricsTiming lyricsTiming
 	// lyricsOffset keeps how far the listener moved tracks' lyrics

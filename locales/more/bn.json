@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "পাওয়া যায়নি",
   "lyricsSourceOff": "বন্ধ",
   "lyricsSourceOn": "চালু",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "একটি প্লাগইন যোগ করেছে। যে গান নিয়ে তাকে জিজ্ঞেস করা হয়, তার প্রতিটির শিরোনাম, শিল্পী, অ্যালবাম, দৈর্ঘ্য ও ID পায়।",
   "lyricsSourceQQMusicSent": "QQ Music থেকে সিঙ্ক করা লিরিক্স। শিরোনাম ও প্রথম শিল্পী পাঠায়।",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "শিরোনাম ও শিল্পী দিয়ে সার্চ করুন…",

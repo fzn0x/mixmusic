@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Ei leitud",
   "lyricsSourceOff": "väljas",
   "lyricsSourceOn": "sees",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Lisatud pluginaga. Saab iga loo, mille kohta temalt küsitakse: selle pealkirja, esitajad, albumi, pikkuse ja ID-d.",
   "lyricsSourceQQMusicSent": "Ajastatud laulusõnad teenusest QQ Music. Saadab pealkirja ja esimese esitaja.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Otsi pealkirja ja esitaja järgi…",

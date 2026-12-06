@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Negăsite",
   "lyricsSourceOff": "dezactivată",
   "lyricsSourceOn": "activată",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Adăugată de un plugin. Primește fiecare piesă despre care este întrebată: titlul, artiștii, albumul, durata și ID-urile ei.",
   "lyricsSourceQQMusicSent": "Versuri sincronizate de pe QQ Music. Trimite titlul și primul artist.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Caută după titlu și artist…",

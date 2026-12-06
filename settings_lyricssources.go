@@ -2,11 +2,14 @@ package main
 
 // The sources of lyrics in Settings › Playback › Lyrics: a row a source,
 // with its switch and what it is sent, in the order MixMusic asks them
-// (settings.Lyrics.SourceOrder). A row drags onto another, which it takes
-// the place of, or moves a place up or down with Alt+Up and Alt+Down, as
-// Edit home's shelves do (homelayout.go's movedOnto). The last source on
-// can't be switched off, and reset to default puts the list back as it
-// comes. A change looks the lyrics of the track that plays up again.
+// (settings.Lyrics.SourceOrder), those plugins add among them, named
+// "name (plugin name)", after MixMusic's own until the user moves them
+// (#636). A row drags onto another, which it takes the place of, or moves
+// a place up or down with Alt+Up and Alt+Down, as Edit home's shelves do
+// (homelayout.go's movedOnto). The last source on can't be switched off,
+// and reset to default puts the list back as it comes. A plugin's source
+// shows while its plugin is on, and keeps its place while it's off. A
+// change looks the lyrics of the track that plays up again.
 
 import (
 	"slices"
@@ -33,6 +36,16 @@ func lyricsSourceText() map[string]struct{ name, sent string } {
 	}
 }
 
+// sourceText tells the user of the source of lyrics key: one of MixMusic's
+// own, as lyricsSourceText does, or one a plugin adds, by its name and its
+// plugin's.
+func (s *shell) sourceText(key string) struct{ name, sent string } {
+	if text, ok := lyricsSourceText()[key]; ok {
+		return text
+	}
+	return struct{ name, sent string }{s.svc.Catalog.PluginLyricsSourceName(key), locales.LyricsSourcePluginSent()}
+}
+
 // lyricsSourcesAbout describes the list of the sources of lyrics.
 func lyricsSourcesAbout() string { return locales.LyricsSourcesAbout() }
 
@@ -45,10 +58,11 @@ func init() { addSettings(lyricsRows, 10, (*shell).lyricsSourcesRow) }
 // tells.
 func (s *shell) lyricsSourcesRow(c *ui.Context) {
 	k := &s.lk
-	order := s.set.SourceOrder()
-	words := []string{"reset to default", "order", "move", "switch off"}
+	order := s.svc.Catalog.LyricsSourceOrder(s.set.Lyrics)
+	words := []string{"reset to default", "order", "move", "switch off", "plugin"}
 	for _, src := range order {
-		words = append(words, lyricsSourceText()[src.Key].name, lyricsSourceText()[src.Key].sent)
+		text := s.sourceText(src.Key)
+		words = append(words, text.name, text.sent)
 	}
 	if !s.findable(locales.LyricsSourcesTitle(), lyricsSourcesAbout(), words...) {
 		return
@@ -63,7 +77,7 @@ func (s *shell) lyricsSourcesRow(c *ui.Context) {
 					ui.Text(c, lyricsSourcesAbout()).FontSize(k.smallSize()).TextColor(k.muted)
 				})
 				ui.Row(c).Shrink(0).Children(func() {
-					if s.button(c, "lyrics-sources-reset", locales.LyricsSourcesReset(), false).Disabled(defaultSources(order)).Clicked() {
+					if s.button(c, "lyrics-sources-reset", locales.LyricsSourcesReset(), false).Disabled(defaultSources(order, s.svc.Catalog.LyricsSourceOrder(settings.Lyrics{}))).Clicked() {
 						s.setLyricsSources(nil)
 					}
 				})
@@ -87,7 +101,7 @@ func (s *shell) lyricsSourcesRow(c *ui.Context) {
 func (s *shell) lyricsSourceRow(c *ui.Context, i int, order []settings.LyricsSource, on int, focus *string) {
 	k := &s.lk
 	src := order[i]
-	text := lyricsSourceText()[src.Key]
+	text := s.sourceText(src.Key)
 	state := locales.LyricsSourceOn()
 	if src.Off {
 		state = locales.LyricsSourceOff()
@@ -150,27 +164,20 @@ func (s *shell) lyricsSourceRow(c *ui.Context, i int, order []settings.LyricsSou
 	})
 }
 
-// defaultSources reports whether order is the sources' own: every one on,
-// in their own order.
-func defaultSources(order []settings.LyricsSource) bool {
-	if len(order) != len(settings.LyricsSourceKeys) {
-		return false
-	}
-	for i, src := range order {
-		if src.Off || src.Key != settings.LyricsSourceKeys[i] {
-			return false
-		}
-	}
-	return true
-}
+// defaultSources reports whether order is the sources' own, own: every one
+// on, in their own order, those of plugins after MixMusic's.
+func defaultSources(order, own []settings.LyricsSource) bool { return slices.Equal(order, own) }
 
 // setLyricsSources keeps order as the sources of lyrics, nil as they
-// come, and looks the lyrics of the track that plays up again.
+// come, and looks the lyrics of the track that plays up again. The
+// sources order leaves out, as a plugin's while its plugin is off, keep
+// their places (settings.Lyrics.Arranged).
 func (s *shell) setLyricsSources(order []settings.LyricsSource) {
-	if order == nil {
-		order = []settings.LyricsSource{}
+	kept := []settings.LyricsSource{}
+	if order != nil {
+		kept = s.set.Arranged(order)
 	}
-	s.set.LyricsSources = order
+	s.set.LyricsSources = kept
 	s.save()
 	s.lyricsAgain()
 }

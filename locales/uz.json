@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Topilmadi",
   "lyricsSourceOff": "oʻchiq",
   "lyricsSourceOn": "yoqiq",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Plagin qoʻshgan. Soʻralgan har bir trekni oladi: uning nomi, ijrochilari, albomi, davomiyligi va ID-larini.",
   "lyricsSourceQQMusicSent": "QQ Music manbasidan sinxronlangan qo‘shiq matnlari. Nomi va birinchi ijrochini yuboradi.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Nomi va ijrochisi boʻyicha qidirish…",

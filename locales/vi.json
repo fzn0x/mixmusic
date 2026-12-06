@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Không tìm thấy",
   "lyricsSourceOff": "tắt",
   "lyricsSourceOn": "bật",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Do một plugin thêm vào. Lấy mọi bài hát mà nó được hỏi đến: tên bài, nghệ sĩ, album, thời lượng và các ID.",
   "lyricsSourceQQMusicSent": "Lời bài hát đồng bộ từ QQ Music. Gửi tên bài hát và nghệ sĩ đầu tiên.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Tìm theo tên bài và nghệ sĩ…",

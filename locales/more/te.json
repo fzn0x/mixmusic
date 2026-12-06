@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "దొరకలేదు",
   "lyricsSourceOff": "ఆఫ్",
   "lyricsSourceOn": "ఆన్",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "ప్లగిన్ జోడించినది. అడిగే ప్రతి ట్రాక్ యొక్క శీర్షిక, ఆర్టిస్ట్‌లు, ఆల్బమ్, నిడివి మరియు IDలను పొందుతుంది.",
   "lyricsSourceQQMusicSent": "QQ Music నుండి సింక్ చేసిన సాహిత్యం. శీర్షిక మరియు మొదటి కళాకారుడిని పంపుతుంది.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "శీర్షిక, ఆర్టిస్ట్‌తో సెర్చ్ చేయండి…",

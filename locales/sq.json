@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "Nuk u gjet",
   "lyricsSourceOff": "joaktiv",
   "lyricsSourceOn": "aktiv",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "Shtuar nga një shtojcë. Merr çdo këngë për të cilën pyetet: titullin, artistët, albumin, gjatësinë dhe ID-të e saj.",
   "lyricsSourceQQMusicSent": "Tekste të sinkronizuara nga QQ Music. Dërgon titullin dhe artistin e parë.",
   "lyricsSourceRowLabel": "{name}, {state}",
   "lyricsSourceSearch": "Kërko sipas titullit dhe artistit…",

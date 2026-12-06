@@ -1773,6 +1773,8 @@
   "lyricsSourceNotFound": "پیدا نشد",
   "lyricsSourceOff": "خاموش",
   "lyricsSourceOn": "روشن",
+  "lyricsSourcePluginName": "{name} ({plugin})",
+  "lyricsSourcePluginSent": "افزوده‌شده توسط یک پلاگین. هر آهنگی را که از آن پرسیده شود دریافت می‌کند: عنوان، هنرمندان، آلبوم، طول و شناسه‌هایش را.",
   "lyricsSourceQQMusicSent": "متن آهنگ همگام‌سازی‌شده از QQ Music. عنوان و اولین هنرمند را ارسال می‌کند.",
   "lyricsSourceRowLabel": "{name}، {state}",
   "lyricsSourceSearch": "جستجو با عنوان و هنرمند…",

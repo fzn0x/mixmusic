@@ -185,7 +185,7 @@ func (a *App) identifier() *identifyState {
 		st.keys = newSecretStore(a.opts.DataDir, identifySecret, "identify-key.json", "identify-key.dpapi")
 		if testing.Testing() {
 			// Tests keep keys apart from the user's credential store.
-			st.keys.keep, st.keys.seal = &memKeeper{}, nil
+			st.keys.keep, st.keys.seal = &memorySecrets{}, nil
 		}
 		h, err := store.Open(filepath.Join(a.opts.DataDir, "identified.json"), []Identified{})
 		if err != nil {
@@ -839,13 +839,13 @@ func (a *App) ChooseIdentifyFile(parent *mygo.Window) (string, error) {
 	return paths[0], nil
 }
 
-// memKeeper is a credential store in memory, for tests.
-type memKeeper struct {
+// memorySecrets is a credential store in memory, for tests.
+type memorySecrets struct {
 	mu   sync.Mutex
 	kept map[string][]byte
 }
 
-func (k *memKeeper) Get(key string) ([]byte, error) {
+func (k *memorySecrets) Get(key string) ([]byte, error) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	v, ok := k.kept[key]
@@ -855,7 +855,7 @@ func (k *memKeeper) Get(key string) ([]byte, error) {
 	return v, nil
 }
 
-func (k *memKeeper) Set(key string, value []byte) error {
+func (k *memorySecrets) Set(key string, value []byte) error {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	if k.kept == nil {
@@ -865,7 +865,7 @@ func (k *memKeeper) Set(key string, value []byte) error {
 	return nil
 }
 
-func (k *memKeeper) Delete(key string) error {
+func (k *memorySecrets) Delete(key string) error {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	delete(k.kept, key)

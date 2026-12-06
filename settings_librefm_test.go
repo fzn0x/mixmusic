@@ -22,8 +22,9 @@ func TestLibrefmForm(t *testing.T) {
 	if i, j := strings.Index(got, "ListenBrainz"), strings.LastIndex(got, "Libre.fm"); i < 0 || j < i {
 		t.Errorf("Libre.fm isn't below ListenBrainz: %q", got)
 	}
-	if strings.Contains(got, "Address") || strings.Contains(got, "travel to the server unencrypted") {
-		t.Errorf("the form of Libre.fm asks for an address: %q", got)
+	// The music server's group, above, asks for an address of its own.
+	if group := got[strings.LastIndex(got, "Choose Libre.fm"):]; strings.Contains(group, "Address") || strings.Contains(group, "travel to the server unencrypted") {
+		t.Errorf("the form of Libre.fm asks for an address: %q", group)
 	}
 	// Last.fm's form asks for its API account too, by its row's title and
 	// its box's label.

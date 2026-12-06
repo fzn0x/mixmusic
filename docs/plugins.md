@@ -3,8 +3,7 @@
 
 A plugin adds to MixMusic: a page, a command, an item in the menu of every
 track, a widget on the
-[now playing page](getting-started.md#up-next-lyrics-and-now-playing), or
-[songs' own clips](#songs-clips) that loop there. It
+[now playing page](getting-started.md#up-next-lyrics-and-now-playing). It
 is a folder holding a manifest
 and an ES module, written in TypeScript and compiled to the JavaScript
 MixMusic runs:

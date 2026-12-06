@@ -1,0 +1,324 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"testing"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// moreAlbums are n albums of YouTube Music titled name and their place, in
+// two digits, as the items of a shelf.
+func moreAlbums(name string, n int) []media.Item {
+	items := make([]media.Item, n)
+	for i := range items {
+		items[i] = media.Item{Kind: media.ItemAlbum, Album: &media.Album{
+			ID: fmt.Sprintf("yt:MPRE%s%02d", name, i), Source: media.SourceYouTube, Title: fmt.Sprintf("%s %02d", name, i),
+		}}
+	}
+	return items
+}
+
+// moreTracks are n tracks of YouTube Music titled name and their place, in
+// two digits.
+func moreTracks(name string, n int) []media.Track {
+	tracks := make([]media.Track, n)
+	for i := range tracks {
+		tracks[i] = testTrack(fmt.Sprintf("yt:%s%02d", name, i), fmt.Sprintf("%s %02d", name, i), "Artist", "", media.SourceYouTube)
+	}
+	return tracks
+}
+
+// homeOf shows Home with feed as YouTube Music's shelves, in a wide window.
+func homeOf(t *testing.T, feed []media.Shelf) (*shell, *ui.Tester) {
+	t.Helper()
+	s := newTestShell(t)
+	s.panel = ""
+	tt := testerOf(t, s, 1400, 1200)
+	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: feed}
+	show(s, tt, "/")
+	return s, tt
+}
+
+// labeled tells whether something shows the text, or has the label, s.
+func labeled(tt *ui.Tester, s string) bool {
+	_, ok := tt.Find(s)
+	return ok
+}
+
+// revealAbove scrolls the page up, as reveal scrolls it down, until what
+// is labeled label, above the view, shows clear of the top bar.
+func revealAbove(tt *ui.Tester, label string) {
+	b := tt.Image().Bounds()
+	for range 100 {
+		if r, ok := tt.Find(label); !ok || r.H > 0 && r.Y > 0.2*float32(b.Dy()) {
+			return
+		}
+		tt.Scroll(float32(b.Dx())/2, float32(b.Dy())/2, 0, -revealStep)
+	}
+}
+
+// TestShelfMoreButton offers More on a shelf of YouTube Music whose header
+// opens a page, and on no other: not one whose button plays it, which
+// keeps no page, nor Speed dial, whose History opens the Library's.
+func TestShelfMoreButton(t *testing.T) {
+	more := locales.CollectionMore()
+	picks := media.Shelf{Title: "Quick picks", Source: media.SourceYouTube, Items: moreAlbums("Pick", 6)}
+	dial := media.Shelf{Title: "Speed dial", Source: media.SourceYouTube, Key: "FEmusic_history",
+		Items: moreAlbums("Dial", 6), MoreID: "FEmusic_history", MoreLabel: "History"}
+	again := media.Shelf{Title: "Listen again", Source: media.SourceYouTube, Key: "FEmusic_listen_again",
+		Items: moreAlbums("Again", 6), MoreID: "FEmusic_listen_again", MoreParams: "ggMCCAI%3D", MoreLabel: "More"}
+
+	_, tt := homeOf(t, []media.Shelf{picks, dial})
+	if !tt.HasText("Pick 00") || !tt.HasText("Dial 00") {
+		t.Fatalf("Home doesn't show the shelves: %q", tt.Texts())
+	}
+	if labeled(tt, more) {
+		t.Errorf("shelves that open no page offer More: %q", tt.Texts())
+	}
+
+	s, tt := homeOf(t, []media.Shelf{picks, dial, again})
+	if !labeled(tt, more) {
+		t.Fatalf("a shelf that opens a page offers no More: %q", tt.Texts())
+	}
+	// It is Listen again's: the others stay rows.
+	s.loads["more:FEmusic_listen_again/ggMCCAI%3D"] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{
+		{Title: "Listen again", Source: media.SourceYouTube, Items: moreAlbums("Again", 30)},
+	}}
+	click(t, s, tt, more)
+	if want := s.shelfMoreAt("home:youtube-2", again); !s.shelfMore.expanded[want] || len(s.shelfMore.expanded) != 1 {
+		t.Errorf("More opened %v, want %q alone", s.shelfMore.expanded, want)
+	}
+	if !tt.HasText("Again 29") || !tt.HasText("Pick 00") || !tt.HasText("Dial 00") {
+		t.Errorf("Listen again opened in place shows: %q", tt.Texts())
+	}
+}
+
+// TestShelfMoreGrid opens a shelf whose page is one long grid in place: a
+// grid that wraps, of 48 tiles at first, then all of them, and its row
+// again.
+func TestShelfMoreGrid(t *testing.T) {
+	more, less, all := locales.CollectionMore(), locales.LyricsSearchPreviewLess(), locales.DownloadsShowAll()
+	whole := moreAlbums("Jam", 60)
+	s, tt := homeOf(t, []media.Shelf{{Title: "New releases", Source: media.SourceYouTube, Key: "FEmusic_new_releases_albums",
+		Items: whole[:10], MoreID: "FEmusic_new_releases_albums", MoreParams: "ggMCCAE%3D", MoreLabel: "More"}})
+	s.loads["more:FEmusic_new_releases_albums/ggMCCAE%3D"] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{
+		{Source: media.SourceYouTube, Items: whole},
+	}}
+	if !tt.HasText("Jam 09") || tt.HasText("Jam 10") || !shelfShows(tt, "New releases") {
+		t.Fatalf("the shelf's row: %q", tt.Texts())
+	}
+	if labeled(tt, less) || labeled(tt, all) {
+		t.Errorf("a row offers less, or show all: %q", tt.Texts())
+	}
+
+	click(t, s, tt, more)
+	if !tt.HasText("Jam 47") || tt.HasText("Jam 48") {
+		t.Fatalf("the shelf opened shows 47: %v, 48: %v, want the first %d", tt.HasText("Jam 47"), tt.HasText("Jam 48"), moreInitialCap)
+	}
+	if shelfShows(tt, "New releases") || labeled(tt, more) || !labeled(tt, less) || !labeled(tt, all) {
+		t.Errorf("the shelf opened has arrows: %v, More: %v, less: %v, show all: %v",
+			shelfShows(tt, "New releases"), labeled(tt, more), labeled(tt, less), labeled(tt, all))
+	}
+	// A grid that wraps: the tiles of a row side by side, the next under.
+	first, _ := tt.Find("Jam 00")
+	second, _ := tt.Find("Jam 01")
+	last, _ := tt.Find("Jam 47")
+	if second.Y != first.Y || second.X <= first.X || last.Y <= first.Y {
+		t.Errorf("tiles at %v, %v … %v, want rows that wrap", first, second, last)
+	}
+	if last.X+last.W > 1400 {
+		t.Errorf("the last tile, at %v, runs out of the window", last)
+	}
+
+	click(t, s, tt, all)
+	if !tt.HasText("Jam 48") || !tt.HasText("Jam 59") || labeled(tt, all) {
+		t.Fatalf("show all shows 48: %v, 59: %v, and still offers it: %v", tt.HasText("Jam 48"), tt.HasText("Jam 59"), labeled(tt, all))
+	}
+
+	// The shelf's header, scrolled away to reach show all, turns it back.
+	revealAbove(tt, less)
+	click(t, s, tt, less)
+	if !tt.HasText("Jam 09") || tt.HasText("Jam 10") || !shelfShows(tt, "New releases") || !labeled(tt, more) || labeled(tt, less) {
+		t.Fatalf("less left: %q", tt.Texts())
+	}
+	// Opened again, it shows the first 48 again.
+	click(t, s, tt, more)
+	if !tt.HasText("Jam 47") || tt.HasText("Jam 48") {
+		t.Errorf("opened again, it shows 47: %v, 48: %v", tt.HasText("Jam 47"), tt.HasText("Jam 48"))
+	}
+}
+
+// TestShelfMoreWaitsAndFails shows that the page of a shelf opened is on
+// its way, and why it didn't come, with what the shelf had, and a way to
+// ask again.
+func TestShelfMoreWaitsAndFails(t *testing.T) {
+	more, less := locales.CollectionMore(), locales.LyricsSearchPreviewLess()
+	s, tt := homeOf(t, []media.Shelf{{Title: "Mixed for you", Source: media.SourceYouTube, Key: "FEmusic_mixed_for_you",
+		Items: moreAlbums("Mix", 8), MoreID: "FEmusic_mixed_for_you", MoreLabel: "More"}})
+	const fetchKey = "more:FEmusic_mixed_for_you/"
+	waiting := &loaded[[]media.Shelf]{}
+	s.loads[fetchKey] = waiting
+	click(t, s, tt, more)
+	if !labeled(tt, locales.WidgetsLoading()) || !labeled(tt, less) {
+		t.Fatalf("a page on its way: %q", tt.Texts())
+	}
+
+	waiting.done, waiting.err = true, errors.New("YouTube Music is away")
+	tt.Frame()
+	if !tt.HasText("YouTube Music is away") || !tt.HasText("Mix 07") || !labeled(tt, locales.WidgetsTryAgain()) || !labeled(tt, less) {
+		t.Fatalf("a page that didn't come: %q", tt.Texts())
+	}
+	// Trying again forgets the answer, and asks for the page anew.
+	click(t, s, tt, locales.WidgetsTryAgain())
+	if l, ok := s.loads[fetchKey].(*loaded[[]media.Shelf]); !ok || l == waiting {
+		t.Fatalf("try again didn't ask for the page again: %+v", s.loads[fetchKey])
+	}
+	s.loads[fetchKey] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{{Source: media.SourceYouTube, Items: moreAlbums("Mix", 20)}}}
+	tt.Frame()
+	if !tt.HasText("Mix 19") || tt.HasText("YouTube Music is away") {
+		t.Errorf("the page that came: %q", tt.Texts())
+	}
+}
+
+// TestShelfMoreShelves opens a shelf whose page has several shelves, as
+// the user's recaps, in place: each a row under the shelf's title, which
+// opens nothing further, and the shelf's own row again.
+func TestShelfMoreShelves(t *testing.T) {
+	more, less := locales.CollectionMore(), locales.LyricsSearchPreviewLess()
+	songs := moreTracks("Repeat", 4)
+	s, tt := homeOf(t, []media.Shelf{{Title: "Recaps", Source: media.SourceYouTube, Key: "UC93x5w-V7qZ2vC1c0kuFWqQ",
+		Items: moreAlbums("Recap", 3), MoreID: "UC93x5w-V7qZ2vC1c0kuFWqQ", MoreLabel: "More", MorePageType: "MUSIC_PAGE_TYPE_USER_CHANNEL"}})
+	s.loads["more:UC93x5w-V7qZ2vC1c0kuFWqQ/"] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{
+		{Title: "Songs on repeat", Source: media.SourceYouTube, Items: trackItems(songs)},
+		{Title: "Artists on repeat", Source: media.SourceYouTube, Items: []media.Item{
+			{Kind: media.ItemArtist, Artist: &media.Artist{ID: "yt:UCone", Source: media.SourceYouTube, Name: "Loop One"}},
+			{Kind: media.ItemArtist, Artist: &media.Artist{ID: "yt:UCtwo", Source: media.SourceYouTube, Name: "Loop Two"}},
+		}},
+		// A shelf of the page with a More of its own opens nothing here.
+		{Title: "Playlists", Source: media.SourceYouTube, Items: moreAlbums("List", 6), MoreID: "FEmusic_library_landing", MoreLabel: "More"},
+	}}
+	if !shelfShows(tt, "Recaps") || !tt.HasText("Recap 02") || shelfShows(tt, "Songs on repeat") {
+		t.Fatalf("the shelf's row: %q", tt.Texts())
+	}
+
+	click(t, s, tt, more)
+	for _, title := range []string{"Songs on repeat", "Artists on repeat", "Playlists"} {
+		if !shelfShows(tt, title) {
+			t.Errorf("the page's shelf %q doesn't show: %q", title, tt.Texts())
+		}
+	}
+	if !tt.HasText("Repeat 03") || !tt.HasText("Loop Two") || !tt.HasText("List 05") {
+		t.Errorf("the page's shelves miss items: %q", tt.Texts())
+	}
+	if tt.HasText("Recap 02") || shelfShows(tt, "Recaps") {
+		t.Errorf("the shelf's own row stays beside its page's shelves: %q", tt.Texts())
+	}
+	if labeled(tt, more) || !labeled(tt, less) {
+		t.Errorf("the shelf opened offers More: %v, less: %v", labeled(tt, more), labeled(tt, less))
+	}
+	if labeled(tt, locales.TilesOpen()) {
+		t.Errorf("a shelf that isn't an artist's offers to open one: %q", tt.Texts())
+	}
+	// The shelf's title stays over them, and its buttons play their songs.
+	if !labeled(tt, s.lk.words("Recaps")) || !labeled(tt, locales.TilesPlay("Recaps")) {
+		t.Errorf("the shelf opened lost its title, or its play button: %q", tt.Texts())
+	}
+
+	click(t, s, tt, less)
+	if !shelfShows(tt, "Recaps") || !tt.HasText("Recap 02") || shelfShows(tt, "Songs on repeat") || !labeled(tt, more) {
+		t.Errorf("less left: %q", tt.Texts())
+	}
+}
+
+// TestShelfMoreArtist opens the shelf of an artist's highlights in place:
+// the shelves of their page, with a button that opens the page itself.
+func TestShelfMoreArtist(t *testing.T) {
+	more, open := locales.CollectionMore(), locales.TilesOpen()
+	const channel = "UCzn2gx8zzhF0A4Utk8TEDNQ"
+	artist := media.Artist{ID: media.ID(media.SourceYouTube, channel), Source: media.SourceYouTube, Name: "EDEN", TopTracks: testTracks[:2]}
+	s, tt := homeOf(t, []media.Shelf{{Title: "EDEN", Source: media.SourceYouTube, Key: channel,
+		Items: moreAlbums("Eden", 4), MoreID: channel, MoreLabel: "More", MorePageType: "MUSIC_PAGE_TYPE_ARTIST"}})
+	s.loads["more:"+channel+"/"] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{
+		{Title: "Top songs", Source: media.SourceYouTube, Items: trackItems(moreTracks("Top", 5))},
+		{Title: "Albums", Source: media.SourceYouTube, Items: moreAlbums("Album", 5)},
+		{Title: "Singles & EPs", Source: media.SourceYouTube, Items: moreAlbums("Single", 10)},
+	}}
+	s.loads["artist:"+artist.ID] = &loaded[media.Artist]{done: true, value: artist}
+	if labeled(tt, open) {
+		t.Fatalf("the shelf's row offers to open the artist: %q", tt.Texts())
+	}
+
+	click(t, s, tt, more)
+	if !shelfShows(tt, "Top songs") || !shelfShows(tt, "Albums") || !shelfShows(tt, "Singles & EPs") || !tt.HasText("Top 04") {
+		t.Fatalf("the artist's shelves: %q", tt.Texts())
+	}
+	if !labeled(tt, open) {
+		t.Fatalf("the artist's shelf opened has no button to open them: %q", tt.Texts())
+	}
+	click(t, s, tt, open)
+	if got, want := s.router.Path(), artistPath(artist.ID); got != want {
+		t.Errorf("open went to %q, want the artist's page %q", got, want)
+	}
+}
+
+// TestShelfMoreRecent offers More on the user's own Recently played once
+// they played more tracks than it shows, and opens them in place, without
+// asking a service: not while it shows all they played.
+func TestShelfMoreRecent(t *testing.T) {
+	more, less := locales.CollectionMore(), locales.LyricsSearchPreviewLess()
+	played := moreTracks("Played", 20)
+	s := newTestShell(t)
+	s.panel = ""
+	for _, tr := range played[:16] {
+		if err := s.svc.Collection.RecordPlay(tr); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tt := testerOf(t, s, 1400, 1200)
+	show(s, tt, "/")
+	if !shelfShows(tt, "Recently played") || !tt.HasText("Played 15") {
+		t.Fatalf("Home's own shelf: %q", tt.Texts())
+	}
+	if labeled(tt, more) {
+		t.Errorf("a shelf of all the user played offers More: %q", tt.Texts())
+	}
+
+	// Four more plays: the shelf holds the 16 played last, the last first.
+	for _, tr := range played[16:] {
+		if err := s.svc.Collection.RecordPlay(tr); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tt.Frame()
+	if !tt.HasText("Played 19") || tt.HasText("Played 03") {
+		t.Fatalf("the shelf's row of the 16 played last: %q", tt.Texts())
+	}
+	if !labeled(tt, more) {
+		t.Fatalf("a shelf of more plays than it shows offers no More: %q", tt.Texts())
+	}
+
+	before := len(s.loads)
+	click(t, s, tt, more)
+	if !tt.HasText("Played 03") || !tt.HasText("Played 00") || shelfShows(tt, "Recently played") || !labeled(tt, less) || labeled(tt, more) {
+		t.Fatalf("the shelf opened: %q", tt.Texts())
+	}
+	if len(s.loads) != before {
+		t.Errorf("opening what the user played asked for %d things", len(s.loads)-before)
+	}
+	// The last played first, in rows that wrap.
+	first, _ := tt.Find("Played 19")
+	last, _ := tt.Find("Played 00")
+	if last.Y <= first.Y {
+		t.Errorf("tiles at %v … %v, want rows that wrap", first, last)
+	}
+
+	click(t, s, tt, less)
+	if !tt.HasText("Played 19") || tt.HasText("Played 03") || !shelfShows(tt, "Recently played") || !labeled(tt, more) {
+		t.Errorf("less left: %q", tt.Texts())
+	}
+}

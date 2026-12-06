@@ -330,6 +330,17 @@ type Shelf struct {
 	// the kind of shelf on Spotify and in MixMusic. It is "" where the
 	// service names it by its title alone.
 	Key string `json:"key,omitempty"`
+	// MoreID is the page the More button of the shelf's header opens, which
+	// lists all of it: on YouTube Music, the browse ID of that button. It
+	// is "" for a shelf without one, and for one whose button plays the
+	// shelf, as Quick picks' "Play all". MoreParams are the parameters that
+	// pick the page's part, MoreLabel what the button says, as "More" or
+	// "History", and MorePageType the kind of page it opens, as
+	// MUSIC_PAGE_TYPE_ARTIST or MUSIC_PAGE_TYPE_USER_CHANNEL.
+	MoreID       string `json:"moreId,omitempty"`
+	MoreParams   string `json:"moreParams,omitempty"`
+	MoreLabel    string `json:"moreLabel,omitempty"`
+	MorePageType string `json:"morePageType,omitempty"`
 }
 
 // SearchResults holds what a search found, by kind. Videos are the videos

@@ -1,0 +1,274 @@
+package main
+
+// A shelf that holds more than it shows opens the rest in place, where it
+// is, rather than on a page of its own: a shelf of YouTube Music whose
+// header has a More button that opens a page (media.Shelf.MoreID), and the
+// user's own Recently played once they played more than it shows. Its More
+// button turns it into all it holds, and "less" back into its row.
+
+import (
+	"context"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+const (
+	// moreInitialCap is how many tiles a shelf opened in place shows at
+	// first: one of more, as New releases' two hundred albums, shows the
+	// rest once asked to, so that opening it stays fast.
+	moreInitialCap = 48
+	// moreRecentCap is how many of the tracks played last Recently played
+	// shows once opened.
+	moreRecentCap = 80
+	// moreHistoryID is the page of what the user played on YouTube Music,
+	// which the Library's History already shows; no shelf opens it in place.
+	moreHistoryID = "FEmusic_history"
+	// morePageArtist is the kind of page (media.Shelf.MorePageType) of an
+	// artist, which MixMusic has a page of its own for.
+	morePageArtist = "MUSIC_PAGE_TYPE_ARTIST"
+)
+
+// shelfMoreState is which shelves show all they hold, by page and shelf,
+// as shelfScroll is: expanded are those opened in place, and showAll those
+// of them that show past moreInitialCap. recent are the tracks played last
+// that Recently played shows once opened, of the library at recentVersion,
+// once recentBuilt.
+type shelfMoreState struct {
+	expanded map[string]bool
+	showAll  map[string]bool
+
+	recent        []media.Item
+	recentVersion uint64
+	recentBuilt   bool
+}
+
+// open opens the shelf at in place, and shut turns it back into its row,
+// which shows moreInitialCap at first when opened again.
+func (m *shelfMoreState) open(at string) {
+	if m.expanded == nil {
+		m.expanded = map[string]bool{}
+	}
+	m.expanded[at] = true
+}
+
+func (m *shelfMoreState) shut(at string) {
+	delete(m.expanded, at)
+	delete(m.showAll, at)
+}
+
+// all has the shelf at show past moreInitialCap.
+func (m *shelfMoreState) all(at string) {
+	if m.showAll == nil {
+		m.showAll = map[string]bool{}
+	}
+	m.showAll[at] = true
+}
+
+// isRecentShelf reports whether sh is the user's own Recently played
+// (app.Catalog.LocalShelves).
+func isRecentShelf(sh media.Shelf) bool {
+	return sh.Source == media.SourceLocal && sh.Key == "recent"
+}
+
+// canExpandShelf reports whether the shelf sh, as its service gave it,
+// opens in place: a shelf of YouTube Music whose More button opens a page
+// other than the history, or Recently played while the user played more
+// tracks than it holds.
+func canExpandShelf(s *shell, sh media.Shelf) bool {
+	switch {
+	case isRecentShelf(sh):
+		return len(s.recentMore()) > len(sh.Items)
+	case sh.Source == media.SourceYouTube:
+		return sh.MoreID != "" && sh.MoreID != moreHistoryID
+	}
+	return false
+}
+
+// recentMore are the tracks played last, at most moreRecentCap, as the
+// library has them now: read again only once it changed, as the shelves of
+// localShelves are.
+func (s *shell) recentMore() []media.Item {
+	m := &s.shelfMore
+	if v := s.svc.Collection.Version(); !m.recentBuilt || v != m.recentVersion {
+		m.recent = trackItems(s.svc.Catalog.RecentTracks(moreRecentCap))
+		m.recentVersion, m.recentBuilt = v, true
+	}
+	return m.recent
+}
+
+// shelfMoreAt identifies a shelf's inline expansion state by its page and
+// stable endpoint rather than its positional key, so rotating Home shelves
+// on refresh does not expand a different shelf.
+func (s *shell) shelfMoreAt(key string, sh media.Shelf) string {
+	switch {
+	case isRecentShelf(sh):
+		return s.pagePath + " local:recent"
+	case sh.MoreID != "":
+		return s.pagePath + " more:" + sh.MoreID + "/" + sh.MoreParams
+	default:
+		return s.pagePath + " " + key
+	}
+}
+
+// moreLink returns links, the buttons of the header of the shelf keyed
+// key, with the button after them that opens the shelf in place.
+func (s *shell) moreLink(c *ui.Context, key string, sh media.Shelf, links func()) func() {
+	at := s.shelfMoreAt(key, sh)
+	return func() {
+		if links != nil {
+			links()
+		}
+		if s.moreButton(c, key+"-more", locales.CollectionMore()) {
+			s.shelfMore.open(at)
+		}
+	}
+}
+
+// moreButton is a button that says label, of a shelf that opens in place:
+// in the words of the theme's headings, lowercase in the light ones, as
+// the buttons beside it say theirs, and named as written. It tells
+// whether it was clicked.
+func (s *shell) moreButton(c *ui.Context, key, label string) bool {
+	return s.button(c, key, s.lk.words(label), false).Label(label).Clicked()
+}
+
+// expandedShelf shows the shelf sh, keyed key, opened in place: all it
+// holds, in a grid that wraps, or the shelves of the page its More button
+// opens, when it has several, as an artist's or a mood's. Its header keeps
+// the buttons that play it, opens the artist of an artist's shelf, and
+// ends with the button that turns it back into its row. What YouTube
+// Music's page holds is fetched as a page's own is, so that a refresh asks
+// for it again.
+func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
+	k := &s.lk
+	at := s.shelfMoreAt(key, sh)
+	var (
+		whole   []media.Shelf // what the shelf opens, once it came
+		waiting bool
+		failed  error
+		retry   func()
+	)
+	if isRecentShelf(sh) {
+		all := sh
+		all.Items = s.shownItems(s.recentMore())
+		whole = []media.Shelf{all}
+	} else {
+		fetchKey := "more:" + sh.MoreID + "/" + sh.MoreParams
+		res := fetch(s, fetchKey, func(ctx context.Context) ([]media.Shelf, error) {
+			return s.svc.Catalog.YouTubeShelfMore(ctx, sh.MoreID, sh.MoreParams)
+		})
+		switch {
+		case !res.done:
+			waiting = true
+		case res.err != nil:
+			failed, retry = res.err, func() { s.forget(fetchKey) }
+		default:
+			for _, m := range res.value {
+				// What the settings hide doesn't show (explicit.go).
+				if m, shows := s.shownShelf(m); shows && len(m.Items) > 0 {
+					whole = append(whole, m)
+				}
+			}
+		}
+	}
+	// A page of one shelf is the shelf, whole; one that gave nothing, or
+	// didn't come, leaves the shelf what it had.
+	items, several := sh.Items, len(whole) > 1
+	if len(whole) == 1 {
+		items = whole[0].Items
+	}
+	var tracks []media.Track
+	if several {
+		for _, m := range whole {
+			tracks = appendTracks(tracks, m.Items)
+		}
+	} else {
+		tracks = appendTracks(tracks, items)
+	}
+	links := func() {
+		// The buttons play all the shelf holds now, as its row's play
+		// the row.
+		if len(tracks) > 0 {
+			if s.iconButton(c, key+"-play", "play", locales.TilesPlay(sh.Title), false, 18).Clicked() {
+				s.p.PlayAll(tracks, false)
+			}
+			if len(tracks) > 1 && s.iconButton(c, key+"-shuffle", "shuffle", locales.TilesShuffle(sh.Title), false, 18).Clicked() {
+				s.shuffled(tracks)
+			}
+		}
+		if sh.MorePageType == morePageArtist && s.moreButton(c, key+"-open", locales.TilesOpen()) {
+			s.navigate(artistPath(media.ID(media.SourceYouTube, sh.MoreID)))
+		}
+		if s.moreButton(c, key+"-less", locales.LyricsSearchPreviewLess()) {
+			s.shelfMore.shut(at)
+		}
+	}
+	col := ui.Column(c.Key(key))
+	if !several {
+		col.Margin(0, 0, k.sections()) // the last of several shelves leaves the room
+	}
+	if h, far := s.farFromView(c, "shelf "+at, col); far {
+		col.Height(h) // its tiles build once it nears the view
+		return
+	}
+	col.Children(func() {
+		s.sectionHead(c, sh.Title, links)
+		switch {
+		case waiting:
+			s.loading(c)
+		case several:
+			// Each shelf of the page shows as a row of its own, set in
+			// under the shelf's title, and opens nothing further.
+			ui.Column(c.Key(key + "-subs")).PaddingStart(k.gap).Children(func() {
+				for i, sub := range whole {
+					sub.MoreID, sub.MoreParams, sub.MoreLabel, sub.MorePageType = "", "", "", ""
+					s.itemShelf(c, key+"-sub-"+count(i), sub)
+				}
+			})
+		default:
+			if failed != nil {
+				ui.Column(c.Key(key+"-problem")).Margin(0, 0, k.gap).Children(func() { s.problem(c, failed, retry) })
+			}
+			shown := items
+			if len(shown) > moreInitialCap && !s.shelfMore.showAll[at] {
+				shown = shown[:moreInitialCap]
+			}
+			s.moreGrid(c, key, shown, tracks)
+			if len(shown) < len(items) {
+				ui.Row(c).Margin(k.gap, 0, 0).Children(func() {
+					if s.moreButton(c, key+"-all", locales.DownloadsShowAll()) {
+						s.shelfMore.all(at)
+					}
+				})
+			}
+		}
+	})
+}
+
+// moreGrid shows items, of the shelf keyed key, as tiles in a grid of as
+// many columns as the pane has room for; tracks are the shelf's, which
+// play in order.
+func (s *shell) moreGrid(c *ui.Context, key string, items []media.Item, tracks []media.Track) {
+	k := &s.lk
+	avail := s.paneWidth(c) - 2*k.gutter
+	cols := max(int((avail+k.gap)/(k.tileWidth()+k.gap)), 1)
+	width := float32(cols)*k.tileWidth() + float32(cols-1)*k.gap
+	ui.Grid(c.Key(key + "-grid")).Columns(cols).GapX(k.gap).GapY(k.gap).MaxWidth(width).Children(func() {
+		for i, it := range items {
+			s.itemTile(c, key+"-"+count(i), it, tracks)
+		}
+	})
+}
+
+// appendTracks appends the tracks among items to tracks.
+func appendTracks(tracks []media.Track, items []media.Item) []media.Track {
+	for _, it := range items {
+		if it.Track != nil {
+			tracks = append(tracks, *it.Track)
+		}
+	}
+	return tracks
+}

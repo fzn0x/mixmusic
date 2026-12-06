@@ -560,6 +560,9 @@ func (s *shell) shelves(c *ui.Context, key string, shelves []media.Shelf) {
 // itemShelf shows the shelf sh, keyed key: a row of its tiles, whose
 // tracks play as one queue.
 func (s *shell) itemShelf(c *ui.Context, key string, sh media.Shelf) {
+	// A shelf that holds more than it shows opens the rest in place
+	// (shelfmore.go).
+	more := canExpandShelf(s, sh)
 	// What the settings hide doesn't show (explicit.go).
 	sh, shows := s.shownShelf(sh)
 	if !shows {
@@ -582,6 +585,13 @@ func (s *shell) itemShelf(c *ui.Context, key string, sh media.Shelf) {
 				s.shuffled(tracks)
 			}
 		}
+	}
+	if more {
+		if s.shelfMore.expanded[s.shelfMoreAt(key, sh)] {
+			s.expandedShelf(c, key, sh)
+			return
+		}
+		links = s.moreLink(c, key, sh, links)
 	}
 	s.shelfWith(c, key, sh.Title, links, func() {
 		// The tiles far to either side take their room, and build nothing.

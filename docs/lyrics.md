@@ -11,6 +11,8 @@ Lyrics come from Better Lyrics, Unison, lrc.red, Spotify, LRCLIB, QQ Music, YouT
 - **The now playing page** shows them larger, under the player: open it from the cover in the player bar, the card at the foot of the sidebar, or Alt+4 (⌥4).
 - **The [full-screen lyrics](#full-screen-lyrics)** cover the window with the lyrics over the cover of the track, blurred, in a style you choose: from the full-screen button of the lyrics panel, or of the now playing page, or with Ctrl+Shift+F (⇧⌘F on macOS).
 - **The [notch player](desktop.md#the-player-around-the-notch),** on a MacBook with a notch, shows the line sung now, with the line before and the line after, in Latin letters when you show the lyrics so.
+- **The [mini player's](desktop.md#its-panel) Lyrics panel** shows the line sung now, lighting up word by word, and the line after it, under the mini player or above it.
+- **The [floating lyrics](desktop.md#floating-lyrics)** show the line sung now, lighting up word by word, and the next line at half its size, in a see-through strip above your other windows, over a game, a video or your work. Turn them on in Settings › Desktop.
 
 ![The lyrics panel at the right of the window, beside Library › Liked: its Synced and Plain text choice, the Translate and Romaji switches, and the lyrics of アイドル by YOASOBI, the line sung now lighting up in the accent colour](shots/lyrics.webp)
 

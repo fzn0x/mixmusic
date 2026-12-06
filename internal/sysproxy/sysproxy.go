@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"sync"
 	"sync/atomic"
 )
 
@@ -23,23 +24,23 @@ import (
 // nil before and elsewhere.
 var current atomic.Pointer[Picker]
 
-// logf logs, lookupEnv reads the environment, and environment picks its
-// proxy; variables for tests.
+// logf logs, and environment returns the environment's proxy setup, read
+// the first time it is asked, as Go's own clients read it; variables for
+// tests.
 var (
 	logf        = log.Printf
-	lookupEnv   = os.Getenv
-	environment = http.ProxyFromEnvironment
+	environment = sync.OnceValue(func() environ { return readEnviron(os.Getenv) })
 )
 
-// Proxy returns the proxy of r: the environment's when it names one, as
-// http.ProxyFromEnvironment does; then none for a loopback address; then
-// Windows' setting, once Install read it.
+// Proxy returns the proxy of r: none for a loopback address; then the
+// environment's, when it decides; then Windows' setting, once Install read
+// it.
 func Proxy(r *http.Request) (*url.URL, error) {
-	if fromEnv() {
-		return environment(r)
-	}
 	if loopback(r.URL.Hostname()) {
 		return nil, nil
+	}
+	if e := environment(); e.decides {
+		return e.proxy(r.URL)
 	}
 	if p := current.Load(); p != nil {
 		return p.Proxy(r)
@@ -48,16 +49,12 @@ func Proxy(r *http.Request) (*url.URL, error) {
 }
 
 // Install reads the proxy of Windows' settings and follows it as it
-// changes, logging what MixMusic connects through. Elsewhere it does
-// nothing.
+// changes, logging what MixMusic connects through; when the environment
+// decides, it logs that instead. Elsewhere it does nothing more.
 func Install() {
-	if fromEnv() {
-		for _, name := range []string{"HTTPS_PROXY", "HTTP_PROXY"} {
-			if v := getenv(name); v != "" {
-				logf("mixmusic: connecting through %s, from %s", redactedServer(v), name)
-				return
-			}
-		}
+	if e := environment(); e.decides {
+		logf("mixmusic: %s", e)
+		return
 	}
 	install()
 }
@@ -68,7 +65,7 @@ func Install() {
 // setup script, automatic detection or the bypass list.
 func YTDLPArgs(target string) []string {
 	p := current.Load()
-	if p == nil || fromEnv() {
+	if p == nil || environment().decides {
 		return nil
 	}
 	u, err := url.Parse(target)
@@ -89,26 +86,6 @@ func address(u *url.URL) string {
 		return ""
 	}
 	return u.String()
-}
-
-// fromEnv reports whether the environment names a proxy, which then
-// decides alone, as before.
-func fromEnv() bool {
-	for _, name := range []string{"HTTPS_PROXY", "HTTP_PROXY"} {
-		if getenv(name) != "" {
-			return true
-		}
-	}
-	return false
-}
-
-// getenv reads an environment variable in capitals or in lower case, as
-// http.ProxyFromEnvironment does.
-func getenv(name string) string {
-	if v := lookupEnv(name); v != "" {
-		return v
-	}
-	return lookupEnv(strings.ToLower(name))
 }
 
 // loopback reports whether host is this computer, which no proxy can reach

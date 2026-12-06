@@ -2,25 +2,18 @@ package sysproxy
 
 import (
 	"net/http"
-	"net/url"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 )
 
-// withEnv makes the environment hold vars, and its proxy envProxy, for the
-// test.
-func withEnv(t *testing.T, vars map[string]string, envProxy string) {
-	oldLookup, oldEnv := lookupEnv, environment
-	lookupEnv = func(name string) string { return vars[name] }
-	environment = func(*http.Request) (*url.URL, error) {
-		if envProxy == "" {
-			return nil, nil
-		}
-		return url.Parse(envProxy)
-	}
-	t.Cleanup(func() { lookupEnv, environment = oldLookup, oldEnv })
+// withEnv makes the environment hold vars, for the test.
+func withEnv(t *testing.T, vars map[string]string) {
+	old := environment
+	e := readEnviron(func(name string) string { return vars[name] })
+	environment = func() environ { return e }
+	t.Cleanup(func() { environment = old })
 }
 
 // withPicker makes p the picker of Windows' settings, for the test.
@@ -39,36 +32,119 @@ func proxyOf(t *testing.T, raw string) string {
 }
 
 func TestProxyPrefersTheEnvironment(t *testing.T) {
-	withPicker(t, NewPicker(Settings{Server: "windows.test:3128"}))
+	withPicker(t, NewPicker(Settings{Server: "system.test:3128"}))
 
-	withEnv(t, nil, "")
-	if got := proxyOf(t, "https://music.youtube.com/"); got != "http://windows.test:3128" {
-		t.Errorf("no environment: %q, want Windows' proxy", got)
+	withEnv(t, nil)
+	if got := proxyOf(t, "https://music.youtube.com/"); got != "http://system.test:3128" {
+		t.Errorf("no environment: %q, want the system's proxy", got)
 	}
 	if got := proxyOf(t, "http://127.0.0.1:41234/yt/x"); got != "" {
 		t.Errorf("loopback: %q", got)
 	}
 
-	withEnv(t, map[string]string{"https_proxy": "http://env.test:8080"}, "http://env.test:8080")
-	if got := proxyOf(t, "https://music.youtube.com/"); got != "http://env.test:8080" {
-		t.Errorf("https_proxy: %q, want the environment's", got)
-	}
-	// The environment decides alone, NO_PROXY and all.
-	withEnv(t, map[string]string{"HTTP_PROXY": "http://env.test:8080"}, "")
-	if got := proxyOf(t, "https://music.youtube.com/"); got != "" {
-		t.Errorf("HTTP_PROXY, which leaves https direct: %q", got)
+	// Each variable, in capitals or in lower case, hands the choice to
+	// the environment.
+	for _, tc := range []struct {
+		vars        map[string]string
+		https, http string // the environment's choice for each
+	}{
+		{map[string]string{"HTTPS_PROXY": "env.test:8080"}, "http://env.test:8080", ""},
+		{map[string]string{"https_proxy": "http://env.test:8080"}, "http://env.test:8080", ""},
+		// HTTP_PROXY leaves https direct, as in Go.
+		{map[string]string{"HTTP_PROXY": "http://env.test:8080"}, "", "http://env.test:8080"},
+		{map[string]string{"http_proxy": "http://env.test:8080"}, "", "http://env.test:8080"},
+		// ALL_PROXY serves what has no proxy of its own, as in curl and
+		// yt-dlp.
+		{map[string]string{"ALL_PROXY": "socks5://env.test:1080"}, "socks5://env.test:1080", "socks5://env.test:1080"},
+		{map[string]string{"all_proxy": "socks5://env.test:1080", "HTTP_PROXY": "http://env.test:8080"}, "socks5://env.test:1080", "http://env.test:8080"},
+		// NO_PROXY alone names no proxy: everything connects directly.
+		{map[string]string{"NO_PROXY": "intranet.test"}, "", ""},
+		{map[string]string{"no_proxy": "intranet.test"}, "", ""},
+	} {
+		withEnv(t, tc.vars)
+		if got := proxyOf(t, "https://music.youtube.com/"); got != tc.https {
+			t.Errorf("%v, https: %q, want %q", tc.vars, got, tc.https)
+		}
+		if got := proxyOf(t, "http://example.test/"); got != tc.http {
+			t.Errorf("%v, http: %q, want %q", tc.vars, got, tc.http)
+		}
 	}
 
-	// Before Install, and elsewhere than Windows, the environment's alone.
-	withEnv(t, nil, "")
+	// Loopback connects directly whatever the environment says.
+	withEnv(t, map[string]string{"HTTPS_PROXY": "http://env.test:8080", "HTTP_PROXY": "http://env.test:8080"})
+	for _, raw := range []string{"http://127.0.0.1:41234/", "https://localhost/", "http://app.localhost/", "http://[::1]:80/"} {
+		if got := proxyOf(t, raw); got != "" {
+			t.Errorf("%s: %q", raw, got)
+		}
+	}
+
+	// Before Install, the environment's alone.
+	withEnv(t, nil)
 	withPicker(t, nil)
 	if got := proxyOf(t, "https://music.youtube.com/"); got != "" {
 		t.Errorf("no settings read: %q", got)
 	}
 }
 
+func TestNoProxy(t *testing.T) {
+	withPicker(t, nil)
+	withEnv(t, map[string]string{
+		"HTTPS_PROXY": "http://env.test:8080",
+		"HTTP_PROXY":  "http://env.test:8080",
+		"NO_PROXY":    "corp.test, .dotted.test,10.0.0.0/8,ported.test:8443,192.168.1.5",
+	})
+	for _, tc := range []struct {
+		url    string
+		direct bool
+	}{
+		{"https://music.youtube.com/", false},
+		// A name matches itself and the names under it.
+		{"https://corp.test/", true},
+		{"https://wiki.corp.test/", true},
+		{"https://notcorp.test/", false},
+		// A leading dot, only those under it.
+		{"https://a.dotted.test/", true},
+		{"https://dotted.test/", false},
+		{"http://10.1.2.3/", true},
+		{"http://11.1.2.3/", false},
+		{"http://192.168.1.5:8080/", true},
+		{"http://192.168.1.6/", false},
+		// A port, that port alone.
+		{"https://ported.test:8443/", true},
+		{"https://ported.test/", false},
+	} {
+		want := "http://env.test:8080"
+		if tc.direct {
+			want = ""
+		}
+		if got := proxyOf(t, tc.url); got != want {
+			t.Errorf("%s: %q, want %q", tc.url, got, want)
+		}
+	}
+	withEnv(t, map[string]string{"ALL_PROXY": "socks5://env.test:1080", "no_proxy": "*"})
+	if got := proxyOf(t, "https://music.youtube.com/"); got != "" {
+		t.Errorf("NO_PROXY=*: %q", got)
+	}
+}
+
+func TestReadEnvironPrefersLowerCase(t *testing.T) {
+	e := readEnviron(func(name string) string {
+		return map[string]string{"HTTPS_PROXY": "http://upper.test:1", "https_proxy": "http://lower.test:2"}[name]
+	})
+	got, err := e.proxy(mustURL(t, "https://music.youtube.com/"))
+	if err != nil || address(got) != "http://lower.test:2" {
+		t.Errorf("proxy = %q, %v, want the lower-case variable's", address(got), err)
+	}
+	if e.from != "HTTPS_PROXY" || e.server != "http://lower.test:2" {
+		t.Errorf("from %s, server %q", e.from, e.server)
+	}
+	if e := readEnviron(func(string) string { return "" }); e.decides {
+		t.Error("an empty environment decides")
+	}
+}
+
 func TestYTDLPArgs(t *testing.T) {
-	withEnv(t, nil, "")
+	withEnv(t, nil)
 	const target = "https://music.youtube.com/"
 	now := time.Unix(1_800_000_000, 0)
 	for _, tc := range []struct {
@@ -98,31 +174,42 @@ func TestYTDLPArgs(t *testing.T) {
 
 	// With a proxy in the environment, yt-dlp reads it there.
 	withPicker(t, NewPicker(Settings{Server: "server.test:3128", Bypass: "*.youtube.com"}))
-	withEnv(t, map[string]string{"HTTPS_PROXY": "http://env.test:8080"}, "http://env.test:8080")
-	if got := YTDLPArgs(target); got != nil {
-		t.Errorf("environment: %q", got)
+	for _, name := range []string{"HTTPS_PROXY", "ALL_PROXY", "NO_PROXY"} {
+		withEnv(t, map[string]string{name: "env.test:8080"})
+		if got := YTDLPArgs(target); got != nil {
+			t.Errorf("%s: %q", name, got)
+		}
 	}
 	withPicker(t, nil)
-	withEnv(t, nil, "")
+	withEnv(t, nil)
 	if got := YTDLPArgs(target); got != nil {
 		t.Errorf("no settings read: %q", got)
 	}
 }
 
 func TestInstallLogsTheEnvironmentsProxyWithoutCredentials(t *testing.T) {
-	logs := captureLogs(t)
-	withPicker(t, nil)
-	withEnv(t, map[string]string{"HTTPS_PROXY": "http://who:secret@env.test:8080"}, "http://env.test:8080")
-	Install()
-	got := logs.String()
-	if !strings.Contains(got, "connecting through http://env.test:8080, from HTTPS_PROXY") {
-		t.Errorf("log:\n%s", got)
-	}
-	if strings.Contains(got, "who") || strings.Contains(got, "secret") {
-		t.Errorf("the log names the credentials:\n%s", got)
-	}
-	if current.Load() != nil {
-		t.Error("read Windows' settings, though the environment decides")
+	for _, tc := range []struct {
+		vars map[string]string
+		want string
+	}{
+		{map[string]string{"HTTPS_PROXY": "http://who:secret@env.test:8080"}, "connecting through http://env.test:8080, from HTTPS_PROXY"},
+		{map[string]string{"all_proxy": "socks5://who:secret@env.test:1080"}, "connecting through socks5://env.test:1080, from ALL_PROXY"},
+		{map[string]string{"NO_PROXY": "intranet.test"}, "connecting directly, from NO_PROXY"},
+	} {
+		logs := captureLogs(t)
+		withPicker(t, nil)
+		withEnv(t, tc.vars)
+		Install()
+		got := logs.String()
+		if !strings.Contains(got, tc.want) {
+			t.Errorf("%v, log:\n%s", tc.vars, got)
+		}
+		if strings.Contains(got, "who") || strings.Contains(got, "secret") {
+			t.Errorf("the log names the credentials:\n%s", got)
+		}
+		if current.Load() != nil {
+			t.Errorf("%v: read Windows' settings, though the environment decides", tc.vars)
+		}
 	}
 }
 

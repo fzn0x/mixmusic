@@ -9,7 +9,8 @@ import (
 )
 
 // pcmCodec is the decoder of a file kept on a computer, whose audio comes
-// at a rate of its own, in channels of its own: FLAC, WAV, MP3 or Vorbis.
+// at a rate of its own, in channels of its own: FLAC, WAV, AIFF, MP3 or
+// Vorbis.
 type pcmCodec interface {
 	// seek moves to the packet that holds frame f, at the codec's rate, or
 	// the last before it, and returns the frame that packet starts at.

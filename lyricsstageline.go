@@ -69,7 +69,7 @@ func (s *shell) stageLine(c *ui.Context, a stageLine) {
 		}
 	}
 	col := s.stageLineView(c, stageLineView{
-		style: a.style, scale: 1, text: a.text, roman: a.roman, meaning: a.meaning,
+		style: a.style, scale: s.stage.lineScale(), text: a.text, roman: a.roman, meaning: a.meaning,
 		words: a.words, active: active, opacity: opacity, blur: blur, ball: a.ball,
 		rig: &s.stage.ball, line: a.index, motion: s.set.LyricsBallMotion, next: a.next, shift: a.shift,
 	})

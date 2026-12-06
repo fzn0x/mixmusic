@@ -2095,6 +2095,10 @@
   "cmdGroupSearch": "search",
   "cmdGroupSettings": "settings",
   "cmdGroupView": "view",
+  "cmdIdentify": "Identify a song…",
+  "@cmdIdentify": {
+    "description": "Command palette item, search box button's tooltip and Library › Identified's button that open song recognition's sheet, which names the song another app, MixMusic or a file plays."
+  },
   "cmdOpenLink": "Open link",
   "@cmdOpenLink": {
     "description": "First item of the command palette, in place of cmdSearchFor, when what was typed is a link to a song, album, playlist, artist or podcast of YouTube, YouTube Music or Spotify: it plays the song or opens the page."
@@ -5876,6 +5880,310 @@
       }
     }
   },
+  "identifiedClear": "clear identified songs",
+  "@identifiedClear": {
+    "description": "Button of Library › Identified, and the title of the question it asks, that forget every song identified. Lowercase."
+  },
+  "identifiedClearQuestion": "Forget every song you identified? Tracks you liked or kept stay where they are.",
+  "@identifiedClearQuestion": {
+    "description": "The question Clear identified songs asks first."
+  },
+  "identifiedEarlier": "Earlier",
+  "@identifiedEarlier": {
+    "description": "Heading of the songs identified before this month, in Library › Identified."
+  },
+  "identifiedLiked": "Liked {title}",
+  "@identifiedLiked": {
+    "description": "Toast once the Like button of a row of Library › Identified liked the song's track. {title} is the track's title.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Hello"
+      }
+    }
+  },
+  "identifiedNoMatch": "No song you identified matches “{query}”.",
+  "@identifiedNoMatch": {
+    "description": "Library › Identified when its search finds nothing. {query} is what was typed.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "night"
+      }
+    }
+  },
+  "identifiedSearch": "Search identified songs",
+  "@identifiedSearch": {
+    "description": "Placeholder and label of the search field of Library › Identified."
+  },
+  "identifiedToday": "Today",
+  "@identifiedToday": {
+    "description": "Heading of the songs identified today, in Library › Identified."
+  },
+  "identifiedYesterday": "Yesterday",
+  "@identifiedYesterday": {
+    "description": "Heading of the songs identified yesterday, in Library › Identified."
+  },
+  "identifyAboutComputer": "Hears what plays on this computer. MixMusic pauses what it plays during the take, and plays it again after.",
+  "@identifyAboutComputer": {
+    "description": "Under the source picker of song recognition's sheet, while This computer's sound is chosen."
+  },
+  "identifyAboutFile": "Reads 12 seconds of the file from 30 seconds in, then from its middle.",
+  "@identifyAboutFile": {
+    "description": "Under the source picker of song recognition's sheet, while A file is chosen."
+  },
+  "identifyAboutMixMusic": "Hears the last 12 seconds MixMusic played, as a DJ mix or an untitled upload. Spotify tracks that Spotify plays never reach it.",
+  "@identifyAboutMixMusic": {
+    "description": "Under the source picker of song recognition's sheet, while What MixMusic plays is chosen."
+  },
+  "identifyAddTo": "add to playlist",
+  "@identifyAddTo": {
+    "description": "Button of the card of a song named, opening the menu of the mixes and YouTube Music playlists to keep its track in. Lowercase."
+  },
+  "identifyAnother": "identify another",
+  "@identifyAnother": {
+    "description": "Button of song recognition's sheet once a take named a song: it starts another take of the same source. Lowercase."
+  },
+  "identifyChooseFile": "choose a file",
+  "@identifyChooseFile": {
+    "description": "Button of song recognition's sheet that opens the dialog to choose a file to identify. Lowercase."
+  },
+  "identifyErrorBusy": "{service} is busy. Try again in a moment.",
+  "@identifyErrorBusy": {
+    "description": "Why a take named no song: the service asked to wait. {service} is AudD or ACRCloud.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "AudD"
+      }
+    }
+  },
+  "identifyErrorCapture": "MixMusic couldn't hear the sound: {reason}",
+  "@identifyErrorCapture": {
+    "description": "Why a take named no song: the sound couldn't be heard. {reason} is the system's error, a lowercase fragment.",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "the audio device was removed"
+      }
+    }
+  },
+  "identifyErrorCaptureStopped": "The sound stopped coming before the take could name the song.",
+  "@identifyErrorCaptureStopped": {
+    "description": "Why a take named no song: its source stopped giving sound."
+  },
+  "identifyErrorFile": "MixMusic can't read this file.",
+  "@identifyErrorFile": {
+    "description": "Why a take of a file named no song: the file is of a kind MixMusic doesn't read, or broken."
+  },
+  "identifyErrorKeyRefused": "{service} doesn't take your key. Check it in Settings › Playback › Identify a song.",
+  "@identifyErrorKeyRefused": {
+    "description": "Why a take named no song: the service refused the user's key. {service} is AudD or ACRCloud.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "AudD"
+      }
+    }
+  },
+  "identifyErrorLimit": "Your {service} key has no requests left, of its plan or its trial.",
+  "@identifyErrorLimit": {
+    "description": "Why a take named no song: the user's key used up its requests. {service} is AudD or ACRCloud.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "AudD"
+      }
+    }
+  },
+  "identifyErrorNoKey": "Song recognition sends the sound of a take to AudD or ACRCloud, with a key of yours. Add one in Settings › Playback › Identify a song.",
+  "@identifyErrorNoKey": {
+    "description": "Song recognition's sheet while no service has a key, above a button to the settings; also a notification's text."
+  },
+  "identifyErrorNoLoopback": "This system doesn't let MixMusic hear what it plays: macOS does from 14.2 on. Choose What MixMusic plays or A file instead.",
+  "@identifyErrorNoLoopback": {
+    "description": "Why a take of this computer's sound named no song: the system, as macOS before 14.2, can't hear what it plays."
+  },
+  "identifyErrorNoMatch": "No song matches what the take heard. Try again near the chorus, or louder.",
+  "@identifyErrorNoMatch": {
+    "description": "Why a take named no song: the service knows no song of the sound."
+  },
+  "identifyErrorNoSoundServer": "MixMusic hears this computer through PulseAudio or PipeWire, and neither answers. Choose What MixMusic plays or A file instead.",
+  "@identifyErrorNoSoundServer": {
+    "description": "Why a take of this computer's sound named no song on Linux: no PulseAudio or PipeWire server answers."
+  },
+  "identifyErrorOffline": "{service} didn't answer. Check your connection, and try again.",
+  "@identifyErrorOffline": {
+    "description": "Why a take named no song: no answer came from the service. {service} is AudD or ACRCloud.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "AudD"
+      }
+    }
+  },
+  "identifyErrorRefused": "macOS doesn't let MixMusic hear other apps. Allow it in System Settings › Privacy & Security › Screen & System Audio Recording, then try again.",
+  "@identifyErrorRefused": {
+    "description": "Why a take of this computer's sound named no song: the user refused MixMusic the permission on macOS."
+  },
+  "identifyErrorSilentComputer": "The take heard nothing: nothing plays on this computer, or it plays too quietly.",
+  "@identifyErrorSilentComputer": {
+    "description": "Why a take of this computer's sound named no song: it was silent."
+  },
+  "identifyErrorSilentFile": "The parts of the file the take read are silent.",
+  "@identifyErrorSilentFile": {
+    "description": "Why a take of a file named no song: the parts it read were silent."
+  },
+  "identifyErrorSilentMixMusic": "MixMusic played nothing the take could hear in its last 12 seconds.",
+  "@identifyErrorSilentMixMusic": {
+    "description": "Why a take of what MixMusic plays named no song: it was silent, or MixMusic played nothing."
+  },
+  "identifyErrorUnreadable": "{service} answered something MixMusic can't read.",
+  "@identifyErrorUnreadable": {
+    "description": "Why a take named no song: the service's answer couldn't be read. {service} is AudD or ACRCloud.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "AudD"
+      }
+    }
+  },
+  "identifyFillTags": "fill tags",
+  "@identifyFillTags": {
+    "description": "Button of the card of a song named from a file on this computer: it opens Edit info… of the file, filled with what the service told of the song. Lowercase."
+  },
+  "identifyLabel": "Label",
+  "@identifyLabel": {
+    "description": "Label of a fact on the card of a song named: the record label that released it."
+  },
+  "identifyLevel": "Sound level",
+  "@identifyLevel": {
+    "description": "Name of the level meter of song recognition's sheet, for screen readers: how loud the sound the take hears is."
+  },
+  "identifyListening": "Listening…",
+  "@identifyListening": {
+    "description": "Song recognition's sheet while a take hears the sound, above its level meter; screen readers read it as a status."
+  },
+  "identifyNamedBy": "Named by",
+  "@identifyNamedBy": {
+    "description": "Label of a fact on the card of a song named: the service that named it, AudD or ACRCloud."
+  },
+  "identifyNoTrack": "Neither Spotify nor YouTube Music has a track of this song close enough: search for it.",
+  "@identifyNoTrack": {
+    "description": "On the card of a song named, when no track of it was found to play, like or queue."
+  },
+  "identifyPaused": "MixMusic paused what it played, and plays it again once the take ends.",
+  "@identifyPaused": {
+    "description": "Song recognition's sheet while a take of this computer's sound has MixMusic's own playback paused."
+  },
+  "identifyReading": "Reading the file…",
+  "@identifyReading": {
+    "description": "Song recognition's sheet while a take reads a file; screen readers read it as a status."
+  },
+  "identifyReleased": "Released",
+  "@identifyReleased": {
+    "description": "Label of a fact on the card of a song named: the date it was released, as the service writes it."
+  },
+  "identifySends": "A take sends {service} up to 12 seconds of the sound, and only once you start it.",
+  "@identifySends": {
+    "description": "At the foot of song recognition's sheet: what a take sends, and where. {service} is the service of the user's key, AudD or ACRCloud.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "AudD"
+      }
+    }
+  },
+  "identifySettingsACRSteps": "On ACRCloud's console, make a project of Audio & Video Recognition with the ACRCloud Music bucket, and copy its host, access key and access secret:",
+  "@identifySettingsACRSteps": {
+    "description": "Settings › Playback › Identify a song, above a link to ACRCloud's console, while ACRCloud is the service chosen."
+  },
+  "identifySettingsAbout": "Song recognition sends the sound of a take, up to 12 seconds, to AudD or ACRCloud, with a key of yours: AudD's first 300 requests are free, and ACRCloud's first 14 days. Nothing is sent until you start a take.",
+  "@identifySettingsAbout": {
+    "description": "Settings › Playback › Identify a song, above the form that adds a key: what is sent, where and when."
+  },
+  "identifySettingsAccessKey": "Access key",
+  "@identifySettingsAccessKey": {
+    "description": "Label of the field of an ACRCloud project's access key, in Settings › Playback › Identify a song."
+  },
+  "identifySettingsAccessSecret": "Access secret",
+  "@identifySettingsAccessSecret": {
+    "description": "Label of the field of an ACRCloud project's access secret, in Settings › Playback › Identify a song."
+  },
+  "identifySettingsAudDSteps": "Sign up on AudD's dashboard, and copy your API token:",
+  "@identifySettingsAudDSteps": {
+    "description": "Settings › Playback › Identify a song, above a link to AudD's dashboard, while AudD is the service chosen."
+  },
+  "identifySettingsBadHost": "That host isn't ACRCloud's: copy it from your project, as identify-eu-west-1.acrcloud.com.",
+  "@identifySettingsBadHost": {
+    "description": "Toast when the host typed for ACRCloud isn't one of ACRCloud's."
+  },
+  "identifySettingsHistory": "Keep a history",
+  "@identifySettingsHistory": {
+    "description": "Switch of Settings › Playback › Identify a song."
+  },
+  "identifySettingsHistoryDesc": "Keeps the songs named in Library › Identified, on this computer.",
+  "@identifySettingsHistoryDesc": {
+    "description": "What Keep a history does, in Settings › Playback › Identify a song."
+  },
+  "identifySettingsHost": "Host",
+  "@identifySettingsHost": {
+    "description": "Label of the field of an ACRCloud project's host, in Settings › Playback › Identify a song."
+  },
+  "identifySettingsKept": "Your key, ending in {hint}, is kept in the system's credential store. Takes send their sound to {service}.",
+  "@identifySettingsKept": {
+    "description": "Settings › Playback › Identify a song once a key is kept, beside Remove. {hint} is the key's last characters; {service} is AudD or ACRCloud.",
+    "placeholders": {
+      "hint": {
+        "type": "String",
+        "example": "3f9a"
+      },
+      "service": {
+        "type": "String",
+        "example": "AudD"
+      }
+    }
+  },
+  "identifySettingsMissing": "Fill in every field of the key.",
+  "@identifySettingsMissing": {
+    "description": "Toast when a field of song recognition's key is empty."
+  },
+  "identifySettingsPlay": "Play a song once it's named",
+  "@identifySettingsPlay": {
+    "description": "Switch of Settings › Playback › Identify a song."
+  },
+  "identifySettingsPlayDesc": "Plays the song's closest track as soon as a take names it, in place of what MixMusic paused.",
+  "@identifySettingsPlayDesc": {
+    "description": "What Play a song once it's named does, in Settings › Playback."
+  },
+  "identifySettingsSave": "save key",
+  "@identifySettingsSave": {
+    "description": "Button that keeps the key of song recognition's service, in Settings › Playback › Identify a song. Lowercase."
+  },
+  "identifySettingsService": "Service",
+  "@identifySettingsService": {
+    "description": "Label of the picker of the service of song recognition's key, AudD or ACRCloud, in Settings › Playback."
+  },
+  "identifySettingsToken": "API token",
+  "@identifySettingsToken": {
+    "description": "Label of the field of AudD's API token, in Settings › Playback › Identify a song."
+  },
+  "identifySourceComputer": "This computer's sound",
+  "@identifySourceComputer": {
+    "description": "A segment of the source picker of song recognition's sheet: what plays on this computer, in any app. Also in Library › Identified and on a song's card, what the take heard."
+  },
+  "identifySourceFile": "A file",
+  "@identifySourceFile": {
+    "description": "A segment of the source picker of song recognition's sheet: a music or video file the user chooses."
+  },
+  "identifySourceMixMusic": "What MixMusic plays",
+  "@identifySourceMixMusic": {
+    "description": "A segment of the source picker of song recognition's sheet: what MixMusic's own player played last. Also in Library › Identified and on a song's card, what the take heard."
+  },
+  "identifyTitle": "Identify a song",
+  "@identifyTitle": {
+    "description": "Title of song recognition's sheet, of its group in Settings › Playback, its item in the tray icon's menu and its global shortcut in Settings › Shortcuts, and of a notification that tells why a take named no song."
+  },
   "keepOnTopDescription": "MixMusic's window stays above your other windows. The mini player stays on top either way.",
   "keepOnTopMenu": "Keep on Top",
   "@keepOnTopMenu": {
@@ -6014,6 +6322,10 @@
     "description": "Library pivot."
   },
   "libraryHistoryHint": "Tracks count once they played for thirty seconds.",
+  "libraryIdentified": "Identified",
+  "@libraryIdentified": {
+    "description": "Library pivot: the songs song recognition named."
+  },
   "libraryLiked": "Liked",
   "@libraryLiked": {
     "description": "Library pivot: the songs the user liked."

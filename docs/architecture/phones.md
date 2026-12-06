@@ -261,6 +261,22 @@ cookies of its session, cleaned, with the Google account it uses, to a
 computer still paired; the phone signs in with them as with any session
 (`youtubeSignIn`), as that account, and keeps them in its own store.
 
+Spotify's web session comes from a computer the same way (#1041): the
+phone's own sign-in window never got its sp_dc, as MyGo reads no cookies
+there. Settings › Accounts on a phone offers, by Web session (sp_dc), a
+computer it controls, paired, in place of the sign-in window and a
+browser's, and keeps a pasted sp_dc. `Remote.SpotifySignIn`
+(`internal/app/spotify_remote.go`) asks for the session with
+`remote.Session.SignInTo(ctx, remote.ServiceSpotify)`, which a computer
+whose welcome tells `FeatureSignInSpotify` answers: an older one would hand
+its YouTube Music sign-in over in its place, so it isn't asked
+(`ErrOlder`). The ask names the service (`SignInAsk.Service`), and the
+dialog asks in Spotify's words. Allowed, a computer signed in by a web
+session hands over its sp_dc, sp_key and sp_t (`spotify.Client.WebSession`),
+and the phone signs in with them as with an sp_dc pasted
+(`spotifySignInSPDC`). A computer signed in by a Client ID has no web
+session to hand over, and answers as signed out.
+
 Phones don't relaunch an app. `mygo.App.Relaunch` and `Quit` stop MyGo's
 loop there, and MixMusic shows nothing until the system ends it. Relaunch
 then starts the process's executable again, which iOS refuses, and which

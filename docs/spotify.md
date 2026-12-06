@@ -18,6 +18,17 @@ In [Settings › Accounts](accounts.md#spotify), choose **Web session (`sp_dc`)*
 3. **Import from a browser**: imports your existing signed-in `sp_dc` session from an installed browser.
 4. **Paste your `sp_dc` cookie**: paste a raw `sp_dc` value, `sp_dc=...`, a `Cookie` header from `open.spotify.com`, or a Netscape `cookies.txt` export.
 
+#### On a phone or a tablet
+
+A phone or a tablet can't read the `sp_dc` cookie from Spotify's sign-in page, nor from a browser, so the first three ways don't show there. It signs in with the web session of MixMusic on your computer instead, once the two are paired by [remote control](remote-control.md#from-a-phone-or-a-tablet), as [YouTube Music's sign-in](accounts.md#on-a-phone-or-a-tablet) does:
+
+1. Sign in to Spotify on the computer by **Web session (`sp_dc`)**, any way above, and turn remote control on there. A computer signed in by a Client ID has no web session to give.
+2. Pair the phone with the computer, under **More › Remote control**.
+3. On the phone, in Settings › Accounts › Spotify, choose **Sign in from** the computer.
+4. The computer asks whether the phone may have its Spotify sign-in: **Allow** it there. It waits two minutes for you.
+
+The computer hands the phone its `sp_dc`, encrypted, to the phone paired alone, and the phone signs in with it as with one pasted, as the same Spotify account. A phone without a computer pastes its `sp_dc`, as above.
+
 ### Developer API (optional)
 
 If you want to stream Spotify's own audio directly (via the Web Playback SDK or Spotify Connect), choose **Client ID (Developer API)** under **Sign-in method** and sign in with a Spotify Developer app of your own. Spotify lets each app it does not review serve only up to five accounts its owner adds, and only while the owner has Spotify Premium:

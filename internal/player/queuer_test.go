@@ -144,6 +144,26 @@ func TestQueuerStops(t *testing.T) {
 	h.waitQueued(s, "")
 }
 
+// TestQueuerStopsAtLive stops the entries after the current one before one
+// prepared as a live stream.
+func TestQueuerStopsAtLive(t *testing.T) {
+	h := newHarness(t, Saved{}, func(f *fakeServices) {
+		f.prepare = func(t media.Track) (Source, error) {
+			src := streamOf(t)
+			src.Live = t.ID == "yt:c"
+			return src, nil
+		}
+	})
+	h.p.PlayTracks(tracks("a", "b", "c", "d"), 1)
+	h.wait("b playing", playing("b"))
+	s := newQueuingStream(h)
+	h.p.SetOutput(Output{Stream: s})
+	h.wait("b on the device", playing("b"))
+	h.waitQueued(s, "c,d")
+	h.p.Time(2*time.Second, 200*time.Second)
+	h.waitQueued(s, "")
+}
+
 // TestQueuerEpisodes hands an episode on from where the user left it, at
 // the speed of podcasts.
 func TestQueuerEpisodes(t *testing.T) {

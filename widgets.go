@@ -171,6 +171,17 @@ func (s *shell) pointerKeys(e ui.Element) ui.Element {
 	return e
 }
 
+// hovers tells whether the pointer is over e, a row or a tile of a list
+// that scrolls, for its look and the buttons it shows then: never on a
+// phone or a tablet, whose pointer is a finger, over what it scrolls too.
+// The rows under a finger scrolling a list lit up, one after another, and
+// showed their buttons (#1040). MyGo's phones don't tell that their
+// pointer can't hover (Preferences.NoHover), which a computer's touch
+// screen does.
+func hovers(c *ui.Context, e ui.Element) bool {
+	return !onPhone && !c.Preferences().NoHover && e.Hovered()
+}
+
 // buttonBase, switchOf, selectOf, linkOf and colorWellOf are MyGo's
 // controls, whose focus after a click leaves Space to play or pause
 // (pointerKeys).

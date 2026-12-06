@@ -351,7 +351,7 @@ func (s *shell) episodeRow(c *ui.Context, key string, i int, episodes []media.Tr
 	case current:
 		row.Background(k.selected)
 		ink, sub = k.selectedText, k.selectedSub
-	case row.Hovered():
+	case hovers(c, row):
 		row.Background(k.hover)
 	}
 	play := func() {
@@ -367,7 +367,7 @@ func (s *shell) episodeRow(c *ui.Context, key string, i int, episodes []media.Tr
 	menu := func(m *ui.Menu) { s.trackMenu(m, t) }
 	row.ContextMenu(menu)
 	s.queueKeys(row, t)
-	hovered := row.Hovered()
+	hovered := hovers(c, row)
 	const art = 48
 	row.Children(func() {
 		lead := s.buttonBase(c.Key(key+"-lead-"+count(i))).Size(art, art).Shrink(0).Cursor(ui.CursorPointer)

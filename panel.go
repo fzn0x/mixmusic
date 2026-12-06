@@ -137,7 +137,7 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 	case current:
 		row.Background(k.selected)
 		ink, sub = k.selectedText, k.selectedSub
-	case row.Hovered():
+	case hovers(c, row):
 		row.Background(k.hover)
 	}
 	row.ContextMenu(func(m *ui.Menu) { s.trackMenuAt(m, t, i) })
@@ -147,7 +147,7 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 	if !current {
 		s.reorderable(row, it.UID, i)
 	}
-	hovered := row.Hovered()
+	hovered := hovers(c, row)
 	row.Children(func() {
 		art := s.buttonBase(c.Key("q-art-"+it.UID)).Size(40, 40).Shrink(0).Label(locales.PanelPlayTrack(t.Title)).Cursor(ui.CursorPointer)
 		if art.Clicked() {

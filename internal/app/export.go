@@ -15,6 +15,7 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/export"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/tagwrite"
@@ -34,13 +35,23 @@ type ExportOptions struct {
 	// Progress is told, from Export's goroutine, how many tracks of how
 	// many were exported, or failed to be.
 	Progress func(done, total int)
+	// Playlist is the name of the playlist or the mix whose page the
+	// export started on, for the folder Export layout's By playlist puts
+	// the copies in: "" puts them in the folder chosen.
+	Playlist string
+	// Stopped, when set, tells whether the user stopped the export: it
+	// ends before the next track (#550).
+	Stopped func() bool
 }
 
-// ExportResult is what an export came to: the files it wrote, and the
-// tracks that couldn't be, with why.
+// ExportResult is what an export came to: the files it wrote, those of the
+// tracks it found there already, of an export before, the tracks that
+// couldn't be, with why, and how many it left as it stopped.
 type ExportResult struct {
 	Files  []string
+	There  []string
 	Failed []ExportFailure
+	Left   int
 }
 
 // ExportFailure is a track that couldn't be exported, and why.
@@ -105,29 +116,39 @@ func dirExists(path string) bool {
 }
 
 // Export writes copies of tracks to the folder dir, each named "Artist -
-// Title", numbered when its name is taken. A download gets the title,
-// artists and album of its track, the cover the downloads keep, and, of
-// the page of its album, which o.Album gives, the year, the album's
-// artists and its number there, and its ISRC where its service gave one;
-// while the settings ask, a download of Opus leaves out the parts
-// SponsorBlock marks (exportparts.go). A song on this computer goes as it
-// is, its best copy of a song with copies. The tracks are exported in
-// turn, until ctx ends.
+// Title", numbered when its name is taken, in the folders Export layout
+// asks (exportPlace). A download gets the title, artists and album of its
+// track, the cover the downloads keep, and, of the page of its album,
+// which o.Album gives, the year, the album's artists and its number
+// there, and its ISRC where its service gave one; while the settings ask,
+// a download of Opus leaves out the parts SponsorBlock marks
+// (exportparts.go). A song on this computer goes as it is, its best copy
+// of a song with copies. A copy made before, by an export of the same
+// tracks, stays as it is. The tracks are exported in turn, until ctx
+// ends, or o.Stopped tells.
 func (d *Downloads) Export(ctx context.Context, tracks []media.Track, dir string, o ExportOptions) ExportResult {
 	a := d.a
 	var res ExportResult
 	albums := albumPages{get: o.Album}
 	var parts partLookups
+	layout := export.Layout(a.settings.Get().Clean().ExportLayout)
 	for i, t := range tracks {
+		if o.Stopped != nil && o.Stopped() {
+			res.Left = len(tracks) - i
+			break
+		}
 		if ctx.Err() != nil {
 			res.Failed = append(res.Failed, ExportFailure{t, ctx.Err()})
 			continue
 		}
-		path, err := a.exportOne(ctx, t, dir, &albums, &parts)
-		if err != nil {
+		c, err := a.exportOne(ctx, t, dir, exportPlace{layout, o.Playlist}, &albums, &parts)
+		switch {
+		case err != nil:
 			res.Failed = append(res.Failed, ExportFailure{t, err})
-		} else {
-			res.Files = append(res.Files, path)
+		case c.There:
+			res.There = append(res.There, c.Path)
+		default:
+			res.Files = append(res.Files, c.Path)
 		}
 		if o.Progress != nil {
 			o.Progress(i+1, len(tracks))
@@ -136,17 +157,20 @@ func (d *Downloads) Export(ctx context.Context, tracks []media.Track, dir string
 	return res
 }
 
-// exportOne writes the copy of t to dir.
-func (a *App) exportOne(ctx context.Context, t media.Track, dir string, albums *albumPages, parts *partLookups) (string, error) {
+// exportOne writes the copy of t to dir, in its place there, unless it's
+// there already.
+func (a *App) exportOne(ctx context.Context, t media.Track, dir string, place exportPlace, albums *albumPages, parts *partLookups) (export.Copy, error) {
 	path, own := a.exportFile(t)
 	if path == "" {
-		return "", wordedLater("it isn't downloaded, nor on this computer", locales.ExportNotOnComputer, nil)
+		return export.Copy{}, wordedLater("it isn't downloaded, nor on this computer", locales.ExportNotOnComputer, nil)
 	}
 	names := make([]string, 0, len(t.Artists))
 	for _, ar := range t.Artists {
 		names = append(names, ar.Name)
 	}
-	tr := export.Track{Path: path, Artists: names, Title: t.Title, AsIs: own}
+	tr := export.Track{Path: path, Artists: names, Title: t.Title, AsIs: own,
+		Length: time.Duration(t.DurationMs) * time.Millisecond, Probe: audio.Probe}
+	var tg tagwrite.Tags
 	if !own {
 		tr.Tags = tagwrite.Tags{Title: t.Title, Artists: names, ISRC: t.ISRC}
 		if t.Album != nil {
@@ -155,8 +179,12 @@ func (a *App) exportOne(ctx context.Context, t media.Track, dir string, albums *
 		}
 		tr.Tags.Cover = a.exportCover(t)
 		tr.Leave = a.exportLeave(ctx, t, parts)
+		tg = tr.Tags
+	} else if place.layout == export.ByAlbum {
+		tg = ownAlbumTags(path)
 	}
-	return export.Write(dir, tr)
+	tr.Folders, tr.Name = export.Place(dir, place.placing(t, names, tg))
+	return export.Put(dir, tr)
 }
 
 // exportCover is the cover the downloads keep of t, nil for none.

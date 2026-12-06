@@ -94,6 +94,7 @@ func (s *shell) commands() []command {
 	}
 	cmds = append(cmds, s.backupCommands()...)
 	cmds = append(cmds, s.themeCommands...)
+	cmds = append(cmds, s.floatingLyricsCommands()...)
 	cmds = append(cmds, s.lyricStyleCommands()...)
 	cmds = append(cmds, s.identifyCommands()...)
 	cmds = append(cmds, s.sleepCommands()...)

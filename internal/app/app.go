@@ -91,6 +91,9 @@ type Options struct {
 	// Notch opens the player around the notch of a MacBook's screen, or
 	// returns nil where no screen has a camera housing (#46).
 	Notch func(a *App) *mygo.Window
+	// FloatingLyrics opens the floating lyrics: a see-through strip of the
+	// lyrics sung, above the other windows (#607).
+	FloatingLyrics func(a *App) *mygo.Window
 	// Hotkeys registers the user's global shortcuts: mygo.GlobalShortcut
 	// when nil, once the app is ready.
 	Hotkeys Hotkeys
@@ -308,6 +311,8 @@ type App struct {
 	miniOpen atomic.Bool
 	// notch is the player around the notch, while it shows.
 	notch notchPlayer
+	// floating is the floating lyrics, while they show.
+	floating floatingLyrics
 	// onNavigate shows the pages of the main window.
 	onNavigate *func(target string)
 	// updates keeps the user's choices of updates.

@@ -1,8 +1,9 @@
 # On the desktop
 <!-- docs: group=using order=60 -->
 
-MixMusic on your desktop: the mini player, the MacBook notch player, the tray,
-media keys and media controls, global shortcuts, notifications and Discord.
+MixMusic on your desktop: the mini player, the MacBook notch player, floating
+lyrics, the tray, media keys and media controls, global shortcuts,
+notifications and Discord.
 
 Most of what this page covers is in [Settings › Desktop](settings.md#desktop),
 and the global shortcuts are in [Settings › Shortcuts](settings.md#shortcuts).
@@ -116,6 +117,77 @@ MacBook with its lid closed, Windows and Linux show nothing of it.
 [The notch's part of the architecture](architecture/notch.md) tells how
 it's drawn.
 
+## Floating lyrics
+
+**Floating lyrics**, in Settings › Desktop and off at first, shows the
+[lyrics](lyrics.md) sung in a see-through strip above your other windows,
+over a game, a video or your work, while a track is loaded, also while
+MixMusic is in the tray.
+
+- It shows the line sung now, which lights up word by word where the
+  lyrics have the words' times, and the line after it at half its size
+  (**Next line**, on at first). It shows the lyrics in
+  [Latin letters](lyrics.md#other-scripts-in-latin-letters) and their
+  [translation](lyrics.md#translate) as the lyrics panel's switches
+  do, so it asks nothing new of Unison.
+- For a podcast's episode it shows the
+  [chapter](podcasts.md#episode-details-and-chapters) that plays. Without
+  timed lyrics it shows the title and the artists, with "No timed
+  lyrics.", or what the lyrics panel says, as "This track is
+  instrumental."
+- For each song's first 5 seconds, where the lyrics come from, and who
+  gave them, shows under the lines, as the lyrics panel says it: some
+  sources ask for it wherever their lyrics show. The toolbar shows it
+  too.
+
+At first only the words show, with a shadow that keeps them readable over
+any background. The rows under the switch set **Text size** (16 to 64 px,
+32 at first), **Text opacity** (40 to 100%), **Backdrop opacity**, a dark
+backing behind the words (0 to 100%, 0 at first), and **Colour**, the
+colour of the words sung: the theme's accent, white, or a colour you pick.
+
+Unlocked, drag the strip from anywhere to move it, and its edges to resize
+it. Under the pointer its backdrop rises to at least 40%, and a toolbar
+shows at its top: lock, smaller and larger text, the backdrop's opacity,
+previous, play or pause, next, and the × that hides the strip.
+
+**Locked**, every click goes through the strip to the windows under it,
+and the toolbar hides. Show, hide, lock and unlock it from:
+
+- the switch, and the **Lock** switch under it, in Settings › Desktop;
+- **Show or hide floating lyrics** and **Lock or unlock floating lyrics**
+  in the command palette, and as [global shortcuts](#global-shortcuts),
+  which have no keys at first;
+- the [tray](#the-tray) icon's menu, and the mini player's menu, on a
+  right click;
+- the floating lyrics button at the top of the lyrics panel, in the accent
+  while they show.
+
+It first opens 880 by 144 px at 100% zoom, centred 40 px above the foot of
+the screen the main window is on, and opens where you left it since, at
+the size you gave it, locked or not. It never takes the keyboard, so the
+app you're in keeps it and [notifications](#notifications) of the tracks
+that start still show; it has no taskbar or Dock button, and
+<kbd>Escape</kbd> does nothing to it. It repaints only while a word fills,
+and under your system's reduce motion setting, words light whole.
+
+How it floats depends on your system:
+
+- **macOS:** on every Space, and over apps in full screen.
+- **Windows:** above the other windows of the virtual desktop it shows on.
+  It's see-through only with DirectComposition, which Windows 8 and later
+  have.
+- **Linux:** above the other windows on X11, see-through only with a
+  compositor running, and under Wayland where your desktop has the layer
+  shell, as KDE Plasma, Sway or Hyprland, with `libgtk-layer-shell`
+  installed. On GNOME under Wayland, which has no layer shell, it's a
+  window as any: GNOME places it, and other windows may cover it. Under
+  X11 a click on the unlocked strip may give it the keyboard.
+
+It closes with MixMusic's main window. Phones and tablets have none.
+[Its part of the architecture](architecture/floating-lyrics.md) tells how
+it's drawn.
+
 ## The tray
 
 MixMusic puts an icon in the tray (the menu bar on macOS). Its menu has
@@ -124,7 +196,10 @@ MixMusic puts an icon in the tray (the menu bar on macOS). Its menu has
 [**Identify a song**](identify.md#from-any-app), **Show MixMusic**,
 **Mini player**, and the item that quits MixMusic. On
 Windows and macOS, a click on the icon shows the main window and a right
-click opens the menu; on Linux, a click opens the menu.
+click opens the menu; on Linux, a click opens the menu. It also has
+[**Floating lyrics** and **Lock floating lyrics**](#floating-lyrics),
+checked while they show and while they're locked (on Linux, **Show or hide
+floating lyrics** and **Lock or unlock floating lyrics**).
 
 ![The tray icon's menu on Windows: Play / Pause, Next and Previous, then Show MixMusic and Mini player, then Exit](shots/tray-menu.webp)
 
@@ -221,6 +296,8 @@ the **From any app** group at the top of
 - [Identify a song](identify.md#from-any-app), which answers in a
   notification
 - Show MixMusic
+- [Show or hide floating lyrics](#floating-lyrics), and Lock or unlock
+  floating lyrics
 
 ![Settings › Shortcuts: the From any app group at the top, "These keys control MixMusic whichever window is in front", with Play or pause, Next track, Previous track and Volume up, each with none and a Set button](shots/shortcuts.webp)
 
@@ -253,7 +330,8 @@ MixMusic shows a notification when a track starts while its window isn't
 in front: the title, the artists and the album, with the cover. A click
 on it shows MixMusic. None shows while the mini player is in front, or on
 a MacBook while the player around the notch is open: they show the track
-already. The tray icon's tip names what plays too.
+already. [Floating lyrics](#floating-lyrics) never hold them back. The
+tray icon's tip names what plays too.
 
 - The cover is its centre square, as the player bar shows it: the middle
   of a music video's thumbnail. On Windows it takes the place of the tray

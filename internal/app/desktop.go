@@ -158,6 +158,7 @@ func (a *App) openMain(hidden bool) *mygo.Window {
 			mini.Close()
 		}
 		a.closeNotch()
+		a.closeFloatingLyrics()
 		// Spotify's hidden page goes with the main window: open, it would
 		// keep MixMusic running, and playing, with no window to show it.
 		a.here.close()
@@ -168,6 +169,7 @@ func (a *App) openMain(hidden bool) *mygo.Window {
 	// The player may have told what plays before the window opened.
 	a.retitle()
 	a.followNotch()
+	a.followFloatingLyrics()
 	return win
 }
 
@@ -268,7 +270,7 @@ func (a *App) trayMenu() []*mygo.MenuItem {
 	cmd := func(c Command) func(*mygo.MenuItem, *mygo.Window) {
 		return func(*mygo.MenuItem, *mygo.Window) { a.command(PlayerCommand{Command: c}) }
 	}
-	return []*mygo.MenuItem{
+	items := []*mygo.MenuItem{
 		{Label: locales.TrayPlayPause(), Click: cmd(CommandToggle)},
 		{Label: locales.TrayNext(), Click: cmd(CommandNext)},
 		{Label: locales.TrayPrevious(), Click: cmd(CommandPrevious)},
@@ -277,9 +279,10 @@ func (a *App) trayMenu() []*mygo.MenuItem {
 		mygo.Separator(),
 		{Label: locales.TrayShowMixMusic(), Click: func(*mygo.MenuItem, *mygo.Window) { a.showMain() }},
 		{Label: locales.TrayMiniPlayer(), Click: func(*mygo.MenuItem, *mygo.Window) { a.showMini() }},
-		mygo.Separator(),
-		{Role: mygo.RoleQuit},
 	}
+	// The floating lyrics, beside the mini player (#607).
+	items = append(items, a.floatingTrayItems()...)
+	return append(items, mygo.Separator(), &mygo.MenuItem{Role: mygo.RoleQuit})
 }
 
 // setupTray adds the tray icon, whose menu controls the player. Phones

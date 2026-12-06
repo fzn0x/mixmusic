@@ -60,6 +60,10 @@ type sungOptions struct {
 	// shift is how far the lyrics show moved from the song's time, earlier
 	// above 0 (lyricsShift).
 	shift time.Duration
+	// look is how the line's glyphs are set beside their font: the
+	// floating lyrics' cast a shadow, to stand out over any window, and
+	// line up in the middle (floatinglyrics.go).
+	look sungLook
 }
 
 // sungTextWith is sungText for the options o.
@@ -78,7 +82,7 @@ func (s *shell) sungTextWith(c *ui.Context, e ui.Element, text string, font ui.F
 	clock.pos += o.shift
 	dir, still := c.Direction(), c.Preferences().ReduceMotion
 	return e.Font(font.Family).FontWeight(font.Weight).TextColor(lit.Alpha(0)).Draw(func(p *ui.Painter, r ui.Rect) {
-		g := l.layout(sungKey{text, font, r.W - 2*padX, dir}, words)
+		g := l.layout(sungKey{text, font, r.W - 2*padX, dir}, o.look, words)
 		at := clock.at(p.Now())
 		fill, next := l.light(words, at, still)
 		g.paint(p, r.X+padX, r.Y+padY, fill, lit, dim, &l.buf)
@@ -226,13 +230,22 @@ func (l *sungLine) light(words []lyrics.Word, at time.Duration, still bool) ([]f
 	return l.fill, next
 }
 
-// layout returns the layout of the line, made again when what it's made of
-// changed.
-func (l *sungLine) layout(key sungKey, words []lyrics.Word) *sungLayout {
-	if l.shaped == nil || l.shaped.key != key {
-		l.shaped = shapeSung(key, words)
+// layout returns the layout of the line, set as look says, made again when
+// what it's made of changed.
+func (l *sungLine) layout(key sungKey, look sungLook, words []lyrics.Word) *sungLayout {
+	if l.shaped == nil || l.shaped.key != key || l.shaped.look != look {
+		l.shaped = shapeSungWith(key, look, words)
 	}
 	return l.shaped
+}
+
+// sungLook is how a line sung word by word is set beside its font: the
+// shadow its glyphs cast, lit or not, and how its rows line up in its
+// width. The zero sungLook casts none, and starts the rows at the side
+// they read from.
+type sungLook struct {
+	shadow ui.TextShadow
+	align  ui.Align
 }
 
 // sungKey is what the layout of a line sung word by word is made of: its
@@ -248,6 +261,7 @@ type sungKey struct {
 // it out, and where its words are on its rows.
 type sungLayout struct {
 	key  sungKey
+	look sungLook
 	tl   *ui.TextLayout
 	rows []sungRow
 	// width is that of each word, on all its rows, and rise how high the
@@ -275,11 +289,16 @@ type sungCell struct {
 
 // shapeSung lays out the line of key, with its words.
 func shapeSung(key sungKey, words []lyrics.Word) *sungLayout {
-	g := &sungLayout{key: key, width: make([]float32, len(words)), rise: make([]float32, len(words))}
+	return shapeSungWith(key, sungLook{}, words)
+}
+
+// shapeSungWith is shapeSung of a line set as look says.
+func shapeSungWith(key sungKey, look sungLook, words []lyrics.Word) *sungLayout {
+	g := &sungLayout{key: key, look: look, width: make([]float32, len(words)), rise: make([]float32, len(words))}
 	for i, w := range words {
 		g.rise[i] = glyphRise(w.Text)
 	}
-	g.tl = ui.ShapeRichTextWith([]ui.Span{{Text: key.text}}, key.font, ui.TextShape{Width: key.width, Direction: key.dir})
+	g.tl = ui.ShapeRichTextWith([]ui.Span{{Text: key.text, Shadow: look.shadow}}, key.font, ui.TextShape{Width: key.width, Direction: key.dir, Align: look.align})
 	for _, line := range g.tl.Lines() {
 		g.rows = append(g.rows, sungRow{box: line.Rect, baseline: line.Baseline, rtl: line.RTL})
 	}

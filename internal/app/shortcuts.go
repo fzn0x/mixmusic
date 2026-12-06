@@ -45,6 +45,8 @@ var GlobalCommands = []GlobalCommand{
 	{"player.sleepCancel", "Sleep timer: cancel"},
 	{"identify.song", "Identify a song"},
 	{"app.show", "Show MixMusic"},
+	{"view.floatingLyrics", "Show or hide floating lyrics"},
+	{"view.floatingLyricsLock", "Lock or unlock floating lyrics"},
 }
 
 // globalVolumeStep is how much a press of Volume up or Volume down turns
@@ -290,6 +292,10 @@ func (a *App) globalCommand(id string) {
 		// At once, in the press's callback: on Wayland the window shown
 		// then takes the focus with the press's activation token.
 		a.showMain()
+	case "view.floatingLyrics":
+		a.toggleFloatingLyrics()
+	case "view.floatingLyricsLock":
+		a.toggleFloatingLock()
 	}
 }
 

@@ -460,7 +460,9 @@ func TestSettingsFindTells(t *testing.T) {
 		typed string
 		heard []string
 	}{
-		{"tray", []string{"1 match"}},
+		// Close to the tray, and the floating lyrics, which show in the tray
+		// too.
+		{"tray", []string{"2 matches"}},
 		{" zz", []string{"No setting matches tray zz"}},
 	} {
 		typeKeys(s, tt, c.typed)

@@ -89,6 +89,7 @@ The **On the desktop** group:
 | [Show what plays in the window title](desktop.md#the-window-title) | The window's title names the track that plays. On at first. |
 | [Show what plays on Discord](desktop.md#discord) | Your Discord profile shows what you listen to. On at first. Under it, **Discord application ID**, to show another application's name, a preview of your status, and [what it shows](desktop.md#what-your-discord-status-shows): what comes after "Listening to", its two lines, the cover, the service's badge, the time left, a Listen button, and whether it stays while paused. |
 | [Player around the notch](desktop.md#the-player-around-the-notch) | The player around a MacBook's notch. On at first, and shown only on Macs with a notch. |
+| [Floating lyrics](desktop.md#floating-lyrics) | The lyrics sung, in a see-through strip above your other windows. Off at first. Under it, while it's on, **Lock**, which lets clicks through it, **Next line**, **Text size**, **Text opacity**, **Backdrop opacity** and **Colour**. |
 | [Keep on top](desktop.md#keep-the-window-on-top) | MixMusic's window stays above your other windows. Off at first. |
 | [Now playing for overlays](stream-overlay.md) | A server on this computer, on `127.0.0.1` only, that tells what plays to the overlay of a stream: with **Overlay port** and the addresses to copy. Off at first. |
 | [Programs on this computer](control-api.md) | Lets a Stream Deck plugin, a macro or a script play, pause, skip, seek, set the volume, shuffle, repeat, and like what plays, over HTTP on the same port, each request with a token kept in `control.json`. Under it, **Token**, with **new token** and an example to copy of each of a `curl` and a PowerShell command. Off at first. |
@@ -369,6 +370,8 @@ while you're not typing in a text field. The ID is the command's name in
 | [Find in the lyrics](lyrics.md#find-in-the-lyrics) | none | none | `view.lyricsFind` |
 | Mini player | <kbd>Ctrl</kbd> <kbd>M</kbd> | <kbd>⌘</kbd> <kbd>M</kbd> | `view.mini` |
 | [Keep the window on top, or not](desktop.md#keep-the-window-on-top) | none | none | `view.keepOnTop` |
+| Show or hide [floating lyrics](desktop.md#floating-lyrics) | none | none | `view.floatingLyrics` |
+| Lock or unlock [floating lyrics](desktop.md#floating-lyrics) | none | none | `view.floatingLyricsLock` |
 | Collapse or expand the sidebar | <kbd>Ctrl</kbd> <kbd>B</kbd> | <kbd>⌘</kbd> <kbd>B</kbd> | `view.sidebar` |
 | Refresh this page | <kbd>F5</kbd> | <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>R</kbd> | `view.refresh` |
 | Zoom in | <kbd>Ctrl</kbd> <kbd>=</kbd>, also <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>=</kbd> and <kbd>Ctrl</kbd> with the keypad's <kbd>+</kbd> | <kbd>⌘</kbd> <kbd>=</kbd>, also <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>=</kbd> and <kbd>⌘</kbd> with the keypad's <kbd>+</kbd> | `view.zoomIn` |

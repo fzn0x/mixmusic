@@ -58,6 +58,10 @@ func globalCommandTitle(gc app.GlobalCommand) string {
 		return locales.IdentifyTitle()
 	case "app.show":
 		return locales.GlobalKeysShowApp()
+	case "view.floatingLyrics":
+		return locales.CmdViewFloatingLyrics()
+	case "view.floatingLyricsLock":
+		return locales.CmdViewFloatingLyricsLock()
 	}
 	return gc.Title
 }

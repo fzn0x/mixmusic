@@ -44,6 +44,7 @@ interface Natives {
   addPage(name: string, title: string, render: Parameters<API["ui"]["addPage"]>[0]["render"]): () => void;
   addTrackAction(id: string, label: string, run: (track: Track) => void): () => void;
   addWidget(id: string, title: string, render: Parameters<API["ui"]["addWidget"]>[0]["render"]): () => void;
+  addClipSource(id: string, clip: Parameters<API["clips"]["addSource"]>[0]["clip"]): () => void;
   registerCommand(id: string, title: string, shortcut: string, run: () => void): () => void;
   settings(): ReturnType<API["settings"]["get"]>;
   storageGet(key: string): Promise<string | undefined>;
@@ -132,6 +133,13 @@ interface Natives {
       addTrackAction: ({ id, label, run }: Parameters<API["ui"]["addTrackAction"]>[0]) => native.addTrackAction(String(id), String(label), run),
       addWidget: ({ id, title, render }: Parameters<API["ui"]["addWidget"]>[0]) => native.addWidget(String(id), String(title), render),
       ...elements,
+    }),
+    clips: Object.freeze({
+      addSource: (source: Parameters<API["clips"]["addSource"]>[0]) => {
+        const clip = source.clip;
+        if (typeof clip !== "function") throw new TypeError("the source's clip is not a function");
+        return native.addClipSource(String(source.id), (track) => clip.call(source, track));
+      },
     }),
     commands: Object.freeze({
       register: ({ id, title, shortcut, run }: Parameters<API["commands"]["register"]>[0]) =>

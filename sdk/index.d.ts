@@ -282,6 +282,33 @@ export interface Theme {
   dark: boolean;
 }
 
+/**
+ * A song's own short clip, as Spotify's Canvas, which loops muted in place of its cover on the now playing page,
+ * cut to fill the square: an MP4 (H.264 plays everywhere, HEVC where the system's web view plays it) or a WebM, of
+ * 24 MB at most. Give its url or its file.
+ */
+export interface Clip {
+  /** Its https address, which MixMusic fetches whole once, then keeps. */
+  url?: string;
+  /** In place of url: a file of the plugin's own folder, as "clips/loop.mp4", which plugin.json's files list. */
+  file?: string;
+  /** Its type, by the extension of url or file when left out: WebM for ".webm", else MP4. */
+  type?: "video/mp4" | "video/webm";
+}
+
+/** A source of songs' own clips, which api.clips.addSource adds. */
+export interface ClipSource {
+  /** Lowercase letters, digits and dashes, unique among the plugin's sources. */
+  id: string;
+  /**
+   * The clip of the song track, the one that plays, or null when it has none: MixMusic asks once a song, keeps
+   * the answer until "Find the moving cover again" or the plugin's next version, and waits 30 seconds at most.
+   * Throw, or reject, when it can't tell, as when the service is down: after 3 failures in a row, MixMusic stops
+   * asking the source until the plugin starts again, and Settings says why. It's called with the source as this.
+   */
+  clip(track: Track): Clip | null | undefined | Promise<Clip | null | undefined>;
+}
+
 export interface MixMusicAPI {
   /** MixMusic's version. */
   readonly version: string;
@@ -364,6 +391,15 @@ export interface MixMusicAPI {
     spacer(size: number): Element;
     /** A drawing, which draw makes, at every frame while animate is set, unless the computer asks for less motion. */
     canvas(options: { width?: number; height?: number; animate?: boolean; draw(ctx: Context2D, width: number, height: number): void }): Element;
+  };
+
+  /**
+   * Songs' own clips, as Spotify's Canvas, which loop muted in place of the cover on the now playing page while
+   * Settings › Playback shows moving covers and songs' clips.
+   */
+  clips: {
+    /** Adds a source of songs' clips, asked after those added before it, until one gives a clip. */
+    addSource(source: ClipSource): () => void;
   };
 
   commands: {

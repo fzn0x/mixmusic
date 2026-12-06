@@ -55,14 +55,19 @@ type Host struct {
 	widgets  []*Widget
 	actions  []*TrackAction
 	commands []*Command
+	// clipSources give songs' clips to the now playing page (clips.go).
+	clipSources []*ClipSource
 }
 
 // failure is why a version of a plugin couldn't start.
 type failure struct{ message, version string }
 
-// New returns a host of the plugins of a, which play through p.
+// New returns a host of the plugins of a, which play through p, and give
+// a its songs' clips.
 func New(a *app.App, p *player.Player) *Host {
-	return &Host{a: a, p: p, running: map[string]*plugin{}, failures: map[string]failure{}}
+	h := &Host{a: a, p: p, running: map[string]*plugin{}, failures: map[string]failure{}}
+	a.SetSongClips(h)
+	return h
 }
 
 // SetUI has the plugins show through ui, nil for nowhere.
@@ -390,6 +395,7 @@ func (h *Host) removeLocked(pl *plugin) {
 	h.items = slices.DeleteFunc(h.items, func(e *SidebarItem) bool { return e.Plugin == pl.id })
 	h.pages = slices.DeleteFunc(h.pages, func(e *Page) bool { return e.View.pl == pl })
 	h.widgets = slices.DeleteFunc(h.widgets, func(e *Widget) bool { return e.View.pl == pl })
+	h.clipSources = slices.DeleteFunc(h.clipSources, func(e *ClipSource) bool { return e.pl == pl })
 	h.actions = slices.DeleteFunc(h.actions, func(e *TrackAction) bool { return e.pl == pl })
 	h.commands = slices.DeleteFunc(h.commands, func(e *Command) bool { return e.pl == pl })
 }

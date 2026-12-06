@@ -171,6 +171,11 @@ func (pl *plugin) natives() *sobek.Object {
 		v := pl.newView(function(call.Argument(2), "the widget's render"))
 		return remover(add(h, &h.widgets, &Widget{Plugin: pl.id, ID: pl.id + "." + id, Title: call.Argument(1).String(), View: v}))
 	})
+	set("addClipSource", func(call sobek.FunctionCall) sobek.Value {
+		id := call.Argument(0).String()
+		name(id, "the source's id")
+		return remover(add(h, &h.clipSources, pl.clipSource(id, function(call.Argument(1), "the source's clip"))))
+	})
 	set("addTrackAction", func(call sobek.FunctionCall) sobek.Value {
 		id := call.Argument(0).String()
 		name(id, "the action's id")

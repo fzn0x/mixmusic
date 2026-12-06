@@ -1,0 +1,160 @@
+package plugins
+
+import (
+	"context"
+	"errors"
+	"io"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/media"
+)
+
+// clipPlugin answers for the songs of the tracks of its tests, with the
+// source as this: a clip at an address, none, a file of its folder once a promise settles, a throw,
+// an address that isn't https, and no answer at all.
+const clipPlugin = `
+export default function activate(api) {
+  try {
+    api.clips.addSource({ id: "bad", clip: 3 });
+  } catch (e) {
+    api.ui.toast(String(e));
+  }
+  api.clips.addSource({
+    id: "loops",
+    base: "https://clips.example/",
+    clip(track) {
+      switch (track.id) {
+        case "yt:url": return { url: this.base + track.title + ".mp4" };
+        case "yt:none": return null;
+        case "yt:file": return new Promise((resolve) => setTimeout(() => resolve({ file: "clips/kites.webm" }), 10));
+        case "yt:throws": throw new Error("the service changed its addresses");
+        case "yt:http": return { url: "http://clips.example/kites.mp4" };
+        case "yt:both": return { url: "https://clips.example/a.mp4", file: "clips/kites.webm" };
+        case "yt:string": return "https://clips.example/kites.mp4";
+        case "yt:gif": return { url: "https://clips.example/kites.gif", type: "image/gif" };
+        case "yt:never": return new Promise(() => {});
+      }
+    },
+  });
+}`
+
+func clipHost(t *testing.T) (*testHost, *ClipSource) {
+	t.Helper()
+	h := newTestHost(t)
+	h.install("canvas", manifest("canvas"), map[string]string{"index.js": clipPlugin, "clips/kites.webm": "webm of kites"})
+	h.enable("canvas")
+	h.wait("the source", func() bool { return len(h.ClipSources()) == 1 })
+	if !h.ui.said("the source's clip is not a function") {
+		t.Error("a source of no clip function is added")
+	}
+	return h, h.ClipSources()[0]
+}
+
+func song(id string) media.Track {
+	return media.Track{ID: id, Source: media.SourceYouTube, Title: "Kites", Artists: []media.Ref{{Name: "Ada Field"}}, DurationMs: 30000}
+}
+
+// TestClipSource asks a plugin's source for the clips of songs: at an
+// https address, in a file of its folder, or none; what it answers
+// otherwise fails.
+func TestClipSource(t *testing.T) {
+	h, src := clipHost(t)
+	if src.ID != "canvas.loops" || src.Name != "CANVAS" || src.Key() != "canvas@1.0.0/loops" {
+		t.Errorf("the source is %s, %q, %s", src.ID, src.Name, src.Key())
+	}
+	if got := h.SongClipSources(); len(got) != 1 || got[0] != src {
+		t.Errorf("the sources asked are %v", got)
+	}
+	if !h.a.Services().Player.HasClips() {
+		t.Error("the app has no clips with the plugin's")
+	}
+	ctx := context.Background()
+	clip, err := src.SongClip(ctx, song("yt:url"))
+	if err != nil || clip.URL != "https://clips.example/Kites.mp4" || clip.Mime != "video/mp4" || clip.Open != nil {
+		t.Errorf("a clip at an address: %+v, %v", clip, err)
+	}
+	if _, err := src.SongClip(ctx, song("yt:none")); !errors.Is(err, app.ErrNoClip) {
+		t.Errorf("none: %v", err)
+	}
+	clip, err = src.SongClip(ctx, song("yt:file"))
+	if err != nil || clip.File != "clips/kites.webm" || clip.Mime != "video/webm" || clip.Open == nil {
+		t.Fatalf("a clip in a file: %+v, %v", clip, err)
+	}
+	r, err := clip.Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, _ := io.ReadAll(r)
+	r.Close()
+	if string(data) != "webm of kites" {
+		t.Errorf("the file holds %q", data)
+	}
+	for id, want := range map[string]string{
+		"yt:throws": "changed its addresses",
+		"yt:http":   "isn't an https address",
+		"yt:both":   "a url and a file",
+		"yt:string": "not an object",
+		"yt:gif":    "image/gif",
+	} {
+		if _, err := src.SongClip(ctx, song(id)); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: %v, not %q", id, err, want)
+		}
+		// Each answer that isn't a failure starts the count again.
+		src.SongClip(ctx, song("yt:none"))
+	}
+	if f := src.Failed(); f != "" {
+		t.Errorf("failures apart failed it: %s", f)
+	}
+}
+
+// TestClipSourceFails stops asking a source that failed three times in a
+// row, until its plugin starts again, and tells why; a caller that gives
+// up, or the plugin that stops, isn't the source's failure.
+func TestClipSourceFails(t *testing.T) {
+	h, src := clipHost(t)
+	ctx := context.Background()
+	gone, cancel := context.WithTimeout(ctx, 50*time.Millisecond)
+	defer cancel()
+	if _, err := src.SongClip(gone, song("yt:never")); !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("a source that doesn't answer: %v", err)
+	}
+	for range 2 {
+		src.SongClip(ctx, song("yt:throws"))
+	}
+	if src.Failed() != "" {
+		t.Fatal("failed after two failures")
+	}
+	h.ui.mu.Lock()
+	changes := h.ui.changes
+	h.ui.mu.Unlock()
+	src.SongClip(ctx, song("yt:throws"))
+	if f := src.Failed(); !strings.Contains(f, "changed its addresses") {
+		t.Errorf("failed with %q", f)
+	}
+	if len(h.SongClipSources()) != 0 || len(h.ClipSources()) != 1 {
+		t.Error("a source that failed is asked")
+	}
+	h.wait("the window to hear of it", func() bool {
+		h.ui.mu.Lock()
+		defer h.ui.mu.Unlock()
+		return h.ui.changes > changes
+	})
+	if h.a.Services().Player.HasClips() {
+		t.Error("the app has clips of a source that failed")
+	}
+
+	// Started again, its plugin's source is asked again.
+	h.enable()
+	h.wait("the source to go", func() bool { return len(h.ClipSources()) == 0 })
+	if _, err := src.SongClip(ctx, song("yt:url")); !errors.Is(err, errClipStopped) {
+		t.Errorf("the source of a plugin that stopped: %v", err)
+	}
+	h.enable("canvas")
+	h.wait("the source again", func() bool { return len(h.SongClipSources()) == 1 })
+	if f := h.ClipSources()[0].Failed(); f != "" {
+		t.Errorf("started again, it failed with %q", f)
+	}
+}

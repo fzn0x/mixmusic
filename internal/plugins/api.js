@@ -83,6 +83,14 @@
             addWidget: ({ id, title, render }) => native.addWidget(String(id), String(title), render),
             ...elements,
         }),
+        clips: Object.freeze({
+            addSource: (source) => {
+                const clip = source.clip;
+                if (typeof clip !== "function")
+                    throw new TypeError("the source's clip is not a function");
+                return native.addClipSource(String(source.id), (track) => clip.call(source, track));
+            },
+        }),
         commands: Object.freeze({
             register: ({ id, title, shortcut, run }) => native.registerCommand(String(id), String(title), String(shortcut ?? ""), run),
         }),

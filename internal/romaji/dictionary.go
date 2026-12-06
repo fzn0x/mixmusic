@@ -69,6 +69,11 @@ type Lines struct {
 	Romaji []string
 	// Readings tells whether their kanji were read, or stay as they are.
 	Readings Readings
+	// Words are the romaji of the words of each line synced word by word,
+	// one for each of its words, as Romanizer.Words writes them: nil for a
+	// line without words, or whose words weren't found in it, or that has
+	// nothing Japanese in it.
+	Words [][]string
 }
 
 // Dictionary is the IPA dictionary of kagome, which reads kanji: it is
@@ -125,8 +130,14 @@ func NewDictionary(dir, userAgent string) *Dictionary {
 // kana of the lines in romaji and leaves their kanji as they are, as
 // KanaLine does. Nothing but the dictionary is downloaded: the lines stay
 // on the computer.
-func (d *Dictionary) Romanize(lines []string) Lines {
-	out := Lines{Romaji: make([]string, len(lines))}
+func (d *Dictionary) Romanize(lines []string) Lines { return d.RomanizeWords(lines, nil) }
+
+// RomanizeWords writes lines in romaji, as Romanize does, and the words of
+// those synced word by word, words[i] the words of lines[i], as
+// Romanizer.Words does: words may be shorter than lines, and nil for a line
+// without words.
+func (d *Dictionary) RomanizeWords(lines []string, words [][]string) Lines {
+	out := Lines{Romaji: make([]string, len(lines)), Words: make([][]string, len(lines))}
 	if !slices.ContainsFunc(lines, Japanese) {
 		return out
 	}
@@ -135,13 +146,17 @@ func (d *Dictionary) Romanize(lines []string) Lines {
 	r, readings := d.romanizer()
 	out.Readings = readings
 	for i, l := range lines {
+		var ws []string
+		if i < len(words) {
+			ws = words[i]
+		}
 		if r != nil {
-			out.Romaji[i] = r.Line(l)
+			out.Romaji[i], out.Words[i] = r.Words(l, ws)
 		} else {
-			out.Romaji[i] = KanaLine(l)
+			out.Romaji[i], out.Words[i] = KanaWords(l, ws)
 		}
 		if out.Romaji[i] == strings.TrimSpace(l) {
-			out.Romaji[i] = ""
+			out.Romaji[i], out.Words[i] = "", nil
 		}
 	}
 	if r != nil {

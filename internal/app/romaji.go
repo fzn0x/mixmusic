@@ -23,13 +23,18 @@ func newRomaji(opts Options, userAgent string) *romaji.Dictionary {
 // computer: nothing of the lyrics is sent anywhere. Their kanji are read
 // once the dictionary of their readings is there, which the first lyrics
 // start the download of; until it is, they stay as they are, and the
-// lines' Readings tell why.
+// lines' Readings tell why. The words of lines synced word by word are
+// in romaji too, a line's Words each, to light as they're sung.
 func (c *Catalog) LyricsRomaji(_ context.Context, l lyrics.Lyrics) (romaji.Lines, error) {
 	lines := make([]string, len(l.Lines))
+	words := make([][]string, len(l.Lines))
 	for i, line := range l.Lines {
 		lines[i] = line.Text
+		for _, w := range line.Words {
+			words[i] = append(words[i], w.Text)
+		}
 	}
-	return c.a.romaji.Romanize(lines), nil
+	return c.a.romaji.RomanizeWords(lines, words), nil
 }
 
 // RomajiReady tells whether the dictionary of the readings of kanji is

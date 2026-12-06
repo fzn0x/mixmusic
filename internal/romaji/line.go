@@ -41,43 +41,130 @@ func NewRomanizer(d *dict.Dict) (*Romanizer, error) {
 // long vowels take a macron. Latin letters, digits and punctuation stay as
 // they are, Japanese punctuation as its Latin kin (、 is a comma). A line
 // with nothing Japanese in it is "".
-func (r *Romanizer) Line(s string) string { return line(s, r.words) }
+func (r *Romanizer) Line(s string) string { text, _ := lineWords(s, nil, r.words); return text }
 
 // KanaLine writes the kana of a line in romaji, as Kana does, and leaves
 // its kanji as they are, a word apart: what romaji is without the
 // dictionary. A line with nothing Japanese in it is "".
-func KanaLine(s string) string { return line(s, kanaWords) }
+func KanaLine(s string) string { text, _ := lineWords(s, nil, kanaWords); return text }
 
-// line writes s in romaji: its parts in Japanese as words writes them, the
-// rest as it is, with a space between a word in romaji and one in Latin
-// letters that touched.
-func line(s string, words func(ja string) string) string {
+// Words writes a line of lyrics in romaji, as Line does, and each of its
+// words, those of a line synced word by word, as the part of the romaji
+// it became: a word is found in the line after the one before, as lyrics
+// time them. A word that is part of a word of the dictionary, as 名 of
+// 名前, takes the share of its romaji its letters do, "na" of "namae".
+// The words are nil when one isn't found in the line.
+func (r *Romanizer) Words(s string, words []string) (string, []string) {
+	return lineWords(s, words, r.words)
+}
+
+// KanaWords writes a line of lyrics in romaji, as KanaLine does, and each
+// of its words, as Words does.
+func KanaWords(s string, words []string) (string, []string) { return lineWords(s, words, kanaWords) }
+
+// mark is where a piece of a line ends, src in its bytes, and where its
+// romaji ends, out in the romaji's.
+type mark struct{ src, out int }
+
+// lineWords writes s in romaji: its parts in Japanese as conv writes them,
+// the rest as it is, with a space between a word in romaji and one in
+// Latin letters that touched; and the romaji of each of words, as Words
+// does, when words isn't nil.
+func lineWords(s string, words []string, conv func(ja string) (string, []mark)) (string, []string) {
 	if !Japanese(s) {
-		return ""
+		return "", nil
 	}
+	orig := s
 	s = norm.NFKC.String(s)
-	var b strings.Builder
-	for len(s) > 0 {
+	var (
+		b     strings.Builder
+		marks []mark
+	)
+	for at := 0; at < len(s); {
 		// The part of s up to where it turns Japanese, or turns back.
-		ja := japaneseRune(firstRune(s))
-		end := strings.IndexFunc(s, func(r rune) bool { return japaneseRune(r) != ja })
+		rest := s[at:]
+		ja := japaneseRune(firstRune(rest))
+		end := strings.IndexFunc(rest, func(r rune) bool { return japaneseRune(r) != ja })
 		if end < 0 {
-			end = len(s)
+			end = len(rest)
 		}
-		part := s[:end]
-		s = s[end:]
+		part := rest[:end]
+		var pieces []mark
 		if ja {
-			part = words(part)
+			part, pieces = conv(part)
+		} else {
+			for i, r := range part {
+				pieces = append(pieces, mark{i + utf8.RuneLen(r), i + utf8.RuneLen(r)})
+			}
 		}
-		if part == "" {
+		if part != "" {
+			if b.Len() > 0 && spaced(lastRune(b.String()), firstRune(part)) {
+				b.WriteByte(' ')
+			}
+			base := b.Len()
+			b.WriteString(part)
+			for _, m := range pieces {
+				marks = append(marks, mark{at + m.src, base + m.out})
+			}
+		}
+		at += end
+		marks = append(marks, mark{at, b.Len()})
+	}
+	text, marks := trimmed(b.String(), marks)
+	if words == nil {
+		return text, nil
+	}
+	out := make([]string, len(words))
+	from := 0
+	for i, w := range words {
+		k := strings.Index(orig[from:], w)
+		if k < 0 {
+			return text, nil
+		}
+		start, end := from+k, from+k+len(w)
+		from = end
+		// The line in romaji is of the line made NFKC, as its words are.
+		a := outAt(text, s, marks, len(norm.NFKC.String(orig[:start])))
+		z := outAt(text, s, marks, len(norm.NFKC.String(orig[:end])))
+		out[i] = strings.TrimSpace(text[a:max(a, z)])
+	}
+	return text, out
+}
+
+// trimmed returns text without the space at its ends, and its marks
+// where they are in it.
+func trimmed(text string, marks []mark) (string, []mark) {
+	lead := len(text) - len(strings.TrimLeftFunc(text, unicode.IsSpace))
+	text = strings.TrimSpace(text)
+	for i := range marks {
+		marks[i].out = min(max(marks[i].out-lead, 0), len(text))
+	}
+	return text, marks
+}
+
+// outAt returns where the romaji text of the bytes of s before at ends, by
+// its marks: at a mark, or as far into the piece at is in as at is, by
+// their runes.
+func outAt(text, s string, marks []mark, at int) int {
+	prevSrc, prevOut := 0, 0
+	for _, m := range marks {
+		if at > m.src {
+			prevSrc, prevOut = m.src, m.out
 			continue
 		}
-		if b.Len() > 0 && spaced(lastRune(b.String()), firstRune(part)) {
-			b.WriteByte(' ')
+		if at == m.src {
+			return m.out
 		}
-		b.WriteString(part)
+		n := utf8.RuneCountInString(text[prevOut:max(prevOut, m.out)])
+		k := n * utf8.RuneCountInString(s[prevSrc:at]) / max(utf8.RuneCountInString(s[prevSrc:m.src]), 1)
+		off := prevOut
+		for range k {
+			_, size := utf8.DecodeRuneInString(text[off:])
+			off += size
+		}
+		return off
 	}
-	return strings.TrimSpace(b.String())
+	return len(text)
 }
 
 // japaneseRune tells the runes a part of a line in Japanese holds: kana,
@@ -116,14 +203,60 @@ type words struct {
 	// glue set after an opening bracket, which the next word goes on.
 	kana []rune
 	glue bool
+	// marks are where the pieces of the part taken in end, and their
+	// romaji; waiting those of the pieces whose kana wait in kana, out
+	// counting the runes of kana that are theirs.
+	marks, waiting []mark
 }
 
 // flush writes the word under way.
 func (w *words) flush() {
 	if len(w.kana) > 0 {
+		start := w.b.Len()
 		w.b.WriteString(kana(w.kana))
+		last := start
+		for _, m := range w.waiting {
+			// A piece's romaji ends where the romaji of the kana up to its
+			// end would: the next kana may change it, as ッ does, so it keeps
+			// within what was written.
+			out := min(max(start+len(kana(w.kana[:m.out])), last), w.b.Len())
+			w.marks = append(w.marks, mark{m.src, out})
+			last = out
+		}
 		w.kana = w.kana[:0]
 	}
+	w.waiting = w.waiting[:0]
+}
+
+// took tells that the part's bytes up to end are taken in: their kana wait
+// in kana, or they are written.
+func (w *words) took(end int) {
+	if len(w.kana) > 0 {
+		w.waiting = append(w.waiting, mark{end, len(w.kana)})
+		return
+	}
+	w.marks = append(w.marks, mark{end, w.b.Len()})
+}
+
+// tookKana tells that the kana of the part from at to its bytes' end, the
+// surface of the last runes of kana, are taken in, a rune at a time where
+// they are as many as its runes.
+func (w *words) tookKana(surface string, at int) {
+	if utf8.RuneCountInString(surface) <= len(w.kana) {
+		n := len(w.kana) - utf8.RuneCountInString(surface)
+		for i, r := range surface {
+			n++
+			w.waiting = append(w.waiting, mark{at + i + utf8.RuneLen(r), n})
+		}
+		return
+	}
+	w.took(at + len(surface))
+}
+
+// done returns the part in romaji, and its marks.
+func (w *words) done() (string, []mark) {
+	w.flush()
+	return trimmed(w.b.String(), w.marks)
 }
 
 // word starts a word: after a space, but at the start and after an
@@ -165,39 +298,38 @@ func (w *words) symbol(s string) {
 	}
 }
 
-func (w *words) String() string {
-	w.flush()
-	return strings.TrimSpace(w.b.String())
-}
-
 // kanaWords writes a part of a line in Japanese as KanaLine does: each run
 // of kana in romaji, each of kanji as it is, a word apart.
-func kanaWords(s string) string {
+func kanaWords(s string) (string, []mark) {
 	var w words
-	for len(s) > 0 {
-		r := firstRune(s)
+	for at := 0; at < len(s); {
+		rest := s[at:]
+		r := firstRune(rest)
 		kind := runeKind(r)
 		end := len(string(r))
 		if kind != 0 {
-			if i := strings.IndexFunc(s, func(r rune) bool { return runeKind(r) != kind }); i > 0 {
+			if i := strings.IndexFunc(rest, func(r rune) bool { return runeKind(r) != kind }); i > 0 {
 				end = i
 			} else if i < 0 {
-				end = len(s)
+				end = len(rest)
 			}
 		}
-		part := s[:end]
-		s = s[end:]
+		part := rest[:end]
 		switch kind {
 		case 'k':
 			w.word()
 			w.kana = append(w.kana, guessLong(katakana(part))...)
+			w.tookKana(part, at)
 		case 'h':
 			w.literal(part)
+			w.took(at + end)
 		default:
 			w.symbol(part)
+			w.took(at + end)
 		}
+		at += end
 	}
-	return w.String()
+	return w.done()
 }
 
 // runeKind tells kana, 'k', from kanji, 'h', and from the rest, 0.
@@ -212,19 +344,22 @@ func runeKind(r rune) rune {
 }
 
 // words writes a part of a line in Japanese in romaji, as Line does.
-func (r *Romanizer) words(s string) string {
+func (r *Romanizer) words(s string) (string, []mark) {
 	var w words
 	// prev are the features of the word before, nil after punctuation.
 	var prev []string
 	for _, t := range r.t.Tokenize(s) {
+		end := t.Position + len(t.Surface)
 		switch {
 		case !Japanese(t.Surface):
 			w.symbol(t.Surface)
+			w.took(end)
 			prev = nil
 			continue
 		case strings.Trim(t.Surface, "ーｰ") == "":
 			// Long vowel marks alone lengthen the word before.
 			w.kana = append(w.kana, katakana(t.Surface)...)
+			w.took(end)
 			continue
 		}
 		f := t.Features()
@@ -232,6 +367,7 @@ func (r *Romanizer) words(s string) string {
 		switch {
 		case k == nil:
 			w.literal(t.Surface)
+			w.took(end)
 			prev = nil
 			continue
 		case !joins(f, prev, t.Surface):
@@ -243,9 +379,15 @@ func (r *Romanizer) words(s string) string {
 			}
 		}
 		w.kana = append(w.kana, k...)
+		// A word of kana alone, read as written, is marked a kana at a time.
+		if utf8.RuneCountInString(t.Surface) == len(k) && !strings.ContainsFunc(t.Surface, func(r rune) bool { return !IsKana(r) }) {
+			w.tookKana(t.Surface, t.Position)
+		} else {
+			w.took(end)
+		}
 		prev = f
 	}
-	return w.String()
+	return w.done()
 }
 
 // particles are the particles kana write otherwise than they sound.

@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"unicode"
 
 	"golang.org/x/text/unicode/norm"
@@ -43,6 +44,13 @@ type views struct {
 	// added ranks the tracks by when their files came (added.go).
 	short int
 	added map[string]int
+	// folders are the folders of the tracks (folders.go), made of shown,
+	// the entries the views show, up to roots, the music folders, when
+	// first asked for.
+	shown       []Entry
+	roots       []string
+	foldersOnce sync.Once
+	folders     *folderTree
 }
 
 // view returns the views of the index as it is.
@@ -66,6 +74,10 @@ func (x *Index) view() *views {
 			continue
 		}
 		entries = append(entries, e)
+	}
+	v.shown = entries
+	for _, f := range x.folders {
+		v.roots = append(v.roots, f.Path)
 	}
 	shown := make(map[string]bool, len(entries))
 	for _, e := range entries {

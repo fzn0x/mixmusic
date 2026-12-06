@@ -135,6 +135,9 @@ type State struct {
 	// settings show it, or 0.
 	Parts     []Part
 	Highlight time.Duration
+	// Mix is how the current entry blends into the next, as Crossfade and
+	// Automix plan it once a song is measured, or nil (automix.go).
+	Mix *Mix
 	// Speed is the speed the current track plays at, at its own pitch: 1 is
 	// its own speed. What MixMusic's own engine plays takes the settings'
 	// speed of its kind; Spotify plays its own tracks at their own.
@@ -557,6 +560,9 @@ type Player struct {
 	// parts is what it keeps of the parts of tracks it passes over
 	// (parts.go).
 	parts partState
+	// mix is what it keeps of the songs' ends and their blends
+	// (automix.go).
+	mix mixState
 	// surround is whether streams play their 5.1 surround audio, as the
 	// settings ask, when they have some; stereoOnly is set once the current
 	// entry's 5.1 audio failed, which then plays in stereo.

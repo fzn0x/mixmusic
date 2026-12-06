@@ -24,6 +24,14 @@ const (
 	EndSpan   = 70 * time.Second
 )
 
+// Part is an end of a song, as measured: its start, or its end.
+type Part int8
+
+const (
+	Start Part = iota
+	End
+)
+
 // Edge is what is measured of a stretch at one end of a song: where its
 // sound starts or ends, and its beats and key there.
 type Edge struct {

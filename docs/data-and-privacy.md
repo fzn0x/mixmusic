@@ -67,8 +67,10 @@ AppImage or archive copy's.
   moves.
 - `local-files.json`: the index of the [music on this computer](local-music.md):
   the path, size, time of change and tags of each music file of the
-  folders you added. The folders themselves are `musicFolders` in
-  `settings.json`.
+  folders you added, and when MixMusic found it. The folders themselves
+  are `musicFolders` in `settings.json`, and what the library
+  [leaves out](local-music.md#leave-things-out) of them
+  `leftOutFolders`, `skipShorter` and `hiddenFiles`.
 - `local-copies.json`: the [copies of one song](local-music.md#copies-of-one-song)
   among those files, the ones you linked or unlinked by hand, and what
   each copy's audio is.

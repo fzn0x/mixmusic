@@ -61,6 +61,26 @@
   from the file (`prepareFile`), and it goes to no service: the matcher
   refuses it (`match.ErrLocal`), no radio starts from it, and a cast
   device isn't handed it. One whose file is gone is missing until a scan.
+- **What the library leaves out** (`internal/localfiles/leaveout.go`,
+  #645): `Index.SetLeaveOut` takes the settings' `leftOutFolders`,
+  `skipShorter` and `hiddenFiles`. A scan, and an update of the watch,
+  pass over the folders left out, counting their music files by name
+  without reading them (`Folder.LeftOut`, which Settings shows); a change
+  of them has the folders scanned (`followLocalFiles`). The tracks too
+  short and the files hidden stay in the index, which knows their lengths:
+  only the views leave them out, the songs, albums, artists, folders and
+  the search, so that a change shows at once and reads no file. A song
+  with copies shows as its first copy left in.
+- **Date added and the folders** (`added.go`, `folders.go`, #645): a scan
+  or the watch stamps each file it sees first with the time
+  (`Entry.Added`), a field the index version doesn't count: a file of an
+  older index has none, and ranks by its time of change. `AddedRanks`
+  ranks the songs newest first, for Songs' sort. The folders are made of
+  the paths of the tracks the views show, up to their music folders, once
+  per version of the index, when first asked for: `Folders` lists those
+  that hold tracks of their own, a folder's ID names its path
+  (`file:folder:<path>`), and `Folder` gives its page. A folder names no
+  album: a track's album stays its tags'.
 - **The watch of the folders** (`internal/localfiles/watch*.go`): from
   MixMusic's start (`startLocalFiles`), a `localfiles.Watcher` watches
   the folders scanned, each through its system's own API:

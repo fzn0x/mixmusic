@@ -71,6 +71,8 @@ func TestFullFile(t *testing.T) {
 	s.CacheFolder = t.TempDir()     // the file's is absolute on Unix only
 	s.DownloadsFolder = t.TempDir() // the file's is absolute on Unix only
 	s.MusicFolders = []string{t.TempDir(), t.TempDir()}
+	s.LeftOutFolders = []string{filepath.Join(s.MusicFolders[0], "Samples")}
+	s.HiddenFiles = []string{filepath.Join(s.MusicFolders[1], "Voice memo.m4a")}
 	s.BackupFolder = t.TempDir()
 	if c := s.Clean(); !bytes.Equal(stored(t, c), stored(t, s)) {
 		t.Errorf("Clean changed full.json's settings:\n%s", stored(t, c))

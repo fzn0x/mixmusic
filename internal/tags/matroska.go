@@ -32,7 +32,8 @@ const (
 
 // matroska reads the Tags of a Matroska or WebM file, of the file or of
 // its tracks, the track's first, then the album's and the set's. Those
-// of chapters and attachments are left out.
+// of chapters and attachments, and of the parts of a track, below its
+// level, as a movement's, are left out.
 func (f *file) matroska(t *Tags) error {
 	if _, err := f.r.Seek(0, io.SeekStart); err != nil {
 		return err
@@ -57,7 +58,7 @@ func (f *file) matroska(t *Tags) error {
 			continue
 		}
 		switch l := level(tag); {
-		case l <= levelTrack:
+		case l == levelTrack:
 			for _, s := range tag.Simple {
 				simpleTag(t, s)
 			}

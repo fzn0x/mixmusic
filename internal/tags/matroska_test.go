@@ -49,9 +49,10 @@ func mka(title string, tags ...[]byte) []byte {
 
 // TestMatroska reads the Tags of a Matroska file: those of the whole
 // file, as ffmpeg writes them, an album's, and a set's, but not a
-// chapter's.
+// chapter's, nor a movement's.
 func TestMatroska(t *testing.T) {
 	got := read(t, mka("The Info's title",
+		mkTag(20, false, "TITLE", "A movement", "ARTIST", "Nobody"),
 		mkTag(50, false, "TITLE", "Café Nights", "ARTIST", "Various Artists", "DATE_RELEASED", "1999", "PART_NUMBER", "7"),
 		mkTag(0, false, "TITLE", "Lanterns", "ARTIST", "Ada Field", "PART_NUMBER", "3/12", "DATE_RELEASED", "2021-05-01",
 			"GENRE", "Dream Pop", "ISRC", "QZES82100001", "LYRICS", "la la\nla", "ITUNESADVISORY", "1"),

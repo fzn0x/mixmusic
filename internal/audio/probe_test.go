@@ -62,14 +62,12 @@ func TestProbeFFmpeg(t *testing.T) {
 // other kinds.
 func TestProbeRefuses(t *testing.T) {
 	flacData, _ := os.ReadFile(flacStereo)
-	webm, _ := os.ReadFile(cuesFront)
 	for name, b := range map[string][]byte{
 		"empty":          nil,
 		"text":           []byte("a shopping list, not a song"),
 		"FLAC cut short": flacData[:100],
 		"WAV of ADPCM":   []byte("RIFF\x24\x00\x00\x00WAVEfmt \x10\x00\x00\x00\x02\x00\x02\x00\x44\xac\x00\x00\x10\xb1\x02\x00\x04\x00\x10\x00data\x00\x00\x00\x00"),
 		"MP3 of nothing": append([]byte("\xff\xfb\x90\x64"), make([]byte, 40)...),
-		"WebM":           webm,
 	} {
 		if _, err := Probe(bytes.NewReader(b)); !errors.Is(err, ErrCantPlay) {
 			t.Errorf("%s: %v, want ErrCantPlay", name, err)

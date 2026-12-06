@@ -9,9 +9,9 @@ import (
 // Format is what a file of audio holds, as a deck reads it: Track info
 // shows it of the file a track plays from, and of what the engine plays.
 type Format struct {
-	// Container is the kind of file: "MP4", "WebM", "Ogg", "FLAC", "WAV",
-	// "AIFF", "MP3", or "ADTS" for a .aac file and the packed audio of a
-	// live stream.
+	// Container is the kind of file: "MP4", "WebM", "Matroska", "Ogg",
+	// "FLAC", "WAV", "AIFF", "MP3", or "ADTS" for a .aac file and the
+	// packed audio of a live stream.
 	Container string
 	// Codec is the audio's: "AAC", "AC-3", "E-AC-3", "ALAC", "Opus",
 	// "Vorbis", "FLAC", "PCM" or "MP3".
@@ -127,7 +127,7 @@ func describe(tr track) Format {
 	case *packedTrack:
 		return Format{Container: "ADTS", Codec: "AAC", SampleRate: t.cfg.SampleRate, Channels: t.cfg.Channels}
 	case *opusTrack:
-		f := Format{Container: "WebM", Codec: "Opus", SampleRate: Rate}
+		f := Format{Container: containerOf(t.r), Codec: "Opus", SampleRate: Rate}
 		if h, err := parseOpusHead(t.r.Track().CodecPrivate); err == nil {
 			f.Channels = h.channels
 		}

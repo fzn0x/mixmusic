@@ -27,12 +27,8 @@ func Probe(src io.ReadSeeker) (time.Duration, error) {
 	if err != nil {
 		return 0, err
 	}
-	switch kind {
-	case mp3File:
+	if kind == mp3File {
 		return probeMP3(src)
-	case webmFile:
-		// WebM isn't a kind of file the library takes.
-		return 0, fmt.Errorf("%w: %v", ErrCantPlay, errUnsupported)
 	}
 	tr, tm, err := openTrack(src)
 	if err != nil {

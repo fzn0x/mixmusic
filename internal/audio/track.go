@@ -1,6 +1,7 @@
 package audio
 
 import (
+	"fmt"
 	"io"
 	"time"
 
@@ -224,11 +225,11 @@ type opusTrack struct {
 	pcm []float32   // room for the longest packet, of 120 ms
 }
 
-// openOpus returns the Opus track r reads.
+// openOpus returns the Opus track r reads, of a WebM or Matroska file.
 func openOpus(r *webm.Reader) (track, timing, error) {
 	t := r.Track()
 	if t.Codec != "A_OPUS" {
-		return nil, timing{}, errUnsupported
+		return nil, timing{}, fmt.Errorf("%w (%s in %s)", errUnsupported, t.Codec, containerOf(r))
 	}
 	head, err := parseOpusHead(t.CodecPrivate)
 	if err != nil {
@@ -249,6 +250,15 @@ func openOpus(r *webm.Reader) (track, timing, error) {
 		tm.preRoll = 80 * time.Millisecond
 	}
 	return &opusTrack{r: r, dec: dec, pcm: make([]float32, 2*5760)}, tm, nil
+}
+
+// containerOf names the kind of file r reads, by its DocType: WebM, or
+// Matroska.
+func containerOf(r *webm.Reader) string {
+	if r.DocType() == "matroska" {
+		return "Matroska"
+	}
+	return "WebM"
 }
 
 func (t *opusTrack) channels() int { return 2 }

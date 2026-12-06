@@ -86,12 +86,13 @@ func tabOf(path string) int {
 // the system's stack of screens, under its navigation bar. A window that
 // widens takes a tablet's two panes, then the computer's layout, as an
 // iPad does from Slide Over (widthClasses). A phone's screen stays
-// upright, and a tablet's turns (turnScreen).
+// upright, and a tablet's turns (turnScreen). The full-screen lyrics take
+// the system's bar away while they show, to fill the screen.
 func (s *shell) usePhone(c *ui.Context) {
 	w, h := c.Size()
 	on := w < phoneWidth
 	s.phone.on = on
-	s.router.SystemStack = on
+	s.router.SystemStack = on && !s.stage.open
 	s.phoneLook(on)
 	s.widthClasses(w)
 	s.turnScreen(w, h)

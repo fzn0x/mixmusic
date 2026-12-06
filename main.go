@@ -101,8 +101,10 @@ func main() {
 		MiniOnPhone:  miniScene,
 		TVApp:        tvBuild,
 		Notch:        OpenNotch,
-		BackupsDir:   portableBackups(portable),
-		Restored:     &restored,
+		// The floating lyrics (#607).
+		FloatingLyrics: OpenFloatingLyrics,
+		BackupsDir:     portableBackups(portable),
+		Restored:       &restored,
 	})
 	if err != nil {
 		log.Fatal(err)

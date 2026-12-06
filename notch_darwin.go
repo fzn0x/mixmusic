@@ -118,8 +118,13 @@ func newNotchHost(w *mygo.Window) notchHost {
 
 // track has the view MyGo draws in hear the pointer whichever app is
 // active.
-func (m *macNotch) track() {
-	view := surfaceView(m.ns.Send(sel("contentView")))
+func (m *macNotch) track() { trackAlways(m.ns) }
+
+// trackAlways has the view MyGo draws the content of the window ns in
+// hear the pointer whichever app is active, as the panels that never
+// activate MixMusic need. Main thread.
+func trackAlways(ns objc.ID) {
+	view := surfaceView(ns.Send(sel("contentView")))
 	if view == 0 {
 		return
 	}

@@ -370,6 +370,9 @@ func (m *Manager) finish(j *job, err error) {
 		m.failing = 0
 		m.batchDone++
 		m.keepArtSoon(j.id)
+		if m.opts.Done != nil && j.video != "" {
+			go m.opts.Done(e.Track, j.video)
+		}
 	case errors.Is(cause, errHeld), errors.Is(cause, errRemoved), m.ctx.Err() != nil:
 		// It waits, and goes on from its part.
 	case errors.Is(err, errBusy):

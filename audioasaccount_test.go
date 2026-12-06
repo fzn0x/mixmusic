@@ -1,18 +1,25 @@
 package main
 
 import (
+	"context"
+	"errors"
+	"sync/atomic"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
-// TestAudioAsAccountRow turns Play audio as your account on and off from
-// Settings › Playback › Sound, beside Quality: off at first, saved as
-// audioAsAccount, its words telling what it risks, and asking to sign in
-// to YouTube Music first while signed out. A search for "premium" finds
-// it.
+// TestAudioAsAccountRow chooses when to play audio as your account from
+// Settings › Playback › Sound, beside Quality: Off at first, Only when
+// YouTube asks to sign in, saved as audioAsAccountWhenAsked, and Every
+// track, saved as audioAsAccount, as before (#644). Its words tell what
+// the choices risk, and ask to sign in to YouTube Music first while
+// signed out. A search for "premium" or "sign in" finds it.
 func TestAudioAsAccountRow(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 3200)
@@ -29,23 +36,40 @@ func TestAudioAsAccountRow(t *testing.T) {
 		}
 		above = r.Y
 	}
-	if s.svc.Preferences.Get().AudioAsAccount {
-		t.Fatal("on at first")
+	if set := s.svc.Preferences.Get(); set.AudioAsAccount || set.AudioAsAccountWhenAsked || chosenAudioAsAccount(tt) != locales.AudioAsAccountOff() {
+		t.Fatalf("not off at first: %q, every track %v, when asked %v", chosenAudioAsAccount(tt), set.AudioAsAccount, set.AudioAsAccountWhenAsked)
 	}
-	focused := func() bool { return tt.Focused(audioAsAccountTitle()) && !tt.Focused(signedOut) }
-	for i := 0; i < 200 && !focused(); i++ {
+	for i := 0; i < 200 && !tt.Focused(audioAsAccountTitle()); i++ {
 		tt.Key(0, ui.KeyTab)
 	}
-	if !focused() {
-		t.Fatalf("Tab doesn't reach the switch: %q", tt.Texts())
+	if !tt.Focused(audioAsAccountTitle()) {
+		t.Fatalf("Tab doesn't reach the choice: %q", tt.Texts())
 	}
-	for _, want := range []bool{true, false} {
-		tt.Key(0, ui.KeySpace)
+	for _, c := range []struct {
+		choice           string
+		every, whenAsked bool
+	}{
+		{locales.AudioAsAccountWhenAsked(), false, true},
+		{locales.AudioAsAccountEvery(), true, false},
+		{locales.AudioAsAccountOff(), false, false},
+	} {
+		clickRole(t, s, tt, ui.RolePopUpButton, audioAsAccountTitle())
+		click(t, s, tt, c.choice)
 		s.drain()
 		tt.Frame()
-		if got := s.svc.Preferences.Get().AudioAsAccount; got != want {
-			t.Errorf("the switch saved audioAsAccount %v, not %v", got, want)
+		if set := s.svc.Preferences.Get(); set.AudioAsAccount != c.every || set.AudioAsAccountWhenAsked != c.whenAsked {
+			t.Errorf("%s saved audioAsAccount %v, audioAsAccountWhenAsked %v", c.choice, set.AudioAsAccount, set.AudioAsAccountWhenAsked)
 		}
+		if got := chosenAudioAsAccount(tt); got != c.choice {
+			t.Errorf("%s shows %q as chosen", c.choice, got)
+		}
+	}
+	// The settings of before, whose switch was on, choose Every track.
+	s.set.AudioAsAccount = true
+	s.save()
+	tt.Frame()
+	if got := chosenAudioAsAccount(tt); got != locales.AudioAsAccountEvery() {
+		t.Errorf("audioAsAccount on shows %q as chosen", got)
 	}
 
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{YouTube: app.YouTubeAccount{SignedIn: true}}}
@@ -53,12 +77,18 @@ func TestAudioAsAccountRow(t *testing.T) {
 	if !tt.HasText(audioAsAccountDescription()) || tt.HasText(signedOut) {
 		t.Errorf("signed in, the row asks to sign in: %q", tt.Texts())
 	}
-	for _, q := range []string{"premium", "bitrate", "as your account"} {
+	for _, q := range []string{"premium", "bitrate", "as your account", "sign in"} {
 		show(s, tt, settingsPath("", q))
 		if !tt.HasText(audioAsAccountTitle()) {
 			t.Errorf("searching %q doesn't find the row: %q", q, tt.Texts())
 		}
 	}
+}
+
+// chosenAudioAsAccount is the choice Play audio as your account shows.
+func chosenAudioAsAccount(tt *ui.Tester) string {
+	e, _ := tt.AccessByRole(ui.RolePopUpButton, audioAsAccountTitle())
+	return e.Value
 }
 
 // premiumShell is a test shell whose accounts tell that the YouTube Music
@@ -114,8 +144,8 @@ func TestAudioAsAccountOffer(t *testing.T) {
 }
 
 // TestAudioAsAccountNotOffered offers nothing of an account without
-// Premium, nor while the switch is on already, and waits while another
-// dialog asks something.
+// Premium, nor while the choice is Every track already, or Only when
+// YouTube asks to sign in, and waits while another dialog asks something.
 func TestAudioAsAccountNotOffered(t *testing.T) {
 	s := premiumShell(t, false)
 	tt := tester(t, s)
@@ -133,6 +163,16 @@ func TestAudioAsAccountNotOffered(t *testing.T) {
 		t.Error("offered while on")
 	}
 
+	// The user chose to ask as the account when YouTube asks to sign in.
+	s = premiumShell(t, true)
+	s.set.AudioAsAccountWhenAsked = true
+	s.save()
+	tt = tester(t, s)
+	tt.Frame()
+	if tt.HasText(audioAsAccountOfferText()) {
+		t.Error("offered while asking only when YouTube asks to sign in")
+	}
+
 	s = premiumShell(t, true)
 	asked := false
 	s.ask("another question", "Something else first.", "ok", func() { asked = true })
@@ -145,5 +185,58 @@ func TestAudioAsAccountNotOffered(t *testing.T) {
 	tt.Frame()
 	if !asked || !tt.HasText(audioAsAccountOfferText()) {
 		t.Errorf("the offer didn't come after the other question, answered %v: %q", asked, tt.Texts())
+	}
+}
+
+// failingFirst is the test player, whose tracks' streams aren't found the
+// first time they're asked for, for err, and are found after.
+type failingFirst struct {
+	testPlayer
+	err   error
+	tries *atomic.Int32
+}
+
+func (p failingFirst) Prepare(ctx context.Context, t media.Track) (player.Source, error) {
+	if p.tries.Add(1) == 1 {
+		return player.Source{}, p.err
+	}
+	return p.testPlayer.Prepare(ctx, t)
+}
+
+// TestFailureToastPlaysAsAccount offers Play as your account in the toast
+// of a track the user's account may play once, as one YouTube asks to
+// sign in to play while Play audio as your account is off (#644), in
+// place of the settings, which its words still name: the action plays the
+// track again, from its entry in the queue, after the player moved on.
+func TestFailureToastPlaysAsAccount(t *testing.T) {
+	var tries atomic.Int32
+	signIn := errors.New("YouTube plays this track only to signed-in viewers")
+	s := newTestShellWith(t, nil, func(a *app.App) player.Services {
+		return failingFirst{testPlayer{a: a}, signIn, &tries}
+	}, player.Saved{})
+	tt := testerOf(t, s, 1280, 820)
+	show(s, tt, "/")
+	s.p.PlayTracks([]media.Track{brokenTrack, {ID: "yt:next", Source: media.SourceYouTube, Title: "Next Song", DurationMs: 200000}}, 0)
+	s.settle(t, func(st player.State) bool { return len(s.p.Failures()) == 1 })
+	f := s.p.Failures()[0]
+	n := player.Notice{Message: "Couldn't play Broken Song: YouTube plays this track only to signed-in viewers",
+		Error: true, Failure: f.ID, Settings: true, AsAccount: true}
+	s.notes = append(s.notes, n)
+	tt.Frame()
+	if !tt.HasText(n.Message) || !tt.HasText(locales.ShellToastAsAccount()) {
+		t.Errorf("the toast shows %q", tt.Texts())
+	}
+	toast := s.failureToastOf(n)
+	if toast.Action != locales.ShellToastAsAccount() || toast.Type != "error" {
+		t.Fatalf("the toast %+v", toast)
+	}
+	s.settle(t, func(st player.State) bool { return st.Index == 1 })
+	toast.OnAction()
+	s.settle(t, func(st player.State) bool {
+		cur, ok := st.Current()
+		return ok && cur.Track.ID == brokenTrack.ID && st.Playing && st.Error == ""
+	})
+	if got := s.router.Path(); got != "/" {
+		t.Errorf("the action opened %q", got)
 	}
 }

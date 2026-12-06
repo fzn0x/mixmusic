@@ -7,14 +7,15 @@ import (
 )
 
 // audioAsAccountOffer offers, once, to play audio as the account, when the
-// accounts tell that the YouTube Music account has Premium and the switch
-// is off (#471): a dialog says what it brings and what it risks, and turns
-// it on only when asked. It waits while another dialog asks something.
-// Answered either way, or closed, it never shows again; the switch stays
-// in Settings › Playback › Sound. Phones, which have no such switch (#887),
-// never offer it.
+// accounts tell that the YouTube Music account has Premium and Play audio
+// as your account is off (#471): a dialog says what it brings and what it
+// risks, and chooses Every track only when asked. It waits while another
+// dialog asks something. Answered either way, or closed, it never shows
+// again; the choice stays in Settings › Playback › Sound. It isn't offered
+// while the user chose Only when YouTube asks to sign in (#644), nor on
+// phones, which have no such choice (#887).
 func (s *shell) audioAsAccountOffer(c *ui.Context) {
-	if onPhone || s.set.AudioAsAccount || s.set.AudioAsAccountOffered || s.offer != nil || s.asking != nil {
+	if onPhone || s.set.AudioAsAccount || s.set.AudioAsAccountWhenAsked || s.set.AudioAsAccountOffered || s.offer != nil || s.asking != nil {
 		return
 	}
 	if yt := s.accounts().YouTube; !yt.SignedIn || !yt.Premium {
@@ -52,3 +53,18 @@ func (s *shell) audioAsAccountOffer(c *ui.Context) {
 // audioAsAccountOfferText tells what playing audio as the account brings,
 // and what it risks.
 func audioAsAccountOfferText() string { return locales.AudioAccount2Offer() }
+
+// playAsAccount plays the track of the failure id again, as the user's
+// YouTube Music account, once: the toast of a track YouTube asks to sign
+// in to play offers it while Play audio as your account is off (#644).
+// The track plays from its entry in the queue, which the player may have
+// moved on from, as one the user chose; one the queue no longer holds
+// asks as the account as it next plays.
+func (s *shell) playAsAccount(id int) {
+	f, ok := s.p.FailureOf(id)
+	if !ok {
+		return
+	}
+	s.svc.Player.AsAccountOnce(f.Track)
+	s.p.PlayEntry(f.UID)
+}

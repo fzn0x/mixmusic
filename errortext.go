@@ -17,6 +17,12 @@ func errorText(err error) string { return app.ErrorText(err) }
 // change for the user's account to be asked (#577).
 func settingsError(err error) bool { return errors.Is(err, stream.ErrNeedsAccount) }
 
+// accountError reports whether the user's account may play the track that
+// couldn't play for err, once, which the toast of a track that couldn't
+// play offers then: one YouTube asks to sign in to play, while Play audio
+// as your account is off (#644).
+func accountError(err error) bool { return stream.OffersAccount(err) }
+
 // colorFileFault is why the colour file of st couldn't be read, as the
 // windows show it.
 func colorFileFault(st app.ColorFileStatus) string {

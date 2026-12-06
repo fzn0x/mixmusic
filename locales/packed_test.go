@@ -47,3 +47,18 @@ func TestPackedCatalogs(t *testing.T) {
 		t.Error("unpacked what isn't an archive")
 	}
 }
+
+// TestMoreCatalogsAdded checks the build's own more/, packed or not,
+// gave Catalog each of its languages.
+func TestMoreCatalogsAdded(t *testing.T) {
+	names, _ := fs.Glob(os.DirFS("more"), "*.json")
+	if len(names) == 0 {
+		t.Fatal("more/ holds no catalog")
+	}
+	for _, name := range names {
+		tag := name[:len(name)-len(".json")]
+		if _, ok := added.Load(tag); !ok {
+			t.Errorf("%s isn't among the languages", tag)
+		}
+	}
+}

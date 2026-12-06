@@ -62,7 +62,7 @@ func TestLyricsBreak(t *testing.T) {
 	if intro.Y < sung.Y+6 || introApart > sungApart+1 {
 		t.Errorf("before the first line, it is at %v, and %v as it's sung: no dots over it", intro.Y, sung.Y)
 	}
-	if !lineLit(t, s, tt, "Paper kites") {
+	if !firstWordLit(t, s, tt, "Paper kites", "Paper") {
 		t.Error("the line sung isn't lit")
 	}
 	at(12 * time.Second)

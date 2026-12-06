@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/ui"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
@@ -31,9 +32,18 @@ func TestVocalRow(t *testing.T) {
 	if tt.HasText("Paper kites (kites)") {
 		t.Error("the panel shows the vocals in the line too")
 	}
-	if !lineLit(t, s, tt, "Paper kites") {
+	if !firstWordLit(t, s, tt, "Paper kites", "Paper") {
 		t.Error("the line sung isn't lit")
 	}
+}
+
+// firstWordLit tells whether the first word of the line text, sung,
+// shows lit, as lit reads a word: the glyphs' colour, fringes and all,
+// rather than a count of pixels of the accent, which a line half sung
+// tips the other way with Linux's fonts.
+func firstWordLit(t *testing.T, s *shell, tt *ui.Tester, text, first string) bool {
+	t.Helper()
+	return lit(t, s, tt.Image(), wordsAt(t, s, tt, text, first)[0], first)
 }
 
 // TestLeadOf splits a line into its lead and its background vocals only

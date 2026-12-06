@@ -161,12 +161,9 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 	case r.Match("/podcast/{id}"):
 		s.podcastPage(c, r.Param("id"))
 		s.titleByHead(r)
-	case r.Match("/library"):
+	case r.Match("/library/{tab...}") && oneSection(r.Param("tab")):
 		r.Title(locales.RailLibrary())
-		s.libraryPage(c, "")
-	case r.Match("/library/{tab}"):
-		r.Title(locales.RailLibrary())
-		s.libraryPage(c, r.Param("tab"))
+		s.libraryPage(c, r)
 	case r.Match(importPagePath):
 		r.Title(locales.PlaylistImportTitle())
 		s.importPage(c)
@@ -185,18 +182,12 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 	case r.Match(roomsPath + "/{id}"):
 		s.roomFoundPage(c, r.Param("id"))
 		s.titleByHead(r)
-	case r.Match("/settings"):
+	case r.Match("/settings/{tab...}") && oneSection(r.Param("tab")):
 		r.Title(locales.SettingsTitle())
-		s.settingsPage(c, "", r.Query("q"))
-	case r.Match("/settings/{tab}"):
-		r.Title(locales.SettingsTitle())
-		s.settingsPage(c, r.Param("tab"), r.Query("q"))
-	case r.Match("/explore"):
+		s.settingsPage(c, r)
+	case r.Match("/explore/{tab...}") && oneSection(r.Param("tab")):
 		r.Title(locales.ExploreTitle())
-		s.explorePage(c, "")
-	case r.Match("/explore/{tab}"):
-		r.Title(locales.ExploreTitle())
-		s.explorePage(c, r.Param("tab"))
+		s.explorePage(c, r)
 	case r.Match("/mood/{params}"):
 		s.moodPage(c, r.Param("params"))
 		s.titleByHead(r)
@@ -209,12 +200,9 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 	case r.Match("/plugin/{plugin}/{page}"):
 		s.pluginPage(c, "/plugin/"+r.Param("plugin")+"/"+r.Param("page"))
 		s.titleByHead(r)
-	case r.Match("/marketplace"):
+	case r.Match("/marketplace/{tab...}") && oneSection(r.Param("tab")):
 		r.Title(locales.MarketplaceTitle())
-		s.marketplacePage(c, "")
-	case r.Match("/marketplace/{tab}"):
-		r.Title(locales.MarketplaceTitle())
-		s.marketplacePage(c, r.Param("tab"))
+		s.marketplacePage(c, r)
 	default:
 		s.lost(c, locales.ShellLostWhy())
 		s.titleByHead(r)

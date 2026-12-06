@@ -30,8 +30,10 @@ var librarySections = []librarySection{
 // they made a tag, the history, the songs they dislike once there are
 // any, and the libraries of the services the user signed in to, in the
 // tabs' order the user chose, without those they hid but the one a link
-// opened (librarytabs.go).
-func (s *shell) libraryPage(c *ui.Context, tab string) {
+// opened (librarytabs.go): the page of route r, of the tab its tab names.
+// The header and its tabs stay as the tabs change (sectionView).
+func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
+	tab := r.Param("tab")
 	accounts := s.accounts()
 	disliked := s.svc.Collection.Disliked()
 	tags := s.svc.Collection.Tags()
@@ -58,12 +60,11 @@ func (s *shell) libraryPage(c *ui.Context, tab string) {
 		// Every tab that applies hidden: the first shows.
 		ids, labels = []string{"liked"}, []string{locales.LibraryLiked()}
 	}
-	selected := 0
-	for i, id := range ids {
-		if id == tab {
-			selected = i
-		}
+	// The tab tab names, or the first.
+	shown := func(tab string) int {
+		return max(slices.Index(ids, tab), 0)
 	}
+	selected := shown(tab)
 	s.pageScroll(c, func() {
 		before := selected
 		counts := make([]int, len(ids))
@@ -95,32 +96,34 @@ func (s *shell) libraryPage(c *ui.Context, tab string) {
 		if selected != before {
 			s.router.Replace("/library/" + ids[selected])
 		}
-		switch ids[selected] {
-		case "liked":
-			s.likedSongs(c)
-		case "mixes":
-			s.mixTiles(c)
-		case "tags":
-			s.tagsLibrary(c)
-		case "podcasts":
-			s.podcastLibrary(c)
-		case "artists":
-			s.artistLibrary(c)
-		case "downloads":
-			s.downloadsLibrary(c)
-		case "computer":
-			s.computerLibrary(c)
-		case "history":
-			s.history(c)
-		case "identified":
-			s.identifiedHistory(c)
-		case "disliked":
-			s.dislikedSongs(c, disliked)
-		case "spotify":
-			s.spotifyLibrary(c)
-		case "youtube":
-			s.youtubeLibrary(c)
-		}
+		s.sectionView(c, r, func(tab string) {
+			switch ids[shown(tab)] {
+			case "liked":
+				s.likedSongs(c)
+			case "mixes":
+				s.mixTiles(c)
+			case "tags":
+				s.tagsLibrary(c)
+			case "podcasts":
+				s.podcastLibrary(c)
+			case "artists":
+				s.artistLibrary(c)
+			case "downloads":
+				s.downloadsLibrary(c)
+			case "computer":
+				s.computerLibrary(c)
+			case "history":
+				s.history(c)
+			case "identified":
+				s.identifiedHistory(c)
+			case "disliked":
+				s.dislikedSongs(c, disliked)
+			case "spotify":
+				s.spotifyLibrary(c)
+			case "youtube":
+				s.youtubeLibrary(c)
+			}
+		})
 	})
 }
 

@@ -1,0 +1,132 @@
+/* The page in the computer's colors, which app.js sets from /api/look. */
+:root {
+  --bg: #121212;
+  --raised: #1e1e1e;
+  --text: #f2f2f2;
+  --muted: #a0a0a0;
+  --accent: #0a84ff;
+  --on-accent: #ffffff;
+  --border: #333333;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+
+body {
+  min-height: 100vh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-text-size-adjust: 100%;
+}
+
+[hidden] { display: none !important; }
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+header img { border-radius: 6px; }
+
+h1 { font-size: 1.05rem; font-weight: 600; margin: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.on { background: #34c759; }
+
+main { max-width: 560px; margin: 0 auto; padding: 18px; }
+
+#pair { display: flex; flex-direction: column; gap: 10px; }
+#pair p { margin: 0; line-height: 1.45; }
+#pair-note { color: var(--accent); min-height: 1.4em; }
+
+label { font-size: 0.9rem; color: var(--muted); }
+
+input:not([type=range]) {
+  font: inherit;
+  font-size: 1rem;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--raised);
+  color: var(--text);
+  width: 100%;
+}
+
+#code { font-size: 1.6rem; letter-spacing: 0.2em; text-align: center; font-variant-numeric: tabular-nums; }
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active { background: var(--raised); }
+button:disabled { opacity: 0.4; }
+button.primary { background: var(--accent); color: var(--on-accent); padding: 0 22px; font-weight: 600; }
+button.small { min-height: 36px; padding: 0 14px; border: 1px solid var(--border); font-size: 0.9rem; }
+
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#toggle svg { width: 30px; height: 30px; fill: currentColor; stroke: none; }
+#previous svg path:last-child, #next svg path:last-child { fill: currentColor; }
+#repeat-one { font-size: 8px; font-weight: 700; fill: currentColor; stroke: none; }
+
+.now { display: flex; flex-direction: column; gap: 14px; }
+
+.art {
+  width: min(100%, 360px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 12px;
+  background: var(--raised);
+  overflow: hidden;
+}
+
+.art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.titles p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#title { font-size: 1.25rem; font-weight: 700; }
+#artists { color: var(--muted); margin-top: 2px; }
+#album { color: var(--muted); font-size: 0.9rem; }
+
+.seek, .volume { display: flex; align-items: center; gap: 10px; }
+.seek span, #volume-at { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.2em; }
+.seek span:last-child, #volume-at { text-align: end; }
+
+input[type=range] { flex: 1; accent-color: var(--accent); height: 28px; }
+
+.transport { display: flex; justify-content: space-between; align-items: center; }
+.transport .round { width: 64px; height: 64px; padding: 0; }
+.mode[aria-pressed=true] { color: var(--accent); }
+
+.queue, .search { margin-top: 28px; }
+.head { display: flex; align-items: center; justify-content: space-between; }
+h2 { font-size: 1rem; margin: 0; }
+
+ol { list-style: none; margin: 10px 0 0; padding: 0; }
+
+li { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border); }
+li .line { flex: 1; min-width: 0; text-align: start; justify-content: flex-start; border-radius: 8px; padding: 8px 6px; flex-direction: column; align-items: flex-start; }
+li .line span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+li .line span + span { color: var(--muted); font-size: 0.85rem; }
+li button:not(.line) { min-width: 40px; color: var(--muted); }
+
+#search-note { color: var(--muted); font-size: 0.9rem; }
+#results h3 { font-size: 0.9rem; color: var(--muted); margin: 18px 0 4px; font-weight: 600; }
+
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: background 120ms ease-out; }
+}

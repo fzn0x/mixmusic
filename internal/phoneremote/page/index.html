@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<title>MixMusic</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <img src="/icon.svg" alt="" width="24" height="24">
+  <h1 id="computer">MixMusic</h1>
+  <span id="link" class="dot" role="status"></span>
+</header>
+
+<main id="pair" hidden>
+  <p id="pair-intro"></p>
+  <label for="name" id="name-label"></label>
+  <input id="name" maxlength="40" autocomplete="off" enterkeyhint="go">
+  <div id="code-row" hidden>
+    <label for="code" id="code-label"></label>
+    <input id="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" enterkeyhint="go">
+  </div>
+  <button id="pair-go" class="primary"></button>
+  <p id="pair-note" role="alert"></p>
+</main>
+
+<main id="player" hidden>
+  <section class="now">
+    <div class="art"><img id="cover" alt="" hidden></div>
+    <div class="titles">
+      <p id="title"></p>
+      <p id="artists"></p>
+      <p id="album"></p>
+    </div>
+    <div class="seek">
+      <span id="at">0:00</span>
+      <input id="seek" type="range" min="0" max="0" step="1000" value="0">
+      <span id="length">0:00</span>
+    </div>
+    <div class="transport">
+      <button id="shuffle" class="mode" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 7h3.5c3 0 4.5 10 8 10H20M4 17h3.5c1.4 0 2.3-2 3.2-4.2M13.3 9.2C14.2 8 15 7 16.5 7H20M17 4l3 3-3 3M17 14l3 3-3 3"/></svg></button>
+      <button id="previous"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+      <button id="toggle" class="primary round"><svg viewBox="0 0 24 24"><path id="toggle-icon" d="M8 5v14l11-7z"/></svg></button>
+      <button id="next"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+      <button id="repeat" class="mode" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h12m-3-3 3 3-3 3M20 13v2a3 3 0 0 1-3 3H5m3 3-3-3 3-3"/><text id="repeat-one" x="12" y="15" text-anchor="middle"></text></svg></button>
+    </div>
+    <div class="volume">
+      <button id="mute"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="mute-waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+      <input id="volume" type="range" min="0" max="100" step="1" value="0">
+      <span id="volume-at">0%</span>
+    </div>
+  </section>
+
+  <section class="queue">
+    <div class="head">
+      <h2 id="next-title"></h2>
+      <button id="clear" class="small"></button>
+    </div>
+    <ol id="queue"></ol>
+  </section>
+
+  <section class="search">
+    <form id="search-form" role="search">
+      <input id="search" type="search" maxlength="200" autocomplete="off" enterkeyhint="search">
+    </form>
+    <p id="search-note" role="status"></p>
+    <div id="results"></div>
+  </section>
+</main>
+</body>
+</html>

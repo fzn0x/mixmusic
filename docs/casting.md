@@ -68,17 +68,33 @@ MixMusic, from YouTube Music for them.
 
 ## What stays in MixMusic
 
-- **The queue.** MixMusic keeps the queue, and sends the device each track
-  as the one before it ends. [Shuffle, repeat](playing-music.md#shuffle-and-repeat)
-  and [autoplay](playing-music.md#autoplay-and-radios) work as they do on
-  this computer.
+- **The queue.** MixMusic's queue is the one that counts. The device holds
+  up to 100 tracks of it in a queue of its own: the one that plays and the
+  tracks after it, each loaded a little before the one before it ends, so
+  it goes on to the next with no gap, as an album made to flow plays. When
+  the device goes on by itself, MixMusic follows: the player bar, the now
+  playing page, the lyrics and your history show the new track. A change
+  to what comes next, as editing the queue,
+  [shuffle, repeat](playing-music.md#shuffle-and-repeat) or
+  [autoplay](playing-music.md#autoplay-and-radios) adding tracks, reaches
+  the device a moment later: the tracks that still match stay queued
+  there, and the rest are replaced. Shuffle, repeat and autoplay work as
+  they do on this computer, and songs and podcasts each play at their own
+  [speed](playing-music.md#speed).
+  - A track that can't play on the device, as a live stream or a Spotify
+    track that Spotify plays, isn't queued there: when its turn comes,
+    MixMusic plays it as before, or says why it can't. A Spotify track
+    played from YouTube Music joins the device's queue once MixMusic found
+    its recording there.
+  - A device that turns its queue down, or a track of it, plays one track
+    at a time: MixMusic sends it each track as the one before ends.
 - **The controls.** Play, pause, seek, next, previous and the volume act on
   the device. The volume is the device's own, which MixMusic shows
   as it changes, and doesn't keep in its settings. What you do with the
   device's own buttons or its remote shows in MixMusic too.
 - **The sound.** The device plays the audio itself: tracks don't crossfade
-  there, as it plays one at a time, and the equalizer and the other
-  effects of MixMusic's [audio engine](audio-engine.md) stay on this
+  there, but follow one another without a gap, and the equalizer and the
+  other effects of MixMusic's [audio engine](audio-engine.md) stay on this
   computer, as does the [output device](playing-music.md#the-output-device)
   chosen for it. MixMusic asks the device to play at the
   [speed](playing-music.md#speed) you set.
@@ -103,8 +119,10 @@ track doesn't play, and MixMusic names the format it would need, as
 
 - **Its screen** shows the cover, title, artist, album and length.
 - **The next track** goes to the renderer ahead, as the one before plays,
-  so it plays on without a gap. A renderer that can't take it ahead stops
-  at the end, and MixMusic starts the next one.
+  so it plays on without a gap: a renderer takes one track ahead, and gets
+  the one after as it moves on. A change to what comes next sends it the
+  new next track. A renderer that can't take it ahead stops at the end, and
+  MixMusic starts the next one.
 - **The controls** act on it as on any cast device. MixMusic asks it where
   it is every second while it plays, and reads its volume every 5 seconds,
   so a change from its own remote shows a moment later. Most renderers play
@@ -126,6 +144,10 @@ sender gives them. MixMusic finds them on your network by mDNS.
   version with such a receiver. An older receiver gets FCast's version 3.
 - **Formats.** A receiver that lists Opus in WebM gets that; others get
   the track's AAC audio, as renderers do.
+- **The queue.** A receiver of version 4 or later holds the tracks after
+  the one that plays in a queue of its own, as a Google Cast device does,
+  and goes on to each by itself. An older receiver plays one track at a
+  time.
 - **When it stops answering.** MixMusic asks a receiver that has said
   nothing for 3 seconds whether it is there. One silent for 6 seconds, or a
   broken connection, ends the cast, and the note says the connection was
@@ -153,8 +175,8 @@ protocol on its own, and isn't affiliated with FUTO.
 While casting, the device fetches the audio from MixMusic, over your local
 network: MixMusic serves it only while it casts, only to that device, at
 an address no one else could guess, a song on this computer and its cover
-only while it plays there or comes next, and to a DLNA renderer over at
-most 8 connections at once
+only while it plays there or is queued there, and to a DLNA renderer over
+at most 8 connections at once
 ([how casting works inside](architecture/cast.md)). So the first time you
 cast, your system may ask about it:
 
@@ -197,7 +219,6 @@ the firewall".
   radio channels: MixMusic says "live streams don't play on cast devices
   yet".
 - Spotify tracks that Spotify plays (see above).
-- Gapless playback on Google Cast devices and FCast receivers, and lyrics
-  or the picture of music videos on a TV's screen.
+- Lyrics or the picture of music videos on a TV's screen.
 - Songs on this computer beyond what a Google Cast device plays, as FLAC
   of 192 kHz: MixMusic doesn't convert them to fit.

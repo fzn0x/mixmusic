@@ -19,6 +19,9 @@ type Identify struct {
 const (
 	// IdentifyComputer hears what this computer plays.
 	IdentifyComputer = "computer"
+	// IdentifyMicrophone hears the room through the microphone (#638),
+	// only while a take runs.
+	IdentifyMicrophone = "microphone"
 	// IdentifyMixMusic hears what MixMusic played last.
 	IdentifyMixMusic = "mixmusic"
 	// IdentifyFile reads a file: the tray and a global shortcut, which
@@ -28,14 +31,14 @@ const (
 
 // IdentifySources are the sources a take hears, in the order its sheet
 // lists them.
-var IdentifySources = []string{IdentifyComputer, IdentifyMixMusic, IdentifyFile}
+var IdentifySources = []string{IdentifyComputer, IdentifyMicrophone, IdentifyMixMusic, IdentifyFile}
 
 func defaultIdentify() Identify { return Identify{History: true, Source: IdentifyComputer} }
 
 // clean is i with a source of IdentifySources.
 func (i Identify) clean() Identify {
 	switch i.Source {
-	case IdentifyComputer, IdentifyMixMusic, IdentifyFile:
+	case IdentifyComputer, IdentifyMicrophone, IdentifyMixMusic, IdentifyFile:
 	default:
 		i.Source = IdentifyComputer
 	}

@@ -42156,6 +42156,22 @@ func (msgs Messages) StatsFromYouTube(count int) string {
 	return Catalog.Format(msgs.locale, "statsFromYouTube", map[string]any{"count": count})
 }
 
+// StatsGenresFrom says "Genres from MusicBrainz"
+// in the language the app shows.
+//
+// Stats and Your year: a small line under the top genres, which credits
+// where they come from. MusicBrainz is a name: keep it.
+func StatsGenresFrom() string { return In(i18n.Locale()).StatsGenresFrom() }
+
+// StatsGenresFrom says "Genres from MusicBrainz"
+// in the language of msgs.
+//
+// Stats and Your year: a small line under the top genres, which credits
+// where they come from. MusicBrainz is a name: keep it.
+func (msgs Messages) StatsGenresFrom() string {
+	return Catalog.Format(msgs.locale, "statsGenresFrom", nil)
+}
+
 // StatsHabits says "Habits"
 // in the language the app shows.
 //
@@ -42586,6 +42602,22 @@ func StatsTopArtists() string { return In(i18n.Locale()).StatsTopArtists() }
 // in the language of msgs.
 func (msgs Messages) StatsTopArtists() string {
 	return Catalog.Format(msgs.locale, "statsTopArtists", nil)
+}
+
+// StatsTopGenres says "Top genres"
+// in the language the app shows.
+//
+// Stats and Your year: the title of the list of the five genres played
+// most, by the genres MusicBrainz gives each artist.
+func StatsTopGenres() string { return In(i18n.Locale()).StatsTopGenres() }
+
+// StatsTopGenres says "Top genres"
+// in the language of msgs.
+//
+// Stats and Your year: the title of the list of the five genres played
+// most, by the genres MusicBrainz gives each artist.
+func (msgs Messages) StatsTopGenres() string {
+	return Catalog.Format(msgs.locale, "statsTopGenres", nil)
 }
 
 // StatsTopTracks says "Top tracks"

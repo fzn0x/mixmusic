@@ -212,6 +212,27 @@ func (s *shell) statsLists(c *ui.Context, st library.Stats) {
 		ui.Row(c).Children(func() { s.recapList(c, "", top) })
 	}
 	s.statsShowAll(c, "albums", locales.StatsColAlbum(), rows)
+	s.statsGenres(c, all.Artists)
+}
+
+// statsGenres shows the five genres the artists of a span played most, as
+// MusicBrainz gives each artist's, once some are known; while their
+// lookups run, it looks again every few seconds.
+func (s *shell) statsGenres(c *ui.Context, artists []library.ArtistPlays) {
+	k := &s.lk
+	top, waits := s.svc.Collection.TopGenres(artists)
+	if waits {
+		c.After(2 * time.Second)
+	}
+	if len(top) == 0 {
+		return
+	}
+	rows := make([]recapRow, len(top))
+	for i, g := range top {
+		rows[i] = recapRow{name: g.Genre, plays: g.Plays}
+	}
+	ui.Row(c).Children(func() { s.recapList(c, locales.StatsTopGenres(), rows) })
+	ui.Text(c, locales.StatsGenresFrom()).FontSize(k.captionSize()).TextColor(k.muted).Margin(8, 0, 40)
 }
 
 // statsAllArtists is Show all under the top artists' circles.

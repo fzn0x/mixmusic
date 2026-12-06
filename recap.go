@@ -74,6 +74,10 @@ func (s *shell) recapView(c *ui.Context, years []int) {
 		s.recapList(c, locales.RecapTopArtists(), artists)
 		s.recapList(c, locales.RecapTopAlbums(), albums)
 	})
+	// The year's every song and artist, ranked as the stats of the year
+	// rank them (#544).
+	year := s.svc.Collection.StatsOf(periodSpan(periodYear, time.Date(r.Year, 6, 1, 12, 0, 0, 0, recapClock().Location()), 0))
+	s.statsGenres(c, year.All.Artists)
 
 	if facts := recapFacts(r); len(facts) > 0 {
 		s.sectionTitle(c, locales.RecapMoments())
@@ -97,9 +101,6 @@ func (s *shell) recapView(c *ui.Context, years []int) {
 		if s.button(c, "recap-save-story", story, false).Clicked() {
 			s.keepCard(recapFileName(r, sharecard.Story), nil, sharecard.Story, s.recapCard(r))
 		}
-		// Every song of the year, ranked as the stats of the year rank
-		// them (#544).
-		year := s.svc.Collection.StatsOf(periodSpan(periodYear, time.Date(r.Year, 6, 1, 12, 0, 0, 0, recapClock().Location()), 0))
 		s.saveAsMixButton(c, "recap-mix", strconv.Itoa(r.Year), year.All.Tracks)
 	})
 }

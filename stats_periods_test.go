@@ -382,3 +382,39 @@ func TestStatsRender(t *testing.T) {
 	tt.Frame()
 	renderTo(t, s, tt, dir, "stats-month")
 }
+
+// TestStatsGenres ranks the genres of the artists whose genres are known,
+// with their credit, and shows none before any is known.
+func TestStatsGenres(t *testing.T) {
+	s := statsShell(t)
+	tt := testerOf(t, s, 1280, 3000)
+	show(s, tt, "/stats")
+	click(t, s, tt, "month")
+	if tt.HasText(locales.StatsGenresFrom()) {
+		t.Fatalf("genres show before any is known: %q", tt.Texts())
+	}
+
+	was := recapClock
+	s = newTestShellOf(t, func(o *app.Options) {
+		data, _ := json.Marshal(library.Data{History: statsPlays()})
+		os.WriteFile(filepath.Join(o.DataDir, "library.json"), data, 0o644)
+		genres := `{"north pier": {"name": "North Pier", "mbid": "m1", "genres": ["shoegaze", "dream pop"], "asked": "2026-03-01T00:00:00Z"},
+			"quiet tide": {"name": "Quiet Tide", "mbid": "m2", "genres": ["r&b"], "asked": "2026-03-01T00:00:00Z"}}`
+		os.MkdirAll(o.CacheDir, 0o755)
+		os.WriteFile(filepath.Join(o.CacheDir, "artist-genres.json"), []byte(genres), 0o644)
+	})
+	recapClock = func() time.Time { return statsNow }
+	t.Cleanup(func() { recapClock = was })
+	tt = testerOf(t, s, 1280, 3000)
+	show(s, tt, "/stats")
+	click(t, s, tt, "month")
+	for _, want := range []string{"Shoegaze", "Dream pop", "R&B", locales.StatsGenresFrom()} {
+		if !tt.HasText(want) {
+			t.Errorf("no %q: %q", want, tt.Texts())
+		}
+	}
+	got, _ := s.svc.Collection.TopGenres(s.svc.Collection.StatsOf(periodSpan(periodMonth, statsNow, 0)).All.Artists)
+	if len(got) != 3 || got[0].Genre != "Dream pop" || got[0].Plays != 3 {
+		t.Errorf("March's genres %+v", got)
+	}
+}

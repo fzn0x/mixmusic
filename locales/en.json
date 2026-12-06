@@ -13978,6 +13978,10 @@
       }
     }
   },
+  "statsGenresFrom": "Genres from MusicBrainz",
+  "@statsGenresFrom": {
+    "description": "Stats and Your year: a small line under the top genres, which credits where they come from. MusicBrainz is a name: keep it."
+  },
   "statsHabits": "Habits",
   "@statsHabits": {
     "description": "Stats: the title of the section of the minutes listened by hour of the day, by day of the week and by decade."
@@ -14133,6 +14137,10 @@
   "statsTitle": "Stats",
   "statsToday": "today",
   "statsTopArtists": "Top artists",
+  "statsTopGenres": "Top genres",
+  "@statsTopGenres": {
+    "description": "Stats and Your year: the title of the list of the five genres played most, by the genres MusicBrainz gives each artist."
+  },
   "statsTopTracks": "Top tracks",
   "statsTotalAlbums": "{count, plural, one {album} other {albums}}",
   "@statsTotalAlbums": {

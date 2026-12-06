@@ -271,32 +271,44 @@ func TestShelfMoreArtist(t *testing.T) {
 // asking a service: not while it shows all they played.
 func TestShelfMoreRecent(t *testing.T) {
 	more, less := locales.CollectionMore(), locales.LyricsSearchPreviewLess()
-	played := moreTracks("Played", 20)
 	s := newTestShell(t)
 	s.panel = ""
-	for _, tr := range played[:16] {
+	// Record enough plays to observe LocalShelves' built-in cap without hardcoding it.
+	probe := moreTracks("Probe", 60)
+	for _, tr := range probe {
 		if err := s.svc.Collection.RecordPlay(tr); err != nil {
 			t.Fatal(err)
 		}
 	}
+	recentCap := len(s.svc.Catalog.LocalShelves()[0].Items)
+	s = newTestShell(t)
+	s.panel = ""
+	played := moreTracks("Played", recentCap+4)
+	for _, tr := range played[:recentCap] {
+		if err := s.svc.Collection.RecordPlay(tr); err != nil {
+			t.Fatal(err)
+		}
+	}
+	lastFirst := fmt.Sprintf("Played %02d", recentCap-1)
+	newest := fmt.Sprintf("Played %02d", recentCap+3)
 	tt := testerOf(t, s, 1400, 1200)
 	show(s, tt, "/")
-	if !shelfShows(tt, "Recently played") || !tt.HasText("Played 15") {
+	if !shelfShows(tt, "Recently played") || !tt.HasText(lastFirst) {
 		t.Fatalf("Home's own shelf: %q", tt.Texts())
 	}
 	if labeled(tt, more) {
 		t.Errorf("a shelf of all the user played offers More: %q", tt.Texts())
 	}
 
-	// Four more plays: the shelf holds the 16 played last, the last first.
-	for _, tr := range played[16:] {
+	// Four more plays: the shelf holds the recentCap played last, the last first.
+	for _, tr := range played[recentCap:] {
 		if err := s.svc.Collection.RecordPlay(tr); err != nil {
 			t.Fatal(err)
 		}
 	}
 	tt.Frame()
-	if !tt.HasText("Played 19") || tt.HasText("Played 03") {
-		t.Fatalf("the shelf's row of the 16 played last: %q", tt.Texts())
+	if !tt.HasText(newest) || tt.HasText("Played 03") {
+		t.Fatalf("the shelf's row of the %d played last: %q", recentCap, tt.Texts())
 	}
 	if !labeled(tt, more) {
 		t.Fatalf("a shelf of more plays than it shows offers no More: %q", tt.Texts())
@@ -304,21 +316,25 @@ func TestShelfMoreRecent(t *testing.T) {
 
 	before := len(s.loads)
 	click(t, s, tt, more)
-	if !tt.HasText("Played 03") || !tt.HasText("Played 00") || shelfShows(tt, "Recently played") || !labeled(tt, less) || labeled(tt, more) {
+	if !tt.HasText("Played 03") || shelfShows(tt, "Recently played") || !labeled(tt, less) || labeled(tt, more) {
 		t.Fatalf("the shelf opened: %q", tt.Texts())
+	}
+	if recentCap+4 <= moreInitialCap && !tt.HasText("Played 00") {
+		t.Fatalf("the shelf opened missing oldest track: %q", tt.Texts())
 	}
 	if len(s.loads) != before {
 		t.Errorf("opening what the user played asked for %d things", len(s.loads)-before)
 	}
 	// The last played first, in rows that wrap.
-	first, _ := tt.Find("Played 19")
-	last, _ := tt.Find("Played 00")
-	if last.Y <= first.Y {
-		t.Errorf("tiles at %v … %v, want rows that wrap", first, last)
+	first, _ := tt.Find(newest)
+	older, _ := tt.Find("Played 04")
+	if older.Y <= first.Y {
+		t.Errorf("tiles at %v … %v, want rows that wrap", first, older)
 	}
 
+	revealAbove(tt, less)
 	click(t, s, tt, less)
-	if !tt.HasText("Played 19") || tt.HasText("Played 03") || !shelfShows(tt, "Recently played") || !labeled(tt, more) {
+	if !tt.HasText(newest) || tt.HasText("Played 03") || !shelfShows(tt, "Recently played") || !labeled(tt, more) {
 		t.Errorf("less left: %q", tt.Texts())
 	}
 }

@@ -22,7 +22,7 @@ const (
 	moreInitialCap = 48
 	// moreRecentCap is how many of the tracks played last Recently played
 	// shows once opened.
-	moreRecentCap = 80
+	moreRecentCap = 120
 	// moreHistoryID is the page of what the user played on YouTube Music,
 	// which the Library's History already shows; no shelf opens it in place.
 	moreHistoryID = "FEmusic_history"
@@ -233,14 +233,18 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 				ui.Column(c.Key(key+"-problem")).Margin(0, 0, k.gap).Children(func() { s.problem(c, failed, retry) })
 			}
 			shown := items
-			if len(shown) > moreInitialCap && !s.shelfMore.showAll[at] {
-				shown = shown[:moreInitialCap]
+			initialCap := max(moreInitialCap, len(sh.Items)+24)
+			if len(shown) > initialCap && !s.shelfMore.showAll[at] {
+				shown = shown[:initialCap]
 			}
 			s.moreGrid(c, key, shown, tracks)
-			if len(shown) < len(items) {
-				ui.Row(c).Margin(k.gap, 0, 0).Children(func() {
-					if s.moreButton(c, key+"-all", locales.DownloadsShowAll()) {
+			if len(shown) < len(items) || len(shown) > 12 {
+				ui.Row(c).Gap(8).Margin(k.gap, 0, 0).Children(func() {
+					if len(shown) < len(items) && s.moreButton(c, key+"-all", locales.DownloadsShowAll()) {
 						s.shelfMore.all(at)
+					}
+					if len(shown) > 12 && s.moreButton(c, key+"-less-bottom", locales.LyricsSearchPreviewLess()) {
+						s.shelfMore.shut(at)
 					}
 				})
 			}
@@ -253,10 +257,16 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 // play in order.
 func (s *shell) moreGrid(c *ui.Context, key string, items []media.Item, tracks []media.Track) {
 	k := &s.lk
-	avail := s.paneWidth(c) - 2*k.gutter
-	cols := max(int((avail+k.gap)/(k.tileWidth()+k.gap)), 1)
-	width := float32(cols)*k.tileWidth() + float32(cols-1)*k.gap
-	ui.Grid(c.Key(key + "-grid")).Columns(cols).GapX(k.gap).GapY(k.gap).MaxWidth(width).Children(func() {
+	avail := max(s.paneWidth(c)-2*k.gutter, k.tileWidth())
+	tile := k.tileWidth()
+	cols := max(int((avail+k.gap)/(tile+k.gap)), 1)
+	gapX := k.gap
+	if cols > 1 && len(items) >= cols {
+		extra := (avail - float32(cols)*tile - float32(cols-1)*k.gap) / float32(cols-1)
+		gapX += min(max(extra, 0), k.gap)
+	}
+	width := float32(cols)*tile + float32(cols-1)*gapX
+	ui.Grid(c.Key(key + "-grid")).Columns(cols).GapX(gapX).GapY(k.gap * 1.25).MaxWidth(width).Children(func() {
 		for i, it := range items {
 			s.itemTile(c, key+"-"+count(i), it, tracks)
 		}

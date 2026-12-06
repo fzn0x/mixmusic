@@ -10,19 +10,27 @@ import (
 // first: YouTube sends a long grid, or a page of many shelves, in parts.
 const maxMorePages = 2
 
-// shelfMore returns the page the More button of a shelf's header opens:
-// its browse ID, the parameters that pick its part, what the button says
-// and the kind of page it is. They are "" for a header without the button,
-// and for one whose button plays the shelf, as Quick picks' "Play all"
-// does, which has a watch endpoint and opens no page.
+// shelfMore returns the page a shelf's header opens: its browse ID, the
+// parameters that pick its part, what the button says and the kind of page
+// it is. It checks the header's More button first, falling back to a browse
+// endpoint on the shelf title itself (as artist highlight shelves like EDEN
+// or RJ Pasin carry when they have no separate More button). Headers with
+// only a watch endpoint (as Quick picks' "Play all") open no page.
 func shelfMore(header node) (id, params, label, pt string) {
 	button := header.get("moreContentButton", "buttonRenderer")
 	end := button.get("navigationEndpoint")
 	nav := end.get("browseEndpoint")
-	if id = nav.get("browseId").str(); id == "" {
-		return "", "", "", ""
+	if id = nav.get("browseId").str(); id != "" {
+		return id, nav.get("params").str(), button.get("text").text(), pageType(end)
 	}
-	return id, nav.get("params").str(), button.get("text").text(), pageType(end)
+	for _, run := range header.get("title", "runs").list() {
+		end = run.get("navigationEndpoint")
+		nav = end.get("browseEndpoint")
+		if id = nav.get("browseId").str(); id != "" {
+			return id, nav.get("params").str(), "", pageType(end)
+		}
+	}
+	return "", "", "", ""
 }
 
 // BrowseShelfMore returns the shelves of the page the More button of a

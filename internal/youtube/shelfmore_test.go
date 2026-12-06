@@ -55,6 +55,11 @@ func TestShelfMore(t *testing.T) {
 			"", "", "", ""},
 		{"no button", map[string]any{"title": map[string]any{"runs": []any{map[string]any{"text": "Quick picks"}}}},
 			"", "", "", ""},
+		{"title-linked artist spotlight", map[string]any{"title": map[string]any{"runs": []any{map[string]any{
+			"text":               "RJ Pasin",
+			"navigationEndpoint": browseEndpoint("UCQoj3J5ZmicxsBkHnYZgC3A", "", pageTypeArtist),
+		}}}},
+			"UCQoj3J5ZmicxsBkHnYZgC3A", "", "", pageTypeArtist},
 	} {
 		id, params, label, pt := shelfMore(node{c.header})
 		if id != c.id || params != c.params || label != c.label || pt != c.kind {

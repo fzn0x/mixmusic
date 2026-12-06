@@ -118,6 +118,8 @@ type Engine struct {
 	curve volume.Curve
 	// away is the sleep timer's fade, after the volume (fadeaway.go).
 	away fadeAway
+	// mood is what the engine keeps of the sound moods (mood.go).
+	mood moodState
 	// The audio thread's buffers: a quantum, the rest of the last one, and
 	// each deck's frames. bus is the channels of the quantum, as the output
 	// asked for them last.
@@ -188,6 +190,7 @@ func (e *Engine) wake() {
 // holds it there until Play when its Autoplay is false. A track that
 // Preload loaded starts at once.
 func (e *Engine) Load(url string, cue Cue) error {
+	tuned := e.tuneTo(cue.Mood)
 	e.mu.Lock()
 	stale := []*deck{e.disarm()}
 	e.fading = false
@@ -208,6 +211,7 @@ func (e *Engine) Load(url string, cue Cue) error {
 	d.plainly(clampSpeed(cue.Speed))
 	e.levels[e.active] = ramp{}
 	e.levels[1-e.active] = ramp{}
+	d.take(tuned)
 	e.reported.ended, e.reported.failed = nil, nil
 	e.paused = true
 	e.mu.Unlock()
@@ -226,6 +230,7 @@ func (e *Engine) Load(url string, cue Cue) error {
 // Glide, as the next track's speed changes, or it follows no longer. A
 // crossfade under way preloads nothing.
 func (e *Engine) Preload(url string, cue Cue) {
+	tuned := e.tuneTo(cue.Mood)
 	e.mu.Lock()
 	other := 1 - e.active
 	if e.fading || e.mix != nil {
@@ -239,6 +244,7 @@ func (e *Engine) Preload(url string, cue Cue) {
 		e.levels[other] = ramp{}
 	}
 	e.decks[other].speed = clampSpeed(cue.Speed)
+	e.decks[other].take(tuned)
 	_, hears := e.events.(FollowEvents)
 	e.armed = cue.Follow && hears
 	e.glide = e.armed && cue.Glide
@@ -253,6 +259,7 @@ func (e *Engine) Preload(url string, cue Cue) {
 // starts as the track that plays reaches At (mix.go), and with its Blend
 // it blends the two as that asks.
 func (e *Engine) Crossfade(url string, d time.Duration, cue Cue) error {
+	tuned := e.tuneTo(cue.Mood)
 	e.mu.Lock()
 	from, to := e.active, 1-e.active
 	stale := []*deck{e.disarm(), e.endFade()}
@@ -264,6 +271,7 @@ func (e *Engine) Crossfade(url string, d time.Duration, cue Cue) error {
 		dk.seek(cue.Start)
 	}
 	e.decks[to].plainly(clampSpeed(cue.Speed))
+	e.decks[to].take(tuned)
 	if _, hears := e.events.(MixEvents); hears && cue.At > 0 && e.decks[from] != nil && !e.paused {
 		// The track that plays plays on, at its level, until At.
 		e.decks[to].gain = ramp{}
@@ -819,6 +827,7 @@ func (e *Engine) renderQuantum() {
 func (e *Engine) shape(buf []float32, ch int) {
 	e.eq.process(buf, ch)
 	e.echo.process(buf, ch)
+	e.moods(buf, ch)
 	e.verb.process(buf, ch)
 	e.sound.process(buf, ch)
 	e.corr.process(buf, ch)

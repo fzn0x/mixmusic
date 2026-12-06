@@ -342,7 +342,7 @@ Download the file for your system from the
 | Any Linux, one file | [`mixmusic-<version>-linux-<arch>.AppImage`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Any Linux, sandboxed (Flatpak) | [`mixmusic-<version>-linux-<arch>.flatpak`](https://github.com/fzn0x/mixmusic/releases/latest) |
 | Any Linux, in your home folder | [`mixmusic-<version>-linux-<arch>.tar.gz`](https://github.com/fzn0x/mixmusic/releases/latest), with `install.sh` |
-| Android 8 and later, phones and tablets | [`mixmusic-<version>-android.apk`](https://github.com/fzn0x/mixmusic/releases/latest), or the APK of your device's chip |
+| Android 8 and later, phones and tablets | [`mixmusic-<version>-android-arm64-v8a.apk`](https://github.com/fzn0x/mixmusic/releases/latest) for nearly every one, or the APK of your device's chip |
 | Android TV and Google TV | [`mixmusic-<version>-android-tv.apk`](https://github.com/fzn0x/mixmusic/releases/latest), or the APK of your TV's chip |
 | iPhone and iPad, iOS and iPadOS 17 and later | No download yet: [build it](#phones-and-tablets) on a Mac, with a free Apple ID |
 
@@ -368,10 +368,11 @@ On a Mac, [Homebrew](https://brew.sh) installs MixMusic too, and
 brew install --cask fzn0x/tap/mixmusic
 ```
 
-On Android, `mixmusic-<version>-android.apk` works on every phone and
-tablet. The APK of your device's chip is smaller: `-arm64-v8a.apk` for
-nearly every one since 2017, `-armeabi-v7a.apk` for older and low-cost
-ones, `-x86_64.apk` for Chromebooks. Open the APK on the phone or tablet,
+On Android, take the APK of your device's chip:
+`mixmusic-<version>-android-arm64-v8a.apk` for nearly every phone and
+tablet since 2017, `-armeabi-v7a.apk` for older and low-cost ones,
+`-x86_64.apk` for Chromebooks. `mixmusic-<version>-android.apk` works on
+every one, but is three times larger. Open the APK on the phone or tablet,
 and let your browser install apps when Android asks. A new version
 installs over it: Settings
 › About says when one is out and offers its APK. iPhone and iPad have no

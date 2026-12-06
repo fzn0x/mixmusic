@@ -2,9 +2,13 @@ package main
 
 import (
 	"testing"
+	"time"
+
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestPhoneSearchRowsShowTitles keeps a song's title and artists in a
@@ -56,5 +60,56 @@ func TestPhoneSearchRowsShowTitles(t *testing.T) {
 		if tt.HasText("Lyfestyle") {
 			t.Errorf("%v: a phone's row shows the album", size)
 		}
+	}
+}
+
+// TestPhoneRowsDontHover keeps a phone's rows as they are under a finger,
+// held on a row and scrolling the list: the rows under it lit up, one
+// after another, and showed their buttons, as the like button of a song
+// not liked (#1040). A computer's row still shows them under the pointer.
+func TestPhoneRowsDontHover(t *testing.T) {
+	tracks := []media.Track{
+		{ID: "yt-1", Source: media.SourceYouTube, Title: "Hotline Bling", DurationMs: 267000, Artists: []media.Ref{{Name: "Drake"}}},
+		{ID: "yt-2", Source: media.SourceYouTube, Title: "One Dance", DurationMs: 173000, Artists: []media.Ref{{Name: "Drake"}}},
+	}
+	// The row's own like button, at its end: a phone's row has another,
+	// its swipe's, at the start behind it (#912).
+	likes := func(tt *ui.Tester, row ui.Rect) bool {
+		for _, a := range tt.AccessAll() {
+			if a.Name == locales.PlayerLike() && a.Bounds.X > 200 && a.Bounds.Y < row.Y+row.H && a.Bounds.Y+a.Bounds.H > row.Y {
+				return true
+			}
+		}
+		return false
+	}
+	for _, phone := range []bool{true, false} {
+		func() {
+			defer func(was bool) { onPhone = was }(onPhone)
+			onPhone = phone
+			s := newTestShell(t)
+			s.loads["search:drake"] = &loaded[app.SearchResponse]{done: true, value: app.SearchResponse{
+				YouTube: media.SearchResults{Tracks: tracks}}}
+			tt := testerOf(t, s, 392, 1200)
+			show(s, tt, searchPath("drake"))
+			row, ok := tt.Find(tracks[0].Title)
+			if !ok {
+				t.Fatalf("phone %v: no row: %q", phone, tt.Texts())
+			}
+			if phone {
+				tt.FingerDown(row.X, row.Y+row.H/2)
+				tt.Advance(300 * time.Millisecond)
+				tt.FingerMove(row.X, row.Y+row.H/2-30)
+				tt.Advance(16 * time.Millisecond)
+				if likes(tt, row) {
+					t.Error("a finger on a phone's row shows its like button")
+				}
+				tt.FingerUp(row.X, row.Y+row.H/2-30)
+				return
+			}
+			tt.Move(row.X, row.Y+row.H/2)
+			if !likes(tt, row) {
+				t.Error("the pointer over a computer's row shows no like button")
+			}
+		}()
 	}
 }

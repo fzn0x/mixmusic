@@ -336,6 +336,7 @@ func (s *shell) progress(c *ui.Context) {
 			FontFeatures("tnum").Width(44).TextAlign(ui.End)
 		seek := s.seekSlider(c, &s.seekTo, max(dur.Seconds(), 1)).Grow(1).MinWidth(0).KeepFocus().
 			Label(locales.PlayerSeek()).Disabled(!ok || s.st.Loading)
+		pinAcross(seek, &s.seekPin)
 		_, _, held := seek.Dragged()
 		if ok && !held && (s.seeking || seek.Changed()) {
 			s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
@@ -343,6 +344,21 @@ func (s *shell) progress(c *ui.Context) {
 		s.seeking = held
 		ui.Text(c, clockLength(dur)).FontSize(k.captionSize()).TextColor(k.muted).FontFeatures("tnum").Width(44)
 	})
+}
+
+// pinAcross keeps a finger dragging slider sl across on it, on a phone or
+// a tablet, rather than on the pages around it: the now playing sheet's
+// pages slide across too (#1038). Past the slop, a finger drags the
+// innermost Draggable along its way, and a slider is none, so the sheet's
+// pages took the finger from the seek bar and slid to the lyrics. As a
+// Draggable across that never moves, at pin, the slider is that
+// innermost one, and follows the finger as it does.
+func pinAcross(sl ui.Element, pin *ui.Point) {
+	if !onPhone {
+		return
+	}
+	*pin = ui.Point{}
+	sl.Draggable(pin, ui.DraggableOptions{Axis: ui.Horizontal, Bounds: &ui.Rect{}, Rigid: true})
 }
 
 func (s *shell) playerSide(c *ui.Context) {

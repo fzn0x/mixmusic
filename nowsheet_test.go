@@ -77,6 +77,50 @@ func TestPhoneNowPlayingSheet(t *testing.T) {
 	}
 }
 
+// TestPhoneSheetSeekKeepsTheFinger seeks where a finger drags the sheet's
+// seek bar, either way from its middle, at once or after holding it, while
+// the bar and the sheet's pages stay (#1038). The pages took the finger
+// from the bar and slid along with it, toward the lyrics, and the seek
+// stayed at the middle, where the finger went down.
+func TestPhoneSheetSeekKeepsTheFinger(t *testing.T) {
+	for _, hold := range []time.Duration{0, 200 * time.Millisecond} {
+		at := map[float32]float64{}
+		for _, dir := range []float32{-1, 1} {
+			asDevice(t, "android", 393, 873)
+			s := newTestShell(t)
+			s.p.PlayTracks(testTracks[:1], 0)
+			s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
+			tt := testerOf(t, s, 393, 873)
+			s.openNowSheet()
+			tt.Frame()
+			settle(tt)
+			bar, ok := tt.Find(locales.PlayerSeek())
+			if !ok {
+				t.Fatalf("the sheet has no seek bar: %q", tt.Texts())
+			}
+			x, y := bar.X+bar.W/2, bar.Y+bar.H/2
+			tt.FingerDown(x, y)
+			tt.Advance(hold)
+			for i := float32(1); i <= 8; i++ {
+				tt.FingerMove(x+dir*i*12, y)
+				tt.Advance(16 * time.Millisecond)
+			}
+			moved, _ := tt.Find(locales.PlayerSeek())
+			at[dir] = s.seekTo
+			tt.FingerUp(x+dir*96, y)
+			settle(tt)
+			if moved.X != bar.X || s.phone.pages.Page != sheetPlaying {
+				t.Errorf("a drag of %+.0f after %v: the bar went from %v to %v, and the sheet to page %d",
+					dir*96, hold, bar.X, moved.X, s.phone.pages.Page)
+			}
+		}
+		// 96 DIPs either way of the bar's middle: a third of the track at least.
+		if at[1]-at[-1] < 60 {
+			t.Errorf("after %v, a drag back sought %.1f s and one on %.1f s", hold, at[-1], at[1])
+		}
+	}
+}
+
 // TestPhoneNowPlayingSheetCloses closes the sheet by a swipe down from its
 // top, by its button, as the window widens past a phone's, and as a link in
 // it opens another page.

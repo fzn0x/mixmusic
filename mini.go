@@ -123,9 +123,11 @@ func (s *shell) miniView(c *ui.Context) {
 	s.miniPages()
 	if s.mini.win != nil {
 		// What the menus of the queue's entries show and ask, as a
-		// track's Track info and a new mix's name.
+		// track's Track info and a new mix's name, and Save's Choose
+		// playlists… (savechoose.go).
 		s.questionDialog(c)
 		s.trackInfoDialog(c)
+		s.choosePlaylistsDialog(c)
 		s.promptDialog(c)
 	}
 	s.overlay(c)

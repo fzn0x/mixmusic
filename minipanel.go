@@ -304,6 +304,10 @@ func (s *shell) miniHead(c *ui.Context) {
 				FontFeatures("tnum").SingleLine().Shrink(0)
 		}
 		ui.Box(c).Grow(1)
+		// Save saves the queue (savequeue.go).
+		if m.shown == settings.MiniQueue {
+			s.saveQueueButton(c, "mini-save-queue")
+		}
 		if s.miniButton(c, "mini-panel-close", "close", miniCloseLabel(m.shown), false, 24, 14).Clicked() {
 			s.closeMini()
 			s.keepMini()

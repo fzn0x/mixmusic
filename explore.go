@@ -4,13 +4,11 @@ import (
 	"context"
 	"net/url"
 	"slices"
-	"time"
 
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
-	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -173,44 +171,55 @@ func (s *shell) addToMenus(m *ui.Menu, tracks []media.Track) {
 				s.createYouTubePlaylist(name, []media.Track{t}, nil)
 			})
 		}
-		own := s.youtubePlaylists()
-		switch {
-		case own.waiting():
-			// Only until the answer the window asked for ahead comes.
-			m.Item(locales.ExploreLoadingPlaylists()).Disabled(true)
-			return
-		case !listCame(own.err):
-			// Asked again, as a refresh asks, unless they already are:
-			// they may be there the next time the menu opens.
-			own.refresh()
-			m.Item(locales.ExploreLoadPlaylistsFailed()).Disabled(true)
-			return
-		}
-		editable := slices.DeleteFunc(slices.Clone(own.shown()), func(p media.Playlist) bool { return !p.Editable })
-		if len(editable) > 0 {
-			m.Separator()
-		}
-		for _, p := range editable {
-			// One the user collaborates on tells whose it is.
-			label := p.Title
-			if p.Collaborative && !p.Mine && p.Owner != "" {
-				label += " · " + p.Owner
-			}
-			if m.Item(label).Chosen() {
-				s.addToYouTubePlaylist(p, t)
-			}
-		}
-		if len(editable) == 0 && !own.growing() {
-			m.Item(locales.ExploreNoPlaylists()).Disabled(true)
-		}
-		// Of a list that came in part, those that came, and how many.
-		s.shortListItem(m, "youtube:playlists", "playlists", media.SourceYouTube, own.err)
-		// Of one that still comes, those read so far, and that it goes on.
-		if own.growing() {
-			m.Separator()
-			m.Item(locales.LibraryLoadingMore()).Disabled(true)
-		}
+		s.youtubePlaylistItems(m, func(p media.Playlist) { s.addToYouTubePlaylist(p, t) })
 	})
+}
+
+// youtubePlaylistItems are the items of a menu that lists the user's
+// playlists on YouTube Music they may add to, each running chosen once
+// it's chosen; or that they're still loading, or couldn't be.
+func (s *shell) youtubePlaylistItems(m *ui.Menu, chosen func(p media.Playlist)) {
+	own := s.youtubePlaylists()
+	switch {
+	case own.waiting():
+		// Only until the answer the window asked for ahead comes.
+		m.Item(locales.ExploreLoadingPlaylists()).Disabled(true)
+		return
+	case !listCame(own.err):
+		// Asked again, as a refresh asks, unless they already are:
+		// they may be there the next time the menu opens.
+		own.refresh()
+		m.Item(locales.ExploreLoadPlaylistsFailed()).Disabled(true)
+		return
+	}
+	editable := slices.DeleteFunc(slices.Clone(own.shown()), func(p media.Playlist) bool { return !p.Editable })
+	if len(editable) > 0 {
+		m.Separator()
+	}
+	for _, p := range editable {
+		if m.Item(playlistLabel(p)).Chosen() {
+			chosen(p)
+		}
+	}
+	if len(editable) == 0 && !own.growing() {
+		m.Item(locales.ExploreNoPlaylists()).Disabled(true)
+	}
+	// Of a list that came in part, those that came, and how many.
+	s.shortListItem(m, "youtube:playlists", "playlists", media.SourceYouTube, own.err)
+	// Of one that still comes, those read so far, and that it goes on.
+	if own.growing() {
+		m.Separator()
+		m.Item(locales.LibraryLoadingMore()).Disabled(true)
+	}
+}
+
+// playlistLabel is the name of a playlist the user may add to, as a menu
+// lists it: one they collaborate on tells whose it is.
+func playlistLabel(p media.Playlist) string {
+	if p.Collaborative && !p.Mine && p.Owner != "" {
+		return p.Title + " · " + p.Owner
+	}
+	return p.Title
 }
 
 // mixItems are the items of Add to mix, of a track's menu or of the bar
@@ -244,27 +253,14 @@ func (s *shell) addToMix(p media.Playlist, tracks []media.Track) {
 }
 
 // createYouTubePlaylist makes a playlist of tracks on YouTube Music, named
-// title, and runs done with it, if any.
+// title, and runs done with it, if any, as a save of the queue does
+// (savequeue.go): in writes of 50, with how far it is in finding the
+// Spotify tracks there, and how many went in, and why the others didn't.
 func (s *shell) createYouTubePlaylist(title string, tracks []media.Track, done func(media.Playlist)) {
-	if slices.ContainsFunc(tracks, func(t media.Track) bool { return t.Source != media.SourceYouTube }) {
-		s.notes = append(s.notes, notice(locales.ExploreFinding()))
+	if done == nil {
+		done = func(media.Playlist) {}
 	}
-	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
-		defer cancel()
-		p, err := s.svc.Collection.CreateYouTubePlaylist(ctx, title, tracks)
-		s.update(func() {
-			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.ExploreCouldntCreate(title, errorText(err)), Error: true})
-				return
-			}
-			s.keepPlaylist("youtube:playlists", p)
-			s.notes = append(s.notes, notice(locales.ExploreCreatedOnYouTube(p.Title)))
-			if done != nil {
-				done(p)
-			}
-		})
-	}()
+	s.saveOnService(saveTarget{create: media.SourceYouTube, title: title, made: done}, tracks, app.SaveOptions{})
 }
 
 // newMixOf asks for the name of a mix of tracks, the first's title to

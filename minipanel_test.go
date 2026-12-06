@@ -321,7 +321,8 @@ func TestMiniPanelKeys(t *testing.T) {
 	tabTo(t, tt, "Seek", "")
 	tt.Key(0, ui.KeyTab)
 	tt.Frame()
-	if !tt.Focused("Close the queue") {
+	// The queue's head has Save first (savequeue.go).
+	if !tt.Focused("Save the queue as a mix or a playlist") {
 		t.Errorf("Tab after the player doesn't go into the panel")
 	}
 	tabTo(t, tt, "Play Teardrop", "")

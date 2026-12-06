@@ -67,6 +67,7 @@ func (s *shell) view(c *ui.Context) {
 	s.libraryTagDialogs(c)
 	s.copiesDialog(c)
 	s.lyricsPickDialogs(c)
+	s.choosePlaylistsDialog(c)
 	s.promptDialog(c)
 	s.failureDialog(c)
 	s.remoteCodeDialog(c)
@@ -253,6 +254,13 @@ func (s *shell) toasts(c *ui.Context) {
 		c.ToastAction(a.message, a.action, a.run)
 	}
 	s.actionToasts = s.actionToasts[:0]
+	// Toasts with IDs: one takes the place of the one of its ID showing,
+	// as what a save of the queue came to takes the place of how far it is
+	// (savequeue.go).
+	for _, t := range s.keyedToasts {
+		c.AddToast(t)
+	}
+	s.keyedToasts = s.keyedToasts[:0]
 }
 
 // actionToast is a toast with an action, as "use it" once a theme

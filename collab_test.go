@@ -131,12 +131,12 @@ func answerCollab(t *testing.T) *collabAsks {
 		}
 		return a.add("add " + id + " " + strings.Join(titles, ", "))
 	}
-	shareOnYouTube = func(_ *shell, _ context.Context, title string, tracks []media.Track) (media.Playlist, error) {
-		if err := a.add(fmt.Sprintf("share %s %d", title, len(tracks))); err != nil {
-			return media.Playlist{}, err
+	shareOnYouTube = func(_ *shell, _ context.Context, title string, tracks []media.Track, o app.SaveOptions) (app.Saved, error) {
+		if err := a.add(fmt.Sprintf("share %s %d %s", title, len(tracks), o.Privacy)); err != nil {
+			return app.Saved{}, err
 		}
-		return media.Playlist{ID: "yt:PLshared", Source: media.SourceYouTube, Title: title, Editable: true, Deletable: true, Mine: true,
-			Privacy: media.Unlisted, URL: "https://music.youtube.com/playlist?list=PLshared"}, nil
+		return app.Saved{Asked: len(tracks), Added: len(tracks), Playlist: media.Playlist{ID: "yt:PLshared", Source: media.SourceYouTube,
+			Title: title, Editable: true, Deletable: true, Mine: true, Privacy: media.Unlisted, URL: "https://music.youtube.com/playlist?list=PLshared"}}, nil
 	}
 	return a
 }
@@ -570,7 +570,7 @@ func TestShareMixOnYouTube(t *testing.T) {
 	asks.release()
 	const shared = "Made Night walk on YouTube Music: copied its link, which anyone can open"
 	heard(t, s, shared, false)
-	if got := asks.asked(); !slices.Equal(got, []string{"share Night walk 2"}) {
+	if got := asks.asked(); !slices.Equal(got, []string{"share Night walk 2 unlisted"}) {
 		t.Errorf("YouTube was asked %q", got)
 	}
 	if got := copied(); !slices.Equal(got, []string{"https://music.youtube.com/playlist?list=PLshared"}) {

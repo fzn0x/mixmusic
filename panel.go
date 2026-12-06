@@ -54,9 +54,13 @@ func (s *shell) panelHead(c *ui.Context, title string, actions func()) {
 	})
 }
 
-// queuePanel lists the track playing, and what plays next.
+// queuePanel lists the track playing, and what plays next. Save saves the
+// queue (savequeue.go).
 func (s *shell) queuePanel(c *ui.Context) {
-	s.panelHead(c, locales.PanelUpNext(), func() { s.clearQueueButton(c) })
+	s.panelHead(c, locales.PanelUpNext(), func() {
+		s.saveQueueButton(c, "save-queue")
+		s.clearQueueButton(c)
+	})
 	s.queueEntries(c)
 }
 

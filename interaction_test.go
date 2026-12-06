@@ -816,7 +816,8 @@ func menuOf(t *testing.T, tt *ui.Tester, label string) []string {
 
 // told reports whether a toast says message, an error's if error is set.
 func told(s *shell, message string, error bool) bool {
-	return slices.ContainsFunc(s.notes, func(n player.Notice) bool { return n.Message == message && n.Error == error })
+	return slices.ContainsFunc(s.notes, func(n player.Notice) bool { return n.Message == message && n.Error == error }) ||
+		slices.ContainsFunc(s.keyedToasts, func(t ui.Toast) bool { return t.Title == message && (t.Type == "error") == error })
 }
 
 // TestYouTubePlaylistMenus offers to delete the playlists the user made on

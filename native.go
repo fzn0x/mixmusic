@@ -131,6 +131,7 @@ type shell struct {
 	loads        map[string]any
 	notes        []player.Notice
 	actionToasts []actionToast
+	keyedToasts  []ui.Toast
 	stop         []func()
 	// clearingCovers is set while the covers kept on disk are removed.
 	clearingCovers bool
@@ -358,6 +359,9 @@ type shell struct {
 	// picks are the tracks selected in a track list, which the bar above
 	// the player bar acts on (trackselect.go).
 	picks trackPicks
+	// choosing is the dialog of Choose playlists…, which saves tracks to
+	// several (savechoose.go).
+	choosing *playlistChoice
 	// exports is whether the tracks selected have any to export
 	// (export.go).
 	exports exportMemo

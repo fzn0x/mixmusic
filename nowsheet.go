@@ -81,7 +81,10 @@ func (s *shell) nowSheetContent(c *ui.Context) {
 			s.sheetLyricsPage(c)
 		case sheetQueue:
 			ui.Column(c).Fill().Children(func() {
-				ui.Row(c).Shrink(0).Justify(ui.End).Padding(0, 20, 4).Children(func() { s.clearQueueButton(c) })
+				ui.Row(c).Shrink(0).Justify(ui.End).Gap(16).Padding(0, 20, 4).Children(func() {
+					s.saveQueueButton(c, "sheet-save-queue")
+					s.clearQueueButton(c)
+				})
 				s.queueEntries(c)
 			})
 		}

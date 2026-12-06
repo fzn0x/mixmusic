@@ -159,6 +159,10 @@ func keyOf(u string, part automix.Part) mixKey {
 func (p *Player) fadeOrMix(entry, next Item, pos, dur, fade time.Duration) {
 	p.measureAhead(entry, next)
 	plan, measured, ok := p.planFor(entry, next, dur, fade)
+	// A fade, as a blend, waits for a track long enough for it, as before.
+	if ok && (plan.Kind == automix.Fade && p.heard(dur) <= 3*fade || p.heard(plan.Out) < plan.Fade) {
+		ok = false
+	}
 	if !ok {
 		p.unmix()
 		if !p.crossfading && !p.paused && p.heard(p.endOf(dur)-pos) <= fade && p.heard(dur) > 3*fade {
@@ -167,7 +171,7 @@ func (p *Player) fadeOrMix(entry, next Item, pos, dur, fade time.Duration) {
 		return
 	}
 	p.showMix(entry, plan, measured)
-	if p.crossfading || p.paused || p.heard(plan.Out) < plan.Fade {
+	if p.crossfading || p.paused {
 		return
 	}
 	switch left := p.heard(plan.Out - pos); {

@@ -102,7 +102,7 @@ func (a *App) roomSettings(s settings.Settings) settings.Settings {
 	if !a.room.following.Load() {
 		return s
 	}
-	s.Crossfade, s.Autoplay = 0, false
+	s.Crossfade, s.Automix, s.Autoplay = 0, false, false
 	s.SongSpeed, s.PodcastSpeed = 1, 1
 	s.SkipDisliked, s.SkipAI = false, false
 	// The host's player skips the parts its settings skip, which a seek

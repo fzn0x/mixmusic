@@ -1,7 +1,9 @@
 // Package export writes copies of tracks to a folder the user chose, to
 // take them to a phone or another player: named "Artist - Title", with
-// their tags and their cover in each file. The files they're copied from
-// stay as they are.
+// their tags and their cover in each file, in the folder chosen or in
+// folders by artist, album or playlist (Place). A copy made before, of
+// the same name, title, artists and length, stays as it is. The files
+// they're copied from stay as they are.
 //
 // A download's audio keeps its format: an M4A file gets its tags as
 // internal/tagwrite writes them, and Opus in WebM, which carries no tags
@@ -28,6 +30,7 @@ import (
 	_ "golang.org/x/image/webp"
 
 	"github.com/fzn0x/mixmusic/internal/store"
+	"github.com/fzn0x/mixmusic/internal/tags"
 	"github.com/fzn0x/mixmusic/internal/tagwrite"
 )
 
@@ -51,28 +54,75 @@ type Track struct {
 	// (tagwrite.Remux): M4A copies keep theirs, as their sample tables
 	// aren't written anew.
 	Leave func(length time.Duration) []tagwrite.Cut
+	// Folders are the folders in the one chosen that the copy goes in, as
+	// Place gives them: none puts it in the folder chosen.
+	Folders []string
+	// Name, when set, is the copy's name without its extension, as Place
+	// gives it, in place of Name's.
+	Name string
+	// Length is how long the track plays, and Probe tells how long a file
+	// plays: with both, a file of the copy's very name whose tags tell its
+	// title and artists, and which plays as long as the copy would, give
+	// or take lengthSlack, less what Leave leaves out, is taken for a copy
+	// made before, and stays as it is (#550). Without, a copy of its own is
+	// written beside it.
+	Length time.Duration
+	Probe  func(io.ReadSeeker) (time.Duration, error)
 }
 
-// Write writes a copy of t to dir, named as Name names it, and numbered
-// when a file of that name is there, and returns its path. It writes the
-// copy beside, under another name, and gives it its own once it's whole:
-// a failure leaves nothing behind.
+// lengthSlack is how much longer or shorter than a copy a file of its name
+// may play to be taken for it.
+const lengthSlack = 2 * time.Second
+
+// Copy is what Put made of a track: the file that holds it, and whether
+// it was there already, of an export before.
+type Copy struct {
+	Path  string
+	There bool
+}
+
+// Write writes a copy of t to dir, as Put does, and returns its path.
 func Write(dir string, t Track) (string, error) {
+	c, err := Put(dir, t)
+	return c.Path, err
+}
+
+// Put writes a copy of t to its folders in dir, named as Name names it,
+// or t.Name, and numbered when a file of that name is there, unless that
+// file is the copy, of an export before (Track.Length): it stays then. It
+// writes the copy beside, under another name, and gives it its own once
+// it's whole: a failure leaves nothing behind.
+func Put(dir string, t Track) (Copy, error) {
 	src, err := os.Open(t.Path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return "", errors.New("its file isn't there any more")
+			return Copy{}, errors.New("its file isn't there any more")
 		}
-		return "", err
+		return Copy{}, err
 	}
 	defer src.Close()
 	ext, write, err := how(src, t)
 	if err != nil {
-		return "", err
+		return Copy{}, err
 	}
-	path, err := claim(dir, Name(t.Artists, t.Title), ext)
+	for _, f := range t.Folders {
+		dir = filepath.Join(dir, safe(f))
+	}
+	if len(t.Folders) > 0 {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return Copy{}, err
+		}
+	}
+	name := t.Name
+	if name == "" {
+		name = Name(t.Artists, t.Title)
+	}
+	if there := filepath.Join(dir, name+ext); t.made(there, ext == ".opus" && tagwrite.IsWebM(src)) {
+		return Copy{Path: there, There: true}, nil
+	}
+	path, err := claim(dir, name, ext)
 	if err != nil {
-		return "", err
+		return Copy{}, err
 	}
 	err = store.Replace(path, 0o644, func(out *os.File) error {
 		if _, err := src.Seek(0, io.SeekStart); err != nil {
@@ -82,9 +132,74 @@ func Write(dir string, t Track) (string, error) {
 	})
 	if err != nil {
 		os.Remove(path)
-		return "", err
+		return Copy{}, err
 	}
-	return path, nil
+	return Copy{Path: path}, nil
+}
+
+// made reports whether the file at path is the copy of t, of an export
+// before: its tags tell t's title and artists, and it plays as long as
+// the copy would, give or take lengthSlack, less what Leave leaves out of
+// a remux of WebM.
+func (t Track) made(path string, remux bool) bool {
+	if t.Length <= 0 || t.Probe == nil {
+		return false
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	tg, err := tags.Read(f)
+	if err != nil || !sameWords(tg.Title, t.Title) || !sameArtists(tg.Artists, t.Artists) {
+		return false
+	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return false
+	}
+	length, err := t.Probe(f)
+	if err != nil || length <= 0 {
+		return false
+	}
+	want := t.Length
+	if remux && t.Leave != nil {
+		for _, c := range t.Leave(t.Length) {
+			want -= c.To - c.From
+		}
+	}
+	return (length - want).Abs() <= lengthSlack
+}
+
+// sameWords reports whether a and b say the same, whatever their case and
+// the spaces around them.
+func sameWords(a, b string) bool {
+	return strings.EqualFold(strings.TrimSpace(a), strings.TrimSpace(b))
+}
+
+// sameArtists reports whether a file's artists are a track's: the same
+// names, in the same order, or the same names joined in one, as some
+// taggers write them.
+func sameArtists(file, track []string) bool {
+	clean := func(names []string) []string {
+		var out []string
+		for _, n := range names {
+			if n = strings.TrimSpace(n); n != "" {
+				out = append(out, n)
+			}
+		}
+		return out
+	}
+	file, track = clean(file), clean(track)
+	if len(file) == len(track) {
+		same := true
+		for i := range file {
+			same = same && sameWords(file[i], track[i])
+		}
+		if same {
+			return true
+		}
+	}
+	return len(track) > 0 && sameWords(strings.Join(file, ", "), strings.Join(track, ", "))
 }
 
 // how tells how t's file src is copied: the extension of the copy, and

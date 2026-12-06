@@ -110,3 +110,57 @@ func TestLyricsSourcesClean(t *testing.T) {
 		t.Errorf("zh-Hant cleaned to %q", got)
 	}
 }
+
+// TestPluginLyricsSourceOrder puts the sources plugins add after
+// MixMusic's own until the user moves them, and keeps the place the user
+// gave one while its plugin is off.
+func TestPluginLyricsSourceOrder(t *testing.T) {
+	a, b := PluginLyricsKey("one", "archive"), PluginLyricsKey("two", "lines")
+	if !IsPluginLyricsKey(a) || IsPluginLyricsKey(LyricsUnison) {
+		t.Fatalf("%q is a plugin's, %q MixMusic's own", a, LyricsUnison)
+	}
+	builtin := "betterlyrics unison lrcred spotify lrclib qqmusic youtube captions youtubepage"
+	for _, c := range []struct {
+		name  string
+		saved []LyricsSource
+		added []string
+		want  string
+	}{
+		{"none", nil, nil, builtin},
+		{"after the others", nil, []string{a, b}, builtin + " one.archive two.lines"},
+		// MixMusic's own sources not named follow the one before them.
+		{"moved and off", []LyricsSource{{Key: b}, {Key: "betterlyrics"}, {Key: a, Off: true}, {Key: "youtubepage"}}, []string{a, b},
+			"two.lines betterlyrics unison lrcred spotify lrclib qqmusic youtube captions one.archive- youtubepage"},
+		// Its plugin off, a source isn't asked, but LyricsSources keeps it.
+		{"its plugin off", []LyricsSource{{Key: b}, {Key: "betterlyrics"}}, []string{a}, builtin + " one.archive"},
+		// The only source on is a plugin's: no other comes on.
+		{"only a plugin's on", []LyricsSource{
+			{Key: "youtubepage", Off: true}, {Key: "captions", Off: true}, {Key: "youtube", Off: true},
+			{Key: "qqmusic", Off: true}, {Key: "lrclib", Off: true}, {Key: "spotify", Off: true},
+			{Key: "lrcred", Off: true}, {Key: "unison", Off: true}, {Key: "betterlyrics", Off: true},
+		}, []string{a}, "youtubepage- captions- youtube- qqmusic- lrclib- spotify- lrcred- unison- betterlyrics- one.archive"},
+	} {
+		var l Lyrics
+		l.LyricsSources = c.saved
+		if got := keysOf(l.SourceOrderWith(c.added)); got != c.want {
+			t.Errorf("%s: %s, not %s", c.name, got, c.want)
+		}
+	}
+}
+
+// TestLyricsSourcesArranged keeps the place of the sources Settings
+// doesn't list, as a plugin's while its plugin is off, as the user moves
+// the others.
+func TestLyricsSourcesArranged(t *testing.T) {
+	var l Lyrics
+	l.LyricsSources = []LyricsSource{{Key: "off.first", Off: true}, {Key: "unison"}, {Key: "gone.a"}, {Key: "gone.b"}, {Key: "lrclib"}}
+	got := l.Arranged([]LyricsSource{{Key: "lrclib"}, {Key: "unison", Off: true}, {Key: "youtube"}})
+	if want := "off.first- lrclib unison- gone.a gone.b youtube"; keysOf(got) != want {
+		t.Errorf("arranged as %s, not %s", keysOf(got), want)
+	}
+	long := PluginLyricsKey(strings.Repeat("p", 64), strings.Repeat("s", 64))
+	l.LyricsSources = []LyricsSource{{Key: long}}
+	if got := l.clean().LyricsSources; len(got) != 1 {
+		t.Errorf("the longest key of a plugin's source cleaned to %+v", got)
+	}
+}

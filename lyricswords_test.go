@@ -353,6 +353,49 @@ func TestSongClock(t *testing.T) {
 	}
 }
 
+// TestSongClockCatchesUp keeps the song's time from going back as a
+// Spotify device's report puts it a little behind where the clock showed
+// it (#1034): the clock goes on at half speed until the song catches up,
+// then at speed. A report further back, as a seek, and a step back of
+// MixMusic's own player, jump.
+func TestSongClockCatchesUp(t *testing.T) {
+	device := &player.Source{Mode: player.ModeConnect}
+	now := time.Now()
+	var c songClock
+	c.follow(player.State{Playing: true, Position: 10 * time.Second, Source: device}, now)
+	// The engine moved the time a second on, and the device's report, 1.2 s
+	// after, puts it at 10.6 s, 0.6 s behind the clock.
+	now = now.Add(1200 * time.Millisecond)
+	c.follow(player.State{Playing: true, Position: 10600 * time.Millisecond, Source: device}, now)
+	last := time.Duration(0)
+	for d := time.Duration(0); d <= time.Second+200*time.Millisecond; d += 50 * time.Millisecond {
+		got := c.at(now.Add(d))
+		if got < last {
+			t.Fatalf("%v after the report, the time went back from %v to %v", d, last, got)
+		}
+		last = got
+	}
+	for d, want := range map[time.Duration]time.Duration{
+		0:                       11200 * time.Millisecond,
+		600 * time.Millisecond:  11500 * time.Millisecond,
+		1200 * time.Millisecond: 11800 * time.Millisecond,
+	} {
+		if got := c.at(now.Add(d)); got != want {
+			t.Errorf("%v after the report: %v, want %v", d, got, want)
+		}
+	}
+	c.follow(player.State{Playing: true, Position: 5 * time.Second, Source: device}, now.Add(time.Second))
+	if got := c.at(now.Add(time.Second)); got != 5*time.Second {
+		t.Errorf("a seek back to 5 s shows %v", got)
+	}
+	var own songClock
+	own.follow(player.State{Playing: true, Position: 10 * time.Second}, now)
+	own.follow(player.State{Playing: true, Position: 10600 * time.Millisecond}, now.Add(1200*time.Millisecond))
+	if got := own.at(now.Add(1200 * time.Millisecond)); got != 10600*time.Millisecond {
+		t.Errorf("MixMusic's own player's step back shows %v", got)
+	}
+}
+
 // TestSungStretches cuts the rows of a line where the words sung end:
 // each word's stretch reaches to the next word's, and a word on two rows
 // lights the first before the second; rows reading right to left light

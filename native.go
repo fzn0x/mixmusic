@@ -192,6 +192,8 @@ type shell struct {
 	seekTo  float64
 	seekPin ui.Point
 	volume  float64
+	// song is the song's time, as the lyrics read it (songNow).
+	song songClock
 	// linkOpens is the link the search box or the palette opens once it
 	// is read (links.go).
 	linkOpens *media.Link

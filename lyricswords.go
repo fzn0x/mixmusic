@@ -69,7 +69,10 @@ func (s *shell) sungTextWith(c *ui.Context, e ui.Element, text string, font ui.F
 		st = *o.state
 	}
 	l := ui.Local(e, "sung", func() sungLine { return sungLine{} })
-	clock := l.follow(st, c.Now())
+	clock := s.songNow(c.Now())
+	if o.state != nil {
+		clock = l.follow(st, c.Now())
+	}
 	// The words light at the lyrics' time: the song's, moved by their
 	// timing, with no lead.
 	clock.pos += o.shift
@@ -119,11 +122,15 @@ type sungLine struct {
 
 // songClock is the time of the song, as the view last saw the player tell
 // it, and when: it moves on from there, at speed, while the track plays.
+// lag is how far ahead of pos the clock showed the song as a Spotify
+// device's report put pos a little back: the clock goes on at half speed
+// until the song catches up with it, rather than jump back (catchUp).
 type songClock struct {
 	pos    time.Duration
 	seen   time.Time
 	speed  float64
 	moving bool
+	lag    time.Duration
 }
 
 // glide is how far past the time the player last told the song's time
@@ -131,27 +138,58 @@ type songClock struct {
 // second. Past that, the track stalled.
 const glide = 1500 * time.Millisecond
 
+// catchUp is how far back a Spotify device's report may put the song from
+// where the clock showed it, which the clock catches up with rather than
+// jump back to (#1034). The engine moves the time on by a second a second
+// between the device's reports, which come late by the network's time:
+// each put the time back by part of a second, and the words lit again.
+// Further back, as a seek, the clock jumps.
+const catchUp = time.Second
+
 // follow takes in what the player does, as the view built at now sees
 // it, and returns the song's clock.
 func (l *sungLine) follow(st player.State, now time.Time) songClock {
-	moving := st.Playing && !st.Buffering && !st.Loading && !st.Waiting
-	if c := &l.clock; c.seen.IsZero() || st.Position != c.pos || moving != c.moving {
-		c.pos, c.seen, c.moving = st.Position, now, moving
-	}
-	l.clock.speed = st.Speed
-	if l.clock.speed <= 0 {
-		l.clock.speed = 1
-	}
+	l.clock.follow(st, now)
 	return l.clock
 }
 
-// at returns the song's time at now.
+// follow takes in what the player does, as the view built at now sees it.
+func (c *songClock) follow(st player.State, now time.Time) {
+	moving := st.Playing && !st.Buffering && !st.Loading && !st.Waiting
+	if c.seen.IsZero() || st.Position != c.pos || moving != c.moving {
+		lag := time.Duration(0)
+		if back := c.at(now) - st.Position; moving && c.moving && fromDevice(st) && back > 0 && back < catchUp {
+			lag = back
+		}
+		c.pos, c.seen, c.moving, c.lag = st.Position, now, moving, lag
+	}
+	c.speed = st.Speed
+	if c.speed <= 0 {
+		c.speed = 1
+	}
+}
+
+// fromDevice tells whether the song's time comes from a Spotify device,
+// which MixMusic controls, rather than from MixMusic's own player.
+func fromDevice(st player.State) bool {
+	return st.Source != nil && st.Source.Mode == player.ModeConnect
+}
+
+// songNow returns the song's clock at now, as every line of lyrics shown
+// reads it: one clock, so that a line starts as the one before ended.
+func (s *shell) songNow(now time.Time) songClock {
+	s.song.follow(s.st, now)
+	return s.song
+}
+
+// at returns the song's time at now: at half speed while it catches up its
+// lag, then at speed.
 func (c songClock) at(now time.Time) time.Duration {
 	if !c.moving {
 		return c.pos
 	}
-	d := min(max(now.Sub(c.seen), 0), glide)
-	return c.pos + time.Duration(float64(d)*c.speed)
+	d := time.Duration(float64(min(max(now.Sub(c.seen), 0), glide)) * c.speed)
+	return c.pos + d + max(c.lag-d/2, 0)
 }
 
 // wall returns how long the song takes to play d of it.

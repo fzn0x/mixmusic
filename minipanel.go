@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"context"
 	"errors"
-	"sort"
 	"strings"
 
 	"github.com/egoist/mygo/ui"
@@ -448,8 +447,7 @@ func (s *shell) miniLyrics(c *ui.Context) {
 		return
 	}
 	lines := ly.Lines
-	pos := s.lyricsAt(t, ly)
-	at := sort.Search(len(lines), func(i int) bool { return ms(lines[i].TimeMs) > pos }) - 1
+	at := s.sungAt(c, t, ly)
 	latin, how := s.latinLines(t, ly)
 	line := func(i int) string { return notchLine(lines, latin, how, i) }
 	ui.Column(c).Grow(1).MinHeight(0).Padding(4, 12, 8).Gap(6).Justify(ui.Center).Children(func() {

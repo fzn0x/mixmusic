@@ -41,7 +41,7 @@ const lyricsPicksKept = 10_000
 // value is Automatic: the lookup's choice.
 type LyricsPick struct {
 	// Source is the key of the source picked, one of
-	// settings.LyricsSourceKeys; "" for an edit.
+	// settings.LyricsSourceKeys or a plugin's; "" for an edit.
 	Source string `json:"source,omitempty"`
 	// Caption is the language of the caption track picked, as YouTube
 	// tells it ("en", "pt-BR"), of YouTube captions; "" for the one the
@@ -105,6 +105,10 @@ const (
 type LyricsChoice struct {
 	// Pick is what choosing it picks.
 	Pick LyricsPick
+	// Name names a source a plugin adds, with its plugin
+	// (PluginLyricsSourceName); "" for MixMusic's own, which the windows
+	// name.
+	Name string
 	// CaptionName is YouTube's name of the caption track, as "English",
 	// for a language the window doesn't name itself.
 	CaptionName string
@@ -147,9 +151,9 @@ type LyricsChoices struct {
 // ErrLyricsEmpty is lyrics edited to hold no words.
 var ErrLyricsEmpty = errors.New("lyrics: the edit holds no words")
 
-// lyricsByTitle are the sources that look lyrics up by a title and an
-// artist, which a search asks for those given; the others look up the
-// track's recording on YouTube.
+// lyricsByTitle are MixMusic's own sources that look lyrics up by a title
+// and an artist, which a search asks for those given; the others look up
+// the track's recording on YouTube.
 var lyricsByTitle = map[string]bool{
 	settings.LyricsBetterLyrics: true,
 	settings.LyricsUnison:       true,
@@ -158,6 +162,11 @@ var lyricsByTitle = map[string]bool{
 	settings.LyricsQQMusic:      true,
 	settings.LyricsYouTubePage:  true,
 }
+
+// byTitle reports whether the source key looks lyrics up by a title and an
+// artist, as those of lyricsByTitle and plugins' sources do: a search asks
+// it for those given.
+func byTitle(key string) bool { return lyricsByTitle[key] || settings.IsPluginLyricsKey(key) }
 
 // lyricsAnswer is what a source answered for a track's lyrics, and the
 // version of the timing of music videos' lyrics it saw (lyricsStay).
@@ -246,8 +255,8 @@ func (m *memo[T]) getOr(key string, fresh func() T) T {
 
 // askedKey is the key of what the sources answered for a track, as set
 // asks them: the lookup's.
-func askedKey(track media.Track, set settings.Lyrics) string {
-	return track.ID + " " + lyricsSetup(set)
+func (a *App) askedKey(track media.Track, set settings.Lyrics) string {
+	return track.ID + " " + a.lyricsSetup(set)
 }
 
 // askedOf returns what the sources answered for a track, as set asks
@@ -256,7 +265,7 @@ func (c *Catalog) askedOf(track media.Track, set settings.Lyrics) *lyricsAsked {
 	if c.a.lyricsAsked == nil {
 		return &lyricsAsked{}
 	}
-	return c.a.lyricsAsked.getOr(askedKey(track, set), func() *lyricsAsked { return &lyricsAsked{} })
+	return c.a.lyricsAsked.getOr(c.a.askedKey(track, set), func() *lyricsAsked { return &lyricsAsked{} })
 }
 
 // knownAsked returns what the sources answered for a track, as set asks
@@ -265,7 +274,7 @@ func (c *Catalog) knownAsked(track media.Track, set settings.Lyrics) *lyricsAske
 	if c.a.lyricsAsked == nil {
 		return nil
 	}
-	a, _ := c.a.lyricsAsked.get(askedKey(track, set))
+	a, _ := c.a.lyricsAsked.get(c.a.askedKey(track, set))
 	return a
 }
 
@@ -280,9 +289,10 @@ func answerState(ans lyricsAnswer) LyricsState {
 	return LyricsUnreachable
 }
 
-// sourceOn reports whether the source key is on in set.
-func sourceOn(set settings.Lyrics, key string) bool {
-	return slices.ContainsFunc(set.SourceOrder(), func(s settings.LyricsSource) bool { return s.Key == key && !s.Off })
+// sourceOn reports whether the source key is on in set, a plugin's while
+// its plugin adds it.
+func (a *App) sourceOn(set settings.Lyrics, key string) bool {
+	return slices.ContainsFunc(a.sourceOrder(set), func(s settings.LyricsSource) bool { return s.Key == key && !s.Off })
 }
 
 // pickedLyrics returns the lyrics of a track the listener picked, ok
@@ -298,7 +308,7 @@ func (c *Catalog) pickedLyrics(ctx context.Context, track media.Track) (l lyrics
 		return l, true, nil
 	}
 	set := c.a.settings.Get().Lyrics
-	if !sourceOn(set, pick.Source) || lyricsLookups[pick.Source] == nil {
+	if !c.a.sourceOn(set, pick.Source) || c.lookupOf(pick.Source) == nil {
 		return lyrics.Lyrics{}, false, nil
 	}
 	asked := c.askedOf(track, set)
@@ -355,7 +365,12 @@ func (c *Catalog) askPick(ctx context.Context, track media.Track, pick LyricsPic
 	if pick.Source == settings.LyricsCaptions && pick.Caption != "" {
 		return c.captionLyricsIn(ctx, track, pick.Caption)
 	}
-	return lyricsLookups[pick.Source](c, ctx, track, q)
+	// A plugin's source may have gone since.
+	ask := c.lookupOf(pick.Source)
+	if ask == nil {
+		return lyrics.Lyrics{}, errNotAsked
+	}
+	return ask(c, ctx, track, q)
 }
 
 // searchQuery asks for a track by the title and artist given: its album
@@ -383,7 +398,7 @@ func (c *Catalog) LyricsChoices(track media.Track) LyricsChoices {
 	set := c.a.settings.Get().Lyrics
 	var ch LyricsChoices
 	pick, picked := c.a.lyricsPicks.get(track.ID)
-	if picked && pick.Edited == nil && !sourceOn(set, pick.Source) {
+	if picked && pick.Edited == nil && !c.a.sourceOn(set, pick.Source) {
 		picked = false
 	}
 	asked := c.knownAsked(track, set)
@@ -405,7 +420,7 @@ func (c *Catalog) LyricsChoices(track media.Track) LyricsChoices {
 		ch.Picked = pick
 	}
 	if picked && pick.Searched() {
-		s := LyricsChoice{Pick: pick, On: true, Showing: shownKey == pick.answerKey()}
+		s := LyricsChoice{Pick: pick, Name: c.PluginLyricsSourceName(pick.Source), On: true, Showing: shownKey == pick.answerKey()}
 		if ans, ok := asked.answer(pick.answerKey()); ok {
 			s.State, s.Lyrics = answerState(ans), ans.l
 		}
@@ -413,8 +428,8 @@ func (c *Catalog) LyricsChoices(track media.Track) LyricsChoices {
 	}
 	// A source picked as the lookup asks it is on.
 	sourcePicked := picked && !pick.Searched() && pick.Edited == nil
-	for _, src := range set.SourceOrder() {
-		if src.Off || lyricsLookups[src.Key] == nil {
+	for _, src := range c.a.sourceOrder(set) {
+		if src.Off || c.lookupOf(src.Key) == nil {
 			continue
 		}
 		if src.Key == settings.LyricsCaptions {
@@ -434,7 +449,7 @@ func (c *Catalog) LyricsChoices(track media.Track) LyricsChoices {
 				continue
 			}
 		}
-		row := LyricsChoice{Pick: LyricsPick{Source: src.Key}}
+		row := LyricsChoice{Pick: LyricsPick{Source: src.Key}, Name: c.PluginLyricsSourceName(src.Key)}
 		if ans, ok := asked.answer(src.Key); ok {
 			row.State, row.Lyrics = answerState(ans), ans.l
 		}
@@ -454,8 +469,8 @@ func (c *Catalog) SearchLyrics(ctx context.Context, track media.Track, title, ar
 	set := c.a.settings.Get().Lyrics
 	title, artist = strings.TrimSpace(title), strings.TrimSpace(artist)
 	var keys []string
-	for _, src := range set.SourceOrder() {
-		if !src.Off && lyricsLookups[src.Key] != nil {
+	for _, src := range c.a.sourceOrder(set) {
+		if !src.Off && c.lookupOf(src.Key) != nil {
 			keys = append(keys, src.Key)
 		}
 	}
@@ -465,7 +480,7 @@ func (c *Catalog) SearchLyrics(ctx context.Context, track media.Track, title, ar
 		wg.Go(func() {
 			q := lyricsQuery(track)
 			q.VideoID = c.videoID(track)
-			if lyricsByTitle[key] {
+			if byTitle(key) {
 				q = searchQuery(track, title, artist)
 			}
 			if searchFn := lyricsSearchLookups[key]; searchFn != nil {
@@ -475,7 +490,7 @@ func (c *Catalog) SearchLyrics(ctx context.Context, track media.Track, title, ar
 						err = lyrics.ErrNotFound
 					}
 					ch := LyricsChoice{Pick: LyricsPick{Source: key}, State: answerState(lyricsAnswer{err: err})}
-					if lyricsByTitle[key] {
+					if byTitle(key) {
 						ch.Pick.Title, ch.Pick.Artist = title, artist
 					}
 					if ch.State == LyricsUnreachable {
@@ -512,11 +527,16 @@ func (c *Catalog) SearchLyrics(ctx context.Context, track media.Track, title, ar
 				perSource[i] = choices
 				return
 			}
-			ch := LyricsChoice{Pick: LyricsPick{Source: key}}
-			if lyricsByTitle[key] {
+			ch := LyricsChoice{Pick: LyricsPick{Source: key}, Name: c.PluginLyricsSourceName(key)}
+			if byTitle(key) {
 				ch.Pick.Title, ch.Pick.Artist = title, artist
 			}
-			l, err := lyricsLookups[key](c, ctx, track, q)
+			ask := c.lookupOf(key)
+			if ask == nil {
+				// A plugin's source went since.
+				return
+			}
+			l, err := ask(c, ctx, track, q)
 			if err == nil {
 				ensureLyricsLanguage(&l)
 			}
@@ -579,7 +599,7 @@ func (c *Catalog) PickLyrics(track media.Track, pick LyricsPick, found *lyrics.L
 	switch {
 	case pick.IsZero():
 		// The lookup's lyrics are kept, or the file's are read at once.
-		_, ready = c.a.lyricsMemo.get(askedKey(track, set))
+		_, ready = c.a.lyricsMemo.get(c.a.askedKey(track, set))
 		_, file := c.knownAsked(track, set).shown()
 		ready = ready || file
 	case !ready:

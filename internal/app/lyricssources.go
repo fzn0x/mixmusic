@@ -16,8 +16,9 @@ import (
 )
 
 // The sources of lyrics, which Settings › Playback › Lyrics puts in order
-// and switches off (settings.Lyrics.SourceOrder), and how Catalog.Lyrics
-// asks them: one at a time, in the user's order, those that are on.
+// and switches off (settings.Lyrics.SourceOrder), those plugins add among
+// them (lyricsplugins.go), and how Catalog.Lyrics asks them: one at a
+// time, in the user's order, those that are on.
 
 // lyricsLookup asks a source of lyrics for those of track, which q names:
 // the lyrics, or lyrics.ErrNotFound for a track it has none of, or
@@ -118,8 +119,8 @@ func (c *Catalog) askLyrics(ctx context.Context, track media.Track, q lyrics.Que
 	found, note, chosen := false, "", ""
 	var errs []error
 	defer func() { asked.chose(chosen, false) }()
-	for _, s := range set.SourceOrder() {
-		ask := lyricsLookups[s.Key]
+	for _, s := range c.a.sourceOrder(set) {
+		ask := c.lookupOf(s.Key)
 		if s.Off || ask == nil {
 			continue
 		}
@@ -222,13 +223,13 @@ func (e unreached) Unwrap() []error      { return e }
 func (e unreached) Is(target error) bool { return target == lyrics.ErrUnavailable }
 
 // lyricsSetup is what of the settings set changes the lyrics a track
-// gets: its sources' order and switches, whether words come first, and
-// whether music videos' lyrics are timed to them.
-// The lyrics kept of a track are kept by it, so that a change looks the
-// track up again.
-func lyricsSetup(set settings.Lyrics) string {
+// gets: its sources' order and switches, those of plugins among them,
+// whether words come first, and whether music videos' lyrics are timed to
+// them. The lyrics kept of a track are kept by it, so that a change looks
+// the track up again.
+func (a *App) lyricsSetup(set settings.Lyrics) string {
 	var b strings.Builder
-	for _, s := range set.SourceOrder() {
+	for _, s := range a.sourceOrder(set) {
 		b.WriteString(s.Key)
 		if s.Off {
 			b.WriteString("-")

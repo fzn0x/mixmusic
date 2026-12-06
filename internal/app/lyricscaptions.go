@@ -51,7 +51,7 @@ func (c *Catalog) captionLyrics(ctx context.Context, track media.Track, _ lyrics
 // it has none, or isn't of YouTube.
 func (c *Catalog) Transcript(ctx context.Context, episode media.Track) (lyrics.Lyrics, error) {
 	on := false
-	for _, s := range c.a.settings.Get().SourceOrder() {
+	for _, s := range c.a.sourceOrder(c.a.settings.Get().Lyrics) {
 		on = on || s.Key == settings.LyricsCaptions && !s.Off
 	}
 	if !on || episode.Source != media.SourceYouTube || c.a.captions == nil {

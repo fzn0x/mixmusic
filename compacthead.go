@@ -38,6 +38,12 @@ type shownPage struct {
 	// of them to stay pinned while what its search finds is short.
 	pins map[string]*pin
 	room float32
+	// section is the place of the section a page of sections shows
+	// (sectionView), since the page showed it, and inset where the section
+	// sits in the content, as laid out last: the rows it pins place
+	// themselves on the content, from its sides and its top.
+	section *sectionPlace
+	inset   sectionInset
 	// built is set once the page built its scroll container in the build
 	// of the view, and was in the build before; fresh while the page
 	// builds in the first build that shows it.
@@ -280,7 +286,10 @@ func (s *shell) pinRow(c *ui.Context, key string) (ui.Element, *pin) {
 		p.top = top
 	}
 	p.pinned = true
-	row := ui.Row(c.Key(key)).Absolute().Top(y).Left(0).Right(0).Padding(pinPad, k.gutter).
+	// On the content's box, whose sides are the pane's: a section's row
+	// is in the section, under the page's header (sectionView).
+	in := sp.inset
+	row := ui.Row(c.Key(key)).Absolute().Top(y-in.top).Left(-in.left).Right(-in.right).Padding(pinPad, k.gutter).
 		BorderWidth(0, 0, 1, 0).BorderColor(k.border)
 	s.groundOn(c, row)
 	return row, p

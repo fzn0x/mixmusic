@@ -24,28 +24,27 @@ func exploreTabLabels() []string {
 func moodPath(params string) string { return "/mood/" + url.PathEscape(params) }
 
 // explorePage shows what is new on YouTube Music, its charts, and its
-// moods and genres, each opening on playlists of its own.
-func (s *shell) explorePage(c *ui.Context, tab string) {
-	selected := 0
-	for i, t := range exploreTabs {
-		if t == tab {
-			selected = i
-		}
-	}
+// moods and genres, each opening on playlists of its own: the page of
+// route r, of the tab its tab names. The header and its tabs stay as the
+// tabs change (sectionView).
+func (s *shell) explorePage(c *ui.Context, r *ui.Route) {
+	selected := max(slices.Index(exploreTabs, r.Param("tab")), 0)
 	s.pageScroll(c, func() {
 		before := selected
 		s.pageHeader(c, locales.ExploreTitle(), exploreTabLabels(), &selected)
 		if selected != before {
 			s.router.Replace("/explore/" + exploreTabs[selected])
 		}
-		switch exploreTabs[selected] {
-		case "new":
-			s.shelvesOf(c, "explore", "what is new", s.svc.Catalog.Explore)
-		case "charts":
-			s.shelvesOf(c, "charts", "the charts", s.svc.Catalog.Charts)
-		case "moods":
-			s.moods(c)
-		}
+		s.sectionView(c, r, func(tab string) {
+			switch exploreTabs[max(slices.Index(exploreTabs, tab), 0)] {
+			case "new":
+				s.shelvesOf(c, "explore", "what is new", s.svc.Catalog.Explore)
+			case "charts":
+				s.shelvesOf(c, "charts", "the charts", s.svc.Catalog.Charts)
+			case "moods":
+				s.moods(c)
+			}
+		})
 	})
 }
 

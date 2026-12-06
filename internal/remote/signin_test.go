@@ -160,6 +160,46 @@ func TestSignInOlder(t *testing.T) {
 	}
 }
 
+// TestSignInToSpotify asks the computer controlled for its Spotify sign-in
+// (#1041): the host hears the service asked, and hands its sp_dc over. A
+// computer that signs others in to YouTube Music alone isn't asked, as it
+// would hand its YouTube Music sign-in over in Spotify's place; and an
+// ask for YouTube Music names no service, as a MixMusic before it did.
+func TestSignInToSpotify(t *testing.T) {
+	h, _, _, sess := controlled(t)
+	if !sess.Can(FeatureSignInSpotify) {
+		t.Fatalf("the computer controlled can %q", sess.features)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	h.mu.Lock()
+	h.signIn = SignIn{Cookies: []Cookie{{Name: "sp_dc", Value: "AQBxyz", Domain: ".spotify.com", Path: "/", Secure: true, HTTPOnly: true}}}
+	h.mu.Unlock()
+	got, err := sess.SignInTo(ctx, ServiceSpotify)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.mu.Lock()
+	service := h.service
+	h.mu.Unlock()
+	if service != ServiceSpotify || len(got.Cookies) != 1 || got.Cookies[0].Name != "sp_dc" || got.Cookies[0].Value != "AQBxyz" {
+		t.Errorf("asked for %q, handed over %+v", service, got.Cookies)
+	}
+	if _, err := sess.SignIn(ctx); err != nil {
+		t.Fatal(err)
+	}
+	h.mu.Lock()
+	service = h.service
+	h.mu.Unlock()
+	if service != ServiceYouTube {
+		t.Errorf("an ask for YouTube Music named %q", service)
+	}
+	sess.features = slices.DeleteFunc(slices.Clone(sess.features), func(f string) bool { return f == FeatureSignInSpotify })
+	if _, err := sess.SignInTo(ctx, ServiceSpotify); !errors.Is(err, ErrOlder) {
+		t.Errorf("asked a computer that signs in to YouTube Music alone: %v", err)
+	}
+}
+
 // TestCleanSignIn drops the cookies of a sign-in refused, and bounds them.
 func TestCleanSignIn(t *testing.T) {
 	if si := cleanSignIn(SignIn{Refused: refusedDenied, AuthUser: 3, Cookies: []Cookie{{Name: "SID", Value: "v"}}}); len(si.Cookies) != 0 || si.AuthUser != 0 {

@@ -38,11 +38,13 @@ type fakeHost struct {
 	given    []Taken
 	watchers []*func()
 	// signIn is the sign-in SignIn hands over, or signInErr why not, once
-	// allow lets it answer; asked counts its asks.
+	// allow lets it answer; asked counts its asks, and service is the
+	// service the last asked for.
 	signIn    SignIn
 	signInErr error
 	allow     chan struct{}
 	asked     int
+	service   string
 	// shown gets the request of each pairing as its code shows, and ended
 	// how each ended.
 	shown chan PairRequest
@@ -134,9 +136,10 @@ func (h *fakeHost) Given(_ Fingerprint, t Taken) {
 	h.mu.Unlock()
 }
 
-func (h *fakeHost) SignIn(ctx context.Context, _ Fingerprint) (SignIn, error) {
+func (h *fakeHost) SignIn(ctx context.Context, _ Fingerprint, service string) (SignIn, error) {
 	h.mu.Lock()
 	h.asked++
+	h.service = service
 	allow := h.allow
 	h.mu.Unlock()
 	if allow != nil {

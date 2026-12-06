@@ -55,6 +55,30 @@ func TestParseSPDC(t *testing.T) {
 
 func spdcTestApp(t *testing.T) (*App, *Accounts) {
 	t.Helper()
+	dir := t.TempDir()
+	a, err := New(Options{
+		DataDir:  filepath.Join(dir, "data"),
+		CacheDir: filepath.Join(dir, "cache"),
+		Builtin:  builtin.FS,
+		Version:  "test",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.settings.Update(func(s *settings.Settings) error {
+		s.SpotifyPlayback = settings.SpotifyPlaybackHere
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	fakeSpotifyWeb(t, a)
+	return a, &Accounts{a: a}
+}
+
+// fakeSpotifyWeb has a sign in to a Spotify that stands in for the web
+// player's: the sp_dc "valid-spdc-token" signs in, as "Web User".
+func fakeSpotifyWeb(t *testing.T, a *App) {
+	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/nuances.json":
@@ -76,23 +100,6 @@ func spdcTestApp(t *testing.T) (*App, *Accounts) {
 	}))
 	t.Cleanup(srv.Close)
 
-	dir := t.TempDir()
-	a, err := New(Options{
-		DataDir:  filepath.Join(dir, "data"),
-		CacheDir: filepath.Join(dir, "cache"),
-		Builtin:  builtin.FS,
-		Version:  "test",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := a.settings.Update(func(s *settings.Settings) error {
-		s.SpotifyPlayback = settings.SpotifyPlaybackHere
-		return nil
-	}); err != nil {
-		t.Fatal(err)
-	}
-
 	auth := spotify.NewAuth("")
 	auth.WebTokenURL = srv.URL + "/api/token"
 	auth.ServerTimeURL = srv.URL + "/server-time"
@@ -109,7 +116,6 @@ func spdcTestApp(t *testing.T) (*App, *Accounts) {
 	client.OnToken = func(tok spotify.Token) {
 		_ = a.tokens.Save(tok)
 	}
-	return a, &Accounts{a: a}
 }
 
 type memKeeper struct{ val []byte }

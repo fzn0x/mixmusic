@@ -76,10 +76,11 @@ type Host interface {
 	// over, as t tells, a track or more: the player pauses.
 	Given(fp Fingerprint, t Taken)
 	// SignIn asks this computer's user whether the computer of the key fp
-	// may have its YouTube Music sign-in, until ctx ends, and returns it
-	// once allowed: or ErrSignInDenied, ErrNotSignedIn or ErrSignInBusy,
-	// or ctx's error.
-	SignIn(ctx context.Context, fp Fingerprint) (SignIn, error)
+	// may have its sign-in to service (ServiceYouTube, ServiceSpotify),
+	// until ctx ends, and returns it once allowed: or ErrSignInDenied,
+	// ErrNotSignedIn or ErrSignInBusy, or ctx's error. A service it doesn't
+	// know is ErrNotSignedIn.
+	SignIn(ctx context.Context, fp Fingerprint, service string) (SignIn, error)
 	// Watch has fn told, without waiting on it, when the state changes,
 	// until cancel.
 	Watch(fn func()) (cancel func())

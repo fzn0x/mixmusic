@@ -195,6 +195,16 @@ A track counts as played once it played for 30 seconds, or half of a shorter one
 - **Home** shows the track you played last in its Jump back in tile, and the tracks you played lately in its Recently played shelf.
 - **YouTube Music's history.** Signed in to YouTube Music, the songs you play also join your history there, so that YouTube Music's home and its radios learn from them. ["Add what you play to your history"](accounts.md#your-youtube-music-history), in Settings › Accounts, turns it off.
 
+## Identified
+
+Library › **Identified** keeps the songs [Identify a song](identify.md)
+named, the latest first, under Today, Yesterday, This week, This month
+and Earlier, with what each take heard and when. Its search looks through
+every field; each row plays and likes the song's closest track, opens its
+card, and deletes it; **Clear identified songs** forgets them all, after
+asking. The tab shows once a song is kept, while **Keep a history** is on
+in Settings › Playback › Identify a song.
+
 ## Stats
 
 The Stats page, in the sidebar, shows what you listened to, This week, This month or All time:

@@ -45,6 +45,7 @@ func (c *Collection) SetLiked(ctx context.Context, track media.Track, liked bool
 	}
 	c.a.syncYouTubeLike(ctx, track, liked)
 	c.a.syncSpotifyLike(ctx, track, liked)
+	c.a.syncSourceLike(ctx, track, liked)
 	c.a.sendLoves(ctx, track, liked)
 	return nil
 }
@@ -84,6 +85,7 @@ func (c *Collection) SetDisliked(ctx context.Context, track media.Track, dislike
 	c.a.syncYouTubeDislike(ctx, track, disliked)
 	if unliked {
 		c.a.syncSpotifyLike(ctx, track, false)
+		c.a.syncSourceLike(ctx, track, false)
 		c.a.sendLoves(ctx, track, false)
 	}
 	return nil

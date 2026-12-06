@@ -393,7 +393,7 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 			return
 		}
 		if err != nil {
-			if errors.Is(err, ErrOffline) && p.skipOffline(i, autoplay) {
+			if errors.Is(err, ErrOffline) && p.skipOffline(i, autoplay) || p.passOverDown(err, i, autoplay) {
 				return
 			}
 			if !p.offline(err, start, autoplay) {

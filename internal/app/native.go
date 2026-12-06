@@ -123,7 +123,8 @@ func (o *silentOutput) Delay() time.Duration { return 0 }
 // openNative opens, for the native engine, the audio at a URL PrepareStream
 // gave: with its loudness, when MixMusic knows it, for the engine to play
 // it at an even loudness; or the live stream of a video, which has none;
-// or the file of a track on this computer.
+// or the file of a track on this computer; or the audio of a track of the
+// user's music server.
 func (a *App) openNative(ctx context.Context, rawURL string, interrupted func() bool) (audio.Source, error) {
 	u, err := url.Parse(rawURL)
 	if err != nil {
@@ -137,6 +138,9 @@ func (a *App) openNative(ctx context.Context, rawURL string, interrupted func() 
 	}
 	if native, ok := strings.CutPrefix(u.Path, "/file/"); ok {
 		return a.openFile(native)
+	}
+	if source, native, ok := sourcedOf(u.Path); ok {
+		return a.openSourced(ctx, source, native, interrupted)
 	}
 	videoID, ok := strings.CutPrefix(u.Path, "/yt/")
 	videoID, surround := strings.CutSuffix(videoID, stream.SurroundSuffix)

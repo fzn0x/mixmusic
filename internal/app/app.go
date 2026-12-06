@@ -351,6 +351,8 @@ type App struct {
 	// librefm is the connection to Libre.fm or another GNU FM server,
 	// beside those.
 	librefm librefmState
+	// server is the user's own music server (server.go).
+	server serverState
 	// started is the ID of the track whose start the reports told last
 	// (startOf).
 	started    string
@@ -442,6 +444,8 @@ func New(opts Options) (*App, error) {
 	a.openListenBrainz()
 	a.librefm.store = librefmStore{newSecretStore(opts.DataDir, librefmSecret, "librefm.json", "librefm.dpapi")}
 	a.openLibrefm()
+	a.server.store = serverStore{newSecretStore(opts.DataDir, serverSecret, "music-server.json", "music-server.dpapi")}
+	a.openServer()
 	a.tools = tools.New(filepath.Join(opts.DataDir, "bin"))
 	a.tools.Bundled = bundledYTDLP()
 	// Phones run no yt-dlp: YouTube's player API alone finds the streams
@@ -510,6 +514,7 @@ func New(opts Options) (*App, error) {
 	a.related = newMemo[[]media.Shelf](100)
 	a.episodeDetails = newMemo[media.EpisodeDetails](100)
 	a.artStore = artwork.NewStore(filepath.Join(opts.CacheDir, "artwork"), artworkLimit)
+	a.artStore.Authorize = a.authorizeArtwork
 	a.clips = clips.NewStore(filepath.Join(opts.CacheDir, "moving-covers"), clipLimit(s.MovingCoversMB))
 	a.artwork = artwork.New()
 	a.artwork.Store = a.artStore

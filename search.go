@@ -121,6 +121,7 @@ func (s *shell) searchPage(c *ui.Context, q string) {
 		}
 		if s.searchScope == 0 {
 			s.computerResults(c, q, searchPivots[s.searchPivot])
+			s.serverResults(c, q, searchPivots[s.searchPivot])
 		}
 		switch {
 		case !res.done:

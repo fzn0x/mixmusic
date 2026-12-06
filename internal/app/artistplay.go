@@ -29,13 +29,14 @@ func (c *Catalog) PlayArtist(ctx context.Context, p *player.Player, a media.Arti
 }
 
 // songsReader returns how to read all the songs of the artist a: a
-// Spotify artist with releases from those (ArtistSongs), a YouTube Music
+// Spotify artist, or one of a source reached by its API, as the user's
+// music server, with releases from those (ArtistSongs), a YouTube Music
 // artist from the list their page links, and nil for any other, whose top
 // songs are all there are to play.
 func (c *Catalog) songsReader(a media.Artist) songsRead {
 	source, list, _ := media.ParseID(a.SongsID)
 	switch {
-	case a.Source == media.SourceSpotify && len(a.Albums)+len(a.Singles) > 0:
+	case (a.Source == media.SourceSpotify || apiSource(a.Source)) && len(a.Albums)+len(a.Singles) > 0:
 		return func(ctx context.Context, each func([]media.Track)) ([]media.Track, error) {
 			return c.ArtistSongs(ctx, a.ID, each)
 		}

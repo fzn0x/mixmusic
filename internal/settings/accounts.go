@@ -2,8 +2,14 @@ package settings
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 )
+
+// ServerQualities are the qualities the tracks of the user's music server
+// stream at, in kbit/s, as Settings › Accounts offers them: 0 is their
+// files as the server keeps them.
+var ServerQualities = []int{0, 320, 192, 128}
 
 // pageIDRe matches the page ID of a YouTube brand channel, a number.
 var pageIDRe = regexp.MustCompile(`^[0-9]{1,32}$`)
@@ -28,6 +34,10 @@ type Accounts struct {
 	// SpotifyClientID is the Client ID of the user's Spotify app, which
 	// they sign in to Spotify with; "" until they paste one.
 	SpotifyClientID string `json:"spotifyClientId"`
+	// ServerQuality is the most kbit/s the tracks of the user's music
+	// server stream at, as a transcode: 320, 192 or 128; 0, the default,
+	// streams their files as the server keeps them (#641).
+	ServerQuality int `json:"serverQuality"`
 	// Scrobbling sends what plays to Last.fm, once the user connected it.
 	Scrobbling bool `json:"scrobbling"`
 	// LastfmLoves sends the user's likes to Last.fm as loves, and their
@@ -65,10 +75,13 @@ func defaultAccounts() Accounts {
 	return a
 }
 
-// clean is a without the spaces around its IDs, and without a channel
-// that isn't a page ID.
+// clean is a without the spaces around its IDs, without a channel that
+// isn't a page ID, and with a quality of the music server it offers.
 func (a Accounts) clean() Accounts {
 	a.SpotifyClientID = strings.TrimSpace(a.SpotifyClientID)
+	if !slices.Contains(ServerQualities, a.ServerQuality) {
+		a.ServerQuality = 0
+	}
 	if a.YouTubeChannel = strings.TrimSpace(a.YouTubeChannel); !pageIDRe.MatchString(a.YouTubeChannel) {
 		a.YouTubeChannel = ""
 	}

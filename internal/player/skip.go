@@ -185,8 +185,9 @@ func (p *Player) pastEnd(m *move) {
 	}
 	// A podcast's episode has no radio: YouTube Music's of one is of songs
 	// unlike it. The show's next episode the user hasn't heard follows it
-	// instead (#589). A track on this computer goes to no service.
-	if !ok || seed.Track.Source == media.SourceFile {
+	// instead (#589). A track of the user's own, on this computer or their
+	// music server, goes to no service.
+	if !ok || media.Owned(seed.Track.Source) {
 		p.stopMove(m, "")
 		return
 	}

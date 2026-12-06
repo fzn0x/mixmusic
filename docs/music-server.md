@@ -1,0 +1,137 @@
+# Your music server
+<!-- docs: group=using order=26 -->
+
+MixMusic plays the music of your own server: Navidrome or another Subsonic server, or Jellyfin. Browse its library, search it, play its tracks in MixMusic's engine, and like them there.
+
+The music you keep on a server of your own, on your network or on the
+internet, plays as a service's does: in the same search, the same queue
+and the same mixes, with the equalizer, crossfade, speed and the
+visualizer of [the audio engine](audio-engine.md). MixMusic talks to the
+address you give alone, through the server's own API: the
+[Subsonic API](https://www.subsonic.org/pages/api.jsp), version 1.16.1,
+with [OpenSubsonic](https://opensubsonic.github.io/docs/)'s additions, or
+[Jellyfin's](https://api.jellyfin.org/).
+
+## Sign in
+
+Settings › Accounts › Music server, between YouTube Music and Last.fm:
+
+1. **Address:** the server's address, as you open it in a browser. On
+   your own network, plain http works, as `http://192.168.1.10:4533`;
+   anywhere else, the address must be of https, as
+   `https://music.example.com`, since your password would travel
+   unencrypted. An address copied from the server's pages, with its
+   `/rest` or its `/web/…`, works too.
+2. **User name** and **Password or API key:** your account on the server.
+   A Subsonic server that offers API keys, as Navidrome does, takes one in
+   place of the password: leave the user name empty then.
+3. **test** checks the address and the sign-in, without signing in, and
+   says what failed: no answer from the address, a wrong user name or
+   password, or an address that isn't a Subsonic or Jellyfin server.
+   **sign in** checks the same, then signs in.
+
+MixMusic finds which kind of server answers: one of the Subsonic API
+first, then Jellyfin. Once you're signed in, the group names the server
+and your user, with **sign out**, and Server quality.
+
+## Your server's library
+
+Library gets a **Music server** pivot once you're signed in:
+
+- **shuffle all** plays 200 songs of the whole server, picked at random
+  by the server.
+- **Playlists:** every playlist you may play, yours and those others made
+  public.
+- **Albums** and **Artists:** all of the server's, read a page at a time,
+  up to 20,000 albums. An artist's page lists their albums, and its Play
+  plays them all, album after album.
+- **Recently added**, **Recently played**, **Most played** and **Albums at
+  random:** the albums the server lists so; Jellyfin's are the first and
+  the last.
+- **Starred on** your server: the songs you starred, here or in another
+  app. A like in MixMusic stars a song on the server, and taking the like
+  back takes the star back; Jellyfin calls them favourites.
+
+A playlist is read whole as it opens, up to 20,000 tracks, as every
+playlist is. When the server doesn't answer, the pivot says "Can't reach
+your music server", with Try again.
+
+## Search
+
+With All music chosen, search shows what your server finds, its songs,
+albums and artists, in a section of their own, Music server, as the music
+on this computer has its own.
+
+## Playing
+
+The server's tracks play in MixMusic's engine, and go in your mixes, your
+liked songs and the queue as any track does. MixMusic asks the server for
+the file as it keeps it, when it's of a kind
+[MixMusic plays](local-music.md#what-plays): MP3, FLAC, WAV, AAC in MP4,
+Opus and Vorbis; seeking reads the file where you seek, as the server
+answers byte ranges. A file of another kind, as WMA, or Apple Lossless,
+plays as a transcode the server makes.
+
+**Server quality**, in the Music server group, chooses what streams:
+
+- **Original**, the default: each file as the server keeps it.
+- **320**, **192** or **128 kbit/s:** a transcode the server makes, to
+  MP3 at 320 kbit/s and to Opus below, of at most that bitrate. A file
+  that is smaller already, as an MP3 of 192 kbit/s at 320, plays as it
+  is. A transcode comes as the server makes it: it plays once it came
+  whole, and seeks within it then.
+
+A track whose audio came whole, as it does
+while it plays, joins the [offline cache](library.md#the-offline-cache),
+and plays from it from then on, without the server, at the quality it
+played at. Track info names
+the server, and tells whether the file streams as the server keeps it or
+a transcode, with its format, bitrate and sample rate.
+
+Your server's tracks start no radio, and Autoplay adds none after them:
+they go to no service, as the music on this computer doesn't. They don't
+[download](library.md#downloads) either: the offline cache keeps them.
+Casting and [Listen with friends](listen-with-friends.md) don't play them
+yet.
+
+## Plays
+
+What starts playing is sent to the server as now playing, and a play that
+counts as Last.fm counts one, half the track or four minutes, is sent
+once it counts, with the time it started, with or without Last.fm: the
+server keeps its play counts and recently played. Plays made while the
+server is out of reach wait, as scrobbles do, and go with their times
+once it answers. Settings › Accounts says how many wait.
+
+## When the server doesn't answer
+
+A track of your server that can't play because the server doesn't
+answer passes over to the next track of the queue that plays, at once:
+another service's, or one of the server's the offline cache holds. One
+notice says "Can't reach your music server". While the network is gone,
+the queue plays what the cache holds, as it does for every service.
+
+## What MixMusic sends, and keeps
+
+- **To your server alone:** your sign-in, what you search and open, the
+  stars of what you like, what you play, and the requests of the audio
+  and the covers. Nothing of it goes elsewhere.
+- **A Subsonic server** is signed in to with a salted token, the MD5 of
+  your password and a new salt, for each request; the password itself
+  goes, hex-encoded, only to a server that refuses tokens, as one that
+  checks passwords with LDAP. An API key goes in place of both.
+- **Jellyfin** takes your user name and password once, and gives a
+  token, which goes with each request in a header, never in an address;
+  MixMusic keeps the token, not the password. Signing out ends the
+  session on the server.
+- **The sign-in,** the server's address and kind, your user name, and the
+  password, API key or token, are kept in your system's
+  [credential store](data-and-privacy.md#sign-ins), never in
+  `settings.json` or the log. The addresses of covers and streams that
+  MixMusic keeps with the tracks carry no part of it.
+- **Discord** shows no cover of your server's tracks: its address would
+  tell where your server is.
+
+Sign out in Settings › Accounts › Music server: MixMusic forgets the
+sign-in and the plays waiting. Your mixes and liked songs keep the
+server's tracks, which play again once you sign in to the same server.

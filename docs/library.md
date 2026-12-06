@@ -19,15 +19,16 @@ Library, in the sidebar or with Alt+2 (⌥2 on macOS), has these pivots, each wi
 - **History:** what you played.
 - **Disliked:** the songs you disliked, once there are any.
 - **Spotify** and **YouTube Music:** your library on each service you signed in to.
+- **Music server:** the library of [your own server](music-server.md#your-servers-library), once you signed in to one.
 
-**Edit tabs**, the pencil at the end of the pivots, lists them to put in your own order: drag one onto another, or press <kbd>Alt</kbd> <kbd>↑</kbd> and <kbd>Alt</kbd> <kbd>↓</kbd> (<kbd>⌥</kbd> on macOS) on it. Its × hides a pivot you don't use, which waits under Hidden with Show; a hidden pivot still opens from a link or a command that leads to it, as Liked songs does from the sidebar. Reset puts them back as they come. `settings.json` keeps them as `libraryTabs`. Pivots that don't apply stay out, as they do anyway: Spotify and YouTube Music while you're signed out, Disliked while it's empty.
+**Edit tabs**, the pencil at the end of the pivots, lists them to put in your own order: drag one onto another, or press <kbd>Alt</kbd> <kbd>↑</kbd> and <kbd>Alt</kbd> <kbd>↓</kbd> (<kbd>⌥</kbd> on macOS) on it. Its × hides a pivot you don't use, which waits under Hidden with Show; a hidden pivot still opens from a link or a command that leads to it, as Liked songs does from the sidebar. Reset puts them back as they come. `settings.json` keeps them as `libraryTabs`. Pivots that don't apply stay out, as they do anyway: Spotify, YouTube Music and Music server while you're signed out, Disliked while it's empty.
 
 ## Liked songs
 
 Like a track with the heart in the player bar, on the now playing page, in the [mini player](desktop.md#the-mini-player) or on its row, with Add to liked songs in its menu, or with Ctrl+L (⌘L on macOS) for the track playing. The heart again, or Remove from liked songs, takes it back.
 
 - **One list for both services.** Library › Liked, Liked songs in the sidebar, Home's Liked songs tile and Alt+3 open it.
-- **Signed in, a like reaches the service too:** a Spotify track is saved to your Spotify library, and a YouTube Music track is liked on YouTube Music.
+- **Signed in, a like reaches the service too:** a Spotify track is saved to your Spotify library, a YouTube Music track is liked on YouTube Music, and a track of [your music server](music-server.md) is starred there.
 - **Liking a song you disliked** takes the dislike back.
 - **The list** has Play, Shuffle and Download, a box that searches it and a Sort menu: the list's own order, Title, Artist, Length or Plays. What you search shows how many tracks of the list match.
 - **Plays** puts the songs you played most in MixMusic first, as the [stats](#stats) count them, every play; songs played as often, and those not played, keep the list's order. The list follows the plays as they're counted.
@@ -296,4 +297,4 @@ Apart from downloads, MixMusic keeps the tracks you played, so that they play ag
 - **Folder:** where cached audio lives (`audio` inside MixMusic's cache folder by default), with open, change and, once you moved it, use the default. Moving the cache asks first when tracks are kept.
 - **Merge with downloads:** keeps cached tracks in your downloads folder's `audio` subfolder instead of a folder of its own. The cache follows your downloads folder if it moves, downloading a cached track promotes it in place without downloading or duplicating it, and clearing, trimming or un-merging the cache leaves your downloads untouched.
 
-The cache keeps how loud YouTube measured each track too, for [Even loudness](playing-music.md#even-loudness-volume-levelling-and-the-volume) offline. Live streams aren't kept in it, and a track's 5.1 surround mix is kept beside its stereo audio. [The audio engine](audio-engine.md#the-offline-cache) tells how it fills and empties.
+The cache keeps the tracks of [your music server](music-server.md#playing) too, at the quality they played at, and how loud YouTube measured each track, for [Even loudness](playing-music.md#even-loudness-volume-levelling-and-the-volume) offline. Live streams aren't kept in it, and a track's 5.1 surround mix is kept beside its stereo audio. [The audio engine](audio-engine.md#the-offline-cache) tells how it fills and empties.

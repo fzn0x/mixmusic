@@ -53,6 +53,8 @@ type AccountsStatus struct {
 	ListenBrainz ListenBrainzAccount `json:"listenbrainz"`
 	// Librefm is the connection to Libre.fm, or to another GNU FM server.
 	Librefm LibrefmAccount `json:"librefm"`
+	// Server is the sign-in to the user's own music server.
+	Server ServerAccount `json:"server"`
 }
 
 // Accounts signs the user in and out of their music services.
@@ -103,6 +105,7 @@ func (a *App) knownAccountsStatus() AccountsStatus {
 	status.Spotify.Profile = spotifyMe
 	status.ListenBrainz = a.listenbrainzAccount()
 	status.Librefm = a.librefmAccount()
+	status.Server = a.serverAccount()
 	read := false
 	if status.Spotify.SignedIn && spotifyMe == nil {
 		status.Spotify.Error, status.Spotify.Fault = errorString(errs.spotify), errs.spotify
@@ -160,7 +163,7 @@ func (a *App) accountsStatus(ctx context.Context) AccountsStatus {
 		}
 	}
 	return AccountsStatus{Spotify: sp, YouTube: a.youtubeAccount(ctx), Lastfm: a.lastfmAccount(), ListenBrainz: a.listenbrainzAccount(),
-		Librefm: a.librefmAccount()}
+		Librefm: a.librefmAccount(), Server: a.serverAccount()}
 }
 
 // spotifyProfile returns the signed-in Spotify user, asking Spotify once.

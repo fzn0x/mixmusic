@@ -69,6 +69,9 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 	if track.Source == media.SourceFile {
 		return p.a.prepareFile(track)
 	}
+	if apiSource(track.Source) {
+		return p.a.prepareSourced(ctx, track)
+	}
 	if track.Source == media.SourceSpotify {
 		mode := p.a.settings.Get().SpotifyPlays()
 		if mode == settings.SpotifyPlaybackHere && p.a.spotify.IsWebSession() && !p.a.spotify.Granted("streaming") {
@@ -107,6 +110,9 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 func (p *Player) PrepareStream(ctx context.Context, track media.Track) (PlaybackSource, error) {
 	if track.Source == media.SourceFile {
 		return p.a.prepareFile(track)
+	}
+	if apiSource(track.Source) {
+		return p.a.prepareSourced(ctx, track)
 	}
 	if track.Source == media.SourceSpotify && track.IsEpisode() {
 		return PlaybackSource{}, errSpotifyEpisode

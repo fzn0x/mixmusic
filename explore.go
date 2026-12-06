@@ -160,7 +160,7 @@ func (s *shell) keepYouTubePlaylists() {
 // YouTube Music playlist of the user's.
 func (s *shell) addToMenus(m *ui.Menu, tracks []media.Track) {
 	m.Submenu(locales.ExploreAddToMix(), func(m *ui.Menu) { s.mixItems(m, tracks) })
-	if !s.accounts().YouTube.SignedIn || len(tracks) != 1 || tracks[0].Source == media.SourceFile {
+	if !s.accounts().YouTube.SignedIn || len(tracks) != 1 || media.Owned(tracks[0].Source) {
 		return
 	}
 	t := tracks[0]

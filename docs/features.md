@@ -192,6 +192,16 @@ Music files from your own folders, played like any other track.
 - **[Play or link a copy](local-music.md#copies-of-one-song).** Plays a chosen copy, shows copies side by side, and links or unlinks copies by hand. *A track's menu* · since 0.5.11
 - **[Files that are gone](local-music.md#when-a-file-is-gone).** A song whose file moved or went shows greyed as File not found and is passed over, and plays again when the file returns. *Built in* · since 0.5.10
 
+## Your music server
+
+The music of your own Navidrome, other Subsonic server or Jellyfin, beside the services.
+
+- **[Sign in to your server](music-server.md#sign-in).** Signs in to Navidrome or another Subsonic server, with a password or an API key, or to Jellyfin, at its address on your network or over https, with Test to check it first. *Settings › Accounts › Music server* · since 0.5.14
+- **[Your server's library](music-server.md#your-servers-library).** Shows its playlists, albums, artists, shelves and the songs you starred, with Shuffle all. *Library › Music server* · since 0.5.14
+- **[Search your server](music-server.md#search).** The search finds your server's songs, albums and artists in a section of their own. *Search* · since 0.5.14
+- **[Play from your server](music-server.md#playing).** Plays its tracks in MixMusic's engine, the files as the server keeps them or a smaller transcode, and keeps them in the offline cache. *Settings › Accounts › Music server* · since 0.5.14
+- **[Likes and plays reach your server](music-server.md#plays).** A like stars the song on your server, and what you play counts there. *Built in* · since 0.5.14
+
 ## Accounts and services
 
 Signing in to YouTube Music, scrobbling and Discord.

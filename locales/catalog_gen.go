@@ -20382,6 +20382,22 @@ func (msgs Messages) LibraryNoSpotifyLiked() string {
 	return Catalog.Format(msgs.locale, "libraryNoSpotifyLiked", nil)
 }
 
+// LibraryNoStarred says "No songs starred on {name} yet. A like in MixMusic stars a song there."
+// in the language the app shows.
+//
+// In Library › Music server, under Starred on {name}, while the user
+// starred no songs. {name} is the server's name, as Navidrome or Jellyfin.
+func LibraryNoStarred(name string) string { return In(i18n.Locale()).LibraryNoStarred(name) }
+
+// LibraryNoStarred says "No songs starred on {name} yet. A like in MixMusic stars a song there."
+// in the language of msgs.
+//
+// In Library › Music server, under Starred on {name}, while the user
+// starred no songs. {name} is the server's name, as Navidrome or Jellyfin.
+func (msgs Messages) LibraryNoStarred(name string) string {
+	return Catalog.Format(msgs.locale, "libraryNoStarred", map[string]any{"name": name})
+}
+
 // LibraryNothingLiked says "Nothing liked yet"
 // in the language the app shows.
 //
@@ -20670,6 +20686,38 @@ func LibrarySavedNotice(what string) string { return In(i18n.Locale()).LibrarySa
 // Notice once a playlist or album is saved to the library.
 func (msgs Messages) LibrarySavedNotice(what string) string {
 	return Catalog.Format(msgs.locale, "librarySavedNotice", map[string]any{"what": what})
+}
+
+// LibraryServerRandom says "Albums at random"
+// in the language the app shows.
+//
+// In Library › Music server, the title of a shelf of albums the server
+// picked at random.
+func LibraryServerRandom() string { return In(i18n.Locale()).LibraryServerRandom() }
+
+// LibraryServerRandom says "Albums at random"
+// in the language of msgs.
+//
+// In Library › Music server, the title of a shelf of albums the server
+// picked at random.
+func (msgs Messages) LibraryServerRandom() string {
+	return Catalog.Format(msgs.locale, "libraryServerRandom", nil)
+}
+
+// LibraryServerShuffleAll says "shuffle all"
+// in the language the app shows.
+//
+// In Library › Music server, the button that plays songs of the whole
+// server at random. Lowercase.
+func LibraryServerShuffleAll() string { return In(i18n.Locale()).LibraryServerShuffleAll() }
+
+// LibraryServerShuffleAll says "shuffle all"
+// in the language of msgs.
+//
+// In Library › Music server, the button that plays songs of the whole
+// server at random. Lowercase.
+func (msgs Messages) LibraryServerShuffleAll() string {
+	return Catalog.Format(msgs.locale, "libraryServerShuffleAll", nil)
 }
 
 // LibraryShowAgain says "show again"
@@ -20970,6 +21018,24 @@ func LibrarySortZToA() string { return In(i18n.Locale()).LibrarySortZToA() }
 // shows the other way, A to Z, when clicked.
 func (msgs Messages) LibrarySortZToA() string {
 	return Catalog.Format(msgs.locale, "librarySortZToA", nil)
+}
+
+// LibraryStarredOn says "Starred on {name}"
+// in the language the app shows.
+//
+// In Library › Music server, the heading of the songs the user starred on
+// their server, here or in another app. {name} is the server's name, as
+// Navidrome or Jellyfin.
+func LibraryStarredOn(name string) string { return In(i18n.Locale()).LibraryStarredOn(name) }
+
+// LibraryStarredOn says "Starred on {name}"
+// in the language of msgs.
+//
+// In Library › Music server, the heading of the songs the user starred on
+// their server, here or in another app. {name} is the server's name, as
+// Navidrome or Jellyfin.
+func (msgs Messages) LibraryStarredOn(name string) string {
+	return Catalog.Format(msgs.locale, "libraryStarredOn", map[string]any{"name": name})
 }
 
 // LibraryStartRadio says "Start radio"
@@ -28154,6 +28220,26 @@ func MovingCoversShow() string { return In(i18n.Locale()).MovingCoversShow() }
 // in the language of msgs.
 func (msgs Messages) MovingCoversShow() string {
 	return Catalog.Format(msgs.locale, "movingCoversShow", nil)
+}
+
+// MusicServer says "Music server"
+// in the language the app shows.
+//
+// The name of the user's own music server, Navidrome, another Subsonic
+// server or Jellyfin, as a source: the group's title in Settings ›
+// Accounts, the Library's pivot, the section of search, and Track info's
+// source.
+func MusicServer() string { return In(i18n.Locale()).MusicServer() }
+
+// MusicServer says "Music server"
+// in the language of msgs.
+//
+// The name of the user's own music server, Navidrome, another Subsonic
+// server or Jellyfin, as a source: the group's title in Settings ›
+// Accounts, the Library's pivot, the section of search, and Track info's
+// source.
+func (msgs Messages) MusicServer() string {
+	return Catalog.Format(msgs.locale, "musicServer", nil)
 }
 
 // NativeCrashMessage says "It kept a report of what happened, {report}, in its logs folder. Reporting it on GitHub, with that file attached, hel…"
@@ -38716,6 +38802,438 @@ func (msgs Messages) SeekPartTip(kind string, from string, to string) string {
 	return Catalog.Format(msgs.locale, "seekPartTip", map[string]any{"kind": kind, "from": from, "to": to})
 }
 
+// ServerErrorAddress says "this isn't the address of a server: write it as https://music.example.com, or as http://192.168.1.10:4533 on your own…"
+// in the language the app shows.
+//
+// Why testing or signing in to a music server failed, as a toast: the
+// address isn't one. Keep the two addresses as they are.
+func ServerErrorAddress() string { return In(i18n.Locale()).ServerErrorAddress() }
+
+// ServerErrorAddress says "this isn't the address of a server: write it as https://music.example.com, or as http://192.168.1.10:4533 on your own…"
+// in the language of msgs.
+//
+// Why testing or signing in to a music server failed, as a toast: the
+// address isn't one. Keep the two addresses as they are.
+func (msgs Messages) ServerErrorAddress() string {
+	return Catalog.Format(msgs.locale, "serverErrorAddress", nil)
+}
+
+// ServerErrorNoAnswer says "{host} doesn't answer: check its address, and that the server runs"
+// in the language the app shows.
+//
+// Why testing or signing in to a music server failed, as a toast. {host} is
+// the server's address, as music.example.com.
+func ServerErrorNoAnswer(host string) string { return In(i18n.Locale()).ServerErrorNoAnswer(host) }
+
+// ServerErrorNoAnswer says "{host} doesn't answer: check its address, and that the server runs"
+// in the language of msgs.
+//
+// Why testing or signing in to a music server failed, as a toast. {host} is
+// the server's address, as music.example.com.
+func (msgs Messages) ServerErrorNoAnswer(host string) string {
+	return Catalog.Format(msgs.locale, "serverErrorNoAnswer", map[string]any{"host": host})
+}
+
+// ServerErrorNoKeys says "this server takes no API keys: type your user name and your password"
+// in the language the app shows.
+//
+// Why testing or signing in to a Subsonic server with an API key failed, as
+// a toast.
+func ServerErrorNoKeys() string { return In(i18n.Locale()).ServerErrorNoKeys() }
+
+// ServerErrorNoKeys says "this server takes no API keys: type your user name and your password"
+// in the language of msgs.
+//
+// Why testing or signing in to a Subsonic server with an API key failed, as
+// a toast.
+func (msgs Messages) ServerErrorNoKeys() string {
+	return Catalog.Format(msgs.locale, "serverErrorNoKeys", nil)
+}
+
+// ServerErrorNotServer says "{host} isn't a Subsonic or Jellyfin server"
+// in the language the app shows.
+//
+// Why testing or signing in to a music server failed, as a toast: the
+// address answers, but not as a music server. {host} is its address, as
+// music.example.com.
+func ServerErrorNotServer(host string) string { return In(i18n.Locale()).ServerErrorNotServer(host) }
+
+// ServerErrorNotServer says "{host} isn't a Subsonic or Jellyfin server"
+// in the language of msgs.
+//
+// Why testing or signing in to a music server failed, as a toast: the
+// address answers, but not as a music server. {host} is its address, as
+// music.example.com.
+func (msgs Messages) ServerErrorNotServer(host string) string {
+	return Catalog.Format(msgs.locale, "serverErrorNotServer", map[string]any{"host": host})
+}
+
+// ServerErrorPassword says "{name} refused the user name or the password"
+// in the language the app shows.
+//
+// Why testing or signing in to a music server failed, as a toast. {name} is
+// the server's name, as Navidrome or Jellyfin.
+func ServerErrorPassword(name string) string { return In(i18n.Locale()).ServerErrorPassword(name) }
+
+// ServerErrorPassword says "{name} refused the user name or the password"
+// in the language of msgs.
+//
+// Why testing or signing in to a music server failed, as a toast. {name} is
+// the server's name, as Navidrome or Jellyfin.
+func (msgs Messages) ServerErrorPassword(name string) string {
+	return Catalog.Format(msgs.locale, "serverErrorPassword", map[string]any{"name": name})
+}
+
+// ServerErrorPlain says "plain http is for a server on your local network alone, as your password would travel unencrypted: use the server's h…"
+// in the language the app shows.
+//
+// Why testing or signing in to a music server failed, as a toast: an
+// address of plain http outside the local network.
+func ServerErrorPlain() string { return In(i18n.Locale()).ServerErrorPlain() }
+
+// ServerErrorPlain says "plain http is for a server on your local network alone, as your password would travel unencrypted: use the server's h…"
+// in the language of msgs.
+//
+// Why testing or signing in to a music server failed, as a toast: an
+// address of plain http outside the local network.
+func (msgs Messages) ServerErrorPlain() string {
+	return Catalog.Format(msgs.locale, "serverErrorPlain", nil)
+}
+
+// ServerErrorRefused says "{name} refused it: {why}"
+// in the language the app shows.
+//
+// Why a call of the user's music server failed, as a toast. {name} is the
+// server's name, as Navidrome; {why} is the server's own words, in English.
+func ServerErrorRefused(name string, why string) string {
+	return In(i18n.Locale()).ServerErrorRefused(name, why)
+}
+
+// ServerErrorRefused says "{name} refused it: {why}"
+// in the language of msgs.
+//
+// Why a call of the user's music server failed, as a toast. {name} is the
+// server's name, as Navidrome; {why} is the server's own words, in English.
+func (msgs Messages) ServerErrorRefused(name string, why string) string {
+	return Catalog.Format(msgs.locale, "serverErrorRefused", map[string]any{"name": name, "why": why})
+}
+
+// ServerErrorUser says "type your user name: Jellyfin signs in with it"
+// in the language the app shows.
+//
+// Why signing in to a Jellyfin server failed, as a toast: the user name is
+// empty.
+func ServerErrorUser() string { return In(i18n.Locale()).ServerErrorUser() }
+
+// ServerErrorUser says "type your user name: Jellyfin signs in with it"
+// in the language of msgs.
+//
+// Why signing in to a Jellyfin server failed, as a toast: the user name is
+// empty.
+func (msgs Messages) ServerErrorUser() string {
+	return Catalog.Format(msgs.locale, "serverErrorUser", nil)
+}
+
+// ServerSettingsAbout says "Play the music of your own server: Navidrome or another Subsonic server, or Jellyfin. MixMusic talks to its address a…"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, above the sign-in form.
+func ServerSettingsAbout() string { return In(i18n.Locale()).ServerSettingsAbout() }
+
+// ServerSettingsAbout says "Play the music of your own server: Navidrome or another Subsonic server, or Jellyfin. MixMusic talks to its address a…"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, above the sign-in form.
+func (msgs Messages) ServerSettingsAbout() string {
+	return Catalog.Format(msgs.locale, "serverSettingsAbout", nil)
+}
+
+// ServerSettingsAddressHint says "On your own network, as http://192.168.1.10:4533, or anywhere over https, as https://music.example.com."
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, under the title Address: what to
+// write in the box. Keep the two addresses as they are.
+func ServerSettingsAddressHint() string { return In(i18n.Locale()).ServerSettingsAddressHint() }
+
+// ServerSettingsAddressHint says "On your own network, as http://192.168.1.10:4533, or anywhere over https, as https://music.example.com."
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, under the title Address: what to
+// write in the box. Keep the two addresses as they are.
+func (msgs Messages) ServerSettingsAddressHint() string {
+	return Catalog.Format(msgs.locale, "serverSettingsAddressHint", nil)
+}
+
+// ServerSettingsAnswers says "{name} {version} answers, and takes your sign-in"
+// in the language the app shows.
+//
+// A toast once Test in Settings › Accounts › Music server found the
+// server and the sign-in works. {name} is the server's name, as Navidrome
+// or Jellyfin, and {version} its version.
+func ServerSettingsAnswers(name string, version string) string {
+	return In(i18n.Locale()).ServerSettingsAnswers(name, version)
+}
+
+// ServerSettingsAnswers says "{name} {version} answers, and takes your sign-in"
+// in the language of msgs.
+//
+// A toast once Test in Settings › Accounts › Music server found the
+// server and the sign-in works. {name} is the server's name, as Navidrome
+// or Jellyfin, and {version} its version.
+func (msgs Messages) ServerSettingsAnswers(name string, version string) string {
+	return Catalog.Format(msgs.locale, "serverSettingsAnswers", map[string]any{"name": name, "version": version})
+}
+
+// ServerSettingsAt says "{name} at {host}"
+// in the language the app shows.
+//
+// The server the user signed in to, as Settings › Accounts › Music
+// server and Track info's source tell it. {name} is the server's name, as
+// Navidrome or Jellyfin; {host} its address, as music.example.com.
+func ServerSettingsAt(name string, host string) string {
+	return In(i18n.Locale()).ServerSettingsAt(name, host)
+}
+
+// ServerSettingsAt says "{name} at {host}"
+// in the language of msgs.
+//
+// The server the user signed in to, as Settings › Accounts › Music
+// server and Track info's source tell it. {name} is the server's name, as
+// Navidrome or Jellyfin; {host} its address, as music.example.com.
+func (msgs Messages) ServerSettingsAt(name string, host string) string {
+	return Catalog.Format(msgs.locale, "serverSettingsAt", map[string]any{"name": name, "host": host})
+}
+
+// ServerSettingsOriginal says "Original"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server › Server quality: the choice
+// that streams each file as the server keeps it, beside 320, 192 and 128
+// kbit/s.
+func ServerSettingsOriginal() string { return In(i18n.Locale()).ServerSettingsOriginal() }
+
+// ServerSettingsOriginal says "Original"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server › Server quality: the choice
+// that streams each file as the server keeps it, beside 320, 192 and 128
+// kbit/s.
+func (msgs Messages) ServerSettingsOriginal() string {
+	return Catalog.Format(msgs.locale, "serverSettingsOriginal", nil)
+}
+
+// ServerSettingsPassword says "Password or API key"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, the title and the label of the
+// box for the password, or an API key in its place.
+func ServerSettingsPassword() string { return In(i18n.Locale()).ServerSettingsPassword() }
+
+// ServerSettingsPassword says "Password or API key"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, the title and the label of the
+// box for the password, or an API key in its place.
+func (msgs Messages) ServerSettingsPassword() string {
+	return Catalog.Format(msgs.locale, "serverSettingsPassword", nil)
+}
+
+// ServerSettingsPlain says "Plain http works only on your local network, and your password travels to the server unencrypted: anyone on the netwo…"
+// in the language the app shows.
+//
+// A warning in Settings › Accounts › Music server, for an address of
+// plain http.
+func ServerSettingsPlain() string { return In(i18n.Locale()).ServerSettingsPlain() }
+
+// ServerSettingsPlain says "Plain http works only on your local network, and your password travels to the server unencrypted: anyone on the netwo…"
+// in the language of msgs.
+//
+// A warning in Settings › Accounts › Music server, for an address of
+// plain http.
+func (msgs Messages) ServerSettingsPlain() string {
+	return Catalog.Format(msgs.locale, "serverSettingsPlain", nil)
+}
+
+// ServerSettingsQuality says "Server quality"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, the title of the choice of the
+// quality its tracks stream at.
+func ServerSettingsQuality() string { return In(i18n.Locale()).ServerSettingsQuality() }
+
+// ServerSettingsQuality says "Server quality"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, the title of the choice of the
+// quality its tracks stream at.
+func (msgs Messages) ServerSettingsQuality() string {
+	return Catalog.Format(msgs.locale, "serverSettingsQuality", nil)
+}
+
+// ServerSettingsQualityHint says "Original streams each file as your server keeps it; a lower quality asks the server for a smaller transcode."
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, under Server quality.
+func ServerSettingsQualityHint() string { return In(i18n.Locale()).ServerSettingsQualityHint() }
+
+// ServerSettingsQualityHint says "Original streams each file as your server keeps it; a lower quality asks the server for a smaller transcode."
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, under Server quality.
+func (msgs Messages) ServerSettingsQualityHint() string {
+	return Catalog.Format(msgs.locale, "serverSettingsQualityHint", nil)
+}
+
+// ServerSettingsSignIn says "sign in"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, the button that signs in.
+// Lowercase.
+func ServerSettingsSignIn() string { return In(i18n.Locale()).ServerSettingsSignIn() }
+
+// ServerSettingsSignIn says "sign in"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, the button that signs in.
+// Lowercase.
+func (msgs Messages) ServerSettingsSignIn() string {
+	return Catalog.Format(msgs.locale, "serverSettingsSignIn", nil)
+}
+
+// ServerSettingsSignedIn says "Signed in to {name}"
+// in the language the app shows.
+//
+// A toast once the user signed in to their music server. {name} is the
+// server's name, as Navidrome or Jellyfin.
+func ServerSettingsSignedIn(name string) string {
+	return In(i18n.Locale()).ServerSettingsSignedIn(name)
+}
+
+// ServerSettingsSignedIn says "Signed in to {name}"
+// in the language of msgs.
+//
+// A toast once the user signed in to their music server. {name} is the
+// server's name, as Navidrome or Jellyfin.
+func (msgs Messages) ServerSettingsSignedIn(name string) string {
+	return Catalog.Format(msgs.locale, "serverSettingsSignedIn", map[string]any{"name": name})
+}
+
+// ServerSettingsSigningIn says "signing in…"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, the sign in button while it signs
+// in. Lowercase.
+func ServerSettingsSigningIn() string { return In(i18n.Locale()).ServerSettingsSigningIn() }
+
+// ServerSettingsSigningIn says "signing in…"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, the sign in button while it signs
+// in. Lowercase.
+func (msgs Messages) ServerSettingsSigningIn() string {
+	return Catalog.Format(msgs.locale, "serverSettingsSigningIn", nil)
+}
+
+// ServerSettingsTest says "test"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, the button that checks the
+// address and the sign-in without signing in. Lowercase.
+func ServerSettingsTest() string { return In(i18n.Locale()).ServerSettingsTest() }
+
+// ServerSettingsTest says "test"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, the button that checks the
+// address and the sign-in without signing in. Lowercase.
+func (msgs Messages) ServerSettingsTest() string {
+	return Catalog.Format(msgs.locale, "serverSettingsTest", nil)
+}
+
+// ServerSettingsTesting says "testing…"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, the Test button while it checks.
+// Lowercase.
+func ServerSettingsTesting() string { return In(i18n.Locale()).ServerSettingsTesting() }
+
+// ServerSettingsTesting says "testing…"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, the Test button while it checks.
+// Lowercase.
+func (msgs Messages) ServerSettingsTesting() string {
+	return Catalog.Format(msgs.locale, "serverSettingsTesting", nil)
+}
+
+// ServerSettingsUser says "User name"
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, the title of the box for the
+// user's name on the server.
+func ServerSettingsUser() string { return In(i18n.Locale()).ServerSettingsUser() }
+
+// ServerSettingsUser says "User name"
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, the title of the box for the
+// user's name on the server.
+func (msgs Messages) ServerSettingsUser() string {
+	return Catalog.Format(msgs.locale, "serverSettingsUser", nil)
+}
+
+// ServerSettingsUserHint says "Leave it empty to sign in to a Subsonic server with an API key."
+// in the language the app shows.
+//
+// Settings › Accounts › Music server, under User name. An API key is a
+// long password the server makes, which Navidrome and other OpenSubsonic
+// servers offer.
+func ServerSettingsUserHint() string { return In(i18n.Locale()).ServerSettingsUserHint() }
+
+// ServerSettingsUserHint says "Leave it empty to sign in to a Subsonic server with an API key."
+// in the language of msgs.
+//
+// Settings › Accounts › Music server, under User name. An API key is a
+// long password the server makes, which Navidrome and other OpenSubsonic
+// servers offer.
+func (msgs Messages) ServerSettingsUserHint() string {
+	return Catalog.Format(msgs.locale, "serverSettingsUserHint", nil)
+}
+
+// ServerSignedOut says "Sign in to your music server again to play its tracks"
+// in the language the app shows.
+//
+// A notice as the queue passes over the tracks of a music server the user
+// signed out of.
+func ServerSignedOut() string { return In(i18n.Locale()).ServerSignedOut() }
+
+// ServerSignedOut says "Sign in to your music server again to play its tracks"
+// in the language of msgs.
+//
+// A notice as the queue passes over the tracks of a music server the user
+// signed out of.
+func (msgs Messages) ServerSignedOut() string {
+	return Catalog.Format(msgs.locale, "serverSignedOut", nil)
+}
+
+// ServerUnreachable says "Can't reach your music server"
+// in the language the app shows.
+//
+// A notice as the queue passes over the tracks of the user's music server,
+// which doesn't answer, and the Library's Music server pivot when it can't
+// load.
+func ServerUnreachable() string { return In(i18n.Locale()).ServerUnreachable() }
+
+// ServerUnreachable says "Can't reach your music server"
+// in the language of msgs.
+//
+// A notice as the queue passes over the tracks of the user's music server,
+// which doesn't answer, and the Library's Music server pivot when it can't
+// load.
+func (msgs Messages) ServerUnreachable() string {
+	return Catalog.Format(msgs.locale, "serverUnreachable", nil)
+}
+
 // ServicesSpotifyDesc says "Shows Spotify on Home, in search and in your library, and its sign-in. Off, MixMusic asks Spotify nothing and sets up…"
 // in the language the app shows.
 //
@@ -43188,6 +43706,42 @@ func TrackInfoSampleRate() string { return In(i18n.Locale()).TrackInfoSampleRate
 // in the language of msgs.
 func (msgs Messages) TrackInfoSampleRate() string {
 	return Catalog.Format(msgs.locale, "trackInfoSampleRate", nil)
+}
+
+// TrackInfoServerOriginal says "The file as {name} keeps it"
+// in the language the app shows.
+//
+// Track info of a track of the user's music server, beside Quality: what
+// streams. {name} is the server's name, as Navidrome or Jellyfin.
+func TrackInfoServerOriginal(name string) string {
+	return In(i18n.Locale()).TrackInfoServerOriginal(name)
+}
+
+// TrackInfoServerOriginal says "The file as {name} keeps it"
+// in the language of msgs.
+//
+// Track info of a track of the user's music server, beside Quality: what
+// streams. {name} is the server's name, as Navidrome or Jellyfin.
+func (msgs Messages) TrackInfoServerOriginal(name string) string {
+	return Catalog.Format(msgs.locale, "trackInfoServerOriginal", map[string]any{"name": name})
+}
+
+// TrackInfoServerTranscode says "A transcode of at most {kbps, number, ::group-off} kbit/s"
+// in the language the app shows.
+//
+// Track info of a track of the user's music server, beside Quality: what
+// streams, as Server quality asks.
+func TrackInfoServerTranscode(kbps int) string {
+	return In(i18n.Locale()).TrackInfoServerTranscode(kbps)
+}
+
+// TrackInfoServerTranscode says "A transcode of at most {kbps, number, ::group-off} kbit/s"
+// in the language of msgs.
+//
+// Track info of a track of the user's music server, beside Quality: what
+// streams, as Server quality asks.
+func (msgs Messages) TrackInfoServerTranscode(kbps int) string {
+	return Catalog.Format(msgs.locale, "trackInfoServerTranscode", map[string]any{"kbps": kbps})
 }
 
 // TrackInfoShowInExplorer says "Show in Explorer"

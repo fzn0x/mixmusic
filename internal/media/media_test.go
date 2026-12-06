@@ -6,7 +6,7 @@ import (
 )
 
 func TestIDRoundTrip(t *testing.T) {
-	for _, source := range []Source{SourceYouTube, SourceSpotify, SourceLocal} {
+	for _, source := range []Source{SourceYouTube, SourceSpotify, SourceLocal, SourceServer} {
 		id := ID(source, "abc:def")
 		got, native, err := ParseID(id)
 		if err != nil {
@@ -22,6 +22,16 @@ func TestParseIDRejectsUnknown(t *testing.T) {
 	for _, id := range []string{"", "yt:", "zz:abc", "abc"} {
 		if _, _, err := ParseID(id); !errors.Is(err, ErrBadID) {
 			t.Errorf("ParseID(%q) error = %v, want ErrBadID", id, err)
+		}
+	}
+}
+
+// TestOwned tells the user's own music, on their computer or their server,
+// from the services' catalogs.
+func TestOwned(t *testing.T) {
+	for source, want := range map[Source]bool{SourceFile: true, SourceServer: true, SourceYouTube: false, SourceSpotify: false, SourceLocal: false} {
+		if got := Owned(source); got != want {
+			t.Errorf("Owned(%q) = %v, want %v", source, got, want)
 		}
 	}
 }

@@ -64,6 +64,8 @@ type TrackInfo struct {
 	// Stream is YouTube's stream of its audio, when it plays from none of
 	// those and MixMusic holds the one it found last.
 	Stream *TrackStream
+	// Server is the user's music server, of a track of theirs there.
+	Server *TrackServer
 	// Surround is set when it plays YouTube's 5.1 surround audio, as the
 	// settings ask.
 	Surround bool
@@ -160,6 +162,9 @@ func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Sourc
 		info.File = readTrackFile(FileMusic, path, true)
 		info.engine(a, now)
 		return info, ctx.Err()
+	}
+	if apiSource(t.Source) {
+		return a.sourcedTrackInfo(t, now, info), ctx.Err()
 	}
 	if plays, ok := spotifyPlayer(t, st, now); ok {
 		info.Plays = plays

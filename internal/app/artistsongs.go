@@ -28,5 +28,8 @@ func (c *Catalog) ArtistSongs(ctx context.Context, id string, each func([]media.
 	case media.SourceYouTube:
 		return c.YouTubeArtistSongs(ctx, id, each)
 	}
+	if apiSource(source) {
+		return c.sourceArtistSongs(ctx, source, native, each)
+	}
 	return nil, ErrNoArtistSongs
 }

@@ -24,9 +24,10 @@ const threshold = 0.6
 // ErrNoMatch is returned when YouTube Music has no recording close enough.
 var ErrNoMatch = errors.New("no matching recording found on YouTube Music")
 
-// ErrLocal is returned for a track on the user's computer, which is never
-// looked for on YouTube Music: MixMusic plays it from its file.
-var ErrLocal = errors.New("a track on this computer isn't looked for on YouTube Music")
+// ErrLocal is returned for a track of the user's own, on their computer or
+// their music server, which is never looked for on YouTube Music: MixMusic
+// plays it from its file, or from the server.
+var ErrLocal = errors.New("a track of your own isn't looked for on YouTube Music")
 
 // Searcher searches YouTube Music.
 type Searcher interface {
@@ -50,10 +51,10 @@ func New(yt Searcher, known *store.File[map[string]media.Track]) *Matcher {
 
 // Match returns the YouTube Music track of the same recording as t.
 func (m *Matcher) Match(ctx context.Context, t media.Track) (media.Track, error) {
-	switch t.Source {
-	case media.SourceYouTube:
+	switch {
+	case t.Source == media.SourceYouTube:
 		return t, nil
-	case media.SourceFile:
+	case media.Owned(t.Source):
 		return media.Track{}, ErrLocal
 	}
 	if found, ok := m.known(t.ID); ok {
@@ -116,10 +117,10 @@ func (m *Matcher) Forget(trackID string) error {
 // t itself for a YouTube Music track, the match found before for others,
 // if any.
 func (m *Matcher) Matched(t media.Track) (media.Track, bool) {
-	switch t.Source {
-	case media.SourceYouTube:
+	switch {
+	case t.Source == media.SourceYouTube:
 		return t, true
-	case media.SourceFile:
+	case media.Owned(t.Source):
 		return media.Track{}, false
 	}
 	return m.known(t.ID)

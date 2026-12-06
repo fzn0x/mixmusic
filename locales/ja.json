@@ -838,6 +838,7 @@
   "downloadAddedAbout": "ダウンロードしたプレイリスト、アルバム、ミックス、高評価の曲に曲が追加されると、そのページを開いたときに自動でダウンロードされます。100曲を超える場合や1 GBを超える場合は、確認してからダウンロードします。オフにすると、ページにダウンロードのボタンが表示されます。",
   "downloadAddedRowTitle": "後から追加された曲をダウンロード",
   "downloadQualityAbout": "新しいダウンロードを取得する音質です。各ダウンロードは追加したときの音質のまま残ります。「アカウントで音声を再生」がオンのとき、「最高」はYouTube Music Premiumの音声を取得します。",
+  "downloadQualityAboutPhone": "新しいダウンロードを取得する音質です。各ダウンロードは追加したときの音質のまま残ります。",
   "downloadQualityFollow": "再生と同じ",
   "downloadQualityTitle": "ダウンロードの音質",
   "downloadSettingsChange": "変更",

@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Ko seznam predvajanja, album, miks ali všečkane pesmi, ki ste jih prenesli, dobijo nove pesmi, se te prenesejo tudi, ko odprete njegovo stran. Več kot sto naenkrat ali gigabajt čaka na vašo zahtevo. Če je izklopljeno, jih ponudi njegova stran.",
   "downloadAddedRowTitle": "Prenesi pozneje dodane pesmi",
   "downloadQualityAbout": "Kakovost, v kateri se prenesejo novi prenosi. Vsak ohrani kakovost, s katero je bil dodan. Pri »najboljša« se uporabi zvok YouTube Music Premium, dokler je vklopljeno »Predvajaj zvok kot vaš račun«.",
+  "downloadQualityAboutPhone": "Kakovost, v kateri se prenesejo novi prenosi. Vsak ohrani kakovost, s katero je bil dodan.",
   "downloadQualityFollow": "kot predvajanje",
   "downloadQualityTitle": "Kakovost prenosov",
   "downloadSettingsChange": "spremeni",

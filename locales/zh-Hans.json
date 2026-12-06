@@ -840,6 +840,7 @@
   "downloadAddedAbout": "当你下载过的歌单、专辑、混合歌单或喜欢的歌曲新增歌曲时，你打开其页面时这些歌曲也会随之下载。一次超过一百首或超过 1 GB 的，会等你确认后再下载。关闭时，其页面会提供这些歌曲供你下载。",
   "downloadAddedRowTitle": "下载之后添加的歌曲",
   "downloadQualityAbout": "新下载内容采用的音质。每个下载都会保留添加时的音质。开启“以你的账户播放音频”时，“最佳”会获取 YouTube Music Premium 的音频。",
+  "downloadQualityAboutPhone": "新下载内容采用的音质。每个下载都会保留添加时的音质。",
   "downloadQualityFollow": "跟随播放",
   "downloadQualityTitle": "下载音质",
   "downloadSettingsChange": "更改",

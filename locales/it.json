@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Quando una playlist, un album, un mix o i brani che ti piacciono che hai scaricato ricevono nuovi brani, anche questi vengono scaricati quando ne apri la pagina. Oltre cento brani insieme, o un gigabyte, aspettano una tua richiesta. Se è disattivato, la sua pagina li propone.",
   "downloadAddedRowTitle": "Scarica i brani aggiunti in seguito",
   "downloadQualityAbout": "La qualità in cui vengono scaricati i nuovi download. Ognuno mantiene la qualità con cui è stato aggiunto. Massima usa l’audio di YouTube Music Premium mentre Riproduci l’audio come il tuo account è attivo.",
+  "downloadQualityAboutPhone": "La qualità in cui vengono scaricati i nuovi download. Ognuno mantiene la qualità con cui è stato aggiunto.",
   "downloadQualityFollow": "come la riproduzione",
   "downloadQualityTitle": "Qualità dei download",
   "downloadSettingsChange": "cambia",

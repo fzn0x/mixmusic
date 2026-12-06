@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Khi một danh sách phát, album, mix hoặc các bài hát đã thích mà bạn đã tải xuống có thêm bài, chúng cũng được tải xuống khi bạn mở trang của nó. Hơn một trăm bài cùng lúc, hoặc một gigabyte, sẽ chờ bạn yêu cầu. Khi tắt: trang của nó sẽ đề nghị tải.",
   "downloadAddedRowTitle": "Tải xuống các bài được thêm sau",
   "downloadQualityAbout": "Chất lượng dùng để tải các bản tải xuống mới. Mỗi bản giữ chất lượng lúc được thêm. “tốt nhất” lấy âm thanh YouTube Music Premium khi “Phát âm thanh bằng tài khoản của bạn” đang bật.",
+  "downloadQualityAboutPhone": "Chất lượng dùng để tải các bản tải xuống mới. Mỗi bản giữ chất lượng lúc được thêm.",
   "downloadQualityFollow": "theo phát nhạc",
   "downloadQualityTitle": "Chất lượng tải xuống",
   "downloadSettingsChange": "thay đổi",

@@ -838,6 +838,7 @@
   "downloadAddedAbout": "När en spellista, ett album, en mix eller de gillade låtarna som du har laddat ner får fler låtar laddas de också ner när du öppnar dess sida. Över hundra på en gång, eller en gigabyte, väntar på att du ber om det. Av: dess sida erbjuder dem.",
   "downloadAddedRowTitle": "Ladda ner låtar som läggs till senare",
   "downloadQualityAbout": "Kvaliteten som nya nedladdningar hämtas i. Varje nedladdning behåller kvaliteten den lades till med. Bäst tar ljudet från YouTube Music Premium medan Spela upp ljud som ditt konto är på.",
+  "downloadQualityAboutPhone": "Kvaliteten som nya nedladdningar hämtas i. Varje nedladdning behåller kvaliteten den lades till med.",
   "downloadQualityFollow": "som uppspelning",
   "downloadQualityTitle": "Nedladdningskvalitet",
   "downloadSettingsChange": "ändra",

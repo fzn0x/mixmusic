@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Quando uma lista de reprodução, um álbum, um mix ou as músicas de que gosta que transferiu ganham músicas, estas também são transferidas ao abrir a respetiva página. Mais de cem de uma vez, ou um gigabyte, esperam que o peça. Desativado: a página oferece-as.",
   "downloadAddedRowTitle": "Transferir músicas adicionadas mais tarde",
   "downloadQualityAbout": "A qualidade em que as novas transferências são obtidas. Cada uma mantém a qualidade com que foi adicionada. Melhor usa o áudio do YouTube Music Premium enquanto Reproduzir áudio como a sua conta estiver ativado.",
+  "downloadQualityAboutPhone": "A qualidade em que as novas transferências são obtidas. Cada uma mantém a qualidade com que foi adicionada.",
   "downloadQualityFollow": "igual à reprodução",
   "downloadQualityTitle": "Qualidade das transferências",
   "downloadSettingsChange": "alterar",

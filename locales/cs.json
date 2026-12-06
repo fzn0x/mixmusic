@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Když do playlistu, alba, mixu nebo oblíbených skladeb, které jste stáhli, přibudou skladby, stáhnou se také při otevření jeho stránky. Více než sto najednou nebo gigabajt počkají, až o ně požádáte. Když je vypnuto, jeho stránka je nabídne.",
   "downloadAddedRowTitle": "Stahovat později přidané skladby",
   "downloadQualityAbout": "Kvalita, ve které se stahují nová stažení. Každé si ponechá kvalitu, se kterou bylo přidáno. Nejlepší bere zvuk z YouTube Music Premium, dokud je zapnuto Přehrávat zvuk jako váš účet.",
+  "downloadQualityAboutPhone": "Kvalita, ve které se stahují nová stažení. Každé si ponechá kvalitu, se kterou bylo přidáno.",
   "downloadQualityFollow": "podle přehrávání",
   "downloadQualityTitle": "Kvalita stahování",
   "downloadSettingsChange": "změnit",

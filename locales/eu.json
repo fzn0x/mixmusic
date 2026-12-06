@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Deskargatu duzun erreprodukzio-zerrenda, album, mix edo gustuko abestiek abesti gehiago jasotzen dituztenean, haiek ere deskargatzen dira bere orria irekitzean. Ehun baino gehiago batera, edo gigabyte bat, zuk eskatu arte itxaroten dute. Desaktibatuta: bere orriak eskaintzen ditu.",
   "downloadAddedRowTitle": "Deskargatu geroago gehitutako abestiak",
   "downloadQualityAbout": "Deskarga berriak zer kalitatetan lortzen diren. Bakoitzak gehitu zenean zuen kalitatea gordetzen du. \"Onena\" aukerak YouTube Music Premium-en audioa hartzen du \"Erreproduzitu audioa zure kontu gisa\" aktibatuta dagoen bitartean.",
+  "downloadQualityAboutPhone": "Deskarga berriak zer kalitatetan lortzen diren. Bakoitzak gehitu zenean zuen kalitatea gordetzen du.",
   "downloadQualityFollow": "erreprodukzioaren berdina",
   "downloadQualityTitle": "Deskargen kalitatea",
   "downloadSettingsChange": "aldatu",

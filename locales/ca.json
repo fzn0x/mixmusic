@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Quan una llista de reproducció, un àlbum, un mix o les cançons que t’agraden que has baixat reben cançons noves, també es baixen quan n’obres la pàgina. Si en són més de cent alhora, o un gigabyte, esperen que ho demanis. Desactivat: la seva pàgina les ofereix.",
   "downloadAddedRowTitle": "Baixa les cançons afegides més tard",
   "downloadQualityAbout": "La qualitat en què s’obtenen les baixades noves. Cadascuna conserva la qualitat amb què es va afegir. «La millor» agafa l’àudio de YouTube Music Premium mentre «Reprodueix l’àudio amb el teu compte» està activat.",
+  "downloadQualityAboutPhone": "La qualitat en què s’obtenen les baixades noves. Cadascuna conserva la qualitat amb què es va afegir.",
   "downloadQualityFollow": "com la reproducció",
   "downloadQualityTitle": "Qualitat de les baixades",
   "downloadSettingsChange": "canvia",

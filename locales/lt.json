@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Kai atsisiųstas grojaraštis, albumas, mišinys ar pamėgtos dainos pasipildo dainomis, jos taip pat atsisiunčiamos, kai atidarote jo puslapį. Daugiau nei šimtas iš karto arba gigabaitas laukia, kol paprašysite. Išjungus, jų pasiūlo puslapis.",
   "downloadAddedRowTitle": "Atsisiųsti vėliau pridėtas dainas",
   "downloadQualityAbout": "Kokybė, kuria gaunami nauji atsisiuntimai. Kiekvienas išlaiko kokybę, su kuria buvo pridėtas. „geriausia“ naudoja YouTube Music Premium garsą, kol įjungta „Groti garsą kaip jūsų paskyra“.",
+  "downloadQualityAboutPhone": "Kokybė, kuria gaunami nauji atsisiuntimai. Kiekvienas išlaiko kokybę, su kuria buvo pridėtas.",
   "downloadQualityFollow": "kaip atkūrimo",
   "downloadQualityTitle": "Atsisiuntimų kokybė",
   "downloadSettingsChange": "keisti",

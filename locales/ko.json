@@ -838,6 +838,7 @@
   "downloadAddedAbout": "다운로드한 재생목록, 앨범, 믹스, 좋아요 표시한 곡에 곡이 추가되면 해당 페이지를 열 때 함께 다운로드합니다. 한 번에 100곡 또는 1GB가 넘으면 요청할 때까지 기다립니다. 끄면 해당 페이지에서 다운로드를 제안합니다.",
   "downloadAddedRowTitle": "나중에 추가된 곡 다운로드",
   "downloadQualityAbout": "새 다운로드를 가져올 음질입니다. 각 다운로드는 추가할 때의 음질을 유지합니다. 내 계정으로 오디오 재생이 켜져 있으면 최고는 YouTube Music Premium의 오디오를 가져옵니다.",
+  "downloadQualityAboutPhone": "새 다운로드를 가져올 음질입니다. 각 다운로드는 추가할 때의 음질을 유지합니다.",
   "downloadQualityFollow": "재생 음질 따르기",
   "downloadQualityTitle": "다운로드 음질",
   "downloadSettingsChange": "변경",

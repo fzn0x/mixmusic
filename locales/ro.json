@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Când un playlist, un album, un mix sau melodiile apreciate pe care le-ai descărcat primesc melodii noi, acestea se descarcă și ele când le deschizi pagina. Peste o sută odată sau un gigabyte, așteaptă să ceri tu. Dezactivat: pagina lor le oferă.",
   "downloadAddedRowTitle": "Descarcă melodiile adăugate ulterior",
   "downloadQualityAbout": "Calitatea în care se descarcă noile descărcări. Fiecare își păstrează calitatea cu care a fost adăugată. Cu „maximă” se ia sunetul YouTube Music Premium cât timp „Redă audio ca în contul tău” este activat.",
+  "downloadQualityAboutPhone": "Calitatea în care se descarcă noile descărcări. Fiecare își păstrează calitatea cu care a fost adăugată.",
   "downloadQualityFollow": "ca redarea",
   "downloadQualityTitle": "Calitatea descărcărilor",
   "downloadSettingsChange": "schimbă",

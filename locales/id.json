@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Saat playlist, album, mix, atau lagu yang disukai yang sudah Anda unduh mendapat lagu baru, lagu itu ikut diunduh saat Anda membuka halamannya. Lebih dari seratus sekaligus, atau satu gigabyte, menunggu permintaan Anda. Jika mati, halamannya menawarkannya.",
   "downloadAddedRowTitle": "Unduh lagu yang ditambahkan kemudian",
   "downloadQualityAbout": "Kualitas yang dipakai untuk mengambil unduhan baru. Tiap unduhan tetap memakai kualitas saat ditambahkan. terbaik memakai audio YouTube Music Premium selama Putar audio sebagai akun Anda aktif.",
+  "downloadQualityAboutPhone": "Kualitas yang dipakai untuk mengambil unduhan baru. Tiap unduhan tetap memakai kualitas saat ditambahkan.",
   "downloadQualityFollow": "ikuti pemutaran",
   "downloadQualityTitle": "Kualitas unduhan",
   "downloadSettingsChange": "ubah",

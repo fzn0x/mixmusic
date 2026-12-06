@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Når en afspilningsliste, et album, et mix eller de likede sange, du har downloadet, får flere sange, downloades de også, når du åbner dens side. Over hundrede ad gangen eller en gigabyte venter på, at du beder om det. Slået fra: dens side tilbyder dem.",
   "downloadAddedRowTitle": "Download sange, der tilføjes senere",
   "downloadQualityAbout": "Den kvalitet, nye downloads hentes i. Hver beholder den kvalitet, den blev tilføjet med. Bedst bruger lyden fra YouTube Music Premium, mens Afspil lyd som din konto er slået til.",
+  "downloadQualityAboutPhone": "Den kvalitet, nye downloads hentes i. Hver beholder den kvalitet, den blev tilføjet med.",
   "downloadQualityFollow": "som afspilning",
   "downloadQualityTitle": "Downloadkvalitet",
   "downloadSettingsChange": "skift",

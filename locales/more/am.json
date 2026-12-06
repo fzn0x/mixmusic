@@ -838,6 +838,7 @@
   "downloadAddedAbout": "ያወረዱት ፕሌይሊስት፣ አልበም፣ ሚክስ ወይም የወደዷቸው ዘፈኖች ዘፈኖች ሲጨመሩበት፣ ገጹን ሲከፍቱ እነሱም ይወርዳሉ። ከመቶ በላይ በአንድ ጊዜ፣ ወይም ጊጋባይት፣ እስኪጠይቁ ይጠብቃሉ። ሲጠፋ፦ ገጹ ያቀርባቸዋል።",
   "downloadAddedRowTitle": "በኋላ የሚታከሉ ዘፈኖችን አውርድ",
   "downloadQualityAbout": "አዲስ ውርዶች የሚመጡበት ጥራት። እያንዳንዱ በታከለበት ጥራት ይቆያል። ድምፅን እንደ መለያዎ አጫውት ሲበራ፣ ምርጥ የYouTube Music Premiumን ድምፅ ይወስዳል።",
+  "downloadQualityAboutPhone": "አዲስ ውርዶች የሚመጡበት ጥራት። እያንዳንዱ በታከለበት ጥራት ይቆያል።",
   "downloadQualityFollow": "መልሶ ማጫወትን ተከተል",
   "downloadQualityTitle": "የውርድ ጥራት",
   "downloadSettingsChange": "ቀይር",

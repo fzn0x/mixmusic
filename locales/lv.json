@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Kad atskaņošanas sarakstam, albumam, miksam vai atzīmētajām dziesmām, ko lejupielādēji, tiek pievienotas dziesmas, tās tiek lejupielādētas arī, kad atver tā lapu. Vairāk nekā simts vienlaikus vai gigabaits gaida, kamēr pieprasi. Izslēgts: to lapa tās piedāvā.",
   "downloadAddedRowTitle": "Lejupielādēt vēlāk pievienotās dziesmas",
   "downloadQualityAbout": "Kvalitāte, kādā ielādē jaunās lejupielādes. Katra saglabā kvalitāti, ar kādu tā tika pievienota. Labākā ņem YouTube Music Premium audio, kamēr ir ieslēgta opcija Atskaņot audio kā tavs konts.",
+  "downloadQualityAboutPhone": "Kvalitāte, kādā ielādē jaunās lejupielādes. Katra saglabā kvalitāti, ar kādu tā tika pievienota.",
   "downloadQualityFollow": "kā atskaņošanai",
   "downloadQualityTitle": "Lejupielāžu kvalitāte",
   "downloadSettingsChange": "mainīt",

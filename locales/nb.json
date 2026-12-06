@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Når en spilleliste, et album, en miks eller de likte låtene du har lastet ned, får flere låter, lastes de også ned når du åpner siden. Over hundre på én gang, eller en gigabyte, venter til du ber om det. Når dette er av, tilbyr siden dem.",
   "downloadAddedRowTitle": "Last ned låter som legges til senere",
   "downloadQualityAbout": "Kvaliteten nye nedlastinger hentes i. Hver beholder kvaliteten den ble lagt til med. Best bruker lyden fra YouTube Music Premium mens Spill av lyd som kontoen din er på.",
+  "downloadQualityAboutPhone": "Kvaliteten nye nedlastinger hentes i. Hver beholder kvaliteten den ble lagt til med.",
   "downloadQualityFollow": "som avspilling",
   "downloadQualityTitle": "Nedlastingskvalitet",
   "downloadSettingsChange": "endre",

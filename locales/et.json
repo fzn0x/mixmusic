@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Kui allalaaditud esitusloendisse, albumisse, segusse või meeldinud lugudesse lisandub laule, laaditakse needki alla, kui avad selle lehe. Kui neid on korraga üle saja või üle gigabaidi, ootavad need sinu käsku. Väljas: selle leht pakub neid.",
   "downloadAddedRowTitle": "Laadi hiljem lisatud laulud alla",
   "downloadQualityAbout": "Kvaliteet, milles uued allalaadimised tuuakse. Igaüks säilitab kvaliteedi, millega see lisati. Parim kasutab YouTube Music Premiumi heli, kui Esita heli oma kontona on sees.",
+  "downloadQualityAboutPhone": "Kvaliteet, milles uued allalaadimised tuuakse. Igaüks säilitab kvaliteedi, millega see lisati.",
   "downloadQualityFollow": "nagu esitus",
   "downloadQualityTitle": "Allalaadimise kvaliteet",
   "downloadSettingsChange": "muuda",

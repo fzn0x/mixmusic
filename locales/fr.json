@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Quand une playlist, un album, un mix ou les titres aimés que vous avez téléchargés reçoivent de nouveaux titres, ceux-ci se téléchargent aussi à l’ouverture de leur page. Au-delà de cent titres d’un coup, ou d’un gigaoctet, ils attendent votre demande. Désactivé : sa page les propose.",
   "downloadAddedRowTitle": "Télécharger les titres ajoutés plus tard",
   "downloadQualityAbout": "La qualité dans laquelle les nouveaux téléchargements sont récupérés. Chacun garde la qualité avec laquelle il a été ajouté. Maximale prend l’audio de YouTube Music Premium tant que Lire l’audio avec votre compte est activé.",
+  "downloadQualityAboutPhone": "La qualité dans laquelle les nouveaux téléchargements sont récupérés. Chacun garde la qualité avec laquelle il a été ajouté.",
   "downloadQualityFollow": "comme la lecture",
   "downloadQualityTitle": "Qualité des téléchargements",
   "downloadSettingsChange": "modifier",

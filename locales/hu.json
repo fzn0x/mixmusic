@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Amikor egy letöltött lejátszási lista, album, mix vagy a kedvelt dalok új dalokkal bővülnek, azok az oldal megnyitásakor szintén letöltődnek. Száznál több dal vagy egy gigabájt esetén a letöltés a kérésére vár. Kikapcsolva az oldal felajánlja őket.",
   "downloadAddedRowTitle": "Később hozzáadott dalok letöltése",
   "downloadQualityAbout": "Az új letöltések minősége. Mindegyik megtartja azt a minőséget, amellyel hozzáadták. A legjobb a YouTube Music Premium hangját veszi, amíg a Hang lejátszása a fiókkal be van kapcsolva.",
+  "downloadQualityAboutPhone": "Az új letöltések minősége. Mindegyik megtartja azt a minőséget, amellyel hozzáadták.",
   "downloadQualityFollow": "mint a lejátszás",
   "downloadQualityTitle": "Letöltési minőség",
   "downloadSettingsChange": "módosítás",

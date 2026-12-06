@@ -838,6 +838,7 @@
   "downloadAddedAbout": "Gdy do pobranej playlisty, albumu, miksu lub polubionych piosenek dojdą nowe piosenki, pobierają się też po otwarciu jego strony. Ponad sto naraz lub gigabajt czeka na twoją prośbę. Wyłączone: jego strona je proponuje.",
   "downloadAddedRowTitle": "Pobieraj piosenki dodane później",
   "downloadQualityAbout": "Jakość, w jakiej pobierane są nowe pliki. Każdy zachowuje jakość, z jaką został dodany. Najlepsza bierze dźwięk z YouTube Music Premium, gdy włączono „Odtwarzaj dźwięk przez twoje konto”.",
+  "downloadQualityAboutPhone": "Jakość, w jakiej pobierane są nowe pliki. Każdy zachowuje jakość, z jaką został dodany.",
   "downloadQualityFollow": "jak odtwarzanie",
   "downloadQualityTitle": "Jakość pobierania",
   "downloadSettingsChange": "zmień",

@@ -902,6 +902,12 @@ func TestTrackEntries(t *testing.T) {
 		box("wave", box("frma", []byte("mp4a")), esdsBox(0x40, asc)))
 	quicktime2 := box("mp4a", make([]byte, 6), u16(1), u16(2, 0), u32(0), u16(3, 16, 0xFFFE, 0), u32(1<<16),
 		u32(72), u64(0x40E7700000000000), u32(6), u32(0x7F000000, 16, 0, 0, 1024), esdsBox(0x40, []byte{0x11, 0x80})) // 48 kHz, configuration 0
+	// The ALACSpecificConfig of 24-bit 5.1 at 96 kHz, which the entry's
+	// 16-bit rate can't tell, and the same in a QuickTime file's wave.
+	cookie := slices.Concat(u32(4096), []byte{0, 24, 40, 10, 14, 6}, u16(255), u32(0, 0, 96000))
+	alacEntry := box("alac", make([]byte, 6), u16(1), make([]byte, 8), u16(2, 16, 0, 0), u32(0), box("alac", full(0, 0, cookie)))
+	alacWave := box("alac", make([]byte, 6), u16(1), u16(1, 0), u32(0), u16(2, 16, 0xFFFE, 0), u32(0), make([]byte, 16),
+		box("wave", box("frma", []byte("alac")), box("alac", full(0, 0, cookie)), box("chan", make([]byte, 12))))
 	for _, c := range []struct {
 		name     string
 		entry    []byte
@@ -911,6 +917,9 @@ func TestTrackEntries(t *testing.T) {
 		channels int
 	}{
 		{"AAC-LC", mp4aBox(2, 44100, esdsBox(0x40, asc)), "mp4a.40.2", asc, 44100, 2},
+		{"ALAC", alacEntry, "alac", cookie, 96000, 6},
+		{"ALAC in QuickTime's wave", alacWave, "alac", cookie, 96000, 6},
+		{"ALAC without its config", box("alac", make([]byte, 6), u16(1), make([]byte, 8), u16(2, 16, 0, 0), u32(44100<<16)), "alac", nil, 44100, 2},
 		{"HE-AAC", mp4aBox(2, 44100, box("btrt", u32(0, 0, 0)), flagged), "mp4a.40.5", heaac, 44100, 2},
 		{"MP3", mp4aBox(2, 44100, esdsBox(0x6B, nil)), "mp4a.6B", nil, 44100, 2},
 		{"MPEG-2 AAC", mp4aBox(6, 32000, esdsBox(0x67, []byte{0x13, 0x88})), "mp4a.67", []byte{0x13, 0x88}, 22050, 1},

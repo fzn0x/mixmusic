@@ -215,6 +215,12 @@ func downmixOf(n int) *[2][8]float32 {
 			set(7, 0, h)
 		}
 	}
+	return scaled(m)
+}
+
+// scaled is the mix m, scaled so that no channel's sum clips: the
+// channels mixed into the left, as into the right, sum to 1.
+func scaled(m [2][8]float32) *[2][8]float32 {
 	var sum float32
 	for _, v := range m[0] {
 		sum += v

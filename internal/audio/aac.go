@@ -12,8 +12,8 @@ import (
 	"github.com/fzn0x/mixmusic/resample"
 )
 
-// frameDecoder is the decoder of an MP4 track's samples: AAC-LC's, or
-// AC-3's and E-AC-3's.
+// frameDecoder is the decoder of an MP4 track's samples: AAC-LC's,
+// AC-3's and E-AC-3's, or ALAC's.
 type frameDecoder interface {
 	Decode(frame []byte, pcm []float32) (int, error)
 	Reset()
@@ -59,8 +59,9 @@ type mp4Track struct {
 	pcm      []float32 // the converter's output
 }
 
-// openMP4 returns the audio track of an MP4 file: AAC-LC, or the AC-3 or
-// E-AC-3 of 5.1 surround. Its errors are worded for the player.
+// openMP4 returns the audio track of an MP4 file: AAC-LC, the AC-3 or
+// E-AC-3 of 5.1 surround, or the Apple Lossless of an M4A file kept on a
+// computer. Its errors are worded for the player.
 func openMP4(src io.ReadSeeker) (track, timing, error) {
 	r, err := mp4.NewReader(src)
 	if err != nil {
@@ -72,6 +73,8 @@ func openMP4(src io.ReadSeeker) (track, timing, error) {
 		return openAAC(r, t)
 	case "ac-3", "ec-3":
 		return openAC3(r, t)
+	case "alac":
+		return openALAC(r, t)
 	}
 	return nil, timing{}, fmt.Errorf("%w (%s in MP4)", errUnsupported, t.Codec)
 }

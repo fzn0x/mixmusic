@@ -8320,6 +8320,15 @@
     }
   },
   "movingClipPlay": "Play the moving cover",
+  "movingClipSong": "Song clip: {title}",
+  "@movingClipSong": {
+    "description": "What a screen reader says of a song's own clip, from a plugin, that loops in place of its cover on the now playing page, as Spotify's Canvas. {title} is the song's title. Beside movingClipAlbum (Album clip: {title}).",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "movingClipsAtMost": "{size} at most.",
   "@movingClipsAtMost": {
     "placeholders": {
@@ -12529,6 +12538,34 @@
   "sleepTimerTitle": "Sleep timer",
   "@sleepTimerTitle": {
     "description": "The moon button by the player, the title of its menu, of a submenu of the mini player's and the tray icon's menus, and of a group of Settings › Playback."
+  },
+  "songClipsDesc": "A song's own short clip, from a plugin, loops muted in place of its cover on the now playing page. Plugins that give them: {plugins}. MixMusic hands each the song that plays, its title, artists, album, length, cover and ID, and fetches the clip from the address the plugin gives.",
+  "@songClipsDesc": {
+    "description": "Under songClipsShow, in Settings › Playback › Moving covers: what songs' clips are, and what MixMusic gives the plugins. {plugins} is the names of the plugins that give them, joined with commas.",
+    "placeholders": {
+      "plugins": {
+        "type": "String"
+      }
+    }
+  },
+  "songClipsFailed": "{desc} · {plugin} can't give clips now: {error}. MixMusic asks it again once the plugin or MixMusic starts again.",
+  "@songClipsFailed": {
+    "description": "Under songClipsShow, in place of songClipsDesc, once a plugin failed three times in a row to give a song's clip, as when its service changed: MixMusic stopped asking it. {desc} is songClipsDesc, {plugin} the plugin's name, and {error} what the plugin said, in English.",
+    "placeholders": {
+      "desc": {
+        "type": "String"
+      },
+      "plugin": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "songClipsShow": "Show songs' clips",
+  "@songClipsShow": {
+    "description": "Title and switch of a row of Settings › Playback › Moving covers, under Show moving covers (movingCoversShow), shown while a plugin gives songs' own clips: short videos that loop in place of a song's cover, as Spotify's Canvas."
   },
   "speedAt": "{speed}, at their own pitch.",
   "@speedAt": {

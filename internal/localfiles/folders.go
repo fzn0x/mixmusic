@@ -50,9 +50,9 @@ type FolderPage struct {
 	// Folders are the folders in it that hold tracks, or folders that do,
 	// in the order of their names.
 	Folders []TrackFolder
-	// Tracks are its own tracks, in the order of their discs, their
-	// numbers and their files' names.
-	Tracks []media.Track
+	// Own are its own tracks, in the order of their discs, their numbers
+	// and their files' names.
+	Own []media.Track
 	// All are the tracks it plays: those of each folder in it, in their
 	// order, then its own, as the page lists them.
 	All []media.Track
@@ -94,7 +94,7 @@ func (x *Index) Folder(id string) (FolderPage, bool) {
 	if !ok {
 		return FolderPage{}, false
 	}
-	p := FolderPage{TrackFolder: n.TrackFolder, Tracks: n.tracks}
+	p := FolderPage{TrackFolder: n.TrackFolder, Own: n.tracks}
 	for _, c := range n.children {
 		p.Folders = append(p.Folders, c.TrackFolder)
 	}

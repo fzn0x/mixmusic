@@ -1,0 +1,121 @@
+package main
+
+// The folders of the music on this computer (#645): Library › On this
+// computer › Folders shows a tile of each folder that holds tracks, and a
+// folder's page the folders in it, then its tracks, as the files are
+// kept, however well they're tagged. Play and Shuffle take the tracks of
+// the folders in it too. A folder's name names no album: what plays tells
+// the services nothing new.
+
+import (
+	"net/url"
+	"runtime"
+	"strings"
+
+	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/localfiles"
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// folderPath is the page of the folder of id.
+func folderPath(id string) string { return "/folder/" + url.PathEscape(id) }
+
+// folderWhere is where a folder is: its path under its music folder, or
+// a music folder's own path.
+func folderWhere(f localfiles.TrackFolder) string {
+	if f.Under != "" {
+		return f.Under
+	}
+	return f.Path
+}
+
+// folderTile is a folder's tile: its first cover, its name, where it is
+// and how many tracks it plays. Its circle plays them.
+func (s *shell) folderTile(c *ui.Context, key string, f localfiles.TrackFolder) {
+	caption := strings.Join([]string{folderWhere(f), locales.TilesTracks(f.Tracks)}, " · ")
+	open, play := s.artTileOf(c, key, f.Artwork, f.Name, caption, media.SourceFile, false, false, true,
+		"play", locales.TilesPlay(f.Name), func(m *ui.Menu) {
+			if m.Item(locales.TilesOpen()).Chosen() {
+				s.navigate(folderPath(f.ID))
+			}
+			if m.Item(locales.PlayerPlay()).Chosen() {
+				s.playTrackFolder(f.ID, false)
+			}
+			if m.Item(locales.PlayerShuffle()).Chosen() {
+				s.playTrackFolder(f.ID, true)
+			}
+			s.showFolderItem(m, f.Path)
+		}, tileExtras{})
+	switch {
+	case play:
+		s.playTrackFolder(f.ID, false)
+	case open:
+		s.navigate(folderPath(f.ID))
+	}
+}
+
+// playTrackFolder plays the tracks of the folder of id, with those of the
+// folders in it, shuffled if shuffle.
+func (s *shell) playTrackFolder(id string, shuffle bool) {
+	if p, ok := s.svc.LocalFiles.Folder(id); ok && len(p.All) > 0 {
+		s.p.PlayAll(p.All, shuffle)
+	}
+}
+
+// showFolderItem shows the folder at path in the file manager, which a
+// phone hasn't.
+func (s *shell) showFolderItem(m *ui.Menu, path string) {
+	if onPhone {
+		return
+	}
+	label := locales.ComputerShowInExplorer()
+	switch runtime.GOOS {
+	case "darwin":
+		label = locales.ComputerShowInFinder()
+	case "linux":
+		label = locales.ComputerShowInFolder()
+	}
+	if m.Item(label).Chosen() {
+		mygo.Shell.ShowItemInFolder(path)
+	}
+}
+
+// folderPage is the page of a folder of the music on this computer: the
+// folders in it, then its tracks.
+func (s *shell) folderPage(c *ui.Context, id string) {
+	p, ok := s.svc.LocalFiles.Folder(id)
+	if !ok {
+		s.lost(c, locales.ComputerFolderGone())
+		return
+	}
+	s.pageScroll(c, func() {
+		s.pageHeader(c, p.Name, nil, nil)
+		facts := texts(folderWhere(p.TrackFolder), locales.LibraryTrackCount(p.Tracks))
+		if len(p.All) > 0 {
+			facts = append(facts, fact{text: longDuration(total(p.All))})
+		}
+		h := headProps{title: p.Name, art: p.Artwork, source: media.SourceFile, facts: facts,
+			play:    func() { s.p.PlayAll(p.All, false) },
+			shuffle: func() { s.shuffled(p.All) },
+		}
+		if !onPhone {
+			h.menu = func(m *ui.Menu) { s.showFolderItem(m, p.Path) }
+		}
+		s.collectionHead(c, h)
+		if len(p.Folders) > 0 {
+			ui.Column(c).Margin(0, 0, s.lk.sections()).Children(func() {
+				s.tileWrap(c, func() {
+					for i, f := range p.Folders {
+						s.folderTile(c, "folder-"+count(i), f)
+					}
+				})
+			})
+		}
+		if len(p.Own) > 0 {
+			s.trackList(c, "folder", p.Own, trackListOptions{art: true, album: true})
+		}
+	})
+}

@@ -145,6 +145,17 @@ func (l *LocalFiles) Tracks() []media.Track   { return l.a.localFiles.Tracks() }
 func (l *LocalFiles) Albums() []media.Album   { return l.a.localFiles.Albums() }
 func (l *LocalFiles) Artists() []media.Artist { return l.a.localFiles.Artists() }
 
+// Folders returns the folders that hold tracks, and Folder a folder's
+// page (#645).
+func (l *LocalFiles) Folders() []localfiles.TrackFolder { return l.a.localFiles.Folders() }
+func (l *LocalFiles) Folder(id string) (localfiles.FolderPage, bool) {
+	return l.a.localFiles.Folder(id)
+}
+
+// AddedRanks ranks the tracks by when their files came to the library,
+// newest first, by their IDs.
+func (l *LocalFiles) AddedRanks() map[string]int { return l.a.localFiles.AddedRanks() }
+
 // Search returns the tracks, albums and artists of the index that hold the
 // words of q, up to limit of each.
 func (l *LocalFiles) Search(q string, limit int) media.SearchResults {

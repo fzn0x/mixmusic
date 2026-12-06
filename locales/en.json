@@ -2652,6 +2652,10 @@
   "@computerFolderDenied": {
     "description": "Why a music folder can't be read, in the {problem} of computerSettingsProblem, in Settings › This computer: the system doesn't let MixMusic read it."
   },
+  "computerFolderGone": "This folder holds no music of your library now.",
+  "@computerFolderGone": {
+    "description": "The page of a folder of Library › On this computer › Folders, once the library holds no track of it, as when its files moved or it was left out: under the title Nothing lives here."
+  },
   "computerFolderMissing": "It isn't there: its drive may be unplugged",
   "@computerFolderMissing": {
     "description": "Why a music folder can't be read, in the {problem} of computerSettingsProblem, in Settings › This computer: it isn't where it was, as on a drive unplugged. computerSettingsProblem puts a full stop after it, so it ends without one, and without a question mark."
@@ -2659,6 +2663,10 @@
   "computerFolderUnreadable": "It can't be read",
   "@computerFolderUnreadable": {
     "description": "Why a music folder can't be read, in the {problem} of computerSettingsProblem, in Settings › This computer, for another reason."
+  },
+  "computerFolders": "Folders",
+  "@computerFolders": {
+    "description": "The section of Library › On this computer that shows a tile of each folder that holds music, beside Songs, Albums and Artists."
   },
   "computerFromFolders": "From {count, plural, one {# folder} other {# folders}} · ",
   "@computerFromFolders": {

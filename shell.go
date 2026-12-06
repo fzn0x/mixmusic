@@ -155,6 +155,9 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 	case r.Match("/artist/{id}"):
 		s.artistPage(c, r.Param("id"))
 		s.titleByHead(r)
+	case r.Match("/folder/{id}"):
+		s.folderPage(c, r.Param("id"))
+		s.titleByHead(r)
 	case r.Match("/playlist/{id}"):
 		s.playlistPage(c, r.Param("id"))
 		s.titleByHead(r)

@@ -8562,6 +8562,24 @@ func (msgs Messages) ComputerFolderDenied() string {
 	return Catalog.Format(msgs.locale, "computerFolderDenied", nil)
 }
 
+// ComputerFolderGone says "This folder holds no music of your library now."
+// in the language the app shows.
+//
+// The page of a folder of Library › On this computer › Folders, once
+// the library holds no track of it, as when its files moved or it was left
+// out: under the title Nothing lives here.
+func ComputerFolderGone() string { return In(i18n.Locale()).ComputerFolderGone() }
+
+// ComputerFolderGone says "This folder holds no music of your library now."
+// in the language of msgs.
+//
+// The page of a folder of Library › On this computer › Folders, once
+// the library holds no track of it, as when its files moved or it was left
+// out: under the title Nothing lives here.
+func (msgs Messages) ComputerFolderGone() string {
+	return Catalog.Format(msgs.locale, "computerFolderGone", nil)
+}
+
 // ComputerFolderMissing says "It isn't there: its drive may be unplugged"
 // in the language the app shows.
 //
@@ -8598,6 +8616,22 @@ func ComputerFolderUnreadable() string { return In(i18n.Locale()).ComputerFolder
 // reason.
 func (msgs Messages) ComputerFolderUnreadable() string {
 	return Catalog.Format(msgs.locale, "computerFolderUnreadable", nil)
+}
+
+// ComputerFolders says "Folders"
+// in the language the app shows.
+//
+// The section of Library › On this computer that shows a tile of each
+// folder that holds music, beside Songs, Albums and Artists.
+func ComputerFolders() string { return In(i18n.Locale()).ComputerFolders() }
+
+// ComputerFolders says "Folders"
+// in the language of msgs.
+//
+// The section of Library › On this computer that shows a tile of each
+// folder that holds music, beside Songs, Albums and Artists.
+func (msgs Messages) ComputerFolders() string {
+	return Catalog.Format(msgs.locale, "computerFolders", nil)
 }
 
 // ComputerFromFolders says "From {count, plural, one {# folder} other {# folders}} · "

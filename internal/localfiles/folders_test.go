@@ -55,18 +55,18 @@ func TestTrackFolders(t *testing.T) {
 	for _, f := range page.Folders {
 		folders = append(folders, f.Name)
 	}
-	if !reflect.DeepEqual(folders, []string{"Live", "Shore"}) || len(page.Tracks) != 0 {
-		t.Errorf("Orin Vale's folders %q and tracks %q", folders, titles(page.Tracks))
+	if !reflect.DeepEqual(folders, []string{"Live", "Shore"}) || len(page.Own) != 0 {
+		t.Errorf("Orin Vale's folders %q and tracks %q", folders, titles(page.Own))
 	}
 	if want := []string{"Set One", "Gulls at Noon", "Slow Tide", "Low Water", "Bonus Nine", "Bonus Ten"}; !reflect.DeepEqual(titles(page.All), want) {
 		t.Errorf("Orin Vale plays %q, want %q", titles(page.All), want)
 	}
 	page, _ = ti.Folder(shore.ID)
-	if want := []string{"Slow Tide", "Low Water", "Bonus Nine", "Bonus Ten"}; !reflect.DeepEqual(titles(page.Tracks), want) {
-		t.Errorf("Shore's tracks %q, want %q", titles(page.Tracks), want)
+	if want := []string{"Slow Tide", "Low Water", "Bonus Nine", "Bonus Ten"}; !reflect.DeepEqual(titles(page.Own), want) {
+		t.Errorf("Shore's tracks %q, want %q", titles(page.Own), want)
 	}
 	// A folder's name never becomes an album's title.
-	for _, tr := range page.Tracks {
+	for _, tr := range page.Own {
 		if tr.Album != nil {
 			t.Errorf("%s has the album %q", tr.Title, tr.Album.Name)
 		}

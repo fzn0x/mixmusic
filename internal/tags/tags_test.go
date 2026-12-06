@@ -341,6 +341,7 @@ func FuzzRead(f *testing.F) {
 	f.Add(cat(oggPage(2, 0, cat([]byte("OpusHead"), make([]byte, 11))), oggPage(0, 1, cat([]byte("OpusTags"), vcomments("TITLE=x")))))
 	f.Add(cat(mbox("ftyp", []byte("M4A ")), mbox("moov", mbox("udta", mbox("meta", make([]byte, 4), mbox("ilst", item("\xa9nam", 1, []byte("x"))))))))
 	f.Add(cat([]byte("RIFF"), le32(30), []byte("WAVE"), []byte("LIST"), le32(18), []byte("INFOINAM"), le32(5), []byte("abcd\x00\x00")))
+	f.Add(cat([]byte("FORM"), be32(20), []byte("AIFF"), aiffChunk("NAME", []byte("x")), aiffChunk("AUTH", []byte("y"))))
 	f.Fuzz(func(t *testing.T, b []byte) {
 		got, err := Read(bytes.NewReader(b))
 		if err != nil {

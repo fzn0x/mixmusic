@@ -85,6 +85,10 @@
   (`Stream.Fading`), which a next track whose audio is late, or a pause,
   holds past its seconds. Until then the player starts no other, nor
   loads 5.1 audio, which would cut the track fading out off (#549).
+  Once the app measured the songs' ends, the fade ends where the song
+  falls silent and starts the next past its silence, and Automix blends
+  them on the beat, at a frame the engine starts it at (`fadeOrMix`,
+  [automix.md](automix.md)).
   While the settings keep albums gapless (`gapless.go`, #601), the next
   song of the same album, right after the current one in the queue's own
   order, plays without one; a Spotify track only when both recordings

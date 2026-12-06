@@ -153,6 +153,10 @@ AppImage or archive copy's.
   start in them, and how fast they play there, for
   [their lyrics](lyrics.md#music-videos), kept 180 days, and the videos
   whose song has no clear match, kept 7, 400 videos at most.
+- `mixpoints.json`: where the songs you played start and end past their
+  silence, and their tempo, beats and key there, for
+  [crossfades and Automix](audio-engine.md#automix), 2,500 songs at most,
+  the latest, by video ID or a file's path and modification time.
 - `romaji/`: the dictionary of the readings of kanji, once you turn on
   romaji (11.7 MB).
 - `yt-dlp/`: what yt-dlp keeps of YouTube's player.
@@ -221,6 +225,7 @@ Where the credential store can't keep a secret:
 | Lyrics, the same way | Spotify (`spclient.wg.spotify.com`) | the Spotify track ID, only while signed in with a Spotify web session (`sp_dc`) |
 | Lyrics, the same way | LRCLIB (`lrclib.net`) | the title, artists, album and length of the track that plays; of a music video, its song's |
 | Lyrics, the same way | QQ Music (`c.y.qq.com`) | the title and first artist of the track that plays |
+| [Automix](audio-engine.md#automix), while it's on | the sources of lyrics above, the same way | the same details of the song that plays next, to tell when it sings, beside the one playing. Its audio is measured on your computer, from what is downloaded to play it: nothing is sent, nor fetched for it |
 | [Lyrics timed to a music video](lyrics.md#music-videos), while "Time lyrics to music videos" is on | YouTube's player API (`www.youtube.com`) and media servers, signed out | the video IDs of the music video and of its song, once a video, for stretches of their audio: of the song, only those compared. No play is reported |
 | Lyrics, the same way | YouTube Music | the video ID of the track that plays, or of its recording there |
 | Lyrics, the same way, and the transcript of a podcast episode | YouTube (`www.youtube.com`), signed out | the video ID of the track that plays, or of its recording there, for its captions |

@@ -30,10 +30,12 @@ import (
 const recordGrace = time.Hour
 
 // offlineState is what the app keeps of what plays without the network:
-// the records of the cache's tracks, and the lookups of lyrics kept.
+// the records of the cache's tracks, the lookups of lyrics kept, and the
+// tracks fetched ahead into the cache (fetchahead.go).
 type offlineState struct {
 	records offlineRecords
 	keeper  lyricsKeeper
+	ahead   aheadFetches
 }
 
 // cachedRecord is what the app records of a track of the cache.

@@ -102,7 +102,9 @@ func (s *shell) computerLibrary(c *ui.Context) {
 				s.openMusicFiles()
 			}
 		})
-		view := s.trackTools(c, "computer", "list", tracks)
+		// Songs sort by when their files came too, and turn any sort the
+		// other way (#645).
+		view := s.trackToolsWith(c, "computer", "list", tracks, trackToolsOptions{added: lf.AddedRanks(), reverse: true})
 		s.trackList(c, "computer", view.tracks, trackListOptions{art: true, album: true,
 			empty: locales.ComputerNoMatch(s.searching("computer"))})
 	case "albums":

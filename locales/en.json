@@ -14581,6 +14581,10 @@
       }
     }
   },
+  "trackToolsReverse": "Reverse order",
+  "@trackToolsReverse": {
+    "description": "The last item of the Sort by menu of Library › On this computer › Songs: it turns the order chosen the other way, and back."
+  },
   "trackToolsSearchLabel": "Search this {noun, select, mix {mix} playlist {playlist} other {list}}",
   "@trackToolsSearchLabel": {
     "placeholders": {
@@ -14608,6 +14612,10 @@
       }
     }
   },
+  "trackToolsSortAdded": "Date added",
+  "@trackToolsSortAdded": {
+    "description": "A choice of the Sort by menu of Library › On this computer › Songs: the songs whose files came to the library last first."
+  },
   "trackToolsSortArtist": "Artist",
   "trackToolsSortBy": "Sort by",
   "@trackToolsSortBy": {
@@ -14615,6 +14623,15 @@
   },
   "trackToolsSortLength": "Length",
   "trackToolsSortPlays": "Plays",
+  "trackToolsSortReversed": "{sort}, reversed",
+  "@trackToolsSortReversed": {
+    "description": "The Sort by menu of Library › On this computer › Songs, while Reverse order is on: {sort} is the order chosen, as Title or Date added.",
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
   "trackToolsSortTitle": "Title",
   "tracksEmpty": "No tracks here yet.",
   "tracksFileNotFound": "File not found",

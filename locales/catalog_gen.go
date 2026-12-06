@@ -44258,6 +44258,22 @@ func (msgs Messages) TrackToolsOrder(noun string) string {
 	return Catalog.Format(msgs.locale, "trackToolsOrder", map[string]any{"noun": noun})
 }
 
+// TrackToolsReverse says "Reverse order"
+// in the language the app shows.
+//
+// The last item of the Sort by menu of Library › On this computer ›
+// Songs: it turns the order chosen the other way, and back.
+func TrackToolsReverse() string { return In(i18n.Locale()).TrackToolsReverse() }
+
+// TrackToolsReverse says "Reverse order"
+// in the language of msgs.
+//
+// The last item of the Sort by menu of Library › On this computer ›
+// Songs: it turns the order chosen the other way, and back.
+func (msgs Messages) TrackToolsReverse() string {
+	return Catalog.Format(msgs.locale, "trackToolsReverse", nil)
+}
+
 // TrackToolsSearchLabel says "Search this {noun, select, mix {mix} playlist {playlist} other {list}}"
 // in the language the app shows.
 func TrackToolsSearchLabel(noun string) string { return In(i18n.Locale()).TrackToolsSearchLabel(noun) }
@@ -44290,6 +44306,22 @@ func TrackToolsShown(shown int, total int) string {
 // in the language of msgs.
 func (msgs Messages) TrackToolsShown(shown int, total int) string {
 	return Catalog.Format(msgs.locale, "trackToolsShown", map[string]any{"shown": shown, "total": total})
+}
+
+// TrackToolsSortAdded says "Date added"
+// in the language the app shows.
+//
+// A choice of the Sort by menu of Library › On this computer › Songs:
+// the songs whose files came to the library last first.
+func TrackToolsSortAdded() string { return In(i18n.Locale()).TrackToolsSortAdded() }
+
+// TrackToolsSortAdded says "Date added"
+// in the language of msgs.
+//
+// A choice of the Sort by menu of Library › On this computer › Songs:
+// the songs whose files came to the library last first.
+func (msgs Messages) TrackToolsSortAdded() string {
+	return Catalog.Format(msgs.locale, "trackToolsSortAdded", nil)
 }
 
 // TrackToolsSortArtist says "Artist"
@@ -44336,6 +44368,24 @@ func TrackToolsSortPlays() string { return In(i18n.Locale()).TrackToolsSortPlays
 // in the language of msgs.
 func (msgs Messages) TrackToolsSortPlays() string {
 	return Catalog.Format(msgs.locale, "trackToolsSortPlays", nil)
+}
+
+// TrackToolsSortReversed says "{sort}, reversed"
+// in the language the app shows.
+//
+// The Sort by menu of Library › On this computer › Songs, while Reverse
+// order is on: {sort} is the order chosen, as Title or Date added.
+func TrackToolsSortReversed(sort string) string {
+	return In(i18n.Locale()).TrackToolsSortReversed(sort)
+}
+
+// TrackToolsSortReversed says "{sort}, reversed"
+// in the language of msgs.
+//
+// The Sort by menu of Library › On this computer › Songs, while Reverse
+// order is on: {sort} is the order chosen, as Title or Date added.
+func (msgs Messages) TrackToolsSortReversed(sort string) string {
+	return Catalog.Format(msgs.locale, "trackToolsSortReversed", map[string]any{"sort": sort})
 }
 
 // TrackToolsSortTitle says "Title"

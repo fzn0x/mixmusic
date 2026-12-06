@@ -47,7 +47,7 @@ func (s *shell) identifySettings(c *ui.Context) {
 		key := s.a.IdentifyKeyStatus()
 		if key.Service != "" {
 			name := app.IdentifyServiceName(key.Service)
-			s.row(c, name, locales.IdentifySettingsKept(name, key.Hint), func() {
+			s.row(c, name, locales.IdentifySettingsKept(key.Hint, name), func() {
 				if s.button(c, "identify-key-remove", locales.ComputerSettingsRemove(), false).Clicked() {
 					if err := s.a.ClearIdentifyKey(); err != nil {
 						s.notes = append(s.notes, noticeOf(err))

@@ -2211,6 +2211,14 @@
       }
     }
   },
+  "cmdViewFloatingLyrics": "Show or hide floating lyrics",
+  "@cmdViewFloatingLyrics": {
+    "description": "A command of the command palette, of a global shortcut in Settings › Shortcuts › From any app, and an item of the tray icon's menu on Linux: shows the floating lyrics, a see-through strip of the lyrics sung above the other windows, or hides them."
+  },
+  "cmdViewFloatingLyricsLock": "Lock or unlock floating lyrics",
+  "@cmdViewFloatingLyricsLock": {
+    "description": "A command of the command palette, of a global shortcut in Settings › Shortcuts › From any app, and an item of the tray icon's menu on Linux: locks the floating lyrics, so that clicks pass through them to the windows under them, or unlocks them, so that they can be dragged again."
+  },
   "cmdViewKeepOnTop": "Keep the window on top, or not",
   "cmdViewLyrics": "Show or hide the lyrics",
   "cmdViewLyricsStage": "Show or hide the full-screen lyrics",
@@ -5406,6 +5414,76 @@
   "firewallRow": "Connections from your network",
   "firewallShielded": "Windows Firewall blocks every incoming connection on this network, those of the apps it allows too, so other computers and cast devices can't reach MixMusic. Windows Security turns that off, in Firewall & network protection.",
   "firewallTitle": "Windows Firewall",
+  "floatingLyricsAbout": "While a track is loaded, the words sung show in a see-through strip above your other windows, also while MixMusic is in the tray. Drag the strip to move it, and its edges to resize it.",
+  "@floatingLyricsAbout": {
+    "description": "The description of the Floating lyrics switch in Settings › Desktop."
+  },
+  "floatingLyricsBackdrop": "Backdrop opacity",
+  "@floatingLyricsBackdrop": {
+    "description": "A row under Floating lyrics in Settings › Desktop, and the label of a slider in the floating lyrics' toolbar: how opaque the dark backdrop behind their words is, from 0% (only the words show) to 100%."
+  },
+  "floatingLyricsColourAbout": "The colour of the words sung.",
+  "@floatingLyricsColourAbout": {
+    "description": "The description of the Colour row under Floating lyrics in Settings › Desktop, whose choices are Accent colour, White and Your colour."
+  },
+  "floatingLyricsHide": "Hide floating lyrics",
+  "@floatingLyricsHide": {
+    "description": "The label of the close button of the floating lyrics' toolbar, read by screen readers and shown as a tooltip: it turns the floating lyrics off."
+  },
+  "floatingLyricsLarger": "Larger text",
+  "@floatingLyricsLarger": {
+    "description": "The label of a button of the floating lyrics' toolbar, read by screen readers and shown as a tooltip: it makes their words larger."
+  },
+  "floatingLyricsLock": "Lock floating lyrics",
+  "@floatingLyricsLock": {
+    "description": "The label of the lock button of the floating lyrics' toolbar, and a checkable item of the tray icon's menu and of the mini player's menu: locked, clicks pass through the floating lyrics to the windows under them."
+  },
+  "floatingLyricsLockAbout": "Clicks pass through the strip to the windows under it, and its toolbar hides.",
+  "@floatingLyricsLockAbout": {
+    "description": "The description of the Lock switch under Floating lyrics in Settings › Desktop."
+  },
+  "floatingLyricsLockTitle": "Lock",
+  "@floatingLyricsLockTitle": {
+    "description": "The title of a switch under Floating lyrics in Settings › Desktop, which locks the floating lyrics: clicks then pass through them."
+  },
+  "floatingLyricsNextAbout": "The line after the one sung shows under it, at half its size.",
+  "@floatingLyricsNextAbout": {
+    "description": "The description of the Next line switch under Floating lyrics in Settings › Desktop."
+  },
+  "floatingLyricsNextTitle": "Next line",
+  "@floatingLyricsNextTitle": {
+    "description": "The title of a switch under Floating lyrics in Settings › Desktop: whether the floating lyrics show the next line of the lyrics under the line sung."
+  },
+  "floatingLyricsOpacity": "Text opacity",
+  "@floatingLyricsOpacity": {
+    "description": "A row under Floating lyrics in Settings › Desktop, with a slider from 40% to 100%: how opaque the words of the floating lyrics are."
+  },
+  "floatingLyricsOwnColour": "Your colour",
+  "@floatingLyricsOwnColour": {
+    "description": "A choice of the Colour row under Floating lyrics in Settings › Desktop, beside Accent colour and White: the words sung take a colour the user picks, in the colour well beside it, which this message labels too."
+  },
+  "floatingLyricsSizeValue": "{size, number, ::group-off} px",
+  "@floatingLyricsSizeValue": {
+    "description": "The size of the floating lyrics' words, under the Text size row under Floating lyrics in Settings › Desktop. Keep the unit px in Latin letters.",
+    "placeholders": {
+      "size": {
+        "type": "int",
+        "example": "32"
+      }
+    }
+  },
+  "floatingLyricsSmaller": "Smaller text",
+  "@floatingLyricsSmaller": {
+    "description": "The label of a button of the floating lyrics' toolbar, read by screen readers and shown as a tooltip: it makes their words smaller."
+  },
+  "floatingLyricsTitle": "Floating lyrics",
+  "@floatingLyricsTitle": {
+    "description": "The name of a see-through strip of the lyrics sung, which floats above the other windows: the title of its switch in Settings › Desktop and of its window, the label of the button of the lyrics panel that shows or hides it, and a checkable item of the tray icon's menu and of the mini player's menu."
+  },
+  "floatingLyricsWhite": "White",
+  "@floatingLyricsWhite": {
+    "description": "A choice of the Colour row under Floating lyrics in Settings › Desktop, beside Accent colour and Your colour: the words sung in white."
+  },
   "foldersGone": "the folder is gone",
   "@foldersGone": {
     "description": "Why a mix or a playlist didn't go in a folder of the sidebar's Your mixes, or a folder wasn't renamed or moved, as a toast: the folder went away meanwhile."

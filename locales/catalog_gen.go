@@ -7164,6 +7164,46 @@ func (msgs Messages) CmdThemeTitle(name string) string {
 	return Catalog.Format(msgs.locale, "cmdThemeTitle", map[string]any{"name": name})
 }
 
+// CmdViewFloatingLyrics says "Show or hide floating lyrics"
+// in the language the app shows.
+//
+// A command of the command palette, of a global shortcut in Settings ›
+// Shortcuts › From any app, and an item of the tray icon's menu on Linux:
+// shows the floating lyrics, a see-through strip of the lyrics sung above
+// the other windows, or hides them.
+func CmdViewFloatingLyrics() string { return In(i18n.Locale()).CmdViewFloatingLyrics() }
+
+// CmdViewFloatingLyrics says "Show or hide floating lyrics"
+// in the language of msgs.
+//
+// A command of the command palette, of a global shortcut in Settings ›
+// Shortcuts › From any app, and an item of the tray icon's menu on Linux:
+// shows the floating lyrics, a see-through strip of the lyrics sung above
+// the other windows, or hides them.
+func (msgs Messages) CmdViewFloatingLyrics() string {
+	return Catalog.Format(msgs.locale, "cmdViewFloatingLyrics", nil)
+}
+
+// CmdViewFloatingLyricsLock says "Lock or unlock floating lyrics"
+// in the language the app shows.
+//
+// A command of the command palette, of a global shortcut in Settings ›
+// Shortcuts › From any app, and an item of the tray icon's menu on Linux:
+// locks the floating lyrics, so that clicks pass through them to the
+// windows under them, or unlocks them, so that they can be dragged again.
+func CmdViewFloatingLyricsLock() string { return In(i18n.Locale()).CmdViewFloatingLyricsLock() }
+
+// CmdViewFloatingLyricsLock says "Lock or unlock floating lyrics"
+// in the language of msgs.
+//
+// A command of the command palette, of a global shortcut in Settings ›
+// Shortcuts › From any app, and an item of the tray icon's menu on Linux:
+// locks the floating lyrics, so that clicks pass through them to the
+// windows under them, or unlocks them, so that they can be dragged again.
+func (msgs Messages) CmdViewFloatingLyricsLock() string {
+	return Catalog.Format(msgs.locale, "cmdViewFloatingLyricsLock", nil)
+}
+
 // CmdViewKeepOnTop says "Keep the window on top, or not"
 // in the language the app shows.
 func CmdViewKeepOnTop() string { return In(i18n.Locale()).CmdViewKeepOnTop() }
@@ -16926,6 +16966,278 @@ func FirewallTitle() string { return In(i18n.Locale()).FirewallTitle() }
 // in the language of msgs.
 func (msgs Messages) FirewallTitle() string {
 	return Catalog.Format(msgs.locale, "firewallTitle", nil)
+}
+
+// FloatingLyricsAbout says "While a track is loaded, the words sung show in a see-through strip above your other windows, also while MixMusic is …"
+// in the language the app shows.
+//
+// The description of the Floating lyrics switch in Settings › Desktop.
+func FloatingLyricsAbout() string { return In(i18n.Locale()).FloatingLyricsAbout() }
+
+// FloatingLyricsAbout says "While a track is loaded, the words sung show in a see-through strip above your other windows, also while MixMusic is …"
+// in the language of msgs.
+//
+// The description of the Floating lyrics switch in Settings › Desktop.
+func (msgs Messages) FloatingLyricsAbout() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsAbout", nil)
+}
+
+// FloatingLyricsBackdrop says "Backdrop opacity"
+// in the language the app shows.
+//
+// A row under Floating lyrics in Settings › Desktop, and the label of a
+// slider in the floating lyrics' toolbar: how opaque the dark backdrop
+// behind their words is, from 0% (only the words show) to 100%.
+func FloatingLyricsBackdrop() string { return In(i18n.Locale()).FloatingLyricsBackdrop() }
+
+// FloatingLyricsBackdrop says "Backdrop opacity"
+// in the language of msgs.
+//
+// A row under Floating lyrics in Settings › Desktop, and the label of a
+// slider in the floating lyrics' toolbar: how opaque the dark backdrop
+// behind their words is, from 0% (only the words show) to 100%.
+func (msgs Messages) FloatingLyricsBackdrop() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsBackdrop", nil)
+}
+
+// FloatingLyricsColourAbout says "The colour of the words sung."
+// in the language the app shows.
+//
+// The description of the Colour row under Floating lyrics in Settings ›
+// Desktop, whose choices are Accent colour, White and Your colour.
+func FloatingLyricsColourAbout() string { return In(i18n.Locale()).FloatingLyricsColourAbout() }
+
+// FloatingLyricsColourAbout says "The colour of the words sung."
+// in the language of msgs.
+//
+// The description of the Colour row under Floating lyrics in Settings ›
+// Desktop, whose choices are Accent colour, White and Your colour.
+func (msgs Messages) FloatingLyricsColourAbout() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsColourAbout", nil)
+}
+
+// FloatingLyricsHide says "Hide floating lyrics"
+// in the language the app shows.
+//
+// The label of the close button of the floating lyrics' toolbar, read by
+// screen readers and shown as a tooltip: it turns the floating lyrics off.
+func FloatingLyricsHide() string { return In(i18n.Locale()).FloatingLyricsHide() }
+
+// FloatingLyricsHide says "Hide floating lyrics"
+// in the language of msgs.
+//
+// The label of the close button of the floating lyrics' toolbar, read by
+// screen readers and shown as a tooltip: it turns the floating lyrics off.
+func (msgs Messages) FloatingLyricsHide() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsHide", nil)
+}
+
+// FloatingLyricsLarger says "Larger text"
+// in the language the app shows.
+//
+// The label of a button of the floating lyrics' toolbar, read by screen
+// readers and shown as a tooltip: it makes their words larger.
+func FloatingLyricsLarger() string { return In(i18n.Locale()).FloatingLyricsLarger() }
+
+// FloatingLyricsLarger says "Larger text"
+// in the language of msgs.
+//
+// The label of a button of the floating lyrics' toolbar, read by screen
+// readers and shown as a tooltip: it makes their words larger.
+func (msgs Messages) FloatingLyricsLarger() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsLarger", nil)
+}
+
+// FloatingLyricsLock says "Lock floating lyrics"
+// in the language the app shows.
+//
+// The label of the lock button of the floating lyrics' toolbar, and a
+// checkable item of the tray icon's menu and of the mini player's menu:
+// locked, clicks pass through the floating lyrics to the windows under
+// them.
+func FloatingLyricsLock() string { return In(i18n.Locale()).FloatingLyricsLock() }
+
+// FloatingLyricsLock says "Lock floating lyrics"
+// in the language of msgs.
+//
+// The label of the lock button of the floating lyrics' toolbar, and a
+// checkable item of the tray icon's menu and of the mini player's menu:
+// locked, clicks pass through the floating lyrics to the windows under
+// them.
+func (msgs Messages) FloatingLyricsLock() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsLock", nil)
+}
+
+// FloatingLyricsLockAbout says "Clicks pass through the strip to the windows under it, and its toolbar hides."
+// in the language the app shows.
+//
+// The description of the Lock switch under Floating lyrics in Settings ›
+// Desktop.
+func FloatingLyricsLockAbout() string { return In(i18n.Locale()).FloatingLyricsLockAbout() }
+
+// FloatingLyricsLockAbout says "Clicks pass through the strip to the windows under it, and its toolbar hides."
+// in the language of msgs.
+//
+// The description of the Lock switch under Floating lyrics in Settings ›
+// Desktop.
+func (msgs Messages) FloatingLyricsLockAbout() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsLockAbout", nil)
+}
+
+// FloatingLyricsLockTitle says "Lock"
+// in the language the app shows.
+//
+// The title of a switch under Floating lyrics in Settings › Desktop,
+// which locks the floating lyrics: clicks then pass through them.
+func FloatingLyricsLockTitle() string { return In(i18n.Locale()).FloatingLyricsLockTitle() }
+
+// FloatingLyricsLockTitle says "Lock"
+// in the language of msgs.
+//
+// The title of a switch under Floating lyrics in Settings › Desktop,
+// which locks the floating lyrics: clicks then pass through them.
+func (msgs Messages) FloatingLyricsLockTitle() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsLockTitle", nil)
+}
+
+// FloatingLyricsNextAbout says "The line after the one sung shows under it, at half its size."
+// in the language the app shows.
+//
+// The description of the Next line switch under Floating lyrics in Settings
+// › Desktop.
+func FloatingLyricsNextAbout() string { return In(i18n.Locale()).FloatingLyricsNextAbout() }
+
+// FloatingLyricsNextAbout says "The line after the one sung shows under it, at half its size."
+// in the language of msgs.
+//
+// The description of the Next line switch under Floating lyrics in Settings
+// › Desktop.
+func (msgs Messages) FloatingLyricsNextAbout() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsNextAbout", nil)
+}
+
+// FloatingLyricsNextTitle says "Next line"
+// in the language the app shows.
+//
+// The title of a switch under Floating lyrics in Settings › Desktop:
+// whether the floating lyrics show the next line of the lyrics under the
+// line sung.
+func FloatingLyricsNextTitle() string { return In(i18n.Locale()).FloatingLyricsNextTitle() }
+
+// FloatingLyricsNextTitle says "Next line"
+// in the language of msgs.
+//
+// The title of a switch under Floating lyrics in Settings › Desktop:
+// whether the floating lyrics show the next line of the lyrics under the
+// line sung.
+func (msgs Messages) FloatingLyricsNextTitle() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsNextTitle", nil)
+}
+
+// FloatingLyricsOpacity says "Text opacity"
+// in the language the app shows.
+//
+// A row under Floating lyrics in Settings › Desktop, with a slider from
+// 40% to 100%: how opaque the words of the floating lyrics are.
+func FloatingLyricsOpacity() string { return In(i18n.Locale()).FloatingLyricsOpacity() }
+
+// FloatingLyricsOpacity says "Text opacity"
+// in the language of msgs.
+//
+// A row under Floating lyrics in Settings › Desktop, with a slider from
+// 40% to 100%: how opaque the words of the floating lyrics are.
+func (msgs Messages) FloatingLyricsOpacity() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsOpacity", nil)
+}
+
+// FloatingLyricsOwnColour says "Your colour"
+// in the language the app shows.
+//
+// A choice of the Colour row under Floating lyrics in Settings › Desktop,
+// beside Accent colour and White: the words sung take a colour the user
+// picks, in the colour well beside it, which this message labels too.
+func FloatingLyricsOwnColour() string { return In(i18n.Locale()).FloatingLyricsOwnColour() }
+
+// FloatingLyricsOwnColour says "Your colour"
+// in the language of msgs.
+//
+// A choice of the Colour row under Floating lyrics in Settings › Desktop,
+// beside Accent colour and White: the words sung take a colour the user
+// picks, in the colour well beside it, which this message labels too.
+func (msgs Messages) FloatingLyricsOwnColour() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsOwnColour", nil)
+}
+
+// FloatingLyricsSizeValue says "{size, number, ::group-off} px"
+// in the language the app shows.
+//
+// The size of the floating lyrics' words, under the Text size row under
+// Floating lyrics in Settings › Desktop. Keep the unit px in Latin
+// letters.
+func FloatingLyricsSizeValue(size int) string { return In(i18n.Locale()).FloatingLyricsSizeValue(size) }
+
+// FloatingLyricsSizeValue says "{size, number, ::group-off} px"
+// in the language of msgs.
+//
+// The size of the floating lyrics' words, under the Text size row under
+// Floating lyrics in Settings › Desktop. Keep the unit px in Latin
+// letters.
+func (msgs Messages) FloatingLyricsSizeValue(size int) string {
+	return Catalog.Format(msgs.locale, "floatingLyricsSizeValue", map[string]any{"size": size})
+}
+
+// FloatingLyricsSmaller says "Smaller text"
+// in the language the app shows.
+//
+// The label of a button of the floating lyrics' toolbar, read by screen
+// readers and shown as a tooltip: it makes their words smaller.
+func FloatingLyricsSmaller() string { return In(i18n.Locale()).FloatingLyricsSmaller() }
+
+// FloatingLyricsSmaller says "Smaller text"
+// in the language of msgs.
+//
+// The label of a button of the floating lyrics' toolbar, read by screen
+// readers and shown as a tooltip: it makes their words smaller.
+func (msgs Messages) FloatingLyricsSmaller() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsSmaller", nil)
+}
+
+// FloatingLyricsTitle says "Floating lyrics"
+// in the language the app shows.
+//
+// The name of a see-through strip of the lyrics sung, which floats above
+// the other windows: the title of its switch in Settings › Desktop and of
+// its window, the label of the button of the lyrics panel that shows or
+// hides it, and a checkable item of the tray icon's menu and of the mini
+// player's menu.
+func FloatingLyricsTitle() string { return In(i18n.Locale()).FloatingLyricsTitle() }
+
+// FloatingLyricsTitle says "Floating lyrics"
+// in the language of msgs.
+//
+// The name of a see-through strip of the lyrics sung, which floats above
+// the other windows: the title of its switch in Settings › Desktop and of
+// its window, the label of the button of the lyrics panel that shows or
+// hides it, and a checkable item of the tray icon's menu and of the mini
+// player's menu.
+func (msgs Messages) FloatingLyricsTitle() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsTitle", nil)
+}
+
+// FloatingLyricsWhite says "White"
+// in the language the app shows.
+//
+// A choice of the Colour row under Floating lyrics in Settings › Desktop,
+// beside Accent colour and Your colour: the words sung in white.
+func FloatingLyricsWhite() string { return In(i18n.Locale()).FloatingLyricsWhite() }
+
+// FloatingLyricsWhite says "White"
+// in the language of msgs.
+//
+// A choice of the Colour row under Floating lyrics in Settings › Desktop,
+// beside Accent colour and Your colour: the words sung in white.
+func (msgs Messages) FloatingLyricsWhite() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsWhite", nil)
 }
 
 // FoldersGone says "the folder is gone"

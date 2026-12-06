@@ -215,7 +215,8 @@ func (l *LocalFiles) ChooseFolder(parent *mygo.Window) (string, error) {
 	return paths[0], nil
 }
 
-// ChooseFiles asks for music files to play.
+// ChooseFiles asks for music files to play, of the kinds the library
+// takes.
 func (l *LocalFiles) ChooseFiles(parent *mygo.Window) ([]string, error) {
 	return mygo.Dialog.Open(mygo.OpenDialogOptions{Parent: parent, Title: locales.LocalFilesDialog(), Multiple: true,
 		Filters: []mygo.FileFilter{{Name: locales.LocalFilesDialogFilter(), Extensions: localfiles.Extensions()}}})

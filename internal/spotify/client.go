@@ -169,6 +169,19 @@ func (c *Client) IsWebSession() bool {
 	return !c.off && c.token.IsWebSession()
 }
 
+// WebSession returns the cookies of the web session MixMusic is signed in
+// with, sp_dc and the sp_key and sp_t that came with it, and whether it is
+// signed in with one: a computer hands them to a phone it signs in, which
+// can't read a web view's cookies (#1041).
+func (c *Client) WebSession() (spDC, spKey, spT string, ok bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.off || !c.token.IsWebSession() {
+		return "", "", "", false
+	}
+	return c.token.SPDC, c.token.SPKey, c.token.SPT, true
+}
+
 func (c *Client) spT() string {
 	c.mu.Lock()
 	defer c.mu.Unlock()

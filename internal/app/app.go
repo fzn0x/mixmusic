@@ -533,6 +533,7 @@ func (a *App) apply(s settings.Settings) {
 	// Both take yt-dlp, which phones don't run: their switches hide there,
 	// and settings brought over from a computer don't turn them on.
 	a.resolver.SetAsAccount(s.AudioAsAccount && !onPhone)
+	a.resolver.SetAsAccountWhenAsked(s.AudioAsAccountWhenAsked && !onPhone)
 	a.resolver.SetSurround(s.Surround && !onPhone)
 	a.applyCache(s)
 	a.clips.SetLimit(clipLimit(s.MovingCoversMB))

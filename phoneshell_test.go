@@ -164,6 +164,52 @@ func TestPhoneMorePages(t *testing.T) {
 	}
 }
 
+// TestPhoneHeadsUnderTheSystemBar names a phone's page once, in the
+// system's bar, and not again as the page's heading under it (#1032). Its
+// pivots stay, and a page without pivots shows no head at all. A narrow
+// window without the system's bar keeps its heading.
+func TestPhoneHeadsUnderTheSystemBar(t *testing.T) {
+	asDevice(t, "android", 360, 800)
+	s := newTestShell(t)
+	tt := testerOf(t, s, 360, 800)
+	// texts counts the texts shown: the title shows elsewhere too, as in
+	// the page's own tabs.
+	texts := func() map[string]int {
+		n := map[string]int{}
+		for _, text := range tt.Texts() {
+			n[text]++
+		}
+		return n
+	}
+	bar := func(on bool) {
+		systemBarNames = func(*shell, *ui.Context) bool { return on }
+		tt.Frame()
+	}
+	defer func(was func(*shell, *ui.Context) bool) { systemBarNames = was }(systemBarNames)
+	for _, page := range []struct{ path, title string }{
+		{"/settings", locales.SettingsTitle()},
+		{welcomePath, locales.WelcomeTitle()},
+	} {
+		bar(false)
+		show(s, tt, page.path)
+		head := s.lk.words(page.title)
+		before := texts()
+		if before[head] == 0 {
+			t.Fatalf("without the system's bar, %s has no heading %q: %q", page.path, head, tt.Texts())
+		}
+		bar(true)
+		after := texts()
+		if after[head] != before[head]-1 {
+			t.Errorf("under the system's bar, %s shows %q %d times, %d without it", page.path, head, after[head], before[head])
+		}
+		for text, n := range before {
+			if text != head && after[text] < n {
+				t.Errorf("under the system's bar, %q went with %s's heading", text, page.path)
+			}
+		}
+	}
+}
+
 // TestPhoneSafeArea keeps the phone's page under its status bar and the
 // tabs above its home bar, as an iPhone's 47 and 34 DIPs and an Android
 // phone's 24 cover them.

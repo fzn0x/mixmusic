@@ -10,6 +10,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/locales"
+	"github.com/fzn0x/mixmusic/lyrics"
 )
 
 // sheetShell is a phone's window, 390 by 844 with an iPhone's bars, with
@@ -208,5 +209,67 @@ func TestPhoneNowPlayingSheetStage(t *testing.T) {
 	tapOn(t, s, tt, locales.LyricsFullScreen())
 	if !s.stage.open {
 		t.Error("the sheet's lyrics' full screen button left them closed")
+	}
+}
+
+// TestPhoneLyricsStayWhereScrolled keeps the sheet's synced lyrics where a
+// finger scrolled them, to read the lines to come, for ten seconds as the
+// song goes on to other lines, then follows the song again (#1053): they
+// went back to the line sung after four, while still read.
+func TestPhoneLyricsStayWhereScrolled(t *testing.T) {
+	asDevice(t, "android", 393, 873)
+	s := newTestShell(t)
+	track := testTracks[0]
+	var lines []lyrics.Line
+	for i := range 40 {
+		lines = append(lines, lyrics.Line{TimeMs: i * 2000, Text: "Line number " + count(i)})
+	}
+	s.loads["lyrics:"+track.ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "Unison", Language: "en", Lines: lines}}
+	s.p.PlayTracks([]media.Track{track}, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
+	tt := testerOf(t, s, 393, 873)
+	defer func(was func() time.Time) { lyricsNow = was }(lyricsNow)
+	lyricsNow = tt.Now
+	at := func(sec int) {
+		t.Helper()
+		pos := time.Duration(sec) * time.Second
+		s.p.Time(pos, 200*time.Second)
+		s.settle(t, func(st player.State) bool { return st.Position == pos })
+		tt.Frame()
+	}
+	at(20)
+	s.openNowSheet()
+	s.phone.pages.Page = sheetLyrics
+	tt.Frame()
+	tt.Advance(time.Second)
+	if got := s.lyricsView.sheet.scrolled; got != 10 {
+		t.Fatalf("at 20 s the lyrics follow line %d, want 10", got)
+	}
+	// A finger scrolls ahead, then rests as its user reads.
+	x, y := float32(196), float32(700)
+	tt.FingerDown(x, y)
+	for i := 1; i <= 10; i++ {
+		tt.FingerMove(x, y-float32(i)*30)
+		tt.Advance(16 * time.Millisecond)
+	}
+	// Still as it lifts, so that it flings nothing on.
+	tt.Advance(300 * time.Millisecond)
+	tt.FingerUp(x, y-300)
+	read, ok := tt.Find("Line number 20")
+	if !ok {
+		t.Fatalf("the finger didn't scroll to line 20: %q", tt.Texts())
+	}
+	// Six seconds on, three lines later: still where the finger left them.
+	tt.Advance(6 * time.Second)
+	at(26)
+	if got, _ := tt.Find("Line number 20"); got != read || s.lyricsView.sheet.scrolled != 10 {
+		t.Errorf("six seconds on, line 20 went from %v to %v, the lyrics follow line %d", read, got, s.lyricsView.sheet.scrolled)
+	}
+	// Past ten seconds, the lyrics follow the song again.
+	tt.Advance(5 * time.Second)
+	at(32)
+	tt.Advance(time.Second)
+	if got := s.lyricsView.sheet.scrolled; got != 16 {
+		t.Errorf("eleven seconds on, the lyrics follow line %d, want 16", got)
 	}
 }

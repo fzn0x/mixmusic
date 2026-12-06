@@ -262,7 +262,7 @@ func TestLyricsFindHoldsTheLine(t *testing.T) {
 	s.p.Time(176*time.Second, 200*time.Second)
 	s.settle(t, func(st player.State) bool { return st.Position == 176*time.Second })
 	tt.Frame()
-	tt.Advance(lyricsPause + time.Second)
+	tt.Advance(lyricsPause() + time.Second)
 	if !inView(tt, "The lantern by the door") {
 		t.Error("the lyrics followed the song away from the line found")
 	}

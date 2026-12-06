@@ -140,8 +140,13 @@ func (s *shell) moodRows(c *ui.Context, open *bool) {
 
 // moodItems are the sound moods in a menu, as the mini player's: a
 // submenu of them, the one set checked; a mood that can't play what plays
-// now is dimmed, and tells why.
+// now is dimmed, and tells why. While none can, as Spotify plays, the menu
+// tells why in their place, as it does of the speed.
 func (s *shell) moodItems(m *ui.Menu) {
+	if why := s.moodLocked(settings.MoodSlowed); why != "" {
+		m.Item(locales.MoodMenuLabel(locales.MoodTitle(), why)).Disabled(true)
+		return
+	}
 	set := s.set.SoundMood.Mood
 	m.Submenu(locales.MoodTitle(), func(m *ui.Menu) {
 		for _, mood := range settings.Moods {

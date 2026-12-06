@@ -306,7 +306,7 @@ func TestSpeedButtonOnSpotify(t *testing.T) {
 	if err := mini.RightClick(testTracks[1].Title); err != nil {
 		t.Fatal(err)
 	}
-	if got := mini.Menu(); !slices.Equal(got, []string{label, "Sleep timer", "-", "Floating lyrics", "Lock floating lyrics"}) {
+	if got := mini.Menu(); !slices.Equal(got, []string{label, "Sound mood: Spotify plays this one as it is", "Sleep timer", "-", "Floating lyrics", "Lock floating lyrics"}) {
 		t.Errorf("the mini player's menu holds %q", got)
 	}
 	if err := mini.ChooseMenuItem(label); err == nil {

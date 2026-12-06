@@ -86,6 +86,7 @@ func (s *shell) nowSheetContent(c *ui.Context) {
 					s.clearQueueButton(c)
 				})
 				s.queueEntries(c)
+				s.queuePickBar(c)
 			})
 		}
 	}).Grow(1).MinHeight(0)

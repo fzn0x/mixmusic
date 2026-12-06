@@ -359,6 +359,8 @@ type shell struct {
 	// picks are the tracks selected in a track list, which the bar above
 	// the player bar acts on (trackselect.go).
 	picks trackPicks
+	// queuePicks are the entries selected in Up next (queueselect.go).
+	queuePicks queuePicks
 	// choosing is the dialog of Choose playlists…, which saves tracks to
 	// several (savechoose.go).
 	choosing *playlistChoice

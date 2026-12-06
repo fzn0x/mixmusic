@@ -64,7 +64,7 @@ func (s *shell) remoteQueueRow(c *ui.Context, id, name string, t remote.Track) {
 	play := func() { s.remoteDo(id, remote.Command{Op: remote.OpPlayEntry, Entry: t.Entry}) }
 	remove := func() { s.remoteDo(id, remote.Command{Op: remote.OpRemove, Entry: t.Entry}) }
 	row := ui.Row(c.Key("rq-"+t.Entry)).Height(queueRowHeight).Padding(0, 8).Gap(10).Radius(k.radiusSm).Cursor(ui.CursorDefault)
-	if row.Hovered() {
+	if hovers(c, row) {
 		row.Background(k.hover)
 	}
 	row.ContextMenu(func(m *ui.Menu) {
@@ -88,7 +88,7 @@ func (s *shell) remoteQueueRow(c *ui.Context, id, name string, t remote.Track) {
 	if d, ok := ui.Drop[remoteDrag](row); ok && d.entry != t.Entry {
 		s.remoteDo(id, remote.Command{Op: remote.OpMove, Entry: d.entry, To: t.Entry})
 	}
-	hovered := row.Hovered()
+	hovered := hovers(c, row)
 	row.Children(func() {
 		art := s.buttonBase(c.Key("rq-art-"+t.Entry)).Size(40, 40).Shrink(0).Label(locales.RemoteQueuePlayOn(t.Title, name)).
 			Cursor(ui.CursorPointer)

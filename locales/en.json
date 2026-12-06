@@ -3565,7 +3565,7 @@
       }
     }
   },
-  "downloadsCachedLine": "Tracks you played lately, which play without the network too, until the cache makes room for others.",
+  "downloadsCachedLine": "Tracks you played lately, and those fetched ahead, which play without the network too, until the cache makes room for others.",
   "@downloadsCachedLine": {
     "description": "Under In the offline cache, in Library › Downloads: what the list holds."
   },

@@ -11576,14 +11576,14 @@ func (msgs Messages) DownloadsButtonProgress(kept int, total int) string {
 	return Catalog.Format(msgs.locale, "downloadsButtonProgress", map[string]any{"kept": kept, "total": total})
 }
 
-// DownloadsCachedLine says "Tracks you played lately, which play without the network too, until the cache makes room for others."
+// DownloadsCachedLine says "Tracks you played lately, and those fetched ahead, which play without the network too, until the cache makes room for…"
 // in the language the app shows.
 //
 // Under In the offline cache, in Library › Downloads: what the list
 // holds.
 func DownloadsCachedLine() string { return In(i18n.Locale()).DownloadsCachedLine() }
 
-// DownloadsCachedLine says "Tracks you played lately, which play without the network too, until the cache makes room for others."
+// DownloadsCachedLine says "Tracks you played lately, and those fetched ahead, which play without the network too, until the cache makes room for…"
 // in the language of msgs.
 //
 // Under In the offline cache, in Library › Downloads: what the list

@@ -181,6 +181,11 @@
       }
     ]
   },
+  "identify": {
+    "play": true,
+    "history": false,
+    "source": "mixmusic"
+  },
   "equalizer": {
     "enabled": true,
     "preset": "bass",

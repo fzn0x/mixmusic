@@ -1,0 +1,1 @@
+{"status":"error","error":{"error_code":900,"error_message":"Recognition failed: authorization failed: wrong api_token."},"request_params":{},"request_api_method":"recognize","request_http_method":"POST"}

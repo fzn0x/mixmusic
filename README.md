@@ -144,6 +144,9 @@ each came in.
   releases. *An artist's page, Library › Artists*
 - **History, Stats and Your year:** minutes per day, your top songs and
   artists, and cards of them to share. *Library › History, Stats*
+- **Identify a song** another app, MixMusic or a file plays, through AudD
+  or ACRCloud with a key of yours, then play it, and find it again later.
+  *Search box, Ctrl+Shift+I, Tray, Library › Identified*
 - **Downloads** to play without the network, and an offline cache of the
   tracks you played. *A track's menu, Library › Downloads*
 
@@ -796,6 +799,9 @@ talks to:
   which an assistant may pass on to the AI model it uses.
 - **YouTube and Spotify,** to learn whether the network answers: a request
   over HTTPS for an empty answer.
+- **AudD or ACRCloud,** with a key of yours, only once you start a take of
+  Identify a song: up to 12 seconds of the sound the take heard, as a WAV
+  file of 16 kHz mono, and your key.
 
 Plugins can send what they like: a plugin's permissions are shown to you,
 not enforced, which is why MixMusic asks you to trust a plugin before it
@@ -814,10 +820,12 @@ What it keeps on your computer:
 - The covers you saw, up to 256 MB.
 - The translations of lyrics you turned on, by track and language, and
   the dictionary romaji reads kanji with, once you turned it on.
-- Your sign-ins, the YouTube Music session included, in the system's
-  keyring. On Windows, when the Credential Manager can't keep one, it goes
-  in a file encrypted for your Windows account; on Linux without a
-  keyring, in files only your user can read.
+- The songs you identified, while Keep a history is on.
+- Your sign-ins, the YouTube Music session and the key of Identify a
+  song's service included, in the system's keyring. On Windows, when the
+  Credential Manager can't keep one, it goes in a file encrypted for your
+  Windows account; on Linux without a keyring, in files only your user
+  can read.
 - The log, without your sign-ins.
 
 The library's history page clears what you played, Settings › Playback
@@ -831,7 +839,10 @@ computer, in MixMusic or in the Spotify app, through Windows' process
 loopback, which hears only that app. On macOS 14.2 and later, it hears
 Spotify playing in MixMusic through a process tap, once you allow it, as
 macOS asks. It analyzes the audio in memory and never records or sends
-it.
+it. Identify a song is the one feature that sends sound: only during a
+take you start, it hears this computer, the last 12 seconds MixMusic
+played, or a file, and sends that sound to AudD or ACRCloud, the service
+of your key.
 
 ## Credits
 

@@ -6798,6 +6798,24 @@ func (msgs Messages) CmdGroupView() string {
 	return Catalog.Format(msgs.locale, "cmdGroupView", nil)
 }
 
+// CmdIdentify says "Identify a song…"
+// in the language the app shows.
+//
+// Command palette item, search box button's tooltip and Library ›
+// Identified's button that open song recognition's sheet, which names the
+// song another app, MixMusic or a file plays.
+func CmdIdentify() string { return In(i18n.Locale()).CmdIdentify() }
+
+// CmdIdentify says "Identify a song…"
+// in the language of msgs.
+//
+// Command palette item, search box button's tooltip and Library ›
+// Identified's button that open song recognition's sheet, which names the
+// song another app, MixMusic or a file plays.
+func (msgs Messages) CmdIdentify() string {
+	return Catalog.Format(msgs.locale, "cmdIdentify", nil)
+}
+
 // CmdOpenLink says "Open link"
 // in the language the app shows.
 //
@@ -18286,6 +18304,958 @@ func (msgs Messages) HomeTrackCount(count int) string {
 	return Catalog.Format(msgs.locale, "homeTrackCount", map[string]any{"count": count})
 }
 
+// IdentifiedClear says "clear identified songs"
+// in the language the app shows.
+//
+// Button of Library › Identified, and the title of the question it asks,
+// that forget every song identified. Lowercase.
+func IdentifiedClear() string { return In(i18n.Locale()).IdentifiedClear() }
+
+// IdentifiedClear says "clear identified songs"
+// in the language of msgs.
+//
+// Button of Library › Identified, and the title of the question it asks,
+// that forget every song identified. Lowercase.
+func (msgs Messages) IdentifiedClear() string {
+	return Catalog.Format(msgs.locale, "identifiedClear", nil)
+}
+
+// IdentifiedClearQuestion says "Forget every song you identified? Tracks you liked or kept stay where they are."
+// in the language the app shows.
+//
+// The question Clear identified songs asks first.
+func IdentifiedClearQuestion() string { return In(i18n.Locale()).IdentifiedClearQuestion() }
+
+// IdentifiedClearQuestion says "Forget every song you identified? Tracks you liked or kept stay where they are."
+// in the language of msgs.
+//
+// The question Clear identified songs asks first.
+func (msgs Messages) IdentifiedClearQuestion() string {
+	return Catalog.Format(msgs.locale, "identifiedClearQuestion", nil)
+}
+
+// IdentifiedEarlier says "Earlier"
+// in the language the app shows.
+//
+// Heading of the songs identified before this month, in Library ›
+// Identified.
+func IdentifiedEarlier() string { return In(i18n.Locale()).IdentifiedEarlier() }
+
+// IdentifiedEarlier says "Earlier"
+// in the language of msgs.
+//
+// Heading of the songs identified before this month, in Library ›
+// Identified.
+func (msgs Messages) IdentifiedEarlier() string {
+	return Catalog.Format(msgs.locale, "identifiedEarlier", nil)
+}
+
+// IdentifiedLiked says "Liked {title}"
+// in the language the app shows.
+//
+// Toast once the Like button of a row of Library › Identified liked the
+// song's track. {title} is the track's title.
+func IdentifiedLiked(title string) string { return In(i18n.Locale()).IdentifiedLiked(title) }
+
+// IdentifiedLiked says "Liked {title}"
+// in the language of msgs.
+//
+// Toast once the Like button of a row of Library › Identified liked the
+// song's track. {title} is the track's title.
+func (msgs Messages) IdentifiedLiked(title string) string {
+	return Catalog.Format(msgs.locale, "identifiedLiked", map[string]any{"title": title})
+}
+
+// IdentifiedNoMatch says "No song you identified matches “{query}”."
+// in the language the app shows.
+//
+// Library › Identified when its search finds nothing. {query} is what was
+// typed.
+func IdentifiedNoMatch(query string) string { return In(i18n.Locale()).IdentifiedNoMatch(query) }
+
+// IdentifiedNoMatch says "No song you identified matches “{query}”."
+// in the language of msgs.
+//
+// Library › Identified when its search finds nothing. {query} is what was
+// typed.
+func (msgs Messages) IdentifiedNoMatch(query string) string {
+	return Catalog.Format(msgs.locale, "identifiedNoMatch", map[string]any{"query": query})
+}
+
+// IdentifiedSearch says "Search identified songs"
+// in the language the app shows.
+//
+// Placeholder and label of the search field of Library › Identified.
+func IdentifiedSearch() string { return In(i18n.Locale()).IdentifiedSearch() }
+
+// IdentifiedSearch says "Search identified songs"
+// in the language of msgs.
+//
+// Placeholder and label of the search field of Library › Identified.
+func (msgs Messages) IdentifiedSearch() string {
+	return Catalog.Format(msgs.locale, "identifiedSearch", nil)
+}
+
+// IdentifiedToday says "Today"
+// in the language the app shows.
+//
+// Heading of the songs identified today, in Library › Identified.
+func IdentifiedToday() string { return In(i18n.Locale()).IdentifiedToday() }
+
+// IdentifiedToday says "Today"
+// in the language of msgs.
+//
+// Heading of the songs identified today, in Library › Identified.
+func (msgs Messages) IdentifiedToday() string {
+	return Catalog.Format(msgs.locale, "identifiedToday", nil)
+}
+
+// IdentifiedYesterday says "Yesterday"
+// in the language the app shows.
+//
+// Heading of the songs identified yesterday, in Library › Identified.
+func IdentifiedYesterday() string { return In(i18n.Locale()).IdentifiedYesterday() }
+
+// IdentifiedYesterday says "Yesterday"
+// in the language of msgs.
+//
+// Heading of the songs identified yesterday, in Library › Identified.
+func (msgs Messages) IdentifiedYesterday() string {
+	return Catalog.Format(msgs.locale, "identifiedYesterday", nil)
+}
+
+// IdentifyAboutComputer says "Hears what plays on this computer. MixMusic pauses what it plays during the take, and plays it again after."
+// in the language the app shows.
+//
+// Under the source picker of song recognition's sheet, while This
+// computer's sound is chosen.
+func IdentifyAboutComputer() string { return In(i18n.Locale()).IdentifyAboutComputer() }
+
+// IdentifyAboutComputer says "Hears what plays on this computer. MixMusic pauses what it plays during the take, and plays it again after."
+// in the language of msgs.
+//
+// Under the source picker of song recognition's sheet, while This
+// computer's sound is chosen.
+func (msgs Messages) IdentifyAboutComputer() string {
+	return Catalog.Format(msgs.locale, "identifyAboutComputer", nil)
+}
+
+// IdentifyAboutFile says "Reads 12 seconds of the file from 30 seconds in, then from its middle."
+// in the language the app shows.
+//
+// Under the source picker of song recognition's sheet, while A file is
+// chosen.
+func IdentifyAboutFile() string { return In(i18n.Locale()).IdentifyAboutFile() }
+
+// IdentifyAboutFile says "Reads 12 seconds of the file from 30 seconds in, then from its middle."
+// in the language of msgs.
+//
+// Under the source picker of song recognition's sheet, while A file is
+// chosen.
+func (msgs Messages) IdentifyAboutFile() string {
+	return Catalog.Format(msgs.locale, "identifyAboutFile", nil)
+}
+
+// IdentifyAboutMixMusic says "Hears the last 12 seconds MixMusic played, as a DJ mix or an untitled upload. Spotify tracks that Spotify plays never…"
+// in the language the app shows.
+//
+// Under the source picker of song recognition's sheet, while What MixMusic
+// plays is chosen.
+func IdentifyAboutMixMusic() string { return In(i18n.Locale()).IdentifyAboutMixMusic() }
+
+// IdentifyAboutMixMusic says "Hears the last 12 seconds MixMusic played, as a DJ mix or an untitled upload. Spotify tracks that Spotify plays never…"
+// in the language of msgs.
+//
+// Under the source picker of song recognition's sheet, while What MixMusic
+// plays is chosen.
+func (msgs Messages) IdentifyAboutMixMusic() string {
+	return Catalog.Format(msgs.locale, "identifyAboutMixMusic", nil)
+}
+
+// IdentifyAddTo says "add to playlist"
+// in the language the app shows.
+//
+// Button of the card of a song named, opening the menu of the mixes and
+// YouTube Music playlists to keep its track in. Lowercase.
+func IdentifyAddTo() string { return In(i18n.Locale()).IdentifyAddTo() }
+
+// IdentifyAddTo says "add to playlist"
+// in the language of msgs.
+//
+// Button of the card of a song named, opening the menu of the mixes and
+// YouTube Music playlists to keep its track in. Lowercase.
+func (msgs Messages) IdentifyAddTo() string {
+	return Catalog.Format(msgs.locale, "identifyAddTo", nil)
+}
+
+// IdentifyAnother says "identify another"
+// in the language the app shows.
+//
+// Button of song recognition's sheet once a take named a song: it starts
+// another take of the same source. Lowercase.
+func IdentifyAnother() string { return In(i18n.Locale()).IdentifyAnother() }
+
+// IdentifyAnother says "identify another"
+// in the language of msgs.
+//
+// Button of song recognition's sheet once a take named a song: it starts
+// another take of the same source. Lowercase.
+func (msgs Messages) IdentifyAnother() string {
+	return Catalog.Format(msgs.locale, "identifyAnother", nil)
+}
+
+// IdentifyChooseFile says "choose a file"
+// in the language the app shows.
+//
+// Button of song recognition's sheet that opens the dialog to choose a file
+// to identify. Lowercase.
+func IdentifyChooseFile() string { return In(i18n.Locale()).IdentifyChooseFile() }
+
+// IdentifyChooseFile says "choose a file"
+// in the language of msgs.
+//
+// Button of song recognition's sheet that opens the dialog to choose a file
+// to identify. Lowercase.
+func (msgs Messages) IdentifyChooseFile() string {
+	return Catalog.Format(msgs.locale, "identifyChooseFile", nil)
+}
+
+// IdentifyErrorBusy says "{service} is busy. Try again in a moment."
+// in the language the app shows.
+//
+// Why a take named no song: the service asked to wait. {service} is AudD or
+// ACRCloud.
+func IdentifyErrorBusy(service string) string { return In(i18n.Locale()).IdentifyErrorBusy(service) }
+
+// IdentifyErrorBusy says "{service} is busy. Try again in a moment."
+// in the language of msgs.
+//
+// Why a take named no song: the service asked to wait. {service} is AudD or
+// ACRCloud.
+func (msgs Messages) IdentifyErrorBusy(service string) string {
+	return Catalog.Format(msgs.locale, "identifyErrorBusy", map[string]any{"service": service})
+}
+
+// IdentifyErrorCapture says "MixMusic couldn't hear the sound: {reason}"
+// in the language the app shows.
+//
+// Why a take named no song: the sound couldn't be heard. {reason} is the
+// system's error, a lowercase fragment.
+func IdentifyErrorCapture(reason string) string {
+	return In(i18n.Locale()).IdentifyErrorCapture(reason)
+}
+
+// IdentifyErrorCapture says "MixMusic couldn't hear the sound: {reason}"
+// in the language of msgs.
+//
+// Why a take named no song: the sound couldn't be heard. {reason} is the
+// system's error, a lowercase fragment.
+func (msgs Messages) IdentifyErrorCapture(reason string) string {
+	return Catalog.Format(msgs.locale, "identifyErrorCapture", map[string]any{"reason": reason})
+}
+
+// IdentifyErrorCaptureStopped says "The sound stopped coming before the take could name the song."
+// in the language the app shows.
+//
+// Why a take named no song: its source stopped giving sound.
+func IdentifyErrorCaptureStopped() string { return In(i18n.Locale()).IdentifyErrorCaptureStopped() }
+
+// IdentifyErrorCaptureStopped says "The sound stopped coming before the take could name the song."
+// in the language of msgs.
+//
+// Why a take named no song: its source stopped giving sound.
+func (msgs Messages) IdentifyErrorCaptureStopped() string {
+	return Catalog.Format(msgs.locale, "identifyErrorCaptureStopped", nil)
+}
+
+// IdentifyErrorFile says "MixMusic can't read this file."
+// in the language the app shows.
+//
+// Why a take of a file named no song: the file is of a kind MixMusic
+// doesn't read, or broken.
+func IdentifyErrorFile() string { return In(i18n.Locale()).IdentifyErrorFile() }
+
+// IdentifyErrorFile says "MixMusic can't read this file."
+// in the language of msgs.
+//
+// Why a take of a file named no song: the file is of a kind MixMusic
+// doesn't read, or broken.
+func (msgs Messages) IdentifyErrorFile() string {
+	return Catalog.Format(msgs.locale, "identifyErrorFile", nil)
+}
+
+// IdentifyErrorKeyRefused says "{service} doesn't take your key. Check it in Settings › Playback › Identify a song."
+// in the language the app shows.
+//
+// Why a take named no song: the service refused the user's key. {service}
+// is AudD or ACRCloud.
+func IdentifyErrorKeyRefused(service string) string {
+	return In(i18n.Locale()).IdentifyErrorKeyRefused(service)
+}
+
+// IdentifyErrorKeyRefused says "{service} doesn't take your key. Check it in Settings › Playback › Identify a song."
+// in the language of msgs.
+//
+// Why a take named no song: the service refused the user's key. {service}
+// is AudD or ACRCloud.
+func (msgs Messages) IdentifyErrorKeyRefused(service string) string {
+	return Catalog.Format(msgs.locale, "identifyErrorKeyRefused", map[string]any{"service": service})
+}
+
+// IdentifyErrorLimit says "Your {service} key has no requests left, of its plan or its trial."
+// in the language the app shows.
+//
+// Why a take named no song: the user's key used up its requests. {service}
+// is AudD or ACRCloud.
+func IdentifyErrorLimit(service string) string { return In(i18n.Locale()).IdentifyErrorLimit(service) }
+
+// IdentifyErrorLimit says "Your {service} key has no requests left, of its plan or its trial."
+// in the language of msgs.
+//
+// Why a take named no song: the user's key used up its requests. {service}
+// is AudD or ACRCloud.
+func (msgs Messages) IdentifyErrorLimit(service string) string {
+	return Catalog.Format(msgs.locale, "identifyErrorLimit", map[string]any{"service": service})
+}
+
+// IdentifyErrorNoKey says "Song recognition sends the sound of a take to AudD or ACRCloud, with a key of yours. Add one in Settings › Playback…"
+// in the language the app shows.
+//
+// Song recognition's sheet while no service has a key, above a button to
+// the settings; also a notification's text.
+func IdentifyErrorNoKey() string { return In(i18n.Locale()).IdentifyErrorNoKey() }
+
+// IdentifyErrorNoKey says "Song recognition sends the sound of a take to AudD or ACRCloud, with a key of yours. Add one in Settings › Playback…"
+// in the language of msgs.
+//
+// Song recognition's sheet while no service has a key, above a button to
+// the settings; also a notification's text.
+func (msgs Messages) IdentifyErrorNoKey() string {
+	return Catalog.Format(msgs.locale, "identifyErrorNoKey", nil)
+}
+
+// IdentifyErrorNoLoopback says "This system doesn't let MixMusic hear what it plays: macOS does from 14.2 on. Choose What MixMusic plays or A file in…"
+// in the language the app shows.
+//
+// Why a take of this computer's sound named no song: the system, as macOS
+// before 14.2, can't hear what it plays.
+func IdentifyErrorNoLoopback() string { return In(i18n.Locale()).IdentifyErrorNoLoopback() }
+
+// IdentifyErrorNoLoopback says "This system doesn't let MixMusic hear what it plays: macOS does from 14.2 on. Choose What MixMusic plays or A file in…"
+// in the language of msgs.
+//
+// Why a take of this computer's sound named no song: the system, as macOS
+// before 14.2, can't hear what it plays.
+func (msgs Messages) IdentifyErrorNoLoopback() string {
+	return Catalog.Format(msgs.locale, "identifyErrorNoLoopback", nil)
+}
+
+// IdentifyErrorNoMatch says "No song matches what the take heard. Try again near the chorus, or louder."
+// in the language the app shows.
+//
+// Why a take named no song: the service knows no song of the sound.
+func IdentifyErrorNoMatch() string { return In(i18n.Locale()).IdentifyErrorNoMatch() }
+
+// IdentifyErrorNoMatch says "No song matches what the take heard. Try again near the chorus, or louder."
+// in the language of msgs.
+//
+// Why a take named no song: the service knows no song of the sound.
+func (msgs Messages) IdentifyErrorNoMatch() string {
+	return Catalog.Format(msgs.locale, "identifyErrorNoMatch", nil)
+}
+
+// IdentifyErrorNoSoundServer says "MixMusic hears this computer through PulseAudio or PipeWire, and neither answers. Choose What MixMusic plays or A fil…"
+// in the language the app shows.
+//
+// Why a take of this computer's sound named no song on Linux: no PulseAudio
+// or PipeWire server answers.
+func IdentifyErrorNoSoundServer() string { return In(i18n.Locale()).IdentifyErrorNoSoundServer() }
+
+// IdentifyErrorNoSoundServer says "MixMusic hears this computer through PulseAudio or PipeWire, and neither answers. Choose What MixMusic plays or A fil…"
+// in the language of msgs.
+//
+// Why a take of this computer's sound named no song on Linux: no PulseAudio
+// or PipeWire server answers.
+func (msgs Messages) IdentifyErrorNoSoundServer() string {
+	return Catalog.Format(msgs.locale, "identifyErrorNoSoundServer", nil)
+}
+
+// IdentifyErrorOffline says "{service} didn't answer. Check your connection, and try again."
+// in the language the app shows.
+//
+// Why a take named no song: no answer came from the service. {service} is
+// AudD or ACRCloud.
+func IdentifyErrorOffline(service string) string {
+	return In(i18n.Locale()).IdentifyErrorOffline(service)
+}
+
+// IdentifyErrorOffline says "{service} didn't answer. Check your connection, and try again."
+// in the language of msgs.
+//
+// Why a take named no song: no answer came from the service. {service} is
+// AudD or ACRCloud.
+func (msgs Messages) IdentifyErrorOffline(service string) string {
+	return Catalog.Format(msgs.locale, "identifyErrorOffline", map[string]any{"service": service})
+}
+
+// IdentifyErrorRefused says "macOS doesn't let MixMusic hear other apps. Allow it in System Settings › Privacy & Security › Screen & System Au…"
+// in the language the app shows.
+//
+// Why a take of this computer's sound named no song: the user refused
+// MixMusic the permission on macOS.
+func IdentifyErrorRefused() string { return In(i18n.Locale()).IdentifyErrorRefused() }
+
+// IdentifyErrorRefused says "macOS doesn't let MixMusic hear other apps. Allow it in System Settings › Privacy & Security › Screen & System Au…"
+// in the language of msgs.
+//
+// Why a take of this computer's sound named no song: the user refused
+// MixMusic the permission on macOS.
+func (msgs Messages) IdentifyErrorRefused() string {
+	return Catalog.Format(msgs.locale, "identifyErrorRefused", nil)
+}
+
+// IdentifyErrorSilentComputer says "The take heard nothing: nothing plays on this computer, or it plays too quietly."
+// in the language the app shows.
+//
+// Why a take of this computer's sound named no song: it was silent.
+func IdentifyErrorSilentComputer() string { return In(i18n.Locale()).IdentifyErrorSilentComputer() }
+
+// IdentifyErrorSilentComputer says "The take heard nothing: nothing plays on this computer, or it plays too quietly."
+// in the language of msgs.
+//
+// Why a take of this computer's sound named no song: it was silent.
+func (msgs Messages) IdentifyErrorSilentComputer() string {
+	return Catalog.Format(msgs.locale, "identifyErrorSilentComputer", nil)
+}
+
+// IdentifyErrorSilentFile says "The parts of the file the take read are silent."
+// in the language the app shows.
+//
+// Why a take of a file named no song: the parts it read were silent.
+func IdentifyErrorSilentFile() string { return In(i18n.Locale()).IdentifyErrorSilentFile() }
+
+// IdentifyErrorSilentFile says "The parts of the file the take read are silent."
+// in the language of msgs.
+//
+// Why a take of a file named no song: the parts it read were silent.
+func (msgs Messages) IdentifyErrorSilentFile() string {
+	return Catalog.Format(msgs.locale, "identifyErrorSilentFile", nil)
+}
+
+// IdentifyErrorSilentMixMusic says "MixMusic played nothing the take could hear in its last 12 seconds."
+// in the language the app shows.
+//
+// Why a take of what MixMusic plays named no song: it was silent, or
+// MixMusic played nothing.
+func IdentifyErrorSilentMixMusic() string { return In(i18n.Locale()).IdentifyErrorSilentMixMusic() }
+
+// IdentifyErrorSilentMixMusic says "MixMusic played nothing the take could hear in its last 12 seconds."
+// in the language of msgs.
+//
+// Why a take of what MixMusic plays named no song: it was silent, or
+// MixMusic played nothing.
+func (msgs Messages) IdentifyErrorSilentMixMusic() string {
+	return Catalog.Format(msgs.locale, "identifyErrorSilentMixMusic", nil)
+}
+
+// IdentifyErrorUnreadable says "{service} answered something MixMusic can't read."
+// in the language the app shows.
+//
+// Why a take named no song: the service's answer couldn't be read.
+// {service} is AudD or ACRCloud.
+func IdentifyErrorUnreadable(service string) string {
+	return In(i18n.Locale()).IdentifyErrorUnreadable(service)
+}
+
+// IdentifyErrorUnreadable says "{service} answered something MixMusic can't read."
+// in the language of msgs.
+//
+// Why a take named no song: the service's answer couldn't be read.
+// {service} is AudD or ACRCloud.
+func (msgs Messages) IdentifyErrorUnreadable(service string) string {
+	return Catalog.Format(msgs.locale, "identifyErrorUnreadable", map[string]any{"service": service})
+}
+
+// IdentifyFillTags says "fill tags"
+// in the language the app shows.
+//
+// Button of the card of a song named from a file on this computer: it opens
+// Edit info… of the file, filled with what the service told of the song.
+// Lowercase.
+func IdentifyFillTags() string { return In(i18n.Locale()).IdentifyFillTags() }
+
+// IdentifyFillTags says "fill tags"
+// in the language of msgs.
+//
+// Button of the card of a song named from a file on this computer: it opens
+// Edit info… of the file, filled with what the service told of the song.
+// Lowercase.
+func (msgs Messages) IdentifyFillTags() string {
+	return Catalog.Format(msgs.locale, "identifyFillTags", nil)
+}
+
+// IdentifyLabel says "Label"
+// in the language the app shows.
+//
+// Label of a fact on the card of a song named: the record label that
+// released it.
+func IdentifyLabel() string { return In(i18n.Locale()).IdentifyLabel() }
+
+// IdentifyLabel says "Label"
+// in the language of msgs.
+//
+// Label of a fact on the card of a song named: the record label that
+// released it.
+func (msgs Messages) IdentifyLabel() string {
+	return Catalog.Format(msgs.locale, "identifyLabel", nil)
+}
+
+// IdentifyLevel says "Sound level"
+// in the language the app shows.
+//
+// Name of the level meter of song recognition's sheet, for screen readers:
+// how loud the sound the take hears is.
+func IdentifyLevel() string { return In(i18n.Locale()).IdentifyLevel() }
+
+// IdentifyLevel says "Sound level"
+// in the language of msgs.
+//
+// Name of the level meter of song recognition's sheet, for screen readers:
+// how loud the sound the take hears is.
+func (msgs Messages) IdentifyLevel() string {
+	return Catalog.Format(msgs.locale, "identifyLevel", nil)
+}
+
+// IdentifyListening says "Listening…"
+// in the language the app shows.
+//
+// Song recognition's sheet while a take hears the sound, above its level
+// meter; screen readers read it as a status.
+func IdentifyListening() string { return In(i18n.Locale()).IdentifyListening() }
+
+// IdentifyListening says "Listening…"
+// in the language of msgs.
+//
+// Song recognition's sheet while a take hears the sound, above its level
+// meter; screen readers read it as a status.
+func (msgs Messages) IdentifyListening() string {
+	return Catalog.Format(msgs.locale, "identifyListening", nil)
+}
+
+// IdentifyNamedBy says "Named by"
+// in the language the app shows.
+//
+// Label of a fact on the card of a song named: the service that named it,
+// AudD or ACRCloud.
+func IdentifyNamedBy() string { return In(i18n.Locale()).IdentifyNamedBy() }
+
+// IdentifyNamedBy says "Named by"
+// in the language of msgs.
+//
+// Label of a fact on the card of a song named: the service that named it,
+// AudD or ACRCloud.
+func (msgs Messages) IdentifyNamedBy() string {
+	return Catalog.Format(msgs.locale, "identifyNamedBy", nil)
+}
+
+// IdentifyNoTrack says "Neither Spotify nor YouTube Music has a track of this song close enough: search for it."
+// in the language the app shows.
+//
+// On the card of a song named, when no track of it was found to play, like
+// or queue.
+func IdentifyNoTrack() string { return In(i18n.Locale()).IdentifyNoTrack() }
+
+// IdentifyNoTrack says "Neither Spotify nor YouTube Music has a track of this song close enough: search for it."
+// in the language of msgs.
+//
+// On the card of a song named, when no track of it was found to play, like
+// or queue.
+func (msgs Messages) IdentifyNoTrack() string {
+	return Catalog.Format(msgs.locale, "identifyNoTrack", nil)
+}
+
+// IdentifyPaused says "MixMusic paused what it played, and plays it again once the take ends."
+// in the language the app shows.
+//
+// Song recognition's sheet while a take of this computer's sound has
+// MixMusic's own playback paused.
+func IdentifyPaused() string { return In(i18n.Locale()).IdentifyPaused() }
+
+// IdentifyPaused says "MixMusic paused what it played, and plays it again once the take ends."
+// in the language of msgs.
+//
+// Song recognition's sheet while a take of this computer's sound has
+// MixMusic's own playback paused.
+func (msgs Messages) IdentifyPaused() string {
+	return Catalog.Format(msgs.locale, "identifyPaused", nil)
+}
+
+// IdentifyReading says "Reading the file…"
+// in the language the app shows.
+//
+// Song recognition's sheet while a take reads a file; screen readers read
+// it as a status.
+func IdentifyReading() string { return In(i18n.Locale()).IdentifyReading() }
+
+// IdentifyReading says "Reading the file…"
+// in the language of msgs.
+//
+// Song recognition's sheet while a take reads a file; screen readers read
+// it as a status.
+func (msgs Messages) IdentifyReading() string {
+	return Catalog.Format(msgs.locale, "identifyReading", nil)
+}
+
+// IdentifyReleased says "Released"
+// in the language the app shows.
+//
+// Label of a fact on the card of a song named: the date it was released, as
+// the service writes it.
+func IdentifyReleased() string { return In(i18n.Locale()).IdentifyReleased() }
+
+// IdentifyReleased says "Released"
+// in the language of msgs.
+//
+// Label of a fact on the card of a song named: the date it was released, as
+// the service writes it.
+func (msgs Messages) IdentifyReleased() string {
+	return Catalog.Format(msgs.locale, "identifyReleased", nil)
+}
+
+// IdentifySends says "A take sends {service} up to 12 seconds of the sound, and only once you start it."
+// in the language the app shows.
+//
+// At the foot of song recognition's sheet: what a take sends, and where.
+// {service} is the service of the user's key, AudD or ACRCloud.
+func IdentifySends(service string) string { return In(i18n.Locale()).IdentifySends(service) }
+
+// IdentifySends says "A take sends {service} up to 12 seconds of the sound, and only once you start it."
+// in the language of msgs.
+//
+// At the foot of song recognition's sheet: what a take sends, and where.
+// {service} is the service of the user's key, AudD or ACRCloud.
+func (msgs Messages) IdentifySends(service string) string {
+	return Catalog.Format(msgs.locale, "identifySends", map[string]any{"service": service})
+}
+
+// IdentifySettingsACRSteps says "On ACRCloud's console, make a project of Audio & Video Recognition with the ACRCloud Music bucket, and copy its host,…"
+// in the language the app shows.
+//
+// Settings › Playback › Identify a song, above a link to ACRCloud's
+// console, while ACRCloud is the service chosen.
+func IdentifySettingsACRSteps() string { return In(i18n.Locale()).IdentifySettingsACRSteps() }
+
+// IdentifySettingsACRSteps says "On ACRCloud's console, make a project of Audio & Video Recognition with the ACRCloud Music bucket, and copy its host,…"
+// in the language of msgs.
+//
+// Settings › Playback › Identify a song, above a link to ACRCloud's
+// console, while ACRCloud is the service chosen.
+func (msgs Messages) IdentifySettingsACRSteps() string {
+	return Catalog.Format(msgs.locale, "identifySettingsACRSteps", nil)
+}
+
+// IdentifySettingsAbout says "Song recognition sends the sound of a take, up to 12 seconds, to AudD or ACRCloud, with a key of yours: AudD's first …"
+// in the language the app shows.
+//
+// Settings › Playback › Identify a song, above the form that adds a
+// key: what is sent, where and when.
+func IdentifySettingsAbout() string { return In(i18n.Locale()).IdentifySettingsAbout() }
+
+// IdentifySettingsAbout says "Song recognition sends the sound of a take, up to 12 seconds, to AudD or ACRCloud, with a key of yours: AudD's first …"
+// in the language of msgs.
+//
+// Settings › Playback › Identify a song, above the form that adds a
+// key: what is sent, where and when.
+func (msgs Messages) IdentifySettingsAbout() string {
+	return Catalog.Format(msgs.locale, "identifySettingsAbout", nil)
+}
+
+// IdentifySettingsAccessKey says "Access key"
+// in the language the app shows.
+//
+// Label of the field of an ACRCloud project's access key, in Settings ›
+// Playback › Identify a song.
+func IdentifySettingsAccessKey() string { return In(i18n.Locale()).IdentifySettingsAccessKey() }
+
+// IdentifySettingsAccessKey says "Access key"
+// in the language of msgs.
+//
+// Label of the field of an ACRCloud project's access key, in Settings ›
+// Playback › Identify a song.
+func (msgs Messages) IdentifySettingsAccessKey() string {
+	return Catalog.Format(msgs.locale, "identifySettingsAccessKey", nil)
+}
+
+// IdentifySettingsAccessSecret says "Access secret"
+// in the language the app shows.
+//
+// Label of the field of an ACRCloud project's access secret, in Settings
+// › Playback › Identify a song.
+func IdentifySettingsAccessSecret() string { return In(i18n.Locale()).IdentifySettingsAccessSecret() }
+
+// IdentifySettingsAccessSecret says "Access secret"
+// in the language of msgs.
+//
+// Label of the field of an ACRCloud project's access secret, in Settings
+// › Playback › Identify a song.
+func (msgs Messages) IdentifySettingsAccessSecret() string {
+	return Catalog.Format(msgs.locale, "identifySettingsAccessSecret", nil)
+}
+
+// IdentifySettingsAudDSteps says "Sign up on AudD's dashboard, and copy your API token:"
+// in the language the app shows.
+//
+// Settings › Playback › Identify a song, above a link to AudD's
+// dashboard, while AudD is the service chosen.
+func IdentifySettingsAudDSteps() string { return In(i18n.Locale()).IdentifySettingsAudDSteps() }
+
+// IdentifySettingsAudDSteps says "Sign up on AudD's dashboard, and copy your API token:"
+// in the language of msgs.
+//
+// Settings › Playback › Identify a song, above a link to AudD's
+// dashboard, while AudD is the service chosen.
+func (msgs Messages) IdentifySettingsAudDSteps() string {
+	return Catalog.Format(msgs.locale, "identifySettingsAudDSteps", nil)
+}
+
+// IdentifySettingsBadHost says "That host isn't ACRCloud's: copy it from your project, as identify-eu-west-1.acrcloud.com."
+// in the language the app shows.
+//
+// Toast when the host typed for ACRCloud isn't one of ACRCloud's.
+func IdentifySettingsBadHost() string { return In(i18n.Locale()).IdentifySettingsBadHost() }
+
+// IdentifySettingsBadHost says "That host isn't ACRCloud's: copy it from your project, as identify-eu-west-1.acrcloud.com."
+// in the language of msgs.
+//
+// Toast when the host typed for ACRCloud isn't one of ACRCloud's.
+func (msgs Messages) IdentifySettingsBadHost() string {
+	return Catalog.Format(msgs.locale, "identifySettingsBadHost", nil)
+}
+
+// IdentifySettingsHistory says "Keep a history"
+// in the language the app shows.
+//
+// Switch of Settings › Playback › Identify a song.
+func IdentifySettingsHistory() string { return In(i18n.Locale()).IdentifySettingsHistory() }
+
+// IdentifySettingsHistory says "Keep a history"
+// in the language of msgs.
+//
+// Switch of Settings › Playback › Identify a song.
+func (msgs Messages) IdentifySettingsHistory() string {
+	return Catalog.Format(msgs.locale, "identifySettingsHistory", nil)
+}
+
+// IdentifySettingsHistoryDesc says "Keeps the songs named in Library › Identified, on this computer."
+// in the language the app shows.
+//
+// What Keep a history does, in Settings › Playback › Identify a song.
+func IdentifySettingsHistoryDesc() string { return In(i18n.Locale()).IdentifySettingsHistoryDesc() }
+
+// IdentifySettingsHistoryDesc says "Keeps the songs named in Library › Identified, on this computer."
+// in the language of msgs.
+//
+// What Keep a history does, in Settings › Playback › Identify a song.
+func (msgs Messages) IdentifySettingsHistoryDesc() string {
+	return Catalog.Format(msgs.locale, "identifySettingsHistoryDesc", nil)
+}
+
+// IdentifySettingsHost says "Host"
+// in the language the app shows.
+//
+// Label of the field of an ACRCloud project's host, in Settings ›
+// Playback › Identify a song.
+func IdentifySettingsHost() string { return In(i18n.Locale()).IdentifySettingsHost() }
+
+// IdentifySettingsHost says "Host"
+// in the language of msgs.
+//
+// Label of the field of an ACRCloud project's host, in Settings ›
+// Playback › Identify a song.
+func (msgs Messages) IdentifySettingsHost() string {
+	return Catalog.Format(msgs.locale, "identifySettingsHost", nil)
+}
+
+// IdentifySettingsKept says "Your key, ending in {hint}, is kept in the system's credential store. Takes send their sound to {service}."
+// in the language the app shows.
+//
+// Settings › Playback › Identify a song once a key is kept, beside
+// Remove. {hint} is the key's last characters; {service} is AudD or
+// ACRCloud.
+func IdentifySettingsKept(hint string, service string) string {
+	return In(i18n.Locale()).IdentifySettingsKept(hint, service)
+}
+
+// IdentifySettingsKept says "Your key, ending in {hint}, is kept in the system's credential store. Takes send their sound to {service}."
+// in the language of msgs.
+//
+// Settings › Playback › Identify a song once a key is kept, beside
+// Remove. {hint} is the key's last characters; {service} is AudD or
+// ACRCloud.
+func (msgs Messages) IdentifySettingsKept(hint string, service string) string {
+	return Catalog.Format(msgs.locale, "identifySettingsKept", map[string]any{"hint": hint, "service": service})
+}
+
+// IdentifySettingsMissing says "Fill in every field of the key."
+// in the language the app shows.
+//
+// Toast when a field of song recognition's key is empty.
+func IdentifySettingsMissing() string { return In(i18n.Locale()).IdentifySettingsMissing() }
+
+// IdentifySettingsMissing says "Fill in every field of the key."
+// in the language of msgs.
+//
+// Toast when a field of song recognition's key is empty.
+func (msgs Messages) IdentifySettingsMissing() string {
+	return Catalog.Format(msgs.locale, "identifySettingsMissing", nil)
+}
+
+// IdentifySettingsPlay says "Play a song once it's named"
+// in the language the app shows.
+//
+// Switch of Settings › Playback › Identify a song.
+func IdentifySettingsPlay() string { return In(i18n.Locale()).IdentifySettingsPlay() }
+
+// IdentifySettingsPlay says "Play a song once it's named"
+// in the language of msgs.
+//
+// Switch of Settings › Playback › Identify a song.
+func (msgs Messages) IdentifySettingsPlay() string {
+	return Catalog.Format(msgs.locale, "identifySettingsPlay", nil)
+}
+
+// IdentifySettingsPlayDesc says "Plays the song's closest track as soon as a take names it, in place of what MixMusic paused."
+// in the language the app shows.
+//
+// What Play a song once it's named does, in Settings › Playback.
+func IdentifySettingsPlayDesc() string { return In(i18n.Locale()).IdentifySettingsPlayDesc() }
+
+// IdentifySettingsPlayDesc says "Plays the song's closest track as soon as a take names it, in place of what MixMusic paused."
+// in the language of msgs.
+//
+// What Play a song once it's named does, in Settings › Playback.
+func (msgs Messages) IdentifySettingsPlayDesc() string {
+	return Catalog.Format(msgs.locale, "identifySettingsPlayDesc", nil)
+}
+
+// IdentifySettingsSave says "save key"
+// in the language the app shows.
+//
+// Button that keeps the key of song recognition's service, in Settings ›
+// Playback › Identify a song. Lowercase.
+func IdentifySettingsSave() string { return In(i18n.Locale()).IdentifySettingsSave() }
+
+// IdentifySettingsSave says "save key"
+// in the language of msgs.
+//
+// Button that keeps the key of song recognition's service, in Settings ›
+// Playback › Identify a song. Lowercase.
+func (msgs Messages) IdentifySettingsSave() string {
+	return Catalog.Format(msgs.locale, "identifySettingsSave", nil)
+}
+
+// IdentifySettingsService says "Service"
+// in the language the app shows.
+//
+// Label of the picker of the service of song recognition's key, AudD or
+// ACRCloud, in Settings › Playback.
+func IdentifySettingsService() string { return In(i18n.Locale()).IdentifySettingsService() }
+
+// IdentifySettingsService says "Service"
+// in the language of msgs.
+//
+// Label of the picker of the service of song recognition's key, AudD or
+// ACRCloud, in Settings › Playback.
+func (msgs Messages) IdentifySettingsService() string {
+	return Catalog.Format(msgs.locale, "identifySettingsService", nil)
+}
+
+// IdentifySettingsToken says "API token"
+// in the language the app shows.
+//
+// Label of the field of AudD's API token, in Settings › Playback ›
+// Identify a song.
+func IdentifySettingsToken() string { return In(i18n.Locale()).IdentifySettingsToken() }
+
+// IdentifySettingsToken says "API token"
+// in the language of msgs.
+//
+// Label of the field of AudD's API token, in Settings › Playback ›
+// Identify a song.
+func (msgs Messages) IdentifySettingsToken() string {
+	return Catalog.Format(msgs.locale, "identifySettingsToken", nil)
+}
+
+// IdentifySourceComputer says "This computer's sound"
+// in the language the app shows.
+//
+// A segment of the source picker of song recognition's sheet: what plays on
+// this computer, in any app. Also in Library › Identified and on a song's
+// card, what the take heard.
+func IdentifySourceComputer() string { return In(i18n.Locale()).IdentifySourceComputer() }
+
+// IdentifySourceComputer says "This computer's sound"
+// in the language of msgs.
+//
+// A segment of the source picker of song recognition's sheet: what plays on
+// this computer, in any app. Also in Library › Identified and on a song's
+// card, what the take heard.
+func (msgs Messages) IdentifySourceComputer() string {
+	return Catalog.Format(msgs.locale, "identifySourceComputer", nil)
+}
+
+// IdentifySourceFile says "A file"
+// in the language the app shows.
+//
+// A segment of the source picker of song recognition's sheet: a music or
+// video file the user chooses.
+func IdentifySourceFile() string { return In(i18n.Locale()).IdentifySourceFile() }
+
+// IdentifySourceFile says "A file"
+// in the language of msgs.
+//
+// A segment of the source picker of song recognition's sheet: a music or
+// video file the user chooses.
+func (msgs Messages) IdentifySourceFile() string {
+	return Catalog.Format(msgs.locale, "identifySourceFile", nil)
+}
+
+// IdentifySourceMixMusic says "What MixMusic plays"
+// in the language the app shows.
+//
+// A segment of the source picker of song recognition's sheet: what
+// MixMusic's own player played last. Also in Library › Identified and on
+// a song's card, what the take heard.
+func IdentifySourceMixMusic() string { return In(i18n.Locale()).IdentifySourceMixMusic() }
+
+// IdentifySourceMixMusic says "What MixMusic plays"
+// in the language of msgs.
+//
+// A segment of the source picker of song recognition's sheet: what
+// MixMusic's own player played last. Also in Library › Identified and on
+// a song's card, what the take heard.
+func (msgs Messages) IdentifySourceMixMusic() string {
+	return Catalog.Format(msgs.locale, "identifySourceMixMusic", nil)
+}
+
+// IdentifyTitle says "Identify a song"
+// in the language the app shows.
+//
+// Title of song recognition's sheet, of its group in Settings › Playback,
+// its item in the tray icon's menu and its global shortcut in Settings ›
+// Shortcuts, and of a notification that tells why a take named no song.
+func IdentifyTitle() string { return In(i18n.Locale()).IdentifyTitle() }
+
+// IdentifyTitle says "Identify a song"
+// in the language of msgs.
+//
+// Title of song recognition's sheet, of its group in Settings › Playback,
+// its item in the tray icon's menu and its global shortcut in Settings ›
+// Shortcuts, and of a notification that tells why a take named no song.
+func (msgs Messages) IdentifyTitle() string {
+	return Catalog.Format(msgs.locale, "identifyTitle", nil)
+}
+
 // KeepOnTopDescription says "MixMusic's window stays above your other windows. The mini player stays on top either way."
 // in the language the app shows.
 func KeepOnTopDescription() string { return In(i18n.Locale()).KeepOnTopDescription() }
@@ -18732,6 +19702,20 @@ func LibraryHistoryHint() string { return In(i18n.Locale()).LibraryHistoryHint()
 // in the language of msgs.
 func (msgs Messages) LibraryHistoryHint() string {
 	return Catalog.Format(msgs.locale, "libraryHistoryHint", nil)
+}
+
+// LibraryIdentified says "Identified"
+// in the language the app shows.
+//
+// Library pivot: the songs song recognition named.
+func LibraryIdentified() string { return In(i18n.Locale()).LibraryIdentified() }
+
+// LibraryIdentified says "Identified"
+// in the language of msgs.
+//
+// Library pivot: the songs song recognition named.
+func (msgs Messages) LibraryIdentified() string {
+	return Catalog.Format(msgs.locale, "libraryIdentified", nil)
 }
 
 // LibraryLiked says "Liked"

@@ -273,6 +273,7 @@ func (a *App) trayMenu() []*mygo.MenuItem {
 		{Label: locales.TrayNext(), Click: cmd(CommandNext)},
 		{Label: locales.TrayPrevious(), Click: cmd(CommandPrevious)},
 		a.sleepTrayItem(),
+		a.identifyTrayItem(),
 		mygo.Separator(),
 		{Label: locales.TrayShowMixMusic(), Click: func(*mygo.MenuItem, *mygo.Window) { a.showMain() }},
 		{Label: locales.TrayMiniPlayer(), Click: func(*mygo.MenuItem, *mygo.Window) { a.showMini() }},

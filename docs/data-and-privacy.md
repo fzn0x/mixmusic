@@ -80,6 +80,9 @@ AppImage or archive copy's.
   [Listen with friends](listen-with-friends.md), yours as it was as you
   joined. A room keeps nothing else.
 - `positions.json`: where you left the latest 500 podcast episodes.
+- `identified.json`: the songs [Identify a song](identify.md) named, while
+  Keep a history is on: what the service told of each, which source the
+  take heard, the file's name, and when. Clear identified songs empties it.
 - `lyrics-picks/`: the [lyrics source](lyrics.md#pick-another-source) you
   picked for a track, the title and artist you searched its lyrics by,
   or the lyrics you edited, a file each, for 10,000 tracks at most.
@@ -178,9 +181,9 @@ AppImage or archive copy's.
 
 ### Sign-ins
 
-Your Spotify sign-in, your Last.fm, ListenBrainz and Libre.fm connections and the key
-of your YouTube Music session are in the system's credential store, which encrypts them
-for your account. MixMusic never sees your passwords: you sign in on
+Your Spotify sign-in, your Last.fm, ListenBrainz and Libre.fm connections, the key
+of your YouTube Music session and the key of [Identify a song](identify.md)'s service
+are in the system's credential store, which encrypts them for your account. MixMusic never sees your passwords: you sign in on
 Google's, Spotify's, Last.fm's and Libre.fm's own pages. Signing in to YouTube Music
 [with your browser](accounts.md#sign-in-with-your-browser) opens it with
 a profile made for that sign-in alone, which MixMusic deletes once it took
@@ -191,10 +194,12 @@ Where the credential store can't keep a secret:
 - **On Windows**, as in a session without credentials, the secret is
   encrypted for your Windows account with DPAPI, in
   `spotify-token.dpapi`, `lastfm.dpapi`, `listenbrainz.dpapi`,
-  `librefm.dpapi` or `youtube-session-key.dpapi` in the data folder.
+  `librefm.dpapi`, `youtube-session-key.dpapi` or `identify-key.dpapi` in
+  the data folder.
 - **On Linux without a Secret Service**, the secrets are in files only
   your user can read: `spotify-token.json`, `lastfm.json`,
-  `listenbrainz.json`, `librefm.json` and `youtube-session.json`.
+  `listenbrainz.json`, `librefm.json`, `youtube-session.json` and
+  `identify-key.json`.
 - Once the store can keep them, MixMusic moves them into it, and deletes
   the files.
 
@@ -211,6 +216,8 @@ Where the credential store can't keep a secret:
 | Your YouTube Music history, signed in, while "Add what you play to your YouTube Music history" is on | YouTube Music | the tracks you play, once they played a while, and how far you got in episodes |
 | Skip songs made with AI, while it's on | YouTube (`www.youtube.com`), signed out | the video's ID, once a video |
 | Skip the parts SponsorBlock marks, while it's on | SponsorBlock (`sponsor.ajay.app`), or the mirror you name | only the first 4 characters of the SHA-256 hash of the video's ID, once a video, never the ID: SponsorBlock answers with the parts of all the videos whose hash starts so, some 65,000 of them, and MixMusic keeps the video's. Nothing is sent of what you skip |
+| [Identify a song](identify.md), only once you start a take | AudD (`api.audd.io`) or ACRCloud (your project's host, as `identify-eu-west-1.acrcloud.com`): the service of your key alone | the sound the take heard, as a WAV file of 16 kHz mono: 4 seconds of it, then 8 and 12 with all of it until the service names the song, a second apart at least; of a file, 12 seconds from 30 seconds in, then 12 from its middle. With it, your key: AudD's API token, or ACRCloud's access key, the time, and a signature made with your access secret, which never leaves your computer. Silence is never sent, nor anything before you start a take or after it ends |
+| Covers of songs [Identify a song](identify.md) named | Apple's image servers (`mzstatic.com`) and Spotify's (`i.scdn.co`), the hosts AudD names them on | the image asked for |
 | Covers | the image servers of YouTube, Google and Spotify | the image asked for |
 | Spotify, once you sign in | Spotify (`accounts.spotify.com`, `api.spotify.com`, and with a web session `open.spotify.com` for the token and server time and `api-partner.spotify.com`) | what you search and open, your library's changes, and the commands of what plays |
 | Spotify in MixMusic | Spotify's player, loaded from `sdk.scdn.co` | what Spotify's own player sends |
@@ -274,14 +281,21 @@ Where the credential store can't keep a secret:
   visualizer hears of Spotify through Windows' process loopback, which
   hears only Spotify's app. On macOS it hears Spotify in MixMusic through
   a process tap of MixMusic's own web views, which macOS lets it do once
-  you allowed it to record what other apps play. MixMusic analyzes that
-  audio in memory, and never records or sends it.
+  you allowed it to record what other apps play. The visualizer analyzes
+  that audio in memory, and never records or sends it. Of what MixMusic
+  hears, only a take of [Identify a song](identify.md) leaves your
+  computer: it hears this computer, what MixMusic played last, or a file,
+  only while a take you started runs, and sends that sound to the service
+  of your key, as the table above tells. MixMusic keeps the last 12 seconds
+  its own player played in memory for it, and never writes them to disk.
 - The log and the crash reports, until you choose to send one.
 
 ## Clear, move or reset
 
 - **Your history:** the library's history page clears what you played,
-  and the plays the stats count.
+  and the plays the stats count. Library › Identified › Clear identified
+  songs forgets the songs [Identify a song](identify.md) named, and
+  Settings › Playback › Identify a song › Remove its key.
 - **The cache:** Settings › Playback › Offline cache › Clear tracks and
   Clear covers. A downloaded song keeps its cover in the system's media
   controls, the notification of a track that starts and Now playing for

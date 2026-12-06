@@ -281,6 +281,9 @@ type App struct {
 	// listen hears what the player plays outside the engine, with the
 	// player.
 	listen atomic.Pointer[listener]
+	// identify is song recognition's: its key, the take and the songs it
+	// named (identify.go).
+	identify identifyState
 	// here is MixMusic's own Spotify device, which the player plays
 	// Spotify tracks on where it can.
 	here spotifyHere

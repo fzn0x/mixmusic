@@ -55,8 +55,10 @@ export default defineConfig({
       NSLocalNetworkUsageDescription: "MixMusic finds the speakers and TVs on your network, such as Chromecasts, Nest speakers, DLNA renderers and FCast receivers, to play on them, and MixMusic on your other computers, to control it.",
       // And before the visualizer first hears Spotify in MixMusic, which
       // WebKit's own process plays: through a tap of that process, which
-      // macOS counts as recording what other apps play.
-      NSAudioCaptureUsageDescription: "MixMusic hears the Spotify tracks it plays, for its visualizer and the plugins' analyser. It never records or sends them.",
+      // macOS counts as recording what other apps play; or before a take
+      // of Identify a song first hears this computer, through a global
+      // tap.
+      NSAudioCaptureUsageDescription: "MixMusic hears the Spotify tracks it plays, for its visualizer and the plugins' analyser, and never records or sends them. Only when you start Identify a song, it hears what this computer plays, and sends up to 12 seconds of it to AudD or ACRCloud, the service of your key, to name the song.",
       NSBonjourServices: ["_googlecast._tcp", "_mixmusic._tcp", "_fcast._tcp"],
     },
   },

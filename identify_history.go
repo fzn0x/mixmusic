@@ -1,0 +1,180 @@
+package main
+
+// Library › Identified (#637): the songs song recognition named, the
+// latest first, grouped by Today, Yesterday, This week, This month and
+// Earlier, with what each take heard and when. A search looks through
+// every field; each row plays and likes its song's closest track, opens
+// its card, and deletes it; Clear identified songs forgets them all,
+// once asked. The tab shows once a song is kept.
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"time"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// identifiedHistory is the tab's content.
+func (s *shell) identifiedHistory(c *ui.Context) {
+	k := &s.lk
+	v := &s.identify
+	all := s.a.Identified()
+	if len(all) == 0 {
+		return // the tab goes as its last song does
+	}
+	ui.Row(c).Gap(8).Wrap().AlignItems(ui.Center).Margin(0, 0, 16).Children(func() {
+		if s.button(c, "identified-new", locales.CmdIdentify(), true).Clicked() {
+			s.openIdentify()
+		}
+		keyboard(ui.TextInput(c.Key("identified-search"), &v.query), fieldFind).Placeholder(locales.IdentifiedSearch()).
+			Label(locales.IdentifiedSearch()).Width(260)
+		if s.button(c, "identified-clear", locales.IdentifiedClear(), false).Clicked() {
+			v.clearing = true
+		}
+	})
+	if s.confirm(c, "identified-clear", &v.clearing, locales.IdentifiedClear(), locales.IdentifiedClearQuestion(), locales.LibraryClear()) {
+		if err := s.a.ClearIdentified(); err != nil {
+			s.notes = append(s.notes, noticeOf(err))
+		}
+	}
+	shown := searchIdentified(all, v.query)
+	if len(shown) == 0 {
+		ui.Text(c, locales.IdentifiedNoMatch(strings.TrimSpace(v.query))).FontSize(k.bodySize()).TextColor(k.muted)
+		return
+	}
+	now := time.Now()
+	last := ""
+	for _, e := range shown {
+		if g := identifiedGroup(e.At, now); g != last {
+			last = g
+			s.sectionTitle(c, g)
+		}
+		s.identifiedRow(c, e)
+	}
+}
+
+// searchIdentified returns the songs of all that hold every word of query,
+// in any field, as the language folds case.
+func searchIdentified(all []app.Identified, query string) []app.Identified {
+	words := strings.Fields(strings.ToLower(query))
+	if len(words) == 0 {
+		return all
+	}
+	var out []app.Identified
+	for _, e := range all {
+		g := e.Song
+		hay := strings.ToLower(strings.Join([]string{g.Title, g.Artist, g.Album, g.Genre, g.Released, g.Label, g.ISRC,
+			g.Service, e.File, identifiedFrom(e)}, "\n"))
+		if every(words, func(w string) bool { return strings.Contains(hay, w) }) {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+// every reports whether ok holds of each of words.
+func every(words []string, ok func(string) bool) bool {
+	for _, w := range words {
+		if !ok(w) {
+			return false
+		}
+	}
+	return true
+}
+
+// identifiedGroup names the group of a song named at, seen at now: Today,
+// Yesterday, This week, from its Monday, This month, else Earlier.
+func identifiedGroup(at, now time.Time) string {
+	day := func(t time.Time) time.Time {
+		y, m, d := t.Date()
+		return time.Date(y, m, d, 0, 0, 0, 0, t.Location())
+	}
+	at, today := day(at.In(now.Location())), day(now)
+	monday := today.AddDate(0, 0, -((int(today.Weekday()) + 6) % 7))
+	switch {
+	case !at.Before(today):
+		return locales.IdentifiedToday()
+	case !at.Before(today.AddDate(0, 0, -1)):
+		return locales.IdentifiedYesterday()
+	case !at.Before(monday):
+		return locales.StatsThisWeek()
+	case at.Year() == today.Year() && at.Month() == today.Month():
+		return locales.StatsThisMonth()
+	}
+	return locales.IdentifiedEarlier()
+}
+
+// identifiedRow is a song of the tab: its cover, title, artist, what the
+// take heard and when; Play and Like; and a menu that deletes it. A click
+// opens its card.
+func (s *shell) identifiedRow(c *ui.Context, e app.Identified) {
+	k := &s.lk
+	song := e.Song
+	row := s.buttonBase(c.Key("identified-row-"+e.ID)).Row().Gap(12).AlignItems(ui.Center).Padding(6, 8).Radius(k.radiusSm).
+		Label(song.Title).Cursor(ui.CursorPointer)
+	if row.Hovered() {
+		row.Background(k.hover)
+	}
+	if row.Clicked() {
+		s.showCard(e)
+	}
+	row.Children(func() {
+		var art []media.Image
+		if song.Cover != "" {
+			art = []media.Image{{URL: song.Cover, Width: 600, Height: 600}}
+		}
+		s.cover(c, "identified-art-"+e.ID, art, 40, false)
+		ui.Column(c).Gap(2).Grow(1).MinWidth(0).Children(func() {
+			ui.Text(c, song.Title).FontSize(k.bodySize()).FontWeight(k.leadWeight()).SingleLine()
+			line := identifiedFrom(e)
+			if song.Artist != "" {
+				line = song.Artist + " · " + line
+			}
+			ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+		})
+		if s.iconButton(c, "identified-play-"+e.ID, "play", locales.PlayerPlay(), false, 18).Clicked() {
+			s.onIdentifiedTrack(e, func(t media.Track) { s.p.PlayTracks([]media.Track{t}, 0) })
+		}
+		if s.iconButton(c, "identified-like-"+e.ID, "heart", locales.PlayerLike(), false, 18).Clicked() {
+			s.onIdentifiedTrack(e, func(t media.Track) {
+				if !s.a.IsLiked(t.ID) {
+					s.setLiked(t, true)
+				}
+				s.notes = append(s.notes, notice(locales.IdentifiedLiked(t.Title)))
+			})
+		}
+		s.iconButton(c, "identified-menu-"+e.ID, "more", locales.CompactHeadMore(song.Title), false, 18).Menu(func(m *ui.Menu) {
+			if m.Item(locales.LibraryDeleteItem()).Chosen() {
+				if err := s.a.DeleteIdentified(e.ID); err != nil {
+					s.notes = append(s.notes, noticeOf(err))
+				}
+			}
+		})
+	})
+}
+
+// onIdentifiedTrack finds the track of e, beside the main thread, and
+// does do with it; a song no service has is searched for instead.
+func (s *shell) onIdentifiedTrack(e app.Identified, do func(t media.Track)) {
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+		defer cancel()
+		t, err := s.a.IdentifiedTrack(ctx, e.Song)
+		s.update(func() {
+			switch {
+			case errors.Is(err, app.ErrNoIdentifiedTrack):
+				s.open(searchPath(strings.TrimSpace(e.Song.Title + " " + e.Song.Artist)))
+			case err != nil:
+				s.notes = append(s.notes, noticeOf(err))
+			default:
+				do(t)
+			}
+		})
+	}()
+}

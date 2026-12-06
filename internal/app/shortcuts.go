@@ -43,6 +43,7 @@ var GlobalCommands = []GlobalCommand{
 	{"player.dislike", "Dislike what plays"},
 	{"player.sleepLast", "Sleep timer: last length"},
 	{"player.sleepCancel", "Sleep timer: cancel"},
+	{"identify.song", "Identify a song"},
 	{"app.show", "Show MixMusic"},
 }
 
@@ -283,6 +284,8 @@ func (a *App) globalCommand(id string) {
 		if p := a.goPlayer.Load(); p != nil {
 			p.CancelSleep(false)
 		}
+	case "identify.song":
+		a.identifyAnywhere()
 	case "app.show":
 		// At once, in the press's callback: on Wayland the window shown
 		// then takes the focus with the press's activation token.

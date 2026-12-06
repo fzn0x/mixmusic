@@ -70,3 +70,15 @@ func (q *quiet) fill(now time.Time, write func([]float32)) {
 		write(q.silence)
 	}
 }
+
+// Hearing is a capture that runs, as CaptureSystem starts: Stop stops it,
+// and Err tells why it stopped hearing before Stop, nil while it hears.
+type Hearing interface {
+	Stop()
+	Err() error
+}
+
+// ErrNoSoundServer is returned where Linux has no sound server to hear
+// what the computer plays from: neither PulseAudio nor PipeWire's
+// PulseAudio server answers.
+var ErrNoSoundServer = errors.New("output: no PulseAudio or PipeWire server answers, to hear what this computer plays")

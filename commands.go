@@ -94,6 +94,7 @@ func (s *shell) commands() []command {
 	cmds = append(cmds, s.backupCommands()...)
 	cmds = append(cmds, s.themeCommands...)
 	cmds = append(cmds, s.lyricStyleCommands()...)
+	cmds = append(cmds, s.identifyCommands()...)
 	cmds = append(cmds, s.sleepCommands()...)
 	for _, pc := range s.plugins.Commands() {
 		cmds = append(cmds, command{pc.ID, pc.Title, pc.Shortcut, locales.CmdGroupPlugins(), pc.Run})
@@ -118,6 +119,8 @@ func (s *shell) commands() []command {
 var computerCommands = map[string]bool{
 	"view.mini": true, "view.keepOnTop": true, "settings.openFile": true,
 	"backup.now": true, "backup.restore": true, "backup.undo": true,
+	// Song recognition hears a computer (#637).
+	"identify.song": true,
 }
 
 // stepSpeed moves the speed of the kind of track that plays, songs or

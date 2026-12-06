@@ -118,6 +118,8 @@ type Playback struct {
 	// SleepTimer is how the sleep timer stops the music, and when it
 	// starts by itself (#594).
 	SleepTimer SleepTimer `json:"sleepTimer"`
+	// Identify is how song recognition names songs (#637).
+	Identify Identify `json:"identify"`
 	// Equalizer shapes the sound of MixMusic's own player.
 	Equalizer Equalizer `json:"equalizer"`
 	// VolumeCurve is how the positions of the volume slider sound, in
@@ -141,6 +143,7 @@ func defaultPlayback() Playback {
 	p.SongClips = true
 	p.SkipParts = defaultSkipParts()
 	p.SleepTimer = defaultSleepTimer()
+	p.Identify = defaultIdentify()
 	p.Equalizer = defaultEqualizer()
 	p.VolumeCurve = volume.Natural
 	p.Volume = 0.8
@@ -175,6 +178,7 @@ func (p Playback) clean(d Playback) Playback {
 	p.PodcastSpeed = CleanSpeed(p.PodcastSpeed)
 	p.SkipParts = p.SkipParts.clean()
 	p.SleepTimer = p.SleepTimer.clean()
+	p.Identify = p.Identify.clean()
 	p.Volume = min(max(p.Volume, 0), 1)
 	p.VolumeCurve = cleanVolumeCurve(p.VolumeCurve, d.VolumeCurve)
 	p.Equalizer = p.Equalizer.clean()

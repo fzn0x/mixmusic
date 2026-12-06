@@ -54,6 +54,8 @@ func globalCommandTitle(gc app.GlobalCommand) string {
 		return locales.CmdSleepLast()
 	case "player.sleepCancel":
 		return locales.CmdSleepCancel()
+	case "identify.song":
+		return locales.IdentifyTitle()
 	case "app.show":
 		return locales.GlobalKeysShowApp()
 	}

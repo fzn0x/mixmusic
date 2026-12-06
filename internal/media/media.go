@@ -24,6 +24,10 @@ const (
 	// SourceFile is the music kept on the user's computer, which MixMusic
 	// plays from its files, and sends to no service.
 	SourceFile Source = "file"
+	// SourceServer is the user's own music server, which MixMusic reaches
+	// through its API: Navidrome or another Subsonic server, or Jellyfin
+	// (#641). The native part of an ID is the server's own ID of the item.
+	SourceServer Source = "server"
 )
 
 // prefixes maps sources to the prefix of their IDs.
@@ -32,7 +36,14 @@ var prefixes = map[Source]string{
 	SourceSpotify: "sp",
 	SourceLocal:   "mx",
 	SourceFile:    "file",
+	SourceServer:  "srv",
 }
+
+// Owned reports whether items of source are the user's own music, kept on
+// their computer or on their own server, rather than in a service's
+// catalog: MixMusic starts no radio of them, downloads none, and hands none
+// to the people it listens with, who couldn't play them.
+func Owned(source Source) bool { return source == SourceFile || source == SourceServer }
 
 // ErrBadID is returned for IDs that name no source.
 var ErrBadID = errors.New("media: malformed id")

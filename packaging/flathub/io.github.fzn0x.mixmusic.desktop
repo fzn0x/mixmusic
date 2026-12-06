@@ -6,5 +6,5 @@ Exec=mixmusic %U
 Icon=io.github.fzn0x.mixmusic
 Categories=AudioVideo;Audio;Player;
 Terminal=false
-MimeType=x-scheme-handler/mixmusic;
+MimeType=audio/mpeg;audio/flac;audio/ogg;audio/mp4;audio/vnd.wave;x-scheme-handler/mixmusic;
 StartupWMClass=mixmusic

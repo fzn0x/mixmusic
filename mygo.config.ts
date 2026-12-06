@@ -1,6 +1,19 @@
 import { defineConfig } from "mygo-cli";
 import pkg from "./package.json" with { type: "json" };
 
+// The music files the file manager offers MixMusic to open, in its Open
+// with (#645): every kind the library takes, but .mp4, which mostly holds
+// video. Each has its registered MIME type, which Linux tells files by: a
+// type of the x- tree MyGo would define as MixMusic's own. The tests keep
+// them those of the library (openwith_test.go).
+const musicFiles = [
+  { ext: ["mp3"], name: "MP3 audio", mimeType: "audio/mpeg" },
+  { ext: ["flac"], name: "FLAC audio", mimeType: "audio/flac" },
+  { ext: ["ogg", "oga", "opus"], name: "Ogg audio", mimeType: "audio/ogg" },
+  { ext: ["m4a"], name: "MPEG-4 audio", mimeType: "audio/mp4" },
+  { ext: ["wav", "wave"], name: "WAV audio", mimeType: "audio/vnd.wave" },
+];
+
 export default defineConfig({
   name: "MixMusic",
   // The slug names the update archives, the Windows installer and the disk
@@ -24,6 +37,11 @@ export default defineConfig({
   i18n: { dir: "locales", source: "en" },
   out: "build",
   urlSchemes: ["mixmusic"],
+  // MixMusic opens them as a player, and takes over the default player of
+  // none: Windows lists it under the types' OpenWithProgids, and Linux's
+  // desktop entry among the apps that open them, and macOS, as the
+  // infoPlist below says.
+  fileAssociations: musicFiles.map((f) => ({ ...f, role: "Viewer" as const })),
   // Apps update themselves from the releases of the repository, signed with
   // the key whose public half is here (the secret one is the
   // MYGO_UPDATER_PRIVATE_KEY secret of the release workflow).
@@ -60,6 +78,17 @@ export default defineConfig({
       // tap.
       NSAudioCaptureUsageDescription: "MixMusic hears the Spotify tracks it plays, for its visualizer and the plugins' analyser, and never records or sends them. Only when you start Identify a song, it hears what this computer plays, and sends up to 12 seconds of it to AudD or ACRCloud, the service of your key, to name the song.",
       NSBonjourServices: ["_googlecast._tcp", "_mixmusic._tcp", "_fcast._tcp"],
+      // The music files, in place of those MyGo writes of
+      // fileAssociations, whose rank is Default: a rank of Alternate
+      // offers MixMusic in Open With, and keeps the system's player the
+      // one that opens them.
+      CFBundleDocumentTypes: musicFiles.map((f) => ({
+        CFBundleTypeName: f.name,
+        CFBundleTypeRole: "Viewer",
+        LSHandlerRank: "Alternate",
+        CFBundleTypeExtensions: f.ext,
+        CFBundleTypeMIMETypes: [f.mimeType],
+      })),
     },
   },
   // The workflow's code signing certificate, whose password is

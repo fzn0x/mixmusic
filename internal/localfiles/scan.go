@@ -24,6 +24,18 @@ var extensions = map[string]bool{
 // Plays reports whether a file's name is of a kind the library takes.
 func Plays(path string) bool { return extensions[strings.ToLower(filepath.Ext(path))] }
 
+// Extensions are the extensions of the kinds of files the library takes,
+// without their dots, in order: those the Open dialog offers, and those
+// of the files MixMusic opens from its command line.
+func Extensions() []string {
+	out := make([]string, 0, len(extensions))
+	for ext := range extensions {
+		out = append(out, strings.TrimPrefix(ext, "."))
+	}
+	slices.Sort(out)
+	return out
+}
+
 // workers is how many files a scan reads at once.
 const workers = 4
 

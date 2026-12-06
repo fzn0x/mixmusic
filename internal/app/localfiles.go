@@ -204,9 +204,8 @@ func (l *LocalFiles) ChooseFolder(parent *mygo.Window) (string, error) {
 
 // ChooseFiles asks for music files to play.
 func (l *LocalFiles) ChooseFiles(parent *mygo.Window) ([]string, error) {
-	exts := []string{"mp3", "flac", "ogg", "oga", "opus", "m4a", "mp4", "wav", "wave"}
 	return mygo.Dialog.Open(mygo.OpenDialogOptions{Parent: parent, Title: locales.LocalFilesDialog(), Multiple: true,
-		Filters: []mygo.FileFilter{{Name: locales.LocalFilesDialogFilter(), Extensions: exts}}})
+		Filters: []mygo.FileFilter{{Name: locales.LocalFilesDialogFilter(), Extensions: localfiles.Extensions()}}})
 }
 
 // maxOpened bounds the files opened at once, of folders dropped whole.

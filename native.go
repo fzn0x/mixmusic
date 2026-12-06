@@ -524,8 +524,10 @@ func (s *shell) start() {
 		// minimized, to stop the picture of a music video.
 		s.win.OnHide(func() { s.update(s.idleVideo) }),
 		s.win.OnMinimize(func() { s.update(s.idleVideo) }),
-		// Music files dropped on the window play.
+		// Music files dropped on the window play, as those opened with
+		// MixMusic do (#645).
 		s.win.OnFileDrop(s.dropFiles),
+		s.a.OnOpenFiles(func(paths []string) { go s.playFiles(paths) }),
 		s.closeVideo,
 	)
 }

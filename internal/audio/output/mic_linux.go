@@ -65,7 +65,7 @@ func CaptureMicrophone(write func([]float32)) (Hearing, error) {
 	var perr error
 	if perr = loadRecord(); perr == nil {
 		h, err := pulseMicrophone(write)
-		if err == nil || errors.Is(err, ErrNoMicrophone) || errors.Is(err, ErrMicrophoneBusy) {
+		if err == nil || microphoneError(err) {
 			return h, err
 		}
 		perr = err
@@ -75,7 +75,7 @@ func CaptureMicrophone(write func([]float32)) (Hearing, error) {
 		return nil, fmt.Errorf("%w (%v)", ErrNoMicrophone, errors.Join(perr, err))
 	}
 	h, err := alsaMicrophone(write)
-	if err != nil && !errors.Is(err, ErrNoMicrophone) && !errors.Is(err, ErrMicrophoneBusy) {
+	if err != nil && !microphoneError(err) {
 		return nil, fmt.Errorf("%w: %w", err, perr)
 	}
 	return h, err

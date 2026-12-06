@@ -21,3 +21,10 @@ var (
 	// desktop apps.
 	ErrMicrophoneRefused = errors.New("output: the permission to use the microphone was refused")
 )
+
+// microphoneError reports whether err is one of the microphone's own,
+// which a system tells of the microphone itself, not of how MixMusic
+// asked for it.
+func microphoneError(err error) bool {
+	return errors.Is(err, ErrNoMicrophone) || errors.Is(err, ErrMicrophoneBusy) || errors.Is(err, ErrMicrophoneRefused)
+}

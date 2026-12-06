@@ -63,11 +63,26 @@ func (c *iAudioClient2) release() { release(unsafe.Pointer(c), &c.vtbl.iUnknownV
 // while another app holds it alone, and ErrMicrophoneRefused while the
 // privacy settings keep it from desktop apps.
 func CaptureMicrophone(write func([]float32)) (Hearing, error) {
+	raw := false
+	c, err := hearMicrophone(write, func() (*iAudioClient, error) { return activateMicrophone(&raw) })
+	if err != nil && raw && !microphoneError(err) {
+		// A device that took the raw stream but doesn't start it hears as
+		// calls do.
+		c, err = hearMicrophone(write, func() (*iAudioClient, error) { return activateMicrophone(nil) })
+	}
+	if err != nil {
+		return nil, err
+	}
+	return c, nil
+}
+
+// hearMicrophone starts a capture of the client activate activates.
+func hearMicrophone(write func([]float32), activate func() (*iAudioClient, error)) (*Capture, error) {
 	c := &Capture{done: make(chan struct{})}
 	ready := make(chan error, 1)
 	go func() {
 		defer close(c.done)
-		c.run(activateMicrophone, startMicrophone, write, ready)
+		c.run(activate, startMicrophone, write, ready)
 	}()
 	if err := <-ready; err != nil {
 		<-c.done
@@ -76,9 +91,10 @@ func CaptureMicrophone(write func([]float32)) (Hearing, error) {
 	return c, nil
 }
 
-// activateMicrophone activates a client of the default capture device,
-// of its raw stream where it has one.
-func activateMicrophone() (*iAudioClient, error) {
+// activateMicrophone activates a client of the default capture device.
+// With raw set, it asks for the device's raw stream, where it has one,
+// and *raw tells whether it did.
+func activateMicrophone(raw *bool) (*iAudioClient, error) {
 	e, err := newDeviceEnumerator()
 	if err != nil {
 		return nil, err
@@ -93,8 +109,8 @@ func activateMicrophone() (*iAudioClient, error) {
 	if err != nil {
 		return nil, err
 	}
-	if d.rawSupported() {
-		client.askRaw()
+	if raw != nil && d.rawSupported() {
+		*raw = client.askRaw()
 	}
 	return client, nil
 }
@@ -138,18 +154,19 @@ func propBool(v *propVariant) bool {
 }
 
 // askRaw asks the client, before it's initialized, for the raw stream,
-// through IAudioClient2, from Windows 8.1 on. A client that doesn't take
-// it hears as calls do.
-func (c *iAudioClient) askRaw() {
+// through IAudioClient2, from Windows 8.1 on, and reports whether the
+// client took it.
+func (c *iAudioClient) askRaw() bool {
 	var c2 *iAudioClient2
 	r, _, _ := syscall.SyscallN(c.vtbl.queryInterface, uintptr(unsafe.Pointer(c)),
 		uintptr(unsafe.Pointer(&iidIAudioClient2)), uintptr(unsafe.Pointer(&c2)))
 	if check(r) != nil || c2 == nil {
-		return
+		return false
 	}
 	defer c2.release()
 	props := audioClientProperties{size: uint32(unsafe.Sizeof(audioClientProperties{})), category: categoryOther, options: streamOptionsRaw}
-	syscall.SyscallN(c2.vtbl.setClientProperties, uintptr(unsafe.Pointer(c2)), uintptr(unsafe.Pointer(&props)))
+	r, _, _ = syscall.SyscallN(c2.vtbl.setClientProperties, uintptr(unsafe.Pointer(c2)), uintptr(unsafe.Pointer(&props)))
+	return check(r) == nil
 }
 
 // micError returns err in the words of the microphone, when it's one of

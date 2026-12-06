@@ -19,13 +19,12 @@ func TestMicError(t *testing.T) {
 		{hresult(audclntEDeviceInUse), ErrMicrophoneBusy},
 		{hresult(eAccessDenied), ErrMicrophoneRefused},
 	} {
-		if got := micError(c.in); !errors.Is(got, c.want) {
+		if got := micError(c.in); !errors.Is(got, c.want) || !microphoneError(got) {
 			t.Errorf("%v: got %v, want %v", c.in, got, c.want)
 		}
 	}
 	for _, err := range []error{hresult(audclntEInvalidated), errors.New("other")} {
-		got := micError(err)
-		if errors.Is(got, ErrNoMicrophone) || errors.Is(got, ErrMicrophoneBusy) || errors.Is(got, ErrMicrophoneRefused) {
+		if got := micError(err); microphoneError(got) {
 			t.Errorf("%v: got %v", err, got)
 		}
 	}

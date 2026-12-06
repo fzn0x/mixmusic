@@ -566,6 +566,24 @@ func TestStageFollowsTheWindow(t *testing.T) {
 	}
 }
 
+// TestStageLineBetweenReports goes on to the next line at its time while
+// a Spotify device plays, between its reports, which come once a second
+// (#1034): the line changed only with the next report, its first words
+// sung already.
+func TestStageLineBetweenReports(t *testing.T) {
+	s, tt := stageOn(t, stageSong, 13*time.Second, false)
+	s.st.Source = &player.Source{Mode: player.ModeConnect}
+	tt.Frame()
+	if got := s.lyricsView.stage.scrolled; got != 2 {
+		t.Fatalf("at 13 s the stage follows line %d, want 2", got)
+	}
+	// No report comes: the line of 14 s starts by the song's clock.
+	tt.Advance(time.Second)
+	if got := s.lyricsView.stage.scrolled; got != 3 {
+		t.Errorf("a second on, with no report, the stage follows line %d, want 3", got)
+	}
+}
+
 // TestStageUpright stacks the stage on a phone held upright: the cover
 // small, beside the title, at the top, and the lyrics across the width
 // under them, in smaller lines. A computer's stage left the lyrics a column

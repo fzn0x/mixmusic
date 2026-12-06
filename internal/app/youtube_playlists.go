@@ -4,12 +4,10 @@ import (
 	"context"
 	"errors"
 	"log"
-	"strings"
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/youtube"
-	"github.com/fzn0x/mixmusic/locales"
 )
 
 // youtubeVideoID returns the video of a track on YouTube Music: its own, or
@@ -42,43 +40,18 @@ func youtubePlaylistID(id string) (string, error) {
 // CreateYouTubePlaylist makes a playlist on YouTube Music, private to the
 // account, of tracks of any service: Spotify tracks go in as their
 // recordings on YouTube Music, and those without one stay out. The
-// playlist is the user's, to add to and to delete.
+// playlist is the user's, to add to and to delete. SaveToNewYouTubePlaylist
+// tells how many went in.
 func (c *Collection) CreateYouTubePlaylist(ctx context.Context, title string, tracks []media.Track) (media.Playlist, error) {
 	return c.createOnYouTube(ctx, title, tracks, media.Private)
 }
 
 // createOnYouTube is CreateYouTubePlaylist of a playlist that privacy says
-// who may open.
+// who may open. A playlist made, of which a write after the first failed,
+// comes with the error.
 func (c *Collection) createOnYouTube(ctx context.Context, title string, tracks []media.Track, privacy media.Privacy) (media.Playlist, error) {
-	if !c.a.youtube.SignedIn() {
-		return media.Playlist{}, errNotSignedIn
-	}
-	var ids []string
-	for _, t := range tracks {
-		if id, err := c.a.youtubeVideoID(ctx, t); err == nil {
-			ids = append(ids, id)
-		}
-	}
-	if len(tracks) > 0 && len(ids) == 0 {
-		return media.Playlist{}, wordedLater("none of these tracks is on YouTube Music", locales.ExploreNoneOnYouTube, nil)
-	}
-	id, err := c.a.youtube.CreatePlaylistAs(ctx, title, ids, privacy)
-	if err != nil {
-		return media.Playlist{}, err
-	}
-	return media.Playlist{
-		ID:         media.ID(media.SourceYouTube, id),
-		Source:     media.SourceYouTube,
-		Title:      strings.TrimSpace(title),
-		TrackCount: len(ids),
-		Tracks:     []media.Track{},
-		Artwork:    []media.Image{},
-		Editable:   true,
-		Deletable:  true,
-		Mine:       true,
-		Privacy:    privacy,
-		URL:        "https://music.youtube.com/playlist?list=" + id,
-	}, nil
+	saved, err := c.SaveToNewYouTubePlaylist(ctx, title, tracks, SaveOptions{Privacy: privacy})
+	return saved.Playlist, err
 }
 
 // AddToYouTubePlaylist adds a track of any service to a playlist of the

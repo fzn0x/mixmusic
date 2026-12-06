@@ -554,6 +554,31 @@ memory: it never records or sends it.
 Where MixMusic can't hear what plays, as on a Spotify device elsewhere,
 the visualizer draws nothing, and the log says why.
 
+## What Identify a song hears
+
+[Identify a song](identify.md) hears sound to send, unlike the
+visualizer, and only during a take you start: up to 12 seconds of it go,
+as a WAV file of 16 kHz mono, to AudD or ACRCloud, the service of your
+key, and nothing else, nor at any other time.
+
+- **What MixMusic plays.** The engine keeps the last 12 seconds it
+  played, mixed down to mono, in memory alone: after the equalizer and
+  the sound effects, before the volume and the sleep timer's fade, so
+  that a song muted or played quietly is heard alike. It takes about a
+  megabyte, once something played, and is never written to disk nor sent
+  but by a take. Spotify, as it plays its own tracks, never reaches it.
+- **This computer's sound.** On Windows, the loopback of the default
+  output device, which hears every app, MixMusic and its web view too: so
+  MixMusic pauses what it plays for the take, and plays it again after.
+  On macOS 14.2 and later, a global tap, which hears every process, under
+  the same permission as the visualizer's tap. On Linux, a record stream
+  of PulseAudio's, or PipeWire's PulseAudio server, on
+  `@DEFAULT_MONITOR@`, the monitor of the default output. Each gives
+  float32 stereo at 48 kHz, which a take mixes down to mono and resamples
+  to 16 kHz with the engine's own resampler.
+- **A file** decodes as a deck decodes it, from 30 seconds in, then from
+  its middle.
+
 ## Buffering
 
 - **The stream.** A track's audio is fetched from its start in the

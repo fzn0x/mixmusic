@@ -804,7 +804,8 @@ talks to:
   over HTTPS for an empty answer.
 - **AudD or ACRCloud,** with a key of yours, only once you start a take of
   Identify a song: up to 12 seconds of the sound the take heard, as a WAV
-  file of 16 kHz mono, and your key.
+  file of 16 kHz mono, and your key. Of the microphone, that's the room
+  around your computer during the take.
 
 Plugins can send what they like: a plugin's permissions are shown to you,
 not enforced, which is why MixMusic asks you to trust a plugin before it
@@ -843,9 +844,11 @@ loopback, which hears only that app. On macOS 14.2 and later, it hears
 Spotify playing in MixMusic through a process tap, once you allow it, as
 macOS asks. It analyzes the audio in memory and never records or sends
 it. Identify a song is the one feature that sends sound: only during a
-take you start, it hears this computer, the last 12 seconds MixMusic
-played, or a file, and sends that sound to AudD or ACRCloud, the service
-of your key.
+take you start, it hears this computer, the microphone, the last 12
+seconds MixMusic played, or a file, and sends that sound to AudD or
+ACRCloud, the service of your key. It's the one feature that opens the
+microphone too: only for a take of the microphone you start, and only
+until that take ends.
 
 ## Credits
 

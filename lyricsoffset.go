@@ -14,6 +14,7 @@ package main
 
 import (
 	"math"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -47,11 +48,21 @@ func (s *shell) lyricsShift(t media.Track, ly lyrics.Lyrics) time.Duration {
 	return s.svc.Catalog.LyricsOffset(t, ly) + every
 }
 
-// lyricsAt is the time of the lyrics ly of the track t that the line sung
-// now lights at: the player's position, lyricsLead ahead, moved by
-// lyricsShift.
-func (s *shell) lyricsAt(t media.Track, ly lyrics.Lyrics) time.Duration {
-	return s.st.Position + lyricsLead(s.st.Speed) + s.lyricsShift(t, ly)
+// sungAt returns the line of ly, the lyrics of the track t, sung in the
+// frame c builds, -1 before the first: by the song's clock (songNow),
+// lyricsLead ahead, moved by lyricsShift. While the song plays, the view
+// is built again as the next line starts, rather than at the player's next
+// report, which a Spotify device's sends once a second: the line changed
+// with it, its first words sung already (#1034).
+func (s *shell) sungAt(c *ui.Context, t media.Track, ly lyrics.Lyrics) int {
+	clock := s.songNow(c.Now())
+	pos := clock.at(c.Now()) + lyricsLead(s.st.Speed) + s.lyricsShift(t, ly)
+	lines := ly.Lines
+	at := sort.Search(len(lines), func(i int) bool { return ms(lines[i].TimeMs) > pos }) - 1
+	if clock.moving && at+1 < len(lines) {
+		c.After(clock.wall(ms(lines[at+1].TimeMs) - pos))
+	}
+	return at
 }
 
 // seekLine plays the song from a line of lyrics moved by shift: from its

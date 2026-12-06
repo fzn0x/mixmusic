@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"math"
-	"sort"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -544,8 +543,7 @@ func (n *notch) lyrics(c *ui.Context, t media.Track) {
 		return
 	}
 	lines := l.value.Lines
-	pos := s.lyricsAt(t, l.value)
-	at := sort.Search(len(lines), func(i int) bool { return ms(lines[i].TimeMs) > pos }) - 1
+	at := s.sungAt(c, t, l.value)
 	// In Latin letters, as the user shows the lyrics of their language
 	// (lyricsromanize.go), or an embedded translation alongside them.
 	latin, how := s.latinLines(t, l.value)

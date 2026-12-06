@@ -107,6 +107,30 @@ type Desktop struct {
 	// MacBook's screen, and opens a player there (#46). It is on at
 	// first, and does nothing on other screens and systems.
 	NotchPlayer bool `json:"notchPlayer"`
+	// FloatingLyrics shows the lyrics sung in a see-through strip of their
+	// own, above the other windows, while a track is loaded (#607). It is
+	// off at first.
+	FloatingLyrics bool `json:"floatingLyrics"`
+	// FloatingLyricsLocked lets every click through the strip to the
+	// windows under it, and hides its toolbar. It is off at first.
+	FloatingLyricsLocked bool `json:"floatingLyricsLocked"`
+	// FloatingLyricsNext shows the line after the one sung under it, at
+	// half its size. It is on at first.
+	FloatingLyricsNext bool `json:"floatingLyricsNext"`
+	// FloatingLyricsSize is the size of the strip's line sung, in pixels at
+	// 100%: from MinFloatingLyricsSize to MaxFloatingLyricsSize, in steps
+	// of FloatingLyricsSizeStep, DefaultFloatingLyricsSize at first.
+	FloatingLyricsSize int `json:"floatingLyricsSize"`
+	// FloatingLyricsOpacity is how opaque the strip's words are, in
+	// percent: from 40 to 100, in steps of 10, 100 at first.
+	FloatingLyricsOpacity int `json:"floatingLyricsOpacity"`
+	// FloatingLyricsBackdrop is how opaque the backdrop behind the strip's
+	// words is, in percent: from 0, as at first, to 100, in steps of 10.
+	FloatingLyricsBackdrop int `json:"floatingLyricsBackdrop"`
+	// FloatingLyricsColor is the colour of the words sung in the strip: ""
+	// for the theme's accent, as at first, FloatingLyricsWhite, or one of
+	// the user's, as "#ff8800".
+	FloatingLyricsColor string `json:"floatingLyricsColor"`
 	// BackupEvery is how often MixMusic backs itself up (#592):
 	// BackupOff, as at first, BackupDaily, BackupWeekly, BackupMonthly or
 	// BackupAtQuit.
@@ -133,16 +157,23 @@ func defaultDesktop() Desktop {
 	d.DiscordFirstLine, d.DiscordSecondLine = DefaultDiscordFirstLine, DefaultDiscordSecondLine
 	d.DiscordCover, d.DiscordTimeLeft = true, true
 	d.NotchPlayer = true
+	d.FloatingLyricsNext = true
+	d.FloatingLyricsSize, d.FloatingLyricsOpacity = DefaultFloatingLyricsSize, 100
 	d.BackupKeep = 5
 	return d
 }
 
 // clean is d without a Discord application ID that isn't one, with lines of
-// the Discord status that Discord takes, and with a panel of the mini
-// player it has, and a zoom of it that is one.
+// the Discord status that Discord takes, with a panel of the mini player
+// it has, and a zoom of it that is one, and with floating lyrics of a
+// size, opacities and a colour they take.
 func (d Desktop) clean() Desktop {
 	d.MiniPanel = cleanMiniPanel(d.MiniPanel)
 	d.MiniZoom = zoomStep(d.MiniZoom, 0)
+	d.FloatingLyricsSize = cleanFloatingSize(d.FloatingLyricsSize)
+	d.FloatingLyricsOpacity = cleanPercent(d.FloatingLyricsOpacity, MinFloatingLyricsOpacity)
+	d.FloatingLyricsBackdrop = cleanPercent(d.FloatingLyricsBackdrop, 0)
+	d.FloatingLyricsColor = cleanFloatingColor(d.FloatingLyricsColor)
 	d.RoomPort, d.RoomAddress = cleanRoomPort(d.RoomPort), cleanRoomAddress(d.RoomAddress)
 	d.RoomName = cleanRoomName(d.RoomName)
 	d.RoomSongs = cleanRoomSongs(d.RoomSongs)

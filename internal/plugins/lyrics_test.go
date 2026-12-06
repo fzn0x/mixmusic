@@ -3,6 +3,9 @@ package plugins
 import (
 	"context"
 	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -164,5 +167,46 @@ func TestLyricsSourceRefused(t *testing.T) {
 	}
 	if order := h.a.Services().Catalog.LyricsSourceOrder(settings.Lyrics{}); len(order) != len(settings.LyricsSourceKeys) {
 		t.Errorf("a source refused was added: %+v", order)
+	}
+}
+
+// TestLyricsSourceFetches runs the example of docs/plugins.md: a source
+// that asks a catalogue on the web, by the title and artist it's asked
+// for, and answers with the LRC it gets.
+func TestLyricsSourceFetches(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("title") != "Song & Dance" || r.URL.Query().Get("artist") != "Artist" {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		fmt.Fprint(w, "[00:01.00]From the web\n[00:04.00]Again")
+	}))
+	defer srv.Close()
+	h := newTestHost(t)
+	onlyPluginSources(t, h)
+	h.install("web", manifest("web"), map[string]string{"index.js": fmt.Sprintf(`
+export default function activate(api) {
+  api.lyrics.addSource({
+    id: "archive",
+    name: "Archive",
+    credit: "The Lyrics Archive",
+    async get(track, query) {
+      const find = `+"`title=${encodeURIComponent(query.title)}&artist=${encodeURIComponent(query.artist)}`"+`;
+      const res = await fetch(%q + "/find?" + find);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`+"`the archive answered ${res.status}`"+`);
+      return await res.text();
+    },
+  });
+}`, srv.URL)})
+	h.enable("web")
+	catalog := h.a.Services().Catalog
+	h.wait("the source", func() bool { return catalog.PluginLyricsSourceName("web.archive") != "" })
+	l, err := catalog.Lyrics(context.Background(), songTitled("hhhhhhhhhhh", "Song & Dance (Official Video)"))
+	if err != nil || !l.Synced || l.Source != "The Lyrics Archive" || l.Lines[0].Text != "From the web" {
+		t.Fatalf("lyrics = %+v, %v", l, err)
+	}
+	if _, err := catalog.Lyrics(context.Background(), songTitled("iiiiiiiiiii", "Unknown")); !errors.Is(err, lyrics.ErrNotFound) {
+		t.Errorf("a song the catalogue doesn't have: %v", err)
 	}
 }

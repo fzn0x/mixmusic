@@ -461,6 +461,9 @@ type shell struct {
 	// cache is what Settings › Playback › Offline cache keeps between
 	// frames (settings_cache.go).
 	cache cacheView
+	// cached are the tracks the offline cache keeps, as Library ›
+	// Downloads lists them (downloadscached.go).
+	cached cachedList
 
 	// podcasts is what the podcasts' pages keep between frames.
 	podcasts podcastPages

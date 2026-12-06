@@ -208,6 +208,10 @@ func (s *shell) cacheSettings(c *ui.Context) {
 				line = locales.CacheSettingsTracksMergedLine(use.Tracks, byteSize(use.Bytes))
 			}
 			s.row(c, locales.CacheSettingsTracks(), line, func() {
+				// The list of them, in Library › Downloads (#550).
+				if s.button(c, "show-cache", locales.DownloadSettingsShow(), false).Label(locales.CacheSettingsShowLabel()).Disabled(use.Tracks == 0).Clicked() {
+					s.showCached()
+				}
 				if s.button(c, "clear-cache", locales.CacheSettingsClear(), false).Label(locales.CacheSettingsClearTracks()).Disabled(use.Tracks == 0).Clicked() {
 					if err := s.svc.System.ClearCache(); err != nil {
 						s.notes = append(s.notes, noticeOf(err))

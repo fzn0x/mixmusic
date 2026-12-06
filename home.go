@@ -120,9 +120,10 @@ func (s *shell) homePage(c *ui.Context) {
 			default:
 				key := g.key
 				s.problem(c, g.err, func() { s.forget(key) })
-				// Offline, the downloads still play: they're offered once,
-				// under the first service that failed.
-				if !failed && !networkOnline(s) && s.kept.Status().Tracks > 0 {
+				// Offline, the downloads still play, and the tracks of the
+				// offline cache: they're offered once, under the first
+				// service that failed.
+				if !failed && !networkOnline(s) && (s.kept.Status().Tracks > 0 || len(s.cachedTracks()) > 0) {
 					ui.Row(c).Margin(16, 0, 0).Children(func() {
 						if s.button(c, "home-downloads", locales.HomeOpenDownloads(), true).Clicked() {
 							s.navigate("/library/downloads")

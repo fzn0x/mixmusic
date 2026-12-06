@@ -118,6 +118,14 @@ func (pl *plugin) natives() *sobek.Object {
 		return pl.async(func(ctx context.Context) (any, error) { return svc.Catalog.LyricsMoved(ctx, t) })
 	})
 
+	// The sources of lyrics (lyrics.go).
+	set("addLyricsSource", func(call sobek.FunctionCall) sobek.Value {
+		id := call.Argument(0).String()
+		name(id, "the source's id")
+		return remover(pl.addLyricsSource(id, call.Argument(1).String(), call.Argument(2).String(),
+			function(call.Argument(3), "the source's get")))
+	})
+
 	// The library. The player hears of a dislike at once, as the
 	// interface's own buttons tell it: liking a disliked track takes the
 	// dislike back.

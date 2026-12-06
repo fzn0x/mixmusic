@@ -65,6 +65,14 @@
             radio: (track) => native.radio(track),
             lyrics: (track) => native.lyrics(track),
         }),
+        lyrics: Object.freeze({
+            addSource: (source) => {
+                const get = source.get;
+                if (typeof get !== "function")
+                    throw new TypeError("the source's get is not a function");
+                return native.addLyricsSource(String(source.id), String(source.name), String(source.credit ?? ""), (track, query) => get.call(source, track, query));
+            },
+        }),
         library: Object.freeze({
             isLiked: (id) => native.isLiked(String(id)),
             setLiked: (track, liked) => native.setLiked(track, Boolean(liked)),

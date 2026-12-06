@@ -37,24 +37,29 @@ const MaxText = 240
 
 // Song is what a service told of a song it named.
 type Song struct {
-	Title, Artist, Album, Genre string
+	Title  string `json:"title"`
+	Artist string `json:"artist,omitempty"`
+	Album  string `json:"album,omitempty"`
+	Genre  string `json:"genre,omitempty"`
 	// Released is the date of its release as the service writes it, as
 	// 2015-10-23, "" when it doesn't tell.
-	Released string
-	Label    string
+	Released string `json:"released,omitempty"`
+	Label    string `json:"label,omitempty"`
 	// ISRC is the recording's International Standard Recording Code.
-	ISRC string
+	ISRC string `json:"isrc,omitempty"`
 	// Cover is the address of its cover, HTTPS on the service's hosts, ""
 	// for none.
-	Cover string
+	Cover string `json:"cover,omitempty"`
 	// Link opens the song on the service, or on one it names, as Spotify,
 	// whose name LinkName holds; "" for none.
-	Link, LinkName string
+	Link     string `json:"link,omitempty"`
+	LinkName string `json:"linkName,omitempty"`
 	// SpotifyID and YouTubeID are the recording's IDs there, where the
 	// service names them.
-	SpotifyID, YouTubeID string
-	// Service names the service that named it, as Services lists it.
-	Service string
+	SpotifyID string `json:"spotifyId,omitempty"`
+	YouTubeID string `json:"youtubeId,omitempty"`
+	// Service names the service that named it, as AudD.
+	Service string `json:"service"`
 }
 
 // Kind is why a take names no song.

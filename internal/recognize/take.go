@@ -27,8 +27,10 @@ type Recording struct {
 	samples []float32
 	// level is the RMS of the last sound written, for a level meter.
 	level float64
-	// err is why the source stopped, once it did.
-	err error
+	// err is why the source stopped, once it did, and ended is set once
+	// the source has no more sound to give.
+	err   error
+	ended bool
 	// more wakes Listen as sound comes, or the source stops.
 	more chan struct{}
 	// conv turns what Write takes into 16 kHz mono, of rate and channels;
@@ -95,6 +97,23 @@ func (r *Recording) Fail(err error) {
 	r.poke()
 }
 
+// End tells the recording its source has no more sound to give, as
+// MixMusic's own sound while nothing plays: the take asks with what it
+// has, rather than wait for more.
+func (r *Recording) End() {
+	r.mu.Lock()
+	r.ended = true
+	r.mu.Unlock()
+	r.poke()
+}
+
+// done returns whether the source ended.
+func (r *Recording) done() bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.ended
+}
+
 func (r *Recording) poke() {
 	select {
 	case r.more <- struct{}{}:
@@ -123,6 +142,12 @@ func (r *Recording) failed() error {
 	return r.err
 }
 
+// Sound returns a copy of the last Longest of the sound, 16 kHz mono.
+func (r *Recording) Sound() []float32 {
+	s, _ := r.last()
+	return s
+}
+
 // last returns a copy of the last Longest of the sound, and why the source
 // stopped, if it did.
 func (r *Recording) last() ([]float32, error) {
@@ -149,13 +174,19 @@ func (c *Client) Listen(ctx context.Context, r *Recording) (Song, error) {
 func (c *Client) listen(ctx context.Context, r *Recording, tries []time.Duration) (Song, error) {
 	start := c.now()
 	heardAny := false
+	// tried is how much sound the last try sent.
+	var tried time.Duration
 	for i, want := range tries {
 		if i+1 < len(tries) && r.Heard() >= tries[i+1] {
 			continue // the next try has more of it
 		}
-		for r.Heard() < want {
+		ended := false
+		for r.Heard() < want && !ended {
 			if err := r.failed(); err != nil {
 				return Song{}, &Error{Kind: Capture, Err: err}
+			}
+			if ended = r.done(); ended {
+				break
 			}
 			wait := start.Add(want + late).Sub(c.now())
 			if wait <= 0 {
@@ -171,6 +202,11 @@ func (c *Client) listen(ctx context.Context, r *Recording, tries []time.Duration
 			}
 			t.Stop()
 		}
+		heard := r.Heard()
+		if heard < minClip || heard <= tried {
+			break // a source that ended with no more to send
+		}
+		tried = heard
 		samples, _ := r.last()
 		song, err := c.Identify(ctx, samples)
 		switch KindOf(err) {
@@ -180,12 +216,14 @@ func (c *Client) listen(ctx context.Context, r *Recording, tries []time.Duration
 			}
 			return Song{}, err
 		case Silence:
-			continue
 		case NoMatch:
 			heardAny = true
-			continue
+		default:
+			return Song{}, err
 		}
-		return Song{}, err
+		if ended {
+			break
+		}
 	}
 	if heardAny {
 		return Song{}, &Error{Kind: NoMatch, Service: c.svc.Name()}

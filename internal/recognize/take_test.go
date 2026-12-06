@@ -167,3 +167,27 @@ func TestClips(t *testing.T) {
 		t.Errorf("got %v after %d clips", err, svc.count())
 	}
 }
+
+// TestListenEnded: a source that has no more sound, as MixMusic paused, is
+// asked once with what it has, rather than waited for.
+func TestListenEnded(t *testing.T) {
+	c, svc, _ := newFakeClient(fail(NoMatch, 0))
+	r, _ := NewRecording(48000, 1)
+	mono := tone(6 * 48000)
+	r.Write(mono)
+	r.End()
+	start := time.Now()
+	if _, err := c.Listen(context.Background(), r); KindOf(err) != NoMatch || svc.count() != 1 {
+		t.Errorf("got %v after %d clips", err, svc.count())
+	}
+	if time.Since(start) > time.Second {
+		t.Errorf("waited %v", time.Since(start))
+	}
+	// Nothing at all is silence.
+	c, svc, _ = newFakeClient(match("x"))
+	r, _ = NewRecording(48000, 1)
+	r.End()
+	if _, err := c.Listen(context.Background(), r); KindOf(err) != Silence || svc.count() != 0 {
+		t.Errorf("got %v after %d clips", err, svc.count())
+	}
+}

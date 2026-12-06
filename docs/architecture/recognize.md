@@ -57,7 +57,8 @@ take. The [user's page](../identify.md) tells what it does.
   loop, asking `IAudioClient2::SetClientProperties` for
   `AUDCLNT_STREAMOPTIONS_RAW` where the device's
   `PKEY_Devices_AudioDevice_RawProcessingSupported` says it has a raw
-  stream (`mic_windows.go`); on macOS an input queue,
+  stream, and asking again without it where that stream doesn't start
+  (`mic_windows.go`); on macOS an input queue,
   `AudioQueueNewInput`, of four buffers of 50 ms (`mic_darwin.go`); on
   Linux a record stream of PulseAudio's simple API on the default source,
   or ALSA's `default` capture device, `snd_pcm_readi`, where no server

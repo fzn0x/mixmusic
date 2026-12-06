@@ -1,12 +1,15 @@
 package stream
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"io"
 	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -31,11 +34,28 @@ type Cache struct {
 }
 
 // extensions maps content types to the extensions cached files get, which
-// tell the content type back when they are served.
+// tell the content type back when they are served. YouTube's audio is
+// WebM, MP4 or MP3; FLAC, Ogg and WAV come of a music server's tracks.
 var extensions = map[string]string{
 	"audio/webm": ".webm",
 	"audio/mp4":  ".m4a",
 	"audio/mpeg": ".mp3",
+	"audio/flac": ".flac",
+	"audio/ogg":  ".ogg",
+	"audio/wav":  ".wav",
+}
+
+// trackKeyRe matches the name the audio of a track of another source than
+// YouTube is cached by (TrackKey).
+var trackKeyRe = regexp.MustCompile(`^[a-z]{2,8}-[0-9a-f]{32}$`)
+
+// TrackKey is the name the audio of a track of another source than YouTube
+// is cached by, in place of a video's ID: prefix, as the source's prefix of
+// IDs, and a hash of what tells the track, as its server and its ID there,
+// so that the name tells nothing of them.
+func TrackKey(prefix, track string) string {
+	sum := sha256.Sum256([]byte(track))
+	return prefix + "-" + hex.EncodeToString(sum[:16])
 }
 
 // NewCache returns a cache in dir of at most limit bytes; 0 caches nothing,
@@ -324,6 +344,19 @@ func (c *capture) Abort() {
 	os.Remove(c.f.Name())
 }
 
+// Put keeps data, the whole audio of the track cached by key, of the
+// content type mime, as a stream that came whole is kept, and reports
+// whether the cache took it.
+func (c *Cache) Put(key, mime string, data []byte) bool {
+	w := c.Begin(key, mime, int64(len(data)))
+	if w == nil {
+		return false
+	}
+	w.Write(data)
+	w.Commit()
+	return c.Has(key)
+}
+
 // Usage returns the bytes and the number of tracks the cache holds.
 func (c *Cache) Usage() (bytes int64, tracks int) {
 	for _, f := range c.files() {
@@ -349,7 +382,8 @@ type cachedFile struct {
 }
 
 // isCacheFile reports whether name has a cached audio file name: a valid
-// video ID (optionally followed by .5.1 or .aac) and a known audio extension.
+// video ID (optionally followed by .5.1 or .aac), or a TrackKey, and a
+// known audio extension.
 func isCacheFile(name string) bool {
 	stem := ""
 	for _, ext := range extensions {
@@ -366,7 +400,7 @@ func isCacheFile(name string) bool {
 	} else if s, ok := strings.CutSuffix(stem, ".aac"); ok {
 		stem = s
 	}
-	return ValidVideoID(stem)
+	return ValidVideoID(stem) || trackKeyRe.MatchString(stem)
 }
 
 // files lists the cached tracks, the least recently played first.

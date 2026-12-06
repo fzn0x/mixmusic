@@ -59,6 +59,8 @@ type Proxy struct {
 
 	mu       sync.Mutex
 	failures map[string]error // why the last request of a video failed
+	// sources are the Sources open, by their path, for Downloaded.
+	sources map[string]*Source
 	// media sends the requests of streams, to their other servers too.
 	media mediaServers
 	// stall, reconnect and backoff are stallTimeout, reconnectTimeout and

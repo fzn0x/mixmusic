@@ -110,6 +110,7 @@ func (p *Proxy) open(ctx context.Context, videoID, path string, interrupted func
 		}
 		return nil, ErrLoad
 	}
+	p.opened(s)
 	return s, nil
 }
 
@@ -280,6 +281,9 @@ func (s *Source) Wake() {
 
 // Close stops the download.
 func (s *Source) Close() error {
+	if s.p != nil {
+		s.p.closed(s)
+	}
 	s.cancel()
 	s.mu.Lock()
 	s.closed = true

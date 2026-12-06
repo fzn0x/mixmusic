@@ -971,6 +971,16 @@ func (m *Manager) Serve(w http.ResponseWriter, r *http.Request, videoID string) 
 	return true
 }
 
+// File returns the file the downloaded audio of a video is in, as
+// stream.Filed: for Automix to measure it (#551).
+func (m *Manager) File(videoID string) (string, bool) {
+	if m == nil {
+		return "", false
+	}
+	path, ok := m.Snapshot().files[videoID]
+	return path, ok
+}
+
 // Estimate is about how many bytes the audio of tracks takes, downloaded
 // in quality: YouTube's streams take about 17,000 bytes a second at their
 // best, and 6,500 at data saver, a track of no known length 3.5 MB or 1.3.

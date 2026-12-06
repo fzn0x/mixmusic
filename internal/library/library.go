@@ -40,6 +40,9 @@ type Playlist struct {
 	Tracks      []media.Track `json:"tracks"`
 	Created     time.Time     `json:"created"`
 	Updated     time.Time     `json:"updated"`
+	// YouTube links the mix to a playlist on YouTube Music that keeps in
+	// step with it (links.go), or is nil.
+	YouTube *YouTubeLink `json:"youtube,omitempty"`
 }
 
 // Play is a track the user played, and when.
@@ -100,6 +103,9 @@ type Library struct {
 	// marks holds the IDs of what is pinned and hidden, as disliked does
 	// of the disliked tracks.
 	marks atomic.Pointer[markIndex]
+	// linkedEdits is told of the edits of the mixes kept in step with a
+	// playlist (links.go).
+	linkedEdits atomic.Pointer[func(id string)]
 	// folders keeps the folders as they listed last (folders.go), and
 	// tags the tags (tags.go).
 	folders folderMemo
@@ -266,17 +272,26 @@ func (l *Library) CreatePlaylist(title, description string, tracks []media.Track
 }
 
 // editPlaylist changes a playlist with fn, which keeps its place: only
-// the time it changed, which Recently changed sorts by, is new.
+// the time it changed, which Recently changed sorts by, is new. A mix kept
+// in step with a playlist whose tracks or name fn changed waits to send
+// them, and the edit is told (links.go).
 func (l *Library) editPlaylist(id string, fn func(p *Playlist)) error {
-	return l.file.Update(func(d *Data) error {
+	edited := false
+	err := l.file.Update(func(d *Data) error {
 		i := slices.IndexFunc(d.Playlists, func(p Playlist) bool { return p.ID == id })
 		if i < 0 {
 			return ErrNoPlaylist
 		}
+		was := d.Playlists[i].mark()
 		fn(&d.Playlists[i])
 		d.Playlists[i].Updated = l.now()
+		edited = d.Playlists[i].leftStep(was)
 		return nil
 	})
+	if edited && err == nil {
+		l.toldLinkedEdit(id)
+	}
+	return err
 }
 
 // UpdatePlaylist changes the title and the description of a playlist.

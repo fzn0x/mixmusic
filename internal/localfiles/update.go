@@ -127,6 +127,7 @@ func (x *Index) update(ctx context.Context, changed map[string]bool) (rescan boo
 	if ctx.Err() != nil {
 		return false
 	}
+	stamp(read, old, x.now())
 	for path, e := range read {
 		next[path] = e
 		dirty = true

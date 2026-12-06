@@ -44,6 +44,10 @@ type Entry struct {
 	DurationMs   int      `json:"durationMs,omitempty"`
 	// Explicit is set for a file its tags' content advisory marks explicit.
 	Explicit bool `json:"explicit,omitempty"`
+	// Added is when a scan first saw the file, in nanoseconds since 1970,
+	// which Songs sorts by (#645): 0 for a file indexed before the index
+	// kept it, which sorts by its time of change.
+	Added int64 `json:"added,omitempty"`
 	// Art is the file of the cover in the folder of covers, "" without
 	// one.
 	Art string `json:"art,omitempty"`

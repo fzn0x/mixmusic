@@ -117,6 +117,7 @@ func (x *Index) scan(ctx context.Context, folders []string) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
+	stamp(read, old, x.now())
 	// A drive unplugged while the scan read it isn't there at its end:
 	// what the scan found of it doesn't count.
 	for i := range status {

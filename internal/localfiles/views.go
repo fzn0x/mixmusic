@@ -39,6 +39,8 @@ type views struct {
 	byAlbum  map[string]int
 	byArtist map[string]int
 	text     []string
+	// added ranks the tracks by when their files came (added.go).
+	added map[string]int
 }
 
 // view returns the views of the index as it is.
@@ -55,6 +57,7 @@ func (x *Index) view() *views {
 			entries = append(entries, e)
 		}
 	}
+	var leads []Entry
 	// Tracks in the order of their albums, then of their numbers and
 	// titles, as a shelf of records.
 	keys := make(map[string][2]string, len(entries))
@@ -86,6 +89,7 @@ func (x *Index) view() *views {
 		if lead {
 			v.tracks = append(v.tracks, shown)
 			v.text = append(v.text, fold(text))
+			leads = append(leads, e)
 		}
 		if t.Album != nil {
 			a, ok := albumOf[t.Album.ID]
@@ -151,6 +155,11 @@ func (x *Index) view() *views {
 		v.byArtist[id] = len(v.artists)
 		v.artists = append(v.artists, *r)
 	}
+	ids := make([]string, len(v.tracks))
+	for i, t := range v.tracks {
+		ids[i] = t.ID
+	}
+	v.added = addedRanks(ids, leads)
 	x.views = v
 	return v
 }

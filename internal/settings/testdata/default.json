@@ -124,6 +124,11 @@
       }
     ]
   },
+  "identify": {
+    "play": false,
+    "history": true,
+    "source": "computer"
+  },
   "equalizer": {
     "enabled": false,
     "preset": "flat",

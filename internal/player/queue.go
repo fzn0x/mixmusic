@@ -31,7 +31,7 @@ func (p *Player) PlayWithRadio(t media.Track) {
 			return
 		}
 		p.playTracks([]media.Track{t}, 0)
-		if len(p.s.Queue) == 0 || !p.svc.Settings().Autoplay || spoken(t) || t.Source == media.SourceFile {
+		if len(p.s.Queue) == 0 || !p.svc.Settings().Autoplay || spoken(t) || media.Owned(t.Source) {
 			return
 		}
 		seed := p.s.Queue[0]

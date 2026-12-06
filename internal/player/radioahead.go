@@ -36,7 +36,7 @@ type radioAhead struct {
 // autoplay is on, and seed has a radio, as pastEnd asks.
 func (p *Player) radioFollows(seed Item) bool {
 	return p.s.Repeat == RepeatOff && p.s.nextIndex() < 0 && p.passing.radios < maxEmptyRadios &&
-		!spoken(seed.Track) && seed.Track.Source != media.SourceFile && p.svc.Settings().Autoplay
+		!spoken(seed.Track) && !media.Owned(seed.Track.Source) && p.svc.Settings().Autoplay
 }
 
 // askRadioAhead asks for autoplay's radio while the last entry of the

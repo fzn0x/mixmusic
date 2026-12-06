@@ -524,9 +524,13 @@ type Player struct {
 	// stalls counts the stream's Buffering events, so that a check of the
 	// network after one tells it is the last.
 	stalls int
-	// offlineSkips counts the entries skipped for want of the network
-	// since a track last played: no more than the queue holds are.
+	// offlineSkips counts the entries skipped for want of the network,
+	// or of their source (sourcedown.go), since a track last played: no
+	// more than the queue holds are.
 	offlineSkips int
+	// toldDown is when the user was last told that a source doesn't
+	// answer.
+	toldDown time.Time
 	// askedAt is when the current track was asked to play, from askedFrom,
 	// until it sounds: the log tells when that took long.
 	askedAt   time.Time

@@ -108,6 +108,48 @@ func TestPhoneNowPlayingSheetCloses(t *testing.T) {
 	}
 }
 
+// TestPhoneSheetFillsTheScreen lays the sheet's first page out over the
+// whole screen of a tall phone, as a Galaxy S24+'s 412 by 915 DIPs: the
+// cover at the top, the title, the seek bar and the buttons at the foot,
+// not with the foot empty (#1036). A short phone's page keeps its buttons
+// under its seek bar, and scrolls.
+func TestPhoneSheetFillsTheScreen(t *testing.T) {
+	for _, d := range []struct {
+		w, h int
+		tall bool
+	}{{412, 915, true}, {360, 640, false}} {
+		asDevice(t, "android", d.w, d.h)
+		s := newTestShell(t)
+		s.p.PlayTracks(testTracks[:1], 0)
+		s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
+		tt := testerOf(t, s, d.w, d.h)
+		tt.SetInsets(24, 0, 48, 0)
+		s.openNowSheet()
+		tt.Frame()
+		settle(tt)
+		bar, ok := tt.Find(locales.PlayerSeek())
+		if !ok {
+			t.Fatalf("%dx%d: the sheet shows no seek bar: %q", d.w, d.h, tt.Texts())
+		}
+		// The sheet's like button, under its seek bar: the player bar under
+		// the sheet has one too.
+		var like ui.Rect
+		for _, a := range tt.AccessAll() {
+			if a.Name == locales.PlayerLike() && a.Bounds.Y > bar.Y {
+				like = a.Bounds
+			}
+		}
+		if like.H == 0 {
+			t.Fatalf("%dx%d: the sheet shows no like button under its seek bar", d.w, d.h)
+		}
+		// The page's foot: the screen's, over the home bar, less the page's
+		// padding and the buttons' room.
+		if foot := float32(d.h - 48 - 24 - 48); d.tall && like.Y+like.H < foot {
+			t.Errorf("%dx%d: the buttons end at %v, over an empty foot from %v", d.w, d.h, like.Y+like.H, foot)
+		}
+	}
+}
+
 // TestPhoneNowPlayingSheetStage opens the full-screen lyrics from the
 // sheet's first page and from its lyrics.
 func TestPhoneNowPlayingSheetStage(t *testing.T) {

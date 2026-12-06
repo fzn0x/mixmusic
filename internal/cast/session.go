@@ -49,6 +49,10 @@ type MediaStatus struct {
 	Duration time.Duration
 	// ContentID is the URL of the media, when the status tells it.
 	ContentID string
+	// Item is the item of the queue the status is of (currentItemId), and
+	// Loading the one the device loads to play next (loadingItemId), as the
+	// device numbers them: 0 when it tells none (queue.go).
+	Item, Loading int
 }
 
 // Volume is a device's volume.
@@ -110,8 +114,12 @@ type Session struct {
 	// requestId of a load under way, whose answer tells its media session.
 	media   int
 	loading int
-	volume  Volume
-	ended   bool
+	// items are the items of the queue the session loaded, by the device's
+	// numbers: a status of another media session that plays one of them is
+	// the queue's, as it moves on, not another sender's (queue.go).
+	items  map[int]bool
+	volume Volume
+	ended  bool
 }
 
 // ErrStopped is why a session ends that the device ended: its receiver
@@ -231,33 +239,47 @@ func (s *Session) receiverStatus(ctx context.Context) (receiverStatus, error) {
 	return parseReceiverStatus(r.msg.Payload)
 }
 
-// Load has the device play m, in a media session of its own, and returns
-// its first status.
-func (s *Session) Load(ctx context.Context, m Media) (MediaStatus, error) {
+// mediaInfo is m as the protocol's MediaInformation, with what shows of it
+// on the device's screen unless bare.
+func mediaInfo(m Media, bare bool) map[string]any {
 	media := map[string]any{"contentId": m.URL, "contentUrl": m.URL, "streamType": "BUFFERED", "contentType": m.ContentType}
 	if m.Duration > 0 {
 		media["duration"] = m.Duration.Seconds()
 	}
 	meta := map[string]any{"metadataType": 3} // a music track
 	put := func(k, v string) {
-		if v != "" {
+		if v != "" && !bare {
 			meta[k] = v
 		}
 	}
 	put("title", m.Title)
 	put("artist", m.Artist)
 	put("albumName", m.Album)
-	if m.Image != "" {
+	if m.Image != "" && !bare {
 		meta["images"] = []map[string]string{{"url": m.Image}}
 	}
 	media["metadata"] = meta
+	return media
+}
+
+// Load has the device play m, in a media session of its own, and returns
+// its first status.
+func (s *Session) Load(ctx context.Context, m Media) (MediaStatus, error) {
+	st, _, err := s.load(ctx, map[string]any{"type": "LOAD", "media": mediaInfo(m, false), "autoplay": m.Autoplay,
+		"currentTime": m.Start.Seconds()})
+	return st, err
+}
+
+// load sends a load, of one media or of a queue, as payload, and returns
+// the first status of the media session it starts, and its answer.
+func (s *Session) load(ctx context.Context, payload map[string]any) (MediaStatus, reply, error) {
 	id := s.c.newID()
 	s.mu.Lock()
-	app, transport := s.app, s.transport
+	payload["sessionId"] = s.app
+	transport := s.transport
 	s.loading = id
 	s.mu.Unlock()
-	r, err := s.c.requestAs(ctx, id, nsMedia, transport, map[string]any{"type": "LOAD", "sessionId": app, "media": media,
-		"autoplay": m.Autoplay, "currentTime": m.Start.Seconds()})
+	r, err := s.c.requestAs(ctx, id, nsMedia, transport, payload)
 	var sts []MediaStatus
 	if err == nil {
 		if sts, err = parseMediaStatus(r.msg.Payload, time.Now()); err == nil && len(sts) == 0 {
@@ -270,12 +292,13 @@ func (s *Session) Load(ctx context.Context, m Media) (MediaStatus, error) {
 		s.loading = 0
 	}
 	if err != nil {
-		return MediaStatus{}, err
+		return MediaStatus{}, r, err
 	}
 	// The answer names the load's media session, whose statuses come from
-	// now on, as the answer itself does (onMessage).
-	s.media = sts[0].Session
-	return sts[0], nil
+	// now on, as the answer itself does (onMessage). A queue the load
+	// leaves numbers its items.
+	s.media, s.items = sts[0].Session, nil
+	return sts[0], r, nil
 }
 
 // mediaCommand sends a command of the media loaded, with fields, and waits
@@ -392,6 +415,11 @@ func (s *Session) onMessage(m message, h header) {
 		if len(sts) > 0 && h.RequestID != 0 && h.RequestID == s.loading {
 			// The answer to the load under way names its media session.
 			s.media, s.loading = sts[0].Session, 0
+		}
+		if len(sts) > 0 && s.media != 0 && s.loading == 0 && sts[0].Session > s.media && s.items[sts[0].Item] {
+			// The queue moved on to an item of its own in a media session
+			// of its own.
+			s.media = sts[0].Session
 		}
 		media, loading := s.media, s.loading != 0
 		s.mu.Unlock()
@@ -524,6 +552,8 @@ func parseMediaStatus(payload []byte, at time.Time) ([]MediaStatus, error) {
 			IdleReason     string  `json:"idleReason"`
 			CurrentTime    float64 `json:"currentTime"`
 			PlaybackRate   float64 `json:"playbackRate"`
+			CurrentItemID  int     `json:"currentItemId"`
+			LoadingItemID  int     `json:"loadingItemId"`
 			Media          *struct {
 				ContentID string  `json:"contentId"`
 				Duration  float64 `json:"duration"`
@@ -536,7 +566,8 @@ func parseMediaStatus(payload []byte, at time.Time) ([]MediaStatus, error) {
 	out := make([]MediaStatus, 0, len(msg.Status))
 	for _, st := range msg.Status {
 		ms := MediaStatus{Session: st.MediaSessionID, State: PlayerState(st.PlayerState), IdleReason: st.IdleReason,
-			Position: seconds(st.CurrentTime), Rate: st.PlaybackRate, At: at}
+			Position: seconds(st.CurrentTime), Rate: st.PlaybackRate, At: at, Item: st.CurrentItemID,
+			Loading: st.LoadingItemID}
 		if ms.Rate <= 0 {
 			ms.Rate = 1
 		}

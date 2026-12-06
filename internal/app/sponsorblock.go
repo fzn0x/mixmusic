@@ -299,6 +299,17 @@ func (s engineStream) SetSkips(url string, skips []audio.Skip) { s.e.SetSkips(ur
 
 var _ player.Skipper = engineStream{}
 
+// SetSkips passes the parts on to the stream roomStream wraps. roomStream
+// embeds the player.Stream interface, which holds no SetSkips: without
+// it, the app's player had no Skipper, and the parts played (#1064).
+func (s roomStream) SetSkips(url string, skips []audio.Skip) {
+	if sk, ok := s.Stream.(player.Skipper); ok {
+		sk.SetSkips(url, skips)
+	}
+}
+
+var _ player.Skipper = roomStream{}
+
 // Skipped tells the player of a part the engine passed over, as
 // audio.SkipEvents.
 func (e engineEvents) Skipped(url string, from, to time.Duration) {

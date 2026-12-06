@@ -1,7 +1,7 @@
 # Accounts
 <!-- docs: group=start order=20 -->
 
-Sign in to YouTube Music, Spotify, Last.fm, ListenBrainz and Libre.fm in MixMusic, all optional:
+Sign in to YouTube Music, Spotify, your own music server, Last.fm, ListenBrainz and Libre.fm in MixMusic, all optional:
 the sign-in window, your own browser, a browser's session, brand channels, scrobbling and signing out.
 
 MixMusic needs no account: YouTube Music's search, artists, albums,
@@ -260,6 +260,16 @@ likes, saved albums and playlists, followed artists and followed shows
 reach Spotify. [Dislikes](playing-music.md#dislikes-and-skipping) stay in
 MixMusic, as Spotify takes none.
 
+## Music server
+
+Settings › Accounts › Music server signs in to your own server, between
+YouTube Music and Last.fm: Navidrome or another Subsonic server, or
+Jellyfin, at the address you give, with your user name and your password,
+or an API key of a Subsonic server's. **test** says what fails before
+you sign in, and Server quality chooses the files as the server keeps
+them, or a smaller transcode. [Your music server](music-server.md) tells
+how, and what MixMusic sends it.
+
 ## Last.fm
 
 MixMusic scrobbles what you listen to to your Last.fm profile, with a
@@ -412,6 +422,9 @@ Each account has its button in Settings › Accounts, which asks first:
   stay on ListenBrainz, or on your server.
 - **Libre.fm: disconnect.** MixMusic forgets the connection; your
   scrobbles stay on Libre.fm, or on the GNU FM server.
+- **Music server: sign out.** MixMusic forgets the sign-in, and the plays
+  still to send it; your music stays on the server. A Jellyfin server
+  ends the session too.
 
 Signing out deletes the sign-in from your computer. What MixMusic keeps
 itself, your [liked songs, mixes and history](library.md), stays. The YouTube Music

@@ -187,6 +187,7 @@ func (s *shell) speedMenu(c *ui.Context, anchor ui.Element, open *bool, speed *f
 					ui.Text(c, speedLabel(*speed)).FontSize(k.smallSize()).FontFeatures("tnum").TextColor(k.muted).
 						Width(40).TextAlign(ui.End).SingleLine()
 				})
+				s.moodRows(c, open)
 			})
 		})
 	})

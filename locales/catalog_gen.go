@@ -7128,6 +7128,24 @@ func (msgs Messages) CmdSleepTrack() string {
 	return Catalog.Format(msgs.locale, "cmdSleepTrack", nil)
 }
 
+// CmdSoundMood says "Sound mood: {mood}"
+// in the language the app shows.
+//
+// A command of the command palette, in its Playback group, one for each
+// sound mood (#547): it plays songs in that mood from now on. {mood} is the
+// mood's name: moodOff, moodSlowed, moodNightcore or mood8D.
+func CmdSoundMood(mood string) string { return In(i18n.Locale()).CmdSoundMood(mood) }
+
+// CmdSoundMood says "Sound mood: {mood}"
+// in the language of msgs.
+//
+// A command of the command palette, in its Playback group, one for each
+// sound mood (#547): it plays songs in that mood from now on. {mood} is the
+// mood's name: moodOff, moodSlowed, moodNightcore or mood8D.
+func (msgs Messages) CmdSoundMood(mood string) string {
+	return Catalog.Format(msgs.locale, "cmdSoundMood", map[string]any{"mood": mood})
+}
+
 // CmdSpeedAt says "{kind, select, podcasts {Podcasts} other {Songs}} play at {speed}"
 // in the language the app shows.
 func CmdSpeedAt(kind string, speed string) string { return In(i18n.Locale()).CmdSpeedAt(kind, speed) }
@@ -27490,6 +27508,460 @@ func MixCoverUse(title string) string { return In(i18n.Locale()).MixCoverUse(tit
 // in the language of msgs.
 func (msgs Messages) MixCoverUse(title string) string {
 	return Catalog.Format(msgs.locale, "mixCoverUse", map[string]any{"title": title})
+}
+
+// Mood8D says "8D"
+// in the language the app shows.
+//
+// A sound mood: the song's sound turns around the listener's head. A choice
+// of Settings › Playback › Sound mood, of the speed button's menu by
+// the player and of the mini player's right-click menu, and the {mood} of
+// cmdSoundMood, moodMenuLabel and moodTurnOff; the player bar shows it
+// after the artists while it plays. 8D is what the genre is called: keep it
+// unless the language writes it otherwise.
+func Mood8D() string { return In(i18n.Locale()).Mood8D() }
+
+// Mood8D says "8D"
+// in the language of msgs.
+//
+// A sound mood: the song's sound turns around the listener's head. A choice
+// of Settings › Playback › Sound mood, of the speed button's menu by
+// the player and of the mini player's right-click menu, and the {mood} of
+// cmdSoundMood, moodMenuLabel and moodTurnOff; the player bar shows it
+// after the artists while it plays. 8D is what the genre is called: keep it
+// unless the language writes it otherwise.
+func (msgs Messages) Mood8D() string {
+	return Catalog.Format(msgs.locale, "mood8D", nil)
+}
+
+// Mood8DDesc says "The sound turns around your head, best heard in headphones."
+// in the language the app shows.
+//
+// Under 8D (mood8D), a choice of Settings › Playback › Sound mood.
+func Mood8DDesc() string { return In(i18n.Locale()).Mood8DDesc() }
+
+// Mood8DDesc says "The sound turns around your head, best heard in headphones."
+// in the language of msgs.
+//
+// Under 8D (mood8D), a choice of Settings › Playback › Sound mood.
+func (msgs Messages) Mood8DDesc() string {
+	return Catalog.Format(msgs.locale, "mood8DDesc", nil)
+}
+
+// MoodDirection says "8D direction"
+// in the language the app shows.
+//
+// In Settings › Playback › Sound mood, while 8D is chosen: the row of
+// which way 8D turns the sound around the head, and the name of its choice
+// to screen readers.
+func MoodDirection() string { return In(i18n.Locale()).MoodDirection() }
+
+// MoodDirection says "8D direction"
+// in the language of msgs.
+//
+// In Settings › Playback › Sound mood, while 8D is chosen: the row of
+// which way 8D turns the sound around the head, and the name of its choice
+// to screen readers.
+func (msgs Messages) MoodDirection() string {
+	return Catalog.Format(msgs.locale, "moodDirection", nil)
+}
+
+// MoodDirectionDesc says "Which way the sound passes in front of you."
+// in the language the app shows.
+//
+// Under 8D direction (moodDirection), in Settings › Playback › Sound
+// mood.
+func MoodDirectionDesc() string { return In(i18n.Locale()).MoodDirectionDesc() }
+
+// MoodDirectionDesc says "Which way the sound passes in front of you."
+// in the language of msgs.
+//
+// Under 8D direction (moodDirection), in Settings › Playback › Sound
+// mood.
+func (msgs Messages) MoodDirectionDesc() string {
+	return Catalog.Format(msgs.locale, "moodDirectionDesc", nil)
+}
+
+// MoodHint says "A sound mood changes the songs MixMusic plays itself. Podcasts play as they are, and so does everything Spotify's pla…"
+// in the language the app shows.
+//
+// Under the choices of Settings › Playback › Sound mood. Slowed +
+// reverb and Nightcore are the moods' names, as moodSlowed and
+// moodNightcore say them.
+func MoodHint() string { return In(i18n.Locale()).MoodHint() }
+
+// MoodHint says "A sound mood changes the songs MixMusic plays itself. Podcasts play as they are, and so does everything Spotify's pla…"
+// in the language of msgs.
+//
+// Under the choices of Settings › Playback › Sound mood. Slowed +
+// reverb and Nightcore are the moods' names, as moodSlowed and
+// moodNightcore say them.
+func (msgs Messages) MoodHint() string {
+	return Catalog.Format(msgs.locale, "moodHint", nil)
+}
+
+// MoodLeftToRight says "Left to right"
+// in the language the app shows.
+//
+// A choice of 8D direction (moodDirection): the sound passes in front of
+// the listener from their left to their right.
+func MoodLeftToRight() string { return In(i18n.Locale()).MoodLeftToRight() }
+
+// MoodLeftToRight says "Left to right"
+// in the language of msgs.
+//
+// A choice of 8D direction (moodDirection): the sound passes in front of
+// the listener from their left to their right.
+func (msgs Messages) MoodLeftToRight() string {
+	return Catalog.Format(msgs.locale, "moodLeftToRight", nil)
+}
+
+// MoodLockedCast says "{device} plays songs as they are"
+// in the language the app shows.
+//
+// A lowercase fragment, the {why} of moodMenuLabel: why no sound mood plays
+// while the player plays on a cast device, which plays what MixMusic sends
+// it.
+func MoodLockedCast(device string) string { return In(i18n.Locale()).MoodLockedCast(device) }
+
+// MoodLockedCast says "{device} plays songs as they are"
+// in the language of msgs.
+//
+// A lowercase fragment, the {why} of moodMenuLabel: why no sound mood plays
+// while the player plays on a cast device, which plays what MixMusic sends
+// it.
+func (msgs Messages) MoodLockedCast(device string) string {
+	return Catalog.Format(msgs.locale, "moodLockedCast", map[string]any{"device": device})
+}
+
+// MoodLockedEpisode says "podcasts play as they are"
+// in the language the app shows.
+//
+// A lowercase fragment, the {why} of moodMenuLabel: why no sound mood plays
+// while a podcast's episode plays.
+func MoodLockedEpisode() string { return In(i18n.Locale()).MoodLockedEpisode() }
+
+// MoodLockedEpisode says "podcasts play as they are"
+// in the language of msgs.
+//
+// A lowercase fragment, the {why} of moodMenuLabel: why no sound mood plays
+// while a podcast's episode plays.
+func (msgs Messages) MoodLockedEpisode() string {
+	return Catalog.Format(msgs.locale, "moodLockedEpisode", nil)
+}
+
+// MoodLockedLive says "a live stream plays as it's broadcast"
+// in the language the app shows.
+//
+// A lowercase fragment, the {why} of moodMenuLabel: why Nightcore, which
+// plays faster, doesn't play a live stream.
+func MoodLockedLive() string { return In(i18n.Locale()).MoodLockedLive() }
+
+// MoodLockedLive says "a live stream plays as it's broadcast"
+// in the language of msgs.
+//
+// A lowercase fragment, the {why} of moodMenuLabel: why Nightcore, which
+// plays faster, doesn't play a live stream.
+func (msgs Messages) MoodLockedLive() string {
+	return Catalog.Format(msgs.locale, "moodLockedLive", nil)
+}
+
+// MoodLockedRoom says "a listening room plays in step"
+// in the language the app shows.
+//
+// A lowercase fragment, the {why} of moodMenuLabel: why Nightcore, which
+// plays faster, doesn't play in a listening room (Listen with friends),
+// whose computers play the same songs at the same moment.
+func MoodLockedRoom() string { return In(i18n.Locale()).MoodLockedRoom() }
+
+// MoodLockedRoom says "a listening room plays in step"
+// in the language of msgs.
+//
+// A lowercase fragment, the {why} of moodMenuLabel: why Nightcore, which
+// plays faster, doesn't play in a listening room (Listen with friends),
+// whose computers play the same songs at the same moment.
+func (msgs Messages) MoodLockedRoom() string {
+	return Catalog.Format(msgs.locale, "moodLockedRoom", nil)
+}
+
+// MoodLockedSpotify says "Spotify plays this one as it is"
+// in the language the app shows.
+//
+// A lowercase fragment, the {why} of moodMenuLabel: why no sound mood plays
+// a track Spotify's player plays, in MixMusic or on Spotify Connect.
+func MoodLockedSpotify() string { return In(i18n.Locale()).MoodLockedSpotify() }
+
+// MoodLockedSpotify says "Spotify plays this one as it is"
+// in the language of msgs.
+//
+// A lowercase fragment, the {why} of moodMenuLabel: why no sound mood plays
+// a track Spotify's player plays, in MixMusic or on Spotify Connect.
+func (msgs Messages) MoodLockedSpotify() string {
+	return Catalog.Format(msgs.locale, "moodLockedSpotify", nil)
+}
+
+// MoodMenuLabel says "{mood}: {why}"
+// in the language the app shows.
+//
+// A sound mood that can't play what plays now, or plays only part of
+// itself: a dimmed item of the mini player's right-click menu, and the tip
+// of the mood in the speed button's menu by the player. {mood} is its name,
+// as moodNightcore; {why} a lowercase fragment, as moodLockedLive or
+// moodOnlyReverbLive.
+func MoodMenuLabel(mood string, why string) string { return In(i18n.Locale()).MoodMenuLabel(mood, why) }
+
+// MoodMenuLabel says "{mood}: {why}"
+// in the language of msgs.
+//
+// A sound mood that can't play what plays now, or plays only part of
+// itself: a dimmed item of the mini player's right-click menu, and the tip
+// of the mood in the speed button's menu by the player. {mood} is its name,
+// as moodNightcore; {why} a lowercase fragment, as moodLockedLive or
+// moodOnlyReverbLive.
+func (msgs Messages) MoodMenuLabel(mood string, why string) string {
+	return Catalog.Format(msgs.locale, "moodMenuLabel", map[string]any{"mood": mood, "why": why})
+}
+
+// MoodNightcore says "Nightcore"
+// in the language the app shows.
+//
+// A sound mood: songs play faster and higher, as the genre of that name
+// does. A choice of Settings › Playback › Sound mood, of the speed
+// button's menu by the player and of the mini player's right-click menu,
+// and the {mood} of cmdSoundMood, moodMenuLabel and moodTurnOff; the player
+// bar shows it after the artists while it plays. Keep the genre's name
+// unless the language writes it otherwise.
+func MoodNightcore() string { return In(i18n.Locale()).MoodNightcore() }
+
+// MoodNightcore says "Nightcore"
+// in the language of msgs.
+//
+// A sound mood: songs play faster and higher, as the genre of that name
+// does. A choice of Settings › Playback › Sound mood, of the speed
+// button's menu by the player and of the mini player's right-click menu,
+// and the {mood} of cmdSoundMood, moodMenuLabel and moodTurnOff; the player
+// bar shows it after the artists while it plays. Keep the genre's name
+// unless the language writes it otherwise.
+func (msgs Messages) MoodNightcore() string {
+	return Catalog.Format(msgs.locale, "moodNightcore", nil)
+}
+
+// MoodNightcoreDesc says "Faster and higher: 1.25×, 3.86 semitones up."
+// in the language the app shows.
+//
+// Under Nightcore (moodNightcore), a choice of Settings › Playback ›
+// Sound mood: the song plays 1.25 times as fast, 3.86 semitones higher.
+func MoodNightcoreDesc() string { return In(i18n.Locale()).MoodNightcoreDesc() }
+
+// MoodNightcoreDesc says "Faster and higher: 1.25×, 3.86 semitones up."
+// in the language of msgs.
+//
+// Under Nightcore (moodNightcore), a choice of Settings › Playback ›
+// Sound mood: the song plays 1.25 times as fast, 3.86 semitones higher.
+func (msgs Messages) MoodNightcoreDesc() string {
+	return Catalog.Format(msgs.locale, "moodNightcoreDesc", nil)
+}
+
+// MoodOff says "Off"
+// in the language the app shows.
+//
+// The first choice of Sound mood, in Settings › Playback, the speed
+// button's menu and the mini player's right-click menu, and the {mood} of
+// cmdSoundMood: songs play with no sound mood.
+func MoodOff() string { return In(i18n.Locale()).MoodOff() }
+
+// MoodOff says "Off"
+// in the language of msgs.
+//
+// The first choice of Sound mood, in Settings › Playback, the speed
+// button's menu and the mini player's right-click menu, and the {mood} of
+// cmdSoundMood: songs play with no sound mood.
+func (msgs Messages) MoodOff() string {
+	return Catalog.Format(msgs.locale, "moodOff", nil)
+}
+
+// MoodOffDesc says "Songs play as they are."
+// in the language the app shows.
+//
+// Under Off (moodOff), a choice of Settings › Playback › Sound mood.
+func MoodOffDesc() string { return In(i18n.Locale()).MoodOffDesc() }
+
+// MoodOffDesc says "Songs play as they are."
+// in the language of msgs.
+//
+// Under Off (moodOff), a choice of Settings › Playback › Sound mood.
+func (msgs Messages) MoodOffDesc() string {
+	return Catalog.Format(msgs.locale, "moodOffDesc", nil)
+}
+
+// MoodOnlyReverbLive says "only its reverb, on a live stream"
+// in the language the app shows.
+//
+// A lowercase fragment, the {why} of moodMenuLabel, for Slowed + reverb
+// while a live stream plays: it doesn't slow the stream down, and plays
+// only its reverb.
+func MoodOnlyReverbLive() string { return In(i18n.Locale()).MoodOnlyReverbLive() }
+
+// MoodOnlyReverbLive says "only its reverb, on a live stream"
+// in the language of msgs.
+//
+// A lowercase fragment, the {why} of moodMenuLabel, for Slowed + reverb
+// while a live stream plays: it doesn't slow the stream down, and plays
+// only its reverb.
+func (msgs Messages) MoodOnlyReverbLive() string {
+	return Catalog.Format(msgs.locale, "moodOnlyReverbLive", nil)
+}
+
+// MoodOnlyReverbRoom says "only its reverb, in a listening room"
+// in the language the app shows.
+//
+// A lowercase fragment, the {why} of moodMenuLabel, for Slowed + reverb in
+// a listening room (Listen with friends): it doesn't slow the songs down,
+// as the room's computers play them at the same moment, and plays only its
+// reverb.
+func MoodOnlyReverbRoom() string { return In(i18n.Locale()).MoodOnlyReverbRoom() }
+
+// MoodOnlyReverbRoom says "only its reverb, in a listening room"
+// in the language of msgs.
+//
+// A lowercase fragment, the {why} of moodMenuLabel, for Slowed + reverb in
+// a listening room (Listen with friends): it doesn't slow the songs down,
+// as the room's computers play them at the same moment, and plays only its
+// reverb.
+func (msgs Messages) MoodOnlyReverbRoom() string {
+	return Catalog.Format(msgs.locale, "moodOnlyReverbRoom", nil)
+}
+
+// MoodPeriod says "8D period"
+// in the language the app shows.
+//
+// In Settings › Playback › Sound mood, while 8D is chosen: the row of
+// how long the sound takes to turn once around the head, and the name of
+// its slider to screen readers.
+func MoodPeriod() string { return In(i18n.Locale()).MoodPeriod() }
+
+// MoodPeriod says "8D period"
+// in the language of msgs.
+//
+// In Settings › Playback › Sound mood, while 8D is chosen: the row of
+// how long the sound takes to turn once around the head, and the name of
+// its slider to screen readers.
+func (msgs Messages) MoodPeriod() string {
+	return Catalog.Format(msgs.locale, "moodPeriod", nil)
+}
+
+// MoodPeriodAt says "One turn every {seconds} s."
+// in the language the app shows.
+//
+// Under 8D period (moodPeriod), in Settings › Playback › Sound mood.
+// {seconds} is a number of seconds from 3 to 30, in steps of 0.5, as 8.5;
+// "s" is the symbol of seconds.
+func MoodPeriodAt(seconds string) string { return In(i18n.Locale()).MoodPeriodAt(seconds) }
+
+// MoodPeriodAt says "One turn every {seconds} s."
+// in the language of msgs.
+//
+// Under 8D period (moodPeriod), in Settings › Playback › Sound mood.
+// {seconds} is a number of seconds from 3 to 30, in steps of 0.5, as 8.5;
+// "s" is the symbol of seconds.
+func (msgs Messages) MoodPeriodAt(seconds string) string {
+	return Catalog.Format(msgs.locale, "moodPeriodAt", map[string]any{"seconds": seconds})
+}
+
+// MoodRightToLeft says "Right to left"
+// in the language the app shows.
+//
+// A choice of 8D direction (moodDirection): the sound passes in front of
+// the listener from their right to their left.
+func MoodRightToLeft() string { return In(i18n.Locale()).MoodRightToLeft() }
+
+// MoodRightToLeft says "Right to left"
+// in the language of msgs.
+//
+// A choice of 8D direction (moodDirection): the sound passes in front of
+// the listener from their right to their left.
+func (msgs Messages) MoodRightToLeft() string {
+	return Catalog.Format(msgs.locale, "moodRightToLeft", nil)
+}
+
+// MoodSlowed says "Slowed + reverb"
+// in the language the app shows.
+//
+// A sound mood: songs play slower and lower, with a reverb, as the genre of
+// that name does. A choice of Settings › Playback › Sound mood, of the
+// speed button's menu by the player and of the mini player's right-click
+// menu, and the {mood} of cmdSoundMood, moodMenuLabel and moodTurnOff; the
+// player bar shows it after the artists while it plays. Many languages keep
+// the genre's English name.
+func MoodSlowed() string { return In(i18n.Locale()).MoodSlowed() }
+
+// MoodSlowed says "Slowed + reverb"
+// in the language of msgs.
+//
+// A sound mood: songs play slower and lower, with a reverb, as the genre of
+// that name does. A choice of Settings › Playback › Sound mood, of the
+// speed button's menu by the player and of the mini player's right-click
+// menu, and the {mood} of cmdSoundMood, moodMenuLabel and moodTurnOff; the
+// player bar shows it after the artists while it plays. Many languages keep
+// the genre's English name.
+func (msgs Messages) MoodSlowed() string {
+	return Catalog.Format(msgs.locale, "moodSlowed", nil)
+}
+
+// MoodSlowedDesc says "Slower and deeper, in a hall: 0.85×, 2.81 semitones down."
+// in the language the app shows.
+//
+// Under Slowed + reverb (moodSlowed), a choice of Settings › Playback ›
+// Sound mood: the song plays at 0.85 times its speed, 2.81 semitones lower,
+// with the reverb of a concert hall.
+func MoodSlowedDesc() string { return In(i18n.Locale()).MoodSlowedDesc() }
+
+// MoodSlowedDesc says "Slower and deeper, in a hall: 0.85×, 2.81 semitones down."
+// in the language of msgs.
+//
+// Under Slowed + reverb (moodSlowed), a choice of Settings › Playback ›
+// Sound mood: the song plays at 0.85 times its speed, 2.81 semitones lower,
+// with the reverb of a concert hall.
+func (msgs Messages) MoodSlowedDesc() string {
+	return Catalog.Format(msgs.locale, "moodSlowedDesc", nil)
+}
+
+// MoodTitle says "Sound mood"
+// in the language the app shows.
+//
+// In Settings › Playback, the title of the group of sound moods and of
+// the row of its choices; the title of their part of the speed button's
+// menu by the player, and of the mini player's right-click submenu of them.
+// A sound mood changes how songs sound: Slowed + reverb, Nightcore or 8D.
+func MoodTitle() string { return In(i18n.Locale()).MoodTitle() }
+
+// MoodTitle says "Sound mood"
+// in the language of msgs.
+//
+// In Settings › Playback, the title of the group of sound moods and of
+// the row of its choices; the title of their part of the speed button's
+// menu by the player, and of the mini player's right-click submenu of them.
+// A sound mood changes how songs sound: Slowed + reverb, Nightcore or 8D.
+func (msgs Messages) MoodTitle() string {
+	return Catalog.Format(msgs.locale, "moodTitle", nil)
+}
+
+// MoodTurnOff says "Turn off {mood}"
+// in the language the app shows.
+//
+// The tip, and the name to screen readers, of the sound mood's name after
+// the artists in the player bar: a click on it turns the mood off. {mood}
+// is its name, as moodSlowed.
+func MoodTurnOff(mood string) string { return In(i18n.Locale()).MoodTurnOff(mood) }
+
+// MoodTurnOff says "Turn off {mood}"
+// in the language of msgs.
+//
+// The tip, and the name to screen readers, of the sound mood's name after
+// the artists in the player bar: a click on it turns the mood off. {mood}
+// is its name, as moodSlowed.
+func (msgs Messages) MoodTurnOff(mood string) string {
+	return Catalog.Format(msgs.locale, "moodTurnOff", map[string]any{"mood": mood})
 }
 
 // MovingClipAlbum says "Album clip: {title}"

@@ -26,6 +26,10 @@ func (s playerServices) InStep() bool {
 
 var _ player.InStep = playerServices{}
 
+// InStep reports whether the player plays in step with others, in a
+// listening room: there, a sound mood plays no tape.
+func (a *App) InStep() bool { return playerServices{a}.InStep() }
+
 // watchStep has p take its sound mood again as it comes to play in step
 // with others, as a room starts, or no longer.
 func (a *App) watchStep(p *player.Player) {

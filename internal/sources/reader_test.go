@@ -58,7 +58,7 @@ func open(t *testing.T, s Stream, o Options) *Reader {
 
 // TestReaderOriginal reads an original file whole, seeks back and on, and
 // hands what came to Keep once it came whole, with the type its first
-// bytes tell. The header of the Stream goes with each request.
+// bytes tell. Each request is authorized as the Stream says.
 func TestReaderOriginal(t *testing.T) {
 	data := audio(300 << 10)
 	f := &fileServer{data: data}
@@ -66,7 +66,7 @@ func TestReaderOriginal(t *testing.T) {
 	defer srv.Close()
 	kept := make(chan string, 1)
 	var got []byte
-	r := open(t, Stream{URL: srv.URL, Header: http.Header{"Authorization": {"MediaBrowser Token=\"x\""}}, Original: true},
+	r := open(t, Stream{URL: srv.URL, Authorize: func(req *http.Request) { req.Header.Set("Authorization", "MediaBrowser Token=\"x\"") }, Original: true},
 		Options{Keep: func(b []byte, mime string) { got = b; kept <- mime }})
 	all, err := io.ReadAll(r)
 	if err != nil || !bytes.Equal(all, data) {

@@ -95,12 +95,11 @@ const (
 
 // Stream is where the audio of a track is, and what it is.
 type Stream struct {
-	// URL is the address of the audio. It may carry the sign-in in its
-	// query, as Subsonic's does: it is never logged, kept or shown.
-	URL string
-	// Header goes with each request of it, as a sign-in in a header, as
-	// Jellyfin's.
-	Header http.Header
+	// URL is the address of the audio, without the sign-in, which
+	// Authorize adds to each request of it: in its query, as Subsonic's,
+	// or in a header, as Jellyfin's. Nil asks for none.
+	URL       string
+	Authorize func(req *http.Request)
 	// Original is set when the audio is the track's file as the source
 	// keeps it, which answers byte ranges; a transcode comes as it is
 	// made.

@@ -177,8 +177,8 @@ func (r *Reader) request(ctx context.Context, d *download, ready func()) (lost b
 	if err != nil {
 		return false, err
 	}
-	for k, v := range r.s.Header {
-		req.Header[k] = slices.Clone(v)
+	if r.s.Authorize != nil {
+		r.s.Authorize(req)
 	}
 	r.mu.Lock()
 	from := d.at

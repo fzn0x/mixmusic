@@ -283,7 +283,8 @@ Download tracks, albums, playlists, mixes and your liked songs, and they play wi
 
 ### How they download
 
-- Two tracks download at a time, in the quality of Settings › Playback › Sound › Quality: best or [data saver](playing-music.md#data-saver).
+- Two tracks download at a time, in the quality of Settings › Playback › Downloads › **Download quality**: **Follow playback**, by default, takes Settings › Playback › Sound › Quality's, best or [data saver](playing-music.md#data-saver); **Best** and **Data saver** take theirs whatever playback streams. Best takes YouTube Music Premium's audio, of about 256 kbit/s, while [Play audio as your account](playing-music.md#play-audio-as-your-account) is on. Each download is fetched in the quality it was added with, and a change leaves those done as they are.
+- **Lyrics** come with them. As a song finishes downloading, its lyrics are looked up and kept beside it in the downloads folder: synced and word by word where the source has them, with the line that credits their source. They're read before the network, so they show offline, after a restart too. The songs downloaded before get theirs once, in the background. The lookups ask [the same sources](lyrics.md#where-they-come-from), with the same details, as a song that plays, one at a time and at least 3 seconds apart. One that fails never fails the download: the lyrics are kept the next time they load online.
 - They wait while you're offline, on a metered connection unless you allow it, and when YouTube turns requests down, then go on where they stopped, after a restart too.
 - Downloads keep the stereo audio of a track. A 5.1 surround mix plays from the offline cache or YouTube, and offline the stereo audio plays.
 
@@ -301,11 +302,13 @@ A playlist, an album, a mix or your liked songs that you downloaded download the
 Take your downloads, and the music on this computer, to a phone or another player: **Export…** in a track's menu, or **export** in the bar of the [tracks you selected](playing-music.md#selecting-tracks), asks for a folder and writes a copy of each track there.
 
 - Each copy is named "Artist - Title", made safe for file names on Windows, macOS and Linux. A name that's taken gets a number, as "Artist - Title (2)", so that nothing in the folder is written over.
+- **Exporting again** writes only what isn't there: a file of the name a copy would take, whose tags tell the same title and artists, and whose length is the track's within 2 seconds, less the parts it leaves out (below), counts as exported, and stays as it is.
+- **Export layout**, in Settings › Playback › Downloads, lays the copies out: **One folder**, by default, **By artist** (`Artist/`), **By artist and album** (`Album artist/Album/03 - Title`, as Jellyfin reads a library) or **By playlist** (`Playlist/`, when the export starts on a playlist's or a mix's page, else one folder). Without its album page's album artist, a copy takes its first artist, and without its number there, the number its service tells, else none. Each path stays under the 260 characters Windows takes, by shortening the album's folder, then the title.
 - A download's copy holds its title, artists and album, the cover the downloads keep, and, from its album's page, the year, the album's artists and its track number, which need the network. Spotify songs from a playlist, your liked songs or a search also carry their ISRC.
 - A download keeps its format: an M4A file stays M4A, and Opus, which YouTube serves in WebM, a container few players read tags from, becomes an Ogg Opus file (`.opus`), with the same audio, packet for packet.
 - With [Leave marked parts out of exports](playing-music.md#skipping-parts-of-videos) on, an Opus copy leaves out the parts SponsorBlock marks that the player skips: one at the start or the end to the sample, one between to the nearest 10 ms, without changing the sound. An export asks SponsorBlock of the downloads whose parts MixMusic doesn't know yet, as playing them would, and a copy whose parts can't be found goes whole. M4A copies keep their parts.
 - A song on this computer is copied as it is, with its own tags and cover; of a song with copies, its best copy.
-- The downloads and your files stay as they are. A toast tells when the copies are written, with show, which shows them in their folder.
+- The downloads and your files stay as they are. While it exports, a toast says "Exporting 12 of 240", with **stop**, which ends it before the next track. As it ends, the toast tells how many were exported, how many were there already and how many failed, with show, which shows them in their folder.
 
 ### Where they are
 
@@ -314,18 +317,22 @@ Settings › Playback › Downloads shows how many tracks the downloads hold and
 - **Folder:** where they are, with open, change and, once you moved it, use the default. Moving the downloads asks first, and they wait meanwhile. By default, the folder is `%LocalAppData%\MixMusic\downloads` on Windows, `~/Library/Application Support/MixMusic/downloads` on macOS and `~/.local/share/MixMusic/downloads` on Linux: never a folder the system treats as a cache, whose files cleaning tools delete. A phone or a tablet keeps them in MixMusic's own storage, with no folder to change, and on iPhone and iPad out of iCloud's backup, as MixMusic can download them again.
 - **Download on metered connections:** off by default, so that downloads wait on a phone's hotspot and the like. On a phone or a tablet it's **Download on mobile data**: off at first, the downloads wait for Wi-Fi, and use none of your mobile data.
 - **Download songs added later:** on by default.
+- **Download quality:** Follow playback by default, as [how they download](#how-they-download) tells.
+- **Export layout:** One folder by default, as [export to a folder](#export-to-a-folder) tells.
 
-The folder holds the tracks' audio as WebM or M4A files, their covers and an index of what it holds, which MixMusic reads. It moves whole. [Where the audio streams come from](streams.md#downloads-and-the-cache) tells what a download fetches, and [the library's part of the architecture](architecture/library.md) how the folder is kept.
+The folder holds the tracks' audio as WebM or M4A files, their lyrics, their covers and an index of what it holds, which MixMusic reads. It moves whole. [Where the audio streams come from](streams.md#downloads-and-the-cache) tells what a download fetches, and [the library's part of the architecture](architecture/library.md) how the folder is kept.
 
-When the network goes while you have downloads, a toast says that they still play, with a link to them, and Home offers to open them when it can't load.
+When the network goes while you have downloads, a toast says that they still play, with a link to them, and Home offers to open them when it can't load, as it does when only the offline cache holds tracks.
 
 ## The offline cache
 
 Apart from downloads, MixMusic keeps the tracks you played, so that they play again without the network. Settings › Playback › Offline cache shows it:
 
-- **Tracks kept:** how many tracks the cache holds and their size, with Clear. Clearing the cache leaves your downloads.
+- **Tracks kept:** how many tracks the cache holds and their size, with **show** and Clear. Clearing the cache leaves your downloads. Show opens **In the offline cache**, in Library › Downloads, below your downloads and while you have none: the tracks the cache holds, the last played first, with Play, Shuffle, search and Sort. The cache records each track's title, artists, album, cover and length beside its audio, for the list, and its lyrics once they loaded, which show offline; a track cached before MixMusic kept these gets them as it plays again.
 - **Covers kept:** the covers you saw, up to 256 MB, which show again without the network, with Clear.
 - **Size:** Off, 512 MB, 1 GB (the default), 4 GB, 16 GB, Unlimited, or Custom (any size from 1 MB to 1 TB). Off keeps no tracks, and Unlimited keeps every track that plays without removing older ones.
+- **Fetch ahead:** how many tracks coming up are fetched before their turn, from the next track alone, as before and by default, to 10. The next one is readied to play at once; those after it are fetched whole into the cache, one at a time, each with its lyrics. Tracks that play offline already, live streams, podcast episodes, tracks Spotify plays and those [passed over as made with AI](playing-music.md#skipping-songs-made-with-ai) aren't. A fetch the queue no longer needs stops, and one that fails waits for the track's turn. With the cache Off, the next track alone is fetched.
+- **Fetch ahead on metered connections:** off by default, as Download on metered connections is: on a metered connection, such as a phone's hotspot, nothing is fetched ahead, the next track neither, and each track loads at its turn. On a phone or a tablet it's **Fetch ahead on mobile data**.
 - **Moving covers kept**, once albums' [moving covers](playing-music.md#moving-covers) come, or a plugin gives [songs' own clips](playing-music.md#songs-own-clips): the clips that played, which loop again without the network, with Clear, in a store of their own, so that they never push covers out. Each album's or song's clip is looked for once, and so is one found to have none. Their **Size** is Off, 64, 128, 256 (the default) or 512 MB, 1, 2, 4 or 8 GB, or Unlimited; Off keeps only the clip that plays.
 - **Folder:** where cached audio lives (`audio` inside MixMusic's cache folder by default), with open, change and, once you moved it, use the default. Moving the cache asks first when tracks are kept.
 - **Merge with downloads:** keeps cached tracks in your downloads folder's `audio` subfolder instead of a folder of its own. The cache follows your downloads folder if it moves, downloading a cached track promotes it in place without downloading or duplicating it, and clearing, trimming or un-merging the cache leaves your downloads untouched.

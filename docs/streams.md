@@ -359,7 +359,7 @@ MixMusic keeps audio on disk two ways:
 | What | tracks you played, once their whole audio came | tracks, albums, playlists, mixes and liked songs you download |
 | How long | until it is full: the tracks played least recently go first | until you remove them |
 | Where | `audio` in the cache folder | the downloads folder, which Settings › Playback › Downloads can move |
-| Quality | the quality they played in | the quality of Settings › Playback |
+| Quality | the quality they played in | Download quality's, as each download was added |
 | 5.1 | kept beside the stereo audio, while 5.1 is on | stereo only |
 | Clearing | Settings › Playback › Offline cache › Clear tracks | Remove download in its menu, or remove all downloads in Library › Downloads |
 
@@ -374,7 +374,8 @@ MixMusic keeps audio on disk two ways:
   send fails with why; others try again after 30 seconds, 2 minutes and
   10 minutes.
 - **What they hold.** The downloads folder holds each track's audio,
-  `audio/<video id>.webm`, or `.m4a` for a track in AAC, its cover in
+  `audio/<video id>.webm`, or `.m4a` for a track in AAC, its lyrics
+  beside it, `audio/<video id>.lyrics.json`, its cover in
   `art/`, and an `index.json` of what it holds. Its paths are relative, so
   the folder moves whole.
 - **Spotify tracks** download as their recording on YouTube Music. A live

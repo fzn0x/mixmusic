@@ -20,10 +20,17 @@
   `library.json` keeps the last 1,000 plays, for History and Recently
   played, and the file is written whole on each change; every play that
   counts goes to `plays.jsonl` too, beside it, a line of JSON each, the
-  oldest first, with no cap: when it counted, to the second, the
-  track's ID, source, title, artists and album with their IDs and its
-  listed length, with room for the album's year and the time heard
-  (#544), and no covers. A line of a real track is some 270 bytes, so
+  oldest first, with no cap: when it counted, to the second, how long
+  it sounded so far, the track's ID, source, title, artists and album
+  with their IDs, the album's year where the track tells it
+  (`media.Track.Year`: Spotify's tracks, an album page's, a file's
+  tags), and its listed length, and no covers. As the play ends, the
+  player tells how long it sounded in all (`Heard`), which a heard line
+  of its own appends, `{"heard": <the play's time>, "heardMs", "id"}`:
+  the reader applies it to that play among the last 64, and a whole
+  write folds it into the play's line. Older versions skip heard lines
+  as lines that don't read. A play of no time heard, as those written
+  before #544, counts its listed length. A line of a real track is some 270 bytes, so
   the log grows by about 1 MB a year at 10 plays a day. `RecordPlay`
   appends to it: a play whose append failed waits in memory for the
   next, a line cut short is written again after a line break, and the
@@ -31,13 +38,20 @@
   that is the one before it again. Clear history, and the copies of a
   song (`Retarget`), write it anew, whole (`store.Replace`). The first
   start without it fills it from the history, once: a log that is there
-  is never filled again. It is read as the library opens, a line at a
+  is never filled again. Remove from stats (`RemoveFromStats`) writes it
+  anew without a track's plays, and changes the library's version, for
+  the Plays sort. It is read as the library opens, a line at a
   time, into memory, where each track is kept once: a line holds its
   track after the play's time, alike in each line of the track, so that
-  one read before needs no decoding. `Stats`, `Recap`, `RecapYears` and
-  `PlayCounts` sum it, and keep their sums (`statsmemo.go`) until the
-  log or the library changes, and the stats of the last days for a
-  minute. A top track takes its cover and the rest from the history,
+  one read before needs no decoding. `Stats`, `StatsOf`, `Recap`,
+  `RecapYears` and `PlayCounts` sum it, and keep their sums
+  (`statsmemo.go`) until the log or the library changes. `StatsOf` sums
+  a `Span` of local time, from its start up to its end, with the totals
+  of the span before it, a chart of its days or its months, the minutes
+  by hour, weekday and decade, and a `Ranking` of every track, artist
+  and album, which the copies of the sums share; `Stats` of the last
+  days is the span of today and the days before, whole days, so that
+  its sentence and its chart count the same plays. A top track takes its cover and the rest from the history,
   the liked or disliked songs or a mix that holds it.
   `BenchmarkPlayLogOpen` and `BenchmarkPlayLogStats` measure them over
   years of made-up plays.

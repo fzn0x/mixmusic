@@ -51,6 +51,20 @@
   it a play (`sounds`), whatever it plays: a track lost there, one whose
   play failed after it took it, or one it went on to by itself past the
   queue's (#745). A device MixMusic sent nothing to is told nothing.
+- **How long each play sounded** (`heard.go`, #544): the time the
+  current entry sounded adds up on the clock (`Player.clock`) as the
+  engine, a cast device or a Spotify device tells its position moved,
+  in steps of at most 8 seconds, while it plays and neither loads nor
+  buffers: a pause, sleep or a stall adds nothing, a seek only the
+  moment it took, and at another speed the clock's time counts. A
+  crossfade's overlap counts once, for the track faded into, which
+  `becomeCurrent` makes current at the fade's start. The play still
+  counts by its position; with Services that are `Hearing`, it counts
+  with the time so far (`RecordPlayHeard`), and the whole time is told
+  (`Heard`) once the play is recorded, as the entry stops being current,
+  the queue ends on it, or MixMusic quits or is suspended (`Flush`,
+  from the state last published). On the computer playback moved to,
+  the time counts from the takeover.
 - **The sleep timer** (`sleep.go`, #594): a timer of minutes runs on the
   monotonic clock, and its fade starts so that half a second of silence
   comes before the pause (`checkSleep`). A timer that ends with a track

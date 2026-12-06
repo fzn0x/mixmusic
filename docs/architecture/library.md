@@ -16,6 +16,36 @@
   then `mixcover:<name>`, which the windows read from the file, as
   they read the local covers (`localArt`); deleting the mix, or going
   back to its songs' covers, removes the file (`mixcover.go`).
+- **Mixes kept in step with YouTube Music** (#642): a linked mix holds
+  its link, `Playlist.YouTube` (`internal/library/links.go`): the
+  playlist's ID, the account or brand channel it is of (`youtubeKey`,
+  without the index of the Google account in the session), the mix's
+  name it last took, the video IDs last sent, with repeats, and
+  `Unsent`, which `editPlaylist` sets in the same write as an edit that
+  changes the mix's tracks or name, and tells the app of
+  (`OnLinkedEdit`). `Collection.LinkMix` finds the mix's videos as a save
+  does (`trackVideos`), makes the playlist with the first 50, up to the
+  first that comes again, and adds the rest with
+  `youtube.ChangePlaylist`, which sends adds, removals, moves and a
+  rename 50 actions to an edit of `browse/edit_playlist`, as the save's
+  writes go (`batch.go`). The app's sends (`internal/app/mixsync.go`)
+  wait 5 seconds after the last edit, then at the next start, as the
+  accounts change, or after a failure, longer each time: a send reads the
+  playlist whole, and `planSend` (`mixsync_plan.go`) works out what to
+  take out, only what it sent that the mix holds fewer times now, what
+  to add, and the moves, along the longest run of entries already in
+  order, that put the mix's tracks in its order while the songs added on
+  YouTube Music keep their places. A track that couldn't be looked for
+  fails the send, rather than take out what it sent of it. The page of a
+  linked mix brings back the edits made there as it opens or is
+  refreshed (`bringingBack`, `Collection.BringBackMix`): `planBack`
+  takes in the songs beyond those sent and those the mix holds, after
+  the mix's track of the entry before them, and takes out the songs sent
+  that are gone, but none not sent yet, and nothing on an empty answer.
+  One lock of each mix keeps its link, sends and bring-backs apart; a
+  bring-back waits for a minute after a send's write, which a read may
+  not show yet. A playlist YouTube Music says isn't there, and that isn't
+  among those the user may add to, unlinks the mix.
 - **The play log** (`internal/library/playlog.go`): the history of
   `library.json` keeps the last 1,000 plays, for History and Recently
   played, and the file is written whole on each change; every play that

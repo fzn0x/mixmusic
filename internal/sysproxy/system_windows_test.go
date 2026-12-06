@@ -3,20 +3,9 @@
 package sysproxy
 
 import (
-	"net/http"
-	"reflect"
 	"strings"
 	"testing"
 )
-
-// TestDefaultTransportPicks checks that http.DefaultTransport, and so every
-// client cloning it, picks its proxies here.
-func TestDefaultTransportPicks(t *testing.T) {
-	got := http.DefaultTransport.(*http.Transport).Proxy
-	if reflect.ValueOf(got).Pointer() != reflect.ValueOf(Proxy).Pointer() {
-		t.Error("http.DefaultTransport doesn't use Proxy")
-	}
-}
 
 // TestReadSettings reads this computer's settings, changing nothing.
 func TestReadSettings(t *testing.T) {

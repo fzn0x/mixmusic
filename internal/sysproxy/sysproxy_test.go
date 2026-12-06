@@ -2,6 +2,7 @@ package sysproxy
 
 import (
 	"net/http"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -16,9 +17,14 @@ func withEnv(t *testing.T, vars map[string]string) {
 	t.Cleanup(func() { environment = old })
 }
 
-// withPicker makes p the picker of Windows' settings, for the test.
-func withPicker(t *testing.T, p *Picker) {
-	old := current.Swap(p)
+// withSystem makes s the system's settings MixMusic follows, for the test;
+// nil, none.
+func withSystem(t *testing.T, s system) {
+	var f *following
+	if s != nil {
+		f = &following{s}
+	}
+	old := current.Swap(f)
 	t.Cleanup(func() { current.Store(old) })
 }
 
@@ -31,8 +37,17 @@ func proxyOf(t *testing.T, raw string) string {
 	return address(u)
 }
 
+// TestDefaultTransportPicks checks that http.DefaultTransport, and so every
+// client cloning it, picks its proxies here, on every system.
+func TestDefaultTransportPicks(t *testing.T) {
+	got := http.DefaultTransport.(*http.Transport).Proxy
+	if reflect.ValueOf(got).Pointer() != reflect.ValueOf(Proxy).Pointer() {
+		t.Error("http.DefaultTransport doesn't use Proxy")
+	}
+}
+
 func TestProxyPrefersTheEnvironment(t *testing.T) {
-	withPicker(t, NewPicker(Settings{Server: "system.test:3128"}))
+	withSystem(t, NewPicker(Settings{Server: "system.test:3128"}))
 
 	withEnv(t, nil)
 	if got := proxyOf(t, "https://music.youtube.com/"); got != "http://system.test:3128" {
@@ -80,14 +95,29 @@ func TestProxyPrefersTheEnvironment(t *testing.T) {
 
 	// Before Install, the environment's alone.
 	withEnv(t, nil)
-	withPicker(t, nil)
+	withSystem(t, nil)
 	if got := proxyOf(t, "https://music.youtube.com/"); got != "" {
 		t.Errorf("no settings read: %q", got)
 	}
 }
 
+// TestTheEnvironmentLeavesTheSystemUnasked checks that the system isn't
+// asked at all while the environment decides.
+func TestTheEnvironmentLeavesTheSystemUnasked(t *testing.T) {
+	sys := &fakeSystem{answer: "http://system.test:3128"}
+	withSystem(t, newFollower(sys.Proxy, true))
+	for _, name := range []string{"HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy", "NO_PROXY", "no_proxy"} {
+		withEnv(t, map[string]string{name: "env.test:8080"})
+		proxyOf(t, "https://music.youtube.com/")
+		YTDLPArgs("https://music.youtube.com/")
+	}
+	if sys.asked != 0 {
+		t.Errorf("asked the system %d times", sys.asked)
+	}
+}
+
 func TestNoProxy(t *testing.T) {
-	withPicker(t, nil)
+	withSystem(t, nil)
 	withEnv(t, map[string]string{
 		"HTTPS_PROXY": "http://env.test:8080",
 		"HTTP_PROXY":  "http://env.test:8080",
@@ -166,21 +196,42 @@ func TestYTDLPArgs(t *testing.T) {
 		{"automatic, the server", Settings{AutoDetect: true, Server: "server.test:3128"}, "PROXY server.test:3128", nil},
 	} {
 		f := &fakeAuto{answers: map[string]string{target: tc.auto}}
-		withPicker(t, autoPicker(tc.settings, f, &now))
+		withSystem(t, autoPicker(tc.settings, f, &now))
 		if got := YTDLPArgs(target); !slices.Equal(got, tc.want) {
 			t.Errorf("%s: %q, want %q", tc.name, got, tc.want)
 		}
 	}
 
-	// With a proxy in the environment, yt-dlp reads it there.
-	withPicker(t, NewPicker(Settings{Server: "server.test:3128", Bypass: "*.youtube.com"}))
+	// On Linux yt-dlp reads none of the settings: it is given the proxy
+	// they name, and nothing when they name none.
+	withSystem(t, newFollower((&fakeSystem{answer: "http://system.test:3128"}).Proxy, false))
+	if got, want := YTDLPArgs(target), []string{"--proxy", "http://system.test:3128"}; !slices.Equal(got, want) {
+		t.Errorf("Linux, a proxy: %q, want %q", got, want)
+	}
+	withSystem(t, newFollower((&fakeSystem{}).Proxy, false))
+	if got := YTDLPArgs(target); got != nil {
+		t.Errorf("Linux, no proxy: %q", got)
+	}
+	// On macOS it reads the manual proxies but not a setup script, which
+	// MixMusic can't tell apart: it is always given the settings' answer.
+	withSystem(t, newFollower((&fakeSystem{answer: "http://system.test:3128"}).Proxy, true))
+	if got, want := YTDLPArgs(target), []string{"--proxy", "http://system.test:3128"}; !slices.Equal(got, want) {
+		t.Errorf("macOS, a proxy: %q, want %q", got, want)
+	}
+	withSystem(t, newFollower((&fakeSystem{}).Proxy, true))
+	if got, want := YTDLPArgs(target), []string{"--proxy", ""}; !slices.Equal(got, want) {
+		t.Errorf("macOS, no proxy: %q, want %q", got, want)
+	}
+
+	// With the environment deciding, yt-dlp reads it there.
+	withSystem(t, NewPicker(Settings{Server: "server.test:3128", Bypass: "*.youtube.com"}))
 	for _, name := range []string{"HTTPS_PROXY", "ALL_PROXY", "NO_PROXY"} {
 		withEnv(t, map[string]string{name: "env.test:8080"})
 		if got := YTDLPArgs(target); got != nil {
 			t.Errorf("%s: %q", name, got)
 		}
 	}
-	withPicker(t, nil)
+	withSystem(t, nil)
 	withEnv(t, nil)
 	if got := YTDLPArgs(target); got != nil {
 		t.Errorf("no settings read: %q", got)
@@ -197,7 +248,7 @@ func TestInstallLogsTheEnvironmentsProxyWithoutCredentials(t *testing.T) {
 		{map[string]string{"NO_PROXY": "intranet.test"}, "connecting directly, from NO_PROXY"},
 	} {
 		logs := captureLogs(t)
-		withPicker(t, nil)
+		withSystem(t, nil)
 		withEnv(t, tc.vars)
 		Install()
 		got := logs.String()
@@ -208,7 +259,7 @@ func TestInstallLogsTheEnvironmentsProxyWithoutCredentials(t *testing.T) {
 			t.Errorf("the log names the credentials:\n%s", got)
 		}
 		if current.Load() != nil {
-			t.Errorf("%v: read Windows' settings, though the environment decides", tc.vars)
+			t.Errorf("%v: read the system's settings, though the environment decides", tc.vars)
 		}
 	}
 }

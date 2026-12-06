@@ -95,6 +95,13 @@ func (p *Picker) Pick(u *url.URL) *url.URL {
 	return p.servers.forScheme(u.Scheme)
 }
 
+// ytdlpFinds returns the proxy yt-dlp finds for u in Windows' settings by
+// itself: the proxy server's, read with neither automatic setup nor the
+// bypass list.
+func (p *Picker) ytdlpFinds(u *url.URL) (*url.URL, bool) {
+	return p.servers.forScheme(u.Scheme), true
+}
+
 // ask asks automatic setup for the proxy of u's site, as remembered for
 // autoFor; ok is false when it failed, and the proxy server stands.
 func (p *Picker) ask(u *url.URL) (*url.URL, bool) {

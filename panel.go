@@ -257,7 +257,7 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 			}
 		})
 		s.queueWords(c, i, it, current, func() {
-			s.queueTitle(c, t, skipped && it.Skip == player.SkipExplicit, ink, sub)
+			s.queueTitle(c, "q-"+it.UID, t, skipped && it.Skip == player.SkipExplicit, ink, sub, hovered)
 			ui.Row(c).Gap(6).MinWidth(0).Children(func() {
 				s.sourceMark(c, t.Source, current)
 				s.downloadMark(c, "q-dl-"+it.UID, t, current)
@@ -282,7 +282,7 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 				case skipped:
 					line = locales.PanelSkipped(line)
 				}
-				ui.Text(c, line).FontSize(k.smallSize()).TextColor(sub).SingleLine().MinWidth(0)
+				s.hoverScrollText(c, "q-"+it.UID+"-sub", line, k.smallSize(), 0, sub, hovered)
 			})
 		}, func() {
 			if t.DurationMs > 0 {

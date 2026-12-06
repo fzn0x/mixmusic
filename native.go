@@ -284,6 +284,8 @@ type shell struct {
 	searchPivot  int
 	// shelfScroll is where the shelves scrolled, by page and shelf.
 	shelfScroll map[string]*ui.ScrollState
+	// marquee tracks hover-start times for overflowing track titles (marquee.go).
+	marquee marqueeState
 	// songTile is the song whose tile is being built, whose play circle
 	// has the queue's buttons beside it (queuebutton.go).
 	songTile *media.Track

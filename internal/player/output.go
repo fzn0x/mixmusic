@@ -49,6 +49,8 @@ func (p *Player) setOutput(o Output) {
 	left := p.stream
 	p.out = o
 	p.s.Remote = o.Stream != nil
+	// A cast device plays no mood: the current track takes its pace again.
+	p.repace()
 	if o.Stream != nil {
 		p.stream = o.Stream
 		p.s.Volume, p.s.Muted = clampVolume(o.Volume, p.s.Volume), o.Muted
@@ -150,9 +152,10 @@ func (p *Player) moveStream(paused bool) {
 }
 
 // cue is how the stream of the current track starts, from start: at the
-// speed the track plays at, with the track, for an output that shows it.
+// speed the track plays at, in its mood, with the track, for an output
+// that shows it.
 func (p *Player) cue(start time.Duration, autoplay bool) audio.Cue {
-	c := audio.Cue{Start: start, Autoplay: autoplay, Speed: p.s.Speed}
+	c := audio.Cue{Start: start, Autoplay: autoplay, Speed: p.tempo(), Mood: p.mood}
 	if cur, ok := p.s.Current(); ok {
 		t := cur.Track
 		c.Track = &t

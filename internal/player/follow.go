@@ -33,11 +33,13 @@ type aheadState struct {
 type join struct {
 	on, glide bool
 	speed     float64
+	// mood is the sound mood it plays in (mood.go).
+	mood audio.Mood
 }
 
 // cue is the engine's cue of j, for Preload.
 func (j join) cue() audio.Cue {
-	return audio.Cue{Speed: j.speed, Follow: j.on, Glide: j.glide}
+	return audio.Cue{Speed: j.speed, Follow: j.on, Glide: j.glide, Mood: j.mood}
 }
 
 // Joiner is a Stream that may refuse to start the next track on the sample
@@ -84,6 +86,7 @@ func (p *Player) joinWanted() join {
 		on:    true,
 		glide: sameAlbum(cur.Track, next.Track) && follows(cur.Track, next.Track),
 		speed: speedOf(p.svc.Settings(), next.Track, false),
+		mood:  p.nextMood(next.Track),
 	}
 }
 

@@ -92,6 +92,7 @@ func (a *App) Start() {
 	a.downloads.Start()
 	a.startLocalFiles()
 	a.resumeImport()
+	a.keepMixesInStep()
 	go a.keepYTDLPCurrent()
 }
 

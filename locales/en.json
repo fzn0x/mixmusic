@@ -8786,6 +8786,138 @@
       }
     }
   },
+  "mixSyncAlreadyLinked": "that mix keeps in step with a playlist already",
+  "@mixSyncAlreadyLinked": {
+    "description": "Why a mix wasn't linked to a new YouTube Music playlist: it keeps in step with one already. A lowercase error piece, the {error} of mixSyncLinkFailed."
+  },
+  "mixSyncDeleteToo": "Also delete its playlist on YouTube Music",
+  "@mixSyncDeleteToo": {
+    "description": "A check box, off at first, in the dialog that asks before a mix kept in step with a YouTube Music playlist is deleted: ticked, the playlist is deleted from YouTube Music too."
+  },
+  "mixSyncGone": "The playlist of {title} is gone from YouTube Music: the mix no longer keeps in step with it",
+  "@mixSyncGone": {
+    "description": "Toast when the YouTube Music playlist a mix kept in step with was deleted there: the mix is unlinked. {title} is the mix's name.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "mixSyncKeepBox": "Keep it in step",
+  "@mixSyncKeepBox": {
+    "description": "A check box, on at first, under the name in the dialogs of a mix's Share › As a YouTube Music playlist… and Save as a YouTube Music playlist: ticked, the playlist made follows the mix's later edits, and the edits made there come back to the mix; cleared, the mix is copied once."
+  },
+  "mixSyncLinkFailed": "Couldn't keep {title} in step with YouTube Music: {error}",
+  "@mixSyncLinkFailed": {
+    "description": "Toast when a mix couldn't be linked to a new YouTube Music playlist. {title} is the mix's name, {error} why, a lowercase piece.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mixSyncLinkItem": "Keep in step with YouTube Music",
+  "@mixSyncLinkItem": {
+    "description": "Item of the More menu of a mix that isn't linked, while signed in to YouTube Music: makes a private YouTube Music playlist of the mix, which follows its edits from then on."
+  },
+  "mixSyncLinked": "linked to YouTube Music",
+  "@mixSyncLinked": {
+    "description": "A fact under the name of a mix kept in step with a YouTube Music playlist, beside your mix and its track count. Lowercase."
+  },
+  "mixSyncLinkedAll": "{title} keeps in step with YouTube Music now, with {count, plural, one {# track} other {# tracks}}",
+  "@mixSyncLinkedAll": {
+    "description": "Toast once a mix is linked to a new YouTube Music playlist that holds all its tracks. {title} is the mix's name.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mixSyncLinkedOut": "linked to YouTube Music, {count, plural, one {# track stays out} other {# tracks stay out}}",
+  "@mixSyncLinkedOut": {
+    "description": "A fact under the name of a mix kept in step with a YouTube Music playlist, when some of its tracks can't go there: files on this computer, or songs with no recording found on YouTube Music. Lowercase.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mixSyncLinkedSome": "{title} keeps in step with YouTube Music now, with {added} of {count, plural, one {# track} other {# tracks}}: {why}",
+  "@mixSyncLinkedSome": {
+    "description": "Toast once a mix is linked to a new YouTube Music playlist that holds only some of its tracks. {title} is the mix's name; {why} tells why the others stayed out, as saveQueueWhyNotFound, saveQueueWhyFiles and mixSyncWhyLater, joined by saveQueueWhySeparator.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "added": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "mixSyncOtherAccount": "{title} keeps in step with a playlist of another YouTube Music account or channel: its edits wait until you switch back to it",
+  "@mixSyncOtherAccount": {
+    "description": "Toast when the edits of a mix can't be sent to its YouTube Music playlist, as the account or brand channel signed in isn't the one the playlist is of. {title} is the mix's name.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "mixSyncSendFailed": "Couldn't send the edits of {title} to YouTube Music: {error}. They go once it takes them",
+  "@mixSyncSendFailed": {
+    "description": "Toast when the edits of a mix couldn't be sent to the YouTube Music playlist it keeps in step with: the mix stays linked, and MixMusic sends them again later. {title} is the mix's name, {error} why, a lowercase piece.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mixSyncSignedOut": "{title} keeps in step with YouTube Music: sign in there to send its edits, which wait till then",
+  "@mixSyncSignedOut": {
+    "description": "Toast when the edits of a mix kept in step with a YouTube Music playlist can't be sent, as the user is signed out of YouTube Music. {title} is the mix's name.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "mixSyncStopItem": "Stop keeping in step",
+  "@mixSyncStopItem": {
+    "description": "Item of the More menu of a mix kept in step with a YouTube Music playlist: unlinks it, and leaves the playlist as it is."
+  },
+  "mixSyncStopped": "{title} no longer keeps in step with YouTube Music: its playlist stays as it is",
+  "@mixSyncStopped": {
+    "description": "Toast once Stop keeping in step unlinked a mix from its YouTube Music playlist. {title} is the mix's name.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "mixSyncWhyLater": "{error}; the others go in once YouTube Music takes them",
+  "@mixSyncWhyLater": {
+    "description": "Why some tracks of a mix didn't go into the YouTube Music playlist just made for it, which keeps in step with it: YouTube Music turned down the adds after it was made, for the reason {error}, a lowercase piece. They're sent again later. A lowercase piece too, in the {why} of mixSyncLinkedSome.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "mood8D": "8D",
   "@mood8D": {
     "description": "A sound mood: the song's sound turns around the listener's head. A choice of Settings › Playback › Sound mood, of the speed button's menu by the player and of the mini player's right-click menu, and the {mood} of cmdSoundMood, moodMenuLabel and moodTurnOff; the player bar shows it after the artists while it plays. 8D is what the genre is called: keep it unless the language writes it otherwise."

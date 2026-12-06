@@ -27636,6 +27636,300 @@ func (msgs Messages) MixCoverUse(title string) string {
 	return Catalog.Format(msgs.locale, "mixCoverUse", map[string]any{"title": title})
 }
 
+// MixSyncAlreadyLinked says "that mix keeps in step with a playlist already"
+// in the language the app shows.
+//
+// Why a mix wasn't linked to a new YouTube Music playlist: it keeps in step
+// with one already. A lowercase error piece, the {error} of
+// mixSyncLinkFailed.
+func MixSyncAlreadyLinked() string { return In(i18n.Locale()).MixSyncAlreadyLinked() }
+
+// MixSyncAlreadyLinked says "that mix keeps in step with a playlist already"
+// in the language of msgs.
+//
+// Why a mix wasn't linked to a new YouTube Music playlist: it keeps in step
+// with one already. A lowercase error piece, the {error} of
+// mixSyncLinkFailed.
+func (msgs Messages) MixSyncAlreadyLinked() string {
+	return Catalog.Format(msgs.locale, "mixSyncAlreadyLinked", nil)
+}
+
+// MixSyncDeleteToo says "Also delete its playlist on YouTube Music"
+// in the language the app shows.
+//
+// A check box, off at first, in the dialog that asks before a mix kept in
+// step with a YouTube Music playlist is deleted: ticked, the playlist is
+// deleted from YouTube Music too.
+func MixSyncDeleteToo() string { return In(i18n.Locale()).MixSyncDeleteToo() }
+
+// MixSyncDeleteToo says "Also delete its playlist on YouTube Music"
+// in the language of msgs.
+//
+// A check box, off at first, in the dialog that asks before a mix kept in
+// step with a YouTube Music playlist is deleted: ticked, the playlist is
+// deleted from YouTube Music too.
+func (msgs Messages) MixSyncDeleteToo() string {
+	return Catalog.Format(msgs.locale, "mixSyncDeleteToo", nil)
+}
+
+// MixSyncGone says "The playlist of {title} is gone from YouTube Music: the mix no longer keeps in step with it"
+// in the language the app shows.
+//
+// Toast when the YouTube Music playlist a mix kept in step with was deleted
+// there: the mix is unlinked. {title} is the mix's name.
+func MixSyncGone(title string) string { return In(i18n.Locale()).MixSyncGone(title) }
+
+// MixSyncGone says "The playlist of {title} is gone from YouTube Music: the mix no longer keeps in step with it"
+// in the language of msgs.
+//
+// Toast when the YouTube Music playlist a mix kept in step with was deleted
+// there: the mix is unlinked. {title} is the mix's name.
+func (msgs Messages) MixSyncGone(title string) string {
+	return Catalog.Format(msgs.locale, "mixSyncGone", map[string]any{"title": title})
+}
+
+// MixSyncKeepBox says "Keep it in step"
+// in the language the app shows.
+//
+// A check box, on at first, under the name in the dialogs of a mix's Share
+// › As a YouTube Music playlist… and Save as a YouTube Music playlist:
+// ticked, the playlist made follows the mix's later edits, and the edits
+// made there come back to the mix; cleared, the mix is copied once.
+func MixSyncKeepBox() string { return In(i18n.Locale()).MixSyncKeepBox() }
+
+// MixSyncKeepBox says "Keep it in step"
+// in the language of msgs.
+//
+// A check box, on at first, under the name in the dialogs of a mix's Share
+// › As a YouTube Music playlist… and Save as a YouTube Music playlist:
+// ticked, the playlist made follows the mix's later edits, and the edits
+// made there come back to the mix; cleared, the mix is copied once.
+func (msgs Messages) MixSyncKeepBox() string {
+	return Catalog.Format(msgs.locale, "mixSyncKeepBox", nil)
+}
+
+// MixSyncLinkFailed says "Couldn't keep {title} in step with YouTube Music: {error}"
+// in the language the app shows.
+//
+// Toast when a mix couldn't be linked to a new YouTube Music playlist.
+// {title} is the mix's name, {error} why, a lowercase piece.
+func MixSyncLinkFailed(title string, error string) string {
+	return In(i18n.Locale()).MixSyncLinkFailed(title, error)
+}
+
+// MixSyncLinkFailed says "Couldn't keep {title} in step with YouTube Music: {error}"
+// in the language of msgs.
+//
+// Toast when a mix couldn't be linked to a new YouTube Music playlist.
+// {title} is the mix's name, {error} why, a lowercase piece.
+func (msgs Messages) MixSyncLinkFailed(title string, error string) string {
+	return Catalog.Format(msgs.locale, "mixSyncLinkFailed", map[string]any{"title": title, "error": error})
+}
+
+// MixSyncLinkItem says "Keep in step with YouTube Music"
+// in the language the app shows.
+//
+// Item of the More menu of a mix that isn't linked, while signed in to
+// YouTube Music: makes a private YouTube Music playlist of the mix, which
+// follows its edits from then on.
+func MixSyncLinkItem() string { return In(i18n.Locale()).MixSyncLinkItem() }
+
+// MixSyncLinkItem says "Keep in step with YouTube Music"
+// in the language of msgs.
+//
+// Item of the More menu of a mix that isn't linked, while signed in to
+// YouTube Music: makes a private YouTube Music playlist of the mix, which
+// follows its edits from then on.
+func (msgs Messages) MixSyncLinkItem() string {
+	return Catalog.Format(msgs.locale, "mixSyncLinkItem", nil)
+}
+
+// MixSyncLinked says "linked to YouTube Music"
+// in the language the app shows.
+//
+// A fact under the name of a mix kept in step with a YouTube Music
+// playlist, beside your mix and its track count. Lowercase.
+func MixSyncLinked() string { return In(i18n.Locale()).MixSyncLinked() }
+
+// MixSyncLinked says "linked to YouTube Music"
+// in the language of msgs.
+//
+// A fact under the name of a mix kept in step with a YouTube Music
+// playlist, beside your mix and its track count. Lowercase.
+func (msgs Messages) MixSyncLinked() string {
+	return Catalog.Format(msgs.locale, "mixSyncLinked", nil)
+}
+
+// MixSyncLinkedAll says "{title} keeps in step with YouTube Music now, with {count, plural, one {# track} other {# tracks}}"
+// in the language the app shows.
+//
+// Toast once a mix is linked to a new YouTube Music playlist that holds all
+// its tracks. {title} is the mix's name.
+func MixSyncLinkedAll(title string, count int) string {
+	return In(i18n.Locale()).MixSyncLinkedAll(title, count)
+}
+
+// MixSyncLinkedAll says "{title} keeps in step with YouTube Music now, with {count, plural, one {# track} other {# tracks}}"
+// in the language of msgs.
+//
+// Toast once a mix is linked to a new YouTube Music playlist that holds all
+// its tracks. {title} is the mix's name.
+func (msgs Messages) MixSyncLinkedAll(title string, count int) string {
+	return Catalog.Format(msgs.locale, "mixSyncLinkedAll", map[string]any{"title": title, "count": count})
+}
+
+// MixSyncLinkedOut says "linked to YouTube Music, {count, plural, one {# track stays out} other {# tracks stay out}}"
+// in the language the app shows.
+//
+// A fact under the name of a mix kept in step with a YouTube Music
+// playlist, when some of its tracks can't go there: files on this computer,
+// or songs with no recording found on YouTube Music. Lowercase.
+func MixSyncLinkedOut(count int) string { return In(i18n.Locale()).MixSyncLinkedOut(count) }
+
+// MixSyncLinkedOut says "linked to YouTube Music, {count, plural, one {# track stays out} other {# tracks stay out}}"
+// in the language of msgs.
+//
+// A fact under the name of a mix kept in step with a YouTube Music
+// playlist, when some of its tracks can't go there: files on this computer,
+// or songs with no recording found on YouTube Music. Lowercase.
+func (msgs Messages) MixSyncLinkedOut(count int) string {
+	return Catalog.Format(msgs.locale, "mixSyncLinkedOut", map[string]any{"count": count})
+}
+
+// MixSyncLinkedSome says "{title} keeps in step with YouTube Music now, with {added} of {count, plural, one {# track} other {# tracks}}: {why}"
+// in the language the app shows.
+//
+// Toast once a mix is linked to a new YouTube Music playlist that holds
+// only some of its tracks. {title} is the mix's name; {why} tells why the
+// others stayed out, as saveQueueWhyNotFound, saveQueueWhyFiles and
+// mixSyncWhyLater, joined by saveQueueWhySeparator.
+func MixSyncLinkedSome(title string, added int, count int, why string) string {
+	return In(i18n.Locale()).MixSyncLinkedSome(title, added, count, why)
+}
+
+// MixSyncLinkedSome says "{title} keeps in step with YouTube Music now, with {added} of {count, plural, one {# track} other {# tracks}}: {why}"
+// in the language of msgs.
+//
+// Toast once a mix is linked to a new YouTube Music playlist that holds
+// only some of its tracks. {title} is the mix's name; {why} tells why the
+// others stayed out, as saveQueueWhyNotFound, saveQueueWhyFiles and
+// mixSyncWhyLater, joined by saveQueueWhySeparator.
+func (msgs Messages) MixSyncLinkedSome(title string, added int, count int, why string) string {
+	return Catalog.Format(msgs.locale, "mixSyncLinkedSome", map[string]any{"title": title, "added": added, "count": count, "why": why})
+}
+
+// MixSyncOtherAccount says "{title} keeps in step with a playlist of another YouTube Music account or channel: its edits wait until you switch ba…"
+// in the language the app shows.
+//
+// Toast when the edits of a mix can't be sent to its YouTube Music
+// playlist, as the account or brand channel signed in isn't the one the
+// playlist is of. {title} is the mix's name.
+func MixSyncOtherAccount(title string) string { return In(i18n.Locale()).MixSyncOtherAccount(title) }
+
+// MixSyncOtherAccount says "{title} keeps in step with a playlist of another YouTube Music account or channel: its edits wait until you switch ba…"
+// in the language of msgs.
+//
+// Toast when the edits of a mix can't be sent to its YouTube Music
+// playlist, as the account or brand channel signed in isn't the one the
+// playlist is of. {title} is the mix's name.
+func (msgs Messages) MixSyncOtherAccount(title string) string {
+	return Catalog.Format(msgs.locale, "mixSyncOtherAccount", map[string]any{"title": title})
+}
+
+// MixSyncSendFailed says "Couldn't send the edits of {title} to YouTube Music: {error}. They go once it takes them"
+// in the language the app shows.
+//
+// Toast when the edits of a mix couldn't be sent to the YouTube Music
+// playlist it keeps in step with: the mix stays linked, and MixMusic sends
+// them again later. {title} is the mix's name, {error} why, a lowercase
+// piece.
+func MixSyncSendFailed(title string, error string) string {
+	return In(i18n.Locale()).MixSyncSendFailed(title, error)
+}
+
+// MixSyncSendFailed says "Couldn't send the edits of {title} to YouTube Music: {error}. They go once it takes them"
+// in the language of msgs.
+//
+// Toast when the edits of a mix couldn't be sent to the YouTube Music
+// playlist it keeps in step with: the mix stays linked, and MixMusic sends
+// them again later. {title} is the mix's name, {error} why, a lowercase
+// piece.
+func (msgs Messages) MixSyncSendFailed(title string, error string) string {
+	return Catalog.Format(msgs.locale, "mixSyncSendFailed", map[string]any{"title": title, "error": error})
+}
+
+// MixSyncSignedOut says "{title} keeps in step with YouTube Music: sign in there to send its edits, which wait till then"
+// in the language the app shows.
+//
+// Toast when the edits of a mix kept in step with a YouTube Music playlist
+// can't be sent, as the user is signed out of YouTube Music. {title} is the
+// mix's name.
+func MixSyncSignedOut(title string) string { return In(i18n.Locale()).MixSyncSignedOut(title) }
+
+// MixSyncSignedOut says "{title} keeps in step with YouTube Music: sign in there to send its edits, which wait till then"
+// in the language of msgs.
+//
+// Toast when the edits of a mix kept in step with a YouTube Music playlist
+// can't be sent, as the user is signed out of YouTube Music. {title} is the
+// mix's name.
+func (msgs Messages) MixSyncSignedOut(title string) string {
+	return Catalog.Format(msgs.locale, "mixSyncSignedOut", map[string]any{"title": title})
+}
+
+// MixSyncStopItem says "Stop keeping in step"
+// in the language the app shows.
+//
+// Item of the More menu of a mix kept in step with a YouTube Music
+// playlist: unlinks it, and leaves the playlist as it is.
+func MixSyncStopItem() string { return In(i18n.Locale()).MixSyncStopItem() }
+
+// MixSyncStopItem says "Stop keeping in step"
+// in the language of msgs.
+//
+// Item of the More menu of a mix kept in step with a YouTube Music
+// playlist: unlinks it, and leaves the playlist as it is.
+func (msgs Messages) MixSyncStopItem() string {
+	return Catalog.Format(msgs.locale, "mixSyncStopItem", nil)
+}
+
+// MixSyncStopped says "{title} no longer keeps in step with YouTube Music: its playlist stays as it is"
+// in the language the app shows.
+//
+// Toast once Stop keeping in step unlinked a mix from its YouTube Music
+// playlist. {title} is the mix's name.
+func MixSyncStopped(title string) string { return In(i18n.Locale()).MixSyncStopped(title) }
+
+// MixSyncStopped says "{title} no longer keeps in step with YouTube Music: its playlist stays as it is"
+// in the language of msgs.
+//
+// Toast once Stop keeping in step unlinked a mix from its YouTube Music
+// playlist. {title} is the mix's name.
+func (msgs Messages) MixSyncStopped(title string) string {
+	return Catalog.Format(msgs.locale, "mixSyncStopped", map[string]any{"title": title})
+}
+
+// MixSyncWhyLater says "{error}; the others go in once YouTube Music takes them"
+// in the language the app shows.
+//
+// Why some tracks of a mix didn't go into the YouTube Music playlist just
+// made for it, which keeps in step with it: YouTube Music turned down the
+// adds after it was made, for the reason {error}, a lowercase piece.
+// They're sent again later. A lowercase piece too, in the {why} of
+// mixSyncLinkedSome.
+func MixSyncWhyLater(error string) string { return In(i18n.Locale()).MixSyncWhyLater(error) }
+
+// MixSyncWhyLater says "{error}; the others go in once YouTube Music takes them"
+// in the language of msgs.
+//
+// Why some tracks of a mix didn't go into the YouTube Music playlist just
+// made for it, which keeps in step with it: YouTube Music turned down the
+// adds after it was made, for the reason {error}, a lowercase piece.
+// They're sent again later. A lowercase piece too, in the {why} of
+// mixSyncLinkedSome.
+func (msgs Messages) MixSyncWhyLater(error string) string {
+	return Catalog.Format(msgs.locale, "mixSyncWhyLater", map[string]any{"error": error})
+}
+
 // Mood8D says "8D"
 // in the language the app shows.
 //

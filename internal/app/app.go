@@ -261,6 +261,9 @@ type App struct {
 	releases releaseBook
 	// mixes keeps the mixes as they were sorted last (order.go).
 	mixes mixMemo
+	// steps keeps mixes in step with their playlists on YouTube Music
+	// (mixsync.go).
+	steps mixSteps
 
 	presence presence
 	// overlay serves what plays to the overlays of streams, and takes the

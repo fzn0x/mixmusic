@@ -509,7 +509,9 @@ passes on what the controls ask, and what the audio session tells:
   music plays: another app's sound ducks it, or pauses it, for a while or
   for good, and `ACTION_AUDIO_BECOMING_NOISY` pauses it. A media
   session's notification needs no `POST_NOTIFICATIONS`, which Android 13
-  exempts it from, so MixMusic asks for none.
+  exempts it from, so MixMusic asks for none. Its small icon is
+  `res/drawable/ic_stat_mixmusic.xml`, `brand/mark.svg`'s path in white
+  on transparent, which Android tints as it does every app's (#1073).
 
 The phone shows the track only as what it shows changes: it moves the
 position on by itself. MixMusic's own notification of each track stays

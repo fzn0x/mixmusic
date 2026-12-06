@@ -27236,6 +27236,38 @@ func (msgs Messages) PanelUpNext() string {
 	return Catalog.Format(msgs.locale, "panelUpNext", nil)
 }
 
+// PhoneAskMessage says "“{name}” asks to control what MixMusic plays here, from its browser. Allow it only if it's a phone you know."
+// in the language the app shows.
+//
+// The dialog on the computer when a phone asks to pair. {name} is the name
+// given on the phone.
+func PhoneAskMessage(name string) string { return In(i18n.Locale()).PhoneAskMessage(name) }
+
+// PhoneAskMessage says "“{name}” asks to control what MixMusic plays here, from its browser. Allow it only if it's a phone you know."
+// in the language of msgs.
+//
+// The dialog on the computer when a phone asks to pair. {name} is the name
+// given on the phone.
+func (msgs Messages) PhoneAskMessage(name string) string {
+	return Catalog.Format(msgs.locale, "phoneAskMessage", map[string]any{"name": name})
+}
+
+// PhoneAskTitle says "A phone asks to control this computer"
+// in the language the app shows.
+//
+// The title of the dialog on the computer when a phone that scanned the QR
+// code asks to pair.
+func PhoneAskTitle() string { return In(i18n.Locale()).PhoneAskTitle() }
+
+// PhoneAskTitle says "A phone asks to control this computer"
+// in the language of msgs.
+//
+// The title of the dialog on the computer when a phone that scanned the QR
+// code asks to pair.
+func (msgs Messages) PhoneAskTitle() string {
+	return Catalog.Format(msgs.locale, "phoneAskTitle", nil)
+}
+
 // PhoneMusicAddSongs says "add songs"
 // in the language the app shows.
 //
@@ -27390,6 +27422,554 @@ func PhoneMusicSettingsGroup() string { return In(i18n.Locale()).PhoneMusicSetti
 // computer.
 func (msgs Messages) PhoneMusicSettingsGroup() string {
 	return Catalog.Format(msgs.locale, "phoneMusicSettingsGroup", nil)
+}
+
+// PhonePageBusy says "Another phone is pairing with {name}. Try again in a moment."
+// in the language the app shows.
+//
+// The phone's page when another phone pairs at the same time. {name} is the
+// computer's name.
+func PhonePageBusy(name string) string { return In(i18n.Locale()).PhonePageBusy(name) }
+
+// PhonePageBusy says "Another phone is pairing with {name}. Try again in a moment."
+// in the language of msgs.
+//
+// The phone's page when another phone pairs at the same time. {name} is the
+// computer's name.
+func (msgs Messages) PhonePageBusy(name string) string {
+	return Catalog.Format(msgs.locale, "phonePageBusy", map[string]any{"name": name})
+}
+
+// PhonePageCanceled says "The pairing was canceled on {name}."
+// in the language the app shows.
+//
+// The phone's page when the code was canceled on the computer. {name} is
+// the computer's name.
+func PhonePageCanceled(name string) string { return In(i18n.Locale()).PhonePageCanceled(name) }
+
+// PhonePageCanceled says "The pairing was canceled on {name}."
+// in the language of msgs.
+//
+// The phone's page when the code was canceled on the computer. {name} is
+// the computer's name.
+func (msgs Messages) PhonePageCanceled(name string) string {
+	return Catalog.Format(msgs.locale, "phonePageCanceled", map[string]any{"name": name})
+}
+
+// PhonePageExpired says "That ran out. Scan the QR code again, or get a code."
+// in the language the app shows.
+//
+// The phone's page when the QR code's secret or the code ran out, or was
+// used.
+func PhonePageExpired() string { return In(i18n.Locale()).PhonePageExpired() }
+
+// PhonePageExpired says "That ran out. Scan the QR code again, or get a code."
+// in the language of msgs.
+//
+// The phone's page when the QR code's secret or the code ran out, or was
+// used.
+func (msgs Messages) PhonePageExpired() string {
+	return Catalog.Format(msgs.locale, "phonePageExpired", nil)
+}
+
+// PhonePageGetCode says "get a code"
+// in the language the app shows.
+//
+// The phone's page, opened by its address: the button that asks the
+// computer to show a code.
+func PhonePageGetCode() string { return In(i18n.Locale()).PhonePageGetCode() }
+
+// PhonePageGetCode says "get a code"
+// in the language of msgs.
+//
+// The phone's page, opened by its address: the button that asks the
+// computer to show a code.
+func (msgs Messages) PhonePageGetCode() string {
+	return Catalog.Format(msgs.locale, "phonePageGetCode", nil)
+}
+
+// PhonePageIntro says "Pair this phone with {name} to see what plays there and control it from here. {name} asks you to allow it."
+// in the language the app shows.
+//
+// The phone's page, opened by the QR code, before it pairs. {name} is the
+// computer's name.
+func PhonePageIntro(name string) string { return In(i18n.Locale()).PhonePageIntro(name) }
+
+// PhonePageIntro says "Pair this phone with {name} to see what plays there and control it from here. {name} asks you to allow it."
+// in the language of msgs.
+//
+// The phone's page, opened by the QR code, before it pairs. {name} is the
+// computer's name.
+func (msgs Messages) PhonePageIntro(name string) string {
+	return Catalog.Format(msgs.locale, "phonePageIntro", map[string]any{"name": name})
+}
+
+// PhonePageMoveDown says "Move down"
+// in the language the app shows.
+//
+// The phone's page: the button that moves a track of the queue one place
+// later.
+func PhonePageMoveDown() string { return In(i18n.Locale()).PhonePageMoveDown() }
+
+// PhonePageMoveDown says "Move down"
+// in the language of msgs.
+//
+// The phone's page: the button that moves a track of the queue one place
+// later.
+func (msgs Messages) PhonePageMoveDown() string {
+	return Catalog.Format(msgs.locale, "phonePageMoveDown", nil)
+}
+
+// PhonePageMoveUp says "Move up"
+// in the language the app shows.
+//
+// The phone's page: the button that moves a track of the queue one place
+// earlier.
+func PhonePageMoveUp() string { return In(i18n.Locale()).PhonePageMoveUp() }
+
+// PhonePageMoveUp says "Move up"
+// in the language of msgs.
+//
+// The phone's page: the button that moves a track of the queue one place
+// earlier.
+func (msgs Messages) PhonePageMoveUp() string {
+	return Catalog.Format(msgs.locale, "phonePageMoveUp", nil)
+}
+
+// PhonePageName says "Name this phone"
+// in the language the app shows.
+//
+// The phone's page: the label of the box where the phone is given the name
+// the computer lists it by.
+func PhonePageName() string { return In(i18n.Locale()).PhonePageName() }
+
+// PhonePageName says "Name this phone"
+// in the language of msgs.
+//
+// The phone's page: the label of the box where the phone is given the name
+// the computer lists it by.
+func (msgs Messages) PhonePageName() string {
+	return Catalog.Format(msgs.locale, "phonePageName", nil)
+}
+
+// PhonePageNameNeeded says "Give this phone a name first."
+// in the language the app shows.
+//
+// The phone's page when the name box is empty.
+func PhonePageNameNeeded() string { return In(i18n.Locale()).PhonePageNameNeeded() }
+
+// PhonePageNameNeeded says "Give this phone a name first."
+// in the language of msgs.
+//
+// The phone's page when the name box is empty.
+func (msgs Messages) PhonePageNameNeeded() string {
+	return Catalog.Format(msgs.locale, "phonePageNameNeeded", nil)
+}
+
+// PhonePageNoResults says "Nothing found."
+// in the language the app shows.
+//
+// The phone's page when its search finds nothing.
+func PhonePageNoResults() string { return In(i18n.Locale()).PhonePageNoResults() }
+
+// PhonePageNoResults says "Nothing found."
+// in the language of msgs.
+//
+// The phone's page when its search finds nothing.
+func (msgs Messages) PhonePageNoResults() string {
+	return Catalog.Format(msgs.locale, "phonePageNoResults", nil)
+}
+
+// PhonePageOffline says "Not connected to {name}. Trying again…"
+// in the language the app shows.
+//
+// The phone's page when it lost the computer. {name} is the computer's
+// name.
+func PhonePageOffline(name string) string { return In(i18n.Locale()).PhonePageOffline(name) }
+
+// PhonePageOffline says "Not connected to {name}. Trying again…"
+// in the language of msgs.
+//
+// The phone's page when it lost the computer. {name} is the computer's
+// name.
+func (msgs Messages) PhonePageOffline(name string) string {
+	return Catalog.Format(msgs.locale, "phonePageOffline", map[string]any{"name": name})
+}
+
+// PhonePageRefused says "{name} didn't allow this phone."
+// in the language the app shows.
+//
+// The phone's page when the computer's user refused it. {name} is the
+// computer's name.
+func PhonePageRefused(name string) string { return In(i18n.Locale()).PhonePageRefused(name) }
+
+// PhonePageRefused says "{name} didn't allow this phone."
+// in the language of msgs.
+//
+// The phone's page when the computer's user refused it. {name} is the
+// computer's name.
+func (msgs Messages) PhonePageRefused(name string) string {
+	return Catalog.Format(msgs.locale, "phonePageRefused", map[string]any{"name": name})
+}
+
+// PhonePageSearchFailed says "The search didn't work. Try again."
+// in the language the app shows.
+//
+// The phone's page when its search fails.
+func PhonePageSearchFailed() string { return In(i18n.Locale()).PhonePageSearchFailed() }
+
+// PhonePageSearchFailed says "The search didn't work. Try again."
+// in the language of msgs.
+//
+// The phone's page when its search fails.
+func (msgs Messages) PhonePageSearchFailed() string {
+	return Catalog.Format(msgs.locale, "phonePageSearchFailed", nil)
+}
+
+// PhonePageSearching says "Searching…"
+// in the language the app shows.
+//
+// The phone's page while its search runs.
+func PhonePageSearching() string { return In(i18n.Locale()).PhonePageSearching() }
+
+// PhonePageSearching says "Searching…"
+// in the language of msgs.
+//
+// The phone's page while its search runs.
+func (msgs Messages) PhonePageSearching() string {
+	return Catalog.Format(msgs.locale, "phonePageSearching", nil)
+}
+
+// PhonePageTitle says "MixMusic on {name}"
+// in the language the app shows.
+//
+// The phone's page: its title in the browser. {name} is the computer's
+// name.
+func PhonePageTitle(name string) string { return In(i18n.Locale()).PhonePageTitle(name) }
+
+// PhonePageTitle says "MixMusic on {name}"
+// in the language of msgs.
+//
+// The phone's page: its title in the browser. {name} is the computer's
+// name.
+func (msgs Messages) PhonePageTitle(name string) string {
+	return Catalog.Format(msgs.locale, "phonePageTitle", map[string]any{"name": name})
+}
+
+// PhonePageUnpaired says "This phone is no longer paired with {name}. Pair it again."
+// in the language the app shows.
+//
+// The phone's page when the computer removed it, or it went unused. {name}
+// is the computer's name.
+func PhonePageUnpaired(name string) string { return In(i18n.Locale()).PhonePageUnpaired(name) }
+
+// PhonePageUnpaired says "This phone is no longer paired with {name}. Pair it again."
+// in the language of msgs.
+//
+// The phone's page when the computer removed it, or it went unused. {name}
+// is the computer's name.
+func (msgs Messages) PhonePageUnpaired(name string) string {
+	return Catalog.Format(msgs.locale, "phonePageUnpaired", map[string]any{"name": name})
+}
+
+// PhonePageWaiting says "Allow this phone on {name}, where MixMusic asks."
+// in the language the app shows.
+//
+// The phone's page while the computer asks its user whether the phone may
+// control it. {name} is the computer's name.
+func PhonePageWaiting(name string) string { return In(i18n.Locale()).PhonePageWaiting(name) }
+
+// PhonePageWaiting says "Allow this phone on {name}, where MixMusic asks."
+// in the language of msgs.
+//
+// The phone's page while the computer asks its user whether the phone may
+// control it. {name} is the computer's name.
+func (msgs Messages) PhonePageWaiting(name string) string {
+	return Catalog.Format(msgs.locale, "phonePageWaiting", map[string]any{"name": name})
+}
+
+// PhonePageWrong says "That isn't the code {name} showed. Get another."
+// in the language the app shows.
+//
+// The phone's page when the code typed is wrong. {name} is the computer's
+// name.
+func PhonePageWrong(name string) string { return In(i18n.Locale()).PhonePageWrong(name) }
+
+// PhonePageWrong says "That isn't the code {name} showed. Get another."
+// in the language of msgs.
+//
+// The phone's page when the code typed is wrong. {name} is the computer's
+// name.
+func (msgs Messages) PhonePageWrong(name string) string {
+	return Catalog.Format(msgs.locale, "phonePageWrong", map[string]any{"name": name})
+}
+
+// PhoneRemoteAbout says "A page in a phone's browser plays, pauses, skips and searches here, with nothing to install, once you allow the phone…"
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: under Control from a phone.
+func PhoneRemoteAbout() string { return In(i18n.Locale()).PhoneRemoteAbout() }
+
+// PhoneRemoteAbout says "A page in a phone's browser plays, pauses, skips and searches here, with nothing to install, once you allow the phone…"
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: under Control from a phone.
+func (msgs Messages) PhoneRemoteAbout() string {
+	return Catalog.Format(msgs.locale, "phoneRemoteAbout", nil)
+}
+
+// PhoneRemoteCantStart says "Control from a phone can't start: {detail}."
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: in place of the QR code, when
+// the server doesn't start. {detail} is the system's error, a lowercase
+// fragment.
+func PhoneRemoteCantStart(detail string) string {
+	return In(i18n.Locale()).PhoneRemoteCantStart(detail)
+}
+
+// PhoneRemoteCantStart says "Control from a phone can't start: {detail}."
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: in place of the QR code, when
+// the server doesn't start. {detail} is the system's error, a lowercase
+// fragment.
+func (msgs Messages) PhoneRemoteCantStart(detail string) string {
+	return Catalog.Format(msgs.locale, "phoneRemoteCantStart", map[string]any{"detail": detail})
+}
+
+// PhoneRemoteControls says "Controls this computer from its browser"
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: under a phone paired, as the
+// {about} of remotePaired.
+func PhoneRemoteControls() string { return In(i18n.Locale()).PhoneRemoteControls() }
+
+// PhoneRemoteControls says "Controls this computer from its browser"
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: under a phone paired, as the
+// {about} of remotePaired.
+func (msgs Messages) PhoneRemoteControls() string {
+	return Catalog.Format(msgs.locale, "phoneRemoteControls", nil)
+}
+
+// PhoneRemoteFirewallHint says "Windows Firewall keeps phones from reaching this computer. Windows Firewall, below, tells why, and how to let them in."
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: under Control from a phone, on
+// Windows, when its firewall keeps the network out.
+func PhoneRemoteFirewallHint() string { return In(i18n.Locale()).PhoneRemoteFirewallHint() }
+
+// PhoneRemoteFirewallHint says "Windows Firewall keeps phones from reaching this computer. Windows Firewall, below, tells why, and how to let them in."
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: under Control from a phone, on
+// Windows, when its firewall keeps the network out.
+func (msgs Messages) PhoneRemoteFirewallHint() string {
+	return Catalog.Format(msgs.locale, "phoneRemoteFirewallHint", nil)
+}
+
+// PhoneRemoteKeep says "Keep phones paired"
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: the switch that keeps phones
+// paired while unused and from start to start.
+func PhoneRemoteKeep() string { return In(i18n.Locale()).PhoneRemoteKeep() }
+
+// PhoneRemoteKeep says "Keep phones paired"
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: the switch that keeps phones
+// paired while unused and from start to start.
+func (msgs Messages) PhoneRemoteKeep() string {
+	return Catalog.Format(msgs.locale, "phoneRemoteKeep", nil)
+}
+
+// PhoneRemoteKeepAbout says "Off, a phone pairs again after 30 minutes unused, and each time MixMusic starts. On, it stays paired until you remove…"
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: under Keep phones paired.
+func PhoneRemoteKeepAbout() string { return In(i18n.Locale()).PhoneRemoteKeepAbout() }
+
+// PhoneRemoteKeepAbout says "Off, a phone pairs again after 30 minutes unused, and each time MixMusic starts. On, it stays paired until you remove…"
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: under Keep phones paired.
+func (msgs Messages) PhoneRemoteKeepAbout() string {
+	return Catalog.Format(msgs.locale, "phoneRemoteKeepAbout", nil)
+}
+
+// PhoneRemoteNetwork says "Network for phones"
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: the row that picks which of the
+// computer's networks phones reach it on.
+func PhoneRemoteNetwork() string { return In(i18n.Locale()).PhoneRemoteNetwork() }
+
+// PhoneRemoteNetwork says "Network for phones"
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: the row that picks which of the
+// computer's networks phones reach it on.
+func (msgs Messages) PhoneRemoteNetwork() string {
+	return Catalog.Format(msgs.locale, "phoneRemoteNetwork", nil)
+}
+
+// PhoneRemoteNetworkAbout says "Phones reach this computer at this address. Wi-Fi and Ethernet come before virtual and VPN networks."
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: under Network for phones.
+func PhoneRemoteNetworkAbout() string { return In(i18n.Locale()).PhoneRemoteNetworkAbout() }
+
+// PhoneRemoteNetworkAbout says "Phones reach this computer at this address. Wi-Fi and Ethernet come before virtual and VPN networks."
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: under Network for phones.
+func (msgs Messages) PhoneRemoteNetworkAbout() string {
+	return Catalog.Format(msgs.locale, "phoneRemoteNetworkAbout", nil)
+}
+
+// PhoneRemoteNoAddress says "This computer has no address on a private network that a phone could reach. Connect it to your Wi-Fi or Ethernet netw…"
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: in place of the QR code, when
+// the computer has no private network address.
+func PhoneRemoteNoAddress() string { return In(i18n.Locale()).PhoneRemoteNoAddress() }
+
+// PhoneRemoteNoAddress says "This computer has no address on a private network that a phone could reach. Connect it to your Wi-Fi or Ethernet netw…"
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: in place of the QR code, when
+// the computer has no private network address.
+func (msgs Messages) PhoneRemoteNoAddress() string {
+	return Catalog.Format(msgs.locale, "phoneRemoteNoAddress", nil)
+}
+
+// PhoneRemoteNoPhones says "No phone is paired."
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: where the phones paired are
+// listed, while none is.
+func PhoneRemoteNoPhones() string { return In(i18n.Locale()).PhoneRemoteNoPhones() }
+
+// PhoneRemoteNoPhones says "No phone is paired."
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: where the phones paired are
+// listed, while none is.
+func (msgs Messages) PhoneRemoteNoPhones() string {
+	return Catalog.Format(msgs.locale, "phoneRemoteNoPhones", nil)
+}
+
+// PhoneRemotePort says "Port for phones"
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: the row with the port phones
+// reach the computer at.
+func PhoneRemotePort() string { return In(i18n.Locale()).PhoneRemotePort() }
+
+// PhoneRemotePort says "Port for phones"
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: the row with the port phones
+// reach the computer at.
+func (msgs Messages) PhoneRemotePort() string {
+	return Catalog.Format(msgs.locale, "phoneRemotePort", nil)
+}
+
+// PhoneRemotePortAbout says "From 1024 to 65535, 8285 at first. It stays from start to start, so a bookmark and a firewall rule keep working."
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: under Port for phones.
+func PhoneRemotePortAbout() string { return In(i18n.Locale()).PhoneRemotePortAbout() }
+
+// PhoneRemotePortAbout says "From 1024 to 65535, 8285 at first. It stays from start to start, so a bookmark and a firewall rule keep working."
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: under Port for phones.
+func (msgs Messages) PhoneRemotePortAbout() string {
+	return Catalog.Format(msgs.locale, "phoneRemotePortAbout", nil)
+}
+
+// PhoneRemotePortBusy says "Another program uses port {port}. Choose another port for phones."
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: in place of the QR code, when
+// the port is taken.
+func PhoneRemotePortBusy(port string) string { return In(i18n.Locale()).PhoneRemotePortBusy(port) }
+
+// PhoneRemotePortBusy says "Another program uses port {port}. Choose another port for phones."
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: in place of the QR code, when
+// the port is taken.
+func (msgs Messages) PhoneRemotePortBusy(port string) string {
+	return Catalog.Format(msgs.locale, "phoneRemotePortBusy", map[string]any{"port": port})
+}
+
+// PhoneRemotePortInvalid says "The port is a number from 1024 to 65535."
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: shown when the port typed is out
+// of range.
+func PhoneRemotePortInvalid() string { return In(i18n.Locale()).PhoneRemotePortInvalid() }
+
+// PhoneRemotePortInvalid says "The port is a number from 1024 to 65535."
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: shown when the port typed is out
+// of range.
+func (msgs Messages) PhoneRemotePortInvalid() string {
+	return Catalog.Format(msgs.locale, "phoneRemotePortInvalid", nil)
+}
+
+// PhoneRemoteQRLabel says "QR code that opens {address}"
+// in the language the app shows.
+//
+// Read by screen readers for the QR code a phone scans. {address} is the
+// page's address, as http://192.168.1.20:8285.
+func PhoneRemoteQRLabel(address string) string { return In(i18n.Locale()).PhoneRemoteQRLabel(address) }
+
+// PhoneRemoteQRLabel says "QR code that opens {address}"
+// in the language of msgs.
+//
+// Read by screen readers for the QR code a phone scans. {address} is the
+// page's address, as http://192.168.1.20:8285.
+func (msgs Messages) PhoneRemoteQRLabel(address string) string {
+	return Catalog.Format(msgs.locale, "phoneRemoteQRLabel", map[string]any{"address": address})
+}
+
+// PhoneRemoteScan says "Scan this code with the phone's camera, or type the address in its browser. The code works once, for 2 minutes."
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: beside the QR code a phone
+// scans, above the address it types.
+func PhoneRemoteScan() string { return In(i18n.Locale()).PhoneRemoteScan() }
+
+// PhoneRemoteScan says "Scan this code with the phone's camera, or type the address in its browser. The code works once, for 2 minutes."
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: beside the QR code a phone
+// scans, above the address it types.
+func (msgs Messages) PhoneRemoteScan() string {
+	return Catalog.Format(msgs.locale, "phoneRemoteScan", nil)
+}
+
+// PhoneRemoteSwitch says "Control from a phone"
+// in the language the app shows.
+//
+// Settings › Desktop › Remote control: the switch that lets a phone's
+// browser control this computer (#560).
+func PhoneRemoteSwitch() string { return In(i18n.Locale()).PhoneRemoteSwitch() }
+
+// PhoneRemoteSwitch says "Control from a phone"
+// in the language of msgs.
+//
+// Settings › Desktop › Remote control: the switch that lets a phone's
+// browser control this computer (#560).
+func (msgs Messages) PhoneRemoteSwitch() string {
+	return Catalog.Format(msgs.locale, "phoneRemoteSwitch", nil)
 }
 
 // PhoneTabMore says "More"

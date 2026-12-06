@@ -82,6 +82,10 @@ func (s *shell) toolProblems(c *ui.Context) {
 		return
 	}
 	y := st.value.YTDLP
+	if y.Found && s.set.SkippedYTDLP == settings.SkippedYTDLPMissing {
+		s.set.SkippedYTDLP = ""
+		s.save()
+	}
 	panel := func(title, message string, actions func()) { s.alert(c, title, message, actions).Margin(0, 0, 32) }
 	switch {
 	case !y.Found && s.set.SkippedYTDLP != settings.SkippedYTDLPMissing:

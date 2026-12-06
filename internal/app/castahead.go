@@ -25,17 +25,22 @@ const castMatchTimeout = 30 * time.Second
 // device queues ahead, as the player plays it: a song on this computer
 // from its file; a YouTube Music track, or a Spotify track from its
 // recording there, from the proxy, in 5.1 where the settings ask for it
-// and it's known to have some. A live stream, a Spotify episode, and a
-// Spotify track whose recording isn't found yet don't cast ahead: the
-// recording is looked for then, and the device's queue brought in line
-// once it's found. Nor does a track that can't play while the network is
-// gone.
+// and it's known to have some. A live stream, a Spotify episode, a track
+// of the user's own music server, which doesn't cast, and a Spotify track
+// whose recording isn't found yet don't cast ahead: the recording is
+// looked for then, and the device's queue brought in line once it's
+// found. Nor does a track that can't play while the network is gone.
 func (a *App) castAhead(out *castOut) func(t media.Track) (string, bool) {
 	var mu sync.Mutex
 	looking := map[string]bool{}
 	return func(t media.Track) (string, bool) {
-		if t.Source == media.SourceFile {
+		switch t.Source {
+		case media.SourceFile:
 			return a.castFileAhead(t)
+		case media.SourceYouTube, media.SourceSpotify:
+		default:
+			// A track of the user's own music server doesn't cast.
+			return "", false
 		}
 		if t.IsEpisode() && t.Source == media.SourceSpotify || a.offline() && !a.playsOffline(t) {
 			return "", false

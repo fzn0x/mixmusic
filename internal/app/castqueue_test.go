@@ -449,3 +449,25 @@ func TestCastQueuePaused(t *testing.T) {
 		t.Errorf("the device %s, with %d queues loaded", state, dev.Count("QUEUE_LOAD"))
 	}
 }
+
+// TestCastAheadOwnServer queues no track of the user's own music server,
+// which doesn't cast, nor looks for its recording.
+func TestCastAheadOwnServer(t *testing.T) {
+	a := newQuietApp(t, nil)
+	searched := false
+	a.matcher.YouTube = finder(func(context.Context) ([]media.Item, error) {
+		searched = true
+		return nil, nil
+	})
+	ahead := a.castAhead(newCastOut(&heardEvents{}))
+	if _, ok := ahead(media.Track{ID: media.ID(media.SourceServer, "42"), Source: media.SourceServer, Title: "Song"}); ok {
+		t.Error("a track of the music server cast ahead")
+	}
+	if url, ok := ahead(castTrack("aaaaaaaaaaa")); !ok || url != streamURL("aaaaaaaaaaa") {
+		t.Errorf("a YouTube Music track ahead at %q, %v", url, ok)
+	}
+	time.Sleep(50 * time.Millisecond)
+	if searched {
+		t.Error("looked for the recording of a track of the music server")
+	}
+}

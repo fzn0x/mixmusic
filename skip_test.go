@@ -8,6 +8,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // skipShell is a test shell playing an episode an hour long, 100 seconds
@@ -135,6 +136,26 @@ func TestSkipIcons(t *testing.T) {
 		}
 		if inked < 10 {
 			t.Errorf("%s: %d pixels of its seconds", name, inked)
+		}
+	}
+}
+
+// TestSkipButtonsPhone fits an episode's skip buttons in the transport of
+// a phone's now playing sheet, at the narrowest phone the tests take, with
+// shuffle and repeat at its ends.
+func TestSkipButtonsPhone(t *testing.T) {
+	s := skipShell(t)
+	tt := testerOf(t, s, 360, 800)
+	show(s, tt, "/")
+	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
+	settle(tt)
+	if !s.phone.sheet {
+		t.Fatal("the player bar opened no sheet")
+	}
+	for _, label := range []string{locales.PlayerShuffle(), "Back 15 seconds", locales.PlayerPrevious(), locales.PlayerNext(), "Forward 30 seconds", locales.PlayerRepeatOff()} {
+		r, ok := tt.Find(label)
+		if !ok || r.X < 0 || r.X+r.W > 360 {
+			t.Errorf("%q isn't in the sheet: %v, %v", label, r, ok)
 		}
 	}
 }

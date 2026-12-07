@@ -50050,13 +50050,13 @@ func (msgs Messages) VideosQualityAuto() string {
 	return Catalog.Format(msgs.locale, "videosQualityAuto", nil)
 }
 
-// VideosQualityDesc says "Auto picks each picture for its frame on screen, up to 1080p. A height you choose stays for later videos, and a video…"
+// VideosQualityDesc says "Auto picks the height of each picture for its frame on screen, up to 1080p. A height you choose stays for later video…"
 // in the language the app shows.
 //
 // Under Video quality in Settings › Playback › Music videos.
 func VideosQualityDesc() string { return In(i18n.Locale()).VideosQualityDesc() }
 
-// VideosQualityDesc says "Auto picks each picture for its frame on screen, up to 1080p. A height you choose stays for later videos, and a video…"
+// VideosQualityDesc says "Auto picks the height of each picture for its frame on screen, up to 1080p. A height you choose stays for later video…"
 // in the language of msgs.
 //
 // Under Video quality in Settings › Playback › Music videos.

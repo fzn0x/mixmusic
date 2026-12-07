@@ -16345,7 +16345,7 @@
   "@videosQualityAuto": {
     "description": "The first choice of Video quality, in Settings › Playback › Music videos: each picture's height picked for its frame on screen."
   },
-  "videosQualityDesc": "Auto picks each picture for its frame on screen, up to 1080p. A height you choose stays for later videos, and a video without it plays the nearest lower one. Data saver plays the smallest.",
+  "videosQualityDesc": "Auto picks the height of each picture for its frame on screen, up to 1080p. A height you choose stays for later videos, and a video without it plays the nearest lower one. Data saver plays the smallest.",
   "@videosQualityDesc": {
     "description": "Under Video quality in Settings › Playback › Music videos."
   },

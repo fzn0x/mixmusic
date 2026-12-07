@@ -94,6 +94,9 @@ type Engine struct {
 	// skips are the parts of the tracks the decks pass over, by URL, as
 	// SetSkips told (skip.go).
 	skips map[string][]Skip
+	// silence is what the decks pass over of their tracks' silences, as
+	// SetSilence told (silence.go).
+	silence Silence
 	// mix is the crossfade that waits for its frame, blend the blend of
 	// the one under way, and mixed the URL of the track a crossfade that
 	// waited started, until the loop tells of it (mix.go).
@@ -217,7 +220,7 @@ func (e *Engine) Load(url string, cue Cue) error {
 	} else {
 		stale = append(stale, e.decks[e.active], e.decks[other])
 		e.decks[other] = nil
-		e.decks[e.active] = newDeckSkipping(url, cue.Start, e.skips[url], e.open, e.wake)
+		e.decks[e.active] = newDeckSilent(url, cue.Start, e.skips[url], e.silence, e.open, e.wake)
 	}
 	d := e.decks[e.active]
 	d.gain = ramp{value: 1, target: 1}
@@ -253,7 +256,7 @@ func (e *Engine) Preload(url string, cue Cue) {
 	var stale *deck
 	if d := e.decks[other]; d == nil || d.url != url {
 		stale = d
-		e.decks[other] = newDeckSkipping(url, 0, e.skips[url], e.open, e.wake)
+		e.decks[other] = newDeckSilent(url, 0, e.skips[url], e.silence, e.open, e.wake)
 		e.levels[other] = ramp{}
 	}
 	e.decks[other].speed = clampSpeed(cue.Speed)
@@ -286,7 +289,7 @@ func (e *Engine) Crossfade(url string, d time.Duration, cue Cue) error {
 	blend, loop := e.loopsOf(cue, at)
 	if dk := e.decks[to]; dk == nil || dk.url != url {
 		stale = append(stale, dk)
-		e.decks[to] = newDeckLooping(url, cue.Start, e.skips[url], loop, e.open, e.wake)
+		e.decks[to] = newDeckLooping(url, cue.Start, e.skips[url], loop, e.silence, e.open, e.wake)
 	} else if cue.Start != 0 || !dk.fresh() || loop != nil {
 		dk.seekWith(cue.Start, loop)
 	}
@@ -851,7 +854,9 @@ func (e *Engine) renderQuantum() {
 			}
 		}
 		if i == e.active {
-			e.underrun = n < quantum && !r.done.Load() && level.target > 0
+			// A deck that crosses a silence it passes over runs dry, but
+			// doesn't wait for the network (silence.go).
+			e.underrun = n < quantum && !r.done.Load() && level.target > 0 && !r.crossing.Load()
 			if n < quantum && r.done.Load() {
 				e.wake() // the end, or a failure
 			}

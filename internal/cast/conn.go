@@ -158,10 +158,16 @@ func (c *conn) send(ns, dest string, payload any) error {
 	if err := c.reason(); err != nil {
 		return ErrClosed
 	}
+	m := message{Source: c.sender, Destination: dest, Namespace: ns, Payload: b}
+	if n := len(m.marshal()); n > maxSent {
+		// The protocol's messages are 64 KiB at most: a bigger one isn't
+		// sent.
+		return fmt.Errorf("cast: a message of %d bytes, beyond %d", n, maxSent)
+	}
 	c.writing.Lock()
 	defer c.writing.Unlock()
 	c.c.SetWriteDeadline(time.Now().Add(10 * time.Second))
-	if err := writeMessage(c.c, message{Source: c.sender, Destination: dest, Namespace: ns, Payload: b}); err != nil {
+	if err := writeMessage(c.c, m); err != nil {
 		c.close(err)
 		return err
 	}

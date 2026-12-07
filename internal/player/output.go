@@ -51,6 +51,8 @@ func (p *Player) setOutput(o Output) {
 	p.s.Remote = o.Stream != nil
 	// A cast device plays no mood: the current track takes its pace again.
 	p.repace()
+	// A stream that queues the next entries hears of them from the start.
+	p.queueTold = queueTold{}
 	if o.Stream != nil {
 		p.stream = o.Stream
 		p.s.Volume, p.s.Muted = clampVolume(o.Volume, p.s.Volume), o.Muted

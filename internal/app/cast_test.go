@@ -28,6 +28,8 @@ func init() {
 	castTick = 20 * time.Millisecond
 	castAskEvery = 100 * time.Millisecond
 	castEcho = 50 * time.Millisecond
+	castSyncAfter = 10 * time.Millisecond
+	castGoOn = 300 * time.Millisecond
 }
 
 // TestCastServer serves the proxy's audio to the cast device alone, under
@@ -136,6 +138,12 @@ func (f *fakeSession) SetVolume(_ context.Context, v float64) error {
 }
 func (f *fakeSession) SetMuted(_ context.Context, m bool) error { f.record("muted %v", m); return nil }
 func (f *fakeSession) Volume() cast.Volume                      { return f.volume }
+
+func (f *fakeSession) copyCalls() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return slices.Clone(f.calls)
+}
 
 func (f *fakeSession) has(call string) bool {
 	f.mu.Lock()
@@ -406,9 +414,12 @@ func castTrack(id string) media.Track {
 }
 
 // TestCasting finds a cast device, moves the track that plays there from
-// where it was, with the address the device fetches its audio at, plays,
-// pauses, seeks and moves on to the next track there, sets the device's
-// volume and shows the device's own, and brings the track back.
+// where it was, with the address the device fetches its audio at, and the
+// tracks after it, queued on the device; plays, pauses and seeks there,
+// skips to the next track, which loads the queue from it, goes on to the
+// one after by itself, which the player follows, without loading it
+// again; sets the device's volume and shows the device's own, and brings
+// the track back.
 func TestCasting(t *testing.T) {
 	dev := casttest.New(t)
 	r := casttest.NewResponder(t, dev.Entry())
@@ -438,15 +449,17 @@ func TestCasting(t *testing.T) {
 	if d, ok := svc.CastingTo(); !ok || d.ID != dev.ID {
 		t.Errorf("casting to %+v %v", d, ok)
 	}
-	load := dev.Wait(t, "LOAD", 1)
-	m := load.Media()
+	load := dev.Wait(t, "QUEUE_LOAD", 1)
+	items, _ := load.Payload["items"].([]any)
+	m, _ := items[0].(map[string]any)["media"].(map[string]any)
 	contentID, _ := m["contentId"].(string)
 	meta, _ := m["metadata"].(map[string]any)
 	if !strings.HasPrefix(contentID, "http://127.0.0.1:") || !strings.HasSuffix(contentID, "/yt/aaaaaaaaaaa") ||
-		load.Float("currentTime") < 20 || load.Payload["autoplay"] != true || meta["title"] != "Song aaaaaaaaaaa" ||
+		load.Float("currentTime") < 20 || items[0].(map[string]any)["autoplay"] != true || meta["title"] != "Song aaaaaaaaaaa" ||
 		m["contentType"] != "audio/webm" {
 		t.Errorf("loaded %v", load.Payload)
 	}
+	waitQueue(t, dev, "the tracks after a queued", 0, "aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc")
 	res, err := http.Get(contentID)
 	if err != nil {
 		t.Fatal(err)
@@ -471,17 +484,22 @@ func TestCasting(t *testing.T) {
 	}
 
 	p.Next()
-	if next := dev.Wait(t, "LOAD", 2); !strings.HasSuffix(next.Media()["contentId"].(string), "/yt/bbbbbbbbbbb") {
-		t.Errorf("next loaded %v", next.Payload)
-	}
+	dev.Wait(t, "QUEUE_LOAD", 2)
+	waitQueue(t, dev, "the queue from b", 0, "bbbbbbbbbbb", "ccccccccccc")
 	waitPlayer(t, p, "b on the device", func(s player.State) bool {
 		cur, _ := s.Current()
 		return cur.Track.ID == "yt:bbbbbbbbbbb" && s.Playing && !s.Loading
 	})
-	// The device plays the track to its end: the next one loads there.
+	// The device plays the track to its end, and goes on to the next by
+	// itself: the player follows it there.
 	dev.Finish()
-	if next := dev.Wait(t, "LOAD", 3); !strings.HasSuffix(next.Media()["contentId"].(string), "/yt/ccccccccccc") {
-		t.Errorf("after the end loaded %v", next.Payload)
+	waitPlayer(t, p, "c on the device", func(s player.State) bool {
+		cur, _ := s.Current()
+		return cur.Track.ID == "yt:ccccccccccc" && s.Playing && !s.Loading
+	})
+	waitQueue(t, dev, "b played, out of the queue", 0, "ccccccccccc")
+	if n := loads(dev); n != 2 {
+		t.Errorf("%d loads: the track the device went on to loaded again", n)
 	}
 
 	p.SetVolume(0.7)

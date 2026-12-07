@@ -14,6 +14,9 @@ const (
 	msgSenderIntroduction   = 6
 	msgReceiverIntroduction = 7
 	msgStopPlayback         = 8
+	msgQueueInsert          = 11
+	msgQueueRemove          = 12
+	msgQueueItemSelected    = 15
 	msgError                = 23
 )
 
@@ -26,17 +29,26 @@ const (
 	stateEnded     = 4
 )
 
-// The kinds of v4's errors a load fails of.
+// The kinds of v4's errors a load fails of, and those of a queue's.
 const (
 	errorResourceNotFound  = 1
 	errorUnsupportedFormat = 5
+	errorMalformedBody     = 6
+	errorInvalidState      = 7
+	errorQueueOutOfRange   = 8
+	errorQueueRemovePlays  = 9
+	errorQueueFull         = 10
+	errorInvalidPayload    = 11
 )
 
-// The types of the MediaSource and Metadata unions.
+// The types of the MediaSource, Metadata and QueuePosition unions.
 const (
 	sourceSingle  = 1
 	sourceQueue   = 2
 	metadataAudio = 2
+	positionIndex = 1
+	positionFront = 2
+	positionBack  = 3
 )
 
 // v4Packet is a Packet of the Message msg of type typ, as a Flatbuf
@@ -51,8 +63,8 @@ func v4Introduction(name, version string) []byte {
 	return v4Packet(msgSenderIntroduction, (&table{}).table(0, info))
 }
 
-// v4Load loads m, alone: a MediaItem with its metadata.
-func v4Load(m media) []byte {
+// v4Item is m as a MediaItem, with its metadata.
+func v4Item(m media) *table {
 	item := (&table{}).str(0, m.container).str(1, m.url).time(2, m.start)
 	if m.speed != 0 && m.speed != 1 {
 		item.f32(4, float32(m.speed))
@@ -61,7 +73,34 @@ func v4Load(m media) []byte {
 	if m.artist != "" || m.album != "" {
 		item.union(8, metadataAudio, (&table{}).str(0, m.artist).str(1, m.album))
 	}
-	return v4Packet(msgLoad, (&table{}).union(0, sourceSingle, item))
+	return item
+}
+
+// v4Load loads m, alone.
+func v4Load(m media) []byte {
+	return v4Packet(msgLoad, (&table{}).union(0, sourceSingle, v4Item(m)))
+}
+
+// v4LoadQueue loads ms as a Queue that plays the first, and each of the
+// others as the one before it ends, by itself (autoplay).
+func v4LoadQueue(ms []media) []byte {
+	items := make([]*table, len(ms))
+	for i, m := range ms {
+		items[i] = (&table{}).table(0, v4Item(m))
+	}
+	queue := (&table{}).tables(0, items).u8(1, 0).u8(2, 1)
+	return v4Packet(msgLoad, (&table{}).union(0, sourceQueue, queue))
+}
+
+// v4QueueInsert adds m at the end of the queue.
+func v4QueueInsert(m media) []byte {
+	item := (&table{}).table(0, v4Item(m))
+	return v4Packet(msgQueueInsert, (&table{}).table(0, item).union(1, positionBack, &table{}))
+}
+
+// v4QueueRemove takes the item at index i out of the queue.
+func v4QueueRemove(i int) []byte {
+	return v4Packet(msgQueueRemove, (&table{}).union(0, positionIndex, (&table{}).u8(0, uint8(i))))
 }
 
 func v4State(state uint8) []byte {
@@ -96,6 +135,9 @@ type v4Message struct {
 	url string
 	// errorKind is an Error's kind.
 	errorKind uint8
+	// index is the index of a QueueItemSelected's item, -1 for the
+	// queue's last.
+	index int
 	// containers and audio are the media capabilities of a
 	// ReceiverIntroduction, as tokens, as "webm" and "opus".
 	containers, audio []string
@@ -142,6 +184,14 @@ func readV4(body []byte) (m v4Message, err error) {
 		}
 	case msgError:
 		m.errorKind, _ = msg.u8(0)
+	case msgQueueItemSelected:
+		switch kind, pos := msg.union(0); kind {
+		case positionIndex:
+			i, _ := pos.u8(0)
+			m.index = int(i)
+		case positionBack:
+			m.index = -1
+		}
 	case msgReceiverIntroduction:
 		if info, ok := msg.table(0); ok {
 			m.app = info.str(1)

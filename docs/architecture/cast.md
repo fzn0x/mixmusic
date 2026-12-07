@@ -32,6 +32,19 @@ on FCast receivers.
     takes the device over, ends the session. Devices have certificates of
     their own, which aren't checked: the connection is encrypted, and
     MixMusic doesn't ask the device to prove what it is.
+  - The receiver's queue (`queue.go`), as Google documents its messages
+    (`cast.framework.messages`): `LoadQueue` sends `QUEUE_LOAD` of
+    `QueueItem`s, each with a `preloadTime` of 20 s, `InsertQueue`
+    `QUEUE_INSERT` at the end, `RemoveQueue` `QUEUE_REMOVE`, and the
+    device's numbers of the items come from `QUEUE_GET_ITEM_IDS`, or from
+    the answer's status, which lists them, where the device doesn't take
+    that. No message goes over the protocol's 64 KiB: a queue's load holds
+    the items that fit, the first and the next 3 at least, bare of their
+    metadata if need be, and an insert takes as many messages as its items
+    need; the connection sends no bigger message. A
+    status tells its item (`currentItemId`) and the one the device loads
+    next (`loadingItemId`), and a status of a later media session that
+    plays an item of the queue is the queue's, not another sender's.
   - `casttest` is a fake device for tests, a TLS server on the loopback
     address that speaks the protocol and keeps the messages it gets, and an
     mDNS responder for it, with DNS and frames of their own, apart from
@@ -52,8 +65,11 @@ on FCast receivers.
   statuses: a stop within 4 s of the end is the end, a track address that
   isn't MixMusic's ends the session as another app's, and so do 10 failed
   polls in a row. Media loaded to wait paused isn't sent until it plays.
-  `upnptest` is a fake renderer over HTTP on the loopback address, and an
-  SSDP responder for it.
+  The renderer gets the track after the one it plays with
+  `SetNextAVTransportURI`, and a poll that finds it went on to that one
+  tells the end of the one before and a status of the next, whose load
+  takes it in rather than loading it again. `upnptest` is a fake renderer
+  over HTTP on the loopback address, and an SSDP responder for it.
 - **`internal/fcast`** finds FCast receivers under `_fcast._tcp` with
   `internal/dnssd`, and speaks protocol v4 to one whose `v` TXT value is 4
   or more: the plaintext `Version`, then TLS 1.3 on the same connection,
@@ -62,16 +78,32 @@ on FCast receivers.
   messages, which `flat.go` writes and reads by hand, each offset aligned
   as FlatBuffers' verifier asks. An older receiver gets v3, in JSON. The
   session pings a receiver silent for 3 s and ends after 6 s. FCast has no
-  mute: a muted receiver's volume is 0. `fcasttest` is a fake receiver of
-  both versions, with a key of its own and its own FlatBuffers, which it
-  checks as the verifier does.
+  mute: a muted receiver's volume is 0. A v4 receiver has a queue
+  (`queue.go`): `LoadQueue` sends a `Load` of a `Queue` that plays on by
+  itself (`autoplay`), `InsertQueue` and `RemoveQueue` send `QueueInsert`
+  at its back and `QueueRemove` by index, and the receiver tells
+  `QueueItemSelected` as it goes on, after `Ended` unless it went on with
+  no gap. The protocol numbers the items by their place alone: the session
+  numbers them itself, as `cast`'s queue does. A v3 receiver turns a queue
+  down. `fcasttest` is a fake receiver of both versions, with a key of its
+  own and its own FlatBuffers, which it checks as the verifier does, and a
+  queue.
 - **The player** (`internal/player/output.go`) plays the queue as it does,
   through a `Stream`; `SetOutput` gives it the cast device's in the
   engine's place, on its goroutine, and loads the current stream again
   there, where it was, playing or paused as it was. On a cast device the
   volume is the device's, which the settings don't keep, and tracks don't
-  crossfade: it plays one stream at a time, and the player sends the next
-  as one ends. Spotify tracks that play on a Spotify device stay there.
+  crossfade. Spotify tracks that play on a Spotify device stay there. A
+  stream that queues (`player.Queuer`, `queuer.go`) is told after each
+  task, when it changed, the current entry and the entries the queue
+  moves on to by itself after it, up to 99: past those it passes over,
+  round it on repeat all, at least 3, the current one again on repeat
+  one, each with where it starts and the speed of its kind. They stop
+  before one whose label a move would check first, one a Spotify device
+  plays, one prepared as a live stream, one that can't play while the
+  network is gone, and where the sleep timer stops the music. The stream
+  tells `Ended` as its device goes on by itself, and the player moves on
+  as at the end of any track.
 - **The app** (`internal/app/cast*.go`) looks for devices a few seconds
   after start, then every 45 s and as the cast menu opens, and lists those
   seen in the last 3 minutes. `castOut` turns the player's stream commands
@@ -86,9 +118,29 @@ on FCast receivers.
   comes, and a song on this computer in its own format
   (`googleSource`): the default media receiver plays every kind the
   library plays, but FLAC beyond 96 kHz and 24 bits and WAV of
-  floating-point samples, which are refused, with why (`googleBeyond`). The next track goes to a session that queues
-  (`castQueue`, a renderer's `SetNextAVTransportURI`) as the player
-  preloads it, and the next load takes in what the device moved on to.
+  floating-point samples, which are refused, with why (`googleBeyond`).
+- **The device's queue** (`castqueue.go`): `castOut` is the player's
+  `Queuer`. Its load of a track on a device with a queue (`castQueue`:
+  Google Cast, FCast v4) loads the entries after it too, but for a track
+  to wait paused, which loads alone, as before, and the entries after it
+  join the queue that load makes. 100 ms after what comes next changed, it
+  brings the device's queue in line: the items the device played go, the
+  part after the one it plays that still matches, by entry and by the
+  address and type each was handed as, stays, and the rest is replaced. A renderer (`castNext`) gets the first
+  of them, unless it starts elsewhere than at its start. The addresses of
+  those tracks are found without the network (`castahead.go`), as
+  `PrepareStream` gives them: a YouTube Music track's, or a Spotify
+  track's recording's once found, which is then looked for, in 5.1 where
+  it's known to have some, or a song on this computer's file, and its
+  audio only as the device fetches it. A device that goes on to the next
+  item by itself tells it by the item of its status: the output tells the
+  player `Ended`, and takes the player's load of that entry as what the
+  device plays (`adopt`), sending only the speed of its kind again;
+  meanwhile `Unload` stops nothing, and a player that moved on elsewhere
+  stops the device. The end of an item with one after it waits up to 3 s
+  for the device to go on. A device that turns its queue, or a change of
+  it, down, or fails an item it went on to, plays one track at a time
+  from then on, as before.
 - **The audio** comes from MixMusic: the addresses the player plays are
   MixMusic's own, which no device can open, and YouTube's streams need the
   proxy, which fetches them in chunks, waits for YouTube to serve them, and
@@ -97,7 +149,7 @@ on FCast receivers.
   that reaches the device, to that device's address alone, under a random
   128-bit token. It serves the file of a song on this computer, and the
   cover the index keeps of it, at the addresses handed to the device, only
-  while that track is the one cast or the one queued after it
+  while that track is the one cast or one queued on the device after it
   (`castServer.keep`), and no other path. A request from another address
   is turned away, and the log tells it once: which speaker of a group
   fetches the audio is to be checked on a real group, where the one that
@@ -107,6 +159,6 @@ on FCast receivers.
   (`DLNA.ORG_OP=01`) over at most 8 connections at once. A load the device
   fails without fetching anything is told as a firewall's doing.
 
-Not yet: live streams, gapless playback through a Google Cast receiver's
-own queue, converting a song beyond a Google Cast device's bounds, lyrics
-on screens, a receiver of MixMusic's own, AirPlay, and video.
+Not yet: live streams, converting a song beyond a Google Cast device's
+bounds, lyrics on screens, a receiver of MixMusic's own, AirPlay, and
+video.

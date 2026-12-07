@@ -46,6 +46,8 @@ type Options struct {
 	WrongKey bool
 	// Silent has it answer nothing once it's connected, Ping either.
 	Silent bool
+	// NoQueue has it turn a Queue's load down, as InvalidPayloadType.
+	NoQueue bool
 }
 
 // Message is a message the receiver got: its kind, as "Load",
@@ -57,6 +59,10 @@ type Message struct {
 	Speed, Volume                               float64
 	State                                       int
 	App                                         string
+	// URLs are the media of a Queue's load, in their order, and Index
+	// the index of a QueueRemove's item.
+	URLs  []string
+	Index int
 }
 
 // Receiver is a fake FCast receiver.
@@ -72,6 +78,10 @@ type Receiver struct {
 	conn net.Conn
 	wmu  sync.Mutex
 	url  string
+	// queue is the URLs of the queue loaded, of which the one at cur
+	// plays.
+	queue []string
+	cur   int
 }
 
 // New starts a receiver, which stops as the test ends.
@@ -302,6 +312,7 @@ func fetch(url string) bool {
 // The v4 Message types the fake reads and sends.
 const (
 	tLoad, tProgress, tVolume, tState, tSpeed, tSenderIntro, tReceiverIntro, tStop = 1, 2, 3, 4, 5, 6, 7, 8
+	tQueueInsert, tQueueRemove, tQueueItemSelected                                 = 11, 12, 15
 	tError                                                                         = 23
 )
 
@@ -338,11 +349,21 @@ func (r *Receiver) onV4(body []byte) {
 			1: fb{0: fb{0: []string{"http", "https"}, 1: r.opts.Containers, 3: r.opts.Audio}}})
 	case tLoad:
 		kind, item, err := msg.union(0)
-		if fail(err) || kind != 1 {
+		if fail(err) || kind != 1 && kind != 2 {
 			r.t.Errorf("fcasttest: a load of kind %d", kind)
 			return
 		}
-		m := Message{Kind: "Load"}
+		var urls []string
+		if kind == 2 {
+			if r.opts.NoQueue {
+				r.sendV4(tError, fb{0: fu8(11)}) // InvalidPayloadType
+				return
+			}
+			if urls, item, err = queueOf(msg); fail(err) {
+				return
+			}
+		}
+		m := Message{Kind: "Load", URLs: urls}
 		var e [6]error
 		m.Container, e[0] = item.str(0)
 		m.URL, e[1] = item.str(1)
@@ -368,7 +389,7 @@ func (r *Receiver) onV4(body []byte) {
 		r.record(m)
 		r.sendV4(tLoad, fb{0: fu8(1), 1: fb{0: m.Container, 1: m.URL}})
 		r.mu.Lock()
-		r.url = m.URL
+		r.url, r.queue, r.cur = m.URL, urls, 0
 		r.mu.Unlock()
 		go func() {
 			r.sendV4(tState, fb{0: fu8(1)})
@@ -409,7 +430,53 @@ func (r *Receiver) onV4(body []byte) {
 		r.sendV4(tSpeed, fb{0: ff32(v)})
 	case tStop:
 		r.record(Message{Kind: "StopPlayback"})
+		r.mu.Lock()
+		r.queue = nil
+		r.mu.Unlock()
 		r.sendV4(tState, fb{0: fu8(0)})
+	case tQueueInsert:
+		item, ok, err := msg.table(0)
+		if fail(err) || !ok {
+			return
+		}
+		mi, ok, err := item.table(0)
+		if fail(err) || !ok {
+			return
+		}
+		url, err := mi.str(1)
+		if fail(err) {
+			return
+		}
+		if pos, _, err := msg.union(1); fail(err) || pos != 3 {
+			r.t.Errorf("fcasttest: an insert at a position of kind %d", pos)
+			return
+		}
+		r.record(Message{Kind: "QueueInsert", URL: url})
+		r.mu.Lock()
+		r.queue = append(r.queue, url)
+		r.mu.Unlock()
+	case tQueueRemove:
+		pos, at, err := msg.union(0)
+		if fail(err) || pos != 1 {
+			r.t.Errorf("fcasttest: a removal at a position of kind %d", pos)
+			return
+		}
+		i, err := at.u8(0)
+		if fail(err) {
+			return
+		}
+		r.record(Message{Kind: "QueueRemove", Index: i})
+		r.mu.Lock()
+		if i == r.cur || i >= len(r.queue) {
+			r.mu.Unlock()
+			r.sendV4(tError, fb{0: fu8(9)}) // QueueRemovePlayingItem
+			return
+		}
+		r.queue = slices.Delete(r.queue, i, i+1)
+		if i < r.cur {
+			r.cur--
+		}
+		r.mu.Unlock()
 	default:
 		r.t.Errorf("fcasttest: a message of type %d", typ)
 	}
@@ -478,6 +545,69 @@ func (r *Receiver) Finish() {
 	}
 	r.sendJSON(19, map[string]any{"generationTime": time.Now().UnixMilli(), "event": map[string]any{"type": 1}})
 	r.sendJSON(6, map[string]any{"generationTime": time.Now().UnixMilli(), "state": 0, "time": 200, "duration": 200})
+}
+
+// queueOf reads a Queue: the URLs of its items, from the first, and the
+// first's MediaItem.
+func queueOf(load ftable) ([]string, ftable, error) {
+	_, q, err := load.union(0)
+	if err != nil {
+		return nil, ftable{}, err
+	}
+	items, err := q.tables(0)
+	if err != nil || len(items) == 0 {
+		return nil, ftable{}, fmt.Errorf("fcasttest: a queue of no items: %v", err)
+	}
+	if autoplay, err := q.u8(2); err != nil || autoplay != 1 {
+		return nil, ftable{}, fmt.Errorf("fcasttest: a queue that doesn't play on by itself: %v", err)
+	}
+	var urls []string
+	var first ftable
+	for i, it := range items {
+		mi, ok, err := it.table(0)
+		if err != nil || !ok {
+			return nil, ftable{}, fmt.Errorf("fcasttest: a queue's item without its media: %v", err)
+		}
+		url, err := mi.str(1)
+		if err != nil {
+			return nil, ftable{}, err
+		}
+		if i == 0 {
+			first = mi
+		}
+		urls = append(urls, url)
+	}
+	return urls, first, nil
+}
+
+// GoOn has the receiver go on to the next item of its queue, as its
+// media ends: with no gap, it selects it alone; otherwise it tells the
+// media ended first.
+func (r *Receiver) GoOn(gapless bool) {
+	r.mu.Lock()
+	if r.cur+1 >= len(r.queue) {
+		r.mu.Unlock()
+		r.sendV4(tState, fb{0: fu8(4)})
+		return
+	}
+	r.cur++
+	i, url := r.cur, r.queue[r.cur]
+	r.url = url
+	r.mu.Unlock()
+	if !gapless {
+		r.sendV4(tState, fb{0: fu8(4)})
+	}
+	r.sendV4(tQueueItemSelected, fb{0: fu8(1), 1: fb{0: fu8(i)}})
+	r.sendV4(tState, fb{0: fu8(2)})
+	r.sendV4(tProgress, fb{0: ftime(0), 1: ftime(200e6)})
+}
+
+// Queue returns the URLs of the items of its queue, and the index of the
+// one that plays.
+func (r *Receiver) Queue() ([]string, int) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return slices.Clone(r.queue), r.cur
 }
 
 // TakeOver loads url, as another app does.

@@ -324,7 +324,7 @@ func (a *App) castTo(ctx context.Context, id string) error {
 		return errors.New(locales.CastCouldntServe(d.Name, err.Error()))
 	}
 	out.served, out.fetched, out.contentType, out.native = server.url, server.fetched.Load, a.castContentType, a.setNative
-	out.upNext, out.art, out.keep = upNextOf(a), a.castArt(server), server.keep
+	out.castable, out.art, out.keep = a.castAhead(out), a.castArt(server), server.keep
 	if f.far != nil {
 		f.far.attach(a, session, server, out, d.Name)
 	} else {

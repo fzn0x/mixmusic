@@ -15,6 +15,7 @@ import (
 	"math/big"
 	"net"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -74,6 +75,18 @@ type Device struct {
 	// failLoads fails as many loads to come; silent stops all answers.
 	failLoads int
 	silent    bool
+	// items numbers the items of the queues, as the device gives them;
+	// noQueue turns the queue's messages down, hideItems leaves the items
+	// out of the statuses, and sessionPerItem starts a media session for
+	// each item the queue moves on to.
+	items          int
+	noQueue        bool
+	hideItems      bool
+	sessionPerItem bool
+	// failNext has the next item the queue goes on to fail; noItemIDs
+	// turns QUEUE_GET_ITEM_IDS down.
+	failNext  bool
+	noItemIDs bool
 	// launchLate has the receiver run only once asked again after LAUNCH.
 	launchLate bool
 	// pings counts the pings the device got.
@@ -94,6 +107,44 @@ type media struct {
 	rate      float64
 	duration  float64
 	contentID string
+	// queue is the queue, of which the item at cur plays, and loading the
+	// item the device loads next as the one before ends, or 0.
+	queue   []item
+	cur     int
+	loading int
+}
+
+// item is an item of the queue: its number, and its QueueItem.
+type item struct {
+	id       int
+	url      string
+	meta     map[string]any
+	duration float64
+	start    float64
+	autoplay bool
+}
+
+// itemOf reads a QueueItem.
+func itemOf(v any) item {
+	q, _ := v.(map[string]any)
+	m, _ := q["media"].(map[string]any)
+	it := item{autoplay: true}
+	it.url, _ = m["contentId"].(string)
+	it.meta, _ = m["metadata"].(map[string]any)
+	it.duration, _ = m["duration"].(float64)
+	it.start, _ = q["startTime"].(float64)
+	if a, ok := q["autoplay"].(bool); ok {
+		it.autoplay = a
+	}
+	return it
+}
+
+// play has the queue's item at i play, from its start.
+func (m *media) play(i int) {
+	it := m.queue[i]
+	m.cur, m.loading = i, 0
+	m.url, m.contentID, m.meta, m.duration, m.position = it.url, it.url, it.meta, it.duration, it.start
+	m.state, m.idle = "PLAYING", ""
 }
 
 // peer is a sender's connection.
@@ -250,11 +301,97 @@ func (d *Device) Volume() (level float64, muted bool) {
 	return d.level, d.muted
 }
 
-// Finish has the media play to its end, as senders hear.
+// Finish has the media play to its end, as senders hear. With an item of
+// the queue after it, the device goes on to that one by itself, telling
+// first that it loads it as the one before finished.
 func (d *Device) Finish() {
+	d.mu.Lock()
+	next := d.media != nil && d.media.cur+1 < len(d.media.queue)
+	d.mu.Unlock()
+	if !next {
+		d.change(func(m *media) {
+			m.state, m.idle, m.position, m.loading = "IDLE", "FINISHED", m.duration, 0
+		})
+		return
+	}
 	d.change(func(m *media) {
-		m.state, m.idle, m.position = "IDLE", "FINISHED", m.duration
+		m.state, m.idle, m.position, m.loading = "IDLE", "FINISHED", m.duration, m.queue[m.cur+1].id
 	})
+	d.change(func(m *media) {
+		m.play(m.cur + 1)
+		if d.sessionPerItem {
+			d.session++
+			m.session = d.session
+		}
+		if d.failNext {
+			d.failNext = false
+			m.state, m.idle = "IDLE", "ERROR"
+		}
+	})
+}
+
+// FailNext has the next item the queue goes on to fail, as one whose audio
+// the device can't play.
+func (d *Device) FailNext() {
+	d.mu.Lock()
+	d.failNext = true
+	d.mu.Unlock()
+}
+
+// GoOn has the device go on to the next item of its queue by itself, as
+// one that preloaded it does, telling nothing of the one before's end.
+func (d *Device) GoOn() {
+	d.change(func(m *media) {
+		if m.cur+1 < len(m.queue) {
+			m.play(m.cur + 1)
+		}
+	})
+}
+
+// RefuseQueues has the device turn the queue's messages down, as
+// INVALID_REQUEST.
+func (d *Device) RefuseQueues() {
+	d.mu.Lock()
+	d.noQueue = true
+	d.mu.Unlock()
+}
+
+// HideItems has the device leave the items of its queue out of its
+// statuses: senders ask for their numbers.
+func (d *Device) HideItems() {
+	d.mu.Lock()
+	d.hideItems = true
+	d.mu.Unlock()
+}
+
+// RefuseItemIDs has the device turn QUEUE_GET_ITEM_IDS down, as one
+// whose statuses alone list the items of its queue.
+func (d *Device) RefuseItemIDs() {
+	d.mu.Lock()
+	d.noItemIDs = true
+	d.mu.Unlock()
+}
+
+// SessionPerItem has the device start a media session for each item its
+// queue goes on to.
+func (d *Device) SessionPerItem() {
+	d.mu.Lock()
+	d.sessionPerItem = true
+	d.mu.Unlock()
+}
+
+// Queue returns the URLs of the items of the device's queue, in their
+// order, and the index of the one that plays.
+func (d *Device) Queue() (urls []string, cur int) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.media == nil {
+		return nil, -1
+	}
+	for _, it := range d.media.queue {
+		urls = append(urls, it.url)
+	}
+	return urls, d.media.cur
 }
 
 // FailMedia has the media fail as it plays.
@@ -501,8 +638,45 @@ func (d *Device) mediaCommand(p *peer, src, dst, typ string, id int, body map[st
 			state = "PLAYING"
 		}
 		d.session++
+		d.items++
 		d.media = &media{session: d.session, url: url, meta: meta, state: state, position: start, rate: 1, duration: duration,
-			contentID: url}
+			contentID: url, queue: []item{{id: d.items, url: url, meta: meta, duration: duration}}}
+		reply(d.mediaStatus(id))
+		return
+	}
+	if strings.HasPrefix(typ, "QUEUE_") && d.noQueue {
+		reply(map[string]any{"type": "INVALID_REQUEST", "requestId": id, "reason": "INVALID_COMMAND"})
+		return
+	}
+	if typ == "QUEUE_LOAD" {
+		raw, _ := body["items"].([]any)
+		if d.failLoads > 0 || len(raw) == 0 {
+			d.failLoads = max(d.failLoads-1, 0)
+			reply(map[string]any{"type": "LOAD_FAILED", "requestId": id})
+			return
+		}
+		m := &media{rate: 1}
+		for _, v := range raw {
+			it := itemOf(v)
+			if q, _ := v.(map[string]any); q["itemId"] != nil {
+				d.mu.Unlock()
+				p.send(NSMedia, dst, src, map[string]any{"type": "INVALID_REQUEST", "requestId": id, "reason": "INVALID_PARAMS"})
+				return
+			}
+			d.items++
+			it.id = d.items
+			m.queue = append(m.queue, it)
+		}
+		d.session++
+		m.session = d.session
+		m.play(0)
+		if t, ok := body["currentTime"].(float64); ok {
+			m.position = t
+		}
+		if !m.queue[0].autoplay {
+			m.state = "PAUSED"
+		}
+		d.media = m
 		reply(d.mediaStatus(id))
 		return
 	}
@@ -526,11 +700,75 @@ func (d *Device) mediaCommand(p *peer, src, dst, typ string, id int, body map[st
 		d.media.state, d.media.idle = "IDLE", "CANCELLED"
 	case "SET_PLAYBACK_RATE":
 		d.media.rate, _ = body["playbackRate"].(float64)
+	case "QUEUE_INSERT", "QUEUE_REMOVE", "QUEUE_GET_ITEM_IDS":
+		if typ == "QUEUE_GET_ITEM_IDS" && d.noItemIDs {
+			reply(map[string]any{"type": "INVALID_REQUEST", "requestId": id, "reason": "INVALID_COMMAND"})
+			return
+		}
+		if typ == "QUEUE_GET_ITEM_IDS" {
+			ids := []int{}
+			for _, it := range d.media.queue {
+				ids = append(ids, it.id)
+			}
+			reply(map[string]any{"type": "QUEUE_ITEM_IDS", "requestId": id, "itemIds": ids})
+			return
+		}
+		d.media.edit(typ, body, &d.items)
 	default:
 		reply(map[string]any{"type": "INVALID_REQUEST", "requestId": id, "reason": "INVALID_COMMAND"})
 		return
 	}
 	reply(d.mediaStatus(id))
+}
+
+// edit inserts items in the queue, at its end, or takes them out of it:
+// the one that plays goes on, unless taken out, when the next one plays.
+func (m *media) edit(typ string, body map[string]any, items *int) {
+	if m.cur < 0 || m.cur >= len(m.queue) {
+		return
+	}
+	cur := m.queue[m.cur].id
+	switch typ {
+	case "QUEUE_INSERT":
+		raw, _ := body["items"].([]any)
+		for _, v := range raw {
+			*items++
+			it := itemOf(v)
+			it.id = *items
+			m.queue = append(m.queue, it)
+		}
+	case "QUEUE_REMOVE":
+		raw, _ := body["itemIds"].([]any)
+		gone := map[int]bool{}
+		for _, v := range raw {
+			f, _ := v.(float64)
+			gone[int(f)] = true
+		}
+		var kept []item
+		next := -1
+		for i, it := range m.queue {
+			if !gone[it.id] {
+				if next < 0 && i > m.cur {
+					next = len(kept)
+				}
+				kept = append(kept, it)
+			}
+		}
+		m.queue = kept
+		if gone[cur] {
+			if next < 0 {
+				m.state, m.idle, m.cur = "IDLE", "FINISHED", -1
+				return
+			}
+			m.play(next)
+			return
+		}
+	}
+	for i, it := range m.queue {
+		if it.id == cur {
+			m.cur = i
+		}
+	}
 }
 
 // receiverStatus is a RECEIVER_STATUS of the device as it is, as an answer
@@ -553,9 +791,24 @@ func (d *Device) mediaStatus(id int) map[string]any {
 	status := []map[string]any{}
 	if m := d.media; m != nil {
 		st := map[string]any{"mediaSessionId": m.session, "playerState": m.state, "currentTime": m.position,
-			"playbackRate": m.rate, "media": map[string]any{"contentId": m.contentID, "duration": m.duration}}
+			"playbackRate": m.rate, "media": map[string]any{"contentId": m.contentID, "duration": m.duration},
+			"repeatMode": "REPEAT_OFF"}
 		if m.state == "IDLE" {
 			st["idleReason"] = m.idle
+		}
+		if m.cur >= 0 && m.cur < len(m.queue) {
+			st["currentItemId"] = m.queue[m.cur].id
+		}
+		if m.loading != 0 {
+			st["loadingItemId"] = m.loading
+		}
+		if !d.hideItems && len(m.queue) > 0 {
+			items := []map[string]any{}
+			for _, it := range m.queue {
+				items = append(items, map[string]any{"itemId": it.id, "autoplay": it.autoplay,
+					"media": map[string]any{"contentId": it.url}})
+			}
+			st["items"] = items
 		}
 		status = append(status, st)
 	}

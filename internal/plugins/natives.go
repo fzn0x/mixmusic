@@ -96,18 +96,35 @@ func (pl *plugin) natives() *sobek.Object {
 	})
 	set("analyser", func() sobek.Value { return pl.analyserObject() })
 
-	// The catalog.
+	// The catalog, without what the settings hide, as the windows' lists
+	// leave it out (media.Filter): a playlist of the user's own keeps it.
 	set("search", func(q string) sobek.Value {
-		return pl.async(func(ctx context.Context) (any, error) { return svc.Catalog.Search(ctx, q) })
+		return pl.async(func(ctx context.Context) (any, error) {
+			r, err := svc.Catalog.Search(ctx, q)
+			hide := svc.Catalog.Hidden()
+			r.YouTube, r.Spotify = hide.Results(r.YouTube), hide.Results(r.Spotify)
+			return r, err
+		})
 	})
 	set("album", func(id string) sobek.Value {
-		return pl.async(func(ctx context.Context) (any, error) { return svc.Catalog.Album(ctx, id) })
+		return pl.async(func(ctx context.Context) (any, error) {
+			a, err := svc.Catalog.Album(ctx, id)
+			a.Tracks = svc.Catalog.Hidden().Tracks(a.Tracks)
+			return a, err
+		})
 	})
 	set("artist", func(id string) sobek.Value {
-		return pl.async(func(ctx context.Context) (any, error) { return svc.Catalog.Artist(ctx, id) })
+		return pl.async(func(ctx context.Context) (any, error) {
+			a, err := svc.Catalog.Artist(ctx, id)
+			return svc.Catalog.Hidden().Artist(a), err
+		})
 	})
 	set("playlist", func(id string) sobek.Value {
-		return pl.async(func(ctx context.Context) (any, error) { return svc.Catalog.Playlist(ctx, id) })
+		return pl.async(func(ctx context.Context) (any, error) {
+			p, err := svc.Catalog.Playlist(ctx, id)
+			p.Tracks = svc.Catalog.Hidden().Of(p, p.Tracks)
+			return p, err
+		})
 	})
 	set("radio", func(v sobek.Value) sobek.Value {
 		t := track(v)

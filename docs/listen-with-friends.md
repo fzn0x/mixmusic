@@ -75,12 +75,48 @@ start.
 The others see you by your name in rooms, which Settings › Desktop ›
 Listen with friends sets: your computer's name when you set none.
 
+## Chat and reactions
+
+The room's page has a **Chat**, where everyone in the room, the host
+too, writes to the others while they listen: messages of 500 characters
+at most, sent with **send** or Enter. **Reply**, in a message's menu, the
+**…** beside it, answers that message, whose start shows above yours.
+Beside the song that plays are a few reactions, ❤️ 🔥 👏 😂 😮 😢: one you
+click rises for a moment over the song on everyone's page, with your
+name.
+
+- Each member writes one message a second at most, and reacts three
+  times at once, then once a second: the host's computer refuses more,
+  whatever the guest's MixMusic says.
+- The chat lives only while the room does: the host's computer keeps its
+  last 200 messages in memory, never on disk, and they're gone as the
+  room ends. Someone who joins late sees the last 50. A guest's page
+  keeps what it was told until it leaves, through a drop and a move of
+  the room to another host too.
+- The host **mute**s a guest in the chat, beside its name on the room's
+  page or in its message's menu: the guest still listens, but writes and
+  reacts no more, and its page says so, until the host **unmute**s it. A
+  muted guest stays muted as it comes back, and as the room moves to
+  another host. A message's menu has the guest's **Remove** and **Block**
+  too, which work as beside its name.
+- **hide chat** hides the chat and the reactions, for when you only want
+  to listen, and **show chat** brings them back: **Show chat** in
+  Settings › Desktop › Listen with friends is the same switch, on at
+  first.
+- The chat goes where the room's music goes, between the computers of
+  the room, encrypted, on your network or from outside it, and through
+  no server. A host whose MixMusic is older than the chat has none: its
+  guests' page says so.
+
 ## Running a room
 
 The host's page lists the guests: **remove** takes one out of the room,
 and it can join again only with the code or the link; **block** keeps it
 out, even with the code, until you **unblock** it. **Activity** tells who
 joined, left, or was removed or blocked.
+
+**mute** keeps a guest out of the chat, as
+[Chat and reactions](#chat-and-reactions) tells.
 
 Remove and block go by the computer's key, which someone can make anew:
 then they can knock again with the code, or the link, they still have.

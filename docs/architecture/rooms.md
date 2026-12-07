@@ -341,6 +341,51 @@ and the guest it moves to leaving. As it moves, and once it moved, the room lets
 come back (`moving`), as their places wouldn't move with it. A guest takes
 a seat only of a key, 201 at most.
 
+## The chat
+
+The room's members, the host too, write to each other and react to what
+plays (#651, `chat.go`), over the room's own connections: nothing goes
+anywhere else, and nothing of it is written to disk. A side that has the
+chat says so among its features (`chat`): a host of none tells its
+guests nothing of one, and their pages say it needs an update; a guest of
+none is told nothing.
+
+- **Messages.** A guest says a message (`say`, `Text`, and `Reply`, the
+  ID of the one it answers), which the host cleans as remote control
+  cleans what another computer sends: tabs and line breaks as spaces,
+  without the other control characters, the marks that turn the way text
+  runs, which would show it as other text, or the spaces around it, of
+  500 characters at most (`CleanChat`). The host gives it an ID, at
+  random, of 53 bits, its own time and the guest's name, quotes the
+  start of the message it answers, 100 characters, when it keeps that
+  one, and tells it to each guest of the chat (`chat`), each told
+  whether it said it, never anyone's key. The host keeps the last 200
+  in memory alone, tells a guest that joins, or comes back, the last 50,
+  and forgets them all as the room ends; a guest keeps what it was told
+  until it leaves, by ID, so that the last 50 told again as it comes
+  back are kept once.
+- **Reactions.** A guest reacts with one of six emoji (`react`, `Emoji`,
+  `Reactions`): the host refuses any other, and tells it to each guest of
+  the chat, with who reacted. Each page has it rise over the song that
+  plays, 2 s, 24 at once at most.
+- **Bounds.** A guest says one message a second (`chatEvery`), and
+  reacts 3 times at once, then once a second, counted by its key and
+  its source, which takes twice as many, as songs and controls are: the
+  host refuses a message past that (`said`, `too many`), and lets a
+  reaction past that go unsaid. The guest's app waits 1.2 s between its
+  own, so that the network's bringing two closer refuses none. The
+  messages and the reactions that wait to go to a guest take one place
+  of its queue, as who listens does: a busy chat drops no guest as slow,
+  and one that reads slower misses the oldest, past 200 messages or 20
+  reactions.
+- **Mute.** The host mutes a guest, by its key, for as long as the room
+  lasts: the guest is told (`muted`, `OK`), as it comes back too, and
+  the host refuses what it says (`said`, `muted`) and its reactions.
+  Remove and Block work as ever. A move passes the keys muted on, those
+  of the guests the room keeps first, 200 at most (`host`, `Muted`), and
+  the new host starts its chat with what it kept as a guest
+  (`KeepChat`), of the same IDs: its user's own are the host's.
+
 ## Keeping in step
 
 Each computer's clock for rooms is monotonic, from when MixMusic started

@@ -39670,6 +39670,310 @@ func (msgs Messages) ReverbTitle() string {
 	return Catalog.Format(msgs.locale, "reverbTitle", nil)
 }
 
+// RoomChatEmpty says "No messages yet: say hello to the room."
+// in the language the app shows.
+//
+// Line of the chat panel while no one has written anything in the room yet.
+func RoomChatEmpty() string { return In(i18n.Locale()).RoomChatEmpty() }
+
+// RoomChatEmpty says "No messages yet: say hello to the room."
+// in the language of msgs.
+//
+// Line of the chat panel while no one has written anything in the room yet.
+func (msgs Messages) RoomChatEmpty() string {
+	return Catalog.Format(msgs.locale, "roomChatEmpty", nil)
+}
+
+// RoomChatFrom says "{who, select, you {You} host {{name}, the host} other {{name}}} · {time, time, short}"
+// in the language the app shows.
+//
+// Small line above a chat message: who wrote it and when. {who} is you when
+// the user wrote it, host when the room's host did, whose name is {name},
+// and other for any other member.
+func RoomChatFrom(who string, name string, time_ time.Time) string {
+	return In(i18n.Locale()).RoomChatFrom(who, name, time_)
+}
+
+// RoomChatFrom says "{who, select, you {You} host {{name}, the host} other {{name}}} · {time, time, short}"
+// in the language of msgs.
+//
+// Small line above a chat message: who wrote it and when. {who} is you when
+// the user wrote it, host when the room's host did, whose name is {name},
+// and other for any other member.
+func (msgs Messages) RoomChatFrom(who string, name string, time_ time.Time) string {
+	return Catalog.Format(msgs.locale, "roomChatFrom", map[string]any{"who": who, "name": name, "time": time_})
+}
+
+// RoomChatHidden says "The chat and the reactions are hidden."
+// in the language the app shows.
+//
+// Line on the room's page while the chat is hidden, before the show chat
+// button.
+func RoomChatHidden() string { return In(i18n.Locale()).RoomChatHidden() }
+
+// RoomChatHidden says "The chat and the reactions are hidden."
+// in the language of msgs.
+//
+// Line on the room's page while the chat is hidden, before the show chat
+// button.
+func (msgs Messages) RoomChatHidden() string {
+	return Catalog.Format(msgs.locale, "roomChatHidden", nil)
+}
+
+// RoomChatHide says "hide chat"
+// in the language the app shows.
+//
+// Button beside the chat's heading on the room's page: hides the chat and
+// the emoji reactions, for someone who only wants to listen. Lowercase, as
+// the page's other buttons.
+func RoomChatHide() string { return In(i18n.Locale()).RoomChatHide() }
+
+// RoomChatHide says "hide chat"
+// in the language of msgs.
+//
+// Button beside the chat's heading on the room's page: hides the chat and
+// the emoji reactions, for someone who only wants to listen. Lowercase, as
+// the page's other buttons.
+func (msgs Messages) RoomChatHide() string {
+	return Catalog.Format(msgs.locale, "roomChatHide", nil)
+}
+
+// RoomChatHostOld says "The chat needs {host} to update MixMusic."
+// in the language the app shows.
+//
+// Line on the room's page of a guest whose host, {host}, runs a MixMusic
+// without the chat.
+func RoomChatHostOld(host string) string { return In(i18n.Locale()).RoomChatHostOld(host) }
+
+// RoomChatHostOld says "The chat needs {host} to update MixMusic."
+// in the language of msgs.
+//
+// Line on the room's page of a guest whose host, {host}, runs a MixMusic
+// without the chat.
+func (msgs Messages) RoomChatHostOld(host string) string {
+	return Catalog.Format(msgs.locale, "roomChatHostOld", map[string]any{"host": host})
+}
+
+// RoomChatInReply says "In reply to {name}: {text}"
+// in the language the app shows.
+//
+// Small line above a chat message that answers another: {name} said that
+// one, and {text} is its start.
+func RoomChatInReply(name string, text string) string {
+	return In(i18n.Locale()).RoomChatInReply(name, text)
+}
+
+// RoomChatInReply says "In reply to {name}: {text}"
+// in the language of msgs.
+//
+// Small line above a chat message that answers another: {name} said that
+// one, and {text} is its start.
+func (msgs Messages) RoomChatInReply(name string, text string) string {
+	return Catalog.Format(msgs.locale, "roomChatInReply", map[string]any{"name": name, "text": text})
+}
+
+// RoomChatMessage says "Message the room"
+// in the language the app shows.
+//
+// Placeholder and label of the text field at the foot of the chat panel,
+// where the user writes a message to everyone in the room.
+func RoomChatMessage() string { return In(i18n.Locale()).RoomChatMessage() }
+
+// RoomChatMessage says "Message the room"
+// in the language of msgs.
+//
+// Placeholder and label of the text field at the foot of the chat panel,
+// where the user writes a message to everyone in the room.
+func (msgs Messages) RoomChatMessage() string {
+	return Catalog.Format(msgs.locale, "roomChatMessage", nil)
+}
+
+// RoomChatMore says "More for {name}'s message"
+// in the language the app shows.
+//
+// Label of the more button beside a chat message, which opens its menu:
+// Reply, and for the host, Mute, Remove and Block of the guest named {name}
+// who wrote it.
+func RoomChatMore(name string) string { return In(i18n.Locale()).RoomChatMore(name) }
+
+// RoomChatMore says "More for {name}'s message"
+// in the language of msgs.
+//
+// Label of the more button beside a chat message, which opens its menu:
+// Reply, and for the host, Mute, Remove and Block of the guest named {name}
+// who wrote it.
+func (msgs Messages) RoomChatMore(name string) string {
+	return Catalog.Format(msgs.locale, "roomChatMore", map[string]any{"name": name})
+}
+
+// RoomChatMute says "Mute {name} in the chat"
+// in the language the app shows.
+//
+// Item of a chat message's menu, and label of the mute button beside a
+// guest on the host's room page: the guest named {name} can no longer write
+// in the chat or react, until the host unmutes them. They still listen.
+func RoomChatMute(name string) string { return In(i18n.Locale()).RoomChatMute(name) }
+
+// RoomChatMute says "Mute {name} in the chat"
+// in the language of msgs.
+//
+// Item of a chat message's menu, and label of the mute button beside a
+// guest on the host's room page: the guest named {name} can no longer write
+// in the chat or react, until the host unmutes them. They still listen.
+func (msgs Messages) RoomChatMute(name string) string {
+	return Catalog.Format(msgs.locale, "roomChatMute", map[string]any{"name": name})
+}
+
+// RoomChatMutedYou says "{host} muted you in the chat"
+// in the language the app shows.
+//
+// Line of the chat panel, and toast, when the room's host, {host}, muted
+// this computer: it can't write in the chat or react, but still listens.
+func RoomChatMutedYou(host string) string { return In(i18n.Locale()).RoomChatMutedYou(host) }
+
+// RoomChatMutedYou says "{host} muted you in the chat"
+// in the language of msgs.
+//
+// Line of the chat panel, and toast, when the room's host, {host}, muted
+// this computer: it can't write in the chat or react, but still listens.
+func (msgs Messages) RoomChatMutedYou(host string) string {
+	return Catalog.Format(msgs.locale, "roomChatMutedYou", map[string]any{"host": host})
+}
+
+// RoomChatReactWith says "React with {emoji}"
+// in the language the app shows.
+//
+// Label of a reaction button beside the song that plays on the room's page:
+// the emoji {emoji} rises on the screen of everyone in the room. {emoji} is
+// the emoji itself, as ❤️.
+func RoomChatReactWith(emoji string) string { return In(i18n.Locale()).RoomChatReactWith(emoji) }
+
+// RoomChatReactWith says "React with {emoji}"
+// in the language of msgs.
+//
+// Label of a reaction button beside the song that plays on the room's page:
+// the emoji {emoji} rises on the screen of everyone in the room. {emoji} is
+// the emoji itself, as ❤️.
+func (msgs Messages) RoomChatReactWith(emoji string) string {
+	return Catalog.Format(msgs.locale, "roomChatReactWith", map[string]any{"emoji": emoji})
+}
+
+// RoomChatReply says "Reply"
+// in the language the app shows.
+//
+// Item of a chat message's menu: answers that message, whose start then
+// shows above the text field.
+func RoomChatReply() string { return In(i18n.Locale()).RoomChatReply() }
+
+// RoomChatReply says "Reply"
+// in the language of msgs.
+//
+// Item of a chat message's menu: answers that message, whose start then
+// shows above the text field.
+func (msgs Messages) RoomChatReply() string {
+	return Catalog.Format(msgs.locale, "roomChatReply", nil)
+}
+
+// RoomChatReplying says "Replying to {name}: {text}"
+// in the language the app shows.
+//
+// Line above the chat's text field while the user answers a message: {name}
+// said it, and {text} is its start.
+func RoomChatReplying(name string, text string) string {
+	return In(i18n.Locale()).RoomChatReplying(name, text)
+}
+
+// RoomChatReplying says "Replying to {name}: {text}"
+// in the language of msgs.
+//
+// Line above the chat's text field while the user answers a message: {name}
+// said it, and {text} is its start.
+func (msgs Messages) RoomChatReplying(name string, text string) string {
+	return Catalog.Format(msgs.locale, "roomChatReplying", map[string]any{"name": name, "text": text})
+}
+
+// RoomChatSend says "send"
+// in the language the app shows.
+//
+// Button beside the chat's text field: sends the message to everyone in the
+// room. Lowercase, as the page's other buttons.
+func RoomChatSend() string { return In(i18n.Locale()).RoomChatSend() }
+
+// RoomChatSend says "send"
+// in the language of msgs.
+//
+// Button beside the chat's text field: sends the message to everyone in the
+// room. Lowercase, as the page's other buttons.
+func (msgs Messages) RoomChatSend() string {
+	return Catalog.Format(msgs.locale, "roomChatSend", nil)
+}
+
+// RoomChatShow says "show chat"
+// in the language the app shows.
+//
+// Button on the room's page while the chat is hidden: shows the chat and
+// the emoji reactions again. Lowercase, as the page's other buttons.
+func RoomChatShow() string { return In(i18n.Locale()).RoomChatShow() }
+
+// RoomChatShow says "show chat"
+// in the language of msgs.
+//
+// Button on the room's page while the chat is hidden: shows the chat and
+// the emoji reactions again. Lowercase, as the page's other buttons.
+func (msgs Messages) RoomChatShow() string {
+	return Catalog.Format(msgs.locale, "roomChatShow", nil)
+}
+
+// RoomChatTitle says "Chat"
+// in the language the app shows.
+//
+// Heading of the chat panel on the room's page of Listen with friends,
+// where the members of the room, its host too, write to each other while
+// they listen.
+func RoomChatTitle() string { return In(i18n.Locale()).RoomChatTitle() }
+
+// RoomChatTitle says "Chat"
+// in the language of msgs.
+//
+// Heading of the chat panel on the room's page of Listen with friends,
+// where the members of the room, its host too, write to each other while
+// they listen.
+func (msgs Messages) RoomChatTitle() string {
+	return Catalog.Format(msgs.locale, "roomChatTitle", nil)
+}
+
+// RoomChatUnmute says "Unmute {name} in the chat"
+// in the language the app shows.
+//
+// Item of a chat message's menu, and label of the unmute button beside a
+// guest on the host's room page: the guest named {name}, whom the host
+// muted, can write in the chat again.
+func RoomChatUnmute(name string) string { return In(i18n.Locale()).RoomChatUnmute(name) }
+
+// RoomChatUnmute says "Unmute {name} in the chat"
+// in the language of msgs.
+//
+// Item of a chat message's menu, and label of the unmute button beside a
+// guest on the host's room page: the guest named {name}, whom the host
+// muted, can write in the chat again.
+func (msgs Messages) RoomChatUnmute(name string) string {
+	return Catalog.Format(msgs.locale, "roomChatUnmute", map[string]any{"name": name})
+}
+
+// RoomChatUnmutedYou says "{host} lets you write in the chat again"
+// in the language the app shows.
+//
+// Toast when the room's host, {host}, unmuted this computer in the chat.
+func RoomChatUnmutedYou(host string) string { return In(i18n.Locale()).RoomChatUnmutedYou(host) }
+
+// RoomChatUnmutedYou says "{host} lets you write in the chat again"
+// in the language of msgs.
+//
+// Toast when the room's host, {host}, unmuted this computer in the chat.
+func (msgs Messages) RoomChatUnmutedYou(host string) string {
+	return Catalog.Format(msgs.locale, "roomChatUnmutedYou", map[string]any{"host": host})
+}
+
 // RoomControlRefused says "{host} doesn't let guests control playback"
 // in the language the app shows.
 //
@@ -39744,6 +40048,40 @@ func RoomErrorCantPlaySong() string { return In(i18n.Locale()).RoomErrorCantPlay
 // play, or whose explicit content the settings hide.
 func (msgs Messages) RoomErrorCantPlaySong() string {
 	return Catalog.Format(msgs.locale, "roomErrorCantPlaySong", nil)
+}
+
+// RoomErrorChatMuted says "The host muted you in the chat"
+// in the language the app shows.
+//
+// Toast when this computer tried to write in the chat, or react, after the
+// room's host muted it.
+func RoomErrorChatMuted() string { return In(i18n.Locale()).RoomErrorChatMuted() }
+
+// RoomErrorChatMuted says "The host muted you in the chat"
+// in the language of msgs.
+//
+// Toast when this computer tried to write in the chat, or react, after the
+// room's host muted it.
+func (msgs Messages) RoomErrorChatMuted() string {
+	return Catalog.Format(msgs.locale, "roomErrorChatMuted", nil)
+}
+
+// RoomErrorChatTooFast says "One message a second at most: wait a moment, then send it again"
+// in the language the app shows.
+//
+// Toast when this computer wrote messages in the room's chat faster than
+// its host takes them: one a second at most. What the user wrote stays in
+// the text field, unless the host refused it.
+func RoomErrorChatTooFast() string { return In(i18n.Locale()).RoomErrorChatTooFast() }
+
+// RoomErrorChatTooFast says "One message a second at most: wait a moment, then send it again"
+// in the language of msgs.
+//
+// Toast when this computer wrote messages in the room's chat faster than
+// its host takes them: one a second at most. What the user wrote stays in
+// the text field, unless the host refused it.
+func (msgs Messages) RoomErrorChatTooFast() string {
+	return Catalog.Format(msgs.locale, "roomErrorChatTooFast", nil)
 }
 
 // RoomErrorDropped says "you removed or blocked someone while it moved"
@@ -40380,6 +40718,40 @@ func (msgs Messages) RoomPageListening(members string) string {
 	return Catalog.Format(msgs.locale, "roomPageListening", map[string]any{"members": members})
 }
 
+// RoomPageMute says "mute"
+// in the language the app shows.
+//
+// Button beside a guest on the room's page of its host: the guest can no
+// longer write in the chat or react. Lowercase, as the remove and block
+// buttons beside it.
+func RoomPageMute() string { return In(i18n.Locale()).RoomPageMute() }
+
+// RoomPageMute says "mute"
+// in the language of msgs.
+//
+// Button beside a guest on the room's page of its host: the guest can no
+// longer write in the chat or react. Lowercase, as the remove and block
+// buttons beside it.
+func (msgs Messages) RoomPageMute() string {
+	return Catalog.Format(msgs.locale, "roomPageMute", nil)
+}
+
+// RoomPageMuted says "{name} · muted"
+// in the language the app shows.
+//
+// A guest of the room the host muted in the chat, in the list of guests on
+// the host's page, as {name} · away is shown for one away.
+func RoomPageMuted(name string) string { return In(i18n.Locale()).RoomPageMuted(name) }
+
+// RoomPageMuted says "{name} · muted"
+// in the language of msgs.
+//
+// A guest of the room the host muted in the chat, in the list of guests on
+// the host's page, as {name} · away is shown for one away.
+func (msgs Messages) RoomPageMuted(name string) string {
+	return Catalog.Format(msgs.locale, "roomPageMuted", map[string]any{"name": name})
+}
+
 // RoomPageNameRoom says "{name}'s room"
 // in the language the app shows.
 func RoomPageNameRoom(name string) string { return In(i18n.Locale()).RoomPageNameRoom(name) }
@@ -40622,6 +40994,24 @@ func RoomPageUnblockGuest(name string) string { return In(i18n.Locale()).RoomPag
 // in the language of msgs.
 func (msgs Messages) RoomPageUnblockGuest(name string) string {
 	return Catalog.Format(msgs.locale, "roomPageUnblockGuest", map[string]any{"name": name})
+}
+
+// RoomPageUnmute says "unmute"
+// in the language the app shows.
+//
+// Button beside a guest the host muted, on the room's page of its host: the
+// guest can write in the chat again. Lowercase, as the remove and block
+// buttons beside it.
+func RoomPageUnmute() string { return In(i18n.Locale()).RoomPageUnmute() }
+
+// RoomPageUnmute says "unmute"
+// in the language of msgs.
+//
+// Button beside a guest the host muted, on the room's page of its host: the
+// guest can write in the chat again. Lowercase, as the remove and block
+// buttons beside it.
+func (msgs Messages) RoomPageUnmute() string {
+	return Catalog.Format(msgs.locale, "roomPageUnmute", nil)
 }
 
 // RoomPageWaitingGuests says "The next track waits for your guests to have it ready."
@@ -41844,6 +42234,38 @@ func RoomSettingsPortTitle() string { return In(i18n.Locale()).RoomSettingsPortT
 // in the language of msgs.
 func (msgs Messages) RoomSettingsPortTitle() string {
 	return Catalog.Format(msgs.locale, "roomSettingsPortTitle", nil)
+}
+
+// RoomSettingsShowChat says "Show chat"
+// in the language the app shows.
+//
+// Row of Settings › Desktop › Listen with friends: a switch, on at
+// first, that shows the chat and the emoji reactions on the room's page.
+func RoomSettingsShowChat() string { return In(i18n.Locale()).RoomSettingsShowChat() }
+
+// RoomSettingsShowChat says "Show chat"
+// in the language of msgs.
+//
+// Row of Settings › Desktop › Listen with friends: a switch, on at
+// first, that shows the chat and the emoji reactions on the room's page.
+func (msgs Messages) RoomSettingsShowChat() string {
+	return Catalog.Format(msgs.locale, "roomSettingsShowChat", nil)
+}
+
+// RoomSettingsShowChatDesc says "The chat of the room you host or join, and the emoji reactions that rise over the song that plays. Off, you only listen."
+// in the language the app shows.
+//
+// Description of the Show chat row of Settings › Desktop › Listen with
+// friends.
+func RoomSettingsShowChatDesc() string { return In(i18n.Locale()).RoomSettingsShowChatDesc() }
+
+// RoomSettingsShowChatDesc says "The chat of the room you host or join, and the emoji reactions that rise over the song that plays. Off, you only listen."
+// in the language of msgs.
+//
+// Description of the Show chat row of Settings › Desktop › Listen with
+// friends.
+func (msgs Messages) RoomSettingsShowChatDesc() string {
+	return Catalog.Format(msgs.locale, "roomSettingsShowChatDesc", nil)
 }
 
 // RoomSettingsStartDesc says "Friends on this network hear what you play, in step, on their own computers: they join with the room's code or its in…"

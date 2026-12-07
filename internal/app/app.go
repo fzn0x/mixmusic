@@ -394,6 +394,9 @@ type App struct {
 	fileMu  sync.Mutex
 	file    fileState
 	watcher atomic.Pointer[mygo.FileWatcher]
+
+	// country is the country YouTube Music shows the content of (#650).
+	country countryState
 }
 
 // New opens what the app keeps in opts.DataDir and opts.CacheDir.
@@ -562,6 +565,7 @@ func (a *App) apply(s settings.Settings) {
 	// A service that's off acts signed out, keeping its sign-in (#951).
 	a.spotify.SetOff(!s.SpotifyOn)
 	a.youtube.SetOff(!s.YouTubeMusicOn)
+	a.applyCountry(s)
 	if mygo.App.IsReady() {
 		a.applyMediaKeys(s.MediaKeys)
 	}

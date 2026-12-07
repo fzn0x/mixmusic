@@ -121,6 +121,14 @@ type Playback struct {
 	// explicit out of the lists the services make, and has the queue pass
 	// over them, those the user chose too (#427). PrefersClean while on.
 	HideExplicit bool `json:"hideExplicit"`
+	// HideMusicVideos leaves YouTube Music's music videos, official or
+	// uploaded, out of the lists the services make, as HideExplicit leaves
+	// explicit songs, and has the queue pass over them as it moves on
+	// (#650). Unlike explicit songs, one the user chooses plays.
+	HideMusicVideos bool `json:"hideMusicVideos"`
+	// HideShortsPlaylists leaves YouTube Music's playlists of Shorts out of
+	// Home and the search (#650).
+	HideShortsPlaylists bool `json:"hideShortsPlaylists"`
 	// MusicVideos shows the picture of music videos on the now playing
 	// page, in place of their cover. It is off at first: it fetches more
 	// than the sound, and shows a web page there.

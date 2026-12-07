@@ -58,6 +58,8 @@ func (a *App) Start() {
 	// Dates, times and numbers in the computer's formats, from the main
 	// window's first frame.
 	followRegion()
+	// YouTube Music's country, which may be the computer's region (#650).
+	a.followCountry()
 	if a.openMain(mygo.App.WasOpenedAtLogin()) == nil {
 		return
 	}

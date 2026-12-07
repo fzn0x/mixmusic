@@ -114,6 +114,17 @@ Albums are versions of one when they're of the same service, the same artists an
 
 What counts as explicit is what marks it so. Spotify marks its tracks, and YouTube Music badges its songs, music videos and albums. Videos that aren't music have no such mark, and stay, as do podcasts' episodes. Spotify's lists of albums don't tell which album is explicit: those albums show, and their pages list their explicit songs dimmed. A song on this computer is explicit when its tags' content advisory says so (see [Music on this computer](local-music.md#tags-and-covers)); an untagged one isn't. A Spotify track that plays or downloads from its recording on YouTube Music is explicit when that recording is, whatever Spotify marks it (see [Spotify playback](spotify-playback.md#in-mixmusic-from-youtube-music)): one whose recording is found explicit as it starts doesn't play, and the queue moves on from it. On a Spotify device, Spotify's own mark counts.
 
+## Hiding music videos and Shorts playlists
+
+**Hide music videos**, in [Settings › Playback](settings.md#playback) › Music videos and off by default, keeps YouTube Music's music videos, official ones and those someone uploaded, out of what MixMusic lists, for a listener who wants songs alone. It's kept as `hideMusicVideos` in settings.json.
+
+- **They don't show** wherever [Hide explicit content](#hiding-explicit-content) leaves explicit songs out: in the search and what the search box suggests, on Home, in Explore and its moods and genres, on artists' pages, in the playlists and mixes of others, among the songs suggested for a playlist, and in radios and autoplay, those of plugins too. Turning it off brings them back at once.
+- **Your own lists keep them:** your mixes and playlists, your liked songs and the library list them dimmed, marked "music video".
+- **The queue passes over them** as it moves on, marked "music video" in Up next, as it passes over a song you dislike. One you pick still plays. Turning the setting on marks the music videos queued already, and the one that plays plays to its end.
+- Songs, podcasts' episodes, Spotify's tracks and the music on your computer stay.
+
+**Hide YouTube Shorts playlists**, beside it and off by default, keeps YouTube Music's playlists of Shorts out of Home and the search. MixMusic tells them by their ID, which starts with "SS": YouTube doesn't say so anywhere, and may change it. It's kept as `hideShortsPlaylists`.
+
 ## The queue and Up next
 
 The Queue button by the player, or Ctrl+J (⌘J), shows Up next at the right of the window: the track playing, then what plays after it.
@@ -122,7 +133,7 @@ The Queue button by the player, or Ctrl+J (⌘J), shows Up next at the right of 
 - **In one step:** a song's or an episode's row shows a queue button in place of its length while the pointer is over it, but in Up next and while tracks are selected, whose bar has Add to queue. A song's tile shows Add to queue and Play next beside its play button. With the keyboard's focus in a row, Shift+Enter adds the track to the queue and Alt+Enter (⌥Enter) plays it next. A track goes to the end even when Up next holds it already.
 - **While nothing plays,** Add to queue plays what it adds, as Play next does: from a row, a tile, a menu, the bar of the tracks selected and a list's More menu. Plugins and AI assistants only add to the queue.
 - **Drag** a track in Up next to move it, and use the × on its row to take it out. Clear takes out every track after the one playing. Double-click a track to play it.
-- **Marks** after the artists tell what a track is: "radio" for those a radio added, "skipped" for a song the queue passes over as you dislike it, and "made with AI" for one it passes over as YouTube labels it so. Clicking a skipped track's cover still plays it.
+- **Marks** after the artists tell what a track is: "radio" for those a radio added, "skipped" for a song the queue passes over as you dislike it, "made with AI" for one it passes over as YouTube labels it so, and "music video" for one it passes over as [your settings hide music videos](#hiding-music-videos-and-shorts-playlists). Clicking a skipped track's cover still plays it.
 - **In a wide window,** the player bar shows the track that plays next under the one playing, while Up next is closed.
 - **After a restart,** the queue comes back on the track that played, where it was, with up to 500 tracks around it.
 

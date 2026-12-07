@@ -222,6 +222,28 @@ so that YouTube Music on your phone
 [goes on from there](podcasts.md#with-youtube-music). Turn it off to keep
 what you play in MixMusic.
 
+### The country of its content
+
+**Country**, in Settings › Accounts › YouTube Music, signed in or out,
+chooses the country whose charts and Home suggestions YouTube Music
+shows. **System**, the first choice and the default, follows your
+computer's or your phone's region, as Windows' region setting, macOS's
+Region or the locale on Linux name it, when YouTube has content of that
+country, and the United States otherwise. Then come the 109 countries of
+YouTube's content, by their names in the language MixMusic shows. Home
+and Explore load again as you choose one. It's kept as `youtubeCountry`
+in settings.json, `""` for System.
+
+- **Explore › Charts** shows that country's charts, as their own menu of
+  countries on YouTube Music's website does. A country without charts of
+  its own gets the global ones.
+- **Home** takes part of its suggestions from it, as its trending songs.
+- **Explore › New and Moods & genres** stay those of the country you
+  connect from: YouTube Music answers them by your network, whatever
+  country is asked.
+- MixMusic still asks for YouTube Music's words in English, which it reads
+  to tell what a row holds; it shows them in its own language.
+
 ### When YouTube ends the session
 
 YouTube ends a session when you sign out of Google everywhere or change

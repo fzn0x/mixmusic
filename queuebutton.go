@@ -34,10 +34,15 @@ func (s *shell) addToQueue(tracks []media.Track, queued, playing string) {
 
 // playsAdded reports whether Add to queue plays tracks, as the player
 // decides: no track is current, nor one loading, and the settings hide not
-// all of them.
+// all of them. One track queued by itself is chosen, and plays unless the
+// settings keep it from playing at all, as a music video does.
 func (s *shell) playsAdded(tracks []media.Track) bool {
 	_, ok := s.st.Current()
-	return !ok && !s.st.Loading && slices.ContainsFunc(tracks, func(t media.Track) bool { return !s.hides(t) })
+	plays := func(t media.Track) bool { return !s.hides(t) }
+	if len(tracks) == 1 {
+		plays = func(t media.Track) bool { return !s.neverPlays(t) }
+	}
+	return !ok && !s.st.Loading && slices.ContainsFunc(tracks, plays)
 }
 
 // queueTrack is a track's Add to queue: its menu's item, its row's button

@@ -600,6 +600,23 @@
   },
   "accountSettingsYouTubeCookieLabel": "Cookie header",
   "accountSettingsYouTubeCookieTitle": "Sign in to YouTube Music with a browser's cookies",
+  "accountSettingsYouTubeCountryDesc": "Charts and Home's suggestions come from this country, signed in or out. Explore's new releases and moods follow the country you connect from.",
+  "@accountSettingsYouTubeCountryDesc": {
+    "description": "The description of the Country setting in Settings › Accounts › YouTube Music. Its list offers System, then the countries."
+  },
+  "accountSettingsYouTubeCountrySystem": "System: {country}",
+  "@accountSettingsYouTubeCountrySystem": {
+    "description": "The first choice of the Country list in Settings › Accounts › YouTube Music, which follows the region of the computer or the phone: {country} is that region's country, named in the app's language. System as the Language setting says it.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSettingsYouTubeCountryTitle": "Country",
+  "@accountSettingsYouTubeCountryTitle": {
+    "description": "The title of the setting in Settings › Accounts › YouTube Music that chooses the country whose charts and Home YouTube Music shows, and the label of its list."
+  },
   "accountSettingsYouTubeDidntSignIn": "MixMusic didn't sign in to YouTube Music",
   "accountSettingsYouTubeForm": "Sign in to YouTube Music. Log in. Google account. YouTube Music needs no account: search, artists, albums, playlists and radios work signed out. Signed in, MixMusic shows your own home feed and library, and saves what you like and follow to YouTube Music. Tracks play as they do signed out, unless Play audio as your account is on: then yt-dlp asks as your account first. You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session encrypted on this computer. YouTube Music does not offer this to apps officially, so it may stop working when YouTube changes.",
   "@accountSettingsYouTubeForm": {
@@ -9958,6 +9975,15 @@
     }
   },
   "panelMatchForgotten": "The next play looks for its recording again",
+  "panelMusicVideo": "{line} · music video",
+  "@panelMusicVideo": {
+    "description": "The line under an entry of the queue that the queue passes over, as the settings hide music videos: a click still plays it. {line} is its artists.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
   "panelOpenIn": "Open in {source}",
   "@panelOpenIn": {
     "placeholders": {
@@ -10467,6 +10493,14 @@
         "type": "int"
       }
     }
+  },
+  "playerMusicVideosAll": "Every track here is a music video, which your settings hide. Pick one to play it.",
+  "@playerMusicVideosAll": {
+    "description": "A notice, as a list played has nothing the settings let play by itself: one of its music videos still plays when picked."
+  },
+  "playerMusicVideosOrSkipped": "Every track here is a music video your settings hide, or one they skip. Pick one to play it.",
+  "@playerMusicVideosOrSkipped": {
+    "description": "A notice, as a list played has nothing the settings let play by itself: some are music videos, which the settings hide, the rest tracks they skip. One still plays when picked."
   },
   "playerNext": "Next",
   "playerNextEpisodeUnread": "Autoplay stopped: the show's next episode couldn't be read. {error}",
@@ -16022,6 +16056,26 @@
   "videoShowVideo": "Show the video",
   "videosDesc": "On the now playing page, a music video plays its picture in place of the cover, muted and in time with the sound. The picture takes about 3 MB a minute more, under 1 MB with data saver.",
   "videosGroup": "Music videos",
+  "videosHiddenNote": "music video",
+  "@videosHiddenNote": {
+    "description": "The note after the artists on the row of a music video in the listener's own playlists, liked songs and library, shown dimmed while the settings hide music videos. A lowercase fragment."
+  },
+  "videosHideDesc": "Music videos don't show in search, Home, Explore, artists' pages or radios, and the queue skips them. Your own lists and the queue show them dimmed; one you pick still plays.",
+  "@videosHideDesc": {
+    "description": "The description of Hide music videos, in Settings › Playback › Music videos."
+  },
+  "videosHideShortsDesc": "YouTube Shorts playlists don't show on Home or in search.",
+  "@videosHideShortsDesc": {
+    "description": "The description of Hide YouTube Shorts playlists, in Settings › Playback › Music videos."
+  },
+  "videosHideShortsTitle": "Hide YouTube Shorts playlists",
+  "@videosHideShortsTitle": {
+    "description": "A switch in Settings › Playback › Music videos that leaves YouTube Music's playlists of Shorts out of Home and the search. YouTube Shorts is a product name."
+  },
+  "videosHideTitle": "Hide music videos",
+  "@videosHideTitle": {
+    "description": "A switch in Settings › Playback › Music videos that leaves music videos out of the lists YouTube Music makes."
+  },
   "videosShow": "Show the video of music videos",
   "volumeCurveDescription": "Natural gives the volume slider even steps of loudness: each tenth of it is 6 dB. On Linear, the level grows evenly along the slider, so its middle is half the level, 6 dB down. Spotify tracks play on the same curve.",
   "volumeCurveGroup": "Volume",

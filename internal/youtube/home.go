@@ -2,6 +2,7 @@ package youtube
 
 import (
 	"context"
+	"log"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 )
@@ -39,7 +40,9 @@ func parseShelves(n node) []media.Shelf {
 
 // sectionShelves reads the shelves among the sections of a page: its
 // carousels, and its grids of cards. Sections of other kinds, and shelves
-// with no item MixMusic can show, are left out.
+// with no item MixMusic can show, are left out, as is a shelf that fails
+// to read: the page of another country than those read before may hold
+// one unlike them (#650), and the rest of the page still shows.
 func sectionShelves(sections node) []media.Shelf {
 	shelves := []media.Shelf{}
 	for _, s := range sections.list() {
@@ -47,29 +50,48 @@ func sectionShelves(sections node) []media.Shelf {
 			shelves = append(shelves, sectionShelves(inner)...)
 			continue
 		}
-		var (
-			title, subtitle, key string
-			contents             []node
-		)
-		if carousel := s.get("musicCarouselShelfRenderer"); carousel.exists() {
-			header := carousel.get("header", "musicCarouselShelfBasicHeaderRenderer")
-			title, subtitle, key = header.get("title").text(), header.get("strapline").text(), shelfKey(header)
-			contents = carousel.get("contents").list()
-		} else if grid := s.get("gridRenderer"); grid.exists() {
-			header := grid.get("header", "gridHeaderRenderer")
-			title, key = header.get("title").text(), shelfKey(header)
-			contents = grid.get("items").list()
-		} else if list := s.get("musicShelfRenderer"); list.exists() {
-			title, key = list.get("title").text(), shelfKey(list)
-			contents = list.get("contents").list()
-		} else {
-			continue
+		if sh, ok := readShelf(s); ok {
+			shelves = append(shelves, sh)
 		}
-		items := parseItems(contents)
-		if len(items) == 0 {
-			continue
-		}
-		shelves = append(shelves, media.Shelf{Title: title, Subtitle: subtitle, Source: media.SourceYouTube, Items: items, Key: key})
 	}
 	return shelves
+}
+
+// shelfItems reads the items of a shelf's contents: parseItems, which a
+// test replaces with one that fails.
+var shelfItems = parseItems
+
+// readShelf reads the section s as a shelf: false for a section of
+// another kind, one of no item MixMusic can show, or one that failed to
+// read.
+func readShelf(s node) (sh media.Shelf, ok bool) {
+	defer func() {
+		if r := recover(); r != nil {
+			log.Printf("mixmusic: a shelf of YouTube Music didn't read, and is left out: %v", r)
+			sh, ok = media.Shelf{}, false
+		}
+	}()
+	var (
+		title, subtitle, key string
+		contents             []node
+	)
+	if carousel := s.get("musicCarouselShelfRenderer"); carousel.exists() {
+		header := carousel.get("header", "musicCarouselShelfBasicHeaderRenderer")
+		title, subtitle, key = header.get("title").text(), header.get("strapline").text(), shelfKey(header)
+		contents = carousel.get("contents").list()
+	} else if grid := s.get("gridRenderer"); grid.exists() {
+		header := grid.get("header", "gridHeaderRenderer")
+		title, key = header.get("title").text(), shelfKey(header)
+		contents = grid.get("items").list()
+	} else if list := s.get("musicShelfRenderer"); list.exists() {
+		title, key = list.get("title").text(), shelfKey(list)
+		contents = list.get("contents").list()
+	} else {
+		return media.Shelf{}, false
+	}
+	items := shelfItems(contents)
+	if len(items) == 0 {
+		return media.Shelf{}, false
+	}
+	return media.Shelf{Title: title, Subtitle: subtitle, Source: media.SourceYouTube, Items: items, Key: key}, true
 }

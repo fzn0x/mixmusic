@@ -32,7 +32,10 @@ const (
 type Client struct {
 	// HTTP makes the requests.
 	HTTP *http.Client
-	// Language and Region localize results, as "en" and "US".
+	// Language and Region localize results, as "en" and "US". Language
+	// stays English, whose words the parsers read, as the counts of plays
+	// (parsePlays). Region is the country whose charts, releases and home
+	// YouTube Music shows (#650): SetRegion changes it while requests go.
 	Language, Region string
 	// BaseURL is the API's origin, replaced in tests.
 	BaseURL string
@@ -59,6 +62,22 @@ type Client struct {
 	// premium is what YouTube Music's answers told of the account's
 	// Premium (premium.go).
 	premium premiumSeen
+}
+
+// SetRegion makes YouTube Music show the content of the country code, one
+// of Regions, from the next request on: its gl field, which YouTube
+// Music's own app sends and YouTube doesn't document.
+func (c *Client) SetRegion(code string) {
+	c.mu.Lock()
+	c.Region = code
+	c.mu.Unlock()
+}
+
+// region is the country requests ask for the content of.
+func (c *Client) region() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.Region
 }
 
 // New returns a client for YouTube Music in English, for the US.
@@ -157,7 +176,7 @@ func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, 
 				"clientName":    ic.name,
 				"clientVersion": version,
 				"hl":            c.Language,
-				"gl":            c.Region,
+				"gl":            c.region(),
 			},
 			"user": user,
 		},

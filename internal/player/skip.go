@@ -109,8 +109,9 @@ func (p *Player) moveBack() *move {
 }
 
 // skipOf tells why the queue passes over a new entry of t: the user
-// disliked it, or the app knows YouTube labels it as made with AI, as the
-// settings skip those; "" for one that plays, or that waits for its check.
+// disliked it, it is a music video, or the app knows YouTube labels it as
+// made with AI, as the settings skip those; "" for one that plays, or that
+// waits for its check.
 func (p *Player) skipOf(t media.Track) string {
 	if p.hides(t) {
 		return SkipExplicit
@@ -118,7 +119,7 @@ func (p *Player) skipOf(t media.Track) string {
 	if why := p.svc.Skip(t); why != "" {
 		return why
 	}
-	return p.labelSkip(t)
+	return p.undislikedSkip(t)
 }
 
 // step goes on with the move m from the entry at i: it plays the first
@@ -273,9 +274,10 @@ func (p *Player) hold() {
 
 // passOver notes that the move m passed over the entry it, for why, to
 // tell of it once a track plays; the entry the move began from isn't, nor
-// an explicit song the settings hide, which the user knows of.
+// an explicit song or a music video the settings hide, which the user
+// knows of.
 func (p *Player) passOver(m *move, it Item, why string) {
-	if it.UID == m.from || why == SkipExplicit {
+	if it.UID == m.from || why == SkipExplicit || why == SkipMusicVideo {
 		return
 	}
 	m.passed++
@@ -387,6 +389,9 @@ func (p *Player) tellSkipped() {
 // for a list played whose tracks it all passes over.
 func allPassedOver(items []Item) string {
 	if why := explicitPassedOver(items); why != "" {
+		return why
+	}
+	if why := videosPassedOver(items); why != "" {
 		return why
 	}
 	ai := 0

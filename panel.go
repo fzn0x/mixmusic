@@ -202,6 +202,9 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 					line = locales.PanelMadeWithAI(line)
 				case skipped && it.Skip == player.SkipExplicit:
 					line = locales.PanelHiddenNote(line)
+				case skipped && it.Skip == player.SkipMusicVideo:
+					// The settings hide music videos: a click still plays it.
+					line = locales.PanelMusicVideo(line)
 				case skipped:
 					line = locales.PanelSkipped(line)
 				}

@@ -5,6 +5,26 @@ Hide explicit content, in Settings › Playback › Explicit content
 out of the lists the services make, and from playing. The user's own lists
 keep them, dimmed.
 
+- **One filter** (`internal/media/hide.go`, #650). What the settings hide
+  is a `media.Filter` of reasons, each a `media.Reason` telling what it
+  hides of tracks, albums and playlists, and its name: `HideExplicit`,
+  `HideMusicVideos` (YouTube Music's music videos, official or uploaded:
+  `Track.HiddenVideo`) and `HideShortsPlaylists` (its playlists of Shorts,
+  whose ID starts with "SS": `Playlist.Shorts`). `settings.Playback.Hiding`
+  makes the filter of the three switches, once for each choice of them;
+  `App.hidden` is the app's, where a reason of the app's own plugs in, as
+  the labels of AI (#648) and blocked artists (#649) do. Every list below
+  goes through it, and `Catalog.Hidden` gives it to the plugins, whose
+  reads of a search, an album, an artist and a playlist leave out what it
+  hides (`internal/plugins/natives.go`). `WithoutExplicit` and its kin are
+  the filter of explicit content alone.
+- **Music videos** differ from explicit songs in the player alone: the
+  queue passes over them as `SkipMusicVideo` (`internal/player/videos.go`),
+  as over a disliked song, and one the user chooses plays. Turning the
+  setting on marks the queue again (`reflag`), and the current entry plays
+  to its end. The user's own lists mark them "music video" (`hiddenNote`),
+  and the queue "· music video".
+
 - **What's explicit** (`internal/media/explicit.go`). `Track.Explicit`
   comes from Spotify's tracks, YouTube Music's badge on its rows and cards
   (`isExplicit`), and the content advisory of a file's tags:
@@ -19,7 +39,7 @@ keep them, dimmed.
   give a list, a search's results or an artist's page without them, the
   list itself when it holds none.
 - **The lists** (`explicit.go`, in the root package). One filter for each
-  kind of list, where the pages read it, while the setting is on, so that
+  kind of list, where the pages read it, while a reason is on, so that
   turning it on or off shows at once, without asking the services again:
   `shownResults` for a search, `shownItems` for what the search box
   suggests and `shownShelf` in `itemShelf`, which Home, Explore, the moods
@@ -35,9 +55,10 @@ keep them, dimmed.
   lists, the library and on an album's page, are dimmed, with their "e"
   and "hidden by your settings" under their title (`explicitMark`,
   `artistLine`), and so are the entries of the queue (`queueTitle`).
-- **Radios** (`internal/app/catalog.go`). `Catalog.Radio`, which autoplay
-  and Start radio read, leaves out the explicit songs while the setting
-  is on, as it leaves out disliked ones.
+- **Radios** (`internal/app/catalog.go`). `Catalog.Radio`, which autoplay,
+  Start radio and the plugins' radios read, leaves out what the filter
+  hides, as it leaves out disliked songs. So do an artist's songs played
+  (`songsKept`) and what the assistants find.
 - **The player** (`internal/player/explicit.go`). An entry of a track the
   setting hides is passed over as `SkipExplicit`, from the moment it's
   made (`skipOf`), and unlike the other reasons, the user choosing it

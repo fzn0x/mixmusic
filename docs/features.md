@@ -37,6 +37,8 @@ Find music, queue it and play it, with the controls that go with playing.
 - **[One tile for an album's versions](playing-music.md#versions-of-an-album).** Shows one tile for an album however many explicit, clean or deluxe versions the service lists, with a switch on its page. *An artist's page, Search, Library* · since 0.5.11
 - **[Prefer clean versions](playing-music.md#versions-of-an-album).** Shows and opens the clean version of an album that came out explicit and clean. *Settings › Playback › Explicit content* · since 0.5.11
 - **[Hide explicit content](playing-music.md#hiding-explicit-content).** Keeps songs, albums and videos marked explicit out of lists and radios, and never plays or downloads them. *Settings › Playback › Explicit content* · since 0.5.11
+- **[Hide music videos](playing-music.md#hiding-music-videos-and-shorts-playlists).** Keeps YouTube Music's music videos out of lists and radios, and has the queue pass over them; one you pick still plays. *Settings › Playback › Music videos* · since 0.5.14
+- **[Hide YouTube Shorts playlists](playing-music.md#hiding-music-videos-and-shorts-playlists).** Keeps YouTube Music's playlists of Shorts out of Home and the search. *Settings › Playback › Music videos* · since 0.5.14
 - **[Dislike songs](playing-music.md#dislikes-and-skipping).** Marks songs you never want to hear again, so the queue and radios pass over them. Ctrl+D dislikes what plays. *Player bar, A track's menu* · since 0.5.9
 - **[Skip songs made with AI](playing-music.md#skipping-songs-made-with-ai).** Passes over songs YouTube labels as made with AI when the queue moves on by itself. *Settings › Playback › Sound* · since 0.5.9
 - **[Skip parts with SponsorBlock](playing-music.md#skipping-parts-of-videos).** Skips the intros, sponsor reads and non-music parts of videos that SponsorBlock's community marks, with a toast to undo. *Settings › Playback › Skip parts of videos* · since 0.5.12
@@ -68,6 +70,7 @@ The pages that suggest music before you search.
 - **[Explore: New](home.md#explore).** Shows YouTube Music's new albums and singles and its trending songs, with no sign-in. *Explore* · since 0.2.0
 - **[Explore: Charts](home.md#explore).** Shows YouTube Music's charts. *Explore* · since 0.2.0
 - **[Explore: Moods and genres](home.md#explore).** Opens a grid of moods and genres, each with its own playlists. *Explore* · since 0.2.0
+- **[The country of YouTube Music](accounts.md#the-country-of-its-content).** Chooses the country whose charts and Home suggestions YouTube Music shows, your computer's region at first, among 109. *Settings › Accounts › YouTube Music* · since 0.5.14
 
 ## Lyrics
 

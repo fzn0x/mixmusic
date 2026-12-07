@@ -14,6 +14,9 @@ var ServerQualities = []int{0, 320, 192, 128}
 // pageIDRe matches the page ID of a YouTube brand channel, a number.
 var pageIDRe = regexp.MustCompile(`^[0-9]{1,32}$`)
 
+// countryRe matches the code of a country, in ISO 3166-1.
+var countryRe = regexp.MustCompile(`^[A-Z]{2}$`)
+
 // Accounts is how MixMusic uses the user's accounts: Settings › Accounts.
 type Accounts struct {
 	// SpotifyOn shows Spotify in MixMusic: on Home, in search, in the
@@ -62,6 +65,11 @@ type Accounts struct {
 	// Music, once they signed in, for its recommendations, and where they
 	// left episodes, which YouTube Music resumes them from.
 	YouTubeHistory bool `json:"youtubeHistory"`
+	// YouTubeCountry is the country whose charts, releases and home
+	// YouTube Music shows, by its code of ISO 3166-1, as "ID" (#650); ""
+	// is the computer's own region, or the United States where YouTube
+	// has no content of that region.
+	YouTubeCountry string `json:"youtubeCountry"`
 }
 
 // defaultAccounts is how a new install uses the accounts.
@@ -76,7 +84,8 @@ func defaultAccounts() Accounts {
 }
 
 // clean is a without the spaces around its IDs, without a channel that
-// isn't a page ID, and with a quality of the music server it offers.
+// isn't a page ID, with a quality of the music server it offers, and a
+// country of two letters, in upper case, or none.
 func (a Accounts) clean() Accounts {
 	a.SpotifyClientID = strings.TrimSpace(a.SpotifyClientID)
 	if !slices.Contains(ServerQualities, a.ServerQuality) {
@@ -84,6 +93,9 @@ func (a Accounts) clean() Accounts {
 	}
 	if a.YouTubeChannel = strings.TrimSpace(a.YouTubeChannel); !pageIDRe.MatchString(a.YouTubeChannel) {
 		a.YouTubeChannel = ""
+	}
+	if a.YouTubeCountry = strings.ToUpper(strings.TrimSpace(a.YouTubeCountry)); !countryRe.MatchString(a.YouTubeCountry) {
+		a.YouTubeCountry = ""
 	}
 	return a
 }

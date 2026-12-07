@@ -2256,6 +2256,66 @@ func (msgs Messages) AccountSettingsYouTubeCookieTitle() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCookieTitle", nil)
 }
 
+// AccountSettingsYouTubeCountryDesc says "Charts and Home's suggestions come from this country, signed in or out. Explore's new releases and moods follow the c…"
+// in the language the app shows.
+//
+// The description of the Country setting in Settings › Accounts ›
+// YouTube Music. Its list offers System, then the countries.
+func AccountSettingsYouTubeCountryDesc() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCountryDesc()
+}
+
+// AccountSettingsYouTubeCountryDesc says "Charts and Home's suggestions come from this country, signed in or out. Explore's new releases and moods follow the c…"
+// in the language of msgs.
+//
+// The description of the Country setting in Settings › Accounts ›
+// YouTube Music. Its list offers System, then the countries.
+func (msgs Messages) AccountSettingsYouTubeCountryDesc() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCountryDesc", nil)
+}
+
+// AccountSettingsYouTubeCountrySystem says "System: {country}"
+// in the language the app shows.
+//
+// The first choice of the Country list in Settings › Accounts › YouTube
+// Music, which follows the region of the computer or the phone: {country}
+// is that region's country, named in the app's language. System as the
+// Language setting says it.
+func AccountSettingsYouTubeCountrySystem(country string) string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCountrySystem(country)
+}
+
+// AccountSettingsYouTubeCountrySystem says "System: {country}"
+// in the language of msgs.
+//
+// The first choice of the Country list in Settings › Accounts › YouTube
+// Music, which follows the region of the computer or the phone: {country}
+// is that region's country, named in the app's language. System as the
+// Language setting says it.
+func (msgs Messages) AccountSettingsYouTubeCountrySystem(country string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCountrySystem", map[string]any{"country": country})
+}
+
+// AccountSettingsYouTubeCountryTitle says "Country"
+// in the language the app shows.
+//
+// The title of the setting in Settings › Accounts › YouTube Music that
+// chooses the country whose charts and Home YouTube Music shows, and the
+// label of its list.
+func AccountSettingsYouTubeCountryTitle() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCountryTitle()
+}
+
+// AccountSettingsYouTubeCountryTitle says "Country"
+// in the language of msgs.
+//
+// The title of the setting in Settings › Accounts › YouTube Music that
+// chooses the country whose charts and Home YouTube Music shows, and the
+// label of its list.
+func (msgs Messages) AccountSettingsYouTubeCountryTitle() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCountryTitle", nil)
+}
+
 // AccountSettingsYouTubeDidntSignIn says "MixMusic didn't sign in to YouTube Music"
 // in the language the app shows.
 func AccountSettingsYouTubeDidntSignIn() string {
@@ -31982,6 +32042,24 @@ func (msgs Messages) PanelMatchForgotten() string {
 	return Catalog.Format(msgs.locale, "panelMatchForgotten", nil)
 }
 
+// PanelMusicVideo says "{line} · music video"
+// in the language the app shows.
+//
+// The line under an entry of the queue that the queue passes over, as the
+// settings hide music videos: a click still plays it. {line} is its
+// artists.
+func PanelMusicVideo(line string) string { return In(i18n.Locale()).PanelMusicVideo(line) }
+
+// PanelMusicVideo says "{line} · music video"
+// in the language of msgs.
+//
+// The line under an entry of the queue that the queue passes over, as the
+// settings hide music videos: a click still plays it. {line} is its
+// artists.
+func (msgs Messages) PanelMusicVideo(line string) string {
+	return Catalog.Format(msgs.locale, "panelMusicVideo", map[string]any{"line": line})
+}
+
 // PanelOpenIn says "Open in {source}"
 // in the language the app shows.
 func PanelOpenIn(source string) string { return In(i18n.Locale()).PanelOpenIn(source) }
@@ -33622,6 +33700,40 @@ func PlayerMixCountdown(beats int) string { return In(i18n.Locale()).PlayerMixCo
 // song.
 func (msgs Messages) PlayerMixCountdown(beats int) string {
 	return Catalog.Format(msgs.locale, "playerMixCountdown", map[string]any{"beats": beats})
+}
+
+// PlayerMusicVideosAll says "Every track here is a music video, which your settings hide. Pick one to play it."
+// in the language the app shows.
+//
+// A notice, as a list played has nothing the settings let play by itself:
+// one of its music videos still plays when picked.
+func PlayerMusicVideosAll() string { return In(i18n.Locale()).PlayerMusicVideosAll() }
+
+// PlayerMusicVideosAll says "Every track here is a music video, which your settings hide. Pick one to play it."
+// in the language of msgs.
+//
+// A notice, as a list played has nothing the settings let play by itself:
+// one of its music videos still plays when picked.
+func (msgs Messages) PlayerMusicVideosAll() string {
+	return Catalog.Format(msgs.locale, "playerMusicVideosAll", nil)
+}
+
+// PlayerMusicVideosOrSkipped says "Every track here is a music video your settings hide, or one they skip. Pick one to play it."
+// in the language the app shows.
+//
+// A notice, as a list played has nothing the settings let play by itself:
+// some are music videos, which the settings hide, the rest tracks they
+// skip. One still plays when picked.
+func PlayerMusicVideosOrSkipped() string { return In(i18n.Locale()).PlayerMusicVideosOrSkipped() }
+
+// PlayerMusicVideosOrSkipped says "Every track here is a music video your settings hide, or one they skip. Pick one to play it."
+// in the language of msgs.
+//
+// A notice, as a list played has nothing the settings let play by itself:
+// some are music videos, which the settings hide, the rest tracks they
+// skip. One still plays when picked.
+func (msgs Messages) PlayerMusicVideosOrSkipped() string {
+	return Catalog.Format(msgs.locale, "playerMusicVideosOrSkipped", nil)
 }
 
 // PlayerNext says "Next"
@@ -48994,6 +49106,90 @@ func VideosGroup() string { return In(i18n.Locale()).VideosGroup() }
 // in the language of msgs.
 func (msgs Messages) VideosGroup() string {
 	return Catalog.Format(msgs.locale, "videosGroup", nil)
+}
+
+// VideosHiddenNote says "music video"
+// in the language the app shows.
+//
+// The note after the artists on the row of a music video in the listener's
+// own playlists, liked songs and library, shown dimmed while the settings
+// hide music videos. A lowercase fragment.
+func VideosHiddenNote() string { return In(i18n.Locale()).VideosHiddenNote() }
+
+// VideosHiddenNote says "music video"
+// in the language of msgs.
+//
+// The note after the artists on the row of a music video in the listener's
+// own playlists, liked songs and library, shown dimmed while the settings
+// hide music videos. A lowercase fragment.
+func (msgs Messages) VideosHiddenNote() string {
+	return Catalog.Format(msgs.locale, "videosHiddenNote", nil)
+}
+
+// VideosHideDesc says "Music videos don't show in search, Home, Explore, artists' pages or radios, and the queue skips them. Your own lists …"
+// in the language the app shows.
+//
+// The description of Hide music videos, in Settings › Playback › Music
+// videos.
+func VideosHideDesc() string { return In(i18n.Locale()).VideosHideDesc() }
+
+// VideosHideDesc says "Music videos don't show in search, Home, Explore, artists' pages or radios, and the queue skips them. Your own lists …"
+// in the language of msgs.
+//
+// The description of Hide music videos, in Settings › Playback › Music
+// videos.
+func (msgs Messages) VideosHideDesc() string {
+	return Catalog.Format(msgs.locale, "videosHideDesc", nil)
+}
+
+// VideosHideShortsDesc says "YouTube Shorts playlists don't show on Home or in search."
+// in the language the app shows.
+//
+// The description of Hide YouTube Shorts playlists, in Settings ›
+// Playback › Music videos.
+func VideosHideShortsDesc() string { return In(i18n.Locale()).VideosHideShortsDesc() }
+
+// VideosHideShortsDesc says "YouTube Shorts playlists don't show on Home or in search."
+// in the language of msgs.
+//
+// The description of Hide YouTube Shorts playlists, in Settings ›
+// Playback › Music videos.
+func (msgs Messages) VideosHideShortsDesc() string {
+	return Catalog.Format(msgs.locale, "videosHideShortsDesc", nil)
+}
+
+// VideosHideShortsTitle says "Hide YouTube Shorts playlists"
+// in the language the app shows.
+//
+// A switch in Settings › Playback › Music videos that leaves YouTube
+// Music's playlists of Shorts out of Home and the search. YouTube Shorts is
+// a product name.
+func VideosHideShortsTitle() string { return In(i18n.Locale()).VideosHideShortsTitle() }
+
+// VideosHideShortsTitle says "Hide YouTube Shorts playlists"
+// in the language of msgs.
+//
+// A switch in Settings › Playback › Music videos that leaves YouTube
+// Music's playlists of Shorts out of Home and the search. YouTube Shorts is
+// a product name.
+func (msgs Messages) VideosHideShortsTitle() string {
+	return Catalog.Format(msgs.locale, "videosHideShortsTitle", nil)
+}
+
+// VideosHideTitle says "Hide music videos"
+// in the language the app shows.
+//
+// A switch in Settings › Playback › Music videos that leaves music
+// videos out of the lists YouTube Music makes.
+func VideosHideTitle() string { return In(i18n.Locale()).VideosHideTitle() }
+
+// VideosHideTitle says "Hide music videos"
+// in the language of msgs.
+//
+// A switch in Settings › Playback › Music videos that leaves music
+// videos out of the lists YouTube Music makes.
+func (msgs Messages) VideosHideTitle() string {
+	return Catalog.Format(msgs.locale, "videosHideTitle", nil)
 }
 
 // VideosShow says "Show the video of music videos"

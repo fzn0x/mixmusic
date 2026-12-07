@@ -159,3 +159,26 @@ func TestSkipButtonsPhone(t *testing.T) {
 		}
 	}
 }
+
+// TestSkipSettings shows Skip back and Skip forward in Settings ›
+// Playback › Speed, below Podcasts, at 15 and 30 seconds at first.
+func TestSkipSettings(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 3200)
+	show(s, tt, "/settings/playback")
+	podcasts, ok := tt.Find("Speed of podcasts")
+	back, ok2 := tt.Find("Skip back")
+	forward, ok3 := tt.Find("Skip forward")
+	if !ok || !ok2 || !ok3 || back.Y <= podcasts.Y || forward.Y <= back.Y {
+		t.Fatalf("the skips aren't below the podcasts' speed: %q", tt.Texts())
+	}
+	if !showsText(tt.Texts(), "15 s") || !showsText(tt.Texts(), "30 s") {
+		t.Errorf("the skips at first: %q", tt.Texts())
+	}
+	for _, q := range []string{"skip back", "rewind", "seconds"} {
+		show(s, tt, settingsPath("playback", q))
+		if _, ok := tt.Find("Skip back"); !ok {
+			t.Errorf("searching %q doesn't find Skip back", q)
+		}
+	}
+}

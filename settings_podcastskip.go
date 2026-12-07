@@ -24,7 +24,8 @@ func (s *shell) skipForwardRow(c *ui.Context) {
 	s.skipRow(c, "skip-forward", locales.SpeedSkipForward(), locales.SpeedSkipForwardAbout(), &s.set.PodcastSkip.Forward)
 }
 
-// skipRow chooses the seconds of a skip among settings.SkipChoices.
+// skipRow chooses the seconds of a skip among settings.SkipChoices, in a
+// menu: the rows below, as the sleep timer's fade, offer seconds too.
 func (s *shell) skipRow(c *ui.Context, key, title, description string, v *int) {
 	s.row(c, title, description, func() {
 		choices := settings.SkipChoices
@@ -32,10 +33,12 @@ func (s *shell) skipRow(c *ui.Context, key, title, description string, v *int) {
 		for i, seconds := range choices {
 			labels[i] = locales.ComputerSkipShorterSeconds(seconds)
 		}
-		at := slices.Index(choices, *v)
-		if s.segmented(c, key, title, &at, labels...) && at >= 0 {
-			*v = choices[at]
-			s.save()
+		chosen := labels[max(slices.Index(choices, *v), 0)]
+		if s.selectOf(c.Key(key), &chosen, labels).Width(120).Label(title).Changed() {
+			if i := slices.Index(labels, chosen); i >= 0 {
+				*v = choices[i]
+				s.save()
+			}
 		}
 	}, "seconds jump rewind episodes podcasts arrow keys")
 }

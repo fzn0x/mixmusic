@@ -45,6 +45,7 @@
   "tagFilter": [],
   "tagsMatchAll": false,
   "tagFilters": true,
+  "hidePlayedEpisodes": false,
   "spotifyPlayback": "here",
   "spotifyDevice": "",
   "quality": "best",
@@ -66,6 +67,10 @@
   "autoplay": true,
   "songSpeed": 1,
   "podcastSpeed": 1,
+  "podcastSkip": {
+    "back": 15,
+    "forward": 30
+  },
   "soundMood": {
     "mood": "off",
     "period": 8,
@@ -220,6 +225,7 @@
   "youtubeHistory": true,
   "closeToTray": false,
   "notifications": true,
+  "newEpisodeNotices": true,
   "showInTitle": true,
   "keepOnTop": false,
   "miniPanel": "",

@@ -21,6 +21,9 @@ type Desktop struct {
 	// Notifications tell what starts playing while MixMusic is in the
 	// background.
 	Notifications bool `json:"notifications"`
+	// NewEpisodeNotices tell of each show the user follows that has a new
+	// episode (#647), apart from Notifications. It is on at first.
+	NewEpisodeNotices bool `json:"newEpisodeNotices"`
 	// ShowInTitle names what plays in the main window's title.
 	ShowInTitle bool `json:"showInTitle"`
 	// KeepOnTop keeps the main window above the other windows (#350). It
@@ -149,6 +152,7 @@ type Desktop struct {
 func defaultDesktop() Desktop {
 	var d Desktop
 	d.Notifications = true
+	d.NewEpisodeNotices = true
 	d.ShowInTitle = true
 	d.MediaKeys = true
 	d.RoomSongs = RoomSongsAsk

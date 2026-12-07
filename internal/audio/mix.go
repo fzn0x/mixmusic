@@ -48,6 +48,15 @@ type Blend struct {
 	// 300 Hz through the blend, as a high-pass on the one fading in opens
 	// from 300 Hz: for tracks whose beats meet only at the blend's start.
 	Sweep bool
+	// Loops has the blend bridge two tracks far apart in tempo on loops
+	// of their bars, at one tempo (loopmix.go), in place of the above: a
+	// crossfade at a frame, its Cue's At the start of the loop of the
+	// track fading out, and its Start that of the one fading in.
+	Loops *Loops
+	// Pitch is the pitch the track fading out plays at through the blend,
+	// at its tempo, as a ratio of its own: 2^(1/12) a semitone up. 0 and 1
+	// keep its own (pitch.go).
+	Pitch float64
 }
 
 const (
@@ -72,6 +81,9 @@ type mixCue struct {
 	at    int64
 	fade  time.Duration
 	blend *Blend
+	// keyed is the reels the track fading out plays on through the blend,
+	// at its Pitch: nil for none.
+	keyed *reels
 }
 
 // blendState is the blend under way: of b, on while it shapes the
@@ -83,15 +95,21 @@ type blendState struct {
 	pos, total        int64
 	swap, swapFor     int64
 	started, finished bool
+	// loops is the loop mix under way, of b's Loops (loopmix.go).
+	loops loopMix
 }
 
 // deckFilter is a deck's own filters in a blend: a low-pass and a
 // high-pass, of up to maxChannels channels, each off at 0 Hz, whose
-// cutoffs move a quantum at a time. The audio thread's.
+// cutoffs move a quantum at a time, and a low shelf, off at 0 dB, that
+// cuts the bass of a loop mix's track fading in. The audio thread's.
 type deckFilter struct {
 	lowHz, highHz   float64
 	low, high       biquad
 	setLow, setHigh float64 // the cutoffs low and high are set to
+	shelfDB         float64
+	shelf           biquad
+	setShelf        float64 // the gain shelf is set to
 }
 
 // process filters frames of ch channels interleaved in place.
@@ -110,7 +128,17 @@ func (f *deckFilter) process(buf []float32, ch int) {
 		}
 		f.high.process(buf, ch)
 	}
+	if f.shelfDB != 0 {
+		if f.setShelf != f.shelfDB {
+			f.shelf.set(lowShelf, bassCut, 0, f.shelfDB)
+			f.setShelf = f.shelfDB
+		}
+		f.shelf.process(buf, ch)
+	}
 }
+
+// on reports whether any of the filters is on.
+func (f *deckFilter) on() bool { return f.lowHz > 0 || f.highHz > 0 || f.shelfDB != 0 }
 
 // off turns the filters off, forgetting what they held.
 func (f *deckFilter) off() { *f = deckFilter{} }
@@ -140,9 +168,10 @@ func (d *deck) stepGlide() {
 }
 
 // schedule has the crossfade to the track of url, on the idle deck, start
-// as the track that plays reaches at. Its caller holds mu.
-func (e *Engine) schedule(url string, at, fade time.Duration, blend *Blend) {
-	e.mix = &mixCue{url: url, at: frames(at), fade: fade, blend: blend}
+// as the track that plays reaches at, the track that plays then on keyed,
+// if not nil. Its caller holds mu.
+func (e *Engine) schedule(url string, at, fade time.Duration, blend *Blend, keyed *reels) {
+	e.mix = &mixCue{url: url, at: frames(at), fade: fade, blend: blend, keyed: keyed}
 }
 
 // checkMix starts the crossfade that waits, with the quantum the track
@@ -169,6 +198,7 @@ func (e *Engine) startMix() {
 	from, to := e.active, 1-e.active
 	in := e.decks[to]
 	if in == nil || in.url != m.url {
+		e.letLoopsGo()
 		return
 	}
 	if out := e.decks[from]; out != nil {
@@ -180,7 +210,7 @@ func (e *Engine) startMix() {
 	e.fadeFor, e.fadeHeld = m.fade, true
 	e.active = to
 	e.reported.ended, e.reported.failed = nil, nil
-	e.blendWith(m.blend)
+	e.blendWith(m.blend, m.keyed)
 	e.mixed = m.url
 	e.wake()
 }
@@ -188,14 +218,22 @@ func (e *Engine) startMix() {
 // blendWith shapes the crossfade that starts, into the active deck, as b
 // asks, if b isn't nil: the track fading in at b's speed, without its bass
 // until the swap, or under its sweep's high-pass, the one fading out under
-// its low-pass. Its caller holds mu.
-func (e *Engine) blendWith(b *Blend) {
+// its low-pass, and on keyed, if not nil, at b's pitch; or on loops. Its
+// caller holds mu.
+func (e *Engine) blendWith(b *Blend, keyed *reels) {
 	e.blend = blendState{}
 	in, out := e.decks[e.active], e.decks[1-e.active]
 	if b == nil || in == nil {
 		return
 	}
 	e.blend = blendState{b: *b, on: true}
+	if out != nil && keyed != nil {
+		out.pitched = keyed
+	}
+	if b.Loops != nil {
+		e.startLoops(in, out)
+		return
+	}
 	in.fx.off()
 	in.base, in.glide = in.speed, speedGlide{}
 	if b.Speed > 0 && !in.live.Load() {
@@ -282,7 +320,10 @@ func (e *Engine) endBlend(atOnce bool) {
 	if !bl.on {
 		return
 	}
-	bl.on, bl.finished = false, true
+	if bl.loops.on && atOnce {
+		e.letLoopsGo()
+	}
+	bl.on, bl.finished, bl.loops.on = false, true, false
 	in := e.decks[e.active]
 	if in == nil {
 		return

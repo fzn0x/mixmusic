@@ -81,7 +81,8 @@ Each track plays on one of two decks, so that one can fade into the next.
 In order:
 
 1. **The deck** reads the track and decodes it into a buffer of about 1.4
-   seconds of audio.
+   seconds of audio, passing over its long silences while
+   [Skip silence](#skipping-silence) is on.
 2. **Speed** stretches or squeezes it, at its own pitch, when it isn't 1×,
    and a **sound mood**'s tape plays it faster or slower, pitch and all.
 3. **Even loudness** turns the track down when it is loud, as below.
@@ -663,6 +664,47 @@ tape alone, as a record's does, and the pitch on it: 0.5× plays the
 stretch at 1× on a tape at 0.5×, an octave down, by resampling alone.
 While a sound mood plays, its tape sets the pitch. Episodes, and what
 Spotify's players and cast devices play, take no pitch.
+
+## Skipping silence
+
+Skip silence (#552), in Settings › Playback › Speed, has the deck pass
+over a track's long silences as it decodes them, before anything else
+the track goes through: what is silence doesn't change with the speed,
+Even loudness, the equalizer or the volume. [Playing
+music](playing-music.md#skip-silence) tells what it does for you.
+
+- **Silence** is a stretch where every channel of every sample stays
+  under -50 dBFS, the level under which Automix takes the ends of songs
+  for silence. The test is of each sample rather than of the level of a
+  stretch, so no sample above it is ever dropped.
+- **The gate.** A silence plays its first quarter of a second as it
+  comes; the deck holds back what follows until the silence has lasted a
+  second, then plays it as recorded if the sound came back sooner. Of a
+  longer silence, it keeps the last quarter of a second before the sound
+  comes back, or before the track ends, and drops the rest. The two sides
+  are joined by a crossfade of 10 ms, on an equal-power curve, so a
+  silence of any length sounds as half a second.
+- **Crossing.** What is dropped passes as fast as the deck decodes it,
+  40 times as fast as it plays or more: a desktop computer decodes Opus
+  hundreds of times as fast. The deck's buffer plays what it held
+  meanwhile and may run dry, which shows no buffering.
+- **Time.** The buffer keeps where it dropped frames, so that where the
+  deck is heard, which the clock, the seek bar, synced lyrics and an
+  episode's resume take, stays the track's own time, and jumps forward
+  over a cut. A seek starts the gate over where it lands.
+- **At the start and end only.** The silence before the first sound is
+  held back as any when the deck decodes the track from its start. For a
+  later one, once its first quarter of a second played, the deck reads
+  ahead in a second decoder of its own, in the file or in what was
+  downloaded of the stream, never past it, as a read past what came would
+  move the download there. When the silence lasts to the end, the deck
+  passes over the rest of it; until then, and when the audio it needs
+  hasn't come, which it tries again 2 seconds later, it plays as
+  recorded.
+- **What keeps every sample.** A live stream, as it plays as it's
+  broadcast, and a guest of a listening room, which keeps in step with
+  its host. A cast device and Spotify's players play the audio
+  themselves.
 
 ## Sound moods
 

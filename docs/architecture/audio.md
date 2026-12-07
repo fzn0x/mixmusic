@@ -37,6 +37,24 @@
   as is one under a second, and those that overlap or touch are joined
   (`Spans`). Each is passed over once a play, so that seeking back into
   one plays it, and the events hear of each (`SkipEvents`).
+  A deck passes over the silences of its track as `SetSilence` asks
+  (`silence.go`, #552), in the gate its goroutine writes its ring
+  through, before the stretch: a frame is silent while every channel is
+  under `automix.SilentLevel`, -50 dBFS, and of a silence of
+  `automix.SilentFor`, a second, or longer, the gate keeps a quarter of a
+  second at each side, holding back what follows the first until the
+  silence lasted that long, and joins them by an equal-power crossfade of
+  10 ms. The ring keeps where frames were dropped from it (`ring.drops`),
+  which `heard` maps the time through, so the engine tells the track's own
+  time, and `crossing` while the gate drops them, so its dry ring isn't
+  buffering; `position`, which tells whether a preloaded track played, is
+  the frames read. `SilenceAtEnds` passes over only the silence before
+  the first sound and the one after the last, which a read ahead finds,
+  in a goroutine of the deck's: through `Stretches` of what an `Ahead`
+  source reads of what is on this computer, the bytes a `stream.Source`
+  or a `sources.Reader` downloaded, or a file. A live stream plays every
+  sample; `internal/app/skipsilence.go` gives the engine the setting, none
+  while the computer follows a room's host.
   The sleep timer's fade (`fadeaway.go`, #594) is a gain of its own,
   after the volume: `FadeAway` takes it to silence on an equal-power
   curve, cos(πt/2), and holds it there, tracks that start meanwhile too,

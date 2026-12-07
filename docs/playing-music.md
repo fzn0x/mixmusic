@@ -266,6 +266,18 @@ Songs play higher or lower than their own pitch, at any speed: from 24 semitones
 
 The player bar shows the pitch after the speed while it isn't 0, and plugins read it in `api.player.state()`. The pitch is one setting for every song: podcast episodes keep their own pitch, as do the tracks Spotify's players and a cast device play; for those, the pitch is dimmed, and its tip tells why. A live stream takes it, at its own speed, and so do a [listening room](listen-with-friends.md)'s songs, each listener's at their own pitch, as it doesn't move their tempo. While a [sound mood](#sound-moods) plays, the mood sets the pitch: Pitch and Keep the pitch are dimmed until it's off. A change while a song plays fades over 5 ms, without a click, and the clock and synced lyrics stay where they are. [The audio engine](audio-engine.md#pitch) tells how it's made.
 
+## Skip silence
+
+**Skip silence,** in Settings › Playback › Speed below Songs and Podcasts and off at first, passes over the long silences in what MixMusic plays itself: a silent intro or ending, the minutes before a hidden track, dead air in an episode.
+
+- **What is silence:** a stretch where every channel stays under -50 dBFS, the level under which [Automix](#crossfade-and-gapless-playback) takes a song's ends for silence, in the audio as it was recorded: before the speed, Even loudness, the equalizer and the volume, so none of them changes it. Nothing louder is ever passed over.
+- **How much passes:** only a silence of a second or more of the track's own time, so rests and breaths play as recorded. Of a longer one, a quarter of a second plays at each side, joined by a fade of 10 ms so that it can't click: a silence of any length sounds as half a second. MixMusic crosses what it passes over as fast as it decodes the audio, 40 times as fast as it plays or more, and shows no buffering meanwhile.
+- **Everywhere, or only at the start and end:** the choice under the switch. **Everywhere,** the default, passes over long silences wherever they are. **Only at the start and end** passes over only the silence before a track's first sound and the one after its last, so a song with silent beats keeps its rhythm and the gap before a hidden track plays out. MixMusic finds that a silence lasts to the end by reading ahead in the file, or in the audio it downloaded already, never further; where that audio hasn't come yet, the silence plays as recorded.
+- **The track's own time:** the clock, the seek bar, synced lyrics and where an episode resumes keep the track's own time, and jump forward over what was passed over. Last.fm and the minutes of Stats count the time heard, so the silence passed over isn't counted.
+- **With Crossfade:** once MixMusic has measured where a song falls silent, the fade starts there, before its silence. Until then the fade is planned by the song's full length, so a silence passed over at its end can bring its end sooner: the next track then starts at once, at full volume, as without a crossfade.
+
+It reaches YouTube Music, Spotify tracks played from YouTube Music, the music on this computer, your music server, downloads and episodes, on Windows, macOS, Linux and phones alike. Live streams play as they're broadcast, what Spotify's players and a [cast device](casting.md) play keeps every silence, and so does a [listening room](listen-with-friends.md) you join as a guest, in step with its host; the row says so. [The audio engine](audio-engine.md#skipping-silence) tells how it's done.
+
 ## Sound moods
 
 A sound mood changes how songs sound, beside their speed: as a fan's upload of a song slowed down, sped up or turning around your head would, while the plays and the likes count for the song itself.

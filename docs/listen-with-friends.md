@@ -57,9 +57,10 @@ when it drifts, and a jump when it's far off.
 - Your **volume**, output device and equalizer stay yours, unless you turn
   on **Follow the host's volume** in Settings › Desktop › Listen with
   friends.
-- Your **crossfade**, **autoplay** and **speeds**, and the skipping of
-  songs you dislike, songs made with AI and the parts SponsorBlock marks,
-  rest while you're in a room. The host's own skips are heard by all.
+- Your **crossfade**, **autoplay**, **speeds** and **Skip silence**, and
+  the skipping of songs you dislike, songs made with AI and the parts
+  SponsorBlock marks, rest while you're in a room. The host's own skips
+  are heard by all.
 - **Songs of your own**: while the host takes songs from guests, a song's
   menu has **Add to the room**, or **Ask to add to the room** when the
   host accepts each first. A note tells you what became of it.
@@ -271,5 +272,4 @@ them out, as on your network.
 
 - Phones and browsers joining a room, which waits for the phone page
   (#560).
-- A guest's sound mood (#547) and Skip silence (#552) resting in a
-  room, once they're in MixMusic.
+- A guest's sound mood (#547) resting in a room.

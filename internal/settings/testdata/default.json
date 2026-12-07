@@ -73,6 +73,8 @@
   "autoplay": true,
   "songSpeed": 1,
   "podcastSpeed": 1,
+  "pitch": 0,
+  "keepPitch": true,
   "podcastSkip": {
     "back": 15,
     "forward": 30

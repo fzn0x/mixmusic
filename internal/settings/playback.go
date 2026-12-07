@@ -113,6 +113,17 @@ type Playback struct {
 	// plays songs, from MinSpeed to MaxSpeed by SpeedStep: 1 is their own
 	// speed. Spotify plays its own episodes at their own speed.
 	PodcastSpeed float64 `json:"podcastSpeed"`
+	// Pitch plays songs higher or lower, in semitones, from MinPitch to
+	// MaxPitch by PitchStep, at any speed: 0 is their own pitch (#652).
+	// Podcasts' episodes keep their own, as do the tracks Spotify's
+	// players and cast devices play; a sound mood sets the pitch in its
+	// place.
+	Pitch float64 `json:"pitch"`
+	// KeepPitch plays songs at their own pitch at any speed, and Pitch on
+	// it: Keep the pitch. Off, a song's speed moves its pitch too, as a
+	// record's does, and Pitch adds to that. It is on at first, as songs
+	// played before it.
+	KeepPitch bool `json:"keepPitch"`
 	// PodcastSkip is how far the skip buttons and the arrow keys move in
 	// an episode (#647): Skip back and Skip forward.
 	PodcastSkip PodcastSkip `json:"podcastSkip"`
@@ -192,6 +203,7 @@ func defaultPlayback() Playback {
 	p.Autoplay = true
 	p.SongSpeed = 1
 	p.PodcastSpeed = 1
+	p.KeepPitch = true
 	p.PodcastSkip = defaultPodcastSkip()
 	p.SoundMood = defaultSoundMood()
 	p.SkipDisliked = true
@@ -238,6 +250,7 @@ func (p Playback) clean(d Playback) Playback {
 	p.OutputDevice = p.OutputDevice.clean()
 	p.SongSpeed = CleanSpeed(p.SongSpeed)
 	p.PodcastSpeed = CleanSpeed(p.PodcastSpeed)
+	p.Pitch = CleanPitch(p.Pitch)
 	p.PodcastSkip = p.PodcastSkip.clean()
 	p.SoundMood = p.SoundMood.clean()
 	p.SkipParts = p.SkipParts.clean()
@@ -291,3 +304,26 @@ func CleanSpeed(v float64) float64 {
 	return math.Round(v*(1/SpeedStep)) / (1 / SpeedStep)
 }
 
+// The pitches songs play at, in semitones: from two octaves down to one
+// up, by twentieths of a semitone, 5 cents (#652).
+const (
+	MinPitch  = -24
+	MaxPitch  = 12
+	PitchStep = 0.05
+)
+
+// CleanPitch returns the pitch of the steps nearest v, from MinPitch to
+// MaxPitch: 0, a song's own, for one that isn't a number, as in settings
+// from before the pitch.
+func CleanPitch(v float64) float64 {
+	if math.IsNaN(v) || math.IsInf(v, 0) {
+		return 0
+	}
+	v = min(max(v, MinPitch), MaxPitch)
+	// A whole number of steps, divided, writes as -2.35 rather than
+	// -2.3500000000000001, and none as 0 rather than -0.
+	if v = math.Round(v*(1/PitchStep)) / (1 / PitchStep); v == 0 {
+		return 0
+	}
+	return v
+}

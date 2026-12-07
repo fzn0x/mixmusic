@@ -1,0 +1,38 @@
+package settings
+
+import "runtime"
+
+// ExclusiveModes reports whether MixMusic's own player can take an output
+// device to itself: on 64-bit Windows, in WASAPI's exclusive mode (#658).
+const ExclusiveModes = runtime.GOOS == "windows" && NativeAudio
+
+// PlaysExclusive reports whether MixMusic's own player takes the output
+// device to itself: ExclusiveMode is on, a device is chosen, not the
+// system's default, and the system can.
+func (s Settings) PlaysExclusive() bool {
+	return ExclusiveModes && s.ExclusiveMode && s.OutputDevice.ID != ""
+}
+
+// SetAside returns s with what changes the samples set aside while
+// PlaysExclusive, so that the tracks reach the device as they are: the
+// equalizer and the stages after it, the correction of headphones, the
+// reverb and the echo, Volume levelling, Even loudness, the speeds, the
+// sound mood, the crossfade and Automix, which play as they do while
+// off. The settings themselves keep them, for when it's off. A stage
+// added later that changes the samples is set aside here too.
+func (s Settings) SetAside() Settings {
+	if !s.PlaysExclusive() {
+		return s
+	}
+	p := &s.Playback
+	p.Crossfade, p.Automix = 0, false
+	p.Normalize, p.Loudness = false, false
+	p.SongSpeed, p.PodcastSpeed = 1, 1
+	p.SoundMood.Mood = MoodOff
+	q := &p.Equalizer
+	q.Enabled, q.Effects = false, false
+	q.Balance, q.Mono, q.Crossfeed, q.Width = 0, false, 0, 100
+	q.Headphones = Headphones{}
+	q.Reverb.On, q.Echo.On = false, false
+	return s
+}

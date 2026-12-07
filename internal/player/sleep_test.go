@@ -404,6 +404,44 @@ func TestSleepOnDevice(t *testing.T) {
 	})
 }
 
+// TestSleepFadeEndsSilent sets the device that plays to the fade's end,
+// silent, as the timer pauses it, even when the timer runs out before the
+// fade's last step comes, as on a busy computer: the device's last step
+// was a little loud. The pause and the volume go to the device each its
+// own way, so their order there is the device's.
+func TestSleepFadeEndsSilent(t *testing.T) {
+	quickDevice(t)
+	h := sleepHarness(t, 30, false, func(f *fakeServices) { f.prepare = onDevice })
+	sleepSecond = 4 * time.Millisecond
+	h.p.SetVolume(0.5)
+	h.p.PlayTracks([]media.Track{spotifyTrack("1")}, 0)
+	h.wait("the device playing", func(p *Player) bool { return p.connect.active() && p.s.Playing })
+	h.p.StartSleep(SleepTimer{Mode: SleepMinutes, N: 1})
+	h.on(func(p *Player) {
+		// A fade of a minute, which the timer's end cuts short.
+		p.fadeOut(time.Minute)
+		p.sleepStop()
+	})
+	h.wait("paused", func(*Player) bool { return h.device.has("pause") })
+	h.wait("the volume back", func(*Player) bool {
+		h.device.mu.Lock()
+		defer h.device.mu.Unlock()
+		return slices.Contains(h.device.calls, "volume 0.5")
+	})
+	h.device.mu.Lock()
+	calls := slices.Clone(h.device.calls)
+	h.device.mu.Unlock()
+	var steps []string
+	for _, c := range calls {
+		if strings.HasPrefix(c, "volume ") && c != "volume 0.5" {
+			steps = append(steps, c)
+		}
+	}
+	if len(steps) == 0 || steps[len(steps)-1] != "volume 0" {
+		t.Errorf("the fade's last step wasn't silent: %q", calls)
+	}
+}
+
 // TestSleepAheadOnDevice gives a device that plays tracks by itself none
 // ahead while the timer stops the music at the end of a track.
 func TestSleepAheadOnDevice(t *testing.T) {

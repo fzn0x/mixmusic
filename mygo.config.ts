@@ -128,6 +128,12 @@ export default defineConfig({
     // it, as in CI and on a contributor's computer, the debug key signs.
     keystore: process.env.ANDROID_KEYSTORE_FILE || undefined,
     keyAlias: "upload",
+    // The release's APK of every chip stores its native libraries
+    // compressed (#1078): it holds three chips' libraries, about 70 MB
+    // each, so it's a third of the size to download, and the installer
+    // extracts its own chip's alone. Each chip's APK keeps its library
+    // uncompressed, which Android loads straight from the APK.
+    extractNativeLibs: process.env.MIXMUSIC_ANDROID_COMPRESSED_LIBS === "1",
     permissions: [
       // Music goes on in the background, in a media playback service.
       "FOREGROUND_SERVICE",

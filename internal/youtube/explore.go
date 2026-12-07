@@ -25,7 +25,9 @@ type MoodGroup struct {
 }
 
 // Explore returns the shelves of YouTube Music's explore page: new albums
-// and singles, trending songs and new music videos.
+// and singles, trending songs and new music videos. They are those of the
+// country the network is in, as are the moods and genres: YouTube Music
+// answers both so whatever gl asks.
 func (c *Client) Explore(ctx context.Context) ([]media.Shelf, error) {
 	n, err := c.browse(ctx, "FEmusic_explore")
 	if err != nil {
@@ -35,9 +37,16 @@ func (c *Client) Explore(ctx context.Context) ([]media.Shelf, error) {
 }
 
 // Charts returns the shelves of YouTube Music's charts: the top songs,
-// videos and artists of the region.
+// videos and artists of the client's region (#650). The charts' own menu
+// of countries chooses it, as the form of the request, which its website
+// sends as one is picked: gl alone leaves them those of the country the
+// network is in. A region without charts of its own gets the global ones.
 func (c *Client) Charts(ctx context.Context) ([]media.Shelf, error) {
-	n, err := c.browse(ctx, "FEmusic_charts")
+	body := map[string]any{"browseId": "FEmusic_charts"}
+	if region := c.region(); region != "" {
+		body["formData"] = map[string]any{"selectedValues": []string{region}}
+	}
+	n, err := c.call(ctx, "browse", body, nil)
 	if err != nil {
 		return nil, err
 	}

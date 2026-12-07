@@ -20,6 +20,12 @@ of `locales/` alone, and not this folder. So:
   installer's table lacks, such as Hindi, Bengali, Urdu, Hausa, Amharic,
   Tamil, Telugu, Swahili and Filipino, so those stay here.
 
+A release's build embeds this folder packed, compressed into one file:
+`go run ./tools/packlocales` writes `../more.zip`, which builds with the
+tag `packedlocales` embed in its place
+([.github/scripts/packedlocales.sh](../../.github/scripts/packedlocales.sh)).
+`go build`, `go test` and `go run` embed the files as they are.
+
 [CONTRIBUTING.md](../../CONTRIBUTING.md#adding-or-fixing-a-language)
 tells how to add or fix a language.
 

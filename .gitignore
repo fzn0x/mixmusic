@@ -13,6 +13,9 @@ node_modules/
 /site/data/stars.json
 # The docs' pages, which go run ./tools/sitedocs makes from docs/*.md.
 /site/content/docs/*/
+# The catalogs of locales/more/ packed, which go run ./tools/packlocales
+# makes for a release's build.
+/locales/more.zip
 # The Flatpak's inputs, and what flatpak-builder and its action leave.
 /packaging/flatpak/dist/
 /packaging/flatpak/flatpak-github-action-modified-*

@@ -122,6 +122,14 @@ jobs:
         run: go run ./tools/gotest ./...
         env:
           OPUS_TESTVECTORS: ${{ runner.os == 'Linux' && format('{0}/opus-vectors/opus_newvectors', runner.temp) || '' }}
+      # The catalogs of locales/more/ as a release's build embeds them,
+      # packed (.github/scripts/packedlocales.sh): every language added.
+      - name: Test the packed catalogs
+        if: (env.CHECKS == 'full' || env.CATALOGS == 'true') && runner.os == 'Linux'
+        shell: bash
+        run: |
+          go run ./tools/packlocales
+          go test -count=1 -tags packedlocales ./locales/
       # The tests of the packages that read what changed: the website's
       # tools for site/ and the docs, internal/colorfile for docs/themes.md,
       # tools/changelog for its fragments, and for translations, those that

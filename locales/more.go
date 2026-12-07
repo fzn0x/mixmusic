@@ -1,7 +1,6 @@
 package locales
 
 import (
-	"embed"
 	"encoding/json"
 	"io/fs"
 	"slices"
@@ -9,8 +8,8 @@ import (
 	"sync"
 )
 
-// more holds the catalogs of more/, which MixMusic adds to Catalog as it
-// starts. MyGo's generate, check and build read the JSON files at the
+// more/ holds catalogs, which MixMusic adds to Catalog as it starts
+// (moreCatalogs, of more_files.go or more_packed.go). MyGo's generate, check and build read the JSON files at the
 // root of locales/ alone, so they don't see these: every new language
 // lands in more/ first, as a file no other pull request touches, and the
 // languages MyGo's Windows installer lacks stay there. more/README.md
@@ -19,16 +18,13 @@ import (
 // MyGo's own words come from a catalog's mygo.<key> messages. MyGo's
 // packages of its own translations are linked by catalog_gen.go's
 // imports, for the languages at the root alone.
-//
-//go:embed more
-var more embed.FS
 
 // The catalogs of more/ join Catalog before anything reads the app's
 // languages. This file's init runs after catalog_gen.go's, which makes
 // and registers Catalog: Go initializes a package's files in the order of
 // their names.
 func init() {
-	sub, err := fs.Sub(more, "more")
+	sub, err := moreCatalogs()
 	if err == nil {
 		err = AddTranslations(sub)
 	}

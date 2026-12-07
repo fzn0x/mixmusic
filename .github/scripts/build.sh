@@ -18,6 +18,8 @@
 # which mygo build signs and notarizes with: they come first.
 set -euo pipefail
 
+. "$(dirname "$0")/packedlocales.sh"
+
 if [ -n "${APPLE_TOOLS:-}" ]; then
 	PATH="$APPLE_TOOLS:$PATH"
 fi

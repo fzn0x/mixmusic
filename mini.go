@@ -205,7 +205,8 @@ func (s *shell) miniBody(c *ui.Context, w float32) {
 // menu holds them then.
 func (s *shell) miniControls(c *ui.Context, w float32) {
 	cur, ok := s.st.Current()
-	r := miniRowOf(w, ok)
+	skips := s.skipsShow()
+	r := miniRowWith(w, ok, skips)
 	s.mini.hidden = r.hidden
 	ui.Row(c).Gap(r.groupGap).AlignItems(ui.Center).Children(func() {
 		ui.Row(c).Direction(ui.LeftToRight).Gap(r.gap).AlignItems(ui.Center).Children(func() {
@@ -218,6 +219,9 @@ func (s *shell) miniControls(c *ui.Context, w float32) {
 			if s.miniButton(c, "mini-previous", "previous", locales.PlayerPrevious(), false, 30, 18).Size(30, 32).Clicked() {
 				s.p.Previous()
 			}
+			if skips && r.shows(miniSkips) && s.miniButton(c, "mini-skip-back", s.skipIcon(false), s.skipLabel(false), false, miniSkip, 21).Size(miniSkip, 32).Clicked() {
+				s.skip(false)
+			}
 			name, label := toggleOf(s.st)
 			toggle := s.round(c, "mini-toggle", name, label, true, s.st.Loading || !ok && len(s.st.Queue) == 0, 40, 18)
 			if pulses(s.st) {
@@ -225,6 +229,9 @@ func (s *shell) miniControls(c *ui.Context, w float32) {
 			}
 			if toggle.Clicked() {
 				s.p.Toggle()
+			}
+			if skips && r.shows(miniSkips) && s.miniButton(c, "mini-skip-forward", s.skipIcon(true), s.skipLabel(true), false, miniSkip, 21).Size(miniSkip, 32).Clicked() {
+				s.skip(true)
 			}
 			if s.miniButton(c, "mini-next", "next", locales.PlayerNext(), false, 30, 18).Size(30, 32).Clicked() {
 				s.p.Next()

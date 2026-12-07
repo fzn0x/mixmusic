@@ -1,4 +1,5 @@
 {
+  "@@locale": "en",
   "aboutContribute": "contribute",
   "aboutDescription": "Spotify and YouTube Music in one player, open source under the MIT license or the GNU GPL, version 3. Your data lives in {dir}.",
   "@aboutDescription": {
@@ -2156,10 +2157,26 @@
   },
   "cmdPalettePlaceholder": "type a command or a search",
   "cmdPlayFirst": "Play something first",
-  "cmdPlayerBack": "Back 10 seconds",
+  "cmdPlayerBackBy": "Back {seconds, plural, one {# second} other {# seconds}}",
+  "@cmdPlayerBackBy": {
+    "description": "A command of the command palette and Settings › Shortcuts (the ← key), and the label of the skip button before play while an episode plays: it moves back in what plays. {seconds} is 10 for songs, or the episodes' Skip back, 5 to 60.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "cmdPlayerDislike": "Dislike what plays",
   "cmdPlayerFaster": "Speed up",
-  "cmdPlayerForward": "Forward 10 seconds",
+  "cmdPlayerForwardBy": "Forward {seconds, plural, one {# second} other {# seconds}}",
+  "@cmdPlayerForwardBy": {
+    "description": "A command of the command palette and Settings › Shortcuts (the → key), and the label of the skip button after play while an episode plays: it moves ahead in what plays. {seconds} is 10 for songs, or the episodes' Skip forward, 5 to 60.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "cmdPlayerLike": "Like what plays",
   "cmdPlayerMute": "Mute",
   "cmdPlayerNext": "Next track",
@@ -14402,6 +14419,22 @@
   "speedOfSongs": "Speed of songs",
   "speedOwn": "Their own speed.",
   "speedPodcasts": "Podcasts",
+  "speedSkipBack": "Skip back",
+  "@speedSkipBack": {
+    "description": "Title of a row of Settings › Playback › Speed, below Podcasts: how many seconds an episode goes back, chosen from 5, 10, 15, 30 and 60 seconds."
+  },
+  "speedSkipBackAbout": "In an episode, the button before play, the ← key and Back go back this far.",
+  "@speedSkipBackAbout": {
+    "description": "Under Skip back (speedSkipBack), in Settings › Playback › Speed. Back is the command palette's command."
+  },
+  "speedSkipForward": "Skip forward",
+  "@speedSkipForward": {
+    "description": "Title of a row of Settings › Playback › Speed, below Skip back: how many seconds an episode goes ahead, chosen from 5, 10, 15, 30 and 60 seconds."
+  },
+  "speedSkipForwardAbout": "In an episode, the button after play, the → key and Forward go ahead this far.",
+  "@speedSkipForwardAbout": {
+    "description": "Under Skip forward (speedSkipForward), in Settings › Playback › Speed. Forward is the command palette's command."
+  },
   "speedSongs": "Songs",
   "speedTitle": "Speed",
   "spotifyHereNoDrm": "this computer's webview can't play Spotify's protected audio",
@@ -15986,6 +16019,5 @@
       }
     }
   },
-  "zoomMenuReset": "reset",
-  "@@locale": "en"
+  "zoomMenuReset": "reset"
 }

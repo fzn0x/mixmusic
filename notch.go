@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -379,14 +380,27 @@ func (n *notch) body(c *ui.Context, t media.Track) {
 			})
 		})
 		n.progress(c, t)
-		ui.Row(c).Direction(ui.LeftToRight).Gap(14).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
+		// An episode's skip buttons sit inside previous and next (skip.go),
+		// closer, in the panel's 232 points.
+		skips := s.skipsShow()
+		gap := float32(14)
+		if skips {
+			gap = 8
+		}
+		ui.Row(c).Direction(ui.LeftToRight).Gap(gap).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
 			if n.transport(c, "notch-previous", "previous", locales.PlayerPrevious(), false, false).Clicked() {
 				s.p.Previous()
+			}
+			if skips && n.transport(c, "notch-skip-back", s.skipIcon(false), s.skipLabel(false), false, s.st.Loading).Clicked() {
+				s.skip(false)
 			}
 			name, label := toggleOf(s.st)
 			toggle := n.transport(c, "notch-toggle", name, label, true, s.st.Loading)
 			if toggle.Clicked() {
 				s.p.Toggle()
+			}
+			if skips && n.transport(c, "notch-skip-forward", s.skipIcon(true), s.skipLabel(true), false, s.st.Loading).Clicked() {
+				s.skip(true)
 			}
 			if n.transport(c, "notch-next", "next", locales.PlayerNext(), false, false).Clicked() {
 				s.p.Next()
@@ -421,7 +435,12 @@ func (n *notch) transport(c *ui.Context, key, name, label string, main, disabled
 	}
 	b := n.s.buttonBase(c.Key(key)).Size(size, size).Radius(size / 2).Label(label).Cursor(ui.CursorPointer).Disabled(disabled)
 	n.buttonLook(b, main, disabled)
-	b.Children(func() { ui.Icon(c, icon(name)).FontSize(18).TextColor(ink) })
+	glyph := float32(18)
+	if strings.HasPrefix(name, "skip") {
+		// A skip's seconds, inside its circle, take a larger glyph.
+		glyph = 22
+	}
+	b.Children(func() { ui.Icon(c, icon(name)).FontSize(glyph).TextColor(ink) })
 	return b
 }
 

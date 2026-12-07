@@ -23,6 +23,10 @@ func (s *shell) playerBar(c *ui.Context) {
 	infoLeast, midLeast, sideLeast, midGrow := float32(220), float32(320), float32(220), float32(1.6)
 	if s.twoPanes {
 		gap, end, floatEnd, infoLeast, midLeast, sideLeast, midGrow = 12, 12, 12, 0, 200, 0, 1
+		if s.skipsShow() {
+			// Room for an episode's skip buttons, which what plays gives up.
+			midLeast = 232
+		}
 	}
 	bar := ui.Row(c).Height(k.player).Shrink(0).PaddingStart(16).PaddingEnd(end).Gap(gap)
 	if k.floating {
@@ -257,16 +261,26 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 
 // transport is previous, play or pause, and next, between shuffle and
 // repeat where ends is set: the bar of two panes leaves those to the now
-// playing sheet.
+// playing sheet. While an episode plays, its skip buttons sit inside
+// previous and next (skip.go), and the buttons sit closer, so that the row
+// fits a phone's sheet.
 func (s *shell) transport(c *ui.Context, ends bool) {
 	k := &s.lk
 	_, hasTrack := s.st.Current()
-	ui.Row(c).Direction(ui.LeftToRight).Gap(12).Children(func() {
+	skips := s.skipsShow()
+	gap := float32(12)
+	if skips {
+		gap = 8
+	}
+	ui.Row(c).Direction(ui.LeftToRight).Gap(gap).Children(func() {
 		if ends && s.iconButton(c, "shuffle", "shuffle", locales.PlayerShuffle(), s.st.Shuffle, 18).Clicked() {
 			s.p.ToggleShuffle()
 		}
 		if s.roundButton(c, "previous", "previous", locales.PlayerPrevious(), false, false).Clicked() {
 			s.p.Previous()
+		}
+		if skips {
+			s.skipRound(c, "skip-back", false, 36)
 		}
 		name, label := toggleOf(s.st)
 		main := s.roundButton(c, "toggle", name, label, true, s.st.Loading || !hasTrack && len(s.st.Queue) == 0)
@@ -275,6 +289,9 @@ func (s *shell) transport(c *ui.Context, ends bool) {
 		}
 		if main.Clicked() {
 			s.p.Toggle()
+		}
+		if skips {
+			s.skipRound(c, "skip-forward", true, 36)
 		}
 		if s.roundButton(c, "next", "next", locales.PlayerNext(), false, false).Clicked() {
 			s.p.Next()

@@ -7048,14 +7048,24 @@ func (msgs Messages) CmdPlayFirst() string {
 	return Catalog.Format(msgs.locale, "cmdPlayFirst", nil)
 }
 
-// CmdPlayerBack says "Back 10 seconds"
+// CmdPlayerBackBy says "Back {seconds, plural, one {# second} other {# seconds}}"
 // in the language the app shows.
-func CmdPlayerBack() string { return In(i18n.Locale()).CmdPlayerBack() }
+//
+// A command of the command palette and Settings › Shortcuts (the ←
+// key), and the label of the skip button before play while an episode
+// plays: it moves back in what plays. {seconds} is 10 for songs, or the
+// episodes' Skip back, 5 to 60.
+func CmdPlayerBackBy(seconds int) string { return In(i18n.Locale()).CmdPlayerBackBy(seconds) }
 
-// CmdPlayerBack says "Back 10 seconds"
+// CmdPlayerBackBy says "Back {seconds, plural, one {# second} other {# seconds}}"
 // in the language of msgs.
-func (msgs Messages) CmdPlayerBack() string {
-	return Catalog.Format(msgs.locale, "cmdPlayerBack", nil)
+//
+// A command of the command palette and Settings › Shortcuts (the ←
+// key), and the label of the skip button before play while an episode
+// plays: it moves back in what plays. {seconds} is 10 for songs, or the
+// episodes' Skip back, 5 to 60.
+func (msgs Messages) CmdPlayerBackBy(seconds int) string {
+	return Catalog.Format(msgs.locale, "cmdPlayerBackBy", map[string]any{"seconds": seconds})
 }
 
 // CmdPlayerDislike says "Dislike what plays"
@@ -7078,14 +7088,24 @@ func (msgs Messages) CmdPlayerFaster() string {
 	return Catalog.Format(msgs.locale, "cmdPlayerFaster", nil)
 }
 
-// CmdPlayerForward says "Forward 10 seconds"
+// CmdPlayerForwardBy says "Forward {seconds, plural, one {# second} other {# seconds}}"
 // in the language the app shows.
-func CmdPlayerForward() string { return In(i18n.Locale()).CmdPlayerForward() }
+//
+// A command of the command palette and Settings › Shortcuts (the →
+// key), and the label of the skip button after play while an episode plays:
+// it moves ahead in what plays. {seconds} is 10 for songs, or the episodes'
+// Skip forward, 5 to 60.
+func CmdPlayerForwardBy(seconds int) string { return In(i18n.Locale()).CmdPlayerForwardBy(seconds) }
 
-// CmdPlayerForward says "Forward 10 seconds"
+// CmdPlayerForwardBy says "Forward {seconds, plural, one {# second} other {# seconds}}"
 // in the language of msgs.
-func (msgs Messages) CmdPlayerForward() string {
-	return Catalog.Format(msgs.locale, "cmdPlayerForward", nil)
+//
+// A command of the command palette and Settings › Shortcuts (the →
+// key), and the label of the skip button after play while an episode plays:
+// it moves ahead in what plays. {seconds} is 10 for songs, or the episodes'
+// Skip forward, 5 to 60.
+func (msgs Messages) CmdPlayerForwardBy(seconds int) string {
+	return Catalog.Format(msgs.locale, "cmdPlayerForwardBy", map[string]any{"seconds": seconds})
 }
 
 // CmdPlayerLike says "Like what plays"
@@ -43942,6 +43962,74 @@ func SpeedPodcasts() string { return In(i18n.Locale()).SpeedPodcasts() }
 // in the language of msgs.
 func (msgs Messages) SpeedPodcasts() string {
 	return Catalog.Format(msgs.locale, "speedPodcasts", nil)
+}
+
+// SpeedSkipBack says "Skip back"
+// in the language the app shows.
+//
+// Title of a row of Settings › Playback › Speed, below Podcasts: how
+// many seconds an episode goes back, chosen from 5, 10, 15, 30 and 60
+// seconds.
+func SpeedSkipBack() string { return In(i18n.Locale()).SpeedSkipBack() }
+
+// SpeedSkipBack says "Skip back"
+// in the language of msgs.
+//
+// Title of a row of Settings › Playback › Speed, below Podcasts: how
+// many seconds an episode goes back, chosen from 5, 10, 15, 30 and 60
+// seconds.
+func (msgs Messages) SpeedSkipBack() string {
+	return Catalog.Format(msgs.locale, "speedSkipBack", nil)
+}
+
+// SpeedSkipBackAbout says "In an episode, the button before play, the ← key and Back go back this far."
+// in the language the app shows.
+//
+// Under Skip back (speedSkipBack), in Settings › Playback › Speed. Back
+// is the command palette's command.
+func SpeedSkipBackAbout() string { return In(i18n.Locale()).SpeedSkipBackAbout() }
+
+// SpeedSkipBackAbout says "In an episode, the button before play, the ← key and Back go back this far."
+// in the language of msgs.
+//
+// Under Skip back (speedSkipBack), in Settings › Playback › Speed. Back
+// is the command palette's command.
+func (msgs Messages) SpeedSkipBackAbout() string {
+	return Catalog.Format(msgs.locale, "speedSkipBackAbout", nil)
+}
+
+// SpeedSkipForward says "Skip forward"
+// in the language the app shows.
+//
+// Title of a row of Settings › Playback › Speed, below Skip back: how
+// many seconds an episode goes ahead, chosen from 5, 10, 15, 30 and 60
+// seconds.
+func SpeedSkipForward() string { return In(i18n.Locale()).SpeedSkipForward() }
+
+// SpeedSkipForward says "Skip forward"
+// in the language of msgs.
+//
+// Title of a row of Settings › Playback › Speed, below Skip back: how
+// many seconds an episode goes ahead, chosen from 5, 10, 15, 30 and 60
+// seconds.
+func (msgs Messages) SpeedSkipForward() string {
+	return Catalog.Format(msgs.locale, "speedSkipForward", nil)
+}
+
+// SpeedSkipForwardAbout says "In an episode, the button after play, the → key and Forward go ahead this far."
+// in the language the app shows.
+//
+// Under Skip forward (speedSkipForward), in Settings › Playback ›
+// Speed. Forward is the command palette's command.
+func SpeedSkipForwardAbout() string { return In(i18n.Locale()).SpeedSkipForwardAbout() }
+
+// SpeedSkipForwardAbout says "In an episode, the button after play, the → key and Forward go ahead this far."
+// in the language of msgs.
+//
+// Under Skip forward (speedSkipForward), in Settings › Playback ›
+// Speed. Forward is the command palette's command.
+func (msgs Messages) SpeedSkipForwardAbout() string {
+	return Catalog.Format(msgs.locale, "speedSkipForwardAbout", nil)
 }
 
 // SpeedSongs says "Songs"

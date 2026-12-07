@@ -49,11 +49,12 @@ func (p *Player) inStep() bool {
 }
 
 // moodOf returns the sound mood the settings s play t in, the current
-// track, as it plays now, and how the engine plays it: MoodOff for none.
+// track, as it plays now, and how the engine plays it: MoodOff for none,
+// at the pitch they set then (pitch.go).
 func (p *Player) moodOf(s settings.Settings, t media.Track, live bool) (settings.Mood, audio.Mood) {
 	id := s.SoundMood.Mood
 	if !id.On() || t.IsEpisode() || p.s.Remote || p.onDevice() {
-		return settings.MoodOff, audio.Mood{}
+		return settings.MoodOff, p.pitched(s, t, live)
 	}
 	m := AudioMood(s.SoundMood)
 	if live || p.inStep() {
@@ -90,6 +91,7 @@ func (p *Player) pace(s settings.Settings, t media.Track, live bool) {
 	p.s.Mood, p.mood = p.moodOf(s, t, live)
 	p.s.Shift = shiftOf(p.mood)
 	p.s.Speed = rateOf(speedOf(s, t, live), p.mood)
+	p.s.Pitch, p.s.PitchFollows = pitchSet(s, p.mood, live)
 }
 
 // rateOf is the rate heard of a track played at speed in the mood m: the

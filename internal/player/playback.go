@@ -430,6 +430,7 @@ func (p *Player) playOnDevice(token int, entry Item, src Source, start time.Dura
 	p.connect.use(d)
 	// Spotify's players have no speed but the track's own, nor a mood.
 	p.s.Speed, p.s.Mood, p.s.Shift, p.mood = 1, settings.MoodOff, 1, audio.Mood{}
+	p.s.Pitch, p.s.PitchFollows = 0, false
 	// The device may have gone on to it by itself, from the track before.
 	followed := p.connect.take(entry.UID)
 	if !autoplay {

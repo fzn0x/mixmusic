@@ -1,8 +1,11 @@
 package main
 
 import (
+	"slices"
+
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -32,4 +35,33 @@ func (s *shell) showVideoRow(c *ui.Context) {
 			s.save()
 		}
 	})
+}
+
+func init() { addSettings(videoRows, 15, (*shell).videoQualitySetting) }
+
+// videoQualitySetting is the row of the pictures' quality, under the
+// switch that shows them, which it follows.
+func (s *shell) videoQualitySetting(c *ui.Context) { s.videoQualityRow(c, s.videoProblem() != "") }
+
+// videoQualityRow chooses the height of the pictures of music videos
+// (#602): Auto, or one of settings.VideoQualities, which the quality menu
+// beside the video button chooses too.
+func (s *shell) videoQualityRow(c *ui.Context, disabled bool) {
+	labels := []string{locales.VideosQualityAuto()}
+	chosen := labels[0]
+	for _, n := range settings.VideoQualities {
+		labels = append(labels, heightLabel(n))
+		if n == s.set.MusicVideoQuality {
+			chosen = heightLabel(n)
+		}
+	}
+	s.row(c, locales.VideosQuality(), locales.VideosQualityDesc(), func() {
+		if s.selectOf(c.Key("video-quality"), &chosen, labels).Width(160).Label(locales.VideosQuality()).Disabled(disabled).Changed() {
+			lines := 0
+			if i := slices.Index(labels, chosen); i > 0 {
+				lines = settings.VideoQualities[i-1]
+			}
+			s.setVideoQuality(lines)
+		}
+	}, "resolution", "1080p", "4k")
 }

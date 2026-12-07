@@ -242,13 +242,17 @@ func videoShell(t *testing.T, track media.Track) (*shell, *ui.Tester, *fakePage,
 	s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil })
 	tt := testerOf(t, s, 1600, 1000)
 	s.drain() // the frame's pixels, which the video's size counts in
-	w, h := videoShape(videoAspect(track.Artwork, nil), videoFrame)
-	s.loads["video:"+track.ID+":"+itoa(s.artPixels(w))+"x"+itoa(s.artPixels(h))] = &loaded[app.VideoSource]{done: true, value: *src}
+	s.loads[squareVideoKey(s, track)] = &loaded[app.VideoSource]{done: true, value: *src}
 	show(s, tt, "/now-playing")
 	return s, tt, page, src
 }
 
-func itoa(n int) string { return count(n) }
+// squareVideoKey is the key of the stream of track's picture in the
+// square of the now playing page, on Auto.
+func squareVideoKey(s *shell, track media.Track) string {
+	pw, ph := s.videoPixels(track, videoAsk{})
+	return videoKey(track.ID, 0, pw, ph)
+}
 
 // musicVideo is a music video whose thumbnail is 16:9, as theirs are.
 func musicVideo() media.Track {
@@ -390,9 +394,8 @@ func TestNowPlayingVideoOtherDisplay(t *testing.T) {
 	}
 	// Once the stream for the new size comes, the page plays it, keeping
 	// the last frame of the other until its first (public/video.js).
-	w, h := videoShape(videoAspect(track.Artwork, nil), videoFrame)
 	sharp := app.VideoSource{Src: "stream://localhost/video/x?itag=244", MimeType: src.MimeType, Width: 854, Height: 480, Init: 220}
-	s.loads["video:"+track.ID+":"+itoa(s.artPixels(w))+"x"+itoa(s.artPixels(h))] = &loaded[app.VideoSource]{done: true, value: sharp}
+	s.loads[squareVideoKey(s, track)] = &loaded[app.VideoSource]{done: true, value: sharp}
 	s.refresh()
 	tt.Frame()
 	waitScript(t, s, page, "itag=244")

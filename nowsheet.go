@@ -139,6 +139,8 @@ func (s *shell) sheetPlayingPage(c *ui.Context) {
 				// phone or of two panes has room for (#892).
 				s.speedButton(c)
 				s.sleepButton(c, &outputSlot{free: sheetRoom, shown: true})
+				// The picture's quality and its lyrics, while it shows (#602).
+				s.videoViewButtons(c, false)
 				// An episode has details, not lyrics: nothing to show full screen.
 				if !t.IsEpisode() && s.iconButton(c, "sheet-stage", "expand", locales.LyricsFullScreen(), false, 20).Clicked() {
 					s.toggleStage()

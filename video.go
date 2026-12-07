@@ -39,10 +39,14 @@ const (
 	videoLoad = 15 * time.Second
 	// videoFade is how long the picture takes to show over the cover.
 	videoFade = 400 * time.Millisecond
-	// videoFrame is the largest side of the frame, at which the stream is
-	// chosen, whatever the frame's size now: one stream from a narrow
-	// window to a wide one.
+	// videoFrame is the largest side of the square's frame, at which the
+	// stream is chosen, whatever the frame's size now: one stream from a
+	// narrow window to a wide one.
 	videoFrame = 420
+	// videoAtLeast is the fewest pixels a point of the frame takes at
+	// 100%, as Auto picks the stream (#602): at most displays' scale, the
+	// square's frame takes 360p.
+	videoAtLeast = 1.5
 )
 
 // videoFilter is Terminal's tint of artwork, for the page: what
@@ -73,6 +77,8 @@ type videoWant struct {
 	pos     time.Duration
 	rate    float64
 	filter  string
+	// ask is what the stream src was picked for.
+	ask videoAsk
 }
 
 // videoSent is what the page was told last, and when.
@@ -295,8 +301,42 @@ type videoView struct {
 	sent      videoSent
 	lastSrc   *app.VideoSource
 	lastTrack string
+	// lastAsk is what lastSrc was picked for.
+	lastAsk videoAsk
+	// pictured is the stream of the picture the frame built shows, for
+	// the quality menu beside the video button.
+	pictured *app.VideoSource
 	// keep closes the web view once no picture showed for videoKeep.
 	keep *time.Timer
+	// stepped holds, by track, the height a picture that didn't play
+	// stepped down to, once (#602).
+	stepped map[string]int
+	// display is the work area of the main window's display, in DIPs, as
+	// read at the scale of displayAt, which the larger view's largest
+	// frame is of.
+	display   [2]float32
+	displayAt float32
+}
+
+// videoAsk is what the stream of a picture is picked for: the view, and
+// the height the user chose, or 0 for Auto.
+type videoAsk struct {
+	larger bool
+	lines  int
+}
+
+// videoDisplay gives the size of the work area of the display the main
+// window is on, in DIPs, once MyGo can tell it; tests set it.
+var videoDisplay = func(s *shell) (w, h float32, ok bool) {
+	if !mygo.App.IsReady() {
+		return 0, 0, false
+	}
+	d := mygo.Screen.PrimaryDisplay()
+	if main, ok := s.svc.System.MainWindowBounds(); ok {
+		d = mygo.Screen.DisplayMatching(main)
+	}
+	a := d.WorkArea
+	return float32(a.Width), float32(a.Height), a.Width > 0 && a.Height > 0
 }
 
 // videoProblem tells why no picture of music videos can show, or "".
@@ -354,11 +394,19 @@ func (s *shell) sleeve(c *ui.Context, t media.Track, size float32) {
 }
 
 // videoSleeve is the sleeve of the music video rec, the recording of t
-// that plays: a frame of the picture's shape inside the square of side
-// size, which shows the video's thumbnail until the picture's first frame,
-// and the picture then. A box over it keeps the pointer and the keyboard
-// from the page, and opens the track's menu.
+// that plays, in the square of side size: videoSleeveIn's.
 func (s *shell) videoSleeve(c *ui.Context, t, rec media.Track, size float32) {
+	s.videoSleeveIn(c, t, rec, size, size, false)
+}
+
+// videoSleeveIn is the sleeve of the music video rec, the recording of t
+// that plays: a frame of the picture's shape inside a box of boxW × boxH,
+// the square's or, larger, the larger view's (#602), which shows the
+// video's thumbnail until the picture's first frame, and the picture then,
+// with the line sung over its foot while Lyrics on the video is on. A box
+// over it keeps the pointer and the keyboard from the page, and opens the
+// track's menu.
+func (s *shell) videoSleeveIn(c *ui.Context, t, rec media.Track, boxW, boxH float32, larger bool) {
 	k := &s.lk
 	v := &s.video
 	art := rec.Artwork
@@ -370,14 +418,19 @@ func (s *shell) videoSleeve(c *ui.Context, t, rec media.Track, size float32) {
 	asked := !c.Preferences().ReduceMotion || v.played[rec.ID]
 	var res *loaded[app.VideoSource]
 	var src *app.VideoSource
+	ask := s.videoAskOf(rec, larger)
 	if asked {
-		res = s.videoSource(rec)
+		res = s.videoSource(rec, ask)
 	}
 	if res != nil && res.done && res.err == nil {
 		src = &res.value
 	}
-	w, h := videoShape(videoAspect(art, src), size)
-	ui.Box(c.Key("sleeve-video")).Size(w, h).Shrink(0).Radius(k.radiusSm).Clip().Children(func() {
+	w, h := videoFit(videoAspect(art, src), boxW, boxH)
+	frame := ui.Box(c.Key("sleeve-video")).Size(w, h).Shrink(0).Radius(k.radiusSm).Clip()
+	if larger {
+		frame.AlignSelf(ui.Center)
+	}
+	frame.Children(func() {
 		s.videoCover(c, art, w, h)
 		switch {
 		case !asked:
@@ -412,37 +465,51 @@ func (s *shell) videoSleeve(c *ui.Context, t, rec media.Track, size float32) {
 		// Until its first frame, the page shows nothing over the cover.
 		web.Opacity(web.Animate("fade", target, videoFade))
 		ui.Box(c.Key("sleeve-video-over")).Absolute().Left(0).Top(0).Size(w, h).ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
+		if s.set.MusicVideoLyrics {
+			s.videoLyrics(c, t, w, h)
+		}
 		filter := ""
 		if k.fx.phosphor {
 			filter = videoFilter
 		}
 		v.want = videoWant{src: src, track: rec.ID, active: true, playing: s.st.Playing && !s.st.Buffering, pos: s.st.Position,
-			rate: s.st.Speed, filter: filter}
-		v.built = true
+			rate: s.st.Speed, filter: filter, ask: ask}
+		v.built, v.pictured = true, src
 	})
 }
 
-// videoSource returns the stream of the picture of rec for the page, once
-// the page told the codecs it plays and a frame the window's pixels: nil
-// until then. It is chosen for the largest frame, so that a window
-// resized keeps it.
-func (s *shell) videoSource(rec media.Track) *loaded[app.VideoSource] {
+// videoAskOf is what the stream of rec's picture is picked for in the
+// view larger tells: the height the user chose, or, for a picture that
+// didn't play at another, the one it stepped down to.
+func (s *shell) videoAskOf(rec media.Track, larger bool) videoAsk {
+	lines := s.set.MusicVideoQuality
+	if n := s.video.stepped[rec.ID]; n > 0 {
+		lines = n
+	}
+	return videoAsk{larger: larger, lines: lines}
+}
+
+// videoSource returns the stream of the picture of rec for the page, as
+// ask says, once the page told the codecs it plays and a frame the
+// window's pixels: nil until then. On Auto, it is chosen for the view's
+// largest frame, so that a window resized keeps it; another view, or
+// another height, fetches it again.
+func (s *shell) videoSource(rec media.Track, ask videoAsk) *loaded[app.VideoSource] {
 	v := &s.video
 	if v.view == nil || len(v.families) == 0 || s.pixelScale <= 0 {
 		return nil
 	}
-	w, h := videoShape(videoAspect(rec.Artwork, nil), videoFrame)
-	pw, ph := s.artPixels(w), s.artPixels(h)
+	pw, ph := s.videoPixels(rec, ask)
 	// A stream of the size wanted, or larger, goes on, as on a display of
 	// fewer pixels than the one it was asked for: another would stop the
 	// picture while it loads.
-	if l := v.lastSrc; l != nil && v.lastTrack == rec.ID && !l.Loop && l.Width >= pw && l.Height >= ph {
+	if l := v.lastSrc; l != nil && v.lastTrack == rec.ID && v.lastAsk == ask && !l.Loop && l.Width >= pw && l.Height >= ph {
 		return &loaded[app.VideoSource]{done: true, value: *l}
 	}
 	families := v.families
-	key := "video:" + rec.ID + ":" + strconv.Itoa(pw) + "x" + strconv.Itoa(ph)
+	key := videoKey(rec.ID, ask.lines, pw, ph)
 	l := fetch(s, key, func(ctx context.Context) (app.VideoSource, error) {
-		return s.svc.Player.Video(ctx, rec, pw, ph, families)
+		return s.svc.Player.Video(ctx, rec, app.VideoAsk{Width: pw, Height: ph, Families: families, Lines: ask.lines})
 	})
 	// The picture follows the player, as the sound does: a refresh of the
 	// page doesn't ask for its stream again, nor waits for it, nor tells
@@ -454,6 +521,53 @@ func (s *shell) videoSource(rec media.Track) *loaded[app.VideoSource] {
 		return &loaded[app.VideoSource]{done: true, value: *v.lastSrc}
 	}
 	return l
+}
+
+// videoKey is the key of the stream of the picture of the recording id,
+// of lines lines, or, at 0, for a frame of pw × ph pixels.
+func videoKey(id string, lines, pw, ph int) string {
+	if lines > 0 {
+		return "video:" + id + ":" + strconv.Itoa(lines) + "p"
+	}
+	return "video:" + id + ":" + strconv.Itoa(pw) + "x" + strconv.Itoa(ph)
+}
+
+// videoPixels is the frame, in pixels, Auto picks the stream of rec's
+// picture for, in the view ask tells: the view's largest, at the
+// window's pixels, and at least videoAtLeast a point at the zoom. With a
+// height chosen, the frame counts for nothing: 0 × 0.
+func (s *shell) videoPixels(rec media.Track, ask videoAsk) (int, int) {
+	if ask.lines > 0 {
+		return 0, 0
+	}
+	aspect := videoAspect(rec.Artwork, nil)
+	w, h := videoShape(aspect, videoFrame)
+	if ask.larger {
+		boxW, boxH := s.largerRoom()
+		w, h = videoFit(aspect, boxW, boxH)
+	}
+	scale := max(s.pixelScale, videoAtLeast*s.zoomOf())
+	return int(w * scale), int(h * scale)
+}
+
+// largerRoom is the box of the larger view's largest frame, in points:
+// the width of the now playing page's content in a window as large as its
+// display, and the height of the display above the player bar. Before
+// MyGo can tell the display, it's a large window's.
+func (s *shell) largerRoom() (float32, float32) {
+	k := &s.lk
+	v := &s.video
+	if v.displayAt != s.pixelScale {
+		if w, h, ok := videoDisplay(s); ok {
+			v.display, v.displayAt = [2]float32{w, h}, s.pixelScale
+		}
+	}
+	w, h := v.display[0], v.display[1]
+	if w <= 0 || h <= 0 {
+		w, h = 1920, 1080
+	}
+	z := s.zoomOf()
+	return max(w/z-2*k.gutter, videoFrame), max(h/z-k.player, videoFrame)
 }
 
 // videoOf is the video the stream at src is of, whatever its size:
@@ -502,11 +616,16 @@ func videoAspect(images []media.Image, src *app.VideoSource) float32 {
 // videoShape returns the frame of a picture of aspect inside a square of
 // side size: a landscape picture keeps the square's width, a portrait
 // one its height, in whole points.
-func videoShape(aspect, size float32) (w, h float32) {
-	if aspect >= 1 {
-		return size, float32(int(size/aspect + 0.5))
+func videoShape(aspect, size float32) (w, h float32) { return videoFit(aspect, size, size) }
+
+// videoFit returns the largest frame of a picture of aspect inside a box
+// of boxW × boxH, in whole points: the box's width, or, where the picture
+// would be taller than the box, its height.
+func videoFit(aspect, boxW, boxH float32) (w, h float32) {
+	if boxW/boxH > aspect {
+		return float32(int(boxH*aspect + 0.5)), boxH
 	}
-	return float32(int(size*aspect + 0.5)), size
+	return boxW, float32(int(boxW/aspect + 0.5))
 }
 
 // videoFailed keeps the cover of a recording whose picture couldn't play,
@@ -591,12 +710,38 @@ func (s *shell) videoTold(st videoStatus) {
 	if st.Failed == "" || s.clipTold(st) {
 		return
 	}
-	if src := s.st.Source; src != nil {
-		if res := s.videoSource(src.Track); res != nil && res.done && res.err == nil && res.value.Src == st.Src {
-			s.videoFailed(src.Track, st.Failed)
-		}
+	if src := s.st.Source; src != nil && src.Track.ID == v.lastTrack && v.lastSrc != nil && v.lastSrc.Src == st.Src {
+		s.videoBroke(src.Track, *v.lastSrc, st.Failed)
 	}
 }
+
+// videoBroke takes in that the picture src of rec didn't play, for why:
+// it steps down to the next lower height the video has, once, with a note
+// (#602), and keeps the cover after that, or of a picture data saver chose.
+func (s *shell) videoBroke(rec media.Track, src app.VideoSource, why string) {
+	v := &s.video
+	lower := 0
+	for _, n := range src.Heights {
+		if n < src.Lines && n > lower {
+			lower = n
+		}
+	}
+	if lower == 0 || src.Saver || v.stepped[rec.ID] > 0 {
+		s.videoFailed(rec, why)
+		return
+	}
+	if v.stepped == nil {
+		v.stepped = map[string]int{}
+	}
+	v.stepped[rec.ID] = lower
+	// The picture that broke doesn't stand in while the lower one loads.
+	v.lastSrc = nil
+	log.Printf("mixmusic: the picture of %s at %dp doesn't play: %s; it steps down to %dp", rec.ID, src.Lines, why, lower)
+	s.notes = append(s.notes, notice(locales.VideoQualityStepped(heightLabel(src.Lines), heightLabel(lower))))
+}
+
+// heightLabel names a height of the pictures of music videos, as 1080p.
+func heightLabel(lines int) string { return strconv.Itoa(lines) + "p" }
 
 // followVideo tells the page what the frame just built wants: to play the
 // picture it built, or, when it built none, to stop. Once no picture
@@ -604,7 +749,7 @@ func (s *shell) videoTold(st videoStatus) {
 func (s *shell) followVideo() {
 	v := &s.video
 	built, want := v.built, v.want
-	v.built, v.want = false, videoWant{}
+	v.built, v.want, v.pictured = false, videoWant{}, nil
 	if v.link == nil {
 		return
 	}
@@ -623,7 +768,7 @@ func (s *shell) followVideo() {
 		// was; another track's goes.
 		want = videoWant{}
 		if cur := s.st.Source; cur != nil && cur.Track.ID == v.lastTrack {
-			want = videoWant{src: v.lastSrc, track: v.lastTrack, filter: v.sent.filter}
+			want = videoWant{src: v.lastSrc, track: v.lastTrack, filter: v.sent.filter, ask: v.lastAsk}
 		}
 	}
 	now := time.Now()
@@ -635,7 +780,7 @@ func (s *shell) followVideo() {
 		src = want.src.Src
 	}
 	v.sent = videoSent{src: src, active: want.active, playing: want.playing, pos: want.pos, rate: want.rate, filter: want.filter, at: now}
-	v.lastSrc, v.lastTrack = want.src, want.track
+	v.lastSrc, v.lastTrack, v.lastAsk = want.src, want.track, want.ask
 	v.link.post(videoCmd{src: want.src, active: want.active, playing: want.playing, rate: want.rate, filter: want.filter})
 }
 
@@ -686,7 +831,7 @@ func (s *shell) closeVideo() {
 		go web.Destroy()
 	}
 	v.web, v.view, v.link, v.families = nil, nil, nil, nil
-	v.status, v.sent, v.lastSrc, v.lastTrack, v.shown = videoStatus{}, videoSent{}, nil, "", false
+	v.status, v.sent, v.lastSrc, v.lastTrack, v.lastAsk, v.shown = videoStatus{}, videoSent{}, nil, "", videoAsk{}, false
 }
 
 // videoToggle shows or hides the picture of music videos, beside the
@@ -707,5 +852,63 @@ func (s *shell) videoToggle(c *ui.Context) {
 // toggleVideos turns the picture of music videos on or off.
 func (s *shell) toggleVideos() {
 	s.set.MusicVideos = !s.set.MusicVideos
+	s.save()
+}
+
+// videoViewButtons are the picture's own, beside the video button while
+// it shows (#602): Larger view, on the now playing page alone, where
+// larger tells; the quality menu, while the video comes in more than one
+// height; and Lyrics on the video.
+func (s *shell) videoViewButtons(c *ui.Context, larger bool) {
+	if _, ok := s.videoTrack(); !ok {
+		return
+	}
+	if larger && s.iconButton(c, "now-video-larger", "widen", locales.VideoLargerView(), s.set.MusicVideoLarger, 18).Clicked() {
+		s.toggleLargerVideo()
+	}
+	s.videoQualityButton(c)
+	if s.iconButton(c, "now-video-lyrics", "captions", locales.VideoLyricsOnVideo(), s.set.MusicVideoLyrics, 18).Clicked() {
+		s.set.MusicVideoLyrics = !s.set.MusicVideoLyrics
+		s.save()
+	}
+}
+
+// toggleLargerVideo widens the picture of music videos to the now playing
+// page's width, or brings it back to the square.
+func (s *shell) toggleLargerVideo() {
+	s.set.MusicVideoLarger = !s.set.MusicVideoLarger
+	s.save()
+}
+
+// videoQualityButton opens the menu of the heights of the picture that
+// shows: Auto, which names the height it plays, and each height the video
+// comes in, in a codec the page plays. It hides while the video comes in
+// one height, or data saver plays its smallest.
+func (s *shell) videoQualityButton(c *ui.Context) {
+	src := s.video.pictured
+	if src == nil || src.Saver || len(src.Heights) < 2 {
+		return
+	}
+	chosen := s.set.MusicVideoQuality
+	label := locales.VideoQualityOf(heightLabel(src.Lines))
+	b := s.iconButton(c, "now-video-quality", "quality", label, chosen > 0, 18)
+	b.Menu(func(m *ui.Menu) {
+		if m.Item(locales.VideoQualityAutoAt(heightLabel(src.Lines))).Radio(chosen == 0).Chosen() {
+			s.setVideoQuality(0)
+		}
+		for _, n := range src.Heights {
+			if m.Item(heightLabel(n)).Radio(chosen == n).Chosen() {
+				s.setVideoQuality(n)
+			}
+		}
+	})
+}
+
+// setVideoQuality keeps the height of the pictures of music videos, lines,
+// or 0 for Auto: the picture that shows fetches its stream again, and the
+// heights pictures stepped down to are forgotten.
+func (s *shell) setVideoQuality(lines int) {
+	s.set.MusicVideoQuality = lines
+	s.video.stepped = nil
 	s.save()
 }

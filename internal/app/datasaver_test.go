@@ -73,7 +73,7 @@ func TestVideoSaverOnMetered(t *testing.T) {
 	}{{true, 256}, {false, 640}} {
 		a := videoApp(t, set)
 		a.metered.Store(c.metered)
-		src, err := (&Player{a}).Video(context.Background(), musicVideo, 630, 354, []string{"vp9"})
+		src, err := (&Player{a}).Video(context.Background(), musicVideo, VideoAsk{Width: 630, Height: 354, Families: []string{"vp9"}})
 		if err != nil || src.Width != c.width {
 			t.Errorf("metered %v: %d × %d, %v; want %d wide", c.metered, src.Width, src.Height, err, c.width)
 		}

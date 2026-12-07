@@ -39,6 +39,7 @@ func (s *shell) playerBar(c *ui.Context) {
 	} else {
 		bar.Background(k.surface).BorderWidth(1, 0, 0, 0).BorderColor(k.border)
 	}
+	s.groundUnderBar(c, bar)
 	bar.Children(func() {
 		ui.Row(c).Grow(1).Basis(0).MinWidth(infoLeast).Gap(12).Children(func() { s.nowPlayingInfo(c) })
 		ui.Column(c).Grow(midGrow).Basis(0).MinWidth(midLeast).Gap(6).AlignItems(ui.Center).Children(func() {

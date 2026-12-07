@@ -131,9 +131,15 @@ func (s *shell) groundOn(c *ui.Context, e ui.Element) {
 }
 
 // groundPaint paints the theme's ground on the window's box, or is nil
-// for a theme of none.
+// for a theme of none. The now playing page is laid on the ground of the
+// cover the settings choose, if any (nowground.go).
 func (s *shell) groundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 	k := &s.lk
+	if s.router.Path() == "/now-playing" {
+		if paint := s.nowGroundPaint(c); paint != nil {
+			return paint
+		}
+	}
 	switch {
 	case k.fx.aurora:
 		bg, tint, accent, drift := k.bg, k.fx.tint, k.accent, k.fx.drift && !c.Preferences().ReduceMotion

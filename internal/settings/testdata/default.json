@@ -57,6 +57,7 @@
   "gaplessAlbums": true,
   "automix": false,
   "automixBars": 8,
+  "automixKeys": false,
   "normalize": false,
   "loudness": true,
   "surround": false,

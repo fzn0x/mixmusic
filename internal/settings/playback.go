@@ -78,6 +78,11 @@ type Playback struct {
 	// AutomixBars is Automix's longest blend, in bars: one of
 	// AutomixBarChoices, 8 at first.
 	AutomixBars int `json:"automixBars"`
+	// AutomixKeys is Match keys, under Automix: the song ending moves its
+	// pitch by a semitone or two toward the next one's key through a blend
+	// on the beat, when their keys clash, rather than shorten the blend
+	// (#653). It is off at first.
+	AutomixKeys bool `json:"automixKeys"`
 	// Normalize runs Volume levelling, a compressor that squeezes loud and
 	// quiet moments closer together as they play.
 	Normalize bool `json:"normalize"`

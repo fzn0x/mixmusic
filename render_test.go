@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -156,6 +157,11 @@ func newTestShellWith(t testing.TB, set func(o *app.Options), svc func(a *app.Ap
 	// Nor its firewall, which only Windows' settings show: a test gives
 	// one.
 	opts.Firewall = &app.Firewall{}
+	// Nor the shows' pages, which the checks of new episodes read as
+	// Library › Podcasts shows: a test gives them.
+	opts.ReadShow = func(context.Context, string) (media.Podcast, error) {
+		return media.Podcast{}, errors.New("no shows in tests")
+	}
 	if set != nil {
 		set(&opts)
 	}

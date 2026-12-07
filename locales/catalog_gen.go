@@ -10342,6 +10342,42 @@ func (msgs Messages) DesktopSettingsMediaKeysTitle() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsMediaKeysTitle", nil)
 }
 
+// DesktopSettingsNewEpisodesAbout says "Tell of each show you follow that has a new episode."
+// in the language the app shows.
+//
+// Under New episodes (desktopSettingsNewEpisodesTitle), in Settings ›
+// Desktop.
+func DesktopSettingsNewEpisodesAbout() string {
+	return In(i18n.Locale()).DesktopSettingsNewEpisodesAbout()
+}
+
+// DesktopSettingsNewEpisodesAbout says "Tell of each show you follow that has a new episode."
+// in the language of msgs.
+//
+// Under New episodes (desktopSettingsNewEpisodesTitle), in Settings ›
+// Desktop.
+func (msgs Messages) DesktopSettingsNewEpisodesAbout() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsNewEpisodesAbout", nil)
+}
+
+// DesktopSettingsNewEpisodesTitle says "New episodes"
+// in the language the app shows.
+//
+// Title of a switch of Settings › Desktop, below Notifications: a
+// notification for each show the user follows that has a new episode.
+func DesktopSettingsNewEpisodesTitle() string {
+	return In(i18n.Locale()).DesktopSettingsNewEpisodesTitle()
+}
+
+// DesktopSettingsNewEpisodesTitle says "New episodes"
+// in the language of msgs.
+//
+// Title of a switch of Settings › Desktop, below Notifications: a
+// notification for each show the user follows that has a new episode.
+func (msgs Messages) DesktopSettingsNewEpisodesTitle() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsNewEpisodesTitle", nil)
+}
+
 // DesktopSettingsNoBackgroundPortal says "this desktop has no Background portal, which a Flatpak app needs to start at login: add MixMusic to the apps your des…"
 // in the language the app shows.
 //
@@ -35880,6 +35916,62 @@ func PodcastsMoreFor(title string) string { return In(i18n.Locale()).PodcastsMor
 // in the language of msgs.
 func (msgs Messages) PodcastsMoreFor(title string) string {
 	return Catalog.Format(msgs.locale, "podcastsMoreFor", map[string]any{"title": title})
+}
+
+// PodcastsNewCount says "{count, plural, one {# new episode} other {# new episodes}}"
+// in the language the app shows.
+//
+// What screen readers hear, and the tip, of the number on the cover of a
+// show's tile in Library › Podcasts: how many new episodes of the show
+// the user hasn't heard.
+func PodcastsNewCount(count int) string { return In(i18n.Locale()).PodcastsNewCount(count) }
+
+// PodcastsNewCount says "{count, plural, one {# new episode} other {# new episodes}}"
+// in the language of msgs.
+//
+// What screen readers hear, and the tip, of the number on the cover of a
+// show's tile in Library › Podcasts: how many new episodes of the show
+// the user hasn't heard.
+func (msgs Messages) PodcastsNewCount(count int) string {
+	return Catalog.Format(msgs.locale, "podcastsNewCount", map[string]any{"count": count})
+}
+
+// PodcastsNewEpisodes says "New episodes"
+// in the language the app shows.
+//
+// Title of a section of Library › Podcasts: the episodes that came out
+// lately of the shows the user follows, or saved on YouTube Music or
+// Spotify, which they haven't heard. Also the title of a card there that
+// opens YouTube Music's own list of new episodes.
+func PodcastsNewEpisodes() string { return In(i18n.Locale()).PodcastsNewEpisodes() }
+
+// PodcastsNewEpisodes says "New episodes"
+// in the language of msgs.
+//
+// Title of a section of Library › Podcasts: the episodes that came out
+// lately of the shows the user follows, or saved on YouTube Music or
+// Spotify, which they haven't heard. Also the title of a card there that
+// opens YouTube Music's own list of new episodes.
+func (msgs Messages) PodcastsNewEpisodes() string {
+	return Catalog.Format(msgs.locale, "podcastsNewEpisodes", nil)
+}
+
+// PodcastsNewEpisodesOf says "{count, plural, one {# new episode} other {# new episodes}} of {show}"
+// in the language the app shows.
+//
+// Title of a desktop notification of a show the user follows that has new
+// episodes; its text is the title of the newest. {show} is the show's name.
+func PodcastsNewEpisodesOf(count int, show string) string {
+	return In(i18n.Locale()).PodcastsNewEpisodesOf(count, show)
+}
+
+// PodcastsNewEpisodesOf says "{count, plural, one {# new episode} other {# new episodes}} of {show}"
+// in the language of msgs.
+//
+// Title of a desktop notification of a show the user follows that has new
+// episodes; its text is the title of the newest. {show} is the show's name.
+func (msgs Messages) PodcastsNewEpisodesOf(count int, show string) string {
+	return Catalog.Format(msgs.locale, "podcastsNewEpisodesOf", map[string]any{"count": count, "show": show})
 }
 
 // PodcastsNoEpisodes says "No episodes yet."

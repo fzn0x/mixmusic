@@ -3256,6 +3256,14 @@
   "desktopSettingsLogin": "Start at login",
   "desktopSettingsMediaKeysAbout": "The keyboard's play, next and previous keys control MixMusic. Keys of your own that work everywhere are in Settings › Shortcuts.",
   "desktopSettingsMediaKeysTitle": "Media keys",
+  "desktopSettingsNewEpisodesAbout": "Tell of each show you follow that has a new episode.",
+  "@desktopSettingsNewEpisodesAbout": {
+    "description": "Under New episodes (desktopSettingsNewEpisodesTitle), in Settings › Desktop."
+  },
+  "desktopSettingsNewEpisodesTitle": "New episodes",
+  "@desktopSettingsNewEpisodesTitle": {
+    "description": "Title of a switch of Settings › Desktop, below Notifications: a notification for each show the user follows that has a new episode."
+  },
   "desktopSettingsNoBackgroundPortal": "this desktop has no Background portal, which a Flatpak app needs to start at login: add MixMusic to the apps your desktop starts at login instead",
   "@desktopSettingsNoBackgroundPortal": {
     "description": "Why Start at login (desktopSettingsLogin) didn't turn on, as a toast, for MixMusic installed from Flathub. The Background portal is a part of Linux desktops."
@@ -11395,6 +11403,31 @@
   "@podcastsMoreFor": {
     "placeholders": {
       "title": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastsNewCount": "{count, plural, one {# new episode} other {# new episodes}}",
+  "@podcastsNewCount": {
+    "description": "What screen readers hear, and the tip, of the number on the cover of a show's tile in Library › Podcasts: how many new episodes of the show the user hasn't heard.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastsNewEpisodes": "New episodes",
+  "@podcastsNewEpisodes": {
+    "description": "Title of a section of Library › Podcasts: the episodes that came out lately of the shows the user follows, or saved on YouTube Music or Spotify, which they haven't heard. Also the title of a card there that opens YouTube Music's own list of new episodes."
+  },
+  "podcastsNewEpisodesOf": "{count, plural, one {# new episode} other {# new episodes}} of {show}",
+  "@podcastsNewEpisodesOf": {
+    "description": "Title of a desktop notification of a show the user follows that has new episodes; its text is the title of the newest. {show} is the show's name.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "show": {
         "type": "String"
       }
     }

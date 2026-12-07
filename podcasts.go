@@ -39,6 +39,12 @@ type podcastPages struct {
 	// views are how the shows' pages list their episodes, by the pages'
 	// keys (podcastview.go).
 	views map[string]*episodeView
+	// news are the new episodes not played, as of their version newAt and
+	// the positions' newPlaces; newRead tells that they were read
+	// (newepisodes.go).
+	news             []media.Track
+	newAt, newPlaces uint64
+	newRead          bool
 }
 
 // episodePages are the episodes a podcast's page lists: its first page, of
@@ -513,13 +519,15 @@ func (s *shell) episodeItems(m *ui.Menu, t media.Track) {
 }
 
 // podcastTile is a podcast's tile: it opens its page, and its play circle
-// plays its newest episode, or the one the user left partway.
+// plays its newest episode, or the one the user left partway. Its cover
+// shows how many new episodes of it the user hasn't played (#647).
 func (s *shell) podcastTile(c *ui.Context, key string, p media.Podcast) {
 	sub := names(p.Authors)
 	if sub == "" {
 		sub = locales.PodcastsPodcast()
 	}
-	open, play := s.artTile(c, key, p.Artwork, p.Title, sub, p.Source, false, false, true, func(m *ui.Menu) {
+	x := tileExtras{badge: s.newCountOf(p.ID)}
+	open, play := s.artTileOf(c, key, p.Artwork, p.Title, sub, p.Source, false, false, true, "play", locales.TilesPlay(p.Title), func(m *ui.Menu) {
 		if m.Item(locales.PodcastsOpen()).Chosen() {
 			s.navigate(podcastPath(p.ID))
 		}
@@ -527,7 +535,7 @@ func (s *shell) podcastTile(c *ui.Context, key string, p media.Podcast) {
 			s.playPodcast(p.ID)
 		}
 		s.copyLinkItem(m, p.URL)
-	})
+	}, x)
 	switch {
 	case play:
 		s.playPodcast(p.ID)
@@ -626,6 +634,8 @@ func (s *shell) podcastCount(q string) int {
 // they signed in to.
 func (s *shell) podcastLibrary(c *ui.Context) {
 	k := &s.lk
+	accounts := s.accounts()
+	s.newEpisodesSection(c)
 	if listening := s.listening(); len(listening) > 0 {
 		s.sectionTitle(c, locales.PodcastsKeepListening())
 		ui.Column(c).Margin(0, 0, 48).Children(func() {
@@ -647,7 +657,6 @@ func (s *shell) podcastLibrary(c *ui.Context) {
 			})
 		})
 	}
-	accounts := s.accounts()
 	if accounts.Spotify.SignedIn {
 		s.savedPodcasts(c, "spotify", locales.PodcastsSavedOn(sourceName(media.SourceSpotify)), s.savedOn(media.SourceSpotify))
 	}

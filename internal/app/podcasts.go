@@ -131,6 +131,10 @@ func (c *Collection) SetPodcastFollowed(ctx context.Context, p media.Podcast, on
 	if err := c.a.library.SetFollowed(p, on); err != nil {
 		return err
 	}
+	if !on {
+		// Its new episodes go with it (newepisodes.go).
+		c.a.newEpisodes.forget(c.a, p.ID)
+	}
 	_, native, _ := media.ParseID(p.ID)
 	var err error
 	switch {

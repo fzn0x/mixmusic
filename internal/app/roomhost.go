@@ -52,10 +52,12 @@ type HostedRoom struct {
 }
 
 // RoomMember is a guest of a room: its key, as Remove and Block name it,
-// its name in rooms, and whether it is connected now.
+// its name in rooms, whether it is connected now, and whether the host
+// muted it in the chat (roomchat.go).
 type RoomMember struct {
 	Key, Name string
 	Here      bool
+	Muted     bool
 }
 
 func membersOf(ms []room.Member) []RoomMember {
@@ -180,7 +182,7 @@ func (rs *Rooms) Hosted() (HostedRoom, bool) {
 	h.codeMu.Unlock()
 	// With the addresses that reach it from outside (roomreach.go).
 	link = rs.a.reachLink(link)
-	return HostedRoom{Code: code, Link: link, Guests: membersOf(h.server.Members()), Blocked: membersOf(h.server.Blocked()),
+	return HostedRoom{Code: code, Link: link, Guests: markMuted(h, membersOf(h.server.Members())), Blocked: membersOf(h.server.Blocked()),
 		Activity: shownActivity(h.server.Activity()), Waiting: h.server.Waiting()}, true
 }
 

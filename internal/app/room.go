@@ -87,6 +87,8 @@ type roomState struct {
 	following atomic.Bool
 	// fade is the crossfade that waits for the guests (roomfade.go).
 	fade heldFade
+	// reactions are those of the chat that rise now (roomchat.go).
+	reactions roomReactions
 }
 
 // Rooms is Listen with friends, for the windows.

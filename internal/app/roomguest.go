@@ -79,6 +79,8 @@ type guestRoom struct {
 	// declined counts the host's asks the user declined, or left
 	// unanswered: past maxDeclines, it asks no more (roommove.go).
 	declined int
+	// chat is what it keeps of the room's chat (roomchat.go).
+	chat guestChat
 }
 
 // GuestView is the room this computer is a guest of, for its page: the
@@ -379,6 +381,7 @@ func (a *App) entered(g *guestRoom, s *room.Session, own bool) {
 	f.follow(s)
 	a.watchRoomAsks(s, g.name)
 	a.watchMove(g, s)
+	a.watchChat(g, s)
 	go func() {
 		<-s.Done()
 		a.dropped(g, s)

@@ -233,6 +233,11 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 		row.Translate(slid, 0)
 	}
 	hovered := hovers(c, row)
+	var (
+		titleTrunc bool
+		subTrunc   bool
+		subLine    string
+	)
 	row.Children(func() {
 		if slid != 0 {
 			s.swipeStrip(c, rowKey, slid, s.queueSwipeActs(it, current))
@@ -257,7 +262,7 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 			}
 		})
 		s.queueWords(c, i, it, current, func() {
-			s.queueTitle(c, "q-"+it.UID, t, skipped && it.Skip == player.SkipExplicit, ink, sub, hovered)
+			titleTrunc = s.queueTitle(c, "q-"+it.UID, t, skipped && it.Skip == player.SkipExplicit, ink, sub, hovered)
 			ui.Row(c).Gap(6).MinWidth(0).Children(func() {
 				s.sourceMark(c, t.Source, current)
 				s.downloadMark(c, "q-dl-"+it.UID, t, current)
@@ -282,7 +287,8 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 				case skipped:
 					line = locales.PanelSkipped(line)
 				}
-				s.hoverScrollText(c, "q-"+it.UID+"-sub", line, k.smallSize(), 0, sub, hovered)
+				subLine = line
+				subTrunc = s.hoverScrollText(c, "q-"+it.UID+"-sub", line, k.smallSize(), 0, sub, hovered)
 			})
 		}, func() {
 			if t.DurationMs > 0 {
@@ -301,6 +307,7 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 			s.rowMenu(c, s.iconButton(c, "q-more-"+it.UID, "more", locales.TracksMoreFor(t.Title), false, 18), "q-more-"+it.UID, menu)
 		}
 	})
+	s.truncatedTooltip(c, "q-"+it.UID, row, t.Title, subLine, hovered && (titleTrunc || subTrunc))
 }
 
 // queueWords is an entry's words, its title and artists as lines fills

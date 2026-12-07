@@ -36,6 +36,7 @@
     "miniPlayer": false
   },
   "lighterOnBattery": false,
+  "longTitles": "tooltip",
   "panel": "lyrics",
   "lyricsPlain": true,
   "lyricsSources": [

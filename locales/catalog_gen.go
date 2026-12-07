@@ -3948,6 +3948,58 @@ func (msgs Messages) AppearanceLayoutTitle() string {
 	return Catalog.Format(msgs.locale, "appearanceLayoutTitle", nil)
 }
 
+// AppearanceLongTitles says "Long titles on hover"
+// in the language the app shows.
+func AppearanceLongTitles() string { return In(i18n.Locale()).AppearanceLongTitles() }
+
+// AppearanceLongTitles says "Long titles on hover"
+// in the language of msgs.
+func (msgs Messages) AppearanceLongTitles() string {
+	return Catalog.Format(msgs.locale, "appearanceLongTitles", nil)
+}
+
+// AppearanceLongTitlesDescription says "How truncated song and artist names reveal their full text when you point at them in the queue and compact lists."
+// in the language the app shows.
+func AppearanceLongTitlesDescription() string {
+	return In(i18n.Locale()).AppearanceLongTitlesDescription()
+}
+
+// AppearanceLongTitlesDescription says "How truncated song and artist names reveal their full text when you point at them in the queue and compact lists."
+// in the language of msgs.
+func (msgs Messages) AppearanceLongTitlesDescription() string {
+	return Catalog.Format(msgs.locale, "appearanceLongTitlesDescription", nil)
+}
+
+// AppearanceLongTitlesOff says "off"
+// in the language the app shows.
+func AppearanceLongTitlesOff() string { return In(i18n.Locale()).AppearanceLongTitlesOff() }
+
+// AppearanceLongTitlesOff says "off"
+// in the language of msgs.
+func (msgs Messages) AppearanceLongTitlesOff() string {
+	return Catalog.Format(msgs.locale, "appearanceLongTitlesOff", nil)
+}
+
+// AppearanceLongTitlesScroll says "scroll"
+// in the language the app shows.
+func AppearanceLongTitlesScroll() string { return In(i18n.Locale()).AppearanceLongTitlesScroll() }
+
+// AppearanceLongTitlesScroll says "scroll"
+// in the language of msgs.
+func (msgs Messages) AppearanceLongTitlesScroll() string {
+	return Catalog.Format(msgs.locale, "appearanceLongTitlesScroll", nil)
+}
+
+// AppearanceLongTitlesTooltip says "tooltip"
+// in the language the app shows.
+func AppearanceLongTitlesTooltip() string { return In(i18n.Locale()).AppearanceLongTitlesTooltip() }
+
+// AppearanceLongTitlesTooltip says "tooltip"
+// in the language of msgs.
+func (msgs Messages) AppearanceLongTitlesTooltip() string {
+	return Catalog.Format(msgs.locale, "appearanceLongTitlesTooltip", nil)
+}
+
 // AppearanceOpenThemesFolder says "open themes folder"
 // in the language the app shows.
 func AppearanceOpenThemesFolder() string { return In(i18n.Locale()).AppearanceOpenThemesFolder() }

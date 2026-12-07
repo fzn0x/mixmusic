@@ -32,6 +32,7 @@
     "miniPlayer": true
   },
   "lighterOnBattery": true,
+  "longTitles": "scroll",
   "panel": "queue",
   "lyricsPlain": false,
   "lyricsSources": [],

@@ -143,6 +143,28 @@
   changes, and tells the windows when the device goes away and comes
   back. The player bar's device button and `outputChoices` and
   `outputMenu` in the root package's `outputdevice.go` show the choice.
+  Exclusive mode (#658): a stream whose `Options` ask for `Exclusive`
+  opens the device in WASAPI's exclusive mode (`exclusive_windows.go`),
+  event driven, in the first of `formatsFor` its `Bits` the device
+  takes, packs the floats it renders into the device's samples, dithering
+  only those cut to 16 bits (`exclusive.go`, tested on every system),
+  plays at the device's own volume, `IAudioEndpointVolume`, where its
+  hardware has one (`SetDeviceVolume`; on Windows on Arm, whose floats
+  Go's syscalls don't pass, a step at a time), and tells `Mode` how it
+  plays, or why it plays shared. The engine's side is `exact.go`:
+  `NewEngineOf` starts outputs with `OutputOptions`, which carry the bits
+  of the track and the volume's gain and hear back what the output plays
+  (`Played`); `SetExact` sets the stages that change the samples aside,
+  opens the output for each track's bits, and keeps the engine's volume
+  at full scale while the device plays it. `settings.SetAside` turns off
+  what the player does to the samples (the crossfade, the speeds, the
+  sound mood), `internal/app/exclusive.go` opens the outputs so and keeps
+  how the last one played, for its device and format, and the root
+  package's `settings_exclusive.go` and `exclusive.go` show the switch,
+  the parts it sets aside, faded, and Track info's Output device row.
+  `MIXMUSIC_AUDIO=1 go test ./internal/audio/output -run TestExclusive`
+  takes a device that isn't the default one to itself, if there is one,
+  so as not to silence what the user hears.
   `MIXMUSIC_AUDIO=1 go test ./internal/audio/output -run TestStream`
   plays on the default device by its ID, and on one that isn't there;
   on Linux it moves a stream between a null sink that `pactl` adds and

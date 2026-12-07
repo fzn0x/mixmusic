@@ -69,7 +69,7 @@ Every change to `theme.json` shows after a reload.
 | `version` | a semantic version, as `1.2.0`; raise it with every change you publish |
 | `scheme` | `dark` or `light`: the controls MixMusic draws, such as switches and sliders, follow it |
 | `colors` | every color below, as `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `rgba()`, `hsl()`, `oklch()` or `transparent` |
-| `fonts` | font-family lists, of which MixMusic uses the first the computer has: `body` for text, `display` for titles and the large lowercase words (the body's when left out) |
+| `fonts` | font-family lists, of which MixMusic uses the first the computer has: `body` for text, `display` for titles and the large lowercase words (the body's when left out). [Typeface](look-and-feel.md#typeface), in Settings, replaces either with a face the user chooses |
 | `radius` | the corner radius of tiles and cards in the Tiles layout, as `12px`; smaller things round by 60% of it |
 | `preview` | an image of the theme, for the marketplace |
 | `files` | every file of the theme: the registry installs exactly these |

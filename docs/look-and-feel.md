@@ -156,6 +156,64 @@ nothing to reload. In Settings › Appearance › Colour and type, set
 setup for pywal and matugen, the files MixMusic reads, and how each colour
 maps.
 
+## The now playing ground
+
+**Now playing ground**, in Settings › Appearance › Colour and type, lays the
+now playing page on the cover of what plays, in any theme, a community
+theme's too:
+
+- **The theme's**, the default: the theme's own ground, with its effects.
+- **Cover colour**: the cover's colour, solid, under a soft gradient that
+  darkens toward the foot.
+- **Cover gradient**: from the cover's colour at the top to the theme's
+  ground at the foot.
+- **Blurred cover**: the cover, blurred to a wash of its colours.
+- **Blurred cover with a gradient**: the blurred cover, fading to the
+  theme's ground at the foot.
+- **Cover lights**: soft lights of the cover's colour, and of the accent,
+  over the theme's ground, as Glasshouse's.
+- **Drifting cover lights**: the same lights drifting slowly across the
+  window and back, as Aurora's. They hold still while the system asks for
+  less motion.
+
+**Under the player bar too**, under it and off at first, lays the same
+ground under the player bar, on every page.
+
+The cover's colour is the one [Follow the artwork](#the-accent-and-the-artwork)
+reads, whether or not the accent follows it, toned to the theme's ground,
+dark or light. The text and the muted text keep a contrast of 4.5:1 or more
+on every ground: a colour too light for a dark theme is darkened toward its
+ground as far as it takes, and a blurred cover is so, pixel by pixel, which
+leaves its dark parts as they are. A new cover's colour fades in over about
+half a second, as the themes' effects do, at once while the system asks for
+less motion. Each ground is a colour, a gradient or a small picture drawn
+once and stretched over the window, so it costs the window no more than
+Aurora's lights.
+
+## Typeface
+
+**Typeface**, in Settings › Appearance › Colour and type, sets the text,
+and the titles apart, in a face of your own choosing, in place of the
+theme's. Each of its two menus, **Text** and **Titles**, offers:
+
+- **The theme's**, the default.
+- The faces MixMusic comes with: Selawik, Quicksand, Roboto Flex and
+  Archivo SemiCondensed.
+- Every family this computer has.
+- **Font file…**, which asks for a `.ttf` or `.otf` file, or a collection
+  of them, copies it into the `fonts` folder of
+  [the data folder](data-and-privacy.md#the-data-folder), and sets the text,
+  or the titles, in its family. The files there load as MixMusic starts, so
+  the face stays when you move the original. Add each weight's file of a
+  family, as its Bold, for the titles to take their weight from it.
+
+Only the family changes: each layout keeps the weights of its titles, light
+in Tiles, bold in Crate. Letters a face lacks, as Chinese, Japanese or Arabic
+ones, come from your system's font, as they do with MixMusic's own faces. A
+face this computer doesn't have, as one chosen on another computer, leaves
+the theme's in its place. The [lyrics' own look](lyrics.md#how-lyrics-look) and the
+full-screen lyrics' styles keep their faces.
+
 ## Density, text size and zoom
 
 The other rows of Settings › Appearance › Colour and type:
@@ -195,7 +253,9 @@ the system asks for less motion (Reduce motion in macOS's accessibility
 settings, Animation effects turned off in Windows' accessibility settings,
 or animations turned off on a Linux desktop), MixMusic moves less:
 
-- Aurora's lights, Anime's speed lines and Mochi's sparkles hold still.
+- Aurora's lights, Anime's speed lines and Mochi's sparkles hold still,
+  and so do the [now playing ground](#the-now-playing-ground)'s drifting
+  cover lights.
 - The visualizer over the cover on the now playing page isn't drawn, and
   the cover shows whole.
 - The card of what plays, at the sidebar's foot, doesn't turn over to show

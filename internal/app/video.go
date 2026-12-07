@@ -45,6 +45,26 @@ type VideoSource struct {
 	// Song is set on the clip of a song, which a plugin gives (#635), in
 	// place of its album's.
 	Song bool `json:"-"`
+	// Lines is the height YouTube names the stream by, as 1080 for 1080p,
+	// and Heights those the video comes in, in the codecs the page plays,
+	// from the largest down, for the quality menu (#602). Saver is set
+	// while data saver chose the smallest, whatever was asked.
+	Lines   int   `json:"-"`
+	Heights []int `json:"-"`
+	Saver   bool  `json:"-"`
+}
+
+// VideoAsk is what Video finds the picture of a music video for.
+type VideoAsk struct {
+	// Width and Height are the frame's, in pixels, for which Auto picks
+	// the stream.
+	Width, Height int
+	// Families are the codecs the page plays, in the order it prefers
+	// them.
+	Families []string
+	// Lines is the height the user chose, as 1080 for 1080p, or 0 for
+	// Auto.
+	Lines int
 }
 
 // errNotMusicVideo is returned for the picture of a track that is no music
@@ -52,10 +72,10 @@ type VideoSource struct {
 var errNotMusicVideo = errors.New("only music videos show their picture")
 
 // Video finds the stream of the picture of a music video, the recording
-// PrepareStream returned, to show in a frame of w × h pixels, in the first
-// of families, the codecs the page plays in the order it prefers them,
-// that YouTube serves it in. With data saver, the stream is the smallest.
-func (p *Player) Video(ctx context.Context, t media.Track, w, h int, families []string) (VideoSource, error) {
+// PrepareStream returned, as ask says: of the height asked for, or, on
+// Auto, for the frame, in the first of the codecs the page plays that
+// YouTube serves it in. With data saver, the stream is the smallest.
+func (p *Player) Video(ctx context.Context, t media.Track, ask VideoAsk) (VideoSource, error) {
 	source, videoID, err := media.ParseID(t.ID)
 	switch {
 	case err != nil:
@@ -66,8 +86,13 @@ func (p *Player) Video(ctx context.Context, t media.Track, w, h int, families []
 		return VideoSource{}, player.ErrOffline
 	}
 	saver := p.a.streamQuality(p.a.settings.Get()) == settings.QualitySaver
+	var heights []int
 	pic, err := p.a.proxy.Picture(ctx, videoID, func(vs []stream.Video) (stream.Video, bool) {
-		return stream.PickVideo(vs, families, w, h, saver)
+		heights = stream.VideoHeights(vs, ask.Families)
+		if ask.Lines > 0 && !saver {
+			return stream.PickVideoLines(vs, ask.Families, ask.Lines)
+		}
+		return stream.PickVideo(vs, ask.Families, ask.Width, ask.Height, saver)
 	})
 	if err != nil {
 		return VideoSource{}, err
@@ -80,6 +105,9 @@ func (p *Player) Video(ctx context.Context, t media.Track, w, h int, families []
 		Duration: pic.Duration.Seconds(),
 		Init:     pic.Index.Init,
 		Segments: make([][4]float64, len(pic.Index.Segments)),
+		Lines:    pic.Lines(),
+		Heights:  heights,
+		Saver:    saver,
 	}
 	for i, s := range pic.Index.Segments {
 		src.Segments[i] = [4]float64{s.Time.Seconds(), s.Duration.Seconds(), float64(s.Start), float64(s.End)}

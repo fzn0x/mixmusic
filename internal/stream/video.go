@@ -2,6 +2,7 @@ package stream
 
 import (
 	"cmp"
+	"math"
 	"net/http"
 	"slices"
 	"strconv"
@@ -110,11 +111,39 @@ func directVideos(formats []playerFormat, length time.Duration) []Video {
 	return out
 }
 
-// maxVideoLines bounds the shorter side of the streams PickVideo takes:
-// 480 lines are more than the now playing page's frame shows at the scale
-// of most displays, and a stream of more costs several times the data and
-// the decoding for nothing to see.
-const maxVideoLines = 480
+// maxVideoLines bounds the streams PickVideo takes, by Lines: 1080 lines
+// fill the larger view of the now playing page on most displays (#602),
+// and a stream of more costs several times the data and the decoding for
+// little more to see. A height the user chooses goes past it.
+const maxVideoLines = 1080
+
+// videoClasses are the heights YouTube names its pictures by, as 1080p.
+var videoClasses = []int{144, 240, 360, 480, 720, 1080, 1440, 2160, 4320}
+
+// The heights VideoHeights offers, from the smallest to the largest.
+const (
+	minVideoHeight = 144
+	maxVideoHeight = 2160
+)
+
+// Lines is the height YouTube names the stream by, as 1080 for 1080p: the
+// height of the 16:9 frame the picture fits, landscape or portrait, at the
+// nearest of videoClasses. A picture of 1920 × 800 is 1080p, as one of
+// 1080 × 1920 is.
+func (v Video) Lines() int {
+	short, long := min(v.Width, v.Height), max(v.Width, v.Height)
+	if short <= 0 {
+		return 0
+	}
+	n := float64(max(short, (long*9+15)/16))
+	near := videoClasses[0]
+	for _, c := range videoClasses {
+		if math.Abs(math.Log(float64(c)/n)) < math.Abs(math.Log(float64(near)/n)) {
+			near = c
+		}
+	}
+	return near
+}
 
 // PickVideo picks the stream of a video to show in a frame of w × h
 // pixels: of the first of families, the codecs the page plays in the order
@@ -124,18 +153,10 @@ const maxVideoLines = 480
 // frames a second, which the page decodes more easily, else the smaller.
 func PickVideo(vs []Video, families []string, w, h int, saver bool) (Video, bool) {
 	for _, family := range families {
-		var of []Video
-		for _, v := range vs {
-			if v.Family == family && v.Width > 0 && v.Height > 0 && min(v.Width, v.Height) <= maxVideoLines {
-				of = append(of, v)
-			}
-		}
+		of := videosOf(vs, family, func(v Video) bool { return v.Lines() <= maxVideoLines })
 		if len(of) == 0 {
 			continue
 		}
-		slices.SortStableFunc(of, func(a, b Video) int {
-			return cmp.Or(cmp.Compare(a.Width*a.Height, b.Width*b.Height), compareBool(a.FPS > 30, b.FPS > 30), cmp.Compare(a.Bitrate, b.Bitrate))
-		})
 		if saver {
 			return of[0], true
 		}
@@ -152,6 +173,68 @@ func PickVideo(vs []Video, families []string, w, h int, saver bool) (Video, bool
 		}
 	}
 	return Video{}, false
+}
+
+// PickVideoLines picks the stream of a video of lines lines, as 1080 for
+// 1080p, the height the user chose (#602): of the first of families that
+// the video has it in, or, for a video without it, the nearest lower
+// height it has, else its smallest. Of two of a height, it takes the one
+// of at most 30 frames a second, else the smaller.
+func PickVideoLines(vs []Video, families []string, lines int) (Video, bool) {
+	best, least := 0, 0
+	for _, v := range vs {
+		n := v.Lines()
+		if n == 0 || v.Height <= 0 || !slices.Contains(families, v.Family) {
+			continue
+		}
+		if n <= lines {
+			best = max(best, n)
+		}
+		if least == 0 || n < least {
+			least = n
+		}
+	}
+	if best == 0 {
+		best = least
+	}
+	for _, family := range families {
+		if of := videosOf(vs, family, func(v Video) bool { return v.Lines() == best }); len(of) > 0 {
+			return of[0], true
+		}
+	}
+	return Video{}, false
+}
+
+// VideoHeights returns the heights a video's picture comes in, as 1080
+// for 1080p, in the codecs of families, from the largest down: those from
+// 144p to 2160p, which the quality menu offers (#602).
+func VideoHeights(vs []Video, families []string) []int {
+	var out []int
+	for _, v := range vs {
+		n := v.Lines()
+		if n >= minVideoHeight && n <= maxVideoHeight && v.Height > 0 && slices.Contains(families, v.Family) && !slices.Contains(out, n) {
+			out = append(out, n)
+		}
+	}
+	slices.Sort(out)
+	slices.Reverse(out)
+	return out
+}
+
+// videosOf returns the streams of vs of family that keep holds for, the
+// smallest first; of two of a size, the one of at most 30 frames a second
+// first, then the one of fewer bits.
+func videosOf(vs []Video, family string, keep func(Video) bool) []Video {
+	var of []Video
+	for _, v := range vs {
+		if v.Family == family && v.Width > 0 && v.Height > 0 && keep(v) {
+			of = append(of, v)
+		}
+	}
+	slices.SortStableFunc(of, func(a, b Video) int {
+		return cmp.Or(cmp.Compare(a.Width*a.Height, b.Width*b.Height), compareBool(a.FPS > 30, b.FPS > 30), cmp.Compare(a.Bitrate, b.Bitrate))
+	})
+	return of
 }
 
 // compareBool orders false before true.

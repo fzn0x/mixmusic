@@ -766,6 +766,50 @@
   "appearanceFollowComputerDescription": "Show one theme while the computer is in light mode and another in dark mode. The theme you pick below is the one for the mode it is in now.",
   "appearanceFollowComputerOneModeDescription": "Show one theme in light mode and another in dark mode. Your colour file's colours are light or dark, so the theme of their mode shows.",
   "appearanceGetMoreThemes": "get more themes",
+  "appearanceGround": "Now playing ground",
+  "@appearanceGround": {
+    "description": "A row of Settings › Appearance › Colour and type that chooses what the now playing page is laid on: the theme's ground, or one made of the cover of what plays."
+  },
+  "appearanceGroundBlur": "Blurred cover",
+  "@appearanceGroundBlur": {
+    "description": "A choice of Now playing ground: the cover of what plays, blurred to a wash of its colours."
+  },
+  "appearanceGroundBlurGradient": "Blurred cover with a gradient",
+  "@appearanceGroundBlurGradient": {
+    "description": "A choice of Now playing ground: the cover of what plays, blurred, fading to the theme's ground at the foot."
+  },
+  "appearanceGroundColor": "Cover colour",
+  "@appearanceGroundColor": {
+    "description": "A choice of Now playing ground: the colour of the cover of what plays, solid, under a soft gradient."
+  },
+  "appearanceGroundDescription": "What the now playing page is laid on. The text keeps reading clearly over any cover.",
+  "@appearanceGroundDescription": {
+    "description": "Under Now playing ground in Settings › Appearance › Colour and type."
+  },
+  "appearanceGroundDrifting": "Drifting cover lights",
+  "@appearanceGroundDrifting": {
+    "description": "A choice of Now playing ground: the cover's lights, drifting slowly; they hold still while the computer asks for less motion."
+  },
+  "appearanceGroundGradient": "Cover gradient",
+  "@appearanceGroundGradient": {
+    "description": "A choice of Now playing ground: a gradient from the colour of the cover of what plays to the theme's ground."
+  },
+  "appearanceGroundLights": "Cover lights",
+  "@appearanceGroundLights": {
+    "description": "A choice of Now playing ground: soft lights of the colour of the cover of what plays over the theme's ground."
+  },
+  "appearanceGroundTheme": "The theme's",
+  "@appearanceGroundTheme": {
+    "description": "The choice of Now playing ground that keeps the theme's own ground."
+  },
+  "appearanceGroundUnderBar": "Under the player bar too",
+  "@appearanceGroundUnderBar": {
+    "description": "A switch under Now playing ground in Settings › Appearance › Colour and type."
+  },
+  "appearanceGroundUnderBarDescription": "Lays the same ground under the player bar, on every page.",
+  "@appearanceGroundUnderBarDescription": {
+    "description": "Under the switch Under the player bar too, in Settings › Appearance › Colour and type."
+  },
   "appearanceIconsOnlySidebar": "Icons only in the sidebar",
   "appearanceIconsOnlySidebarDescription": "The sidebar shows its pages as icons. It does in narrow windows too, until you unfold it there.",
   "appearanceInDarkMode": "In dark mode",
@@ -812,6 +856,51 @@
     }
   },
   "appearanceThemeTitle": "Theme",
+  "appearanceTypeface": "Typeface",
+  "@appearanceTypeface": {
+    "description": "A row of Settings › Appearance › Colour and type that chooses the faces of the interface's text and of its titles."
+  },
+  "appearanceTypefaceDescription": "The face of the text, and that of the titles: the theme's, one MixMusic comes with, one this computer has, or a .ttf or .otf file of yours. Letters a face lacks come from the system's font.",
+  "@appearanceTypefaceDescription": {
+    "description": "Under Typeface in Settings › Appearance › Colour and type."
+  },
+  "appearanceTypefaceFile": "Font file…",
+  "@appearanceTypefaceFile": {
+    "description": "The last choice of each menu of Typeface, in Settings › Appearance: it asks for a .ttf or .otf file, copies it into MixMusic's data folder, and sets the text, or the titles, in its face."
+  },
+  "appearanceTypefaceFileFailed": "Couldn't add the font file: {error}",
+  "@appearanceTypefaceFileFailed": {
+    "description": "A toast, when a font file chosen for Typeface, in Settings › Appearance, couldn't be added. {error} is why, as appearanceTypefaceNotFont.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appearanceTypefaceFileFilter": "Fonts",
+  "@appearanceTypefaceFileFilter": {
+    "description": "The name of the type of file the font file dialog shows: TrueType and OpenType fonts."
+  },
+  "appearanceTypefaceFileTitle": "Choose a font file",
+  "@appearanceTypefaceFileTitle": {
+    "description": "The title of the dialog that asks for a font file, from Typeface in Settings › Appearance."
+  },
+  "appearanceTypefaceNotFont": "the file isn't a TrueType or OpenType font",
+  "@appearanceTypefaceNotFont": {
+    "description": "Why a font file couldn't be added, in the {error} of appearanceTypefaceFileFailed."
+  },
+  "appearanceTypefaceText": "Text",
+  "@appearanceTypefaceText": {
+    "description": "The label of the menu of Typeface, in Settings › Appearance, that chooses the face of the interface's text."
+  },
+  "appearanceTypefaceTheme": "The theme's",
+  "@appearanceTypefaceTheme": {
+    "description": "The first choice of each menu of Typeface, in Settings › Appearance: the face the theme sets."
+  },
+  "appearanceTypefaceTitles": "Titles",
+  "@appearanceTypefaceTitles": {
+    "description": "The label of the menu of Typeface, in Settings › Appearance, that chooses the face of the titles."
+  },
   "appearanceUseFile": "use the file's",
   "appearanceUseTheme": "use the theme's",
   "artistPlayCouldntOpen": "the artist couldn't be opened: {error}",
@@ -16176,7 +16265,15 @@
     }
   },
   "versionsSwitch": "Versions",
+  "videoLargerView": "Larger view",
+  "@videoLargerView": {
+    "description": "The button beside the video button on the now playing page, and its command in the palette, that widens the picture of the music video that plays to the page's width, its title, controls and lyrics under it. The button is on while the picture is wide."
+  },
   "videoLoadFailed": "The picture of music videos couldn't load here.",
+  "videoLyricsOnVideo": "Lyrics on the video",
+  "@videoLyricsOnVideo": {
+    "description": "The switch beside the video button on the now playing page, and in a phone's now playing sheet, that lays the line sung now over the foot of a music video's picture."
+  },
   "videoMusicVideo": "Music video: {title}",
   "@videoMusicVideo": {
     "placeholders": {
@@ -16186,6 +16283,36 @@
     }
   },
   "videoPlay": "Play the video",
+  "videoQualityAutoAt": "Auto ({height})",
+  "@videoQualityAutoAt": {
+    "description": "The first item of the menu of the video quality button: each picture's height picked for its frame on screen. {height} is the height it plays at now, as 360p.",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "videoQualityOf": "Video quality: {height}",
+  "@videoQualityOf": {
+    "description": "The label and tip of the button beside the video button on the now playing page that opens the menu of the heights of the music video's picture. {height} is the height it plays at, as 720p.",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "videoQualityStepped": "This video doesn't play at {height} here, so it plays at {lower}.",
+  "@videoQualityStepped": {
+    "description": "A toast, when the picture of a music video at a height doesn't play, as when the system can't decode it: it plays at the next lower height the video has. {height} and {lower} are heights, as 2160p and 1440p.",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      },
+      "lower": {
+        "type": "String"
+      }
+    }
+  },
   "videoShowCover": "Show the cover",
   "videoShowVideo": "Show the video",
   "videosDesc": "On the now playing page, a music video plays its picture in place of the cover, muted and in time with the sound. The picture takes about 3 MB a minute more, under 1 MB with data saver.",
@@ -16209,6 +16336,18 @@
   "videosHideTitle": "Hide music videos",
   "@videosHideTitle": {
     "description": "A switch in Settings › Playback › Music videos that leaves music videos out of the lists YouTube Music makes."
+  },
+  "videosQuality": "Video quality",
+  "@videosQuality": {
+    "description": "A row of Settings › Playback › Music videos that chooses the height of the pictures of music videos: Auto, or one of 2160p to 144p."
+  },
+  "videosQualityAuto": "Auto",
+  "@videosQualityAuto": {
+    "description": "The first choice of Video quality, in Settings › Playback › Music videos: each picture's height picked for its frame on screen."
+  },
+  "videosQualityDesc": "Auto picks the height of each picture for its frame on screen, up to 1080p. A height you choose stays for later videos, and a video without it plays the nearest lower one. Data saver plays the smallest.",
+  "@videosQualityDesc": {
+    "description": "Under Video quality in Settings › Playback › Music videos."
   },
   "videosShow": "Show the video of music videos",
   "volumeCurveDescription": "Natural gives the volume slider even steps of loudness: each tenth of it is 6 dB. On Linear, the level grows evenly along the slider, so its middle is half the level, 6 dB down. Spotify tracks play on the same curve.",

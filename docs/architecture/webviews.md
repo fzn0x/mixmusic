@@ -31,7 +31,16 @@ Three web pages still show, and only while they're needed:
   it from the proxy at the stream scheme, which serves that page alone,
   and follows the engine's time (`Player.Clock`), which the window sends
   it four times a second with the moment it read it. A box over the web
-  view keeps the pointer and the keyboard in the native interface.
+  view keeps the pointer and the keyboard in the native interface, and
+  the line sung, with Lyrics on the video on, paints over the picture
+  (`videolyrics.go`), as what paints after a web view shows over it. The
+  stream is picked for the view's largest frame (`videoPixels`): the
+  square's, or the larger view's, the width of the display
+  (`largerRoom`), or for the height chosen (`videoAsk`,
+  `stream.PickVideoLines`), so that a window resized keeps it; another
+  view or height fetches another, the one before playing until it comes.
+  One the page can't play steps down to the next lower height once
+  (`videoBroke`).
   Its loop mode plays the clip of an album's moving cover
   (`movingclip.go`, `internal/app/movingcovers.go`), once a source of
   clips is set (`Options.Clips`), and before it a song's own, which

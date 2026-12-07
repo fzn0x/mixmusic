@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -98,7 +99,7 @@ func videoApp(t *testing.T, s settings.Settings) *App {
 
 func TestPlayerVideo(t *testing.T) {
 	p := &Player{videoApp(t, settings.Default())}
-	src, err := p.Video(context.Background(), musicVideo, 630, 354, []string{"avc1", "vp9"})
+	src, err := p.Video(context.Background(), musicVideo, VideoAsk{Width: 630, Height: 354, Families: []string{"avc1", "vp9"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,19 +115,33 @@ func TestPlayerVideo(t *testing.T) {
 	if src.Duration < 474 || src.Duration > 475 {
 		t.Errorf("lasts %.1fs", src.Duration)
 	}
+	// The heights it comes in, for the quality menu, and one chosen (#602).
+	if src.Lines != 360 || !slices.Equal(src.Heights, []int{360, 144}) || src.Saver {
+		t.Errorf("%dp of %v, saver %v", src.Lines, src.Heights, src.Saver)
+	}
+	if src, err := p.Video(context.Background(), musicVideo, VideoAsk{Width: 630, Height: 354, Families: []string{"vp9"}, Lines: 144}); err != nil || src.Width != 256 {
+		t.Errorf("144p chosen: %d × %d, %v", src.Width, src.Height, err)
+	}
+	if src, err := p.Video(context.Background(), musicVideo, VideoAsk{Width: 100, Height: 56, Families: []string{"vp9"}, Lines: 1080}); err != nil || src.Width != 640 {
+		t.Errorf("1080p chosen of a video of 360p: %d × %d, %v", src.Width, src.Height, err)
+	}
 
 	saver := settings.Default()
 	saver.Quality = settings.QualitySaver
 	p = &Player{videoApp(t, saver)}
-	if src, err := p.Video(context.Background(), musicVideo, 630, 354, []string{"vp9"}); err != nil || src.Width != 256 {
+	if src, err := p.Video(context.Background(), musicVideo, VideoAsk{Width: 630, Height: 354, Families: []string{"vp9"}}); err != nil || src.Width != 256 || !src.Saver {
 		t.Errorf("data saver: %d × %d, %v", src.Width, src.Height, err)
+	}
+	// Whatever height was chosen.
+	if src, err := p.Video(context.Background(), musicVideo, VideoAsk{Width: 630, Height: 354, Families: []string{"vp9"}, Lines: 360}); err != nil || src.Width != 256 {
+		t.Errorf("data saver, 360p chosen: %d × %d, %v", src.Width, src.Height, err)
 	}
 	for _, other := range []media.Track{
 		{ID: "yt:w3XzgjlKFjc", Source: media.SourceYouTube, Title: "a song"},
 		{ID: "yt:w3XzgjlKFjc", Source: media.SourceYouTube, Title: "an episode", Video: true, VideoType: "MUSIC_VIDEO_TYPE_PODCAST_EPISODE"},
 		{ID: media.ID(media.SourceSpotify, "abc"), Source: media.SourceSpotify, Title: "a Spotify track", Video: true},
 	} {
-		if _, err := p.Video(context.Background(), other, 630, 354, []string{"vp9"}); !errors.Is(err, errNotMusicVideo) {
+		if _, err := p.Video(context.Background(), other, VideoAsk{Width: 630, Height: 354, Families: []string{"vp9"}}); !errors.Is(err, errNotMusicVideo) {
 			t.Errorf("%s: %v", other.Title, err)
 		}
 	}

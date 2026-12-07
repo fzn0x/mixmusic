@@ -211,6 +211,14 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	if th.Fonts.Display == "" {
 		k.display = k.body
 	}
+	// The typeface the user chose, apart for the text and the titles, in
+	// place of the theme's (typeface.go).
+	if f := chosenFace(s.TextFont); f != "" {
+		k.body = f
+	}
+	if f := chosenFace(s.TitleFont); f != "" {
+		k.display = f
+	}
 	k.layoutOf(design)
 	k.selected, k.selectedText, k.selectedSub = k.accent, k.accentText, k.accentText.Alpha(0.78)
 	k.tonalFill, k.tonalInk = col(over(p.surface3, bg)), k.text

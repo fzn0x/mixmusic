@@ -210,6 +210,29 @@ belongs to its main thread: what finishes elsewhere comes back through
   artwork. The Material themes make their colours of a seed in HCT
   (`material.go`, `internal/hct`, a port of Material Color Utilities),
   unless a colour file gives them.
+- **The now playing ground** (`nowground.go`), in every theme: on the now
+  playing page, `groundPaint` paints the ground of the cover the settings
+  choose in place of the theme's, and the player bar takes it too while
+  `groundUnderBar` asks, clipped from the window's ground as `groundOn`
+  clips. The cover's colour, the one the accent follows (`artColor`), is
+  toned as Greenroom's and Glasshouse's are, then `groundReadable` moves it
+  toward the theme's ground until the text and the muted text read at
+  4.5:1; the blurred cover is the art cache's 96-pixel blur
+  (`artworks.blurredOn`), each pixel so moved once as it loads
+  (`readableGround`), stretched by `ImageRegion`. A new cover fades in over
+  `tintFade`, in frames that only paint (`tint.follow`, `blurFade`). The
+  lights are one `groundLights` bitmap of their colours, as Aurora's
+  (#325); the drifting ones move it a step every `auroraFrame`, and hold
+  still under Reduce Motion.
+- **The typeface** (`typeface.go`): the text's and the titles' families
+  in Settings replace the theme's in `newLook` (`chosenFace`), where the
+  computer has them; the layouts' weights stay. A font file the user adds
+  is read and copied into the data folder's `fonts` by
+  `System.AddFont` (`internal/app/fonts.go`), which reads its family from
+  its name table (`golang.org/x/image/font/sfnt`), and registered with
+  `ui.RegisterFont` under that family; the files there register as the
+  shell starts (`registerUserFonts`), after MixMusic's own faces, whose
+  families they leave alone.
 - **The wavy progress bar** (`wavy.go`), while Settings asks for it, is a
   `SliderBase` drawn as the theme draws its sliders, but for the played
   part: a wave whose points its `Draw` works out from `p.Now()`, so that

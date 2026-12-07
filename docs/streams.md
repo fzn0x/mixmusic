@@ -215,7 +215,7 @@ quality.
 | Songs and videos | the Opus stream of the most bits | the smallest Opus stream |
 | Videos YouTube has only in AAC | AAC-LC in MP4, format 140 | the same |
 | Live streams | AAC-LC at 44.1 kHz in stereo, about 128 kbit/s, format 234 | HE-AAC at 22.05 kHz, format 233, whose AAC-LC core the engine plays |
-| The picture of music videos | about the size of its frame on screen, at most 480 lines | the smallest picture |
+| The picture of music videos | Auto: at least 1.5 times its frame at the zoom, at most 1080 lines; or the height chosen | the smallest picture |
 
 Of a video's audio, MixMusic picks:
 
@@ -337,15 +337,25 @@ videos, or press the video button by the transport while one plays.
   sends it four times a second.
 - **Where it comes from.** YouTube lists a video's pictures beside its
   audio, as streams without sound. MixMusic picks the codec the web view
-  plays best, and the smallest picture at least as large as the frame it
-  shows in, of at most 480 lines, and of two of a size the one of at most
-  30 frames a second; with data saver, the smallest. Its stream proxy serves it to the page a part
-  at a time, as the index at the start of the stream tells.
-- **What it costs.** About 3 MB a minute more than the sound, under 1 MB
-  with data saver, fetched only while the picture shows and plays:
-  nothing on another page, with the window hidden or minimized, or with
-  the mini player open. The web view takes memory, and closes a minute
-  after the last picture.
+  plays best, then, on Auto, the smallest picture at least 1.5 times the
+  frame it shows in at the zoom, or as many pixels as the frame has on a
+  sharper display, of at most 1080 lines, and of two of a size the one of
+  at most 30 frames a second. The frame is the view's largest: 420 points
+  across for the square, so that it takes 360p at 100%, and the width of
+  the display for the larger view, so that resizing the window keeps the
+  picture. A height chosen in Video quality picks the picture of that
+  height, in the first codec that has it, or else the nearest lower one;
+  heights are named as YouTube names them, a picture of 1920 × 800 being
+  1080p. With data saver, the smallest. Its stream proxy serves it to the
+  page a part at a time, as the index at the start of the stream tells.
+- **What it costs.** About 3 MB a minute more than the sound at 360p,
+  under 1 MB with data saver, about 9 MB at 1080p and 100 MB at 2160p,
+  more at 60 frames a second
+  ([Playing music](playing-music.md#the-picture-of-music-videos) has the
+  cost of each height), fetched only while the picture shows and
+  plays: nothing on another page, with the window hidden or minimized, or
+  with the mini player open. The web view takes memory, and closes a
+  minute after the last picture.
 - **What it needs.** WebView2 on Windows, WebKitGTK on Linux. Without
   them, the cover stays. While your system asks for less motion, a button
   on the cover plays it.

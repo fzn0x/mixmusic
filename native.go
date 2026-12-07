@@ -158,6 +158,8 @@ type shell struct {
 	rise   rise
 	// lights are Aurora's or Glasshouse's, drawn once for their colours.
 	lights groundLights
+	// coverGround is the now playing ground of the cover (nowground.go).
+	coverGround coverGround
 	// asking is the question a dialog asks before an action, if any.
 	asking *question
 	// failure is the dialog of the details of a track that couldn't play
@@ -497,6 +499,8 @@ func newShell(a *app.App, p *player.Player) *shell {
 		dialogScrolls: map[string]*dialogScroll{}, shown: map[string]bool{}, showing: map[string]bool{}, missingMemos: map[string]missingMemo{}}
 	s.queueList.Selected = new(int)
 	*s.queueList.Selected = -1
+	// The faces of the font files the user added, before the first look.
+	s.registerUserFonts()
 	// The player's notices say the errors they know in the language.
 	p.SetErrorWords(errorText)
 	// The notice of a failure the playback settings change offers them.
@@ -714,7 +718,7 @@ func (s *shell) followArtwork() {
 			s.restyle()
 		}
 		return
-	case !s.set.DynamicAccent && !s.lk.fx.wash && !s.lk.fx.cover, url == s.artURL:
+	case !s.set.DynamicAccent && !s.lk.fx.wash && !s.lk.fx.cover && s.set.NowPlayingGround == settings.GroundTheme, url == s.artURL:
 		return
 	}
 	s.artURL = url

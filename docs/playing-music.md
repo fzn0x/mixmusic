@@ -321,10 +321,34 @@ Music videos can show their picture on the now playing page, in place of the cov
 - The picture is muted and follows MixMusic's own sound, pausing and seeking with it.
 - It shows only for official music videos and other uploads, never for songs or live streams.
 - It needs the system's web view, WebView2 on Windows and WebKitGTK on Linux: without one, the cover stays, and the setting says why. [Where the audio streams come from](streams.md#the-picture-of-music-videos) tells how the picture keeps in time.
-- It's fetched as it plays, about 3 MB a minute at 360p, and under 1 MB with data saver. Nothing is fetched while it's paused or not shown: on another page, with the window hidden or minimized, or with the mini player open.
+- It's fetched as it plays, at the cost of its height below. Nothing is fetched while it's paused or not shown: on another page, with the window hidden or minimized, or with the mini player open.
 - While your system asks for less motion, a button on the cover plays the picture.
 - A web view runs beside MixMusic while pictures show, which takes memory until a minute after the last one.
 - On a phone, the picture shows in the now playing sheet, in place of its cover; on a tablet in two panes or wider, on the now playing page, as on a computer.
+
+While the picture shows, three more buttons sit beside the video button:
+
+- **Larger view** widens the picture to the width of the page, at its own shape and no taller than the window, with the title, the controls and the lyrics under it. Press it again for the square beside them. The command "Larger view" does the same, and the choice stays for later videos. A phone's now playing sheet has no larger view.
+- **Video quality** opens a menu of the heights the video comes in, from 144p up to 2160p, in a codec your system's web view plays, and **Auto**, which names the height it plays. Settings › Playback › Music videos has the same choice as **Video quality**. The menu hides for a video of one height, and with data saver, which always plays the smallest picture.
+- **Lyrics on the video**, on at first, lays the line sung now over the picture's foot, lit word by word where the lyrics have the words' times, with its translation or its Latin letters under it while the lyrics show them, and, for each song's first 5 seconds, the credit of the lyrics, as the lyrics panel writes it. Songs whose lyrics aren't synced show none there. The choice stays for later videos, and applies wherever the picture shows, a phone's sheet too.
+
+How Video quality picks:
+
+- **Auto**, the default, picks for the frame the picture shows in: the smallest picture of at least 1.5 times the frame at your zoom, or more on a display that has more pixels, up to 1080p. The square's frame takes 360p at 100%; the larger view, as wide as your display allows, takes up to 1080p. Resizing the window keeps the picture that plays; changing the view or the quality fetches another, and the one before plays on until it comes.
+- **A height you choose** stays for later videos. A video without it plays the nearest lower height it has. A picture that doesn't play at a height, as one the system can't decode, steps down to the next lower one once, and a toast says so; if that doesn't play either, the cover stays.
+
+What a minute of the picture costs, about, as YouTube serves it in VP9, beside the sound. A picture of 60 frames a second, as many are at 720p and up, costs two to three times as much:
+
+| Height | A minute |
+|---|---|
+| 144p | 0.5 MB |
+| 240p | 1 MB |
+| 360p | 2 to 3 MB |
+| 480p | 3 to 5 MB |
+| 720p | 5 MB |
+| 1080p | 9 MB |
+| 1440p | 40 MB |
+| 2160p | 100 MB |
 
 ## Moving covers
 
@@ -387,7 +411,7 @@ While Spotify plays a track, in MixMusic or on Spotify Connect, its sound is Spo
 Quality, in Settings › Playback › Sound, chooses between best and data saver.
 
 - **Data saver** plays the smallest audio YouTube offers for each track, and a live stream's 22 kHz stream. For the few videos that also come in YouTube's stable-volume version, which is no smaller and squeezes the sound, it plays the original.
-- The picture of music videos takes its lowest quality.
+- The picture of music videos takes its lowest quality, whatever Video quality says.
 - [Downloads](library.md#how-they-download) take the quality chosen here.
 - **Data saver on mobile data**, on a phone or a tablet, plays at data saver's quality over mobile data, or a metered Wi-Fi, whatever Quality says, and at Quality's again on Wi-Fi. It is off at first.
 

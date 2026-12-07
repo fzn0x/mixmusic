@@ -3050,6 +3050,182 @@ func (msgs Messages) AppearanceGetMoreThemes() string {
 	return Catalog.Format(msgs.locale, "appearanceGetMoreThemes", nil)
 }
 
+// AppearanceGround says "Now playing ground"
+// in the language the app shows.
+//
+// A row of Settings › Appearance › Colour and type that chooses what
+// the now playing page is laid on: the theme's ground, or one made of the
+// cover of what plays.
+func AppearanceGround() string { return In(i18n.Locale()).AppearanceGround() }
+
+// AppearanceGround says "Now playing ground"
+// in the language of msgs.
+//
+// A row of Settings › Appearance › Colour and type that chooses what
+// the now playing page is laid on: the theme's ground, or one made of the
+// cover of what plays.
+func (msgs Messages) AppearanceGround() string {
+	return Catalog.Format(msgs.locale, "appearanceGround", nil)
+}
+
+// AppearanceGroundBlur says "Blurred cover"
+// in the language the app shows.
+//
+// A choice of Now playing ground: the cover of what plays, blurred to a
+// wash of its colours.
+func AppearanceGroundBlur() string { return In(i18n.Locale()).AppearanceGroundBlur() }
+
+// AppearanceGroundBlur says "Blurred cover"
+// in the language of msgs.
+//
+// A choice of Now playing ground: the cover of what plays, blurred to a
+// wash of its colours.
+func (msgs Messages) AppearanceGroundBlur() string {
+	return Catalog.Format(msgs.locale, "appearanceGroundBlur", nil)
+}
+
+// AppearanceGroundBlurGradient says "Blurred cover with a gradient"
+// in the language the app shows.
+//
+// A choice of Now playing ground: the cover of what plays, blurred, fading
+// to the theme's ground at the foot.
+func AppearanceGroundBlurGradient() string { return In(i18n.Locale()).AppearanceGroundBlurGradient() }
+
+// AppearanceGroundBlurGradient says "Blurred cover with a gradient"
+// in the language of msgs.
+//
+// A choice of Now playing ground: the cover of what plays, blurred, fading
+// to the theme's ground at the foot.
+func (msgs Messages) AppearanceGroundBlurGradient() string {
+	return Catalog.Format(msgs.locale, "appearanceGroundBlurGradient", nil)
+}
+
+// AppearanceGroundColor says "Cover colour"
+// in the language the app shows.
+//
+// A choice of Now playing ground: the colour of the cover of what plays,
+// solid, under a soft gradient.
+func AppearanceGroundColor() string { return In(i18n.Locale()).AppearanceGroundColor() }
+
+// AppearanceGroundColor says "Cover colour"
+// in the language of msgs.
+//
+// A choice of Now playing ground: the colour of the cover of what plays,
+// solid, under a soft gradient.
+func (msgs Messages) AppearanceGroundColor() string {
+	return Catalog.Format(msgs.locale, "appearanceGroundColor", nil)
+}
+
+// AppearanceGroundDescription says "What the now playing page is laid on. The text keeps reading clearly over any cover."
+// in the language the app shows.
+//
+// Under Now playing ground in Settings › Appearance › Colour and type.
+func AppearanceGroundDescription() string { return In(i18n.Locale()).AppearanceGroundDescription() }
+
+// AppearanceGroundDescription says "What the now playing page is laid on. The text keeps reading clearly over any cover."
+// in the language of msgs.
+//
+// Under Now playing ground in Settings › Appearance › Colour and type.
+func (msgs Messages) AppearanceGroundDescription() string {
+	return Catalog.Format(msgs.locale, "appearanceGroundDescription", nil)
+}
+
+// AppearanceGroundDrifting says "Drifting cover lights"
+// in the language the app shows.
+//
+// A choice of Now playing ground: the cover's lights, drifting slowly; they
+// hold still while the computer asks for less motion.
+func AppearanceGroundDrifting() string { return In(i18n.Locale()).AppearanceGroundDrifting() }
+
+// AppearanceGroundDrifting says "Drifting cover lights"
+// in the language of msgs.
+//
+// A choice of Now playing ground: the cover's lights, drifting slowly; they
+// hold still while the computer asks for less motion.
+func (msgs Messages) AppearanceGroundDrifting() string {
+	return Catalog.Format(msgs.locale, "appearanceGroundDrifting", nil)
+}
+
+// AppearanceGroundGradient says "Cover gradient"
+// in the language the app shows.
+//
+// A choice of Now playing ground: a gradient from the colour of the cover
+// of what plays to the theme's ground.
+func AppearanceGroundGradient() string { return In(i18n.Locale()).AppearanceGroundGradient() }
+
+// AppearanceGroundGradient says "Cover gradient"
+// in the language of msgs.
+//
+// A choice of Now playing ground: a gradient from the colour of the cover
+// of what plays to the theme's ground.
+func (msgs Messages) AppearanceGroundGradient() string {
+	return Catalog.Format(msgs.locale, "appearanceGroundGradient", nil)
+}
+
+// AppearanceGroundLights says "Cover lights"
+// in the language the app shows.
+//
+// A choice of Now playing ground: soft lights of the colour of the cover of
+// what plays over the theme's ground.
+func AppearanceGroundLights() string { return In(i18n.Locale()).AppearanceGroundLights() }
+
+// AppearanceGroundLights says "Cover lights"
+// in the language of msgs.
+//
+// A choice of Now playing ground: soft lights of the colour of the cover of
+// what plays over the theme's ground.
+func (msgs Messages) AppearanceGroundLights() string {
+	return Catalog.Format(msgs.locale, "appearanceGroundLights", nil)
+}
+
+// AppearanceGroundTheme says "The theme's"
+// in the language the app shows.
+//
+// The choice of Now playing ground that keeps the theme's own ground.
+func AppearanceGroundTheme() string { return In(i18n.Locale()).AppearanceGroundTheme() }
+
+// AppearanceGroundTheme says "The theme's"
+// in the language of msgs.
+//
+// The choice of Now playing ground that keeps the theme's own ground.
+func (msgs Messages) AppearanceGroundTheme() string {
+	return Catalog.Format(msgs.locale, "appearanceGroundTheme", nil)
+}
+
+// AppearanceGroundUnderBar says "Under the player bar too"
+// in the language the app shows.
+//
+// A switch under Now playing ground in Settings › Appearance › Colour
+// and type.
+func AppearanceGroundUnderBar() string { return In(i18n.Locale()).AppearanceGroundUnderBar() }
+
+// AppearanceGroundUnderBar says "Under the player bar too"
+// in the language of msgs.
+//
+// A switch under Now playing ground in Settings › Appearance › Colour
+// and type.
+func (msgs Messages) AppearanceGroundUnderBar() string {
+	return Catalog.Format(msgs.locale, "appearanceGroundUnderBar", nil)
+}
+
+// AppearanceGroundUnderBarDescription says "Lays the same ground under the player bar, on every page."
+// in the language the app shows.
+//
+// Under the switch Under the player bar too, in Settings › Appearance ›
+// Colour and type.
+func AppearanceGroundUnderBarDescription() string {
+	return In(i18n.Locale()).AppearanceGroundUnderBarDescription()
+}
+
+// AppearanceGroundUnderBarDescription says "Lays the same ground under the player bar, on every page."
+// in the language of msgs.
+//
+// Under the switch Under the player bar too, in Settings › Appearance ›
+// Colour and type.
+func (msgs Messages) AppearanceGroundUnderBarDescription() string {
+	return Catalog.Format(msgs.locale, "appearanceGroundUnderBarDescription", nil)
+}
+
 // AppearanceIconsOnlySidebar says "Icons only in the sidebar"
 // in the language the app shows.
 func AppearanceIconsOnlySidebar() string { return In(i18n.Locale()).AppearanceIconsOnlySidebar() }
@@ -3282,6 +3458,170 @@ func AppearanceThemeTitle() string { return In(i18n.Locale()).AppearanceThemeTit
 // in the language of msgs.
 func (msgs Messages) AppearanceThemeTitle() string {
 	return Catalog.Format(msgs.locale, "appearanceThemeTitle", nil)
+}
+
+// AppearanceTypeface says "Typeface"
+// in the language the app shows.
+//
+// A row of Settings › Appearance › Colour and type that chooses the
+// faces of the interface's text and of its titles.
+func AppearanceTypeface() string { return In(i18n.Locale()).AppearanceTypeface() }
+
+// AppearanceTypeface says "Typeface"
+// in the language of msgs.
+//
+// A row of Settings › Appearance › Colour and type that chooses the
+// faces of the interface's text and of its titles.
+func (msgs Messages) AppearanceTypeface() string {
+	return Catalog.Format(msgs.locale, "appearanceTypeface", nil)
+}
+
+// AppearanceTypefaceDescription says "The face of the text, and that of the titles: the theme's, one MixMusic comes with, one this computer has, or a .ttf …"
+// in the language the app shows.
+//
+// Under Typeface in Settings › Appearance › Colour and type.
+func AppearanceTypefaceDescription() string { return In(i18n.Locale()).AppearanceTypefaceDescription() }
+
+// AppearanceTypefaceDescription says "The face of the text, and that of the titles: the theme's, one MixMusic comes with, one this computer has, or a .ttf …"
+// in the language of msgs.
+//
+// Under Typeface in Settings › Appearance › Colour and type.
+func (msgs Messages) AppearanceTypefaceDescription() string {
+	return Catalog.Format(msgs.locale, "appearanceTypefaceDescription", nil)
+}
+
+// AppearanceTypefaceFile says "Font file…"
+// in the language the app shows.
+//
+// The last choice of each menu of Typeface, in Settings › Appearance: it
+// asks for a .ttf or .otf file, copies it into MixMusic's data folder, and
+// sets the text, or the titles, in its face.
+func AppearanceTypefaceFile() string { return In(i18n.Locale()).AppearanceTypefaceFile() }
+
+// AppearanceTypefaceFile says "Font file…"
+// in the language of msgs.
+//
+// The last choice of each menu of Typeface, in Settings › Appearance: it
+// asks for a .ttf or .otf file, copies it into MixMusic's data folder, and
+// sets the text, or the titles, in its face.
+func (msgs Messages) AppearanceTypefaceFile() string {
+	return Catalog.Format(msgs.locale, "appearanceTypefaceFile", nil)
+}
+
+// AppearanceTypefaceFileFailed says "Couldn't add the font file: {error}"
+// in the language the app shows.
+//
+// A toast, when a font file chosen for Typeface, in Settings ›
+// Appearance, couldn't be added. {error} is why, as
+// appearanceTypefaceNotFont.
+func AppearanceTypefaceFileFailed(error string) string {
+	return In(i18n.Locale()).AppearanceTypefaceFileFailed(error)
+}
+
+// AppearanceTypefaceFileFailed says "Couldn't add the font file: {error}"
+// in the language of msgs.
+//
+// A toast, when a font file chosen for Typeface, in Settings ›
+// Appearance, couldn't be added. {error} is why, as
+// appearanceTypefaceNotFont.
+func (msgs Messages) AppearanceTypefaceFileFailed(error string) string {
+	return Catalog.Format(msgs.locale, "appearanceTypefaceFileFailed", map[string]any{"error": error})
+}
+
+// AppearanceTypefaceFileFilter says "Fonts"
+// in the language the app shows.
+//
+// The name of the type of file the font file dialog shows: TrueType and
+// OpenType fonts.
+func AppearanceTypefaceFileFilter() string { return In(i18n.Locale()).AppearanceTypefaceFileFilter() }
+
+// AppearanceTypefaceFileFilter says "Fonts"
+// in the language of msgs.
+//
+// The name of the type of file the font file dialog shows: TrueType and
+// OpenType fonts.
+func (msgs Messages) AppearanceTypefaceFileFilter() string {
+	return Catalog.Format(msgs.locale, "appearanceTypefaceFileFilter", nil)
+}
+
+// AppearanceTypefaceFileTitle says "Choose a font file"
+// in the language the app shows.
+//
+// The title of the dialog that asks for a font file, from Typeface in
+// Settings › Appearance.
+func AppearanceTypefaceFileTitle() string { return In(i18n.Locale()).AppearanceTypefaceFileTitle() }
+
+// AppearanceTypefaceFileTitle says "Choose a font file"
+// in the language of msgs.
+//
+// The title of the dialog that asks for a font file, from Typeface in
+// Settings › Appearance.
+func (msgs Messages) AppearanceTypefaceFileTitle() string {
+	return Catalog.Format(msgs.locale, "appearanceTypefaceFileTitle", nil)
+}
+
+// AppearanceTypefaceNotFont says "the file isn't a TrueType or OpenType font"
+// in the language the app shows.
+//
+// Why a font file couldn't be added, in the {error} of
+// appearanceTypefaceFileFailed.
+func AppearanceTypefaceNotFont() string { return In(i18n.Locale()).AppearanceTypefaceNotFont() }
+
+// AppearanceTypefaceNotFont says "the file isn't a TrueType or OpenType font"
+// in the language of msgs.
+//
+// Why a font file couldn't be added, in the {error} of
+// appearanceTypefaceFileFailed.
+func (msgs Messages) AppearanceTypefaceNotFont() string {
+	return Catalog.Format(msgs.locale, "appearanceTypefaceNotFont", nil)
+}
+
+// AppearanceTypefaceText says "Text"
+// in the language the app shows.
+//
+// The label of the menu of Typeface, in Settings › Appearance, that
+// chooses the face of the interface's text.
+func AppearanceTypefaceText() string { return In(i18n.Locale()).AppearanceTypefaceText() }
+
+// AppearanceTypefaceText says "Text"
+// in the language of msgs.
+//
+// The label of the menu of Typeface, in Settings › Appearance, that
+// chooses the face of the interface's text.
+func (msgs Messages) AppearanceTypefaceText() string {
+	return Catalog.Format(msgs.locale, "appearanceTypefaceText", nil)
+}
+
+// AppearanceTypefaceTheme says "The theme's"
+// in the language the app shows.
+//
+// The first choice of each menu of Typeface, in Settings › Appearance:
+// the face the theme sets.
+func AppearanceTypefaceTheme() string { return In(i18n.Locale()).AppearanceTypefaceTheme() }
+
+// AppearanceTypefaceTheme says "The theme's"
+// in the language of msgs.
+//
+// The first choice of each menu of Typeface, in Settings › Appearance:
+// the face the theme sets.
+func (msgs Messages) AppearanceTypefaceTheme() string {
+	return Catalog.Format(msgs.locale, "appearanceTypefaceTheme", nil)
+}
+
+// AppearanceTypefaceTitles says "Titles"
+// in the language the app shows.
+//
+// The label of the menu of Typeface, in Settings › Appearance, that
+// chooses the face of the titles.
+func AppearanceTypefaceTitles() string { return In(i18n.Locale()).AppearanceTypefaceTitles() }
+
+// AppearanceTypefaceTitles says "Titles"
+// in the language of msgs.
+//
+// The label of the menu of Typeface, in Settings › Appearance, that
+// chooses the face of the titles.
+func (msgs Messages) AppearanceTypefaceTitles() string {
+	return Catalog.Format(msgs.locale, "appearanceTypefaceTitles", nil)
 }
 
 // AppearanceUseFile says "use the file's"
@@ -49430,6 +49770,26 @@ func (msgs Messages) VersionsSwitch() string {
 	return Catalog.Format(msgs.locale, "versionsSwitch", nil)
 }
 
+// VideoLargerView says "Larger view"
+// in the language the app shows.
+//
+// The button beside the video button on the now playing page, and its
+// command in the palette, that widens the picture of the music video that
+// plays to the page's width, its title, controls and lyrics under it. The
+// button is on while the picture is wide.
+func VideoLargerView() string { return In(i18n.Locale()).VideoLargerView() }
+
+// VideoLargerView says "Larger view"
+// in the language of msgs.
+//
+// The button beside the video button on the now playing page, and its
+// command in the palette, that widens the picture of the music video that
+// plays to the page's width, its title, controls and lyrics under it. The
+// button is on while the picture is wide.
+func (msgs Messages) VideoLargerView() string {
+	return Catalog.Format(msgs.locale, "videoLargerView", nil)
+}
+
 // VideoLoadFailed says "The picture of music videos couldn't load here."
 // in the language the app shows.
 func VideoLoadFailed() string { return In(i18n.Locale()).VideoLoadFailed() }
@@ -49438,6 +49798,24 @@ func VideoLoadFailed() string { return In(i18n.Locale()).VideoLoadFailed() }
 // in the language of msgs.
 func (msgs Messages) VideoLoadFailed() string {
 	return Catalog.Format(msgs.locale, "videoLoadFailed", nil)
+}
+
+// VideoLyricsOnVideo says "Lyrics on the video"
+// in the language the app shows.
+//
+// The switch beside the video button on the now playing page, and in a
+// phone's now playing sheet, that lays the line sung now over the foot of a
+// music video's picture.
+func VideoLyricsOnVideo() string { return In(i18n.Locale()).VideoLyricsOnVideo() }
+
+// VideoLyricsOnVideo says "Lyrics on the video"
+// in the language of msgs.
+//
+// The switch beside the video button on the now playing page, and in a
+// phone's now playing sheet, that lays the line sung now over the foot of a
+// music video's picture.
+func (msgs Messages) VideoLyricsOnVideo() string {
+	return Catalog.Format(msgs.locale, "videoLyricsOnVideo", nil)
 }
 
 // VideoMusicVideo says "Music video: {title}"
@@ -49458,6 +49836,62 @@ func VideoPlay() string { return In(i18n.Locale()).VideoPlay() }
 // in the language of msgs.
 func (msgs Messages) VideoPlay() string {
 	return Catalog.Format(msgs.locale, "videoPlay", nil)
+}
+
+// VideoQualityAutoAt says "Auto ({height})"
+// in the language the app shows.
+//
+// The first item of the menu of the video quality button: each picture's
+// height picked for its frame on screen. {height} is the height it plays at
+// now, as 360p.
+func VideoQualityAutoAt(height string) string { return In(i18n.Locale()).VideoQualityAutoAt(height) }
+
+// VideoQualityAutoAt says "Auto ({height})"
+// in the language of msgs.
+//
+// The first item of the menu of the video quality button: each picture's
+// height picked for its frame on screen. {height} is the height it plays at
+// now, as 360p.
+func (msgs Messages) VideoQualityAutoAt(height string) string {
+	return Catalog.Format(msgs.locale, "videoQualityAutoAt", map[string]any{"height": height})
+}
+
+// VideoQualityOf says "Video quality: {height}"
+// in the language the app shows.
+//
+// The label and tip of the button beside the video button on the now
+// playing page that opens the menu of the heights of the music video's
+// picture. {height} is the height it plays at, as 720p.
+func VideoQualityOf(height string) string { return In(i18n.Locale()).VideoQualityOf(height) }
+
+// VideoQualityOf says "Video quality: {height}"
+// in the language of msgs.
+//
+// The label and tip of the button beside the video button on the now
+// playing page that opens the menu of the heights of the music video's
+// picture. {height} is the height it plays at, as 720p.
+func (msgs Messages) VideoQualityOf(height string) string {
+	return Catalog.Format(msgs.locale, "videoQualityOf", map[string]any{"height": height})
+}
+
+// VideoQualityStepped says "This video doesn't play at {height} here, so it plays at {lower}."
+// in the language the app shows.
+//
+// A toast, when the picture of a music video at a height doesn't play, as
+// when the system can't decode it: it plays at the next lower height the
+// video has. {height} and {lower} are heights, as 2160p and 1440p.
+func VideoQualityStepped(height string, lower string) string {
+	return In(i18n.Locale()).VideoQualityStepped(height, lower)
+}
+
+// VideoQualityStepped says "This video doesn't play at {height} here, so it plays at {lower}."
+// in the language of msgs.
+//
+// A toast, when the picture of a music video at a height doesn't play, as
+// when the system can't decode it: it plays at the next lower height the
+// video has. {height} and {lower} are heights, as 2160p and 1440p.
+func (msgs Messages) VideoQualityStepped(height string, lower string) string {
+	return Catalog.Format(msgs.locale, "videoQualityStepped", map[string]any{"height": height, "lower": lower})
 }
 
 // VideoShowCover says "Show the cover"
@@ -49582,6 +50016,52 @@ func VideosHideTitle() string { return In(i18n.Locale()).VideosHideTitle() }
 // videos out of the lists YouTube Music makes.
 func (msgs Messages) VideosHideTitle() string {
 	return Catalog.Format(msgs.locale, "videosHideTitle", nil)
+}
+
+// VideosQuality says "Video quality"
+// in the language the app shows.
+//
+// A row of Settings › Playback › Music videos that chooses the height
+// of the pictures of music videos: Auto, or one of 2160p to 144p.
+func VideosQuality() string { return In(i18n.Locale()).VideosQuality() }
+
+// VideosQuality says "Video quality"
+// in the language of msgs.
+//
+// A row of Settings › Playback › Music videos that chooses the height
+// of the pictures of music videos: Auto, or one of 2160p to 144p.
+func (msgs Messages) VideosQuality() string {
+	return Catalog.Format(msgs.locale, "videosQuality", nil)
+}
+
+// VideosQualityAuto says "Auto"
+// in the language the app shows.
+//
+// The first choice of Video quality, in Settings › Playback › Music
+// videos: each picture's height picked for its frame on screen.
+func VideosQualityAuto() string { return In(i18n.Locale()).VideosQualityAuto() }
+
+// VideosQualityAuto says "Auto"
+// in the language of msgs.
+//
+// The first choice of Video quality, in Settings › Playback › Music
+// videos: each picture's height picked for its frame on screen.
+func (msgs Messages) VideosQualityAuto() string {
+	return Catalog.Format(msgs.locale, "videosQualityAuto", nil)
+}
+
+// VideosQualityDesc says "Auto picks the height of each picture for its frame on screen, up to 1080p. A height you choose stays for later video…"
+// in the language the app shows.
+//
+// Under Video quality in Settings › Playback › Music videos.
+func VideosQualityDesc() string { return In(i18n.Locale()).VideosQualityDesc() }
+
+// VideosQualityDesc says "Auto picks the height of each picture for its frame on screen, up to 1080p. A height you choose stays for later video…"
+// in the language of msgs.
+//
+// Under Video quality in Settings › Playback › Music videos.
+func (msgs Messages) VideosQualityDesc() string {
+	return Catalog.Format(msgs.locale, "videosQualityDesc", nil)
 }
 
 // VideosShow says "Show the video of music videos"

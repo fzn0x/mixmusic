@@ -26,13 +26,25 @@ func (s *shell) nowPlayingPage(c *ui.Context) {
 		s.pageHeader(c, t.Title, nil, nil)
 		pane := s.paneWidth(c) - 2*k.gutter
 		sleeve := min(max(260, pane*0.4), 420)
-		stack := pane < 1100-s.railWidth()
+		// The larger view of a music video's picture takes the pane's
+		// width, the rest under it (#602).
+		rec, video := s.videoTrack()
+		larger := video && s.set.MusicVideoLarger
+		stack := larger || pane < 1100-s.railWidth()
 		grid := ui.Row(c).Gap(48).AlignItems(ui.Start)
 		if stack {
 			grid.Column()
 		}
+		if larger {
+			grid.Gap(24).AlignItems(ui.Stretch)
+		}
 		grid.Children(func() {
-			s.sleeve(c, t, sleeve)
+			if larger {
+				_, h := c.Size()
+				s.videoSleeveIn(c, t, rec, pane, max(h-k.barRoom()-2*k.gutter, videoFrame/2), true)
+			} else {
+				s.sleeve(c, t, sleeve)
+			}
 			ui.Column(c).Grow(1).MinWidth(0).Gap(24).Children(func() {
 				ui.Row(c).Gap(8).Wrap().Children(func() {
 					s.sourceMark(c, t.Source, false)
@@ -71,6 +83,7 @@ func (s *shell) nowPlayingPage(c *ui.Context) {
 						s.dislikeButton(c, "now-dislike", t, 18)
 					})
 					s.videoToggle(c)
+					s.videoViewButtons(c, true)
 					s.highlightButton(c)
 					// An episode has details, not lyrics: nothing to show full screen.
 					if !t.IsEpisode() && s.iconButton(c, "now-stage", "expand", locales.LyricsFullScreen(), false, 18).Clicked() {

@@ -56,8 +56,13 @@ func (s *shell) coverTint(c *ui.Context, fallback ui.Color, tone toning) tint {
 	if art, ok := parseColor(s.artColor); ok && s.artColor != "" {
 		from = art
 	}
-	want := col(toned(from, tone.lo, tone.hi, tone.sat))
-	now, t := c.Now(), &s.tint
+	return s.tint.follow(c, col(toned(from, tone.lo, tone.hi, tone.sat)))
+}
+
+// follow has the tint change to want, from the colour it shows now, over
+// tintFade; at once while the computer asks for less motion.
+func (t *tint) follow(c *ui.Context, want ui.Color) tint {
+	now := c.Now()
 	switch {
 	// A clock set back would hold the change halfway.
 	case t.at.IsZero(), c.Preferences().ReduceMotion, now.Before(t.at):

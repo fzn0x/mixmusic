@@ -38,6 +38,10 @@ type artKey struct {
 	// large asks for the largest still the host keeps of the image, for a
 	// cover shown on its own rather than in a list.
 	large bool
+	// ground, when set, moves each pixel of a blurred image toward the
+	// theme's ground until its inks read on it, for the now playing
+	// ground (nowground.go).
+	ground groundInks
 }
 
 type artEntry struct {
@@ -111,7 +115,7 @@ func (a *artworks) get(c *ui.Context, rawURL string, px int) *ui.Bitmap {
 	if px <= 0 {
 		return nil
 	}
-	return a.lookup(c, artKey{rawURL, bucket(px), a.phosphor, false, false})
+	return a.lookup(c, artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor})
 }
 
 // getLarge is get for a cover shown on its own, as the now playing page
@@ -122,14 +126,20 @@ func (a *artworks) getLarge(c *ui.Context, rawURL string, px int) *ui.Bitmap {
 	if px <= 0 {
 		return nil
 	}
-	return a.lookup(c, artKey{rawURL, bucket(px), a.phosphor, false, true})
+	return a.lookup(c, artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, large: true})
 }
 
 // blurred is get's image blurred once as it loads, by artBlur of its pixels,
 // for a ground that stretches it over a window: the GPU then only stretches
 // it, as blurring it each frame at the window's pixels costs (#764).
 func (a *artworks) blurred(c *ui.Context, rawURL string, px int) *ui.Bitmap {
-	return a.lookup(c, artKey{rawURL, bucket(px), a.phosphor, true, false})
+	return a.lookup(c, artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, blur: true})
+}
+
+// blurredOn is blurred's image with each pixel moved toward the ground of
+// g until g's inks read on it (readableGround), once as it loads.
+func (a *artworks) blurredOn(c *ui.Context, rawURL string, px int, g groundInks) *ui.Bitmap {
+	return a.lookup(c, artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, blur: true, ground: g})
 }
 
 func (a *artworks) lookup(c *ui.Context, k artKey) *ui.Bitmap {
@@ -264,6 +274,9 @@ func (a *artworks) load(k artKey) (image.Image, error) {
 	}
 	if k.blur {
 		img = blur(img, artBlur)
+	}
+	if k.ground != (groundInks{}) {
+		img = readableGround(img, k.ground)
 	}
 	return img, nil
 }

@@ -60,6 +60,17 @@ type message struct {
 	// the host answered, by its own.
 	Sent   time.Duration `json:"sent,omitempty"`
 	HostAt time.Duration `json:"hostAt,omitempty"`
+	// say, chat and react: the room's chat (chat.go): what a guest says,
+	// Text, in reply to the message Reply, and the Emoji it reacts with;
+	// the messages and the reactions the host tells, Chat and Reactions;
+	// and, in host, the keys muted in it, Muted. muted tells a guest, in
+	// OK, whether the host muted it.
+	Text      string        `json:"text,omitempty"`
+	Reply     int64         `json:"reply,omitempty"`
+	Emoji     string        `json:"emoji,omitempty"`
+	Chat      []ChatMessage `json:"chat,omitempty"`
+	Reactions []Reaction    `json:"reactions,omitempty"`
+	Muted     []Seat        `json:"muted,omitempty"`
 }
 
 // Preview is what a room shows a guest that proved its code, before it

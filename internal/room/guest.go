@@ -130,6 +130,7 @@ func (g *Guest) Knock(ctx context.Context, addr string, pinned *remote.Fingerpri
 	if welcome.Preview != nil {
 		s.preview = welcome.Preview.clean()
 	}
+	s.hostFeatures = welcome.Features
 	s.start()
 	return s, nil
 }
@@ -159,7 +160,7 @@ func (g *Guest) Rejoin(ctx context.Context, addr string, host remote.Fingerprint
 		// first (letin.go).
 		return s.letIn()
 	}
-	s.joined, s.preview.Host = true, CleanName(joined.Name)
+	s.joined, s.preview.Host, s.hostFeatures = true, CleanName(joined.Name), joined.Features
 	s.start()
 	return s, nil
 }
@@ -220,6 +221,9 @@ type Event struct {
 	Seats  Seats
 	Key    remote.Fingerprint
 	Addr   string
+	// Chat and Reactions are of the room's chat (chat.go).
+	Chat      []ChatMessage
+	Reactions []Reaction
 }
 
 // Session is a guest's stay in a room: what the host plays, and who
@@ -240,6 +244,9 @@ type Session struct {
 	queue    Queue
 	members  []string
 	offset   Offset
+	// hostFeatures are what the host's MixMusic can do beyond the version,
+	// as its welcome or its joined told.
+	hostFeatures []string
 	// asks are what the host tells beside what it plays (rules.go).
 	asks     sessionAsks
 	watchers []*func(Event)
@@ -443,6 +450,7 @@ func (s *Session) read() {
 				s.joined = true
 				close(s.joinedCh)
 			}
+			s.hostFeatures = m.Features
 			s.mu.Unlock()
 		case "state":
 			if m.State == nil {

@@ -119,6 +119,8 @@ type Server struct {
 	// asks are what the guests asked and what waits for the host's user,
 	// and a move (rules.go).
 	asks asks
+	// chat is the room's chat (chat.go).
+	chat serverChat
 	// seq counts the track changes, and gate is the one that waits for
 	// the guests; starting is the state of its start, which the guests
 	// are told until the host's track plays.
@@ -167,6 +169,8 @@ type conn struct {
 	membersMu  sync.Mutex
 	members    []string
 	membersDue bool
+	// chat is what of the room's chat waits to go to it (chat.go).
+	chat connChat
 }
 
 // outQueue is how many messages may wait to go to a guest: one slower
@@ -238,8 +242,11 @@ func (c *conn) write(wait time.Duration) {
 		case <-c.gone:
 			return
 		case m := <-c.out:
-			if m.Type == "members" {
+			switch m.Type {
+			case "members":
 				m.Members = c.takeMembers()
+			case "chat", "react":
+				c.chat.fill(&m)
 			}
 			if err := c.f.Send(m, wait); err != nil {
 				c.close()
@@ -695,6 +702,7 @@ func (s *Server) admit(c *conn, name string, st State) {
 	}
 	st = s.stateOf(st)
 	c.send(message{Type: "state", State: &st})
+	s.welcomeChat(c)
 }
 
 // note keeps an activity. s.mu is held.

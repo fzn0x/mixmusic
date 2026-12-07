@@ -117,6 +117,10 @@ type importJob struct {
 	Cause string `json:"cause,omitempty"`
 	// Cut is set when the files held more songs than an import takes.
 	Cut bool `json:"cut,omitempty"`
+	// Read and Of count the tracks a plugin read of a playlist, and those
+	// its service says it has, when it read fewer (playlistplugins.go).
+	Read int `json:"read,omitempty"`
+	Of   int `json:"of,omitempty"`
 }
 
 // importFile is what import.json keeps.
@@ -199,6 +203,9 @@ type ImportStatus struct {
 	// Cut is set when the files held more than playlistio.MaxEntries
 	// songs: those after went.
 	Cut bool
+	// Read and Of are set when a plugin read fewer tracks of a playlist
+	// than its service says it has: Read of Of.
+	Read, Of int
 }
 
 // ImportFailure is a file an import couldn't read, and why.
@@ -283,7 +290,7 @@ func (i *Imports) Status() ImportStatus {
 	if j == nil {
 		return st
 	}
-	st.Step, st.Cut = j.Step, j.Cut
+	st.Step, st.Cut, st.Read, st.Of = j.Step, j.Cut, j.Read, j.Of
 	if st.Step == ImportMatching && im.run == nil {
 		// Kept as it went, and not going on yet.
 		st.Step = ImportHalted

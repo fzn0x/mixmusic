@@ -34304,6 +34304,48 @@ func (msgs Messages) PlayerWaiting(line string) string {
 	return Catalog.Format(msgs.locale, "playerWaiting", map[string]any{"line": line})
 }
 
+// PlaylistCopyPluginFailed says "{plugin} couldn't read it: {error}"
+// in the language the app shows.
+//
+// Why a Spotify playlist someone else made wasn't copied into a mix: the
+// plugin that reads such playlists failed, or took too long. The {error} of
+// playlistCopyFailed, so a lowercase fragment. {plugin} is the plugin's
+// name, and {error} what went wrong, in English, often in the plugin's own
+// words.
+func PlaylistCopyPluginFailed(plugin string, error string) string {
+	return In(i18n.Locale()).PlaylistCopyPluginFailed(plugin, error)
+}
+
+// PlaylistCopyPluginFailed says "{plugin} couldn't read it: {error}"
+// in the language of msgs.
+//
+// Why a Spotify playlist someone else made wasn't copied into a mix: the
+// plugin that reads such playlists failed, or took too long. The {error} of
+// playlistCopyFailed, so a lowercase fragment. {plugin} is the plugin's
+// name, and {error} what went wrong, in English, often in the plugin's own
+// words.
+func (msgs Messages) PlaylistCopyPluginFailed(plugin string, error string) string {
+	return Catalog.Format(msgs.locale, "playlistCopyPluginFailed", map[string]any{"plugin": plugin, "error": error})
+}
+
+// PlaylistCopyUnread says "no plugin could read it"
+// in the language the app shows.
+//
+// Why a Spotify playlist someone else made wasn't copied into a mix: each
+// plugin that reads playlists answered that it can't read this one. The
+// {error} of playlistCopyFailed, so a lowercase fragment.
+func PlaylistCopyUnread() string { return In(i18n.Locale()).PlaylistCopyUnread() }
+
+// PlaylistCopyUnread says "no plugin could read it"
+// in the language of msgs.
+//
+// Why a Spotify playlist someone else made wasn't copied into a mix: each
+// plugin that reads playlists answered that it can't read this one. The
+// {error} of playlistCopyFailed, so a lowercase fragment.
+func (msgs Messages) PlaylistCopyUnread() string {
+	return Catalog.Format(msgs.locale, "playlistCopyUnread", nil)
+}
+
 // PlaylistExportCsv says "CSV, for spreadsheets"
 // in the language the app shows.
 //

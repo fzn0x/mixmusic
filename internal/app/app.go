@@ -285,6 +285,9 @@ type App struct {
 	control controlHold
 	// imports is the import of playlists under way (playlistimport.go).
 	imports importState
+	// playlistPlugins are the sources of playlists plugins add, which
+	// read the playlists others made on Spotify (playlistplugins.go).
+	playlistPlugins playlistPlugins
 	// assistants serves the AI assistants of this computer (assistant.go).
 	assistants assistantHost
 	// watchtime reports the listening to YouTube Music's episodes to the

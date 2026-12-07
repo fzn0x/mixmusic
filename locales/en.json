@@ -10716,6 +10716,22 @@
       }
     }
   },
+  "playlistCopyPluginFailed": "{plugin} couldn't read it: {error}",
+  "@playlistCopyPluginFailed": {
+    "description": "Why a Spotify playlist someone else made wasn't copied into a mix: the plugin that reads such playlists failed, or took too long. The {error} of playlistCopyFailed, so a lowercase fragment. {plugin} is the plugin's name, and {error} what went wrong, in English, often in the plugin's own words.",
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "playlistCopyUnread": "no plugin could read it",
+  "@playlistCopyUnread": {
+    "description": "Why a Spotify playlist someone else made wasn't copied into a mix: each plugin that reads playlists answered that it can't read this one. The {error} of playlistCopyFailed, so a lowercase fragment."
+  },
   "playlistExportCsv": "CSV, for spreadsheets",
   "@playlistExportCsv": {
     "description": "A kind of file in the system's dialog that saves a list of songs."

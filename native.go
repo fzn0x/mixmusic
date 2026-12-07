@@ -499,6 +499,8 @@ func newShell(a *app.App, p *player.Player) *shell {
 		dialogScrolls: map[string]*dialogScroll{}, shown: map[string]bool{}, showing: map[string]bool{}, missingMemos: map[string]missingMemo{}}
 	s.queueList.Selected = new(int)
 	*s.queueList.Selected = -1
+	// The faces of the font files the user added, before the first look.
+	s.registerUserFonts()
 	// The player's notices say the errors they know in the language.
 	p.SetErrorWords(errorText)
 	// The notice of a failure the playback settings change offers them.

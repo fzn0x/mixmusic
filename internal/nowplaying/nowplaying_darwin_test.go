@@ -21,6 +21,9 @@ var (
 	// positionEvent is a class whose instances tell a positionTime, as
 	// MPChangePlaybackPositionCommandEvent's do.
 	positionEvent objc.Class
+	// skipEvent is a class whose instances tell an interval of 15
+	// seconds, as MPSkipIntervalCommandEvent's do.
+	skipEvent objc.Class
 )
 
 // double is a float64 returned as Objective-C returns a double, which a
@@ -40,6 +43,13 @@ func setUp(t *testing.T) {
 		positionEvent, err = objc.RegisterClass("MixMusicTestPositionEvent", objc.GetClass("NSObject"), nil, nil, []objc.MethodDef{{
 			Cmd: sel("positionTime"),
 			Fn:  func(objc.ID, objc.SEL) double { return double{42.5} },
+		}})
+		if err != nil {
+			panic(err)
+		}
+		skipEvent, err = objc.RegisterClass("MixMusicTestSkipEvent", objc.GetClass("NSObject"), nil, nil, []objc.MethodDef{{
+			Cmd: sel("interval"),
+			Fn:  func(objc.ID, objc.SEL) double { return double{15} },
 		}})
 		if err != nil {
 			panic(err)
@@ -140,7 +150,7 @@ func TestNowPlaying(t *testing.T) {
 
 	// The commands' handlers, called as MediaPlayer calls them.
 	m := c.sys.(*macControls)
-	if len(m.blocks) != len(commands)+1 {
+	if len(m.blocks) != len(commands)+1+len(skipCommands) {
 		t.Fatalf("%d handlers", len(m.blocks))
 	}
 	for i, cmd := range commands {
@@ -158,6 +168,16 @@ func TestNowPlaying(t *testing.T) {
 	}
 	if r := <-got; r.Command != Seek || r.Position != 42500*time.Millisecond {
 		t.Errorf("changePlaybackPositionCommand asked %+v", r)
+	}
+	skip := objc.ID(skipEvent).Send(sel("new"))
+	defer release(skip)
+	for i, sc := range skipCommands {
+		if status := invoke(m.blocks[len(commands)+1+i], skip); status != mpCommandSuccess {
+			t.Errorf("%s answered %d", sc.name, status)
+		}
+		if r := <-got; r.Command != Skip || r.By != sc.way*15*time.Second {
+			t.Errorf("%s asked %+v", sc.name, r)
+		}
 	}
 
 	paused := info

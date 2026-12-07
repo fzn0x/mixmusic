@@ -317,6 +317,9 @@ type shell struct {
 	deleteID, deleteTitle               string
 	// covering changes the cover of a mix (mixcover.go).
 	covering mixCovering
+	// mixSync is what the window holds of the mixes kept in step with
+	// YouTube Music (mixsync.go).
+	mixSync mixSyncView
 	// headphones is the dialog of AutoEq's profiles of headphones
 	// (settings_headphones.go).
 	headphones headphonesPicker
@@ -757,6 +760,10 @@ func (s *shell) questionDialog(c *ui.Context) {
 type namePrompt struct {
 	title, label, value, confirm string
 	done                         func(name string)
+
+	// check, if set, is a check box under the name, which done reads: Keep
+	// it in step, of a mix saved to YouTube Music (mixsync.go).
+	check *nameCheck
 }
 
 // promptName asks for a name, starting from value, and runs done with it
@@ -775,6 +782,9 @@ func (s *shell) promptDialog(c *ui.Context) {
 	var in ui.Element
 	s.dialog(c, &open, dialogOptions{key: "prompt", title: s.lk.words(p.title)}, func() {
 		in = keyboard(ui.TextInput(c.Key("prompt"), &p.value), fieldName).AutoFocus().Label(p.label).Width(360)
+		if p.check != nil {
+			s.pointerKeys(ui.Checkbox(c.Key("prompt-check"), &p.check.on, p.check.label))
+		}
 	}, func() {
 		name := strings.TrimSpace(p.value)
 		if s.dialogButton(c, "prompt-cancel", locales.ShortcutsCancel(), false).Clicked() {

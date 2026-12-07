@@ -565,6 +565,8 @@ func TestShareMixOnYouTube(t *testing.T) {
 	if s.naming == nil || s.naming.value != "Night walk" || s.naming.confirm != "share" {
 		t.Fatalf("sharing asks %+v", s.naming)
 	}
+	// Cleared, Keep it in step copies the mix once (mixsync_test.go).
+	click(t, s, tt, "Keep it in step")
 	asks.hold()
 	click(t, s, tt, "share")
 	asks.release()

@@ -287,7 +287,7 @@ func (s *shell) albumPage(c *ui.Context, page string) {
 
 func (s *shell) playlistPage(c *ui.Context, id string) {
 	key := "playlist:" + id
-	res := fetch(s, key, func(ctx context.Context) (media.Playlist, error) { return s.svc.Catalog.PlaylistStart(ctx, id) })
+	res := fetch(s, key, s.bringingBack(key, id, func(ctx context.Context) (media.Playlist, error) { return s.svc.Catalog.PlaylistStart(ctx, id) }))
 	switch {
 	case !res.done:
 		s.pageLoading(c, locales.CollectionKindPlaylist())
@@ -322,15 +322,11 @@ func (s *shell) playlistPage(c *ui.Context, id string) {
 		if n == 0 {
 			n = len(tracks)
 		}
-		facts := texts(owner, collaborativeFact(p), locales.LibraryTrackCount(n))
+		facts := texts(owner, collaborativeFact(p), s.mixLinkFact(p), locales.LibraryTrackCount(n))
 		if !r.reading && r.err == nil && len(tracks) > 0 {
 			facts = append(facts, fact{text: longDuration(r.length)})
 		}
-		importID := p.ID
-		if local {
-			importID = ""
-		}
-		menu := s.withShare(s.collectionMenu(p.Title, whole.Tracks, p.URL, p.Source, importID), s.mixShare(p, whole.Tracks))
+		menu := s.withShare(s.collectionMenu(p.Title, whole.Tracks, p.URL, p.Source, p.ID), s.mixShare(p, whole.Tracks))
 		// A mix, and a playlist of the user's library, pins to the top of
 		// the library, and the sidebar.
 		if local || p.Saved || p.Editable || p.Collaborative || s.pinned(p.ID) {
@@ -344,6 +340,7 @@ func (s *shell) playlistPage(c *ui.Context, id string) {
 		if local || p.Saved || p.Editable || p.Collaborative || len(s.svc.Collection.TagsOf(p.ID)) > 0 {
 			menu = s.withTags(menu, playlistMark(p), []string{p.ID})
 		}
+		menu = s.withMixSync(menu, p, whole.Tracks)
 		if local {
 			base := menu
 			menu = func(m *ui.Menu) {
@@ -462,11 +459,12 @@ func (s *shell) mixDialogs(c *ui.Context, key string) {
 			s.renaming = false
 		}
 	})
-	if s.confirm(c, "delete-mix", &s.deleting, locales.CollectionDeleteMix(), locales.CollectionDeleteMixQuestion(s.deleteTitle), locales.LibraryDelete()) {
+	if chosen, also := s.confirmMixDelete(c); chosen {
 		if err := s.svc.Collection.DeletePlaylist(s.deleteID); err != nil {
 			s.notes = append(s.notes, noticeOf(err))
 		} else {
 			s.notes = append(s.notes, player.Notice{Message: locales.LibraryDeleted(s.deleteTitle)})
+			also()
 			s.navigate("/library/mixes")
 		}
 	}
@@ -601,9 +599,10 @@ func (s *shell) keepPlaylist(key string, p media.Playlist) {
 // it, save it as a mix or a playlist, open it on its service or copy its
 // link there.
 //
-// importID is the ID of a service's playlist, which the menu copies into a
-// mix, or "".
-func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string, source media.Source, importID string) func(m *ui.Menu) {
+// id is the ID of the playlist the menu is of, or "": a service's, which
+// the menu copies into a mix, or a mix, which Save as a YouTube Music
+// playlist can keep in step with the playlist it makes (mixsync.go).
+func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string, source media.Source, id string) func(m *ui.Menu) {
 	return func(m *ui.Menu) {
 		if len(tracks) > 0 {
 			if m.Item(locales.LibraryPlayNext()).Chosen() {
@@ -630,12 +629,13 @@ func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string
 				s.promptName(locales.LibraryNewYouTubePlaylist(), locales.RailName(), title, locales.RailCreate(), func(name string) {
 					s.createYouTubePlaylist(name, tracks, func(p media.Playlist) { s.navigate(playlistPath(p.ID)) })
 				})
+				s.offerKeepInStep(media.Playlist{ID: id, Title: title}, tracks, media.Private)
 			}
 			s.editAlbumOf(m, source, tracks)
 			s.exportListItem(m, title, tracks)
 		}
-		if importID != "" && m.Item(locales.CollectionCopyIntoMix()).Chosen() {
-			s.importPlaylist(importID)
+		if id != "" && source != media.SourceLocal && m.Item(locales.CollectionCopyIntoMix()).Chosen() {
+			s.importPlaylist(id)
 		}
 		if rawURL != "" {
 			if m.Item(locales.LibraryOpenOn(sourceName(source))).Chosen() {

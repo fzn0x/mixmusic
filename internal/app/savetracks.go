@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/fzn0x/mixmusic/internal/match"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/youtube"
@@ -50,6 +51,10 @@ type SaveOptions struct {
 	// YouTube Music were looked for, of how many, as they are: from
 	// goroutines of their own, one at a time.
 	Finding func(done, of int)
+	// Sure has a track that couldn't be looked for on YouTube Music, as
+	// when the network fails, fail the look, rather than count as not
+	// found: a send of a mix kept in step (mixsync.go) would take it out.
+	Sure bool
 }
 
 // findWorkers is how many tracks are looked for on YouTube Music at once.
@@ -216,12 +221,35 @@ type found struct {
 	track map[string]media.Track
 }
 
-// youtubeVideos finds the videos on YouTube Music of tracks, those of a
-// Spotify track by its recording there, looking for findWorkers at once,
-// as finding tells, and counts in saved those it has none of. A video two
-// tracks share goes once: the second is held, as a playlist that holds it
-// already leaves it out. It fails only once ctx ended.
+// youtubeVideos finds the videos on YouTube Music of tracks, as
+// trackVideos does, each once: a video two tracks share goes once, and the
+// second is held, as a playlist that holds it already leaves it out. It
+// fails only once ctx ended.
 func (a *App) youtubeVideos(ctx context.Context, tracks []media.Track, finding func(done, of int)) (Saved, found, error) {
+	saved, ids, err := a.trackVideos(ctx, tracks, SaveOptions{Finding: finding})
+	if err != nil {
+		return saved, found{}, err
+	}
+	videos := found{track: map[string]media.Track{}}
+	for i, id := range ids {
+		switch _, twice := videos.track[id]; {
+		case id == "":
+		case twice:
+			saved.Held = append(saved.Held, tracks[i])
+		default:
+			videos.track[id] = tracks[i]
+			videos.ids = append(videos.ids, id)
+		}
+	}
+	return saved, videos, nil
+}
+
+// trackVideos finds the video on YouTube Music of each of tracks, in their
+// order, that of a Spotify track by its recording there, looking for
+// findWorkers at once, as o.Finding tells: "" for one it has none of,
+// which saved counts. It fails once ctx ended, and with o.Sure once a
+// track couldn't be looked for.
+func (a *App) trackVideos(ctx context.Context, tracks []media.Track, o SaveOptions) (Saved, []string, error) {
 	saved := Saved{Asked: len(tracks)}
 	ids := make([]string, len(tracks))
 	var look []int
@@ -240,25 +268,33 @@ func (a *App) youtubeVideos(ctx context.Context, tracks []media.Track, finding f
 	}
 	if len(look) > 0 {
 		var (
-			mu   sync.Mutex
-			done int
-			wg   sync.WaitGroup
+			mu     sync.Mutex
+			done   int
+			wg     sync.WaitGroup
+			failed error
 		)
 		next := make(chan int)
 		for range min(findWorkers, len(look)) {
 			wg.Go(func() {
 				for i := range next {
 					id := ""
+					var lost error
 					if a.matcher != nil {
-						if rec, err := a.matcher.Match(ctx, tracks[i]); err == nil {
+						rec, err := a.matcher.Match(ctx, tracks[i])
+						if err == nil {
 							_, id, _ = media.ParseID(rec.ID)
+						} else if !errors.Is(err, match.ErrNoMatch) {
+							lost = err
 						}
 					}
 					mu.Lock()
 					ids[i] = id
 					done++
-					if finding != nil {
-						finding(done, len(look))
+					if failed == nil {
+						failed = lost
+					}
+					if o.Finding != nil {
+						o.Finding(done, len(look))
 					}
 					mu.Unlock()
 				}
@@ -275,7 +311,10 @@ func (a *App) youtubeVideos(ctx context.Context, tracks []media.Track, finding f
 		close(next)
 		wg.Wait()
 		if err := ctx.Err(); err != nil {
-			return saved, found{}, err
+			return saved, nil, err
+		}
+		if o.Sure && failed != nil {
+			return saved, nil, failed
 		}
 		for _, i := range look {
 			if ids[i] == "" {
@@ -283,18 +322,7 @@ func (a *App) youtubeVideos(ctx context.Context, tracks []media.Track, finding f
 			}
 		}
 	}
-	videos := found{track: map[string]media.Track{}}
-	for i, id := range ids {
-		switch _, twice := videos.track[id]; {
-		case id == "":
-		case twice:
-			saved.Held = append(saved.Held, tracks[i])
-		default:
-			videos.track[id] = tracks[i]
-			videos.ids = append(videos.ids, id)
-		}
-	}
-	return saved, videos, nil
+	return saved, ids, nil
 }
 
 // spotifyOnes are the items of Spotify of tracks, by their URIs, in their

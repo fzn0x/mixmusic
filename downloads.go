@@ -313,17 +313,68 @@ func (s *shell) downloadPlaylist(id string) {
 	}()
 }
 
-// downloadMark tells, after a track's source mark, where its download is:
-// downloaded, waiting, downloading as a ring that fills, or failed, with
-// the reason in its label and tooltip. It takes its room in every row
-// while the downloads hold anything, so that the columns stay in line, and
-// none otherwise.
+// trackVideoID returns the YouTube video ID backing t using only in-memory
+// state (t itself for YouTube Music tracks, or the already-known match for
+// Spotify tracks).
+func (s *shell) trackVideoID(t media.Track) string {
+	if t.Source == media.SourceFile {
+		return ""
+	}
+	if src, id, err := media.ParseID(t.ID); err == nil && src == media.SourceYouTube {
+		return id
+	}
+	if yt, ok := s.svc.Player.Matched(t); ok {
+		if src, id, err := media.ParseID(yt.ID); err == nil && src == media.SourceYouTube {
+			return id
+		}
+	}
+	return ""
+}
+
+// downloadMark tells, after a track's source mark, where its offline copy is:
+// downloaded, waiting, downloading as a ring that fills, failed, caching into
+// the offline audio cache, or cached offline. It takes its room in every row
+// while downloads or the offline cache hold anything, so that the columns stay
+// in line, and none otherwise.
 func (s *shell) downloadMark(c *ui.Context, key string, t media.Track, on bool) {
-	if !s.kept.Any() {
+	s.drawOfflineMark(c, key, t, on, true)
+}
+
+// downloadMarkInline draws the same offline mark as downloadMark without
+// reserving space when the track has no download or cache status.
+func (s *shell) downloadMarkInline(c *ui.Context, key string, t media.Track, on bool) {
+	s.drawOfflineMark(c, key, t, on, false)
+}
+
+func (s *shell) drawOfflineMark(c *ui.Context, key string, t media.Track, on, reserve bool) {
+	if !s.kept.Any() && !s.cacheSnap.Any() {
+		return
+	}
+	st := s.kept.State(t.ID)
+	var (
+		sharedDone bool
+		caching    bool
+		cacheProg  float64
+		cachedDone bool
+	)
+	if st.Kind == downloads.None {
+		if video := s.trackVideoID(t); video != "" {
+			switch {
+			case s.kept.HasVideo(video):
+				sharedDone = true
+			default:
+				if prog, ok := s.cacheSnap.Writing(video); ok {
+					caching, cacheProg = true, prog
+				} else if s.cacheSnap.Has(video) {
+					cachedDone = true
+				}
+			}
+		}
+	}
+	if !reserve && st.Kind == downloads.None && !sharedDone && !caching && !cachedDone {
 		return
 	}
 	k := &s.lk
-	st := s.kept.State(t.ID)
 	box := ui.Box(c.Key(key)).Size(14, 14).Shrink(0).Center()
 	// The current row is flooded with the accent, or, with tonal controls,
 	// filled quieter: the mark takes the inks that read there, as the
@@ -335,18 +386,18 @@ func (s *shell) downloadMark(c *ui.Context, key string, t media.Track, on bool) 
 	case on:
 		ink, track, accent, danger = k.accentText, k.accentText.Alpha(0.4), k.accentText, k.accentText
 	}
-	switch st.Kind {
-	case downloads.Done:
+	switch {
+	case st.Kind == downloads.Done:
 		box.Label(locales.DownloadsMarkDone()).Tooltip(locales.DownloadsMarkDone()).Children(func() {
 			ui.Icon(c, icon("download")).FontSize(13).TextColor(ink)
 		})
-	case downloads.Waiting:
+	case st.Kind == downloads.Waiting:
 		box.Label(locales.DownloadsMarkWaiting()).Tooltip(locales.DownloadsMarkWaiting()).Draw(func(p *ui.Painter, r ui.Rect) {
 			var ring ui.Path
 			ring.Circle(r.X+7, r.Y+7, 5.5)
 			p.StrokePath(&ring, 1.5, track)
 		})
-	case downloads.Downloading:
+	case st.Kind == downloads.Downloading:
 		label := locales.DownloadsDownloading()
 		if st.Progress >= 0 {
 			label = locales.DownloadsMarkProgress(int(math.Round(st.Progress * 100)))
@@ -360,10 +411,36 @@ func (s *shell) downloadMark(c *ui.Context, key string, t media.Track, on bool) 
 			arc.Trim(0, v)
 			p.StrokePath(&arc, 1.5, accent)
 		})
-	case downloads.Failed:
+	case st.Kind == downloads.Failed:
 		label := locales.DownloadsMarkFailed(downloadReason(st.Reason, st.Why))
 		box.Label(label).Tooltip(label).Children(func() {
 			ui.Icon(c, icon("alert")).FontSize(13).TextColor(danger)
+		})
+	case sharedDone:
+		box.Label(locales.DownloadsMarkDone()).Tooltip(locales.DownloadsMarkDone()).Children(func() {
+			ui.Icon(c, icon("download")).FontSize(13).TextColor(ink.Alpha(0.8))
+		})
+	case caching:
+		label := locales.DownloadsMarkCaching()
+		if cacheProg > 0 {
+			label = locales.DownloadsMarkCachingProgress(int(math.Round(cacheProg * 100)))
+		}
+		v := float32(max(cacheProg, 0.04))
+		box.Label(label).Tooltip(label).Draw(func(p *ui.Painter, r ui.Rect) {
+			var ring, arc ui.Path
+			ring.Circle(r.X+7, r.Y+7, 5.5)
+			p.StrokePath(&ring, 1.5, track)
+			circleFromTop(&arc, r.X+7, r.Y+7, 5.5)
+			arc.Trim(0, v)
+			p.StrokePath(&arc, 1.5, ink)
+		})
+	case cachedDone:
+		label := locales.DownloadsMarkCached()
+		if s.set.CacheWithDownloads {
+			label = locales.DownloadsMarkCachedMerged()
+		}
+		box.Label(label).Tooltip(label).Children(func() {
+			ui.Icon(c, icon("cached")).FontSize(13).TextColor(ink.Alpha(0.8))
 		})
 	}
 }

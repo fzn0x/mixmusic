@@ -26,6 +26,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/plugins"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -147,10 +148,12 @@ type shell struct {
 	pendingMu sync.Mutex
 	pending   []func()
 
-	// st is what the player does, as the frame shows it, and kept what the
-	// downloads hold and do.
-	st   player.State
-	kept *downloads.Snapshot
+	// st is what the player does, as the frame shows it, kept what the
+	// downloads hold and do, and cacheSnap what the offline audio cache
+	// holds or writes now.
+	st        player.State
+	kept      *downloads.Snapshot
+	cacheSnap *stream.CacheSnapshot
 	// artURL is the artwork the accent follows, and artColor its colour,
 	// once known: the colour Greenroom's and Glasshouse's grounds take
 	// too.
@@ -594,6 +597,7 @@ func newShell(a *app.App, p *player.Player) *shell {
 	// the music on this computer do.
 	s.art = newArtworks(s.update, keptArt{s.localArt, s.svc.System.Artwork()})
 	s.kept = s.svc.Downloads.Snapshot()
+	s.cacheSnap = s.svc.System.CacheSnapshot()
 	s.refresh()
 	// The side panel the user left.
 	s.panel = shownPanel(s.set.Panel)
@@ -653,6 +657,7 @@ func (s *shell) follow(stop ...func()) {
 		s.followLyricsTiming(),
 		s.followLyricsPicks(),
 		s.svc.Downloads.Watch(func() { s.win.Invalidate() }),
+		s.svc.System.WatchCache(func() { s.win.Invalidate() }),
 		s.svc.LocalFiles.Watch(func() { s.win.Invalidate() }),
 		s.svc.Downloads.OnNetwork(func(online bool) { s.update(func() { s.followNetwork(online) }) }),
 		s.followListChecks(),

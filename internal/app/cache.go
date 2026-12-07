@@ -105,6 +105,14 @@ type MoveCacheResult struct {
 // CacheFolder returns the active directory storing cached audio.
 func (s *System) CacheFolder() string { return s.a.cache.Folder() }
 
+// CacheSnapshot returns an immutable view of video IDs stored in or streaming
+// into the offline audio cache.
+func (s *System) CacheSnapshot() *stream.CacheSnapshot { return s.a.cache.Snapshot() }
+
+// WatchCache notifies fn whenever cached or in-progress tracks change, until
+// cancel is called.
+func (s *System) WatchCache(fn func()) (cancel func()) { return s.a.cache.Watch(fn) }
+
 // DefaultCacheFolder returns the system default directory for cached audio.
 func (s *System) DefaultCacheFolder() string { return s.a.defaultCacheDir() }
 

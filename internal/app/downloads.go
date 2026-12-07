@@ -5,6 +5,7 @@ package app
 import (
 	"context"
 	"path/filepath"
+	"sync"
 
 	"github.com/egoist/mygo"
 
@@ -31,6 +32,25 @@ func (a *App) openDownloads(folder string) {
 		Hides: a.hidesExplicit, Done: a.downloadDone, Language: a.audioLanguage}
 	a.downloads = downloads.Open(folder, o)
 	a.proxy.Kept = a.downloads
+	// When the offline cache shares the downloads audio folder, a promoted
+	// cache file stays at the same path and moves into the downloads index
+	// right after Cache.Take. Drop the cached snapshot whenever downloaded
+	// track count or byte size changes (skipping per-tick progress updates).
+	var syncMu sync.Mutex
+	initSt := a.downloads.Snapshot().Status()
+	lastTracks, lastBytes := initSt.Tracks, initSt.Bytes
+	a.downloads.Watch(func() {
+		st := a.downloads.Snapshot().Status()
+		syncMu.Lock()
+		changed := st.Tracks != lastTracks || st.Bytes != lastBytes
+		if changed {
+			lastTracks, lastBytes = st.Tracks, st.Bytes
+		}
+		syncMu.Unlock()
+		if changed && a.cache != nil && a.settings.Get().Clean().CacheWithDownloads {
+			a.cache.Invalidate()
+		}
+	})
 	keepOutOfBackup(folder)
 }
 

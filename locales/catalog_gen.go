@@ -16236,6 +16236,68 @@ func (msgs Messages) DownloadsLikedSongs() string {
 	return Catalog.Format(msgs.locale, "downloadsLikedSongs", nil)
 }
 
+// DownloadsMarkCached says "Cached offline"
+// in the language the app shows.
+//
+// Mark on a track's row and its tooltip when kept in the offline cache.
+func DownloadsMarkCached() string { return In(i18n.Locale()).DownloadsMarkCached() }
+
+// DownloadsMarkCached says "Cached offline"
+// in the language of msgs.
+//
+// Mark on a track's row and its tooltip when kept in the offline cache.
+func (msgs Messages) DownloadsMarkCached() string {
+	return Catalog.Format(msgs.locale, "downloadsMarkCached", nil)
+}
+
+// DownloadsMarkCachedMerged says "Cached offline in downloads folder"
+// in the language the app shows.
+//
+// Mark on a track's row and its tooltip when kept in the offline cache
+// while merged with downloads.
+func DownloadsMarkCachedMerged() string { return In(i18n.Locale()).DownloadsMarkCachedMerged() }
+
+// DownloadsMarkCachedMerged says "Cached offline in downloads folder"
+// in the language of msgs.
+//
+// Mark on a track's row and its tooltip when kept in the offline cache
+// while merged with downloads.
+func (msgs Messages) DownloadsMarkCachedMerged() string {
+	return Catalog.Format(msgs.locale, "downloadsMarkCachedMerged", nil)
+}
+
+// DownloadsMarkCaching says "Caching offline"
+// in the language the app shows.
+//
+// Mark on a track's row and its tooltip while its audio streams into the
+// offline cache.
+func DownloadsMarkCaching() string { return In(i18n.Locale()).DownloadsMarkCaching() }
+
+// DownloadsMarkCaching says "Caching offline"
+// in the language of msgs.
+//
+// Mark on a track's row and its tooltip while its audio streams into the
+// offline cache.
+func (msgs Messages) DownloadsMarkCaching() string {
+	return Catalog.Format(msgs.locale, "downloadsMarkCaching", nil)
+}
+
+// DownloadsMarkCachingProgress says "Caching offline, {percent}%"
+// in the language the app shows.
+//
+// Mark on a track's row while its audio streams into the offline cache.
+func DownloadsMarkCachingProgress(percent int) string {
+	return In(i18n.Locale()).DownloadsMarkCachingProgress(percent)
+}
+
+// DownloadsMarkCachingProgress says "Caching offline, {percent}%"
+// in the language of msgs.
+//
+// Mark on a track's row while its audio streams into the offline cache.
+func (msgs Messages) DownloadsMarkCachingProgress(percent int) string {
+	return Catalog.Format(msgs.locale, "downloadsMarkCachingProgress", map[string]any{"percent": percent})
+}
+
 // DownloadsMarkDone says "Downloaded"
 // in the language the app shows.
 //

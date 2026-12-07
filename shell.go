@@ -19,6 +19,7 @@ func (s *shell) view(c *ui.Context) {
 	s.st = s.p.State()
 	s.startPage()
 	s.kept = s.svc.Downloads.Snapshot()
+	s.cacheSnap = s.svc.System.CacheSnapshot()
 	s.applyZoom(c)
 	s.usePhone(c)
 	// A window that turns narrow or wide drops the fold the user gave

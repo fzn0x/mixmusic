@@ -136,6 +136,17 @@ type Playback struct {
 	// page, in place of their cover. It is off at first: it fetches more
 	// than the sound, and shows a web page there.
 	MusicVideos bool `json:"musicVideos"`
+	// MusicVideoLarger widens the picture of music videos to the now
+	// playing page's width, at its own shape, the names, the controls and
+	// the lyrics under it: Larger view (#602). It is off at first.
+	MusicVideoLarger bool `json:"musicVideoLarger"`
+	// MusicVideoQuality is the height of the pictures of music videos, as
+	// 1080 for 1080p, one of VideoQualities: Video quality (#602). At 0,
+	// Auto, each is picked for its frame.
+	MusicVideoQuality int `json:"musicVideoQuality"`
+	// MusicVideoLyrics lays the line sung over the foot of the picture of
+	// music videos: Lyrics on the video (#602). It is on at first.
+	MusicVideoLyrics bool `json:"musicVideoLyrics"`
 	// MovingCovers plays the covers that move on the now playing page and
 	// a mix's page: the GIF of a mix or of the music on the computer, and
 	// an album's clip once a source of them is chosen (#569). It is off
@@ -173,6 +184,7 @@ func defaultPlayback() Playback {
 	p.PodcastSkip = defaultPodcastSkip()
 	p.SoundMood = defaultSoundMood()
 	p.SkipDisliked = true
+	p.MusicVideoLyrics = true
 	p.SongClips = true
 	p.SkipParts = defaultSkipParts()
 	p.SleepTimer = defaultSleepTimer()
@@ -205,6 +217,9 @@ func (p Playback) clean(d Playback) Playback {
 	if p.Quality != QualitySaver {
 		p.Quality = QualityBest
 	}
+	if !slices.Contains(VideoQualities, p.MusicVideoQuality) {
+		p.MusicVideoQuality = 0
+	}
 	p.Crossfade = min(max(p.Crossfade, 0), 12)
 	if !slices.Contains(AutomixBarChoices, p.AutomixBars) {
 		p.AutomixBars = d.AutomixBars
@@ -222,6 +237,10 @@ func (p Playback) clean(d Playback) Playback {
 	p.Equalizer = p.Equalizer.clean()
 	return p
 }
+
+// VideoQualities are the heights of the pictures of music videos Video
+// quality offers beside Auto, from the largest down, as 1080 for 1080p.
+var VideoQualities = []int{2160, 1440, 1080, 720, 480, 360, 240, 144}
 
 // AutomixBarChoices are the longest blends Automix offers, in bars.
 var AutomixBarChoices = []int{4, 8, 16, 32}

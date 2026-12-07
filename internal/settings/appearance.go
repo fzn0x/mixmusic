@@ -5,6 +5,8 @@ import (
 	"math"
 	"regexp"
 	"slices"
+	"strings"
+	"unicode"
 )
 
 // Density chooses how much room the interface gives each element.
@@ -54,6 +56,38 @@ const (
 	ColorsFile ColorSource = "file"
 )
 
+// Ground chooses the ground of the now playing page: the theme's, or one
+// of the cover of what plays (#602).
+type Ground string
+
+const (
+	// GroundTheme is the theme's own ground.
+	GroundTheme Ground = ""
+	// GroundColor is the cover's colour, solid, under a soft vertical
+	// gradient.
+	GroundColor Ground = "color"
+	// GroundGradient runs from the cover's colour to the theme's ground.
+	GroundGradient Ground = "gradient"
+	// GroundBlur is the cover, blurred to a wash of its colours.
+	GroundBlur Ground = "blur"
+	// GroundBlurGradient is the cover blurred, fading to the theme's
+	// ground at the foot.
+	GroundBlurGradient Ground = "blur-gradient"
+	// GroundLights lights the theme's ground with the cover's colour.
+	GroundLights Ground = "lights"
+	// GroundDrifting is GroundLights, drifting, still while the computer
+	// asks for less motion.
+	GroundDrifting Ground = "drifting-lights"
+)
+
+// Grounds are the grounds of the now playing page, in the order the
+// settings list them.
+var Grounds = []Ground{GroundTheme, GroundColor, GroundGradient, GroundBlur, GroundBlurGradient, GroundLights, GroundDrifting}
+
+// maxFontName bounds the length of the families of TextFont and
+// TitleFont, in bytes.
+const maxFontName = 256
+
 // maxColorFile bounds the length of Settings.ColorFile, in bytes.
 const maxColorFile = 4096
 
@@ -92,11 +126,25 @@ type Appearance struct {
 	Density Density `json:"density"`
 	// Layout is the layout design; settings from before it have Blend's.
 	Layout Layout `json:"layout"`
+	// TextFont is the family the interface's text is set in, in place of
+	// the theme's: one MixMusic carries, one the computer has, or one of
+	// a font file kept in the data folder's fonts (#602). The theme's
+	// while empty.
+	TextFont string `json:"textFont"`
+	// TitleFont is the family of the titles, in place of the theme's, as
+	// TextFont is of the text.
+	TitleFont string `json:"titleFont"`
 	// FontScale scales the text, from 0.85 to 1.3.
 	FontScale float64 `json:"fontScale"`
 	// Zoom scales the whole interface, one of ZoomSteps: the text, which
 	// FontScale scales too, and everything else.
 	Zoom float64 `json:"zoom"`
+	// NowPlayingGround is the ground of the now playing page (#602): the
+	// theme's at first.
+	NowPlayingGround Ground `json:"nowPlayingGround"`
+	// GroundUnderBar lays NowPlayingGround under the player bar too, on
+	// every page: Under the player bar too. It is off at first.
+	GroundUnderBar bool `json:"groundUnderBar"`
 	// SidebarCollapsed shows the sidebar as icons only.
 	SidebarCollapsed bool `json:"sidebarCollapsed"`
 	// WavyProgress draws the played part of the seek bar as a wave that
@@ -162,11 +210,25 @@ func (a Appearance) clean(d Appearance) Appearance {
 	if !slices.Contains(Layouts, a.Layout) {
 		a.Layout = d.Layout
 	}
+	a.TextFont, a.TitleFont = cleanFont(a.TextFont), cleanFont(a.TitleFont)
+	if !slices.Contains(Grounds, a.NowPlayingGround) {
+		a.NowPlayingGround = GroundTheme
+	}
 	if a.FontScale < 0.85 || a.FontScale > 1.3 {
 		a.FontScale = d.FontScale
 	}
 	a.Zoom = zoomStep(a.Zoom, d.Zoom)
 	return a
+}
+
+// cleanFont is the family name, without the spaces around it, or "" for
+// one too long, or with a character no family has.
+func cleanFont(name string) string {
+	name = strings.TrimSpace(name)
+	if len(name) > maxFontName || strings.ContainsFunc(name, unicode.IsControl) {
+		return ""
+	}
+	return name
 }
 
 // ActiveTheme returns the ID of the theme to show: Theme, or the light or

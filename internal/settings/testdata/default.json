@@ -251,6 +251,7 @@
   "roomGuestControl": false,
   "roomAskJoin": false,
   "roomFollowVolume": false,
+  "roomChat": true,
   "roomAnywhere": false,
   "roomPort": 0,
   "roomAddress": "",

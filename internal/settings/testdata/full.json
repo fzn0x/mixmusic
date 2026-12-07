@@ -355,6 +355,7 @@
   "roomGuestControl": true,
   "roomAskJoin": true,
   "roomFollowVolume": true,
+  "roomChat": false,
   "roomAnywhere": true,
   "roomPort": 41234,
   "roomAddress": "desk.tail1234.ts.net",

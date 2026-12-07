@@ -375,8 +375,9 @@ func TestStatsCountEveryPlay(t *testing.T) {
 	if top := s.TopTracks[0]; top.Track.ID != liked.ID || top.Plays < days || len(top.Track.Artwork) == 0 {
 		t.Errorf("the top track = %+v", top)
 	}
-	if week := l.Stats(7); week.Plays != 14 {
-		t.Errorf("the last 7 days count %d plays, want 14", week.Plays)
+	// Today, a new year's day of no plays yet, and the six days before.
+	if week := l.Stats(7); week.Plays != 12 {
+		t.Errorf("the last 7 days count %d plays, want 12", week.Plays)
 	}
 	if got := l.RecapYears(); !slices.Equal(got, []int{2026, 2025, 2024}) {
 		t.Errorf("years %v", got)

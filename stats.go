@@ -1,9 +1,19 @@
 package main
 
+// The Stats page: what the user listened to over the last 7 or 30 days,
+// all time, or a week, a month or a year of the calendar, which arrows
+// step back through to the first play counted (#544); and Your year
+// (recap.go). Each tells its minutes, plays and different songs, artists
+// and albums, with the change from the span before, its chart, its top
+// songs, artists and albums, every one of them on Show all, and the
+// user's habits (statshabits.go), and shares as an image or a mix
+// (statsshare.go).
+
 import (
 	"math"
 	"time"
 
+	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -11,10 +21,26 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
+// statsRanges are the pivots of Stats before Your year: the last days, all
+// time, and the periods of the calendar.
 var statsRanges = []struct {
-	label func() string
-	days  int
-}{{locales.StatsThisWeek, 7}, {locales.StatsThisMonth, 30}, {locales.StatsAllTime, 0}}
+	label  func() string
+	days   int
+	period statsPeriod
+}{
+	{locales.StatsLast7Days, 7, periodNone}, {locales.StatsLast30Days, 30, periodNone}, {locales.StatsAllTime, 0, periodNone},
+	{locales.StatsWeek, 0, periodWeek}, {locales.StatsMonth, 0, periodMonth}, {locales.StatsYear, 0, periodYear},
+}
+
+// statsShown is what Stats shows: its sums, and what names them.
+type statsShown struct {
+	st library.Stats
+	// name is the range or the period, as the card's heading and its
+	// file's name say it, and dates its days, "" where name tells them.
+	name, dates string
+	// change names the span the changes are from, for StatsChangeFrom.
+	change string
+}
 
 // statsPage shows what the user listened to: artists rank as circles on
 // one fixed size ramp, and each service's share shows as two rings.
@@ -37,43 +63,123 @@ func (s *shell) statsPage(c *ui.Context) {
 			s.recapView(c, years)
 			return
 		}
-		st := s.svc.Collection.Stats(statsRanges[s.statsRange].days)
-		if st.Plays == 0 {
+		r := statsRanges[s.statsRange]
+		now := recapClock()
+		first, played := s.svc.Collection.FirstPlayed()
+		var v statsShown
+		switch {
+		case r.period != periodNone:
+			sp := s.statsPeriodNav(c, r.period, first, played)
+			v = statsShown{st: s.svc.Collection.StatsOf(sp), name: periodLabel(r.period, sp)}
+			if r.period != periodWeek {
+				v.dates = spanDates(sp, first, now)
+			}
+			v.change = [...]string{periodWeek: "week", periodMonth: "month", periodYear: "year"}[r.period]
+		default:
+			v = statsShown{st: s.svc.Collection.Stats(r.days), name: r.label()}
+			v.dates = spanDates(library.Span{From: v.st.From, Until: v.st.Until}, first, now)
+			if r.days > 0 {
+				v.change = "days" + count(r.days)
+			}
+		}
+		if v.st.Plays == 0 {
 			ui.Text(c, k.words(locales.StatsNothingCounted())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
 			ui.Text(c, locales.StatsCountRule()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight())
 			return
 		}
-		hours := st.Minutes / 60
-		spent := locales.FormatMinutes(st.Minutes)
-		if hours > 0 {
-			spent = locales.FormatHourMinutes(hours, st.Minutes%60)
-		}
-		// One message, whose bold and coloured parts are its placeholders.
-		size := k.subtitleSize()
-		bold := ui.Span{Size: size, Weight: 400}
-		headline := locales.StatsHeadline(mark(0, locales.StatsPlayedTracks(st.Plays)), mark(1, spent),
-			mark(2, locales.StatsFromSpotify(st.Spotify)), mark(3, locales.StatsFromYouTube(st.YouTube)))
-		ui.RichText(c, spansOf(headline, ui.Span{Size: size, Weight: 300}, bold, bold,
-			ui.Span{Size: size, Weight: 300, Color: k.spotify}, ui.Span{Size: size, Weight: 300, Color: k.youtube})...,
-		).MaxWidth(760).Margin(0, 0, 48)
-		s.dayChart(c, st.Daily)
-		ui.Row(c).Gap(48).Wrap().AlignItems(ui.Start).Margin(0, 0, 48).Children(func() {
-			ui.Column(c).Width(320).Children(func() {
-				s.sectionTitle(c, locales.StatsTheMix())
-				s.venn(c, st.Spotify, st.YouTube)
-			})
-			ui.Column(c).Grow(1).Basis(320).Children(func() {
-				s.sectionTitle(c, locales.StatsTopArtists())
-				s.artistCircles(c, st.TopArtists)
-			})
-		})
-		s.sectionTitle(c, locales.StatsTopTracks())
-		tracks := make([]media.Track, len(st.TopTracks))
-		for i, t := range st.TopTracks {
-			tracks[i] = t.Track
-		}
-		s.trackList(c, "top-tracks", tracks, trackListOptions{art: true, album: true})
+		s.statsView(c, v)
 	})
+}
+
+// statsView shows the sums of a range or a period.
+func (s *shell) statsView(c *ui.Context, v statsShown) {
+	k := &s.lk
+	st := v.st
+	hours := st.Minutes / 60
+	spent := locales.FormatMinutes(st.Minutes)
+	if hours > 0 {
+		spent = locales.FormatHourMinutes(hours, st.Minutes%60)
+	}
+	// One message, whose bold and coloured parts are its placeholders.
+	size := k.subtitleSize()
+	bold := ui.Span{Size: size, Weight: 400}
+	headline := locales.StatsHeadline(mark(0, locales.StatsPlayedTracks(st.Plays)), mark(1, spent),
+		mark(2, locales.StatsFromSpotify(st.Spotify)), mark(3, locales.StatsFromYouTube(st.YouTube)))
+	ui.RichText(c, spansOf(headline, ui.Span{Size: size, Weight: 300}, bold, bold,
+		ui.Span{Size: size, Weight: 300, Color: k.spotify}, ui.Span{Size: size, Weight: 300, Color: k.youtube})...,
+	).MaxWidth(760).Margin(0, 0, 32)
+	s.statsTotals(c, st, v.change)
+	s.dayChart(c, st)
+	ui.Row(c).Gap(48).Wrap().AlignItems(ui.Start).Margin(0, 0, 8).Children(func() {
+		ui.Column(c).Width(320).Children(func() {
+			s.sectionTitle(c, locales.StatsTheMix())
+			s.venn(c, st.Spotify, st.YouTube)
+		})
+		ui.Column(c).Grow(1).Basis(320).Children(func() {
+			s.sectionTitle(c, locales.StatsTopArtists())
+			s.artistCircles(c, s.keptArtists(st.All.Artists, statsTop))
+		})
+	})
+	s.statsAllArtists(c, st)
+	s.statsLists(c, st)
+	s.statsHabits(c, st)
+	s.statsShare(c, v)
+}
+
+// statsTotals shows the sums of a span: minutes, plays, and the different
+// songs, artists and albums, each with its change from the span before,
+// which change names, unless that one had no plays.
+func (s *shell) statsTotals(c *ui.Context, st library.Stats, change string) {
+	k := &s.lk
+	var before library.Totals
+	known := st.Before != nil && st.Before.Plays > 0 && change != ""
+	if known {
+		before = *st.Before
+	}
+	totals := []struct {
+		n, was int
+		name   string
+	}{
+		{st.Minutes, before.Minutes, locales.StatsTotalMinutes(st.Minutes)},
+		{st.Plays, before.Plays, locales.StatsTotalPlays(st.Plays)},
+		{st.Songs, before.Songs, locales.StatsTotalSongs(st.Songs)},
+		{st.Artists, before.Artists, locales.StatsTotalArtists(st.Artists)},
+		{st.Albums, before.Albums, locales.StatsTotalAlbums(st.Albums)},
+	}
+	ui.Row(c).Gap(32).Wrap().Margin(0, 0, 8).Children(func() {
+		for i, t := range totals {
+			moved := ""
+			if known && t.was > 0 {
+				moved = changeOf(t.n, t.was)
+			}
+			label := numeral(t.n) + " " + t.name
+			if moved != "" {
+				label += ", " + moved
+			}
+			ui.Column(c.Key("stats-total-" + count(i))).Gap(2).MinWidth(88).Label(label).Children(func() {
+				ui.Text(c, numeral(t.n)).FontSize(k.titleSize()).FontWeight(k.displayWeight()).Font(k.display).FontFeatures("tnum").SingleLine()
+				ui.Text(c, t.name).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+				if moved != "" {
+					ink := k.muted
+					if t.n > t.was {
+						ink = k.accent
+					}
+					ui.Text(c, moved).FontSize(k.captionSize()).TextColor(ink).FontFeatures("tnum").SingleLine()
+				}
+			})
+		}
+	})
+	if known {
+		ui.Text(c, locales.StatsChangeFrom(change)).FontSize(k.captionSize()).TextColor(k.muted)
+	}
+	ui.Box(c).Height(40)
+}
+
+// changeOf writes how much now moved from was, which isn't 0, as a
+// percent with its sign, in the language's way: "+12%", "-8 %".
+func changeOf(now, was int) string {
+	return i18n.FormatNumber(i18n.Locale(), float64(now-was)/float64(was),
+		i18n.NumberOptions{Percent: true, HalfEven: true, SignDisplay: i18n.SignExceptZero})
 }
 
 // niceCeil rounds a value up to a clean tick: 1, 2, 2.5 or 5 times a
@@ -91,14 +197,14 @@ func niceCeil(v float64) float64 {
 	return 10 * p
 }
 
-// dayTip is the day of the chart whose minutes show above it: the one the
+// dayTip is the column of a chart whose minutes show above it: the one the
 // pointer came on, or the arrow keys went to.
 type dayTip struct {
 	day            int
 	shown, pointer bool
 	// over is the column under the pointer, from 1, and focused whether
 	// the chart had the focus, in the last frame; told asks to read the
-	// day out, as the keys went to it.
+	// column out, as the keys went to it.
 	over          int
 	focused, told bool
 }
@@ -113,50 +219,133 @@ func dayLabel(date string) string {
 	return locales.FormatWeekdayDayMonth(t)
 }
 
+// monthLabel writes the month of a year's chart, by the date of its first
+// day, as "March 2026".
+func monthLabel(date string) string {
+	t, err := time.ParseInLocation(time.DateOnly, date, time.Local)
+	if err != nil {
+		return date
+	}
+	return dateIn(t, "yMMMM")
+}
+
 // describeDay tells a day's minutes and plays.
 func describeDay(d library.DayPlays) string {
 	return locales.StatsDayTip(dayLabel(d.Date), d.Minutes, d.Plays)
 }
 
-// dayChart draws the minutes listened each day as columns in the accent. A
-// day's minutes and plays show above it as the pointer comes on it, or the
-// arrow keys go to it while the chart has the focus; below, the days show
-// as a table, newest first.
-func (s *shell) dayChart(c *ui.Context, days []library.DayPlays) {
+// chartBar is a column of a chart of Stats: its minutes, what its tip and
+// the screen reader tell of it, and what shows under it, if anything.
+type chartBar struct {
+	minutes   int
+	tip, axis string
+}
+
+// dayChart draws the minutes listened each day of the span, or each month
+// of a year, as columns in the accent, with a table of them, newest first.
+func (s *shell) dayChart(c *ui.Context, st library.Stats) {
 	k := &s.lk
+	days := st.Daily
 	n := len(days)
 	if n == 0 {
 		return
 	}
-	tip := &s.statsDay
+	today := recapClock().Format(time.DateOnly)
+	wide := s.paneWidth(c) >= 600
+	bars := make([]chartBar, n)
+	for i, d := range days {
+		b := chartBar{minutes: d.Minutes, tip: describeDay(d)}
+		t, err := time.ParseInLocation(time.DateOnly, d.Date, time.Local)
+		switch {
+		case err != nil:
+		case st.Months:
+			b.tip = locales.StatsDayTip(monthLabel(d.Date), d.Minutes, d.Plays)
+			if wide || i%3 == 0 {
+				b.axis = dateIn(t, "MMM")
+			}
+		case d.Date == today:
+			b.axis = locales.StatsToday()
+		case n <= 7:
+			b.axis = weekdayName(t)
+		case (n-1-i)%7 == 0 && (st.Days > 0 || st.From.IsZero()), st.Days == 0 && !st.From.IsZero() && i%7 == 0:
+			// The last days count back from today; a month, from its first.
+			b.axis = locales.FormatDayMonth(t)
+		}
+		bars[i] = b
+	}
+	title, caption, label, unit := locales.StatsDayByDay(), locales.StatsMinutesEachDay(), locales.StatsMinutesLabel(), locales.StatsColDay()
+	if st.Months {
+		title, caption, label, unit = locales.StatsMonthByMonth(), locales.StatsMinutesEachMonth(), locales.StatsMinutesEachMonth(), locales.StatsColMonth()
+	}
+	s.sectionTitle(c, title)
+	ui.Text(c, caption).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 12)
+	s.barChart(c, "stats-days", bars, &s.statsDay, label, locales.StatsArrowKeys())
+	// MyGo's Collapsible, built of its parts for pointerKeys to reach its
+	// trigger: a click on it leaves Space to play or pause.
+	ui.Column(c).Shrink(0).Margin(0, 0, 48).Children(func() {
+		t := &k.theme
+		table := ui.CollapsibleBase(c, &s.statsTable)
+		trigger := s.pointerKeys(table.Trigger).AlignSelf(ui.Start).AlignItems(ui.Center).Gap(t.Space(1)).
+			Padding(t.Space(1), 0).PaddingStart(t.Space(0.5)).PaddingEnd(t.Space(2)).Radius(t.Radius)
+		if trigger.Hovered() {
+			trigger.Background(t.SurfaceHover)
+		}
+		trigger.Children(func() {
+			disclosure(c, 90*table.Progress(), t.TextMuted)
+			ui.Text(c, k.words(locales.StatsShowTable())).SingleLine()
+		})
+		table.Panel(func() {
+			columns := []ui.TableColumn{{Title: unit}, {Title: locales.StatsColMinutes(), Width: 110, Align: ui.End}, {Title: locales.StatsColPlays(), Width: 90, Align: ui.End}}
+			// Ten rows show at once, under the header.
+			row := k.theme.Space(8)
+			ui.Table(c, &s.statsRows, columns, n, func(i, col int) {
+				d := days[n-1-i]
+				switch col {
+				case 0:
+					name := dayLabel(d.Date)
+					if st.Months {
+						name = monthLabel(d.Date)
+					}
+					ui.Text(c, name).SingleLine()
+				case 1:
+					ui.Text(c, numeral(d.Minutes)).FontFeatures("tnum")
+				case 2:
+					ui.Text(c, numeral(d.Plays)).FontFeatures("tnum")
+				}
+			}).Height(row*float32(min(n, 10)+1)+1).MaxWidth(520).Margin(8, 0, 0)
+		}).Padding(t.Space(1), 0).PaddingStart(t.Space(5.5)).Gap(t.Space(2))
+	})
+}
+
+// barChart draws bars as columns in the accent, the peak's minutes above
+// it. A column's tip shows above it as the pointer comes on it, or the
+// arrow keys go to it while the chart has the focus, which reads it out;
+// tip keeps which.
+func (s *shell) barChart(c *ui.Context, key string, bars []chartBar, tip *dayTip, label, keys string) {
+	k := &s.lk
+	n := len(bars)
+	if n == 0 {
+		return
+	}
 	tip.day = min(tip.day, n-1)
 	peak, most := 0, 0
-	for i, d := range days {
-		if d.Minutes > most {
-			peak, most = i, d.Minutes
+	for i, b := range bars {
+		if b.minutes > most {
+			peak, most = i, b.minutes
 		}
 	}
 	top := niceCeil(float64(most))
-	every := 1
-	switch {
-	case n > 31:
-		every = 15
-	case n > 7:
-		every = 7
-	}
-	s.sectionTitle(c, locales.StatsDayByDay())
-	ui.Text(c, locales.StatsMinutesEachDay()).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 12)
 	ui.Text(c, locales.FormatMinutes(int(math.Round(top)))).FontSize(k.captionSize()).TextColor(k.muted).FontFeatures("tnum")
 	// The chart reads left to right in every language, as it draws, and
-	// so do its days under it.
-	plot := ui.Box(c).Direction(ui.LeftToRight).Height(160).FillWidth().Margin(4, 0, 0).BorderWidth(0, 0, 1, 0).BorderColor(k.border).
-		Label(locales.StatsMinutesLabel()).Description(locales.StatsArrowKeys()).Focusable().
+	// so do its labels under it.
+	plot := ui.Box(c.Key(key)).Direction(ui.LeftToRight).Height(160).FillWidth().Margin(4, 0, 0).BorderWidth(0, 0, 1, 0).BorderColor(k.border).
+		Label(label).Description(keys).Focusable().
 		Draw(func(p *ui.Painter, r ui.Rect) {
 			w := r.W / float32(n)
-			for i, d := range days {
+			for i, b := range bars {
 				h := float32(0)
 				if top > 0 {
-					h = float32(float64(d.Minutes)/top) * r.H
+					h = float32(float64(b.minutes)/top) * r.H
 				}
 				if h > 0 {
 					fill := k.accent
@@ -165,8 +354,8 @@ func (s *shell) dayChart(c *ui.Context, days []library.DayPlays) {
 					}
 					p.Fill(ui.Rect{X: r.X + float32(i)*w + max(1, w*0.15), Y: r.Y + r.H - h, W: max(1, w*0.7), H: h}, fill, 0)
 				}
-				if i == peak && d.Minutes > 0 {
-					p.Text(r.X+float32(i)*w, r.Y+r.H-h-16, locales.FormatMinutes(d.Minutes), k.captionSize(), k.text)
+				if i == peak && b.minutes > 0 {
+					p.Text(r.X+float32(i)*w, r.Y+r.H-h-16, locales.FormatMinutes(b.minutes), k.captionSize(), k.text)
 				}
 			}
 		})
@@ -182,13 +371,13 @@ func (s *shell) dayChart(c *ui.Context, days []library.DayPlays) {
 			tip.day, tip.shown, tip.pointer, tip.told = min(max(tip.day+nav.step, 0), n-1), true, false, true
 		}
 	}
-	// A column of the plot for each day, which the pointer comes on and
+	// A column of the plot for each bar, which the pointer comes on and
 	// the tip goes above.
 	columns := make([]ui.Element, n)
 	over := 0
 	plot.Children(func() {
 		ui.Row(c).Absolute().Top(0).Right(0).Bottom(0).Left(0).AlignItems(ui.Stretch).Children(func() {
-			for i := range days {
+			for i := range bars {
 				columns[i] = ui.Box(c).Grow(1).Basis(0).MinWidth(0)
 				if columns[i].Hovered() {
 					over = i + 1
@@ -213,12 +402,13 @@ func (s *shell) dayChart(c *ui.Context, days []library.DayPlays) {
 	}
 	tip.focused = plot.Focused()
 	if tip.shown {
-		told := describeDay(days[tip.day])
+		told := bars[tip.day].tip
 		if tip.told {
 			c.Announce(told)
 			tip.told = false
 		}
-		// The tip of a day at an end of the chart goes along it, not past.
+		// The tip of a column at an end of the chart goes along it, not
+		// past.
 		at, self := ui.AnchorTop, ui.AnchorBottom
 		switch f := (float32(tip.day) + 0.5) / float32(n); {
 		case f < 0.1:
@@ -234,53 +424,9 @@ func (s *shell) dayChart(c *ui.Context, days []library.DayPlays) {
 		})
 	}
 	ui.Row(c).Direction(ui.LeftToRight).FillWidth().Margin(4, 0, 12).Children(func() {
-		for i, d := range days {
-			label := ""
-			switch {
-			case i == n-1:
-				label = locales.StatsToday()
-			case (n-1-i)%every == 0:
-				if t, err := time.ParseInLocation("2006-01-02", d.Date, time.Local); err == nil {
-					if n <= 7 {
-						label = weekdayName(t)
-					} else {
-						label = locales.FormatDayMonth(t)
-					}
-				}
-			}
-			ui.Text(c, label).FontSize(k.captionSize()).TextColor(k.muted).Grow(1).Basis(0).MinWidth(0).NoWrap()
+		for _, b := range bars {
+			ui.Text(c, b.axis).FontSize(k.captionSize()).TextColor(k.muted).Grow(1).Basis(0).MinWidth(0).NoWrap()
 		}
-	})
-	// MyGo's Collapsible, built of its parts for pointerKeys to reach its
-	// trigger: a click on it leaves Space to play or pause.
-	ui.Column(c).Shrink(0).Margin(0, 0, 48).Children(func() {
-		t := &k.theme
-		table := ui.CollapsibleBase(c, &s.statsTable)
-		trigger := s.pointerKeys(table.Trigger).AlignSelf(ui.Start).AlignItems(ui.Center).Gap(t.Space(1)).
-			Padding(t.Space(1), 0).PaddingStart(t.Space(0.5)).PaddingEnd(t.Space(2)).Radius(t.Radius)
-		if trigger.Hovered() {
-			trigger.Background(t.SurfaceHover)
-		}
-		trigger.Children(func() {
-			disclosure(c, 90*table.Progress(), t.TextMuted)
-			ui.Text(c, k.words(locales.StatsShowTable())).SingleLine()
-		})
-		table.Panel(func() {
-			columns := []ui.TableColumn{{Title: locales.StatsColDay()}, {Title: locales.StatsColMinutes(), Width: 110, Align: ui.End}, {Title: locales.StatsColPlays(), Width: 90, Align: ui.End}}
-			// Ten rows show at once, under the header.
-			row := k.theme.Space(8)
-			ui.Table(c, &s.statsRows, columns, n, func(i, col int) {
-				d := days[n-1-i]
-				switch col {
-				case 0:
-					ui.Text(c, dayLabel(d.Date)).SingleLine()
-				case 1:
-					ui.Text(c, numeral(d.Minutes)).FontFeatures("tnum")
-				case 2:
-					ui.Text(c, numeral(d.Plays)).FontFeatures("tnum")
-				}
-			}).Height(row*float32(min(n, 10)+1)+1).MaxWidth(520).Margin(8, 0, 0)
-		}).Padding(t.Space(1), 0).PaddingStart(t.Space(5.5)).Gap(t.Space(2))
 	})
 }
 
@@ -358,4 +504,13 @@ func (s *shell) artistCircles(c *ui.Context, artists []library.ArtistPlays) {
 			})
 		}
 	})
+}
+
+// trackOf is the track of each of tps.
+func tracksOf(tps []library.TrackPlays) []media.Track {
+	out := make([]media.Track, len(tps))
+	for i, t := range tps {
+		out[i] = t.Track
+	}
+	return out
 }

@@ -26,12 +26,13 @@ type statsMemo struct {
 // memoStamp tells the play log and the library apart as they change.
 type memoStamp struct{ plays, library uint64 }
 
-// statsKey names the stats of the last days in a time zone. The days end
-// now, which moves: the stats are counted again each minute.
+// statsKey names the stats of a span in a time zone: its bounds and the
+// start of the span before it, in Unix seconds, and whether its chart
+// counts months.
 type statsKey struct {
-	days   int
-	minute int64
-	loc    *time.Location
+	from, until, before int64
+	months              bool
+	loc                 *time.Location
 }
 
 // recapKey names the recap of a year in a time zone.
@@ -41,7 +42,8 @@ type recapKey struct {
 }
 
 // memoSize is how many results of a kind the memo holds; past it, it
-// forgets them, as each minute makes new stats.
+// forgets them, as each day, and each span stepped through, makes new
+// stats.
 const memoSize = 16
 
 // stampOf returns the stamp of the play log as v has it, and of the
@@ -74,9 +76,15 @@ func memoized[K comparable, V any](m *statsMemo, stamp memoStamp, memos *map[K]V
 	return v
 }
 
-// clone returns s with slices of its own, which a caller may change.
+// clone returns s with slices of its own, which a caller may change, but
+// All, which they share.
 func (s Stats) clone() Stats {
-	s.TopTracks, s.TopArtists, s.Daily = slices.Clone(s.TopTracks), slices.Clone(s.TopArtists), slices.Clone(s.Daily)
+	s.TopTracks, s.TopArtists, s.TopAlbums = slices.Clone(s.TopTracks), slices.Clone(s.TopArtists), slices.Clone(s.TopAlbums)
+	s.Daily, s.Decades = slices.Clone(s.Daily), slices.Clone(s.Decades)
+	if s.Before != nil {
+		before := *s.Before
+		s.Before = &before
+	}
 	return s
 }
 

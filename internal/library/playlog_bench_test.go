@@ -139,8 +139,12 @@ func BenchmarkPlayLogStats(b *testing.B) {
 			name string
 			run  func()
 		}{
-			{"all-time", func() { countStats(v, now, 0) }},
-			{"30-days", func() { countStats(v, now, 30) }},
+			{"all-time", func() { countStats(v, Span{Until: now}) }},
+			{"30-days", func() { countStats(v, Span{From: now.AddDate(0, 0, -30), Until: now, Before: now.AddDate(0, 0, -60)}) }},
+			{"year", func() {
+				countStats(v, Span{From: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), Until: time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC),
+					Before: time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC), Months: true})
+			}},
 			{"recap", func() { countRecap(v, time.UTC, 2026) }},
 			{"recap-years", func() { recapYears(v, time.UTC) }},
 			{"play-counts", func() { playCounts(v) }},

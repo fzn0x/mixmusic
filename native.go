@@ -265,6 +265,16 @@ type shell struct {
 	statsDay   dayTip
 	statsTable bool
 	statsRows  ui.ListState
+	// statsBack is how many periods before the current one each kind of
+	// period of Stats shows (statsperiods.go); statsTips are the tips of
+	// the habits' charts, by key; statsAll the lists that show every row,
+	// whose places statsRowsOf keeps; statsArtists the artists the filter
+	// keeps, by name, all while it holds none (statslists.go).
+	statsBack    [periodYear + 1]int
+	statsTips    map[string]*dayTip
+	statsAll     map[string]bool
+	statsRowsOf  map[string]*ui.ListState
+	statsArtists map[string]bool
 	// recapPick is the year of the recap on the stats, by its place in
 	// the years it lists, the latest first.
 	recapPick int

@@ -58,10 +58,12 @@ AppImage or archive copy's.
   [folders](library.md#folders) of mixes and playlists, and your
   [tags](library.md#tags) and what each is on, by ID.
 - `plays.jsonl`: every track you played, once it counted, a line each,
-  which the stats, Your year and the Plays sort read: when, and the
-  track's ID, service, title, artists, album and length, without covers.
-  It grows by about 1 MB a year at 10 plays a day. Clear history empties
-  it.
+  which the stats, Your year and the Plays sort read: when, how long it
+  sounded, and the track's ID, service, title, artists, album, its year
+  where its source tells it, and length, without covers; a short line
+  after it tells how long it sounded in all, as it ended. It grows by
+  about 1 MB a year at 10 plays a day. Clear history empties it, and
+  [Remove from stats](library.md#stats) takes a song's lines out.
 - `mix-covers/`: the covers you chose for your mixes, cut to a square.
 - A GIF in `mix-covers/`, beside the still of a mix's cover, for one that
   moves.
@@ -155,6 +157,9 @@ AppImage or archive copy's.
   them: asked again after 7 days, and used however old offline.
 - `releases.json`: the releases of the last year of the artists you
   follow, for [New from artists you follow](library.md#new-releases).
+- `artist-genres.json`: the genres MusicBrainz gave the artists you
+  played, and their MusicBrainz IDs, for the
+  [top genres](library.md#top-genres) of Stats.
 - `lyrics-translations/`: the translations of lyrics you turned on, by
   track and language.
 - `lyrics-timing.json`: where the songs of the music videos you played
@@ -250,6 +255,7 @@ Where the credential store can't keep a secret:
 | Translate, or romanized Arabic, while it's on beside the lyrics | Unison, which has Google translate them | the lyrics of the track that plays, with its video ID |
 | Romaji, the first time you turn it on | GitHub | a download of the dictionary of kanji readings; the lyrics stay on your computer |
 | [Automix](audio-engine.md#automix), while it's on | the sources of lyrics above, the same way | the same details of the song that plays next, to tell when it sings, beside the one playing. Its audio is measured on your computer, from what is downloaded to play it: nothing is sent, nor fetched for it |
+| [Top genres](library.md#top-genres) of Stats and Your year | MusicBrainz (`musicbrainz.org`) | the names of the artists you played, each once, the most played of what Stats shows first, to find them, and the MusicBrainz ID of each found, for its genres; at most one request a second, never while the network is gone, with MixMusic's name and version |
 | Last.fm, once you connect it | Last.fm | the title, artists, album and length of what you play, and when; with Send likes as loves on, the songs you like and unlike |
 | ListenBrainz, once you connect it | ListenBrainz (`api.listenbrainz.org`), or the server you name | the title, first artist, album and length of what you play, and when, that MixMusic sent it, and for YouTube Music and Spotify tracks the service, the track's page, and Spotify's address and the ISRC where known; with Send likes as loves on, the songs you like and unlike, and the title, artist and album of a song looked up for its love |
 | Libre.fm, once you connect it | Libre.fm (`libre.fm`), or the GNU FM server you name | the title, first artist, album and length of what you play, and when; with Send likes as loves on, the songs you like and unlike |

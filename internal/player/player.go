@@ -476,6 +476,13 @@ type Player struct {
 	// snapHome is the computer's volume as it was then, which the settings
 	// keep while the streams play on a remote output.
 	snapHome float64
+	// sounding is the time the current entry sounded (heard.go), on clock,
+	// which tests set.
+	sounding heardState
+	clock    func() time.Time
+	// snapHeard is the time the current entry sounded then, which Flush
+	// tells (heard.go).
+	snapHeard heardState
 
 	// writing orders the writes of the queue: written is the version of
 	// the state the last of them kept.
@@ -622,6 +629,7 @@ func New(svc Services, stream Stream, device Device, saved Saved) *Player {
 		done:      make(chan struct{}),
 		reporting: throttle{every: reportEvery},
 		saving:    throttle{every: saveEvery},
+		clock:     time.Now,
 	}
 	p.ctx, p.cancel = context.WithCancel(context.Background())
 	p.remote = device
@@ -807,6 +815,9 @@ func (p *Player) run() {
 		for _, fn := range tasks {
 			p.saveAsked = false
 			fn()
+			// An entry that stopped being current tells how long it
+			// sounded (heard.go).
+			p.heardEntry()
 			// The next track follows the current one as the state now lets
 			// it (follow.go), and a stream that queues the next ones has them
 			// as they are now (queuer.go).
@@ -834,6 +845,7 @@ func (p *Player) publish() {
 	p.snap = p.s
 	p.snapOrder, p.snapPlayed = p.unshuffled, p.played
 	p.snapHome = p.home.volume
+	p.snapHeard = p.sounding
 	p.version++
 	subs, noticed := p.subs, p.noticed
 	p.mu.Unlock()

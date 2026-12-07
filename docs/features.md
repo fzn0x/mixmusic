@@ -157,8 +157,12 @@ What you keep in MixMusic and on your services, and what you did with it.
 - **[Followed artists](library.md#artists-you-follow).** Lists the artists you follow in MixMusic and on each service you signed in to. *Library › Artists* · since 0.5.10
 - **[Header in the top bar](library.md#the-header-that-stays).** Scrolled down a playlist, album, artist or liked songs, the top bar shows its cover, name, Play, Shuffle and Download. *Top bar* · since 0.5.9
 - **[History](library.md#history-and-recently-played).** Lists the last 300 tracks you played, and Clear history forgets them. *Library › History* · since 0.1.0
-- **[Stats](library.md#stats).** Shows how many tracks and minutes you played this week, this month or all time, with your top artists and tracks. *Stats* · since 0.1.0
-- **[Minutes per day](library.md#stats).** Shows the minutes you listened each day as a chart, and also as a table. *Stats* · since 0.2.0
+- **[Stats](library.md#stats).** Shows how many tracks and minutes you played over the last 7 or 30 days, all time, or a week, a month or a year that arrows step back through, with your top artists, tracks and albums, every one of them on Show all. *Stats* · since 0.1.0
+- **[Minutes you heard](library.md#minutes-you-heard).** Counts the time each play really sounded, as a song skipped after 31 seconds adds 31 seconds, on a cast device and through Spotify Connect too. *Stats* · since 0.5.14
+- **[Changes and habits](library.md#stats).** Shows each total's change from the span before, and your minutes by hour, weekday and the decade of the albums. *Stats* · since 0.5.14
+- **[Top genres](library.md#top-genres).** Ranks the genres your artists played most, from MusicBrainz, with no account. *Stats* · since 0.5.14
+- **[Share and keep any span](library.md#stats).** Saves what Stats shows as a card image, and its top 50 or every song as a mix; filters its lists by artist; removes a song from the stats. *Stats* · since 0.5.14
+- **[Minutes per day](library.md#stats).** Shows the minutes you listened each day as a chart, or each month of a year, and also as a table. *Stats* · since 0.2.0
 - **[Your year](library.md#your-year).** Looks back at a year of your history: minutes, top five songs, artists and albums, your busiest month and new artists. *Stats* · since 0.5.11
 - **[Year card images](library.md#your-year).** Saves your year as a picture card in your theme's colours, square or tall for a story. *Stats* · since 0.5.11
 - **[Downloads](library.md#downloads).** Downloads tracks, albums, playlists, mixes and liked songs so they play without the network. *A track's menu, A page's Download button* · since 0.5.9

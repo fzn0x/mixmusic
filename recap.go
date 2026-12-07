@@ -1,10 +1,8 @@
 package main
 
 import (
-	"fmt"
 	"image"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -76,6 +74,10 @@ func (s *shell) recapView(c *ui.Context, years []int) {
 		s.recapList(c, locales.RecapTopArtists(), artists)
 		s.recapList(c, locales.RecapTopAlbums(), albums)
 	})
+	// The year's every song and artist, ranked as the stats of the year
+	// rank them (#544).
+	year := s.svc.Collection.StatsOf(periodSpan(periodYear, time.Date(r.Year, 6, 1, 12, 0, 0, 0, recapClock().Location()), 0))
+	s.statsGenres(c, year.All.Artists)
 
 	if facts := recapFacts(r); len(facts) > 0 {
 		s.sectionTitle(c, locales.RecapMoments())
@@ -99,6 +101,7 @@ func (s *shell) recapView(c *ui.Context, years []int) {
 		if s.button(c, "recap-save-story", story, false).Clicked() {
 			s.keepCard(recapFileName(r, sharecard.Story), nil, sharecard.Story, s.recapCard(r))
 		}
+		s.saveAsMixButton(c, "recap-mix", strconv.Itoa(r.Year), year.All.Tracks)
 	})
 }
 
@@ -109,11 +112,14 @@ type recapRow struct {
 	plays        int
 }
 
-// recapList shows a ranking, the first row first.
+// recapList shows a ranking, the first row first, under its title unless
+// it's "".
 func (s *shell) recapList(c *ui.Context, title string, rows []recapRow) {
 	k := &s.lk
 	ui.Column(c).Grow(1).Basis(240).MinWidth(0).Gap(10).Children(func() {
-		s.sectionTitle(c, title)
+		if title != "" {
+			s.sectionTitle(c, title)
+		}
 		if len(rows) == 0 {
 			ui.Text(c, locales.RecapNothingToRank()).FontSize(k.smallSize()).TextColor(k.muted)
 			return
@@ -190,19 +196,7 @@ func recapCardOf(r library.Recap, colors sharecard.Colors) cardBuilder {
 			},
 			Foot: []sharecard.Line{{Text: "MixMusic", Size: 34, Weight: 600, Ink: colors.Accent}},
 		}
-		section := func(title string, rows []recapRow) {
-			if len(rows) == 0 {
-				return
-			}
-			c.Lines = append(c.Lines, sharecard.Line{Text: strings.ToUpper(title), Size: 28, Weight: 600, Ink: colors.Accent, Gap: 44})
-			for i, row := range rows {
-				text := fmt.Sprintf("%d  %s", i+1, row.name)
-				c.Lines = append(c.Lines, sharecard.Line{Text: text, Size: 44, Weight: 600, Gap: 16})
-				if row.detail != "" {
-					c.Lines = append(c.Lines, sharecard.Line{Text: row.detail, Size: 30, Weight: 400, Ink: colors.Muted})
-				}
-			}
-		}
+		section := func(title string, rows []recapRow) { cardSection(&c, colors, title, rows) }
 		var songs, artists, albums []recapRow
 		for _, t := range r.TopTracks {
 			songs = append(songs, recapRow{t.Track.Title, names(t.Track.Artists), t.Plays})

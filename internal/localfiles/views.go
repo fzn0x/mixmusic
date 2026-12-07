@@ -265,6 +265,9 @@ func (e Entry) track() media.Track {
 	if e.Album != "" {
 		t.Album = &media.Ref{ID: albumID(e.albumKey()), Name: e.Album}
 	}
+	if e.Year > 0 {
+		t.Year = strconv.Itoa(e.Year)
+	}
 	if e.Art != "" {
 		t.Artwork = []media.Image{{URL: artScheme + e.Art}}
 	}

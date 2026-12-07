@@ -91,7 +91,7 @@ While a track plays and another is up next, the card's cover turns over after ab
 - **Home** has your own tiles first: Jump back in plays the track you played last, then Liked songs and Your mixes, and Add Spotify while you aren't signed in to it. Then come your shelves, such as Recently played, [New from artists you follow](library.md#new-releases), and those of YouTube Music and Spotify. The pivots at the top keep Everything, only Yours, only Spotify's or only YouTube Music's, and [Edit home](home.md#arrange-home) moves, hides and adds its shelves.
 - **Explore** has YouTube Music's new albums, singles and trending songs, its charts, and its moods and genres, each with playlists of its own.
 - **Library** has your liked songs, mixes, podcasts, downloads and history, and your library on each service you signed in to: see [Your library](library.md).
-- **Stats** shows what you listened to, day by day: see [Stats](library.md#stats).
+- **Stats** shows what you listened to, day by day, over any week, month or year: see [Stats](library.md#stats).
 
 ### The top bar
 

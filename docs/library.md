@@ -223,14 +223,33 @@ in Settings › Playback › Identify a song.
 
 ## Stats
 
-The Stats page, in the sidebar, shows what you listened to, This week, This month or All time:
+The Stats page, in the sidebar, shows what you listened to over the **Last 7 days** or the **Last 30 days**, today and the days before it, or **All time**; or over a **Week**, Monday to Sunday, a **Month** or a **Year** of the calendar, in your own time zone. A week, a month or a year shows the current one first; the arrows beside its name step back to earlier ones, as far as the one of your first play, and forward again to the current one. Each shows:
 
 - how many tracks you played and for how long, and how many of them came from Spotify and how many from YouTube Music;
-- the minutes you listened each day, as a chart: the pointer on a day, or the arrow keys while the chart has the focus, show its minutes and plays, and a table of the days follows it, the newest first;
+- its totals: the minutes, the plays, and how many different songs, artists and albums, each with its change from the span before, as "+12%", the 7 or 30 days before, or the week, month or year before; a total whose span before had no plays shows none;
+- the minutes you listened each day, as a chart, or each month of a year: the pointer on a column, or the arrow keys while the chart has the focus, show its minutes and plays, and a table of them follows it, the newest first. The sentence above and the chart count the same whole days;
 - The mix, two rings of each service's share;
-- your top artists, as circles, and your top tracks.
+- your top artists, as circles, your top 10 tracks, and your top 10 albums. **Show all** under each lists every one the span played, with its plays and minutes;
+- the top 5 genres, once some are known: see [Top genres](#top-genres);
+- your habits: the minutes by hour of the day, with the hour you listen most, by day of the week, and by the decade the albums came out in, once half the plays have an album whose year is known. Each play counts once, at the time it counted.
 
-Tracks count as in the history, every play: MixMusic keeps each in `plays.jsonl` in your [data folder](data-and-privacy.md#the-data-folder), which grows by about 1 MB a year at 10 plays a day. Of the plays before MixMusic kept them all, the stats count the last 1,000, which the history held. Podcast episodes stay out of the stats, and clearing the history starts them over.
+**Filter by artist**, over the lists, keeps the top tracks, artists and albums to the artists you tick in its menu; All artists lets it go. **Remove from stats**, in the menu of a top track, takes every play of it out of `plays.jsonl` after asking: Stats, Your year and the Plays sort stop counting it, and the history keeps it.
+
+**Save image** saves a card of what Stats shows as a PNG, a square for a chat or a feed, and **Save image for a story** a tall one, with your top 5 artists too: its name and days, minutes, plays and top 5 songs, in your theme's colours, named after it, as "MixMusic March 2027". **Save as mix** makes a mix of its most played songs, of every service, the most played first: the top 50, or every song it played.
+
+### Minutes you heard
+
+The minutes are the time each play's audio really sounded: a song skipped after 31 seconds adds 31 seconds, and a live stream adds the time it played. MixMusic adds the time up as the track plays, in steps of at most 8 seconds, so that a pause, the computer asleep or a stall adds nothing; a seek adds nothing; a crossfade's overlap counts once, for the track faded into; and at another speed the time on the clock counts. It's so on a cast device, through Spotify Connect, and on the computer you moved playback to with remote control, from where it took over. MixMusic writes the time as the track ends, is skipped or replaced, or MixMusic quits.
+
+What counts as a play doesn't change: 30 seconds, or half of a shorter track. Plays counted before MixMusic knew the time keep the track's listed length.
+
+### Top genres
+
+Stats and Your year rank the 5 genres your artists played most, by the genres [MusicBrainz](https://musicbrainz.org) gives each artist: at most 2 an artist, of some 190 genres MixMusic counts, as rock, hip hop or shoegaze. MixMusic looks each artist up once, by name, and takes an artist only when MusicBrainz finds one with confidence; what it finds is kept in `artist-genres.json` in your [cache folder](data-and-privacy.md#the-cache-folder), and an artist MusicBrainz didn't know is asked again after 90 days. The lookups run in the background, one at a time, at most one request a second, never while the network is gone and for a minute after one failed, the most played artists first; the list shows what is known meanwhile, and doesn't show before anything is. No account is needed.
+
+### The plays kept
+
+Tracks count as in the history, every play: MixMusic keeps each in `plays.jsonl` in your [data folder](data-and-privacy.md#the-data-folder), with the time it sounded and the year of its album where its source tells it, which grows by about 1 MB a year at 10 plays a day. Of the plays before MixMusic kept them all, the stats count the last 1,000, which the history held. Podcast episodes stay out of the stats, and clearing the history starts them over.
 
 ### Your year
 
@@ -240,7 +259,7 @@ Next to Stats' ranges, Your year looks back at one calendar year of your history
 - your top five songs, artists and albums;
 - the month you listened most, the song the year began with, the song you played most often in one day, and how many new artists you found, which are those you hadn't played before the year, when your plays reach back that far.
 
-**Save image** saves a card of the year as a PNG, a square for a chat or a feed, and **Save image for a story** a tall one, with your top artists and albums too. Both are in your theme's colours. Your year counts every play of the year, as the stats do; a year before MixMusic kept every play shows what the last 1,000 plays of the history held of it.
+It shows the year's [top genres](#top-genres) too, once some are known. **Save image** saves a card of the year as a PNG, a square for a chat or a feed, and **Save image for a story** a tall one, with your top artists and albums too. Both are in your theme's colours. **Save as mix** makes a mix of the year's most played songs, the top 50 or every one. Your year counts every play of the year, as the stats do; a year before MixMusic kept every play shows what the last 1,000 plays of the history held of it.
 
 ## Downloads
 

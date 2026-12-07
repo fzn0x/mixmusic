@@ -355,8 +355,13 @@ func (l *Library) MoveInPlaylist(id string, from, to int) error {
 }
 
 // RecordPlay adds a track to the history, which keeps the last plays, and
-// to the play log, which keeps them all.
-func (l *Library) RecordPlay(t media.Track) error {
+// to the play log, which keeps them all, not knowing how long it sounded:
+// the stats count its listed length.
+func (l *Library) RecordPlay(t media.Track) error { return l.RecordPlayHeard(t, 0) }
+
+// RecordPlayHeard is RecordPlay of a play whose audio sounded for heard so
+// far, which Heard tells more of as it ends (#544).
+func (l *Library) RecordPlayHeard(t media.Track, heard time.Duration) error {
 	at := l.now()
 	err := l.file.Update(func(d *Data) error {
 		d.History = slices.Insert(d.History, 0, Play{Track: t, PlayedAt: at})
@@ -365,8 +370,29 @@ func (l *Library) RecordPlay(t media.Track) error {
 		}
 		return nil
 	})
-	return errors.Join(err, l.plays.add(at, t))
+	ms := 0
+	if heard > 0 {
+		// A play known to have sounded never counts as one of unknown
+		// length, the listed length.
+		ms = max(1, int(heard/time.Millisecond))
+	}
+	return errors.Join(err, l.plays.add(at, t, ms))
 }
+
+// Heard tells that the play of the track of id that counted last sounded
+// for heard in all, as it ended, was skipped or replaced, or MixMusic
+// quit: the stats count that time from then on (#544).
+func (l *Library) Heard(id string, heard time.Duration) error {
+	if heard <= 0 {
+		return nil
+	}
+	return l.plays.heard(id, max(1, int(heard/time.Millisecond)))
+}
+
+// RemoveFromStats takes every play of the track of id out of the play log,
+// which the stats, Your year and the Plays sort count, and returns how
+// many it took out. The history keeps them.
+func (l *Library) RemoveFromStats(id string) (int, error) { return l.plays.remove(id) }
 
 // History returns the last plays, the latest first, at most limit.
 func (l *Library) History(limit int) []Play {

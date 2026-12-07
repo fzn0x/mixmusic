@@ -68,6 +68,40 @@ func (s endingServices) RecordPlay(t media.Track) {
 	}
 }
 
+func (s endingServices) RecordPlayHeard(t media.Track, heard time.Duration) {
+	s.plays.mu.Lock()
+	defer s.plays.mu.Unlock()
+	if !s.plays.ended {
+		s.offlineServices.RecordPlayHeard(t, heard)
+	}
+}
+
+func (s endingServices) Heard(t media.Track, heard time.Duration) {
+	s.plays.mu.Lock()
+	defer s.plays.mu.Unlock()
+	if !s.plays.ended {
+		s.offlineServices.Heard(t, heard)
+	}
+}
+
+// TestPlaysKeepTheTimeHeard keeps how long each play sounded, as the
+// player tells it, for the stats' minutes: a copy of a song's as the
+// song's (#544).
+func TestPlaysKeepTheTimeHeard(t *testing.T) {
+	a := newQuietApp(t, nil)
+	s := playerServices{a}
+	song := media.Track{ID: "yt:heard01", Source: media.SourceYouTube, Title: "Paper Kites", Artists: []media.Ref{{Name: "Ada Field"}},
+		DurationMs: 240000}
+	s.RecordPlayHeard(song, 31*time.Second)
+	if st := a.library.Stats(0); st.Plays != 1 || st.Minutes != 0 {
+		t.Fatalf("as it counted: %d plays of %d minutes", st.Plays, st.Minutes)
+	}
+	s.Heard(song, 150*time.Second)
+	if st := a.library.Stats(0); st.Minutes != 2 {
+		t.Errorf("once it ended: %d minutes, want 2", st.Minutes)
+	}
+}
+
 // plays orders the counting of plays before the end of a test.
 type plays struct {
 	mu    sync.Mutex

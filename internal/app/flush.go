@@ -36,6 +36,7 @@ func (a *App) Close() {
 	a.stopMixpoints()
 	a.stopImport()
 	a.stopOverlay()
+	a.stopGenres()
 	a.flush()
 }
 

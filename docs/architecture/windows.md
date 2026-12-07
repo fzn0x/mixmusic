@@ -221,8 +221,9 @@ belongs to its main thread: what finishes elsewhere comes back through
 - **Lyrics** light the line sung now, and its words as they are sung when
   they have times (`lyricswords.go`); in Latin letters made on the
   computer, under the line or in its place, each word's romanization
-  lights at its word's times (`lyricsromanize.go`, `sungText`), where
-  Unison's and romaji's, which have no words, light whole, as below.
+  lights at its word's times (`lyricsromanize.go`, `sungTextWith`), and so
+  does each word's romaji (`timedRomaji`, of `romaji.Lines.Words`), where
+  Unison's, which has no words, lights whole, as below.
   Lines of TTML synced word by word
   keep their words' times (`lyrics.Line.Words`): each span with a begin
   time is a word, or a syllable, and a line with sung text outside of them
@@ -231,8 +232,40 @@ belongs to its main thread: what finishes elsewhere comes back through
   sung in the accent. The song's time moves on from the position the
   player last told, at the track's speed, for 1.5 s at most, so the words
   fill in frames that only paint again; Reduce Motion lights each word
-  whole as it starts. Lines shown in Latin letters in their place light
-  whole.
+  whole as it starts. Lines shown in Unison's Latin letters in their place
+  light whole.
+- **The lyrics' look** (`lyricslook.go`, #604) is Settings' (`Lyrics`'s
+  `LyricsTextSize`, `LyricsAlign`, `LyricsSpacing`, `LyricsOthers` and
+  `LyricsDuets`, in rows of `settings_lyricslook.go`). `lyricsWith` scales
+  the text of the panel's and the page's lines, and the mini player's, by
+  the size, and the room around each line by the spacing; the stage keeps
+  its own size and takes the spacing too. Each line lines up on the side
+  `lineSide` gives: its singer's, in a duet that tells them
+  (`lyrics.Lyrics.Singers`, `duetSide`: the first on the start side, the
+  second on the end side, a group in the middle), else Settings', which a
+  line that reads right to left in a view that reads left to right
+  mirrors (`alignedSide`). Its text takes the side (`TextAlign`), and so
+  does the layout of its words lit as they're sung (`sungLook.align`),
+  which would else drift from the clear text it paints over. Other lines
+  draws the lines away from the line sung as `lineLook.draw` says, by
+  their distance (`othersAt`): faded and scaled, or blurred and kept in
+  the layer they blurred (`Cache`), moved there with `Animate`, and drawn
+  whole while the system asks for less motion, the find box holds words,
+  lines are chosen to share, or the user reads; in the phone's sheet, the
+  line sung stands out by its size as it did (`rankAt`, #1057). All the
+  views glide to the line sung as the stage does, from a line within four
+  (`glides`, `glideTo`), and jump from further, at first, and while the
+  system asks for less motion. A break in the singing (`lyricsbreaks.go`)
+  is a gap of more than 4 s between the end of a line's words, the last of
+  their ends, and the next line, or before the first: `breakNow` tells it
+  in the frame, and asks to be built again as it starts, a second after
+  the words end; the line sung goes out, but on the stage, where the ball
+  waits on it, and `breakDots` fill under it, or over the first line, in
+  8 steps each, in frames that only paint. Background vocals
+  (`lyricsvocals.go`) show under their line in a row of their own:
+  `leadOf` takes the line's text and words without them (`Line.Lead`),
+  where it shows its own words, and `vocalRow` lights theirs. The mini
+  player, the notch player and the cards keep them in the line.
 - **The lyrics' time** (`lyricsoffset.go`, #610) is the song's, moved by
   the timing of the track's lyrics (`Catalog.LyricsOffset`, kept by
   `internal/app`'s `lyricsoffset.go` in `lyrics-offsets/`, for the lyrics
@@ -337,7 +370,8 @@ belongs to its main thread: what finishes elsewhere comes back through
   The queue is a `ui.List` of the entries from the one playing, whose
   menus are the main window's: a page one goes to opens in the main
   window (`miniPages`), and the dialogs they open, as Track info, show
-  in the mini player. The lyrics show the line sung now with `sungText`.
+  in the mini player. The lyrics show the line sung now with
+  `lyricsTextWith`, at the lyrics' size, side and spacing.
   The error's button shows for a failure newer than the latest when the
   mini player opened, or when its panel last closed. The transport row
   (`minirow.go`) fits its buttons in the room the artwork leaves

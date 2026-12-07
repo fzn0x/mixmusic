@@ -15,27 +15,54 @@ import (
 )
 
 // translateLanguages are the languages Settings › Playback offers to
-// translate lyrics to, by their codes of ISO 639-1.
+// translate lyrics to, by their codes of ISO 639-1 (639-2 for Cebuano and
+// Hawaiian, and Hmong's of 639-3), in the order of their names in English:
+// those of Google's translation Unison answers. Unison doesn't document its
+// translation, which Google's translation of lyrics makes: on 2026-12-07 it
+// answered 109 of the 194 languages of Google's list, and refused the
+// others, as those Google added in 2024. TestTranslateLanguagesLive, run by
+// hand, asks Unison for each again.
 var translateLanguages = []struct {
 	code string
 	name func() string
 }{
-	{"af", locales.LyricsLangAfrikaans}, {"ar", locales.LyricsLangArabic}, {"bg", locales.LyricsLangBulgarian},
-	{"bn", locales.LyricsLangBengali}, {"ca", locales.LyricsLangCatalan}, {"zh", locales.LyricsLangChineseSimplified},
-	{"zh-Hant", locales.LyricsLangChineseTraditional}, {"hr", locales.LyricsLangCroatian},
-	{"cs", locales.LyricsLangCzech}, {"da", locales.LyricsLangDanish}, {"nl", locales.LyricsLangDutch},
-	{"en", locales.LyricsLangEnglish}, {"et", locales.LyricsLangEstonian}, {"tl", locales.LyricsLangFilipino},
-	{"fi", locales.LyricsLangFinnish}, {"fr", locales.LyricsLangFrench}, {"de", locales.LyricsLangGerman},
-	{"el", locales.LyricsLangGreek}, {"he", locales.LyricsLangHebrew}, {"hi", locales.LyricsLangHindi},
-	{"hu", locales.LyricsLangHungarian}, {"id", locales.LyricsLangIndonesian}, {"it", locales.LyricsLangItalian},
-	{"ja", locales.LyricsLangJapanese}, {"ko", locales.LyricsLangKorean}, {"lv", locales.LyricsLangLatvian},
-	{"lt", locales.LyricsLangLithuanian}, {"ms", locales.LyricsLangMalay}, {"no", locales.LyricsLangNorwegian},
+	{"af", locales.LyricsLangAfrikaans}, {"sq", locales.LyricsLangAlbanian}, {"am", locales.LyricsLangAmharic},
+	{"ar", locales.LyricsLangArabic}, {"hy", locales.LyricsLangArmenian}, {"az", locales.LyricsLangAzerbaijani},
+	{"eu", locales.LyricsLangBasque}, {"be", locales.LyricsLangBelarusian}, {"bn", locales.LyricsLangBengali},
+	{"bs", locales.LyricsLangBosnian}, {"bg", locales.LyricsLangBulgarian}, {"my", locales.LyricsLangBurmese},
+	{"ca", locales.LyricsLangCatalan}, {"ceb", locales.LyricsLangCebuano}, {"zh", locales.LyricsLangChineseSimplified},
+	{"zh-Hant", locales.LyricsLangChineseTraditional}, {"co", locales.LyricsLangCorsican},
+	{"hr", locales.LyricsLangCroatian}, {"cs", locales.LyricsLangCzech}, {"da", locales.LyricsLangDanish},
+	{"nl", locales.LyricsLangDutch}, {"en", locales.LyricsLangEnglish}, {"eo", locales.LyricsLangEsperanto},
+	{"et", locales.LyricsLangEstonian}, {"tl", locales.LyricsLangFilipino}, {"fi", locales.LyricsLangFinnish},
+	{"fr", locales.LyricsLangFrench}, {"gl", locales.LyricsLangGalician}, {"ka", locales.LyricsLangGeorgian},
+	{"de", locales.LyricsLangGerman}, {"el", locales.LyricsLangGreek}, {"gu", locales.LyricsLangGujarati},
+	{"ht", locales.LyricsLangHaitianCreole}, {"ha", locales.LyricsLangHausa}, {"haw", locales.LyricsLangHawaiian},
+	{"he", locales.LyricsLangHebrew}, {"hi", locales.LyricsLangHindi}, {"hmn", locales.LyricsLangHmong},
+	{"hu", locales.LyricsLangHungarian}, {"is", locales.LyricsLangIcelandic}, {"ig", locales.LyricsLangIgbo},
+	{"id", locales.LyricsLangIndonesian}, {"ga", locales.LyricsLangIrish}, {"it", locales.LyricsLangItalian},
+	{"ja", locales.LyricsLangJapanese}, {"jv", locales.LyricsLangJavanese}, {"kn", locales.LyricsLangKannada},
+	{"kk", locales.LyricsLangKazakh}, {"km", locales.LyricsLangKhmer}, {"rw", locales.LyricsLangKinyarwanda},
+	{"ko", locales.LyricsLangKorean}, {"ku", locales.LyricsLangKurdish}, {"ky", locales.LyricsLangKyrgyz},
+	{"lo", locales.LyricsLangLao}, {"la", locales.LyricsLangLatin}, {"lv", locales.LyricsLangLatvian},
+	{"lt", locales.LyricsLangLithuanian}, {"lb", locales.LyricsLangLuxembourgish}, {"mk", locales.LyricsLangMacedonian},
+	{"mg", locales.LyricsLangMalagasy}, {"ms", locales.LyricsLangMalay}, {"ml", locales.LyricsLangMalayalam},
+	{"mt", locales.LyricsLangMaltese}, {"mi", locales.LyricsLangMaori}, {"mr", locales.LyricsLangMarathi},
+	{"mn", locales.LyricsLangMongolian}, {"ne", locales.LyricsLangNepali}, {"no", locales.LyricsLangNorwegian},
+	{"ny", locales.LyricsLangNyanja}, {"or", locales.LyricsLangOdia}, {"ps", locales.LyricsLangPashto},
 	{"fa", locales.LyricsLangPersian}, {"pl", locales.LyricsLangPolish}, {"pt", locales.LyricsLangPortuguese},
-	{"ro", locales.LyricsLangRomanian}, {"ru", locales.LyricsLangRussian}, {"sr", locales.LyricsLangSerbian},
-	{"sk", locales.LyricsLangSlovak}, {"sl", locales.LyricsLangSlovenian}, {"es", locales.LyricsLangSpanish},
-	{"sw", locales.LyricsLangSwahili}, {"sv", locales.LyricsLangSwedish}, {"ta", locales.LyricsLangTamil},
-	{"te", locales.LyricsLangTelugu}, {"th", locales.LyricsLangThai}, {"tr", locales.LyricsLangTurkish},
-	{"uk", locales.LyricsLangUkrainian}, {"ur", locales.LyricsLangUrdu}, {"vi", locales.LyricsLangVietnamese},
+	{"pa", locales.LyricsLangPunjabi}, {"ro", locales.LyricsLangRomanian}, {"ru", locales.LyricsLangRussian},
+	{"sm", locales.LyricsLangSamoan}, {"gd", locales.LyricsLangScottishGaelic}, {"sr", locales.LyricsLangSerbian},
+	{"sn", locales.LyricsLangShona}, {"sd", locales.LyricsLangSindhi}, {"si", locales.LyricsLangSinhala},
+	{"sk", locales.LyricsLangSlovak}, {"sl", locales.LyricsLangSlovenian}, {"so", locales.LyricsLangSomali},
+	{"st", locales.LyricsLangSouthernSotho}, {"es", locales.LyricsLangSpanish}, {"su", locales.LyricsLangSundanese},
+	{"sw", locales.LyricsLangSwahili}, {"sv", locales.LyricsLangSwedish}, {"tg", locales.LyricsLangTajik},
+	{"ta", locales.LyricsLangTamil}, {"tt", locales.LyricsLangTatar}, {"te", locales.LyricsLangTelugu},
+	{"th", locales.LyricsLangThai}, {"tr", locales.LyricsLangTurkish}, {"tk", locales.LyricsLangTurkmen},
+	{"uk", locales.LyricsLangUkrainian}, {"ur", locales.LyricsLangUrdu}, {"ug", locales.LyricsLangUyghur},
+	{"uz", locales.LyricsLangUzbek}, {"vi", locales.LyricsLangVietnamese}, {"cy", locales.LyricsLangWelsh},
+	{"fy", locales.LyricsLangWesternFrisian}, {"xh", locales.LyricsLangXhosa}, {"yi", locales.LyricsLangYiddish},
+	{"yo", locales.LyricsLangYoruba}, {"zu", locales.LyricsLangZulu},
 }
 
 // romanizeNames are the names of the switch that shows lyrics in Latin
@@ -95,9 +122,11 @@ type lyricsExtra struct {
 	// lyrics themselves; nil while neither shows.
 	tr *lyrics.Translation
 	// ja is set for lyrics in Japanese, whose words in Latin letters are
-	// their romaji, made on the computer: nil until made.
-	ja     bool
-	romaji []string
+	// their romaji, made on the computer: nil until made, with the romaji
+	// of the words of each line synced word by word.
+	ja          bool
+	romaji      []string
+	romajiWords [][]string
 	// local is the language of lyrics romanized on the computer
 	// (lyricsromanize.go), and roman their lines romanized: nil until made.
 	local string
@@ -244,7 +273,7 @@ func (s *shell) lyricsChoicesWith(c *ui.Context, t media.Track, ly lyrics.Lyrics
 		s.lyricsSwitches(c, t, ly, lang, where, canTranslate, canRomanize, hasEmbeddedTrans, &x)
 	}
 	if x.ja && !hasEmbeddedRoman && x.romanize != "" {
-		x.romaji = s.lyricsRomaji(c, t, ly, where, o.quiet)
+		x.romaji, x.romajiWords = s.lyricsRomaji(c, t, ly, where, o.quiet)
 	}
 	if x.local != "" && !hasEmbeddedRoman && x.romanize != "" {
 		x.roman = s.lyricsRomanized(t, ly, x.local)

@@ -307,6 +307,9 @@ type lyricsScroll struct {
 	scrolled int
 	userAt   time.Time
 	find     lyricsFind
+	// scroll keeps where the list scrolled, which the lyrics glide by
+	// (glideTo).
+	scroll ui.ScrollState
 }
 
 // lyricsNow is the clock of the user's scrolling of lyrics; tests set the
@@ -331,41 +334,16 @@ func readingLyrics(view *lyricsScroll) bool {
 	return lyricsNow().Sub(view.userAt) <= lyricsPause()
 }
 
-// The lines of synced lyrics other than the line sung are drawn at
-// restScale of their size, and those still to come at restOpacity too,
-// each moving there over rankMotion as the song goes from line to line.
+// In the phone's now playing sheet, the lines of synced lyrics other than
+// the line sung are drawn at restScale of their size, and those still to
+// come at restOpacity too (rankAt), each moving there over rankMotion as
+// the song goes from line to line, as the lines Other lines dims or blurs
+// do (drawLine).
 const (
 	restScale   = 0.9
 	restOpacity = 0.75
 	rankMotion  = 300 * time.Millisecond
 )
-
-// lineRank sets line i of synced lyrics apart from the line sung, active,
-// while on: smaller, and fainter when it's still to come, as the line sung
-// grows back to its size. The line is scaled as it's drawn, not laid out
-// again, so the lines keep their places as the song moves on: about the
-// start of its words, padX in from its edge, halfway down.
-func lineRank(c *ui.Context, line ui.Element, on bool, i, active int, padX float32) {
-	scale, opacity := float32(1), float32(1)
-	if on && i != active {
-		scale = restScale
-		if i > active {
-			opacity = restOpacity
-		}
-	}
-	scale = line.Animate("rank-scale", scale, rankMotion)
-	opacity = line.Animate("rank-opacity", opacity, rankMotion)
-	if scale != 1 {
-		x, dx := float32(0), padX*(1-scale)
-		if c.Direction() == ui.RightToLeft {
-			x, dx = 1, -dx
-		}
-		line.TransformOrigin(x, 0.5).Scale(scale, scale).Translate(dx, 0)
-	}
-	if opacity != 1 {
-		line.Opacity(opacity)
-	}
-}
 
 // lyrics follows the track playing: synchronized lines light up as they
 // are sung. large sets them at the size of the now playing page.
@@ -459,17 +437,35 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 	// Find in the lyrics: its box, and the lines it found (lyricsfind.go).
 	f := &view.find
 	finding := o.stage == nil && s.lyricsFindOn(c, view, lyricsFindIn{where: where, t: t, ly: ly, x: x, synced: synced, active: active, shift: shift})
+	// A break in the singing under way: its dots show under the line sung,
+	// or over the first line, before it, and the line sung goes out, as one
+	// sung (lyricsbreaks.go). The full-screen lyrics keep it lit, as the
+	// ball waits on its last word.
+	lit := active
+	brk, resting := lyricsBreak{}, false
+	if synced && !finding {
+		if brk, resting = s.breakNow(c, t, ly, active); resting && o.stage == nil {
+			lit = -1
+		}
+	}
 	size, sub := k.bodySize(), k.smallSize()
 	if o.large {
 		size, sub = k.size(2), k.bodySize()
 	}
-	// The full-screen lyrics glide to the line sung when the song goes on to
-	// it from a line near; from afar, or at first, they jump (lyricsstage.go).
-	glide := false
+	// The lyrics' own size, over Text size and Zoom, and the room between
+	// their lines (lyricslook.go).
+	scale := s.lyricsTextScale()
+	size, sub = size*scale, sub*scale
+	padY := 4 * s.lyricsSpacing()
+	// The lyrics glide to the line sung when the song goes on to it from a
+	// line near; from afar, or at first, they jump (lyricslook.go).
 	reading := readingLyrics(view)
-	if d := active - view.scrolled; o.stage != nil && active >= 0 && view.scrolled >= 0 && d != 0 && d >= -4 && d <= 4 && !reading {
-		glide = true
-	}
+	glide, glided := !finding && glides(view.scrolled, active, reading), false
+	var glideRow ui.Element
+	gliding := false
+	picking := s.lyricPick.picking(t.ID)
+	look := lineLook{on: synced && active >= 0 && !finding && !picking, focus: active, way: s.set.LyricsOthers,
+		still: c.Preferences().ReduceMotion, reading: reading, sheet: o.sheet}
 	// The ball, and the room each line keeps for it, are for synced lyrics with
 	// words timed: the others have no ball to keep room for.
 	ball := o.stage != nil && s.set.LyricsBall && synced && slices.ContainsFunc(ly.Lines, func(l lyrics.Line) bool { return len(l.Words) > 0 })
@@ -490,19 +486,24 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 		}
 		ink := k.text
 		switch {
-		case synced && i == active:
+		case synced && i == lit:
 			ink = k.accent
-		case synced && i < active && !finding:
+		case synced && (i < active || resting && i == active) && !finding:
 			// While words are found, no line dims.
 			ink = k.muted
 		}
 		// The line sung now lights word by word, when its words have times
 		// (lyricswords.go), and so does its romanization made on the
-		// computer (lyricsromanize.go).
+		// computer (lyricsromanize.go), and its romaji.
 		var words, romanWords []lyrics.Word
-		if synced && i == active {
+		if synced && i == lit {
 			words, romanWords = x.words(i, line, text, roman)
 		}
+		// Its background vocals go in a row of their own, under it
+		// (lyricsvocals.go), and it lines up on its side (lyricslook.go).
+		text, words, vocal := leadOf(line, text, words)
+		side := s.lineSide(ly, line, text, c.Direction())
+		dots := resting && (brk.before == i+1 || brk.before == 0 && i == 0)
 		if o.stage != nil {
 			// The ball goes on from the line sung to the next, if its words have
 			// times.
@@ -513,7 +514,8 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 				if ntext == "" {
 					ntext = "♪"
 				}
-				if shown, _ := x.words(i+1, nl, ntext, nroman); len(shown) > 0 {
+				shown, _ := x.words(i+1, nl, ntext, nroman)
+				if ntext, shown, _ = leadOf(nl, ntext, shown); len(shown) > 0 {
 					// The ball lands on the word that starts first: a second voice
 					// may be listed after the main one's words, and start before them.
 					first := shown[0]
@@ -525,30 +527,50 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 					next = ballNext{ok: true, text: ntext, word: first}
 				}
 			}
-			s.stageLine(c, stageLine{style: *o.stage, index: i, active: active, line: line, text: text, roman: roman, meaning: meaning,
-				words: words, synced: synced, reading: reading, glide: glide, ball: ball, next: next, shift: shift})
+			st := stageLine{style: *o.stage, index: i, active: active, line: line, text: text, roman: roman, meaning: meaning,
+				words: words, synced: synced, reading: reading, glide: glide, ball: ball, next: next, shift: shift,
+				side: side, vocal: vocal}
+			if dots {
+				st.rest = &brk
+			}
+			s.stageLine(c, st)
 			return
 		}
 		var p ui.Element
-		if roman == "" && meaning == "" {
-			p = s.lyricsText(c, text, size, ink, words, shift, 24, 4)
+		if roman == "" && meaning == "" && vocal == nil && !dots {
+			p = s.lyricsTextWith(c, text, words, lyricsTextOptions{size: size, ink: ink, shift: shift, padX: 24, padY: padY, side: side})
 		} else {
-			// The line, then in Latin letters, then its translation, which
+			// The dots of a break before it, the line, its background vocals,
+			// then the line in Latin letters, then its translation, which
 			// screen readers read in this order too.
-			p = ui.Column(c).Padding(4, 24).Gap(2).Children(func() {
-				s.lyricsText(c, text, size, ink, words, shift, 0, 0)
+			p = ui.Column(c).Padding(padY, 24).Gap(2).Children(func() {
+				above := dots && brk.before == i
+				if above {
+					s.breakDots(c, brk, shift, 0.4*size, k.accent, side, 0).PaddingBottom(0.3 * size)
+				}
+				s.lyricsTextWith(c, text, words, lyricsTextOptions{size: size, ink: ink, shift: shift, side: side})
+				if vocal != nil {
+					s.vocalRow(c, vocal, size, synced && i == lit, k.accent, k.muted, k.body, shift, side)
+				}
 				if roman != "" {
-					s.lyricsRoman(c, roman, sub, romanWords, shift)
+					s.lyricsRoman(c, roman, sub, romanWords, shift, side)
 				}
 				if meaning != "" {
-					ui.Text(c, meaning).FontSize(sub).TextColor(k.muted)
+					textAlign(ui.Text(c, meaning).FontSize(sub).TextColor(k.muted), side)
+				}
+				if dots && !above {
+					s.breakDots(c, brk, shift, 0.4*size, k.accent, side, 0).PaddingTop(0.3 * size)
 				}
 			})
 		}
-		// In the phone's now playing sheet, the line sung stands out by its
-		// size too (#1057).
-		if o.sheet {
-			lineRank(c, p, synced && active >= 0 && !finding && !s.lyricPick.picking(t.ID), i, active, 24)
+		// The lines away from the line sung show as Other lines says, and, in
+		// the phone's now playing sheet, the line sung stands out by its size
+		// too (#1057) (lyricslook.go).
+		drawLine(c, p, look.draw(i), side, 24)
+		// The lyrics glide to the line sung as the song goes on to it, once
+		// the list is built (glideTo).
+		if glide && i == active {
+			glideRow, gliding = p, true
 		}
 		// A line found shows the accent behind it, the current one more.
 		if finding {
@@ -567,7 +589,10 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 				s.seekLine(line, shift)
 			}
 		}
-	}).Grow(1).MinHeight(0)
+	}).Grow(1).MinHeight(0).TrackScroll(&view.scroll)
+	if gliding {
+		glided = glideTo(&view.scroll, list, glideRow)
+	}
 	if o.stage != nil {
 		// Room above the first line and below the last, so that the line sung
 		// can sit in the middle of the window even at the song's ends.
@@ -586,9 +611,9 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 	// don't follow the song.
 	if synced && active >= 0 && active != view.scrolled && !readingLyrics(view) && !finding {
 		view.scrolled = active
-		// The line sung asked the full-screen lyrics to glide to it: they
-		// don't jump there too.
-		if !s.stage.glided {
+		// The line sung asked the lyrics to glide to it: they don't jump
+		// there too.
+		if !s.stage.glided && !glided {
 			view.list.ScrollTo(active, ui.Center)
 		}
 	}

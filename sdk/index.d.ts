@@ -139,7 +139,28 @@ export interface Lyrics {
     timeMs: number;
     text: string;
     words?: { text: string; startMs: number; endMs: number }[];
+    /**
+     * The id of the line's singer, one of singers, in lyrics sung by more
+     * than one that tell who sings each line, as a duet's.
+     */
+    singer?: string;
+    /**
+     * The line's background vocals, which text and words hold too, each
+     * where it comes, in parentheses: each with its text as text has it,
+     * and its words, as words has them, where they're timed.
+     */
+    background?: {
+      text: string;
+      words?: { text: string; startMs: number; endMs: number }[];
+    }[];
   }[];
+  /**
+   * The singers of lyrics sung by more than one that tell who sings each
+   * line, in the order the lyrics name them: each with the id lines name,
+   * its kind ("person", "group", "character" or "other"), and its name,
+   * when the lyrics give it.
+   */
+  singers?: { id: string; kind?: string; name?: string }[];
   source: string;
   /**
    * The address of the source, for sources whose licence asks apps that

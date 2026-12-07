@@ -27,29 +27,9 @@ import (
 // track plays at, so the words fill between the player's reports, every
 // 250 ms, in frames that only paint again: the view isn't built for them.
 
-// lyricsText is the text of a line of lyrics, at size in ink, with padX
-// and padY around it. The words given, those of the line sung now, light
-// up as they are sung, by the lyrics' time, which shift moves
-// (lyricsShift).
-func (s *shell) lyricsText(c *ui.Context, text string, size float32, ink ui.Color, words []lyrics.Word, shift time.Duration, padX, padY float32) ui.Element {
-	k := &s.lk
-	e := ui.Text(c, text).FontSize(size).FontWeight(k.leadWeight()).TextColor(ink).Padding(padY, padX)
-	if len(words) == 0 {
-		return e
-	}
-	return s.sungText(c, e, text, ui.Font{Family: k.body, Size: size, Weight: k.leadWeight()}, ink, k.text, words, shift, padX, padY)
-}
-
-// sungText makes e, the text element of a line of lyrics in font, light
-// its words up as they are sung: the part sung in lit, the rest in dim. A
-// line in Latin letters under its line lights so too (lyricsromanize.go).
-// shift moves the lyrics' time from the song's (lyricsShift).
-func (s *shell) sungText(c *ui.Context, e ui.Element, text string, font ui.Font, lit, dim ui.Color, words []lyrics.Word, shift time.Duration, padX, padY float32) ui.Element {
-	return s.sungTextWith(c, e, text, font, lit, dim, words, padX, padY, sungOptions{shift: shift})
-}
-
-// sungOptions say what more a line lit word by word does. Its zero value is
-// what sungText does.
+// sungOptions say what more a line lit word by word does (sungTextWith).
+// Its zero value lights it at the song's time, from the side it reads
+// from.
 type sungOptions struct {
 	// ball has a ball hop over the words as they are sung: the line tells the
 	// ball's rig where they lie (lyricsballrig.go), and an overlay paints it.
@@ -66,7 +46,12 @@ type sungOptions struct {
 	look sungLook
 }
 
-// sungTextWith is sungText for the options o.
+// sungTextWith makes e, the text element of a line of lyrics in font,
+// padX and padY in from its edges, light its words up as they are sung:
+// the part sung in lit, the rest in dim. A line in Latin letters under its
+// line lights so too (lyricsromanize.go), and so do its background vocals
+// (lyricsvocals.go). The text of the lyrics panel's lines is
+// lyricsTextWith's (lyricslook.go).
 func (s *shell) sungTextWith(c *ui.Context, e ui.Element, text string, font ui.Font, lit, dim ui.Color, words []lyrics.Word, padX, padY float32, o sungOptions) ui.Element {
 	st := s.st
 	if o.state != nil {

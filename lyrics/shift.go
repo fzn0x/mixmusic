@@ -17,16 +17,28 @@ func (l Lyrics) Shifted(shift time.Duration, speed float64) Lyrics {
 	}
 	by := float64(shift.Milliseconds())
 	at := func(ms int) int { return max(0, int(math.Round(by+float64(ms)*speed))) }
+	moved := func(ws []Word) []Word {
+		if ws == nil {
+			return nil
+		}
+		out := make([]Word, len(ws))
+		for j, w := range ws {
+			w.StartMs, w.EndMs = at(w.StartMs), at(w.EndMs)
+			out[j] = w
+		}
+		return out
+	}
 	lines := make([]Line, len(l.Lines))
 	for i, line := range l.Lines {
 		line.TimeMs = at(line.TimeMs)
-		if line.Words != nil {
-			words := make([]Word, len(line.Words))
-			for j, w := range line.Words {
-				w.StartMs, w.EndMs = at(w.StartMs), at(w.EndMs)
-				words[j] = w
+		line.Words = moved(line.Words)
+		// The background vocals' words, which Words holds too.
+		if line.Background != nil {
+			vocals := make([]Vocal, len(line.Background))
+			for j, v := range line.Background {
+				vocals[j] = Vocal{Text: v.Text, Words: moved(v.Words)}
 			}
-			line.Words = words
+			line.Background = vocals
 		}
 		lines[i] = line
 	}

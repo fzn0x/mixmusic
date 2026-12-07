@@ -114,12 +114,16 @@ func romanizeLyrics(ly lyrics.Lyrics, lang string) romanizedLines {
 
 // words returns the words of line i that light as they're sung, those of
 // the text it shows, and of the line in Latin letters under it: the line's
-// own as written, and those romanized on the computer; none for lines
-// shown in Unison's Latin letters, whose words aren't known.
+// own as written, those romanized on the computer, and their romaji
+// (lyricsromaji.go); none for lines shown in Unison's Latin letters, whose
+// words aren't known.
 func (x lyricsExtra) words(i int, line lyrics.Line, text, roman string) (shown, under []lyrics.Word) {
 	var latin []lyrics.Word
-	if x.roman != nil && x.roman.words[i] != nil && (roman == x.roman.lines[i] || text == x.roman.lines[i]) {
+	switch {
+	case x.roman != nil && x.roman.words[i] != nil && (roman == x.roman.lines[i] || text == x.roman.lines[i]):
 		latin = x.roman.words[i]
+	case x.ja && i < len(x.romaji) && i < len(x.romajiWords) && x.romaji[i] != "" && (roman == x.romaji[i] || text == x.romaji[i]):
+		latin = timedRomaji(line, x.romajiWords[i])
 	}
 	if text == line.Text {
 		shown = line.Words
@@ -133,13 +137,14 @@ func (x lyricsExtra) words(i int, line lyrics.Line, text, roman string) (shown, 
 }
 
 // lyricsRoman shows a line in Latin letters under its line, smaller and
-// muted; the words given, of the line sung now, light up as they are
-// sung, by the lyrics' time, which shift moves (lyricsShift).
-func (s *shell) lyricsRoman(c *ui.Context, text string, size float32, words []lyrics.Word, shift time.Duration) {
+// muted, lined up on its side; the words given, of the line sung now,
+// light up as they are sung, by the lyrics' time, which shift moves
+// (lyricsShift).
+func (s *shell) lyricsRoman(c *ui.Context, text string, size float32, words []lyrics.Word, shift time.Duration, side ui.Align) {
 	k := &s.lk
-	e := ui.Text(c, text).FontSize(size).TextColor(k.muted)
+	e := textAlign(ui.Text(c, text).FontSize(size).TextColor(k.muted), side)
 	if len(words) > 0 {
-		s.sungText(c, e, text, ui.Font{Family: k.body, Size: size, Weight: 400}, k.accent, k.muted, words, shift, 0, 0)
+		s.sungTextWith(c, e, text, ui.Font{Family: k.body, Size: size, Weight: 400}, k.accent, k.muted, words, 0, 0, sungOptions{shift: shift, look: sungLook{align: side}})
 	}
 }
 

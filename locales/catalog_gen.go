@@ -24252,6 +24252,46 @@ func (msgs Messages) LyricsLangAfrikaans() string {
 	return Catalog.Format(msgs.locale, "lyricsLangAfrikaans", nil)
 }
 
+// LyricsLangAlbanian says "Albanian"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code sq: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangAlbanian() string { return In(i18n.Locale()).LyricsLangAlbanian() }
+
+// LyricsLangAlbanian says "Albanian"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code sq: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangAlbanian() string {
+	return Catalog.Format(msgs.locale, "lyricsLangAlbanian", nil)
+}
+
+// LyricsLangAmharic says "Amharic"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code am: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangAmharic() string { return In(i18n.Locale()).LyricsLangAmharic() }
+
+// LyricsLangAmharic says "Amharic"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code am: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangAmharic() string {
+	return Catalog.Format(msgs.locale, "lyricsLangAmharic", nil)
+}
+
 // LyricsLangArabic says "Arabic"
 // in the language the app shows.
 func LyricsLangArabic() string { return In(i18n.Locale()).LyricsLangArabic() }
@@ -24260,6 +24300,86 @@ func LyricsLangArabic() string { return In(i18n.Locale()).LyricsLangArabic() }
 // in the language of msgs.
 func (msgs Messages) LyricsLangArabic() string {
 	return Catalog.Format(msgs.locale, "lyricsLangArabic", nil)
+}
+
+// LyricsLangArmenian says "Armenian"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code hy: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangArmenian() string { return In(i18n.Locale()).LyricsLangArmenian() }
+
+// LyricsLangArmenian says "Armenian"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code hy: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangArmenian() string {
+	return Catalog.Format(msgs.locale, "lyricsLangArmenian", nil)
+}
+
+// LyricsLangAzerbaijani says "Azerbaijani"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code az: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangAzerbaijani() string { return In(i18n.Locale()).LyricsLangAzerbaijani() }
+
+// LyricsLangAzerbaijani says "Azerbaijani"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code az: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangAzerbaijani() string {
+	return Catalog.Format(msgs.locale, "lyricsLangAzerbaijani", nil)
+}
+
+// LyricsLangBasque says "Basque"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code eu: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangBasque() string { return In(i18n.Locale()).LyricsLangBasque() }
+
+// LyricsLangBasque says "Basque"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code eu: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangBasque() string {
+	return Catalog.Format(msgs.locale, "lyricsLangBasque", nil)
+}
+
+// LyricsLangBelarusian says "Belarusian"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code be: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangBelarusian() string { return In(i18n.Locale()).LyricsLangBelarusian() }
+
+// LyricsLangBelarusian says "Belarusian"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code be: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangBelarusian() string {
+	return Catalog.Format(msgs.locale, "lyricsLangBelarusian", nil)
 }
 
 // LyricsLangBengali says "Bengali"
@@ -24272,6 +24392,26 @@ func (msgs Messages) LyricsLangBengali() string {
 	return Catalog.Format(msgs.locale, "lyricsLangBengali", nil)
 }
 
+// LyricsLangBosnian says "Bosnian"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code bs: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangBosnian() string { return In(i18n.Locale()).LyricsLangBosnian() }
+
+// LyricsLangBosnian says "Bosnian"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code bs: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangBosnian() string {
+	return Catalog.Format(msgs.locale, "lyricsLangBosnian", nil)
+}
+
 // LyricsLangBulgarian says "Bulgarian"
 // in the language the app shows.
 func LyricsLangBulgarian() string { return In(i18n.Locale()).LyricsLangBulgarian() }
@@ -24282,6 +24422,26 @@ func (msgs Messages) LyricsLangBulgarian() string {
 	return Catalog.Format(msgs.locale, "lyricsLangBulgarian", nil)
 }
 
+// LyricsLangBurmese says "Burmese"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code my: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangBurmese() string { return In(i18n.Locale()).LyricsLangBurmese() }
+
+// LyricsLangBurmese says "Burmese"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code my: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangBurmese() string {
+	return Catalog.Format(msgs.locale, "lyricsLangBurmese", nil)
+}
+
 // LyricsLangCatalan says "Catalan"
 // in the language the app shows.
 func LyricsLangCatalan() string { return In(i18n.Locale()).LyricsLangCatalan() }
@@ -24290,6 +24450,26 @@ func LyricsLangCatalan() string { return In(i18n.Locale()).LyricsLangCatalan() }
 // in the language of msgs.
 func (msgs Messages) LyricsLangCatalan() string {
 	return Catalog.Format(msgs.locale, "lyricsLangCatalan", nil)
+}
+
+// LyricsLangCebuano says "Cebuano"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code ceb: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangCebuano() string { return In(i18n.Locale()).LyricsLangCebuano() }
+
+// LyricsLangCebuano says "Cebuano"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code ceb: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangCebuano() string {
+	return Catalog.Format(msgs.locale, "lyricsLangCebuano", nil)
 }
 
 // LyricsLangChineseSimplified says "Chinese (Simplified)"
@@ -24310,6 +24490,26 @@ func LyricsLangChineseTraditional() string { return In(i18n.Locale()).LyricsLang
 // in the language of msgs.
 func (msgs Messages) LyricsLangChineseTraditional() string {
 	return Catalog.Format(msgs.locale, "lyricsLangChineseTraditional", nil)
+}
+
+// LyricsLangCorsican says "Corsican"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code co: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangCorsican() string { return In(i18n.Locale()).LyricsLangCorsican() }
+
+// LyricsLangCorsican says "Corsican"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code co: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangCorsican() string {
+	return Catalog.Format(msgs.locale, "lyricsLangCorsican", nil)
 }
 
 // LyricsLangCroatian says "Croatian"
@@ -24362,6 +24562,26 @@ func (msgs Messages) LyricsLangEnglish() string {
 	return Catalog.Format(msgs.locale, "lyricsLangEnglish", nil)
 }
 
+// LyricsLangEsperanto says "Esperanto"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code eo: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangEsperanto() string { return In(i18n.Locale()).LyricsLangEsperanto() }
+
+// LyricsLangEsperanto says "Esperanto"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code eo: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangEsperanto() string {
+	return Catalog.Format(msgs.locale, "lyricsLangEsperanto", nil)
+}
+
 // LyricsLangEstonian says "Estonian"
 // in the language the app shows.
 func LyricsLangEstonian() string { return In(i18n.Locale()).LyricsLangEstonian() }
@@ -24402,6 +24622,46 @@ func (msgs Messages) LyricsLangFrench() string {
 	return Catalog.Format(msgs.locale, "lyricsLangFrench", nil)
 }
 
+// LyricsLangGalician says "Galician"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code gl: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangGalician() string { return In(i18n.Locale()).LyricsLangGalician() }
+
+// LyricsLangGalician says "Galician"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code gl: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangGalician() string {
+	return Catalog.Format(msgs.locale, "lyricsLangGalician", nil)
+}
+
+// LyricsLangGeorgian says "Georgian"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code ka: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangGeorgian() string { return In(i18n.Locale()).LyricsLangGeorgian() }
+
+// LyricsLangGeorgian says "Georgian"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code ka: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangGeorgian() string {
+	return Catalog.Format(msgs.locale, "lyricsLangGeorgian", nil)
+}
+
 // LyricsLangGerman says "German"
 // in the language the app shows.
 func LyricsLangGerman() string { return In(i18n.Locale()).LyricsLangGerman() }
@@ -24420,6 +24680,86 @@ func LyricsLangGreek() string { return In(i18n.Locale()).LyricsLangGreek() }
 // in the language of msgs.
 func (msgs Messages) LyricsLangGreek() string {
 	return Catalog.Format(msgs.locale, "lyricsLangGreek", nil)
+}
+
+// LyricsLangGujarati says "Gujarati"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code gu: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangGujarati() string { return In(i18n.Locale()).LyricsLangGujarati() }
+
+// LyricsLangGujarati says "Gujarati"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code gu: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangGujarati() string {
+	return Catalog.Format(msgs.locale, "lyricsLangGujarati", nil)
+}
+
+// LyricsLangHaitianCreole says "Haitian Creole"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code ht: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangHaitianCreole() string { return In(i18n.Locale()).LyricsLangHaitianCreole() }
+
+// LyricsLangHaitianCreole says "Haitian Creole"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code ht: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangHaitianCreole() string {
+	return Catalog.Format(msgs.locale, "lyricsLangHaitianCreole", nil)
+}
+
+// LyricsLangHausa says "Hausa"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code ha: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangHausa() string { return In(i18n.Locale()).LyricsLangHausa() }
+
+// LyricsLangHausa says "Hausa"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code ha: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangHausa() string {
+	return Catalog.Format(msgs.locale, "lyricsLangHausa", nil)
+}
+
+// LyricsLangHawaiian says "Hawaiian"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code haw: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangHawaiian() string { return In(i18n.Locale()).LyricsLangHawaiian() }
+
+// LyricsLangHawaiian says "Hawaiian"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code haw: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangHawaiian() string {
+	return Catalog.Format(msgs.locale, "lyricsLangHawaiian", nil)
 }
 
 // LyricsLangHebrew says "Hebrew"
@@ -24442,6 +24782,26 @@ func (msgs Messages) LyricsLangHindi() string {
 	return Catalog.Format(msgs.locale, "lyricsLangHindi", nil)
 }
 
+// LyricsLangHmong says "Hmong"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code hmn: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangHmong() string { return In(i18n.Locale()).LyricsLangHmong() }
+
+// LyricsLangHmong says "Hmong"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code hmn: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangHmong() string {
+	return Catalog.Format(msgs.locale, "lyricsLangHmong", nil)
+}
+
 // LyricsLangHungarian says "Hungarian"
 // in the language the app shows.
 func LyricsLangHungarian() string { return In(i18n.Locale()).LyricsLangHungarian() }
@@ -24452,6 +24812,46 @@ func (msgs Messages) LyricsLangHungarian() string {
 	return Catalog.Format(msgs.locale, "lyricsLangHungarian", nil)
 }
 
+// LyricsLangIcelandic says "Icelandic"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code is: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangIcelandic() string { return In(i18n.Locale()).LyricsLangIcelandic() }
+
+// LyricsLangIcelandic says "Icelandic"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code is: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangIcelandic() string {
+	return Catalog.Format(msgs.locale, "lyricsLangIcelandic", nil)
+}
+
+// LyricsLangIgbo says "Igbo"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code ig: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangIgbo() string { return In(i18n.Locale()).LyricsLangIgbo() }
+
+// LyricsLangIgbo says "Igbo"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code ig: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangIgbo() string {
+	return Catalog.Format(msgs.locale, "lyricsLangIgbo", nil)
+}
+
 // LyricsLangIndonesian says "Indonesian"
 // in the language the app shows.
 func LyricsLangIndonesian() string { return In(i18n.Locale()).LyricsLangIndonesian() }
@@ -24460,6 +24860,26 @@ func LyricsLangIndonesian() string { return In(i18n.Locale()).LyricsLangIndonesi
 // in the language of msgs.
 func (msgs Messages) LyricsLangIndonesian() string {
 	return Catalog.Format(msgs.locale, "lyricsLangIndonesian", nil)
+}
+
+// LyricsLangIrish says "Irish"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code ga: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangIrish() string { return In(i18n.Locale()).LyricsLangIrish() }
+
+// LyricsLangIrish says "Irish"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code ga: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangIrish() string {
+	return Catalog.Format(msgs.locale, "lyricsLangIrish", nil)
 }
 
 // LyricsLangItalian says "Italian"
@@ -24482,6 +24902,106 @@ func (msgs Messages) LyricsLangJapanese() string {
 	return Catalog.Format(msgs.locale, "lyricsLangJapanese", nil)
 }
 
+// LyricsLangJavanese says "Javanese"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code jv: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangJavanese() string { return In(i18n.Locale()).LyricsLangJavanese() }
+
+// LyricsLangJavanese says "Javanese"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code jv: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangJavanese() string {
+	return Catalog.Format(msgs.locale, "lyricsLangJavanese", nil)
+}
+
+// LyricsLangKannada says "Kannada"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code kn: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangKannada() string { return In(i18n.Locale()).LyricsLangKannada() }
+
+// LyricsLangKannada says "Kannada"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code kn: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangKannada() string {
+	return Catalog.Format(msgs.locale, "lyricsLangKannada", nil)
+}
+
+// LyricsLangKazakh says "Kazakh"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code kk: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangKazakh() string { return In(i18n.Locale()).LyricsLangKazakh() }
+
+// LyricsLangKazakh says "Kazakh"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code kk: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangKazakh() string {
+	return Catalog.Format(msgs.locale, "lyricsLangKazakh", nil)
+}
+
+// LyricsLangKhmer says "Khmer"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code km: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangKhmer() string { return In(i18n.Locale()).LyricsLangKhmer() }
+
+// LyricsLangKhmer says "Khmer"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code km: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangKhmer() string {
+	return Catalog.Format(msgs.locale, "lyricsLangKhmer", nil)
+}
+
+// LyricsLangKinyarwanda says "Kinyarwanda"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code rw: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangKinyarwanda() string { return In(i18n.Locale()).LyricsLangKinyarwanda() }
+
+// LyricsLangKinyarwanda says "Kinyarwanda"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code rw: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangKinyarwanda() string {
+	return Catalog.Format(msgs.locale, "lyricsLangKinyarwanda", nil)
+}
+
 // LyricsLangKorean says "Korean"
 // in the language the app shows.
 func LyricsLangKorean() string { return In(i18n.Locale()).LyricsLangKorean() }
@@ -24490,6 +25010,86 @@ func LyricsLangKorean() string { return In(i18n.Locale()).LyricsLangKorean() }
 // in the language of msgs.
 func (msgs Messages) LyricsLangKorean() string {
 	return Catalog.Format(msgs.locale, "lyricsLangKorean", nil)
+}
+
+// LyricsLangKurdish says "Kurdish"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code ku: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangKurdish() string { return In(i18n.Locale()).LyricsLangKurdish() }
+
+// LyricsLangKurdish says "Kurdish"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code ku: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangKurdish() string {
+	return Catalog.Format(msgs.locale, "lyricsLangKurdish", nil)
+}
+
+// LyricsLangKyrgyz says "Kyrgyz"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code ky: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangKyrgyz() string { return In(i18n.Locale()).LyricsLangKyrgyz() }
+
+// LyricsLangKyrgyz says "Kyrgyz"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code ky: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangKyrgyz() string {
+	return Catalog.Format(msgs.locale, "lyricsLangKyrgyz", nil)
+}
+
+// LyricsLangLao says "Lao"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code lo: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangLao() string { return In(i18n.Locale()).LyricsLangLao() }
+
+// LyricsLangLao says "Lao"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code lo: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangLao() string {
+	return Catalog.Format(msgs.locale, "lyricsLangLao", nil)
+}
+
+// LyricsLangLatin says "Latin"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code la: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangLatin() string { return In(i18n.Locale()).LyricsLangLatin() }
+
+// LyricsLangLatin says "Latin"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code la: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangLatin() string {
+	return Catalog.Format(msgs.locale, "lyricsLangLatin", nil)
 }
 
 // LyricsLangLatvian says "Latvian"
@@ -24512,6 +25112,66 @@ func (msgs Messages) LyricsLangLithuanian() string {
 	return Catalog.Format(msgs.locale, "lyricsLangLithuanian", nil)
 }
 
+// LyricsLangLuxembourgish says "Luxembourgish"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code lb: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangLuxembourgish() string { return In(i18n.Locale()).LyricsLangLuxembourgish() }
+
+// LyricsLangLuxembourgish says "Luxembourgish"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code lb: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangLuxembourgish() string {
+	return Catalog.Format(msgs.locale, "lyricsLangLuxembourgish", nil)
+}
+
+// LyricsLangMacedonian says "Macedonian"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code mk: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangMacedonian() string { return In(i18n.Locale()).LyricsLangMacedonian() }
+
+// LyricsLangMacedonian says "Macedonian"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code mk: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangMacedonian() string {
+	return Catalog.Format(msgs.locale, "lyricsLangMacedonian", nil)
+}
+
+// LyricsLangMalagasy says "Malagasy"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code mg: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangMalagasy() string { return In(i18n.Locale()).LyricsLangMalagasy() }
+
+// LyricsLangMalagasy says "Malagasy"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code mg: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangMalagasy() string {
+	return Catalog.Format(msgs.locale, "lyricsLangMalagasy", nil)
+}
+
 // LyricsLangMalay says "Malay"
 // in the language the app shows.
 func LyricsLangMalay() string { return In(i18n.Locale()).LyricsLangMalay() }
@@ -24522,6 +25182,126 @@ func (msgs Messages) LyricsLangMalay() string {
 	return Catalog.Format(msgs.locale, "lyricsLangMalay", nil)
 }
 
+// LyricsLangMalayalam says "Malayalam"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code ml: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangMalayalam() string { return In(i18n.Locale()).LyricsLangMalayalam() }
+
+// LyricsLangMalayalam says "Malayalam"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code ml: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangMalayalam() string {
+	return Catalog.Format(msgs.locale, "lyricsLangMalayalam", nil)
+}
+
+// LyricsLangMaltese says "Maltese"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code mt: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangMaltese() string { return In(i18n.Locale()).LyricsLangMaltese() }
+
+// LyricsLangMaltese says "Maltese"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code mt: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangMaltese() string {
+	return Catalog.Format(msgs.locale, "lyricsLangMaltese", nil)
+}
+
+// LyricsLangMaori says "Māori"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code mi: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangMaori() string { return In(i18n.Locale()).LyricsLangMaori() }
+
+// LyricsLangMaori says "Māori"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code mi: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangMaori() string {
+	return Catalog.Format(msgs.locale, "lyricsLangMaori", nil)
+}
+
+// LyricsLangMarathi says "Marathi"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code mr: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangMarathi() string { return In(i18n.Locale()).LyricsLangMarathi() }
+
+// LyricsLangMarathi says "Marathi"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code mr: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangMarathi() string {
+	return Catalog.Format(msgs.locale, "lyricsLangMarathi", nil)
+}
+
+// LyricsLangMongolian says "Mongolian"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code mn: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangMongolian() string { return In(i18n.Locale()).LyricsLangMongolian() }
+
+// LyricsLangMongolian says "Mongolian"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code mn: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangMongolian() string {
+	return Catalog.Format(msgs.locale, "lyricsLangMongolian", nil)
+}
+
+// LyricsLangNepali says "Nepali"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code ne: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangNepali() string { return In(i18n.Locale()).LyricsLangNepali() }
+
+// LyricsLangNepali says "Nepali"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code ne: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangNepali() string {
+	return Catalog.Format(msgs.locale, "lyricsLangNepali", nil)
+}
+
 // LyricsLangNorwegian says "Norwegian"
 // in the language the app shows.
 func LyricsLangNorwegian() string { return In(i18n.Locale()).LyricsLangNorwegian() }
@@ -24530,6 +25310,66 @@ func LyricsLangNorwegian() string { return In(i18n.Locale()).LyricsLangNorwegian
 // in the language of msgs.
 func (msgs Messages) LyricsLangNorwegian() string {
 	return Catalog.Format(msgs.locale, "lyricsLangNorwegian", nil)
+}
+
+// LyricsLangNyanja says "Nyanja"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code ny: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangNyanja() string { return In(i18n.Locale()).LyricsLangNyanja() }
+
+// LyricsLangNyanja says "Nyanja"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code ny: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangNyanja() string {
+	return Catalog.Format(msgs.locale, "lyricsLangNyanja", nil)
+}
+
+// LyricsLangOdia says "Odia"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code or: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangOdia() string { return In(i18n.Locale()).LyricsLangOdia() }
+
+// LyricsLangOdia says "Odia"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code or: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangOdia() string {
+	return Catalog.Format(msgs.locale, "lyricsLangOdia", nil)
+}
+
+// LyricsLangPashto says "Pashto"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code ps: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangPashto() string { return In(i18n.Locale()).LyricsLangPashto() }
+
+// LyricsLangPashto says "Pashto"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code ps: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangPashto() string {
+	return Catalog.Format(msgs.locale, "lyricsLangPashto", nil)
 }
 
 // LyricsLangPersian says "Persian"
@@ -24562,6 +25402,26 @@ func (msgs Messages) LyricsLangPortuguese() string {
 	return Catalog.Format(msgs.locale, "lyricsLangPortuguese", nil)
 }
 
+// LyricsLangPunjabi says "Punjabi"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code pa: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangPunjabi() string { return In(i18n.Locale()).LyricsLangPunjabi() }
+
+// LyricsLangPunjabi says "Punjabi"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code pa: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangPunjabi() string {
+	return Catalog.Format(msgs.locale, "lyricsLangPunjabi", nil)
+}
+
 // LyricsLangRomanian says "Romanian"
 // in the language the app shows.
 func LyricsLangRomanian() string { return In(i18n.Locale()).LyricsLangRomanian() }
@@ -24582,6 +25442,46 @@ func (msgs Messages) LyricsLangRussian() string {
 	return Catalog.Format(msgs.locale, "lyricsLangRussian", nil)
 }
 
+// LyricsLangSamoan says "Samoan"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code sm: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangSamoan() string { return In(i18n.Locale()).LyricsLangSamoan() }
+
+// LyricsLangSamoan says "Samoan"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code sm: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangSamoan() string {
+	return Catalog.Format(msgs.locale, "lyricsLangSamoan", nil)
+}
+
+// LyricsLangScottishGaelic says "Scottish Gaelic"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code gd: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangScottishGaelic() string { return In(i18n.Locale()).LyricsLangScottishGaelic() }
+
+// LyricsLangScottishGaelic says "Scottish Gaelic"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code gd: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangScottishGaelic() string {
+	return Catalog.Format(msgs.locale, "lyricsLangScottishGaelic", nil)
+}
+
 // LyricsLangSerbian says "Serbian"
 // in the language the app shows.
 func LyricsLangSerbian() string { return In(i18n.Locale()).LyricsLangSerbian() }
@@ -24590,6 +25490,66 @@ func LyricsLangSerbian() string { return In(i18n.Locale()).LyricsLangSerbian() }
 // in the language of msgs.
 func (msgs Messages) LyricsLangSerbian() string {
 	return Catalog.Format(msgs.locale, "lyricsLangSerbian", nil)
+}
+
+// LyricsLangShona says "Shona"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code sn: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangShona() string { return In(i18n.Locale()).LyricsLangShona() }
+
+// LyricsLangShona says "Shona"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code sn: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangShona() string {
+	return Catalog.Format(msgs.locale, "lyricsLangShona", nil)
+}
+
+// LyricsLangSindhi says "Sindhi"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code sd: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangSindhi() string { return In(i18n.Locale()).LyricsLangSindhi() }
+
+// LyricsLangSindhi says "Sindhi"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code sd: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangSindhi() string {
+	return Catalog.Format(msgs.locale, "lyricsLangSindhi", nil)
+}
+
+// LyricsLangSinhala says "Sinhala"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code si: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangSinhala() string { return In(i18n.Locale()).LyricsLangSinhala() }
+
+// LyricsLangSinhala says "Sinhala"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code si: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangSinhala() string {
+	return Catalog.Format(msgs.locale, "lyricsLangSinhala", nil)
 }
 
 // LyricsLangSlovak says "Slovak"
@@ -24612,6 +25572,46 @@ func (msgs Messages) LyricsLangSlovenian() string {
 	return Catalog.Format(msgs.locale, "lyricsLangSlovenian", nil)
 }
 
+// LyricsLangSomali says "Somali"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code so: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangSomali() string { return In(i18n.Locale()).LyricsLangSomali() }
+
+// LyricsLangSomali says "Somali"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code so: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangSomali() string {
+	return Catalog.Format(msgs.locale, "lyricsLangSomali", nil)
+}
+
+// LyricsLangSouthernSotho says "Southern Sotho"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code st: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangSouthernSotho() string { return In(i18n.Locale()).LyricsLangSouthernSotho() }
+
+// LyricsLangSouthernSotho says "Southern Sotho"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code st: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangSouthernSotho() string {
+	return Catalog.Format(msgs.locale, "lyricsLangSouthernSotho", nil)
+}
+
 // LyricsLangSpanish says "Spanish"
 // in the language the app shows.
 func LyricsLangSpanish() string { return In(i18n.Locale()).LyricsLangSpanish() }
@@ -24620,6 +25620,26 @@ func LyricsLangSpanish() string { return In(i18n.Locale()).LyricsLangSpanish() }
 // in the language of msgs.
 func (msgs Messages) LyricsLangSpanish() string {
 	return Catalog.Format(msgs.locale, "lyricsLangSpanish", nil)
+}
+
+// LyricsLangSundanese says "Sundanese"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code su: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangSundanese() string { return In(i18n.Locale()).LyricsLangSundanese() }
+
+// LyricsLangSundanese says "Sundanese"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code su: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangSundanese() string {
+	return Catalog.Format(msgs.locale, "lyricsLangSundanese", nil)
 }
 
 // LyricsLangSwahili says "Swahili"
@@ -24642,6 +25662,26 @@ func (msgs Messages) LyricsLangSwedish() string {
 	return Catalog.Format(msgs.locale, "lyricsLangSwedish", nil)
 }
 
+// LyricsLangTajik says "Tajik"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code tg: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangTajik() string { return In(i18n.Locale()).LyricsLangTajik() }
+
+// LyricsLangTajik says "Tajik"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code tg: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangTajik() string {
+	return Catalog.Format(msgs.locale, "lyricsLangTajik", nil)
+}
+
 // LyricsLangTamil says "Tamil"
 // in the language the app shows.
 func LyricsLangTamil() string { return In(i18n.Locale()).LyricsLangTamil() }
@@ -24650,6 +25690,26 @@ func LyricsLangTamil() string { return In(i18n.Locale()).LyricsLangTamil() }
 // in the language of msgs.
 func (msgs Messages) LyricsLangTamil() string {
 	return Catalog.Format(msgs.locale, "lyricsLangTamil", nil)
+}
+
+// LyricsLangTatar says "Tatar"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code tt: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangTatar() string { return In(i18n.Locale()).LyricsLangTatar() }
+
+// LyricsLangTatar says "Tatar"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code tt: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangTatar() string {
+	return Catalog.Format(msgs.locale, "lyricsLangTatar", nil)
 }
 
 // LyricsLangTelugu says "Telugu"
@@ -24682,6 +25742,26 @@ func (msgs Messages) LyricsLangTurkish() string {
 	return Catalog.Format(msgs.locale, "lyricsLangTurkish", nil)
 }
 
+// LyricsLangTurkmen says "Turkmen"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code tk: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangTurkmen() string { return In(i18n.Locale()).LyricsLangTurkmen() }
+
+// LyricsLangTurkmen says "Turkmen"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code tk: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangTurkmen() string {
+	return Catalog.Format(msgs.locale, "lyricsLangTurkmen", nil)
+}
+
 // LyricsLangUkrainian says "Ukrainian"
 // in the language the app shows.
 func LyricsLangUkrainian() string { return In(i18n.Locale()).LyricsLangUkrainian() }
@@ -24702,6 +25782,46 @@ func (msgs Messages) LyricsLangUrdu() string {
 	return Catalog.Format(msgs.locale, "lyricsLangUrdu", nil)
 }
 
+// LyricsLangUyghur says "Uyghur"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code ug: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangUyghur() string { return In(i18n.Locale()).LyricsLangUyghur() }
+
+// LyricsLangUyghur says "Uyghur"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code ug: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangUyghur() string {
+	return Catalog.Format(msgs.locale, "lyricsLangUyghur", nil)
+}
+
+// LyricsLangUzbek says "Uzbek"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code uz: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangUzbek() string { return In(i18n.Locale()).LyricsLangUzbek() }
+
+// LyricsLangUzbek says "Uzbek"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code uz: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangUzbek() string {
+	return Catalog.Format(msgs.locale, "lyricsLangUzbek", nil)
+}
+
 // LyricsLangVietnamese says "Vietnamese"
 // in the language the app shows.
 func LyricsLangVietnamese() string { return In(i18n.Locale()).LyricsLangVietnamese() }
@@ -24712,6 +25832,126 @@ func (msgs Messages) LyricsLangVietnamese() string {
 	return Catalog.Format(msgs.locale, "lyricsLangVietnamese", nil)
 }
 
+// LyricsLangWelsh says "Welsh"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code cy: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangWelsh() string { return In(i18n.Locale()).LyricsLangWelsh() }
+
+// LyricsLangWelsh says "Welsh"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code cy: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangWelsh() string {
+	return Catalog.Format(msgs.locale, "lyricsLangWelsh", nil)
+}
+
+// LyricsLangWesternFrisian says "Western Frisian"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code fy: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangWesternFrisian() string { return In(i18n.Locale()).LyricsLangWesternFrisian() }
+
+// LyricsLangWesternFrisian says "Western Frisian"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code fy: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangWesternFrisian() string {
+	return Catalog.Format(msgs.locale, "lyricsLangWesternFrisian", nil)
+}
+
+// LyricsLangXhosa says "Xhosa"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code xh: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangXhosa() string { return In(i18n.Locale()).LyricsLangXhosa() }
+
+// LyricsLangXhosa says "Xhosa"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code xh: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangXhosa() string {
+	return Catalog.Format(msgs.locale, "lyricsLangXhosa", nil)
+}
+
+// LyricsLangYiddish says "Yiddish"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code yi: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangYiddish() string { return In(i18n.Locale()).LyricsLangYiddish() }
+
+// LyricsLangYiddish says "Yiddish"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code yi: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangYiddish() string {
+	return Catalog.Format(msgs.locale, "lyricsLangYiddish", nil)
+}
+
+// LyricsLangYoruba says "Yoruba"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code yo: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangYoruba() string { return In(i18n.Locale()).LyricsLangYoruba() }
+
+// LyricsLangYoruba says "Yoruba"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code yo: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangYoruba() string {
+	return Catalog.Format(msgs.locale, "lyricsLangYoruba", nil)
+}
+
+// LyricsLangZulu says "Zulu"
+// in the language the app shows.
+//
+// A language lyrics translate to, by its code zu: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func LyricsLangZulu() string { return In(i18n.Locale()).LyricsLangZulu() }
+
+// LyricsLangZulu says "Zulu"
+// in the language of msgs.
+//
+// A language lyrics translate to, by its code zu: a choice of Translate
+// lyrics to and of Caption language, in Settings › Playback › Lyrics,
+// and the language of a caption track in the menu of the lyrics' sources.
+// Its name in the language shown, as lyricsLangGerman.
+func (msgs Messages) LyricsLangZulu() string {
+	return Catalog.Format(msgs.locale, "lyricsLangZulu", nil)
+}
+
 // LyricsLocalTip says "Shows the lyrics in Latin letters too, made on this computer: nothing is sent."
 // in the language the app shows.
 func LyricsLocalTip() string { return In(i18n.Locale()).LyricsLocalTip() }
@@ -24720,6 +25960,266 @@ func LyricsLocalTip() string { return In(i18n.Locale()).LyricsLocalTip() }
 // in the language of msgs.
 func (msgs Messages) LyricsLocalTip() string {
 	return Catalog.Format(msgs.locale, "lyricsLocalTip", nil)
+}
+
+// LyricsLookAlign says "Alignment"
+// in the language the app shows.
+//
+// The title of a row of Settings › Playback › Lyrics: the side the
+// lines of the lyrics line up on. Its choices are lyricsLookAlignStart,
+// lyricsLookAlignCenter and lyricsLookAlignEnd.
+func LyricsLookAlign() string { return In(i18n.Locale()).LyricsLookAlign() }
+
+// LyricsLookAlign says "Alignment"
+// in the language of msgs.
+//
+// The title of a row of Settings › Playback › Lyrics: the side the
+// lines of the lyrics line up on. Its choices are lyricsLookAlignStart,
+// lyricsLookAlignCenter and lyricsLookAlignEnd.
+func (msgs Messages) LyricsLookAlign() string {
+	return Catalog.Format(msgs.locale, "lyricsLookAlign", nil)
+}
+
+// LyricsLookAlignCenter says "Centre"
+// in the language the app shows.
+//
+// A choice of lyricsLookAlign, a short button: the lines are centred.
+func LyricsLookAlignCenter() string { return In(i18n.Locale()).LyricsLookAlignCenter() }
+
+// LyricsLookAlignCenter says "Centre"
+// in the language of msgs.
+//
+// A choice of lyricsLookAlign, a short button: the lines are centred.
+func (msgs Messages) LyricsLookAlignCenter() string {
+	return Catalog.Format(msgs.locale, "lyricsLookAlignCenter", nil)
+}
+
+// LyricsLookAlignDesc says "Where the lines of the lyrics line up, here and in the full-screen lyrics. A line in a script written right to left, …"
+// in the language the app shows.
+//
+// Under lyricsLookAlign, in Settings › Playback › Lyrics.
+func LyricsLookAlignDesc() string { return In(i18n.Locale()).LyricsLookAlignDesc() }
+
+// LyricsLookAlignDesc says "Where the lines of the lyrics line up, here and in the full-screen lyrics. A line in a script written right to left, …"
+// in the language of msgs.
+//
+// Under lyricsLookAlign, in Settings › Playback › Lyrics.
+func (msgs Messages) LyricsLookAlignDesc() string {
+	return Catalog.Format(msgs.locale, "lyricsLookAlignDesc", nil)
+}
+
+// LyricsLookAlignEnd says "End"
+// in the language the app shows.
+//
+// A choice of lyricsLookAlign, a short button: the lines line up on the
+// side the text reads to, the right in English.
+func LyricsLookAlignEnd() string { return In(i18n.Locale()).LyricsLookAlignEnd() }
+
+// LyricsLookAlignEnd says "End"
+// in the language of msgs.
+//
+// A choice of lyricsLookAlign, a short button: the lines line up on the
+// side the text reads to, the right in English.
+func (msgs Messages) LyricsLookAlignEnd() string {
+	return Catalog.Format(msgs.locale, "lyricsLookAlignEnd", nil)
+}
+
+// LyricsLookAlignStart says "Start"
+// in the language the app shows.
+//
+// A choice of lyricsLookAlign, a short button: the lines line up on the
+// side the text reads from, the left in English.
+func LyricsLookAlignStart() string { return In(i18n.Locale()).LyricsLookAlignStart() }
+
+// LyricsLookAlignStart says "Start"
+// in the language of msgs.
+//
+// A choice of lyricsLookAlign, a short button: the lines line up on the
+// side the text reads from, the left in English.
+func (msgs Messages) LyricsLookAlignStart() string {
+	return Catalog.Format(msgs.locale, "lyricsLookAlignStart", nil)
+}
+
+// LyricsLookDuets says "Show duet singers apart"
+// in the language the app shows.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its switch, on at first.
+func LyricsLookDuets() string { return In(i18n.Locale()).LyricsLookDuets() }
+
+// LyricsLookDuets says "Show duet singers apart"
+// in the language of msgs.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its switch, on at first.
+func (msgs Messages) LyricsLookDuets() string {
+	return Catalog.Format(msgs.locale, "lyricsLookDuets", nil)
+}
+
+// LyricsLookDuetsDesc says "In lyrics that say who sings each line, the first singer's lines go to the start side, the second's to the end side, …"
+// in the language the app shows.
+//
+// Under lyricsLookDuets, in Settings › Playback › Lyrics. Alignment is
+// lyricsLookAlign, the row above; the start side is the left in English,
+// the end side the right.
+func LyricsLookDuetsDesc() string { return In(i18n.Locale()).LyricsLookDuetsDesc() }
+
+// LyricsLookDuetsDesc says "In lyrics that say who sings each line, the first singer's lines go to the start side, the second's to the end side, …"
+// in the language of msgs.
+//
+// Under lyricsLookDuets, in Settings › Playback › Lyrics. Alignment is
+// lyricsLookAlign, the row above; the start side is the left in English,
+// the end side the right.
+func (msgs Messages) LyricsLookDuetsDesc() string {
+	return Catalog.Format(msgs.locale, "lyricsLookDuetsDesc", nil)
+}
+
+// LyricsLookOthers says "Other lines"
+// in the language the app shows.
+//
+// The title of a row of Settings › Playback › Lyrics: how the lines of
+// synced lyrics other than the line being sung show. Its choices are
+// lyricsLookOthersSame, lyricsLookOthersDim and lyricsLookOthersBlur.
+func LyricsLookOthers() string { return In(i18n.Locale()).LyricsLookOthers() }
+
+// LyricsLookOthers says "Other lines"
+// in the language of msgs.
+//
+// The title of a row of Settings › Playback › Lyrics: how the lines of
+// synced lyrics other than the line being sung show. Its choices are
+// lyricsLookOthersSame, lyricsLookOthersDim and lyricsLookOthersBlur.
+func (msgs Messages) LyricsLookOthers() string {
+	return Catalog.Format(msgs.locale, "lyricsLookOthers", nil)
+}
+
+// LyricsLookOthersBlur says "Blur"
+// in the language the app shows.
+//
+// A choice of lyricsLookOthers, a short button: the other lines blur, the
+// more the farther they are from the line sung.
+func LyricsLookOthersBlur() string { return In(i18n.Locale()).LyricsLookOthersBlur() }
+
+// LyricsLookOthersBlur says "Blur"
+// in the language of msgs.
+//
+// A choice of lyricsLookOthers, a short button: the other lines blur, the
+// more the farther they are from the line sung.
+func (msgs Messages) LyricsLookOthersBlur() string {
+	return Catalog.Format(msgs.locale, "lyricsLookOthersBlur", nil)
+}
+
+// LyricsLookOthersDesc says "How the lines of synced lyrics away from the line sung show, in the panel and on the now playing page: as they are, d…"
+// in the language the app shows.
+//
+// Under lyricsLookOthers, in Settings › Playback › Lyrics.
+func LyricsLookOthersDesc() string { return In(i18n.Locale()).LyricsLookOthersDesc() }
+
+// LyricsLookOthersDesc says "How the lines of synced lyrics away from the line sung show, in the panel and on the now playing page: as they are, d…"
+// in the language of msgs.
+//
+// Under lyricsLookOthers, in Settings › Playback › Lyrics.
+func (msgs Messages) LyricsLookOthersDesc() string {
+	return Catalog.Format(msgs.locale, "lyricsLookOthersDesc", nil)
+}
+
+// LyricsLookOthersDim says "Dim"
+// in the language the app shows.
+//
+// A choice of lyricsLookOthers, a short button: the other lines fade, and
+// get smaller, the farther they are from the line sung.
+func LyricsLookOthersDim() string { return In(i18n.Locale()).LyricsLookOthersDim() }
+
+// LyricsLookOthersDim says "Dim"
+// in the language of msgs.
+//
+// A choice of lyricsLookOthers, a short button: the other lines fade, and
+// get smaller, the farther they are from the line sung.
+func (msgs Messages) LyricsLookOthersDim() string {
+	return Catalog.Format(msgs.locale, "lyricsLookOthersDim", nil)
+}
+
+// LyricsLookOthersSame says "Unchanged"
+// in the language the app shows.
+//
+// A choice of lyricsLookOthers, a short button: the other lines show as
+// they always did, unchanged.
+func LyricsLookOthersSame() string { return In(i18n.Locale()).LyricsLookOthersSame() }
+
+// LyricsLookOthersSame says "Unchanged"
+// in the language of msgs.
+//
+// A choice of lyricsLookOthers, a short button: the other lines show as
+// they always did, unchanged.
+func (msgs Messages) LyricsLookOthersSame() string {
+	return Catalog.Format(msgs.locale, "lyricsLookOthersSame", nil)
+}
+
+// LyricsLookSize says "Lyrics size"
+// in the language the app shows.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its slider, from 75% to 250%: how large the lyrics are in the lyrics
+// panel, on the now playing page and in the mini player.
+func LyricsLookSize() string { return In(i18n.Locale()).LyricsLookSize() }
+
+// LyricsLookSize says "Lyrics size"
+// in the language of msgs.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its slider, from 75% to 250%: how large the lyrics are in the lyrics
+// panel, on the now playing page and in the mini player.
+func (msgs Messages) LyricsLookSize() string {
+	return Catalog.Format(msgs.locale, "lyricsLookSize", nil)
+}
+
+// LyricsLookSizeDesc says "How large the lyrics are in the panel, on the now playing page and in the mini player, on top of Text size and Zoom. …"
+// in the language the app shows.
+//
+// Under lyricsLookSize, in Settings › Playback › Lyrics. Text size and
+// Zoom are the names of two settings of Settings › Appearance; Appearance
+// › Lyrics style is a group of settings.
+func LyricsLookSizeDesc() string { return In(i18n.Locale()).LyricsLookSizeDesc() }
+
+// LyricsLookSizeDesc says "How large the lyrics are in the panel, on the now playing page and in the mini player, on top of Text size and Zoom. …"
+// in the language of msgs.
+//
+// Under lyricsLookSize, in Settings › Playback › Lyrics. Text size and
+// Zoom are the names of two settings of Settings › Appearance; Appearance
+// › Lyrics style is a group of settings.
+func (msgs Messages) LyricsLookSizeDesc() string {
+	return Catalog.Format(msgs.locale, "lyricsLookSizeDesc", nil)
+}
+
+// LyricsLookSpacing says "Line spacing"
+// in the language the app shows.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its slider, from 1× to 4×: the room between the lines of the lyrics.
+func LyricsLookSpacing() string { return In(i18n.Locale()).LyricsLookSpacing() }
+
+// LyricsLookSpacing says "Line spacing"
+// in the language of msgs.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its slider, from 1× to 4×: the room between the lines of the lyrics.
+func (msgs Messages) LyricsLookSpacing() string {
+	return Catalog.Format(msgs.locale, "lyricsLookSpacing", nil)
+}
+
+// LyricsLookSpacingDesc says "The room between the lines of the lyrics, here and in the full-screen lyrics: 1× is as they were."
+// in the language the app shows.
+//
+// Under lyricsLookSpacing, in Settings › Playback › Lyrics. 1× is a
+// multiplier, as the slider shows it.
+func LyricsLookSpacingDesc() string { return In(i18n.Locale()).LyricsLookSpacingDesc() }
+
+// LyricsLookSpacingDesc says "The room between the lines of the lyrics, here and in the full-screen lyrics: 1× is as they were."
+// in the language of msgs.
+//
+// Under lyricsLookSpacing, in Settings › Playback › Lyrics. 1× is a
+// multiplier, as the slider shows it.
+func (msgs Messages) LyricsLookSpacingDesc() string {
+	return Catalog.Format(msgs.locale, "lyricsLookSpacingDesc", nil)
 }
 
 // LyricsLooking says "Looking for the lyrics…"

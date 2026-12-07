@@ -8,7 +8,7 @@ import "github.com/fzn0x/mixmusic/internal/volume"
 func (e *Engine) SetVolumeCurve(c volume.Curve) {
 	e.mu.Lock()
 	e.curve = c
-	e.master.target = c.Gain(e.vol)
+	e.volumeTo(c.Gain(e.vol))
 	e.mu.Unlock()
 }
 

@@ -410,6 +410,30 @@ func TestLinks(t *testing.T) {
 	}
 }
 
+// TestChecked holds the songs another names to what a list's file gives:
+// IDs that are none go, links give their IDs, and a song of no title nor
+// ID is none.
+func TestChecked(t *testing.T) {
+	e, ok := Checked(Entry{Title: " Low Tide ", Artists: []string{" Tam Reed", " ", "Ola Brine"}, Album: " Shore ",
+		Duration: 198 * time.Second, ISRC: "gb-abc-26-00001", SpotifyID: "0harbourLights00000001", VideoID: "hArb0urL1te",
+		Path: "/songs/low.mp3", MixMusicID: "file:abc", URL: "https://example.com", Plays: 3})
+	want := Entry{Title: "Low Tide", Artists: []string{"Tam Reed", "Ola Brine"}, Album: "Shore", Duration: 198 * time.Second,
+		ISRC: "GBABC2600001", SpotifyID: "0harbourLights00000001", VideoID: "hArb0urL1te"}
+	if !ok || !slices.Equal(e.Artists, want.Artists) || e.Title != want.Title || e.Album != want.Album || e.Duration != want.Duration ||
+		e.ISRC != want.ISRC || e.SpotifyID != want.SpotifyID || e.VideoID != want.VideoID || e.Path != "" || e.MixMusicID != "" ||
+		e.URL != "" || e.Plays != 0 {
+		t.Errorf("Checked = %+v, %v, want %+v", e, ok, want)
+	}
+	e, ok = Checked(Entry{SpotifyID: "https://open.spotify.com/track/0harbourLights00000001", VideoID: "hArb0urL1", ISRC: "soon",
+		Duration: -time.Second})
+	if !ok || e.SpotifyID != "0harbourLights00000001" || e.VideoID != "" || e.ISRC != "" || e.Duration != 0 {
+		t.Errorf("a link and what are no IDs: %+v, %v", e, ok)
+	}
+	if e, ok := Checked(Entry{Title: "  ", Artists: []string{"Tam Reed"}, SpotifyID: "hArb0urL1te"}); ok {
+		t.Errorf("a song of no title nor ID is %+v", e)
+	}
+}
+
 // TestDurations reads lengths as tables write them.
 func TestDurations(t *testing.T) {
 	for _, c := range []struct {

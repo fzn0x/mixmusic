@@ -239,6 +239,27 @@ func splitTitle(s string) (title string, artists []string) {
 	return s, nil
 }
 
+// Checked is the entry of a song another names, as a plugin that reads a
+// playlist does (#654), held to what a list's file gives: its title,
+// artists and album trimmed, its length when it has one, its ISRC, its
+// Spotify track's ID and its video's ID each kept only when it is one, as
+// a link or a URI of them too, and nothing else of e. It reports false
+// when nothing names the song.
+func Checked(e Entry) (Entry, bool) {
+	out := Entry{Title: strings.TrimSpace(e.Title), Album: strings.TrimSpace(e.Album), ISRC: isrc(e.ISRC)}
+	for _, a := range e.Artists {
+		if a = strings.TrimSpace(a); a != "" {
+			out.Artists = append(out.Artists, a)
+		}
+	}
+	if e.Duration > 0 {
+		out.Duration = e.Duration
+	}
+	_, out.SpotifyID = link(e.SpotifyID, true)
+	out.VideoID, _ = link(e.VideoID, true)
+	return out, out.Title != "" || out.SpotifyID != "" || out.VideoID != ""
+}
+
 // String is how a song is named in the logs.
 func (e Entry) String() string {
 	if len(e.Artists) > 0 {

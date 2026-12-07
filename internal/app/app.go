@@ -191,8 +191,6 @@ type App struct {
 	library      *library.Library
 	positions    *library.Positions
 	youtube      *youtube.Client
-	// country is the country YouTube Music shows the content of (#650).
-	country      countryState
 	auth         *spotify.Auth
 	spotify      *spotify.Client
 	tokens       tokenStore
@@ -392,6 +390,9 @@ type App struct {
 	fileMu  sync.Mutex
 	file    fileState
 	watcher atomic.Pointer[mygo.FileWatcher]
+
+	// country is the country YouTube Music shows the content of (#650).
+	country countryState
 }
 
 // New opens what the app keeps in opts.DataDir and opts.CacheDir.

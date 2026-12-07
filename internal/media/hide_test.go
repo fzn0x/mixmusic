@@ -67,6 +67,9 @@ func TestFilter(t *testing.T) {
 	if !f.Hides() || !f.HidesFor("music video") || none.HidesFor("explicit") {
 		t.Error("the filter doesn't tell its reasons")
 	}
+	if !f.Same(Hiding(HideExplicit, HideMusicVideos, HideShortsPlaylists)) || f.Same(none) || f.Same(Hiding(HideExplicit)) {
+		t.Error("Same tells wrong")
+	}
 	for _, c := range []struct {
 		track Track
 		why   string

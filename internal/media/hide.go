@@ -61,6 +61,19 @@ func (f Filter) With(reasons ...Reason) Filter {
 	return Filter{reasons: append(append([]Reason(nil), f.reasons...), reasons...)}
 }
 
+// Same reports whether f and g hide for the same reasons, by their names.
+func (f Filter) Same(g Filter) bool {
+	if len(f.reasons) != len(g.reasons) {
+		return false
+	}
+	for i := range f.reasons {
+		if f.reasons[i].Name != g.reasons[i].Name {
+			return false
+		}
+	}
+	return true
+}
+
 // Hides reports whether f hides anything.
 func (f Filter) Hides() bool { return len(f.reasons) > 0 }
 

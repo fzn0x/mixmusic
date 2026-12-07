@@ -119,6 +119,8 @@ func (s *shell) outputMenu(m *ui.Menu) {
 	if aside := s.outputAside(); aside != "" {
 		m.Item(aside).Disabled(true)
 		m.Separator()
+	} else {
+		s.exclusiveMenu(m)
 	}
 	for _, o := range outputChoices(devices.value, devices.done && devices.err == nil, s.set.OutputDevice) {
 		item := m.Item(o.Label).Radio(o.Chosen)

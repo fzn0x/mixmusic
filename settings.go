@@ -148,7 +148,7 @@ func withPart(parts []settingsPart, place string, order int, build func(*shell, 
 // settings, or the rows of a group.
 func (s *shell) settingsOf(c *ui.Context, place string) {
 	for _, p := range settingsParts[place] {
-		p.build(s, c)
+		s.asideIf(place, p.order, func() { p.build(s, c) })
 	}
 }
 
@@ -185,9 +185,19 @@ func (s *shell) groupWith(c *ui.Context, title string, links, rows func()) {
 	}
 	g.Children(func() {
 		s.sectionHead(c, title, links)
+		// A group set aside says why once, and fades its rows.
+		why := s.asideWhy
+		if why != "" {
+			ui.Text(c, why).FontSize(k.smallSize()).TextColor(k.muted).Padding(0, 0, 8).MaxWidth(720)
+		}
 		group := ui.Column(c).Dividers(1, k.border)
 		if k.cards {
 			group.Background(k.surface).Radius(k.radiusSm+k.cardPad()).Padding(4, 2*k.cardPad())
+		}
+		if why != "" {
+			group.Opacity(asideOpacity)
+			s.asideWhy = ""
+			defer func() { s.asideWhy = why }()
 		}
 		group.Children(rows)
 	})
@@ -214,6 +224,9 @@ func (s *shell) rowOf(c *ui.Context, title, description string, control func()) 
 			if description != "" {
 				ui.Text(c, description).FontSize(k.smallSize()).TextColor(k.muted)
 			}
+			if s.asideWhy != "" {
+				ui.Text(c, s.asideWhy).FontSize(k.smallSize()).TextColor(k.muted)
+			}
 		})
 	}, control)
 }
@@ -229,6 +242,9 @@ func (s *shell) rowOf(c *ui.Context, title, description string, control func()) 
 // run past the screen's edge (#1104).
 func (s *shell) settingRow(c *ui.Context, text func(ui.Element), control func()) {
 	row := ui.Row(c).Gap(24).Padding(14, 0)
+	if s.asideWhy != "" {
+		row.Opacity(asideOpacity)
+	}
 	col := func() ui.Element { return ui.Column(c).Grow(1).MinWidth(0).Gap(4) }
 	narrow := false
 	if w, _ := c.Size(); w < phoneWidth {

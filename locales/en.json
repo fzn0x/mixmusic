@@ -5443,6 +5443,108 @@
   "@errorYouTubeSignedOut": {
     "description": "An error of YouTube Music, as a toast or inside a message that leads it."
   },
+  "exclusiveAside": "Set aside while Exclusive mode is on, so the sound reaches the device as it is.",
+  "@exclusiveAside": {
+    "description": "Under each setting of the sound that Exclusive mode sets aside, shown faded, in Settings › Playback."
+  },
+  "exclusiveAskBody": "While MixMusic plays, other apps and the system's sounds go silent on {device}, and so does Spotify played in MixMusic when it's the system's default device. Apps that record what the computer plays don't hear MixMusic. The equalizer, Volume levelling, Even loudness, the speed, the sound mood and Crossfade are set aside, so the sound reaches the device as it is.",
+  "@exclusiveAskBody": {
+    "description": "Message of the dialog that asks before Exclusive mode turns on. Keep the settings' names as your language's settings call them.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      }
+    }
+  },
+  "exclusiveAskOk": "Turn on",
+  "@exclusiveAskOk": {
+    "description": "Button of the dialog that turns Exclusive mode on."
+  },
+  "exclusiveAskTitle": "Play to {device} alone?",
+  "@exclusiveAskTitle": {
+    "description": "Title of the dialog that asks before Exclusive mode turns on.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      }
+    }
+  },
+  "exclusiveBusy": "Another app has {device} alone, so MixMusic can't have it.",
+  "@exclusiveBusy": {
+    "description": "Under the Exclusive mode switch, in the speaker button's menu and in Track info, when another app holds the device exclusively.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      }
+    }
+  },
+  "exclusiveDescription": "Plays to the device chosen above alone, so the system doesn't mix or convert the sound: other apps go silent on it while MixMusic plays, and the effects are set aside.",
+  "@exclusiveDescription": {
+    "description": "Description of the Exclusive mode switch in Settings › Playback › Sound, while it's off or hasn't played yet."
+  },
+  "exclusiveFailed": "{device} couldn't be had alone ({error}), so MixMusic plays through the system's mixer.",
+  "@exclusiveFailed": {
+    "description": "Under the Exclusive mode switch, in the speaker button's menu and in Track info, when Windows refused exclusive mode for another reason. {error} is Windows' error, in English.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      },
+      "error": {
+        "type": "String",
+        "example": "output: WASAPI: error 0x88890020"
+      }
+    }
+  },
+  "exclusiveFormatRefused": "{device} can't be had alone at {rate} in any bit depth, so MixMusic plays through the system's mixer.",
+  "@exclusiveFormatRefused": {
+    "description": "Under the Exclusive mode switch, in the speaker button's menu and in Track info, when the device refuses every bit depth at the rate. {rate} is as \"48 kHz\".",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      },
+      "rate": {
+        "type": "String",
+        "example": "48 kHz"
+      }
+    }
+  },
+  "exclusiveNeedsDevice": "Choose a device in Output device above: exclusive mode can't take the system's default.",
+  "@exclusiveNeedsDevice": {
+    "description": "Description of the Exclusive mode switch, greyed out, while Output device is System default."
+  },
+  "exclusivePlaying": "Plays to {device} alone, at {format}.",
+  "@exclusivePlaying": {
+    "description": "Under the Exclusive mode switch and in the speaker button's menu, while MixMusic has the device to itself. {format} is a rate and a bit depth, as \"48 kHz, 24-bit\".",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      },
+      "format": {
+        "type": "String",
+        "example": "48 kHz, 24-bit"
+      }
+    }
+  },
+  "exclusiveRefused": "{device} doesn't let apps have it alone, so MixMusic plays through the system's mixer. To let them, tick Allow applications to take exclusive control of this device, in the device's properties in Windows' Sound settings.",
+  "@exclusiveRefused": {
+    "description": "Under the Exclusive mode switch, in the speaker button's menu and in Track info, when the device's exclusive-mode box is cleared in Windows. Keep Windows' own name of the box in your language's Windows if you know it.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      }
+    }
+  },
+  "exclusiveTitle": "Exclusive mode",
+  "@exclusiveTitle": {
+    "description": "Title of the switch in Settings › Playback › Sound, under Output device, that has MixMusic take the output device to itself (WASAPI's exclusive mode on Windows)."
+  },
   "explicitBadge": "e",
   "@explicitBadge": {
     "description": "The badge of an explicit track: a letter in a small box beside its title, as “e” in English. Keep it one or two characters."
@@ -15797,6 +15899,10 @@
     }
   },
   "trackInfoBitDepthLabel": "Bit depth",
+  "trackInfoBitPerfect": "bit-perfect",
+  "@trackInfoBitPerfect": {
+    "description": "The {how} of Track info's Output device row while the track's samples reach the device unchanged. Lowercase."
+  },
   "trackInfoBitrate": "Bitrate",
   "trackInfoBitrateAverage": "About {kbps, number, ::group-off} kbit/s, on average",
   "@trackInfoBitrateAverage": {
@@ -15840,6 +15946,16 @@
       },
       "container": {
         "type": "String"
+      }
+    }
+  },
+  "trackInfoConvertedTo": "converted to {rate}",
+  "@trackInfoConvertedTo": {
+    "description": "A piece of the {how} of Track info's Output device row: the track's sample rate is converted. Lowercase. {rate} is as \"48 kHz\".",
+    "placeholders": {
+      "rate": {
+        "type": "String",
+        "example": "48 kHz"
       }
     }
   },
@@ -15916,6 +16032,20 @@
     "placeholders": {
       "line": {
         "type": "String"
+      }
+    }
+  },
+  "trackInfoListAnd": "{first}, {next}",
+  "@trackInfoListAnd": {
+    "description": "Joins two pieces of a list in Track info, as \"48 kHz, 24-bit\" or \"converted to 48 kHz, volume at 80%\": the list's separator.",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "48 kHz"
+      },
+      "next": {
+        "type": "String",
+        "example": "24-bit"
       }
     }
   },
@@ -16041,9 +16171,31 @@
   "@trackInfoMixWhyUnmeasured": {
     "description": "In Track info of the song that plays, under how it blends into the next song: why Automix fades them as Crossfade does for now. MixMusic measures the end of this song and the start of the next from their audio as it downloads."
   },
+  "trackInfoMixedDown": "mixed down to stereo",
+  "@trackInfoMixedDown": {
+    "description": "A piece of the {how} of Track info's Output device row: a 5.1 track plays on two channels. Lowercase."
+  },
   "trackInfoMono": "Mono",
   "trackInfoNoMeasure": "MixMusic has no measure of it yet: it plays at its own level.",
   "trackInfoOfflineCopy": "Offline copy",
+  "trackInfoOutputAlone": "{device} alone, at {format}: {how}",
+  "@trackInfoOutputAlone": {
+    "description": "Track info's Output device row while MixMusic has the device to itself. {format} is as \"48 kHz, 24-bit\"; {how} is \"bit-perfect\", or a list of what changes the sound, as \"converted to 48 kHz, volume at 80%\".",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      },
+      "format": {
+        "type": "String",
+        "example": "48 kHz, 24-bit"
+      },
+      "how": {
+        "type": "String",
+        "example": "bit-perfect"
+      }
+    }
+  },
   "trackInfoPlaying": "Playing",
   "trackInfoPlays": "Plays",
   "trackInfoPlaysAs": "Plays as",
@@ -16059,6 +16211,16 @@
       },
       "artists": {
         "type": "String"
+      }
+    }
+  },
+  "trackInfoRoundedTo": "rounded to {bits} bits",
+  "@trackInfoRoundedTo": {
+    "description": "A piece of the {how} of Track info's Output device row: the track's samples are rounded to the device's bit depth. Lowercase. {bits} is a number, as \"16\".",
+    "placeholders": {
+      "bits": {
+        "type": "String",
+        "example": "16"
       }
     }
   },
@@ -16118,6 +16280,16 @@
     }
   },
   "trackInfoTitle": "track info",
+  "trackInfoVolumeAt": "volume at {percent}%",
+  "@trackInfoVolumeAt": {
+    "description": "A piece of the {how} of Track info's Output device row: MixMusic turns the sound down by its volume. Lowercase. {percent} is a number, as \"80\".",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "80"
+      }
+    }
+  },
   "trackInfoYtDlpRan": "yt-dlp ran",
   "trackSelectAddMix": "add to mix",
   "trackSelectAddMixLabel": "Add the selected tracks to a mix",

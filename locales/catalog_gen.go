@@ -17242,6 +17242,212 @@ func (msgs Messages) ErrorYouTubeSignedOut() string {
 	return Catalog.Format(msgs.locale, "errorYouTubeSignedOut", nil)
 }
 
+// ExclusiveAside says "Set aside while Exclusive mode is on, so the sound reaches the device as it is."
+// in the language the app shows.
+//
+// Under each setting of the sound that Exclusive mode sets aside, shown
+// faded, in Settings › Playback.
+func ExclusiveAside() string { return In(i18n.Locale()).ExclusiveAside() }
+
+// ExclusiveAside says "Set aside while Exclusive mode is on, so the sound reaches the device as it is."
+// in the language of msgs.
+//
+// Under each setting of the sound that Exclusive mode sets aside, shown
+// faded, in Settings › Playback.
+func (msgs Messages) ExclusiveAside() string {
+	return Catalog.Format(msgs.locale, "exclusiveAside", nil)
+}
+
+// ExclusiveAskBody says "While MixMusic plays, other apps and the system's sounds go silent on {device}, and so does Spotify played in MixMusi…"
+// in the language the app shows.
+//
+// Message of the dialog that asks before Exclusive mode turns on. Keep the
+// settings' names as your language's settings call them.
+func ExclusiveAskBody(device string) string { return In(i18n.Locale()).ExclusiveAskBody(device) }
+
+// ExclusiveAskBody says "While MixMusic plays, other apps and the system's sounds go silent on {device}, and so does Spotify played in MixMusi…"
+// in the language of msgs.
+//
+// Message of the dialog that asks before Exclusive mode turns on. Keep the
+// settings' names as your language's settings call them.
+func (msgs Messages) ExclusiveAskBody(device string) string {
+	return Catalog.Format(msgs.locale, "exclusiveAskBody", map[string]any{"device": device})
+}
+
+// ExclusiveAskOk says "Turn on"
+// in the language the app shows.
+//
+// Button of the dialog that turns Exclusive mode on.
+func ExclusiveAskOk() string { return In(i18n.Locale()).ExclusiveAskOk() }
+
+// ExclusiveAskOk says "Turn on"
+// in the language of msgs.
+//
+// Button of the dialog that turns Exclusive mode on.
+func (msgs Messages) ExclusiveAskOk() string {
+	return Catalog.Format(msgs.locale, "exclusiveAskOk", nil)
+}
+
+// ExclusiveAskTitle says "Play to {device} alone?"
+// in the language the app shows.
+//
+// Title of the dialog that asks before Exclusive mode turns on.
+func ExclusiveAskTitle(device string) string { return In(i18n.Locale()).ExclusiveAskTitle(device) }
+
+// ExclusiveAskTitle says "Play to {device} alone?"
+// in the language of msgs.
+//
+// Title of the dialog that asks before Exclusive mode turns on.
+func (msgs Messages) ExclusiveAskTitle(device string) string {
+	return Catalog.Format(msgs.locale, "exclusiveAskTitle", map[string]any{"device": device})
+}
+
+// ExclusiveBusy says "Another app has {device} alone, so MixMusic can't have it."
+// in the language the app shows.
+//
+// Under the Exclusive mode switch, in the speaker button's menu and in
+// Track info, when another app holds the device exclusively.
+func ExclusiveBusy(device string) string { return In(i18n.Locale()).ExclusiveBusy(device) }
+
+// ExclusiveBusy says "Another app has {device} alone, so MixMusic can't have it."
+// in the language of msgs.
+//
+// Under the Exclusive mode switch, in the speaker button's menu and in
+// Track info, when another app holds the device exclusively.
+func (msgs Messages) ExclusiveBusy(device string) string {
+	return Catalog.Format(msgs.locale, "exclusiveBusy", map[string]any{"device": device})
+}
+
+// ExclusiveDescription says "Plays to the device chosen above alone, so the system doesn't mix or convert the sound: other apps go silent on it wh…"
+// in the language the app shows.
+//
+// Description of the Exclusive mode switch in Settings › Playback ›
+// Sound, while it's off or hasn't played yet.
+func ExclusiveDescription() string { return In(i18n.Locale()).ExclusiveDescription() }
+
+// ExclusiveDescription says "Plays to the device chosen above alone, so the system doesn't mix or convert the sound: other apps go silent on it wh…"
+// in the language of msgs.
+//
+// Description of the Exclusive mode switch in Settings › Playback ›
+// Sound, while it's off or hasn't played yet.
+func (msgs Messages) ExclusiveDescription() string {
+	return Catalog.Format(msgs.locale, "exclusiveDescription", nil)
+}
+
+// ExclusiveFailed says "{device} couldn't be had alone ({error}), so MixMusic plays through the system's mixer."
+// in the language the app shows.
+//
+// Under the Exclusive mode switch, in the speaker button's menu and in
+// Track info, when Windows refused exclusive mode for another reason.
+// {error} is Windows' error, in English.
+func ExclusiveFailed(device string, error string) string {
+	return In(i18n.Locale()).ExclusiveFailed(device, error)
+}
+
+// ExclusiveFailed says "{device} couldn't be had alone ({error}), so MixMusic plays through the system's mixer."
+// in the language of msgs.
+//
+// Under the Exclusive mode switch, in the speaker button's menu and in
+// Track info, when Windows refused exclusive mode for another reason.
+// {error} is Windows' error, in English.
+func (msgs Messages) ExclusiveFailed(device string, error string) string {
+	return Catalog.Format(msgs.locale, "exclusiveFailed", map[string]any{"device": device, "error": error})
+}
+
+// ExclusiveFormatRefused says "{device} can't be had alone at {rate} in any bit depth, so MixMusic plays through the system's mixer."
+// in the language the app shows.
+//
+// Under the Exclusive mode switch, in the speaker button's menu and in
+// Track info, when the device refuses every bit depth at the rate. {rate}
+// is as "48 kHz".
+func ExclusiveFormatRefused(device string, rate string) string {
+	return In(i18n.Locale()).ExclusiveFormatRefused(device, rate)
+}
+
+// ExclusiveFormatRefused says "{device} can't be had alone at {rate} in any bit depth, so MixMusic plays through the system's mixer."
+// in the language of msgs.
+//
+// Under the Exclusive mode switch, in the speaker button's menu and in
+// Track info, when the device refuses every bit depth at the rate. {rate}
+// is as "48 kHz".
+func (msgs Messages) ExclusiveFormatRefused(device string, rate string) string {
+	return Catalog.Format(msgs.locale, "exclusiveFormatRefused", map[string]any{"device": device, "rate": rate})
+}
+
+// ExclusiveNeedsDevice says "Choose a device in Output device above: exclusive mode can't take the system's default."
+// in the language the app shows.
+//
+// Description of the Exclusive mode switch, greyed out, while Output device
+// is System default.
+func ExclusiveNeedsDevice() string { return In(i18n.Locale()).ExclusiveNeedsDevice() }
+
+// ExclusiveNeedsDevice says "Choose a device in Output device above: exclusive mode can't take the system's default."
+// in the language of msgs.
+//
+// Description of the Exclusive mode switch, greyed out, while Output device
+// is System default.
+func (msgs Messages) ExclusiveNeedsDevice() string {
+	return Catalog.Format(msgs.locale, "exclusiveNeedsDevice", nil)
+}
+
+// ExclusivePlaying says "Plays to {device} alone, at {format}."
+// in the language the app shows.
+//
+// Under the Exclusive mode switch and in the speaker button's menu, while
+// MixMusic has the device to itself. {format} is a rate and a bit depth, as
+// "48 kHz, 24-bit".
+func ExclusivePlaying(device string, format string) string {
+	return In(i18n.Locale()).ExclusivePlaying(device, format)
+}
+
+// ExclusivePlaying says "Plays to {device} alone, at {format}."
+// in the language of msgs.
+//
+// Under the Exclusive mode switch and in the speaker button's menu, while
+// MixMusic has the device to itself. {format} is a rate and a bit depth, as
+// "48 kHz, 24-bit".
+func (msgs Messages) ExclusivePlaying(device string, format string) string {
+	return Catalog.Format(msgs.locale, "exclusivePlaying", map[string]any{"device": device, "format": format})
+}
+
+// ExclusiveRefused says "{device} doesn't let apps have it alone, so MixMusic plays through the system's mixer. To let them, tick Allow applic…"
+// in the language the app shows.
+//
+// Under the Exclusive mode switch, in the speaker button's menu and in
+// Track info, when the device's exclusive-mode box is cleared in Windows.
+// Keep Windows' own name of the box in your language's Windows if you know
+// it.
+func ExclusiveRefused(device string) string { return In(i18n.Locale()).ExclusiveRefused(device) }
+
+// ExclusiveRefused says "{device} doesn't let apps have it alone, so MixMusic plays through the system's mixer. To let them, tick Allow applic…"
+// in the language of msgs.
+//
+// Under the Exclusive mode switch, in the speaker button's menu and in
+// Track info, when the device's exclusive-mode box is cleared in Windows.
+// Keep Windows' own name of the box in your language's Windows if you know
+// it.
+func (msgs Messages) ExclusiveRefused(device string) string {
+	return Catalog.Format(msgs.locale, "exclusiveRefused", map[string]any{"device": device})
+}
+
+// ExclusiveTitle says "Exclusive mode"
+// in the language the app shows.
+//
+// Title of the switch in Settings › Playback › Sound, under Output
+// device, that has MixMusic take the output device to itself (WASAPI's
+// exclusive mode on Windows).
+func ExclusiveTitle() string { return In(i18n.Locale()).ExclusiveTitle() }
+
+// ExclusiveTitle says "Exclusive mode"
+// in the language of msgs.
+//
+// Title of the switch in Settings › Playback › Sound, under Output
+// device, that has MixMusic take the output device to itself (WASAPI's
+// exclusive mode on Windows).
+func (msgs Messages) ExclusiveTitle() string {
+	return Catalog.Format(msgs.locale, "exclusiveTitle", nil)
+}
+
 // ExplicitBadge says "e"
 // in the language the app shows.
 //
@@ -48088,6 +48294,22 @@ func (msgs Messages) TrackInfoBitDepthLabel() string {
 	return Catalog.Format(msgs.locale, "trackInfoBitDepthLabel", nil)
 }
 
+// TrackInfoBitPerfect says "bit-perfect"
+// in the language the app shows.
+//
+// The {how} of Track info's Output device row while the track's samples
+// reach the device unchanged. Lowercase.
+func TrackInfoBitPerfect() string { return In(i18n.Locale()).TrackInfoBitPerfect() }
+
+// TrackInfoBitPerfect says "bit-perfect"
+// in the language of msgs.
+//
+// The {how} of Track info's Output device row while the track's samples
+// reach the device unchanged. Lowercase.
+func (msgs Messages) TrackInfoBitPerfect() string {
+	return Catalog.Format(msgs.locale, "trackInfoBitPerfect", nil)
+}
+
 // TrackInfoBitrate says "Bitrate"
 // in the language the app shows.
 func TrackInfoBitrate() string { return In(i18n.Locale()).TrackInfoBitrate() }
@@ -48186,6 +48408,22 @@ func TrackInfoCodecIn(codec string, container string) string {
 // in the language of msgs.
 func (msgs Messages) TrackInfoCodecIn(codec string, container string) string {
 	return Catalog.Format(msgs.locale, "trackInfoCodecIn", map[string]any{"codec": codec, "container": container})
+}
+
+// TrackInfoConvertedTo says "converted to {rate}"
+// in the language the app shows.
+//
+// A piece of the {how} of Track info's Output device row: the track's
+// sample rate is converted. Lowercase. {rate} is as "48 kHz".
+func TrackInfoConvertedTo(rate string) string { return In(i18n.Locale()).TrackInfoConvertedTo(rate) }
+
+// TrackInfoConvertedTo says "converted to {rate}"
+// in the language of msgs.
+//
+// A piece of the {how} of Track info's Output device row: the track's
+// sample rate is converted. Lowercase. {rate} is as "48 kHz".
+func (msgs Messages) TrackInfoConvertedTo(rate string) string {
+	return Catalog.Format(msgs.locale, "trackInfoConvertedTo", map[string]any{"rate": rate})
 }
 
 // TrackInfoCopied says "Copied the stream's address: it stops working after a few hours"
@@ -48446,6 +48684,24 @@ func TrackInfoLevelling(line string) string { return In(i18n.Locale()).TrackInfo
 // in the language of msgs.
 func (msgs Messages) TrackInfoLevelling(line string) string {
 	return Catalog.Format(msgs.locale, "trackInfoLevelling", map[string]any{"line": line})
+}
+
+// TrackInfoListAnd says "{first}, {next}"
+// in the language the app shows.
+//
+// Joins two pieces of a list in Track info, as "48 kHz, 24-bit" or
+// "converted to 48 kHz, volume at 80%": the list's separator.
+func TrackInfoListAnd(first string, next string) string {
+	return In(i18n.Locale()).TrackInfoListAnd(first, next)
+}
+
+// TrackInfoListAnd says "{first}, {next}"
+// in the language of msgs.
+//
+// Joins two pieces of a list in Track info, as "48 kHz, 24-bit" or
+// "converted to 48 kHz, volume at 80%": the list's separator.
+func (msgs Messages) TrackInfoListAnd(first string, next string) string {
+	return Catalog.Format(msgs.locale, "trackInfoListAnd", map[string]any{"first": first, "next": next})
 }
 
 // TrackInfoLive says "Live"
@@ -48754,6 +49010,22 @@ func (msgs Messages) TrackInfoMixWhyUnmeasured() string {
 	return Catalog.Format(msgs.locale, "trackInfoMixWhyUnmeasured", nil)
 }
 
+// TrackInfoMixedDown says "mixed down to stereo"
+// in the language the app shows.
+//
+// A piece of the {how} of Track info's Output device row: a 5.1 track plays
+// on two channels. Lowercase.
+func TrackInfoMixedDown() string { return In(i18n.Locale()).TrackInfoMixedDown() }
+
+// TrackInfoMixedDown says "mixed down to stereo"
+// in the language of msgs.
+//
+// A piece of the {how} of Track info's Output device row: a 5.1 track plays
+// on two channels. Lowercase.
+func (msgs Messages) TrackInfoMixedDown() string {
+	return Catalog.Format(msgs.locale, "trackInfoMixedDown", nil)
+}
+
 // TrackInfoMono says "Mono"
 // in the language the app shows.
 func TrackInfoMono() string { return In(i18n.Locale()).TrackInfoMono() }
@@ -48782,6 +49054,26 @@ func TrackInfoOfflineCopy() string { return In(i18n.Locale()).TrackInfoOfflineCo
 // in the language of msgs.
 func (msgs Messages) TrackInfoOfflineCopy() string {
 	return Catalog.Format(msgs.locale, "trackInfoOfflineCopy", nil)
+}
+
+// TrackInfoOutputAlone says "{device} alone, at {format}: {how}"
+// in the language the app shows.
+//
+// Track info's Output device row while MixMusic has the device to itself.
+// {format} is as "48 kHz, 24-bit"; {how} is "bit-perfect", or a list of
+// what changes the sound, as "converted to 48 kHz, volume at 80%".
+func TrackInfoOutputAlone(device string, format string, how string) string {
+	return In(i18n.Locale()).TrackInfoOutputAlone(device, format, how)
+}
+
+// TrackInfoOutputAlone says "{device} alone, at {format}: {how}"
+// in the language of msgs.
+//
+// Track info's Output device row while MixMusic has the device to itself.
+// {format} is as "48 kHz, 24-bit"; {how} is "bit-perfect", or a list of
+// what changes the sound, as "converted to 48 kHz, volume at 80%".
+func (msgs Messages) TrackInfoOutputAlone(device string, format string, how string) string {
+	return Catalog.Format(msgs.locale, "trackInfoOutputAlone", map[string]any{"device": device, "format": format, "how": how})
 }
 
 // TrackInfoPlaying says "Playing"
@@ -48864,6 +49156,24 @@ func TrackInfoRecording(title string, artists string) string {
 // in the language of msgs.
 func (msgs Messages) TrackInfoRecording(title string, artists string) string {
 	return Catalog.Format(msgs.locale, "trackInfoRecording", map[string]any{"title": title, "artists": artists})
+}
+
+// TrackInfoRoundedTo says "rounded to {bits} bits"
+// in the language the app shows.
+//
+// A piece of the {how} of Track info's Output device row: the track's
+// samples are rounded to the device's bit depth. Lowercase. {bits} is a
+// number, as "16".
+func TrackInfoRoundedTo(bits string) string { return In(i18n.Locale()).TrackInfoRoundedTo(bits) }
+
+// TrackInfoRoundedTo says "rounded to {bits} bits"
+// in the language of msgs.
+//
+// A piece of the {how} of Track info's Output device row: the track's
+// samples are rounded to the device's bit depth. Lowercase. {bits} is a
+// number, as "16".
+func (msgs Messages) TrackInfoRoundedTo(bits string) string {
+	return Catalog.Format(msgs.locale, "trackInfoRoundedTo", map[string]any{"bits": bits})
 }
 
 // TrackInfoRouteAccount says "With yt-dlp's full run, with the session of your YouTube Music account"
@@ -49176,6 +49486,22 @@ func TrackInfoTitle() string { return In(i18n.Locale()).TrackInfoTitle() }
 // in the language of msgs.
 func (msgs Messages) TrackInfoTitle() string {
 	return Catalog.Format(msgs.locale, "trackInfoTitle", nil)
+}
+
+// TrackInfoVolumeAt says "volume at {percent}%"
+// in the language the app shows.
+//
+// A piece of the {how} of Track info's Output device row: MixMusic turns
+// the sound down by its volume. Lowercase. {percent} is a number, as "80".
+func TrackInfoVolumeAt(percent string) string { return In(i18n.Locale()).TrackInfoVolumeAt(percent) }
+
+// TrackInfoVolumeAt says "volume at {percent}%"
+// in the language of msgs.
+//
+// A piece of the {how} of Track info's Output device row: MixMusic turns
+// the sound down by its volume. Lowercase. {percent} is a number, as "80".
+func (msgs Messages) TrackInfoVolumeAt(percent string) string {
+	return Catalog.Format(msgs.locale, "trackInfoVolumeAt", map[string]any{"percent": percent})
 }
 
 // TrackInfoYtDlpRan says "yt-dlp ran"

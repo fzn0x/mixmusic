@@ -145,7 +145,7 @@ func (c *Collection) TopGenres(artists []library.ArtistPlays) ([]GenrePlays, boo
 			continue // a file that names no artist
 		}
 		e, ok := known[foldName(ap.Artist.Name)]
-		if !ok || e.MBID == "" && now.Sub(e.Asked) >= genresAgain {
+		if genresDue(e, ok, now) {
 			if i < genresLooked {
 				due = append(due, ap.Artist.Name)
 			}
@@ -171,8 +171,18 @@ func (c *Collection) TopGenres(artists []library.ArtistPlays) ([]GenrePlays, boo
 	return out[:min(len(out), genresTop)], waits
 }
 
+// genresDue reports whether the genres of an artist, e, which the file
+// holds when ok, are to be looked up at now: they're not known, or none
+// was found a while ago.
+func genresDue(e artistGenres, ok bool, now time.Time) bool {
+	return !ok || e.MBID == "" && now.Sub(e.Asked) >= genresAgain
+}
+
 // ask has the artists of names looked up, those not queued yet after those
-// queued, unless the network is gone, and reports whether lookups run.
+// queued, unless the network is gone, and reports whether lookups run. An
+// artist whose lookup ended since the names were chosen, from the genres
+// known before, isn't asked again: run keeps an artist's genres before it
+// takes it off queued.
 func (b *genreBook) ask(a *App, names []string) bool {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -182,11 +192,20 @@ func (b *genreBook) ask(a *App, names []string) bool {
 	if b.queued == nil {
 		b.queued = map[string]bool{}
 	}
+	var known map[string]artistGenres
+	if b.file != nil {
+		known = b.file.Get()
+	}
+	now := b.now()
 	for _, n := range names {
-		if !b.queued[foldName(n)] {
-			b.queued[foldName(n)] = true
-			b.queue = append(b.queue, n)
+		if b.queued[foldName(n)] {
+			continue
 		}
+		if e, ok := known[foldName(n)]; !genresDue(e, ok, now) {
+			continue
+		}
+		b.queued[foldName(n)] = true
+		b.queue = append(b.queue, n)
 	}
 	if len(b.queue) > 0 && !b.running && !a.offline() && !b.now().Before(b.retry) {
 		b.running = true
@@ -211,6 +230,13 @@ func (b *genreBook) run(a *App, done chan struct{}) {
 		b.queue = b.queue[1:]
 		b.mu.Unlock()
 		e, err := b.lookUp(name)
+		if err == nil {
+			// Kept before the artist leaves queued, so that ask sees
+			// them known (ask).
+			if err := b.file.Update(func(m *map[string]artistGenres) error { (*m)[foldName(name)] = e; return nil }); err != nil {
+				log.Printf("mixmusic: keeping the genres of an artist: %v", err)
+			}
+		}
 		b.mu.Lock()
 		// One that failed is queued again at the next look.
 		delete(b.queued, foldName(name))
@@ -224,9 +250,6 @@ func (b *genreBook) run(a *App, done chan struct{}) {
 			b.retry, b.running = b.now().Add(genresRetry), false
 			b.mu.Unlock()
 			return
-		}
-		if err := b.file.Update(func(m *map[string]artistGenres) error { (*m)[foldName(name)] = e; return nil }); err != nil {
-			log.Printf("mixmusic: keeping the genres of an artist: %v", err)
 		}
 	}
 }

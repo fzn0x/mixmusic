@@ -155,6 +155,8 @@
     "server": "https://sponsor.example"
   },
   "showDislikes": true,
+  "skipSilence": true,
+  "skipSilenceEnds": true,
   "cleanVersions": true,
   "hideExplicit": true,
   "hideMusicVideos": true,

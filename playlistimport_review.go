@@ -83,6 +83,9 @@ func (s *shell) importReview(c *ui.Context, st app.ImportStatus) {
 	if st.Cut {
 		ui.Text(c, locales.PlaylistImportCut(playlistio.MaxEntries)).FontSize(k.bodySize()).TextColor(k.muted)
 	}
+	if st.Of > st.Read {
+		ui.Text(c, locales.PlaylistImportReadOf(st.Read, st.Of, st.Of-st.Read)).FontSize(k.bodySize()).TextColor(k.muted)
+	}
 	ui.Text(c, locales.PlaylistImportCounts(st.Counts.Found, st.Counts.Check, st.Counts.InLibrary, st.Counts.Missing)).
 		FontSize(k.subtitleSize()).FontWeight(k.leadWeight())
 	if pending > 0 {

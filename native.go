@@ -390,6 +390,9 @@ type shell struct {
 	// imports is what the page that imports playlists keeps
 	// (playlistimport.go).
 	imports importView
+	// copying is the ID of the playlist someone else made that plugins
+	// read, to copy into a mix, "" while none is (hiddentracks.go).
+	copying string
 	// listTops are where the track lists and the shelves were in the frame
 	// before, by key.
 	listTops map[string]float32

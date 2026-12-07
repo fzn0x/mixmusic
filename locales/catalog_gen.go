@@ -34304,6 +34304,86 @@ func (msgs Messages) PlayerWaiting(line string) string {
 	return Catalog.Format(msgs.locale, "playerWaiting", map[string]any{"line": line})
 }
 
+// PlaylistCopyAction says "copy into a mix"
+// in the language the app shows.
+//
+// The button of the toast topbarLinkSpotifyCopy: it copies the Spotify
+// playlist of the link pasted into a mix, through the plugins that read
+// playlists. Lowercase, as the buttons of toasts are.
+func PlaylistCopyAction() string { return In(i18n.Locale()).PlaylistCopyAction() }
+
+// PlaylistCopyAction says "copy into a mix"
+// in the language of msgs.
+//
+// The button of the toast topbarLinkSpotifyCopy: it copies the Spotify
+// playlist of the link pasted into a mix, through the plugins that read
+// playlists. Lowercase, as the buttons of toasts are.
+func (msgs Messages) PlaylistCopyAction() string {
+	return Catalog.Format(msgs.locale, "playlistCopyAction", nil)
+}
+
+// PlaylistCopyBy says "Its tracks are read by a plugin, which gets the playlist's link, name, owner and number of tracks: {plugins}"
+// in the language the app shows.
+//
+// Under the Copy into a mix you can extend button (collectionCopyIntoMix)
+// on the page of a Spotify playlist someone else made, whose tracks Spotify
+// shows apps none of: which plugins read its tracks, and what MixMusic
+// hands them. {plugins} is the names of the plugins, joined with commas.
+func PlaylistCopyBy(plugins string) string { return In(i18n.Locale()).PlaylistCopyBy(plugins) }
+
+// PlaylistCopyBy says "Its tracks are read by a plugin, which gets the playlist's link, name, owner and number of tracks: {plugins}"
+// in the language of msgs.
+//
+// Under the Copy into a mix you can extend button (collectionCopyIntoMix)
+// on the page of a Spotify playlist someone else made, whose tracks Spotify
+// shows apps none of: which plugins read its tracks, and what MixMusic
+// hands them. {plugins} is the names of the plugins, joined with commas.
+func (msgs Messages) PlaylistCopyBy(plugins string) string {
+	return Catalog.Format(msgs.locale, "playlistCopyBy", map[string]any{"plugins": plugins})
+}
+
+// PlaylistCopyFailed says "Couldn't copy {title} into a mix: {error}"
+// in the language the app shows.
+//
+// Toast when a Spotify playlist someone else made couldn't be copied into a
+// mix through the plugins that read playlists. {title} is the playlist's
+// name, and {error} why: playlistCopyUnread, playlistCopyPluginFailed, or
+// another reason.
+func PlaylistCopyFailed(title string, error string) string {
+	return In(i18n.Locale()).PlaylistCopyFailed(title, error)
+}
+
+// PlaylistCopyFailed says "Couldn't copy {title} into a mix: {error}"
+// in the language of msgs.
+//
+// Toast when a Spotify playlist someone else made couldn't be copied into a
+// mix through the plugins that read playlists. {title} is the playlist's
+// name, and {error} why: playlistCopyUnread, playlistCopyPluginFailed, or
+// another reason.
+func (msgs Messages) PlaylistCopyFailed(title string, error string) string {
+	return Catalog.Format(msgs.locale, "playlistCopyFailed", map[string]any{"title": title, "error": error})
+}
+
+// PlaylistCopyNeedsPlugin says "Copying a playlist someone else made into a mix needs a plugin that reads it."
+// in the language the app shows.
+//
+// On the page of a Spotify playlist someone else made, or of one of
+// Spotify's own, whose tracks Spotify shows apps none of, under the line
+// that says why, while no plugin reads such playlists. A link to the
+// marketplace's plugins (pluginSettingsGetPlugins) follows it.
+func PlaylistCopyNeedsPlugin() string { return In(i18n.Locale()).PlaylistCopyNeedsPlugin() }
+
+// PlaylistCopyNeedsPlugin says "Copying a playlist someone else made into a mix needs a plugin that reads it."
+// in the language of msgs.
+//
+// On the page of a Spotify playlist someone else made, or of one of
+// Spotify's own, whose tracks Spotify shows apps none of, under the line
+// that says why, while no plugin reads such playlists. A link to the
+// marketplace's plugins (pluginSettingsGetPlugins) follows it.
+func (msgs Messages) PlaylistCopyNeedsPlugin() string {
+	return Catalog.Format(msgs.locale, "playlistCopyNeedsPlugin", nil)
+}
+
 // PlaylistCopyPluginFailed says "{plugin} couldn't read it: {error}"
 // in the language the app shows.
 //
@@ -34326,6 +34406,24 @@ func PlaylistCopyPluginFailed(plugin string, error string) string {
 // words.
 func (msgs Messages) PlaylistCopyPluginFailed(plugin string, error string) string {
 	return Catalog.Format(msgs.locale, "playlistCopyPluginFailed", map[string]any{"plugin": plugin, "error": error})
+}
+
+// PlaylistCopyReading says "Reading its tracks…"
+// in the language the app shows.
+//
+// The Copy into a mix you can extend button (collectionCopyIntoMix) on the
+// page of a Spotify playlist someone else made, while the plugins that read
+// playlists read its tracks.
+func PlaylistCopyReading() string { return In(i18n.Locale()).PlaylistCopyReading() }
+
+// PlaylistCopyReading says "Reading its tracks…"
+// in the language of msgs.
+//
+// The Copy into a mix you can extend button (collectionCopyIntoMix) on the
+// page of a Spotify playlist someone else made, while the plugins that read
+// playlists read its tracks.
+func (msgs Messages) PlaylistCopyReading() string {
+	return Catalog.Format(msgs.locale, "playlistCopyReading", nil)
 }
 
 // PlaylistCopyUnread says "no plugin could read it"
@@ -35540,6 +35638,30 @@ func PlaylistImportPickList(name string, count int) string {
 // {name} is the list's name.
 func (msgs Messages) PlaylistImportPickList(name string, count int) string {
 	return Catalog.Format(msgs.locale, "playlistImportPickList", map[string]any{"name": name, "count": count})
+}
+
+// PlaylistImportReadOf says "Read {read} of {total, plural, one {# track} other {# tracks}}, {unread} unavailable."
+// in the language the app shows.
+//
+// On the page that imports playlists, above the review's counts, when a
+// plugin read fewer tracks of a Spotify playlist someone else made than
+// Spotify says it has: the import has those it read. {read} is how many it
+// read, {total} how many the playlist has, and {unread} how many it didn't
+// read.
+func PlaylistImportReadOf(read int, total int, unread int) string {
+	return In(i18n.Locale()).PlaylistImportReadOf(read, total, unread)
+}
+
+// PlaylistImportReadOf says "Read {read} of {total, plural, one {# track} other {# tracks}}, {unread} unavailable."
+// in the language of msgs.
+//
+// On the page that imports playlists, above the review's counts, when a
+// plugin read fewer tracks of a Spotify playlist someone else made than
+// Spotify says it has: the import has those it read. {read} is how many it
+// read, {total} how many the playlist has, and {unread} how many it didn't
+// read.
+func (msgs Messages) PlaylistImportReadOf(read int, total int, unread int) string {
+	return Catalog.Format(msgs.locale, "playlistImportReadOf", map[string]any{"read": read, "total": total, "unread": unread})
 }
 
 // PlaylistImportReplace says "Replace…"
@@ -47062,6 +47184,32 @@ func TopbarLinkCantOpen(error string) string { return In(i18n.Locale()).TopbarLi
 // is why, often in the service's own words.
 func (msgs Messages) TopbarLinkCantOpen(error string) string {
 	return Catalog.Format(msgs.locale, "topbarLinkCantOpen", map[string]any{"error": error})
+}
+
+// TopbarLinkSpotifyCopy says "Sign in to Spotify in Settings › Accounts to open its links, or copy this playlist into a mix through {plugins}."
+// in the language the app shows.
+//
+// Toast when a link to a Spotify playlist is pasted in the search box or
+// the command palette while the user isn't signed in to Spotify, and
+// plugins read playlists: its button (playlistCopyAction) copies the
+// playlist into a mix through them. {plugins} is the names of the plugins,
+// joined with commas. Without such a plugin, topbarLinkSpotifySignIn shows
+// in its place.
+func TopbarLinkSpotifyCopy(plugins string) string {
+	return In(i18n.Locale()).TopbarLinkSpotifyCopy(plugins)
+}
+
+// TopbarLinkSpotifyCopy says "Sign in to Spotify in Settings › Accounts to open its links, or copy this playlist into a mix through {plugins}."
+// in the language of msgs.
+//
+// Toast when a link to a Spotify playlist is pasted in the search box or
+// the command palette while the user isn't signed in to Spotify, and
+// plugins read playlists: its button (playlistCopyAction) copies the
+// playlist into a mix through them. {plugins} is the names of the plugins,
+// joined with commas. Without such a plugin, topbarLinkSpotifySignIn shows
+// in its place.
+func (msgs Messages) TopbarLinkSpotifyCopy(plugins string) string {
+	return Catalog.Format(msgs.locale, "topbarLinkSpotifyCopy", map[string]any{"plugins": plugins})
 }
 
 // TopbarLinkSpotifySignIn says "Sign in to Spotify in Settings › Accounts to open its links."

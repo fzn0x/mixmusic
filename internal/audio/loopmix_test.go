@@ -282,6 +282,35 @@ func TestEngineSeekEndsTheLoopMix(t *testing.T) {
 	}
 }
 
+// TestEnginePauseHoldsTheLoopMix holds the blend's beat and tempo through
+// a pause, and goes on from them as it plays again.
+func TestEnginePauseHoldsTheLoopMix(t *testing.T) {
+	dir := t.TempDir()
+	a, b := filepath.Join(dir, "a.wav"), filepath.Join(dir, "b.wav")
+	counting(t, a, 20*time.Second)
+	counting(t, b, 20*time.Second)
+	e, dev, rec := newMixEngine(t)
+	loopMixing(t, e, a, b, 1, Mood{})
+	dev.play(t, int(frames(7*time.Second)))
+	e.report()
+	rec.waitFor(t, "mixed "+b)
+	e.Pause()
+	dev.play(t, 2*fadeFrames)
+	before := readLoops(e)
+	dev.play(t, Rate)
+	held := readLoops(e)
+	if !held.on || held.beatOut != before.beatOut || held.beatIn != before.beatIn || held.tempo != before.tempo {
+		t.Fatalf("paused, the blend moved from %+v to %+v", before, held)
+	}
+	if err := e.Play(); err != nil {
+		t.Fatal(err)
+	}
+	dev.play(t, Rate/2)
+	if s := readLoops(e); !s.on || s.beatOut <= held.beatOut || math.Abs(s.beatIn-s.beatOut)*60/s.tempo > 0.010 {
+		t.Errorf("played again: %+v", s)
+	}
+}
+
 // TestEngineBlendMovesThePitch plays the track fading out two semitones
 // up through the blend, at its tempo.
 func TestEngineBlendMovesThePitch(t *testing.T) {

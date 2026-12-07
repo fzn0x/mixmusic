@@ -44,6 +44,17 @@ func (s *Stretches) Length() time.Duration {
 // mono at Rate: fn must not keep the slice. It stops at the end of the
 // file, before to when the file ends first.
 func (s *Stretches) Read(from, to time.Duration, fn func(mono []float32)) error {
+	return s.each(from, to, func(pcm []float32, ch int) bool {
+		fn(s.mix(pcm, ch))
+		return true
+	})
+}
+
+// each decodes the audio from from to to as Read does, and gives fn its
+// frames as they come, of ch channels interleaved, until fn returns false:
+// as a deck reads ahead in a silence, to find whether it lasts to the end
+// (silence.go).
+func (s *Stretches) each(from, to time.Duration, fn func(pcm []float32, ch int) bool) error {
 	ch := s.tr.channels()
 	target := from + s.tm.delay
 	if err := s.tr.seek(max(0, target-s.tm.preRoll)); err != nil {
@@ -61,8 +72,8 @@ func (s *Stretches) Read(from, to time.Duration, fn func(mono []float32)) error 
 		}
 		b = min(b, max(a, end-next))
 		next += int64(len(pcm) / ch)
-		if a < b {
-			fn(s.mix(pcm[int64(ch)*a:int64(ch)*b], ch))
+		if a < b && !fn(pcm[int64(ch)*a:int64(ch)*b], ch) {
+			return false
 		}
 		return next < end
 	}

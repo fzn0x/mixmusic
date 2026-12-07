@@ -191,6 +191,8 @@ type App struct {
 	library      *library.Library
 	positions    *library.Positions
 	youtube      *youtube.Client
+	// country is the country YouTube Music shows the content of (#650).
+	country      countryState
 	auth         *spotify.Auth
 	spotify      *spotify.Client
 	tokens       tokenStore
@@ -558,6 +560,7 @@ func (a *App) apply(s settings.Settings) {
 	// A service that's off acts signed out, keeping its sign-in (#951).
 	a.spotify.SetOff(!s.SpotifyOn)
 	a.youtube.SetOff(!s.YouTubeMusicOn)
+	a.applyCountry(s)
 	if mygo.App.IsReady() {
 		a.applyMediaKeys(s.MediaKeys)
 	}

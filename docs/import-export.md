@@ -50,6 +50,17 @@ The page counts the songs found, to check, in your library already and not found
 - **A new mix** of the list, named as the file or its `#PLAYLIST` line, which you can change, in the list's order; of several lists, a new mix of each. **A mix of yours** gets the songs it doesn't hold already. **Liked songs** likes them, first, in their order, and on their service too where you're [signed in](accounts.md), as any like is.
 - **Importing a list again** adds only what's new, to the mix it went to the first time, while that mix is there.
 
+## A playlist someone else made on Spotify
+
+Spotify shows apps the tracks of the playlists you own or collaborate on only, so the page of a playlist a friend made [opens without its tracks](library.md#spotify-playlists-albums-and-artists). MixMusic reads nothing more of it itself: a [plugin](plugins.md#playlists-someone-else-made) that reads such playlists, from the marketplace or your own, brings them in.
+
+- **With such a plugin enabled,** the playlist's page has **Copy into a mix you can extend**, under the line that says why its tracks don't show, and in its More menu. Its page names the plugins that read playlists. Signed out of Spotify, pasting the playlist's link in the search box or the command palette shows a toast that offers **copy into a mix** in place of the one that asks you to sign in.
+- **Without one,** the page says copying a playlist someone else made needs a plugin, with **get plugins**, which opens the marketplace's plugins.
+- **What the plugin gets:** the playlist's ID and link, and its name, owner and number of tracks where MixMusic knows them, nothing of your account. What it asks its own service is up to it.
+- **Its songs come in as an import:** the button reads "Reading its tracks…" while the plugin reads them, then the import's page opens. Songs that carry their Spotify IDs need no search, the others are [found as any import's](#which-track-each-song-becomes), and you [review them](#review-and-where-the-songs-go) before they go to a new mix named as the playlist. Copying it again adds only its new songs to that mix.
+- **When the plugin read fewer tracks** than the playlist has, as when some aren't available, the review says so: "Read 480 of 500 tracks, 20 unavailable."
+- **When it fails,** a toast says why, naming the plugin, and the page stays as it was. Several plugins are asked in turn until one reads the playlist.
+
 ## Data downloads
 
 MixMusic reads the ZIP archive of each service's data download, up to 100 MB and 1,000 files, and lists what it holds for you to pick.

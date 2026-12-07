@@ -123,6 +123,7 @@ its artists name the show.
 | `api.catalog` | search both services, and read albums, artists, playlists, radios and lyrics, with how far the user moved them (`offsetMs`); a line timed word by word carries `words`, each with its `text`, `startMs` and `endMs`, in the order they come in the line's text; a line of a duet names its `singer`, one of the lyrics' `singers`, and a line's background vocals, which its text holds in parentheses, are its `background` too, each with its `text` and `words`; while Settings › Playback skips the songs the user dislikes, radios leave them out |
 | `api.lyrics` | `addSource`, a [source of lyrics](#lyrics-sources) MixMusic asks as it asks its own |
 | `api.library` | liked and disliked songs (`isLiked`, `setLiked`, `isDisliked`, `setDisliked`), and the user's mixes; while Settings › Playback skips disliked songs, `api.player.next()` passes over them as Next does, and they never fire `trackchange` |
+| `api.playlists` | `addSource`, a source that reads the playlists someone else made on Spotify, which the user copies into a mix: see [Playlists someone else made](#playlists-someone-else-made) |
 | `api.ui` | `toast`, `navigate`, `theme`, `addSidebarItem`, `addPage`, `addTrackAction`, `addWidget`, and the elements pages show |
 | `api.clips` | `addSource`, a source of songs' own clips, which loop on the now playing page: see [Songs' clips](#songs-clips) |
 | `api.commands` | `register` a command of the command palette, with an optional shortcut |
@@ -264,6 +265,70 @@ out.
 - **What it gets** is the track, as `api.player.state()` gives it.
   Settings names the plugins that give clips; say in your plugin's
   description what it sends its service.
+
+### Playlists someone else made
+
+Spotify shows apps none of the tracks of a playlist the user doesn't own
+or collaborate on, nor of its own playlists, as a Daily Mix, and
+MixMusic reads nothing more of them itself. A plugin can read them, from
+a service of its choice: `api.playlists.addSource` adds a source of
+playlists. When the user copies such a playlist into a mix, MixMusic
+calls its `read` with the playlist, the source as `this`, and it answers
+with the playlist's songs, or `null` for one it can't read, at once or
+as a promise:
+
+```js
+api.playlists.addSource({
+  id: "shared",
+  async read(playlist) {
+    if (playlist.source !== "spotify") return null;
+    const id = playlist.id.slice("sp:".length);
+    const tracks = [];
+    for (let page = 0; ; page++) {
+      const res = await fetch(`https://lists.example/v1/playlists/${id}?page=${page}`);
+      if (res.status === 404) return null; // the service can't read it
+      if (!res.ok) throw new Error(`lists.example answered HTTP ${res.status}`);
+      const body = await res.json();
+      for (const t of body.tracks) {
+        tracks.push({ title: t.name, artists: t.artists, durationMs: t.duration_ms, spotifyId: t.id });
+      }
+      if (!body.next) return { title: body.name, tracks, total: body.total };
+    }
+  },
+});
+```
+
+- **When MixMusic asks:** when the user chooses **Copy into a mix you
+  can extend** on the page of such a playlist, or in its More menu, or,
+  signed out of Spotify, in the toast of a pasted playlist link. Without
+  a source, the page says copying needs a plugin, with a way to the
+  marketplace's plugins.
+- **What it's asked.** `read(playlist)` gets the playlist's `id`, as
+  `"sp:37i9dQZF1DXcBWIGoYBM5M"`, its `source`, `"spotify"`, and its
+  `url`, and, where MixMusic knows them, its `title`, `owner` and
+  `trackCount`: not for a link pasted while signed out. That's all it's
+  handed: nothing of the user's account.
+- **What it answers.** `{ title, tracks, total }`, the shape of
+  `SourcePlaylist` in the [SDK](../sdk/index.d.ts): each song with its
+  `title`, `artists`, `album`, `durationMs`, `isrc`, and its Spotify
+  track's `spotifyId` or its YouTube video's `videoId` where it knows
+  them. A song of a Spotify ID and a title comes as that Spotify track,
+  without a search; the others are found as an
+  [import's](import-export.md#which-track-each-song-becomes) are. `title`
+  names the new mix, the playlist's own when left out, and `total`, how
+  many tracks its service says it has, lets the import say how many
+  weren't read.
+- **What comes of it:** an import of the songs, which the user reviews,
+  20,000 at most, and which goes to a new mix named as the playlist.
+  Copying the same playlist again adds only its new songs to that mix.
+- **Several sources** are asked in turn, in the order they came, until
+  one reads the playlist. MixMusic waits 2 minutes for each; one that
+  throws, rejects or takes longer is passed over, and when none reads
+  it, a toast says why, naming the plugin.
+- **Away.** `addSource` returns the function that takes the source
+  away; it goes too as the plugin stops. The page names the plugins that
+  read playlists; say in your plugin's description what it sends its
+  service.
 
 ### Tracks
 

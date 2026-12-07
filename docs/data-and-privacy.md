@@ -287,6 +287,12 @@ Where the credential store can't keep a secret:
   fetches the clip once a song from the server of the https address the
   plugin gives. What the plugin sends its own service is up to it. Settings › Playback › Moving covers names the plugins, and
   Show songs' clips turns them off.
+- **A playlist someone else made on Spotify**, when you copy it into a
+  mix through a plugin that reads such playlists: MixMusic hands the
+  plugin the playlist's ID and link, and its name, owner and number of
+  tracks where it knows them, nothing of your account, and imports the
+  songs the plugin gives. What the plugin asks its own service is up to
+  it. The playlist's page names the plugins.
 - **Report a problem**, in Settings › About, opens a new GitHub issue in
   your browser, with your version, system, tools, theme and plugins
   filled in. Nothing goes until you send it yourself.

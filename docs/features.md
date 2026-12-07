@@ -255,6 +255,7 @@ How MixMusic signs in to Spotify and plays its tracks.
 - **[Find another YouTube Music match](spotify-playback.md#in-mixmusic-from-youtube-music).** Searches again for the recording of a Spotify track when the match is wrong. *A track's menu* · since 0.1.0
 - **[Spotify lossless](spotify-playback.md#lossless).** Spotify tracks play in lossless on Spotify Connect once it is on in the Spotify app, with Premium. *Settings › Playback › Spotify tracks* · since 0.5.11
 - **[Spotify's own playlists](library.md#spotify-playlists-albums-and-artists).** A playlist of others that Spotify hides from apps opens with its details and a way to play it on Spotify. *A playlist's page, Search* · since 0.5.12
+- **[Copy a playlist someone else made](import-export.md#a-playlist-someone-else-made-on-spotify).** Copies a Spotify playlist of others, whose tracks Spotify hides from apps, into a mix through a plugin that reads it, from its page or its pasted link, with the import's review. *A playlist's page, Search, Command palette* · since 0.5.14
 
 ## Sound
 
@@ -422,6 +423,7 @@ Community themes and plugins, and the plugin system itself.
 - **[Plugin lyrics sources](plugins.md#lyrics-sources).** Lets a plugin add a source of lyrics, which MixMusic asks as its own and lists in Lyrics sources as "name (plugin name)", where you move it or switch it off. *Settings › Playback › Lyrics* · since 0.5.14
 - **[Plugin storage and quit](plugins.md#the-api).** Keeps up to 1 MB of storage for each plugin, and stops plugins when you quit so they can save. *Settings › Plugins* · since 0.1.0
 - **[Plugin clips of songs](plugins.md#songs-clips).** Lets a plugin give songs their own short clips, at an https address or in its folder, which loop muted in the now playing page's sleeve. *Now playing* · since 0.5.14
+- **[Plugin playlist sources](plugins.md#playlists-someone-else-made).** Lets a plugin read the Spotify playlists someone else made, which MixMusic copies into a mix through the import's review. *A playlist's page* · since 0.5.14
 - **[Sleep Timer and Spectrum plugins](marketplace.md#install-and-enable-a-plugin).** Come from the community: a sleep timer that fades out then pauses, beside MixMusic's own, and a radial spectrum of what plays on Now playing. *Marketplace* · since 0.1.0
 
 ## Phones, tablets and TVs

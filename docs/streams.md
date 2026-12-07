@@ -349,9 +349,10 @@ videos, or press the video button by the transport while one plays.
   1080p. With data saver, the smallest. Its stream proxy serves it to the
   page a part at a time, as the index at the start of the stream tells.
 - **What it costs.** About 3 MB a minute more than the sound at 360p,
-  under 1 MB with data saver, and up to about 25 MB at 1080p and 100 MB at
-  2160p ([Playing music](playing-music.md#the-picture-of-music-videos)
-  has the cost of each height), fetched only while the picture shows and
+  under 1 MB with data saver, about 9 MB at 1080p and 100 MB at 2160p,
+  more at 60 frames a second
+  ([Playing music](playing-music.md#the-picture-of-music-videos) has the
+  cost of each height), fetched only while the picture shows and
   plays: nothing on another page, with the window hidden or minimized, or
   with the mini player open. The web view takes memory, and closes a
   minute after the last picture.

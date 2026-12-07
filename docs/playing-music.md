@@ -328,7 +328,7 @@ Music videos can show their picture on the now playing page, in place of the cov
 
 While the picture shows, three more buttons sit beside the video button:
 
-- **Larger view** widens the picture to the width of the page, at its own shape and no taller than the window, with the title, the controls and the lyrics under it. Press it again for the square beside them. The command "Larger view" does the same, and the choice stays for later videos. A phone's sheet keeps the picture as wide as the sheet.
+- **Larger view** widens the picture to the width of the page, at its own shape and no taller than the window, with the title, the controls and the lyrics under it. Press it again for the square beside them. The command "Larger view" does the same, and the choice stays for later videos. A phone's now playing sheet has no larger view.
 - **Video quality** opens a menu of the heights the video comes in, from 144p up to 2160p, in a codec your system's web view plays, and **Auto**, which names the height it plays. Settings › Playback › Music videos has the same choice as **Video quality**. The menu hides for a video of one height, and with data saver, which always plays the smallest picture.
 - **Lyrics on the video**, on at first, lays the line sung now over the picture's foot, lit word by word where the lyrics have the words' times, with its translation or its Latin letters under it while the lyrics show them, and, for each song's first 5 seconds, the credit of the lyrics, as the lyrics panel writes it. Songs whose lyrics aren't synced show none there. The choice stays for later videos, and applies wherever the picture shows, a phone's sheet too.
 
@@ -337,16 +337,16 @@ How Video quality picks:
 - **Auto**, the default, picks for the frame the picture shows in: the smallest picture of at least 1.5 times the frame at your zoom, or more on a display that has more pixels, up to 1080p. The square's frame takes 360p at 100%; the larger view, as wide as your display allows, takes up to 1080p. Resizing the window keeps the picture that plays; changing the view or the quality fetches another, and the one before plays on until it comes.
 - **A height you choose** stays for later videos. A video without it plays the nearest lower height it has. A picture that doesn't play at a height, as one the system can't decode, steps down to the next lower one once, and a toast says so; if that doesn't play either, the cover stays.
 
-What a minute of the picture costs, as YouTube serves it in VP9, beside the sound. Pictures of 60 frames a second, as many at 720p and up, cost about twice as much:
+What a minute of the picture costs, about, as YouTube serves it in VP9, beside the sound. A picture of 60 frames a second, as many are at 720p and up, costs two to three times as much:
 
-| Height | About, a minute |
+| Height | A minute |
 |---|---|
 | 144p | 0.5 MB |
 | 240p | 1 MB |
 | 360p | 2 to 3 MB |
 | 480p | 3 to 5 MB |
-| 720p | 5 to 14 MB |
-| 1080p | 9 to 25 MB |
+| 720p | 5 MB |
+| 1080p | 9 MB |
 | 1440p | 40 MB |
 | 2160p | 100 MB |
 

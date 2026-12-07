@@ -23,40 +23,29 @@ func (a Album) ExplicitAlbum() bool {
 	return (strings.Contains(a.Title, "xplicit") || strings.Contains(a.Title, "XPLICIT")) && VersionOf(a.Title).Explicit
 }
 
+// explicitOnly is the filter of explicit content alone (hide.go).
+var explicitOnly = Hiding(HideExplicit)
+
 // WithoutExplicit returns tracks without their explicit songs and videos:
 // tracks itself when it holds none.
-func WithoutExplicit(tracks []Track) []Track { return without(tracks, Track.ExplicitSong) }
+func WithoutExplicit(tracks []Track) []Track { return explicitOnly.Tracks(tracks) }
 
 // WithoutExplicitAlbums returns albums without their explicit ones: albums
 // itself when it holds none.
-func WithoutExplicitAlbums(albums []Album) []Album { return without(albums, Album.ExplicitAlbum) }
+func WithoutExplicitAlbums(albums []Album) []Album { return explicitOnly.Albums(albums) }
 
 // WithoutExplicitItems returns the items of a shelf, or of suggestions,
 // without their explicit songs, videos and albums: items itself when it
 // holds none.
-func WithoutExplicitItems(items []Item) []Item {
-	return without(items, func(it Item) bool {
-		return it.Track != nil && it.Track.ExplicitSong() || it.Album != nil && it.Album.ExplicitAlbum()
-	})
-}
+func WithoutExplicitItems(items []Item) []Item { return explicitOnly.Items(items) }
 
 // WithoutExplicit returns what a search found without its explicit songs,
 // videos and albums.
-func (r SearchResults) WithoutExplicit() SearchResults {
-	r.Tracks = WithoutExplicit(r.Tracks)
-	r.Videos = WithoutExplicit(r.Videos)
-	r.Albums = WithoutExplicitAlbums(r.Albums)
-	return r
-}
+func (r SearchResults) WithoutExplicit() SearchResults { return explicitOnly.Results(r) }
 
 // WithoutExplicit returns an artist's page without its explicit songs,
 // albums and singles.
-func (a Artist) WithoutExplicit() Artist {
-	a.TopTracks = WithoutExplicit(a.TopTracks)
-	a.Albums = WithoutExplicitAlbums(a.Albums)
-	a.Singles = WithoutExplicitAlbums(a.Singles)
-	return a
-}
+func (a Artist) WithoutExplicit() Artist { return explicitOnly.Artist(a) }
 
 // ExplicitVersions tells which of versions, GroupVersions' group, are
 // explicit: those their service, their titles or their tracks mark so,

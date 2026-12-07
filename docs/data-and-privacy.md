@@ -65,6 +65,8 @@ AppImage or archive copy's.
   about 1 MB a year at 10 plays a day. Clear history empties it, and
   [Remove from stats](library.md#stats) takes a song's lines out.
 - `mix-covers/`: the covers you chose for your mixes, cut to a square.
+- `fonts/`: the font files you added for the [typeface](look-and-feel.md#typeface),
+  as they came.
 - A GIF in `mix-covers/`, beside the still of a mix's cover, for one that
   moves.
 - `local-files.json`: the index of the [music on this computer](local-music.md):
@@ -349,7 +351,7 @@ Where the credential store can't keep a secret:
 the Flatpak, [back it up](#back-up-and-restore) there and restore the
 file here. By hand, quit both copies, copy `settings.json`, `library.json`,
 `plays.jsonl`, `local-copies.json`, `queue.json`, `positions.json` and the
-`addons` and `mix-covers` folders into the other copy's data folder, and sign in to your accounts again
+`addons`, `mix-covers` and `fonts` folders into the other copy's data folder, and sign in to your accounts again
 there: sign-ins stay in the credential store of the computer they were
 made on. Both must be quit, because a running MixMusic keeps
 `library.json` and most other files in memory and writes over a copied

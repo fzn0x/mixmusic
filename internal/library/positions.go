@@ -39,6 +39,10 @@ type Position struct {
 	DurationMs int         `json:"durationMs,omitempty"`
 	// Played is set once the episode played to its end, or near it.
 	Played bool `json:"played,omitempty"`
+	// Hidden is set once the user took the episode out of Keep listening,
+	// which keeps its place: it shows there again once it becomes current
+	// again (#647).
+	Hidden bool `json:"hidden,omitempty"`
 	// Updated is when the place last changed.
 	Updated time.Time `json:"updated"`
 }
@@ -103,7 +107,10 @@ func (p *Positions) Keep(t media.Track, at, dur time.Duration) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	was, had := p.held[t.ID]
-	next := Position{Track: t, PositionMs: int(at / time.Millisecond), DurationMs: int(dur / time.Millisecond), Updated: p.now()}
+	next := Position{Track: t, PositionMs: int(at / time.Millisecond), DurationMs: int(dur / time.Millisecond), Updated: p.now(),
+		// Out of Keep listening, it stays out as it plays on, until it
+		// becomes current again (SetHidden).
+		Hidden: had && was.Hidden}
 	switch {
 	case dur > 0 && at >= dur-min(playedWithin, time.Duration(playedShare*float64(dur))):
 		next.Played, next.PositionMs = true, 0
@@ -172,15 +179,29 @@ func (p *Positions) ResumeAt(t media.Track) time.Duration {
 	return max(at-rewind, 0)
 }
 
+// SetHidden takes an episode out of Keep listening, keeping where it was
+// left, or brings it back. It does nothing to an episode not left partway.
+func (p *Positions) SetHidden(id string, hidden bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	pos, ok := p.held[id]
+	if !ok || pos.Hidden == hidden || hidden && !pos.Started() {
+		return
+	}
+	pos.Hidden = hidden
+	p.held[id] = pos
+	p.changed()
+}
+
 // InProgress returns the episodes left partway, the latest first, at most
-// limit of them.
+// limit of them, but those taken out of Keep listening.
 func (p *Positions) InProgress(limit int) []Position {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.sortedAt != p.version {
 		p.recent = p.recent[:0]
 		for _, pos := range p.held {
-			if pos.Started() {
+			if pos.Started() && !pos.Hidden {
 				p.recent = append(p.recent, pos)
 			}
 		}

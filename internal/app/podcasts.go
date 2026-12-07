@@ -170,6 +170,10 @@ func (c *Collection) InProgress(limit int) []library.Position {
 // PositionsVersion counts the changes of where episodes were left.
 func (c *Collection) PositionsVersion() uint64 { return c.a.positions.Version() }
 
+// SetListeningHidden takes an episode out of Keep listening, keeping
+// where it was left, until it plays again, or brings it back.
+func (c *Collection) SetListeningHidden(id string, hidden bool) { c.a.positions.SetHidden(id, hidden) }
+
 // SetPlayed marks an episode played, or not played, which forgets where
 // it was left.
 func (c *Collection) SetPlayed(t media.Track, played bool) { c.a.positions.SetPlayed(t, played) }
@@ -183,8 +187,12 @@ func (a *App) keepPosition(np NowPlaying) {
 	a.positions.Keep(*np.Track, time.Duration(np.PositionMs)*time.Millisecond, time.Duration(np.DurationMs)*time.Millisecond)
 }
 
-// ResumeAt is where an episode plays from as it becomes current.
-func (s playerServices) ResumeAt(t media.Track) time.Duration { return s.a.positions.ResumeAt(t) }
+// ResumeAt is where an episode plays from as it becomes current, which
+// brings it back to Keep listening, if the user took it out (#647).
+func (s playerServices) ResumeAt(t media.Track) time.Duration {
+	s.a.positions.SetHidden(t.ID, false)
+	return s.a.positions.ResumeAt(t)
+}
 
 // episodePages is how many pages of a show NextEpisode reads at most to
 // find the episode after one, as #589 asks.

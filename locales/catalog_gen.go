@@ -35950,6 +35950,62 @@ func (msgs Messages) PodcastsPodcast() string {
 	return Catalog.Format(msgs.locale, "podcastsPodcast", nil)
 }
 
+// PodcastsRemoveFromKeepListening says "Remove from Keep listening"
+// in the language the app shows.
+//
+// Item of the menu of an episode's row under Keep listening, in Library ›
+// Podcasts: it takes the episode out of that list, keeping where it was
+// left.
+func PodcastsRemoveFromKeepListening() string {
+	return In(i18n.Locale()).PodcastsRemoveFromKeepListening()
+}
+
+// PodcastsRemoveFromKeepListening says "Remove from Keep listening"
+// in the language of msgs.
+//
+// Item of the menu of an episode's row under Keep listening, in Library ›
+// Podcasts: it takes the episode out of that list, keeping where it was
+// left.
+func (msgs Messages) PodcastsRemoveFromKeepListening() string {
+	return Catalog.Format(msgs.locale, "podcastsRemoveFromKeepListening", nil)
+}
+
+// PodcastsRemoveTitle says "Remove {title} from Keep listening"
+// in the language the app shows.
+//
+// What screen readers hear of the × button on an episode's row under Keep
+// listening, in Library › Podcasts. {title} is the episode's title.
+func PodcastsRemoveTitle(title string) string { return In(i18n.Locale()).PodcastsRemoveTitle(title) }
+
+// PodcastsRemoveTitle says "Remove {title} from Keep listening"
+// in the language of msgs.
+//
+// What screen readers hear of the × button on an episode's row under Keep
+// listening, in Library › Podcasts. {title} is the episode's title.
+func (msgs Messages) PodcastsRemoveTitle(title string) string {
+	return Catalog.Format(msgs.locale, "podcastsRemoveTitle", map[string]any{"title": title})
+}
+
+// PodcastsRemovedFromKeepListening says "Removed {title} from Keep listening"
+// in the language the app shows.
+//
+// Toast, with Undo, after an episode was taken out of Keep listening in
+// Library › Podcasts. It comes back once it plays again. {title} is the
+// episode's title.
+func PodcastsRemovedFromKeepListening(title string) string {
+	return In(i18n.Locale()).PodcastsRemovedFromKeepListening(title)
+}
+
+// PodcastsRemovedFromKeepListening says "Removed {title} from Keep listening"
+// in the language of msgs.
+//
+// Toast, with Undo, after an episode was taken out of Keep listening in
+// Library › Podcasts. It comes back once it plays again. {title} is the
+// episode's title.
+func (msgs Messages) PodcastsRemovedFromKeepListening(title string) string {
+	return Catalog.Format(msgs.locale, "podcastsRemovedFromKeepListening", map[string]any{"title": title})
+}
+
 // PodcastsResume says "resume"
 // in the language the app shows.
 func PodcastsResume() string { return In(i18n.Locale()).PodcastsResume() }

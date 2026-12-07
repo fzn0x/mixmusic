@@ -310,6 +310,9 @@ type episodeListOptions struct {
 	// show names each episode's show, for a list of several shows'.
 	show  bool
 	empty string
+	// remove offers to take each episode out of Keep listening, on its
+	// row and in its menu (#647).
+	remove bool
 }
 
 // episodeList lists episodes: their artwork, title, day, length and what
@@ -364,7 +367,12 @@ func (s *shell) episodeRow(c *ui.Context, key string, i int, episodes []media.Tr
 	if row.DoubleClicked() {
 		play()
 	}
-	menu := func(m *ui.Menu) { s.trackMenu(m, t) }
+	menu := func(m *ui.Menu) {
+		s.trackMenu(m, t)
+		if o.remove && m.Item(locales.PodcastsRemoveFromKeepListening()).Chosen() {
+			s.unlisten(t)
+		}
+	}
 	row.ContextMenu(menu)
 	s.queueKeys(row, t)
 	hovered := hovers(c, row)
@@ -405,6 +413,15 @@ func (s *shell) episodeRow(c *ui.Context, key string, i int, episodes []media.Tr
 			s.rowQueueButton(c, key+"-queue-"+count(i), t, 64, s.episodeRowHeight())
 		} else {
 			ui.Text(c, duration).FontSize(k.smallSize()).TextColor(sub).FontFeatures("tnum").Width(64).TextAlign(ui.End).Shrink(0)
+		}
+		if o.remove {
+			remove := s.iconButton(c, key+"-remove-"+count(i), "close", locales.PodcastsRemoveTitle(t.Title), false, 16)
+			if remove.Clicked() {
+				s.unlisten(t)
+			}
+			if !hovered && !remove.FocusVisible() && !onPhone {
+				remove.Opacity(0)
+			}
 		}
 		more := s.iconButton(c, key+"-more-"+count(i), "more", locales.PodcastsMoreFor(t.Title), false, 18).Menu(menu)
 		if !hovered && !more.FocusVisible() {
@@ -597,7 +614,7 @@ func (s *shell) podcastLibrary(c *ui.Context) {
 	if listening := s.listening(); len(listening) > 0 {
 		s.sectionTitle(c, locales.PodcastsKeepListening())
 		ui.Column(c).Margin(0, 0, 48).Children(func() {
-			s.episodeList(c, "keep-listening", listening, episodeListOptions{show: true})
+			s.episodeList(c, "keep-listening", listening, episodeListOptions{show: true, remove: true})
 		})
 	}
 	following := s.svc.Collection.Podcasts()
@@ -659,6 +676,16 @@ func (s *shell) savedPodcasts(c *ui.Context, key, title string, saved *loaded[[]
 	if saved.growing() {
 		s.moreComing(c, key+"-podcasts")
 	}
+}
+
+// unlisten takes an episode out of Keep listening, keeping where it was
+// left, with a toast whose undo brings it back (#647): it comes back as it
+// plays again too.
+func (s *shell) unlisten(t media.Track) {
+	s.svc.Collection.SetListeningHidden(t.ID, true)
+	s.actionToasts = append(s.actionToasts, actionToast{locales.PodcastsRemovedFromKeepListening(t.Title), locales.PlayerUndo(), func() {
+		s.svc.Collection.SetListeningHidden(t.ID, false)
+	}})
 }
 
 // listening returns the episodes in progress, the latest first, read again

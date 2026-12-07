@@ -11415,6 +11415,28 @@
   },
   "podcastsPlayed": "played",
   "podcastsPodcast": "Podcast",
+  "podcastsRemoveFromKeepListening": "Remove from Keep listening",
+  "@podcastsRemoveFromKeepListening": {
+    "description": "Item of the menu of an episode's row under Keep listening, in Library › Podcasts: it takes the episode out of that list, keeping where it was left."
+  },
+  "podcastsRemoveTitle": "Remove {title} from Keep listening",
+  "@podcastsRemoveTitle": {
+    "description": "What screen readers hear of the × button on an episode's row under Keep listening, in Library › Podcasts. {title} is the episode's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastsRemovedFromKeepListening": "Removed {title} from Keep listening",
+  "@podcastsRemovedFromKeepListening": {
+    "description": "Toast, with Undo, after an episode was taken out of Keep listening in Library › Podcasts. It comes back once it plays again. {title} is the episode's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "podcastsResume": "resume",
   "podcastsSavedOn": "Saved on {source}",
   "@podcastsSavedOn": {

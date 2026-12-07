@@ -7244,14 +7244,24 @@ func (msgs Messages) CmdPlayFirst() string {
 	return Catalog.Format(msgs.locale, "cmdPlayFirst", nil)
 }
 
-// CmdPlayerBack says "Back 10 seconds"
+// CmdPlayerBackBy says "Back {seconds, plural, one {# second} other {# seconds}}"
 // in the language the app shows.
-func CmdPlayerBack() string { return In(i18n.Locale()).CmdPlayerBack() }
+//
+// A command of the command palette and Settings › Shortcuts (the ←
+// key), and the label of the skip button before play while an episode
+// plays: it moves back in what plays. {seconds} is 10 for songs, or the
+// episodes' Skip back, 5 to 60.
+func CmdPlayerBackBy(seconds int) string { return In(i18n.Locale()).CmdPlayerBackBy(seconds) }
 
-// CmdPlayerBack says "Back 10 seconds"
+// CmdPlayerBackBy says "Back {seconds, plural, one {# second} other {# seconds}}"
 // in the language of msgs.
-func (msgs Messages) CmdPlayerBack() string {
-	return Catalog.Format(msgs.locale, "cmdPlayerBack", nil)
+//
+// A command of the command palette and Settings › Shortcuts (the ←
+// key), and the label of the skip button before play while an episode
+// plays: it moves back in what plays. {seconds} is 10 for songs, or the
+// episodes' Skip back, 5 to 60.
+func (msgs Messages) CmdPlayerBackBy(seconds int) string {
+	return Catalog.Format(msgs.locale, "cmdPlayerBackBy", map[string]any{"seconds": seconds})
 }
 
 // CmdPlayerDislike says "Dislike what plays"
@@ -7274,14 +7284,24 @@ func (msgs Messages) CmdPlayerFaster() string {
 	return Catalog.Format(msgs.locale, "cmdPlayerFaster", nil)
 }
 
-// CmdPlayerForward says "Forward 10 seconds"
+// CmdPlayerForwardBy says "Forward {seconds, plural, one {# second} other {# seconds}}"
 // in the language the app shows.
-func CmdPlayerForward() string { return In(i18n.Locale()).CmdPlayerForward() }
+//
+// A command of the command palette and Settings › Shortcuts (the →
+// key), and the label of the skip button after play while an episode plays:
+// it moves ahead in what plays. {seconds} is 10 for songs, or the episodes'
+// Skip forward, 5 to 60.
+func CmdPlayerForwardBy(seconds int) string { return In(i18n.Locale()).CmdPlayerForwardBy(seconds) }
 
-// CmdPlayerForward says "Forward 10 seconds"
+// CmdPlayerForwardBy says "Forward {seconds, plural, one {# second} other {# seconds}}"
 // in the language of msgs.
-func (msgs Messages) CmdPlayerForward() string {
-	return Catalog.Format(msgs.locale, "cmdPlayerForward", nil)
+//
+// A command of the command palette and Settings › Shortcuts (the →
+// key), and the label of the skip button after play while an episode plays:
+// it moves ahead in what plays. {seconds} is 10 for songs, or the episodes'
+// Skip forward, 5 to 60.
+func (msgs Messages) CmdPlayerForwardBy(seconds int) string {
+	return Catalog.Format(msgs.locale, "cmdPlayerForwardBy", map[string]any{"seconds": seconds})
 }
 
 // CmdPlayerLike says "Like what plays"
@@ -10516,6 +10536,42 @@ func DesktopSettingsMediaKeysTitle() string { return In(i18n.Locale()).DesktopSe
 // in the language of msgs.
 func (msgs Messages) DesktopSettingsMediaKeysTitle() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsMediaKeysTitle", nil)
+}
+
+// DesktopSettingsNewEpisodesAbout says "Tell of each show you follow that has a new episode."
+// in the language the app shows.
+//
+// Under New episodes (desktopSettingsNewEpisodesTitle), in Settings ›
+// Desktop.
+func DesktopSettingsNewEpisodesAbout() string {
+	return In(i18n.Locale()).DesktopSettingsNewEpisodesAbout()
+}
+
+// DesktopSettingsNewEpisodesAbout says "Tell of each show you follow that has a new episode."
+// in the language of msgs.
+//
+// Under New episodes (desktopSettingsNewEpisodesTitle), in Settings ›
+// Desktop.
+func (msgs Messages) DesktopSettingsNewEpisodesAbout() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsNewEpisodesAbout", nil)
+}
+
+// DesktopSettingsNewEpisodesTitle says "New episodes"
+// in the language the app shows.
+//
+// Title of a switch of Settings › Desktop, below Notifications: a
+// notification for each show the user follows that has a new episode.
+func DesktopSettingsNewEpisodesTitle() string {
+	return In(i18n.Locale()).DesktopSettingsNewEpisodesTitle()
+}
+
+// DesktopSettingsNewEpisodesTitle says "New episodes"
+// in the language of msgs.
+//
+// Title of a switch of Settings › Desktop, below Notifications: a
+// notification for each show the user follows that has a new episode.
+func (msgs Messages) DesktopSettingsNewEpisodesTitle() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsNewEpisodesTitle", nil)
 }
 
 // DesktopSettingsNoBackgroundPortal says "this desktop has no Background portal, which a Flatpak app needs to start at login: add MixMusic to the apps your des…"
@@ -36252,6 +36308,24 @@ func (msgs Messages) PodcastsEpisodes() string {
 	return Catalog.Format(msgs.locale, "podcastsEpisodes", nil)
 }
 
+// PodcastsEpisodesForLater says "Episodes for later"
+// in the language the app shows.
+//
+// Title of a section of Library › Podcasts, signed in to YouTube Music:
+// the episodes saved for later on the account, as YouTube Music calls its
+// list.
+func PodcastsEpisodesForLater() string { return In(i18n.Locale()).PodcastsEpisodesForLater() }
+
+// PodcastsEpisodesForLater says "Episodes for later"
+// in the language of msgs.
+//
+// Title of a section of Library › Podcasts, signed in to YouTube Music:
+// the episodes saved for later on the account, as YouTube Music calls its
+// list.
+func (msgs Messages) PodcastsEpisodesForLater() string {
+	return Catalog.Format(msgs.locale, "podcastsEpisodesForLater", nil)
+}
+
 // PodcastsFollow says "follow"
 // in the language the app shows.
 func PodcastsFollow() string { return In(i18n.Locale()).PodcastsFollow() }
@@ -36312,6 +36386,22 @@ func (msgs Messages) PodcastsGoToPodcast() string {
 	return Catalog.Format(msgs.locale, "podcastsGoToPodcast", nil)
 }
 
+// PodcastsHidePlayed says "Hide played"
+// in the language the app shows.
+//
+// Label of a switch above the episodes of a show's page: on, the episodes
+// the user heard to their end don't show, on every show's page.
+func PodcastsHidePlayed() string { return In(i18n.Locale()).PodcastsHidePlayed() }
+
+// PodcastsHidePlayed says "Hide played"
+// in the language of msgs.
+//
+// Label of a switch above the episodes of a show's page: on, the episodes
+// the user heard to their end don't show, on every show's page.
+func (msgs Messages) PodcastsHidePlayed() string {
+	return Catalog.Format(msgs.locale, "podcastsHidePlayed", nil)
+}
+
 // PodcastsKeepListening says "Keep listening"
 // in the language the app shows.
 func PodcastsKeepListening() string { return In(i18n.Locale()).PodcastsKeepListening() }
@@ -36352,6 +36442,22 @@ func (msgs Messages) PodcastsLoadMore() string {
 	return Catalog.Format(msgs.locale, "podcastsLoadMore", nil)
 }
 
+// PodcastsLoadingRest says "Loading the rest of the show…"
+// in the language the app shows.
+//
+// Line on a show's page while its episodes are listed oldest first, or
+// searched, and MixMusic reads the show's older episodes, page by page.
+func PodcastsLoadingRest() string { return In(i18n.Locale()).PodcastsLoadingRest() }
+
+// PodcastsLoadingRest says "Loading the rest of the show…"
+// in the language of msgs.
+//
+// Line on a show's page while its episodes are listed oldest first, or
+// searched, and MixMusic reads the show's older episodes, page by page.
+func (msgs Messages) PodcastsLoadingRest() string {
+	return Catalog.Format(msgs.locale, "podcastsLoadingRest", nil)
+}
+
 // PodcastsMarkPlayed says "Mark as played"
 // in the language the app shows.
 func PodcastsMarkPlayed() string { return In(i18n.Locale()).PodcastsMarkPlayed() }
@@ -36380,6 +36486,62 @@ func PodcastsMoreFor(title string) string { return In(i18n.Locale()).PodcastsMor
 // in the language of msgs.
 func (msgs Messages) PodcastsMoreFor(title string) string {
 	return Catalog.Format(msgs.locale, "podcastsMoreFor", map[string]any{"title": title})
+}
+
+// PodcastsNewCount says "{count, plural, one {# new episode} other {# new episodes}}"
+// in the language the app shows.
+//
+// What screen readers hear, and the tip, of the number on the cover of a
+// show's tile in Library › Podcasts: how many new episodes of the show
+// the user hasn't heard.
+func PodcastsNewCount(count int) string { return In(i18n.Locale()).PodcastsNewCount(count) }
+
+// PodcastsNewCount says "{count, plural, one {# new episode} other {# new episodes}}"
+// in the language of msgs.
+//
+// What screen readers hear, and the tip, of the number on the cover of a
+// show's tile in Library › Podcasts: how many new episodes of the show
+// the user hasn't heard.
+func (msgs Messages) PodcastsNewCount(count int) string {
+	return Catalog.Format(msgs.locale, "podcastsNewCount", map[string]any{"count": count})
+}
+
+// PodcastsNewEpisodes says "New episodes"
+// in the language the app shows.
+//
+// Title of a section of Library › Podcasts: the episodes that came out
+// lately of the shows the user follows, or saved on YouTube Music or
+// Spotify, which they haven't heard. Also the title of a card there that
+// opens YouTube Music's own list of new episodes.
+func PodcastsNewEpisodes() string { return In(i18n.Locale()).PodcastsNewEpisodes() }
+
+// PodcastsNewEpisodes says "New episodes"
+// in the language of msgs.
+//
+// Title of a section of Library › Podcasts: the episodes that came out
+// lately of the shows the user follows, or saved on YouTube Music or
+// Spotify, which they haven't heard. Also the title of a card there that
+// opens YouTube Music's own list of new episodes.
+func (msgs Messages) PodcastsNewEpisodes() string {
+	return Catalog.Format(msgs.locale, "podcastsNewEpisodes", nil)
+}
+
+// PodcastsNewEpisodesOf says "{count, plural, one {# new episode} other {# new episodes}} of {show}"
+// in the language the app shows.
+//
+// Title of a desktop notification of a show the user follows that has new
+// episodes; its text is the title of the newest. {show} is the show's name.
+func PodcastsNewEpisodesOf(count int, show string) string {
+	return In(i18n.Locale()).PodcastsNewEpisodesOf(count, show)
+}
+
+// PodcastsNewEpisodesOf says "{count, plural, one {# new episode} other {# new episodes}} of {show}"
+// in the language of msgs.
+//
+// Title of a desktop notification of a show the user follows that has new
+// episodes; its text is the title of the newest. {show} is the show's name.
+func (msgs Messages) PodcastsNewEpisodesOf(count int, show string) string {
+	return Catalog.Format(msgs.locale, "podcastsNewEpisodesOf", map[string]any{"count": count, "show": show})
 }
 
 // PodcastsNoEpisodes says "No episodes yet."
@@ -36420,6 +36582,22 @@ func PodcastsNothingToPlay() string { return In(i18n.Locale()).PodcastsNothingTo
 // in the language of msgs.
 func (msgs Messages) PodcastsNothingToPlay() string {
 	return Catalog.Format(msgs.locale, "podcastsNothingToPlay", nil)
+}
+
+// PodcastsNothingUnplayed says "You heard every episode here."
+// in the language the app shows.
+//
+// Line on a show's page in place of its episodes, while Hide played
+// (podcastsHidePlayed) is on and every episode listed was heard to its end.
+func PodcastsNothingUnplayed() string { return In(i18n.Locale()).PodcastsNothingUnplayed() }
+
+// PodcastsNothingUnplayed says "You heard every episode here."
+// in the language of msgs.
+//
+// Line on a show's page in place of its episodes, while Hide played
+// (podcastsHidePlayed) is on and every episode listed was heard to its end.
+func (msgs Messages) PodcastsNothingUnplayed() string {
+	return Catalog.Format(msgs.locale, "podcastsNothingUnplayed", nil)
 }
 
 // PodcastsOpen says "Open"
@@ -36482,6 +36660,98 @@ func (msgs Messages) PodcastsPodcast() string {
 	return Catalog.Format(msgs.locale, "podcastsPodcast", nil)
 }
 
+// PodcastsRemoveFromKeepListening says "Remove from Keep listening"
+// in the language the app shows.
+//
+// Item of the menu of an episode's row under Keep listening, in Library ›
+// Podcasts: it takes the episode out of that list, keeping where it was
+// left.
+func PodcastsRemoveFromKeepListening() string {
+	return In(i18n.Locale()).PodcastsRemoveFromKeepListening()
+}
+
+// PodcastsRemoveFromKeepListening says "Remove from Keep listening"
+// in the language of msgs.
+//
+// Item of the menu of an episode's row under Keep listening, in Library ›
+// Podcasts: it takes the episode out of that list, keeping where it was
+// left.
+func (msgs Messages) PodcastsRemoveFromKeepListening() string {
+	return Catalog.Format(msgs.locale, "podcastsRemoveFromKeepListening", nil)
+}
+
+// PodcastsRemoveFromSaved says "Remove from saved"
+// in the language the app shows.
+//
+// Item of the menu of an episode the user saved for later on YouTube Music:
+// it takes it out of the account's Episodes for later
+// (podcastsEpisodesForLater).
+func PodcastsRemoveFromSaved() string { return In(i18n.Locale()).PodcastsRemoveFromSaved() }
+
+// PodcastsRemoveFromSaved says "Remove from saved"
+// in the language of msgs.
+//
+// Item of the menu of an episode the user saved for later on YouTube Music:
+// it takes it out of the account's Episodes for later
+// (podcastsEpisodesForLater).
+func (msgs Messages) PodcastsRemoveFromSaved() string {
+	return Catalog.Format(msgs.locale, "podcastsRemoveFromSaved", nil)
+}
+
+// PodcastsRemoveTitle says "Remove {title} from Keep listening"
+// in the language the app shows.
+//
+// What screen readers hear of the × button on an episode's row under Keep
+// listening, in Library › Podcasts. {title} is the episode's title.
+func PodcastsRemoveTitle(title string) string { return In(i18n.Locale()).PodcastsRemoveTitle(title) }
+
+// PodcastsRemoveTitle says "Remove {title} from Keep listening"
+// in the language of msgs.
+//
+// What screen readers hear of the × button on an episode's row under Keep
+// listening, in Library › Podcasts. {title} is the episode's title.
+func (msgs Messages) PodcastsRemoveTitle(title string) string {
+	return Catalog.Format(msgs.locale, "podcastsRemoveTitle", map[string]any{"title": title})
+}
+
+// PodcastsRemovedFromKeepListening says "Removed {title} from Keep listening"
+// in the language the app shows.
+//
+// Toast, with Undo, after an episode was taken out of Keep listening in
+// Library › Podcasts. It comes back once it plays again. {title} is the
+// episode's title.
+func PodcastsRemovedFromKeepListening(title string) string {
+	return In(i18n.Locale()).PodcastsRemovedFromKeepListening(title)
+}
+
+// PodcastsRemovedFromKeepListening says "Removed {title} from Keep listening"
+// in the language of msgs.
+//
+// Toast, with Undo, after an episode was taken out of Keep listening in
+// Library › Podcasts. It comes back once it plays again. {title} is the
+// episode's title.
+func (msgs Messages) PodcastsRemovedFromKeepListening(title string) string {
+	return Catalog.Format(msgs.locale, "podcastsRemovedFromKeepListening", map[string]any{"title": title})
+}
+
+// PodcastsRemovedFromSaved says "{title}: removed from Episodes for later"
+// in the language the app shows.
+//
+// Toast after an episode was taken out of Episodes for later on YouTube
+// Music. {title} is the episode's title.
+func PodcastsRemovedFromSaved(title string) string {
+	return In(i18n.Locale()).PodcastsRemovedFromSaved(title)
+}
+
+// PodcastsRemovedFromSaved says "{title}: removed from Episodes for later"
+// in the language of msgs.
+//
+// Toast after an episode was taken out of Episodes for later on YouTube
+// Music. {title} is the episode's title.
+func (msgs Messages) PodcastsRemovedFromSaved(title string) string {
+	return Catalog.Format(msgs.locale, "podcastsRemovedFromSaved", map[string]any{"title": title})
+}
+
 // PodcastsResume says "resume"
 // in the language the app shows.
 func PodcastsResume() string { return In(i18n.Locale()).PodcastsResume() }
@@ -36492,6 +36762,42 @@ func (msgs Messages) PodcastsResume() string {
 	return Catalog.Format(msgs.locale, "podcastsResume", nil)
 }
 
+// PodcastsSaveForLater says "Save for later"
+// in the language the app shows.
+//
+// Item of the menu of an episode of YouTube Music, signed in there: it adds
+// the episode to the account's Episodes for later
+// (podcastsEpisodesForLater).
+func PodcastsSaveForLater() string { return In(i18n.Locale()).PodcastsSaveForLater() }
+
+// PodcastsSaveForLater says "Save for later"
+// in the language of msgs.
+//
+// Item of the menu of an episode of YouTube Music, signed in there: it adds
+// the episode to the account's Episodes for later
+// (podcastsEpisodesForLater).
+func (msgs Messages) PodcastsSaveForLater() string {
+	return Catalog.Format(msgs.locale, "podcastsSaveForLater", nil)
+}
+
+// PodcastsSavedForLater says "{title}: saved for later"
+// in the language the app shows.
+//
+// Toast after an episode was added to Episodes for later on YouTube Music.
+// {title} is the episode's title.
+func PodcastsSavedForLater(title string) string {
+	return In(i18n.Locale()).PodcastsSavedForLater(title)
+}
+
+// PodcastsSavedForLater says "{title}: saved for later"
+// in the language of msgs.
+//
+// Toast after an episode was added to Episodes for later on YouTube Music.
+// {title} is the episode's title.
+func (msgs Messages) PodcastsSavedForLater(title string) string {
+	return Catalog.Format(msgs.locale, "podcastsSavedForLater", map[string]any{"title": title})
+}
+
 // PodcastsSavedOn says "Saved on {source}"
 // in the language the app shows.
 func PodcastsSavedOn(source string) string { return In(i18n.Locale()).PodcastsSavedOn(source) }
@@ -36500,6 +36806,24 @@ func PodcastsSavedOn(source string) string { return In(i18n.Locale()).PodcastsSa
 // in the language of msgs.
 func (msgs Messages) PodcastsSavedOn(source string) string {
 	return Catalog.Format(msgs.locale, "podcastsSavedOn", map[string]any{"source": source})
+}
+
+// PodcastsSearchEpisodes says "Search episodes"
+// in the language the app shows.
+//
+// Placeholder and label of the search box above the episodes of a show's
+// page: it finds the show's episodes by every word typed, in their titles
+// and descriptions.
+func PodcastsSearchEpisodes() string { return In(i18n.Locale()).PodcastsSearchEpisodes() }
+
+// PodcastsSearchEpisodes says "Search episodes"
+// in the language of msgs.
+//
+// Placeholder and label of the search box above the episodes of a show's
+// page: it finds the show's episodes by every word typed, in their titles
+// and descriptions.
+func (msgs Messages) PodcastsSearchEpisodes() string {
+	return Catalog.Format(msgs.locale, "podcastsSearchEpisodes", nil)
 }
 
 // PodcastsSettingsPlayback says "Settings › Playback"
@@ -44494,6 +44818,74 @@ func SpeedPodcasts() string { return In(i18n.Locale()).SpeedPodcasts() }
 // in the language of msgs.
 func (msgs Messages) SpeedPodcasts() string {
 	return Catalog.Format(msgs.locale, "speedPodcasts", nil)
+}
+
+// SpeedSkipBack says "Skip back"
+// in the language the app shows.
+//
+// Title of a row of Settings › Playback › Speed, below Podcasts: how
+// many seconds an episode goes back, chosen from 5, 10, 15, 30 and 60
+// seconds.
+func SpeedSkipBack() string { return In(i18n.Locale()).SpeedSkipBack() }
+
+// SpeedSkipBack says "Skip back"
+// in the language of msgs.
+//
+// Title of a row of Settings › Playback › Speed, below Podcasts: how
+// many seconds an episode goes back, chosen from 5, 10, 15, 30 and 60
+// seconds.
+func (msgs Messages) SpeedSkipBack() string {
+	return Catalog.Format(msgs.locale, "speedSkipBack", nil)
+}
+
+// SpeedSkipBackAbout says "In an episode, the button before play, the ← key and Back go back this far."
+// in the language the app shows.
+//
+// Under Skip back (speedSkipBack), in Settings › Playback › Speed. Back
+// is the command palette's command.
+func SpeedSkipBackAbout() string { return In(i18n.Locale()).SpeedSkipBackAbout() }
+
+// SpeedSkipBackAbout says "In an episode, the button before play, the ← key and Back go back this far."
+// in the language of msgs.
+//
+// Under Skip back (speedSkipBack), in Settings › Playback › Speed. Back
+// is the command palette's command.
+func (msgs Messages) SpeedSkipBackAbout() string {
+	return Catalog.Format(msgs.locale, "speedSkipBackAbout", nil)
+}
+
+// SpeedSkipForward says "Skip forward"
+// in the language the app shows.
+//
+// Title of a row of Settings › Playback › Speed, below Skip back: how
+// many seconds an episode goes ahead, chosen from 5, 10, 15, 30 and 60
+// seconds.
+func SpeedSkipForward() string { return In(i18n.Locale()).SpeedSkipForward() }
+
+// SpeedSkipForward says "Skip forward"
+// in the language of msgs.
+//
+// Title of a row of Settings › Playback › Speed, below Skip back: how
+// many seconds an episode goes ahead, chosen from 5, 10, 15, 30 and 60
+// seconds.
+func (msgs Messages) SpeedSkipForward() string {
+	return Catalog.Format(msgs.locale, "speedSkipForward", nil)
+}
+
+// SpeedSkipForwardAbout says "In an episode, the button after play, the → key and Forward go ahead this far."
+// in the language the app shows.
+//
+// Under Skip forward (speedSkipForward), in Settings › Playback ›
+// Speed. Forward is the command palette's command.
+func SpeedSkipForwardAbout() string { return In(i18n.Locale()).SpeedSkipForwardAbout() }
+
+// SpeedSkipForwardAbout says "In an episode, the button after play, the → key and Forward go ahead this far."
+// in the language of msgs.
+//
+// Under Skip forward (speedSkipForward), in Settings › Playback ›
+// Speed. Forward is the command palette's command.
+func (msgs Messages) SpeedSkipForwardAbout() string {
+	return Catalog.Format(msgs.locale, "speedSkipForwardAbout", nil)
 }
 
 // SpeedSongs says "Songs"

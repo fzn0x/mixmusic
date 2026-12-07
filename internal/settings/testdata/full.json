@@ -101,6 +101,7 @@
   ],
   "tagsMatchAll": true,
   "tagFilters": false,
+  "hidePlayedEpisodes": true,
   "spotifyPlayback": "match",
   "spotifyDevice": "device-1",
   "quality": "saver",
@@ -122,6 +123,10 @@
   "autoplay": false,
   "songSpeed": 1.25,
   "podcastSpeed": 1.5,
+  "podcastSkip": {
+    "back": 5,
+    "forward": 60
+  },
   "soundMood": {
     "mood": "8d",
     "period": 12.5,
@@ -331,6 +336,7 @@
   "youtubeCountry": "JP",
   "closeToTray": true,
   "notifications": false,
+  "newEpisodeNotices": false,
   "showInTitle": false,
   "keepOnTop": true,
   "miniPanel": "lyrics",

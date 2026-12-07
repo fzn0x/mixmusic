@@ -84,6 +84,7 @@ func (a *App) Start() {
 		notify()
 	}
 	a.watchUpdates()
+	a.watchNewEpisodes()
 	a.watchBackups()
 	a.watchMemory()
 	a.watchNetwork()

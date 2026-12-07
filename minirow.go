@@ -23,6 +23,9 @@ const (
 	miniRepeat
 	miniLike
 	miniDislike
+	// miniSkips are an episode's skip buttons, back and forward, which
+	// go into the menu last (#647).
+	miniSkips
 )
 
 // The widths of the transport row's buttons: those that are always there,
@@ -31,6 +34,7 @@ const (
 	miniAlways  = 30 + 40 + 30 + 32
 	miniToggles = 28 // shuffle and repeat
 	miniRating  = 32 // like and dislike
+	miniSkip    = 30 // each of an episode's skips
 )
 
 // miniRow is how the transport row lays out: the buttons it leaves out,
@@ -47,12 +51,20 @@ func (r miniRow) shows(b miniOptional) bool { return r.hidden&b == 0 }
 // dislike buttons when rated: its gaps go from 2 and 4 to 6 and 12 as it
 // has room. Where the narrowest gaps leave no room for every button,
 // repeat goes first, then shuffle, the dislike and the like.
-func miniRowOf(w float32, rated bool) miniRow {
+func miniRowOf(w float32, rated bool) miniRow { return miniRowWith(w, rated, false) }
+
+// miniRowWith is miniRowOf, with an episode's skip buttons when skips is
+// set, which go after the like. Without them, its row doesn't count them
+// as hidden: the menu holds none.
+func miniRowWith(w float32, rated, skips bool) miniRow {
 	var r miniRow
 	if !rated {
 		r.hidden = miniLike | miniDislike
 	}
-	for _, b := range []miniOptional{0, miniRepeat, miniShuffle, miniDislike, miniLike} {
+	if !skips {
+		r.hidden |= miniSkips
+	}
+	for _, b := range []miniOptional{0, miniRepeat, miniShuffle, miniDislike, miniLike, miniSkips} {
 		r.hidden |= b
 		need, gaps := float32(miniAlways), 2
 		for _, o := range []miniOptional{miniShuffle, miniRepeat} {
@@ -61,6 +73,10 @@ func miniRowOf(w float32, rated bool) miniRow {
 				gaps++
 			}
 		}
+		if r.shows(miniSkips) {
+			need += 2 * miniSkip
+			gaps += 2
+		}
 		for _, o := range []miniOptional{miniLike, miniDislike} {
 			if r.shows(o) {
 				need += miniRating
@@ -68,11 +84,14 @@ func miniRowOf(w float32, rated bool) miniRow {
 		}
 		// The gap after the transport counts twice: it parts two groups.
 		extra := w - need - float32(gaps)*2 - 4
-		if extra < 0 && b != miniLike {
+		if extra < 0 && b != miniSkips {
 			continue
 		}
 		share := max(extra, 0) / float32(gaps+2)
 		r.gap, r.groupGap = 2+min(share, 4), 4+min(2*share, 8)
+		if !skips {
+			r.hidden &^= miniSkips
+		}
 		return r
 	}
 	return r
@@ -109,6 +128,15 @@ func (s *shell) miniHiddenItems(m *ui.Menu) {
 		disliked := s.a.IsDisliked(cur.Track.ID)
 		if m.Item(locales.PlayerDislike()).Checked(disliked).Chosen() {
 			s.setDisliked(cur.Track, !disliked)
+		}
+	}
+	if s.skipsShow() && !r.shows(miniSkips) {
+		hid = true
+		if m.Item(s.skipLabel(false)).Chosen() {
+			s.skip(false)
+		}
+		if m.Item(s.skipLabel(true)).Chosen() {
+			s.skip(true)
 		}
 	}
 	if hid {

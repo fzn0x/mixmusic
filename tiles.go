@@ -184,6 +184,9 @@ func (s *shell) artTileWith(c *ui.Context, key string, art []media.Image, title,
 type tileExtras struct {
 	pinned bool
 	moves  func(tile ui.Element)
+	// badge is a count the cover shows at its corner, when not 0: a
+	// show's new episodes (#647).
+	badge int
 }
 
 // artTileOf is artTileWith with the extras x.
@@ -232,6 +235,9 @@ func (s *shell) artTileOf(c *ui.Context, key string, art []media.Image, title, s
 			if active {
 				ui.Box(c).Absolute().Top(0).Left(0).Size(size, size).InsetShadow(0, 0, 0, 3, k.accent).Radius(k.radiusSm)
 			}
+			if x.badge > 0 {
+				s.tileBadge(c, x.badge)
+			}
 			s.songTileButtons(c, tile, key, rise)
 			if playable && playRise > 0.01 {
 				p := s.buttonBase(c.Key(key+"-play")).Size(42, 42).Radius(21).Background(k.accent).Absolute().End(8).Bottom(8).
@@ -257,6 +263,16 @@ func (s *shell) artTileOf(c *ui.Context, key string, art []media.Image, title, s
 		})
 	})
 	return open && !play, play
+}
+
+// tileBadge is a count at the top end of a tile's cover, in the accent.
+func (s *shell) tileBadge(c *ui.Context, n int) {
+	k := &s.lk
+	label := locales.PodcastsNewCount(n)
+	ui.Box(c).Absolute().Top(8).End(8).Height(24).MinWidth(24).PaddingX(7).Radius(12).Background(k.accent).Center().
+		Label(label).Tooltip(label).Children(func() {
+		ui.Text(c, numeral(n)).FontSize(k.captionSize()).FontWeight(700).FontFeatures("tnum").TextColor(k.accentText).SingleLine().AccessHidden(true)
+	})
 }
 
 // shelf is a titled row of tiles that scrolls sideways.

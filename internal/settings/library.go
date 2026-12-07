@@ -76,6 +76,9 @@ type Library struct {
 	// TagFilters shows the row of the tags' chips above Library › Mixes:
 	// off, the mixes show unfiltered.
 	TagFilters bool `json:"tagFilters"`
+	// HidePlayedEpisodes leaves the episodes the user heard out of a
+	// show's page, of every show (#647). It is off at first.
+	HidePlayedEpisodes bool `json:"hidePlayedEpisodes"`
 }
 
 // SidebarPlace is where an entry of the sidebar's Your mixes that isn't a

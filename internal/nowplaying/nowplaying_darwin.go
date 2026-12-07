@@ -50,6 +50,7 @@ var (
 	msgSetID     func(obj objc.ID, sel objc.SEL, a objc.ID)
 	msgSetIDID   func(obj objc.ID, sel objc.SEL, a, b objc.ID)
 	msgSetUint   func(obj objc.ID, sel objc.SEL, v uint)
+	msgSetBool   func(obj objc.ID, sel objc.SEL, v bool)
 	msgUintID    func(obj objc.ID, sel objc.SEL, v uint) objc.ID
 	msgFloatID   func(obj objc.ID, sel objc.SEL, v float64) objc.ID
 	msgFloat     func(obj objc.ID, sel objc.SEL) float64
@@ -90,7 +91,7 @@ func loadMediaPlayer() error {
 			mpErr = fmt.Errorf("%w: libobjc: %w", ErrUnsupported, err)
 			return
 		}
-		for _, fn := range []any{&msgID, &msgIDID, &msgSetID, &msgSetIDID, &msgSetUint, &msgUintID, &msgFloatID,
+		for _, fn := range []any{&msgID, &msgIDID, &msgSetID, &msgSetIDID, &msgSetUint, &msgSetBool, &msgUintID, &msgFloatID,
 			&msgFloat, &msgBytesID, &msgDataID, &msgSize, &msgArtworkID, &msgSizeID, &msgBlockID} {
 			purego.RegisterFunc(fn, msgSend)
 		}
@@ -164,7 +165,7 @@ func nsNumber(v float64) objc.ID {
 }
 
 // commands are the commands of MPRemoteCommandCenter MixMusic handles, but
-// changePlaybackPositionCommand's seek.
+// changePlaybackPositionCommand's seek and the skips (skipCommands).
 var commands = []struct {
 	name string
 	cmd  Command
@@ -224,6 +225,51 @@ func (m *macControls) register() {
 		m.ask(Request{Command: Seek, Position: time.Duration(t * float64(time.Second))})
 		return mpCommandSuccess
 	}))
+	// The skips, back and ahead, by the interval the event tells, of those
+	// update offers while an episode plays (skips): off until then.
+	for _, skip := range skipCommands {
+		cmd := msgID(center, sel(skip.name))
+		way := skip.way
+		m.handle(cmd, objc.NewBlock(func(_ objc.Block, event objc.ID) int {
+			t := msgFloat(event, sel("interval"))
+			if math.IsNaN(t) || math.IsInf(t, 0) || t <= 0 {
+				return mpCommandFailed
+			}
+			m.ask(Request{Command: Skip, By: way * time.Duration(t*float64(time.Second))})
+			return mpCommandSuccess
+		}))
+		msgSetBool(cmd, sel("setEnabled:"), false)
+	}
+}
+
+// skipCommands are the skip commands of MPRemoteCommandCenter, of
+// MPSkipIntervalCommand, with the way each moves.
+var skipCommands = []struct {
+	name string
+	way  time.Duration
+}{
+	{"skipBackwardCommand", -1},
+	{"skipForwardCommand", 1},
+}
+
+// skips offers the skips of info, or none for nil, on the main thread:
+// each at its interval, while it isn't 0.
+func skips(info *Info) {
+	center := msgID(class("MPRemoteCommandCenter"), sel("sharedCommandCenter"))
+	for _, skip := range skipCommands {
+		var by time.Duration
+		if info != nil {
+			by = info.SkipForward
+			if skip.way < 0 {
+				by = info.SkipBack
+			}
+		}
+		cmd := msgID(center, sel(skip.name))
+		if by > 0 {
+			msgSetID(cmd, sel("setPreferredIntervals:"), msgIDID(class("NSArray"), sel("arrayWithObject:"), nsNumber(by.Seconds())))
+		}
+		msgSetBool(cmd, sel("setEnabled:"), by > 0)
+	}
 }
 
 func (m *macControls) handle(command objc.ID, block objc.Block) {
@@ -252,7 +298,7 @@ func (m *macControls) close() {
 func (m *macControls) show(next *Info) {
 	m.mu.Lock()
 	if next != nil && m.shown != nil {
-		if c := diff(m.shown, next); !c.track && !c.playing && !c.seeked && !c.rate {
+		if c := diff(m.shown, next); !c.track && !c.playing && !c.seeked && !c.rate && !c.skip {
 			// Now Playing has no volume, and moves the position on itself,
 			// at the rate it was told.
 			m.mu.Unlock()
@@ -307,6 +353,7 @@ func (m *macControls) update() {
 	m.mu.Lock()
 	image, cover := m.image, m.imageFor
 	m.mu.Unlock()
+	skips(info)
 	// MediaPlayer may call the artwork's handler, which takes m.mu, from
 	// here on.
 	center := msgID(class("MPNowPlayingInfoCenter"), sel("defaultCenter"))

@@ -146,6 +146,9 @@ type Options struct {
 	// OutputDevices, when set, lists the audio output devices in place of
 	// the system: tests set it.
 	OutputDevices func() ([]OutputDevice, error)
+	// ReadShow, when set, reads a show's first page for the checks of new
+	// episodes in place of its service: tests set it (newepisodes.go).
+	ReadShow func(ctx context.Context, id string) (media.Podcast, error)
 	// Controls, when set, reaches the system's media controls in place of
 	// nowplaying.Open on MyGo's main thread: tests, which run no event
 	// loop, set it, since macOS's controls would wait for one for ever.
@@ -263,6 +266,9 @@ type App struct {
 	episodeDetails *memo[media.EpisodeDetails]
 	// releases keeps what the artists the user follows put out lately.
 	releases releaseBook
+	// newEpisodes keeps the new episodes of the shows the user follows
+	// (newepisodes.go).
+	newEpisodes episodeChecks
 	// genres keeps the genres of the artists played, for the stats.
 	genres genreBook
 	// mixes keeps the mixes as they were sorted last (order.go).

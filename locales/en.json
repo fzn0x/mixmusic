@@ -1,4 +1,5 @@
 {
+  "@@locale": "en",
   "aboutContribute": "contribute",
   "aboutDescription": "Spotify and YouTube Music in one player, open source under the MIT license or the GNU GPL, version 3. Your data lives in {dir}.",
   "@aboutDescription": {
@@ -2210,10 +2211,26 @@
   },
   "cmdPalettePlaceholder": "type a command or a search",
   "cmdPlayFirst": "Play something first",
-  "cmdPlayerBack": "Back 10 seconds",
+  "cmdPlayerBackBy": "Back {seconds, plural, one {# second} other {# seconds}}",
+  "@cmdPlayerBackBy": {
+    "description": "A command of the command palette and Settings › Shortcuts (the ← key), and the label of the skip button before play while an episode plays: it moves back in what plays. {seconds} is 10 for songs, or the episodes' Skip back, 5 to 60.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "cmdPlayerDislike": "Dislike what plays",
   "cmdPlayerFaster": "Speed up",
-  "cmdPlayerForward": "Forward 10 seconds",
+  "cmdPlayerForwardBy": "Forward {seconds, plural, one {# second} other {# seconds}}",
+  "@cmdPlayerForwardBy": {
+    "description": "A command of the command palette and Settings › Shortcuts (the → key), and the label of the skip button after play while an episode plays: it moves ahead in what plays. {seconds} is 10 for songs, or the episodes' Skip forward, 5 to 60.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "cmdPlayerLike": "Like what plays",
   "cmdPlayerMute": "Mute",
   "cmdPlayerNext": "Next track",
@@ -3293,6 +3310,14 @@
   "desktopSettingsLogin": "Start at login",
   "desktopSettingsMediaKeysAbout": "The keyboard's play, next and previous keys control MixMusic. Keys of your own that work everywhere are in Settings › Shortcuts.",
   "desktopSettingsMediaKeysTitle": "Media keys",
+  "desktopSettingsNewEpisodesAbout": "Tell of each show you follow that has a new episode.",
+  "@desktopSettingsNewEpisodesAbout": {
+    "description": "Under New episodes (desktopSettingsNewEpisodesTitle), in Settings › Desktop."
+  },
+  "desktopSettingsNewEpisodesTitle": "New episodes",
+  "@desktopSettingsNewEpisodesTitle": {
+    "description": "Title of a switch of Settings › Desktop, below Notifications: a notification for each show the user follows that has a new episode."
+  },
   "desktopSettingsNoBackgroundPortal": "this desktop has no Background portal, which a Flatpak app needs to start at login: add MixMusic to the apps your desktop starts at login instead",
   "@desktopSettingsNoBackgroundPortal": {
     "description": "Why Start at login (desktopSettingsLogin) didn't turn on, as a toast, for MixMusic installed from Flathub. The Background portal is a part of Linux desktops."
@@ -11521,6 +11546,10 @@
     }
   },
   "podcastsEpisodes": "Episodes",
+  "podcastsEpisodesForLater": "Episodes for later",
+  "@podcastsEpisodesForLater": {
+    "description": "Title of a section of Library › Podcasts, signed in to YouTube Music: the episodes saved for later on the account, as YouTube Music calls its list."
+  },
   "podcastsFollow": "follow",
   "podcastsFollowHint": "Follow a podcast from its page, from Spotify or YouTube Music, and it waits here.",
   "podcastsFollowed": "{title}: following",
@@ -11534,6 +11563,10 @@
   "podcastsFollowing": "following",
   "podcastsFollowingTitle": "Following",
   "podcastsGoToPodcast": "Go to podcast",
+  "podcastsHidePlayed": "Hide played",
+  "@podcastsHidePlayed": {
+    "description": "Label of a switch above the episodes of a show's page: on, the episodes the user heard to their end don't show, on every show's page."
+  },
   "podcastsKeepListening": "Keep listening",
   "podcastsKind": "podcast",
   "podcastsLeft": "{time} left",
@@ -11545,6 +11578,10 @@
     }
   },
   "podcastsLoadMore": "load more episodes",
+  "podcastsLoadingRest": "Loading the rest of the show…",
+  "@podcastsLoadingRest": {
+    "description": "Line on a show's page while its episodes are listed oldest first, or searched, and MixMusic reads the show's older episodes, page by page."
+  },
   "podcastsMarkPlayed": "Mark as played",
   "podcastsMarkUnplayed": "Mark as unplayed",
   "podcastsMoreFor": "More for {title}",
@@ -11555,10 +11592,39 @@
       }
     }
   },
+  "podcastsNewCount": "{count, plural, one {# new episode} other {# new episodes}}",
+  "@podcastsNewCount": {
+    "description": "What screen readers hear, and the tip, of the number on the cover of a show's tile in Library › Podcasts: how many new episodes of the show the user hasn't heard.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "podcastsNewEpisodes": "New episodes",
+  "@podcastsNewEpisodes": {
+    "description": "Title of a section of Library › Podcasts: the episodes that came out lately of the shows the user follows, or saved on YouTube Music or Spotify, which they haven't heard. Also the title of a card there that opens YouTube Music's own list of new episodes."
+  },
+  "podcastsNewEpisodesOf": "{count, plural, one {# new episode} other {# new episodes}} of {show}",
+  "@podcastsNewEpisodesOf": {
+    "description": "Title of a desktop notification of a show the user follows that has new episodes; its text is the title of the newest. {show} is the show's name.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "show": {
+        "type": "String"
+      }
+    }
+  },
   "podcastsNoEpisodes": "No episodes yet.",
   "podcastsNoMatch": "No episodes match.",
   "podcastsNothingFollowed": "Nothing followed yet",
   "podcastsNothingToPlay": "Nothing to play here",
+  "podcastsNothingUnplayed": "You heard every episode here.",
+  "@podcastsNothingUnplayed": {
+    "description": "Line on a show's page in place of its episodes, while Hide played (podcastsHidePlayed) is on and every episode listed was heard to its end."
+  },
   "podcastsOpen": "Open",
   "podcastsPauseTitle": "Pause {title}",
   "@podcastsPauseTitle": {
@@ -11579,7 +11645,55 @@
   },
   "podcastsPlayed": "played",
   "podcastsPodcast": "Podcast",
+  "podcastsRemoveFromKeepListening": "Remove from Keep listening",
+  "@podcastsRemoveFromKeepListening": {
+    "description": "Item of the menu of an episode's row under Keep listening, in Library › Podcasts: it takes the episode out of that list, keeping where it was left."
+  },
+  "podcastsRemoveFromSaved": "Remove from saved",
+  "@podcastsRemoveFromSaved": {
+    "description": "Item of the menu of an episode the user saved for later on YouTube Music: it takes it out of the account's Episodes for later (podcastsEpisodesForLater)."
+  },
+  "podcastsRemoveTitle": "Remove {title} from Keep listening",
+  "@podcastsRemoveTitle": {
+    "description": "What screen readers hear of the × button on an episode's row under Keep listening, in Library › Podcasts. {title} is the episode's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastsRemovedFromKeepListening": "Removed {title} from Keep listening",
+  "@podcastsRemovedFromKeepListening": {
+    "description": "Toast, with Undo, after an episode was taken out of Keep listening in Library › Podcasts. It comes back once it plays again. {title} is the episode's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "podcastsRemovedFromSaved": "{title}: removed from Episodes for later",
+  "@podcastsRemovedFromSaved": {
+    "description": "Toast after an episode was taken out of Episodes for later on YouTube Music. {title} is the episode's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "podcastsResume": "resume",
+  "podcastsSaveForLater": "Save for later",
+  "@podcastsSaveForLater": {
+    "description": "Item of the menu of an episode of YouTube Music, signed in there: it adds the episode to the account's Episodes for later (podcastsEpisodesForLater)."
+  },
+  "podcastsSavedForLater": "{title}: saved for later",
+  "@podcastsSavedForLater": {
+    "description": "Toast after an episode was added to Episodes for later on YouTube Music. {title} is the episode's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "podcastsSavedOn": "Saved on {source}",
   "@podcastsSavedOn": {
     "placeholders": {
@@ -11587,6 +11701,10 @@
         "type": "String"
       }
     }
+  },
+  "podcastsSearchEpisodes": "Search episodes",
+  "@podcastsSearchEpisodes": {
+    "description": "Placeholder and label of the search box above the episodes of a show's page: it finds the show's episodes by every word typed, in their titles and descriptions."
   },
   "podcastsSettingsPlayback": "Settings › Playback",
   "podcastsSpotifyOnly": "Spotify's podcasts play only from Spotify: choose “In MixMusic, from Spotify” or “On Spotify Connect” in {link}.",
@@ -14583,6 +14701,22 @@
   "speedOfSongs": "Speed of songs",
   "speedOwn": "Their own speed.",
   "speedPodcasts": "Podcasts",
+  "speedSkipBack": "Skip back",
+  "@speedSkipBack": {
+    "description": "Title of a row of Settings › Playback › Speed, below Podcasts: how many seconds an episode goes back, chosen from 5, 10, 15, 30 and 60 seconds."
+  },
+  "speedSkipBackAbout": "In an episode, the button before play, the ← key and Back go back this far.",
+  "@speedSkipBackAbout": {
+    "description": "Under Skip back (speedSkipBack), in Settings › Playback › Speed. Back is the command palette's command."
+  },
+  "speedSkipForward": "Skip forward",
+  "@speedSkipForward": {
+    "description": "Title of a row of Settings › Playback › Speed, below Skip back: how many seconds an episode goes ahead, chosen from 5, 10, 15, 30 and 60 seconds."
+  },
+  "speedSkipForwardAbout": "In an episode, the button after play, the → key and Forward go ahead this far.",
+  "@speedSkipForwardAbout": {
+    "description": "Under Skip forward (speedSkipForward), in Settings › Playback › Speed. Forward is the command palette's command."
+  },
   "speedSongs": "Songs",
   "speedTitle": "Speed",
   "spotifyHereNoDrm": "this computer's webview can't play Spotify's protected audio",
@@ -16187,6 +16321,5 @@
       }
     }
   },
-  "zoomMenuReset": "reset",
-  "@@locale": "en"
+  "zoomMenuReset": "reset"
 }

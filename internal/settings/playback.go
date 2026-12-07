@@ -102,6 +102,9 @@ type Playback struct {
 	// plays songs, from MinSpeed to MaxSpeed by SpeedStep: 1 is their own
 	// speed. Spotify plays its own episodes at their own speed.
 	PodcastSpeed float64 `json:"podcastSpeed"`
+	// PodcastSkip is how far the skip buttons and the arrow keys move in
+	// an episode (#647): Skip back and Skip forward.
+	PodcastSkip PodcastSkip `json:"podcastSkip"`
 	// SoundMood is the sound mood songs play in, beside the speed: Slowed +
 	// reverb, Nightcore or 8D, or none (#547).
 	SoundMood SoundMood `json:"soundMood"`
@@ -167,6 +170,7 @@ func defaultPlayback() Playback {
 	p.Autoplay = true
 	p.SongSpeed = 1
 	p.PodcastSpeed = 1
+	p.PodcastSkip = defaultPodcastSkip()
 	p.SoundMood = defaultSoundMood()
 	p.SkipDisliked = true
 	p.SongClips = true
@@ -208,6 +212,7 @@ func (p Playback) clean(d Playback) Playback {
 	p.OutputDevice = p.OutputDevice.clean()
 	p.SongSpeed = CleanSpeed(p.SongSpeed)
 	p.PodcastSpeed = CleanSpeed(p.PodcastSpeed)
+	p.PodcastSkip = p.PodcastSkip.clean()
 	p.SoundMood = p.SoundMood.clean()
 	p.SkipParts = p.SkipParts.clean()
 	p.SleepTimer = p.SleepTimer.clean()

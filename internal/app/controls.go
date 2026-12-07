@@ -87,7 +87,12 @@ func (a *App) showControls() {
 	if c.c == nil {
 		return
 	}
-	c.c.Show(c.shown())
+	info := c.shown()
+	if info != nil {
+		// An episode's skips, which macOS's Now Playing offers (#647).
+		info.SkipBack, info.SkipForward = controlsSkip(a.settings.Get(), c.np)
+	}
+	c.c.Show(info)
 }
 
 // shown is what the system's controls show: the engine's track, with its
@@ -163,6 +168,8 @@ func (a *App) controlsAsked(r nowplaying.Request) {
 		a.showMain()
 	case nowplaying.Seek:
 		a.command(PlayerCommand{Command: CommandSeek, Value: ms(r.Position)})
+	case nowplaying.Skip:
+		a.skipAsked(r)
 	case nowplaying.SetVolume:
 		a.command(PlayerCommand{Command: CommandVolume, Value: r.Volume})
 	case nowplaying.SetRate:

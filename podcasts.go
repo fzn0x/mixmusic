@@ -36,6 +36,15 @@ type podcastPages struct {
 	listening   []media.Track
 	listeningAt uint64
 	listened    bool
+	// views are how the shows' pages list their episodes, by the pages'
+	// keys (podcastview.go).
+	views map[string]*episodeView
+	// news are the new episodes not played, as of their version newAt and
+	// the positions' newPlaces; newRead tells that they were read
+	// (newepisodes.go).
+	news             []media.Track
+	newAt, newPlaces uint64
+	newRead          bool
 }
 
 // episodePages are the episodes a podcast's page lists: its first page, of
@@ -47,6 +56,9 @@ type episodePages struct {
 	episodes []media.Track
 	more     string
 	loading  bool
+	// failed is set once a page failed to read, which stops reading every
+	// page (loadAllEpisodes) until Load more reads it.
+	failed bool
 	// resume is the first of episodes left partway, or -1, as of the
 	// positions' version resumeAt and resumeOf episodes; resumed tells
 	// that it was found.
@@ -82,7 +94,7 @@ func (s *shell) episodesOf(key string, first *loaded[media.Podcast]) *episodePag
 
 // loadMoreEpisodes reads the page of episodes after those e holds.
 func (s *shell) loadMoreEpisodes(e *episodePages, show media.Ref) {
-	e.loading = true
+	e.loading, e.failed = true, false
 	more := e.more
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
@@ -92,6 +104,7 @@ func (s *shell) loadMoreEpisodes(e *episodePages, show media.Ref) {
 			e.loading = false
 			switch {
 			case err != nil:
+				e.failed = true
 				s.notes = append(s.notes, noticeOf(err))
 			case e.more == more:
 				e.episodes = append(e.episodes, page.Episodes...)
@@ -145,8 +158,8 @@ func (s *shell) podcastPage(c *ui.Context, id string) {
 				})
 			})
 		}
-		s.episodeList(c, "episodes", episodes, episodeListOptions{empty: locales.PodcastsNoEpisodes()})
-		if pages.more != "" {
+		s.podcastEpisodes(c, key, pages, media.Ref{ID: p.ID, Name: p.Title})
+		if pages.more != "" && (!s.viewOf(key).wantsAll() || pages.failed) {
 			ui.Row(c).Margin(16, 0, 0).Children(func() {
 				if s.button(c, "more-episodes", locales.PodcastsLoadMore(), false).Disabled(pages.loading).Clicked() {
 					s.loadMoreEpisodes(pages, media.Ref{ID: p.ID, Name: p.Title})
@@ -310,6 +323,13 @@ type episodeListOptions struct {
 	// show names each episode's show, for a list of several shows'.
 	show  bool
 	empty string
+	// remove offers to take each episode out of Keep listening, on its
+	// row and in its menu (#647).
+	remove bool
+	// all are the episodes the queue goes on from, newest first, when
+	// the list shows some of them, or in another order: a show's page,
+	// searched (podcastview.go).
+	all []media.Track
 }
 
 // episodeList lists episodes: their artwork, title, day, length and what
@@ -355,16 +375,25 @@ func (s *shell) episodeRow(c *ui.Context, key string, i int, episodes []media.Tr
 		row.Background(k.hover)
 	}
 	play := func() {
+		list, at := episodes, i
+		if j := slices.IndexFunc(o.all, func(x media.Track) bool { return x.ID == t.ID }); j >= 0 {
+			list, at = o.all, j
+		}
 		if current {
 			s.p.Toggle()
 		} else {
-			s.p.PlayTracks(episodeQueue(episodes, i, s.episodePlayed), 0)
+			s.p.PlayTracks(episodeQueue(list, at, s.episodePlayed), 0)
 		}
 	}
 	if row.DoubleClicked() {
 		play()
 	}
-	menu := func(m *ui.Menu) { s.trackMenu(m, t) }
+	menu := func(m *ui.Menu) {
+		s.trackMenu(m, t)
+		if o.remove && m.Item(locales.PodcastsRemoveFromKeepListening()).Chosen() {
+			s.unlisten(t)
+		}
+	}
 	row.ContextMenu(menu)
 	s.queueKeys(row, t)
 	hovered := hovers(c, row)
@@ -405,6 +434,15 @@ func (s *shell) episodeRow(c *ui.Context, key string, i int, episodes []media.Tr
 			s.rowQueueButton(c, key+"-queue-"+count(i), t, 64, s.episodeRowHeight())
 		} else {
 			ui.Text(c, duration).FontSize(k.smallSize()).TextColor(sub).FontFeatures("tnum").Width(64).TextAlign(ui.End).Shrink(0)
+		}
+		if o.remove {
+			remove := s.iconButton(c, key+"-remove-"+count(i), "close", locales.PodcastsRemoveTitle(t.Title), false, 16)
+			if remove.Clicked() {
+				s.unlisten(t)
+			}
+			if !hovered && !remove.FocusVisible() && !onPhone {
+				remove.Opacity(0)
+			}
 		}
 		more := s.iconButton(c, key+"-more-"+count(i), "more", locales.PodcastsMoreFor(t.Title), false, 18).Menu(menu)
 		if !hovered && !more.FocusVisible() {
@@ -478,16 +516,19 @@ func (s *shell) episodeItems(m *ui.Menu, t media.Track) {
 	if m.Item(label).Chosen() {
 		s.svc.Collection.SetPlayed(t, !played)
 	}
+	s.laterItem(m, t)
 }
 
 // podcastTile is a podcast's tile: it opens its page, and its play circle
-// plays its newest episode, or the one the user left partway.
+// plays its newest episode, or the one the user left partway. Its cover
+// shows how many new episodes of it the user hasn't played (#647).
 func (s *shell) podcastTile(c *ui.Context, key string, p media.Podcast) {
 	sub := names(p.Authors)
 	if sub == "" {
 		sub = locales.PodcastsPodcast()
 	}
-	open, play := s.artTile(c, key, p.Artwork, p.Title, sub, p.Source, false, false, true, func(m *ui.Menu) {
+	x := tileExtras{badge: s.newCountOf(p.ID)}
+	open, play := s.artTileOf(c, key, p.Artwork, p.Title, sub, p.Source, false, false, true, "play", locales.TilesPlay(p.Title), func(m *ui.Menu) {
 		if m.Item(locales.PodcastsOpen()).Chosen() {
 			s.navigate(podcastPath(p.ID))
 		}
@@ -495,7 +536,7 @@ func (s *shell) podcastTile(c *ui.Context, key string, p media.Podcast) {
 			s.playPodcast(p.ID)
 		}
 		s.copyLinkItem(m, p.URL)
-	})
+	}, x)
 	switch {
 	case play:
 		s.playPodcast(p.ID)
@@ -594,28 +635,39 @@ func (s *shell) podcastCount(q string) int {
 // they signed in to.
 func (s *shell) podcastLibrary(c *ui.Context) {
 	k := &s.lk
+	accounts := s.accounts()
+	s.newEpisodesSection(c)
 	if listening := s.listening(); len(listening) > 0 {
 		s.sectionTitle(c, locales.PodcastsKeepListening())
 		ui.Column(c).Margin(0, 0, 48).Children(func() {
-			s.episodeList(c, "keep-listening", listening, episodeListOptions{show: true})
+			s.episodeList(c, "keep-listening", listening, episodeListOptions{show: true, remove: true})
 		})
+	}
+	if accounts.YouTube.SignedIn {
+		s.episodesForLater(c)
 	}
 	following := s.svc.Collection.Podcasts()
 	if len(following) == 0 {
 		ui.Text(c, k.words(locales.PodcastsNothingFollowed())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
 		ui.Text(c, locales.PodcastsFollowHint()).
 			FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).MaxWidth(640).Margin(0, 0, 48)
+		if accounts.YouTube.SignedIn {
+			ui.Column(c).Margin(0, 0, 48).Children(func() { s.tileWrap(c, func() { s.youtubeNewEpisodesCard(c) }) })
+		}
 	} else {
 		s.sectionTitle(c, locales.PodcastsFollowingTitle())
 		ui.Column(c).Margin(0, 0, 48).Children(func() {
 			s.tileWrap(c, func() {
+				// YouTube Music's own New episodes leads, as there.
+				if accounts.YouTube.SignedIn {
+					s.youtubeNewEpisodesCard(c)
+				}
 				for i, p := range following {
 					s.podcastTile(c, "following-"+count(i), p)
 				}
 			})
 		})
 	}
-	accounts := s.accounts()
 	if accounts.Spotify.SignedIn {
 		s.savedPodcasts(c, "spotify", locales.PodcastsSavedOn(sourceName(media.SourceSpotify)), s.savedOn(media.SourceSpotify))
 	}
@@ -659,6 +711,16 @@ func (s *shell) savedPodcasts(c *ui.Context, key, title string, saved *loaded[[]
 	if saved.growing() {
 		s.moreComing(c, key+"-podcasts")
 	}
+}
+
+// unlisten takes an episode out of Keep listening, keeping where it was
+// left, with a toast whose undo brings it back (#647): it comes back as it
+// plays again too.
+func (s *shell) unlisten(t media.Track) {
+	s.svc.Collection.SetListeningHidden(t.ID, true)
+	s.actionToasts = append(s.actionToasts, actionToast{locales.PodcastsRemovedFromKeepListening(t.Title), locales.PlayerUndo(), func() {
+		s.svc.Collection.SetListeningHidden(t.ID, false)
+	}})
 }
 
 // listening returns the episodes in progress, the latest first, read again

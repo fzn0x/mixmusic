@@ -25,6 +25,10 @@ type Episode struct {
 	// Played is set once the user heard the episode to its end, as its
 	// service tells.
 	Played bool `json:"played,omitempty"`
+	// Description is what a show's list tells of the episode, which the
+	// search of its page reads (#647). Only the lists read hold it: the
+	// places, the queue and the files leave it out.
+	Description string `json:"-"`
 }
 
 // IsEpisode reports whether the track is a podcast's episode.

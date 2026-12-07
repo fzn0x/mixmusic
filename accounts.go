@@ -305,6 +305,9 @@ func (s *shell) signOutOfSpotify() {
 
 func (s *shell) youtubeAccount(c *ui.Context, yt app.YouTubeAccount) {
 	s.group(c, "YouTube Music", func() {
+		// The country of its content ends the group, signed in or out,
+		// whichever way the rows of the sign-in end.
+		defer s.youtubeCountryRow(c)
 		if !yt.SignedIn {
 			// One sign-in at a time, of the three ways.
 			busy := strings.HasPrefix(s.signingIn, "youtube")

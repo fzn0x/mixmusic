@@ -365,6 +365,11 @@ type shell struct {
 	spotifyMethod                  int  // 0 = Web session (sp_dc), 1 = Client ID (Developer API)
 	spotifyMethodPicked            bool // set once the user explicitly toggles the method switcher
 	youtubePick                    bool
+	// country is the country of YouTube Music's content the pages asked it
+	// for; countries the Country list, as last made
+	// (settings_youtubecountry.go).
+	country   string
+	countries countryList
 	// wells are the colour wells' colours, by key; tools are how the user
 	// sorted and searched the lists of tracks, by key.
 	wells map[string]*colorWell
@@ -633,6 +638,7 @@ func (s *shell) refresh() {
 		s.themeCommands = append(s.themeCommands, command{"theme." + id, locales.CmdThemeTitle(t.Name), "", "themes", func() { s.chooseTheme(id) }})
 	}
 	s.refetch("accounts")
+	s.followCountry()
 	if s.offer == nil {
 		s.offer = s.svc.System.UpdateOffer()
 	}

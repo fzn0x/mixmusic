@@ -220,12 +220,12 @@ func (a *App) toolSearch(ctx context.Context, args json.RawMessage) (mcp.Result,
 	if err != nil {
 		return mcp.Result{}, fmt.Errorf("the search failed: %w", err)
 	}
-	hide := a.settings.Get().HideExplicit
+	hide := a.hidden()
 	songs := func(ts []media.Track) []media.Track {
-		return slices.DeleteFunc(slices.Clone(ts), func(t media.Track) bool { return hide && t.ExplicitSong() })
+		return slices.DeleteFunc(slices.Clone(ts), hide.Track)
 	}
 	albums := func(as []media.Album) []media.Album {
-		return slices.DeleteFunc(slices.Clone(as), func(al media.Album) bool { return hide && al.ExplicitAlbum() })
+		return slices.DeleteFunc(slices.Clone(as), hide.Album)
 	}
 	yt, sp := res.YouTube, res.Spotify
 	out := assistantSearch{Results: []assistantResult{}, Problems: res.Errors}
@@ -251,7 +251,7 @@ func (a *App) toolSearch(ctx context.Context, args json.RawMessage) (mcp.Result,
 		}
 	}
 	if wants(kindPlaylist) {
-		for _, pl := range interleave(limit, yt.Playlists, sp.Playlists) {
+		for _, pl := range interleave(limit, hide.Playlists(yt.Playlists), hide.Playlists(sp.Playlists)) {
 			out.Results = append(out.Results, a.playlistResult(pl))
 		}
 	}

@@ -158,12 +158,12 @@ func (a *App) playArtistSongs(ctx context.Context, p *player.Player, artist medi
 // songsKept returns what keeps, of each part of a list of songs in turn,
 // those to play: each song once, by its ID, and none the settings hide.
 func (a *App) songsKept() func([]media.Track) []media.Track {
-	hide := a.settings.Get().HideExplicit
+	hide := a.hidden()
 	seen := map[string]bool{}
 	return func(tracks []media.Track) []media.Track {
 		out := make([]media.Track, 0, len(tracks))
 		for _, t := range tracks {
-			if seen[t.ID] || hide && t.ExplicitSong() {
+			if seen[t.ID] || hide.Track(t) {
 				continue
 			}
 			seen[t.ID] = true

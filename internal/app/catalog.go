@@ -290,13 +290,12 @@ func (c *Catalog) Radio(ctx context.Context, track media.Track) ([]media.Track, 
 }
 
 // keptOfRadio is tracks, a radio's, without what the settings leave out
-// of radios: while they hide explicit content, its explicit songs and
-// videos (#427), and while they skip the songs the user disliked, those.
+// of radios: what they hide (Hidden), as explicit songs and videos (#427)
+// and music videos (#650), and while they skip the songs the user
+// disliked, those. Autoplay's radios, and plugins', are made of these.
 func (c *Catalog) keptOfRadio(tracks []media.Track) []media.Track {
 	set := c.a.settings.Get()
-	if set.HideExplicit {
-		tracks = media.WithoutExplicit(tracks)
-	}
+	tracks = c.a.hidden().Tracks(tracks)
 	if set.SkipDisliked {
 		tracks = withoutDisliked(tracks, c.a.library.Disliked())
 	}

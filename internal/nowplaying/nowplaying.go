@@ -47,6 +47,10 @@ type Info struct {
 	// Rate is the speed the track plays at, from MinRate to MaxRate, at
 	// which the position moves on: 1 is its own, as is 0.
 	Rate float64
+	// SkipBack and SkipForward are how far the controls skip back and
+	// ahead, as macOS's Now Playing offers them while an episode plays
+	// (#647): none while they are 0.
+	SkipBack, SkipForward time.Duration
 }
 
 // CoverFiles is set where the system's controls take a cover's file, not
@@ -103,9 +107,11 @@ type change struct {
 	volume bool
 	// rate is set when the track plays at another speed.
 	rate bool
+	// skip is set when the controls skip by other times.
+	skip bool
 }
 
-func (c change) any() bool { return c.track || c.playing || c.seeked || c.volume || c.rate }
+func (c change) any() bool { return c.track || c.playing || c.seeked || c.volume || c.rate || c.skip }
 
 // diff returns what changed from prev, what the system's controls go on
 // from, to next.
@@ -124,6 +130,7 @@ func diff(prev, next *Info) change {
 	}
 	c.volume = prev.Volume != next.Volume
 	c.rate = prev.rate() != next.rate()
+	c.skip = prev.SkipBack != next.SkipBack || prev.SkipForward != next.SkipForward
 	return c
 }
 
@@ -164,6 +171,9 @@ const (
 	Previous
 	// Seek moves to the Request's Position.
 	Seek
+	// Skip moves by the Request's By, back for a negative one: macOS's Now
+	// Playing asks it, by the times of Info's SkipBack and SkipForward.
+	Skip
 	// SetVolume sets the Request's Volume. MPRIS asks it.
 	SetVolume
 	// Raise shows the player's window. MPRIS asks it.
@@ -179,6 +189,8 @@ type Request struct {
 	Position time.Duration
 	Volume   float64
 	Rate     float64
+	// By is how far Skip moves.
+	By time.Duration
 }
 
 // requests is how many requests wait for the handler before more are

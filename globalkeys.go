@@ -40,6 +40,11 @@ func globalCommandTitle(gc app.GlobalCommand) string {
 		return locales.CmdPlayerNext()
 	case "player.previous":
 		return locales.CmdPlayerPrevious()
+	case "player.forward":
+		// By the seconds of what plays (skip.go).
+		return locales.SpeedSkipForward()
+	case "player.back":
+		return locales.SpeedSkipBack()
 	case "player.volumeUp":
 		return locales.CmdPlayerVolumeUp()
 	case "player.volumeDown":

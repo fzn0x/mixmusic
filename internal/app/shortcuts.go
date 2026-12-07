@@ -36,6 +36,8 @@ var GlobalCommands = []GlobalCommand{
 	{"player.toggle", "Play or pause"},
 	{"player.next", "Next track"},
 	{"player.previous", "Previous track"},
+	{"player.forward", "Skip forward"},
+	{"player.back", "Skip back"},
 	{"player.volumeUp", "Volume up"},
 	{"player.volumeDown", "Volume down"},
 	{"player.mute", "Mute"},
@@ -268,6 +270,10 @@ func (a *App) globalCommand(id string) {
 		a.command(PlayerCommand{Command: CommandNext})
 	case "player.previous":
 		a.command(PlayerCommand{Command: CommandPrevious})
+	case "player.forward":
+		a.skip(true)
+	case "player.back":
+		a.skip(false)
 	case "player.volumeUp":
 		a.command(PlayerCommand{Command: CommandVolumeBy, Value: globalVolumeStep})
 	case "player.volumeDown":

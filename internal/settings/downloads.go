@@ -13,22 +13,35 @@ type Downloads struct {
 	// DownloadOnMetered lets downloads go on over a metered connection, as
 	// a phone's hotspot: they wait without it.
 	DownloadOnMetered bool `json:"downloadOnMetered"`
+	// DownloadQuality is the quality the downloads are asked in: as
+	// playback streams, at first, or always the best, or data saver's
+	// (#550). Each download keeps the quality it was asked in.
+	DownloadQuality DownloadQuality `json:"downloadQuality"`
 	// DownloadAdded downloads the tracks added to a playlist, an album, a
 	// mix or the liked songs downloaded, as its page shows them: off, the
 	// page offers them.
 	DownloadAdded bool `json:"downloadAdded"`
+	// ExportLayout is how an export lays its copies out in the folder
+	// chosen: in that folder alone, at first, or in folders by artist, by
+	// artist and album, or by playlist (#550).
+	ExportLayout ExportLayout `json:"exportLayout"`
 }
 
 // defaultDownloads is when a new install downloads.
 func defaultDownloads() Downloads {
 	var d Downloads
 	d.DownloadAdded = true
+	d.DownloadQuality = DownloadFollow
+	d.ExportLayout = ExportOneFolder
 	return d
 }
 
 // clean is d with its folder cleaned, or the default one in place of a
-// relative one, which would follow the working directory.
+// relative one, which would follow the working directory, and the
+// defaults in place of a quality or a layout it doesn't know.
 func (d Downloads) clean() Downloads {
+	d.DownloadQuality = d.DownloadQuality.clean()
+	d.ExportLayout = d.ExportLayout.clean()
 	if d.DownloadsFolder = strings.TrimSpace(d.DownloadsFolder); d.DownloadsFolder != "" {
 		if filepath.IsAbs(d.DownloadsFolder) {
 			d.DownloadsFolder = filepath.Clean(d.DownloadsFolder)

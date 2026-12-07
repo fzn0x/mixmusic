@@ -1638,6 +1638,39 @@
   "@backupUndone": {
     "description": "The notice as MixMusic starts after the last restore was undone."
   },
+  "cacheFetchAheadAbout": "How many tracks coming up are fetched before their turn. The next one is readied to play at once; those after it are kept whole in the offline cache, with their lyrics, one at a time. With the cache off, the next one alone.",
+  "@cacheFetchAheadAbout": {
+    "description": "Under Fetch ahead, in Settings › Playback › Offline cache."
+  },
+  "cacheFetchAheadCount": "{count, plural, =1 {next track} one {# track} other {# tracks}}",
+  "@cacheFetchAheadCount": {
+    "description": "A choice of the menu of Fetch ahead, in Settings › Playback › Offline cache: how many tracks are fetched ahead, from 1, the next one alone, to 10.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cacheFetchAheadTitle": "Fetch ahead",
+  "@cacheFetchAheadTitle": {
+    "description": "Title of the row of Settings › Playback › Offline cache that chooses how many of the tracks coming up are fetched before they play, and the label of its menu."
+  },
+  "cacheFetchMetered": "Fetch ahead on metered connections",
+  "@cacheFetchMetered": {
+    "description": "Title of the switch of Settings › Playback › Offline cache that lets tracks be fetched ahead over a metered connection, as downloadSettingsMetered does downloads."
+  },
+  "cacheFetchMeteredAbout": "Off: nothing is fetched ahead on a metered connection, such as a phone's hotspot, and each track loads at its turn.",
+  "@cacheFetchMeteredAbout": {
+    "description": "Under Fetch ahead on metered connections, in Settings › Playback › Offline cache."
+  },
+  "cacheFetchMobileData": "Fetch ahead on mobile data",
+  "@cacheFetchMobileData": {
+    "description": "On a phone or a tablet, the switch of Settings › Playback › Offline cache that lets tracks be fetched ahead over mobile data, as cacheFetchMetered on a computer."
+  },
+  "cacheFetchMobileDataAbout": "Off: nothing is fetched ahead over mobile data, nor a metered Wi-Fi, and each track loads at its turn.",
+  "@cacheFetchMobileDataAbout": {
+    "description": "On a phone or a tablet, under the switch that lets tracks be fetched ahead over mobile data."
+  },
   "cacheFolderDialog": "Choose where MixMusic keeps the offline cache",
   "@cacheFolderDialog": {
     "description": "The title of the dialog that chooses the offline cache's folder, from Settings › Playback › Offline cache."
@@ -1836,6 +1869,10 @@
         "type": "String"
       }
     }
+  },
+  "cacheSettingsShowLabel": "Show the tracks the offline cache keeps",
+  "@cacheSettingsShowLabel": {
+    "description": "What screen readers say of the show button of Tracks kept, in Settings › Playback › Offline cache, which opens the list of them in Library › Downloads."
   },
   "cacheSettingsSize": "Size",
   "cacheSettingsSizeCustom": "Custom",
@@ -3399,11 +3436,28 @@
   "dislikeSkipDesc": "Songs you dislike don't play when the queue moves on, and radios leave them out.",
   "downloadAddedAbout": "When a playlist, an album, a mix or the liked songs you downloaded gain songs, they download too as you open its page. Over a hundred at once, or a gigabyte, wait for you to ask. Off: its page offers them.",
   "downloadAddedRowTitle": "Download songs added later",
+  "downloadQualityAbout": "The quality new downloads are fetched in. Each keeps the quality it was added with. Best takes YouTube Music Premium's audio while Play audio as your account is on.",
+  "@downloadQualityAbout": {
+    "description": "Under Download quality, in Settings › Playback › Downloads. Best and Play audio as your account are the names of a choice beside it and of a setting of Settings › Playback."
+  },
+  "downloadQualityAboutPhone": "The quality new downloads are fetched in. Each keeps the quality it was added with.",
+  "@downloadQualityAboutPhone": {
+    "description": "On a phone or a tablet, under Download quality, in Settings › Playback › Downloads: downloadQualityAbout without its sentence on Play audio as your account, which phones don't offer."
+  },
+  "downloadQualityFollow": "follow playback",
+  "@downloadQualityFollow": {
+    "description": "The first choice of Download quality, beside best and data saver (playbackQualityBest, playbackQualitySaver): downloads take the quality playback streams in, Settings › Playback › Sound › Quality. Lowercase, as those are."
+  },
+  "downloadQualityTitle": "Download quality",
+  "@downloadQualityTitle": {
+    "description": "Title of the row of Settings › Playback › Downloads that chooses the quality new downloads are fetched in, and the label of its choice."
+  },
   "downloadSettingsChange": "change",
   "downloadSettingsChangeLabel": "Change the folder of the downloads",
   "downloadSettingsFolder": "Folder",
-  "downloadSettingsLine": "{count, plural, one {# track} other {# tracks}} in {size}. They take the quality above, play without the network, and stay until you remove them.",
+  "downloadSettingsLine": "{count, plural, one {# track} other {# tracks}} in {size}. They play without the network, and stay until you remove them.",
   "@downloadSettingsLine": {
+    "description": "Under Downloads, in Settings › Playback › Downloads: how many tracks the downloads hold, and their size, as 1.2 GB.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -3514,6 +3568,23 @@
         "type": "int"
       }
     }
+  },
+  "downloadsCachedLine": "Tracks you played lately, and those fetched ahead, which play without the network too, until the cache makes room for others.",
+  "@downloadsCachedLine": {
+    "description": "Under In the offline cache, in Library › Downloads: what the list holds."
+  },
+  "downloadsCachedNoMatch": "No track of the offline cache matches “{query}”.",
+  "@downloadsCachedNoMatch": {
+    "description": "In place of the list In the offline cache, in Library › Downloads, when what the user searches matches none of its tracks.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsCachedTitle": "In the offline cache",
+  "@downloadsCachedTitle": {
+    "description": "Title of the list of the tracks the offline cache keeps, in Library › Downloads, below the downloads."
   },
   "downloadsCancelAll": "cancel all",
   "@downloadsCancelAll": {
@@ -5335,14 +5406,90 @@
   "@exportFolderDialog": {
     "description": "The title of the dialog that chooses the folder tracks are exported to."
   },
+  "exportLayoutAbout": "Where Export… puts each copy in the folder you choose. By artist and album names each copy by its number on its album, as Jellyfin reads it. By playlist makes a folder of the playlist's or the mix's name, when you export from its page.",
+  "@exportLayoutAbout": {
+    "description": "Under Export layout, in Settings › Playback › Downloads. Export… is the item of a track's menu that exports it; By artist and album and By playlist are choices of the row's menu (exportLayoutAlbum, exportLayoutPlaylist)."
+  },
+  "exportLayoutAlbum": "By artist and album",
+  "@exportLayoutAlbum": {
+    "description": "A choice of Export layout: each copy in a folder of its album, in a folder of the album's artist, named by its number on the album, as \"03 - Title\"."
+  },
+  "exportLayoutArtist": "By artist",
+  "@exportLayoutArtist": {
+    "description": "A choice of Export layout: each copy in a folder of its first artist's name."
+  },
+  "exportLayoutOne": "One folder",
+  "@exportLayoutOne": {
+    "description": "A choice of Export layout: every copy in the folder chosen, as before."
+  },
+  "exportLayoutPlaylist": "By playlist",
+  "@exportLayoutPlaylist": {
+    "description": "A choice of Export layout: the copies of an export started on a playlist's or a mix's page in a folder of its name."
+  },
+  "exportLayoutTitle": "Export layout",
+  "@exportLayoutTitle": {
+    "description": "Title of the row of Settings › Playback › Downloads that chooses how Export… lays its copies out in the folder chosen, and the label of its menu."
+  },
   "exportMenu": "Export…",
   "exportNotOnComputer": "this track isn't downloaded, nor on this computer",
   "@exportNotOnComputer": {
     "description": "Why a track didn't export, in the {error} of exportFailed."
   },
   "exportOnlyDownloaded": "Only tracks downloaded or on this computer export",
+  "exportProgress": "Exporting {done} of {total}",
+  "@exportProgress": {
+    "description": "The toast of an export under way, as each track is done: {done} tracks of {total} were exported, found there already, or failed. Its button is exportStop.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "exportSelected": "Export the selected tracks",
   "exportShow": "show",
+  "exportStop": "stop",
+  "@exportStop": {
+    "description": "The button of the toast of an export under way: it ends the export before its next track. Lowercase, as the toasts' buttons are."
+  },
+  "exportStoppedSummary": "Export to {dir} stopped: {exported} exported, {there} already there, {failed} failed",
+  "@exportStoppedSummary": {
+    "description": "The toast as an export ends that the user stopped with exportStop: how many tracks it wrote, how many were there already, and how many failed, before it stopped. {dir} is the folder chosen.",
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      },
+      "exported": {
+        "type": "int"
+      },
+      "there": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSummary": "Export to {dir} done: {exported} exported, {there} already there, {failed} failed",
+  "@exportSummary": {
+    "description": "The toast as an export ends, when some of its tracks were in the folder already, from an export before: how many tracks it wrote, how many were there already, and how many failed. {dir} is the folder chosen.",
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      },
+      "exported": {
+        "type": "int"
+      },
+      "there": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
   "exportTracks": "{count, plural, one {# track} other {# tracks}}",
   "@exportTracks": {
     "placeholders": {

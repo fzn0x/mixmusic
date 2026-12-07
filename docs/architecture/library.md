@@ -180,3 +180,30 @@
   the proxy serves 5.1 surround audio from the cache or YouTube, and
   without the network it fails, for the player to play the download's
   stereo audio instead.
+- **A download's quality and lyrics** (#550). Each entry keeps the
+  quality it was added in, `Settings.DownloadsIn` of Download quality,
+  and the worker fetches in it whatever playback streams in now: it
+  hands `Proxy.Download` a context of it (`stream.InQuality`), whose
+  stream the resolver finds apart from playback's (`resolveIn`). As a
+  download is done, `Options.Done` tells the app (`downloadDone` in
+  `internal/app/lyricskept.go`), which keeps the song's lyrics beside its
+  audio, `audio/<video id>.lyrics.json` (`Snapshot.LyricsFile`), so that
+  they move and go with it: the lyrics as they came, or a word that its
+  sources had none. `Catalog.Lyrics` reads them, or those the offline
+  cache's record keeps, before the network (`keptOrOnline`), and keeps
+  the lyrics that load online of a track downloaded or cached
+  (`keepLoaded`). The lookups to keep go one at a time, 3 seconds apart
+  (`keepLyricsOf`): as a download is done, for the songs downloaded
+  before 30 seconds after the start, once, and for each track fetched
+  ahead; offline, or as a lookup fails, nothing is kept.
+- **The offline cache's tracks** (#550, `internal/app/offlinetracks.go`).
+  The cache keeps audio alone, by video ID, or a music server's track by
+  its key (`stream.TrackKey`); the app records the track that plays from
+  it as `Prepare` readies it, and each track fetched ahead, in
+  `offline-tracks/<name>.json` in the cache folder, by the name the cache
+  keeps its audio by, with its lyrics once they loaded. `Downloads.Cached` lists those whose audio
+  the cache holds and the downloads don't, the last played first, as
+  their audio's modification time tells, which the cache sets as it
+  serves it again; a record whose audio never came, or went, goes once
+  an hour passed. Library › Downloads reads the list beside the main
+  thread, again every few seconds while it shows (`downloadscached.go`).

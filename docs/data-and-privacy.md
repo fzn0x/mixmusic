@@ -135,6 +135,10 @@ AppImage or archive copy's.
 
 - `audio/`: the offline cache, the tracks you played, as much as
   Settings › Playback › Offline cache allows (1 GB by default).
+- `offline-tracks/`: what the offline cache records of each track it
+  holds, by the name it keeps its audio by: its title, artists, album, cover and length, and
+  its lyrics once they loaded, for the list of them in Library ›
+  Downloads. A record goes with its track.
 - `artwork/`: the covers you saw, up to 256 MB.
 - `moving-covers/`: the clips of albums' moving covers that played, once
   a source of them is chosen, and of songs, from the plugins that give
@@ -252,6 +256,7 @@ Where the credential store can't keep a secret:
 | Lyrics, the same way | YouTube (`www.youtube.com`), signed out | the video ID of the track that plays, or of its recording there, for its description and top comments |
 | [Search by title and artist…](lyrics.md#pick-another-source), when you search | every source on, at once | the title and artist you give, with the album and length of the track that plays (YouTube video & comments searches YouTube signed out by the title and first artist and reads the descriptions and top comments of up to 3 matching videos); Spotify, YouTube Music and YouTube captions get the track's own Spotify ID or video ID, as above; a plugin's source gets the track that plays too |
 | Lyrics of a track on this computer | the sources on, but YouTube captions and YouTube video & comments | its title, artists, album and length, as its tags tell, unless they name no artist or [its file holds synced lyrics](lyrics.md#songs-on-this-computer); never its file, nor the lyrics it holds. A plugin's source gets the track as plugins see it, as above |
+| Lyrics of your downloads, and of the tracks fetched ahead | the sources on, as for a track that plays | what a track that plays sends, as each download is done, once for each song downloaded before, and as each track is fetched ahead: one at a time, at least 3 seconds apart |
 | Translate, or romanized Arabic, while it's on beside the lyrics | Unison, which has Google translate them | the lyrics of the track that plays, with its video ID |
 | Romaji, the first time you turn it on | GitHub | a download of the dictionary of kanji readings; the lyrics stay on your computer |
 | [Automix](audio-engine.md#automix), while it's on | the sources of lyrics above, the same way | the same details of the song that plays next, to tell when it sings, beside the one playing. Its audio is measured on your computer, from what is downloaded to play it: nothing is sent, nor fetched for it |

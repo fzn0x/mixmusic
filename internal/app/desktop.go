@@ -90,6 +90,7 @@ func (a *App) Start() {
 	a.watchRemote()
 	a.watchRooms()
 	a.downloads.Start()
+	a.fillDownloadsLyrics()
 	a.startLocalFiles()
 	a.resumeImport()
 	a.keepMixesInStep()

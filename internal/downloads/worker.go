@@ -2,6 +2,7 @@ package downloads
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -276,7 +277,10 @@ func (m *Manager) download(j *job, dir, video string) error {
 		m.mu.Unlock()
 		return 0, nil
 	}
-	s, err := m.opts.Fetcher.Download(j.ctx, video, resume, f, func(done, size int64) {
+	// It's fetched in the quality it was asked in, whatever playback
+	// streams in now.
+	ctx := stream.InQuality(j.ctx, stream.Quality(cmp.Or(j.quality, "best")))
+	s, err := m.opts.Fetcher.Download(ctx, video, resume, f, func(done, size int64) {
 		j.done.Store(done)
 		j.size.Store(size)
 		m.tellSoon()
@@ -366,6 +370,9 @@ func (m *Manager) finish(j *job, err error) {
 		m.failing = 0
 		m.batchDone++
 		m.keepArtSoon(j.id)
+		if m.opts.Done != nil && j.video != "" {
+			go m.opts.Done(e.Track, j.video)
+		}
 	case errors.Is(cause, errHeld), errors.Is(cause, errRemoved), m.ctx.Err() != nil:
 		// It waits, and goes on from its part.
 	case errors.Is(err, errBusy):

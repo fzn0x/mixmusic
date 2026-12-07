@@ -70,6 +70,10 @@ type Options struct {
 	// hide doesn't download, nor a Spotify track whose recording they hide
 	// (#583).
 	Hides func(t media.Track) bool
+	// Done, when set, is told of each track whose download is done, as it
+	// was asked for, and the video whose audio plays it, beside the
+	// workers: the app keeps its lyrics then (lyrics.go).
+	Done func(t media.Track, video string)
 }
 
 // These are the times the manager keeps; tests shorten them.
@@ -718,6 +722,7 @@ func (m *Manager) dropVideo(video string) {
 	if f, ok := m.idx.Files[video]; ok {
 		delete(m.idx.Files, video)
 		m.remove(f.Path)
+		m.remove(lyricsOf(f.Path))
 	}
 	delete(m.idx.Parts, video)
 	os.Remove(m.partPath(video))

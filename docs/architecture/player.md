@@ -107,6 +107,22 @@
   song of the same album, right after the current one in the queue's own
   order, plays without one; a Spotify track only when both recordings
   are songs, as the next one's preparation tells (`preparedNext`).
+- **Fetching ahead** (`fetchahead.go`, #550): an app that tells how
+  many entries are fetched ahead (`Ahead`) has the next one readied on
+  the engine's other deck as before, none on a metered connection the
+  settings don't fetch ahead on, and, after each task, is told of the
+  tracks after it to fetch whole into the offline cache (`FetchAhead`,
+  `tellAhead`): up to as many as it asks, in the order the queue plays,
+  past those it passes over, episodes, tracks a Spotify device plays and
+  those known to be labeled as made with AI. They're told once the
+  current track played `prefetchAfter`; before, those told stay while
+  the queue still holds them ahead, so that a fetch under way goes on as
+  the next track becomes current, and the others go, which stops their
+  fetches. The app fetches them one at a time (`internal/app/fetchahead.go`):
+  through `Proxy.Download` into `Cache.Begin`'s capture, which it commits
+  once the audio came whole, skipping those that play offline already,
+  live streams, and those the settings pass over or hide; one that fails
+  isn't tried again while it's wanted, and loads at its turn.
 - **The next track on the next sample** (`follow.go`, #600): the next
   entry's audio the player preloads (`holdAhead`) is armed to follow the
   current track on the engine's other deck, at its kind's speed, and at

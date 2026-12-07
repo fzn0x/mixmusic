@@ -5504,6 +5504,124 @@ func (msgs Messages) BackupUndone() string {
 	return Catalog.Format(msgs.locale, "backupUndone", nil)
 }
 
+// CacheFetchAheadAbout says "How many tracks coming up are fetched before their turn. The next one is readied to play at once; those after it are …"
+// in the language the app shows.
+//
+// Under Fetch ahead, in Settings › Playback › Offline cache.
+func CacheFetchAheadAbout() string { return In(i18n.Locale()).CacheFetchAheadAbout() }
+
+// CacheFetchAheadAbout says "How many tracks coming up are fetched before their turn. The next one is readied to play at once; those after it are …"
+// in the language of msgs.
+//
+// Under Fetch ahead, in Settings › Playback › Offline cache.
+func (msgs Messages) CacheFetchAheadAbout() string {
+	return Catalog.Format(msgs.locale, "cacheFetchAheadAbout", nil)
+}
+
+// CacheFetchAheadCount says "{count, plural, =1 {next track} one {# track} other {# tracks}}"
+// in the language the app shows.
+//
+// A choice of the menu of Fetch ahead, in Settings › Playback › Offline
+// cache: how many tracks are fetched ahead, from 1, the next one alone, to
+// 10.
+func CacheFetchAheadCount(count int) string { return In(i18n.Locale()).CacheFetchAheadCount(count) }
+
+// CacheFetchAheadCount says "{count, plural, =1 {next track} one {# track} other {# tracks}}"
+// in the language of msgs.
+//
+// A choice of the menu of Fetch ahead, in Settings › Playback › Offline
+// cache: how many tracks are fetched ahead, from 1, the next one alone, to
+// 10.
+func (msgs Messages) CacheFetchAheadCount(count int) string {
+	return Catalog.Format(msgs.locale, "cacheFetchAheadCount", map[string]any{"count": count})
+}
+
+// CacheFetchAheadTitle says "Fetch ahead"
+// in the language the app shows.
+//
+// Title of the row of Settings › Playback › Offline cache that chooses
+// how many of the tracks coming up are fetched before they play, and the
+// label of its menu.
+func CacheFetchAheadTitle() string { return In(i18n.Locale()).CacheFetchAheadTitle() }
+
+// CacheFetchAheadTitle says "Fetch ahead"
+// in the language of msgs.
+//
+// Title of the row of Settings › Playback › Offline cache that chooses
+// how many of the tracks coming up are fetched before they play, and the
+// label of its menu.
+func (msgs Messages) CacheFetchAheadTitle() string {
+	return Catalog.Format(msgs.locale, "cacheFetchAheadTitle", nil)
+}
+
+// CacheFetchMetered says "Fetch ahead on metered connections"
+// in the language the app shows.
+//
+// Title of the switch of Settings › Playback › Offline cache that lets
+// tracks be fetched ahead over a metered connection, as
+// downloadSettingsMetered does downloads.
+func CacheFetchMetered() string { return In(i18n.Locale()).CacheFetchMetered() }
+
+// CacheFetchMetered says "Fetch ahead on metered connections"
+// in the language of msgs.
+//
+// Title of the switch of Settings › Playback › Offline cache that lets
+// tracks be fetched ahead over a metered connection, as
+// downloadSettingsMetered does downloads.
+func (msgs Messages) CacheFetchMetered() string {
+	return Catalog.Format(msgs.locale, "cacheFetchMetered", nil)
+}
+
+// CacheFetchMeteredAbout says "Off: nothing is fetched ahead on a metered connection, such as a phone's hotspot, and each track loads at its turn."
+// in the language the app shows.
+//
+// Under Fetch ahead on metered connections, in Settings › Playback ›
+// Offline cache.
+func CacheFetchMeteredAbout() string { return In(i18n.Locale()).CacheFetchMeteredAbout() }
+
+// CacheFetchMeteredAbout says "Off: nothing is fetched ahead on a metered connection, such as a phone's hotspot, and each track loads at its turn."
+// in the language of msgs.
+//
+// Under Fetch ahead on metered connections, in Settings › Playback ›
+// Offline cache.
+func (msgs Messages) CacheFetchMeteredAbout() string {
+	return Catalog.Format(msgs.locale, "cacheFetchMeteredAbout", nil)
+}
+
+// CacheFetchMobileData says "Fetch ahead on mobile data"
+// in the language the app shows.
+//
+// On a phone or a tablet, the switch of Settings › Playback › Offline
+// cache that lets tracks be fetched ahead over mobile data, as
+// cacheFetchMetered on a computer.
+func CacheFetchMobileData() string { return In(i18n.Locale()).CacheFetchMobileData() }
+
+// CacheFetchMobileData says "Fetch ahead on mobile data"
+// in the language of msgs.
+//
+// On a phone or a tablet, the switch of Settings › Playback › Offline
+// cache that lets tracks be fetched ahead over mobile data, as
+// cacheFetchMetered on a computer.
+func (msgs Messages) CacheFetchMobileData() string {
+	return Catalog.Format(msgs.locale, "cacheFetchMobileData", nil)
+}
+
+// CacheFetchMobileDataAbout says "Off: nothing is fetched ahead over mobile data, nor a metered Wi-Fi, and each track loads at its turn."
+// in the language the app shows.
+//
+// On a phone or a tablet, under the switch that lets tracks be fetched
+// ahead over mobile data.
+func CacheFetchMobileDataAbout() string { return In(i18n.Locale()).CacheFetchMobileDataAbout() }
+
+// CacheFetchMobileDataAbout says "Off: nothing is fetched ahead over mobile data, nor a metered Wi-Fi, and each track loads at its turn."
+// in the language of msgs.
+//
+// On a phone or a tablet, under the switch that lets tracks be fetched
+// ahead over mobile data.
+func (msgs Messages) CacheFetchMobileDataAbout() string {
+	return Catalog.Format(msgs.locale, "cacheFetchMobileDataAbout", nil)
+}
+
 // CacheFolderDialog says "Choose where MixMusic keeps the offline cache"
 // in the language the app shows.
 //
@@ -6088,6 +6206,24 @@ func CacheSettingsProblem(problem string) string {
 // downloads folder can't be reached.
 func (msgs Messages) CacheSettingsProblem(problem string) string {
 	return Catalog.Format(msgs.locale, "cacheSettingsProblem", map[string]any{"problem": problem})
+}
+
+// CacheSettingsShowLabel says "Show the tracks the offline cache keeps"
+// in the language the app shows.
+//
+// What screen readers say of the show button of Tracks kept, in Settings
+// › Playback › Offline cache, which opens the list of them in Library
+// › Downloads.
+func CacheSettingsShowLabel() string { return In(i18n.Locale()).CacheSettingsShowLabel() }
+
+// CacheSettingsShowLabel says "Show the tracks the offline cache keeps"
+// in the language of msgs.
+//
+// What screen readers say of the show button of Tracks kept, in Settings
+// › Playback › Offline cache, which opens the list of them in Library
+// › Downloads.
+func (msgs Messages) CacheSettingsShowLabel() string {
+	return Catalog.Format(msgs.locale, "cacheSettingsShowLabel", nil)
 }
 
 // CacheSettingsSize says "Size"
@@ -11070,6 +11206,78 @@ func (msgs Messages) DownloadAddedRowTitle() string {
 	return Catalog.Format(msgs.locale, "downloadAddedRowTitle", nil)
 }
 
+// DownloadQualityAbout says "The quality new downloads are fetched in. Each keeps the quality it was added with. Best takes YouTube Music Premium'…"
+// in the language the app shows.
+//
+// Under Download quality, in Settings › Playback › Downloads. Best and
+// Play audio as your account are the names of a choice beside it and of a
+// setting of Settings › Playback.
+func DownloadQualityAbout() string { return In(i18n.Locale()).DownloadQualityAbout() }
+
+// DownloadQualityAbout says "The quality new downloads are fetched in. Each keeps the quality it was added with. Best takes YouTube Music Premium'…"
+// in the language of msgs.
+//
+// Under Download quality, in Settings › Playback › Downloads. Best and
+// Play audio as your account are the names of a choice beside it and of a
+// setting of Settings › Playback.
+func (msgs Messages) DownloadQualityAbout() string {
+	return Catalog.Format(msgs.locale, "downloadQualityAbout", nil)
+}
+
+// DownloadQualityAboutPhone says "The quality new downloads are fetched in. Each keeps the quality it was added with."
+// in the language the app shows.
+//
+// On a phone or a tablet, under Download quality, in Settings › Playback
+// › Downloads: downloadQualityAbout without its sentence on Play audio as
+// your account, which phones don't offer.
+func DownloadQualityAboutPhone() string { return In(i18n.Locale()).DownloadQualityAboutPhone() }
+
+// DownloadQualityAboutPhone says "The quality new downloads are fetched in. Each keeps the quality it was added with."
+// in the language of msgs.
+//
+// On a phone or a tablet, under Download quality, in Settings › Playback
+// › Downloads: downloadQualityAbout without its sentence on Play audio as
+// your account, which phones don't offer.
+func (msgs Messages) DownloadQualityAboutPhone() string {
+	return Catalog.Format(msgs.locale, "downloadQualityAboutPhone", nil)
+}
+
+// DownloadQualityFollow says "follow playback"
+// in the language the app shows.
+//
+// The first choice of Download quality, beside best and data saver
+// (playbackQualityBest, playbackQualitySaver): downloads take the quality
+// playback streams in, Settings › Playback › Sound › Quality.
+// Lowercase, as those are.
+func DownloadQualityFollow() string { return In(i18n.Locale()).DownloadQualityFollow() }
+
+// DownloadQualityFollow says "follow playback"
+// in the language of msgs.
+//
+// The first choice of Download quality, beside best and data saver
+// (playbackQualityBest, playbackQualitySaver): downloads take the quality
+// playback streams in, Settings › Playback › Sound › Quality.
+// Lowercase, as those are.
+func (msgs Messages) DownloadQualityFollow() string {
+	return Catalog.Format(msgs.locale, "downloadQualityFollow", nil)
+}
+
+// DownloadQualityTitle says "Download quality"
+// in the language the app shows.
+//
+// Title of the row of Settings › Playback › Downloads that chooses the
+// quality new downloads are fetched in, and the label of its choice.
+func DownloadQualityTitle() string { return In(i18n.Locale()).DownloadQualityTitle() }
+
+// DownloadQualityTitle says "Download quality"
+// in the language of msgs.
+//
+// Title of the row of Settings › Playback › Downloads that chooses the
+// quality new downloads are fetched in, and the label of its choice.
+func (msgs Messages) DownloadQualityTitle() string {
+	return Catalog.Format(msgs.locale, "downloadQualityTitle", nil)
+}
+
 // DownloadSettingsChange says "change"
 // in the language the app shows.
 func DownloadSettingsChange() string { return In(i18n.Locale()).DownloadSettingsChange() }
@@ -11100,14 +11308,20 @@ func (msgs Messages) DownloadSettingsFolder() string {
 	return Catalog.Format(msgs.locale, "downloadSettingsFolder", nil)
 }
 
-// DownloadSettingsLine says "{count, plural, one {# track} other {# tracks}} in {size}. They take the quality above, play without the network, and…"
+// DownloadSettingsLine says "{count, plural, one {# track} other {# tracks}} in {size}. They play without the network, and stay until you remove t…"
 // in the language the app shows.
+//
+// Under Downloads, in Settings › Playback › Downloads: how many tracks
+// the downloads hold, and their size, as 1.2 GB.
 func DownloadSettingsLine(count int, size string) string {
 	return In(i18n.Locale()).DownloadSettingsLine(count, size)
 }
 
-// DownloadSettingsLine says "{count, plural, one {# track} other {# tracks}} in {size}. They take the quality above, play without the network, and…"
+// DownloadSettingsLine says "{count, plural, one {# track} other {# tracks}} in {size}. They play without the network, and stay until you remove t…"
 // in the language of msgs.
+//
+// Under Downloads, in Settings › Playback › Downloads: how many tracks
+// the downloads hold, and their size, as 1.2 GB.
 func (msgs Messages) DownloadSettingsLine(count int, size string) string {
 	return Catalog.Format(msgs.locale, "downloadSettingsLine", map[string]any{"count": count, "size": size})
 }
@@ -11378,6 +11592,56 @@ func DownloadsButtonProgress(kept int, total int) string {
 // Button while a collection downloads. Lowercase.
 func (msgs Messages) DownloadsButtonProgress(kept int, total int) string {
 	return Catalog.Format(msgs.locale, "downloadsButtonProgress", map[string]any{"kept": kept, "total": total})
+}
+
+// DownloadsCachedLine says "Tracks you played lately, and those fetched ahead, which play without the network too, until the cache makes room for…"
+// in the language the app shows.
+//
+// Under In the offline cache, in Library › Downloads: what the list
+// holds.
+func DownloadsCachedLine() string { return In(i18n.Locale()).DownloadsCachedLine() }
+
+// DownloadsCachedLine says "Tracks you played lately, and those fetched ahead, which play without the network too, until the cache makes room for…"
+// in the language of msgs.
+//
+// Under In the offline cache, in Library › Downloads: what the list
+// holds.
+func (msgs Messages) DownloadsCachedLine() string {
+	return Catalog.Format(msgs.locale, "downloadsCachedLine", nil)
+}
+
+// DownloadsCachedNoMatch says "No track of the offline cache matches “{query}”."
+// in the language the app shows.
+//
+// In place of the list In the offline cache, in Library › Downloads, when
+// what the user searches matches none of its tracks.
+func DownloadsCachedNoMatch(query string) string {
+	return In(i18n.Locale()).DownloadsCachedNoMatch(query)
+}
+
+// DownloadsCachedNoMatch says "No track of the offline cache matches “{query}”."
+// in the language of msgs.
+//
+// In place of the list In the offline cache, in Library › Downloads, when
+// what the user searches matches none of its tracks.
+func (msgs Messages) DownloadsCachedNoMatch(query string) string {
+	return Catalog.Format(msgs.locale, "downloadsCachedNoMatch", map[string]any{"query": query})
+}
+
+// DownloadsCachedTitle says "In the offline cache"
+// in the language the app shows.
+//
+// Title of the list of the tracks the offline cache keeps, in Library ›
+// Downloads, below the downloads.
+func DownloadsCachedTitle() string { return In(i18n.Locale()).DownloadsCachedTitle() }
+
+// DownloadsCachedTitle says "In the offline cache"
+// in the language of msgs.
+//
+// Title of the list of the tracks the offline cache keeps, in Library ›
+// Downloads, below the downloads.
+func (msgs Messages) DownloadsCachedTitle() string {
+	return Catalog.Format(msgs.locale, "downloadsCachedTitle", nil)
 }
 
 // DownloadsCancelAll says "cancel all"
@@ -16822,6 +17086,108 @@ func (msgs Messages) ExportFolderDialog() string {
 	return Catalog.Format(msgs.locale, "exportFolderDialog", nil)
 }
 
+// ExportLayoutAbout says "Where Export… puts each copy in the folder you choose. By artist and album names each copy by its number on its alb…"
+// in the language the app shows.
+//
+// Under Export layout, in Settings › Playback › Downloads. Export… is
+// the item of a track's menu that exports it; By artist and album and By
+// playlist are choices of the row's menu (exportLayoutAlbum,
+// exportLayoutPlaylist).
+func ExportLayoutAbout() string { return In(i18n.Locale()).ExportLayoutAbout() }
+
+// ExportLayoutAbout says "Where Export… puts each copy in the folder you choose. By artist and album names each copy by its number on its alb…"
+// in the language of msgs.
+//
+// Under Export layout, in Settings › Playback › Downloads. Export… is
+// the item of a track's menu that exports it; By artist and album and By
+// playlist are choices of the row's menu (exportLayoutAlbum,
+// exportLayoutPlaylist).
+func (msgs Messages) ExportLayoutAbout() string {
+	return Catalog.Format(msgs.locale, "exportLayoutAbout", nil)
+}
+
+// ExportLayoutAlbum says "By artist and album"
+// in the language the app shows.
+//
+// A choice of Export layout: each copy in a folder of its album, in a
+// folder of the album's artist, named by its number on the album, as "03 -
+// Title".
+func ExportLayoutAlbum() string { return In(i18n.Locale()).ExportLayoutAlbum() }
+
+// ExportLayoutAlbum says "By artist and album"
+// in the language of msgs.
+//
+// A choice of Export layout: each copy in a folder of its album, in a
+// folder of the album's artist, named by its number on the album, as "03 -
+// Title".
+func (msgs Messages) ExportLayoutAlbum() string {
+	return Catalog.Format(msgs.locale, "exportLayoutAlbum", nil)
+}
+
+// ExportLayoutArtist says "By artist"
+// in the language the app shows.
+//
+// A choice of Export layout: each copy in a folder of its first artist's
+// name.
+func ExportLayoutArtist() string { return In(i18n.Locale()).ExportLayoutArtist() }
+
+// ExportLayoutArtist says "By artist"
+// in the language of msgs.
+//
+// A choice of Export layout: each copy in a folder of its first artist's
+// name.
+func (msgs Messages) ExportLayoutArtist() string {
+	return Catalog.Format(msgs.locale, "exportLayoutArtist", nil)
+}
+
+// ExportLayoutOne says "One folder"
+// in the language the app shows.
+//
+// A choice of Export layout: every copy in the folder chosen, as before.
+func ExportLayoutOne() string { return In(i18n.Locale()).ExportLayoutOne() }
+
+// ExportLayoutOne says "One folder"
+// in the language of msgs.
+//
+// A choice of Export layout: every copy in the folder chosen, as before.
+func (msgs Messages) ExportLayoutOne() string {
+	return Catalog.Format(msgs.locale, "exportLayoutOne", nil)
+}
+
+// ExportLayoutPlaylist says "By playlist"
+// in the language the app shows.
+//
+// A choice of Export layout: the copies of an export started on a
+// playlist's or a mix's page in a folder of its name.
+func ExportLayoutPlaylist() string { return In(i18n.Locale()).ExportLayoutPlaylist() }
+
+// ExportLayoutPlaylist says "By playlist"
+// in the language of msgs.
+//
+// A choice of Export layout: the copies of an export started on a
+// playlist's or a mix's page in a folder of its name.
+func (msgs Messages) ExportLayoutPlaylist() string {
+	return Catalog.Format(msgs.locale, "exportLayoutPlaylist", nil)
+}
+
+// ExportLayoutTitle says "Export layout"
+// in the language the app shows.
+//
+// Title of the row of Settings › Playback › Downloads that chooses how
+// Export… lays its copies out in the folder chosen, and the label of its
+// menu.
+func ExportLayoutTitle() string { return In(i18n.Locale()).ExportLayoutTitle() }
+
+// ExportLayoutTitle says "Export layout"
+// in the language of msgs.
+//
+// Title of the row of Settings › Playback › Downloads that chooses how
+// Export… lays its copies out in the folder chosen, and the label of its
+// menu.
+func (msgs Messages) ExportLayoutTitle() string {
+	return Catalog.Format(msgs.locale, "exportLayoutTitle", nil)
+}
+
 // ExportMenu says "Export…"
 // in the language the app shows.
 func ExportMenu() string { return In(i18n.Locale()).ExportMenu() }
@@ -16856,6 +17222,24 @@ func (msgs Messages) ExportOnlyDownloaded() string {
 	return Catalog.Format(msgs.locale, "exportOnlyDownloaded", nil)
 }
 
+// ExportProgress says "Exporting {done} of {total}"
+// in the language the app shows.
+//
+// The toast of an export under way, as each track is done: {done} tracks of
+// {total} were exported, found there already, or failed. Its button is
+// exportStop.
+func ExportProgress(done int, total int) string { return In(i18n.Locale()).ExportProgress(done, total) }
+
+// ExportProgress says "Exporting {done} of {total}"
+// in the language of msgs.
+//
+// The toast of an export under way, as each track is done: {done} tracks of
+// {total} were exported, found there already, or failed. Its button is
+// exportStop.
+func (msgs Messages) ExportProgress(done int, total int) string {
+	return Catalog.Format(msgs.locale, "exportProgress", map[string]any{"done": done, "total": total})
+}
+
 // ExportSelected says "Export the selected tracks"
 // in the language the app shows.
 func ExportSelected() string { return In(i18n.Locale()).ExportSelected() }
@@ -16874,6 +17258,62 @@ func ExportShow() string { return In(i18n.Locale()).ExportShow() }
 // in the language of msgs.
 func (msgs Messages) ExportShow() string {
 	return Catalog.Format(msgs.locale, "exportShow", nil)
+}
+
+// ExportStop says "stop"
+// in the language the app shows.
+//
+// The button of the toast of an export under way: it ends the export before
+// its next track. Lowercase, as the toasts' buttons are.
+func ExportStop() string { return In(i18n.Locale()).ExportStop() }
+
+// ExportStop says "stop"
+// in the language of msgs.
+//
+// The button of the toast of an export under way: it ends the export before
+// its next track. Lowercase, as the toasts' buttons are.
+func (msgs Messages) ExportStop() string {
+	return Catalog.Format(msgs.locale, "exportStop", nil)
+}
+
+// ExportStoppedSummary says "Export to {dir} stopped: {exported} exported, {there} already there, {failed} failed"
+// in the language the app shows.
+//
+// The toast as an export ends that the user stopped with exportStop: how
+// many tracks it wrote, how many were there already, and how many failed,
+// before it stopped. {dir} is the folder chosen.
+func ExportStoppedSummary(dir string, exported int, there int, failed int) string {
+	return In(i18n.Locale()).ExportStoppedSummary(dir, exported, there, failed)
+}
+
+// ExportStoppedSummary says "Export to {dir} stopped: {exported} exported, {there} already there, {failed} failed"
+// in the language of msgs.
+//
+// The toast as an export ends that the user stopped with exportStop: how
+// many tracks it wrote, how many were there already, and how many failed,
+// before it stopped. {dir} is the folder chosen.
+func (msgs Messages) ExportStoppedSummary(dir string, exported int, there int, failed int) string {
+	return Catalog.Format(msgs.locale, "exportStoppedSummary", map[string]any{"dir": dir, "exported": exported, "there": there, "failed": failed})
+}
+
+// ExportSummary says "Export to {dir} done: {exported} exported, {there} already there, {failed} failed"
+// in the language the app shows.
+//
+// The toast as an export ends, when some of its tracks were in the folder
+// already, from an export before: how many tracks it wrote, how many were
+// there already, and how many failed. {dir} is the folder chosen.
+func ExportSummary(dir string, exported int, there int, failed int) string {
+	return In(i18n.Locale()).ExportSummary(dir, exported, there, failed)
+}
+
+// ExportSummary says "Export to {dir} done: {exported} exported, {there} already there, {failed} failed"
+// in the language of msgs.
+//
+// The toast as an export ends, when some of its tracks were in the folder
+// already, from an export before: how many tracks it wrote, how many were
+// there already, and how many failed. {dir} is the folder chosen.
+func (msgs Messages) ExportSummary(dir string, exported int, there int, failed int) string {
+	return Catalog.Format(msgs.locale, "exportSummary", map[string]any{"dir": dir, "exported": exported, "there": there, "failed": failed})
 }
 
 // ExportTracks says "{count, plural, one {# track} other {# tracks}}"

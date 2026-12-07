@@ -58,9 +58,27 @@ stay as they are.
   granule positions count the samples kept, and the pages are numbered and
   checksummed in turn. M4A copies keep their parts, as MixMusic doesn't
   rewrite an MP4 sample table, and nothing is asked for them.
+- **Where a copy goes** (#550, `internal/export/place.go`,
+  `internal/app/exportplace.go`). `Place` lays a copy out as Export
+  layout asks: in the folder chosen, in a folder of its first artist, in
+  `Album artist/Album/03 - Title`, of its album's page's album artist,
+  else its first artist, and its number there, else its service's, else
+  none, or in a folder of the playlist or mix whose page the export
+  started on (`ExportOptions.Playlist`). It shortens the album's folder,
+  then the name, so that the path, with room for a number and an
+  extension, stays within Windows' 259 UTF-16 units.
+- **A copy made before** stays (`Track.made`): before claiming a name,
+  `Put` reads the file of that very name, if any, and takes it for the
+  copy when its tags tell the track's title and artists, whatever their
+  case, and it plays as long as the track, within 2 seconds, less what
+  `Leave` leaves out of a remux; `Copy.There` tells it, and
+  `ExportResult.There` counts it.
 - **The windows** (`export.go`): Export… in the menu of a track that
   exports, beside its other local items, and export in the bar of the
   tracks selected, registered with `addPickAction`. The system's dialog
-  asks for the folder, the Music folder first, and a toast tells how the
-  export went, with show, which shows the first copy in its folder, and
-  why the others failed.
+  asks for the folder, the Music folder first. A keyed toast says how
+  many tracks were done as each is (`ExportOptions.Progress`), with stop,
+  which `ExportOptions.Stopped` takes in before the next track, then how
+  the export went: how many were exported, there already and failed,
+  with show, which shows the first copy in its folder, and why the
+  others failed.

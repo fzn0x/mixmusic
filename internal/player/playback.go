@@ -757,7 +757,9 @@ func (p *Player) onProgress() {
 		// one is (radioahead.go).
 		p.askRadioAhead()
 	}
-	if hasNext && next.UID != entry.UID && p.prefetched != next.UID && pos > prefetchAfter && p.retry.n == 0 {
+	// On a metered connection the app may have nothing fetched ahead: the
+	// next track loads at its turn then (fetchahead.go).
+	if hasNext && next.UID != entry.UID && p.prefetched != next.UID && pos > prefetchAfter && p.retry.n == 0 && p.readiesNext() {
 		p.prefetched = next.UID
 		p.prefetch(entry, next)
 	}

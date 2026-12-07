@@ -293,11 +293,15 @@
   "cacheSizeMb": 4096,
   "cacheFolder": "/home/me/MixMusic cache",
   "cacheWithDownloads": true,
+  "fetchAhead": 5,
+  "fetchAheadOnMetered": true,
   "movingCoversMb": 512,
   "lyricsTranslateTo": "ja",
   "downloadsFolder": "/home/me/Music",
   "downloadOnMetered": true,
+  "downloadQuality": "saver",
   "downloadAdded": false,
+  "exportLayout": "album",
   "musicFolders": [
     "/home/me/Music/Albums",
     "/media/me/Records"

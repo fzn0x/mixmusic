@@ -427,6 +427,8 @@ func (s *shell) downloadsLibrary(c *ui.Context) {
 		}
 		s.downloadsFolderLine(c, st)
 		problem()
+		// The tracks of the offline cache show without downloads too.
+		s.cachedSection(c)
 		return
 	}
 	s.downloadsFolderLine(c, st)
@@ -489,6 +491,7 @@ func (s *shell) downloadsLibrary(c *ui.Context) {
 			}
 		})
 	}
+	s.cachedSection(c)
 }
 
 // downloadsFolderLine tells what the downloads hold and where, with links

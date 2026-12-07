@@ -28,7 +28,7 @@ func (a *App) openDownloads(folder string) {
 	}
 	o := downloads.Options{Fetcher: a.proxy, Matcher: a.matcher, Cache: a.cache, Network: a.online, Art: a.artStore.Large,
 		Avoid: []string{filepath.Join(a.opts.CacheDir, "audio"), filepath.Join(a.opts.CacheDir, "artwork")}, AvoidFunc: a.downloadsAvoid, Exists: chosen,
-		Hides: a.hidesExplicit}
+		Hides: a.hidesExplicit, Done: a.downloadDone}
 	a.downloads = downloads.Open(folder, o)
 	a.proxy.Kept = a.downloads
 	keepOutOfBackup(folder)
@@ -50,8 +50,9 @@ func (a *App) defaultDownloads() string {
 	return filepath.Join(a.opts.DataDir, "downloads")
 }
 
-// quality is the quality downloads take: the settings'.
-func (a *App) quality() string { return string(a.settings.Get().Clean().Quality) }
+// quality is the quality downloads are asked in now: Download quality's,
+// or playback's while it follows playback (#550).
+func (a *App) quality() string { return string(a.settings.Get().Clean().DownloadsIn()) }
 
 // Snapshot returns what the downloads hold and do now: the windows read it
 // in each frame.

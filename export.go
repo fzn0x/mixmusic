@@ -3,12 +3,16 @@ package main
 // Exporting tracks (#341): Export… in the menu of a track downloaded or on
 // this computer, and in the bar of the tracks selected, asks for a folder
 // and writes copies of them there, named "Artist - Title", with their
-// tags and cover, beside the main thread. internal/app's Downloads.Export
-// makes the copies, and a toast tells how it went, with a way to the
+// tags and cover, beside the main thread, laid out as Export layout asks
+// (#550). internal/app's Downloads.Export makes the copies. A toast tells
+// how far it came, with Stop, and then how it went, with a way to the
 // files.
 
 import (
 	"context"
+	"net/url"
+	"strings"
+	"sync/atomic"
 
 	"github.com/egoist/mygo/ui"
 
@@ -66,7 +70,9 @@ func (s *shell) exportPicked(c *ui.Context, tracks []media.Track) {
 }
 
 // exportTracks asks for a folder, and exports there those of tracks that
-// are downloaded or on this computer.
+// are downloaded or on this computer: from the page of a playlist or a
+// mix, in a folder of its name while Export layout lays them out by
+// playlist.
 func (s *shell) exportTracks(tracks []media.Track) {
 	var out []media.Track
 	for _, t := range tracks {
@@ -78,6 +84,7 @@ func (s *shell) exportTracks(tracks []media.Track) {
 		s.notes = append(s.notes, notice(locales.ExportOnlyDownloaded()))
 		return
 	}
+	playlist := s.exportPlaylist()
 	go func() {
 		dir, err := chooseExportFolder(s)
 		s.update(func() {
@@ -85,11 +92,28 @@ func (s *shell) exportTracks(tracks []media.Track) {
 			case err != nil:
 				s.notes = append(s.notes, noticeOf(err))
 			case dir != "":
-				s.exportTo(out, dir)
+				s.exportTo(out, dir, playlist)
 			}
 		})
 	}()
 }
+
+// exportPlaylist is the name of the playlist or the mix whose page shows,
+// once it came, or "".
+func (s *shell) exportPlaylist() string {
+	escaped, ok := strings.CutPrefix(s.router.Path(), "/playlist/")
+	id, err := url.PathUnescape(escaped)
+	if !ok || err != nil || id == "" {
+		return ""
+	}
+	if p, ok := s.loads["playlist:"+id].(*loaded[media.Playlist]); ok && p.done && p.err == nil {
+		return p.value.Title
+	}
+	return ""
+}
+
+// exports numbers the toasts of the exports.
+var exports atomic.Int64
 
 // exportNoun names what an export writes: a track by its title, or how
 // many.
@@ -100,29 +124,54 @@ func exportNoun(tracks []media.Track) string {
 	return locales.ExportTracks(len(tracks))
 }
 
-// exportTo writes copies of tracks to dir, beside the main thread, and
-// tells how it went.
-func (s *shell) exportTo(tracks []media.Track, dir string) {
-	s.notes = append(s.notes, notice(locales.ExportingTo(exportNoun(tracks), dir)))
+// exportTo writes copies of tracks to dir, beside the main thread, from
+// the page of playlist, if any, and tells how it goes: its toast says
+// how many tracks were done, with Stop, which ends it before the next.
+func (s *shell) exportTo(tracks []media.Track, dir, playlist string) {
+	id := "export-" + count(int(exports.Add(1)))
+	var stopped atomic.Bool
+	stop := func() { stopped.Store(true) }
+	s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.ExportingTo(exportNoun(tracks), dir), Timeout: -1,
+		Action: locales.ExportStop(), OnAction: stop})
 	go func() {
 		res := s.svc.Downloads.Export(context.Background(), tracks, dir, app.ExportOptions{
-			Album: func(ctx context.Context, id string) (media.Album, error) { return exportAlbum(s, ctx, id) },
+			Album:    func(ctx context.Context, id string) (media.Album, error) { return exportAlbum(s, ctx, id) },
+			Playlist: playlist,
+			Stopped:  stopped.Load,
+			Progress: func(done, total int) {
+				if done < total {
+					s.update(func() {
+						s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.ExportProgress(done, total), Timeout: -1,
+							Action: locales.ExportStop(), OnAction: stop})
+					})
+				}
+			},
 		})
-		s.update(func() { s.exported(tracks, dir, res) })
+		s.update(func() { s.exported(id, tracks, dir, res) })
 	}()
 }
 
-// exported tells how an export of tracks to dir went: a toast with a way
-// to the files, and why those that failed did.
-func (s *shell) exported(tracks []media.Track, dir string, res app.ExportResult) {
-	if len(res.Files) > 0 {
-		first := res.Files[0]
-		msg := locales.ExportedTo(exportNoun(tracks), dir)
-		if len(res.Failed) > 0 {
-			msg = locales.ExportedPartial(len(res.Files), len(tracks), dir)
-		}
-		s.actionToasts = append(s.actionToasts, actionToast{msg, locales.ExportShow(), func() { showInFolder(first) }})
+// exported tells, in the toast of id, how an export of tracks to dir
+// went, with a way to the files: how many were exported, there already
+// and failed, when some were there, none was exported, or it was
+// stopped. A note tells why those that failed did.
+func (s *shell) exported(id string, tracks []media.Track, dir string, res app.ExportResult) {
+	toast := ui.Toast{ID: id}
+	switch {
+	case res.Left > 0:
+		toast.Title = locales.ExportStoppedSummary(dir, len(res.Files), len(res.There), len(res.Failed))
+	case len(res.There) > 0 || len(res.Files) == 0:
+		toast.Title = locales.ExportSummary(dir, len(res.Files), len(res.There), len(res.Failed))
+	case len(res.Failed) > 0:
+		toast.Title = locales.ExportedPartial(len(res.Files), len(tracks), dir)
+	default:
+		toast.Title = locales.ExportedTo(exportNoun(tracks), dir)
 	}
+	if files := append(append([]string(nil), res.Files...), res.There...); len(files) > 0 {
+		first := files[0]
+		toast.Action, toast.OnAction = locales.ExportShow(), func() { showInFolder(first) }
+	}
+	s.keyedToasts = append(s.keyedToasts, toast)
 	switch n := len(res.Failed); {
 	case n == 1:
 		f := res.Failed[0]

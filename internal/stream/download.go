@@ -108,9 +108,10 @@ func (s Stream) Container() string {
 }
 
 // resolveStereo is resolve for a download, which keeps the stereo audio
-// alone: no 5.1 audio is looked for behind it (Resolver.resolveStereo).
+// alone: no 5.1 audio is looked for behind it (Resolver.resolveStereo),
+// in the quality ctx carries (InQuality).
 func (p *Proxy) resolveStereo(ctx context.Context, videoID string) (Stream, error) {
-	s, err := p.Resolver.resolveStereo(ctx, videoID)
+	s, err := p.Resolver.resolveIn(ctx, videoID)
 	if err != nil {
 		return s, err
 	}
@@ -124,7 +125,8 @@ func (p *Proxy) resolveStereo(ctx context.Context, videoID string) (Stream, erro
 // chunks, as the proxy serves it, once YouTube serves a stream yt-dlp just
 // found. It finds the stream again when YouTube refuses its URL, and
 // connects again from the byte it reached when the connection drops or
-// stalls, for as long as the proxy does for the player. resume is given
+// stalls, for as long as the proxy does for the player. It fetches in the
+// quality ctx carries (InQuality), else in the resolver's. resume is given
 // the stream found, and returns how many of its bytes w holds already,
 // from an earlier download that stopped: Download goes on from there. The
 // stream must be of a container the engine plays. progress, if set, is

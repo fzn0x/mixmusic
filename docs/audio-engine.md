@@ -458,7 +458,9 @@ track change.
   one has played all it holds, its speed's stretch too, the engine fills
   the rest of what it renders from the other deck, at full level, and
   makes it the one that plays. The app, the media controls and Discord
-  see one track change, as after a crossfade.
+  see one track change, as after a crossfade. On a metered connection,
+  unless Fetch ahead on metered connections is on, nothing is fetched
+  ahead, and the next track loads as the one before ends.
 - **What disarms it.** A change to the queue, Shuffle or Repeat, a next
   track newly passed over, or a move to a cast device: the next track
   that plays then starts as below. A speed changed meanwhile reaches the
@@ -733,6 +735,12 @@ they play again without the network.
 - **Clearing.** Tracks kept shows how many tracks it holds and their size,
   with Clear tracks; Covers kept does the same for the covers MixMusic
   keeps, up to 256 MB, with Clear covers.
+- **Fetched ahead.** With Fetch ahead above the next track alone, the
+  tracks after the next one go in whole before their turn, one at a
+  time, a few seconds apart, as many as it asks, up to 10: those the
+  queue still holds after the next one once a track played ten seconds.
+  A fetch the queue no longer needs stops, and one that fails isn't
+  tried again ahead.
 - **Downloads are apart.** Downloads stay until you remove them, and
   clearing the cache leaves them:
   [downloads and the cache](streams.md#downloads-and-the-cache) compares

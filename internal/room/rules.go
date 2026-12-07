@@ -179,8 +179,10 @@ type sessionAsks struct {
 	songs    map[int64]remote.QueueTrack
 	asking   bool
 	moved    *Move
-	// muted is set while the host muted this guest in the chat (chat.go).
+	// muted is set while the host muted this guest in the chat, and chat
+	// are the last messages it told, chatKept at most (chat.go).
 	muted bool
+	chat  []ChatMessage
 }
 
 // Rules returns what the host lets its guests do, and whether it told.

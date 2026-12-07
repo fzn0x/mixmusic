@@ -220,10 +220,13 @@ func (a *App) chatSaid(room.ChatMessage)   { a.notifyRooms("") }
 func (a *App) chatReacted(r room.Reaction) { a.rise([]room.Reaction{r}) }
 
 // watchChat keeps what the host of the room of g tells of its chat in the
-// session s, and has the reactions rise, until the session ends.
+// session s, and has the reactions rise, until the session ends: what it
+// told before too, as the last messages as the guest joined.
 func (a *App) watchChat(g *guestRoom, s *room.Session) {
-	on := s.HostChats()
-	a.setGuest(g, func() { g.chat.on = on })
+	defer func() {
+		on, muted, told := s.HostChats(), s.Muted(), s.Chat()
+		a.setGuest(g, func() { g.chat.on, g.chat.muted = on, muted; g.chat.add(told) })
+	}()
 	s.Watch(func(e room.Event) {
 		switch e.Kind {
 		case room.ChatTold:

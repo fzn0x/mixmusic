@@ -115,6 +115,10 @@ func TestChatLateJoiner(t *testing.T) {
 	if s.Muted() {
 		t.Fatal("a guest joins muted")
 	}
+	// The session keeps them, for whoever watches it later.
+	if kept := s.Chat(); len(kept) != chatTold || kept[0].ID != got[0].ID {
+		t.Fatalf("the session keeps %d messages", len(kept))
+	}
 }
 
 // joinWatching knocks with the code and joins, with ch told the session's

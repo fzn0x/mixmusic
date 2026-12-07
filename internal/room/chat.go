@@ -515,6 +515,15 @@ func (s *Session) HostChats() bool {
 	return slices.Contains(s.hostFeatures, featureChat)
 }
 
+// Chat returns the last messages of the chat the host told, chatKept at
+// most, the oldest first: those it told before the caller watched the
+// session too, as the last ones as the guest joins.
+func (s *Session) Chat() []ChatMessage {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Clone(s.asks.chat)
+}
+
 // Muted reports whether the host muted this guest in the chat.
 func (s *Session) Muted() bool {
 	s.mu.Lock()
@@ -541,9 +550,17 @@ func (s *Session) React(emoji string) error {
 }
 
 func (s *Session) chatTold(m message) {
-	if msgs := cleanChat(m.Chat); len(msgs) > 0 {
-		s.tell(Event{Kind: ChatTold, Chat: msgs})
+	msgs := cleanChat(m.Chat)
+	if len(msgs) == 0 {
+		return
 	}
+	s.mu.Lock()
+	s.asks.chat = append(s.asks.chat, msgs...)
+	if len(s.asks.chat) > chatKept {
+		s.asks.chat = slices.Delete(s.asks.chat, 0, len(s.asks.chat)-chatKept)
+	}
+	s.mu.Unlock()
+	s.tell(Event{Kind: ChatTold, Chat: msgs})
 }
 
 func (s *Session) reactionsTold(m message) {

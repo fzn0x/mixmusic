@@ -78,17 +78,19 @@ func (a *App) startLocalFiles() {
 }
 
 // followLocalFiles scans the folders the settings s name, once they differ
-// from those scanned last.
+// from those scanned last, or the folders the settings leave out of them
+// changed (localleaveout.go).
 func (a *App) followLocalFiles(s settings.Settings) {
 	if a.localFiles == nil {
 		return
 	}
+	left := a.leaveOut(s)
 	folders := a.musicFolders(s)
 	a.localScans.mu.Lock()
 	started, same := a.localScans.started, slices.Equal(a.localScans.folders, folders)
 	a.localScans.mu.Unlock()
-	if started && !same {
-		a.scanLocalFiles(folders, false)
+	if started && (!same || left) {
+		a.scanLocalFiles(folders, left)
 	}
 }
 
@@ -144,6 +146,17 @@ func (l *LocalFiles) Rescan() { l.a.scanLocalFiles(l.a.musicFolders(l.a.settings
 func (l *LocalFiles) Tracks() []media.Track   { return l.a.localFiles.Tracks() }
 func (l *LocalFiles) Albums() []media.Album   { return l.a.localFiles.Albums() }
 func (l *LocalFiles) Artists() []media.Artist { return l.a.localFiles.Artists() }
+
+// Folders returns the folders that hold tracks, and Folder a folder's
+// page (#645).
+func (l *LocalFiles) Folders() []localfiles.TrackFolder { return l.a.localFiles.Folders() }
+func (l *LocalFiles) Folder(id string) (localfiles.FolderPage, bool) {
+	return l.a.localFiles.Folder(id)
+}
+
+// AddedRanks ranks the tracks by when their files came to the library,
+// newest first, by their IDs.
+func (l *LocalFiles) AddedRanks() map[string]int { return l.a.localFiles.AddedRanks() }
 
 // Search returns the tracks, albums and artists of the index that hold the
 // words of q, up to limit of each.
@@ -204,9 +217,8 @@ func (l *LocalFiles) ChooseFolder(parent *mygo.Window) (string, error) {
 
 // ChooseFiles asks for music files to play.
 func (l *LocalFiles) ChooseFiles(parent *mygo.Window) ([]string, error) {
-	exts := []string{"mp3", "flac", "ogg", "oga", "opus", "m4a", "mp4", "wav", "wave"}
 	return mygo.Dialog.Open(mygo.OpenDialogOptions{Parent: parent, Title: locales.LocalFilesDialog(), Multiple: true,
-		Filters: []mygo.FileFilter{{Name: locales.LocalFilesDialogFilter(), Extensions: exts}}})
+		Filters: []mygo.FileFilter{{Name: locales.LocalFilesDialogFilter(), Extensions: localfiles.Extensions()}}})
 }
 
 // maxOpened bounds the files opened at once, of folders dropped whole.

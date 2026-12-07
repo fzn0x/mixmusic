@@ -8562,6 +8562,24 @@ func (msgs Messages) ComputerFolderDenied() string {
 	return Catalog.Format(msgs.locale, "computerFolderDenied", nil)
 }
 
+// ComputerFolderGone says "This folder holds no music of your library now."
+// in the language the app shows.
+//
+// The page of a folder of Library › On this computer › Folders, once
+// the library holds no track of it, as when its files moved or it was left
+// out: under the title Nothing lives here.
+func ComputerFolderGone() string { return In(i18n.Locale()).ComputerFolderGone() }
+
+// ComputerFolderGone says "This folder holds no music of your library now."
+// in the language of msgs.
+//
+// The page of a folder of Library › On this computer › Folders, once
+// the library holds no track of it, as when its files moved or it was left
+// out: under the title Nothing lives here.
+func (msgs Messages) ComputerFolderGone() string {
+	return Catalog.Format(msgs.locale, "computerFolderGone", nil)
+}
+
 // ComputerFolderMissing says "It isn't there: its drive may be unplugged"
 // in the language the app shows.
 //
@@ -8600,6 +8618,22 @@ func (msgs Messages) ComputerFolderUnreadable() string {
 	return Catalog.Format(msgs.locale, "computerFolderUnreadable", nil)
 }
 
+// ComputerFolders says "Folders"
+// in the language the app shows.
+//
+// The section of Library › On this computer that shows a tile of each
+// folder that holds music, beside Songs, Albums and Artists.
+func ComputerFolders() string { return In(i18n.Locale()).ComputerFolders() }
+
+// ComputerFolders says "Folders"
+// in the language of msgs.
+//
+// The section of Library › On this computer that shows a tile of each
+// folder that holds music, beside Songs, Albums and Artists.
+func (msgs Messages) ComputerFolders() string {
+	return Catalog.Format(msgs.locale, "computerFolders", nil)
+}
+
 // ComputerFromFolders says "From {count, plural, one {# folder} other {# folders}} · "
 // in the language the app shows.
 //
@@ -8616,6 +8650,54 @@ func (msgs Messages) ComputerFromFolders(count int) string {
 	return Catalog.Format(msgs.locale, "computerFromFolders", map[string]any{"count": count})
 }
 
+// ComputerHidden says "{title} is hidden from the library"
+// in the language the app shows.
+//
+// A toast, with Undo, after Hide from library in the menu of a song on this
+// computer. {title} is the song's title.
+func ComputerHidden(title string) string { return In(i18n.Locale()).ComputerHidden(title) }
+
+// ComputerHidden says "{title} is hidden from the library"
+// in the language of msgs.
+//
+// A toast, with Undo, after Hide from library in the menu of a song on this
+// computer. {title} is the song's title.
+func (msgs Messages) ComputerHidden(title string) string {
+	return Catalog.Format(msgs.locale, "computerHidden", map[string]any{"title": title})
+}
+
+// ComputerHiddenAbout says "Songs you hid with Hide from library, in their menu. Their files stay where they are."
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: under Hidden from
+// library, above the files hidden, each with show again.
+func ComputerHiddenAbout() string { return In(i18n.Locale()).ComputerHiddenAbout() }
+
+// ComputerHiddenAbout says "Songs you hid with Hide from library, in their menu. Their files stay where they are."
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: under Hidden from
+// library, above the files hidden, each with show again.
+func (msgs Messages) ComputerHiddenAbout() string {
+	return Catalog.Format(msgs.locale, "computerHiddenAbout", nil)
+}
+
+// ComputerHiddenTitle says "Hidden from library"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: the title of the list
+// of files hidden with Hide from library.
+func ComputerHiddenTitle() string { return In(i18n.Locale()).ComputerHiddenTitle() }
+
+// ComputerHiddenTitle says "Hidden from library"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: the title of the list
+// of files hidden with Hide from library.
+func (msgs Messages) ComputerHiddenTitle() string {
+	return Catalog.Format(msgs.locale, "computerHiddenTitle", nil)
+}
+
 // ComputerInLibrary says "{folder} is in the library already"
 // in the language the app shows.
 func ComputerInLibrary(folder string) string { return In(i18n.Locale()).ComputerInLibrary(folder) }
@@ -8624,6 +8706,148 @@ func ComputerInLibrary(folder string) string { return In(i18n.Locale()).Computer
 // in the language of msgs.
 func (msgs Messages) ComputerInLibrary(folder string) string {
 	return Catalog.Format(msgs.locale, "computerInLibrary", map[string]any{"folder": folder})
+}
+
+// ComputerLeaveOut says "leave out a folder"
+// in the language the app shows.
+//
+// A button of each music folder's row in Settings › Playback › Music on
+// this computer, lowercase as its neighbours add a folder and remove: it
+// opens a dialog to pick folders inside it that the library leaves out, as
+// one of sound samples.
+func ComputerLeaveOut() string { return In(i18n.Locale()).ComputerLeaveOut() }
+
+// ComputerLeaveOut says "leave out a folder"
+// in the language of msgs.
+//
+// A button of each music folder's row in Settings › Playback › Music on
+// this computer, lowercase as its neighbours add a folder and remove: it
+// opens a dialog to pick folders inside it that the library leaves out, as
+// one of sound samples.
+func (msgs Messages) ComputerLeaveOut() string {
+	return Catalog.Format(msgs.locale, "computerLeaveOut", nil)
+}
+
+// ComputerLeaveOutDialog says "Leave out folders"
+// in the language the app shows.
+//
+// The title of the dialog of leave out a folder, which picks folders inside
+// a music folder for the library to leave out.
+func ComputerLeaveOutDialog() string { return In(i18n.Locale()).ComputerLeaveOutDialog() }
+
+// ComputerLeaveOutDialog says "Leave out folders"
+// in the language of msgs.
+//
+// The title of the dialog of leave out a folder, which picks folders inside
+// a music folder for the library to leave out.
+func (msgs Messages) ComputerLeaveOutDialog() string {
+	return Catalog.Format(msgs.locale, "computerLeaveOutDialog", nil)
+}
+
+// ComputerLeaveOutDialogButton says "Leave out"
+// in the language the app shows.
+//
+// The button that confirms the dialog of leave out a folder.
+func ComputerLeaveOutDialogButton() string { return In(i18n.Locale()).ComputerLeaveOutDialogButton() }
+
+// ComputerLeaveOutDialogButton says "Leave out"
+// in the language of msgs.
+//
+// The button that confirms the dialog of leave out a folder.
+func (msgs Messages) ComputerLeaveOutDialogButton() string {
+	return Catalog.Format(msgs.locale, "computerLeaveOutDialogButton", nil)
+}
+
+// ComputerLeaveOutLabel says "Leave out folders in {folder}"
+// in the language the app shows.
+//
+// What screen readers call the button leave out a folder. {folder} is the
+// music folder's path.
+func ComputerLeaveOutLabel(folder string) string {
+	return In(i18n.Locale()).ComputerLeaveOutLabel(folder)
+}
+
+// ComputerLeaveOutLabel says "Leave out folders in {folder}"
+// in the language of msgs.
+//
+// What screen readers call the button leave out a folder. {folder} is the
+// music folder's path.
+func (msgs Messages) ComputerLeaveOutLabel(folder string) string {
+	return Catalog.Format(msgs.locale, "computerLeaveOutLabel", map[string]any{"folder": folder})
+}
+
+// ComputerLeaveOutOutside says "Choose a folder inside {folder}"
+// in the language the app shows.
+//
+// A toast after leave out a folder, when the user picked a folder that
+// isn't inside the music folder. {folder} is the music folder's path.
+func ComputerLeaveOutOutside(folder string) string {
+	return In(i18n.Locale()).ComputerLeaveOutOutside(folder)
+}
+
+// ComputerLeaveOutOutside says "Choose a folder inside {folder}"
+// in the language of msgs.
+//
+// A toast after leave out a folder, when the user picked a folder that
+// isn't inside the music folder. {folder} is the music folder's path.
+func (msgs Messages) ComputerLeaveOutOutside(folder string) string {
+	return Catalog.Format(msgs.locale, "computerLeaveOutOutside", map[string]any{"folder": folder})
+}
+
+// ComputerLeavesOut says "Leaves out {count, plural, one {# track} other {# tracks}}"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: under a folder left
+// out, how many music files it holds, which the library leaves out; and
+// under Skip files shorter than, how many tracks are that short.
+func ComputerLeavesOut(count int) string { return In(i18n.Locale()).ComputerLeavesOut(count) }
+
+// ComputerLeavesOut says "Leaves out {count, plural, one {# track} other {# tracks}}"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: under a folder left
+// out, how many music files it holds, which the library leaves out; and
+// under Skip files shorter than, how many tracks are that short.
+func (msgs Messages) ComputerLeavesOut(count int) string {
+	return Catalog.Format(msgs.locale, "computerLeavesOut", map[string]any{"count": count})
+}
+
+// ComputerLeftOutRemoveLabel says "Take {folder} back into the library"
+// in the language the app shows.
+//
+// What screen readers call the remove button of a folder left out, which
+// the library then reads again. {folder} is the folder's path.
+func ComputerLeftOutRemoveLabel(folder string) string {
+	return In(i18n.Locale()).ComputerLeftOutRemoveLabel(folder)
+}
+
+// ComputerLeftOutRemoveLabel says "Take {folder} back into the library"
+// in the language of msgs.
+//
+// What screen readers call the remove button of a folder left out, which
+// the library then reads again. {folder} is the folder's path.
+func (msgs Messages) ComputerLeftOutRemoveLabel(folder string) string {
+	return Catalog.Format(msgs.locale, "computerLeftOutRemoveLabel", map[string]any{"folder": folder})
+}
+
+// ComputerLeftOutTitle says "Left out: {folder}"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: the title of the row of
+// a folder left out of the library, under its music folder's row. {folder}
+// is its path inside the music folder, as Samples or Samples/Drums.
+func ComputerLeftOutTitle(folder string) string {
+	return In(i18n.Locale()).ComputerLeftOutTitle(folder)
+}
+
+// ComputerLeftOutTitle says "Left out: {folder}"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: the title of the row of
+// a folder left out of the library, under its music folder's row. {folder}
+// is its path inside the music folder, as Samples or Samples/Drums.
+func (msgs Messages) ComputerLeftOutTitle(folder string) string {
+	return Catalog.Format(msgs.locale, "computerLeftOutTitle", map[string]any{"folder": folder})
 }
 
 // ComputerManage says "manage"
@@ -9006,6 +9230,74 @@ func ComputerShowMore(shown int, total int) string {
 // Button that shows more of the albums or artists. Lowercase.
 func (msgs Messages) ComputerShowMore(shown int, total int) string {
 	return Catalog.Format(msgs.locale, "computerShowMore", map[string]any{"shown": shown, "total": total})
+}
+
+// ComputerSkipShorter says "Skip files shorter than"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: the title of the
+// setting that leaves the short tracks out of the library, as voice memos;
+// its choices are Off, then 15 s to 180 s.
+func ComputerSkipShorter() string { return In(i18n.Locale()).ComputerSkipShorter() }
+
+// ComputerSkipShorter says "Skip files shorter than"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: the title of the
+// setting that leaves the short tracks out of the library, as voice memos;
+// its choices are Off, then 15 s to 180 s.
+func (msgs Messages) ComputerSkipShorter() string {
+	return Catalog.Format(msgs.locale, "computerSkipShorter", nil)
+}
+
+// ComputerSkipShorterAbout says "Leaves voice memos and sound effects out of the library, by the lengths it knows."
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: under Skip files
+// shorter than, while it's Off.
+func ComputerSkipShorterAbout() string { return In(i18n.Locale()).ComputerSkipShorterAbout() }
+
+// ComputerSkipShorterAbout says "Leaves voice memos and sound effects out of the library, by the lengths it knows."
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: under Skip files
+// shorter than, while it's Off.
+func (msgs Messages) ComputerSkipShorterAbout() string {
+	return Catalog.Format(msgs.locale, "computerSkipShorterAbout", nil)
+}
+
+// ComputerSkipShorterOff says "Off"
+// in the language the app shows.
+//
+// The first choice of Skip files shorter than: no track is left out for its
+// length.
+func ComputerSkipShorterOff() string { return In(i18n.Locale()).ComputerSkipShorterOff() }
+
+// ComputerSkipShorterOff says "Off"
+// in the language of msgs.
+//
+// The first choice of Skip files shorter than: no track is left out for its
+// length.
+func (msgs Messages) ComputerSkipShorterOff() string {
+	return Catalog.Format(msgs.locale, "computerSkipShorterOff", nil)
+}
+
+// ComputerSkipShorterSeconds says "{seconds} s"
+// in the language the app shows.
+//
+// A choice of Skip files shorter than, from 15 to 180: the length in
+// seconds, with the unit's short symbol.
+func ComputerSkipShorterSeconds(seconds int) string {
+	return In(i18n.Locale()).ComputerSkipShorterSeconds(seconds)
+}
+
+// ComputerSkipShorterSeconds says "{seconds} s"
+// in the language of msgs.
+//
+// A choice of Skip files shorter than, from 15 to 180: the length in
+// seconds, with the unit's short symbol.
+func (msgs Messages) ComputerSkipShorterSeconds(seconds int) string {
+	return Catalog.Format(msgs.locale, "computerSkipShorterSeconds", map[string]any{"seconds": seconds})
 }
 
 // ComputerUnwatched says "MixMusic can't watch {folder} for changes: {reason}. Rescan to see what changed in it."
@@ -20317,7 +20609,9 @@ func (msgs Messages) LibraryHiddenTitle() string {
 //
 // Menu item of a playlist or an album in Library › Spotify or Library ›
 // YouTube Music: it takes it out of MixMusic's library and changes nothing
-// on the service.
+// on the service. Also of a song on this computer: it leaves the song's
+// file out of the library, without touching the file, and Settings ›
+// Playback › Music on this computer lists it.
 func LibraryHideFromLibrary() string { return In(i18n.Locale()).LibraryHideFromLibrary() }
 
 // LibraryHideFromLibrary says "Hide from library"
@@ -20325,7 +20619,9 @@ func LibraryHideFromLibrary() string { return In(i18n.Locale()).LibraryHideFromL
 //
 // Menu item of a playlist or an album in Library › Spotify or Library ›
 // YouTube Music: it takes it out of MixMusic's library and changes nothing
-// on the service.
+// on the service. Also of a song on this computer: it leaves the song's
+// file out of the library, without touching the file, and Settings ›
+// Playback › Music on this computer lists it.
 func (msgs Messages) LibraryHideFromLibrary() string {
 	return Catalog.Format(msgs.locale, "libraryHideFromLibrary", nil)
 }
@@ -20969,6 +21265,8 @@ func (msgs Messages) LibraryServerShuffleAll() string {
 //
 // Button of a row of the Hidden section of Library › Spotify or Library
 // › YouTube Music: it puts the playlist or album back in the library.
+// Also of a file hidden from the library, in Settings › Playback ›
+// Music on this computer.
 func LibraryShowAgain() string { return In(i18n.Locale()).LibraryShowAgain() }
 
 // LibraryShowAgain says "show again"
@@ -20976,6 +21274,8 @@ func LibraryShowAgain() string { return In(i18n.Locale()).LibraryShowAgain() }
 //
 // Button of a row of the Hidden section of Library › Spotify or Library
 // › YouTube Music: it puts the playlist or album back in the library.
+// Also of a file hidden from the library, in Settings › Playback ›
+// Music on this computer.
 func (msgs Messages) LibraryShowAgain() string {
 	return Catalog.Format(msgs.locale, "libraryShowAgain", nil)
 }
@@ -20984,7 +21284,7 @@ func (msgs Messages) LibraryShowAgain() string {
 // in the language the app shows.
 //
 // What screen readers call libraryShowAgain, with the name of the playlist
-// or album it shows again.
+// or album it shows again, or of the file.
 func LibraryShowAgainTitle(title string) string {
 	return In(i18n.Locale()).LibraryShowAgainTitle(title)
 }
@@ -20993,7 +21293,7 @@ func LibraryShowAgainTitle(title string) string {
 // in the language of msgs.
 //
 // What screen readers call libraryShowAgain, with the name of the playlist
-// or album it shows again.
+// or album it shows again, or of the file.
 func (msgs Messages) LibraryShowAgainTitle(title string) string {
 	return Catalog.Format(msgs.locale, "libraryShowAgainTitle", map[string]any{"title": title})
 }
@@ -46202,6 +46502,22 @@ func (msgs Messages) TrackToolsOrder(noun string) string {
 	return Catalog.Format(msgs.locale, "trackToolsOrder", map[string]any{"noun": noun})
 }
 
+// TrackToolsReverse says "Reverse order"
+// in the language the app shows.
+//
+// The last item of the Sort by menu of Library › On this computer ›
+// Songs: it turns the order chosen the other way, and back.
+func TrackToolsReverse() string { return In(i18n.Locale()).TrackToolsReverse() }
+
+// TrackToolsReverse says "Reverse order"
+// in the language of msgs.
+//
+// The last item of the Sort by menu of Library › On this computer ›
+// Songs: it turns the order chosen the other way, and back.
+func (msgs Messages) TrackToolsReverse() string {
+	return Catalog.Format(msgs.locale, "trackToolsReverse", nil)
+}
+
 // TrackToolsSearchLabel says "Search this {noun, select, mix {mix} playlist {playlist} other {list}}"
 // in the language the app shows.
 func TrackToolsSearchLabel(noun string) string { return In(i18n.Locale()).TrackToolsSearchLabel(noun) }
@@ -46234,6 +46550,22 @@ func TrackToolsShown(shown int, total int) string {
 // in the language of msgs.
 func (msgs Messages) TrackToolsShown(shown int, total int) string {
 	return Catalog.Format(msgs.locale, "trackToolsShown", map[string]any{"shown": shown, "total": total})
+}
+
+// TrackToolsSortAdded says "Date added"
+// in the language the app shows.
+//
+// A choice of the Sort by menu of Library › On this computer › Songs:
+// the songs whose files came to the library last first.
+func TrackToolsSortAdded() string { return In(i18n.Locale()).TrackToolsSortAdded() }
+
+// TrackToolsSortAdded says "Date added"
+// in the language of msgs.
+//
+// A choice of the Sort by menu of Library › On this computer › Songs:
+// the songs whose files came to the library last first.
+func (msgs Messages) TrackToolsSortAdded() string {
+	return Catalog.Format(msgs.locale, "trackToolsSortAdded", nil)
 }
 
 // TrackToolsSortArtist says "Artist"
@@ -46280,6 +46612,24 @@ func TrackToolsSortPlays() string { return In(i18n.Locale()).TrackToolsSortPlays
 // in the language of msgs.
 func (msgs Messages) TrackToolsSortPlays() string {
 	return Catalog.Format(msgs.locale, "trackToolsSortPlays", nil)
+}
+
+// TrackToolsSortReversed says "{sort}, reversed"
+// in the language the app shows.
+//
+// The Sort by menu of Library › On this computer › Songs, while Reverse
+// order is on: {sort} is the order chosen, as Title or Date added.
+func TrackToolsSortReversed(sort string) string {
+	return In(i18n.Locale()).TrackToolsSortReversed(sort)
+}
+
+// TrackToolsSortReversed says "{sort}, reversed"
+// in the language of msgs.
+//
+// The Sort by menu of Library › On this computer › Songs, while Reverse
+// order is on: {sort} is the order chosen, as Title or Date added.
+func (msgs Messages) TrackToolsSortReversed(sort string) string {
+	return Catalog.Format(msgs.locale, "trackToolsSortReversed", map[string]any{"sort": sort})
 }
 
 // TrackToolsSortTitle says "Title"

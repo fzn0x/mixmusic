@@ -195,9 +195,26 @@ func TestWithSource(t *testing.T) {
 	}
 }
 
+// musicFiles are the extensions of mygo.config.ts's musicFiles, which its
+// fileAssociations declare, and their MIME types, in their order.
+func musicFiles(t *testing.T, config string) (exts, mimes []string) {
+	t.Helper()
+	for _, m := range regexp.MustCompile(`\{ ext: \[([^\]]+)\], name: "[^"]+", mimeType: "([^"]+)" \}`).FindAllStringSubmatch(config, -1) {
+		for _, ext := range strings.Split(m[1], ",") {
+			exts = append(exts, strings.Trim(strings.TrimSpace(ext), `"`))
+		}
+		mimes = append(mimes, m[2])
+	}
+	if len(exts) == 0 {
+		t.Fatal("mygo.config.ts has no musicFiles")
+	}
+	return exts, mimes
+}
+
 // build.sh links in what mygo build would: mygo.config.ts's name,
-// identifier and URL scheme, its frontendDist embedded, and the executable
-// named after its slug, which the release's launcher starts.
+// identifier, URL scheme and file associations' extensions, its
+// frontendDist embedded, and the executable named after its slug, which
+// the release's launcher starts.
 func TestBuildAgreesWithConfig(t *testing.T) {
 	build := read(t, filepath.Join(dir, "build.sh"))
 	config := read(t, "mygo.config.ts")
@@ -216,6 +233,11 @@ func TestBuildAgreesWithConfig(t *testing.T) {
 		if want := "-X $mygo." + c.flag + "=" + field(c.name) + " "; !strings.Contains(build, want) {
 			t.Errorf("build.sh doesn't link in %s, %q", c.name, strings.TrimSpace(want))
 		}
+	}
+	// The extensions of the file associations (#645), in their order.
+	exts, _ := musicFiles(t, config)
+	if want := "-X $mygo.packageFileExtensions=" + strings.Join(exts, ",") + " "; !strings.Contains(build, want) {
+		t.Errorf("build.sh doesn't link in the file associations' extensions, %q", strings.TrimSpace(want))
 	}
 	if want := "cp -R " + field("frontendDist") + "/. mygo_frontend/"; !strings.Contains(build, want) {
 		t.Errorf("build.sh doesn't embed frontendDist: no %q", want)
@@ -272,7 +294,11 @@ func TestFlathubFiles(t *testing.T) {
 		}
 	}
 	desktop := read(t, filepath.Join(dir, id+".desktop"))
-	for _, want := range []string{"\nIcon=" + id + "\n", "\nExec=mixmusic %U\n", "\nMimeType=x-scheme-handler/mixmusic;\n", "\nStartupWMClass=mixmusic\n"} {
+	// The MIME types of the file associations, then the scheme's, as mygo
+	// build's entry has them.
+	_, mimes := musicFiles(t, read(t, "mygo.config.ts"))
+	mimeType := "\nMimeType=" + strings.Join(append(mimes, "x-scheme-handler/mixmusic"), ";") + ";\n"
+	for _, want := range []string{"\nIcon=" + id + "\n", "\nExec=mixmusic %U\n", mimeType, "\nStartupWMClass=mixmusic\n"} {
 		if !strings.Contains(desktop, want) {
 			t.Errorf("the desktop entry lacks %q", strings.TrimSpace(want))
 		}

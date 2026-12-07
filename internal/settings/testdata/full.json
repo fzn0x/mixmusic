@@ -302,6 +302,13 @@
     "/home/me/Music/Albums",
     "/media/me/Records"
   ],
+  "leftOutFolders": [
+    "/home/me/Music/Albums/Samples"
+  ],
+  "skipShorter": 30,
+  "hiddenFiles": [
+    "/media/me/Records/Voice memo.m4a"
+  ],
   "spotifyOn": false,
   "youtubeMusicOn": false,
   "servicesOffered": true,

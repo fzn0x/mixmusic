@@ -32,6 +32,8 @@ func (x *Index) Reread(paths []string) {
 		return
 	}
 	x.mu.Lock()
+	// Each keeps when it came to the library.
+	stamp(read, x.entries, x.now())
 	next := maps.Clone(x.entries)
 	for path, e := range read {
 		next[path] = e

@@ -2652,6 +2652,10 @@
   "@computerFolderDenied": {
     "description": "Why a music folder can't be read, in the {problem} of computerSettingsProblem, in Settings › This computer: the system doesn't let MixMusic read it."
   },
+  "computerFolderGone": "This folder holds no music of your library now.",
+  "@computerFolderGone": {
+    "description": "The page of a folder of Library › On this computer › Folders, once the library holds no track of it, as when its files moved or it was left out: under the title Nothing lives here."
+  },
   "computerFolderMissing": "It isn't there: its drive may be unplugged",
   "@computerFolderMissing": {
     "description": "Why a music folder can't be read, in the {problem} of computerSettingsProblem, in Settings › This computer: it isn't where it was, as on a drive unplugged. computerSettingsProblem puts a full stop after it, so it ends without one, and without a question mark."
@@ -2659,6 +2663,10 @@
   "computerFolderUnreadable": "It can't be read",
   "@computerFolderUnreadable": {
     "description": "Why a music folder can't be read, in the {problem} of computerSettingsProblem, in Settings › This computer, for another reason."
+  },
+  "computerFolders": "Folders",
+  "@computerFolders": {
+    "description": "The section of Library › On this computer that shows a tile of each folder that holds music, beside Songs, Albums and Artists."
   },
   "computerFromFolders": "From {count, plural, one {# folder} other {# folders}} · ",
   "@computerFromFolders": {
@@ -2669,8 +2677,82 @@
       }
     }
   },
+  "computerHidden": "{title} is hidden from the library",
+  "@computerHidden": {
+    "description": "A toast, with Undo, after Hide from library in the menu of a song on this computer. {title} is the song's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "computerHiddenAbout": "Songs you hid with Hide from library, in their menu. Their files stay where they are.",
+  "@computerHiddenAbout": {
+    "description": "Settings › Playback › Music on this computer: under Hidden from library, above the files hidden, each with show again."
+  },
+  "computerHiddenTitle": "Hidden from library",
+  "@computerHiddenTitle": {
+    "description": "Settings › Playback › Music on this computer: the title of the list of files hidden with Hide from library."
+  },
   "computerInLibrary": "{folder} is in the library already",
   "@computerInLibrary": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "computerLeaveOut": "leave out a folder",
+  "@computerLeaveOut": {
+    "description": "A button of each music folder's row in Settings › Playback › Music on this computer, lowercase as its neighbours add a folder and remove: it opens a dialog to pick folders inside it that the library leaves out, as one of sound samples."
+  },
+  "computerLeaveOutDialog": "Leave out folders",
+  "@computerLeaveOutDialog": {
+    "description": "The title of the dialog of leave out a folder, which picks folders inside a music folder for the library to leave out."
+  },
+  "computerLeaveOutDialogButton": "Leave out",
+  "@computerLeaveOutDialogButton": {
+    "description": "The button that confirms the dialog of leave out a folder."
+  },
+  "computerLeaveOutLabel": "Leave out folders in {folder}",
+  "@computerLeaveOutLabel": {
+    "description": "What screen readers call the button leave out a folder. {folder} is the music folder's path.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "computerLeaveOutOutside": "Choose a folder inside {folder}",
+  "@computerLeaveOutOutside": {
+    "description": "A toast after leave out a folder, when the user picked a folder that isn't inside the music folder. {folder} is the music folder's path.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "computerLeavesOut": "Leaves out {count, plural, one {# track} other {# tracks}}",
+  "@computerLeavesOut": {
+    "description": "Settings › Playback › Music on this computer: under a folder left out, how many music files it holds, which the library leaves out; and under Skip files shorter than, how many tracks are that short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "computerLeftOutRemoveLabel": "Take {folder} back into the library",
+  "@computerLeftOutRemoveLabel": {
+    "description": "What screen readers call the remove button of a folder left out, which the library then reads again. {folder} is the folder's path.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "computerLeftOutTitle": "Left out: {folder}",
+  "@computerLeftOutTitle": {
+    "description": "Settings › Playback › Music on this computer: the title of the row of a folder left out of the library, under its music folder's row. {folder} is its path inside the music folder, as Samples or Samples/Drums.",
     "placeholders": {
       "folder": {
         "type": "String"
@@ -2841,6 +2923,27 @@
         "type": "int"
       },
       "total": {
+        "type": "int"
+      }
+    }
+  },
+  "computerSkipShorter": "Skip files shorter than",
+  "@computerSkipShorter": {
+    "description": "Settings › Playback › Music on this computer: the title of the setting that leaves the short tracks out of the library, as voice memos; its choices are Off, then 15 s to 180 s."
+  },
+  "computerSkipShorterAbout": "Leaves voice memos and sound effects out of the library, by the lengths it knows.",
+  "@computerSkipShorterAbout": {
+    "description": "Settings › Playback › Music on this computer: under Skip files shorter than, while it's Off."
+  },
+  "computerSkipShorterOff": "Off",
+  "@computerSkipShorterOff": {
+    "description": "The first choice of Skip files shorter than: no track is left out for its length."
+  },
+  "computerSkipShorterSeconds": "{seconds} s",
+  "@computerSkipShorterSeconds": {
+    "description": "A choice of Skip files shorter than, from 15 to 180: the length in seconds, with the unit's short symbol.",
+    "placeholders": {
+      "seconds": {
         "type": "int"
       }
     }
@@ -6481,7 +6584,7 @@
   },
   "libraryHideFromLibrary": "Hide from library",
   "@libraryHideFromLibrary": {
-    "description": "Menu item of a playlist or an album in Library › Spotify or Library › YouTube Music: it takes it out of MixMusic's library and changes nothing on the service."
+    "description": "Menu item of a playlist or an album in Library › Spotify or Library › YouTube Music: it takes it out of MixMusic's library and changes nothing on the service. Also of a song on this computer: it leaves the song's file out of the library, without touching the file, and Settings › Playback › Music on this computer lists it."
   },
   "libraryHistory": "History",
   "@libraryHistory": {
@@ -6692,11 +6795,11 @@
   },
   "libraryShowAgain": "show again",
   "@libraryShowAgain": {
-    "description": "Button of a row of the Hidden section of Library › Spotify or Library › YouTube Music: it puts the playlist or album back in the library."
+    "description": "Button of a row of the Hidden section of Library › Spotify or Library › YouTube Music: it puts the playlist or album back in the library. Also of a file hidden from the library, in Settings › Playback › Music on this computer."
   },
   "libraryShowAgainTitle": "Show {title} again",
   "@libraryShowAgainTitle": {
-    "description": "What screen readers call libraryShowAgain, with the name of the playlist or album it shows again.",
+    "description": "What screen readers call libraryShowAgain, with the name of the playlist or album it shows again, or of the file.",
     "placeholders": {
       "title": {
         "type": "String"
@@ -15057,6 +15160,10 @@
       }
     }
   },
+  "trackToolsReverse": "Reverse order",
+  "@trackToolsReverse": {
+    "description": "The last item of the Sort by menu of Library › On this computer › Songs: it turns the order chosen the other way, and back."
+  },
   "trackToolsSearchLabel": "Search this {noun, select, mix {mix} playlist {playlist} other {list}}",
   "@trackToolsSearchLabel": {
     "placeholders": {
@@ -15084,6 +15191,10 @@
       }
     }
   },
+  "trackToolsSortAdded": "Date added",
+  "@trackToolsSortAdded": {
+    "description": "A choice of the Sort by menu of Library › On this computer › Songs: the songs whose files came to the library last first."
+  },
   "trackToolsSortArtist": "Artist",
   "trackToolsSortBy": "Sort by",
   "@trackToolsSortBy": {
@@ -15091,6 +15202,15 @@
   },
   "trackToolsSortLength": "Length",
   "trackToolsSortPlays": "Plays",
+  "trackToolsSortReversed": "{sort}, reversed",
+  "@trackToolsSortReversed": {
+    "description": "The Sort by menu of Library › On this computer › Songs, while Reverse order is on: {sort} is the order chosen, as Title or Date added.",
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
   "trackToolsSortTitle": "Title",
   "tracksEmpty": "No tracks here yet.",
   "tracksFileNotFound": "File not found",

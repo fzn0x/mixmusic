@@ -16,6 +16,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/backup"
 	"github.com/fzn0x/mixmusic/internal/diag"
+	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/sysproxy"
 )
 
@@ -113,6 +114,11 @@ func main() {
 	mygo.App.OnSecondInstance(a.SecondInstance)
 	mygo.App.OnActivate(a.Activate)
 	mygo.App.OnOpenURL(a.HandleURL)
+	// Music files opened with MixMusic play (#645): those of the file
+	// manager's Open with, and those its command line gives of every kind
+	// the library takes, also in builds made without mygo build.
+	mygo.App.SetOpenFileExtensions(localfiles.Extensions()...)
+	mygo.App.OnOpenFile(a.OpenFile)
 	mygo.App.WhenReady(a.Start)
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)

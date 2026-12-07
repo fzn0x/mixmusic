@@ -19,6 +19,8 @@ reads the folder and the folders in it, and keeps what it finds:
   folders in it can't be read, as one MixMusic isn't allowed to read.
 - **Remove** takes a folder out of the library. Its files stay where they
   are, and its tracks stay in your mixes, greyed.
+- **Leave out a folder** picks folders inside one, as a folder of sound
+  samples, as many as you want: see [Leave things out](#leave-things-out).
 - **Rescan** reads the folders again now. MixMusic also reads them as it
   starts, quietly, and when you add or remove one.
 
@@ -48,6 +50,28 @@ over. Files and folders play whatever their names hold, even names that
 aren't valid UTF-8, as on some Linux drives: MixMusic keeps their paths
 in base64, so that they name the same files after a restart.
 
+## Leave things out
+
+Settings › Playback › Music on this computer leaves out of the library
+what you don't want in it, without touching the files:
+
+- **Leave out a folder**, in a folder's row, picks folders inside it. A
+  scan, and the watch of the folders, pass over them, and the folder's row
+  lists each, with how many tracks it leaves out, and remove, which takes
+  it back in: a scan then reads it.
+- **Skip files shorter than** leaves out the tracks shorter than a length,
+  from 15 seconds to 3 minutes, as voice memos and sound effects: Off
+  leaves none out. It goes by the lengths MixMusic knows already, without
+  reading the files again, and says how many tracks it leaves out.
+- **Hide from library**, in the menu of a song on this computer, leaves
+  out its file, with Undo. Settings lists the files hidden, under Hidden
+  from library, each with show again.
+
+What's left out shows nowhere in the library, Library › On this computer
+and the search, but still plays where you put it, as in your mixes or the
+queue. The settings keep it, as `leftOutFolders`, `skipShorter` and
+`hiddenFiles` in `settings.json`.
+
 ## On phones and tablets
 
 A phone or a tablet has one folder of music, and Library › On this device
@@ -62,8 +86,9 @@ shows its songs:
   which copies the songs you pick into it.
 
 Settings › Playback › Music on this device shows the folder, with the same
-ways. There is no folder to add or remove there: the system decides where
-an app may read.
+ways. There is no folder to add or remove there, or to leave out: the
+system decides where an app may read. Skip files shorter than and Hide
+from library work there as on a computer, as for voice notes.
 
 ## Open files without a folder
 
@@ -75,6 +100,23 @@ MixMusic keeps none of them in the library: they play as long as their
 files are where they were, from the queue, your mixes or your liked
 songs.
 
+### Open with MixMusic
+
+Your file manager offers MixMusic to open music files, in its Open with:
+MP3, FLAC, Ogg, Opus, M4A and WAV files, but `.mp4`, which mostly holds
+video. MixMusic takes the place of no app that opens them now: on Windows
+it's one more app of Open with, and on macOS the system's player stays
+the one a double click opens. Files dropped on MixMusic's icon in the
+Dock, and files given on its command line, of every kind the library
+takes, open the same way.
+
+They play as the files of Open music files do, up to 2,000, in the order
+of their names, and the window shows. Files that come within half a
+second of each other, as those of one Open with, play as one queue. With
+MixMusic running, they go to it, rather than start it again. A Linux
+package that isn't made with MyGo's build, as the Flatpak of Flathub and
+the Nix package, lists the same kinds in its desktop entry.
+
 ## Library › On this computer
 
 The [Library page](library.md#the-library-page)'s On this computer pivot
@@ -83,7 +125,10 @@ shows how many tracks your folders hold, and:
 - **Songs:** every track, the [copies of one song](#copies-of-one-song)
   once, with Play, Shuffle and open files, a box that
   searches the list, and a Sort menu: the list's own order, by album and
-  track number, Title, Artist, Length or Plays.
+  track number, Title, Artist, Length, Plays or Date added, newest first,
+  the day MixMusic first found the file (or, for a file it knew before
+  it kept that, the file's time of change). Reverse order, at the end of
+  the menu, turns any of them the other way, and the menu says so.
 - **Albums:** the albums your files' tags name, with their covers. An
   album is grouped by its title and its album artist, or, without an
   album artist, by the folder its files are in, as an album's files
@@ -91,6 +136,13 @@ shows how many tracks your folders hold, and:
   Various artists. Its page plays it.
 - **Artists:** the artists of your files, whose page lists their songs
   and albums.
+- **Folders:** each folder that holds tracks, as your files are kept,
+  however well they're tagged: its name, its path in its music folder,
+  how many tracks it holds, with those of the folders in it, and its
+  first cover. A folder's page lists the folders in it, then its tracks,
+  by their disc, track number and file name; Play and Shuffle take those
+  of the folders in it too. A folder's name never becomes an album's:
+  nothing new of a track reaches Last.fm, Discord or the lyrics.
 
 From N folders, beside the sections, tells where they come from, and
 manage opens Settings.
@@ -270,7 +322,8 @@ a service doesn't apply to them:
 ## Privacy
 
 Nothing of your music files leaves your computer. MixMusic keeps an index
-of what your folders hold, their paths and tags, in `local-files.json` in
+of what your folders hold, their paths and tags, and when it found each,
+in `local-files.json` in
 your [data folder](data-and-privacy.md#the-data-folder), the copies of
 one song in `local-copies.json` beside it, and their covers in the cache
 folder's `local-art`.

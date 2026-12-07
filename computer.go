@@ -19,8 +19,14 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// computerViews are the sections of Library › On this computer.
-var computerViews = []string{"songs", "albums", "artists"}
+// computerViews are the sections of Library › On this computer: Folders
+// (computerfolders.go) last.
+var computerViews = []string{"songs", "albums", "artists", "folders"}
+
+// computerViewLabels are the labels of the sections, in their order.
+func computerViewLabels() []string {
+	return []string{locales.SearchSongs(), locales.SearchAlbums(), locales.SearchArtists(), locales.ComputerFolders()}
+}
 
 // computerPage is what Library › On this computer keeps between frames:
 // the section it shows, and how many tiles of albums and artists; and
@@ -70,10 +76,10 @@ func (s *shell) computerLibrary(c *ui.Context) {
 		})
 		return
 	}
-	albums, artists := lf.Albums(), lf.Artists()
+	albums, artists, folders := lf.Albums(), lf.Artists(), lf.Folders()
 	page := &s.computer
 	ui.Row(c).Gap(16).Wrap().AlignItems(ui.Center).Margin(0, 0, 24).Children(func() {
-		s.chips(c, computerViews, []int{len(tracks), len(albums), len(artists)}, &page.view)
+		s.chips(c, computerViewLabels(), []int{len(tracks), len(albums), len(artists), len(folders)}, &page.view)
 		ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Children(func() {
 			if st.Scanning {
 				ui.Text(c, scanLine(st)+" · ")
@@ -96,7 +102,9 @@ func (s *shell) computerLibrary(c *ui.Context) {
 				s.openMusicFiles()
 			}
 		})
-		view := s.trackTools(c, "computer", "list", tracks)
+		// Songs sort by when their files came too, and turn any sort the
+		// other way (#645).
+		view := s.trackToolsWith(c, "computer", "list", tracks, trackToolsOptions{added: lf.AddedRanks(), reverse: true})
 		s.trackList(c, "computer", view.tracks, trackListOptions{art: true, album: true,
 			empty: locales.ComputerNoMatch(s.searching("computer"))})
 	case "albums":
@@ -115,6 +123,14 @@ func (s *shell) computerLibrary(c *ui.Context) {
 			}
 		})
 		s.moreTiles(c, len(artists))
+	case "folders":
+		page.tiles = max(page.tiles, computerTiles)
+		s.tileWrap(c, func() {
+			for i, f := range folders[:min(len(folders), page.tiles)] {
+				s.folderTile(c, "computer-folder-"+count(i), f)
+			}
+		})
+		s.moreTiles(c, len(folders))
 	}
 }
 
@@ -235,12 +251,15 @@ func (s *shell) computerSettings(c *ui.Context) {
 					}
 				}
 			}, func() {
+				s.leaveOutButton(c, i, folder)
 				if s.button(c, "computer-folder-remove-"+count(i), locales.ComputerSettingsRemove(), false).Label(locales.ComputerSettingsRemoveLabel(folder)).Clicked() {
 					s.removeMusicFolder(folder)
 				}
 			}, folder)
+			s.leftOutRows(c, st, folder)
 		}
 		s.unwatchedFolders(c)
+		s.leaveOutRows(c)
 	})
 }
 
@@ -382,6 +401,7 @@ func (s *shell) localItems(m *ui.Menu, t media.Track) {
 	if m.Item(label).Chosen() {
 		mygo.Shell.ShowItemInFolder(path)
 	}
+	s.hideFileItem(m, t, path)
 	s.tagItems(m, t)
 }
 

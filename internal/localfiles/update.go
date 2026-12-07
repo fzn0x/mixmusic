@@ -31,10 +31,11 @@ func (x *Index) scanAlone(ctx context.Context, folders []string) error {
 // it was made, renamed or removed, so that a folder there is read whole,
 // and false when it was only written: the file there, when it's new to the
 // index or its size or time of change changed, and the music files of a
-// folder made or renamed to, but those of hidden folders, as a scan reads
-// them. It drops the files that went, and those of a folder that went,
-// but keeps those of a folder it can't read. Paths beyond the folders the
-// last scan read are passed over. It reports whether a folder of music
+// folder made or renamed to, but those of hidden folders and of folders
+// left out, as a scan reads them. It drops the files that went, and those
+// of a folder that went, but keeps those of a folder it can't read. Paths
+// beyond the folders the last scan read are passed over, as are those in
+// folders left out. It reports whether a folder of music
 // itself changed, as when it was renamed or removed, its drive unplugged,
 // or it came back, which only a scan tells of.
 func (x *Index) update(ctx context.Context, changed map[string]bool) (rescan bool) {
@@ -44,7 +45,7 @@ func (x *Index) update(ctx context.Context, changed map[string]bool) (rescan boo
 		return false
 	}
 	x.mu.Lock()
-	old, folders := x.entries, slices.Clone(x.folders)
+	old, folders, left := x.entries, slices.Clone(x.folders), x.leave.folders
 	x.mu.Unlock()
 	if len(folders) == 0 {
 		return false // no scan yet: the first reads them
@@ -72,7 +73,7 @@ func (x *Index) update(ctx context.Context, changed map[string]bool) (rescan boo
 		case folders[i].Problem != "":
 			rescan = true // back, as the last scan couldn't read it
 			continue
-		case hiddenIn(folders[i].Path, p):
+		case hiddenIn(folders[i].Path, p), inFolder(p, left):
 			continue
 		}
 		info, err := os.Lstat(p)
@@ -90,7 +91,7 @@ func (x *Index) update(ctx context.Context, changed map[string]bool) (rescan boo
 		case info.IsDir() && !changed[p]:
 			// Written in: its files tell what changed.
 		case info.IsDir() && !strings.HasPrefix(info.Name(), "."):
-			in, failed := walkDir(ctx, p)
+			in, failed := walkDir(ctx, p, left)
 			files = append(files, in...)
 			for _, dir := range failed {
 				unread[dir] = true
@@ -127,6 +128,7 @@ func (x *Index) update(ctx context.Context, changed map[string]bool) (rescan boo
 	if ctx.Err() != nil {
 		return false
 	}
+	stamp(read, old, x.now())
 	for path, e := range read {
 		next[path] = e
 		dirty = true
@@ -163,10 +165,10 @@ func (x *Index) update(ctx context.Context, changed map[string]bool) (rescan boo
 }
 
 // walkDir finds the music files of dir and of the folders in it, but
-// hidden ones, as a scan does, and the folders in it and files it couldn't
-// read, whose entries stay as they were: those gone as it came to them
-// hold nothing.
-func walkDir(ctx context.Context, dir string) (files []found, unread []string) {
+// hidden ones and those of left, the folders left out, by pathKey, as a
+// scan does, and the folders in it and files it couldn't read, whose
+// entries stay as they were: those gone as it came to them hold nothing.
+func walkDir(ctx context.Context, dir string, left map[string]bool) (files []found, unread []string) {
 	_ = WalkRoot(dir, func(path string, d fs.DirEntry, err error) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -178,7 +180,7 @@ func walkDir(ctx context.Context, dir string) (files []found, unread []string) {
 			unread = append(unread, path)
 			return nil // what else it holds
 		case d.IsDir():
-			if path != dir && strings.HasPrefix(d.Name(), ".") {
+			if path != dir && (strings.HasPrefix(d.Name(), ".") || left[pathKey(path)]) {
 				return filepath.SkipDir
 			}
 			return nil

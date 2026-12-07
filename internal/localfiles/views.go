@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"unicode"
 
 	"golang.org/x/text/unicode/norm"
@@ -39,6 +40,17 @@ type views struct {
 	byAlbum  map[string]int
 	byArtist map[string]int
 	text     []string
+	// short counts the tracks left out as too short (leaveout.go), and
+	// added ranks the tracks by when their files came (added.go).
+	short int
+	added map[string]int
+	// folders are the folders of the tracks (folders.go), made of shown,
+	// the entries the views show, up to roots, the music folders, when
+	// first asked for.
+	shown       []Entry
+	roots       []string
+	foldersOnce sync.Once
+	folders     *folderTree
 }
 
 // view returns the views of the index as it is.
@@ -51,10 +63,27 @@ func (x *Index) view() *views {
 	v := &views{version: x.version, byAlbum: map[string]int{}, byArtist: map[string]int{}}
 	var entries []Entry
 	for _, e := range x.entries {
-		if e.Skipped == "" {
-			entries = append(entries, e)
+		if e.Skipped != "" {
+			continue
 		}
+		// What the settings leave out shows nowhere (leaveout.go).
+		if out, short := x.leave.why(e); out {
+			if short {
+				v.short++
+			}
+			continue
+		}
+		entries = append(entries, e)
 	}
+	v.shown = entries
+	for _, f := range x.folders {
+		v.roots = append(v.roots, f.Path)
+	}
+	shown := make(map[string]bool, len(entries))
+	for _, e := range entries {
+		shown[e.Path] = true
+	}
+	var leads []Entry
 	// Tracks in the order of their albums, then of their numbers and
 	// titles, as a shelf of records.
 	keys := make(map[string][2]string, len(entries))
@@ -76,16 +105,19 @@ func (x *Index) view() *views {
 		// A song with copies shows once, as its best copy, which its
 		// other copies' albums find too; an album shows its own files.
 		song, lead := x.copies.state.ofPath[e.Path], true
-		shown, text := t, t.Title+" "+t.ArtistNames()+" "+e.Album+" "+strings.Join(e.AlbumArtists, " ")
+		track, text := t, t.Title+" "+t.ArtistNames()+" "+e.Album+" "+strings.Join(e.AlbumArtists, " ")
 		if song != nil {
-			lead, shown.ID = x.leadOf(song) == e.Path, song.id
+			// Its first copy the library shows: one left out leaves the
+			// song to the next.
+			lead, track.ID = leadIn(song, shown) == e.Path, song.id
 			for _, p := range song.copies[1:] {
 				text += " " + x.entries[p].Album
 			}
 		}
 		if lead {
-			v.tracks = append(v.tracks, shown)
+			v.tracks = append(v.tracks, track)
 			v.text = append(v.text, fold(text))
+			leads = append(leads, e)
 		}
 		if t.Album != nil {
 			a, ok := albumOf[t.Album.ID]
@@ -117,8 +149,8 @@ func (x *Index) view() *views {
 				artistOrder = append(artistOrder, id)
 			}
 			if lead && slices.ContainsFunc(e.Artists, func(n string) bool { return fold(n) == fold(name) }) &&
-				!slices.ContainsFunc(r.TopTracks, func(t2 media.Track) bool { return t2.ID == shown.ID }) {
-				r.TopTracks = append(r.TopTracks, shown)
+				!slices.ContainsFunc(r.TopTracks, func(t2 media.Track) bool { return t2.ID == track.ID }) {
+				r.TopTracks = append(r.TopTracks, track)
 			}
 			if len(r.Artwork) == 0 {
 				r.Artwork = t.Artwork
@@ -151,8 +183,24 @@ func (x *Index) view() *views {
 		v.byArtist[id] = len(v.artists)
 		v.artists = append(v.artists, *r)
 	}
+	ids := make([]string, len(v.tracks))
+	for i, t := range v.tracks {
+		ids[i] = t.ID
+	}
+	v.added = addedRanks(ids, leads)
 	x.views = v
 	return v
+}
+
+// leadIn is the path of the first copy of a song among shown, the files
+// the library shows, "" for none.
+func leadIn(s *linkedSong, shown map[string]bool) string {
+	for _, p := range s.copies {
+		if shown[p] {
+			return p
+		}
+	}
+	return ""
 }
 
 // albumArtists are the artists of an album: its album artists, else the

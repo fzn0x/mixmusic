@@ -15,17 +15,38 @@ import (
 // first, and their labels after it.
 var trackSorts = []string{"order", "title", "artist", "length", "plays"}
 
+// addedSort is the order of when the tracks' files came to the library,
+// newest first, which the songs on this computer offer after the others
+// (#645).
+const addedSort = "added"
+
+// trackToolsOptions are what the tools of a list offer besides the sorts
+// of every list: none, of the zero value.
+type trackToolsOptions struct {
+	// added ranks the tracks by when their files came to the library,
+	// newest first, by their IDs: set, the sorts offer Date added.
+	added map[string]int
+	// reverse offers Reverse order, which turns any sort the other way.
+	reverse bool
+}
+
 // trackTool is how the user sorted a list of tracks, and what they search
 // in it.
 type trackTool struct {
 	sort  string
 	query string
+	// reverse turns the sort the other way, and added is what the sort by
+	// Date added ranks by (trackToolsOptions).
+	reverse bool
+	added   map[string]int
 	// view is the view made last: of the tracks of, sorted by viewSort and
 	// searched for viewQuery. A list of thousands of tracks sorts once, not
 	// in every frame.
 	view                trackView
 	of                  []media.Track
 	viewSort, viewQuery string
+	// viewReverse is whether the view made last is turned the other way.
+	viewReverse bool
 	// viewPlays is the version of the library whose plays a view sorted
 	// by plays counted, 0 for the other sorts.
 	viewPlays uint64
@@ -38,9 +59,13 @@ type trackTool struct {
 func (t *trackTool) viewOf(tracks []media.Track, plays playCounter) trackView {
 	same := len(t.of) == len(tracks) && (len(tracks) == 0 || &t.of[0] == &tracks[0])
 	version := playsVersion(t.sort, plays)
-	if !same || t.viewSort != t.sort || t.viewQuery != t.query || t.viewPlays != version {
-		t.view = viewTracks(tracks, t.sort, t.query, playCounts(t.sort, plays))
-		t.of, t.viewSort, t.viewQuery, t.viewPlays = tracks, t.sort, t.query, version
+	if !same || t.viewSort != t.sort || t.viewQuery != t.query || t.viewPlays != version || t.viewReverse != t.reverse {
+		counts := playCounts(t.sort, plays)
+		if t.sort == addedSort {
+			counts = t.added
+		}
+		t.view = viewTracksOf(tracks, t.sort, t.query, counts, t.reverse)
+		t.of, t.viewSort, t.viewQuery, t.viewPlays, t.viewReverse = tracks, t.sort, t.query, version, t.reverse
 	}
 	return t.view
 }
@@ -61,6 +86,11 @@ type trackView struct {
 // start, under them, and the page keeps the room for them to stay there,
 // however few tracks match.
 func (s *shell) trackTools(c *ui.Context, key, noun string, tracks []media.Track) trackView {
+	return s.trackToolsWith(c, key, noun, tracks, trackToolsOptions{})
+}
+
+// trackToolsWith is trackTools, whose sorts offer what opts does too.
+func (s *shell) trackToolsWith(c *ui.Context, key, noun string, tracks []media.Track, opts trackToolsOptions) trackView {
 	k := &s.lk
 	tool := s.tools[key]
 	if tool == nil {
@@ -70,25 +100,20 @@ func (s *shell) trackTools(c *ui.Context, key, noun string, tracks []media.Track
 	if len(tracks) < 2 {
 		return viewTracks(tracks, "order", "", nil)
 	}
+	tool.added = opts.added
 	view := tool.viewOf(tracks, s.svc.Collection)
 	row, pin := s.pinRow(c, key+"-tools")
-	query, sort := tool.query, tool.sort
+	query, sort, reverse := tool.query, tool.sort, tool.reverse
 	row.Gap(12).Children(func() {
 		s.filterBox(c, key+"-search", locales.TrackToolsSearchPlaceholder(noun), locales.TrackToolsSearchLabel(noun), &tool.query, false, func() { tool.query = "" })
-		labels := []string{locales.TrackToolsOrder(noun), locales.TrackToolsSortTitle(), locales.TrackToolsSortArtist(), locales.TrackToolsSortLength(), locales.TrackToolsSortPlays()}
-		chosen := labels[max(slices.Index(trackSorts, tool.sort), 0)]
-		if s.selectOf(c.Key(key+"-sort"), &chosen, labels).Width(180).Label(locales.TrackToolsSortBy()).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
-				tool.sort = trackSorts[i]
-			}
-		}
+		s.trackSortSelect(c, key, noun, tool, opts)
 		if strings.TrimSpace(tool.query) != "" {
 			ui.Text(c, locales.TrackToolsShown(len(view.tracks), len(tracks))).FontSize(k.smallSize()).TextColor(k.muted).
 				FontFeatures("tnum")
 		}
 	})
 	if pin != nil && pin.pinned {
-		if tool.query != query || tool.sort != sort {
+		if tool.query != query || tool.sort != sort || tool.reverse != reverse {
 			// The page builds again from there (pageScroll).
 			s.pageScrolled().Y = pin.at()
 		}
@@ -97,6 +122,37 @@ func (s *shell) trackTools(c *ui.Context, key, noun string, tracks []media.Track
 		}
 	}
 	return view
+}
+
+// trackSortSelect is the menu of the sorts of the list of key, which noun
+// names, as tool has them, and those opts offers: Date added, after the
+// others, and Reverse order, which turns the sort chosen the other way,
+// and shows it so.
+func (s *shell) trackSortSelect(c *ui.Context, key, noun string, tool *trackTool, opts trackToolsOptions) {
+	sorts := trackSorts
+	labels := []string{locales.TrackToolsOrder(noun), locales.TrackToolsSortTitle(), locales.TrackToolsSortArtist(), locales.TrackToolsSortLength(), locales.TrackToolsSortPlays()}
+	if opts.added != nil {
+		sorts = append(slices.Clone(sorts), addedSort)
+		labels = append(labels, locales.TrackToolsSortAdded())
+	}
+	at := max(slices.Index(sorts, tool.sort), 0)
+	if tool.reverse && opts.reverse {
+		labels[at] = locales.TrackToolsSortReversed(labels[at])
+	}
+	options := labels
+	if opts.reverse {
+		options = append(slices.Clone(labels), locales.TrackToolsReverse())
+	}
+	chosen := labels[at]
+	if !s.selectOf(c.Key(key+"-sort"), &chosen, options).Width(180).Label(locales.TrackToolsSortBy()).Changed() {
+		return
+	}
+	switch i := slices.Index(options, chosen); {
+	case opts.reverse && i == len(options)-1:
+		tool.reverse = !tool.reverse
+	case i >= 0 && i < len(sorts) && sorts[i] != tool.sort:
+		tool.sort, tool.reverse = sorts[i], false
+	}
 }
 
 // filterBox is the 36px box, outlined or, with tonal controls, filled,
@@ -146,6 +202,14 @@ func (s *shell) searching(key string) string {
 // tools do: tracks that sort the same keep the list's order. plays counts
 // the plays of each track, by its ID, for the sort by plays.
 func viewTracks(tracks []media.Track, sort, query string, plays map[string]int) trackView {
+	return viewTracksOf(tracks, sort, query, plays, false)
+}
+
+// viewTracksOf is viewTracks, turned the other way if reverse. For the
+// sort by Date added, counts ranks the tracks, newest first, by their IDs;
+// for the sort by plays, it counts their plays.
+func viewTracksOf(tracks []media.Track, sort, query string, counts map[string]int, reverse bool) trackView {
+	plays := counts
 	words := strings.Fields(fold(query))
 	type row struct {
 		track media.Track
@@ -177,15 +241,29 @@ func viewTracks(tracks []media.Track, sort, query string, plays map[string]int) 
 		by = func(a, b media.Track) int { return cmp.Compare(a.DurationMs, b.DurationMs) }
 	case "plays":
 		by = byPlays(plays)
+	case addedSort:
+		by = func(a, b media.Track) int { return cmp.Compare(rank(counts, a.ID), rank(counts, b.ID)) }
 	}
 	if by != nil {
 		slices.SortStableFunc(rows, func(a, b row) int { return by(a.track, b.track) })
+	}
+	if reverse {
+		slices.Reverse(rows)
 	}
 	v := trackView{tracks: make([]media.Track, len(rows)), indices: make([]int, len(rows))}
 	for i, r := range rows {
 		v.tracks[i], v.indices[i] = r.track, r.index
 	}
 	return v
+}
+
+// rank is a track's rank of ranks, by its ID: past the others for one
+// they don't rank.
+func rank(ranks map[string]int, id string) int {
+	if r, ok := ranks[id]; ok {
+		return r
+	}
+	return len(ranks)
 }
 
 func allIn(words []string, text string) bool {

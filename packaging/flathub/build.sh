@@ -41,15 +41,16 @@ func init() {
 }
 EOF
 
-# mygo.config.ts's name, identifier and URL scheme, and package.json's
-# version, as mygo build links them in: tools/flathub's tests keep them
-# the same.
+# mygo.config.ts's name, identifier, URL scheme and the extensions of its
+# file associations, and package.json's version, as mygo build links them
+# in: tools/flathub's tests keep them the same.
 mygo=github.com/egoist/mygo
 go build -trimpath -tags mygo_noinspector -o mixmusic -ldflags "-s -w \
 	-X $mygo.packageName=MixMusic \
 	-X $mygo.packageVersion=$version \
 	-X $mygo.packageIdentifier=app.mixmusic.desktop \
 	-X $mygo.packageURLSchemes=mixmusic \
+	-X $mygo.packageFileExtensions=mp3,flac,ogg,oga,opus,m4a,wav,wave \
 	-X $mygo.production=1" .
 
 install -Dm755 mixmusic "$dest/lib/mixmusic/mixmusic"

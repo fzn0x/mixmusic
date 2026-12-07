@@ -100,7 +100,17 @@ in
         "Audio"
         "Player"
       ];
-      mimeTypes = [ "x-scheme-handler/mixmusic" ];
+      # The music files mygo.config.ts's fileAssociations open (#645),
+      # which the Open with of file managers offers MixMusic for, and the
+      # links of its scheme.
+      mimeTypes = [
+        "audio/mpeg"
+        "audio/flac"
+        "audio/ogg"
+        "audio/mp4"
+        "audio/vnd.wave"
+        "x-scheme-handler/mixmusic"
+      ];
     })
   ];
 

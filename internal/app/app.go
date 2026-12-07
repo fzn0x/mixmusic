@@ -318,6 +318,9 @@ type App struct {
 	floating floatingLyrics
 	// onNavigate shows the pages of the main window.
 	onNavigate *func(target string)
+	// opened gathers the files the system opens MixMusic with, for the
+	// main window to play (openfiles.go).
+	opened openedFiles
 	// updates keeps the user's choices of updates.
 	updates *store.File[updatePrefs]
 	// backups is what became of the backups (backup.go).

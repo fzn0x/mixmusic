@@ -19,6 +19,8 @@ func pathSettings(dir string) Settings {
 	s.ColorFile = filepath.Join(dir, "colo\xefrs.json")
 	s.DownloadsFolder = filepath.Join(dir, "Café")
 	s.MusicFolders = []string{filepath.Join(dir, "Café"), filepath.Join(dir, "caf\xe9")}
+	s.LeftOutFolders = []string{filepath.Join(dir, "caf\xe9", "Samples")}
+	s.HiddenFiles = []string{filepath.Join(dir, "Café", "m\xe9mo.m4a")}
 	s.YTDLPPath = filepath.Join(dir, "\xffyt-dlp")
 	return s
 }

@@ -30,6 +30,26 @@
   hands a flag over through the lock before anything else starts; a copy
   that takes the lock itself finds none running, says so, and ends with
   status 1.
+- **Files opened with MixMusic** (`internal/app/openfiles.go`, #645):
+  mygo.config.ts declares the music files' kinds as `fileAssociations`,
+  as a Viewer, of registered MIME types, which Linux tells files by (a
+  type of the `x-` tree MyGo would define as the app's own): the
+  installer lists MixMusic in their `OpenWithProgids` on Windows, the
+  `.deb`'s desktop entry names them, and on macOS the app's
+  `CFBundleDocumentTypes`, which `macos.infoPlist` writes in place of
+  MyGo's, rank it `Alternate`, so that the system's player stays the one
+  a double click opens. `main` registers `App.OpenFile` with
+  `OnOpenFile` before `Run`, and gives MyGo the library's extensions
+  (`SetOpenFileExtensions`), so that a command line's files reach it in
+  every build. They come one by one, from the file manager, the Dock
+  icon or a command line, this start's or a second one's, which the
+  single instance lock hands over after `SecondInstance` shows the
+  window: those within `openWait`, half a second, of each other gather,
+  and go, in the order of their names, to the main window, which plays
+  them as Open music files does (`OnOpenFiles`), or wait for it to open.
+  Flathub's build and the Nix package, made without `mygo build`, link
+  the extensions in and list the MIME types in their desktop entries by
+  hand; `openwith_test.go` and tools/flathub's tests keep them the same.
 - **`internal/nowplaying`** shows what the engine plays in the system's media
   controls, and passes on what they ask: Now Playing on macOS, through
   MediaPlayer, and an MPRIS player on Linux, served by GIO's GDBus, both

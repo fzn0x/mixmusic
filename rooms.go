@@ -29,6 +29,8 @@ type roomView struct {
 	suggestAsk bool
 	// starting is set while a room opens.
 	starting bool
+	// chat is what the window keeps of the room's chat (roomchat.go).
+	chat roomChatView
 }
 
 // roomsPath is the rooms' page, which deep links to a room open too.

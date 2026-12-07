@@ -36,6 +36,9 @@ type podcastPages struct {
 	listening   []media.Track
 	listeningAt uint64
 	listened    bool
+	// views are how the shows' pages list their episodes, by the pages'
+	// keys (podcastview.go).
+	views map[string]*episodeView
 }
 
 // episodePages are the episodes a podcast's page lists: its first page, of
@@ -47,6 +50,9 @@ type episodePages struct {
 	episodes []media.Track
 	more     string
 	loading  bool
+	// failed is set once a page failed to read, which stops reading every
+	// page (loadAllEpisodes) until Load more reads it.
+	failed bool
 	// resume is the first of episodes left partway, or -1, as of the
 	// positions' version resumeAt and resumeOf episodes; resumed tells
 	// that it was found.
@@ -82,7 +88,7 @@ func (s *shell) episodesOf(key string, first *loaded[media.Podcast]) *episodePag
 
 // loadMoreEpisodes reads the page of episodes after those e holds.
 func (s *shell) loadMoreEpisodes(e *episodePages, show media.Ref) {
-	e.loading = true
+	e.loading, e.failed = true, false
 	more := e.more
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
@@ -92,6 +98,7 @@ func (s *shell) loadMoreEpisodes(e *episodePages, show media.Ref) {
 			e.loading = false
 			switch {
 			case err != nil:
+				e.failed = true
 				s.notes = append(s.notes, noticeOf(err))
 			case e.more == more:
 				e.episodes = append(e.episodes, page.Episodes...)
@@ -145,8 +152,8 @@ func (s *shell) podcastPage(c *ui.Context, id string) {
 				})
 			})
 		}
-		s.episodeList(c, "episodes", episodes, episodeListOptions{empty: locales.PodcastsNoEpisodes()})
-		if pages.more != "" {
+		s.podcastEpisodes(c, key, pages, media.Ref{ID: p.ID, Name: p.Title})
+		if pages.more != "" && (!s.viewOf(key).wantsAll() || pages.failed) {
 			ui.Row(c).Margin(16, 0, 0).Children(func() {
 				if s.button(c, "more-episodes", locales.PodcastsLoadMore(), false).Disabled(pages.loading).Clicked() {
 					s.loadMoreEpisodes(pages, media.Ref{ID: p.ID, Name: p.Title})
@@ -313,6 +320,10 @@ type episodeListOptions struct {
 	// remove offers to take each episode out of Keep listening, on its
 	// row and in its menu (#647).
 	remove bool
+	// all are the episodes the queue goes on from, newest first, when
+	// the list shows some of them, or in another order: a show's page,
+	// searched (podcastview.go).
+	all []media.Track
 }
 
 // episodeList lists episodes: their artwork, title, day, length and what
@@ -358,10 +369,14 @@ func (s *shell) episodeRow(c *ui.Context, key string, i int, episodes []media.Tr
 		row.Background(k.hover)
 	}
 	play := func() {
+		list, at := episodes, i
+		if j := slices.IndexFunc(o.all, func(x media.Track) bool { return x.ID == t.ID }); j >= 0 {
+			list, at = o.all, j
+		}
 		if current {
 			s.p.Toggle()
 		} else {
-			s.p.PlayTracks(episodeQueue(episodes, i, s.episodePlayed), 0)
+			s.p.PlayTracks(episodeQueue(list, at, s.episodePlayed), 0)
 		}
 	}
 	if row.DoubleClicked() {

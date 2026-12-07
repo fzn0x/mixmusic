@@ -35780,6 +35780,22 @@ func (msgs Messages) PodcastsGoToPodcast() string {
 	return Catalog.Format(msgs.locale, "podcastsGoToPodcast", nil)
 }
 
+// PodcastsHidePlayed says "Hide played"
+// in the language the app shows.
+//
+// Label of a switch above the episodes of a show's page: on, the episodes
+// the user heard to their end don't show, on every show's page.
+func PodcastsHidePlayed() string { return In(i18n.Locale()).PodcastsHidePlayed() }
+
+// PodcastsHidePlayed says "Hide played"
+// in the language of msgs.
+//
+// Label of a switch above the episodes of a show's page: on, the episodes
+// the user heard to their end don't show, on every show's page.
+func (msgs Messages) PodcastsHidePlayed() string {
+	return Catalog.Format(msgs.locale, "podcastsHidePlayed", nil)
+}
+
 // PodcastsKeepListening says "Keep listening"
 // in the language the app shows.
 func PodcastsKeepListening() string { return In(i18n.Locale()).PodcastsKeepListening() }
@@ -35818,6 +35834,22 @@ func PodcastsLoadMore() string { return In(i18n.Locale()).PodcastsLoadMore() }
 // in the language of msgs.
 func (msgs Messages) PodcastsLoadMore() string {
 	return Catalog.Format(msgs.locale, "podcastsLoadMore", nil)
+}
+
+// PodcastsLoadingRest says "Loading the rest of the show…"
+// in the language the app shows.
+//
+// Line on a show's page while its episodes are listed oldest first, or
+// searched, and MixMusic reads the show's older episodes, page by page.
+func PodcastsLoadingRest() string { return In(i18n.Locale()).PodcastsLoadingRest() }
+
+// PodcastsLoadingRest says "Loading the rest of the show…"
+// in the language of msgs.
+//
+// Line on a show's page while its episodes are listed oldest first, or
+// searched, and MixMusic reads the show's older episodes, page by page.
+func (msgs Messages) PodcastsLoadingRest() string {
+	return Catalog.Format(msgs.locale, "podcastsLoadingRest", nil)
 }
 
 // PodcastsMarkPlayed says "Mark as played"
@@ -35888,6 +35920,22 @@ func PodcastsNothingToPlay() string { return In(i18n.Locale()).PodcastsNothingTo
 // in the language of msgs.
 func (msgs Messages) PodcastsNothingToPlay() string {
 	return Catalog.Format(msgs.locale, "podcastsNothingToPlay", nil)
+}
+
+// PodcastsNothingUnplayed says "You heard every episode here."
+// in the language the app shows.
+//
+// Line on a show's page in place of its episodes, while Hide played
+// (podcastsHidePlayed) is on and every episode listed was heard to its end.
+func PodcastsNothingUnplayed() string { return In(i18n.Locale()).PodcastsNothingUnplayed() }
+
+// PodcastsNothingUnplayed says "You heard every episode here."
+// in the language of msgs.
+//
+// Line on a show's page in place of its episodes, while Hide played
+// (podcastsHidePlayed) is on and every episode listed was heard to its end.
+func (msgs Messages) PodcastsNothingUnplayed() string {
+	return Catalog.Format(msgs.locale, "podcastsNothingUnplayed", nil)
 }
 
 // PodcastsOpen says "Open"
@@ -36024,6 +36072,24 @@ func PodcastsSavedOn(source string) string { return In(i18n.Locale()).PodcastsSa
 // in the language of msgs.
 func (msgs Messages) PodcastsSavedOn(source string) string {
 	return Catalog.Format(msgs.locale, "podcastsSavedOn", map[string]any{"source": source})
+}
+
+// PodcastsSearchEpisodes says "Search episodes"
+// in the language the app shows.
+//
+// Placeholder and label of the search box above the episodes of a show's
+// page: it finds the show's episodes by every word typed, in their titles
+// and descriptions.
+func PodcastsSearchEpisodes() string { return In(i18n.Locale()).PodcastsSearchEpisodes() }
+
+// PodcastsSearchEpisodes says "Search episodes"
+// in the language of msgs.
+//
+// Placeholder and label of the search box above the episodes of a show's
+// page: it finds the show's episodes by every word typed, in their titles
+// and descriptions.
+func (msgs Messages) PodcastsSearchEpisodes() string {
+	return Catalog.Format(msgs.locale, "podcastsSearchEpisodes", nil)
 }
 
 // PodcastsSettingsPlayback says "Settings › Playback"

@@ -37,6 +37,8 @@ type episodeEntry struct {
 	Images      []image      `json:"images"`
 	External    externalURLs `json:"external_urls"`
 	Show        *show        `json:"show"`
+	// Description is the episode's description, as plain text.
+	Description string `json:"description"`
 	// ResumePoint is where the user left the episode, for a sign-in that
 	// may read it (user-read-playback-position).
 	ResumePoint *struct {
@@ -78,7 +80,7 @@ func toEpisode(e *episodeEntry, of media.Ref) (media.Track, bool) {
 	if e.Show != nil && e.Show.ID != "" {
 		of = media.Ref{ID: media.ID(media.SourceSpotify, e.Show.ID), Name: e.Show.Name}
 	}
-	ep := &media.Episode{Show: of, Released: e.ReleaseDate}
+	ep := &media.Episode{Show: of, Released: e.ReleaseDate, Description: e.Description}
 	if r := e.ResumePoint; r != nil {
 		ep.Played, ep.ResumeMs = r.FullyPlayed, r.ResumePositionMs
 	}

@@ -140,7 +140,8 @@ func episodesOf(contents []node, show media.Ref) []media.Track {
 }
 
 // parseMultiRowItem reads a musicMultiRowListItemRenderer: an episode's
-// row, with its title, "58K views • 8h ago" and its length. show is the
+// row, with its title, "58K views • 8h ago", its length and the start of
+// its description. show is the
 // podcast whose page holds it, if known.
 func parseMultiRowItem(r node, show media.Ref) (media.Item, bool) {
 	watch := r.get("onTap", "watchEndpoint")
@@ -158,6 +159,7 @@ func parseMultiRowItem(r node, show media.Ref) (media.Item, bool) {
 		line.show = show
 	}
 	t := newEpisode(videoID, title, line, episodeArt(thumbnailList(r)))
+	t.Episode.Description = r.get("description").text()
 	readProgress(t, r.get("playbackProgress", "musicPlaybackProgressRenderer"))
 	return media.Item{Kind: media.ItemTrack, Track: t}, true
 }

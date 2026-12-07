@@ -11370,6 +11370,10 @@
   "podcastsFollowing": "following",
   "podcastsFollowingTitle": "Following",
   "podcastsGoToPodcast": "Go to podcast",
+  "podcastsHidePlayed": "Hide played",
+  "@podcastsHidePlayed": {
+    "description": "Label of a switch above the episodes of a show's page: on, the episodes the user heard to their end don't show, on every show's page."
+  },
   "podcastsKeepListening": "Keep listening",
   "podcastsKind": "podcast",
   "podcastsLeft": "{time} left",
@@ -11381,6 +11385,10 @@
     }
   },
   "podcastsLoadMore": "load more episodes",
+  "podcastsLoadingRest": "Loading the rest of the show…",
+  "@podcastsLoadingRest": {
+    "description": "Line on a show's page while its episodes are listed oldest first, or searched, and MixMusic reads the show's older episodes, page by page."
+  },
   "podcastsMarkPlayed": "Mark as played",
   "podcastsMarkUnplayed": "Mark as unplayed",
   "podcastsMoreFor": "More for {title}",
@@ -11395,6 +11403,10 @@
   "podcastsNoMatch": "No episodes match.",
   "podcastsNothingFollowed": "Nothing followed yet",
   "podcastsNothingToPlay": "Nothing to play here",
+  "podcastsNothingUnplayed": "You heard every episode here.",
+  "@podcastsNothingUnplayed": {
+    "description": "Line on a show's page in place of its episodes, while Hide played (podcastsHidePlayed) is on and every episode listed was heard to its end."
+  },
   "podcastsOpen": "Open",
   "podcastsPauseTitle": "Pause {title}",
   "@podcastsPauseTitle": {
@@ -11445,6 +11457,10 @@
         "type": "String"
       }
     }
+  },
+  "podcastsSearchEpisodes": "Search episodes",
+  "@podcastsSearchEpisodes": {
+    "description": "Placeholder and label of the search box above the episodes of a show's page: it finds the show's episodes by every word typed, in their titles and descriptions."
   },
   "podcastsSettingsPlayback": "Settings › Playback",
   "podcastsSpotifyOnly": "Spotify's podcasts play only from Spotify: choose “In MixMusic, from Spotify” or “On Spotify Connect” in {link}.",

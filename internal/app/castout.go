@@ -173,7 +173,12 @@ func videoOf(rawURL string) (videoID string, surround bool, err error) {
 		return "", false, worded(errLocalCast.Error(), locales.CastLocalFiles(), errLocalCast)
 	}
 	id, ok := strings.CutPrefix(u.Path, "/yt/")
-	id, surround = strings.CutSuffix(id, stream.SurroundSuffix)
+	// A track that started with the stream found signed out casts its
+	// video as any other: the cast server finds the device its own.
+	id, signedOut := strings.CutSuffix(id, stream.SignedOutSuffix)
+	if !signedOut {
+		id, surround = strings.CutSuffix(id, stream.SurroundSuffix)
+	}
 	if !ok || !stream.ValidVideoID(id) {
 		return "", false, worded("this track's audio can't play on a cast device", locales.CastCantPlayAudio(), nil)
 	}

@@ -42,7 +42,7 @@ How MixMusic plays; [Playing music](playing-music.md) tells all of it.
 | [Sound mood](playing-music.md#sound-moods) | **Off**, **Slowed + reverb**, **Nightcore** or **8D**, for songs; with 8D, its **8D period**, from 3 to 30 seconds (8 at first), and its **8D direction**, left to right or right to left. |
 | [Sleep timer](playing-music.md#a-sleep-timer) | **Fade out**: off, 10, 30, 60 or 120 seconds, 30 at first. **Let the track finish**. **Start the sleep timer by itself**, off at first; once on, its **Window**, the same **Every day**, 22:00 to 06:00 at first, or **By day of the week**, each day with its switch. |
 | [Identify a song](identify.md) | The key of its service, AudD's API token or an ACRCloud project's host, access key and access secret, kept in the system's credential store, with **Remove**. **Play a song once it's named**, off at first. **Keep a history**, on at first. Not on phones. |
-| [Music videos](playing-music.md#the-picture-of-music-videos) | **Show the video of music videos**, on the now playing page. |
+| [Music videos](playing-music.md#the-picture-of-music-videos) | **Show the video of music videos**, on the now playing page. **[Hide music videos](playing-music.md#hiding-music-videos-and-shorts-playlists)**: they don't show where the services list music, and the queue passes over them; one you pick still plays. **Hide YouTube Shorts playlists**, out of Home and the search. Both off at first. |
 | [Moving covers](playing-music.md#moving-covers) | **Show moving covers**: GIF covers move on the now playing page and a mix's page. Off at first. **[Show songs' clips](playing-music.md#songs-own-clips)**, under it while a plugin gives songs' own clips: they loop in place of the cover. On at first; greyed while moving covers are off. |
 | [Explicit content](playing-music.md#hiding-explicit-content) | **[Prefer clean versions](playing-music.md#versions-of-an-album)**: an album that comes explicit and clean shows its clean version, and opens on it. **[Hide explicit content](playing-music.md#hiding-explicit-content)**: the songs, albums and videos marked explicit don't show where the services list music, and never play or download; Prefer clean versions stays on meanwhile. |
 | [Equalizer](playing-music.md#the-equalizer) | The **Equalizer** switch, a **Preset**, the preamp, and the ten bands, which go from −12 to +12 dB. |
@@ -61,7 +61,8 @@ How MixMusic plays; [Playing music](playing-music.md) tells all of it.
 
 The [Music services](accounts.md#music-services) switches, which show
 Spotify and YouTube Music or leave them out, then your YouTube Music,
-Spotify, Last.fm, ListenBrainz and Libre.fm accounts: signing in and out, the YouTube Music channel you use, the switch that adds what you
+Spotify, Last.fm, ListenBrainz and Libre.fm accounts: signing in and out, the YouTube Music channel you use, the
+[Country](accounts.md#the-country-of-its-content) of YouTube Music's charts and Home, the switch that adds what you
 play to your YouTube Music history, and for each scrobbling service the
 switch that pauses scrobbling, how many scrobbles wait, and **Send likes as
 loves**.

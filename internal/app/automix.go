@@ -339,16 +339,20 @@ func (a *App) stopMixpoints() {
 // when the next comes later.
 const longestLine = 8 * time.Second
 
-// Vocals returns when track sings, as its synced lyrics tell, as
-// player.Sung: each line from its time to the next's, or its words' own
-// times; none for lyrics that aren't synced.
-func (s playerServices) Vocals(ctx context.Context, track media.Track) ([]automix.Span, error) {
+// Vocals returns when track sings, as its lyrics tell, as player.Sung:
+// each line from its time to the next's, or its words' own times, of
+// synced lyrics; nowhere, of lyrics that mark it instrumental; unknown, of
+// lyrics that are neither.
+func (s playerServices) Vocals(ctx context.Context, track media.Track) (automix.Vocals, error) {
 	l, err := (&Catalog{s.a}).Lyrics(ctx, track)
 	if err != nil {
-		return nil, err
+		return automix.Vocals{}, err
 	}
-	if !l.Synced || l.Instrumental {
-		return nil, nil
+	if l.Instrumental {
+		return automix.Vocals{Known: true}, nil
+	}
+	if !l.Synced {
+		return automix.Vocals{}, nil
 	}
 	var spans []automix.Span
 	for i, line := range l.Lines {
@@ -368,7 +372,7 @@ func (s playerServices) Vocals(ctx context.Context, track media.Track) ([]automi
 			spans = append(spans, automix.Span{From: from, To: to})
 		}
 	}
-	return spans, nil
+	return automix.Vocals{Spans: spans, Known: true}, nil
 }
 
 // SchedulesMixes reports that the engine starts a crossfade at a time of

@@ -12,11 +12,20 @@ package player
 // before it, the player tells the engine that time (audio.Cue's At), the
 // engine starts the blend there, within a quantum, and tells Mixed, at
 // which the next entry becomes current. A Stream that can't start one at
-// a time has the player start it as the time it hears reaches it. A seek
+// a time has the player start it as the time it hears reaches it, and no
+// loop mix (#653), which loops the song that plays from that time. A seek
 // calls off a blend that waits, and ends one under way.
+//
+// Whether two songs get a loop mix depends on their lyrics, which tell
+// when they sing: with Automix on, the seek bars mark the blend once the
+// lyrics of both songs answered too, so that what the mark shows is what
+// plays. Match keys moves the pitch of the song that plays through a
+// blend on the beat when their keys clash, when both play on the same
+// tape, as their keys are heard alike then.
 
 import (
 	"context"
+	"math"
 	"net/url"
 	"time"
 
@@ -38,11 +47,12 @@ type Mixer interface {
 }
 
 // Sung is what the player asks of the app of when songs sing, for Automix
-// to keep two songs' voices apart, when its Services have it too.
+// to keep two songs' voices apart, and to loop their bars without
+// singing, when its Services have it too.
 type Sung interface {
-	// Vocals returns when track sings, as its synced lyrics tell: none
-	// when it has none.
-	Vocals(ctx context.Context, track media.Track) ([]automix.Span, error)
+	// Vocals returns when track sings, as its lyrics tell: unknown when
+	// they aren't synced, nor mark it instrumental.
+	Vocals(ctx context.Context, track media.Track) (automix.Vocals, error)
 }
 
 // MixScheduler is a Stream that starts a crossfade as the track that
@@ -104,8 +114,9 @@ type mixState struct {
 	edges  map[mixKey]automix.Edge
 	asking map[mixKey]bool
 	held   map[mixKey]time.Time
-	// vocals are when songs sing, by track ID, and singing those asked.
-	vocals  map[string][]automix.Span
+	// vocals are when songs sing, by track ID, unknown for those whose
+	// lyrics failed, and singing those asked.
+	vocals  map[string]automix.Vocals
 	singing map[string]bool
 	// waiting is the blend the engine was told to start at a time of the
 	// track that plays, until it tells Mixed.
@@ -203,7 +214,8 @@ func (p *Player) planFor(entry, next Item, dur, fade time.Duration) (automix.Pla
 		return automix.Plan{}, false, false
 	}
 	set := p.svc.Settings()
-	out := automix.Song{Length: dur, Speed: p.s.Speed, Vocals: p.mix.vocals[entry.Track.ID]}
+	ov, nv := p.mix.vocals[entry.Track.ID], p.mix.vocals[next.Track.ID]
+	out := automix.Song{Length: dur, Speed: p.s.Speed, Vocals: ov.Spans, VocalsKnown: ov.Known}
 	if outOk {
 		// A part passed over that ends the song ends it where it starts.
 		if end := p.endOf(dur); end < outEdge.Sound {
@@ -213,18 +225,27 @@ func (p *Player) planFor(entry, next Item, dur, fade time.Duration) (automix.Pla
 	}
 	// Both songs' speeds are those heard, a sound mood's tape in them
 	// (mood.go), as the blend matches their beats as heard.
-	in := automix.Song{Length: ms(next.Track.DurationMs), Speed: rateOf(speedOf(set, next.Track, false), p.nextMood(next.Track)),
-		Vocals: p.mix.vocals[next.Track.ID]}
+	mood := p.nextMood(next.Track)
+	in := automix.Song{Length: ms(next.Track.DurationMs), Speed: rateOf(speedOf(set, next.Track, false), mood),
+		Vocals: nv.Spans, VocalsKnown: nv.Known}
 	if inOk {
 		in.Edge = &inEdge
 		in.Length = max(in.Length, inEdge.To)
 	}
-	plan := automix.Make(out, in, automix.Options{Automix: set.Automix, Bars: set.AutomixBars, Fade: fade})
-	if set.Automix && outOk && inOk {
+	// Keys match as heard only on the same tape: a sound mood's moves a
+	// song's pitch by no whole semitones.
+	o := automix.Options{Automix: set.Automix, Bars: set.AutomixBars, Fade: fade, Loops: p.schedules(),
+		MatchKeys: set.AutomixKeys && p.s.Shift == shiftOf(mood)}
+	plan := automix.Make(out, in, o)
+	measured := outOk && inOk
+	if set.Automix && measured {
 		p.askVocals(entry.Track)
 		p.askVocals(next.Track)
+		_, a := p.mix.vocals[entry.Track.ID]
+		_, b := p.mix.vocals[next.Track.ID]
+		measured = a && b
 	}
-	return plan, outOk && inOk, true
+	return plan, measured, true
 }
 
 // showMix tells the state how the current entry blends into the next.
@@ -346,11 +367,12 @@ func (p *Player) keepEdge(key mixKey, e automix.Edge) {
 	}
 }
 
-// askVocals has the app tell when track sings, once.
+// askVocals has the app tell when track sings, once: unknown when it
+// can't, as without Services that tell, or lyrics.
 func (p *Player) askVocals(track media.Track) {
 	s, ok := p.svc.(Sung)
 	st := &p.mix
-	if !ok || st.singing[track.ID] {
+	if st.singing[track.ID] {
 		return
 	}
 	if _, ok := st.vocals[track.ID]; ok {
@@ -359,16 +381,43 @@ func (p *Player) askVocals(track media.Track) {
 	if st.singing == nil {
 		st.singing = map[string]bool{}
 	}
-	if st.vocals == nil || len(st.vocals) > keptEdges {
-		st.vocals = map[string][]automix.Span{}
+	if st.vocals == nil {
+		st.vocals = map[string]automix.Vocals{}
+	}
+	p.keepVocals()
+	if !ok {
+		st.vocals[track.ID] = automix.Vocals{}
+		return
 	}
 	st.singing[track.ID] = true
-	await(p, func(ctx context.Context) ([]automix.Span, error) { return s.Vocals(ctx, track) }, func(v []automix.Span, err error) {
+	await(p, func(ctx context.Context) (automix.Vocals, error) { return s.Vocals(ctx, track) }, func(v automix.Vocals, err error) {
 		delete(p.mix.singing, track.ID)
-		if err == nil {
-			p.mix.vocals[track.ID] = v
+		if err != nil {
+			v = automix.Vocals{}
 		}
+		p.mix.vocals[track.ID] = v
 	})
+}
+
+// keepVocals keeps when keptEdges songs sing at most: the current entry's
+// and the next one's first.
+func (p *Player) keepVocals() {
+	st := &p.mix
+	if len(st.vocals) < keptEdges {
+		return
+	}
+	keep := map[string]bool{}
+	if cur, ok := p.s.Current(); ok {
+		keep[cur.Track.ID] = true
+	}
+	if i := p.s.nextIndex(); i >= 0 {
+		keep[p.s.Queue[i].Track.ID] = true
+	}
+	for id := range st.vocals {
+		if !keep[id] {
+			delete(st.vocals, id)
+		}
+	}
 }
 
 // mixCue is how the engine starts next as plan has it: from its start, at
@@ -388,6 +437,16 @@ func (p *Player) mixCue(plan automix.Plan, next Item, at bool) audio.Cue {
 		c.Blend = &audio.Blend{Speed: plan.Speed / shiftOf(mood), Glide: mixGlide, Swap: plan.Swap, SwapFor: plan.SwapFor}
 	case automix.OnBeat:
 		c.Blend = &audio.Blend{Sweep: true}
+	case automix.Loops:
+		l := plan.Loop
+		c.Blend = &audio.Blend{Loops: &audio.Loops{
+			Out: audio.Loop{Bars: l.Bars, Beat: plan.Beat}, In: audio.Loop{Bars: l.NextBars, Beat: l.NextBeat, Per: l.Per},
+			Enter: automix.LoopEnter, Glide: l.Glide, Leave: automix.LoopLeave, Settle: automix.LoopSettle,
+		}}
+	}
+	// Match keys: the song that plays moves its pitch through the blend.
+	if c.Blend != nil && plan.Shift != 0 {
+		c.Blend.Pitch = math.Pow(2, float64(plan.Shift)/12)
 	}
 	return c
 }

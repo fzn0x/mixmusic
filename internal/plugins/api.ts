@@ -8,6 +8,7 @@
 type API = import("../../sdk").MixMusicAPI;
 type Track = import("../../sdk").Track;
 type LyricsSource = import("../../sdk").LyricsSource;
+type PlaylistSource = import("../../sdk").PlaylistSource;
 
 /** What the Go side gives the API to build on (natives.go). */
 interface Natives {
@@ -39,6 +40,7 @@ interface Natives {
   setDisliked(track: Track, disliked: boolean): Promise<void>;
   mixes(): ReturnType<API["library"]["mixes"]>;
   createMix(title: string, tracks: Track[]): ReturnType<API["library"]["createMix"]>;
+  addPlaylistSource(id: string, read: PlaylistSource["read"]): () => void;
   toast(message: string, tone: string): void;
   navigate(path: string): void;
   theme(): ReturnType<API["ui"]["theme"]>;
@@ -133,6 +135,13 @@ interface Natives {
       setDisliked: (track: Track, disliked: boolean) => native.setDisliked(track, Boolean(disliked)),
       mixes: () => native.mixes(),
       createMix: (title: string, tracks?: Track[]) => native.createMix(String(title), tracks ?? []),
+    }),
+    playlists: Object.freeze({
+      addSource: (source: PlaylistSource) => {
+        const read = source.read;
+        if (typeof read !== "function") throw new TypeError("the source's read is not a function");
+        return native.addPlaylistSource(String(source.id), (playlist) => read.call(source, playlist));
+      },
     }),
     ui: Object.freeze({
       toast: (message: string, options?: { tone?: string }) => native.toast(String(message), String(options?.tone ?? "info")),

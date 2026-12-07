@@ -173,6 +173,13 @@ func (pl *plugin) natives() *sobek.Object {
 		return pl.async(func(context.Context) (any, error) { return svc.Collection.CreatePlaylist(title, "", ts) })
 	})
 
+	// The sources of playlists (playlists.go).
+	set("addPlaylistSource", func(call sobek.FunctionCall) sobek.Value {
+		id := call.Argument(0).String()
+		name(id, "the source's id")
+		return remover(pl.addPlaylistSource(id, function(call.Argument(1), "the source's read")))
+	})
+
 	// The interface.
 	set("toast", func(message, tone string) { h.toast(message, tone) })
 	set("navigate", func(path string) { h.navigate(path) })

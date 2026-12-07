@@ -200,9 +200,9 @@ func TestTapeLive(t *testing.T) {
 }
 
 // TestNewReels makes no reels for no shift, and refuses shifts out of the
-// speeds there are.
+// tape's.
 func TestNewReels(t *testing.T) {
-	for _, shift := range []float64{0, 1, math.NaN(), 0.1, 4, 1.00001} {
+	for _, shift := range []float64{0, 1, math.NaN(), 0.01, 10, 1.00001} {
 		if r := newReels(shift); r != nil {
 			t.Errorf("reels at %v", shift)
 		}

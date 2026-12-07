@@ -482,8 +482,9 @@ track change.
 
 **Automix**, a switch in the Crossfade row, off by default, blends each
 song into the next on the beat, with **Longest blend** beside it: 4, 8
-(the default), 16 or 32 bars. The slider's seconds become the fade of
-the songs it can't blend so, or 6 seconds at 0.
+(the default), 16 or 32 bars, and **Match keys**, off by default. The
+slider's seconds become the fade of the songs it can't blend so, or 6
+seconds at 0.
 
 - **Measured on your computer.** MixMusic reads the last 70 seconds of
   the song playing and the first 45 of the next, only from what is
@@ -516,15 +517,60 @@ the songs it can't blend so, or 6 seconds at 0.
   quantum (2.7 ms) of the frame the player names a few seconds ahead,
   and the speed's stretch looks for its windows within 7.5 ms of where the
   speed puts them, rather than 15.
+- **Loop mix** when both songs' beats are clear but too far apart in
+  tempo to match, such as 95 and 125 BPM. The song ending hands over to
+  a loop of 4 bars without singing from the last 60 seconds of its sound,
+  or of 2 bars, or 1, when no 4 clean bars are there, and the next song
+  comes in on a loop of its own from its first 45 seconds, its bass cut
+  by 18 dB with a low shelf at 200 Hz. A bar is without singing when the
+  synced lyrics have at most 3% of it sung, in no run over 0.2 seconds,
+  or when the lyrics mark the song as instrumental; a song whose lyrics
+  tell neither gets no loop mix. Both decks play at one tempo, which
+  glides from the one song's tempo to the other's, as you hear them at
+  your song speed, by 2.5 BPM a bar at most, over 2 to 24 bars, halving or
+  doubling counting: so a pair 60 BPM or more apart gets the blend on the
+  beat instead. The blend takes 4 bars for the next song to enter, the
+  glide, 2 bars for the song ending to leave, draining through a
+  high-pass that rises from 20 Hz to 1.5 kHz as the next song's bass
+  comes back, and 2 for the next song to settle; it then plays on from
+  the end of its loop at your song speed. Whether a pair gets one is
+  settled before the mark on the seek bar shows, and it plays as marked.
+- **Loops on one clock.** Each deck's decoder keeps the frames of its
+  loop as it decodes them and writes the loop's passes into the deck's
+  buffer, so that the audio thread plays them as any other frames: each
+  pass after the first starts on the frames past the loop's end and
+  crossfades into its own start over 10 ms, so the seam has no click,
+  and the frames past the loop follow the last pass as they would the
+  first. A quantum at a time, the engine counts the blend's beats from
+  the song ending's loop as it plays, and sets each deck's speed for its
+  beats to go at the blend's tempo. The next song enters on a bar line of
+  the other's loop, at its frame within the quantum, once half a second
+  of its audio is there: until then the song ending loops on, for 30
+  seconds at most, then falls back to a plain fade. Once in, the next
+  song is held to the other's beats, making up for how far it is off over
+  half a second, up to 2% faster or slower, and both decks' stretches
+  look for their windows within 3.5 ms of where the speed puts them: the
+  beats keep within 10 ms of each other at any song speed, in any sound
+  mood. The time heard counts the loop's passes as the loop's own time,
+  so the clock and synced lyrics go back with each pass.
 - **Keys and voices.** Keys that clash, both clear (0.25 or more),
-  shorten the blend to 8 beats. The synced lyrics of both songs tell when
-  each sings: when both sing through over 30% of the blend, up to 3
-  other exits are tried, and one is taken only if it halves that.
+  shorten the blend to 8 beats. With **Match keys** on, the song ending
+  moves its pitch instead, by 1 or 2 semitones toward the next song's
+  key, the fewest that keep them from clashing, as the blend starts, at
+  its tempo, and the blend keeps its length: its tape plays faster or
+  slower by the pitch, as a sound mood's does, at a rate rounded to
+  100 Hz, and its stretch slower or faster by as much, so that its beats
+  stay where they were. Keys more than 2 semitones from any that fits,
+  or songs on different sound moods' tapes, blend as without it. The
+  synced lyrics of both songs tell when each sings: when both sing
+  through over 30% of the blend, up to 3 other exits are tried, and one
+  is taken only if it halves that.
 - **What stays as before.** Songs under 45 seconds, and songs not
   measured yet, fade as with Crossfade. Episodes, live streams, cast
-  devices and tracks Spotify plays never crossfade. A pause holds a
-  blend, and a seek or Next ends it: the song ending goes, and the next
-  plays on at its own speed.
+  devices and tracks Spotify plays never crossfade. While friends listen
+  to a room you host, whose blends wait for them, there is no loop mix. A
+  pause holds a blend, and a seek or Next ends it: the song ending goes,
+  and the next plays on at its own speed, out of its loop.
 
 ## Speed, at the track's own pitch
 

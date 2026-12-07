@@ -42,7 +42,24 @@ a frame and shapes it a quantum at a time.
   first, and the next song starts on its first downbeat past its silence,
   a quarter of it in at most. When both songs sing through more than 30%
   of it, by their synced lyrics, up to 3 other exits are tried. `Why`
-  tells what held a plan back.
+  tells what held a plan back. `Options.MatchKeys` sets `Plan.Shift`, the
+  semitones the song ending's pitch moves by for its key not to clash
+  (`keyShift`, 1 or 2 either way, the fewest, to the next one's key or
+  its relative before a fifth from it), and the blend keeps its length.
+- **`internal/automix/loops.go`, the loop mix.** When both grids are
+  clear but no speed matches them, and `Options.Loops` lets one (the
+  engine starts blends at a frame), `Loops` plans one for songs whose
+  lyrics tell when they sing (`Song.VocalsKnown`): the latest loop of 4,
+  2 or 1 bars of the song ending, from a downbeat in the last 60 s of its
+  sound, each bar without singing (at most 3% sung, no run over 0.2 s),
+  and the earliest of the next song's from its first downbeat past its
+  silence, in its first 45 s. The tempo glides from the one song's, heard,
+  to the other's, taken at half or double where that's nearer, by 2.5 BPM
+  a bar at most over 2 to 24 bars, rounded up to whole passes of the next
+  song's loop, which leaves its loop as the blend ends; each song plays
+  within the engine's speeds throughout. `Plan.Loop` holds the loops and
+  the glide, `Plan.Fade` the blend heard, of `LoopEnter`, the glide,
+  `LoopLeave` and `LoopSettle` bars.
 - **`internal/app/automix.go`, the app.** `playerServices` is the
   player's `Mixer`: it reads what is on the computer of a song
   (`stream.Proxy.Downloaded`: a download, the cache's copy, or the bytes a
@@ -50,16 +67,23 @@ a frame and shapes it a quantum at a time.
   fetching them, which would move its download), one song at a time, and
   keeps what it measured in `mixpoints.json` in the cache folder, by
   video ID or a file's path and modification time, 2,500 songs at most.
-  It is `Sung` too, from the synced lyrics `Catalog.Lyrics` finds. The
-  engine's stream schedules crossfades (`MixScheduler`), but on the host
-  of a room while guests listen, whose crossfades wait for them.
+  It is `Sung` too, from the lyrics `Catalog.Lyrics` finds: synced ones
+  tell when a song sings, and those that mark it instrumental that it
+  sings nowhere (`automix.Vocals`). The engine's stream schedules
+  crossfades (`MixScheduler`), but on the host of a room while guests
+  listen, whose crossfades wait for them, and get no loop mix.
 - **`internal/player/automix.go`, the player.** At each time the engine
   tells, it asks for the current song's end and the next one's start and
   end, once the engine holds the next one's audio, and the start of the
   song after that when its audio is on the computer (`measureAhead`), and
   plans the blend (`planFor`), which the state tells (`State.Mix`) for the
   seek bars and Track info. Until a song is measured, the fade starts as
-  before. A few seconds before the blend's start, it tells the engine the
+  before. With Automix on, it asks when both songs sing once both are
+  measured (`askVocals`), and `Mix.Measured`, which the seek bars mark,
+  waits for their answers, kept for the current and next entries, so
+  that whether a pair gets a loop mix is settled before the mark shows.
+  Match keys asks for a pitch only when both songs play on the same
+  tape. A few seconds before the blend's start, it tells the engine the
   frame (`Cue.At`), from the next song's start (`Cue.Start`), as the plan
   blends it (`Cue.Blend`), and keeps the blend that waits (`awaitMix`): the
   next entry becomes current as the engine tells `Mixed`. A load
@@ -77,4 +101,28 @@ a frame and shapes it a quantum at a time.
   to full level by then and the one fading out down after it; or sweeps a
   low-pass down the track fading out while a high-pass on the one fading
   in opens. A seek ends a crossfade under way, and calls off one that
-  waits.
+  waits. A `Blend` with a `Pitch` plays the deck fading out on a tape
+  of its own through the blend (`deck.pitched`, `pitch.go`), its rate
+  rounded to 100 Hz, as the resampler takes ratios of small numbers only,
+  and its stretch slower by what the tape plays faster, so the rate heard
+  stays.
+- **`internal/audio/loop.go` and `loopmix.go`, the loop mix.** A `Blend`
+  with `Loops` has each deck loop bars of its track (`deckLoop`): its
+  decoder keeps the loop's frames and the 10 ms past them as it decodes
+  them, and writes the passes into the ring, each after the first
+  crossfading from the frames past the loop into its start, then the
+  frames it held past the loop; it fails a loop asked once it decoded past
+  its start. The deck's frames count on through the passes
+  (`deck.playsAt`), and `heard` maps them back to the track's. Crossfade
+  asks the deck fading in for a loop of a number of passes, and the deck
+  that plays for one until let go, from the Cue's At. At the frame, a
+  quantum at a time (`loopTempo`), the engine counts the blend's beats from
+  the deck fading out as it plays, sets both decks' speeds for the tempo
+  the blend has at that beat, and has the deck fading in enter on a bar
+  line, at its frame of the quantum, once half a second of its audio is
+  there, or fall back to a plain fade after 30 s; once in, it is held to
+  the other's beats over half a second, by 2% at most, both stretches'
+  search narrowed to 3.5 ms. `stepLoops` shapes the gains, a low shelf of
+  -18 dB at 200 Hz on the deck fading in, and the high-pass the deck
+  fading out drains through. A pause holds it; a seek, a load or another
+  crossfade lets the loops go.

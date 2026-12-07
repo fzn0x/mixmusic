@@ -339,6 +339,8 @@ export interface PlayerSnapshot {
   speed: number;
   /** True while a private session keeps what plays out of the user's history and the services that keep one: a plugin that logs or sends plays leaves them out meanwhile, as MixMusic does. */
   private: boolean;
+  /** How many semitones the current track plays above its own pitch, as heard, below 0 under it: the pitch set in Settings › Playback › Speed, which songs play at; with Keep the pitch off, what their speed adds to it, as a record's speed moves its pitch; or under a sound mood, its pitch, -2.81 for Slowed + reverb. Podcasts' episodes, and the tracks Spotify and cast devices play, are always at 0. */
+  pitch: number;
 }
 
 /** What plugins may hear of the player. */

@@ -111,3 +111,47 @@ func correlation(a, b [12]float64) float64 {
 	}
 	return ab / math.Sqrt(aa*bb)
 }
+
+// Shifted returns the key k moves to as its pitch moves by semitones, up
+// when above 0, in the same mode: none for none.
+func (k Key) Shifted(semitones int) Key {
+	if k == 0 {
+		return 0
+	}
+	tonic := ((k.Tonic()+semitones)%12 + 12) % 12
+	if k.Minor() {
+		return Key(13 + tonic)
+	}
+	return Key(1 + tonic)
+}
+
+// keyShift returns how many semitones the key out of the song ending
+// moves by, 1 or 2 either way, for it not to clash with next, the next
+// song's: the fewest, to the next one's key or its relative before a
+// fifth from it, toward the next one's tonic when both ways are as near.
+// 0 when no shift of 2 semitones or fewer does.
+func keyShift(out, next Key) int {
+	if !out.Clashes(next) {
+		return 0
+	}
+	// up is whether the next one's tonic is nearer up from out's than down.
+	up := (next.Tonic()-out.Tonic()+12)%12 <= 6
+	best, bestScore := 0, math.Inf(1)
+	for _, s := range []int{1, -1, 2, -2} {
+		k := out.Shifted(s)
+		if k.Clashes(next) {
+			continue
+		}
+		score := float64(10 * max(s, -s))
+		if k.camelot() != next.camelot() {
+			score += 2 // a fifth from it
+		}
+		if (s > 0) != up {
+			score++
+		}
+		if score < bestScore {
+			best, bestScore = s, score
+		}
+	}
+	return best
+}

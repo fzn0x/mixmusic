@@ -516,6 +516,7 @@ func (s *shell) episodeItems(m *ui.Menu, t media.Track) {
 	if m.Item(label).Chosen() {
 		s.svc.Collection.SetPlayed(t, !played)
 	}
+	s.laterItem(m, t)
 }
 
 // podcastTile is a podcast's tile: it opens its page, and its play circle
@@ -642,15 +643,25 @@ func (s *shell) podcastLibrary(c *ui.Context) {
 			s.episodeList(c, "keep-listening", listening, episodeListOptions{show: true, remove: true})
 		})
 	}
+	if accounts.YouTube.SignedIn {
+		s.episodesForLater(c)
+	}
 	following := s.svc.Collection.Podcasts()
 	if len(following) == 0 {
 		ui.Text(c, k.words(locales.PodcastsNothingFollowed())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
 		ui.Text(c, locales.PodcastsFollowHint()).
 			FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).MaxWidth(640).Margin(0, 0, 48)
+		if accounts.YouTube.SignedIn {
+			ui.Column(c).Margin(0, 0, 48).Children(func() { s.tileWrap(c, func() { s.youtubeNewEpisodesCard(c) }) })
+		}
 	} else {
 		s.sectionTitle(c, locales.PodcastsFollowingTitle())
 		ui.Column(c).Margin(0, 0, 48).Children(func() {
 			s.tileWrap(c, func() {
+				// YouTube Music's own New episodes leads, as there.
+				if accounts.YouTube.SignedIn {
+					s.youtubeNewEpisodesCard(c)
+				}
 				for i, p := range following {
 					s.podcastTile(c, "following-"+count(i), p)
 				}

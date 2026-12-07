@@ -11365,6 +11365,10 @@
     }
   },
   "podcastsEpisodes": "Episodes",
+  "podcastsEpisodesForLater": "Episodes for later",
+  "@podcastsEpisodesForLater": {
+    "description": "Title of a section of Library › Podcasts, signed in to YouTube Music: the episodes saved for later on the account, as YouTube Music calls its list."
+  },
   "podcastsFollow": "follow",
   "podcastsFollowHint": "Follow a podcast from its page, from Spotify or YouTube Music, and it waits here.",
   "podcastsFollowed": "{title}: following",
@@ -11464,6 +11468,10 @@
   "@podcastsRemoveFromKeepListening": {
     "description": "Item of the menu of an episode's row under Keep listening, in Library › Podcasts: it takes the episode out of that list, keeping where it was left."
   },
+  "podcastsRemoveFromSaved": "Remove from saved",
+  "@podcastsRemoveFromSaved": {
+    "description": "Item of the menu of an episode the user saved for later on YouTube Music: it takes it out of the account's Episodes for later (podcastsEpisodesForLater)."
+  },
   "podcastsRemoveTitle": "Remove {title} from Keep listening",
   "@podcastsRemoveTitle": {
     "description": "What screen readers hear of the × button on an episode's row under Keep listening, in Library › Podcasts. {title} is the episode's title.",
@@ -11482,7 +11490,29 @@
       }
     }
   },
+  "podcastsRemovedFromSaved": "{title}: removed from Episodes for later",
+  "@podcastsRemovedFromSaved": {
+    "description": "Toast after an episode was taken out of Episodes for later on YouTube Music. {title} is the episode's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "podcastsResume": "resume",
+  "podcastsSaveForLater": "Save for later",
+  "@podcastsSaveForLater": {
+    "description": "Item of the menu of an episode of YouTube Music, signed in there: it adds the episode to the account's Episodes for later (podcastsEpisodesForLater)."
+  },
+  "podcastsSavedForLater": "{title}: saved for later",
+  "@podcastsSavedForLater": {
+    "description": "Toast after an episode was added to Episodes for later on YouTube Music. {title} is the episode's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "podcastsSavedOn": "Saved on {source}",
   "@podcastsSavedOn": {
     "placeholders": {

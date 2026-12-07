@@ -35756,6 +35756,24 @@ func (msgs Messages) PodcastsEpisodes() string {
 	return Catalog.Format(msgs.locale, "podcastsEpisodes", nil)
 }
 
+// PodcastsEpisodesForLater says "Episodes for later"
+// in the language the app shows.
+//
+// Title of a section of Library › Podcasts, signed in to YouTube Music:
+// the episodes saved for later on the account, as YouTube Music calls its
+// list.
+func PodcastsEpisodesForLater() string { return In(i18n.Locale()).PodcastsEpisodesForLater() }
+
+// PodcastsEpisodesForLater says "Episodes for later"
+// in the language of msgs.
+//
+// Title of a section of Library › Podcasts, signed in to YouTube Music:
+// the episodes saved for later on the account, as YouTube Music calls its
+// list.
+func (msgs Messages) PodcastsEpisodesForLater() string {
+	return Catalog.Format(msgs.locale, "podcastsEpisodesForLater", nil)
+}
+
 // PodcastsFollow says "follow"
 // in the language the app shows.
 func PodcastsFollow() string { return In(i18n.Locale()).PodcastsFollow() }
@@ -36110,6 +36128,24 @@ func (msgs Messages) PodcastsRemoveFromKeepListening() string {
 	return Catalog.Format(msgs.locale, "podcastsRemoveFromKeepListening", nil)
 }
 
+// PodcastsRemoveFromSaved says "Remove from saved"
+// in the language the app shows.
+//
+// Item of the menu of an episode the user saved for later on YouTube Music:
+// it takes it out of the account's Episodes for later
+// (podcastsEpisodesForLater).
+func PodcastsRemoveFromSaved() string { return In(i18n.Locale()).PodcastsRemoveFromSaved() }
+
+// PodcastsRemoveFromSaved says "Remove from saved"
+// in the language of msgs.
+//
+// Item of the menu of an episode the user saved for later on YouTube Music:
+// it takes it out of the account's Episodes for later
+// (podcastsEpisodesForLater).
+func (msgs Messages) PodcastsRemoveFromSaved() string {
+	return Catalog.Format(msgs.locale, "podcastsRemoveFromSaved", nil)
+}
+
 // PodcastsRemoveTitle says "Remove {title} from Keep listening"
 // in the language the app shows.
 //
@@ -36146,6 +36182,24 @@ func (msgs Messages) PodcastsRemovedFromKeepListening(title string) string {
 	return Catalog.Format(msgs.locale, "podcastsRemovedFromKeepListening", map[string]any{"title": title})
 }
 
+// PodcastsRemovedFromSaved says "{title}: removed from Episodes for later"
+// in the language the app shows.
+//
+// Toast after an episode was taken out of Episodes for later on YouTube
+// Music. {title} is the episode's title.
+func PodcastsRemovedFromSaved(title string) string {
+	return In(i18n.Locale()).PodcastsRemovedFromSaved(title)
+}
+
+// PodcastsRemovedFromSaved says "{title}: removed from Episodes for later"
+// in the language of msgs.
+//
+// Toast after an episode was taken out of Episodes for later on YouTube
+// Music. {title} is the episode's title.
+func (msgs Messages) PodcastsRemovedFromSaved(title string) string {
+	return Catalog.Format(msgs.locale, "podcastsRemovedFromSaved", map[string]any{"title": title})
+}
+
 // PodcastsResume says "resume"
 // in the language the app shows.
 func PodcastsResume() string { return In(i18n.Locale()).PodcastsResume() }
@@ -36154,6 +36208,42 @@ func PodcastsResume() string { return In(i18n.Locale()).PodcastsResume() }
 // in the language of msgs.
 func (msgs Messages) PodcastsResume() string {
 	return Catalog.Format(msgs.locale, "podcastsResume", nil)
+}
+
+// PodcastsSaveForLater says "Save for later"
+// in the language the app shows.
+//
+// Item of the menu of an episode of YouTube Music, signed in there: it adds
+// the episode to the account's Episodes for later
+// (podcastsEpisodesForLater).
+func PodcastsSaveForLater() string { return In(i18n.Locale()).PodcastsSaveForLater() }
+
+// PodcastsSaveForLater says "Save for later"
+// in the language of msgs.
+//
+// Item of the menu of an episode of YouTube Music, signed in there: it adds
+// the episode to the account's Episodes for later
+// (podcastsEpisodesForLater).
+func (msgs Messages) PodcastsSaveForLater() string {
+	return Catalog.Format(msgs.locale, "podcastsSaveForLater", nil)
+}
+
+// PodcastsSavedForLater says "{title}: saved for later"
+// in the language the app shows.
+//
+// Toast after an episode was added to Episodes for later on YouTube Music.
+// {title} is the episode's title.
+func PodcastsSavedForLater(title string) string {
+	return In(i18n.Locale()).PodcastsSavedForLater(title)
+}
+
+// PodcastsSavedForLater says "{title}: saved for later"
+// in the language of msgs.
+//
+// Toast after an episode was added to Episodes for later on YouTube Music.
+// {title} is the episode's title.
+func (msgs Messages) PodcastsSavedForLater(title string) string {
+	return Catalog.Format(msgs.locale, "podcastsSavedForLater", map[string]any{"title": title})
 }
 
 // PodcastsSavedOn says "Saved on {source}"

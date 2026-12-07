@@ -28,6 +28,7 @@ func TestOpenWith(t *testing.T) {
 		mimes = append(mimes, m[2])
 	}
 	want := slices.DeleteFunc(localfiles.Extensions(), func(ext string) bool { return ext == "mp4" })
+	slices.Sort(want)
 	slices.Sort(exts)
 	if !slices.Equal(exts, want) {
 		t.Errorf("mygo.config.ts's musicFiles open %q, the library takes %q", exts, want)

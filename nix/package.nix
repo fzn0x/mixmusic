@@ -108,7 +108,12 @@ in
         "audio/flac"
         "audio/ogg"
         "audio/mp4"
+        "audio/3gpp"
+        "audio/aac"
         "audio/vnd.wave"
+        "audio/aiff"
+        "audio/webm"
+        "audio/matroska"
         "x-scheme-handler/mixmusic"
       ];
     })

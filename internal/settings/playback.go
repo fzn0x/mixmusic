@@ -270,12 +270,12 @@ func (p Playback) FadeSeconds() int {
 	return p.Crossfade
 }
 
-// The speeds MixMusic's own player plays at: from half a track's own speed
-// to three times it, by twentieths.
+// The speeds MixMusic's own player plays at: from a fifth of a track's own
+// speed to three times it, by hundredths (#652).
 const (
-	MinSpeed  = 0.5
+	MinSpeed  = 0.2
 	MaxSpeed  = 3
-	SpeedStep = 0.05
+	SpeedStep = 0.01
 )
 
 // CleanSpeed returns the speed of the steps nearest v, from MinSpeed to
@@ -290,3 +290,4 @@ func CleanSpeed(v float64) float64 {
 	// write it, 1.1 rather than 1.1000000000000001.
 	return math.Round(v*(1/SpeedStep)) / (1 / SpeedStep)
 }
+

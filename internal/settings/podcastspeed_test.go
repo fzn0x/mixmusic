@@ -20,10 +20,10 @@ func TestPodcastSpeed(t *testing.T) {
 		{`{"songSpeed":1.5}`, 1.5, 1},
 		{`{"podcastSpeed":1.75}`, 1, 1.75},
 		{`{"songSpeed":0.75,"podcastSpeed":2}`, 0.75, 2},
-		{`{"podcastSpeed":1.234}`, 1, 1.25},
+		{`{"podcastSpeed":1.234}`, 1, 1.23},
 		{`{"podcastSpeed":0}`, 1, 1},
 		{`{"podcastSpeed":-1}`, 1, 1},
-		{`{"podcastSpeed":0.1}`, 1, 0.5},
+		{`{"podcastSpeed":0.1}`, 1, 0.2},
 		{`{"podcastSpeed":9}`, 1, 3},
 	} {
 		s := Default()

@@ -11,8 +11,8 @@ import (
 // own speed what has no speed, as settings from before it.
 func TestCleanSpeed(t *testing.T) {
 	for _, c := range []struct{ in, want float64 }{
-		{1, 1}, {1.25, 1.25}, {0.5, 0.5}, {3, 3}, {1.1, 1.1}, {2.35, 2.35},
-		{1.234, 1.25}, {1.26, 1.25}, {0.3, 0.5}, {7, 3},
+		{1, 1}, {1.25, 1.25}, {0.5, 0.5}, {3, 3}, {1.1, 1.1}, {2.35, 2.35}, {0.2, 0.2}, {0.37, 0.37},
+		{1.234, 1.23}, {1.266, 1.27}, {0.1, 0.2}, {7, 3},
 		{0, 1}, {-2, 1}, {math.NaN(), 1}, {math.Inf(1), 1}, {math.Inf(-1), 1},
 	} {
 		if got := CleanSpeed(c.in); got != c.want {
@@ -29,8 +29,8 @@ func TestCleanSpeed(t *testing.T) {
 		}
 	}
 	// Every step reads as itself.
-	for k := 10; k <= 60; k++ {
-		v := float64(k) / 20
+	for k := 20; k <= 300; k++ {
+		v := float64(k) / 100
 		if got := CleanSpeed(v); got != v {
 			t.Errorf("the step %v reads as %v", v, got)
 		}

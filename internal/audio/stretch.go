@@ -17,7 +17,7 @@ import "math"
 
 // MinSpeed and MaxSpeed bound the speeds a deck plays at.
 const (
-	MinSpeed = 0.5
+	MinSpeed = 0.2
 	MaxSpeed = 3
 )
 

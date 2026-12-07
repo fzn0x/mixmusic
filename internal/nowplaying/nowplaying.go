@@ -58,9 +58,10 @@ type Info struct {
 const CoverFiles = runtime.GOOS == "linux"
 
 // The speeds MixMusic plays at, which the system's controls may ask: as
-// slow as half speed in Slowed + reverb, 0.85 of it (#547).
+// slow as a fifth of a track's speed (#652) in Slowed + reverb, 0.85 of it
+// (#547).
 const (
-	MinRate = 0.425
+	MinRate = 0.17
 	MaxRate = 3
 )
 

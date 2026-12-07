@@ -103,7 +103,7 @@ songs.
 ### Open with MixMusic
 
 Your file manager offers MixMusic to open music files, in its Open with:
-MP3, FLAC, Ogg, Opus, M4A and WAV files, but `.mp4`, which mostly holds
+every kind [that plays](#what-plays), but `.mp4`, which mostly holds
 video. MixMusic takes the place of no app that opens them now: on Windows
 it's one more app of Open with, and on macOS the system's player stays
 the one a double click opens. Files dropped on MixMusic's icon in the

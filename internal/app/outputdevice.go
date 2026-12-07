@@ -36,6 +36,8 @@ type outputState struct {
 	chosen   settings.OutputDevice
 	fallback bool
 	watchers []*func(note string)
+	// excl is what the app keeps of exclusive mode (exclusive.go).
+	excl exclusiveState
 }
 
 // errNoOutputs is why no output device can be listed: the system has no

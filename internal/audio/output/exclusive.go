@@ -57,6 +57,13 @@ type Mode struct {
 	Shared error
 }
 
+// Equal reports whether m and n tell the same, their reasons alike.
+func (m Mode) Equal(n Mode) bool {
+	sm, sn := m.Shared, n.Shared
+	m.Shared, n.Shared = nil, nil
+	return m == n && (sm == nil) == (sn == nil) && (sm == nil || sm.Error() == sn.Error())
+}
+
 // sampleFormat is a format of samples a device may take: of bits, in
 // containers of size bits, little-endian, integers but where float.
 type sampleFormat struct {

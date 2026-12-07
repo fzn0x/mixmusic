@@ -338,18 +338,11 @@ func (s *Stream) opened(d *device) {
 		return
 	}
 	m := d.mode()
-	if s.told != nil && sameMode(*s.told, m) {
+	if s.told != nil && s.told.Equal(m) {
 		return
 	}
 	s.told = &m
 	s.mode(m)
-}
-
-// sameMode reports whether a and b tell the same, their reasons alike.
-func sameMode(a, b Mode) bool {
-	sa, sb := a.Shared, b.Shared
-	a.Shared, b.Shared = nil, nil
-	return a == b && (sa == nil) == (sb == nil) && (sa == nil || sa.Error() == sb.Error())
 }
 
 // run plays the stream until Stop, or until it fails: it sends to ready

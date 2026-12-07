@@ -590,8 +590,9 @@ func (a *App) apply(s settings.Settings) {
 	a.applyOverlay(s)
 	a.applyAssistants(s)
 	if p := a.goPlayer.Load(); p != nil {
-		// A guest of a room plays as its host does (roomfollow.go).
-		p.SettingsChanged(a.roomSettings(s))
+		// A guest of a room plays as its host does (roomfollow.go), with
+		// what exclusive mode sets aside set aside (exclusive.go).
+		p.SettingsChanged(a.roomSettings(s).SetAside())
 		a.applyEngine(s)
 	}
 	// Spotify's player in MixMusic, and its DRM, go once Spotify plays

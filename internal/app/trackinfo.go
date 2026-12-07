@@ -72,6 +72,9 @@ type TrackInfo struct {
 	// Engine is what MixMusic's audio engine plays of the track playing,
 	// once it loaded it.
 	Engine *audio.Loaded
+	// Exclusive is how the engine plays on the output device while
+	// Exclusive mode is on (exclusive.go): nil while it's off.
+	Exclusive *Exclusive
 	// LKFS is how loud YouTube measured its audio, when Measured.
 	LKFS     float64
 	Measured bool
@@ -274,6 +277,9 @@ func (info *TrackInfo) engine(a *App, now *player.Source) {
 		return
 	}
 	info.Engine = &l
+	if x := (&Player{a}).Exclusive(); x.On {
+		info.Exclusive = &x
+	}
 	info.Surround = now.SurroundURL != "" && l.URL == now.SurroundURL
 	info.EvenLoudness, info.Levelling = l.EvenLoudness, l.Levelling
 	info.LKFS, info.Measured, info.Trim = l.LKFS, l.Measured, l.Trim

@@ -91,10 +91,11 @@ type Item struct {
 
 // Why the queue passes over an entry, while the settings skip those:
 // SkipDisliked a track the user disliked, SkipMadeWithAI one YouTube labels
-// as made with AI.
+// as made with AI, SkipMusicVideo a music video while they hide those.
 const (
 	SkipDisliked   = "disliked"
 	SkipMadeWithAI = "made with AI"
+	SkipMusicVideo = "music video"
 )
 
 // State is what the player does. Its Queue is shared: don't change it.
@@ -575,6 +576,9 @@ type Player struct {
 	// hideExplicit is whether the settings hide explicit content, whose
 	// songs never play (explicit.go).
 	hideExplicit bool
+	// hideVideos is whether the settings hide music videos, which the queue
+	// passes over unless chosen (videos.go).
+	hideVideos bool
 	// passing is what the player keeps of passing over entries as it moves
 	// on.
 	passing passState
@@ -638,7 +642,7 @@ func New(svc Services, stream Stream, device Device, saved Saved) *Player {
 	st := svc.Settings()
 	p.s = State{Index: -1, Repeat: RepeatOff, Volume: volume.Of(st.Volume), Speed: 1}
 	p.spotifyMode, p.skipDisliked, p.skipAI = st.SpotifyPlays(), st.SkipDisliked, st.SkipAI
-	p.hideExplicit = st.HideExplicit
+	p.hideExplicit, p.hideVideos = st.HideExplicit, st.HideMusicVideos
 	p.parts.settings = st.SkipParts
 	p.surround = st.Surround
 	p.curve = st.VolumeCurve

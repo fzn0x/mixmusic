@@ -107,8 +107,9 @@ func (p *Player) disliked(id string, disliked bool) {
 				it.Skip = SkipDisliked
 			}
 		case it.Skip == SkipDisliked:
-			// The queue may pass over it still, for its label of AI.
-			it.Skip = p.labelSkip(it.Track)
+			// The queue may pass over it still, as a music video, or for its
+			// label of AI.
+			it.Skip = p.undislikedSkip(it.Track)
 		}
 		if it.Chosen != was.Chosen || it.Skip != was.Skip {
 			q[i], changed = it, true
@@ -217,10 +218,12 @@ func (p *Player) SettingsChanged(s settings.Settings) {
 		p.hideChanged(s)
 		p.partSettings(s.SkipParts)
 		moved := s.SpotifyPlays() != p.spotifyMode
-		if moved || s.SkipDisliked != p.skipDisliked || s.SkipAI != p.skipAI {
+		if moved || s.SkipDisliked != p.skipDisliked || s.SkipAI != p.skipAI || s.HideMusicVideos != p.hideVideos {
 			// A Spotify track that plays on a device isn't passed over for
-			// the label of its recording on YouTube Music.
+			// the label of its recording on YouTube Music. The music video
+			// that plays as they come to be hidden plays to its end.
 			p.spotifyMode, p.skipDisliked, p.skipAI = s.SpotifyPlays(), s.SkipDisliked, s.SkipAI
+			p.hideVideos = s.HideMusicVideos
 			p.reflag()
 		}
 		if moved {

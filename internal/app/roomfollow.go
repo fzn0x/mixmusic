@@ -87,6 +87,7 @@ func (a *App) followHost(on bool) {
 		return
 	}
 	if p := a.goPlayer.Load(); p != nil {
+		a.applySilence(a.nativeEngine(), a.settings.Get().Clean())
 		p.SettingsChanged(playerServices{a}.Settings())
 		if !on {
 			// The speed of the track that plays is the settings' again.
@@ -108,6 +109,8 @@ func (a *App) roomSettings(s settings.Settings) settings.Settings {
 	// The host's player skips the parts its settings skip, which a seek
 	// tells the guests (#548).
 	s.SkipParts.On = false
+	// A guest plays every sample, in step with the host (#552).
+	s.SkipSilence = false
 	return s
 }
 

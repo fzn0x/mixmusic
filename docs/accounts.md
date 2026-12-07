@@ -277,17 +277,42 @@ how, and what MixMusic sends it.
 
 ## Last.fm
 
-MixMusic scrobbles what you listen to to your Last.fm profile, with a
-Last.fm API account of your own:
+MixMusic scrobbles what you listen to to your Last.fm profile. It comes
+with no Last.fm key of its own: Last.fm gives each app a key and a shared
+secret, and one shared by everyone would be one rate limit and one ban for
+all of them, and, in an open-source app, a secret anyone can read. So you
+make an API account of your own, once.
 
-1. Create an API account at
+**Making a key needs Last.fm Pro**, Last.fm's paid plan: since 1 December
+2026, [Last.fm](https://support.last.fm/t/api-update-pro-will-not-be-required-to-use-scrobbling-methods/121188)
+asks for it to create a new API key. A key made during Pro, even one month
+of it, keeps scrobbling after Pro ends. Without Pro, and without a key
+made earlier, scrobble to [ListenBrainz](#listenbrainz) or
+Libre.fm instead: both are free, and both have a section below.
+
+1. Settings › Accounts › Last.fm has an **Open Last.fm's API page**
+   button; it opens
    [last.fm/api/account/create](https://www.last.fm/api/account/create).
-   Any name and description will do, and the callback URL can stay empty.
-2. Paste its **API key** and **shared secret** in Settings › Accounts ›
-   Last.fm, and choose **connect to last.fm**.
-3. Approve MixMusic on the page that opens in your browser.
+   Sign in to Last.fm, and fill in the form. The **application name**,
+   such as MixMusic, is the only field you must fill in; the contact
+   email, the description and the homepage are optional. Leave **Callback
+   URL** empty: it is for websites, and desktop apps don't use it.
+2. Send the form. Last.fm then shows the **API key** and the **shared
+   secret**. You can read them again, at any time, on
+   [last.fm/api/accounts](https://www.last.fm/api/accounts).
+3. Paste them in the two boxes of Settings › Accounts › Last.fm. Spaces
+   around them don't matter, and the whole block Last.fm shows, with its
+   "API key" and "Shared secret" lines, pasted in the API key box, fills
+   both boxes.
+4. Choose **connect to last.fm**, and approve MixMusic on the page that
+   opens in your browser.
 
-![Settings › Accounts › Last.fm, not connected: the three steps, with a link to Last.fm, the API key and Shared secret boxes, each "32 letters and digits", the connect to last.fm button, and a note that MixMusic keeps them in your system's credential store](shots/accounts-lastfm.webp)
+Each of the two is 32 letters and digits (0 to 9 and a to f). MixMusic
+says so when what you pasted isn't, and it asks Last.fm about them before
+it opens your browser: when Last.fm doesn't know the key, or the secret
+doesn't belong to it, you're told right away, to copy it again, rather
+than after a page that can't work. MixMusic keeps both in your system's
+credential store.
 
 Settings › Accounts then says **Scrobbling as** your name, with a switch
 that pauses scrobbling and starts it again. A track counts once half of it

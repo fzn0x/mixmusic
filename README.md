@@ -494,7 +494,8 @@ desktop.
 - **Last.fm:** create an API account at
   [last.fm/api/account/create](https://www.last.fm/api/account/create)
   (any name, no callback URL), paste its API key and shared secret in
-  Settings › Accounts, and approve MixMusic in your browser.
+  Settings › Accounts, which has the steps, and approve MixMusic in
+  your browser.
 - **ListenBrainz:** paste the user token of your
   [ListenBrainz settings](https://listenbrainz.org/settings/), or of your
   own server, in Settings › Accounts.

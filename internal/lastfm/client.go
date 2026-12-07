@@ -30,10 +30,40 @@ const apiURL = "https://ws.audioscrobbler.com/2.0/"
 // Error codes of the API that the package tells apart.
 const (
 	codeInvalidSession    = 9
+	codeInvalidKey        = 10
+	codeInvalidSignature  = 13
 	codeServiceOffline    = 11
 	codeUnauthorizedToken = 14
 	codeTemporary         = 16
+	codeSuspendedKey      = 26
 	codeRateLimited       = 29
+)
+
+// KeyProblem tells what Last.fm said of the API account in err: BadKey when
+// it doesn't know or has suspended the API key, BadSecret when the shared
+// secret doesn't sign the call, and None for anything else.
+func KeyProblem(err error) KeyFault {
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) {
+		return None
+	}
+	switch apiErr.Code {
+	case codeInvalidKey, codeSuspendedKey:
+		return BadKey
+	case codeInvalidSignature:
+		return BadSecret
+	}
+	return None
+}
+
+// KeyFault is what is wrong with an API account, as Last.fm answers.
+type KeyFault int
+
+// The faults of an API account.
+const (
+	None KeyFault = iota
+	BadKey
+	BadSecret
 )
 
 // ErrSessionExpired is returned when Last.fm no longer accepts a session key,

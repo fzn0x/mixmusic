@@ -21,7 +21,7 @@ func TestServerForm(t *testing.T) {
 		}
 	}
 	// The groups' titles show in lowercase, in the Tiles layout.
-	if i, j, k := strings.Index(got, "youtube music YouTube Music needs"), strings.Index(got, "music server Play"), strings.Index(got, "last.fm 1."); i < 0 || j < i || k < j {
+	if i, j, k := strings.Index(got, "youtube music YouTube Music needs"), strings.Index(got, "music server Play"), strings.Index(got, "last.fm Last.fm lets only"); i < 0 || j < i || k < j {
 		t.Errorf("Music server isn't between YouTube Music and Last.fm: %q", got)
 	}
 	if strings.Contains(got, "your password travels to the server unencrypted") {

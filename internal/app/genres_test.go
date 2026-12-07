@@ -158,3 +158,33 @@ func TestTopGenresWaitAfterAFailure(t *testing.T) {
 		t.Errorf("asked %d times after a failure, want 1", asked)
 	}
 }
+
+// TestGenresAskedOnce looks an artist up once though a look at the stats
+// read the genres known before its lookup ended and asks after, as the
+// window does every frame while lookups run: TestTopGenres asked North
+// Pier twice so under load.
+func TestGenresAskedOnce(t *testing.T) {
+	f := &fakeMusicBrainz{genres: map[string][]musicbrainz.Genre{"North Pier": {{Name: "shoegaze", Count: 5}}}}
+	a := genresApp(t, f)
+	c := &Collection{a}
+	artists := artistsPlayed(map[string]int{"North Pier": 6})
+	c.TopGenres(artists)
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		if _, waits := c.TopGenres(artists); !waits {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the lookup doesn't end")
+		}
+	}
+	// A look that read the genres before the lookup ended asks now.
+	if a.genres.ask(a, []string{"North Pier"}) {
+		t.Error("an artist known is looked up again")
+	}
+	a.stopGenres()
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if !slices.Equal(f.asked, []string{"North Pier"}) {
+		t.Errorf("asked %q", f.asked)
+	}
+}

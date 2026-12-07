@@ -13,8 +13,10 @@ import (
 	"github.com/fzn0x/mixmusic/internal/lastfm"
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/scrobble"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // lovesApp is an App with a library, connected to Last.fm and to the
@@ -114,5 +116,59 @@ func TestLovesOff(t *testing.T) {
 	a.sendLoves(context.Background(), song, true)
 	if len(f.loved()) != 0 || len(lastfmHeard()) != 0 {
 		t.Errorf("expired: heard %q and %q", f.loved(), lastfmHeard())
+	}
+}
+
+// TestLovesProRequired stops sending loves to Last.fm once it refused one
+// for want of Last.fm Pro on the API key's account, as it does since 1
+// December 2026, and says so once: ListenBrainz still gets them, and a
+// new connection tries Last.fm again.
+func TestLovesProRequired(t *testing.T) {
+	f := newFakeBrainz(t)
+	a, _ := lovesApp(t, f, true, true)
+	var mu sync.Mutex
+	var heard []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.ParseForm()
+		mu.Lock()
+		heard = append(heard, r.PostForm.Get("method"))
+		mu.Unlock()
+		w.WriteHeader(http.StatusForbidden)
+		io.WriteString(w, `{"message":"Pro Required - The owner of this API key must have an active Pro subscription to call this method","error":33}`)
+	}))
+	t.Cleanup(srv.Close)
+	a.lastfm.client.BaseURL = srv.URL
+	var told []string
+	was := tellLoves
+	tellLoves = func(_ *App, n player.Notice) { told = append(told, n.Message) }
+	t.Cleanup(func() { tellLoves = was })
+	ctx := context.Background()
+	song := media.Track{ID: "yt:k", Source: media.SourceYouTube, Title: "Known", Artists: []media.Ref{{Name: "Ann"}}, DurationMs: 180000}
+	a.sendLoves(ctx, song, true)
+	a.sendLoves(ctx, song, false)
+	mu.Lock()
+	got := slices.Clone(heard)
+	mu.Unlock()
+	if !slices.Equal(got, []string{"track.love"}) {
+		t.Errorf("Last.fm heard %q after it refused a love", got)
+	}
+	if want := []string{locales.LastfmLovesProRequired()}; !slices.Equal(told, want) {
+		t.Errorf("told %q", told)
+	}
+	if want := []string{"mbid-known 1", "mbid-known 0"}; !slices.Equal(f.loved(), want) {
+		t.Errorf("ListenBrainz heard %q, want %q", f.loved(), want)
+	}
+	// Connected again, Last.fm is asked again.
+	c, err := a.lastfmStore.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.startScrobbling(c)
+	a.lastfm.client.BaseURL = srv.URL
+	a.sendLoves(ctx, song, true)
+	mu.Lock()
+	defer mu.Unlock()
+	if len(heard) != 2 || len(told) != 2 {
+		t.Errorf("connected again, Last.fm heard %q, and MixMusic told %q", heard, told)
 	}
 }

@@ -58,6 +58,10 @@ type scrobbles struct {
 	// other is the connection another user approved, which waits for the
 	// user to say what becomes of the waiting scrobbles.
 	other *lastfmCredentials
+	// lovesRefused, guarded by App.mu, is set once Last.fm refused a love
+	// for want of Last.fm Pro on the API key's account: no more loves go
+	// till the connection is made again.
+	lovesRefused bool
 }
 
 // openLastfm connects to Last.fm with the credentials kept, if any.

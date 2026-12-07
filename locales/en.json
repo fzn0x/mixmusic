@@ -193,7 +193,7 @@
   "accountSettingsLastfmGone": "Last.fm no longer accepts this connection",
   "accountSettingsLastfmHint": "MixMusic keeps them in your system's credential store, with the connection.",
   "accountSettingsLastfmLoves": "Send likes as loves",
-  "accountSettingsLastfmLovesDesc": "A like loves the song on Last.fm, and an unlike takes the love back.",
+  "accountSettingsLastfmLovesDesc": "A like loves the song on Last.fm, and an unlike takes the love back. Last.fm takes loves only from an API key whose account has Last.fm Pro.",
   "accountSettingsLastfmLovesLabel": "Send likes to Last.fm as loves",
   "accountSettingsLastfmOther": "{count, plural, one {# scrobble was} other {# scrobbles were}} heard as {name} and not sent yet. Send them to {other}'s profile, or drop them.",
   "@accountSettingsLastfmOther": {
@@ -6359,6 +6359,10 @@
   },
   "languageSystem": "System",
   "languageTitle": "Language",
+  "lastfmLovesProRequired": "Last.fm takes loves only from an API key whose account has Last.fm Pro, so your likes stay in MixMusic. Scrobbles go on.",
+  "@lastfmLovesProRequired": {
+    "description": "A message shown once, after a like, when Last.fm refused to love the song because the account that owns the user's Last.fm API key has no Last.fm Pro subscription (Last.fm's paid plan, named as Last.fm names it). Scrobbling still works without Pro. Send likes as loves is accountSettingsLastfmLoves."
+  },
   "libraryAddToLibrary": "Add to library",
   "@libraryAddToLibrary": {
     "description": "Song menu item that saves a song to the library on YouTube Music without liking it."

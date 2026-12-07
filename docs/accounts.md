@@ -301,7 +301,13 @@ that a [live stream](playing-music.md#live-streams) plays, but it isn't
 scrobbled, and [podcasts' episodes](podcasts.md#not-counted) aren't either.
 
 **Send likes as loves**, off at first, sends each song you like to Last.fm
-as a love, and each you unlike as the love taken back.
+as a love, and each you unlike as the love taken back. Since 1 December
+2026, Last.fm takes loves only from an API key whose Last.fm account has
+[Last.fm Pro](https://support.last.fm/t/api-update-pro-will-not-be-required-to-use-scrobbling-methods/121188);
+scrobbles need no Pro. When Last.fm refuses a love so, MixMusic says it
+once, sends no more loves till you connect again, and goes on scrobbling.
+Your likes stay in MixMusic, and ListenBrainz and Libre.fm take loves for
+free.
 
 When Last.fm no longer accepts the connection, Settings › Accounts says so.
 Plays you hear meanwhile still count and wait with the earlier ones. Choose

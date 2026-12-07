@@ -46770,6 +46770,104 @@ func (msgs Messages) SkipPartsTitle() string {
 	return Catalog.Format(msgs.locale, "skipPartsTitle", nil)
 }
 
+// SkipSilenceDesc says "Silences of a second or more pass in half a second, keeping a quarter of a second of each side. Live streams, casting…"
+// in the language the app shows.
+//
+// In Settings › Playback › Speed, below Songs and Podcasts, under Skip
+// silence (skipSilenceTitle): what the switch does, and what it never
+// reaches: a live stream, playing on a cast device, and listening in a
+// listening room as a guest play their silences whole.
+func SkipSilenceDesc() string { return In(i18n.Locale()).SkipSilenceDesc() }
+
+// SkipSilenceDesc says "Silences of a second or more pass in half a second, keeping a quarter of a second of each side. Live streams, casting…"
+// in the language of msgs.
+//
+// In Settings › Playback › Speed, below Songs and Podcasts, under Skip
+// silence (skipSilenceTitle): what the switch does, and what it never
+// reaches: a live stream, playing on a cast device, and listening in a
+// listening room as a guest play their silences whole.
+func (msgs Messages) SkipSilenceDesc() string {
+	return Catalog.Format(msgs.locale, "skipSilenceDesc", nil)
+}
+
+// SkipSilenceDescSpotify says "Silences of a second or more pass in half a second, keeping a quarter of a second of each side. Live streams, casting…"
+// in the language the app shows.
+//
+// skipSilenceDesc, in its place while Spotify plays its own tracks, in
+// MixMusic or on Spotify Connect: those play their silences whole as well.
+func SkipSilenceDescSpotify() string { return In(i18n.Locale()).SkipSilenceDescSpotify() }
+
+// SkipSilenceDescSpotify says "Silences of a second or more pass in half a second, keeping a quarter of a second of each side. Live streams, casting…"
+// in the language of msgs.
+//
+// skipSilenceDesc, in its place while Spotify plays its own tracks, in
+// MixMusic or on Spotify Connect: those play their silences whole as well.
+func (msgs Messages) SkipSilenceDescSpotify() string {
+	return Catalog.Format(msgs.locale, "skipSilenceDescSpotify", nil)
+}
+
+// SkipSilenceEnds says "Only at the start and end"
+// in the language the app shows.
+//
+// In Settings › Playback › Speed, under the Skip silence switch while
+// it's on, beside Everywhere (skipSilenceEverywhere) in a row of two
+// segments: the choice that passes over only the silence before a track's
+// first sound and the one after its last, so that the silences within a
+// song play as recorded. Keep it short.
+func SkipSilenceEnds() string { return In(i18n.Locale()).SkipSilenceEnds() }
+
+// SkipSilenceEnds says "Only at the start and end"
+// in the language of msgs.
+//
+// In Settings › Playback › Speed, under the Skip silence switch while
+// it's on, beside Everywhere (skipSilenceEverywhere) in a row of two
+// segments: the choice that passes over only the silence before a track's
+// first sound and the one after its last, so that the silences within a
+// song play as recorded. Keep it short.
+func (msgs Messages) SkipSilenceEnds() string {
+	return Catalog.Format(msgs.locale, "skipSilenceEnds", nil)
+}
+
+// SkipSilenceEverywhere says "Everywhere"
+// in the language the app shows.
+//
+// In Settings › Playback › Speed, under the Skip silence switch while
+// it's on, in a row of two segments: the first choice, chosen at first,
+// which passes over every long silence wherever it is in a track. Keep it
+// short.
+func SkipSilenceEverywhere() string { return In(i18n.Locale()).SkipSilenceEverywhere() }
+
+// SkipSilenceEverywhere says "Everywhere"
+// in the language of msgs.
+//
+// In Settings › Playback › Speed, under the Skip silence switch while
+// it's on, in a row of two segments: the first choice, chosen at first,
+// which passes over every long silence wherever it is in a track. Keep it
+// short.
+func (msgs Messages) SkipSilenceEverywhere() string {
+	return Catalog.Format(msgs.locale, "skipSilenceEverywhere", nil)
+}
+
+// SkipSilenceTitle says "Skip silence"
+// in the language the app shows.
+//
+// In Settings › Playback › Speed, below Songs and Podcasts: the name of
+// the switch that passes over the silences of a second or more in tracks,
+// which the settings' search finds; also the switch's label for screen
+// readers.
+func SkipSilenceTitle() string { return In(i18n.Locale()).SkipSilenceTitle() }
+
+// SkipSilenceTitle says "Skip silence"
+// in the language of msgs.
+//
+// In Settings › Playback › Speed, below Songs and Podcasts: the name of
+// the switch that passes over the silences of a second or more in tracks,
+// which the settings' search finds; also the switch's label for screen
+// readers.
+func (msgs Messages) SkipSilenceTitle() string {
+	return Catalog.Format(msgs.locale, "skipSilenceTitle", nil)
+}
+
 // SleepAdd says "+{minutes} min"
 // in the language the app shows.
 //

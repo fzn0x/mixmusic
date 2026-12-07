@@ -1,4 +1,5 @@
 /* The reasons macOS shows as it asks for a permission: those of
    mygo.config.ts's infoPlist, translated. */
 "NSLocalNetworkUsageDescription" = "MixMusic etsii verkostasi kaiuttimet ja televisiot, kuten Chromecastit, Nest-kaiuttimet, DLNA-toistimet ja FCast-vastaanottimet, toistaakseen niillä, sekä muiden tietokoneidesi MixMusicin ohjatakseen sitä.";
-"NSAudioCaptureUsageDescription" = "MixMusic kuuntelee toistamiaan Spotify-kappaleita visualisointia ja laajennusten analysaattoria varten. Se ei koskaan tallenna eikä lähetä niitä.";
+"NSAudioCaptureUsageDescription" = "MixMusic kuuntelee toistamiaan Spotify-kappaleita visualisointia ja laajennusten analysaattoria varten. Se ei koskaan tallenna eikä lähetä niitä. Vain kun aloitat toiminnon Tunnista kappale, se kuuntelee, mitä tämä tietokone toistaa, ja lähettää siitä enintään 12 sekuntia palveluun AudD tai ACRCloud, jonka avaimen olet syöttänyt, kappaleen nimen selvittämiseksi.";
+"NSMicrophoneUsageDescription" = "Vain kun aloitat toiminnon Tunnista kappale mikrofonilla, MixMusic kuuntelee huonetta sen kautta ja lähettää äänestä enintään 12 sekuntia palveluun AudD tai ACRCloud, jonka avaimen olet syöttänyt, kappaleen nimen selvittämiseksi. Muulloin se ei koskaan tallenna.";

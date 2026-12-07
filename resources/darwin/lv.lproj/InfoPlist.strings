@@ -1,4 +1,5 @@
 /* The reasons macOS shows as it asks for a permission: those of
    mygo.config.ts's infoPlist, translated. */
 "NSLocalNetworkUsageDescription" = "MixMusic atrod skaļruņus un televizorus tavā tīklā, piemēram, Chromecast, Nest skaļruņus, DLNA atveidotājus un FCast uztvērējus, lai atskaņotu tajos, un MixMusic tavos citos datoros, lai to vadītu.";
-"NSAudioCaptureUsageDescription" = "MixMusic dzird Spotify ierakstus, ko tas atskaņo, savam vizualizatoram un spraudņu analizatoram. Tas tos nekad neieraksta un nesūta.";
+"NSAudioCaptureUsageDescription" = "MixMusic dzird Spotify ierakstus, ko tas atskaņo, savam vizualizatoram un spraudņu analizatoram. Tas tos nekad neieraksta un nesūta. Tikai tad, kad tu sāc Atpazīt dziesmu, tas dzird, ko šis dators atskaņo, un nosūta līdz 12 sekundēm no tā uz AudD vai ACRCloud, pakalpojumu, kura atslēga ir ievadīta, lai noteiktu dziesmas nosaukumu.";
+"NSMicrophoneUsageDescription" = "Tikai tad, kad tu sāc Atpazīt dziesmu, izmantojot mikrofonu, MixMusic caur to dzird telpu un nosūta līdz 12 sekundēm skaņas uz AudD vai ACRCloud, pakalpojumu, kura atslēga ir ievadīta, lai noteiktu dziesmas nosaukumu. Citkārt tas nekad neieraksta.";

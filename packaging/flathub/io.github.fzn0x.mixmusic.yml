@@ -29,7 +29,8 @@ finish-args:
   - --share=network
   - --socket=wayland
   - --socket=fallback-x11
-  # The sound server, PulseAudio or PipeWire's.
+  # The sound server, PulseAudio or PipeWire's, which plays, and records
+  # the microphone for Identify a song.
   - --socket=pulseaudio
   # MyGo, the UI toolkit, draws on the GPU.
   - --device=dri

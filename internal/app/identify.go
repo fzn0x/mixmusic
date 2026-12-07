@@ -1,8 +1,10 @@
 package app
 
 // Song recognition (#637): a take names the song this computer, MixMusic
-// or a file plays, through AudD or ACRCloud with the listener's own key
-// (internal/recognize), and Library › Identified keeps what it named.
+// or a file plays, or the room around the microphone
+// (identify_microphone.go), through AudD or ACRCloud with the listener's
+// own key (internal/recognize), and Library › Identified keeps what it
+// named.
 //
 // What a take sends, and where: the sound it heard, as a WAV file of 4 to
 // 12 seconds, 16 kHz mono, to the service of the key, and nothing before
@@ -18,6 +20,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -390,6 +393,8 @@ func (a *App) runTake(ctx context.Context, seq uint64, client *recognize.Client,
 	switch source {
 	case settings.IdentifyFile:
 		return a.identifyFile(ctx, client, path)
+	case settings.IdentifyMicrophone:
+		return a.identifyMicrophone(ctx, seq, client)
 	case settings.IdentifyMixMusic:
 		return a.identifyEngine(ctx, seq, client)
 	}
@@ -412,24 +417,39 @@ func (st *identifyState) recording(seq uint64, rate, channels int) *recognize.Re
 	return rec
 }
 
-// settle is how long a take of this computer waits after MixMusic paused,
-// for its sound to end before it hears.
+// settle is how long a take of this computer, or of the microphone,
+// waits after MixMusic paused, for its sound to end before it hears.
 const settle = 300 * time.Millisecond
 
 // identifyComputer names the song this computer plays, with what
 // MixMusic plays here paused.
 func (a *App) identifyComputer(ctx context.Context, seq uint64, client *recognize.Client) (recognize.Song, error) {
-	st := a.identifier()
-	// What it paused plays again as the take ends (endTake).
-	if a.pauseForTake() {
-		select {
-		case <-time.After(settle):
-		case <-ctx.Done():
-			return recognize.Song{}, ctx.Err()
-		}
+	if err := a.pauseAndSettle(ctx); err != nil {
+		return recognize.Song{}, err
 	}
-	rec := st.recording(seq, output.Rate, 2)
-	c, err := captureSystem(rec.Write)
+	return hear(ctx, client, a.identifier().recording(seq, output.Rate, 2), captureSystem)
+}
+
+// pauseAndSettle pauses what MixMusic plays on this computer for a take,
+// and waits for its sound to end. What it paused plays again as the take
+// ends (endTake).
+func (a *App) pauseAndSettle(ctx context.Context) error {
+	if !a.pauseForTake() {
+		return nil
+	}
+	select {
+	case <-time.After(settle):
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// hear names the song of what capture hears, written to rec, and stops
+// it as the take ends: on a song named, on an error, or cancelled.
+func hear(ctx context.Context, client *recognize.Client, rec *recognize.Recording,
+	capture func(func([]float32)) (output.Hearing, error)) (recognize.Song, error) {
+	c, err := capture(rec.Write)
 	if err != nil {
 		return recognize.Song{}, &recognize.Error{Kind: recognize.Capture, Err: err}
 	}
@@ -788,6 +808,15 @@ func IdentifyErrorText(err error, source string) string {
 		return locales.IdentifyErrorNoSoundServer()
 	case errors.Is(err, output.ErrNoLoopback):
 		return locales.IdentifyErrorNoLoopback()
+	case errors.Is(err, output.ErrMicrophoneRefused):
+		if runtime.GOOS == "darwin" {
+			return locales.IdentifyErrorMicrophoneRefusedMac()
+		}
+		return locales.IdentifyErrorMicrophoneRefusedWindows()
+	case errors.Is(err, output.ErrNoMicrophone):
+		return locales.IdentifyErrorNoMicrophone()
+	case errors.Is(err, output.ErrMicrophoneBusy):
+		return locales.IdentifyErrorMicrophoneBusy()
 	}
 	var e *recognize.Error
 	if !errors.As(err, &e) {
@@ -798,6 +827,8 @@ func IdentifyErrorText(err error, source string) string {
 		return locales.IdentifyErrorNoMatch()
 	case recognize.Silence:
 		switch source {
+		case settings.IdentifyMicrophone:
+			return locales.IdentifyErrorSilentMicrophone()
 		case settings.IdentifyMixMusic:
 			return locales.IdentifyErrorSilentMixMusic()
 		case settings.IdentifyFile:

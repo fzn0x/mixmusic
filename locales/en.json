@@ -6058,6 +6058,10 @@
   "@identifyAboutFile": {
     "description": "Under the source picker of song recognition's sheet, while A file is chosen."
   },
+  "identifyAboutMicrophone": "Hears the room through this computer's microphone, only while the take runs: a song in a shop, a car or on another device. MixMusic pauses what it plays during the take.",
+  "@identifyAboutMicrophone": {
+    "description": "Under the source picker of song recognition's sheet, while Microphone is chosen."
+  },
   "identifyAboutMixMusic": "Hears the last 12 seconds MixMusic played, as a DJ mix or an untitled upload. Spotify tracks that Spotify plays never reach it.",
   "@identifyAboutMixMusic": {
     "description": "Under the source picker of song recognition's sheet, while What MixMusic plays is chosen."
@@ -6122,6 +6126,18 @@
       }
     }
   },
+  "identifyErrorMicrophoneBusy": "Another app is using the microphone. Close it, then try again.",
+  "@identifyErrorMicrophoneBusy": {
+    "description": "Why a take of the microphone named no song: another app holds the microphone for itself."
+  },
+  "identifyErrorMicrophoneRefusedMac": "macOS doesn't let MixMusic use the microphone. Allow it in System Settings › Privacy & Security › Microphone, then try again.",
+  "@identifyErrorMicrophoneRefusedMac": {
+    "description": "Why a take of the microphone named no song on macOS: the user refused MixMusic the microphone. Above a button that opens System Settings there. Keep the names of System Settings' pages as macOS shows them in the language."
+  },
+  "identifyErrorMicrophoneRefusedWindows": "Windows keeps the microphone from MixMusic. Turn on Let desktop apps access your microphone in Settings › Privacy & security › Microphone, then try again.",
+  "@identifyErrorMicrophoneRefusedWindows": {
+    "description": "Why a take of the microphone named no song on Windows: the privacy settings keep the microphone from desktop apps. Above a button that opens Settings there. Keep the names of the switch and of Settings' pages as Windows shows them in the language."
+  },
   "identifyErrorNoKey": "Song recognition sends the sound of a take to AudD or ACRCloud, with a key of yours. Add one in Settings › Playback › Identify a song.",
   "@identifyErrorNoKey": {
     "description": "Song recognition's sheet while no service has a key, above a button to the settings; also a notification's text."
@@ -6133,6 +6149,10 @@
   "identifyErrorNoMatch": "No song matches what the take heard. Try again near the chorus, or louder.",
   "@identifyErrorNoMatch": {
     "description": "Why a take named no song: the service knows no song of the sound."
+  },
+  "identifyErrorNoMicrophone": "No microphone found. Plug one in, or choose another source.",
+  "@identifyErrorNoMicrophone": {
+    "description": "Why a take of the microphone named no song: the computer has no microphone to hear."
   },
   "identifyErrorNoSoundServer": "MixMusic hears this computer through PulseAudio or PipeWire, and neither answers. Choose What MixMusic plays or A file instead.",
   "@identifyErrorNoSoundServer": {
@@ -6159,6 +6179,10 @@
   "identifyErrorSilentFile": "The parts of the file the take read are silent.",
   "@identifyErrorSilentFile": {
     "description": "Why a take of a file named no song: the parts it read were silent."
+  },
+  "identifyErrorSilentMicrophone": "The microphone heard nothing: it may be muted, or blocked in the system's settings.",
+  "@identifyErrorSilentMicrophone": {
+    "description": "Why a take of the microphone named no song: every try was silent. On macOS and Windows, above a button that opens the system's settings of the microphone."
   },
   "identifyErrorSilentMixMusic": "MixMusic played nothing the take could hear in its last 12 seconds.",
   "@identifyErrorSilentMixMusic": {
@@ -6190,6 +6214,10 @@
   "@identifyListening": {
     "description": "Song recognition's sheet while a take hears the sound, above its level meter; screen readers read it as a status."
   },
+  "identifyMicrophoneBluetooth": "A Bluetooth headset may switch to its call mode, at a lower sound quality, while the microphone is open.",
+  "@identifyMicrophoneBluetooth": {
+    "description": "Under the source picker of song recognition's sheet, after what Microphone hears, while Microphone is chosen."
+  },
   "identifyNamedBy": "Named by",
   "@identifyNamedBy": {
     "description": "Label of a fact on the card of a song named: the service that named it, AudD or ACRCloud."
@@ -6197,6 +6225,10 @@
   "identifyNoTrack": "Neither Spotify nor YouTube Music has a track of this song close enough: search for it.",
   "@identifyNoTrack": {
     "description": "On the card of a song named, when no track of it was found to play, like or queue."
+  },
+  "identifyOpenSettings": "open settings",
+  "@identifyOpenSettings": {
+    "description": "Button of song recognition's sheet after a take of the microphone that the system refused, or that heard nothing: it opens the system's privacy settings of the microphone. Lowercase."
   },
   "identifyPaused": "MixMusic paused what it played, and plays it again once the take ends.",
   "@identifyPaused": {
@@ -6301,6 +6333,10 @@
   "identifySourceFile": "A file",
   "@identifySourceFile": {
     "description": "A segment of the source picker of song recognition's sheet: a music or video file the user chooses."
+  },
+  "identifySourceMicrophone": "Microphone",
+  "@identifySourceMicrophone": {
+    "description": "A segment of the source picker of song recognition's sheet: the room, heard through the computer's microphone. Also in Library › Identified and on a song's card, what the take heard."
   },
   "identifySourceMixMusic": "What MixMusic plays",
   "@identifySourceMixMusic": {

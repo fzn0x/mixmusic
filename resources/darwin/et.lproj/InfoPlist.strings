@@ -1,4 +1,5 @@
 /* The reasons macOS shows as it asks for a permission: those of
    mygo.config.ts's infoPlist, translated. */
 "NSLocalNetworkUsageDescription" = "MixMusic leiab sinu võrgus olevad kõlarid ja telerid, näiteks Chromecastid, Nesti kõlarid, DLNA-renderdajad ja FCasti vastuvõtjad, et neis esitada, ning MixMusicu sinu teistes arvutites, et seda juhtida.";
-"NSAudioCaptureUsageDescription" = "MixMusic kuulab Spotify lugusid, mida ta esitab, oma visualiseerija ja pluginate analüsaatori jaoks. Ta ei salvesta ega saada neid kunagi.";
+"NSAudioCaptureUsageDescription" = "MixMusic kuulab Spotify lugusid, mida ta esitab, oma visualiseerija ja pluginate analüsaatori jaoks. Ta ei salvesta ega saada neid kunagi. Ainult siis, kui käivitad Tuvasta laul, kuulab ta, mida see arvuti esitab, ja saadab sellest kuni 12 sekundit teenusele AudD või ACRCloud, mille võtme sa sisestasid, et laulu nimi tuvastada.";
+"NSMicrophoneUsageDescription" = "Ainult siis, kui käivitad Tuvasta laul mikrofoniga, kuulab MixMusic selle kaudu ruumi ja saadab helist kuni 12 sekundit teenusele AudD või ACRCloud, mille võtme sa sisestasid, et laulu nimi tuvastada. Muul ajal ta kunagi ei salvesta.";

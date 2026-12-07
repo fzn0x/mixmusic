@@ -4,7 +4,8 @@ package main
 // palette, on Ctrl+Shift+I (Cmd+Shift+I on macOS) and as a button in the
 // search box, opens its sheet, which starts listening to the source heard
 // last: a picker of the source, a level meter and Cancel, then the card
-// of the song named, or why none was, with Try again. The card plays,
+// of the song named, or why none was, with Try again, and Open settings
+// for a microphone refused or silent (#638). The card plays,
 // queues and likes the song's closest track, keeps it in a playlist,
 // searches, shares and copies it, opens it on the service, and fills the
 // tags of a file on this computer. Library › Identified keeps the songs
@@ -17,6 +18,7 @@ import (
 	"errors"
 	"math"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -83,6 +85,16 @@ func (s *shell) chooseIdentifyFile() {
 				s.startTake(settings.IdentifyFile, path)
 			}
 		})
+	}()
+}
+
+// openMicrophoneSettings opens the system's settings of the microphone's
+// permission, beside the main thread, which Windows' shell runs on.
+func (s *shell) openMicrophoneSettings() {
+	go func() {
+		if err := s.a.OpenMicrophoneSettings(); err != nil {
+			s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+		}
 	}()
 }
 
@@ -181,6 +193,10 @@ func (s *shell) identifySheet(c *ui.Context) {
 				s.a.IdentifyCancel()
 			}
 		case t.Err != nil || t.Found != nil:
+			if app.IdentifyMicrophoneSettings(t.Err, t.Source) &&
+				s.dialogButton(c, "identify-mic-settings", locales.IdentifyOpenSettings(), false).Clicked() {
+				s.openMicrophoneSettings()
+			}
 			label := locales.WidgetsTryAgain()
 			if t.Found != nil {
 				label = locales.IdentifyAnother()
@@ -207,35 +223,48 @@ func (s *shell) identifySheet(c *ui.Context) {
 }
 
 // identifySources is the picker of the source a take hears, and what each
-// one hears: choosing another starts a take of it.
+// one hears: choosing another starts a take of it. It's a drop-down, as
+// the four sources' names side by side would be wider than the sheet in
+// many languages. The microphone warns of what it does to a Bluetooth
+// headset.
 func (s *shell) identifySources(c *ui.Context, t app.IdentifyTake) {
 	k := &s.lk
-	sources := settings.IdentifySources
-	labels := []string{locales.IdentifySourceComputer(), locales.IdentifySourceMixMusic(), locales.IdentifySourceFile()}
-	at := 0
-	for i, src := range sources {
-		if src == s.set.Identify.Source {
-			at = i
+	var sources, labels []string
+	for _, src := range settings.IdentifySources {
+		if src == settings.IdentifyMicrophone && onPhone {
+			// Phones hear no microphone here (#638), nor anything else.
+			continue
 		}
+		sources, labels = append(sources, src), append(labels, identifySourceName(src))
 	}
-	if s.segmented(c, "identify-source", locales.TrackInfoSource(), &at, labels...) {
-		switch src := sources[at]; src {
-		case settings.IdentifyFile:
-			s.set.Identify.Source = src
-			s.a.IdentifyCancel()
-			s.chooseIdentifyFile()
-		default:
-			s.startTake(src, "")
+	chosen := identifySourceName(s.set.Identify.Source)
+	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
+		ui.Text(c, locales.TrackInfoSource()).FontSize(k.bodySize()).Shrink(0)
+		sel := s.selectOf(c.Key("identify-source"), &chosen, labels).Label(locales.TrackInfoSource()).MinWidth(0).Shrink(1)
+		if at := slices.Index(labels, chosen); sel.Changed() && at >= 0 {
+			switch src := sources[at]; src {
+			case settings.IdentifyFile:
+				s.set.Identify.Source = src
+				s.a.IdentifyCancel()
+				s.chooseIdentifyFile()
+			default:
+				s.startTake(src, "")
+			}
 		}
-	}
+	})
 	about := locales.IdentifyAboutComputer()
 	switch s.set.Identify.Source {
+	case settings.IdentifyMicrophone:
+		about = locales.IdentifyAboutMicrophone()
 	case settings.IdentifyMixMusic:
 		about = locales.IdentifyAboutMixMusic()
 	case settings.IdentifyFile:
 		about = locales.IdentifyAboutFile()
 	}
 	ui.Text(c, about).FontSize(k.smallSize()).TextColor(k.muted)
+	if s.set.Identify.Source == settings.IdentifyMicrophone {
+		ui.Text(c, locales.IdentifyMicrophoneBluetooth()).FontSize(k.smallSize()).TextColor(k.muted)
+	}
 	if s.set.Identify.Source == settings.IdentifyFile {
 		ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
 			if s.button(c, "identify-choose", locales.IdentifyChooseFile(), s.identify.file == "").Disabled(t.Running).Clicked() {
@@ -310,14 +339,24 @@ func (s *shell) identifiedCard(c *ui.Context, e app.Identified, titled bool) {
 
 // identifiedFrom says what the take of e heard, and when.
 func identifiedFrom(e app.Identified) string {
-	from := locales.IdentifySourceComputer()
-	switch e.Source {
-	case settings.IdentifyMixMusic:
-		from = locales.IdentifySourceMixMusic()
-	case settings.IdentifyFile:
+	from := identifySourceName(e.Source)
+	if e.Source == settings.IdentifyFile {
 		from = e.File
 	}
 	return from + " · " + dateIn(e.At, "yMMMdjm")
+}
+
+// identifySourceName names a source as the picker does.
+func identifySourceName(source string) string {
+	switch source {
+	case settings.IdentifyMicrophone:
+		return locales.IdentifySourceMicrophone()
+	case settings.IdentifyMixMusic:
+		return locales.IdentifySourceMixMusic()
+	case settings.IdentifyFile:
+		return locales.IdentifySourceFile()
+	}
+	return locales.IdentifySourceComputer()
 }
 
 // identifiedTrackKey is the key of what fetch finds of the track of e.

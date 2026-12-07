@@ -225,7 +225,7 @@ Where the credential store can't keep a secret:
 | Your YouTube Music history, signed in, while "Add what you play to your YouTube Music history" is on | YouTube Music | the tracks you play, once they played a while, and how far you got in episodes |
 | Skip songs made with AI, while it's on | YouTube (`www.youtube.com`), signed out | the video's ID, once a video |
 | Skip the parts SponsorBlock marks, while it's on | SponsorBlock (`sponsor.ajay.app`), or the mirror you name | only the first 4 characters of the SHA-256 hash of the video's ID, once a video, never the ID: SponsorBlock answers with the parts of all the videos whose hash starts so, some 65,000 of them, and MixMusic keeps the video's. Nothing is sent of what you skip |
-| [Identify a song](identify.md), only once you start a take | AudD (`api.audd.io`) or ACRCloud (your project's host, as `identify-eu-west-1.acrcloud.com`): the service of your key alone | the sound the take heard, as a WAV file of 16 kHz mono: 4 seconds of it, then 8 and 12 with all of it until the service names the song, a second apart at least; of a file, 12 seconds from 30 seconds in, then 12 from its middle. With it, your key: AudD's API token, or ACRCloud's access key, the time, and a signature made with your access secret, which never leaves your computer. Silence is never sent, nor anything before you start a take or after it ends |
+| [Identify a song](identify.md), only once you start a take | AudD (`api.audd.io`) or ACRCloud (your project's host, as `identify-eu-west-1.acrcloud.com`): the service of your key alone | the sound the take heard, of this computer, of the microphone, of what MixMusic played or of a file, as a WAV file of 16 kHz mono: 4 seconds of it, then 8 and 12 with all of it until the service names the song, a second apart at least; of a file, 12 seconds from 30 seconds in, then 12 from its middle. Of the microphone, the room around your computer as it sounded during the take, voices included. With it, your key: AudD's API token, or ACRCloud's access key, the time, and a signature made with your access secret, which never leaves your computer. Silence is never sent, nor anything before you start a take or after it ends |
 | Covers of songs [Identify a song](identify.md) named | Apple's image servers (`mzstatic.com`) and Spotify's (`i.scdn.co`), the hosts AudD names them on | the image asked for |
 | Covers | the image servers of YouTube, Google and Spotify | the image asked for |
 | Spotify, once you sign in | Spotify (`accounts.spotify.com`, `api.spotify.com`, and with a web session `open.spotify.com` for the token and server time and `api-partner.spotify.com`) | what you search and open, your library's changes, and the commands of what plays |
@@ -295,10 +295,19 @@ Where the credential store can't keep a secret:
   you allowed it to record what other apps play. The visualizer analyzes
   that audio in memory, and never records or sends it. Of what MixMusic
   hears, only a take of [Identify a song](identify.md) leaves your
-  computer: it hears this computer, what MixMusic played last, or a file,
-  only while a take you started runs, and sends that sound to the service
-  of your key, as the table above tells. MixMusic keeps the last 12 seconds
-  its own player played in memory for it, and never writes them to disk.
+  computer: it hears this computer, the microphone, what MixMusic played
+  last, or a file, only while a take you started runs, and sends that
+  sound to the service of your key, as the table above tells. MixMusic
+  keeps the last 12 seconds its own player played in memory for it, and
+  never writes them to disk.
+- The microphone: MixMusic opens it only for a take of Identify a song
+  whose source is the microphone, which you start, and closes it as the
+  take ends: on a song named, on Cancel, and as the sheet closes. It asks
+  for it then, and never before: macOS asks you the first time, and
+  Windows lets desktop apps have it while Settings › Privacy & security ›
+  Microphone does. What it hears stays in memory, at most the last 12
+  seconds of it, goes to the service of your key alone, and is gone once
+  the take ends: MixMusic never writes it to disk.
 - The log and the crash reports, until you choose to send one.
 
 ## Clear, move or reset

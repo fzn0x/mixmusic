@@ -1,4 +1,5 @@
 /* The reasons macOS shows as it asks for a permission: those of
    mygo.config.ts's infoPlist, translated. */
 "NSLocalNetworkUsageDescription" = "MixMusic은 Chromecast, Nest 스피커, DLNA 렌더러, FCast 수신기 같은 네트워크의 스피커와 TV를 찾아 재생하고, 다른 컴퓨터의 MixMusic을 찾아 제어합니다.";
-"NSAudioCaptureUsageDescription" = "MixMusic은 비주얼라이저와 플러그인의 분석기를 위해 재생하는 Spotify 트랙을 듣습니다. 녹음하거나 전송하지 않습니다.";
+"NSAudioCaptureUsageDescription" = "MixMusic은 비주얼라이저와 플러그인의 분석기를 위해 재생하는 Spotify 트랙을 듣습니다. 녹음하거나 전송하지 않습니다. “노래 인식”을 시작할 때만 이 컴퓨터에서 재생되는 소리를 듣고, 그중 최대 12초를 키를 입력한 인식 서비스인 AudD 또는 ACRCloud로 보내 노래 이름을 알아냅니다.";
+"NSMicrophoneUsageDescription" = "마이크로 “노래 인식”을 시작할 때만 MixMusic은 마이크를 통해 주변 소리를 듣고, 그 소리의 최대 12초를 키를 입력한 인식 서비스인 AudD 또는 ACRCloud로 보내 노래 이름을 알아냅니다. 그 외에는 절대 녹음하지 않습니다.";

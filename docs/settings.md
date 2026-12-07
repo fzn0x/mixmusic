@@ -38,7 +38,7 @@ How MixMusic plays; [Playing music](playing-music.md) tells all of it.
 |---|---|
 | [Spotify tracks](playing-music.md#how-spotify-tracks-play) | How Spotify tracks play: **In MixMusic, from Spotify** (Premium, on Windows and macOS), **On Spotify Connect**, with the **Device** that plays them, or **In MixMusic, from YouTube Music**. Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), which On Spotify Connect alone plays. See [Spotify](spotify.md). |
 | Sound | **[Output device](playing-music.md#the-output-device)** (System default, or a device by name), **[Quality](playing-music.md#data-saver)** (best, or data saver), **[Play audio as your account](playing-music.md#play-audio-as-your-account)** (Off at first, Only when YouTube asks to sign in, for the tracks only signed-in viewers can play, or Every track, for YouTube Music Premium's higher bitrate), **[Crossfade](playing-music.md#crossfade-and-gapless-playback)** (off, or 1 to 12 seconds), with **Automix** (off at first) and, while it's on, **Longest blend** (4, 8, 16 or 32 bars, 8 at first) in its row, and **Keep albums gapless** (on at first) under it while either is on, **[Even loudness](playing-music.md#even-loudness-volume-levelling-and-the-volume)**, **Volume levelling**, **Play 5.1 surround when a track has it**, **[Autoplay](playing-music.md#autoplay-and-radios)**, **[Skip songs made with AI](playing-music.md#skipping-songs-made-with-ai)** and **[Skip songs you dislike](playing-music.md#dislikes-and-skipping)**. |
-| [Speed](playing-music.md#speed) | **Songs** and **Podcasts**, each from 0.5× to 3×, at the tracks' own pitch, with **normal** to go back to 1×. |
+| [Speed](playing-music.md#speed) | **Songs** and **Podcasts**, each from 0.5× to 3×, at the tracks' own pitch, with **normal** to go back to 1×. Below them, **Skip back** and **Skip forward**, how far an episode's [skip buttons](podcasts.md#skip-back-and-forward) and arrow keys move: 5, 10, 15, 30 or 60 seconds, 15 and 30 at first. |
 | [Sound mood](playing-music.md#sound-moods) | **Off**, **Slowed + reverb**, **Nightcore** or **8D**, for songs; with 8D, its **8D period**, from 3 to 30 seconds (8 at first), and its **8D direction**, left to right or right to left. |
 | [Sleep timer](playing-music.md#a-sleep-timer) | **Fade out**: off, 10, 30, 60 or 120 seconds, 30 at first. **Let the track finish**. **Start the sleep timer by itself**, off at first; once on, its **Window**, the same **Every day**, 22:00 to 06:00 at first, or **By day of the week**, each day with its switch. |
 | [Identify a song](identify.md) | The key of its service, AudD's API token or an ACRCloud project's host, access key and access secret, kept in the system's credential store, with **Remove**. **Play a song once it's named**, off at first. **Keep a history**, on at first. Not on phones. |
@@ -87,6 +87,7 @@ The **On the desktop** group:
 | [Close to the tray](desktop.md#close-to-the-tray) | Closing the window keeps the music playing; quit from the tray icon. Off at first. |
 | Media keys | The keyboard's play, next and previous keys control MixMusic. On at first. Windows and Linux: on macOS, they reach MixMusic through Now Playing. |
 | [Notifications](desktop.md#notifications) | Tells what starts playing while neither MixMusic's window nor the mini player is in front. On at first. |
+| [New episodes](podcasts.md#new-episodes) | Tells of each show you follow that has a new episode. On at first. |
 | [Show what plays in the window title](desktop.md#the-window-title) | The window's title names the track that plays. On at first. |
 | [Show what plays on Discord](desktop.md#discord) | Your Discord profile shows what you listen to. On at first. Under it, **Discord application ID**, to show another application's name, a preview of your status, and [what it shows](desktop.md#what-your-discord-status-shows): what comes after "Listening to", its two lines, the cover, the service's badge, the time left, a Listen button, and whether it stays while paused. |
 | [Player around the notch](desktop.md#the-player-around-the-notch) | The player around a MacBook's notch. On at first, and shown only on Macs with a notch. |
@@ -322,8 +323,8 @@ while you're not typing in a text field. The ID is the command's name in
 | Play or pause | <kbd>Space</kbd> | <kbd>Space</kbd> | `player.toggle` |
 | Next track | <kbd>Ctrl</kbd> <kbd>→</kbd> | <kbd>⌘</kbd> <kbd>→</kbd> | `player.next` |
 | Previous track | <kbd>Ctrl</kbd> <kbd>←</kbd> | <kbd>⌘</kbd> <kbd>←</kbd> | `player.previous` |
-| Forward 10 seconds | <kbd>→</kbd> | <kbd>→</kbd> | `player.forward` |
-| Back 10 seconds | <kbd>←</kbd> | <kbd>←</kbd> | `player.back` |
+| Forward 10 seconds, or an episode's Skip forward | <kbd>→</kbd> | <kbd>→</kbd> | `player.forward` |
+| Back 10 seconds, or an episode's Skip back | <kbd>←</kbd> | <kbd>←</kbd> | `player.back` |
 | Volume up | <kbd>↑</kbd> | <kbd>↑</kbd> | `player.volumeUp` |
 | Volume down | <kbd>↓</kbd> | <kbd>↓</kbd> | `player.volumeDown` |
 | Mute | <kbd>M</kbd> | <kbd>M</kbd> | `player.mute` |
@@ -398,7 +399,8 @@ Plugins' commands follow, with the keys their plugin gives them, if any.
 
 ### Arrows, Space and the other keys
 
-- <kbd>←</kbd> and <kbd>→</kbd> go back and forward 10 seconds, and
+- <kbd>←</kbd> and <kbd>→</kbd> go back and forward 10 seconds, or by an
+  episode's [skips](podcasts.md#skip-back-and-forward) while one plays, and
   <kbd>↑</kbd> and <kbd>↓</kbd> turn the volume up and down. The search
   box keeps the arrows for its cursor, and sliders, lists and the stats
   page's chart keep them while they have the keyboard's focus.

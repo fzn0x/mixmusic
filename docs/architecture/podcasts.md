@@ -41,7 +41,10 @@ the user left them.
   seconds before its place, through the player's optional `Resumer`, or
   from its service's while MixMusic has none: Spotify's `resume_point`,
   or YouTube Music's, as below. Moving within the current episode, as
-  Previous does, never resumes.
+  Previous does, never resumes. Remove, in Keep listening, marks a place
+  `Hidden`, which `InProgress` leaves out and `Keep` carries over as the
+  episode plays on: the `Resumer` clears it as the episode becomes
+  current again.
 - **Where YouTube Music saw them (`internal/youtube/progress.go`,
   `internal/library/resume.go`, `internal/app/youtube_watchtime.go`).**
   Signed in, a row of a show's episodes tells how far the user got, as
@@ -66,6 +69,18 @@ the user left them.
   than start a radio. Episodes don't scrobble, and the stats leave them
   out: the history and the play log keep them, which the Plays sort
   counts.
+- **Skips (`skip.go`, `internal/app/skip.go`).** `podcastSkip` holds
+  Skip back and Skip forward, of `settings.SkipChoices`; songs move by
+  `settings.SongSkip`. The transport of the player bar and the phone's
+  sheet, the mini player (`miniRowWith`, whose menu takes them where its
+  row has no room) and the notch draw the skip buttons while an episode
+  plays, with icons of their own made at start, an arc and the seconds
+  drawn as lines. The window's `player.forward` and `player.back` move by
+  the seconds of what plays, and so do the global shortcuts of the same
+  IDs. On macOS, `nowplaying` offers `skipBackwardCommand` and
+  `skipForwardCommand` of `MPRemoteCommandCenter` while `Info` has
+  `SkipBack` and `SkipForward`, which the app sets for an episode, and
+  asks `Skip` with the interval the event tells.
 - **Speed.** Episodes play at a speed of their own, `podcastSpeed`, and
   songs at `songSpeed`: the player's `speedOf` picks by the track that
   becomes current. The speed button by the player, the mini player's
@@ -98,7 +113,34 @@ the user left them.
   when the service refuses one followed only there. The list takes the
   change in place rather than be read again, which the service may answer
   as it was a moment before.
+- **New episodes (`internal/app/newepisodes.go`).** `episodeChecks`
+  reads the first page of each show followed, in MixMusic and saved on
+  each service signed in to, one show at a time, 20 seconds after start,
+  every 6 hours, and as Library › Podcasts shows 30 minutes after the
+  last check (`CheckNewEpisodes`). `newepisodes.json` keeps, by show,
+  the IDs its page listed and its first check, and the episodes found
+  new, at most 100: a show's first check records, and an episode not seen
+  before is new unless it came out a week before that. A 429 or 503 waits
+  30 seconds, then 60, or as long as Spotify's Retry-After says, and
+  after a third leaves the service's shows to the next check; a show that
+  fails waits for it too. A show no longer followed, or unfollowed here,
+  takes its new episodes with it. `tellNewEpisodes` shows a notification
+  for each show, under `newEpisodeNotices`. Episodes carry their
+  `Description`, from YouTube Music's rows and Spotify's episodes, only
+  in memory, for the search of a show's page.
+- **Episodes for later (`internal/app/episodesforlater.go`).** YouTube
+  Music's Episodes for later is its playlist `SE`, read as any playlist
+  (`browse` of `VLSE`), and written with `browse/edit_playlist`:
+  `ACTION_ADD_VIDEO` to save, `ACTION_REMOVE_VIDEO` with the episode's
+  `playlistSetVideoId` to take it out. Its New episodes is the playlist
+  `RDPN`, which the card opens as a playlist's page. YouTube documents
+  neither.
 - **The windows (`podcasts.go`).** `/podcast/<id>` is a show's page, the
   search's podcasts pivot asks only once it shows, and Library › Podcasts
-  lists the episodes in progress, the shows followed, and those saved on
-  each service. Episode rows are built only near the view.
+  lists the new episodes, the episodes in progress, those for later, the
+  shows followed, and those saved on each service. Episode rows are built
+  only near the view. A show's page lists its episodes as its view says
+  (`podcastview.go`): the oldest first, or searched, it reads every page
+  first, a page a frame; Hide played is a setting, `hidePlayedEpisodes`.
+  The queue an episode starts goes on from the show's list, whatever the
+  view shows.

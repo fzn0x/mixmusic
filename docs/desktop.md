@@ -231,7 +231,8 @@ cover, the title and the artists, and takes their buttons:
   Quick Settings, with the cover, play or pause, previous, next and a seek
   bar.
 - **macOS**: Now Playing, in Control Center, which the media keys and the
-  buttons of headphones reach too.
+  buttons of headphones reach too. While an episode plays, it skips back
+  and forward by the episode's [skips](podcasts.md#skip-back-and-forward).
 - **Linux**: an MPRIS player, which your desktop shows in its media
   controls and passes its media keys to. In the Flatpak, it shows under the
   Flatpak's name. Setting the speed (rate) over MPRIS sets MixMusic's
@@ -289,6 +290,8 @@ the **From any app** group at the top of
 
 - Play or pause
 - Next track and Previous track
+- Skip forward and Skip back, which move by an episode's
+  [skips](podcasts.md#skip-back-and-forward), or 10 seconds in a song
 - Volume up, Volume down and Mute
 - Like what plays and Dislike what plays
 - [Sleep timer](playing-music.md#a-sleep-timer): last length, and Sleep
@@ -332,6 +335,12 @@ on it shows MixMusic. None shows while the mini player is in front, or on
 a MacBook while the player around the notch is open: they show the track
 already. [Floating lyrics](#floating-lyrics) never hold them back. The
 tray icon's tip names what plays too.
+
+**New episodes,** below Notifications and on at first, has a notification
+tell of each show you follow that has [new episodes](podcasts.md#new-episodes),
+with the title of the newest, whether MixMusic is in front or not; a click
+on it opens the show's page. It is a switch of its own: Notifications off
+leaves it on.
 
 - The cover is its centre square, as the player bar shows it: the middle
   of a music video's thumbnail. On Windows it takes the place of the tray

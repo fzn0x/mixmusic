@@ -120,7 +120,7 @@ The command palette, Ctrl+K (⌘K on macOS), finds every command by its name, pl
 | Keys | What they do |
 |---|---|
 | Space | Play or pause |
-| ← and → | Back or forward 10 seconds |
+| ← and → | Back or forward 10 seconds, or by an episode's skips |
 | ↑ and ↓ | Volume up or down |
 | M | Mute |
 | Ctrl+← and Ctrl+→ (⌘ on macOS) | Previous and next track |

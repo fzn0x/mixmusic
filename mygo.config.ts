@@ -4,14 +4,21 @@ import pkg from "./package.json" with { type: "json" };
 // The music files the file manager offers MixMusic to open, in its Open
 // with (#645): every kind the library takes, but .mp4, which mostly holds
 // video. Each has its registered MIME type, which Linux tells files by: a
-// type of the x- tree MyGo would define as MixMusic's own. The tests keep
+// type of the x- tree MyGo would define as MixMusic's own. WebM's and
+// AIFF's have none registered (#555): audio/webm and audio/aiff are the
+// names outside the x- tree that systems know them by. The tests keep
 // them those of the library (openwith_test.go).
 const musicFiles = [
   { ext: ["mp3"], name: "MP3 audio", mimeType: "audio/mpeg" },
   { ext: ["flac"], name: "FLAC audio", mimeType: "audio/flac" },
   { ext: ["ogg", "oga", "opus"], name: "Ogg audio", mimeType: "audio/ogg" },
-  { ext: ["m4a"], name: "MPEG-4 audio", mimeType: "audio/mp4" },
+  { ext: ["m4a", "m4b"], name: "MPEG-4 audio", mimeType: "audio/mp4" },
+  { ext: ["3gp", "3ga"], name: "3GPP audio", mimeType: "audio/3gpp" },
+  { ext: ["aac"], name: "AAC audio", mimeType: "audio/aac" },
   { ext: ["wav", "wave"], name: "WAV audio", mimeType: "audio/vnd.wave" },
+  { ext: ["aif", "aiff", "aifc"], name: "AIFF audio", mimeType: "audio/aiff" },
+  { ext: ["webm", "weba"], name: "WebM audio", mimeType: "audio/webm" },
+  { ext: ["mka"], name: "Matroska audio", mimeType: "audio/matroska" },
 ];
 
 export default defineConfig({

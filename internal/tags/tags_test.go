@@ -323,11 +323,13 @@ func TestBroken(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) { check(t, read(t, c.data), c.want) })
 	}
-	for _, b := range [][]byte{nil, []byte("hello, I am not music"), []byte("\x1a\x45\xdf\xa3 a WebM file")} {
+	for _, b := range [][]byte{nil, []byte("hello, I am not music")} {
 		if _, err := Read(bytes.NewReader(b)); err != ErrUnknown {
 			t.Errorf("%q: %v, want ErrUnknown", b, err)
 		}
 	}
+	// A broken WebM file has no tags.
+	check(t, read(t, []byte("\x1a\x45\xdf\xa3 a WebM file")), Tags{})
 }
 
 // FuzzRead reads any bytes as a file's tags: it never panics, and reads
@@ -341,6 +343,8 @@ func FuzzRead(f *testing.F) {
 	f.Add(cat(oggPage(2, 0, cat([]byte("OpusHead"), make([]byte, 11))), oggPage(0, 1, cat([]byte("OpusTags"), vcomments("TITLE=x")))))
 	f.Add(cat(mbox("ftyp", []byte("M4A ")), mbox("moov", mbox("udta", mbox("meta", make([]byte, 4), mbox("ilst", item("\xa9nam", 1, []byte("x"))))))))
 	f.Add(cat([]byte("RIFF"), le32(30), []byte("WAVE"), []byte("LIST"), le32(18), []byte("INFOINAM"), le32(5), []byte("abcd\x00\x00")))
+	f.Add(cat([]byte("FORM"), be32(20), []byte("AIFF"), aiffChunk("NAME", []byte("x")), aiffChunk("AUTH", []byte("y"))))
+	f.Add(mka("x", mkTag(0, false, "TITLE", "x"), mkTag(50, false, "TITLE", "y", "ARTIST", "z")))
 	f.Fuzz(func(t *testing.T, b []byte) {
 		got, err := Read(bytes.NewReader(b))
 		if err != nil {

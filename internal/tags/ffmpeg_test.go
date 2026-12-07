@@ -49,6 +49,9 @@ func TestFFmpegFiles(t *testing.T) {
 		{"tags.m4a", append(withCover, "-c:a", "aac"), true, true},
 		{"tags.opus", []string{"-c:a", "libopus"}, false, true},
 		{"tags.ogg", []string{"-c:a", "libvorbis"}, false, true},
+		{"tags.mka", []string{"-c:a", "libopus"}, false, true},
+		{"tags.webm", []string{"-c:a", "libopus"}, false, true},
+		{"tags.aiff", []string{"-c:a", "pcm_s16be", "-write_id3v2", "1"}, false, true},
 		// WAV's INFO list has no album artist or disc.
 		{"tags.wav", []string{"-c:a", "pcm_s16le"}, false, false},
 	} {

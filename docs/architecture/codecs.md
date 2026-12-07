@@ -2,22 +2,38 @@
 
 - **`webm`** reads the audio of WebM files, as YouTube serves it:
   the packets of the first audio track with their times, and seeking by the
-  Cues, reading a file played from its start straight through.
+  Cues, reading a file played from its start straight through. Of a
+  Matroska or WebM file kept on a computer, it reads the Tags, before
+  the clusters or where the SeekHead points, as ffmpeg writes them, their
+  levels and targets, and the title of its Info.
 - **`opus`** decodes Opus: a pure Go port of libopus 1.6.1's decoder
   (`celt`, `silk` and the range decoder `rangedec`, in `opus/internal`), which decodes the test
   vectors of RFC 8251 as libopus does, bit for bit.
 - **`mp4`** reads the audio of MP4 files, as YouTube serves its
   AAC: the packets of the first audio track with their times, and the
   codec delay of the edit list, from progressive files and fragmented
-  ones, seeking by the sample table, the `sidx` or the `moof` boxes.
+  ones, seeking by the sample table, the `sidx` or the `moof` boxes. Of
+  an ALAC sample entry, its config is the `alac` box's, in a QuickTime
+  file within its `wave`, which tells the rate and the channels.
 - **`aac`** decodes AAC-LC, in mono or stereo, with all of its
-  tools, and reads the headers of ADTS frames: a pure Go decoder derived from SharpJaad, the C# port of JAAD,
+  tools, tells a stream whose fill elements hold HE-AAC's SBR data
+  (`Decoder.SBR`), and reads the headers of ADTS frames: a pure Go decoder derived from SharpJaad, the C# port of JAAD,
   under SharpJaad's MIT license, which decodes YouTube's AAC within about
   136 dB of ffmpeg's decoder, but for the few frames whose channels share
   their noise, as the standard has it and ffmpeg's decoder doesn't.
   **`resample`** converts it from its rate, 44.1 kHz for
   YouTube, to the engine's 48 kHz, with a polyphase filter of
   Kaiser-windowed sincs.
+- **`alac`** decodes Apple Lossless, as Apple's reference decoder,
+  open source since 2011, does: the adaptive Golomb coding of the
+  residuals, the adaptive prediction that undoes them, a pair's mix, and
+  the low bytes of 24 and 32-bit samples kept apart, of 16, 20, 24 and
+  32 bits and 1 to 8 channels, given in WAV's order of the channels, as
+  ffmpeg's decoder gives them. A packet decodes on its own. Its tests
+  decode ffmpeg's files to the MD5 of ffmpeg's decode, and, with ffmpeg
+  on the PATH, encode sound of each layout and order of prediction and
+  decode it back as it was; what ffmpeg's encoder never writes, as 20
+  and 32 bits, they write themselves.
 - **`flac`** decodes FLAC, written from RFC 9639: the STREAMINFO and
   SEEKTABLE, and every kind of frame and subframe, checking their CRCs and
   passing over the frames that fail them, seeking by the SEEKTABLE's

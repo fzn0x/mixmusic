@@ -7,10 +7,11 @@ MixMusic's files, the resolver and the engine hold.
 - **What a file holds.** `audio.Inspect` reads the headers of a file as
   a deck opens it (`openTrack`), and `describe` tells, of the track it
   opened, its kind of file, codec, sample rate, bit depth and channels,
-  from what its headers told: an MP4's sample entry, a WebM's or an
-  Ogg's OpusHead, a FLAC's STREAMINFO, a WAV's format chunk, or of an
-  MP3, its first frame's header, which `Inspect` reads as `Probe` does,
-  without the scan of every frame a deck makes.
+  from what its headers told: an MP4's sample entry, ALAC's config
+  among them, a WebM's or an Ogg's OpusHead, a FLAC's STREAMINFO, a WAV's
+  format chunk, an AIFF's COMM, the first ADTS frame of a `.aac` file,
+  or of an MP3, its first frame's header, which `Inspect` reads as
+  `Probe` does, without the scan of every frame a deck makes.
 - **What the engine plays.** A deck keeps what `describe` told as it
   opens its track, and `Engine.Loaded` tells, of the active deck, the
   URL it loaded, that, and the loudness its `Measured` source told, with

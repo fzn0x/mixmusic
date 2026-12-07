@@ -6,9 +6,11 @@
   packed audio, its ID3 tags passed over, which has no length and can't
   seek, or a file of the music on this computer (`pcm.go`): FLAC with
   `flac`, Opus and Vorbis in Ogg with `ogg`, `opus` and jfreymuth/vorbis,
-  MP3 with go-mp3, the delay and padding of its LAME tag dropped, and
-  WAV, each converted to 48 kHz and mixed down to stereo, as its first
-  bytes tell, and decodes it into
+  MP3 with go-mp3, the delay and padding of its LAME tag dropped, WAV,
+  AIFF and AIFF-C (`aiff.go`), and the ADTS frames of a `.aac` file
+  (`adts.go`), each converted to 48 kHz and mixed down to stereo, and
+  Apple Lossless in MP4 with `alac` (`alac.go`) and Opus in Matroska, as
+  its first bytes tell, and decodes it into
   a ring the audio thread plays from, at 48 kHz, each turning a
   track louder than -14 LKFS down to it, from the loudness its `Measured`
   source tells (Even loudness), and the preamp, equalizer, levelling
@@ -67,8 +69,12 @@
   how long, reading little of it, for the index of the music on this
   computer: of an MP3, the frames its Xing, Info or VBRI header counts,
   less its LAME tag's delay and padding, else its first frame's bitrate
-  and its size. With ffmpeg on the PATH, the tests play a file of each
-  kind it makes against its decode.
+  and its size. ADTS frames are a `.aac` file's, not a live stream's,
+  when `Probe` or `Inspect` reads them, or a deck from a `Local` source:
+  opening it reads the header of every frame, for its length, and keeps
+  where every 32nd starts, to seek; one whose fill elements hold
+  HE-AAC's SBR data doesn't play. With ffmpeg on the PATH, the tests
+  play a file of each kind it makes against its decode.
   After the equalizer, `sound.go` runs the stages of #615: stereo width
   and crossfeed, on stereo alone, then mono and balance (`SetSound`),
   each gliding as the volume does and skipped while it rests at neutral;

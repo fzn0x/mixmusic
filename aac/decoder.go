@@ -23,6 +23,12 @@ const (
 	elemEND = 7
 )
 
+// The extension types of a fill element's payload that are SBR data.
+const (
+	extSBR    = 13
+	extSBRCRC = 14
+)
+
 // randomSeed is the first state of the generator of PNS's noise.
 const randomSeed = 0x1F2E3D4C
 
@@ -53,6 +59,8 @@ type Decoder struct {
 
 	// random is the state of the generator of PNS's noise.
 	random uint32
+	// sbr is set once a frame held SBR data.
+	sbr bool
 
 	// Scratch of the filterbank.
 	buf [2 * FrameLength]float32
@@ -84,6 +92,13 @@ func (d *Decoder) Config() Config { return d.cfg }
 
 // SampleRate is the sampling frequency of what the decoder outputs, in Hz.
 func (d *Decoder) SampleRate() int { return d.cfg.SampleRate }
+
+// SBR reports whether a frame the decoder decoded, since it was made, held
+// the SBR data of HE-AAC in a fill element, as a stream that signals SBR
+// implicitly does, ADTS's among them: the decoder skips it, and gives the
+// AAC-LC core alone, of half the bandwidth and at half the rate the
+// stream plays at.
+func (d *Decoder) SBR() bool { return d.sbr }
 
 // Reset makes the decoder forget the stream, as for a new one or after a
 // seek: the frame decoded next overlaps silence. After a seek, decoding
@@ -212,6 +227,11 @@ func (d *Decoder) parse() error {
 			n := r.read(4)
 			if n == 15 {
 				n += r.read(8) - 1
+			}
+			if n > 0 {
+				if ext := r.peek(4); ext == extSBR || ext == extSBRCRC {
+					d.sbr = true
+				}
 			}
 			r.skip(8 * n)
 		case elemEND:

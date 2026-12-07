@@ -1,9 +1,10 @@
 // Package tags reads the tags of music files kept on a computer: the
 // title, artists, album, album artists, track and disc numbers, year,
 // genre, ISRC, lyrics and cover a file tells of itself. It reads ID3v2 and ID3v1 tags, as MP3
-// files have them, and WAV files in a chunk, the items of an MP4 file's
-// ilst, Vorbis comments and pictures, as FLAC, Opus and Vorbis files have
-// them, and the INFO list of a WAV file.
+// and .aac files have them, and WAV and AIFF files in a chunk, the items
+// of an MP4 file's ilst, Vorbis comments and pictures, as FLAC, Opus and
+// Vorbis files have them, the INFO list of a WAV file, the NAME and AUTH
+// chunks of an AIFF file, and the Tags of a Matroska or WebM file.
 //
 // Files on disk can be broken, or made to break what reads them: the
 // sizes it reads are bounded, so that a corrupt one cannot allocate much
@@ -79,8 +80,9 @@ type Picture struct {
 }
 
 // Read reads the tags of a file, of the kind its first bytes tell: ID3v2
-// at its start, as MP3 files and some FLAC files have, MP4, FLAC, Ogg or
-// WAV, and ID3v1 at its end. Its errors are those of r, or ErrUnknown.
+// at its start, as MP3 and .aac files and some FLAC files have, MP4,
+// FLAC, Ogg, WAV, AIFF or Matroska, and ID3v1 at its end. Its errors are
+// those of r, or ErrUnknown.
 func Read(r io.ReadSeeker) (Tags, error) {
 	size, err := r.Seek(0, io.SeekEnd)
 	if err != nil {
@@ -113,6 +115,10 @@ func Read(r io.ReadSeeker) (Tags, error) {
 		err = f.ogg(&t)
 	case n >= 12 && string(head[:4]) == "RIFF" && string(head[8:12]) == "WAVE":
 		err = f.wav(&t)
+	case n >= 12 && string(head[:4]) == "FORM" && (string(head[8:12]) == "AIFF" || string(head[8:12]) == "AIFC"):
+		err = f.aiff(&t)
+	case n >= 4 && string(head[:4]) == "\x1a\x45\xdf\xa3":
+		err = f.matroska(&t)
 	case n >= 8 && mp4Box(string(head[4:8])):
 		err = f.mp4(&t)
 	case known, n >= 2 && head[0] == 0xFF && head[1]&0xE0 == 0xE0:

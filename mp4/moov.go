@@ -281,6 +281,8 @@ func (r *Reader) parseStsd(b []byte) error {
 	switch typ {
 	case typeAc3, typeEc3:
 		return r.parseAc3(typ, e.b)
+	case typeAlac:
+		return r.parseAlac(e.b)
 	case typeMp4a:
 	default:
 		r.track.Codec = string(binary.BigEndian.AppendUint32(nil, typ))
@@ -363,6 +365,35 @@ func (r *Reader) parseAc3(typ uint32, b []byte) error {
 	r.track.Channels = ac3Channels[acmod] + lfe
 	if fscod < 3 {
 		r.track.SampleRate = [3]int{48000, 44100, 32000}[fscod]
+	}
+	return nil
+}
+
+// parseAlac reads the box that ends an ALAC sample entry, from b, what
+// follows the AudioSampleEntry: its alac box, a full box whose payload,
+// the ALACSpecificConfig, is the track's Config, or in a QuickTime file
+// the alac box within its wave. The config's rate and channels are the
+// track's: the entry's 16-bit rate can't tell those above 65535 Hz.
+func (r *Reader) parseAlac(b []byte) error {
+	r.track.Codec = "alac"
+	box, err := findBox(b, typeAlac)
+	if err == nil && box == nil {
+		var wave []byte
+		if wave, err = findBox(b, typeWave); wave != nil {
+			box, err = findBox(wave, typeAlac)
+		}
+	}
+	if err != nil || len(box) < 4 {
+		return err
+	}
+	r.track.Config = bytes.Clone(box[4:])
+	if c := box[4:]; len(c) >= 24 {
+		if ch := int(c[9]); ch > 0 {
+			r.track.Channels = ch
+		}
+		if rate := binary.BigEndian.Uint32(c[20:]); rate > 0 && rate <= math.MaxInt32 {
+			r.track.SampleRate = int(rate)
+		}
 	}
 	return nil
 }

@@ -58,9 +58,9 @@ that starts listening at once to the source you chose last, which
   upload with no title. It hears the sound before the volume, so a song
   muted or played quietly works too. Spotify tracks that Spotify plays,
   in MixMusic or on a Spotify device, never reach it.
-- **A file**: choose one, of the kinds the library takes (MP3, FLAC, Ogg,
-  Opus, M4A, MP4 and WAV), or WebM, Matroska with Opus (`.mkv`, `.mka`)
-  or QuickTime with AAC (`.mov`). MixMusic reads 12 seconds of it from 30
+- **A file**: choose one, of the kinds the library takes
+  ([what plays](local-music.md#what-plays)), or a video of Matroska with
+  Opus (`.mkv`) or QuickTime with AAC (`.mov`). MixMusic reads 12 seconds of it from 30
   seconds in, or the last 12 seconds of a shorter file, then 12 from its
   middle.
 

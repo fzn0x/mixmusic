@@ -20,18 +20,15 @@ var ErrCantPlay = errors.New("the file can't be played")
 // ErrCantPlay, in the words of the player. It reads little of the file:
 // of MP3, the headers of its first frame tell its length, else its
 // bitrate does, where a deck that plays it reads every frame's header.
+// Of a .aac file, it reads the header of every frame, as a deck does.
 func Probe(src io.ReadSeeker) (time.Duration, error) {
+	src = onDisk{src}
 	kind, err := sniff(src)
 	if err != nil {
 		return 0, err
 	}
-	switch kind {
-	case mp3File:
+	if kind == mp3File {
 		return probeMP3(src)
-	case packedAudio, webmFile:
-		// Packed audio has no length, and WebM isn't a kind of file the
-		// library takes.
-		return 0, fmt.Errorf("%w: %v", ErrCantPlay, errUnsupported)
 	}
 	tr, tm, err := openTrack(src)
 	if err != nil {

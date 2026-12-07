@@ -33,6 +33,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/audio/output"
+	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/match"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -566,9 +567,15 @@ const (
 )
 
 // IdentifyFileKinds are the extensions of the files a take reads: those
-// the library takes, WebM, Matroska with Opus, and QuickTime with AAC.
-var IdentifyFileKinds = []string{".mp3", ".flac", ".ogg", ".oga", ".opus", ".m4a", ".mp4", ".wav", ".wave",
-	".webm", ".mkv", ".mka", ".mov"}
+// the library takes, and the videos of Matroska with Opus and QuickTime
+// with AAC.
+var IdentifyFileKinds = func() []string {
+	var out []string
+	for _, e := range localfiles.Extensions() {
+		out = append(out, "."+e)
+	}
+	return append(out, ".mkv", ".mov")
+}()
 
 // identifyFile names the song of the file at path.
 func (a *App) identifyFile(ctx context.Context, client *recognize.Client, path string) (recognize.Song, error) {

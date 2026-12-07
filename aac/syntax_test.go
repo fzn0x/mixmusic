@@ -239,6 +239,31 @@ func TestSkippedElements(t *testing.T) {
 	}
 }
 
+// TestSBRData tells a stream whose fill elements hold SBR data, as
+// HE-AAC signalled implicitly does, from one whose hold fill bits or
+// dynamic range control, and decodes its AAC-LC core all the same.
+func TestSBRData(t *testing.T) {
+	q := [4]int{3, -2, 20, 1}
+	for _, c := range []struct {
+		name string
+		ext  int
+		want bool
+	}{{"SBR", extSBR, true}, {"SBR with a CRC", extSBRCRC, true}, {"fill", 0, false}, {"DRC", 11, false}} {
+		var w frameWriter
+		w.sce(q, nil).bits(elemFIL, 3).bits(4, 4).bits(c.ext, 4).bits(0, 4).zeros(3)
+		d, err := NewDecoder(mono44)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := d.Decode(w.end(), make([]float32, 2*FrameLength)); err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		if d.SBR() != c.want {
+			t.Errorf("%s: SBR %v", c.name, d.SBR())
+		}
+	}
+}
+
 // header writes the start of a single channel element, up to its
 // section data: a long window of maxSFB bands at gain.
 func (w *frameWriter) header(gain, maxSFB int) *frameWriter {

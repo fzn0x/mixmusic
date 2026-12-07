@@ -9144,11 +9144,11 @@ func (msgs Messages) ComputerNoMatch(query string) string {
 	return Catalog.Format(msgs.locale, "computerNoMatch", map[string]any{"query": query})
 }
 
-// ComputerNoMusicText says "The folders hold no files MixMusic plays: MP3, FLAC, WAV, M4A, Opus or Vorbis."
+// ComputerNoMusicText says "The folders hold no files MixMusic plays: MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus or Vorbis."
 // in the language the app shows.
 func ComputerNoMusicText() string { return In(i18n.Locale()).ComputerNoMusicText() }
 
-// ComputerNoMusicText says "The folders hold no files MixMusic plays: MP3, FLAC, WAV, M4A, Opus or Vorbis."
+// ComputerNoMusicText says "The folders hold no files MixMusic plays: MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus or Vorbis."
 // in the language of msgs.
 func (msgs Messages) ComputerNoMusicText() string {
 	return Catalog.Format(msgs.locale, "computerNoMusicText", nil)
@@ -9296,11 +9296,11 @@ func (msgs Messages) ComputerScanningTitle() string {
 	return Catalog.Format(msgs.locale, "computerScanningTitle", nil)
 }
 
-// ComputerSettingsAbout says "Folders of music files MixMusic plays from your computer: MP3, FLAC, WAV, M4A, Opus and Vorbis. Nothing of them is up…"
+// ComputerSettingsAbout says "Folders of music files MixMusic plays from your computer: MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus and Vorbis…"
 // in the language the app shows.
 func ComputerSettingsAbout() string { return In(i18n.Locale()).ComputerSettingsAbout() }
 
-// ComputerSettingsAbout says "Folders of music files MixMusic plays from your computer: MP3, FLAC, WAV, M4A, Opus and Vorbis. Nothing of them is up…"
+// ComputerSettingsAbout says "Folders of music files MixMusic plays from your computer: MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus and Vorbis…"
 // in the language of msgs.
 func (msgs Messages) ComputerSettingsAbout() string {
 	return Catalog.Format(msgs.locale, "computerSettingsAbout", nil)

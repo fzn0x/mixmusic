@@ -9,19 +9,20 @@ import (
 // Format is what a file of audio holds, as a deck reads it: Track info
 // shows it of the file a track plays from, and of what the engine plays.
 type Format struct {
-	// Container is the kind of file: "MP4", "WebM", "Ogg", "FLAC", "WAV",
-	// "MP3", or "ADTS" for the packed audio of a live stream.
+	// Container is the kind of file: "MP4", "WebM", "Matroska", "Ogg",
+	// "FLAC", "WAV", "AIFF", "MP3", or "ADTS" for a .aac file and the
+	// packed audio of a live stream.
 	Container string
-	// Codec is the audio's: "AAC", "AC-3", "E-AC-3", "Opus", "Vorbis",
-	// "FLAC", "PCM" or "MP3".
+	// Codec is the audio's: "AAC", "AC-3", "E-AC-3", "ALAC", "Opus",
+	// "Vorbis", "FLAC", "PCM" or "MP3".
 	Codec string
 	// SampleRate is the audio's own, in Hz, which the engine converts to
 	// Rate. Opus codes at 48 kHz, whatever its file tells of what it was
 	// made from.
 	SampleRate int
-	// BitDepth is the bits of a sample of FLAC and WAV, whose samples
-	// keep them; 0 for the other codecs, whose samples have none. Float
-	// is set for a WAV file of floating-point samples.
+	// BitDepth is the bits of a sample of FLAC, ALAC, WAV and AIFF, whose
+	// samples keep them; 0 for the other codecs, whose samples have none.
+	// Float is set for a WAV or AIFF-C file of floating-point samples.
 	BitDepth int
 	Float    bool
 	// Channels is how many channels the audio has: 1, 2, or 6 for 5.1
@@ -33,11 +34,12 @@ type Format struct {
 	Duration time.Duration
 }
 
-// Inspect reads the headers of a file of audio as a deck opens it, and
-// returns what it holds, or why a deck can't play it, wrapping
-// ErrCantPlay. As Probe does, it reads only the first frame of an MP3
-// file, where a deck reads the header of every frame.
+// Inspect reads the headers of a file of audio kept on a computer as a
+// deck opens it, and returns what it holds, or why a deck can't play it,
+// wrapping ErrCantPlay. As Probe does, it reads only the first frame of
+// an MP3 file, where a deck reads the header of every frame.
 func Inspect(src io.ReadSeeker) (Format, error) {
+	src = onDisk{src}
 	kind, err := sniff(src)
 	if err != nil {
 		return Format{}, err
@@ -115,12 +117,17 @@ func describe(tr track) Format {
 			f.Codec = "AC-3"
 		case "ec-3":
 			f.Codec = "E-AC-3"
+		case "alac":
+			f.Codec = "ALAC"
+			if a, ok := t.dec.(*alacFrames); ok {
+				f.BitDepth = a.bits
+			}
 		}
 		return f
 	case *packedTrack:
 		return Format{Container: "ADTS", Codec: "AAC", SampleRate: t.cfg.SampleRate, Channels: t.cfg.Channels}
 	case *opusTrack:
-		f := Format{Container: "WebM", Codec: "Opus", SampleRate: Rate}
+		f := Format{Container: containerOf(t.r), Codec: "Opus", SampleRate: Rate}
 		if h, err := parseOpusHead(t.r.Track().CodecPrivate); err == nil {
 			f.Channels = h.channels
 		}
@@ -134,10 +141,15 @@ func describe(tr track) Format {
 			f.Container, f.Codec, f.BitDepth = "FLAC", "FLAC", c.r.Info().BitsPerSample
 		case *wavCodec:
 			f.Container, f.Codec, f.BitDepth, f.Float = "WAV", "PCM", 8*c.size, c.float
+			if c.aiff {
+				f.Container = "AIFF"
+			}
 		case *vorbisCodec:
 			f.Container, f.Codec = "Ogg", "Vorbis"
 		case *mp3Codec:
 			f.Container, f.Codec, f.Channels = "MP3", "MP3", 0
+		case *adtsCodec:
+			f.Container, f.Codec, f.Channels = "ADTS", "AAC", c.cfg.Channels
 		}
 		return f
 	}

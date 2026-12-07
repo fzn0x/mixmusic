@@ -52,8 +52,9 @@ rather than play on, and the rooms of
   device what it holds before it asks YouTube.
 - **Songs on this computer**, from your [music folders](local-music.md),
   with their cover: the device plays the file itself.
-  - **Google Cast devices** play every kind the library plays: MP3, FLAC,
-    Ogg Vorbis, Opus, AAC in M4A and MP4 files, and WAV. Their media
+  - **Google Cast devices** play MP3, FLAC, Ogg Vorbis, Opus, AAC in M4A
+    and MP4 files, and WAV, but not the Apple Lossless, AIFF, `.aac`,
+    WebM and Matroska files the library plays too. Their media
     player plays FLAC up to 96 kHz and 24 bits, and WAV of whole-number
     samples: a file beyond that doesn't play there, and MixMusic says
     why, as "Living Room TV plays FLAC only up to 96 kHz and 24 bits,

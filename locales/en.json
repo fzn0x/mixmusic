@@ -2847,7 +2847,7 @@
       }
     }
   },
-  "computerNoMusicText": "The folders hold no files MixMusic plays: MP3, FLAC, WAV, M4A, Opus or Vorbis.",
+  "computerNoMusicText": "The folders hold no files MixMusic plays: MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus or Vorbis.",
   "computerNoMusicTitle": "No music found",
   "computerOpenFiles": "open files",
   "@computerOpenFiles": {
@@ -2927,7 +2927,7 @@
   "@computerScanningTitle": {
     "description": "Heading while the first scan of the folders is under way."
   },
-  "computerSettingsAbout": "Folders of music files MixMusic plays from your computer: MP3, FLAC, WAV, M4A, Opus and Vorbis. Nothing of them is uploaded.",
+  "computerSettingsAbout": "Folders of music files MixMusic plays from your computer: MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus and Vorbis. Nothing of them is uploaded.",
   "computerSettingsAddFolder": "add a folder",
   "computerSettingsAddFolderLabel": "Add a folder of music",
   "computerSettingsFolders": "Folders",
@@ -10057,7 +10057,7 @@
   "@phoneMusicAllowText": {
     "description": "On Android, before the user let MixMusic read the songs on the device: under the title of Library › On this device, and in Settings › Playback."
   },
-  "phoneMusicAndroidText": "The songs in the Music folder of this device play here: copy some there from a computer, or with another app. MP3, FLAC, WAV, M4A, Opus and Vorbis.",
+  "phoneMusicAndroidText": "The songs in the Music folder of this device play here: copy some there from a computer, or with another app. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus and Vorbis.",
   "@phoneMusicAndroidText": {
     "description": "On Android, once MixMusic may read the songs: where they come from, under the title of an empty Library › On this device, and in Settings › Playback."
   },
@@ -10069,7 +10069,7 @@
   "@phoneMusicEmptyTitle": {
     "description": "Title of Library › On this device on a phone or a tablet while it holds no song."
   },
-  "phoneMusicFilesText": "The songs in MixMusic's folder in the Files app play here: add some there, under On My iPhone or On My iPad, or here. MP3, FLAC, WAV, M4A, Opus and Vorbis.",
+  "phoneMusicFilesText": "The songs in MixMusic's folder in the Files app play here: add some there, under On My iPhone or On My iPad, or here. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus and Vorbis.",
   "@phoneMusicFilesText": {
     "description": "On iPhone and iPad: where the songs come from, under the title of an empty Library › On this device, and in Settings › Playback. \"Files\", \"On My iPhone\" and \"On My iPad\" are the names Apple's Files app shows: use those it shows in the language."
   },

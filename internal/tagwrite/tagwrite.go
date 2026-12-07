@@ -1,11 +1,12 @@
 // Package tagwrite writes the tags of music files kept on a computer, as
 // internal/tags reads them: the title, artists, album, album artists,
 // track and disc numbers, year, genre, ISRC and cover. It writes ID3v2 in
-// MP3 files, Vorbis comments and PICTURE blocks in FLAC files, the
-// comment header of Ogg Opus and Ogg Vorbis files, and the items of an
-// MP4 file's ilst, as M4A files hold them. WAV files it leaves as they
-// are. RemuxWebM writes the Opus of a WebM file, whose tags other players
-// don't read, as an Ogg Opus file with tags, for an export.
+// MP3 and .aac files, Vorbis comments and PICTURE blocks in FLAC files,
+// the comment header of Ogg Opus and Ogg Vorbis files, and the items of
+// an MP4 file's ilst, as M4A files hold them, of AAC or ALAC. WAV, AIFF
+// and Matroska files it leaves as they are. RemuxWebM writes the Opus of
+// a WebM file, whose tags other players don't read, as an Ogg Opus file
+// with tags, for an export.
 //
 // Only the tags change. The audio is copied byte for byte, as are the
 // tags a file holds that the write doesn't name, and the new tags come
@@ -84,7 +85,7 @@ const All = Title | Artists | Album | AlbumArtists | Track | Disc | Year | Genre
 // in, after "Couldn't save the tags of <file>: ".
 var (
 	// ErrUnsupported is returned for a file of a kind whose tags MixMusic
-	// doesn't write, as WAV.
+	// doesn't write, as WAV or AIFF.
 	ErrUnsupported = errors.New("MixMusic doesn't change the tags of this kind of file")
 	// ErrFormat is wrapped by the errors of a file whose layout MixMusic
 	// can't change safely, as one that is damaged.
@@ -112,15 +113,18 @@ const maxRead = 64 << 20
 type Kind string
 
 const (
-	MP3    Kind = "MP3"
-	FLAC   Kind = "FLAC"
+	MP3  Kind = "MP3"
+	FLAC Kind = "FLAC"
+	// AAC is the ADTS frames of a .aac file, whose ID3v2 tag is written
+	// as an MP3 file's.
+	AAC    Kind = "AAC"
 	Opus   Kind = "Ogg Opus"
 	Vorbis Kind = "Ogg Vorbis"
 	MP4    Kind = "MP4"
 )
 
 // KindOf tells the kind of file r holds, by its first bytes: ErrUnsupported
-// for one whose tags aren't written, as WAV.
+// for one whose tags aren't written, as WAV, AIFF or Matroska.
 func KindOf(r io.ReadSeeker) (Kind, error) {
 	f, err := newFile(r)
 	if err != nil {
@@ -155,7 +159,7 @@ func Rewrite(w io.Writer, src io.ReadSeeker, t Tags, fields Fields) error {
 	}
 	bw := bufio.NewWriterSize(w, 256<<10)
 	switch kind {
-	case MP3:
+	case MP3, AAC:
 		err = f.writeMP3(bw, t, fields)
 	case FLAC:
 		err = f.writeFLAC(bw, t, fields)
@@ -362,8 +366,11 @@ func (f *file) kind() (Kind, error) {
 		}
 		at = end
 		n, _ = f.readAt(at, head[:])
-		if n >= 4 && string(head[:4]) == "fLaC" {
+		switch {
+		case n >= 4 && string(head[:4]) == "fLaC":
 			return FLAC, nil
+		case n >= 2 && adts(head[:]):
+			return AAC, nil
 		}
 		return MP3, nil
 	}
@@ -376,11 +383,17 @@ func (f *file) kind() (Kind, error) {
 		return "", ErrUnsupported
 	case n >= 8 && mp4Start(string(head[4:8])):
 		return MP4, nil
+	case n >= 2 && adts(head[:]):
+		return AAC, nil
 	case n >= 2 && head[0] == 0xFF && head[1]&0xE0 == 0xE0:
 		return MP3, nil
 	}
 	return "", ErrUnsupported
 }
+
+// adts reports whether b starts with the syncword of an ADTS frame, whose
+// layer is 0, where an MPEG audio frame's is not.
+func adts(b []byte) bool { return b[0] == 0xFF && b[1]&0xF6 == 0xF0 }
 
 // readAt reads len(b) bytes at offset off, or as many as there are.
 func (f *file) readAt(off int64, b []byte) (int, error) {

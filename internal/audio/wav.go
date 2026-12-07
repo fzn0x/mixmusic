@@ -20,7 +20,7 @@ const (
 )
 
 // wavCodec reads the PCM of a WAV file: integers of 8 to 32 bits, or
-// floats of 32 or 64.
+// floats of 32 or 64, and of an AIFF file (aiff.go) alike.
 type wavCodec struct {
 	src io.ReadSeeker
 	// data is the offset of the audio, frames how many frames it holds,
@@ -28,8 +28,13 @@ type wavCodec struct {
 	data, frames, at int64
 	ch, size         int // the channels, and the bytes of a sample
 	float            bool
-	buf              []byte
-	pcm              []float32
+	// aiff is set for an AIFF file, whose samples are big-endian, but
+	// those of an AIFF-C file of little-endian ones (little), and whose
+	// 8-bit samples are signed, where WAV's are unsigned, but those of
+	// an AIFF-C file of offset binary (unsigned).
+	aiff, little, unsigned bool
+	buf                    []byte
+	pcm                    []float32
 }
 
 // openWAV returns the track of a WAV file. Its errors are worded for the
@@ -148,6 +153,10 @@ func (c *wavCodec) read() ([]float32, error) {
 	c.at += n
 	b := c.buf[:int(n)*frame]
 	c.pcm = grow(c.pcm, int(n)*c.ch)
+	if c.aiff && !c.little {
+		c.bigEndian(b)
+		return c.pcm, nil
+	}
 	switch {
 	case c.float && c.size == 4:
 		for i := range c.pcm {
@@ -156,6 +165,10 @@ func (c *wavCodec) read() ([]float32, error) {
 	case c.float:
 		for i := range c.pcm {
 			c.pcm[i] = finite(float32(math.Float64frombits(binary.LittleEndian.Uint64(b[8*i:]))))
+		}
+	case c.size == 1 && c.aiff && !c.unsigned:
+		for i := range c.pcm {
+			c.pcm[i] = float32(int8(b[i])) / 128
 		}
 	case c.size == 1:
 		for i := range c.pcm {

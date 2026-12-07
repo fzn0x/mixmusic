@@ -9,7 +9,8 @@ import (
 )
 
 // pcmCodec is the decoder of a file kept on a computer, whose audio comes
-// at a rate of its own, in channels of its own: FLAC, WAV, MP3 or Vorbis.
+// at a rate of its own, in channels of its own: FLAC, WAV, AIFF, MP3,
+// Vorbis, or the AAC of a .aac file.
 type pcmCodec interface {
 	// seek moves to the packet that holds frame f, at the codec's rate, or
 	// the last before it, and returns the frame that packet starts at.
@@ -37,7 +38,8 @@ type pcmTrack struct {
 }
 
 // newPCMTrack returns the track of codec, of in channels at rate, which
-// plays as tm tells: its duration, and its codec's delay.
+// plays as tm tells: its duration, its codec's delay, and how long before
+// a seek's target its decoding starts, when it needs more than 50 ms.
 func newPCMTrack(codec pcmCodec, rate, in int, tm timing) (track, timing, error) {
 	if in < 1 || in > 8 {
 		return nil, timing{}, fmt.Errorf("%w (%d channels)", errUnsupported, in)
@@ -51,8 +53,9 @@ func newPCMTrack(codec pcmCodec, rate, in int, tm timing) (track, timing, error)
 		t.layout = downmixOf(in)
 	}
 	// The converter's filter, and a decoder's overlap of packets, settle
-	// within 50 ms before a seek's target.
-	tm.preRoll = 50 * time.Millisecond
+	// within 50 ms before a seek's target, or the longer time its codec
+	// tells.
+	tm.preRoll = max(tm.preRoll, 50*time.Millisecond)
 	return t, tm, nil
 }
 
@@ -215,6 +218,12 @@ func downmixOf(n int) *[2][8]float32 {
 			set(7, 0, h)
 		}
 	}
+	return scaled(m)
+}
+
+// scaled is the mix m, scaled so that no channel's sum clips: the
+// channels mixed into the left, as into the right, sum to 1.
+func scaled(m [2][8]float32) *[2][8]float32 {
 	var sum float32
 	for _, v := range m[0] {
 		sum += v

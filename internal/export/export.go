@@ -225,7 +225,7 @@ func how(src io.ReadSeeker, t Track) (string, func(w io.Writer, src io.ReadSeeke
 	case err != nil:
 		return "", nil, err
 	}
-	ext := map[tagwrite.Kind]string{tagwrite.MP3: ".mp3", tagwrite.FLAC: ".flac", tagwrite.Opus: ".opus",
+	ext := map[tagwrite.Kind]string{tagwrite.MP3: ".mp3", tagwrite.AAC: ".aac", tagwrite.FLAC: ".flac", tagwrite.Opus: ".opus",
 		tagwrite.Vorbis: ".ogg", tagwrite.MP4: ".m4a"}[kind]
 	if kind == tagwrite.MP4 && (own == ".mp4" || own == ".m4b") {
 		ext = own

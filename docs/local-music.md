@@ -103,7 +103,7 @@ songs.
 ### Open with MixMusic
 
 Your file manager offers MixMusic to open music files, in its Open with:
-MP3, FLAC, Ogg, Opus, M4A and WAV files, but `.mp4`, which mostly holds
+every kind [that plays](#what-plays), but `.mp4`, which mostly holds
 video. MixMusic takes the place of no app that opens them now: on Windows
 it's one more app of Open with, and on macOS the system's player stays
 the one a double click opens. Files dropped on MixMusic's icon in the
@@ -160,21 +160,27 @@ of case and accents, and shows even without the network.
 |---|---|---|
 | MP3 | `.mp3` | MPEG-1, 2 and 2.5 Layer III; without the silence LAME's tag tells of at their start and end, so that an album's tracks follow each other without gaps; of a variable bitrate, as long as its Xing or VBRI header tells, or, for one cut short whose header counts more frames than the file holds, as long as the frames it holds, counted up to 1,048,576 frames, some 7½ hours at 44.1 kHz |
 | FLAC | `.flac` | up to 8 channels and 32 bits |
-| WAV | `.wav` | PCM of 8 to 32 bits, or floats of 32 or 64 |
-| AAC | `.m4a`, `.mp4` | AAC-LC; HE-AAC and Apple Lossless (ALAC) aren't played |
-| Opus | `.opus`, `.ogg` | in Ogg, mono or stereo |
+| Apple Lossless (ALAC) | `.m4a`, `.mp4` | of 16, 20, 24 or 32 bits, up to 8 channels |
+| WAV | `.wav`, `.wave` | PCM of 8 to 32 bits, or floats of 32 or 64 |
+| AIFF | `.aif`, `.aiff`, `.aifc` | PCM of 8 to 32 bits, big-endian, or in AIFF-C little-endian (`sowt`) too, or floats of 32 or 64; AIFF-C's compressed kinds, as μ-law, aren't played |
+| AAC | `.m4a`, `.m4b`, `.mp4`, `.3gp`, `.3ga` | AAC-LC, and the AC-3 and E-AC-3 of 5.1 surround; HE-AAC isn't played |
+| AAC alone | `.aac` | AAC-LC in ADTS frames, after an ID3 tag or not: MixMusic counts its frames as it reads it, for its length and to seek in it; HE-AAC isn't played |
+| Opus | `.opus`, `.ogg`, `.webm`, `.weba`, `.mka` | in Ogg, WebM or Matroska, mono or stereo |
 | Vorbis | `.ogg`, `.oga` | in Ogg |
 
 Files of more than two channels play mixed down to stereo. Files of
-other kinds, as `.wma` or `.aac` alone, aren't read. A file MixMusic can't
-play counts as skipped in Settings, and never stops a scan.
+other kinds, as `.wma`, aren't read. A file MixMusic can't play counts as
+skipped in Settings, and never stops a scan: an HE-AAC file, or a WebM or
+Matroska file of another codec than Opus, as Vorbis or FLAC.
 
 ## Tags and covers
 
 MixMusic reads the title, artists, album, album artists, track and disc
-numbers, year and genre your files' tags tell: ID3v2 and ID3v1 of MP3,
-MP4's tags, the Vorbis comments of FLAC, Opus and Vorbis, and WAV's INFO
-list.
+numbers, year and genre your files' tags tell: ID3v2 and ID3v1 of MP3 and
+of `.aac` files, MP4's tags, the Vorbis comments of FLAC, Opus and
+Vorbis, WAV's INFO list, the ID3 chunk of AIFF and its NAME and AUTH, and
+the tags of WebM and Matroska files, their LYRICS among them. The genre
+shows in Edit info… only.
 
 - **A file without tags** shows by its file's name, by Unknown artist.
 - **Explicit:** a song is explicit when its tags' content advisory says
@@ -185,9 +191,9 @@ list.
   keeps those from playing.
 - **Covers:** the cover a file holds, the front cover when it holds
   several, else an image beside it named cover, folder, front or album
-  (`.jpg`, `.png` or `.webp`, else `.gif`). MixMusic keeps a copy of each
-  in its cache folder, never beside your music. A GIF, in the file or
-  beside it, moves on the now playing page while
+  (`.jpg`, `.jpeg`, `.png` or `.webp`, else `.gif`). MixMusic keeps a
+  copy of each in its cache folder, never beside your music. A GIF, in
+  the file or beside it, moves on the now playing page while
   [Show moving covers](playing-music.md#moving-covers) is on.
 
 MixMusic changes a file only when you edit its tags, as below.
@@ -218,9 +224,11 @@ player. Your mixes and liked songs keep the title they had until you add
 the song again.
 
 MixMusic writes ID3v2 tags to MP3 files (2.3 or 2.4, as the file had,
-else 2.4, and the ID3v1 tag too where the file has one), Vorbis comments
-and the cover's picture to FLAC files, and the comment header of Opus and
-Vorbis files, and the tags of M4A files. WAV files can't be edited.
+else 2.4, and the ID3v1 tag too where the file has one) and to `.aac`
+files, Vorbis comments and the cover's picture to FLAC files, and the
+comment header of Opus and Vorbis files, and the tags of M4A files, of
+AAC or Apple Lossless. WAV, AIFF, WebM and Matroska files can't be
+edited.
 
 - **Only the tags change.** The audio stays as it was, byte for byte, as
   do the tags you didn't change, as a comment or ReplayGain.
@@ -230,9 +238,9 @@ Vorbis files, and the tags of M4A files. WAV files can't be edited.
   file as it was, and the dialog says why. A song can be edited while it
   plays.
 - **What can't be changed says so first:** a file that is read-only, a
-  folder MixMusic can't write in, or a WAV file, before any dialog
-  opens. On Windows, a file another program holds open says so on
-  Save; close it there, and save again.
+  folder MixMusic can't write in, or a WAV, AIFF, WebM or Matroska file,
+  before any dialog opens. On Windows, a file another program holds open
+  says so on Save; close it there, and save again.
 - **A new cover takes the place of the pictures** the file holds, as a
   back cover, so that it's the one every player shows.
 
@@ -246,9 +254,10 @@ whose lengths are three seconds apart at most, as copies of one song:
 - **It shows once** in the songs of Library › On this computer, on its
   artist's page and in the search, which finds it by the album of each
   copy. Each album's page shows its own file, which plays that copy.
-- **It plays its best copy:** lossless (FLAC or WAV) before lossy, then
-  the higher bitrate, then the higher sample rate; a copy whose file
-  isn't there, as on a drive unplugged, gives way to the next.
+- **It plays its best copy:** lossless (FLAC, Apple Lossless, WAV or
+  AIFF) before lossy, then the higher bitrate, then the higher sample
+  rate; a copy whose file isn't there, as on a drive unplugged, gives way
+  to the next.
 - **Play this copy**, in its menu, plays one of them, each named by its
   format and its album, as FLAC · 24-bit · 96 kHz · Kites.
 - **2 copies…**, in its menu, shows them side by side, the one that
@@ -306,9 +315,11 @@ a service doesn't apply to them:
 - They don't download: they're on your computer already.
 - They play on [cast devices](casting.md#what-plays-on-the-device), with
   their cover: MixMusic serves the device the file while it plays there
-  or comes next. A Google Cast device plays every kind the library plays,
-  but FLAC beyond 96 kHz and 24 bits and WAV of floating-point samples; a
-  DLNA renderer or an FCast receiver plays the formats it tells it plays.
+  or comes next. A Google Cast device plays MP3, FLAC, WAV, AAC in M4A
+  and MP4 files, Opus and Vorbis, but FLAC beyond 96 kHz and 24 bits and
+  WAV of floating-point samples; a DLNA renderer or an FCast receiver
+  plays the formats it tells it plays. Apple Lossless, AIFF, `.aac`,
+  WebM and Matroska files don't play on cast devices.
 - Show in Explorer, in a track's menu (Show in Finder on macOS), opens the
   folder of its file.
 - [Track info](playing-music.md#track-info), in a track's menu, tells what

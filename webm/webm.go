@@ -1,6 +1,7 @@
 // Package webm reads the audio of WebM and Matroska files, such as the
 // Opus audio YouTube serves (itags 249, 250 and 251): the packets of their
-// first audio track, with their times, and seeking by their Cues.
+// first audio track, with their times, and seeking by their Cues, and
+// their tags (tags.go).
 //
 // A Reader reads its io.ReadSeeker a little at a time, through a buffer,
 // and seeks it only when it must: to go back, to skip far ahead, and to
@@ -85,6 +86,10 @@ type Reader struct {
 	track    Track
 	scale    int64 // the nanoseconds of a timestamp tick: TimestampScale
 	duration time.Duration
+	docType  string // the DocType of the EBML header
+	title    string // the Title of the Info
+	// tagsAt is the offset of the Tags before the first Cluster, or -1.
+	tagsAt int64
 
 	segStart int64 // the offset of the Segment's data
 	segEnd   int64 // the offset of its end, or -1 when its size is unknown
@@ -125,7 +130,7 @@ type cuePoint struct {
 // is compressed or encrypted (by ContentEncodings), or of an EBML version
 // above 1, an error wrapping errors.ErrUnsupported.
 func NewReader(r io.ReadSeeker) (*Reader, error) {
-	rd := &Reader{src: newSource(r), scale: defaultScale, index: map[uint32]int64{}}
+	rd := &Reader{src: newSource(r), scale: defaultScale, index: map[uint32]int64{}, tagsAt: -1}
 	if err := rd.readHeaders(); err != nil {
 		return nil, err
 	}
@@ -138,6 +143,14 @@ func (r *Reader) Track() Track { return r.track }
 // Duration returns the duration of the file, as its Info gives it, or 0
 // when unknown.
 func (r *Reader) Duration() time.Duration { return r.duration }
+
+// DocType returns the DocType of the file's EBML header: "webm", or
+// "matroska" for a Matroska file, as .mka files are.
+func (r *Reader) DocType() string { return r.docType }
+
+// Title returns the Title of the file's Info, where ffmpeg writes the
+// title of what it holds: "" when it has none.
+func (r *Reader) Title() string { return r.title }
 
 func (r *Reader) readHeaders() error {
 	s := r.src
@@ -152,7 +165,7 @@ func (r *Reader) readHeaders() error {
 	if err != nil {
 		return err
 	}
-	if err := checkEBMLHeader(b); err != nil {
+	if r.docType, err = checkEBMLHeader(b); err != nil {
 		return err
 	}
 
@@ -211,6 +224,11 @@ func (r *Reader) readHeaders() error {
 			default:
 				return err
 			}
+		case idTags:
+			if r.tagsAt < 0 {
+				r.tagsAt = h.start
+			}
+			s.skip(h.size)
 		default:
 			s.skip(h.size)
 		}
@@ -265,8 +283,8 @@ func checkChild(h header, end int64) error {
 }
 
 // checkEBMLHeader checks that the EBML header is of a WebM or Matroska
-// file that this package can read.
-func checkEBMLHeader(b []byte) error {
+// file that this package can read, and returns its DocType.
+func checkEBMLHeader(b []byte) (string, error) {
 	readVersion, docType := uint64(1), "matroska"
 	err := eachChild(b, func(id uint32, data []byte) error {
 		var err error
@@ -280,17 +298,17 @@ func checkEBMLHeader(b []byte) error {
 	})
 	switch {
 	case err != nil:
-		return err
+		return "", err
 	case docType != "webm" && docType != "matroska":
-		return fmt.Errorf("%w: DocType %q is not WebM or Matroska", ErrFormat, docType)
+		return "", fmt.Errorf("%w: DocType %q is not WebM or Matroska", ErrFormat, docType)
 	case readVersion > 1:
-		return fmt.Errorf("webm: %w: EBMLReadVersion %d", errors.ErrUnsupported, readVersion)
+		return "", fmt.Errorf("webm: %w: EBMLReadVersion %d", errors.ErrUnsupported, readVersion)
 	}
-	return nil
+	return docType, nil
 }
 
-// parseInfo reads the TimestampScale and the Duration of Info, which may
-// be nil.
+// parseInfo reads the TimestampScale, the Duration and the Title of
+// Info, which may be nil.
 func (r *Reader) parseInfo(b []byte) error {
 	var duration float64
 	err := eachChild(b, func(id uint32, data []byte) error {
@@ -305,6 +323,8 @@ func (r *Reader) parseInfo(b []byte) error {
 			}
 		case idDuration:
 			duration, err = readFloat(data)
+		case idTitle:
+			r.title = readString(data)
 		}
 		return err
 	})

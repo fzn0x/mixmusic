@@ -1,6 +1,7 @@
 package audio
 
 import (
+	"fmt"
 	"io"
 	"time"
 
@@ -63,10 +64,11 @@ type timing struct {
 }
 
 // openTrack reads the headers of a file, from its start, and returns its
-// audio track, and when it plays: the AAC, AC-3 or E-AC-3 of an MP4 file,
-// the AAC of HLS packed audio, the audio of a file kept on a computer,
-// FLAC, Opus or Vorbis in Ogg, WAV or MP3, else the Opus of a WebM file.
-// Its errors are worded for the player.
+// audio track, and when it plays: the AAC, AC-3, E-AC-3 or ALAC of an MP4
+// file, the AAC of HLS packed audio, the audio of a file kept on a
+// computer, FLAC, Opus or Vorbis in Ogg, WAV, AIFF, MP3, or AAC in ADTS
+// frames as of HLS (onComputer), else the Opus of a WebM file. Its errors
+// are worded for the player.
 func openTrack(src io.ReadSeeker) (track, timing, error) {
 	kind, err := sniff(src)
 	if err != nil {
@@ -76,6 +78,9 @@ func openTrack(src io.ReadSeeker) (track, timing, error) {
 	case mp4File:
 		return openMP4(src)
 	case packedAudio:
+		if onComputer(src) {
+			return openADTS(src)
+		}
 		return openPacked(src)
 	case flacFile:
 		return openFLAC(src)
@@ -83,6 +88,8 @@ func openTrack(src io.ReadSeeker) (track, timing, error) {
 		return openOgg(src)
 	case wavFile:
 		return openWAV(src)
+	case aiffFile:
+		return openAIFF(src)
 	case mp3File:
 		return openMP3(src)
 	}
@@ -105,13 +112,14 @@ const (
 	flacFile
 	oggFile
 	wavFile
+	aiffFile
 	mp3File
 )
 
 // sniff tells the kind of a file by its first bytes, and goes back to its
 // start: an MP4 file by the type of its first box, at byte 4, packed
-// audio by the syncword of an ADTS frame, FLAC, Ogg and WAV files by
-// their magic numbers, and MP3 by the syncword of an MPEG audio frame.
+// audio by the syncword of an ADTS frame, FLAC, Ogg, WAV and AIFF files
+// by their magic numbers, and MP3 by the syncword of an MPEG audio frame.
 // After an ID3 tag, as packed audio and MP3 files start with, the first
 // frame tells them apart, as it tells a FLAC file with a tag before it;
 // what else follows a tag is packed audio. A WebM file starts with
@@ -134,6 +142,8 @@ func sniff(src io.ReadSeeker) (container, error) {
 		kind = oggFile
 	case n >= 12 && string(head[:4]) == "RIFF" && string(head[8:12]) == "WAVE":
 		kind = wavFile
+	case n >= 12 && string(head[:4]) == "FORM" && (string(head[8:12]) == "AIFF" || string(head[8:12]) == "AIFC"):
+		kind = aiffFile
 	}
 	if _, err := src.Seek(0, io.SeekStart); err != nil {
 		return webmFile, err
@@ -215,11 +225,11 @@ type opusTrack struct {
 	pcm []float32   // room for the longest packet, of 120 ms
 }
 
-// openOpus returns the Opus track r reads.
+// openOpus returns the Opus track r reads, of a WebM or Matroska file.
 func openOpus(r *webm.Reader) (track, timing, error) {
 	t := r.Track()
 	if t.Codec != "A_OPUS" {
-		return nil, timing{}, errUnsupported
+		return nil, timing{}, fmt.Errorf("%w (%s in %s)", errUnsupported, t.Codec, containerOf(r))
 	}
 	head, err := parseOpusHead(t.CodecPrivate)
 	if err != nil {
@@ -240,6 +250,15 @@ func openOpus(r *webm.Reader) (track, timing, error) {
 		tm.preRoll = 80 * time.Millisecond
 	}
 	return &opusTrack{r: r, dec: dec, pcm: make([]float32, 2*5760)}, tm, nil
+}
+
+// containerOf names the kind of file r reads, by its DocType: WebM, or
+// Matroska.
+func containerOf(r *webm.Reader) string {
+	if r.DocType() == "matroska" {
+		return "Matroska"
+	}
+	return "WebM"
 }
 
 func (t *opusTrack) channels() int { return 2 }

@@ -107,7 +107,10 @@ type castOut struct {
 	// renderer's next; followed is the item the device went on to by
 	// itself, until the player loads it; goOn waits for the device to go
 	// on to the next item; noQueue is set once the device turned its queue
-	// down; syncDue is set while bringing it in line is due (castqueue.go).
+	// down; syncDue is set while bringing it in line is due; inserting is
+	// set while items are added to it, until their numbers are known, and
+	// held are the statuses the device told meanwhile, which wait for them
+	// (castqueue.go).
 	toldCur   string
 	toldAhead []player.Ahead
 	items     []castItem
@@ -117,6 +120,8 @@ type castOut struct {
 	goOn      *time.Timer
 	noQueue   bool
 	syncDue   bool
+	inserting bool
+	held      []cast.MediaStatus
 	// state, pos, rate and duration are the device's player's, as it told
 	// them at posAt; playing and buffering what the player was told.
 	state     cast.PlayerState
@@ -481,8 +486,16 @@ func (o *castOut) command(err error) {
 // onMedia takes in a status of the media from the device, on the
 // session's goroutine, and tells the player what changed.
 // A device that queues goes on to the next track by itself: the player
-// follows it (castqueue.go).
+// follows it (castqueue.go). While items are added to its queue, the
+// statuses wait for their numbers (holdBack).
 func (o *castOut) onMedia(st cast.MediaStatus) {
+	if !o.holdBack(st) {
+		o.status(st)
+	}
+}
+
+// status takes in a status of the media, as onMedia.
+func (o *castOut) status(st cast.MediaStatus) {
 	o.mu.Lock()
 	ours := st.Item != 0 && slices.ContainsFunc(o.items, func(it castItem) bool { return it.id == st.Item })
 	if o.closed || o.loading || o.media == 0 || st.Session != o.media && !ours {

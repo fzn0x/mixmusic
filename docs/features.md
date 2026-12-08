@@ -383,7 +383,9 @@ How MixMusic sits in your system.
 - **[Now playing for overlays](stream-overlay.md#show-it-in-obs).** Serves what plays to a stream overlay, as a card with the cover, title and progress bar for an OBS browser source. *Settings › Desktop › Now playing for overlays* · since 0.5.11
 - **[Overlay data for your own page](stream-overlay.md#make-your-own-overlay).** Tells what plays as JSON, the cover and Server-Sent Events on this computer, for an overlay of your own. *Settings › Desktop › Now playing for overlays* · since 0.5.11
 - **[Control from another program](control-api.md).** Plays, pauses, skips, seeks, sets the volume, shuffles, repeats, likes and plays a track of the queue from a Stream Deck plugin, a macro or a script, over HTTP on `127.0.0.1`, each request with a token, and streams the whole state as it changes. *Settings › Desktop › Programs on this computer* · since 0.5.13
-- **[System proxy](streams.md#proxies).** Connects through the proxy set in the system's settings, as browsers do, and follows it as VPN and proxy apps turn it on and off. *Built in* · since 0.5.9 on Windows, 0.5.14 on macOS and Linux
+- **[System proxy](streams.md#the-systems-proxy).** Connects through the proxy set in the system's settings, as browsers do, and follows it as VPN and proxy apps turn it on and off. *Settings › Desktop › Network › Proxy* · since 0.5.9 on Windows, 0.5.14 on macOS and Linux
+- **[A proxy of your own](streams.md#a-proxy-of-your-own).** Connects through an HTTP, HTTPS, SOCKS4, SOCKS4a, SOCKS5 or SOCKS5h proxy of yours, or none, whatever the system's settings say, with a sign-in kept in the credential store, a bypass list, a connection test, and errors that name the proxy. *Settings › Desktop › Network › Proxy* · since 0.5.14
+- **[IP version](streams.md#ip-version).** Connects over IPv4 only or IPv6 only, for every request and yt-dlp, where the other is broken. *Settings › Desktop › Network › IP version* · since 0.5.14
 
 ## Look and feel
 

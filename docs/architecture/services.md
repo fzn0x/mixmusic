@@ -186,7 +186,18 @@
   as the `Proxy` of `http.DefaultTransport`, which the clients use or
   clone; the update check, the update's downloads and MyGo's updater
   (`SetHTTPClient`) go through it too. Loopback addresses always connect
-  directly. Then the environment decides alone when `HTTPS_PROXY`,
+  directly. Then the choice of Settings › Desktop › Network (#660), which
+  the app hands `Choose` as it starts, before any request, and at each
+  change: No proxy connects directly, and Manual through its proxy, of
+  six schemes, but for its bypass list (`<local>`, wildcards, CIDR
+  blocks and `host:port`, as Windows writes them) and, with Streams
+  connect directly, the player API's answers and googlevideo.com's audio
+  (`streamRequest`). A SOCKS4 or SOCKS4a proxy goes to Go's transport as
+  a SOCKS5 one, whose dials `internal/netdial` bridges. Its sign-in is
+  in the URL's `User`, which Go's transport sends as Basic to HTTP
+  proxies and as SOCKS5's own; the app reads the password from the
+  credential store, never `settings.json`. System, at first, keeps the
+  order that follows. The environment decides alone when `HTTPS_PROXY`,
   `HTTP_PROXY`, `ALL_PROXY` or `NO_PROXY` is set, as MyGo's `netproxy`
   has it, read once (`environ`, through `golang.org/x/net/http/httpproxy`,
   with `ALL_PROXY` for the schemes without a proxy of their own). Failing
@@ -205,9 +216,28 @@
   each change, without user names or passwords, and gives yt-dlp a
   `--proxy` where yt-dlp wouldn't find that proxy itself: on macOS
   always, as yt-dlp reads the manual proxies but not a PAC file, which
-  `netproxy`'s answer doesn't tell apart. A package that clones
+  `netproxy`'s answer doesn't tell apart. The settings' proxy yt-dlp
+  always gets, or an empty `--proxy`; one with a sign-in goes in its
+  environment instead (`YTDLPEnv`: `http_proxy`, `https_proxy` and
+  `all_proxy`), off its command line. A package that clones
   `http.DefaultTransport` as it initializes imports it, as
-  `internal/online` does.
+  `internal/online` does. `Failed` tells a request's failure at its
+  proxy, from Go's transport (`proxyconnect`, SOCKS5's sign-in, the
+  `ConnectError` of `OnProxyConnectResponse`) or yt-dlp's words, naming
+  the proxy, for the windows' errors and their **proxy settings**;
+  `Test` is Test connection's, on a transport of its own; `Local` is
+  the transport of casting's DLNA requests and the router's, which
+  never take a proxy.
+- **`internal/netdial`** makes every connection of `http.DefaultTransport`
+  and its clones (`Default`, which `internal/sysproxy` sets): IPv4 or
+  IPv6 only for a name when the settings' IP version says so, an IP
+  address as it is, and yt-dlp's `--force-ipv4` or `--force-ipv6`. A
+  dial to the SOCKS4 proxy set (`SetSOCKS4`) returns a `bridge`, which
+  answers the transport's SOCKS5 handshake, asks the SOCKS4 proxy for
+  the tunnel, by name for SOCKS4a or by an IPv4 address it looks up for
+  SOCKS4, and is the tunnel after. Names resolve in this one package,
+  in `lookupIP` and the `net.Dialer` it makes, where another resolver
+  can take the system's place.
 - **`internal/match`** finds a Spotify track's recording on YouTube Music, by
   title, artists and duration, for playback without a Spotify device. It
   also finds the song of a music video, by its title and artists, which

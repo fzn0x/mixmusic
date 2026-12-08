@@ -202,8 +202,9 @@ AppImage or archive copy's.
 ### Sign-ins
 
 Your Spotify sign-in, your Last.fm, ListenBrainz and Libre.fm connections, the sign-in to
-your music server, the key of your YouTube Music session and the key of
-[Identify a song](identify.md)'s service are in the system's credential store, which
+your music server, the key of your YouTube Music session, the key of
+[Identify a song](identify.md)'s service and the password of your
+[proxy](streams.md#a-proxy-of-your-own) are in the system's credential store, which
 encrypts them for your account. MixMusic never sees your passwords but your music
 server's: you sign in on Google's, Spotify's, Last.fm's and Libre.fm's own pages. Your
 music server's password, or its API key, is kept there for a Subsonic server, which
@@ -217,12 +218,12 @@ Where the credential store can't keep a secret:
 - **On Windows**, as in a session without credentials, the secret is
   encrypted for your Windows account with DPAPI, in
   `spotify-token.dpapi`, `lastfm.dpapi`, `listenbrainz.dpapi`,
-  `librefm.dpapi`, `music-server.dpapi`, `youtube-session-key.dpapi` or
-  `identify-key.dpapi` in the data folder.
+  `librefm.dpapi`, `music-server.dpapi`, `youtube-session-key.dpapi`,
+  `identify-key.dpapi` or `proxy-password.dpapi` in the data folder.
 - **On Linux without a Secret Service**, the secrets are in files only
   your user can read: `spotify-token.json`, `lastfm.json`,
   `listenbrainz.json`, `librefm.json`, `music-server.json`,
-  `youtube-session.json` and `identify-key.json`.
+  `youtube-session.json`, `identify-key.json` and `proxy-password.json`.
 - Once the store can keep them, MixMusic moves them into it, and deletes
   the files.
 

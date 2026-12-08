@@ -394,17 +394,85 @@ MixMusic keeps audio on disk two ways:
 ## Proxies
 
 MixMusic connects through a proxy when one is set, for every request it
-makes: the catalog, the streams, the covers, lyrics, Spotify, updates and
-yt-dlp.
+makes: the catalog, the streams, the covers, lyrics, Spotify, plugins'
+`fetch`, updates and yt-dlp. **Settings › Desktop › Network › Proxy**
+chooses which, on every computer:
 
-- **The environment comes first.** When `HTTPS_PROXY`, `HTTP_PROXY`,
-  `ALL_PROXY` or `NO_PROXY` is set, in capitals or in lower case, the
-  environment decides alone: `HTTPS_PROXY` for secure addresses,
-  `HTTP_PROXY` for the others, `ALL_PROXY` for those without one of
-  their own, and none for the hosts `NO_PROXY` names. With `NO_PROXY`
-  alone, everything connects directly. Before 0.5.14, only `HTTPS_PROXY`
-  and `HTTP_PROXY` did.
-- **Then the system's proxy settings**, as browsers follow them:
+- **System**, at first, as before 0.5.14: the proxy the environment
+  names, else the one of the system's settings, as below.
+- **No proxy** connects directly, whatever the environment and the
+  system's settings name.
+- **Manual** connects through the proxy you give, whatever the
+  environment and the system's settings name, as below.
+
+No proxy and Manual come before `HTTPS_PROXY` and the system's
+settings, so that a choice made in MixMusic isn't overridden unseen. A
+change applies from the next request, with no restart; requests under
+way keep their connections. Loopback addresses, such as `127.0.0.1`,
+never take a proxy, and neither do casting, remote control and the
+router that forwards a room's port.
+
+### A proxy of your own
+
+Manual takes one address, such as `socks5://192.168.1.2:1080`, and the
+**Type** list beside it writes the same address with another scheme. Six
+kinds work:
+
+| Type | Scheme | Names resolve |
+|---|---|---|
+| HTTP | `http://` | at the proxy |
+| HTTPS, TLS to the proxy | `https://` | at the proxy |
+| SOCKS4 | `socks4://` | on your computer |
+| SOCKS4a | `socks4a://` | at the proxy |
+| SOCKS5 | `socks5://` | at the proxy for MixMusic; on your computer for yt-dlp |
+| SOCKS5h | `socks5h://` | at the proxy |
+
+The address is checked as you type: a host, a name or an IP address,
+and a port from 1 to 65535, in at most 200 characters, with no spaces,
+path, query or fragment. An address with no scheme is an HTTP proxy's. A
+bad one isn't saved, and its error shows two that are. An empty field
+connects directly. A proxy sees every address MixMusic reaches, so a
+free one you don't know may be unsafe.
+
+- **User name** and **Password**, both optional, sign in to HTTP and
+  HTTPS proxies (Basic) and SOCKS5 proxies; a SOCKS4 proxy takes the
+  user name as its user ID. The password stays in your system's
+  [credential store](data-and-privacy.md#sign-ins), never in
+  `settings.json`, which plugins can read, and yt-dlp gets it in its
+  environment, off its command line, which the computer's other
+  programs can read.
+- **Bypass** lists the addresses that connect directly, separated by
+  semicolons, in the form of Windows' bypass list: `<local>` for the
+  names without a dot, `*.example.com`, `10.0.0.0/8` or `host:port`. At
+  first, `<local>` and the private ranges: `10.0.0.0/8`,
+  `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, `fc00::/7` and
+  `fe80::/10`.
+- **Streams connect directly**, off at first, has yt-dlp, the requests
+  of YouTube's player and the audio skip the proxy together, never one
+  alone, as YouTube may refuse a stream from another address than the
+  one that found it.
+
+**Web pages**, such as Google's sign-in and Spotify in MixMusic, take
+the choice from the next start on Windows, where WebView2 is given it as
+it starts, and MixMusic answers an HTTP proxy's sign-in. WebView2 speaks
+SOCKS4 without its 4a extension, so it resolves the names itself
+through a SOCKS4a proxy, and signs in to no SOCKS5 proxy. On macOS and
+Linux, web pages keep the system's proxy settings: MixMusic can't set
+theirs until MyGo has a way to.
+
+### The system's proxy
+
+With System, the environment comes first, then the system's settings,
+as browsers follow them:
+
+- **The environment.** When `HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY` or
+  `NO_PROXY` is set, in capitals or in lower case, the environment
+  decides alone: `HTTPS_PROXY` for secure addresses, `HTTP_PROXY` for
+  the others, `ALL_PROXY` for those without one of their own, and none
+  for the hosts `NO_PROXY` names. With `NO_PROXY` alone, everything
+  connects directly. Before 0.5.14, only `HTTPS_PROXY` and `HTTP_PROXY`
+  did.
+- **Then the system's proxy settings**:
   - **On Windows**, automatic setup first, by detecting the settings or
     by a setup script, which Windows answers for each site and MixMusic
     remembers for 5 minutes, then the proxy server you set, unless its
@@ -415,23 +483,47 @@ yt-dlp.
     through libproxy, as GIO reads them; in the Flatpak, those the
     desktop portal passes on.
 - **It follows them** as VPN and proxy apps turn them on and off: on
-  Windows as they change, on macOS and Linux within 5 seconds. Requests
-  under way keep their connections. When the settings can't be read, as
-  with a setup script that fails, or without GIO on Linux, MixMusic
-  connects directly.
+  Windows as they change, on macOS and Linux within 5 seconds. When the
+  settings can't be read, as with a setup script that fails, or without
+  GIO on Linux, MixMusic connects directly.
 - **yt-dlp goes the same way.** MixMusic hands it the proxy where
   yt-dlp wouldn't find it itself: yt-dlp reads the environment, Windows'
   proxy server and macOS's manual proxies, but no setup script, and none
   of Linux's settings.
-- **Never** for loopback addresses, such as `127.0.0.1`, which always
-  connect directly.
 
-The log says what MixMusic connects through, and when that changes,
-without user names or passwords. Before 0.5.9 on Windows, and 0.5.14 on
-macOS and Linux, MixMusic connected directly, so on a network that lets
-traffic out only through a proxy, songs were found but didn't play.
+Before 0.5.9 on Windows, and 0.5.14 on macOS and Linux, MixMusic
+connected directly, so on a network that lets traffic out only through
+a proxy, songs were found but didn't play.
 
-MixMusic has no proxy setting of its own.
+### Test connection and errors
+
+**Test connection** asks YouTube Music's `generate_204` address, which
+YouTube doesn't document and the online check asks too, the way
+MixMusic's requests go, with 10 seconds to connect and 10 to answer. It
+says what happened: connected, and how fast; the proxy didn't answer;
+the proxy refused the sign-in (HTTP 407, or the SOCKS proxy's refusal);
+another HTTP status, shown; or time ran out.
+
+A song, a search or a run of yt-dlp that fails at the proxy says so,
+naming it: "The proxy at host:port did not answer", "The proxy at
+host:port refused the sign-in", or the status it answered. "This track
+is not available in your country" names the proxy too, as the proxy's
+address decides the country YouTube sees. Each offers **proxy
+settings**, which opens Settings › Desktop › Network, or Windows' proxy
+page while MixMusic follows Windows' settings.
+
+The log says what MixMusic connects through, and when that changes, and
+[Track info](playing-music.md#track-info) names the proxy a track's audio comes
+through, without user names or passwords.
+
+### IP version
+
+**Settings › Desktop › Network › IP version** chooses Automatic, at
+first, IPv4 only or IPv6 only, for every request and for yt-dlp
+(`--force-ipv4`, `--force-ipv6`), from the next connection. One version
+alone helps where the other is broken, as an IPv6 route that times out.
+An IP address, as a cast device's or a server's on your network,
+connects as it is.
 
 ## "Sign in to confirm you're not a bot"
 

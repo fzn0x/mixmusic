@@ -54,11 +54,15 @@ type manual struct {
 // the environment and the system's settings.
 var chosen atomic.Pointer[manual]
 
+// systemsLine is the log's line of System, which is the choice until the
+// settings make another: Install logs what it follows.
+const systemsLine = "the system's, as the environment or the system's settings name it"
+
 // choosing keeps Choose's changes, and their log, in turn; logged is the
 // line it logged last.
 var (
 	choosing sync.Mutex
-	logged   string
+	logged   = systemsLine
 )
 
 // Choose has the requests that follow, and yt-dlp's runs, take c's proxy,
@@ -123,7 +127,7 @@ func (m *manual) ytdlpProxy(u *url.URL) *url.URL {
 func (m *manual) String() string {
 	switch {
 	case m.Mode == System:
-		return "the system's, as the environment or the system's settings name it"
+		return systemsLine
 	case m.Mode == None || m.Proxy == nil:
 		return "connecting directly"
 	}

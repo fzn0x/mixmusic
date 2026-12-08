@@ -26,7 +26,7 @@ func withChoice(t *testing.T, c Choice) {
 	t.Cleanup(func() {
 		chosen.Store(old)
 		netdial.SetSOCKS4(nil)
-		logged = ""
+		logged = systemsLine
 	})
 }
 

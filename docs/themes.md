@@ -152,7 +152,8 @@ file each time you change the wallpaper. MixMusic can wear those colours,
 and follow them as they change. In Settings › Appearance › colour and type,
 set **Colours from a file** to pywal, matugen, or a file of your own.
 Under it, MixMusic shows the file it reads and when it last read it, or
-why it can't.
+why it can't. It's for computers only: phones and tablets don't show it,
+and wear the theme's colours.
 
 The file's colours replace the theme's. The theme keeps its type, corners
 and effects, so Mochi's round face or Terminal's scanlines can wear the

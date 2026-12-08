@@ -136,6 +136,11 @@ colours of a file of your own, and change colour as the file changes, with
 nothing to reload. In Settings › Appearance › Colour and type, set
 **Colours from a file** to pywal, matugen, or "A file of your own".
 
+It's for computers only. Phones and tablets don't show it, and wear the
+theme's colours: pywal and matugen run on computers, a phone keeps other
+apps' files from MixMusic, and a file chosen there would come as a copy,
+which never changes.
+
 - The **Colour file** row under it shows the file MixMusic reads, and when
   it last read it, or why it can't. "how to set it up" opens the steps;
   with matugen, "copy the template" copies MixMusic's matugen template; with

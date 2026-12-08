@@ -193,7 +193,9 @@ it's drawn.
 MixMusic puts an icon in the tray (the menu bar on macOS). Its menu has
 **Play / Pause**, **Next**, **Previous**, the
 [**Sleep timer**](playing-music.md#a-sleep-timer)'s lengths and ends,
-[**Identify a song**](identify.md#from-any-app), **Show MixMusic**,
+[**Identify a song**](identify.md#from-any-app),
+[**Private session**](accounts.md#private-session), checked while it's on,
+**Show MixMusic**,
 **Mini player**, and the item that quits MixMusic. On
 Windows and macOS, a click on the icon shows the main window and a right
 click opens the menu; on Linux, a click opens the menu. It also has

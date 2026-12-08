@@ -12,6 +12,77 @@ Accounts, and MixMusic keeps each sign-in in your system's
 Windows, one the Credential Manager can't keep goes in a file encrypted for
 your Windows account.
 
+## Private session
+
+**Private session**, at the top of Settings › Accounts, keeps what you
+play and search out of your history and out of the services that keep
+one, as when you lend your computer, or play something you'd rather not
+see in your recommendations. It shows whether or not you signed in
+anywhere. Turn it on there, with **Private session** in the command
+palette, which Settings › Shortcuts can give a key, or with its check in
+the tray icon's menu. While it's on, a mark in the player bar says so, and
+opens these settings; a toast says when it starts and when it ends.
+
+It ends when MixMusic quits. **Keep it on after a restart** keeps it on
+until you turn it off. Two checks under it choose what it covers, both on
+at first:
+
+- **Plays.** No play joins your history, or the play log behind Stats,
+  Your year and the Plays sort. None goes to your YouTube Music history,
+  as a play or as how far you got in an episode, and Last.fm,
+  ListenBrainz, Libre.fm and your music server get no scrobble, no
+  now-playing update and no play report. Your Discord status clears. A
+  track counts as the session is when it
+  [counts as played](library.md#history-and-recently-played): one that
+  counted before you turned the session on stays counted, and one that
+  counted during it never counts, not even once you turn it off before
+  the track ends.
+- **Searches.** No search joins your recent searches, the songs
+  [Identify a song](identify.md) names stay out of Identified, and
+  YouTube Music is searched signed out, so its answers hold nothing made
+  for you, and your account's search history keeps none of it.
+
+What it covers hides too: the recent searches, on the search page and in
+the search box, and Home's Recently played and Jump back in.
+
+**Still saved** during the session: likes, which still go to your
+services and, with Send likes as loves on, as loves to the scrobbling
+services; playlists and mixes; downloads; where you left episodes; the
+saved queue; and the offline cache, which keeps the audio of what you
+play and lists it in Library › Downloads. Scrobbles queued before the
+session still go out.
+
+What it can't keep:
+
+- **Spotify** still adds the tracks it plays to its own history, in
+  MixMusic or on Spotify Connect: Spotify lets apps read whether its own
+  private session is on, not start one. Start one in Spotify's app if you
+  want that too.
+- The system's media controls still show what plays, to any app that
+  reads them, as do the [stream overlay](stream-overlay.md) and the
+  programs that use the [control API](control-api.md), while you turn
+  them on.
+- YouTube Music on your other devices doesn't learn how far you got in an
+  episode, so it [doesn't go on from there](podcasts.md#with-youtube-music).
+- A track you move to another computer with
+  [remote control](remote-control.md) counts there, as that computer's
+  own private session says.
+- In [Listen with friends](listen-with-friends.md), everyone in the room
+  sees and hears what plays, as always. A guest's own plays count on the
+  guest's computer, as its session says: the host never sees them.
+- Your music server still sends MixMusic the audio of its tracks, which
+  its own logs may keep.
+- Plugins can read whether the session keeps the plays, and a plugin
+  that logs plays can pause too; what a plugin does is up to it.
+
+**Remove from history**, in the menu of a play in Library › History,
+takes that one play out of your history and Stats, such as one made
+before you turned the session on. What YouTube Music and the scrobbling
+services already got of it stays there.
+
+In settings.json, the session is `private`, with `on`, `keep`, `plays`
+and `searches`.
+
 ## Music services
 
 Settings › Accounts › Music services, above the sign-ins, has a switch for

@@ -280,6 +280,11 @@ Where the credential store can't keep a secret:
 | The marketplace, when you open it | GitHub | a download of the registry, and of the add-ons you install |
 | Knowing whether the network answers | YouTube and Spotify | a request over HTTPS for an empty answer |
 
+- **A [private session](accounts.md#private-session)**, while it's on,
+  sends no play to your YouTube Music history, Last.fm, ListenBrainz,
+  Libre.fm, your music server or Discord, and searches YouTube Music
+  signed out, as a visitor with no cookies and no visitor ID. Spotify
+  still keeps its own history of what it plays.
 - **Plugins** can send what they like: a plugin's permissions are shown
   to you, not enforced, which is why MixMusic asks you to trust a plugin
   before it enables it.

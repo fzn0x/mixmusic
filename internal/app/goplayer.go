@@ -178,8 +178,12 @@ func (s playerServices) RecordPlayHeard(t media.Track, heard time.Duration) {
 	}
 }
 
-// Heard keeps how long the play of t counted last sounded in all.
+// Heard keeps how long the play of t counted last sounded in all, unless
+// a private session kept the play (private.go).
 func (s playerServices) Heard(t media.Track, heard time.Duration) {
+	if !s.a.heardCounts(t) {
+		return
+	}
 	if err := s.a.library.Heard(s.a.asSong(t).ID, heard); err != nil {
 		log.Printf("mixmusic: keeping how long %s played: %v", t.ID, err)
 	}

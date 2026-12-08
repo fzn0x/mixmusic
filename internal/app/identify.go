@@ -652,7 +652,8 @@ func (a *App) endTake(seq uint64, song recognize.Song, err error) {
 	}
 	done := *t
 	st.mu.Unlock()
-	if done.Found != nil && set.History {
+	// A private session keeps the songs named out of Identified (#662).
+	if done.Found != nil && set.History && !a.searchesPrivate() {
 		if err := st.history.Update(func(h *[]Identified) error {
 			*h = append([]Identified{*done.Found}, *h...)
 			return nil

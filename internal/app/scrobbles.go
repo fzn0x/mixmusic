@@ -34,7 +34,8 @@ type scrobbling struct {
 // scrobble feeds what plays to the scrobbler of each scrobbling service
 // that is connected and on, which sends what it has to beside the app, and
 // to the user's music server, which hears of its own tracks with or
-// without them.
+// without them. A private session keeps the plays from all of them
+// (private.go).
 func (a *App) scrobble(np NowPlaying) {
 	a.mu.Lock()
 	lf, lb, fm, sv := a.lastfm, a.listenbrainz.conn, a.librefm.conn, a.server.conn
@@ -44,22 +45,25 @@ func (a *App) scrobble(np NowPlaying) {
 	}
 	s := a.settings.Get()
 	id, t := scrobbleTrack(np)
+	private := s.Private.CoversPlays()
 	if lf != nil && s.Scrobbling {
-		a.feed(&lf.scrobbling, np, id, t)
+		a.feed(&lf.scrobbling, np, id, t, private)
 	}
 	if lb != nil && s.ListenBrainzScrobbling {
-		a.feed(&lb.scrobbling, np, id, t)
+		a.feed(&lb.scrobbling, np, id, t, private)
 	}
 	if fm != nil && s.LibrefmScrobbling {
-		a.feed(&fm.scrobbling, np, id, t)
+		a.feed(&fm.scrobbling, np, id, t, private)
 	}
 	if sv != nil {
-		a.feed(&sv.scrobbling, np, id, t)
+		a.feed(&sv.scrobbling, np, id, t, private)
 	}
 }
 
-// feed tells sc's scrobbler what plays: the track of id, t.
-func (a *App) feed(sc *scrobbling, np NowPlaying, id string, t scrobble.Track) {
+// feed tells sc's scrobbler what plays: the track of id, t, while a
+// private session keeps the plays or not.
+func (a *App) feed(sc *scrobbling, np NowPlaying, id string, t scrobble.Track, private bool) {
+	sc.scrobbler.SetPrivate(private)
 	sc.scrobbler.Observe(time.Now(), id, t, np.Playing, time.Duration(np.PositionMs)*time.Millisecond, np.Speed)
 	a.sendScrobbles(sc)
 	a.tellWaiting(sc)

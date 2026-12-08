@@ -261,7 +261,7 @@ func (a *App) startWatch(p *episodePlay) {
 		p.asking = false
 		if err != nil {
 			p.failed = true
-			if !errors.Is(err, youtube.ErrSignedOut) && !errors.Is(err, youtube.ErrSessionRejected) {
+			if !errors.Is(err, youtube.ErrSignedOut) && !errors.Is(err, youtube.ErrSessionRejected) && !errors.Is(err, youtube.ErrPrivate) {
 				log.Printf("mixmusic: reporting the listening to an episode to YouTube Music: %v", err)
 			}
 			return

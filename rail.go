@@ -69,6 +69,13 @@ func (s *shell) railWidth() float32 {
 	return s.lk.rail
 }
 
+// hasSidebar tells whether the window has the rail, the sidebar, folded or
+// not: all but a phone's or a tablet's in the phone's layout, whose tabs
+// along the foot take its place (#1106). The rows and texts of the sidebar
+// show where it does. A computer's window as narrow keeps them, for the
+// sidebar it shows once it widens again.
+func (s *shell) hasSidebar() bool { return !onPhone || !s.phone.on }
+
 // toggleRail folds or unfolds the rail: in the settings, or in a narrow
 // window until it widens.
 func (s *shell) toggleRail() {

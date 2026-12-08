@@ -337,6 +337,8 @@ export interface PlayerSnapshot {
   index: number;
   /** The speed the current track plays at, at its own pitch: 1 is its own speed, 1.25 a quarter faster. Under a sound mood that moves the pitch with the tempo, as Slowed + reverb or Nightcore, it is the rate heard: the speed set times the mood's, 0.85 for Slowed + reverb at 1×. positionMs and durationMs are the track's own time, which moves on at this speed. Tracks Spotify plays, and live streams, are always at 1. */
   speed: number;
+  /** True while a private session keeps what plays out of the user's history and the services that keep one: a plugin that logs or sends plays leaves them out meanwhile, as MixMusic does. */
+  private: boolean;
 }
 
 /** What plugins may hear of the player. */

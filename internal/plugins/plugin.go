@@ -487,13 +487,16 @@ type snapshot struct {
 	Index      int           `json:"index"`
 	// Speed is the speed the track plays at, 1 its own.
 	Speed float64 `json:"speed"`
+	// Private is set while a private session keeps the plays out of the
+	// history (#662), for a plugin that logs plays to pause too.
+	Private bool `json:"private"`
 }
 
 func (pl *plugin) playerState() snapshot {
 	st := pl.h.p.State()
 	s := snapshot{Playing: st.Playing, PositionMs: st.Position.Milliseconds(), DurationMs: st.Duration.Milliseconds(),
 		Volume: st.Volume, Shuffle: st.Shuffle, Repeat: st.Repeat, Queue: make([]media.Track, len(st.Queue)), Index: st.Index,
-		Speed: st.Speed}
+		Speed: st.Speed, Private: pl.h.a != nil && pl.h.a.PlaysPrivate()}
 	if s.Speed <= 0 {
 		s.Speed = 1
 	}

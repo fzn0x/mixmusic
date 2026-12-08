@@ -223,3 +223,30 @@ func TestPhoneChartsNameNoKeys(t *testing.T) {
 		}
 	}
 }
+
+// TestPhoneLyricsSizeNamesTheSheet tells, under Lyrics size in a phone's
+// layout, of the now playing sheet the lyrics show in there, not of the
+// panel and the mini player it has none of (#1118). A tablet as wide as a
+// computer's layout, and a computer's window as narrow as a phone's, tell
+// of them.
+func TestPhoneLyricsSizeNamesTheSheet(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, c := range []struct {
+		phone bool
+		w     int
+		sheet bool
+	}{{true, testPhones[0][0], true}, {true, testPhones[1][0], true}, {true, 1180, false}, {false, testPhones[0][0], false}} {
+		onPhone = c.phone
+		s := newTestShell(t)
+		tt := testerOf(t, s, c.w, 14000)
+		show(s, tt, "/settings/playback")
+		want, not := locales.LyricsLookSizeDesc(), locales.LyricsLookSizeDescPhone()
+		if c.sheet {
+			want, not = not, want
+		}
+		if !showsWhole(tt, want) || showsWhole(tt, not) {
+			t.Errorf("on a phone %v, %d wide, Lyrics size tells %q %v and %q %v", c.phone, c.w,
+				want, showsWhole(tt, want), not, showsWhole(tt, not))
+		}
+	}
+}

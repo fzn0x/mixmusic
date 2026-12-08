@@ -27622,6 +27622,30 @@ func (msgs Messages) LyricsLookSizeDesc() string {
 	return Catalog.Format(msgs.locale, "lyricsLookSizeDesc", nil)
 }
 
+// LyricsLookSizeDescPhone says "How large the lyrics are in the now playing sheet, on top of Text size and Zoom. The full-screen lyrics have their ow…"
+// in the language the app shows.
+//
+// In a phone's layout, on a phone or a tablet, under lyricsLookSize, in
+// Settings › Playback › Lyrics: lyricsLookSizeDesc as a phone shows the
+// lyrics, in the now playing sheet its player bar opens, which has no panel
+// and no mini player. Text size and Zoom are the names of two settings of
+// Settings › Appearance; Appearance › Lyrics style is a group of
+// settings.
+func LyricsLookSizeDescPhone() string { return In(i18n.Locale()).LyricsLookSizeDescPhone() }
+
+// LyricsLookSizeDescPhone says "How large the lyrics are in the now playing sheet, on top of Text size and Zoom. The full-screen lyrics have their ow…"
+// in the language of msgs.
+//
+// In a phone's layout, on a phone or a tablet, under lyricsLookSize, in
+// Settings › Playback › Lyrics: lyricsLookSizeDesc as a phone shows the
+// lyrics, in the now playing sheet its player bar opens, which has no panel
+// and no mini player. Text size and Zoom are the names of two settings of
+// Settings › Appearance; Appearance › Lyrics style is a group of
+// settings.
+func (msgs Messages) LyricsLookSizeDescPhone() string {
+	return Catalog.Format(msgs.locale, "lyricsLookSizeDescPhone", nil)
+}
+
 // LyricsLookSpacing says "Line spacing"
 // in the language the app shows.
 //

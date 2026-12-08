@@ -4,11 +4,12 @@ import (
 	"context"
 	"crypto/sha256"
 	"errors"
-	"net"
 	"net/http"
 	"net/url"
 	"sync"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/netdial"
 )
 
 // Service is a service of music recognition, with the listener's key.
@@ -70,10 +71,11 @@ func (c *Client) Service() Service { return c.svc }
 
 // NewHTTP returns the HTTP client a service sends with: through the
 // proxy of MixMusic's other requests, as http.DefaultTransport has it,
-// connecting within 8 seconds, and answered within 20.
+// and its dialer's version of IP, connecting within 8 seconds, and
+// answered within 20.
 func NewHTTP() *http.Client {
 	t := http.DefaultTransport.(*http.Transport).Clone()
-	d := &net.Dialer{Timeout: connectTimeout, KeepAlive: 30 * time.Second}
+	d := &netdial.Dialer{Timeout: connectTimeout, KeepAlive: 30 * time.Second}
 	t.DialContext = d.DialContext
 	t.TLSHandshakeTimeout = connectTimeout
 	t.ResponseHeaderTimeout = totalTimeout

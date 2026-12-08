@@ -14,6 +14,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/sysproxy"
 )
 
 // chunkSize is how much of a stream one upstream request fetches. YouTube
@@ -469,6 +471,9 @@ func loggable(err error) error {
 func plainFailure(err error) string {
 	var status statusError
 	var ue *url.Error
+	if f, ok := sysproxy.Failed(err); ok {
+		return proxyFailure(f)
+	}
 	switch {
 	case errors.Is(err, errExpired):
 		return "YouTube refused to send its audio; updating yt-dlp in Settings › Playback often fixes it"
@@ -484,6 +489,18 @@ func plainFailure(err error) string {
 	return strings.TrimPrefix(err.Error(), "stream: ")
 }
 
+// proxyFailure says in plain words how a request of the audio failed at
+// the proxy MixMusic connects through (#660), which the windows name.
+func proxyFailure(f sysproxy.Failure) string {
+	switch {
+	case f.SignIn:
+		return "the proxy at " + f.Proxy + " refused the sign-in"
+	case f.Status != 0:
+		return fmt.Sprintf("the proxy at %s answered HTTP %d", f.Proxy, f.Status)
+	}
+	return "the proxy at " + f.Proxy + " did not answer"
+}
+
 // A ServeError is why the proxy couldn't serve the audio of a video, in
 // plain words, as Failure tells it, wrapping the error it came of. The
 // windows say it in their language (#800): Reason names most of what it
@@ -492,7 +509,8 @@ type ServeError struct {
 	// Status is the HTTP status YouTube answered for the audio, if it
 	// answered one it shouldn't have.
 	Status int
-	// Unreachable tells that YouTube's audio servers couldn't be reached.
+	// Unreachable tells that YouTube's audio servers couldn't be reached,
+	// with no proxy to blame: one that failed is named (sysproxy.Failed).
 	Unreachable bool
 
 	plain string
@@ -508,7 +526,9 @@ func serveError(err error) *ServeError {
 	e := &ServeError{plain: plainFailure(err), err: err}
 	var status statusError
 	var ue *url.Error
+	_, atProxy := sysproxy.Failed(err)
 	switch {
+	case atProxy:
 	case errors.Is(err, errExpired):
 	case errors.As(err, &status):
 		e.Status = int(status)

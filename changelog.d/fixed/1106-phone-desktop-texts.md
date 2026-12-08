@@ -5,4 +5,6 @@
   again once a keyboard is attached. The import of playlists no longer
   asks to drop files on a phone's window, and a phone's Settings ›
   Appearance has no Icons only in the sidebar, as its tabs along the foot
-  take the sidebar's place (#1106).
+  take the sidebar's place (#1106). Lyrics size tells of the now playing
+  sheet, where a phone shows the lyrics, rather than the panel and the
+  mini player, which it has none of (#1118).

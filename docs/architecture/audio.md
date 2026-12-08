@@ -69,8 +69,10 @@
   how long, reading little of it, for the index of the music on this
   computer: of an MP3, the frames its Xing, Info or VBRI header counts,
   less its LAME tag's delay and padding, else its first frame's bitrate
-  and its size. ADTS frames are a `.aac` file's, not a live stream's,
-  when `Probe` or `Inspect` reads them, or a deck from a `Local` source:
+  and its size. It decodes an MP3's first frames from where they start,
+  past its ID3v2 tag, which a cover makes megabytes long (#1107). ADTS
+  frames are a `.aac` file's, not a live stream's, when `Probe` or
+  `Inspect` reads them, or a deck from a `Local` source:
   opening it reads the header of every frame, for its length, and keeps
   where every 32nd starts, to seek; one whose fill elements hold
   HE-AAC's SBR data doesn't play. With ffmpeg on the PATH, the tests

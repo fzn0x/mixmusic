@@ -85,10 +85,12 @@ shows its songs:
   iPhone or On My iPad. Put songs there, or use Add songs in MixMusic,
   which copies the songs you pick into it.
 
-Settings › Playback › Music on this device shows the folder, with the same
-ways. There is no folder to add or remove there, or to leave out: the
-system decides where an app may read. Skip files shorter than and Hide
-from library work there as on a computer, as for voice notes.
+Settings › Playback › Music on this device shows the folder, with how
+many tracks it holds, how many files it skipped and how many folders in
+it can't be read, as on a computer, and the same ways. There is no folder
+to add or remove there, or to leave out: the system decides where an app
+may read. Skip files shorter than and Hide from library work there as on
+a computer, as for voice notes.
 
 ## Open files without a folder
 
@@ -158,7 +160,7 @@ of case and accents, and shows even without the network.
 
 | Kind | Files | Notes |
 |---|---|---|
-| MP3 | `.mp3` | MPEG-1, 2 and 2.5 Layer III; without the silence LAME's tag tells of at their start and end, so that an album's tracks follow each other without gaps; of a variable bitrate, as long as its Xing or VBRI header tells, or, for one cut short whose header counts more frames than the file holds, as long as the frames it holds, counted up to 1,048,576 frames, some 7½ hours at 44.1 kHz |
+| MP3 | `.mp3` | MPEG-1, 2 and 2.5 Layer III; without the silence LAME's tag tells of at their start and end, so that an album's tracks follow each other without gaps; of a variable bitrate, as long as its Xing or VBRI header tells, or, for one cut short whose header counts more frames than the file holds, as long as the frames it holds, counted up to 1,048,576 frames, some 7½ hours at 44.1 kHz; after an ID3v2 tag of any size, as a large cover makes |
 | FLAC | `.flac` | up to 8 channels and 32 bits |
 | Apple Lossless (ALAC) | `.m4a`, `.mp4` | of 16, 20, 24 or 32 bits, up to 8 channels |
 | WAV | `.wav`, `.wave` | PCM of 8 to 32 bits, or floats of 32 or 64 |

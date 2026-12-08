@@ -20,9 +20,15 @@ import (
 	"sync/atomic"
 )
 
-// seamFrames is how long each pass of a loop after the first crossfades
-// from the frames past the loop's end into its own, 10 ms.
-const seamFrames = Rate / 100
+const (
+	// seamFrames is how long each pass of a loop after the first
+	// crossfades from the frames past the loop's end into its own, 10 ms.
+	seamFrames = Rate / 100
+	// putFrames is the most frames the decoder writes before it looks
+	// again for a loop asked meanwhile: a decoder holds a packet's frames
+	// at most, but a file's may hold many.
+	putFrames = 1024
+)
 
 // deckLoop is a loop of a deck's track: from frame start, of length
 // frames, played passes times in all, the first as the track has it, or
@@ -38,6 +44,9 @@ type deckLoop struct {
 	// free has the decoder let the loop go: the pass under way is its
 	// last.
 	free atomic.Bool
+	// taken is set once the decoder took the loop, before any frame of it:
+	// only then do the deck's frames count as the loop's.
+	taken atomic.Bool
 	// end is the deck's frame the passes end at, once known, else -1:
 	// from there, the frames are of the track past the loop.
 	end atomic.Int64
@@ -81,19 +90,25 @@ func (l *deckLoop) deckFrame(t int64) int64 {
 }
 
 // loopAt has the deck loop l of its track from now on, as the track
-// ending of a loop mix does: the decoder fails it if it decoded past its
-// start already. Its caller holds the engine's mu.
+// ending of a loop mix does: it fails at once when the ring was given
+// frames past its start already, and the decoder fails it when it
+// decodes past its start before it takes it. Its caller holds the
+// engine's mu.
 func (d *deck) loopAt(l *deckLoop) {
 	d.mu.Lock()
 	l.gen = d.gen
+	if r := d.ring.Load(); d.seekTo < 0 && r.start+r.write.Load() > l.start {
+		l.failed.Store(true)
+	}
 	d.mu.Unlock()
 	d.loop.Store(l)
 }
 
-// heardLoop returns the deck's loop, if it plays one.
+// heardLoop returns the deck's loop, if it plays one: one its decoder
+// took, and didn't fail.
 func (d *deck) heardLoop() *deckLoop {
 	l := d.loop.Load()
-	if l == nil || l.failed.Load() {
+	if l == nil || !l.taken.Load() || l.failed.Load() {
 		return nil
 	}
 	return l
@@ -134,15 +149,30 @@ func (w *loopWriter) take(l *deckLoop, r *ring) {
 	}
 	w.seam = min(seamFrames, l.length/2)
 	w.buf = make([]float32, int64(r.channels)*(l.length+w.seam))
+	l.taken.Store(true)
 }
 
 // put writes the frames of pcm, decoded at the deck's seek gen, into r, as
 // the deck's loop has it: those of the loop's first pass at once, kept,
 // and once the loop and its seam are kept, the other passes, then those
-// held past it. wait waits for room in r, as writeFrom's does: put stops
-// when it returns false, for a seek or the deck's end, which a new ring
-// follows.
+// held past it. It writes putFrames at a time, looking for a loop asked
+// before each, so that one asked while it waits for room is taken, or
+// fails, with the next. wait waits for room in r, as writeFrom's does:
+// put stops when it returns false, for a seek or the deck's end, which a
+// new ring follows.
 func (d *deck) put(w *loopWriter, r *ring, gen int64, pcm []float32, wait func(<-chan struct{}) bool) {
+	ch := r.channels
+	for len(pcm) > 0 {
+		k := ch * min(len(pcm)/ch, putFrames)
+		if !d.putSome(w, r, gen, pcm[:k], wait) {
+			return
+		}
+		pcm = pcm[k:]
+	}
+}
+
+// putSome is put of a few frames, and reports whether it wrote them all.
+func (d *deck) putSome(w *loopWriter, r *ring, gen int64, pcm []float32, wait func(<-chan struct{}) bool) bool {
 	l := d.loop.Load()
 	if l != nil && l.gen != gen {
 		l = nil
@@ -156,8 +186,7 @@ func (d *deck) put(w *loopWriter, r *ring, gen int64, pcm []float32, wait func(<
 		w.gen = gen
 	}
 	if w.l == nil || w.done {
-		r.writeFrom(pcm, wait)
-		return
+		return r.writeFrom(pcm, wait) == len(pcm)/r.channels
 	}
 	ch := int64(r.channels)
 	n := int64(len(pcm)) / ch
@@ -170,19 +199,21 @@ func (d *deck) put(w *loopWriter, r *ring, gen int64, pcm []float32, wait func(<
 	k := min(max(loopEnd-w.at, 0), n)
 	w.at += n
 	if k > 0 && r.writeFrom(pcm[:ch*k], wait) < int(k) {
-		return
+		return false
 	}
 	if k < n {
 		w.after = append(w.after, pcm[ch*k:]...)
 	}
 	if w.have == w.l.length+w.seam {
-		w.passes(r, wait)
+		return w.passes(r, wait)
 	}
+	return true
 }
 
 // passes writes the loop's passes after the first into r, until they're
-// all written or the loop is let go, and then the frames held past it.
-func (w *loopWriter) passes(r *ring, wait func(<-chan struct{}) bool) {
+// all written or the loop is let go, and then the frames held past it,
+// and reports whether it wrote them all.
+func (w *loopWriter) passes(r *ring, wait func(<-chan struct{}) bool) bool {
 	l := w.l
 	ch := int64(r.channels)
 	w.head = make([]float32, ch*w.seam)
@@ -200,7 +231,7 @@ func (w *loopWriter) passes(r *ring, wait func(<-chan struct{}) bool) {
 			break
 		}
 		if r.writeFrom(w.head, wait) < int(w.seam) || r.writeFrom(w.buf[ch*w.seam:ch*l.length], wait) < int(l.length-w.seam) {
-			return
+			return false
 		}
 		written++
 	}
@@ -211,7 +242,18 @@ func (w *loopWriter) passes(r *ring, wait func(<-chan struct{}) bool) {
 	w.buf, w.head = nil, nil
 	after := w.after
 	w.after = nil
-	r.writeFrom(after, wait)
+	return r.writeFrom(after, wait) == len(after)/int(ch)
+}
+
+// loopEnded takes in that the track ended, decoded at the deck's seek
+// gen, into r: a loop of that seek the decoder didn't take fails, as does
+// one whose seam the track ended before, whose frames held go on, and the
+// track plays as it is.
+func (d *deck) loopEnded(w *loopWriter, r *ring, gen int64, wait func(<-chan struct{}) bool) {
+	if l := d.loop.Load(); l != nil && l.gen == gen && l != w.l {
+		l.failed.Store(true)
+	}
+	w.ended(r, wait)
 }
 
 // ended has the writer give r the frames it held, as the track ended

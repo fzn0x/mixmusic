@@ -580,7 +580,7 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 			if pcm := tr.end(); len(pcm) > 0 {
 				write(pcm, 0, int64(len(pcm)/ch))
 			}
-			loop.ended(*cur, wait)
+			d.loopEnded(&loop, *cur, gen, wait)
 			(*cur).done.Store(true)
 			notify()
 			if !atEnd() {

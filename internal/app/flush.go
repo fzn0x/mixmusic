@@ -20,6 +20,7 @@ func (a *App) OnFlush(fn func()) (cancel func()) {
 }
 
 // Close waits for the likes and dislikes kept beside their callers, the
+// records of the offline cache's tracks written beside the player, the
 // downloads, the covers fetched beside the app's callers and the
 // scrobblers' sends to stop, then saves at once what waits to be saved, as
 // flush does. It is for an app whose folders go as it ends, as a test's
@@ -27,6 +28,7 @@ func (a *App) OnFlush(fn func()) (cancel func()) {
 // waits on none of them.
 func (a *App) Close() {
 	a.marking.Wait()
+	a.keptOffline.noting.Wait()
 	a.downloads.Close()
 	a.closeLocalFiles()
 	a.artStore.Close()

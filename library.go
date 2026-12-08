@@ -237,7 +237,9 @@ func (s *shell) history(c *ui.Context) {
 			s.notes = append(s.notes, noticeOf(err))
 		}
 	}
-	s.trackList(c, "history", tracks, trackListOptions{art: true, album: true})
+	// Each play's menu takes it out of the history (privatesession.go).
+	s.trackList(c, "history", tracks, trackListOptions{art: true, album: true,
+		menu: func(m *ui.Menu, i int, t media.Track) { s.removeFromHistoryItem(m, plays[i], t) }})
 }
 
 // serviceLibrary shows a service's playlists, albums and followed artists,

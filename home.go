@@ -61,6 +61,9 @@ func (s *shell) homePage(c *ui.Context) {
 		if last != nil && s.hides(*last) {
 			last = nil // the settings hide it (explicit.go)
 		}
+		if s.set.Private.CoversPlays() {
+			last = nil // a private session hides it (privatesession.go)
+		}
 		ui.Row(c).Justify(ui.End).Margin(0, 0, 16).Children(func() {
 			if s.button(c, "home-edit", locales.HomeEditButton(), false).Clicked() {
 				s.home.editing = true
@@ -157,10 +160,12 @@ func (s *shell) showHomeShelf(c *ui.Context, sh *homeShelf, source media.Source)
 }
 
 // localShelves are the home page's shelves of what the user played and
-// made, built again only once the library, or the language, changed.
+// made, built again only once the library, or the language, changed, or a
+// private session started or ended, which hides Recently played.
 func (s *shell) localShelves() []media.Shelf {
-	if v, l := s.svc.Collection.Version(), i18n.Locale(); !s.localBuilt || v != s.localVersion || l != s.localLocale {
-		s.local, s.localVersion, s.localLocale, s.localBuilt = s.svc.Catalog.LocalShelves(), v, l, true
+	v, l, p := s.svc.Collection.Version(), i18n.Locale(), s.set.Private.CoversPlays()
+	if !s.localBuilt || v != s.localVersion || l != s.localLocale || p != s.localPrivate {
+		s.local, s.localVersion, s.localLocale, s.localPrivate, s.localBuilt = s.svc.Catalog.LocalShelves(), v, l, p, true
 	}
 	return s.local
 }

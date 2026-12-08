@@ -84,6 +84,10 @@ func TestManualBypassesAndStreams(t *testing.T) {
 	if got := proxyOf(t, "https://rr3---sn-a5mekn6s.googlevideo.com/videoplayback"); got != "http://manual.test:3128" {
 		t.Errorf("the streams without Streams connect directly: %q", got)
 	}
+	// Casting and the router never take one.
+	if Local().Proxy != nil {
+		t.Error("the transport of this network's devices takes a proxy")
+	}
 }
 
 func TestManualYTDLP(t *testing.T) {

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/dnssd"
+	"github.com/fzn0x/mixmusic/internal/sysproxy"
 )
 
 // searchTarget is what Search asks for: renderers of any version answer
@@ -57,7 +58,8 @@ func Search(ctx context.Context, opts SearchOptions) ([]Renderer, error) {
 	}
 	client := opts.HTTP
 	if client == nil {
-		client = &http.Client{Timeout: 3 * time.Second}
+		// Casting never takes a proxy (#660).
+		client = &http.Client{Timeout: 3 * time.Second, Transport: sysproxy.Local()}
 	}
 	from := &net.UDPAddr{}
 	if opts.From != "" {

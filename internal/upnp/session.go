@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/cast"
+	"github.com/fzn0x/mixmusic/internal/sysproxy"
 )
 
 // These times are the session's; tests shorten them.
@@ -119,7 +120,8 @@ type Session struct {
 func Open(ctx context.Context, r Renderer, opts SessionOptions) (*Session, error) {
 	client := opts.HTTP
 	if client == nil {
-		client = &http.Client{}
+		// Casting never takes a proxy (#660).
+		client = &http.Client{Transport: sysproxy.Local()}
 	}
 	local, err := localAddrFor(r)
 	if err != nil {

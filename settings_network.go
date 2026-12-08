@@ -1,0 +1,318 @@
+package main
+
+// Settings › Desktop › Network (#660), beside Windows Firewall: Proxy,
+// System, No proxy or Manual; Manual's address and its Type, its sign-in,
+// the bypass list and whether the streams connect directly; Test
+// connection; and the IP version. The rows of the group register from
+// their features' files, at networkRows.
+
+import (
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/sysproxy"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+func init() { addSettings("desktop", 18, (*shell).networkSettings) }
+
+// networkRows are the rows of Settings › Desktop › Network.
+const networkRows = "desktop › Network"
+
+// networkSettings is the group Network, of the rows at networkRows.
+func (s *shell) networkSettings(c *ui.Context) {
+	s.group(c, locales.NetworkTitle(), func() { s.settingsOf(c, networkRows) })
+}
+
+// windowsProxySettings is the page of Windows' settings that sets its
+// proxy.
+const windowsProxySettings = "ms-settings:network-proxy"
+
+// openProxySettings opens the settings of the proxy MixMusic connects
+// through (#660): Windows' proxy page while MixMusic follows Windows'
+// settings, else the group Network of Settings › Desktop.
+func (s *shell) openProxySettings() {
+	if runtime.GOOS == "windows" && sysproxy.Systems() {
+		go s.svc.System.OpenExternal(windowsProxySettings)
+		return
+	}
+	s.find.reveal = locales.NetworkTitle()
+	s.navigate(settingsPath("desktop", ""))
+}
+
+// proxyModes are the choices of Proxy, in the order of its segments.
+var proxyModes = []string{settings.ProxySystem, settings.ProxyNone, settings.ProxyManual}
+
+// proxyTypes name the kinds of proxy of Manual's Type list, as
+// settings.ProxySchemes has their schemes.
+var proxyTypes = []string{"HTTP", "HTTPS", "SOCKS4", "SOCKS4a", "SOCKS5", "SOCKS5h"}
+
+// The keys of the drafts of the proxy's fields.
+const (
+	proxyAddressKey  = "proxy-address"
+	proxyTypeKey     = "proxy-type"
+	proxyUserKey     = "proxy-user"
+	proxyPasswordKey = "proxy-password"
+	proxyBypassKey   = "proxy-bypass"
+)
+
+// The two addresses a bad one's error shows.
+const (
+	proxyExampleHTTP  = "http://proxy.example.com:3128"
+	proxyExampleSOCKS = "socks5://192.168.1.2:1080"
+)
+
+func init() { addSettings(networkRows, 10, (*shell).proxyRows) }
+
+// proxyRows choose the proxy: System, No proxy or Manual, and Manual's
+// rows under it.
+func (s *shell) proxyRows(c *ui.Context) {
+	mode := max(slices.Index(proxyModes, s.set.Proxy), 0)
+	s.row(c, locales.NetworkProxy(), proxyModeAbout(s.set.Proxy), func() {
+		if s.segmented(c, "proxy-mode", locales.NetworkProxy(), &mode,
+			locales.NetworkProxySystem(), locales.NetworkProxyNone(), locales.NetworkProxyManual()) {
+			s.set.Proxy = proxyModes[mode]
+			s.save()
+		}
+	}, "proxy socks http https vpn system environment https_proxy internet")
+	if note := s.webProxyNote(); note != "" {
+		s.hint(c, note)
+	}
+	if s.set.Proxy != settings.ProxyManual {
+		return
+	}
+	s.proxyAddressRow(c)
+	s.row(c, locales.NetworkUser(), locales.NetworkUserDesc(), func() {
+		in, _ := s.settingInput(c, proxyUserKey, s.set.ProxyUser, func(v string) {
+			s.set.ProxyUser = v
+			s.save()
+		})
+		keyboard(in, fieldCode).Placeholder(locales.NetworkOptional()).Width(200).Label(locales.NetworkUser())
+	}, "proxy user name sign in login authentication")
+	s.proxyPasswordRow(c)
+	s.row(c, locales.NetworkBypass(), locales.NetworkBypassDesc(), func() {
+		in, _ := s.settingInput(c, proxyBypassKey, s.set.ProxyBypass, func(v string) {
+			s.set.ProxyBypass = v
+			s.save()
+		})
+		keyboard(in, fieldCode).Placeholder(settings.DefaultProxyBypass).Width(260).Label(locales.NetworkBypass())
+	}, "proxy bypass exceptions direct local network no_proxy")
+	s.row(c, locales.NetworkDirectStreams(), locales.NetworkDirectStreamsDesc(), func() {
+		if s.switchOf(c.Key("proxy-direct-streams"), &s.set.ProxyDirectStreams).Label(locales.NetworkDirectStreams()).Changed() {
+			s.save()
+		}
+	}, "proxy streams direct audio yt-dlp")
+}
+
+// proxyModeAbout tells what the choice of Proxy does.
+func proxyModeAbout(mode string) string {
+	switch mode {
+	case settings.ProxyNone:
+		return locales.NetworkProxyNoneDesc()
+	case settings.ProxyManual:
+		return locales.NetworkProxyManualDesc()
+	}
+	return locales.NetworkProxySystemDesc()
+}
+
+// webProxyNote tells how the web pages, as Google's sign-in, take the
+// proxy: on Windows from the next start, once the choice changed; on
+// macOS and Linux they keep the system's, as MyGo can't set theirs yet.
+func (s *shell) webProxyNote() string {
+	switch {
+	case runtime.GOOS == "windows":
+		if s.a.WebProxyChanged() {
+			return locales.NetworkWebNextStart()
+		}
+	case s.set.Proxy != settings.ProxySystem:
+		return locales.NetworkWebSystem()
+	}
+	return ""
+}
+
+// proxyAddressRow takes Manual's address, which a Type list writes the
+// scheme of. The address is checked as it's typed: a bad one isn't saved,
+// and its error shows two that are.
+func (s *shell) proxyAddressRow(c *ui.Context) {
+	k := &s.lk
+	kind := s.networkDraft(proxyTypeKey)
+	var typed *draft
+	s.row(c, locales.NetworkAddress(), locales.NetworkAddressDesc(), func() {
+		in, d := s.settingInput(c, proxyAddressKey, s.set.ProxyAddress, func(v string) {
+			if v != "" && !strings.Contains(v, "://") && kind.text != "" {
+				v = kind.text + "://" + v
+			}
+			u, err := settings.ParseProxyAddress(v)
+			if err != nil {
+				// Not saved: the field shows the address kept again.
+				s.notes = append(s.notes, notice(locales.NetworkAddressInvalid(proxyExampleHTTP, proxyExampleSOCKS)))
+				return
+			}
+			s.set.ProxyAddress = ""
+			if u != nil {
+				s.set.ProxyAddress = u.String()
+			}
+			s.save()
+		})
+		typed = d
+		keyboard(in, fieldURL).Placeholder(proxyExampleSOCKS).Width(260).Label(locales.NetworkAddress())
+		scheme := proxySchemeOf(d.text, kind.text)
+		chosen := proxyTypes[max(slices.Index(settings.ProxySchemes, scheme), 0)]
+		if s.selectOf(c.Key(proxyTypeKey), &chosen, proxyTypes).Width(120).Label(locales.NetworkType()).Changed() {
+			kind.text = settings.ProxySchemes[max(slices.Index(proxyTypes, chosen), 0)]
+			s.retypeProxy(d, kind.text)
+		}
+	}, "proxy address server host port socks http")
+	if typed == nil {
+		return
+	}
+	text := strings.TrimSpace(typed.text)
+	if text != "" && !strings.Contains(text, "://") && kind.text != "" {
+		text = kind.text + "://" + text
+	}
+	if _, err := settings.ParseProxyAddress(text); err != nil {
+		msg := locales.NetworkAddressInvalid(proxyExampleHTTP, proxyExampleSOCKS)
+		s.found(c, "", msg, func() {
+			ui.Text(c, msg).FontSize(k.smallSize()).TextColor(k.danger).Padding(0, 0, 12).MaxWidth(720)
+		})
+	}
+}
+
+// proxySchemeOf is the scheme of the address typed, or else the one of
+// the Type list, or else http's.
+func proxySchemeOf(address, chosen string) string {
+	if scheme, _, ok := strings.Cut(strings.TrimSpace(address), "://"); ok {
+		return strings.ToLower(scheme)
+	}
+	if chosen != "" {
+		return chosen
+	}
+	return "http"
+}
+
+// retypeProxy writes scheme in place of the address's own, in the draft
+// d, and saves the address when it's one.
+func (s *shell) retypeProxy(d *draft, scheme string) {
+	rest := strings.TrimSpace(d.text)
+	if _, after, ok := strings.Cut(rest, "://"); ok {
+		rest = after
+	}
+	if rest == "" {
+		return
+	}
+	d.text = scheme + "://" + rest
+	if u, err := settings.ParseProxyAddress(d.text); err == nil && u != nil {
+		s.set.ProxyAddress = u.String()
+		s.save()
+	}
+}
+
+// networkDraft is the draft of a field of the proxy, by its key.
+func (s *shell) networkDraft(key string) *draft {
+	d := s.drafts[key]
+	if d == nil {
+		d = &draft{}
+		s.drafts[key] = d
+	}
+	return d
+}
+
+// proxyPasswordRow takes the password of the proxy's sign-in, which the
+// credential store keeps, never settings.json: typed, it's kept as the
+// user presses Enter or leaves the field, and the field empties.
+func (s *shell) proxyPasswordRow(c *ui.Context) {
+	kept := s.a.ProxyPasswordKept()
+	s.row(c, locales.NetworkPassword(), locales.NetworkPasswordDesc(), func() {
+		d := s.networkDraft(proxyPasswordKey)
+		in := keyboard(ui.TextInput(c.Key(proxyPasswordKey), &d.text), fieldCode).Password().Width(200).Label(locales.NetworkPassword())
+		if kept {
+			in.Placeholder(locales.NetworkPasswordKept())
+		} else {
+			in.Placeholder(locales.NetworkOptional())
+		}
+		focused := in.Focused()
+		if (in.Submitted() || d.focused && !focused) && d.text != "" {
+			if err := s.a.SetProxyPassword(d.text); err != nil {
+				s.notes = append(s.notes, noticeOf(err))
+			} else {
+				s.notes = append(s.notes, notice(locales.NetworkPasswordSaved()))
+			}
+			// The password stays no longer than this.
+			d.text = ""
+		}
+		d.focused = focused
+		if kept && s.button(c, "proxy-password-remove", locales.ComputerSettingsRemove(), false).Label(locales.NetworkPasswordRemove()).Clicked() {
+			if err := s.a.ClearProxyPassword(); err != nil {
+				s.notes = append(s.notes, noticeOf(err))
+			}
+		}
+	}, "proxy password sign in login authentication credential")
+}
+
+func init() { addSettings(networkRows, 20, (*shell).proxyTestRow) }
+
+// proxyTestRow is Test connection, which asks YouTube Music the way
+// MixMusic's requests go, and tells what happened.
+func (s *shell) proxyTestRow(c *ui.Context) {
+	ck, tested, running := s.a.ProxyTest()
+	about := locales.NetworkTestDesc(app.ProxyTestSeconds)
+	if tested && !running {
+		about = proxyTestSaid(ck)
+	}
+	s.row(c, locales.NetworkTest(), about, func() {
+		label := locales.NetworkTestButton()
+		if running {
+			label = locales.NetworkTesting()
+		}
+		if s.button(c, "proxy-test", label, false).Label(locales.NetworkTest()).Disabled(running).Clicked() {
+			s.a.TestProxy()
+		}
+	}, "proxy test connection check internet youtube")
+}
+
+// proxyTestSaid tells what Test connection found: connected, and how fast;
+// no answer from the proxy; the sign-in refused; another HTTP status; or
+// time ran out.
+func proxyTestSaid(ck sysproxy.Check) string {
+	ms := int(ck.Took.Milliseconds())
+	switch f := ck.Failure; {
+	case ck.AtProxy && f.SignIn:
+		return sentenceStart(locales.ErrorProxySignIn(f.Proxy)) + "."
+	case ck.AtProxy && f.Status != 0:
+		return sentenceStart(locales.ErrorProxyStatus(f.Proxy, strconv.Itoa(f.Status))) + "."
+	case ck.AtProxy:
+		return sentenceStart(locales.ErrorProxyNoAnswer(f.Proxy)) + "."
+	case ck.TimedOut:
+		return locales.NetworkTestTimedOut()
+	case ck.Err != nil:
+		return locales.NetworkTestFailed(errorText(ck.Err))
+	case ck.Status != 204:
+		return locales.NetworkTestStatus(strconv.Itoa(ck.Status))
+	case ck.Proxy != "":
+		return locales.NetworkTestThrough(ck.Proxy, ms)
+	}
+	return locales.NetworkTestDirect(ms)
+}
+
+func init() { addSettings(networkRows, 30, (*shell).ipVersionRow) }
+
+// ipVersions are the choices of IP version, in the order of its segments.
+var ipVersions = []string{settings.IPAutomatic, settings.IPv4Only, settings.IPv6Only}
+
+// ipVersionRow chooses the version of IP MixMusic connects over.
+func (s *shell) ipVersionRow(c *ui.Context) {
+	v := max(slices.Index(ipVersions, s.set.IPVersion), 0)
+	s.row(c, locales.NetworkIPVersion(), locales.NetworkIPVersionDesc(), func() {
+		if s.segmented(c, "ip-version", locales.NetworkIPVersion(), &v,
+			locales.NetworkIPAutomatic(), locales.NetworkIPv4Only(), locales.NetworkIPv6Only()) {
+			s.set.IPVersion = ipVersions[v]
+			s.save()
+		}
+	}, "ip version ipv4 ipv6 network internet broken")
+}

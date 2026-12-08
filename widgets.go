@@ -692,7 +692,7 @@ func (s *shell) loading(c *ui.Context) {
 }
 
 // problem tells why a page can't show what it should, in coral, with a way
-// to try again.
+// to try again, and the proxy's settings when it failed at the proxy.
 func (s *shell) problem(c *ui.Context, err error, retry func()) {
 	k := &s.lk
 	ui.Column(c).Padding(16).Gap(12).Background(k.danger.Alpha(0.12).Over(k.bg)).Border(1, k.danger.Alpha(0.45)).
@@ -700,6 +700,10 @@ func (s *shell) problem(c *ui.Context, err error, retry func()) {
 		ui.Text(c, errorText(err)).FontSize(k.bodySize()).TextColor(k.text)
 		if retry != nil && s.button(c, "retry", locales.WidgetsTryAgain(), false).Clicked() {
 			retry()
+		}
+		// One that failed at the proxy offers its settings (#660).
+		if proxyError(err) && s.button(c, "proxy-settings", locales.ShellToastProxySettings(), false).Clicked() {
+			s.openProxySettings()
 		}
 	})
 }

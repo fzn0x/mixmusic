@@ -30,6 +30,10 @@ func loopMixing(t *testing.T, e *Engine, a, b string, speed float64, mood Mood) 
 	if err := e.Crossfade(b, 10*time.Second, cue); err != nil {
 		t.Fatal(err)
 	}
+	// The track to fade in holds its loop's start by the time the other
+	// reaches its own, as a device that plays in real time leaves it time
+	// to: the test renders faster.
+	buffered(t, e, 1-e.active, ringFrames/2)
 }
 
 // loopState is what the test reads of a loop mix between quanta.
@@ -88,7 +92,9 @@ func TestEngineLoopMix(t *testing.T) {
 				shift = float64(int(Rate*c.mood.Shift+0.5)) / Rate
 			}
 			ta, tb := 120*c.speed*shift, 150*c.speed*shift
-			dev.play(t, int(float64(frames(4*time.Second))/(c.speed*shift))+quantum)
+			// To the loop's start, as heard, and 10 ms past it: a stretch
+			// holds back some of what it read.
+			dev.play(t, int(float64(frames(4*time.Second))/(c.speed*shift))+Rate/100)
 			e.report()
 			rec.waitFor(t, "mixed "+b)
 			s := readLoops(e)
@@ -366,4 +372,51 @@ func crossings(buf []float32, ch int) float64 {
 		return 0
 	}
 	return float64(n) * Rate / (last - first)
+}
+
+// TestLoopMixEntersOnTheBeat enters on a bar line the quantum reaches, at
+// its frame, or on one passed by a quarter of a beat at most, past as many
+// of the loop's frames: the beat measured of a stretched track wavers, and
+// no rounding of it may cost a bar.
+func TestLoopMixEntersOnTheBeat(t *testing.T) {
+	in := &deck{}
+	r := newRing(0, 2)
+	r.write.Store(Rate)
+	in.ring.Store(r)
+	perFrame := 120.0 / (60 * Rate)
+	for _, c := range []struct {
+		beat        float64
+		enter       int
+		skip        int64
+		entry       float64
+		waits       bool
+		description string
+	}{
+		{-50 * perFrame, 50, 0, 0, false, "the line 50 frames ahead"},
+		{0, 0, 0, 0, false, "on the line"},
+		{0.1, 0, 2400, 0, false, "a tenth of a beat past it"},
+		{0.25, 0, 6000, 0, false, "a quarter past it"},
+		{0.3, 0, 0, 0, true, "further past it"},
+		{4 - 200*perFrame, 0, 0, 0, true, "the next line a quantum off"},
+		{8.2, 0, 4800, 8, false, "past the third line"},
+	} {
+		m := loopMix{enter: -1, tempo: 120, beat: c.beat, inBeat: 24000}
+		m.enterAt(in)
+		if c.waits {
+			if m.enter >= 0 || m.waited != quantum {
+				t.Errorf("%s: enters at %d, waited %d", c.description, m.enter, m.waited)
+			}
+			continue
+		}
+		if m.enter != c.enter || m.skip != c.skip || m.entry != c.entry {
+			t.Errorf("%s: enters at %d past %d frames on beat %v, want %d past %d on %v",
+				c.description, m.enter, m.skip, m.entry, c.enter, c.skip, c.entry)
+		}
+	}
+	// Late, the frames to pass over must be there.
+	r.write.Store(4000)
+	m := loopMix{enter: -1, tempo: 120, beat: 0.2, inBeat: 24000}
+	if m.enterAt(in); m.enter >= 0 {
+		t.Errorf("entered past %d frames of %d", m.skip, r.readable())
+	}
 }

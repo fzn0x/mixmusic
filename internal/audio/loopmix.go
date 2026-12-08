@@ -60,12 +60,18 @@ const (
 	drainFrom = 20.0
 	drainTo   = 1500.0
 	// loopSearch is how far the stretch of each track of a loop mix looks
-	// for each window, 3.5 ms either way, so that their beats keep within
+	// for each window, 3 ms either way, so that their beats keep within
 	// 10 ms of each other's.
-	loopSearch = 168
+	loopSearch = 144
 	// loopReady is the audio, in frames, the track fading in has ready
 	// before it enters: half a second.
 	loopReady = Rate / 2
+	// lateBeats is how far past a bar line, in beats of the blend, the
+	// track fading in still enters on it, its loop's frames before the
+	// beat it enters on passed over: the beat measured of a stretched
+	// track wavers by its stretch's search, and its audio may come a
+	// moment after the line.
+	lateBeats = 0.25
 	// loopWait is how long the track fading out loops at most, heard, for
 	// the audio of the one fading in, before a plain fade takes over.
 	loopWait = 30 * time.Second
@@ -86,11 +92,13 @@ type loopMix struct {
 	outBeat, inBeat   float64
 	// entered is set once the track fading in entered, on the blend's beat
 	// entry, from the start of the loop of the one fading out; enter is
-	// the frame of the quantum it enters at, -1 for none, and waited the
+	// the frame of the quantum it enters at, -1 for none, skip the frames
+	// of its loop it passes over to enter on the beat, and waited the
 	// frames heard it waited.
 	entered bool
 	entry   float64
 	enter   int
+	skip    int64
 	waited  int64
 	// beat is the blend's beat as the quantum starts, and tempo its
 	// tempo, in beats a minute heard.
@@ -133,7 +141,10 @@ func (e *Engine) loopsOf(cue Cue, at bool) (*Blend, *deckLoop) {
 }
 
 // loopOut has the active deck loop, from at on, as blend's Loops ask, if
-// it has some: until the blend lets it go. Its caller holds mu.
+// it has some: until the blend lets it go. Its stretch looks for its
+// windows within loopSearch from now on, so that the beat the blend
+// counts from it at its start wavers no more than through it. Its caller
+// holds mu.
 func (e *Engine) loopOut(blend *Blend, at time.Duration) {
 	d := e.decks[e.active]
 	if blend == nil || blend.Loops == nil || d == nil {
@@ -141,10 +152,13 @@ func (e *Engine) loopOut(blend *Blend, at time.Duration) {
 	}
 	o := blend.Loops.Out
 	d.loopAt(newDeckLoop(frames(at), frames(time.Duration(4*o.Bars)*o.Beat), 0))
+	d.stretch.narrow = loopSearch
 }
 
 // letLoopsGo has the decks' loops go: each plays on past the pass under
-// way. Its caller holds mu.
+// way, and the deck that looped until let go searches its stretch's
+// windows as wide as ever, unless a glide narrows it still. Its caller
+// holds mu.
 func (e *Engine) letLoopsGo() {
 	for _, d := range e.decks {
 		if d == nil {
@@ -152,6 +166,9 @@ func (e *Engine) letLoopsGo() {
 		}
 		if l := d.loop.Load(); l != nil {
 			l.free.Store(true)
+			if l.passes == 0 && d.glide.left == 0 {
+				d.stretch.narrow = 0
+			}
 		}
 	}
 }
@@ -296,29 +313,43 @@ func (e *Engine) loopTempo() {
 }
 
 // enterAt finds the frame of the quantum to come the track fading in
-// enters at, in, once its audio is there: the bar line of the blend it
-// reaches, or one it passed by half a quantum at most. Until then, the
-// quantum counts as waited. On the audio thread.
+// enters at, in, once its audio is there: at the bar line of the blend
+// the quantum reaches, or at its first frame on one it passed by
+// lateBeats at most, from as far into its loop. Each choice near the
+// limits enters on the beat, so that no rounding of the beat decides
+// anything. Until then, the quantum counts as waited. On the audio
+// thread.
 func (m *loopMix) enterAt(in *deck) {
 	r := in.ring.Load()
 	if r.done.Load() || r.readable() >= loopReady {
-		perFrame := m.tempo / (60 * Rate)
-		line := 4 * math.Ceil((m.beat-quantum/2*perFrame)/4)
-		if at := (line - m.beat) / perFrame; line >= 0 && at < quantum {
-			m.enter, m.entry = min(max(int(math.Round(at)), 0), quantum-1), line
+		line := 4 * math.Ceil((m.beat-lateBeats)/4)
+		// The frames to the line, from the quantum's start, as whole
+		// frames: under 0 for a line passed.
+		at := math.Floor((line - m.beat) * 60 * Rate / m.tempo)
+		switch {
+		case line < 0 || at >= quantum:
+		case at >= 0:
+			m.enter, m.skip, m.entry = int(at), 0, line
 			return
+		default:
+			skip := int64(math.Round((m.beat - line) * m.inBeat))
+			if r.done.Load() || r.readable() >= skip+stretchHeld {
+				m.enter, m.skip, m.entry = 0, skip, line
+				return
+			}
 		}
 	}
 	m.waited += quantum
 }
 
 // enterLoops has in, the active deck, enter at the frame of the quantum
-// the loop mix found, reading its frames from there into read. On the
-// audio thread.
+// the loop mix found, past the frames of its loop it found to pass over,
+// reading its frames from there into read. On the audio thread.
 func (e *Engine) enterLoops(in *deck, read *deckRead) {
 	m := &e.blend.loops
 	at := m.enter
 	r := in.ring.Load()
+	r.skip(m.skip)
 	*read = deckRead{r: r, from: at, n: at + in.read(r, e.deckBuf[e.active][r.channels*at:r.channels*quantum])}
 	m.entered, m.waited = true, 0
 	e.blend.started = true

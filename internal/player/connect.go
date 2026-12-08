@@ -14,6 +14,7 @@ package player
 import (
 	"context"
 	"log"
+	"sync"
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -155,6 +156,20 @@ type connectEngine struct {
 	// to pause or hush: it may still sound what the player sent it, though
 	// the player no longer follows it.
 	sounds bool
+	// volume sends the device the volumes asked, in turn (setVolume).
+	volume volumeSends
+}
+
+// volumeSends sends a device the volume asked last, one call at a time:
+// each command else goes on its own, and two asked together, as the sleep
+// timer's silent end right after a fade's step, could reach the device
+// the other way round, which then stayed a little loud. A volume asked
+// while one is under way waits for it, and only the last of those goes.
+type volumeSends struct {
+	mu      sync.Mutex
+	want    float64
+	pending bool
+	busy    bool
 }
 
 func (c *connectEngine) active() bool { return c.track != nil }
@@ -320,9 +335,33 @@ func (c *connectEngine) seek(t time.Duration) {
 }
 
 func (c *connectEngine) setVolume(v float64) {
-	if c.track != nil {
-		c.send(func(ctx context.Context) error { return c.device.SetVolume(ctx, v) })
+	if c.track == nil {
+		return
 	}
+	s := &c.volume
+	s.mu.Lock()
+	s.want, s.pending = v, true
+	if s.busy {
+		s.mu.Unlock()
+		return
+	}
+	s.busy = true
+	s.mu.Unlock()
+	device, ctx := c.device, c.p.ctx
+	go func() {
+		for {
+			s.mu.Lock()
+			if !s.pending {
+				s.busy = false
+				s.mu.Unlock()
+				return
+			}
+			v := s.want
+			s.pending = false
+			s.mu.Unlock()
+			_ = device.SetVolume(ctx, v)
+		}
+	}()
 }
 
 // stop stops following the device, pausing it when asked. A move the

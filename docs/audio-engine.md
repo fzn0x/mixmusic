@@ -545,11 +545,13 @@ seconds at 0.
   the song ending's loop as it plays, and sets each deck's speed for its
   beats to go at the blend's tempo. The next song enters on a bar line of
   the other's loop, at its frame within the quantum, once half a second
-  of its audio is there: until then the song ending loops on, for 30
+  of its audio is there, or up to a quarter of a beat after it, from as
+  far into its own loop: until then the song ending loops on, for 30
   seconds at most, then falls back to a plain fade. Once in, the next
   song is held to the other's beats, making up for how far it is off over
-  half a second, up to 2% faster or slower, and both decks' stretches
-  look for their windows within 3.5 ms of where the speed puts them: the
+  half a second, up to 2% faster or slower, and both decks' stretches,
+  the song ending's from when the blend is scheduled, look for their
+  windows within 3 ms of where the speed puts them: the
   beats keep within 10 ms of each other at any song speed, in any sound
   mood. The time heard counts the loop's passes as the loop's own time,
   so the clock and synced lyrics go back with each pass.

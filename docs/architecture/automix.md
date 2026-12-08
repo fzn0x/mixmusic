@@ -111,8 +111,11 @@ a frame and shapes it a quantum at a time.
   decoder keeps the loop's frames and the 10 ms past them as it decodes
   them, and writes the passes into the ring, each after the first
   crossfading from the frames past the loop into its start, then the
-  frames it held past the loop; it fails a loop asked once it decoded past
-  its start. The deck's frames count on through the passes
+  frames it held past the loop, a few frames at a time, so that it takes
+  a loop asked while it waits for room. A loop asked once the ring was
+  given frames past its start fails at once, and one the decoder decodes
+  past before it takes it, or never takes, fails then. The deck's frames
+  count on through the passes, once the decoder took the loop
   (`deck.playsAt`), and `heard` maps them back to the track's. Crossfade
   asks the deck fading in for a loop of a number of passes, and the deck
   that plays for one until let go, from the Cue's At. At the frame, a
@@ -120,9 +123,13 @@ a frame and shapes it a quantum at a time.
   the deck fading out as it plays, sets both decks' speeds for the tempo
   the blend has at that beat, and has the deck fading in enter on a bar
   line, at its frame of the quantum, once half a second of its audio is
-  there, or fall back to a plain fade after 30 s; once in, it is held to
-  the other's beats over half a second, by 2% at most, both stretches'
-  search narrowed to 3.5 ms. `stepLoops` shapes the gains, a low shelf of
+  there, or on one passed by a quarter of a beat at most, past as many of
+  its loop's frames (`ring.skip`), so that neither the wavering of a
+  stretched track's beat nor the rounding of it costs a bar; or fall back
+  to a plain fade after 30 s. Once in, it is held to the other's beats
+  over half a second, by 2% at most, both stretches' search narrowed to
+  3 ms, the deck fading out's from when the blend is scheduled.
+  `stepLoops` shapes the gains, a low shelf of
   -18 dB at 200 Hz on the deck fading in, and the high-pass the deck
   fading out drains through. A pause holds it; a seek, a load or another
   crossfade lets the loops go.

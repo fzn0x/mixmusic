@@ -1,8 +1,11 @@
 package main
 
 import (
+	"fmt"
 	"testing"
 	"unicode/utf8"
+
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -79,6 +82,59 @@ func TestPhoneSettingsNothingSqueezed(t *testing.T) {
 			r, ok := tt.Find(text)
 			if ok && r.Y < tall-600 && (r.W == 0 || r.W < 60 && r.H > 60) {
 				t.Errorf("%s: %q is squeezed into %v", tab, text, r)
+			}
+		}
+	}
+}
+
+// TestColourAndTypeAtPhoneWidths lays Colour and type out in windows 360
+// and 392 wide, as phones are, in a layout of cards and in one without,
+// while the colours come from a file of the user's own (#1104): the colour
+// file's words take the row's width, its path and Choose stay inside the
+// row, side by side, and the typeface's Titles menu goes under its Text
+// menu (#602), rather than past the screen's edge. settingRow lays a row
+// out by the window's width alone: a computer's window this narrow takes
+// a phone's rows.
+func TestColourAndTypeAtPhoneWidths(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = false
+	for _, layout := range []settings.Layout{settings.LayoutTiles, settings.LayoutBlend} {
+		for _, w := range []int{360, 392} {
+			s := newTestShell(t)
+			st := s.svc.Preferences.Get()
+			st.Layout, st.ColorSource = layout, settings.ColorsFile
+			if _, err := s.svc.Preferences.Set(st); err != nil {
+				t.Fatal(err)
+			}
+			s.refresh()
+			// Tall, so that every row of the section lays out.
+			tt := testerOf(t, s, w, 9000)
+			show(s, tt, settingsPath("appearance", ""))
+			at := fmt.Sprintf("%s, %d wide", layout, w)
+			// The description of Colours from a file takes the row's width.
+			desc, ok := tt.Find(locales.ColorFileSourceDescription())
+			if !ok {
+				t.Fatalf("%s: no row of Colours from a file: %q", at, tt.Texts())
+			}
+			end := desc.X + desc.W
+			if note, ok := tt.Find(locales.ColorFileNoPath()); !ok || note.W < desc.W-1 {
+				t.Errorf("%s: the colour file's note is %v, in a row %v wide", at, note, desc.W)
+			}
+			choose, ok := tt.Find(locales.ColorFileChooseTitle())
+			if !ok || choose.X+choose.W > end+0.5 {
+				t.Errorf("%s: Choose is at %v, past the row's end at %v", at, choose, end)
+			}
+			path, ok := tt.AccessByRole(ui.RoleTextField, locales.ColorFileTitle())
+			if p := path.Bounds; !ok || p.W < 120 || p.X+p.W > choose.X || p.Y+p.H < choose.Y {
+				t.Errorf("%s: the colour file's path is at %v, Choose at %v", at, p, choose)
+			}
+			text, ok := tt.AccessByRole(ui.RolePopUpButton, locales.AppearanceTypefaceText())
+			titles, ok2 := tt.AccessByRole(ui.RolePopUpButton, locales.AppearanceTypefaceTitles())
+			if !ok || !ok2 {
+				t.Fatalf("%s: no menus of the typeface", at)
+			}
+			if r := titles.Bounds; r.X+r.W > end+0.5 || r.Y < text.Bounds.Y+text.Bounds.H {
+				t.Errorf("%s: the titles' face is at %v, the text's at %v, in a row ending at %v", at, r, text.Bounds, end)
 			}
 		}
 	}

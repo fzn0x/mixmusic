@@ -7164,6 +7164,28 @@ func (msgs Messages) CastRendererModel() string {
 	return Catalog.Format(msgs.locale, "castRendererModel", nil)
 }
 
+// CastSpeedRefused says "{device} turned down {speed}, and plays on at the speed it had"
+// in the language the app shows.
+//
+// A notice by the player while it plays on a cast device (Google Cast, DLNA
+// or FCast) that refused the speed MixMusic asked it to play at, as some
+// devices refuse speeds under 0.5×. {device} is the device's name, {speed}
+// the speed, as 0.2×.
+func CastSpeedRefused(device string, speed string) string {
+	return In(i18n.Locale()).CastSpeedRefused(device, speed)
+}
+
+// CastSpeedRefused says "{device} turned down {speed}, and plays on at the speed it had"
+// in the language of msgs.
+//
+// A notice by the player while it plays on a cast device (Google Cast, DLNA
+// or FCast) that refused the speed MixMusic asked it to play at, as some
+// devices refuse speeds under 0.5×. {device} is the device's name, {speed}
+// the speed, as 0.2×.
+func (msgs Messages) CastSpeedRefused(device string, speed string) string {
+	return Catalog.Format(msgs.locale, "castSpeedRefused", map[string]any{"device": device, "speed": speed})
+}
+
 // CastStoppedElsewhere says "Casting to {device} stopped: it stopped playing from MixMusic"
 // in the language the app shows.
 //
@@ -7546,6 +7568,24 @@ func (msgs Messages) CmdIdentify() string {
 	return Catalog.Format(msgs.locale, "cmdIdentify", nil)
 }
 
+// CmdNormalPitch says "Normal pitch"
+// in the language the app shows.
+//
+// A command of the command palette, in the Playback group: songs play at
+// their own pitch again, as the pitch of songs (Settings › Playback ›
+// Speed › Pitch) goes back to 0 semitones. It has no keys of its own.
+func CmdNormalPitch() string { return In(i18n.Locale()).CmdNormalPitch() }
+
+// CmdNormalPitch says "Normal pitch"
+// in the language of msgs.
+//
+// A command of the command palette, in the Playback group: songs play at
+// their own pitch again, as the pitch of songs (Settings › Playback ›
+// Speed › Pitch) goes back to 0 semitones. It has no keys of its own.
+func (msgs Messages) CmdNormalPitch() string {
+	return Catalog.Format(msgs.locale, "cmdNormalPitch", nil)
+}
+
 // CmdOpenLink says "Open link"
 // in the language the app shows.
 //
@@ -7572,6 +7612,118 @@ func CmdPalettePlaceholder() string { return In(i18n.Locale()).CmdPalettePlaceho
 // in the language of msgs.
 func (msgs Messages) CmdPalettePlaceholder() string {
 	return Catalog.Format(msgs.locale, "cmdPalettePlaceholder", nil)
+}
+
+// CmdPitchAt says "Songs play at {pitch}"
+// in the language the app shows.
+//
+// A notice after the command palette's Pitch up, Pitch down or Normal
+// pitch: the pitch songs play at now. {pitch} is pitchSemitones or
+// pitchSemitonesFraction, as "+2 semitones" or "-0.5 semitones".
+func CmdPitchAt(pitch string) string { return In(i18n.Locale()).CmdPitchAt(pitch) }
+
+// CmdPitchAt says "Songs play at {pitch}"
+// in the language of msgs.
+//
+// A notice after the command palette's Pitch up, Pitch down or Normal
+// pitch: the pitch songs play at now. {pitch} is pitchSemitones or
+// pitchSemitonesFraction, as "+2 semitones" or "-0.5 semitones".
+func (msgs Messages) CmdPitchAt(pitch string) string {
+	return Catalog.Format(msgs.locale, "cmdPitchAt", map[string]any{"pitch": pitch})
+}
+
+// CmdPitchAtWhy says "Songs play at {pitch} - {why}"
+// in the language the app shows.
+//
+// cmdPitchAt while the pitch can't play what plays now: {why} is a
+// lowercase fragment telling why, as moodLockedEpisode ("podcasts play as
+// they are") or pitchLockedMood.
+func CmdPitchAtWhy(pitch string, why string) string {
+	return In(i18n.Locale()).CmdPitchAtWhy(pitch, why)
+}
+
+// CmdPitchAtWhy says "Songs play at {pitch} - {why}"
+// in the language of msgs.
+//
+// cmdPitchAt while the pitch can't play what plays now: {why} is a
+// lowercase fragment telling why, as moodLockedEpisode ("podcasts play as
+// they are") or pitchLockedMood.
+func (msgs Messages) CmdPitchAtWhy(pitch string, why string) string {
+	return Catalog.Format(msgs.locale, "cmdPitchAtWhy", map[string]any{"pitch": pitch, "why": why})
+}
+
+// CmdPitchDown says "Pitch down"
+// in the language the app shows.
+//
+// A command of the command palette, in the Playback group, and the tip of
+// the minus button beside the pitch slider in Settings › Playback ›
+// Speed and in the speed button's menu: songs play a semitone lower. It has
+// no keys of its own.
+func CmdPitchDown() string { return In(i18n.Locale()).CmdPitchDown() }
+
+// CmdPitchDown says "Pitch down"
+// in the language of msgs.
+//
+// A command of the command palette, in the Playback group, and the tip of
+// the minus button beside the pitch slider in Settings › Playback ›
+// Speed and in the speed button's menu: songs play a semitone lower. It has
+// no keys of its own.
+func (msgs Messages) CmdPitchDown() string {
+	return Catalog.Format(msgs.locale, "cmdPitchDown", nil)
+}
+
+// CmdPitchOwn says "Songs play at their own pitch"
+// in the language the app shows.
+//
+// A notice after the command palette's Normal pitch, or Pitch up or Pitch
+// down that came back to 0 semitones.
+func CmdPitchOwn() string { return In(i18n.Locale()).CmdPitchOwn() }
+
+// CmdPitchOwn says "Songs play at their own pitch"
+// in the language of msgs.
+//
+// A notice after the command palette's Normal pitch, or Pitch up or Pitch
+// down that came back to 0 semitones.
+func (msgs Messages) CmdPitchOwn() string {
+	return Catalog.Format(msgs.locale, "cmdPitchOwn", nil)
+}
+
+// CmdPitchOwnWhy says "Songs play at their own pitch - {why}"
+// in the language the app shows.
+//
+// cmdPitchOwn while the pitch can't play what plays now: {why} is a
+// lowercase fragment telling why, as moodLockedEpisode ("podcasts play as
+// they are") or pitchLockedMood.
+func CmdPitchOwnWhy(why string) string { return In(i18n.Locale()).CmdPitchOwnWhy(why) }
+
+// CmdPitchOwnWhy says "Songs play at their own pitch - {why}"
+// in the language of msgs.
+//
+// cmdPitchOwn while the pitch can't play what plays now: {why} is a
+// lowercase fragment telling why, as moodLockedEpisode ("podcasts play as
+// they are") or pitchLockedMood.
+func (msgs Messages) CmdPitchOwnWhy(why string) string {
+	return Catalog.Format(msgs.locale, "cmdPitchOwnWhy", map[string]any{"why": why})
+}
+
+// CmdPitchUp says "Pitch up"
+// in the language the app shows.
+//
+// A command of the command palette, in the Playback group, and the tip of
+// the plus button beside the pitch slider in Settings › Playback ›
+// Speed and in the speed button's menu: songs play a semitone higher. It
+// has no keys of its own.
+func CmdPitchUp() string { return In(i18n.Locale()).CmdPitchUp() }
+
+// CmdPitchUp says "Pitch up"
+// in the language of msgs.
+//
+// A command of the command palette, in the Playback group, and the tip of
+// the plus button beside the pitch slider in Settings › Playback ›
+// Speed and in the speed button's menu: songs play a semitone higher. It
+// has no keys of its own.
+func (msgs Messages) CmdPitchUp() string {
+	return Catalog.Format(msgs.locale, "cmdPitchUp", nil)
 }
 
 // CmdPlayFirst says "Play something first"
@@ -21488,6 +21640,42 @@ func (msgs Messages) KeepOnTopTitle() string {
 	return Catalog.Format(msgs.locale, "keepOnTopTitle", nil)
 }
 
+// KeepPitchDesc says "Songs keep their own pitch at any speed. Off, a song's speed moves its pitch too, as a record's does, and Pitch adds …"
+// in the language the app shows.
+//
+// Under Keep the pitch (keepPitchTitle), in Settings › Playback ›
+// Speed. Pitch is the row above it (pitchTitle). A record played faster
+// sounds higher, slower lower.
+func KeepPitchDesc() string { return In(i18n.Locale()).KeepPitchDesc() }
+
+// KeepPitchDesc says "Songs keep their own pitch at any speed. Off, a song's speed moves its pitch too, as a record's does, and Pitch adds …"
+// in the language of msgs.
+//
+// Under Keep the pitch (keepPitchTitle), in Settings › Playback ›
+// Speed. Pitch is the row above it (pitchTitle). A record played faster
+// sounds higher, slower lower.
+func (msgs Messages) KeepPitchDesc() string {
+	return Catalog.Format(msgs.locale, "keepPitchDesc", nil)
+}
+
+// KeepPitchTitle says "Keep the pitch"
+// in the language the app shows.
+//
+// Title and switch of a row of Settings › Playback › Speed, under
+// Pitch: on, songs played faster or slower keep their own pitch; off, their
+// speed moves their pitch too, as a record's speed does. On at first.
+func KeepPitchTitle() string { return In(i18n.Locale()).KeepPitchTitle() }
+
+// KeepPitchTitle says "Keep the pitch"
+// in the language of msgs.
+//
+// Title and switch of a row of Settings › Playback › Speed, under
+// Pitch: on, songs played faster or slower keep their own pitch; off, their
+// speed moves their pitch too, as a record's speed does. On at first.
+func (msgs Messages) KeepPitchTitle() string {
+	return Catalog.Format(msgs.locale, "keepPitchTitle", nil)
+}
+
 // LanguageDescription says "The language MixMusic shows its words in. System takes the first of the computer's languages MixMusic has, else English."
 // in the language the app shows.
 func LanguageDescription() string { return In(i18n.Locale()).LanguageDescription() }
@@ -33752,6 +33940,222 @@ func (msgs Messages) PhoneTabMore() string {
 	return Catalog.Format(msgs.locale, "phoneTabMore", nil)
 }
 
+// PitchAt says "{pitch}, {ratio}."
+// in the language the app shows.
+//
+// Under Pitch (pitchTitle), in Settings › Playback › Speed, while songs
+// play at another pitch than their own: {pitch} is pitchSemitones or
+// pitchSemitonesFraction, as "+2 semitones", and {ratio} how many times
+// higher the sound is, as 1.122×.
+func PitchAt(pitch string, ratio string) string { return In(i18n.Locale()).PitchAt(pitch, ratio) }
+
+// PitchAt says "{pitch}, {ratio}."
+// in the language of msgs.
+//
+// Under Pitch (pitchTitle), in Settings › Playback › Speed, while songs
+// play at another pitch than their own: {pitch} is pitchSemitones or
+// pitchSemitonesFraction, as "+2 semitones", and {ratio} how many times
+// higher the sound is, as 1.122×.
+func (msgs Messages) PitchAt(pitch string, ratio string) string {
+	return Catalog.Format(msgs.locale, "pitchAt", map[string]any{"pitch": pitch, "ratio": ratio})
+}
+
+// PitchByMood says "While {mood} plays, it sets the pitch."
+// in the language the app shows.
+//
+// Under Pitch (pitchTitle) and Keep the pitch (keepPitchTitle), in Settings
+// › Playback › Speed, in place of their own text while a sound mood is
+// chosen: both rows are dimmed until the mood is off. {mood} is the mood's
+// name, as Slowed + reverb (moodSlowed) or Nightcore.
+func PitchByMood(mood string) string { return In(i18n.Locale()).PitchByMood(mood) }
+
+// PitchByMood says "While {mood} plays, it sets the pitch."
+// in the language of msgs.
+//
+// Under Pitch (pitchTitle) and Keep the pitch (keepPitchTitle), in Settings
+// › Playback › Speed, in place of their own text while a sound mood is
+// chosen: both rows are dimmed until the mood is off. {mood} is the mood's
+// name, as Slowed + reverb (moodSlowed) or Nightcore.
+func (msgs Messages) PitchByMood(mood string) string {
+	return Catalog.Format(msgs.locale, "pitchByMood", map[string]any{"mood": mood})
+}
+
+// PitchHint says "Pitch changes songs alone: podcasts keep their own pitch, as do the tracks Spotify's players and cast devices play. A…"
+// in the language the app shows.
+//
+// A hint at the end of Settings › Playback › Speed, under speedHint:
+// what the pitch of songs (pitchTitle) changes, and what it doesn't.
+func PitchHint() string { return In(i18n.Locale()).PitchHint() }
+
+// PitchHint says "Pitch changes songs alone: podcasts keep their own pitch, as do the tracks Spotify's players and cast devices play. A…"
+// in the language of msgs.
+//
+// A hint at the end of Settings › Playback › Speed, under speedHint:
+// what the pitch of songs (pitchTitle) changes, and what it doesn't.
+func (msgs Messages) PitchHint() string {
+	return Catalog.Format(msgs.locale, "pitchHint", nil)
+}
+
+// PitchLockedMood says "{mood} sets the pitch"
+// in the language the app shows.
+//
+// A lowercase fragment, the {why} of pitchMenuLabel and of cmdPitchAtWhy:
+// why the pitch set doesn't play while a sound mood plays. {mood} is the
+// mood's name, as Slowed + reverb (moodSlowed).
+func PitchLockedMood(mood string) string { return In(i18n.Locale()).PitchLockedMood(mood) }
+
+// PitchLockedMood says "{mood} sets the pitch"
+// in the language of msgs.
+//
+// A lowercase fragment, the {why} of pitchMenuLabel and of cmdPitchAtWhy:
+// why the pitch set doesn't play while a sound mood plays. {mood} is the
+// mood's name, as Slowed + reverb (moodSlowed).
+func (msgs Messages) PitchLockedMood(mood string) string {
+	return Catalog.Format(msgs.locale, "pitchLockedMood", map[string]any{"mood": mood})
+}
+
+// PitchMenuLabel says "Pitch: {why}"
+// in the language the app shows.
+//
+// The tip of the dimmed pitch slider of the speed button's menu by the
+// player, and a dimmed item of the mini player's right-click menu, while
+// the pitch set can't play what plays now. {why} is a lowercase fragment,
+// as moodLockedEpisode ("podcasts play as they are") or pitchLockedMood.
+func PitchMenuLabel(why string) string { return In(i18n.Locale()).PitchMenuLabel(why) }
+
+// PitchMenuLabel says "Pitch: {why}"
+// in the language of msgs.
+//
+// The tip of the dimmed pitch slider of the speed button's menu by the
+// player, and a dimmed item of the mini player's right-click menu, while
+// the pitch set can't play what plays now. {why} is a lowercase fragment,
+// as moodLockedEpisode ("podcasts play as they are") or pitchLockedMood.
+func (msgs Messages) PitchMenuLabel(why string) string {
+	return Catalog.Format(msgs.locale, "pitchMenuLabel", map[string]any{"why": why})
+}
+
+// PitchNormal says "normal"
+// in the language the app shows.
+//
+// A link left of the pitch slider in Settings › Playback › Speed, while
+// songs play at another pitch: a click puts it back to their own, 0
+// semitones. Lowercase, as speedNormal beside the speed's slider: agree
+// with the word for pitch where your language needs it.
+func PitchNormal() string { return In(i18n.Locale()).PitchNormal() }
+
+// PitchNormal says "normal"
+// in the language of msgs.
+//
+// A link left of the pitch slider in Settings › Playback › Speed, while
+// songs play at another pitch: a click puts it back to their own, 0
+// semitones. Lowercase, as speedNormal beside the speed's slider: agree
+// with the word for pitch where your language needs it.
+func (msgs Messages) PitchNormal() string {
+	return Catalog.Format(msgs.locale, "pitchNormal", nil)
+}
+
+// PitchOfSongs says "Pitch of songs"
+// in the language the app shows.
+//
+// The label of the pitch slider, in Settings › Playback › Speed and in
+// the speed button's menu by the player, the caption of the pitch's part of
+// that menu, under the speed, and the mini player's right-click submenu of
+// pitches. Beside Speed of songs (speedOfSongs).
+func PitchOfSongs() string { return In(i18n.Locale()).PitchOfSongs() }
+
+// PitchOfSongs says "Pitch of songs"
+// in the language of msgs.
+//
+// The label of the pitch slider, in Settings › Playback › Speed and in
+// the speed button's menu by the player, the caption of the pitch's part of
+// that menu, under the speed, and the mini player's right-click submenu of
+// pitches. Beside Speed of songs (speedOfSongs).
+func (msgs Messages) PitchOfSongs() string {
+	return Catalog.Format(msgs.locale, "pitchOfSongs", nil)
+}
+
+// PitchOwn says "Their own pitch."
+// in the language the app shows.
+//
+// Under Pitch (pitchTitle), in Settings › Playback › Speed, while songs
+// play at their own pitch, 0 semitones. Beside Their own speed. (speedOwn)
+// under the speed of songs.
+func PitchOwn() string { return In(i18n.Locale()).PitchOwn() }
+
+// PitchOwn says "Their own pitch."
+// in the language of msgs.
+//
+// Under Pitch (pitchTitle), in Settings › Playback › Speed, while songs
+// play at their own pitch, 0 semitones. Beside Their own speed. (speedOwn)
+// under the speed of songs.
+func (msgs Messages) PitchOwn() string {
+	return Catalog.Format(msgs.locale, "pitchOwn", nil)
+}
+
+// PitchSemitones says "{count, plural, one {{semitones} semitone} other {{semitones} semitones}}"
+// in the language the app shows.
+//
+// A whole number of semitones a song plays higher, or lower: in the player
+// bar after the speed, in the mini player's submenu of pitches, in pitchAt
+// and in cmdPitchAt. {semitones} is the number as written, with its sign,
+// as +2 or -7, and {count} the number without its sign, as 2 or 7, which
+// picks the plural. pitchSemitonesFraction writes the numbers with a
+// fraction, as +2.35.
+func PitchSemitones(count int, semitones string) string {
+	return In(i18n.Locale()).PitchSemitones(count, semitones)
+}
+
+// PitchSemitones says "{count, plural, one {{semitones} semitone} other {{semitones} semitones}}"
+// in the language of msgs.
+//
+// A whole number of semitones a song plays higher, or lower: in the player
+// bar after the speed, in the mini player's submenu of pitches, in pitchAt
+// and in cmdPitchAt. {semitones} is the number as written, with its sign,
+// as +2 or -7, and {count} the number without its sign, as 2 or 7, which
+// picks the plural. pitchSemitonesFraction writes the numbers with a
+// fraction, as +2.35.
+func (msgs Messages) PitchSemitones(count int, semitones string) string {
+	return Catalog.Format(msgs.locale, "pitchSemitones", map[string]any{"count": count, "semitones": semitones})
+}
+
+// PitchSemitonesFraction says "{semitones} semitones"
+// in the language the app shows.
+//
+// pitchSemitones of a number of semitones with a fraction, as +2.35 or
+// -0.5: write the form your language uses with fractions. {semitones} is
+// the number as written, with its sign.
+func PitchSemitonesFraction(semitones string) string {
+	return In(i18n.Locale()).PitchSemitonesFraction(semitones)
+}
+
+// PitchSemitonesFraction says "{semitones} semitones"
+// in the language of msgs.
+//
+// pitchSemitones of a number of semitones with a fraction, as +2.35 or
+// -0.5: write the form your language uses with fractions. {semitones} is
+// the number as written, with its sign.
+func (msgs Messages) PitchSemitonesFraction(semitones string) string {
+	return Catalog.Format(msgs.locale, "pitchSemitonesFraction", map[string]any{"semitones": semitones})
+}
+
+// PitchTitle says "Pitch"
+// in the language the app shows.
+//
+// Title of a row of Settings › Playback › Speed, under Songs: how much
+// higher or lower songs play, from 24 semitones down to 12 up, at any
+// speed. The musical pitch of a sound, not a slope.
+func PitchTitle() string { return In(i18n.Locale()).PitchTitle() }
+
+// PitchTitle says "Pitch"
+// in the language of msgs.
+//
+// Title of a row of Settings › Playback › Speed, under Songs: how much
+// higher or lower songs play, from 24 semitones down to 12 up, at any
+// speed. The musical pitch of a sound, not a slope.
+func (msgs Messages) PitchTitle() string {
+	return Catalog.Format(msgs.locale, "pitchTitle", nil)
+}
+
 // PlaybackActiveDevice says "The active device"
 // in the language the app shows.
 func PlaybackActiveDevice() string { return In(i18n.Locale()).PlaybackActiveDevice() }
@@ -34880,6 +35284,24 @@ func PlayerSpeed(line string, speed string) string { return In(i18n.Locale()).Pl
 // in the language of msgs.
 func (msgs Messages) PlayerSpeed(line string, speed string) string {
 	return Catalog.Format(msgs.locale, "playerSpeed", map[string]any{"line": line, "speed": speed})
+}
+
+// PlayerSpeedPitched says "{speed} with its pitch"
+// in the language the app shows.
+//
+// The {speed} of playerSpeed in the player bar, after the artists, while
+// Keep the pitch (keepPitchTitle) is off: the song plays at {speed}, as
+// 1.5×, and its pitch moves with its speed, as a record's does.
+func PlayerSpeedPitched(speed string) string { return In(i18n.Locale()).PlayerSpeedPitched(speed) }
+
+// PlayerSpeedPitched says "{speed} with its pitch"
+// in the language of msgs.
+//
+// The {speed} of playerSpeed in the player bar, after the artists, while
+// Keep the pitch (keepPitchTitle) is off: the song plays at {speed}, as
+// 1.5×, and its pitch moves with its speed, as a record's does.
+func (msgs Messages) PlayerSpeedPitched(speed string) string {
+	return Catalog.Format(msgs.locale, "playerSpeedPitched", map[string]any{"speed": speed})
 }
 
 // PlayerSpotifyNotHere says "Spotify can't play inside MixMusic on this computer"
@@ -46244,6 +46666,26 @@ func SpeedAt(speed string) string { return In(i18n.Locale()).SpeedAt(speed) }
 // in the language of msgs.
 func (msgs Messages) SpeedAt(speed string) string {
 	return Catalog.Format(msgs.locale, "speedAt", map[string]any{"speed": speed})
+}
+
+// SpeedAtPitched says "{speed}, their pitch moving with it."
+// in the language the app shows.
+//
+// Under Songs, the speed of songs in Settings › Playback › Speed, while
+// Keep the pitch (keepPitchTitle) is off: songs play at {speed}, as 1.5×,
+// and higher or lower with it, as a record does. Beside speedAt ({speed},
+// at their own pitch.).
+func SpeedAtPitched(speed string) string { return In(i18n.Locale()).SpeedAtPitched(speed) }
+
+// SpeedAtPitched says "{speed}, their pitch moving with it."
+// in the language of msgs.
+//
+// Under Songs, the speed of songs in Settings › Playback › Speed, while
+// Keep the pitch (keepPitchTitle) is off: songs play at {speed}, as 1.5×,
+// and higher or lower with it, as a record does. Beside speedAt ({speed},
+// at their own pitch.).
+func (msgs Messages) SpeedAtPitched(speed string) string {
+	return Catalog.Format(msgs.locale, "speedAtPitched", map[string]any{"speed": speed})
 }
 
 // SpeedHint says "Speed changes what MixMusic plays itself: YouTube Music, and Spotify tracks played from it. Tracks and episodes Spoti…"

@@ -21,6 +21,7 @@ func (s *shell) speedSettings(c *ui.Context) {
 		// Spotify's players have no speed to set, and a live stream has
 		// nothing ahead of its live edge to play faster.
 		s.hint(c, locales.SpeedHint())
+		s.hint(c, locales.PitchHint())
 	})
 }
 
@@ -37,7 +38,11 @@ func (s *shell) songSpeedRow(c *ui.Context) {
 // words, its own.
 func (s *shell) speedRow(c *ui.Context, key, title, label string, v *float64, words string) {
 	desc := locales.SpeedOwn()
-	if *v != 1 {
+	switch {
+	case *v != 1 && v == &s.set.SongSpeed && !s.set.KeepPitch && !s.set.SoundMood.Mood.On():
+		// Its pitch follows it (#652).
+		desc = locales.SpeedAtPitched(speedLabel(*v))
+	case *v != 1:
 		desc = locales.SpeedAt(speedLabel(*v))
 	}
 	s.row(c, title, desc, func() {

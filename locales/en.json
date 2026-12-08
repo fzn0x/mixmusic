@@ -2195,6 +2195,20 @@
   "@castRendererModel": {
     "description": "In the player bar's cast menu and the mini player's Cast section, beside the name of a DLNA or UPnP renderer (a smart TV, an AV receiver or a network speaker) that names no model of its own. DLNA is a name, kept as it is."
   },
+  "castSpeedRefused": "{device} turned down {speed}, and plays on at the speed it had",
+  "@castSpeedRefused": {
+    "description": "A notice by the player while it plays on a cast device (Google Cast, DLNA or FCast) that refused the speed MixMusic asked it to play at, as some devices refuse speeds under 0.5×. {device} is the device's name, {speed} the speed, as 0.2×.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Living Room TV"
+      },
+      "speed": {
+        "type": "String",
+        "example": "0.2×"
+      }
+    }
+  },
   "castStoppedElsewhere": "Casting to {device} stopped: it stopped playing from MixMusic",
   "@castStoppedElsewhere": {
     "description": "A notice, as the device plays something else, or stops, by itself or from another app.",
@@ -2294,11 +2308,61 @@
   "@cmdIdentify": {
     "description": "Command palette item, search box button's tooltip and Library › Identified's button that open song recognition's sheet, which names the song another app, MixMusic or a file plays."
   },
+  "cmdNormalPitch": "Normal pitch",
+  "@cmdNormalPitch": {
+    "description": "A command of the command palette, in the Playback group: songs play at their own pitch again, as the pitch of songs (Settings › Playback › Speed › Pitch) goes back to 0 semitones. It has no keys of its own."
+  },
   "cmdOpenLink": "Open link",
   "@cmdOpenLink": {
     "description": "First item of the command palette, in place of cmdSearchFor, when what was typed is a link to a song, album, playlist, artist or podcast of YouTube, YouTube Music or Spotify: it plays the song or opens the page."
   },
   "cmdPalettePlaceholder": "type a command or a search",
+  "cmdPitchAt": "Songs play at {pitch}",
+  "@cmdPitchAt": {
+    "description": "A notice after the command palette's Pitch up, Pitch down or Normal pitch: the pitch songs play at now. {pitch} is pitchSemitones or pitchSemitonesFraction, as \"+2 semitones\" or \"-0.5 semitones\".",
+    "placeholders": {
+      "pitch": {
+        "type": "String",
+        "example": "+2 semitones"
+      }
+    }
+  },
+  "cmdPitchAtWhy": "Songs play at {pitch} - {why}",
+  "@cmdPitchAtWhy": {
+    "description": "cmdPitchAt while the pitch can't play what plays now: {why} is a lowercase fragment telling why, as moodLockedEpisode (\"podcasts play as they are\") or pitchLockedMood.",
+    "placeholders": {
+      "pitch": {
+        "type": "String",
+        "example": "+2 semitones"
+      },
+      "why": {
+        "type": "String",
+        "example": "podcasts play as they are"
+      }
+    }
+  },
+  "cmdPitchDown": "Pitch down",
+  "@cmdPitchDown": {
+    "description": "A command of the command palette, in the Playback group, and the tip of the minus button beside the pitch slider in Settings › Playback › Speed and in the speed button's menu: songs play a semitone lower. It has no keys of its own."
+  },
+  "cmdPitchOwn": "Songs play at their own pitch",
+  "@cmdPitchOwn": {
+    "description": "A notice after the command palette's Normal pitch, or Pitch up or Pitch down that came back to 0 semitones."
+  },
+  "cmdPitchOwnWhy": "Songs play at their own pitch - {why}",
+  "@cmdPitchOwnWhy": {
+    "description": "cmdPitchOwn while the pitch can't play what plays now: {why} is a lowercase fragment telling why, as moodLockedEpisode (\"podcasts play as they are\") or pitchLockedMood.",
+    "placeholders": {
+      "why": {
+        "type": "String",
+        "example": "podcasts play as they are"
+      }
+    }
+  },
+  "cmdPitchUp": "Pitch up",
+  "@cmdPitchUp": {
+    "description": "A command of the command palette, in the Playback group, and the tip of the plus button beside the pitch slider in Settings › Playback › Speed and in the speed button's menu: songs play a semitone higher. It has no keys of its own."
+  },
   "cmdPlayFirst": "Play something first",
   "cmdPlayerBackBy": "Back {seconds, plural, one {# second} other {# seconds}}",
   "@cmdPlayerBackBy": {
@@ -6882,6 +6946,14 @@
     "description": "The item of the Window menu."
   },
   "keepOnTopTitle": "Keep on top",
+  "keepPitchDesc": "Songs keep their own pitch at any speed. Off, a song's speed moves its pitch too, as a record's does, and Pitch adds to that.",
+  "@keepPitchDesc": {
+    "description": "Under Keep the pitch (keepPitchTitle), in Settings › Playback › Speed. Pitch is the row above it (pitchTitle). A record played faster sounds higher, slower lower."
+  },
+  "keepPitchTitle": "Keep the pitch",
+  "@keepPitchTitle": {
+    "description": "Title and switch of a row of Settings › Playback › Speed, under Pitch: on, songs played faster or slower keep their own pitch; off, their speed moves their pitch too, as a record's speed does. On at first."
+  },
   "languageDescription": "The language MixMusic shows its words in. System takes the first of the computer's languages MixMusic has, else English.",
   "languageName": "English",
   "@languageName": {
@@ -10559,6 +10631,93 @@
   "@phoneTabMore": {
     "description": "On a phone, the last tab of the bar at the foot of the window, and the title of its page, which lists the pages the bar has no room for: Explore, Podcasts, Stats, Marketplace and Settings."
   },
+  "pitchAt": "{pitch}, {ratio}.",
+  "@pitchAt": {
+    "description": "Under Pitch (pitchTitle), in Settings › Playback › Speed, while songs play at another pitch than their own: {pitch} is pitchSemitones or pitchSemitonesFraction, as \"+2 semitones\", and {ratio} how many times higher the sound is, as 1.122×.",
+    "placeholders": {
+      "pitch": {
+        "type": "String",
+        "example": "+2 semitones"
+      },
+      "ratio": {
+        "type": "String",
+        "example": "1.122×"
+      }
+    }
+  },
+  "pitchByMood": "While {mood} plays, it sets the pitch.",
+  "@pitchByMood": {
+    "description": "Under Pitch (pitchTitle) and Keep the pitch (keepPitchTitle), in Settings › Playback › Speed, in place of their own text while a sound mood is chosen: both rows are dimmed until the mood is off. {mood} is the mood's name, as Slowed + reverb (moodSlowed) or Nightcore.",
+    "placeholders": {
+      "mood": {
+        "type": "String",
+        "example": "Slowed + reverb"
+      }
+    }
+  },
+  "pitchHint": "Pitch changes songs alone: podcasts keep their own pitch, as do the tracks Spotify's players and cast devices play. A live stream takes it at its own speed. While a sound mood plays, the mood sets the pitch.",
+  "@pitchHint": {
+    "description": "A hint at the end of Settings › Playback › Speed, under speedHint: what the pitch of songs (pitchTitle) changes, and what it doesn't."
+  },
+  "pitchLockedMood": "{mood} sets the pitch",
+  "@pitchLockedMood": {
+    "description": "A lowercase fragment, the {why} of pitchMenuLabel and of cmdPitchAtWhy: why the pitch set doesn't play while a sound mood plays. {mood} is the mood's name, as Slowed + reverb (moodSlowed).",
+    "placeholders": {
+      "mood": {
+        "type": "String",
+        "example": "Slowed + reverb"
+      }
+    }
+  },
+  "pitchMenuLabel": "Pitch: {why}",
+  "@pitchMenuLabel": {
+    "description": "The tip of the dimmed pitch slider of the speed button's menu by the player, and a dimmed item of the mini player's right-click menu, while the pitch set can't play what plays now. {why} is a lowercase fragment, as moodLockedEpisode (\"podcasts play as they are\") or pitchLockedMood.",
+    "placeholders": {
+      "why": {
+        "type": "String",
+        "example": "podcasts play as they are"
+      }
+    }
+  },
+  "pitchNormal": "normal",
+  "@pitchNormal": {
+    "description": "A link left of the pitch slider in Settings › Playback › Speed, while songs play at another pitch: a click puts it back to their own, 0 semitones. Lowercase, as speedNormal beside the speed's slider: agree with the word for pitch where your language needs it."
+  },
+  "pitchOfSongs": "Pitch of songs",
+  "@pitchOfSongs": {
+    "description": "The label of the pitch slider, in Settings › Playback › Speed and in the speed button's menu by the player, the caption of the pitch's part of that menu, under the speed, and the mini player's right-click submenu of pitches. Beside Speed of songs (speedOfSongs)."
+  },
+  "pitchOwn": "Their own pitch.",
+  "@pitchOwn": {
+    "description": "Under Pitch (pitchTitle), in Settings › Playback › Speed, while songs play at their own pitch, 0 semitones. Beside Their own speed. (speedOwn) under the speed of songs."
+  },
+  "pitchSemitones": "{count, plural, one {{semitones} semitone} other {{semitones} semitones}}",
+  "@pitchSemitones": {
+    "description": "A whole number of semitones a song plays higher, or lower: in the player bar after the speed, in the mini player's submenu of pitches, in pitchAt and in cmdPitchAt. {semitones} is the number as written, with its sign, as +2 or -7, and {count} the number without its sign, as 2 or 7, which picks the plural. pitchSemitonesFraction writes the numbers with a fraction, as +2.35.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "semitones": {
+        "type": "String",
+        "example": "+2"
+      }
+    }
+  },
+  "pitchSemitonesFraction": "{semitones} semitones",
+  "@pitchSemitonesFraction": {
+    "description": "pitchSemitones of a number of semitones with a fraction, as +2.35 or -0.5: write the form your language uses with fractions. {semitones} is the number as written, with its sign.",
+    "placeholders": {
+      "semitones": {
+        "type": "String",
+        "example": "+2.35"
+      }
+    }
+  },
+  "pitchTitle": "Pitch",
+  "@pitchTitle": {
+    "description": "Title of a row of Settings › Playback › Speed, under Songs: how much higher or lower songs play, from 24 semitones down to 12 up, at any speed. The musical pitch of a sound, not a slope."
+  },
   "playbackActiveDevice": "The active device",
   "playbackAutoplay": "Autoplay",
   "playbackAutoplayDesc": "When the queue runs out, a radio of what you played carries on.",
@@ -10879,6 +11038,16 @@
       },
       "speed": {
         "type": "String"
+      }
+    }
+  },
+  "playerSpeedPitched": "{speed} with its pitch",
+  "@playerSpeedPitched": {
+    "description": "The {speed} of playerSpeed in the player bar, after the artists, while Keep the pitch (keepPitchTitle) is off: the song plays at {speed}, as 1.5×, and its pitch moves with its speed, as a record's does.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "1.5×"
       }
     }
   },
@@ -15195,6 +15364,16 @@
     "placeholders": {
       "speed": {
         "type": "String"
+      }
+    }
+  },
+  "speedAtPitched": "{speed}, their pitch moving with it.",
+  "@speedAtPitched": {
+    "description": "Under Songs, the speed of songs in Settings › Playback › Speed, while Keep the pitch (keepPitchTitle) is off: songs play at {speed}, as 1.5×, and higher or lower with it, as a record does. Beside speedAt ({speed}, at their own pitch.).",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "1.5×"
       }
     }
   },

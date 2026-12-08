@@ -78,8 +78,8 @@ func TestMiniRowOf(t *testing.T) {
 }
 
 // TestMiniMenuHolds puts the buttons a row too narrow has no room for in
-// the mini player's menu, above the speed, the sound mood, the sleep
-// timer and the floating lyrics, which works them.
+// the mini player's menu, above the speed, the pitch, the sound mood, the
+// sleep timer and the floating lyrics, which works them.
 func TestMiniMenuHolds(t *testing.T) {
 	s := playing(t)
 	// Narrower than the window takes, which leaves the artwork no room.
@@ -91,8 +91,8 @@ func TestMiniMenuHolds(t *testing.T) {
 	if err := tt.RightClick(testTracks[0].Title); err != nil {
 		t.Fatal(err)
 	}
-	if menu := tt.Menu(); len(menu) != 8 || menu[0] != "Repeat: off" || menu[2] != "Speed of songs" || menu[3] != "Sound mood" ||
-		menu[4] != "Sleep timer" || menu[6] != "Floating lyrics" || menu[7] != "Lock floating lyrics" {
+	if menu := tt.Menu(); len(menu) != 9 || menu[0] != "Repeat: off" || menu[2] != "Speed of songs" || menu[3] != "Pitch of songs" ||
+		menu[4] != "Sound mood" || menu[5] != "Sleep timer" || menu[7] != "Floating lyrics" || menu[8] != "Lock floating lyrics" {
 		t.Fatalf("the mini player's menu holds %q", menu)
 	}
 	if err := tt.ChooseMenuItem("Repeat: off"); err != nil {

@@ -128,10 +128,12 @@ func (s *shell) artistsLine(t media.Track) string {
 			line = locales.PlayerOnSpotify(line)
 		}
 	}
-	// While MixMusic plays it at another speed than its own.
+	// While MixMusic plays it at another speed than its own, or another
+	// pitch (pitch.go).
 	if sp := s.heardSpeed(); sp > 0 && sp != 1 && s.st.Source != nil {
-		line = locales.PlayerSpeed(line, speedLabel(sp))
+		line = locales.PlayerSpeed(line, s.barSpeed(sp))
 	}
+	line = s.pitchLine(line)
 	// A phone's bar opens the now playing sheet as it's tapped: it names
 	// the sound mood that plays in its line, with no button of its own.
 	if onPhone && s.st.Mood.On() {

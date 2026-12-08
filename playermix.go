@@ -4,7 +4,8 @@ package main
 // blends into the next once both are measured (seekparts.go), the last 16
 // beats before it count down beside the time on the player bar, and Track
 // info of the song that plays tells its tempo and how it blends into the
-// next, or why the blend is plainer.
+// next, or why the blend is plainer: a loop mix, and its bars (#653), and
+// how far Match keys moves its pitch.
 
 import (
 	"strconv"
@@ -71,13 +72,27 @@ func (s *shell) automixRows(t media.Track) []infoRow {
 	if why := automixWhy(m.Why); why != "" {
 		rows = append(rows, infoRow{"", why, false})
 	}
+	if m.Shift != 0 {
+		rows = append(rows, infoRow{"", automixKeys(m.Shift), false})
+	}
 	return rows
+}
+
+// automixKeys says how far Match keys moves the pitch of the song that
+// plays as it blends, by semitones, up when above 0.
+func automixKeys(semitones int) string {
+	if semitones < 0 {
+		return locales.TrackInfoMixKeys("down", -semitones)
+	}
+	return locales.TrackInfoMixKeys("up", semitones)
 }
 
 // automixLine says how m's song blends into the next.
 func automixLine(m player.Mix) string {
 	at := clock(m.Out)
 	switch {
+	case m.Kind == automix.Loops:
+		return locales.TrackInfoMixLoops(at, m.Loop.Bars, m.Bars())
 	case m.Kind == automix.Matched:
 		return locales.TrackInfoMixMatched(at, m.Bars())
 	case m.Kind == automix.OnBeat:

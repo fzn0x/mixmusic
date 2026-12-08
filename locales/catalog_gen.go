@@ -10654,6 +10654,30 @@ func (msgs Messages) CrossfadeLongestBlend() string {
 	return Catalog.Format(msgs.locale, "crossfadeLongestBlend", nil)
 }
 
+// CrossfadeMatchKeys says "Match keys"
+// in the language the app shows.
+//
+// In Settings › Playback › Sound, in the Crossfade row while Automix is
+// on: the label beside the switch that turns Match keys on, off by default.
+// When the keys of two songs clash, the song ending moves its pitch up or
+// down by a semitone or two toward the next song's key as they blend, at
+// its own tempo, rather than blend for less time. A feature's name: keep it
+// short.
+func CrossfadeMatchKeys() string { return In(i18n.Locale()).CrossfadeMatchKeys() }
+
+// CrossfadeMatchKeys says "Match keys"
+// in the language of msgs.
+//
+// In Settings › Playback › Sound, in the Crossfade row while Automix is
+// on: the label beside the switch that turns Match keys on, off by default.
+// When the keys of two songs clash, the song ending moves its pitch up or
+// down by a semitone or two toward the next song's key as they blend, at
+// its own tempo, rather than blend for less time. A feature's name: keep it
+// short.
+func (msgs Messages) CrossfadeMatchKeys() string {
+	return Catalog.Format(msgs.locale, "crossfadeMatchKeys", nil)
+}
+
 // CrossfadeOff says "Off: tracks follow each other."
 // in the language the app shows.
 func CrossfadeOff() string { return In(i18n.Locale()).CrossfadeOff() }
@@ -48110,6 +48134,58 @@ func TrackInfoMixFade(at string, seconds int) string {
 // of the song that plays, as 3:12, past the silence at either end.
 func (msgs Messages) TrackInfoMixFade(at string, seconds int) string {
 	return Catalog.Format(msgs.locale, "trackInfoMixFade", map[string]any{"at": at, "seconds": seconds})
+}
+
+// TrackInfoMixKeys says "{direction, select, up {Its pitch moves up {semitones, plural, one {# semitone} other {# semitones}} toward the next …"
+// in the language the app shows.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song (trackInfoMix), while Match keys (crossfadeMatchKeys) is on: the two
+// songs' keys clash, so as they blend this song plays higher or lower, as
+// {direction} says (up or down), by {semitones}, 1 or 2 semitones, at its
+// own tempo. Give the forms your language needs for {semitones}.
+func TrackInfoMixKeys(direction string, semitones int) string {
+	return In(i18n.Locale()).TrackInfoMixKeys(direction, semitones)
+}
+
+// TrackInfoMixKeys says "{direction, select, up {Its pitch moves up {semitones, plural, one {# semitone} other {# semitones}} toward the next …"
+// in the language of msgs.
+//
+// In Track info of the song that plays, under how it blends into the next
+// song (trackInfoMix), while Match keys (crossfadeMatchKeys) is on: the two
+// songs' keys clash, so as they blend this song plays higher or lower, as
+// {direction} says (up or down), by {semitones}, 1 or 2 semitones, at its
+// own tempo. Give the forms your language needs for {semitones}.
+func (msgs Messages) TrackInfoMixKeys(direction string, semitones int) string {
+	return Catalog.Format(msgs.locale, "trackInfoMixKeys", map[string]any{"direction": direction, "semitones": semitones})
+}
+
+// TrackInfoMixLoops says "Loop mix at {at}, from a loop of {loop, plural, one {# bar} other {# bars}}, over {bars, plural, one {# bar} other {#…"
+// in the language the app shows.
+//
+// In Track info of the song that plays, beside Next song (trackInfoMix):
+// Automix bridges this song and the next, whose tempos are far apart, with
+// a loop mix, the name of this kind of blend. From {at}, the time of the
+// song that plays, as 3:12, this song repeats {loop} bars of four beats
+// where no one sings, the next song comes in on a loop of its own, and both
+// play at one tempo, which glides from this song's to the next one's:
+// {bars} bars in all.
+func TrackInfoMixLoops(at string, loop int, bars int) string {
+	return In(i18n.Locale()).TrackInfoMixLoops(at, loop, bars)
+}
+
+// TrackInfoMixLoops says "Loop mix at {at}, from a loop of {loop, plural, one {# bar} other {# bars}}, over {bars, plural, one {# bar} other {#…"
+// in the language of msgs.
+//
+// In Track info of the song that plays, beside Next song (trackInfoMix):
+// Automix bridges this song and the next, whose tempos are far apart, with
+// a loop mix, the name of this kind of blend. From {at}, the time of the
+// song that plays, as 3:12, this song repeats {loop} bars of four beats
+// where no one sings, the next song comes in on a loop of its own, and both
+// play at one tempo, which glides from this song's to the next one's:
+// {bars} bars in all.
+func (msgs Messages) TrackInfoMixLoops(at string, loop int, bars int) string {
+	return Catalog.Format(msgs.locale, "trackInfoMixLoops", map[string]any{"at": at, "loop": loop, "bars": bars})
 }
 
 // TrackInfoMixMatched says "Comes in on the beat at {at}, at this song's tempo, over {bars, plural, one {# bar} other {# bars}}"

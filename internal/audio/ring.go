@@ -54,6 +54,22 @@ func (r *ring) readTo(out []float32) int {
 	return n
 }
 
+// skip passes over up to n frames of the ring, as the reader would read
+// them, and returns how many: a loop mix's track that enters past its
+// loop's start (loopmix.go).
+func (r *ring) skip(n int64) int64 {
+	n = min(max(n, 0), r.readable())
+	if n == 0 {
+		return 0
+	}
+	r.read.Add(n)
+	select {
+	case r.space <- struct{}{}:
+	default:
+	}
+	return n
+}
+
 // writeFrom moves the frames of in into the ring, waiting for space as
 // long as wait allows: it returns the frames written, all of them unless
 // wait returned false.

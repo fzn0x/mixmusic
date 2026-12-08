@@ -20,6 +20,11 @@ const (
 	// own pitch, its beats on the other's, the bass handing over from one
 	// to the other on a beat.
 	Matched
+	// Loops bridges two songs too far apart in tempo to match (#653): the
+	// song ending loops bars of its own without singing, the next comes in
+	// on a loop of its own, and both play at one tempo, which glides from
+	// the one's to the other's (loops.go).
+	Loops
 )
 
 // Why is why a plan is no more than it is.
@@ -93,6 +98,19 @@ type Song struct {
 	// Vocals are when it sings, as its synced lyrics tell: none when they
 	// aren't known.
 	Vocals []Span
+	// VocalsKnown is set when its lyrics tell when it sings: synced, as
+	// Vocals has it, or marked instrumental, which sings nowhere. Only
+	// such songs loop (loops.go).
+	VocalsKnown bool
+}
+
+// Vocals are when a song sings, as its lyrics tell.
+type Vocals struct {
+	// Spans are the stretches it sings through.
+	Spans []Span
+	// Known is set when the lyrics tell: they're synced, or mark the song
+	// as instrumental, which has no Spans.
+	Known bool
 }
 
 // Span is a stretch of a song.
@@ -106,6 +124,14 @@ type Options struct {
 	Bars int
 	// Fade is how long a fade lasts, heard.
 	Fade time.Duration
+	// Loops lets a loop mix bridge songs too far apart in tempo to match
+	// (loops.go): the engine must start the blend at a time of the song
+	// ending, as its loop starts there.
+	Loops bool
+	// MatchKeys has the song ending's pitch move by a semitone or two
+	// toward the next one's key through a blend on the beat, when their
+	// keys clash, rather than shorten the blend.
+	MatchKeys bool
 }
 
 // Plan is how a song blends into the next.
@@ -137,8 +163,16 @@ type Plan struct {
 	// Tempo and NextTempo are the tempos measured, in beats a minute: 0
 	// when they aren't clear.
 	Tempo, NextTempo float64
-	// Clash is set when the songs' keys clash, which shortens the blend.
+	// Clash is set when the songs' keys clash, which shortens the blend,
+	// unless Shift moves the song ending's pitch.
 	Clash bool
+	// Shift is how many semitones the song ending's pitch moves by through
+	// a blend on the beat, at its tempo, toward the next one's key, as
+	// Options.MatchKeys asks: up when above 0, and 0 for none.
+	Shift int
+	// Loop is a loop mix's loops and glide: its zero value for another
+	// blend.
+	Loop Loop
 }
 
 // Bars returns the plan's blend in bars, of four beats: 0 when it isn't on
@@ -181,19 +215,24 @@ func Make(out, next Song, o Options) Plan {
 		return fade
 	}
 	b := blender{out: out, next: next, o: o, sa: sa, sb: sb, base: fade}
+	if fade.Clash && o.MatchKeys {
+		b.shift = keyShift(out.Edge.Key, next.Edge.Key)
+	}
 	why := UnclearBeats
 	if ca >= MatchConfidence && cb >= MatchConfidence {
 		why = TempoApart
 		if speed, period, ok := b.match(); ok {
 			if p, ok := b.matched(speed, period); ok {
-				return b.lessSung(p)
+				return b.keyed(b.lessSung(p))
 			}
 			why = NoRoom
+		} else if p, ok := b.loops(); ok {
+			return b.keyed(p)
 		}
 	}
 	if p, ok := b.onBeat(ca >= BeatConfidence, cb >= BeatConfidence); ok {
 		p.Why = why
-		return b.lessSung(p)
+		return b.keyed(b.lessSung(p))
 	}
 	fade.Why = NoRoom
 	return fade
@@ -206,6 +245,16 @@ type blender struct {
 	sa, sb    float64
 	// base is the plain fade, which the blends start from.
 	base Plan
+	// shift is the semitones the song ending's pitch moves by, as
+	// MatchKeys asks: 0 for none.
+	shift int
+}
+
+// keyed returns p, a blend on the beat, with the song ending's pitch
+// moving by the blender's shift.
+func (b *blender) keyed(p Plan) Plan {
+	p.Shift = b.shift
+	return p
 }
 
 // match returns the speed the next song plays at for its beats to fall
@@ -312,15 +361,15 @@ func (b *blender) onBeat(onA, onB bool) (Plan, bool) {
 
 // lengths returns the lengths of a blend to try, in bars, longest first,
 // to longest at most, by halves: 4 beats and minBlend at least, of beats
-// beat apart as heard, and clashBeats at most when the keys clash, or
-// the fewest bars of minBlend.
+// beat apart as heard, and clashBeats at most when the keys clash and
+// the song ending's pitch doesn't move, or the fewest bars of minBlend.
 func (b *blender) lengths(beat time.Duration, longest int) []int {
 	var out []int
 	shortest := 1
 	for time.Duration(4*shortest)*beat < minBlend {
 		shortest++
 	}
-	if b.base.Clash {
+	if b.base.Clash && b.shift == 0 {
 		longest = min(longest, max(clashBeats/4, shortest))
 	}
 	for bars := longest; bars >= shortest; bars /= 2 {

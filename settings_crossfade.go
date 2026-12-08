@@ -13,7 +13,7 @@ func init() { addSettings(soundRows, 20, (*shell).crossfadeRow) }
 
 // crossfadeRow overlaps the tracks, in Settings › Playback › Sound, with
 // the switch of Automix under the seconds (#551), and its longest blend
-// while it's on.
+// and Match keys (#653) while it's on.
 func (s *shell) crossfadeRow(c *ui.Context) {
 	k := &s.lk
 	desc := locales.CrossfadeOff()
@@ -39,9 +39,15 @@ func (s *shell) crossfadeRow(c *ui.Context) {
 			if s.set.Automix {
 				ui.Text(c, locales.CrossfadeLongestBlend()).FontSize(k.smallSize()).TextColor(k.muted)
 				s.longestBlend(c)
+				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+					ui.Text(c, locales.CrossfadeMatchKeys()).FontSize(k.smallSize())
+					if s.switchOf(c.Key("automix-keys"), &s.set.AutomixKeys).Label(locales.CrossfadeMatchKeys()).Changed() {
+						s.save()
+					}
+				})
 			}
 		})
-	}, locales.CrossfadeAutomix(), locales.CrossfadeLongestBlend())
+	}, locales.CrossfadeAutomix(), locales.CrossfadeLongestBlend(), locales.CrossfadeMatchKeys())
 }
 
 // longestBlend chooses Automix's longest blend, in bars.

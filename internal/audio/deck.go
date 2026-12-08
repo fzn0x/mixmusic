@@ -129,6 +129,13 @@ type deck struct {
 	base  float64
 	glide speedGlide
 	fx    deckFilter
+	// pitched is the reels the deck's tape plays on through a blend that
+	// moves its pitch, at its tempo (pitch.go): nil for none. Engine.mu
+	// guards it, as it does speed.
+	pitched *reels
+	// loop is the loop the deck plays of its track, as a loop mix asks
+	// (loop.go): nil for none.
+	loop atomic.Pointer[deckLoop]
 	// plan is what the deck passes over of its track (skip.go), once it
 	// knows the track's length: nil for nothing. jump is the part of it
 	// the audio thread found the deck in, until the engine's loop moves it
@@ -154,6 +161,7 @@ type deck struct {
 	mu       sync.Mutex
 	channels int           // of the track, once its headers were read: 2 before
 	seekTo   time.Duration // a seek asked for, or -1
+	gen      int64         // the seeks asked for, which a loop is of one of
 	src      Source        // the open source, to wake for seeks
 	err      error         // why the deck failed
 	duration time.Duration
@@ -175,6 +183,12 @@ func newDeck(url string, start time.Duration, open Opener, notify func()) *deck 
 // newDeckSkipping is newDeck of a deck that passes over skips of its
 // track: from the end of the one it starts in, if any.
 func newDeckSkipping(url string, start time.Duration, skips []Skip, open Opener, notify func()) *deck {
+	return newDeckLooping(url, start, skips, nil, open, notify)
+}
+
+// newDeckLooping is newDeckSkipping of a deck that plays loop of its
+// track, if not nil (loop.go).
+func newDeckLooping(url string, start time.Duration, skips []Skip, loop *deckLoop, open Opener, notify func()) *deck {
 	ctx, cancel := context.WithCancel(context.Background())
 	d := &deck{
 		url:      url,
@@ -191,6 +205,7 @@ func newDeckSkipping(url string, start time.Duration, skips []Skip, open Opener,
 	}
 	d.lkfs.Store(math.Float64bits(math.NaN()))
 	d.ring.Store(newRing(frames(start), 2))
+	d.loop.Store(loop)
 	go func() {
 		defer close(d.done)
 		cur := d.ring.Load()
@@ -217,8 +232,11 @@ func (d *deck) close() {
 }
 
 // seek moves the deck to t: a new ring starts there, which the deck's
-// goroutine fills. A live stream stays where it is.
-func (d *deck) seek(t time.Duration) {
+// goroutine fills. A live stream stays where it is. The deck's loop goes.
+func (d *deck) seek(t time.Duration) { d.seekWith(t, nil) }
+
+// seekWith is seek, the deck looping loop from t on, if not nil.
+func (d *deck) seekWith(t time.Duration, loop *deckLoop) {
 	if d.live.Load() {
 		return
 	}
@@ -232,6 +250,11 @@ func (d *deck) seek(t time.Duration) {
 	d.mu.Lock()
 	d.seekTo = t
 	d.ring.Store(newRing(frames(t), d.channels))
+	d.gen++
+	if loop != nil {
+		loop.gen = d.gen
+	}
+	d.loop.Store(loop)
 	d.mu.Unlock()
 	// A part the deck held at gives way once the new ring is there.
 	d.jump.Store(nil)
@@ -258,17 +281,18 @@ func (d *deck) seekPending() bool {
 	return d.seekTo >= 0
 }
 
-// takeSeek returns the seek asked for, if any, with its ring: the goroutine
-// fills that one, not a later seek's.
-func (d *deck) takeSeek() (time.Duration, *ring, bool) {
+// takeSeek returns the seek asked for, if any, with its ring and the
+// count of seeks it is: the goroutine fills that ring, not a later
+// seek's.
+func (d *deck) takeSeek() (time.Duration, *ring, int64, bool) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	t := d.seekTo
 	if t < 0 {
-		return 0, nil, false
+		return 0, nil, 0, false
 	}
 	d.seekTo = -1
-	return t, d.ring.Load(), true
+	return t, d.ring.Load(), d.gen, true
 }
 
 // position returns the frame of the track the deck reads from its ring.
@@ -297,23 +321,39 @@ func (d *deck) tempo() float64 {
 	if d.live.Load() {
 		return 1
 	}
-	if r := d.reels; r != nil {
-		return min(d.speed, MaxSpeed/r.shift)
+	speed := d.speed
+	if p := d.pitched; p != nil {
+		// The stretch plays slower by the pitch as the tape plays faster
+		// by it: the track keeps the rate heard on its mood's tape.
+		speed *= d.moodShift() / p.shift
 	}
-	return d.speed
+	if r := d.wanted(); r != nil {
+		return min(speed, MaxSpeed/r.shift)
+	}
+	return speed
 }
 
-// wanted is the reels the deck's tape plays on: none for a live stream.
+// wanted is the reels the deck's tape plays on: those of a blend that
+// moves its pitch, else its mood's, and none for a live stream.
 func (d *deck) wanted() *reels {
 	if d.live.Load() {
 		return nil
+	}
+	if d.pitched != nil {
+		return d.pitched
 	}
 	return d.reels
 }
 
 // heard returns the frame of the track the deck plays next, which the
-// stretch may hold back from what it read: on the audio thread.
-func (d *deck) heard() int64 {
+// stretch may hold back from what it read: on the audio thread. Through a
+// loop's passes, it is the frame of the loop that plays.
+func (d *deck) heard() int64 { return d.heardLoop().track(d.playsAt()) }
+
+// playsAt returns the deck's own frame it plays next: its track's, but
+// for the passes of a loop after its first, which count on (loop.go). On
+// the audio thread.
+func (d *deck) playsAt() int64 {
 	r := d.ring.Load()
 	p := d.stretch.position(r)
 	if held := d.tape.held(r); held > 0 {
@@ -337,11 +377,11 @@ func (d *deck) left() (int64, bool) {
 	if r.done.Load() {
 		end = r.start + r.write.Load()
 	} else if total, ready := d.info(); ready && total > 0 {
-		end = frames(total)
+		end = d.heardLoop().deckFrame(frames(total))
 	} else {
 		return 0, false
 	}
-	return int64(float64(max(0, end-d.heard())) / d.rate()), true
+	return int64(float64(max(0, end-d.playsAt())) / d.rate()), true
 }
 
 // faded reports whether the deck, as it fades out, is silent for good: its
@@ -406,6 +446,10 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 
 	var tr track
 	var tm timing
+	// gen is the seek the decoding is of, and loop what it keeps of the
+	// deck's loop (loop.go).
+	var gen int64
+	var loop loopWriter
 	for {
 		tr, tm, err = openTrack(src)
 		if err == nil || !interrupted() {
@@ -416,7 +460,7 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 		}
 		// A seek before the headers came: the decoding starts there, and
 		// the headers are read again.
-		start, *cur, _ = d.takeSeek()
+		start, *cur, gen, _ = d.takeSeek()
 		if _, err := src.Seek(0, io.SeekStart); err != nil {
 			return errNetwork
 		}
@@ -501,7 +545,7 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 		}
 		next += int64(len(pcm) / ch)
 		if from < to {
-			(*cur).writeFrom(pcm[int64(ch)*from:int64(ch)*to], wait)
+			d.put(&loop, *cur, gen, pcm[int64(ch)*from:int64(ch)*to], wait)
 		}
 	}
 	if err := seekTo(start); err != nil {
@@ -513,8 +557,8 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 		if ctx.Err() != nil {
 			return nil
 		}
-		if t, r, ok := d.takeSeek(); ok {
-			*cur = r
+		if t, r, g, ok := d.takeSeek(); ok {
+			*cur, gen = r, g
 			notify()
 			if err := seekTo(t); err != nil {
 				if interrupted() {
@@ -536,6 +580,7 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 			if pcm := tr.end(); len(pcm) > 0 {
 				write(pcm, 0, int64(len(pcm)/ch))
 			}
+			d.loopEnded(&loop, *cur, gen, wait)
 			(*cur).done.Store(true)
 			notify()
 			if !atEnd() {

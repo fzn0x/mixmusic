@@ -30,3 +30,23 @@ func TestAutomix(t *testing.T) {
 		}
 	}
 }
+
+// TestAutomixKeys has Match keys off at first, and kept as set.
+func TestAutomixKeys(t *testing.T) {
+	for _, c := range []struct {
+		file string
+		want bool
+	}{
+		{`{}`, false},
+		{`{"automix":true,"automixKeys":true}`, true},
+		{`{"automixKeys":false}`, false},
+	} {
+		s := Default()
+		if err := json.Unmarshal([]byte(c.file), &s); err != nil {
+			t.Fatal(err)
+		}
+		if s = s.Clean(); s.AutomixKeys != c.want {
+			t.Errorf("%s: Match keys %v, want %v", c.file, s.AutomixKeys, c.want)
+		}
+	}
+}

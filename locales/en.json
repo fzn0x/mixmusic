@@ -3345,6 +3345,10 @@
   "@crossfadeLongestBlend": {
     "description": "In Settings › Playback › Sound, in the Crossfade row while Automix is on: the label of the choice of how long, at most, two songs play together as one blends into the next, in bars of music (crossfadeBars)."
   },
+  "crossfadeMatchKeys": "Match keys",
+  "@crossfadeMatchKeys": {
+    "description": "In Settings › Playback › Sound, in the Crossfade row while Automix is on: the label beside the switch that turns Match keys on, off by default. When the keys of two songs clash, the song ending moves its pitch up or down by a semitone or two toward the next song's key as they blend, at its own tempo, rather than blend for less time. A feature's name: keep it short."
+  },
   "crossfadeOff": "Off: tracks follow each other.",
   "crossfadeOverlap": "Tracks overlap by {seconds} seconds.",
   "@crossfadeOverlap": {
@@ -15781,6 +15785,33 @@
         "type": "String"
       },
       "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "trackInfoMixKeys": "{direction, select, up {Its pitch moves up {semitones, plural, one {# semitone} other {# semitones}} toward the next song's key} other {Its pitch moves down {semitones, plural, one {# semitone} other {# semitones}} toward the next song's key}}",
+  "@trackInfoMixKeys": {
+    "description": "In Track info of the song that plays, under how it blends into the next song (trackInfoMix), while Match keys (crossfadeMatchKeys) is on: the two songs' keys clash, so as they blend this song plays higher or lower, as {direction} says (up or down), by {semitones}, 1 or 2 semitones, at its own tempo. Give the forms your language needs for {semitones}.",
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      },
+      "semitones": {
+        "type": "int"
+      }
+    }
+  },
+  "trackInfoMixLoops": "Loop mix at {at}, from a loop of {loop, plural, one {# bar} other {# bars}}, over {bars, plural, one {# bar} other {# bars}}",
+  "@trackInfoMixLoops": {
+    "description": "In Track info of the song that plays, beside Next song (trackInfoMix): Automix bridges this song and the next, whose tempos are far apart, with a loop mix, the name of this kind of blend. From {at}, the time of the song that plays, as 3:12, this song repeats {loop} bars of four beats where no one sings, the next song comes in on a loop of its own, and both play at one tempo, which glides from this song's to the next one's: {bars} bars in all.",
+    "placeholders": {
+      "at": {
+        "type": "String"
+      },
+      "loop": {
+        "type": "int"
+      },
+      "bars": {
         "type": "int"
       }
     }

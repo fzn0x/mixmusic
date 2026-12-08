@@ -615,7 +615,7 @@ seconds at 0.
 ## Speed, at the track's own pitch
 
 Settings › Playback › Speed sets the speed of songs and, apart, of
-podcasts' episodes, from 0.5× to 3× in steps of 0.05. The speed button by
+podcasts' episodes, from 0.2× to 3× in steps of 0.01. The speed button by
 the player, the mini player's menu and the command palette change it too.
 
 The engine changes the speed without changing the pitch by WSOLA, the
@@ -631,7 +631,37 @@ last sample, rather than fade into silence, and the next one follows on.
 
 The clock, the seek bar and synced lyrics keep the track's own time.
 Spotify's players and live streams keep their own speed, and the speed
-button is dimmed for them.
+button is dimmed for Spotify's, its speed for a live stream's.
+
+## Pitch
+
+The pitch of songs (#652), from 24 semitones down to 12 up by 0.05,
+plays at any speed, on the tape of [the sound moods](#sound-moods): the
+stretch plays the song at its speed divided by the pitch's ratio, and the
+tape restores the speed as it moves the pitch, so that 2 semitones up at
+1.5× stretches to 1.336× and plays on a tape at 1.122×. The stretch so runs
+from 0.1×, a fifth of a song's speed an octave up, to 12×, three times it
+two octaves down, and holds up to 8,192 frames, as far ahead as 12×
+reaches. A live stream's speed stays at its own: its stretch plays at the
+pitch's inverse, its tape at the pitch, and it takes no mood's tape.
+
+The tape's rate is a ratio of small numbers to 48 kHz, the nearest to
+the pitch asked of all whose converters keep their coefficients within
+270 KB: within 960 phases, or fewer as a tape playing faster needs a
+longer filter. Every pitch of the setting, at every speed, plays within a
+tenth of a cent, and within a cent with Keep the pitch off. The stretch
+plays at the rate the tape took, rather than the one asked, so that the
+tempo, the clock and synced lyrics don't move at all. A whole Hz, or 100,
+would leave a pitch two octaves down several cents off, or need
+megabytes.
+
+At 1× and 0 semitones a deck plays its buffer as it is, sample for
+sample. A new pitch while a song plays fades the tape out and in over
+5 ms, as a mood does. With **Keep the pitch** off, the speed plays on the
+tape alone, as a record's does, and the pitch on it: 0.5× plays the
+stretch at 1× on a tape at 0.5×, an octave down, by resampling alone.
+While a sound mood plays, its tape sets the pitch. Episodes, and what
+Spotify's players and cast devices play, take no pitch.
 
 ## Sound moods
 
@@ -651,8 +681,8 @@ as the track loads or the mood changes, not on the audio thread, and a
 mood that comes or goes while the track plays fades the tape out and in
 over 5 ms each way, rather than click. The tape plays no faster than 3×,
 the speed a deck's buffer is made for: under Nightcore, the stretch slows
-to 2.4× at most. A live stream plays no tape, as it comes only as fast as
-it's broadcast. Where the track is heard counts what the tape holds back,
+to 2.4× at most. A live stream plays no mood's tape, as it comes only as
+fast as it's broadcast, though it plays [the pitch's](#pitch). Where the track is heard counts what the tape holds back,
 a few milliseconds, so the clock and synced lyrics stay true. Under a
 mood, Automix plans its blends as heard: the speed a blend plays the next
 song at, for its beats to meet those of the song ending, is a speed under

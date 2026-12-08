@@ -243,16 +243,27 @@ Every model of headphones colours the sound in its own way. **Headphones**, in S
 
 ## Speed
 
-MixMusic plays songs faster or slower, from half their speed to three times it, at their own pitch.
+MixMusic plays songs faster or slower, from a fifth of their speed to three times it, at their own pitch, or at the [pitch](#pitch) you set.
 
-- **The speed button,** beside the volume, shows the speed while it isn't 1×. It opens a menu of steps, 0.75×, 1× (normal), 1.1×, 1.25×, 1.5×, 1.75× and 2×, with a slider below them for every speed from 0.5× to 3×, by 0.05.
+- **The speed button,** beside the volume, shows the speed while it isn't 1×. It opens a menu of steps, 0.75×, 1× (normal), 1.1×, 1.25×, 1.5×, 1.75× and 2×, with a slider below them for every speed from 0.2× to 3×, by 0.01. The pitch of songs and the sound moods follow in the same menu.
 - **Settings › Playback › Speed** has a slider for Songs and one for Podcasts, each with a normal link while it isn't 1×. Podcast episodes play at their own speed, apart from songs' (see [Podcasts](podcasts.md#speed)); the button, the commands and the media controls change the speed of the kind that plays.
-- **The commands** Speed up and Slow down move the speed to the next quarter (1.1× goes up to 1.25×), and Normal speed sets 1×. They have no keys until you give them some in Settings › Shortcuts.
+- **The commands** Speed up and Slow down move the speed to the next quarter (1.1× goes up to 1.25×), and Normal speed sets 1×. Slow down stops at 0.25×, then 0.2×. They have no keys until you give them some in Settings › Shortcuts.
 - **The [mini player](desktop.md#the-mini-player)** has the speed in its menu, on a right click.
 
 The player bar shows the speed after the artists while it isn't 1×. The clock, the seek bar and synced lyrics keep the track's own time, a crossfade lasts the seconds you hear, and Last.fm counts how much of a song you heard. The system's media controls move on at the speed, and setting the rate over MPRIS on Linux sets it.
 
-Spotify plays its own tracks and episodes at their own speed, in MixMusic or on Spotify Connect, and live streams play as they're broadcast: for those, the speed button is dimmed, and its tip tells why. Spotify tracks played from YouTube Music take the speed.
+Spotify plays its own tracks and episodes at their own speed, in MixMusic or on Spotify Connect: for those, the speed button is dimmed, and its tip tells why. Live streams play as they're broadcast: their speed button opens with the speed dimmed, as they take a pitch. Spotify tracks played from YouTube Music take the speed. A [cast device](casting.md) takes the speed as a rate; one that turns a speed down, as some may under 0.5×, keeps the speed it had, and MixMusic says so.
+
+### Pitch
+
+Songs play higher or lower than their own pitch, at any speed: from 24 semitones down to 12 up, by 0.05 of a semitone (5 cents), 0 at first.
+
+- **Settings › Playback › Speed › Pitch,** under Songs, tells the pitch in semitones and as a ratio, as "+2 semitones, 1.122×". The minus and plus buttons move it a semitone, the slider's arrow keys 0.05, and the slider is finer near 0. **normal** puts back the songs' own pitch.
+- **The speed button's menu** has a pitch slider under the speed, with a semitone down and up beside it, and the presets -12, -7, -5, 0, +5, +7 and +12. The [mini player](desktop.md#the-mini-player)'s menu has them too.
+- **The commands** Pitch up and Pitch down move it a semitone, and Normal pitch sets 0. They have no keys until you give them some in Settings › Shortcuts. Settings' search finds the row by pitch, key, transpose and semitone.
+- **Keep the pitch,** a switch under it and on at first, keeps songs at their own pitch at any speed. Off, a song's speed moves its pitch too, as a record's does: 0.5× plays an octave lower, 2× an octave higher, and the pitch you set adds to that. The speed of songs then says their pitch moves with it, and so does the player bar.
+
+The player bar shows the pitch after the speed while it isn't 0, and plugins read it in `api.player.state()`. The pitch is one setting for every song: podcast episodes keep their own pitch, as do the tracks Spotify's players and a cast device play; for those, the pitch is dimmed, and its tip tells why. A live stream takes it, at its own speed, and so do a [listening room](listen-with-friends.md)'s songs, whose tempo it doesn't move. While a [sound mood](#sound-moods) plays, the mood sets the pitch: Pitch and Keep the pitch are dimmed until it's off. A change while a song plays fades over 5 ms, without a click, and the clock and synced lyrics stay where they are. [The audio engine](audio-engine.md#pitch) tells how it's made.
 
 ## Sound moods
 
@@ -265,7 +276,7 @@ A sound mood changes how songs sound, beside their speed: as a fan's upload of a
 
 Choose one in **Settings › Playback › Sound mood**, under the speed, in the speed button's menu, in the [mini player](desktop.md#the-mini-player)'s menu on a right click, or with the commands Sound mood: Off, Slowed + reverb, Nightcore and 8D. While one plays, the player bar names it after the artists; a click on its name turns it off. While a mood plays, its reverb takes the place of the room you set.
 
-The speed you set plays on top of the mood and moves only the tempo: 1.5× in Slowed + reverb plays at 1.275×, 2.81 semitones lower. The rate you hear goes no faster than 3×, so it runs from 0.425× to 2.55× in Slowed + reverb and from 0.625× to 3× in Nightcore. The speed button and Settings show the speed you set; the clock, synced lyrics, crossfade, Last.fm, Discord, plugins, the system's media controls and the picture of music videos follow the rate you hear, and a rate set over MPRIS on Linux is a rate to hear: MixMusic keeps it over the mood's shift as the speed.
+The speed you set plays on top of the mood and moves only the tempo: 1.5× in Slowed + reverb plays at 1.275×, 2.81 semitones lower. The rate you hear goes no faster than 3×, so it runs from 0.17× to 2.55× in Slowed + reverb and from 0.25× to 3× in Nightcore. The speed button and Settings show the speed you set; the clock, synced lyrics, crossfade, Last.fm, Discord, plugins, the system's media controls and the picture of music videos follow the rate you hear, and a rate set over MPRIS on Linux is a rate to hear: MixMusic keeps it over the mood's shift as the speed.
 
 Moods play the songs MixMusic plays itself. Podcast episodes play as they are, and so does what Spotify's players and a [cast device](casting.md) play, which takes only a speed: there, the moods are dimmed in the menus, and their tips tell why. A live stream plays as it's broadcast, and a [listening room](listen-with-friends.md) in step with its guests: they play no Nightcore, and only the reverb of Slowed + reverb. The moods sound the same on Windows, macOS and Linux, and [the audio engine](audio-engine.md#sound-moods) tells how they're made.
 

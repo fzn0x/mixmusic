@@ -7,6 +7,7 @@ package main
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/egoist/mygo/ui"
 
@@ -51,7 +52,7 @@ func (s *shell) followLink() {
 	if res.err != nil {
 		// Opened again, it is read again.
 		s.forget("link:" + l.URL())
-		s.linkFailed(res.err)
+		s.linkFailed(l, res.err)
 		return
 	}
 	if t := res.value.Item.Track; t != nil && l.Kind == media.LinkRadio {
@@ -61,10 +62,17 @@ func (s *shell) followLink() {
 	s.openSuggested(res.value.Item)
 }
 
-// linkFailed says why a link didn't open: signed out of Spotify, with a
-// way to Settings › Accounts.
-func (s *shell) linkFailed(err error) {
+// linkFailed says why l didn't open: signed out of Spotify, with a way to
+// Settings › Accounts, or, for a playlist, while plugins read the
+// playlists others made, a way to copy it into a mix through them (#654).
+func (s *shell) linkFailed(l media.Link, err error) {
 	if errors.Is(err, spotify.ErrNotSignedIn) {
+		if plugins := s.importsOf().PlaylistPlugins(); l.Kind == media.LinkPlaylist && len(plugins) > 0 {
+			q := app.PlaylistQueryOf(media.Playlist{ID: l.ID, Source: l.Source, URL: l.URL()})
+			s.actionToasts = append(s.actionToasts, actionToast{locales.TopbarLinkSpotifyCopy(strings.Join(plugins, ", ")),
+				locales.PlaylistCopyAction(), func() { s.copyPlaylist(q) }})
+			return
+		}
 		s.actionToasts = append(s.actionToasts, actionToast{errorText(err), locales.ShellToastSettings(), func() { s.navigate("/settings/accounts") }})
 		return
 	}

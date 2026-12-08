@@ -81,6 +81,14 @@
             mixes: () => native.mixes(),
             createMix: (title, tracks) => native.createMix(String(title), tracks ?? []),
         }),
+        playlists: Object.freeze({
+            addSource: (source) => {
+                const read = source.read;
+                if (typeof read !== "function")
+                    throw new TypeError("the source's read is not a function");
+                return native.addPlaylistSource(String(source.id), (playlist) => read.call(source, playlist));
+            },
+        }),
         ui: Object.freeze({
             toast: (message, options) => native.toast(String(message), String(options?.tone ?? "info")),
             navigate: (path) => native.navigate(String(path)),

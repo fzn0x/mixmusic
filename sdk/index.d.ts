@@ -16,8 +16,9 @@
 //
 // MixMusic runs the JavaScript a plugin's TypeScript compiles to.
 // Everything a plugin adds through the API (sidebar items, pages, track
-// actions, widgets, commands, sources of lyrics and listeners) is removed
-// for it when it stops, and its timers stop. See docs/plugins.md.
+// actions, widgets, commands, sources of lyrics and playlists, and
+// listeners) is removed for it when it stops, and its timers stop. See
+// docs/plugins.md.
 
 /** A service tracks come from; "local" is a mix made in MixMusic. */
 export type Source = "youtube" | "spotify" | "local";
@@ -264,6 +265,64 @@ export interface LyricsSource {
   get(track: Track, query: LyricsQuery): SourceAnswer | Promise<SourceAnswer>;
 }
 
+/**
+ * A playlist a source of playlists a plugin adds is asked to read: one of Spotify's whose tracks Spotify shows
+ * apps none of, as one someone else made, which the user copies into a mix.
+ */
+export interface PlaylistQuery {
+  /** Its ID in MixMusic, as "sp:37i9dQZF1DXcBWIGoYBM5M": its service's own follows the colon. */
+  id: string;
+  /** Its service: "spotify". */
+  source: Source;
+  /** Its link, as "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M". */
+  url: string;
+  /** Its name, who made it and how many tracks it has, as its service tells, where MixMusic knows them: not of a link pasted while signed out of Spotify. */
+  title?: string;
+  owner?: string;
+  trackCount?: number;
+}
+
+/**
+ * A song of a playlist a source of playlists reads, as a list's file names it. A song that carries its Spotify
+ * track's ID and its title comes as that track, without a search; one of a video's ID, as that video; the others
+ * are looked for in the library, then on YouTube Music, by their title, artists and length.
+ */
+export interface PlaylistSong {
+  title: string;
+  /** Its artists' names, the first first. */
+  artists?: string[];
+  album?: string;
+  durationMs?: number;
+  /** Its International Standard Recording Code, as "GBAYE0601498". */
+  isrc?: string;
+  /** Its Spotify track's ID, 22 letters and digits, as "4uLU6hMCjMI75M1A2tKUQC". */
+  spotifyId?: string;
+  /** Its YouTube video's ID, 11 characters, as "dQw4w9WgXcQ". */
+  videoId?: string;
+}
+
+/** What a source of playlists answers: the playlist it read, or null for one it can't read. */
+export interface SourcePlaylist {
+  /** Its name, which the new mix takes: the query's title when left out. */
+  title?: string;
+  /** Its songs, in its order: MixMusic imports 20,000 at most. */
+  tracks: PlaylistSong[];
+  /** How many tracks its service says it has, when it may be more than tracks holds, as when some can't play: the import says how many weren't read. The query's trackCount when left out. */
+  total?: number;
+}
+
+/** A source of playlists a plugin adds (api.playlists.addSource). */
+export interface PlaylistSource {
+  /** Lowercase letters, digits and dashes, unique among the plugin's sources. */
+  id: string;
+  /**
+   * Reads the songs of the playlist query names, with the source as this, or answers null for one it can't read,
+   * as one of another service. It gets 2 minutes: one that throws, rejects or takes longer fails, and MixMusic asks
+   * the sources after it.
+   */
+  read(query: PlaylistQuery): SourcePlaylist | null | undefined | Promise<SourcePlaylist | null | undefined>;
+}
+
 export interface PlayerSnapshot {
   track: Track | null;
   playing: boolean;
@@ -455,6 +514,15 @@ export interface MixMusicAPI {
     /** The playlists made in MixMusic, without their tracks, in the order the user sorted them in Library › Mixes, those they pinned first. */
     mixes(): Playlist[];
     createMix(title: string, tracks?: Track[]): Promise<Playlist>;
+  };
+
+  /**
+   * Playlists MixMusic can't read itself, as one someone else made on Spotify, which Spotify shows apps none of the
+   * tracks of: the user copies them into a mix from their page, or their link, through the sources plugins add.
+   */
+  playlists: {
+    /** Adds a source of playlists, asked after those added before it, until one reads the playlist. Returns the function that takes it away; it goes too as the plugin stops. */
+    addSource(source: PlaylistSource): () => void;
   };
 
   ui: {

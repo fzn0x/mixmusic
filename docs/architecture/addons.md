@@ -16,6 +16,14 @@
   plugin's folder, and keeps the clip in the store of moving covers; a
   source that fails three times in a row isn't asked again until its
   plugin starts again.
+- **Playlists from plugins** (#654): the sources of playlists plugins
+  add (`internal/plugins/playlists.go`) join the app's
+  (`internal/app/playlistplugins.go`) as they start and leave as they
+  stop. `Imports.CopyPlaylist` asks them in the order they came, each on
+  its plugin's loop, 2 minutes at most, until one reads the playlist;
+  `playlistio.Checked` holds its songs to what a list's file gives, and
+  they start an import of #613, remembered by the playlist's ID, so the
+  same playlist copied again goes to the same mix.
 - **`internal/plugins`** runs the plugins the user enabled, each in a
   JavaScript runtime of its own, [sobek](https://github.com/grafana/sobek)
   (a fork of goja with ES modules), on a goroutine of its own: their

@@ -154,7 +154,9 @@ Apps in Spotify's development mode, as yours is, have limits:
 - A search returns at most ten results of each kind.
 - Apps see the tracks of the playlists you own or collaborate on, not of
   playlists others made. A search leaves those out, and one you follow
-  opens with a way to play it on Spotify.
+  opens with a way to play it on Spotify, and, through a plugin that
+  reads such playlists, to
+  [copy it into a mix](import-export.md#a-playlist-someone-else-made-on-spotify).
 - Spotify shows apps nothing of its own playlists, as Today's Top Hits or
   a Daily Mix: one you follow opens with a way to play it on Spotify too.
 - Spotify removed the artist top tracks endpoint: MixMusic finds an artist's

@@ -15,18 +15,23 @@ import (
 // ReportPlay adds a track to the account's history on YouTube Music, as its
 // own player does when a track starts: the history is what its home and
 // its radios are made from. MixMusic plays the audio itself, so YouTube
-// learns of the play only from this. Signed out, it does nothing.
+// learns of the play only from this. Signed out, or while a private
+// session keeps the plays (SetPrivate), it does nothing.
 func (c *Client) ReportPlay(ctx context.Context, videoID string) error {
-	if c.session() != nil {
+	if c.session() != nil || c.privacy().Plays {
 		return nil
 	}
 	_, err := c.reportPlay(ctx, videoID, playbackNonce())
+	if errors.Is(err, ErrPrivate) {
+		return nil
+	}
 	return err
 }
 
 // reportPlay asks for the player response of videoID, reports the play to
 // its videostatsPlaybackUrl with the playback nonce cpn, and returns the
-// response.
+// response. A private session that started while it asked keeps the play:
+// it fails with ErrPrivate, having sent nothing.
 func (c *Client) reportPlay(ctx context.Context, videoID, cpn string) (node, error) {
 	n, err := c.player(ctx, videoID)
 	if err != nil {
@@ -48,6 +53,9 @@ func (c *Client) reportPlay(ctx context.Context, videoID, cpn string) (node, err
 	q.Set("c", clientName)
 	q.Set("cpn", cpn)
 	u.RawQuery = q.Encode()
+	if c.privacy().Plays {
+		return node{}, ErrPrivate
+	}
 	return n, c.ping(ctx, u)
 }
 

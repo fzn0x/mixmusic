@@ -59,6 +59,9 @@ type Client struct {
 	// among those it is signed in to: a browser signed in to several
 	// numbers them from 0.
 	authUser int
+	// private is what a private session keeps from the account (#662,
+	// private.go).
+	private Private
 	// premium is what YouTube Music's answers told of the account's
 	// Premium (premium.go).
 	premium premiumSeen

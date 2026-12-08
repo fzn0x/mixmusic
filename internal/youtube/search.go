@@ -39,13 +39,14 @@ var filterParams = map[Filter]string{
 var ErrUnknownFilter = errors.New("youtube music: unknown search filter")
 
 // Search returns what YouTube Music finds for query, of the kind filter
-// selects.
+// selects: signed out while a private session keeps the searches
+// (SetPrivate).
 func (c *Client) Search(ctx context.Context, query string, filter Filter) ([]media.Item, error) {
 	params, ok := filterParams[filter]
 	if !ok {
 		return nil, ErrUnknownFilter
 	}
-	n, err := c.call(ctx, "search", map[string]any{"query": query, "params": params}, nil)
+	n, err := c.callWith(ctx, musicClient, "search", map[string]any{"query": query, "params": params}, nil, c.searchOptions())
 	if err != nil {
 		return nil, err
 	}
@@ -187,9 +188,11 @@ func gatherResults(filters []Filter, found [][]media.Item, errs []error) (media.
 }
 
 // Suggestions returns what YouTube Music suggests for what the user typed
-// so far: searches, then songs, albums, artists and playlists.
+// so far: searches, then songs, albums, artists and playlists; signed out
+// while a private session keeps the searches, without the account's past
+// searches.
 func (c *Client) Suggestions(ctx context.Context, input string) (media.Suggestions, error) {
-	n, err := c.call(ctx, "music/get_search_suggestions", map[string]any{"input": input}, nil)
+	n, err := c.callWith(ctx, musicClient, "music/get_search_suggestions", map[string]any{"input": input}, nil, c.searchOptions())
 	if err != nil {
 		return media.Suggestions{}, err
 	}

@@ -137,7 +137,7 @@ func init() { addSettings(colorTypeRows, 20, (*shell).accentRows) }
 // accentRows choose where the accent colour comes from.
 func (s *shell) accentRows(c *ui.Context) {
 	artwork, accent := locales.AppearanceArtworkAccent(), locales.AppearanceAccentFallback()
-	if s.set.ColorSource != settings.ColorsTheme {
+	if s.colorsFromFile() {
 		artwork = locales.AppearanceArtworkAccentOverFile()
 		accent = locales.AppearanceAccentFallbackOverFile()
 	}
@@ -457,7 +457,7 @@ func (s *shell) chosenAccent() ui.Color {
 // wornColors are the colour file's colours the look wears, none while the
 // theme's show.
 func (s *shell) wornColors() colorfile.Colors {
-	if s.set.ColorSource == settings.ColorsTheme {
+	if !s.colorsFromFile() {
 		return colorfile.Colors{}
 	}
 	return s.colorFile.Colors

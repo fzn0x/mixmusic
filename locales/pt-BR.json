@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Sem mudança",
   "lyricsLookSize": "Tamanho da letra",
   "lyricsLookSizeDesc": "O tamanho da letra no painel, na página de tocando agora e no mini player, além do Tamanho do texto e do Zoom. A letra em tela cheia tem seu próprio tamanho, em Aparência › Estilo da letra.",
+  "lyricsLookSizeDescPhone": "O tamanho da letra no painel Tocando agora, além do Tamanho do texto e do Zoom. A letra em tela cheia tem seu próprio tamanho, em Aparência › Estilo da letra.",
   "lyricsLookSpacing": "Espaçamento entre linhas",
   "lyricsLookSpacingDesc": "O espaço entre as linhas da letra, aqui e na letra em tela cheia: 1× é como era antes.",
   "lyricsLooking": "Procurando a letra…",

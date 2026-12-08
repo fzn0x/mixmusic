@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Değişmeden",
   "lyricsLookSize": "Şarkı sözü boyutu",
   "lyricsLookSizeDesc": "Şarkı sözlerinin panelde, Şimdi çalıyor sayfasında ve mini oynatıcıda ne kadar büyük olduğu; Metin boyutu ve Yakınlaştırma ayarlarının üzerine eklenir. Tam ekran şarkı sözlerinin kendi boyutu Görünüm › Şarkı sözü stili bölümündedir.",
+  "lyricsLookSizeDescPhone": "Şarkı sözlerinin Şimdi çalıyor panelinde ne kadar büyük olduğu; Metin boyutu ve Yakınlaştırma ayarlarının üzerine eklenir. Tam ekran şarkı sözlerinin kendi boyutu Görünüm › Şarkı sözü stili bölümündedir.",
   "lyricsLookSpacing": "Satır aralığı",
   "lyricsLookSpacingDesc": "Şarkı sözü satırları arasındaki boşluk, burada ve tam ekran şarkı sözlerinde: 1× eskisi gibidir.",
   "lyricsLooking": "Şarkı sözleri aranıyor…",

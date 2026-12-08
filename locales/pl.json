@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Bez zmian",
   "lyricsLookSize": "Rozmiar tekstów piosenek",
   "lyricsLookSizeDesc": "Jak duży jest tekst piosenki w panelu, na stronie „Teraz odtwarzane” i w mini odtwarzaczu, dodatkowo do ustawień „Rozmiar tekstu” i „Powiększenie”. Tekst piosenki na pełnym ekranie ma własny rozmiar, w Wygląd › Styl tekstu piosenki.",
+  "lyricsLookSizeDescPhone": "Jak duży jest tekst piosenki w panelu „Teraz odtwarzane”, dodatkowo do ustawień „Rozmiar tekstu” i „Powiększenie”. Tekst piosenki na pełnym ekranie ma własny rozmiar, w Wygląd › Styl tekstu piosenki.",
   "lyricsLookSpacing": "Interlinia",
   "lyricsLookSpacingDesc": "Odstęp między wierszami tekstu piosenki, tutaj i w tekście piosenki na pełnym ekranie: 1× to tak jak było.",
   "lyricsLooking": "Szukanie tekstu piosenki…",

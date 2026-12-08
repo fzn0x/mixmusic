@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Bez zmeny",
   "lyricsLookSize": "Veľkosť textov skladieb",
   "lyricsLookSizeDesc": "Aké veľké sú texty na paneli, na stránke práve hrajúcej skladby a v miniprehrávači, navyše k nastaveniam „Veľkosť textu“ a „Priblíženie“. Texty na celú obrazovku majú vlastnú veľkosť, vo Vzhľad › Štýl textov.",
+  "lyricsLookSizeDescPhone": "Aké veľké sú texty na paneli práve hrajúcej skladby, navyše k nastaveniam „Veľkosť textu“ a „Priblíženie“. Texty na celú obrazovku majú vlastnú veľkosť, vo Vzhľad › Štýl textov.",
   "lyricsLookSpacing": "Riadkovanie",
   "lyricsLookSpacingDesc": "Medzera medzi riadkami textov, tu aj v textoch na celú obrazovku: 1× je ako predtým.",
   "lyricsLooking": "Hľadajú sa texty…",

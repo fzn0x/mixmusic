@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Tetap",
   "lyricsLookSize": "Ukuran lirik",
   "lyricsLookSizeDesc": "Seberapa besar lirik di panel lirik, di halaman sedang diputar, dan di pemutar mini, di atas Ukuran teks dan Zoom. Lirik layar penuh punya ukurannya sendiri, di Tampilan › Gaya lirik.",
+  "lyricsLookSizeDescPhone": "Seberapa besar lirik di panel sedang diputar, di atas Ukuran teks dan Zoom. Lirik layar penuh punya ukurannya sendiri, di Tampilan › Gaya lirik.",
   "lyricsLookSpacing": "Spasi baris",
   "lyricsLookSpacingDesc": "Jarak antarbaris lirik, di sini dan di lirik layar penuh: 1× sama seperti semula.",
   "lyricsLooking": "Mencari lirik…",

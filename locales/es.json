@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Sin cambios",
   "lyricsLookSize": "Tamaño de la letra",
   "lyricsLookSizeDesc": "El tamaño de la letra en el panel, en la página de En reproducción y en el minirreproductor, además de Tamaño del texto y Zoom. La letra a pantalla completa tiene su propio tamaño, en Apariencia › Estilo de la letra.",
+  "lyricsLookSizeDescPhone": "El tamaño de la letra en el panel En reproducción, además de Tamaño del texto y Zoom. La letra a pantalla completa tiene su propio tamaño, en Apariencia › Estilo de la letra.",
   "lyricsLookSpacing": "Interlineado",
   "lyricsLookSpacingDesc": "El espacio entre las líneas de la letra, aquí y en la letra a pantalla completa: 1× es como estaban.",
   "lyricsLooking": "Buscando la letra…",

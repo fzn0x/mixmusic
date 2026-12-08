@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Tidak berubah",
   "lyricsLookSize": "Saiz lirik",
   "lyricsLookSizeDesc": "Saiz lirik dalam panel lirik, pada halaman sedang dimainkan dan dalam pemain mini, di atas Saiz teks dan Zum. Lirik skrin penuh mempunyai saiznya sendiri, dalam Penampilan › Gaya lirik.",
+  "lyricsLookSizeDescPhone": "Saiz lirik dalam panel sedang dimainkan, di atas Saiz teks dan Zum. Lirik skrin penuh mempunyai saiznya sendiri, dalam Penampilan › Gaya lirik.",
   "lyricsLookSpacing": "Jarak baris",
   "lyricsLookSpacingDesc": "Ruang antara baris lirik, di sini dan dalam lirik skrin penuh: 1× ialah seperti asal.",
   "lyricsLooking": "Mencari lirik…",

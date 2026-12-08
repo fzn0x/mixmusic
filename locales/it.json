@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Invariate",
   "lyricsLookSize": "Grandezza dei testi",
   "lyricsLookSizeDesc": "Quanto sono grandi i testi nel pannello, nella pagina In riproduzione e nel mini player, oltre a Dimensione del testo e Zoom. I testi a schermo intero hanno una dimensione propria, in Aspetto › Stile dei testi.",
+  "lyricsLookSizeDescPhone": "Quanto sono grandi i testi nel pannello In riproduzione, oltre a Dimensione del testo e Zoom. I testi a schermo intero hanno una dimensione propria, in Aspetto › Stile dei testi.",
   "lyricsLookSpacing": "Interlinea",
   "lyricsLookSpacingDesc": "Lo spazio tra le righe dei testi, qui e nei testi a schermo intero: 1× è come erano prima.",
   "lyricsLooking": "Ricerca dei testi…",

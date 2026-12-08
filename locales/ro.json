@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Neschimbat",
   "lyricsLookSize": "Mărimea versurilor",
   "lyricsLookSizeDesc": "Cât de mari sunt versurile în panou, pe pagina Se redă acum și în mini player, peste Dimensiunea textului și Zoom. Versurile pe tot ecranul au propria dimensiune, în Înfățișare › Stilul versurilor.",
+  "lyricsLookSizeDescPhone": "Cât de mari sunt versurile în panoul Se redă acum, peste Dimensiunea textului și Zoom. Versurile pe tot ecranul au propria dimensiune, în Înfățișare › Stilul versurilor.",
   "lyricsLookSpacing": "Spațiere între rânduri",
   "lyricsLookSpacingDesc": "Spațiul dintre rândurile versurilor, aici și în versurile pe tot ecranul: 1× este cum erau înainte.",
   "lyricsLooking": "Se caută versurile…",

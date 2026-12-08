@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "そのまま",
   "lyricsLookSize": "歌詞のサイズ",
   "lyricsLookSizeDesc": "パネル、再生中ページ、ミニプレーヤーでの歌詞の大きさです。「文字サイズ」と「ズーム」に加えて適用されます。全画面歌詞のサイズは「外観 › 歌詞のスタイル」で別に設定します。",
+  "lyricsLookSizeDescPhone": "再生中シートでの歌詞の大きさです。「文字サイズ」と「ズーム」に加えて適用されます。全画面歌詞のサイズは「外観 › 歌詞のスタイル」で別に設定します。",
   "lyricsLookSpacing": "行間",
   "lyricsLookSpacingDesc": "歌詞の行と行の間隔です。ここと全画面歌詞に適用されます。1×で元の間隔です。",
   "lyricsLooking": "歌詞を探しています…",

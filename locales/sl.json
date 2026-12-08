@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Brez sprememb",
   "lyricsLookSize": "Velikost besedil pesmi",
   "lyricsLookSizeDesc": "Kako veliko je besedilo pesmi na plošči, na strani Zdaj se predvaja in v mini predvajalniku, poleg nastavitev »Velikost besedila« in »Povečava«. Besedilo čez ves zaslon ima svojo velikost, v Videz › Slog besedila.",
+  "lyricsLookSizeDescPhone": "Kako veliko je besedilo pesmi na plošči Zdaj se predvaja, poleg nastavitev »Velikost besedila« in »Povečava«. Besedilo čez ves zaslon ima svojo velikost, v Videz › Slog besedila.",
   "lyricsLookSpacing": "Razmik med vrsticami",
   "lyricsLookSpacingDesc": "Razmik med vrsticami besedila pesmi, tukaj in v besedilu čez ves zaslon: 1× je tako kot prej.",
   "lyricsLooking": "Iskanje besedila …",

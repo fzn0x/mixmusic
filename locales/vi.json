@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Giữ nguyên",
   "lyricsLookSize": "Cỡ lời bài hát",
   "lyricsLookSizeDesc": "Độ lớn của lời bài hát trong khung lời, trên trang đang phát và trong trình phát mini, thêm vào Cỡ chữ và Thu phóng. Lời bài hát toàn màn hình có cỡ riêng, trong Diện mạo › Kiểu lời bài hát.",
+  "lyricsLookSizeDescPhone": "Độ lớn của lời bài hát trong bảng đang phát, thêm vào Cỡ chữ và Thu phóng. Lời bài hát toàn màn hình có cỡ riêng, trong Diện mạo › Kiểu lời bài hát.",
   "lyricsLookSpacing": "Giãn dòng",
   "lyricsLookSpacingDesc": "Khoảng cách giữa các dòng lời bài hát, ở đây và trong lời bài hát toàn màn hình: 1× là như cũ.",
   "lyricsLooking": "Đang tìm lời bài hát…",

@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Nemainītas",
   "lyricsLookSize": "Dziesmas vārdu izmērs",
   "lyricsLookSizeDesc": "Cik lieli ir dziesmas vārdi panelī, lapā Tagad skan un mini atskaņotājā, papildus iestatījumiem „Teksta izmērs” un „Tālummaiņa”. Pilnekrāna dziesmas vārdiem ir savs izmērs sadaļā Izskats › Dziesmas vārdu stils.",
+  "lyricsLookSizeDescPhone": "Cik lieli ir dziesmas vārdi panelī Tagad skan, papildus iestatījumiem „Teksta izmērs” un „Tālummaiņa”. Pilnekrāna dziesmas vārdiem ir savs izmērs sadaļā Izskats › Dziesmas vārdu stils.",
   "lyricsLookSpacing": "Rindstarpa",
   "lyricsLookSpacingDesc": "Atstarpe starp dziesmas vārdu rindām, šeit un pilnekrāna dziesmas vārdos: 1× ir tā, kā bija.",
   "lyricsLooking": "Meklē dziesmas vārdus…",

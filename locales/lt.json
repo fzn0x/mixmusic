@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Nepakeistos",
   "lyricsLookSize": "Dainos žodžių dydis",
   "lyricsLookSizeDesc": "Kokio dydžio dainos žodžiai skydelyje, puslapyje Dabar groja ir mini grotuve, be nustatymų „Teksto dydis“ ir „Mastelis“. Viso ekrano dainos žodžiai turi savo dydį skiltyje Išvaizda › Dainos žodžių stilius.",
+  "lyricsLookSizeDescPhone": "Kokio dydžio dainos žodžiai skydelyje Dabar groja, be nustatymų „Teksto dydis“ ir „Mastelis“. Viso ekrano dainos žodžiai turi savo dydį skiltyje Išvaizda › Dainos žodžių stilius.",
   "lyricsLookSpacing": "Tarpai tarp eilučių",
   "lyricsLookSpacingDesc": "Tarpas tarp dainos žodžių eilučių, čia ir viso ekrano dainos žodžiuose: 1× yra kaip buvo.",
   "lyricsLooking": "Ieškoma dainos žodžių…",

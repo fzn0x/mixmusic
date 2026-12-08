@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Unverändert",
   "lyricsLookSize": "Songtextgröße",
   "lyricsLookSizeDesc": "Wie groß der Songtext im Panel, auf der Seite der aktuellen Wiedergabe und im Mini-Player ist, zusätzlich zu Textgröße und Zoom. Der Vollbild-Songtext hat seine eigene Größe, unter Darstellung › Songtext-Stil.",
+  "lyricsLookSizeDescPhone": "Wie groß der Songtext im Panel der aktuellen Wiedergabe ist, zusätzlich zu Textgröße und Zoom. Der Vollbild-Songtext hat seine eigene Größe, unter Darstellung › Songtext-Stil.",
   "lyricsLookSpacing": "Zeilenabstand",
   "lyricsLookSpacingDesc": "Der Abstand zwischen den Zeilen des Songtextes, hier und im Vollbild-Songtext: 1× ist der bisherige Abstand.",
   "lyricsLooking": "Songtext wird gesucht…",

@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Aldatu gabe",
   "lyricsLookSize": "Letraren tamaina",
   "lyricsLookSizeDesc": "Letraren tamaina panelean, orain erreproduzitzen orrian eta erreproduzitzaile txikian, Testuaren tamaina eta Zooma ezarpenen gainetik. Pantaila osoko letrak bere tamaina du, Itxura › Letraren estiloa atalean.",
+  "lyricsLookSizeDescPhone": "Letraren tamaina orain erreproduzitzen panelean, Testuaren tamaina eta Zooma ezarpenen gainetik. Pantaila osoko letrak bere tamaina du, Itxura › Letraren estiloa atalean.",
   "lyricsLookSpacing": "Lerroartea",
   "lyricsLookSpacingDesc": "Letraren lerroen arteko tartea, hemen eta pantaila osoko letran: 1× lehen zegoen bezala da.",
   "lyricsLooking": "Letra bilatzen…",

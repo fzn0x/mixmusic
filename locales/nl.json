@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Ongewijzigd",
   "lyricsLookSize": "Songtekstgrootte",
   "lyricsLookSizeDesc": "Hoe groot de songtekst is in het paneel, op de pagina Nu aan het afspelen en in de miniplayer, bovenop Tekstgrootte en Zoom. De songtekst op volledig scherm heeft een eigen grootte, in Uiterlijk › Songtekststijl.",
+  "lyricsLookSizeDescPhone": "Hoe groot de songtekst is in het paneel Nu aan het afspelen, bovenop Tekstgrootte en Zoom. De songtekst op volledig scherm heeft een eigen grootte, in Uiterlijk › Songtekststijl.",
   "lyricsLookSpacing": "Regelafstand",
   "lyricsLookSpacingDesc": "De ruimte tussen de regels van de songtekst, hier en in de songtekst op volledig scherm: 1× is zoals het was.",
   "lyricsLooking": "Zoeken naar de songtekst…",

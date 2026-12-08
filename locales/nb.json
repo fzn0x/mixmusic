@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Uendret",
   "lyricsLookSize": "Størrelse på sangtekst",
   "lyricsLookSizeDesc": "Hvor store sangtekstene er i panelet, på siden «Spilles nå» og i minispilleren, i tillegg til «Tekststørrelse» og «Zoom». Sangteksten i fullskjerm har sin egen størrelse, under Utseende › Tekststil.",
+  "lyricsLookSizeDescPhone": "Hvor store sangtekstene er i panelet «Spilles nå», i tillegg til «Tekststørrelse» og «Zoom». Sangteksten i fullskjerm har sin egen størrelse, under Utseende › Tekststil.",
   "lyricsLookSpacing": "Linjeavstand",
   "lyricsLookSpacingDesc": "Avstanden mellom linjene i sangteksten, her og i sangteksten i fullskjerm: 1× er som før.",
   "lyricsLooking": "Leter etter sangteksten …",

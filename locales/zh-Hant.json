@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "不變",
   "lyricsLookSize": "歌詞大小",
   "lyricsLookSizeDesc": "歌詞在面板、「正在播放」頁面和迷你播放器中的大小，會疊加在「文字大小」和「縮放」之上。全螢幕歌詞的大小另外設定，位於「外觀 › 歌詞樣式」。",
+  "lyricsLookSizeDescPhone": "歌詞在「正在播放」面板中的大小，會疊加在「文字大小」和「縮放」之上。全螢幕歌詞的大小另外設定，位於「外觀 › 歌詞樣式」。",
   "lyricsLookSpacing": "行距",
   "lyricsLookSpacingDesc": "歌詞各行之間的距離，適用於這裡和全螢幕歌詞：1× 即為原本的行距。",
   "lyricsLooking": "正在尋找歌詞…",

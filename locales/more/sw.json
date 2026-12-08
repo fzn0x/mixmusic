@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Bila mabadiliko",
   "lyricsLookSize": "Ukubwa wa maneno ya wimbo",
   "lyricsLookSizeDesc": "Ukubwa wa maneno ya wimbo kwenye paneli, kwenye ukurasa wa inayocheza sasa na kwenye kicheza kidogo, juu ya “Ukubwa wa maandishi” na “Ukuzaji”. Maneno ya wimbo katika skrini nzima yana ukubwa wake, katika “Mwonekano › Mtindo wa maneno ya wimbo”.",
+  "lyricsLookSizeDescPhone": "Ukubwa wa maneno ya wimbo kwenye paneli ya Inayocheza sasa, juu ya “Ukubwa wa maandishi” na “Ukuzaji”. Maneno ya wimbo katika skrini nzima yana ukubwa wake, katika “Mwonekano › Mtindo wa maneno ya wimbo”.",
   "lyricsLookSpacing": "Nafasi kati ya mistari",
   "lyricsLookSpacingDesc": "Nafasi kati ya mistari ya maneno ya wimbo, hapa na katika maneno ya wimbo katika skrini nzima: 1× ni kama ilivyokuwa.",
   "lyricsLooking": "Inatafuta maneno ya wimbo…",

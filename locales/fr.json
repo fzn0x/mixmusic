@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Inchangées",
   "lyricsLookSize": "Taille des paroles",
   "lyricsLookSizeDesc": "La taille des paroles dans le panneau, sur la page En cours de lecture et dans le mini-lecteur, en plus de Taille du texte et du Zoom. Les paroles en plein écran ont leur propre taille, dans Apparence › Style des paroles.",
+  "lyricsLookSizeDescPhone": "La taille des paroles dans le volet En cours de lecture, en plus de Taille du texte et du Zoom. Les paroles en plein écran ont leur propre taille, dans Apparence › Style des paroles.",
   "lyricsLookSpacing": "Interligne",
   "lyricsLookSpacingDesc": "L’espace entre les lignes des paroles, ici et dans les paroles en plein écran : 1× correspond à l’espacement d’origine.",
   "lyricsLooking": "Recherche des paroles…",

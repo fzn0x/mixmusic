@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Sen cambios",
   "lyricsLookSize": "Tamaño das letras",
   "lyricsLookSizeDesc": "O tamaño das letras no panel, na páxina de reprodución actual e no minirreprodutor, ademais de Tamaño do texto e Zoom. As letras en pantalla completa teñen o seu propio tamaño, en Aparencia › Estilo das letras.",
+  "lyricsLookSizeDescPhone": "O tamaño das letras no panel de reprodución actual, ademais de Tamaño do texto e Zoom. As letras en pantalla completa teñen o seu propio tamaño, en Aparencia › Estilo das letras.",
   "lyricsLookSpacing": "Espazado entre liñas",
   "lyricsLookSpacingDesc": "O espazo entre as liñas das letras, aquí e nas letras en pantalla completa: 1× é como estaban.",
   "lyricsLooking": "Buscando as letras…",

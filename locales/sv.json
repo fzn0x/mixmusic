@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Oförändrad",
   "lyricsLookSize": "Storlek på låttext",
   "lyricsLookSizeDesc": "Hur stor låttexten är i panelen, på sidan Spelas nu och i minispelaren, utöver ”Textstorlek” och ”Zoom”. Låttexten i helskärm har sin egen storlek, under Utseende › Låttextstil.",
+  "lyricsLookSizeDescPhone": "Hur stor låttexten är i panelen Spelas nu, utöver ”Textstorlek” och ”Zoom”. Låttexten i helskärm har sin egen storlek, under Utseende › Låttextstil.",
   "lyricsLookSpacing": "Radavstånd",
   "lyricsLookSpacingDesc": "Avståndet mellan låttextens rader, här och i låttexten i helskärm: 1× är som förut.",
   "lyricsLooking": "Söker efter låttexten…",

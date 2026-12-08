@@ -1953,6 +1953,7 @@
   "lyricsLookOthersSame": "不变",
   "lyricsLookSize": "歌词大小",
   "lyricsLookSizeDesc": "歌词在面板、正在播放页面和迷你播放器中的大小，在“文字大小”和“缩放”的基础上叠加。全屏歌词的大小单独设置，位于“外观 › 歌词样式”。",
+  "lyricsLookSizeDescPhone": "歌词在正在播放面板中的大小，在“文字大小”和“缩放”的基础上叠加。全屏歌词的大小单独设置，位于“外观 › 歌词样式”。",
   "lyricsLookSpacing": "行距",
   "lyricsLookSpacingDesc": "歌词各行之间的距离，适用于此处和全屏歌词：1× 即为原来的行距。",
   "lyricsLooking": "正在查找歌词…",

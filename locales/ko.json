@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "그대로",
   "lyricsLookSize": "가사 크기",
   "lyricsLookSizeDesc": "패널, 지금 재생 중 페이지, 미니 플레이어에서 가사가 표시되는 크기로, 글자 크기와 확대/축소에 더해 적용됩니다. 전체 화면 가사는 모양 › 가사 스타일에서 따로 크기를 정합니다.",
+  "lyricsLookSizeDescPhone": "지금 재생 중 시트에서 가사가 표시되는 크기로, 글자 크기와 확대/축소에 더해 적용됩니다. 전체 화면 가사는 모양 › 가사 스타일에서 따로 크기를 정합니다.",
   "lyricsLookSpacing": "줄 간격",
   "lyricsLookSpacingDesc": "가사 줄 사이의 간격입니다. 여기와 전체 화면 가사에 적용됩니다. 1×는 원래 간격입니다.",
   "lyricsLooking": "가사를 찾는 중…",

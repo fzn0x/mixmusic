@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Bez promjene",
   "lyricsLookSize": "Veličina tekstova pjesama",
   "lyricsLookSizeDesc": "Koliko je velik tekst pjesme na ploči, na stranici trenutačne reprodukcije i u mini playeru, povrh postavki Veličina teksta i Zumiranje. Tekst pjesme na cijelom zaslonu ima vlastitu veličinu, u Izgled › Stil teksta pjesme.",
+  "lyricsLookSizeDescPhone": "Koliko je velik tekst pjesme na ploči trenutačne reprodukcije, povrh postavki Veličina teksta i Zumiranje. Tekst pjesme na cijelom zaslonu ima vlastitu veličinu, u Izgled › Stil teksta pjesme.",
   "lyricsLookSpacing": "Prored",
   "lyricsLookSpacingDesc": "Razmak između redaka teksta pjesme, ovdje i u tekstu pjesme na cijelom zaslonu: 1× je kao prije.",
   "lyricsLooking": "Traženje teksta pjesme…",

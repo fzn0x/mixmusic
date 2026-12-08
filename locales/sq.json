@@ -1951,6 +1951,7 @@
   "lyricsLookOthersSame": "Pa ndryshim",
   "lyricsLookSize": "Shkalla e tekstit të këngës",
   "lyricsLookSizeDesc": "Sa i madh është teksti i këngës te paneli, te faqja Po luhet tani dhe te luajtësi i vogël, mbi Madhësinë e tekstit dhe Zmadhimin. Teksti në ekran të plotë ka madhësinë e vet, te Dukja › Stili i tekstit.",
+  "lyricsLookSizeDescPhone": "Sa i madh është teksti i këngës te paneli Po luhet tani, mbi Madhësinë e tekstit dhe Zmadhimin. Teksti në ekran të plotë ka madhësinë e vet, te Dukja › Stili i tekstit.",
   "lyricsLookSpacing": "Hapësira mes rreshtave",
   "lyricsLookSpacingDesc": "Hapësira mes rreshtave të tekstit, këtu dhe te teksti në ekran të plotë: 1× është si ishin më parë.",
   "lyricsLooking": "Po kërkohet teksti…",

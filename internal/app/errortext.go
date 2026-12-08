@@ -35,6 +35,11 @@ func ErrorText(err error) string {
 	if err == nil {
 		return ""
 	}
+	// A request that failed at the proxy says so, naming it, whatever
+	// it was (#660).
+	if said, ok := proxyText(err); ok {
+		return said
+	}
 	for e := range errorChain(err) {
 		said, ok := WordsOf(e)
 		if !ok {
@@ -163,6 +168,10 @@ func streamReasonText(reason string) (string, bool) {
 	case stream.ReasonSignedIn:
 		return locales.ErrorStreamSignedInOnly(), true
 	case stream.ReasonCountry:
+		// The proxy's address decides the country YouTube sees (#660).
+		if proxy := youtubeProxy(); proxy != "" {
+			return locales.ErrorStreamCountryProxy(proxy), true
+		}
 		return locales.ErrorStreamCountry(), true
 	case stream.ReasonPrivate:
 		return locales.ErrorStreamPrivate(), true

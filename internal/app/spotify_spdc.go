@@ -169,6 +169,7 @@ func (s *Accounts) SpotifyWebLogin(ctx context.Context) (AccountsStatus, error) 
 		Height: 720,
 		URL:    spotifyWebLoginURL,
 	})
+	s.a.answerProxySignIn(win)
 
 	check := func() {
 		dc, key, spt := spotifyWindowSession()

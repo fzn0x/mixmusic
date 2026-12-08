@@ -326,6 +326,7 @@ func (s *Accounts) YouTubeLogin(ctx context.Context) (AccountsStatus, error) {
 		Height: 720,
 		URL:    youtubeSignInURL,
 	})
+	s.a.answerProxySignIn(win)
 	check := func(url string) {
 		if !strings.HasPrefix(url, "https://music.youtube.com") {
 			return

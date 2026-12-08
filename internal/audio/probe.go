@@ -68,15 +68,17 @@ func firstAudio(tr track) error {
 // cantPlay wraps err, a deck's, in ErrCantPlay.
 func cantPlay(err error) error { return fmt.Errorf("%w: %v", ErrCantPlay, err) }
 
-// probeMP3 decodes the first frames of an MP3 file, without the scan of
-// its frames go-mp3 makes of a file it can seek, and reads its length: of
-// its LAME tag, else of the frames its Xing, Info or VBRI header counts,
-// as a file of a variable bitrate has, else of its bitrate and size. Of a
-// file of a variable bitrate whose header counts more than it holds, as
-// one cut short, it counts the frames there are.
+// probeMP3 decodes the first frames of an MP3 file, past its ID3v2 tag,
+// without the scan of its frames go-mp3 makes of a file it can seek, and
+// reads its length: of its LAME tag, else of the frames its Xing, Info or
+// VBRI header counts, as a file of a variable bitrate has, else of its
+// bitrate and size. Of a file of a variable bitrate whose header counts
+// more than it holds, as one cut short, it counts the frames there are.
 func probeMP3(src io.ReadSeeker) (time.Duration, error) {
 	h := readMP3Header(src)
-	if _, err := src.Seek(0, io.SeekStart); err != nil {
+	// The decoder starts at the first frame: a tag a large cover is in
+	// would fill the window it reads, and leave it no frame (#1107).
+	if _, err := src.Seek(mp3AudioStart(src), io.SeekStart); err != nil {
 		return 0, err
 	}
 	var d *mp3.Decoder
@@ -119,15 +121,7 @@ const mp3MaxFrames = 1 << 20
 // the frame of a Xing header as silence, and the last, cut short, whole.
 // 0 when it can't tell.
 func mp3Frames(src io.ReadSeeker) time.Duration {
-	at := int64(0)
-	var h [10]byte
-	if _, err := readAt(src, 0, h[:]); err == nil && string(h[:3]) == "ID3" && h[6]|h[7]|h[8]|h[9] < 0x80 {
-		at = 10 + (int64(h[6])<<21 | int64(h[7])<<14 | int64(h[8])<<7 | int64(h[9]))
-		if h[5]&0x10 != 0 {
-			at += 10
-		}
-	}
-	if _, err := src.Seek(at, io.SeekStart); err != nil {
+	if _, err := src.Seek(mp3AudioStart(src), io.SeekStart); err != nil {
 		return 0
 	}
 	r := bufio.NewReaderSize(src, 64<<10)
@@ -175,11 +169,7 @@ func mp3Length(src io.ReadSeeker) time.Duration {
 	if err != nil {
 		return 0
 	}
-	var h [10]byte
-	at := int64(0)
-	if _, err := readAt(src, 0, h[:]); err == nil && string(h[:3]) == "ID3" && h[6]|h[7]|h[8]|h[9] < 0x80 {
-		at = 10 + (int64(h[6])<<21 | int64(h[7])<<14 | int64(h[8])<<7 | int64(h[9]))
-	}
+	at := mp3AudioStart(src)
 	var f [4]byte
 	if _, err := readAt(src, at, f[:]); err != nil || !mpegFrame(f[:]) {
 		return 0

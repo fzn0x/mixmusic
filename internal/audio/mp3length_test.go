@@ -3,6 +3,7 @@ package audio
 import (
 	"bytes"
 	"encoding/binary"
+	"slices"
 	"testing"
 	"time"
 )
@@ -100,6 +101,9 @@ func sameRate(kbps, n int) []int {
 func TestProbeMP3Length(t *testing.T) {
 	low := sameRate(32, 40)
 	id3 := append([]byte("ID3\x03\x00\x00\x00\x00\x00\x64"), make([]byte, 100)...)
+	// A tag of 2 MB, as a large cover makes, past the window of the file
+	// the probe decodes (#1107).
+	cover := append([]byte("ID3\x03\x00\x00\x01\x00\x00\x00"), make([]byte, 2<<20)...)
 	ms := time.Millisecond
 	for _, c := range []struct {
 		name       string
@@ -113,6 +117,8 @@ func TestProbeMP3Length(t *testing.T) {
 		{"VBRI in mono", silentMP3(mp3Mono, vbriHead(1, 40), low...), 960 * ms, 984 * ms},
 		{"constant bitrate without a header", silentMP3(mp3Stereo, nil, sameRate(128, 40)...), 960 * ms, 960 * ms},
 		{"Info without a LAME tag, after ID3", append(id3, silentMP3(mp3Stereo, xingHead("Info", 40, false, 0, 0), sameRate(128, 40)...)...), 960 * ms, 984 * ms},
+		{"Xing with a LAME tag, after a cover", slices.Concat(cover, silentMP3(mp3Stereo, xingHead("Xing", 40, true, 576, 1152), low...)), 924 * ms, 924 * ms},
+		{"constant bitrate, after a cover", slices.Concat(cover, silentMP3(mp3Stereo, nil, sameRate(128, 40)...)), 960 * ms, 960 * ms},
 		// Of the frames there then, the header's frame with the others.
 		{"Xing counting more than the file holds", silentMP3(mp3Stereo, xingHead("Xing", 1<<31, true, 576, 1152), sameRate(128, 40)...), 984 * ms, 984 * ms},
 		// The start of a longer file of a variable bitrate: of the frames

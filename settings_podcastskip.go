@@ -14,14 +14,14 @@ func init() { addSettings(speedRows, 30, (*shell).skipBackRow) }
 // skipBackRow sets how far an episode skips back (#647), below the
 // podcasts' speed.
 func (s *shell) skipBackRow(c *ui.Context) {
-	s.skipRow(c, "skip-back", locales.SpeedSkipBack(), locales.SpeedSkipBackAbout(), &s.set.PodcastSkip.Back)
+	s.skipRow(c, "skip-back", locales.SpeedSkipBack(), s.keysOr(locales.SpeedSkipBackAbout, locales.SpeedSkipBackAboutTouch), &s.set.PodcastSkip.Back)
 }
 
 func init() { addSettings(speedRows, 40, (*shell).skipForwardRow) }
 
 // skipForwardRow sets how far an episode skips ahead.
 func (s *shell) skipForwardRow(c *ui.Context) {
-	s.skipRow(c, "skip-forward", locales.SpeedSkipForward(), locales.SpeedSkipForwardAbout(), &s.set.PodcastSkip.Forward)
+	s.skipRow(c, "skip-forward", locales.SpeedSkipForward(), s.keysOr(locales.SpeedSkipForwardAbout, locales.SpeedSkipForwardAboutTouch), &s.set.PodcastSkip.Forward)
 }
 
 // skipRow chooses the seconds of a skip among settings.SkipChoices, in a

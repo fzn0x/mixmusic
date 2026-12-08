@@ -133,7 +133,7 @@ func (s *shell) homeEditor(c *ui.Context) {
 			s.home.resetting = true
 		}
 	})
-	ui.Text(c, locales.HomeEditHint()).
+	ui.Text(c, s.keysOr(locales.HomeEditHint, locales.HomeEditHintTouch)).
 		FontSize(k.bodySize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 24)
 	a := arrangement{list: "home", full: full, shown: shown, set: s.setHomeShelves, focus: &s.home.focus}
 	ui.Column(c.Key("home-shelves")).Gap(4).Margin(0, 0, k.sections()).Children(func() {

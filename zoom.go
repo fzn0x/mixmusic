@@ -200,10 +200,11 @@ func isZoom(id string) bool {
 
 func init() { addSettings(colorTypeRows, 30, (*shell).zoomRow) }
 
-// zoomRow is the setting of the zoom, in Settings › Appearance.
+// zoomRow is the setting of the zoom, in Settings › Appearance. Its keys
+// show where the window shows keys (showsKeys).
 func (s *shell) zoomRow(c *ui.Context) {
 	description := locales.MenuZoomDescription()
-	if keys := s.zoomKeys(); keys != "" {
+	if keys := s.zoomKeys(); keys != "" && s.showsKeys() {
 		description += " " + keys
 	}
 	if limit := s.zoomLimit(); limit != "" {

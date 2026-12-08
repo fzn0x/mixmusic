@@ -320,12 +320,16 @@ func (s *shell) dayChart(c *ui.Context, st library.Stats) {
 // barChart draws bars as columns in the accent, the peak's minutes above
 // it. A column's tip shows above it as the pointer comes on it, or the
 // arrow keys go to it while the chart has the focus, which reads it out;
-// tip keeps which.
+// tip keeps which. keys tells screen readers of the arrow keys, where the
+// window shows keys.
 func (s *shell) barChart(c *ui.Context, key string, bars []chartBar, tip *dayTip, label, keys string) {
 	k := &s.lk
 	n := len(bars)
 	if n == 0 {
 		return
+	}
+	if !s.showsKeys() {
+		keys = ""
 	}
 	tip.day = min(tip.day, n-1)
 	peak, most := 0, 0

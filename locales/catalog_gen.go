@@ -19766,6 +19766,24 @@ func (msgs Messages) HomeEditHint() string {
 	return Catalog.Format(msgs.locale, "homeEditHint", nil)
 }
 
+// HomeEditHintTouch says "Drag a shelf onto another to move it there. A shelf you hide waits under them, to show again."
+// in the language the app shows.
+//
+// On a phone, or a tablet without a keyboard, under the buttons of Edit
+// home, over the list of Home's shelves: homeEditHint without its keys,
+// which a finger doesn't press.
+func HomeEditHintTouch() string { return In(i18n.Locale()).HomeEditHintTouch() }
+
+// HomeEditHintTouch says "Drag a shelf onto another to move it there. A shelf you hide waits under them, to show again."
+// in the language of msgs.
+//
+// On a phone, or a tablet without a keyboard, under the buttons of Edit
+// home, over the list of Home's shelves: homeEditHint without its keys,
+// which a finger doesn't press.
+func (msgs Messages) HomeEditHintTouch() string {
+	return Catalog.Format(msgs.locale, "homeEditHintTouch", nil)
+}
+
 // HomeEditLoadFailed says "Couldn't load your playlists"
 // in the language the app shows.
 func HomeEditLoadFailed() string { return In(i18n.Locale()).HomeEditLoadFailed() }
@@ -21580,6 +21598,26 @@ func (msgs Messages) LibraryEditTabsHint() string {
 	return Catalog.Format(msgs.locale, "libraryEditTabsHint", nil)
 }
 
+// LibraryEditTabsHintTouch says "Drag a tab onto another to move it there. A tab you hide waits under them, and still opens from its links."
+// in the language the app shows.
+//
+// On a phone or a tablet without a keyboard, or in a window too narrow for
+// the sidebar, under the buttons of Edit tabs, over the list of the
+// Library's tabs: libraryEditTabsHint without its keys and without the
+// sidebar, which a phone's tabs along the foot replace.
+func LibraryEditTabsHintTouch() string { return In(i18n.Locale()).LibraryEditTabsHintTouch() }
+
+// LibraryEditTabsHintTouch says "Drag a tab onto another to move it there. A tab you hide waits under them, and still opens from its links."
+// in the language of msgs.
+//
+// On a phone or a tablet without a keyboard, or in a window too narrow for
+// the sidebar, under the buttons of Edit tabs, over the list of the
+// Library's tabs: libraryEditTabsHint without its keys and without the
+// sidebar, which a phone's tabs along the foot replace.
+func (msgs Messages) LibraryEditTabsHintTouch() string {
+	return Catalog.Format(msgs.locale, "libraryEditTabsHintTouch", nil)
+}
+
 // LibraryEditTabsReset says "reset tabs"
 // in the language the app shows.
 //
@@ -23024,6 +23062,24 @@ func LibraryTagsManageHint() string { return In(i18n.Locale()).LibraryTagsManage
 // user's tags.
 func (msgs Messages) LibraryTagsManageHint() string {
 	return Catalog.Format(msgs.locale, "libraryTagsManageHint", nil)
+}
+
+// LibraryTagsManageHintTouch says "Drag a tag onto another to change the order of the chips. Choose one to rename it, change its colour, tag many items …"
+// in the language the app shows.
+//
+// On a phone, or a tablet without a keyboard, under the title of Manage
+// tags (libraryTagsManage), over the list of the user's tags:
+// libraryTagsManageHint without its keys.
+func LibraryTagsManageHintTouch() string { return In(i18n.Locale()).LibraryTagsManageHintTouch() }
+
+// LibraryTagsManageHintTouch says "Drag a tag onto another to change the order of the chips. Choose one to rename it, change its colour, tag many items …"
+// in the language of msgs.
+//
+// On a phone, or a tablet without a keyboard, under the title of Manage
+// tags (libraryTagsManage), over the list of the user's tags:
+// libraryTagsManageHint without its keys.
+func (msgs Messages) LibraryTagsManageHintTouch() string {
+	return Catalog.Format(msgs.locale, "libraryTagsManageHintTouch", nil)
 }
 
 // LibraryTagsManageItem says "Manage tags…"
@@ -28876,6 +28932,24 @@ func (msgs Messages) LyricsSourcesAbout() string {
 	return Catalog.Format(msgs.locale, "lyricsSourcesAbout", nil)
 }
 
+// LyricsSourcesAboutTouch says "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics. Drag a source onto a…"
+// in the language the app shows.
+//
+// On a phone, or a tablet without a keyboard, under Lyrics sources
+// (lyricsSourcesTitle), in Settings › Playback › Lyrics, over the list
+// of the sources: lyricsSourcesAbout without its keys.
+func LyricsSourcesAboutTouch() string { return In(i18n.Locale()).LyricsSourcesAboutTouch() }
+
+// LyricsSourcesAboutTouch says "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics. Drag a source onto a…"
+// in the language of msgs.
+//
+// On a phone, or a tablet without a keyboard, under Lyrics sources
+// (lyricsSourcesTitle), in Settings › Playback › Lyrics, over the list
+// of the sources: lyricsSourcesAbout without its keys.
+func (msgs Messages) LyricsSourcesAboutTouch() string {
+	return Catalog.Format(msgs.locale, "lyricsSourcesAboutTouch", nil)
+}
+
 // LyricsSourcesReset says "reset to default"
 // in the language the app shows.
 func LyricsSourcesReset() string { return In(i18n.Locale()).LyricsSourcesReset() }
@@ -29212,6 +29286,24 @@ func (msgs Messages) LyricsTimingEarlierTip() string {
 	return Catalog.Format(msgs.locale, "lyricsTimingEarlierTip", nil)
 }
 
+// LyricsTimingEarlierTipTouch says "Show the lyrics earlier: 0.05 s a tap"
+// in the language the app shows.
+//
+// On a phone, or a tablet without a keyboard, the tip of
+// lyricsTimingEarlier, above synced lyrics, which screen readers read:
+// lyricsTimingEarlierTip without Shift.
+func LyricsTimingEarlierTipTouch() string { return In(i18n.Locale()).LyricsTimingEarlierTipTouch() }
+
+// LyricsTimingEarlierTipTouch says "Show the lyrics earlier: 0.05 s a tap"
+// in the language of msgs.
+//
+// On a phone, or a tablet without a keyboard, the tip of
+// lyricsTimingEarlier, above synced lyrics, which screen readers read:
+// lyricsTimingEarlierTip without Shift.
+func (msgs Messages) LyricsTimingEarlierTipTouch() string {
+	return Catalog.Format(msgs.locale, "lyricsTimingEarlierTipTouch", nil)
+}
+
 // LyricsTimingEvery says "Lyrics timing of every song"
 // in the language the app shows.
 //
@@ -29334,6 +29426,24 @@ func LyricsTimingLaterTip() string { return In(i18n.Locale()).LyricsTimingLaterT
 // the keyboard.
 func (msgs Messages) LyricsTimingLaterTip() string {
 	return Catalog.Format(msgs.locale, "lyricsTimingLaterTip", nil)
+}
+
+// LyricsTimingLaterTipTouch says "Show the lyrics later: 0.05 s a tap"
+// in the language the app shows.
+//
+// On a phone, or a tablet without a keyboard, the tip of lyricsTimingLater,
+// above synced lyrics, which screen readers read: lyricsTimingLaterTip
+// without Shift.
+func LyricsTimingLaterTipTouch() string { return In(i18n.Locale()).LyricsTimingLaterTipTouch() }
+
+// LyricsTimingLaterTipTouch says "Show the lyrics later: 0.05 s a tap"
+// in the language of msgs.
+//
+// On a phone, or a tablet without a keyboard, the tip of lyricsTimingLater,
+// above synced lyrics, which screen readers read: lyricsTimingLaterTip
+// without Shift.
+func (msgs Messages) LyricsTimingLaterTipTouch() string {
+	return Catalog.Format(msgs.locale, "lyricsTimingLaterTipTouch", nil)
 }
 
 // LyricsTimingNone says "as timed"
@@ -35706,6 +35816,24 @@ func PlaylistImportIntro() string { return In(i18n.Locale()).PlaylistImportIntro
 // On the page that imports playlists, before the user chose anything.
 func (msgs Messages) PlaylistImportIntro() string {
 	return Catalog.Format(msgs.locale, "playlistImportIntro", nil)
+}
+
+// PlaylistImportIntroPhone says "Bring in a playlist from a CSV or TSV file, an M3U list, JSON, text of links or of “Artist - Title” lines, or the…"
+// in the language the app shows.
+//
+// On a phone or a tablet, on the page that imports playlists, before the
+// user chose anything: playlistImportIntro without dropping files on the
+// window, which phones and tablets don't take.
+func PlaylistImportIntroPhone() string { return In(i18n.Locale()).PlaylistImportIntroPhone() }
+
+// PlaylistImportIntroPhone says "Bring in a playlist from a CSV or TSV file, an M3U list, JSON, text of links or of “Artist - Title” lines, or the…"
+// in the language of msgs.
+//
+// On a phone or a tablet, on the page that imports playlists, before the
+// user chose anything: playlistImportIntro without dropping files on the
+// window, which phones and tablets don't take.
+func (msgs Messages) PlaylistImportIntroPhone() string {
+	return Catalog.Format(msgs.locale, "playlistImportIntroPhone", nil)
 }
 
 // PlaylistImportLookAgain says "Look for them"
@@ -45804,6 +45932,24 @@ func (msgs Messages) SpeedSkipBackAbout() string {
 	return Catalog.Format(msgs.locale, "speedSkipBackAbout", nil)
 }
 
+// SpeedSkipBackAboutTouch says "In an episode, the button before play goes back this far."
+// in the language the app shows.
+//
+// On a phone, or a tablet without a keyboard, under Skip back
+// (speedSkipBack), in Settings › Playback › Speed: speedSkipBackAbout
+// without its key and the command palette's command.
+func SpeedSkipBackAboutTouch() string { return In(i18n.Locale()).SpeedSkipBackAboutTouch() }
+
+// SpeedSkipBackAboutTouch says "In an episode, the button before play goes back this far."
+// in the language of msgs.
+//
+// On a phone, or a tablet without a keyboard, under Skip back
+// (speedSkipBack), in Settings › Playback › Speed: speedSkipBackAbout
+// without its key and the command palette's command.
+func (msgs Messages) SpeedSkipBackAboutTouch() string {
+	return Catalog.Format(msgs.locale, "speedSkipBackAboutTouch", nil)
+}
+
 // SpeedSkipForward says "Skip forward"
 // in the language the app shows.
 //
@@ -45836,6 +45982,24 @@ func SpeedSkipForwardAbout() string { return In(i18n.Locale()).SpeedSkipForwardA
 // Speed. Forward is the command palette's command.
 func (msgs Messages) SpeedSkipForwardAbout() string {
 	return Catalog.Format(msgs.locale, "speedSkipForwardAbout", nil)
+}
+
+// SpeedSkipForwardAboutTouch says "In an episode, the button after play goes ahead this far."
+// in the language the app shows.
+//
+// On a phone, or a tablet without a keyboard, under Skip forward
+// (speedSkipForward), in Settings › Playback › Speed:
+// speedSkipForwardAbout without its key and the command palette's command.
+func SpeedSkipForwardAboutTouch() string { return In(i18n.Locale()).SpeedSkipForwardAboutTouch() }
+
+// SpeedSkipForwardAboutTouch says "In an episode, the button after play goes ahead this far."
+// in the language of msgs.
+//
+// On a phone, or a tablet without a keyboard, under Skip forward
+// (speedSkipForward), in Settings › Playback › Speed:
+// speedSkipForwardAbout without its key and the command palette's command.
+func (msgs Messages) SpeedSkipForwardAboutTouch() string {
+	return Catalog.Format(msgs.locale, "speedSkipForwardAboutTouch", nil)
 }
 
 // SpeedSongs says "Songs"

@@ -87,9 +87,9 @@ func (s *shell) songTiming(c *ui.Context, ly lyrics.Lyrics, where string) {
 	set := func(v time.Duration) { s.svc.Catalog.SetLyricsOffset(t, ly, v) }
 	// Reset goes under the rest where there's no room beside it.
 	ui.Row(c).GapX(4).GapY(8).Wrap().AlignItems(ui.Center).MinWidth(0).Children(func() {
-		s.timingStep(c, "lyrics-earlier-"+where, "back", locales.LyricsTimingEarlier(), locales.LyricsTimingEarlierTip(), d, 1, set)
+		s.timingStep(c, "lyrics-earlier-"+where, "back", locales.LyricsTimingEarlier(), s.keysOr(locales.LyricsTimingEarlierTip, locales.LyricsTimingEarlierTipTouch), d, 1, set)
 		s.timingField(c, "lyrics-timing-"+where, locales.LyricsTimingField(), d, set).Width(100).FontSize(s.lk.smallSize())
-		s.timingStep(c, "lyrics-later-"+where, "forward", locales.LyricsTimingLater(), locales.LyricsTimingLaterTip(), d, -1, set)
+		s.timingStep(c, "lyrics-later-"+where, "forward", locales.LyricsTimingLater(), s.keysOr(locales.LyricsTimingLaterTip, locales.LyricsTimingLaterTipTouch), d, -1, set)
 		if d != 0 && s.link(c, "lyrics-timing-reset-"+where, locales.LyricsTimingReset()) {
 			set(0)
 		}
@@ -98,7 +98,8 @@ func (s *shell) songTiming(c *ui.Context, ly lyrics.Lyrics, where string) {
 
 // timingStep is a button that moves the timing d of lyrics by lyricsStep,
 // or a second with Shift, earlier (dir 1) or later (-1), as far as
-// maxTiming, and set takes: its icon, its name, and its tip.
+// maxTiming, and set takes: its icon, its name, and its tip, which names
+// Shift where the window shows keys.
 func (s *shell) timingStep(c *ui.Context, key, icon, name, tip string, d time.Duration, dir int, set func(time.Duration)) {
 	end := time.Duration(dir) * maxTiming
 	b := s.untippedIconButton(c, key, icon, name, false, 18).Tooltip(tip).Disabled(d == end)

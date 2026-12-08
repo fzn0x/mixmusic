@@ -69,3 +69,13 @@ func (s *shell) noteKeyEvent(ev ui.InputEvent) {
 // showsKeys tells whether the window shows the keys of shortcuts: always on
 // a computer, and on a phone or a tablet once a keyboard is attached.
 func (s *shell) showsKeys() bool { return !onPhone || s.keyboardSeen }
+
+// keysOr is text, which names keys, where the window shows them
+// (showsKeys), and touch, which tells the same without them, over a
+// screen that only fingers touch, where no key is pressed (#1106).
+func (s *shell) keysOr(text, touch func() string) string {
+	if s.showsKeys() {
+		return text()
+	}
+	return touch()
+}

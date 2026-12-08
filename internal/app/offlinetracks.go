@@ -37,6 +37,9 @@ type offlineState struct {
 	records offlineRecords
 	keeper  lyricsKeeper
 	ahead   aheadFetches
+	// noting counts the records noteCached writes beside the player,
+	// which Close waits for.
+	noting sync.WaitGroup
 }
 
 // cachedRecord is what the app records of a track of the cache.
@@ -156,7 +159,7 @@ func (a *App) noteCached(t media.Track, src PlaybackSource, err error) {
 	}
 	if t.Source == media.SourceServer {
 		if key := a.cachedKey(t); key != "" {
-			go a.recordCached(key, t)
+			a.recordBeside(key, t)
 		}
 		return
 	}
@@ -164,7 +167,13 @@ func (a *App) noteCached(t media.Track, src PlaybackSource, err error) {
 	if perr != nil || source != media.SourceYouTube {
 		return
 	}
-	go a.recordCached(video, t)
+	a.recordBeside(video, t)
+}
+
+// recordBeside records t by the name the cache keeps its audio by, beside
+// the caller, for Close to wait for.
+func (a *App) recordBeside(name string, t media.Track) {
+	a.keptOffline.noting.Go(func() { a.recordCached(name, t) })
 }
 
 // cachedKey is the name the offline cache keeps the audio of t, a track of

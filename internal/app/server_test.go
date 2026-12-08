@@ -40,6 +40,9 @@ func serverApp(t *testing.T, fn ...func(*settings.Settings)) (*App, *fakeKeeper)
 		return []netip.Addr{netip.MustParseAddr("93.184.215.14")}, nil
 	}
 	t.Cleanup(a.stopScrobbling)
+	// The record of a track the cache keeps, written beside the player, is
+	// written before the folders go.
+	t.Cleanup(a.keptOffline.noting.Wait)
 	return a, keep
 }
 

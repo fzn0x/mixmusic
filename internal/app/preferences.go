@@ -66,8 +66,10 @@ func (p *Preferences) Change(base, next settings.Settings) (settings.Settings, e
 }
 
 // Reset puts back the settings of a new install, keeping the accounts and
-// which services show, the tools set up, and the folder the downloads are
-// in. A settings.json with a mistake is kept as settings.json.broken.
+// which services show, the tools set up, the folder the downloads are in,
+// and a private session that is on, which goes on until it's turned off or
+// MixMusic quits (#662). A settings.json with a mistake is kept as
+// settings.json.broken.
 func (p *Preferences) Reset() (settings.Settings, error) {
 	a := p.a
 	cur := a.settings.Get()
@@ -79,6 +81,7 @@ func (p *Preferences) Reset() (settings.Settings, error) {
 	d.YTDLPPath, d.JSRuntime = cur.YTDLPPath, cur.JSRuntime
 	d.CacheFolder, d.CacheWithDownloads = cur.CacheFolder, cur.CacheWithDownloads
 	d.DownloadsFolder = cur.DownloadsFolder
+	d.Private.On = cur.Private.On
 	d = d.Clean()
 	if err := a.settings.Replace(d); err != nil {
 		return prev, err

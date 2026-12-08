@@ -202,3 +202,21 @@ func TestPrivateNow(t *testing.T) {
 		t.Error("a session of the searches alone clears Discord")
 	}
 }
+
+// TestPrivateOutlastsReset keeps a private session on as the settings are
+// reset: it ends as it was told to, not with the other settings.
+func TestPrivateOutlastsReset(t *testing.T) {
+	a := privateApp(t, t.TempDir())
+	if _, err := (&Preferences{a}).Update(func(s *settings.Settings) {
+		s.Private.On, s.Private.Keep, s.Private.Searches = true, true, false
+	}); err != nil {
+		t.Fatal(err)
+	}
+	s, err := (&Preferences{a}).Reset()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (settings.Private{On: true, Plays: true, Searches: true}); s.Private != want {
+		t.Errorf("after a reset, the session is %+v, want %+v", s.Private, want)
+	}
+}

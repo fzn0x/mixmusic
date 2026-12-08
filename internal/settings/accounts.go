@@ -65,6 +65,9 @@ type Accounts struct {
 	// Music, once they signed in, for its recommendations, and where they
 	// left episodes, which YouTube Music resumes them from.
 	YouTubeHistory bool `json:"youtubeHistory"`
+	// Private is the private session (#662), at the top of Settings ›
+	// Accounts.
+	Private Private `json:"private"`
 	// YouTubeCountry is the country whose charts, releases and home
 	// YouTube Music shows, by its code of ISO 3166-1, as "ID" (#650); ""
 	// is the computer's own region, or the United States where YouTube
@@ -80,6 +83,7 @@ func defaultAccounts() Accounts {
 	a.ListenBrainzScrobbling = true
 	a.LibrefmScrobbling = true
 	a.YouTubeHistory = true
+	a.Private = defaultPrivate()
 	return a
 }
 

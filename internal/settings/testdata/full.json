@@ -341,6 +341,12 @@
   "librefmLoves": true,
   "youtubeChannel": "112233445566778899",
   "youtubeHistory": false,
+  "private": {
+    "on": true,
+    "keep": true,
+    "plays": false,
+    "searches": false
+  },
   "youtubeCountry": "JP",
   "closeToTray": true,
   "notifications": false,

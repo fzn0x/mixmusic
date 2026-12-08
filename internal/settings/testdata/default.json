@@ -237,6 +237,12 @@
   "librefmLoves": false,
   "youtubeChannel": "",
   "youtubeHistory": true,
+  "private": {
+    "on": false,
+    "keep": false,
+    "plays": true,
+    "searches": true
+  },
   "youtubeCountry": "",
   "closeToTray": false,
   "notifications": true,

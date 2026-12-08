@@ -20,6 +20,8 @@ type errorWords struct {
 	// account tells the errors of a track the user's account may play
 	// once (#644).
 	account atomic.Pointer[func(error) bool]
+	// proxy tells the errors that failed at the proxy (#660).
+	proxy atomic.Pointer[func(error) bool]
 }
 
 // errSpotifyNotHere is why a Spotify track plays from YouTube Music where
@@ -55,6 +57,14 @@ func (w *errorWords) asAccount(err error) bool {
 	return false
 }
 
+// atProxy reports whether err failed at the proxy, as set.
+func (w *errorWords) atProxy(err error) bool {
+	if fn := w.proxy.Load(); fn != nil && *fn != nil {
+		return (*fn)(err)
+	}
+	return false
+}
+
 // SetErrorWords has the player say the errors of its notices with words,
 // as the windows do in their language; nil says them as Go does.
 func (p *Player) SetErrorWords(words func(error) string) { p.errorWords.words.Store(&words) }
@@ -85,4 +95,12 @@ func (p *Player) SetSettingsErrors(inSettings func(error) bool) {
 // audio as your account is off; nil tells it of none.
 func (p *Player) SetAccountErrors(asAccount func(error) bool) {
 	p.errorWords.account.Store(&asAccount)
+}
+
+// SetProxyErrors has the notice of a track that couldn't play for an
+// error atProxy reports tell that it failed at the proxy MixMusic
+// connects through (Notice.Proxy), whose settings change it (#660); nil
+// tells it of none.
+func (p *Player) SetProxyErrors(atProxy func(error) bool) {
+	p.errorWords.proxy.Store(&atProxy)
 }

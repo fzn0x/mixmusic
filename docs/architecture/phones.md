@@ -315,7 +315,11 @@ a column a few words wide, as the language's description over twelve
 lines at 390. The row wraps, its text growing from no width to at least
 three quarters of it, so a control that fits beside those three quarters,
 as one switch does, stays beside the title, as phones' settings keep
-their switches. A wider window lays the rows out as before.
+their switches. The controls take no more than the row's width (#1104):
+ones that don't fit side by side shrink, as the colour file's path does
+beside Choose, or wrap where they wrap, as the typeface's two menus do,
+rather than run past the screen's edge. A wider window lays the rows out
+as before.
 
 A finger has no double click and no pointer to hover (#891). On a phone
 or a tablet, a tap on a track's row plays it, and a long press opens its

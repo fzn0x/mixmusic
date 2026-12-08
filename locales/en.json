@@ -11906,7 +11906,7 @@
   "@privateSessionKeep": {
     "description": "Settings › Accounts › Private session: the title and the label of a switch that keeps the session on as MixMusic quits and starts again, until the user turns it off."
   },
-  "privateSessionKeepAbout": "Off, the private session ends when MixMusic quits.",
+  "privateSessionKeepAbout": "While it's off, the private session ends when MixMusic quits.",
   "@privateSessionKeepAbout": {
     "description": "Settings › Accounts › Private session: the description of Keep it on after a restart."
   },
@@ -11926,7 +11926,7 @@
   "@privateSessionSearches": {
     "description": "Settings › Accounts › Private session: the title and the label of a check of what the session covers: what the user searches."
   },
-  "privateSessionSearchesAbout": "Nothing you search joins your recent searches, the songs Identify a song names stay out of Identified, and YouTube Music is searched signed out, without results made for you.",
+  "privateSessionSearchesAbout": "Nothing you search joins your recent searches, songs named by Identify a song stay out of Identified, and YouTube Music is searched signed out, without results made for you.",
   "@privateSessionSearchesAbout": {
     "description": "Settings › Accounts › Private session: the description of the check Searches. Identify a song names a song another app plays; Identified is Library's list of the songs it named. Use the file's own words for both."
   },
@@ -11934,7 +11934,7 @@
   "@privateSessionStarted": {
     "description": "A toast in the main window as the private session starts, wherever it was turned on: Settings › Accounts, the palette, a shortcut or the tray."
   },
-  "privateSessionStillSaved": "Still saved during the session: likes, playlists and mixes, downloads, where episodes were left, the saved queue and the offline cache. Scrobbles that waited from before still go out.",
+  "privateSessionStillSaved": "Still saved during the session: likes, playlists and mixes, downloads, where episodes were left, the saved queue and the offline cache. Scrobbles queued before the session still go out.",
   "@privateSessionStillSaved": {
     "description": "Settings › Accounts › Private session: a line under the group's rows, which says what a private session still keeps. Scrobbles are the plays sent to Last.fm, ListenBrainz and Libre.fm; the offline cache keeps the audio of the tracks played."
   },

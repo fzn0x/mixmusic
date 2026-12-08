@@ -37502,14 +37502,14 @@ func (msgs Messages) PrivateSessionKeep() string {
 	return Catalog.Format(msgs.locale, "privateSessionKeep", nil)
 }
 
-// PrivateSessionKeepAbout says "Off, the private session ends when MixMusic quits."
+// PrivateSessionKeepAbout says "While it's off, the private session ends when MixMusic quits."
 // in the language the app shows.
 //
 // Settings › Accounts › Private session: the description of Keep it on
 // after a restart.
 func PrivateSessionKeepAbout() string { return In(i18n.Locale()).PrivateSessionKeepAbout() }
 
-// PrivateSessionKeepAbout says "Off, the private session ends when MixMusic quits."
+// PrivateSessionKeepAbout says "While it's off, the private session ends when MixMusic quits."
 // in the language of msgs.
 //
 // Settings › Accounts › Private session: the description of Keep it on
@@ -37582,7 +37582,7 @@ func (msgs Messages) PrivateSessionSearches() string {
 	return Catalog.Format(msgs.locale, "privateSessionSearches", nil)
 }
 
-// PrivateSessionSearchesAbout says "Nothing you search joins your recent searches, the songs Identify a song names stay out of Identified, and YouTube Mu…"
+// PrivateSessionSearchesAbout says "Nothing you search joins your recent searches, songs named by Identify a song stay out of Identified, and YouTube Mus…"
 // in the language the app shows.
 //
 // Settings › Accounts › Private session: the description of the check
@@ -37590,7 +37590,7 @@ func (msgs Messages) PrivateSessionSearches() string {
 // Library's list of the songs it named. Use the file's own words for both.
 func PrivateSessionSearchesAbout() string { return In(i18n.Locale()).PrivateSessionSearchesAbout() }
 
-// PrivateSessionSearchesAbout says "Nothing you search joins your recent searches, the songs Identify a song names stay out of Identified, and YouTube Mu…"
+// PrivateSessionSearchesAbout says "Nothing you search joins your recent searches, songs named by Identify a song stay out of Identified, and YouTube Mus…"
 // in the language of msgs.
 //
 // Settings › Accounts › Private session: the description of the check

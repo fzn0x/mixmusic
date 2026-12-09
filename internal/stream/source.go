@@ -12,6 +12,24 @@ import (
 	"sync"
 )
 
+// Long audio, as a podcast's episode of hours: a Source keeps only a window
+// of it in memory, and the cache leaves it out. The window holds what was
+// read lately, longBehind, and what the download brought ahead of the
+// read, longAhead, which the download waits for before it goes on;
+// longSlack spares cutting what's behind or beyond again at each write.
+// longAudio is the size from which audio is long: about an hour and a
+// half of Opus. Tests lower them.
+var (
+	longAudio  int64 = 96 << 20
+	longBehind int64 = 8 << 20
+	longAhead  int64 = 16 << 20
+	longSlack  int64 = 4 << 20
+)
+
+// Long reports whether audio of size bytes is long: a Source holds only
+// a window of it in memory, and the cache doesn't keep it.
+func Long(size int64) bool { return size >= longAudio }
+
 // jumpAhead is how far beyond the download a read waits for it: farther
 // on, the download starts again there with a range request, as an audio
 // element's does when it seeks.
@@ -55,7 +73,8 @@ type Source struct {
 	pos    int64
 
 	// first is the download from the start, which goes on beside dl once
-	// whole is set and a read far ahead started dl (KeepWhole).
+	// whole is set and a read far ahead started dl (KeepWhole). Long audio
+	// has none: it isn't kept whole.
 	first *download
 	whole bool
 
@@ -134,6 +153,8 @@ func (s *Source) fetch(off int64) (*sourceWriter, chan struct{}) {
 	ctx, cancel := context.WithCancel(s.ctx)
 	d := &download{start: off, at: off, cancel: cancel}
 	s.dl = d
+	// A download of long audio that waits for the read stops now.
+	s.cond.Broadcast()
 	w := &sourceWriter{s: s, d: d, header: http.Header{}, ready: make(chan struct{})}
 	served := make(chan struct{})
 	go func() {
@@ -226,6 +247,9 @@ func (s *Source) Read(b []byte) (int, error) {
 			sp := s.spans[i]
 			n := copy(b, sp.data[s.pos-sp.off:])
 			s.pos += int64(n)
+			if s.long() {
+				s.cond.Broadcast() // the download may go on
+			}
 			return n, nil
 		}
 		if s.err != nil {
@@ -236,8 +260,8 @@ func (s *Source) Read(b []byte) (int, error) {
 		}
 		// The download goes on to pos unless it ended, or is past it or far
 		// from it; one asked for pos, which may send the audio from its
-		// start, goes on.
-		if d := s.dl; d == nil || (d.start != s.pos && (d.at > s.pos || s.pos-d.at > jumpAhead)) {
+		// start, goes on, unless long audio dropped what it brought there.
+		if d := s.dl; d == nil || (d.start != s.pos || s.long() && d.at > s.pos) && (d.at > s.pos || s.pos-d.at > jumpAhead) {
 			s.fetch(s.pos)
 		}
 		s.cond.Wait()
@@ -264,7 +288,34 @@ func (s *Source) Seek(offset int64, whence int) (int64, error) {
 		return 0, errors.New("stream: negative position")
 	}
 	s.pos = offset
+	if s.long() {
+		s.cond.Broadcast()
+	}
 	return offset, nil
+}
+
+// long reports whether the audio is long (Long): its size is known. Its
+// caller holds mu.
+func (s *Source) long() bool { return s.size >= 0 && Long(s.size) }
+
+// trim drops the bytes far behind the read, and those far beyond what the
+// download may bring ahead of it, of long audio: a read there starts the
+// download again, as a read far ahead does. Its caller holds mu.
+func (s *Source) trim() {
+	lo, hi := s.pos-longBehind, s.pos+longAhead+longSlack
+	for i := 0; i < len(s.spans); {
+		sp := s.spans[i]
+		switch {
+		case sp.end() <= lo || sp.off >= hi:
+			s.spans = slices.Delete(s.spans, i, i+1)
+			continue
+		case sp.off < lo-longSlack:
+			s.spans[i] = span{off: lo, data: slices.Clone(sp.data[lo-sp.off:])}
+		case sp.end() > hi+longSlack:
+			s.spans[i].data = slices.Clone(sp.data[:hi-sp.off])
+		}
+		i++
+	}
 }
 
 // KeepWhole has the source download its audio from the start to its end
@@ -274,7 +325,7 @@ func (s *Source) Seek(offset int64, whence int) (int64, error) {
 // passes over parts of (#548).
 func (s *Source) KeepWhole() {
 	s.mu.Lock()
-	s.whole = true
+	s.whole = !s.long()
 	s.mu.Unlock()
 }
 
@@ -375,14 +426,26 @@ func (w *sourceWriter) Write(b []byte) (int, error) {
 	s, d := w.s, w.d
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	kept := s.first == d
-	if s.dl != d && !kept {
-		return 0, errDropped // closed, or another took over: the proxy stops
-	}
-	if w.status != http.StatusOK && w.status != http.StatusPartialContent {
-		return len(b), nil // the text of an error
+	var kept bool
+	for {
+		kept = s.first == d
+		if s.dl != d && !kept {
+			return 0, errDropped // closed, or another took over: the proxy stops
+		}
+		if w.status != http.StatusOK && w.status != http.StatusPartialContent {
+			return len(b), nil // the text of an error
+		}
+		// Long audio is held a window of: the download waits for the read
+		// to come up to what it brought.
+		if kept || !s.long() || d.at-s.pos < longAhead {
+			break
+		}
+		s.cond.Wait()
 	}
 	s.put(d.at, b)
+	if s.long() {
+		s.trim()
+	}
 	d.at += int64(len(b))
 	s.cond.Broadcast()
 	if !kept && d.at < s.size && s.reach(d.at) == s.size {

@@ -13744,6 +13744,36 @@ func (msgs Messages) DownloadCheckRowTitle() string {
 	return Catalog.Format(msgs.locale, "downloadCheckRowTitle", nil)
 }
 
+// DownloadDeletePlayedDesc says "Removes a downloaded episode from this computer once you have heard it to its end, or marked it played. Off, episodes…"
+// in the language the app shows.
+//
+// Under Delete once played, in Settings › Playback › Downloads.
+func DownloadDeletePlayedDesc() string { return In(i18n.Locale()).DownloadDeletePlayedDesc() }
+
+// DownloadDeletePlayedDesc says "Removes a downloaded episode from this computer once you have heard it to its end, or marked it played. Off, episodes…"
+// in the language of msgs.
+//
+// Under Delete once played, in Settings › Playback › Downloads.
+func (msgs Messages) DownloadDeletePlayedDesc() string {
+	return Catalog.Format(msgs.locale, "downloadDeletePlayedDesc", nil)
+}
+
+// DownloadDeletePlayedTitle says "Delete once played"
+// in the language the app shows.
+//
+// Title of the switch of Settings › Playback › Downloads that removes a
+// downloaded podcast episode once it counts as played.
+func DownloadDeletePlayedTitle() string { return In(i18n.Locale()).DownloadDeletePlayedTitle() }
+
+// DownloadDeletePlayedTitle says "Delete once played"
+// in the language of msgs.
+//
+// Title of the switch of Settings › Playback › Downloads that removes a
+// downloaded podcast episode once it counts as played.
+func (msgs Messages) DownloadDeletePlayedTitle() string {
+	return Catalog.Format(msgs.locale, "downloadDeletePlayedTitle", nil)
+}
+
 // DownloadLikedAbout says "Every song you like from now on downloads at once, even when your liked songs aren't downloaded. The songs you liked …"
 // in the language the app shows.
 //
@@ -15006,6 +15036,22 @@ func (msgs Messages) DownloadsPhaseFinding() string {
 	return Catalog.Format(msgs.locale, "downloadsPhaseFinding", nil)
 }
 
+// DownloadsPodcastsTitle says "Downloaded"
+// in the language the app shows.
+//
+// Title of the section of Library › Podcasts that lists the podcast
+// episodes the user downloaded, which play offline.
+func DownloadsPodcastsTitle() string { return In(i18n.Locale()).DownloadsPodcastsTitle() }
+
+// DownloadsPodcastsTitle says "Downloaded"
+// in the language of msgs.
+//
+// Title of the section of Library › Podcasts that lists the podcast
+// episodes the user downloaded, which play offline.
+func (msgs Messages) DownloadsPodcastsTitle() string {
+	return Catalog.Format(msgs.locale, "downloadsPodcastsTitle", nil)
+}
+
 // DownloadsProblemMessage says "{problem}. Tracks stream as before meanwhile."
 // in the language the app shows.
 func DownloadsProblemMessage(problem string) string {
@@ -15396,6 +15442,22 @@ func DownloadsStarting(count int) string { return In(i18n.Locale()).DownloadsSta
 // Notice when tracks start downloading.
 func (msgs Messages) DownloadsStarting(count int) string {
 	return Catalog.Format(msgs.locale, "downloadsStarting", map[string]any{"count": count})
+}
+
+// DownloadsStartingEpisodes says "{count, plural, one {Downloading # episode} other {Downloading # episodes}}"
+// in the language the app shows.
+//
+// Notice when the episodes of a show start downloading.
+func DownloadsStartingEpisodes(count int) string {
+	return In(i18n.Locale()).DownloadsStartingEpisodes(count)
+}
+
+// DownloadsStartingEpisodes says "{count, plural, one {Downloading # episode} other {Downloading # episodes}}"
+// in the language of msgs.
+//
+// Notice when the episodes of a show start downloading.
+func (msgs Messages) DownloadsStartingEpisodes(count int) string {
+	return Catalog.Format(msgs.locale, "downloadsStartingEpisodes", map[string]any{"count": count})
 }
 
 // DownloadsStartingTrack says "Downloading {title}"
@@ -41588,6 +41650,24 @@ func (msgs Messages) PluginUILost() string {
 	return Catalog.Format(msgs.locale, "pluginUILost", nil)
 }
 
+// PodcastsDownloadEpisodes says "{count, plural, one {Download # episode} other {Download # episodes}}"
+// in the language the app shows.
+//
+// Item of the More menu of a YouTube Music show's page: downloads the
+// episodes the page lists that aren't downloaded yet.
+func PodcastsDownloadEpisodes(count int) string {
+	return In(i18n.Locale()).PodcastsDownloadEpisodes(count)
+}
+
+// PodcastsDownloadEpisodes says "{count, plural, one {Download # episode} other {Download # episodes}}"
+// in the language of msgs.
+//
+// Item of the More menu of a YouTube Music show's page: downloads the
+// episodes the page lists that aren't downloaded yet.
+func (msgs Messages) PodcastsDownloadEpisodes(count int) string {
+	return Catalog.Format(msgs.locale, "podcastsDownloadEpisodes", map[string]any{"count": count})
+}
+
 // PodcastsEpisodeCount says "{count, plural, one {# episode} other {# episodes}}"
 // in the language the app shows.
 func PodcastsEpisodeCount(count int) string { return In(i18n.Locale()).PodcastsEpisodeCount(count) }
@@ -55146,6 +55226,24 @@ func TrackToolsSortPlays() string { return In(i18n.Locale()).TrackToolsSortPlays
 // in the language of msgs.
 func (msgs Messages) TrackToolsSortPlays() string {
 	return Catalog.Format(msgs.locale, "trackToolsSortPlays", nil)
+}
+
+// TrackToolsSortReleased says "Day released"
+// in the language the app shows.
+//
+// Choice of the sort menu of the list of downloaded episodes in Library ›
+// Podcasts: by the day the episode came out, newest first. Beside Title and
+// Length.
+func TrackToolsSortReleased() string { return In(i18n.Locale()).TrackToolsSortReleased() }
+
+// TrackToolsSortReleased says "Day released"
+// in the language of msgs.
+//
+// Choice of the sort menu of the list of downloaded episodes in Library ›
+// Podcasts: by the day the episode came out, newest first. Beside Title and
+// Length.
+func (msgs Messages) TrackToolsSortReleased() string {
+	return Catalog.Format(msgs.locale, "trackToolsSortReleased", nil)
 }
 
 // TrackToolsSortReversed says "{sort}, reversed"

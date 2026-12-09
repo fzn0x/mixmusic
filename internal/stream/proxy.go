@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/netdial"
 	"github.com/fzn0x/mixmusic/internal/sysproxy"
 )
 
@@ -471,6 +472,9 @@ func loggable(err error) error {
 func plainFailure(err error) string {
 	var status statusError
 	var ue *url.Error
+	if r, ok := netdial.Failed(err); ok {
+		return "the DNS-over-HTTPS resolver " + r.Resolver + " could not look up the name of YouTube's audio servers"
+	}
 	if f, ok := sysproxy.Failed(err); ok {
 		return proxyFailure(f)
 	}
@@ -527,8 +531,9 @@ func serveError(err error) *ServeError {
 	var status statusError
 	var ue *url.Error
 	_, atProxy := sysproxy.Failed(err)
+	_, atResolver := netdial.Failed(err)
 	switch {
-	case atProxy:
+	case atProxy || atResolver:
 	case errors.Is(err, errExpired):
 	case errors.As(err, &status):
 		e.Status = int(status)

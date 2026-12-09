@@ -131,6 +131,7 @@ func (a *App) ClearProxyPassword() error {
 // proxy and the version of IP the settings s choose.
 func (a *App) applyNetwork(s settings.Settings) {
 	netdial.SetFamily(ipFamily(s.IPVersion))
+	a.applyDoH(s.Desktop)
 	sysproxy.Choose(a.proxyChoice(s.Desktop))
 }
 
@@ -320,4 +321,72 @@ func (a *App) answerProxySignIn(win *mygo.Window) {
 		password, _ := a.proxyPassword()
 		return mygo.AuthResponse{Username: d.ProxyUser, Password: password}
 	})
+}
+
+// applyDoH has the names of the connections that follow resolve with the
+// DNS-over-HTTPS resolver the settings d choose (#661), or the system's
+// DNS, and logs a change of resolver.
+func (a *App) applyDoH(d settings.Desktop) {
+	was, wasOn := netdial.CurrentDoH()
+	c := dohChoice(d)
+	netdial.SetDoH(c)
+	switch {
+	case c != nil && (!wasOn || was.URL != c.URL):
+		log.Printf("mixmusic: looking names up over DNS-over-HTTPS with %s", c.Name)
+	case c == nil && wasOn:
+		log.Printf("mixmusic: looking names up through the system's DNS")
+	}
+}
+
+// dohChoice is the resolver the settings d choose: a preset, or Custom's
+// address, which is looked up through the system's DNS unless it is an IP
+// address; nil for none, and for Custom with no address yet.
+func dohChoice(d settings.Desktop) *netdial.DoH {
+	if d.DoH == settings.DoHCustom {
+		u, _ := settings.ParseDoHAddress(d.DoHAddress)
+		if u == nil {
+			return nil
+		}
+		return &netdial.DoH{Name: u.Host, URL: u.String()}
+	}
+	if p, ok := netdial.Preset(d.DoH); ok {
+		return &p
+	}
+	return nil
+}
+
+// resolverText is err as the windows show it when the DNS-over-HTTPS
+// resolver chosen failed, naming it (#661).
+func resolverText(err error) (string, bool) {
+	f, ok := netdial.Failed(err)
+	if !ok {
+		return "", false
+	}
+	return locales.ErrorDoHFailed(f.Resolver), true
+}
+
+// resolverPart is the words of the request of err that failed at the
+// resolver, "" when err has no request's: as proxyPart.
+func resolverPart(err error) string {
+	for e := range errorChain(err) {
+		if ue, ok := e.(*url.Error); ok {
+			if _, failed := netdial.Failed(ue); failed {
+				return ue.Error()
+			}
+		}
+	}
+	return ""
+}
+
+// networkText is err as the windows show it when it failed at the proxy
+// MixMusic connects through or at the DNS-over-HTTPS resolver chosen,
+// naming it, and the words of its request, which it takes the place of.
+func networkText(err error) (said, part string, ok bool) {
+	if said, ok = proxyText(err); ok {
+		return said, proxyPart(err), true
+	}
+	if said, ok = resolverText(err); ok {
+		return said, resolverPart(err), true
+	}
+	return "", "", false
 }

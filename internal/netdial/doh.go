@@ -89,7 +89,9 @@ func Failed(err error) (*ResolverError, bool) {
 var proxies sync.Map
 
 // NoteProxy records host as a proxy's, which the system's DNS resolves.
-func NoteProxy(host string) { proxies.Store(strings.ToLower(strings.TrimSuffix(host, ".")), struct{}{}) }
+func NoteProxy(host string) {
+	proxies.Store(strings.ToLower(strings.TrimSuffix(host, ".")), struct{}{})
+}
 
 // system reports whether host keeps to the system's DNS even when a
 // resolver is set: an IP address, a name only the local network knows (one

@@ -316,3 +316,60 @@ func (s *shell) ipVersionRow(c *ui.Context) {
 		}
 	}, "ip version ipv4 ipv6 network internet broken")
 }
+
+func init() { addSettings(networkRows, 40, (*shell).dohRows) }
+
+// dohNames are the names of the choices of DNS over HTTPS, in the order of
+// settings.DoHChoices: the resolvers' own names are not translated.
+func dohNames() []string {
+	return []string{locales.CacheSettingsSizeOff(), "Cloudflare", "Google", "Quad9", "AdGuard", locales.CacheSettingsSizeCustom()}
+}
+
+// dohExample is the address a bad resolver's error shows.
+const dohExample = "https://dns.example.com/dns-query"
+
+const dohAddressKey = "doh-address"
+
+// dohRows choose the DNS-over-HTTPS resolver (#661): Off, one of four, or
+// Custom, whose address a field under it takes, checked as it's typed.
+func (s *shell) dohRows(c *ui.Context) {
+	names := dohNames()
+	chosen := names[max(slices.Index(settings.DoHChoices, s.set.DoH), 0)]
+	s.row(c, locales.NetworkDoH(), locales.NetworkDoHDesc(), func() {
+		if s.selectOf(c.Key("doh"), &chosen, names).Width(160).Label(locales.NetworkDoH()).Changed() {
+			s.set.DoH = settings.DoHChoices[max(slices.Index(names, chosen), 0)]
+			s.save()
+		}
+	}, "doh dns over https resolver cloudflare google quad9 adguard 1.1.1.1 8.8.8.8 privacy blocked filter")
+	if s.set.DoH != settings.DoHCustom {
+		return
+	}
+	var typed *draft
+	s.row(c, locales.NetworkAddress(), locales.NetworkDoHAddressDesc(), func() {
+		in, d := s.settingInput(c, dohAddressKey, s.set.DoHAddress, func(v string) {
+			u, err := settings.ParseDoHAddress(v)
+			if err != nil {
+				// Not saved: the field shows the address kept again.
+				s.notes = append(s.notes, notice(locales.NetworkDoHAddressInvalid(dohExample)))
+				return
+			}
+			s.set.DoHAddress = ""
+			if u != nil {
+				s.set.DoHAddress = u.String()
+			}
+			s.save()
+		})
+		typed = d
+		keyboard(in, fieldURL).Placeholder(dohExample).Width(300).Label(locales.NetworkAddress())
+	}, "doh dns over https resolver address custom url dns-query")
+	if typed == nil {
+		return
+	}
+	if _, err := settings.ParseDoHAddress(typed.text); err != nil {
+		k := &s.lk
+		msg := locales.NetworkDoHAddressInvalid(dohExample)
+		s.found(c, "", msg, func() {
+			ui.Text(c, msg).FontSize(k.smallSize()).TextColor(k.danger).Padding(0, 0, 12).MaxWidth(720)
+		})
+	}
+}

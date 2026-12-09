@@ -1,6 +1,7 @@
 // Package tagwrite writes the tags of music files kept on a computer, as
 // internal/tags reads them: the title, artists, album, album artists,
-// track and disc numbers, year, genre, ISRC and cover. It writes ID3v2 in
+// track and disc numbers, year, genre, ISRC, cover and, of an export,
+// lyrics. It writes ID3v2 in
 // MP3 and .aac files, Vorbis comments and PICTURE blocks in FLAC files,
 // the comment header of Ogg Opus and Ogg Vorbis files, and the items of
 // an MP4 file's ilst, as M4A files hold them, of AAC or ALAC. WAV, AIFF

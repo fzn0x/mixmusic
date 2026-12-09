@@ -1,6 +1,6 @@
 // Package export writes copies of tracks to a folder the user chose, to
 // take them to a phone or another player: named "Artist - Title", with
-// their tags and their cover in each file, in the folder chosen or in
+// their tags, cover and lyrics in each file, in the folder chosen or in
 // folders by artist, album or playlist (Place). A copy made before, of
 // the same name, title, artists and length, stays as it is. The files
 // they're copied from stay as they are.
@@ -10,7 +10,9 @@
 // other players read, becomes Ogg Opus, packet for packet
 // (tagwrite.RemuxWebM), but for the stretches Track.Leave leaves out. A
 // file on this computer goes as it is, with its own tags and cover, as
-// internal/tagwrite writes them when the user edits them.
+// internal/tagwrite writes them when the user edits them. A copy of a
+// download carries its lyrics, in its tags and, when asked, in a .lrc file
+// beside it (Track.LRC).
 package export
 
 import (
@@ -54,6 +56,13 @@ type Track struct {
 	// (tagwrite.Remux): M4A copies keep theirs, as their sample tables
 	// aren't written anew.
 	Leave func(length time.Duration) []tagwrite.Cut
+	// LRC writes beside the copy a .lrc file of Tags.Lyrics, named as the
+	// copy is (#679), for apps and devices that read only such files: the
+	// words' times, where the lyrics have them, go in it alone. The stretches
+	// Leave leaves out are left out of it too. An .lrc file of that name
+	// already there stays as it is. A file on this computer, copied as it is,
+	// gets none.
+	LRC bool
 	// Folders are the folders in the one chosen that the copy goes in, as
 	// Place gives them: none puts it in the folder chosen.
 	Folders []string
@@ -79,6 +88,10 @@ const lengthSlack = 2 * time.Second
 type Copy struct {
 	Path  string
 	There bool
+	// LRC is the .lrc file written beside the copy, "" for none, and LRCErr
+	// why it couldn't be written: the copy is there all the same.
+	LRC    string
+	LRCErr error
 }
 
 // Write writes a copy of t to dir, as Put does, and returns its path.
@@ -101,6 +114,13 @@ func Put(dir string, t Track) (Copy, error) {
 		return Copy{}, err
 	}
 	defer src.Close()
+	var left []tagwrite.Cut // what the remux leaves out, which the lyrics follow
+	if leave := t.Leave; leave != nil {
+		t.Leave = func(length time.Duration) []tagwrite.Cut {
+			left = leave(length)
+			return left
+		}
+	}
 	ext, write, err := how(src, t)
 	if err != nil {
 		return Copy{}, err
@@ -118,7 +138,9 @@ func Put(dir string, t Track) (Copy, error) {
 		name = Name(t.Artists, t.Title)
 	}
 	if there := filepath.Join(dir, name+ext); t.made(there, ext == ".opus" && tagwrite.IsWebM(src)) {
-		return Copy{Path: there, There: true}, nil
+		c := Copy{Path: there, There: true}
+		c.LRC, c.LRCErr = t.writeLRC(there, left)
+		return c, nil
 	}
 	path, err := claim(dir, name, ext)
 	if err != nil {
@@ -134,7 +156,30 @@ func Put(dir string, t Track) (Copy, error) {
 		os.Remove(path)
 		return Copy{}, err
 	}
-	return Copy{Path: path}, nil
+	c := Copy{Path: path}
+	c.LRC, c.LRCErr = t.writeLRC(path, left)
+	return c, nil
+}
+
+// writeLRC writes the .lrc file of t's lyrics beside the copy at path, as
+// Track.LRC asks, with the stretches left out of them, unless one is there,
+// and returns its path: "" for none.
+func (t Track) writeLRC(path string, left []tagwrite.Cut) (string, error) {
+	if !t.LRC || t.AsIs || t.Tags.Lyrics == nil {
+		return "", nil
+	}
+	text := t.Tags.Lyrics.Without(tagwrite.Spans(left)).FileLRC()
+	if text == "" {
+		return "", nil
+	}
+	lrc := strings.TrimSuffix(path, filepath.Ext(path)) + ".lrc"
+	if _, err := os.Lstat(lrc); err == nil {
+		return "", nil
+	}
+	if err := store.WriteFile(lrc, []byte(text)); err != nil {
+		return "", err
+	}
+	return lrc, nil
 }
 
 // made reports whether the file at path is the copy of t, of an export
@@ -215,7 +260,7 @@ func how(src io.ReadSeeker, t Track) (string, func(w io.Writer, src io.ReadSeeke
 	}
 	if tagwrite.IsWebM(src) {
 		return ".opus", func(w io.Writer, src io.ReadSeeker) error {
-			return tagwrite.RemuxWebMWith(w, src, t.Tags, tagwrite.All, tagwrite.Remux{Leave: t.Leave})
+			return tagwrite.RemuxWebMWith(w, src, t.Tags, tagwrite.All|tagwrite.Lyrics, tagwrite.Remux{Leave: t.Leave})
 		}, nil
 	}
 	kind, err := tagwrite.KindOf(src)
@@ -231,7 +276,7 @@ func how(src io.ReadSeeker, t Track) (string, func(w io.Writer, src io.ReadSeeke
 		ext = own
 	}
 	return ext, func(w io.Writer, src io.ReadSeeker) error {
-		return tagwrite.Rewrite(w, src, t.Tags, tagwrite.All)
+		return tagwrite.Rewrite(w, src, t.Tags, tagwrite.All|tagwrite.Lyrics)
 	}, nil
 }
 

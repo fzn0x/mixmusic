@@ -1,17 +1,23 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/stream"
 )
 
 // dubbedYTDLP is what yt-dlp prints of a video of an original English
@@ -116,5 +122,59 @@ func TestTrackInfoTellsTheAudioTrack(t *testing.T) {
 	now.AudioTracks, now.AudioTrack = nil, ""
 	if got := n.p.a.audioTrackOf(now, "ddddddddddd"); got != nil {
 		t.Errorf("of one track: %+v", got)
+	}
+}
+
+// TestSignedOutStreamOfAnAudioTrack starts a video the account finds
+// slowly in the settings' Audio language with the stream found signed
+// out (#955), from the path of the audio key of its track, and the engine
+// opens it there.
+func TestSignedOutStreamOfAnAudioTrack(t *testing.T) {
+	audio := bytes.Repeat([]byte("dubbed audio "), 4096)
+	cdn := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.ServeContent(w, r, "audio.webm", time.Time{}, bytes.NewReader(audio))
+	}))
+	t.Cleanup(cdn.Close)
+	a := newQuietApp(t, nil)
+	a.settings = testSettings(t, func(s *settings.Settings) { s.AudioLanguage = "es" })
+	a.resolver.Direct = nil
+	a.resolver.Tools = nil
+	a.resolver.Session = func() []*http.Cookie {
+		return []*http.Cookie{{Name: "LOGIN_INFO", Value: "made-up-login"}, {Name: "SAPISID", Value: "made-up-sapisid"}}
+	}
+	a.resolver.SetAsAccount(true)
+	ch := make(chan struct{})
+	var once sync.Once
+	release := func() { once.Do(func() { close(ch) }) }
+	t.Cleanup(release)
+	a.resolver.Run = func(ctx context.Context, args ...string) ([]byte, error) {
+		if slices.Contains(args, "--cookies") {
+			select {
+			case <-ch:
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			}
+		}
+		out := dubbedYTDLP(args[slices.Index(args, "-f")+1], false)
+		return bytes.ReplaceAll(out, []byte("https://example.com"), []byte(cdn.URL)), nil
+	}
+	p := &Player{a}
+	ctx := context.Background()
+	src, err := p.PrepareStream(player.PlayingNow(ctx), ytTrack("ddddddddddd"))
+	if err != nil || src.URL != signedOutURL("ddddddddddd.es") || src.AudioTrack != "es" {
+		t.Fatalf("played now: %+v, %v", src, err)
+	}
+	r, err := a.openNative(ctx, src.URL, func() bool { return false })
+	if err != nil {
+		t.Fatalf("the engine opens the stream found signed out of the track: %v", err)
+	}
+	head := make([]byte, 12)
+	_, err = io.ReadFull(r, head)
+	r.Close()
+	if err != nil || string(head) != "dubbed audio" {
+		t.Errorf("the engine read %q: %v", head, err)
+	}
+	if _, err := a.openNative(ctx, signedOutURL("ddddddddddd.es")+stream.SurroundSuffix, func() bool { return false }); err == nil {
+		t.Error("opened the stream found signed out in 5.1")
 	}
 }

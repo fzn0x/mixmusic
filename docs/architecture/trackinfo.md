@@ -17,10 +17,12 @@ resolver and the engine hold.
   opens its track, and `Engine.Loaded` tells, of the active deck, the
   URL it loaded, that, and the loudness its `Measured` source told, with
   the trim Even loudness plays it at; and, for exclusive mode (#658),
-  what the output told it plays, the volume and its gain, and whether
-  two tracks sound. `exclusiveChanges`, in the root package's
-  `exclusive.go`, says "bit-perfect" from those only while nothing
-  changes the samples, and names what does.
+  what the output told it plays, the rate the engine plays at (#657),
+  the volume and its gain, and whether two tracks sound. `playingLine`
+  says the engine converts a track only to another rate than its own,
+  and `exclusiveChanges`, in the root package's `exclusive.go`, says
+  "bit-perfect" from those only while nothing changes the samples, and
+  names what does.
 - **What a track plays from.** `Player.TrackInfo` (`internal/app`) takes
   the track, and how it plays when it's the one playing, as the player's
   state tells it. A file on this computer is its own file, read with its

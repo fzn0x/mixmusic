@@ -36,8 +36,9 @@
   standard; the downsampled SBR of a stream that signals SBR at its
   core's rate is `errors.ErrUnsupported`.
   **`resample`** converts it from its rate, 44.1 kHz for
-  YouTube, to the engine's 48 kHz, with a polyphase filter of
-  Kaiser-windowed sincs.
+  YouTube, to the engine's 48 kHz, or to the rate an output that has
+  its device to itself plays in its place (#657), with a polyphase
+  filter of Kaiser-windowed sincs.
 - **`alac`** decodes Apple Lossless, as Apple's reference decoder,
   open source since 2011, does: the adaptive Golomb coding of the
   residuals, the adaptive prediction that undoes them, a pair's mix, and

@@ -950,6 +950,8 @@
   "dislikesTitle": "Shfaq vlerësimet e të papëlqyerave",
   "downloadAddedAbout": "Kur një listë dëgjimi, një album, një miks ose këngët e pëlqyera që keni shkarkuar marrin këngë të reja, ato shkarkohen edhe ato. Një këngë që e pëlqeni ose e shtoni në një miks shkarkohet menjëherë, të tjerat kur hapni faqen e tij. Mbi njëqind njëherësh, ose një gigabajt, pritet që ta kërkoni ju. Joaktive: faqja e tij i ofron.",
   "downloadAddedRowTitle": "Shkarko këngët e shtuara më vonë",
+  "downloadCheckAbout": "Çdo 12 orë ndërsa MixMusic është në punë, dhe në nisje kur vjen koha e një kontrolli, lexon çdo listë dëgjimi dhe çdo album që keni shkarkuar, një nga një: rreth një kërkesë për YouTube Music për çdo 100 këngë. Pret kur jeni jashtë linje, në një lidhje me të dhëna të kufizuara, në një sesion privat ose kur disku është plot. Mbi 100 këngë të reja, ose një gigabajt, pritet që ta kërkoni ju.",
+  "downloadCheckRowTitle": "Kontrollo për këngë të reja listat e dëgjimit të shkarkuara",
   "downloadLikedAbout": "Çdo këngë që pëlqeni nga tani e tutje shkarkohet menjëherë, edhe kur këngët tuaja të pëlqyera nuk janë shkarkuar. Këngët e pëlqyera më parë mbeten siç janë.",
   "downloadLikedRowTitle": "Shkarko këngët sapo i pëlqeni",
   "downloadQualityAbout": "Cilësia me të cilën merren shkarkimet e reja. Secili mban cilësinë me të cilën u shtua. “Më e mira” merr audion e YouTube Music Premium ndërsa “Luaj audion si llogaria juaj” është aktiv.",

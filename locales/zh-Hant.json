@@ -950,6 +950,8 @@
   "dislikesTitle": "顯示不喜歡數估計",
   "downloadAddedAbout": "你下載的播放清單、專輯、混合清單或喜歡的歌曲新增歌曲後，這些歌曲也會一併下載。你喜歡或加入混合清單的歌曲會立即下載，其他的在開啟其頁面時下載。一次超過一百首或超過 1 GB 時，會等你要求才下載。關閉時，由其頁面提供下載選項。",
   "downloadAddedRowTitle": "下載之後新增的歌曲",
+  "downloadCheckAbout": "MixMusic 執行期間每 12 小時檢查一次，啟動時若已到檢查時間也會檢查：逐一讀取你下載的每個播放清單和專輯，每 100 首歌約發出一次 YouTube Music 要求。離線、使用計量付費連線、處於私人工作階段或磁碟已滿時會等待。新增超過 100 首或超過 1 GB 時，會等你要求。",
+  "downloadCheckRowTitle": "檢查已下載播放清單中的新歌",
   "downloadLikedAbout": "從現在起，你喜歡的每首歌曲都會立即下載，即使你喜歡的歌曲尚未下載也一樣。之前喜歡的歌曲維持不變。",
   "downloadLikedRowTitle": "喜歡歌曲時立即下載",
   "downloadQualityAbout": "新下載內容採用的音質。每個下載都會保留加入時的音質。開啟「以你的帳號播放音訊」時，「最佳」會取得 YouTube Music Premium 的音訊。",

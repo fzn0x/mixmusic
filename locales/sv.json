@@ -950,6 +950,8 @@
   "dislikesTitle": "Visa uppskattning av ogillade",
   "downloadAddedAbout": "När en spellista, ett album, en mix eller de gillade låtarna som du har laddat ner får fler låtar laddas de också ner. En låt du gillar eller lägger till i en mix laddas ner direkt, de andra när du öppnar dess sida. Över hundra på en gång, eller en gigabyte, väntar på att du ber om det. Av: dess sida erbjuder dem.",
   "downloadAddedRowTitle": "Ladda ner låtar som läggs till senare",
+  "downloadCheckAbout": "Var 12:e timme medan MixMusic körs, och vid start när en kontroll är på tur, läser den varje spellista och album som du har laddat ner, ett i taget: ungefär en YouTube Music-förfrågan för var 100:e låt. Den väntar när du är offline, på en anslutning med datakostnad, i en privat session eller när disken är full. Över 100 nya låtar, eller en gigabyte, väntar på att du ber om det.",
+  "downloadCheckRowTitle": "Leta efter nya låtar i nedladdade spellistor",
   "downloadLikedAbout": "Varje låt du gillar från och med nu laddas ner direkt, även när dina gillade låtar inte är nedladdade. Låtar du gillade tidigare förblir som de är.",
   "downloadLikedRowTitle": "Ladda ner låtar när du gillar dem",
   "downloadQualityAbout": "Kvaliteten som nya nedladdningar hämtas i. Varje nedladdning behåller kvaliteten den lades till med. Bäst tar ljudet från YouTube Music Premium medan Spela upp ljud som ditt konto är på.",

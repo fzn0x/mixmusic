@@ -950,6 +950,8 @@
   "dislikesTitle": "Bəyənməmə təxminlərini göstər",
   "downloadAddedAbout": "Endirdiyiniz pleylist, albom, miks və ya bəyənilən mahnılara yeni mahnılar əlavə olunduqda, onlar da endirilir. Bəyəndiyiniz və ya miksə əlavə etdiyiniz mahnı dərhal, digərləri isə səhifəsini açdıqca endirilir. Birdən yüzdən çox və ya bir giqabaytdan böyük olanlar siz istəyənə qədər gözləyir. Söndürülübsə, səhifəsi onları təklif edir.",
   "downloadAddedRowTitle": "Sonradan əlavə olunan mahnıları endir",
+  "downloadCheckAbout": "MixMusic işlədiyi müddətdə hər 12 saatdan bir, həmçinin yoxlama vaxtı çatdıqda açılışda endirdiyiniz hər pleylisti və albomu bir-bir oxuyur: hər 100 mahnıya təxminən bir YouTube Music sorğusu. Oflayn olduqda, limitli bağlantıda, məxfi sessiyada və ya disk dolu olduqda gözləyir. Yüzdən çox yeni mahnı və ya bir giqabayt siz istəyənə qədər gözləyir.",
+  "downloadCheckRowTitle": "Endirilmiş pleylistlərdə yeni mahnılara bax",
   "downloadLikedAbout": "Bundan sonra bəyəndiyiniz hər mahnı dərhal endirilir, bəyənilən mahnılar endirilməsə belə. Əvvəl bəyəndiyiniz mahnılar olduğu kimi qalır.",
   "downloadLikedRowTitle": "Mahnıları bəyəndikcə endir",
   "downloadQualityAbout": "Yeni endirmələrin alındığı keyfiyyət. Hər biri əlavə edildiyi keyfiyyətdə qalır. Səsi hesabınız adından oxuyun aktiv olduqda, ən yaxşı YouTube Music Premium səsini alır.",

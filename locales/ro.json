@@ -950,6 +950,8 @@
   "dislikesTitle": "Afișează estimări pentru neapreciate",
   "downloadAddedAbout": "Când un playlist, un album, un mix sau melodiile apreciate pe care le-ai descărcat primesc melodii noi, acestea se descarcă și ele. O melodie pe care o apreciezi sau o adaugi într-un mix se descarcă imediat, celelalte când le deschizi pagina. Peste o sută odată sau un gigabyte, așteaptă să ceri tu. Dezactivat: pagina lor le oferă.",
   "downloadAddedRowTitle": "Descarcă melodiile adăugate ulterior",
+  "downloadCheckAbout": "La fiecare 12 ore cât timp rulează MixMusic, și la pornire când o verificare este scadentă, citește fiecare playlist și album pe care le-ai descărcat, pe rând: aproximativ o cerere către YouTube Music la fiecare 100 de melodii. Așteaptă cât timp ești offline, pe o conexiune cu taxare, într-o sesiune privată sau când discul este plin. Peste 100 de melodii noi, sau un gigabyte, așteaptă să ceri tu.",
+  "downloadCheckRowTitle": "Verifică melodii noi în playlisturile descărcate",
   "downloadLikedAbout": "Fiecare melodie pe care o apreciezi de acum înainte se descarcă imediat, chiar dacă melodiile tale apreciate nu sunt descărcate. Melodiile apreciate înainte rămân așa cum sunt.",
   "downloadLikedRowTitle": "Descarcă melodiile pe măsură ce le apreciezi",
   "downloadQualityAbout": "Calitatea în care se descarcă noile descărcări. Fiecare își păstrează calitatea cu care a fost adăugată. Cu „maximă” se ia sunetul YouTube Music Premium cât timp „Redă audio ca în contul tău” este activat.",

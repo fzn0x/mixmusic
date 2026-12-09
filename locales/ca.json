@@ -950,6 +950,8 @@
   "dislikesTitle": "Mostra les estimacions de «No m’agrada»",
   "downloadAddedAbout": "Quan una llista de reproducció, un àlbum, un mix o les cançons que t’agraden que has baixat reben cançons noves, també es baixen. Una cançó que t’agrada o afegeixes a un mix es baixa a l’instant, i les altres quan n’obres la pàgina. Si en són més de cent alhora, o un gigabyte, esperen que ho demanis. Desactivat: la seva pàgina les ofereix.",
   "downloadAddedRowTitle": "Baixa les cançons afegides més tard",
+  "downloadCheckAbout": "Cada 12 hores mentre MixMusic s’executa, i en iniciar-se quan toca fer una comprovació, llegeix cada llista de reproducció i cada àlbum que has baixat, un per un: aproximadament una sol·licitud a YouTube Music per cada 100 cançons. Espera mentre no tens connexió, en una connexió de dades limitades, en una sessió privada o quan el disc és ple. Si les cançons noves són més de cent, o un gigabyte, esperen que ho demanis.",
+  "downloadCheckRowTitle": "Comprova si hi ha cançons noves a les llistes baixades",
   "downloadLikedAbout": "Totes les cançons que t’agradin a partir d’ara es baixen a l’instant, encara que les cançons que t’agraden no estiguin baixades. Les que t’havien agradat abans es queden com estan.",
   "downloadLikedRowTitle": "Baixa les cançons quan t’agradin",
   "downloadQualityAbout": "La qualitat en què s’obtenen les baixades noves. Cadascuna conserva la qualitat amb què es va afegir. «La millor» agafa l’àudio de YouTube Music Premium mentre «Reprodueix l’àudio amb el teu compte» està activat.",

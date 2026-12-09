@@ -950,6 +950,8 @@
   "dislikesTitle": "Mostrar estimaciones de «No me gusta»",
   "downloadAddedAbout": "Cuando una lista, un álbum, una mezcla o las canciones que te gustan que descargaste reciben canciones nuevas, estas también se descargan. Una canción que te gusta o añades a una mezcla se descarga al instante, las demás al abrir su página. Si son más de cien a la vez, o un gigabyte, esperan a que lo pidas. Desactivado: su página las ofrece.",
   "downloadAddedRowTitle": "Descargar canciones añadidas después",
+  "downloadCheckAbout": "Cada 12 horas mientras MixMusic está abierto, y al iniciar cuando toca una comprobación, lee cada lista y cada álbum que descargaste, uno por uno: una solicitud a YouTube Music por cada 100 canciones, aproximadamente. Espera mientras no tienes conexión, en una conexión de uso medido, en una sesión privada o cuando el disco está lleno. Si hay más de cien canciones nuevas, o un gigabyte, esperan a que lo pidas.",
+  "downloadCheckRowTitle": "Buscar canciones nuevas en las listas descargadas",
   "downloadLikedAbout": "Cada canción que te guste a partir de ahora se descarga al instante, aunque las canciones que te gustan no estén descargadas. Las que te gustaron antes se quedan como están.",
   "downloadLikedRowTitle": "Descargar canciones cuando te gusten",
   "downloadQualityAbout": "La calidad en la que se obtienen las descargas nuevas. Cada una conserva la calidad con la que se añadió. Máxima toma el audio de YouTube Music Premium mientras Reproducir audio como tu cuenta está activado.",

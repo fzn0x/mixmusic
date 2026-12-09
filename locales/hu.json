@@ -950,6 +950,8 @@
   "dislikesTitle": "Nem tetszések becslésének megjelenítése",
   "downloadAddedAbout": "Amikor egy letöltött lejátszási lista, album, mix vagy a kedvelt dalok új dalokkal bővülnek, azok szintén letöltődnek. A dal, amelyet kedvel vagy hozzáad egy mixhez, azonnal letöltődik, a többi az oldal megnyitásakor. Száznál több dal vagy egy gigabájt esetén a letöltés a kérésére vár. Kikapcsolva az oldal felajánlja őket.",
   "downloadAddedRowTitle": "Később hozzáadott dalok letöltése",
+  "downloadCheckAbout": "A MixMusic futása közben 12 óránként, indításkor pedig, ha esedékes az ellenőrzés, egyenként végigolvas minden letöltött lejátszási listát és albumot: nagyjából egy YouTube Music-kérés jut minden 100 dalra. Vár, amíg nincs hálózat, forgalomkorlátos kapcsolaton, privát munkamenetben vagy ha megtelt a lemez. Száznál több új dal vagy egy gigabájt a kérésére vár.",
+  "downloadCheckRowTitle": "Letöltött lejátszási listák ellenőrzése új dalokért",
   "downloadLikedAbout": "Minden dal, amelyet mostantól kedvel, azonnal letöltődik, még ha a kedvelt dalai nincsenek is letöltve. A korábban kedvelt dalok úgy maradnak, ahogy vannak.",
   "downloadLikedRowTitle": "Dalok letöltése kedveléskor",
   "downloadQualityAbout": "Az új letöltések minősége. Mindegyik megtartja azt a minőséget, amellyel hozzáadták. A legjobb a YouTube Music Premium hangját veszi, amíg a Hang lejátszása a fiókkal be van kapcsolva.",

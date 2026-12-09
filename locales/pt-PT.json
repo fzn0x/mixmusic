@@ -950,6 +950,8 @@
   "dislikesTitle": "Mostrar estimativas de «não gosto»",
   "downloadAddedAbout": "Quando uma lista de reprodução, um álbum, um mix ou as músicas de que gosta que transferiu ganham músicas, estas também são transferidas. Uma música de que gosta ou que adiciona a um mix é transferida de imediato, as outras ao abrir a respetiva página. Mais de cem de uma vez, ou um gigabyte, esperam que o peça. Desativado: a página oferece-as.",
   "downloadAddedRowTitle": "Transferir músicas adicionadas mais tarde",
+  "downloadCheckAbout": "A cada 12 horas enquanto o MixMusic está em execução, e ao iniciar quando uma verificação estiver em atraso, lê cada lista de reprodução e álbum que transferiu, um de cada vez: cerca de um pedido ao YouTube Music por cada 100 músicas. Aguarda enquanto estiver offline, numa ligação com tráfego limitado, numa sessão privada ou quando o disco está cheio. Mais de 100 músicas novas, ou um gigabyte, esperam que o peça.",
+  "downloadCheckRowTitle": "Verificar novas músicas nas listas de reprodução transferidas",
   "downloadLikedAbout": "Todas as músicas de que gostar a partir de agora são transferidas de imediato, mesmo que as músicas de que gosta não estejam transferidas. As músicas de que gostou antes ficam como estão.",
   "downloadLikedRowTitle": "Transferir músicas ao gostar delas",
   "downloadQualityAbout": "A qualidade em que as novas transferências são obtidas. Cada uma mantém a qualidade com que foi adicionada. Melhor usa o áudio do YouTube Music Premium enquanto Reproduzir áudio como a sua conta estiver ativado.",

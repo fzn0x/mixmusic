@@ -950,6 +950,8 @@
   "dislikesTitle": "Beğenmeme tahminlerini göster",
   "downloadAddedAbout": "İndirdiğiniz bir çalma listesine, albüme, mix'e veya beğenilen şarkılara şarkı eklenince, onlar da iner. Beğendiğiniz veya bir mix'e eklediğiniz şarkı hemen iner, diğerleri sayfasını açtığınızda. Bir anda yüzü ya da bir gigabaytı aşanlar siz isteyene kadar bekler. Kapalıyken sayfası onları sunar.",
   "downloadAddedRowTitle": "Sonradan eklenen şarkıları indir",
+  "downloadCheckAbout": "MixMusic çalışırken her 12 saatte bir ve kontrol zamanı geldiyse açılışta, indirdiğiniz her çalma listesini ve albümü tek tek okur: her 100 şarkı için yaklaşık bir YouTube Music isteği. Çevrimdışıyken, tarifeli bağlantıdayken, özel oturumdayken veya disk doluyken bekler. 100'den fazla yeni şarkı ya da bir gigabayt siz isteyene kadar bekler.",
+  "downloadCheckRowTitle": "İndirilen çalma listelerinde yeni şarkıları kontrol et",
   "downloadLikedAbout": "Bundan sonra beğendiğiniz her şarkı hemen iner, beğenilen şarkılarınız indirilmemiş olsa bile. Daha önce beğendiğiniz şarkılar olduğu gibi kalır.",
   "downloadLikedRowTitle": "Şarkıları beğenir beğenmez indir",
   "downloadQualityAbout": "Yeni indirmelerin alındığı kalite. Her biri eklendiği kaliteyi korur. En iyi, Sesi hesabınızla çal açıkken YouTube Music Premium'un sesini alır.",

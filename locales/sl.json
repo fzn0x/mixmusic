@@ -950,6 +950,8 @@
   "dislikesTitle": "Prikaži ocene za »ne maram«",
   "downloadAddedAbout": "Ko seznam predvajanja, album, miks ali všečkane pesmi, ki ste jih prenesli, dobijo nove pesmi, se te prenesejo tudi. Pesem, ki jo všečkate ali dodate miksu, se prenese takoj, druge, ko odprete njegovo stran. Več kot sto naenkrat ali gigabajt čaka na vašo zahtevo. Če je izklopljeno, jih ponudi njegova stran.",
   "downloadAddedRowTitle": "Prenesi pozneje dodane pesmi",
+  "downloadCheckAbout": "Vsakih 12 ur, medtem ko MixMusic teče, in ob zagonu, ko je preverjanje na vrsti, prebere vsak prenesen seznam predvajanja in album, enega za drugim: približno ena zahteva za YouTube Music na vsakih 100 pesmi. Počaka, ko niste povezani, na merjeni povezavi, v zasebni seji ali ko je disk poln. Več kot 100 novih pesmi ali gigabajt čaka na vašo zahtevo.",
+  "downloadCheckRowTitle": "Preveri nove pesmi v prenesenih seznamih predvajanja",
   "downloadLikedAbout": "Vsaka pesem, ki jo odslej všečkate, se prenese takoj, tudi če vaše všečkane pesmi niso prenesene. Prej všečkane pesmi ostanejo, kot so.",
   "downloadLikedRowTitle": "Prenesi pesmi, ko jih všečkate",
   "downloadQualityAbout": "Kakovost, v kateri se prenesejo novi prenosi. Vsak ohrani kakovost, s katero je bil dodan. Pri »najboljša« se uporabi zvok YouTube Music Premium, dokler je vklopljeno »Predvajaj zvok kot vaš račun«.",

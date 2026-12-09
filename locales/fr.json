@@ -950,6 +950,8 @@
   "dislikesTitle": "Afficher les estimations de titres non aimés",
   "downloadAddedAbout": "Quand une playlist, un album, un mix ou les titres aimés que vous avez téléchargés reçoivent de nouveaux titres, ceux-ci se téléchargent aussi. Un titre que vous aimez ou ajoutez à un mix se télécharge aussitôt, les autres à l’ouverture de leur page. Au-delà de cent titres d’un coup, ou d’un gigaoctet, ils attendent votre demande. Désactivé : sa page les propose.",
   "downloadAddedRowTitle": "Télécharger les titres ajoutés plus tard",
+  "downloadCheckAbout": "Toutes les 12 heures tant que MixMusic est ouvert, et au démarrage dès qu’une vérification est due, il lit chaque playlist et chaque album que vous avez téléchargés, un à la fois : environ une requête à YouTube Music pour 100 titres. Il attend quand vous êtes hors ligne, sur une connexion limitée, dans une session privée ou quand le disque est plein. Au-delà de cent nouveaux titres, ou d’un gigaoctet, ils attendent votre demande.",
+  "downloadCheckRowTitle": "Rechercher de nouveaux titres dans les playlists téléchargées",
   "downloadLikedAbout": "Chaque titre que vous aimerez désormais se télécharge aussitôt, même si vos titres aimés ne sont pas téléchargés. Les titres aimés avant restent tels quels.",
   "downloadLikedRowTitle": "Télécharger les titres dès que vous les aimez",
   "downloadQualityAbout": "La qualité dans laquelle les nouveaux téléchargements sont récupérés. Chacun garde la qualité avec laquelle il a été ajouté. Maximale prend l’audio de YouTube Music Premium tant que Lire l’audio avec votre compte est activé.",

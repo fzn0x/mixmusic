@@ -950,6 +950,8 @@
   "dislikesTitle": "Zobrazovať odhady počtu „Nepáči sa mi“",
   "downloadAddedAbout": "Keď do zoznamu skladieb, albumu, mixu alebo obľúbených skladieb, ktoré ste stiahli, pribudnú skladby, stiahnu sa aj ony. Skladba, ktorú si obľúbite alebo pridáte do mixu, sa stiahne hneď, ostatné, keď otvoríte jeho stránku. Viac než sto naraz alebo gigabajt počkajú, kým o ne požiadate. Pri vypnutí ich ponúka jeho stránka.",
   "downloadAddedRowTitle": "Sťahovať neskôr pridané skladby",
+  "downloadCheckAbout": "Každých 12 hodín, kým MixMusic beží, a pri spustení, keď je kontrola na rade, prečíta každý stiahnutý zoznam skladieb a album, jeden po druhom: približne jedna požiadavka na YouTube Music na každých 100 skladieb. Počká, keď ste offline, na pripojení s obmedzenými dátami, v súkromnej relácii alebo keď je disk plný. Viac než 100 nových skladieb alebo gigabajt počkajú, kým o ne požiadate.",
+  "downloadCheckRowTitle": "Kontrolovať nové skladby v stiahnutých zoznamoch skladieb",
   "downloadLikedAbout": "Každá skladba, ktorú si odteraz obľúbite, sa stiahne hneď, aj keď vaše obľúbené skladby nie sú stiahnuté. Skladby obľúbené predtým zostanú, ako sú.",
   "downloadLikedRowTitle": "Sťahovať skladby hneď po obľúbení",
   "downloadQualityAbout": "Kvalita, v ktorej sa sťahujú nové skladby. Každá si ponechá kvalitu, s ktorou bola pridaná. Pri „najlepšia“ sa berie zvuk YouTube Music Premium, kým je zapnuté „Prehrávať zvuk ako váš účet“.",

@@ -950,6 +950,8 @@
   "dislikesTitle": "Hiện ước tính lượt không thích",
   "downloadAddedAbout": "Khi một danh sách phát, album, mix hoặc các bài hát đã thích mà bạn đã tải xuống có thêm bài, chúng cũng được tải xuống. Bài bạn thích hoặc thêm vào mix được tải xuống ngay, các bài khác khi bạn mở trang của nó. Hơn một trăm bài cùng lúc, hoặc một gigabyte, sẽ chờ bạn yêu cầu. Khi tắt: trang của nó sẽ đề nghị tải.",
   "downloadAddedRowTitle": "Tải xuống các bài được thêm sau",
+  "downloadCheckAbout": "Cứ 12 giờ một lần khi MixMusic đang chạy, và khi khởi động nếu đã đến lúc kiểm tra, ứng dụng đọc lần lượt từng danh sách phát và album bạn đã tải xuống: khoảng một yêu cầu YouTube Music cho mỗi 100 bài. Ứng dụng chờ khi bạn ngoại tuyến, đang dùng kết nối giới hạn dữ liệu, trong phiên riêng tư hoặc khi ổ đĩa đầy. Hơn 100 bài mới, hoặc một gigabyte, sẽ chờ bạn yêu cầu.",
+  "downloadCheckRowTitle": "Kiểm tra bài mới trong danh sách phát đã tải xuống",
   "downloadLikedAbout": "Từ giờ, mọi bài bạn thích sẽ được tải xuống ngay, kể cả khi các bài hát đã thích của bạn chưa được tải xuống. Các bài đã thích trước đó vẫn giữ nguyên.",
   "downloadLikedRowTitle": "Tải xuống bài hát ngay khi bạn thích",
   "downloadQualityAbout": "Chất lượng dùng để tải các bản tải xuống mới. Mỗi bản giữ chất lượng lúc được thêm. “tốt nhất” lấy âm thanh YouTube Music Premium khi “Phát âm thanh bằng tài khoản của bạn” đang bật.",

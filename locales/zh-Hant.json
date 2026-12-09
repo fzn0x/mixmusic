@@ -4180,6 +4180,8 @@
   "videosQualityAuto": "自動",
   "videosQualityDesc": "「自動」會依每個影片畫面在螢幕上的顯示大小選擇解析度，最高 1080p。你選擇的解析度會沿用到之後的影片；沒有該解析度的影片會以最接近的較低解析度播放。「省流量」會播放最低的解析度。",
   "videosShow": "顯示音樂影片的畫面",
+  "videosSongs": "顯示歌曲的音樂影片",
+  "videosSongsDesc": "有官方音樂影片的歌曲，會在「正在播放」頁面播放影片畫面，靜音，並沿用歌曲本身的聲音。此功能使用 Google 未公開文件的 YouTube Music 資料：資料一旦變動或缺漏，歌曲仍會保留封面。尋找影片並與歌曲對準時間，會讀取兩段錄音的部分聲音。",
   "volumeCurveDescription": "「自然」讓音量滑桿的響度間距均等：每十分之一是 6 dB。「線性」則讓音量沿滑桿均勻增加，因此中間點是一半的音量，低 6 dB。Spotify 曲目使用相同的曲線播放。",
   "volumeCurveGroup": "音量",
   "volumeCurveLinear": "線性",

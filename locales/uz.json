@@ -4180,6 +4180,8 @@
   "videosQualityAuto": "Avtomatik",
   "videosQualityDesc": "Avtomatik har bir tasvirni ekrandagi ramkasiga qarab, 1080p gacha tanlaydi. Siz tanlagan balandlik keyingi videolar uchun ham saqlanadi, unisiz video esa eng yaqin pastroq balandlikda ijro etiladi. Trafik tejash eng kichigini ijro etadi.",
   "videosShow": "Videoklip videosini koʻrsatish",
+  "videosSongs": "Qoʻshiqlarning videoklipini koʻrsatish",
+  "videosSongsDesc": "Rasmiy videoklipi bor qoʻshiq Hozir ijroda sahifasida oʻz tasvirini ovozsiz, qoʻshiqning oʻz tovushi ustidan ijro etadi. U Google hujjatlashtirmagan YouTube Music maʼlumotlaridan foydalanadi: ular oʻzgarsa yoki boʻlmasa, qoʻshiq muqovasini saqlab qoladi. Videoni topish va uni qoʻshiqqa moslashtirish ikkala yozuv tovushining bir qismini oʻqiydi.",
   "volumeCurveDescription": "Tabiiy egri ovoz balandligi sirgʻalgichiga balandlikning bir tekis qadamlarini beradi: uning har oʻndan biri 6 dB. Chiziqli rejimda daraja sirgʻalgich boʻylab bir tekis oshadi, shuning uchun uning oʻrtasi darajaning yarmi, 6 dB past. Spotify treklari ham shu egri chiziqda ijro etiladi.",
   "volumeCurveGroup": "Ovoz balandligi",
   "volumeCurveLinear": "chiziqli",

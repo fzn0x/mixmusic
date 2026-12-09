@@ -4180,6 +4180,8 @@
   "videosQualityAuto": "Automatiskt",
   "videosQualityDesc": "”Automatiskt” väljer varje bild efter dess ram på skärmen, upp till 1080p. En kvalitet du väljer behålls för senare videor, och en video utan den spelas i närmaste lägre. Dataspar spelar den lägsta.",
   "videosShow": "Visa videon i musikvideor",
+  "videosSongs": "Visa musikvideon för låtar",
+  "videosSongsDesc": "En låt med en officiell musikvideo visar sin bild på sidan Spelas nu, ljudlös, över låtens eget ljud. Den använder YouTube Music-data som Google inte dokumenterar: om den ändras eller saknas behåller låten sitt omslag. Att hitta videon och synka den med låten läser en del av ljudet i båda inspelningarna.",
   "volumeCurveDescription": "Naturlig ger volymreglaget jämna steg i ljudstyrka: varje tiondel av reglaget är 6 dB. Vid Linjär växer nivån jämnt längs reglaget, så dess mitt är halva nivån, 6 dB lägre. Spotify-låtar spelas på samma kurva.",
   "volumeCurveGroup": "Volym",
   "volumeCurveLinear": "linjär",

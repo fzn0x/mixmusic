@@ -4180,6 +4180,8 @@
   "videosQualityAuto": "Automatiškai",
   "videosQualityDesc": "„Automatiškai“ kiekvienam vaizdui parenka raišką pagal jo rėmelį ekrane, iki 1080p. Jūsų pasirinkta raiška lieka ir kitiems vaizdo įrašams, o vaizdo įrašas, kuris jos neturi, grojamas artimiausia žemesne. Duomenų taupymas groja mažiausią.",
   "videosShow": "Rodyti muzikinių klipų vaizdo įrašą",
+  "videosSongs": "Rodyti dainų muzikinį klipą",
+  "videosSongsDesc": "Daina su oficialiu muzikiniu klipu puslapyje Dabar groja rodo jo vaizdą nutildytą, virš paties dainos garso. Naudojami YouTube Music duomenys, kurių Google nedokumentuoja: jei jie pasikeičia arba jų nėra, daina palieka viršelį. Klipui rasti ir suderinti su daina perskaitoma dalis abiejų įrašų garso.",
   "volumeCurveDescription": "Natūrali suteikia garso slankikliui vienodus garsumo žingsnius: kiekviena jo dešimtoji dalis yra 6 dB. Esant tiesinei, lygis auga tolygiai išilgai slankiklio, todėl jo vidurys yra pusė lygio, 6 dB žemiau. Spotify takeliai groja ta pačia kreive.",
   "volumeCurveGroup": "Garsas",
   "volumeCurveLinear": "tiesinė",

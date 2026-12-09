@@ -4180,6 +4180,8 @@
   "videosQualityAuto": "Automaattinen",
   "videosQualityDesc": "Automaattinen valitsee jokaisen kuvan sen näytöllä olevan kehyksen mukaan, enintään 1080p. Valitsemasi tarkkuus säilyy myöhemmille videoille, ja video, jossa sitä ei ole, toistetaan lähimmällä pienemmällä. Datansäästö toistaa pienimmän.",
   "videosShow": "Näytä musiikkivideoiden video",
+  "videosSongs": "Näytä kappaleiden musiikkivideo",
+  "videosSongsDesc": "Kappale, jolla on virallinen musiikkivideo, toistaa sen kuvan Nyt soi -sivulla mykistettynä kappaleen oman äänen päällä. Toiminto käyttää YouTube Musicin tietoja, joita Google ei dokumentoi: jos ne muuttuvat tai puuttuvat, kappale säilyttää kantensa. Videon löytäminen ja ajoittaminen kappaleeseen lukee osan molempien äänitteiden äänestä.",
   "volumeCurveDescription": "Luonnollinen antaa äänenvoimakkuuden liukusäätimelle tasaiset äänekkyysaskeleet: jokainen kymmenesosa on 6 dB. Lineaarisessa taso kasvaa tasaisesti liukusäätimen mukana, joten sen keskikohta on puolet tasosta, 6 dB alempana. Spotify-kappaleet soivat samalla käyrällä.",
   "volumeCurveGroup": "Äänenvoimakkuus",
   "volumeCurveLinear": "lineaarinen",

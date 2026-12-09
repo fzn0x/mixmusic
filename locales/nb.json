@@ -4180,6 +4180,8 @@
   "videosQualityAuto": "Automatisk",
   "videosQualityDesc": "«Automatisk» velger hvert bilde etter rammen det har på skjermen, opptil 1080p. En kvalitet du velger, beholdes for senere videoer, og en video uten den spilles i nærmeste lavere. Datasparing spiller den laveste.",
   "videosShow": "Vis videoen til musikkvideoer",
+  "videosSongs": "Vis musikkvideoen til sanger",
+  "videosSongsDesc": "En sang med en offisiell musikkvideo spiller bildet sitt på siden for det som spilles nå, dempet, over sangens egen lyd. Den bruker YouTube Music-data som Google ikke dokumenterer: hvis de endres eller mangler, beholder sangen omslaget. Å finne videoen og time den mot sangen leser deler av lyden i begge opptakene.",
   "volumeCurveDescription": "Naturlig gir volumglidebryteren jevne steg i lydstyrke: hver tidel av den er 6 dB. På Lineær vokser nivået jevnt langs glidebryteren, så midten er halvt nivå, 6 dB ned. Spotify-låter spilles på samme kurve.",
   "volumeCurveGroup": "Volum",
   "volumeCurveLinear": "lineær",

@@ -4180,6 +4180,8 @@
   "videosQualityAuto": "Automatycznie",
   "videosQualityDesc": "„Automatycznie” dobiera każdy obraz do jego ramki na ekranie, do 1080p. Wybrana rozdzielczość zostaje dla kolejnych filmów, a film bez niej odtwarza się w najbliższej niższej. Oszczędzanie danych odtwarza najmniejszą.",
   "videosShow": "Pokazuj obraz teledysków",
+  "videosSongs": "Pokazuj teledysk piosenek",
+  "videosSongsDesc": "Piosenka z oficjalnym teledyskiem odtwarza jego obraz na stronie „Teraz odtwarzane”, bez dźwięku, na tle własnego dźwięku utworu. Korzysta z danych YouTube Music, których Google nie dokumentuje: jeśli się zmienią lub ich zabraknie, utwór zachowa okładkę. Znalezienie teledysku i zsynchronizowanie go z utworem odczytuje część dźwięku obu nagrań.",
   "volumeCurveDescription": "Naturalna daje suwakowi głośności równe kroki głośności: każda jego dziesiąta to 6 dB. Przy liniowej poziom rośnie równomiernie wzdłuż suwaka, więc jego środek to połowa poziomu, 6 dB niżej. Utwory Spotify odtwarzają się na tej samej krzywej.",
   "volumeCurveGroup": "Głośność",
   "volumeCurveLinear": "liniowa",

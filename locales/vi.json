@@ -4180,6 +4180,8 @@
   "videosQualityAuto": "Tự động",
   "videosQualityDesc": "Tự động chọn độ phân giải của từng hình ảnh theo khung của nó trên màn hình, tối đa 1080p. Độ phân giải bạn chọn được giữ cho các video sau, và video không có độ phân giải đó sẽ phát ở mức thấp hơn gần nhất. Tiết kiệm dữ liệu phát ở mức nhỏ nhất.",
   "videosShow": "Hiện video của các video nhạc",
+  "videosSongs": "Hiện video nhạc của bài hát",
+  "videosSongsDesc": "Bài hát có video nhạc chính thức sẽ phát hình ảnh của video trên trang đang phát, tắt tiếng, chồng lên âm thanh của chính bài hát. Tính năng này dùng dữ liệu YouTube Music mà Google không công bố tài liệu: nếu dữ liệu đổi hoặc thiếu, bài hát giữ ảnh bìa. Việc tìm video và căn thời gian cho khớp với bài hát sẽ đọc một phần âm thanh của cả hai bản ghi.",
   "volumeCurveDescription": "Tự nhiên cho thanh trượt âm lượng các bước độ lớn đều nhau: mỗi phần mười của nó là 6 dB. Với Tuyến tính, mức tăng đều dọc theo thanh trượt, nên điểm giữa là một nửa mức, thấp hơn 6 dB. Các bài hát Spotify phát trên cùng đường cong.",
   "volumeCurveGroup": "Âm lượng",
   "volumeCurveLinear": "tuyến tính",

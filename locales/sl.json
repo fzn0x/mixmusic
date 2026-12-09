@@ -4180,6 +4180,8 @@
   "videosQualityAuto": "Samodejno",
   "videosQualityDesc": "»Samodejno« izbere vsako sliko glede na njen okvir na zaslonu, do 1080p. Višina, ki jo izberete, ostane za naslednje videoposnetke, videoposnetek brez nje pa se predvaja v najbližji nižji. Varčevanje s podatki predvaja najmanjšo.",
   "videosShow": "Pokaži video glasbenih videoposnetkov",
+  "videosSongs": "Pokaži glasbeni videoposnetek pesmi",
+  "videosSongsDesc": "Pesem z uradnim glasbenim videoposnetkom predvaja njegovo sliko na strani Zdaj se predvaja, utišano, prek zvoka same pesmi. Uporablja podatke YouTube Music, ki jih Google ne dokumentira: če se spremenijo ali manjkajo, pesem obdrži naslovnico. Iskanje videoposnetka in njegovo usklajevanje s pesmijo prebereta del zvoka obeh posnetkov.",
   "volumeCurveDescription": "Naravna daje drsniku glasnosti enakomerne korake glasnosti: vsaka njegova desetina je 6 dB. Pri linearni raven narašča enakomerno vzdolž drsnika, zato je njegova sredina polovica ravni, 6 dB nižje. Skladbe Spotify se predvajajo po isti krivulji.",
   "volumeCurveGroup": "Glasnost",
   "volumeCurveLinear": "linearna",

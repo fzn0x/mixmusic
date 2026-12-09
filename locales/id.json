@@ -4180,6 +4180,8 @@
   "videosQualityAuto": "Otomatis",
   "videosQualityDesc": "Otomatis memilih resolusi tiap gambar sesuai bingkainya di layar, hingga 1080p. Resolusi yang Anda pilih tetap dipakai untuk video berikutnya, dan video yang tidak memilikinya diputar dalam resolusi lebih rendah yang terdekat. Hemat data memutar yang terkecil.",
   "videosShow": "Tampilkan video dari video musik",
+  "videosSongs": "Tampilkan video musik lagu",
+  "videosSongsDesc": "Lagu dengan video musik resmi memutar gambarnya di halaman sedang diputar, tanpa suara, di atas suara lagu itu sendiri. Fitur ini memakai data YouTube Music yang tidak didokumentasikan Google: jika data berubah atau tidak ada, lagu tetap memakai sampulnya. Menemukan video dan menyelaraskannya dengan lagu membaca sebagian suara dari kedua rekaman.",
   "volumeCurveDescription": "Alami memberi penggeser volume langkah kekerasan suara yang merata: setiap sepersepuluhnya sebesar 6 dB. Pada Linear, tingkat suara bertambah merata sepanjang penggeser, jadi tengahnya adalah setengah tingkat, turun 6 dB. Lagu Spotify diputar dengan kurva yang sama.",
   "volumeCurveGroup": "Volume",
   "volumeCurveLinear": "linear",

@@ -4179,6 +4179,8 @@
   "videosQualityAuto": "Avtomatik",
   "videosQualityDesc": "Avtomatik hər görüntünü ekrandakı çərçivəsinə görə, 1080p-yə qədər seçir. Seçdiyiniz hündürlük sonrakı videolar üçün də qalır, o hündürlüyü olmayan video isə ən yaxın aşağı hündürlükdə oxunur. Data qənaəti ən kiçiyini oxudur.",
   "videosShow": "Musiqi videolarının videosunu göstər",
+  "videosSongs": "Mahnıların musiqi videosunu göstər",
+  "videosSongsDesc": "Rəsmi musiqi videosu olan mahnı İndi oxunur səhifəsində görüntüsünü səssiz, mahnının öz səsinin üstündə göstərir. Google-un sənədləşdirmədiyi YouTube Music datasından istifadə edir: o dəyişsə və ya olmasa, mahnı üz qabığını saxlayır. Videonu tapmaq və mahnıya uyğunlaşdırmaq hər iki yazının səsinin bir hissəsini oxuyur.",
   "volumeCurveDescription": "Təbii rejim səs sürüşdürücüsünə bərabər ucalıq addımları verir: onun hər onda biri 6 dB-dir. Xətti rejimdə səviyyə sürüşdürücü boyunca bərabər artır, ona görə onun ortası yarım səviyyədir, 6 dB aşağı. Spotify mahnıları da eyni əyri ilə oxunur.",
   "volumeCurveGroup": "Səs",
   "volumeCurveLinear": "xətti",

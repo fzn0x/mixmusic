@@ -4180,6 +4180,8 @@
   "videosQualityAuto": "Automatikoa",
   "videosQualityDesc": "Automatikoa aukerak irudi bakoitza pantailako bere markoaren arabera aukeratzen du, 1080p arte. Zuk aukeratutako bereizmena hurrengo bideoetarako geratzen da, eta bereizmen hori ez duen bideo bat beheragoko hurbilenean erreproduzitzen da. Datu-aurrezleak txikiena erreproduzitzen du.",
   "videosShow": "Erakutsi bideo-klipen bideoa",
+  "videosSongs": "Erakutsi abesti-en bideo-klipa",
+  "videosSongsDesc": "Bideo-klip ofiziala duen abesti batek bere irudia erreproduzitzen du Orain erreproduzitzen orrian, mutu, abestiaren beraren soinuaren gainean. Googlek dokumentatzen ez dituen YouTube Music datuak erabiltzen ditu: aldatu edo falta badira, abestiak azala mantentzen du. Bideoa aurkitzeak eta abestiarekin sinkronizatzeak bi grabazioen soinuaren zati bat irakurtzen du.",
   "volumeCurveDescription": "Naturalak bolumen-graduatzaileari ozentasun-urrats berdinak ematen dizkio: bere hamarren bakoitza 6 dB da. Linealean, maila berdin hazten da graduatzailean zehar, beraz bere erdia maila erdia da, 6 dB behera. Spotify-ko pistak kurba berean erreproduzitzen dira.",
   "volumeCurveGroup": "Bolumena",
   "volumeCurveLinear": "lineala",

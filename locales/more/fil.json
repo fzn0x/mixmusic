@@ -4179,6 +4179,8 @@
   "videosQualityAuto": "Awtomatiko",
   "videosQualityDesc": "Pinipili ng Awtomatiko ang resolution ng bawat video ayon sa frame nito sa screen, hanggang 1080p. Mananatili sa mga susunod na video ang resolution na pipiliin mo, at tutugtog ang video na wala nito sa pinakamalapit na mas mababang resolution. Ang pinakamaliit ang pinapatugtog ng Data saver.",
   "videosShow": "Ipakita ang video ng mga music video",
+  "videosSongs": "Ipakita ang music video ng mga kanta",
+  "videosSongsDesc": "Ang kantang may opisyal na music video ay nagpapalabas ng video nito sa page na Tumutugtog ngayon, naka-mute, sa ibabaw ng sariling tunog ng kanta. Gumagamit ito ng data ng YouTube Music na hindi dinodokumento ng Google: kung magbago ito o wala, mananatili sa kanta ang cover nito. Ang paghahanap ng video at pag-aayos ng timing nito sa kanta ay bumabasa ng bahagi ng tunog ng dalawang recording.",
   "volumeCurveDescription": "Binibigyan ng Natural ang volume slider ng pantay na hakbang ng lakas: ang bawat ikasampu nito ay 6 dB. Sa Linear, pantay na lumalaki ang antas sa slider, kaya ang gitna nito ay kalahati ng antas, 6 dB pababa. Sa parehong curve nagpe-play ang mga Spotify track.",
   "volumeCurveGroup": "Volume",
   "volumeCurveLinear": "linear",

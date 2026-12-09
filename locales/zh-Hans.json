@@ -4182,6 +4182,8 @@
   "videosQualityAuto": "自动",
   "videosQualityDesc": "“自动”会根据每个视频画面在屏幕上的显示大小选择分辨率，最高 1080p。你选择的分辨率会沿用到之后的视频；没有该分辨率的视频会以最接近的较低分辨率播放。省流量模式播放最低的分辨率。",
   "videosShow": "显示音乐视频的画面",
+  "videosSongs": "显示歌曲的音乐视频",
+  "videosSongsDesc": "有官方音乐视频的歌曲，会在正在播放页面播放视频画面，静音，并沿用歌曲自己的声音。该功能使用 Google 未公开文档的 YouTube Music 数据：数据一旦变化或缺失，歌曲仍会保留封面。查找视频并与歌曲对准时间，会读取两段录音的部分声音。",
   "volumeCurveDescription": "“自然”让音量滑块的响度按均匀的步长变化：滑块每十分之一为 6 dB。在“线性”下，音量沿滑块均匀增长，因此滑块中间的音量为一半，即低 6 dB。Spotify 歌曲使用相同的曲线播放。",
   "volumeCurveGroup": "音量",
   "volumeCurveLinear": "线性",

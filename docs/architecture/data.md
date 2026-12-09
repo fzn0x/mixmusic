@@ -46,7 +46,7 @@ albums' moving covers and each album's match (`moving-covers/`,
 the music on the computer (`local-art/`), on Linux the
 cover the desktop's media controls show (`now-playing/`), matches, how loud
 YouTube measured the tracks played (`loudness.json`), the videos YouTube
-labels as made with AI, for 30 days (`ai-labels.json`), where the songs
+labels as made with AI, for 30 days, the latest 5,000 (`ai-labels.json`), where the songs
 of music videos start in them (`lyrics-timing.json`), the music videos
 found for songs (`song-videos.json`), where songs start
 and end past their silence, and their beats and key there

@@ -327,8 +327,18 @@ as one switch does, stays beside the title, as phones' settings keep
 their switches. The controls take no more than the row's width (#1104):
 ones that don't fit side by side shrink, as the colour file's path does
 beside Choose, or wrap where they wrap, as the typeface's two menus do,
-rather than run past the screen's edge. A wider window lays the rows out
-as before.
+rather than run past the screen's edge. Controls of a width of their own
+give way too (#1117): a menu shrinks beside its button, as the
+equalizer's preset does beside Save as…, and Lyrics timing's slider
+beside its field, whose reset goes after them, under them where there's
+no room, so that the slider stays where it is as reset comes. A
+segmented control's segments share the row, a label too long for its
+share wrapping; the equalizer's preamp and ten bands, 428 DIPs side by
+side, share it too; and the Discord status's preview is as wide as
+Discord's card or the row, the narrower. A test lays every section of
+the settings out 360 and 392 wide, in both layouts, on a phone and in a
+computer's window as narrow, and finds every row's controls inside the
+row. A wider window lays the rows out as before.
 
 A finger has no double click and no pointer to hover (#891). On a phone
 or a tablet, a tap on a track's row plays it, and a long press opens its

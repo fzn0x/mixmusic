@@ -115,6 +115,7 @@ Shows and episodes of YouTube Music and Spotify, kept apart from songs.
 
 - **[Find podcasts](podcasts.md#find-shows-and-episodes).** Finds shows and episodes of YouTube Music and Spotify in the search, under its Podcasts pivot. *Search* · since 0.5.9
 - **[A show's page](podcasts.md#a-shows-page).** Lists a show's episodes newest first with their days, lengths and how much is left, and a Play or Resume button. *A show's page* · since 0.5.9
+- **[Download episodes](podcasts.md#downloaded-episodes).** Downloads YouTube Music episodes to hear them offline, with their place and chapters, and removes them once played if you ask. *An episode's menu, Library › Podcasts* · since 0.5.14
 - **[Start where you left off](podcasts.md#where-you-left-off).** Starts an episode from where you left it, in MixMusic or on another device, whatever played before. *Built in* · since 0.5.9
 - **[Follow shows](podcasts.md#following-shows).** Follows a show in MixMusic, and on YouTube Music or Spotify too when you're signed in to it. *A show's page* · since 0.5.9
 - **[Keep listening](podcasts.md#following-shows).** Lists the episodes you left partway and the shows you follow or saved on a service; Remove takes one out of the list and keeps its place. *Library › Podcasts* · since 0.5.9

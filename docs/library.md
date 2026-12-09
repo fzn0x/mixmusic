@@ -283,7 +283,7 @@ Download tracks, albums, playlists, mixes and your liked songs, and they play wi
 
 - **Download** in a track's menu downloads it. The download button of an album's, a playlist's or a mix's page, or of your liked songs, downloads it whole, as Download in its More menu does.
 - **YouTube Music tracks** download as they are. **Spotify tracks** download as their [recording on YouTube Music](playing-music.md#how-spotify-tracks-play).
-- **[Live streams](playing-music.md#live-streams)** don't download: a playlist holding one downloads the rest, and once MixMusic has found a stream live, its menu offers no Download. **Podcast episodes** don't download.
+- **[Live streams](playing-music.md#live-streams)** don't download: a playlist holding one downloads the rest, and once MixMusic has found a stream live, its menu offers no Download. **Podcast episodes** of YouTube Music download as songs do, and are [in Library › Podcasts](podcasts.md#downloaded-episodes), not in the list of songs here. Spotify's episodes don't: they play only from Spotify.
 - **Many at once:** over a hundred tracks, or about a gigabyte, asks first, with the size.
 
 ### Following a download
@@ -297,6 +297,7 @@ Download tracks, albums, playlists, mixes and your liked songs, and they play wi
 
 ### How they download
 
+- Episodes of hours download as they are, and play from their file with little memory. The offline cache, on the other hand, keeps no audio of 96 MiB or more, about an hour and a half: a long episode plays offline only once it is downloaded.
 - Two tracks download at a time, in the quality of Settings › Playback › Downloads › **Download quality**: **Follow playback**, by default, takes Settings › Playback › Sound › Quality's, best or [data saver](playing-music.md#data-saver); **Best** and **Data saver** take theirs whatever playback streams. Best takes YouTube Music Premium's audio, of about 256 kbit/s, while [Play audio as your account](playing-music.md#play-audio-as-your-account) is on. Each download is fetched in the quality it was added with, and a change leaves those done as they are.
 - **Lyrics** come with them. As a song finishes downloading, its lyrics are looked up and kept beside it in the downloads folder: synced and word by word where the source has them, with the line that credits their source. They're read before the network, so they show offline, after a restart too. The songs downloaded before get theirs once, in the background. The lookups ask [the same sources](lyrics.md#where-they-come-from), with the same details, as a song that plays, one at a time and at least 3 seconds apart. One that fails never fails the download: the lyrics are kept the next time they load online.
 - They wait while you're offline, on a metered connection unless you allow it, and when YouTube turns requests down, then go on where they stopped, after a restart too.

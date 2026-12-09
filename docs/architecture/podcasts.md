@@ -135,6 +135,29 @@ the user left them.
   `playlistSetVideoId` to take it out. Its New episodes is the playlist
   `RDPN`, which the card opens as a playlist's page. YouTube documents
   neither.
+- **Downloads (`episodedownloads.go`, `internal/app/episodedownloads.go`).**
+  An episode of YouTube Music is a `media.Track` like a song, so it
+  downloads on the queue of `internal/downloads`, with its waits for the
+  network and a metered connection, and plays from its file through the
+  proxy's `Kept` store, offline too. Its `Episode` is kept in `index.json`,
+  which lists it in Library › Podcasts (`downloadedEpisodes`, the newest
+  first) and not in the songs of Library › Downloads. A Spotify episode
+  has no file, as above: `downloadable` refuses it. Beside the audio, the
+  app keeps `<video id>.details.json`, the episode's `EpisodeDetails` with
+  its chapters (`Snapshot.DetailsFile`, as `LyricsFile` is for lyrics):
+  `Catalog.EpisodeDetails` reads it before the network, and `Done` asks
+  for the details of an episode downloaded, in place of the lyrics a song
+  gets. It goes with the audio and moves with the folder, which no backup
+  holds, so no backup part changes. Where the episode was left is
+  `positions.json`'s, kept as the episode plays from either source, and
+  the private session leaves it, as it leaves downloads, alone. Delete
+  once played (`deletePlayedEpisodes`): `keepPlace`, which `keepPosition`
+  calls, notes an episode downloaded that became played, or was marked so
+  (`Collection.SetPlayed`), and `sweepHeard` removes it once another track
+  plays or none does. **Long audio** (`stream.Long`, 96 MiB): a `Source`
+  holds only a window of it, 8 MiB behind its read and 16 MiB ahead, and
+  its download waits for the read; a read behind the window starts the
+  download again by range. The offline cache's `Begin` takes none of it.
 - **The windows (`podcasts.go`).** `/podcast/<id>` is a show's page, the
   search's podcasts pivot asks only once it shows, and Library › Podcasts
   lists the new episodes, the episodes in progress, those for later, the

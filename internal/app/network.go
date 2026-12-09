@@ -223,6 +223,20 @@ func proxyText(err error) (string, bool) {
 	return locales.ErrorProxyNoAnswer(f.Proxy), true
 }
 
+// proxyPart is the words of the request of err that failed at the proxy,
+// "" when err has no request's: the shallowest *url.Error of its chain,
+// whose words the proxy's take the place of, after what was being done.
+func proxyPart(err error) string {
+	for e := range errorChain(err) {
+		if ue, ok := e.(*url.Error); ok {
+			if _, failed := sysproxy.Failed(ue); failed {
+				return ue.Error()
+			}
+		}
+	}
+	return ""
+}
+
 // youtubeProxy is the host and port of the proxy MixMusic reaches YouTube
 // through, whose address decides the country YouTube sees; "" directly.
 func youtubeProxy() string {

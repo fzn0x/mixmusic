@@ -2,6 +2,7 @@ package app
 
 import (
 	"errors"
+	"fmt"
 	"net"
 	"net/url"
 	"os"
@@ -148,6 +149,10 @@ func TestProxyWords(t *testing.T) {
 	}
 	if !ProxyFailure(err) {
 		t.Error("the failure at the proxy doesn't offer its settings")
+	}
+	// What was being done stays, before the proxy's words.
+	if got := ErrorText(fmt.Errorf("fetching the registry: %w", err)); got != "fetching the registry: the proxy at proxy.test:1080 did not answer" {
+		t.Errorf("in context: %q", got)
 	}
 	signIn := &url.Error{Op: "Get", URL: "https://music.youtube.com/", Err: &sysproxy.ConnectError{Proxy: "proxy.test:3128", Status: 407}}
 	if got := ErrorText(signIn); got != "the proxy at proxy.test:3128 refused the sign-in" {

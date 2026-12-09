@@ -36110,7 +36110,7 @@ func (msgs Messages) OtherAppsPausedToast() string {
 	return Catalog.Format(msgs.locale, "otherAppsPausedToast", nil)
 }
 
-// OtherAppsResumeDescription says "Brings the music back once the other app has been quiet for 3 seconds. Only what this setting paused or lowered comes…"
+// OtherAppsResumeDescription says "Plays the music again once the other app has been quiet for 3 seconds. Only music that this setting paused plays agai…"
 // in the language the app shows.
 //
 // Description of the switch under Pause when another app plays sound in
@@ -36118,7 +36118,7 @@ func (msgs Messages) OtherAppsPausedToast() string {
 // on.
 func OtherAppsResumeDescription() string { return In(i18n.Locale()).OtherAppsResumeDescription() }
 
-// OtherAppsResumeDescription says "Brings the music back once the other app has been quiet for 3 seconds. Only what this setting paused or lowered comes…"
+// OtherAppsResumeDescription says "Plays the music again once the other app has been quiet for 3 seconds. Only music that this setting paused plays agai…"
 // in the language of msgs.
 //
 // Description of the switch under Pause when another app plays sound in

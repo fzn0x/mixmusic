@@ -32886,6 +32886,244 @@ func (msgs Messages) MiniWindowTitle() string {
 	return Catalog.Format(msgs.locale, "miniWindowTitle", nil)
 }
 
+// MissingFontArabic says "an Arabic font"
+// in the language the app shows.
+//
+// The kind of font to install for Arabic letters, in {font} of
+// missingFontNotice and missingFontPackage (Linux only). It follows
+// "Install", so it starts with the article.
+func MissingFontArabic() string { return In(i18n.Locale()).MissingFontArabic() }
+
+// MissingFontArabic says "an Arabic font"
+// in the language of msgs.
+//
+// The kind of font to install for Arabic letters, in {font} of
+// missingFontNotice and missingFontPackage (Linux only). It follows
+// "Install", so it starts with the article.
+func (msgs Messages) MissingFontArabic() string {
+	return Catalog.Format(msgs.locale, "missingFontArabic", nil)
+}
+
+// MissingFontBengali says "a Bengali font"
+// in the language the app shows.
+//
+// The kind of font to install for Bengali letters, in {font} of
+// missingFontNotice and missingFontPackage (Linux only). It follows
+// "Install", so it starts with the article.
+func MissingFontBengali() string { return In(i18n.Locale()).MissingFontBengali() }
+
+// MissingFontBengali says "a Bengali font"
+// in the language of msgs.
+//
+// The kind of font to install for Bengali letters, in {font} of
+// missingFontNotice and missingFontPackage (Linux only). It follows
+// "Install", so it starts with the article.
+func (msgs Messages) MissingFontBengali() string {
+	return Catalog.Format(msgs.locale, "missingFontBengali", nil)
+}
+
+// MissingFontCjk says "a Chinese, Japanese and Korean font"
+// in the language the app shows.
+//
+// The kind of font to install for Chinese, Japanese and Korean letters, in
+// {font} of missingFontNotice and missingFontPackage, in the toast that
+// says some letters can't be shown (Linux only). It follows "Install", so
+// it starts with the article.
+func MissingFontCjk() string { return In(i18n.Locale()).MissingFontCjk() }
+
+// MissingFontCjk says "a Chinese, Japanese and Korean font"
+// in the language of msgs.
+//
+// The kind of font to install for Chinese, Japanese and Korean letters, in
+// {font} of missingFontNotice and missingFontPackage, in the toast that
+// says some letters can't be shown (Linux only). It follows "Install", so
+// it starts with the article.
+func (msgs Messages) MissingFontCjk() string {
+	return Catalog.Format(msgs.locale, "missingFontCjk", nil)
+}
+
+// MissingFontDesc says "A toast says when a title, an artist, an album or a lyric line has letters that no installed font draws, and names th…"
+// in the language the app shows.
+//
+// Under the switch missingFontTitle in Settings › On the desktop, on
+// Linux only.
+func MissingFontDesc() string { return In(i18n.Locale()).MissingFontDesc() }
+
+// MissingFontDesc says "A toast says when a title, an artist, an album or a lyric line has letters that no installed font draws, and names th…"
+// in the language of msgs.
+//
+// Under the switch missingFontTitle in Settings › On the desktop, on
+// Linux only.
+func (msgs Messages) MissingFontDesc() string {
+	return Catalog.Format(msgs.locale, "missingFontDesc", nil)
+}
+
+// MissingFontDevanagari says "a Devanagari font"
+// in the language the app shows.
+//
+// The kind of font to install for Devanagari letters, as Hindi's, in {font}
+// of missingFontNotice and missingFontPackage (Linux only). It follows
+// "Install", so it starts with the article.
+func MissingFontDevanagari() string { return In(i18n.Locale()).MissingFontDevanagari() }
+
+// MissingFontDevanagari says "a Devanagari font"
+// in the language of msgs.
+//
+// The kind of font to install for Devanagari letters, as Hindi's, in {font}
+// of missingFontNotice and missingFontPackage (Linux only). It follows
+// "Install", so it starts with the article.
+func (msgs Messages) MissingFontDevanagari() string {
+	return Catalog.Format(msgs.locale, "missingFontDevanagari", nil)
+}
+
+// MissingFontEmoji says "an emoji font"
+// in the language the app shows.
+//
+// The kind of font to install for emoji, in {font} of missingFontNotice and
+// missingFontPackage (Linux only). It follows "Install", so it starts with
+// the article.
+func MissingFontEmoji() string { return In(i18n.Locale()).MissingFontEmoji() }
+
+// MissingFontEmoji says "an emoji font"
+// in the language of msgs.
+//
+// The kind of font to install for emoji, in {font} of missingFontNotice and
+// missingFontPackage (Linux only). It follows "Install", so it starts with
+// the article.
+func (msgs Messages) MissingFontEmoji() string {
+	return Catalog.Format(msgs.locale, "missingFontEmoji", nil)
+}
+
+// MissingFontEthiopic says "an Ethiopic font"
+// in the language the app shows.
+//
+// The kind of font to install for Ethiopic letters, as Amharic's, in {font}
+// of missingFontNotice and missingFontPackage (Linux only). It follows
+// "Install", so it starts with the article.
+func MissingFontEthiopic() string { return In(i18n.Locale()).MissingFontEthiopic() }
+
+// MissingFontEthiopic says "an Ethiopic font"
+// in the language of msgs.
+//
+// The kind of font to install for Ethiopic letters, as Amharic's, in {font}
+// of missingFontNotice and missingFontPackage (Linux only). It follows
+// "Install", so it starts with the article.
+func (msgs Messages) MissingFontEthiopic() string {
+	return Catalog.Format(msgs.locale, "missingFontEthiopic", nil)
+}
+
+// MissingFontHebrew says "a Hebrew font"
+// in the language the app shows.
+//
+// The kind of font to install for Hebrew letters, in {font} of
+// missingFontNotice and missingFontPackage (Linux only). It follows
+// "Install", so it starts with the article.
+func MissingFontHebrew() string { return In(i18n.Locale()).MissingFontHebrew() }
+
+// MissingFontHebrew says "a Hebrew font"
+// in the language of msgs.
+//
+// The kind of font to install for Hebrew letters, in {font} of
+// missingFontNotice and missingFontPackage (Linux only). It follows
+// "Install", so it starts with the article.
+func (msgs Messages) MissingFontHebrew() string {
+	return Catalog.Format(msgs.locale, "missingFontHebrew", nil)
+}
+
+// MissingFontHow says "How to fix"
+// in the language the app shows.
+//
+// The button of the missing-font toast (missingFontNotice,
+// missingFontPackage), which opens Troubleshooting in the browser.
+func MissingFontHow() string { return In(i18n.Locale()).MissingFontHow() }
+
+// MissingFontHow says "How to fix"
+// in the language of msgs.
+//
+// The button of the missing-font toast (missingFontNotice,
+// missingFontPackage), which opens Troubleshooting in the browser.
+func (msgs Messages) MissingFontHow() string {
+	return Catalog.Format(msgs.locale, "missingFontHow", nil)
+}
+
+// MissingFontNotice says "Some letters can't be shown. Install {font}, then restart MixMusic."
+// in the language the app shows.
+//
+// A toast, on Linux only, that tells the titles, artists, albums or lyrics
+// shown hold letters that no installed font has, which draw as empty space.
+// {font} is one of the missingFont kinds (missingFontCjk and the others),
+// as "a Thai font". It shows once for each kind of letters in a run, for a
+// system whose package MixMusic doesn't know.
+func MissingFontNotice(font string) string { return In(i18n.Locale()).MissingFontNotice(font) }
+
+// MissingFontNotice says "Some letters can't be shown. Install {font}, then restart MixMusic."
+// in the language of msgs.
+//
+// A toast, on Linux only, that tells the titles, artists, albums or lyrics
+// shown hold letters that no installed font has, which draw as empty space.
+// {font} is one of the missingFont kinds (missingFontCjk and the others),
+// as "a Thai font". It shows once for each kind of letters in a run, for a
+// system whose package MixMusic doesn't know.
+func (msgs Messages) MissingFontNotice(font string) string {
+	return Catalog.Format(msgs.locale, "missingFontNotice", map[string]any{"font": font})
+}
+
+// MissingFontPackage says "Some letters can't be shown. Install {font}, such as the package {package}, then restart MixMusic."
+// in the language the app shows.
+//
+// A toast, on Linux only, as missingFontNotice, for a system whose package
+// MixMusic knows from /etc/os-release. {font} is one of the missingFont
+// kinds, as "a Thai font"; {package} is the name of a package of the
+// system's, as fonts-noto-cjk, which is not translated.
+func MissingFontPackage(font string, package_ string) string {
+	return In(i18n.Locale()).MissingFontPackage(font, package_)
+}
+
+// MissingFontPackage says "Some letters can't be shown. Install {font}, such as the package {package}, then restart MixMusic."
+// in the language of msgs.
+//
+// A toast, on Linux only, as missingFontNotice, for a system whose package
+// MixMusic knows from /etc/os-release. {font} is one of the missingFont
+// kinds, as "a Thai font"; {package} is the name of a package of the
+// system's, as fonts-noto-cjk, which is not translated.
+func (msgs Messages) MissingFontPackage(font string, package_ string) string {
+	return Catalog.Format(msgs.locale, "missingFontPackage", map[string]any{"font": font, "package": package_})
+}
+
+// MissingFontThai says "a Thai font"
+// in the language the app shows.
+//
+// The kind of font to install for Thai letters, in {font} of
+// missingFontNotice and missingFontPackage (Linux only). It follows
+// "Install", so it starts with the article.
+func MissingFontThai() string { return In(i18n.Locale()).MissingFontThai() }
+
+// MissingFontThai says "a Thai font"
+// in the language of msgs.
+//
+// The kind of font to install for Thai letters, in {font} of
+// missingFontNotice and missingFontPackage (Linux only). It follows
+// "Install", so it starts with the article.
+func (msgs Messages) MissingFontThai() string {
+	return Catalog.Format(msgs.locale, "missingFontThai", nil)
+}
+
+// MissingFontTitle says "Tell me about missing fonts"
+// in the language the app shows.
+//
+// The switch's name in Settings › On the desktop, on Linux only: it turns
+// the missing-font toast (missingFontNotice) on and off.
+func MissingFontTitle() string { return In(i18n.Locale()).MissingFontTitle() }
+
+// MissingFontTitle says "Tell me about missing fonts"
+// in the language of msgs.
+//
+// The switch's name in Settings › On the desktop, on Linux only: it turns
+// the missing-font toast (missingFontNotice) on and off.
+func (msgs Messages) MissingFontTitle() string {
+	return Catalog.Format(msgs.locale, "missingFontTitle", nil)
+}
+
 // MixCoverCancel says "cancel"
 // in the language the app shows.
 func MixCoverCancel() string { return In(i18n.Locale()).MixCoverCancel() }

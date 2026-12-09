@@ -70,9 +70,14 @@
   computer: of an MP3, the frames its Xing, Info or VBRI header counts,
   less its LAME tag's delay and padding, else its first frame's bitrate
   and its size. It decodes an MP3's first frames from where they start,
-  past its ID3v2 tag, which a cover makes megabytes long (#1107). ADTS
-  frames are a `.aac` file's, not a live stream's, when `Probe` or
-  `Inspect` reads them, or a deck from a `Local` source:
+  past its ID3v2 tag, which a cover makes megabytes long (#1107). Where
+  something else follows the tag, as zero padding outside its size or a
+  second tag, the first frame is the first syncword in the next 64 KB
+  whose frame the header of another follows, MP3's or ADTS's
+  (`mp3gap.go`, #1116); a deck's go-mp3 reads the file from there, as if
+  it started there. ADTS frames are a `.aac` file's, not a live
+  stream's, when `Probe` or `Inspect` reads them, or a deck from a
+  `Local` source:
   opening it reads the header of every frame, for its length, and keeps
   where every 32nd starts, to seek; one whose fill elements hold
   HE-AAC's SBR data doesn't play. With ffmpeg on the PATH, the tests

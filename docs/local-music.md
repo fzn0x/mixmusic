@@ -160,7 +160,7 @@ of case and accents, and shows even without the network.
 
 | Kind | Files | Notes |
 |---|---|---|
-| MP3 | `.mp3` | MPEG-1, 2 and 2.5 Layer III; without the silence LAME's tag tells of at their start and end, so that an album's tracks follow each other without gaps; of a variable bitrate, as long as its Xing or VBRI header tells, or, for one cut short whose header counts more frames than the file holds, as long as the frames it holds, counted up to 1,048,576 frames, some 7½ hours at 44.1 kHz; after an ID3v2 tag of any size, as a large cover makes |
+| MP3 | `.mp3` | MPEG-1, 2 and 2.5 Layer III; without the silence LAME's tag tells of at their start and end, so that an album's tracks follow each other without gaps; of a variable bitrate, as long as its Xing or VBRI header tells, or, for one cut short whose header counts more frames than the file holds, as long as the frames it holds, counted up to 1,048,576 frames, some 7½ hours at 44.1 kHz; after an ID3v2 tag of any size, as a large cover makes, and past what comes between the tag and the first frame, as zero padding or a second tag, up to 64 KB |
 | FLAC | `.flac` | up to 8 channels and 32 bits |
 | Apple Lossless (ALAC) | `.m4a`, `.mp4` | of 16, 20, 24 or 32 bits, up to 8 channels |
 | WAV | `.wav`, `.wave` | PCM of 8 to 32 bits, or floats of 32 or 64 |

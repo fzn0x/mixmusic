@@ -17,7 +17,7 @@ func (s Settings) PlaysExclusive() bool {
 // PlaysExclusive, so that the tracks reach the device as they are: the
 // equalizer and the stages after it, the correction of headphones, the
 // reverb and the echo, Volume levelling, Even loudness, the speeds, the
-// sound mood, the crossfade and Automix, which play as they do while
+// pitch of songs and Keep the pitch, the sound mood, the crossfade and Automix, which play as they do while
 // off. The settings themselves keep them, for when it's off. A stage
 // added later that changes the samples is set aside here too.
 func (s Settings) SetAside() Settings {
@@ -28,6 +28,7 @@ func (s Settings) SetAside() Settings {
 	p.Crossfade, p.Automix = 0, false
 	p.Normalize, p.Loudness = false, false
 	p.SongSpeed, p.PodcastSpeed = 1, 1
+	p.Pitch, p.KeepPitch = 0, true
 	p.SoundMood.Mood = MoodOff
 	q := &p.Equalizer
 	q.Enabled, q.Effects = false, false

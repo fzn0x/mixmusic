@@ -55,7 +55,8 @@ func (s *shell) exclusiveRow(c *ui.Context) {
 const asideOpacity = 0.5
 
 // exclusiveAside are the parts of the settings exclusive mode sets aside,
-// by place and order, as addSettings registered them: the speed, the
+// by place and order, as addSettings registered them: the speed, with
+// the pitch of songs and Keep the pitch, which are rows of its group, the
 // sound mood, the equalizer, the reverb and the echo, the crossfade and
 // its albums kept gapless, Even loudness, Volume levelling, and balance,
 // mono, crossfeed and width. A part added later that changes the samples

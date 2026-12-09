@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/media"
 )
 
 // jsonNode decodes a JSON answer written in a test.
@@ -96,7 +98,7 @@ func TestParseComments(t *testing.T) {
 		Avatar:    "https://yt3.ggpht.com/ghenbV7T5VMOA3iqp3PThC82exqcu7iVng_iWNx1Ujak72Ti4oZZ_XzSVzIrfk9arP1XrFtnZA=s88-c-k-c0x00ffffff-no-rj",
 		Published: "7 years ago", Ago: Age{7, AgeYear},
 		Text:  "Gonna flag this for nudity so I can rick roll the YouTube staff",
-		Parts: []CommentPart{{Text: "Gonna flag this for nudity so I can rick roll the YouTube staff"}},
+		Parts: []media.TextRun{{Text: "Gonna flag this for nudity so I can rick roll the YouTube staff"}},
 		Likes: 572000, Replies: 745, RepliesToken: first.RepliesToken}
 	if !reflect.DeepEqual(first, want) || first.RepliesToken == "" {
 		t.Errorf("first comment = %+v\nwant %+v", first, want)
@@ -129,7 +131,7 @@ func TestParseCommentLinks(t *testing.T) {
 	if len(page.Comments) != 1 {
 		t.Fatalf("%d comments, want 1", len(page.Comments))
 	}
-	want := []CommentPart{{Text: "4:38", At: 278 * time.Second, Time: true}, {Text: " THE BEST BASS LINE IVE HEARD"}}
+	want := []media.TextRun{{Text: "4:38", Seek: true, AtMs: 278000}, {Text: " THE BEST BASS LINE IVE HEARD"}}
 	if got := page.Comments[0].Parts; !reflect.DeepEqual(got, want) {
 		t.Errorf("parts = %+v, want %+v", got, want)
 	}
@@ -141,7 +143,7 @@ func TestParseCommentLinks(t *testing.T) {
 	if !c.Pinned || !c.Creator || !c.Verified || !c.Artist || c.Hearted || c.Replies != 2 {
 		t.Errorf("the creator's pinned comment = %+v", c)
 	}
-	if len(c.Parts) != 3 || c.Parts[1].Text != "https://youtu.be/EWrX250Zhko" || c.Parts[1].URL != "https://www.youtube.com/watch?v=EWrX250Zhko" ||
+	if len(c.Parts) != 3 || c.Parts[1].Text != "https://youtu.be/EWrX250Zhko" || c.Parts[1].Link != "https://www.youtube.com/watch?v=EWrX250Zhko" ||
 		c.Parts[0].Text+c.Parts[1].Text+c.Parts[2].Text != c.Text {
 		t.Errorf("parts = %+v", c.Parts)
 	}
@@ -174,14 +176,14 @@ func TestParseOldComments(t *testing.T) {
 	}
 	want := Comment{ID: "old1", Author: "@band", Avatar: "https://yt3.ggpht.com/a=s88", Published: "3 weeks ago", Ago: Age{3, AgeWeek}, Edited: true,
 		Text: "the drop at 1:05 and our site",
-		Parts: []CommentPart{{Text: "the drop at "}, {Text: "1:05", At: 65 * time.Second, Time: true}, {Text: " and "},
-			{Text: "our site", URL: "https://band.example/tour"}},
+		Parts: []media.TextRun{{Text: "the drop at "}, {Text: "1:05", Seek: true, AtMs: 65000}, {Text: " and "},
+			{Text: "our site", Link: "https://band.example/tour"}},
 		Likes: 1200, Replies: 12, RepliesToken: "replies-old1", Pinned: true, Hearted: true, Creator: true, Verified: true, Artist: true}
 	if !reflect.DeepEqual(page.Comments[0], want) {
 		t.Errorf("old comment = %+v\nwant %+v", page.Comments[0], want)
 	}
 	second := page.Comments[1]
-	if second.Ago != (Age{1, AgeDay}) || len(second.Parts) != 3 || !second.Parts[1].Time || second.Parts[1].At != 135*time.Second {
+	if second.Ago != (Age{1, AgeDay}) || len(second.Parts) != 3 || !second.Parts[1].Seek || second.Parts[1].AtMs != 135000 {
 		t.Errorf("second comment = %+v", second)
 	}
 }
@@ -192,15 +194,15 @@ func TestPartsOfRuns(t *testing.T) {
 	text := "🎶 hear 0:42 or see example.com"
 	runs := jsonNode(t, `[{"startIndex":8,"length":4,"onTap":{"innertubeCommand":{"watchEndpoint":{"videoId":"v","startTimeSeconds":42}}}},
 		{"startIndex":20,"length":11,"onTap":{"innertubeCommand":{"urlEndpoint":{"url":"https://www.youtube.com/redirect?q=https%3A%2F%2Fexample.com%2F"}}}}]`).list()
-	want := []CommentPart{{Text: "🎶 hear "}, {Text: "0:42", At: 42 * time.Second, Time: true}, {Text: " or see "},
-		{Text: "example.com", URL: "https://example.com/"}}
+	want := []media.TextRun{{Text: "🎶 hear "}, {Text: "0:42", Seek: true, AtMs: 42000}, {Text: " or see "},
+		{Text: "example.com", Link: "https://example.com/"}}
 	if got := partsOfRuns(text, runs, "v"); !reflect.DeepEqual(got, want) {
 		t.Errorf("parts = %+v\nwant %+v", got, want)
 	}
 	// Runs past the text, or of nowhere to go, leave it as it is.
 	bad := jsonNode(t, `[{"startIndex":30,"length":9,"onTap":{"innertubeCommand":{"urlEndpoint":{"url":"https://example.com"}}}},
 		{"startIndex":0,"length":2,"onTap":{"innertubeCommand":{"urlEndpoint":{"url":"javascript:alert(1)"}}}}]`).list()
-	if got := partsOfRuns(text, bad, "v"); len(got) != 3 || got[1].Text != "0:42" || got[0].URL != "" {
+	if got := partsOfRuns(text, bad, "v"); len(got) != 3 || got[1].Text != "0:42" || got[0].Link != "" {
 		t.Errorf("bad runs gave %+v", got)
 	}
 }
@@ -220,8 +222,8 @@ func TestPlainParts(t *testing.T) {
 		var got []time.Duration
 		var joined string
 		for _, p := range plainParts(tc.text) {
-			if p.Time {
-				got = append(got, p.At)
+			if p.Seek {
+				got = append(got, time.Duration(p.AtMs)*time.Millisecond)
 			}
 			joined += p.Text
 		}
@@ -246,7 +248,7 @@ func TestLinkOf(t *testing.T) {
 		{`{}`, ""},
 	} {
 		got, ok := linkOf(jsonNode(t, tc.cmd), "this")
-		if got.URL != tc.want || ok != (tc.want != "") || got.Time {
+		if got.Link != tc.want || ok != (tc.want != "") || got.Seek {
 			t.Errorf("%s: %+v, %v; want %q", tc.cmd, got, ok, tc.want)
 		}
 	}

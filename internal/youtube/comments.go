@@ -19,8 +19,9 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 	"unicode/utf16"
+
+	"github.com/fzn0x/mixmusic/internal/media"
 )
 
 // VideoPage is what the page of a video on YouTube's website tells of it:
@@ -73,10 +74,11 @@ type Comment struct {
 	Published string
 	Ago       Age
 	Edited    bool
-	// Text is what it says, and Parts the same, cut where it links
-	// somewhere or names a time in the video.
+	// Text is what it says, and Parts the same, cut where it links to a
+	// web page or names a time in the video, as an episode's description
+	// is.
 	Text  string
-	Parts []CommentPart
+	Parts []media.TextRun
 	// Likes is how many like it, as YouTube rounds it.
 	Likes int64
 	// Replies counts its replies, and RepliesToken is the token of their
@@ -88,18 +90,6 @@ type Comment struct {
 	// Verified for one of a verified channel, and Artist for one of an
 	// official artist's channel.
 	Pinned, Hearted, Creator, Verified, Artist bool
-}
-
-// CommentPart is a piece of a comment's text: plain, a link, or a time in
-// the video.
-type CommentPart struct {
-	Text string
-	// URL is where a link goes: an http or https address.
-	URL string
-	// At is the time in the video the part names, when Time is set, as
-	// "2:15" does.
-	At   time.Duration
-	Time bool
 }
 
 // Age is how long ago a comment was written, as YouTube rounds it: N of
@@ -451,11 +441,11 @@ func published(s string) (string, Age, bool) {
 // partsOfRuns cuts text, a comment of today's shape, where its command
 // runs link somewhere or name a time in videoID: each run starts and runs
 // so many UTF-16 code units, as JavaScript counts a string.
-func partsOfRuns(text string, runs []node, videoID string) []CommentPart {
+func partsOfRuns(text string, runs []node, videoID string) []media.TextRun {
 	units := utf16.Encode([]rune(text))
 	type span struct {
 		from, to int
-		part     CommentPart
+		part     media.TextRun
 	}
 	var spans []span
 	for _, r := range runs {
@@ -470,7 +460,7 @@ func partsOfRuns(text string, runs []node, videoID string) []CommentPart {
 		spans = append(spans, span{from, from + n, part})
 	}
 	slices.SortFunc(spans, func(a, b span) int { return a.from - b.from })
-	var parts []CommentPart
+	var parts []media.TextRun
 	at := 0
 	for _, s := range spans {
 		if s.from < at {
@@ -487,12 +477,12 @@ func partsOfRuns(text string, runs []node, videoID string) []CommentPart {
 // partsOfTextRuns reads a comment of the older shape: the text of its
 // runs, and its parts, a run with an endpoint linking somewhere or naming
 // a time in videoID.
-func partsOfTextRuns(t node, videoID string) (string, []CommentPart) {
+func partsOfTextRuns(t node, videoID string) (string, []media.TextRun) {
 	if s := t.get("simpleText").str(); s != "" {
 		return s, plainParts(s)
 	}
 	var b strings.Builder
-	var parts []CommentPart
+	var parts []media.TextRun
 	for _, r := range t.runs() {
 		text := r.get("text").str()
 		b.WriteString(text)
@@ -507,51 +497,36 @@ func partsOfTextRuns(t node, videoID string) (string, []CommentPart) {
 }
 
 // linkOf reads where a command of a comment goes: a time in videoID, the
-// page of another video, a channel or a hashtag on YouTube, or an address
-// YouTube leads to through its redirect. It is false for a command that
-// goes nowhere a browser can open.
-func linkOf(cmd node, videoID string) (CommentPart, bool) {
+// page of another video, a channel or a hashtag on YouTube's website, or
+// a web page, which YouTube leads to through its redirect, as an
+// episode's description does. It is false for a command that goes nowhere
+// a browser opens.
+func linkOf(cmd node, videoID string) (media.TextRun, bool) {
 	if w := cmd.get("watchEndpoint"); w.exists() {
-		id := w.get("videoId").str()
-		secs := w.get("startTimeSeconds")
+		id, secs := w.get("videoId").str(), w.get("startTimeSeconds")
 		if id == videoID && secs.exists() {
-			return CommentPart{At: time.Duration(secs.number()) * time.Second, Time: true}, true
+			return media.TextRun{Seek: true, AtMs: secs.number() * 1000}, true
 		}
 		if id != "" {
-			u := webBaseURL + "/watch?v=" + url.QueryEscape(id)
+			link := webBaseURL + "/watch?v=" + url.QueryEscape(id)
 			if secs.exists() {
-				u += "&t=" + strconv.Itoa(secs.number()) + "s"
+				link += "&t=" + strconv.Itoa(secs.number()) + "s"
 			}
-			return CommentPart{URL: u}, true
+			return media.TextRun{Link: link}, true
 		}
 	}
-	raw := cmd.get("urlEndpoint", "url").str()
-	if raw == "" {
-		raw = cmd.get("browseEndpoint", "canonicalBaseUrl").str()
-	}
-	if raw == "" {
-		raw = cmd.get("commandMetadata", "webCommandMetadata", "url").str()
-	}
-	if raw == "" {
-		return CommentPart{}, false
-	}
-	u, err := url.Parse(raw)
-	if err != nil {
-		return CommentPart{}, false
-	}
-	base, _ := url.Parse(webBaseURL + "/")
-	u = base.ResolveReference(u)
-	// YouTube leads the links of comments through its redirect, which asks
-	// for a token of the page: the address it leads to opens as well.
-	if strings.HasSuffix(u.Hostname(), "youtube.com") && u.Path == "/redirect" {
-		if q, err := url.Parse(u.Query().Get("q")); err == nil && q.Host != "" {
-			u = q
+	link := descriptionLink(cmd.get("urlEndpoint", "url").str())
+	if link == "" {
+		// A channel's or a hashtag's page, by its path on the website.
+		path := cmd.get("browseEndpoint", "canonicalBaseUrl").str()
+		if path == "" {
+			path = cmd.get("commandMetadata", "webCommandMetadata", "url").str()
+		}
+		if strings.HasPrefix(path, "/") && !strings.HasPrefix(path, "//") {
+			link = media.WebLink(webBaseURL + path)
 		}
 	}
-	if u.Scheme != "http" && u.Scheme != "https" || u.Host == "" {
-		return CommentPart{}, false
-	}
-	return CommentPart{URL: u.String()}, true
+	return media.TextRun{Link: link}, link != ""
 }
 
 // timeRe finds a time in plain text, as "2:15" or "1:02:03"; plainParts
@@ -560,11 +535,11 @@ var timeRe = regexp.MustCompile(`(?:(\d{1,2}):)?(\d{1,2}):(\d{2})`)
 
 // plainParts cuts plain text where it names a time, as "2:15", which
 // YouTube may have left unlinked: the rest stays text.
-func plainParts(text string) []CommentPart {
+func plainParts(text string) []media.TextRun {
 	if text == "" {
 		return nil
 	}
-	var parts []CommentPart
+	var parts []media.TextRun
 	at := 0
 	for _, m := range timeRe.FindAllStringSubmatchIndex(text, -1) {
 		from, to := m[0], m[1]
@@ -582,14 +557,13 @@ func plainParts(text string) []CommentPart {
 			continue
 		}
 		if from > at {
-			parts = append(parts, CommentPart{Text: text[at:from]})
+			parts = append(parts, media.TextRun{Text: text[at:from]})
 		}
 		at = to
-		d := time.Duration((h*60+mins)*60+secs) * time.Second
-		parts = append(parts, CommentPart{Text: text[from:to], At: d, Time: true})
+		parts = append(parts, media.TextRun{Text: text[from:to], Seek: true, AtMs: ((h*60+mins)*60 + secs) * 1000})
 	}
 	if at < len(text) {
-		parts = append(parts, CommentPart{Text: text[at:]})
+		parts = append(parts, media.TextRun{Text: text[at:]})
 	}
 	return parts
 }

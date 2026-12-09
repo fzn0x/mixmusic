@@ -2,6 +2,8 @@ package plugins
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -104,5 +106,34 @@ func TestLyricsTranslatorRefused(t *testing.T) {
 	}
 	if got := h.a.Services().Catalog.LyricsTranslators(); len(got) != 0 {
 		t.Errorf("a translator refused was added: %+v", got)
+	}
+}
+
+// TestPseudoTranslator runs the community's Pseudo Translator, as the
+// JavaScript its TypeScript compiles to, over the lines of a track.
+func TestPseudoTranslator(t *testing.T) {
+	src := filepath.Join("..", "..", "community", "plugins", "pseudo-translator")
+	js, err := os.ReadFile(filepath.Join(src, "index.js"))
+	if err != nil {
+		if os.Getenv("CI") != "" {
+			t.Fatal("the pseudo-translator plugin isn't compiled: CI runs bun run build:plugins before the tests")
+		}
+		t.Skip("the pseudo-translator plugin isn't compiled: run bun run build:plugins")
+	}
+	manifest, err := os.ReadFile(filepath.Join(src, "plugin.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := newTestHost(t)
+	h.install("pseudo-translator", string(manifest), map[string]string{"index.js": string(js)})
+	h.enable("pseudo-translator")
+	catalog := h.a.Services().Catalog
+	h.wait("the translator", func() bool { return catalog.LyricsTranslatorName("pseudo-translator.pseudo") != "" })
+	if got := catalog.LyricsTranslatorName("pseudo-translator.pseudo"); got != "Pseudo (Pseudo Translator)" {
+		t.Errorf("the translator is named %q", got)
+	}
+	tr, err := catalog.TranslateLyricsBy(context.Background(), songTitled("mmmmmmmmmmm", "Song"), songLines, "en", "pseudo-translator.pseudo")
+	if err != nil || len(tr.Lines) != 3 || tr.Lines[0].Text != "[óñé]" || tr.Lines[1].Text != "" || tr.Lines[2].Text != "[twó]" {
+		t.Errorf("translation = %+v, %v", tr, err)
 	}
 }

@@ -47470,6 +47470,184 @@ func (msgs Messages) StatsShowTop(count int) string {
 	return Catalog.Format(msgs.locale, "statsShowTop", map[string]any{"count": count})
 }
 
+// StatsTasteConstellations says "Constellations"
+// in the language the app shows.
+//
+// Stats, Taste map: the title of the list of groups of artists beside the
+// map.
+func StatsTasteConstellations() string { return In(i18n.Locale()).StatsTasteConstellations() }
+
+// StatsTasteConstellations says "Constellations"
+// in the language of msgs.
+//
+// Stats, Taste map: the title of the list of groups of artists beside the
+// map.
+func (msgs Messages) StatsTasteConstellations() string {
+	return Catalog.Format(msgs.locale, "statsTasteConstellations", nil)
+}
+
+// StatsTasteFew says "Play a few more artists to see your taste map."
+// in the language the app shows.
+//
+// Stats, Taste map: shown instead of the map when the span shown has fewer
+// than three artists to draw.
+func StatsTasteFew() string { return In(i18n.Locale()).StatsTasteFew() }
+
+// StatsTasteFew says "Play a few more artists to see your taste map."
+// in the language of msgs.
+//
+// Stats, Taste map: shown instead of the map when the span shown has fewer
+// than three artists to draw.
+func (msgs Messages) StatsTasteFew() string {
+	return Catalog.Format(msgs.locale, "statsTasteFew", nil)
+}
+
+// StatsTasteGroup says "Around {artist}"
+// in the language the app shows.
+//
+// Stats, Taste map: the name of a constellation, a group of artists played
+// together, after its most played artist, in the list beside the map and in
+// the list of every group.
+func StatsTasteGroup(artist string) string { return In(i18n.Locale()).StatsTasteGroup(artist) }
+
+// StatsTasteGroup says "Around {artist}"
+// in the language of msgs.
+//
+// Stats, Taste map: the name of a constellation, a group of artists played
+// together, after its most played artist, in the list beside the map and in
+// the list of every group.
+func (msgs Messages) StatsTasteGroup(artist string) string {
+	return Catalog.Format(msgs.locale, "statsTasteGroup", map[string]any{"artist": artist})
+}
+
+// StatsTasteKeys says "The arrow keys go to the nearest artist, Enter opens its page, Escape clears the focus."
+// in the language the app shows.
+//
+// Stats, Taste map: what a screen reader says of the map, where the window
+// shows keys.
+func StatsTasteKeys() string { return In(i18n.Locale()).StatsTasteKeys() }
+
+// StatsTasteKeys says "The arrow keys go to the nearest artist, Enter opens its page, Escape clears the focus."
+// in the language of msgs.
+//
+// Stats, Taste map: what a screen reader says of the map, where the window
+// shows keys.
+func (msgs Messages) StatsTasteKeys() string {
+	return Catalog.Format(msgs.locale, "statsTasteKeys", nil)
+}
+
+// StatsTasteLabel says "Taste map of {count, plural, one {# artist} other {# artists}}"
+// in the language the app shows.
+//
+// Stats, Taste map: the name of the map for a screen reader.
+func StatsTasteLabel(count int) string { return In(i18n.Locale()).StatsTasteLabel(count) }
+
+// StatsTasteLabel says "Taste map of {count, plural, one {# artist} other {# artists}}"
+// in the language of msgs.
+//
+// Stats, Taste map: the name of the map for a screen reader.
+func (msgs Messages) StatsTasteLabel(count int) string {
+	return Catalog.Format(msgs.locale, "statsTasteLabel", map[string]any{"count": count})
+}
+
+// StatsTasteLinked says "{count, plural, one {Most linked with {first}} other {Most linked with {first} and {second}}}"
+// in the language the app shows.
+//
+// Stats, Taste map: under an artist's plays in its tip, the one or two
+// artists it is most linked with. {first} is the more linked.
+func StatsTasteLinked(count int, first string, second string) string {
+	return In(i18n.Locale()).StatsTasteLinked(count, first, second)
+}
+
+// StatsTasteLinked says "{count, plural, one {Most linked with {first}} other {Most linked with {first} and {second}}}"
+// in the language of msgs.
+//
+// Stats, Taste map: under an artist's plays in its tip, the one or two
+// artists it is most linked with. {first} is the more linked.
+func (msgs Messages) StatsTasteLinked(count int, first string, second string) string {
+	return Catalog.Format(msgs.locale, "statsTasteLinked", map[string]any{"count": count, "first": first, "second": second})
+}
+
+// StatsTasteMapNote says "Artists you played, joined when they share a track or play in one sitting. Each colour is a constellation."
+// in the language the app shows.
+//
+// Stats, Taste map: under the title, what the map shows.
+func StatsTasteMapNote() string { return In(i18n.Locale()).StatsTasteMapNote() }
+
+// StatsTasteMapNote says "Artists you played, joined when they share a track or play in one sitting. Each colour is a constellation."
+// in the language of msgs.
+//
+// Stats, Taste map: under the title, what the map shows.
+func (msgs Messages) StatsTasteMapNote() string {
+	return Catalog.Format(msgs.locale, "statsTasteMapNote", nil)
+}
+
+// StatsTasteMembers says "{count, plural, one {# artist} other {# artists}}"
+// in the language the app shows.
+//
+// Stats, Taste map: how many artists a constellation holds, in the list
+// beside the map.
+func StatsTasteMembers(count int) string { return In(i18n.Locale()).StatsTasteMembers(count) }
+
+// StatsTasteMembers says "{count, plural, one {# artist} other {# artists}}"
+// in the language of msgs.
+//
+// Stats, Taste map: how many artists a constellation holds, in the list
+// beside the map.
+func (msgs Messages) StatsTasteMembers(count int) string {
+	return Catalog.Format(msgs.locale, "statsTasteMembers", map[string]any{"count": count})
+}
+
+// StatsTasteShowList says "Show as a list"
+// in the language the app shows.
+//
+// Stats, Taste map: the button under the map that lists every constellation
+// with its artists and plays, as text.
+func StatsTasteShowList() string { return In(i18n.Locale()).StatsTasteShowList() }
+
+// StatsTasteShowList says "Show as a list"
+// in the language of msgs.
+//
+// Stats, Taste map: the button under the map that lists every constellation
+// with its artists and plays, as text.
+func (msgs Messages) StatsTasteShowList() string {
+	return Catalog.Format(msgs.locale, "statsTasteShowList", nil)
+}
+
+// StatsTasteTip says "{artist}: {plays, plural, one {# play} other {# plays}}, {minutes} min"
+// in the language the app shows.
+//
+// Stats, Taste map: the tip of an artist's star, which a screen reader
+// reads out as the arrow keys go to it.
+func StatsTasteTip(artist string, plays int, minutes int) string {
+	return In(i18n.Locale()).StatsTasteTip(artist, plays, minutes)
+}
+
+// StatsTasteTip says "{artist}: {plays, plural, one {# play} other {# plays}}, {minutes} min"
+// in the language of msgs.
+//
+// Stats, Taste map: the tip of an artist's star, which a screen reader
+// reads out as the arrow keys go to it.
+func (msgs Messages) StatsTasteTip(artist string, plays int, minutes int) string {
+	return Catalog.Format(msgs.locale, "statsTasteTip", map[string]any{"artist": artist, "plays": plays, "minutes": minutes})
+}
+
+// StatsTasteTitle says "Taste map"
+// in the language the app shows.
+//
+// Stats: the title of the section under the top artists that draws the
+// artists played as a map.
+func StatsTasteTitle() string { return In(i18n.Locale()).StatsTasteTitle() }
+
+// StatsTasteTitle says "Taste map"
+// in the language of msgs.
+//
+// Stats: the title of the section under the top artists that draws the
+// artists played as a map.
+func (msgs Messages) StatsTasteTitle() string {
+	return Catalog.Format(msgs.locale, "statsTasteTitle", nil)
+}
+
 // StatsTheMix says "The mix"
 // in the language the app shows.
 func StatsTheMix() string { return In(i18n.Locale()).StatsTheMix() }

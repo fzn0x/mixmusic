@@ -121,3 +121,21 @@ func TestPhoneMusicFilesApp(t *testing.T) {
 		}
 	}
 }
+
+// TestPhoneMusicSkipped tells, in Settings › Playback › Music on this
+// device, of the file in the phone's folder that MixMusic can't play, as
+// a computer's folder does, beside its tracks (#1107): a file of no track
+// is no longer passed over without a word.
+func TestPhoneMusicSkipped(t *testing.T) {
+	s, tt, dir := phoneMusicShell(t, &phoneAccess{granted: true})
+	if err := os.WriteFile(filepath.Join(dir, "Voice note.mp3"), []byte("a shopping list, not a song"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s.svc.LocalFiles.Rescan()
+	untilText(t, s, tt, "Slow Tide")
+	show(s, tt, "/settings/playback")
+	reveal(tt, dir)
+	if want := locales.ComputerSettingsTracksSkipped(1, 1); !tt.HasText(want) {
+		t.Errorf("Settings › Playback shows no %q: %q", want, tt.Texts())
+	}
+}

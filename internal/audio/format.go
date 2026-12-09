@@ -72,19 +72,8 @@ func inspectMP3(src io.ReadSeeker) (Format, error) {
 // tag, as readMP3Header finds it: the sample rate and the channels it
 // tells, or zeros when there's no frame there.
 func mp3Frame(src io.ReadSeeker) (rate, channels int) {
-	var h [10]byte
-	at := int64(0)
-	if _, err := readAt(src, 0, h[:]); err != nil {
-		return 0, 0
-	}
-	if string(h[:3]) == "ID3" && h[6]|h[7]|h[8]|h[9] < 0x80 {
-		at = 10 + (int64(h[6])<<21 | int64(h[7])<<14 | int64(h[8])<<7 | int64(h[9]))
-		if h[5]&0x10 != 0 {
-			at += 10
-		}
-	}
 	var f [4]byte
-	if _, err := readAt(src, at, f[:]); err != nil || !mpegFrame(f[:]) {
+	if _, err := readAt(src, mp3AudioStart(src), f[:]); err != nil || !mpegFrame(f[:]) {
 		return 0, 0
 	}
 	// The rates of MPEG-1; MPEG-2 has half of each, and MPEG-2.5 a

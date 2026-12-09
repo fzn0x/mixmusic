@@ -216,7 +216,6 @@ func (s *shell) computerSettings(c *ui.Context) {
 		s.phoneMusicSettings(c)
 		return
 	}
-	k := &s.lk
 	st := s.svc.LocalFiles.Status()
 	s.group(c, locales.ComputerSettingsGroup(), func() {
 		about := locales.ComputerSettingsAbout()
@@ -234,23 +233,7 @@ func (s *shell) computerSettings(c *ui.Context) {
 		}, "local", "files", "library", "music", "mp3", "flac")
 		for i, folder := range s.set.MusicFolders {
 			f := folderStatus(st, folder)
-			s.rowWith(c, folder, func() {
-				switch {
-				case f.Problem != "":
-					ui.Text(c, locales.ComputerSettingsProblem(folderProblem(f.Problem))).TextColor(k.danger)
-				case st.Scanning && f.Tracks == 0:
-					ui.Text(c, locales.ComputerSettingsReading())
-				default:
-					line := locales.ComputerSettingsTracks(f.Tracks)
-					if f.Skipped > 0 {
-						line = locales.ComputerSettingsTracksSkipped(f.Tracks, f.Skipped)
-					}
-					ui.Text(c, line)
-					if len(f.Unread) > 0 {
-						ui.Text(c, " · "+unreadLine(len(f.Unread))).TextColor(k.danger)
-					}
-				}
-			}, func() {
+			s.rowWith(c, folder, func() { s.folderLine(c, st, f) }, func() {
 				s.leaveOutButton(c, i, folder)
 				if s.button(c, "computer-folder-remove-"+count(i), locales.ComputerSettingsRemove(), false).Label(locales.ComputerSettingsRemoveLabel(folder)).Clicked() {
 					s.removeMusicFolder(folder)
@@ -261,6 +244,29 @@ func (s *shell) computerSettings(c *ui.Context) {
 		s.unwatchedFolders(c)
 		s.leaveOutRows(c)
 	})
+}
+
+// folderLine tells what the last scan found of the folder of music f: why
+// it can't be read, or how many tracks it holds, how many files MixMusic
+// skipped, as of kinds it can't play or broken, and how many of the
+// folders in it it couldn't read.
+func (s *shell) folderLine(c *ui.Context, st localfiles.Status, f localfiles.Folder) {
+	k := &s.lk
+	switch {
+	case f.Problem != "":
+		ui.Text(c, locales.ComputerSettingsProblem(folderProblem(f.Problem))).TextColor(k.danger)
+	case st.Scanning && f.Tracks == 0:
+		ui.Text(c, locales.ComputerSettingsReading())
+	default:
+		line := locales.ComputerSettingsTracks(f.Tracks)
+		if f.Skipped > 0 {
+			line = locales.ComputerSettingsTracksSkipped(f.Tracks, f.Skipped)
+		}
+		ui.Text(c, line)
+		if len(f.Unread) > 0 {
+			ui.Text(c, " · "+unreadLine(len(f.Unread))).TextColor(k.danger)
+		}
+	}
 }
 
 // unreadLine tells of the n folders in a folder of music that the last

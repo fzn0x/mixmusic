@@ -104,21 +104,26 @@ type mp3Header struct {
 // MPEG-2 at 8 kbit/s and 24 kHz.
 const mp3FrameMin = 24
 
+// mp3AudioStart is where the frames of an MP3 file start: past the ID3v2
+// tag it starts with, and the tag's footer, or 0 for a file without one.
+// A cover in the tag makes it megabytes long (#1107).
+func mp3AudioStart(src io.ReadSeeker) int64 {
+	var h [10]byte
+	if _, err := readAt(src, 0, h[:]); err != nil || string(h[:3]) != "ID3" || h[6]|h[7]|h[8]|h[9] >= 0x80 {
+		return 0
+	}
+	at := 10 + (int64(h[6])<<21 | int64(h[7])<<14 | int64(h[8])<<7 | int64(h[9]))
+	if h[5]&0x10 != 0 {
+		at += 10 // a footer
+	}
+	return at
+}
+
 // readMP3Header reads the header of an MP3 file's first frame, past its
 // ID3v2 tag: its frames are -1 for a file without one, or whose header
 // counts more frames than the file could hold, as one broken.
 func readMP3Header(src io.ReadSeeker) mp3Header {
-	var h [10]byte
-	at := int64(0)
-	if _, err := readAt(src, 0, h[:]); err != nil {
-		return mp3Header{frames: -1}
-	}
-	if string(h[:3]) == "ID3" && h[6]|h[7]|h[8]|h[9] < 0x80 {
-		at = 10 + (int64(h[6])<<21 | int64(h[7])<<14 | int64(h[8])<<7 | int64(h[9]))
-		if h[5]&0x10 != 0 {
-			at += 10
-		}
-	}
+	at := mp3AudioStart(src)
 	var b [512]byte
 	n, _ := readAt(src, at, b[:])
 	m := firstFrameHeader(b[:n])

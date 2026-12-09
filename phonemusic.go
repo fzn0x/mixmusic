@@ -114,9 +114,9 @@ func (s *shell) phoneMusicEmpty(c *ui.Context, st localfiles.Status) {
 }
 
 // phoneMusicSettings is Settings › Playback › Music on this device: the
-// phone's folder, with how many tracks it holds, and its ways.
+// phone's folder, with how many tracks it holds and how many files
+// MixMusic skipped, and its ways.
 func (s *shell) phoneMusicSettings(c *ui.Context) {
-	k := &s.lk
 	lf := s.svc.LocalFiles
 	st := lf.Status()
 	s.group(c, locales.PhoneMusicSettingsGroup(), func() {
@@ -132,15 +132,9 @@ func (s *shell) phoneMusicSettings(c *ui.Context) {
 			}
 		}, "local", "files", "library", "music", "mp3", "flac", "phone")
 		if folder := lf.PhoneFolder(); folder != "" && lf.PhoneAllowed() {
-			f := folderStatus(st, folder)
-			s.rowWith(c, folder, func() {
-				switch {
-				case f.Problem != "":
-					ui.Text(c, locales.ComputerSettingsProblem(folderProblem(f.Problem))).TextColor(k.danger)
-				default:
-					ui.Text(c, locales.ComputerSettingsTracks(f.Tracks))
-				}
-			}, func() {}, folder)
+			// The files it skipped too, as a computer's folder tells
+			// them: one MixMusic can't play is no track (#1107).
+			s.rowWith(c, folder, func() { s.folderLine(c, st, folderStatus(st, folder)) }, func() {}, folder)
 		}
 		// A phone's folder holds voice notes and the like too (#645).
 		s.leaveOutRows(c)

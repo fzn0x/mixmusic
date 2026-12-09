@@ -2,8 +2,9 @@
 // (https://musicbrainz.org/doc/MusicBrainz_API) for the genres of artists,
 // for the stats (#544): free, with no key nor account. It keeps to what
 // MusicBrainz asks of every application: one request at a time, at most
-// one a second, and a User-Agent that names the application, its version
-// and where to reach its makers.
+// one a second, shared with the other requests of MixMusic to
+// musicbrainz.org (internal/mbgate), and a User-Agent that names the
+// application, its version and where to reach its makers.
 package musicbrainz
 
 import (
@@ -20,6 +21,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/mbgate"
 )
 
 // apiURL is the web service's root.
@@ -46,11 +49,13 @@ type Client struct {
 	// UserAgent names the application, as "MixMusic/0.5.14
 	// (https://github.com/fzn0x/mixmusic)".
 	UserAgent string
-	// Every is how often the client asks at most; when 0, once a second.
-	Every time.Duration
+	// Gate keeps the requests to MusicBrainz's limits; when nil, the one
+	// every client of musicbrainz.org shares (mbgate.MusicBrainz), so that
+	// all of MixMusic's requests stay at one a second and a 429 or 503
+	// holds them all back.
+	Gate *mbgate.Gate
 
-	mu   sync.Mutex
-	last time.Time
+	mu sync.Mutex
 }
 
 // defaultHTTP sends the requests of clients that have no HTTP client.
@@ -134,17 +139,13 @@ func (s *score) UnmarshalJSON(b []byte) error {
 func (c *Client) get(ctx context.Context, path string, query url.Values, out any) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	wait := cmp.Or(c.Every, every)
-	if d := time.Until(c.last.Add(wait)); d > 0 {
-		t := time.NewTimer(d)
-		select {
-		case <-ctx.Done():
-			t.Stop()
-			return ctx.Err()
-		case <-t.C:
+	g := cmp.Or(c.Gate, mbgate.MusicBrainz)
+	if err := g.Turn(ctx); err != nil {
+		if errors.Is(err, mbgate.ErrHeld) {
+			return ErrBusy
 		}
+		return err
 	}
-	defer func() { c.last = time.Now() }()
 	query.Set("fmt", "json")
 	base := cmp.Or(c.BaseURL, apiURL)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+path+"?"+query.Encode(), nil)
@@ -164,12 +165,14 @@ func (c *Client) get(ctx context.Context, path string, query url.Values, out any
 	defer res.Body.Close()
 	switch {
 	case res.StatusCode == http.StatusServiceUnavailable || res.StatusCode == http.StatusTooManyRequests:
+		g.Limited(0)
 		return ErrBusy
 	case res.StatusCode == http.StatusNotFound:
 		return nil // an artist gone: no genres
 	case res.StatusCode >= 300:
 		return fmt.Errorf("musicbrainz: %s answered %s", path, res.Status)
 	}
+	g.Recovered()
 	data, err := io.ReadAll(io.LimitReader(res.Body, 4<<20))
 	if err != nil {
 		return fmt.Errorf("musicbrainz: %w", err)

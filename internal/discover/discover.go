@@ -10,7 +10,8 @@
 // Each service gets one request a second at most, as MusicBrainz's rate
 // limiting asks (https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting),
 // with a User-Agent that names MixMusic, its version and its public
-// address, holds back after an HTTP 429 or 503, and has its answers kept:
+// address, shares musicbrainz.org's limit with the genres of the stats
+// (internal/mbgate), holds back after an HTTP 429 or 503, and has its answers kept:
 // a day, empty ones 10 minutes, failures a minute.
 package discover
 
@@ -28,6 +29,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/mbgate"
 )
 
 // The services' own APIs.
@@ -44,19 +47,11 @@ var (
 	passTimeout = 18 * time.Second
 	// maxAnswer is the most of an answer read.
 	maxAnswer int64 = 1 << 20
-	// every is the least time from one request to a service to the next:
-	// the one a second MusicBrainz asks of every application.
-	every = time.Second
 	// foundFor is how long an answer is kept, emptyFor one with nothing in
 	// it and failedFor a failure.
 	foundFor  = 24 * time.Hour
 	emptyFor  = 10 * time.Minute
 	failedFor = time.Minute
-	// backoff is how long a service is asked nothing after HTTP 429 or 503
-	// without a wait of its own, doubled at each one that follows, up to
-	// maxBackoff.
-	backoff    = time.Minute
-	maxBackoff = time.Hour
 	// keptAnswers is the most answers kept in memory.
 	keptAnswers = 500
 )
@@ -103,13 +98,14 @@ type Client struct {
 	// HTTP makes the requests, MusicBrainz and ListenBrainz are the APIs'
 	// addresses and UserAgent names MixMusic, its version and its public
 	// address.
-	HTTP          *http.Client
-	MusicBrainz   string
-	ListenBrainz  string
-	UserAgent     string
-	now           func() time.Time
-	wait          func(ctx context.Context, d time.Duration) error
-	mb, lb        gate
+	HTTP         *http.Client
+	MusicBrainz  string
+	ListenBrainz string
+	UserAgent    string
+	now          func() time.Time
+	// mb is the gate of musicbrainz.org, which the genres of the stats
+	// share, and lb the one of ListenBrainz.
+	mb, lb        *mbgate.Gate
 	mu            sync.Mutex
 	answers       map[string]answer
 	answersOldest []string
@@ -118,7 +114,7 @@ type Client struct {
 // New returns a client that introduces itself as userAgent.
 func New(userAgent string) *Client {
 	c := &Client{HTTP: &http.Client{Timeout: timeout}, MusicBrainz: MusicBrainzURL, ListenBrainz: ListenBrainzURL,
-		UserAgent: userAgent, answers: map[string]answer{}}
+		UserAgent: userAgent, answers: map[string]answer{}, mb: mbgate.MusicBrainz, lb: &mbgate.Gate{}}
 	return c
 }
 
@@ -127,77 +123,6 @@ func (c *Client) clock() func() time.Time {
 		return c.now
 	}
 	return time.Now
-}
-
-func (c *Client) sleeper() func(context.Context, time.Duration) error {
-	if c.wait != nil {
-		return c.wait
-	}
-	return sleep
-}
-
-// sleep waits for d, or until ctx ends.
-func sleep(ctx context.Context, d time.Duration) error {
-	if d <= 0 {
-		return ctx.Err()
-	}
-	t := time.NewTimer(d)
-	defer t.Stop()
-	select {
-	case <-t.C:
-		return nil
-	case <-ctx.Done():
-		return ctx.Err()
-	}
-}
-
-// gate keeps to a service's limits: its requests a second apart at least,
-// and none while it asked to be left alone.
-type gate struct {
-	mu       sync.Mutex
-	next     time.Time
-	holdTill time.Time
-	hold     time.Duration
-}
-
-// turn waits until a request may start, or returns ErrBusy at once while
-// the service holds the client back.
-func (g *gate) turn(ctx context.Context, now func() time.Time, wait func(context.Context, time.Duration) error) error {
-	g.mu.Lock()
-	t := now()
-	if t.Before(g.holdTill) {
-		g.mu.Unlock()
-		return ErrBusy
-	}
-	at := t
-	if g.next.After(at) {
-		at = g.next
-	}
-	g.next = at.Add(every)
-	g.mu.Unlock()
-	return wait(ctx, at.Sub(t))
-}
-
-// limited holds the client back after HTTP 429 or 503, for the wait the
-// service gave, else for a minute, doubled for each answer that follows,
-// to an hour.
-func (g *gate) limited(now time.Time, given time.Duration) {
-	g.mu.Lock()
-	defer g.mu.Unlock()
-	d := max(g.hold*2, backoff)
-	if given > 0 {
-		d = given
-	}
-	d = min(d, maxBackoff)
-	g.hold = d
-	g.holdTill = now.Add(d)
-}
-
-// recovered ends the doubling of the waits, as a request succeeded.
-func (g *gate) recovered() {
-	g.mu.Lock()
-	g.hold = 0
-	g.mu.Unlock()
 }
 
 // retryAfter reads how long a service asked to wait: Retry-After, or
@@ -250,7 +175,7 @@ func (c *Client) keep(key string, a answer) {
 // get asks for address of the service of g, from memory when it was asked
 // lately, and decodes the JSON answer into a T. empty says whether the
 // answer holds nothing, which is kept for less time.
-func get[T any](ctx context.Context, c *Client, g *gate, address string, empty func(T) bool) (T, error) {
+func get[T any](ctx context.Context, c *Client, g *mbgate.Gate, address string, empty func(T) bool) (T, error) {
 	var zero T
 	decode := func(body []byte) (T, error) {
 		var v T
@@ -286,9 +211,11 @@ func get[T any](ctx context.Context, c *Client, g *gate, address string, empty f
 // turn. Failures other than the service holding the client back, and the
 // pass's own end, are kept for a minute, so that they are not asked again
 // at once.
-func (c *Client) send(ctx context.Context, g *gate, address string) ([]byte, error) {
-	now := c.clock()
-	if err := g.turn(ctx, now, c.sleeper()); err != nil {
+func (c *Client) send(ctx context.Context, g *mbgate.Gate, address string) ([]byte, error) {
+	if err := g.Turn(ctx); err != nil {
+		if errors.Is(err, mbgate.ErrHeld) {
+			return nil, ErrBusy
+		}
 		return nil, err
 	}
 	rctx, cancel := context.WithTimeout(ctx, timeout)
@@ -316,7 +243,7 @@ func (c *Client) send(ctx context.Context, g *gate, address string) ([]byte, err
 	defer res.Body.Close()
 	switch {
 	case res.StatusCode == http.StatusTooManyRequests || res.StatusCode == http.StatusServiceUnavailable:
-		g.limited(now(), retryAfter(res.Header))
+		g.Limited(retryAfter(res.Header))
 		return nil, ErrBusy
 	case res.StatusCode == http.StatusNotFound:
 		c.keep(address, answer{body: []byte("null"), life: emptyFor})
@@ -331,7 +258,7 @@ func (c *Client) send(ctx context.Context, g *gate, address string) ([]byte, err
 	case int64(len(body)) > maxAnswer:
 		return fail(fmt.Errorf("%w: more than %d bytes", ErrBadAnswer, maxAnswer))
 	}
-	g.recovered()
+	g.Recovered()
 	return body, nil
 }
 
@@ -353,7 +280,7 @@ func (c *Client) FindArtist(ctx context.Context, name string) (string, error) {
 			Score score  `json:"score"`
 		} `json:"artists"`
 	}
-	v, err := get(ctx, c, &c.mb, c.MusicBrainz+"artist?"+q.Encode(), func(f found) bool { return len(f.Artists) == 0 })
+	v, err := get(ctx, c, c.mb, c.MusicBrainz+"artist?"+q.Encode(), func(f found) bool { return len(f.Artists) == 0 })
 	if err != nil {
 		return "", err
 	}
@@ -399,7 +326,7 @@ func (c *Client) Genres(ctx context.Context, mbid string) ([]string, error) {
 		Genres []genre `json:"genres"`
 	}
 	q := url.Values{"inc": {"genres"}, "fmt": {"json"}}
-	v, err := get(ctx, c, &c.mb, c.MusicBrainz+"artist/"+url.PathEscape(mbid)+"?"+q.Encode(), func(g genres) bool { return len(g.Genres) == 0 })
+	v, err := get(ctx, c, c.mb, c.MusicBrainz+"artist/"+url.PathEscape(mbid)+"?"+q.Encode(), func(g genres) bool { return len(g.Genres) == 0 })
 	if err != nil {
 		return nil, err
 	}
@@ -424,7 +351,7 @@ func (c *Client) SimilarRecordings(ctx context.Context, mbid string) ([]string, 
 	type recording struct {
 		ID string `json:"recording_mbid"`
 	}
-	v, err := get(ctx, c, &c.lb, c.ListenBrainz+"lb-radio/artist/"+url.PathEscape(mbid)+"?"+q.Encode(),
+	v, err := get(ctx, c, c.lb, c.ListenBrainz+"lb-radio/artist/"+url.PathEscape(mbid)+"?"+q.Encode(),
 		func(m map[string][]recording) bool { return len(m) == 0 })
 	if err != nil {
 		return nil, err
@@ -458,7 +385,7 @@ func (c *Client) TagRecordings(ctx context.Context, genres []string) ([]string, 
 	type recording struct {
 		ID string `json:"recording_mbid"`
 	}
-	v, err := get(ctx, c, &c.lb, c.ListenBrainz+"lb-radio/tags?"+q.Encode(), func(r []recording) bool { return len(r) == 0 })
+	v, err := get(ctx, c, c.lb, c.ListenBrainz+"lb-radio/tags?"+q.Encode(), func(r []recording) bool { return len(r) == 0 })
 	if err != nil {
 		return nil, err
 	}
@@ -486,7 +413,7 @@ func (c *Client) Recording(ctx context.Context, mbid string) (Recording, bool, e
 		} `json:"artist-credit"`
 	}
 	q := url.Values{"inc": {"artists"}, "fmt": {"json"}}
-	v, err := get(ctx, c, &c.mb, c.MusicBrainz+"recording/"+url.PathEscape(mbid)+"?"+q.Encode(), func(r recording) bool { return r.Title == "" })
+	v, err := get(ctx, c, c.mb, c.MusicBrainz+"recording/"+url.PathEscape(mbid)+"?"+q.Encode(), func(r recording) bool { return r.Title == "" })
 	if err != nil {
 		return Recording{}, false, err
 	}

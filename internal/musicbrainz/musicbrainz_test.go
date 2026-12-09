@@ -4,10 +4,13 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/mbgate"
 )
 
 // fake is a web service that answers paths with bodies, and keeps what it
@@ -36,7 +39,8 @@ func fake(t *testing.T, answers map[string]string) (*Client, *[]*http.Request, *
 		w.Write([]byte(body))
 	}))
 	t.Cleanup(srv.Close)
-	return &Client{BaseURL: srv.URL + "/ws/2/", UserAgent: "MixMusic/test (https://github.com/fzn0x/mixmusic)", Every: 20 * time.Millisecond},
+	return &Client{BaseURL: srv.URL + "/ws/2/", UserAgent: "MixMusic/test (https://github.com/fzn0x/mixmusic)",
+			Gate: &mbgate.Gate{Wait: func(context.Context, time.Duration) error { return nil }}},
 		&asked, &mu
 }
 
@@ -85,21 +89,33 @@ func TestFindArtist(t *testing.T) {
 	}
 }
 
-// TestOneRequestASecond waits between requests, and tells a turned away
-// one apart.
+// TestOneRequestASecond waits between requests, tells a turned away one
+// apart, and holds back after it.
 func TestOneRequestASecond(t *testing.T) {
 	c, _, _ := fake(t, map[string]string{"/ws/2/artist/busy": "503", "/ws/2/artist/ok": `{"genres": []}`})
-	c.Every = 200 * time.Millisecond
-	start := time.Now()
-	if _, err := c.ArtistGenres(context.Background(), "busy"); err != ErrBusy {
-		t.Errorf("a 503 is %v", err)
-	}
+	now := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	var waits []time.Duration
+	c.Gate = &mbgate.Gate{Now: func() time.Time { return now }, Wait: func(_ context.Context, d time.Duration) error {
+		waits = append(waits, d)
+		now = now.Add(d)
+		return nil
+	}}
 	if _, err := c.ArtistGenres(context.Background(), "ok"); err != nil {
 		t.Fatal(err)
 	}
-	if took := time.Since(start); took < 200*time.Millisecond {
-		t.Errorf("two requests in %v", took)
+	if _, err := c.ArtistGenres(context.Background(), "gone"); err != nil {
+		t.Fatal(err)
 	}
+	if want := []time.Duration{0, time.Second}; !slices.Equal(waits, want) {
+		t.Errorf("two requests waited %v, want %v", waits, want)
+	}
+	if _, err := c.ArtistGenres(context.Background(), "busy"); err != ErrBusy {
+		t.Errorf("a 503 is %v", err)
+	}
+	if _, err := c.ArtistGenres(context.Background(), "ok"); err != ErrBusy {
+		t.Errorf("right after a 503: %v, want the request held back", err)
+	}
+	now = now.Add(61 * time.Second)
 	if g, err := c.ArtistGenres(context.Background(), "gone"); err != nil || len(g) != 0 {
 		t.Errorf("an artist gone: %v, %v", g, err)
 	}

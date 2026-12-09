@@ -6,10 +6,14 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/mbgate"
+	"github.com/fzn0x/mixmusic/internal/musicbrainz"
 )
 
 // fake is both services, and a clock that moves only as the client waits.
@@ -48,13 +52,15 @@ func newFake(t *testing.T) (*fake, *Client) {
 	c.MusicBrainz = srv.URL + "/mb/"
 	c.ListenBrainz = srv.URL + "/lb/"
 	c.now = func() time.Time { f.mu.Lock(); defer f.mu.Unlock(); return f.clock }
-	c.wait = func(_ context.Context, d time.Duration) error {
+	wait := func(_ context.Context, d time.Duration) error {
 		f.mu.Lock()
 		defer f.mu.Unlock()
 		f.waits = append(f.waits, d)
 		f.clock = f.clock.Add(d)
 		return nil
 	}
+	c.mb = &mbgate.Gate{Now: c.now, Wait: wait}
+	c.lb = &mbgate.Gate{Now: c.now, Wait: wait}
 	return f, c
 }
 
@@ -219,7 +225,8 @@ func TestTagsFallbackQuery(t *testing.T) {
 	defer srv.Close()
 	c := New("MixMusic/0 (https://example.test)")
 	c.HTTP, c.MusicBrainz, c.ListenBrainz = srv.Client(), srv.URL+"/mb/", srv.URL+"/lb/"
-	c.wait = func(context.Context, time.Duration) error { return nil }
+	c.mb = &mbgate.Gate{Wait: func(context.Context, time.Duration) error { return nil }}
+	c.lb = &mbgate.Gate{Wait: func(context.Context, time.Duration) error { return nil }}
 	got, err := c.Find(context.Background(), []string{"Alpha"})
 	if err != nil || len(got) != 1 {
 		t.Fatalf("got %v, %v", got, err)
@@ -235,8 +242,8 @@ func TestTagsFallbackQuery(t *testing.T) {
 }
 
 func TestOneRequestASecondToEachService(t *testing.T) {
-	if every != time.Second {
-		t.Fatalf("every = %v, MusicBrainz asks for one request a second", every)
+	if mbgate.Every != time.Second {
+		t.Fatalf("every = %v, MusicBrainz asks for one request a second", mbgate.Every)
 	}
 	f, c := newFake(t)
 	if _, err := c.Find(context.Background(), []string{"Alpha", "Beta"}); err != nil {
@@ -263,21 +270,6 @@ func TestOneRequestASecondToEachService(t *testing.T) {
 	}
 	if len(f.waits) != 1 || f.waits[0] != 0 {
 		t.Errorf("waits after a quiet hour %v, want one of 0", f.waits)
-	}
-}
-
-func TestGateSpacesRequests(t *testing.T) {
-	var g gate
-	now := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
-	var waits []time.Duration
-	wait := func(_ context.Context, d time.Duration) error { waits = append(waits, d); return nil }
-	for range 3 {
-		if err := g.turn(context.Background(), func() time.Time { return now }, wait); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if want := []time.Duration{0, time.Second, 2 * time.Second}; !slices.Equal(waits, want) {
-		t.Errorf("three requests at once wait %v, want %v", waits, want)
 	}
 }
 
@@ -450,5 +442,60 @@ func TestLimitsAreTheDecidedOnes(t *testing.T) {
 	}
 	if minScore != 95 || maxArtists != 2 || similarArtists != 2 || perArtist != 2 || maxGenres != 2 {
 		t.Error("the choices of the issue changed")
+	}
+}
+
+// TestSharedWithGenres has this client and the stats' genre client
+// (internal/musicbrainz), which share the gate of musicbrainz.org, make
+// together no more than one request a second, and a 503 to one hold back
+// the other.
+func TestSharedWithGenres(t *testing.T) {
+	f, c := newFake(t)
+	if New("x").mb != mbgate.MusicBrainz {
+		t.Fatal("a new client doesn't use the gate shared for musicbrainz.org")
+	}
+	var seen []time.Time
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		f.mu.Lock()
+		seen = append(seen, f.clock)
+		busy := r.URL.Path == "/mb2/artist/busy"
+		f.mu.Unlock()
+		if busy {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		w.Write([]byte(`{"artists":[],"genres":[]}`))
+	}))
+	defer srv.Close()
+	gate := c.mb // the fake's own, with its clock; both clients take it
+	mb := &musicbrainz.Client{HTTP: srv.Client(), BaseURL: srv.URL + "/mb2/", UserAgent: c.UserAgent, Gate: gate}
+	c.HTTP, c.MusicBrainz = srv.Client(), srv.URL+"/mb2/"
+	ctx := context.Background()
+	for i := range 4 {
+		if _, err := c.FindArtist(ctx, "Nobody "+strconv.Itoa(i)); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := mb.ArtistGenres(ctx, "mbid"+strconv.Itoa(i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(seen) != 8 {
+		t.Fatalf("%d requests, want 8", len(seen))
+	}
+	for i := 1; i < len(seen); i++ {
+		if d := seen[i].Sub(seen[i-1]); d < time.Second {
+			t.Errorf("requests %d and %d came %v apart across both clients", i-1, i, d)
+		}
+	}
+	// One 503 holds back both.
+	if _, err := mb.ArtistGenres(ctx, "busy"); !errors.Is(err, musicbrainz.ErrBusy) {
+		t.Fatalf("err = %v", err)
+	}
+	n := len(seen)
+	if _, err := c.FindArtist(ctx, "Someone"); !errors.Is(err, ErrBusy) {
+		t.Errorf("after the other client's 503: %v, want ErrBusy", err)
+	}
+	if len(seen) != n {
+		t.Error("a request went out while the shared gate held back")
 	}
 }

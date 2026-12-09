@@ -75,6 +75,11 @@
     "name": ""
   },
   "exclusiveMode": false,
+  "otherApps": {
+    "pause": false,
+    "resume": false,
+    "action": "pause"
+  },
   "autoplay": true,
   "songSpeed": 1,
   "podcastSpeed": 1,

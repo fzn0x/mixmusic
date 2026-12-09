@@ -131,6 +131,11 @@
     "name": "Headphones (USB DAC)"
   },
   "exclusiveMode": true,
+  "otherApps": {
+    "pause": true,
+    "resume": true,
+    "action": "lower"
+  },
   "autoplay": false,
   "songSpeed": 1.25,
   "podcastSpeed": 1.5,

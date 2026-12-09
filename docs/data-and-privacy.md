@@ -142,7 +142,8 @@ AppImage or archive copy's.
   holds, by the name it keeps its audio by: its title, artists, album, cover and length, and
   its lyrics once they loaded, for the list of them in Library ›
   Downloads. A record goes with its track.
-- `artwork/`: the covers you saw, up to 256 MB.
+- `artwork/`: the covers you saw, and the pictures of the authors of the
+  comments you read, up to 256 MB.
 - `moving-covers/`: the clips of albums' moving covers that played, once
   a source of them is chosen, and of songs, from the plugins that give
   them, as much as Settings › Playback › Offline cache allows (256 MB by
@@ -239,11 +240,12 @@ Where the credential store can't keep a secret:
 | The audio of a track as your account: each track with "Play audio as your account" on Every track; with Only when YouTube asks to sign in, a track YouTube asks to sign in to play once the signed-out ways found nothing; with it Off, a track you choose **play as your account** for in its toast, once | yt-dlp, which asks YouTube (`www.youtube.com`, `music.youtube.com`) | the video's ID, with your YouTube Music session's cookies, in a file of yours alone that goes once yt-dlp ran |
 | Your YouTube Music history, signed in, while "Add what you play to your YouTube Music history" is on | YouTube Music | the tracks you play, once they played a while, and how far you got in episodes |
 | Skip songs made with AI, while it's on | YouTube (`www.youtube.com`), signed out | the video's ID, once a video |
+| [Comments](playing-music.md#comments), only while they show, and the likes of [Track info](playing-music.md#track-info), only while it shows | YouTube (`www.youtube.com`), signed out | the video ID of the track that plays, or of the track Track info tells of, or of its recording there, for the page of its video, once a video and again with a refresh; then, as you scroll and open replies, the tokens of the pages of comments and replies that YouTube's answers gave. MixMusic reads comments only: it posts no comment, reply or vote, and sends nothing of your accounts |
 | Skip the parts SponsorBlock marks, while it's on | SponsorBlock (`sponsor.ajay.app`), or the mirror you name | only the first 4 characters of the SHA-256 hash of the video's ID, once a video, never the ID: SponsorBlock answers with the parts of all the videos whose hash starts so, some 65,000 of them, and MixMusic keeps the video's. Nothing is sent of what you skip |
 | Show dislike estimates, while it's on in Settings › Playback › Track info, and only while Track info shows | Return YouTube Dislike (`returnyoutubedislikeapi.com`) | only the video's ID of a YouTube track, once a video a day, when you open its Track info: no account, key or cookie, and nothing of what you play, search or like. It is a service run by others, not YouTube, and its numbers are estimates |
 | [Identify a song](identify.md), only once you start a take | AudD (`api.audd.io`) or ACRCloud (your project's host, as `identify-eu-west-1.acrcloud.com`): the service of your key alone | the sound the take heard, of this computer, of the microphone, of what MixMusic played or of a file, as a WAV file of 16 kHz mono: 4 seconds of it, then 8 and 12 with all of it until the service names the song, a second apart at least; of a file, 12 seconds from 30 seconds in, then 12 from its middle. Of the microphone, the room around your computer as it sounded during the take, voices included. With it, your key: AudD's API token, or ACRCloud's access key, the time, and a signature made with your access secret, which never leaves your computer. Silence is never sent, nor anything before you start a take or after it ends |
 | Covers of songs [Identify a song](identify.md) named | Apple's image servers (`mzstatic.com`) and Spotify's (`i.scdn.co`), the hosts AudD names them on | the image asked for |
-| Covers | the image servers of YouTube, Google and Spotify | the image asked for |
+| Covers, and the pictures of the authors of comments | the image servers of YouTube, Google and Spotify | the image asked for |
 | Spotify, once you sign in | Spotify (`accounts.spotify.com`, `api.spotify.com`, and with a web session `open.spotify.com` for the token and server time and `api-partner.spotify.com`) | what you search and open, your library's changes, and the commands of what plays |
 | Spotify in MixMusic | Spotify's player, loaded from `sdk.scdn.co` | what Spotify's own player sends |
 | Spotify web session (`sp_dc`), for the TOTP secret | GitHub Gist (`gist.githubusercontent.com`, with `api.github.com` as fallback) | a request for the current TOTP secret, at most every 6 hours, or once more if Spotify rejects a cached secret. Nothing else is sent |

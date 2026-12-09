@@ -390,12 +390,14 @@ bar or side panel:
   as tall as the window under its status bar, over the page. Its pages,
   in a `mobile.PageView` that a finger swipes and its chips choose, hold
   the cover with the transport and the seek bar, the lyrics (their own
-  `lyricsView.sheet`, with the full-screen lyrics and their search), and
-  the queue (`queueEntries`, the queue panel's list). A swipe down, a tap
-  above it, back and its button close it, and so does a link in it that
-  shows another page, as an artist's, or a window that widens past two
-  panes'. Its first page also holds the speed and the sleep timer, which
-  no player bar of a phone or of two panes has room for. It shows the
+  `lyricsView.sheet`, with the full-screen lyrics and their search), the
+  queue (`queueEntries`, the queue panel's list), and the comments
+  (`comments.go`). Its chips scroll across where the screen is too narrow
+  for them, and bring the chip of the page shown into view. A swipe down,
+  a tap above it, back and its button close it, and so does a link in it
+  that shows another page, as an artist's, or a window that widens past
+  two panes'. Its first page also holds the speed and the sleep timer,
+  which no player bar of a phone or of two panes has room for. It shows the
   picture of the music video that plays, or the clip of the album that
   loops, in place of the cover, as the now playing page does
   (`sheetSleeve`, #904), under the box that keeps the finger from the page
@@ -465,16 +467,17 @@ with the bars' insets, and taps it with a finger.
 A window from 600 to 940 DIPs wide, a tablet's in portrait or an iPad's
 in Split View, shows two panes (#892, `tablet.go`): the rail, folded to its
 icons as in any window narrower than 1180, and the main pane, over the
-player bar. There is no side panel: the lyrics and the queue are the now
-playing sheet's pages, which the player bar's buttons, their commands and
-Find in the lyrics open (`togglePanel`, `sheetPanels`), as in the phone's
-layout. The side panel the user chose stays, for a window that widens:
-one that widens with the sheet on the lyrics or the queue shows them
-there. The bar of two panes sits closer, and what plays gives up its room
-first; it leaves shuffle, repeat, dislike, the speed and the volume's
-slider to the sheet and the tablet's own buttons. From 940 DIPs, a tablet
-shows the computer's layout, with touch (#891). A turn or a resize lays
-the window out again on the same page, where it was, as an iPad's Split
+player bar. There is no side panel: the lyrics, the queue and the comments
+are the now playing sheet's pages, which the player bar's buttons, their
+commands and Find in the lyrics open (`togglePanel`, `sheetPanels`), as in
+the phone's layout. The side panel the user chose stays, for a window that
+widens: one that widens with the sheet on the lyrics, the queue or the
+comments shows them there. The bar of two panes sits closer, and what
+plays gives up its room first; it leaves shuffle, repeat, dislike, the
+speed and the volume's slider to the sheet and the tablet's own buttons.
+From 940 DIPs, a tablet shows the computer's layout, with touch (#891).
+A turn or a resize lays the window out again on the same page, where it
+was, as an iPad's Split
 View, Slide Over and Stage Manager do while the user drags (#896): with
 the focus, the text of the field being typed in, an open dialog, and the
 now playing sheet between the phone's layout and two panes. Both layouts

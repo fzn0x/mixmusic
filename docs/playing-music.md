@@ -97,7 +97,7 @@ Apart from that row and the likes, which it asks YouTube's website for, signed o
 
 ## Comments
 
-The Comments button by the player, beside Lyrics and Queue, or **Show or hide the comments** in the command palette, shows the comments of the track that plays at the right of the window. On a phone, and on a tablet held upright, they are the last page of the now playing sheet.
+The Comments button by the player, beside Lyrics and Queue, or **Show or hide the comments** in the command palette, shows the comments of the track that plays at the right of the window. In a window too narrow for every button by the player, the Comments button gives way to the output device's, and the sleep timer's to it, while the comments are closed: the command opens them still. On a phone, and on a tablet held upright, they are the last page of the now playing sheet.
 
 - **They are YouTube's:** those of the track's video, or, for a Spotify track, of the YouTube Music recording that plays for it, once MixMusic found it. Songs on this computer, your music server's and the episodes of a podcast's feed have none.
 - **MixMusic reads comments only.** It never posts a comment, replies, or likes or dislikes one: it reads them as a visitor, signed out, with nothing of your accounts. To write one, open the video on YouTube.

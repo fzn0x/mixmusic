@@ -47,6 +47,12 @@ user's account. YouTube documents none of it.
   for a Spotify track (`Catalog.videoID`), "" for the others and for a
   Spotify track not matched yet. `VideoPage` and `Comments` ask the
   client.
+- **The button** (`commentsButton`) sits beside the lyrics' and the
+  queue's in the player bar, in the room `outputRoom` measures: it gives
+  way to the device button, which a bar 1280 wide has room for alone, and
+  the moon gives way to it (`outputSlot.commentsWait`), each showing once
+  there is room for it and a little more, and while it showed, until none
+  is left. It always shows while the comments do, to hide them.
 - **The panel** (`comments.go`, `commentrow.go`) is `panelComments`, kept
   as the side panel shown in `settings.json` (`panel`), and on a phone
   and in two panes the now playing sheet's fourth page (`sheetComments`),

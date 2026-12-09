@@ -207,7 +207,8 @@ The search and Sort of a playlist's tracks, and of your liked and disliked songs
 
 A track counts as played once it played for 30 seconds, or half of a shorter one: a track you skip sooner, or that fails to load, doesn't count.
 
-- **Library › History** lists your last 300 plays, the latest first. Clear history forgets every track you played, after asking, and your stats start over.
+- **Library › History** lists your last 300 plays, the latest first. Clear history forgets every track you played, after asking, and your stats start over. **Remove from history**, in a play's menu, takes that one play out of your history and Stats, at once.
+- **A [private session](accounts.md#private-session)**, in Settings › Accounts, keeps what you play out of your history while it's on.
 - **Home** shows the track you played last in its Jump back in tile, and the tracks you played lately in its Recently played shelf.
 - **YouTube Music's history.** Signed in to YouTube Music, the songs you play also join your history there, so that YouTube Music's home and its radios learn from them. ["Add what you play to your history"](accounts.md#your-youtube-music-history), in Settings › Accounts, turns it off.
 

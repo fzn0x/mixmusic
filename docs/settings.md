@@ -59,7 +59,9 @@ How MixMusic plays; [Playing music](playing-music.md) tells all of it.
 
 ### Accounts
 
-The [Music services](accounts.md#music-services) switches, which show
+The [Private session](accounts.md#private-session), which keeps what you
+play and search out of your history and the services, then the
+[Music services](accounts.md#music-services) switches, which show
 Spotify and YouTube Music or leave them out, then your YouTube Music,
 Spotify, Last.fm, ListenBrainz and Libre.fm accounts: signing in and out, the YouTube Music channel you use, the
 [Country](accounts.md#the-country-of-its-content) of YouTube Music's charts and Home, the switch that adds what you

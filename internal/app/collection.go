@@ -190,12 +190,15 @@ func (c *Collection) ImportPlaylist(ctx context.Context, id string) (media.Playl
 }
 
 // RecordPlay adds a track to the history, once it played long enough to
-// count.
+// count, unless a private session keeps the plays then (#662).
 func (c *Collection) RecordPlay(track media.Track) error { return c.RecordPlayHeard(track, 0) }
 
 // RecordPlayHeard is RecordPlay of a play that sounded for heard so far,
 // 0 when unknown (#544).
 func (c *Collection) RecordPlayHeard(track media.Track, heard time.Duration) error {
+	if !c.a.countsPlay(track) {
+		return nil
+	}
 	err := c.a.library.RecordPlayHeard(c.a.asSong(track), heard)
 	c.a.reportYouTubePlay(track)
 	return err
@@ -203,6 +206,11 @@ func (c *Collection) RecordPlayHeard(track media.Track, heard time.Duration) err
 
 // History returns the last plays, the latest first.
 func (c *Collection) History(limit int) []library.Play { return c.a.library.History(limit) }
+
+// RemovePlay takes one play, as History returned it, out of the history
+// and out of the stats (#662). What YouTube Music and the scrobbling
+// services got of it stays there.
+func (c *Collection) RemovePlay(p library.Play) error { return c.a.library.RemovePlay(p) }
 
 // ClearHistory forgets what the user played.
 func (c *Collection) ClearHistory() error { return c.a.library.ClearHistory() }
@@ -228,8 +236,14 @@ func (c *Collection) RecapYears() []int { return c.a.library.RecapYears() }
 // Recap sums up what the user played in a calendar year.
 func (c *Collection) Recap(year int) library.Recap { return c.a.library.Recap(year) }
 
-// Searches returns the recent searches.
-func (c *Collection) Searches() []string { return c.a.library.Searches() }
+// Searches returns the recent searches: none while a private session
+// keeps the searches, which hides them (#662).
+func (c *Collection) Searches() []string {
+	if c.a.searchesPrivate() {
+		return []string{}
+	}
+	return c.a.library.Searches()
+}
 
 // ClearSearches forgets the recent searches.
 func (c *Collection) ClearSearches() error { return c.a.library.ClearSearches() }

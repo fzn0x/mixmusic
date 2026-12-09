@@ -87,6 +87,9 @@ type Scrobbler struct {
 	// size is how many plays the next Scrobble call takes, fewer than
 	// batch while a rejected batch is split to find the play at fault.
 	size int
+	// private is set while a private session keeps the plays to itself
+	// (SetPrivate).
+	private bool
 	// wake has Run send: something waits to be sent.
 	wake chan struct{}
 	// after is time.After, which tests replace.
@@ -133,6 +136,20 @@ func (s *Scrobbler) SetSession(key string) {
 		s.nowPlaying = nil
 	}
 	s.woken()
+}
+
+// SetPrivate keeps the plays from the service while private is set, as a
+// private session does (#662): a play that counts meanwhile goes nowhere,
+// not even once the session ends, and no now-playing update goes, nor the
+// one waiting to go. The plays of the queue, which counted before, still
+// go. A play counts as the session is at the moment it counts, once.
+func (s *Scrobbler) SetPrivate(private bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.private = private
+	if private {
+		s.nowPlaying = nil
+	}
 }
 
 // Queue returns the scrobbles waiting to be sent, oldest first.
@@ -212,7 +229,7 @@ func (s *Scrobbler) Observe(now time.Time, id string, t Track, playing bool, pos
 		// When it would have started, playing at the rate it does.
 		c.start = now.Add(-time.Duration(float64(position) / rate))
 	}
-	if playing && !c.announced && t.complete() && s.active() {
+	if playing && !c.announced && t.complete() && s.active() && !s.private {
 		c.announced = true
 		s.nowPlaying = &t
 	}
@@ -231,7 +248,7 @@ func (s *Scrobbler) count() {
 		return
 	}
 	c.scrobbled = true
-	if s.session == "" {
+	if s.session == "" || s.private {
 		return
 	}
 	// A refused session still queues: the plays go out once a new session

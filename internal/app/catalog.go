@@ -43,10 +43,10 @@ func emptyResults() media.SearchResults {
 
 // Search searches YouTube Music, unless it's off, and Spotify when the
 // user signed in, and keeps the query among the recent searches, unless
-// it is a link (#614).
+// it is a link (#614), or a private session keeps the searches (#662).
 func (c *Catalog) Search(ctx context.Context, query string) (SearchResponse, error) {
 	res, err := c.search(ctx, query)
-	if query = strings.TrimSpace(query); err == nil && query != "" && !media.IsLink(query) {
+	if query = strings.TrimSpace(query); err == nil && query != "" && !media.IsLink(query) && !c.a.searchesPrivate() {
 		c.a.library.AddSearch(query)
 	}
 	return res, err
@@ -100,10 +100,11 @@ func (c *Catalog) SearchYouTube(ctx context.Context, query string) (media.Search
 
 // Suggestions returns what to suggest for what the user typed: YouTube
 // Music's searches, songs, albums, artists and playlists, none while it's
-// off, or the recent searches while nothing is typed.
+// off, or the recent searches while nothing is typed, which a private
+// session hides.
 func (c *Catalog) Suggestions(ctx context.Context, input string) (media.Suggestions, error) {
 	if strings.TrimSpace(input) == "" {
-		return media.Suggestions{Searches: c.a.library.Searches()}, nil
+		return media.Suggestions{Searches: (&Collection{c.a}).Searches()}, nil
 	}
 	if !c.a.youtubeMusicOn() {
 		return media.Suggestions{}, nil
@@ -141,10 +142,11 @@ func (c *Catalog) YouTubeHome(ctx context.Context) ([]media.Shelf, error) {
 
 // LocalShelves returns the shelves of what the user played and made, as
 // the library has them now, titled in the language the app shows: the
-// home page shows them first. Their keys are "recent" and "mixes".
+// home page shows them first. Their keys are "recent" and "mixes"; a
+// private session that keeps the plays hides the recent ones (#662).
 func (c *Catalog) LocalShelves() []media.Shelf {
 	var shelves []media.Shelf
-	if recent := c.a.library.RecentTracks(16); len(recent) > 0 {
+	if recent := c.a.library.RecentTracks(16); len(recent) > 0 && !c.a.PlaysPrivate() {
 		items := make([]media.Item, len(recent))
 		for i := range recent {
 			items[i] = media.Item{Kind: media.ItemTrack, Track: &recent[i]}

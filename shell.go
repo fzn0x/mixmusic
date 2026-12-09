@@ -34,6 +34,8 @@ func (s *shell) view(c *ui.Context) {
 	// A link read since the last frame opens, and says why it can't
 	// with this frame's toasts.
 	s.followLink()
+	// The private session's toast shows with this frame's (privatesession.go).
+	s.privateToast()
 	s.toasts(c)
 	s.fileToast(c)
 	s.runShortcuts(c)

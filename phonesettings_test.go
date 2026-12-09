@@ -32,10 +32,11 @@ func TestPhoneSettingsTabs(t *testing.T) {
 
 // TestPhoneSettingsFind finds none of On the desktop's rows, nor the global
 // shortcuts, in a phone's search of the settings: what nothing holds there.
-// A computer finds each.
+// A computer finds each. Discord's row is found by its title: the private
+// session, in Settings › Accounts, names Discord too (#662).
 func TestPhoneSettingsFind(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
-	for _, q := range []string{"tray", "discord", "backup", "assistants", "listen with friends", "from any app", "settings.json"} {
+	for _, q := range []string{"tray", "show what plays on discord", "backup", "assistants", "listen with friends", "from any app", "settings.json"} {
 		for _, phone := range []bool{false, true} {
 			onPhone = phone
 			s := newTestShell(t)

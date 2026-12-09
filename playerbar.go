@@ -388,6 +388,8 @@ func pinAcross(sl ui.Element, pin *ui.Point) {
 
 func (s *shell) playerSide(c *ui.Context) {
 	room := s.outputRoom(c)
+	// A private session's mark (privatesession.go).
+	s.privateMark(c, 18)
 	if hasSurround(s.st) {
 		s.surroundButton(c)
 	}

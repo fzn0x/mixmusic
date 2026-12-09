@@ -222,6 +222,9 @@ type shell struct {
 	zoomInAccelerator string
 	// onTop is whether the main window was kept on top (keepontop.go).
 	onTop onTop
+	// privateTold is what the main window told of the private session
+	// (privatesession.go).
+	privateTold privateTold
 	// liveSince is when the live tile began turning over to what plays
 	// next, zero while it doesn't.
 	liveSince time.Time
@@ -237,12 +240,14 @@ type shell struct {
 	order libraryOrder
 	tabs  tabsArrange
 	// The pages' own state. local are the home page's own shelves, of the
-	// library at localVersion, in the language localLocale, once
+	// library at localVersion, in the language localLocale, while a
+	// private session kept the plays or not, localPrivate, once
 	// localBuilt.
 	homeFilter   int
 	local        []media.Shelf
 	localVersion uint64
 	localLocale  string
+	localPrivate bool
 	localBuilt   bool
 	searchPivot  int
 	// shelfScroll is where the shelves scrolled, by page and shelf.

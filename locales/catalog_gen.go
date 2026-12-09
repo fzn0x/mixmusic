@@ -22448,6 +22448,24 @@ func (msgs Messages) LibraryRemove() string {
 	return Catalog.Format(msgs.locale, "libraryRemove", nil)
 }
 
+// LibraryRemoveFromHistory says "Remove from history"
+// in the language the app shows.
+//
+// Library › History: an item of a play's menu, which takes that one play
+// out of the history and out of Stats, at once. What YouTube Music, Last.fm
+// and the other services already got of it stays there.
+func LibraryRemoveFromHistory() string { return In(i18n.Locale()).LibraryRemoveFromHistory() }
+
+// LibraryRemoveFromHistory says "Remove from history"
+// in the language of msgs.
+//
+// Library › History: an item of a play's menu, which takes that one play
+// out of the history and out of Stats, at once. What YouTube Music, Last.fm
+// and the other services already got of it stays there.
+func (msgs Messages) LibraryRemoveFromHistory() string {
+	return Catalog.Format(msgs.locale, "libraryRemoveFromHistory", nil)
+}
+
 // LibraryRemoveFromLibrary says "Remove from library"
 // in the language the app shows.
 //
@@ -37766,6 +37784,214 @@ func PodcastsUnfollowed(title string) string { return In(i18n.Locale()).Podcasts
 // in the language of msgs.
 func (msgs Messages) PodcastsUnfollowed(title string) string {
 	return Catalog.Format(msgs.locale, "podcastsUnfollowed", map[string]any{"title": title})
+}
+
+// PrivateSession says "Private session"
+// in the language the app shows.
+//
+// The name of the private session, which keeps what the user plays and
+// searches out of their history and the services that keep one: the title
+// of its group and of its switch at the top of Settings › Accounts, its
+// command in the palette and in Settings › Shortcuts, and its check in
+// the tray's menu.
+func PrivateSession() string { return In(i18n.Locale()).PrivateSession() }
+
+// PrivateSession says "Private session"
+// in the language of msgs.
+//
+// The name of the private session, which keeps what the user plays and
+// searches out of their history and the services that keep one: the title
+// of its group and of its switch at the top of Settings › Accounts, its
+// command in the palette and in Settings › Shortcuts, and its check in
+// the tray's menu.
+func (msgs Messages) PrivateSession() string {
+	return Catalog.Format(msgs.locale, "privateSession", nil)
+}
+
+// PrivateSessionAbout says "What you play and search stays out of your history and Stats, YouTube Music, Last.fm, ListenBrainz, Libre.fm, your mu…"
+// in the language the app shows.
+//
+// Settings › Accounts › Private session: the description of the switch.
+// Spotify can't be asked to start a private session, so it still adds what
+// it plays to its own history.
+func PrivateSessionAbout() string { return In(i18n.Locale()).PrivateSessionAbout() }
+
+// PrivateSessionAbout says "What you play and search stays out of your history and Stats, YouTube Music, Last.fm, ListenBrainz, Libre.fm, your mu…"
+// in the language of msgs.
+//
+// Settings › Accounts › Private session: the description of the switch.
+// Spotify can't be asked to start a private session, so it still adds what
+// it plays to its own history.
+func (msgs Messages) PrivateSessionAbout() string {
+	return Catalog.Format(msgs.locale, "privateSessionAbout", nil)
+}
+
+// PrivateSessionEnded says "Private session ended"
+// in the language the app shows.
+//
+// A toast in the main window as the private session ends, wherever it was
+// turned off: Settings › Accounts, the palette, a shortcut or the tray.
+func PrivateSessionEnded() string { return In(i18n.Locale()).PrivateSessionEnded() }
+
+// PrivateSessionEnded says "Private session ended"
+// in the language of msgs.
+//
+// A toast in the main window as the private session ends, wherever it was
+// turned off: Settings › Accounts, the palette, a shortcut or the tray.
+func (msgs Messages) PrivateSessionEnded() string {
+	return Catalog.Format(msgs.locale, "privateSessionEnded", nil)
+}
+
+// PrivateSessionKeep says "Keep it on after a restart"
+// in the language the app shows.
+//
+// Settings › Accounts › Private session: the title and the label of a
+// switch that keeps the session on as MixMusic quits and starts again,
+// until the user turns it off.
+func PrivateSessionKeep() string { return In(i18n.Locale()).PrivateSessionKeep() }
+
+// PrivateSessionKeep says "Keep it on after a restart"
+// in the language of msgs.
+//
+// Settings › Accounts › Private session: the title and the label of a
+// switch that keeps the session on as MixMusic quits and starts again,
+// until the user turns it off.
+func (msgs Messages) PrivateSessionKeep() string {
+	return Catalog.Format(msgs.locale, "privateSessionKeep", nil)
+}
+
+// PrivateSessionKeepAbout says "While it's off, the private session ends when MixMusic quits."
+// in the language the app shows.
+//
+// Settings › Accounts › Private session: the description of Keep it on
+// after a restart.
+func PrivateSessionKeepAbout() string { return In(i18n.Locale()).PrivateSessionKeepAbout() }
+
+// PrivateSessionKeepAbout says "While it's off, the private session ends when MixMusic quits."
+// in the language of msgs.
+//
+// Settings › Accounts › Private session: the description of Keep it on
+// after a restart.
+func (msgs Messages) PrivateSessionKeepAbout() string {
+	return Catalog.Format(msgs.locale, "privateSessionKeepAbout", nil)
+}
+
+// PrivateSessionMark says "Private session is on"
+// in the language the app shows.
+//
+// The player bar: the label and the tooltip of the mark that shows while
+// the private session is on, a button that opens Settings › Accounts.
+func PrivateSessionMark() string { return In(i18n.Locale()).PrivateSessionMark() }
+
+// PrivateSessionMark says "Private session is on"
+// in the language of msgs.
+//
+// The player bar: the label and the tooltip of the mark that shows while
+// the private session is on, a button that opens Settings › Accounts.
+func (msgs Messages) PrivateSessionMark() string {
+	return Catalog.Format(msgs.locale, "privateSessionMark", nil)
+}
+
+// PrivateSessionPlays says "Plays"
+// in the language the app shows.
+//
+// Settings › Accounts › Private session: the title and the label of a
+// check of what the session covers: what the user plays.
+func PrivateSessionPlays() string { return In(i18n.Locale()).PrivateSessionPlays() }
+
+// PrivateSessionPlays says "Plays"
+// in the language of msgs.
+//
+// Settings › Accounts › Private session: the title and the label of a
+// check of what the session covers: what the user plays.
+func (msgs Messages) PrivateSessionPlays() string {
+	return Catalog.Format(msgs.locale, "privateSessionPlays", nil)
+}
+
+// PrivateSessionPlaysAbout says "Nothing you play joins your history or Stats, or goes to YouTube Music, the scrobbling services or your music server,…"
+// in the language the app shows.
+//
+// Settings › Accounts › Private session: the description of the check
+// Plays. The scrobbling services are Last.fm, ListenBrainz and Libre.fm.
+func PrivateSessionPlaysAbout() string { return In(i18n.Locale()).PrivateSessionPlaysAbout() }
+
+// PrivateSessionPlaysAbout says "Nothing you play joins your history or Stats, or goes to YouTube Music, the scrobbling services or your music server,…"
+// in the language of msgs.
+//
+// Settings › Accounts › Private session: the description of the check
+// Plays. The scrobbling services are Last.fm, ListenBrainz and Libre.fm.
+func (msgs Messages) PrivateSessionPlaysAbout() string {
+	return Catalog.Format(msgs.locale, "privateSessionPlaysAbout", nil)
+}
+
+// PrivateSessionSearches says "Searches"
+// in the language the app shows.
+//
+// Settings › Accounts › Private session: the title and the label of a
+// check of what the session covers: what the user searches.
+func PrivateSessionSearches() string { return In(i18n.Locale()).PrivateSessionSearches() }
+
+// PrivateSessionSearches says "Searches"
+// in the language of msgs.
+//
+// Settings › Accounts › Private session: the title and the label of a
+// check of what the session covers: what the user searches.
+func (msgs Messages) PrivateSessionSearches() string {
+	return Catalog.Format(msgs.locale, "privateSessionSearches", nil)
+}
+
+// PrivateSessionSearchesAbout says "Nothing you search joins your recent searches, songs named by Identify a song stay out of Identified, and YouTube Mus…"
+// in the language the app shows.
+//
+// Settings › Accounts › Private session: the description of the check
+// Searches. Identify a song names a song another app plays; Identified is
+// Library's list of the songs it named. Use the file's own words for both.
+func PrivateSessionSearchesAbout() string { return In(i18n.Locale()).PrivateSessionSearchesAbout() }
+
+// PrivateSessionSearchesAbout says "Nothing you search joins your recent searches, songs named by Identify a song stay out of Identified, and YouTube Mus…"
+// in the language of msgs.
+//
+// Settings › Accounts › Private session: the description of the check
+// Searches. Identify a song names a song another app plays; Identified is
+// Library's list of the songs it named. Use the file's own words for both.
+func (msgs Messages) PrivateSessionSearchesAbout() string {
+	return Catalog.Format(msgs.locale, "privateSessionSearchesAbout", nil)
+}
+
+// PrivateSessionStarted says "Private session started"
+// in the language the app shows.
+//
+// A toast in the main window as the private session starts, wherever it was
+// turned on: Settings › Accounts, the palette, a shortcut or the tray.
+func PrivateSessionStarted() string { return In(i18n.Locale()).PrivateSessionStarted() }
+
+// PrivateSessionStarted says "Private session started"
+// in the language of msgs.
+//
+// A toast in the main window as the private session starts, wherever it was
+// turned on: Settings › Accounts, the palette, a shortcut or the tray.
+func (msgs Messages) PrivateSessionStarted() string {
+	return Catalog.Format(msgs.locale, "privateSessionStarted", nil)
+}
+
+// PrivateSessionStillSaved says "Still saved during the session: likes, playlists and mixes, downloads, where episodes were left, the saved queue and …"
+// in the language the app shows.
+//
+// Settings › Accounts › Private session: a line under the group's rows,
+// which says what a private session still keeps. Scrobbles are the plays
+// sent to Last.fm, ListenBrainz and Libre.fm; the offline cache keeps the
+// audio of the tracks played.
+func PrivateSessionStillSaved() string { return In(i18n.Locale()).PrivateSessionStillSaved() }
+
+// PrivateSessionStillSaved says "Still saved during the session: likes, playlists and mixes, downloads, where episodes were left, the saved queue and …"
+// in the language of msgs.
+//
+// Settings › Accounts › Private session: a line under the group's rows,
+// which says what a private session still keeps. Scrobbles are the plays
+// sent to Last.fm, ListenBrainz and Libre.fm; the offline cache keeps the
+// audio of the tracks played.
+func (msgs Messages) PrivateSessionStillSaved() string {
+	return Catalog.Format(msgs.locale, "privateSessionStillSaved", nil)
 }
 
 // PullRefreshPull says "pull to refresh"

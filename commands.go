@@ -98,6 +98,7 @@ func (s *shell) commands() []command {
 	cmds = append(cmds, s.floatingLyricsCommands()...)
 	cmds = append(cmds, s.lyricStyleCommands()...)
 	cmds = append(cmds, s.identifyCommands()...)
+	cmds = append(cmds, s.privateCommands()...)
 	cmds = append(cmds, s.sleepCommands()...)
 	cmds = append(cmds, s.moodCommands()...)
 	for _, pc := range s.plugins.Commands() {

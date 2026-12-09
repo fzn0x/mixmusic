@@ -50,10 +50,14 @@ var jitter = rand.IntN
 
 // StartWatch reports a play of videoID, as ReportPlay does, and returns the
 // Watch of the playback, whose reports go with the play's playback nonce.
-// Signed out, it reports nothing: ErrSignedOut.
+// Signed out, it reports nothing: ErrSignedOut; while a private session
+// keeps the plays, nothing either: ErrPrivate.
 func (c *Client) StartWatch(ctx context.Context, videoID string) (*Watch, error) {
 	if err := c.session(); err != nil {
 		return nil, err
+	}
+	if c.privacy().Plays {
+		return nil, ErrPrivate
 	}
 	cpn := playbackNonce()
 	n, err := c.reportPlay(ctx, videoID, cpn)
@@ -152,9 +156,9 @@ type WatchReport struct {
 // et and rate the stretches heard, by their starts, ends and speeds; rt
 // how long ago it started, and rtn when the next report goes; state
 // "playing" or "paused"; final=1 on the last. Signed out since the watch
-// started, it sends nothing.
+// started, or while a private session keeps the plays, it sends nothing.
 func (w *Watch) Report(ctx context.Context, r WatchReport) error {
-	if w.c.session() != nil {
+	if w.c.session() != nil || w.c.privacy().Plays {
 		return nil
 	}
 	u := *w.url

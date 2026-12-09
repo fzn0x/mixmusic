@@ -220,6 +220,8 @@ func (s *shell) phonePlayerBar(c *ui.Context) {
 				})
 				s.likeButton(c, "phone-like", t, 20)
 			}
+			// A private session's mark (privatesession.go).
+			s.privateMark(c, 20)
 			name, label := toggleOf(s.st)
 			toggle := s.round(c, "toggle", name, label, false, s.st.Loading || !playing && len(s.st.Queue) == 0, 44, 22)
 			if pulses(s.st) {

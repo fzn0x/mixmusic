@@ -113,9 +113,11 @@ func (c *Collection) DeleteYouTubePlaylist(ctx context.Context, playlistID strin
 }
 
 // reportYouTubePlay adds a play of a YouTube Music track to the user's
-// history there, when they signed in and keep it on.
+// history there, when they signed in and keep it on. A private session
+// that started while it waits to go keeps it (#662): the app and the
+// client check again just before it goes.
 func (a *App) reportYouTubePlay(t media.Track) {
-	if t.Source != media.SourceYouTube || !a.settings.Get().YouTubeHistory || !a.youtube.SignedIn() {
+	if t.Source != media.SourceYouTube || !a.settings.Get().YouTubeHistory || !a.youtube.SignedIn() || a.PlaysPrivate() {
 		return
 	}
 	_, id, err := media.ParseID(t.ID)
@@ -130,6 +132,9 @@ func (a *App) reportYouTubePlay(t media.Track) {
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
+		if a.PlaysPrivate() {
+			return
+		}
 		if err := a.youtube.ReportPlay(ctx, id); err != nil && !errors.Is(err, youtube.ErrSessionRejected) {
 			log.Printf("mixmusic: adding a play to the YouTube Music history: %v", err)
 		}

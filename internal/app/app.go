@@ -293,6 +293,9 @@ type App struct {
 	// watchtime reports the listening to YouTube Music's episodes to the
 	// history there.
 	watchtime watchtime
+	// private is what the app keeps of the private session (#662,
+	// private.go).
+	private privateState
 	// native is MixMusic's own audio engine, made at its first use.
 	native     *audio.Engine
 	nativeOnce sync.Once
@@ -551,6 +554,9 @@ func New(opts Options) (*App, error) {
 		return nil, fmt.Errorf("opening the index of the music on this computer: %w", err)
 	}
 	a.takeRestored()
+	if a.endPrivateAtStart() {
+		s = a.settings.Get().Clean()
+	}
 	a.apply(s)
 	return a, nil
 }
@@ -574,6 +580,9 @@ func (a *App) apply(s settings.Settings) {
 	// A service that's off acts signed out, keeping its sign-in (#951).
 	a.spotify.SetOff(!s.SpotifyOn)
 	a.youtube.SetOff(!s.YouTubeMusicOn)
+	// A private session keeps the plays and the searches from the
+	// accounts and the tray shows it (private.go).
+	a.applyPrivate(s)
 	a.applyCountry(s)
 	if mygo.App.IsReady() {
 		a.applyMediaKeys(s.MediaKeys)
@@ -582,11 +591,12 @@ func (a *App) apply(s settings.Settings) {
 	// their own. The settings' save tells the windows of the problems.
 	a.applyGlobalShortcuts(false)
 	// Discord shows what plays as the settings now choose, or nothing, at
-	// once, even while paused, when no report comes.
+	// once, even while paused, when no report comes: nothing while a
+	// private session keeps the plays.
 	a.mu.Lock()
 	np := a.nowPlaying
 	a.mu.Unlock()
-	a.presence.update(s.Desktop, np)
+	a.presence.update(s.Desktop, privateNow(s, np))
 	a.applyOverlay(s)
 	a.applyAssistants(s)
 	if p := a.goPlayer.Load(); p != nil {

@@ -298,8 +298,10 @@ func (p *Player) Report(np NowPlaying) {
 	s := p.a.settings.Get()
 	p.a.scrobble(np)
 	p.a.keepPosition(np)
-	p.a.reportWatchtime(np, s.YouTubeHistory)
-	p.a.presence.update(s.Desktop, np)
+	// A private session keeps the plays from YouTube Music and Discord
+	// (private.go).
+	p.a.reportWatchtime(np, s.YouTubeHistory && !s.Private.CoversPlays())
+	p.a.presence.update(s.Desktop, privateNow(s, np))
 	p.a.reportOverlay(np)
 	p.a.reportControls(np)
 	if bar != nil {

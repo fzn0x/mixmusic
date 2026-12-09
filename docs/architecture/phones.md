@@ -427,6 +427,18 @@ bar or side panel:
   Back. The window observes each key as it comes (`ObserveInput`), as a
   key let go before the next frame is never seen held, and each frame
   reads the keys held, for those that come while nothing has the focus.
+  Until then, a text that names keys tells the touch way, or leaves the
+  keys out (#1106, `keysOr`): Edit home's, Edit tabs' and Lyrics
+  sources' hints tell to drag a row, with no Alt+Up, and the zoom's row
+  names no Ctrl+=. A phone's import of playlists asks for no files
+  dropped on the window, which MyGo doesn't take there.
+- In the phone's layout, Settings › Appearance has no Icons only in the
+  sidebar, nor Edit tabs' hint the sidebar's Liked songs (#1106,
+  `hasSidebar`): the tabs along the foot take the sidebar's place. Lyrics
+  size there tells of the now playing sheet, not of the panel and the mini
+  player (#1118, `phoneWindow`). A tablet wide enough for the rail keeps
+  the computer's rows and texts, and so does a computer's window as
+  narrow, which widens to its sidebar again.
 
 The router shows its pages as the system's stack (`Router.SystemStack`):
 under UIKit's navigation bar on iOS, with its swipe back from the left

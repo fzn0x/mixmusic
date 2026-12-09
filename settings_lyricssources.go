@@ -46,8 +46,11 @@ func (s *shell) sourceText(key string) struct{ name, sent string } {
 	return struct{ name, sent string }{s.svc.Catalog.PluginLyricsSourceName(key), locales.LyricsSourcePluginSent()}
 }
 
-// lyricsSourcesAbout describes the list of the sources of lyrics.
-func lyricsSourcesAbout() string { return locales.LyricsSourcesAbout() }
+// lyricsSourcesAbout describes the list of the sources of lyrics, with
+// the keys that move a source where the window shows keys.
+func (s *shell) lyricsSourcesAbout() string {
+	return s.keysOr(locales.LyricsSourcesAbout, locales.LyricsSourcesAboutTouch)
+}
 
 // lyricsSourceDrag is a source of lyrics dragged, by its key.
 type lyricsSourceDrag struct{ key string }
@@ -64,7 +67,7 @@ func (s *shell) lyricsSourcesRow(c *ui.Context) {
 		text := s.sourceText(src.Key)
 		words = append(words, text.name, text.sent)
 	}
-	if !s.findable(locales.LyricsSourcesTitle(), lyricsSourcesAbout(), words...) {
+	if !s.findable(locales.LyricsSourcesTitle(), s.lyricsSourcesAbout(), words...) {
 		return
 	}
 	s.show(c, func() {
@@ -74,7 +77,7 @@ func (s *shell) lyricsSourcesRow(c *ui.Context) {
 			ui.Row(c).Gap(24).Margin(0, 0, 8).Children(func() {
 				ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
 					ui.Text(c, locales.LyricsSourcesTitle()).FontSize(k.bodySize())
-					ui.Text(c, lyricsSourcesAbout()).FontSize(k.smallSize()).TextColor(k.muted)
+					ui.Text(c, s.lyricsSourcesAbout()).FontSize(k.smallSize()).TextColor(k.muted)
 				})
 				ui.Row(c).Shrink(0).Children(func() {
 					if s.button(c, "lyrics-sources-reset", locales.LyricsSourcesReset(), false).Disabled(defaultSources(order, s.svc.Catalog.LyricsSourceOrder(settings.Lyrics{}))).Clicked() {

@@ -709,7 +709,7 @@ func (s *shell) tagListView(c *ui.Context, open *bool, tags []library.Tag) {
 		if len(tags) == 0 {
 			ui.Text(c, locales.LibraryTagsNone()).FontSize(k.bodySize()).TextColor(k.muted)
 		} else {
-			ui.Text(c, locales.LibraryTagsManageHint()).FontSize(k.smallSize()).TextColor(k.muted)
+			ui.Text(c, s.keysOr(locales.LibraryTagsManageHint, locales.LibraryTagsManageHintTouch)).FontSize(k.smallSize()).TextColor(k.muted)
 			ui.Column(c.Key("manage-tags-list")).Gap(2).Children(func() {
 				for _, t := range tags {
 					s.tagRow(c, t, keys)

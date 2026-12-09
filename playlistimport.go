@@ -234,7 +234,12 @@ func (s *shell) importPage(c *ui.Context) {
 func (s *shell) importStart(c *ui.Context) {
 	k := &s.lk
 	iv := &s.imports
-	ui.Text(c, locales.PlaylistImportIntro()).FontSize(k.bodySize()).MaxWidth(720)
+	// Phones and tablets take no files dropped on the window.
+	intro := locales.PlaylistImportIntro()
+	if onPhone {
+		intro = locales.PlaylistImportIntroPhone()
+	}
+	ui.Text(c, intro).FontSize(k.bodySize()).MaxWidth(720)
 	if s.button(c, "import-choose", locales.PlaylistImportChoose(), true).Clicked() {
 		s.chooseImportFiles()
 	}

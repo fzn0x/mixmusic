@@ -6338,6 +6338,10 @@
     }
   },
   "homeEditHint": "Drag a shelf onto another to move it there, or press Alt+Up or Alt+Down on it. A shelf you hide waits under them, to show again.",
+  "homeEditHintTouch": "Drag a shelf onto another to move it there. A shelf you hide waits under them, to show again.",
+  "@homeEditHintTouch": {
+    "description": "On a phone, or a tablet without a keyboard, under the buttons of Edit home, over the list of Home's shelves: homeEditHint without its keys, which a finger doesn't press."
+  },
   "homeEditLoadFailed": "Couldn't load your playlists",
   "homeEditLoadingPlaylists": "Loading your playlists…",
   "homeEditMostPlayed": "Most played this month",
@@ -6873,6 +6877,10 @@
   "@libraryEditTabsHint": {
     "description": "Under the buttons of Edit tabs, over the list of the Library's tabs."
   },
+  "libraryEditTabsHintTouch": "Drag a tab onto another to move it there. A tab you hide waits under them, and still opens from its links.",
+  "@libraryEditTabsHintTouch": {
+    "description": "On a phone or a tablet without a keyboard, or in a window too narrow for the sidebar, under the buttons of Edit tabs, over the list of the Library's tabs: libraryEditTabsHint without its keys and without the sidebar, which a phone's tabs along the foot replace."
+  },
   "libraryEditTabsReset": "reset tabs",
   "@libraryEditTabsReset": {
     "description": "Button of Edit tabs, and the title of the question it asks: it puts the Library's tabs back as they come."
@@ -7350,6 +7358,10 @@
   "libraryTagsManageHint": "Drag a tag onto another, or move it with Alt and the arrows, to change the order of the chips. Choose one to rename it, change its colour, tag many items at once or delete it.",
   "@libraryTagsManageHint": {
     "description": "Under the title of Manage tags (libraryTagsManage), over the list of the user's tags."
+  },
+  "libraryTagsManageHintTouch": "Drag a tag onto another to change the order of the chips. Choose one to rename it, change its colour, tag many items at once or delete it.",
+  "@libraryTagsManageHintTouch": {
+    "description": "On a phone, or a tablet without a keyboard, under the title of Manage tags (libraryTagsManage), over the list of the user's tags: libraryTagsManageHint without its keys."
   },
   "libraryTagsManageItem": "Manage tags…",
   "@libraryTagsManageItem": {
@@ -8566,6 +8578,10 @@
   "@lyricsLookSizeDesc": {
     "description": "Under lyricsLookSize, in Settings › Playback › Lyrics. Text size and Zoom are the names of two settings of Settings › Appearance; Appearance › Lyrics style is a group of settings."
   },
+  "lyricsLookSizeDescPhone": "How large the lyrics are in the now playing sheet, on top of Text size and Zoom. The full-screen lyrics have their own size, in Appearance › Lyrics style.",
+  "@lyricsLookSizeDescPhone": {
+    "description": "In a phone's layout, on a phone or a tablet, under lyricsLookSize, in Settings › Playback › Lyrics: lyricsLookSizeDesc as a phone shows the lyrics, in the now playing sheet its player bar opens, which has no panel and no mini player. Text size and Zoom are the names of two settings of Settings › Appearance; Appearance › Lyrics style is a group of settings."
+  },
   "lyricsLookSpacing": "Line spacing",
   "@lyricsLookSpacing": {
     "description": "The title of a row of Settings › Playback › Lyrics, and the label of its slider, from 1× to 4×: the room between the lines of the lyrics."
@@ -8982,6 +8998,10 @@
     "description": "Under YouTube video & comments in Settings › Playback › Lyrics sources: describes what the source provides and sends."
   },
   "lyricsSourcesAbout": "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics. Drag a source onto another to move it there, or press Alt+Up or Alt+Down on it.",
+  "lyricsSourcesAboutTouch": "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics. Drag a source onto another to move it there.",
+  "@lyricsSourcesAboutTouch": {
+    "description": "On a phone, or a tablet without a keyboard, under Lyrics sources (lyricsSourcesTitle), in Settings › Playback › Lyrics, over the list of the sources: lyricsSourcesAbout without its keys."
+  },
   "lyricsSourcesReset": "reset to default",
   "lyricsSourcesTitle": "Lyrics sources",
   "lyricsStageClose": "Close full-screen lyrics",
@@ -9064,6 +9084,10 @@
   "@lyricsTimingEarlierTip": {
     "description": "The tip of lyricsTimingEarlier, above synced lyrics. Shift is the key of the keyboard."
   },
+  "lyricsTimingEarlierTipTouch": "Show the lyrics earlier: 0.05 s a tap",
+  "@lyricsTimingEarlierTipTouch": {
+    "description": "On a phone, or a tablet without a keyboard, the tip of lyricsTimingEarlier, above synced lyrics, which screen readers read: lyricsTimingEarlierTip without Shift."
+  },
   "lyricsTimingEvery": "Lyrics timing of every song",
   "@lyricsTimingEvery": {
     "description": "For screen readers: the slider of lyricsTimingTitle, in Settings › Playback › Lyrics, which moves the lyrics of every song earlier, to its start, or later, to its end."
@@ -9097,6 +9121,10 @@
   "lyricsTimingLaterTip": "Show the lyrics later: 0.05 s a press, or 1 s with Shift",
   "@lyricsTimingLaterTip": {
     "description": "The tip of lyricsTimingLater, above synced lyrics. Shift is the key of the keyboard."
+  },
+  "lyricsTimingLaterTipTouch": "Show the lyrics later: 0.05 s a tap",
+  "@lyricsTimingLaterTipTouch": {
+    "description": "On a phone, or a tablet without a keyboard, the tip of lyricsTimingLater, above synced lyrics, which screen readers read: lyricsTimingLaterTip without Shift."
   },
   "lyricsTimingNone": "as timed",
   "@lyricsTimingNone": {
@@ -11209,6 +11237,10 @@
   "playlistImportIntro": "Bring in a playlist from a CSV or TSV file, an M3U list, JSON, text of links or of “Artist - Title” lines, or the archive of your data from Spotify or Google. Choose up to 100 files, or drop them on the window.",
   "@playlistImportIntro": {
     "description": "On the page that imports playlists, before the user chose anything."
+  },
+  "playlistImportIntroPhone": "Bring in a playlist from a CSV or TSV file, an M3U list, JSON, text of links or of “Artist - Title” lines, or the archive of your data from Spotify or Google. Choose up to 100 files.",
+  "@playlistImportIntroPhone": {
+    "description": "On a phone or a tablet, on the page that imports playlists, before the user chose anything: playlistImportIntro without dropping files on the window, which phones and tablets don't take."
   },
   "playlistImportLookAgain": "Look for them",
   "@playlistImportLookAgain": {
@@ -15046,6 +15078,10 @@
   "@speedSkipBackAbout": {
     "description": "Under Skip back (speedSkipBack), in Settings › Playback › Speed. Back is the command palette's command."
   },
+  "speedSkipBackAboutTouch": "In an episode, the button before play goes back this far.",
+  "@speedSkipBackAboutTouch": {
+    "description": "On a phone, or a tablet without a keyboard, under Skip back (speedSkipBack), in Settings › Playback › Speed: speedSkipBackAbout without its key and the command palette's command."
+  },
   "speedSkipForward": "Skip forward",
   "@speedSkipForward": {
     "description": "Title of a row of Settings › Playback › Speed, below Skip back: how many seconds an episode goes ahead, chosen from 5, 10, 15, 30 and 60 seconds."
@@ -15053,6 +15089,10 @@
   "speedSkipForwardAbout": "In an episode, the button after play, the → key and Forward go ahead this far.",
   "@speedSkipForwardAbout": {
     "description": "Under Skip forward (speedSkipForward), in Settings › Playback › Speed. Forward is the command palette's command."
+  },
+  "speedSkipForwardAboutTouch": "In an episode, the button after play goes ahead this far.",
+  "@speedSkipForwardAboutTouch": {
+    "description": "On a phone, or a tablet without a keyboard, under Skip forward (speedSkipForward), in Settings › Playback › Speed: speedSkipForwardAbout without its key and the command palette's command."
   },
   "speedSongs": "Songs",
   "speedTitle": "Speed",

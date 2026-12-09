@@ -125,8 +125,13 @@ func (s *shell) refreshButton(c *ui.Context) {
 	k := &s.lk
 	busy, off := s.refreshing(), s.nothingToRefresh()
 	s.refreshBusy, s.refreshOff = busy, off
-	// The tooltip names the keys, written again once they changed.
-	if keys := s.shortcutOf(command{id: "view.refresh", shortcut: refreshKeys}); keys != s.refreshTipOf || s.refreshTip == "" {
+	// The tooltip names the keys where the window shows keys (showsKeys),
+	// written again once they changed.
+	keys := ""
+	if s.showsKeys() {
+		keys = s.shortcutOf(command{id: "view.refresh", shortcut: refreshKeys})
+	}
+	if keys != s.refreshTipOf || s.refreshTip == "" {
 		s.refreshTip, s.refreshTipOf = locales.RefreshThisPage(), keys
 		if label := shortcutLabel(keys); label != "" {
 			s.refreshTip = locales.RefreshTipShortcut(label)

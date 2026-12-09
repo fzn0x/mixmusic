@@ -19,7 +19,13 @@ func init() { addSettings(lyricsRows, 33, (*shell).lyricsLookRows) }
 
 // lyricsLookRows set how the lyrics look.
 func (s *shell) lyricsLookRows(c *ui.Context) {
-	s.row(c, locales.LyricsLookSize(), locales.LyricsLookSizeDesc(), func() {
+	// A phone's window shows the lyrics in the now playing sheet, with no
+	// panel and no mini player (#1118).
+	about := locales.LyricsLookSizeDesc()
+	if s.phoneWindow() {
+		about = locales.LyricsLookSizeDescPhone()
+	}
+	s.row(c, locales.LyricsLookSize(), about, func() {
 		// The slider goes by whole percents, as the full-screen lyrics' does.
 		pct := math.Round(s.set.LyricsTextSize * 100)
 		if ui.StepSlider(c.Key("lyrics-text-size"), &pct, settings.MinLyricsTextSize*100, settings.MaxLyricsTextSize*100, settings.LyricsTextSizeStep*100).

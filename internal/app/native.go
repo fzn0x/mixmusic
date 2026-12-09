@@ -143,13 +143,19 @@ func (a *App) openNative(ctx context.Context, rawURL string, interrupted func() 
 		return a.openSourced(ctx, source, native, interrupted)
 	}
 	videoID, ok := strings.CutPrefix(u.Path, "/yt/")
+	// A track that started on the stream found signed out plays it to its
+	// end (#955), which is never of 5.1 audio.
+	videoID, signedOut := strings.CutSuffix(videoID, stream.SignedOutSuffix)
 	videoID, surround := strings.CutSuffix(videoID, stream.SurroundSuffix)
-	if !ok || !stream.ValidVideoID(videoID) {
+	if !ok || !stream.ValidVideoID(videoID) || signedOut && surround {
 		return nil, fmt.Errorf("not the audio of a video: %s", rawURL)
 	}
 	open := a.proxy.Open
-	if surround {
+	switch {
+	case surround:
 		open = a.proxy.OpenSurround
+	case signedOut:
+		open = a.proxy.OpenSignedOut
 	}
 	src, err := open(ctx, videoID, interrupted)
 	if err != nil {

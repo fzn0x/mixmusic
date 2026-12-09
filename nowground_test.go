@@ -144,6 +144,12 @@ func TestNowPlayingGroundEveryChoice(t *testing.T) {
 		t.Errorf("under less motion, the lights drift: %v, then %v", still, got)
 	}
 	tt.SetPreferences(ui.Preferences{})
+	// The lights drift across and back, so the 15 s below must not span
+	// a turn, where they would end as far across as they started: they
+	// start a quarter of the way across, not wherever the clock put them.
+	start := auroraStart
+	auroraStart = tt.Now().Add(-auroraPeriod / 4)
+	t.Cleanup(func() { auroraStart = start })
 	s.refresh()
 	tt.Frame()
 	before := edge()

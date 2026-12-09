@@ -215,6 +215,8 @@ Music files from your own folders, played like any other track.
 - **[Move to album](local-music.md#edit-tags).** Files a song under another album of your library, or under a new one. *A track's menu* · since 0.5.11
 - **[Copies of one song](local-music.md#copies-of-one-song).** Shows a song held as an MP3 and a FLAC once, and plays the best copy. *Library › On this computer, Search* · since 0.5.11
 - **[Play or link a copy](local-music.md#copies-of-one-song).** Plays a chosen copy, shows copies side by side, and links or unlinks copies by hand. *A track's menu* · since 0.5.11
+- **[Play your own file](local-music.md#play-your-own-file-of-a-song).** Plays a file of this computer in place of a YouTube Music or Spotify track's stream, wherever the track shows, and keeps the track's likes, plays and scrobbles with the service. *A track's menu* · since 0.5.14
+- **[Files in place of failing streams](local-music.md#when-a-stream-fails).** Plays the one file of this computer that is the same song when a stream fails or the network is gone and the track isn't downloaded. *Settings › Playback › Music on this computer* · since 0.5.14
 - **[Files that are gone](local-music.md#when-a-file-is-gone).** A song whose file moved or went shows greyed as File not found and is passed over, and plays again when the file returns. *Built in* · since 0.5.10
 
 ## Your music server

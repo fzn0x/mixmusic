@@ -176,6 +176,17 @@
   does when yt-dlp failed after YouTube's player API (`stream.bothFailed`),
   gives them in its place: `await` keeps the error of the answer the
   player takes in, for `tried` to read.
+- **A file in place of a failed stream** (`standin.go`, #680): when the
+  Services have `StandIn`, the app's answer to the one file of this
+  computer that is a YouTube Music or Spotify track's song (see
+  [copies.md](copies.md)), `standIn` plays it from where the stream was,
+  as the same entry: its source has `File` set and the track asked for.
+  It is tried where a track would fail or wait: when `Prepare` or
+  `PrepareStream` fails, also for want of the network, as the retry of a
+  stream does, when the tries ran out, and when the network goes while a
+  stream plays. The notice says it played, and a file that plays is never
+  stood in for with another. The file the user chose for a track plays
+  before all this, from `Prepare`.
 - **`internal/online`** tells the player whether the network answers: a
   check of YouTube's and Spotify's addresses over HTTPS, shared by its
   callers, which audio coming from YouTube answers too, and a wait for the

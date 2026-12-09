@@ -23,7 +23,8 @@ ask for them.
 - **A restore** (`Backup.Stage`) moves what is ticked into
   `restore/next/files`, then makes it fit this computer: the songs of
   music files move to the folder here that matches theirs
-  (`localfiles.MoveID`, `Library.Move`, `localfiles.MoveLinks`), the
+  (`localfiles.MoveID`, `Library.Move`, `localfiles.MoveLinks`, which moves
+  the files chosen to play for tracks of a service as well, #680), the
   library is merged with this one's for Add to my library
   (`library.MergeData`, `library.MergePlays`), and the settings keep this
   computer's folders, tools and devices, with no plugin on

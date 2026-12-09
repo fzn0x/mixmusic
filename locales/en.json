@@ -6313,6 +6313,14 @@
   "@exportLayoutTitle": {
     "description": "Title of the row of Settings › Playback › Downloads that chooses how Export… lays its copies out in the folder chosen, and the label of its menu."
   },
+  "exportLrcAbout": "Writes beside each copy of a downloaded song a .lrc file of its lyrics, named as the copy is, for apps and devices that read only such files. Where the lyrics time their words, the file holds those times too. The lyrics go in the copy's tags either way, unless their source asks to be credited, as Unison does: those stay out of both.",
+  "@exportLrcAbout": {
+    "description": "The explanation under the switch of Settings › Playback › Downloads that writes a .lrc file beside each exported copy, below its title exportLrcTitle."
+  },
+  "exportLrcTitle": "Also write .lrc files",
+  "@exportLrcTitle": {
+    "description": "Title of the switch of Settings › Playback › Downloads, below Export layout, that writes a .lrc file of the lyrics beside each copy Export… makes of a downloaded song, and its label."
+  },
   "exportMenu": "Export…",
   "exportNotOnComputer": "this track isn't downloaded, nor on this computer",
   "@exportNotOnComputer": {

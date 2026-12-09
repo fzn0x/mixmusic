@@ -19706,6 +19706,42 @@ func (msgs Messages) ExportLayoutTitle() string {
 	return Catalog.Format(msgs.locale, "exportLayoutTitle", nil)
 }
 
+// ExportLrcAbout says "Writes beside each copy of a downloaded song a .lrc file of its lyrics, named as the copy is, for apps and devices th…"
+// in the language the app shows.
+//
+// The explanation under the switch of Settings › Playback › Downloads
+// that writes a .lrc file beside each exported copy, below its title
+// exportLrcTitle.
+func ExportLrcAbout() string { return In(i18n.Locale()).ExportLrcAbout() }
+
+// ExportLrcAbout says "Writes beside each copy of a downloaded song a .lrc file of its lyrics, named as the copy is, for apps and devices th…"
+// in the language of msgs.
+//
+// The explanation under the switch of Settings › Playback › Downloads
+// that writes a .lrc file beside each exported copy, below its title
+// exportLrcTitle.
+func (msgs Messages) ExportLrcAbout() string {
+	return Catalog.Format(msgs.locale, "exportLrcAbout", nil)
+}
+
+// ExportLrcTitle says "Also write .lrc files"
+// in the language the app shows.
+//
+// Title of the switch of Settings › Playback › Downloads, below Export
+// layout, that writes a .lrc file of the lyrics beside each copy Export…
+// makes of a downloaded song, and its label.
+func ExportLrcTitle() string { return In(i18n.Locale()).ExportLrcTitle() }
+
+// ExportLrcTitle says "Also write .lrc files"
+// in the language of msgs.
+//
+// Title of the switch of Settings › Playback › Downloads, below Export
+// layout, that writes a .lrc file of the lyrics beside each copy Export…
+// makes of a downloaded song, and its label.
+func (msgs Messages) ExportLrcTitle() string {
+	return Catalog.Format(msgs.locale, "exportLrcTitle", nil)
+}
+
 // ExportMenu says "Export…"
 // in the language the app shows.
 func ExportMenu() string { return In(i18n.Locale()).ExportMenu() }

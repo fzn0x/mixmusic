@@ -1,0 +1,244 @@
+package app
+
+// The music video of a song (#686). A song of YouTube Music, a track whose
+// recording is audio, may have an official music video, whose picture the
+// now playing page shows, muted, over the song's own sound: the sound never
+// changes, and the picture follows the song's clock, moved by where the
+// song starts in the video and at the speed the video plays it, which the
+// timing of lyrics measures (lyricsvideo.go).
+//
+// The video is found by YouTube Music's own pairing or a search
+// (youtube.Client.VideoOf), both of its app API, which Google doesn't
+// document: where that fails, changes or holds no video, the song keeps
+// its cover with no error. Nothing is looked up, and nothing measured,
+// while the setting is off. What was found, and that a song has no video,
+// is kept in song-videos.json in the cache folder, so that a song isn't
+// looked up at every play.
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"log"
+	"maps"
+	"path/filepath"
+	"slices"
+	"sync"
+	"time"
+
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/store"
+	"github.com/fzn0x/mixmusic/internal/stream"
+	"github.com/fzn0x/mixmusic/internal/youtube"
+)
+
+// ErrNoSongVideo is returned for a song whose picture doesn't show: the
+// setting is off, the song has no official music video, or it isn't timed
+// to the song yet. The cover stays.
+var ErrNoSongVideo = errors.New("the song has no music video picture to show")
+
+// SongVideo is the picture of a song's music video.
+type SongVideo struct {
+	// Video is the official music video, whose picture Player.Video finds.
+	Video media.Track
+	// Shift and Speed place the song in the video, as align.Result has
+	// them: the song's time t is the video's Shift + t × Speed.
+	Shift time.Duration
+	Speed float64
+	// Hidden is set while the user chose the cover for this song.
+	Hidden bool
+}
+
+// At returns the time of the video that plays as the song is at t.
+func (v SongVideo) At(t time.Duration) time.Duration {
+	return v.Shift + time.Duration(float64(t)*v.Speed)
+}
+
+// These are the times of the pairs kept, which tests shorten some.
+var (
+	// pairedFor is how long a video found is kept, and unpairedFor that a
+	// song has none.
+	pairedFor   = 180 * 24 * time.Hour
+	unpairedFor = 7 * 24 * time.Hour
+	// pairHold is how long a song whose lookup failed is left alone.
+	pairHold = 10 * time.Minute
+)
+
+// pairsKept is how many songs the file keeps at most, the latest.
+const pairsKept = 1000
+
+// keptPair is a song's music video, as the file keeps it.
+type keptPair struct {
+	// At is when it was looked up, in Unix seconds.
+	At int64 `json:"at"`
+	// Video is the music video, nil for a song that has none.
+	Video *media.Track `json:"video,omitempty"`
+	// Hidden is the user's choice of the cover for this song.
+	Hidden bool `json:"hidden,omitempty"`
+}
+
+func (k keptPair) fresh(now time.Time) bool {
+	keep := unpairedFor
+	if k.Video != nil {
+		keep = pairedFor
+	}
+	return now.Sub(time.Unix(k.At, 0)) < keep
+}
+
+// songVideos holds the pairs found.
+type songVideos struct {
+	// find looks a song's video up: YouTube Music's.
+	find func(ctx context.Context, song media.Track) (media.Track, error)
+
+	mu     sync.Mutex
+	loaded bool
+	file   *store.File[map[string]keptPair]
+	kept   map[string]keptPair
+	held   map[string]time.Time
+}
+
+// songHasVideo reports whether t is a song whose music video may show: of
+// YouTube Music, a recording of audio, not live.
+func songHasVideo(t media.Track) bool {
+	source, id, err := media.ParseID(t.ID)
+	return err == nil && source == media.SourceYouTube && stream.ValidVideoID(id) &&
+		!t.MusicVideo() && !t.IsEpisode()
+}
+
+// SongVideo returns the music video of song, timed to it, for its picture
+// to show: ErrNoSongVideo while the setting is off, the song has none, or
+// the measurement of where the song starts in it isn't done, which the
+// windows are told of (OnLyricsTimed, with the song's ID) as it ends.
+func (p *Player) SongVideo(ctx context.Context, song media.Track) (SongVideo, error) {
+	a := p.a
+	switch {
+	case !a.settings.Get().SongVideos, !songHasVideo(song):
+		return SongVideo{}, ErrNoSongVideo
+	case a.online != nil && a.online.Offline():
+		return SongVideo{}, player.ErrOffline
+	}
+	pair, err := a.pairOf(ctx, song)
+	if err != nil {
+		return SongVideo{}, err
+	}
+	if pair.Video == nil {
+		return SongVideo{}, ErrNoSongVideo
+	}
+	k, state := a.timingFor(song.ID, *pair.Video, song)
+	if state != timingFound {
+		return SongVideo{}, ErrNoSongVideo
+	}
+	return SongVideo{Video: *pair.Video, Shift: k.shift(), Speed: k.speed(), Hidden: pair.Hidden}, nil
+}
+
+// SetSongVideoHidden keeps the user's choice of the cover, or of the
+// picture, for a song.
+func (p *Player) SetSongVideoHidden(songID string, hidden bool) {
+	a := p.a
+	sv := &a.songVideos
+	sv.mu.Lock()
+	a.loadPairs()
+	k, ok := sv.kept[songID]
+	if !ok {
+		sv.mu.Unlock()
+		return
+	}
+	k.Hidden = hidden
+	sv.kept[songID] = k
+	save := sv.latest(time.Now())
+	file := sv.file
+	sv.mu.Unlock()
+	a.savePairs(file, save)
+}
+
+// pairOf returns the pair kept for song, or looks its video up and keeps
+// what it found. A lookup that fails keeps nothing, and the song is left
+// alone for pairHold.
+func (a *App) pairOf(ctx context.Context, song media.Track) (keptPair, error) {
+	sv := &a.songVideos
+	sv.mu.Lock()
+	a.loadPairs()
+	now := time.Now()
+	if k, ok := sv.kept[song.ID]; ok && k.fresh(now) {
+		sv.mu.Unlock()
+		return k, nil
+	}
+	if until, ok := sv.held[song.ID]; ok && now.Before(until) {
+		sv.mu.Unlock()
+		return keptPair{}, ErrNoSongVideo
+	}
+	find := sv.find
+	if find == nil {
+		find = a.youtube.VideoOf
+	}
+	prev := sv.kept[song.ID]
+	sv.mu.Unlock()
+
+	video, err := find(ctx, song)
+	sv.mu.Lock()
+	now = time.Now()
+	k := keptPair{At: now.Unix(), Hidden: prev.Hidden}
+	switch {
+	case err == nil:
+		k.Video = &video
+	case errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded):
+		sv.mu.Unlock()
+		return keptPair{}, err
+	case errors.Is(err, youtube.ErrNotFound):
+	default:
+		maps.DeleteFunc(sv.held, func(_ string, until time.Time) bool { return now.After(until) })
+		sv.held[song.ID] = now.Add(pairHold)
+		sv.mu.Unlock()
+		log.Printf("mixmusic: looking up the music video of %s: %v", song.ID, err)
+		return keptPair{}, ErrNoSongVideo
+	}
+	sv.kept[song.ID] = k
+	save := sv.latest(now)
+	file := sv.file
+	sv.mu.Unlock()
+	a.savePairs(file, save)
+	return k, nil
+}
+
+// loadPairs reads the pairs kept, once. Its caller holds sv.mu.
+func (a *App) loadPairs() {
+	sv := &a.songVideos
+	if sv.loaded {
+		return
+	}
+	sv.loaded = true
+	sv.kept, sv.held = map[string]keptPair{}, map[string]time.Time{}
+	if a.opts.CacheDir == "" {
+		return // a test's app keeps them in memory
+	}
+	f, err := store.Open(filepath.Join(a.opts.CacheDir, "song-videos.json"), map[string]keptPair{})
+	if err != nil {
+		log.Printf("mixmusic: reading the music videos of songs: %v", err)
+		return
+	}
+	sv.file = f
+	maps.Copy(sv.kept, f.Get())
+}
+
+// savePairs writes what latest returned, when there is a file.
+func (a *App) savePairs(f *store.File[map[string]keptPair], pairs map[string]keptPair) {
+	if f == nil {
+		return
+	}
+	if err := f.Set(pairs); err != nil {
+		log.Printf("mixmusic: keeping the music videos of songs: %v", err)
+	}
+}
+
+// latest returns the pairs to keep: the fresh ones, pairsKept of them at
+// most, the latest. Its caller holds sv.mu.
+func (sv *songVideos) latest(now time.Time) map[string]keptPair {
+	maps.DeleteFunc(sv.kept, func(_ string, k keptPair) bool { return !k.fresh(now) })
+	keys := slices.Collect(maps.Keys(sv.kept))
+	slices.SortFunc(keys, func(a, b string) int { return cmp.Compare(sv.kept[b].At, sv.kept[a].At) })
+	for _, k := range keys[min(len(keys), pairsKept):] {
+		delete(sv.kept, k)
+	}
+	return maps.Clone(sv.kept)
+}

@@ -254,6 +254,9 @@ type App struct {
 	lyricsTranslators lyricsTranslators
 	// lyricsTiming times music videos' lyrics to them (lyricsvideo.go).
 	lyricsTiming lyricsTiming
+	// songVideos finds the official music videos of songs, whose pictures
+	// the now playing page shows over them (songvideo.go).
+	songVideos songVideos
 	// mixpoints keeps the ends of songs measured, for crossfades and
 	// Automix (automix.go).
 	mixpoints mixpoints

@@ -219,6 +219,14 @@ func (c *Catalog) videoLyrics(ctx context.Context, video, song media.Track, l ly
 // another runs waits for it while the other's video plays, and the other
 // gives way else; one that waited gives way to it.
 func (a *App) videoTiming(video, song media.Track) (keptTiming, timingState) {
+	return a.timingFor(video.ID, video, song)
+}
+
+// timingFor is videoTiming for the track trackID, whose lyrics or picture
+// are told of as the measurement ends and which the measurement gives way
+// for once it no longer plays: the video's, for its lyrics, or the song's,
+// for its picture (#686).
+func (a *App) timingFor(trackID string, video, song media.Track) (keptTiming, timingState) {
 	_, videoID, err := media.ParseID(video.ID)
 	_, songID, err2 := media.ParseID(song.ID)
 	if err != nil || err2 != nil || !stream.ValidVideoID(videoID) || !stream.ValidVideoID(songID) {
@@ -227,7 +235,7 @@ func (a *App) videoTiming(video, song media.Track) (keptTiming, timingState) {
 	playing := a.playingID()
 	t := &a.lyricsTiming
 	t.mu.Lock()
-	k, state, dropped := a.timingLocked(videoID+" "+songID, video.ID, videoID, songID, playing)
+	k, state, dropped := a.timingLocked(videoID+" "+songID, trackID, videoID, songID, playing)
 	told := t.told
 	t.mu.Unlock()
 	if dropped != nil {

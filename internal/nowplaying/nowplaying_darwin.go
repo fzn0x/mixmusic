@@ -12,7 +12,6 @@ import (
 	"fmt"
 	"math"
 	"runtime"
-	"strings"
 	"sync"
 	"time"
 	"unsafe"
@@ -298,7 +297,7 @@ func (m *macControls) close() {
 func (m *macControls) show(next *Info) {
 	m.mu.Lock()
 	if next != nil && m.shown != nil {
-		if c := diff(m.shown, next); !c.track && !c.playing && !c.seeked && !c.rate && !c.skip {
+		if c := diff(m.shown, next); !c.track && !c.playing && !c.seeked && !c.rate && !c.skip && !c.line {
 			// Now Playing has no volume, and moves the position on itself,
 			// at the rate it was told.
 			m.mu.Unlock()
@@ -368,8 +367,11 @@ func (m *macControls) update() {
 			msgSetIDID(dict, sel("setObject:forKey:"), value, key)
 		}
 	}
-	set(keyTitle, nsString(info.Title))
-	set(keyArtist, nsString(strings.Join(info.Artists, ", ")))
+	// The line sung, when there is one, in the place of the title or the
+	// artist; the cover is the image held, which a new line leaves be
+	// (#557).
+	set(keyTitle, nsString(info.shownTitle()))
+	set(keyArtist, nsString(info.shownArtist()))
 	if info.Album != "" {
 		set(keyAlbum, nsString(info.Album))
 	}

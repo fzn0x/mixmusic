@@ -191,6 +191,33 @@ func TestNowPlaying(t *testing.T) {
 		t.Errorf("paused, Now Playing shows %+v", s)
 	}
 
+	// A line sung takes the artist's place, and the cover stays; the artists
+	// come back with it gone (#557).
+	lined := paused
+	lined.Line = "Paper kites"
+	c.Show(&lined)
+	eventually(t, "Now Playing showing the line", func() bool {
+		s = nowPlaying()
+		return s.artist == "Paper kites"
+	})
+	if s.title != "Song" || s.album != "Album" || !s.artwork || s.elapsed != 30 {
+		t.Errorf("with a line, Now Playing shows %+v", s)
+	}
+	lined.LineIn = LineInTitle
+	c.Show(&lined)
+	eventually(t, "Now Playing showing the line as the title", func() bool {
+		s = nowPlaying()
+		return s.title == "Paper kites"
+	})
+	if s.artist != "Ann, Bo" {
+		t.Errorf("with the line as the title, Now Playing shows %+v", s)
+	}
+	c.Show(&paused)
+	eventually(t, "Now Playing showing the artists again", func() bool {
+		s = nowPlaying()
+		return s.title == "Song" && s.artist == "Ann, Bo"
+	})
+
 	other := paused
 	other.ID, other.Title, other.Artwork, other.Cover = "yt:2", "Other", "", nil
 	c.Show(&other)

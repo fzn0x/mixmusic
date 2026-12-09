@@ -51,7 +51,49 @@ type Info struct {
 	// ahead, as macOS's Now Playing offers them while an episode plays
 	// (#647): none while they are 0.
 	SkipBack, SkipForward time.Duration
+	// Line is the line of the lyrics sung now (#557), which the controls
+	// show in place of the artist or the title, as LineIn says: "" for
+	// the plain ones, as before the first line, in a gap, and for lyrics
+	// that are not synced or that the controls may not show.
+	Line   string
+	LineIn LineIn
+	// Lyrics are the whole lyrics as plain text, which MPRIS hands the
+	// desktop as xesam:asText: "" for none. Only Linux's controls have a
+	// field for it.
+	Lyrics string
 }
+
+// LineIn is the field of the media controls the line sung shows in the
+// place of: a small screen, as a car's or a headset's, may show only one.
+type LineIn int
+
+const (
+	// LineInArtist is the artist, as at first.
+	LineInArtist LineIn = iota
+	// LineInTitle is the title.
+	LineInTitle
+)
+
+// shownTitle returns the title the controls show: the line sung, when it
+// takes the title's place.
+func (i *Info) shownTitle() string {
+	if i.Line != "" && i.LineIn == LineInTitle {
+		return i.Line
+	}
+	return i.Title
+}
+
+// shownArtists returns the artists the controls show: the line sung, when
+// it takes their place.
+func (i *Info) shownArtists() []string {
+	if i.Line != "" && i.LineIn == LineInArtist {
+		return []string{i.Line}
+	}
+	return i.Artists
+}
+
+// shownArtist returns shownArtists as one text, the artists joined.
+func (i *Info) shownArtist() string { return strings.Join(i.shownArtists(), ", ") }
 
 // CoverFiles is set where the system's controls take a cover's file, not
 // its bytes: on Linux, MPRIS hands the desktop its address.
@@ -110,9 +152,19 @@ type change struct {
 	rate bool
 	// skip is set when the controls skip by other times.
 	skip bool
+	// line is set when the line sung, the field it takes the place of, or
+	// the lyrics differ: only text changes, and the cover stays.
+	line bool
 }
 
-func (c change) any() bool { return c.track || c.playing || c.seeked || c.volume || c.rate || c.skip }
+func (c change) any() bool {
+	return c.track || c.playing || c.seeked || c.volume || c.rate || c.skip || c.line
+}
+
+// onlyLine reports whether nothing but the line sung changed.
+func (c change) onlyLine() bool {
+	return c.line && !c.track && !c.playing && !c.seeked && !c.volume && !c.rate && !c.skip
+}
 
 // diff returns what changed from prev, what the system's controls go on
 // from, to next.
@@ -132,6 +184,7 @@ func diff(prev, next *Info) change {
 	c.volume = prev.Volume != next.Volume
 	c.rate = prev.rate() != next.rate()
 	c.skip = prev.SkipBack != next.SkipBack || prev.SkipForward != next.SkipForward
+	c.line = prev.Line != next.Line || prev.LineIn != next.LineIn || prev.Lyrics != next.Lyrics
 	return c
 }
 
@@ -207,6 +260,31 @@ type Controls struct {
 	requests chan Request
 	stop     chan struct{}
 	done     chan struct{}
+	// lineGap is how soon after a line sung showed another may: the
+	// system's own rate, as LineGap says.
+	lineGap time.Duration
+}
+
+// LineGap returns how soon after one line sung showed in the media
+// controls of the system goos another may, the lines in between being
+// dropped for the latest. The systems take no more:
+//
+//   - Windows' flyout and macOS's Now Playing document no rate, and each
+//     update of the flyout or of Now Playing is passed on to car and
+//     headset screens over Bluetooth, which take a few a second at most: 1
+//     second.
+//   - MPRIS is a D-Bus signal a desktop's widget redraws from; BlueZ's
+//     mpris-proxy passes it on over Bluetooth in the same way: 500
+//     milliseconds.
+//   - Android's NotificationManager takes 5 updates a second of an app
+//     and drops the rest, and the notification of the session is one of
+//     them, with the position, the status and the rate; iOS's Now Playing
+//     has no rate, and Bluetooth is as above: 1 second.
+func LineGap(goos string) time.Duration {
+	if goos == "linux" {
+		return 500 * time.Millisecond
+	}
+	return time.Second
 }
 
 // platform is a system's media controls.
@@ -259,6 +337,7 @@ func newControls() *Controls {
 		requests: make(chan Request, requests),
 		stop:     make(chan struct{}),
 		done:     make(chan struct{}),
+		lineGap:  LineGap(runtime.GOOS),
 	}
 }
 
@@ -294,6 +373,7 @@ func (c *Controls) Show(info *Info) {
 		// GVariant refuses it.
 		cp := *info
 		cp.Title, cp.Album, cp.Artwork = valid(info.Title), valid(info.Album), valid(info.Artwork)
+		cp.Line, cp.Lyrics = valid(info.Line), valid(info.Lyrics)
 		cp.Artists = make([]string, len(info.Artists))
 		for i, a := range info.Artists {
 			cp.Artists[i] = valid(a)
@@ -318,6 +398,16 @@ func (c *Controls) Close() {
 func (c *Controls) loop() {
 	defer close(c.done)
 	shown := false
+	// last is what was shown last, and lineAt when its line showed, for
+	// the rate of the lines.
+	var last *Info
+	var lineAt time.Time
+	var later *time.Timer
+	defer func() {
+		if later != nil {
+			later.Stop()
+		}
+	}()
 	for {
 		select {
 		case <-c.stop:
@@ -331,10 +421,34 @@ func (c *Controls) loop() {
 		c.mu.Lock()
 		want := c.want
 		c.mu.Unlock()
-		if want == nil && !shown {
+		if want == nil && !shown || want != nil && want == last {
+			// Nothing new: the wake of a line that showed meanwhile.
 			continue
 		}
+		if want != nil && last != nil && diff(last, want).onlyLine() {
+			// A line sung too soon after the one before waits for its time,
+			// and the latest line that comes meanwhile takes its place.
+			if wait := c.lineGap - time.Since(lineAt); wait > 0 {
+				if later == nil {
+					later = time.AfterFunc(wait, func() {
+						select {
+						case c.kick <- struct{}{}:
+						default:
+						}
+					})
+				} else {
+					later.Reset(wait)
+				}
+				continue
+			}
+		}
+		if later != nil {
+			later.Stop()
+		}
+		if want != nil && (last == nil && want.Line != "" || last != nil && last.Line != want.Line) {
+			lineAt = time.Now()
+		}
 		c.sys.show(want)
-		shown = want != nil
+		shown, last = want != nil, want
 	}
 }

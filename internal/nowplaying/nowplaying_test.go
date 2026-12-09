@@ -245,3 +245,118 @@ func TestMPRISNames(t *testing.T) {
 		}
 	}
 }
+
+// TestLineShown puts the line sung in the place of the artist or of the
+// title, and leaves both as they are while there is none.
+func TestLineShown(t *testing.T) {
+	info := Info{Title: "Song", Artists: []string{"Ann", "Bo"}}
+	if info.shownTitle() != "Song" || info.shownArtist() != "Ann, Bo" {
+		t.Errorf("no line: %q by %q", info.shownTitle(), info.shownArtist())
+	}
+	info.Line = "Paper kites"
+	if info.shownTitle() != "Song" || info.shownArtist() != "Paper kites" {
+		t.Errorf("in place of the artist: %q by %q", info.shownTitle(), info.shownArtist())
+	}
+	info.LineIn = LineInTitle
+	if info.shownTitle() != "Paper kites" || info.shownArtist() != "Ann, Bo" {
+		t.Errorf("in place of the title: %q by %q", info.shownTitle(), info.shownArtist())
+	}
+}
+
+// TestDiffLine tells a new line from a new track: only text changed, so
+// the cover stays.
+func TestDiffLine(t *testing.T) {
+	at := time.Unix(1000, 0)
+	a := &Info{ID: "1", Title: "Song", Artists: []string{"Ann"}, Playing: true, At: at}
+	b := *a
+	b.Line = "Paper kites"
+	if c := diff(a, &b); !c.line || !c.onlyLine() || c.track {
+		t.Errorf("a line: %+v", c)
+	}
+	c2 := b
+	c2.LineIn = LineInTitle
+	if c := diff(&b, &c2); !c.onlyLine() {
+		t.Errorf("another field: %+v", c)
+	}
+	c3 := b
+	c3.Lyrics = "Paper kites\nover town"
+	if c := diff(&b, &c3); !c.onlyLine() {
+		t.Errorf("the lyrics: %+v", c)
+	}
+	if c := diff(&b, &b); c.any() {
+		t.Errorf("nothing changed: %+v", c)
+	}
+	d := b
+	d.ID = "2"
+	if c := diff(&b, &d); c.onlyLine() || !c.track {
+		t.Errorf("another track: %+v", c)
+	}
+}
+
+// TestLineRate shows a line at once, and the lines that follow it no
+// sooner than the gap, only the latest of them, while other changes show
+// at once.
+func TestLineRate(t *testing.T) {
+	f := &fakePlatform{}
+	c := newControls()
+	c.lineGap = 150 * time.Millisecond
+	c.start(f, func(Request) {})
+	defer c.Close()
+	base := Info{ID: "1", Title: "Song", Artists: []string{"Ann"}, Playing: true, At: time.Now()}
+	show := func(line string) {
+		i := base
+		i.Line = line
+		c.Show(&i)
+	}
+	lineOf := func(i int) string { return f.calls()[i].Line }
+
+	c.Show(&base)
+	eventually(t, "the track", func() bool { return len(f.calls()) == 1 })
+	start := time.Now()
+	show("one")
+	eventually(t, "the first line, at once", func() bool { return len(f.calls()) == 2 })
+	if time.Since(start) > 100*time.Millisecond {
+		t.Errorf("the first line took %v", time.Since(start))
+	}
+	show("two")
+	show("three")
+	time.Sleep(50 * time.Millisecond)
+	if n := len(f.calls()); n != 2 {
+		t.Fatalf("lines inside the gap showed: %d calls", n)
+	}
+	eventually(t, "the latest line after the gap", func() bool { return len(f.calls()) == 3 })
+	if lineOf(2) != "three" || time.Since(start) < 150*time.Millisecond {
+		t.Errorf("showed %q after %v", lineOf(2), time.Since(start))
+	}
+	// A pause shows at once, and with the line that waits.
+	show("four")
+	paused := base
+	paused.Playing, paused.Line = false, "four"
+	c.Show(&paused)
+	eventually(t, "the pause", func() bool { return len(f.calls()) >= 4 })
+	time.Sleep(200 * time.Millisecond) // the line that waited doesn't show again
+	if n := len(f.calls()); n != 4 {
+		t.Fatalf("%d calls after the pause", n)
+	}
+	if got := f.calls()[3]; got.Playing || got.Line != "four" {
+		t.Errorf("the pause showed %+v", got)
+	}
+	// Taking the line back is a line too, and waits as one.
+	back := paused
+	back.Line = ""
+	c.Show(&back)
+	eventually(t, "the plain text again", func() bool { return len(f.calls()) == 5 })
+	if lineOf(4) != "" {
+		t.Errorf("the line stayed: %q", lineOf(4))
+	}
+}
+
+func TestLineGapOfSystems(t *testing.T) {
+	for goos, want := range map[string]time.Duration{
+		"windows": time.Second, "darwin": time.Second, "linux": 500 * time.Millisecond, "android": time.Second, "ios": time.Second,
+	} {
+		if got := LineGap(goos); got != want {
+			t.Errorf("%s: %v, want %v", goos, got, want)
+		}
+	}
+}

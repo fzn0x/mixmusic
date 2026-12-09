@@ -213,6 +213,16 @@
   also finds the song of a music video, by its title and artists, which
   the video's radio starts from: YouTube Music makes the radio of a video
   out of videos.
+- **`internal/dislikes`** asks Return YouTube Dislike for the estimate of
+  the dislikes of a YouTube video (#664), for Track info, while Show
+  dislike estimates is on: a GET of `returnyoutubedislikeapi.com/votes`
+  with the video's ID, which is all it sends, with no key, no account and
+  no cookie. Its usage rights allow it with attribution, which the row of
+  Track info gives, and cap each client at 100 requests a minute and
+  10,000 a day: the client makes 50 and 5,000 at most, keeps each answer
+  a day (a video with no count 6 hours) in memory, and after an HTTP 429
+  asks nothing for its Retry-After, else for a minute, doubling to an
+  hour. A lookup reads 64 kB at most and gives up after 8 seconds.
 - **`internal/sponsorblock`** asks SponsorBlock which parts of a video it
   marks, as sponsor reads, intros and the parts of music videos without
   music, and its highlight (#548): by the first 4 hex characters of the

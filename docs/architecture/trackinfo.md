@@ -1,8 +1,9 @@
 # Track info
 
 Track info, in every track's menu, shows in a dialog what a track is and
-how it plays (#342). Nothing in it asks a service: it tells what
-MixMusic's files, the resolver and the engine hold.
+how it plays (#342). Nothing in it asks a service but the estimate of
+dislikes, below: it tells what MixMusic's files, the resolver and the
+engine hold.
 
 - **What a file holds.** `audio.Inspect` reads the headers of a file as
   a deck opens it (`openTrack`), and `describe` tells, of the track it
@@ -46,6 +47,19 @@ MixMusic's files, the resolver and the engine hold.
   tests give the dialog its answers through `trackInfoOf`. Show in
   Explorer, Finder or its folder shows the file of a track on this
   computer, or its download, through `showInFolder`.
+- **The estimate of dislikes** (`trackinfo_dislikes.go`, #664). While
+  `ShowDislikes` is on (Settings › Playback › Track info, off at first),
+  the dialog fetches, under its own key and after the rest showed,
+  `Player.Dislikes` (`internal/app/dislikes.go`), which finds the video
+  as `Player.TrackInfo` does (`recordingOf`) and asks
+  `internal/dislikes` for its estimate. It has no video, so asks nothing,
+  for a file on this computer, a track of the user's server and a Spotify
+  track the matcher found no recording of. The row, "About 1.2K, an
+  estimate from Return YouTube Dislike" with the name linking to
+  returnyoutubedislike.com, shows only once the estimate came: while it
+  loads, when the service has none and on any failure there is no row,
+  and nothing else of Track info waits for it or changes. Tests give the
+  dialog its answers through `dislikesOf`.
 - **Copies.** `trackCopies` (`copies.go`) shows, for a song on this
   computer with two copies or more, a section "its copies": a row for each
   copy, labelled "Plays" for the best copy, the one that plays, else

@@ -188,6 +188,31 @@ func TestAudioAsAccountNotOffered(t *testing.T) {
 	}
 }
 
+// TestAudioAsAccountOfNotTheFirstAccount makes no offer while MixMusic uses
+// another Google account of the session than its first, which yt-dlp can't
+// be told to ask as, though it has Premium, and says so in the switch's
+// row, which says nothing of it for the first account (#643).
+func TestAudioAsAccountOfNotTheFirstAccount(t *testing.T) {
+	s := premiumShell(t, true)
+	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{
+		YouTube: app.YouTubeAccount{SignedIn: true, Premium: true, AuthUser: 1}}}
+	tt := tester(t, s)
+	tt.Frame()
+	if tt.HasText(audioAsAccountOfferText()) {
+		t.Error("offered for another Google account than the first")
+	}
+	show(s, tt, settingsPath("", "as your account"))
+	if !tt.HasText(audioAsAccountDescription() + " " + locales.AudioAsAccountNotFirst()) {
+		t.Errorf("the row doesn't say the first account is asked: %q", tt.Texts())
+	}
+
+	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{YouTube: app.YouTubeAccount{SignedIn: true}}}
+	tt.Frame()
+	if !tt.HasText(audioAsAccountDescription()) || tt.HasText(locales.AudioAsAccountNotFirst()) {
+		t.Errorf("the first account's row: %q", tt.Texts())
+	}
+}
+
 // failingFirst is the test player, whose tracks' streams aren't found the
 // first time they're asked for, for err, and are found after.
 type failingFirst struct {

@@ -85,7 +85,7 @@ var errStill = errors.New("it doesn't move")
 // movingOn tells whether covers move: with the setting on, and while the
 // desktop doesn't ask for less motion.
 func (s *shell) movingOn(c *ui.Context) bool {
-	return s.set.MovingCovers && !c.Preferences().ReduceMotion
+	return s.set.MovingCovers && !s.still(c)
 }
 
 // gifOf returns the GIF of the cover at url once it decoded, or nil while

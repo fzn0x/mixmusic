@@ -65,7 +65,7 @@ func (s *shell) clipSleeve(c *ui.Context, t media.Track, size float32) bool {
 	}
 	k := &s.lk
 	v := &s.video
-	asked := !c.Preferences().ReduceMotion || m.played[t.ID]
+	asked := !s.still(c) || m.played[t.ID]
 	playing := s.st.Playing && !s.st.Buffering
 	shown := v.status.Src == src.Src && v.status.Shown
 	ui.Box(c.Key("sleeve-clip")).Size(size, size).Shrink(0).Radius(k.radiusSm).Clip().Children(func() {

@@ -424,7 +424,7 @@ func (s *shell) liveTile(c *ui.Context, collapsed bool) {
 	// While a track plays with another up next, the artwork turns over to
 	// it now and then.
 	next, flips := s.st.UpNext()
-	flips = flips && s.st.Playing && next.Track.ID != t.ID && !collapsed && !c.Preferences().ReduceMotion
+	flips = flips && s.st.Playing && next.Track.ID != t.ID && !collapsed && !s.still(c)
 	switch {
 	case !flips:
 		s.liveSince = time.Time{}

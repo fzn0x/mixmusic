@@ -229,3 +229,69 @@ func TestBatterySungWords(t *testing.T) {
 		}
 	}
 }
+
+// TestBatteryVideo waits for the play button before a music video's
+// picture while the computer runs on battery, as under Reduced motion, and
+// shows the picture again when it is plugged in; the visualizer stays.
+func TestBatteryVideo(t *testing.T) {
+	track := musicVideo()
+	s, tt, _, _ := videoShell(t, track)
+	plug := plugOf(t, s)
+	label := "Music video: " + track.Title
+	until(t, s, tt, "the picture", func() bool { return hasLabel(tt, label) })
+	plug(true)
+	s.drain()
+	tt.Frame()
+	if hasLabel(tt, label) {
+		t.Error("on battery, the picture plays by itself")
+	}
+	if !hasLabel(tt, "Play the video") {
+		t.Errorf("on battery, no button plays the picture: %q", tt.Texts())
+	}
+	plug(false)
+	s.drain()
+	tt.Frame()
+	until(t, s, tt, "the picture again", func() bool { return hasLabel(tt, label) })
+}
+
+// TestBatteryClip keeps the cover of a track with an album clip on battery,
+// with a button that plays the clip.
+func TestBatteryClip(t *testing.T) {
+	s, tt, _, _ := clipShell(t)
+	plug := plugOf(t, s)
+	label := "Album clip: " + testTracks[0].Title
+	until(t, s, tt, "the clip", func() bool { return hasLabel(tt, label) })
+	plug(true)
+	s.drain()
+	tt.Frame()
+	if hasLabel(tt, label) {
+		t.Error("on battery, the clip plays by itself")
+	}
+	until(t, s, tt, "the button", func() bool { return hasLabel(tt, "Play the moving cover") })
+	plug(false)
+	s.drain()
+	tt.Frame()
+	until(t, s, tt, "the clip again", func() bool { return hasLabel(tt, label) })
+}
+
+// TestBatteryMovingCover shows the first frame of a GIF cover while the
+// computer runs on battery, and has it move again when plugged in.
+func TestBatteryMovingCover(t *testing.T) {
+	s := newTestShell(t)
+	plug := plugOf(t, s)
+	track := localGIF(t, s, "moving.gif", solidGIF(t, 64, 64, 10, gifColors...))
+	tt := movingShell(t, s, track, true)
+	label := "Moving cover: " + track.Title
+	until(t, s, tt, "the GIF", func() bool { return hasLabel(tt, label) })
+	plug(true)
+	s.drain()
+	tt.Frame()
+	tt.Advance(time.Second)
+	if hasLabel(tt, label) {
+		t.Error("on battery, the GIF moves")
+	}
+	plug(false)
+	s.drain()
+	tt.Frame()
+	until(t, s, tt, "the GIF again", func() bool { return hasLabel(tt, label) })
+}

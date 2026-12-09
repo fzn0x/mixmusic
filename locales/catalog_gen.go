@@ -11750,36 +11750,6 @@ func (msgs Messages) DiscordCompetingHeader(name string) string {
 	return Catalog.Format(msgs.locale, "discordCompetingHeader", map[string]any{"name": name})
 }
 
-// DiscordCover says "Cover"
-// in the language the app shows.
-func DiscordCover() string { return In(i18n.Locale()).DiscordCover() }
-
-// DiscordCover says "Cover"
-// in the language of msgs.
-func (msgs Messages) DiscordCover() string {
-	return Catalog.Format(msgs.locale, "discordCover", nil)
-}
-
-// DiscordCoverDescription says "Discord shows the cover of what plays, where its service has one online: a file on your computer shows none."
-// in the language the app shows.
-func DiscordCoverDescription() string { return In(i18n.Locale()).DiscordCoverDescription() }
-
-// DiscordCoverDescription says "Discord shows the cover of what plays, where its service has one online: a file on your computer shows none."
-// in the language of msgs.
-func (msgs Messages) DiscordCoverDescription() string {
-	return Catalog.Format(msgs.locale, "discordCoverDescription", nil)
-}
-
-// DiscordCoverLabel says "Show the cover on Discord"
-// in the language the app shows.
-func DiscordCoverLabel() string { return In(i18n.Locale()).DiscordCoverLabel() }
-
-// DiscordCoverLabel says "Show the cover on Discord"
-// in the language of msgs.
-func (msgs Messages) DiscordCoverLabel() string {
-	return Catalog.Format(msgs.locale, "discordCoverLabel", nil)
-}
-
 // DiscordElapsed says "{time} elapsed"
 // in the language the app shows.
 func DiscordElapsed(time_ string) string { return In(i18n.Locale()).DiscordElapsed(time_) }
@@ -12046,38 +12016,6 @@ func DiscordLineReset() string { return In(i18n.Locale()).DiscordLineReset() }
 // in the language of msgs.
 func (msgs Messages) DiscordLineReset() string {
 	return Catalog.Format(msgs.locale, "discordLineReset", nil)
-}
-
-// DiscordListenButton says "Listen button"
-// in the language the app shows.
-func DiscordListenButton() string { return In(i18n.Locale()).DiscordListenButton() }
-
-// DiscordListenButton says "Listen button"
-// in the language of msgs.
-func (msgs Messages) DiscordListenButton() string {
-	return Catalog.Format(msgs.locale, "discordListenButton", nil)
-}
-
-// DiscordListenButtonDescription says "A button that opens the track on YouTube Music or Spotify, which the others who see your profile can click. A file on…"
-// in the language the app shows.
-func DiscordListenButtonDescription() string {
-	return In(i18n.Locale()).DiscordListenButtonDescription()
-}
-
-// DiscordListenButtonDescription says "A button that opens the track on YouTube Music or Spotify, which the others who see your profile can click. A file on…"
-// in the language of msgs.
-func (msgs Messages) DiscordListenButtonDescription() string {
-	return Catalog.Format(msgs.locale, "discordListenButtonDescription", nil)
-}
-
-// DiscordListenButtonLabel says "Show a Listen button on Discord"
-// in the language the app shows.
-func DiscordListenButtonLabel() string { return In(i18n.Locale()).DiscordListenButtonLabel() }
-
-// DiscordListenButtonLabel says "Show a Listen button on Discord"
-// in the language of msgs.
-func (msgs Messages) DiscordListenButtonLabel() string {
-	return Catalog.Format(msgs.locale, "discordListenButtonLabel", nil)
 }
 
 // DiscordListenOn says "Listen on {service}"
@@ -12434,38 +12372,6 @@ func DiscordSecondLine() string { return In(i18n.Locale()).DiscordSecondLine() }
 // in the language of msgs.
 func (msgs Messages) DiscordSecondLine() string {
 	return Catalog.Format(msgs.locale, "discordSecondLine", nil)
-}
-
-// DiscordServiceBadge says "Service badge"
-// in the language the app shows.
-func DiscordServiceBadge() string { return In(i18n.Locale()).DiscordServiceBadge() }
-
-// DiscordServiceBadge says "Service badge"
-// in the language of msgs.
-func (msgs Messages) DiscordServiceBadge() string {
-	return Catalog.Format(msgs.locale, "discordServiceBadge", nil)
-}
-
-// DiscordServiceBadgeDescription says "A small mark of YouTube Music, Spotify or a file on your computer, at the cover's corner, or in its place."
-// in the language the app shows.
-func DiscordServiceBadgeDescription() string {
-	return In(i18n.Locale()).DiscordServiceBadgeDescription()
-}
-
-// DiscordServiceBadgeDescription says "A small mark of YouTube Music, Spotify or a file on your computer, at the cover's corner, or in its place."
-// in the language of msgs.
-func (msgs Messages) DiscordServiceBadgeDescription() string {
-	return Catalog.Format(msgs.locale, "discordServiceBadgeDescription", nil)
-}
-
-// DiscordServiceBadgeLabel says "Show the service's badge on Discord"
-// in the language the app shows.
-func DiscordServiceBadgeLabel() string { return In(i18n.Locale()).DiscordServiceBadgeLabel() }
-
-// DiscordServiceBadgeLabel says "Show the service's badge on Discord"
-// in the language of msgs.
-func (msgs Messages) DiscordServiceBadgeLabel() string {
-	return Catalog.Format(msgs.locale, "discordServiceBadgeLabel", nil)
 }
 
 // DiscordSmallImage says "Small picture"

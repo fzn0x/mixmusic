@@ -3646,9 +3646,6 @@
       }
     }
   },
-  "discordCover": "Cover",
-  "discordCoverDescription": "Discord shows the cover of what plays, where its service has one online: a file on your computer shows none.",
-  "discordCoverLabel": "Show the cover on Discord",
   "discordElapsed": "{time} elapsed",
   "@discordElapsed": {
     "placeholders": {
@@ -3721,9 +3718,6 @@
   },
   "discordLinePlaceholder": "nothing",
   "discordLineReset": "reset",
-  "discordListenButton": "Listen button",
-  "discordListenButtonDescription": "A button that opens the track on YouTube Music or Spotify, which the others who see your profile can click. A file on your computer has none.",
-  "discordListenButtonLabel": "Show a Listen button on Discord",
   "discordListenOn": "Listen on {service}",
   "@discordListenOn": {
     "description": "The button of the Discord status that opens the track on its service, which others click on the listener's profile. Discord cuts it after 32 characters.",
@@ -3823,9 +3817,6 @@
   "discordSampleArtist": "Artist",
   "discordSampleTitle": "Song title",
   "discordSecondLine": "Second line",
-  "discordServiceBadge": "Service badge",
-  "discordServiceBadgeDescription": "A small mark of YouTube Music, Spotify or a file on your computer, at the cover's corner, or in its place.",
-  "discordServiceBadgeLabel": "Show the service's badge on Discord",
   "discordSmallImage": "Small picture",
   "@discordSmallImage": {
     "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses the small picture of the Discord status."

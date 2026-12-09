@@ -98,6 +98,12 @@ func discordWantsArtist(d settings.Desktop) bool {
 	return d.DiscordLarge() == settings.DiscordImageArtist || d.DiscordSmall() == settings.DiscordImageArtist
 }
 
+// DiscordWants tells which DiscordExtras d's status shows, for what
+// finds them to ask for no more: the artist's picture, and the quality.
+func DiscordWants(d settings.Desktop) (artist, quality bool) {
+	return discordWantsArtist(d), discordUses(d, "quality")
+}
+
 // DiscordQuality is the format and bitrate of what plays of t, as the
 // {quality} of the Discord status says them: "" while they aren't known.
 func (p *Player) DiscordQuality(t media.Track) string {

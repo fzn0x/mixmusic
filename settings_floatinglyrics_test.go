@@ -29,6 +29,7 @@ func TestFloatingLyricsRows(t *testing.T) {
 	// Each switch is labelled as its row is titled.
 	flip := func(label string) {
 		t.Helper()
+		reveal(tt, label)
 		sw, ok := tt.AccessByRole(ui.RoleSwitch, label)
 		if !ok {
 			t.Fatalf("no switch %q: %q", label, tt.Texts())

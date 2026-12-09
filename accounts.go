@@ -605,6 +605,11 @@ func (s *shell) lastfmAccount(c *ui.Context, lf app.LastfmAccount) {
 			if lf.Waiting > 0 && !lf.Expired && lf.Other == "" {
 				s.hint(c, waitingText(lf.Waiting, "scrobble", "Last.fm"))
 			}
+			s.row(c, locales.AccountSettingsLastfmNowPlaying(), locales.AccountSettingsLastfmNowPlayingDesc(), func() {
+				if s.switchOf(c.Key("lastfm-now-playing"), &s.set.LastfmNowPlaying).Label(locales.AccountSettingsLastfmNowPlayingLabel()).Changed() {
+					s.save()
+				}
+			}, "now playing update profile scrobble")
 			s.row(c, locales.AccountSettingsLastfmLoves(), locales.AccountSettingsLastfmLovesDesc(), func() {
 				if s.switchOf(c.Key("lastfm-loves"), &s.set.LastfmLoves).Label(locales.AccountSettingsLastfmLovesLabel()).Changed() {
 					s.save()

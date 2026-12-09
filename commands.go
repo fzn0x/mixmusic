@@ -96,6 +96,7 @@ func (s *shell) commands() []command {
 		{"library.importPlaylist", locales.PlaylistImportCommand(), "", locales.RailLibrary(), s.openImport},
 		{"library.exportLibrary", locales.PlaylistExportLibrary(), "", locales.RailLibrary(), s.exportLibrary},
 	}
+	cmds = append(cmds, s.queueCommands()...)
 	cmds = append(cmds, s.backupCommands()...)
 	cmds = append(cmds, s.themeCommands...)
 	cmds = append(cmds, s.floatingLyricsCommands()...)

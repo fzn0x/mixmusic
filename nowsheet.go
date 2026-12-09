@@ -100,6 +100,7 @@ func (s *shell) nowSheetContent(c *ui.Context) {
 		case sheetQueue:
 			ui.Column(c).Fill().Children(func() {
 				ui.Row(c).Shrink(0).Justify(ui.End).Gap(16).Padding(0, 20, 4).Children(func() {
+					s.queuesButton(c, "sheet-queues")
 					s.saveQueueButton(c, "sheet-save-queue")
 					s.clearQueueButton(c)
 				})

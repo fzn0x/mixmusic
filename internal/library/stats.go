@@ -18,6 +18,9 @@ const (
 	// dailyAllTime is how many days the daily plays cover for the whole
 	// history.
 	dailyAllTime = 90
+	// sittingGap is how long after a track's end the next play may count
+	// for the two to be of one sitting.
+	sittingGap = 15 * 60
 )
 
 // TrackPlays is a track and how often it was played.
@@ -68,6 +71,17 @@ type Ranking struct {
 	Tracks  []TrackPlays
 	Artists []ArtistPlays
 	Albums  []AlbumPlays
+	// Sittings counts the pairs of artists played one after the other.
+	Sittings []Sitting
+}
+
+// Sitting counts how often two artists played in one sitting: a play of
+// the first artist of one track, then of the first artist of another,
+// counted within the earlier track's length and fifteen minutes. A comes
+// before B by name.
+type Sitting struct {
+	A, B  media.Ref
+	Count int
 }
 
 // Stats sums up what the user listened to in a span of their time.
@@ -247,6 +261,9 @@ func countStats(v playsView, sp Span) Stats {
 	var weekdayMs [7]int
 	decades := map[int]*DecadePlays{}
 	decadeMs := map[int]int{}
+	sittings := map[string]*Sitting{}
+	// later is the play counted next after the one at hand, in the span.
+	var later *loggedPlay
 	ms := 0
 	// The latest plays first, as the history had them: each sum shows its
 	// track and artists as the latest play had them.
@@ -286,6 +303,10 @@ func countStats(v playsView, sp Span) Stats {
 		}
 		counts[p.track]++
 		heard[p.track] += n
+		if later != nil {
+			noteSitting(sittings, v, p, *later)
+		}
+		later = &p
 	}
 	s.Minutes = ms / 60000
 	for i := range cols.days {
@@ -304,6 +325,9 @@ func countStats(v playsView, sp Span) Stats {
 		s.Decades = append(s.Decades, dp)
 	}
 	s.All = rank(v, counts, heard, order)
+	s.All.Sittings = ranked(sittings, func(a, b *Sitting) int {
+		return cmp.Or(cmp.Compare(a.A.Name, b.A.Name), cmp.Compare(a.B.Name, b.B.Name))
+	})
 	s.Songs, s.Artists, s.Albums = len(s.All.Tracks), len(s.All.Artists), len(s.All.Albums)
 	s.TopArtists = s.All.Artists[:min(topCount, len(s.All.Artists))]
 	s.TopAlbums = s.All.Albums[:min(topCount, len(s.All.Albums))]
@@ -312,6 +336,30 @@ func countStats(v playsView, sp Span) Stats {
 		s.Before = &t
 	}
 	return s
+}
+
+// noteSitting counts the artists of two plays in a row, the second of
+// which, later, counted within the first's track's length and fifteen
+// minutes after it, as one sitting of them: the first artists of the two
+// tracks, when they are not the same artist.
+func noteSitting(sittings map[string]*Sitting, v playsView, earlier, later loggedPlay) {
+	a, b := &v.tracks[earlier.track], &v.tracks[later.track]
+	if len(a.Artists) == 0 || len(b.Artists) == 0 || later.at-earlier.at > int64(a.DurationMs/1000+sittingGap) {
+		return
+	}
+	x, y := a.Artists[0], b.Artists[0]
+	if x.Name == y.Name {
+		return
+	}
+	if y.Name < x.Name {
+		x, y = y, x
+	}
+	key := x.Name + " / " + y.Name
+	if st := sittings[key]; st != nil {
+		st.Count++
+		return
+	}
+	sittings[key] = &Sitting{A: x, B: y, Count: 1}
 }
 
 // countTotals sums up the plays of music of v from from up to until.

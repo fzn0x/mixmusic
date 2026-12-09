@@ -655,6 +655,8 @@ type Player struct {
 	engine Stream
 	// sleep is what the sleep timer keeps beside State.Sleep (sleep.go).
 	sleep sleepState
+	// other is what giving way to other apps' sound keeps (othersound.go).
+	other otherState
 	// mood is how the engine plays State.Mood (mood.go).
 	mood audio.Mood
 	// queueTold is what the stream that queues the next entries was last
@@ -686,6 +688,7 @@ func New(svc Services, stream Stream, device Device, saved Saved) *Player {
 	p.surround = st.Surround
 	p.track.language = st.AudioLanguage
 	p.curve = st.VolumeCurve
+	p.otherSettings(st)
 	if len(saved.Tracks) > 0 {
 		radio := marks(saved.Radio, len(saved.Tracks))
 		chosen := marks(saved.Chosen, len(saved.Tracks))
@@ -759,7 +762,10 @@ func (p *Player) HereChanged() {
 // Close stops the player's goroutine and its following of a Spotify
 // device. The engines stay as they are.
 func (p *Player) Close() {
-	p.do(func() { p.connect.stop(false) })
+	p.do(func() {
+		p.connect.stop(false)
+		p.otherStopped()
+	})
 	p.mu.Lock()
 	p.closed = true
 	p.mu.Unlock()
@@ -866,6 +872,7 @@ func (p *Player) run() {
 			// it (follow.go), and a stream that queues the next ones has them
 			// as they are now (queuer.go).
 			p.arm()
+			p.otherSync()
 			p.tellQueue()
 			// The app fetches the tracks after it the queue now plays
 			// (fetchahead.go).

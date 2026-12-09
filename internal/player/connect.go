@@ -359,7 +359,9 @@ func (c *connectEngine) setVolume(v float64) {
 			v := s.want
 			s.pending = false
 			s.mu.Unlock()
-			_ = device.SetVolume(ctx, v)
+			if err := device.SetVolume(ctx, v); err != nil && v < 1 {
+				c.p.do(c.p.otherVolumeFailed)
+			}
 		}
 	}()
 }

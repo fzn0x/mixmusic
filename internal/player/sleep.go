@@ -528,7 +528,7 @@ func (p *Player) stepFade(gen int) {
 	at := time.Since(p.sleep.fadeAt)
 	if !p.s.Muted {
 		g := fadeGain(at, p.sleep.fadeFor)
-		p.connect.setVolume(p.s.Volume * g)
+		p.connect.setVolume(p.lowered(p.s.Volume) * g)
 		if p.out.Stream != nil {
 			p.stream.SetVolume(p.s.Volume * g)
 		}

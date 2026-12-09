@@ -178,7 +178,12 @@ func (p *Player) halt() {
 func (p *Player) Play() { p.do(p.play) }
 
 // Pause pauses.
-func (p *Player) Pause() { p.do(p.pause) }
+func (p *Player) Pause() {
+	p.do(func() {
+		p.otherUser()
+		p.pause()
+	})
+}
 
 // Toggle plays or pauses.
 func (p *Player) Toggle() { p.do(p.toggle) }
@@ -199,17 +204,28 @@ func (p *Player) ToggleOnce() {
 func (p *Player) Seek(t time.Duration) {
 	p.do(func() {
 		if !p.s.Loading {
+			p.otherUser()
 			p.seek(t)
 		}
 	})
 }
 
 // Next skips to the next track.
-func (p *Player) Next() { p.do(func() { p.advance(false) }) }
+func (p *Player) Next() {
+	p.do(func() {
+		p.otherUser()
+		p.advance(false)
+	})
+}
 
 // Previous goes back to the start of the track, or to the one before
 // early in it.
-func (p *Player) Previous() { p.do(p.previous) }
+func (p *Player) Previous() {
+	p.do(func() {
+		p.otherUser()
+		p.previous()
+	})
+}
 
 // SetVolume sets the volume, from 0 to 1, and unmutes. A volume that
 // isn't a number changes nothing.
@@ -238,6 +254,7 @@ func (p *Player) ToggleMute() {
 // the queue (radioahead.go).
 func (p *Player) SettingsChanged(s settings.Settings) {
 	p.do(func() {
+		p.otherSettings(s)
 		if !s.Autoplay {
 			p.dropRadioAhead()
 		}
@@ -1181,12 +1198,8 @@ func (p *Player) saveVolume(v float64) {
 
 // apply gives the engines the volume.
 func (p *Player) apply() {
-	v := p.s.Volume
-	if p.s.Muted {
-		v = 0
-	}
 	p.setStreamVolume()
-	p.connect.setVolume(v)
+	p.connect.setVolume(p.heardVolume())
 	p.report()
 }
 

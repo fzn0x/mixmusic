@@ -55226,6 +55226,38 @@ func (msgs Messages) VideosShow() string {
 	return Catalog.Format(msgs.locale, "videosShow", nil)
 }
 
+// VideosSongs says "Show the music video of songs"
+// in the language the app shows.
+//
+// The switch of the songs' music videos in Settings › Playback › Music
+// videos, under Show the video of music videos.
+func VideosSongs() string { return In(i18n.Locale()).VideosSongs() }
+
+// VideosSongs says "Show the music video of songs"
+// in the language of msgs.
+//
+// The switch of the songs' music videos in Settings › Playback › Music
+// videos, under Show the video of music videos.
+func (msgs Messages) VideosSongs() string {
+	return Catalog.Format(msgs.locale, "videosSongs", nil)
+}
+
+// VideosSongsDesc says "A song with an official music video plays its picture on the now playing page, muted, over the song's own sound. It u…"
+// in the language the app shows.
+//
+// Under Show the music video of songs in Settings › Playback › Music
+// videos.
+func VideosSongsDesc() string { return In(i18n.Locale()).VideosSongsDesc() }
+
+// VideosSongsDesc says "A song with an official music video plays its picture on the now playing page, muted, over the song's own sound. It u…"
+// in the language of msgs.
+//
+// Under Show the music video of songs in Settings › Playback › Music
+// videos.
+func (msgs Messages) VideosSongsDesc() string {
+	return Catalog.Format(msgs.locale, "videosSongsDesc", nil)
+}
+
 // VolumeCurveDescription says "Natural gives the volume slider even steps of loudness: each tenth of it is 6 dB. On Linear, the level grows evenly a…"
 // in the language the app shows.
 func VolumeCurveDescription() string { return In(i18n.Locale()).VolumeCurveDescription() }

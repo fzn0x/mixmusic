@@ -18207,6 +18207,14 @@
     "description": "Under Video quality in Settings › Playback › Music videos."
   },
   "videosShow": "Show the video of music videos",
+  "videosSongs": "Show the music video of songs",
+  "@videosSongs": {
+    "description": "The switch of the songs' music videos in Settings › Playback › Music videos, under Show the video of music videos."
+  },
+  "videosSongsDesc": "A song with an official music video plays its picture on the now playing page, muted, over the song's own sound. It uses YouTube Music data that Google doesn't document: if that changes or is missing, the song keeps its cover. Finding the video and timing it to the song reads some of both recordings' sound.",
+  "@videosSongsDesc": {
+    "description": "Under Show the music video of songs in Settings › Playback › Music videos."
+  },
   "volumeCurveDescription": "Natural gives the volume slider even steps of loudness: each tenth of it is 6 dB. On Linear, the level grows evenly along the slider, so its middle is half the level, 6 dB down. Spotify tracks play on the same curve.",
   "volumeCurveGroup": "Volume",
   "volumeCurveLinear": "linear",

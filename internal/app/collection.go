@@ -11,6 +11,8 @@ import (
 	"github.com/fzn0x/mixmusic/internal/spotify"
 )
 
+var errCantBlock = errors.New("an artist that stands for many, or none, can't be blocked")
+
 var errSpotifyOnly = errors.New("only Spotify tracks can be added to a Spotify playlist")
 
 // Collection is the user's library: liked and disliked tracks and
@@ -96,6 +98,37 @@ func (c *Collection) SetDisliked(ctx context.Context, track media.Track, dislike
 		c.a.sendLoves(ctx, track, false)
 	}
 	return nil
+}
+
+// BlockedArtists returns the artists the user blocked, the last blocked
+// first (#649).
+func (c *Collection) BlockedArtists() []media.BlockedArtist { return c.a.library.BlockedArtists() }
+
+// Blocklist returns the blocklist of the artists the user blocked: the
+// same one until a block or an unblock makes another, which windows ask of
+// each row they draw, and which is never nil.
+func (c *Collection) Blocklist() *media.Blocklist { return c.a.library.Blocklist() }
+
+// IsBlocked reports whether the user blocked the artist a.
+func (c *Collection) IsBlocked(a media.Artist) bool { return c.a.library.IsBlocked(a) }
+
+// SetArtistBlocked blocks an artist, or takes the block back, in MixMusic's
+// library alone: no service is told. Blocking an artist the user follows in
+// MixMusic stops following them there, which unfollowed tells; a
+// subscription on YouTube Music or a follow on Spotify stays. The player
+// hears of it from the caller. A placeholder such as "Various artists"
+// can't be blocked.
+func (c *Collection) SetArtistBlocked(a media.Artist, on bool) (unfollowed bool, err error) {
+	if on && !media.Blockable(a.Name) {
+		return false, errCantBlock
+	}
+	if err := c.a.library.SetArtistBlocked(media.BlockedArtist{ID: a.ID, Source: a.Source, Name: a.Name}, on); err != nil {
+		return false, err
+	}
+	if on && a.ID != "" && c.FollowsArtist(a.ID) {
+		return true, c.SetArtistFollowed(a, false)
+	}
+	return false, nil
 }
 
 // Playlists returns the playlists made in MixMusic, without their tracks,

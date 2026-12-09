@@ -331,3 +331,56 @@ func TestDislikedNote(t *testing.T) {
 		t.Errorf("no longer disliked: %q, %q", title, body)
 	}
 }
+
+// TestBlockArtist blocks an artist in MixMusic's library alone, unfollows
+// them there while keeping what the services have, and refuses
+// placeholders; radios and the plugins' filter leave the artist's songs
+// out whatever the settings say of dislikes (#649).
+func TestBlockArtist(t *testing.T) {
+	a := dislikeApp(t, func(http.ResponseWriter, *http.Request) {}, func(http.ResponseWriter, *http.Request) {})
+	c := &Collection{a}
+	artist := media.Artist{ID: "yt:UCa", Source: media.SourceYouTube, Name: "Daft Punk"}
+	if err := c.SetArtistFollowed(artist, true); err != nil {
+		t.Fatal(err)
+	}
+	s := a.settings.Get()
+	s.SkipDisliked = false
+	a.settings.Set(s)
+	radio := []media.Track{
+		{ID: "yt:1", Source: media.SourceYouTube, Artists: []media.Ref{{ID: "yt:UCa", Name: "Daft Punk"}}},
+		{ID: "yt:2", Source: media.SourceYouTube, Artists: []media.Ref{{ID: "yt:UCz", Name: "Other"}, {Name: "daft punk"}}},
+		{ID: "sp:3", Source: media.SourceSpotify, Artists: []media.Ref{{ID: "sp:x", Name: "Daft Punk"}}},
+		{ID: "yt:4", Source: media.SourceYouTube, Artists: []media.Ref{{ID: "yt:UCz", Name: "Other"}}},
+	}
+	if got := (&Catalog{a}).keptOfRadio(radio); len(got) != len(radio) {
+		t.Fatalf("before the block, the radio kept %v", trackIDs(got))
+	}
+	unfollowed, err := c.SetArtistBlocked(artist, true)
+	if err != nil || !unfollowed {
+		t.Fatalf("blocking: unfollowed %v, err %v", unfollowed, err)
+	}
+	if c.FollowsArtist(artist.ID) || !c.IsBlocked(artist) || len(c.BlockedArtists()) != 1 {
+		t.Errorf("follows %v, blocked %v", c.FollowsArtist(artist.ID), c.IsBlocked(artist))
+	}
+	if got := trackIDs((&Catalog{a}).keptOfRadio(radio)); !slices.Equal(got, []string{"yt:4"}) {
+		t.Errorf("the radio kept %v, with SkipDisliked off", got)
+	}
+	if !(&Catalog{a}).Hidden().Track(radio[0]) {
+		t.Error("the plugins' filter shows the artist's song")
+	}
+	if got := (playerServices{a}).Skip(radio[2]); got != player.SkipBlocked {
+		t.Errorf("the player passes over a Spotify song of the artist for %q", got)
+	}
+	if got := (playerServices{a}).Skip(radio[3]); got != "" {
+		t.Errorf("the player passes over another artist's song for %q", got)
+	}
+	if _, err := c.SetArtistBlocked(media.Artist{Name: "Various artists"}, true); err == nil {
+		t.Error("a placeholder was blocked")
+	}
+	if unfollowed, err := c.SetArtistBlocked(artist, false); err != nil || unfollowed || c.IsBlocked(artist) {
+		t.Errorf("unblocking: unfollowed %v, err %v, blocked %v", unfollowed, err, c.IsBlocked(artist))
+	}
+	if got := (&Catalog{a}).keptOfRadio(radio); len(got) != len(radio) {
+		t.Errorf("after the unblock, the radio kept %v", trackIDs(got))
+	}
+}

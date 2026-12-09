@@ -24,7 +24,8 @@ import (
 
 // roomGuests is what the room this computer hosts does as its guests ask.
 func (a *App) roomGuests() *room.Guests {
-	return &room.Guests{Rules: a.roomRules, Look: a.lookGuestSong, Add: a.addGuestSong, Control: a.guestControl, Asks: a.guestAsks}
+	return &room.Guests{Rules: a.roomRules, Look: a.lookGuestSong, Add: a.addGuestSong, Control: a.guestControl, Asks: a.guestAsks,
+		Said: a.chatSaid, Reacted: a.chatReacted}
 }
 
 // roomRules are the host's rules, as the settings choose them now.

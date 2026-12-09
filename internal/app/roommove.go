@@ -87,6 +87,9 @@ func (a *App) movedTo(h *hostedRoom, m room.Move) {
 	r.held.release(true)
 	h.close()
 	g := &guestRoom{id: m.Key.ID(), name: m.Name, key: m.Key, hasKey: true, step: RoomAway, hint: m.Addr, own: a.keepOwnQueue()}
+	// The chat so far stays on its page (roomchat.go).
+	g.chat.add(h.server.Chat())
+	g.chat.on = true
 	r.mu.Lock()
 	r.guest = g
 	r.mu.Unlock()
@@ -380,7 +383,7 @@ func (a *App) hostMoved(g *guestRoom, s *room.Session) {
 	}
 	g.pending = nil
 	r.guest, r.hosted = nil, h
-	f, retry, cancel := g.follow, g.retry, g.cancel
+	f, retry, cancel, chat := g.follow, g.retry, g.cancel, g.chat.lines
 	g.follow, g.own, g.retry, g.session = nil, nil, nil, nil
 	r.mu.Unlock()
 	if cancel != nil {
@@ -393,6 +396,8 @@ func (a *App) hostMoved(g *guestRoom, s *room.Session) {
 		f.stop()
 	}
 	a.takeRoom(s)
+	// The chat so far goes on here (roomchat.go).
+	h.server.KeepChat(chat)
 	// The others come back to it from now on.
 	h.server.Open()
 	log.Print("mixmusic: room: hosting the room that moved here")

@@ -332,6 +332,7 @@ Rooms where friends hear what you play, in step, on their own computers.
 - **[Guests control playback](listen-with-friends.md#running-a-room).** Lets guests play, pause and skip in your room, which is off at first. *Listen with friends page, Settings › Desktop › Listen with friends* · since 0.5.12
 - **[Ask before someone joins](listen-with-friends.md#running-a-room).** Holds each friend who joins until you let them in or turn them away. *Listen with friends page, Settings › Desktop › Listen with friends* · since 0.5.12
 - **[Make host](listen-with-friends.md#running-a-room).** Moves the room to a guest's computer once its user agrees and the others can reach it. *Listen with friends page* · since 0.5.12
+- **[Chat and reactions](listen-with-friends.md#chat-and-reactions).** Lets everyone in a room write to each other, reply, and react with emoji that rise over the song that plays; the host mutes a guest, and the chat is never kept on disk. *Listen with friends page, Settings › Desktop › Listen with friends › Show chat* · since 0.5.14
 - **[Follow the host's volume](listen-with-friends.md#in-a-room).** Plays a room at the host's volume instead of your own. *Settings › Desktop › Listen with friends › Follow the host's volume* · since 0.5.12
 - **[Your name in rooms](listen-with-friends.md#in-a-room).** Sets the name other people see for you in a room. *Settings › Desktop › Listen with friends › Your name in rooms* · since 0.5.12
 

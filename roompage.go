@@ -164,6 +164,9 @@ func (s *shell) hostedRoom(c *ui.Context, h app.HostedRoom) {
 			if !g.Here {
 				name = locales.RoomPageAway(g.Name)
 			}
+			if g.Muted {
+				name = locales.RoomPageMuted(name)
+			}
 			ui.Text(c, name).FontSize(k.bodySize()).Grow(1).MinWidth(0)
 			if s.button(c, "room-remove-"+g.Key, locales.RoomPageRemove(), false).Label(locales.RoomPageRemoveGuest(g.Name)).Clicked() {
 				rs.Remove(g.Key)
@@ -171,6 +174,7 @@ func (s *shell) hostedRoom(c *ui.Context, h app.HostedRoom) {
 			if s.button(c, "room-block-"+g.Key, locales.RoomPageBlock(), false).Label(locales.RoomPageBlockGuest(g.Name)).Clicked() {
 				rs.Block(g.Key)
 			}
+			s.muteButton(c, g)
 			s.makeHostButton(c, g)
 		})
 	}
@@ -185,6 +189,9 @@ func (s *shell) hostedRoom(c *ui.Context, h app.HostedRoom) {
 			})
 		}
 	}
+	// What plays, with the reactions, and the chat (roomchat.go).
+	s.hostPlaying(c)
+	s.roomChat(c)
 	if len(h.Activity) > 0 {
 		ui.Text(c, locales.RoomPageActivity()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight())
 		for i := len(h.Activity) - 1; i >= 0 && i >= len(h.Activity)-20; i-- {
@@ -268,7 +275,11 @@ func (s *shell) inRoom(c *ui.Context, g app.GuestView) {
 				if !st.Playing {
 					ui.Text(c, locales.NotchPanelPaused()).FontSize(k.smallSize()).TextColor(k.muted)
 				}
+				// The reactions beside the song, which rise over it
+				// (roomchat.go).
+				s.roomReactions(c)
 			})
+			s.roomRising(c)
 		})
 	}
 	if g.Note != "" {
@@ -281,6 +292,7 @@ func (s *shell) inRoom(c *ui.Context, g app.GuestView) {
 	if s.button(c, "room-leave", locales.RoomPageLeaveRoom(), false).Clicked() {
 		rs.Leave()
 	}
+	s.roomChat(c)
 	q := g.Queue
 	if len(q.Tracks) > q.Index+1 {
 		ui.Text(c, locales.RoomPageNextInRoom()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight())

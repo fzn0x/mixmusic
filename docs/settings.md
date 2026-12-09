@@ -119,8 +119,10 @@ more.
 
 The **Listen with friends** group: **start a room**, or open the room you
 host or are in; **Your name in rooms**, what the others see you as, your
-computer's name when empty; and **Follow the host's volume**, off at
-first, which plays a room's tracks at its host's volume.
+computer's name when empty; **Follow the host's volume**, off at
+first, which plays a room's tracks at its host's volume; and **Show
+chat**, on at first, which shows a room's chat and its reactions on the
+room's page.
 [Listen with friends](listen-with-friends.md) tells more.
 
 In it too, for friends outside your network: **Join a room…**, which

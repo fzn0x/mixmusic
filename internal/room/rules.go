@@ -53,6 +53,10 @@ type Guests struct {
 	Control func(from Member, do string) error
 	// Asks tells the host's user of what waits for their answer.
 	Asks func(ask Ask)
+	// Said tells of a message of the room's chat, its user's own too, and
+	// Reacted of a reaction (chat.go).
+	Said    func(m ChatMessage)
+	Reacted func(r Reaction)
 }
 
 // An Ask is what waits for the answer of the host's user: the guest
@@ -175,6 +179,10 @@ type sessionAsks struct {
 	songs    map[int64]remote.QueueTrack
 	asking   bool
 	moved    *Move
+	// muted is set while the host muted this guest in the chat, and chat
+	// are the last messages it told, chatKept at most (chat.go).
+	muted bool
+	chat  []ChatMessage
 }
 
 // Rules returns what the host lets its guests do, and whether it told.
@@ -184,9 +192,10 @@ func (s *Session) Rules() (Rules, bool) {
 	return s.asks.rules, s.asks.hasRules
 }
 
-// limits are what a guest may still ask.
+// limits are what a guest may still ask: of the chat too (chat.go).
 type limits struct {
 	songs, controls bucket
+	chat, reactions bucket
 }
 
 // bucket lets size asks through at once, then one every every.

@@ -12874,6 +12874,152 @@
   "@reverbTitle": {
     "description": "In Settings › Playback, the title of the reverb's group, the row of its switch, and the switch's name to screen readers: the reverb plays the music in a room."
   },
+  "roomChatEmpty": "No messages yet: say hello to the room.",
+  "@roomChatEmpty": {
+    "description": "Line of the chat panel while no one has written anything in the room yet."
+  },
+  "roomChatFrom": "{who, select, you {You} host {{name}, the host} other {{name}}} · {time, time, short}",
+  "@roomChatFrom": {
+    "description": "Small line above a chat message: who wrote it and when. {who} is you when the user wrote it, host when the room's host did, whose name is {name}, and other for any other member.",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String",
+        "example": "Ana's laptop"
+      },
+      "time": {
+        "type": "DateTime"
+      }
+    }
+  },
+  "roomChatHidden": "The chat and the reactions are hidden.",
+  "@roomChatHidden": {
+    "description": "Line on the room's page while the chat is hidden, before the show chat button."
+  },
+  "roomChatHide": "hide chat",
+  "@roomChatHide": {
+    "description": "Button beside the chat's heading on the room's page: hides the chat and the emoji reactions, for someone who only wants to listen. Lowercase, as the page's other buttons."
+  },
+  "roomChatHostOld": "The chat needs {host} to update MixMusic.",
+  "@roomChatHostOld": {
+    "description": "Line on the room's page of a guest whose host, {host}, runs a MixMusic without the chat.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "Ana's laptop"
+      }
+    }
+  },
+  "roomChatInReply": "In reply to {name}: {text}",
+  "@roomChatInReply": {
+    "description": "Small line above a chat message that answers another: {name} said that one, and {text} is its start.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana's laptop"
+      },
+      "text": {
+        "type": "String",
+        "example": "This one is so good"
+      }
+    }
+  },
+  "roomChatMessage": "Message the room",
+  "@roomChatMessage": {
+    "description": "Placeholder and label of the text field at the foot of the chat panel, where the user writes a message to everyone in the room."
+  },
+  "roomChatMore": "More for {name}'s message",
+  "@roomChatMore": {
+    "description": "Label of the more button beside a chat message, which opens its menu: Reply, and for the host, Mute, Remove and Block of the guest named {name} who wrote it.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana's laptop"
+      }
+    }
+  },
+  "roomChatMute": "Mute {name} in the chat",
+  "@roomChatMute": {
+    "description": "Item of a chat message's menu, and label of the mute button beside a guest on the host's room page: the guest named {name} can no longer write in the chat or react, until the host unmutes them. They still listen.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana's laptop"
+      }
+    }
+  },
+  "roomChatMutedYou": "{host} muted you in the chat",
+  "@roomChatMutedYou": {
+    "description": "Line of the chat panel, and toast, when the room's host, {host}, muted this computer: it can't write in the chat or react, but still listens.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "Ana's laptop"
+      }
+    }
+  },
+  "roomChatReactWith": "React with {emoji}",
+  "@roomChatReactWith": {
+    "description": "Label of a reaction button beside the song that plays on the room's page: the emoji {emoji} rises on the screen of everyone in the room. {emoji} is the emoji itself, as ❤️.",
+    "placeholders": {
+      "emoji": {
+        "type": "String",
+        "example": "❤️"
+      }
+    }
+  },
+  "roomChatReply": "Reply",
+  "@roomChatReply": {
+    "description": "Item of a chat message's menu: answers that message, whose start then shows above the text field."
+  },
+  "roomChatReplying": "Replying to {name}: {text}",
+  "@roomChatReplying": {
+    "description": "Line above the chat's text field while the user answers a message: {name} said it, and {text} is its start.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana's laptop"
+      },
+      "text": {
+        "type": "String",
+        "example": "This one is so good"
+      }
+    }
+  },
+  "roomChatSend": "send",
+  "@roomChatSend": {
+    "description": "Button beside the chat's text field: sends the message to everyone in the room. Lowercase, as the page's other buttons."
+  },
+  "roomChatShow": "show chat",
+  "@roomChatShow": {
+    "description": "Button on the room's page while the chat is hidden: shows the chat and the emoji reactions again. Lowercase, as the page's other buttons."
+  },
+  "roomChatTitle": "Chat",
+  "@roomChatTitle": {
+    "description": "Heading of the chat panel on the room's page of Listen with friends, where the members of the room, its host too, write to each other while they listen."
+  },
+  "roomChatUnmute": "Unmute {name} in the chat",
+  "@roomChatUnmute": {
+    "description": "Item of a chat message's menu, and label of the unmute button beside a guest on the host's room page: the guest named {name}, whom the host muted, can write in the chat again.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana's laptop"
+      }
+    }
+  },
+  "roomChatUnmutedYou": "{host} lets you write in the chat again",
+  "@roomChatUnmutedYou": {
+    "description": "Toast when the room's host, {host}, unmuted this computer in the chat.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "Ana's laptop"
+      }
+    }
+  },
   "roomControlRefused": "{host} doesn't let guests control playback",
   "@roomControlRefused": {
     "description": "Toast when a guest pressed play, pause or skip in the room of {host}, who doesn't let guests control it.",
@@ -12903,6 +13049,14 @@
   "roomErrorCantPlaySong": "This computer can't play that song",
   "@roomErrorCantPlaySong": {
     "description": "Toast when the host accepted a guest's song that this computer can't play, or whose explicit content the settings hide."
+  },
+  "roomErrorChatMuted": "The host muted you in the chat",
+  "@roomErrorChatMuted": {
+    "description": "Toast when this computer tried to write in the chat, or react, after the room's host muted it."
+  },
+  "roomErrorChatTooFast": "One message a second at most: wait a moment, then send it again",
+  "@roomErrorChatTooFast": {
+    "description": "Toast when this computer wrote messages in the room's chat faster than its host takes them: one a second at most. What the user wrote stays in the text field, unless the host refused it."
   },
   "roomErrorDropped": "you removed or blocked someone while it moved",
   "@roomErrorDropped": {
@@ -13183,6 +13337,20 @@
       }
     }
   },
+  "roomPageMute": "mute",
+  "@roomPageMute": {
+    "description": "Button beside a guest on the room's page of its host: the guest can no longer write in the chat or react. Lowercase, as the remove and block buttons beside it."
+  },
+  "roomPageMuted": "{name} · muted",
+  "@roomPageMuted": {
+    "description": "A guest of the room the host muted in the chat, in the list of guests on the host's page, as {name} · away is shown for one away.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana's laptop"
+      }
+    }
+  },
   "roomPageNameRoom": "{name}'s room",
   "@roomPageNameRoom": {
     "placeholders": {
@@ -13273,6 +13441,10 @@
         "type": "String"
       }
     }
+  },
+  "roomPageUnmute": "unmute",
+  "@roomPageUnmute": {
+    "description": "Button beside a guest the host muted, on the room's page of its host: the guest can write in the chat again. Lowercase, as the remove and block buttons beside it."
   },
   "roomPageWaitingGuests": "The next track waits for your guests to have it ready.",
   "roomProblemAddrNoPort": "A room's address has its port, as 203.0.113.7:41234.",
@@ -13696,6 +13868,14 @@
   "roomSettingsPortLabel": "The port rooms listen on",
   "roomSettingsPortPlaceholder": "picked as a room opens",
   "roomSettingsPortTitle": "Port for rooms",
+  "roomSettingsShowChat": "Show chat",
+  "@roomSettingsShowChat": {
+    "description": "Row of Settings › Desktop › Listen with friends: a switch, on at first, that shows the chat and the emoji reactions on the room's page."
+  },
+  "roomSettingsShowChatDesc": "The chat of the room you host or join, and the emoji reactions that rise over the song that plays. Off, you only listen.",
+  "@roomSettingsShowChatDesc": {
+    "description": "Description of the Show chat row of Settings › Desktop › Listen with friends."
+  },
   "roomSettingsStartDesc": "Friends on this network hear what you play, in step, on their own computers: they join with the room's code or its invite link. Your audio is never sent.",
   "roomSettingsStartRoom": "Start a room",
   "roomSettingsYourName": "Your name in rooms",

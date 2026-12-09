@@ -33,6 +33,10 @@ func RoomErrorText(err error) string {
 		return locales.RoomErrorLeft()
 	case errors.Is(err, errCantPlaySong):
 		return locales.RoomErrorCantPlaySong()
+	case errors.Is(err, errChatMuted):
+		return locales.RoomErrorChatMuted()
+	case errors.Is(err, errChatTooFast):
+		return locales.RoomErrorChatTooFast()
 	case errors.Is(err, errRoomListen):
 		return locales.RoomErrorListen(causeOf(err, errRoomListen))
 	case errors.Is(err, errRoomAnnounce):

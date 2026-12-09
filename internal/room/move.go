@@ -28,7 +28,8 @@ func init() {
 	guestAsks["hosting"] = (*Server).hosting
 	guestAsks["reach"] = func(s *Server, c *conn, m message) { s.reachedBy(c, m.OK) }
 	hostTells["host"] = func(s *Session, m message) {
-		s.tell(Event{Kind: HostAsked, Seats: Seats{Guests: membersOfSeats(m.Seats, MaxGuests+1), Blocked: membersOfSeats(m.Blocked, maxBlocked)}})
+		s.tell(Event{Kind: HostAsked, Seats: Seats{Guests: membersOfSeats(m.Seats, MaxGuests+1), Blocked: membersOfSeats(m.Blocked, maxBlocked),
+			Muted: membersOfSeats(m.Muted, MaxGuests)}})
 	}
 	hostTells["unhost"] = func(s *Session, m message) { s.tell(Event{Kind: Unhosted}) }
 	hostTells["reach"] = func(s *Session, m message) {
@@ -106,10 +107,11 @@ func membersOfSeats(seats []Seat, n int) []Member {
 
 // Seats are the places a room that moved here keeps as it opens: of the
 // guests of the room it moved from, and its host, which come back by their
-// keys, and the keys it blocked.
+// keys, the keys it blocked, and those muted in its chat (chat.go).
 type Seats struct {
 	Guests  []Member
 	Blocked []Member
+	Muted   []Member
 }
 
 // seat keeps the places of the seats, as of guests that dropped off now,
@@ -139,6 +141,7 @@ func (s *Server) seat() {
 		}
 		s.blocked[m.Key] = m.Name
 	}
+	s.seatMuted(s.Seats.Muted)
 }
 
 // Move is where the room moved: the new host's key, its name in rooms,
@@ -198,7 +201,7 @@ func (s *Server) MakeHost(key remote.Fingerprint, done func(Move, error)) error 
 	mv := &move{to: key, name: g.Name, conn: g.conn, done: done}
 	mv.timer = time.AfterFunc(answerFor, func() { s.notMoved(mv, fmt.Errorf("%s didn't answer in time", mv.name)) })
 	s.asks.move = mv
-	g.conn.send(message{Type: "host", Seats: seatsOf(seats), Blocked: seatsOf(blocked)})
+	g.conn.send(message{Type: "host", Seats: seatsOf(seats), Blocked: seatsOf(blocked), Muted: seatsOf(s.mutedMembers())})
 	return nil
 }
 

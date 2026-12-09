@@ -20,10 +20,15 @@ type sent struct {
 	Addrs  []string           `json:"addrs,omitempty"`
 	Reason string             `json:"reason,omitempty"`
 	OK     bool               `json:"ok,omitempty"`
+	// Text, Reply and Emoji are of the room's chat (chat.go).
+	Text  string `json:"text,omitempty"`
+	Reply int64  `json:"reply,omitempty"`
+	Emoji string `json:"emoji,omitempty"`
 }
 
 func (m sent) message() message {
-	return message{Type: m.Type, Seq: m.Seq, Track: m.Track, Sent: m.Sent, Do: m.Do, Port: m.Port, Addrs: m.Addrs, Reason: m.Reason, OK: m.OK}
+	return message{Type: m.Type, Seq: m.Seq, Track: m.Track, Sent: m.Sent, Do: m.Do, Port: m.Port, Addrs: m.Addrs, Reason: m.Reason, OK: m.OK,
+		Text: m.Text, Reply: m.Reply, Emoji: m.Emoji}
 }
 
 // messages are what c sends, as they come, read on a goroutine of their

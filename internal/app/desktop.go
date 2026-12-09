@@ -284,6 +284,8 @@ func (a *App) trayMenu() []*mygo.MenuItem {
 		a.privateTrayItem(),
 		mygo.Separator(),
 		{Label: locales.TrayShowMixMusic(), Click: func(*mygo.MenuItem, *mygo.Window) { a.showMain() }},
+		// The full-screen player, beside the mini player (#605).
+		{Label: locales.FullPlayerTitle(), Click: func(*mygo.MenuItem, *mygo.Window) { a.showFullPlayer() }},
 		{Label: locales.TrayMiniPlayer(), Click: func(*mygo.MenuItem, *mygo.Window) { a.showMini() }},
 	}
 	// The floating lyrics, beside the mini player (#607).

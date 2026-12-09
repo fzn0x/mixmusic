@@ -170,6 +170,8 @@ func sniff(src io.ReadSeeker) (container, error) {
 // header head starts with, by what follows the tag: FLAC, MP3, else
 // packed audio. A small tag, as those of packed audio, is read through;
 // past a large one, as an MP3 file's with its cover, the file seeks.
+// Where neither FLAC nor an ADTS frame follows it, the first frame does,
+// an MP3 frame or ADTS's, past a gap after the tag (firstFrame, #1116).
 func sniffTagged(src io.ReadSeeker, head []byte) (container, error) {
 	if head[6]|head[7]|head[8]|head[9] >= 0x80 {
 		return packedAudio, nil
@@ -203,8 +205,12 @@ func sniffTagged(src io.ReadSeeker, head []byte) (container, error) {
 		return flacFile, nil
 	case next[0] == 0xFF && next[1]&0xF6 == 0xF0:
 		return packedAudio, nil
-	case mpegFrame(next[:]):
-		return mp3File, nil
+	}
+	if _, kind, ok := firstFrame(src, 10+size); ok {
+		return kind, nil
+	}
+	if mpegFrame(next[:]) {
+		return mp3File, nil // a frame no other follows, as before
 	}
 	return packedAudio, nil
 }

@@ -5,15 +5,16 @@ import (
 	"errors"
 	"math"
 	"os"
+	"slices"
 	"testing"
 	"time"
 )
 
 // FuzzFileTrack opens any bytes as a file kept on this computer, as Probe
 // does, of the kinds 0.5.14 plays: Apple Lossless in MP4, AIFF, a .aac
-// file and Matroska; and seeks, reads and decodes its track: it never
-// panics, fails only with the deck's words, and makes finite frames, as
-// many as it says.
+// file and Matroska, and an MP3 after a gap past its tag (#1116); and
+// seeks, reads and decodes its track: it never panics, fails only with
+// the deck's words, and makes finite frames, as many as it says.
 func FuzzFileTrack(f *testing.F) {
 	for _, path := range []string{alacStereo, alacWide, adtsClicks, adtsMono22} {
 		b, err := os.ReadFile(path)
@@ -26,6 +27,7 @@ func FuzzFileTrack(f *testing.F) {
 	f.Add(makeAIFF("", 2, 44100, 16, 3, make([]byte, 12), false), int64(0))
 	f.Add(makeAIFF("sowt", 1, 8000, 24, 2, make([]byte, 6), true), int64(0))
 	f.Add(adtsOf(20, 13), int64(0))
+	f.Add(slices.Concat(id3Of(100), make([]byte, 100), id3Of(50), silentMP3(mp3Stereo, nil, sameRate(128, 4)...)), int64(0))
 	f.Fuzz(func(t *testing.T, b []byte, at int64) {
 		worded := func(err error) bool {
 			return errors.Is(err, errUnsupported) || errors.Is(err, errNetwork) || errors.Is(err, errDecode)

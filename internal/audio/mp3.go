@@ -46,14 +46,17 @@ type mp3Codec struct {
 // audio, as silence, and keeps the encoder's delay and padding: the tag's
 // delay and padding, when it tells them, are the codec's delay, and where
 // the audio ends, as players that play albums without gaps take them.
+// go-mp3 reads the file from its first frame on, past the tag and a gap
+// after it, which it would read through as frames (#1116).
 func openMP3(src io.ReadSeeker) (track, timing, error) {
 	start, end := mp3Gap(src)
-	if _, err := src.Seek(0, io.SeekStart); err != nil {
+	from := &fromOffset{src, mp3AudioStart(src)}
+	if _, err := from.Seek(0, io.SeekStart); err != nil {
 		return nil, timing{}, readError(err)
 	}
 	var d *mp3.Decoder
 	err := guard(func() (err error) {
-		d, err = mp3.NewDecoder(src)
+		d, err = mp3.NewDecoder(from)
 		return err
 	})
 	if err == io.EOF {
@@ -106,17 +109,36 @@ const mp3FrameMin = 24
 
 // mp3AudioStart is where the frames of an MP3 file start: past the ID3v2
 // tag it starts with, and the tag's footer, or 0 for a file without one.
-// A cover in the tag makes it megabytes long (#1107).
+// A cover in the tag makes it megabytes long (#1107). Past a gap after
+// the tag, as zero padding or a second tag, it's where the first frame
+// is (firstFrame, #1116).
 func mp3AudioStart(src io.ReadSeeker) int64 {
 	var h [10]byte
-	if _, err := readAt(src, 0, h[:]); err != nil || string(h[:3]) != "ID3" || h[6]|h[7]|h[8]|h[9] >= 0x80 {
+	if _, err := readAt(src, 0, h[:]); err != nil {
 		return 0
 	}
-	at := 10 + (int64(h[6])<<21 | int64(h[7])<<14 | int64(h[8])<<7 | int64(h[9]))
-	if h[5]&0x10 != 0 {
-		at += 10 // a footer
+	at, ok := id3TagSize(h[:])
+	if !ok {
+		return 0
+	}
+	if off, kind, ok := firstFrame(src, at); ok && kind == mp3File {
+		return off
 	}
 	return at
+}
+
+// id3TagSize reads the header of an ID3v2 tag at the start of b, and returns
+// the bytes of the tag, its header and its footer: however many a cover in
+// it makes, unlike a packed track's id3Size.
+func id3TagSize(b []byte) (int64, bool) {
+	if len(b) < id3Header || string(b[:3]) != "ID3" || b[6]|b[7]|b[8]|b[9] >= 0x80 {
+		return 0, false
+	}
+	n := id3Header + (int64(b[6])<<21 | int64(b[7])<<14 | int64(b[8])<<7 | int64(b[9]))
+	if b[5]&0x10 != 0 {
+		n += id3Header // a footer
+	}
+	return n, true
 }
 
 // readMP3Header reads the header of an MP3 file's first frame, past its

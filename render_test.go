@@ -87,6 +87,9 @@ func (p testPlayer) PrepareStream(ctx context.Context, t media.Track) (player.So
 	return p.Prepare(ctx, t)
 }
 func (p testPlayer) Skip(t media.Track) string {
+	if p.a != nil && p.a.IsBlockedTrack(t) {
+		return player.SkipBlocked
+	}
 	if p.a != nil && p.a.IsDisliked(t.ID) {
 		return player.SkipDisliked
 	}

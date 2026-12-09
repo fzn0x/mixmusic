@@ -129,11 +129,10 @@ func TestEngineLoudnessCrossfade(t *testing.T) {
 	got := dev.play(t, n)
 	// Each track fades at its own level.
 	ta, tb := math.Pow(10, -6.0/20), math.Pow(10, -3.0/20)
-	ga, gb := ramp{value: 1, target: 1}, ramp{}
-	ga.to(0, fade, Rate)
-	gb.to(1, fade, Rate)
+	gains := newEvenFade(frames(fade))
 	for f := range n {
-		wa, wb := float32(ga.next()*1*ta), float32(gb.next()*1*tb)
+		ga, gb := gains.next()
+		wa, wb := float32(ga*ta), float32(gb*tb)
 		for c := range 2 {
 			want := float32(0) + a[2*(at+f)+c]*wa
 			want += b[2*f+c] * wb

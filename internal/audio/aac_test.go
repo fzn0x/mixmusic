@@ -497,14 +497,14 @@ func TestEngineCrossfadesIntoAAC(t *testing.T) {
 	}
 	got := dev.play(t, len(b)/2+4800)
 	ta, tb := math.Pow(10, -6.0/20), math.Pow(10, -3.0/20)
-	ga, gb := ramp{value: 1, target: 1}, ramp{}
-	ga.to(0, fade, Rate)
-	gb.to(1, fade, Rate)
+	gains := newEvenFade(frames(fade))
 	for f := range len(b) / 2 {
-		wa, wb := float32(ga.next()*ta), float32(gb.next()*tb)
+		ga, gb := gains.next()
+		wa, wb := float32(ga*ta), float32(gb*tb)
 		for c := range 2 {
 			want := b[2*f+c] * wb
-			if f < int(frames(fade)) {
+			// The fade ends with the quantum that holds its last frame.
+			if f < (int(frames(fade))+quantum-1)/quantum*quantum {
 				want = float32(0) + a[2*(at+f)+c]*wa + want
 			}
 			// The reference converts the AAC track's first frames from

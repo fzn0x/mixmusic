@@ -84,10 +84,11 @@ func waitDone(t *testing.T, e *Engine, i int) {
 // checkFade checks got, the frames from the one at which the next track's
 // audio came, against a from frame from fading out with ga and b from its
 // start fading in with gb.
-func checkFade(t *testing.T, got, a, b []float32, from int, ga, gb ramp) {
+func checkFade(t *testing.T, got, a, b []float32, from int, gains fadeSteps) {
 	t.Helper()
 	for f := range len(got) / 2 {
-		wa, wb := float32(ga.next()), float32(gb.next())
+		ga, gb := gains.next()
+		wa, wb := float32(ga), float32(gb)
 		for c := range 2 {
 			want := float32(0)
 			if i := 2*(from+f) + c; i < len(a) {
@@ -130,10 +131,7 @@ func TestEngineCrossfadeWaitsForLateTrack(t *testing.T) {
 	close(gate)
 	buffered(t, e, 1, ringFrames/2)
 	got = dev.play(t, int(frames(fade))+4800)
-	ga, gb := ramp{value: 1, target: 1}, ramp{}
-	ga.to(0, fade, Rate)
-	gb.to(1, fade, Rate)
-	checkFade(t, got, a, b, at+late, ga, gb)
+	checkFade(t, got, a, b, at+late, newEvenFade(frames(fade)))
 }
 
 // TestEngineCrossfadeLateNearTheEnd has the next track's audio come with
@@ -161,7 +159,7 @@ func TestEngineCrossfadeLateNearTheEnd(t *testing.T) {
 	got := dev.play(t, left+4800)
 	ga, gb := ramp{value: 1, target: 1}, ramp{value: 1, target: 1}
 	ga.to(0, duration(int64(left)), Rate)
-	checkFade(t, got, a, b, at+late, ga, gb)
+	checkFade(t, got, a, b, at+late, &lineFade{ga, gb})
 }
 
 // TestEngineCrossfadeLateAfterTheEnd has the one playing end before the

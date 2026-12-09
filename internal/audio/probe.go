@@ -125,30 +125,17 @@ func mp3Frames(src io.ReadSeeker) time.Duration {
 		return 0
 	}
 	r := bufio.NewReaderSize(src, 64<<10)
-	// The bitrates of Layer III, in kbit/s, of MPEG-1 and of MPEG-2 and
-	// 2.5, and the sample rates of each version, by their indexes.
-	kbps := [2][16]int64{
-		{0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0},
-		{0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0},
-	}
-	rates := map[byte][3]int64{3: {44100, 48000, 32000}, 2: {22050, 24000, 16000}, 0: {11025, 12000, 8000}}
 	var samples, rate int64
 	var f [4]byte
 	for range mp3MaxFrames {
-		if _, err := io.ReadFull(r, f[:]); err != nil || !mpegFrame(f[:]) {
+		if _, err := io.ReadFull(r, f[:]); err != nil {
 			break
 		}
-		version := f[1] >> 3 & 3
-		v, perFrame, coef := 1, int64(576), int64(72)
-		if version == 3 {
-			v, perFrame, coef = 0, 1152, 144
-		}
-		bitrate, sr := kbps[v][f[2]>>4]*1000, rates[version][f[2]>>2&3]
-		if bitrate == 0 || sr == 0 || rate != 0 && sr != rate {
+		size, perFrame, sr := mpegFrameOf(f[:])
+		if size == 0 || rate != 0 && sr != rate {
 			break
 		}
 		rate = sr
-		size := coef*bitrate/sr + int64(f[2]>>1&1)
 		n, err := r.Discard(int(size - 4))
 		samples += perFrame
 		if err != nil || int64(n) != size-4 {
@@ -159,6 +146,36 @@ func mp3Frames(src io.ReadSeeker) time.Duration {
 		return 0
 	}
 	return time.Duration(samples) * time.Second / time.Duration(rate)
+}
+
+// The bitrates of Layer III, in kbit/s, of MPEG-1 and of MPEG-2 and 2.5,
+// and the sample rates of each version, MPEG-2.5's, none, MPEG-2's and
+// MPEG-1's, by their indexes.
+var (
+	mpegKbps = [2][16]int64{
+		{0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0},
+		{0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0},
+	}
+	mpegRates = [4][3]int64{{11025, 12000, 8000}, {}, {22050, 24000, 16000}, {44100, 48000, 32000}}
+)
+
+// mpegFrameOf reads the header of a frame of Layer III at the start of f:
+// its size in bytes, the samples it holds and its sample rate. Zeros for
+// one of a free bitrate, which tells no size, or no frame.
+func mpegFrameOf(f []byte) (size, samples, rate int64) {
+	if len(f) < 4 || !mpegFrame(f) {
+		return 0, 0, 0
+	}
+	version := f[1] >> 3 & 3
+	v, samples, coef := 1, int64(576), int64(72)
+	if version == 3 {
+		v, samples, coef = 0, 1152, 144
+	}
+	bitrate, rate := mpegKbps[v][f[2]>>4]*1000, mpegRates[version][f[2]>>2&3]
+	if bitrate == 0 || rate == 0 {
+		return 0, 0, 0
+	}
+	return coef*bitrate/rate + int64(f[2]>>1&1), samples, rate
 }
 
 // mp3Length reads the length of an MP3 file of a constant bitrate, as its

@@ -47,12 +47,21 @@ func (s *shell) view(c *ui.Context) {
 	s.noteKeyboard(c, root)
 	s.ground(c, root)
 	root.Children(func() {
-		if s.phone.on {
+		switch {
+		case s.fullPlayerShown(c):
+			// The full-screen player, in place of the window's parts (#605).
+			s.fullPlayer(c)
+		case s.phone.on:
 			s.phoneShell(c)
-		} else {
+		default:
 			s.computerShell(c)
 		}
-		s.picksBar(c)
+		if !s.full.open {
+			s.picksBar(c)
+		}
+		// Escape closes the full-screen player, or leaves full screen, once
+		// the bar of the tracks selected had it.
+		s.fullScreenEscape(c)
 		s.overlay(c)
 	})
 	s.lyricStage(c)

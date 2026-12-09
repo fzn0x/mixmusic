@@ -27,6 +27,7 @@
   "lyricsCaptionLanguage": "",
   "lyricsStyle": "spotlight",
   "lyricsSize": 1,
+  "fullPlayerLyricsMove": 0,
   "lyricsBall": true,
   "lyricsBallMotion": "mix",
   "lyricsTextSize": 1,

@@ -78,12 +78,15 @@ func (s *shell) nowPlayingInfo(c *ui.Context) {
 	if k.player < 80 {
 		size = k.player - 16
 	}
-	art := s.buttonBase(c.Key("player-art")).Size(size, size).Shrink(0).Label(locales.PlayerOpenNowPlaying()).Cursor(ui.CursorPointer)
-	art.ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
-	if art.Clicked() {
-		s.navigate("/now-playing")
-	}
-	art.Children(func() { s.cover(c, "player-cover", t.Artwork, size, false) })
+	// The full-screen player's button shows over it on hover (#605).
+	s.coverWithFullPlayer(c, size, func() {
+		art := s.buttonBase(c.Key("player-art")).Size(size, size).Shrink(0).Label(locales.PlayerOpenNowPlaying()).Cursor(ui.CursorPointer)
+		art.ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
+		if art.Clicked() {
+			s.navigate("/now-playing")
+		}
+		art.Children(func() { s.cover(c, "player-cover", t.Artwork, size, false) })
+	})
 	ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
 		if t.Album != nil && t.Album.ID != "" {
 			link := s.buttonBase(c.Key("player-title")).Justify(ui.Start).MinWidth(0).Label(t.Title).Cursor(ui.CursorPointer)

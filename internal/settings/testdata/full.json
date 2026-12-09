@@ -42,6 +42,7 @@
   "lyricsCaptionLanguage": "de",
   "lyricsStyle": "bold",
   "lyricsSize": 1.3,
+  "fullPlayerLyricsMove": 8,
   "lyricsBall": false,
   "lyricsBallMotion": "boomerang",
   "lyricsTextSize": 1.45,

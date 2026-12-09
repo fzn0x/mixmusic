@@ -123,10 +123,10 @@ func TestStageBallRoomNeedsSyncedLyrics(t *testing.T) {
 	}
 }
 
-// TestStageShortcutCanBeChanged gives the full-screen lyrics other keys from
-// Settings › Shortcuts, as any command has: Ctrl+Shift+F is taken by some
-// input methods on Windows. The old keys then open nothing, and the new ones
-// open the stage.
+// TestStageShortcutCanBeChanged gives the full-screen lyrics keys from
+// Settings › Shortcuts, as any command has: Ctrl+Shift+F, theirs before,
+// is the full-screen player's now (#605), and it opens the player, not
+// the stage. The new keys open the stage.
 func TestStageShortcutCanBeChanged(t *testing.T) {
 	s := newTestShell(t)
 	track := testTracks[0]
@@ -138,7 +138,7 @@ func TestStageShortcutCanBeChanged(t *testing.T) {
 	if !tt.HasText("Show or hide the full-screen lyrics") {
 		t.Fatalf("Settings › Shortcuts doesn't list the full-screen lyrics: %q", tt.Texts())
 	}
-	change := "change the shortcut of Show or hide the full-screen lyrics"
+	change := "set the shortcut of Show or hide the full-screen lyrics"
 	err := tt.Click(change)
 	if err != nil && reveal(tt, change) {
 		err = tt.Click(change)
@@ -153,9 +153,10 @@ func TestStageShortcutCanBeChanged(t *testing.T) {
 	tt.Key(ui.Cmd|ui.Shift, ui.KeyF)
 	s.drain()
 	tt.Frame()
-	if s.stage.open {
-		t.Error("the keys given up still open the full-screen lyrics")
+	if s.stage.open || !s.full.open {
+		t.Errorf("Ctrl+Shift+F opened the full-screen lyrics %v, the full-screen player %v", s.stage.open, s.full.open)
 	}
+	s.closeFullPlayer()
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyF)
 	s.drain()
 	tt.Frame()

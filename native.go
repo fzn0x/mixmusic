@@ -36,6 +36,8 @@ func Open(a *app.App, hidden bool) *mygo.Window {
 	work := mygo.Screen.PrimaryDisplay().WorkArea
 	size := fitIn(mygo.Rectangle{X: work.X, Y: work.Y, Width: 1280, Height: 820}, work)
 	least := fitIn(mygo.Rectangle{X: work.X, Y: work.Y, Width: 940, Height: 600}, work)
+	// Quit from the full-screen player, it starts out of full screen.
+	useWindowStates()
 	s.attach(mygo.NewWindow(mygo.WindowOptions{
 		Title:           "MixMusic",
 		Width:           size.Width,
@@ -225,6 +227,10 @@ type shell struct {
 	// privateTold is what the main window told of the private session
 	// (privatesession.go).
 	privateTold privateTold
+	// screen is the main window's full screen (fullscreen.go).
+	screen fullScreen
+	// full is the full-screen player (fullplayer.go).
+	full fullPlayer
 	// liveSince is when the live tile began turning over to what plays
 	// next, zero while it doesn't.
 	liveSince time.Time
@@ -563,6 +569,8 @@ func (s *shell) start() {
 		// minimized, to stop the picture of a music video.
 		s.win.OnHide(func() { s.update(s.idleVideo) }),
 		s.win.OnMinimize(func() { s.update(s.idleVideo) }),
+		// Full screen, which the full-screen player follows (#605).
+		s.followFullScreen(),
 		// Music files dropped on the window play, as those opened with
 		// MixMusic do (#645).
 		s.win.OnFileDrop(s.dropFiles),
@@ -886,6 +894,11 @@ func (s *shell) navigate(path string) { s.router.Push(path) }
 func (s *shell) open(target string) {
 	if target == "/lyrics" {
 		s.showPanel("lyrics")
+		return
+	}
+	// The tray's Full-screen player (#605).
+	if target == app.FullPlayerPath {
+		s.openFullPlayer()
 		return
 	}
 	if s.openIdentified(target) {

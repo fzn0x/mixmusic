@@ -339,6 +339,7 @@ Music videos can show their picture on the now playing page, in place of the cov
 - While your system asks for less motion, a button on the cover plays the picture.
 - A web view runs beside MixMusic while pictures show, which takes memory until a minute after the last one.
 - On a phone, the picture shows in the now playing sheet, in place of its cover; on a tablet in two panes or wider, on the now playing page, as on a computer.
+- On a computer, a double click on the picture opens the [full-screen player](desktop.md#the-full-screen-player), where it fills the screen, and closes it there.
 
 While the picture shows, three more buttons sit beside the video button:
 
@@ -348,7 +349,7 @@ While the picture shows, three more buttons sit beside the video button:
 
 How Video quality picks:
 
-- **Auto**, the default, picks for the frame the picture shows in: the smallest picture of at least 1.5 times the frame at your zoom, or more on a display that has more pixels, up to 1080p. The square's frame takes 360p at 100%; the larger view, as wide as your display allows, takes up to 1080p. Resizing the window keeps the picture that plays; changing the view or the quality fetches another, and the one before plays on until it comes.
+- **Auto**, the default, picks for the frame the picture shows in: the smallest picture of at least 1.5 times the frame at your zoom, or more on a display that has more pixels, up to 1080p. The square's frame takes 360p at 100%; the larger view, as wide as your display allows, takes up to 1080p, and so does the [full-screen player](desktop.md#the-full-screen-player), which picks for the whole of your screen. Resizing the window keeps the picture that plays; changing the view or the quality fetches another, and the one before plays on until it comes.
 - **A height you choose** stays for later videos. A video without it plays the nearest lower height it has. A picture that doesn't play at a height, as one the system can't decode, steps down to the next lower one once, and a toast says so; if that doesn't play either, the cover stays.
 
 What a minute of the picture costs, about, as YouTube serves it in VP9, beside the sound. A picture of 60 frames a second, as many are at 720p and up, costs two to three times as much:

@@ -230,7 +230,8 @@ func (s *shell) zoomRow(c *ui.Context) {
 }
 
 // useMenuBar gives macOS's menu bar the system's menus, but a View menu
-// whose items refresh the page and zoom MixMusic, and a Window menu with
+// whose items refresh the page, zoom MixMusic, put it in full screen and
+// open the full-screen player (fullscreen.go), and a Window menu with
 // Keep on Top (windowMenu). It leaves out Reload
 // and Force Reload, which do nothing in a window of native interface and
 // took ⌘R from Repeat and ⇧⌘R from Refresh this page. The items have no
@@ -265,7 +266,7 @@ func (s *shell) menuBar() []*mygo.MenuItem {
 		{Role: mygo.RoleAppMenu},
 		{Role: mygo.RoleFileMenu},
 		{Role: mygo.RoleEditMenu},
-		{Label: locales.MenuView(), Submenu: []*mygo.MenuItem{
+		{Label: locales.MenuView(), Submenu: append([]*mygo.MenuItem{
 			{Label: locales.MenuRefreshPage(), Click: run(s.refreshPage)},
 			{Role: mygo.RoleToggleDevTools},
 			mygo.Separator(),
@@ -273,8 +274,9 @@ func (s *shell) menuBar() []*mygo.MenuItem {
 			s.zoomIn,
 			{Label: locales.MenuZoomOut(), Click: run(func() { s.zoomBy(-1) })},
 			mygo.Separator(),
-			{Role: mygo.RoleToggleFullScreen},
-		}},
+			// Full screen and the full-screen player, by MixMusic's commands
+			// (#605).
+		}, s.fullScreenItems()...)},
 		s.windowMenu(),
 	}
 }

@@ -85,6 +85,7 @@ func (s *shell) nowPlayingPage(c *ui.Context) {
 					s.videoToggle(c)
 					s.videoViewButtons(c, true)
 					s.highlightButton(c)
+					s.fullPlayerButton(c, "now-full", 18)
 					// An episode has details, not lyrics: nothing to show full screen.
 					if !t.IsEpisode() && s.iconButton(c, "now-stage", "expand", locales.LyricsFullScreen(), false, 18).Clicked() {
 						s.toggleStage()

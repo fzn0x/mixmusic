@@ -68,6 +68,15 @@ const (
 	LyricsSizeStep = 0.1
 )
 
+// The bounds of the size of the full-screen player's lyrics, in points,
+// which its Smaller and Larger move by FullPlayerLyricsStep (#605). The
+// window's width sets the size they start from (FullPlayerLyricsMove).
+const (
+	MinFullPlayerLyrics  = 24
+	MaxFullPlayerLyrics  = 64
+	FullPlayerLyricsStep = 4
+)
+
 // The bounds of the scale of the lyrics' text in the panel, on the now
 // playing page and in the mini player (LyricsTextSize), over Text size and
 // Zoom, and the step the settings move it by.
@@ -201,6 +210,13 @@ type Lyrics struct {
 	// LyricsSize scales the text of the full-screen lyrics, from
 	// MinLyricsSize to MaxLyricsSize, in steps of LyricsSizeStep.
 	LyricsSize float64 `json:"lyricsSize"`
+	// FullPlayerLyricsMove moves the size of the full-screen player's
+	// lyrics, which steps with its window's width, by this many points: a
+	// multiple of FullPlayerLyricsStep, as far either way as
+	// MaxFullPlayerLyrics is from MinFullPlayerLyrics, 0 at first. The
+	// size shown stays within MinFullPlayerLyrics and MaxFullPlayerLyrics
+	// (#605).
+	FullPlayerLyricsMove int `json:"fullPlayerLyricsMove"`
 	// LyricsBall has a ball bounce from word to word over the line of the
 	// full-screen lyrics that is sung, for lyrics timed word by word.
 	LyricsBall bool `json:"lyricsBall"`
@@ -274,6 +290,7 @@ func (l Lyrics) clean() Lyrics {
 		l.LyricsSize = 1
 	}
 	l.LyricsSize = math.Round(l.LyricsSize*10) / 10
+	l.FullPlayerLyricsMove = CleanFullPlayerLyricsMove(l.FullPlayerLyricsMove)
 	l.LyricsOffset = CleanLyricsOffset(l.LyricsOffset)
 	if !slices.Contains(LyricBallMotions, l.LyricsBallMotion) {
 		l.LyricsBallMotion = LyricBallMotions[0]
@@ -306,6 +323,15 @@ func (l Lyrics) clean() Lyrics {
 	}
 	l.LyricsRomanize = romanize
 	return l
+}
+
+// CleanFullPlayerLyricsMove is the move of the full-screen player's lyrics
+// n, in points, as far either way as MaxFullPlayerLyrics is from
+// MinFullPlayerLyrics, and a multiple of FullPlayerLyricsStep, toward 0.
+func CleanFullPlayerLyricsMove(n int) int {
+	room := MaxFullPlayerLyrics - MinFullPlayerLyrics
+	n = min(max(n, -room), room)
+	return n / FullPlayerLyricsStep * FullPlayerLyricsStep
 }
 
 // cleanStep is x within lo and hi, rounded to their step, which divides

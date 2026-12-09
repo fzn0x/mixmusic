@@ -72,7 +72,8 @@ func (s *shell) commands() []command {
 		{"view.queue", locales.CmdViewQueue(), "Mod+J", locales.CmdGroupView(), func() { s.togglePanel("queue") }},
 		{"queue.saveAsMix", locales.SaveQueueCommand(), "", locales.CmdGroupPlayback(), s.saveQueueAsMix},
 		{"view.lyrics", locales.CmdViewLyrics(), "Mod+Shift+L", locales.CmdGroupView(), func() { s.togglePanel("lyrics") }},
-		{"view.lyricsStage", locales.CmdViewLyricsStage(), "Mod+Shift+F", locales.CmdGroupView(), s.toggleStage},
+		// Its keys are the full-screen player's now (fullscreen.go).
+		{"view.lyricsStage", locales.CmdViewLyricsStage(), "", locales.CmdGroupView(), s.toggleStage},
 		{"view.lyricsFind", locales.LyricsFind(), "", locales.CmdGroupView(), s.findInLyrics},
 		{"view.palette", locales.CmdViewPalette(), "Mod+K", locales.CmdGroupView(), func() { s.paletteOpen = !s.paletteOpen }},
 		{"view.mini", locales.CmdViewMini(), "Mod+M", locales.CmdGroupView(), s.showMini},
@@ -97,6 +98,8 @@ func (s *shell) commands() []command {
 	cmds = append(cmds, s.backupCommands()...)
 	cmds = append(cmds, s.themeCommands...)
 	cmds = append(cmds, s.floatingLyricsCommands()...)
+	// Full screen, and the full-screen player (#605).
+	cmds = append(cmds, s.fullScreenCommands()...)
 	cmds = append(cmds, s.lyricStyleCommands()...)
 	cmds = append(cmds, s.identifyCommands()...)
 	cmds = append(cmds, s.privateCommands()...)
@@ -125,6 +128,8 @@ func (s *shell) commands() []command {
 // which a phone never does.
 var computerCommands = map[string]bool{
 	"view.mini": true, "view.keepOnTop": true, "settings.openFile": true,
+	// A phone's window fills its screen, as its now playing sheet does.
+	"view.fullScreen": true, "view.fullPlayer": true,
 	"backup.now": true, "backup.restore": true, "backup.undo": true,
 	// Song recognition hears a computer (#637).
 	"identify.song": true,

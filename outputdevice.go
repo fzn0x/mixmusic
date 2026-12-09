@@ -175,6 +175,11 @@ type outputSlot struct {
 	// moon tells that the sleep timer's button showed with no timer: it
 	// gives way to the device button (sleeptimer.go).
 	moon bool
+	// comments tells that the comments' button showed, which gives way to
+	// the device button too, and commentsWait that it waits for room, or
+	// came in this frame, which the room measured knows nothing of yet:
+	// the moon gives way to it (comments.go).
+	comments, commentsWait bool
 }
 
 // fits reports whether the device button fits beside the others: once

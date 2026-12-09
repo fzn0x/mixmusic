@@ -50,11 +50,11 @@ func (s *shell) sleepButton(c *ui.Context, room *outputSlot) {
 	// With no timer, the moon gives way to the device button, which a
 	// narrow window has room for alone: it shows once there is room for it
 	// and a little more, and while it showed, until none is left; never while
-	// the device button waits for room. A timer that runs always shows, as
-	// its time left. Its menu is also in the palette, the mini player and
-	// the tray.
+	// the device button waits for room, nor the comments' button
+	// (comments.go). A timer that runs always shows, as its time left. Its
+	// menu is also in the palette, the mini player and the tray.
 	if !on {
-		waits := s.outputChoice() && !room.shown
+		waits := s.outputChoice() && !room.shown || room.commentsWait
 		if room.moon {
 			room.moon = !waits && room.free >= 1
 		} else {

@@ -103,6 +103,40 @@ func (v *commentsView) reset(video string, sort int) {
 	*v = commentsView{video: video, sort: sort, gen: v.gen + 1, count: -1, sorts: sorts, seen: map[string]bool{}, whole: whole}
 }
 
+// roomComments is the width the comments' button needs beside the others
+// in the player bar, with its gap.
+const roomComments = 36
+
+// commentsButton shows and hides the comments, beside the lyrics' and the
+// queue's buttons, where the player bar has room for it. It gives way to
+// the device button, which a narrow window has room for alone, and the moon
+// to it (sleeptimer.go): it shows once there is room for it and a little
+// more, and while it showed, until none is left; never while the device
+// button waits for room; and always while the comments show, to hide them.
+// The palette's command shows them whatever the room, and in two panes the
+// now playing sheet's chip does too.
+func (s *shell) commentsButton(c *ui.Context, room *outputSlot) {
+	open, was := s.panelOpen(panelComments), room.comments
+	waits := s.outputChoice() && !room.shown
+	switch {
+	case open:
+		room.comments = true
+	case was:
+		room.comments = !waits && room.free >= 1
+	default:
+		room.comments = !waits && room.free >= roomComments+4
+	}
+	room.commentsWait = !room.comments || !was
+	if !room.comments {
+		// Without the gap before it.
+		ui.Row(c.Key("comments-slot")).Shrink(0).MarginEnd(-4)
+		return
+	}
+	if s.iconButton(c, "comments", "comments", locales.CommentsTitle(), open, 18).Clicked() {
+		s.togglePanel(panelComments)
+	}
+}
+
 // commentsPanel is the side panel of the comments.
 func (s *shell) commentsPanel(c *ui.Context) {
 	s.panelHead(c, locales.CommentsTitle(), nil)

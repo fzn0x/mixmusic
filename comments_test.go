@@ -415,8 +415,8 @@ func TestCommentsCommand(t *testing.T) {
 }
 
 // TestCommentsInTheSheet shows the comments as the now playing sheet's
-// fourth page on a phone, by its chip, and in a tablet's two panes from
-// the player bar's button.
+// fourth page on a phone, by its chip, and in a tablet's two panes, whose
+// player bar has no room for their button, by the palette's command.
 func TestCommentsInTheSheet(t *testing.T) {
 	f := &fakeComments{
 		pages: map[string]youtube.VideoPage{"1": {VideoID: "1", Comments: "top"}},
@@ -435,7 +435,7 @@ func TestCommentsInTheSheet(t *testing.T) {
 	two := newTestShellWith(t, nil, func(a *app.App) player.Services { return testPlayer{a: a} },
 		player.Saved{Tracks: []media.Track{testTracks[0]}})
 	tt2 := testerOf(t, two, 800, 1000)
-	click(t, two, tt2, locales.CommentsTitle())
+	runCommand(t, two, tt2, "view.comments")
 	settle(tt2)
 	if !two.phone.sheet || two.phone.pages.Page != sheetComments {
 		t.Errorf("two panes: the sheet %v at page %d", two.phone.sheet, two.phone.pages.Page)
@@ -459,5 +459,42 @@ func TestCommentsRefresh(t *testing.T) {
 	until(t, s, tt, "the comments again", func() bool { return tt.HasText("Comment number 1") })
 	if got := f.asks(); !slices.Equal(got, []string{"page:vid1", "vid1:top", "page:vid1", "vid1:top"}) {
 		t.Errorf("asked %q", got)
+	}
+}
+
+// TestCommentsButtonGivesWay gives the device button the room of a player
+// bar 1280 wide, which has room for it alone, and the comments' button the
+// moon's: a wider bar shows all three. While the comments show, their
+// button does too, to hide them.
+func TestCommentsButtonGivesWay(t *testing.T) {
+	withComments(t, &fakeComments{pages: map[string]youtube.VideoPage{}})
+	s := outputShell(t, func() []app.OutputDevice {
+		return []app.OutputDevice{{ID: "sp", Name: "Speakers"}, {ID: "hp", Name: "Headphones"}}
+	})
+	tt := testerOf(t, s, 1280, 820)
+	settleOutput(t, s, tt)
+	_, device := tt.Find("Output device: System default")
+	_, comments := tt.Find(locales.CommentsTitle())
+	if !device || comments || sleepLabel(tt) != "" {
+		t.Errorf("1280 wide: the device button %v, the comments' %v, the moon %q", device, comments, sleepLabel(tt))
+	}
+	runCommand(t, s, tt, "view.comments")
+	outputFrames(s, tt)
+	if b, ok := tt.Find(locales.CommentsTitle()); !ok || b.X+b.W > 1280 {
+		t.Errorf("the comments show, their button at %v, %v", b, ok)
+	}
+	runCommand(t, s, tt, "view.comments")
+	tt.SetSize(1600, 820)
+	settleOutput(t, s, tt)
+	outputFrames(s, tt)
+	_, device = tt.Find("Output device: System default")
+	_, comments = tt.Find(locales.CommentsTitle())
+	if !device || !comments || sleepLabel(tt) == "" {
+		t.Errorf("1600 wide: the device button %v, the comments' %v, the moon %q", device, comments, sleepLabel(tt))
+	}
+	for _, label := range []string{"Volume", "Open the mini player"} {
+		if r, ok := tt.Find(label); !ok || r.X+r.W > 1600 {
+			t.Errorf("%q is at %v, out of the window", label, r)
+		}
 	}
 }

@@ -8102,6 +8102,24 @@ func (msgs Messages) CmdThemeTitle(name string) string {
 	return Catalog.Format(msgs.locale, "cmdThemeTitle", map[string]any{"name": name})
 }
 
+// CmdViewComments says "Show or hide the comments"
+// in the language the app shows.
+//
+// The command, in the command palette and Settings › Shortcuts, that
+// shows or hides the side panel of the comments of the track that plays
+// (#585).
+func CmdViewComments() string { return In(i18n.Locale()).CmdViewComments() }
+
+// CmdViewComments says "Show or hide the comments"
+// in the language of msgs.
+//
+// The command, in the command palette and Settings › Shortcuts, that
+// shows or hides the side panel of the comments of the track that plays
+// (#585).
+func (msgs Messages) CmdViewComments() string {
+	return Catalog.Format(msgs.locale, "cmdViewComments", nil)
+}
+
 // CmdViewFloatingLyrics says "Show or hide floating lyrics"
 // in the language the app shows.
 //
@@ -9354,6 +9372,348 @@ func ColorFileUnreadKept(error string, time_ string) string {
 // in the language of msgs.
 func (msgs Messages) ColorFileUnreadKept(error string, time_ string) string {
 	return Catalog.Format(msgs.locale, "colorFileUnreadKept", map[string]any{"error": error, "time": time_})
+}
+
+// CommentsCount says "{n, plural, one {{count} comment} other {{count} comments}}"
+// in the language the app shows.
+//
+// Over the comments of the track that plays: how many comments its video
+// has on YouTube. {count} is the number written out, as 2,463,240.
+func CommentsCount(n int, count string) string { return In(i18n.Locale()).CommentsCount(n, count) }
+
+// CommentsCount says "{n, plural, one {{count} comment} other {{count} comments}}"
+// in the language of msgs.
+//
+// Over the comments of the track that plays: how many comments its video
+// has on YouTube. {count} is the number written out, as 2,463,240.
+func (msgs Messages) CommentsCount(n int, count string) string {
+	return Catalog.Format(msgs.locale, "commentsCount", map[string]any{"n": n, "count": count})
+}
+
+// CommentsEdited says "{time} (edited)"
+// in the language the app shows.
+//
+// Beside the name of a comment's author: when the comment was written, for
+// a comment its author edited since. {time} is how long ago, in the app's
+// language, as "7 years ago".
+func CommentsEdited(time_ string) string { return In(i18n.Locale()).CommentsEdited(time_) }
+
+// CommentsEdited says "{time} (edited)"
+// in the language of msgs.
+//
+// Beside the name of a comment's author: when the comment was written, for
+// a comment its author edited since. {time} is how long ago, in the app's
+// language, as "7 years ago".
+func (msgs Messages) CommentsEdited(time_ string) string {
+	return Catalog.Format(msgs.locale, "commentsEdited", map[string]any{"time": time_})
+}
+
+// CommentsHearted says "The creator gave it a heart"
+// in the language the app shows.
+//
+// Label and tooltip of the heart under a comment that the video's creator
+// gave a heart on YouTube.
+func CommentsHearted() string { return In(i18n.Locale()).CommentsHearted() }
+
+// CommentsHearted says "The creator gave it a heart"
+// in the language of msgs.
+//
+// Label and tooltip of the heart under a comment that the video's creator
+// gave a heart on YouTube.
+func (msgs Messages) CommentsHearted() string {
+	return Catalog.Format(msgs.locale, "commentsHearted", nil)
+}
+
+// CommentsHideReplies says "Hide replies"
+// in the language the app shows.
+//
+// The button under a comment while its replies show under it: it hides
+// them.
+func CommentsHideReplies() string { return In(i18n.Locale()).CommentsHideReplies() }
+
+// CommentsHideReplies says "Hide replies"
+// in the language of msgs.
+//
+// The button under a comment while its replies show under it: it hides
+// them.
+func (msgs Messages) CommentsHideReplies() string {
+	return Catalog.Format(msgs.locale, "commentsHideReplies", nil)
+}
+
+// CommentsLikes says "{n, plural, one {{count} like} other {{count} likes}}"
+// in the language the app shows.
+//
+// Label, for screen readers, of the count of likes beside a thumb under a
+// comment. {count} is the count as YouTube rounds it, as 572K.
+func CommentsLikes(n int, count string) string { return In(i18n.Locale()).CommentsLikes(n, count) }
+
+// CommentsLikes says "{n, plural, one {{count} like} other {{count} likes}}"
+// in the language of msgs.
+//
+// Label, for screen readers, of the count of likes beside a thumb under a
+// comment. {count} is the count as YouTube rounds it, as 572K.
+func (msgs Messages) CommentsLikes(n int, count string) string {
+	return Catalog.Format(msgs.locale, "commentsLikes", map[string]any{"n": n, "count": count})
+}
+
+// CommentsMoreReplies says "Show more replies"
+// in the language the app shows.
+//
+// Link under the replies shown of a comment, which loads more of them.
+func CommentsMoreReplies() string { return In(i18n.Locale()).CommentsMoreReplies() }
+
+// CommentsMoreReplies says "Show more replies"
+// in the language of msgs.
+//
+// Link under the replies shown of a comment, which loads more of them.
+func (msgs Messages) CommentsMoreReplies() string {
+	return Catalog.Format(msgs.locale, "commentsMoreReplies", nil)
+}
+
+// CommentsNewest says "Newest"
+// in the language the app shows.
+//
+// The choice of the switch over the comments that shows the newest comments
+// first.
+func CommentsNewest() string { return In(i18n.Locale()).CommentsNewest() }
+
+// CommentsNewest says "Newest"
+// in the language of msgs.
+//
+// The choice of the switch over the comments that shows the newest comments
+// first.
+func (msgs Messages) CommentsNewest() string {
+	return Catalog.Format(msgs.locale, "commentsNewest", nil)
+}
+
+// CommentsNoneYet says "No comments yet."
+// in the language the app shows.
+//
+// The comments' panel for a video nobody commented on yet.
+func CommentsNoneYet() string { return In(i18n.Locale()).CommentsNoneYet() }
+
+// CommentsNoneYet says "No comments yet."
+// in the language of msgs.
+//
+// The comments' panel for a video nobody commented on yet.
+func (msgs Messages) CommentsNoneYet() string {
+	return Catalog.Format(msgs.locale, "commentsNoneYet", nil)
+}
+
+// CommentsNotOnYouTube says "This track has no comments: they come from YouTube, for tracks of YouTube Music and Spotify."
+// in the language the app shows.
+//
+// The comments' panel for a track that has none to read: a file on this
+// computer, a track of the user's music server, or an episode of a
+// podcast's feed. The comments are those of the page of the track's video
+// on YouTube.
+func CommentsNotOnYouTube() string { return In(i18n.Locale()).CommentsNotOnYouTube() }
+
+// CommentsNotOnYouTube says "This track has no comments: they come from YouTube, for tracks of YouTube Music and Spotify."
+// in the language of msgs.
+//
+// The comments' panel for a track that has none to read: a file on this
+// computer, a track of the user's music server, or an episode of a
+// podcast's feed. The comments are those of the page of the track's video
+// on YouTube.
+func (msgs Messages) CommentsNotOnYouTube() string {
+	return Catalog.Format(msgs.locale, "commentsNotOnYouTube", nil)
+}
+
+// CommentsOff says "Comments are turned off for this video."
+// in the language the app shows.
+//
+// The comments' panel when the video's comments are turned off on YouTube,
+// as for a video made for children, or a live stream that has a live chat
+// in their place.
+func CommentsOff() string { return In(i18n.Locale()).CommentsOff() }
+
+// CommentsOff says "Comments are turned off for this video."
+// in the language of msgs.
+//
+// The comments' panel when the video's comments are turned off on YouTube,
+// as for a video made for children, or a live stream that has a live chat
+// in their place.
+func (msgs Messages) CommentsOff() string {
+	return Catalog.Format(msgs.locale, "commentsOff", nil)
+}
+
+// CommentsOrder says "Order of the comments"
+// in the language the app shows.
+//
+// Label, for screen readers, of the switch over the comments between Top
+// and Newest.
+func CommentsOrder() string { return In(i18n.Locale()).CommentsOrder() }
+
+// CommentsOrder says "Order of the comments"
+// in the language of msgs.
+//
+// Label, for screen readers, of the switch over the comments between Top
+// and Newest.
+func (msgs Messages) CommentsOrder() string {
+	return Catalog.Format(msgs.locale, "commentsOrder", nil)
+}
+
+// CommentsPinned says "Pinned"
+// in the language the app shows.
+//
+// Above a comment that the video's creator pinned at the top of the
+// comments, beside a pin.
+func CommentsPinned() string { return In(i18n.Locale()).CommentsPinned() }
+
+// CommentsPinned says "Pinned"
+// in the language of msgs.
+//
+// Above a comment that the video's creator pinned at the top of the
+// comments, beside a pin.
+func (msgs Messages) CommentsPinned() string {
+	return Catalog.Format(msgs.locale, "commentsPinned", nil)
+}
+
+// CommentsPlayToSee says "Play a track to read its comments."
+// in the language the app shows.
+//
+// The comments' panel while nothing plays.
+func CommentsPlayToSee() string { return In(i18n.Locale()).CommentsPlayToSee() }
+
+// CommentsPlayToSee says "Play a track to read its comments."
+// in the language of msgs.
+//
+// The comments' panel while nothing plays.
+func (msgs Messages) CommentsPlayToSee() string {
+	return Catalog.Format(msgs.locale, "commentsPlayToSee", nil)
+}
+
+// CommentsReadMore says "Read more"
+// in the language the app shows.
+//
+// Link under a long comment, of which only the first lines show: it shows
+// the comment whole.
+func CommentsReadMore() string { return In(i18n.Locale()).CommentsReadMore() }
+
+// CommentsReadMore says "Read more"
+// in the language of msgs.
+//
+// Link under a long comment, of which only the first lines show: it shows
+// the comment whole.
+func (msgs Messages) CommentsReadMore() string {
+	return Catalog.Format(msgs.locale, "commentsReadMore", nil)
+}
+
+// CommentsReplies says "{n, plural, one {{count} reply} other {{count} replies}}"
+// in the language the app shows.
+//
+// The button under a comment that shows its replies under it. {count} is
+// the number written out, as 745.
+func CommentsReplies(n int, count string) string { return In(i18n.Locale()).CommentsReplies(n, count) }
+
+// CommentsReplies says "{n, plural, one {{count} reply} other {{count} replies}}"
+// in the language of msgs.
+//
+// The button under a comment that shows its replies under it. {count} is
+// the number written out, as 745.
+func (msgs Messages) CommentsReplies(n int, count string) string {
+	return Catalog.Format(msgs.locale, "commentsReplies", map[string]any{"n": n, "count": count})
+}
+
+// CommentsShowLess says "Show less"
+// in the language the app shows.
+//
+// The link under a long comment while it shows whole: it shows only its
+// first lines again.
+func CommentsShowLess() string { return In(i18n.Locale()).CommentsShowLess() }
+
+// CommentsShowLess says "Show less"
+// in the language of msgs.
+//
+// The link under a long comment while it shows whole: it shows only its
+// first lines again.
+func (msgs Messages) CommentsShowLess() string {
+	return Catalog.Format(msgs.locale, "commentsShowLess", nil)
+}
+
+// CommentsShowReplies says "Show replies"
+// in the language the app shows.
+//
+// The button under a comment that shows its replies under it, when YouTube
+// doesn't say how many there are.
+func CommentsShowReplies() string { return In(i18n.Locale()).CommentsShowReplies() }
+
+// CommentsShowReplies says "Show replies"
+// in the language of msgs.
+//
+// The button under a comment that shows its replies under it, when YouTube
+// doesn't say how many there are.
+func (msgs Messages) CommentsShowReplies() string {
+	return Catalog.Format(msgs.locale, "commentsShowReplies", nil)
+}
+
+// CommentsTitle says "Comments"
+// in the language the app shows.
+//
+// Title of the side panel of the comments of the track that plays, which
+// MixMusic reads from YouTube (#585); also the label and tooltip of the
+// panel's button in the player bar, and the chip of the comments' page in
+// the now playing sheet on a phone.
+func CommentsTitle() string { return In(i18n.Locale()).CommentsTitle() }
+
+// CommentsTitle says "Comments"
+// in the language of msgs.
+//
+// Title of the side panel of the comments of the track that plays, which
+// MixMusic reads from YouTube (#585); also the label and tooltip of the
+// panel's button in the player bar, and the chip of the comments' page in
+// the now playing sheet on a phone.
+func (msgs Messages) CommentsTitle() string {
+	return Catalog.Format(msgs.locale, "commentsTitle", nil)
+}
+
+// CommentsTop says "Top"
+// in the language the app shows.
+//
+// The choice of the switch over the comments that shows YouTube's top
+// comments first, as YouTube's own sort menu calls them.
+func CommentsTop() string { return In(i18n.Locale()).CommentsTop() }
+
+// CommentsTop says "Top"
+// in the language of msgs.
+//
+// The choice of the switch over the comments that shows YouTube's top
+// comments first, as YouTube's own sort menu calls them.
+func (msgs Messages) CommentsTop() string {
+	return Catalog.Format(msgs.locale, "commentsTop", nil)
+}
+
+// CommentsVerified says "Verified"
+// in the language the app shows.
+//
+// Label and tooltip of the check mark after the name of a comment's author
+// whose YouTube channel is verified.
+func CommentsVerified() string { return In(i18n.Locale()).CommentsVerified() }
+
+// CommentsVerified says "Verified"
+// in the language of msgs.
+//
+// Label and tooltip of the check mark after the name of a comment's author
+// whose YouTube channel is verified.
+func (msgs Messages) CommentsVerified() string {
+	return Catalog.Format(msgs.locale, "commentsVerified", nil)
+}
+
+// CommentsWaitRecording says "The comments show once MixMusic finds the YouTube Music recording that plays for this track."
+// in the language the app shows.
+//
+// The comments' panel for a Spotify track whose recording on YouTube Music
+// isn't found yet: its comments are those of that recording on YouTube.
+func CommentsWaitRecording() string { return In(i18n.Locale()).CommentsWaitRecording() }
+
+// CommentsWaitRecording says "The comments show once MixMusic finds the YouTube Music recording that plays for this track."
+// in the language of msgs.
+//
+// The comments' panel for a Spotify track whose recording on YouTube Music
+// isn't found yet: its comments are those of that recording on YouTube.
+func (msgs Messages) CommentsWaitRecording() string {
+	return Catalog.Format(msgs.locale, "commentsWaitRecording", nil)
 }
 
 // CompactHeadMore says "More for {title}"
@@ -50864,6 +51224,38 @@ func TrackInfoLevelling(line string) string { return In(i18n.Locale()).TrackInfo
 // in the language of msgs.
 func (msgs Messages) TrackInfoLevelling(line string) string {
 	return Catalog.Format(msgs.locale, "trackInfoLevelling", map[string]any{"line": line})
+}
+
+// TrackInfoLikes says "Likes"
+// in the language the app shows.
+//
+// Label of the row of Track info that says how many people like the track's
+// video on YouTube, exactly, as YouTube's website counts them (#585).
+func TrackInfoLikes() string { return In(i18n.Locale()).TrackInfoLikes() }
+
+// TrackInfoLikes says "Likes"
+// in the language of msgs.
+//
+// Label of the row of Track info that says how many people like the track's
+// video on YouTube, exactly, as YouTube's website counts them (#585).
+func (msgs Messages) TrackInfoLikes() string {
+	return Catalog.Format(msgs.locale, "trackInfoLikes", nil)
+}
+
+// TrackInfoLikesHidden says "Not shown on YouTube"
+// in the language the app shows.
+//
+// The value of the Likes row of Track info when YouTube shows no count of
+// likes for the video, as when its uploader hides it.
+func TrackInfoLikesHidden() string { return In(i18n.Locale()).TrackInfoLikesHidden() }
+
+// TrackInfoLikesHidden says "Not shown on YouTube"
+// in the language of msgs.
+//
+// The value of the Likes row of Track info when YouTube shows no count of
+// likes for the video, as when its uploader hides it.
+func (msgs Messages) TrackInfoLikesHidden() string {
+	return Catalog.Format(msgs.locale, "trackInfoLikesHidden", nil)
 }
 
 // TrackInfoListAnd says "{first}, {next}"

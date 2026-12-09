@@ -180,6 +180,12 @@ func parsePlays(s string) (int64, bool) {
 			break
 		}
 	}
+	return parseCount(num)
+}
+
+// parseCount reads a count as YouTube abbreviates it in English, as
+// "1.2B", "572K", "2,997" or "148".
+func parseCount(num string) (int64, bool) {
 	scale := 1.0
 	for suffix, v := range map[string]float64{"K": 1e3, "M": 1e6, "B": 1e9} {
 		if n, ok := strings.CutSuffix(num, suffix); ok {

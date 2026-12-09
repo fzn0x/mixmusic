@@ -2,10 +2,10 @@ package main
 
 // The now playing sheet (#890): the player bar of the phone's layout
 // opens it, full height, over the page, as the lyrics and queue buttons of
-// a tablet's two panes do at their pages (#892). Its three pages, which a
+// a tablet's two panes do at their pages (#892). Its four pages, which a
 // finger swipes between or its chips choose, hold the cover and the
-// controls, the lyrics, and the queue. A swipe down, a tap above it and
-// back close it.
+// controls, the lyrics, the queue, and the comments (comments.go). A swipe
+// down, a tap above it and back close it.
 
 import (
 	"github.com/egoist/mygo/ui"
@@ -20,8 +20,16 @@ const (
 	sheetPlaying = iota
 	sheetLyrics
 	sheetQueue
+	sheetComments
 	sheetPages
 )
+
+// sheetChips is where the chips of the sheet's pages scrolled, and the
+// page whose chip they last brought into view.
+type sheetChips struct {
+	scroll ui.ScrollState
+	page   int
+}
 
 // sheetGap is the room the sheet leaves above it, under the status bar.
 const sheetGap = 8
@@ -57,15 +65,25 @@ func (s *shell) nowSheet(c *ui.Context) {
 }
 
 // nowSheetContent is what the sheet holds: a way to close it and the chips
-// of its pages, over the pages.
+// of its pages, over the pages. The chips scroll across where the screen
+// is too narrow for them all, rather than take a second line, and bring
+// the chip of the page shown into view as it changes.
 func (s *shell) nowSheetContent(c *ui.Context) {
 	pg := &s.phone.pages
-	titles := []string{locales.NowPlayingTitle(), s.lyricsTitle(), locales.PanelUpNext()}
+	titles := []string{locales.NowPlayingTitle(), s.lyricsTitle(), locales.PanelUpNext(), locales.CommentsTitle()}
 	ui.Row(c).Shrink(0).Gap(8).Padding(0, 12, 8).AlignItems(ui.Center).Children(func() {
 		if s.iconButton(c, "sheet-close", "chevronDown", locales.PanelClose(locales.NowPlayingTitle()), false, 20).Clicked() {
 			s.phone.sheet = false
 		}
-		ui.Row(c).Grow(1).MinWidth(0).Children(func() {
+		// As tall as a chip: the chips' row, which wraps, measures for
+		// the scroller's width.
+		chips := ui.ScrollHorizontal(c.Key("sheet-chips")).Grow(1).MinWidth(0).Height(32)
+		at := ui.Local(chips, "at", func() sheetChips { return sheetChips{page: -1} })
+		if at.page != pg.Page {
+			at.page = pg.Page
+			at.scroll.ScrollTo(at.scroll.MaxX*float32(pg.Page)/float32(sheetPages-1), 0, ui.Smooth)
+		}
+		chips.TrackScroll(&at.scroll).Children(func() {
 			words := make([]string, len(titles))
 			for i, t := range titles {
 				words[i] = s.lk.words(t)
@@ -88,6 +106,8 @@ func (s *shell) nowSheetContent(c *ui.Context) {
 				s.queueEntries(c)
 				s.queuePickBar(c)
 			})
+		case sheetComments:
+			s.sheetCommentsPage(c)
 		}
 	}).Grow(1).MinHeight(0)
 }

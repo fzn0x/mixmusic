@@ -1,0 +1,92 @@
+{
+ "currentVideoEndpoint": {
+  "watchEndpoint": {
+   "videoId": "dQw4w9WgXcQ"
+  }
+ },
+ "contents": {
+  "twoColumnWatchNextResults": {
+   "results": {
+    "results": {
+     "contents": [
+      {},
+      {
+       "videoPrimaryInfoRenderer": {
+        "videoActions": {
+         "menuRenderer": {
+          "topLevelButtons": [
+           {
+            "segmentedLikeDislikeButtonViewModel": {
+             "likeCountEntity": {
+              "expandedLikeCountIfDisliked": {
+               "content": "19,533,278"
+              },
+              "expandedLikeCountIfIndifferent": {
+               "content": "19,533,278"
+              },
+              "expandedLikeCountIfLiked": {
+               "content": "19,533,279"
+              },
+              "key": "EgtkUXc0dzlXZ1hjUSC9AygB",
+              "likeButtonA11yText": {
+               "content": "like this video along with 19,533,279 other people"
+              },
+              "likeCountIfDisliked": {
+               "content": "19M"
+              },
+              "likeCountIfDislikedNumber": "19533278",
+              "likeCountIfIndifferent": {
+               "content": "19M"
+              },
+              "likeCountIfIndifferentNumber": "19533278",
+              "likeCountIfLiked": {
+               "content": "19M"
+              },
+              "likeCountIfLikedNumber": "19533279",
+              "likeCountLabel": {
+               "content": "Likes"
+              },
+              "sentimentFactoidA11yTextIfDisliked": {
+               "content": "19,533,278 likes"
+              },
+              "sentimentFactoidA11yTextIfLiked": {
+               "content": "19,533,279 likes"
+              },
+              "shouldExpandLikeCount": false
+             }
+            }
+           },
+           {}
+          ]
+         }
+        }
+       }
+      },
+      {},
+      {},
+      {
+       "itemSectionRenderer": {
+        "contents": [
+         {
+          "continuationItemRenderer": {
+           "continuationEndpoint": {
+            "commandMetadata": {
+             "webCommandMetadata": {}
+            },
+            "continuationCommand": {
+             "token": "Eg0SC2RRdzR3OVdnWGNRGAYyJSIRIgtkUXc0dzlXZ1hjUTAAeAJCEGNvbW1lbnRzLXNlY3Rpb24%3D"
+            }
+           }
+          }
+         }
+        ],
+        "sectionIdentifier": "comment-item-section",
+        "targetId": "comments-section"
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

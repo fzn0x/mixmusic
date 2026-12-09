@@ -54,10 +54,12 @@ func (s *shell) trackInfoItem(m *ui.Menu, t media.Track) {
 	}
 }
 
-// showTrackInfo shows the Track info of t, read anew.
+// showTrackInfo shows the Track info of t, read anew, and its likes once
+// more where they failed (trackinfolikes.go).
 func (s *shell) showTrackInfo(t media.Track) {
 	s.trackInfo = trackInfoView{open: true, track: t}
 	s.forget(trackInfoKey(t))
+	s.forgetFailedLikes(t)
 }
 
 func trackInfoKey(t media.Track) string { return "track-info:" + t.ID }
@@ -153,6 +155,10 @@ func (s *shell) trackInfoBody(c *ui.Context, t media.Track, l *loaded[app.TrackI
 	s.infoRows(c, trackFacts(t, l.value))
 	s.dislikeRows(c, t)
 	if rows := s.automixRows(t); len(rows) > 0 {
+		s.infoRows(c, rows)
+	}
+	// How many like it on YouTube (trackinfolikes.go).
+	if rows := s.likesRows(t); len(rows) > 0 {
 		s.infoRows(c, rows)
 	}
 	s.streamCopy(c, l.value.Stream)

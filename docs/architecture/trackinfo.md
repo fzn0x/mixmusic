@@ -1,9 +1,9 @@
 # Track info
 
 Track info, in every track's menu, shows in a dialog what a track is and
-how it plays (#342). Nothing in it asks a service but the estimate of
-dislikes, below: it tells what MixMusic's files, the resolver and the
-engine hold.
+how it plays (#342). Nothing in it asks a service but the estimate
+of dislikes and its likes, below: it tells what MixMusic's files, the
+resolver and the engine hold.
 
 - **What a file holds.** `audio.Inspect` reads the headers of a file as
   a deck opens it (`openTrack`), and `describe` tells, of the track it
@@ -60,6 +60,13 @@ engine hold.
   loads, when the service has none and on any failure there is no row,
   and nothing else of Track info waits for it or changes. Tests give the
   dialog its answers through `dislikesOf`.
+- **Likes** (`trackinfolikes.go`, #585). How many like the track's video
+  on YouTube, or its recording's for a Spotify track
+  (`Catalog.CommentsVideo`), is the exact count of the video's page on
+  YouTube's website, the answer the comments read too, checked to be of
+  that video (`comments.md`): fetched by `videoPageKey` as the dialog
+  opens, kept for each video, and asked again when it failed the last
+  time (`forgetFailedLikes`). A track without a video has no row.
 - **Copies.** `trackCopies` (`copies.go`) shows, for a song on this
   computer with two copies or more, a section "its copies": a row for each
   copy, labelled "Plays" for the best copy, the one that plays, else

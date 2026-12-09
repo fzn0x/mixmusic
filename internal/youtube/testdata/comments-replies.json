@@ -1,0 +1,172 @@
+{
+ "frameworkUpdates": {
+  "entityBatchUpdate": {
+   "mutations": [
+    {
+     "entityKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZTFWc2NlS19aICgoAQ%3D%3D",
+     "payload": {
+      "commentEntityPayload": {
+       "author": {
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/bW21QmQLLcUQ3EVekbXCr0DMEIUDdj51QEcr8IZLn2sTHFqnhCv-wbDthMSEiJy3Z_WWA3flQg=s88-c-k-c0x00ffffff-no-rj",
+        "channelId": "UCGLTNuvbpejCAf6qxil_dTQ",
+        "displayName": "@OwO-.",
+        "isArtist": false,
+        "isCreator": false,
+        "isVerified": false
+       },
+       "key": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZTFWc2NlS19aICgoAQ%3D%3D",
+       "properties": {
+        "commentId": "UgyEnXfdC-umwvTt8JF4AaABAg.91dzAxzpl_R91e1VsceK_Z",
+        "content": {
+         "content": "yeah, it's big brain time"
+        },
+        "publishedTime": "7 years ago",
+        "toolbarStateKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZTFWc2NlS19aICwoAQ%3D%3D"
+       },
+       "toolbar": {
+        "likeCountNotliked": "64K",
+        "replyCount": ""
+       }
+      }
+     }
+    },
+    {
+     "entityKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZTFWc2NlS19aICwoAQ%3D%3D",
+     "payload": {
+      "engagementToolbarStateEntityPayload": {
+       "heartState": "TOOLBAR_HEART_STATE_UNHEARTED",
+       "key": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZTFWc2NlS19aICwoAQ%3D%3D"
+      }
+     }
+    },
+    {
+     "entityKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZUdoSXFGbWNzICgoAQ%3D%3D",
+     "payload": {
+      "commentEntityPayload": {
+       "author": {
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/ytc/AIdro_nu0XBbZToBBT6BIlMbxQtZhUELdq3nXaBIv9dzBfzVKeg=s88-c-k-c0x00ffffff-no-rj",
+        "channelId": "UCy3XhzEYTzeLi1MV_mcjXIQ",
+        "displayName": "@VictorGamerLOL",
+        "isArtist": false,
+        "isCreator": false,
+        "isVerified": false
+       },
+       "key": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZUdoSXFGbWNzICgoAQ%3D%3D",
+       "properties": {
+        "commentId": "UgyEnXfdC-umwvTt8JF4AaABAg.91dzAxzpl_R91eGhIqFmcs",
+        "content": {
+         "content": "Bruh"
+        },
+        "publishedTime": "7 years ago",
+        "toolbarStateKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZUdoSXFGbWNzICwoAQ%3D%3D"
+       },
+       "toolbar": {
+        "likeCountNotliked": "32K",
+        "replyCount": ""
+       }
+      }
+     }
+    },
+    {
+     "entityKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZUdoSXFGbWNzICwoAQ%3D%3D",
+     "payload": {
+      "engagementToolbarStateEntityPayload": {
+       "heartState": "TOOLBAR_HEART_STATE_UNHEARTED",
+       "key": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZUdoSXFGbWNzICwoAQ%3D%3D"
+      }
+     }
+    },
+    {
+     "entityKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZXBjSVJvTmlHICgoAQ%3D%3D",
+     "payload": {
+      "commentEntityPayload": {
+       "author": {
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/Is1g9cj_OnTjnnDirQV2ZHws5OfMIrkemXcOK_nemV7pvstzc2SG2FoQvHfcfJxq5At3xZKE2A=s88-c-k-c0x00ffffff-no-rj",
+        "channelId": "UC3Cl2NQjEhIVyvcsfAM1nCg",
+        "displayName": "@plerberforth",
+        "isArtist": false,
+        "isCreator": false,
+        "isVerified": false
+       },
+       "key": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZXBjSVJvTmlHICgoAQ%3D%3D",
+       "properties": {
+        "commentId": "UgyEnXfdC-umwvTt8JF4AaABAg.91dzAxzpl_R91epcIRoNiG",
+        "content": {
+         "content": "You madman"
+        },
+        "publishedTime": "7 years ago",
+        "toolbarStateKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZXBjSVJvTmlHICwoAQ%3D%3D"
+       },
+       "toolbar": {
+        "likeCountNotliked": "34K",
+        "replyCount": ""
+       }
+      }
+     }
+    },
+    {
+     "entityKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZXBjSVJvTmlHICwoAQ%3D%3D",
+     "payload": {
+      "engagementToolbarStateEntityPayload": {
+       "heartState": "TOOLBAR_HEART_STATE_UNHEARTED",
+       "key": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZXBjSVJvTmlHICwoAQ%3D%3D"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "onResponseReceivedEndpoints": [
+  {
+   "appendContinuationItemsAction": {
+    "targetId": "comment-replies-item-UgyEnXfdC-umwvTt8JF4AaABAg",
+    "continuationItems": [
+     {
+      "commentViewModel": {
+       "commentId": "UgyEnXfdC-umwvTt8JF4AaABAg.91dzAxzpl_R91e1VsceK_Z",
+       "commentKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZTFWc2NlS19aICgoAQ%3D%3D",
+       "toolbarStateKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZTFWc2NlS19aICwoAQ%3D%3D"
+      }
+     },
+     {
+      "commentViewModel": {
+       "commentId": "UgyEnXfdC-umwvTt8JF4AaABAg.91dzAxzpl_R91eGhIqFmcs",
+       "commentKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZUdoSXFGbWNzICgoAQ%3D%3D",
+       "toolbarStateKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZUdoSXFGbWNzICwoAQ%3D%3D"
+      }
+     },
+     {
+      "commentViewModel": {
+       "commentId": "UgyEnXfdC-umwvTt8JF4AaABAg.91dzAxzpl_R91epcIRoNiG",
+       "commentKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZXBjSVJvTmlHICgoAQ%3D%3D",
+       "toolbarStateKey": "EjFVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZy45MWR6QXh6cGxfUjkxZXBjSVJvTmlHICwoAQ%3D%3D"
+      }
+     },
+     {
+      "continuationItemRenderer": {
+       "button": {
+        "buttonRenderer": {
+         "command": {
+          "commandMetadata": {
+           "webCommandMetadata": {}
+          },
+          "continuationCommand": {
+           "token": "Eg0SC2RRdzR3OVdnWGNRGAYy2gEKU2dldF9jb21tZW50X3dpdGhfcmVwbGllc19zdHJlYW0tLUNnZ0lnQVFWRjdmUk9CSUZDS0FnR0FFaURnb01DSjJaNi00RkVJamQzUHdDVUFCWUFRGlASGlVneUVuWGZkQy11bXd2VHQ4SkY0QWFBQkFnIgIIACoYVUN1QVhGa2dzdzFMN3hhQ2ZuZDVKSk93MgtkUXc0dzlXZ1hjUUABSDKCAQIIASgJQi9jb21tZW50LXJlcGxpZXMtaXRlbS1VZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZw%3D%3D"
+          }
+         },
+         "text": {
+          "runs": [
+           {
+            "text": "Show more replies"
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

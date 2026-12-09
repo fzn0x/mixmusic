@@ -151,8 +151,8 @@ type Appearance struct {
 	// moves while the track plays and lies flat while it doesn't (#382).
 	// It is off at first.
 	WavyProgress bool `json:"wavyProgress"`
-	// Panel is the side panel beside the pages: "queue", "lyrics" or
-	// "none". Settings from before it show the queue.
+	// Panel is the side panel beside the pages: "queue", "lyrics",
+	// "comments" or "none". Settings from before it show the queue.
 	Panel string `json:"panel"`
 }
 
@@ -201,7 +201,7 @@ func (a Appearance) clean(d Appearance) Appearance {
 	if len(a.ColorFile) > maxColorFile {
 		a.ColorFile = ""
 	}
-	if a.Panel != "lyrics" && a.Panel != "none" {
+	if !slices.Contains([]string{"lyrics", "comments", "none"}, a.Panel) {
 		a.Panel = d.Panel
 	}
 	if a.Density != DensityCompact {

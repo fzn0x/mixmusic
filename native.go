@@ -177,7 +177,7 @@ type shell struct {
 	// firewall is what the settings know of Windows Firewall
 	// (settings_firewall.go).
 	firewall firewallView
-	// panel is the side panel shown: "queue", "lyrics" or "".
+	// panel is the side panel shown: "queue", "lyrics", "comments" or "".
 	panel string
 	// mini is what the mini player keeps from frame to frame: its panel,
 	// and its window as the panel grows it (minipanel.go).
@@ -302,6 +302,8 @@ type shell struct {
 	paletteAt    int
 	paletteMoved bool
 	lyricsView   lyricsState
+	// commentsView is the comments' (comments.go).
+	commentsView commentsView
 	// stage is the full-screen lyrics' (lyricsstage.go).
 	stage stageState
 	// pagePath is the path of the page being built.

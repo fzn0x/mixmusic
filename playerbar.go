@@ -404,6 +404,7 @@ func (s *shell) playerSide(c *ui.Context) {
 	if s.iconButton(c, "queue", "queue", locales.PlayerQueue(), s.panelOpen(panelQueue), 18).Clicked() {
 		s.togglePanel(panelQueue)
 	}
+	s.commentsButton(c, room)
 	s.castButton(c)
 	if s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect {
 		s.devicesButton(c)

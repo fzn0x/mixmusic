@@ -1,0 +1,199 @@
+{
+ "frameworkUpdates": {
+  "entityBatchUpdate": {
+   "mutations": [
+    {
+     "entityKey": "EhpVZ3l2RWVvLW04QXZpY0xQYXBoNEFhQUJBZyAoKAE%3D",
+     "payload": {
+      "commentEntityPayload": {
+       "author": {
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/BFe3zrEzUBVjX11nHTR9qA9wTEiSmOR9NoFrjxovZq0YyMOpvq886cRKxrZVeikLGMQ40FpZQw=s88-c-k-c0x00ffffff-no-rj",
+        "channelId": "UCP0j40kqt7Fh0H-q-V6bU-A",
+        "displayName": "@USMCVIETNAM1960S",
+        "isArtist": false,
+        "isCreator": false,
+        "isVerified": false
+       },
+       "key": "EhpVZ3l2RWVvLW04QXZpY0xQYXBoNEFhQUJBZyAoKAE%3D",
+       "properties": {
+        "commentId": "UgyvEeo-m8AvicLPaph4AaABAg",
+        "content": {
+         "commandRuns": [
+          {
+           "length": 4,
+           "onTap": {
+            "innertubeCommand": {
+             "commandMetadata": {
+              "webCommandMetadata": {
+               "url": "/watch?v=khnokW3Mw24&t=278s"
+              }
+             },
+             "watchEndpoint": {
+              "startTimeSeconds": 278,
+              "videoId": "khnokW3Mw24"
+             }
+            }
+           },
+           "startIndex": 0
+          }
+         ],
+         "content": "4:38 THE BEST BASS LINE IVE HEARD"
+        },
+        "publishedTime": "1 year ago",
+        "toolbarStateKey": "EhpVZ3l2RWVvLW04QXZpY0xQYXBoNEFhQUJBZyAsKAE%3D"
+       },
+       "toolbar": {
+        "likeCountNotliked": "67",
+        "replyCount": "4"
+       }
+      }
+     }
+    },
+    {
+     "entityKey": "EhpVZ3l2RWVvLW04QXZpY0xQYXBoNEFhQUJBZyAsKAE%3D",
+     "payload": {
+      "engagementToolbarStateEntityPayload": {
+       "heartState": "TOOLBAR_HEART_STATE_UNHEARTED",
+       "key": "EhpVZ3l2RWVvLW04QXZpY0xQYXBoNEFhQUJBZyAsKAE%3D"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "onResponseReceivedEndpoints": [
+  {
+   "reloadContinuationItemsCommand": {
+    "targetId": "comments-section",
+    "slot": "RELOAD_CONTINUATION_SLOT_HEADER",
+    "continuationItems": [
+     {
+      "commentsHeaderRenderer": {
+       "commentsCount": {
+        "runs": [
+         {
+          "text": "2.9K"
+         }
+        ]
+       },
+       "countText": {
+        "runs": [
+         {
+          "text": "2,997"
+         },
+         {
+          "text": " Comments"
+         }
+        ]
+       },
+       "sortMenu": {
+        "sortFilterSubMenuRenderer": {
+         "subMenuItems": [
+          {
+           "selected": true,
+           "serviceEndpoint": {
+            "commandMetadata": {
+             "webCommandMetadata": {}
+            },
+            "continuationCommand": {
+             "command": {
+              "showReloadUiCommand": {
+               "targetId": "comments-section"
+              }
+             },
+             "token": "Eg0SC2tobm9rVzNNdzI0GAYyJSIRIgtraG5va1czTXcyNDAAeAJCEGNvbW1lbnRzLXNlY3Rpb24%3D"
+            }
+           },
+           "title": "Top"
+          },
+          {
+           "selected": false,
+           "serviceEndpoint": {
+            "commandMetadata": {
+             "webCommandMetadata": {}
+            },
+            "continuationCommand": {
+             "command": {
+              "showReloadUiCommand": {
+               "targetId": "comments-section"
+              }
+             },
+             "token": "Eg0SC2tobm9rVzNNdzI0GAYyJSIRIgtraG5va1czTXcyNDABeAJCEGNvbW1lbnRzLXNlY3Rpb24%3D"
+            }
+           },
+           "title": "Newest"
+          }
+         ],
+         "title": "Sort by"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "reloadContinuationItemsCommand": {
+    "targetId": "comments-section",
+    "slot": "RELOAD_CONTINUATION_SLOT_BODY",
+    "continuationItems": [
+     {
+      "commentThreadRenderer": {
+       "commentViewModel": {
+        "commentViewModel": {
+         "commentId": "UgyvEeo-m8AvicLPaph4AaABAg",
+         "commentKey": "EhpVZ3l2RWVvLW04QXZpY0xQYXBoNEFhQUJBZyAoKAE%3D",
+         "toolbarStateKey": "EhpVZ3l2RWVvLW04QXZpY0xQYXBoNEFhQUJBZyAsKAE%3D"
+        }
+       },
+       "isModeratedElqComment": false,
+       "renderingPriority": "RENDERING_PRIORITY_UNKNOWN",
+       "replies": {
+        "commentRepliesRenderer": {
+         "contents": [
+          {
+           "continuationItemRenderer": {
+            "continuationEndpoint": {
+             "commandMetadata": {
+              "webCommandMetadata": {}
+             },
+             "continuationCommand": {
+              "token": "Eg0SC2tobm9rVzNNdzI0GAYygwEaUBIaVWd5dkVlby1tOEF2aWNMUGFwaDRBYUFCQWciAggAKhhVQ1JyMXhHXzJXSURzMThhNmNJaUN4ZUEyC2tobm9rVzNNdzI0QAFICoIBAggBQi9jb21tZW50LXJlcGxpZXMtaXRlbS1VZ3l2RWVvLW04QXZpY0xQYXBoNEFhQUJBZw%3D%3D"
+             }
+            }
+           }
+          }
+         ],
+         "targetId": "comment-replies-item-UgyvEeo-m8AvicLPaph4AaABAg",
+         "viewReplies": {
+          "buttonRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "4 replies"
+             }
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "continuationItemRenderer": {
+       "continuationEndpoint": {
+        "commandMetadata": {
+         "webCommandMetadata": {}
+        },
+        "continuationCommand": {
+         "token": "Eg0SC2tobm9rVzNNdzI0GAYygAMK1gJnZXRfcmFua2VkX3N0cmVhbXMtLUNxY0JDSUFFRlJlMzBUZ2FuQUVLbHdFSTJGOFFnQVFZQnlLTUFidjFvaUhLaDdmRDFUYXFRUncyakVJcnNiY2lMcFlRZ21WQkdOVlBtMWJra3dGNzNoUUpDMy1Reks3RHpPMTJhWGFGd1BMdS1CaUUwUkQ3U05VVkNTOWNwOWdVRlVRYXdLQ0plb2JuZDZvRTlrRFZ3ajVyQjcwQVg5SkxYR2xDbDNtbF9tbmY2LWg2OFg0VktEdUtuVXl5NjRTa0RncHBJZGJSMXFMV05oV0V3UHhxZGVsQ2ctVjMxUXNBRUJRU0JRakFJQmdBRWdVSXFDQVlBQklGQ0ljZ0dBQVNCUWlJSUJnQUVnVUlpU0FZQUJJSENJUWdFQk1ZQVJJRkNJWWdHQUFTQlFpN0lCZ0FFZ2NJaFNBUURCZ0JVQUJZQVEiESILa2hub2tXM013MjQwAHgBKBRCEGNvbW1lbnRzLXNlY3Rpb24%3D"
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

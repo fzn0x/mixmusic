@@ -16,7 +16,7 @@ import (
 )
 
 // sidePanel is the panel at the end of the main pane, its right or, right to
-// left, its left: the queue, or the lyrics.
+// left, its left: the queue, the lyrics, or the comments (comments.go).
 func (s *shell) sidePanel(c *ui.Context) {
 	k := &s.lk
 	panel := ui.Column(c).Width(s.panelWidth(c)).Shrink(0).Background(k.surface)
@@ -26,9 +26,12 @@ func (s *shell) sidePanel(c *ui.Context) {
 		panel.BorderStartWidth(1).BorderColor(k.border)
 	}
 	panel.Children(func() {
-		if s.panel == "queue" {
+		switch s.panel {
+		case panelQueue:
 			s.queuePanel(c)
-		} else {
+		case panelComments:
+			s.commentsPanel(c)
+		default:
 			s.lyricsPanel(c)
 		}
 	})

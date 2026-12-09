@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Vienas aplankas",
   "exportLayoutPlaylist": "Pagal grojaraštį",
   "exportLayoutTitle": "Eksporto išdėstymas",
+  "exportLrcAbout": "Šalia kiekvienos atsisiųstos dainos kopijos įrašo jos žodžių .lrc failą, kopijos pavadinimu, programoms ir įrenginiams, kurie skaito tik tokius failus. Jei žodžiai laiko žymomis pažymėti po vieną, faile bus ir tie laikai. Žodžiai abiem atvejais patenka į kopijos žymas, nebent jų šaltinis prašo nurodyti autorystę, kaip Unison: tada jie nepatenka nė į vieną.",
+  "exportLrcTitle": "Rašyti ir .lrc failus",
   "exportMenu": "Eksportuoti…",
   "exportNotOnComputer": "šis takelis neatsisiųstas ir nėra šiame kompiuteryje",
   "exportOnlyDownloaded": "Eksportuojami tik atsisiųsti arba šiame kompiuteryje esantys takeliai",

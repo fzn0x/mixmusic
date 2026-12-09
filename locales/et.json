@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Üks kaust",
   "exportLayoutPlaylist": "Esitusloendi järgi",
   "exportLayoutTitle": "Ekspordi paigutus",
+  "exportLrcAbout": "Kirjutab iga allalaaditud loo koopia kõrvale selle sõnadega .lrc-faili, koopiaga sama nimega, rakenduste ja seadmete jaoks, mis loevad ainult selliseid faile. Kus sõnad on ajastatud sõna kaupa, sisaldab fail ka neid aegu. Sõnad lähevad koopia siltidesse igal juhul, välja arvatud kui nende allikas nõuab autorile viitamist, nagu Unison: siis ei lähe need kumbagi.",
+  "exportLrcTitle": "Kirjuta ka .lrc-failid",
   "exportMenu": "Ekspordi…",
   "exportNotOnComputer": "see lugu pole alla laaditud ega ka selles arvutis",
   "exportOnlyDownloaded": "Eksporditakse ainult alla laaditud või sellel arvutil olevad lood",

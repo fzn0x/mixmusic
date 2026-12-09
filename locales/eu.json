@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Karpeta bakarra",
   "exportLayoutPlaylist": "Erreprodukzio-zerrendaren arabera",
   "exportLayoutTitle": "Esportazioaren antolaketa",
+  "exportLrcAbout": "Deskargatutako abesti baten kopia bakoitzaren ondoan letraren .lrc fitxategi bat idazten du, kopiaren izen berarekin, halako fitxategiak soilik irakurtzen dituzten aplikazio eta gailuentzat. Letrak hitz bakoitzaren denbora badu, fitxategiak denbora horiek ere gordetzen ditu. Letra kopiaren etiketetan sartzen da kasu guztietan, bere iturriak aitortza eskatzen ez badu, Unison-ek egiten duen bezala: orduan ez da bietako batean ere sartzen.",
+  "exportLrcTitle": "Idatzi .lrc fitxategiak ere",
   "exportMenu": "Esportatu…",
   "exportNotOnComputer": "pista hau ez dago deskargatuta, ezta ordenagailu honetan ere",
   "exportOnlyDownloaded": "Deskargatutako edo ordenagailu honetako pistak bakarrik esporta daitezke",

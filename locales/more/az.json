@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Bir qovluq",
   "exportLayoutPlaylist": "Pleylist üzrə",
   "exportLayoutTitle": "İxrac düzülüşü",
+  "exportLrcAbout": "Endirilmiş mahnının hər surətinin yanına sözlərinin .lrc faylını surətin adı ilə yazır; yalnız belə faylları oxuyan tətbiq və cihazlar üçündür. Sözlərdə hər sözün vaxtı varsa, fayl bu vaxtları da saxlayır. Sözlər hər iki halda surətin teqlərinə düşür, yalnız mənbəyi Unison kimi göstərilməyi tələb edərsə, ikisinə də düşmür.",
+  "exportLrcTitle": "Həmçinin .lrc faylları yaz",
   "exportMenu": "İxrac et…",
   "exportNotOnComputer": "bu mahnı nə endirilib, nə də bu kompüterdədir",
   "exportOnlyDownloaded": "Yalnız endirilmiş və ya bu kompüterdəki mahnılar ixrac olunur",

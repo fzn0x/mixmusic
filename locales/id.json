@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Satu folder",
   "exportLayoutPlaylist": "Menurut playlist",
   "exportLayoutTitle": "Tata letak ekspor",
+  "exportLrcAbout": "Menulis file .lrc berisi lirik di samping setiap salinan lagu yang diunduh, dengan nama yang sama dengan salinannya, untuk aplikasi dan perangkat yang hanya membaca file seperti itu. Jika lirik punya waktu tiap kata, file itu memuat waktu tersebut juga. Lirik masuk ke tag salinan dalam kedua kasus, kecuali sumbernya meminta dicantumkan, seperti Unison: lirik itu tidak masuk ke keduanya.",
+  "exportLrcTitle": "Tulis juga file .lrc",
   "exportMenu": "Ekspor…",
   "exportNotOnComputer": "lagu ini tidak diunduh, dan tidak ada di komputer ini",
   "exportOnlyDownloaded": "Hanya lagu yang terunduh atau ada di komputer ini yang bisa diekspor",

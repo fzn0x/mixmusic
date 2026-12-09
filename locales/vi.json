@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Một thư mục",
   "exportLayoutPlaylist": "Theo danh sách phát",
   "exportLayoutTitle": "Bố cục xuất",
+  "exportLrcAbout": "Ghi cạnh mỗi bản sao của bài hát đã tải xuống một tệp .lrc chứa lời bài hát, cùng tên với bản sao, cho các ứng dụng và thiết bị chỉ đọc loại tệp này. Nếu lời có thời gian của từng từ, tệp cũng chứa các thời gian đó. Lời được ghi vào thẻ của bản sao trong cả hai trường hợp, trừ khi nguồn của lời yêu cầu ghi công, như Unison: khi đó lời không vào cả hai.",
+  "exportLrcTitle": "Ghi cả tệp .lrc",
   "exportMenu": "Xuất…",
   "exportNotOnComputer": "bài hát này chưa được tải xuống, cũng không có trên máy tính này",
   "exportOnlyDownloaded": "Chỉ xuất được các bài đã tải xuống hoặc có trên máy tính này",

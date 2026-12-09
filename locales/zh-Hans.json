@@ -1369,6 +1369,8 @@
   "exportLayoutOne": "单个文件夹",
   "exportLayoutPlaylist": "按歌单",
   "exportLayoutTitle": "导出布局",
+  "exportLrcAbout": "在每个已下载歌曲的副本旁写入一个同名的 .lrc 歌词文件，供只能读取这类文件的应用和设备使用。歌词若逐字标有时间，文件中也包含这些时间。歌词无论哪种情况都会写入副本的标签，但来源像 Unison 那样要求署名的歌词，两处都不会写入。",
+  "exportLrcTitle": "同时写入 .lrc 文件",
   "exportMenu": "导出…",
   "exportNotOnComputer": "这首歌曲既未下载，也不在这台电脑上",
   "exportOnlyDownloaded": "只有已下载或在这台电脑上的歌曲可以导出",

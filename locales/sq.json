@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Një dosje",
   "exportLayoutPlaylist": "Sipas listës së dëgjimit",
   "exportLayoutTitle": "Renditja e eksportit",
+  "exportLrcAbout": "Shkruan pranë çdo kopjeje të një kënge të shkarkuar një skedar .lrc me tekstin e saj, me emrin e kopjes, për aplikacione dhe pajisje që lexojnë vetëm skedarë të tillë. Kur teksti ka kohën e secilës fjalë, skedari i përmban edhe ato kohë. Teksti hyn në etiketat e kopjes në të dyja rastet, përveç kur burimi i tij kërkon të përmendet, si Unison: atëherë nuk hyn në asnjërin.",
+  "exportLrcTitle": "Shkruaj edhe skedarë .lrc",
   "exportMenu": "Eksporto…",
   "exportNotOnComputer": "kjo këngë nuk është e shkarkuar, as në këtë kompjuter",
   "exportOnlyDownloaded": "Eksportohen vetëm këngët e shkarkuara ose në këtë kompjuter",

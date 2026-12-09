@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Bitta jild",
   "exportLayoutPlaylist": "Pleylist boʻyicha",
   "exportLayoutTitle": "Eksport tartibi",
+  "exportLrcAbout": "Yuklab olingan qoʻshiqning har bir nusxasi yoniga uning matnining .lrc faylini nusxa nomi bilan yozadi, faqat shunday fayllarni oʻqiydigan ilova va qurilmalar uchun. Matnda har bir soʻzning vaqti boʻlsa, faylda ular ham boʻladi. Matn har ikki holatda nusxaning teglariga yoziladi, faqat manbasi Unison kabi eslatishni talab qilsa, ikkalasiga ham yozilmaydi.",
+  "exportLrcTitle": ".lrc fayllarini ham yozish",
   "exportMenu": "Eksport qilish…",
   "exportNotOnComputer": "bu trek yuklab olinmagan va shu kompyuterda ham yoʻq",
   "exportOnlyDownloaded": "Faqat yuklab olingan yoki shu kompyuterdagi treklar eksport qilinadi",

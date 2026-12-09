@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Jeden priečinok",
   "exportLayoutPlaylist": "Podľa zoznamu skladieb",
   "exportLayoutTitle": "Usporiadanie exportu",
+  "exportLrcAbout": "Vedľa každej kópie stiahnutej skladby zapíše súbor .lrc s jej textom, pomenovaný ako kópia, pre aplikácie a zariadenia, ktoré čítajú iba takéto súbory. Ak má text časy po slovách, súbor obsahuje aj tie. Text sa do značiek kópie zapíše v oboch prípadoch, okrem prípadu, keď jeho zdroj žiada uvedenie autorstva, ako Unison: vtedy nepôjde nikam.",
+  "exportLrcTitle": "Zapisovať aj súbory .lrc",
   "exportMenu": "Exportovať…",
   "exportNotOnComputer": "táto skladba nie je stiahnutá ani nie je v tomto počítači",
   "exportOnlyDownloaded": "Exportujú sa iba skladby, ktoré sú stiahnuté alebo v tomto počítači",

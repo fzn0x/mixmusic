@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Yksi kansio",
   "exportLayoutPlaylist": "Soittolistan mukaan",
   "exportLayoutTitle": "Viennin järjestys",
+  "exportLrcAbout": "Kirjoittaa ladatun kappaleen jokaisen kopion viereen sen sanoituksen .lrc-tiedostona, kopion nimellä, sovelluksille ja laitteille, jotka lukevat vain tällaisia tiedostoja. Jos sanoituksessa on sanojen ajoitukset, tiedostossa on myös ne. Sanoitus tulee kopion tunnisteisiin joka tapauksessa, ellei sen lähde vaadi mainintaa, kuten Unison: silloin se ei tule kumpaankaan.",
+  "exportLrcTitle": "Kirjoita myös .lrc-tiedostot",
   "exportMenu": "Vie…",
   "exportNotOnComputer": "tätä kappaletta ei ole ladattu eikä se ole tällä tietokoneella",
   "exportOnlyDownloaded": "Vain ladatut tai tällä tietokoneella olevat kappaleet voi viedä",

@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Una carpeta",
   "exportLayoutPlaylist": "Por lista",
   "exportLayoutTitle": "Organización de la exportación",
+  "exportLrcAbout": "Escribe junto a cada copia de una canción descargada un archivo .lrc con su letra, con el nombre de la copia, para aplicaciones y dispositivos que solo leen esos archivos. Si la letra marca el tiempo de cada palabra, el archivo también guarda esos tiempos. La letra va en las etiquetas de la copia en ambos casos, salvo que su fuente pida que se la cite, como hace Unison: entonces no va en ninguno de los dos.",
+  "exportLrcTitle": "Escribir también archivos .lrc",
   "exportMenu": "Exportar…",
   "exportNotOnComputer": "esta pista no está descargada ni en este equipo",
   "exportOnlyDownloaded": "Solo se exportan las pistas descargadas o de este equipo",

@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Egy mappa",
   "exportLayoutPlaylist": "Lejátszási lista szerint",
   "exportLayoutTitle": "Exportálási elrendezés",
+  "exportLrcAbout": "Minden letöltött dal másolata mellé kiír egy .lrc fájlt a dalszöveggel, a másolat nevén, azoknak az alkalmazásoknak és eszközöknek, amelyek csak ilyen fájlokat olvasnak. Ahol a szöveg szavanként időzített, a fájl ezeket az időket is tartalmazza. A szöveg mindkét esetben bekerül a másolat címkéibe, kivéve ha a forrása feltüntetést kér, mint a Unison: ilyenkor egyikbe sem kerül.",
+  "exportLrcTitle": ".lrc fájlok írása is",
   "exportMenu": "Exportálás…",
   "exportNotOnComputer": "ez a szám nincs letöltve, és nincs is ezen a számítógépen",
   "exportOnlyDownloaded": "Csak a letöltött vagy a számítógépen lévő számok exportálhatók",

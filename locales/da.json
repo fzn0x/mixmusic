@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Én mappe",
   "exportLayoutPlaylist": "Efter afspilningsliste",
   "exportLayoutTitle": "Eksportlayout",
+  "exportLrcAbout": "Skriver ved siden af hver kopi af en hentet sang en .lrc-fil med dens sangtekst, med kopiens navn, til apps og enheder, der kun læser sådanne filer. Hvor teksten har tid på hvert ord, rummer filen også de tider. Teksten kommer i kopiens tags i begge tilfælde, medmindre kilden kræver at blive krediteret, som Unison gør: så kommer den ingen af stederne.",
+  "exportLrcTitle": "Skriv også .lrc-filer",
   "exportMenu": "Eksportér…",
   "exportNotOnComputer": "dette nummer er hverken downloadet eller på denne computer",
   "exportOnlyDownloaded": "Kun numre, der er downloadet eller ligger på denne computer, kan eksporteres",

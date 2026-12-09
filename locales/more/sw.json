@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Folda moja",
   "exportLayoutPlaylist": "Kwa orodha ya kucheza",
   "exportLayoutTitle": "Mpangilio wa kuhamisha nje",
+  "exportLrcAbout": "Huandika faili ya .lrc ya maneno ya wimbo kando ya kila nakala ya wimbo ulioupakua, kwa jina la nakala, kwa ajili ya programu na vifaa vinavyosoma faili za aina hiyo tu. Maneno yakiwa na saa ya kila neno, faili hushikilia saa hizo pia. Maneno huingia kwenye lebo za nakala katika hali zote mbili, isipokuwa chanzo chake kikiomba kutajwa, kama Unison: hapo hayaingii popote.",
+  "exportLrcTitle": "Andika pia faili za .lrc",
   "exportMenu": "Hamisha nje…",
   "exportNotOnComputer": "wimbo huu haujapakuliwa, wala haupo kwenye kompyuta hii",
   "exportOnlyDownloaded": "Nyimbo zilizopakuliwa au zilizo kwenye kompyuta hii pekee ndizo huhamishwa nje",

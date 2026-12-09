@@ -1367,6 +1367,8 @@
   "exportLayoutOne": "Jeden folder",
   "exportLayoutPlaylist": "Według playlisty",
   "exportLayoutTitle": "Układ eksportu",
+  "exportLrcAbout": "Obok każdej kopii pobranego utworu zapisuje plik .lrc z jego tekstem, o nazwie kopii, dla aplikacji i urządzeń, które czytają tylko takie pliki. Jeśli tekst ma czasy poszczególnych słów, plik zawiera też je. Tekst trafia do tagów kopii w obu przypadkach, chyba że jego źródło prosi o podanie autorstwa, jak Unison: wtedy nie trafia nigdzie.",
+  "exportLrcTitle": "Zapisuj także pliki .lrc",
   "exportMenu": "Eksportuj…",
   "exportNotOnComputer": "ten utwór nie jest pobrany ani nie ma go na tym komputerze",
   "exportOnlyDownloaded": "Eksportować można tylko utwory pobrane lub z tego komputera",

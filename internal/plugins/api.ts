@@ -8,6 +8,7 @@
 type API = import("../../sdk").MixMusicAPI;
 type Track = import("../../sdk").Track;
 type LyricsSource = import("../../sdk").LyricsSource;
+type LyricsTranslator = import("../../sdk").LyricsTranslator;
 type PlaylistSource = import("../../sdk").PlaylistSource;
 
 /** What the Go side gives the API to build on (natives.go). */
@@ -34,6 +35,7 @@ interface Natives {
   radio(track: Track): ReturnType<API["catalog"]["radio"]>;
   lyrics(track: Track): ReturnType<API["catalog"]["lyrics"]>;
   addLyricsSource(id: string, name: string, credit: string, get: LyricsSource["get"]): () => void;
+  addLyricsTranslator(id: string, name: string, translate: LyricsTranslator["translate"]): () => void;
   isLiked(id: string): boolean;
   setLiked(track: Track, liked: boolean): Promise<void>;
   isDisliked(id: string): boolean;
@@ -133,6 +135,13 @@ interface NativeSocket {
         if (typeof get !== "function") throw new TypeError("the source's get is not a function");
         return native.addLyricsSource(String(source.id), String(source.name), String(source.credit ?? ""), (track, query) =>
           get.call(source, track, query),
+        );
+      },
+      addTranslator: (translator: LyricsTranslator) => {
+        const translate = translator.translate;
+        if (typeof translate !== "function") throw new TypeError("the translator's translate is not a function");
+        return native.addLyricsTranslator(String(translator.id), String(translator.name), (lines, query) =>
+          translate.call(translator, lines, query),
         );
       },
     }),

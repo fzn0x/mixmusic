@@ -72,6 +72,12 @@
                     throw new TypeError("the source's get is not a function");
                 return native.addLyricsSource(String(source.id), String(source.name), String(source.credit ?? ""), (track, query) => get.call(source, track, query));
             },
+            addTranslator: (translator) => {
+                const translate = translator.translate;
+                if (typeof translate !== "function")
+                    throw new TypeError("the translator's translate is not a function");
+                return native.addLyricsTranslator(String(translator.id), String(translator.name), (lines, query) => translate.call(translator, lines, query));
+            },
         }),
         library: Object.freeze({
             isLiked: (id) => native.isLiked(String(id)),

@@ -16,8 +16,8 @@
 //
 // MixMusic runs the JavaScript a plugin's TypeScript compiles to.
 // Everything a plugin adds through the API (sidebar items, pages, track
-// actions, widgets, commands, sources of lyrics and playlists, and
-// listeners) is removed for it when it stops, and its timers stop. See
+// actions, widgets, commands, sources and translators of lyrics,
+// sources of playlists, and listeners) is removed for it when it stops, and its timers stop. See
 // docs/plugins.md.
 
 /** A service tracks come from; "local" is a mix made in MixMusic. */
@@ -323,6 +323,41 @@ export interface PlaylistSource {
   read(query: PlaylistQuery): SourcePlaylist | null | undefined | Promise<SourcePlaylist | null | undefined>;
 }
 
+/**
+ * What a translator of lyrics a plugin adds is told besides the lines it
+ * translates.
+ */
+export interface TranslatorQuery {
+  /** The language the lyrics are in, as "ja", when MixMusic knows it. */
+  from?: string;
+  /** The language to translate them into, as "en" or "zh-Hant". */
+  to: string;
+  /** The track's title, for a translator that goes by the song's sense. */
+  title: string;
+  /** The track's first artist. */
+  artist?: string;
+}
+
+/** A translator of lyrics a plugin adds (api.lyrics.addTranslator). */
+export interface LyricsTranslator {
+  /** Lowercase letters, digits and dashes, unique among the plugin's translators. */
+  id: string;
+  /** Its name, which Settings › Playback › Lyrics › Translate with and the lyrics panel show beside the plugin's: "name (plugin name)". At most 60 characters. */
+  name: string;
+  /**
+   * Translates lines of lyrics, up to 40 at a time, none of them blank: the
+   * rest of the song's lines come in the calls after, one at a time. It
+   * answers one translation for each line, in the same order, as an array,
+   * or a promise of one. One that throws, rejects, answers another number
+   * of lines or takes longer than 20 seconds fails the translation: the
+   * lyrics panel says so, naming the translator and its plugin. A line it
+   * answers as it was needs no translation and shows alone. MixMusic asks
+   * only while the user chose this translator and Translate is on above
+   * the lyrics, and keeps what it answers for the track.
+   */
+  translate(lines: string[], query: TranslatorQuery): string[] | Promise<string[]>;
+}
+
 export interface PlayerSnapshot {
   track: Track | null;
   playing: boolean;
@@ -516,6 +551,17 @@ export interface MixMusicAPI {
      * that takes it away; it goes too as the plugin stops.
      */
     addSource(source: LyricsSource): () => void;
+    /**
+     * Adds a translator of lyrics. MixMusic sends the lyrics nowhere
+     * itself and ships no translation service: the user chooses the
+     * translator in Settings › Playback › Lyrics › Translate with, in
+     * place of Unison, and only then, while Translate is on above the
+     * lyrics, are the lines of the track that plays sent to it. It sees
+     * them, so declare the `lyrics` permission; a key the user gives it
+     * can be kept with api.storage. Returns the function that takes it
+     * away; it goes too as the plugin stops.
+     */
+    addTranslator(translator: LyricsTranslator): () => void;
   };
 
   library: {

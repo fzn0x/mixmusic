@@ -98,6 +98,7 @@ The **On the desktop** group:
 | Media keys | The keyboard's play, next and previous keys control MixMusic. On at first. Windows and Linux: on macOS, they reach MixMusic through Now Playing. |
 | [Notifications](desktop.md#notifications) | Tells what starts playing while neither MixMusic's window nor the mini player is in front. On at first. |
 | [New episodes](podcasts.md#new-episodes) | Tells of each show you follow that has a new episode. On at first. |
+| [Mini player shape](desktop.md#its-shapes) | The mini player as a **Strip** with no cover, a **Bar** with the cover beside what plays, or a **Card** led by the cover. Bar at first. Not on a phone: it has no mini player. |
 | [Show what plays in the window title](desktop.md#the-window-title) | The window's title names the track that plays. On at first. |
 | [Show what plays on Discord](desktop.md#discord) | Your Discord profile shows what you listen to. On at first. Under it, **Discord application ID**, to show another application's name, a preview of your status, and [what it shows](desktop.md#what-your-discord-status-shows): what comes after "Listening to", its two lines, the cover, the service's badge, the time left, a Listen button, and whether it stays while paused. |
 | [Player around the notch](desktop.md#the-player-around-the-notch) | The player around a MacBook's notch. On at first, and shown only on Macs with a notch. |

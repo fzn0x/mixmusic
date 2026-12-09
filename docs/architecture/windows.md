@@ -453,5 +453,32 @@ belongs to its main thread: what finishes elsewhere comes back through
   (`miniRowOf`), its gaps growing with it; where a button doesn't fit,
   the mini player's menu holds it. The progress along the foot is a
   `SliderBase` drawn as a 2 DIP line at rest (`miniseek.go`).
+- **The mini player's shapes** (`minishape.go`, `ministrip.go`,
+  `minicard.go`) are a strip, a bar and a card, which `settings.MiniShape`
+  keeps. A shape is a size: `miniShapeOf` tells the shape of a player's
+  size, at 100%, by the height of the player's part of the window, never
+  the panel's, `miniFits` whether a size fits a shape (the borders of
+  Windows' frameless window take 16 by 8 DIPs of the least), and
+  `miniSnap` the nearest size of a shape. The window's own limits are the
+  strip's least and no largest height, so that a drag of its edge reaches
+  every shape. While it is dragged, `miniShape` lays the player out in the
+  shape its size is, and once the size has stayed the same 300 ms
+  (`settleMini`) the window snaps to that shape, which the settings keep;
+  with a panel open, only the width snaps and the shape stays. A shape
+  picked from the menu, the palette or Settings is taken on by the next
+  frame (`followMiniShape`, `reshapeMini`): the window keeps its place and
+  takes the size that shape was given last. `miniplaces.go` keeps those
+  sizes, at 100%, as `mini-strip`, `mini-bar` and `mini-card` in the
+  windows' states beside the window's own `mini`, through
+  `windowStates`, so that a change of the zoom leaves them right; the
+  window's state itself is what it was before, its place and its size in
+  the shape it closed in, and a size that doesn't fit the shape is
+  `fitShape`'s nearest. The bar's picture is `miniPicture`, which the
+  card's cover shares and which shows only the artwork: a video can take
+  its place there later. The card fetches the lyrics of the track with
+  the key the Lyrics panel uses and lights the line with
+  `lyricsTextWith`. A phone has no mini player and none of this: the
+  setting's row and the palette's commands are left out where
+  `hasMini()` is false.
 - **Deep links** and second launches open their pages in the main window
   (`App.OnNavigate`).

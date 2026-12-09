@@ -99,6 +99,7 @@ for:
 | `network` | talks to the internet |
 | `notifications` | shows desktop notifications |
 | `storage` | keeps values between runs |
+| `lyrics` | sees the lyrics of what plays, to translate them |
 
 These tell you what the plugin does. They aren't enforced: every plugin can
 use the whole API, which is why MixMusic asks you to trust it, and why the

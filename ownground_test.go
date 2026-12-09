@@ -20,7 +20,7 @@ import (
 
 // pictureFile writes a PNG of one colour, or a GIF of frames of the colours
 // with delay each, and returns its path.
-func pictureFile(t *testing.T, name string, delay int, colours ...color.RGBA) string {
+func pictureFile(t testing.TB, name string, delay int, colours ...color.RGBA) string {
 	t.Helper()
 	var b bytes.Buffer
 	if len(colours) == 1 {

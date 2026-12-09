@@ -298,7 +298,7 @@ func TestOpenUpgrades(t *testing.T) {
 	// A format before this one, which an upgrade brings up.
 	upgraded := false
 	saved := upgrades
-	upgrades = map[int]func(*Manifest, string) error{1: func(m *Manifest, dir string) error {
+	upgrades = map[int]func(*Manifest, string) error{Format: func(m *Manifest, dir string) error {
 		upgraded = true
 		return os.WriteFile(filepath.Join(dir, "settings.json"), []byte("{}"), 0o644)
 	}}
@@ -313,6 +313,31 @@ func TestOpenUpgrades(t *testing.T) {
 	defer b.Close()
 	if !upgraded || b.Manifest.Format != format+1 {
 		t.Errorf("upgraded %v, format %d", upgraded, b.Manifest.Format)
+	}
+}
+
+// TestOpenFormat1 opens a backup of format 1, which MixMusic 0.5.13 and
+// before wrote, as one of this format, with what it holds unchanged.
+func TestOpenFormat1(t *testing.T) {
+	dir := sourceData(t)
+	m, err := Write(filepath.Join(t.TempDir(), "b.zip"), source(dir), []Part{Settings})
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := m
+	old.Format = 1
+	text, _ := os.ReadFile(filepath.Join(dir, "settings.json"))
+	b, err := Open(zipOf(t, &old, map[string]string{"settings.json": string(text)}), t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer b.Close()
+	if b.Manifest.Format != Format {
+		t.Errorf("format %d, want %d", b.Manifest.Format, Format)
+	}
+	got, err := os.ReadFile(filepath.Join(b.dir, "settings.json"))
+	if err != nil || string(got) != string(text) {
+		t.Errorf("settings.json %q, %v", got, err)
 	}
 }
 

@@ -20,6 +20,10 @@ ask for them.
   data folder or of no part. It unpacks it into the data folder's
   `restore/open-*`, for the preview to read, and brings an older format
   up to date (`upgrades`).
+- **A new format** comes with any path a part gains, so that an older
+  MixMusic says the backup is of a newer version rather than damaged, as
+  it would of an entry of no part it knows. Format 2 (0.5.14) has the
+  taste profile in the Library part; a backup of format 1 opens as is.
 - **A restore** (`Backup.Stage`) moves what is ticked into
   `restore/next/files`, then makes it fit this computer: the songs of
   music files move to the folder here that matches theirs

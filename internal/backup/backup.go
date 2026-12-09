@@ -30,7 +30,12 @@ import (
 // Format is the format of the backups this MixMusic writes. A backup of an
 // older format is brought up to date as it opens; one of a newer format is
 // refused.
-const Format = 1
+//
+// A part that holds a path an older MixMusic doesn't know takes a new
+// format, so that MixMusic says the backup is of a newer version rather
+// than damaged. Format 2 (0.5.14): the Library part holds the taste
+// profile (#593).
+const Format = 2
 
 // The bounds of a backup MixMusic opens: of its file, and of what it
 // unpacks to.

@@ -1,9 +1,12 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"sync"
 	"testing"
@@ -18,6 +21,12 @@ import (
 // A track found ahead waits for the account's, and so does the next play
 // of the track, which takes it.
 func TestTrackStartsSignedOutWhileTheAccountsIsFound(t *testing.T) {
+	// The streams, which a range of bytes of each answers.
+	audio := bytes.Repeat([]byte("signed-out audio "), 4096)
+	cdn := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.ServeContent(w, r, "audio.webm", time.Time{}, bytes.NewReader(audio))
+	}))
+	t.Cleanup(cdn.Close)
 	a := newQuietApp(t, nil)
 	a.resolver.Direct = nil
 	// Without tools the resolver asks as the account, as it does in its tests.
@@ -40,8 +49,8 @@ func TestTrackStartsSignedOutWhileTheAccountsIsFound(t *testing.T) {
 			}
 			route, abr = "account", 256
 		}
-		return fmt.Appendf(nil, `{"url": "https://example.com/%s?expire=%d", "ext": "webm", "acodec": "opus", "abr": %d, "duration": 200}`,
-			route, time.Now().Add(6*time.Hour).Unix(), abr), nil
+		return fmt.Appendf(nil, `{"url": "%s/%s?expire=%d", "ext": "webm", "acodec": "opus", "abr": %d, "duration": 200}`,
+			cdn.URL, route, time.Now().Add(6*time.Hour).Unix(), abr), nil
 	}
 	p := &Player{a}
 	ctx := context.Background()
@@ -54,6 +63,18 @@ func TestTrackStartsSignedOutWhileTheAccountsIsFound(t *testing.T) {
 	now := playerSource(src)
 	if st := infoOf(t, a, tr, &now).Stream; st == nil || st.AsAccount || st.Bitrate != 130 {
 		t.Errorf("Track info of the play: %+v", st)
+	}
+	// The engine opens it, as it plays it: it failed, "not the audio of a
+	// video" (#1127).
+	r, err := a.openNative(ctx, src.URL, func() bool { return false })
+	if err != nil {
+		t.Fatalf("the engine opens the stream found signed out: %v", err)
+	}
+	head := make([]byte, 16)
+	_, err = io.ReadFull(r, head)
+	r.Close()
+	if err != nil || string(head) != "signed-out audio" {
+		t.Errorf("the engine read %q: %v", head, err)
 	}
 
 	release()

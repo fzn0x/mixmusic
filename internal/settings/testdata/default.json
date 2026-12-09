@@ -259,6 +259,8 @@
   "miniPanel": "",
   "miniZoom": 0,
   "mediaKeys": true,
+  "mediaLyrics": false,
+  "mediaLyricsIn": "artist",
   "assistantControl": false,
   "roomName": "",
   "roomSongs": "ask",

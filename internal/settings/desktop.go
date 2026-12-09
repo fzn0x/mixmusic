@@ -39,6 +39,15 @@ type Desktop struct {
 	// MediaKeys has the keyboard's play, next and previous keys control
 	// MixMusic.
 	MediaKeys bool `json:"mediaKeys"`
+	// MediaLyrics shows the line of the lyrics sung now in the system's
+	// media controls (#557), in place of the artist or the title (see
+	// MediaLyricsIn), where car and headset screens that read them show it
+	// too. It is off at first. Lyrics whose source asks for a linked
+	// credit never show there.
+	MediaLyrics bool `json:"mediaLyrics"`
+	// MediaLyricsIn is what the line takes the place of, MediaLyricsArtist
+	// as at first, or MediaLyricsTitle.
+	MediaLyricsIn string `json:"mediaLyricsIn"`
 	// AssistantControl lets the AI assistants of this computer control
 	// MixMusic over MCP (#477), through the command they start. It is off
 	// at first.
@@ -191,6 +200,7 @@ func defaultDesktop() Desktop {
 	d.ShowInTitle = true
 	d.MediaKeys = true
 	d.RoomSongs = RoomSongsAsk
+	d.MediaLyricsIn = MediaLyricsArtist
 	d.RoomChat = true
 	d.ProxyBypass = DefaultProxyBypass
 	d.DiscordPresence = true
@@ -222,6 +232,7 @@ func (d Desktop) clean() Desktop {
 	d.DoH, d.DoHAddress = cleanDoH(d.DoH), cleanDoHAddress(d.DoHAddress)
 	d.RoomName = cleanRoomName(d.RoomName)
 	d.RoomSongs = cleanRoomSongs(d.RoomSongs)
+	d.MediaLyricsIn = cleanMediaLyricsIn(d.MediaLyricsIn)
 	if d.DiscordAppID = strings.TrimSpace(d.DiscordAppID); !discordIDRe.MatchString(d.DiscordAppID) {
 		d.DiscordAppID = ""
 	}

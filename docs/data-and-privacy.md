@@ -95,8 +95,10 @@ AppImage or archive copy's.
 - `lyrics-offsets/`: how far you moved the lyrics of a track earlier or
   later, with [their timing](lyrics.md#timing), and their source, a file
   each, for 10,000 tracks at most.
-- `queue.json`: up to 500 tracks of the queue, around the one playing,
-  and where it was; while you're in a room of
+- `queue.json`: up to 500 tracks of the queue that is active, around the one
+  playing, and where it was, and `queues.json`: the other queues, named, each
+  with up to 500 tracks around its current one and its place, shuffle and
+  repeat, at most 10 queues in all; while you're in a room of
   [Listen with friends](listen-with-friends.md), yours as it was as you
   joined. A room keeps nothing else: its chat stays in memory, and goes
   as the room ends.
@@ -400,7 +402,7 @@ Where the credential store can't keep a secret:
 **To bring your data to another copy**, as to another computer or into
 the Flatpak, [back it up](#back-up-and-restore) there and restore the
 file here. By hand, quit both copies, copy `settings.json`, `library.json`,
-`plays.jsonl`, `local-copies.json`, `queue.json`, `positions.json` and the
+`plays.jsonl`, `local-copies.json`, `queue.json`, `queues.json`, `positions.json` and the
 `addons`, `mix-covers` and `fonts` folders into the other copy's data folder, and sign in to your accounts again
 there: sign-ins stay in the credential store of the computer they were
 made on. Both must be quit, because a running MixMusic keeps

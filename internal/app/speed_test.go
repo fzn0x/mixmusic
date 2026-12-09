@@ -40,7 +40,7 @@ func TestControlsRate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, c := range []struct{ rate, want float64 }{{1.33, 1.35}, {0.5, 0.5}, {7, 3}} {
+	for _, c := range []struct{ rate, want float64 }{{1.333, 1.33}, {0.5, 0.5}, {0.21, 0.21}, {0.05, 0.2}, {7, 3}} {
 		a.controlsAsked(nowplaying.Request{Command: nowplaying.SetRate, Rate: c.rate})
 		if got := a.settings.Get().SongSpeed; got != c.want {
 			t.Errorf("a rate of %v keeps the speed %v, want %v", c.rate, got, c.want)

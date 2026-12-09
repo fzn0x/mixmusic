@@ -471,6 +471,7 @@ func (o *castOut) SetSpeed(speed float64) {
 		}
 		if err := o.session.SetRate(ctx, speed); err != nil {
 			log.Printf("mixmusic: the cast device didn't take the speed %v: %v", speed, err)
+			o.refused(speed, err)
 		}
 	})
 }

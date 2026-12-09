@@ -109,7 +109,7 @@ Where a song shows its lyrics, an episode shows its details: in the [side panel]
 
 Podcasts have a speed of their own, apart from songs': Podcasts, in Settings › Playback › Speed, 1× at first. Episodes play at it, and songs at theirs.
 
-While an episode plays, the speed button by the player, the command palette's Speed up, Slow down and Normal speed, and the rate the system's media controls set change the podcasts' speed. The palette's commands say so in a toast, "Podcasts play at" the speed; of the system's media controls, only MPRIS, on Linux, sets a rate. The button's menu has steps from 0.75× to 2× and a slider from 0.5× to 3×, at the episode's own pitch. [Playing music](playing-music.md#speed) has the rest.
+While an episode plays, the speed button by the player, the command palette's Speed up, Slow down and Normal speed, and the rate the system's media controls set change the podcasts' speed. The palette's commands say so in a toast, "Podcasts play at" the speed; of the system's media controls, only MPRIS, on Linux, sets a rate. The button's menu has steps from 0.75× to 2× and a slider from 0.2× to 3×, at the episode's own pitch: the [pitch of songs](playing-music.md#pitch) leaves episodes as they are. [Playing music](playing-music.md#speed) has the rest.
 
 ## Skip back and forward
 

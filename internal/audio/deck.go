@@ -152,6 +152,13 @@ type deck struct {
 	mood  Mood
 	reels *reels
 	tape  tape
+	// slow is how much slower than its speed the deck's stretch plays, as
+	// its tape plays the pitch set at its tempo (mood.go): 1, or 0, for
+	// none. keyed is the reels of the pitch alone, which the tape of a
+	// live stream plays on, at its own speed: nil for none. Engine.mu
+	// guards them, as it does speed.
+	slow  float64
+	keyed *reels
 
 	cancel context.CancelFunc
 	done   chan struct{}
@@ -314,19 +321,27 @@ func (d *deck) rate() float64 {
 }
 
 // tempo is the speed the deck's stretch plays at, at its track's own
-// pitch: its speed, slowed so that its tape plays no faster than
-// MaxSpeed, but a live stream's own, as it comes only as fast as it is
-// broadcast. Engine.mu guards it, as it does speed.
+// pitch: its speed, slower by the pitch its tape plays it at, and slowed
+// so that its tape plays no faster than MaxSpeed, but a live stream's
+// own, as it comes only as fast as it is broadcast, slower only by its
+// pitch. Engine.mu guards it, as it does speed.
 func (d *deck) tempo() float64 {
 	if d.live.Load() {
+		if k := d.keyed; k != nil {
+			return 1 / k.shift
+		}
 		return 1
 	}
 	speed := d.speed
+	if d.slow > 0 && d.slow != 1 {
+		speed /= d.slow
+	}
 	if p := d.pitched; p != nil {
 		// The stretch plays slower by the pitch as the tape plays faster
 		// by it: the track keeps the rate heard on its mood's tape.
 		speed *= d.moodShift() / p.shift
 	}
+	speed = min(max(speed, minStretch), maxStretch)
 	if r := d.wanted(); r != nil {
 		return min(speed, MaxSpeed/r.shift)
 	}
@@ -334,10 +349,11 @@ func (d *deck) tempo() float64 {
 }
 
 // wanted is the reels the deck's tape plays on: those of a blend that
-// moves its pitch, else its mood's, and none for a live stream.
+// moves its pitch, else its mood's; a live stream's, those of its pitch
+// alone.
 func (d *deck) wanted() *reels {
 	if d.live.Load() {
-		return nil
+		return d.keyed
 	}
 	if d.pitched != nil {
 		return d.pitched

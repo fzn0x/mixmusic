@@ -149,6 +149,14 @@ type State struct {
 	// and Shift the speed of its tape, in Speed, 1 for none (mood.go).
 	Mood  settings.Mood
 	Shift float64
+	// Pitch is the pitch set that the current track plays at, in
+	// semitones up, or down below 0: the settings' of songs, 0 for none,
+	// as of an episode, or under a sound mood (pitch.go).
+	Pitch float64
+	// PitchFollows is set while the current track's speed moves its pitch
+	// too, as a record's does, Pitch on that: a song, with Keep the pitch
+	// off.
+	PitchFollows bool
 	// Remote is set while the streams play on a device away from the
 	// computer, as a cast device (SetOutput): Volume and Muted are its own.
 	Remote bool

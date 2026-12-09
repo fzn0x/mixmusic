@@ -15,44 +15,104 @@ import (
 // and in over tapeFade, rather than jump: a mood that comes or goes as the
 // track plays doesn't click. With no shift, and none asked, the stretch
 // plays straight to the deck, as it did before the moods.
+//
+// A pitch set plays on the tape too (#652), at any of the 721 a twentieth
+// of a semitone apart, at any speed: the rate of the tape is a ratio of
+// small numbers to Rate, the nearest one whose converter's coefficients
+// stay small, as a rate of a whole Hz, or of a hundred, would play a pitch
+// two octaves down off by several cents, or need megabytes. Within
+// tapePhases phases, every shift plays within a cent of the one asked,
+// and the stretch plays at the rate that leaves (mood.go), so that the
+// tempo doesn't move.
 
 const (
 	// tapeBlock is the frames of the stretch the tape takes at a time:
-	// more than a quantum takes at the fastest shift there is.
+	// two quanta at 1×. A quantum at a shift past 2 takes more, a block
+	// after another.
 	tapeBlock = 256
 	// tapeFade is how long the tape fades out and in over as its shift
 	// changes: 5 ms each way.
 	tapeFade = Rate / 200
+	// minShift and maxShift bound the shifts of a tape: a song two
+	// octaves down at MinSpeed, its pitch following its speed as a
+	// record's does, to one an octave up at MaxSpeed so, a sound mood's
+	// between them.
+	minShift = 1.0 / 32
+	maxShift = 8
+	// tapePhases bounds the phases of a tape's converters at a shift of 1
+	// or less, the denominator of the ratio of its rate to Rate: past 1,
+	// as their filters grow longer by the shift, they take fewer by as
+	// much, so that a converter's coefficients stay within 270 KB.
+	tapePhases = 960
 )
 
 // reels are a tape's converters at a shift, for a ring of two channels and
 // for one of six: made off the audio thread.
 type reels struct {
-	// shift is the tape's rate over Rate: the shift asked, to a whole Hz.
+	// shift is the tape's rate over Rate: the ratio nearest the shift
+	// asked that the converters take (tapeRatio).
 	shift    float64
 	two, six *resample.Converter
 }
 
 // newReels returns the reels of a tape at shift, or nil for none: a shift
-// of 1, or one that isn't a number or is out of the speeds a deck plays
-// at, or that the resampler refuses.
+// of 1, or so near it that its ratio is 1, or one that isn't a number or
+// is out of the shifts a tape plays at, or that the resampler refuses.
 func newReels(shift float64) *reels {
-	if math.IsNaN(shift) || shift < MinSpeed || shift > MaxSpeed {
+	if math.IsNaN(shift) || shift < minShift || shift > maxShift {
 		return nil
 	}
-	from := int(math.Round(Rate * shift))
-	if from == Rate {
+	from, to := tapeRatio(shift)
+	if from == to {
 		return nil
 	}
-	two, err := resample.New(from, Rate, 2)
+	two, err := resample.New(from, to, 2)
 	if err != nil {
 		return nil
 	}
-	six, err := resample.New(from, Rate, maxChannels)
+	six, err := resample.New(from, to, maxChannels)
 	if err != nil {
 		return nil
 	}
-	return &reels{shift: float64(from) / Rate, two: two, six: six}
+	return &reels{shift: float64(from) / float64(to), two: two, six: six}
+}
+
+// tapeRatio returns the ratio of the tape's rate to Rate nearest shift, a
+// shift from minShift to maxShift, as from over to: of all those whose to
+// is at most tapePhases over the shift past 1, the nearest, from the
+// continued fraction of shift as the float it is. 0.85, Slowed's, is
+// 17/20, 40,800 Hz to 48,000.
+func tapeRatio(shift float64) (from, to int) {
+	most := int64(tapePhases / max(1, shift))
+	// shift is n/d exactly: a float of 53 bits, scaled by a power of two.
+	frac, exp := math.Frexp(shift)
+	n, e := int64(frac*(1<<53)), 53-exp
+	for e > 0 && n&1 == 0 {
+		n, e = n>>1, e-1
+	}
+	d := int64(1) << e
+	// The convergents p0/q0 and p1/q1, as in Python's
+	// Fraction.limit_denominator.
+	p0, q0, p1, q1 := int64(0), int64(1), int64(1), int64(0)
+	for d != 0 {
+		a := n / d
+		q2 := q0 + a*q1
+		if q2 > most {
+			break
+		}
+		p0, q0, p1, q1 = p1, q1, p0+a*p1, q2
+		n, d = d, n-a*d
+	}
+	if d == 0 {
+		return int(p1), int(q1) // shift itself
+	}
+	// The semiconvergent nearest most, or the last convergent: the nearer.
+	k := (most - q0) / q1
+	bp, bq := p0+k*p1, q0+k*q1
+	if math.Abs(float64(bp)/float64(bq)-shift) < math.Abs(float64(p1)/float64(q1)-shift) {
+		return int(bp), int(bq)
+	}
+	return int(p1), int(q1)
 }
 
 // of returns the converter of ch channels.

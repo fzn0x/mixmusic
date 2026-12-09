@@ -17,8 +17,17 @@ import "math"
 
 // MinSpeed and MaxSpeed bound the speeds a deck plays at.
 const (
-	MinSpeed = 0.5
+	MinSpeed = 0.2
 	MaxSpeed = 3
+)
+
+// minStretch and maxStretch bound the speeds a stretcher plays at: wider
+// than a deck's, as the stretch of a track played at another pitch plays
+// slower by the pitch as its tape plays faster by it (mood.go), from 0.2×
+// two octaves up to 3× two octaves down.
+const (
+	minStretch = 0.1
+	maxStretch = 12
 )
 
 const (
@@ -36,11 +45,11 @@ const (
 	stretchStride = 4
 	// stretchHeld is the input a stretcher holds at most: from where the
 	// window before goes on, or the search range around the next window's
-	// start, to a window past both. It is most at MaxSpeed, where the
+	// start, to a window past both. It is most at maxStretch, where the
 	// window before may go on from far before the range.
-	stretchHeld = 2*stretchSearch + stretchHop*(MaxSpeed-1) + stretchWindow
+	stretchHeld = 2*stretchSearch + stretchHop*(maxStretch-1) + stretchWindow
 	// stretchFrames is room for it.
-	stretchFrames = 4096
+	stretchFrames = 8192
 )
 
 // The input held fits in its room: the length would be negative else.
@@ -148,10 +157,10 @@ func (s *stretcher) start(r *ring, speed float64) {
 	s.outAt, s.from, s.to = stretchHop, q, q
 }
 
-// ready reports whether the stretch has the input its first windows need,
-// from the frame it plays next: what it holds of the track and what the
-// ring holds. Less of a track's end than that plays as it is.
-func (s *stretcher) ready(r *ring) bool {
+// ready reports whether the stretch at speed has the input its first
+// windows need, from the frame it plays next: what it holds of the track
+// and what the ring holds. Less of a track's end than that plays as it is.
+func (s *stretcher) ready(r *ring, speed float64) bool {
 	held := int64(0)
 	if s.mode == unwinding {
 		held = int64(s.have)
@@ -159,7 +168,14 @@ func (s *stretcher) ready(r *ring) bool {
 			held = min(held, max(s.end-s.lo, 0))
 		}
 	}
-	return held+r.readable() >= stretchHeld
+	return held+r.readable() >= stretchNeed(speed)
+}
+
+// stretchNeed is the input a stretch at speed waits for before it starts:
+// what it holds at most at MaxSpeed, and past it, as the stretch of a
+// track played lower is, what it holds at its speed, up to stretchHeld.
+func stretchNeed(speed float64) int64 {
+	return int64(2*stretchSearch + stretchHop*(min(max(speed, MaxSpeed), maxStretch)-1) + stretchWindow)
 }
 
 // read moves up to len(out)/r.channels frames of r, played at speed, into
@@ -179,13 +195,13 @@ func (s *stretcher) read(r *ring, out []float32, speed float64) int {
 	for got < want {
 		switch s.mode {
 		case bypassed:
-			if speed != 1 && s.ready(r) {
+			if speed != 1 && s.ready(r, speed) {
 				s.start(r, speed)
 				continue
 			}
 			return got + r.readTo(out[ch*got:ch*want])
 		case unwinding:
-			if speed != 1 && s.ready(r) {
+			if speed != 1 && s.ready(r, speed) {
 				s.start(r, speed)
 				continue
 			}

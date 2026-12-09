@@ -113,8 +113,13 @@
   The sound moods of #547 (`mood.go`) belong to a deck's track, as its
   speed does (`Cue.Mood`, `SetMood`): `tape.go` plays what the deck's
   stretch gives through a `resample.Converter` from the mood's rate to
-  Rate, its reels made off the audio thread for two channels and six
-  (`tuneTo`), fading out and in as the shift changes, holding the deck's
+  Rate, a ratio of small numbers (`tapeRatio`), its reels made off the
+  audio thread for two channels and six (`tuneTo`). The pitch of songs
+  (#652) is a mood's `Pitch`, which the player sets while no mood plays
+  (`internal/player/pitch.go`): `tuneOf` makes the reels of the shift
+  times the pitch, the deck's stretch plays slower by the reels' shift
+  over the mood's (`slow`), and a live stream plays on the reels of the
+  pitch alone (`keyed`), fading out and in as the shift changes, holding the deck's
   stretch under MaxSpeed over the shift (`tempo`), and counting what it
   holds back in where the deck is heard and in what it has left to play
   (`held`, `pending`), so that the next track follows on its last
@@ -165,7 +170,7 @@
   opens the output for each track's bits, and keeps the engine's volume
   at full scale while the device plays it. `settings.SetAside` turns off
   what the player does to the samples (the crossfade, the speeds, the
-  sound mood), `internal/app/exclusive.go` opens the outputs so and keeps
+  pitch and Keep the pitch, the sound mood), `internal/app/exclusive.go` opens the outputs so and keeps
   how the last one played, for its device and format, and the root
   package's `settings_exclusive.go` and `exclusive.go` show the switch,
   the parts it sets aside, faded, and Track info's Output device row.

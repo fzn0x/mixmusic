@@ -13,7 +13,8 @@ import (
 
 // TestSpeedMenuScrolls opens the speed button's menu in a window too short
 // for it, as a zoomed one is: its steps scroll inside it rather than run
-// over the player bar, and its slider comes into view (#882).
+// over the player bar, and its last row, under the speed's slider and the
+// pitch's, comes into view (#882).
 func TestSpeedMenuScrolls(t *testing.T) {
 	s := playing(t)
 	tt := testerOf(t, s, 1440, 380)
@@ -21,7 +22,7 @@ func TestSpeedMenuScrolls(t *testing.T) {
 	if !showsExactly(tt, "0.75×") {
 		t.Fatalf("the speed button's menu doesn't show: %q", tt.Texts())
 	}
-	menuScrollsAbove(t, tt, "0.75×", ui.RoleSlider, "Speed of songs", "Speed")
+	menuScrollsAbove(t, tt, "0.75×", ui.RoleMenuItemRadio, "8D", "Speed")
 }
 
 // TestSpeedSettings sets the speed of songs with its slider, by steps, and
@@ -46,7 +47,7 @@ func TestSpeedSettings(t *testing.T) {
 		x    float32
 		want float64
 		says string
-	}{{r.X + r.W/2, 1.75, "1.75×, at their own pitch."}, {r.X + r.W - 1, 3, "3×, at their own pitch."}, {r.X + 1, 0.5, "0.5×, at their own pitch."}} {
+	}{{r.X + r.W/2, 1.6, "1.6×, at their own pitch."}, {r.X + r.W - 1, 3, "3×, at their own pitch."}, {r.X + 1, 0.2, "0.2×, at their own pitch."}} {
 		tt.ClickAt(c.x, r.Y+r.H/2)
 		s.drain()
 		tt.Frame()
@@ -163,7 +164,10 @@ func TestSpeedCommands(t *testing.T) {
 	s.set.SongSpeed = 3
 	run("Speed up", 3, "Songs play at 3×")
 	s.set.SongSpeed = 0.5
-	run("Slow down", 0.5, "Songs play at 0.5×")
+	run("Slow down", 0.25, "Songs play at 0.25×")
+	run("Slow down", 0.2, "Songs play at 0.2×")
+	run("Slow down", 0.2, "Songs play at 0.2×")
+	run("Speed up", 0.25, "Songs play at 0.25×")
 	// None has keys of its own.
 	for _, cmd := range s.commands() {
 		if (cmd.id == "player.faster" || cmd.id == "player.slower" || cmd.id == "player.normalSpeed") && cmd.shortcut != "" {

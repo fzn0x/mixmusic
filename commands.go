@@ -9,6 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -101,6 +102,7 @@ func (s *shell) commands() []command {
 	cmds = append(cmds, s.privateCommands()...)
 	cmds = append(cmds, s.sleepCommands()...)
 	cmds = append(cmds, s.moodCommands()...)
+	cmds = append(cmds, s.pitchCommands()...)
 	for _, pc := range s.plugins.Commands() {
 		cmds = append(cmds, command{pc.ID, pc.Title, pc.Shortcut, locales.CmdGroupPlugins(), pc.Run})
 	}
@@ -130,14 +132,15 @@ var computerCommands = map[string]bool{
 
 // stepSpeed moves the speed of the kind of track that plays, songs or
 // podcasts, a quarter up, or down for a negative dir, to the next quarter:
-// 1.1× goes up to 1.25×, then 1.5×, and down to 1×.
+// 1.1× goes up to 1.25×, then 1.5×, and down to 1×. Down from 0.25×, it
+// goes to the slowest, 0.2×, rather than 0× (#652).
 func (s *shell) stepSpeed(dir int) {
 	speed, _ := s.playingSpeed()
 	v := *speed
 	if dir > 0 {
 		v = (math.Floor(4*v) + 1) / 4
 	} else {
-		v = (math.Ceil(4*v) - 1) / 4
+		v = max((math.Ceil(4*v)-1)/4, settings.MinSpeed)
 	}
 	s.changeSpeed(v)
 }

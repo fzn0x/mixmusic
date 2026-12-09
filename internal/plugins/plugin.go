@@ -490,6 +490,9 @@ type snapshot struct {
 	// Private is set while a private session keeps the plays out of the
 	// history (#662), for a plugin that logs plays to pause too.
 	Private bool `json:"private"`
+	// Pitch is how many semitones the track plays above its own pitch, as
+	// heard, below 0 under it (#652).
+	Pitch float64 `json:"pitch"`
 }
 
 func (pl *plugin) playerState() snapshot {
@@ -500,6 +503,7 @@ func (pl *plugin) playerState() snapshot {
 	if s.Speed <= 0 {
 		s.Speed = 1
 	}
+	s.Pitch = st.PitchHeard()
 	for i, it := range st.Queue {
 		s.Queue[i] = it.Track
 	}

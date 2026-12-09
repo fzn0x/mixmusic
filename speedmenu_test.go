@@ -116,7 +116,7 @@ func TestSpeedMenuSlider(t *testing.T) {
 	for _, c := range []struct {
 		x        float32
 		from, to float64
-	}{{r.X + r.W - 1, 3, 3}, {r.X + 1, 0.5, 0.5}, {r.X + 0.4*r.W, 1.4, 1.6}} {
+	}{{r.X + r.W - 1, 3, 3}, {r.X + 1, 0.2, 0.2}, {r.X + 0.4*r.W, 1.2, 1.45}} {
 		tt.ClickAt(c.x, r.Y+r.H/2)
 		s.drain()
 		tt.Frame()
@@ -306,7 +306,7 @@ func TestSpeedButtonOnSpotify(t *testing.T) {
 	if err := mini.RightClick(testTracks[1].Title); err != nil {
 		t.Fatal(err)
 	}
-	if got := mini.Menu(); !slices.Equal(got, []string{label, "Sound mood: Spotify plays this one as it is", "Sleep timer", "-", "Floating lyrics", "Lock floating lyrics"}) {
+	if got := mini.Menu(); !slices.Equal(got, []string{label, "Pitch: Spotify plays this one as it is", "Sound mood: Spotify plays this one as it is", "Sleep timer", "-", "Floating lyrics", "Lock floating lyrics"}) {
 		t.Errorf("the mini player's menu holds %q", got)
 	}
 	if err := mini.ChooseMenuItem(label); err == nil {

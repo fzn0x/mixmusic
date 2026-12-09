@@ -98,7 +98,10 @@ MixMusic, from YouTube Music for them.
   other effects of MixMusic's [audio engine](audio-engine.md) stay on this
   computer, as does the [output device](playing-music.md#the-output-device)
   chosen for it. MixMusic asks the device to play at the
-  [speed](playing-music.md#speed) you set.
+  [speed](playing-music.md#speed) you set, at the track's own pitch: the
+  [pitch of songs](playing-music.md#pitch) and the sound moods stay on
+  this computer. A device that turns a speed down, as some may under
+  0.5×, plays on at the speed it had, and MixMusic says so.
 
 A cast that ends by itself, on any kind of device, brings the track back to
 this computer, paused, and a note says why. "Casting to {device} stopped:

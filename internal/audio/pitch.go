@@ -5,24 +5,21 @@ package audio
 // one fading in. Its tape plays faster or slower by the pitch, as a
 // sound mood's does (tape.go), and its stretch slower or faster by as
 // much, so that the track keeps its tempo, and its beats those of the
-// other. The tape's rate is rounded to pitchStep Hz, which the resampler
-// takes in a ratio of small numbers, and the stretch plays at the rate
-// that rounding leaves, so that the tempo doesn't move.
+// other. The tape's rate is the ratio of small numbers to Rate nearest
+// the pitch (tapeRatio), on the pitch set of the song (#652), and the
+// stretch plays at the rate that ratio leaves, so that the tempo doesn't
+// move.
 
 import "math"
 
-// pitchStep is the step of the rate of a tape that moves a pitch, in Hz:
-// 3.6 cents at 48 kHz.
-const pitchStep = 100
-
-// pitchReels returns the reels of a tape at shift, its rate rounded to
-// pitchStep Hz: nil when that rate is Rate, or out of the speeds a deck
-// plays at. They're made off the audio thread.
+// pitchReels returns the reels of a tape at shift, as near as a tape
+// plays it, within a cent: nil when that is 1, or out of the shifts a
+// tape plays at. They're made off the audio thread.
 func pitchReels(shift float64) *reels {
 	if math.IsNaN(shift) || shift <= 0 {
 		return nil
 	}
-	return newReels(math.Round(Rate*shift/pitchStep) * pitchStep / Rate)
+	return newReels(shift)
 }
 
 // moodShift is the shift of the tape of the deck's mood: 1 for none.

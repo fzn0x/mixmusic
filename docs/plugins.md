@@ -4,7 +4,8 @@
 A plugin adds to MixMusic: a page, a command, an item in the menu of every
 track, a widget on the
 [now playing page](getting-started.md#up-next-lyrics-and-now-playing), a
-[source of lyrics](#lyrics-sources). It is a folder holding a manifest
+[source of lyrics](#lyrics-sources), a [translator of
+lyrics](#lyrics-translators). It is a folder holding a manifest
 and an ES module, written in TypeScript and compiled to the JavaScript
 MixMusic runs:
 
@@ -37,7 +38,8 @@ author to move them to the API of this page.
 `permissions` tell users what the plugin does that they should know of
 before they enable it: `playback` (controls the player), `network` (talks to
 the internet), `localnetwork` (talks to apps on this computer), `notifications`
-(shows desktop notifications), `storage` (keeps values). They are shown, not enforced: every plugin can use the
+(shows desktop notifications), `storage`
+(keeps values), `lyrics` (sees the lyrics of what plays, to translate them). They are shown, not enforced: every plugin can use the
 whole API, which is why MixMusic asks the user to trust a plugin before
 enabling it.
 
@@ -70,7 +72,7 @@ export default function activate(api: MixMusicAPI) {
 ```
 
 Everything a plugin adds through the API (pages, sidebar items, commands,
-track actions, widgets, sources of lyrics and listeners) is removed for it
+track actions, widgets, sources and translators of lyrics and listeners) is removed for it
 when it stops, and its timers stop: return a function only for what else
 you started.
 
@@ -121,7 +123,7 @@ its artists name the show.
 |---|---|
 | `api.player` | the state of the player (`state()`, with the `speed` the track plays at, as heard under a sound mood, the `pitch`, in semitones from the track's own, as heard, and `private`, set while a [private session](accounts.md#private-session) keeps what plays out of the user's history, for a plugin that logs or sends plays to pause too), the transport, the queue (`playTracks`, `playNext`, `enqueue`), events (`on("trackchange" \| "statechange" \| "progress" \| "queuechange")`) and the `analyser()` of what plays, which has the reading methods of the web's AnalyserNode: MixMusic's own player, and on Windows Spotify too, in MixMusic or the Spotify app on this computer, and on macOS 14.2 and later Spotify in MixMusic, once macOS allowed it. While Settings › Playback skips the songs YouTube labels as made with AI, the player passes over them in what plugins queue too, but the track `playTracks` starts from, and one queued by itself |
 | `api.catalog` | search both services, and read albums, artists, playlists, radios and lyrics, with how far the user moved them (`offsetMs`); a line timed word by word carries `words`, each with its `text`, `startMs` and `endMs`, in the order they come in the line's text; a line of a duet names its `singer`, one of the lyrics' `singers`, and a line's background vocals, which its text holds in parentheses, are its `background` too, each with its `text` and `words`; while Settings › Playback skips the songs the user dislikes, radios leave them out |
-| `api.lyrics` | `addSource`, a [source of lyrics](#lyrics-sources) MixMusic asks as it asks its own |
+| `api.lyrics` | `addSource`, a [source of lyrics](#lyrics-sources) MixMusic asks as it asks its own, and `addTranslator`, a [translator of lyrics](#lyrics-translators) the user can choose in Unison's place |
 | `api.library` | liked and disliked songs (`isLiked`, `setLiked`, `isDisliked`, `setDisliked`), and the user's mixes; while Settings › Playback skips disliked songs, `api.player.next()` passes over them as Next does, and they never fire `trackchange` |
 | `api.playlists` | `addSource`, a source that reads the playlists someone else made on Spotify, which the user copies into a mix: see [Playlists someone else made](#playlists-someone-else-made) |
 | `api.ui` | `toast`, `navigate`, `theme`, `addSidebarItem`, `addPage`, `addTrackAction`, `addWidget`, and the elements pages show |
@@ -459,6 +461,64 @@ dimmer between beats; when OpenRGB isn't running, it asks again every 5
 seconds. If you don't allow it, it logs that once and stops trying. It leaves the lights as they were last set when you disable it:
 choose a profile in OpenRGB to take them back. It sends OpenRGB the colour
 and the level of the bass, and nothing else: no title, no artist, no cover.
+
+### Lyrics translators
+
+A plugin may translate lyrics, with a service its user brings a key to, such
+as DeepL or an AI, or with none. MixMusic ships no translation service and
+sends the lyrics nowhere itself: a plugin that translates sees them, and
+what it does with them is its own. It declares the `lyrics` permission, and
+`network` when it asks a service on the internet:
+
+```js
+api.lyrics.addTranslator({
+  id: "service",
+  name: "Service",
+  async translate(lines, query) {
+    const key = await api.storage.get("key"); // the user's own, kept by the plugin
+    const res = await fetch("https://translate.example/v1/translate", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ text: lines, from: query.from, to: query.to }),
+    });
+    if (!res.ok) throw new Error(`the service answered ${res.status}`);
+    return (await res.json()).translations;
+  },
+});
+```
+
+- **Where it shows.** Settings › Playback › Lyrics has a **Translate with**
+  row once a plugin has added a translator: Unison, as before and by
+  default, or "name (plugin name)", Service (My Plugin) here. Until a plugin
+  adds one the row isn't there, and nothing is asked of any plugin. The
+  choice keeps while the plugin is off, and Unison translates then.
+- **When it's asked.** Only while it is the one chosen and Translate is on
+  above the lyrics, as for Unison's translation: the lines of the track
+  that plays, once for each song and language. The answer is kept on disk
+  for the track, apart from Unison's and other translators', so a song is
+  translated once; try again, beside a failed translation, asks again. It
+  is asked beside the audio, never on the thread that plays it.
+- **What it's asked.** `translate(lines, query)` gets up to 40 lines at a
+  time, none of them blank, and `query`: `from`, the language of the
+  lyrics, as `"ja"`, when MixMusic knows it; `to`, the language to translate
+  into, as `"en"` or `"zh-Hant"`; and the track's `title` and first
+  `artist`, for a translator that goes by the song's sense. No video ID, nor
+  anything else of the track. The next lines of a long song come in later
+  calls, one at a time.
+- **What it answers.** One translation for each line, in the same order,
+  as an array of strings, or a promise of one. A line it answers as it was
+  needs no translation, and shows alone.
+- **20 seconds.** A call that takes longer, throws, rejects, or answers
+  another number of lines fails the translation. The lyrics show as they
+  are, with a note that names the translator and its plugin, and why:
+  "Service (My Plugin) couldn't translate the lyrics: the service answered
+  456", with try again.
+- **Away.** `addTranslator` returns the function that takes the translator
+  away; it goes too as the plugin stops.
+
+The community's [Pseudo
+Translator](https://github.com/fzn0x/mixmusic/tree/main/community/plugins/pseudo-translator)
+shows the hook with a pseudo-language that needs no service or key.
 
 ## Try it
 

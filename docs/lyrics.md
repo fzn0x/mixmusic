@@ -3,7 +3,7 @@
 
 MixMusic shows synced and word-by-word lyrics for Spotify and YouTube Music tracks, and can translate them or show them in Latin letters.
 
-Lyrics come from Better Lyrics, Unison, lrc.red, Spotify, LRCLIB, QQ Music, YouTube Music, the video's captions on YouTube, and YouTube video descriptions and comments, for the track that plays, whichever service it's from, and from [the file of a song on this computer](#songs-on-this-computer) or a .lrc file beside it. A [plugin](plugins.md#lyrics-sources) can add sources of its own. Nothing needs setting up (Spotify's own lyrics ask only when you're signed in with a Spotify web session), and Settings › Playback › Lyrics chooses and orders the sources. The lyrics themselves go to Unison, for their translation or for the romanization of Arabic, only while you turn those on.
+Lyrics come from Better Lyrics, Unison, lrc.red, Spotify, LRCLIB, QQ Music, YouTube Music, the video's captions on YouTube, and YouTube video descriptions and comments, for the track that plays, whichever service it's from, and from [the file of a song on this computer](#songs-on-this-computer) or a .lrc file beside it. A [plugin](plugins.md#lyrics-sources) can add sources of its own, and [a translator](#translate) you can choose in Unison's place. Nothing needs setting up (Spotify's own lyrics ask only when you're signed in with a Spotify web session), and Settings › Playback › Lyrics chooses and orders the sources. The lyrics themselves go to Unison, for their translation or for the romanization of Arabic, only while you turn those on.
 
 ## Where lyrics show
 
@@ -193,6 +193,7 @@ Lyrics in another language can show their translation: turn on Translate above t
 - **It's remembered** for the next song in the same language: turned on for Korean lyrics, it stays on for Korean lyrics.
 - **What is sent:** while Translate is on, the lyrics of the track playing and its video ID go to Unison, which has Google translate them. Nothing is sent while it's off, as it is by default. [Your data and privacy](data-and-privacy.md#what-each-feature-sends-where) lists what every feature sends.
 - **Once per song:** each translation is kept on disk, by track and language, so a song is translated once.
+- **Translate with:** a [plugin](plugins.md#lyrics-translators) can add a translator, for DeepL or an AI with your own key. Once one has, Settings › Playback › Lyrics has a **Translate with** row, Unison by default, where you choose it, named "name (plugin name)". Only then, while Translate is on, the lines of the lyrics go to that plugin, with their language, the language they go into, and the track's title and first artist, instead of to Unison. MixMusic sends them nowhere itself: a plugin that translates sees them. If it fails, the lyrics show as they are, and the note names the plugin and says why, with try again. Its translation is kept on disk apart from Unison's.
 - **While it comes,** the panel says "Translation is on its way…". When the service is busy, the lyrics show untranslated, with "Translation isn't available right now." and try again.
 
 With romaji or Latin letters on too, each line shows the original, then its Latin letters, then its translation, as screen readers read them:

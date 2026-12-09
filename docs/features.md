@@ -438,6 +438,7 @@ Community themes and plugins, and the plugin system itself.
 - **[Plugin commands](plugins.md#the-api).** Lets a plugin add commands to the command palette, with keys you can change. *Command palette* · since 0.5.0
 - **[Plugin track actions](plugins.md#the-api).** Lets a plugin add actions to the menu of every track. *A track's menu* · since 0.5.0
 - **[Plugin widgets](plugins.md#pages-and-widgets).** Lets a plugin add widgets to the now playing page, under the lyrics. *Now playing* · since 0.5.0
+- **[Plugin lyrics translators](plugins.md#lyrics-translators).** Lets a plugin add a translator of lyrics, such as DeepL or an AI with your own key, which you choose in Translate with in Unison's place; the translation shows under each line, and the plugin sees the lyrics, as MixMusic sends them nowhere itself. *Settings › Playback › Lyrics* · since 0.5.14
 - **[Plugin lyrics sources](plugins.md#lyrics-sources).** Lets a plugin add a source of lyrics, which MixMusic asks as its own and lists in Lyrics sources as "name (plugin name)", where you move it or switch it off. *Settings › Playback › Lyrics* · since 0.5.14
 - **[Plugin storage and quit](plugins.md#the-api).** Keeps up to 1 MB of storage for each plugin, and stops plugins when you quit so they can save. *Settings › Plugins* · since 0.1.0
 - **[Plugin clips of songs](plugins.md#songs-clips).** Lets a plugin give songs their own short clips, at an https address or in its folder, which loop muted in the now playing page's sleeve. *Now playing* · since 0.5.14

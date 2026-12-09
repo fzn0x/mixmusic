@@ -47,4 +47,10 @@
   loop and waits for what it settles to, a promise's value too, read as
   lyrics or as their text (`lyrics.FromText`), until the lookup's context
   ends; a source goes as its plugin stops (`context.AfterFunc` of the
-  plugin's context).
+  plugin's context). The translators they add (`translate.go`) go to
+  `App.AddLyricsTranslator` the same way: `Catalog.TranslateLyricsBy`
+  posts the plugin's `translate` to its loop, 40 lines at a time, each
+  call for 20 seconds at most, checks that it answered a line for each, and
+  keeps the translation on disk with Unison's, by translator. Only the
+  lyrics view asks, while the user chose the translator and Translate is
+  on.

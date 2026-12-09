@@ -24992,6 +24992,46 @@ func (msgs Messages) LibrefmSettingsWaiting(server string) string {
 	return Catalog.Format(msgs.locale, "librefmSettingsWaiting", map[string]any{"server": server})
 }
 
+// LighterBatteryDescription says "While this computer runs on battery, what moves on its own holds still, as under Reduced motion: drifting lights, spa…"
+// in the language the app shows.
+//
+// Under the switch Lighter effects on battery in Settings › Appearance
+// › Colour and type: what eases off on battery. {state} is battery while
+// the computer runs on battery now, which adds the sentence On now (with
+// the space before it), and anything else otherwise.
+func LighterBatteryDescription(state string) string {
+	return In(i18n.Locale()).LighterBatteryDescription(state)
+}
+
+// LighterBatteryDescription says "While this computer runs on battery, what moves on its own holds still, as under Reduced motion: drifting lights, spa…"
+// in the language of msgs.
+//
+// Under the switch Lighter effects on battery in Settings › Appearance
+// › Colour and type: what eases off on battery. {state} is battery while
+// the computer runs on battery now, which adds the sentence On now (with
+// the space before it), and anything else otherwise.
+func (msgs Messages) LighterBatteryDescription(state string) string {
+	return Catalog.Format(msgs.locale, "lighterBatteryDescription", map[string]any{"state": state})
+}
+
+// LighterBatteryTitle says "Lighter effects on battery"
+// in the language the app shows.
+//
+// The label of the switch in Settings › Appearance › Colour and type,
+// after Wavy progress bar, that eases effects off while the computer runs
+// on battery.
+func LighterBatteryTitle() string { return In(i18n.Locale()).LighterBatteryTitle() }
+
+// LighterBatteryTitle says "Lighter effects on battery"
+// in the language of msgs.
+//
+// The label of the switch in Settings › Appearance › Colour and type,
+// after Wavy progress bar, that eases effects off while the computer runs
+// on battery.
+func (msgs Messages) LighterBatteryTitle() string {
+	return Catalog.Format(msgs.locale, "lighterBatteryTitle", nil)
+}
+
 // ListenBrainzSettingsAboutListenBrainz says "What you listen to joins your ListenBrainz listens: a track counts once half of it played, or four minutes."
 // in the language the app shows.
 func ListenBrainzSettingsAboutListenBrainz() string {

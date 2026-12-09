@@ -302,6 +302,8 @@ type App struct {
 	heard heardEpisodes
 	// genres keeps the genres of the artists played, for the stats.
 	genres genreBook
+	// discovery holds the songs found through ListenBrainz (#669).
+	discovery discoverBook
 	// mixes keeps the mixes as they were sorted last (order.go).
 	mixes mixMemo
 	// steps keeps mixes in step with their playlists on YouTube Music

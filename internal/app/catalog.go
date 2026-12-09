@@ -282,13 +282,14 @@ const relayTries = 3
 // isn't heard twice.
 //
 // While the settings skip the songs the user disliked, the radio leaves
-// them out.
+// them out. While Find new music through ListenBrainz is on, up to 3 songs
+// of artists like the two played most join it (#669).
 func (c *Catalog) Radio(ctx context.Context, track media.Track) ([]media.Track, error) {
 	tracks, err := c.radioOf(ctx, track)
 	if err != nil {
 		return tracks, err
 	}
-	return c.keptOfRadio(tracks), nil
+	return c.withDiscovered(track, c.keptOfRadio(tracks)), nil
 }
 
 // keptOfRadio is tracks, a radio's, without what the settings leave out

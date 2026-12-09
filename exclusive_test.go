@@ -30,6 +30,10 @@ func TestExclusiveChanges(t *testing.T) {
 	hires := audio.Format{Codec: "FLAC", SampleRate: 48000, BitDepth: 24, Channels: 2}
 	opus := audio.Format{Codec: "Opus", SampleRate: 48000, Channels: 2}
 	surround := audio.Format{Codec: "E-AC-3", SampleRate: 48000, Channels: 6}
+	cdRate := sixteen
+	cdRate.Rate = 44100
+	doubled := twentyFour
+	doubled.Rate = 88200
 	for _, c := range []struct {
 		name string
 		mode output.Mode
@@ -43,6 +47,10 @@ func TestExclusiveChanges(t *testing.T) {
 		{"Opus on floats", float, audio.Loaded{Format: opus, Gain: 1, Volume: 1}, "USB DAC alone, at 48 kHz, 32-bit floating point: bit-perfect"},
 		{"MixMusic's volume", float, audio.Loaded{Format: hires, Gain: 0.25, Volume: 0.8}, "USB DAC alone, at 48 kHz, 32-bit floating point: volume at 80%"},
 		{"5.1 on two", twentyFour, audio.Loaded{Format: surround, Gain: 1}, "USB DAC alone, at 48 kHz, 24-bit: mixed down to stereo, rounded to 24 bits"},
+		// At the track's own rate, a CD's reaches the device as it is; where
+		// the device takes a higher one in its place, it is converted.
+		{"a CD at its rate", cdRate, audio.Loaded{Format: cd, Gain: 1}, "USB DAC alone, at 44.1 kHz, 16-bit: bit-perfect"},
+		{"a CD at 88.2 kHz", doubled, audio.Loaded{Format: cd, Gain: 1}, "USB DAC alone, at 88.2 kHz, 24-bit: converted to 88.2 kHz"},
 	} {
 		info := app.TrackInfo{Engine: &c.l, Exclusive: &app.Exclusive{On: true, Device: dac, Told: true, Mode: c.mode}}
 		if got := exclusiveLine(info); got != c.want {
@@ -60,21 +68,47 @@ func TestExclusiveChanges(t *testing.T) {
 }
 
 // TestExclusiveWhy says why MixMusic can't have the device to itself, in
-// the windows' words, and nothing while it plays on the default device in
-// the place of one that isn't there.
+// the windows' words, with the rate it asked for where the device takes no
+// format at it, and nothing while it plays on the default device in the
+// place of one that isn't there.
 func TestExclusiveWhy(t *testing.T) {
 	for _, c := range []struct {
-		err  error
+		err   error
+		asked int
+		want  string
+	}{
+		{nil, 0, ""},
+		{output.ErrExclusiveBusy, 44100, locales.ExclusiveBusy("DAC")},
+		{output.ErrExclusiveRefused, 44100, locales.ExclusiveRefused("DAC")},
+		{output.ErrExclusiveFormat, 0, locales.ExclusiveFormatRefused("DAC", "48 kHz")},
+		{output.ErrExclusiveFormat, 44100, locales.ExclusiveFormatRefused("DAC", "44.1 kHz")},
+		{output.ErrExclusiveFormat, 192000, locales.ExclusiveFormatRefused("DAC", "192 kHz")},
+		{errors.New("output: WASAPI: error 0x88890020"), 0, locales.ExclusiveFailed("DAC", "output: WASAPI: error 0x88890020")},
+	} {
+		if got := exclusiveWhy("DAC", c.err, c.asked); got != c.want {
+			t.Errorf("%v at %d Hz: %q, want %q", c.err, c.asked, got, c.want)
+		}
+	}
+}
+
+// TestPlayingLineRate says the engine converts a track only to another
+// rate than its own: 48 kHz, or the rate the output plays it at while
+// exclusive mode is on (#657).
+func TestPlayingLineRate(t *testing.T) {
+	cd := audio.Format{Codec: "FLAC", SampleRate: 44100, BitDepth: 16, Channels: 2}
+	plain := locales.TrackInfoEngineLine(locales.TrackInfoEngineStreamed())
+	for _, c := range []struct {
+		rate int
 		want string
 	}{
-		{nil, ""},
-		{output.ErrExclusiveBusy, locales.ExclusiveBusy("DAC")},
-		{output.ErrExclusiveRefused, locales.ExclusiveRefused("DAC")},
-		{output.ErrExclusiveFormat, locales.ExclusiveFormatRefused("DAC", "48 kHz")},
-		{errors.New("output: WASAPI: error 0x88890020"), locales.ExclusiveFailed("DAC", "output: WASAPI: error 0x88890020")},
+		{0, locales.TrackInfoEngineConverted(plain, "48 kHz")},
+		{48000, locales.TrackInfoEngineConverted(plain, "48 kHz")},
+		{44100, plain},
+		{88200, locales.TrackInfoEngineConverted(plain, "88.2 kHz")},
 	} {
-		if got := exclusiveWhy("DAC", c.err); got != c.want {
-			t.Errorf("%v: %q, want %q", c.err, got, c.want)
+		info := app.TrackInfo{Engine: &audio.Loaded{Ready: true, Format: cd, Rate: c.rate}}
+		if got := playingLine(info); got != c.want {
+			t.Errorf("at %d Hz: %q, want %q", c.rate, got, c.want)
 		}
 	}
 }

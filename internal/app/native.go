@@ -73,7 +73,7 @@ func (a *App) nativeEngine() *audio.Engine {
 	a.nativeOnce.Do(func() {
 		start := a.startNativeWith
 		if Silent() {
-			start = func(o audio.OutputOptions) (audio.Output, error) { return startSilent(o.Channels, o.Render, o.Failed) }
+			start = func(o audio.OutputOptions) (audio.Output, error) { return startSilentAt(o.Rate, o.Render) }
 		}
 		a.native = audio.NewEngineOf(a.openNative, start, engineEvents{a})
 	})
@@ -88,11 +88,19 @@ func Silent() bool { return os.Getenv("MIXMUSIC_SILENT") != "" }
 // startSilent starts an output that plays into no device: it renders at a
 // device's pace, in stereo, and drops what it renders.
 func startSilent(_ int, render func([]float32, int), _ func(error)) (audio.Output, error) {
+	return startSilentAt(output.Rate, render)
+}
+
+// startSilentAt is startSilent of an output at rate, Rate for 0.
+func startSilentAt(rate int, render func([]float32, int)) (audio.Output, error) {
 	log.Print("mixmusic: the audio engine plays into no device (MIXMUSIC_SILENT)")
+	if rate <= 0 {
+		rate = output.Rate
+	}
 	o := &silentOutput{stop: make(chan struct{}), done: make(chan struct{})}
 	go func() {
 		defer close(o.done)
-		period := make([]float32, 2*output.Rate/100) // 10 ms, in stereo
+		period := make([]float32, 2*rate/100) // 10 ms, in stereo
 		tick := time.NewTicker(10 * time.Millisecond)
 		defer tick.Stop()
 		for {
@@ -175,8 +183,8 @@ func (a *App) startNative(channels int, render func([]float32, int), failed func
 }
 
 // startNativeWith starts the output of the native engine as o asks, as
-// startNative does, and to itself while Exclusive mode is on, for the
-// bits of the track (exclusive.go).
+// startNative does, at the rate it asks, and to itself while Exclusive
+// mode is on, for the bits and the rate of the track (exclusive.go).
 func (a *App) startNativeWith(o audio.OutputOptions) (audio.Output, error) {
 	chosen, exclusive := a.chosenOutput(), a.exclusiveOutput()
 	failed := o.Failed
@@ -188,6 +196,7 @@ func (a *App) startNativeWith(o audio.OutputOptions) (audio.Output, error) {
 		Moved:     func(fallback bool) { a.outputMoved(chosen, fallback) },
 		Exclusive: exclusive,
 		Bits:      o.Bits,
+		Rate:      o.Rate,
 		Volume:    o.Gain,
 		Mode:      func(m output.Mode) { a.outputMode(chosen, o, m) },
 	})

@@ -83,6 +83,29 @@ func TestOutputMode(t *testing.T) {
 		t.Errorf("after the busy device: %+v", x)
 	}
 
+	// An output asked for a track's 44.1 kHz, which plays at 88.2 kHz in
+	// its place: the engine hears the rate, the windows the rate asked.
+	cd := opts
+	cd.Rate = 44100
+	doubled := output.Mode{Exclusive: true, Bits: 24, Rate: 88200, Channels: 2}
+	a.outputMode(dac, cd, doubled)
+	mu.Lock()
+	if last := played[len(played)-1]; last.Rate != 88200 || told != 3 {
+		t.Errorf("the engine heard %+v, the windows were told %d times", last, told)
+	}
+	mu.Unlock()
+	if x := p.Exclusive(); x.Asked != 44100 || x.Mode.Rate != 88200 {
+		t.Errorf("at 88.2 kHz for 44.1: %+v", x)
+	}
+	// The same mode for another rate asked tells the windows again.
+	cd.Rate = 22050
+	a.outputMode(dac, cd, doubled)
+	mu.Lock()
+	if told != 4 {
+		t.Errorf("the windows were told %d times", told)
+	}
+	mu.Unlock()
+
 	st.OutputDevice = settings.OutputDevice{ID: "speakers", Name: "Speakers"}
 	if _, err := (&Preferences{a}).Set(st); err != nil {
 		t.Fatal(err)

@@ -154,7 +154,7 @@ func sameLook(a, b media.Track) bool {
 // episode, or a track of the user's music server, by the name the cache
 // keeps its audio by.
 func (a *App) noteCached(t media.Track, src PlaybackSource, err error) {
-	if err != nil || src.Mode != PlaybackStream || src.Live || t.IsEpisode() || t.Source == media.SourceFile {
+	if err != nil || src.Mode != PlaybackStream || src.Live || src.File || t.IsEpisode() || t.Source == media.SourceFile {
 		return
 	}
 	if t.Source == media.SourceServer {

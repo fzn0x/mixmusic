@@ -65,6 +65,9 @@ type Source struct {
 	// Live is set for the stream of a live video, as it goes on: it has no
 	// length, and can't seek.
 	Live bool
+	// File is set when it is a file of this computer that plays in place
+	// of the track's stream (#680).
+	File bool
 }
 
 // audio returns the URL of the audio of a stream to play: its 5.1
@@ -316,6 +319,16 @@ type Offline interface {
 	// PlaysOffline reports whether track plays without the network: it is
 	// downloaded, or the offline cache holds it.
 	PlaysOffline(track media.Track) bool
+}
+
+// StandIn is what the player asks of the app, when its Services have it
+// too: a file of this computer that plays in place of a stream that
+// failed (#680).
+type StandIn interface {
+	// StandIn returns the source of the one file that is the song of
+	// track, while the settings let it play by itself: false when none is
+	// or more than one is.
+	StandIn(track media.Track) (Source, bool)
 }
 
 // Services are what the player asks of the app.

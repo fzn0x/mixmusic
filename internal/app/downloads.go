@@ -236,7 +236,7 @@ func (a *App) playsOffline(t media.Track) bool {
 	if apiSource(t.Source) {
 		return a.sourcedOffline(t)
 	}
-	if _, ok := a.downloads.Lookup(t.ID); ok {
+	if _, ok := a.downloads.Lookup(t.ID); ok || a.ownPlays(t) {
 		return true
 	}
 	if a.matcher == nil {

@@ -216,6 +216,9 @@ type App struct {
 	// the lookups of the lyrics it keeps of them and of the downloads, and
 	// the tracks fetched ahead (offlinetracks.go).
 	keptOffline offlineState
+	// ownTold are the tracks whose chosen file went missing, told once
+	// (#680, ownfile.go).
+	ownTold ownTold
 	// localFiles is the index of the music on the computer, and
 	// localScans its scans; phoneMedia the permission to read a phone's
 	// (phonemusic.go).

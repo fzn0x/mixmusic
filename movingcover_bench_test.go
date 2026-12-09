@@ -60,7 +60,7 @@ func BenchmarkMovingCover(b *testing.B) {
 		b.Fatal(err)
 	}
 	decode := time.Since(start)
-	g := &gifCover{dec: dec, bmp: ui.NewBitmap(first.Image), end: first.Duration}
+	g := &gifCover{dec: dec, bmp: ui.NewBitmap(first.Image), frameClock: frameClock{end: first.Duration}}
 	runtime.GC()
 	runtime.ReadMemStats(&after)
 	b.ResetTimer()

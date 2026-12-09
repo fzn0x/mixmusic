@@ -158,6 +158,7 @@ func (s *shell) homeEditor(c *ui.Context) {
 	if s.confirm(c, "home-reset", &s.home.resetting, locales.HomeEditReset(),
 		locales.HomeEditResetBody(), locales.HomeEditResetButton()) {
 		s.setHomeShelves(nil)
+		c.Announce(locales.ArrangeResetDone(locales.RailHome()))
 	}
 }
 
@@ -171,7 +172,7 @@ func (s *shell) homeEditRow(c *ui.Context, a arrangement, i int, e settings.Home
 				a.set(withoutShelf(a.full, e.Key))
 			}
 		} else if s.iconButton(c, "home-hide-"+e.Key, "close", locales.HomeEditHide(e.Title), false, 16).Clicked() {
-			a.set(withHidden(a.full, e.Key, true))
+			s.arrangeHidden(c, a, e, true)
 		}
 	})
 }
@@ -201,11 +202,11 @@ func (s *shell) arrangeRow(c *ui.Context, a arrangement, i int, e settings.Arran
 		}
 	}
 	if d, ok := ui.Drop[arrangeDrag](row); ok && d.list == a.list && d.key != e.Key {
-		a.set(movedOnto(a.full, d.key, e.Key))
+		s.arrangeMoved(c, a, d.key, e.Key)
 	}
 	step := func(to int) {
 		if to >= 0 && to < len(a.shown) {
-			a.set(movedOnto(a.full, e.Key, a.shown[to].Key))
+			s.arrangeMoved(c, a, e.Key, a.shown[to].Key)
 			*a.focus = e.Key
 		}
 	}
@@ -240,7 +241,7 @@ func (s *shell) arrangeHiddenRow(c *ui.Context, a arrangement, e settings.Arrang
 			}
 		})
 		if s.button(c, a.list+"-show-"+e.Key, locales.HomeEditShow(), false).Label(locales.HomeEditShowTitle(e.Title)).Clicked() {
-			a.set(withHidden(a.full, e.Key, false))
+			s.arrangeHidden(c, a, e, false)
 		}
 	})
 }

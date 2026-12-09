@@ -20,8 +20,10 @@ import (
 func (s *shell) topBar(c *ui.Context) {
 	k := &s.lk
 	bar := c.TitleBar()
-	_, end := barInsets(c)
-	row := ui.Row(c.Key(keyTop)).Height(max(bar.Height, 48)).Shrink(0).PaddingStart(k.gutter).PaddingEnd(end + 16).Gap(16)
+	_, _, start, end := s.windowInsets(c)
+	// With the sidebar at the end of the window (#588), the window's
+	// buttons sit over this bar's start: it leaves them room.
+	row := ui.Row(c.Key(keyTop)).Height(max(bar.Height, 48)).Shrink(0).PaddingStart(max(k.gutter, start)).PaddingEnd(end + 16).Gap(16)
 	if bar.Height > 0 {
 		row.DragWindow()
 	}

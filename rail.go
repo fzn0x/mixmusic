@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"slices"
 	"strings"
 	"time"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/fzn0x/mixmusic/brand"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/plugins"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -63,10 +65,30 @@ func (s *shell) railWidth() float32 {
 	if s.phone.on {
 		return 0
 	}
+	return s.paneWidths().rail
+}
+
+// paneWidths are the widths of the rail and of the side panel in the
+// window as the frame began: the rail's, the layout's until the user
+// dragged it, and 76 folded; the panel's, 340 until the user dragged it,
+// and 300 at most in a window under 1100 wide; and what the main pane
+// takes from them where it would be narrower than 560 (fitWidths).
+func (s *shell) paneWidths() paneWidths {
+	rail, base := s.lk.rail, s.lk.rail
 	if s.railFolded() {
-		return 76
+		rail, base = foldedRail, foldedRail
+	} else if w := s.set.SidebarWidth; w > 0 {
+		rail = float32(w)
 	}
-	return s.lk.rail
+	panel := s.lk.panel
+	if w := s.set.PanelWidth; w > 0 {
+		panel = float32(w)
+	}
+	margin := float32(0)
+	if s.lk.floating {
+		margin = floatMargin
+	}
+	return fitWidths(s.windowW, rail, base, panel, s.lk.panel, s.sidePanelShown(), margin)
 }
 
 // hasSidebar tells whether the window has the rail, the sidebar, folded or
@@ -99,34 +121,59 @@ const (
 	tightEntry = 44
 )
 
+// railEntry is a page of the rail as it shows: the key of its entry, its
+// label, icon and path, and whether it is the page open now.
+type railEntry struct {
+	key, label, path string
+	svg              *ui.SVG
+	current          bool
+}
+
+// railEntries returns the entries of the pages of keys, in their order: the
+// pages of nav, and those plugins add.
+func (s *shell) railEntries(keys []string, path string) []railEntry {
+	current := section(path)
+	items := s.plugins.SidebarItems()
+	entries := make([]railEntry, 0, len(keys))
+	for _, key := range keys {
+		if i := slices.IndexFunc(nav, func(n navItem) bool { return n.id == key }); i >= 0 {
+			n := nav[i]
+			entries = append(entries, railEntry{"nav-" + n.id, s.lk.words(n.label()), n.path, icon(n.icon), n.id == current})
+		} else if i := slices.IndexFunc(items, func(it plugins.SidebarItem) bool { return sidePlugin+it.ID == key }); i >= 0 {
+			it := items[i]
+			entries = append(entries, railEntry{"plugin-" + it.ID, s.lk.words(it.Label), it.Path, s.svgOf(it.Icon), path == it.Path})
+		}
+	}
+	return entries
+}
+
 // rail is the sidebar: where to go, the user's mixes, and a live tile of
-// what plays.
+// what plays; the user arranged them, hid some and put the sidebar on the
+// other side (windowedit.go). Right-clicking it offers to arrange it.
 func (s *shell) rail(c *ui.Context) {
 	k := &s.lk
 	collapsed := s.railFolded()
 	path := s.router.Path()
-	current := section(path)
 	pad := float32(16)
 	if collapsed {
 		pad = 17
 	}
-	items := s.plugins.SidebarItems()
-	nav := s.navShown()
-	entries := float32(len(nav) + len(items))
-	navLeast := entries*s.leastEntry() + (entries-1)*4
-	ui.Column(c).Width(s.railWidth()).Shrink(0).Padding(0, pad, railFoot).Gap(railGap).Background(s.panelFill(k.bg)).Clip().Children(func() {
+	pages, showMixes, showLive := s.sidebarOrder()
+	entries := s.railEntries(pages, path)
+	// Its height check counts the pages shown only.
+	navLeast := float32(len(entries))*s.leastEntry() + float32(max(len(entries)-1, 0))*4
+	rail := ui.Column(c).Width(s.railWidth()).Shrink(0).Padding(0, pad, railFoot).Gap(railGap).Background(s.panelFill(k.bg)).Clip()
+	rail.ContextMenu(s.arrangeMenu)
+	rail.Children(func() {
 		least := s.brand(c, collapsed, s.railWidth()-2*pad) + railGap + navLeast + railGap + railFoot
 		// Where the rail is short, and only there, as the mixes grow from
 		// nothing into the rest, the entries give some of their height.
 		ui.Column(c).Gap(4).MinHeight(navLeast).Children(func() {
-			for _, n := range nav {
-				s.navEntry(c, "nav-"+n.id, k.words(n.label()), icon(n.icon), n.path, n.id == current)
-			}
-			for _, it := range items {
-				s.navEntry(c, "plugin-"+it.ID, k.words(it.Label), s.svgOf(it.Icon), it.Path, path == it.Path)
+			for _, e := range entries {
+				s.navEntry(c, e.key, e.label, e.svg, e.path, e.current)
 			}
 		})
-		if !collapsed {
+		if !collapsed && showMixes {
 			s.mixes(c, path)
 			least += mixesLeast
 		} else {
@@ -136,7 +183,7 @@ func (s *shell) rail(c *ui.Context) {
 		// the entries tight and the mixes short, above the player bar,
 		// which covered it in a short window when the rail ran on (#258).
 		_, h := c.Size()
-		if h-k.barRoom()-least >= railGap+liveSize(collapsed) {
+		if showLive && h-k.barRoom()-least >= railGap+liveSize(collapsed) {
 			s.liveTile(c, collapsed)
 		}
 	})
@@ -166,11 +213,13 @@ func mustSVG(data []byte) *ui.SVG {
 // where it fits, and the mark and name go under it. It tells its height.
 func (s *shell) brand(c *ui.Context, collapsed bool, inner float32) float32 {
 	bar := c.TitleBar()
-	// Right to left, the rail is at the window's right.
-	start, _ := barInsets(c)
+	// Right to left, the rail is at the window's right; swapped, at its
+	// other side, where the window's buttons are not.
+	start, end, _, _ := s.windowInsets(c)
+	inner -= end
 	tall := max(bar.Height, 48)
 	band := func(children func()) {
-		row := ui.Row(c).Height(tall).Shrink(0).PaddingStart(start).Gap(12)
+		row := ui.Row(c).Height(tall).Shrink(0).PaddingStart(start).PaddingEnd(end).Gap(12)
 		if bar.Height > 0 {
 			row.DragWindow()
 		}

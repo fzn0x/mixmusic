@@ -20,9 +20,17 @@ import (
 func (s *shell) sidePanel(c *ui.Context) {
 	k := &s.lk
 	panel := ui.Column(c).Width(s.panelWidth(c)).Shrink(0).Background(s.panelFill(k.surface))
-	if k.floating {
+	// Swapped, the panel is at the start of the window: its room and its
+	// line are on the other side.
+	swapped := s.set.SwapSides
+	switch {
+	case k.floating && swapped:
+		panel.Margin(0, 0, floatMargin).MarginStart(floatMargin).Radius(k.radius).Clip()
+	case k.floating:
 		panel.Margin(0, 0, floatMargin).MarginEnd(floatMargin).Radius(k.radius).Clip()
-	} else {
+	case swapped:
+		panel.BorderEndWidth(1).BorderColor(k.border)
+	default:
 		panel.BorderStartWidth(1).BorderColor(k.border)
 	}
 	panel.Children(func() {

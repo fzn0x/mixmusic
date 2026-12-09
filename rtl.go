@@ -23,6 +23,19 @@ func barInsets(c *ui.Context) (start, end float32) {
 	return bar.Left, bar.Right
 }
 
+// windowInsets splits the room the window's buttons take, under a hidden
+// title bar, between the rail's top and the top bar's, at the start and at
+// the end of each: on macOS the buttons sit at the window's start, over the
+// sidebar's top, or over the top bar's with the sides swapped (#588), where
+// the sidebar is at the end; the top bar still drags the window.
+func (s *shell) windowInsets(c *ui.Context) (railStart, railEnd, topStart, topEnd float32) {
+	start, end := barInsets(c)
+	if s.set.SwapSides {
+		return 0, end, start, 0
+	}
+	return start, 0, 0, end
+}
+
 // lineIcon is the icon name, turned to point the way the line reads: the
 // arrows of history and of shelves point back to the right, and the sidebar
 // is on the right, right to left. The other icons show a shape, which reads

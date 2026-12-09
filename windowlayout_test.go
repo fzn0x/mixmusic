@@ -73,6 +73,15 @@ func TestWindowFull(t *testing.T) {
 	if got, want := windowShown(full, parts), []string{"b"}; !slices.Equal(got, want) {
 		t.Errorf("shown %q, want %q", got, want)
 	}
+	if atDefault(full, parts) {
+		t.Error("a part hidden is the default")
+	}
+	if !atDefault(windowFull(nil, parts), parts) || !atDefault(windowFull([]settings.Arranged{{Key: "c", Hidden: false}}, parts), parts) {
+		t.Error("the parts as they come aren't the default")
+	}
+	if atDefault(windowFull([]settings.Arranged{{Key: "b"}, {Key: "a"}}, parts), parts) {
+		t.Error("a moved part is the default")
+	}
 }
 
 // TestPlaceAmong tells where a row moved to among those the list shows.
@@ -112,5 +121,19 @@ func TestFitWidths(t *testing.T) {
 	// A floating panel's margin takes room too.
 	if got, want := fitWidths(1250, 300, 248, 440, 340, true, floatMargin), (paneWidths{300, 378}); got != want {
 		t.Errorf("floating: %+v, want %+v", got, want)
+	}
+}
+
+// TestEdgeWidth keeps a width within its limits, and the layout's own as
+// nothing.
+func TestEdgeWidth(t *testing.T) {
+	e := sizeEdge{lo: settings.MinPanelWidth, hi: settings.MaxPanelWidth, def: settings.DefaultPanelWidth}
+	for _, c := range []struct {
+		v    float32
+		want int
+	}{{100, 220}, {219.6, 220}, {340.4, 0}, {339.6, 0}, {341, 341}, {900, 480}} {
+		if got := e.width(c.v); got != c.want {
+			t.Errorf("width(%v) = %d, want %d", c.v, got, c.want)
+		}
 	}
 }

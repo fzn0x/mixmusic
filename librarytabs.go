@@ -97,7 +97,7 @@ func (s *shell) tabsEditor(c *ui.Context, applies func(id string) bool) {
 		for i, e := range shown {
 			s.arrangeRow(c, a, i, e, e.Title, "", func() {
 				if len(shown) > 1 && s.iconButton(c, "tabs-hide-"+e.Key, "close", locales.HomeEditHide(e.Title), false, 16).Clicked() {
-					a.set(withHidden(full, e.Key, true))
+					s.arrangeHidden(c, a, e, true)
 				}
 			})
 		}
@@ -112,5 +112,6 @@ func (s *shell) tabsEditor(c *ui.Context, applies func(id string) bool) {
 	}
 	if s.confirm(c, "tabs-reset", &s.tabs.resetting, locales.LibraryEditTabsReset(), locales.LibraryEditTabsResetBody(), locales.HomeEditResetButton()) {
 		s.setLibraryTabs(nil)
+		c.Announce(locales.ArrangeResetDone(locales.RailLibrary()))
 	}
 }

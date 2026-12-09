@@ -44,3 +44,54 @@ func TestWindowStatesFullPlayer(t *testing.T) {
 		t.Error("a damaged file reads")
 	}
 }
+
+// TestWindowStatesMiniShapes keeps the size of each shape of the mini
+// player beside its window's own state, reads them back after a restart,
+// and drops them with the states when the settings reset (#608).
+func TestWindowStatesMiniShapes(t *testing.T) {
+	t.Cleanup(func() { miniSizes.Lock(); miniSizes.by = nil; miniSizes.Unlock() })
+	miniSizes.Lock()
+	miniSizes.by = nil
+	miniSizes.Unlock()
+	path := filepath.Join(t.TempDir(), windowStatesFile)
+	store := windowStates{path}
+	keepMiniSize("strip", 300, 60)
+	keepMiniSize("card", 240, 380.4)
+	states := map[string]mygo.WindowState{"mini": {X: 5, Y: 6, Width: 300, Height: 60}}
+	if err := store.SaveWindowStates(states); err != nil {
+		t.Fatal(err)
+	}
+	if len(states) != 1 {
+		t.Error("the save changed MyGo's own states")
+	}
+	// A new run: the sizes come from the file.
+	miniSizes.Lock()
+	miniSizes.by = nil
+	miniSizes.Unlock()
+	got, err := store.LoadWindowStates()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["mini"] != states["mini"] || got["mini-strip"].Width != 300 || got["mini-card"].Height != 380 {
+		t.Errorf("the store kept %+v", got)
+	}
+	if w, h, ok := keptMiniSize("card"); !ok || w != 240 || h != 380 {
+		t.Errorf("the card's size after a restart is %v, %v, %v", w, h, ok)
+	}
+	if _, _, ok := keptMiniSize("bar"); ok {
+		t.Error("the bar has a size nobody gave it")
+	}
+	// A later size of this run wins over the file's.
+	keepMiniSize("card", 200, 200)
+	loadMiniSizes(got)
+	if w, _, _ := keptMiniSize("card"); w != 200 {
+		t.Errorf("a size read from the file took the place of this run's: %v", w)
+	}
+	// "Reset settings" saves no states, and no size either.
+	if err := store.SaveWindowStates(map[string]mygo.WindowState{}); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := store.LoadWindowStates(); len(got) != 0 {
+		t.Errorf("a reset left %+v", got)
+	}
+}

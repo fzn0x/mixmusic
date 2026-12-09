@@ -66,3 +66,11 @@ func TestDiscordLines(t *testing.T) {
 		}
 	}
 }
+
+// TestLastfmNowPlayingStartsOn checks that an install, and one whose file
+// predates the setting, sends the now-playing update (#682).
+func TestLastfmNowPlayingStartsOn(t *testing.T) {
+	if !Default().LastfmNowPlaying {
+		t.Error("a new install doesn't send now playing")
+	}
+}

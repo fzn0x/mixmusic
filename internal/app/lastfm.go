@@ -79,7 +79,7 @@ func (a *App) openLastfm() {
 func (a *App) startScrobbling(c lastfmCredentials) {
 	client := lastfm.NewClient(c.APIKey, c.Secret)
 	client.UserAgent = a.userAgent()
-	s := scrobble.New(client, c.Session.Key, scrobble.Options{})
+	s := scrobble.New(client, c.Session.Key, scrobble.Options{MaxAge: lastfm.MaxPlayAge})
 	queue := filepath.Join(a.opts.DataDir, "lastfm-queue.json")
 	if plays := loadQueue(queue); plays != nil {
 		s.SetQueue(plays)

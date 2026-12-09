@@ -15,6 +15,10 @@ import (
 // maxBatch is the most plays one track.scrobble call takes.
 const maxBatch = 50
 
+// MaxPlayAge is how far in the past Last.fm takes a play: it ignores older
+// ones (https://www.last.fm/api/scrobbling), so the queue drops them.
+const MaxPlayAge = 13 * 24 * time.Hour
+
 // Track is a song as Last.fm knows it, as every scrobbling service does.
 type Track = scrobble.Track
 

@@ -43,6 +43,10 @@ type Accounts struct {
 	ServerQuality int `json:"serverQuality"`
 	// Scrobbling sends what plays to Last.fm, once the user connected it.
 	Scrobbling bool `json:"scrobbling"`
+	// LastfmNowPlaying sends what plays to Last.fm as its now-playing
+	// update, which the profile shows (#682). Off, only the scrobbles go.
+	// It is on at first.
+	LastfmNowPlaying bool `json:"lastfmNowPlaying"`
 	// LastfmLoves sends the user's likes to Last.fm as loves, and their
 	// unlikes as unloves, once they connected it.
 	LastfmLoves bool `json:"lastfmLoves"`
@@ -80,6 +84,7 @@ func defaultAccounts() Accounts {
 	var a Accounts
 	a.SpotifyOn, a.YouTubeMusicOn = true, true
 	a.Scrobbling = true
+	a.LastfmNowPlaying = true
 	a.ListenBrainzScrobbling = true
 	a.LibrefmScrobbling = true
 	a.YouTubeHistory = true

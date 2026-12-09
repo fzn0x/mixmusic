@@ -235,6 +235,7 @@
   "spotifyClientId": "",
   "serverQuality": 0,
   "scrobbling": true,
+  "lastfmNowPlaying": true,
   "lastfmLoves": false,
   "listenbrainzScrobbling": true,
   "listenbrainzLoves": false,

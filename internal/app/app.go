@@ -203,6 +203,9 @@ type App struct {
 	tokens       tokenStore
 	lastfmStore  lastfmStore
 	youtubeStore *youtubeStore
+	// audioChannel is the data sync ID of the brand channel yt-dlp asks as
+	// (audioasaccount.go).
+	audioChannel audioChannel
 	tools        *tools.Manager
 	resolver     *stream.Resolver
 	proxy        *stream.Proxy
@@ -501,6 +504,7 @@ func New(opts Options) (*App, error) {
 	a.resolver.Told = a.surroundTold
 	a.resolver.Session = a.audioAsAccountSession
 	a.resolver.NoSession = a.noAudioAsAccountSession
+	a.resolver.DataSyncID = a.audioAsAccountDataSyncID
 	// MIXMUSIC_YTDLP_ONLY has yt-dlp find every stream, as before MixMusic
 	// asked YouTube's player API: to time one against the other, or to
 	// tell which fails. The API still tells how loud tracks are.

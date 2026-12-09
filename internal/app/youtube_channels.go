@@ -128,7 +128,9 @@ func (a *App) useYouTubeAccount(authUser int, pageID string) error {
 	a.youtubeMe, a.profileErrs.youtube = nil, nil
 	a.mu.Unlock()
 	// The tracks whose audio found as the account YouTube refused are
-	// asked for as it again at once, as of a session of its own (#578).
+	// asked for as it again at once, as of a session of its own (#578), and
+	// the streams found as the account before it go (#643).
 	a.resolver.ForgetRefusals()
+	a.resolver.ForgetAccountStreams()
 	return nil
 }

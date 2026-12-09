@@ -243,6 +243,9 @@ type YouTubeAccount struct {
 	// Premium is set once YouTube Music told that the account has
 	// YouTube Music Premium, which YouTube Premium gives too.
 	Premium bool `json:"premium,omitempty"`
+	// AuthUser is the index of the Google account of the session MixMusic
+	// uses, 0 for the first (youtube.Client.SetAuthUser).
+	AuthUser int `json:"authUser,omitempty"`
 	// Error tells why the account could not be read, if it could not, and
 	// Fault is that error, which the windows say in their language.
 	Error string `json:"error,omitempty"`
@@ -298,14 +301,14 @@ func (a *App) youtubeAccount(ctx context.Context) YouTubeAccount {
 	if me == nil {
 		acct, err := a.youtube.Account(ctx)
 		if err != nil {
-			return YouTubeAccount{SignedIn: true, Error: err.Error(), Fault: err}
+			return YouTubeAccount{SignedIn: true, Error: err.Error(), Fault: err, AuthUser: a.youtube.AuthUser()}
 		}
 		me = &acct
 		a.mu.Lock()
 		a.youtubeMe = me
 		a.mu.Unlock()
 	}
-	return YouTubeAccount{SignedIn: true, Account: me, Premium: a.youtube.Premium()}
+	return YouTubeAccount{SignedIn: true, Account: me, Premium: a.youtube.Premium(), AuthUser: a.youtube.AuthUser()}
 }
 
 // YouTubeLogin opens a window where the user signs in to Google, and signs

@@ -598,13 +598,13 @@ seconds at 0.
   moves its pitch instead, by 1 or 2 semitones toward the next song's
   key, the fewest that keep them from clashing, as the blend starts, at
   its tempo, and the blend keeps its length: its tape plays faster or
-  slower by the pitch, as a sound mood's does, at a rate rounded to
-  100 Hz, and its stretch slower or faster by as much, so that its beats
-  stay where they were. Keys more than 2 semitones from any that fits,
-  or songs on different sound moods' tapes, blend as without it. The
-  synced lyrics of both songs tell when each sings: when both sing
-  through over 30% of the blend, up to 3 other exits are tried, and one
-  is taken only if it halves that.
+  slower by the pitch, as a sound mood's does, within a cent of it, on
+  the [pitch](#pitch) of songs, and its stretch slower or faster by as
+  much, so that its beats stay where they were. Keys more than 2
+  semitones from any that fits, or songs on different sound moods'
+  tapes, blend as without it. The synced lyrics of both songs tell when
+  each sings: when both sing through over 30% of the blend, up to 3
+  other exits are tried, and one is taken only if it halves that.
 - **What stays as before.** Songs under 45 seconds, and songs not
   measured yet, fade as with Crossfade. Episodes, live streams, cast
   devices and tracks Spotify plays never crossfade. While friends listen

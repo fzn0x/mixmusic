@@ -149,3 +149,24 @@ func TestEnginePitchClock(t *testing.T) {
 		t.Errorf("a second played moved the clock %v on", p)
 	}
 }
+
+// TestMatchKeysOnThePitch plays a blend's pitch (#653) on the pitch set:
+// a song two octaves down that Match keys moves a semitone up plays 23
+// semitones down, within a tenth of a cent, at its tempo.
+func TestMatchKeysOnThePitch(t *testing.T) {
+	d := pitchDeck(ringFrames, 440, false, 1.5, Mood{Pitch: semitones(-24)})
+	d.pitched = pitchReels(d.moodShift() * semitones(1))
+	if d.pitched == nil {
+		t.Fatal("no reels for the blend's pitch")
+	}
+	if c := 1200 * math.Log2(d.pitched.shift/semitones(-23)); math.Abs(c) > 0.1 {
+		t.Errorf("the blend's tape plays %.3f cents off", c)
+	}
+	if r := d.rate(); math.Abs(r-1.5) > 1e-9 {
+		t.Errorf("the blend plays the song at %v, want 1.5", r)
+	}
+	got := readDeck(d, Rate/2)
+	if hz, want := pitch(got[2*Rate/50:]), 440*semitones(-23); math.Abs(hz-want) > want/200 {
+		t.Errorf("440 Hz plays at %.1f Hz, want %.1f", hz, want)
+	}
+}

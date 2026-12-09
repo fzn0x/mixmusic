@@ -102,10 +102,10 @@ a frame and shapes it a quantum at a time.
   low-pass down the track fading out while a high-pass on the one fading
   in opens. A seek ends a crossfade under way, and calls off one that
   waits. A `Blend` with a `Pitch` plays the deck fading out on a tape
-  of its own through the blend (`deck.pitched`, `pitch.go`), its rate
-  rounded to 100 Hz, as the resampler takes ratios of small numbers only,
-  and its stretch slower by what the tape plays faster, so the rate heard
-  stays.
+  of its own through the blend (`deck.pitched`, `pitch.go`), its rate the
+  ratio of small numbers nearest the pitch (`tapeRatio`), on the pitch
+  set of the song, and its stretch slower by what the tape plays faster,
+  so the rate heard stays.
 - **`internal/audio/loop.go` and `loopmix.go`, the loop mix.** A `Blend`
   with `Loops` has each deck loop bars of its track (`deckLoop`): its
   decoder keeps the loop's frames and the 10 ms past them as it decodes

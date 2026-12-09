@@ -387,7 +387,7 @@ func (p *Player) radioSeed() (Item, bool) {
 // extendWithRadio adds tracks like seed's to the queue, and then tells
 // whether it added any, or why it couldn't find them.
 func (p *Player) extendWithRadio(seed Item, then func(added bool, err error)) {
-	await(p, func(ctx context.Context) ([]media.Track, error) { return p.svc.Radio(ctx, seed.Track) }, func(found []media.Track, err error) {
+	await(p, p.autoRadio(seed.Track), func(found []media.Track, err error) {
 		if err != nil {
 			then(false, err)
 			return

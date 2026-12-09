@@ -13,7 +13,6 @@ package player
 // off, or the queue repeats.
 
 import (
-	"context"
 	"slices"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -36,7 +35,7 @@ type radioAhead struct {
 // autoplay is on, and seed has a radio, as pastEnd asks.
 func (p *Player) radioFollows(seed Item) bool {
 	return p.s.Repeat == RepeatOff && p.s.nextIndex() < 0 && p.passing.radios < maxEmptyRadios &&
-		!spoken(seed.Track) && !media.Owned(seed.Track.Source) && p.svc.Settings().Autoplay
+		!spoken(seed.Track) && p.radioFor(seed.Track) && p.svc.Settings().Autoplay
 }
 
 // askRadioAhead asks for autoplay's radio while the last entry of the
@@ -48,7 +47,7 @@ func (p *Player) askRadioAhead() {
 	}
 	a := &radioAhead{seed: seed.UID, asking: true}
 	p.radioAhead = a
-	await(p, func(ctx context.Context) ([]media.Track, error) { return p.svc.Radio(ctx, seed.Track) }, func(found []media.Track, err error) {
+	await(p, p.autoRadio(seed.Track), func(found []media.Track, err error) {
 		p.radioAheadFound(a, found, err)
 	})
 }

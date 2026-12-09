@@ -57,6 +57,13 @@ type heardState struct {
 	track    media.Track
 	recorded chan struct{}
 	told     time.Duration
+	// length is the entry's length as far as known, userLeft is set once
+	// the user leaves it by Next or a click on another entry, and tasted
+	// once the app was told whether it was heard in full or skipped
+	// (taste.go).
+	length   time.Duration
+	userLeft bool
+	tasted   bool
 }
 
 // hear adds the time the current entry sounded since the last step, as
@@ -75,6 +82,9 @@ func (p *Player) hear() {
 			h.time += min(step, heardStep)
 		}
 	}
+	if cur, ok := p.s.Current(); ok {
+		h.length = p.lengthOf(cur)
+	}
 	h.at, h.pos = time.Time{}, p.s.Position
 	if sounds {
 		h.at = now
@@ -84,15 +94,16 @@ func (p *Player) hear() {
 // heardEntry tells the app the time of the entry that stopped being
 // current, if it counted, and starts the time of the current one.
 func (p *Player) heardEntry() {
-	uid := ""
+	uid, track := "", media.Track{}
 	if cur, ok := p.s.Current(); ok {
-		uid = cur.UID
+		uid, track = cur.UID, cur.Track
 	}
 	if uid == p.sounding.uid {
 		return
 	}
 	p.tellHeard()
-	p.sounding = heardState{uid: uid}
+	p.tellTaste()
+	p.sounding = heardState{uid: uid, track: track}
 }
 
 // countHeard counts the current entry's play of track, with the time it

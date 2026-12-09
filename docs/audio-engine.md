@@ -32,7 +32,8 @@ own. It uses no FFmpeg and no codec of the system.
   tell, so they add no silence before a track, and its times are exact.
 - **What it doesn't play.** HE-AAC (format 139), which YouTube also
   serves, is never picked: a video in AAC alone plays its AAC-LC stream.
-  A track in no format the engine decodes fails, naming its format.
+  HE-AAC files on this computer play. A track in no format the engine
+  decodes fails, naming its format.
 
 These decoders are Go packages anyone can import, documented on
 [pkg.go.dev](https://pkg.go.dev/github.com/fzn0x/mixmusic): `opus`, `aac`,

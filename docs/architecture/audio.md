@@ -80,8 +80,10 @@
   `Local` source:
   opening it reads the header of every frame, for its length, and keeps
   where every 32nd starts, to seek; one whose fill elements hold
-  HE-AAC's SBR data doesn't play. With ffmpeg on the PATH, the tests
-  play a file of each kind it makes against its decode.
+  HE-AAC's SBR data plays at twice its core's rate, as its first frame
+  tells `aac.ProbeConfig`, and so does an MP4 file of HE-AAC its config
+  doesn't signal. With ffmpeg on the PATH, the tests play a file of each
+  kind it makes against its decode.
   After the equalizer, `sound.go` runs the stages of #615: stereo width
   and crossfeed, on stereo alone, then mono and balance (`SetSound`),
   each gliding as the volume does and skipped while it rests at neutral;

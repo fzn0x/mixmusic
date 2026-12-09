@@ -165,15 +165,15 @@ of case and accents, and shows even without the network.
 | Apple Lossless (ALAC) | `.m4a`, `.mp4` | of 16, 20, 24 or 32 bits, up to 8 channels |
 | WAV | `.wav`, `.wave` | PCM of 8 to 32 bits, or floats of 32 or 64 |
 | AIFF | `.aif`, `.aiff`, `.aifc` | PCM of 8 to 32 bits, big-endian, or in AIFF-C little-endian (`sowt`) too, or floats of 32 or 64; AIFF-C's compressed kinds, as μ-law, aren't played |
-| AAC | `.m4a`, `.m4b`, `.mp4`, `.3gp`, `.3ga` | AAC-LC, and the AC-3 and E-AC-3 of 5.1 surround; HE-AAC isn't played |
-| AAC alone | `.aac` | AAC-LC in ADTS frames, after an ID3 tag or not: MixMusic counts its frames as it reads it, for its length and to seek in it; HE-AAC isn't played |
+| AAC | `.m4a`, `.m4b`, `.mp4`, `.3gp`, `.3ga` | AAC-LC and HE-AAC, of SBR (v1) and of Parametric Stereo (v2), and the AC-3 and E-AC-3 of 5.1 surround |
+| AAC alone | `.aac` | AAC-LC and HE-AAC, v1 and v2, in ADTS frames, after an ID3 tag or not: MixMusic counts its frames as it reads it, for its length and to seek in it |
 | Opus | `.opus`, `.ogg`, `.webm`, `.weba`, `.mka` | in Ogg, WebM or Matroska, mono or stereo |
 | Vorbis | `.ogg`, `.oga` | in Ogg |
 
 Files of more than two channels play mixed down to stereo. Files of
 other kinds, as `.wma`, aren't read. A file MixMusic can't play counts as
-skipped in Settings, and never stops a scan: an HE-AAC file, or a WebM or
-Matroska file of another codec than Opus, as Vorbis or FLAC.
+skipped in Settings, and never stops a scan: a WebM or Matroska file of
+another codec than Opus, as Vorbis or FLAC.
 
 ## Tags and covers
 

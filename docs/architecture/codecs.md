@@ -16,11 +16,25 @@
   an ALAC sample entry, its config is the `alac` box's, in a QuickTime
   file within its `wave`, which tells the rate and the channels.
 - **`aac`** decodes AAC-LC, in mono or stereo, with all of its
-  tools, tells a stream whose fill elements hold HE-AAC's SBR data
-  (`Decoder.SBR`), and reads the headers of ADTS frames: a pure Go decoder derived from SharpJaad, the C# port of JAAD,
-  under SharpJaad's MIT license, which decodes YouTube's AAC within about
-  136 dB of ffmpeg's decoder, but for the few frames whose channels share
-  their noise, as the standard has it and ffmpeg's decoder doesn't.
+  tools, and reads the headers of ADTS frames: a pure Go decoder derived
+  from SharpJaad, the C# port of JAAD, under SharpJaad's MIT license,
+  which decodes YouTube's AAC within about 136 dB of ffmpeg's decoder,
+  but for the few frames whose channels share their noise, as the
+  standard has it and ffmpeg's decoder doesn't. It decodes HE-AAC too,
+  written from ISO/IEC 14496-3: the spectral band replication of v1
+  (`sbr.go`), whose QMF banks split the core into 32 bands and put 64
+  together at twice its rate, and the parametric stereo of v2
+  (`ps.go`), which makes two channels of a mono core with a hybrid
+  filterbank, a decorrelator and the mixing its IID, ICC, IPD and OPD
+  tell, in the 20-band configuration of the standard's baseline decoder.
+  A stream signals HE-AAC by its config's object type or sync
+  extension, or only by the SBR data of its frames, which
+  `ProbeConfig` finds in the first. It decodes the conformance streams
+  of FFmpeg's FATE suite within about 130 dB of ffmpeg's decoder, and
+  the one of IPD and OPD within 96 dB, as ffmpeg interpolates the phases
+  of its two hybrid bands of negative frequencies otherwise than the
+  standard; the downsampled SBR of a stream that signals SBR at its
+  core's rate is `errors.ErrUnsupported`.
   **`resample`** converts it from its rate, 44.1 kHz for
   YouTube, to the engine's 48 kHz, with a polyphase filter of
   Kaiser-windowed sincs.

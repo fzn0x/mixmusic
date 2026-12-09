@@ -12266,12 +12266,16 @@ func (msgs Messages) DislikesTitle() string {
 	return Catalog.Format(msgs.locale, "dislikesTitle", nil)
 }
 
-// DownloadAddedAbout says "When a playlist, an album, a mix or the liked songs you downloaded gain songs, they download too as you open its page…"
+// DownloadAddedAbout says "When a playlist, an album, a mix or the liked songs you downloaded gain songs, they download too. A song you like or …"
 // in the language the app shows.
+//
+// Under Download songs added later, in Settings › Playback › Downloads.
 func DownloadAddedAbout() string { return In(i18n.Locale()).DownloadAddedAbout() }
 
-// DownloadAddedAbout says "When a playlist, an album, a mix or the liked songs you downloaded gain songs, they download too as you open its page…"
+// DownloadAddedAbout says "When a playlist, an album, a mix or the liked songs you downloaded gain songs, they download too. A song you like or …"
 // in the language of msgs.
+//
+// Under Download songs added later, in Settings › Playback › Downloads.
 func (msgs Messages) DownloadAddedAbout() string {
 	return Catalog.Format(msgs.locale, "downloadAddedAbout", nil)
 }
@@ -12284,6 +12288,38 @@ func DownloadAddedRowTitle() string { return In(i18n.Locale()).DownloadAddedRowT
 // in the language of msgs.
 func (msgs Messages) DownloadAddedRowTitle() string {
 	return Catalog.Format(msgs.locale, "downloadAddedRowTitle", nil)
+}
+
+// DownloadLikedAbout says "Every song you like from now on downloads at once, even when your liked songs aren't downloaded. The songs you liked …"
+// in the language the app shows.
+//
+// Under Download songs as you like them, in Settings › Playback ›
+// Downloads.
+func DownloadLikedAbout() string { return In(i18n.Locale()).DownloadLikedAbout() }
+
+// DownloadLikedAbout says "Every song you like from now on downloads at once, even when your liked songs aren't downloaded. The songs you liked …"
+// in the language of msgs.
+//
+// Under Download songs as you like them, in Settings › Playback ›
+// Downloads.
+func (msgs Messages) DownloadLikedAbout() string {
+	return Catalog.Format(msgs.locale, "downloadLikedAbout", nil)
+}
+
+// DownloadLikedRowTitle says "Download songs as you like them"
+// in the language the app shows.
+//
+// The label of the switch in Settings › Playback › Downloads that
+// downloads every song the user likes from then on.
+func DownloadLikedRowTitle() string { return In(i18n.Locale()).DownloadLikedRowTitle() }
+
+// DownloadLikedRowTitle says "Download songs as you like them"
+// in the language of msgs.
+//
+// The label of the switch in Settings › Playback › Downloads that
+// downloads every song the user likes from then on.
+func (msgs Messages) DownloadLikedRowTitle() string {
+	return Catalog.Format(msgs.locale, "downloadLikedRowTitle", nil)
 }
 
 // DownloadQualityAbout says "The quality new downloads are fetched in. Each keeps the quality it was added with. Best takes YouTube Music Premium'…"

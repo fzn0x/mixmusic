@@ -20,6 +20,11 @@ type AccountChannel struct {
 	Photo  string `json:"photo,omitempty"`
 	// PageID names a brand channel; it is empty for the account itself.
 	PageID string `json:"pageId,omitempty"`
+	// DataSyncID is the data sync ID the list tells of the item, "channel||
+	// account" for a brand channel and "account||" for the account itself,
+	// as yt-dlp's data_sync_id argument takes it; "" when the list tells
+	// none.
+	DataSyncID string `json:"dataSyncId,omitempty"`
 	// AuthUser is the index of the Google account the channel belongs to,
 	// among those the session is signed in to (SetAuthUser), and Email
 	// that account's address, when the list tells it.
@@ -128,12 +133,13 @@ func parseChannels(n node, asked int) []AccountChannel {
 				user, named := channelAuthUser(item)
 				page, brand, own := channelIdentity(item)
 				ch := AccountChannel{
-					Name:     item.get("accountName").text(),
-					Handle:   item.get("channelHandle").text(),
-					PageID:   page,
-					AuthUser: user,
-					Email:    email,
-					Current:  item.get("isSelected").boolean(),
+					Name:       item.get("accountName").text(),
+					Handle:     item.get("channelHandle").text(),
+					PageID:     page,
+					DataSyncID: channelSyncID(item),
+					AuthUser:   user,
+					Email:      email,
+					Current:    item.get("isSelected").boolean(),
 				}
 				if thumbs := item.get("accountPhoto", "thumbnails").list(); len(thumbs) > 0 {
 					ch.Photo = thumbs[len(thumbs)-1].get("url").str()
@@ -214,6 +220,17 @@ func channelIdentity(item node) (pageID string, brand, own bool) {
 	pageID = cmp.Or(pageID, linked, synced)
 	brand = brand || pageID != ""
 	return pageID, brand, own && !brand
+}
+
+// channelSyncID returns the data sync ID the tokens of an account item
+// carry, "" when they carry none.
+func channelSyncID(item node) string {
+	for _, t := range channelTokens(item) {
+		if id := t.get("datasyncIdToken", "datasyncIdToken").str(); id != "" {
+			return id
+		}
+	}
+	return ""
 }
 
 // channelAuthUser returns the index of the Google account of an account

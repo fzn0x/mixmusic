@@ -14,10 +14,12 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// The Discord status shows what plays as Settings › Desktop chooses (#352):
-// what comes after "Listening to" and two lines, all made from templates,
-// the cover, a badge of the track's service, the time left, a button that
-// opens the track on its service, and, while paused, the track marked as
+// The Discord status shows what plays as Settings › Desktop chooses (#352,
+// #682): its activity, what comes after it, which line the member list
+// shows, and two lines, all made from templates, a large and a small
+// picture, each the cover, the artist's picture, a badge of the track's
+// service or an image of the user's, with what each says as it is hovered,
+// the time left, up to two buttons, and, while paused, the track marked as
 // paused or nothing.
 
 // DiscordPlaceholders are the placeholders of the lines of the Discord

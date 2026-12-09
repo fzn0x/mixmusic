@@ -186,6 +186,35 @@ func TestCastQueueItemFails(t *testing.T) {
 	}
 }
 
+// TestCastQueueItemFailsUnnumbered plays one track at a time from a track
+// the device couldn't play, though it went on to it before it told its
+// number, as the one before ended: what it told meanwhile waits for the
+// number, rather than the end of the one before being taken for the end of
+// the queue, and the queue loaded again.
+func TestCastQueueItemFailsUnnumbered(t *testing.T) {
+	dev := casttest.New(t)
+	// The first answer numbers a, which loads alone; the second b and c,
+	// added after it.
+	release := dev.HoldItemIDs(t, 2)
+	a, p, _ := newCastApp(t, casttest.NewResponder(t, dev.Entry()))
+	p.PlayTracks(castTracks("a", "b", "c"), 0)
+	castOn(t, a, p, dev)
+	queued(t, dev, "all queued", "a", "b", "c")
+	if dev.Count("QUEUE_INSERT") != 1 {
+		t.Fatal("b and c loaded with a: no number of theirs waits")
+	}
+	dev.FailNext()
+	dev.Finish()
+	release()
+	if load := dev.Wait(t, "LOAD", 1); !strings.HasSuffix(load.Media()["contentId"].(string), "/yt/bbbbbbbbbbb") {
+		t.Errorf("loaded %v", load.Payload)
+	}
+	playingOn(t, p, "b")
+	if n := dev.Count("QUEUE_LOAD"); n != 1 {
+		t.Errorf("%d queues loaded: the device's end of a was taken for the end of its queue", n)
+	}
+}
+
 // TestCastingOneAtATime plays on a device that turns its queue down one
 // track at a time: it loads each, as the one before ends.
 func TestCastingOneAtATime(t *testing.T) {

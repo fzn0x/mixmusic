@@ -140,9 +140,13 @@ on FCast receivers.
   device plays (`adopt`), sending only the speed of its kind again;
   meanwhile `Unload` stops nothing, and a player that moved on elsewhere
   stops the device. The end of an item with one after it waits up to 3 s
-  for the device to go on. A device that turns its queue, or a change of
-  it, down, or fails an item it went on to, plays one track at a time
-  from then on, as before.
+  for the device to go on. While items are inserted, the device's
+  statuses wait for their numbers (`holdBack`), and are taken in their
+  order once those come: an item it went on to meanwhile would be one
+  MixMusic doesn't know, and the end of the one before the end of the
+  queue. A device that turns its queue, or a change of it, down, or fails
+  an item it went on to, plays one track at a time from then on, as
+  before.
 - **The audio** comes from MixMusic: the addresses the player plays are
   MixMusic's own, which no device can open, and YouTube's streams need the
   proxy, which fetches them in chunks, waits for YouTube to serve them, and

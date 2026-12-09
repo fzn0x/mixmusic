@@ -181,6 +181,9 @@ func (o *castOut) syncQueue(ctx context.Context, s castQueue, gen int, items []c
 	var ids []int
 	var err error
 	if len(add) > 0 {
+		o.mu.Lock()
+		o.inserting = true
+		o.mu.Unlock()
 		ids, err = s.InsertQueue(ctx, medias[k:])
 	}
 	o.mu.Lock()
@@ -195,7 +198,43 @@ func (o *castOut) syncQueue(ctx context.Context, s castQueue, gen int, items []c
 	if err != nil {
 		o.queueFailed(err)
 	}
+	o.release()
 	o.serveOnly()
+}
+
+// holdBack keeps st, a status the device told while items are added to
+// its queue, until their numbers are known, and reports whether it kept
+// it. The device holds the items before MixMusic hears their numbers, and
+// may go on to one meanwhile, as the one before ends: told of an item it
+// doesn't know, the output would take the end of the one before for the
+// end of the queue, and the player would load the entry after it again,
+// though the device went on to it, or failed it.
+func (o *castOut) holdBack(st cast.MediaStatus) bool {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if !o.inserting {
+		return false
+	}
+	o.held = append(o.held, st)
+	return true
+}
+
+// release takes in the statuses held back while items were added, in the
+// order the device told them, now that their numbers are known: those it
+// tells meanwhile wait their turn.
+func (o *castOut) release() {
+	for {
+		o.mu.Lock()
+		if len(o.held) == 0 {
+			o.inserting = false
+			o.mu.Unlock()
+			return
+		}
+		st := o.held[0]
+		o.held = o.held[1:]
+		o.mu.Unlock()
+		o.status(st)
+	}
 }
 
 // syncNext hands a renderer the entry after the one it plays, unless it

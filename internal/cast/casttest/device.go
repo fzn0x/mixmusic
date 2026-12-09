@@ -87,6 +87,11 @@ type Device struct {
 	// turns QUEUE_GET_ITEM_IDS down.
 	failNext  bool
 	noItemIDs bool
+	// itemIDs counts the device's answers to QUEUE_GET_ITEM_IDS, and holds
+	// keeps those that wait to be sent, by their count, until their channel
+	// closes.
+	itemIDs int
+	holds   map[int]chan struct{}
 	// launchLate has the receiver run only once asked again after LAUNCH.
 	launchLate bool
 	// pings counts the pings the device got.
@@ -370,6 +375,35 @@ func (d *Device) RefuseItemIDs() {
 	d.mu.Lock()
 	d.noItemIDs = true
 	d.mu.Unlock()
+}
+
+// HoldItemIDs has the device hold its nth answer to QUEUE_GET_ITEM_IDS
+// (from 1), the numbers of its items as it was asked, until release, or
+// the test's end, as an answer slow to come: what the device tells
+// meanwhile, as its media goes on, comes first.
+func (d *Device) HoldItemIDs(t testing.TB, nth int) (release func()) {
+	hold := make(chan struct{})
+	var once sync.Once
+	release = func() { once.Do(func() { close(hold) }) }
+	t.Cleanup(release)
+	d.mu.Lock()
+	if d.holds == nil {
+		d.holds = map[int]chan struct{}{}
+	}
+	d.holds[nth] = hold
+	d.mu.Unlock()
+	return release
+}
+
+// holdItemIDs waits while the device's answer to QUEUE_GET_ITEM_IDS is
+// held (HoldItemIDs). d.mu is held, but while it waits.
+func (d *Device) holdItemIDs() {
+	d.itemIDs++
+	if hold := d.holds[d.itemIDs]; hold != nil {
+		d.mu.Unlock()
+		<-hold
+		d.mu.Lock()
+	}
 }
 
 // SessionPerItem has the device start a media session for each item its
@@ -710,6 +744,7 @@ func (d *Device) mediaCommand(p *peer, src, dst, typ string, id int, body map[st
 			for _, it := range d.media.queue {
 				ids = append(ids, it.id)
 			}
+			d.holdItemIDs()
 			reply(map[string]any{"type": "QUEUE_ITEM_IDS", "requestId": id, "itemIds": ids})
 			return
 		}

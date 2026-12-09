@@ -57,7 +57,7 @@ The Windows installer, macOS's list of languages for the app (System Settings �
   sudo pacman -S noto-fonts-cjk
   ```
 
-  The Flatpak reads the fonts of your system too. `fc-list :lang=ja` prints the fonts you have for Japanese; it prints nothing when there is none.
+  The Flatpak reads the fonts of your system too. `fc-list :lang=ja` prints the fonts you have for Japanese; it prints nothing when there is none. When MixMusic shows letters that none of your fonts has, a toast says so, with the package to install and a **How to fix** button that opens [Troubleshooting](troubleshooting.md).
 
 - **yt-dlp, on every system.** MixMusic finds the audio of most YouTube Music tracks itself. For the rest, such as tracks made for children, it runs [yt-dlp](https://github.com/yt-dlp/yt-dlp). Until yt-dlp is there, Home says "Some tracks need yt-dlp", with a button that installs it; Settings › Playback › Tools installs it too, and MixMusic keeps the copy it installed up to date. yt-dlp needs a JavaScript runtime: [Deno](https://deno.com), Node.js, Bun or QuickJS, which MixMusic finds once you install one. The Flatpak has Node.js. [Where the audio streams come from](streams.md#when-yt-dlp-is-needed) tells which tracks need it.
 

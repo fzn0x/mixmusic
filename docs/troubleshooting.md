@@ -116,9 +116,19 @@ Settings › Playback; its details stay in Settings › About.
 - **Chinese, Japanese or Korean letters are blank on Linux.** No font on
   the system has them, and MixMusic bundles none. Install one, such as
   `fonts-noto-cjk` on Debian and Ubuntu, `google-noto-sans-cjk-vf-fonts` on
-  Fedora or `noto-fonts-cjk` on Arch, then restart MixMusic, as
-  [Getting started](getting-started.md#the-first-launch) says. Thai and
-  the Indic scripts need a system font too.
+  Fedora, `noto-fonts-cjk` on Arch or `google-noto-sans-cjk-fonts` on
+  openSUSE, then restart MixMusic, as
+  [Getting started](getting-started.md#the-first-launch) says. Thai, the
+  Indic scripts, Hebrew, Arabic, Ethiopic and emoji need a system font
+  too: MixMusic says so in a toast, once for each of them in a run, with
+  the package for your system, read from `/etc/os-release`, and this item
+  behind its **How to fix**. For those, `fonts-noto-core` and
+  `fonts-noto-color-emoji` on Debian and Ubuntu; `noto-fonts` and
+  `noto-fonts-emoji` on Arch; on Fedora and openSUSE a package for each,
+  as `google-noto-sans-thai-vf-fonts` or `google-noto-sans-thai-fonts`,
+  and `google-noto-color-emoji-fonts` or `google-noto-coloremoji-fonts`.
+  To stop the toast for good, turn off **Tell me about missing fonts** in
+  Settings › Desktop.
 - **Linux does not start it.** Install GTK 3, as
   [Getting started](getting-started.md#the-first-launch) says.
 - **Linux x64 copy on 0.5.6 does not start, or does not update.** 0.5.6's x64 downloads, the `.deb`, the `.rpm`, the AppImage and the archive, asked for a program loader that only NixOS has, so they started only there. 0.5.7 and later ask for the system's. A copy that updated itself to 0.5.6 can't update on its own: install the newest version from the [release page](https://github.com/fzn0x/mixmusic/releases/latest), or run `install.sh` of the archive again. Your settings and library in `~/.config/MixMusic` are kept.

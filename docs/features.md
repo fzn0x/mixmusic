@@ -308,6 +308,7 @@ What changes how the music sounds.
 - **[Own audio engine](audio-engine.md#decoding).** Decodes YouTube Music's audio itself and plays it on your audio device, with no FFmpeg and no system codec. *Built in* · since 0.5.0
 - **[Tracks that only come in AAC](audio-engine.md#decoding).** Plays the few YouTube Music tracks that exist only in AAC, which used to fail. *Built in* · since 0.5.6
 - **[Steady audio under load](audio-engine.md#the-output-on-each-system).** Keeps the music from stuttering while a game or a browser keeps the computer busy. *Built in* · Windows only · since 0.5.2
+- **[Missing fonts, said](troubleshooting.md).** Says in a toast when titles, artists, albums or lyrics have letters that no installed font draws (Chinese, Japanese, Korean, Thai, Indic, Hebrew, Arabic, Ethiopic or emoji), and names the package to install on Debian, Ubuntu, Fedora, Arch and openSUSE, once for each in a run. *Settings › Desktop › Tell me about missing fonts* · Linux only · since 0.5.14
 - **[Linux sound output](audio-engine.md#the-output-on-each-system).** Plays through PulseAudio, which PipeWire serves too, or ALSA, with no GStreamer needed. *Built in* · Linux only · since 0.5.0
 
 ## Casting and other devices

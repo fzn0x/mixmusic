@@ -7,6 +7,7 @@ package scrobble
 import (
 	"context"
 	"errors"
+	"log"
 	"math"
 	"slices"
 	"sync"
@@ -25,6 +26,10 @@ type Service interface {
 type Options struct {
 	// Batch is the most plays one Scrobble call takes; 0 is 50.
 	Batch int
+	// MaxAge is how old a play may be to be sent: the service ignores older
+	// ones, so the queue drops them. Last.fm's is 13 days; 0 keeps them
+	// all.
+	MaxAge time.Duration
 }
 
 const (
@@ -65,8 +70,9 @@ type Scrobbler struct {
 	// Scrobbler is locked, so it must not call the Scrobbler.
 	OnQueue func([]Play)
 
-	api   Service
-	batch int
+	api    Service
+	batch  int
+	maxAge time.Duration
 
 	mu         sync.Mutex
 	session    string
@@ -90,10 +96,15 @@ type Scrobbler struct {
 	// private is set while a private session keeps the plays to itself
 	// (SetPrivate).
 	private bool
+	// noNowPlaying is set while no now-playing update goes
+	// (SetNowPlaying); the scrobbles go as before.
+	noNowPlaying bool
 	// wake has Run send: something waits to be sent.
 	wake chan struct{}
 	// after is time.After, which tests replace.
 	after func(time.Duration) <-chan time.Time
+	// now is time.Now, which tests replace.
+	now func() time.Time
 }
 
 // listen is the play of the track the player has loaded.
@@ -122,7 +133,7 @@ func New(api Service, key string, o Options) *Scrobbler {
 	if batch <= 0 {
 		batch = defaultBatch
 	}
-	return &Scrobbler{api: api, batch: batch, size: batch, session: key, tryQueue: key != "", wake: make(chan struct{}, 1), after: time.After}
+	return &Scrobbler{api: api, batch: batch, maxAge: o.MaxAge, now: time.Now, size: batch, session: key, tryQueue: key != "", wake: make(chan struct{}, 1), after: time.After}
 }
 
 // SetSession changes the session key calls are made with, such as after the
@@ -148,6 +159,19 @@ func (s *Scrobbler) SetPrivate(private bool) {
 	defer s.mu.Unlock()
 	s.private = private
 	if private {
+		s.nowPlaying = nil
+	}
+}
+
+// SetNowPlaying turns the now-playing updates on, as they are at first, or
+// off, so that only scrobbles go (#682). Off, the update waiting to go is
+// dropped, and one that was not announced because of it is, once it is on
+// again, if its track still plays.
+func (s *Scrobbler) SetNowPlaying(on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.noNowPlaying = !on
+	if !on {
 		s.nowPlaying = nil
 	}
 }
@@ -229,7 +253,7 @@ func (s *Scrobbler) Observe(now time.Time, id string, t Track, playing bool, pos
 		// When it would have started, playing at the rate it does.
 		c.start = now.Add(-time.Duration(float64(position) / rate))
 	}
-	if playing && !c.announced && t.complete() && s.active() && !s.private {
+	if playing && !c.announced && t.complete() && s.active() && !s.private && !s.noNowPlaying {
 		c.announced = true
 		s.nowPlaying = &t
 	}
@@ -295,6 +319,7 @@ func (s *Scrobbler) Send(ctx context.Context) error {
 			s.tryQueue = true
 			continue
 		}
+		s.dropStale()
 		if !s.tryQueue || len(s.queue) == 0 {
 			s.tryQueue = false
 			return nil
@@ -323,6 +348,23 @@ func (s *Scrobbler) Send(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+// dropStale drops the plays of the queue older than the service takes,
+// and logs how many.
+func (s *Scrobbler) dropStale() {
+	if s.maxAge <= 0 {
+		return
+	}
+	oldest := s.now().Add(-s.maxAge)
+	before := len(s.queue)
+	s.queue = slices.DeleteFunc(s.queue, func(p Play) bool { return p.Start.Before(oldest) })
+	if dropped := before - len(s.queue); dropped > 0 {
+		s.gen++
+		s.size = s.batch
+		log.Printf("mixmusic: dropped %d scrobbles older than %d days, which the service ignores", dropped, int(s.maxAge/(24*time.Hour)))
+		s.saveQueue()
+	}
 }
 
 // unlocked calls f with the Scrobbler unlocked, so that Observe does not

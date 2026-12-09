@@ -299,6 +299,71 @@ as it does every other.
 <kbd>Ctrl</kbd> <kbd>B</kbd> (<kbd>⌘</kbd> <kbd>B</kbd> on macOS) folds and
 unfolds the sidebar.
 
+## Arrange the window
+
+**Settings › Appearance › Player bar and sidebar** arranges the buttons at
+the end of the player bar and the sidebar's pages, swaps the sides, and
+tells the sizes of the sidebar and the side panel. **Arrange…**, in the
+right-click menu of the player bar's end and of the sidebar, opens it, and
+so does *Arrange the player bar and sidebar* in the command palette
+(<kbd>Ctrl</kbd> <kbd>K</kbd>, <kbd>⌘</kbd> <kbd>K</kbd> on macOS). Its
+lists work as [Edit home](home.md#arrange-home) does: drag a row onto
+another, or click it and press <kbd>Alt</kbd> <kbd>↑</kbd> or
+<kbd>Alt</kbd> <kbd>↓</kbd> (<kbd>⌥</kbd> on macOS); its × hides it, and
+**Show**, under Hidden, brings it back where it was; **Reset** puts the list
+back as it comes, once you said so, and is off while it already is. Each
+move, hide and reset is read out to screen readers, and each is kept at
+once.
+
+- **The player bar** lists its buttons: 5.1 surround, audio language, lyrics, queue,
+  comments, cast, Spotify Connect devices, speed, sleep timer, output device, volume (the
+  mute button and the slider together) and the mini player. A button that
+  shows only at times still does, and most rows say when: 5.1 surround for a
+  track that has it, the audio language for a video that has several, the
+  comments where the window has room, cast once a device or a computer is found, the devices
+  button while Spotify plays on Spotify Connect, and the output device and
+  the sleep timer where the bar has room. The output device's room check
+  stays first among the buttons, as it was. Like and Dislike, by the title,
+  can be hidden but not moved. The transport and the seek bar stay as they
+  are.
+- **The sidebar** lists its pages, those [plugins](plugins.md) add too.
+  All but Settings can be hidden. Your mixes and the card of what plays at
+  the sidebar's foot can be hidden too, and keep their places. The sidebar
+  fits the pages it shows: it shows the card of what plays where there is
+  room for it beside them.
+- **How else to reach what you hid.** A row says it: the queue, the lyrics,
+  the mini player, Like and Dislike have their keys
+  (<kbd>Ctrl</kbd> <kbd>J</kbd>, <kbd>Ctrl</kbd> <kbd>Shift</kbd>
+  <kbd>L</kbd>, <kbd>Ctrl</kbd> <kbd>M</kbd>, <kbd>Ctrl</kbd> <kbd>L</kbd>
+  and <kbd>Ctrl</kbd> <kbd>D</kbd>, with <kbd>⌘</kbd> on macOS, or those
+  you set in [Settings › Shortcuts](settings.md#change-a-shortcut)); speed,
+  the output device and 5.1 surround are in Settings › Playback; cast and
+  Spotify Connect devices are in the [mini player](desktop.md#the-mini-player)'s
+  panel; the pages and the sleep timer are in the command palette.
+- **Swap the sides**, a switch here and a command of the palette, puts the
+  sidebar at the other end of the window and the queue and lyrics panel at
+  the first, in every layout, floating or not, the sidebar folded or not.
+  The bar of the tracks you selected and the edges that resize follow; the
+  player bar stays as it is. On macOS the window's buttons stay over the
+  top bar, which makes room for them and still drags the window. Windows and
+  Linux use the system's title bar.
+- **Widths.** Drag the side panel's edge, a strip inside it, from 220 to 480
+  px wide (340 at first), and the sidebar's, from 190 to 340 px (its
+  layout's width at first, and 76 px folded). With the edge focused,
+  <kbd>←</kbd> and <kbd>→</kbd> move it 16 px, <kbd>Home</kbd> and
+  <kbd>End</kbd> go to the smallest and the largest, and a double click
+  puts it back. As the window narrows, the width you added gives way first
+  (the panel's, then the sidebar's), so that the main pane keeps 560 px
+  where it can. The panel is 300 px at most in windows under 1100 px wide,
+  and the sidebar still folds in windows 1180 px wide or less.
+- **A phone** has none of this: its tabs along the foot and its own player
+  take their place, in their own order.
+- **It's kept in settings.json,** as `playerBar` and `sidebarPages`, each
+  button's or page's key and whether you hid it, and `swapSides`,
+  `sidebarWidth` and `panelWidth`. A window as it comes stores nothing. A
+  button or a page added later, as a plugin's, shows beside the one it
+  follows as they come, not at the end.
+
 ## Reduced motion
 
 MixMusic has no motion setting of its own: it follows your system's. While

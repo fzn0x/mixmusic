@@ -90,6 +90,14 @@ See [full-screen lyrics](lyrics.md#full-screen-lyrics).
 - **Wavy progress bar**.
 - **[Lighter effects on battery](look-and-feel.md#battery)**.
 
+#### Player bar and sidebar
+
+See [arranging the window](look-and-feel.md#arrange-the-window).
+
+- Moves and hides the buttons at the end of the player bar and the sidebar's pages, with **Reset** for each list.
+- **Swap the sides**.
+- A phone leaves the group out.
+
 ### Playback
 
 How MixMusic plays; [Playing music](playing-music.md) tells all of it.

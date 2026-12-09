@@ -23,6 +23,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/affinity"
 	"github.com/fzn0x/mixmusic/internal/media"
 )
 
@@ -47,7 +48,8 @@ type Part string
 const (
 	// Library: the liked and disliked songs, the mixes and their covers,
 	// the history and the play log of Stats, the searches, the artists
-	// and podcasts followed, and the copies of songs linked.
+	// and podcasts followed, the copies of songs linked, and the taste
+	// profile autoplay learned (#593).
 	Library Part = "library"
 	// Settings: settings.json.
 	Settings Part = "settings"
@@ -75,7 +77,7 @@ const ManifestName = "manifest.json"
 func (p Part) paths() []string {
 	switch p {
 	case Library:
-		return []string{"library.json", "plays.jsonl", "local-copies.json", "mix-covers"}
+		return []string{"library.json", "plays.jsonl", "local-copies.json", affinity.Name, "mix-covers"}
 	case Settings:
 		return []string{"settings.json"}
 	case Addons:

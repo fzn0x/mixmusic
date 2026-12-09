@@ -74,6 +74,10 @@ type Options struct {
 	// was asked for, and the video whose audio plays it, beside the
 	// workers: the app keeps its lyrics then (lyrics.go).
 	Done func(t media.Track, video string)
+	// Language, when set, is the settings' Audio language, which a track
+	// downloads in as it is added (#663): an audio track's language, or ""
+	// for a video's original audio.
+	Language func() string
 }
 
 // These are the times the manager keeps; tests shorten them.
@@ -527,7 +531,13 @@ func (m *Manager) pin(t media.Track, pin, quality string) bool {
 		return false
 	}
 	m.idx.Seq++
-	m.idx.Tracks[t.ID] = &entry{Track: t, Quality: cmp.Or(quality, "best"), Pins: []string{pin}, Seq: m.idx.Seq, Added: time.Now()}
+	e := &entry{Track: t, Quality: cmp.Or(quality, "best"), Pins: []string{pin}, Seq: m.idx.Seq, Added: time.Now()}
+	if m.opts.Language != nil {
+		if lang := m.opts.Language(); stream.ValidTrack(lang) {
+			e.Language = lang
+		}
+	}
+	m.idx.Tracks[t.ID] = e
 	return true
 }
 
@@ -853,7 +863,7 @@ func (m *Manager) leaveOut(video string) {
 	}
 	m.idx.Live[video] = true
 	for id, e := range m.idx.Tracks {
-		if e.video() != video || m.done(e) {
+		if e.videoID() != video || m.done(e) {
 			continue
 		}
 		log.Printf("mixmusic: %s is a live stream, which doesn't download; leaving it out", id)

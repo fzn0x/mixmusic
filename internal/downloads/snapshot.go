@@ -40,10 +40,12 @@ type TrackState struct {
 }
 
 // Kept is a track downloaded: the video whose audio plays for it, the
-// track that plays, which is a Spotify track's recording on YouTube Music,
-// and its file.
+// audio key of that audio, of the video in the audio language it was
+// downloaded in (#663), the track that plays, which is a Spotify track's
+// recording on YouTube Music, and its file.
 type Kept struct {
 	Video string
+	Audio string
 	Track media.Track
 	Path  string
 }
@@ -315,7 +317,7 @@ func (m *Manager) publish() {
 			if e.Recording != nil {
 				t = *e.Recording
 			}
-			s.kept[id] = Kept{Video: e.video(), Track: t, Path: s.files[e.video()]}
+			s.kept[id] = Kept{Video: e.videoID(), Audio: e.video(), Track: t, Path: s.files[e.video()]}
 			s.originals[id] = e.Track
 			st.Tracks++
 			done = append(done, e)
@@ -391,6 +393,7 @@ type job struct {
 	track     media.Track
 	recording *media.Track
 	quality   string
+	language  string // the audio language it was asked in (#663)
 	video     string
 	ctx       context.Context
 	cancel    context.CancelCauseFunc

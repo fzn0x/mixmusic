@@ -759,6 +759,7 @@ func (i *Imports) Finish(ctx context.Context, target ImportTarget) (ImportResult
 		}
 		res.Liked, res.Added = true, len(added)
 		go a.syncImportedLikes(added)
+		a.downloadLiked()
 	case target.Mix != "":
 		var tracks []media.Track
 		for _, p := range all {
@@ -829,6 +830,7 @@ func (a *App) addToMix(id string, tracks []media.Track) (media.Playlist, int, er
 		if err := a.library.AddToPlaylist(native, add); err != nil {
 			return media.Playlist{}, 0, err
 		}
+		a.downloadMix(id)
 	}
 	mix, err := a.library.Playlist(native)
 	return mix, len(add), err

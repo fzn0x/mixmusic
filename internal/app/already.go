@@ -25,7 +25,8 @@ func (c *Collection) AddToYouTubePlaylistAnyway(ctx context.Context, playlistID 
 
 // AddToMix appends tracks to a mix, leaving out those it holds already,
 // which it returns: when it held them all, nothing changes, and the error
-// is ErrAlreadyInPlaylist.
+// is ErrAlreadyInPlaylist. The tracks added join the mix's download at
+// once, when it is downloaded.
 func (c *Collection) AddToMix(id string, tracks []media.Track) (held []media.Track, err error) {
 	native, err := localID(id)
 	if err != nil {
@@ -34,6 +35,9 @@ func (c *Collection) AddToMix(id string, tracks []media.Track) (held []media.Tra
 	held, err = c.a.library.AddNewToPlaylist(native, c.a.asSongs(tracks))
 	if err == nil && len(tracks) > 0 && len(held) == len(tracks) {
 		err = ErrAlreadyInPlaylist
+	}
+	if err == nil {
+		c.a.downloadMix(id)
 	}
 	return held, err
 }
@@ -45,5 +49,9 @@ func (c *Collection) AddToMixAnyway(id string, tracks []media.Track) error {
 	if err != nil {
 		return err
 	}
-	return c.a.library.AddToPlaylistAgain(native, c.a.asSongs(tracks))
+	if err := c.a.library.AddToPlaylistAgain(native, c.a.asSongs(tracks)); err != nil {
+		return err
+	}
+	c.a.downloadMix(id)
+	return nil
 }

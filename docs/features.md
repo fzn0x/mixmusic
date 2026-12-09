@@ -82,7 +82,7 @@ Lyrics for the track that plays, from several sources, in the lyrics panel and o
 - **[Synced lyrics](lyrics.md#synced-and-plain-lyrics).** Shows lyrics that follow the song, lighting the line sung now. A click on a line plays the song from there. *Lyrics panel, Now playing* · since 0.1.0
 - **[Word-by-word lyrics](lyrics.md#word-by-word).** Lights each word of the line sung now as it's sung, for lyrics timed word by word. *Lyrics panel, Now playing* · since 0.5.9
 - **[Plain text lyrics](lyrics.md#synced-and-plain-lyrics).** Shows synced lyrics as plain text instead, without following the song. *Lyrics panel, Now playing* · since 0.2.0
-- **[Full-screen lyrics](lyrics.md#full-screen-lyrics).** Covers the window with the lyrics over the blurred cover, with the player's buttons at the left and the next covers at the right. *Lyrics panel, Now playing, Command palette, Keyboard* · since 0.5.12
+- **[Full-screen lyrics](lyrics.md#full-screen-lyrics).** Covers the window with the lyrics over the blurred cover, with the player's buttons at the left and the next covers at the right. *Lyrics panel, Now playing, Command palette* · since 0.5.12
 - **[Lyrics style and bouncing ball](lyrics.md#full-screen-lyrics).** Chooses the full-screen lyrics' style, text size and a ball that hops from word to word, with a preview. *Settings › Appearance › Lyrics style* · since 0.5.12
 - **[Translate lyrics](lyrics.md#translate).** Shows a translation under, above, or in place of each line of lyrics in another language (in 47 languages you can choose, or from embedded bilingual lyrics). *Lyrics panel, Settings › Playback › Lyrics* · since 0.5.9
 - **[Romaji](lyrics.md#japanese-lyrics-in-romaji).** Shows Japanese lyrics in Latin letters under the line or in its place. *Lyrics panel, Now playing* · since 0.5.9
@@ -364,6 +364,8 @@ Control MixMusic from another computer or from an assistant.
 How MixMusic sits in your system.
 
 - **[Mini player](desktop.md#the-mini-player).** Shows a small window on top of your other windows with the cover, what plays and the buttons to control it. *Player bar, Tray menu, Command palette, Keyboard (Ctrl+M, Cmd+M on macOS)* · since 0.1.0
+- **[Full screen](desktop.md#full-screen).** Puts the window in full screen on Windows and Linux too, and takes it out again, Escape included there. *Command palette, Keyboard (F11, Ctrl+Cmd+F on macOS), macOS's View menu* · since 0.5.14
+- **[Full-screen player](desktop.md#the-full-screen-player).** Fills the screen with the song: its cover or music video, its controls and a column of its lyrics at their own size, or of what plays next, the controls fading as you watch. *Now playing, Player bar's cover, Tray menu, Command palette, Keyboard (Ctrl+Shift+F, Shift+Cmd+F on macOS), double click on a music video* · since 0.5.14
 - **[Mini player panel](desktop.md#its-panel).** Opens the queue, the line of lyrics sung now or the output devices under the mini player, and says why a track failed. *Mini player* · since 0.5.11
 - **[Seek in the mini player](desktop.md#the-mini-player).** Seeks when you click or drag its progress line, or use its arrow keys, with the time shown under the pointer. *Mini player* · since 0.5.11
 - **[Volume in the mini player](desktop.md#the-mini-player).** Mutes with a click on its volume button, and turns the volume up or down with the mouse wheel or a small slider. *Mini player* · since 0.5.9

@@ -1,9 +1,9 @@
 # On the desktop
 <!-- docs: group=using order=60 -->
 
-MixMusic on your desktop: the mini player, the MacBook notch player, floating
-lyrics, the tray, media keys and media controls, global shortcuts,
-notifications and Discord.
+MixMusic on your desktop: the mini player, full screen and the full-screen
+player, the MacBook notch player, floating lyrics, the tray, media keys and
+media controls, global shortcuts, notifications and Discord.
 
 Most of what this page covers is in [Settings › Desktop](settings.md#desktop),
 and the global shortcuts are in [Settings › Shortcuts](settings.md#shortcuts).
@@ -86,6 +86,90 @@ The window grows to show the panel, and shrinks back as it closes, the
 mini player staying where it is. Its button again, the × at the panel's
 top, or <kbd>Escape</kbd> closes it. The mini player opens with the panel
 it showed as it closed, but the warning sign's.
+
+## Full screen
+
+**Full screen, or leave it** puts MixMusic's window in full screen on its
+display, and takes it out again:
+
+- <kbd>F11</kbd> on Windows and Linux, and <kbd>⌃</kbd> <kbd>⌘</kbd>
+  <kbd>F</kbd> on macOS, where <kbd>F11</kbd> shows the desktop; the
+  command palette, and on macOS **View › Enter Full Screen** and the green
+  button. [Settings › Shortcuts](settings.md#change-a-shortcut) changes its
+  keys: the View menu's item on macOS has none of its own, so the keys you
+  give the command work there too.
+- On Windows and Linux the window has no title bar in full screen, so
+  <kbd>Escape</kbd> leaves it too, unless a dialog, a menu or the bar of the
+  [tracks you selected](playing-music.md#selecting-tracks) takes it first.
+- A window you quit in full screen starts in full screen. One you quit from
+  the [full-screen player](#the-full-screen-player) starts out of it, at
+  the size and place it had before.
+- [Close to the tray](#close-to-the-tray) works in full screen too.
+
+## The full-screen player
+
+The full-screen player fills the screen with the song that plays: its
+cover, or the picture of its music video, its controls, and its lyrics.
+The sidebar, the top bar, the side panel and the player bar make room for
+it; toasts, the command palette and dialogs still show over it. Open it
+with:
+
+- the **Full-screen player** button on the now playing page, beside the
+  video's buttons, or the one over the player bar's cover, which shows as
+  the pointer comes over the cover;
+- <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd> (<kbd>⇧</kbd> <kbd>⌘</kbd>
+  <kbd>F</kbd> on macOS), or **Show or hide the full-screen player** in
+  the command palette;
+- **Full-screen player** in the tray icon's menu, beside **Mini player**,
+  and on macOS **View › Full-Screen Player**;
+- a double click on the [picture of a music video](playing-music.md#the-picture-of-music-videos).
+
+It puts the window in [full screen](#full-screen) on its display, and
+leaving full screen in any way closes it. Where the system won't, as some
+Linux window managers, it fills the window. <kbd>Escape</kbd>, the same
+keys, and the close button at its top right close it, and the window
+leaves the full screen it went into for it.
+
+- **What it shows:** the cover, its
+  [moving cover](playing-music.md#moving-covers) while **Show moving
+  covers** is on, or the picture of the music video, sized from the
+  screen; the title, the artists and the album, which open their pages;
+  the progress bar; and like, dislike, shuffle, previous, play or pause,
+  next, repeat, the video's switch with **Video quality** and **Lyrics on
+  the video** beside it, the column's buttons and the volume. Every control
+  has a name for screen readers, and <kbd>Tab</kbd> reaches it.
+- **Its column:** **Lyrics**, or a podcast episode's details, or **Up
+  next**, at the right. Its button again closes the column, and the cover
+  sits in the middle. A music video with no column fills the screen, the
+  names and the controls over its foot, and the line sung above them while
+  Lyrics on the video is on.
+- **Its lyrics** have a size of their own, apart from
+  [Lyrics size](lyrics.md#how-lyrics-look): 36 points, 40 in a window 1440
+  points wide, and 48 from 1920. **Smaller text** and **Larger text**, at
+  the head of the column, move it 4 points at a time, from 24 to 64, and
+  MixMusic keeps the change. Alignment and Line spacing apply, the
+  translation and the Latin letters show as the lyrics panel shows them,
+  and the lyrics end with their credit.
+- **The ground** is the now playing page's, as
+  [Now playing ground](look-and-feel.md#the-now-playing-ground) sets it. It
+  moves only while music plays, and never while your system asks for less
+  motion.
+- **The controls fade:** after 3 seconds with no move of the pointer and
+  no key while music plays, they fade to 15% and the pointer hides. A move,
+  a key, a click or a turn of the wheel brings them back. A control you
+  reached with <kbd>Tab</kbd> doesn't fade. While your system asks for less
+  motion they fade at once, and a music video waits for you to press play
+  on it.
+- **The display stays awake** while it shows and music plays: it may sleep
+  again once you pause, close the player, or hide the window.
+- **The picture** of a music video is chosen for the screen, as
+  [Video quality](playing-music.md#the-picture-of-music-videos) says: on
+  Auto up to 1080p, a height you choose up to 2160p, and the smallest with
+  data saver.
+
+A phone's or a tablet's window fills its screen already, and its now
+playing sheet is its full-screen player: it has no other, and no full
+screen command.
 
 ## The player around the notch
 
@@ -196,7 +280,7 @@ MixMusic puts an icon in the tray (the menu bar on macOS). Its menu has
 [**Identify a song**](identify.md#from-any-app),
 [**Private session**](accounts.md#private-session), checked while it's on,
 **Show MixMusic**,
-**Mini player**, and the item that quits MixMusic. On
+[**Full-screen player**](#the-full-screen-player), **Mini player**, and the item that quits MixMusic. On
 Windows and macOS, a click on the icon shows the main window and a right
 click opens the menu; on Linux, a click opens the menu. It also has
 [**Floating lyrics** and **Lock floating lyrics**](#floating-lyrics),

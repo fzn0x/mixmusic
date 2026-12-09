@@ -366,6 +366,58 @@ belongs to its main thread: what finishes elsewhere comes back through
   don't wrap anew as the queue runs out. The panel runs the window's
   shortcuts itself, `c.Shortcut` being false behind a dialog. It is built
   before the command palette, which therefore shows over it.
+- **Full screen** (`fullscreen.go`, #605) is the main window's
+  (`Window.SetFullScreen`): View's command "Full screen, or leave it"
+  (`view.fullScreen`, F11, `Ctrl+Mod+F` on macOS and an iPad, where F11
+  shows the desktop) asks for it once the frame is built (`s.update`), and
+  the shell follows the window's own events (`OnEnterFullScreen`,
+  `OnLeaveFullScreen`) in `fullScreen.on`, so that leaving by any way is
+  seen. macOS's View menu has items of MixMusic's own in place of MyGo's
+  full-screen role, which kept ⌃⌘F for itself: they have no keys, so that a
+  key changed in Settings › Shortcuts reaches the window, and Enter Full
+  Screen becomes Exit Full Screen as the events tell. On Windows and
+  Linux, Escape leaves (`fullScreenEscape`), registered after the bar of
+  the tracks selected, whose Escape, as a dialog's or a menu's, comes
+  first. The window's state keeps full screen (`WindowOptions.StateKey`),
+  through a store of MixMusic's own (`windowstates.go`,
+  `App.SetWindowStateStore`), the same window-state.json, which saves the
+  main window out of full screen while its full-screen player shows
+  (`fullPlayerShows`): quit from the player, MixMusic starts windowed.
+- **The full-screen player** (`fullplayer.go`, #605) is built by the
+  window's view in place of `computerShell`, so that the rail, the top
+  bar, the side panel and the player bar aren't built while it shows; the
+  toasts, the palette and the dialogs are built after it, and show over
+  it. Opening it asks for full screen where the window isn't in it
+  (`fullPlayer.asked`), and closing it leaves what it asked for; the
+  window leaving full screen closes it (`fullPlayerLeft`), but for a leave
+  the player asked for as it closed, which a player opened since doesn't
+  see. Where the system refuses, it fills the window. It closes too as
+  the page under it changes (a link of it), and as nothing plays. Its
+  parts reuse the now playing page's: `sleeve` for the cover, its moving
+  cover or its album's clip, `videoSleeveIn` for the picture of a music
+  video, whose stream `videoPixels` picks for the whole display
+  (`videoAsk.full`, `fullRoom`, `fullScreenDisplay`), as the larger view
+  picks for its own largest frame, `transport`, `progress`,
+  `videoViewButtons` and `volumeControl`; its column is `lyricsWith` for
+  `lyricsOptions{full: true}` (`lyricsState.full`, quiet, at the size of
+  `fullLyricsSize`: 36, 40 or 48 points by the window's width, moved by
+  `Lyrics.FullPlayerLyricsMove`) or `queueEntries`. The ground is the now
+  playing page's (`groundPaint`), whose drifting moves only while music
+  plays (`groundMoves`). The player's box takes the focus (`AutoFocus`,
+  and a click on what is nothing to press), so that `ObserveInput` sees
+  keys and presses, and `PointerPosition`, which asks for a frame as the
+  pointer moves, sees moves; after `fullIdle` of neither while music
+  plays, the controls `Animate` to `fullDim`, and a box over the whole
+  player (`fullHidePointer`) takes the pointer away, over the buttons and
+  the picture too, whose cursors would win, and wakes the controls at the
+  wheel. A control with the focus from a key (`held`) keeps them. Over a
+  picture that fills the screen, the names and the controls lie on a band
+  of the ground at its foot, and the lyrics on the video rise above them
+  (`fullPlayer.lift`). The display stays awake (`Power.KeepAwake`, through
+  `keepDisplayAwake`, which tests replace) while it shows, music plays
+  and the window shows (`Context.WindowHidden`). Phones leave it out
+  (`computerCommands`): their window and now playing sheet fill the
+  screen.
 - **The mini player's volume** (`minivolume.go`) is a button that mutes,
   and the player bar's slider above it, in a popover that shows while the
   pointer is over either, a drag holds it or the keyboard's focus is on

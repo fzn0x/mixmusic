@@ -93,6 +93,12 @@ func (p *Proxy) OpenSurround(ctx context.Context, videoID string, interrupted fu
 	return p.open(ctx, videoID, SurroundPath(videoID), interrupted)
 }
 
+// OpenSignedOut is Open for the stream found signed out that a track
+// started with (SignedOutPath, ResolveFirst), as the proxy serves it.
+func (p *Proxy) OpenSignedOut(ctx context.Context, videoID string, interrupted func() bool) (*Source, error) {
+	return p.open(ctx, videoID, SignedOutPath(videoID), interrupted)
+}
+
 func (p *Proxy) open(ctx context.Context, videoID, path string, interrupted func() bool) (*Source, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	s := &Source{p: p, videoID: videoID, path: path, ctx: ctx, cancel: cancel, interrupted: interrupted, size: -1}

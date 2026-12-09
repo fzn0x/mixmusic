@@ -32,8 +32,7 @@ func (s *shell) syncDownload(d *downloadHead) {
 	if !s.set.DownloadAdded || len(d.tracks) == 0 {
 		return
 	}
-	v, held := s.kept.Collection(d.c.ID)
-	if !held {
+	if _, held := s.kept.Collection(d.c.ID); !held {
 		return
 	}
 	memo := syncMemo{first: &d.tracks[0], of: len(d.tracks)}
@@ -44,27 +43,12 @@ func (s *shell) syncDownload(d *downloadHead) {
 		s.syncMemos = map[string]syncMemo{}
 	}
 	s.syncMemos[d.c.ID] = memo
-	had := make(map[string]bool, len(v.Tracks))
-	for _, id := range v.Tracks {
-		had[id] = true
-	}
-	tracks := s.downloadableOf(d.tracks)
-	var added []media.Track
-	for _, t := range tracks {
-		if t.ID != "" && !had[t.ID] {
-			had[t.ID] = true
-			added = append(added, t)
-		}
-	}
-	if len(added) == 0 {
-		return
-	}
-	if size, big := s.downloadSize(added); big {
-		s.notes = append(s.notes, notice(locales.DownloadSyncWaiting(len(added), collectionTitle(d.c), byteSize(size))))
-		return
-	}
-	if n := s.svc.Downloads.SyncCollection(d.c, tracks); n > 0 {
-		s.notes = append(s.notes, notice(locales.DownloadSyncStarted(n, collectionTitle(d.c))))
+	got := s.svc.Downloads.SyncAdded(d.c, d.tracks)
+	switch {
+	case got.Waiting > 0:
+		s.notes = append(s.notes, notice(locales.DownloadSyncWaiting(got.Waiting, collectionTitle(d.c), byteSize(got.Size))))
+	case got.Started > 0:
+		s.notes = append(s.notes, notice(locales.DownloadSyncStarted(got.Started, collectionTitle(d.c))))
 	}
 }
 

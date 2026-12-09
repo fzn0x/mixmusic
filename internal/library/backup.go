@@ -33,6 +33,8 @@ func MergeData(here, file Data) (Data, Added) {
 		Searches:  slices.Clone(here.Searches),
 		Artists:   slices.Clone(here.Artists),
 		Podcasts:  slices.Clone(here.Podcasts),
+
+		BlockedArtists: slices.Clone(here.BlockedArtists),
 	}
 	rated := map[string]bool{}
 	for _, t := range here.Liked {
@@ -85,6 +87,11 @@ func MergeData(here, file Data) (Data, Added) {
 		if !slices.ContainsFunc(out.Artists, func(x FollowedArtist) bool { return x.ID == ar.ID }) {
 			out.Artists = append(out.Artists, ar)
 			a.Artists++
+		}
+	}
+	for _, b := range file.BlockedArtists {
+		if !slices.ContainsFunc(out.BlockedArtists, func(x media.BlockedArtist) bool { return x.ID == b.ID }) {
+			out.BlockedArtists = append(out.BlockedArtists, b)
 		}
 	}
 	for _, p := range file.Podcasts {

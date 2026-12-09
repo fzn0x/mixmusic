@@ -260,17 +260,26 @@ it.
 ## Even loudness
 
 Settings › Playback › Sound › Even loudness, on by default, turns loud
-tracks down to one level, so that none jumps out.
+tracks down to one level, so that none jumps out. **Loudness level**, under
+it while it is on, chooses the level.
 
 - **Where the measure comes from.** YouTube measures the loudness of each
   video, the integrated loudness of ITU-R BS.1770 in LKFS, and its player
   API tells it with the video's streams. For a stream yt-dlp found, which
   doesn't carry it, MixMusic asks the player API for the measure apart.
-- **What it does.** A track louder than -14 LKFS, YouTube's own target,
-  plays turned down by the difference: a master at -8 LKFS plays 6 dB
-  quieter. A quieter track is never turned up, as YouTube tells no peak
-  level and a quiet recording turned up could clip. Loud masters are
-  common, so many tracks play 4 to 7 dB quieter than with it off.
+- **What it does.** A track louder than the level, -14 LKFS at first,
+  YouTube's own target, plays turned down by the difference: a master at
+  -8 LKFS plays 6 dB quieter. A quieter track is never turned up, as
+  YouTube tells no peak level and a quiet recording turned up could clip.
+  Loud masters are common, so many tracks play 4 to 7 dB quieter than with
+  it off.
+- **Loudness level.** -20, -14 (the default), -11 or -7 LKFS, kept as
+  `loudnessLevel` in settings.json. A lower level turns more tracks down,
+  and further: at -20, a master at -8 LKFS plays 12 dB quieter. A higher
+  one turns fewer down, and less: at -7, the same master plays as it is.
+  A higher level never turns a quiet track up, whatever it is: Even
+  loudness only turns tracks down. Track info names the level it used.
+  The track that plays glides to the new level, as to any change.
 - **When.** A track takes its level with its first sample, so it never
   starts loud; a later change glides. The next song of the same album,
   following on without a crossfade, starts at the level of the one before
@@ -512,11 +521,36 @@ reach Spotify played by Spotify, or a cast device.
 
 ## Crossfade and the next track
 
-**Crossfade**, in Settings › Playback › Sound, overlaps tracks by 1 to 12
-seconds; at 0, the default, it is off.
+**Crossfade**, in Settings › Playback › Sound, overlaps tracks by up to 30
+seconds, in steps of half a second, 61 positions; at 0, the default, it is
+off.
 
 - The next track starts on the other deck while the one playing fades
-  out: one goes down and the other up, evenly, over the seconds you set.
+  out: one goes down and the other up, over the seconds you set, and the
+  middle of the fade keeps its loudness (below).
+- **A fade that keeps its loudness.** The track fading out follows a
+  cosine of the fade's progress and the one fading in a sine, so that two
+  unlike songs keep the same power all through, where gains in straight
+  lines sag 3 dB halfway. Two alike songs add their samples rather than
+  their powers, and the two gains sum to more than 1 in between, up to
+  1.41: both are then scaled by one over the square root of that sum, so
+  that halfway two unlike songs dip 1.5 dB at most and two alike ones
+  rise 1.5 dB at most, instead of 3 dB. The gains move a quantum of 128
+  frames at a time (`fadeGains`, `fadecurve.go`; Automix's blends on the
+  beat follow the same curve). Pause and play fades, and each deck's
+  Even loudness level, stay as they were.
+- **Half seconds.** settings.json keeps the whole seconds in `crossfade`,
+  as an older MixMusic reads them, and the exact value in
+  `crossfadeExact`, as 2.5. Which of the two was set last decides when
+  they differ: the file after a downgrade and a change there has the
+  whole seconds right.
+- **Long fades.** A fade of 30 seconds needs nothing more of the decks:
+  each decodes ahead of the audio thread into a ring of 1.4 seconds,
+  whatever the fade's length, and the next track's stream is found a
+  second into the one playing and its audio fetched ten seconds in, long
+  before a fade that starts with 30 seconds of the track left, which
+  needs a track of more than 90 seconds. A test plays fades of 2.5, 12
+  and 30 seconds through the engine and measures their loudness.
 - **Past the silence.** Once the end of the track playing and the start
   of the next are measured (below), the fade ends where the track falls
   silent, a second or more under -50 dBFS, or has faded out, 30 dB under
@@ -535,7 +569,7 @@ seconds; at 0, the default, it is off.
   tracks go on from where they were.
 - The seconds are those you hear: at 2×, a fade of 5 seconds starts 10
   seconds of the track before its end.
-- A track doesn't crossfade when it is shorter than three times the fade,
+- A track doesn't crossfade when it is no longer than three times the fade,
   when it or the next is a podcast's episode, while you cast, or when
   Spotify plays it.
 - **Keep albums gapless**, on by default, plays the songs of one album

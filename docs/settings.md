@@ -96,12 +96,13 @@ Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), whi
 - **[Exclusive mode](playing-music.md#exclusive-mode)** (Windows, macOS and Linux, off at first, greyed out on System default).
 - **[Quality](playing-music.md#data-saver)** (best, or data saver).
 - **[Play audio as your account](playing-music.md#play-audio-as-your-account)** (Off at first, Only when YouTube asks to sign in, for the tracks only signed-in viewers can play, or Every track, for YouTube Music Premium's higher bitrate).
-- **[Crossfade](playing-music.md#crossfade-and-gapless-playback)** (off, or 1 to 12 seconds).
+- **[Crossfade](playing-music.md#crossfade-and-gapless-playback)** (off, or 0.5 to 30 seconds, in half seconds).
   - With **Automix** (off at first) in its row.
   - While Automix is on, **Longest blend** (4, 8, 16 or 32 bars, 8 at first) in its row.
   - While Automix is on, **Match keys** (off at first) in its row.
   - **Keep albums gapless** (on at first) under it while either is on.
 - **[Even loudness](playing-music.md#even-loudness-volume-levelling-and-the-volume)**.
+  - While it's on, **Loudness level** (-20, -14 at first, -11 or -7 LKFS).
 - **Volume levelling**.
 - **Play 5.1 surround when a track has it**.
 - **[Audio language](playing-music.md#audio-tracks-and-dubs)** (Original at first, or a language by name).

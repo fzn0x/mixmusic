@@ -151,6 +151,9 @@ type Appearance struct {
 	// moves while the track plays and lies flat while it doesn't (#382).
 	// It is off at first.
 	WavyProgress bool `json:"wavyProgress"`
+	// Background is the picture or GIF of the user's own behind the app
+	// (#667).
+	Background Background `json:"background"`
 	// LighterOnBattery eases the effects off while the computer runs on
 	// battery (#675): what moves on its own holds still, as under Reduced
 	// motion, dialogs are solid in place of frosted glass, and the
@@ -174,6 +177,7 @@ func defaultAppearance() Appearance {
 	a.Density = DensityComfortable
 	a.Layout = LayoutBlend
 	a.Panel = "queue"
+	a.Background = defaultBackground()
 	a.FontScale = 1
 	a.Zoom = 1
 	return a
@@ -225,6 +229,7 @@ func (a Appearance) clean(d Appearance) Appearance {
 		a.FontScale = d.FontScale
 	}
 	a.Zoom = zoomStep(a.Zoom, d.Zoom)
+	a.Background = a.Background.clean(d.Background)
 	return a
 }
 

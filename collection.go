@@ -709,6 +709,7 @@ func (s *shell) artistPage(c *ui.Context, id string) {
 			playLabel: locales.CollectionPlayTopSongs(),
 			menu: func(m *ui.Menu) {
 				s.followItem(m, a)
+				s.blockItem(m, a)
 				if s.pinned(a.ID) || s.followsArtist(a) {
 					s.pinItem(m, artistMark(a))
 				}

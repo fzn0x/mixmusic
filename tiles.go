@@ -450,6 +450,7 @@ func (s *shell) artistTile(c *ui.Context, key string, a media.Artist) {
 			playArtistID(s, a.ID, true)
 		}
 		s.followItem(m, a)
+		s.blockItem(m, a)
 		s.copyLinkItem(m, a.URL)
 		if s.pinned(a.ID) || s.followsArtist(a) {
 			s.pinItem(m, artistMark(a))

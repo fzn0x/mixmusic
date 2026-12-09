@@ -129,11 +129,14 @@ type shell struct {
 	// colorFile is what the app read of the colour file the settings
 	// name, and oneMode is set while the look wears a file with one set of
 	// colours, which decides light or dark.
-	colorFile    app.ColorFileStatus
-	oneMode      bool
-	art          *artworks
-	loads        map[string]any
-	notes        []player.Notice
+	colorFile app.ColorFileStatus
+	oneMode   bool
+	art       *artworks
+	loads     map[string]any
+	notes     []player.Notice
+	// hiding is the filter of what the settings and the blocked artists
+	// hide, while neither changes (blockartist.go).
+	hiding       filterMemo
 	actionToasts []actionToast
 	keyedToasts  []ui.Toast
 	stop         []func()

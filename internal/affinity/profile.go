@@ -184,6 +184,10 @@ func Open(path string) (*Profile, error) {
 	return p, nil
 }
 
+// Empty is a profile with nothing learned, which writes to path: the one a
+// file that can't be read leaves.
+func Empty(path string) *Profile { return newProfile(path) }
+
 func newProfile(path string) *Profile {
 	return &Profile{path: path, now: time.Now, pick: rand.IntN,
 		songs: map[string]*song{}, artists: map[string]*artist{}, fresh: map[string]bool{}}

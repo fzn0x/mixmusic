@@ -140,6 +140,9 @@ type Request struct {
 	Lean Lean
 	// Limit is how many songs to pick, Limit when 0.
 	Limit int
+	// Ungated ranks though the profile counted fewer than MinPlays: for
+	// the user's own songs, which have no radio to fall back on.
+	Ungated bool
 }
 
 // scored is a song of a pool with what ranking it found.
@@ -155,7 +158,7 @@ type scored struct {
 func (p *Profile) Rank(r Request) []media.Track {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.plays < MinPlays {
+	if p.plays < MinPlays && !r.Ungated {
 		return nil
 	}
 	limit := r.Limit
@@ -352,6 +355,17 @@ func (p *Profile) Known(a media.Ref) bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	return p.artists[ArtistKey(a)] != nil
+}
+
+// Song returns the song of t as the profile last saw it, which has a cover
+// where a track of the play log has none, and whether it keeps it.
+func (p *Profile) Song(t media.Track) (media.Track, bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if s := p.songs[songKey(t)]; s != nil {
+		return s.Track, true
+	}
+	return media.Track{}, false
 }
 
 // Played reports whether the user played the song t, as the profile

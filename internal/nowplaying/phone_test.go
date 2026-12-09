@@ -152,3 +152,38 @@ func TestPhoneControlsShow(t *testing.T) {
 		t.Error("the track didn't show again after nothing played")
 	}
 }
+
+// TestPhoneControlsLine shows the line sung in the place of the artist or
+// of the title, with the cover as it was, and the plain text again when
+// there is no line.
+func TestPhoneControlsLine(t *testing.T) {
+	f := &fakeSession{}
+	c := openPhone(f, func(Request) {})
+	cover := []byte{1, 2, 3}
+	info := Info{ID: "1", Title: "Song", Artists: []string{"Ann"}, Album: "Album", Artwork: "https://i/1", Cover: cover,
+		Duration: time.Minute, At: time.Now(), Playing: true}
+	c.show(&info)
+	line := info
+	line.Line = "Paper kites"
+	c.show(&line)
+	title := line
+	title.LineIn = LineInTitle
+	c.show(&title)
+	same := title
+	c.show(&same) // nothing new
+	c.show(&info)
+	if len(f.shown) != 4 {
+		t.Fatalf("%d shows, want 4", len(f.shown))
+	}
+	for i, want := range []struct {
+		title   string
+		artists []string
+	}{
+		{"Song", []string{"Ann"}}, {"Song", []string{"Paper kites"}}, {"Paper kites", []string{"Ann"}}, {"Song", []string{"Ann"}},
+	} {
+		got := f.shown[i]
+		if got.Title != want.title || !slices.Equal(got.Artists, want.artists) || got.Album != "Album" || !slices.Equal(got.Cover, cover) {
+			t.Errorf("show %d: %q by %q, album %q, cover %v", i, got.Title, got.Artists, got.Album, got.Cover)
+		}
+	}
+}

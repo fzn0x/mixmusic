@@ -441,3 +441,23 @@ func TestCommentsInTheSheet(t *testing.T) {
 		t.Errorf("two panes: the sheet %v at page %d", two.phone.sheet, two.phone.pages.Page)
 	}
 }
+
+// TestCommentsRefresh reads the comments again with the page, as F5
+// refreshes it.
+func TestCommentsRefresh(t *testing.T) {
+	f := &fakeComments{
+		pages: map[string]youtube.VideoPage{"vid1": {VideoID: "vid1", Comments: "top"}},
+		lists: map[string]youtube.CommentsPage{"top": {Count: 1, Comments: fakeThreads(0, 1)}},
+	}
+	s, tt := commentsShell(t, f, commentsTrack)
+	s.showPanel(panelComments)
+	until(t, s, tt, "the comments", func() bool { return tt.HasText("Comment number 0") })
+	f.mu.Lock()
+	f.lists["top"] = youtube.CommentsPage{Count: 2, Comments: fakeThreads(0, 2)}
+	f.mu.Unlock()
+	s.refreshPage()
+	until(t, s, tt, "the comments again", func() bool { return tt.HasText("Comment number 1") })
+	if got := f.asks(); !slices.Equal(got, []string{"page:vid1", "vid1:top", "page:vid1", "vid1:top"}) {
+		t.Errorf("asked %q", got)
+	}
+}

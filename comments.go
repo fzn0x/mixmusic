@@ -72,6 +72,9 @@ type commentsView struct {
 	// whole holds the comments whose long text shows whole, by their IDs.
 	whole map[string]bool
 	list  ui.ListState
+	// answers counts the answers of the video's page the comments read:
+	// a new one, as a refresh brings, reads them again.
+	answers int
 }
 
 // commentThread is a comment, and its replies once they open.
@@ -136,6 +139,12 @@ func (s *shell) comments(c *ui.Context, where string) {
 	}
 	key := videoPageKey(video)
 	page := fetch(s, key, func(ctx context.Context) (youtube.VideoPage, error) { return videoPageOf(s, ctx, video) })
+	if page.done && page.answers != v.answers {
+		if v.answers != 0 {
+			v.reset(video, v.sort)
+		}
+		v.answers = page.answers
+	}
 	switch {
 	case !page.done:
 		s.loading(c)

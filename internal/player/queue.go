@@ -4,10 +4,7 @@ import (
 	"context"
 	"maps"
 	"math/rand/v2"
-	"regexp"
 	"slices"
-	"strings"
-	"unicode"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 )
@@ -429,29 +426,12 @@ func (p *Player) addRadio(found []media.Track) (added bool, err error) {
 	return true, nil
 }
 
-// uploadMark matches what marks an upload in a title, in brackets:
-// official video, lyrics, audio and the like.
-var uploadMark = regexp.MustCompile(`(?i)[(\[][^)\]]*\b(?:official|video|audio|lyrics?|visuali[sz]er|mv|hd|4k)\b[^)\]]*[)\]]`)
-
 // SongKey names a song across its uploads and versions: its title without
 // what marks an upload, and its first artist, in letters and digits.
-func SongKey(t media.Track) string {
-	artist := ""
-	if len(t.Artists) > 0 {
-		artist = t.Artists[0].Name
-	}
-	return plain(uploadMark.ReplaceAllString(t.Title, "")) + "|" + plain(artist)
-}
+func SongKey(t media.Track) string { return media.SongKey(t) }
 
 // plain keeps the letters and digits of s, in lower case.
-func plain(s string) string {
-	return strings.Map(func(r rune) rune {
-		if unicode.IsLetter(r) || unicode.IsNumber(r) {
-			return r
-		}
-		return -1
-	}, strings.ToLower(s))
-}
+func plain(s string) string { return media.Letters(s) }
 
 // RadioTracks keeps, of what a radio suggests, the songs not queued yet:
 // neither the same upload nor another of the same song. It leaves out the

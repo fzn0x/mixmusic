@@ -200,9 +200,31 @@
   leaves a backlog above `downloads.BigCount` or `BigBytes` to the
   page. An unlike or a track taken out of a mix changes nothing. The
   setting `downloadLiked` downloads a song liked on its own (`Add`),
-  even when the liked songs aren't downloaded. Nothing else happens in
-  the background: knowing what was added to a playlist of a service
-  means reading it whole. The proxy serves downloads before the cache
+  even when the liked songs aren't downloaded. Both the page and the
+  check below go through `Downloads.SyncAdded` (`internal/app/downloads.go`),
+  which holds these rules and `downloads.BigCount` and `BigBytes`.
+  Knowing what was added to a playlist means reading it whole, so
+  nothing else happens in the background unless the user turns on
+  `checkDownloadedLists` (#677): `listChecks` in `internal/app/downloadchecks.go`. Its watcher looks
+  every minute, from one minute after start, whether a check is due
+  (`listchecks.json` keeps when the last full one began and when one
+  stopped, which a backup part doesn't hold): the setting and
+  `downloadAdded` on, and 12 hours since the last full check, or, until
+  the first check after start runs, 6 hours (the catch-up at start, which
+  waits for the network), or an hour since one that stopped. A check
+  reads each album, playlist and mix downloaded, one at a time, as its
+  page does (`Catalog.Album`, `App.playlist` then `readOn`, the pages of
+  a long playlist 400 ms apart, about one request for 100 tracks), the
+  collections that asked a service 20 seconds apart, and gives each to
+  `SyncAdded`. It stops, to try again an hour later, while the network
+  is gone, the connection is metered and downloads may not use it, a
+  private session is on, the downloads hold for YouTube's throttling, a
+  full disk or their folder, or a service answers 429 or 503; a
+  collection that fails to read is left for the next check. What it
+  finds reaches an open page through `Downloads.OnListFound`, which
+  refreshes it, and else, past the limits, a notice in the window and,
+  with none in front, a notification. The tests set the clock, the reader and the waits (`downloadchecks_test.go`).
+  The proxy serves downloads before the cache
   (`stream.Store`), and the windows read a snapshot of what they hold in
   each frame, a map lookup a track row. Downloads hold stereo audio only:
   the proxy serves 5.1 surround audio from the cache or YouTube, and

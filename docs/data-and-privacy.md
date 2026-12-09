@@ -252,6 +252,7 @@ Where the credential store can't keep a secret:
 | Spotify web session (`sp_dc`), for the TOTP secret | GitHub Gist (`gist.githubusercontent.com`, with `api.github.com` as fallback) | a request for the current TOTP secret, at most every 6 hours, or once more if Spotify rejects a cached secret. Nothing else is sent |
 | Spotify web session (`sp_dc`), when Spotify rotates a query hash | GitHub Pages (`francescograzioso.github.io`) | a request for the persisted-query hash list after Spotify answers `PersistedQueryNotFound`, at most every 5 minutes. Nothing else is sent |
 | Lyrics, from the [sources](lyrics.md#choose-and-order-the-sources) on in Settings › Playback › Lyrics, one at a time in their order, until one has synced lyrics | Better Lyrics (`api.betterlyrics.org`) | the title, first artist, album and length of the track that plays, once it has an album and a length |
+| Lyrics, the same way, for every track that plays while [Show lyrics in media controls](desktop.md#lyrics-in-the-media-controls) is on, not only while a lyrics view is open | the sources above | what they get above |
 | Lyrics, the same way | Unison (`unison.betterlyrics.org`) | the video ID of the track that plays, or, without one, its title, artists, album and length |
 | Lyrics, the same way | lrc.red (`lrc.red`) | the track's ISRC when known, or its title and first artist |
 | Lyrics, the same way | Spotify (`spclient.wg.spotify.com`) | the Spotify track ID, only while signed in with a Spotify web session (`sp_dc`) |

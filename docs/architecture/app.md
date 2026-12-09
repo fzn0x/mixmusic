@@ -50,8 +50,16 @@
   Flathub's build and the Nix package, made without `mygo build`, link
   the extensions in and list the MIME types in their desktop entries by
   hand; `openwith_test.go` and tools/flathub's tests keep them the same.
+- **`internal/app/sungline.go`** follows the line sung now, for the media
+  controls and for any view that wants it: the lyrics from `Catalog.Lyrics`,
+  the line by the panel's clock (`LyricsLead`, the track's timing and every
+  song's), a wake at the next line's time, and a new plan at every report of
+  the player. It tells each line with whether its source asks a linked credit
+  (`lyrics.Lyrics.AsksCredit`: a `SourceURL` or a submitter), and
+  `mediaLine` leaves those out of the media controls.
 - **`internal/nowplaying`** shows what the engine plays in the system's media
-  controls, and passes on what they ask: Now Playing on macOS, through
+  controls, with the line sung in the place of the artist or the title
+  (`Info.Line`, shown as text alone, at most one in `LineGap` of the system), and passes on what they ask: Now Playing on macOS, through
   MediaPlayer, and an MPRIS player on Linux, served by GIO's GDBus, both
   called with purego, and the SystemMediaTransportControls of a hidden
   window on Windows, reached through WinRT without cgo. It downloads

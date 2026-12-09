@@ -331,8 +331,13 @@ func (l *linuxControls) show(next *Info) {
 	}
 	l.base = next
 	var props []string
-	if c.track {
+	switch {
+	case c.track:
 		props = append(props, "Metadata", "CanSeek")
+	case c.line:
+		// A new line sung changes the text, not the track: the track ID,
+		// the cover and the seeking stay (#557).
+		props = append(props, "Metadata")
 	}
 	if c.track || c.playing {
 		props = append(props, "PlaybackStatus")
@@ -567,8 +572,12 @@ func metadata(info *Info) uintptr {
 	}
 	entries := []uintptr{
 		entry("mpris:trackid", gVariantNewObjectPath(trackID(info.ID))),
-		entry("xesam:title", gVariantNewString(info.Title)),
-		entry("xesam:artist", stringArray(info.Artists)),
+		entry("xesam:title", gVariantNewString(info.shownTitle())),
+		entry("xesam:artist", stringArray(info.shownArtists())),
+	}
+	if info.Lyrics != "" {
+		// The lyrics' field of MPRIS's metadata.
+		entries = append(entries, entry("xesam:asText", gVariantNewString(info.Lyrics)))
 	}
 	if info.Duration > 0 {
 		entries = append(entries, entry("mpris:length", gVariantNewInt64(micro(info.Duration))))

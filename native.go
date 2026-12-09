@@ -457,6 +457,9 @@ type shell struct {
 	tagDialogs tagDialogs
 	// copies is the dialog of a song's copies (copies.go).
 	copies copiesView
+	// ownFile is the dialog of the file chosen for a track of a service
+	// (ownfile.go).
+	ownFile ownFileView
 	// installing is set while yt-dlp installs, which installDone of
 	// installTotal bytes came of.
 	installing                bool

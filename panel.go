@@ -766,6 +766,7 @@ func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
 	}
 	s.localItems(m, t)
 	s.copyItems(m, t)
+	s.ownFileItems(m, t)
 	s.exportItem(m, t)
 	s.audioTrackItems(m, t)
 	s.trackInfoItem(m, t)

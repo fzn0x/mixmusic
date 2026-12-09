@@ -82,8 +82,13 @@ go to the services' pages, and cards are drawn on this computer.
   user's time zone, and `RecapYears` lists the years it has plays in.
   The log keeps every play since it was made, and the last 1,000 of the
   history before it; new artists are counted only when the log reaches
-  back before the year. `recapYears` offers the past years, and the
-  current one from December, going by `recapClock`, which tests replace.
+  back before the year. `Recap.Days` counts the days of the year with a
+  play of music. `recapYears` offers the past years, and the current one
+  from December or once `recapMinDays` (30) days have plays, going by
+  `recapClock`, which tests replace. `recapSoFar` tells the year in
+  course, whose chip, headline, card heading and file names are the
+  "so far" messages, and whose card says the days it covers; it is the
+  year until `recapClock` reaches 1 January.
   The card is built by `recapCardOf` for `saveCard`, with no cover: a
   square holds the minutes and the top songs, a story the top artists and
   albums too.

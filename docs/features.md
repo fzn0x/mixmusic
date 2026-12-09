@@ -179,6 +179,7 @@ What you keep in MixMusic and on your services, and what you did with it.
 - **[Share and keep any span](library.md#stats).** Saves what Stats shows as a card image, and its top 50 or every song as a mix; filters its lists by artist; removes a song from the stats. *Stats* · since 0.5.14
 - **[Minutes per day](library.md#stats).** Shows the minutes you listened each day as a chart, or each month of a year, and also as a table. *Stats* · since 0.2.0
 - **[Your year](library.md#your-year).** Looks back at a year of your history: minutes, top five songs, artists and albums, your busiest month and new artists. *Stats* · since 0.5.11
+- **[Your year so far](library.md#your-year).** Opens the current year's recap once it has 30 days with plays, before December, saying it is the year so far on the page and on its cards. *Stats* · since 0.5.14
 - **[Year card images](library.md#your-year).** Saves your year as a picture card in your theme's colours, square or tall for a story. *Stats* · since 0.5.11
 - **[Downloads](library.md#downloads).** Downloads tracks, albums, playlists, mixes and liked songs so they play without the network. *A track's menu, A page's Download button* · since 0.5.9
 - **[Downloads page](library.md#following-a-download).** Shows what downloads, what failed and why, with pause, retry and remove, and lists every downloaded track. *Library › Downloads* · since 0.5.9

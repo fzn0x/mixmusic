@@ -23,18 +23,41 @@ func recapLabel() string { return locales.RecapLabel() }
 // recapClock is the time the recap goes by; tests set it.
 var recapClock = time.Now
 
+// recapMinDays is how many days with plays the current year needs before
+// Your year opens it ahead of December (#681), so that a first week of
+// listening isn't called a year.
+const recapMinDays = 30
+
 // recapYears lists the years whose recap the user can open, the latest
 // first: the past years the history has plays of, and the current year
-// from December.
+// once it has recapMinDays days with plays, or from December on, whatever
+// its days.
 func (s *shell) recapYears() []int {
 	now := recapClock()
 	var years []int
 	for _, y := range s.svc.Collection.RecapYears() {
-		if y < now.Year() || y == now.Year() && now.Month() == time.December {
+		switch {
+		case y < now.Year():
+			years = append(years, y)
+		case y == now.Year() && (now.Month() == time.December || s.svc.Collection.Recap(y).Days >= recapMinDays):
 			years = append(years, y)
 		}
 	}
 	return years
+}
+
+// recapSoFar tells whether year is still in course, so that its recap is
+// the year so far and says it: until the new year's first moment, the
+// recap clock's.
+func recapSoFar(year int) bool { return year == recapClock().Year() }
+
+// recapLabelOf is the chip of a year: its number, or "so far" with it for
+// the year in course.
+func recapLabelOf(year int) string {
+	if recapSoFar(year) {
+		return locales.RecapYearSoFar(year)
+	}
+	return strconv.Itoa(year)
 }
 
 // recapView is the recap of the year the user chose among years.
@@ -46,7 +69,7 @@ func (s *shell) recapView(c *ui.Context, years []int) {
 	if len(years) > 1 {
 		labels := make([]string, len(years))
 		for i, y := range years {
-			labels[i] = strconv.Itoa(y)
+			labels[i] = recapLabelOf(y)
 		}
 		ui.Box(c).Margin(0, 0, 24).Children(func() { s.chips(c, labels, nil, &s.recapPick) })
 	}
@@ -54,7 +77,11 @@ func (s *shell) recapView(c *ui.Context, years []int) {
 	// One message, whose bold parts are its placeholders.
 	size := k.subtitleSize()
 	bold := ui.Span{Size: size, Weight: 400}
-	headline := locales.RecapHeadline(r.Year, mark(0, locales.RecapTracksPlayed(r.Plays)), mark(1, locales.RecapMinutes(r.Minutes)))
+	tracks, minutes := mark(0, locales.RecapTracksPlayed(r.Plays)), mark(1, locales.RecapMinutes(r.Minutes))
+	headline := locales.RecapHeadline(r.Year, tracks, minutes)
+	if recapSoFar(r.Year) {
+		headline = locales.RecapHeadlineSoFar(r.Year, tracks, minutes)
+	}
 	ui.RichText(c, spansOf(headline, ui.Span{Size: size, Weight: 300}, bold, bold)...).MaxWidth(760).Margin(0, 0, 32)
 
 	ui.Row(c).Gap(24).Wrap().AlignItems(ui.Start).Margin(0, 0, 40).Children(func() {
@@ -102,7 +129,7 @@ func (s *shell) recapView(c *ui.Context, years []int) {
 		if s.button(c, "recap-save-story", story, false).Clicked() {
 			s.keepCard(recapFileName(r, sharecard.Story), nil, sharecard.Story, s.recapCard(r))
 		}
-		s.saveAsMixButton(c, "recap-mix", strconv.Itoa(r.Year), year.All.Tracks)
+		s.saveAsMixButton(c, "recap-mix", recapLabelOf(r.Year), year.All.Tracks)
 	})
 }
 
@@ -172,30 +199,52 @@ func quoted(title, artist string) string {
 }
 
 // recapFileName is what the card of r in size is called at first: the
-// story's name says so, so that both saved in one folder keep apart.
+// story's name says so, so that both saved in one folder keep apart, and
+// the year in course says it is the year so far.
 func recapFileName(r library.Recap, size sharecard.Size) string {
-	if size == sharecard.Story {
+	switch {
+	case size == sharecard.Story && recapSoFar(r.Year):
+		return locales.RecapFileNameStorySoFar(r.Year)
+	case size == sharecard.Story:
 		return locales.RecapFileNameStory(r.Year)
+	case recapSoFar(r.Year):
+		return locales.RecapFileNameSoFar(r.Year)
 	}
 	return locales.RecapFileName(r.Year)
 }
 
 // recapCard builds the card of r in the colours of the current theme: the
 // year's minutes and top five songs on a square, and its top artists and
-// albums too on a story, which has the room.
-func (s *shell) recapCard(r library.Recap) cardBuilder { return recapCardOf(r, s.lk.cardColors()) }
+// albums too on a story, which has the room. The year in course says it is
+// the year so far, and the day it runs to, today.
+func (s *shell) recapCard(r library.Recap) cardBuilder {
+	var until time.Time
+	if recapSoFar(r.Year) {
+		until = recapClock()
+	}
+	return recapCardOf(r, s.lk.cardColors(), until)
+}
 
-// recapCardOf is recapCard in colors.
-func recapCardOf(r library.Recap, colors sharecard.Colors) cardBuilder {
+// recapCardOf is recapCard in colors. A card of the year so far has the day
+// until, which it runs to; a zero until is a year that is over.
+func recapCardOf(r library.Recap, colors sharecard.Colors, until time.Time) cardBuilder {
 	return func(_ image.Image, size sharecard.Size) sharecard.Card {
+		heading := locales.RecapCardHeading(r.Year)
+		if !until.IsZero() {
+			heading = locales.RecapCardHeadingSoFar(r.Year)
+		}
 		c := sharecard.Card{
 			Size: size, Colors: colors,
 			Lines: []sharecard.Line{
-				{Text: locales.RecapCardHeading(r.Year), Size: 34, Weight: 600, Ink: colors.Accent},
+				{Text: heading, Size: 34, Weight: 600, Ink: colors.Accent},
 				{Text: numeral(r.Minutes), Size: 170, Weight: 700, Gap: 10},
 				{Text: locales.RecapCardMinutes(r.Plays), Size: 42, Weight: 400, Ink: colors.Muted, MaxLines: 2},
 			},
 			Foot: []sharecard.Line{{Text: "MixMusic", Size: 34, Weight: 600, Ink: colors.Accent}},
+		}
+		if !until.IsZero() {
+			from := time.Date(r.Year, time.January, 1, 12, 0, 0, 0, until.Location())
+			c.Lines = append(c.Lines, sharecard.Line{Text: locales.RecapCardSpan(from, until), Size: 34, Weight: 400, Ink: colors.Muted})
 		}
 		section := func(title string, rows []recapRow) { cardSection(&c, colors, title, rows) }
 		var songs, artists, albums []recapRow

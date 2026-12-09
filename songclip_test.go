@@ -155,6 +155,9 @@ func TestSongClipsRow(t *testing.T) {
 	if !tt.HasText("Plugins that give them: Loops, Nothing.") {
 		t.Errorf("the row doesn't name the plugins: %q", tt.Texts())
 	}
+	// Settings › Playback grows with each setting it gains: the switch is
+	// scrolled to, not looked for in a window tall enough.
+	reveal(tt, "Show songs' clips")
 	sw, ok := tt.AccessByRole(ui.RoleSwitch, "Show songs' clips")
 	if !ok || !sw.Checked || sw.Disabled {
 		t.Fatalf("the switch is %+v", sw)

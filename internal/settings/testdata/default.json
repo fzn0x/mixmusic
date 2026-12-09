@@ -111,6 +111,7 @@
   "showDislikes": false,
   "skipSilence": false,
   "skipSilenceEnds": false,
+  "findNewMusic": false,
   "cleanVersions": false,
   "hideExplicit": false,
   "hideMusicVideos": false,

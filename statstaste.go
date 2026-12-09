@@ -10,6 +10,7 @@ package main
 import (
 	"math"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -105,7 +106,8 @@ func tasteTip(m *taste.Map, i int) (line, linked string) {
 	case 2:
 		linked = locales.StatsTasteLinked(2, m.Stars[st.Linked[0]].Artist.Name, m.Stars[st.Linked[1]].Artist.Name)
 	}
-	return line, linked
+	// A language with one plural case leaves {second} empty for one.
+	return line, strings.TrimSpace(linked)
 }
 
 // statsTaste shows the taste map of the artists a ranking holds, with the

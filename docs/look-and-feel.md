@@ -231,6 +231,7 @@ The other rows of Settings › Appearance › Colour and type:
 | **Icons only in the sidebar** | Shows the sidebar's pages as icons. A narrow window does this too, until you unfold the sidebar there. A phone has no sidebar, nor this row: its tabs along the foot take the sidebar's place. |
 | **Show tag filters** | Shows the row of your [tags](library.md#tags) above Library › Mixes, which shows the mixes of the tags you choose. On at first. Library › Tags keeps its row. |
 | **Wavy progress bar** | Draws the played part of the seek bar, in the player bar and on the now playing page, and of the mini player's progress line, as a gentle wave that moves along while music plays and eases flat when you pause. Seeking works as with the straight bar. Off at first. A live stream's bar stays straight. |
+| **Lighter effects on battery** | Eases the effects off while this computer runs on [battery](#battery), so that it lasts longer. On at first. Its description adds "On now: this computer runs on battery." while it does. |
 
 The zoom has keys of its own:
 
@@ -284,6 +285,46 @@ or animations turned off on a Linux desktop), MixMusic moves less:
   fade at once, and its ground holds still.
 - On a [MacBook's notch](desktop.md#the-player-around-the-notch), the
   player's panel fades in place rather than growing, and its bars rest.
+
+## Battery
+
+**Lighter effects on battery**, in Settings › Appearance › Colour and type,
+is on at first, so that a laptop gets it without a visit to Settings. While
+it is on and this computer runs on battery, MixMusic eases off the effects
+that cost power while music plays, and brings them all back when you plug
+in. Turned off, MixMusic looks on battery as it does plugged in.
+
+What moves on its own holds still, as under [Reduced motion](#reduced-motion):
+
+- Aurora's lights, Anime's speed lines and Mochi's sparkles, and the
+  [now playing ground](#the-now-playing-ground)'s drifting cover lights.
+- Greenroom's and Glasshouse's grounds take a new cover's colour without
+  their fade, as the now playing ground does.
+- The [wavy progress bar](#density-text-size-and-zoom), the mini player's
+  too, and the bars of the notch.
+- Lyrics timed [word by word](lyrics.md#word-by-word) light each word whole
+  as it starts, and the full-screen lyrics' ball and a break's dots hold
+  still, as the lyrics do under Reduced motion.
+- The [picture of a music video](playing-music.md#the-picture-of-music-videos)
+  and a moving cover wait for you: a video or an album clip for its play
+  button, and a GIF shows its first frame.
+- The card of what plays at the sidebar's foot doesn't turn over to show
+  what plays next.
+
+Dialogs in Aurora and Glasshouse paint a solid surface in place of frosted
+glass, as they do while the system asks for less transparency.
+
+The visualizer still shows, at 15 frames a second at most, and so do
+the drawings of plugins that animate. Only Reduced motion hides the
+visualizer. What moves only as you touch it, as springs and pull to
+refresh, follows Reduced motion alone.
+
+MixMusic asks the system whether it runs on battery as it starts, as the
+computer wakes and every 30 seconds, so that within 30 seconds of
+unplugging, with music playing and nothing touched, the effects above are
+still or solid; and within 30 seconds of plugging in, they all come back.
+No restart is needed. A computer without a battery, or whose system doesn't
+say, counts as plugged in. A phone follows its own battery the same way.
 
 ## Marketplace themes
 

@@ -416,6 +416,7 @@ Themes, colours, sizes and motion.
 - **[Icons only in the sidebar](look-and-feel.md#density-text-size-and-zoom).** Shows the sidebar's pages as icons alone. *Settings › Appearance › Colour and type › Icons only in the sidebar* · since 0.5.0
 - **[Fold the sidebar](getting-started.md#the-sidebar).** Folds the sidebar to its icons with a button or Ctrl+B, and by itself in a narrow window. *Sidebar, Keyboard* · since 0.1.0
 - **[Wavy progress bar](look-and-feel.md#density-text-size-and-zoom).** Draws the played part of the seek bar as a gentle wave that moves while music plays and eases flat on pause. *Settings › Appearance › Colour and type › Wavy progress bar* · since 0.5.11
+- **[Lighter effects on battery](look-and-feel.md#battery).** Holds still what moves on its own, makes dialogs solid and slows the visualizer to 15 frames a second while the computer runs on battery. *Settings › Appearance › Colour and type › Lighter effects on battery* · since 0.5.14
 - **[Reduced motion](look-and-feel.md#reduced-motion).** Moves less while the system asks for less motion: theme effects, springs, the visualizer and the wavy bar hold still. *Built in* · since 0.1.0
 - **[Title bar follows the theme](getting-started.md#the-window).** Draws the window's title bar and buttons light or dark as the theme is. *Built in* · since 0.5.0
 - **Sharp covers on dense screens.** Fetches covers and music videos at the display's own pixels, so they stay sharp on Retina and other high-density screens. *Built in* · since 0.5.12

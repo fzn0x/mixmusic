@@ -195,28 +195,45 @@ func init() { addSettings(lyricsRows, 27, (*shell).lyricsTimingRow) }
 // earlier at its start and later at its end, as time goes, and the timing
 // as a field, which takes one typed as far as maxTiming. The slider keeps
 // a timing past its ends where it is, and reset shows while it isn't 0.
+// As narrow as a phone, the slider gives up width to the field beside it,
+// rather than the two run past the screen's edge (#1117).
 func (s *shell) lyricsTimingRow(c *ui.Context) {
 	s.row(c, locales.LyricsTimingTitle(), locales.LyricsTimingDescription(), func() {
-		ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
-			d := ms(s.set.LyricsOffset)
-			set := func(v time.Duration) {
-				s.set.LyricsOffset = int(v / time.Millisecond)
-				s.save()
-			}
-			// Before the slider, which stays where it is as it comes.
+		d := ms(s.set.LyricsOffset)
+		set := func(v time.Duration) {
+			s.set.LyricsOffset = int(v / time.Millisecond)
+			s.save()
+		}
+		reset := func() {
 			if d != 0 && s.link(c, "lyrics-offset-reset", locales.LyricsTimingReset()) {
 				set(0)
 				d = 0
 			}
-			edge := float64(settings.LyricsOffsetSlider)
-			x := min(max(-float64(s.set.LyricsOffset), -edge), edge)
-			slider := ui.StepSlider(c.Key("lyrics-offset"), &x, -edge, edge, settings.LyricsOffsetStep).Width(200).
-				Label(locales.LyricsTimingEvery()).Value(timingWords(d))
-			if slider.Changed() {
-				set(ms(-int(x)))
-				d = ms(-int(x))
+		}
+		// The slider stays where it is as reset comes: reset goes before it
+		// where the row's controls end at the row's end, and after the
+		// field, under it where there's no room beside, where they start at
+		// the row's start, as on a phone (settingRow).
+		w, _ := c.Size()
+		narrow := w < phoneWidth
+		ui.Row(c).GapX(16).GapY(8).Wrap().AlignItems(ui.Center).MinWidth(0).Children(func() {
+			if !narrow {
+				reset()
 			}
-			s.timingField(c, "lyrics-offset-ms", locales.LyricsTimingEveryField(), d, set).Width(132)
+			ui.Row(c).Gap(16).AlignItems(ui.Center).MinWidth(0).Children(func() {
+				edge := float64(settings.LyricsOffsetSlider)
+				x := min(max(-float64(s.set.LyricsOffset), -edge), edge)
+				slider := ui.StepSlider(c.Key("lyrics-offset"), &x, -edge, edge, settings.LyricsOffsetStep).Width(200).MinWidth(100).
+					Label(locales.LyricsTimingEvery()).Value(timingWords(d))
+				if slider.Changed() {
+					set(ms(-int(x)))
+					d = ms(-int(x))
+				}
+				s.timingField(c, "lyrics-offset-ms", locales.LyricsTimingEveryField(), d, set).Width(132).Shrink(0)
+			})
+			if narrow {
+				reset()
+			}
 		})
 	}, "offset", "sync", "delay", "latency", "bluetooth", "headphones", "earlier", "later")
 }

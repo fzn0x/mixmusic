@@ -143,6 +143,10 @@ func TestSongClipsRow(t *testing.T) {
 	}
 	runPlugins(t, s, "loops", "nothing")
 	until(t, s, tt, "the row", func() bool { return tt.HasText("Show songs' clips") })
+	// Each plugin starts on its own, in no order: the row shows with the
+	// first one's source, and names both once the other's came.
+	until(t, s, tt, "the other plugin's source", func() bool { return len(s.plugins.ClipSources()) == 2 })
+	tt.Frame()
 	moving, _ := tt.Find("Show moving covers")
 	row, _ := tt.Find("Show songs' clips")
 	if row.Y <= moving.Y {

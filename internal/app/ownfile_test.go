@@ -121,3 +121,36 @@ func TestOwnFileStandIn(t *testing.T) {
 		t.Error("a file stood in with the setting off")
 	}
 }
+
+// TestOwnFileTrackInfo tells in Track info which file plays for a Spotify
+// track: the one chosen, and the one that stands in while it plays.
+func TestOwnFileTrackInfo(t *testing.T) {
+	a, song, sp := ownApp(t)
+	l := &LocalFiles{a}
+	if info := infoOf(t, a, sp, nil); info.File != nil {
+		t.Fatalf("with no file, Track info has %+v", info.File)
+	}
+	if err := l.ChooseOwnFile(sp.ID, song.ID); err != nil {
+		t.Fatal(err)
+	}
+	path, _ := a.localFiles.FileOf(song.ID)
+	info := infoOf(t, a, sp, nil)
+	if f := info.File; f == nil || f.Kind != FileOwn || f.Path != path || f.Problem != "" || f.Tags == nil || info.Plays != PlaysEngine {
+		t.Errorf("a file chosen: %+v", info)
+	}
+	if err := l.UseStreamAgain(sp.ID); err != nil {
+		t.Fatal(err)
+	}
+	st := a.settings.Get()
+	st.OwnFiles = true
+	if err := a.settings.Set(st); err != nil {
+		t.Fatal(err)
+	}
+	src, ok := playerServices{a}.StandIn(sp)
+	if !ok {
+		t.Fatal("no stand-in")
+	}
+	if f := infoOf(t, a, sp, &src).File; f == nil || f.Kind != FileOwn || f.Path != path {
+		t.Errorf("a file standing in: %+v", f)
+	}
+}

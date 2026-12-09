@@ -10,6 +10,7 @@ package app
 
 import (
 	"context"
+	"strings"
 	"sync"
 
 	"github.com/fzn0x/mixmusic/internal/localfiles"
@@ -119,6 +120,25 @@ func (a *App) ownPlays(t media.Track) bool {
 	}
 	_, ok := a.localFiles.Match(t)
 	return ok
+}
+
+// ownPath is the file of this computer that plays for a track of a
+// service: the one that plays now, as now tells, or else the one the user
+// chose, while it is there as it was chosen.
+func (a *App) ownPath(t media.Track, now *player.Source) (string, bool) {
+	if a.localFiles == nil || !ownable(t) {
+		return "", false
+	}
+	if now != nil && now.File {
+		_, native, ok := strings.Cut(now.URL, "file/")
+		if ok {
+			return localfiles.PathOf(media.ID(media.SourceFile, native))
+		}
+	}
+	if o := a.localFiles.Own(t.ID); o.Status == localfiles.OwnReady {
+		return o.Path, true
+	}
+	return "", false
 }
 
 // OwnFile is the file chosen for a track, as the windows show it.

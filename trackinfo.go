@@ -368,6 +368,8 @@ func fileLabel(kind app.FileKind) string {
 		return locales.TrackInfoDownload()
 	case app.FileCache:
 		return locales.TrackInfoOfflineCopy()
+	case app.FileOwn:
+		return locales.TrackInfoOwnFile()
 	}
 	return locales.TrackInfoFile()
 }
@@ -381,7 +383,7 @@ func playingLine(info app.TrackInfo) string {
 	}
 	how := locales.TrackInfoEngineStreamed()
 	switch f := info.File; {
-	case f != nil && f.Kind == app.FileMusic:
+	case f != nil && (f.Kind == app.FileMusic || f.Kind == app.FileOwn):
 		how = locales.TrackInfoEngineFile()
 	case f != nil && f.Kind == app.FileDownload:
 		how = locales.TrackInfoEngineDownload()

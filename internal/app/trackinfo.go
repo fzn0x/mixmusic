@@ -46,6 +46,10 @@ const (
 	// FileCache is the audio of its recording, which the offline cache
 	// kept once it played to its end.
 	FileCache FileKind = "cache"
+	// FileOwn is a file of the music on this computer that plays for a
+	// track of a service in place of its stream (#680): the one the user
+	// chose, or the one that stood in for a stream that failed.
+	FileOwn FileKind = "own"
 )
 
 // TrackInfo is what MixMusic knows of a track, and of how it plays.
@@ -175,6 +179,11 @@ func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Sourc
 	}
 	if apiSource(t.Source) {
 		return a.sourcedTrackInfo(t, now, info), ctx.Err()
+	}
+	if path, ok := a.ownPath(t, now); ok {
+		info.File = readTrackFile(FileOwn, path, true)
+		info.engine(a, now)
+		return info, ctx.Err()
 	}
 	if plays, ok := spotifyPlayer(t, st, now); ok {
 		info.Plays = plays

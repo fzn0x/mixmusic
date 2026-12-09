@@ -226,6 +226,7 @@
   "downloadOnMetered": false,
   "downloadQuality": "follow",
   "downloadAdded": true,
+  "downloadLiked": false,
   "exportLayout": "one",
   "musicFolders": [],
   "leftOutFolders": [],

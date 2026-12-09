@@ -18,9 +18,14 @@ type Downloads struct {
 	// (#550). Each download keeps the quality it was asked in.
 	DownloadQuality DownloadQuality `json:"downloadQuality"`
 	// DownloadAdded downloads the tracks added to a playlist, an album, a
-	// mix or the liked songs downloaded, as its page shows them: off, the
-	// page offers them.
+	// mix or the liked songs downloaded: a song liked, or added to a mix,
+	// at once, the others as their page shows them. Off, the page offers
+	// them.
 	DownloadAdded bool `json:"downloadAdded"`
+	// DownloadLiked downloads every song liked from now on, even when the
+	// liked songs aren't downloaded: off at first. The songs liked before
+	// stay as they are.
+	DownloadLiked bool `json:"downloadLiked"`
 	// ExportLayout is how an export lays its copies out in the folder
 	// chosen: in that folder alone, at first, or in folders by artist, by
 	// artist and album, or by playlist (#550).

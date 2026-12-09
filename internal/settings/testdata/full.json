@@ -323,6 +323,7 @@
   "downloadOnMetered": true,
   "downloadQuality": "saver",
   "downloadAdded": false,
+  "downloadLiked": true,
   "exportLayout": "album",
   "musicFolders": [
     "/home/me/Music/Albums",

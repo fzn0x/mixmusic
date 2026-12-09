@@ -157,6 +157,13 @@
   or 5.1 turned off, stops the preparation, and what it finds plays no
   more; 5.1 audio that can't be had leaves the entry in stereo, as 5.1
   audio that fails does (`stereoFor`).
+- **Audio tracks** (`audiotrack.go`, #663): a stream's Source lists its
+  video's audio tracks and the one that plays. `SetAudioTrack` keeps the
+  user's choice for the current entry, which marks the context of each of
+  its Prepares (`ChosenAudioTrack`), and prepares it again: the engine
+  loads its new address from where it is, as 5.1 switches. The choice
+  goes once another entry is the current one; a change of the settings'
+  Audio language switches an entry no one chose a track of.
 - **Failures** (`failures.go`): the player keeps the last 10 tracks that
   couldn't play, until MixMusic quits (`Failures`, `FailureOf`), and the
   notice of each names its own (`Notice.Failure`). Each holds the steps

@@ -87,6 +87,7 @@ For lyrics, see [Share lines](lyrics.md#share-lines).
 - the file it plays from, with its size: a file on this computer, with its tags, its download, or the offline cache's copy. Show in Explorer (Show in Finder on macOS) opens the folder of a file on this computer or of a download;
 - of the track playing, what MixMusic's audio engine plays: from where, its 5.1 surround audio when it plays it, and whether it converts it to 48 kHz;
 - with [Exclusive mode](#exclusive-mode) on, the device it plays to alone, at which rate and bit depth, and whether it reaches it bit-perfect, or why MixMusic can't have the device;
+- of a video with several [audio tracks](#audio-tracks-and-dubs), the one that plays, as Spanish (Dubbed);
 - of a YouTube Music track that plays from a stream: how MixMusic found the stream (YouTube's player API, or yt-dlp's quick or full run), the arguments yt-dlp ran with, with your session's file, tokens and home folder hidden, whether it asked for the stream as your account ([Play audio as your account](#play-audio-as-your-account)) or signed out, and the [proxy](streams.md#proxies) its audio comes through, without its sign-in. **Copy stream URL** copies the address of the audio MixMusic plays: it stops working after a few hours and is tied to this network, and it may carry your IP address, so share it with care. It is there to put in a bug report, or to test a stream in a browser on the same network;
 - how loud it plays: YouTube's measure of it, and how far [Even loudness](#even-loudness-volume-levelling-and-the-volume) turns it down;
 - how many people like its video on YouTube, exactly, as YouTube's website counts them, or that YouTube doesn't show the count: of a Spotify track, its recording's on YouTube Music, once found;
@@ -447,6 +448,18 @@ Some YouTube Music tracks have a 5.1 surround mix beside their stereo one. While
 - While it's on, stereo tracks play on the front left and right speakers of a 5.1 system.
 - The surround mix [needs yt-dlp and a JavaScript runtime](streams.md#surround-mixes-and-what-they-need), which find it in a few seconds the first time the track plays.
 - The surround mix goes to the offline cache beside the stereo audio. Downloads keep the stereo audio, which plays while you're offline, and a surround mix that can't play gives way to the stereo one.
+
+## Audio tracks and dubs
+
+Some videos, podcasts and long ones more often than songs, carry several audio tracks: the original, dubs, some made by YouTube itself, and audio descriptions. **Audio language,** in Settings › Playback › Sound, chooses the one each video plays in: **Original,** the default, plays its original audio, as MixMusic always did, and a language, picked by name, plays a video's track in it, whatever its region, as English plays en-US or en-GB. A video without one plays its original, and an audio description never counts as a language's track.
+
+- While a video with more than one track plays, an **Audio track** button shows by the player, and the menu of the track that plays has an Audio track submenu. They list every track by its language, marked Original, Dubbed, Auto-dubbed or Audio description, the one that plays checked. A track chosen plays from where the video is, playing or paused as it was, as the 5.1 button switches. The choice holds for that video while it plays; the next one follows Audio language. Changing Audio language switches the video that plays too, unless you chose its track.
+- Tracks show once YouTube told them, as the video's stream was found. A video that plays from the offline cache or a download shows them only if MixMusic found its stream since it started.
+- Each track is a stream of its own: [Data saver](#data-saver) takes the smallest of the track chosen, best its best, and each dub has its own loudness, which [Even loudness](#even-loudness-volume-levelling-and-the-volume) reads. A video's 5.1 mix plays only of the track it is of, so a dub without one plays in stereo.
+- The offline cache keeps each track apart, and plays one it holds without the network. With a language set, a video the cache holds only in its original asks YouTube which tracks it has, for up to 3 seconds, while the network answers, and plays what is held if the answer is slower; offline, it plays what is held.
+- Downloads take the Audio language set as each was added, as they take [Download quality](streams.md#downloads-and-the-cache).
+- [Track info](#track-info) names the track that plays.
+- Through yt-dlp, which finds the stream when YouTube's player API doesn't, a dub YouTube made itself is marked Auto-dubbed only after yt-dlp's full run; its quick run marks it Dubbed.
 
 ## How Spotify tracks play
 

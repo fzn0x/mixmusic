@@ -4,6 +4,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -409,5 +410,122 @@ func TestDrain(t *testing.T) {
 	}
 	if d := time.Since(start); d < out.delay {
 		t.Errorf("stopped after %v, before what it held played", d)
+	}
+}
+
+// pitchDeckAt is pitchDeck of a ring at rate: a stereo sine of hz, n
+// frames of it, at 1× in mood m.
+func pitchDeckAt(rate, n int, hz float64, m Mood) *deck {
+	d := &deck{gain: ramp{value: 1, target: 1}, trim: newSmoother(1, glide, rate), speed: 1, base: 1,
+		changed: make(chan struct{}, 1)}
+	d.lkfs.Store(math.Float64bits(math.NaN()))
+	r := newRingAt(0, 2, rate)
+	pcm := make([]float32, 2*n)
+	for f := range n {
+		v := float32(0.5 * math.Sin(2*math.Pi*hz*float64(f)/float64(rate)))
+		pcm[2*f], pcm[2*f+1] = v, v
+	}
+	r.writeFrom(pcm, func(<-chan struct{}) bool { return false })
+	r.done.Store(true)
+	d.ring.Store(r)
+	d.take(tuneOf(m))
+	return d
+}
+
+// TestPitchAtRate plays a tone of 440 Hz two semitones up, five down and
+// an octave up from rings of 48 and 96 kHz: at either rate it plays the
+// same semitones, as the clock of each tells them, and the track keeps
+// its tempo (#652, #657).
+func TestPitchAtRate(t *testing.T) {
+	for _, st := range []float64{2, -5, 12} {
+		var heard [2]float64
+		for i, rate := range []int{Rate, 96000} {
+			d := pitchDeckAt(rate, rate, 440, Mood{Pitch: semitones(st)})
+			got := readDeck(d, 2*rate)
+			edge := 2 * rate / 20
+			tone := got[edge : len(got)-edge]
+			first, last, rises := -1, -1, 0
+			for f := 1; f < len(tone)/2; f++ {
+				if tone[2*f-2] < 0 && tone[2*f] >= 0 {
+					if first < 0 {
+						first = f
+					} else {
+						rises++
+					}
+					last = f
+				}
+			}
+			heard[i] = float64(rises) * float64(rate) / float64(last-first)
+			if n := len(got) / 2; math.Abs(float64(n-rate)) > float64(rate)/50 {
+				t.Errorf("%+v semitones at %d Hz: a second plays as %d frames", st, rate, n)
+			}
+		}
+		want := 440 * semitones(st)
+		for i, rate := range []int{Rate, 96000} {
+			if math.Abs(heard[i]-want) > want/500 {
+				t.Errorf("%+v semitones at %d Hz: 440 Hz plays at %.2f Hz, want %.2f", st, rate, heard[i], want)
+			}
+		}
+		if cents := 1200 * math.Log2(heard[1]/heard[0]); math.Abs(cents) > 1 {
+			t.Errorf("%+v semitones: 96 kHz plays %.2f cents off 48 kHz", st, cents)
+		}
+	}
+}
+
+// TestExactHEAACRate plays HE-AAC files while exact: the output is asked
+// for the rate SBR doubles the core's to, the track's own, which the deck
+// decodes at, its converter a plain copy there.
+func TestExactHEAACRate(t *testing.T) {
+	for _, c := range []struct {
+		path string
+		rate int
+	}{
+		{"../../aac/testdata/sbr_i-ps_i.mp4", 44100},
+		{"../../aac/testdata/sbr_i-ps_i.aac", 44100},
+		{"../../aac/testdata/al_sbr_ps_04_new.mp4", 32000},
+	} {
+		t.Run(filepath.Base(c.path), func(t *testing.T) {
+			f, err := os.Open(c.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			tr, _, err := openTrack(onDisk{f})
+			f.Close()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := tr.retune(c.rate); err != nil {
+				t.Fatal(err)
+			}
+			switch tr := tr.(type) {
+			case *mp4Track:
+				if tr.up != 1 || tr.down != 1 {
+					t.Errorf("at %d Hz, the converter makes %d frames of %d", c.rate, tr.up, tr.down)
+				}
+			case *pcmTrack:
+				if tr.conv.up != 1 || tr.conv.down != 1 {
+					t.Errorf("at %d Hz, the converter makes %d frames of %d", c.rate, tr.conv.up, tr.conv.down)
+				}
+			}
+
+			// From this computer, as a .aac file plays: not as a live
+			// stream's packed audio.
+			x := &exactDevice{played: Played{Exclusive: true, Bits: 24, Channels: 2}}
+			e := NewEngineOf(localOpener, x.open, newRecorder())
+			x.e = e
+			t.Cleanup(e.Close)
+			e.SetExact(true)
+			if err := e.Load(c.path, Cue{Autoplay: true}); err != nil {
+				t.Fatal(err)
+			}
+			waitRate(t, e, c.rate)
+			if o := x.asked(); o[len(o)-1].Rate != c.rate {
+				t.Errorf("the output was asked for %+v", o[len(o)-1])
+			}
+			x.play(t, c.rate/4)
+			if l, _ := e.Loaded(); l.Rate != c.rate || l.Format.SampleRate != c.rate || !strings.HasPrefix(l.Format.Codec, "HE-AAC") {
+				t.Errorf("loaded %+v", l)
+			}
+		})
 	}
 }

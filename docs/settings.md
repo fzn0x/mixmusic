@@ -153,8 +153,10 @@ and **Password**, kept in your system's credential store, **Bypass**,
 `<local>` and the private ranges at first, and **Streams connect
 directly**, off at first. **Test connection** asks YouTube Music the
 way MixMusic's requests go, and says what happened. **IP version**:
-Automatic at first, IPv4 only or IPv6 only.
-[Proxies](streams.md#proxies) tells more.
+Automatic at first, IPv4 only or IPv6 only. **DNS over HTTPS**: Off at
+first, Cloudflare, Google, Quad9, AdGuard or Custom, whose address comes
+under it; the resolver you choose sees the names MixMusic looks up.
+[Proxies](streams.md#proxies) and [DNS over HTTPS](streams.md#dns-over-https) tell more.
 
 The **AI assistants** group: **Let AI assistants control MixMusic**, off
 at first, lets the AI assistants of this computer that speak MCP control

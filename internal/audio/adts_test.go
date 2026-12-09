@@ -158,16 +158,23 @@ func (w *bitWriter) put(v, n int) *bitWriter {
 	return w
 }
 
-// TestAACFilesOfHEAAC counts a .aac file of HE-AAC, whose frames hold SBR
-// data, as one that doesn't play, as an HE-AAC file in MP4 counts, and
-// plays one whose fill elements hold something else.
+// TestAACFilesOfHEAAC plays a .aac file of HE-AAC, whose frames hold SBR
+// data, at twice the rate of its core, as long as its frames play, and one
+// whose fill elements hold something else as AAC-LC.
 func TestAACFilesOfHEAAC(t *testing.T) {
-	_, err := Probe(bytes.NewReader(adtsOf(50, 13)))
-	if !errors.Is(err, ErrCantPlay) || !strings.Contains(err.Error(), errUnsupported.Error()) || !strings.Contains(err.Error(), "HE-AAC") {
-		t.Errorf("Probe of HE-AAC: %v", err)
-	}
-	if d, err := Probe(bytes.NewReader(adtsOf(50, 0))); err != nil || d != aacLength(50, 44100) {
-		t.Errorf("Probe of AAC-LC: %v, %v", d, err)
+	for _, c := range []struct {
+		ext   int
+		codec string
+		rate  int
+	}{{13, "HE-AAC", 88200}, {0, "AAC", 44100}} {
+		b := adtsOf(50, c.ext)
+		if d, err := Probe(bytes.NewReader(b)); err != nil || d != aacLength(50, 44100) {
+			t.Errorf("Probe of %s: %v, %v", c.codec, d, err)
+		}
+		want := Format{Container: "ADTS", Codec: c.codec, SampleRate: c.rate, Channels: 1, Duration: aacLength(50, 44100)}
+		if f, err := Inspect(bytes.NewReader(b)); err != nil || f != want {
+			t.Errorf("Inspect of %s: %+v, %v; want %+v", c.codec, f, err, want)
+		}
 	}
 }
 

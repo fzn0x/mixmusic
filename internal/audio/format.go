@@ -4,6 +4,8 @@ import (
 	"io"
 	"math"
 	"time"
+
+	"github.com/fzn0x/mixmusic/aac"
 )
 
 // Format is what a file of audio holds, as a deck reads it: Track info
@@ -13,8 +15,8 @@ type Format struct {
 	// "FLAC", "WAV", "AIFF", "MP3", or "ADTS" for a .aac file and the
 	// packed audio of a live stream.
 	Container string
-	// Codec is the audio's: "AAC", "AC-3", "E-AC-3", "ALAC", "Opus",
-	// "Vorbis", "FLAC", "PCM" or "MP3".
+	// Codec is the audio's: "AAC", "HE-AAC", "HE-AAC v2", "AC-3",
+	// "E-AC-3", "ALAC", "Opus", "Vorbis", "FLAC", "PCM" or "MP3".
 	Codec string
 	// SampleRate is the audio's own, in Hz, which the engine converts to
 	// Rate. Opus codes at 48 kHz, whatever its file tells of what it was
@@ -101,6 +103,9 @@ func describe(tr track) Format {
 	case *mp4Track:
 		mt := t.r.Track()
 		f := Format{Container: "MP4", Codec: "AAC", SampleRate: int(t.rate), Channels: mt.Channels}
+		if d, ok := t.dec.(*aac.Decoder); ok {
+			f.Codec, f.Channels = aacCodec(d.Config(), mt.Channels)
+		}
 		switch mt.Codec {
 		case "ac-3":
 			f.Codec = "AC-3"
@@ -138,11 +143,24 @@ func describe(tr track) Format {
 		case *mp3Codec:
 			f.Container, f.Codec, f.Channels = "MP3", "MP3", 0
 		case *adtsCodec:
-			f.Container, f.Codec, f.Channels = "ADTS", "AAC", c.cfg.Channels
+			f.Container = "ADTS"
+			f.Codec, f.Channels = aacCodec(c.dec.Config(), c.cfg.Channels)
 		}
 		return f
 	}
 	return Format{}
+}
+
+// aacCodec names the AAC of cfg, of channels: HE-AAC for SBR, HE-AAC v2
+// for parametric stereo, which makes a mono core stereo.
+func aacCodec(cfg aac.Config, channels int) (string, int) {
+	switch {
+	case cfg.PS:
+		return "HE-AAC v2", 2
+	case cfg.SBR:
+		return "HE-AAC", channels
+	}
+	return "AAC", channels
 }
 
 // format returns what the deck's track holds, and whether the deck read

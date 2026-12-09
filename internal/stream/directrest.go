@@ -34,13 +34,14 @@ type restState struct {
 	slow bool
 }
 
-// Stream returns the audio stream of a video in quality q, once the media
-// server answered for it. After pauseAfter refusals in a row, the route
+// Stream returns the audio stream of an audio key in quality q, of the
+// video's track the key asks for (AudioKey), once the media server
+// answered for it. After pauseAfter refusals in a row, the route
 // asks once more with a new visitor ID, then rests: restFirst, and twice
 // as long each time it is refused again after a rest, up to restMax,
 // until it finds a stream. A try that doesn't answer in time counts as a
 // refusal, and the next one waits slowTimeout at most.
-func (d *Direct) Stream(ctx context.Context, videoID string, q Quality) (Stream, error) {
+func (d *Direct) Stream(ctx context.Context, key string, q Quality) (Stream, error) {
 	d.mu.Lock()
 	resting := d.now().Before(d.rest.until)
 	slow := d.rest.slow
@@ -53,12 +54,12 @@ func (d *Direct) Stream(ctx context.Context, videoID string, q Quality) (Stream,
 		ctx, cancel = context.WithTimeout(ctx, slowTimeout)
 		defer cancel()
 	}
-	s, err := d.stream(ctx, videoID, q)
+	s, err := d.stream(ctx, key, q)
 	if d.count(ctx, err, false) {
 		// YouTube may refuse what it gave the visitor ID, rather than the
 		// route: once more, with a new one, before resting.
 		d.forgetVisitor()
-		s, err = d.stream(ctx, videoID, q)
+		s, err = d.stream(ctx, key, q)
 		d.count(ctx, err, true)
 	}
 	return s, err

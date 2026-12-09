@@ -31,7 +31,7 @@ func SignedOutPath(videoID string) string { return Path(videoID) + SignedOutSuff
 // the signed-out ways found it, whose stream ResolveSignedOut returns from
 // then on, for the proxy to serve the play from (SignedOutPath).
 func (r *Resolver) ResolveFirst(ctx context.Context, videoID string) (s Stream, signedOut bool, err error) {
-	if !ValidVideoID(videoID) {
+	if !ValidKey(videoID) {
 		return Stream{}, false, ErrBadVideoID
 	}
 	r.mu.Lock()
@@ -85,7 +85,7 @@ func (r *Resolver) ResolveFirst(ctx context.Context, videoID string) (s Stream, 
 // the play from: found signed out again once it is about to expire, or
 // after ForgetSignedOut.
 func (r *Resolver) ResolveSignedOut(ctx context.Context, videoID string) (Stream, error) {
-	if !ValidVideoID(videoID) {
+	if !ValidKey(videoID) {
 		return Stream{}, ErrBadVideoID
 	}
 	r.mu.Lock()
@@ -98,15 +98,15 @@ func (r *Resolver) ResolveSignedOut(ctx context.Context, videoID string) (Stream
 }
 
 // ForgetSignedOut drops the stream found signed out of a video that a track
-// started with, after YouTube refused its URL, as Forget does the others:
-// the account's stays.
+// started with, after YouTube refused its URL, as Forget does the others,
+// by every key it was kept by: the account's stays.
 func (r *Resolver) ForgetSignedOut(videoID string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if res := r.startedSignedOut[videoID]; res != nil {
 		select {
 		case <-res.done:
-			delete(r.startedSignedOut, videoID)
+			forgetRes(r.startedSignedOut, res)
 		default:
 		}
 	}
@@ -137,8 +137,9 @@ func (r *Resolver) signedOutFirst(ctx context.Context, videoID string, quality Q
 // as the user's account first (accountSession): for every track, or for
 // the video once (AsAccountOnce).
 func (r *Resolver) asksAsAccount(videoID string, quality Quality) bool {
+	id, _ := SplitKey(videoID)
 	r.mu.Lock()
-	once := r.onceAsAccount[videoID]
+	once := r.onceAsAccount[id]
 	r.mu.Unlock()
 	cookies, _ := r.accountSession(videoID, quality, asking{once: once})
 	return cookies != nil

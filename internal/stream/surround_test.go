@@ -90,14 +90,8 @@ func TestPickSurround(t *testing.T) {
 	drc := ac3
 	drc.IsDrc = true
 	dub, original := ac3, eac3
-	dub.AudioTrack = &struct {
-		DisplayName    string `json:"displayName"`
-		AudioIsDefault bool   `json:"audioIsDefault"`
-	}{"French", false}
-	original.AudioTrack = &struct {
-		DisplayName    string `json:"displayName"`
-		AudioIsDefault bool   `json:"audioIsDefault"`
-	}{"English original", true}
+	dub.AudioTrack = &formatTrack{ID: "fr.3", DisplayName: "French"}
+	original.AudioTrack = &formatTrack{ID: "en.4", DisplayName: "English original", AudioIsDefault: true}
 	short := ac3
 	short.ApproxDurationMs = 30000
 	challenged := eac3
@@ -118,17 +112,17 @@ func TestPickSurround(t *testing.T) {
 		{"the original track before a dub", []playerFormat{dub, original}, 328, 328},
 		{"cut short", []playerFormat{short}, 0, 0},
 	} {
-		got, ok := pickSurround(c.formats, 200*time.Second, true)
+		got, ok := pickSurround(c.formats, 200*time.Second, true, chosenTrack(c.formats, 200*time.Second, ""))
 		if ok != (c.want != 0) || ok && got.Itag != c.want {
 			t.Errorf("%s: %d, %v", c.name, got.Itag, ok)
 		}
-		got, ok = pickSurround(c.formats, 200*time.Second, false)
+		got, ok = pickSurround(c.formats, 200*time.Second, false, chosenTrack(c.formats, 200*time.Second, ""))
 		if ok != (c.listed != 0) || ok && got.Itag != c.listed {
 			t.Errorf("%s, of any URL: %d, %v", c.name, got.Itag, ok)
 		}
 	}
 	// Stereo stays what pickAudio picks.
-	if got, err := pickAudio([]playerFormat{ac3, eac3, opus}, QualityBest, 0); err != nil || got.Itag != 251 {
+	if got, err := pickAudio([]playerFormat{ac3, eac3, opus}, QualityBest, 0, ""); err != nil || got.Itag != 251 {
 		t.Errorf("pickAudio picked %d, %v", got.Itag, err)
 	}
 }

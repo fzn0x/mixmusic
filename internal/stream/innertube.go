@@ -12,6 +12,7 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -191,12 +192,13 @@ func NewDirect() *Direct {
 	return &Direct{HTTP: &http.Client{Timeout: 8 * time.Second}, BaseURL: innertubeURL, now: time.Now}
 }
 
-func (d *Direct) stream(ctx context.Context, videoID string, q Quality) (Stream, error) {
+func (d *Direct) stream(ctx context.Context, key string, q Quality) (Stream, error) {
+	videoID, want := SplitKey(key)
 	// The TV client is asked at once, beside, whether the video has 5.1
 	// surround audio. The stream doesn't wait for its answer: one that
 	// comes after it goes with it (Stream.later), and the request is given
 	// up when no stream is found.
-	tv, stop := d.askTV(ctx, videoID)
+	tv, stop := d.askTV(ctx, key)
 	handed := false
 	defer func() {
 		if !handed {
@@ -210,32 +212,41 @@ func (d *Direct) stream(ctx context.Context, videoID string, q Quality) (Stream,
 	if ans.VideoDetails.IsLive {
 		return d.live(ctx, ans.StreamingData.HLSManifestURL, q)
 	}
+	formats := ans.StreamingData.AdaptiveFormats
 	length := time.Duration(ans.VideoDetails.LengthSeconds) * time.Second
-	f, err := pickAudio(ans.StreamingData.AdaptiveFormats, q, length)
+	f, err := pickAudio(formats, q, length, want)
 	if err != nil {
 		return Stream{}, err
 	}
+	track := f.trackID()
 	st := f.stream()
-	st.Loudness, st.Measured = ans.loudness(&f)
-	st.Videos = directVideos(ans.StreamingData.AdaptiveFormats, length)
+	st.Loudness, st.Measured = ans.loudness(&f, track)
+	st.Tracks = directTracks(formats, length)
+	if track != chosenTrack(formats, length, "") {
+		st.Track = track
+	}
+	st.Videos = directVideos(formats, length)
 	if err := d.check(ctx, &st); err != nil {
 		return Stream{}, err
 	}
-	// The AAC beside an Opus stream, unchecked, for a cast device that
-	// plays no WebM.
+	// The AAC beside an Opus stream, of its track, unchecked, for a cast
+	// device that plays no WebM.
 	if f.opus() {
-		if af, ok, _ := pickOf(ans.StreamingData.AdaptiveFormats, QualityBest, length, playerFormat.aacLC); ok {
+		if af, ok, _ := pickOf(formats, QualityBest, length, track, playerFormat.aacLC); ok {
 			aac := af.stream()
-			aac.Loudness, aac.Measured = ans.loudness(&af)
+			aac.Loudness, aac.Measured = ans.loudness(&af, track)
+			aac.Track, aac.Tracks = st.Track, st.Tracks
 			st.AAC = &aac
 		}
 	}
-	// The 5.1 surround beside it, unchecked: few play it, and its first
-	// request tells if YouTube refuses it. YouTube lists none to the
-	// visionOS app, of the videos seen: the TV client tells of it then.
-	if sf, ok := pickSurround(ans.StreamingData.AdaptiveFormats, length, true); ok {
+	// The 5.1 surround beside it, of its track, unchecked: few play it,
+	// and its first request tells if YouTube refuses it. YouTube lists
+	// none to the visionOS app, of the videos seen: the TV client tells of
+	// it then.
+	if sf, ok := pickSurround(formats, length, true, track); ok {
 		sur := sf.stream()
-		sur.Loudness, sur.Measured = ans.loudness(&sf)
+		sur.Loudness, sur.Measured = ans.loudness(&sf, track)
+		sur.Track, sur.Tracks = st.Track, st.Tracks
 		st.Surround = &sur
 	} else if tv != nil {
 		// The TV client's 5.1 audio, without a URL, when its answer came
@@ -249,13 +260,13 @@ func (d *Direct) stream(ctx context.Context, videoID string, q Quality) (Stream,
 	return st, nil
 }
 
-// askTV asks the TV client whether a video has 5.1 surround audio, unless
-// it rests, and returns where its answer comes, nil while it rests, with
-// what gives the request up. The request isn't ctx's: it goes on after
-// the stream was found, for surroundTimeout at most. Its answer tells the
-// 5.1 audio's stream, without a URL, or nil when the video has none, and
-// is counted as it comes.
-func (d *Direct) askTV(ctx context.Context, videoID string) (*toldLater, context.CancelFunc) {
+// askTV asks the TV client whether a video has 5.1 surround audio, in the
+// track of its audio key, unless it rests, and returns where its answer
+// comes, nil while it rests, with what gives the request up. The request
+// isn't ctx's: it goes on after the stream was found, for surroundTimeout
+// at most. Its answer tells the 5.1 audio's stream, without a URL, or nil
+// when the video has none, and is counted as it comes.
+func (d *Direct) askTV(ctx context.Context, key string) (*toldLater, context.CancelFunc) {
 	d.mu.Lock()
 	resting := d.now().Before(d.tvPausedUntil)
 	d.mu.Unlock()
@@ -266,7 +277,7 @@ func (d *Direct) askTV(ctx context.Context, videoID string) (*toldLater, context
 	told := &toldLater{done: make(chan struct{})}
 	go func() {
 		defer cancel()
-		s, err := d.tvSurround(ctx, videoID)
+		s, err := d.tvSurround(ctx, key)
 		d.countTV(err)
 		told.surround = s
 		close(told.done)
@@ -297,11 +308,13 @@ func (d *Direct) countTV(err error) {
 }
 
 // tvSurround asks YouTube's player API, as the TV client, for the 5.1
-// surround audio of a video: of the formats it lists, the one
+// surround audio of a video, in the track of its audio key the visionOS
+// client's stream is of (chosenTrack): of the formats it lists, the one
 // pickSurround picks, without its URL, which only yt-dlp makes play; nil
 // when it lists none. Without a visitor ID, which YouTube asks of the
 // client, it isn't asked.
-func (d *Direct) tvSurround(ctx context.Context, videoID string) (*Stream, error) {
+func (d *Direct) tvSurround(ctx context.Context, key string) (*Stream, error) {
+	videoID, want := SplitKey(key)
 	visitor, err := d.visitorID(ctx)
 	if err != nil {
 		return nil, nil
@@ -317,14 +330,20 @@ func (d *Direct) tvSurround(ctx context.Context, videoID string) (*Stream, error
 	if ans.VideoDetails.VideoID != videoID {
 		return nil, fmt.Errorf("%w: the streams of another video", errBadAnswer)
 	}
+	formats := ans.StreamingData.AdaptiveFormats
 	length := time.Duration(ans.VideoDetails.LengthSeconds) * time.Second
-	f, ok := pickSurround(ans.StreamingData.AdaptiveFormats, length, false)
+	track := chosenTrack(formats, length, want)
+	f, ok := pickSurround(formats, length, false, track)
 	if !ok {
 		return nil, nil
 	}
 	s := f.stream()
 	s.URL, s.Header = "", http.Header{}
-	s.Loudness, s.Measured = ans.loudness(&f)
+	s.Loudness, s.Measured = ans.loudness(&f, track)
+	s.Tracks = directTracks(formats, length)
+	if track != chosenTrack(formats, length, "") {
+		s.Track = track
+	}
 	return &s, nil
 }
 
@@ -399,11 +418,14 @@ func (d *Direct) playlist(ctx context.Context, rawURL string) (string, *url.URL,
 	return string(b), req.URL, nil
 }
 
-// Loudness asks YouTube how loud a video is: the integrated loudness of its
-// audio, in LKFS, as YouTube measured it. Streams of the direct route carry
-// it already; this is for those yt-dlp found. It returns ErrNoLoudness when
-// YouTube gave no measure, as of videos it gives the route no streams of.
-func (d *Direct) Loudness(ctx context.Context, videoID string) (float64, error) {
+// Loudness asks YouTube how loud the audio of an audio key is: the
+// integrated loudness of its audio, in LKFS, as YouTube measured it: of
+// the video, for its original audio, else of the track the key asks for,
+// as each dub has its own. Streams of the direct route carry it already;
+// this is for those yt-dlp found. It returns ErrNoLoudness when YouTube
+// gave no measure, as of videos it gives the route no streams of.
+func (d *Direct) Loudness(ctx context.Context, key string) (float64, error) {
+	videoID, want := SplitKey(key)
 	ans, err := d.answer(ctx, videoID)
 	var refused playabilityError
 	if errors.As(err, &refused) {
@@ -412,7 +434,20 @@ func (d *Direct) Loudness(ctx context.Context, videoID string) (float64, error) 
 	if err != nil {
 		return 0, err
 	}
-	if v, ok := ans.loudness(nil); ok {
+	formats := ans.StreamingData.AdaptiveFormats
+	length := time.Duration(ans.VideoDetails.LengthSeconds) * time.Second
+	track := chosenTrack(formats, length, want)
+	var f *playerFormat
+	if track != chosenTrack(formats, length, "") {
+		// Of a dub, the measure of a stream of it comes first.
+		for i, af := range formats {
+			if af.trackID() == track && strings.HasPrefix(af.MimeType, "audio/") && !af.IsDrc {
+				f = &formats[i]
+				break
+			}
+		}
+	}
+	if v, ok := ans.loudness(f, track); ok {
 		return v, nil
 	}
 	return 0, ErrNoLoudness
@@ -693,9 +728,10 @@ type playerAnswer struct {
 // loudness returns the integrated loudness of a video's audio, in LKFS, as
 // YouTube measured it: of format f, when it is not nil and YouTube measured
 // it, else of the video, else of its first audio format of the original
-// dynamics. A measure is taken only in [-70, 0]: anything else is no
+// dynamics in track, the audio track f is of, as each dub has a loudness
+// of its own. A measure is taken only in [-70, 0]: anything else is no
 // loudness a track can have.
-func (a playerAnswer) loudness(f *playerFormat) (float64, bool) {
+func (a playerAnswer) loudness(f *playerFormat, track string) (float64, bool) {
 	ac := a.PlayerConfig.AudioConfig
 	target := -14.0
 	if ac.LoudnessTargetLkfs != nil {
@@ -714,7 +750,7 @@ func (a playerAnswer) loudness(f *playerFormat) (float64, bool) {
 	}
 	measures = append(measures, ac.TrackAbsoluteLoudnessLkfs, ac.PerceptualLoudnessDb, above(ac.LoudnessDb))
 	for _, af := range a.StreamingData.AdaptiveFormats {
-		if strings.HasPrefix(af.MimeType, "audio/") && !af.IsDrc {
+		if strings.HasPrefix(af.MimeType, "audio/") && !af.IsDrc && af.trackID() == track {
 			measures = append(measures, af.TrackAbsoluteLoudnessLkfs, above(af.LoudnessDb))
 			break
 		}
@@ -754,10 +790,20 @@ type playerFormat struct {
 	// LoudnessDb how far above the video's loudness target.
 	TrackAbsoluteLoudnessLkfs *float64 `json:"trackAbsoluteLoudnessLkfs"`
 	LoudnessDb                *float64 `json:"loudnessDb"`
-	AudioTrack                *struct {
-		DisplayName    string `json:"displayName"`
-		AudioIsDefault bool   `json:"audioIsDefault"`
-	} `json:"audioTrack"`
+	// AudioTrack is the audio track of the format, of a video that has
+	// several.
+	AudioTrack *formatTrack `json:"audioTrack"`
+}
+
+// formatTrack is the audio track of a format, as YouTube's player API
+// tells it: its ID, as "es.3", the language before the dot, its name in
+// English, the language the route asks in, whether YouTube plays it by
+// default, and whether YouTube dubbed it itself.
+type formatTrack struct {
+	ID             string `json:"id"`
+	DisplayName    string `json:"displayName"`
+	AudioIsDefault bool   `json:"audioIsDefault"`
+	IsAutoDubbed   bool   `json:"isAutoDubbed"`
 }
 
 // number is a number YouTube's API sends as a JSON number, or as a string
@@ -850,6 +896,72 @@ func (f playerFormat) trackRank() int {
 	return 0
 }
 
+// trackID returns the ID of the audio track of f, as an AudioTrack's: ""
+// of a video of one track, which lists none.
+func (f playerFormat) trackID() string {
+	t := f.AudioTrack
+	if t == nil {
+		return ""
+	}
+	id, _, _ := strings.Cut(t.ID, ".")
+	if strings.Contains(strings.ToLower(t.DisplayName), "descriptive") {
+		id += descSuffix
+	}
+	if !ValidTrack(id) {
+		return ""
+	}
+	return id
+}
+
+// chosenTrack returns the ID of the audio track of a video that want, a
+// track or a language, asks for (trackMatch), of the formats of stereo
+// or 5.1 audio the engine plays: else, and for "", its original
+// (trackRank). Of two of one rank, the one of the lower ID, so that each
+// quality takes the same. length is the video's, 0 when unknown.
+func chosenTrack(formats []playerFormat, length time.Duration, want string) string {
+	best, rank, found := "", 0, false
+	for _, f := range formats {
+		if !((f.opus() || f.aacLC()) && f.plain(length) || f.surround(length)) {
+			continue
+		}
+		id := f.trackID()
+		r := trackMatch(want, id)*10 + f.trackRank()
+		if !found || r > rank || r == rank && id < best {
+			best, rank, found = id, r, true
+		}
+	}
+	return best
+}
+
+// directTracks returns the audio tracks of a video, as YouTube's player API
+// lists them in its formats, the original first: nil for a video of one.
+// The original is the track the Original choice plays (chosenTrack).
+func directTracks(formats []playerFormat, length time.Duration) []AudioTrack {
+	original := chosenTrack(formats, length, "")
+	var tracks []AudioTrack
+	for _, f := range formats {
+		id := f.trackID()
+		if id == "" || !strings.HasPrefix(f.MimeType, "audio/") ||
+			slices.ContainsFunc(tracks, func(t AudioTrack) bool { return t.ID == id }) {
+			continue
+		}
+		t := AudioTrack{ID: id, Kind: TrackDubbed, Name: f.AudioTrack.DisplayName}
+		switch {
+		case id == original:
+			t.Kind = TrackOriginal
+		case strings.HasSuffix(id, descSuffix):
+			t.Kind = TrackDescription
+		case f.AudioTrack.IsAutoDubbed:
+			t.Kind = TrackAutoDubbed
+		}
+		tracks = append(tracks, t)
+	}
+	if len(tracks) < 2 {
+		return nil
+	}
+	return sortTracks(tracks)
+}
+
 // stream is the Stream of f.
 func (f playerFormat) stream() Stream {
 	bitrate := f.AverageBitrate
@@ -870,15 +982,17 @@ func (f playerFormat) stream() Stream {
 	return s
 }
 
-// pickAudio picks the stream of a video in quality q that the engine plays:
-// the best or the smallest Opus stream of its original audio track, else,
-// for a video YouTube has only in AAC, its AAC-LC stream. A video whose
-// Opus streams need yt-dlp goes to yt-dlp, which finds them. length is the
-// video's, 0 when unknown.
-func pickAudio(formats []playerFormat, q Quality, length time.Duration) (playerFormat, error) {
-	best, found, ciphered := pickOf(formats, q, length, playerFormat.opus)
+// pickAudio picks the stream of a video in quality q that the engine plays,
+// of the audio track want, a track or a language, asks for, its original
+// for "" (chosenTrack): the best or the smallest Opus stream of the track,
+// else, for a video YouTube has only in AAC, its AAC-LC stream. A video
+// whose Opus streams need yt-dlp goes to yt-dlp, which finds them. length
+// is the video's, 0 when unknown.
+func pickAudio(formats []playerFormat, q Quality, length time.Duration, want string) (playerFormat, error) {
+	track := chosenTrack(formats, length, want)
+	best, found, ciphered := pickOf(formats, q, length, track, playerFormat.opus)
 	if !found && !ciphered {
-		best, found, ciphered = pickOf(formats, q, length, playerFormat.aacLC)
+		best, found, ciphered = pickOf(formats, q, length, track, playerFormat.aacLC)
 	}
 	switch {
 	case found:
@@ -890,49 +1004,45 @@ func pickAudio(formats []playerFormat, q Quality, length time.Duration) (playerF
 }
 
 // pickSurround picks the 5.1 surround stream of a video the engine plays,
-// of its original audio track, AC-3 first, then of the most bits: when
-// direct, of those whose URL plays as given, else of any, as the TV
-// client's, whose URLs only yt-dlp makes play. length is the video's, 0
-// when unknown.
-func pickSurround(formats []playerFormat, length time.Duration, direct bool) (best playerFormat, found bool) {
-	rank, codec := 0, 0
+// of the audio track track, as the stereo stream beside it is, AC-3
+// first, then of the most bits: when direct, of those whose URL plays as
+// given, else of any, as the TV client's, whose URLs only yt-dlp makes
+// play. length is the video's, 0 when unknown.
+func pickSurround(formats []playerFormat, length time.Duration, direct bool, track string) (best playerFormat, found bool) {
+	codec := 0
 	for _, f := range formats {
-		if !f.surround(length) || direct && !f.direct() {
+		if !f.surround(length) || direct && !f.direct() || f.trackID() != track {
 			continue
 		}
-		r, c := f.trackRank(), surroundRank(f.codec())
+		c := surroundRank(f.codec())
 		switch {
-		case !found, r > rank, r == rank && c > codec:
-		case r < rank, c < codec, f.Bitrate <= best.Bitrate:
+		case !found, c > codec:
+		case c < codec, f.Bitrate <= best.Bitrate:
 			continue
 		}
-		best, rank, codec, found = f, r, c, true
+		best, codec, found = f, c, true
 	}
 	return best, found
 }
 
-// pickOf picks, of the formats of a codec, which of tells, the best or the
-// smallest stream in quality q of the original audio track, and tells
+// pickOf picks, of the formats of the audio track track of a codec, which
+// of tells, the best or the smallest stream in quality q, and tells
 // whether it passed over one that needs yt-dlp.
-func pickOf(formats []playerFormat, q Quality, length time.Duration, of func(playerFormat) bool) (best playerFormat, found, ciphered bool) {
-	rank := 0
+func pickOf(formats []playerFormat, q Quality, length time.Duration, track string, of func(playerFormat) bool) (best playerFormat, found, ciphered bool) {
 	for _, f := range formats {
-		if !of(f) || !f.plain(length) {
+		if !of(f) || !f.plain(length) || f.trackID() != track {
 			continue
 		}
 		if !f.direct() {
 			ciphered = true
 			continue
 		}
-		r := f.trackRank()
 		switch {
-		case !found, r > rank:
-		case r < rank:
-			continue
+		case !found:
 		case q == QualitySaver && f.Bitrate >= best.Bitrate, q != QualitySaver && f.Bitrate <= best.Bitrate:
 			continue
 		}
-		best, rank, found = f, r, true
+		best, found = f, true
 	}
 	return best, found, ciphered
 }

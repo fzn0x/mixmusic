@@ -382,8 +382,8 @@ type cachedFile struct {
 }
 
 // isCacheFile reports whether name has a cached audio file name: a valid
-// video ID (optionally followed by .5.1 or .aac), or a TrackKey, and a
-// known audio extension.
+// audio key, a video's ID or that and an audio track's (optionally
+// followed by .5.1 or .aac), or a TrackKey, and a known audio extension.
 func isCacheFile(name string) bool {
 	stem := ""
 	for _, ext := range extensions {
@@ -400,7 +400,7 @@ func isCacheFile(name string) bool {
 	} else if s, ok := strings.CutSuffix(stem, ".aac"); ok {
 		stem = s
 	}
-	return ValidVideoID(stem) || trackKeyRe.MatchString(stem)
+	return ValidKey(stem) || trackKeyRe.MatchString(stem)
 }
 
 // files lists the cached tracks, the least recently played first.

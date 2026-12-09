@@ -320,16 +320,17 @@ func takenAsAccount(s Stream) error {
 	return nil
 }
 
-// ytdlpAsAccount asks yt-dlp for the stream of a video the full way, as
+// ytdlpAsAccount asks yt-dlp for the stream of an audio key the full way, as
 // ytdlp does, with the cookies of the session in a file of their own,
 // which goes once yt-dlp ran.
-func (r *Resolver) ytdlpAsAccount(ctx context.Context, videoID string, quality Quality, cookies []*http.Cookie) (Stream, error) {
+func (r *Resolver) ytdlpAsAccount(ctx context.Context, key string, quality Quality, cookies []*http.Cookie) (Stream, error) {
+	videoID, want := SplitKey(key)
 	file, err := writeSession(cookies, time.Now())
 	if err != nil {
 		return Stream{}, err
 	}
 	defer os.Remove(file)
-	args := []string{"-J", "--no-playlist", "-f", formats[quality], "--cookies", file, "--extractor-args", accountArgs}
+	args := []string{"-J", "--no-playlist", "-f", formatsFor(quality, want), "--cookies", file, "--extractor-args", accountArgs}
 	if r.Tools != nil {
 		args = append(args, r.Tools.YTDLPArgs(r.CacheDir)...)
 	}
@@ -399,9 +400,10 @@ func (r *Resolver) refused(videoID string, res *resolution) {
 	r.mark(videoID)
 }
 
-// mark remembers that YouTube refused the video as the account now. It
-// runs under the resolver's mutex.
+// mark remembers that YouTube refused the video as the account now, in
+// any of its audio tracks. It runs under the resolver's mutex.
 func (r *Resolver) mark(videoID string) {
+	videoID, _ = SplitKey(videoID)
 	if r.refusedAsAccount == nil || len(r.refusedAsAccount) >= maxRefusedAsAccount {
 		r.refusedAsAccount = map[string]time.Time{}
 	}
@@ -414,6 +416,7 @@ func (r *Resolver) mark(videoID string) {
 // gives another, as signing in or out, YouTube ending the session, or
 // another Google account of it do. It runs under the resolver's mutex.
 func (r *Resolver) marked(videoID, key string) bool {
+	videoID, _ = SplitKey(videoID)
 	if key != r.markedSession {
 		r.refusedAsAccount, r.markedSession = nil, key
 		return false

@@ -34,7 +34,7 @@ func (r *Resolver) resolveIn(ctx context.Context, videoID string) (Stream, error
 	if !ok || q == r.Quality() {
 		return r.resolveStereo(ctx, videoID)
 	}
-	if !ValidVideoID(videoID) {
+	if !ValidKey(videoID) {
 		return Stream{}, ErrBadVideoID
 	}
 	ctx, cancel := context.WithTimeout(ctx, resolveTimeout)

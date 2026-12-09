@@ -55,8 +55,9 @@ func (r *Resolver) keepTold(videoID string, res *resolution, s *Stream) {
 		res.surround = s
 	}
 	r.mu.Unlock()
+	// Told of the key of what plays, which the track's address has.
 	if held && r.Told != nil {
-		r.Told(videoID)
+		r.Told(keyOf(videoID, res.stream))
 	}
 }
 

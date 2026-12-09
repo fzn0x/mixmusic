@@ -1,7 +1,11 @@
 package app
 
 import (
+	"context"
+	"github.com/fzn0x/mixmusic/internal/audio"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/fzn0x/mixmusic/internal/discord"
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -179,6 +183,111 @@ func TestDiscordSpeedAndQuality(t *testing.T) {
 		np := NowPlaying{Track: &optionTrack, Playing: true, Speed: c.speed}
 		if a := DiscordActivityWith(d, np, statusNow, DiscordExtras{Quality: c.quality}); a.State != c.want {
 			t.Errorf("%s at speed %v, quality %q: %q, want %q", c.template, c.speed, c.quality, a.State, c.want)
+		}
+	}
+}
+
+// TestPresenceFindsTheArtistAndQuality asks the service for the artist's
+// picture only while a picture is the artist's, once for each artist, and
+// for the quality only while a text says {quality}; the status is told
+// again once either is found.
+func TestPresenceFindsTheArtistAndQuality(t *testing.T) {
+	f := &statusDiscord{shown: make(chan *discord.Activity, 8)}
+	was := newPresenceClient
+	newPresenceClient = func(string) presenceClient { return f }
+	t.Cleanup(func() { newPresenceClient = was })
+	var mu sync.Mutex
+	asked, rated := 0, 0
+	var p presence
+	p.artistOf = func(_ context.Context, tr media.Track) (string, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		asked++
+		return "https://example.com/" + tr.Artists[0].ID + ".jpg", nil
+	}
+	p.qualityOf = func(media.Track) string {
+		mu.Lock()
+		defer mu.Unlock()
+		rated++
+		return "Opus in WebM · 160 kbit/s"
+	}
+	count := func() (int, int) {
+		mu.Lock()
+		defer mu.Unlock()
+		return asked, rated
+	}
+	next := func() *discord.Activity {
+		t.Helper()
+		select {
+		case a := <-f.shown:
+			for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
+				p.mu.Lock()
+				busy := p.busy
+				p.mu.Unlock()
+				if !busy {
+					break
+				}
+			}
+			return a
+		case <-time.After(200 * time.Millisecond):
+			return nil
+		}
+	}
+	track := optionTrack
+	plays := NowPlaying{Track: &track, Playing: true}
+
+	// As a new install chooses, neither is asked.
+	p.update(desktop(nil), plays)
+	if a := next(); a == nil || a.LargeImage != "https://example.com/544.jpg" {
+		t.Fatalf("a new install shows %+v", a)
+	}
+	if asked, rated := count(); asked != 0 || rated != 0 {
+		t.Errorf("asked for %d pictures and %d qualities", asked, rated)
+	}
+
+	d := desktop(func(d *settings.Desktop) {
+		d.DiscordLargeImage, d.DiscordSecondLine = settings.DiscordImageArtist, "{quality}"
+	})
+	p.update(d, plays)
+	if a := next(); a == nil || a.State != "Opus in WebM · 160 kbit/s" {
+		t.Fatalf("the quality shows as %+v", a)
+	}
+	// The picture is told once found, by the next report.
+	deadline := time.Now().Add(5 * time.Second)
+	var a *discord.Activity
+	for a == nil && time.Now().Before(deadline) {
+		p.update(d, plays)
+		a = next()
+	}
+	if a == nil || a.LargeImage != "https://example.com/yt:UCaUNlEcDhc0jVqNdpGnIaPQ.jpg" {
+		t.Fatalf("the artist's picture shows as %+v", a)
+	}
+	p.update(d, plays)
+	if again := next(); again != nil {
+		t.Errorf("the same report shows %+v again", again)
+	}
+	if asked, rated := count(); asked != 1 || rated != 1 {
+		t.Errorf("asked for %d pictures and %d qualities, want 1 each", asked, rated)
+	}
+}
+
+// TestTrackQuality tells the format and bitrate as Track info does, and
+// nothing where it knows neither.
+func TestTrackQuality(t *testing.T) {
+	cases := []struct {
+		name string
+		info TrackInfo
+		want string
+	}{
+		{"nothing known", TrackInfo{Plays: PlaysEngine}, ""},
+		{"a stream", TrackInfo{Plays: PlaysEngine, Stream: &TrackStream{Codec: "Opus", Container: "WebM", Bitrate: 160.2}}, "Opus in WebM · 160 kbit/s"},
+		{"a file", TrackInfo{Plays: PlaysEngine, File: &TrackFile{Format: audio.Format{Codec: "FLAC", Container: "FLAC", Duration: 10 * time.Second}, Size: 1_000_000}}, "FLAC · About 800 kbit/s, on average"},
+		{"a format alone", TrackInfo{Plays: PlaysEngine, Engine: &audio.Loaded{Ready: true, Format: audio.Format{Codec: "AAC", Container: "MP4"}}}, "AAC in MP4"},
+		{"Spotify's own player", TrackInfo{Plays: PlaysSpotify, Stream: &TrackStream{Codec: "Opus", Bitrate: 160}}, ""},
+	}
+	for _, c := range cases {
+		if got := TrackQuality(c.info); got != c.want {
+			t.Errorf("%s: %q, want %q", c.name, got, c.want)
 		}
 	}
 }

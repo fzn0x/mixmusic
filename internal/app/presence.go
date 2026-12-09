@@ -29,7 +29,34 @@ type presence struct {
 	look    presenceLook
 	warned  bool
 	busy    bool
+
+	// artistOf and qualityOf find what the status shows that the player's
+	// report doesn't tell (discordextras.go): the artist's picture, which
+	// asks the service, and the format and bitrate. The App sets them;
+	// without them the status shows neither.
+	artistOf  func(ctx context.Context, t media.Track) (string, error)
+	qualityOf func(t media.Track) string
+	// artists keeps the pictures found by the artist's ID, "" for an
+	// artist without one, and fetching the IDs being asked.
+	artists  map[string]string
+	fetching map[string]bool
+	asked    map[string]time.Time
+	// quality is what qualityOf told of the track qualityFor, when it
+	// asked, which it does again, while it knows nothing, every
+	// qualityRetry.
+	quality    string
+	qualityFor string
+	qualityAt  time.Time
 }
+
+// qualityRetry is how long presence waits to ask for the quality of a
+// track again while it isn't known: Track info reads the file of the
+// track, which is not for every report.
+const qualityRetry = 5 * time.Second
+
+// artistRetry is how long presence waits to ask for an artist's picture
+// again after the service failed to tell it.
+const artistRetry = time.Minute
 
 // presenceClient is what presence tells Discord through: a
 // discord.Client.
@@ -65,7 +92,8 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 		p.client, p.appID, p.trackID, p.playing, p.warned = newPresenceClient(appID), appID, "", false, false
 	}
 	now := time.Now()
-	playing, speed, start, look := np.plays(), np.speed(), presenceStart(np, now), presenceLookOf(d)
+	x := p.extras(d, np, now)
+	playing, speed, start, look := np.plays(), np.speed(), presenceStart(np, now), presenceLookOf(d, x)
 	trackID := ""
 	if np.Track != nil {
 		trackID = np.Track.ID
@@ -80,7 +108,7 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 	}
 	p.trackID, p.playing, p.start, p.speed, p.look, p.busy = trackID, playing, start, speed, look, true
 	client := p.client
-	activity := DiscordActivity(d, np, now)
+	activity := DiscordActivityWith(d, np, now, x)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
@@ -107,16 +135,77 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 }
 
 // presenceLook is what Settings › Desktop chooses that the presence shows,
-// which, once it changes, shows what plays again.
+// and what it found of the track that the report doesn't tell, which, once
+// it changes, shows what plays again.
 type presenceLook struct {
-	name, first, second                        string
-	cover, badge, timeLeft, listen, keptPaused bool
+	activity, member, name, first, second string
+	large, small, largeURL, smallURL      string
+	largeText, smallText                  string
+	buttons                               [2]settings.DiscordButton
+	timeLeft, listen, button2, keptPaused bool
+	cover, badge                          bool
+	extras                                DiscordExtras
 }
 
-// presenceLookOf is what d chooses that the presence shows.
-func presenceLookOf(d settings.Desktop) presenceLook {
-	return presenceLook{d.DiscordName, d.DiscordFirstLine, d.DiscordSecondLine,
-		d.DiscordCover, d.DiscordServiceBadge, d.DiscordTimeLeft, d.DiscordListenButton, d.DiscordKeepWhilePaused}
+// presenceLookOf is what d chooses that the presence shows, with x.
+func presenceLookOf(d settings.Desktop, x DiscordExtras) presenceLook {
+	return presenceLook{
+		activity: d.DiscordActivity, member: d.DiscordMemberLine,
+		name: d.DiscordName, first: d.DiscordFirstLine, second: d.DiscordSecondLine,
+		large: d.DiscordLarge(), small: d.DiscordSmall(), largeURL: d.DiscordLargeURL, smallURL: d.DiscordSmallURL,
+		largeText: d.DiscordLargeText, smallText: d.DiscordSmallText, buttons: d.DiscordButtons,
+		timeLeft: d.DiscordTimeLeft, listen: d.DiscordListenButton, button2: d.DiscordButton2, keptPaused: d.DiscordKeepWhilePaused,
+		extras: x,
+	}
+}
+
+// extras finds what d's status shows of np's track that the report doesn't
+// tell, when it shows it: p.mu is held. The artist's picture comes from the
+// service, asked once for each artist beside the update, which shows what
+// plays again once it is found.
+func (p *presence) extras(d settings.Desktop, np NowPlaying, now time.Time) DiscordExtras {
+	var x DiscordExtras
+	t := np.Track
+	if t == nil {
+		return x
+	}
+	if p.qualityOf != nil && discordUses(d, "quality") {
+		if p.qualityFor != t.ID || (p.quality == "" && now.Sub(p.qualityAt) >= qualityRetry) {
+			p.qualityFor, p.quality, p.qualityAt = t.ID, p.qualityOf(*t), now
+		}
+		x.Quality = p.quality
+	}
+	if p.artistOf != nil && discordWantsArtist(d) && len(t.Artists) > 0 && t.Artists[0].ID != "" {
+		id := t.Artists[0].ID
+		if image, ok := p.artists[id]; ok {
+			x.ArtistImage = image
+		} else if !p.fetching[id] && now.Sub(p.asked[id]) >= artistRetry {
+			if p.fetching == nil {
+				p.fetching, p.asked = map[string]bool{}, map[string]time.Time{}
+			}
+			p.fetching[id], p.asked[id] = true, now
+			go p.findArtist(id, *t)
+		}
+	}
+	return x
+}
+
+// findArtist asks for the picture of the artist id of t, and keeps it, for
+// the next report to show.
+func (p *presence) findArtist(id string, t media.Track) {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	image, err := p.artistOf(ctx, t)
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	delete(p.fetching, id)
+	if err != nil {
+		return // the next report asks again
+	}
+	if p.artists == nil {
+		p.artists = map[string]string{}
+	}
+	p.artists[id] = image // the next report shows what plays again, with it
 }
 
 // largeArtwork picks the artwork Discord and the system's media controls

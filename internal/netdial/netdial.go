@@ -3,9 +3,9 @@
 // up, and so does every client that clones it. A connection keeps to the
 // version of IP the settings choose, and a dial to the SOCKS4 or SOCKS4a
 // proxy set opens its tunnel (socks4.go), which Go's transport doesn't
-// speak. The names to connect to resolve here, in lookup and in the
-// net.Dialer dial makes, so that another resolver can take the system's
-// place in this one package.
+// speak. The names to connect to resolve here, by the system's DNS or, set,
+// a DNS-over-HTTPS resolver (doh.go, #661), in DialContext and in lookupIP,
+// the names a SOCKS4 proxy takes as addresses.
 package netdial
 
 import (
@@ -75,15 +75,34 @@ type Dialer struct {
 var Default = &Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second}
 
 // DialContext connects to addr on network, keeping to the version of IP
-// set. A connection to the SOCKS4 proxy set is its tunnel's, which the
-// transport takes for a SOCKS5 proxy's.
+// set. With a DNS-over-HTTPS resolver set (#661), the name in addr
+// resolves there, and the addresses are tried in turn; a resolver that
+// fails fails the dial, a *ResolverError, with no fallback to the
+// system's DNS. A connection to the SOCKS4 proxy set is its tunnel's,
+// which the transport takes for a SOCKS5 proxy's.
 func (d *Dialer) DialContext(ctx context.Context, network, addr string) (net.Conn, error) {
-	host, _, err := net.SplitHostPort(addr)
+	host, port, err := net.SplitHostPort(addr)
 	if err != nil {
 		host = addr
 	}
 	nd := &net.Dialer{Timeout: d.Timeout, KeepAlive: d.KeepAlive}
-	conn, err := nd.DialContext(ctx, CurrentFamily().network(network, host), addr)
+	var conn net.Conn
+	if r := doh.Load(); r != nil && err == nil && resolvesByDoH(network, host) {
+		fam := CurrentFamily()
+		switch network {
+		case "tcp4":
+			fam = V4
+		case "tcp6":
+			fam = V6
+		}
+		addrs, lerr := r.lookup(ctx, host, fam)
+		if lerr != nil {
+			return nil, lerr
+		}
+		conn, err = dialAddrs(ctx, nd, port, addrs)
+	} else {
+		conn, err = nd.DialContext(ctx, CurrentFamily().network(network, host), addr)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -93,6 +112,31 @@ func (d *Dialer) DialContext(ctx context.Context, network, addr string) (net.Con
 	return conn, nil
 }
 
+// resolvesByDoH reports whether the dial of host on network takes the
+// DNS-over-HTTPS resolver's answer: a TCP connection to a name that isn't
+// the system's own to look up (system).
+func resolvesByDoH(network, host string) bool {
+	switch network {
+	case "tcp", "tcp4", "tcp6":
+		return !system(host)
+	}
+	return false
+}
+
 // lookupIP resolves the names a SOCKS4 proxy, which takes IPv4 addresses
-// only, connects to: the system's resolver.
-var lookupIP = net.DefaultResolver.LookupIP
+// only, connects to: the DNS-over-HTTPS resolver's answer when one is set
+// (#661), else the system's.
+var lookupIP = func(ctx context.Context, network, host string) ([]net.IP, error) {
+	if r := doh.Load(); r != nil && resolvesByDoH("tcp", host) {
+		addrs, err := r.lookup(ctx, host, V4)
+		if err != nil {
+			return nil, err
+		}
+		ips := make([]net.IP, len(addrs))
+		for i, a := range addrs {
+			ips[i] = net.IP(a.AsSlice())
+		}
+		return ips, nil
+	}
+	return net.DefaultResolver.LookupIP(ctx, network, host)
+}

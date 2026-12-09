@@ -107,6 +107,8 @@ func TestSOCKS4Tunnels(t *testing.T) {
 	defer site.Close()
 	_, port, _ := net.SplitHostPort(site.Listener.Addr().String())
 	lookups := 0
+	old := lookupIP
+	defer func() { lookupIP = old }()
 	lookupIP = func(_ context.Context, network, host string) ([]net.IP, error) {
 		lookups++
 		if network != "ip4" || host != "music.test" {
@@ -114,7 +116,6 @@ func TestSOCKS4Tunnels(t *testing.T) {
 		}
 		return []net.IP{net.IPv4(127, 0, 0, 1)}, nil
 	}
-	defer func() { lookupIP = net.DefaultResolver.LookupIP }()
 
 	for _, tc := range []struct {
 		name string

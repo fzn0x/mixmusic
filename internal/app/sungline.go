@@ -212,6 +212,10 @@ func (t *sungTracker) load(ctx context.Context, tr media.Track, set settings.Lyr
 	ly, err := t.d.lyrics(ctx, tr)
 	p := &sungPlan{}
 	if err == nil {
+		if set.LyricsPlain {
+			// Synced lyrics shown as plain text have no line lit.
+			ly = ly.Untimed()
+		}
 		p = newSungPlan(ly, t.d.latin(ctx, ly, set))
 	}
 	t.mu.Lock()
@@ -358,7 +362,7 @@ func newSungTracker(a *App) *sungTracker {
 			offset: cat.LyricsOffset,
 			latin:  cat.latinOnly,
 			setup: func(set settings.Settings) string {
-				return a.lyricsSetup(set.Lyrics) + fmt.Sprint(set.Lyrics.LyricsRomanize)
+				return a.lyricsSetup(set.Lyrics) + fmt.Sprint(set.Lyrics.LyricsRomanize, set.Lyrics.LyricsPlain)
 			},
 			tell: a.setSung,
 			now:  time.Now,

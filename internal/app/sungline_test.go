@@ -287,3 +287,18 @@ func TestMediaLineSettings(t *testing.T) {
 		t.Error("a line of another track")
 	}
 }
+
+// TestSungLinePlainSetting leaves no line lit for synced lyrics shown as
+// plain text.
+func TestSungLinePlainSetting(t *testing.T) {
+	r := newSungRig(syncedLyrics("LRCLIB", ""))
+	defer r.t.close()
+	r.set.LyricsPlain = true
+	r.play(1200, false)
+	for deadline := time.Now().Add(time.Second); r.last().Lyrics == "" && time.Now().Before(deadline); {
+		time.Sleep(2 * time.Millisecond)
+	}
+	if got := r.last(); got.Line != "" || got.Lyrics == "" {
+		t.Errorf("plain: %+v", got)
+	}
+}

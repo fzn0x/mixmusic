@@ -99,6 +99,14 @@ of its own.
   [Show dislike estimates](playing-music.md#track-info) is on. MixMusic
   sends it only the video's ID, within the limits of its
   [usage rights](https://returnyoutubedislike.com/docs/usage-rights).
+- **[MusicBrainz](https://musicbrainz.org)** and
+  **[ListenBrainz](https://listenbrainz.org)**, the open music databases
+  of the MetaBrainz Foundation, which find artists and recordings like the
+  ones you play while
+  [Find new music through ListenBrainz](playing-music.md#autoplay-and-radios)
+  is on. MixMusic sends them only the names and genres of the 2 artists you
+  play most, within MusicBrainz's
+  [rate limiting](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting).
 - **[Deno](https://deno.com)**, **[Node.js](https://nodejs.org)**,
   **[Bun](https://bun.sh)** and **[QuickJS](https://bellard.org/quickjs/)**,
   the JavaScript runtimes yt-dlp solves YouTube's challenges with.

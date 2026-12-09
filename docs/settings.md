@@ -113,6 +113,7 @@ Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), whi
 - **[Autoplay](playing-music.md#autoplay-and-radios)**.
   - Under it, **[Autoplay plays](playing-music.md#what-autoplay-learns)**: Familiar, Balanced (the default) or Discover, kept as `autoplayPlays`.
   - Under it, **Bring back hidden songs**.
+  - Under it, **[Find new music through ListenBrainz](playing-music.md#autoplay-and-radios)** (off at first).
 - **[Skip songs made with AI](playing-music.md#skipping-songs-made-with-ai)**.
 - **[Skip songs you dislike](playing-music.md#dislikes-and-skipping)**.
   - Under it, the list of **[Blocked artists](playing-music.md#blocking-an-artist)**.

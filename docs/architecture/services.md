@@ -265,6 +265,31 @@
   a day (a video with no count 6 hours) in memory, and after an HTTP 429
   asks nothing for its Retry-After, else for a minute, doubling to an
   hour. A lookup reads 64 kB at most and gives up after 8 seconds.
+- **`internal/discover`** finds songs beyond YouTube Music's radios through
+  MusicBrainz and ListenBrainz (#669), while Find new music through
+  ListenBrainz is on. A pass takes the names of the 2 artists played most:
+  MusicBrainz's artist search finds each (only a name that is the same,
+  scoring 95 or more, and unique at that score), LB Radio's
+  `/1/lb-radio/artist/{mbid}` in easy mode gives recordings of 2 similar
+  artists, 2 each, and when no artist gives any, `/1/lb-radio/tags` gives 4
+  of up to 2 of the artists' genres (`inc=genres`); a lookup of each
+  recording (`inc=artists`, at most 6) tells its title, artists and
+  length. Each service has a gate of its own: one request a second, and
+  after an HTTP 429 or 503 nothing for its Retry-After (or
+  `X-RateLimit-Reset-In`), else a minute, doubling to an hour. Every
+  request carries `MixMusic/<version> (https://github.com/fzn0x/mixmusic)`
+  and nothing else: no cookie, token or referer. A request takes 8 seconds
+  at most, a pass 18, an answer 1 MiB; answers are kept in memory for a
+  day, empty ones 10 minutes and failures a minute, and an answer that
+  isn't JSON, as a web page of a service's bot check, is a failure. The
+  app (`internal/app/discover.go`) runs a pass in the background, never
+  while the setting is off or a private session is on, and has
+  `match.Matcher.Find` match up to 3 recordings on YouTube Music, keeping
+  only a `Sure` verdict: the same title, artists and version, and a length
+  within 3 seconds or 2%. `Catalog.Radio` has the songs found join each
+  radio from its third place, once each, after the filters of radios
+  (dislikes, Hide explicit content). The tokens of an account (#568) are
+  not used yet.
 - **`internal/sponsorblock`** asks SponsorBlock which parts of a video it
   marks, as sponsor reads, intros and the parts of music videos without
   music, and its highlight (#548): by the first 4 hex characters of the

@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"runtime"
 	"slices"
+	"time"
 
 	"github.com/fzn0x/mixmusic/internal/volume"
 )
@@ -65,8 +66,16 @@ type Playback struct {
 	// it saw the account has Premium, and the user answered: it offers it
 	// once.
 	AudioAsAccountOffered bool `json:"audioAsAccountOffered"`
-	// Crossfade overlaps tracks by this many seconds, from 0 to 12.
+	// Crossfade overlaps tracks by this many whole seconds, from 0 to 30:
+	// the whole seconds of CrossfadeExact, which holds the half second
+	// beside it, so that an older MixMusic that reads only whole numbers
+	// here still reads the file (#655).
 	Crossfade int `json:"crossfade"`
+	// CrossfadeExact is how many seconds tracks overlap by, in steps of
+	// half a second, from 0 to 30. Crossfade is its whole seconds: when
+	// they differ, as after an older MixMusic changed Crossfade, Crossfade
+	// is the one that was set last, and CrossfadeSecs says so.
+	CrossfadeExact float64 `json:"crossfadeExact"`
 	// GaplessAlbums plays the songs of one album straight on, without a
 	// crossfade, while Crossfade is on: Keep albums gapless (#601). It is
 	// on at first, as in the settings of earlier versions.
@@ -87,9 +96,13 @@ type Playback struct {
 	// Normalize runs Volume levelling, a compressor that squeezes loud and
 	// quiet moments closer together as they play.
 	Normalize bool `json:"normalize"`
-	// Loudness turns tracks louder than -14 LKFS down to it, from YouTube's
-	// measure of each: Even loudness.
+	// Loudness turns tracks louder than LoudnessLevel down to it, from
+	// YouTube's measure of each: Even loudness.
 	Loudness bool `json:"loudness"`
+	// LoudnessLevel is the level, in LKFS, that Even loudness turns loud
+	// tracks down to: one of LoudnessLevels, -14 at first (#655). It never
+	// turns a quiet track up.
+	LoudnessLevel int `json:"loudnessLevel"`
 	// Surround plays a track's 5.1 surround audio, when YouTube has one,
 	// in place of its stereo audio: on six speakers where the output device
 	// has them, else mixed down to stereo as the track's stream asks.
@@ -227,6 +240,7 @@ func defaultPlayback() Playback {
 	p.GaplessAlbums = true
 	p.AutomixBars = 8
 	p.Loudness = true
+	p.LoudnessLevel = DefaultLoudnessLevel
 	p.Autoplay = true
 	p.SongSpeed = 1
 	p.PodcastSpeed = 1
@@ -273,7 +287,12 @@ func (p Playback) clean(d Playback) Playback {
 	if !slices.Contains(VideoQualities, p.MusicVideoQuality) {
 		p.MusicVideoQuality = 0
 	}
-	p.Crossfade = min(max(p.Crossfade, 0), 12)
+	p.Crossfade = min(max(p.Crossfade, 0), MaxCrossfade)
+	p.CrossfadeExact = p.CrossfadeSecs()
+	p.Crossfade = int(p.CrossfadeExact)
+	if !slices.Contains(LoudnessLevels, p.LoudnessLevel) {
+		p.LoudnessLevel = d.LoudnessLevel
+	}
 	if !slices.Contains(AutomixBarChoices, p.AutomixBars) {
 		p.AutomixBars = d.AutomixBars
 	}
@@ -307,14 +326,55 @@ var AutomixBarChoices = []int{4, 8, 16, 32}
 // while Crossfade is at 0.
 const AutomixFade = 6
 
-// FadeSeconds returns how long a crossfade lasts, in seconds, as heard:
-// Crossfade's, or AutomixFade while Automix is on and Crossfade at 0. At
-// 0, tracks don't crossfade.
-func (p Playback) FadeSeconds() int {
-	if p.Crossfade == 0 && p.Automix {
-		return AutomixFade
+// The longest Crossfade, in seconds, and the step of its slider, in
+// seconds (#655).
+const (
+	MaxCrossfade  = 30
+	CrossfadeStep = 0.5
+)
+
+// LoudnessLevels are the levels, in LKFS, that Even loudness offers, and
+// DefaultLoudnessLevel the one it has at first, YouTube's own target
+// (#655).
+var LoudnessLevels = []int{-20, -14, -11, -7}
+
+// DefaultLoudnessLevel is the level Even loudness turns tracks down to at
+// first.
+const DefaultLoudnessLevel = -14
+
+// CrossfadeSecs returns how many seconds tracks overlap by, in steps of
+// half a second, from 0 to MaxCrossfade: CrossfadeExact, unless it is
+// out of range or its whole seconds aren't Crossfade, as in a file from
+// before it, or one that an older MixMusic changed, which Crossfade then
+// has right.
+func (p Playback) CrossfadeSecs() float64 {
+	whole := float64(min(max(p.Crossfade, 0), MaxCrossfade))
+	x := math.Round(p.CrossfadeExact/CrossfadeStep) * CrossfadeStep
+	if !(x >= 0 && x <= MaxCrossfade) || math.Floor(x) != whole {
+		return whole
 	}
-	return p.Crossfade
+	return x
+}
+
+// SetCrossfade sets how many seconds tracks overlap by, to the half
+// second nearest secs, from 0 to MaxCrossfade, in both keys.
+func (p *Playback) SetCrossfade(secs float64) {
+	p.Crossfade, p.CrossfadeExact = 0, 0
+	if secs > 0 {
+		p.CrossfadeExact = min(math.Round(secs/CrossfadeStep)*CrossfadeStep, MaxCrossfade)
+		p.Crossfade = int(p.CrossfadeExact)
+	}
+}
+
+// Fade returns how long a crossfade lasts, as heard: Crossfade's, or
+// AutomixFade while Automix is on and Crossfade at 0. At 0, tracks don't
+// crossfade.
+func (p Playback) Fade() time.Duration {
+	secs := p.CrossfadeSecs()
+	if secs == 0 && p.Automix {
+		secs = AutomixFade
+	}
+	return time.Duration(secs * float64(time.Second))
 }
 
 // The speeds MixMusic's own player plays at: from a fifth of a track's own

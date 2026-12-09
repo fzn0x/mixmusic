@@ -26,7 +26,8 @@ func TestPlaysExclusive(t *testing.T) {
 func TestSetAside(t *testing.T) {
 	s := Default()
 	p := &s.Playback
-	p.Crossfade, p.Automix, p.Normalize, p.Loudness = 6, true, true, true
+	p.SetCrossfade(6.5)
+	p.Automix, p.Normalize, p.Loudness = true, true, true
 	p.SongSpeed, p.PodcastSpeed = 1.25, 1.5
 	p.Pitch, p.KeepPitch = 3, false
 	p.SkipSilence = true
@@ -49,7 +50,7 @@ func TestSetAside(t *testing.T) {
 		return
 	}
 	g, e := got.Playback, got.Equalizer
-	if g.Crossfade != 0 || g.Automix || g.SkipSilence || g.Normalize || g.Loudness || g.SongSpeed != 1 || g.PodcastSpeed != 1 || g.Pitch != 0 || !g.KeepPitch ||
+	if g.Crossfade != 0 || g.Fade() != 0 || g.Automix || g.SkipSilence || g.Normalize || g.Loudness || g.SongSpeed != 1 || g.PodcastSpeed != 1 || g.Pitch != 0 || !g.KeepPitch ||
 		g.SoundMood.Mood != MoodOff || e.Enabled || e.Effects || e.Balance != 0 || e.Mono || e.Crossfeed != 0 ||
 		e.Width != 100 || e.Headphones.ID != "" || e.Reverb.On || e.Echo.On {
 		t.Errorf("set aside: %+v", g)

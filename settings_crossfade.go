@@ -19,7 +19,7 @@ func (s *shell) crossfadeRow(c *ui.Context) {
 	desc := locales.CrossfadeOff()
 	switch {
 	case s.set.Automix:
-		desc = locales.CrossfadeAutomixOn(s.set.FadeSeconds())
+		desc = locales.CrossfadeAutomixOn(int(s.set.Fade().Seconds()))
 	case s.set.Crossfade > 0:
 		desc = locales.CrossfadeOverlap(s.set.Crossfade)
 	}

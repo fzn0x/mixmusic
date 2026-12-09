@@ -3,8 +3,35 @@ package output
 import (
 	"encoding/binary"
 	"math"
+	"slices"
 	"testing"
 )
+
+// TestExclusiveRates checks the rates an exclusive stream asks a device
+// for, in turn (#657): the one asked first, then the higher ones of its
+// family, then the other standard rates, the nearest first, each once.
+func TestExclusiveRates(t *testing.T) {
+	for _, c := range []struct {
+		rate int
+		want []int
+	}{
+		{44100, []int{44100, 88200, 176400, 352800, 705600, 48000, 96000, 192000, 384000, 768000}},
+		{48000, []int{48000, 96000, 192000, 384000, 768000, 44100, 88200, 176400, 352800, 705600}},
+		{96000, []int{96000, 192000, 384000, 768000, 88200, 48000, 44100, 176400, 352800, 705600}},
+		{768000, []int{768000, 705600, 384000, 352800, 192000, 176400, 96000, 88200, 48000, 44100}},
+		// A rate of no family: the nearest, the higher of two as near.
+		{22050, []int{22050, 44100, 88200, 176400, 352800, 705600, 48000, 96000, 192000, 384000, 768000}},
+		{32000, []int{32000, 44100, 48000, 88200, 96000, 176400, 192000, 352800, 384000, 705600, 768000}},
+		{46050, []int{46050, 48000, 44100, 88200, 96000, 176400, 192000, 352800, 384000, 705600, 768000}},
+	} {
+		if got := exclusiveRates(c.rate); !slices.Equal(got, c.want) {
+			t.Errorf("%d Hz: %v, want %v", c.rate, got, c.want)
+		}
+	}
+	if got := rateOf(0); got != Rate {
+		t.Errorf("rateOf(0) = %d, want Rate", got)
+	}
+}
 
 // TestFormatsFor checks the formats an exclusive stream asks a device for,
 // in turn: the narrowest integers that hold a track's samples first, then

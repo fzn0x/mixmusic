@@ -11,6 +11,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"math"
+	"slices"
 )
 
 var (
@@ -23,7 +24,8 @@ var (
 	// is cleared.
 	ErrExclusiveRefused = errors.New("output: the device lets no app have it to itself")
 	// ErrExclusiveFormat is why an Exclusive stream plays shared on a
-	// device that takes none of the formats the stream asks for, at Rate.
+	// device that takes none of the formats the stream asks for, at any
+	// of the rates it asks for.
 	ErrExclusiveFormat = errors.New("output: the device takes no format the stream can play")
 )
 
@@ -40,7 +42,9 @@ type Mode struct {
 	// Float is set while the device takes floating-point samples, of 32
 	// bits.
 	Float bool
-	// Rate is the stream's sample rate, in Hz.
+	// Rate is the stream's sample rate, in Hz, which render makes: the
+	// one Options ask for, or, on a device to itself that doesn't take
+	// it, the one of exclusiveRates it takes.
 	Rate int
 	// Channels is the channels the device plays: 2, or Surround.
 	Channels int
@@ -101,6 +105,41 @@ func formatsFor(bits int) []sampleFormat {
 		return []sampleFormat{int24Samples, packed24Samples, int32Samples, float32Samples, int16Samples}
 	}
 	return []sampleFormat{int32Samples, float32Samples, int24Samples, packed24Samples, int16Samples}
+}
+
+// exclusiveRates returns the rates an Exclusive stream asks a device for,
+// in turn, for rate, the one its Options ask (#657): rate itself, then the
+// higher rates of its family among Rates, its doubles, as 88.2 and 176.4
+// kHz for 44.1 kHz, then the others of Rates, the nearest first, and the
+// higher of two as near. Its first other than rate is the rate a track of
+// rate plays at where the device takes none of its family.
+func exclusiveRates(rate int) []int {
+	out := []int{rate}
+	for r := 2 * rate; r <= Rates[len(Rates)-1]; r *= 2 {
+		if slices.Contains(Rates[:], r) {
+			out = append(out, r)
+		}
+	}
+	var rest []int
+	for _, r := range Rates {
+		if !slices.Contains(out, r) {
+			rest = append(rest, r)
+		}
+	}
+	slices.SortStableFunc(rest, func(a, b int) int {
+		if da, db := abs(a-rate), abs(b-rate); da != db {
+			return da - db
+		}
+		return b - a
+	})
+	return append(out, rest...)
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
 }
 
 // dither is the noise of triangular distribution, of one step of 16 bits

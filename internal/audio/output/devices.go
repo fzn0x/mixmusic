@@ -59,6 +59,11 @@ type Options struct {
 	// for floating-point samples or none known: the device takes the
 	// narrowest depth that holds them.
 	Bits int
+	// Rate is the sample rate of what render makes, in Hz: Rate for 0. A
+	// shared stream plays it as the system converts it to the device's
+	// own; an Exclusive stream asks its device for it, else for another of
+	// Rates (exclusiveRates), which render then makes, as Mode tells.
+	Rate int
 	// Volume is the gain of the volume at first, from 0 to 1, for a
 	// device that plays it itself (Stream.SetDeviceVolume).
 	Volume float64

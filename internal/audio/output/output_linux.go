@@ -357,12 +357,12 @@ type device interface {
 // device, and reports whether that is in want's place. When want is there
 // but fails to open, the default device plays, and a keeps the stream from
 // trying want for a while.
-func openDevice(want string, a *avoid, channels int) (device, bool, error) {
+func openDevice(want string, a *avoid, channels, rate int) (device, bool, error) {
 	if err := Available(); err != nil {
 		return nil, false, err
 	}
 	if want != "" && a.may(time.Now()) {
-		if d, ok := openWanted(want, channels); ok {
+		if d, ok := openWanted(want, channels, rate); ok {
 			return d, false, nil
 		}
 		if here, _ := present(want); here {
@@ -371,14 +371,14 @@ func openDevice(want string, a *avoid, channels int) (device, bool, error) {
 	}
 	var perr, aerr error
 	if loadPulse() == nil {
-		d, err := openPulse("", channels)
+		d, err := openPulse("", channels, rate)
 		if err == nil {
 			return d, want != "", nil
 		}
 		perr = err
 	}
 	if loadALSA() == nil {
-		d, err := openALSA("default")
+		d, err := openALSA("default", rate)
 		if err == nil {
 			return d, want != "", nil
 		}
@@ -389,12 +389,12 @@ func openDevice(want string, a *avoid, channels int) (device, bool, error) {
 
 // openWanted opens the device of the ID want, false when it isn't there or
 // can't open.
-func openWanted(want string, channels int) (device, bool) {
+func openWanted(want string, channels, rate int) (device, bool) {
 	if name, isALSA := strings.CutPrefix(want, alsaPrefix); isALSA {
 		if loadALSA() != nil {
 			return nil, false
 		}
-		d, err := openALSA(name)
+		d, err := openALSA(name, rate)
 		return d, err == nil
 	}
 	if loadPulse() != nil {
@@ -405,19 +405,20 @@ func openWanted(want string, channels int) (device, bool) {
 	if here, _ := present(want); !here {
 		return nil, false
 	}
-	d, err := openPulse(want, channels)
+	d, err := openPulse(want, channels, rate)
 	return d, err == nil
 }
 
 type pulseDevice struct {
-	s  uintptr
-	ch int
+	s    uintptr
+	ch   int
+	rate int
 }
 
-// openPulse opens a stream of channels on the sink of the name, the
-// default sink for "": of Surround where the sink has 5.1 or more, else
-// stereo.
-func openPulse(sink string, channels int) (*pulseDevice, error) {
+// openPulse opens a stream of channels at rate on the sink of the name,
+// the default sink for "": of Surround where the sink has 5.1 or more,
+// else stereo. The sound server converts the rate to the sink's.
+func openPulse(sink string, channels, rate int) (*pulseDevice, error) {
 	ch := 2
 	var chmap unsafe.Pointer
 	if channels == Surround {
@@ -433,14 +434,14 @@ func openPulse(sink string, channels int) (*pulseDevice, error) {
 			}
 		}
 	}
-	spec := paSampleSpec{format: paSampleFloat32LE, rate: Rate, channels: uint8(ch)}
+	spec := paSampleSpec{format: paSampleFloat32LE, rate: uint32(rate), channels: uint8(ch)}
 	frameBytes := uint32(4 * ch)
 	// bufferDuration ahead, asked for more every period.
 	attr := paBufferAttr{
 		maxLength: ^uint32(0),
-		tLength:   uint32(int64(Rate)*int64(bufferDuration)/int64(time.Second)) * frameBytes,
+		tLength:   uint32(int64(rate)*int64(bufferDuration)/int64(time.Second)) * frameBytes,
 		preBuf:    ^uint32(0),
-		minReq:    periodFrames * frameBytes,
+		minReq:    uint32(periodOf(rate)) * frameBytes,
 		fragSize:  ^uint32(0),
 	}
 	var dev *byte
@@ -451,11 +452,11 @@ func openPulse(sink string, channels int) (*pulseDevice, error) {
 	s := paSimpleNew(nil, cstr("MixMusic"), paStreamPlayback, dev, cstr("Music"), &spec, chmap, unsafe.Pointer(&attr), &code)
 	if s == 0 {
 		if ch == Surround {
-			return openPulse(sink, 2)
+			return openPulse(sink, 2, rate)
 		}
 		return nil, fmt.Errorf("output: PulseAudio: %s", paStrerror(code))
 	}
-	return &pulseDevice{s, ch}, nil
+	return &pulseDevice{s, ch, rate}, nil
 }
 
 func (d *pulseDevice) channels() int { return d.ch }
@@ -474,7 +475,7 @@ func (d *pulseDevice) delay() int64 {
 	if us == ^uint64(0) {
 		return 0
 	}
-	return int64(us) * Rate / 1_000_000
+	return int64(us) * int64(d.rate) / 1_000_000
 }
 
 func (d *pulseDevice) close() {
@@ -485,14 +486,15 @@ func (d *pulseDevice) close() {
 
 type alsaDevice struct{ pcm uintptr }
 
-// openALSA opens ALSA's device of the name, in stereo.
-func openALSA(name string) (*alsaDevice, error) {
+// openALSA opens ALSA's device of the name, in stereo at rate, which ALSA
+// converts to the device's where it must.
+func openALSA(name string, rate int) (*alsaDevice, error) {
 	var pcm uintptr
 	if e := sndPcmOpen(&pcm, cstr(name), sndPcmStreamPlayback, 0); e < 0 {
 		return nil, fmt.Errorf("output: ALSA: %s", sndStrerror(e))
 	}
 	latency := uint32(bufferDuration / time.Microsecond)
-	if e := sndPcmSetParams(pcm, sndPcmFormatFloatLE, sndPcmAccessRWInterleaved, 2, Rate, 1, latency); e < 0 {
+	if e := sndPcmSetParams(pcm, sndPcmFormatFloatLE, sndPcmAccessRWInterleaved, 2, uint32(rate), 1, latency); e < 0 {
 		sndPcmClose(pcm)
 		return nil, fmt.Errorf("output: ALSA: %s", sndStrerror(e))
 	}
@@ -534,9 +536,10 @@ func (d *alsaDevice) close() {
 // on the device its Options name, while that one is there.
 type Stream struct {
 	render func([]float32, int)
-	// asked is the channels the stream asks for, and want the device it
-	// asks for, "" for the default.
+	// asked is the channels the stream asks for, rate the rate it plays
+	// at, and want the device it asks for, "" for the default.
 	asked int
+	rate  int
 	want  string
 	avoid avoid
 	mover *mover
@@ -558,8 +561,8 @@ type Stream struct {
 // stays one when the default sink changes, which the sound server then
 // mixes down. Open returns once the device is open.
 func Open(o Options) (*Stream, error) {
-	s := &Stream{render: o.Render, asked: o.Channels, want: o.Device, mover: newMover(o), done: make(chan struct{})}
-	dev, fallback, err := openDevice(s.want, &s.avoid, s.asked)
+	s := &Stream{render: o.Render, asked: o.Channels, rate: rateOf(o.Rate), want: o.Device, mover: newMover(o), done: make(chan struct{})}
+	dev, fallback, err := openDevice(s.want, &s.avoid, s.asked, s.rate)
 	if err != nil {
 		return nil, err
 	}
@@ -589,7 +592,7 @@ func (s *Stream) Stop() {
 
 // Delay returns how long what render makes now waits before it plays.
 func (s *Stream) Delay() time.Duration {
-	return time.Duration(s.delay.Load()) * time.Second / Rate
+	return time.Duration(s.delay.Load()) * time.Second / time.Duration(s.rate)
 }
 
 // watch checks, every checkInterval until the stream ends, whether the
@@ -621,8 +624,8 @@ func (s *Stream) run() error {
 			}
 		}
 		ch := s.dev.channels()
-		if len(buf) != ch*periodFrames {
-			buf = make([]float32, ch*periodFrames)
+		if period := periodOf(s.rate); len(buf) != ch*period {
+			buf = make([]float32, ch*period)
 		}
 		if err := s.fill(buf, ch); err != nil {
 			return err
@@ -654,7 +657,7 @@ func (s *Stream) moves() bool {
 func (s *Stream) reopen() error {
 	s.dev.close()
 	s.delay.Store(0)
-	dev, fallback, err := openDevice(s.want, &s.avoid, s.asked)
+	dev, fallback, err := openDevice(s.want, &s.avoid, s.asked, s.rate)
 	if err != nil {
 		// The stream's end closes a device: this one is closed already.
 		s.dev = closed{}

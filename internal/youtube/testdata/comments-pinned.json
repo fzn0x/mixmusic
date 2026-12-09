@@ -1,0 +1,166 @@
+{
+ "frameworkUpdates": {
+  "entityBatchUpdate": {
+   "mutations": [
+    {
+     "entityKey": "EhpVZ3dNejZ3N2M1b0NfWnZZbXpCNEFhQUJBZyAoKAE%3D",
+     "payload": {
+      "commentEntityPayload": {
+       "author": {
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/REcZL_LGu0DaDaC-G7VIbN0uE_5l-i_dw6ZvOETRnY3pRhUmfkOq6C1MLephPZkV4VSzQAhEi_4=s88-c-k-c0x00ffffff-no-rj",
+        "channelId": "UCSJ4gkVC6NrvII8umztf0Ow",
+        "displayName": "@LofiGirl",
+        "innerBadgeA11y": "@LofiGirl, Official Artist Channel",
+        "isArtist": true,
+        "isCreator": true,
+        "isVerified": true
+       },
+       "key": "EhpVZ3dNejZ3N2M1b0NfWnZZbXpCNEFhQUJBZyAoKAE%3D",
+       "properties": {
+        "commentId": "UgwMz6w7c5oC_ZvYmzB4AaABAg",
+        "content": {
+         "attachmentRuns": [
+          {
+           "alignment": "ALIGNMENT_VERTICAL_CENTER",
+           "element": {
+            "properties": {
+             "accessibilityProperties": {
+              "label": "🧡"
+             },
+             "layoutProperties": {
+              "height": {
+               "unit": "DIMENSION_UNIT_POINT",
+               "value": 16
+              },
+              "margin": {
+               "left": {
+                "unit": "DIMENSION_UNIT_POINT",
+                "value": 2
+               },
+               "right": {
+                "unit": "DIMENSION_UNIT_POINT",
+                "value": 2
+               }
+              },
+              "width": {
+               "unit": "DIMENSION_UNIT_POINT",
+               "value": 16
+              }
+             }
+            },
+            "type": {
+             "imageType": {
+              "image": {
+               "sources": [
+                {
+                 "height": 16,
+                 "url": "https://www.youtube.com/s/gaming/emoji/7ff574f2/emoji_u1f9e1.png",
+                 "width": 16
+                }
+               ]
+              },
+              "playbackState": "IMAGE_PLAYBACK_STATE_STOPPED"
+             }
+            }
+           },
+           "length": 2,
+           "startIndex": 96
+          }
+         ],
+         "commandRuns": [
+          {
+           "length": 28,
+           "onTap": {
+            "innertubeCommand": {
+             "commandMetadata": {
+              "webCommandMetadata": {
+               "url": "/watch?v=EWrX250Zhko"
+              }
+             },
+             "watchEndpoint": {
+              "videoId": "EWrX250Zhko"
+             }
+            }
+           },
+           "startIndex": 39
+          }
+         ],
+         "content": "The radio is back online, join us now: https://youtu.be/EWrX250Zhko \nThank you for your patience🧡"
+        },
+        "publishedTime": "6 months ago",
+        "toolbarStateKey": "EhpVZ3dNejZ3N2M1b0NfWnZZbXpCNEFhQUJBZyAsKAE%3D"
+       },
+       "toolbar": {
+        "likeCountNotliked": "44",
+        "replyCount": "2"
+       }
+      }
+     }
+    },
+    {
+     "entityKey": "EhpVZ3dNejZ3N2M1b0NfWnZZbXpCNEFhQUJBZyAsKAE%3D",
+     "payload": {
+      "engagementToolbarStateEntityPayload": {
+       "heartState": "TOOLBAR_HEART_STATE_UNHEARTED",
+       "key": "EhpVZ3dNejZ3N2M1b0NfWnZZbXpCNEFhQUJBZyAsKAE%3D"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "onResponseReceivedEndpoints": [
+  {
+   "reloadContinuationItemsCommand": {
+    "targetId": "comments-section",
+    "slot": "RELOAD_CONTINUATION_SLOT_BODY",
+    "continuationItems": [
+     {
+      "commentThreadRenderer": {
+       "commentViewModel": {
+        "commentViewModel": {
+         "commentId": "UgwMz6w7c5oC_ZvYmzB4AaABAg",
+         "commentKey": "EhpVZ3dNejZ3N2M1b0NfWnZZbXpCNEFhQUJBZyAoKAE%3D",
+         "pinnedText": "Pinned by @LofiGirl",
+         "toolbarStateKey": "EhpVZ3dNejZ3N2M1b0NfWnZZbXpCNEFhQUJBZyAsKAE%3D"
+        }
+       },
+       "isModeratedElqComment": false,
+       "renderingPriority": "RENDERING_PRIORITY_PINNED_COMMENT",
+       "replies": {
+        "commentRepliesRenderer": {
+         "contents": [
+          {
+           "continuationItemRenderer": {
+            "continuationEndpoint": {
+             "commandMetadata": {
+              "webCommandMetadata": {}
+             },
+             "continuationCommand": {
+              "token": "Eg0SC2pmS2ZQZnlKUmRrGAYygwEaUBIaVWd3TXo2dzdjNW9DX1p2WW16QjRBYUFCQWciAggAKhhVQ1NKNGdrVkM2TnJ2SUk4dW16dGYwT3cyC2pmS2ZQZnlKUmRrQAFICoIBAggBQi9jb21tZW50LXJlcGxpZXMtaXRlbS1VZ3dNejZ3N2M1b0NfWnZZbXpCNEFhQUJBZw%3D%3D"
+             }
+            }
+           }
+          }
+         ],
+         "targetId": "comment-replies-item-UgwMz6w7c5oC_ZvYmzB4AaABAg",
+         "viewReplies": {
+          "buttonRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "2 replies"
+             }
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

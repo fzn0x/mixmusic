@@ -1,0 +1,340 @@
+{
+ "frameworkUpdates": {
+  "entityBatchUpdate": {
+   "mutations": [
+    {
+     "entityKey": "EhpVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZyAoKAE%3D",
+     "payload": {
+      "commentEntityPayload": {
+       "author": {
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/ghenbV7T5VMOA3iqp3PThC82exqcu7iVng_iWNx1Ujak72Ti4oZZ_XzSVzIrfk9arP1XrFtnZA=s88-c-k-c0x00ffffff-no-rj",
+        "channelId": "UCWf34D_s8K_m2vwBISIDWtg",
+        "displayName": "@Oatman69",
+        "isArtist": false,
+        "isCreator": false,
+        "isVerified": false
+       },
+       "key": "EhpVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZyAoKAE%3D",
+       "properties": {
+        "commentId": "UgyEnXfdC-umwvTt8JF4AaABAg",
+        "content": {
+         "content": "Gonna flag this for nudity so I can rick roll the YouTube staff"
+        },
+        "publishedTime": "7 years ago",
+        "toolbarStateKey": "EhpVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZyAsKAE%3D"
+       },
+       "toolbar": {
+        "likeCountNotliked": "572K",
+        "replyCount": "745"
+       }
+      }
+     }
+    },
+    {
+     "entityKey": "EhpVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZyAsKAE%3D",
+     "payload": {
+      "engagementToolbarStateEntityPayload": {
+       "heartState": "TOOLBAR_HEART_STATE_UNHEARTED",
+       "key": "EhpVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZyAsKAE%3D"
+      }
+     }
+    },
+    {
+     "entityKey": "EhpVZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZyAoKAE%3D",
+     "payload": {
+      "commentEntityPayload": {
+       "author": {
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/ytc/AIdro_kcDoQJUNDkDzTrA5kaF5ADVujN-6UcDjMP2Kydtw=s88-c-k-c0x00ffffff-no-rj",
+        "channelId": "UCdi6tGxvFvTRGe-7dAn7m7w",
+        "displayName": "@bdr8823",
+        "isArtist": false,
+        "isCreator": false,
+        "isVerified": false
+       },
+       "key": "EhpVZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZyAoKAE%3D",
+       "properties": {
+        "commentId": "UgwPwTibxdgqCHZxktd4AaABAg",
+        "content": {
+         "content": "My algebra teacher said that this was a link to the test answers"
+        },
+        "publishedTime": "7 years ago",
+        "toolbarStateKey": "EhpVZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZyAsKAE%3D"
+       },
+       "toolbar": {
+        "likeCountNotliked": "74K",
+        "replyCount": "752"
+       }
+      }
+     }
+    },
+    {
+     "entityKey": "EhpVZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZyAsKAE%3D",
+     "payload": {
+      "engagementToolbarStateEntityPayload": {
+       "heartState": "TOOLBAR_HEART_STATE_UNHEARTED",
+       "key": "EhpVZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZyAsKAE%3D"
+      }
+     }
+    },
+    {
+     "entityKey": "EhpVZ3pLWWtzcWVRNWdBM3QwZzBGNEFhQUJBZyAoKAE%3D",
+     "payload": {
+      "commentEntityPayload": {
+       "author": {
+        "avatarThumbnailUrl": "https://yt3.ggpht.com/ytc/AIdro_kDD-FhIbth2qcBbI9VGxR41dJa0kE3kN9iVlGzNgRU_g=s88-c-k-c0x00ffffff-no-rj",
+        "channelId": "UCKrzgYonJnMd0Dk7zQXjYXw",
+        "displayName": "@grustache4569",
+        "isArtist": false,
+        "isCreator": false,
+        "isVerified": false
+       },
+       "key": "EhpVZ3pLWWtzcWVRNWdBM3QwZzBGNEFhQUJBZyAoKAE%3D",
+       "properties": {
+        "commentId": "UgzKYksqeQ5gA3t0g0F4AaABAg",
+        "content": {
+         "content": "I Rick rolled my entire French class because we had to study a city in France and make a quiz about it as well as a presentation, I decided to make a Kahoot quiz because it’s very easy. I put a link in to this saying it’s the kahoot link. The teacher needless to say got very very mad. As well as my classmates asking who rick rolls in 2019"
+        },
+        "publishedTime": "7 years ago (edited)",
+        "toolbarStateKey": "EhpVZ3pLWWtzcWVRNWdBM3QwZzBGNEFhQUJBZyAsKAE%3D"
+       },
+       "toolbar": {
+        "likeCountNotliked": "111K",
+        "replyCount": "763"
+       }
+      }
+     }
+    },
+    {
+     "entityKey": "EhpVZ3pLWWtzcWVRNWdBM3QwZzBGNEFhQUJBZyAsKAE%3D",
+     "payload": {
+      "engagementToolbarStateEntityPayload": {
+       "heartState": "TOOLBAR_HEART_STATE_UNHEARTED",
+       "key": "EhpVZ3pLWWtzcWVRNWdBM3QwZzBGNEFhQUJBZyAsKAE%3D"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "onResponseReceivedEndpoints": [
+  {
+   "reloadContinuationItemsCommand": {
+    "targetId": "comments-section",
+    "slot": "RELOAD_CONTINUATION_SLOT_HEADER",
+    "continuationItems": [
+     {
+      "commentsHeaderRenderer": {
+       "commentsCount": {
+        "runs": [
+         {
+          "text": "2.4M"
+         }
+        ]
+       },
+       "countText": {
+        "runs": [
+         {
+          "text": "2,463,240"
+         },
+         {
+          "text": " Comments"
+         }
+        ]
+       },
+       "sortMenu": {
+        "sortFilterSubMenuRenderer": {
+         "subMenuItems": [
+          {
+           "selected": true,
+           "serviceEndpoint": {
+            "commandMetadata": {
+             "webCommandMetadata": {}
+            },
+            "continuationCommand": {
+             "command": {
+              "showReloadUiCommand": {
+               "targetId": "comments-section"
+              }
+             },
+             "token": "Eg0SC2RRdzR3OVdnWGNRGAYyJSIRIgtkUXc0dzlXZ1hjUTAAeAJCEGNvbW1lbnRzLXNlY3Rpb24%3D"
+            }
+           },
+           "title": "Top"
+          },
+          {
+           "selected": false,
+           "serviceEndpoint": {
+            "commandMetadata": {
+             "webCommandMetadata": {}
+            },
+            "continuationCommand": {
+             "command": {
+              "showReloadUiCommand": {
+               "targetId": "comments-section"
+              }
+             },
+             "token": "Eg0SC2RRdzR3OVdnWGNRGAYyJSIRIgtkUXc0dzlXZ1hjUTABeAJCEGNvbW1lbnRzLXNlY3Rpb24%3D"
+            }
+           },
+           "title": "Newest"
+          }
+         ],
+         "title": "Sort by"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "reloadContinuationItemsCommand": {
+    "targetId": "comments-section",
+    "slot": "RELOAD_CONTINUATION_SLOT_BODY",
+    "continuationItems": [
+     {
+      "commentThreadRenderer": {
+       "commentViewModel": {
+        "commentViewModel": {
+         "commentId": "UgyEnXfdC-umwvTt8JF4AaABAg",
+         "commentKey": "EhpVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZyAoKAE%3D",
+         "toolbarStateKey": "EhpVZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZyAsKAE%3D"
+        }
+       },
+       "isModeratedElqComment": false,
+       "renderingPriority": "RENDERING_PRIORITY_UNKNOWN",
+       "replies": {
+        "commentRepliesRenderer": {
+         "contents": [
+          {
+           "continuationItemRenderer": {
+            "continuationEndpoint": {
+             "commandMetadata": {
+              "webCommandMetadata": {}
+             },
+             "continuationCommand": {
+              "token": "Eg0SC2RRdzR3OVdnWGNRGAYygwEaUBIaVWd5RW5YZmRDLXVtd3ZUdDhKRjRBYUFCQWciAggAKhhVQ3VBWEZrZ3N3MUw3eGFDZm5kNUpKT3cyC2RRdzR3OVdnWGNRQAFICoIBAggBQi9jb21tZW50LXJlcGxpZXMtaXRlbS1VZ3lFblhmZEMtdW13dlR0OEpGNEFhQUJBZw%3D%3D"
+             }
+            }
+           }
+          }
+         ],
+         "targetId": "comment-replies-item-UgyEnXfdC-umwvTt8JF4AaABAg",
+         "viewReplies": {
+          "buttonRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "745 replies"
+             }
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "commentThreadRenderer": {
+       "commentViewModel": {
+        "commentViewModel": {
+         "commentId": "UgwPwTibxdgqCHZxktd4AaABAg",
+         "commentKey": "EhpVZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZyAoKAE%3D",
+         "toolbarStateKey": "EhpVZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZyAsKAE%3D"
+        }
+       },
+       "isModeratedElqComment": false,
+       "renderingPriority": "RENDERING_PRIORITY_UNKNOWN",
+       "replies": {
+        "commentRepliesRenderer": {
+         "contents": [
+          {
+           "continuationItemRenderer": {
+            "continuationEndpoint": {
+             "commandMetadata": {
+              "webCommandMetadata": {}
+             },
+             "continuationCommand": {
+              "token": "Eg0SC2RRdzR3OVdnWGNRGAYygwEaUBIaVWd3UHdUaWJ4ZGdxQ0haeGt0ZDRBYUFCQWciAggAKhhVQ3VBWEZrZ3N3MUw3eGFDZm5kNUpKT3cyC2RRdzR3OVdnWGNRQAFICoIBAggBQi9jb21tZW50LXJlcGxpZXMtaXRlbS1VZ3dQd1RpYnhkZ3FDSFp4a3RkNEFhQUJBZw%3D%3D"
+             }
+            }
+           }
+          }
+         ],
+         "targetId": "comment-replies-item-UgwPwTibxdgqCHZxktd4AaABAg",
+         "viewReplies": {
+          "buttonRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "752 replies"
+             }
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "commentThreadRenderer": {
+       "commentViewModel": {
+        "commentViewModel": {
+         "commentId": "UgzKYksqeQ5gA3t0g0F4AaABAg",
+         "commentKey": "EhpVZ3pLWWtzcWVRNWdBM3QwZzBGNEFhQUJBZyAoKAE%3D",
+         "toolbarStateKey": "EhpVZ3pLWWtzcWVRNWdBM3QwZzBGNEFhQUJBZyAsKAE%3D"
+        }
+       },
+       "isModeratedElqComment": false,
+       "renderingPriority": "RENDERING_PRIORITY_UNKNOWN",
+       "replies": {
+        "commentRepliesRenderer": {
+         "contents": [
+          {
+           "continuationItemRenderer": {
+            "continuationEndpoint": {
+             "commandMetadata": {
+              "webCommandMetadata": {}
+             },
+             "continuationCommand": {
+              "token": "Eg0SC2RRdzR3OVdnWGNRGAYygwEaUBIaVWd6S1lrc3FlUTVnQTN0MGcwRjRBYUFCQWciAggAKhhVQ3VBWEZrZ3N3MUw3eGFDZm5kNUpKT3cyC2RRdzR3OVdnWGNRQAFICoIBAggBQi9jb21tZW50LXJlcGxpZXMtaXRlbS1VZ3pLWWtzcWVRNWdBM3QwZzBGNEFhQUJBZw%3D%3D"
+             }
+            }
+           }
+          }
+         ],
+         "targetId": "comment-replies-item-UgzKYksqeQ5gA3t0g0F4AaABAg",
+         "viewReplies": {
+          "buttonRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "763 replies"
+             }
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "continuationItemRenderer": {
+       "continuationEndpoint": {
+        "commandMetadata": {
+         "webCommandMetadata": {}
+        },
+        "continuationCommand": {
+         "token": "Eg0SC2RRdzR3OVdnWGNRGAYy_gIK1AJnZXRfcmFua2VkX3N0cmVhbXMtLUNxWUJDSUFFRlJlMzBUZ2Ftd0VLbGdFSTJGOFFnQVFZQnlLTEFmc2otQjFZMXdNR3Z5MnVJMXVqSzFHSW83VDlZYTZxS19LSzVjTTZUeE03NUV2MUh3R05OTXVZaG5PeFdpY0ttM2pRQnJmTGItQWQyVm1HTE5veVZqaGV2aVRZWXJzMkhXRzUyTjBTWVJWRXJDX0ExQW1JcmdXZy15SVhIMGxES091NzFJWTdSUlFqRTA4Y0NwbkVxNWZocmJScHFBem1sTGVCeXhOUGU3TmlpU0ZlbUZlQllVdHhQaTBRRkJJRkNJY2dHQUFTQlFpSUlCZ0FFZ1VJaVNBWUFCSUZDS2dnR0FBU0JRaUdJQmdBRWdVSXdDQVlBQklIQ0lVZ0VBVVlBUklGQ0xzZ0dBQVNCd2lFSUJBUEdBRlFBRmdCIhEiC2RRdzR3OVdnWGNRMAB4ASgUQhBjb21tZW50cy1zZWN0aW9u"
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

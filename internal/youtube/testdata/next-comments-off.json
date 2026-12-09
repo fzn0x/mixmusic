@@ -1,0 +1,103 @@
+{
+ "currentVideoEndpoint": {
+  "watchEndpoint": {
+   "videoId": "XqZsoesa55w"
+  }
+ },
+ "contents": {
+  "twoColumnWatchNextResults": {
+   "results": {
+    "results": {
+     "contents": [
+      {
+       "videoPrimaryInfoRenderer": {
+        "videoActions": {
+         "menuRenderer": {
+          "topLevelButtons": [
+           {
+            "segmentedLikeDislikeButtonViewModel": {
+             "likeCountEntity": {
+              "expandedLikeCountIfDisliked": {
+               "content": "47,162,195"
+              },
+              "expandedLikeCountIfIndifferent": {
+               "content": "47,162,195"
+              },
+              "expandedLikeCountIfLiked": {
+               "content": "47,162,196"
+              },
+              "key": "EgtYcVpzb2VzYTU1dyC9AygB",
+              "likeButtonA11yText": {
+               "content": "like this video along with 47,162,196 other people"
+              },
+              "likeCountIfDisliked": {
+               "content": "47M"
+              },
+              "likeCountIfDislikedNumber": "47162195",
+              "likeCountIfIndifferent": {
+               "content": "47M"
+              },
+              "likeCountIfIndifferentNumber": "47162195",
+              "likeCountIfLiked": {
+               "content": "47M"
+              },
+              "likeCountIfLikedNumber": "47162196",
+              "likeCountLabel": {
+               "content": "Likes"
+              },
+              "sentimentFactoidA11yTextIfDisliked": {
+               "content": "47,162,195 likes"
+              },
+              "sentimentFactoidA11yTextIfLiked": {
+               "content": "47,162,196 likes"
+              },
+              "shouldExpandLikeCount": false
+             }
+            }
+           },
+           {}
+          ]
+         }
+        }
+       }
+      },
+      {},
+      {},
+      {},
+      {
+       "itemSectionRenderer": {
+        "contents": [
+         {
+          "messageRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "Comments are turned off. "
+             },
+             {
+              "navigationEndpoint": {
+               "commandMetadata": {
+                "webCommandMetadata": {
+                 "url": "https://support.google.com/youtube/answer/9706180?hl=en"
+                }
+               },
+               "urlEndpoint": {
+                "url": "https://support.google.com/youtube/answer/9706180?hl=en"
+               }
+              },
+              "text": "Learn more"
+             }
+            ]
+           }
+          }
+         }
+        ],
+        "sectionIdentifier": "comment-item-section"
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -330,6 +330,7 @@
   "downloadLiked": true,
   "checkDownloadedLists": true,
   "exportLayout": "album",
+  "exportLrc": true,
   "musicFolders": [
     "/home/me/Music/Albums",
     "/media/me/Records"

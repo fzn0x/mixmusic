@@ -36,6 +36,11 @@ type Downloads struct {
 	// chosen: in that folder alone, at first, or in folders by artist, by
 	// artist and album, or by playlist (#550).
 	ExportLayout ExportLayout `json:"exportLayout"`
+	// ExportLRC writes beside each copy an export makes of a download a
+	// .lrc file of its lyrics, of the copy's own name, for apps and
+	// devices that read only such files: off at first (#679). The lyrics
+	// go in the copy's tags either way.
+	ExportLRC bool `json:"exportLrc"`
 }
 
 // defaultDownloads is when a new install downloads.

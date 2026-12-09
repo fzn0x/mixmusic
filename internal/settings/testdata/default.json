@@ -233,6 +233,7 @@
   "downloadLiked": false,
   "checkDownloadedLists": false,
   "exportLayout": "one",
+  "exportLrc": false,
   "musicFolders": [],
   "leftOutFolders": [],
   "skipShorter": 0,

@@ -110,8 +110,11 @@ func themeEffects(th addons.Theme, chosen map[string]string) effects {
 // motion, or the petals of Sakura. What moves is computed as it is
 // painted: the frames an animation asks for paint again without building
 // the view.
-func (s *shell) ground(c *ui.Context, root ui.Element) {
-	if paint := s.groundPaint(c); paint != nil {
+func (s *shell) ground(c *ui.Context, root ui.Element) { s.groundOf(c, root, false) }
+
+// groundOf is ground for the main window, or for the mini player.
+func (s *shell) groundOf(c *ui.Context, root ui.Element, mini bool) {
+	if paint := s.groundPaintOf(c, mini); paint != nil {
 		root.Draw(paint)
 	}
 }
@@ -135,11 +138,21 @@ func (s *shell) groundOn(c *ui.Context, e ui.Element) {
 // laid on the ground of the cover the settings choose, if any
 // (nowground.go), which moves only while music plays under the player.
 func (s *shell) groundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
+	return s.groundPaintOf(c, false)
+}
+
+// groundPaintOf is groundPaint for the main window, or for the mini
+// player. The picture of the user's own, while it shows, is the ground
+// of every theme.
+func (s *shell) groundPaintOf(c *ui.Context, mini bool) func(p *ui.Painter, r ui.Rect) {
 	k := &s.lk
 	if s.router.Path() == "/now-playing" || s.full.open {
 		if paint := s.nowGroundPaint(c); paint != nil {
 			return paint
 		}
+	}
+	if paint := s.ownPaint(c, mini); paint != nil {
+		return paint
 	}
 	switch {
 	case k.fx.aurora:
@@ -207,7 +220,7 @@ func (s *shell) frosted(panel ui.Element) ui.Element {
 	case k.fx.blur > 0:
 		return panel.Material(glass.Blur{Radius: k.fx.blur})
 	}
-	return panel.Background(col(over(nrgba(k.surface), nrgba(k.bg))))
+	return panel.Background(s.panelFill(col(over(nrgba(k.surface), nrgba(k.bg)))))
 }
 
 // frost is frosted glass of a colour: what is under it blurred, under its

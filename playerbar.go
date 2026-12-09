@@ -398,6 +398,9 @@ func (s *shell) playerSide(c *ui.Context) {
 	if hasSurround(s.st) {
 		s.surroundButton(c)
 	}
+	if audioTracksOf(s.st) != nil {
+		s.audioTrackButton(c)
+	}
 	if s.iconButton(c, "lyrics", s.lyricsIcon(), s.lyricsTitle(), s.panelOpen(panelLyrics), 18).Clicked() {
 		s.togglePanel(panelLyrics)
 	}

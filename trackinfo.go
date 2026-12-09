@@ -214,6 +214,9 @@ func trackFacts(t media.Track, info app.TrackInfo) []infoRow {
 	if r := info.Recording; r != nil {
 		rows = append(rows, infoRow{locales.TrackInfoPlaysAs(), locales.TrackInfoRecording(r.Title, names(r.Artists)), false})
 	}
+	if a := info.AudioTrack; a != nil {
+		rows = append(rows, infoRow{locales.PlayerAudioTrack(), audioTrackName(*a, nil), false})
+	}
 	switch info.Plays {
 	case app.PlaysSpotify, app.PlaysConnect:
 		where := locales.TrackInfoPlaysSpotify()

@@ -59,10 +59,17 @@ type testPlayer struct {
 
 // Prepare finds the stream of a track: a live one of the IDs that start
 // with "yt:live".
-func (testPlayer) Prepare(_ context.Context, t media.Track) (player.Source, error) {
+func (testPlayer) Prepare(ctx context.Context, t media.Track) (player.Source, error) {
 	src := player.Source{Mode: player.ModeStream, URL: "url:" + t.ID, Track: t, Live: strings.HasPrefix(t.ID, "yt:live")}
 	if _, ok := surroundTracks.Load(t.ID); ok {
 		src.SurroundURL = src.URL + "/5.1"
+	}
+	if tracks, ok := dubbedTracks.Load(t.ID); ok {
+		src.AudioTracks = tracks.([]player.AudioTrack)
+		src.AudioTrack = src.AudioTracks[0].ID
+		if want, chosen := player.ChosenAudioTrack(ctx); chosen && want != "" {
+			src.URL, src.AudioTrack = src.URL+"."+want, want
+		}
 	}
 	return src, nil
 }
@@ -70,6 +77,11 @@ func (testPlayer) Prepare(_ context.Context, t media.Track) (player.Source, erro
 // surroundTracks holds the IDs of the tracks testPlayer gives 5.1 surround
 // audio.
 var surroundTracks sync.Map
+
+// dubbedTracks holds the audio tracks testPlayer gives the videos of
+// tracks, by their IDs, the original first: it plays the one chosen for
+// the entry, else the original (#663).
+var dubbedTracks sync.Map
 
 func (p testPlayer) PrepareStream(ctx context.Context, t media.Track) (player.Source, error) {
 	return p.Prepare(ctx, t)

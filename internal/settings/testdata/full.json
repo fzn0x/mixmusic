@@ -22,6 +22,7 @@
   "groundUnderBar": true,
   "sidebarCollapsed": true,
   "wavyProgress": true,
+  "lighterOnBattery": false,
   "panel": "lyrics",
   "lyricsPlain": true,
   "lyricsSources": [

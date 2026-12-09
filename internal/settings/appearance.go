@@ -151,6 +151,12 @@ type Appearance struct {
 	// moves while the track plays and lies flat while it doesn't (#382).
 	// It is off at first.
 	WavyProgress bool `json:"wavyProgress"`
+	// LighterOnBattery eases the effects off while the computer runs on
+	// battery (#675): what moves on its own holds still, as under Reduced
+	// motion, dialogs are solid in place of frosted glass, and the
+	// visualizer and plugin drawings take at most 15 frames a second. It is
+	// on at first.
+	LighterOnBattery bool `json:"lighterOnBattery"`
 	// Panel is the side panel beside the pages: "queue", "lyrics",
 	// "comments" or "none". Settings from before it show the queue.
 	Panel string `json:"panel"`
@@ -164,6 +170,7 @@ func defaultAppearance() Appearance {
 	a.DarkTheme = "mix"
 	a.ThemeOptions = map[string]map[string]string{}
 	a.DynamicAccent = true
+	a.LighterOnBattery = true
 	a.Density = DensityComfortable
 	a.Layout = LayoutBlend
 	a.Panel = "queue"

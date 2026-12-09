@@ -164,7 +164,9 @@ func (s *shell) discordPreview(c *ui.Context, d settings.Desktop) {
 	}
 	ui.Column(c).Gap(10).Padding(16, 0).Children(func() {
 		ui.Text(c, locales.DiscordPreview()).FontSize(k.bodySize())
-		card := ui.Column(c.Key("discord-preview")).Gap(12).Padding(16).Width(360).MaxWidth(360).Shrink(1).
+		// As wide as Discord's card, or the row in a window as narrow as a
+		// phone's, rather than past its end (#1117).
+		card := ui.Column(c.Key("discord-preview")).Gap(12).Padding(16).Width(360).MaxWidthPercent(100).Shrink(1).
 			Background(k.surface2).Radius(k.radius).Label(locales.DiscordPreviewCardLabel())
 		card.Children(func() {
 			ui.Text(c, locales.DiscordListeningTo(header)).FontSize(k.captionSize()).FontWeight(600).TextColor(k.muted).SingleLine()

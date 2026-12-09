@@ -803,7 +803,17 @@ func (s *shell) segmented(c *ui.Context, key, label string, selected *int, label
 	seg := ui.SegmentedBase(c.Key(key), selected, len(labels))
 	// The track clips its segments, so that the chosen one's flood keeps
 	// to its rounded corners.
-	seg.Track.Height(34).Radius(k.round(34)).Clip().Label(label).Shrink(0)
+	seg.Track.Radius(k.round(34)).Clip().Label(label).Shrink(0)
+	// As narrow as a phone, the segments take no more than the width they
+	// have, and a label too long for its segment's share wraps, rather than
+	// the track run past the screen's edge (#1117).
+	w, _ := c.Size()
+	narrow := w < phoneWidth
+	if narrow {
+		seg.Track.MinHeight(34).MaxWidthPercent(100)
+	} else {
+		seg.Track.Height(34)
+	}
 	if k.tonal {
 		seg.Track.Background(k.surface2)
 	} else {
@@ -830,10 +840,21 @@ func (s *shell) segmented(c *ui.Context, key, label string, selected *int, label
 			if part.Clicked() {
 				clicked = true
 			}
+			if narrow {
+				part.Shrink(1).MinWidth(0).PaddingY(4)
+			}
 			// A label stays whole, without an ellipsis: a single line of
 			// some faces lays out a hair wider than the box measured for
-			// it, as Quicksand cut "best" to "be…".
-			part.Children(func() { ui.Text(c, k.sentence(l)).FontSize(k.smallSize()).TextColor(ink).NoWrap() })
+			// it, as Quicksand cut "best" to "be…". As narrow as a phone,
+			// one too long for its segment's share goes on over lines.
+			part.Children(func() {
+				text := ui.Text(c, k.sentence(l)).FontSize(k.smallSize()).TextColor(ink)
+				if narrow {
+					text.TextAlign(ui.Center).MinWidth(0)
+				} else {
+					text.NoWrap()
+				}
+			})
 		}
 	})
 	// With none chosen, MyGo's segmented control takes the first of its

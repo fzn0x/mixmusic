@@ -74,7 +74,9 @@ func (s *shell) eqPresetRow(c *ui.Context) {
 				})
 			})
 		}, func() {
-			if s.selectOf(c.Key("eq-preset"), &chosen, labels).Width(200).Label(locales.EqualizerPreset()).Changed() {
+			// As narrow as a phone, the menu gives up width to Save as…
+			// beside it, which would run past the row's end (#1117).
+			if s.selectOf(c.Key("eq-preset"), &chosen, labels).Width(200).MinWidth(120).Shrink(1).Label(locales.EqualizerPreset()).Changed() {
 				s.chooseEqPreset(slices.Index(labels, chosen))
 			}
 			if s.button(c, "eq-save-as", locales.EqualizerSaveAs(), false).Clicked() {

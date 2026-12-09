@@ -4396,6 +4396,130 @@ func (msgs Messages) AudioAsAccountWhenAsked() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountWhenAsked", nil)
 }
 
+// AudioLanguageDescription says "Some videos have several audio tracks: the original, dubs, some made by YouTube itself, and audio descriptions. A vid…"
+// in the language the app shows.
+//
+// Settings › Playback › Sound: the description of Audio language
+// (audioLanguageTitle). The Audio track button is playerAudioTrack.
+func AudioLanguageDescription() string { return In(i18n.Locale()).AudioLanguageDescription() }
+
+// AudioLanguageDescription says "Some videos have several audio tracks: the original, dubs, some made by YouTube itself, and audio descriptions. A vid…"
+// in the language of msgs.
+//
+// Settings › Playback › Sound: the description of Audio language
+// (audioLanguageTitle). The Audio track button is playerAudioTrack.
+func (msgs Messages) AudioLanguageDescription() string {
+	return Catalog.Format(msgs.locale, "audioLanguageDescription", nil)
+}
+
+// AudioLanguageTitle says "Audio language"
+// in the language the app shows.
+//
+// Settings › Playback › Sound: the title of the row that chooses the
+// language of the audio track of the videos that have several, as dubs:
+// Original (audioTrackOriginal), or a language, by name.
+func AudioLanguageTitle() string { return In(i18n.Locale()).AudioLanguageTitle() }
+
+// AudioLanguageTitle says "Audio language"
+// in the language of msgs.
+//
+// Settings › Playback › Sound: the title of the row that chooses the
+// language of the audio track of the videos that have several, as dubs:
+// Original (audioTrackOriginal), or a language, by name.
+func (msgs Messages) AudioLanguageTitle() string {
+	return Catalog.Format(msgs.locale, "audioLanguageTitle", nil)
+}
+
+// AudioTrackAutoDubbed says "Auto-dubbed"
+// in the language the app shows.
+//
+// What an audio track is, in the Audio track menu and Track info ({kind} of
+// audioTrackName): a dub YouTube made itself, with its automatic dubbing.
+func AudioTrackAutoDubbed() string { return In(i18n.Locale()).AudioTrackAutoDubbed() }
+
+// AudioTrackAutoDubbed says "Auto-dubbed"
+// in the language of msgs.
+//
+// What an audio track is, in the Audio track menu and Track info ({kind} of
+// audioTrackName): a dub YouTube made itself, with its automatic dubbing.
+func (msgs Messages) AudioTrackAutoDubbed() string {
+	return Catalog.Format(msgs.locale, "audioTrackAutoDubbed", nil)
+}
+
+// AudioTrackDescription says "Audio description"
+// in the language the app shows.
+//
+// What an audio track is, in the Audio track menu and Track info ({kind} of
+// audioTrackName): an audio description, the video's audio with what it
+// shows told aloud, for blind and low-vision viewers.
+func AudioTrackDescription() string { return In(i18n.Locale()).AudioTrackDescription() }
+
+// AudioTrackDescription says "Audio description"
+// in the language of msgs.
+//
+// What an audio track is, in the Audio track menu and Track info ({kind} of
+// audioTrackName): an audio description, the video's audio with what it
+// shows told aloud, for blind and low-vision viewers.
+func (msgs Messages) AudioTrackDescription() string {
+	return Catalog.Format(msgs.locale, "audioTrackDescription", nil)
+}
+
+// AudioTrackDubbed says "Dubbed"
+// in the language the app shows.
+//
+// What an audio track is, in the Audio track menu and Track info ({kind} of
+// audioTrackName): a dub of the video in another language.
+func AudioTrackDubbed() string { return In(i18n.Locale()).AudioTrackDubbed() }
+
+// AudioTrackDubbed says "Dubbed"
+// in the language of msgs.
+//
+// What an audio track is, in the Audio track menu and Track info ({kind} of
+// audioTrackName): a dub of the video in another language.
+func (msgs Messages) AudioTrackDubbed() string {
+	return Catalog.Format(msgs.locale, "audioTrackDubbed", nil)
+}
+
+// AudioTrackName says "{language} ({kind})"
+// in the language the app shows.
+//
+// An audio track of a video, in the Audio track menu by the player, in the
+// menu of the track that plays, and in Track info: {language} is the name
+// of its language, as "Spanish", and {kind} what it is: audioTrackOriginal,
+// audioTrackDubbed, audioTrackAutoDubbed or audioTrackDescription.
+func AudioTrackName(language string, kind string) string {
+	return In(i18n.Locale()).AudioTrackName(language, kind)
+}
+
+// AudioTrackName says "{language} ({kind})"
+// in the language of msgs.
+//
+// An audio track of a video, in the Audio track menu by the player, in the
+// menu of the track that plays, and in Track info: {language} is the name
+// of its language, as "Spanish", and {kind} what it is: audioTrackOriginal,
+// audioTrackDubbed, audioTrackAutoDubbed or audioTrackDescription.
+func (msgs Messages) AudioTrackName(language string, kind string) string {
+	return Catalog.Format(msgs.locale, "audioTrackName", map[string]any{"language": language, "kind": kind})
+}
+
+// AudioTrackOriginal says "Original"
+// in the language the app shows.
+//
+// A video's original audio: the first choice of Audio language
+// (audioLanguageTitle), which plays it, and what an audio track is in the
+// Audio track menu and Track info ({kind} of audioTrackName).
+func AudioTrackOriginal() string { return In(i18n.Locale()).AudioTrackOriginal() }
+
+// AudioTrackOriginal says "Original"
+// in the language of msgs.
+//
+// A video's original audio: the first choice of Audio language
+// (audioLanguageTitle), which plays it, and what an audio track is in the
+// Audio track menu and Track info ({kind} of audioTrackName).
+func (msgs Messages) AudioTrackOriginal() string {
+	return Catalog.Format(msgs.locale, "audioTrackOriginal", nil)
+}
+
 // BackupAbout says "Saves your library, settings and add-ons in a file, to restore here or on another computer."
 // in the language the app shows.
 //
@@ -35944,6 +36068,24 @@ func PlayerAllMadeWithAI() string { return In(i18n.Locale()).PlayerAllMadeWithAI
 // A notice, as a list played has nothing the settings let play.
 func (msgs Messages) PlayerAllMadeWithAI() string {
 	return Catalog.Format(msgs.locale, "playerAllMadeWithAI", nil)
+}
+
+// PlayerAudioTrack says "Audio track"
+// in the language the app shows.
+//
+// The button by the player, the submenu of the menu of the track that
+// plays, and the label of a row of Track info, of a video that has several
+// audio tracks, as dubs: it chooses, or names, the one that plays.
+func PlayerAudioTrack() string { return In(i18n.Locale()).PlayerAudioTrack() }
+
+// PlayerAudioTrack says "Audio track"
+// in the language of msgs.
+//
+// The button by the player, the submenu of the menu of the track that
+// plays, and the label of a row of Track info, of a video that has several
+// audio tracks, as dubs: it chooses, or names, the one that plays.
+func (msgs Messages) PlayerAudioTrack() string {
+	return Catalog.Format(msgs.locale, "playerAudioTrack", nil)
 }
 
 // PlayerAutoplayNothingNew says "{what, select, disliked {Autoplay stopped: the radio held nothing new but songs you dislike or YouTube labels as made…"

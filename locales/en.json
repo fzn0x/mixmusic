@@ -1346,6 +1346,163 @@
   "@autoplayPlaysTitle": {
     "description": "The title of the choice in Settings › Playback › Sound, under Autoplay, between Familiar, Balanced and Discover: how many of the songs autoplay adds are by artists new to the user."
   },
+  "backgroundAnimatedWebP": "an animated WebP can't be read, but a GIF can",
+  "@backgroundAnimatedWebP": {
+    "description": "Why a file was refused as the picture, in the {error} of backgroundFailed."
+  },
+  "backgroundBlur": "Blur",
+  "@backgroundBlur": {
+    "description": "A slider in Settings › Appearance › Background picture: how far the picture is blurred, from 0 to 60 pixels."
+  },
+  "backgroundBrightness": "Brightness",
+  "@backgroundBrightness": {
+    "description": "A slider in Settings › Appearance › Background picture, from 50% to 200%."
+  },
+  "backgroundChange": "Change…",
+  "@backgroundChange": {
+    "description": "A button in Settings › Appearance › Background picture, while a picture is chosen, that opens the dialog to choose another."
+  },
+  "backgroundChoose": "Choose picture…",
+  "@backgroundChoose": {
+    "description": "A button in Settings › Appearance › Background picture, while there is no picture, that opens the dialog to choose one."
+  },
+  "backgroundChooseTitle": "Choose a picture",
+  "@backgroundChooseTitle": {
+    "description": "The title of the dialog that asks for the picture in Settings › Appearance › Background picture."
+  },
+  "backgroundContrast": "Contrast",
+  "@backgroundContrast": {
+    "description": "A slider in Settings › Appearance › Background picture, from 50% to 200%."
+  },
+  "backgroundDescription": "A picture or animated GIF of your own behind the app, over every theme. MixMusic keeps a copy of it in its data folder.",
+  "@backgroundDescription": {
+    "description": "Under Picture in Settings › Appearance › Background picture, while there is no picture."
+  },
+  "backgroundDim": "Dim",
+  "@backgroundDim": {
+    "description": "A slider in Settings › Appearance › Background picture, from 0% to 85%."
+  },
+  "backgroundDimDescription": "Lays the theme's ground colour over the picture: it darkens the picture in a dark theme and lightens it in a light one.",
+  "@backgroundDimDescription": {
+    "description": "Under Dim in Settings › Appearance › Background picture."
+  },
+  "backgroundDimHeld": "Held at {percent}% so that muted text stays easy to read over the picture.",
+  "@backgroundDimHeld": {
+    "description": "A note under Dim in Settings › Appearance › Background picture, while the dim is higher than the slider says because the picture is too bright (or, in a light theme, too dark) for the text. {percent} is a whole number from 1 to 100.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundFailed": "Couldn't use {file} as the picture: {error}",
+  "@backgroundFailed": {
+    "description": "A toast, when a file chosen in Settings › Appearance › Background picture was refused: the picture shown stays. {file} is the file's name, {error} is why, as backgroundNotPicture.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backgroundFilterPictures": "Pictures",
+  "@backgroundFilterPictures": {
+    "description": "The name of the type of file the picture dialog of Settings › Appearance › Background picture shows: PNG, JPEG, WebP and GIF."
+  },
+  "backgroundFit": "Fit",
+  "@backgroundFit": {
+    "description": "The title of the choice in Settings › Appearance › Background picture of how the picture sits behind the window."
+  },
+  "backgroundFitDescription": "Fill crops the picture to the window around the point you click on it. Fit shows all of it on the theme's ground.",
+  "@backgroundFitDescription": {
+    "description": "Under Fit in Settings › Appearance › Background picture."
+  },
+  "backgroundFitFill": "Fill",
+  "@backgroundFitFill": {
+    "description": "A choice of Fit in Settings › Appearance › Background picture: the picture is cropped to fill the window."
+  },
+  "backgroundFitWhole": "Fit",
+  "@backgroundFitWhole": {
+    "description": "A choice of Fit in Settings › Appearance › Background picture: the whole picture shows, on the theme's ground."
+  },
+  "backgroundFocalHint": "Click the picture to choose the part that stays in view.",
+  "@backgroundFocalHint": {
+    "description": "Under Picture in Settings › Appearance › Background picture, while a picture is chosen and Fit is Fill."
+  },
+  "backgroundMiniPlayer": "In the mini player",
+  "@backgroundMiniPlayer": {
+    "description": "The title of a switch in Settings › Appearance › Background picture that shows the picture in the mini player too."
+  },
+  "backgroundMissing": "The copy of the picture in MixMusic's data folder is missing, so MixMusic forgot it. Choose a picture again.",
+  "@backgroundMissing": {
+    "description": "A note in Settings › Appearance › Background picture, in place of the picture, when the copy could not be found as MixMusic started."
+  },
+  "backgroundNotPicture": "it isn't a PNG, JPEG, WebP or GIF picture",
+  "@backgroundNotPicture": {
+    "description": "Why a file was refused as the picture, in the {error} of backgroundFailed."
+  },
+  "backgroundNowPlaying": "The now playing page shows its own ground, chosen under Now playing ground, in place of the picture.",
+  "@backgroundNowPlaying": {
+    "description": "A note in Settings › Appearance › Background picture, while Now playing ground is not the theme's."
+  },
+  "backgroundPanels": "Panels",
+  "@backgroundPanels": {
+    "description": "A slider in Settings › Appearance › Background picture, from 15% to 100%."
+  },
+  "backgroundPanelsDescription": "How much the sidebar, the side panel, the player bar, the search box and the dialogs cover the picture.",
+  "@backgroundPanelsDescription": {
+    "description": "Under Panels in Settings › Appearance › Background picture."
+  },
+  "backgroundPicture": "Picture",
+  "@backgroundPicture": {
+    "description": "The title of the first row of the group Background picture, in Settings › Appearance, with the thumbnail and its buttons."
+  },
+  "backgroundPreparing": "Preparing the picture…",
+  "@backgroundPreparing": {
+    "description": "Under Picture in Settings › Appearance › Background picture, while MixMusic reads the chosen file and keeps its copy."
+  },
+  "backgroundRemove": "Remove",
+  "@backgroundRemove": {
+    "description": "A button in Settings › Appearance › Background picture that removes the picture and the copy MixMusic kept."
+  },
+  "backgroundShow": "Show the picture",
+  "@backgroundShow": {
+    "description": "The title of a switch in Settings › Appearance › Background picture that turns the picture off while keeping it."
+  },
+  "backgroundShowDescription": "Turn it off to see the theme's own ground again. MixMusic keeps the picture.",
+  "@backgroundShowDescription": {
+    "description": "Under Show the picture in Settings › Appearance › Background picture."
+  },
+  "backgroundStill": "Your system asks for less motion, so the GIF holds its first frame.",
+  "@backgroundStill": {
+    "description": "A note under Picture in Settings › Appearance › Background picture, while a GIF is chosen and the system asks for less motion."
+  },
+  "backgroundThumbnail": "The picture behind the app",
+  "@backgroundThumbnail": {
+    "description": "The accessible name of the thumbnail in Settings › Appearance › Background picture."
+  },
+  "backgroundTitle": "Background picture",
+  "@backgroundTitle": {
+    "description": "The title of the group in Settings › Appearance, after the theme's options, that sets the picture or animated GIF of the user's own behind the app."
+  },
+  "backgroundTooLarge": "it is over 300 MB",
+  "@backgroundTooLarge": {
+    "description": "Why a file was refused as the picture, in the {error} of backgroundFailed."
+  },
+  "backgroundTooManyFrames": "it has too many frames to keep at a size that shows well",
+  "@backgroundTooManyFrames": {
+    "description": "Why a GIF was refused as the picture, in the {error} of backgroundFailed."
+  },
+  "backgroundTooManyPixels": "it has more than 80,000,000 pixels",
+  "@backgroundTooManyPixels": {
+    "description": "Why a file was refused as the picture, in the {error} of backgroundFailed."
+  },
+  "backgroundUnreadable": "The copy of the picture in MixMusic's data folder couldn't be read, so MixMusic forgot it. Choose a picture again.",
+  "@backgroundUnreadable": {
+    "description": "A note in Settings › Appearance › Background picture, in place of the picture, when the copy could not be read."
+  },
   "backupAbout": "Saves your library, settings and add-ons in a file, to restore here or on another computer.",
   "@backupAbout": {
     "description": "Settings › Desktop › Backups: what the Back up row does, under its title."

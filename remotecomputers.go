@@ -26,11 +26,14 @@ type remoteAdd struct {
 }
 
 // remoteComputersPage lists the computers found, and adds one by its
-// address. It looks for them again as it shows, unless it did a moment ago.
+// address. It looks for them again as it shows, unless it did a moment ago,
+// and every while it shows: a computer turned on meanwhile, or one a look
+// missed, shows without the page being opened again.
 func (s *shell) remoteComputersPage(c *ui.Context) {
 	k := &s.lk
 	rc := s.a.Remote()
 	rc.Find()
+	c.After(rc.FindAgainIn())
 	v := &s.remote.add
 	s.pageScroll(c, func() {
 		s.pageHeader(c, locales.RemoteTitle(), nil, nil)

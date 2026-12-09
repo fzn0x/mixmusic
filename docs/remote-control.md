@@ -53,6 +53,10 @@ controls the phone. Open the **More** tab, then **Remote control**: it lists
 the computers with remote control on that it finds on the same network.
 Choose one to pair with it as above.
 
+While the page shows, it looks again every few seconds, so a computer that
+turns remote control on, or one a look missed, shows without the page
+being opened again.
+
 On an iPhone or an iPad, iOS asks first whether MixMusic may find devices
 on your local network: allow it, or the phone finds no computer. You can
 allow it later in the iPhone's Settings › Privacy & Security › Local

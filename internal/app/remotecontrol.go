@@ -64,11 +64,30 @@ func (rc *Remote) Computers() []RemoteComputer {
 func (rc *Remote) Find() {
 	r := &rc.a.remote
 	r.mu.Lock()
-	recent := time.Since(r.browsed) < castBrowseAgain
+	recent := time.Since(r.browsed) < rc.a.findEvery()
 	r.mu.Unlock()
 	if !recent {
 		go rc.a.browseRemote()
 	}
+}
+
+// FindAgainIn returns how long until Find looks again, for a page that
+// keeps looking while it shows: a look's answers come in a second, and a
+// computer that announced itself a moment before may miss it.
+func (rc *Remote) FindAgainIn() time.Duration {
+	r := &rc.a.remote
+	r.mu.Lock()
+	since := time.Since(r.browsed)
+	r.mu.Unlock()
+	return max(rc.a.findEvery()-since, rc.a.findEvery()/10, time.Millisecond)
+}
+
+// findEvery is how long a look holds before Find looks again.
+func (a *App) findEvery() time.Duration {
+	if every := a.remoteOptions().FindEvery; every > 0 {
+		return every
+	}
+	return castBrowseAgain
 }
 
 // browseRemote looks for the computers once, unless a look is under way,

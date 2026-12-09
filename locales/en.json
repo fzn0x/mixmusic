@@ -207,6 +207,18 @@
   "accountSettingsLastfmLoves": "Send likes as loves",
   "accountSettingsLastfmLovesDesc": "A like loves the song on Last.fm, and an unlike takes the love back. Last.fm takes loves only from an API key whose account has Last.fm Pro.",
   "accountSettingsLastfmLovesLabel": "Send likes to Last.fm as loves",
+  "accountSettingsLastfmNowPlaying": "Now playing",
+  "@accountSettingsLastfmNowPlaying": {
+    "description": "The title of the row in Settings › Accounts › Last.fm with the switch that turns the now-playing update on or off. Last.fm shows it on the user's profile as the track they are playing now."
+  },
+  "accountSettingsLastfmNowPlayingDesc": "Your Last.fm profile shows the track you play now. Off, MixMusic sends scrobbles only.",
+  "@accountSettingsLastfmNowPlayingDesc": {
+    "description": "Under the title of the Now playing row in Settings › Accounts › Last.fm."
+  },
+  "accountSettingsLastfmNowPlayingLabel": "Show what plays now on Last.fm",
+  "@accountSettingsLastfmNowPlayingLabel": {
+    "description": "The label of the switch of the Now playing row in Settings › Accounts › Last.fm, beside Scrobble to Last.fm. Turning it off stops only the now-playing update: scrobbles still go."
+  },
   "accountSettingsLastfmOpenPage": "Open Last.fm's API page",
   "@accountSettingsLastfmOpenPage": {
     "description": "A button in Settings › Accounts › Last.fm that opens, in the browser, the page where an API account is made."
@@ -3514,6 +3526,30 @@
       }
     }
   },
+  "discordActivity": "Activity",
+  "@discordActivity": {
+    "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses what Discord says the user does: Listening, Playing, Watching or Competing."
+  },
+  "discordActivityCompeting": "Competing",
+  "@discordActivityCompeting": {
+    "description": "A choice of the Activity select in Settings › Desktop › Show what plays on Discord: Discord says the user is competing in the application. One word, as in \"Listening to\"."
+  },
+  "discordActivityDescription": "What Discord says you are doing with MixMusic. Listening is the one for music.",
+  "@discordActivityDescription": {
+    "description": "Under the Activity row in Settings › Desktop › Show what plays on Discord."
+  },
+  "discordActivityListening": "Listening",
+  "@discordActivityListening": {
+    "description": "A choice of the Activity select in Settings › Desktop › Show what plays on Discord: Discord says the user is listening to the application. One word, as in \"Listening to\"."
+  },
+  "discordActivityPlaying": "Playing",
+  "@discordActivityPlaying": {
+    "description": "A choice of the Activity select in Settings › Desktop › Show what plays on Discord: Discord says the user is playing the application. One word, as in \"Listening to\"."
+  },
+  "discordActivityWatching": "Watching",
+  "@discordActivityWatching": {
+    "description": "A choice of the Activity select in Settings › Desktop › Show what plays on Discord: Discord says the user is watching the application. One word, as in \"Listening to\"."
+  },
   "discordBadgeFile": "A file on my computer",
   "@discordBadgeFile": {
     "description": "What the small mark on the cover of the Discord status says as it is hovered, for a file on the listener's computer. Others read it on the listener's profile."
@@ -3521,6 +3557,94 @@
   "discordBadgePaused": "Paused",
   "@discordBadgePaused": {
     "description": "What the small mark on the cover of the Discord status says as it is hovered, while the track is paused."
+  },
+  "discordButtonDescription": "Up to two buttons under your status, which the others who see your profile can click. Labels and custom links take the placeholders: {placeholders}. A button with no link, as for a file, is left out, and so is a second button with no label.",
+  "@discordButtonDescription": {
+    "description": "Under each button row in Settings › Desktop › Show what plays on Discord. {placeholders} lists the placeholders, as they are typed.",
+    "placeholders": {
+      "placeholders": {
+        "type": "String",
+        "example": "{title}, {artist}, {album}"
+      }
+    }
+  },
+  "discordButtonLabelLabel": "Label of button {n}",
+  "@discordButtonLabelLabel": {
+    "description": "The accessible label of the field of a button's label in Settings › Desktop › Show what plays on Discord. {n} is 1 or 2.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "discordButtonLabelPlaceholder": "label, up to 32 characters",
+  "@discordButtonLabelPlaceholder": {
+    "description": "In the empty field of a button's label in Settings › Desktop › Show what plays on Discord. Lowercase. Empty, the first button says Listen on and the service, and the second is left out."
+  },
+  "discordButtonLinkAlbum": "The album's page",
+  "@discordButtonLinkAlbum": {
+    "description": "A choice of where a button leads in Settings › Desktop › Show what plays on Discord: the album's page on its service."
+  },
+  "discordButtonLinkArtist": "The artist's page",
+  "@discordButtonLinkArtist": {
+    "description": "A choice of where a button leads in Settings › Desktop › Show what plays on Discord: the artist's page on their service."
+  },
+  "discordButtonLinkCustom": "A link of your own",
+  "@discordButtonLinkCustom": {
+    "description": "A choice of where a button leads in Settings › Desktop › Show what plays on Discord: a web link the user types."
+  },
+  "discordButtonLinkLabel": "Where button {n} leads",
+  "@discordButtonLinkLabel": {
+    "description": "The accessible label of the select of where a button leads in Settings › Desktop › Show what plays on Discord. {n} is 1 or 2.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "discordButtonLinkTrack": "The track on its service",
+  "@discordButtonLinkTrack": {
+    "description": "A choice of where a button leads in Settings › Desktop › Show what plays on Discord: the page of the track on YouTube Music or Spotify."
+  },
+  "discordButtonSwitchLabel": "Show button {n} on Discord",
+  "@discordButtonSwitchLabel": {
+    "description": "The label of the switch of a button in Settings › Desktop › Show what plays on Discord. {n} is 1 or 2.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "discordButtonTitle": "Button {n}",
+  "@discordButtonTitle": {
+    "description": "The title of the row of a button of the Discord status in Settings › Desktop › Show what plays on Discord. {n} is 1 or 2.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "discordButtonURLLabel": "Link of button {n}",
+  "@discordButtonURLLabel": {
+    "description": "The accessible label of the field of a button's own link in Settings › Desktop › Show what plays on Discord. {n} is 1 or 2.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "discordButtonURLNote": "A link of your own needs to start with http:// or https:// and to have up to 512 characters.",
+  "@discordButtonURLNote": {
+    "description": "Shown under a button's link field in Settings › Desktop › Show what plays on Discord while what is typed is not such a link. Keep \"http://\" and \"https://\" as they are."
+  },
+  "discordCompetingHeader": "Competing in {name}",
+  "@discordCompetingHeader": {
+    "description": "The first line of the preview card in Settings › Desktop › Show what plays on Discord when the activity is Competing, as Discord writes it above the status. {name} is the application's name or what the user typed for it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "discordCover": "Cover",
   "discordCoverDescription": "Discord shows the cover of what plays, where its service has one online: a file on your computer shows none.",
@@ -3534,9 +3658,59 @@
     }
   },
   "discordFirstLine": "First line",
+  "discordHoverPlaceholdersLabel": "Placeholders: {placeholders}. Empty, the picture says nothing.",
+  "@discordHoverPlaceholdersLabel": {
+    "description": "Under the hover text fields of the pictures in Settings › Desktop › Show what plays on Discord. {placeholders} lists the placeholders the text may hold, as they are typed.",
+    "placeholders": {
+      "placeholders": {
+        "type": "String",
+        "example": "{title}, {artist}, {album}"
+      }
+    }
+  },
+  "discordImageArtist": "The artist's picture",
+  "@discordImageArtist": {
+    "description": "A choice of a picture of the Discord status in Settings › Desktop › Show what plays on Discord: the artist's picture from their page on the service."
+  },
+  "discordImageBadge": "The service's badge",
+  "@discordImageBadge": {
+    "description": "A choice of a picture of the Discord status in Settings › Desktop › Show what plays on Discord: the small mark of YouTube Music, Spotify or a file on the computer."
+  },
+  "discordImageCover": "The cover",
+  "@discordImageCover": {
+    "description": "A choice of a picture of the Discord status in Settings › Desktop › Show what plays on Discord: the track's cover."
+  },
+  "discordImageCustom": "A link of your own",
+  "@discordImageCustom": {
+    "description": "A choice of a picture of the Discord status in Settings › Desktop › Show what plays on Discord: an image at a web link the user types."
+  },
+  "discordImageNone": "None",
+  "@discordImageNone": {
+    "description": "A choice of a picture of the Discord status in Settings › Desktop › Show what plays on Discord: no picture."
+  },
+  "discordImageURLNote": "A picture of your own needs an https:// link of up to 256 characters.",
+  "@discordImageURLNote": {
+    "description": "Shown under a picture's link field in Settings › Desktop › Show what plays on Discord while what is typed is not such a link. Keep \"https://\" as it is."
+  },
   "discordKeepWhilePaused": "Keep while paused",
   "discordKeepWhilePausedDescription": "A paused track stays, marked as paused, without its time. Off, pausing clears the status.",
   "discordKeepWhilePausedLabel": "Keep the Discord status while paused",
+  "discordLargeImage": "Large picture",
+  "@discordLargeImage": {
+    "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses the large picture of the Discord status."
+  },
+  "discordLargeImageDescription": "The picture of your status. A track that has none shows no picture.",
+  "@discordLargeImageDescription": {
+    "description": "Under the Large picture row in Settings › Desktop › Show what plays on Discord."
+  },
+  "discordLargeText": "Large picture's hover text",
+  "@discordLargeText": {
+    "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses what the large picture says as it is hovered."
+  },
+  "discordLargeURLLabel": "Link of the large picture",
+  "@discordLargeURLLabel": {
+    "description": "The accessible label of the field of the large picture's own link in Settings › Desktop › Show what plays on Discord."
+  },
   "discordLineLabel": "{title} on Discord",
   "@discordLineLabel": {
     "placeholders": {
@@ -3568,13 +3742,37 @@
       }
     }
   },
+  "discordMemberLine": "Member list shows",
+  "@discordMemberLine": {
+    "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses what Discord writes beside the user's name in the member list."
+  },
+  "discordMemberLineDescription": "What Discord writes beside your name in the member list. An empty line shows the application's name.",
+  "@discordMemberLineDescription": {
+    "description": "Under the Member list shows row in Settings › Desktop › Show what plays on Discord."
+  },
+  "discordMemberLineFirst": "The first line",
+  "@discordMemberLineFirst": {
+    "description": "A choice of the Member list shows select in Settings › Desktop › Show what plays on Discord: the first line of the status."
+  },
+  "discordMemberLineName": "The application's name",
+  "@discordMemberLineName": {
+    "description": "A choice of the Member list shows select in Settings › Desktop › Show what plays on Discord."
+  },
+  "discordMemberLineSecond": "The second line",
+  "@discordMemberLineSecond": {
+    "description": "A choice of the Member list shows select in Settings › Desktop › Show what plays on Discord: the second line of the status."
+  },
   "discordMyComputer": "my computer",
   "@discordMyComputer": {
     "description": "The service of a file on the listener's computer, as {service} of a line of the Discord status says it, as in \"on my computer\". Others read it on the listener's profile."
   },
   "discordName": "Listening to",
   "@discordName": {
-    "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses what Discord shows after \"Listening to\"."
+    "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses what Discord shows after the activity, when the activity is Listening: \"Listening to\"."
+  },
+  "discordNameCompeting": "Competing in",
+  "@discordNameCompeting": {
+    "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses what Discord shows after the activity, when the activity is Competing."
   },
   "discordNamePlaceholder": "application name",
   "@discordNamePlaceholder": {
@@ -3590,6 +3788,14 @@
       }
     }
   },
+  "discordNamePlaying": "Playing",
+  "@discordNamePlaying": {
+    "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses what Discord shows after the activity, when the activity is Playing."
+  },
+  "discordNameWatching": "Watching",
+  "@discordNameWatching": {
+    "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses what Discord shows after the activity, when the activity is Watching."
+  },
   "discordNothingPlays": "Nothing plays: this is how a song would show.",
   "discordPlaceholdersLabel": "Placeholders: {placeholders}. Empty, the line shows nothing.",
   "@discordPlaceholdersLabel": {
@@ -3598,6 +3804,15 @@
       "placeholders": {
         "type": "String",
         "example": "{title}, {artist}, {album}"
+      }
+    }
+  },
+  "discordPlayingHeader": "Playing {name}",
+  "@discordPlayingHeader": {
+    "description": "The first line of the preview card in Settings › Desktop › Show what plays on Discord when the activity is Playing, as Discord writes it above the status. {name} is the application's name or what the user typed for it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },
@@ -3611,6 +3826,22 @@
   "discordServiceBadge": "Service badge",
   "discordServiceBadgeDescription": "A small mark of YouTube Music, Spotify or a file on your computer, at the cover's corner, or in its place.",
   "discordServiceBadgeLabel": "Show the service's badge on Discord",
+  "discordSmallImage": "Small picture",
+  "@discordSmallImage": {
+    "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses the small picture of the Discord status."
+  },
+  "discordSmallImageDescription": "A small round picture at the large one's corner. While paused, the pause badge shows.",
+  "@discordSmallImageDescription": {
+    "description": "Under the Small picture row in Settings › Desktop › Show what plays on Discord."
+  },
+  "discordSmallText": "Small picture's hover text",
+  "@discordSmallText": {
+    "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses what the small picture says as it is hovered."
+  },
+  "discordSmallURLLabel": "Link of the small picture",
+  "@discordSmallURLLabel": {
+    "description": "The accessible label of the field of the small picture's own link in Settings › Desktop › Show what plays on Discord."
+  },
   "discordTimeBarLabel": "Time played",
   "discordTimeLeft": "Time left",
   "discordTimeLeftDescription": "How long the track has played, and how long it has left.",
@@ -3622,6 +3853,15 @@
         "type": "int"
       },
       "names": {
+        "type": "String"
+      }
+    }
+  },
+  "discordWatchingHeader": "Watching {name}",
+  "@discordWatchingHeader": {
+    "description": "The first line of the preview card in Settings › Desktop › Show what plays on Discord when the activity is Watching, as Discord writes it above the status. {name} is the application's name or what the user typed for it.",
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }

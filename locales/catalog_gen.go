@@ -890,6 +890,64 @@ func (msgs Messages) AccountSettingsLastfmLovesLabel() string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmLovesLabel", nil)
 }
 
+// AccountSettingsLastfmNowPlaying says "Now playing"
+// in the language the app shows.
+//
+// The title of the row in Settings › Accounts › Last.fm with the switch
+// that turns the now-playing update on or off. Last.fm shows it on the
+// user's profile as the track they are playing now.
+func AccountSettingsLastfmNowPlaying() string {
+	return In(i18n.Locale()).AccountSettingsLastfmNowPlaying()
+}
+
+// AccountSettingsLastfmNowPlaying says "Now playing"
+// in the language of msgs.
+//
+// The title of the row in Settings › Accounts › Last.fm with the switch
+// that turns the now-playing update on or off. Last.fm shows it on the
+// user's profile as the track they are playing now.
+func (msgs Messages) AccountSettingsLastfmNowPlaying() string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmNowPlaying", nil)
+}
+
+// AccountSettingsLastfmNowPlayingDesc says "Your Last.fm profile shows the track you play now. Off, MixMusic sends scrobbles only."
+// in the language the app shows.
+//
+// Under the title of the Now playing row in Settings › Accounts ›
+// Last.fm.
+func AccountSettingsLastfmNowPlayingDesc() string {
+	return In(i18n.Locale()).AccountSettingsLastfmNowPlayingDesc()
+}
+
+// AccountSettingsLastfmNowPlayingDesc says "Your Last.fm profile shows the track you play now. Off, MixMusic sends scrobbles only."
+// in the language of msgs.
+//
+// Under the title of the Now playing row in Settings › Accounts ›
+// Last.fm.
+func (msgs Messages) AccountSettingsLastfmNowPlayingDesc() string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmNowPlayingDesc", nil)
+}
+
+// AccountSettingsLastfmNowPlayingLabel says "Show what plays now on Last.fm"
+// in the language the app shows.
+//
+// The label of the switch of the Now playing row in Settings › Accounts
+// › Last.fm, beside Scrobble to Last.fm. Turning it off stops only the
+// now-playing update: scrobbles still go.
+func AccountSettingsLastfmNowPlayingLabel() string {
+	return In(i18n.Locale()).AccountSettingsLastfmNowPlayingLabel()
+}
+
+// AccountSettingsLastfmNowPlayingLabel says "Show what plays now on Last.fm"
+// in the language of msgs.
+//
+// The label of the switch of the Now playing row in Settings › Accounts
+// › Last.fm, beside Scrobble to Last.fm. Turning it off stops only the
+// now-playing update: scrobbles still go.
+func (msgs Messages) AccountSettingsLastfmNowPlayingLabel() string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmNowPlayingLabel", nil)
+}
+
 // AccountSettingsLastfmOpenPage says "Open Last.fm's API page"
 // in the language the app shows.
 //
@@ -11332,6 +11390,112 @@ func (msgs Messages) DialogMoreOf(title string) string {
 	return Catalog.Format(msgs.locale, "dialogMoreOf", map[string]any{"title": title})
 }
 
+// DiscordActivity says "Activity"
+// in the language the app shows.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what Discord says the user does: Listening, Playing,
+// Watching or Competing.
+func DiscordActivity() string { return In(i18n.Locale()).DiscordActivity() }
+
+// DiscordActivity says "Activity"
+// in the language of msgs.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what Discord says the user does: Listening, Playing,
+// Watching or Competing.
+func (msgs Messages) DiscordActivity() string {
+	return Catalog.Format(msgs.locale, "discordActivity", nil)
+}
+
+// DiscordActivityCompeting says "Competing"
+// in the language the app shows.
+//
+// A choice of the Activity select in Settings › Desktop › Show what
+// plays on Discord: Discord says the user is competing in the application.
+// One word, as in "Listening to".
+func DiscordActivityCompeting() string { return In(i18n.Locale()).DiscordActivityCompeting() }
+
+// DiscordActivityCompeting says "Competing"
+// in the language of msgs.
+//
+// A choice of the Activity select in Settings › Desktop › Show what
+// plays on Discord: Discord says the user is competing in the application.
+// One word, as in "Listening to".
+func (msgs Messages) DiscordActivityCompeting() string {
+	return Catalog.Format(msgs.locale, "discordActivityCompeting", nil)
+}
+
+// DiscordActivityDescription says "What Discord says you are doing with MixMusic. Listening is the one for music."
+// in the language the app shows.
+//
+// Under the Activity row in Settings › Desktop › Show what plays on
+// Discord.
+func DiscordActivityDescription() string { return In(i18n.Locale()).DiscordActivityDescription() }
+
+// DiscordActivityDescription says "What Discord says you are doing with MixMusic. Listening is the one for music."
+// in the language of msgs.
+//
+// Under the Activity row in Settings › Desktop › Show what plays on
+// Discord.
+func (msgs Messages) DiscordActivityDescription() string {
+	return Catalog.Format(msgs.locale, "discordActivityDescription", nil)
+}
+
+// DiscordActivityListening says "Listening"
+// in the language the app shows.
+//
+// A choice of the Activity select in Settings › Desktop › Show what
+// plays on Discord: Discord says the user is listening to the application.
+// One word, as in "Listening to".
+func DiscordActivityListening() string { return In(i18n.Locale()).DiscordActivityListening() }
+
+// DiscordActivityListening says "Listening"
+// in the language of msgs.
+//
+// A choice of the Activity select in Settings › Desktop › Show what
+// plays on Discord: Discord says the user is listening to the application.
+// One word, as in "Listening to".
+func (msgs Messages) DiscordActivityListening() string {
+	return Catalog.Format(msgs.locale, "discordActivityListening", nil)
+}
+
+// DiscordActivityPlaying says "Playing"
+// in the language the app shows.
+//
+// A choice of the Activity select in Settings › Desktop › Show what
+// plays on Discord: Discord says the user is playing the application. One
+// word, as in "Listening to".
+func DiscordActivityPlaying() string { return In(i18n.Locale()).DiscordActivityPlaying() }
+
+// DiscordActivityPlaying says "Playing"
+// in the language of msgs.
+//
+// A choice of the Activity select in Settings › Desktop › Show what
+// plays on Discord: Discord says the user is playing the application. One
+// word, as in "Listening to".
+func (msgs Messages) DiscordActivityPlaying() string {
+	return Catalog.Format(msgs.locale, "discordActivityPlaying", nil)
+}
+
+// DiscordActivityWatching says "Watching"
+// in the language the app shows.
+//
+// A choice of the Activity select in Settings › Desktop › Show what
+// plays on Discord: Discord says the user is watching the application. One
+// word, as in "Listening to".
+func DiscordActivityWatching() string { return In(i18n.Locale()).DiscordActivityWatching() }
+
+// DiscordActivityWatching says "Watching"
+// in the language of msgs.
+//
+// A choice of the Activity select in Settings › Desktop › Show what
+// plays on Discord: Discord says the user is watching the application. One
+// word, as in "Listening to".
+func (msgs Messages) DiscordActivityWatching() string {
+	return Catalog.Format(msgs.locale, "discordActivityWatching", nil)
+}
+
 // DiscordBadgeFile says "A file on my computer"
 // in the language the app shows.
 //
@@ -11364,6 +11528,226 @@ func DiscordBadgePaused() string { return In(i18n.Locale()).DiscordBadgePaused()
 // hovered, while the track is paused.
 func (msgs Messages) DiscordBadgePaused() string {
 	return Catalog.Format(msgs.locale, "discordBadgePaused", nil)
+}
+
+// DiscordButtonDescription says "Up to two buttons under your status, which the others who see your profile can click. Labels and custom links take th…"
+// in the language the app shows.
+//
+// Under each button row in Settings › Desktop › Show what plays on
+// Discord. {placeholders} lists the placeholders, as they are typed.
+func DiscordButtonDescription(placeholders string) string {
+	return In(i18n.Locale()).DiscordButtonDescription(placeholders)
+}
+
+// DiscordButtonDescription says "Up to two buttons under your status, which the others who see your profile can click. Labels and custom links take th…"
+// in the language of msgs.
+//
+// Under each button row in Settings › Desktop › Show what plays on
+// Discord. {placeholders} lists the placeholders, as they are typed.
+func (msgs Messages) DiscordButtonDescription(placeholders string) string {
+	return Catalog.Format(msgs.locale, "discordButtonDescription", map[string]any{"placeholders": placeholders})
+}
+
+// DiscordButtonLabelLabel says "Label of button {n}"
+// in the language the app shows.
+//
+// The accessible label of the field of a button's label in Settings ›
+// Desktop › Show what plays on Discord. {n} is 1 or 2.
+func DiscordButtonLabelLabel(n int) string { return In(i18n.Locale()).DiscordButtonLabelLabel(n) }
+
+// DiscordButtonLabelLabel says "Label of button {n}"
+// in the language of msgs.
+//
+// The accessible label of the field of a button's label in Settings ›
+// Desktop › Show what plays on Discord. {n} is 1 or 2.
+func (msgs Messages) DiscordButtonLabelLabel(n int) string {
+	return Catalog.Format(msgs.locale, "discordButtonLabelLabel", map[string]any{"n": n})
+}
+
+// DiscordButtonLabelPlaceholder says "label, up to 32 characters"
+// in the language the app shows.
+//
+// In the empty field of a button's label in Settings › Desktop › Show
+// what plays on Discord. Lowercase. Empty, the first button says Listen on
+// and the service, and the second is left out.
+func DiscordButtonLabelPlaceholder() string { return In(i18n.Locale()).DiscordButtonLabelPlaceholder() }
+
+// DiscordButtonLabelPlaceholder says "label, up to 32 characters"
+// in the language of msgs.
+//
+// In the empty field of a button's label in Settings › Desktop › Show
+// what plays on Discord. Lowercase. Empty, the first button says Listen on
+// and the service, and the second is left out.
+func (msgs Messages) DiscordButtonLabelPlaceholder() string {
+	return Catalog.Format(msgs.locale, "discordButtonLabelPlaceholder", nil)
+}
+
+// DiscordButtonLinkAlbum says "The album's page"
+// in the language the app shows.
+//
+// A choice of where a button leads in Settings › Desktop › Show what
+// plays on Discord: the album's page on its service.
+func DiscordButtonLinkAlbum() string { return In(i18n.Locale()).DiscordButtonLinkAlbum() }
+
+// DiscordButtonLinkAlbum says "The album's page"
+// in the language of msgs.
+//
+// A choice of where a button leads in Settings › Desktop › Show what
+// plays on Discord: the album's page on its service.
+func (msgs Messages) DiscordButtonLinkAlbum() string {
+	return Catalog.Format(msgs.locale, "discordButtonLinkAlbum", nil)
+}
+
+// DiscordButtonLinkArtist says "The artist's page"
+// in the language the app shows.
+//
+// A choice of where a button leads in Settings › Desktop › Show what
+// plays on Discord: the artist's page on their service.
+func DiscordButtonLinkArtist() string { return In(i18n.Locale()).DiscordButtonLinkArtist() }
+
+// DiscordButtonLinkArtist says "The artist's page"
+// in the language of msgs.
+//
+// A choice of where a button leads in Settings › Desktop › Show what
+// plays on Discord: the artist's page on their service.
+func (msgs Messages) DiscordButtonLinkArtist() string {
+	return Catalog.Format(msgs.locale, "discordButtonLinkArtist", nil)
+}
+
+// DiscordButtonLinkCustom says "A link of your own"
+// in the language the app shows.
+//
+// A choice of where a button leads in Settings › Desktop › Show what
+// plays on Discord: a web link the user types.
+func DiscordButtonLinkCustom() string { return In(i18n.Locale()).DiscordButtonLinkCustom() }
+
+// DiscordButtonLinkCustom says "A link of your own"
+// in the language of msgs.
+//
+// A choice of where a button leads in Settings › Desktop › Show what
+// plays on Discord: a web link the user types.
+func (msgs Messages) DiscordButtonLinkCustom() string {
+	return Catalog.Format(msgs.locale, "discordButtonLinkCustom", nil)
+}
+
+// DiscordButtonLinkLabel says "Where button {n} leads"
+// in the language the app shows.
+//
+// The accessible label of the select of where a button leads in Settings
+// › Desktop › Show what plays on Discord. {n} is 1 or 2.
+func DiscordButtonLinkLabel(n int) string { return In(i18n.Locale()).DiscordButtonLinkLabel(n) }
+
+// DiscordButtonLinkLabel says "Where button {n} leads"
+// in the language of msgs.
+//
+// The accessible label of the select of where a button leads in Settings
+// › Desktop › Show what plays on Discord. {n} is 1 or 2.
+func (msgs Messages) DiscordButtonLinkLabel(n int) string {
+	return Catalog.Format(msgs.locale, "discordButtonLinkLabel", map[string]any{"n": n})
+}
+
+// DiscordButtonLinkTrack says "The track on its service"
+// in the language the app shows.
+//
+// A choice of where a button leads in Settings › Desktop › Show what
+// plays on Discord: the page of the track on YouTube Music or Spotify.
+func DiscordButtonLinkTrack() string { return In(i18n.Locale()).DiscordButtonLinkTrack() }
+
+// DiscordButtonLinkTrack says "The track on its service"
+// in the language of msgs.
+//
+// A choice of where a button leads in Settings › Desktop › Show what
+// plays on Discord: the page of the track on YouTube Music or Spotify.
+func (msgs Messages) DiscordButtonLinkTrack() string {
+	return Catalog.Format(msgs.locale, "discordButtonLinkTrack", nil)
+}
+
+// DiscordButtonSwitchLabel says "Show button {n} on Discord"
+// in the language the app shows.
+//
+// The label of the switch of a button in Settings › Desktop › Show what
+// plays on Discord. {n} is 1 or 2.
+func DiscordButtonSwitchLabel(n int) string { return In(i18n.Locale()).DiscordButtonSwitchLabel(n) }
+
+// DiscordButtonSwitchLabel says "Show button {n} on Discord"
+// in the language of msgs.
+//
+// The label of the switch of a button in Settings › Desktop › Show what
+// plays on Discord. {n} is 1 or 2.
+func (msgs Messages) DiscordButtonSwitchLabel(n int) string {
+	return Catalog.Format(msgs.locale, "discordButtonSwitchLabel", map[string]any{"n": n})
+}
+
+// DiscordButtonTitle says "Button {n}"
+// in the language the app shows.
+//
+// The title of the row of a button of the Discord status in Settings ›
+// Desktop › Show what plays on Discord. {n} is 1 or 2.
+func DiscordButtonTitle(n int) string { return In(i18n.Locale()).DiscordButtonTitle(n) }
+
+// DiscordButtonTitle says "Button {n}"
+// in the language of msgs.
+//
+// The title of the row of a button of the Discord status in Settings ›
+// Desktop › Show what plays on Discord. {n} is 1 or 2.
+func (msgs Messages) DiscordButtonTitle(n int) string {
+	return Catalog.Format(msgs.locale, "discordButtonTitle", map[string]any{"n": n})
+}
+
+// DiscordButtonURLLabel says "Link of button {n}"
+// in the language the app shows.
+//
+// The accessible label of the field of a button's own link in Settings ›
+// Desktop › Show what plays on Discord. {n} is 1 or 2.
+func DiscordButtonURLLabel(n int) string { return In(i18n.Locale()).DiscordButtonURLLabel(n) }
+
+// DiscordButtonURLLabel says "Link of button {n}"
+// in the language of msgs.
+//
+// The accessible label of the field of a button's own link in Settings ›
+// Desktop › Show what plays on Discord. {n} is 1 or 2.
+func (msgs Messages) DiscordButtonURLLabel(n int) string {
+	return Catalog.Format(msgs.locale, "discordButtonURLLabel", map[string]any{"n": n})
+}
+
+// DiscordButtonURLNote says "A link of your own needs to start with http:// or https:// and to have up to 512 characters."
+// in the language the app shows.
+//
+// Shown under a button's link field in Settings › Desktop › Show what
+// plays on Discord while what is typed is not such a link. Keep "http://"
+// and "https://" as they are.
+func DiscordButtonURLNote() string { return In(i18n.Locale()).DiscordButtonURLNote() }
+
+// DiscordButtonURLNote says "A link of your own needs to start with http:// or https:// and to have up to 512 characters."
+// in the language of msgs.
+//
+// Shown under a button's link field in Settings › Desktop › Show what
+// plays on Discord while what is typed is not such a link. Keep "http://"
+// and "https://" as they are.
+func (msgs Messages) DiscordButtonURLNote() string {
+	return Catalog.Format(msgs.locale, "discordButtonURLNote", nil)
+}
+
+// DiscordCompetingHeader says "Competing in {name}"
+// in the language the app shows.
+//
+// The first line of the preview card in Settings › Desktop › Show what
+// plays on Discord when the activity is Competing, as Discord writes it
+// above the status. {name} is the application's name or what the user typed
+// for it.
+func DiscordCompetingHeader(name string) string {
+	return In(i18n.Locale()).DiscordCompetingHeader(name)
+}
+
+// DiscordCompetingHeader says "Competing in {name}"
+// in the language of msgs.
+//
+// The first line of the preview card in Settings › Desktop › Show what
+// plays on Discord when the activity is Competing, as Discord writes it
+// above the status. {name} is the application's name or what the user typed
+// for it.
+func (msgs Messages) DiscordCompetingHeader(name string) string {
+	return Catalog.Format(msgs.locale, "discordCompetingHeader", map[string]any{"name": name})
 }
 
 // DiscordCover says "Cover"
@@ -11416,6 +11800,128 @@ func (msgs Messages) DiscordFirstLine() string {
 	return Catalog.Format(msgs.locale, "discordFirstLine", nil)
 }
 
+// DiscordHoverPlaceholdersLabel says "Placeholders: {placeholders}. Empty, the picture says nothing."
+// in the language the app shows.
+//
+// Under the hover text fields of the pictures in Settings › Desktop ›
+// Show what plays on Discord. {placeholders} lists the placeholders the
+// text may hold, as they are typed.
+func DiscordHoverPlaceholdersLabel(placeholders string) string {
+	return In(i18n.Locale()).DiscordHoverPlaceholdersLabel(placeholders)
+}
+
+// DiscordHoverPlaceholdersLabel says "Placeholders: {placeholders}. Empty, the picture says nothing."
+// in the language of msgs.
+//
+// Under the hover text fields of the pictures in Settings › Desktop ›
+// Show what plays on Discord. {placeholders} lists the placeholders the
+// text may hold, as they are typed.
+func (msgs Messages) DiscordHoverPlaceholdersLabel(placeholders string) string {
+	return Catalog.Format(msgs.locale, "discordHoverPlaceholdersLabel", map[string]any{"placeholders": placeholders})
+}
+
+// DiscordImageArtist says "The artist's picture"
+// in the language the app shows.
+//
+// A choice of a picture of the Discord status in Settings › Desktop ›
+// Show what plays on Discord: the artist's picture from their page on the
+// service.
+func DiscordImageArtist() string { return In(i18n.Locale()).DiscordImageArtist() }
+
+// DiscordImageArtist says "The artist's picture"
+// in the language of msgs.
+//
+// A choice of a picture of the Discord status in Settings › Desktop ›
+// Show what plays on Discord: the artist's picture from their page on the
+// service.
+func (msgs Messages) DiscordImageArtist() string {
+	return Catalog.Format(msgs.locale, "discordImageArtist", nil)
+}
+
+// DiscordImageBadge says "The service's badge"
+// in the language the app shows.
+//
+// A choice of a picture of the Discord status in Settings › Desktop ›
+// Show what plays on Discord: the small mark of YouTube Music, Spotify or a
+// file on the computer.
+func DiscordImageBadge() string { return In(i18n.Locale()).DiscordImageBadge() }
+
+// DiscordImageBadge says "The service's badge"
+// in the language of msgs.
+//
+// A choice of a picture of the Discord status in Settings › Desktop ›
+// Show what plays on Discord: the small mark of YouTube Music, Spotify or a
+// file on the computer.
+func (msgs Messages) DiscordImageBadge() string {
+	return Catalog.Format(msgs.locale, "discordImageBadge", nil)
+}
+
+// DiscordImageCover says "The cover"
+// in the language the app shows.
+//
+// A choice of a picture of the Discord status in Settings › Desktop ›
+// Show what plays on Discord: the track's cover.
+func DiscordImageCover() string { return In(i18n.Locale()).DiscordImageCover() }
+
+// DiscordImageCover says "The cover"
+// in the language of msgs.
+//
+// A choice of a picture of the Discord status in Settings › Desktop ›
+// Show what plays on Discord: the track's cover.
+func (msgs Messages) DiscordImageCover() string {
+	return Catalog.Format(msgs.locale, "discordImageCover", nil)
+}
+
+// DiscordImageCustom says "A link of your own"
+// in the language the app shows.
+//
+// A choice of a picture of the Discord status in Settings › Desktop ›
+// Show what plays on Discord: an image at a web link the user types.
+func DiscordImageCustom() string { return In(i18n.Locale()).DiscordImageCustom() }
+
+// DiscordImageCustom says "A link of your own"
+// in the language of msgs.
+//
+// A choice of a picture of the Discord status in Settings › Desktop ›
+// Show what plays on Discord: an image at a web link the user types.
+func (msgs Messages) DiscordImageCustom() string {
+	return Catalog.Format(msgs.locale, "discordImageCustom", nil)
+}
+
+// DiscordImageNone says "None"
+// in the language the app shows.
+//
+// A choice of a picture of the Discord status in Settings › Desktop ›
+// Show what plays on Discord: no picture.
+func DiscordImageNone() string { return In(i18n.Locale()).DiscordImageNone() }
+
+// DiscordImageNone says "None"
+// in the language of msgs.
+//
+// A choice of a picture of the Discord status in Settings › Desktop ›
+// Show what plays on Discord: no picture.
+func (msgs Messages) DiscordImageNone() string {
+	return Catalog.Format(msgs.locale, "discordImageNone", nil)
+}
+
+// DiscordImageURLNote says "A picture of your own needs an https:// link of up to 256 characters."
+// in the language the app shows.
+//
+// Shown under a picture's link field in Settings › Desktop › Show what
+// plays on Discord while what is typed is not such a link. Keep "https://"
+// as it is.
+func DiscordImageURLNote() string { return In(i18n.Locale()).DiscordImageURLNote() }
+
+// DiscordImageURLNote says "A picture of your own needs an https:// link of up to 256 characters."
+// in the language of msgs.
+//
+// Shown under a picture's link field in Settings › Desktop › Show what
+// plays on Discord while what is typed is not such a link. Keep "https://"
+// as it is.
+func (msgs Messages) DiscordImageURLNote() string {
+	return Catalog.Format(msgs.locale, "discordImageURLNote", nil)
+}
+
 // DiscordKeepWhilePaused says "Keep while paused"
 // in the language the app shows.
 func DiscordKeepWhilePaused() string { return In(i18n.Locale()).DiscordKeepWhilePaused() }
@@ -11446,6 +11952,70 @@ func DiscordKeepWhilePausedLabel() string { return In(i18n.Locale()).DiscordKeep
 // in the language of msgs.
 func (msgs Messages) DiscordKeepWhilePausedLabel() string {
 	return Catalog.Format(msgs.locale, "discordKeepWhilePausedLabel", nil)
+}
+
+// DiscordLargeImage says "Large picture"
+// in the language the app shows.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses the large picture of the Discord status.
+func DiscordLargeImage() string { return In(i18n.Locale()).DiscordLargeImage() }
+
+// DiscordLargeImage says "Large picture"
+// in the language of msgs.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses the large picture of the Discord status.
+func (msgs Messages) DiscordLargeImage() string {
+	return Catalog.Format(msgs.locale, "discordLargeImage", nil)
+}
+
+// DiscordLargeImageDescription says "The picture of your status. A track that has none shows no picture."
+// in the language the app shows.
+//
+// Under the Large picture row in Settings › Desktop › Show what plays
+// on Discord.
+func DiscordLargeImageDescription() string { return In(i18n.Locale()).DiscordLargeImageDescription() }
+
+// DiscordLargeImageDescription says "The picture of your status. A track that has none shows no picture."
+// in the language of msgs.
+//
+// Under the Large picture row in Settings › Desktop › Show what plays
+// on Discord.
+func (msgs Messages) DiscordLargeImageDescription() string {
+	return Catalog.Format(msgs.locale, "discordLargeImageDescription", nil)
+}
+
+// DiscordLargeText says "Large picture's hover text"
+// in the language the app shows.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what the large picture says as it is hovered.
+func DiscordLargeText() string { return In(i18n.Locale()).DiscordLargeText() }
+
+// DiscordLargeText says "Large picture's hover text"
+// in the language of msgs.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what the large picture says as it is hovered.
+func (msgs Messages) DiscordLargeText() string {
+	return Catalog.Format(msgs.locale, "discordLargeText", nil)
+}
+
+// DiscordLargeURLLabel says "Link of the large picture"
+// in the language the app shows.
+//
+// The accessible label of the field of the large picture's own link in
+// Settings › Desktop › Show what plays on Discord.
+func DiscordLargeURLLabel() string { return In(i18n.Locale()).DiscordLargeURLLabel() }
+
+// DiscordLargeURLLabel says "Link of the large picture"
+// in the language of msgs.
+//
+// The accessible label of the field of the large picture's own link in
+// Settings › Desktop › Show what plays on Discord.
+func (msgs Messages) DiscordLargeURLLabel() string {
+	return Catalog.Format(msgs.locale, "discordLargeURLLabel", nil)
 }
 
 // DiscordLineLabel says "{title} on Discord"
@@ -11538,6 +12108,88 @@ func (msgs Messages) DiscordListeningTo(name string) string {
 	return Catalog.Format(msgs.locale, "discordListeningTo", map[string]any{"name": name})
 }
 
+// DiscordMemberLine says "Member list shows"
+// in the language the app shows.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what Discord writes beside the user's name in the
+// member list.
+func DiscordMemberLine() string { return In(i18n.Locale()).DiscordMemberLine() }
+
+// DiscordMemberLine says "Member list shows"
+// in the language of msgs.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what Discord writes beside the user's name in the
+// member list.
+func (msgs Messages) DiscordMemberLine() string {
+	return Catalog.Format(msgs.locale, "discordMemberLine", nil)
+}
+
+// DiscordMemberLineDescription says "What Discord writes beside your name in the member list. An empty line shows the application's name."
+// in the language the app shows.
+//
+// Under the Member list shows row in Settings › Desktop › Show what
+// plays on Discord.
+func DiscordMemberLineDescription() string { return In(i18n.Locale()).DiscordMemberLineDescription() }
+
+// DiscordMemberLineDescription says "What Discord writes beside your name in the member list. An empty line shows the application's name."
+// in the language of msgs.
+//
+// Under the Member list shows row in Settings › Desktop › Show what
+// plays on Discord.
+func (msgs Messages) DiscordMemberLineDescription() string {
+	return Catalog.Format(msgs.locale, "discordMemberLineDescription", nil)
+}
+
+// DiscordMemberLineFirst says "The first line"
+// in the language the app shows.
+//
+// A choice of the Member list shows select in Settings › Desktop › Show
+// what plays on Discord: the first line of the status.
+func DiscordMemberLineFirst() string { return In(i18n.Locale()).DiscordMemberLineFirst() }
+
+// DiscordMemberLineFirst says "The first line"
+// in the language of msgs.
+//
+// A choice of the Member list shows select in Settings › Desktop › Show
+// what plays on Discord: the first line of the status.
+func (msgs Messages) DiscordMemberLineFirst() string {
+	return Catalog.Format(msgs.locale, "discordMemberLineFirst", nil)
+}
+
+// DiscordMemberLineName says "The application's name"
+// in the language the app shows.
+//
+// A choice of the Member list shows select in Settings › Desktop › Show
+// what plays on Discord.
+func DiscordMemberLineName() string { return In(i18n.Locale()).DiscordMemberLineName() }
+
+// DiscordMemberLineName says "The application's name"
+// in the language of msgs.
+//
+// A choice of the Member list shows select in Settings › Desktop › Show
+// what plays on Discord.
+func (msgs Messages) DiscordMemberLineName() string {
+	return Catalog.Format(msgs.locale, "discordMemberLineName", nil)
+}
+
+// DiscordMemberLineSecond says "The second line"
+// in the language the app shows.
+//
+// A choice of the Member list shows select in Settings › Desktop › Show
+// what plays on Discord: the second line of the status.
+func DiscordMemberLineSecond() string { return In(i18n.Locale()).DiscordMemberLineSecond() }
+
+// DiscordMemberLineSecond says "The second line"
+// in the language of msgs.
+//
+// A choice of the Member list shows select in Settings › Desktop › Show
+// what plays on Discord: the second line of the status.
+func (msgs Messages) DiscordMemberLineSecond() string {
+	return Catalog.Format(msgs.locale, "discordMemberLineSecond", nil)
+}
+
 // DiscordMyComputer says "my computer"
 // in the language the app shows.
 //
@@ -11560,16 +12212,36 @@ func (msgs Messages) DiscordMyComputer() string {
 // in the language the app shows.
 //
 // The title of the row in Settings › Desktop › Show what plays on
-// Discord that chooses what Discord shows after "Listening to".
+// Discord that chooses what Discord shows after the activity, when the
+// activity is Listening: "Listening to".
 func DiscordName() string { return In(i18n.Locale()).DiscordName() }
 
 // DiscordName says "Listening to"
 // in the language of msgs.
 //
 // The title of the row in Settings › Desktop › Show what plays on
-// Discord that chooses what Discord shows after "Listening to".
+// Discord that chooses what Discord shows after the activity, when the
+// activity is Listening: "Listening to".
 func (msgs Messages) DiscordName() string {
 	return Catalog.Format(msgs.locale, "discordName", nil)
+}
+
+// DiscordNameCompeting says "Competing in"
+// in the language the app shows.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what Discord shows after the activity, when the
+// activity is Competing.
+func DiscordNameCompeting() string { return In(i18n.Locale()).DiscordNameCompeting() }
+
+// DiscordNameCompeting says "Competing in"
+// in the language of msgs.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what Discord shows after the activity, when the
+// activity is Competing.
+func (msgs Messages) DiscordNameCompeting() string {
+	return Catalog.Format(msgs.locale, "discordNameCompeting", nil)
 }
 
 // DiscordNamePlaceholder says "application name"
@@ -11610,6 +12282,42 @@ func (msgs Messages) DiscordNamePlaceholdersLabel(placeholders string) string {
 	return Catalog.Format(msgs.locale, "discordNamePlaceholdersLabel", map[string]any{"placeholders": placeholders})
 }
 
+// DiscordNamePlaying says "Playing"
+// in the language the app shows.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what Discord shows after the activity, when the
+// activity is Playing.
+func DiscordNamePlaying() string { return In(i18n.Locale()).DiscordNamePlaying() }
+
+// DiscordNamePlaying says "Playing"
+// in the language of msgs.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what Discord shows after the activity, when the
+// activity is Playing.
+func (msgs Messages) DiscordNamePlaying() string {
+	return Catalog.Format(msgs.locale, "discordNamePlaying", nil)
+}
+
+// DiscordNameWatching says "Watching"
+// in the language the app shows.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what Discord shows after the activity, when the
+// activity is Watching.
+func DiscordNameWatching() string { return In(i18n.Locale()).DiscordNameWatching() }
+
+// DiscordNameWatching says "Watching"
+// in the language of msgs.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what Discord shows after the activity, when the
+// activity is Watching.
+func (msgs Messages) DiscordNameWatching() string {
+	return Catalog.Format(msgs.locale, "discordNameWatching", nil)
+}
+
 // DiscordNothingPlays says "Nothing plays: this is how a song would show."
 // in the language the app shows.
 func DiscordNothingPlays() string { return In(i18n.Locale()).DiscordNothingPlays() }
@@ -11636,6 +12344,26 @@ func DiscordPlaceholdersLabel(placeholders string) string {
 // the line may hold, as they are typed.
 func (msgs Messages) DiscordPlaceholdersLabel(placeholders string) string {
 	return Catalog.Format(msgs.locale, "discordPlaceholdersLabel", map[string]any{"placeholders": placeholders})
+}
+
+// DiscordPlayingHeader says "Playing {name}"
+// in the language the app shows.
+//
+// The first line of the preview card in Settings › Desktop › Show what
+// plays on Discord when the activity is Playing, as Discord writes it above
+// the status. {name} is the application's name or what the user typed for
+// it.
+func DiscordPlayingHeader(name string) string { return In(i18n.Locale()).DiscordPlayingHeader(name) }
+
+// DiscordPlayingHeader says "Playing {name}"
+// in the language of msgs.
+//
+// The first line of the preview card in Settings › Desktop › Show what
+// plays on Discord when the activity is Playing, as Discord writes it above
+// the status. {name} is the application's name or what the user typed for
+// it.
+func (msgs Messages) DiscordPlayingHeader(name string) string {
+	return Catalog.Format(msgs.locale, "discordPlayingHeader", map[string]any{"name": name})
 }
 
 // DiscordPreview says "Preview"
@@ -11740,6 +12468,70 @@ func (msgs Messages) DiscordServiceBadgeLabel() string {
 	return Catalog.Format(msgs.locale, "discordServiceBadgeLabel", nil)
 }
 
+// DiscordSmallImage says "Small picture"
+// in the language the app shows.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses the small picture of the Discord status.
+func DiscordSmallImage() string { return In(i18n.Locale()).DiscordSmallImage() }
+
+// DiscordSmallImage says "Small picture"
+// in the language of msgs.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses the small picture of the Discord status.
+func (msgs Messages) DiscordSmallImage() string {
+	return Catalog.Format(msgs.locale, "discordSmallImage", nil)
+}
+
+// DiscordSmallImageDescription says "A small round picture at the large one's corner. While paused, the pause badge shows."
+// in the language the app shows.
+//
+// Under the Small picture row in Settings › Desktop › Show what plays
+// on Discord.
+func DiscordSmallImageDescription() string { return In(i18n.Locale()).DiscordSmallImageDescription() }
+
+// DiscordSmallImageDescription says "A small round picture at the large one's corner. While paused, the pause badge shows."
+// in the language of msgs.
+//
+// Under the Small picture row in Settings › Desktop › Show what plays
+// on Discord.
+func (msgs Messages) DiscordSmallImageDescription() string {
+	return Catalog.Format(msgs.locale, "discordSmallImageDescription", nil)
+}
+
+// DiscordSmallText says "Small picture's hover text"
+// in the language the app shows.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what the small picture says as it is hovered.
+func DiscordSmallText() string { return In(i18n.Locale()).DiscordSmallText() }
+
+// DiscordSmallText says "Small picture's hover text"
+// in the language of msgs.
+//
+// The title of the row in Settings › Desktop › Show what plays on
+// Discord that chooses what the small picture says as it is hovered.
+func (msgs Messages) DiscordSmallText() string {
+	return Catalog.Format(msgs.locale, "discordSmallText", nil)
+}
+
+// DiscordSmallURLLabel says "Link of the small picture"
+// in the language the app shows.
+//
+// The accessible label of the field of the small picture's own link in
+// Settings › Desktop › Show what plays on Discord.
+func DiscordSmallURLLabel() string { return In(i18n.Locale()).DiscordSmallURLLabel() }
+
+// DiscordSmallURLLabel says "Link of the small picture"
+// in the language of msgs.
+//
+// The accessible label of the field of the small picture's own link in
+// Settings › Desktop › Show what plays on Discord.
+func (msgs Messages) DiscordSmallURLLabel() string {
+	return Catalog.Format(msgs.locale, "discordSmallURLLabel", nil)
+}
+
 // DiscordTimeBarLabel says "Time played"
 // in the language the app shows.
 func DiscordTimeBarLabel() string { return In(i18n.Locale()).DiscordTimeBarLabel() }
@@ -11790,6 +12582,26 @@ func DiscordUnknownNote(count int, names string) string {
 // in the language of msgs.
 func (msgs Messages) DiscordUnknownNote(count int, names string) string {
 	return Catalog.Format(msgs.locale, "discordUnknownNote", map[string]any{"count": count, "names": names})
+}
+
+// DiscordWatchingHeader says "Watching {name}"
+// in the language the app shows.
+//
+// The first line of the preview card in Settings › Desktop › Show what
+// plays on Discord when the activity is Watching, as Discord writes it
+// above the status. {name} is the application's name or what the user typed
+// for it.
+func DiscordWatchingHeader(name string) string { return In(i18n.Locale()).DiscordWatchingHeader(name) }
+
+// DiscordWatchingHeader says "Watching {name}"
+// in the language of msgs.
+//
+// The first line of the preview card in Settings › Desktop › Show what
+// plays on Discord when the activity is Watching, as Discord writes it
+// above the status. {name} is the application's name or what the user typed
+// for it.
+func (msgs Messages) DiscordWatchingHeader(name string) string {
+	return Catalog.Format(msgs.locale, "discordWatchingHeader", map[string]any{"name": name})
 }
 
 // DiscordYourApplication says "your application"

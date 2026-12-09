@@ -286,6 +286,7 @@ See [where downloads are](library.md#where-they-are).
 - **Check downloaded playlists for new songs** (off at first, every 12 hours once on, greyed out while Download songs added later is off).
 - **Download quality** (follow playback, best or data saver).
 - **Export layout** (one folder, by artist, by artist and album, or by playlist).
+- **Also write .lrc files**, off at first.
 
 #### Music on this computer
 

@@ -2,7 +2,7 @@
 
 Export… writes copies of tracks to a folder the user chooses, to take
 them to a phone or another player (#341): named "Artist - Title", with
-their tags and cover in each file. The downloads and the user's files
+their tags, cover and lyrics in each file. The downloads and the user's files
 stay as they are.
 
 - **What exports** (`internal/app/export.go`). A track the downloads
@@ -73,6 +73,25 @@ stay as they are.
   case, and it plays as long as the track, within 2 seconds, less what
   `Leave` leaves out of a remux; `Copy.There` tells it, and
   `ExportResult.There` counts it.
+- **Lyrics** (#679, `internal/app/export.go`, `lyrics/export.go`,
+  `internal/tagwrite/lyrics.go`). A download's copy gets the lyrics kept
+  with it (`keptLyrics`, never the network) in `Tags.Lyrics`, unless
+  `Lyrics.AsksCredit` (a `SourceURL`, `By` or `ByURL`: Unison's) or they
+  have no words (`HasText`): no other source stands in. `tagwrite.Lyrics`,
+  a field apart that `All` leaves out so that editing tags never takes
+  lyrics away, writes them as each format holds them: USLT (the lines as
+  text) and, of synced lyrics, SYLT (milliseconds, content type lyrics)
+  in ID3v2; the `©lyr` item of an MP4 file's ilst; a `LYRICS` comment in
+  FLAC, Ogg Opus and Ogg Vorbis. Those three hold synced lyrics as LRC,
+  from `Lyrics.TagText`, lines only: the times of words, translations and
+  romanizations stay out. In a remux, the cuts `Leave` returned also go to
+  `Lyrics.Without`, which drops the lines that start in a cut and moves the
+  later times, words included, earlier by the cuts before them.
+  `Track.LRC` (`Settings.ExportLRC`) writes `name.lrc` beside the copy
+  from `Lyrics.FileLRC`, with the words' times as enhanced LRC and the
+  same cuts, unless a file of that name is there. A copy made before gets
+  its file the next time too; one that can't be written is logged, the copy
+  stands.
 - **The windows** (`export.go`): Export… in the menu of a track that
   exports, beside its other local items, and export in the bar of the
   tracks selected, registered with `addPickAction`. The system's dialog

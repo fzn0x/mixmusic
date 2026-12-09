@@ -38,6 +38,9 @@ on this computer (#339). MixMusic changes a file only then.
   - `vorbis.go`: Vorbis comments, of FLAC, Opus and Vorbis. New values
     come first everywhere, so that a reader that takes the first of a
     key finds them.
+  - `lyrics.go`: the lyrics of an export (#679), as USLT and SYLT, the
+    `©lyr` item or a `LYRICS` comment (export.md). Only a write that
+    names `Lyrics` changes them, which `All` doesn't.
   - `webm.go`: `RemuxWebM` writes the Opus of a WebM file, which other
     players read no tags of, as Ogg Opus with its tags, for an export
     (export.md); `RemuxWebMWith` leaves stretches of it out (`cut.go`).

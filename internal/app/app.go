@@ -25,6 +25,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/cast"
 	"github.com/fzn0x/mixmusic/internal/clips"
 	"github.com/fzn0x/mixmusic/internal/diag"
+	"github.com/fzn0x/mixmusic/internal/dislikes"
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/fcast"
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -219,6 +220,7 @@ type App struct {
 	matcher      *match.Matcher
 	labels       *labelCache
 	parts        *partCache
+	dislikes     *dislikes.Client
 	lyrics       *lyrics.Client
 	unison       *lyrics.Unison
 	betterLyrics *lyrics.BetterLyrics
@@ -509,6 +511,7 @@ func New(opts Options) (*App, error) {
 	a.labels = newLabelCache(a.youtube.MadeWithAI, aiLabels, time.Now)
 	userAgent := a.userAgent()
 	a.parts = a.newSponsorBlock(userAgent, marked)
+	a.dislikes = dislikes.New(userAgent)
 	a.lyrics = lyrics.New(userAgent)
 	a.unison = lyrics.NewUnison(userAgent)
 	a.betterLyrics = lyrics.NewBetterLyrics(userAgent)

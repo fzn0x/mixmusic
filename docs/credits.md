@@ -93,6 +93,12 @@ of its own.
   "Uses SponsorBlock data licensed under CC BY-NC-SA 4.0 from
   https://sponsor.ajay.app/", as Settings › Playback › Skip parts of
   videos and Settings › About › Licenses say.
+- **[Return YouTube Dislike](https://returnyoutubedislike.com/)**, the
+  service that estimates how many dislikes a YouTube video has, which
+  Track info shows, credited there, while
+  [Show dislike estimates](playing-music.md#track-info) is on. MixMusic
+  sends it only the video's ID, within the limits of its
+  [usage rights](https://returnyoutubedislike.com/docs/usage-rights).
 - **[Deno](https://deno.com)**, **[Node.js](https://nodejs.org)**,
   **[Bun](https://bun.sh)** and **[QuickJS](https://bellard.org/quickjs/)**,
   the JavaScript runtimes yt-dlp solves YouTube's challenges with.

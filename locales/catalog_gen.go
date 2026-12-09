@@ -11858,6 +11858,54 @@ func (msgs Messages) DislikeSkipDesc() string {
 	return Catalog.Format(msgs.locale, "dislikeSkipDesc", nil)
 }
 
+// DislikesDesc says "Adds a Dislikes row to Track info, an estimate that Return YouTube Dislike makes, not YouTube. Off at first: while it…"
+// in the language the app shows.
+//
+// Under the switch Show dislike estimates in Settings › Playback ›
+// Track info: what it adds, that it is off at first, and what it sends.
+func DislikesDesc() string { return In(i18n.Locale()).DislikesDesc() }
+
+// DislikesDesc says "Adds a Dislikes row to Track info, an estimate that Return YouTube Dislike makes, not YouTube. Off at first: while it…"
+// in the language of msgs.
+//
+// Under the switch Show dislike estimates in Settings › Playback ›
+// Track info: what it adds, that it is off at first, and what it sends.
+func (msgs Messages) DislikesDesc() string {
+	return Catalog.Format(msgs.locale, "dislikesDesc", nil)
+}
+
+// DislikesGroup says "Track info"
+// in the language the app shows.
+//
+// The title of the group of Settings › Playback that holds Show dislike
+// estimates.
+func DislikesGroup() string { return In(i18n.Locale()).DislikesGroup() }
+
+// DislikesGroup says "Track info"
+// in the language of msgs.
+//
+// The title of the group of Settings › Playback that holds Show dislike
+// estimates.
+func (msgs Messages) DislikesGroup() string {
+	return Catalog.Format(msgs.locale, "dislikesGroup", nil)
+}
+
+// DislikesTitle says "Show dislike estimates"
+// in the language the app shows.
+//
+// The label of the switch in Settings › Playback › Track info that adds
+// the Dislikes row to Track info.
+func DislikesTitle() string { return In(i18n.Locale()).DislikesTitle() }
+
+// DislikesTitle says "Show dislike estimates"
+// in the language of msgs.
+//
+// The label of the switch in Settings › Playback › Track info that adds
+// the Dislikes row to Track info.
+func (msgs Messages) DislikesTitle() string {
+	return Catalog.Format(msgs.locale, "dislikesTitle", nil)
+}
+
 // DownloadAddedAbout says "When a playlist, an album, a mix or the liked songs you downloaded gain songs, they download too as you open its page…"
 // in the language the app shows.
 func DownloadAddedAbout() string { return In(i18n.Locale()).DownloadAddedAbout() }
@@ -50170,6 +50218,44 @@ func TrackInfoCopyURL() string { return In(i18n.Locale()).TrackInfoCopyURL() }
 // in the language of msgs.
 func (msgs Messages) TrackInfoCopyURL() string {
 	return Catalog.Format(msgs.locale, "trackInfoCopyURL", nil)
+}
+
+// TrackInfoDislikes says "Dislikes"
+// in the language the app shows.
+//
+// The label of the row in Track info that tells the estimate of a YouTube
+// track's dislikes, beside its value. It shows only while Show dislike
+// estimates is on in Settings.
+func TrackInfoDislikes() string { return In(i18n.Locale()).TrackInfoDislikes() }
+
+// TrackInfoDislikes says "Dislikes"
+// in the language of msgs.
+//
+// The label of the row in Track info that tells the estimate of a YouTube
+// track's dislikes, beside its value. It shows only while Show dislike
+// estimates is on in Settings.
+func (msgs Messages) TrackInfoDislikes() string {
+	return Catalog.Format(msgs.locale, "trackInfoDislikes", nil)
+}
+
+// TrackInfoDislikesValue says "About {count}, an estimate from {service}"
+// in the language the app shows.
+//
+// The value of the Dislikes row in Track info. {count} is the count in
+// short form, as 1.2K, and {service} is Return YouTube Dislike's name, a
+// link to its site, which credits it as its usage rights ask.
+func TrackInfoDislikesValue(count string, service string) string {
+	return In(i18n.Locale()).TrackInfoDislikesValue(count, service)
+}
+
+// TrackInfoDislikesValue says "About {count}, an estimate from {service}"
+// in the language of msgs.
+//
+// The value of the Dislikes row in Track info. {count} is the count in
+// short form, as 1.2K, and {service} is Return YouTube Dislike's name, a
+// link to its site, which credits it as its usage rights ask.
+func (msgs Messages) TrackInfoDislikesValue(count string, service string) string {
+	return Catalog.Format(msgs.locale, "trackInfoDislikesValue", map[string]any{"count": count, "service": service})
 }
 
 // TrackInfoDownload says "Download"

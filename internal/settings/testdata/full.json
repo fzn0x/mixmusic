@@ -154,6 +154,7 @@
     "exports": true,
     "server": "https://sponsor.example"
   },
+  "showDislikes": true,
   "cleanVersions": true,
   "hideExplicit": true,
   "hideMusicVideos": true,

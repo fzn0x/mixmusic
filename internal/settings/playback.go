@@ -139,6 +139,11 @@ type Playback struct {
 	// SkipParts passes over the parts of videos SponsorBlock marks, as
 	// sponsor reads and intros, while it's on (#548).
 	SkipParts SkipParts `json:"skipParts"`
+	// ShowDislikes adds a Dislikes row to Track info, the estimate Return
+	// YouTube Dislike makes of a YouTube track's dislikes (#664). It is off
+	// at first, because it sends the video ID of each track whose Track info
+	// opens to returnyoutubedislikeapi.com.
+	ShowDislikes bool `json:"showDislikes"`
 	// CleanVersions shows and opens the clean version of an album that
 	// comes explicit and clean, in place of the explicit one (#345).
 	CleanVersions bool `json:"cleanVersions"`

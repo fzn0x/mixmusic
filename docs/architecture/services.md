@@ -274,9 +274,13 @@
   artists, 2 each, and when no artist gives any, `/1/lb-radio/tags` gives 4
   of up to 2 of the artists' genres (`inc=genres`); a lookup of each
   recording (`inc=artists`, at most 6) tells its title, artists and
-  length. Each service has a gate of its own: one request a second, and
-  after an HTTP 429 or 503 nothing for its Retry-After (or
-  `X-RateLimit-Reset-In`), else a minute, doubling to an hour. Every
+  length. Each service has a gate (`internal/mbgate`): one request a second,
+  and after an HTTP 429 or 503 nothing for its Retry-After (or
+  `X-RateLimit-Reset-In`), else a minute, doubling to an hour.
+  MusicBrainz limits by address, so musicbrainz.org has one gate, shared
+  with the genres of the stats (`internal/musicbrainz`): together they
+  stay at one request a second, and a 429 or 503 to either holds back
+  both. Every
   request carries `MixMusic/<version> (https://github.com/fzn0x/mixmusic)`
   and nothing else: no cookie, token or referer. A request takes 8 seconds
   at most, a pass 18, an answer 1 MiB; answers are kept in memory for a

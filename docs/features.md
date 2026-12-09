@@ -172,6 +172,7 @@ What you keep in MixMusic and on your services, and what you did with it.
 - **[Stats](library.md#stats).** Shows how many tracks and minutes you played over the last 7 or 30 days, all time, or a week, a month or a year that arrows step back through, with your top artists, tracks and albums, every one of them on Show all. *Stats* · since 0.1.0
 - **[Minutes you heard](library.md#minutes-you-heard).** Counts the time each play really sounded, as a song skipped after 31 seconds adds 31 seconds, on a cast device and through Spotify Connect too. *Stats* · since 0.5.14
 - **[Changes and habits](library.md#stats).** Shows each total's change from the span before, and your minutes by hour, weekday and the decade of the albums. *Stats* · since 0.5.14
+- **[Taste map](library.md#taste-map).** Draws the artists you played as stars sized by their plays, joined when they share a track or play in one sitting, in coloured constellations you can light, focus and read as a list. *Stats, Your year* · since 0.5.14
 - **[Top genres](library.md#top-genres).** Ranks the genres your artists played most, from MusicBrainz, with no account. *Stats* · since 0.5.14
 - **[Share and keep any span](library.md#stats).** Saves what Stats shows as a card image, and its top 50 or every song as a mix; filters its lists by artist; removes a song from the stats. *Stats* · since 0.5.14
 - **[Minutes per day](library.md#stats).** Shows the minutes you listened each day as a chart, or each month of a year, and also as a table. *Stats* · since 0.2.0

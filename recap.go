@@ -78,6 +78,7 @@ func (s *shell) recapView(c *ui.Context, years []int) {
 	// rank them (#544).
 	year := s.svc.Collection.StatsOf(periodSpan(periodYear, time.Date(r.Year, 6, 1, 12, 0, 0, 0, recapClock().Location()), 0))
 	s.statsGenres(c, year.All.Artists)
+	s.statsTaste(c, year.All)
 
 	if facts := recapFacts(r); len(facts) > 0 {
 		s.sectionTitle(c, locales.RecapMoments())

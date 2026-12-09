@@ -84,7 +84,24 @@
   its sentence and its chart count the same plays. A top track takes its cover and the rest from the history,
   the liked or disliked songs or a mix that holds it.
   `BenchmarkPlayLogOpen` and `BenchmarkPlayLogStats` measure them over
-  years of made-up plays.
+  years of made-up plays. A `Ranking` also holds the `Sittings` of the
+  span: how often two artists played one after the other, the first
+  artists of two plays in a row when the later counted within the
+  earlier track's length and 15 minutes, counted as the stats are.
+- **`internal/taste`** builds the taste map of Stats (#665) from a
+  `Ranking`: the 60 most played artists, matched by name, leaving out
+  podcast episodes, the "Unknown artist" of untagged files and a
+  "Various Artists" with no ID; their bonds, 4 for each play of a track
+  crediting both and 1 for each sitting, of which the 160 strongest
+  show; constellations by weighted label propagation of at most 12
+  rounds, ties by name, numbered by size; and a field layout of a fixed
+  240 force steps from a point each name hashes to, then a pass that
+  keeps stars 8 points apart. It takes no clock or random number, so the
+  same plays draw the same map. The page (`statstaste.go`) builds it on a
+  background goroutine once for each `Ranking`, which the stats memo
+  hands back until the plays change, and only draws it: the work on the
+  window's thread stays that of 60 stars and 160 lines, whatever the
+  history holds.
 - **`internal/localfiles`** keeps the index of the music on the user's
   computer, `local-files.json`: the music files of the folders the
   settings name (`musicFolders`), of the 19 extensions of `kinds.go`'s

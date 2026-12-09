@@ -59,3 +59,30 @@ func TestStatsDaily(t *testing.T) {
 		t.Errorf("all time covers %d days, last %+v", len(all.Daily), all.Daily[len(all.Daily)-1])
 	}
 }
+
+// TestStatsSittings counts the first artists of two plays in a row as one
+// sitting when the second counted within the first's length and fifteen
+// minutes, and not for the same artist twice or a long wait.
+func TestStatsSittings(t *testing.T) {
+	l := open(t)
+	now := time.Date(2026, 10, 18, 12, 0, 0, 0, time.UTC)
+	l.now = func() time.Time { return now }
+	a, b, c := tr("yt:a", media.SourceYouTube, "A"), tr("yt:b", media.SourceYouTube, "B"), tr("yt:c", media.SourceYouTube, "C")
+	a2 := tr("yt:a2", media.SourceYouTube, "A")
+	play := func(t media.Track, after time.Duration) {
+		now = now.Add(after)
+		if err := l.RecordPlay(t); err != nil {
+			panic(err)
+		}
+	}
+	play(b, 0)
+	play(a, 5*time.Minute)                // B then A: one sitting
+	play(a2, time.Minute)                 // A then A: not a pair
+	play(c, 3*time.Minute+16*time.Minute) // within 3 min length + 15 min is 18: this is 19
+	play(b, 10*time.Minute)               // C then B: one sitting
+	got := l.Stats(0).All.Sittings
+	if len(got) != 2 || got[0].A.Name != "A" || got[0].B.Name != "B" || got[0].Count != 1 ||
+		got[1].A.Name != "B" || got[1].B.Name != "C" || got[1].Count != 1 {
+		t.Errorf("sittings = %+v", got)
+	}
+}

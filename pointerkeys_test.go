@@ -403,7 +403,7 @@ func allowedRaw(name, line string) bool {
 		return true
 	case name == "widgets.go" && strings.Contains(line, "ui.SegmentedBase("):
 		return true
-	case name == "stats.go" && strings.Contains(line, "ui.CollapsibleBase("):
+	case (name == "stats.go" || name == "statstaste.go") && strings.Contains(line, "ui.CollapsibleBase("):
 		return true
 	case name == "commands.go" && strings.Contains(line, `c.Key("palette-" + cmd.id)`):
 		return true

@@ -253,6 +253,11 @@ account signed out of since, as from another device, isn't listed.
   brand channel, MixMusic goes back to the one it used before, and tells
   you.
 
+**Play audio as your account** asks as the account and channel you choose
+here, with one limit: yt-dlp can be told a brand channel, but not which
+Google account of the session to ask as, so it asks as the first. While
+you use another Google account, tracks are asked for signed out.
+
 ### What signing in adds
 
 | | Signed out | Signed in |

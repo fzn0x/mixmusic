@@ -75,7 +75,24 @@
   Netscape cookies file of its own (`writeSession`, `--cookies`), made
   with `os.CreateTemp` and removed after the run, named as the app's
   copies of browsers' cookies, which it removes at start
-  (`SessionFilePrefix`). yt-dlp picks its clients for a signed-in
+  (`SessionFilePrefix`). Which identity of the session it asks as is
+  told by `Resolver.DataSyncID` (`audioAsAccountDataSyncID`, #643): for
+  a brand channel of the session's first Google account, the data sync
+  ID the account list tells (`youtube.AccountChannel.DataSyncID`,
+  "channel||account"), as a second `--extractor-args
+  youtube:data_sync_id=...`, which yt-dlp takes as the delegated session
+  of its requests (`X-Goog-PageId`); "" for the account itself, with no
+  argument. The ID is read once a channel, checked against digits and
+  `||`, and an error, or one that isn't, finds the stream signed out,
+  telling the log once. yt-dlp has no argument for the index of a Google
+  account: it takes `X-Goog-AuthUser` from the `SESSION_INDEX` of the
+  page it loads, the session's first account's, and data_sync_id feeds
+  only the hash of the Authorization header (yt-dlp 2026.10.26 and
+  2026.11.23, `yt_dlp/extractor/youtube/_base.py`), so another Google
+  account gives no session (`noAudioAsAccountSession`, `AccountNotFirst`)
+  and Settings says so. `ForgetAccountStreams` drops the streams found as
+  the account when the app uses another account or channel. yt-dlp picks
+  its clients for a signed-in
   session, and for a Premium account those whose streams need no PO
   token, adding `web_music` for a music.youtube.com address, but
   `web_creator` and `web`, whose audio is `tv_samsung`'s, and the HLS

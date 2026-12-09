@@ -112,6 +112,18 @@ does, and what it risks.
   yt-dlp ran, as the copies of a browser's cookies MixMusic imports are.
   One that a MixMusic that stopped meanwhile left goes as MixMusic starts.
   The session MixMusic keeps never changes for it.
+- **Which account and channel.** yt-dlp asks as the Google account and
+  brand channel MixMusic uses, as chosen in Settings › Accounts. For a
+  brand channel it is told its data sync ID, which the account list
+  MixMusic reads tells (`channel||account`), with its `data_sync_id`
+  argument. yt-dlp has no argument for the index of a Google account of
+  the session: it reads the index from the page it loads, which YouTube
+  serves for the session's first account, so while MixMusic uses another
+  Google account, tracks are asked for signed out, and Settings ›
+  Playback says so beside the switch. When the account list can't be
+  read, or tells no ID for the channel, the log says so, once, and the
+  track is found signed out. Changing the account or channel drops the
+  streams found so far, and they are found again as the new one.
 - **What yt-dlp asks as.** The full run, with the JavaScript runtime and
   yt-dlp's own apps for a signed-in session, which it picks itself: for a
   Premium account, apps that need no proof-of-origin token for their
@@ -163,7 +175,7 @@ does, and what it risks.
 - **Play as your account.** With the choice Off, the failure of a track
   YouTube asks to sign in to play, of the same kinds, offers **play as
   your account** in its toast, while asking as your account would ask:
-  signed in, the session's first Google account, the best quality and a
+  signed in, the session's first Google account or one of its brand channels, the best quality and a
   JavaScript runtime, and your account not refused the track in the last
   10 minutes. It plays the track again from its place in the queue, asked
   for as your account first, as Every track does, once: the stream found
@@ -185,7 +197,8 @@ play, MixMusic says why, and how asking as your account went:
   audio as your account on.
 - **Your account not asked, with another choice.** What to change: sign
   in to YouTube Music, or sign in again once YouTube ended the session;
-  use the first Google account of your session, which yt-dlp asks as; set
+  use the first Google account of your session, or one of its brand
+  channels, which yt-dlp can be told; set
   Quality to best; or install yt-dlp and a JavaScript runtime, in
   Settings › Playback › Tools. The words never tell you to turn on Play
   audio as your account while it is on.

@@ -2874,6 +2874,8 @@
   "playbackErrorsDetailsOf": "təfərrüatlar: {title}",
   "playbackErrorsGroup": "Son oxutma xətaları",
   "playbackErrorsNone": "MixMusic başlayandan bəri heç bir mahnı oxunmaqda uğursuz olmayıb. Uğursuz olan son bir neçə mahnı, nəyin sınandığı ilə birlikdə, MixMusic bağlanana qədər burada göstərilir.",
+  "playbackFindNew": "ListenBrainz ilə yeni musiqi tapın",
+  "playbackFindNewDesc": "Ən çox dinlədiyiniz iki ifaçıya oxşar ifaçıların mahnılarını avtomatik oxutmaya və radiolara əlavə edir. Mahnılar MusicBrainz və ListenBrainz, iki açıq xidmət vasitəsilə tapılır. Əvvəlcə söndürülüdür: aktiv olduqda MixMusic onlara bu iki ifaçının adlarını və janrlarını göndərir, heç vaxt tarixçənizi göndərmir, məxfi sessiyada isə heç nə göndərmir.",
   "playbackFinishSignIn": "Girişi brauzerinizdə tamamlayın",
   "playbackFromSpotify": "MixMusic'də, Spotify'dan",
   "playbackFromYouTube": "MixMusic'də, YouTube Music'dən",

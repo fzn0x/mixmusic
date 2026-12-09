@@ -2875,6 +2875,8 @@
   "playbackErrorsDetailsOf": "детали за {title}",
   "playbackErrorsGroup": "Неодамнешни грешки при пуштање",
   "playbackErrorsNone": "Откако се стартуваше MixMusic, немаше песна што не можеше да се пушти. Последните неколку такви се наведуваат овде, со тоа што е пробано, додека MixMusic не се затвори.",
+  "playbackFindNew": "Најдете нова музика преку ListenBrainz",
+  "playbackFindNewDesc": "Додава песни на изведувачи слични на двајцата што најмногу ги пуштате во автоматското пуштање и радијата, пронајдени преку MusicBrainz и ListenBrainz, две отворени услуги. Првично е исклучено: додека е вклучено, MixMusic им ги праќа имињата и жанровите на тие двајца изведувачи, никогаш вашата историја, и ништо во приватна сесија.",
   "playbackFinishSignIn": "Завршете ја најавата во Вашиот прелистувач",
   "playbackFromSpotify": "Во MixMusic, од Spotify",
   "playbackFromYouTube": "Во MixMusic, од YouTube Music",

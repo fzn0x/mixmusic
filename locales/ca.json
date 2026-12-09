@@ -2875,6 +2875,8 @@
   "playbackErrorsDetailsOf": "detalls de {title}",
   "playbackErrorsGroup": "Errors de reproducció recents",
   "playbackErrorsNone": "Cap cançó no s’ha pogut reproduir des que MixMusic es va iniciar. Les últimes que no es puguin reproduir es llisten aquí fins que MixMusic es tanqui, amb el que s’ha provat.",
+  "playbackFindNew": "Troba música nova amb ListenBrainz",
+  "playbackFindNewDesc": "Afegeix a la reproducció automàtica i a les ràdios cançons d'artistes semblants als dos que més reprodueixes, trobades a través de MusicBrainz i ListenBrainz, dos serveis oberts. Està desactivat al principi: mentre està activat, MixMusic els envia els noms i els gèneres d'aquests dos artistes, mai el teu historial, i res en una sessió privada.",
   "playbackFinishSignIn": "Acaba d’iniciar la sessió al navegador",
   "playbackFromSpotify": "A MixMusic, des de Spotify",
   "playbackFromYouTube": "A MixMusic, des de YouTube Music",

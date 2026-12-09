@@ -2877,6 +2877,8 @@
   "playbackErrorsDetailsOf": "“{title}”的详情",
   "playbackErrorsGroup": "最近的播放错误",
   "playbackErrorsNone": "自 MixMusic 启动以来，没有歌曲播放失败。播放失败的最近几首会列在这里，直到 MixMusic 关闭，并附上尝试过的操作。",
+  "playbackFindNew": "通过 ListenBrainz 发现新音乐",
+  "playbackFindNewDesc": "把与你播放最多的两位艺术家相似的艺术家的歌曲加入自动播放和电台，这些歌曲通过 MusicBrainz 和 ListenBrainz 这两项开放服务找到。默认关闭：开启期间，MixMusic 会向它们发送这两位艺术家的名字和流派，绝不发送你的播放历史，在私密会话中也不发送任何内容。",
   "playbackFinishSignIn": "请在浏览器中完成登录",
   "playbackFromSpotify": "在 MixMusic 中，从 Spotify 播放",
   "playbackFromYouTube": "在 MixMusic 中，从 YouTube Music 播放",

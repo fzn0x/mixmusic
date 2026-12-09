@@ -2875,6 +2875,8 @@
   "playbackErrorsDetailsOf": "tiedot: {title}",
   "playbackErrorsGroup": "Viimeaikaiset toistovirheet",
   "playbackErrorsNone": "Mikään kappale ei ole jäänyt soimatta MixMusicin käynnistyksen jälkeen. Viimeisimmät, jotka jäävät, listataan tässä, kunnes MixMusic suljetaan, sekä se, mitä yritettiin.",
+  "playbackFindNew": "Löydä uutta musiikkia ListenBrainzin kautta",
+  "playbackFindNewDesc": "Lisää automaattiseen toistoon ja radioihin kappaleita artisteilta, jotka muistuttavat kahta eniten soittamaasi artistia. Ne löytyvät MusicBrainzin ja ListenBrainzin kautta, jotka ovat kaksi avointa palvelua. Aluksi pois päältä: kun asetus on päällä, MixMusic lähettää niille näiden kahden artistin nimet ja lajityypit, ei koskaan historiaasi, eikä mitään yksityisessä istunnossa.",
   "playbackFinishSignIn": "Viimeistele kirjautuminen selaimessa",
   "playbackFromSpotify": "MixMusicissa, Spotifysta",
   "playbackFromYouTube": "MixMusicissa, YouTube Musicista",

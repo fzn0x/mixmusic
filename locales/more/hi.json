@@ -2874,6 +2874,8 @@
   "playbackErrorsDetailsOf": "{title} का विवरण",
   "playbackErrorsGroup": "हाल की प्लेबैक त्रुटियाँ",
   "playbackErrorsNone": "MixMusic शुरू होने के बाद से कोई गाना चलने में विफल नहीं हुआ। जो आखिरी कुछ गाने विफल होते हैं, वे MixMusic बंद होने तक यहाँ दिखते हैं, साथ में यह कि क्या आज़माया गया।",
+  "playbackFindNew": "ListenBrainz से नया संगीत खोजें",
+  "playbackFindNewDesc": "ऑटोप्ले और रेडियो में उन कलाकारों के गाने जोड़ता है जो आपके सबसे ज़्यादा सुने जाने वाले दो कलाकारों जैसे हैं। इन्हें MusicBrainz और ListenBrainz, दो खुली सेवाओं, से खोजा जाता है। शुरू में बंद रहता है: चालू रहने पर MixMusic उन्हें इन दो कलाकारों के नाम और शैलियाँ भेजता है, आपकी हिस्ट्री कभी नहीं, और प्राइवेट सेशन में कुछ भी नहीं।",
   "playbackFinishSignIn": "अपने ब्राउज़र में साइन इन पूरा करें",
   "playbackFromSpotify": "MixMusic में, Spotify से",
   "playbackFromYouTube": "MixMusic में, YouTube Music से",

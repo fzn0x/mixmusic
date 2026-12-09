@@ -2874,6 +2874,8 @@
   "playbackErrorsDetailsOf": "{title} හි විස්තර",
   "playbackErrorsGroup": "මෑත වාදන දෝෂ",
   "playbackErrorsNone": "MixMusic ආරම්භ වූ දා සිට කිසිදු ගීතයක් වාදනය වීමට අසමත් වී නැත. අසමත් වන අවසාන කිහිපය, උත්සාහ කළ දේ සමඟ, MixMusic වැසෙන තුරු මෙහි ලැයිස්තුගත කෙරේ.",
+  "playbackFindNew": "ListenBrainz හරහා නව සංගීතය සොයන්න",
+  "playbackFindNewDesc": "ඔබ වැඩිපුරම වාදනය කරන කලාකරුවන් දෙදෙනාට සමාන කලාකරුවන්ගේ ගීත ස්වයංක්‍රීය වාදනයට සහ රේඩියෝවලට එක් කරයි. ඒවා විවෘත සේවා දෙකක් වන MusicBrainz සහ ListenBrainz හරහා සොයාගනී. මුලින් අක්‍රියයි: සක්‍රිය විට MixMusic ඒවාට එම කලාකරුවන් දෙදෙනාගේ නම් සහ ප්‍රභේද යවයි, ඔබේ ඉතිහාසය කිසිවිටක නොයවයි, පෞද්ගලික සැසියක කිසිවක් නොයවයි.",
   "playbackFinishSignIn": "ඔබේ බ්‍රව්සරයේ පුරනය අවසන් කරන්න",
   "playbackFromSpotify": "MixMusic තුළ, Spotify වෙතින්",
   "playbackFromYouTube": "MixMusic තුළ, YouTube Music වෙතින්",

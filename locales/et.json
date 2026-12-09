@@ -2875,6 +2875,8 @@
   "playbackErrorsDetailsOf": "üksikasjad: {title}",
   "playbackErrorsGroup": "Hiljutised esitusvead",
   "playbackErrorsNone": "Pärast MixMusicu käivitamist pole ükski lugu mängimata jäänud. Viimased mängimata jäänud on siin loetletud, kuni MixMusic suletakse, koos sellega, mida prooviti.",
+  "playbackFindNew": "Leia uut muusikat ListenBrainzi kaudu",
+  "playbackFindNewDesc": "Lisab automaatesitusse ja raadiotesse lugusid artistidelt, kes on sarnased sinu kahe enimmängitud artistiga. Neid leitakse MusicBrainzi ja ListenBrainzi kaudu, mis on kaks avatud teenust. Algselt väljas: kui see on sees, saadab MixMusic neile nende kahe artisti nimed ja žanrid, mitte kunagi sinu ajalugu, ja privaatses seansis mitte midagi.",
   "playbackFinishSignIn": "Lõpeta sisselogimine oma brauseris",
   "playbackFromSpotify": "MixMusicus, Spotify-st",
   "playbackFromYouTube": "MixMusicus, YouTube Music-ist",

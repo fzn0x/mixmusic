@@ -2875,6 +2875,8 @@
   "playbackErrorsDetailsOf": "{title}-(r)en xehetasunak",
   "playbackErrorsGroup": "Azken erreprodukzio-erroreak",
   "playbackErrorsNone": "Pista batek ere ez du huts egin MixMusic abiarazi zenetik. Huts egiten duten azkenak hemen zerrendatzen dira MixMusic itxi arte, probatutakoarekin.",
+  "playbackFindNew": "Aurkitu musika berria ListenBrainz bidez",
+  "playbackFindNewDesc": "Gehien entzuten dituzun bi artisten antzeko artisten abestiak gehitzen ditu erreprodukzio automatikoan eta irratietan, MusicBrainz eta ListenBrainz bidez aurkituta, bi zerbitzu irekiak. Hasieran desaktibatuta dago: aktibatuta dagoen bitartean, MixMusic-ek bi artista horien izenak eta generoak bidaltzen dizkie, inoiz ez zure historiala, eta ezer ez saio pribatuan.",
   "playbackFinishSignIn": "Amaitu saio-hasiera nabigatzailean",
   "playbackFromSpotify": "MixMusic-en, Spotify-tik",
   "playbackFromYouTube": "MixMusic-en, YouTube Music-etik",

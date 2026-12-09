@@ -2874,6 +2874,8 @@
   "playbackErrorsDetailsOf": "mga detalye ng {title}",
   "playbackErrorsGroup": "Mga kamakailang error sa pag-playback",
   "playbackErrorsNone": "Walang track na hindi napatugtog mula nang magsimula ang MixMusic. Ang huling ilang hindi mapatugtog ay nakalista rito hanggang magsara ang MixMusic, kasama ang sinubukan.",
+  "playbackFindNew": "Maghanap ng bagong musika sa pamamagitan ng ListenBrainz",
+  "playbackFindNewDesc": "Nagdaragdag ng mga kanta ng mga artist na kapareho ng dalawang pinakamadalas mong patugtugin sa autoplay at mga radyo, na natagpuan sa pamamagitan ng MusicBrainz at ListenBrainz, dalawang bukas na serbisyo. Naka-off sa simula: habang naka-on, ipinapadala ng MixMusic sa kanila ang mga pangalan at genre ng dalawang artist na iyon, hindi kailanman ang history mo, at wala sa private session.",
   "playbackFinishSignIn": "Tapusin ang pag-sign in sa browser mo",
   "playbackFromSpotify": "Sa MixMusic, mula sa Spotify",
   "playbackFromYouTube": "Sa MixMusic, mula sa YouTube Music",

@@ -2875,6 +2875,8 @@
   "playbackErrorsDetailsOf": "detalles de {title}",
   "playbackErrorsGroup": "Erros recentes de reprodución",
   "playbackErrorsNone": "Ningunha canción deixou de reproducirse desde que MixMusic se iniciou. As últimas que o fagan aparecen aquí ata que MixMusic se peche, co que se tentou.",
+  "playbackFindNew": "Atopa música nova con ListenBrainz",
+  "playbackFindNewDesc": "Engade á reprodución automática e ás radios cancións de artistas semellantes aos dous que máis reproduces, atopados a través de MusicBrainz e ListenBrainz, dous servizos abertos. Está desactivado ao principio: mentres está activado, MixMusic envíalles os nomes e os xéneros eses dous artistas, nunca o teu historial, e nada nunha sesión privada.",
   "playbackFinishSignIn": "Remata de iniciar sesión no navegador",
   "playbackFromSpotify": "En MixMusic, desde Spotify",
   "playbackFromYouTube": "En MixMusic, desde YouTube Music",

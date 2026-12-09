@@ -2874,6 +2874,8 @@
   "playbackErrorsDetailsOf": "{title} వివరాలు",
   "playbackErrorsGroup": "ఇటీవలి ప్లేబ్యాక్ లోపాలు",
   "playbackErrorsNone": "MixMusic ప్రారంభమైనప్పటి నుండి ఏ ట్రాక్ ప్లే కావడంలో విఫలం కాలేదు. విఫలమయ్యే చివరి కొన్ని ట్రాక్‌లు, ఏమి ప్రయత్నించబడిందో దానితో పాటు, MixMusic మూసే వరకు ఇక్కడ జాబితా చేయబడతాయి.",
+  "playbackFindNew": "ListenBrainz ద్వారా కొత్త సంగీతాన్ని కనుగొనండి",
+  "playbackFindNewDesc": "మీరు ఎక్కువగా ప్లే చేసే ఇద్దరు కళాకారుల వంటి కళాకారుల పాటలను ఆటోప్లే మరియు రేడియోలకు జోడిస్తుంది. వాటిని MusicBrainz మరియు ListenBrainz అనే రెండు ఓపెన్ సేవల ద్వారా కనుగొంటుంది. మొదట ఆఫ్‌లో ఉంటుంది: ఆన్‌లో ఉన్నప్పుడు MixMusic వాటికి ఆ ఇద్దరు కళాకారుల పేర్లు, శైలులు పంపుతుంది, మీ చరిత్రను ఎప్పుడూ పంపదు, ప్రైవేట్ సెషన్‌లో ఏమీ పంపదు.",
   "playbackFinishSignIn": "మీ బ్రౌజర్‌లో సైన్ ఇన్‌ను పూర్తి చేయండి",
   "playbackFromSpotify": "MixMusicలో, Spotify నుండి",
   "playbackFromYouTube": "MixMusicలో, YouTube Music నుండి",

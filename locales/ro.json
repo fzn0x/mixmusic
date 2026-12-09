@@ -2875,6 +2875,8 @@
   "playbackErrorsDetailsOf": "detalii despre {title}",
   "playbackErrorsGroup": "Erori recente de redare",
   "playbackErrorsNone": "Nicio piesă nu s-a putut reda de la pornirea MixMusic. Ultimele care nu se redau sunt listate aici până când se închide MixMusic, cu ce s-a încercat.",
+  "playbackFindNew": "Găsește muzică nouă prin ListenBrainz",
+  "playbackFindNewDesc": "Adaugă la redarea automată și la radiouri melodii ale unor artiști asemănători cu cei doi pe care îi asculți cel mai des, găsite prin MusicBrainz și ListenBrainz, două servicii deschise. Dezactivat la început: cât timp este activat, MixMusic le trimite numele și genurile acestor doi artiști, niciodată istoricul tău, și nimic într-o sesiune privată.",
   "playbackFinishSignIn": "Termină conectarea în browser",
   "playbackFromSpotify": "În MixMusic, din Spotify",
   "playbackFromYouTube": "În MixMusic, din YouTube Music",

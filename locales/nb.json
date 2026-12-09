@@ -2875,6 +2875,8 @@
   "playbackErrorsDetailsOf": "detaljer om {title}",
   "playbackErrorsGroup": "Nylige avspillingsfeil",
   "playbackErrorsNone": "Ingen låter har feilet siden MixMusic startet. De siste som feiler, listes her til MixMusic lukkes, med det som ble prøvd.",
+  "playbackFindNew": "Finn ny musikk via ListenBrainz",
+  "playbackFindNewDesc": "Legger til sanger av artister som ligner på de to du spiller mest i autoavspilling og radioer, funnet via MusicBrainz og ListenBrainz, to åpne tjenester. Av som standard: mens den er på, sender MixMusic navnene og sjangrene til disse to artistene til dem, aldri historikken din, og ingenting i en privat økt.",
   "playbackFinishSignIn": "Fullfør innloggingen i nettleseren din",
   "playbackFromSpotify": "I MixMusic, fra Spotify",
   "playbackFromYouTube": "I MixMusic, fra YouTube Music",

@@ -2875,6 +2875,8 @@
   "playbackErrorsDetailsOf": "podrobnosti: {title}",
   "playbackErrorsGroup": "Nedávné chyby přehrávání",
   "playbackErrorsNone": "Od spuštění MixMusic se všechny skladby přehrály bez chyby. Posledních několik skladeb, které se přehrát nepodaří, se tu zobrazí až do zavření MixMusic, spolu s tím, co se zkoušelo.",
+  "playbackFindNew": "Najděte novou hudbu přes ListenBrainz",
+  "playbackFindNewDesc": "Přidává do automatického přehrávání a rádií písně interpretů podobných dvěma, které posloucháte nejvíc. Hledá je přes MusicBrainz a ListenBrainz, dvě otevřené služby. Zpočátku je vypnuto: když je zapnuto, MixMusic jim posílá jména a žánry těchto dvou interpretů, nikdy vaši historii, a nic v soukromé relaci.",
   "playbackFinishSignIn": "Dokončete přihlášení ve svém prohlížeči",
   "playbackFromSpotify": "V aplikaci MixMusic, ze Spotify",
   "playbackFromYouTube": "V aplikaci MixMusic, z YouTube Music",

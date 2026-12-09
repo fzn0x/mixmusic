@@ -2875,6 +2875,8 @@
   "playbackErrorsDetailsOf": "detaljer om {title}",
   "playbackErrorsGroup": "Senaste uppspelningsfel",
   "playbackErrorsNone": "Ingen låt har misslyckats med att spelas sedan MixMusic startade. De senaste som gör det listas här tills MixMusic stängs, med vad som försöktes.",
+  "playbackFindNew": "Hitta ny musik via ListenBrainz",
+  "playbackFindNewDesc": "Lägger till låtar av artister som liknar de två du spelar mest i autouppspelning och radio, hittade via MusicBrainz och ListenBrainz, två öppna tjänster. Avstängt från början: medan det är på skickar MixMusic namnen och genrerna för de två artisterna till dem, aldrig din historik, och ingenting i en privat session.",
   "playbackFinishSignIn": "Slutför inloggningen i webbläsaren",
   "playbackFromSpotify": "I MixMusic, från Spotify",
   "playbackFromYouTube": "I MixMusic, från YouTube Music",

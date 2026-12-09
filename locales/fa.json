@@ -2875,6 +2875,8 @@
   "playbackErrorsDetailsOf": "جزئیات {title}",
   "playbackErrorsGroup": "خطاهای اخیر پخش",
   "playbackErrorsNone": "از شروع MixMusic پخش هیچ آهنگی ناموفق نبوده است. آخرین مواردی که ناموفق شوند، با آنچه امتحان شد، تا بسته شدن MixMusic اینجا فهرست می‌شوند.",
+  "playbackFindNew": "موسیقی تازه را با ListenBrainz پیدا کنید",
+  "playbackFindNewDesc": "آهنگ‌های هنرمندانی شبیه به دو هنرمندی را که بیشتر از همه پخش می‌کنید به پخش خودکار و رادیوها اضافه می‌کند و آن‌ها را از طریق MusicBrainz و ListenBrainz، دو سرویس باز، پیدا می‌کند. در ابتدا خاموش است: تا وقتی روشن باشد، MixMusic نام و سبک‌های آن دو هنرمند را برای آن‌ها می‌فرستد، هرگز تاریخچهٔ شما را نمی‌فرستد، و در نشست خصوصی هیچ چیزی نمی‌فرستد.",
   "playbackFinishSignIn": "ورود را در مرورگر خود کامل کنید",
   "playbackFromSpotify": "در MixMusic، از Spotify",
   "playbackFromYouTube": "در MixMusic، از YouTube Music",

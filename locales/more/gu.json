@@ -2874,6 +2874,8 @@
   "playbackErrorsDetailsOf": "{title} ની વિગતો",
   "playbackErrorsGroup": "તાજેતરની પ્લેબૅક ભૂલો",
   "playbackErrorsNone": "MixMusic શરૂ થયા પછી કોઈ ગીત વાગવામાં નિષ્ફળ ગયું નથી. જે છેલ્લાં થોડાં નિષ્ફળ જાય તે, શું પ્રયાસ કરવામાં આવ્યો તેની સાથે, MixMusic બંધ થાય ત્યાં સુધી અહીં સૂચિબદ્ધ રહે છે.",
+  "playbackFindNew": "ListenBrainz દ્વારા નવું સંગીત શોધો",
+  "playbackFindNewDesc": "તમે સૌથી વધુ વગાડો છો તે બે કલાકારો જેવા કલાકારોના ગીતો ઑટોપ્લે અને રેડિયોમાં ઉમેરે છે, જે MusicBrainz અને ListenBrainz, બે ખુલ્લી સેવાઓ દ્વારા શોધાય છે. શરૂઆતમાં બંધ હોય છે: ચાલુ હોય ત્યારે MixMusic તેમને તે બે કલાકારોનાં નામ અને શૈલીઓ મોકલે છે, તમારો ઇતિહાસ ક્યારેય નહીં, અને ખાનગી સત્રમાં કંઈ જ નહીં.",
   "playbackFinishSignIn": "તમારા બ્રાઉઝરમાં સાઇન ઇન પૂરું કરો",
   "playbackFromSpotify": "MixMusic માં, Spotify માંથી",
   "playbackFromYouTube": "MixMusic માં, YouTube Music માંથી",

@@ -42,7 +42,7 @@ func (s *shell) seekSlider(c *ui.Context, at *float64, most float64) ui.Element 
 	}
 	dur := time.Duration(most * float64(time.Second))
 	marks := func(p *ui.Painter, line ui.Rect, rtl bool) { s.paintMarks(p, line, dur, rtl) }
-	sl := wavySliderMarked(c.Key("seek"), at, 0, most, s.set.WavyProgress && s.st.Playing && !s.st.Loading, marks)
+	sl := wavySliderMarked(c.Key("seek"), at, 0, most, s.set.WavyProgress && s.st.Playing && !s.st.Loading, s.saving(), marks)
 	s.markTip(sl, dur, c.Theme().Space(5)/2, c.Direction() == ui.RightToLeft)
 	return sl
 }
@@ -53,13 +53,14 @@ func (s *shell) seekSlider(c *ui.Context, at *float64, most float64) ui.Element 
 // unless the computer asks for less motion, and lies flat once it isn't.
 // It drags and takes the keys as the theme's does.
 func wavySlider(c *ui.Context, v *float64, lo, hi float64, moving bool) ui.Element {
-	return wavySliderMarked(c, v, lo, hi, moving, nil)
+	return wavySliderMarked(c, v, lo, hi, moving, false, nil)
 }
 
 // wavySliderMarked is wavySlider, which marks paints on, over its track
 // and under its knob: line is where the knob's centre goes, from lo to
-// hi.
-func wavySliderMarked(c *ui.Context, v *float64, lo, hi float64, moving bool, marks func(p *ui.Painter, line ui.Rect, rtl bool)) ui.Element {
+// hi. The wave holds still under Reduced motion, and while saving is set:
+// while the computer runs on battery and the settings ease effects off.
+func wavySliderMarked(c *ui.Context, v *float64, lo, hi float64, moving, saving bool, marks func(p *ui.Painter, line ui.Rect, rtl bool)) ui.Element {
 	t := c.Theme()
 	kw := t.Space(5)
 	// The knob moves across the content box, half of it inside the
@@ -70,7 +71,7 @@ func wavySliderMarked(c *ui.Context, v *float64, lo, hi float64, moving bool, ma
 		frac = float32(min(max((*v-lo)/(hi-lo), 0), 1))
 	}
 	rtl := c.Direction() == ui.RightToLeft
-	still := c.Preferences().ReduceMotion
+	still := c.Preferences().ReduceMotion || saving
 	// Under Reduce Motion, both go to their ends at once.
 	rise := sl.Animate("wave", b2f(moving), waveEase)
 	held := sl.Animate("held", b2f(sl.Pressed()), 150*time.Millisecond)

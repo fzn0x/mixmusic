@@ -162,6 +162,9 @@ func newTestShellWith(t testing.TB, set func(o *app.Options), svc func(a *app.Ap
 	opts.ReadShow = func(context.Context, string) (media.Podcast, error) {
 		return media.Podcast{}, errors.New("no shows in tests")
 	}
+	// Nor does the computer's power: it is plugged in until a test puts it
+	// on battery (battery_test.go).
+	opts.OnBattery = testOnBattery.Load
 	if set != nil {
 		set(&opts)
 	}

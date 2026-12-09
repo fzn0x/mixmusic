@@ -9,21 +9,30 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/player"
 )
 
-// batteryShell is a test shell on a fake power source: plug(true) puts the
-// computer on battery, and plug(false) plugs it in, as the app's check of
-// the power finds (#675).
-func batteryShell(t *testing.T) (s *shell, plug func(on bool)) {
+// testOnBattery is the power of the computer the test shells see: plugged
+// in, until plugOf puts it on battery (#675).
+var testOnBattery atomic.Bool
+
+// plugOf returns a function that puts the computer of s on battery, with
+// true, or plugs it in, as the app's check of the power finds. A test's
+// computer is plugged in again when it ends.
+func plugOf(t testing.TB, s *shell) (plug func(on bool)) {
 	t.Helper()
-	var on atomic.Bool
-	s = newTestShellOf(t, func(o *app.Options) { o.OnBattery = on.Load })
-	return s, func(v bool) {
-		on.Store(v)
+	t.Cleanup(func() { testOnBattery.Store(false) })
+	return func(on bool) {
+		testOnBattery.Store(on)
 		s.a.CheckPower()
 	}
+}
+
+// batteryShell is a test shell with the computer's power to change.
+func batteryShell(t *testing.T) (s *shell, plug func(on bool)) {
+	t.Helper()
+	s = newTestShell(t)
+	return s, plugOf(t, s)
 }
 
 // TestBatterySaving tells the shell to ease effects off while the
@@ -148,6 +157,75 @@ func TestBatteryDialogs(t *testing.T) {
 			if solid := magenta == blue; solid != battery {
 				t.Errorf("%s with battery %v: the dialog is solid %v (%v over one tile, %v over another)", theme, battery, solid, magenta, blue)
 			}
+		}
+	}
+}
+
+// TestBatteryWavy holds the wave of the seek bar still while the computer
+// runs on battery, as under Reduced motion, and has it move again when it
+// is plugged in; the mini player's progress and the notch's bars too.
+func TestBatteryWavy(t *testing.T) {
+	s := playingAt(t)
+	plug := plugOf(t, s)
+	setWavy(t, s, true)
+	tt := ui.NewTester(s.view, 1280, 820)
+	tt.Frame()
+	tt.Advance(waveEase + 100*time.Millisecond)
+	mini := ui.NewTester(s.miniView, 420, 132)
+	mini.Frame()
+	mini.Advance(waveEase + 100*time.Millisecond)
+	for _, battery := range []bool{false, true, false} {
+		plug(battery)
+		tt.Frame()
+		mini.Frame()
+		tt.Advance(waveEase)
+		mini.Advance(waveEase)
+		bar, small := seekPixels(t, tt), miniSeekPixels(t, mini, 420)
+		tt.Advance(wavePeriod / 4)
+		mini.Advance(wavePeriod / 4)
+		if moved := differ(seekPixels(t, tt), bar) != 0; moved == battery {
+			t.Errorf("battery %v: the seek bar's wave moved %v", battery, moved)
+		}
+		if moved := differ(miniSeekPixels(t, mini, 420), small) != 0; moved == battery {
+			t.Errorf("battery %v: the mini player's wave moved %v", battery, moved)
+		}
+	}
+}
+
+// TestBatteryNotchBars holds the notch's bars still while the computer
+// runs on battery, and has them dance again when it is plugged in.
+func TestBatteryNotchBars(t *testing.T) {
+	x := playingNotch(t, testHousing)
+	plug := plugOf(t, x.s)
+	for _, battery := range []bool{false, true, false} {
+		plug(battery)
+		x.frame()
+		before := append([]byte(nil), x.tt.Image().Pix...)
+		x.advance(700 * time.Millisecond)
+		if moved := !bytes.Equal(before, x.tt.Image().Pix); moved == battery {
+			t.Errorf("battery %v: the bars moved %v", battery, moved)
+		}
+	}
+}
+
+// TestBatterySungWords lights each word whole as it starts while the
+// computer runs on battery, as under Reduced motion, and word by word, as
+// sung, when it is plugged in.
+func TestBatterySungWords(t *testing.T) {
+	s, tt := sungIn(t, "en", lanterns, 2100*time.Millisecond)
+	plug := plugOf(t, s)
+	at := wordsAt(t, s, tt, "Lanterns drifting home", "Lanterns", "drifting", "home")
+	for _, battery := range []bool{false, true, false} {
+		plug(battery)
+		s.drain()
+		tt.Frame()
+		img := tt.Image()
+		whole := lit(t, s, img, at[1], "drifting")
+		if whole != battery {
+			t.Errorf("battery %v: the word just begun is lit whole %v", battery, whole)
+		}
+		if lit(t, s, img, at[2], "home") {
+			t.Errorf("battery %v: a word that wasn't sung is lit", battery)
 		}
 	}
 }

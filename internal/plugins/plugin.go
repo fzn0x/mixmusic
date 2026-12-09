@@ -59,8 +59,10 @@ type plugin struct {
 	listeners        map[player.Event][]*listener
 	unsubscribe      func()
 	analyser         sobek.Value
-	views            []*View
-	stopping         bool
+	// sockets counts the plugin's open sockets (socket.go).
+	sockets  atomic.Int32
+	views    []*View
+	stopping bool
 	// wants tells, beside the loop, which events of the player the
 	// plugin listens to; progressing is set while a progress event waits
 	// on the loop.

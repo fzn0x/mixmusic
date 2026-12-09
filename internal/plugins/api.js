@@ -107,6 +107,16 @@
                 return native.addClipSource(String(source.id), (track) => clip.call(source, track));
             },
         }),
+        net: Object.freeze({
+            connect: async (host, port) => {
+                const socket = await native.connect(String(host), Number(port));
+                return Object.freeze({
+                    write: (data) => socket.write(data),
+                    read: async (length) => new Uint8Array(await socket.read(Number(length))),
+                    close: () => socket.close(),
+                });
+            },
+        }),
         commands: Object.freeze({
             register: ({ id, title, shortcut, run }) => native.registerCommand(String(id), String(title), String(shortcut ?? ""), run),
         }),

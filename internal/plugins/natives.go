@@ -180,6 +180,12 @@ func (pl *plugin) natives() *sobek.Object {
 		return remover(pl.addPlaylistSource(id, function(call.Argument(1), "the source's read")))
 	})
 
+	// Sockets to the apps of this computer (socket.go).
+	set("connect", func(host string, port int) sobek.Value {
+		return pl.async(func(ctx context.Context) (any, error) { return pl.connect(ctx, host, port) },
+			func(v any) sobek.Value { return v.(*socket).object() })
+	})
+
 	// The interface.
 	set("toast", func(message, tone string) { h.toast(message, tone) })
 	set("navigate", func(path string) { h.navigate(path) })

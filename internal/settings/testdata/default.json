@@ -76,6 +76,7 @@
   },
   "exclusiveMode": false,
   "autoplay": true,
+  "autoplayPlays": "balanced",
   "songSpeed": 1,
   "podcastSpeed": 1,
   "pitch": 0,

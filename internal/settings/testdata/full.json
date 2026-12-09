@@ -132,6 +132,7 @@
   },
   "exclusiveMode": true,
   "autoplay": false,
+  "autoplayPlays": "discover",
   "songSpeed": 1.25,
   "podcastSpeed": 1.5,
   "pitch": -2.35,

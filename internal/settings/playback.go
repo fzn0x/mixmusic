@@ -123,6 +123,10 @@ type Playback struct {
 	ExclusiveMode bool `json:"exclusiveMode"`
 	// Autoplay continues with similar tracks when the queue ends.
 	Autoplay bool `json:"autoplay"`
+	// AutoplayPlays is how many of the songs Autoplay adds are by artists
+	// new to the user: Familiar, Balanced or Discover (#593). Balanced at
+	// first.
+	AutoplayPlays AutoplayPlays `json:"autoplayPlays"`
 	// SongSpeed plays songs faster or slower, at their own pitch, from
 	// MinSpeed to MaxSpeed by SpeedStep: 1 is their own speed. Only what
 	// MixMusic's own player plays takes it; Spotify plays its own tracks
@@ -242,6 +246,7 @@ func defaultPlayback() Playback {
 	p.Loudness = true
 	p.LoudnessLevel = DefaultLoudnessLevel
 	p.Autoplay = true
+	p.AutoplayPlays = AutoplayBalanced
 	p.SongSpeed = 1
 	p.PodcastSpeed = 1
 	p.KeepPitch = true
@@ -296,6 +301,7 @@ func (p Playback) clean(d Playback) Playback {
 	if !slices.Contains(AutomixBarChoices, p.AutomixBars) {
 		p.AutomixBars = d.AutomixBars
 	}
+	p.AutoplayPlays = p.AutoplayPlays.clean()
 	p.OutputDevice = p.OutputDevice.clean()
 	p.SongSpeed = CleanSpeed(p.SongSpeed)
 	p.PodcastSpeed = CleanSpeed(p.PodcastSpeed)

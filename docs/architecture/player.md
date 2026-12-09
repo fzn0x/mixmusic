@@ -65,6 +65,21 @@
   the queue ends on it, or MixMusic quits or is suspended (`Flush`,
   from the state last published). On the computer playback moved to,
   the time counts from the takeover.
+- **Giving way to other apps' sound** (`othersound.go`, #670): the app's
+  services, if they have `OtherSounds`, read whether another app plays
+  sound (`Heard`: sound, and a call that holds a communications stream),
+  while the settings ask and the music plays on this computer
+  (`PlaysHere`: not a cast output, a Spotify Connect device that isn't
+  this one's, or a room's shared music). `otherSync` starts and stops the
+  reading after each task. A sound that lasts `otherLoudFor` pauses the
+  music as `Sleeping` does, or fades the music down by a dip that
+  scales the gain of the volume on its curve (`lowered`, `volume.Curve.Position`), the volume the user set never moving; quiet that lasts
+  `otherQuietFor` and no call brings it back. The player plays again only
+  what it paused: `otherUser`, from a Pause, seek or skip, and a play
+  seen in the state, cancel it. A first reading that sounds, as the music
+  starts, is ignored until it has been quiet. A Spotify device that
+  refuses the lower volume pauses instead. The detector per system is
+  the app's: `output.WatchOtherSound`, Windows only so far.
 - **The sleep timer** (`sleep.go`, #594): a timer of minutes runs on the
   monotonic clock, and its fade starts so that half a second of silence
   comes before the pause (`checkSleep`). A timer that ends with a track

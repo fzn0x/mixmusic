@@ -2,11 +2,14 @@ package main
 
 import (
 	"context"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/remote"
 	"github.com/fzn0x/mixmusic/internal/remote/remotetest"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -96,5 +99,65 @@ func TestPhoneRemoteByAddress(t *testing.T) {
 	}
 	if want := remotePath(found[0].ID); s.router.Path() != want {
 		t.Errorf("adding the desktop went to %q, want %q", s.router.Path(), want)
+	}
+}
+
+// lookCounter is a phone's Discovery that counts its looks, each once it
+// ended.
+type lookCounter struct {
+	remote.Discovery
+	mu    sync.Mutex
+	looks int
+}
+
+func (d *lookCounter) Browse(ctx context.Context) ([]remote.Found, error) {
+	found, err := d.Discovery.Browse(ctx)
+	d.mu.Lock()
+	d.looks++
+	d.mu.Unlock()
+	return found, err
+}
+
+func (d *lookCounter) count() int {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.looks
+}
+
+// TestPhoneRemoteComputersLookAgain finds a computer that turns remote
+// control on after the computers' page looked, with nothing else to draw
+// the page: it looks again every while it shows. On CI's iPhone the look of
+// the page's first frame missed the computer the runner had just
+// announced, and the page said "No computer found yet" until the check
+// gave up, a minute later.
+func TestPhoneRemoteComputersLookAgain(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	n := remotetest.New()
+	desk := newRemoteShell(t, n, "Desktop")
+	const every = 50 * time.Millisecond
+	d := &lookCounter{Discovery: n}
+	s := newRemoteShellOf(t, n, "Phone", func(o *app.Options) { o.Remote.Discovery, o.Remote.FindEvery = d, every })
+	tt := testerOf(t, s, 390, 844)
+	show(s, tt, morePath)
+	tapOn(t, s, tt, s.lk.words(locales.RemoteTitle()))
+	for deadline := time.Now().Add(5 * time.Second); d.count() == 0; time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the page didn't look")
+		}
+	}
+	if err := desk.a.Remote().SetOn(true); err != nil {
+		t.Fatal(err)
+	}
+	// Only the frames the page asks for: no input, and no Frame. The app's
+	// own look every while comes seconds after this.
+	start := d.count()
+	for deadline := time.Now().Add(time.Second); !tt.HasText("Desktop") || d.count() < start+2; {
+		if time.Now().After(deadline) {
+			t.Fatalf("the page looked %d times more, and shows %q", d.count()-start, tt.Texts())
+		}
+		time.Sleep(every / 2)
+		s.drain()
+		tt.Advance(every)
 	}
 }

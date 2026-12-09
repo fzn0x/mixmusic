@@ -230,6 +230,39 @@ func moveSongs(files string, move func(string) (string, bool)) error {
 			}
 		}
 	}
+	if path := filepath.Join(files, "queues.json"); exists(path) {
+		var set struct {
+			Queues []map[string]json.RawMessage `json:"queues"`
+		}
+		if err := readJSON(path, &set); err != nil {
+			return &Error{Problem: Damaged, Entry: "queues.json", Err: err}
+		}
+		for _, held := range set.Queues {
+			var saved map[string]json.RawMessage
+			if json.Unmarshal(held["saved"], &saved) != nil {
+				continue
+			}
+			var tracks []media.Track
+			if json.Unmarshal(saved["tracks"], &tracks) != nil || len(tracks) == 0 {
+				continue
+			}
+			for i, t := range tracks {
+				if id, ok := moveID(t.ID); ok {
+					tracks[i].ID = id
+				}
+			}
+			var err error
+			if saved["tracks"], err = json.Marshal(tracks); err != nil {
+				return err
+			}
+			if held["saved"], err = json.Marshal(saved); err != nil {
+				return err
+			}
+		}
+		if err := writeJSON(path, set); err != nil {
+			return err
+		}
+	}
 	if path := filepath.Join(files, "local-copies.json"); exists(path) {
 		data, err := os.ReadFile(path)
 		if err != nil {

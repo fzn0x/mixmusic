@@ -327,7 +327,7 @@ func (s *shell) itemTile(c *ui.Context, key string, it media.Item, tracks []medi
 	case it.Podcast != nil:
 		s.podcastTile(c, key, *it.Podcast)
 	case it.Track != nil:
-		s.trackTile(c, key, *it.Track, tracks)
+		s.trackTileNote(c, key, *it.Track, tracks, it.Note)
 	}
 }
 
@@ -465,11 +465,26 @@ func (s *shell) artistTile(c *ui.Context, key string, a media.Artist) {
 }
 
 func (s *shell) trackTile(c *ui.Context, key string, t media.Track, queue []media.Track) {
+	s.trackTileNote(c, key, t, queue, "")
+}
+
+// trackTileNote is a track's tile with a line under its artists, as why a
+// song is on Picked for you (#593): the song of such a tile can be hidden
+// from suggestions.
+func (s *shell) trackTileNote(c *ui.Context, key string, t media.Track, queue []media.Track, note string) {
 	cur, ok := s.st.Current()
 	active := ok && cur.Track.ID == t.ID
 	// Its play circle has the queue's buttons beside it (queuebutton.go).
 	s.songTile = &t
-	open, play := s.artTile(c, key, t.Artwork, t.Title, names(t.Artists), t.Source, false, active, true, func(m *ui.Menu) { s.trackMenu(m, t) })
+	subtitle := names(t.Artists)
+	if note != "" {
+		subtitle = strings.Join([]string{subtitle, note}, " · ")
+	}
+	open, play := s.artTile(c, key, t.Artwork, t.Title, subtitle, t.Source, false, active, true, func(m *ui.Menu) {
+		s.suggestedSong = note != ""
+		s.trackMenu(m, t)
+		s.suggestedSong = false
+	})
 	s.songTile = nil
 	switch {
 	case play:

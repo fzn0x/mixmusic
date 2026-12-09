@@ -271,6 +271,9 @@ type shell struct {
 	// songTile is the song whose tile is being built, whose play circle
 	// has the queue's buttons beside it (queuebutton.go).
 	songTile *media.Track
+	// suggestedSong is set while the menu of a song of Picked for you is built:
+	// it can be hidden from suggestions (suggestions.go).
+	suggestedSong bool
 	// versions are the versions of the albums the lists showed, and the
 	// version each album's page shows (versions.go).
 	versions albumVersions

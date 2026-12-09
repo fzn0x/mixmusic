@@ -13,6 +13,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -212,6 +213,15 @@ func (s *shell) addedGroup(e settings.HomeShelf) *homeGroup {
 		title, items = locales.ShelvesTopMonth(), s.topMonthItems()
 	case e.Key == homeDownloads:
 		title, items = locales.ShelvesDownloads(), s.downloadedItems()
+	case e.Key == homeNotPlayed:
+		title, items = locales.ShelvesNotPlayedLately(), s.notPlayedItems()
+	case e.Key == homePicked:
+		title = locales.ShelvesPicked()
+		l := fetch(s, e.Key, s.svc.Collection.Picked)
+		g.done, g.err = l.done, l.err
+		if l.done && l.err == nil {
+			items = s.pickedItems(l.value)
+		}
 	case strings.HasPrefix(e.Key, homePlaylist):
 		id := strings.TrimPrefix(e.Key, homePlaylist)
 		if g.source == media.SourceLocal {
@@ -311,6 +321,45 @@ func (s *shell) downloadedItems() []media.Item {
 	return s.memo(homeDownloads, s.kept.Version(), func() homeMemo {
 		return homeMemo{items: trackItems(slices.Clone(s.kept.Tracks())), ok: true}
 	}).items
+}
+
+// notPlayedItems are the songs played often before the last 30 days and
+// little since (#593), as the play log counts them.
+func (s *shell) notPlayedItems() []media.Item {
+	return s.memo(homeNotPlayed, s.svc.Collection.Version(), func() homeMemo {
+		return homeMemo{items: trackItems(s.svc.Collection.NotPlayedLately()), ok: true}
+	}).items
+}
+
+// pickedItems are the songs of Picked for you, each with the line that says
+// why it is there, but those the user hid since.
+func (s *shell) pickedItems(picks []app.Pick) []media.Item {
+	var items []media.Item
+	for _, p := range picks {
+		if s.svc.Collection.SuggestionHidden(p.Track) {
+			continue
+		}
+		t := p.Track
+		items = append(items, media.Item{Kind: media.ItemTrack, Track: &t, Note: pickReason(p)})
+	}
+	return items
+}
+
+// pickReason is the line of a song of Picked for you.
+func pickReason(p app.Pick) string {
+	switch p.Reason {
+	case app.PickLike:
+		return locales.PickedReasonLike()
+	case app.PickFollow:
+		return locales.PickedReasonFollow()
+	case app.PickHistory:
+		return locales.PickedReasonHistory()
+	case app.PickSong:
+		return locales.PickedReasonSong(p.Of)
+	case app.PickArtist:
+		return locales.PickedReasonArtist(p.Of)
+	}
+	return locales.PickedReasonNew()
 }
 
 // mixShelf returns the title and the tracks of the mix of id, as the

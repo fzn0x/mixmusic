@@ -320,6 +320,9 @@ func (c *Collection) ShowSuggestion(t media.Track) { c.a.taste.Unhide(c.a.asSong
 // how many came back.
 func (c *Collection) BringBackHidden() int { return c.a.taste.BringBack() }
 
+// SuggestionHidden reports whether the song t is hidden from suggestions.
+func (c *Collection) SuggestionHidden(t media.Track) bool { return c.a.taste.Hidden(c.a.asSong(t)) }
+
 // HiddenSuggestions is how many songs are hidden from suggestions.
 func (c *Collection) HiddenSuggestions() int {
 	_, _, hidden := c.a.taste.Sizes()

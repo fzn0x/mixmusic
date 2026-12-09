@@ -347,6 +347,8 @@ func (s *shell) addShelfMenu(m *ui.Menu, full []settings.HomeShelf) {
 	item(m, homeRecent, locales.HomeEditRecent())
 	item(m, homeTopMonth, locales.HomeEditMostPlayed())
 	item(m, homeDownloads, locales.RailDownloads())
+	item(m, homePicked, locales.ShelvesPicked())
+	item(m, homeNotPlayed, locales.ShelvesNotPlayedLately())
 }
 
 // followedEverywhere returns the artists the user follows, in MixMusic,

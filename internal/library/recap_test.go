@@ -51,6 +51,7 @@ func TestRecap(t *testing.T) {
 		{glass, day(2026, 3, 5, 11)},
 		{moss, day(2026, 3, 6, 9)},
 		{ep, day(2026, 3, 6, 10)},
+		{ep, day(2026, 4, 9, 10)},
 		{glass, day(2026, 7, 1, 9)},
 		{kite, day(2026, 12, 1, 9)},
 	})
@@ -58,6 +59,10 @@ func TestRecap(t *testing.T) {
 		t.Errorf("years = %v", got)
 	}
 	r := l.Recap(2026)
+	// Five days have music on them: a day with only an episode on it is not one.
+	if r.Days != 5 {
+		t.Errorf("days = %d, want 5", r.Days)
+	}
 	if r.Plays != 7 || r.Minutes != 5+4*4+3+5 {
 		t.Errorf("plays %d, minutes %d", r.Plays, r.Minutes)
 	}

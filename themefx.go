@@ -56,16 +56,17 @@ func (s *shell) coverTint(c *ui.Context, fallback ui.Color, tone toning) tint {
 	if art, ok := parseColor(s.artColor); ok && s.artColor != "" {
 		from = art
 	}
-	return s.tint.follow(c, col(toned(from, tone.lo, tone.hi, tone.sat)))
+	return s.tint.follow(c, col(toned(from, tone.lo, tone.hi, tone.sat)), s.still(c))
 }
 
 // follow has the tint change to want, from the colour it shows now, over
-// tintFade; at once while the computer asks for less motion.
-func (t *tint) follow(c *ui.Context, want ui.Color) tint {
+// tintFade; at once while still is set: while the computer asks for less
+// motion, or runs on battery (battery.go).
+func (t *tint) follow(c *ui.Context, want ui.Color, still bool) tint {
 	now := c.Now()
 	switch {
 	// A clock set back would hold the change halfway.
-	case t.at.IsZero(), c.Preferences().ReduceMotion, now.Before(t.at):
+	case t.at.IsZero(), still, now.Before(t.at):
 		t.from, t.to, t.at = want, want, now.Add(-tintFade)
 	case want != t.to:
 		t.from, t.to, t.at = t.color(now), want, now
@@ -134,7 +135,7 @@ func (s *shell) burstAt(c *ui.Context) time.Time {
 		// A clock set back would hold the burst.
 		s.impact.at = now.Add(-burstFor)
 	}
-	if id == "" || c.Preferences().ReduceMotion {
+	if id == "" || s.still(c) {
 		return time.Time{}
 	}
 	return s.impact.at

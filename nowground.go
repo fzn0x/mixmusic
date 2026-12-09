@@ -109,13 +109,13 @@ type blurFade struct {
 	at        time.Time
 }
 
-// show has b fade in from now over the cover shown, at once while the
-// computer asks for less motion.
-func (f *blurFade) show(c *ui.Context, b *ui.Bitmap) blurFade {
+// show has b fade in from now over the cover shown, at once while still is
+// set: while the computer asks for less motion, or runs on battery.
+func (f *blurFade) show(c *ui.Context, b *ui.Bitmap, still bool) blurFade {
 	now := c.Now()
 	switch {
 	case b == nil, b == f.cur:
-	case f.cur == nil, c.Preferences().ReduceMotion:
+	case f.cur == nil, still:
 		f.cur, f.prev, f.at = b, nil, now.Add(-tintFade)
 	default:
 		f.cur, f.prev, f.at = b, f.cur, now
@@ -150,7 +150,7 @@ func (s *shell) nowGroundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 		from = art
 	}
 	tone := groundTone(k.dark)
-	t := s.coverGround.tint.follow(c, col(groundReadable(toned(from, tone.lo, tone.hi, tone.sat), inks)))
+	t := s.coverGround.tint.follow(c, col(groundReadable(toned(from, tone.lo, tone.hi, tone.sat), inks)), s.still(c))
 	fade := func(p *ui.Painter) {
 		if t.changing(p.Now()) {
 			p.AnimationFrame()
@@ -173,7 +173,7 @@ func (s *shell) nowGroundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 		if len(cur.Track.Artwork) > 0 {
 			b = s.art.blurredOn(c, artworkURL(cur.Track.Artwork, 96), 96, inks)
 		}
-		f := s.coverGround.blur.show(c, b)
+		f := s.coverGround.blur.show(c, b, s.still(c))
 		foot := ground == settings.GroundBlurGradient
 		return func(p *ui.Painter, r ui.Rect) {
 			// The cover's colour, until its blur comes.
@@ -199,7 +199,7 @@ func (s *shell) nowGroundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 	// The lights: the cover's colour in two, the accent, as it reads on
 	// the ground, in a third.
 	accent := col(groundReadable(nrgba(k.accent), inks))
-	drift := ground == settings.GroundDrifting && !c.Preferences().ReduceMotion && s.groundMoves()
+	drift := ground == settings.GroundDrifting && !s.still(c) && s.groundMoves()
 	lights := &s.coverGround.lights
 	return func(p *ui.Painter, r ui.Rect) {
 		cc := t.color(p.Now())

@@ -36,6 +36,7 @@ func (s *shell) view(c *ui.Context) {
 	s.followLink()
 	// The private session's toast shows with this frame's (privatesession.go).
 	s.privateToast()
+	s.missingFontToast()
 	s.toasts(c)
 	s.fileToast(c)
 	s.runShortcuts(c)

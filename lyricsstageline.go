@@ -210,6 +210,7 @@ func (s *shell) stageLineView(c *ui.Context, v stageLineView) ui.Element {
 // words as they light. The ball is the crisp copy's alone.
 func (s *shell) stageLineText(c *ui.Context, v stageLineView, size float32) {
 	st := v.style
+	s.seeLetters(v.text)
 	font := ui.Font{Family: st.family, Size: size, Weight: st.weight, LineHeight: st.leading}
 	plain := func(ink ui.Color) ui.Element {
 		return textAlign(ui.Text(c, v.text).Font(st.family).FontSize(size).FontWeight(st.weight).LineHeight(st.leading).TextColor(ink), v.side)

@@ -89,6 +89,7 @@ func (s *shell) trackSwipes(t media.Track) mobile.SwipeOptions {
 // trackRowBody is the row of a track itself, as trackRow shows it.
 func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tracks []media.Track, current bool, o trackListOptions) {
 	k := &s.lk
+	s.seeTrack(t)
 	rowKey := key + "-" + count(i) + "-" + t.ID
 	row := ui.Row(c.Key(rowKey)).Height(k.row).Padding(0, 8).Gap(16).Radius(k.radiusSm)
 	ink, sub := k.text, k.muted

@@ -283,6 +283,7 @@ type lyricsTextOptions struct {
 // up on.
 func (s *shell) lyricsTextWith(c *ui.Context, text string, words []lyrics.Word, o lyricsTextOptions) ui.Element {
 	k := &s.lk
+	s.seeLetters(text)
 	e := textAlign(ui.Text(c, text).FontSize(o.size).FontWeight(k.leadWeight()).TextColor(o.ink).Padding(o.padY, o.padX), o.side)
 	if len(words) == 0 {
 		return e

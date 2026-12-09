@@ -41,6 +41,7 @@ var id3Fields = []struct {
 	{Genre, []string{"TCON"}},
 	{ISRC, []string{"TSRC"}},
 	{Cover, []string{"APIC"}},
+	{Lyrics, []string{"USLT", "SYLT"}},
 }
 
 // id3v22 are the frames of ID3v2.2 a tag of 2.4 takes, by their names in
@@ -328,6 +329,9 @@ func newID3Frames(version byte, t Tags, fields Fields, old id3Tag) []id3Frame {
 		b.WriteByte(0) // the description, empty
 		b.Write(t.Cover.Data)
 		out = append(out, id3Frame{id: "APIC", data: b.Bytes()})
+	}
+	if fields&Lyrics != 0 {
+		out = append(out, id3Lyrics(version, t)...)
 	}
 	return out
 }

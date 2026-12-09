@@ -40330,6 +40330,22 @@ func (msgs Messages) RecapCardHeading(year int) string {
 	return Catalog.Format(msgs.locale, "recapCardHeading", map[string]any{"year": year})
 }
 
+// RecapCardHeadingSoFar says "YOUR {year, number, ::group-off} SO FAR"
+// in the language the app shows.
+//
+// The heading of the card Save image makes from Your year, while the year
+// is not over yet, in place of recapCardHeading.
+func RecapCardHeadingSoFar(year int) string { return In(i18n.Locale()).RecapCardHeadingSoFar(year) }
+
+// RecapCardHeadingSoFar says "YOUR {year, number, ::group-off} SO FAR"
+// in the language of msgs.
+//
+// The heading of the card Save image makes from Your year, while the year
+// is not over yet, in place of recapCardHeading.
+func (msgs Messages) RecapCardHeadingSoFar(year int) string {
+	return Catalog.Format(msgs.locale, "recapCardHeadingSoFar", map[string]any{"year": year})
+}
+
 // RecapCardMinutes says "minutes of music, {plays, plural, one {# track} other {# tracks}}"
 // in the language the app shows.
 func RecapCardMinutes(plays int) string { return In(i18n.Locale()).RecapCardMinutes(plays) }
@@ -40338,6 +40354,24 @@ func RecapCardMinutes(plays int) string { return In(i18n.Locale()).RecapCardMinu
 // in the language of msgs.
 func (msgs Messages) RecapCardMinutes(plays int) string {
 	return Catalog.Format(msgs.locale, "recapCardMinutes", map[string]any{"plays": plays})
+}
+
+// RecapCardSpan says "{from, date, ::MMMMd} to {until, date, ::MMMMd}"
+// in the language the app shows.
+//
+// The days the card of Your year covers while the year is not over yet,
+// under the minutes: from 1 January to today.
+func RecapCardSpan(from time.Time, until time.Time) string {
+	return In(i18n.Locale()).RecapCardSpan(from, until)
+}
+
+// RecapCardSpan says "{from, date, ::MMMMd} to {until, date, ::MMMMd}"
+// in the language of msgs.
+//
+// The days the card of Your year covers while the year is not over yet,
+// under the minutes: from 1 January to today.
+func (msgs Messages) RecapCardSpan(from time.Time, until time.Time) string {
+	return Catalog.Format(msgs.locale, "recapCardSpan", map[string]any{"from": from, "until": until})
 }
 
 // RecapDetail says "{detail}, {plays, plural, one {# play} other {# plays}}"
@@ -40362,6 +40396,22 @@ func (msgs Messages) RecapFileName(year int) string {
 	return Catalog.Format(msgs.locale, "recapFileName", map[string]any{"year": year})
 }
 
+// RecapFileNameSoFar says "MixMusic {year, number, ::group-off} so far"
+// in the language the app shows.
+//
+// The name the square card of Your year is saved under while the year is
+// not over yet, in place of recapFileName.
+func RecapFileNameSoFar(year int) string { return In(i18n.Locale()).RecapFileNameSoFar(year) }
+
+// RecapFileNameSoFar says "MixMusic {year, number, ::group-off} so far"
+// in the language of msgs.
+//
+// The name the square card of Your year is saved under while the year is
+// not over yet, in place of recapFileName.
+func (msgs Messages) RecapFileNameSoFar(year int) string {
+	return Catalog.Format(msgs.locale, "recapFileNameSoFar", map[string]any{"year": year})
+}
+
 // RecapFileNameStory says "MixMusic {year, number, ::group-off} story"
 // in the language the app shows.
 func RecapFileNameStory(year int) string { return In(i18n.Locale()).RecapFileNameStory(year) }
@@ -40370,6 +40420,22 @@ func RecapFileNameStory(year int) string { return In(i18n.Locale()).RecapFileNam
 // in the language of msgs.
 func (msgs Messages) RecapFileNameStory(year int) string {
 	return Catalog.Format(msgs.locale, "recapFileNameStory", map[string]any{"year": year})
+}
+
+// RecapFileNameStorySoFar says "MixMusic {year, number, ::group-off} so far story"
+// in the language the app shows.
+//
+// The name the story card of Your year is saved under while the year is not
+// over yet, in place of recapFileNameStory.
+func RecapFileNameStorySoFar(year int) string { return In(i18n.Locale()).RecapFileNameStorySoFar(year) }
+
+// RecapFileNameStorySoFar says "MixMusic {year, number, ::group-off} so far story"
+// in the language of msgs.
+//
+// The name the story card of Your year is saved under while the year is not
+// over yet, in place of recapFileNameStory.
+func (msgs Messages) RecapFileNameStorySoFar(year int) string {
+	return Catalog.Format(msgs.locale, "recapFileNameStorySoFar", map[string]any{"year": year})
 }
 
 // RecapFound says "You found {count, plural, one {# new artist} other {# new artists}}."
@@ -40398,6 +40464,26 @@ func RecapHeadline(year int, tracks string, minutes string) string {
 // and {minutes} recapMinutes, which the page shows a little bolder.
 func (msgs Messages) RecapHeadline(year int, tracks string, minutes string) string {
 	return Catalog.Format(msgs.locale, "recapHeadline", map[string]any{"year": year, "tracks": tracks, "minutes": minutes})
+}
+
+// RecapHeadlineSoFar says "So far in {year, number, ::group-off} you played {tracks} for {minutes}."
+// in the language the app shows.
+//
+// The headline of Your year, a tab of Stats, while the year is not over
+// yet, in place of recapHeadline. {tracks} is recapTracksPlayed and
+// {minutes} recapMinutes, which the page shows a little bolder.
+func RecapHeadlineSoFar(year int, tracks string, minutes string) string {
+	return In(i18n.Locale()).RecapHeadlineSoFar(year, tracks, minutes)
+}
+
+// RecapHeadlineSoFar says "So far in {year, number, ::group-off} you played {tracks} for {minutes}."
+// in the language of msgs.
+//
+// The headline of Your year, a tab of Stats, while the year is not over
+// yet, in place of recapHeadline. {tracks} is recapTracksPlayed and
+// {minutes} recapMinutes, which the page shows a little bolder.
+func (msgs Messages) RecapHeadlineSoFar(year int, tracks string, minutes string) string {
+	return Catalog.Format(msgs.locale, "recapHeadlineSoFar", map[string]any{"year": year, "tracks": tracks, "minutes": minutes})
 }
 
 // RecapLabel says "Your year"
@@ -40548,6 +40634,22 @@ func RecapTracksPlayed(count int) string { return In(i18n.Locale()).RecapTracksP
 // in the language of msgs.
 func (msgs Messages) RecapTracksPlayed(count int) string {
 	return Catalog.Format(msgs.locale, "recapTracksPlayed", map[string]any{"count": count})
+}
+
+// RecapYearSoFar says "{year, number, ::group-off} so far"
+// in the language the app shows.
+//
+// The chip of the year in course among the years of Your year, a tab of
+// Stats, while the year is not over yet.
+func RecapYearSoFar(year int) string { return In(i18n.Locale()).RecapYearSoFar(year) }
+
+// RecapYearSoFar says "{year, number, ::group-off} so far"
+// in the language of msgs.
+//
+// The chip of the year in course among the years of Your year, a tab of
+// Stats, while the year is not over yet.
+func (msgs Messages) RecapYearSoFar(year int) string {
+	return Catalog.Format(msgs.locale, "recapYearSoFar", map[string]any{"year": year})
 }
 
 // RefreshFailed says "Couldn't refresh: {error}"

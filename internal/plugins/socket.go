@@ -52,6 +52,50 @@ func (s *socket) close() {
 	})
 }
 
+// permit has the user say, the first time, whether the plugin may connect
+// to port of this computer: it waits for the answer while the question is
+// open, until the call's own minute is up, and keeps it for the plugin and
+// the port, until the user takes it back in Settings. A plugin that was
+// refused fails at once, with an error that starts "not allowed". With no
+// window to ask in, nothing is allowed, and nothing kept.
+func (pl *plugin) permit(ctx context.Context, port int) error {
+	addons := pl.h.a.Services().Addons
+	refused := fmt.Errorf("not allowed: the user doesn't let %s connect to port %d of this computer", pl.name, port)
+	if allowed, answered := addons.PluginPort(pl.id, port); answered {
+		if allowed {
+			return nil
+		}
+		return refused
+	}
+	// One question at a time: a plugin that asks again for the port waits
+	// for this answer, and finds it kept.
+	pl.h.asking.Lock()
+	defer pl.h.asking.Unlock()
+	if allowed, answered := addons.PluginPort(pl.id, port); answered {
+		if allowed {
+			return nil
+		}
+		return refused
+	}
+	pl.h.mu.Lock()
+	asker, _ := pl.h.ui.(PortAsker)
+	pl.h.mu.Unlock()
+	if asker == nil {
+		return errors.New("not allowed: there is no window to ask the user in")
+	}
+	allowed, answered := asker.AskPort(ctx, pl.id, pl.name, port)
+	if !answered {
+		return errors.New("the user didn't answer the question about the port in time")
+	}
+	if err := addons.SetPluginPort(pl.id, port, allowed); err != nil {
+		return err
+	}
+	if !allowed {
+		return refused
+	}
+	return nil
+}
+
 // connect opens a TCP connection to port of host, which must be this
 // computer. It closes as the plugin stops.
 func (pl *plugin) connect(ctx context.Context, host string, port int) (*socket, error) {
@@ -61,6 +105,9 @@ func (pl *plugin) connect(ctx context.Context, host string, port int) (*socket, 
 	}
 	if port < 1 || port > 65535 {
 		return nil, fmt.Errorf("port %d is not between 1 and 65535", port)
+	}
+	if err := pl.permit(ctx, port); err != nil {
+		return nil, err
 	}
 	if pl.sockets.Add(1) > maxSockets {
 		pl.sockets.Add(-1)

@@ -61,6 +61,17 @@ type testUI struct {
 	toasts  []string
 	paths   []string
 	changes int
+	// allowPorts is what the user answers to a plugin that asks to connect
+	// to a port, and asked what was asked, as "plugin:port".
+	allowPorts bool
+	asked      []string
+}
+
+func (u *testUI) AskPort(_ context.Context, plugin, _ string, port int) (allowed, answered bool) {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	u.asked = append(u.asked, fmt.Sprintf("%s:%d", plugin, port))
+	return u.allowPorts, true
 }
 
 func (u *testUI) Toast(message, tone string) {
@@ -112,7 +123,7 @@ func newTestHost(t *testing.T) *testHost {
 	stream.p = p
 	stream.mu.Unlock()
 	t.Cleanup(p.Close)
-	h := &testHost{Host: New(a, p), t: t, a: a, p: p, ui: &testUI{}, dir: filepath.Join(dir, "data")}
+	h := &testHost{Host: New(a, p), t: t, a: a, p: p, ui: &testUI{allowPorts: true}, dir: filepath.Join(dir, "data")}
 	h.SetUI(h.ui)
 	t.Cleanup(h.Close)
 	return h

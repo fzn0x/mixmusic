@@ -5,6 +5,7 @@
 package plugins
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"slices"
@@ -28,6 +29,16 @@ type UI interface {
 	Changed()
 }
 
+// PortAsker is a UI that can ask the user, in its window, whether a plugin
+// may connect to a port of this computer. A UI that isn't one lets no
+// plugin connect.
+type PortAsker interface {
+	// AskPort asks, naming the plugin, and waits for the answer: it reports
+	// whether the user allowed it, and whether they answered at all, which
+	// they haven't when ctx ends first, and the question goes away.
+	AskPort(ctx context.Context, plugin, name string, port int) (allowed, answered bool)
+}
+
 // Theme is the look plugins draw in: colours as CSS hex.
 type Theme struct {
 	Accent, AccentText, Text, Muted, Background, Surface string
@@ -42,6 +53,10 @@ type Theme struct {
 type Host struct {
 	a *app.App
 	p *player.Player
+
+	// asking has one question at a time go to the user, of the plugins that
+	// want to connect to a port (socket.go).
+	asking sync.Mutex
 
 	mu       sync.Mutex
 	running  map[string]*plugin

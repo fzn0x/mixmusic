@@ -336,3 +336,12 @@ func TestColorSource(t *testing.T) {
 		}
 	}
 }
+
+func TestPluginPortsClean(t *testing.T) {
+	s := Default()
+	s.PluginPorts = map[string]map[int]bool{"lights": {6742: true, 0: true, 70000: false}, "Bad ID": {80: true}}
+	got := s.Clean().PluginPorts
+	if len(got) != 1 || len(got["lights"]) != 1 || !got["lights"][6742] {
+		t.Errorf("PluginPorts = %v, want only lights on 6742", got)
+	}
+}

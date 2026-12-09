@@ -121,6 +121,33 @@
   "tagsMatchAll": true,
   "tagFilters": false,
   "hidePlayedEpisodes": true,
+  "playerBar": [
+    {
+      "key": "queue"
+    },
+    {
+      "key": "lyrics"
+    },
+    {
+      "key": "volume",
+      "hidden": true
+    }
+  ],
+  "sidebarPages": [
+    {
+      "key": "library"
+    },
+    {
+      "key": "home"
+    },
+    {
+      "key": "stats",
+      "hidden": true
+    }
+  ],
+  "swapSides": true,
+  "sidebarWidth": 260,
+  "panelWidth": 400,
   "spotifyPlayback": "match",
   "spotifyDevice": "device-1",
   "quality": "saver",

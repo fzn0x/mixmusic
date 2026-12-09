@@ -30,6 +30,7 @@ type Settings struct {
 	Lyrics
 	Home
 	Library
+	Window
 	Playback
 	Cache
 	Translation
@@ -50,6 +51,7 @@ func Default() Settings {
 	s.Lyrics = defaultLyrics()
 	s.Home = defaultHome()
 	s.Library = defaultLibrary()
+	s.Window = defaultWindow()
 	s.Playback = defaultPlayback()
 	s.Cache = defaultCache()
 	s.Downloads = defaultDownloads()
@@ -126,6 +128,7 @@ func (s Settings) Clean() Settings {
 	s.Lyrics = s.Lyrics.clean()
 	s.Home = s.Home.clean()
 	s.Library = s.Library.clean(d.Library)
+	s.Window = s.Window.clean()
 	s.Playback = s.Playback.clean(d.Playback)
 	s.Cache = s.Cache.clean()
 	s.Translation = s.Translation.clean()

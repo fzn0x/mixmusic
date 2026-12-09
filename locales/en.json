@@ -2444,6 +2444,14 @@
   "@cmdViewFloatingLyricsLock": {
     "description": "A command of the command palette, of a global shortcut in Settings › Shortcuts › From any app, and an item of the tray icon's menu on Linux: locks the floating lyrics, so that clicks pass through them to the windows under them, or unlocks them, so that they can be dragged again."
   },
+  "cmdViewFullPlayer": "Show or hide the full-screen player",
+  "@cmdViewFullPlayer": {
+    "description": "A command of the command palette and of Settings › Shortcuts: opens the full-screen player, where the song playing fills the screen with its cover or music video, its controls and its lyrics or what plays next, or closes it."
+  },
+  "cmdViewFullScreen": "Full screen, or leave it",
+  "@cmdViewFullScreen": {
+    "description": "A command of the command palette and of Settings › Shortcuts (F11 on Windows and Linux, Control-Command-F on macOS): puts MixMusic's main window in full screen, filling its display, or takes it out of full screen."
+  },
   "cmdViewKeepOnTop": "Keep the window on top, or not",
   "cmdViewLyrics": "Show or hide the lyrics",
   "cmdViewLyricsStage": "Show or hide the full-screen lyrics",
@@ -6282,6 +6290,18 @@
       }
     }
   },
+  "fullPlayerAwake": "Showing the full-screen player",
+  "@fullPlayerAwake": {
+    "description": "Why MixMusic keeps the display from sleeping, which the system shows where it lists what keeps it awake: the full-screen player shows while music plays."
+  },
+  "fullPlayerClose": "Close the full-screen player",
+  "@fullPlayerClose": {
+    "description": "The label and tooltip of the close button at the top corner of the full-screen player, read by screen readers: it closes the player, and the window leaves the full screen the player put it in."
+  },
+  "fullPlayerTitle": "Full-screen player",
+  "@fullPlayerTitle": {
+    "description": "The label and tooltip of the button that opens the full-screen player, on the now playing page and over the player bar's cover, an item of the tray icon's menu beside Mini player, and the name screen readers read for the player itself: the song playing fills the screen with its cover or music video, its controls and its lyrics."
+  },
   "globalKeysAnnounce": "Press the keys of the global shortcut of {title}. Escape cancels, Backspace removes it.",
   "@globalKeysAnnounce": {
     "placeholders": {
@@ -9422,6 +9442,18 @@
   },
   "memoryUse": "Memory use",
   "menuActualSize": "Actual Size",
+  "menuEnterFullScreen": "Enter Full Screen",
+  "@menuEnterFullScreen": {
+    "description": "An item of the View menu of macOS's menu bar, in the title case of macOS's menus: puts MixMusic's window in full screen. It shows while the window isn't in full screen."
+  },
+  "menuExitFullScreen": "Exit Full Screen",
+  "@menuExitFullScreen": {
+    "description": "An item of the View menu of macOS's menu bar, in the title case of macOS's menus: takes MixMusic's window out of full screen. It shows while the window is in full screen."
+  },
+  "menuFullPlayer": "Full-Screen Player",
+  "@menuFullPlayer": {
+    "description": "An item of the View menu of macOS's menu bar, in the title case of macOS's menus: opens the full-screen player, where the song playing fills the screen, or closes it."
+  },
   "menuRefreshPage": "Refresh This Page",
   "menuView": "View",
   "menuZoomDescription": "Makes everything larger or smaller: text, buttons and artwork.",

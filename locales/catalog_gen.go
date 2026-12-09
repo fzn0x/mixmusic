@@ -7990,6 +7990,46 @@ func (msgs Messages) CmdViewFloatingLyricsLock() string {
 	return Catalog.Format(msgs.locale, "cmdViewFloatingLyricsLock", nil)
 }
 
+// CmdViewFullPlayer says "Show or hide the full-screen player"
+// in the language the app shows.
+//
+// A command of the command palette and of Settings › Shortcuts: opens the
+// full-screen player, where the song playing fills the screen with its
+// cover or music video, its controls and its lyrics or what plays next, or
+// closes it.
+func CmdViewFullPlayer() string { return In(i18n.Locale()).CmdViewFullPlayer() }
+
+// CmdViewFullPlayer says "Show or hide the full-screen player"
+// in the language of msgs.
+//
+// A command of the command palette and of Settings › Shortcuts: opens the
+// full-screen player, where the song playing fills the screen with its
+// cover or music video, its controls and its lyrics or what plays next, or
+// closes it.
+func (msgs Messages) CmdViewFullPlayer() string {
+	return Catalog.Format(msgs.locale, "cmdViewFullPlayer", nil)
+}
+
+// CmdViewFullScreen says "Full screen, or leave it"
+// in the language the app shows.
+//
+// A command of the command palette and of Settings › Shortcuts (F11 on
+// Windows and Linux, Control-Command-F on macOS): puts MixMusic's main
+// window in full screen, filling its display, or takes it out of full
+// screen.
+func CmdViewFullScreen() string { return In(i18n.Locale()).CmdViewFullScreen() }
+
+// CmdViewFullScreen says "Full screen, or leave it"
+// in the language of msgs.
+//
+// A command of the command palette and of Settings › Shortcuts (F11 on
+// Windows and Linux, Control-Command-F on macOS): puts MixMusic's main
+// window in full screen, filling its display, or takes it out of full
+// screen.
+func (msgs Messages) CmdViewFullScreen() string {
+	return Catalog.Format(msgs.locale, "cmdViewFullScreen", nil)
+}
+
 // CmdViewKeepOnTop says "Keep the window on top, or not"
 // in the language the app shows.
 func CmdViewKeepOnTop() string { return In(i18n.Locale()).CmdViewKeepOnTop() }
@@ -19494,6 +19534,64 @@ func (msgs Messages) FormatWeekdayDayMonth(date time.Time) string {
 	return Catalog.Format(msgs.locale, "formatWeekdayDayMonth", map[string]any{"date": date})
 }
 
+// FullPlayerAwake says "Showing the full-screen player"
+// in the language the app shows.
+//
+// Why MixMusic keeps the display from sleeping, which the system shows
+// where it lists what keeps it awake: the full-screen player shows while
+// music plays.
+func FullPlayerAwake() string { return In(i18n.Locale()).FullPlayerAwake() }
+
+// FullPlayerAwake says "Showing the full-screen player"
+// in the language of msgs.
+//
+// Why MixMusic keeps the display from sleeping, which the system shows
+// where it lists what keeps it awake: the full-screen player shows while
+// music plays.
+func (msgs Messages) FullPlayerAwake() string {
+	return Catalog.Format(msgs.locale, "fullPlayerAwake", nil)
+}
+
+// FullPlayerClose says "Close the full-screen player"
+// in the language the app shows.
+//
+// The label and tooltip of the close button at the top corner of the
+// full-screen player, read by screen readers: it closes the player, and the
+// window leaves the full screen the player put it in.
+func FullPlayerClose() string { return In(i18n.Locale()).FullPlayerClose() }
+
+// FullPlayerClose says "Close the full-screen player"
+// in the language of msgs.
+//
+// The label and tooltip of the close button at the top corner of the
+// full-screen player, read by screen readers: it closes the player, and the
+// window leaves the full screen the player put it in.
+func (msgs Messages) FullPlayerClose() string {
+	return Catalog.Format(msgs.locale, "fullPlayerClose", nil)
+}
+
+// FullPlayerTitle says "Full-screen player"
+// in the language the app shows.
+//
+// The label and tooltip of the button that opens the full-screen player, on
+// the now playing page and over the player bar's cover, an item of the tray
+// icon's menu beside Mini player, and the name screen readers read for the
+// player itself: the song playing fills the screen with its cover or music
+// video, its controls and its lyrics.
+func FullPlayerTitle() string { return In(i18n.Locale()).FullPlayerTitle() }
+
+// FullPlayerTitle says "Full-screen player"
+// in the language of msgs.
+//
+// The label and tooltip of the button that opens the full-screen player, on
+// the now playing page and over the player bar's cover, an item of the tray
+// icon's menu beside Mini player, and the name screen readers read for the
+// player itself: the song playing fills the screen with its cover or music
+// video, its controls and its lyrics.
+func (msgs Messages) FullPlayerTitle() string {
+	return Catalog.Format(msgs.locale, "fullPlayerTitle", nil)
+}
+
 // GlobalKeysAnnounce says "Press the keys of the global shortcut of {title}. Escape cancels, Backspace removes it."
 // in the language the app shows.
 func GlobalKeysAnnounce(title string) string { return In(i18n.Locale()).GlobalKeysAnnounce(title) }
@@ -30342,6 +30440,60 @@ func MenuActualSize() string { return In(i18n.Locale()).MenuActualSize() }
 // in the language of msgs.
 func (msgs Messages) MenuActualSize() string {
 	return Catalog.Format(msgs.locale, "menuActualSize", nil)
+}
+
+// MenuEnterFullScreen says "Enter Full Screen"
+// in the language the app shows.
+//
+// An item of the View menu of macOS's menu bar, in the title case of
+// macOS's menus: puts MixMusic's window in full screen. It shows while the
+// window isn't in full screen.
+func MenuEnterFullScreen() string { return In(i18n.Locale()).MenuEnterFullScreen() }
+
+// MenuEnterFullScreen says "Enter Full Screen"
+// in the language of msgs.
+//
+// An item of the View menu of macOS's menu bar, in the title case of
+// macOS's menus: puts MixMusic's window in full screen. It shows while the
+// window isn't in full screen.
+func (msgs Messages) MenuEnterFullScreen() string {
+	return Catalog.Format(msgs.locale, "menuEnterFullScreen", nil)
+}
+
+// MenuExitFullScreen says "Exit Full Screen"
+// in the language the app shows.
+//
+// An item of the View menu of macOS's menu bar, in the title case of
+// macOS's menus: takes MixMusic's window out of full screen. It shows while
+// the window is in full screen.
+func MenuExitFullScreen() string { return In(i18n.Locale()).MenuExitFullScreen() }
+
+// MenuExitFullScreen says "Exit Full Screen"
+// in the language of msgs.
+//
+// An item of the View menu of macOS's menu bar, in the title case of
+// macOS's menus: takes MixMusic's window out of full screen. It shows while
+// the window is in full screen.
+func (msgs Messages) MenuExitFullScreen() string {
+	return Catalog.Format(msgs.locale, "menuExitFullScreen", nil)
+}
+
+// MenuFullPlayer says "Full-Screen Player"
+// in the language the app shows.
+//
+// An item of the View menu of macOS's menu bar, in the title case of
+// macOS's menus: opens the full-screen player, where the song playing fills
+// the screen, or closes it.
+func MenuFullPlayer() string { return In(i18n.Locale()).MenuFullPlayer() }
+
+// MenuFullPlayer says "Full-Screen Player"
+// in the language of msgs.
+//
+// An item of the View menu of macOS's menu bar, in the title case of
+// macOS's menus: opens the full-screen player, where the song playing fills
+// the screen, or closes it.
+func (msgs Messages) MenuFullPlayer() string {
+	return Catalog.Format(msgs.locale, "menuFullPlayer", nil)
 }
 
 // MenuRefreshPage says "Refresh This Page"

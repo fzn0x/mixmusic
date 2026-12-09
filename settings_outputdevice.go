@@ -33,7 +33,9 @@ func (s *shell) outputDeviceRow(c *ui.Context) {
 				chosen = titles[i]
 			}
 		}
-		if s.selectOf(c.Key("output-device"), &chosen, titles).Width(260).Label(locales.OutputDevice()).Changed() {
+		// In a window as narrow as a phone's, the menu gives up width to
+		// the button beside it, which would run past the row's end (#1117).
+		if s.selectOf(c.Key("output-device"), &chosen, titles).Width(260).MinWidth(120).Shrink(1).Label(locales.OutputDevice()).Changed() {
 			if i := slices.Index(titles, chosen); i >= 0 {
 				s.chooseOutput(choices[i].Device)
 			}

@@ -257,6 +257,7 @@
   "showInTitle": true,
   "keepOnTop": false,
   "miniPanel": "",
+  "miniShape": "bar",
   "miniZoom": 0,
   "mediaKeys": true,
   "assistantControl": false,

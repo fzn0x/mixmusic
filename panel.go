@@ -219,7 +219,7 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 		}
 		if !current && hovered && !s.queuePicking() {
 			if s.iconButton(c, "q-remove-"+it.UID, "close", locales.PanelRemoveTrack(t.Title), false, 14).Clicked() {
-				s.p.RemoveAt(i)
+				s.takeFromQueue(it.UID, t.Title)
 			}
 		}
 		// A finger has no right click, and holding an entry drags it: on a
@@ -717,7 +717,7 @@ func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
 			s.notes = append(s.notes, notice(locales.PanelPlaysNext(t.Title)))
 		}
 		if queued != s.st.Index && m.Item(locales.PanelRemoveFromQueue()).Chosen() {
-			s.p.RemoveAt(queued)
+			s.takeFromQueueAt(queued)
 		}
 	default:
 		if m.Item(locales.PlayerPlay()).Chosen() {

@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "włącz",
   "audioAsAccountDesc": "Przy opcji Tylko gdy YouTube prosi o zalogowanie MixMusic pobiera dźwięk utworu przez twoje konto YouTube Music, gdy utwór nie odtwarza się bez zalogowania, na przykład taki, który YouTube odtwarza tylko zalogowanym widzom. Przy opcji Każdy utwór pobiera tak dźwięk każdego utworu, aby uzyskać wyższy bitrate YouTube Music Premium. YouTube może oznaczyć konto używane w ten sposób, a utwory pobierane w ten sposób startują wolniej.",
   "audioAsAccountEvery": "Każdy utwór",
+  "audioAsAccountNotFirst": "MixMusic używa innego konta Google twojej sesji niż pierwsze. Nie można wskazać yt-dlp, przez które konto ma pobierać dźwięk, więc utwory są pobierane bez logowania. Wybierz pierwsze konto lub jeden z jego kanałów w Ustawienia › Konta, aby dźwięk był pobierany przez nie.",
   "audioAsAccountOff": "Wyłączone",
   "audioAsAccountSignIn": "Przy opcji Tylko gdy YouTube prosi o zalogowanie MixMusic pobiera dźwięk utworu przez twoje konto YouTube Music, gdy utwór nie odtwarza się bez zalogowania, na przykład taki, który YouTube odtwarza tylko zalogowanym widzom. Przy opcji Każdy utwór pobiera tak dźwięk każdego utworu, aby uzyskać wyższy bitrate YouTube Music Premium. YouTube może oznaczyć konto używane w ten sposób, a utwory pobierane w ten sposób startują wolniej. Najpierw zaloguj się w YouTube Music w sekcji Konta.",
   "audioAsAccountTitle": "Odtwarzaj dźwięk przez twoje konto",

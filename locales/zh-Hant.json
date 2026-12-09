@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "開啟",
   "audioAsAccountDesc": "選擇「僅在 YouTube 要求登入時」時，若曲目不登入就無法播放（例如 YouTube 只向已登入使用者播放的曲目），MixMusic 會用你的 YouTube Music 帳號要求該曲目的音訊。選擇「每首曲目」時，為了取得 YouTube Music Premium 較高的位元率，MixMusic 會用這種方式要求每首曲目的音訊。YouTube 可能會標記以這種方式使用的帳號，用這種方式要求的曲目也會較慢開始播放。",
   "audioAsAccountEvery": "每首曲目",
+  "audioAsAccountNotFirst": "MixMusic 使用的是你工作階段中第一個以外的 Google 帳號。yt-dlp 無法指定以哪個帳號要求，因此曲目會在未登入狀態下要求。請在「設定 › 帳號」中選擇第一個帳號或其頻道之一，以該帳號要求。",
   "audioAsAccountOff": "關閉",
   "audioAsAccountSignIn": "選擇「僅在 YouTube 要求登入時」時，若曲目不登入就無法播放（例如 YouTube 只向已登入使用者播放的曲目），MixMusic 會用你的 YouTube Music 帳號要求該曲目的音訊。選擇「每首曲目」時，為了取得 YouTube Music Premium 較高的位元率，MixMusic 會用這種方式要求每首曲目的音訊。YouTube 可能會標記以這種方式使用的帳號，用這種方式要求的曲目也會較慢開始播放。請先在帳號中登入 YouTube Music。",
   "audioAsAccountTitle": "以你的帳號播放音訊",

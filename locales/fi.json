@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "ota käyttöön",
   "audioAsAccountDesc": "Valinnalla Vain kun YouTube pyytää kirjautumaan MixMusic pyytää kappaleen äänen YouTube Music -tilisi nimissä, kun kappale ei soi kirjautumatta, kuten kappale, jonka YouTube toistaa vain kirjautuneille katsojille. Valinnalla Kaikki kappaleet se pyytää näin jokaisen kappaleen, YouTube Music Premiumin suuremman bittinopeuden vuoksi. YouTube voi merkitä näin käytetyn tilin, ja näin pyydetyt kappaleet alkavat hitaammin.",
   "audioAsAccountEvery": "Kaikki kappaleet",
+  "audioAsAccountNotFirst": "MixMusic käyttää istuntosi muuta Google-tiliä kuin ensimmäistä. yt-dlp:lle ei voi kertoa, minkä tilin nimissä pyytää, joten kappaleet pyydetään uloskirjautuneena. Valitse ensimmäinen tili tai jokin sen kanavista kohdassa Asetukset › Tilit, niin pyyntö tehdään sen nimissä.",
   "audioAsAccountOff": "Pois",
   "audioAsAccountSignIn": "Valinnalla Vain kun YouTube pyytää kirjautumaan MixMusic pyytää kappaleen äänen YouTube Music -tilisi nimissä, kun kappale ei soi kirjautumatta, kuten kappale, jonka YouTube toistaa vain kirjautuneille katsojille. Valinnalla Kaikki kappaleet se pyytää näin jokaisen kappaleen, YouTube Music Premiumin suuremman bittinopeuden vuoksi. YouTube voi merkitä näin käytetyn tilin, ja näin pyydetyt kappaleet alkavat hitaammin. Kirjaudu ensin YouTube Musiciin tileissä.",
   "audioAsAccountTitle": "Toista ääni tilisi kautta",

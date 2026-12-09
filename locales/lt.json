@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "įjungti",
   "audioAsAccountDesc": "Su „Tik kai YouTube prašo prisijungti“ MixMusic prašo takelio garso kaip jūsų YouTube Music paskyra, kai takelis negroja neprisijungus, pavyzdžiui, takelio, kurį YouTube groja tik prisijungusiems žiūrovams. Su „Kiekvienas takelis“ taip prašo kiekvieno takelio garso, dėl YouTube Music Premium didesnio bitrate. YouTube gali pažymėti taip naudojamą paskyrą, o taip prašomi takeliai startuoja lėčiau.",
   "audioAsAccountEvery": "Kiekvienas takelis",
+  "audioAsAccountNotFirst": "MixMusic naudoja kitą jūsų sesijos Google paskyrą, o ne pirmąją. yt-dlp negalima nurodyti, kuria paskyra prašyti, todėl takelių prašoma atsijungus. Pasirinkite pirmąją paskyrą arba vieną jos kanalų skiltyje Nustatymai › Paskyros, kad būtų prašoma kaip ja.",
   "audioAsAccountOff": "Išjungta",
   "audioAsAccountSignIn": "Su „Tik kai YouTube prašo prisijungti“ MixMusic prašo takelio garso kaip jūsų YouTube Music paskyra, kai takelis negroja neprisijungus, pavyzdžiui, takelio, kurį YouTube groja tik prisijungusiems žiūrovams. Su „Kiekvienas takelis“ taip prašo kiekvieno takelio garso, dėl YouTube Music Premium didesnio bitrate. YouTube gali pažymėti taip naudojamą paskyrą, o taip prašomi takeliai startuoja lėčiau. Pirmiausia paskyrose prisijunkite prie YouTube Music.",
   "audioAsAccountTitle": "Groti garsą kaip jūsų paskyra",

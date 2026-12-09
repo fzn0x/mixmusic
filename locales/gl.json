@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "activar",
   "audioAsAccountDesc": "Con Só cando YouTube pide iniciar sesión, MixMusic pide o audio dunha canción coa túa conta de YouTube Music cando a canción non se reproduce sen sesión iniciada, como unha que YouTube só reproduce para espectadores con sesión iniciada. Con Todas as cancións, pídeo así para cada canción, para a taxa de bits máis alta de YouTube Music Premium. YouTube pode marcar unha conta usada así, e as cancións pedidas así tardan máis en comezar.",
   "audioAsAccountEvery": "Todas as cancións",
+  "audioAsAccountNotFirst": "MixMusic usa outra conta de Google da túa sesión que non é a primeira. A yt-dlp non se lle pode dicir con que conta pedir, así que as pistas pídense sen sesión iniciada. Escolle a primeira conta, ou unha das súas canles, en Configuración › Contas para pedilas con ela.",
   "audioAsAccountOff": "Desactivado",
   "audioAsAccountSignIn": "Con Só cando YouTube pide iniciar sesión, MixMusic pide o audio dunha canción coa túa conta de YouTube Music cando a canción non se reproduce sen sesión iniciada, como unha que YouTube só reproduce para espectadores con sesión iniciada. Con Todas as cancións, pídeo así para cada canción, para a taxa de bits máis alta de YouTube Music Premium. YouTube pode marcar unha conta usada así, e as cancións pedidas así tardan máis en comezar. Primeiro inicia sesión en YouTube Music en contas.",
   "audioAsAccountTitle": "Reproducir o audio coa túa conta",

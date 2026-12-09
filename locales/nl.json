@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "aanzetten",
   "audioAsAccountDesc": "Met Alleen als YouTube vraagt om in te loggen vraagt MixMusic de audio van een nummer op als je YouTube Music-account wanneer het nummer niet afspeelt zonder in te loggen, zoals een nummer dat YouTube alleen voor ingelogde kijkers afspeelt. Met Elk nummer vraagt het zo de audio van elk nummer op, voor de hogere bitrate van YouTube Music Premium. YouTube kan een account markeren dat zo wordt gebruikt, en nummers die zo worden opgevraagd starten langzamer.",
   "audioAsAccountEvery": "Elk nummer",
+  "audioAsAccountNotFirst": "MixMusic gebruikt een ander Google-account van je sessie dan het eerste. yt-dlp kun je niet vertellen als welk account het moet opvragen, dus nummers worden uitgelogd opgevraagd. Kies het eerste account, of een van de kanalen ervan, in Instellingen › Accounts om als dat account op te vragen.",
   "audioAsAccountOff": "Uit",
   "audioAsAccountSignIn": "Met Alleen als YouTube vraagt om in te loggen vraagt MixMusic de audio van een nummer op als je YouTube Music-account wanneer het nummer niet afspeelt zonder in te loggen, zoals een nummer dat YouTube alleen voor ingelogde kijkers afspeelt. Met Elk nummer vraagt het zo de audio van elk nummer op, voor de hogere bitrate van YouTube Music Premium. YouTube kan een account markeren dat zo wordt gebruikt, en nummers die zo worden opgevraagd starten langzamer. Log eerst in bij YouTube Music onder accounts.",
   "audioAsAccountTitle": "Audio afspelen als jouw account",

@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "bật",
   "audioAsAccountDesc": "Với Chỉ khi YouTube yêu cầu đăng nhập, MixMusic yêu cầu âm thanh của một bài bằng tài khoản YouTube Music của bạn khi bài đó không phát được nếu chưa đăng nhập, chẳng hạn bài mà YouTube chỉ phát cho người xem đã đăng nhập. Với Mọi bài, MixMusic yêu cầu theo cách này cho mọi bài, để có tốc độ bit cao hơn của YouTube Music Premium. YouTube có thể gắn cờ một tài khoản dùng theo cách này, và các bài được yêu cầu theo cách này bắt đầu chậm hơn.",
   "audioAsAccountEvery": "Mọi bài",
+  "audioAsAccountNotFirst": "MixMusic đang dùng một tài khoản Google khác trong phiên của bạn, không phải tài khoản đầu tiên. yt-dlp không thể được chỉ định yêu cầu bằng tài khoản nào, nên các bài hát được yêu cầu khi chưa đăng nhập. Hãy chọn tài khoản đầu tiên, hoặc một kênh của nó, trong Cài đặt › Tài khoản để yêu cầu bằng tài khoản đó.",
   "audioAsAccountOff": "Tắt",
   "audioAsAccountSignIn": "Với Chỉ khi YouTube yêu cầu đăng nhập, MixMusic yêu cầu âm thanh của một bài bằng tài khoản YouTube Music của bạn khi bài đó không phát được nếu chưa đăng nhập, chẳng hạn bài mà YouTube chỉ phát cho người xem đã đăng nhập. Với Mọi bài, MixMusic yêu cầu theo cách này cho mọi bài, để có tốc độ bit cao hơn của YouTube Music Premium. YouTube có thể gắn cờ một tài khoản dùng theo cách này, và các bài được yêu cầu theo cách này bắt đầu chậm hơn. Trước tiên hãy đăng nhập vào YouTube Music trong phần tài khoản.",
   "audioAsAccountTitle": "Phát âm thanh bằng tài khoản của bạn",

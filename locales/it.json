@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "attiva",
   "audioAsAccountDesc": "Con Solo quando YouTube chiede di accedere, MixMusic richiede l’audio di un brano come il tuo account YouTube Music quando il brano non si riproduce senza accesso, come uno che YouTube riproduce solo per chi ha effettuato l’accesso. Con Ogni brano, lo richiede così per ogni brano, per il bitrate più alto di YouTube Music Premium. YouTube potrebbe segnalare un account usato in questo modo, e i brani richiesti così si avviano più lentamente.",
   "audioAsAccountEvery": "Ogni brano",
+  "audioAsAccountNotFirst": "MixMusic usa un altro account Google della tua sessione, non il primo. A yt-dlp non si può dire con quale account richiedere, quindi i brani vengono richiesti da disconnesso. Scegli il primo account, o uno dei suoi canali, in Impostazioni › Account per richiederli come lui.",
   "audioAsAccountOff": "Disattivato",
   "audioAsAccountSignIn": "Con Solo quando YouTube chiede di accedere, MixMusic richiede l’audio di un brano come il tuo account YouTube Music quando il brano non si riproduce senza accesso, come uno che YouTube riproduce solo per chi ha effettuato l’accesso. Con Ogni brano, lo richiede così per ogni brano, per il bitrate più alto di YouTube Music Premium. YouTube potrebbe segnalare un account usato in questo modo, e i brani richiesti così si avviano più lentamente. Prima accedi a YouTube Music negli account.",
   "audioAsAccountTitle": "Riproduci l’audio come il tuo account",

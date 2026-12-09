@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "ativar",
   "audioAsAccountDesc": "Com Só quando o YouTube pedir para entrar, o MixMusic pede o áudio de uma faixa como a sua conta do YouTube Music quando a faixa não toca sem estar conectado, como uma que o YouTube só toca para quem está conectado. Com Todas as faixas, ele pede assim o áudio de cada faixa, para a taxa de bits maior do YouTube Music Premium. O YouTube pode sinalizar uma conta usada assim, e as faixas pedidas assim começam mais devagar.",
   "audioAsAccountEvery": "Todas as faixas",
+  "audioAsAccountNotFirst": "O MixMusic usa outra conta Google da sua sessão que não é a primeira. Não dá para dizer ao yt-dlp com qual conta pedir, então as faixas são pedidas sem login. Escolha a primeira conta, ou um dos canais dela, em Configurações › Contas para pedir como ela.",
   "audioAsAccountOff": "Desativado",
   "audioAsAccountSignIn": "Com Só quando o YouTube pedir para entrar, o MixMusic pede o áudio de uma faixa como a sua conta do YouTube Music quando a faixa não toca sem estar conectado, como uma que o YouTube só toca para quem está conectado. Com Todas as faixas, ele pede assim o áudio de cada faixa, para a taxa de bits maior do YouTube Music Premium. O YouTube pode sinalizar uma conta usada assim, e as faixas pedidas assim começam mais devagar. Entre primeiro no YouTube Music em contas.",
   "audioAsAccountTitle": "Tocar o áudio como a sua conta",

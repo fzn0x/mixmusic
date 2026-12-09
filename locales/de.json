@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "einschalten",
   "audioAsAccountDesc": "Mit „Nur wenn YouTube eine Anmeldung verlangt“ fordert MixMusic das Audio eines Titels als dein Konto bei YouTube Music an, wenn der Titel ohne Anmeldung nicht läuft, etwa einen, den YouTube nur angemeldeten Zuschauern abspielt. Mit „Alle Titel“ fordert es so jeden Titel an, für die höhere Bitrate von YouTube Music Premium. YouTube kann ein so genutztes Konto markieren, und so angeforderte Titel starten langsamer.",
   "audioAsAccountEvery": "Alle Titel",
+  "audioAsAccountNotFirst": "MixMusic nutzt ein anderes Google-Konto deiner Sitzung als das erste. yt-dlp lässt sich nicht sagen, als welches Konto es anfragen soll, deshalb werden Titel abgemeldet angefragt. Wähle unter Einstellungen › Konten das erste Konto oder einen seiner Kanäle, um als dieses anzufragen.",
   "audioAsAccountOff": "Aus",
   "audioAsAccountSignIn": "Mit „Nur wenn YouTube eine Anmeldung verlangt“ fordert MixMusic das Audio eines Titels als dein Konto bei YouTube Music an, wenn der Titel ohne Anmeldung nicht läuft, etwa einen, den YouTube nur angemeldeten Zuschauern abspielt. Mit „Alle Titel“ fordert es so jeden Titel an, für die höhere Bitrate von YouTube Music Premium. YouTube kann ein so genutztes Konto markieren, und so angeforderte Titel starten langsamer. Melde dich zuerst unter Konten bei YouTube Music an.",
   "audioAsAccountTitle": "Audio als dein Konto wiedergeben",

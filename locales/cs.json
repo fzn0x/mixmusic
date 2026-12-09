@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "zapnout",
   "audioAsAccountDesc": "S volbou Jen když YouTube žádá o přihlášení MixMusic žádá o zvuk skladby jako váš účet YouTube Music, když se skladba bez přihlášení nepřehraje, například ta, kterou YouTube přehrává jen přihlášeným divákům. S volbou Všechny skladby takto žádá o každou skladbu, kvůli vyššímu datovému toku YouTube Music Premium. YouTube může takto používaný účet označit a takto vyžádané skladby začínají pomaleji.",
   "audioAsAccountEvery": "Všechny skladby",
+  "audioAsAccountNotFirst": "MixMusic používá jiný účet Google vaší relace než první. yt-dlp nelze říct, jako který účet má žádat, proto se skladby žádají odhlášeně. Vyberte první účet nebo jeden z jeho kanálů v Nastavení › Účty, aby se žádalo jako on.",
   "audioAsAccountOff": "Vypnuto",
   "audioAsAccountSignIn": "S volbou Jen když YouTube žádá o přihlášení MixMusic žádá o zvuk skladby jako váš účet YouTube Music, když se skladba bez přihlášení nepřehraje, například ta, kterou YouTube přehrává jen přihlášeným divákům. S volbou Všechny skladby takto žádá o každou skladbu, kvůli vyššímu datovému toku YouTube Music Premium. YouTube může takto používaný účet označit a takto vyžádané skladby začínají pomaleji. Nejprve se v účtech přihlaste k YouTube Music.",
   "audioAsAccountTitle": "Přehrávat zvuk jako váš účet",

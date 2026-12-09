@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "activer",
   "audioAsAccountDesc": "Avec Seulement quand YouTube demande de se connecter, MixMusic demande l’audio d’un titre avec votre compte YouTube Music quand le titre ne se lit pas sans être connecté, comme un titre que YouTube ne lit qu’aux utilisateurs connectés. Avec Tous les titres, il le demande ainsi pour chaque titre, pour le débit plus élevé de YouTube Music Premium. YouTube peut signaler un compte utilisé ainsi, et les titres demandés ainsi démarrent plus lentement.",
   "audioAsAccountEvery": "Tous les titres",
+  "audioAsAccountNotFirst": "MixMusic utilise un autre compte Google de votre session que le premier. yt-dlp ne peut pas savoir avec quel compte demander, donc les titres sont demandés sans être connecté. Choisissez le premier compte, ou l’une de ses chaînes, dans Réglages › Comptes pour demander avec lui.",
   "audioAsAccountOff": "Désactivé",
   "audioAsAccountSignIn": "Avec Seulement quand YouTube demande de se connecter, MixMusic demande l’audio d’un titre avec votre compte YouTube Music quand le titre ne se lit pas sans être connecté, comme un titre que YouTube ne lit qu’aux utilisateurs connectés. Avec Tous les titres, il le demande ainsi pour chaque titre, pour le débit plus élevé de YouTube Music Premium. YouTube peut signaler un compte utilisé ainsi, et les titres demandés ainsi démarrent plus lentement. Connectez-vous d’abord à YouTube Music dans les comptes.",
   "audioAsAccountTitle": "Lire l’audio avec votre compte",

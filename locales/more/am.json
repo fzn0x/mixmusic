@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "አብራ",
   "audioAsAccountDesc": "በ«YouTube እንዲገቡ ሲጠይቅ ብቻ»፣ አንድ ትራክ ሳይገቡ የማይጫወት ሲሆን፣ ለምሳሌ YouTube ለገቡ ተመልካቾች ብቻ የሚያጫውተው ትራክ፣ MixMusic የትራኩን ድምፅ እንደ YouTube Music መለያዎ ይጠይቃል። በ«እያንዳንዱ ትራክ»፣ ለYouTube Music Premium ከፍ ያለ ቢትሬት የእያንዳንዱን ትራክ ድምፅ በዚህ መንገድ ይጠይቃል። YouTube በዚህ መንገድ የተጠቀመን መለያ ምልክት ሊያደርግበት ይችላል፣ በዚህ መንገድ የተጠየቁ ትራኮችም ቀስ ብለው ይጀምራሉ።",
   "audioAsAccountEvery": "እያንዳንዱ ትራክ",
+  "audioAsAccountNotFirst": "MixMusic ከመጀመሪያው ሌላ የክፍለ ጊዜዎን Google መለያ እየተጠቀመ ነው። yt-dlp በየትኛው መለያ እንዲጠይቅ ሊነገረው ስለማይችል፣ ትራኮች ሳይገቡ ይጠየቃሉ። በእሱ ለመጠየቅ በቅንብሮች › መለያዎች ውስጥ የመጀመሪያውን መለያ ወይም ከሰርጦቹ አንዱን ይምረጡ።",
   "audioAsAccountOff": "ጠፍቷል",
   "audioAsAccountSignIn": "በ«YouTube እንዲገቡ ሲጠይቅ ብቻ»፣ አንድ ትራክ ሳይገቡ የማይጫወት ሲሆን፣ ለምሳሌ YouTube ለገቡ ተመልካቾች ብቻ የሚያጫውተው ትራክ፣ MixMusic የትራኩን ድምፅ እንደ YouTube Music መለያዎ ይጠይቃል። በ«እያንዳንዱ ትራክ»፣ ለYouTube Music Premium ከፍ ያለ ቢትሬት የእያንዳንዱን ትራክ ድምፅ በዚህ መንገድ ይጠይቃል። YouTube በዚህ መንገድ የተጠቀመን መለያ ምልክት ሊያደርግበት ይችላል፣ በዚህ መንገድ የተጠየቁ ትራኮችም ቀስ ብለው ይጀምራሉ። መጀመሪያ በመለያዎች ውስጥ ወደ YouTube Music ይግቡ።",
   "audioAsAccountTitle": "ድምፅን እንደ መለያዎ አጫውት",

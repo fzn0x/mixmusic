@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "bekapcsolás",
   "audioAsAccountDesc": "A Csak ha a YouTube bejelentkezést kér beállítással a MixMusic a YouTube Music-fiókként kéri le egy szám hangját, ha a szám bejelentkezés nélkül nem szól, például ha a YouTube csak bejelentkezett nézőknek játssza le. A Minden szám beállítással így kéri le minden szám hangját, a YouTube Music Premium nagyobb bitrátájáért. A YouTube megjelölhet egy így használt fiókot, és az így lekért számok lassabban indulnak.",
   "audioAsAccountEvery": "Minden szám",
+  "audioAsAccountNotFirst": "A MixMusic a munkamenet első fiókja helyett egy másik Google-fiókot használ. A yt-dlp-nek nem lehet megmondani, melyik fiókként kérjen, ezért a számokat kijelentkezve kéri le. Válaszd az első fiókot vagy annak egyik csatornáját a Beállítások › Fiókok alatt, hogy azzal kérje le.",
   "audioAsAccountOff": "Ki",
   "audioAsAccountSignIn": "A Csak ha a YouTube bejelentkezést kér beállítással a MixMusic a YouTube Music-fiókként kéri le egy szám hangját, ha a szám bejelentkezés nélkül nem szól, például ha a YouTube csak bejelentkezett nézőknek játssza le. A Minden szám beállítással így kéri le minden szám hangját, a YouTube Music Premium nagyobb bitrátájáért. A YouTube megjelölhet egy így használt fiókot, és az így lekért számok lassabban indulnak. Előbb jelentkezzen be a YouTube Music-ba a fiókoknál.",
   "audioAsAccountTitle": "Hang lejátszása a fiókkal",

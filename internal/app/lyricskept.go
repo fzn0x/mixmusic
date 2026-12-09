@@ -318,6 +318,11 @@ func (a *App) lookUpToKeep(j keepJob) {
 // audio of video: lyrics the cache kept of it go beside it, else they're
 // looked up.
 func (a *App) downloadDone(t media.Track, video string) {
+	if t.IsEpisode() {
+		// An episode has details to keep, not lyrics (episodedownloads.go).
+		go a.keepDetailsOf(t)
+		return
+	}
 	if a.lyricsKept(video) {
 		return
 	}
@@ -335,7 +340,7 @@ func (a *App) fillDownloadsLyrics() {
 		snap := a.downloads.Snapshot()
 		// The tracks as they were asked for: a Spotify track as Spotify's.
 		for _, t := range snap.Tracks() {
-			if k, ok := snap.Lookup(t.ID); ok && k.Video != "" && !a.lyricsKept(k.Video) {
+			if k, ok := snap.Lookup(t.ID); ok && k.Video != "" && !t.IsEpisode() && !a.lyricsKept(k.Video) {
 				a.keepLyricsOf(t, k.Video)
 			}
 		}

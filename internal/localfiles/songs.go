@@ -148,6 +148,10 @@ func mapPaths(s savedLinks, fn func(string) string) savedLinks {
 		f.Path = fn(f.Path)
 		out.Facts = append(out.Facts, f)
 	}
+	for _, o := range s.Own {
+		o.Path = fn(o.Path)
+		out.Own = append(out.Own, o)
+	}
 	return out
 }
 
@@ -198,6 +202,7 @@ func (x *Index) relinkHeld(merged map[string]string) (changed bool) {
 		return guessFacts(e.Path)
 	}
 	g := group(entries, saved, factsOf)
+	g.saved.Own = saved.Own
 	// What the copies' audio is, read once of each, may change which is
 	// the best, and which a new song's ID names.
 	if c.inspect != nil {
@@ -214,6 +219,7 @@ func (x *Index) relinkHeld(merged map[string]string) (changed bool) {
 		}
 		if read {
 			g = group(entries, saved, factsOf)
+			g.saved.Own = saved.Own
 		}
 	}
 	for _, s := range g.saved.Songs {
@@ -558,7 +564,7 @@ func (x *Index) Unlink(id string) error {
 
 // cloneLinks returns a copy of s that changes apart from it.
 func cloneLinks(s savedLinks) savedLinks {
-	out := savedLinks{Version: s.Version, Apart: slices.Clone(s.Apart), Facts: slices.Clone(s.Facts)}
+	out := savedLinks{Version: s.Version, Apart: slices.Clone(s.Apart), Facts: slices.Clone(s.Facts), Own: slices.Clone(s.Own)}
 	for _, sg := range s.Songs {
 		sg.Copies, sg.Linked = slices.Clone(sg.Copies), slices.Clone(sg.Linked)
 		out.Songs = append(out.Songs, sg)

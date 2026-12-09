@@ -93,12 +93,21 @@ func compareCopies(a, b Copy) int {
 // or an artist of its own in its tags, as a voice memo, or without a
 // length, has none: only the user links it.
 func matchKey(e Entry) string {
-	t := squash(fold(e.Title))
-	if t == "" || e.DurationMs <= 0 {
+	if e.DurationMs <= 0 {
+		return ""
+	}
+	return titleKey(e.Title, e.Artists)
+}
+
+// titleKey is matchKey of a title and artists alone: of a file's tags, or
+// of a track of a service. It is "" without a title or an artist.
+func titleKey(title string, artists []string) string {
+	t := squash(fold(title))
+	if t == "" {
 		return ""
 	}
 	var names []string
-	for _, a := range e.Artists {
+	for _, a := range artists {
 		if n := squash(fold(a)); n != "" {
 			names = append(names, n)
 		}
@@ -123,6 +132,9 @@ type savedLinks struct {
 	// links them again.
 	Apart []string     `json:"apart,omitempty"`
 	Facts []savedFacts `json:"facts,omitempty"`
+	// Own are the files the user chose to play for tracks of a service
+	// (#680). A file written before them has none, and is read as ever.
+	Own []savedOwn `json:"own,omitempty"`
 }
 
 // linksVersion is the version of local-copies.json.

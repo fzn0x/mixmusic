@@ -11291,7 +11291,7 @@
   "@otherAppsPausedToast": {
     "description": "Toast when MixMusic paused the music because another app started to play sound."
   },
-  "otherAppsResumeDescription": "Brings the music back once the other app has been quiet for 3 seconds. Only what this setting paused or lowered comes back, and pressing Play, Pause, seek or skip yourself cancels it.",
+  "otherAppsResumeDescription": "Plays the music again once the other app has been quiet for 3 seconds. Only music that this setting paused plays again, and pressing Play, Pause, seek or skip yourself cancels it.",
   "@otherAppsResumeDescription": {
     "description": "Description of the switch under Pause when another app plays sound in Settings › Playback › Sound, which turns on only while that one is on."
   },

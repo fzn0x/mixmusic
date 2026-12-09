@@ -50,11 +50,12 @@ type OtherSound struct {
 
 // WatchOptions are those of WatchOtherSound.
 type WatchOptions struct {
-	// Device is the ID of the device MixMusic plays on, as Devices tells
-	// it, "" for the system's default. The reading covers it, and the
-	// default communications device, so that a call on a headset counts
-	// while the music plays on speakers. It follows both as they change.
-	Device string
+	// Device returns the ID of the device MixMusic plays on, as Devices
+	// tells it, "" for the system's default, or is nil for it: it is called
+	// at each listing. The reading covers that device, and the default
+	// communications device, so that a call on a headset counts while the
+	// music plays on speakers. It follows both as they change.
+	Device func() string
 	// Exclude returns the IDs of the processes that are MixMusic's own,
 	// whose sound never counts: it is called at each listing of the
 	// sessions, so that the processes MixMusic starts, and ends, count

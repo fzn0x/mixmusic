@@ -388,6 +388,9 @@ type App struct {
 	global globalShortcuts
 	// metered is set while the system tells the connection is metered.
 	metered atomic.Bool
+	// connectHere is set while the Spotify Connect device that plays is this
+	// computer's own Spotify app (othersound.go).
+	connectHere atomic.Bool
 	// onBattery is set while the computer runs on battery, as last checked
 	// (power.go).
 	onBattery atomic.Bool

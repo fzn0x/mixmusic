@@ -366,6 +366,7 @@ func (d connectDevice) State(ctx context.Context) (*player.DeviceState, error) {
 	if err != nil || st == nil {
 		return nil, err
 	}
+	d.a.connectHere.Store(isThisComputer(st.Device))
 	return &player.DeviceState{
 		Playing:  st.Playing,
 		Progress: time.Duration(st.ProgressMs) * time.Millisecond,

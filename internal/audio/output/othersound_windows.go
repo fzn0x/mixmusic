@@ -204,8 +204,12 @@ func (w *soundWatch) deviceIDs(e *iMMDeviceEnumerator) (playing, comms string) {
 		id, _ := d.id()
 		return id
 	}
-	if w.o.Device != "" {
-		if d, err := e.device(w.o.Device); err == nil {
+	var chosen string
+	if w.o.Device != nil {
+		chosen = w.o.Device()
+	}
+	if chosen != "" {
+		if d, err := e.device(chosen); err == nil {
 			if st, serr := d.state(); serr == nil && st == deviceStateActive {
 				playing, _ = d.id()
 			}

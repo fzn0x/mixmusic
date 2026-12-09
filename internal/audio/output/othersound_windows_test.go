@@ -156,7 +156,7 @@ func TestWatchOtherSound(t *testing.T) {
 	excluded := false
 	var mu sync.Mutex
 	stop, err := WatchOtherSound(WatchOptions{
-		Device: dev.ID, NoCommunications: true, Changed: r.changed,
+		Device: func() string { return dev.ID }, NoCommunications: true, Changed: r.changed,
 		Exclude: func() map[uint32]bool {
 			mu.Lock()
 			defer mu.Unlock()

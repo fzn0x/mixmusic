@@ -11263,6 +11263,42 @@
   "nowPlayingWaiting": "waiting for the network",
   "onTopNoLonger": "MixMusic no longer stays on top",
   "onTopStays": "MixMusic stays on top of other windows",
+  "otherAppsActionDescription": "Pause stops the music. Lower keeps it playing at 20% of the volume, fading down in half a second and back up when the other app goes quiet.",
+  "@otherAppsActionDescription": {
+    "description": "Description of the choice under Pause when another app plays sound in Settings › Playback › Sound: pause the music or lower it."
+  },
+  "otherAppsActionLower": "Lower to 20%",
+  "@otherAppsActionLower": {
+    "description": "Option of the choice under Pause when another app plays sound in Settings › Playback › Sound: lower the music to 20% of the volume."
+  },
+  "otherAppsActionPause": "Pause",
+  "@otherAppsActionPause": {
+    "description": "Option of the choice under Pause when another app plays sound in Settings › Playback › Sound: pause the music."
+  },
+  "otherAppsActionTitle": "While another app plays sound",
+  "@otherAppsActionTitle": {
+    "description": "Title of the choice under Pause when another app plays sound in Settings › Playback › Sound: what the music does, pause or lower."
+  },
+  "otherAppsPauseDescription": "Pauses or lowers the music when a video, a game or a call plays sound in another app on this computer. A short ding doesn't count.",
+  "@otherAppsPauseDescription": {
+    "description": "Description of the switch in Settings › Playback › Sound that has the music give way while another app plays sound, on Windows."
+  },
+  "otherAppsPauseTitle": "Pause when another app plays sound",
+  "@otherAppsPauseTitle": {
+    "description": "Title of the switch in Settings › Playback › Sound that has the music pause, or lower, while another app plays sound, on Windows."
+  },
+  "otherAppsPausedToast": "Paused: another app plays sound",
+  "@otherAppsPausedToast": {
+    "description": "Toast when MixMusic paused the music because another app started to play sound."
+  },
+  "otherAppsResumeDescription": "Brings the music back once the other app has been quiet for 3 seconds. Only what this setting paused or lowered comes back, and pressing Play, Pause, seek or skip yourself cancels it.",
+  "@otherAppsResumeDescription": {
+    "description": "Description of the switch under Pause when another app plays sound in Settings › Playback › Sound, which turns on only while that one is on."
+  },
+  "otherAppsResumeTitle": "Play again when it goes quiet",
+  "@otherAppsResumeTitle": {
+    "description": "Title of the switch under Pause when another app plays sound in Settings › Playback › Sound: play the music again, or bring it back up, when the other app goes quiet."
+  },
   "outputBack": "Playing on {name} again",
   "@outputBack": {
     "description": "A notice, as the output device chosen comes back.",

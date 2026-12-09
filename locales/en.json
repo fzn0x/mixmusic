@@ -3578,6 +3578,16 @@
       }
     }
   },
+  "crossfadeAutomixOnFraction": "Songs blend on the beat, the next at the tempo of the one ending where it can. Others fade over {seconds} seconds.",
+  "@crossfadeAutomixOnFraction": {
+    "description": "crossfadeAutomixOn of a fade with a half second, as 2.5: write the form your language uses with fractions. In Settings › Playback › Sound, under the title Crossfade while Automix (crossfadeAutomix) is on. {seconds} is the fade of the songs it can't blend on the beat, as the Crossfade slider sets it, as 2.5.",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "2.5"
+      }
+    }
+  },
   "crossfadeBars": "{bars, plural, one {# bar} other {# bars}}",
   "@crossfadeBars": {
     "description": "In Settings › Playback › Sound, the choices of Longest blend (crossfadeLongestBlend), while Automix is on: 4, 8, 16 or 32 bars of music, a bar being four beats.",
@@ -3609,6 +3619,16 @@
     "placeholders": {
       "seconds": {
         "type": "int"
+      }
+    }
+  },
+  "crossfadeOverlapFraction": "Tracks overlap by {seconds} seconds.",
+  "@crossfadeOverlapFraction": {
+    "description": "crossfadeOverlap of a number of seconds with a half second, as 2.5: write the form your language uses with fractions. In Settings › Playback › Sound, under the title Crossfade: how long two tracks play together. {seconds} is the number as written, as 2.5.",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "2.5"
       }
     }
   },
@@ -8875,6 +8895,14 @@
   "loudnessEven": "Even loudness",
   "loudnessEvenDesc": "Turns loud tracks down to one level, from YouTube's measure of each, so none jumps out. Quiet recordings keep their level.",
   "loudnessEvenDescSpotify": "Turns loud tracks down to one level, from YouTube's measure of each, so none jumps out. Quiet recordings keep their level. Spotify plays its own tracks at its own loudness.",
+  "loudnessLevel": "Loudness level",
+  "@loudnessLevel": {
+    "description": "In Settings › Playback › Sound, in the Even loudness row while it is on: the label of the choice of the level, in LKFS (a unit of loudness: keep it), that loud tracks are turned down to: −20, −14, −11 or −7 LKFS."
+  },
+  "loudnessLevelDesc": "The level, in LKFS, that loud tracks are turned down to. A lower level turns more tracks down, and further. A higher one turns fewer down, and less. Quiet recordings keep their level at any of them.",
+  "@loudnessLevelDesc": {
+    "description": "In Settings › Playback › Sound, under the title Loudness level (loudnessLevel), in the Even loudness row while it is on: what the choice does. LKFS is a unit of loudness. Even loudness only turns tracks down, never up, so a higher level never makes a quiet recording louder."
+  },
   "loudnessLevelling": "Volume levelling",
   "loudnessLevellingDesc": "Squeezes loud and quiet moments closer together as they play, and lifts quiet recordings.",
   "lyricBallBoomerangAbout": "Thrown out past the end of the line, it curves back to the next.",

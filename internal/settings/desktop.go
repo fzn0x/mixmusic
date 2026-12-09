@@ -98,6 +98,14 @@ type Desktop struct {
 	// IPVersion is the version of IP MixMusic connects over (#660):
 	// IPAutomatic, as at first, IPv4Only or IPv6Only.
 	IPVersion string `json:"ipVersion"`
+	// DoH is the resolver MixMusic looks up the names of its connections
+	// with over DNS-over-HTTPS (#661): DoHOff, as at first, the system's
+	// DNS; DoHCloudflare, DoHGoogle, DoHQuad9 or DoHAdGuard; or DoHCustom,
+	// DoHAddress.
+	DoH string `json:"doh"`
+	// DoHAddress is the resolver of DoHCustom, https://host/dns-query, as
+	// ParseDoHAddress reads it: "" for none.
+	DoHAddress string `json:"dohAddress"`
 	// DiscordPresence shows what plays on the user's Discord profile, as
 	// the Discord application of DiscordAppID, or MixMusic's own when it
 	// is empty.
@@ -211,6 +219,7 @@ func (d Desktop) clean() Desktop {
 	d.RoomPort, d.RoomAddress = cleanRoomPort(d.RoomPort), cleanRoomAddress(d.RoomAddress)
 	d.Proxy, d.ProxyAddress, d.ProxyUser = cleanProxy(d.Proxy), cleanProxyAddress(d.ProxyAddress), cleanProxyUser(d.ProxyUser)
 	d.ProxyBypass, d.IPVersion = cleanProxyBypass(d.ProxyBypass), cleanIPVersion(d.IPVersion)
+	d.DoH, d.DoHAddress = cleanDoH(d.DoH), cleanDoHAddress(d.DoHAddress)
 	d.RoomName = cleanRoomName(d.RoomName)
 	d.RoomSongs = cleanRoomSongs(d.RoomSongs)
 	if d.DiscordAppID = strings.TrimSpace(d.DiscordAppID); !discordIDRe.MatchString(d.DiscordAppID) {

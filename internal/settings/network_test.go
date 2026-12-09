@@ -64,3 +64,57 @@ func TestCleanNetwork(t *testing.T) {
 		t.Errorf("a new install's: %+v", def.Desktop)
 	}
 }
+
+func TestParseDoHAddress(t *testing.T) {
+	for _, tc := range []struct{ in, want string }{
+		{"https://dns.example.com/dns-query", "https://dns.example.com/dns-query"},
+		{"  HTTPS://DNS.Example.com/ ", "https://dns.example.com/dns-query"},
+		{"https://dns.example.com", "https://dns.example.com/dns-query"},
+		{"https://dns.example.com:8443/resolve", "https://dns.example.com:8443/resolve"},
+		{"https://1.1.1.1/dns-query", "https://1.1.1.1/dns-query"},
+		{"https://[2606:4700:4700::1111]/dns-query", "https://[2606:4700:4700::1111]/dns-query"},
+		{"", ""},
+	} {
+		u, err := ParseDoHAddress(tc.in)
+		got := ""
+		if u != nil {
+			got = u.String()
+		}
+		if err != nil || got != tc.want {
+			t.Errorf("%q: %q, %v; want %q", tc.in, got, err, tc.want)
+		}
+	}
+	for _, in := range []string{
+		"http://dns.example.com/dns-query",
+		"dns.example.com/dns-query",
+		"tls://dns.example.com",
+		"https://user:secret@dns.example.com/dns-query",
+		"https://dns.example.com/dns-query?dns=x",
+		"https://dns.example.com/dns-query#top",
+		"https://dns.example.com:0/dns-query",
+		"https://dns.example.com:/dns-query",
+		"https://dns.example.com:70000/dns-query",
+		"https://dns example.com/dns-query",
+		"https://dns..example.com/dns-query",
+		"https:///dns-query",
+		"https://" + strings.Repeat("a", 300) + ".com/dns-query",
+	} {
+		if u, err := ParseDoHAddress(in); !errors.Is(err, ErrDoHAddress) {
+			t.Errorf("%q: %v, %v; want ErrDoHAddress", in, u, err)
+		}
+	}
+}
+
+func TestCleanDoH(t *testing.T) {
+	d := Desktop{DoH: "elsewhere", DoHAddress: "http://dns.example.com"}.clean()
+	if d.DoH != DoHOff || d.DoHAddress != "" {
+		t.Errorf("cleaned to %+v", d)
+	}
+	d = Desktop{DoH: DoHCustom, DoHAddress: "https://DNS.example.com"}.clean()
+	if d.DoH != DoHCustom || d.DoHAddress != "https://dns.example.com/dns-query" {
+		t.Errorf("cleaned to %+v", d)
+	}
+	if def := Default(); def.DoH != DoHOff || def.DoHAddress != "" {
+		t.Errorf("a new install's: %+v", def.Desktop)
+	}
+}

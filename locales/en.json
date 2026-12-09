@@ -755,6 +755,10 @@
     "description": "The title of the window in which the user signs in to YouTube Music."
   },
   "accountsClientID": "Client ID",
+  "aiHiddenNote": "made with AI",
+  "@aiHiddenNote": {
+    "description": "The note after the artists on the row of a song in the listener's own playlists, liked songs and library, shown dimmed while Skip songs made with AI is on and YouTube labels it so. A lowercase fragment."
+  },
   "alreadyInAddAnyway": "add anyway",
   "alreadyInAdded": "Added {what} to {title}",
   "@alreadyInAdded": {
@@ -16395,7 +16399,10 @@
     }
   },
   "shortcutsSet": "set",
-  "skipAIDesc": "Skips the tracks YouTube labels as made with AI. YouTube labels only some of them, so others still play.",
+  "skipAIDesc": "Skips the songs YouTube labels as made with AI, and leaves those MixMusic knows are labeled out of search, Home, Explore, artists' pages and other people's playlists. YouTube labels only some of them, so others still show and play. Your own lists and the queue show them dimmed; one you pick still plays.",
+  "@skipAIDesc": {
+    "description": "The description of Skip songs made with AI, in Settings › Playback › Sound."
+  },
   "skipAITitle": "Skip songs made with AI",
   "skipPartsAbout": "Passes over the parts of music videos, uploads and episodes that SponsorBlock's community marks, and shows them on the seek bar. While it's on, MixMusic asks SponsorBlock of each video it plays from YouTube Music, sending the first 4 characters of a hash of its ID, never the ID.",
   "skipPartsCredit": "Uses SponsorBlock data licensed under {license} from {link}. Skipped parts count for nothing in plays and Last.fm scrobbles; each is skipped once a play, so seeking back into one plays it.",

@@ -223,7 +223,7 @@ func TestSkipAISwitch(t *testing.T) {
 	tt := testerOf(t, s, 1280, 3200)
 	show(s, tt, "/settings/playback")
 	const label = "Skip songs made with AI"
-	const description = "Skips the tracks YouTube labels as made with AI. YouTube labels only some of them, so others still play."
+	const description = "Skips the songs YouTube labels as made with AI, and leaves those MixMusic knows are labeled out of search, Home, Explore, artists' pages and other people's playlists. YouTube labels only some of them, so others still show and play. Your own lists and the queue show them dimmed; one you pick still plays."
 	if !tt.HasText(description) {
 		t.Errorf("the row doesn't say what it skips: %q", tt.Texts())
 	}

@@ -66,6 +66,7 @@
   "normalize": false,
   "loudness": true,
   "surround": false,
+  "audioLanguage": "",
   "outputDevice": {
     "id": "",
     "name": ""

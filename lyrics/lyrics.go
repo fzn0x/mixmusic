@@ -168,6 +168,17 @@ type Lyrics struct {
 	Singers []Singer `json:"singers,omitempty"`
 }
 
+// AsksCredit reports whether the source of the lyrics asks apps that show
+// them to credit it with a link: Better Lyrics, Unison and lrc.red give
+// the address of their page (SourceURL) for that, Unison its submitter's
+// too (By, ByURL), and a plugin's source whatever credit its catalogue's
+// terms ask. A line of them can't be shown where no link can, as in the
+// system's media controls; the lyrics of the sources that ask nothing
+// (LRCLIB, QQ Music, Spotify, YouTube Music, captions, files) have none.
+func (l Lyrics) AsksCredit() bool {
+	return l.SourceURL != "" || l.By != "" || l.ByURL != ""
+}
+
 // Untimed returns the lyrics without their times, as plain lyrics.
 func (l Lyrics) Untimed() Lyrics {
 	lines := make([]Line, len(l.Lines))

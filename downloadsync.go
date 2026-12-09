@@ -2,7 +2,9 @@ package main
 
 // Downloads kept up to date: the tracks added to a playlist, an album, a
 // mix or the liked songs downloaded download on their own as its page
-// shows them, unless Settings › Playback › Downloads says not to.
+// shows them, unless Settings › Playback › Downloads says not to. A song
+// liked, or added to a mix, doesn't wait for its page (internal/app,
+// downloadsadded.go).
 
 import (
 	"github.com/egoist/mygo/ui"
@@ -66,7 +68,10 @@ func (s *shell) syncDownload(d *downloadHead) {
 	}
 }
 
-func init() { addSettings(downloadRows, 10, (*shell).downloadAddedRow) }
+func init() {
+	addSettings(downloadRows, 10, (*shell).downloadAddedRow)
+	addSettings(downloadRows, 11, (*shell).downloadLikedRow)
+}
 
 // downloadAddedRow chooses whether the tracks added to the collections
 // downloaded download on their own, in Settings › Playback › Downloads.
@@ -76,6 +81,17 @@ func (s *shell) downloadAddedRow(c *ui.Context) {
 			s.save()
 		}
 	}, "sync", "new", "automatically")
+}
+
+// downloadLikedRow chooses whether every song liked from now on downloads,
+// in Settings › Playback › Downloads, even when the liked songs aren't
+// downloaded (#676).
+func (s *shell) downloadLikedRow(c *ui.Context) {
+	s.row(c, locales.DownloadLikedRowTitle(), locales.DownloadLikedAbout(), func() {
+		if s.switchOf(c.Key("download-liked"), &s.set.DownloadLiked).Label(locales.DownloadLikedRowTitle()).Changed() {
+			s.save()
+		}
+	}, "like", "liked", "automatically")
 }
 
 // downloadAddedAbout is what the row of Download songs added later says.

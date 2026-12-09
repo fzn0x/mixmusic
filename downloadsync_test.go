@@ -15,6 +15,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // roadTrip is a playlist downloaded, as seedRoadTrip keeps it: two tracks
@@ -257,5 +258,37 @@ func TestDownloadAddedSetting(t *testing.T) {
 	tt.Frame()
 	if s.svc.Preferences.Get().DownloadAdded {
 		t.Error("the switch wasn't kept")
+	}
+}
+
+// TestDownloadLikedSetting turns Download songs as you like them on in
+// Settings › Playback › Downloads, from the keyboard, and a song liked then
+// downloads at once, with no page open and the liked songs not downloaded.
+func TestDownloadLikedSetting(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 3000)
+	show(s, tt, "/settings/playback")
+	label := locales.DownloadLikedRowTitle()
+	focused := func() bool { return tt.Focused(label) && !tt.Focused(locales.DownloadLikedAbout()) }
+	for i := 0; i < 200 && !focused(); i++ {
+		tt.Key(0, ui.KeyTab)
+	}
+	if !focused() {
+		t.Fatalf("Tab doesn't reach the switch: the page shows %q", tt.Texts())
+	}
+	tt.Key(0, ui.KeySpace)
+	s.drain()
+	tt.Frame()
+	if !s.svc.Preferences.Get().DownloadLiked {
+		t.Fatal("the switch wasn't kept")
+	}
+	song := media.Track{ID: "yt:lllllllllll", Source: media.SourceYouTube, Title: "Liked at once"}
+	if err := s.svc.Collection.SetLiked(context.Background(), song, true); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	tt.Frame()
+	if k := s.kept.State(song.ID).Kind; k == downloads.None {
+		t.Error("the song liked doesn't download")
 	}
 }

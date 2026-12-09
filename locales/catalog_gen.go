@@ -3902,6 +3902,562 @@ func (msgs Messages) AppearanceUseTheme() string {
 	return Catalog.Format(msgs.locale, "appearanceUseTheme", nil)
 }
 
+// ArrangeAlsoKeys says "Also on {keys}"
+// in the language the app shows.
+//
+// Under a row of Settings › Appearance › Player bar and sidebar, of a
+// button or a page that has keys of its own: {keys} are the keys, as
+// "Ctrl+J" ("⌘J" on macOS).
+func ArrangeAlsoKeys(keys string) string { return In(i18n.Locale()).ArrangeAlsoKeys(keys) }
+
+// ArrangeAlsoKeys says "Also on {keys}"
+// in the language of msgs.
+//
+// Under a row of Settings › Appearance › Player bar and sidebar, of a
+// button or a page that has keys of its own: {keys} are the keys, as
+// "Ctrl+J" ("⌘J" on macOS).
+func (msgs Messages) ArrangeAlsoKeys(keys string) string {
+	return Catalog.Format(msgs.locale, "arrangeAlsoKeys", map[string]any{"keys": keys})
+}
+
+// ArrangeAlsoMini says "Also in the mini player's panel"
+// in the language the app shows.
+//
+// Under the Cast and Spotify Connect devices rows of Settings ›
+// Appearance › Player bar and sidebar, after when the button shows: where
+// else to choose a device.
+func ArrangeAlsoMini() string { return In(i18n.Locale()).ArrangeAlsoMini() }
+
+// ArrangeAlsoMini says "Also in the mini player's panel"
+// in the language of msgs.
+//
+// Under the Cast and Spotify Connect devices rows of Settings ›
+// Appearance › Player bar and sidebar, after when the button shows: where
+// else to choose a device.
+func (msgs Messages) ArrangeAlsoMini() string {
+	return Catalog.Format(msgs.locale, "arrangeAlsoMini", nil)
+}
+
+// ArrangeAlsoPalette says "Also in the command palette"
+// in the language the app shows.
+//
+// Under the rows of the sidebar's pages and of the sleep timer in Settings
+// › Appearance › Player bar and sidebar: where else to open them.
+func ArrangeAlsoPalette() string { return In(i18n.Locale()).ArrangeAlsoPalette() }
+
+// ArrangeAlsoPalette says "Also in the command palette"
+// in the language of msgs.
+//
+// Under the rows of the sidebar's pages and of the sleep timer in Settings
+// › Appearance › Player bar and sidebar: where else to open them.
+func (msgs Messages) ArrangeAlsoPalette() string {
+	return Catalog.Format(msgs.locale, "arrangeAlsoPalette", nil)
+}
+
+// ArrangeAlsoPlayback says "Also in Settings › Playback"
+// in the language the app shows.
+//
+// Under the 5.1 surround, Speed and Output device rows of Settings ›
+// Appearance › Player bar and sidebar: where else to change them.
+func ArrangeAlsoPlayback() string { return In(i18n.Locale()).ArrangeAlsoPlayback() }
+
+// ArrangeAlsoPlayback says "Also in Settings › Playback"
+// in the language of msgs.
+//
+// Under the 5.1 surround, Speed and Output device rows of Settings ›
+// Appearance › Player bar and sidebar: where else to change them.
+func (msgs Messages) ArrangeAlsoPlayback() string {
+	return Catalog.Format(msgs.locale, "arrangeAlsoPlayback", nil)
+}
+
+// ArrangeAlways says "Always shown"
+// in the language the app shows.
+//
+// Under the Settings row of the sidebar's pages in Settings › Appearance
+// › Player bar and sidebar: it has no button to hide it, so that the
+// settings stay within reach.
+func ArrangeAlways() string { return In(i18n.Locale()).ArrangeAlways() }
+
+// ArrangeAlways says "Always shown"
+// in the language of msgs.
+//
+// Under the Settings row of the sidebar's pages in Settings › Appearance
+// › Player bar and sidebar: it has no button to hide it, so that the
+// settings stay within reach.
+func (msgs Messages) ArrangeAlways() string {
+	return Catalog.Format(msgs.locale, "arrangeAlways", nil)
+}
+
+// ArrangeCommand says "Arrange the player bar and sidebar"
+// in the language the app shows.
+//
+// The title of a command of the command palette: it opens Settings ›
+// Appearance › Player bar and sidebar.
+func ArrangeCommand() string { return In(i18n.Locale()).ArrangeCommand() }
+
+// ArrangeCommand says "Arrange the player bar and sidebar"
+// in the language of msgs.
+//
+// The title of a command of the command palette: it opens Settings ›
+// Appearance › Player bar and sidebar.
+func (msgs Messages) ArrangeCommand() string {
+	return Catalog.Format(msgs.locale, "arrangeCommand", nil)
+}
+
+// ArrangeHidden says "{title} hidden"
+// in the language the app shows.
+//
+// Read out to screen readers once the user hid a button of the player bar,
+// a page of the sidebar, a shelf of Home or a tab of the Library: {title}
+// is its name.
+func ArrangeHidden(title string) string { return In(i18n.Locale()).ArrangeHidden(title) }
+
+// ArrangeHidden says "{title} hidden"
+// in the language of msgs.
+//
+// Read out to screen readers once the user hid a button of the player bar,
+// a page of the sidebar, a shelf of Home or a tab of the Library: {title}
+// is its name.
+func (msgs Messages) ArrangeHidden(title string) string {
+	return Catalog.Format(msgs.locale, "arrangeHidden", map[string]any{"title": title})
+}
+
+// ArrangeHint says "Drag a row onto another to move it there, or press Alt+Up or Alt+Down on it. A row you hide waits under Hidden, to sh…"
+// in the language the app shows.
+//
+// Under the title of each list of Settings › Appearance › Player bar
+// and sidebar, on a computer with a keyboard: how to move the rows, and
+// where those hidden wait.
+func ArrangeHint() string { return In(i18n.Locale()).ArrangeHint() }
+
+// ArrangeHint says "Drag a row onto another to move it there, or press Alt+Up or Alt+Down on it. A row you hide waits under Hidden, to sh…"
+// in the language of msgs.
+//
+// Under the title of each list of Settings › Appearance › Player bar
+// and sidebar, on a computer with a keyboard: how to move the rows, and
+// where those hidden wait.
+func (msgs Messages) ArrangeHint() string {
+	return Catalog.Format(msgs.locale, "arrangeHint", nil)
+}
+
+// ArrangeHintTouch says "Drag a row onto another to move it there. A row you hide waits under Hidden, to show again."
+// in the language the app shows.
+//
+// On a phone, or a tablet without a keyboard, under the title of each list
+// of Settings › Appearance › Player bar and sidebar: arrangeHint
+// without its keys, which a finger doesn't press.
+func ArrangeHintTouch() string { return In(i18n.Locale()).ArrangeHintTouch() }
+
+// ArrangeHintTouch says "Drag a row onto another to move it there. A row you hide waits under Hidden, to show again."
+// in the language of msgs.
+//
+// On a phone, or a tablet without a keyboard, under the title of each list
+// of Settings › Appearance › Player bar and sidebar: arrangeHint
+// without its keys, which a finger doesn't press.
+func (msgs Messages) ArrangeHintTouch() string {
+	return Catalog.Format(msgs.locale, "arrangeHintTouch", nil)
+}
+
+// ArrangeLiveCard says "What plays now"
+// in the language the app shows.
+//
+// The name of the card at the foot of the sidebar that shows the artwork
+// and the title of what plays, as a row of Settings › Appearance ›
+// Player bar and sidebar's list of the sidebar.
+func ArrangeLiveCard() string { return In(i18n.Locale()).ArrangeLiveCard() }
+
+// ArrangeLiveCard says "What plays now"
+// in the language of msgs.
+//
+// The name of the card at the foot of the sidebar that shows the artwork
+// and the title of what plays, as a row of Settings › Appearance ›
+// Player bar and sidebar's list of the sidebar.
+func (msgs Messages) ArrangeLiveCard() string {
+	return Catalog.Format(msgs.locale, "arrangeLiveCard", nil)
+}
+
+// ArrangeMenu says "Arrange…"
+// in the language the app shows.
+//
+// An item of the menu a right click opens on the end of the player bar and
+// on the sidebar: it opens Settings › Appearance › Player bar and
+// sidebar.
+func ArrangeMenu() string { return In(i18n.Locale()).ArrangeMenu() }
+
+// ArrangeMenu says "Arrange…"
+// in the language of msgs.
+//
+// An item of the menu a right click opens on the end of the player bar and
+// on the sidebar: it opens Settings › Appearance › Player bar and
+// sidebar.
+func (msgs Messages) ArrangeMenu() string {
+	return Catalog.Format(msgs.locale, "arrangeMenu", nil)
+}
+
+// ArrangeMoved says "{title} moved to place {place} of {total}"
+// in the language the app shows.
+//
+// Read out to screen readers once the user moved a row of a list they
+// arrange: a button of the player bar, a page of the sidebar, a shelf of
+// Home or a tab of the Library. {title} is its name, {place} where it is
+// now in the list, and {total} how many rows the list shows.
+func ArrangeMoved(title string, place int, total int) string {
+	return In(i18n.Locale()).ArrangeMoved(title, place, total)
+}
+
+// ArrangeMoved says "{title} moved to place {place} of {total}"
+// in the language of msgs.
+//
+// Read out to screen readers once the user moved a row of a list they
+// arrange: a button of the player bar, a page of the sidebar, a shelf of
+// Home or a tab of the Library. {title} is its name, {place} where it is
+// now in the list, and {total} how many rows the list shows.
+func (msgs Messages) ArrangeMoved(title string, place int, total int) string {
+	return Catalog.Format(msgs.locale, "arrangeMoved", map[string]any{"title": title, "place": place, "total": total})
+}
+
+// ArrangePlayerBar says "Player bar"
+// in the language the app shows.
+//
+// The title of the list of the player bar's buttons in Settings ›
+// Appearance › Player bar and sidebar.
+func ArrangePlayerBar() string { return In(i18n.Locale()).ArrangePlayerBar() }
+
+// ArrangePlayerBar says "Player bar"
+// in the language of msgs.
+//
+// The title of the list of the player bar's buttons in Settings ›
+// Appearance › Player bar and sidebar.
+func (msgs Messages) ArrangePlayerBar() string {
+	return Catalog.Format(msgs.locale, "arrangePlayerBar", nil)
+}
+
+// ArrangeResetBar says "Reset the player bar"
+// in the language the app shows.
+//
+// The button under the title of the player bar's list in Settings ›
+// Appearance › Player bar and sidebar, and the title of the question it
+// asks.
+func ArrangeResetBar() string { return In(i18n.Locale()).ArrangeResetBar() }
+
+// ArrangeResetBar says "Reset the player bar"
+// in the language of msgs.
+//
+// The button under the title of the player bar's list in Settings ›
+// Appearance › Player bar and sidebar, and the title of the question it
+// asks.
+func (msgs Messages) ArrangeResetBar() string {
+	return Catalog.Format(msgs.locale, "arrangeResetBar", nil)
+}
+
+// ArrangeResetBarBody says "Put the player bar's buttons back in their own order and show those you hid?"
+// in the language the app shows.
+//
+// The question the Reset the player bar button asks.
+func ArrangeResetBarBody() string { return In(i18n.Locale()).ArrangeResetBarBody() }
+
+// ArrangeResetBarBody says "Put the player bar's buttons back in their own order and show those you hid?"
+// in the language of msgs.
+//
+// The question the Reset the player bar button asks.
+func (msgs Messages) ArrangeResetBarBody() string {
+	return Catalog.Format(msgs.locale, "arrangeResetBarBody", nil)
+}
+
+// ArrangeResetDone says "{list} is back as it comes"
+// in the language the app shows.
+//
+// Read out to screen readers once the user reset a list they arrange:
+// {list} is its name, as Home, Library, Player bar or Sidebar.
+func ArrangeResetDone(list string) string { return In(i18n.Locale()).ArrangeResetDone(list) }
+
+// ArrangeResetDone says "{list} is back as it comes"
+// in the language of msgs.
+//
+// Read out to screen readers once the user reset a list they arrange:
+// {list} is its name, as Home, Library, Player bar or Sidebar.
+func (msgs Messages) ArrangeResetDone(list string) string {
+	return Catalog.Format(msgs.locale, "arrangeResetDone", map[string]any{"list": list})
+}
+
+// ArrangeResetSidebar says "Reset the sidebar"
+// in the language the app shows.
+//
+// The button under the title of the sidebar's list in Settings ›
+// Appearance › Player bar and sidebar, and the title of the question it
+// asks.
+func ArrangeResetSidebar() string { return In(i18n.Locale()).ArrangeResetSidebar() }
+
+// ArrangeResetSidebar says "Reset the sidebar"
+// in the language of msgs.
+//
+// The button under the title of the sidebar's list in Settings ›
+// Appearance › Player bar and sidebar, and the title of the question it
+// asks.
+func (msgs Messages) ArrangeResetSidebar() string {
+	return Catalog.Format(msgs.locale, "arrangeResetSidebar", nil)
+}
+
+// ArrangeResetSidebarBody says "Put the sidebar's pages back in their own order and show those you hid?"
+// in the language the app shows.
+//
+// The question the Reset the sidebar button asks.
+func ArrangeResetSidebarBody() string { return In(i18n.Locale()).ArrangeResetSidebarBody() }
+
+// ArrangeResetSidebarBody says "Put the sidebar's pages back in their own order and show those you hid?"
+// in the language of msgs.
+//
+// The question the Reset the sidebar button asks.
+func (msgs Messages) ArrangeResetSidebarBody() string {
+	return Catalog.Format(msgs.locale, "arrangeResetSidebarBody", nil)
+}
+
+// ArrangeResizePanel says "Resize the panel"
+// in the language the app shows.
+//
+// The name screen readers give the edge of the queue and lyrics panel,
+// which the pointer drags and the arrow keys move, to resize it.
+func ArrangeResizePanel() string { return In(i18n.Locale()).ArrangeResizePanel() }
+
+// ArrangeResizePanel says "Resize the panel"
+// in the language of msgs.
+//
+// The name screen readers give the edge of the queue and lyrics panel,
+// which the pointer drags and the arrow keys move, to resize it.
+func (msgs Messages) ArrangeResizePanel() string {
+	return Catalog.Format(msgs.locale, "arrangeResizePanel", nil)
+}
+
+// ArrangeResizeSidebar says "Resize the sidebar"
+// in the language the app shows.
+//
+// The name screen readers give the edge of the sidebar, which the pointer
+// drags and the arrow keys move, to resize it.
+func ArrangeResizeSidebar() string { return In(i18n.Locale()).ArrangeResizeSidebar() }
+
+// ArrangeResizeSidebar says "Resize the sidebar"
+// in the language of msgs.
+//
+// The name screen readers give the edge of the sidebar, which the pointer
+// drags and the arrow keys move, to resize it.
+func (msgs Messages) ArrangeResizeSidebar() string {
+	return Catalog.Format(msgs.locale, "arrangeResizeSidebar", nil)
+}
+
+// ArrangeShown says "{title} shown"
+// in the language the app shows.
+//
+// Read out to screen readers once the user brought back a row they had
+// hidden: a button of the player bar, a page of the sidebar, a shelf of
+// Home or a tab of the Library. {title} is its name.
+func ArrangeShown(title string) string { return In(i18n.Locale()).ArrangeShown(title) }
+
+// ArrangeShown says "{title} shown"
+// in the language of msgs.
+//
+// Read out to screen readers once the user brought back a row they had
+// hidden: a button of the player bar, a page of the sidebar, a shelf of
+// Home or a tab of the Library. {title} is its name.
+func (msgs Messages) ArrangeShown(title string) string {
+	return Catalog.Format(msgs.locale, "arrangeShown", map[string]any{"title": title})
+}
+
+// ArrangeSidebar says "Sidebar"
+// in the language the app shows.
+//
+// The title of the list of the sidebar's pages in Settings › Appearance
+// › Player bar and sidebar.
+func ArrangeSidebar() string { return In(i18n.Locale()).ArrangeSidebar() }
+
+// ArrangeSidebar says "Sidebar"
+// in the language of msgs.
+//
+// The title of the list of the sidebar's pages in Settings › Appearance
+// › Player bar and sidebar.
+func (msgs Messages) ArrangeSidebar() string {
+	return Catalog.Format(msgs.locale, "arrangeSidebar", nil)
+}
+
+// ArrangeStaysFoot says "Stays at the sidebar's foot"
+// in the language the app shows.
+//
+// Under the row of the card of what plays in Settings › Appearance ›
+// Player bar and sidebar: it can be hidden, not moved.
+func ArrangeStaysFoot() string { return In(i18n.Locale()).ArrangeStaysFoot() }
+
+// ArrangeStaysFoot says "Stays at the sidebar's foot"
+// in the language of msgs.
+//
+// Under the row of the card of what plays in Settings › Appearance ›
+// Player bar and sidebar: it can be hidden, not moved.
+func (msgs Messages) ArrangeStaysFoot() string {
+	return Catalog.Format(msgs.locale, "arrangeStaysFoot", nil)
+}
+
+// ArrangeStaysMixes says "Stays under the pages"
+// in the language the app shows.
+//
+// Under the Your mixes row in Settings › Appearance › Player bar and
+// sidebar: it can be hidden, not moved.
+func ArrangeStaysMixes() string { return In(i18n.Locale()).ArrangeStaysMixes() }
+
+// ArrangeStaysMixes says "Stays under the pages"
+// in the language of msgs.
+//
+// Under the Your mixes row in Settings › Appearance › Player bar and
+// sidebar: it can be hidden, not moved.
+func (msgs Messages) ArrangeStaysMixes() string {
+	return Catalog.Format(msgs.locale, "arrangeStaysMixes", nil)
+}
+
+// ArrangeStaysTitle says "Stays by the title"
+// in the language the app shows.
+//
+// Under the Like and Dislike rows in Settings › Appearance › Player bar
+// and sidebar: these buttons stay by the title of what plays, and can be
+// hidden, not moved.
+func ArrangeStaysTitle() string { return In(i18n.Locale()).ArrangeStaysTitle() }
+
+// ArrangeStaysTitle says "Stays by the title"
+// in the language of msgs.
+//
+// Under the Like and Dislike rows in Settings › Appearance › Player bar
+// and sidebar: these buttons stay by the title of what plays, and can be
+// hidden, not moved.
+func (msgs Messages) ArrangeStaysTitle() string {
+	return Catalog.Format(msgs.locale, "arrangeStaysTitle", nil)
+}
+
+// ArrangeSwap says "Swap the sides"
+// in the language the app shows.
+//
+// The title of a switch in Settings › Appearance › Player bar and
+// sidebar, and of a command of the command palette: it swaps the sidebar
+// and the queue and lyrics panel.
+func ArrangeSwap() string { return In(i18n.Locale()).ArrangeSwap() }
+
+// ArrangeSwap says "Swap the sides"
+// in the language of msgs.
+//
+// The title of a switch in Settings › Appearance › Player bar and
+// sidebar, and of a command of the command palette: it swaps the sidebar
+// and the queue and lyrics panel.
+func (msgs Messages) ArrangeSwap() string {
+	return Catalog.Format(msgs.locale, "arrangeSwap", nil)
+}
+
+// ArrangeSwapAbout says "Puts the sidebar and the queue and lyrics panel at each other's side of the window. The player bar stays as it is."
+// in the language the app shows.
+//
+// Under the Swap the sides switch in Settings › Appearance › Player bar
+// and sidebar.
+func ArrangeSwapAbout() string { return In(i18n.Locale()).ArrangeSwapAbout() }
+
+// ArrangeSwapAbout says "Puts the sidebar and the queue and lyrics panel at each other's side of the window. The player bar stays as it is."
+// in the language of msgs.
+//
+// Under the Swap the sides switch in Settings › Appearance › Player bar
+// and sidebar.
+func (msgs Messages) ArrangeSwapAbout() string {
+	return Catalog.Format(msgs.locale, "arrangeSwapAbout", nil)
+}
+
+// ArrangeTitle says "Player bar and sidebar"
+// in the language the app shows.
+//
+// The title of a group of Settings › Appearance: where the buttons of the
+// player bar and the pages of the sidebar are arranged, the sides swapped.
+func ArrangeTitle() string { return In(i18n.Locale()).ArrangeTitle() }
+
+// ArrangeTitle says "Player bar and sidebar"
+// in the language of msgs.
+//
+// The title of a group of Settings › Appearance: where the buttons of the
+// player bar and the pages of the sidebar are arranged, the sides swapped.
+func (msgs Messages) ArrangeTitle() string {
+	return Catalog.Format(msgs.locale, "arrangeTitle", nil)
+}
+
+// ArrangeWhenCast says "Shows when a device or a computer is found"
+// in the language the app shows.
+//
+// Under the Cast row of Settings › Appearance › Player bar and sidebar:
+// when the button shows.
+func ArrangeWhenCast() string { return In(i18n.Locale()).ArrangeWhenCast() }
+
+// ArrangeWhenCast says "Shows when a device or a computer is found"
+// in the language of msgs.
+//
+// Under the Cast row of Settings › Appearance › Player bar and sidebar:
+// when the button shows.
+func (msgs Messages) ArrangeWhenCast() string {
+	return Catalog.Format(msgs.locale, "arrangeWhenCast", nil)
+}
+
+// ArrangeWhenDevices says "Shows while Spotify plays on Spotify Connect"
+// in the language the app shows.
+//
+// Under the Spotify Connect devices row of Settings › Appearance ›
+// Player bar and sidebar: when the button shows.
+func ArrangeWhenDevices() string { return In(i18n.Locale()).ArrangeWhenDevices() }
+
+// ArrangeWhenDevices says "Shows while Spotify plays on Spotify Connect"
+// in the language of msgs.
+//
+// Under the Spotify Connect devices row of Settings › Appearance ›
+// Player bar and sidebar: when the button shows.
+func (msgs Messages) ArrangeWhenDevices() string {
+	return Catalog.Format(msgs.locale, "arrangeWhenDevices", nil)
+}
+
+// ArrangeWhenOutput says "Shows when there is a choice of devices, and room"
+// in the language the app shows.
+//
+// Under the Output device row of Settings › Appearance › Player bar and
+// sidebar: when the button shows.
+func ArrangeWhenOutput() string { return In(i18n.Locale()).ArrangeWhenOutput() }
+
+// ArrangeWhenOutput says "Shows when there is a choice of devices, and room"
+// in the language of msgs.
+//
+// Under the Output device row of Settings › Appearance › Player bar and
+// sidebar: when the button shows.
+func (msgs Messages) ArrangeWhenOutput() string {
+	return Catalog.Format(msgs.locale, "arrangeWhenOutput", nil)
+}
+
+// ArrangeWhenSleep says "Shows when there is room, or while a timer runs"
+// in the language the app shows.
+//
+// Under the Sleep timer row of Settings › Appearance › Player bar and
+// sidebar: when the button shows.
+func ArrangeWhenSleep() string { return In(i18n.Locale()).ArrangeWhenSleep() }
+
+// ArrangeWhenSleep says "Shows when there is room, or while a timer runs"
+// in the language of msgs.
+//
+// Under the Sleep timer row of Settings › Appearance › Player bar and
+// sidebar: when the button shows.
+func (msgs Messages) ArrangeWhenSleep() string {
+	return Catalog.Format(msgs.locale, "arrangeWhenSleep", nil)
+}
+
+// ArrangeWhenSurround says "Shows when the track has 5.1 surround"
+// in the language the app shows.
+//
+// Under the 5.1 surround row of Settings › Appearance › Player bar and
+// sidebar: when the button shows.
+func ArrangeWhenSurround() string { return In(i18n.Locale()).ArrangeWhenSurround() }
+
+// ArrangeWhenSurround says "Shows when the track has 5.1 surround"
+// in the language of msgs.
+//
+// Under the 5.1 surround row of Settings › Appearance › Player bar and
+// sidebar: when the button shows.
+func (msgs Messages) ArrangeWhenSurround() string {
+	return Catalog.Format(msgs.locale, "arrangeWhenSurround", nil)
+}
+
 // ArtistPlayCouldntOpen says "the artist couldn't be opened: {error}"
 // in the language the app shows.
 //

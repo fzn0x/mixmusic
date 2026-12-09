@@ -224,17 +224,25 @@ func (s *shell) rowOf(c *ui.Context, title, description string, control func()) 
 // text, at its start, unless it fits beside the text's three quarters of
 // the row, as one switch does, which phones' settings keep beside their
 // titles. The text then takes the row's width, rather than wrapping in a
-// column a few words wide.
+// column a few words wide, and the controls take no more than it: those
+// that don't fit side by side shrink, or wrap where they wrap, rather than
+// run past the screen's edge (#1104).
 func (s *shell) settingRow(c *ui.Context, text func(ui.Element), control func()) {
 	row := ui.Row(c).Gap(24).Padding(14, 0)
 	col := func() ui.Element { return ui.Column(c).Grow(1).MinWidth(0).Gap(4) }
+	narrow := false
 	if w, _ := c.Size(); w < phoneWidth {
+		narrow = true
 		row.GapY(10).Wrap()
 		col = func() ui.Element { return ui.Column(c).Basis(0).Grow(1).MinWidthPercent(75).Gap(4) }
 	}
 	row.Children(func() {
 		text(col())
-		ui.Row(c).Shrink(0).Gap(8).Children(control)
+		controls := ui.Row(c).Shrink(0).Gap(8)
+		if narrow {
+			controls.MaxWidthPercent(100)
+		}
+		controls.Children(control)
 	})
 }
 

@@ -114,7 +114,9 @@ func (s *shell) colorFileRow(c *ui.Context, source settings.ColorSource, shown, 
 			s.set.ColorFile = settings.CleanPath(path)
 			s.save()
 		})
-		in.Placeholder(k.sentence(locales.ColorFilePathPlaceholder())).Width(260).Label(locales.ColorFileTitle())
+		// As narrow as a phone, the path gives up width to Choose beside
+		// it, which would run past the row's end (#1104).
+		in.Placeholder(k.sentence(locales.ColorFilePathPlaceholder())).Width(260).MinWidth(120).Label(locales.ColorFileTitle())
 		if s.button(c, "choose-color-file", locales.ColorFileChoose(), false).Label(locales.ColorFileChooseTitle()).Clicked() {
 			s.chooseColorFile()
 		}

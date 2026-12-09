@@ -1,8 +1,10 @@
 package app
 
 import (
+	"math"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -19,8 +21,9 @@ import (
 // paused or nothing.
 
 // DiscordPlaceholders are the placeholders of the lines of the Discord
-// status, which name the track's title, artists, album and service.
-var DiscordPlaceholders = []string{"title", "artist", "album", "service"}
+// status, which name the track's title, artists, album and service, the speed
+// it plays at, and the format and bitrate of what plays.
+var DiscordPlaceholders = []string{"title", "artist", "album", "service", "speed", "quality"}
 
 // discordBadges is where the badges of the Discord status are, which
 // Discord reads: brand/discord's images, from GitHub, so that they show
@@ -50,12 +53,35 @@ func DiscordBadge(image string) string {
 // discordBadgeImage is the address of the badge name.
 func discordBadgeImage(name string) string { return discordBadges + name + ".png" }
 
+// DiscordExtras are what the Discord status shows of the track that the
+// player's report doesn't tell: the artist's picture from their page on
+// the service, and the format and bitrate of what plays, as Track info
+// shows them. Either is empty while it isn't known.
+type DiscordExtras struct {
+	ArtistImage, Quality string
+}
+
 // DiscordActivity is what the Discord status shows of np at now, as d
-// chooses: nil while nothing plays, and while it is paused, but where d
-// keeps it then. Discord's times are the clock's: at 2×, a track 1 minute
-// in started half a minute ago, and ends in half the time left. A live
-// stream has no end: Discord tells how long it played.
+// chooses, with no more than the report tells (DiscordActivityWith).
 func DiscordActivity(d settings.Desktop, np NowPlaying, now time.Time) *discord.Activity {
+	return DiscordActivityWith(d, np, now, DiscordExtras{})
+}
+
+// discordActivityTypes are the activities of the settings as Discord's
+// local RPC takes them.
+var discordActivityTypes = map[string]discord.ActivityType{
+	settings.DiscordListening: discord.Listening,
+	settings.DiscordPlaying:   discord.Playing,
+	settings.DiscordWatching:  discord.Watching,
+	settings.DiscordCompeting: discord.Competing,
+}
+
+// DiscordActivityWith is what the Discord status shows of np at now, as d
+// chooses, with x: nil while nothing plays, and while it is paused, but
+// where d keeps it then. Discord's times are the clock's: at 2×, a track 1
+// minute in started half a minute ago, and ends in half the time left. A
+// live stream has no end: Discord tells how long it played.
+func DiscordActivityWith(d settings.Desktop, np NowPlaying, now time.Time, x DiscordExtras) *discord.Activity {
 	if np.Track == nil {
 		return nil
 	}
@@ -64,12 +90,22 @@ func DiscordActivity(d settings.Desktop, np NowPlaying, now time.Time) *discord.
 		return nil
 	}
 	t := *np.Track
+	f := discordFacts{track: t, speed: np.speed(), quality: x.Quality}
+	typ, ok := discordActivityTypes[d.DiscordActivity]
+	if !ok {
+		typ = discord.Listening
+	}
 	a := &discord.Activity{
-		Type:          discord.Listening,
-		Name:          ExpandDiscordLine(d.DiscordName, t),
-		Details:       ExpandDiscordLine(d.DiscordFirstLine, t),
-		State:         ExpandDiscordLine(d.DiscordSecondLine, t),
-		StatusDisplay: discord.ShowName,
+		Type:    typ,
+		Name:    expandDiscordText(d.DiscordName, f),
+		Details: expandDiscordText(d.DiscordFirstLine, f),
+		State:   expandDiscordText(d.DiscordSecondLine, f),
+	}
+	switch d.DiscordMemberLine {
+	case settings.DiscordMemberFirst:
+		a.StatusDisplay = discord.ShowDetails
+	case settings.DiscordMemberSecond:
+		a.StatusDisplay = discord.ShowState
 	}
 	if playing && d.DiscordTimeLeft {
 		a.Start = presenceStart(np, now)
@@ -84,29 +120,91 @@ func DiscordActivity(d settings.Desktop, np NowPlaying, now time.Time) *discord.
 			a.End = a.Start.Add(time.Duration(float64(durationMs) * float64(time.Millisecond) / np.speed()))
 		}
 	}
-	// The covers of the user's music server ask for its sign-in, and
-	// their address would tell Discord's users where it is.
-	if d.DiscordCover && discordSource(t) != media.SourceServer {
-		a.LargeImage = largeArtwork(t.Artwork)
-		if t.Album != nil {
-			a.LargeText = t.Album.Name
-		}
+	a.LargeImage = discordImage(d.DiscordLarge(), d.DiscordLargeURL, t, x)
+	if a.LargeImage != "" {
+		a.LargeText = expandDiscordText(d.DiscordLargeText, f.under(d.DiscordLarge()))
 	}
-	switch badge := discordServiceBadge(t); {
+	switch badge := discordImage(d.DiscordSmall(), d.DiscordSmallURL, t, x); {
 	case !playing:
 		a.SmallImage, a.SmallText = discordBadgeImage(BadgePaused), locales.DiscordBadgePaused()
-	case d.DiscordServiceBadge && badge != "":
-		a.SmallImage, a.SmallText = discordBadgeImage(badge), discordBadgeText(t)
+	case badge != "":
+		a.SmallImage, a.SmallText = badge, expandDiscordText(d.DiscordSmallText, f.under(d.DiscordSmall()))
 	}
 	// Discord shows the small image on the cover alone: without one, the
 	// badge takes its place.
 	if a.LargeImage == "" && a.SmallImage != "" {
 		a.LargeImage, a.LargeText, a.SmallImage, a.SmallText = a.SmallImage, a.SmallText, "", ""
 	}
-	if label, link := discordListen(t); d.DiscordListenButton && link != "" {
-		a.Buttons = []discord.Button{{Label: label, URL: link}}
+	for i, on := range []bool{d.DiscordListenButton, d.DiscordButton2} {
+		if b, ok := discordButton(d.DiscordButtons[i], i == 0, t, f); on && ok {
+			a.Buttons = append(a.Buttons, b)
+		}
 	}
 	return a
+}
+
+// discordImage is the address of the picture of kind of the Discord status
+// that shows t, with custom, the link the user gave, and x: "" where there
+// is none, as for a file's cover, which Discord can't read.
+func discordImage(kind, custom string, t media.Track, x DiscordExtras) string {
+	switch kind {
+	case settings.DiscordImageCover:
+		// The covers of the user's music server ask for its sign-in, and
+		// their address would tell Discord's users where it is.
+		if discordSource(t) == media.SourceServer {
+			return ""
+		}
+		return largeArtwork(t.Artwork)
+	case settings.DiscordImageArtist:
+		return x.ArtistImage
+	case settings.DiscordImageBadge:
+		if badge := discordServiceBadge(t); badge != "" {
+			return discordBadgeImage(badge)
+		}
+	case settings.DiscordImageCustom:
+		return custom
+	}
+	return ""
+}
+
+// discordButton is the button spec, the first of the two or not, makes of
+// the track t with its facts f, and false for none: one whose link is
+// none, as the track of a file has, or whose label is empty, but for the
+// first, which says Listen on and the service.
+func discordButton(spec settings.DiscordButton, first bool, t media.Track, f discordFacts) (discord.Button, bool) {
+	label, link := expandDiscordText(spec.Label, f), ""
+	switch spec.Link {
+	case settings.DiscordLinkTrack:
+		_, link = discordListen(t)
+	case settings.DiscordLinkArtist:
+		if len(t.Artists) > 0 {
+			link = discordPage(media.LinkArtist, t.Artists[0].ID, t)
+		}
+	case settings.DiscordLinkAlbum:
+		if t.Album != nil {
+			link = discordPage(media.LinkAlbum, t.Album.ID, t)
+		}
+	case settings.DiscordLinkCustom:
+		link = expandDiscordLink(spec.URL, f)
+	}
+	if label == "" && first {
+		label = locales.DiscordListenOn(discordServiceName(t))
+	}
+	if label == "" || link == "" {
+		return discord.Button{}, false
+	}
+	return discord.Button{Label: label, URL: link}, true
+}
+
+// discordPage is the address of the page of kind (an artist's or an
+// album's) with ID id on t's service, "" where there is none: the services
+// MixMusic knows the page's address of are YouTube Music and Spotify.
+func discordPage(kind media.LinkKind, id string, t media.Track) string {
+	source, _, err := media.ParseID(id)
+	if err != nil || (source != media.SourceYouTube && source != media.SourceSpotify) || t.IsEpisode() {
+		return ""
+	}
+	return media.Link{Kind: kind, Source: source, ID: id}.URL()
 }
 
 // presenceStart is when the track of np would have started, at its
@@ -115,29 +213,72 @@ func presenceStart(np NowPlaying, now time.Time) time.Time {
 	return now.Add(-time.Duration(float64(np.PositionMs) * float64(time.Millisecond) / np.speed()))
 }
 
-// ExpandDiscordLine is a line of the Discord status, template, of t: each
-// placeholder, as {title}, in braces, is t's, whatever its case. What
-// isn't a placeholder shows as typed, braces too. Where a placeholder has
-// nothing to show, as a song of no album, the separators it leaves at the
-// line's ends go, as the " · " of "{artist} · {album}".
+// discordFacts are what the placeholders of the Discord status tell: the
+// track, the speed it plays at, and the format and bitrate of what plays.
+type discordFacts struct {
+	track   media.Track
+	speed   float64
+	quality string
+	// service, when set, is what {service} says in place of the service's
+	// name.
+	service string
+}
+
+// under is f for the hover text of a picture of kind: under the badge of a
+// file, {service} says what the badge says, as it did before the texts could
+// be chosen.
+func (f discordFacts) under(kind string) discordFacts {
+	if kind == settings.DiscordImageBadge && discordSource(f.track) == media.SourceFile {
+		f.service = locales.DiscordBadgeFile()
+	}
+	return f
+}
+
+// ExpandDiscordLine is a line of the Discord status, template, of t, at
+// its own speed: see expandDiscordText.
 func ExpandDiscordLine(template string, t media.Track) string {
+	return expandDiscordText(template, discordFacts{track: t, speed: 1})
+}
+
+// expandDiscordText is a line, a label or a hover text of the Discord
+// status, template, of f: each placeholder, as {title}, in braces, is f's,
+// whatever its case. What isn't a placeholder shows as typed, braces too.
+// Where a placeholder has nothing to show, as a song of no album, the
+// separators it leaves at the text's ends go, as the " · " of "{artist} ·
+// {album}".
+func expandDiscordText(template string, f discordFacts) string {
+	return expandDiscord(template, f, nil)
+}
+
+// expandDiscordLink is a link of the Discord status, template, of f: each
+// placeholder shows as an address's part, escaped, and a placeholder with
+// nothing to show leaves nothing.
+func expandDiscordLink(template string, f discordFacts) string {
+	return strings.TrimSpace(expandDiscord(template, f, url.QueryEscape))
+}
+
+// expandDiscord fills template's placeholders with f's, each passed
+// through escape when it is set, which is for a link: its separators stay.
+func expandDiscord(template string, f discordFacts, escape func(string) string) string {
 	var b strings.Builder
 	empty := false
 	eachDiscordField(template, func(text, name string, field bool) {
 		b.WriteString(text)
-		v, ok := discordPlaceholder(name, t)
+		v, ok := discordPlaceholder(name, f)
 		switch {
 		case !field:
 		case !ok:
 			b.WriteString("{" + name + "}")
 		case v == "":
 			empty = true
+		case escape != nil:
+			b.WriteString(escape(v))
 		default:
 			b.WriteString(v)
 		}
 	})
 	line := strings.TrimSpace(b.String())
-	if empty {
+	if empty && escape == nil {
 		line = strings.Trim(line, discordSeparators)
 	}
 	return line
@@ -152,7 +293,7 @@ const discordSeparators = " \t·•-–—|,;:/~"
 func UnknownDiscordPlaceholders(template string) []string {
 	var unknown []string
 	eachDiscordField(template, func(_, name string, field bool) {
-		if _, ok := discordPlaceholder(name, media.Track{}); field && !ok && !slices.Contains(unknown, name) {
+		if _, ok := discordPlaceholder(name, discordFacts{}); field && !ok && !slices.Contains(unknown, name) {
 			unknown = append(unknown, name)
 		}
 	})
@@ -186,9 +327,10 @@ func eachDiscordField(template string, f func(text, name string, field bool)) {
 	f(rest, "", false)
 }
 
-// discordPlaceholder returns what the placeholder name shows of t, and
+// discordPlaceholder returns what the placeholder name shows of f, and
 // whether name is one.
-func discordPlaceholder(name string, t media.Track) (string, bool) {
+func discordPlaceholder(name string, f discordFacts) (string, bool) {
+	t := f.track
 	switch strings.ToLower(strings.TrimSpace(name)) {
 	case "title":
 		return t.Title, true
@@ -200,9 +342,25 @@ func discordPlaceholder(name string, t media.Track) (string, bool) {
 		}
 		return t.Album.Name, true
 	case "service":
+		if f.service != "" {
+			return f.service, true
+		}
 		return discordServiceName(t), true
+	case "speed":
+		return discordSpeed(f.speed), true
+	case "quality":
+		return f.quality, true
 	}
 	return "", false
+}
+
+// discordSpeed shows a speed as "1.25×", and nothing at the track's own.
+func discordSpeed(speed float64) string {
+	speed = math.Round(speed*100) / 100
+	if speed <= 0 || speed == 1 {
+		return ""
+	}
+	return strconv.FormatFloat(speed, 'f', -1, 64) + "×"
 }
 
 // discordSource is the service t comes from, which its ID tells when the

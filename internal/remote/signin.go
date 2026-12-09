@@ -229,11 +229,21 @@ func (s *Server) signIn(ctx context.Context, c *serverConn, asks *signInAsks, as
 		_ = c.w.send(message{Type: "signedin", SignIn: &SignIn{ID: ask.ID, Refused: refusedBusy}}, s.Timing.silence())
 		return
 	}
-	defer func() {
+	// The ask is let go before its answer goes: the phone may ask again as
+	// soon as the answer comes, and was then told this computer still
+	// asked its user. It is let go once, also should the host panic, and
+	// never after, which would let the next ask go.
+	released := false
+	done := func() {
+		if released {
+			return
+		}
+		released = true
 		asks.mu.Lock()
 		asks.asking = false
 		asks.mu.Unlock()
-	}()
+	}
+	defer done()
 	ctx, cancel := context.WithTimeout(ctx, signInFor)
 	defer cancel()
 	si, err := s.Host.SignIn(ctx, c.peer, ask.Service)
@@ -249,5 +259,6 @@ func (s *Server) signIn(ctx context.Context, c *serverConn, asks *signInAsks, as
 	if ctx.Err() != nil && si.Refused == "" {
 		si = SignIn{ID: ask.ID, Refused: refusedLate}
 	}
+	done()
 	_ = c.w.send(message{Type: "signedin", SignIn: &si}, s.Timing.silence())
 }

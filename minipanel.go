@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -56,6 +57,18 @@ type miniState struct {
 	refocus string
 	// queue is where the queue's list scrolled.
 	queue ui.ListState
+	// shape is the shape the window is sized for (minishape.go), "" before
+	// its first frame, which takes the settings'.
+	shape string
+	// live is the shape the last frame laid out, which follows the window's
+	// size while it is dragged, and height the window's height in it, at
+	// 100%: the menu and the panels' buttons it holds read them.
+	live   string
+	height float32
+	// sized is the size of the player the frame before had, at 100%, and
+	// since when: one that stays the same ends a drag of the window's edge.
+	sized   [2]float32
+	sizedAt time.Time
 }
 
 // beginMini takes in, in the mini player's first frame with its window,
@@ -67,10 +80,12 @@ func (s *shell) beginMini(c *ui.Context) {
 		return
 	}
 	m.begun = true
+	m.shape = cleanShape(s.set.MiniShape)
 	s.sawFailure()
 	if p := s.set.MiniPanel; p != "" {
-		_, h := c.Size()
-		s.openMini(p, min(max(h, miniMinHeight), miniArt))
+		w, h := c.Size()
+		_, part := miniSnap(m.shape, w, h)
+		s.openMini(p, part)
 	}
 }
 
@@ -123,10 +138,16 @@ func (s *shell) closeMini() {
 // toggleMini opens the panel p, or closes it while it shows, and keeps the
 // choice for the next time the mini player opens, the error's but.
 func (s *shell) toggleMini(c *ui.Context, p string) {
+	_, h := c.Size()
+	s.toggleMiniAt(h, p)
+}
+
+// toggleMiniAt is toggleMini for a window h high, at 100%, as the frame
+// before had it: the strip's menu has the panels' buttons it has none of.
+func (s *shell) toggleMiniAt(h float32, p string) {
 	if s.mini.panel == p {
 		s.closeMini()
 	} else {
-		_, h := c.Size()
 		part, _ := s.miniHeights(h)
 		s.openMini(p, part)
 	}

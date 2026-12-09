@@ -258,7 +258,7 @@ func TestMiniPanelZoom(t *testing.T) {
 	}
 	click(t, s, tt, "Close the queue")
 	f.settle(t, s)
-	if f.rect.Height != 165 || f.minH != 140 || f.maxH != 225 {
+	if f.rect.Height != 165 || f.minH != 70 || f.maxH != 0 {
 		t.Errorf("at 125%%, the window without the queue is at %+v, from %d to %d high", f.rect, f.minH, f.maxH)
 	}
 }

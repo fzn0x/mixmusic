@@ -2,13 +2,17 @@ package main
 
 import (
 	"math"
+	"slices"
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
+
+func init() { addSettings(desktopRows, 11, (*shell).miniShapeRow) }
 
 // The shapes of the mini player (#608): a strip without the cover, the bar
 // it always was, and a card led by the cover. The window takes the shape
@@ -145,4 +149,233 @@ func intoWork(r, work mygo.Rectangle) mygo.Rectangle {
 	r.X = max(min(r.X, work.X+work.Width-r.Width), work.X)
 	r.Y = max(min(r.Y, work.Y+work.Height-r.Height), work.Y)
 	return r
+}
+
+// miniShapeNow is the shape the mini player's window is sized for: the one
+// its frames took in, or the settings' before the first.
+func (s *shell) miniShapeNow() string {
+	if m := &s.mini; m.shape != "" {
+		return m.shape
+	}
+	return cleanShape(s.set.MiniShape)
+}
+
+// miniShape is the shape the frame lays the mini player out in, for a
+// window w wide and h high, the player part of it high, at 100%: the shape
+// the window is sized for, or while it is dragged to a size that doesn't
+// fit it, the shape that size is, which the window takes on as the drag
+// ends (settleMini). The shape goes by the player's part of the window,
+// not the panel's: a panel keeps the shape.
+func (s *shell) miniShape(c *ui.Context, w, h, part float32) string {
+	m := &s.mini
+	s.followMiniShape()
+	shape := s.miniShapeNow()
+	if m.shown == "" && !miniFits(shape, w, part) {
+		shape = miniShapeOf(w, part)
+	}
+	m.live, m.height = shape, h
+	s.settleMini(c, shape, w, part)
+	return shape
+}
+
+// miniPanelWidth is the width a player w wide takes in the shape with a
+// panel beside it, whose player's height, part, stays: a shape's least
+// width, and a card's most.
+func miniPanelWidth(shape string, w, part float32) float32 {
+	switch cleanShape(shape) {
+	case settings.MiniStrip:
+		return max(w, miniStripMinWidth)
+	case settings.MiniCard:
+		return max(min(w, float32(math.Floor(miniCardRatio*float64(part)))), miniCardMinWidth)
+	}
+	return max(w, miniMinWidth)
+}
+
+// settleMini ends a drag of the window's edge: once the player's size has
+// stayed the same a moment, a size that doesn't fit the shape the window
+// has is the shape it is nearest, which the window takes on, and the
+// settings keep; sizes between shapes snap to the nearer one. A size that
+// fits is kept as the shape's own. With a panel beside the player, only the
+// width snaps, and the shape stays.
+func (s *shell) settleMini(c *ui.Context, live string, w, part float32) {
+	m := &s.mini
+	if m.win == nil || m.move != nil || !m.begun {
+		m.sized = [2]float32{}
+		return
+	}
+	if size := [2]float32{w, part}; size != m.sized {
+		m.sized, m.sizedAt = size, c.Now()
+	}
+	cur := m.shape
+	nw, nh := w, part
+	fits := false
+	if m.shown != "" {
+		nw = miniPanelWidth(cur, w, part)
+		fits = w >= nw-miniSlackWidth && w <= nw+1
+	} else {
+		fits = live == cur && miniFits(cur, w, part)
+	}
+	left := miniSettle - c.Now().Sub(m.sizedAt)
+	if fits {
+		if left <= 0 {
+			if kw, kh, ok := keptMiniSize(cur); !ok || kw != w || kh != part {
+				keepMiniSize(cur, w, part)
+			}
+		}
+		return
+	}
+	if left > 0 {
+		c.After(left)
+		return
+	}
+	shape := cur
+	if m.shown == "" {
+		shape = miniShapeOf(w, part)
+		nw, nh = miniSnap(shape, w, part)
+	}
+	if shape != cur {
+		m.shape = shape
+		s.set.MiniShape = shape
+		s.save()
+	}
+	m.sized = [2]float32{}
+	s.sizeMini(nw, nh)
+}
+
+// sizeMini has the window take the player's size w by h at 100%, once this
+// frame is drawn, where it stands, kept in the work area, with the panel
+// where it is.
+func (s *shell) sizeMini(w, h float32) {
+	m := &s.mini
+	m.win.later(func() {
+		z := float64(s.zoomOf())
+		r := m.win.content()
+		if m.move != nil {
+			return
+		}
+		// With a panel, only the player's width changes: its height stays.
+		height := int(math.Round(float64(h) * z))
+		if m.shown != "" {
+			height = r.Height
+		}
+		g := intoWork(mygo.Rectangle{X: r.X, Y: r.Y, Width: int(math.Round(float64(w) * z)), Height: height}, m.win.workArea(r))
+		s.limitMini()
+		if g != r {
+			m.win.place(g)
+		}
+		m.win.invalidate()
+	})
+}
+
+// followMiniShape has the window take on the shape the settings name, as
+// it changes anywhere: from the mini player's menu, the command palette,
+// Settings or settings.json.
+func (s *shell) followMiniShape() {
+	m := &s.mini
+	if m.win == nil || !m.begun {
+		return
+	}
+	if want := cleanShape(s.set.MiniShape); want != m.shape {
+		s.reshapeMini(want)
+	}
+}
+
+// reshapeMini has the window take the shape to where it stands, at the
+// size that shape was given last, or opens at: the panel, where one shows,
+// stays on its side of the player.
+func (s *shell) reshapeMini(to string) {
+	m := &s.mini
+	m.shape = to
+	w, h := miniShapeSize(to)
+	if kw, kh, ok := keptMiniSize(to); ok {
+		w, h = miniSnap(to, kw, kh)
+	}
+	m.sized = [2]float32{}
+	m.win.later(func() {
+		z := float64(s.zoomOf())
+		r := m.win.content()
+		if m.move != nil {
+			// Its panel was on its way: where it was asked to be goes.
+			r = m.move.placed
+			if m.panel == "" {
+				m.shown = ""
+			}
+			m.move = nil
+		}
+		panel := 0
+		if m.shown != "" {
+			m.part = h
+			panel = int(math.Round(miniPanelHeight * z))
+		}
+		g := mygo.Rectangle{X: r.X, Y: r.Y, Width: int(math.Round(float64(w) * z)), Height: int(math.Round(float64(h)*z)) + panel}
+		if m.shown != "" && !m.below {
+			g.Y = r.Y + r.Height - g.Height
+		}
+		g = intoWork(g, m.win.workArea(r))
+		s.limitMini()
+		m.win.place(g)
+		m.win.invalidate()
+	})
+}
+
+// pickMiniShape sets the mini player's shape: its window, where it is open,
+// takes it on at its next frame (followMiniShape).
+func (s *shell) pickMiniShape(shape string) {
+	shape = cleanShape(shape)
+	if cleanShape(s.set.MiniShape) == shape {
+		return
+	}
+	s.set.MiniShape = shape
+	s.save()
+	if s.win != nil && !s.main {
+		s.win.Invalidate()
+	}
+}
+
+// miniShapeItems are the mini player's menu's choice of its shape.
+func (s *shell) miniShapeItems(m *ui.Menu) {
+	m.Separator()
+	m.Submenu(locales.MiniShape(), func(m *ui.Menu) {
+		for _, shape := range settings.MiniShapes {
+			if m.Item(miniShapeLabel(shape)).Radio(s.mini.live == shape).Chosen() {
+				s.pickMiniShape(shape)
+			}
+		}
+	})
+}
+
+// miniShapeCommands are the command palette's commands that set the mini
+// player's shape, and show the mini player where it is closed, so that it
+// opens in that shape.
+func (s *shell) miniShapeCommands() []command {
+	if !hasMini() {
+		return nil
+	}
+	var cmds []command
+	for _, shape := range settings.MiniShapes {
+		cmds = append(cmds, command{"view.miniShape." + shape, locales.CmdMiniShape(miniShapeLabel(shape)), "", locales.CmdGroupView(), func() {
+			s.pickMiniShape(shape)
+			s.showMini()
+		}})
+	}
+	return cmds
+}
+
+// miniShapeRow is Settings › On the desktop's choice of the mini player's
+// shape.
+func (s *shell) miniShapeRow(c *ui.Context) {
+	if !hasMini() {
+		return
+	}
+	title := locales.DesktopSettingsMiniShapeTitle()
+	s.row(c, title, locales.DesktopSettingsMiniShapeAbout(), func() {
+		labels := make([]string, len(settings.MiniShapes))
+		for i, shape := range settings.MiniShapes {
+			labels[i] = miniShapeLabel(shape)
+		}
+		at := slices.Index(settings.MiniShapes, cleanShape(s.set.MiniShape))
+		if s.segmented(c, "mini-shape", title, &at, labels...) && at >= 0 {
+			s.pickMiniShape(settings.MiniShapes[at])
+		}
+	}, "mini player shape strip bar card compact cover")
 }

@@ -61,6 +61,7 @@ func (s *shell) refreshPage() {
 	}
 	if asked {
 		s.refreshAt, s.refreshTold = s.router.Location(), false
+		s.ai.reload()
 	}
 }
 

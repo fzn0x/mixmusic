@@ -1,7 +1,8 @@
 package main
 
 // What the settings hide, in Settings › Playback: explicit content (#427),
-// music videos and YouTube Music's playlists of Shorts (#650), one filter
+// music videos and YouTube Music's playlists of Shorts (#650), and the songs
+// YouTube labels as made with AI that MixMusic knows (#648), one filter
 // that every reason to hide plugs into (media.Filter). The lists the
 // services make leave out what it hides, one filter for each kind of list,
 // as the pages read them: what a search found and what the search box
@@ -11,21 +12,61 @@ package main
 // songs suggested for a playlist. The user's own lists, the library and
 // the queue list them, dimmed, with a note of why. The player passes over
 // them (internal/player/explicit.go and videos.go): never an explicit song,
-// but a music video the user chose plays. Radios leave them out in the
-// app. The songs and albums of the artists the user blocked (#649,
-// blockartist.go) are one more reason, which the lists leave out the
-// same way, and whose tile the shelves leave out too.
+// but a music video or a song made with AI the user chose plays. Radios
+// leave them out in the app, but for the songs made with AI, which the
+// player passes over. The songs and albums of the artists the user blocked
+// (#649, blockartist.go) are one more reason, which the lists leave out
+// the same way, and whose tile the shelves leave out too.
 
 import (
+	"time"
+
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// filter is what the settings leave out of the lists the services make.
-// The artists the user blocked are one of its reasons (#649).
-func (s *shell) filter() media.Filter { return s.blockedFilter(s.set.Hiding()) }
+// filter is what the settings leave out of the lists the services make:
+// what they hide, the artists the user blocked (#649), and while Skip
+// songs made with AI is on, the songs whose AI label MixMusic knows
+// (#648), one more reason in the same filter.
+func (s *shell) filter() media.Filter { return s.ai.filter(s) }
+
+// aiView keeps the filter with its reason of AI labels, which the windows
+// ask for each row they draw, and as of when the labels count: of the page
+// as it loaded, so that a label learned while it's open (as the player
+// checks the queue) takes effect at its next load, a page left or
+// refreshed or a new search, and no row moves under the pointer.
+type aiView struct {
+	asOf     time.Time
+	at       string // the page asOf is of
+	on       bool
+	base, of media.Filter
+}
+
+// reload has the labels learned until now count.
+func (v *aiView) reload() { v.asOf, v.of = time.Now(), media.Filter{} }
+
+// filter is the settings' filter of s, with the blocked artists, and the
+// reason of AI labels while the setting is on. The AI reason goes last, on
+// top: the blocked one's key tells when the blocklist changed, which base
+// then isn't the Same, while the AI one's has none to tell its labels by.
+func (v *aiView) filter(s *shell) media.Filter {
+	base := s.blockedFilter(s.set.Hiding())
+	if !s.set.SkipAI || s.svc.Catalog == nil {
+		v.on = false
+		return base
+	}
+	if at := s.router.Location(); at != v.at || !v.on || v.asOf.IsZero() {
+		v.at, v.on = at, true
+		v.reload()
+	}
+	if !v.of.HidesFor(media.MadeWithAIName) || !v.base.Same(base) {
+		v.of, v.base = base.With(s.svc.Catalog.MadeWithAI(v.asOf)), base
+	}
+	return v.of
+}
 
 // hides reports whether the settings hide the track t, for any reason.
 func (s *shell) hides(t media.Track) bool { return s.filter().Track(t) }
@@ -76,6 +117,7 @@ func (s *shell) shownArtist(a media.Artist) media.Artist {
 type shownList struct {
 	of, shown []media.Track
 	filter    media.Filter
+	asOf      time.Time // the labels it counts
 }
 
 // shownPlaylist returns tracks, of the playlist p of key, without those
@@ -87,8 +129,8 @@ func (s *shell) shownPlaylist(key string, p media.Playlist, tracks []media.Track
 		return tracks
 	}
 	m, _ := s.loads[key+" shown"].(*shownList)
-	if m == nil || !m.filter.Same(f) || len(m.of) != len(tracks) || len(tracks) > 0 && &m.of[0] != &tracks[0] {
-		m = &shownList{of: tracks, shown: f.Of(p, tracks), filter: f}
+	if m == nil || !m.filter.Same(f) || !m.asOf.Equal(s.ai.asOf) || len(m.of) != len(tracks) || len(tracks) > 0 && &m.of[0] != &tracks[0] {
+		m = &shownList{of: tracks, shown: f.Of(p, tracks), filter: f, asOf: s.ai.asOf}
 		s.loads[key+" shown"] = m
 	}
 	return m.shown
@@ -129,14 +171,17 @@ func (s *shell) explicitBadge(c *ui.Context, ink ui.Color) {
 }
 
 // hiddenNote is the note of a row of t, a track the settings hide: why,
-// for a music video, which still plays, or a blocked artist's song, which
-// a click plays too, else that they hide it.
+// for a music video or a song YouTube labels as made with AI, which still
+// play, or a blocked artist's song, which a click plays too, else that
+// they hide it.
 func (s *shell) hiddenNote(t media.Track) string {
 	switch s.filter().Why(t) {
 	case media.HideMusicVideos.Name:
 		return locales.VideosHiddenNote()
 	case media.HideBlockedArtists:
 		return locales.BlockedNote()
+	case media.MadeWithAIName:
+		return locales.AiHiddenNote()
 	}
 	return locales.ExplicitTagHidden()
 }

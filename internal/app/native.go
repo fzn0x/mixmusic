@@ -142,12 +142,13 @@ func (a *App) openNative(ctx context.Context, rawURL string, interrupted func() 
 	if source, native, ok := sourcedOf(u.Path); ok {
 		return a.openSourced(ctx, source, native, interrupted)
 	}
+	// The audio of a video in one of its audio tracks is at its audio key.
 	videoID, ok := strings.CutPrefix(u.Path, "/yt/")
 	// A track that started on the stream found signed out plays it to its
 	// end (#955), which is never of 5.1 audio.
 	videoID, signedOut := strings.CutSuffix(videoID, stream.SignedOutSuffix)
 	videoID, surround := strings.CutSuffix(videoID, stream.SurroundSuffix)
-	if !ok || !stream.ValidVideoID(videoID) || signedOut && surround {
+	if !ok || !stream.ValidKey(videoID) || signedOut && surround {
 		return nil, fmt.Errorf("not the audio of a video: %s", rawURL)
 	}
 	open := a.proxy.Open

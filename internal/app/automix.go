@@ -133,7 +133,8 @@ func mixKey(rawURL string) (string, error) {
 	}
 	videoID, ok := strings.CutPrefix(u.Path, stream.Path(""))
 	videoID = strings.TrimSuffix(strings.TrimSuffix(videoID, stream.SurroundSuffix), stream.AACSuffix)
-	if !ok || !stream.ValidVideoID(videoID) {
+	// Each audio track of a video, at its audio key, is measured apart.
+	if !ok || !stream.ValidKey(videoID) {
 		return "", errNotMeasurable
 	}
 	return "yt:" + videoID, nil

@@ -38,6 +38,9 @@ var (
 	// errPassedOver is why a track isn't fetched ahead: the settings pass
 	// it over, as made with AI, or hide it, as explicit.
 	errPassedOver = errors.New("the settings pass it over")
+	// errHeldAhead is why a track asked for in a language isn't fetched
+	// ahead: the cache holds the track found in it already.
+	errHeldAhead = errors.New("the offline cache holds it already")
 )
 
 // aheadFetches are the tracks to fetch ahead, and the fetch under way.
@@ -179,10 +182,19 @@ func (a *App) fetchOneAhead(ctx context.Context, t media.Track) error {
 	if !stream.ValidVideoID(video) {
 		return errPassedOver
 	}
-	if a.downloads.Snapshot().HasVideo(video) || a.cache.Has(video) {
+	// In the settings' Audio language: the track held or found of it, else
+	// the one the stream found in it is of (#663).
+	key := video
+	if want := a.audioLanguage(); want != "" {
+		var ok bool
+		if key, ok = a.heldKey(video, want); !ok {
+			key = stream.AudioKey(video, want)
+		}
+	}
+	if a.downloads.Snapshot().HasVideo(key) || a.cache.Has(key) {
 		return nil
 	}
-	if a.resolver.Live(video) {
+	if a.resolver.Live(key) {
 		return stream.ErrLive
 	}
 	if s := a.settings.Get(); s.SkipAI {
@@ -196,15 +208,24 @@ func (a *App) fetchOneAhead(ctx context.Context, t media.Track) error {
 		Commit()
 		Abort()
 	}
+	// The cache keeps it by the audio key of the track found, which it may
+	// hold already, as a video's original of no track in the language.
+	at := key
 	begin := func(s stream.Stream) (int64, error) {
-		c := a.cache.Begin(video, s.MimeType, s.Size)
+		if at = stream.AudioKey(video, s.Track); at != key && a.cache.Has(at) {
+			return 0, errHeldAhead
+		}
+		c := a.cache.Begin(at, s.MimeType, s.Size)
 		if c == nil {
 			return 0, errNoRoom
 		}
 		kept = c
 		return 0, nil
 	}
-	_, err := a.proxy.Download(ctx, video, begin, writerTo(func(p []byte) (int, error) { return kept.Write(p) }), nil)
+	_, err := a.proxy.Download(ctx, key, begin, writerTo(func(p []byte) (int, error) { return kept.Write(p) }), nil)
+	if errors.Is(err, errHeldAhead) {
+		return nil
+	}
 	if err != nil {
 		if kept != nil {
 			kept.Abort()
@@ -215,7 +236,7 @@ func (a *App) fetchOneAhead(ctx context.Context, t media.Track) error {
 		return err
 	}
 	kept.Commit()
-	if !a.cache.Has(video) {
+	if !a.cache.Has(at) {
 		return errNoRoom // the cache moved, or filled, meanwhile
 	}
 	a.keepLyricsOf(t, video)

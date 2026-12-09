@@ -1,0 +1,168 @@
+{
+  "contents": {
+    "singleColumnMusicWatchNextResultsRenderer": {
+      "tabbedRenderer": {
+        "watchNextTabbedResultsRenderer": {
+          "tabs": [
+            {
+              "tabRenderer": {
+                "title": "Up next",
+                "content": {
+                  "musicQueueRenderer": {
+                    "content": {
+                      "playlistPanelRenderer": {
+                        "contents": [
+                          {
+                            "playlistPanelVideoRenderer": {
+                              "canReorder": true,
+                              "lengthText": {
+                                "accessibility": {
+                                  "accessibilityData": {
+                                    "label": "3 minutes, 34 seconds"
+                                  }
+                                },
+                                "runs": [
+                                  {
+                                    "text": "3:34"
+                                  }
+                                ]
+                              },
+                              "longBylineText": {
+                                "runs": [
+                                  {
+                                    "navigationEndpoint": {
+                                      "browseEndpoint": {
+                                        "browseEndpointContextSupportedConfigs": {
+                                          "browseEndpointContextMusicConfig": {
+                                            "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                                          }
+                                        },
+                                        "browseId": "UCwZEU0wAwIyZb4x5G_KJp2w"
+                                      },
+                                      "clickTrackingParams": "CM0HEMggGAAiEwie2uD9iseYAxW00xsAHZI9I1HKAQT4UMAv"
+                                    },
+                                    "text": "Rick Astley"
+                                  },
+                                  {
+                                    "text": " • "
+                                  },
+                                  {
+                                    "navigationEndpoint": {
+                                      "browseEndpoint": {
+                                        "browseEndpointContextSupportedConfigs": {
+                                          "browseEndpointContextMusicConfig": {
+                                            "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                                          }
+                                        },
+                                        "browseId": "MPREb_dcYZhAh5urI"
+                                      },
+                                      "clickTrackingParams": "CM0HEMggGAAiEwie2uD9iseYAxW00xsAHZI9I1HKAQT4UMAv"
+                                    },
+                                    "text": "Whenever You Need Somebody"
+                                  },
+                                  {
+                                    "text": " • "
+                                  },
+                                  {
+                                    "text": "1987"
+                                  }
+                                ]
+                              },
+                              "navigationEndpoint": {
+                                "clickTrackingParams": "CM0HEMggGAAiEwie2uD9iseYAxW00xsAHZI9I1EyA0JGYUjPtuHdwY2VwJUBmgEFCAwQ-B3KAQT4UMAv",
+                                "watchEndpoint": {
+                                  "index": 0,
+                                  "loggingContext": {
+                                    "vssLoggingContext": {
+                                      "serializedContextData": "GhFSREFNVk1sWUJVYkJ1NFcwOA%3D%3D"
+                                    }
+                                  },
+                                  "params": "OAHyAQIIAQ%3D%3D",
+                                  "playerParams": "8AUBygYQNTZCNDRGNkQxMDU1N0NDNrAIAg%3D%3D",
+                                  "playlistId": "RDAMVMlYBUbBu4W08",
+                                  "playlistSetVideoId": "56B44F6D10557CC6",
+                                  "videoId": "lYBUbBu4W08",
+                                  "watchEndpointMusicSupportedConfigs": {
+                                    "watchEndpointMusicConfig": {
+                                      "hasPersistentPlaylistPanel": true,
+                                      "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                                    }
+                                  }
+                                }
+                              },
+                              "playlistSetVideoId": "56B44F6D10557CC6",
+                              "queueNavigationEndpoint": {
+                                "clickTrackingParams": "CM0HEMggGAAiEwie2uD9iseYAxW00xsAHZI9I1HKAQT4UMAv",
+                                "queueAddEndpoint": {
+                                  "params": "Q0FJJTNE",
+                                  "queueInsertPosition": "INSERT_AT_END",
+                                  "queueTarget": {
+                                    "videoId": "lYBUbBu4W08"
+                                  }
+                                }
+                              },
+                              "selected": true,
+                              "shortBylineText": {
+                                "runs": [
+                                  {
+                                    "text": "Rick Astley"
+                                  }
+                                ]
+                              },
+                              "thumbnail": {
+                                "thumbnails": [
+                                  {
+                                    "height": 60,
+                                    "url": "https://yt3.googleusercontent.com/eC9DfRcYSk4FE-fvDCJSu_4xsKdVMKxwmFTYFZwP8OqB7R4TKxAjKoR-Kp1lXeRi2WddPFYulSte4eW-=w60-h60-l90-rj",
+                                    "width": 60
+                                  },
+                                  {
+                                    "height": 120,
+                                    "url": "https://yt3.googleusercontent.com/eC9DfRcYSk4FE-fvDCJSu_4xsKdVMKxwmFTYFZwP8OqB7R4TKxAjKoR-Kp1lXeRi2WddPFYulSte4eW-=w120-h120-l90-rj",
+                                    "width": 120
+                                  },
+                                  {
+                                    "height": 180,
+                                    "url": "https://yt3.googleusercontent.com/eC9DfRcYSk4FE-fvDCJSu_4xsKdVMKxwmFTYFZwP8OqB7R4TKxAjKoR-Kp1lXeRi2WddPFYulSte4eW-=w180-h180-l90-rj",
+                                    "width": 180
+                                  },
+                                  {
+                                    "height": 226,
+                                    "url": "https://yt3.googleusercontent.com/eC9DfRcYSk4FE-fvDCJSu_4xsKdVMKxwmFTYFZwP8OqB7R4TKxAjKoR-Kp1lXeRi2WddPFYulSte4eW-=w226-h226-l90-rj",
+                                    "width": 226
+                                  },
+                                  {
+                                    "height": 302,
+                                    "url": "https://yt3.googleusercontent.com/eC9DfRcYSk4FE-fvDCJSu_4xsKdVMKxwmFTYFZwP8OqB7R4TKxAjKoR-Kp1lXeRi2WddPFYulSte4eW-=w302-h302-l90-rj",
+                                    "width": 302
+                                  },
+                                  {
+                                    "height": 544,
+                                    "url": "https://yt3.googleusercontent.com/eC9DfRcYSk4FE-fvDCJSu_4xsKdVMKxwmFTYFZwP8OqB7R4TKxAjKoR-Kp1lXeRi2WddPFYulSte4eW-=w544-h544-l90-rj",
+                                    "width": 544
+                                  }
+                                ]
+                              },
+                              "title": {
+                                "runs": [
+                                  {
+                                    "text": "Never Gonna Give You Up"
+                                  }
+                                ]
+                              },
+                              "videoId": "lYBUbBu4W08"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

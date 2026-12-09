@@ -1,0 +1,172 @@
+package youtube
+
+import (
+	"context"
+	"regexp"
+	"slices"
+	"strings"
+	"unicode"
+
+	"github.com/fzn0x/mixmusic/internal/media"
+)
+
+// VideoOf finds the official music video of a song, the picture the now
+// playing page may show over it (#686): first by YouTube Music's own
+// pairing, the counterpart of the song in its "next" answer, then by a
+// search of videos for the song's title and artist, of which the one
+// MatchVideo takes. It returns ErrNotFound when the song has none.
+//
+// Both ways use YouTube Music's own app API, which Google doesn't document.
+// If its answers change or lack what is read here, the song has no video:
+// nothing fails loudly.
+func (c *Client) VideoOf(ctx context.Context, song media.Track) (media.Track, error) {
+	source, videoID, err := media.ParseID(song.ID)
+	if err != nil || source != media.SourceYouTube {
+		return media.Track{}, ErrNotFound
+	}
+	n, err := c.call(ctx, "next", map[string]any{
+		"videoId":                       videoID,
+		"playlistId":                    "RDAMVM" + videoID,
+		"isAudioOnly":                   true,
+		"enablePersistentPlaylistPanel": true,
+		"tunerSettingValue":             "AUTOMIX_SETTING_NORMAL",
+	}, nil)
+	if err != nil {
+		return media.Track{}, err
+	}
+	if v, ok := parseCounterpart(n, videoID); ok {
+		return v, nil
+	}
+	if song.Title == "" || len(song.Artists) == 0 {
+		return media.Track{}, ErrNotFound
+	}
+	items, err := c.Search(ctx, song.Title+" "+song.ArtistNames(), FilterVideos)
+	if err != nil {
+		return media.Track{}, err
+	}
+	var found []media.Track
+	for _, it := range items {
+		if it.Track != nil {
+			found = append(found, *it.Track)
+		}
+	}
+	if v, ok := MatchVideo(song, found); ok {
+		return v, nil
+	}
+	return media.Track{}, ErrNotFound
+}
+
+// parseCounterpart reads the official music video that a "next" answer
+// pairs with the song videoID: the counterpart of the queue's first track,
+// when that is the song. No recorded answer holds one yet: signed out, the
+// answer has none (testdata/next-song-signed-out.json), and the shape read
+// here, playlistPanelVideoWrapperRenderer.counterpart, is the one the
+// answer gives a music video's song (parseQueue).
+func parseCounterpart(n node, videoID string) (media.Track, bool) {
+	tabs := watchNextTabs(n)
+	if len(tabs) == 0 {
+		return media.Track{}, false
+	}
+	panel := tabs[0].get("tabRenderer", "content", "musicQueueRenderer", "content", "playlistPanelRenderer")
+	first := panel.get("contents", 0, "playlistPanelVideoWrapperRenderer")
+	if first.get("primaryRenderer", "playlistPanelVideoRenderer", "videoId").str() != videoID {
+		return media.Track{}, false
+	}
+	for _, cp := range first.get("counterpart").list() {
+		v, ok := parsePanelVideo(cp.get("counterpartRenderer", "playlistPanelVideoRenderer"))
+		if ok && v.VideoType == media.VideoOfficial && v.ID != media.ID(media.SourceYouTube, videoID) {
+			return v, true
+		}
+	}
+	return media.Track{}, false
+}
+
+// The window a video's length must fall in, around the song's, in
+// seconds: it may be a little shorter, and longer by a scene before the
+// song or after it.
+const (
+	videoShorter = 5
+	videoLonger  = 20
+)
+
+// MatchVideo picks the official music video of song among tracks, the
+// answer of a search of videos: one of an artist of the song, whose title
+// is the song's once the artists' names and words like official, video, HD
+// and 4K are set aside, and whose length is from 5 s shorter to 20 s longer
+// than the song's. A lyric video, a karaoke, cover, live, remix, slowed,
+// sped up, nightcore, 8D or loop version, or an upload of hours, has other
+// words in its title or another length, so it is left out, unless the song
+// is one itself. Only videos YouTube Music calls official count.
+func MatchVideo(song media.Track, tracks []media.Track) (media.Track, bool) {
+	if song.DurationMs <= 0 || len(song.Artists) == 0 {
+		return media.Track{}, false
+	}
+	want := titleWords(song.Title, song.Artists)
+	if len(want) == 0 {
+		return media.Track{}, false
+	}
+	for _, t := range tracks {
+		d := t.DurationMs - song.DurationMs
+		switch {
+		case t.VideoType != media.VideoOfficial, t.ID == song.ID,
+			d < -videoShorter*1000, d > videoLonger*1000,
+			!sharesArtist(song.Artists, t.Artists),
+			!slices.Equal(titleWords(t.Title, song.Artists), want):
+			continue
+		}
+		return t, true
+	}
+	return media.Track{}, false
+}
+
+// sharesArtist reports whether a and b have an artist of the same name.
+func sharesArtist(a, b []media.Ref) bool {
+	for _, x := range a {
+		for _, y := range b {
+			if strings.EqualFold(strings.TrimSpace(x.Name), strings.TrimSpace(y.Name)) && x.Name != "" {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// featured is a "(feat. …)" part of a title.
+var featured = regexp.MustCompile(`(?i)[(\[]\s*(feat|ft|featuring|with)\b[^)\]]*[)\]]`)
+
+// videoNoise are the words a video's title adds to its song's.
+var videoNoise = map[string]bool{
+	"official": true, "video": true, "music": true, "mv": true, "hd": true, "hq": true,
+	"4k": true, "8k": true, "1080p": true, "2160p": true, "remastered": true, "remaster": true,
+}
+
+// titleWords returns the words of a title, lowercase, without the
+// "(feat. …)" parts, the names of artists and videoNoise: the artists'
+// names go unless that leaves nothing, as a song named for its artist.
+func titleWords(title string, artists []media.Ref) []string {
+	words := func(s string) []string {
+		return strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
+	}
+	all := words(featured.ReplaceAllString(title, " "))
+	rest := all
+	for _, a := range artists {
+		name := words(a.Name)
+		for i := 0; len(name) > 0 && i+len(name) <= len(rest); {
+			if slices.Equal(rest[i:i+len(name)], name) {
+				rest = slices.Concat(rest[:i], rest[i+len(name):])
+				continue
+			}
+			i++
+		}
+	}
+	if len(rest) == 0 {
+		rest = all
+	}
+	out := rest[:0:0]
+	for _, w := range rest {
+		if !videoNoise[w] {
+			out = append(out, w)
+		}
+	}
+	return out
+}

@@ -10774,6 +10774,15 @@
       }
     }
   },
+  "panelQueueChanged": "The queue changed, so {title} stays out of it",
+  "@panelQueueChanged": {
+    "description": "The toast after undo of a song's removal from Up next found the queue changed: the song it followed left the queue or played since, so the song stays out and nothing moves.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "panelQueueEmpty": "Nothing queued. When the queue runs out, a radio of what you played carries on.",
   "panelQueueStart": "Play something and the queue shows here.",
   "panelRadioLine": "{line} · radio",
@@ -10789,6 +10798,15 @@
   "panelRemoveFromQueue": "Remove from the queue",
   "panelRemoveTrack": "Remove {title} from the queue",
   "@panelRemoveTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "panelRemovedFromQueue": "Removed {title} from the queue",
+  "@panelRemovedFromQueue": {
+    "description": "The toast after a song was taken out of Up next, by a swipe of its row, its x button or its menu; its undo button, playerUndo, puts the song back.",
     "placeholders": {
       "title": {
         "type": "String"
@@ -16516,6 +16534,10 @@
   "suggestionsTryAgain": "try again",
   "surroundDescription": "Some tracks have a 5.1 surround mix beside their stereo one. It plays on six speakers where your output has them, else mixed down to stereo. The 5.1 button by the player turns it on and off too.",
   "surroundTitle": "Play 5.1 surround when a track has it",
+  "swipeRemove": "Remove",
+  "@swipeRemove": {
+    "description": "On a computer, the short label of the strip a swipe of a row of Up next uncovers, in either direction, which takes the song out of the queue. The strip is 128 points wide at most: keep it to a word or two."
+  },
   "swipeUnlike": "Unlike",
   "@swipeUnlike": {
     "description": "On a phone or a tablet, the short button a finger reveals by swiping a liked song's row to the right, which takes the song out of the liked songs, as playerLike likes one. It is 80 points wide: keep it to a word or two."

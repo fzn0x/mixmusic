@@ -34420,6 +34420,24 @@ func (msgs Messages) PanelPlaysNext(title string) string {
 	return Catalog.Format(msgs.locale, "panelPlaysNext", map[string]any{"title": title})
 }
 
+// PanelQueueChanged says "The queue changed, so {title} stays out of it"
+// in the language the app shows.
+//
+// The toast after undo of a song's removal from Up next found the queue
+// changed: the song it followed left the queue or played since, so the song
+// stays out and nothing moves.
+func PanelQueueChanged(title string) string { return In(i18n.Locale()).PanelQueueChanged(title) }
+
+// PanelQueueChanged says "The queue changed, so {title} stays out of it"
+// in the language of msgs.
+//
+// The toast after undo of a song's removal from Up next found the queue
+// changed: the song it followed left the queue or played since, so the song
+// stays out and nothing moves.
+func (msgs Messages) PanelQueueChanged(title string) string {
+	return Catalog.Format(msgs.locale, "panelQueueChanged", map[string]any{"title": title})
+}
+
 // PanelQueueEmpty says "Nothing queued. When the queue runs out, a radio of what you played carries on."
 // in the language the app shows.
 func PanelQueueEmpty() string { return In(i18n.Locale()).PanelQueueEmpty() }
@@ -34488,6 +34506,26 @@ func PanelRemoveTrack(title string) string { return In(i18n.Locale()).PanelRemov
 // in the language of msgs.
 func (msgs Messages) PanelRemoveTrack(title string) string {
 	return Catalog.Format(msgs.locale, "panelRemoveTrack", map[string]any{"title": title})
+}
+
+// PanelRemovedFromQueue says "Removed {title} from the queue"
+// in the language the app shows.
+//
+// The toast after a song was taken out of Up next, by a swipe of its row,
+// its x button or its menu; its undo button, playerUndo, puts the song
+// back.
+func PanelRemovedFromQueue(title string) string {
+	return In(i18n.Locale()).PanelRemovedFromQueue(title)
+}
+
+// PanelRemovedFromQueue says "Removed {title} from the queue"
+// in the language of msgs.
+//
+// The toast after a song was taken out of Up next, by a swipe of its row,
+// its x button or its menu; its undo button, playerUndo, puts the song
+// back.
+func (msgs Messages) PanelRemovedFromQueue(title string) string {
+	return Catalog.Format(msgs.locale, "panelRemovedFromQueue", map[string]any{"title": title})
 }
 
 // PanelSkipped says "{line} · skipped"
@@ -50014,6 +50052,24 @@ func SurroundTitle() string { return In(i18n.Locale()).SurroundTitle() }
 // in the language of msgs.
 func (msgs Messages) SurroundTitle() string {
 	return Catalog.Format(msgs.locale, "surroundTitle", nil)
+}
+
+// SwipeRemove says "Remove"
+// in the language the app shows.
+//
+// On a computer, the short label of the strip a swipe of a row of Up next
+// uncovers, in either direction, which takes the song out of the queue. The
+// strip is 128 points wide at most: keep it to a word or two.
+func SwipeRemove() string { return In(i18n.Locale()).SwipeRemove() }
+
+// SwipeRemove says "Remove"
+// in the language of msgs.
+//
+// On a computer, the short label of the strip a swipe of a row of Up next
+// uncovers, in either direction, which takes the song out of the queue. The
+// strip is 128 points wide at most: keep it to a word or two.
+func (msgs Messages) SwipeRemove() string {
+	return Catalog.Format(msgs.locale, "swipeRemove", nil)
 }
 
 // SwipeUnlike says "Unlike"

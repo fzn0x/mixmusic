@@ -305,3 +305,148 @@ func TestUpNextPlainDragReorders(t *testing.T) {
 		t.Errorf("a drag with Shift reordered the queue: %q, was %q", got, before)
 	}
 }
+
+// padSwipe scrolls the touchpad over x, y by each of dxs, dy, a frame
+// apart.
+func padSwipe(tt *ui.Tester, x, y float32, steps ...[2]float32) {
+	// The pointer rests on the row before the fingers scroll.
+	tt.Move(x, y)
+	tt.Frame()
+	for _, d := range steps {
+		tt.Scroll(x, y, d[0], d[1])
+		tt.Advance(16 * time.Millisecond)
+	}
+}
+
+// TestTouchpadSwipe slides a row by two fingers scrolling sideways over
+// it: the view moving right slides the row left, which adds the track.
+// The gesture ends a quarter of a second after the last scrolling, or as
+// the fingers leave.
+func TestTouchpadSwipe(t *testing.T) {
+	s, tt := swipeAlbum(t)
+	tr := testTracks[3]
+	x, y := rowOf(t, tt, tr.Title)
+	padSwipe(tt, x, y, [2]float32{-20, 0}, [2]float32{-20, 0}, [2]float32{-20, 0}, [2]float32{-20, 0}, [2]float32{-10, 0})
+	if !tt.HasText(strings.ToLower(locales.PanelPlayNext())) {
+		t.Fatalf("no strip of a swipe to the right: %q", tt.Texts())
+	}
+	if queued(s, tr) {
+		t.Fatal("the track queued before the gesture ended")
+	}
+	// The fingers leave.
+	tt.Scroll(x, y, 0, 0)
+	s.settle(t, func(st player.State) bool { return len(st.Queue) == 2 })
+	if got := s.p.State().Queue[1].Track.ID; got != tr.ID {
+		t.Errorf("the track next is %s", got)
+	}
+
+	// Another gesture to the left ends by resting.
+	tt.Advance(time.Second)
+	add := testTracks[4]
+	x, y = rowOf(t, tt, add.Title)
+	padSwipe(tt, x, y, [2]float32{30, 0}, [2]float32{30, 0}, [2]float32{30, 0})
+	tt.Advance(swipeRest + 20*time.Millisecond)
+	s.drain()
+	tt.Frame()
+	s.settle(t, func(st player.State) bool { return len(st.Queue) == 3 })
+	if got := s.p.State().Queue[2].Track.ID; got != add.ID {
+		t.Errorf("the track added is %s", got)
+	}
+}
+
+// TestTouchpadNeverStartsFrom ignores a mouse wheel, a scroll with a
+// modifier held, momentum and a gesture that starts mostly up or down,
+// which stays a scroll though it drifts sideways after.
+func TestTouchpadNeverStartsFrom(t *testing.T) {
+	s, tt := swipeAlbum(t)
+	tr := testTracks[3]
+	x, y := rowOf(t, tt, tr.Title)
+	done := func(what string) {
+		t.Helper()
+		tt.Advance(time.Second)
+		s.drain()
+		tt.Frame()
+		if s.swipe.live || queued(s, tr) {
+			t.Errorf("%s slid the row", what)
+		}
+		tt.Advance(time.Second)
+	}
+	for range 6 {
+		tt.Wheel(x, y, 100, 0)
+		tt.Advance(16 * time.Millisecond)
+	}
+	done("a mouse wheel")
+	tt.HoldModifiers(ui.Ctrl)
+	padSwipe(tt, x, y, [2]float32{40, 0}, [2]float32{40, 0}, [2]float32{40, 0})
+	tt.HoldModifiers(0)
+	done("a scroll with a modifier")
+	// Begins mostly down, then drifts far sideways.
+	padSwipe(tt, x, y, [2]float32{2, 30}, [2]float32{4, 30}, [2]float32{40, 2}, [2]float32{40, 2}, [2]float32{40, 2}, [2]float32{40, 2})
+	done("a vertical scroll that drifted sideways")
+}
+
+// pad unit tests: the gesture's state, without a window.
+
+func padEvent(t time.Time, dx, dy float32) ui.InputEvent {
+	return ui.InputEvent{Kind: ui.InputScroll, Time: t, DX: dx, DY: dy, Precise: true}
+}
+
+// TestRowSwipePadStates tells a gesture's ends, as pull to refresh's do:
+// what follows the end, a fling's plain scrolling among it, slides nothing
+// until a rest.
+func TestRowSwipePadStates(t *testing.T) {
+	ran := 0
+	acts := swipeActs{right: swipeAct{run: func() { ran++ }}, left: swipeAct{run: func() { ran += 10 }}}
+	var w rowSwipe
+	at := time.Unix(100, 0)
+	step := func(dx, dy float32) bool {
+		at = at.Add(16 * time.Millisecond)
+		return w.scroll("k", padEvent(at, dx, dy), acts, false)
+	}
+	for range 6 {
+		step(-20, 0)
+	}
+	if !w.padding || w.by != 120 {
+		t.Fatalf("the gesture slid the row by %v", w.by)
+	}
+	// The fingers left, which macOS and Linux tell.
+	if !w.scroll("k", padEvent(at, 0, 0), acts, false) || ran != 1 {
+		t.Fatalf("the end ran %d", ran)
+	}
+	// A fling after it, as plain scrolling, slides nothing.
+	for range 6 {
+		if step(-20, 0) {
+			t.Fatal("a fling after the end slid the row")
+		}
+	}
+	// A rest, then a new gesture.
+	at = at.Add(swipeRest)
+	for range 6 {
+		step(30, 0)
+	}
+	if w.by != -swipeFar || w.rest("k", at.Add(swipeRest)) != 0 || ran != 11 {
+		t.Errorf("rest: by %v, ran %d", w.by, ran)
+	}
+
+	// Momentum ends one that slides, without being a start.
+	w = rowSwipe{}
+	at = at.Add(time.Second)
+	for range 6 {
+		step(-20, 0)
+	}
+	at = at.Add(16 * time.Millisecond)
+	ev := padEvent(at, -20, 0)
+	ev.Momentum = true
+	if !w.scroll("k", ev, acts, false) || ran != 12 {
+		t.Errorf("momentum ended it with %d", ran)
+	}
+	// Nothing inside the row scrolls sideways.
+	w = rowSwipe{}
+	at = at.Add(time.Second)
+	for range 6 {
+		if w.scroll("k", padEvent(at, -20, 0), acts, true) {
+			t.Fatal("scrolling over what scrolls sideways slid the row")
+		}
+		at = at.Add(16 * time.Millisecond)
+	}
+}

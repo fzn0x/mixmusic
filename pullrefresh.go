@@ -168,6 +168,7 @@ func (s *shell) pullInput(ev ui.InputEvent) bool {
 		return false
 	}
 	p := &s.pull
+	s.swipe.fingersLeft(ev)
 	s.pullAt()
 	sc := s.pageScrolled()
 	taken, refresh := p.take(ev, sc.Y <= 0 && !sc.Scrolling(), s.nothingToRefresh() || s.refreshing())

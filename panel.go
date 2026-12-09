@@ -102,7 +102,7 @@ func (s *shell) queueEntries(c *ui.Context) {
 	if s.queuePicking() {
 		foot += pickBar + pickGap
 	}
-	ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 12, foot).Children(func() {
+	ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 12, foot).HandleInput(s.swipe.fingersLeft).Children(func() {
 		if cur, ok := s.st.Current(); ok {
 			ui.Text(c, k.words(locales.NowPlayingTitle())).FontSize(k.smallSize()).TextColor(k.accent).Padding(0, 8, 6)
 			s.queueRow(c, at, cur, true)

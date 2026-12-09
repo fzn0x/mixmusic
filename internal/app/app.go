@@ -338,6 +338,8 @@ type App struct {
 	// queue as kept between runs.
 	goPlayer atomic.Pointer[player.Player]
 	queue    *store.File[player.Saved]
+	// queues keeps the queues besides the active one (queues.json).
+	queues *store.File[player.SavedQueues]
 	// listen hears what the player plays outside the engine, with the
 	// player.
 	listen atomic.Pointer[listener]

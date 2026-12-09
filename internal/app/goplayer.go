@@ -37,6 +37,13 @@ func (a *App) startGoPlayer() (*player.Player, error) {
 		return nil, err
 	}
 	a.queue = queue
+	// The queues besides the active one: a file that can't be read leaves
+	// the one queue, as before there were several.
+	if queues, err := store.Open(filepath.Join(a.opts.DataDir, "queues.json"), player.SavedQueues{}); err != nil {
+		log.Printf("mixmusic: reading the queues: %v", err)
+	} else {
+		a.queues = queues
+	}
 	// A room this computer hosts holds the starts for its guests (roomhost.go).
 	p := player.New(playerServices{a}, roomStream{engineStream{a, e}, a}, connectDevice{a}, queue.Get())
 	if spotifyPlaysHere {
@@ -284,6 +291,32 @@ func (s playerServices) Report(now player.Now) {
 	}
 	(&Player{s.a}).Report(np)
 }
+
+// Queues returns the queues kept besides the active one.
+func (s playerServices) Queues() player.SavedQueues {
+	if s.a.queues == nil {
+		return player.SavedQueues{}
+	}
+	return s.a.queues.Get()
+}
+
+// SaveQueues keeps them, but while the player follows a host.
+func (s playerServices) SaveQueues(saved player.SavedQueues) {
+	if s.a.queues == nil || !s.a.keepsQueue() {
+		return
+	}
+	if err := s.a.queues.Update(func(v *player.SavedQueues) error {
+		*v = saved
+		return nil
+	}); err != nil {
+		log.Printf("mixmusic: keeping the queues: %v", err)
+	}
+}
+
+// QueuesLocked reports whether the queues may not change: the queue of a
+// guest that follows a host is the host's, and its own comes back as it
+// leaves.
+func (s playerServices) QueuesLocked() bool { return !s.a.keepsQueue() }
 
 func (s playerServices) SaveQueue(saved player.Saved) {
 	// The queue of a room's host isn't the user's: theirs stays.

@@ -186,6 +186,9 @@ type Loaded struct {
 	// EvenLoudness and Levelling tell whether Even loudness and Volume
 	// levelling are on.
 	EvenLoudness, Levelling bool
+	// Level is the level, in LKFS, that Even loudness turns tracks down
+	// to.
+	Level float64
 	// Trim is the gain, in dB, that Even loudness plays the track at: 0,
 	// or less for a track louder than its target. It is 0 while Even
 	// loudness is off, or the track's loudness is unknown.
@@ -214,8 +217,9 @@ type Loaded struct {
 func (e *Engine) Loaded() (Loaded, bool) {
 	e.mu.Lock()
 	d := e.decks[e.active]
+	level := e.level
 	l := Loaded{EvenLoudness: e.loudness && !e.exact, Levelling: e.normalize && !e.exact, Exact: e.exact,
-		Volume: e.vol, Gain: e.masterGain(), Mixing: e.fading && e.decks[1-e.active] != nil}
+		Level: e.level, Volume: e.vol, Gain: e.masterGain(), Mixing: e.fading && e.decks[1-e.active] != nil}
 	if e.out != nil {
 		l.Played, l.Rate = e.played, e.rate
 	}
@@ -228,13 +232,13 @@ func (e *Engine) Loaded() (Loaded, bool) {
 	if lkfs := math.Float64frombits(d.lkfs.Load()); !math.IsNaN(lkfs) {
 		l.LKFS, l.Measured = lkfs, true
 		if l.EvenLoudness {
-			l.Trim = loudnessTrim(lkfs)
+			l.Trim = loudnessTrim(lkfs, level)
 		}
 	}
 	return l, true
 }
 
 // LoudnessTrim returns the gain, in dB, that Even loudness plays a track
-// of lkfs at, as YouTube measured it: 0, or less for a track louder than
-// the target.
-func LoudnessTrim(lkfs float64) float64 { return loudnessTrim(lkfs) }
+// of lkfs at, as YouTube measured it, when Even loudness turns tracks down
+// to level, in LKFS: 0, or less for a track louder than the level.
+func LoudnessTrim(lkfs, level float64) float64 { return loudnessTrim(lkfs, level) }

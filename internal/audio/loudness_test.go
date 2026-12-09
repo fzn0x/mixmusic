@@ -19,12 +19,33 @@ func TestLoudnessTrim(t *testing.T) {
 		3:      0, // out of range: no measure a track can have
 		-90:    0,
 	} {
-		if got := loudnessTrim(lkfs); math.Abs(got-want) > 1e-9 {
-			t.Errorf("loudnessTrim(%v) = %v, want %v", lkfs, got, want)
+		if got := loudnessTrim(lkfs, -14); math.Abs(got-want) > 1e-9 {
+			t.Errorf("loudnessTrim(%v, -14) = %v, want %v", lkfs, got, want)
 		}
 	}
-	if got := loudnessTrim(math.NaN()); got != 0 {
+	if got := loudnessTrim(math.NaN(), -14); got != 0 {
 		t.Errorf("loudnessTrim(NaN) = %v", got)
+	}
+}
+
+// TestLoudnessLevels turns tracks down to the level chosen: a lower level
+// turns more tracks down and further, a higher one fewer and less, and
+// none turns a quiet track up (#655).
+func TestLoudnessLevels(t *testing.T) {
+	for _, c := range []struct {
+		lkfs float64
+		want map[float64]float64 // the trim at each level
+	}{
+		{-6, map[float64]float64{-20: -14, -14: -8, -11: -5, -7: -1}},
+		{-9.5, map[float64]float64{-20: -10.5, -14: -4.5, -11: -1.5, -7: 0}},
+		{-13, map[float64]float64{-20: -7, -14: -1, -11: 0, -7: 0}},
+		{-24, map[float64]float64{-20: 0, -14: 0, -11: 0, -7: 0}},
+	} {
+		for level, want := range c.want {
+			if got := loudnessTrim(c.lkfs, level); math.Abs(got-want) > 1e-9 {
+				t.Errorf("loudnessTrim(%v, %v) = %v, want %v", c.lkfs, level, got, want)
+			}
+		}
 	}
 }
 
@@ -80,6 +101,61 @@ func TestEngineLoudness(t *testing.T) {
 			if w := want[i] * g; got[i] != w {
 				t.Fatalf("%s: frame %d: %v, want %v", url, i/2, got[i], w)
 			}
+		}
+	}
+}
+
+// TestEngineLoudnessLevel plays a loud and a quiet track at each level
+// Even loudness offers: the loud one turned down to it, from its first
+// frame, and the quiet one as it is.
+func TestEngineLoudnessLevel(t *testing.T) {
+	want := reference(t, cuesFront)
+	for _, c := range []struct {
+		url   string
+		level float64
+		db    float64
+	}{
+		{cuesFront + "#-8", -20, -12},
+		{cuesFront + "#-8", -14, -6},
+		{cuesFront + "#-8", -11, -3},
+		{cuesFront + "#-8", -7, 0}, // quieter than the level: never turned up
+		{cuesFront + "#-20", -7, 0},
+		{cuesFront + "#-20", -20, 0},
+	} {
+		e, dev := newMeasuredEngine(t)
+		e.SetLoudnessLevel(c.level)
+		e.Load(c.url, Cue{})
+		buffered(t, e, 0, ringFrames/2)
+		if l := loadedOf(t, e); l.Trim != c.db {
+			t.Errorf("%s at %v: Loaded trim %v, want %v", c.url, c.level, l.Trim, c.db)
+		}
+		e.Play()
+		got := dev.play(t, len(want)/2)
+		g := float32(math.Pow(10, c.db/20))
+		for i := 2 * fadeFrames; i < len(want); i++ {
+			if w := want[i] * g; got[i] != w {
+				t.Fatalf("%s at %v: frame %d: %v, want %v", c.url, c.level, i/2, got[i], w)
+			}
+		}
+	}
+}
+
+// TestEngineLoudnessLevelSwitch glides a track that plays to the trim of
+// a new level.
+func TestEngineLoudnessLevelSwitch(t *testing.T) {
+	want := reference(t, cuesFront)
+	e, dev := newMeasuredEngine(t)
+	e.Load(cuesFront+"#-8", Cue{})
+	buffered(t, e, 0, ringFrames/2)
+	e.Play()
+	at := 4800
+	dev.play(t, at)
+	e.SetLoudnessLevel(-11)
+	got := dev.play(t, int(frames(400*time.Millisecond)))
+	g := math.Pow(10, -3.0/20)
+	for f := int(frames(350 * time.Millisecond)); f < len(got)/2; f++ {
+		if w := float64(want[2*(at+f)]) * g; math.Abs(float64(got[2*f])-w) > 1e-6 {
+			t.Fatalf("frame %d, settled: %v, want %v", f, got[2*f], w)
 		}
 	}
 }

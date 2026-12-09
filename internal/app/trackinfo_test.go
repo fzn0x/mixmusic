@@ -73,9 +73,9 @@ func TestTrackInfoOfATrackPlaying(t *testing.T) {
 	tr := ytTrack("aaaaaaaaaaa")
 	now := &player.Source{Mode: player.ModeStream, URL: streamURL("aaaaaaaaaaa"), Track: tr}
 	format := audio.Format{Container: "WebM", Codec: "Opus", SampleRate: 48000, Channels: 2, Duration: 3 * time.Second}
-	withEngine(t, audio.Loaded{URL: now.URL, Format: format, Ready: true, LKFS: -9, Measured: true, EvenLoudness: true, Trim: -5})
+	withEngine(t, audio.Loaded{URL: now.URL, Format: format, Ready: true, LKFS: -9, Measured: true, EvenLoudness: true, Level: -11, Trim: -5})
 	info := infoOf(t, a, tr, now)
-	if !info.Playing || info.Engine == nil || info.Engine.Format != format || !info.Measured || info.LKFS != -9 || info.Trim != -5 || info.Surround {
+	if !info.Playing || info.Engine == nil || info.Engine.Format != format || !info.Measured || info.LKFS != -9 || info.Trim != -5 || info.LoudnessLevel != -11 || info.Surround {
 		t.Errorf("playing: %+v, %+v", info, info.Engine)
 	}
 	if info.Recording != nil || info.File != nil {
@@ -138,8 +138,22 @@ func TestTrackInfoOfADownload(t *testing.T) {
 		t.Errorf("its file: %+v", info.File)
 	}
 	// A quiet recording plays at its own level.
-	if !info.Measured || info.LKFS != -20 || info.Trim != 0 || !info.EvenLoudness {
+	if !info.Measured || info.LKFS != -20 || info.Trim != 0 || !info.EvenLoudness || info.LoudnessLevel != -14 {
 		t.Errorf("its loudness: %+v", info)
+	}
+	// At a higher level the quiet recording is still left as it is, and a
+	// loud one is turned down to the level chosen.
+	st.LoudnessLevel = -7
+	if err := a.settings.Set(st); err != nil {
+		t.Fatal(err)
+	}
+	a.loudness.keep("eeeeeeeeeee", -9)
+	if info := infoOf(t, a, kept, nil); info.LoudnessLevel != -7 || info.Trim != 0 {
+		t.Errorf("a track of -9 LKFS at -7: %+v", info)
+	}
+	a.loudness.keep("eeeeeeeeeee", -4)
+	if info := infoOf(t, a, kept, nil); info.Trim != -3 {
+		t.Errorf("a track of -4 LKFS at -7: trim %v, want -3", info.Trim)
 	}
 }
 

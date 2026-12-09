@@ -148,7 +148,7 @@ func TestEngineLoadedLoudness(t *testing.T) {
 	if l := loadedOf(t, e); l.Measured || l.Trim != 0 {
 		t.Errorf("a track of no known loudness: %+v", l)
 	}
-	if got := LoudnessTrim(-20); got != 0 {
+	if got := LoudnessTrim(-20, -14); got != 0 {
 		t.Errorf("a quiet track's trim: %v", got)
 	}
 }

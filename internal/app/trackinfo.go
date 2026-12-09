@@ -84,9 +84,11 @@ type TrackInfo struct {
 	Measured bool
 	// EvenLoudness and Levelling tell whether the settings have Even
 	// loudness and Volume levelling on, and Trim is the gain, in dB, Even
-	// loudness plays the track at: 0, or less for a loud one.
+	// loudness plays the track at: 0, or less for a loud one, at
+	// LoudnessLevel, in LKFS: the level the settings have it turn tracks
+	// down to.
 	EvenLoudness, Levelling bool
-	Trim                    float64
+	Trim, LoudnessLevel     float64
 }
 
 // TrackFile is a file a track plays from.
@@ -163,7 +165,8 @@ var engineLoaded = func(a *App) (audio.Loaded, bool) {
 func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Source) (TrackInfo, error) {
 	a := p.a
 	st := a.settings.Get()
-	info := TrackInfo{Plays: PlaysEngine, Playing: now != nil, EvenLoudness: st.Loudness, Levelling: st.Normalize}
+	info := TrackInfo{Plays: PlaysEngine, Playing: now != nil, EvenLoudness: st.Loudness, Levelling: st.Normalize,
+		LoudnessLevel: float64(st.LoudnessLevel)}
 	if t.Source == media.SourceFile {
 		path, ok := a.localFiles.FileOf(t.ID)
 		if !ok {
@@ -219,7 +222,7 @@ func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Sourc
 	if lkfs, ok := a.loudness.lkfs(plays); ok {
 		info.LKFS, info.Measured = lkfs, true
 		if info.EvenLoudness {
-			info.Trim = audio.LoudnessTrim(lkfs)
+			info.Trim = audio.LoudnessTrim(lkfs, info.LoudnessLevel)
 		}
 	}
 	info.engine(a, now)
@@ -291,7 +294,7 @@ func (info *TrackInfo) engine(a *App, now *player.Source) {
 		info.Exclusive = &x
 	}
 	info.Surround = now.SurroundURL != "" && l.URL == now.SurroundURL
-	info.EvenLoudness, info.Levelling = l.EvenLoudness, l.Levelling
+	info.EvenLoudness, info.Levelling, info.LoudnessLevel = l.EvenLoudness, l.Levelling, l.Level
 	info.LKFS, info.Measured, info.Trim = l.LKFS, l.Measured, l.Trim
 }
 

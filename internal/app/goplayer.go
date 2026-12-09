@@ -75,6 +75,7 @@ func (a *App) applyEngine(s settings.Settings) {
 	e.SetNormalize(s.Normalize)
 	e.SetLoudness(s.Loudness)
 	a.applySilence(e, s)
+	e.SetLoudnessLevel(float64(s.LoudnessLevel))
 	e.SetSurround(s.Surround)
 	a.applyOutputDevice(e, s.OutputDevice)
 	a.applyExclusive(e, all)

@@ -148,17 +148,35 @@ func (s *shell) equalizerSettings(c *ui.Context) {
 
 // eqSliders are the preamp's slider and the ten bands', or, in simple mode,
 // Bass, Mid and Treble's. While Auto headroom is on, the preamp shows its
-// cut, and moving it turns Auto headroom off.
+// cut, and moving it turns Auto headroom off. As narrow as a phone, the
+// preamp and the ten bands, 428 DIPs side by side, share the row's width,
+// as far as they'd take beside each other, rather than run past the
+// screen's edge (#1117).
 func (s *shell) eqSliders(c *ui.Context) {
 	k := &s.lk
 	eq := &s.set.Equalizer
+	w, _ := c.Size()
+	share := w < phoneWidth && !eq.Simple
 	// The bands go from the low notes up, left to right, in every
 	// language.
-	ui.Row(c).Direction(ui.LeftToRight).Gap(12).Padding(16, 0).Children(func() {
+	bands := ui.Row(c).Direction(ui.LeftToRight).Gap(12).Padding(16, 0)
+	if share {
+		bands.Gap(0)
+	}
+	bands.Children(func() {
 		band := func(key, label string, v *float64, lo, hi float64, moved func()) {
-			ui.Column(c).Gap(6).AlignItems(ui.Center).Children(func() {
+			col := ui.Column(c).Gap(6).AlignItems(ui.Center)
+			if share {
+				// A slider and the gap beside it, at most.
+				col.Basis(0).Grow(1).MinWidth(0).MaxWidth(40)
+			}
+			col.Children(func() {
 				ui.Text(c, eqGainLabel(*v)).FontSize(k.captionSize()).TextColor(k.muted).FontFeatures("tnum")
-				if s.bandSlider(c, key, locales.EqualizerBandDB(label), v, lo, hi).Changed() {
+				sl := s.bandSlider(c, key, locales.EqualizerBandDB(label), v, lo, hi)
+				if share {
+					sl.MaxWidthPercent(100)
+				}
+				if sl.Changed() {
 					moved()
 					s.save()
 				}

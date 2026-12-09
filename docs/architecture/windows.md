@@ -48,6 +48,38 @@ belongs to its main thread: what finishes elsewhere comes back through
   pulls, nor does scrolling a scroller inside the page, whose own
   handler marks it (`scrollsInside`), as the lyrics of the now playing
   page do.
+- **Swiped rows** (`rowswipe.go`, #672): a song's row in a list of tracks
+  and an entry of Up next slide sideways, 128 DIPs at most, and run an
+  action on letting go: Play next to the right and Add to queue to the left
+  in a list, Remove either way in Up next. The row itself is translated
+  (`Translate`) by `row.Jump` while a gesture holds it and by `AnimateTo`'s
+  spring home after, at once under reduced motion; the strip it uncovers
+  is an absolute child at the side it left, sized to the slide. Only the
+  row the pointer is over, pressed or still sliding is built to swipe
+  (`swipes`), so the others cost nothing. Two gestures slide it, both
+  decided by the angle of what moved in their first 4 DIPs, as pull to
+  refresh decides: more sideways than up or down starts a slide, anything
+  else refuses the gesture until it ends, so a vertical scroll that drifts
+  sideways stays a scroll. A press with Shift held as it began is read with
+  `PressedButton` and `Dragged` (not `Pressed`, which a pointer that leaves
+  the row ends); it is no click, so Shift-click's range, a double click's
+  play and a plain click's pick wait for `swiped`. A drag of the row's
+  `Drag` value (the queue's and a mix's reorder) is not set while Shift is
+  held, and a drag already under way stays. A touchpad's gesture (`Precise`,
+  no modifier, not `Momentum`) is taken by the row's `HandleInput`, with
+  the same ends as the pull: a quarter of a second of rest, which a frame
+  of the row notices, or the event that scrolls nothing, which the page's
+  handler and Up next's forward (`fingersLeft`); what follows an end is the
+  same gesture and slides nothing, as Windows and Linux send a fling as
+  plain scrolling. Arming is hysteresis, on at 80 DIPs and off under 64,
+  and letting go runs the side's action only while armed. Phone rows
+  keep `mobile.SwipeRow`.
+- **Taking an entry out of Up next** (`queueundo.go`,
+  `internal/player/queue_putback.go`): `TakeEntry` removes it by UID, from
+  the queue shown and its own order while shuffled, and reports it with the
+  entries it followed in each; the toast's undo calls `PutBack`, which puts
+  it after them again, or reports that the queue moved on, when the entry
+  it followed left or played, or the entry is back.
 
 - **A playlist's suggestions** (`playlistsuggestions.go`): below the
   tracks of a playlist of the user's on YouTube Music, once they're all

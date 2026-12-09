@@ -414,7 +414,9 @@ bar or side panel:
 - A finger swipes a track's row aside (#912, `trackSwipes`, MyGo's
   `mobile.SwipeRow`): to the right, Like, or Unlike for a song liked; to
   the left, Play next and Add to queue. The row closes after its action.
-  While tracks are picked, rows don't swipe, as a tap picks them.
+  While tracks are picked, rows don't swipe, as a tap picks them. The
+  computer's Shift swipe and two-finger swipe (#672, `rowswipe.go`) are
+  not built on a phone: its rows keep this one.
 - Each text field brings the keyboard of the text it takes (#903,
   `keyboards.go`): the search box the Search key and no corrections;
   keys, tokens, IDs and paths no corrections and no capitals; addresses the

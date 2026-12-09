@@ -32,6 +32,10 @@ type Downloads struct {
 	// first, as it asks YouTube Music and Spotify for each of them. It
 	// needs DownloadAdded: with that off, the page offers what was found.
 	CheckDownloadedLists bool `json:"checkDownloadedLists"`
+	// DeletePlayedEpisodes removes a downloaded podcast episode once it
+	// counts as played, as heard to its end, or marked so (#683). Off at
+	// first: downloads stay until the user removes them.
+	DeletePlayedEpisodes bool `json:"deletePlayedEpisodes"`
 	// ExportLayout is how an export lays its copies out in the folder
 	// chosen: in that folder alone, at first, or in folders by artist, by
 	// artist and album, or by playlist (#550).

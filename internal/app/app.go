@@ -197,7 +197,8 @@ type App struct {
 
 	// taste is what MixMusic learned of the user's taste on this computer
 	// (taste.go).
-	taste *affinity.Profile
+	taste  *affinity.Profile
+	picked pickedMemo
 
 	settings     *store.File[settings.Settings]
 	library      *library.Library

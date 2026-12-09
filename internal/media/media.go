@@ -306,6 +306,9 @@ type Item struct {
 	Playlist *Playlist `json:"playlist,omitempty"`
 	// Podcast is the show of an item of ItemPodcast.
 	Podcast *Podcast `json:"podcast,omitempty"`
+	// Note is a line the item's tile shows under its artists, as why a
+	// song is on the shelf Picked for you; "" for none.
+	Note string `json:"note,omitempty"`
 }
 
 // Shelf is a titled row of items, as the home feed shows them.

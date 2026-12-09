@@ -9,8 +9,10 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/affinity"
+	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/store"
 )
 
 // withTaste gives the app of c a taste profile that counted n plays of
@@ -28,6 +30,7 @@ func withTaste(t *testing.T, c *Catalog, n int) {
 		}
 	})
 	c.a.taste = p
+	c.a.related = newMemo[[]media.Shelf](10)
 }
 
 // TestAutoRadioWaitsForTheProfile keeps autoplay's radio as YouTube Music
@@ -214,5 +217,133 @@ func TestTasteIsSeededOnce(t *testing.T) {
 	a.openTaste()
 	if a.taste.Plays() != 5 {
 		t.Errorf("%d plays after a second open", a.taste.Plays())
+	}
+}
+
+// TestPickedForYou builds the shelf from the radios of songs of the
+// profile, tells why each song is there, keeps it for an hour, drops what
+// the user hides at once, and builds it again once a like changes.
+func TestPickedForYou(t *testing.T) {
+	m := newFakeMusic(t)
+	c := m.catalog(t)
+	col := &Collection{c.a}
+	withTaste(t, c, affinity.MinPlays-1)
+	if picks, err := col.Picked(t.Context()); err != nil || picks != nil {
+		t.Fatalf("under 20 plays: %v, %v", picks, err)
+	}
+	withTaste(t, c, 30)
+	if err := c.a.library.SetLiked(media.Track{ID: songRadio[0], Source: media.SourceYouTube, Title: "Liked one"}, true); err != nil {
+		t.Fatal(err)
+	}
+	picks, err := col.Picked(t.Context())
+	if err != nil || len(picks) == 0 {
+		t.Fatalf("%v, %v", picks, err)
+	}
+	reasons := map[string]PickReason{}
+	for _, p := range picks {
+		reasons[p.Track.ID] = p.Reason
+		if p.Reason < PickLike || p.Reason > PickNew {
+			t.Errorf("%s has reason %d", p.Track.ID, p.Reason)
+		}
+	}
+	if len(picks) > ShelfSongs {
+		t.Errorf("%d songs", len(picks))
+	}
+	if r, ok := reasons[songRadio[0]]; ok && r != PickLike {
+		t.Errorf("a liked song's reason is %d", r)
+	}
+	_, asked := m.asked()
+	again, _ := col.Picked(t.Context())
+	if _, after := m.asked(); len(after) != len(asked) || len(again) != len(picks) {
+		t.Errorf("a second ask built the shelf again: %d radios, then %d", len(asked), len(after))
+	}
+	col.HideSuggestion(picks[0].Track)
+	for _, p := range mustPicked(t, col) {
+		if media.SongKey(p.Track) == media.SongKey(picks[0].Track) {
+			t.Errorf("the hidden %s is still on the shelf", p.Track.ID)
+		}
+	}
+	// A like changes what it is made of.
+	if err := c.a.library.SetLiked(media.Track{ID: "yt:another0001", Source: media.SourceYouTube, Title: "Another"}, true); err != nil {
+		t.Fatal(err)
+	}
+	mustPicked(t, col)
+	if _, after := m.asked(); len(after) <= len(asked) {
+		t.Errorf("a like didn't build the shelf again")
+	}
+}
+
+func mustPicked(t *testing.T, col *Collection) []Pick {
+	t.Helper()
+	picks, err := col.Picked(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return picks
+}
+
+// TestHideSuggestions hides a song with Undo, and brings every hidden song
+// back.
+func TestHideSuggestions(t *testing.T) {
+	c := newFakeMusic(t).catalog(t)
+	col := &Collection{c.a}
+	withTaste(t, c, 0)
+	if !col.HideSuggestion(instantCrushSong) || col.HideSuggestion(instantCrushSong) {
+		t.Error("hiding a song twice")
+	}
+	if col.HiddenSuggestions() != 1 {
+		t.Errorf("%d hidden", col.HiddenSuggestions())
+	}
+	col.ShowSuggestion(instantCrushSong)
+	if col.HiddenSuggestions() != 0 {
+		t.Error("Undo left it hidden")
+	}
+	col.HideSuggestion(instantCrushSong)
+	col.HideSuggestion(instantCrushVideo)
+	if n := col.BringBackHidden(); n != 1 && n != 2 || col.HiddenSuggestions() != 0 {
+		t.Errorf("brought back %d, %d still hidden", n, col.HiddenSuggestions())
+	}
+}
+
+// TestNotPlayedLately lists the songs played often before the last 30
+// days and rarely since, the most played first, and leaves out the songs
+// the user hides and dislikes.
+func TestNotPlayedLately(t *testing.T) {
+	dir := t.TempDir()
+	day := func(n int) string {
+		return time.Now().Add(-time.Duration(n) * 24 * time.Hour).UTC().Format("2006-01-02T15:04:05Z")
+	}
+	var log string
+	play := func(id, title string, days ...int) {
+		for _, d := range days {
+			log += fmt.Sprintf(`{"at":%q,"id":"yt:%s","title":%q,"artists":[{"name":"Band"}]}`+"\n", day(d), id, title)
+		}
+	}
+	play("old", "Old Favourite", 300, 250, 200, 100, 60, 50)              // 6 before, none lately
+	play("fading", "Fading", 300, 250, 200, 150, 100, 90, 80, 70, 60, 40) // 10 before, none lately
+	play("still", "Still Played", 300, 200, 100, 10, 5, 2)                // 3 before, 3 lately
+	play("once", "Once", 300)                                             // too few before
+	play("hid", "Hidden", 300, 250, 200)
+	if err := os.WriteFile(filepath.Join(dir, "plays.jsonl"), []byte(log), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lib, err := library.Open(filepath.Join(dir, "library.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	st, err := store.Open(filepath.Join(dir, "settings.json"), settings.Default())
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := &App{library: lib, settings: st, taste: affinity.Empty(filepath.Join(dir, affinity.Name))}
+	col := &Collection{a}
+	a.taste.Hide(media.Track{ID: "yt:hid", Title: "Hidden", Artists: []media.Ref{{Name: "Band"}}})
+	got := col.NotPlayedLately()
+	var titles []string
+	for _, tr := range got {
+		titles = append(titles, tr.Title)
+	}
+	if !slices.Equal(titles, []string{"Fading", "Old Favourite"}) {
+		t.Errorf("got %q", titles)
 	}
 }

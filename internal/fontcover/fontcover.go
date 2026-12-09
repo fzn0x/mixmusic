@@ -231,7 +231,13 @@ type Watch struct {
 
 // NewWatch is a Watch asking fontconfig, or nothing where the computer
 // isn't a Linux one. wake may be nil.
-func NewWatch(wake func()) *Watch { return &Watch{covers: systemCovers, wake: wake} }
+func NewWatch(wake func()) *Watch { return NewWatchOf(systemCovers, wake) }
+
+// NewWatchOf is a Watch that asks covers, which tells whether a font has
+// the script, and whether it can tell at all: tests give their own.
+func NewWatchOf(covers func(Script) (covered, known bool), wake func()) *Watch {
+	return &Watch{covers: covers, wake: wake}
+}
 
 // Supported tells whether the computer can be asked: only Linux's can.
 func Supported() bool { return supported }

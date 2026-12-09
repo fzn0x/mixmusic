@@ -23,6 +23,11 @@ type LocalFiles struct {
 	// HiddenFiles are files of the music folders the library leaves out
 	// one by one, with Hide from library: absolute paths, each once.
 	HiddenFiles []string `json:"hiddenFiles"`
+	// OwnFiles plays a file of this computer in place of the stream of a
+	// YouTube Music or Spotify track that fails, or that waits for the
+	// network, when exactly one file is that song (#680): Use my own files
+	// when a stream fails. It is on at first, as the match is strict.
+	OwnFiles bool `json:"ownFiles"`
 }
 
 // SkipShorterChoices are the lengths, in seconds, that SkipShorter takes:
@@ -42,6 +47,7 @@ func defaultLocalFiles() LocalFiles {
 	l.MusicFolders = []string{}
 	l.LeftOutFolders = []string{}
 	l.HiddenFiles = []string{}
+	l.OwnFiles = true
 	return l
 }
 

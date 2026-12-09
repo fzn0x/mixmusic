@@ -47,3 +47,18 @@ func TestLyricsTranslation(t *testing.T) {
 		t.Errorf("settings from before: %+v", c)
 	}
 }
+
+// TestLyricsTranslatorKey keeps the key of a plugin's translator, and
+// drops what no plugin's key can be.
+func TestLyricsTranslatorKey(t *testing.T) {
+	for key, want := range map[string]string{
+		"":                        "",
+		"my-plugin.deepl":         "my-plugin.deepl",
+		"unison":                  "",
+		strings.Repeat("a.", 100): "",
+	} {
+		if got := (Settings{Translation: Translation{LyricsTranslator: key}}).Clean().LyricsTranslator; got != want {
+			t.Errorf("translator %q cleans to %q, want %q", key, got, want)
+		}
+	}
+}

@@ -319,6 +319,7 @@
   "fetchAheadOnMetered": true,
   "movingCoversMb": 512,
   "lyricsTranslateTo": "ja",
+  "lyricsTranslator": "my-plugin.deepl",
   "downloadsFolder": "/home/me/Music",
   "downloadOnMetered": true,
   "downloadQuality": "saver",

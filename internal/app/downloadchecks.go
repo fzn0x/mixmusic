@@ -32,6 +32,7 @@ import (
 	"log"
 	"net/url"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -102,7 +103,7 @@ type listChecks struct {
 
 	mu sync.Mutex
 	// found are told of each collection a check found tracks added to.
-	found []*func(id string) bool
+	found []*func(c downloads.Collection, got Synced)
 }
 
 // open returns the file of the checks, nil when it can't be read, or an
@@ -337,10 +338,9 @@ func (a *App) readList(ctx context.Context, c downloads.Collection, pause func()
 }
 
 // OnListFound has fn told, from any goroutine, of each collection a check
-// found tracks added to, with its ID, until cancel. A fn that shows what it
-// found, as the page of the collection open does, returns true: the check
-// tells no one else.
-func (d *Downloads) OnListFound(fn func(id string) bool) (cancel func()) {
+// found tracks added to, with what it did of them, until cancel: the
+// window shows them as its page open does, or tells of those that wait.
+func (d *Downloads) OnListFound(fn func(c downloads.Collection, got Synced)) (cancel func()) {
 	b := &d.a.listChecks
 	f := &fn
 	b.mu.Lock()
@@ -358,38 +358,37 @@ func (d *Downloads) OnListFound(fn func(id string) bool) (cancel func()) {
 	}
 }
 
-// tellListFound tells of the tracks a check found added to c: a page that
-// shows them is told first, and when none does, a notification tells of
-// those that wait for the user's word. Tracks that started to download
-// need none: the downloads' page shows them.
-func (a *App) tellListFound(c downloads.Collection, got Synced) {
-	b := &a.listChecks
-	b.mu.Lock()
-	fns := append([]*func(id string) bool(nil), b.found...)
-	b.mu.Unlock()
-	shown := false
-	for _, fn := range fns {
-		shown = (*fn)(c.ID) || shown
-	}
-	if shown || got.Waiting == 0 || onPhone {
-		return
-	}
-	title := c.Title
-	n := mygo.NewNotification(mygo.NotificationOptions{ID: "download-check:" + c.ID, Title: title,
-		Body: locales.DownloadSyncWaiting(got.Waiting, title, ByteSize(got.Size))})
-	n.OnClick(func() {
-		a.showMain()
-		a.navigateTo(listPath(c))
-	})
-	if err := showNote(n); err != nil && !errors.Is(err, mygo.ErrNotificationsDenied) {
-		log.Printf("mixmusic: notification: %v", err)
-	}
-}
-
-// listPath is the path of the page of c, a collection downloaded.
-func listPath(c downloads.Collection) string {
+// ListPath is the path of the page of c, a collection downloaded.
+func ListPath(c downloads.Collection) string {
 	if id, ok := strings.CutPrefix(c.ID, "album:"); ok && c.Kind == "album" {
 		return "/album/" + url.PathEscape(id)
 	}
 	return "/playlist/" + url.PathEscape(strings.TrimPrefix(c.ID, "playlist:"))
+}
+
+// tellListFound tells of the tracks a check found added to c: the windows
+// first, which show them, and, while none is in front, a notification of
+// those that wait for the user's word, as Settings › Desktop allows
+// notifications. Tracks that started to download need none: the downloads'
+// page shows them.
+func (a *App) tellListFound(c downloads.Collection, got Synced) {
+	b := &a.listChecks
+	b.mu.Lock()
+	fns := slices.Clone(b.found)
+	b.mu.Unlock()
+	for _, fn := range fns {
+		(*fn)(c, got)
+	}
+	if got.Waiting == 0 || onPhone || !a.settings.Get().Notifications || a.inFront() {
+		return
+	}
+	n := mygo.NewNotification(mygo.NotificationOptions{ID: "download-check:" + c.ID, Title: c.Title,
+		Body: locales.DownloadSyncWaiting(got.Waiting, c.Title, ByteSize(got.Size))})
+	n.OnClick(func() {
+		a.showMain()
+		a.navigateTo(ListPath(c))
+	})
+	if err := showNote(n); err != nil && !errors.Is(err, mygo.ErrNotificationsDenied) {
+		log.Printf("mixmusic: notification: %v", err)
+	}
 }

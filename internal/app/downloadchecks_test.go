@@ -11,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo"
+
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -357,5 +359,62 @@ func TestListChecksStop(t *testing.T) {
 	l.tick(12 * time.Hour)
 	if got := l.reads[5:]; len(got) != 3 || l.file(t).Last != l.now {
 		t.Errorf("read %v, kept %+v", got, l.file(t))
+	}
+}
+
+// TestListChecksTell tells the windows of what a check found, and a
+// notification of the tracks that wait, unless a window is in front, which
+// shows them (#677).
+func TestListChecksTell(t *testing.T) {
+	l := newListCheckTest(t, 0)
+	a := l.a
+	if err := a.settings.Update(func(s *settings.Settings) error { s.Notifications = true; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	cancel := (&Downloads{a}).OnListFound(func(c downloads.Collection, s Synced) {
+		got = append(got, fmt.Sprintf("%s %d %d", ListPath(c), s.Started, s.Waiting))
+	})
+	var shown []string
+	wasShow := showNote
+	showNote = func(n *mygo.Notification) error { shown = append(shown, n.ID()); return nil }
+	t.Cleanup(func() { showNote = wasShow })
+
+	a.tellListFound(roadTrip, Synced{Started: 2})
+	a.tellListFound(downloads.Collection{ID: "album:yt:MPREb", Kind: "album", Title: "Album"}, Synced{Waiting: 120, Size: 500 << 20})
+	cancel()
+	a.tellListFound(roadTrip, Synced{Waiting: 120})
+	if want := []string{"/playlist/yt:PLroad 2 0", "/album/yt:MPREb 0 120"}; !slices.Equal(got, want) {
+		t.Errorf("the windows were told %v, not %v", got, want)
+	}
+	// Tracks that downloaded need no notification, those that wait do, and
+	// none comes with the setting off.
+	if want := []string{"download-check:album:yt:MPREb", "download-check:playlist:yt:PLroad"}; !slices.Equal(shown, want) {
+		t.Errorf("notified %v, not %v", shown, want)
+	}
+	if err := a.settings.Update(func(s *settings.Settings) error { s.Notifications = false; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	a.tellListFound(roadTrip, Synced{Waiting: 120})
+	if len(shown) != 2 {
+		t.Errorf("notified %v with notifications off", shown)
+	}
+}
+
+// TestListChecksReadMix reads a mix from MixMusic's library, without any
+// service, and a collection nothing reads fails alone (#677).
+func TestListChecksReadMix(t *testing.T) {
+	l := newListCheckTest(t, 0)
+	a := l.a
+	mix, err := a.library.CreatePlaylist("Favourites", "", []media.Track{ytTrack("aaaaaaaaaaa")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, tracks, asked, err := a.readList(context.Background(), downloads.Collection{ID: "playlist:" + mix.ID, Kind: "mix", Title: "Old"}, func() { t.Error("paused") })
+	if err != nil || asked || len(tracks) != 1 || c.Title != "Favourites" {
+		t.Errorf("the mix read %v %v, asked %v, %v", c, tracks, asked, err)
+	}
+	if _, _, _, err := a.readList(context.Background(), downloads.Collection{ID: "liked", Kind: "liked"}, nil); err == nil {
+		t.Error("the liked songs were read")
 	}
 }

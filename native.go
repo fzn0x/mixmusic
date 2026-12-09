@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/url"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -164,6 +165,8 @@ type shell struct {
 	coverGround coverGround
 	// asking is the question a dialog asks before an action, if any.
 	asking *question
+	// queued are the questions that wait for it to be answered.
+	queued []*question
 	// failure is the dialog of the details of a track that couldn't play
 	// (playbackerrors.go).
 	failure failureView
@@ -779,6 +782,9 @@ func (s *shell) followArtwork() {
 type question struct {
 	title, message, ok string
 	run, cancel        func()
+
+	// cancelLabel, if set, is the words of the button that turns it down.
+	cancelLabel string
 }
 
 // ask has a dialog ask the user before run does what it says.
@@ -788,22 +794,51 @@ func (s *shell) ask(title, message, ok string, run func()) {
 
 // questionDialog shows the question asked, if any.
 func (s *shell) questionDialog(c *ui.Context) {
+	// What waited its turn comes up once the one before it was answered.
+	if s.asking == nil && len(s.queued) > 0 {
+		s.asking, s.queued = s.queued[0], s.queued[1:]
+	}
 	q := s.asking
 	if q == nil {
 		return
 	}
+	cancel := q.cancelLabel
+	if cancel == "" {
+		cancel = locales.ShortcutsCancel()
+	}
 	open := true
-	if s.confirm(c, "question", &open, q.title, q.message, q.ok) {
+	if s.confirmWith(c, "question", &open, q.title, q.message, q.ok, cancel) {
 		s.asking = nil
 		q.run()
-		return
-	}
-	if !open {
+	} else if !open {
 		s.asking = nil
 		if q.cancel != nil {
 			q.cancel()
 		}
+	} else {
+		return
 	}
+	if len(s.queued) > 0 && s.win != nil {
+		s.win.Invalidate()
+	}
+}
+
+// askLater has a dialog ask q, once the question asked now, if any, was
+// answered.
+func (s *shell) askLater(q *question) {
+	if s.asking == nil {
+		s.asking = q
+		return
+	}
+	s.queued = append(s.queued, q)
+}
+
+// withdraw takes back a question asked, answered or not.
+func (s *shell) withdraw(q *question) {
+	if s.asking == q {
+		s.asking = nil
+	}
+	s.queued = slices.DeleteFunc(s.queued, func(o *question) bool { return o == q })
 }
 
 // namePrompt asks for a name, as a new mix's: what the dialog says, the

@@ -16344,6 +16344,28 @@ func (msgs Messages) ErrorColorFileUnknown() string {
 	return Catalog.Format(msgs.locale, "errorColorFileUnknown", nil)
 }
 
+// ErrorDoHFailed says "the DNS-over-HTTPS resolver {resolver} could not look the name up"
+// in the language the app shows.
+//
+// Why a request failed, as a toast, in a page's error, in Test connection's
+// result after a capital, or as {error} of playerCouldntPlay: the
+// DNS-over-HTTPS resolver chosen in Settings › Desktop › Network
+// failed, and MixMusic doesn't fall back to the system's DNS. {resolver} is
+// the resolver's name, as Cloudflare, or the host of a custom one.
+func ErrorDoHFailed(resolver string) string { return In(i18n.Locale()).ErrorDoHFailed(resolver) }
+
+// ErrorDoHFailed says "the DNS-over-HTTPS resolver {resolver} could not look the name up"
+// in the language of msgs.
+//
+// Why a request failed, as a toast, in a page's error, in Test connection's
+// result after a capital, or as {error} of playerCouldntPlay: the
+// DNS-over-HTTPS resolver chosen in Settings › Desktop › Network
+// failed, and MixMusic doesn't fall back to the system's DNS. {resolver} is
+// the resolver's name, as Cloudflare, or the host of a custom one.
+func (msgs Messages) ErrorDoHFailed(resolver string) string {
+	return Catalog.Format(msgs.locale, "errorDoHFailed", map[string]any{"resolver": resolver})
+}
+
 // ErrorFirewallDeclined says "the administrator's approval wasn't given"
 // in the language the app shows.
 //
@@ -32598,6 +32620,76 @@ func NetworkDirectStreamsDesc() string { return In(i18n.Locale()).NetworkDirectS
 // Under networkDirectStreams. yt-dlp is a program's name.
 func (msgs Messages) NetworkDirectStreamsDesc() string {
 	return Catalog.Format(msgs.locale, "networkDirectStreamsDesc", nil)
+}
+
+// NetworkDoH says "DNS over HTTPS"
+// in the language the app shows.
+//
+// Settings › Desktop › Network: the title of the row that chooses the
+// resolver MixMusic looks names up with, off or one of four or a custom
+// one, and the label of its list.
+func NetworkDoH() string { return In(i18n.Locale()).NetworkDoH() }
+
+// NetworkDoH says "DNS over HTTPS"
+// in the language of msgs.
+//
+// Settings › Desktop › Network: the title of the row that chooses the
+// resolver MixMusic looks names up with, off or one of four or a custom
+// one, and the label of its list.
+func (msgs Messages) NetworkDoH() string {
+	return Catalog.Format(msgs.locale, "networkDoH", nil)
+}
+
+// NetworkDoHAddressDesc says "The resolver's address, https://…/dns-query. Its own name is looked up through the system's DNS."
+// in the language the app shows.
+//
+// Under the address field of Settings › Desktop › Network, shown when
+// DNS over HTTPS is Custom. "https://…/dns-query" stays as it is.
+func NetworkDoHAddressDesc() string { return In(i18n.Locale()).NetworkDoHAddressDesc() }
+
+// NetworkDoHAddressDesc says "The resolver's address, https://…/dns-query. Its own name is looked up through the system's DNS."
+// in the language of msgs.
+//
+// Under the address field of Settings › Desktop › Network, shown when
+// DNS over HTTPS is Custom. "https://…/dns-query" stays as it is.
+func (msgs Messages) NetworkDoHAddressDesc() string {
+	return Catalog.Format(msgs.locale, "networkDoHAddressDesc", nil)
+}
+
+// NetworkDoHAddressInvalid says "Not a resolver's address: write one as {example}, starting with https://, in at most 300 characters, with no spaces, …"
+// in the language the app shows.
+//
+// Under the custom DNS-over-HTTPS address field of Settings › Desktop ›
+// Network as one types an address that isn't a resolver's, and as a toast
+// when it isn't saved. {example} is an example address, which stays as it
+// is.
+func NetworkDoHAddressInvalid(example string) string {
+	return In(i18n.Locale()).NetworkDoHAddressInvalid(example)
+}
+
+// NetworkDoHAddressInvalid says "Not a resolver's address: write one as {example}, starting with https://, in at most 300 characters, with no spaces, …"
+// in the language of msgs.
+//
+// Under the custom DNS-over-HTTPS address field of Settings › Desktop ›
+// Network as one types an address that isn't a resolver's, and as a toast
+// when it isn't saved. {example} is an example address, which stays as it
+// is.
+func (msgs Messages) NetworkDoHAddressInvalid(example string) string {
+	return Catalog.Format(msgs.locale, "networkDoHAddressInvalid", map[string]any{"example": example})
+}
+
+// NetworkDoHDesc says "Looks up the names MixMusic connects to with this resolver, which sees every one of them, instead of the system's DNS…"
+// in the language the app shows.
+//
+// Under networkDoH. "yt-dlp" stays as it is.
+func NetworkDoHDesc() string { return In(i18n.Locale()).NetworkDoHDesc() }
+
+// NetworkDoHDesc says "Looks up the names MixMusic connects to with this resolver, which sees every one of them, instead of the system's DNS…"
+// in the language of msgs.
+//
+// Under networkDoH. "yt-dlp" stays as it is.
+func (msgs Messages) NetworkDoHDesc() string {
+	return Catalog.Format(msgs.locale, "networkDoHDesc", nil)
 }
 
 // NetworkIPAutomatic says "Automatic"

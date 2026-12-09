@@ -72,6 +72,7 @@ func (s *shell) commands() []command {
 		{"view.queue", locales.CmdViewQueue(), "Mod+J", locales.CmdGroupView(), func() { s.togglePanel("queue") }},
 		{"queue.saveAsMix", locales.SaveQueueCommand(), "", locales.CmdGroupPlayback(), s.saveQueueAsMix},
 		{"view.lyrics", locales.CmdViewLyrics(), "Mod+Shift+L", locales.CmdGroupView(), func() { s.togglePanel("lyrics") }},
+		{"view.comments", locales.CmdViewComments(), "", locales.CmdGroupView(), func() { s.togglePanel(panelComments) }},
 		// Its keys are the full-screen player's now (fullscreen.go).
 		{"view.lyricsStage", locales.CmdViewLyricsStage(), "", locales.CmdGroupView(), s.toggleStage},
 		{"view.lyricsFind", locales.LyricsFind(), "", locales.CmdGroupView(), s.findInLyrics},

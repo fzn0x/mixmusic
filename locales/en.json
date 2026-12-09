@@ -2500,6 +2500,10 @@
       }
     }
   },
+  "cmdViewComments": "Show or hide the comments",
+  "@cmdViewComments": {
+    "description": "The command, in the command palette and Settings › Shortcuts, that shows or hides the side panel of the comments of the track that plays (#585)."
+  },
   "cmdViewFloatingLyrics": "Show or hide floating lyrics",
   "@cmdViewFloatingLyrics": {
     "description": "A command of the command palette, of a global shortcut in Settings › Shortcuts › From any app, and an item of the tray icon's menu on Linux: shows the floating lyrics, a see-through strip of the lyrics sung above the other windows, or hides them."
@@ -2890,6 +2894,123 @@
         "type": "String"
       }
     }
+  },
+  "commentsCount": "{n, plural, one {{count} comment} other {{count} comments}}",
+  "@commentsCount": {
+    "description": "Over the comments of the track that plays: how many comments its video has on YouTube. {count} is the number written out, as 2,463,240.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "String",
+        "example": "2,463,240"
+      }
+    }
+  },
+  "commentsEdited": "{time} (edited)",
+  "@commentsEdited": {
+    "description": "Beside the name of a comment's author: when the comment was written, for a comment its author edited since. {time} is how long ago, in the app's language, as \"7 years ago\".",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "7 years ago"
+      }
+    }
+  },
+  "commentsHearted": "The creator gave it a heart",
+  "@commentsHearted": {
+    "description": "Label and tooltip of the heart under a comment that the video's creator gave a heart on YouTube."
+  },
+  "commentsHideReplies": "Hide replies",
+  "@commentsHideReplies": {
+    "description": "The button under a comment while its replies show under it: it hides them."
+  },
+  "commentsLikes": "{n, plural, one {{count} like} other {{count} likes}}",
+  "@commentsLikes": {
+    "description": "Label, for screen readers, of the count of likes beside a thumb under a comment. {count} is the count as YouTube rounds it, as 572K.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "String",
+        "example": "572K"
+      }
+    }
+  },
+  "commentsMoreReplies": "Show more replies",
+  "@commentsMoreReplies": {
+    "description": "Link under the replies shown of a comment, which loads more of them."
+  },
+  "commentsNewest": "Newest",
+  "@commentsNewest": {
+    "description": "The choice of the switch over the comments that shows the newest comments first."
+  },
+  "commentsNoneYet": "No comments yet.",
+  "@commentsNoneYet": {
+    "description": "The comments' panel for a video nobody commented on yet."
+  },
+  "commentsNotOnYouTube": "This track has no comments: they come from YouTube, for tracks of YouTube Music and Spotify.",
+  "@commentsNotOnYouTube": {
+    "description": "The comments' panel for a track that has none to read: a file on this computer, a track of the user's music server, or an episode of a podcast's feed. The comments are those of the page of the track's video on YouTube."
+  },
+  "commentsOff": "Comments are turned off for this video.",
+  "@commentsOff": {
+    "description": "The comments' panel when the video's comments are turned off on YouTube, as for a video made for children, or a live stream that has a live chat in their place."
+  },
+  "commentsOrder": "Order of the comments",
+  "@commentsOrder": {
+    "description": "Label, for screen readers, of the switch over the comments between Top and Newest."
+  },
+  "commentsPinned": "Pinned",
+  "@commentsPinned": {
+    "description": "Above a comment that the video's creator pinned at the top of the comments, beside a pin."
+  },
+  "commentsPlayToSee": "Play a track to read its comments.",
+  "@commentsPlayToSee": {
+    "description": "The comments' panel while nothing plays."
+  },
+  "commentsReadMore": "Read more",
+  "@commentsReadMore": {
+    "description": "Link under a long comment, of which only the first lines show: it shows the comment whole."
+  },
+  "commentsReplies": "{n, plural, one {{count} reply} other {{count} replies}}",
+  "@commentsReplies": {
+    "description": "The button under a comment that shows its replies under it. {count} is the number written out, as 745.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "count": {
+        "type": "String",
+        "example": "745"
+      }
+    }
+  },
+  "commentsShowLess": "Show less",
+  "@commentsShowLess": {
+    "description": "The link under a long comment while it shows whole: it shows only its first lines again."
+  },
+  "commentsShowReplies": "Show replies",
+  "@commentsShowReplies": {
+    "description": "The button under a comment that shows its replies under it, when YouTube doesn't say how many there are."
+  },
+  "commentsTitle": "Comments",
+  "@commentsTitle": {
+    "description": "Title of the side panel of the comments of the track that plays, which MixMusic reads from YouTube (#585); also the label and tooltip of the panel's button in the player bar, and the chip of the comments' page in the now playing sheet on a phone."
+  },
+  "commentsTop": "Top",
+  "@commentsTop": {
+    "description": "The choice of the switch over the comments that shows YouTube's top comments first, as YouTube's own sort menu calls them."
+  },
+  "commentsVerified": "Verified",
+  "@commentsVerified": {
+    "description": "Label and tooltip of the check mark after the name of a comment's author whose YouTube channel is verified."
+  },
+  "commentsWaitRecording": "The comments show once MixMusic finds the YouTube Music recording that plays for this track.",
+  "@commentsWaitRecording": {
+    "description": "The comments' panel for a Spotify track whose recording on YouTube Music isn't found yet: its comments are those of that recording on YouTube."
   },
   "compactHeadMore": "More for {title}",
   "@compactHeadMore": {
@@ -16615,6 +16736,14 @@
         "type": "String"
       }
     }
+  },
+  "trackInfoLikes": "Likes",
+  "@trackInfoLikes": {
+    "description": "Label of the row of Track info that says how many people like the track's video on YouTube, exactly, as YouTube's website counts them (#585)."
+  },
+  "trackInfoLikesHidden": "Not shown on YouTube",
+  "@trackInfoLikesHidden": {
+    "description": "The value of the Likes row of Track info when YouTube shows no count of likes for the video, as when its uploader hides it."
   },
   "trackInfoListAnd": "{first}, {next}",
   "@trackInfoListAnd": {

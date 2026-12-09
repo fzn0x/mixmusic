@@ -1,0 +1,403 @@
+package main
+
+// The comments of the track that plays (#585): the third side panel,
+// beside the lyrics and Up next, which the player bar's Comments button
+// and the palette's "Show or hide the comments" open, and the now playing
+// sheet's fourth page on a phone and in a tablet's two panes. They are
+// YouTube's, of the track's video or of the YouTube Music recording that
+// plays for a Spotify track, read signed out (internal/app's comments.go):
+// MixMusic reads them, and writes none. Nothing is asked until they show.
+// Their pages load as the list nears its end, a thread's replies under it
+// as they open, and the list builds only the rows near the view.
+
+import (
+	"context"
+	"time"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/youtube"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// commentsNear is how near the end of the comments read the last row
+// shown comes, in rows, before the next page is asked for.
+const commentsNear = 4
+
+// videoPageOf reads the page of video on YouTube's website, with its likes
+// and the token of its comments; tests replace it.
+var videoPageOf = func(s *shell, ctx context.Context, video string) (youtube.VideoPage, error) {
+	return s.svc.Catalog.VideoPage(ctx, video)
+}
+
+// commentsOf reads the page of the comments, or of replies, of video at
+// token; tests replace it.
+var commentsOf = func(s *shell, ctx context.Context, video, token string) (youtube.CommentsPage, error) {
+	return s.svc.Catalog.Comments(ctx, video, token)
+}
+
+// videoPageKey is what fetch keeps the page of video by, which the
+// comments and Track info's likes share.
+func videoPageKey(video string) string { return "video-page:" + video }
+
+// commentsView is what the comments keep from frame to frame: the video
+// they're of, in which order, what was read of them, and where the list
+// is.
+type commentsView struct {
+	// video is the video whose comments show, and sort their order, 0 for
+	// Top and 1 for Newest.
+	video string
+	sort  int
+	// gen counts the lists started: a page that comes for one before, as
+	// for the track before, is dropped.
+	gen int
+	// count is how many comments the video has, -1 until a page tells;
+	// sorts are the orders YouTube's menu offers, with their first pages'
+	// tokens.
+	count int64
+	sorts []youtube.CommentSort
+	// threads are the comments read, in their order, and seen their IDs,
+	// which drop a comment a later page repeats.
+	threads []*commentThread
+	seen    map[string]bool
+	// started is set once the first page was asked for, and read once it
+	// came; next is the token of the next page, "" after the last; asking
+	// is set while a page is asked for, and failed is why the last one
+	// failed, until Try again.
+	started, read bool
+	next          string
+	asking        bool
+	failed        error
+	// whole holds the comments whose long text shows whole, by their IDs.
+	whole map[string]bool
+	list  ui.ListState
+}
+
+// commentThread is a comment, and its replies once they open.
+type commentThread struct {
+	c youtube.Comment
+	// open is set while its replies show. The rest is the list's, for the
+	// replies: those read, their IDs, the token of their next page, and
+	// whether the first was asked for, one is asked for, or one failed.
+	open    bool
+	replies []youtube.Comment
+	seen    map[string]bool
+	next    string
+	started bool
+	asking  bool
+	failed  error
+}
+
+// reset starts the comments of video afresh, in the order sort: what
+// comes for those before is dropped. The orders YouTube offers, and the
+// comments shown whole, stay with their video.
+func (v *commentsView) reset(video string, sort int) {
+	sorts, whole := v.sorts, v.whole
+	if video != v.video || whole == nil {
+		sorts, whole = nil, map[string]bool{}
+	}
+	*v = commentsView{video: video, sort: sort, gen: v.gen + 1, count: -1, sorts: sorts, seen: map[string]bool{}, whole: whole}
+}
+
+// commentsPanel is the side panel of the comments.
+func (s *shell) commentsPanel(c *ui.Context) {
+	s.panelHead(c, locales.CommentsTitle(), nil)
+	s.comments(c, "panel")
+}
+
+// sheetCommentsPage is the now playing sheet's page of the comments.
+func (s *shell) sheetCommentsPage(c *ui.Context) {
+	ui.Column(c).Fill().Children(func() { s.comments(c, "sheet") })
+}
+
+// comments shows the comments of the track that plays, where says in
+// which view: "panel" or "sheet".
+func (s *shell) comments(c *ui.Context, where string) {
+	v := &s.commentsView
+	cur, ok := s.st.Current()
+	if !ok {
+		s.emptyIn(c, locales.CommentsPlayToSee())
+		return
+	}
+	t := cur.Track
+	video := s.svc.Catalog.CommentsVideo(t)
+	if video == "" {
+		v.video = ""
+		if t.Source == media.SourceSpotify && !t.IsEpisode() {
+			s.emptyIn(c, locales.CommentsWaitRecording())
+		} else {
+			s.emptyIn(c, locales.CommentsNotOnYouTube())
+		}
+		return
+	}
+	if v.video != video {
+		v.reset(video, 0)
+	}
+	key := videoPageKey(video)
+	page := fetch(s, key, func(ctx context.Context) (youtube.VideoPage, error) { return videoPageOf(s, ctx, video) })
+	switch {
+	case !page.done:
+		s.loading(c)
+		return
+	case page.err != nil:
+		s.commentsProblem(c, page.err, func() { s.forget(key) })
+		return
+	case page.value.CommentsOff:
+		s.emptyIn(c, locales.CommentsOff())
+		return
+	}
+	if !v.started {
+		v.started = true
+		s.askComments(video, s.sortToken(page.value))
+	}
+	s.commentsHead(c, page.value)
+	switch {
+	case !v.read && v.failed != nil:
+		s.commentsProblem(c, v.failed, func() { s.askComments(video, s.sortToken(page.value)) })
+		return
+	case !v.read:
+		s.loading(c)
+		return
+	case len(v.threads) == 0:
+		s.emptyIn(c, locales.CommentsNoneYet())
+		return
+	}
+	s.commentsList(c, where, t)
+}
+
+// sortToken is the token of the first page of the comments in the order
+// chosen: Top's is the video page's own.
+func (s *shell) sortToken(page youtube.VideoPage) string {
+	v := &s.commentsView
+	if v.sort > 0 && v.sort < len(v.sorts) {
+		return v.sorts[v.sort].Token
+	}
+	return page.Comments
+}
+
+// commentsProblem tells why the comments couldn't be read, with Try
+// again.
+func (s *shell) commentsProblem(c *ui.Context, err error, retry func()) {
+	ui.Column(c).Padding(8, 16).Children(func() { s.problem(c, err, retry) })
+}
+
+// commentsHead is the line over the comments: how many there are, and the
+// switch of their order, from YouTube's sort menu, once a page told them.
+func (s *shell) commentsHead(c *ui.Context, page youtube.VideoPage) {
+	k := &s.lk
+	v := &s.commentsView
+	if v.count < 0 && len(v.sorts) < 2 {
+		return
+	}
+	ui.Row(c).Shrink(0).Gap(12).Padding(0, 24, 8).AlignItems(ui.Center).Wrap().Children(func() {
+		if v.count >= 0 {
+			ui.Text(c, locales.CommentsCount(int(v.count), numeral(int(v.count)))).FontSize(k.smallSize()).TextColor(k.muted).
+				Grow(1).MinWidth(0)
+		}
+		if len(v.sorts) >= 2 {
+			sort := v.sort
+			if s.segmented(c, "comments-sort", locales.CommentsOrder(), &sort, locales.CommentsTop(), locales.CommentsNewest()) &&
+				sort != v.sort {
+				v.reset(v.video, sort)
+				v.started = true
+				s.askComments(v.video, s.sortToken(page))
+			}
+		}
+	})
+}
+
+// askComments asks for the page of the comments of video at token, which
+// goes after those read: a page that comes for another list, as the
+// track's before, is dropped, and a repeated comment is too. A page that
+// brings none new ends the list.
+func (s *shell) askComments(video, token string) {
+	v := &s.commentsView
+	gen := v.gen
+	v.asking, v.failed = true, nil
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+		defer cancel()
+		page, err := commentsOf(s, ctx, video, token)
+		s.update(func() {
+			if v.gen != gen || v.video != video {
+				return
+			}
+			v.asking = false
+			if err != nil {
+				v.failed = err
+				return
+			}
+			v.read = true
+			if page.Count >= 0 {
+				v.count = page.Count
+			}
+			if len(page.Sorts) >= 2 {
+				v.sorts = page.Sorts
+			}
+			added := 0
+			for _, cm := range page.Comments {
+				if v.seen[cm.ID] {
+					continue
+				}
+				v.seen[cm.ID] = true
+				v.threads = append(v.threads, &commentThread{c: cm})
+				added++
+			}
+			v.next = page.Next
+			if added == 0 {
+				v.next = ""
+			}
+		})
+	}()
+}
+
+// askReplies asks for the page of the replies of th at token, as
+// askComments asks for the comments.
+func (s *shell) askReplies(th *commentThread, token string) {
+	v := &s.commentsView
+	gen, video := v.gen, v.video
+	th.started, th.asking, th.failed = true, true, nil
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+		defer cancel()
+		page, err := commentsOf(s, ctx, video, token)
+		s.update(func() {
+			if v.gen != gen || v.video != video {
+				return
+			}
+			th.asking = false
+			if err != nil {
+				th.failed = err
+				return
+			}
+			if th.seen == nil {
+				th.seen = map[string]bool{}
+			}
+			added := 0
+			for _, cm := range page.Comments {
+				if th.seen[cm.ID] {
+					continue
+				}
+				th.seen[cm.ID] = true
+				th.replies = append(th.replies, cm)
+				added++
+			}
+			th.next = page.Next
+			if added == 0 {
+				th.next = ""
+			}
+		})
+	}()
+}
+
+// commentRow is a row of the list of comments: a comment, a reply of
+// one, or the foot of a thread's replies or of the list.
+type commentRow struct {
+	kind   commentRowKind
+	thread *commentThread
+	reply  int
+}
+
+// commentRowKind is what a row of the comments is.
+type commentRowKind int
+
+const (
+	rowComment commentRowKind = iota
+	rowReply
+	rowRepliesFoot
+	rowListFoot
+)
+
+// key is what the list knows the row by, which keeps its place as rows
+// come above it.
+func (r commentRow) key() string {
+	switch r.kind {
+	case rowComment:
+		return "c-" + r.thread.c.ID
+	case rowReply:
+		return "r-" + r.thread.replies[r.reply].ID
+	case rowRepliesFoot:
+		return "f-" + r.thread.c.ID
+	}
+	return "foot"
+}
+
+// commentRows are the rows the list shows: each comment, then, while its
+// replies are open, those read and their foot; then the list's foot.
+func (v *commentsView) commentRows() []commentRow {
+	rows := make([]commentRow, 0, len(v.threads)+1)
+	for _, th := range v.threads {
+		rows = append(rows, commentRow{kind: rowComment, thread: th})
+		if !th.open {
+			continue
+		}
+		for i := range th.replies {
+			rows = append(rows, commentRow{kind: rowReply, thread: th, reply: i})
+		}
+		if th.asking || th.failed != nil || th.next != "" {
+			rows = append(rows, commentRow{kind: rowRepliesFoot, thread: th})
+		}
+	}
+	return append(rows, commentRow{kind: rowListFoot})
+}
+
+// commentsList is the list of the comments read, of t, which asks for
+// the next page as its last row shown comes near the end.
+func (s *shell) commentsList(c *ui.Context, where string, t media.Track) {
+	v := &s.commentsView
+	rows := v.commentRows()
+	v.list.Key = func(i int) any { return rows[i].key() }
+	ui.List(c.Key("comments-"+where+"-"+v.video), &v.list, len(rows), func(i int) {
+		r := rows[i]
+		switch r.kind {
+		case rowComment:
+			s.commentRow(c, t, r.thread.c, r.thread)
+		case rowReply:
+			s.commentRow(c, t, r.thread.replies[r.reply], nil)
+		case rowRepliesFoot:
+			s.repliesFoot(c, r.thread)
+		default:
+			s.commentsFoot(c)
+		}
+	}).Grow(1).MinHeight(0).Padding(0, 0, 16).HandleInput(func(ev ui.InputEvent) bool { return s.scrollsInside(ev) })
+	if _, last := v.list.Visible(); last >= len(rows)-1-commentsNear && v.next != "" && !v.asking && v.failed == nil {
+		s.askComments(v.video, v.next)
+	}
+}
+
+// commentsFoot is the foot of the list: a spinner while a page comes, and
+// why one failed, with Try again.
+func (s *shell) commentsFoot(c *ui.Context) {
+	v := &s.commentsView
+	switch {
+	case v.asking:
+		ui.Column(c).AlignItems(ui.Center).Children(func() { s.loading(c) })
+	case v.failed != nil:
+		s.commentsProblem(c, v.failed, func() { s.askComments(v.video, v.next) })
+	default:
+		ui.Box(c).Height(1)
+	}
+}
+
+// repliesFoot is the foot of a thread's replies: a spinner while they
+// come, why they failed, with Try again, or Show more replies.
+func (s *shell) repliesFoot(c *ui.Context, th *commentThread) {
+	k := &s.lk
+	row := ui.Row(c.Key("replies-foot-" + th.c.ID)).PaddingStart(24 + 40 + 40).PaddingEnd(16).PaddingY(4)
+	row.Children(func() {
+		switch {
+		case th.asking:
+			ui.Spinner(c).Label(locales.WidgetsLoading()).Size(16, 16)
+		case th.failed != nil:
+			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
+				s.problem(c, th.failed, func() { s.askReplies(th, th.next) })
+			})
+		default:
+			more := s.linkOf(c.Key("more-replies-"+th.c.ID), k.sentence(locales.CommentsMoreReplies()), "").FontSize(k.smallSize())
+			if more.Clicked() {
+				s.askReplies(th, th.next)
+			}
+		}
+	})
+}

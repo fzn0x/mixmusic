@@ -19,8 +19,9 @@ const tabletWidth = 940
 
 // Panels the sheet shows in two panes, by the side panel's names.
 const (
-	panelLyrics = "lyrics"
-	panelQueue  = "queue"
+	panelLyrics   = "lyrics"
+	panelQueue    = "queue"
+	panelComments = "comments"
 )
 
 // widthClasses sets the layout of a window w wide: the phone's below
@@ -48,14 +49,19 @@ func panelOfPage(page int) string {
 		return panelLyrics
 	case sheetQueue:
 		return panelQueue
+	case sheetComments:
+		return panelComments
 	}
 	return ""
 }
 
 // pageOfPanel is the sheet's page that shows the side panel p.
 func pageOfPanel(p string) int {
-	if p == panelQueue {
+	switch p {
+	case panelQueue:
 		return sheetQueue
+	case panelComments:
+		return sheetComments
 	}
 	return sheetLyrics
 }
@@ -72,8 +78,8 @@ func (s *shell) sidePanelShown() bool {
 // layout and in two panes.
 func (s *shell) sheetPanels() bool { return s.phone.on || s.twoPanes }
 
-// panelOpen reports whether the lyrics or the queue, p, show: in the side
-// panel, or in the sheet.
+// panelOpen reports whether the lyrics, the queue or the comments, p,
+// show: in the side panel, or in the sheet.
 func (s *shell) panelOpen(p string) bool {
 	if s.sheetPanels() {
 		return s.phone.sheet && s.phone.pages.Page == pageOfPanel(p)

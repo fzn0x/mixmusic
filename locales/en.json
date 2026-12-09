@@ -12216,6 +12216,65 @@
       }
     }
   },
+  "pluginPortAllow": "Allow",
+  "@pluginPortAllow": {
+    "description": "Button of that question that lets the plugin connect."
+  },
+  "pluginPortAllowed": "Can connect to port {port} on this computer",
+  "@pluginPortAllowed": {
+    "description": "Settings › Plugins, under a plugin: the answer the user gave, allowed, for a port of this computer. {port} is the port number.",
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPortAsk": "{name} wants to connect to port {port} on this computer. It reaches apps on this computer, and no other computer. You can take your answer back in Settings › Plugins.",
+  "@pluginPortAsk": {
+    "description": "Body of the question that asks whether a plugin may connect to a port of this computer, as OpenRGB's server listens on. {name} is the plugin's name, {port} the port number.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPortDeny": "Don't allow",
+  "@pluginPortDeny": {
+    "description": "Button of that question that refuses the plugin; Escape does too."
+  },
+  "pluginPortForgetLabel": "Ask again before {name} connects to port {port}",
+  "@pluginPortForgetLabel": {
+    "description": "Tooltip and label of the button, in Settings › Plugins, that takes back the answer given for a plugin and a port, so the plugin asks again. {name} is the plugin's name, {port} the port number.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPortRefused": "Can't connect to port {port} on this computer",
+  "@pluginPortRefused": {
+    "description": "Settings › Plugins, under a plugin: the answer the user gave, refused, for a port of this computer. {port} is the port number.",
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPortTitle": "Let {name} connect?",
+  "@pluginPortTitle": {
+    "description": "Title of the question that asks whether a plugin may connect to an app on this computer. {name} is the plugin's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pluginSettingsDescribed": "{description} by {author}",
   "@pluginSettingsDescribed": {
     "placeholders": {

@@ -38324,6 +38324,122 @@ func (msgs Messages) PlaylistReadWaitingThen(n int, does string) string {
 	return Catalog.Format(msgs.locale, "playlistReadWaitingThen", map[string]any{"n": n, "does": does})
 }
 
+// PluginPortAllow says "Allow"
+// in the language the app shows.
+//
+// Button of that question that lets the plugin connect.
+func PluginPortAllow() string { return In(i18n.Locale()).PluginPortAllow() }
+
+// PluginPortAllow says "Allow"
+// in the language of msgs.
+//
+// Button of that question that lets the plugin connect.
+func (msgs Messages) PluginPortAllow() string {
+	return Catalog.Format(msgs.locale, "pluginPortAllow", nil)
+}
+
+// PluginPortAllowed says "Can connect to port {port} on this computer"
+// in the language the app shows.
+//
+// Settings › Plugins, under a plugin: the answer the user gave, allowed,
+// for a port of this computer. {port} is the port number.
+func PluginPortAllowed(port string) string { return In(i18n.Locale()).PluginPortAllowed(port) }
+
+// PluginPortAllowed says "Can connect to port {port} on this computer"
+// in the language of msgs.
+//
+// Settings › Plugins, under a plugin: the answer the user gave, allowed,
+// for a port of this computer. {port} is the port number.
+func (msgs Messages) PluginPortAllowed(port string) string {
+	return Catalog.Format(msgs.locale, "pluginPortAllowed", map[string]any{"port": port})
+}
+
+// PluginPortAsk says "{name} wants to connect to port {port} on this computer. It reaches apps on this computer, and no other computer. You…"
+// in the language the app shows.
+//
+// Body of the question that asks whether a plugin may connect to a port of
+// this computer, as OpenRGB's server listens on. {name} is the plugin's
+// name, {port} the port number.
+func PluginPortAsk(name string, port string) string {
+	return In(i18n.Locale()).PluginPortAsk(name, port)
+}
+
+// PluginPortAsk says "{name} wants to connect to port {port} on this computer. It reaches apps on this computer, and no other computer. You…"
+// in the language of msgs.
+//
+// Body of the question that asks whether a plugin may connect to a port of
+// this computer, as OpenRGB's server listens on. {name} is the plugin's
+// name, {port} the port number.
+func (msgs Messages) PluginPortAsk(name string, port string) string {
+	return Catalog.Format(msgs.locale, "pluginPortAsk", map[string]any{"name": name, "port": port})
+}
+
+// PluginPortDeny says "Don't allow"
+// in the language the app shows.
+//
+// Button of that question that refuses the plugin; Escape does too.
+func PluginPortDeny() string { return In(i18n.Locale()).PluginPortDeny() }
+
+// PluginPortDeny says "Don't allow"
+// in the language of msgs.
+//
+// Button of that question that refuses the plugin; Escape does too.
+func (msgs Messages) PluginPortDeny() string {
+	return Catalog.Format(msgs.locale, "pluginPortDeny", nil)
+}
+
+// PluginPortForgetLabel says "Ask again before {name} connects to port {port}"
+// in the language the app shows.
+//
+// Tooltip and label of the button, in Settings › Plugins, that takes back
+// the answer given for a plugin and a port, so the plugin asks again.
+// {name} is the plugin's name, {port} the port number.
+func PluginPortForgetLabel(name string, port string) string {
+	return In(i18n.Locale()).PluginPortForgetLabel(name, port)
+}
+
+// PluginPortForgetLabel says "Ask again before {name} connects to port {port}"
+// in the language of msgs.
+//
+// Tooltip and label of the button, in Settings › Plugins, that takes back
+// the answer given for a plugin and a port, so the plugin asks again.
+// {name} is the plugin's name, {port} the port number.
+func (msgs Messages) PluginPortForgetLabel(name string, port string) string {
+	return Catalog.Format(msgs.locale, "pluginPortForgetLabel", map[string]any{"name": name, "port": port})
+}
+
+// PluginPortRefused says "Can't connect to port {port} on this computer"
+// in the language the app shows.
+//
+// Settings › Plugins, under a plugin: the answer the user gave, refused,
+// for a port of this computer. {port} is the port number.
+func PluginPortRefused(port string) string { return In(i18n.Locale()).PluginPortRefused(port) }
+
+// PluginPortRefused says "Can't connect to port {port} on this computer"
+// in the language of msgs.
+//
+// Settings › Plugins, under a plugin: the answer the user gave, refused,
+// for a port of this computer. {port} is the port number.
+func (msgs Messages) PluginPortRefused(port string) string {
+	return Catalog.Format(msgs.locale, "pluginPortRefused", map[string]any{"port": port})
+}
+
+// PluginPortTitle says "Let {name} connect?"
+// in the language the app shows.
+//
+// Title of the question that asks whether a plugin may connect to an app on
+// this computer. {name} is the plugin's name.
+func PluginPortTitle(name string) string { return In(i18n.Locale()).PluginPortTitle(name) }
+
+// PluginPortTitle says "Let {name} connect?"
+// in the language of msgs.
+//
+// Title of the question that asks whether a plugin may connect to an app on
+// this computer. {name} is the plugin's name.
+func (msgs Messages) PluginPortTitle(name string) string {
+	return Catalog.Format(msgs.locale, "pluginPortTitle", map[string]any{"name": name})
+}
+
 // PluginSettingsDescribed says "{description} by {author}"
 // in the language the app shows.
 func PluginSettingsDescribed(description string, author string) string {

@@ -85,7 +85,8 @@ func (s *shell) setFullScreen(on bool) {
 // followFullScreen keeps up with the window's full screen, from its
 // events, until it closes, as it starts in full screen when the last run
 // quit in it (WindowOptions.StateKey). Closed, it lets the display sleep
-// again.
+// again; the full-screen player it showed still keeps the window's state
+// out of full screen (windowstates.go).
 func (s *shell) followFullScreen() (stop func()) {
 	s.screen.on = s.win.IsFullScreen()
 	enter := s.win.OnEnterFullScreen(func() { s.update(func() { s.fullScreenChanged(true) }) })

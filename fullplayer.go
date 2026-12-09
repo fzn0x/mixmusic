@@ -110,6 +110,9 @@ func (s *shell) openFullPlayer() {
 		s.stage.open, f.column = false, fullLyrics
 	}
 	f.open, f.path, f.moved, f.woke = true, s.router.Location(), time.Time{}, false
+	if s.main {
+		fullPlayerShows.Store(true)
+	}
 	if !s.screen.on {
 		f.asked = true
 		s.setFullScreen(true)
@@ -124,6 +127,9 @@ func (s *shell) closeFullPlayer() {
 		return
 	}
 	f.open = false
+	if s.main {
+		fullPlayerShows.Store(false)
+	}
 	s.letSleep()
 	if f.asked {
 		// Out of full screen from now on, as the shell sees it: a player

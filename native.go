@@ -36,6 +36,8 @@ func Open(a *app.App, hidden bool) *mygo.Window {
 	work := mygo.Screen.PrimaryDisplay().WorkArea
 	size := fitIn(mygo.Rectangle{X: work.X, Y: work.Y, Width: 1280, Height: 820}, work)
 	least := fitIn(mygo.Rectangle{X: work.X, Y: work.Y, Width: 940, Height: 600}, work)
+	// Quit from the full-screen player, it starts out of full screen.
+	useWindowStates()
 	s.attach(mygo.NewWindow(mygo.WindowOptions{
 		Title:           "MixMusic",
 		Width:           size.Width,

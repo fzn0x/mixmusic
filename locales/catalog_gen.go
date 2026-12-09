@@ -6108,6 +6108,174 @@ func (msgs Messages) BackupUndone() string {
 	return Catalog.Format(msgs.locale, "backupUndone", nil)
 }
 
+// BlockLabel says "Block artist"
+// in the language the app shows.
+//
+// A menu item of an artist's page and tile, beside Follow, and the title of
+// the submenu of a track's menu, beside Dislike, that lists the track's
+// artists: blocked, an artist's songs stay out of the queue, radios, search
+// and Home.
+func BlockLabel() string { return In(i18n.Locale()).BlockLabel() }
+
+// BlockLabel says "Block artist"
+// in the language of msgs.
+//
+// A menu item of an artist's page and tile, beside Follow, and the title of
+// the submenu of a track's menu, beside Dislike, that lists the track's
+// artists: blocked, an artist's songs stay out of the queue, radios, search
+// and Home.
+func (msgs Messages) BlockLabel() string {
+	return Catalog.Format(msgs.locale, "blockLabel", nil)
+}
+
+// BlockUnblock says "Unblock artist"
+// in the language the app shows.
+//
+// A menu item of the page and the tile of an artist the listener blocked,
+// and the title of the submenu of a track's menu when all its artists are
+// blocked.
+func BlockUnblock() string { return In(i18n.Locale()).BlockUnblock() }
+
+// BlockUnblock says "Unblock artist"
+// in the language of msgs.
+//
+// A menu item of the page and the tile of an artist the listener blocked,
+// and the title of the submenu of a track's menu when all its artists are
+// blocked.
+func (msgs Messages) BlockUnblock() string {
+	return Catalog.Format(msgs.locale, "blockUnblock", nil)
+}
+
+// BlockUnblockNamed says "Unblock {name}"
+// in the language the app shows.
+//
+// An item of the Block artist submenu of a track's menu, for an artist the
+// listener blocked. {name} is the artist.
+func BlockUnblockNamed(name string) string { return In(i18n.Locale()).BlockUnblockNamed(name) }
+
+// BlockUnblockNamed says "Unblock {name}"
+// in the language of msgs.
+//
+// An item of the Block artist submenu of a track's menu, for an artist the
+// listener blocked. {name} is the artist.
+func (msgs Messages) BlockUnblockNamed(name string) string {
+	return Catalog.Format(msgs.locale, "blockUnblockNamed", map[string]any{"name": name})
+}
+
+// BlockedDesc says "Their songs stay out of the queue, radios, search and Home. A song you pick yourself still plays."
+// in the language the app shows.
+//
+// Under the title of the list of blocked artists, in Settings › Playback
+// › Sound, while it holds artists.
+func BlockedDesc() string { return In(i18n.Locale()).BlockedDesc() }
+
+// BlockedDesc says "Their songs stay out of the queue, radios, search and Home. A song you pick yourself still plays."
+// in the language of msgs.
+//
+// Under the title of the list of blocked artists, in Settings › Playback
+// › Sound, while it holds artists.
+func (msgs Messages) BlockedDesc() string {
+	return Catalog.Format(msgs.locale, "blockedDesc", nil)
+}
+
+// BlockedDescNone says "You haven't blocked anyone. Block an artist from their page or from a song's menu, and their songs stay out of the qu…"
+// in the language the app shows.
+//
+// Under the title of the list of blocked artists, in Settings › Playback
+// › Sound, while it holds none.
+func BlockedDescNone() string { return In(i18n.Locale()).BlockedDescNone() }
+
+// BlockedDescNone says "You haven't blocked anyone. Block an artist from their page or from a song's menu, and their songs stay out of the qu…"
+// in the language of msgs.
+//
+// Under the title of the list of blocked artists, in Settings › Playback
+// › Sound, while it holds none.
+func (msgs Messages) BlockedDescNone() string {
+	return Catalog.Format(msgs.locale, "blockedDescNone", nil)
+}
+
+// BlockedNote says "blocked artist"
+// in the language the app shows.
+//
+// The note after the artists on the row of a song by a blocked artist in
+// the listener's own playlists, liked songs and library, shown dimmed. A
+// lowercase fragment.
+func BlockedNote() string { return In(i18n.Locale()).BlockedNote() }
+
+// BlockedNote says "blocked artist"
+// in the language of msgs.
+//
+// The note after the artists on the row of a song by a blocked artist in
+// the listener's own playlists, liked songs and library, shown dimmed. A
+// lowercase fragment.
+func (msgs Messages) BlockedNote() string {
+	return Catalog.Format(msgs.locale, "blockedNote", nil)
+}
+
+// BlockedTitle says "Blocked artists"
+// in the language the app shows.
+//
+// The title of the list of blocked artists, in Settings › Playback ›
+// Sound, under Skip songs you dislike.
+func BlockedTitle() string { return In(i18n.Locale()).BlockedTitle() }
+
+// BlockedTitle says "Blocked artists"
+// in the language of msgs.
+//
+// The title of the list of blocked artists, in Settings › Playback ›
+// Sound, under Skip songs you dislike.
+func (msgs Messages) BlockedTitle() string {
+	return Catalog.Format(msgs.locale, "blockedTitle", nil)
+}
+
+// BlockedToast says "Blocked {name}"
+// in the language the app shows.
+//
+// A toast, with an undo button, after the listener blocked an artist.
+// {name} is the artist.
+func BlockedToast(name string) string { return In(i18n.Locale()).BlockedToast(name) }
+
+// BlockedToast says "Blocked {name}"
+// in the language of msgs.
+//
+// A toast, with an undo button, after the listener blocked an artist.
+// {name} is the artist.
+func (msgs Messages) BlockedToast(name string) string {
+	return Catalog.Format(msgs.locale, "blockedToast", map[string]any{"name": name})
+}
+
+// BlockedUnblock says "Unblock"
+// in the language the app shows.
+//
+// The button of an artist of the list of blocked artists, in Settings ›
+// Playback › Sound, that takes the block back.
+func BlockedUnblock() string { return In(i18n.Locale()).BlockedUnblock() }
+
+// BlockedUnblock says "Unblock"
+// in the language of msgs.
+//
+// The button of an artist of the list of blocked artists, in Settings ›
+// Playback › Sound, that takes the block back.
+func (msgs Messages) BlockedUnblock() string {
+	return Catalog.Format(msgs.locale, "blockedUnblock", nil)
+}
+
+// BlockedUnblockLabel says "Unblock {name}"
+// in the language the app shows.
+//
+// The accessible name of the Unblock button of an artist in the list of
+// blocked artists. {name} is the artist.
+func BlockedUnblockLabel(name string) string { return In(i18n.Locale()).BlockedUnblockLabel(name) }
+
+// BlockedUnblockLabel says "Unblock {name}"
+// in the language of msgs.
+//
+// The accessible name of the Unblock button of an artist in the list of
+// blocked artists. {name} is the artist.
+func (msgs Messages) BlockedUnblockLabel(name string) string {
+	return Catalog.Format(msgs.locale, "blockedUnblockLabel", map[string]any{"name": name})
+}
+
 // CacheFetchAheadAbout says "How many tracks coming up are fetched before their turn. The next one is readied to play at once; those after it are …"
 // in the language the app shows.
 //
@@ -35866,6 +36034,22 @@ func (msgs Messages) PanelAddedToQueue(title string) string {
 	return Catalog.Format(msgs.locale, "panelAddedToQueue", map[string]any{"title": title})
 }
 
+// PanelBlockedArtist says "{line} · blocked artist"
+// in the language the app shows.
+//
+// The line under an entry of the queue that the queue passes over, as its
+// artist is blocked: a click still plays it. {line} is its artists.
+func PanelBlockedArtist(line string) string { return In(i18n.Locale()).PanelBlockedArtist(line) }
+
+// PanelBlockedArtist says "{line} · blocked artist"
+// in the language of msgs.
+//
+// The line under an entry of the queue that the queue passes over, as its
+// artist is blocked: a click still plays it. {line} is its artists.
+func (msgs Messages) PanelBlockedArtist(line string) string {
+	return Catalog.Format(msgs.locale, "panelBlockedArtist", map[string]any{"line": line})
+}
+
 // PanelClear says "Clear"
 // in the language the app shows.
 func PanelClear() string { return In(i18n.Locale()).PanelClear() }
@@ -37636,38 +37820,72 @@ func (msgs Messages) PlayerAudioTrack() string {
 	return Catalog.Format(msgs.locale, "playerAudioTrack", nil)
 }
 
-// PlayerAutoplayNothingNew says "{what, select, disliked {Autoplay stopped: the radio held nothing new but songs you dislike or YouTube labels as made…"
+// PlayerAutoplayNothingNew says "{what, select, blocked {Autoplay stopped: the radio held nothing new but songs of artists you blocked, songs you disl…"
 // in the language the app shows.
 //
-// A notice. {what} is disliked where some of the songs are ones the
+// A notice. {what} is blocked where some of the songs are by artists the
+// listener blocked, else disliked where some of the songs are ones the
 // listener dislikes.
 func PlayerAutoplayNothingNew(what string) string {
 	return In(i18n.Locale()).PlayerAutoplayNothingNew(what)
 }
 
-// PlayerAutoplayNothingNew says "{what, select, disliked {Autoplay stopped: the radio held nothing new but songs you dislike or YouTube labels as made…"
+// PlayerAutoplayNothingNew says "{what, select, blocked {Autoplay stopped: the radio held nothing new but songs of artists you blocked, songs you disl…"
 // in the language of msgs.
 //
-// A notice. {what} is disliked where some of the songs are ones the
+// A notice. {what} is blocked where some of the songs are by artists the
+// listener blocked, else disliked where some of the songs are ones the
 // listener dislikes.
 func (msgs Messages) PlayerAutoplayNothingNew(what string) string {
 	return Catalog.Format(msgs.locale, "playerAutoplayNothingNew", map[string]any{"what": what})
 }
 
-// PlayerAutoplayRadios says "{what, select, disliked {Autoplay stopped: three radios in a row held only songs you dislike or YouTube labels as mad…"
+// PlayerAutoplayRadios says "{what, select, blocked {Autoplay stopped: three radios in a row held only songs of artists you blocked, songs you dis…"
 // in the language the app shows.
 //
-// A notice. {what} is disliked where some of the songs are ones the
+// A notice. {what} is blocked where some of the songs are by artists the
+// listener blocked, else disliked where some of the songs are ones the
 // listener dislikes.
 func PlayerAutoplayRadios(what string) string { return In(i18n.Locale()).PlayerAutoplayRadios(what) }
 
-// PlayerAutoplayRadios says "{what, select, disliked {Autoplay stopped: three radios in a row held only songs you dislike or YouTube labels as mad…"
+// PlayerAutoplayRadios says "{what, select, blocked {Autoplay stopped: three radios in a row held only songs of artists you blocked, songs you dis…"
 // in the language of msgs.
 //
-// A notice. {what} is disliked where some of the songs are ones the
+// A notice. {what} is blocked where some of the songs are by artists the
+// listener blocked, else disliked where some of the songs are ones the
 // listener dislikes.
 func (msgs Messages) PlayerAutoplayRadios(what string) string {
 	return Catalog.Format(msgs.locale, "playerAutoplayRadios", map[string]any{"what": what})
+}
+
+// PlayerBlockedAll says "Every song here is by an artist you blocked"
+// in the language the app shows.
+//
+// A notice, as a list played has nothing the queue lets play by itself.
+func PlayerBlockedAll() string { return In(i18n.Locale()).PlayerBlockedAll() }
+
+// PlayerBlockedAll says "Every song here is by an artist you blocked"
+// in the language of msgs.
+//
+// A notice, as a list played has nothing the queue lets play by itself.
+func (msgs Messages) PlayerBlockedAll() string {
+	return Catalog.Format(msgs.locale, "playerBlockedAll", nil)
+}
+
+// PlayerBlockedOrSkipped says "Nothing here can play by itself: some songs are by artists you blocked, and your settings skip the rest"
+// in the language the app shows.
+//
+// A notice, as a list played has nothing the queue lets play by itself:
+// some songs are by blocked artists, the rest are ones the settings skip.
+func PlayerBlockedOrSkipped() string { return In(i18n.Locale()).PlayerBlockedOrSkipped() }
+
+// PlayerBlockedOrSkipped says "Nothing here can play by itself: some songs are by artists you blocked, and your settings skip the rest"
+// in the language of msgs.
+//
+// A notice, as a list played has nothing the queue lets play by itself:
+// some songs are by blocked artists, the rest are ones the settings skip.
+func (msgs Messages) PlayerBlockedOrSkipped() string {
+	return Catalog.Format(msgs.locale, "playerBlockedOrSkipped", nil)
 }
 
 // PlayerCantPlayHere says "MixMusic can't play on this computer"
@@ -38200,18 +38418,20 @@ func (msgs Messages) PlayerRepeatOne() string {
 	return Catalog.Format(msgs.locale, "playerRepeatOne", nil)
 }
 
-// PlayerRestPassedOver says "{what, select, disliked {The rest of the queue is songs you dislike or YouTube labels as made with AI} other {The res…"
+// PlayerRestPassedOver says "{what, select, blocked {The rest of the queue is songs of artists you blocked, songs you dislike or songs YouTube lab…"
 // in the language the app shows.
 //
-// A notice, as the queue passes over all it has left. {what} is disliked
-// where some of them are songs the listener dislikes.
+// A notice, as the queue passes over all it has left. {what} is blocked
+// where some of the songs are by artists the listener blocked, else
+// disliked where some of them are songs the listener dislikes.
 func PlayerRestPassedOver(what string) string { return In(i18n.Locale()).PlayerRestPassedOver(what) }
 
-// PlayerRestPassedOver says "{what, select, disliked {The rest of the queue is songs you dislike or YouTube labels as made with AI} other {The res…"
+// PlayerRestPassedOver says "{what, select, blocked {The rest of the queue is songs of artists you blocked, songs you dislike or songs YouTube lab…"
 // in the language of msgs.
 //
-// A notice, as the queue passes over all it has left. {what} is disliked
-// where some of them are songs the listener dislikes.
+// A notice, as the queue passes over all it has left. {what} is blocked
+// where some of the songs are by artists the listener blocked, else
+// disliked where some of them are songs the listener dislikes.
 func (msgs Messages) PlayerRestPassedOver(what string) string {
 	return Catalog.Format(msgs.locale, "playerRestPassedOver", map[string]any{"what": what})
 }

@@ -314,6 +314,8 @@ place:
   again** takes a choice back whenever you like.
 - [Track info](playing-music.md#track-info) says which file plays, in a
   **Plays your file** row.
+- **Casting is unchanged:** a cast device still gets the stream, as it
+  can't reach your files.
 
 ### When a stream fails
 

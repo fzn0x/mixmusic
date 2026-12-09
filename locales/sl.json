@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "Povežite se, nato se prijavite in odobrite MixMusic na strani, ki se odpre v brskalniku: MixMusic nikoli ne vidi vašega gesla.",
   "librefmSettingsTooLong": "{server} ni pravočasno dobil vašega odgovora: odobrite MixMusic v brskalniku, nato se znova povežite",
   "librefmSettingsWaiting": "čakanje na {server} …",
+  "lighterBatteryDescription": "Dokler ta računalnik deluje na baterijo, vse, kar se samo premika, miruje, kot pri manj gibanja: lebdeče luči, iskrice, črte hitrosti, valovita vrstica napredka, stolpci okoli kamere in polnjenje besedo za besedo. Glasbeni videi in premikajoče se naslovnice počakajo na vas, pogovorna okna so polna namesto motnega stekla, vizualizator pa nariše največ 15 sličic na sekundo. Če je izklopljeno, je MixMusic na bateriji videti enako kot ob priklopu na elektriko.{state, select, battery { Zdaj: ta računalnik deluje na baterijo.} other {}}",
+  "lighterBatteryTitle": "Lažji učinki na bateriji",
   "listenBrainzSettingsAboutListenBrainz": "Kar poslušate, se pridruži vašim poslušanjem v ListenBrainz: skladba se šteje, ko je predvajana polovica ali štiri minute.",
   "listenBrainzSettingsAboutServer": "Kar poslušate, se pridruži vašim poslušanjem na {server}: skladba se šteje, ko je predvajana polovica ali štiri minute.",
   "listenBrainzSettingsCheckFailed": "MixMusic žetona ni mogel preveriti s strežnikom, zato ni bilo nič shranjeno: preverite njegov naslov in svojo povezavo ({error})",

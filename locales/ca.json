@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "Connecta, després inicia la sessió i autoritza MixMusic a la pàgina que s’obre al navegador: MixMusic no veu mai la teva contrasenya.",
   "librefmSettingsTooLong": "{server} no ha rebut resposta a temps: autoritza MixMusic al navegador i torna a connectar",
   "librefmSettingsWaiting": "esperant {server}…",
+  "lighterBatteryDescription": "Mentre aquest ordinador funciona amb bateria, el que es mou sol es queda quiet, com quan el sistema demana menys moviment: llums a la deriva, espurnes, línies de velocitat, la barra de progrés ondulada, les barres de l’osca i el farciment paraula per paraula. Els vídeos musicals i les portades animades esperen que els demanis, els diàlegs són sòlids en comptes de vidre esmerilat i el visualitzador dibuixa 15 fotogrames per segon com a màxim. Si està desactivat, MixMusic es veu amb bateria igual que connectat al corrent.{state, select, battery { Activat ara: aquest ordinador funciona amb bateria.} other {}}",
+  "lighterBatteryTitle": "Efectes més lleugers amb bateria",
   "listenBrainzSettingsAboutListenBrainz": "El que escoltes s’afegeix a les teves reproduccions de ListenBrainz: una cançó compta quan se n’ha reproduït la meitat, o quatre minuts.",
   "listenBrainzSettingsAboutServer": "El que escoltes s’afegeix a les teves reproduccions a {server}: una cançó compta quan se n’ha reproduït la meitat, o quatre minuts.",
   "listenBrainzSettingsCheckFailed": "MixMusic no ha pogut comprovar el testimoni amb el servidor, així que no s’ha desat res: comprova’n l’adreça i la connexió ({error})",

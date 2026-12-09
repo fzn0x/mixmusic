@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "연결한 다음, 브라우저에서 열리는 페이지에서 로그인하고 MixMusic을 승인하세요. MixMusic은 비밀번호를 볼 수 없습니다.",
   "librefmSettingsTooLong": "{server}에서 제시간에 응답을 받지 못했습니다. 브라우저에서 MixMusic을 승인한 후 다시 연결하세요",
   "librefmSettingsWaiting": "{server}을(를) 기다리는 중…",
+  "lighterBatteryDescription": "이 컴퓨터가 배터리로 작동하는 동안에는 저절로 움직이는 것이 모션 줄이기를 켠 것처럼 멈춥니다. 떠다니는 조명, 반짝임, 속도선, 물결 진행 막대, 노치의 막대, 단어별 채우기가 해당됩니다. 뮤직비디오와 움직이는 커버는 직접 재생할 때까지 기다리고, 대화상자는 젖빛 유리 대신 불투명하게 표시되며, 비주얼라이저는 초당 최대 15프레임으로 그립니다. 끄면 MixMusic은 배터리에서도 전원이 연결됐을 때와 똑같이 보입니다.{state, select, battery { 지금 켜짐: 이 컴퓨터는 배터리로 작동 중입니다.} other {}}",
+  "lighterBatteryTitle": "배터리 사용 시 효과 줄이기",
   "listenBrainzSettingsAboutListenBrainz": "듣는 곡이 ListenBrainz 청취 기록에 추가됩니다. 곡의 절반 또는 4분을 재생하면 1회로 집계됩니다.",
   "listenBrainzSettingsAboutServer": "듣는 곡이 {server}의 청취 기록에 추가됩니다. 곡의 절반 또는 4분을 재생하면 1회로 집계됩니다.",
   "listenBrainzSettingsCheckFailed": "MixMusic이 서버에서 토큰을 확인할 수 없어 아무것도 저장하지 않았습니다. 서버 주소와 연결을 확인하세요({error})",

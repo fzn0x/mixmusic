@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "Savienojies, tad lapā, kas atvērsies tavā pārlūkā, pieraksties un apstiprini MixMusic: MixMusic nekad neredz tavu paroli.",
   "librefmSettingsTooLong": "{server} laikus nesaņēma tavu atbildi: apstiprini MixMusic pārlūkā un savienojies vēlreiz",
   "librefmSettingsWaiting": "gaida {server}…",
+  "lighterBatteryDescription": "Kamēr šis dators darbojas ar akumulatoru, viss, kas kustas pats, stāv mierā, tāpat kā tad, kad sistēma lūdz mazāk kustību: peldošas gaismas, dzirksteles, ātruma līnijas, viļņotā progresa josla, izgriezuma joslas un aizpildīšana vārds pa vārdam. Mūzikas video un kustīgie vāciņi gaida tevi, dialogi ir necaurspīdīgi matēta stikla vietā, un vizualizators zīmē ne vairāk kā 15 kadrus sekundē. Kad izslēgts, MixMusic ar akumulatoru izskatās tāpat kā pieslēgts strāvai.{state, select, battery { Tagad ieslēgts: šis dators darbojas ar akumulatoru.} other {}}",
+  "lighterBatteryTitle": "Vieglāki efekti, izmantojot akumulatoru",
   "listenBrainzSettingsAboutListenBrainz": "Tas, ko klausies, tiek pievienots tavām ListenBrainz noklausīšanās reizēm: dziesma tiek ieskaitīta, kad nospēlēta puse no tās vai četras minūtes.",
   "listenBrainzSettingsAboutServer": "Tas, ko klausies, tiek pievienots tavām noklausīšanās reizēm serverī {server}: dziesma tiek ieskaitīta, kad nospēlēta puse no tās vai četras minūtes.",
   "listenBrainzSettingsCheckFailed": "MixMusic nevarēja pārbaudīt marķieri serverī, tāpēc nekas netika saglabāts: pārbaudi tā adresi un savu savienojumu ({error})",

@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "Bağlanın, ardından tarayıcınızda açılan sayfada oturum açıp MixMusic'i onaylayın: MixMusic parolanızı asla görmez.",
   "librefmSettingsTooLong": "{server} sizden zamanında yanıt alamadı: tarayıcıda MixMusic'i onaylayın, sonra yeniden bağlanın",
   "librefmSettingsWaiting": "{server} bekleniyor…",
+  "lighterBatteryDescription": "Bu bilgisayar pille çalışırken kendi kendine hareket eden her şey, daha az hareket istendiğinde olduğu gibi durur: süzülen ışıklar, parıltılar, hız çizgileri, dalgalı ilerleme çubuğu, kameranın çevresindeki çubuklar ve kelime kelime dolum. Müzik videoları ve hareketli kapaklar sizi bekler, iletişim kutuları buzlu cam yerine düz dolgulu olur ve görselleştirici saniyede en fazla 15 kare çizer. Kapalıyken MixMusic pilde de fişe takılıyken olduğu gibi görünür.{state, select, battery { Şu an: bu bilgisayar pille çalışıyor.} other {}}",
+  "lighterBatteryTitle": "Pilde daha hafif efektler",
   "listenBrainzSettingsAboutListenBrainz": "Dinledikleriniz ListenBrainz dinlemelerinize eklenir: bir parça, yarısı veya dört dakikası çalındığında sayılır.",
   "listenBrainzSettingsAboutServer": "Dinledikleriniz {server} üzerindeki dinlemelerinize eklenir: bir parça, yarısı veya dört dakikası çalındığında sayılır.",
   "listenBrainzSettingsCheckFailed": "MixMusic belirteci sunucuyla doğrulayamadı, bu yüzden hiçbir şey kaydedilmedi: sunucunun adresini ve bağlantınızı denetleyin ({error})",

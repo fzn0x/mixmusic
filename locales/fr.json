@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "Connectez-vous, puis identifiez-vous et autorisez MixMusic sur la page qui s’ouvre dans votre navigateur : MixMusic ne voit jamais votre mot de passe.",
   "librefmSettingsTooLong": "{server} n’a pas reçu votre réponse à temps : autorisez MixMusic dans le navigateur, puis reconnectez-vous",
   "librefmSettingsWaiting": "en attente de {server}…",
+  "lighterBatteryDescription": "Quand cet ordinateur fonctionne sur batterie, ce qui bouge tout seul reste immobile, comme quand le système demande moins de mouvement : lumières flottantes, étincelles, lignes de vitesse, la barre de progression ondulée, les barres de l’encoche et le remplissage mot par mot. Les clips et les pochettes animées attendent votre feu vert, les boîtes de dialogue sont opaques au lieu d’être en verre dépoli, et le visualiseur dessine au plus 15 images par seconde. Désactivé, MixMusic a sur batterie le même aspect que sur secteur.{state, select, battery { Actif en ce moment : cet ordinateur fonctionne sur batterie.} other {}}",
+  "lighterBatteryTitle": "Effets allégés sur batterie",
   "listenBrainzSettingsAboutListenBrainz": "Ce que vous écoutez rejoint vos écoutes ListenBrainz : un titre compte une fois la moitié lue, ou quatre minutes.",
   "listenBrainzSettingsAboutServer": "Ce que vous écoutez rejoint vos écoutes sur {server} : un titre compte une fois la moitié lue, ou quatre minutes.",
   "listenBrainzSettingsCheckFailed": "MixMusic n’a pas pu vérifier le jeton auprès du serveur, rien n’a donc été conservé : vérifiez son adresse et votre connexion ({error})",

@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "Ühenda, siis logi brauseris avaneval lehel sisse ja kinnita MixMusic: MixMusic ei näe kunagi sinu parooli.",
   "librefmSettingsTooLong": "{server} ei saanud sinult õigel ajal vastust: kinnita MixMusic brauseris ja ühenda uuesti",
   "librefmSettingsWaiting": "ootan serverit {server}…",
+  "lighterBatteryDescription": "Kui see arvuti töötab akutoitel, jääb kõik, mis ise liigub, paigale, nagu siis, kui süsteem küsib vähem liikumist: hõljuvad tuled, sädemed, kiirjooned, lainetav edenemisriba, ekraanisälgu ribad ja sõna haaval täitumine. Muusikavideod ja liikuvad kaanepildid ootavad sind, dialoogid on tahked härmatisklaasi asemel ning visualiseerija joonistab kuni 15 kaadrit sekundis. Väljalülitatuna on MixMusic akutoitel samasugune nagu vooluvõrgus.{state, select, battery { Praegu aktiivne: see arvuti töötab akutoitel.} other {}}",
+  "lighterBatteryTitle": "Kergemad efektid akutoitel",
   "listenBrainzSettingsAboutListenBrainz": "Mida kuulad, liidetakse sinu ListenBrainzi kuulamistega: lugu loetakse, kui pool sellest on mängitud või neli minutit.",
   "listenBrainzSettingsAboutServer": "Mida kuulad, liidetakse sinu kuulamistega serveris {server}: lugu loetakse, kui pool sellest on mängitud või neli minutit.",
   "listenBrainzSettingsCheckFailed": "MixMusic ei saanud tunnust serveriga kontrollida, seega midagi ei salvestatud: kontrolli serveri aadressi ja oma ühendust ({error})",

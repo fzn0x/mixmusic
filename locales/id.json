@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "Sambungkan, lalu masuk dan setujui MixMusic di halaman yang terbuka di browser Anda: MixMusic tidak pernah melihat kata sandi Anda.",
   "librefmSettingsTooLong": "{server} tidak menerima tanggapan Anda tepat waktu: setujui MixMusic di browser, lalu sambungkan lagi",
   "librefmSettingsWaiting": "menunggu {server}…",
+  "lighterBatteryDescription": "Selama komputer ini memakai baterai, apa pun yang bergerak sendiri diam di tempat, seperti saat sistem meminta gerakan yang lebih sedikit: cahaya yang melayang, kilauan, garis kecepatan, bilah progres bergelombang, batang notch, dan pengisian kata demi kata. Video musik dan sampul bergerak menunggu Anda, dialog dibuat solid sebagai ganti kaca buram, dan visualizer menggambar paling banyak 15 bingkai per detik. Saat dimatikan, MixMusic tampil dengan baterai sama seperti saat dicolokkan.{state, select, battery { Aktif sekarang: komputer ini memakai baterai.} other {}}",
+  "lighterBatteryTitle": "Efek lebih ringan saat memakai baterai",
   "listenBrainzSettingsAboutListenBrainz": "Apa yang Anda dengarkan masuk ke listen ListenBrainz Anda: sebuah lagu dihitung setelah separuhnya diputar, atau empat menit.",
   "listenBrainzSettingsAboutServer": "Apa yang Anda dengarkan masuk ke listen Anda di {server}: sebuah lagu dihitung setelah separuhnya diputar, atau empat menit.",
   "listenBrainzSettingsCheckFailed": "MixMusic tidak bisa memeriksa token dengan server, jadi tidak ada yang disimpan: periksa alamatnya dan koneksi Anda ({error})",

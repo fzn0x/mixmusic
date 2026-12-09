@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "Conectează-te, apoi autentifică-te și aprobă MixMusic pe pagina care se deschide în browser: MixMusic nu vede niciodată parola ta.",
   "librefmSettingsTooLong": "{server} nu a primit răspuns de la tine la timp: aprobă MixMusic în browser, apoi conectează-te din nou",
   "librefmSettingsWaiting": "se așteaptă {server}…",
+  "lighterBatteryDescription": "Cât timp acest computer funcționează pe baterie, tot ce se mișcă singur rămâne nemișcat, ca la mai puține animații: lumini plutitoare, scântei, linii de viteză, bara de progres ondulată, barele din jurul camerei și umplerea cuvânt cu cuvânt. Videoclipurile muzicale și copertele în mișcare te așteaptă, dialogurile sunt pline în loc de sticlă mată, iar vizualizatorul desenează cel mult 15 cadre pe secundă. Dacă este oprit, MixMusic arată pe baterie ca atunci când este conectat la priză.{state, select, battery { Acum: acest computer funcționează pe baterie.} other {}}",
+  "lighterBatteryTitle": "Efecte mai ușoare pe baterie",
   "listenBrainzSettingsAboutListenBrainz": "Ce asculți se adaugă la ascultările tale ListenBrainz: o piesă contează după ce s-a redat jumătate din ea sau patru minute.",
   "listenBrainzSettingsAboutServer": "Ce asculți se adaugă la ascultările tale de pe {server}: o piesă contează după ce s-a redat jumătate din ea sau patru minute.",
   "listenBrainzSettingsCheckFailed": "MixMusic nu a putut verifica tokenul cu serverul, așa că nu s-a păstrat nimic: verifică-i adresa și conexiunea ta ({error})",

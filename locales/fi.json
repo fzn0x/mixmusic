@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "Yhdistä, kirjaudu sitten sisään ja hyväksy MixMusic selaimessa avautuvalla sivulla: MixMusic ei koskaan näe salasanaasi.",
   "librefmSettingsTooLong": "{server} ei saanut sinulta vastausta ajoissa: hyväksy MixMusic selaimessa ja yhdistä sitten uudelleen",
   "librefmSettingsWaiting": "odotetaan palvelinta {server}…",
+  "lighterBatteryDescription": "Kun tämä tietokone käy akulla, kaikki itsestään liikkuva pysyy paikallaan, kuten silloin, kun järjestelmä pyytää vähemmän liikettä: liikkuvat valot, kimallus, nopeusviivat, aaltoileva edistymispalkki, loven palkit ja sana kerrallaan täyttyminen. Musiikkivideot ja liikkuvat kannet odottavat sinua, valintaikkunat ovat umpinaisia himmeän lasin sijaan, ja visualisointi piirtää enintään 15 kuvaa sekunnissa. Pois päältä MixMusic näyttää akulla samalta kuin verkkovirralla.{state, select, battery { Käytössä nyt: tämä tietokone käy akulla.} other {}}",
+  "lighterBatteryTitle": "Kevyemmät tehosteet akkuvirralla",
   "listenBrainzSettingsAboutListenBrainz": "Kuuntelemasi tulee ListenBrainz-kuunteluihisi: kappale lasketaan, kun puolet siitä on soinut tai neljä minuuttia.",
   "listenBrainzSettingsAboutServer": "Kuuntelemasi tulee palvelimen {server} kuunteluihisi: kappale lasketaan, kun puolet siitä on soinut tai neljä minuuttia.",
   "listenBrainzSettingsCheckFailed": "MixMusic ei voinut tarkistaa tunnistetta palvelimelta, joten mitään ei tallennettu: tarkista osoite ja yhteytesi ({error})",

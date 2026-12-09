@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "Kết nối, rồi đăng nhập và cho phép MixMusic trên trang mở ra trong trình duyệt của bạn: MixMusic không bao giờ thấy mật khẩu của bạn.",
   "librefmSettingsTooLong": "{server} không nhận được phản hồi của bạn kịp thời: hãy cho phép MixMusic trong trình duyệt, rồi kết nối lại",
   "librefmSettingsWaiting": "đang chờ {server}…",
+  "lighterBatteryDescription": "Khi máy tính này chạy bằng pin, mọi thứ tự chuyển động sẽ đứng yên, như khi giảm chuyển động: ánh sáng trôi, tia lấp lánh, vệt tốc độ, thanh tiến trình dạng sóng, các thanh quanh camera và hiệu ứng tô từng từ. Video nhạc và ảnh bìa chuyển động sẽ đợi bạn, hộp thoại đặc thay cho kính mờ, và trình hiển thị âm thanh chỉ vẽ tối đa 15 khung hình mỗi giây. Khi tắt, MixMusic dùng pin trông giống như khi cắm điện.{state, select, battery { Hiện tại: máy tính này đang chạy bằng pin.} other {}}",
+  "lighterBatteryTitle": "Hiệu ứng nhẹ hơn khi dùng pin",
   "listenBrainzSettingsAboutListenBrainz": "Những gì bạn nghe sẽ được thêm vào các lượt nghe ListenBrainz của bạn. Một bài được tính khi đã phát được một nửa, hoặc bốn phút.",
   "listenBrainzSettingsAboutServer": "Những gì bạn nghe sẽ được thêm vào các lượt nghe của bạn trên {server}. Một bài được tính khi đã phát được một nửa, hoặc bốn phút.",
   "listenBrainzSettingsCheckFailed": "MixMusic không kiểm tra được token với máy chủ, nên chưa lưu gì: hãy kiểm tra địa chỉ máy chủ và kết nối của bạn ({error})",

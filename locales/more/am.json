@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "ያገናኙ፣ ከዚያ በብሮውዘርዎ ውስጥ በሚከፈተው ገጽ ላይ ይግቡና MixMusic ን ያጽድቁ፦ MixMusic የይለፍ ቃልዎን በጭራሽ አያይም።",
   "librefmSettingsTooLong": "{server} በጊዜው ከእርስዎ ምላሽ አላገኘም፦ በብሮውዘሩ ውስጥ MixMusic ን ያጽድቁ፣ ከዚያ እንደገና ያገናኙ",
   "librefmSettingsWaiting": "{server} ን በመጠበቅ ላይ…",
+  "lighterBatteryDescription": "ይህ ኮምፒውተር በባትሪ ሲሰራ፣ ራሱ የሚንቀሳቀስ ነገር ሁሉ ሲስተሙ ያነሰ እንቅስቃሴ ሲጠይቅ እንደሚሆነው ዝም ብሎ ይቆማል፦ ተንሳፋፊ ብርሃኖች፣ ብልጭታዎች፣ የፍጥነት መስመሮች፣ ሞገዳማ የሂደት አሞሌ፣ የኖቹ አሞሌዎች እና ቃል በቃል መሙላት። የሙዚቃ ቪዲዮዎች እና የሚንቀሳቀሱ ሽፋኖች እርስዎን ይጠብቃሉ፣ የውይይት መስኮቶች ከደብዛዛ ብርጭቆ ይልቅ ጠጣር ናቸው፣ ቪዥዋላይዘሩም በሴኮንድ ቢበዛ 15 ፍሬሞችን ይሳላል። ሲጠፋ MixMusic በባትሪ ላይ ሲሆን ከኃይል ጋር ሲገናኝ እንደሚመስለው ይመስላል።{state, select, battery { አሁን በርቷል፦ ይህ ኮምፒውተር በባትሪ ይሰራል።} other {}}",
+  "lighterBatteryTitle": "ቀለል ያሉ ውጤቶች በባትሪ",
   "listenBrainzSettingsAboutListenBrainz": "የሚያዳምጡት ወደ ListenBrainz ማዳመጦችዎ ይገባል፦ አንድ ትራክ የሚቆጠረው ግማሹ ወይም አራት ደቂቃ ከተጫወተ በኋላ ነው።",
   "listenBrainzSettingsAboutServer": "የሚያዳምጡት በ{server} ላይ ወዳሉ ማዳመጦችዎ ይገባል፦ አንድ ትራክ የሚቆጠረው ግማሹ ወይም አራት ደቂቃ ከተጫወተ በኋላ ነው።",
   "listenBrainzSettingsCheckFailed": "MixMusic ቶከኑን ከሰርቨሩ ጋር መፈተሽ ስላልቻለ ምንም አልተቀመጠም፦ አድራሻውንና ግንኙነትዎን ያረጋግጡ ({error})",

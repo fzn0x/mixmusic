@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "Sambung, kemudian log masuk dan luluskan MixMusic pada halaman yang dibuka dalam pelayar anda: MixMusic tidak pernah melihat kata laluan anda.",
   "librefmSettingsTooLong": "{server} tidak menerima jawapan anda tepat pada masanya: luluskan MixMusic dalam pelayar, kemudian sambung semula",
   "librefmSettingsWaiting": "menunggu {server}…",
+  "lighterBatteryDescription": "Semasa komputer ini berjalan pada bateri, apa-apa yang bergerak sendiri kekal pegun, seperti di bawah gerakan dikurangkan: lampu terapung, kilauan, garis kelajuan, bar kemajuan beralun, bar di sekeliling kamera dan pengisian perkataan demi perkataan. Video muzik dan kulit bergerak menunggu anda, dialog menjadi pepejal dan bukannya kaca berais, dan visualizer melukis paling banyak 15 bingkai sesaat. Apabila dimatikan, MixMusic kelihatan pada bateri seperti ketika dipalamkan.{state, select, battery { Sekarang: komputer ini berjalan pada bateri.} other {}}",
+  "lighterBatteryTitle": "Kesan lebih ringan pada bateri",
   "listenBrainzSettingsAboutListenBrainz": "Apa yang anda dengar ditambah pada pendengaran ListenBrainz anda: sesebuah lagu dikira selepas separuh daripadanya dimainkan, atau empat minit.",
   "listenBrainzSettingsAboutServer": "Apa yang anda dengar ditambah pada pendengaran anda di {server}: sesebuah lagu dikira selepas separuh daripadanya dimainkan, atau empat minit.",
   "listenBrainzSettingsCheckFailed": "MixMusic tidak dapat menyemak token dengan pelayan, jadi tiada apa-apa disimpan: semak alamatnya dan sambungan anda ({error})",

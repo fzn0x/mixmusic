@@ -1748,6 +1748,8 @@
   "librefmSettingsStep2": "Csatlakozzon, majd jelentkezzen be és engedélyezze a MixMusicot a böngészőben megnyíló oldalon: a MixMusic sosem látja a jelszavát.",
   "librefmSettingsTooLong": "a(z) {server} nem kapott időben választ: hagyja jóvá a MixMusicot a böngészőben, majd csatlakozzon újra",
   "librefmSettingsWaiting": "várakozás erre: {server}…",
+  "lighterBatteryDescription": "Amíg ez a számítógép akkumulátorról működik, ami magától mozog, az mozdulatlan marad, mintha a rendszer kevesebb mozgást kérne: lebegő fények, szikrák, sebességvonalak, a hullámos folyamatjelző, a bevágás sávjai és a szavankénti kitöltés. A zenei videók és a mozgó borítók csak kérésre indulnak, a párbeszédablakok tömörek a matt üveg helyett, a vizualizáció pedig legfeljebb 15 képkockát rajzol másodpercenként. Kikapcsolva a MixMusic akkumulátoron is úgy néz ki, mint hálózati áramról.{state, select, battery { Most aktív: ez a számítógép akkumulátorról működik.} other {}}",
+  "lighterBatteryTitle": "Könnyebb effektek akkumulátoron",
   "listenBrainzSettingsAboutListenBrainz": "Amit hallgat, felkerül a ListenBrainz-hallgatásaihoz: egy szám akkor számít, ha a fele lejátszódott, vagy négy perc telt el.",
   "listenBrainzSettingsAboutServer": "Amit hallgat, felkerül a hallgatásaihoz itt: {server}: egy szám akkor számít, ha a fele lejátszódott, vagy négy perc telt el.",
   "listenBrainzSettingsCheckFailed": "a MixMusic nem tudta ellenőrizni a tokent a szerverrel, ezért semmi sem lett megőrizve: ellenőrizze a címét és a kapcsolatát ({error})",

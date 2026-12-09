@@ -121,6 +121,7 @@ func (s *shell) statsView(c *ui.Context, v statsShown) {
 		})
 	})
 	s.statsAllArtists(c, st)
+	s.statsTaste(c, st.All)
 	s.statsLists(c, st)
 	s.statsHabits(c, st)
 	s.statsShare(c, v)

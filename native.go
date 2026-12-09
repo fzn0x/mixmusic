@@ -282,6 +282,10 @@ type shell struct {
 	statsAll     map[string]bool
 	statsRowsOf  map[string]*ui.ListState
 	statsArtists map[string]bool
+	// taste is the taste map of Stats, and tasteList whether its groups
+	// show as a list too (statstaste.go).
+	taste     tasteState
+	tasteList bool
 	// recapPick is the year of the recap on the stats, by its place in
 	// the years it lists, the latest first.
 	recapPick int

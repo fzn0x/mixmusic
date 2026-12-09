@@ -26,7 +26,18 @@ func (s *shell) still(c *ui.Context) bool {
 // frame of the display, or while saving at most batteryFrames a second.
 func (s *shell) animate(p *ui.Painter) {
 	if s.saving() {
-		p.AnimationFrameRate(batteryFrames)
+		askFrames(p, batteryFrames)
+		return
+	}
+	askFrames(p, 0)
+}
+
+// askFrames asks p for the next frame, at fps frames a second at most, or
+// at every frame of the display for 0. It is a variable for tests, which
+// can't see the rate of a window's frames.
+var askFrames = func(p *ui.Painter, fps float32) {
+	if fps > 0 {
+		p.AnimationFrameRate(fps)
 		return
 	}
 	p.AnimationFrame()

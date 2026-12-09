@@ -295,3 +295,48 @@ func TestBatteryMovingCover(t *testing.T) {
 	tt.Frame()
 	until(t, s, tt, "the GIF again", func() bool { return hasLabel(tt, label) })
 }
+
+// TestBatteryFrames asks for the display's frames for a drawing that
+// moves, and for 15 a second at most on battery, as the visualizer and the
+// drawings of plugins do; the visualizer still shows on battery, which only
+// Reduced motion hides.
+func TestBatteryFrames(t *testing.T) {
+	var asked []float32
+	was := askFrames
+	askFrames = func(p *ui.Painter, fps float32) { asked = append(asked, fps); was(p, fps) }
+	t.Cleanup(func() { askFrames = was })
+
+	track := musicVideo()
+	s, tt, _, _ := videoShell(t, track)
+	plug := plugOf(t, s)
+	click(t, s, tt, "Show the cover")
+	for _, battery := range []bool{false, true, false} {
+		plug(battery)
+		s.drain()
+		tt.Frame()
+		asked = asked[:0]
+		tt.Advance(time.Second)
+		if _, ok := tt.Find("Visualizer"); !ok {
+			t.Errorf("battery %v: no visualizer", battery)
+		}
+		want := float32(0)
+		if battery {
+			want = batteryFrames
+		}
+		if len(asked) == 0 {
+			t.Errorf("battery %v: the visualizer asked for no frames", battery)
+		}
+		for _, got := range asked {
+			if got != want {
+				t.Errorf("battery %v: a drawing asked for %v frames a second, not %v", battery, got, want)
+				break
+			}
+		}
+	}
+	plug(true)
+	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	tt.Frame()
+	if _, ok := tt.Find("Visualizer"); ok {
+		t.Error("under Reduced motion on battery, the visualizer shows")
+	}
+}

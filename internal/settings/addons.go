@@ -20,6 +20,10 @@ type Addons struct {
 	// RegistryURL is the address of the community registry of themes and
 	// plugins.
 	RegistryURL string `json:"registryUrl"`
+	// PluginPorts are the answers the user gave when a plugin asked to
+	// connect to a port of this computer: true to allow it, false to
+	// refuse it, by plugin ID and port. A port with no answer is asked.
+	PluginPorts map[string]map[int]bool `json:"pluginPorts"`
 }
 
 // defaultAddons are the add-ons of a new install: no plugin runs.
@@ -27,6 +31,7 @@ func defaultAddons() Addons {
 	var a Addons
 	a.EnabledPlugins = []string{}
 	a.RegistryURL = DefaultRegistryURL
+	a.PluginPorts = map[string]map[int]bool{}
 	return a
 }
 
@@ -40,6 +45,18 @@ func (a Addons) clean(d Addons) Addons {
 		}
 	}
 	a.EnabledPlugins = plugins
+	ports := map[string]map[int]bool{}
+	for id, answers := range a.PluginPorts {
+		for port, allowed := range answers {
+			if ValidID(id) && port >= 1 && port <= 65535 {
+				if ports[id] == nil {
+					ports[id] = map[int]bool{}
+				}
+				ports[id][port] = allowed
+			}
+		}
+	}
+	a.PluginPorts = ports
 	if !strings.HasPrefix(a.RegistryURL, "https://") || a.RegistryURL == WebRegistryURL {
 		a.RegistryURL = d.RegistryURL
 	}

@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"log"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -366,6 +367,10 @@ func KeepLocal(s, here settings.Settings) settings.Settings {
 	s.OutputDevice = here.OutputDevice
 	s.SpotifyDevice = here.SpotifyDevice
 	s.EnabledPlugins = slices.Clone(here.EnabledPlugins)
+	s.PluginPorts = make(map[string]map[int]bool, len(here.PluginPorts))
+	for id, answers := range here.PluginPorts {
+		s.PluginPorts[id] = maps.Clone(answers)
+	}
 	return s
 }
 

@@ -36,8 +36,8 @@ author to move them to the API of this page.
 
 `permissions` tell users what the plugin does that they should know of
 before they enable it: `playback` (controls the player), `network` (talks to
-the internet), `notifications` (shows desktop notifications), `storage`
-(keeps values). They are shown, not enforced: every plugin can use the
+the internet), `localnetwork` (talks to apps on this computer), `notifications`
+(shows desktop notifications), `storage` (keeps values). They are shown, not enforced: every plugin can use the
 whole API, which is why MixMusic asks the user to trust a plugin before
 enabling it.
 
@@ -127,6 +127,7 @@ its artists name the show.
 | `api.ui` | `toast`, `navigate`, `theme`, `addSidebarItem`, `addPage`, `addTrackAction`, `addWidget`, and the elements pages show |
 | `api.clips` | `addSource`, a source of songs' own clips, which loop on the now playing page: see [Songs' clips](#songs-clips) |
 | `api.commands` | `register` a command of the command palette, with an optional shortcut |
+| `api.net` | `connect`, a TCP socket to an app on this computer, and to no other computer: see [Lighting your devices with OpenRGB](#lighting-your-devices-with-openrgb) |
 | `api.settings` | the user's settings, read only |
 | `api.storage` | strings, or JSON, the plugin keeps between runs, up to 1 MB |
 | `api.notify`, `api.openExternal` | a desktop notification; a web page in the browser |
@@ -400,6 +401,64 @@ api.lyrics.addSource({
   <by>". Addresses that aren't `http` or `https` are left out.
 - **Away.** `addSource` returns the function that takes the source away;
   it goes too as the plugin stops.
+
+### Lighting your devices with OpenRGB
+
+[OpenRGB](https://openrgb.org) lights the keyboards, mice, fans and LED
+strips of a computer from one program, and runs an SDK server on this
+computer, which other programs ask to set the colours. **MixMusic itself
+sends nothing to OpenRGB.** It has no OpenRGB support of its own: it gives
+plugins what they need to do it, and the
+[OpenRGB lighting](../community/plugins/openrgb/index.ts) plugin of this
+repository, a small example of that, lights your devices in the accent
+colour of the cover, beating with the bass.
+
+What a plugin reads for that:
+
+- **The colour.** `api.ui.theme().accent` is the theme's accent. It is the
+  cover's while Settings › Appearance takes the accent from the artwork, and
+  it changes when the track does, perhaps a moment after `trackchange`: read
+  it again as you set the lights, as the example plugin does twice a second.
+  The theme nudges the cover's colour so that text on it stays readable, so
+  it is close to the cover's colour, not its exact pixels.
+- **The bass.** `api.player.analyser()` gives the same reading as the
+  visualizer's, at any rate you ask for it: read it from a `setInterval` of
+  33 milliseconds for about 30 readings a second. The lowest bins, 0 to 2, of
+  `getByteFrequencyData`, hold what is below 500 Hz.
+- **A connection to OpenRGB.** `api.net.connect(host, port)` opens a TCP
+  socket and gives a promise of an object with `write(data)`, which takes a
+  string or a `Uint8Array`, `read(length)`, which gives exactly that many
+  bytes as a `Uint8Array`, and `close()`. `host` is `"localhost"`,
+  `"127.0.0.1"` or `"::1"`: any other rejects, so a plugin reaches the apps
+  of this computer and no other computer. **MixMusic asks you, per port.**
+  The first time a plugin connects to a port, a window says so ("OpenRGB
+  lighting wants to connect to port 6742 on this computer") with **Allow**
+  and **Don't allow**, and `connect` waits for the answer, up to the minute
+  a call of the API takes. The answer is kept for that plugin and that port:
+  allowed, it connects without asking; refused, `connect` rejects at once
+  with an error whose message starts "not allowed", and the plugin isn't
+  asked again until you take the answer back in [Settings ›
+  Plugins](settings.md#plugins) (Escape refuses too). Removing the plugin
+  forgets its answers. A plugin keeps
+  8 sockets open, each read or write waits 10 seconds at most, and they
+  close as the plugin stops. The plugin says `localnetwork` in its
+  `permissions`.
+
+```js
+const socket = await api.net.connect("localhost", 6742); // OpenRGB's SDK server
+await socket.write(new Uint8Array([79, 82, 71, 66 /* "ORGB", then the rest of a packet */]));
+const header = await socket.read(16);
+```
+
+To try the example plugin, start OpenRGB's server, in its SDK Server tab
+with **Start Server**, and enable the plugin in
+[Settings › Plugins](settings.md#plugins). It speaks version 3 of OpenRGB's
+protocol, that of OpenRGB 0.7 and later, finds every device with LEDs, and
+sets them all to one colour about 30 times a second while a track plays,
+dimmer between beats; when OpenRGB isn't running, it asks again every 5
+seconds. If you don't allow it, it logs that once and stops trying. It leaves the lights as they were last set when you disable it:
+choose a profile in OpenRGB to take them back. It sends OpenRGB the colour
+and the level of the bass, and nothing else: no title, no artist, no cover.
 
 ## Try it
 

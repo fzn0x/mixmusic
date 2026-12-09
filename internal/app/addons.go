@@ -79,7 +79,47 @@ func (s *Addons) Uninstall(kind addons.Kind, id string) (addons.Inventory, error
 	if err := s.a.addons.Uninstall(kind, id); err != nil {
 		return addons.Inventory{}, err
 	}
+	if kind == addons.KindPlugin {
+		// A plugin installed again later asks again.
+		s.ForgetPluginPorts(id)
+	}
 	return s.Reload(), nil
+}
+
+// PluginPort tells what the user answered when the plugin asked to connect
+// to a port of this computer: whether it may, and whether they answered.
+func (s *Addons) PluginPort(plugin string, port int) (allowed, answered bool) {
+	allowed, answered = s.a.settings.Get().PluginPorts[plugin][port]
+	return allowed, answered
+}
+
+// SetPluginPort keeps the user's answer to a plugin that asked to connect
+// to a port of this computer.
+func (s *Addons) SetPluginPort(plugin string, port int, allowed bool) error {
+	_, err := (&Preferences{s.a}).Update(func(st *settings.Settings) {
+		if st.PluginPorts == nil {
+			st.PluginPorts = map[string]map[int]bool{}
+		}
+		if st.PluginPorts[plugin] == nil {
+			st.PluginPorts[plugin] = map[int]bool{}
+		}
+		st.PluginPorts[plugin][port] = allowed
+	})
+	return err
+}
+
+// ForgetPluginPort takes an answer back, so that the plugin asks again.
+func (s *Addons) ForgetPluginPort(plugin string, port int) error {
+	_, err := (&Preferences{s.a}).Update(func(st *settings.Settings) {
+		delete(st.PluginPorts[plugin], port)
+	})
+	return err
+}
+
+// ForgetPluginPorts takes back every answer of a plugin.
+func (s *Addons) ForgetPluginPorts(plugin string) error {
+	_, err := (&Preferences{s.a}).Update(func(st *settings.Settings) { delete(st.PluginPorts, plugin) })
+	return err
 }
 
 // OpenFolder opens the folder of the user's add-ons of a kind, where they

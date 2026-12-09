@@ -129,6 +129,22 @@
   ],
   "plugins": [
     {
+      "id": "openrgb",
+      "name": "OpenRGB lighting",
+      "version": "1.0.0",
+      "author": "MixMusic community",
+      "description": "Lights the RGB devices OpenRGB drives in the accent colour of the cover, beating with the bass. It talks to OpenRGB's server on this computer only.",
+      "path": "plugins/openrgb",
+      "files": [
+        "index.js",
+        "plugin.json"
+      ],
+      "permissions": [
+        "localnetwork"
+      ],
+      "api": 2
+    },
+    {
       "id": "sleep-timer",
       "name": "Sleep Timer",
       "version": "2.0.1",

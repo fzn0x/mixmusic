@@ -79,6 +79,12 @@ opens the marketplace, **open plugins folder** opens the folder of your
 own, and **reload** finds them again. Plugins that didn't load are listed
 with the reason. [Marketplace](marketplace.md) tells more.
 
+Under a plugin that asked to connect to a port of this computer, one row for
+each port tells what you answered, can connect or can't, with a button that
+takes the answer back: the plugin asks again the next time it connects.
+Removing a plugin forgets its answers. They are kept in `pluginPorts` of
+`settings.json`, which a backup doesn't restore.
+
 ### Desktop
 
 Phones and tablets have no Desktop section, as its rows belong to

@@ -417,6 +417,16 @@ export interface Analyser {
   getFloatTimeDomainData(array: Float32Array): void;
 }
 
+/** A TCP connection to an app on this computer, from api.net.connect. */
+export interface Socket {
+  /** Sends the data, as UTF-8 for a string. Rejects when the connection is gone or the other end doesn't take it in 10 seconds. */
+  write(data: string | Uint8Array): Promise<void>;
+  /** Reads exactly length bytes, 1 MB at most. Rejects when the connection ends first, or when they don't come in 10 seconds. */
+  read(length: number): Promise<Uint8Array>;
+  /** Closes the connection. It closes as the plugin stops too. */
+  close(): void;
+}
+
 /** The colours of the theme, as CSS hex. */
 export interface Theme {
   accent: string;
@@ -568,6 +578,19 @@ export interface MixMusicAPI {
   clips: {
     /** Adds a source of songs' clips, asked after those added before it, until one gives a clip. */
     addSource(source: ClipSource): () => void;
+  };
+
+  /** Reaches the apps that run on this computer, as OpenRGB's server: a plugin that does says "localnetwork" in its manifest's permissions. */
+  net: {
+    /**
+     * Opens a TCP connection to a port of this computer: host is "localhost", "127.0.0.1" or "::1", and any other
+     * rejects, so a plugin reaches no other computer this way. A plugin keeps 8 sockets open at most.
+     *
+     * The first time a plugin connects to a port, MixMusic asks the user, in its window, to allow it or not, and waits
+     * for the answer; it keeps the answer for the plugin and the port, until the user takes it back in Settings ›
+     * Plugins. A user who refused makes it reject at once, with a message that starts "not allowed".
+     */
+    connect(host: string, port: number): Promise<Socket>;
   };
 
   commands: {

@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"strconv"
 	"sync"
 
 	"github.com/egoist/mygo/ui"
@@ -46,6 +48,37 @@ func (u pluginUI) Toast(message, tone string) {
 		n.Error = tone == "error"
 		u.s.notes = append(u.s.notes, n)
 	})
+}
+
+// AskPort has a dialog ask the user whether a plugin may connect to port
+// of this computer, and waits for the answer: Escape, and the button that
+// turns it down, refuse. The question goes away when ctx ends first.
+func (u pluginUI) AskPort(ctx context.Context, plugin, name string, port int) (allowed, answered bool) {
+	answer := make(chan bool, 1)
+	reply := func(allowed bool) func() {
+		return func() {
+			select {
+			case answer <- allowed:
+			default:
+			}
+		}
+	}
+	q := &question{
+		title:       locales.PluginPortTitle(name),
+		message:     locales.PluginPortAsk(name, strconv.Itoa(port)),
+		ok:          locales.PluginPortAllow(),
+		cancelLabel: locales.PluginPortDeny(),
+		run:         reply(true),
+		cancel:      reply(false),
+	}
+	u.s.update(func() { u.s.askLater(q) })
+	select {
+	case allowed := <-answer:
+		return allowed, true
+	case <-ctx.Done():
+		u.s.update(func() { u.s.withdraw(q) })
+		return false, false
+	}
 }
 
 func (u pluginUI) Navigate(path string) { u.s.update(func() { u.s.open(path) }) }

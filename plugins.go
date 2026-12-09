@@ -1,7 +1,9 @@
 package main
 
 import (
+	"maps"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/egoist/mygo/ui"
@@ -47,6 +49,7 @@ func (s *shell) pluginSettings(c *ui.Context) {
 				}
 			})
 		}
+		s.pluginPorts(c)
 		s.problems(c, addons.KindPlugin)
 	})
 }
@@ -71,4 +74,27 @@ func (s *shell) enablePlugin(p addons.Plugin, on bool) {
 		body = locales.PluginSettingsEnableAsks(strings.Join(p.Permissions, ", "))
 	}
 	s.ask(locales.PluginSettingsEnableTitle(p.Name), body, locales.PluginSettingsEnableButton(), set)
+}
+
+// pluginPorts lists the ports of this computer the user answered the
+// plugins that asked to connect to them, each of which they can take back,
+// for the plugin to ask again.
+func (s *shell) pluginPorts(c *ui.Context) {
+	for _, p := range s.inv.Plugins {
+		answers := s.set.PluginPorts[p.ID]
+		for _, port := range slices.Sorted(maps.Keys(answers)) {
+			text := locales.PluginPortAllowed(strconv.Itoa(port))
+			if !answers[port] {
+				text = locales.PluginPortRefused(strconv.Itoa(port))
+			}
+			s.row(c, p.Name, text, func() {
+				if s.iconButton(c, "forget-port-"+p.ID+"-"+strconv.Itoa(port), "close",
+					locales.PluginPortForgetLabel(p.Name, strconv.Itoa(port)), false, 16).Clicked() {
+					if err := s.svc.Addons.ForgetPluginPort(p.ID, port); err != nil {
+						s.notes = append(s.notes, noticeOf(err))
+					}
+				}
+			})
+		}
+	}
 }

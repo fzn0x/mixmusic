@@ -306,5 +306,6 @@
   "shortcuts": {},
   "globalShortcuts": {},
   "enabledPlugins": [],
-  "registryUrl": "https://raw.githubusercontent.com/fzn0x/mixmusic/main/community/registry-2.json"
+  "registryUrl": "https://raw.githubusercontent.com/fzn0x/mixmusic/main/community/registry-2.json",
+  "pluginPorts": {}
 }

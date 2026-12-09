@@ -416,5 +416,11 @@
   "enabledPlugins": [
     "spectrum"
   ],
-  "registryUrl": "https://example.com/registry.json"
+  "registryUrl": "https://example.com/registry.json",
+  "pluginPorts": {
+    "spectrum": {
+      "6742": true,
+      "8080": false
+    }
+  }
 }

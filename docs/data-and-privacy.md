@@ -293,7 +293,10 @@ Where the credential store can't keep a secret:
   still keeps its own history of what it plays.
 - **Plugins** can send what they like: a plugin's permissions are shown
   to you, not enforced, which is why MixMusic asks you to trust a plugin
-  before it enables it.
+  before it enables it. A plugin can also open a connection to an app on
+  this computer, as OpenRGB's server, and to no other computer, but only to
+  a port you allowed it, asked the first time and kept until you take it
+  back in Settings › Plugins: MixMusic itself sends nothing to OpenRGB.
 - **Songs' own clips**, from a plugin that gives them, with Show moving
   covers on: MixMusic hands the plugin the song that plays, its title,
   artists, album, length, cover and ID, as plugins see what plays, and

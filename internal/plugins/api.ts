@@ -56,6 +56,14 @@ interface Natives {
   storageDelete(key: string): Promise<void>;
   notify(title: string, body: string): Promise<void>;
   openExternal(url: string): Promise<void>;
+  connect(host: string, port: number): Promise<NativeSocket>;
+}
+
+/** A socket of the Go side: its reads give an ArrayBuffer. */
+interface NativeSocket {
+  write(data: string | Uint8Array): Promise<void>;
+  read(length: number): Promise<ArrayBuffer>;
+  close(): void;
 }
 
 (function (native: Natives): API {
@@ -159,6 +167,16 @@ interface Natives {
         const clip = source.clip;
         if (typeof clip !== "function") throw new TypeError("the source's clip is not a function");
         return native.addClipSource(String(source.id), (track) => clip.call(source, track));
+      },
+    }),
+    net: Object.freeze({
+      connect: async (host: string, port: number) => {
+        const socket = await native.connect(String(host), Number(port));
+        return Object.freeze({
+          write: (data: string | Uint8Array) => socket.write(data),
+          read: async (length: number) => new Uint8Array(await socket.read(Number(length))),
+          close: () => socket.close(),
+        });
       },
     }),
     commands: Object.freeze({

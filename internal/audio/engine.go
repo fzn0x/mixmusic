@@ -67,7 +67,7 @@ var ErrInterrupted = errors.New("the system interrupted the audio")
 // concurrent use.
 type Engine struct {
 	open   Opener
-	start  OutputStarter
+	start  OutputOpener
 	events Events
 
 	// outMu serializes starting and stopping the output, which mu can't
@@ -120,6 +120,13 @@ type Engine struct {
 	away fadeAway
 	// mood is what the engine keeps of the sound moods (mood.go).
 	mood moodState
+	// exact is set while the engine plays the tracks' samples as they are,
+	// for an output that has its device to itself; played is what the
+	// output that plays told it plays, and outBits the bits it asked that
+	// output for (exact.go).
+	exact   bool
+	played  Played
+	outBits int
 	// The audio thread's buffers: a quantum, the rest of the last one, and
 	// each deck's frames. bus is the channels of the quantum, as the output
 	// asked for them last.
@@ -149,6 +156,12 @@ type Engine struct {
 // NewEngine returns an engine that opens tracks with open, plays them
 // through outputs that start makes, and tells events what happens.
 func NewEngine(open Opener, start OutputStarter, events Events) *Engine {
+	return NewEngineOf(open, func(o OutputOptions) (Output, error) { return start(o.Channels, o.Render, o.Failed) }, events)
+}
+
+// NewEngineOf returns an engine as NewEngine does, whose outputs start
+// opens with all the engine asks of them (exact.go).
+func NewEngineOf(open Opener, start OutputOpener, events Events) *Engine {
 	e := &Engine{
 		open:   open,
 		start:  start,
@@ -503,11 +516,12 @@ func (e *Engine) SetSpeed(speed float64) {
 }
 
 // SetVolume sets the volume, from 0 to 1, on the curve SetVolumeCurve
-// chose: Natural's at first, where each tenth of it is 6 dB.
+// chose: Natural's at first, where each tenth of it is 6 dB. An output
+// that plays it on its device gets it there (exact.go).
 func (e *Engine) SetVolume(v float64) {
 	e.mu.Lock()
 	e.vol = v
-	e.master.target = e.curve.Gain(v)
+	e.volumeTo(e.curve.Gain(v))
 	e.mu.Unlock()
 }
 
@@ -566,7 +580,7 @@ func (e *Engine) outputChannels() int {
 // to a new target, as the volume does. On the audio thread.
 func (e *Engine) trimOf(d *deck, frames bool) *smoother {
 	target := 1.0
-	if lkfs := math.Float64frombits(d.lkfs.Load()); e.loudness && !math.IsNaN(lkfs) {
+	if lkfs := math.Float64frombits(d.lkfs.Load()); e.loudness && !e.exact && !math.IsNaN(lkfs) {
 		target = math.Pow(10, loudnessTrim(lkfs)/20)
 	}
 	switch {
@@ -625,15 +639,18 @@ func (e *Engine) ensureOutput() error {
 	if running {
 		return nil
 	}
+	e.awaitFormat()
 	e.mu.Lock()
-	channels := e.outputChannels()
+	e.unplayed()
+	o := e.outputOptions()
 	e.mu.Unlock()
-	out, err := e.start(channels, e.render, e.outputFailed)
+	out, err := e.start(o)
 	if err != nil {
 		return err
 	}
 	e.mu.Lock()
-	e.out, e.outChannels = out, channels
+	e.out, e.outChannels, e.outBits = out, o.Channels, o.Bits
+	e.toDevice()
 	// The output stopped, as playback stopped or a pause lasted: the
 	// echo's and the reverb's tails are gone, and don't sound again.
 	e.echo.stale, e.verb.stale = true, true
@@ -648,21 +665,25 @@ func (e *Engine) restartOutput(always bool) {
 	e.outMu.Lock()
 	defer e.outMu.Unlock()
 	e.mu.Lock()
-	out, channels := e.out, e.outputChannels()
-	if out == nil || !always && e.outChannels == channels {
+	out, o := e.out, e.outputOptions()
+	if out == nil || !always && e.outChannels == o.Channels {
 		e.mu.Unlock()
 		return
 	}
 	e.out = nil
 	e.mu.Unlock()
 	out.Stop()
-	next, err := e.start(channels, e.render, e.outputFailed)
+	e.mu.Lock()
+	e.unplayed()
+	e.mu.Unlock()
+	next, err := e.start(o)
 	if err != nil {
 		e.outputFailed(err)
 		return
 	}
 	e.mu.Lock()
-	e.out, e.outChannels = next, channels
+	e.out, e.outChannels, e.outBits = next, o.Channels, o.Bits
+	e.toDevice()
 	e.mu.Unlock()
 }
 
@@ -795,7 +816,7 @@ func (e *Engine) renderQuantum() {
 		sounding = true
 		level := &e.levels[i]
 		dch := r.channels
-		if fx := &d.fx; fx.on() && n > from {
+		if fx := &d.fx; fx.on() && n > from && !e.exact {
 			fx.process(e.deckBuf[i][dch*from:dch*n], dch)
 		}
 		trim := e.trimOf(d, n > from)
@@ -837,8 +858,9 @@ func (e *Engine) renderQuantum() {
 		}
 	}
 	e.shape(buf, ch)
-	// The output stays on while the echo's or the reverb's tail sounds.
-	if sounding || e.echo.ringing() || e.verb.ringing() {
+	// The output stays on while the echo's or the reverb's tail sounds,
+	// which exact playback sets aside.
+	if sounding || !e.exact && (e.echo.ringing() || e.verb.ringing()) {
 		e.silentFor = 0
 	} else {
 		e.silentFor += quantum
@@ -850,6 +872,10 @@ func (e *Engine) renderQuantum() {
 // (sound.go), the correction of headphones, the compressor, the ring of
 // what played last (heard.go), the volume, and into the analyser.
 func (e *Engine) shape(buf []float32, ch int) {
+	if e.exact {
+		e.plainly(buf, ch)
+		return
+	}
 	e.eq.process(buf, ch)
 	e.echo.process(buf, ch)
 	e.moods(buf, ch)
@@ -938,6 +964,7 @@ func (e *Engine) report() {
 		buffering       = e.underrun && !e.paused
 		idle            = e.out != nil && e.silentFor >= frames(idleTime) && !e.fading
 		playing         = !e.paused
+		refit           = e.refits(d)
 	)
 	e.outFailure = nil
 	if d != nil {
@@ -983,6 +1010,11 @@ func (e *Engine) report() {
 			e.events.Error(ErrNoOutput)
 		}
 		return
+	}
+	if refit {
+		// The track that plays wants samples the output wasn't opened for:
+		// it opens again for them.
+		e.restartOutput(true)
 	}
 	if d != nil && (playing || ended || time.Duration(e.lastTime.Load()) != position) {
 		e.lastTime.Store(int64(position))

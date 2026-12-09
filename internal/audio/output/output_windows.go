@@ -5,6 +5,7 @@ package output
 import (
 	"errors"
 	"fmt"
+	"math"
 	"runtime"
 	"sync/atomic"
 	"syscall"
@@ -66,11 +67,25 @@ type device struct {
 	// fallback is set on the default device that plays in place of the
 	// one the stream asks for, which isn't there or can't play.
 	fallback bool
+	// exclusive is set on a device the stream has to itself
+	// (exclusive_windows.go), which takes samples of format; the stream
+	// renders into packed, then packs them into the device's buffer.
+	// volume is the device's own, which it plays at, where its hardware
+	// has one. shared is why a stream that asked for the device to itself
+	// plays shared on it.
+	exclusive bool
+	format    sampleFormat
+	packed    []float32
+	volume    *endpointVolume
+	shared    error
 }
 
 func (d *device) close() {
 	if d.client != nil {
 		d.client.stop()
+	}
+	if d.volume != nil {
+		d.volume.restore()
 	}
 	if d.clock != nil {
 		d.clock.release()
@@ -102,22 +117,47 @@ func pick(e *iMMDeviceEnumerator, want string, may bool) (dev *iMMDevice, fallba
 	return dev, want != "", err
 }
 
+// wish is what a stream asks of the devices it opens: its channels, and
+// whether to have the device it asks for to itself, for samples of bits.
+type wish struct {
+	channels  int
+	exclusive bool
+	bits      int
+}
+
 // openOn opens the device a stream that asks for the device want plays on,
 // as pick picks it. When want is there but fails to open, the default
 // device plays, and avoid keeps the stream from trying want for a while.
-func openOn(e *iMMDeviceEnumerator, want string, a *avoid, channels int) (*device, error) {
+// A stream that asks for want to itself plays shared on it, from its first
+// buffer, when it can't have it so, and says why: that isn't a failure.
+func openOn(e *iMMDeviceEnumerator, want string, a *avoid, w wish) (*device, error) {
 	dev, fallback, err := pick(e, want, a.may(time.Now()))
 	if err != nil {
 		return nil, err
 	}
-	d, err := openEndpoint(dev, channels)
+	var d *device
+	var shared error
+	if w.exclusive && !fallback && want != "" {
+		if d, shared = openExclusive(dev, w.channels, w.bits); shared != nil {
+			d = nil
+		}
+	}
+	if d == nil {
+		d, err = openEndpoint(dev, w.channels)
+	}
 	dev.release()
 	if err != nil && !fallback && want != "" {
+		// Nor shared, as while another app has it to itself: the default
+		// device plays, and the stream says why it doesn't have want.
 		a.failed(time.Now())
-		return openOn(e, want, a, channels)
+		d, err = openOn(e, want, a, w)
+		if d != nil && shared != nil {
+			d.shared = shared
+		}
+		return d, err
 	}
 	if d != nil {
-		d.fallback = fallback
+		d.fallback, d.shared = fallback, shared
 	}
 	return d, err
 }
@@ -159,30 +199,39 @@ func openEndpoint(dev *iMMDevice, channels int) (*device, error) {
 		}
 		return fail(err)
 	}
+	if err := d.finish(); err != nil {
+		return fail(err)
+	}
+	return d, nil
+}
+
+// finish readies the stream of a client initialized: the event that tells
+// it to render, its buffer, and its clock.
+func (d *device) finish() (err error) {
 	h, _, errno := syscall.SyscallN(procCreateEventW.Addr(), 0, 0, 0, 0)
 	if h == 0 {
-		return fail(fmt.Errorf("output: WASAPI: CreateEvent: %w", errno))
+		return fmt.Errorf("output: WASAPI: CreateEvent: %w", errno)
 	}
 	d.event = syscall.Handle(h)
 	if err := d.client.setEventHandle(d.event); err != nil {
-		return fail(err)
+		return err
 	}
 	if d.frames, err = d.client.bufferSize(); err != nil {
-		return fail(err)
+		return err
 	}
 	if d.render, err = d.client.renderClient(); err != nil {
-		return fail(err)
+		return err
 	}
 	if d.clock, err = d.client.clock(); err != nil {
-		return fail(err)
+		return err
 	}
 	if d.freq, err = d.clock.frequency(); err != nil {
-		return fail(err)
+		return err
 	}
 	if d.freq == 0 {
-		return fail(errors.New("output: WASAPI: the device's clock has no frequency"))
+		return errors.New("output: WASAPI: the device's clock has no frequency")
 	}
-	return d, nil
+	return nil
 }
 
 // streamFormat is the WAVEFORMATEXTENSIBLE of a stream of float32 at Rate
@@ -216,11 +265,23 @@ type Stream struct {
 	want     string
 	avoid    avoid
 	mover    *mover
+	// exclusive and bits are what the stream asks of the device it asks
+	// for, to itself (exclusive_windows.go); mode is told how it plays,
+	// told is what it was told last, and dither the noise of samples cut
+	// to 16 bits.
+	exclusive bool
+	bits      int
+	mode      func(Mode)
+	told      *Mode
+	dither    dither
 
 	stopping atomic.Bool
 	done     chan struct{}
 	// delay is the frames rendered that the device has not played yet.
 	delay atomic.Int64
+	// volume is the gain of the volume, as SetDeviceVolume set it last,
+	// in the bits of a float64, for a device that plays it itself.
+	volume atomic.Uint64
 }
 
 // Open starts a stream as o tells: of o.Channels, 2, or Surround for 5.1,
@@ -228,7 +289,9 @@ type Stream struct {
 // o.Device or the default device. It returns once the device plays, or why
 // it can't.
 func Open(o Options) (*Stream, error) {
-	s := &Stream{render: o.Render, channels: o.Channels, want: o.Device, mover: newMover(o), done: make(chan struct{})}
+	s := &Stream{render: o.Render, channels: o.Channels, want: o.Device, mover: newMover(o), done: make(chan struct{}),
+		exclusive: o.Exclusive, bits: o.Bits, mode: o.Mode}
+	s.volume.Store(math.Float64bits(o.Volume))
 	ready := make(chan error, 1)
 	go func() {
 		err := s.run(ready)
@@ -256,6 +319,32 @@ func (s *Stream) Delay() time.Duration {
 	return time.Duration(s.delay.Load()) * time.Second / Rate
 }
 
+// SetDeviceVolume sets the gain of the volume, from 0 to 1, that a device
+// the stream has to itself plays at, while its Mode tells DeviceVolume:
+// the stream's goroutine sets it on the device by the next period.
+func (s *Stream) SetDeviceVolume(gain float64) { s.volume.Store(math.Float64bits(gain)) }
+
+// wish is what the stream asks of the devices it opens.
+func (s *Stream) wish() wish { return wish{channels: s.channels, exclusive: s.exclusive, bits: s.bits} }
+
+// opened tells Mode how the device d plays, unless it told so last, and
+// gives a device that plays the volume itself the volume's level, before
+// render plays on it.
+func (s *Stream) opened(d *device) {
+	if d.volume != nil {
+		d.volume.open(math.Float64frombits(s.volume.Load()))
+	}
+	if s.mode == nil || !s.exclusive {
+		return
+	}
+	m := d.mode()
+	if s.told != nil && s.told.Equal(m) {
+		return
+	}
+	s.told = &m
+	s.mode(m)
+}
+
 // run plays the stream until Stop, or until it fails: it sends to ready
 // whether it started, and returns why it ended after it did.
 func (s *Stream) run(ready chan<- error) error {
@@ -274,8 +363,9 @@ func (s *Stream) run(ready chan<- error) error {
 		return nil
 	}
 	defer e.release()
-	d, err := openOn(e, s.want, &s.avoid, s.channels)
+	d, err := openOn(e, s.want, &s.avoid, s.wish())
 	if err == nil {
+		s.opened(d)
 		if err = s.prime(d); err != nil {
 			d.close()
 		}
@@ -298,7 +388,8 @@ func (s *Stream) prime(d *device) error {
 	return d.client.start()
 }
 
-// fill renders n frames into the device's buffer.
+// fill renders n frames into the device's buffer: as they are, of floats,
+// or packed into the samples of a device the stream has to itself.
 func (s *Stream) fill(d *device, n uint32) (err error) {
 	if n == 0 {
 		return nil
@@ -307,15 +398,29 @@ func (s *Stream) fill(d *device, n uint32) (err error) {
 	if err != nil {
 		return err
 	}
-	out := unsafe.Slice((*float32)(unsafe.Pointer(p)), d.channels*int(n))
+	samples := d.channels * int(n)
+	out := unsafe.Slice((*float32)(unsafe.Pointer(p)), samples)
+	packing := d.exclusive && !d.format.float
+	var bytes []byte
+	if packing {
+		out = d.packed[:samples]
+		bytes = unsafe.Slice(p, samples*d.format.bytes())
+	}
 	defer func() {
 		if v := recover(); v != nil {
-			clear(out)
+			if packing {
+				clear(bytes)
+			} else {
+				clear(out)
+			}
 			d.render.releaseBuffer(n)
 			err = fmt.Errorf("output: WASAPI: rendering the audio failed: %v", v)
 		}
 	}()
 	s.render(out, d.channels)
+	if packing {
+		pack(bytes, out, d.format, &s.dither)
+	}
 	return d.render.releaseBuffer(n)
 }
 
@@ -331,18 +436,29 @@ func (s *Stream) loop(e *iMMDeviceEnumerator, d *device) error {
 	var base int64 // the frames played on the devices before d
 	lastCheck := time.Now()
 	for !s.stopping.Load() {
-		if _, err := syscall.WaitForSingleObject(d.event, 200); err != nil {
+		signaled, err := syscall.WaitForSingleObject(d.event, 200)
+		if err != nil {
 			return fmt.Errorf("output: WASAPI: waiting for the device: %w", err)
 		}
 		// Whether signaled or not, the device's padding tells what to
-		// render, and whether it is still there.
+		// render, and whether it is still there. A device the stream has to
+		// itself takes a whole buffer at each of its events.
 		reopen := false
 		padding, err := d.client.currentPadding()
 		if err == nil {
 			n := d.frames - padding
+			if d.exclusive {
+				n = 0
+				if signaled == syscall.WAIT_OBJECT_0 {
+					n = d.frames
+				}
+			}
 			if err = s.fill(d, n); err == nil {
 				written += int64(n)
 			}
+		}
+		if d.volume != nil {
+			d.volume.set(math.Float64frombits(s.volume.Load()))
 		}
 		if err != nil {
 			if !errors.Is(err, hresult(audclntEInvalidated)) {
@@ -398,8 +514,9 @@ func (s *Stream) elsewhere(e *iMMDeviceEnumerator, d *device) bool {
 func (s *Stream) reopen(e *iMMDeviceEnumerator) (*device, error) {
 	deadline := time.Now().Add(deviceWait)
 	for {
-		d, err := openOn(e, s.want, &s.avoid, s.channels)
+		d, err := openOn(e, s.want, &s.avoid, s.wish())
 		if err == nil {
+			s.opened(d)
 			if err = s.prime(d); err == nil {
 				return d, nil
 			}

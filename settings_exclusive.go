@@ -1,0 +1,78 @@
+package main
+
+import (
+	"slices"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// Exclusive mode in Settings › Playback › Sound, under Output device
+// (#658): its switch, which asks first, greyed out while the system's
+// default plays, and how it plays; and the parts of the settings it sets
+// aside, shown faded, with why.
+
+func init() { addSettings(soundRows, 7, (*shell).exclusiveRow) }
+
+// exclusiveRow takes the output device chosen to itself, or not. It shows
+// where the system can, on computers: a phone's system routes its audio.
+func (s *shell) exclusiveRow(c *ui.Context) {
+	if !settings.ExclusiveModes || onPhone {
+		return
+	}
+	device := s.set.OutputDevice
+	none := device.ID == ""
+	description := locales.ExclusiveDescription()
+	switch x := s.svc.Player.Exclusive(); {
+	case none:
+		description = locales.ExclusiveNeedsDevice()
+	case s.set.ExclusiveMode:
+		if status := exclusiveStatus(x); status != "" {
+			description = status
+		}
+	}
+	s.row(c, locales.ExclusiveTitle(), description, func() {
+		on := s.set.ExclusiveMode
+		if !s.switchOf(c.Key("exclusive-mode"), &on).Label(locales.ExclusiveTitle()).Disabled(none).Changed() || none {
+			return
+		}
+		if !on {
+			s.set.ExclusiveMode = false
+			s.save()
+			return
+		}
+		name := deviceName(device)
+		s.ask(locales.ExclusiveAskTitle(name), locales.ExclusiveAskBody(name), locales.ExclusiveAskOk(), func() {
+			s.set.ExclusiveMode = true
+			s.save()
+		})
+	}, "bit-perfect", "bitperfect", "wasapi", "dac", "exclusive")
+}
+
+// asideOpacity is how faded a part of the settings set aside shows.
+const asideOpacity = 0.5
+
+// exclusiveAside are the parts of the settings exclusive mode sets aside,
+// by place and order, as addSettings registered them: the speed, the
+// sound mood, the equalizer, the reverb and the echo, the crossfade and
+// its albums kept gapless, Even loudness, Volume levelling, and balance,
+// mono, crossfeed and width. A part added later that changes the samples
+// is listed here too, as settings.SetAside sets it aside.
+var exclusiveAside = map[string][]int{
+	"playback": {30, 32, 50, 51, 52},
+	soundRows:  {20, 25, 30, 40, 52, 53, 56, 57},
+}
+
+// asideIf builds the part of place at order, faded, with why, while
+// exclusive mode sets it aside.
+func (s *shell) asideIf(place string, order int, build func()) {
+	if s.asideWhy != "" || !s.set.PlaysExclusive() || !slices.Contains(exclusiveAside[place], order) {
+		build()
+		return
+	}
+	s.asideWhy = locales.ExclusiveAside()
+	defer func() { s.asideWhy = "" }()
+	build()
+}

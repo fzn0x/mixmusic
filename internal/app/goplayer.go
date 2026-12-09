@@ -58,12 +58,15 @@ func (a *App) startGoPlayer() (*player.Player, error) {
 
 // applyEngine gives the engine the sound of the settings: the equalizer
 // and the stages after it, the levelling, Even loudness, the output of 5.1
-// surround, and the device it plays on.
+// surround, and the device it plays on, to itself while Exclusive mode
+// is on, which sets the effects aside (exclusive.go).
 func (a *App) applyEngine(s settings.Settings) {
 	e := a.nativeEngine()
 	if e == nil {
 		return
 	}
+	all := s
+	s = s.SetAside()
 	// The volume's curve, on which Spotify in MixMusic plays too
 	// (hereDevice.gain).
 	e.SetVolumeCurve(s.VolumeCurve)
@@ -72,6 +75,7 @@ func (a *App) applyEngine(s settings.Settings) {
 	e.SetLoudness(s.Loudness)
 	e.SetSurround(s.Surround)
 	a.applyOutputDevice(e, s.OutputDevice)
+	a.applyExclusive(e, all)
 }
 
 // commandGoPlayer has the native interface's player do what the tray, the
@@ -237,9 +241,10 @@ func (s playerServices) WaitOnline(ctx context.Context) error { return s.a.onlin
 func (s playerServices) KickOnline()                          { s.a.online.Kick() }
 
 // Settings are the user's, but while following the host of a room
-// (roomfollow.go).
+// (roomfollow.go), with what exclusive mode sets aside set aside: the
+// player then plays no crossfade, no speed and no sound mood.
 func (s playerServices) Settings() settings.Settings {
-	return s.a.roomSettings(s.a.settings.Get().Clean())
+	return s.a.roomSettings(s.a.settings.Get().Clean()).SetAside()
 }
 
 func (s playerServices) SaveVolume(v float64) {

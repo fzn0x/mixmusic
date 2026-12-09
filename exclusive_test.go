@@ -1,0 +1,143 @@
+package main
+
+import (
+	"errors"
+	"slices"
+	"testing"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/audio"
+	"github.com/fzn0x/mixmusic/internal/audio/output"
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// TestExclusiveChanges says "bit-perfect" only while nothing changes the
+// samples of what plays on a device MixMusic has to itself, and names
+// what does: the rate converted, MixMusic's volume below full where the
+// device plays none, a 5.1 track mixed down, and samples the device's
+// don't hold.
+func TestExclusiveChanges(t *testing.T) {
+	dac := settings.OutputDevice{ID: "dac", Name: "USB DAC"}
+	sixteen := output.Mode{Exclusive: true, Bits: 16, Rate: output.Rate, Channels: 2, DeviceVolume: true}
+	twentyFour := sixteen
+	twentyFour.Bits = 24
+	float := output.Mode{Exclusive: true, Bits: 32, Float: true, Rate: output.Rate, Channels: 2}
+	flac := audio.Format{Codec: "FLAC", SampleRate: 48000, BitDepth: 16, Channels: 2}
+	cd := audio.Format{Codec: "FLAC", SampleRate: 44100, BitDepth: 16, Channels: 2}
+	hires := audio.Format{Codec: "FLAC", SampleRate: 48000, BitDepth: 24, Channels: 2}
+	opus := audio.Format{Codec: "Opus", SampleRate: 48000, Channels: 2}
+	surround := audio.Format{Codec: "E-AC-3", SampleRate: 48000, Channels: 6}
+	for _, c := range []struct {
+		name string
+		mode output.Mode
+		l    audio.Loaded
+		want string
+	}{
+		{"16 bits on 16", sixteen, audio.Loaded{Format: flac, Gain: 1, Volume: 0.5}, "USB DAC alone, at 48 kHz, 16-bit: bit-perfect"},
+		{"16 bits on 24", twentyFour, audio.Loaded{Format: flac, Gain: 1}, "USB DAC alone, at 48 kHz, 24-bit: bit-perfect"},
+		{"24 bits on 16", sixteen, audio.Loaded{Format: hires, Gain: 1}, "USB DAC alone, at 48 kHz, 16-bit: rounded to 16 bits"},
+		{"a CD's rate", sixteen, audio.Loaded{Format: cd, Gain: 1}, "USB DAC alone, at 48 kHz, 16-bit: converted to 48 kHz"},
+		{"Opus on floats", float, audio.Loaded{Format: opus, Gain: 1, Volume: 1}, "USB DAC alone, at 48 kHz, 32-bit floating point: bit-perfect"},
+		{"MixMusic's volume", float, audio.Loaded{Format: hires, Gain: 0.25, Volume: 0.8}, "USB DAC alone, at 48 kHz, 32-bit floating point: volume at 80%"},
+		{"5.1 on two", twentyFour, audio.Loaded{Format: surround, Gain: 1}, "USB DAC alone, at 48 kHz, 24-bit: mixed down to stereo, rounded to 24 bits"},
+	} {
+		info := app.TrackInfo{Engine: &c.l, Exclusive: &app.Exclusive{On: true, Device: dac, Told: true, Mode: c.mode}}
+		if got := exclusiveLine(info); got != c.want {
+			t.Errorf("%s: %q, want %q", c.name, got, c.want)
+		}
+	}
+	busy := app.TrackInfo{Engine: &audio.Loaded{}, Exclusive: &app.Exclusive{On: true, Device: dac, Told: true,
+		Mode: output.Mode{Shared: errors.Join(output.ErrExclusiveBusy)}}}
+	if got := exclusiveLine(busy); got != locales.ExclusiveBusy("USB DAC") {
+		t.Errorf("a busy device: %q", got)
+	}
+	if got := exclusiveLine(app.TrackInfo{Engine: &audio.Loaded{}}); got != "" {
+		t.Errorf("exclusive mode off: %q", got)
+	}
+}
+
+// TestExclusiveWhy says why MixMusic can't have the device to itself, in
+// the windows' words, and nothing while it plays on the default device in
+// the place of one that isn't there.
+func TestExclusiveWhy(t *testing.T) {
+	for _, c := range []struct {
+		err  error
+		want string
+	}{
+		{nil, ""},
+		{output.ErrExclusiveBusy, locales.ExclusiveBusy("DAC")},
+		{output.ErrExclusiveRefused, locales.ExclusiveRefused("DAC")},
+		{output.ErrExclusiveFormat, locales.ExclusiveFormatRefused("DAC", "48 kHz")},
+		{errors.New("output: WASAPI: error 0x88890020"), locales.ExclusiveFailed("DAC", "output: WASAPI: error 0x88890020")},
+	} {
+		if got := exclusiveWhy("DAC", c.err); got != c.want {
+			t.Errorf("%v: %q, want %q", c.err, got, c.want)
+		}
+	}
+}
+
+// TestExclusiveAsideParts sets aside parts of the settings that are
+// there: each place and order listed registered.
+func TestExclusiveAsideParts(t *testing.T) {
+	for place, orders := range exclusiveAside {
+		for _, order := range orders {
+			if !slices.ContainsFunc(settingsParts[place], func(p settingsPart) bool { return p.order == order }) {
+				t.Errorf("%s has no part at %d to set aside", place, order)
+			}
+		}
+	}
+}
+
+// TestExclusiveSetting greys exclusive mode out while the system's
+// default plays, and says why; on a device chosen, its switch asks first,
+// and on, the effects it sets aside show faded, with why.
+func TestExclusiveSetting(t *testing.T) {
+	if !settings.ExclusiveModes {
+		t.Skip("this system takes no device to itself")
+	}
+	s := outputShell(t, func() []app.OutputDevice {
+		return []app.OutputDevice{{ID: "dac", Name: "USB DAC"}, {ID: "sp", Name: "Speakers", Default: true}}
+	})
+	tt := testerOf(t, s, 1280, 6000)
+	show(s, tt, "/settings/playback")
+	settleOutput(t, s, tt)
+	if !tt.HasText(locales.ExclusiveTitle()) || !tt.HasText(locales.ExclusiveNeedsDevice()) {
+		t.Fatalf("no greyed exclusive mode: %q", tt.Texts())
+	}
+	st := s.svc.Preferences.Get()
+	st.OutputDevice = settings.OutputDevice{ID: "dac", Name: "USB DAC"}
+	if _, err := s.svc.Preferences.Set(st); err != nil {
+		t.Fatal(err)
+	}
+	s.refresh()
+	s.drain()
+	tt.Frame()
+	if !tt.HasText(locales.ExclusiveDescription()) {
+		t.Fatalf("no exclusive mode on the DAC: %q", tt.Texts())
+	}
+	const label = "Exclusive mode"
+	focused := func() bool { return tt.Focused(label) && !tt.Focused(locales.ExclusiveDescription()) }
+	for i := 0; i < 200 && !focused(); i++ {
+		tt.Key(0, ui.KeyTab)
+	}
+	if !focused() {
+		t.Fatalf("Tab doesn't reach the switch: %q", tt.Texts())
+	}
+	tt.Key(0, ui.KeySpace)
+	s.drain()
+	tt.Frame()
+	if s.svc.Preferences.Get().ExclusiveMode || !tt.HasText(locales.ExclusiveAskTitle("USB DAC")) {
+		t.Fatalf("turned on without asking: %q", tt.Texts())
+	}
+	click(t, s, tt, locales.ExclusiveAskOk())
+	if !s.svc.Preferences.Get().ExclusiveMode {
+		t.Fatal("not on once asked")
+	}
+	show(s, tt, "/settings/playback")
+	if !tt.HasText(locales.ExclusiveAside()) {
+		t.Errorf("the effects aren't set aside: %q", tt.Texts())
+	}
+}

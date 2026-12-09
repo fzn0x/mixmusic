@@ -172,6 +172,20 @@ type Loaded struct {
 	// or less for a track louder than its target. It is 0 while Even
 	// loudness is off, or the track's loudness is unknown.
 	Trim float64
+	// Exact is set while the engine plays the tracks' samples as they
+	// are, as SetExact asks (exact.go).
+	Exact bool
+	// Played is what the output that plays told it plays: the zero
+	// Played while no output plays, or it told nothing.
+	Played Played
+	// Volume is the volume's position, from 0 to 1.
+	Volume float64
+	// Gain is the gain the engine plays the volume at: 1 while the device
+	// plays it.
+	Gain float64
+	// Mixing is set while two tracks sound at once, as a crossfade has
+	// them.
+	Mixing bool
 }
 
 // Loaded returns what the active deck plays, and false while no deck
@@ -179,7 +193,11 @@ type Loaded struct {
 func (e *Engine) Loaded() (Loaded, bool) {
 	e.mu.Lock()
 	d := e.decks[e.active]
-	l := Loaded{EvenLoudness: e.loudness, Levelling: e.normalize}
+	l := Loaded{EvenLoudness: e.loudness && !e.exact, Levelling: e.normalize && !e.exact, Exact: e.exact,
+		Volume: e.vol, Gain: e.masterGain(), Mixing: e.fading && e.decks[1-e.active] != nil}
+	if e.out != nil {
+		l.Played = e.played
+	}
 	e.mu.Unlock()
 	if d == nil {
 		return Loaded{}, false

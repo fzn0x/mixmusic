@@ -285,6 +285,9 @@ func trackFacts(t media.Track, info app.TrackInfo) []infoRow {
 	rows = append(rows, streamRows(st)...)
 	if info.Playing {
 		rows = append(rows, infoRow{locales.TrackInfoPlaying(), playingLine(info), false})
+		if line := exclusiveLine(info); line != "" {
+			rows = append(rows, infoRow{locales.OutputDevice(), line, false})
+		}
 	}
 	return append(rows, infoRow{locales.TrackInfoLoudness(), loudnessLine(t, info), false})
 }

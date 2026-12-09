@@ -69,6 +69,7 @@
     "id": "",
     "name": ""
   },
+  "exclusiveMode": false,
   "autoplay": true,
   "songSpeed": 1,
   "podcastSpeed": 1,

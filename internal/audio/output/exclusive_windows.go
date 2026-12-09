@@ -1,0 +1,356 @@
+//go:build windows && (amd64 || arm64)
+
+package output
+
+// WASAPI's exclusive mode (#658): an event-driven stream that has the
+// device to itself, at Rate, in samples the device takes as they are, and
+// the device's own volume, IAudioEndpointVolume, which an exclusive stream
+// plays at where the device has one in its hardware: Windows' volume
+// doesn't reach the stream otherwise.
+
+import (
+	"errors"
+	"fmt"
+	"math"
+	"runtime"
+	"syscall"
+	"unsafe"
+)
+
+var (
+	// subtypePCM is KSDATAFORMAT_SUBTYPE_PCM.
+	subtypePCM              = guid{0x00000001, 0x0000, 0x0010, [8]byte{0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71}}
+	iidIAudioEndpointVolume = guid{0x5CDF2C82, 0x841E, 0x4546, [8]byte{0x97, 0x22, 0x0C, 0xF7, 0x40, 0x78, 0x22, 0x9A}}
+)
+
+const (
+	sharemodeExclusive = 1
+
+	// HRESULTs of an exclusive stream, and audclntEDeviceInUse, the
+	// microphone's too.
+	audclntEUnsupportedFormat       = 0x88890008
+	audclntEExclusiveModeNotAllowed = 0x8889000E
+	audclntEBufferSizeNotAligned    = 0x88890019
+
+	// endpointHardwareSupportVolume is ENDPOINT_HARDWARE_SUPPORT_VOLUME:
+	// the device's volume is in its hardware.
+	endpointHardwareSupportVolume = 0x1
+
+	// The period of an exclusive stream, in units of 100 ns: the device's
+	// own, from 10 to 50 ms, which the thread's priority keeps fed.
+	exclusivePeriodLeast = 100_000
+	exclusivePeriodMost  = 500_000
+	unitsPerSecond       = 10_000_000
+
+	// floatArguments tells whether Go's syscalls pass floats as Windows
+	// takes them: on amd64, where the first four go in both kinds of
+	// registers.
+	floatArguments = runtime.GOARCH == "amd64"
+	// endpointVolumeStepsMost is the most steps of a volume set a step at
+	// a time.
+	endpointVolumeStepsMost = 1024
+)
+
+// pcmFormat is the WAVEFORMATEXTENSIBLE of a stream at Rate of channels on
+// the speakers of mask, in samples of f.
+func pcmFormat(channels int, mask uint32, f sampleFormat) waveFormat {
+	sub := subtypePCM
+	if f.float {
+		sub = subtypeIEEEFloat
+	}
+	block := f.bytes() * channels
+	return waveFormat{
+		formatTag:      waveFormatExtensible,
+		channels:       uint16(channels),
+		samplesPerSec:  Rate,
+		avgBytesPerSec: uint32(Rate * block),
+		blockAlign:     uint16(block),
+		bitsPerSample:  uint16(f.size),
+		size:           22,
+		validBits:      uint16(f.bits),
+		channelMask:    mask,
+		subFormat:      sub,
+	}
+}
+
+// supportsExclusive reports whether the device takes format exclusively.
+func (c *iAudioClient) supportsExclusive(format *waveFormat) bool {
+	r, _, _ := syscall.SyscallN(c.vtbl.isFormatSupported, uintptr(unsafe.Pointer(c)),
+		sharemodeExclusive, uintptr(unsafe.Pointer(format)), 0)
+	return r == sOK
+}
+
+// initializeExclusive initializes the client for an event-driven stream of
+// format that has the device to itself, whose buffer is a period.
+func (c *iAudioClient) initializeExclusive(period int64, format *waveFormat) error {
+	r, _, _ := syscall.SyscallN(c.vtbl.initialize, uintptr(unsafe.Pointer(c)),
+		sharemodeExclusive, streamflagsEventCallback, uintptr(period), uintptr(period), uintptr(unsafe.Pointer(format)), 0)
+	return check(r)
+}
+
+// devicePeriod returns the device's default period, in units of 100 ns.
+func (c *iAudioClient) devicePeriod() (int64, error) {
+	var def, least int64
+	r, _, _ := syscall.SyscallN(c.vtbl.getDevicePeriod, uintptr(unsafe.Pointer(c)),
+		uintptr(unsafe.Pointer(&def)), uintptr(unsafe.Pointer(&least)))
+	return def, check(r)
+}
+
+// exclusiveWhy is why the device can't be had to itself, from the HRESULT
+// of its stream's initialization.
+func exclusiveWhy(err error) error {
+	var h hresult
+	if !errors.As(err, &h) {
+		return err
+	}
+	switch h {
+	case audclntEDeviceInUse:
+		return fmt.Errorf("%w (%w)", ErrExclusiveBusy, h)
+	case audclntEExclusiveModeNotAllowed:
+		return fmt.Errorf("%w (%w)", ErrExclusiveRefused, h)
+	case audclntEUnsupportedFormat:
+		return fmt.Errorf("%w (%w)", ErrExclusiveFormat, h)
+	}
+	return err
+}
+
+// exclusiveFormat returns the format of channels on the speakers of mask,
+// of the first of formatsFor(bits) the device takes exclusively.
+func exclusiveFormat(c *iAudioClient, channels int, mask uint32, bits int) (waveFormat, sampleFormat, bool) {
+	for _, f := range formatsFor(bits) {
+		wf := pcmFormat(channels, mask, f)
+		if c.supportsExclusive(&wf) {
+			return wf, f, true
+		}
+	}
+	return waveFormat{}, sampleFormat{}, false
+}
+
+// openExclusive opens dev for a stream that has it to itself: of Surround
+// channels when asked for them and the device mixes 5.1 or more and takes
+// them so, else stereo, in the first format of formatsFor(bits) the device
+// takes, driven by its events, a period of the device at a time. Its error
+// says why the device can't be had so, wrapping ErrExclusiveBusy,
+// ErrExclusiveRefused or ErrExclusiveFormat where it is one of those.
+func openExclusive(dev *iMMDevice, channels, bits int) (*device, error) {
+	var err error
+	d := &device{exclusive: true}
+	if d.id, err = dev.id(); err != nil {
+		return nil, err
+	}
+	if d.client, err = dev.activateClient(); err != nil {
+		return nil, err
+	}
+	fail := func(err error) (*device, error) {
+		d.close()
+		return nil, err
+	}
+	type layout struct {
+		channels int
+		mask     uint32
+	}
+	layouts := []layout{{2, speakerStereo}}
+	if channels == Surround {
+		if n, m, err := d.client.mixFormat(); err == nil {
+			if sm, ok := surroundMask(n, m); ok {
+				layouts = append([]layout{{Surround, sm}}, layouts...)
+			}
+		}
+	}
+	var (
+		format waveFormat
+		found  bool
+	)
+	for _, l := range layouts {
+		if format, d.format, found = exclusiveFormat(d.client, l.channels, l.mask, bits); found {
+			d.channels = l.channels
+			break
+		}
+	}
+	if !found {
+		return fail(fmt.Errorf("%w: %d Hz", ErrExclusiveFormat, Rate))
+	}
+	period, err := d.client.devicePeriod()
+	if err != nil {
+		return fail(err)
+	}
+	period = min(max(period, exclusivePeriodLeast), exclusivePeriodMost)
+	err = d.client.initializeExclusive(period, &format)
+	if errors.Is(err, hresult(audclntEBufferSizeNotAligned)) {
+		// The device's buffer, of the period asked for, isn't of whole
+		// blocks it moves: a client of its own asks for the period of the
+		// frames the buffer has.
+		frames, ferr := d.client.bufferSize()
+		if ferr != nil {
+			return fail(ferr)
+		}
+		d.client.release()
+		if d.client, err = dev.activateClient(); err != nil {
+			d.client = nil
+			return fail(err)
+		}
+		period = int64(math.Round(float64(frames) * unitsPerSecond / Rate))
+		err = d.client.initializeExclusive(period, &format)
+	}
+	if err != nil {
+		return fail(exclusiveWhy(err))
+	}
+	if err := d.finish(); err != nil {
+		return fail(err)
+	}
+	d.packed = make([]float32, d.channels*int(d.frames))
+	d.volume = openEndpointVolume(dev)
+	return d, nil
+}
+
+// mode is how the device plays, as an Exclusive stream tells it.
+func (d *device) mode() Mode {
+	m := Mode{Exclusive: d.exclusive, Rate: Rate, Channels: d.channels, Shared: d.shared}
+	if d.exclusive {
+		m.Bits, m.Float = d.format.bits, d.format.float
+		m.DeviceVolume = d.volume != nil
+	}
+	return m
+}
+
+// iAudioEndpointVolume is the volume of an endpoint.
+type iAudioEndpointVolume struct{ vtbl *iAudioEndpointVolumeVtbl }
+
+type iAudioEndpointVolumeVtbl struct {
+	iUnknownVtbl
+	registerControlChangeNotify, unregisterControlChangeNotify, getChannelCount,
+	setMasterVolumeLevel, setMasterVolumeLevelScalar, getMasterVolumeLevel, getMasterVolumeLevelScalar,
+	setChannelVolumeLevel, setChannelVolumeLevelScalar, getChannelVolumeLevel, getChannelVolumeLevelScalar,
+	setMute, getMute, getVolumeStepInfo, volumeStepUp, volumeStepDown, queryHardwareSupport, getVolumeRange uintptr
+}
+
+func (v *iAudioEndpointVolume) release() { release(unsafe.Pointer(v), &v.vtbl.iUnknownVtbl) }
+
+// endpointVolume is the volume of a device that has one in its hardware,
+// which an exclusive stream plays at: what it was as the stream opened,
+// which it gets again as the stream closes, and what the stream set.
+type endpointVolume struct {
+	v     *iAudioEndpointVolume
+	r     volumeRange
+	step  float64 // the dB of a step of its volume
+	steps uint32  // how many it has
+	// had and hadMute are the level and the mute it had; muted is set
+	// while the stream muted it, which it wasn't.
+	had     float64
+	hadMute bool
+	muted   bool
+	// gain is the gain of the volume the stream set last, -1 before.
+	gain float64
+}
+
+// openEndpointVolume returns the volume of dev, nil where its hardware
+// has none, or Windows doesn't tell it.
+func openEndpointVolume(dev *iMMDevice) *endpointVolume {
+	var v *iAudioEndpointVolume
+	r, _, _ := syscall.SyscallN(dev.vtbl.activate, uintptr(unsafe.Pointer(dev)),
+		uintptr(unsafe.Pointer(&iidIAudioEndpointVolume)), clsctxAll, 0, uintptr(unsafe.Pointer(&v)))
+	if check(r) != nil || v == nil {
+		return nil
+	}
+	ev := &endpointVolume{v: v, gain: -1}
+	var support uint32
+	r, _, _ = syscall.SyscallN(v.vtbl.queryHardwareSupport, uintptr(unsafe.Pointer(v)), uintptr(unsafe.Pointer(&support)))
+	var lo, hi, inc float32
+	r2, _, _ := syscall.SyscallN(v.vtbl.getVolumeRange, uintptr(unsafe.Pointer(v)),
+		uintptr(unsafe.Pointer(&lo)), uintptr(unsafe.Pointer(&hi)), uintptr(unsafe.Pointer(&inc)))
+	var level float32
+	r3, _, _ := syscall.SyscallN(v.vtbl.getMasterVolumeLevel, uintptr(unsafe.Pointer(v)), uintptr(unsafe.Pointer(&level)))
+	var mute int32
+	r4, _, _ := syscall.SyscallN(v.vtbl.getMute, uintptr(unsafe.Pointer(v)), uintptr(unsafe.Pointer(&mute)))
+	var at, count uint32
+	r5, _, _ := syscall.SyscallN(v.vtbl.getVolumeStepInfo, uintptr(unsafe.Pointer(v)), uintptr(unsafe.Pointer(&at)), uintptr(unsafe.Pointer(&count)))
+	if check(r) != nil || support&endpointHardwareSupportVolume == 0 || check(r2) != nil || check(r3) != nil ||
+		check(r4) != nil || check(r5) != nil || !(hi > lo) {
+		v.release()
+		return nil
+	}
+	ev.r = volumeRange{min: float64(lo), max: float64(hi)}
+	ev.had, ev.hadMute = float64(level), mute != 0
+	ev.steps = count
+	if count > 1 {
+		ev.step = (ev.r.max - ev.r.min) / float64(count-1)
+	}
+	return ev
+}
+
+// open sets the device's volume for the gain of the volume as the stream
+// opens: never above the level it had.
+func (ev *endpointVolume) open(gain float64) {
+	db, mute := ev.r.openLevel(gain, ev.had)
+	ev.apply(db, mute)
+	ev.gain = gain
+}
+
+// set sets the device's volume for the gain of the volume, unless it was
+// set so last.
+func (ev *endpointVolume) set(gain float64) {
+	if gain == ev.gain {
+		return
+	}
+	db, mute := ev.r.level(gain)
+	ev.apply(db, mute)
+	ev.gain = gain
+}
+
+// apply sets the device's level to db, and mutes it for mute, or unmutes
+// it if the stream muted it.
+func (ev *endpointVolume) apply(db float64, mute bool) {
+	ev.setLevel(db)
+	switch {
+	case mute && !ev.hadMute && !ev.muted:
+		ev.setMute(true)
+		ev.muted = true
+	case !mute && ev.muted:
+		ev.setMute(false)
+		ev.muted = false
+	}
+}
+
+// restore gives the device the volume it had as the stream opened, and
+// releases it.
+func (ev *endpointVolume) restore() {
+	ev.setLevel(ev.had)
+	if ev.muted {
+		ev.setMute(false)
+	}
+	ev.v.release()
+}
+
+// setLevel sets the device's level, in dB. Windows on Arm passes floats
+// in registers Go's syscalls don't set: there the volume moves to the
+// step of db, a step at a time.
+func (ev *endpointVolume) setLevel(db float64) {
+	v := ev.v
+	if floatArguments {
+		syscall.SyscallN(v.vtbl.setMasterVolumeLevel, uintptr(unsafe.Pointer(v)), uintptr(math.Float32bits(float32(db))), 0)
+		return
+	}
+	if ev.step <= 0 || ev.steps > endpointVolumeStepsMost {
+		return
+	}
+	var at, count uint32
+	if r, _, _ := syscall.SyscallN(v.vtbl.getVolumeStepInfo, uintptr(unsafe.Pointer(v)),
+		uintptr(unsafe.Pointer(&at)), uintptr(unsafe.Pointer(&count))); check(r) != nil {
+		return
+	}
+	want := uint32(min(max(math.Round((db-ev.r.min)/ev.step), 0), float64(count-1)))
+	for ; at < want; at++ {
+		syscall.SyscallN(v.vtbl.volumeStepUp, uintptr(unsafe.Pointer(v)), 0)
+	}
+	for ; at > want; at-- {
+		syscall.SyscallN(v.vtbl.volumeStepDown, uintptr(unsafe.Pointer(v)), 0)
+	}
+}
+
+func (ev *endpointVolume) setMute(on bool) {
+	b := uintptr(0)
+	if on {
+		b = 1
+	}
+	syscall.SyscallN(ev.v.vtbl.setMute, uintptr(unsafe.Pointer(ev.v)), b, 0)
+}

@@ -71,11 +71,11 @@ func (a *App) nativeEngine() *audio.Engine {
 		return nil
 	}
 	a.nativeOnce.Do(func() {
-		start := a.startNative
+		start := a.startNativeWith
 		if Silent() {
-			start = startSilent
+			start = func(o audio.OutputOptions) (audio.Output, error) { return startSilent(o.Channels, o.Render, o.Failed) }
 		}
-		a.native = audio.NewEngine(a.openNative, start, engineEvents{a})
+		a.native = audio.NewEngineOf(a.openNative, start, engineEvents{a})
 	})
 	return a.native
 }
@@ -165,13 +165,25 @@ func (a *App) openNative(ctx context.Context, rawURL string, interrupted func() 
 // 6 for 5.1 surround where the device has it, on the output device chosen,
 // or on the system's default device while that one isn't there.
 func (a *App) startNative(channels int, render func([]float32, int), failed func(error)) (audio.Output, error) {
-	chosen := a.chosenOutput()
+	return a.startNativeWith(audio.OutputOptions{Channels: channels, Render: render, Failed: failed})
+}
+
+// startNativeWith starts the output of the native engine as o asks, as
+// startNative does, and to itself while Exclusive mode is on, for the
+// bits of the track (exclusive.go).
+func (a *App) startNativeWith(o audio.OutputOptions) (audio.Output, error) {
+	chosen, exclusive := a.chosenOutput(), a.exclusiveOutput()
+	failed := o.Failed
 	s, err := output.Open(output.Options{
-		Channels: channels,
-		Render:   render,
-		Failed:   func(err error) { failed(engineFailure(err)) },
-		Device:   chosen.ID,
-		Moved:    func(fallback bool) { a.outputMoved(chosen, fallback) },
+		Channels:  o.Channels,
+		Render:    o.Render,
+		Failed:    func(err error) { failed(engineFailure(err)) },
+		Device:    chosen.ID,
+		Moved:     func(fallback bool) { a.outputMoved(chosen, fallback) },
+		Exclusive: exclusive,
+		Bits:      o.Bits,
+		Volume:    o.Gain,
+		Mode:      func(m output.Mode) { a.outputMode(chosen, o, m) },
 	})
 	switch {
 	case errors.Is(err, output.ErrNoDevice):

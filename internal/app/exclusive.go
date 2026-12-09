@@ -1,0 +1,143 @@
+package app
+
+// Exclusive mode (#658): MixMusic's own player takes the output device
+// chosen to itself, on Windows, with its effects set aside, so that the
+// tracks reach the device as they are. The engine opens its outputs so
+// while the settings ask for it (startNativeWith), and the windows hear
+// how the last one played: to itself, of which format, or shared, and
+// why, which is kept for the device and the format it asked for, until
+// either changes.
+
+import (
+	"github.com/fzn0x/mixmusic/internal/audio"
+	"github.com/fzn0x/mixmusic/internal/audio/output"
+	"github.com/fzn0x/mixmusic/internal/settings"
+)
+
+// Exclusive is how MixMusic's own player plays on the output device while
+// Exclusive mode is on.
+type Exclusive struct {
+	// On is set while the settings take the device chosen to itself:
+	// Exclusive mode is on, and a device, not the system's default, is
+	// chosen.
+	On bool
+	// Device is the device chosen.
+	Device settings.OutputDevice
+	// Told is set once an output on it told how it plays, as Mode says:
+	// to itself, or shared, and why.
+	Told bool
+	Mode output.Mode
+}
+
+// exclusiveState is what the app keeps of exclusive mode, in outputState.
+type exclusiveState struct {
+	// on is whether the outputs the engine opens take the device to
+	// themselves; told the Mode the last one told, of its device and
+	// the format it asked for, key.
+	on   bool
+	told *output.Mode
+	key  exclusiveKey
+	// watchers are told each time that changes.
+	watchers []*func()
+}
+
+// exclusiveKey is the device and the format an output asked for: Mode is
+// kept until either changes.
+type exclusiveKey struct {
+	device         string
+	bits, channels int
+}
+
+// Exclusive returns how MixMusic's own player plays on the output device
+// while Exclusive mode is on.
+func (p *Player) Exclusive() Exclusive {
+	o := &p.a.output
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	x := Exclusive{On: o.excl.on, Device: o.chosen}
+	if o.excl.on && o.excl.told != nil {
+		x.Told, x.Mode = true, *o.excl.told
+	}
+	return x
+}
+
+// OnExclusive has fn told, from any goroutine, each time how MixMusic's
+// own player plays on the device changes, as Exclusive tells it. It
+// returns how to stop.
+func (a *App) OnExclusive(fn func()) (cancel func()) {
+	o := &a.output
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	p := &fn
+	o.excl.watchers = append(o.excl.watchers, p)
+	return func() {
+		o.mu.Lock()
+		defer o.mu.Unlock()
+		for i, w := range o.excl.watchers {
+			if w == p {
+				o.excl.watchers = append(o.excl.watchers[:i:i], o.excl.watchers[i+1:]...)
+				return
+			}
+		}
+	}
+}
+
+// applyExclusive has the engine take the device chosen to itself, or not,
+// as s asks: its effects set aside, and an output that plays opening
+// again so. How the last output played is forgotten as the device or the
+// choice changes.
+func (a *App) applyExclusive(e *audio.Engine, s settings.Settings) {
+	on := s.PlaysExclusive()
+	o := &a.output
+	o.mu.Lock()
+	changed := o.excl.on != on
+	o.excl.on = on
+	if changed || o.excl.key.device != s.OutputDevice.ID {
+		o.excl.told = nil
+	}
+	fns := o.excl.watchers
+	o.mu.Unlock()
+	e.SetExact(on)
+	if changed {
+		tell(fns)
+	}
+}
+
+// exclusiveOutput reports whether the engine's next output takes the
+// device chosen to itself.
+func (a *App) exclusiveOutput() bool {
+	o := &a.output
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	return o.excl.on
+}
+
+// outputMode hears how an output of the engine, asked as opts, plays on
+// the device chosen: it tells the engine, and keeps it, unless the user
+// chose another device since, and tells the windows when it changed.
+func (a *App) outputMode(chosen settings.OutputDevice, opts audio.OutputOptions, m output.Mode) {
+	if opts.Played != nil {
+		opts.Played(audio.Played{Exclusive: m.Exclusive, Bits: m.Bits, Float: m.Float, Channels: m.Channels, DeviceVolume: m.DeviceVolume})
+	}
+	o := &a.output
+	o.mu.Lock()
+	if o.chosen.ID != chosen.ID || !o.excl.on {
+		o.mu.Unlock()
+		return
+	}
+	same := o.excl.told != nil && o.excl.told.Equal(m)
+	o.excl.told = &m
+	o.excl.key = exclusiveKey{device: chosen.ID, bits: opts.Bits, channels: opts.Channels}
+	fns := o.excl.watchers
+	o.mu.Unlock()
+	if !same {
+		tell(fns)
+	}
+}
+
+// tell calls each of fns.
+func tell(fns []*func()) {
+	for _, fn := range fns {
+		(*fn)()
+	}
+}

@@ -407,6 +407,9 @@ type shell struct {
 	lowLayoutChoices []choice
 	// find is the search of the settings.
 	find settingsFind
+	// asideWhy is why the part of the settings that builds is set aside,
+	// as exclusive mode sets the effects aside (settings_exclusive.go).
+	asideWhy string
 
 	// plugins runs the app's plugins, for the main window; nil in others.
 	plugins *plugins.Host
@@ -544,6 +547,7 @@ func (s *shell) start() {
 		s.followRemote(),
 		s.followRooms(),
 		s.followOutput(),
+		s.followExclusive(),
 		s.a.OnGlobalShortcut(s.globalPress),
 		s.a.OnIdentify(s.win.Invalidate),
 		s.a.OnFlush(s.keepColors),

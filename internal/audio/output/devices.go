@@ -50,6 +50,23 @@ type Options struct {
 	// starts, and each time that changes. It is never told while Device is
 	// "". It is called from the stream's goroutines, and must not block.
 	Moved func(fallback bool)
+	// Exclusive asks for Device to itself, with no mixing and no
+	// conversion by the system, as WASAPI's exclusive mode has it on
+	// Windows (exclusive.go): elsewhere, and on the default device that
+	// plays in Device's place, the stream plays shared.
+	Exclusive bool
+	// Bits is the bits of a sample of what an Exclusive stream plays, 0
+	// for floating-point samples or none known: the device takes the
+	// narrowest depth that holds them.
+	Bits int
+	// Volume is the gain of the volume at first, from 0 to 1, for a
+	// device that plays it itself (Stream.SetDeviceVolume).
+	Volume float64
+	// Mode, when set, is told how a stream that asks for Exclusive plays:
+	// as it starts, and each time that changes. It is called from the
+	// stream's goroutine before render plays on the device, and must not
+	// block.
+	Mode func(Mode)
 }
 
 // Start starts a stream of channels on the system's default device, as

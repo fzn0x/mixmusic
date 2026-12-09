@@ -123,12 +123,14 @@ engine asks each device for 5.1 itself, so surround plays on the device
 chosen as it does on the default one.
 
 - **Windows:** WASAPI, in shared mode, with Windows converting to the
-  device's own format. The thread that renders the audio registers with
-  Windows' multimedia scheduler, MMCSS, as Pro Audio (or runs at a higher
-  priority where MMCSS isn't there), so the music doesn't stutter while a
-  game or a browser keeps the computer busy (fixed in 0.5.2). The devices
-  are the render endpoints that are active, by their friendly names, and
-  the device chosen is its endpoint, by its ID.
+  device's own format, or, with [Exclusive mode](#exclusive-mode) on, in
+  exclusive mode on the device chosen. The thread that renders the audio
+  registers with Windows' multimedia scheduler, MMCSS, as Pro Audio (or
+  runs at a higher priority where MMCSS isn't there), so the music
+  doesn't stutter while a game or a browser keeps the computer busy
+  (fixed in 0.5.2). The devices are the render endpoints that are
+  active, by their friendly names, and the device chosen is its
+  endpoint, by its ID.
 - **macOS:** an Audio Queue of Core Audio on the default output. A 5.1
   queue tells Core Audio its channel layout, which maps the channels to
   your speakers. The devices are Core Audio's devices with output
@@ -148,6 +150,42 @@ Connect, the Spotify device plays them.
 
 No C library is linked in: the output calls the system's audio libraries
 while MixMusic runs.
+
+### Exclusive mode
+
+With [Exclusive mode](playing-music.md#exclusive-mode) on, on Windows,
+the output opens the device chosen in WASAPI's exclusive mode: event
+driven, a period of the device at a time (10 ms on most, from 10 to
+50 ms), at 48 kHz, in 2 channels, or 6 where 5.1 plays today, with no
+conversion by Windows. It asks the device, in turn, for the narrowest
+integers that hold the track's samples, as the file tells them (16 bits
+for 16, 24 bits, in 32 or packed in 3 bytes, for 24), then wider ones,
+then 32-bit floats, then 16 bits; a stream, whose samples are floats,
+asks for floats first, then the widest integers. The engine renders
+floats, which 16 and 24 bits hold exactly for a track of as many bits;
+only samples cut to 16 bits are dithered, with noise of triangular
+distribution of one step, and silence stays silent. A track of other
+bits than the output was opened for opens it again for its own, with a
+short gap.
+
+While it's on, the engine sets aside every stage that changes the
+samples: the equalizer and those after it, Volume levelling, Even
+loudness and Automix's filters, and the player plays no crossfade, no
+speed and no sound mood. Where the device has a volume in its hardware
+(IAudioEndpointVolume), the engine plays at full scale and the volume
+moves the device's: its level, in dB, is the volume's gain on its curve,
+in the device's range and never above 0 dB, and never above what it was
+as the output opens; the output gives the device its level back as it
+closes. After a fallback to shared mode, the engine's own volume takes
+over at once, at the volume's level, never at full scale.
+
+When the device takes none of the formats, another app has it to
+itself, or its Allow applications to take exclusive control of this
+device box is cleared, the output plays shared on the same device, from
+its first buffer, and says why; where it can't play shared either, as
+while another app has it, it plays on the default device, as for a
+device that can't play. The render thread keeps its MMCSS Pro Audio
+priority.
 
 ## Even loudness
 

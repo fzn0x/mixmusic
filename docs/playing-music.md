@@ -86,6 +86,7 @@ For lyrics, see [Share lines](lyrics.md#share-lines).
 - its format, as Opus in WebM, AAC in MP4 or FLAC, its bitrate, sample rate, bit depth (of FLAC and WAV), channels and length;
 - the file it plays from, with its size: a file on this computer, with its tags, its download, or the offline cache's copy. Show in Explorer (Show in Finder on macOS) opens the folder of a file on this computer or of a download;
 - of the track playing, what MixMusic's audio engine plays: from where, its 5.1 surround audio when it plays it, and whether it converts it to 48 kHz;
+- with [Exclusive mode](#exclusive-mode) on, the device it plays to alone, at which rate and bit depth, and whether it reaches it bit-perfect, or why MixMusic can't have the device;
 - of a YouTube Music track that plays from a stream: how MixMusic found the stream (YouTube's player API, or yt-dlp's quick or full run), the arguments yt-dlp ran with, with your session's file, tokens and home folder hidden, and whether it asked for the stream as your account ([Play audio as your account](#play-audio-as-your-account)) or signed out. **Copy stream URL** copies the address of the audio MixMusic plays: it stops working after a few hours and is tied to this network, and it may carry your IP address, so share it with care. It is there to put in a bug report, or to test a stream in a browser on the same network;
 - how loud it plays: YouTube's measure of it, and how far [Even loudness](#even-loudness-volume-levelling-and-the-volume) turns it down;
 - of a song on this computer with [copies](local-music.md#copies-of-one-song), each copy, the one that plays marked.
@@ -380,10 +381,24 @@ MixMusic plays on the system's default output device, and moves to the new one w
 - **The choices** are **System default**, which names the device it is now, and each output device of your computer by the name your system gives it. Two of one name, as two monitors of one model, are told apart by a number. The refresh button beside it looks for devices again.
 - **The speaker button** beside the volume chooses too, where the window is wide enough for it beside the player bar's other buttons, and while there's a choice to make: more than one device, or one chosen. It turns to the accent while a device is chosen, and its tip names it.
 - **When the device goes away,** as headphones you unplug, MixMusic plays on the system's default device and says so, and goes back to the device a second after it's back, saying so too. A device that's there but can't play, as one another app holds, gives way to the default for 10 seconds before MixMusic tries it again. Settings and the menu still show the device chosen, as not connected.
+- **To itself:** on Windows, [Exclusive mode](#exclusive-mode), under it, has MixMusic take the device chosen to itself, with nothing mixed in and nothing converted.
 - **Where it doesn't apply:** a [cast device](casting.md) plays what you cast on itself, and Spotify tracks that Spotify plays, in MixMusic itself or on Spotify Connect, play where Spotify plays them: in MixMusic, on the system's default device. The menu says so while one plays.
 - **What each system lists:** on Windows, its playback devices that are enabled; on macOS, its devices with outputs, as Sound settings shows them; on Linux, PulseAudio's or PipeWire's sinks, or, without either, ALSA's devices. [The audio engine](audio-engine.md#the-output-on-each-system) tells more.
 
 5.1 surround, the visualizer and Even loudness work on any device.
+
+## Exclusive mode
+
+On Windows, MixMusic can take the output device chosen to itself, so that Windows neither mixes it with other apps nor converts it to the device's format, rate and volume: the music reaches a DAC as MixMusic plays it. Turn on **Exclusive mode**, under **Output device** in Settings › Playback › Sound. It's off by default.
+
+- **A device chosen:** it takes the device chosen in **Output device**. With **System default**, the switch is greyed out and says why.
+- **It asks first,** and says what changes: while MixMusic plays, other apps and the system's sounds go silent on that device, and so does Spotify played in MixMusic when the device is also the system's default. Apps that record what the computer plays don't hear MixMusic.
+- **The effects are set aside:** the equalizer and the stages after it, the correction of your headphones, the reverb and the echo, **Volume levelling**, **Even loudness**, the speed, the sound mood and **Crossfade**, which show faded in the settings, with why. Tracks follow each other as with Crossfade off. Turn exclusive mode off and they're back as you left them.
+- **The format:** MixMusic plays at 48 kHz, in stereo, or in 5.1 where 5.1 plays today, in the narrowest bit depth the device takes that holds the track: 16 bits for a CD's, 24 for a 24-bit file, and 32-bit floats, or else the device's widest, for a stream. Only samples cut to 16 bits are dithered.
+- **The volume:** Windows' volume doesn't reach a device MixMusic has to itself. Where the device has a volume of its own, in its hardware, MixMusic's volume bar and keys move it, never louder than it was as MixMusic opens it, and MixMusic gives it back as it was once it lets the device go. A device without one plays MixMusic's own volume, as before.
+- **When MixMusic can't have it:** a device that doesn't take the format, one whose **Allow applications to take exclusive control of this device** box is cleared in its properties in Windows' Sound settings, and one another app has to itself: MixMusic plays through Windows' mixer instead, on the same device where it can, with no error. The reason shows under the switch and in the speaker button's menu, until the device or the format changes.
+- **Letting go:** as always, MixMusic lets the device go after a second of silence, as when you pause, and before Spotify plays in MixMusic.
+- **Bit-perfect:** Track info's **Output device** row names the device, the rate and the bit depth, and says "bit-perfect" while nothing changes the samples: the effects set aside, the volume on the device or at 100%, no mix down from 5.1, a bit depth that holds the track's, and the track's own rate at 48 kHz. Otherwise it names what does, such as "converted to 48 kHz" or "volume at 80%". Until tracks play at their own sample rate, only 48 kHz tracks can be bit-perfect.
 
 ## 5.1 surround
 

@@ -15,7 +15,11 @@ MixMusic's files, the resolver and the engine hold.
 - **What the engine plays.** A deck keeps what `describe` told as it
   opens its track, and `Engine.Loaded` tells, of the active deck, the
   URL it loaded, that, and the loudness its `Measured` source told, with
-  the trim Even loudness plays it at.
+  the trim Even loudness plays it at; and, for exclusive mode (#658),
+  what the output told it plays, the volume and its gain, and whether
+  two tracks sound. `exclusiveChanges`, in the root package's
+  `exclusive.go`, says "bit-perfect" from those only while nothing
+  changes the samples, and names what does.
 - **What a track plays from.** `Player.TrackInfo` (`internal/app`) takes
   the track, and how it plays when it's the one playing, as the player's
   state tells it. A file on this computer is its own file, read with its

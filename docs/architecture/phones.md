@@ -308,6 +308,15 @@ cache's, the themes', the plugins' or the logs' folder, nor picks another
 phone shares it: `Shell.ShowItemInFolder` opens the share sheet there, and
 the item says Share.
 
+Colour and type has no Colours from a file on a phone (#1105,
+`colorsFromFile`). pywal and matugen run on computers, and write nowhere
+a phone's MixMusic reads: their paths there were in its own data and
+cache folders. A path typed reaches no other app's files, and a file
+chosen comes from the system's picker as a copy in the cache, which never
+changes to follow. So the app follows no colour file there
+(`followColorFile`), and the look wears the theme's colours, though the
+settings name a file, as a phone's could before.
+
 A row of the settings in a window narrower than 600 DIPs puts its control
 under its title and description, at its start, and they take the row's
 width (#978, `settingRow`): beside them, a select or a few buttons left

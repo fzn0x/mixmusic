@@ -103,8 +103,15 @@ func (p *Preferences) ColorFile() ColorFileStatus {
 // followColorFile follows the colour file of s. Settings that changed start
 // over: the file is read again, in the watch once the app runs, and before
 // it in place, as when the app opens, before its first frame. The watch
-// starts once the app runs, from Start.
+// starts once the app runs, from Start. A phone follows none (#1105):
+// pywal and matugen run on computers, a path reaches no other app's files
+// there, and a file chosen comes as a copy, which never changes. It wears
+// the theme's colours, though the settings name a file, as a phone's
+// could before.
 func (a *App) followColorFile(s settings.Settings) {
+	if onPhone {
+		s.ColorSource = settings.ColorsTheme
+	}
 	f := &a.colorFile
 	ready := watchReady()
 	f.mu.Lock()

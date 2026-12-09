@@ -38,8 +38,12 @@ const colorFileHelp = "https://fzn0x.github.io/mixmusic/docs/themes/#colours-fro
 func init() { addSettings(colorTypeRows, 10, (*shell).colorFileSettings) }
 
 // colorFileSettings chooses where the colours come from, and tells what
-// MixMusic read of the file.
+// MixMusic read of the file. Phones have no such rows, as they follow no
+// colour file (colorsFromFile).
 func (s *shell) colorFileSettings(c *ui.Context) {
+	if onPhone {
+		return
+	}
 	sources := colorSources()
 	labels := make([]string, len(sources))
 	chosen := labels[0]
@@ -122,6 +126,14 @@ func (s *shell) colorFileRow(c *ui.Context, source settings.ColorSource, shown, 
 		}
 	})
 }
+
+// colorsFromFile tells whether the colours come from a colour file: never
+// on a phone, which follows none (#1105). pywal and matugen run on
+// computers, and write nowhere a phone's MixMusic reads; a path typed there
+// reaches no other app's files, and a file chosen comes as a copy, which
+// never changes to follow. A phone wears the theme's colours, though its
+// settings name a file, as they could before.
+func (s *shell) colorsFromFile() bool { return s.set.ColorSource != settings.ColorsTheme && !onPhone }
 
 // colorFileNote tells what MixMusic read of the colour file the settings
 // name, as of now, and whether that's a problem.

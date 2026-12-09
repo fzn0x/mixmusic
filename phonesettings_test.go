@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/cast"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -169,6 +170,42 @@ func TestPhoneNoRooms(t *testing.T) {
 		tt := tester(t, s)
 		if _, got := tt.Find("Cast to a device"); got == phone {
 			t.Errorf("on a phone %v, the cast button shows %v", phone, got)
+		}
+	}
+}
+
+// TestPhoneNoColourFile shows a phone no Colours from a file, nor its
+// Colour file, though its settings name pywal, as a phone's could before
+// (#1105): pywal and matugen run on computers, and a phone's MixMusic reads
+// none of their files, nor another of the user's. Nor does a search of the
+// settings find them, and the accent's rows don't speak of a file's
+// colours. A computer shows and finds them.
+func TestPhoneNoColourFile(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, phone := range []bool{false, true} {
+		onPhone = phone
+		s := newTestShell(t)
+		st := s.svc.Preferences.Get()
+		st.ColorSource = settings.ColorsPywal
+		if _, err := s.svc.Preferences.Set(st); err != nil {
+			t.Fatal(err)
+		}
+		s.refresh()
+		tt := testerOf(t, s, 392, 9000)
+		show(s, tt, settingsPath("appearance", ""))
+		for _, text := range []string{locales.ColorFileSourceTitle(), locales.ColorFileTitle(), locales.AppearanceArtworkAccentOverFile()} {
+			if _, got := tt.Find(text); got == phone {
+				t.Errorf("on a phone %v, Appearance shows %q %v", phone, text, got)
+			}
+		}
+		if _, got := tt.Find(locales.AppearanceArtworkAccent()); got != phone {
+			t.Errorf("on a phone %v, Follow the artwork speaks of the theme's accent %v", phone, got)
+		}
+		for _, q := range []string{"pywal", "matugen"} {
+			none := slices.Contains(paneTexts(t, s, settingsPath("", q)), locales.SettingsNoMatch(q))
+			if none != phone {
+				t.Errorf("on a phone %v, a search of the settings for %q finds nothing %v", phone, q, none)
+			}
 		}
 	}
 }

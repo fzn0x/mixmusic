@@ -512,3 +512,28 @@ func TestColorFilePaths(t *testing.T) {
 	case <-time.After(30 * time.Millisecond):
 	}
 }
+
+// TestPhoneFollowsNoColourFile reads no colour file on a phone, though the
+// settings name one, as a phone's could before (#1105), and watches none
+// once the app runs: a phone wears the theme's colours.
+func TestPhoneFollowsNoColourFile(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	path := filepath.Join(t.TempDir(), "colors.json")
+	if err := os.WriteFile(path, []byte(pywalFile("#0d1117")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c := newColorTest(t, func(s *settings.Settings) { s.ColorSource, s.ColorFile = settings.ColorsFile, path })
+	if st := c.status(); !st.Colors.Empty() || st.Path != "" {
+		t.Errorf("a phone read the colour file as it opened: %+v", st)
+	}
+	c.run()
+	select {
+	case w := <-c.watches:
+		t.Errorf("a phone watches %q", w.path)
+	case <-time.After(100 * time.Millisecond):
+	}
+	if st := c.status(); !st.Colors.Empty() || st.Path != "" || st.Source != settings.ColorsTheme {
+		t.Errorf("a phone follows the colour file: %+v", st)
+	}
+}

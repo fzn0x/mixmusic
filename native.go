@@ -666,7 +666,7 @@ func (s *shell) refresh() {
 // the computer's first, which would make the title bar flicker.
 func (s *shell) restyle() {
 	var file colorfile.Colors
-	if s.set.ColorSource != settings.ColorsTheme {
+	if s.colorsFromFile() {
 		file = s.colorFile.Colors
 	}
 	dark, one := fileMode(file)

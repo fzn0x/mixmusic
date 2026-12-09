@@ -327,6 +327,9 @@ func TestOpenFormat1(t *testing.T) {
 	}
 	old := m
 	old.Format = 1
+	// A backup of format 1 has no picture behind the app: its Settings
+	// part is settings.json alone.
+	old.Entries = slices.DeleteFunc(slices.Clone(m.Entries), func(e Entry) bool { return e.Path != "settings.json" })
 	text, _ := os.ReadFile(filepath.Join(dir, "settings.json"))
 	b, err := Open(zipOf(t, &old, map[string]string{"settings.json": string(text)}), t.TempDir())
 	if err != nil {

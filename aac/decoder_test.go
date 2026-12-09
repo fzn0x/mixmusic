@@ -9,24 +9,37 @@ import (
 )
 
 func TestNewDecoder(t *testing.T) {
+	he := func(t, rate, channels int) Config {
+		return Config{ObjectType: t, SampleRate: rate, Channels: channels, SBR: true, SBRRate: 2 * rate}
+	}
 	for _, c := range []struct {
 		cfg Config
 		err error
+		// want is the config the decoder decodes, the rate it outputs, of
+		// frames of n samples.
+		want    Config
+		rate, n int
 	}{
-		{Config{ObjectType: ObjectTypeLC, SampleRate: 44100, Channels: 2}, nil},
-		{Config{ObjectType: ObjectTypeLC, SampleRate: 8000, Channels: 1}, nil},
-		{Config{ObjectType: ObjectTypeLC, SampleRate: 44100, Channels: 6}, errors.ErrUnsupported},
-		{Config{ObjectType: ObjectTypeLC, SampleRate: 44100}, errors.ErrUnsupported},
-		{Config{ObjectType: ObjectTypeSBR, SampleRate: 44100, Channels: 2}, errors.ErrUnsupported},
-		{Config{ObjectType: ObjectTypeLC, Channels: 2}, ErrFormat},
+		{Config{ObjectType: ObjectTypeLC, SampleRate: 44100, Channels: 2}, nil, Config{ObjectType: ObjectTypeLC, SampleRate: 44100, Channels: 2}, 44100, FrameLength},
+		{Config{ObjectType: ObjectTypeLC, SampleRate: 8000, Channels: 1}, nil, Config{ObjectType: ObjectTypeLC, SampleRate: 8000, Channels: 1}, 8000, FrameLength},
+		{Config{ObjectType: ObjectTypeLC, SampleRate: 44100, Channels: 6}, errors.ErrUnsupported, Config{}, 0, 0},
+		{Config{ObjectType: ObjectTypeLC, SampleRate: 44100}, errors.ErrUnsupported, Config{}, 0, 0},
+		{Config{ObjectType: ObjectTypeLC, Channels: 2}, ErrFormat, Config{}, 0, 0},
+		// HE-AAC, explicit or found by ProbeConfig, at twice the core's
+		// rate, up to 96 kHz.
+		{Config{ObjectType: ObjectTypeSBR, SampleRate: 22050, Channels: 2}, nil, he(ObjectTypeSBR, 22050, 2), 44100, MaxFrameLength},
+		{Config{ObjectType: ObjectTypePS, SampleRate: 24000, Channels: 1, PS: true}, nil, Config{ObjectType: ObjectTypePS, SampleRate: 24000, Channels: 1, SBR: true, SBRRate: 48000, PS: true}, 48000, MaxFrameLength},
+		{he(ObjectTypeLC, 48000, 2), nil, he(ObjectTypeLC, 48000, 2), 96000, MaxFrameLength},
+		{Config{ObjectType: ObjectTypeSBR, SampleRate: 64000, Channels: 2}, errors.ErrUnsupported, Config{}, 0, 0},
+		{Config{ObjectType: ObjectTypeLC, SampleRate: 24000, Channels: 2, SBR: true, SBRRate: 24000}, errors.ErrUnsupported, Config{}, 0, 0},
 	} {
 		d, err := NewDecoder(c.cfg)
 		if !errors.Is(err, c.err) || err == nil && c.err != nil || (err == nil) != (d != nil) {
 			t.Errorf("NewDecoder(%+v) = %v; want %v", c.cfg, err, c.err)
 			continue
 		}
-		if d != nil && (d.SampleRate() != c.cfg.SampleRate || d.Config() != c.cfg) {
-			t.Errorf("NewDecoder(%+v): rate %d, config %+v", c.cfg, d.SampleRate(), d.Config())
+		if d != nil && (d.SampleRate() != c.rate || d.Config() != c.want || d.FrameLength() != c.n) {
+			t.Errorf("NewDecoder(%+v): rate %d, frames of %d, config %+v", c.cfg, d.SampleRate(), d.FrameLength(), d.Config())
 		}
 	}
 }

@@ -19,16 +19,30 @@ func fuzzInput(settings byte, frames ...[]byte) []byte {
 }
 
 // fuzzSettings is the settings byte of a decoder of cfg: bit 0 for
-// stereo, then the sampling frequency index.
+// stereo, then the sampling frequency index, and bit 7 for SBR.
 func fuzzSettings(cfg Config) byte {
-	return byte(slices.Index(sampleRates[:], cfg.SampleRate))<<1 | byte(cfg.Channels-1)
+	b := byte(slices.Index(sampleRates[:], cfg.SampleRate))<<1 | byte(cfg.Channels-1)
+	if cfg.SBR {
+		b |= 0x80
+	}
+	return b
 }
 
 // FuzzDecode decodes any bytes as a sequence of frames, and checks that
-// the decoder doesn't panic, decodes a frame to FrameLength samples or
+// the decoder doesn't panic, decodes a frame to FrameLength() samples or
 // refuses it with ErrFormat or errors.ErrUnsupported, and makes only
 // finite samples.
 func FuzzDecode(f *testing.F) {
+	// Frames of each file of HE-AAC, of its SBR and parametric stereo,
+	// and for the decoder of AAC-LC.
+	for _, h := range heFiles {
+		cfg, frames := heFrames(f, h.name)
+		cfg = ProbeConfig(cfg, frames[0])
+		for i := len(frames) / 2; i+3 <= len(frames); i += max(1, len(frames)/8) {
+			f.Add(fuzzInput(fuzzSettings(cfg), frames[i:i+3]...))
+			f.Add(fuzzInput(fuzzSettings(cfg)&^0x80, frames[i:i+2]...))
+		}
+	}
 	// Frames of each fixture, in a row, at a few places, and for the
 	// decoder of another stream.
 	for _, e := range fixtures {
@@ -49,6 +63,9 @@ func FuzzDecode(f *testing.F) {
 	f.Add(fuzzInput(fuzzSettings(mono44)|1, pulsed))
 	f.Add(fuzzInput(0))
 	f.Add(fuzzInput(25, []byte{0xE0}))
+	// A frame of HE-AAC at 16 kHz whose SBR holds two parametric stereo
+	// extensions, the second of an ICC out of range.
+	f.Add([]byte("\x9000\x010 \x06\xf0-\xfc\x80 X71Y0\x00\x00 08A1\xfe2900000000"))
 
 	f.Fuzz(func(t *testing.T, in []byte) {
 		if len(in) < 1 {
@@ -56,14 +73,18 @@ func FuzzDecode(f *testing.F) {
 		}
 		cfg := Config{
 			ObjectType: ObjectTypeLC,
-			SampleRate: sampleRates[int(in[0]>>1)%len(sampleRates)],
+			SampleRate: sampleRates[int(in[0]>>1&0x3F)%len(sampleRates)],
 			Channels:   int(in[0]&1) + 1,
+			SBR:        in[0]&0x80 != 0,
 		}
 		d, err := NewDecoder(cfg)
+		if cfg.SBR && errors.Is(err, errors.ErrUnsupported) {
+			return // SBR above 96 kHz
+		}
 		if err != nil {
 			t.Fatal(err)
 		}
-		pcm := make([]float32, 2*FrameLength)
+		pcm := make([]float32, 2*MaxFrameLength)
 		in = in[1:]
 		for len(in) >= 2 {
 			n := min(int(in[0])<<8|int(in[1]), len(in)-2)
@@ -76,7 +97,7 @@ func FuzzDecode(f *testing.F) {
 				}
 				continue
 			}
-			if got != FrameLength {
+			if got != d.FrameLength() {
 				t.Fatalf("decoded %d samples", got)
 			}
 			for i, v := range pcm {
@@ -100,6 +121,9 @@ func FuzzParseConfig(f *testing.F) {
 		asc([2]int{2, 5}, [2]int{15, 4}, [2]int{44056, 24}, [2]int{2, 4}, [2]int{0, 3}),
 		asc([2]int{2, 5}, [2]int{7, 4}, [2]int{2, 4}, [2]int{0, 3}, [2]int{0x2B7, 11}, [2]int{5, 5}, [2]int{1, 1}, [2]int{4, 4}),
 		asc([2]int{31, 5}, [2]int{1, 6}, [2]int{4, 4}, [2]int{2, 4}),
+		asc([2]int{29, 5}, [2]int{7, 4}, [2]int{1, 4}, [2]int{4, 4}, [2]int{2, 5}, [2]int{0, 3}),
+		{0x13, 0x10, 0x56, 0xe5, 0x98},
+		{0x14, 0x00, 0x06, 0x04, 0x00, 0x00, 0x00, 0x00, 0x56, 0xe5, 0xa8},
 	} {
 		f.Add(asc)
 	}

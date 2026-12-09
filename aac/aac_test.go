@@ -65,13 +65,23 @@ func TestParseConfig(t *testing.T) {
 			[2]int{0, 5}, [2]int{16, 5}, [2]int{16, 5}, [2]int{1, 4}, [2]int{0, 8}), Config{}, errors.ErrUnsupported},
 		{"program config past the end", []byte{0x12, 0x00, 0x05, 0x04, 0x00, 0x00, 0x20, 0x0c, 'L'}, Config{}, ErrFormat},
 		// HE-AAC compatible with AAC-LC: a sync extension of SBR at 44.1
-		// kHz after a core at 22.05 kHz.
+		// kHz after a core at 22.05 kHz, and one of parametric stereo
+		// after it.
 		{"sync extension", asc([2]int{2, 5}, [2]int{7, 4}, [2]int{2, 4}, [2]int{0, 3}, [2]int{0x2B7, 11}, [2]int{5, 5}, [2]int{1, 1}, [2]int{4, 4}),
-			Config{ObjectType: ObjectTypeLC, SampleRate: 22050, Channels: 2, SBR: true}, nil},
+			Config{ObjectType: ObjectTypeLC, SampleRate: 22050, Channels: 2, SBR: true, SBRRate: 44100}, nil},
+		{"sync extension of PS", asc([2]int{2, 5}, [2]int{7, 4}, [2]int{1, 4}, [2]int{0, 3}, [2]int{0x2B7, 11}, [2]int{5, 5}, [2]int{1, 1}, [2]int{4, 4}, [2]int{0x548, 11}, [2]int{1, 1}),
+			Config{ObjectType: ObjectTypeLC, SampleRate: 22050, Channels: 1, SBR: true, SBRRate: 44100, PS: true}, nil},
+		{"sync extension of no SBR", asc([2]int{2, 5}, [2]int{4, 4}, [2]int{2, 4}, [2]int{0, 3}, [2]int{0x2B7, 11}, [2]int{5, 5}, [2]int{0, 1}), lc(44100, 2), nil},
 		// YouTube's itag 139: explicit HE-AAC, of SBR at 44.1 kHz on a
 		// core at 22.05 kHz.
-		{"itag 139", []byte{0x2b, 0x92, 0x08, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, Config{}, errors.ErrUnsupported},
-		{"HE-AAC v2", asc([2]int{29, 5}, [2]int{7, 4}, [2]int{2, 4}, [2]int{4, 4}, [2]int{2, 5}, [2]int{0, 3}), Config{}, errors.ErrUnsupported},
+		{"itag 139", []byte{0x2b, 0x92, 0x08, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+			Config{ObjectType: ObjectTypeSBR, SampleRate: 22050, Channels: 2, SBR: true, SBRRate: 44100}, nil},
+		{"HE-AAC v2", asc([2]int{29, 5}, [2]int{7, 4}, [2]int{1, 4}, [2]int{4, 4}, [2]int{2, 5}, [2]int{0, 3}),
+			Config{ObjectType: ObjectTypePS, SampleRate: 22050, Channels: 1, SBR: true, SBRRate: 44100, PS: true}, nil},
+		// SBR at the core's rate, downsampled, which the decoder doesn't
+		// decode, and SBR on a core of AAC Main.
+		{"downsampled SBR", asc([2]int{5, 5}, [2]int{3, 4}, [2]int{2, 4}, [2]int{3, 4}, [2]int{2, 5}, [2]int{0, 3}), Config{}, errors.ErrUnsupported},
+		{"HE-AAC of AAC Main", asc([2]int{5, 5}, [2]int{7, 4}, [2]int{2, 4}, [2]int{4, 4}, [2]int{1, 5}, [2]int{0, 3}), Config{}, errors.ErrUnsupported},
 		{"AAC Main", []byte{0x0a, 0x10}, Config{}, errors.ErrUnsupported},
 		{"AAC LTP", []byte{0x22, 0x10}, Config{}, errors.ErrUnsupported},
 		{"ER AAC LC", asc([2]int{17, 5}, [2]int{4, 4}, [2]int{2, 4}, [2]int{0, 3}), Config{}, errors.ErrUnsupported},

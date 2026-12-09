@@ -49,7 +49,15 @@ const sketches = 32
 // fixture is what fixtures.json holds of a fixture: what ffmpeg's decoder
 // decodes it to, as its energy and its sketches, and what its frames use.
 type fixture struct {
-	Frames int `json:"frames"`
+	// Source and About tell, of a file not made by ffmpeg's encoder, where
+	// it comes from and what it is.
+	Source string `json:"source,omitempty"`
+	About  string `json:"about,omitempty"`
+	Frames int    `json:"frames"`
+	// Rate and Channels are what the decoder outputs, of a file of
+	// HE-AAC.
+	Rate     int `json:"rate,omitempty"`
+	Channels int `json:"channels,omitempty"`
 	// Energy is the sum of the squares of ffmpeg's samples.
 	Energy float64 `json:"energy"`
 	// Sketches are the sums of ffmpeg's samples, each multiplied by a
@@ -57,7 +65,48 @@ type fixture struct {
 	Sketches [sketches]float64 `json:"sketches"`
 	// SNR is the decoder's against ffmpeg's decode, when it was made.
 	SNR   float64 `json:"snr"`
-	Tools toolUse `json:"tools"`
+	Tools toolUse `json:"tools,omitempty"`
+}
+
+// readFixtures reads fixtures.json.
+func readFixtures(t testing.TB) map[string]*fixture {
+	t.Helper()
+	want := map[string]*fixture{}
+	b, err := os.ReadFile(filepath.Join("testdata", "fixtures.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(b, &want); err != nil {
+		t.Fatal(err)
+	}
+	return want
+}
+
+// writeFixtures writes fixtures.json again.
+func writeFixtures(t testing.TB, want map[string]*fixture) {
+	t.Helper()
+	b, err := json.MarshalIndent(want, "", "\t")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join("testdata", "fixtures.json"), append(b, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// sketchSNR estimates the SNR of a decode, interleaved stereo, of
+// channels, against the fixture's: as the sketches are linear, the
+// difference of the decode's sketches and ffmpeg's are sketches of the
+// difference of the decodes, and the mean of their squares estimates its
+// energy, within a dB or two.
+func sketchSNR(w *fixture, ours []float32, channels int) float64 {
+	got := sketch(ours, channels, true)
+	var noise float64
+	for k := range got {
+		d := got[k] - w.Sketches[k]
+		noise += d * d / sketches
+	}
+	return 10 * math.Log10(w.Energy/noise)
 }
 
 // sketch computes the sketches of samples, interleaved, of channels of
@@ -93,18 +142,10 @@ func sketch(pcm []float32, channels int, stereo bool) [sketches]float64 {
 // energy, within a dB or two.
 func TestFixtures(t *testing.T) {
 	path := filepath.Join("testdata", "fixtures.json")
-	want := map[string]*fixture{}
 	if *update {
 		haveFFmpeg(t)
-	} else {
-		b, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := json.Unmarshal(b, &want); err != nil {
-			t.Fatal(err)
-		}
 	}
+	want := readFixtures(t)
 	for _, e := range fixtures {
 		t.Run(e.name, func(t *testing.T) {
 			file := filepath.Join("testdata", e.name+".aac")
@@ -124,7 +165,7 @@ func TestFixtures(t *testing.T) {
 					energy += float64(v) * float64(v)
 				}
 				snr, _, _ := compare(ref, e.channels, ours, shared)
-				want[e.name] = &fixture{len(ours) / 2 / FrameLength, energy, sketch(ref, e.channels, false), math.Round(snr*10) / 10, use}
+				want[e.name] = &fixture{Frames: len(ours) / 2 / FrameLength, Energy: energy, Sketches: sketch(ref, e.channels, false), SNR: math.Round(snr*10) / 10, Tools: use}
 			}
 			w := want[e.name]
 			if w == nil {
@@ -138,13 +179,7 @@ func TestFixtures(t *testing.T) {
 					t.Errorf("%d frames use %s, want %d", use[k], k, w.Tools[k])
 				}
 			}
-			got := sketch(ours, e.channels, true)
-			var noise float64
-			for k := range got {
-				d := got[k] - w.Sketches[k]
-				noise += d * d / sketches
-			}
-			snr := 10 * math.Log10(w.Energy/noise)
+			snr := sketchSNR(w, ours, e.channels)
 			t.Logf("SNR about %.1f dB (%.1f dB when made); %v", snr, w.SNR, use)
 			if snr < 110 {
 				t.Errorf("SNR about %.1f dB", snr)

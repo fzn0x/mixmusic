@@ -1,7 +1,9 @@
 package main
 
 import (
+	"math"
 	"slices"
+	"strconv"
 
 	"github.com/egoist/mygo/ui"
 
@@ -17,17 +19,25 @@ func init() { addSettings(soundRows, 20, (*shell).crossfadeRow) }
 func (s *shell) crossfadeRow(c *ui.Context) {
 	k := &s.lk
 	desc := locales.CrossfadeOff()
+	secs := s.set.CrossfadeSecs()
+	whole := secs == math.Trunc(secs)
 	switch {
+	case s.set.Automix && secs == 0:
+		desc = locales.CrossfadeAutomixOn(settings.AutomixFade)
+	case s.set.Automix && whole:
+		desc = locales.CrossfadeAutomixOn(int(secs))
 	case s.set.Automix:
-		desc = locales.CrossfadeAutomixOn(int(s.set.Fade().Seconds()))
-	case s.set.Crossfade > 0:
-		desc = locales.CrossfadeOverlap(s.set.Crossfade)
+		desc = locales.CrossfadeAutomixOnFraction(halves(secs))
+	case secs > 0 && whole:
+		desc = locales.CrossfadeOverlap(int(secs))
+	case secs > 0:
+		desc = locales.CrossfadeOverlapFraction(halves(secs))
 	}
 	s.row(c, locales.CrossfadeTitle(), desc, func() {
 		ui.Column(c).Gap(10).AlignItems(ui.End).Children(func() {
-			v := float64(s.set.Crossfade)
-			if ui.StepSlider(c.Key("crossfade"), &v, 0, 12, 1).Width(200).Label(locales.CrossfadeTitle()).Changed() {
-				s.set.Crossfade = int(v + 0.5)
+			v := secs
+			if ui.StepSlider(c.Key("crossfade"), &v, 0, settings.MaxCrossfade, settings.CrossfadeStep).Width(200).Label(locales.CrossfadeTitle()).Changed() {
+				s.set.SetCrossfade(v)
 				s.save()
 			}
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
@@ -49,6 +59,11 @@ func (s *shell) crossfadeRow(c *ui.Context) {
 		})
 	}, locales.CrossfadeAutomix(), locales.CrossfadeLongestBlend(), locales.CrossfadeMatchKeys())
 }
+
+// halves writes secs, a number of seconds in steps of half a second, as
+// 2.5: the fraction crossfadeOverlapFraction and crossfadeAutomixOnFraction
+// take, which their translations write as their language does.
+func halves(secs float64) string { return strconv.FormatFloat(secs, 'f', 1, 64) }
 
 // longestBlend chooses Automix's longest blend, in bars.
 func (s *shell) longestBlend(c *ui.Context) {

@@ -1296,6 +1296,52 @@
   "@audioTrackOriginal": {
     "description": "A video's original audio: the first choice of Audio language (audioLanguageTitle), which plays it, and what an audio track is in the Audio track menu and Track info ({kind} of audioTrackName)."
   },
+  "autoplayHiddenBack": "{count, plural, one {# hidden song is back in suggestions} other {# hidden songs are back in suggestions}}",
+  "@autoplayHiddenBack": {
+    "description": "The notice that shows after Bring back hidden songs in Settings › Playback › Sound, with how many came back.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoplayHiddenBring": "Bring back",
+  "@autoplayHiddenBring": {
+    "description": "The button of the row Bring back hidden songs in Settings › Playback › Sound, under Autoplay plays, that lets the songs hidden from suggestions suggest themselves again."
+  },
+  "autoplayHiddenDesc": "{count, plural, =0 {No songs are hidden from suggestions. Hide from suggestions, in the menu of a suggested song, keeps one out of autoplay and the shelves of Home without a dislike on YouTube Music.} one {# song is hidden from suggestions: autoplay and the shelves of Home leave it out, and nothing was sent to YouTube Music. Bringing it back lets it suggest itself again.} other {# songs are hidden from suggestions: autoplay and the shelves of Home leave them out, and nothing was sent to YouTube Music. Bringing them back lets them suggest themselves again.}}",
+  "@autoplayHiddenDesc": {
+    "description": "Under the title of the row Bring back hidden songs in Settings › Playback › Sound: how many songs the user hid from suggestions, and what hiding does.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoplayHiddenTitle": "Bring back hidden songs",
+  "@autoplayHiddenTitle": {
+    "description": "The title of the row in Settings › Playback › Sound, under Autoplay plays, whose button lets the songs hidden from suggestions come back."
+  },
+  "autoplayPlaysBalanced": "Balanced",
+  "@autoplayPlaysBalanced": {
+    "description": "The middle choice of Autoplay plays in Settings › Playback › Sound: about 1 song in 3 that autoplay adds is by an artist new to the user."
+  },
+  "autoplayPlaysDesc": "How many of the songs autoplay adds are by artists new to you: about 1 in 6 on Familiar, 1 in 3 on Balanced and 1 in 2 on Discover, moving a little with the new and familiar songs you finish or skip. MixMusic learns what you like from what you play, finish, skip and like on this computer, and tells no service.",
+  "@autoplayPlaysDesc": {
+    "description": "Under the title of Autoplay plays in Settings › Playback › Sound: what the three choices do, and that what is learned stays on this computer."
+  },
+  "autoplayPlaysDiscover": "Discover",
+  "@autoplayPlaysDiscover": {
+    "description": "The last choice of Autoplay plays in Settings › Playback › Sound: about 1 song in 2 that autoplay adds is by an artist new to the user."
+  },
+  "autoplayPlaysFamiliar": "Familiar",
+  "@autoplayPlaysFamiliar": {
+    "description": "The first choice of Autoplay plays in Settings › Playback › Sound: about 1 song in 6 that autoplay adds is by an artist new to the user."
+  },
+  "autoplayPlaysTitle": "Autoplay plays",
+  "@autoplayPlaysTitle": {
+    "description": "The title of the choice in Settings › Playback › Sound, under Autoplay, between Familiar, Balanced and Discover: how many of the songs autoplay adds are by artists new to the user."
+  },
   "backupAbout": "Saves your library, settings and add-ons in a file, to restore here or on another computer.",
   "@backupAbout": {
     "description": "Settings › Desktop › Backups: what the Back up row does, under its title."
@@ -11512,6 +11558,10 @@
       }
     }
   },
+  "panelHideSuggestion": "Hide from suggestions",
+  "@panelHideSuggestion": {
+    "description": "An item of the menu of a song that autoplay or a shelf of Home suggested: keeps the song out of autoplay and of the shelves without a dislike on YouTube Music."
+  },
   "panelLike": "Add to liked songs",
   "panelLinkCopied": "Copied the link",
   "panelMadeWithAI": "{line} · made with AI",
@@ -11607,6 +11657,15 @@
   "panelStartRadio": "Start radio",
   "panelStartingRadio": "Starting a radio of {title}…",
   "@panelStartingRadio": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "panelSuggestionHidden": "{title} is hidden from suggestions",
+  "@panelSuggestionHidden": {
+    "description": "The notice, with Undo, that shows after Hide from suggestions in the menu of a song. {title} is the song's title.",
     "placeholders": {
       "title": {
         "type": "String"
@@ -11872,6 +11931,40 @@
   "phoneTabMore": "More",
   "@phoneTabMore": {
     "description": "On a phone, the last tab of the bar at the foot of the window, and the title of its page, which lists the pages the bar has no room for: Explore, Podcasts, Stats, Marketplace and Settings."
+  },
+  "pickedReasonArtist": "Because you play {artist}",
+  "@pickedReasonArtist": {
+    "description": "A line on a card of the Picked for you shelf of Home: the song is there because the user plays its artist. {artist} is the artist's name.",
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "pickedReasonFollow": "By an artist you follow",
+  "@pickedReasonFollow": {
+    "description": "A line on a card of the Picked for you shelf of Home: the song is by an artist the user follows."
+  },
+  "pickedReasonHistory": "Back from your history",
+  "@pickedReasonHistory": {
+    "description": "A line on a card of the Picked for you shelf of Home: the user played the song before, and it comes back."
+  },
+  "pickedReasonLike": "One of your likes",
+  "@pickedReasonLike": {
+    "description": "A line on a card of the Picked for you shelf of Home: the user liked the song."
+  },
+  "pickedReasonNew": "New artist for you",
+  "@pickedReasonNew": {
+    "description": "A line on a card of the Picked for you shelf of Home: the song is by an artist the user never played."
+  },
+  "pickedReasonSong": "Like {song}",
+  "@pickedReasonSong": {
+    "description": "A line on a card of the Picked for you shelf of Home: the song comes from the radio of another song the user plays. {song} is that song's title.",
+    "placeholders": {
+      "song": {
+        "type": "String"
+      }
+    }
   },
   "pitchAt": "{pitch}, {ratio}.",
   "@pitchAt": {
@@ -16289,6 +16382,14 @@
     }
   },
   "shelvesNewReleases": "New from artists you follow",
+  "shelvesNotPlayedLately": "Not played lately",
+  "@shelvesNotPlayedLately": {
+    "description": "The title of a shelf of Home that the user adds through Edit home, Add a shelf: songs the user played a lot before and little in the last 30 days. Also its name in the menu of Add a shelf."
+  },
+  "shelvesPicked": "Picked for you",
+  "@shelvesPicked": {
+    "description": "The title of a shelf of Home that the user adds through Edit home, Add a shelf: songs MixMusic picks from what the user plays on this computer. Also its name in the menu of Add a shelf."
+  },
   "shelvesTopMonth": "Most played this month",
   "shortListFirst": "Showing the first {got, number} {noun, select, albums {albums} artists {artists} playlists {playlists} podcasts {podcasts} songs {songs} other {items}}{cut, select, youtube {, as far as MixMusic reads a list} service {, the most {source} gives apps} other {}}",
   "@shortListFirst": {

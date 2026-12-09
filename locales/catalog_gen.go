@@ -4782,6 +4782,158 @@ func (msgs Messages) AudioTrackOriginal() string {
 	return Catalog.Format(msgs.locale, "audioTrackOriginal", nil)
 }
 
+// AutoplayHiddenBack says "{count, plural, one {# hidden song is back in suggestions} other {# hidden songs are back in suggestions}}"
+// in the language the app shows.
+//
+// The notice that shows after Bring back hidden songs in Settings ›
+// Playback › Sound, with how many came back.
+func AutoplayHiddenBack(count int) string { return In(i18n.Locale()).AutoplayHiddenBack(count) }
+
+// AutoplayHiddenBack says "{count, plural, one {# hidden song is back in suggestions} other {# hidden songs are back in suggestions}}"
+// in the language of msgs.
+//
+// The notice that shows after Bring back hidden songs in Settings ›
+// Playback › Sound, with how many came back.
+func (msgs Messages) AutoplayHiddenBack(count int) string {
+	return Catalog.Format(msgs.locale, "autoplayHiddenBack", map[string]any{"count": count})
+}
+
+// AutoplayHiddenBring says "Bring back"
+// in the language the app shows.
+//
+// The button of the row Bring back hidden songs in Settings › Playback
+// › Sound, under Autoplay plays, that lets the songs hidden from
+// suggestions suggest themselves again.
+func AutoplayHiddenBring() string { return In(i18n.Locale()).AutoplayHiddenBring() }
+
+// AutoplayHiddenBring says "Bring back"
+// in the language of msgs.
+//
+// The button of the row Bring back hidden songs in Settings › Playback
+// › Sound, under Autoplay plays, that lets the songs hidden from
+// suggestions suggest themselves again.
+func (msgs Messages) AutoplayHiddenBring() string {
+	return Catalog.Format(msgs.locale, "autoplayHiddenBring", nil)
+}
+
+// AutoplayHiddenDesc says "{count, plural, =0 {No songs are hidden from suggestions. Hide from suggestions, in the menu of a suggested song, kee…"
+// in the language the app shows.
+//
+// Under the title of the row Bring back hidden songs in Settings ›
+// Playback › Sound: how many songs the user hid from suggestions, and
+// what hiding does.
+func AutoplayHiddenDesc(count int) string { return In(i18n.Locale()).AutoplayHiddenDesc(count) }
+
+// AutoplayHiddenDesc says "{count, plural, =0 {No songs are hidden from suggestions. Hide from suggestions, in the menu of a suggested song, kee…"
+// in the language of msgs.
+//
+// Under the title of the row Bring back hidden songs in Settings ›
+// Playback › Sound: how many songs the user hid from suggestions, and
+// what hiding does.
+func (msgs Messages) AutoplayHiddenDesc(count int) string {
+	return Catalog.Format(msgs.locale, "autoplayHiddenDesc", map[string]any{"count": count})
+}
+
+// AutoplayHiddenTitle says "Bring back hidden songs"
+// in the language the app shows.
+//
+// The title of the row in Settings › Playback › Sound, under Autoplay
+// plays, whose button lets the songs hidden from suggestions come back.
+func AutoplayHiddenTitle() string { return In(i18n.Locale()).AutoplayHiddenTitle() }
+
+// AutoplayHiddenTitle says "Bring back hidden songs"
+// in the language of msgs.
+//
+// The title of the row in Settings › Playback › Sound, under Autoplay
+// plays, whose button lets the songs hidden from suggestions come back.
+func (msgs Messages) AutoplayHiddenTitle() string {
+	return Catalog.Format(msgs.locale, "autoplayHiddenTitle", nil)
+}
+
+// AutoplayPlaysBalanced says "Balanced"
+// in the language the app shows.
+//
+// The middle choice of Autoplay plays in Settings › Playback › Sound:
+// about 1 song in 3 that autoplay adds is by an artist new to the user.
+func AutoplayPlaysBalanced() string { return In(i18n.Locale()).AutoplayPlaysBalanced() }
+
+// AutoplayPlaysBalanced says "Balanced"
+// in the language of msgs.
+//
+// The middle choice of Autoplay plays in Settings › Playback › Sound:
+// about 1 song in 3 that autoplay adds is by an artist new to the user.
+func (msgs Messages) AutoplayPlaysBalanced() string {
+	return Catalog.Format(msgs.locale, "autoplayPlaysBalanced", nil)
+}
+
+// AutoplayPlaysDesc says "How many of the songs autoplay adds are by artists new to you: about 1 in 6 on Familiar, 1 in 3 on Balanced and 1 in …"
+// in the language the app shows.
+//
+// Under the title of Autoplay plays in Settings › Playback › Sound:
+// what the three choices do, and that what is learned stays on this
+// computer.
+func AutoplayPlaysDesc() string { return In(i18n.Locale()).AutoplayPlaysDesc() }
+
+// AutoplayPlaysDesc says "How many of the songs autoplay adds are by artists new to you: about 1 in 6 on Familiar, 1 in 3 on Balanced and 1 in …"
+// in the language of msgs.
+//
+// Under the title of Autoplay plays in Settings › Playback › Sound:
+// what the three choices do, and that what is learned stays on this
+// computer.
+func (msgs Messages) AutoplayPlaysDesc() string {
+	return Catalog.Format(msgs.locale, "autoplayPlaysDesc", nil)
+}
+
+// AutoplayPlaysDiscover says "Discover"
+// in the language the app shows.
+//
+// The last choice of Autoplay plays in Settings › Playback › Sound:
+// about 1 song in 2 that autoplay adds is by an artist new to the user.
+func AutoplayPlaysDiscover() string { return In(i18n.Locale()).AutoplayPlaysDiscover() }
+
+// AutoplayPlaysDiscover says "Discover"
+// in the language of msgs.
+//
+// The last choice of Autoplay plays in Settings › Playback › Sound:
+// about 1 song in 2 that autoplay adds is by an artist new to the user.
+func (msgs Messages) AutoplayPlaysDiscover() string {
+	return Catalog.Format(msgs.locale, "autoplayPlaysDiscover", nil)
+}
+
+// AutoplayPlaysFamiliar says "Familiar"
+// in the language the app shows.
+//
+// The first choice of Autoplay plays in Settings › Playback › Sound:
+// about 1 song in 6 that autoplay adds is by an artist new to the user.
+func AutoplayPlaysFamiliar() string { return In(i18n.Locale()).AutoplayPlaysFamiliar() }
+
+// AutoplayPlaysFamiliar says "Familiar"
+// in the language of msgs.
+//
+// The first choice of Autoplay plays in Settings › Playback › Sound:
+// about 1 song in 6 that autoplay adds is by an artist new to the user.
+func (msgs Messages) AutoplayPlaysFamiliar() string {
+	return Catalog.Format(msgs.locale, "autoplayPlaysFamiliar", nil)
+}
+
+// AutoplayPlaysTitle says "Autoplay plays"
+// in the language the app shows.
+//
+// The title of the choice in Settings › Playback › Sound, under
+// Autoplay, between Familiar, Balanced and Discover: how many of the songs
+// autoplay adds are by artists new to the user.
+func AutoplayPlaysTitle() string { return In(i18n.Locale()).AutoplayPlaysTitle() }
+
+// AutoplayPlaysTitle says "Autoplay plays"
+// in the language of msgs.
+//
+// The title of the choice in Settings › Playback › Sound, under
+// Autoplay, between Familiar, Balanced and Discover: how many of the songs
+// autoplay adds are by artists new to the user.
+func (msgs Messages) AutoplayPlaysTitle() string {
+	return Catalog.Format(msgs.locale, "autoplayPlaysTitle", nil)
+}
+
 // BackupAbout says "Saves your library, settings and add-ons in a file, to restore here or on another computer."
 // in the language the app shows.
 //
@@ -36734,6 +36886,24 @@ func (msgs Messages) PanelHiddenNote(line string) string {
 	return Catalog.Format(msgs.locale, "panelHiddenNote", map[string]any{"line": line})
 }
 
+// PanelHideSuggestion says "Hide from suggestions"
+// in the language the app shows.
+//
+// An item of the menu of a song that autoplay or a shelf of Home suggested:
+// keeps the song out of autoplay and of the shelves without a dislike on
+// YouTube Music.
+func PanelHideSuggestion() string { return In(i18n.Locale()).PanelHideSuggestion() }
+
+// PanelHideSuggestion says "Hide from suggestions"
+// in the language of msgs.
+//
+// An item of the menu of a song that autoplay or a shelf of Home suggested:
+// keeps the song out of autoplay and of the shelves without a dislike on
+// YouTube Music.
+func (msgs Messages) PanelHideSuggestion() string {
+	return Catalog.Format(msgs.locale, "panelHideSuggestion", nil)
+}
+
 // PanelLike says "Add to liked songs"
 // in the language the app shows.
 func PanelLike() string { return In(i18n.Locale()).PanelLike() }
@@ -36968,6 +37138,24 @@ func PanelStartingRadio(title string) string { return In(i18n.Locale()).PanelSta
 // in the language of msgs.
 func (msgs Messages) PanelStartingRadio(title string) string {
 	return Catalog.Format(msgs.locale, "panelStartingRadio", map[string]any{"title": title})
+}
+
+// PanelSuggestionHidden says "{title} is hidden from suggestions"
+// in the language the app shows.
+//
+// The notice, with Undo, that shows after Hide from suggestions in the menu
+// of a song. {title} is the song's title.
+func PanelSuggestionHidden(title string) string {
+	return In(i18n.Locale()).PanelSuggestionHidden(title)
+}
+
+// PanelSuggestionHidden says "{title} is hidden from suggestions"
+// in the language of msgs.
+//
+// The notice, with Undo, that shows after Hide from suggestions in the menu
+// of a song. {title} is the song's title.
+func (msgs Messages) PanelSuggestionHidden(title string) string {
+	return Catalog.Format(msgs.locale, "panelSuggestionHidden", map[string]any{"title": title})
 }
 
 // PanelUnlike says "Remove from liked songs"
@@ -37742,6 +37930,102 @@ func PhoneTabMore() string { return In(i18n.Locale()).PhoneTabMore() }
 // Explore, Podcasts, Stats, Marketplace and Settings.
 func (msgs Messages) PhoneTabMore() string {
 	return Catalog.Format(msgs.locale, "phoneTabMore", nil)
+}
+
+// PickedReasonArtist says "Because you play {artist}"
+// in the language the app shows.
+//
+// A line on a card of the Picked for you shelf of Home: the song is there
+// because the user plays its artist. {artist} is the artist's name.
+func PickedReasonArtist(artist string) string { return In(i18n.Locale()).PickedReasonArtist(artist) }
+
+// PickedReasonArtist says "Because you play {artist}"
+// in the language of msgs.
+//
+// A line on a card of the Picked for you shelf of Home: the song is there
+// because the user plays its artist. {artist} is the artist's name.
+func (msgs Messages) PickedReasonArtist(artist string) string {
+	return Catalog.Format(msgs.locale, "pickedReasonArtist", map[string]any{"artist": artist})
+}
+
+// PickedReasonFollow says "By an artist you follow"
+// in the language the app shows.
+//
+// A line on a card of the Picked for you shelf of Home: the song is by an
+// artist the user follows.
+func PickedReasonFollow() string { return In(i18n.Locale()).PickedReasonFollow() }
+
+// PickedReasonFollow says "By an artist you follow"
+// in the language of msgs.
+//
+// A line on a card of the Picked for you shelf of Home: the song is by an
+// artist the user follows.
+func (msgs Messages) PickedReasonFollow() string {
+	return Catalog.Format(msgs.locale, "pickedReasonFollow", nil)
+}
+
+// PickedReasonHistory says "Back from your history"
+// in the language the app shows.
+//
+// A line on a card of the Picked for you shelf of Home: the user played the
+// song before, and it comes back.
+func PickedReasonHistory() string { return In(i18n.Locale()).PickedReasonHistory() }
+
+// PickedReasonHistory says "Back from your history"
+// in the language of msgs.
+//
+// A line on a card of the Picked for you shelf of Home: the user played the
+// song before, and it comes back.
+func (msgs Messages) PickedReasonHistory() string {
+	return Catalog.Format(msgs.locale, "pickedReasonHistory", nil)
+}
+
+// PickedReasonLike says "One of your likes"
+// in the language the app shows.
+//
+// A line on a card of the Picked for you shelf of Home: the user liked the
+// song.
+func PickedReasonLike() string { return In(i18n.Locale()).PickedReasonLike() }
+
+// PickedReasonLike says "One of your likes"
+// in the language of msgs.
+//
+// A line on a card of the Picked for you shelf of Home: the user liked the
+// song.
+func (msgs Messages) PickedReasonLike() string {
+	return Catalog.Format(msgs.locale, "pickedReasonLike", nil)
+}
+
+// PickedReasonNew says "New artist for you"
+// in the language the app shows.
+//
+// A line on a card of the Picked for you shelf of Home: the song is by an
+// artist the user never played.
+func PickedReasonNew() string { return In(i18n.Locale()).PickedReasonNew() }
+
+// PickedReasonNew says "New artist for you"
+// in the language of msgs.
+//
+// A line on a card of the Picked for you shelf of Home: the song is by an
+// artist the user never played.
+func (msgs Messages) PickedReasonNew() string {
+	return Catalog.Format(msgs.locale, "pickedReasonNew", nil)
+}
+
+// PickedReasonSong says "Like {song}"
+// in the language the app shows.
+//
+// A line on a card of the Picked for you shelf of Home: the song comes from
+// the radio of another song the user plays. {song} is that song's title.
+func PickedReasonSong(song string) string { return In(i18n.Locale()).PickedReasonSong(song) }
+
+// PickedReasonSong says "Like {song}"
+// in the language of msgs.
+//
+// A line on a card of the Picked for you shelf of Home: the song comes from
+// the radio of another song the user plays. {song} is that song's title.
+func (msgs Messages) PickedReasonSong(song string) string {
+	return Catalog.Format(msgs.locale, "pickedReasonSong", map[string]any{"song": song})
 }
 
 // PitchAt says "{pitch}, {ratio}."
@@ -49376,6 +49660,42 @@ func ShelvesNewReleases() string { return In(i18n.Locale()).ShelvesNewReleases()
 // in the language of msgs.
 func (msgs Messages) ShelvesNewReleases() string {
 	return Catalog.Format(msgs.locale, "shelvesNewReleases", nil)
+}
+
+// ShelvesNotPlayedLately says "Not played lately"
+// in the language the app shows.
+//
+// The title of a shelf of Home that the user adds through Edit home, Add a
+// shelf: songs the user played a lot before and little in the last 30 days.
+// Also its name in the menu of Add a shelf.
+func ShelvesNotPlayedLately() string { return In(i18n.Locale()).ShelvesNotPlayedLately() }
+
+// ShelvesNotPlayedLately says "Not played lately"
+// in the language of msgs.
+//
+// The title of a shelf of Home that the user adds through Edit home, Add a
+// shelf: songs the user played a lot before and little in the last 30 days.
+// Also its name in the menu of Add a shelf.
+func (msgs Messages) ShelvesNotPlayedLately() string {
+	return Catalog.Format(msgs.locale, "shelvesNotPlayedLately", nil)
+}
+
+// ShelvesPicked says "Picked for you"
+// in the language the app shows.
+//
+// The title of a shelf of Home that the user adds through Edit home, Add a
+// shelf: songs MixMusic picks from what the user plays on this computer.
+// Also its name in the menu of Add a shelf.
+func ShelvesPicked() string { return In(i18n.Locale()).ShelvesPicked() }
+
+// ShelvesPicked says "Picked for you"
+// in the language of msgs.
+//
+// The title of a shelf of Home that the user adds through Edit home, Add a
+// shelf: songs MixMusic picks from what the user plays on this computer.
+// Also its name in the menu of Add a shelf.
+func (msgs Messages) ShelvesPicked() string {
+	return Catalog.Format(msgs.locale, "shelvesPicked", nil)
 }
 
 // ShelvesTopMonth says "Most played this month"

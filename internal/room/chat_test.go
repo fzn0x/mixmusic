@@ -370,7 +370,15 @@ func TestMutedMove(t *testing.T) {
 		t.Fatalf("asked to host with %d muted", len(e.Seats.Muted))
 	}
 	srv := <-opened
-	if got := srv.MutedKeys(); len(got) != MaxGuests {
-		t.Fatalf("the new room mutes %d", len(got))
+	// The new room takes its seats, the mutes among them, as Serve starts,
+	// on a goroutine of its own, before it lets anyone in.
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
+		got := srv.MutedKeys()
+		if len(got) == MaxGuests {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the new room mutes %d", len(got))
+		}
 	}
 }

@@ -95,3 +95,26 @@ func TestAddCollectionKeepsTakenOut(t *testing.T) {
 		t.Errorf("after the playlist went, the downloads hold %+v", m.Status())
 	}
 }
+
+// TestNotHeld names the tracks a collection's download never held, whatever
+// became of the ones it held.
+func TestNotHeld(t *testing.T) {
+	f := &fetcher{}
+	m := open(t, t.TempDir(), Options{Fetcher: f})
+	held, removed, fresh, again := yt("hhhhhhhhhhh", "Paper Lanterns"), yt("rrrrrrrrrrr", "Low Tide Choir"),
+		yt("nnnnnnnnnnn", "Neon Orchard"), yt("ddddddddddd", "Glass Harbor")
+	p := Collection{ID: "playlist:p", Kind: "playlist", Title: "Road Trip"}
+	now := []media.Track{held, removed, fresh, again, again, {}}
+
+	if got := m.Snapshot().NotHeld(p.ID, now); len(got) != 4 {
+		t.Errorf("a playlist not downloaded misses %d of 4 tracks", len(got))
+	}
+	m.AddCollection(p, []media.Track{held, removed}, "best")
+	m.Start()
+	until(t, "the downloads", func() bool { return m.Status().Waiting == 0 })
+	m.Remove(removed.ID)
+	got := m.Snapshot().NotHeld(p.ID, now)
+	if len(got) != 2 || got[0].ID != fresh.ID || got[1].ID != again.ID {
+		t.Errorf("the playlist misses %v, not the tracks added", got)
+	}
+}

@@ -615,7 +615,7 @@ func TestDeckLoopKeepsItsSilence(t *testing.T) {
 		part{true, 3 * time.Second}, part{false, time.Second})
 	file := wavOf(Rate, ch, in)
 	l := newDeckLoop(frames(500*time.Millisecond), frames(3*time.Second), 2)
-	d := newDeckLooping("a", 0, nil, l, SilenceSkipped, wavOpener(map[string][]byte{"a": file}), func() {})
+	d := newDeckLooping("a", 0, nil, l, SilenceSkipped, wavOpener(map[string][]byte{"a": file}), func() {}, nil)
 	defer d.close()
 	got := drain(t, d)
 	if l.failed.Load() {
@@ -633,7 +633,7 @@ func TestDeckLoopFailsAfterSilencePassed(t *testing.T) {
 	const ch = 2
 	in := trackOf(ch, part{false, time.Second}, part{true, 3 * time.Second}, part{false, 3 * time.Second})
 	file := wavOf(Rate, ch, in)
-	d := newDeckLooping("a", 0, nil, nil, SilenceSkipped, wavOpener(map[string][]byte{"a": file}), func() {})
+	d := newDeckLooping("a", 0, nil, nil, SilenceSkipped, wavOpener(map[string][]byte{"a": file}), func() {}, nil)
 	defer d.close()
 	waitFor(t, func() bool { r := d.ring.Load(); return r.drops.Load() != nil })
 	l := newDeckLoop(frames(6*time.Second), frames(time.Second), 2)

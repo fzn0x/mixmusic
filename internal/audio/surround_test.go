@@ -50,7 +50,7 @@ func TestRingOfSixChannels(t *testing.T) {
 // surroundDeck returns a deck that plays frames of channels from ring,
 // at its full level: frame f of channel c is value(f, c).
 func surroundDeck(channels, n int, value func(f, c int) float32, downmix *[2][6]float32) *deck {
-	d := &deck{gain: ramp{value: 1, target: 1}, trim: newSmoother(1, glide), speed: 1, changed: make(chan struct{}, 1)}
+	d := &deck{gain: ramp{value: 1, target: 1}, trim: newSmoother(1, glide, Rate), speed: 1, changed: make(chan struct{}, 1)}
 	d.lkfs.Store(math.Float64bits(math.NaN()))
 	r := newRing(0, channels)
 	pcm := make([]float32, channels*n)
@@ -73,7 +73,7 @@ func renderDecks(t *testing.T, ch, n int, decks ...*deck) []float32 {
 	t.Helper()
 	e := NewEngine(fileOpener, (&fakeDevice{}).start, newRecorder())
 	t.Cleanup(e.Close)
-	e.master = newSmoother(1, glide)
+	e.master = newSmoother(1, glide, Rate)
 	e.mu.Lock()
 	for i, d := range decks {
 		e.decks[i] = d
@@ -389,7 +389,7 @@ func BenchmarkRenderSurround(b *testing.B) {
 		b.Run(map[int]string{6: "six", 2: "two"}[ch], func(b *testing.B) {
 			e := NewEngine(fileOpener, (&fakeDevice{}).start, newRecorder())
 			defer e.Close()
-			e.master = newSmoother(1, glide)
+			e.master = newSmoother(1, glide, Rate)
 			e.normalize = true
 			e.eq.set(true, [len(Bands)]float64{3, 0, -2, 0, 1, 0, 0, 2, 0, -1}, 0)
 			d := surroundDeck(6, 1, chTone, nil)

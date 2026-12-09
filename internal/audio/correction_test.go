@@ -81,7 +81,7 @@ func TestCorrectionPlaysItsFilters(t *testing.T) {
 				if f.Type == CorrectionPeak {
 					// Blink's peaking filter, which is the cookbook's.
 					var b biquad
-					b.set(peaking, f.Hz, f.Q, f.Gain)
+					b.set(peaking, f.Hz, f.Q, f.Gain, Rate)
 					b.process(x, 1)
 					continue
 				}
@@ -105,7 +105,7 @@ func TestCorrectionResponse(t *testing.T) {
 		want := correctionOfTest.Preamp
 		for _, f := range correctionOfTest.Filters {
 			var b biquad
-			b.set(correctionKinds[f.Type], f.Hz, f.Q, f.Gain)
+			b.set(correctionKinds[f.Type], f.Hz, f.Q, f.Gain, Rate)
 			want += 10 * math.Log10(b.gainAt(hz))
 		}
 		in := soundTone(Rate, 2, hz, [maxChannels]float64{0.3, 0.3}, 0)
@@ -186,17 +186,17 @@ func TestCorrectionForgets(t *testing.T) {
 // knows, the first MaxCorrectionFilters of them.
 func TestCorrectionSkipsWhatItDoesntKnow(t *testing.T) {
 	c := Correction{Filters: []CorrectionFilter{{"BP", 1000, 0, 1}, {CorrectionPeak, 1000, 3, 1}}}
-	if ch := newChain(c); len(ch.filters) != 1 || ch.gain != 1 {
+	if ch := newChain(c, Rate); len(ch.filters) != 1 || ch.gain != 1 {
 		t.Errorf("a band-pass and a peak: %+v", ch)
 	}
 	c.Filters = make([]CorrectionFilter, 30)
 	for i := range c.Filters {
 		c.Filters[i] = CorrectionFilter{CorrectionPeak, 1000, 1, 1}
 	}
-	if ch := newChain(c); len(ch.filters) != MaxCorrectionFilters {
+	if ch := newChain(c, Rate); len(ch.filters) != MaxCorrectionFilters {
 		t.Errorf("30 filters play %d", len(ch.filters))
 	}
-	if newChain(Correction{}) != nil || newChain(Correction{Filters: []CorrectionFilter{}}) != nil {
+	if newChain(Correction{}, Rate) != nil || newChain(Correction{Filters: []CorrectionFilter{}}, Rate) != nil {
 		t.Error("none has a chain")
 	}
 }

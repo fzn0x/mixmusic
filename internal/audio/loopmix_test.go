@@ -204,7 +204,7 @@ func TestEngineLoopMixWaitsForTheNextTrack(t *testing.T) {
 	rec := newRecorder()
 	e := NewEngine(open, dev.start, mixRecorder{rec})
 	dev.e = e
-	e.master = newSmoother(1, glide)
+	e.master = newSmoother(1, glide, Rate)
 	t.Cleanup(e.Close)
 	if err := e.Load(a, Cue{}); err != nil {
 		t.Fatal(err)
@@ -401,7 +401,7 @@ func TestLoopMixEntersOnTheBeat(t *testing.T) {
 		{8.2, 0, 4800, 8, false, "past the third line"},
 	} {
 		m := loopMix{enter: -1, tempo: 120, beat: c.beat, inBeat: 24000}
-		m.enterAt(in)
+		m.enterAt(in, Rate)
 		if c.waits {
 			if m.enter >= 0 || m.waited != quantum {
 				t.Errorf("%s: enters at %d, waited %d", c.description, m.enter, m.waited)
@@ -416,7 +416,7 @@ func TestLoopMixEntersOnTheBeat(t *testing.T) {
 	// Late, the frames to pass over must be there.
 	r.write.Store(4000)
 	m := loopMix{enter: -1, tempo: 120, beat: 0.2, inBeat: 24000}
-	if m.enterAt(in); m.enter >= 0 {
+	if m.enterAt(in, Rate); m.enter >= 0 {
 		t.Errorf("entered past %d frames of %d", m.skip, r.readable())
 	}
 }

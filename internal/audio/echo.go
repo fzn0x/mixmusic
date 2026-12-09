@@ -37,7 +37,9 @@ const (
 	MaxEchoDelay = 2 * time.Second
 	// MaxEchoFeedback is the most feedback: the repeats always fade.
 	MaxEchoFeedback = 0.9
-	// echoFrames is the frames the line holds: the longest delay's.
+	// echoFrames is the frames the line holds: the longest delay's at
+	// Rate. At a higher rate, which only an output that has its device to
+	// itself plays at, and which sets the echo aside, it holds less.
 	echoFrames = int(MaxEchoDelay * Rate / time.Second)
 )
 
@@ -66,22 +68,40 @@ type echo struct {
 	// quiet is how many frames the line has taken no sound above
 	// quietLevel.
 	quiet int
+	// rate is the rate of the samples it plays, and ramp the frames its
+	// input fades in over, 5 ms of them.
+	rate, ramp int
 }
 
 func newEcho() *echo {
 	return &echo{
-		fade: newSmoother(0, glide), feedback: newSmoother(0, glide),
-		wet: newSmoother(0, glide), dry: newSmoother(1, glide), rested: true,
+		fade: newSmoother(0, glide, Rate), feedback: newSmoother(0, glide, Rate),
+		wet: newSmoother(0, glide, Rate), dry: newSmoother(1, glide, Rate), rested: true,
+		rate: Rate, ramp: rampOf(Rate),
 	}
+}
+
+// rated has the echo play samples at rate: its delay and its glides last
+// as long, and it starts again from silence.
+func (f *echo) rated(rate int) {
+	f.rate, f.ramp = rate, rampOf(rate)
+	for _, s := range []*smoother{&f.fade, &f.feedback, &f.wet, &f.dry} {
+		s.at(rate)
+	}
+	if f.set.On {
+		f.want = echoDelay(f.set.Delay, rate)
+	}
+	f.delay, f.fading, f.stale = f.want, false, true
 }
 
 // newEchoLine makes the echo's line, off the audio thread.
 func newEchoLine() []float32 { return make([]float32, echoFrames*maxChannels) }
 
-// echoDelay is the frames of a delay, in its range.
-func echoDelay(d time.Duration) int {
+// echoDelay is the frames of a delay at rate, in its range, which the line
+// holds.
+func echoDelay(d time.Duration, rate int) int {
 	d = min(max(d, MinEchoDelay), MaxEchoDelay)
-	return max(1, min(int((d*Rate+time.Second/2)/time.Second), echoFrames))
+	return max(1, min(int(framesAt(d, int64(rate))), echoFrames))
 }
 
 // setTo has the stage glide to x.
@@ -91,7 +111,7 @@ func (f *echo) setTo(x Echo) {
 	if x.On {
 		f.wet.target, f.dry.target = min(max(x.Wet, 0), 1), min(max(x.Dry, 0), 1)
 		f.feedback.target = min(max(x.Feedback, 0), MaxEchoFeedback)
-		f.want = echoDelay(x.Delay)
+		f.want = echoDelay(x.Delay, f.rate)
 	}
 }
 
@@ -153,8 +173,8 @@ func (f *echo) process(buf []float32, ch int) {
 			m = float32(f.fade.next())
 		}
 		k := float32(1)
-		if f.filled < rampFrames {
-			k = float32(f.filled) / rampFrames
+		if f.filled < f.ramp {
+			k = float32(f.filled) / float32(f.ramp)
 		}
 		// The frames the repeats read: delay and next frames ago, or
 		// silence where the line wasn't written since it was cleared.

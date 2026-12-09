@@ -195,14 +195,14 @@ func (e *Engine) playRoom() {
 // rather than on the audio thread. Its caller doesn't hold mu.
 func (e *Engine) readyRooms() {
 	e.mu.Lock()
-	built := e.verb.rooms != nil
+	built, rate := e.verb.rooms != nil, e.verb.rate
 	e.mu.Unlock()
 	if built {
 		return
 	}
-	rs := newRooms()
+	rs := newRooms(rate)
 	e.mu.Lock()
-	if e.verb.rooms == nil {
+	if e.verb.rooms == nil && e.verb.rate == rate {
 		e.verb.rooms = rs
 	}
 	e.mu.Unlock()

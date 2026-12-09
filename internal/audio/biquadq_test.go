@@ -83,7 +83,7 @@ func TestQFiltersSampleBySample(t *testing.T) {
 		for _, ch := range []int{2, 6} {
 			in := soundNoise(Rate/4, ch, 11)
 			var f biquad
-			f.set(c.kind, c.hz, c.q, c.gain)
+			f.set(c.kind, c.hz, c.q, c.gain, Rate)
 			out := append([]float32(nil), in...)
 			// A quantum at a time, as the engine runs it: the memory
 			// carries across.
@@ -110,7 +110,7 @@ func TestQFiltersSampleBySample(t *testing.T) {
 // its samples once it settled.
 func qToneDB(kind filterKind, hz, q, gain, tone float64) float64 {
 	var f biquad
-	f.set(kind, hz, q, gain)
+	f.set(kind, hz, q, gain, Rate)
 	in := soundTone(Rate, 1, tone, [maxChannels]float64{0.25}, 0)
 	out := append([]float32(nil), in...)
 	f.process(out, 1)
@@ -130,7 +130,7 @@ func TestQFiltersResponse(t *testing.T) {
 	db := func(f *biquad, hz float64) float64 { return 10 * math.Log10(f.gainAt(hz)) }
 	for _, c := range qFilters {
 		var f biquad
-		f.set(c.kind, c.hz, c.q, c.gain)
+		f.set(c.kind, c.hz, c.q, c.gain, Rate)
 		// At 0 Hz and half the rate, z is 1 and -1: the response is the
 		// coefficients' sums, which gainAt's cosines would round.
 		dc := (f.b0 + f.b1 + f.b2) / (1 + f.a1 + f.a2)
@@ -157,8 +157,8 @@ func TestQFiltersResponse(t *testing.T) {
 	// A low-pass falls 12 dB an octave, well past its frequency, and a
 	// high-pass rises as much well below its own.
 	var lp, hp biquad
-	lp.set(lowPass, 100, math.Sqrt2/2, 0)
-	hp.set(highPass, 8000, math.Sqrt2/2, 0)
+	lp.set(lowPass, 100, math.Sqrt2/2, 0, Rate)
+	hp.set(highPass, 8000, math.Sqrt2/2, 0, Rate)
 	if d := db(&lp, 1000) - db(&lp, 2000); math.Abs(d-12) > 0.2 {
 		t.Errorf("the low-pass falls %.2f dB from 1 to 2 kHz", d)
 	}
@@ -173,8 +173,8 @@ func TestQFiltersResponse(t *testing.T) {
 func TestShelfQ(t *testing.T) {
 	for _, kinds := range [][2]filterKind{{lowShelf, lowShelfQ}, {highShelf, highShelfQ}} {
 		var blink, q biquad
-		blink.set(kinds[0], 250, bandQ, 7.5)
-		q.set(kinds[1], 250, math.Sqrt2/2, 7.5)
+		blink.set(kinds[0], 250, bandQ, 7.5, Rate)
+		q.set(kinds[1], 250, math.Sqrt2/2, 7.5, Rate)
 		for i, v := range [][2]float64{{blink.b0, q.b0}, {blink.b1, q.b1}, {blink.b2, q.b2}, {blink.a1, q.a1}, {blink.a2, q.a2}} {
 			if math.Abs(v[0]-v[1]) > 1e-12 {
 				t.Errorf("kind %d, coefficient %d: %v, Blink's %v", kinds[1], i, v[1], v[0])
@@ -183,7 +183,7 @@ func TestShelfQ(t *testing.T) {
 	}
 	peak := func(q float64) (most, least float64) {
 		var f biquad
-		f.set(lowShelfQ, 200, q, 6)
+		f.set(lowShelfQ, 200, q, 6, Rate)
 		most, least = math.Inf(-1), math.Inf(1)
 		for hz := 5.0; hz < Rate/2; hz *= math.Pow(2, 1.0/48) {
 			g := 10 * math.Log10(f.gainAt(hz))
@@ -209,14 +209,14 @@ func TestQFiltersAtTheEdges(t *testing.T) {
 		b0   float64
 	}{{lowPass, Rate / 2, 1}, {lowPass, 0, 0}, {highPass, 0, 1}, {highPass, Rate, 0}} {
 		var f biquad
-		f.set(c.kind, c.hz, 0.7, 0)
+		f.set(c.kind, c.hz, 0.7, 0, Rate)
 		if f.b0 != c.b0 || f.b1 != 0 || f.b2 != 0 || f.a1 != 0 || f.a2 != 0 {
 			t.Errorf("kind %d at %v Hz: %+v", c.kind, c.hz, f)
 		}
 	}
 	for _, kind := range []filterKind{lowPass, highPass, lowShelfQ, highShelfQ} {
 		var f biquad
-		f.set(kind, 1000, 0, 6)
+		f.set(kind, 1000, 0, 6, Rate)
 		for _, v := range []float64{f.b0, f.b1, f.b2, f.a1, f.a2} {
 			if math.IsNaN(v) || math.IsInf(v, 0) {
 				t.Errorf("kind %d of Q 0: %+v", kind, f)

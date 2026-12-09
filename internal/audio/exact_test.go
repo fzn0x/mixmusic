@@ -65,7 +65,7 @@ func newExactEngine(t *testing.T, played Played) (*Engine, *exactDevice, *record
 	e.SetNormalize(true)
 	e.SetLoudness(true)
 	e.SetVolume(1)
-	e.master = newSmoother(1, glide)
+	e.master = newSmoother(1, glide, Rate)
 	return e, x, rec
 }
 

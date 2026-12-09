@@ -97,7 +97,7 @@ const (
 	dampHz = 4000
 	// rampFrames is how long a room's input, or the echo's, fades in as
 	// it starts from silence, so that a sound already playing doesn't
-	// start it with a step: 5 ms.
+	// start it with a step: 5 ms, at Rate (rampOf).
 	rampFrames = Rate / 200
 	// tiny is the least magnitude a sample kept in a delay line, or a
 	// filter's memory, has: anything quieter is 0, far below hearing, so
@@ -109,8 +109,12 @@ const (
 	quietLevel = 1e-5
 )
 
+// rampOf is rampFrames at rate: 5 ms of its frames.
+func rampOf(rate int) int { return max(rate/200, 1) }
+
 // diffusers are the delays of the all-pass filters of each side's input,
-// in samples, at size 1, as Dattorro's, at 48 kHz, with the right's apart.
+// in samples, at size 1, as Dattorro's, at 48 kHz, with the right's apart:
+// a room at another rate scales them, as its lines.
 var diffusers = [2][4]int{{229, 173, 613, 449}, {241, 163, 593, 467}}
 
 // fdnSigns are the signs, for each pair of lines, of the input into them,
@@ -160,8 +164,8 @@ type room struct {
 	// gain makes the room as loud as what comes in, for white noise.
 	gain float32
 	// fed is how many frames came in since the room was cleared, up to
-	// rampFrames: its input fades in over them.
-	fed int
+	// ramp: its input fades in over them.
+	fed, ramp int
 	// span is how long the room holds a sound, in frames: after that long
 	// of silence in and out, it is silent.
 	span int
@@ -185,7 +189,8 @@ func primeFrom(n int) int {
 	return n
 }
 
-// lineLengths are the delays of a room of size, in samples.
+// lineLengths are the delays of a room of size, in samples at Rate: a
+// room at another rate scales size by its rate over Rate.
 func lineLengths(size float64) [fdnLines]int {
 	var m [fdnLines]int
 	for i := range m {
@@ -198,13 +203,15 @@ func lineLengths(size float64) [fdnLines]int {
 	return m
 }
 
-// newRoom makes the room of shape s, off the audio thread.
-func newRoom(s roomShape) *room {
-	r := &room{}
-	pre := int(math.Round(s.predelay * Rate))
+// newRoom makes the room of shape s, for samples at rate, off the audio
+// thread: its delays last as long at any rate.
+func newRoom(s roomShape, rate int) *room {
+	r := &room{ramp: rampOf(rate)}
+	fs, k := float64(rate), float64(rate)/Rate
+	pre := int(math.Round(s.predelay * fs))
 	r.pre = make([]float32, 2*pre)
 	r.span = pre
-	scale := min(s.size, 1)
+	scale := min(s.size, 1) * k
 	for side := range r.diff {
 		for j, d := range diffusers[side] {
 			n := primeFrom(int(math.Round(scale * float64(d))))
@@ -218,16 +225,16 @@ func newRoom(s roomShape) *room {
 			}
 		}
 	}
-	m := lineLengths(s.size)
+	m := lineLengths(s.size * k)
 	r.span += m[fdnLines-1]
 	// Each line's low-pass, of its own length: a pass along it falls by
 	// 60 dB in the reverb time, at 0 Hz and at dampHz.
-	w := 2 * math.Pi * dampHz / Rate
+	w := 2 * math.Pi * dampHz / fs
 	var sum [256]float64 // each frequency's loss of energy a pass, over the lines
 	for i, n := range m {
 		r.lines[i] = make([]float32, n)
-		g0 := math.Pow(10, -3*float64(n)/(s.time*Rate))
-		gd := math.Pow(10, -3*float64(n)/(s.time*s.highs*Rate))
+		g0 := math.Pow(10, -3*float64(n)/(s.time*fs))
+		gd := math.Pow(10, -3*float64(n)/(s.time*s.highs*fs))
 		// |b/(1 - a·e^-jw)| = gd with b = g0·(1-a): the root of the
 		// quadratic in a between 0 and 1.
 		qa, qb := g0*g0-gd*gd, g0*g0-gd*gd*math.Cos(w)
@@ -283,8 +290,8 @@ func (r *room) render(in, out []float32, surround bool) float32 {
 	for f := 0; f < len(in)/2; f++ {
 		x, y := in[2*f], in[2*f+1]
 		peak = max(peak, x, -x, y, -y)
-		if r.fed < rampFrames {
-			k := float32(r.fed) / rampFrames
+		if r.fed < r.ramp {
+			k := float32(r.fed) / float32(r.ramp)
 			x, y = x*k, y*k
 			r.fed++
 		}
@@ -385,17 +392,34 @@ type reverb struct {
 	// plays of it.
 	in         [2 * quantum]float32
 	wetA, wetB [4 * quantum]float32
+	// rate is the rate of the samples it plays, which its rooms are made
+	// for.
+	rate int
 }
 
 func newReverb() *reverb {
-	return &reverb{wet: newSmoother(0, glide), dry: newSmoother(1, glide), fade: newSmoother(0, glide), rested: true}
+	return &reverb{wet: newSmoother(0, glide, Rate), dry: newSmoother(1, glide, Rate), fade: newSmoother(0, glide, Rate),
+		rested: true, rate: Rate}
 }
 
-// newRooms makes the rooms, off the audio thread.
-func newRooms() *[roomCount]*room {
+// rated has the reverb play samples at rate: its glides last as long, and
+// its rooms, once made, are made again for it, from silence.
+func (f *reverb) rated(rate int) {
+	f.rate = rate
+	f.wet.at(rate)
+	f.dry.at(rate)
+	f.fade.at(rate)
+	if f.rooms != nil {
+		f.rooms = newRooms(rate)
+		f.play, f.next, f.fading, f.rested = nil, nil, false, true
+	}
+}
+
+// newRooms makes the rooms, for samples at rate, off the audio thread.
+func newRooms(rate int) *[roomCount]*room {
 	var rs [roomCount]*room
 	for i, s := range rooms {
-		rs[i] = newRoom(s)
+		rs[i] = newRoom(s, rate)
 	}
 	return &rs
 }

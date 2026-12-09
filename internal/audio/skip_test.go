@@ -53,7 +53,7 @@ func newSkipEngine(t *testing.T) (*Engine, *fakeDevice, skipRecorder) {
 	rec := skipRecorder{newRecorder()}
 	e := NewEngine(fileOpener, dev.start, rec)
 	dev.e = e
-	e.master = newSmoother(1, glide)
+	e.master = newSmoother(1, glide, Rate)
 	t.Cleanup(e.Close)
 	return e, dev, rec
 }

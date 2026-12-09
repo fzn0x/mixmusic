@@ -37,7 +37,7 @@ func TestOrbitOffIsSkipped(t *testing.T) {
 		o.setTo(Orbit{On: true})
 		runOrbit(o, soundNoise(Rate/4, ch, 2), ch, true)
 		o.setTo(Orbit{})
-		runOrbit(o, soundNoise(orbitFade, ch, 3), ch, true)
+		runOrbit(o, soundNoise(int(frames(orbitFade)), ch, 3), ch, true)
 		if got := runOrbit(o, in, ch, true); !slices.Equal(got, in) {
 			t.Errorf("%d channels: off again, the orbit still changes the samples", ch)
 		}
@@ -53,7 +53,7 @@ func TestOrbitEars(t *testing.T) {
 	in := make([]float32, 2*4*quantum)
 	in[2*100], in[2*100+1] = 1, 1
 	got := runOrbit(o, in, 2, false)
-	g := earsAt(0.25).gain
+	g := earsAt(0.25, Rate).gain
 	if g <= 1 || g > 1.2 {
 		t.Errorf("the gain beside the head is %v", g)
 	}
@@ -76,13 +76,13 @@ func TestOrbitEars(t *testing.T) {
 	if first < 30 || first > 32 {
 		t.Errorf("the left hears the click %d frames late, want 31.5", first)
 	}
-	if d := earsAt(0.25).side[0].delay; math.Abs(float64(d)-31.48) > 0.01 {
+	if d := earsAt(0.25, Rate).side[0].delay; math.Abs(float64(d)-31.48) > 0.01 {
 		t.Errorf("the left is %v frames late", d)
 	}
-	if e := earsAt(0.75); e.side[1].delay != earsAt(0.25).side[0].delay || e.side[0] != shelf(1, 0) {
+	if e := earsAt(0.75, Rate); e.side[1].delay != earsAt(0.25, Rate).side[0].delay || e.side[0] != shelf(1, 0, Rate) {
 		t.Error("with the sound on the left, the right isn't the ear turned from it")
 	}
-	if e := earsAt(0); e.side != [2]ear{shelf(1, 0), shelf(1, 0)} || e.gain != 1 {
+	if e := earsAt(0, Rate); e.side != [2]ear{shelf(1, 0, Rate), shelf(1, 0, Rate)} || e.gain != 1 {
 		t.Error("in front, the ears hear the sound as it is")
 	}
 }
@@ -103,7 +103,7 @@ func toneLevel(turn, hz float64) (left, right float64) {
 func TestOrbitShadow(t *testing.T) {
 	low, _ := toneLevel(0.25, 60)
 	high, near := toneLevel(0.25, 12000)
-	g := float64(earsAt(0.25).gain)
+	g := float64(earsAt(0.25, Rate).gain)
 	if db := 10 * math.Log10(low/(g*g)); math.Abs(db) > 0.1 {
 		t.Errorf("60 Hz in the left is %.2f dB, beside the head", db)
 	}
@@ -190,7 +190,7 @@ func TestOrbitFades(t *testing.T) {
 	o := &orbit{}
 	o.setTo(Orbit{On: true})
 	buf := make([]float32, 2*quantum)
-	for range orbitFade / quantum {
+	for range int(frames(orbitFade)) / quantum {
 		o.process(buf, 2, true)
 	}
 	if o.mix.value >= 1 {
@@ -204,7 +204,7 @@ func TestOrbitFades(t *testing.T) {
 		t.Errorf("an orbit of no period turns in %v", o.period)
 	}
 	o.setTo(Orbit{})
-	for range orbitFade/quantum + 1 {
+	for range int(frames(orbitFade))/quantum + 1 {
 		o.process(buf, 2, true)
 	}
 	if o.mix.value != 0 {

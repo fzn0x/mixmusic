@@ -5,9 +5,20 @@ import (
 	"time"
 )
 
-// ringFrames is the capacity of a ring, a power of two: 1.37 s at Rate,
-// which a deck at MaxSpeed plays in 0.46 s.
+// ringFrames is the capacity of a ring at Rate, a power of two: 1.37 s,
+// which a deck at MaxSpeed plays in 0.46 s. A ring at a higher rate holds
+// as long, up to four times the frames, at 192 kHz (ringSize).
 const ringFrames = 1 << 16
+
+// ringSize is the capacity of a ring of frames at rate: ringFrames, times
+// the power of two at or above rate over Rate, at most 4.
+func ringSize(rate int) int64 {
+	n := int64(ringFrames)
+	for k := Rate; k < rate && n < 4*ringFrames; k *= 2 {
+		n *= 2
+	}
+	return n
+}
 
 // ring passes decoded frames from a deck's decoder, its only writer, to the
 // audio thread, its only reader, without locks: the counters say what each
@@ -17,9 +28,14 @@ type ring struct {
 	// channels is the channels of its frames, interleaved: 2, or 6 for
 	// 5.1 surround.
 	channels int
-	buf      []float32    // ringFrames frames
-	read     atomic.Int64 // the frames read
-	write    atomic.Int64 // the frames written
+	// rate is the rate of its frames, which the audio thread plays only
+	// while the engine plays at it, and size how many it holds, a power
+	// of two.
+	rate  int
+	size  int64
+	buf   []float32    // size frames
+	read  atomic.Int64 // the frames read
+	write atomic.Int64 // the frames written
 	// start is the frame of the track the ring starts at.
 	start int64
 	// drops are where the writer dropped the frames of silences from the
@@ -33,10 +49,16 @@ type ring struct {
 	space chan struct{}
 }
 
-// newRing returns a ring of frames of channels, of the track from frame
-// start.
-func newRing(start int64, channels int) *ring {
-	return &ring{channels: channels, buf: make([]float32, channels*ringFrames), start: start, space: make(chan struct{}, 1)}
+// newRing returns a ring of frames of channels at Rate, of the track from
+// frame start.
+func newRing(start int64, channels int) *ring { return newRingAt(start, channels, Rate) }
+
+// newRingAt returns a ring of frames of channels at rate, of the track from
+// frame start.
+func newRingAt(start int64, channels, rate int) *ring {
+	size := ringSize(rate)
+	return &ring{channels: channels, rate: rate, size: size, buf: make([]float32, int64(channels)*size), start: start,
+		space: make(chan struct{}, 1)}
 }
 
 // readable returns the frames the reader may read.
@@ -47,8 +69,8 @@ func (r *ring) readable() int64 { return r.write.Load() - r.read.Load() }
 func (r *ring) readTo(out []float32) int {
 	ch := r.channels
 	n := int(min(int64(len(out)/ch), r.readable()))
-	at := int(r.read.Load() % ringFrames)
-	first := min(n, ringFrames-at)
+	at := int(r.read.Load() % r.size)
+	first := min(n, int(r.size)-at)
 	copy(out[:ch*first], r.buf[ch*at:])
 	copy(out[ch*first:ch*n], r.buf)
 	r.read.Add(int64(n))
@@ -82,7 +104,7 @@ func (r *ring) writeFrom(in []float32, wait func(<-chan struct{}) bool) int {
 	ch := r.channels
 	written := 0
 	for written < len(in)/ch {
-		free := ringFrames - int(r.readable())
+		free := int(r.size - r.readable())
 		if free == 0 {
 			if !wait(r.space) {
 				return written
@@ -90,8 +112,8 @@ func (r *ring) writeFrom(in []float32, wait func(<-chan struct{}) bool) int {
 			continue
 		}
 		n := min(free, len(in)/ch-written)
-		at := int(r.write.Load() % ringFrames)
-		first := min(n, ringFrames-at)
+		at := int(r.write.Load() % r.size)
+		first := min(n, int(r.size)-at)
 		copy(r.buf[ch*at:], in[ch*written:ch*(written+first)])
 		copy(r.buf, in[ch*(written+first):ch*(written+n)])
 		r.write.Add(int64(n))
@@ -104,11 +126,25 @@ func (r *ring) writeFrom(in []float32, wait func(<-chan struct{}) bool) int {
 func (r *ring) position() int64 { return r.start + r.read.Load() }
 
 // frames converts a duration to frames at Rate, rounded.
-func frames(d time.Duration) int64 {
-	return (int64(d)*Rate + int64(time.Second)/2) / int64(time.Second)
-}
+func frames(d time.Duration) int64 { return framesAt(d, Rate) }
 
 // duration converts frames at Rate to a duration.
-func duration(n int64) time.Duration {
-	return time.Duration(n * int64(time.Second) / Rate)
+func duration(n int64) time.Duration { return durationAt(n, Rate) }
+
+// framesAt converts a duration to frames at rate, rounded.
+func framesAt(d time.Duration, rate int64) int64 {
+	s, ns := int64(d/time.Second), int64(d%time.Second)
+	return s*rate + (ns*rate+int64(time.Second)/2)/int64(time.Second)
 }
+
+// durationAt converts frames at rate to a duration.
+func durationAt(n, rate int64) time.Duration {
+	s, f := n/rate, n%rate
+	return time.Duration(s)*time.Second + time.Duration(f*int64(time.Second)/rate)
+}
+
+// span converts a duration to frames at the ring's rate.
+func (r *ring) span(d time.Duration) int64 { return framesAt(d, int64(r.rate)) }
+
+// time converts frames at the ring's rate to a duration.
+func (r *ring) time(n int64) time.Duration { return durationAt(n, int64(r.rate)) }

@@ -22,7 +22,8 @@ type pcmCodec interface {
 }
 
 // pcmTrack is the track of a pcmCodec, mixed down to stereo, a mono
-// file's in both channels, and converted to Rate.
+// file's in both channels, and converted to Rate, or to the rate retune
+// asks.
 type pcmTrack struct {
 	codec pcmCodec
 	// in is the codec's channels, and layout their mix into stereo, for
@@ -44,7 +45,7 @@ func newPCMTrack(codec pcmCodec, rate, in int, tm timing) (track, timing, error)
 	if in < 1 || in > 8 {
 		return nil, timing{}, fmt.Errorf("%w (%d channels)", errUnsupported, in)
 	}
-	conv, err := newConverter(rate, tm.delay)
+	conv, err := newConverter(rate, tm.delay, Rate)
 	if err != nil {
 		return nil, timing{}, err
 	}
@@ -110,6 +111,15 @@ func (t *pcmTrack) decode() (decoded, error) {
 
 func (t *pcmTrack) end() []float32 { return t.conv.flush() }
 
+func (t *pcmTrack) retune(rate int) error {
+	conv, err := newConverter(int(t.conv.rate), t.conv.delay, rate)
+	if err != nil {
+		return err
+	}
+	t.conv = conv
+	return nil
+}
+
 // grow returns b with room for n values.
 func grow(b []float32, n int) []float32 {
 	if cap(b) < n {
@@ -118,36 +128,39 @@ func grow(b []float32, n int) []float32 {
 	return b[:n]
 }
 
-// converter converts the stereo frames of a track at its rate to Rate,
-// as mp4Track does: after a seek, its input starts at a frame of the
+// converter converts the stereo frames of a track at its rate to another,
+// to, as mp4Track does: after a seek, its input starts at a frame of the
 // track a multiple of down frames from the first that plays, after the
-// codec delay, so that its output falls on the frames at Rate from the
-// one that plays it.
+// codec delay, so that its output falls on the frames at to from the one
+// that plays it. At the track's own rate it passes them as they are.
 type converter struct {
 	rs *resample.Converter
-	// rate is the track's, and up and down the frames at Rate made of
+	// rate is the track's, and up and down the frames at to made of
 	// frames at rate, the two divided by their greatest common divisor.
 	rate, up, down int64
 	// origin is the track's first frame that plays, at its rate, and
-	// originAt the frame of the stream that plays it, at Rate.
+	// originAt the frame of the stream that plays it, at to, after delay,
+	// the codec's.
 	origin, originAt int64
+	delay            time.Duration
 	// After a seek, the first packet tells drop, the frames the converter
-	// is not given, and at, the frame at Rate its output starts at.
+	// is not given, and at, the frame at to its output starts at.
 	started  bool
 	drop, at int64
 	pcm      []float32
 }
 
-// newConverter returns the converter of a track at rate, whose codec
-// delays its audio by delay.
-func newConverter(rate int, delay time.Duration) (converter, error) {
-	rs, err := resample.New(rate, Rate, 2)
+// newConverter returns the converter to the rate to of a track at rate,
+// whose codec delays its audio by delay.
+func newConverter(rate int, delay time.Duration, to int) (converter, error) {
+	rs, err := resample.New(rate, to, 2)
 	if err != nil {
 		return converter{}, fmt.Errorf("%w (%v)", errUnsupported, err)
 	}
-	r := int64(rate)
-	g := gcd(r, Rate)
-	return converter{rs: rs, rate: r, up: Rate / g, down: r / g, origin: framesAt(delay, r), originAt: frames(delay)}, nil
+	r, t := int64(rate), int64(to)
+	g := gcd(r, t)
+	return converter{rs: rs, rate: r, up: t / g, down: r / g, origin: framesAt(delay, r), originAt: framesAt(delay, t),
+		delay: delay}, nil
 }
 
 func (c *converter) reset() {

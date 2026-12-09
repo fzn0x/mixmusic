@@ -29,7 +29,7 @@ type FollowEvents interface {
 const albumGlide = 1.0
 
 // albumK is the share of the distance to its own loudness that such a
-// track covers by a sample, as a smoother of albumGlide.
+// track covers by a sample at Rate, as a smoother of albumGlide.
 var albumK = 1 - math.Exp(-1/(albumGlide*Rate))
 
 // deckRead is what a deck read of a quantum: the frames from from to n of
@@ -82,19 +82,28 @@ func (e *Engine) follows(d *deck) bool {
 // the quantum, at full gain, from its own first frame. Gliding, it starts
 // at the loudness d plays at, and glides to its own. The loop tells
 // Followed, and closes d. It returns the deck that took over, or nil when
-// none does: nothing is armed, a pause or a crossfade is under way, or the
-// loop didn't tell of the last one yet. On the audio thread.
+// none does: nothing is armed, a pause or a crossfade is under way, the
+// loop didn't tell of the last one yet, or the output would open again for
+// the armed deck's track, which disarms it. On the audio thread.
 func (e *Engine) takeOver(d *deck) *deck {
 	j := 1 - e.active
 	next := e.decks[j]
 	if !e.armed || next == nil || e.fading || e.paused || e.followed != nil || e.decks[e.active] != d {
 		return nil
 	}
+	// A track the output would open again for, of another rate or other
+	// bits while exact, follows nothing: the one that ended ends, and the
+	// player loads it (rate.go).
+	if !e.fits(next, next.ring.Load()) {
+		e.armed = false
+		e.wake()
+		return nil
+	}
 	e.armed = false
 	e.levels[j] = e.levels[e.active]
 	next.gain = ramp{value: 1, target: 1}
 	if e.glide && d.trimmed {
-		next.trim = smoother{value: d.trim.value, target: d.trim.value, k: albumK}
+		next.trim = newSmoother(d.trim.value, albumGlide, e.rate)
 		next.trimmed = true
 	}
 	e.decks[e.active] = nil

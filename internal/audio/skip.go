@@ -87,10 +87,12 @@ func (s Skip) Ends(length time.Duration) bool { return length > 0 && s.To >= len
 type skipPlan struct{ spans []skipSpan }
 
 // skipSpan is a part of a track a deck passes over, from frame from to
-// frame to: ends is set for one that ends the track, and passed once the
-// deck passed over it in the play.
+// frame to, of the deck's rate as the plan was made, and from time From to
+// To: ends is set for one that ends the track, and passed once the deck
+// passed over it in the play.
 type skipSpan struct {
 	from, to int64
+	From, To time.Duration
 	ends     bool
 	passed   atomic.Bool
 }
@@ -178,10 +180,12 @@ func (d *deck) replan() {
 	p := &skipPlan{spans: make([]skipSpan, len(spans))}
 	for i, s := range spans {
 		sp := &p.spans[i]
-		sp.from, sp.to, sp.ends = frames(s.From), frames(s.To), s.Ends(d.duration)
+		rate := int64(d.hz)
+		sp.from, sp.to, sp.ends = framesAt(s.From, rate), framesAt(s.To, rate), s.Ends(d.duration)
+		sp.From, sp.To = s.From, s.To
 		if old != nil {
 			for j := range old.spans {
-				if o := &old.spans[j]; o.from == sp.from && o.to == sp.to {
+				if o := &old.spans[j]; o.From == sp.From && o.To == sp.To {
 					sp.passed.Store(o.passed.Load())
 				}
 			}
@@ -199,18 +203,17 @@ func (d *deck) passStart(start time.Duration) time.Duration {
 	if p == nil {
 		return start
 	}
-	at := frames(start)
 	for i := range p.spans {
 		s := &p.spans[i]
-		if at < s.from || at >= s.to || !s.passed.CompareAndSwap(false, true) {
+		if start < s.From || start >= s.To || !s.passed.CompareAndSwap(false, true) {
 			continue
 		}
-		d.passes = append(d.passes, Skip{From: duration(s.from), To: duration(s.to)})
+		d.passes = append(d.passes, Skip{From: s.From, To: s.To})
 		if s.ends {
 			d.cut.Store(true)
 			return start
 		}
-		return duration(s.to)
+		return s.To
 	}
 	return start
 }
@@ -253,7 +256,7 @@ func (d *deck) passOver() {
 		return
 	}
 	d.mu.Lock()
-	d.passes = append(d.passes, Skip{From: duration(s.from), To: duration(s.to)})
+	d.passes = append(d.passes, Skip{From: s.From, To: s.To})
 	d.mu.Unlock()
 	// The deck holds until it is cut, or the seek's ring is there: the cut
 	// comes before jump clears, as holdsStill reads jump first.
@@ -262,7 +265,7 @@ func (d *deck) passOver() {
 		d.jump.CompareAndSwap(s, nil)
 		return
 	}
-	d.seek(duration(s.to))
+	d.seek(s.To)
 }
 
 // passed returns the parts the deck passed over since it was last asked.
@@ -284,6 +287,7 @@ func (d *deck) replay() {
 	np := &skipPlan{spans: make([]skipSpan, len(p.spans))}
 	for i := range p.spans {
 		np.spans[i].from, np.spans[i].to, np.spans[i].ends = p.spans[i].from, p.spans[i].to, p.spans[i].ends
+		np.spans[i].From, np.spans[i].To = p.spans[i].From, p.spans[i].To
 	}
 	d.plan.Store(np)
 }

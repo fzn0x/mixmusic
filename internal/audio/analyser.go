@@ -3,11 +3,15 @@ package audio
 // The AnalyserNode of the web player, as Blink's RealtimeAnalyser computes
 // it (third_party/blink/renderer/modules/webaudio/realtime_analyser.cc, under
 // the BSD license of LICENSE.blink): fftSize 256, smoothingTimeConstant 0.8,
-// and the default decibel range, -100 to -30 dB.
+// and the default decibel range, -100 to -30 dB. It hears what plays at
+// Rate, what the engine plays at another rate (#657) converted to it, so
+// that its bins stay at their frequencies for the plugins that read them.
 
 import (
 	"math"
 	"sync"
+
+	"github.com/fzn0x/mixmusic/resample"
 )
 
 const (
@@ -52,6 +56,27 @@ type analyser struct {
 	window   [FFTSize]float64
 	cos, sin [FFTSize]float64
 	samples  [FFTSize]float32
+
+	// conv converts what the engine plays at another rate to Rate, nil at
+	// Rate, through mono and out: the audio thread's.
+	conv      *resample.Converter
+	mono, out []float32
+}
+
+// rated has the analyser hear what the engine plays at rate, off the audio
+// thread.
+func (a *analyser) rated(rate int) {
+	var c *resample.Converter
+	if rate != Rate {
+		c, _ = resample.New(rate, Rate, 1)
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.conv = c
+	if c != nil {
+		a.mono = make([]float32, quantum)
+		a.out = make([]float32, c.MaxOutput(quantum)+c.Latency())
+	}
 }
 
 func newAnalyser() *analyser {
@@ -73,6 +98,26 @@ func newAnalyser() *analyser {
 // levels, without the LFE, so that a stereo track draws alike on either.
 func (a *analyser) writeInput(buf []float32, ch int) {
 	a.mu.Lock()
+	if a.conv != nil {
+		n := len(buf) / ch
+		for f := range n {
+			x := buf[f*ch : f*ch+ch]
+			if ch == maxChannels {
+				const c, s = 0.70710677, 0.35355338
+				a.mono[f] = 0.5*(x[0]+x[1]) + c*x[2] + s*(x[4]+x[5])
+			} else {
+				a.mono[f] = 0.5 * (x[0] + x[1])
+			}
+		}
+		_, w := a.conv.Process(a.mono[:n], a.out)
+		for _, v := range a.out[:w] {
+			a.input[a.write] = v
+			a.write = (a.write + 1) % FFTSize
+		}
+		a.written += int64(w)
+		a.mu.Unlock()
+		return
+	}
 	if ch == maxChannels {
 		const c, s = 0.70710677, 0.35355338
 		for i := 0; i < len(buf); i += ch {

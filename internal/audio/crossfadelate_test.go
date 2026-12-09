@@ -29,7 +29,7 @@ func newGatedEngine(t *testing.T, url string, gate <-chan struct{}) (*Engine, *f
 	rec := newRecorder()
 	e := NewEngine(gatedOpener(url, gate), dev.start, rec)
 	dev.e = e
-	e.master = newSmoother(1, glide)
+	e.master = newSmoother(1, glide, Rate)
 	t.Cleanup(e.Close)
 	return e, dev, rec
 }
@@ -131,8 +131,8 @@ func TestEngineCrossfadeWaitsForLateTrack(t *testing.T) {
 	buffered(t, e, 1, ringFrames/2)
 	got = dev.play(t, int(frames(fade))+4800)
 	ga, gb := ramp{value: 1, target: 1}, ramp{}
-	ga.to(0, fade)
-	gb.to(1, fade)
+	ga.to(0, fade, Rate)
+	gb.to(1, fade, Rate)
 	checkFade(t, got, a, b, at+late, ga, gb)
 }
 
@@ -160,7 +160,7 @@ func TestEngineCrossfadeLateNearTheEnd(t *testing.T) {
 	left := len(a)/2 - at - late
 	got := dev.play(t, left+4800)
 	ga, gb := ramp{value: 1, target: 1}, ramp{value: 1, target: 1}
-	ga.to(0, duration(int64(left)))
+	ga.to(0, duration(int64(left)), Rate)
 	checkFade(t, got, a, b, at+late, ga, gb)
 }
 

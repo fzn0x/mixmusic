@@ -205,7 +205,7 @@ func TestEngineFollowsAtTheAlbumsLoudness(t *testing.T) {
 			// The next track's trim moves through the quantum it starts in, as
 			// that of the track before does, from the quantum's start: the one
 			// whose last frames end the track before, when they end it.
-			trim := newSmoother(tb, glide)
+			trim := newSmoother(tb, glide, Rate)
 			if album {
 				trim = smoother{value: ta, target: tb, k: albumK}
 				off := join % quantum
@@ -414,13 +414,13 @@ func TestEngineFollowsAtAPartThatEnds(t *testing.T) {
 // allocating: on the audio thread.
 func TestEngineFollowAllocs(t *testing.T) {
 	e := &Engine{
-		eq: newEqualizer(), echo: newEcho(), verb: newReverb(), sound: newSound(), corr: newCorrection(), comp: newCompressor(), master: newSmoother(1, glide), an: newAnalyser(),
-		bus: 2, notify: make(chan struct{}, 1), events: newRecorder(),
+		eq: newEqualizer(), echo: newEcho(), verb: newReverb(), sound: newSound(), corr: newCorrection(), comp: newCompressor(), master: newSmoother(1, glide, Rate), an: newAnalyser(),
+		bus: 2, rate: Rate, notify: make(chan struct{}, 1), events: newRecorder(),
 	}
 	ended, next := newRing(0, 2), newRing(0, 2)
 	ended.done.Store(true)
 	next.writeFrom(sine(440, 0.1), func(<-chan struct{}) bool { return false })
-	from, to := &deck{url: "a", speed: 1, trim: newSmoother(0.5, glide), trimmed: true}, &deck{url: "b", speed: 1}
+	from, to := &deck{url: "a", speed: 1, trim: newSmoother(0.5, glide, Rate), trimmed: true}, &deck{url: "b", speed: 1}
 	from.ring.Store(ended)
 	to.ring.Store(next)
 	if n := testing.AllocsPerRun(100, func() {

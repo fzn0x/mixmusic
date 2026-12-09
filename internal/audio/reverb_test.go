@@ -10,7 +10,7 @@ import (
 // verbOf is a reverb at r, its rooms made and its levels glided there.
 func verbOf(r Reverb) *reverb {
 	f := newReverb()
-	f.rooms = newRooms()
+	f.rooms = newRooms(Rate)
 	f.setTo(r)
 	f.wet.value, f.dry.value = f.wet.target, f.dry.target
 	return f
@@ -99,8 +99,8 @@ func TestReverbImpulse(t *testing.T) {
 func octave(buf []float32, hz float64) []float32 {
 	b := slices.Clone(buf)
 	var lp, hp biquad
-	lp.set(lowPass, hz*math.Sqrt2, math.Sqrt2/2, 0)
-	hp.set(highPass, hz/math.Sqrt2, math.Sqrt2/2, 0)
+	lp.set(lowPass, hz*math.Sqrt2, math.Sqrt2/2, 0, Rate)
+	hp.set(highPass, hz/math.Sqrt2, math.Sqrt2/2, 0, Rate)
 	for range 2 {
 		lp.process(b, 2)
 		hp.process(b, 2)

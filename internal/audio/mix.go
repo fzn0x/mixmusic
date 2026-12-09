@@ -110,27 +110,31 @@ type deckFilter struct {
 	shelfDB         float64
 	shelf           biquad
 	setShelf        float64 // the gain shelf is set to
+	rate            int     // the rate they're set for
 }
 
-// process filters frames of ch channels interleaved in place.
-func (f *deckFilter) process(buf []float32, ch int) {
+// process filters frames of ch channels interleaved, at rate, in place.
+func (f *deckFilter) process(buf []float32, ch, rate int) {
+	if f.rate != rate {
+		f.rate, f.setLow, f.setHigh, f.setShelf = rate, 0, 0, 0
+	}
 	if f.lowHz > 0 {
 		if f.setLow != f.lowHz {
-			f.low.set(lowPass, f.lowHz, math.Sqrt2/2, 0)
+			f.low.set(lowPass, f.lowHz, math.Sqrt2/2, 0, rate)
 			f.setLow = f.lowHz
 		}
 		f.low.process(buf, ch)
 	}
 	if f.highHz > 0 {
 		if f.setHigh != f.highHz {
-			f.high.set(highPass, f.highHz, math.Sqrt2/2, 0)
+			f.high.set(highPass, f.highHz, math.Sqrt2/2, 0, rate)
 			f.setHigh = f.highHz
 		}
 		f.high.process(buf, ch)
 	}
 	if f.shelfDB != 0 {
 		if f.setShelf != f.shelfDB {
-			f.shelf.set(lowShelf, bassCut, 0, f.shelfDB)
+			f.shelf.set(lowShelf, bassCut, 0, f.shelfDB, rate)
 			f.setShelf = f.shelfDB
 		}
 		f.shelf.process(buf, ch)
@@ -171,7 +175,11 @@ func (d *deck) stepGlide() {
 // as the track that plays reaches at, the track that plays then on keyed,
 // if not nil. Its caller holds mu.
 func (e *Engine) schedule(url string, at, fade time.Duration, blend *Blend, keyed *reels) {
-	e.mix = &mixCue{url: url, at: frames(at), fade: fade, blend: blend, keyed: keyed}
+	at64 := framesAt(at, Rate)
+	if d := e.decks[e.active]; d != nil {
+		at64 = d.ring.Load().span(at)
+	}
+	e.mix = &mixCue{url: url, at: at64, fade: fade, blend: blend, keyed: keyed}
 }
 
 // checkMix starts the crossfade that waits, with the quantum the track
@@ -202,7 +210,7 @@ func (e *Engine) startMix() {
 		return
 	}
 	if out := e.decks[from]; out != nil {
-		out.gain.to(out.gain.value, 0) // until the audio comes
+		out.gain.over(out.gain.value, 0) // until the audio comes
 	}
 	in.gain = ramp{}
 	e.levels[to] = ramp{value: 1, target: 1}
@@ -258,9 +266,10 @@ func (e *Engine) blendWith(b *Blend, keyed *reels) {
 func (e *Engine) startBlend(span int64) {
 	bl := &e.blend
 	bl.started, bl.pos, bl.total = true, 0, max(span, 1)
-	scale := float64(bl.total) / float64(max(frames(e.fadeFor), 1))
-	bl.swap = int64(float64(frames(bl.b.Swap)) * scale)
-	bl.swapFor = max(int64(float64(frames(bl.b.SwapFor))*scale), quantum)
+	rate := int64(e.rate)
+	scale := float64(bl.total) / float64(max(framesAt(e.fadeFor, rate), 1))
+	bl.swap = int64(float64(framesAt(bl.b.Swap, rate)) * scale)
+	bl.swapFor = max(int64(float64(framesAt(bl.b.SwapFor, rate))*scale), quantum)
 }
 
 // stepBlend moves the blend on by the n frames the track fading in read
@@ -337,7 +346,7 @@ func (e *Engine) endBlend(atOnce bool) {
 		in.stretch.narrow = 0
 		return
 	}
-	glide := frames(bl.b.Glide)
+	glide := framesAt(bl.b.Glide, int64(e.rate))
 	if atOnce || glide <= 0 {
 		in.speed, in.glide = in.base, speedGlide{}
 		in.stretch.narrow = 0

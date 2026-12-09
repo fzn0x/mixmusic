@@ -168,3 +168,78 @@ func cleanIPVersion(v string) string {
 	}
 	return IPAutomatic
 }
+
+// The resolvers MixMusic looks names up with over DNS-over-HTTPS (#661),
+// as DoH tells; internal/netdial has their addresses.
+const (
+	// DoHOff looks names up through the system's DNS, as at first.
+	DoHOff = ""
+	// DoHCloudflare, DoHGoogle, DoHQuad9 and DoHAdGuard are the four
+	// resolvers whose addresses MixMusic carries; AdGuard's is the one
+	// that filters nothing.
+	DoHCloudflare = "cloudflare"
+	DoHGoogle     = "google"
+	DoHQuad9      = "quad9"
+	DoHAdGuard    = "adguard"
+	// DoHCustom looks them up with the resolver of DoHAddress.
+	DoHCustom = "custom"
+)
+
+// DoHChoices are the choices of DNS over HTTPS, in the order of its list.
+var DoHChoices = []string{DoHOff, DoHCloudflare, DoHGoogle, DoHQuad9, DoHAdGuard, DoHCustom}
+
+// MaxDoHAddress is how long a resolver's address may be, in bytes.
+const MaxDoHAddress = 300
+
+// ErrDoHAddress is why a resolver's address isn't one MixMusic takes.
+var ErrDoHAddress = errors.New("not a resolver's address: write one as https://dns.example.com/dns-query")
+
+// ParseDoHAddress reads the address of a DNS-over-HTTPS resolver, as
+// Custom takes it: https, a host, a name or an IP address, an optional
+// port from 1 to 65535 and a path, in at most MaxDoHAddress bytes, with no
+// space, user name, query or fragment. A path of none is /dns-query, the
+// one RFC 8484 suggests. It returns ErrDoHAddress for anything else, a
+// plain http address included, and nil for "": none.
+func ParseDoHAddress(s string) (*url.URL, error) {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return nil, nil
+	}
+	if len(s) > MaxDoHAddress || strings.ContainsFunc(s, func(r rune) bool {
+		return unicode.IsSpace(r) || unicode.IsControl(r) || r == '#' || r == '?' || r == '\\'
+	}) {
+		return nil, ErrDoHAddress
+	}
+	u, err := url.Parse(s)
+	if err != nil || !strings.EqualFold(u.Scheme, "https") || u.User != nil || u.Opaque != "" {
+		return nil, ErrDoHAddress
+	}
+	host, port := u.Hostname(), u.Port()
+	if !proxyHost(host) || port != "" && !proxyPort(port) || strings.HasSuffix(u.Host, ":") {
+		return nil, ErrDoHAddress
+	}
+	path := u.Path
+	if path == "" || path == "/" {
+		path = "/dns-query"
+	}
+	return &url.URL{Scheme: "https", Host: strings.ToLower(u.Host), Path: path}, nil
+}
+
+// cleanDoH is how MixMusic looks names up, the system's DNS for anything
+// it doesn't know.
+func cleanDoH(v string) string {
+	if slices.Contains(DoHChoices, v) {
+		return v
+	}
+	return DoHOff
+}
+
+// cleanDoHAddress is s as ParseDoHAddress reads it, "" for an address it
+// doesn't take.
+func cleanDoHAddress(s string) string {
+	u, err := ParseDoHAddress(s)
+	if err != nil || u == nil {
+		return ""
+	}
+	return u.String()
+}

@@ -379,6 +379,8 @@
   "proxyBypass": "\u003clocal\u003e;*.corp.example.com",
   "proxyDirectStreams": true,
   "ipVersion": "4",
+  "doh": "custom",
+  "dohAddress": "https://dns.example.com/query",
   "showOnDiscord": false,
   "discordAppId": "123456789012345678",
   "discordName": "{title} · {artist}",

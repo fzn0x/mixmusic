@@ -236,8 +236,20 @@
   answers the transport's SOCKS5 handshake, asks the SOCKS4 proxy for
   the tunnel, by name for SOCKS4a or by an IPv4 address it looks up for
   SOCKS4, and is the tunnel after. Names resolve in this one package,
-  in `lookupIP` and the `net.Dialer` it makes, where another resolver
-  can take the system's place.
+  in `lookupIP` and the dial, by the system's DNS or, once `SetDoH` set
+  one (#661), by a DNS-over-HTTPS resolver (`doh.go`): an RFC 8484 GET
+  of an A and an AAAA query (`golang.org/x/net/dns/dnsmessage`, already
+  required), by IP version, answers kept for their time to live, and
+  the addresses dialed in turn, the next after 250 ms or at once when an
+  attempt fails. `presets.go` has the four resolvers with the addresses
+  their providers document, so that the resolver's own name needs no
+  lookup; a custom one's host goes through the system's DNS. A resolver
+  that fails is a `ResolverError`, which `Failed` tells, and the dial
+  fails with it, never falling back to the system's. The system's DNS
+  keeps IP addresses, names of the local network, and the hosts
+  `sysproxy.Proxy` noted as proxies (`NoteProxy`); the proxy resolves
+  the names an HTTP, SOCKS5, SOCKS5h or SOCKS4a proxy connects to, and
+  the resolver SOCKS4's. yt-dlp and the web views keep the system's DNS.
 - **`internal/match`** finds a Spotify track's recording on YouTube Music, by
   title, artists and duration, for playback without a Spotify device. It
   also finds the song of a music video, by its title and artists, which

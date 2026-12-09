@@ -35,10 +35,11 @@ func ErrorText(err error) string {
 	if err == nil {
 		return ""
 	}
-	// A request that failed at the proxy says so, naming it, in place of
-	// the request's own words (#660).
-	if said, ok := proxyText(err); ok {
-		whole, part := err.Error(), proxyPart(err)
+	// A request that failed at the proxy (#660), or at the DNS-over-HTTPS
+	// resolver (#661), says so, naming it, in place of the request's own
+	// words.
+	if said, part, ok := networkText(err); ok {
+		whole := err.Error()
 		if i := strings.Index(whole, part); part != "" && i >= 0 && whole != part {
 			return whole[:i] + said + whole[i+len(part):]
 		}

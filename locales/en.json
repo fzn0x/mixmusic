@@ -5217,6 +5217,16 @@
   "@errorColorFileUnknown": {
     "description": "Why the colour file couldn't be read, inside a message that leads it. pywal, matugen, Base16 and Base24 are names."
   },
+  "errorDoHFailed": "the DNS-over-HTTPS resolver {resolver} could not look the name up",
+  "@errorDoHFailed": {
+    "description": "Why a request failed, as a toast, in a page's error, in Test connection's result after a capital, or as {error} of playerCouldntPlay: the DNS-over-HTTPS resolver chosen in Settings › Desktop › Network failed, and MixMusic doesn't fall back to the system's DNS. {resolver} is the resolver's name, as Cloudflare, or the host of a custom one.",
+    "placeholders": {
+      "resolver": {
+        "type": "String",
+        "example": "Cloudflare"
+      }
+    }
+  },
   "errorFirewallDeclined": "the administrator's approval wasn't given",
   "@errorFirewallDeclined": {
     "description": "Why the firewall's rules didn't change, inside a message that leads it."
@@ -10224,6 +10234,28 @@
   "networkDirectStreamsDesc": "yt-dlp, the player's requests and the audio skip the proxy together, as a stream found from one address may be refused from another.",
   "@networkDirectStreamsDesc": {
     "description": "Under networkDirectStreams. yt-dlp is a program's name."
+  },
+  "networkDoH": "DNS over HTTPS",
+  "@networkDoH": {
+    "description": "Settings › Desktop › Network: the title of the row that chooses the resolver MixMusic looks names up with, off or one of four or a custom one, and the label of its list."
+  },
+  "networkDoHAddressDesc": "The resolver's address, https://…/dns-query. Its own name is looked up through the system's DNS.",
+  "@networkDoHAddressDesc": {
+    "description": "Under the address field of Settings › Desktop › Network, shown when DNS over HTTPS is Custom. \"https://…/dns-query\" stays as it is."
+  },
+  "networkDoHAddressInvalid": "Not a resolver's address: write one as {example}, starting with https://, in at most 300 characters, with no spaces, user name, query or fragment.",
+  "@networkDoHAddressInvalid": {
+    "description": "Under the custom DNS-over-HTTPS address field of Settings › Desktop › Network as one types an address that isn't a resolver's, and as a toast when it isn't saved. {example} is an example address, which stays as it is.",
+    "placeholders": {
+      "example": {
+        "type": "String",
+        "example": "https://dns.example.com/dns-query"
+      }
+    }
+  },
+  "networkDoHDesc": "Looks up the names MixMusic connects to with this resolver, which sees every one of them, instead of the system's DNS. It applies to every request from the next connection; yt-dlp and web pages keep the system's DNS. It helps where a network blocks names by DNS, not where a service limits a country.",
+  "@networkDoHDesc": {
+    "description": "Under networkDoH. \"yt-dlp\" stays as it is."
   },
   "networkIPAutomatic": "Automatic",
   "@networkIPAutomatic": {

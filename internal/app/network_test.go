@@ -32,6 +32,7 @@ func networkApp(t *testing.T, set func(d *settings.Desktop)) *App {
 		a.Close()
 		sysproxy.Choose(sysproxy.Choice{Mode: sysproxy.System})
 		netdial.SetFamily(netdial.Any)
+		netdial.SetDoH(nil)
 	})
 	st := a.settings.Get()
 	set(&st.Desktop)
@@ -163,5 +164,48 @@ func TestProxyWords(t *testing.T) {
 	}
 	if ProxyFailure(errors.New("this track is private")) {
 		t.Error("another error offers the proxy's settings")
+	}
+}
+
+// TestDoHChoice has the connections take the resolver the settings choose
+// (#661): one of the four, Custom's address, or the system's DNS.
+func TestDoHChoice(t *testing.T) {
+	for _, tc := range []struct {
+		d    settings.Desktop
+		name string
+		url  string
+	}{
+		{settings.Desktop{}, "", ""},
+		{settings.Desktop{DoH: settings.DoHCloudflare}, "Cloudflare", "https://cloudflare-dns.com/dns-query"},
+		{settings.Desktop{DoH: settings.DoHGoogle}, "Google", "https://dns.google/dns-query"},
+		{settings.Desktop{DoH: settings.DoHQuad9}, "Quad9", "https://dns.quad9.net/dns-query"},
+		{settings.Desktop{DoH: settings.DoHAdGuard}, "AdGuard", "https://unfiltered.adguard-dns.com/dns-query"},
+		{settings.Desktop{DoH: settings.DoHCustom, DoHAddress: "https://dns.example.com:8443/q"}, "dns.example.com:8443", "https://dns.example.com:8443/q"},
+		{settings.Desktop{DoH: settings.DoHCustom}, "", ""},
+	} {
+		a := networkApp(t, func(d *settings.Desktop) { *d = tc.d })
+		c, on := netdial.CurrentDoH()
+		if on != (tc.url != "") || c.Name != tc.name || c.URL != tc.url {
+			t.Errorf("%+v: %+v, %v", tc.d, c, on)
+		}
+		_ = a
+	}
+}
+
+// TestResolverWords names the DNS-over-HTTPS resolver in the errors of
+// requests that failed at it, in the words around them (#661).
+func TestResolverWords(t *testing.T) {
+	was := i18n.Locale()
+	i18n.SetLocaleFunc(func() string { return "en" })
+	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
+	err := &url.Error{Op: "Get", URL: "https://music.youtube.com/", Err: &netdial.ResolverError{Resolver: "Cloudflare", Host: "music.youtube.com", Err: errors.New("answered HTTP 500")}}
+	if got := ErrorText(err); got != "the DNS-over-HTTPS resolver Cloudflare could not look the name up" {
+		t.Errorf("%q", got)
+	}
+	if got := ErrorText(fmt.Errorf("fetching the registry: %w", err)); got != "fetching the registry: the DNS-over-HTTPS resolver Cloudflare could not look the name up" {
+		t.Errorf("in context: %q", got)
+	}
+	if ProxyFailure(err) {
+		t.Error("a failure at the resolver offers the proxy's settings")
 	}
 }

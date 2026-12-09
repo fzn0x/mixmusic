@@ -29,7 +29,7 @@ func engineWords(err error) error {
 	if said, ok := deckWords(err); ok {
 		return worded(err.Error(), said, err)
 	}
-	if said, ok := proxyText(err); ok {
+	if said, _, ok := networkText(err); ok {
 		return worded(err.Error(), said, err)
 	}
 	var se *stream.ServeError

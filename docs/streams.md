@@ -525,6 +525,55 @@ alone helps where the other is broken, as an IPv6 route that times out.
 An IP address, as a cast device's or a server's on your network,
 connects as it is.
 
+### DNS over HTTPS
+
+Where a network blocks or rewrites the names of YouTube or Spotify
+through DNS, songs aren't found or don't play, and the system's DNS is
+the only way round it, for every app at once. **Settings › Desktop ›
+Network › DNS over HTTPS** looks the names MixMusic connects to up
+through a resolver of your choice instead, as an
+[RFC 8484](https://www.rfc-editor.org/rfc/rfc8484) query, over HTTPS:
+**Off**, at first; **Cloudflare**, **Google**, **Quad9** or **AdGuard**,
+whose resolver that filters nothing; or **Custom**, with an
+`https://…/dns-query` address, which has to be `https://` and is refused
+with a message otherwise. No key or account is needed.
+
+- It covers every request MixMusic makes through its connections: the
+  audio, downloads, covers, lyrics, plugins' `fetch`, updates and the
+  online check. It looks up IPv4 and IPv6 addresses, or only one with
+  [IP version](#ip-version), keeps each answer for its time to live, and
+  tries the addresses in turn, the next after a quarter of a second, or
+  at once when an attempt fails. A change applies from the next
+  connection, with no restart.
+- **The resolver you chose sees every name MixMusic looks up**, which
+  [Data and privacy](data-and-privacy.md#what-each-feature-sends-where)
+  tells. It helps only where a network blocks by DNS, not where a service
+  limits a country.
+- Each of the four is reached at the addresses its provider documents,
+  so that reaching it needs no lookup of its own. A custom address's own
+  name is looked up through the system's DNS, unless it is an IP address.
+- **When the resolver fails, the request fails.** The error names the
+  resolver, "the DNS-over-HTTPS resolver Cloudflare could not look the
+  name up", and nothing falls back to the system's DNS: a resolver you
+  chose is one you want the names to go to, so a quiet fallback would
+  show them to the system's. A name that doesn't exist isn't a failure:
+  it is an unknown host, as before.
+- Names of your own network stay with the system's DNS, which a public
+  resolver can't answer for: a name without a dot, or ending in
+  `.local`, `.lan`, `.home.arpa`, `.internal` or `.localhost`, as your
+  music server's may be, and an IP address.
+- **With a proxy**, the proxy looks up the names it connects to for an
+  HTTP or HTTPS proxy, and for SOCKS5, SOCKS5h and SOCKS4a, which are
+  given the name; the resolver isn't asked for them. The name of the
+  proxy itself is the system's to look up. SOCKS4, which takes IPv4
+  addresses only, is the one that needs an address from MixMusic: the
+  resolver looks it up, IPv4 only. A query to the resolver goes straight
+  to it, not through the proxy.
+- **yt-dlp and the web pages keep the system's DNS.** yt-dlp has no DNS
+  option, and neither WebView2 nor the other web views take a resolver
+  from MixMusic. The audio itself, once yt-dlp found its address, comes
+  through MixMusic's connections, and so through the resolver.
+
 ## "Sign in to confirm you're not a bot"
 
 YouTube sometimes answers a request with "Sign in to confirm you're not a

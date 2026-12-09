@@ -2,11 +2,14 @@ package sysproxy
 
 import (
 	"net/http"
+	"net/url"
 	"reflect"
 	"slices"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/netdial"
 )
 
 // withEnv makes the environment hold vars, for the test.
@@ -295,5 +298,19 @@ func TestLoopback(t *testing.T) {
 		if got := loopback(host); got != want {
 			t.Errorf("loopback(%q) = %v", host, got)
 		}
+	}
+}
+
+// TestProxyNotedForDoH has the proxy a request goes through noted, so that
+// its own name stays with the system's DNS under DNS over HTTPS (#661).
+func TestProxyNotedForDoH(t *testing.T) {
+	Choose(Choice{Mode: Manual, Proxy: &url.URL{Scheme: "http", Host: "gate.example.net:3128"}})
+	t.Cleanup(func() { Choose(Choice{Mode: System}) })
+	u, _ := url.Parse("https://music.youtube.com/")
+	if p, err := Proxy(&http.Request{URL: u}); err != nil || p == nil {
+		t.Fatalf("%v, %v", p, err)
+	}
+	if !netdial.SystemDNS("gate.example.net") {
+		t.Error("the proxy's own name isn't the system's to look up")
 	}
 }

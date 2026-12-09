@@ -232,6 +232,7 @@ The Stats page, in the sidebar, shows what you listened to over the **Last 7 day
 - The mix, two rings of each service's share;
 - your top artists, as circles, your top 10 tracks, and your top 10 albums. **Show all** under each lists every one the span played, with its plays and minutes;
 - the top 5 genres, once some are known: see [Top genres](#top-genres);
+- a taste map of the artists you played, under the top artists: see [Taste map](#taste-map);
 - your habits: the minutes by hour of the day, with the hour you listen most, by day of the week, and by the decade the albums came out in, once half the plays have an album whose year is known. Each play counts once, at the time it counted.
 
 **Filter by artist**, over the lists, keeps the top tracks, artists and albums to the artists you tick in its menu; All artists lets it go. **Remove from stats**, in the menu of a top track, takes every play of it out of `plays.jsonl` after asking: Stats, Your year and the Plays sort stop counting it, and the history keeps it.
@@ -248,6 +249,18 @@ What counts as a play doesn't change: 30 seconds, or half of a shorter track. Pl
 
 Stats and Your year rank the 5 genres your artists played most, by the genres [MusicBrainz](https://musicbrainz.org) gives each artist: at most 2 an artist, of some 190 genres MixMusic counts, as rock, hip hop or shoegaze. MixMusic looks each artist up once, by name, and takes an artist only when MusicBrainz finds one with confidence; what it finds is kept in `artist-genres.json` in your [cache folder](data-and-privacy.md#the-cache-folder), and an artist MusicBrainz didn't know is asked again after 90 days. The lookups run in the background, one at a time, at most one request a second, never while the network is gone and for a minute after one failed, the most played artists first; the list shows what is known meanwhile, and doesn't show before anything is. No account is needed.
 
+### Taste map
+
+Under the top artists, Stats draws a map of the artists you played in the range or the period it shows, in a past period too. Each artist is a star, up to 60 of them, the most played first: its size follows the square root of its plays against your top artist's, the 24 most played show the cover of their most played track, and the rest are small glowing points. Podcast episodes stay out, as they do of the stats, and so do the "Unknown artist" of untagged files and a "Various Artists" with no artist page. Artists are matched by name, as the top artists are.
+
+Two stars are joined by a line, the brighter the stronger the bond, up to 160 lines. Artists credited on the same track bond most, at each play of it; two plays one after the other bond the first artists of their tracks less, when the second counted within the first track's length and 15 minutes. A star is placed from its name and then pulled toward the artists it is joined to, so the same plays draw the same map.
+
+Stars that bond together form a constellation, which shares a colour: the theme's four tile colours and a shade of each, the biggest constellation taking the first. The **Constellations** list beside the map, under it when the window is narrow, shows up to 8 constellations of two or more artists, each named after its most played artist, with the next 3 names and how many artists it holds. The pointer on a row lights its constellation, a click focuses it, and a second click on the row, or a click on empty space in the map, lets it go.
+
+The names of your 3 top artists always show, and up to 24 names in all, none over another. The pointer on a star, or the arrow keys, show its name, its exact plays and minutes, and the two artists it is most joined with. A click on a star, or Enter, opens the artist's page when the artist has one. With the map in focus, the arrow keys go to the nearest star in their direction and a screen reader reads it out, and Escape lets the focus go. **Show as a list**, under the map, lists every constellation with its artists and plays, as text.
+
+The map shows itself over about a second, or at once when the system asks for less motion. With fewer than 3 artists in the range, Stats asks you to play a few more. It is built beside the window, when Stats first shows a range or a period and again after your plays change, so a long history doesn't slow the page. Your year draws the map of the year after its top lists. All time counts the last 1,000 plays, as the stats do.
+
 ### The plays kept
 
 Tracks count as in the history, every play: MixMusic keeps each in `plays.jsonl` in your [data folder](data-and-privacy.md#the-data-folder), with the time it sounded and the year of its album where its source tells it, which grows by about 1 MB a year at 10 plays a day. Of the plays before MixMusic kept them all, the stats count the last 1,000, which the history held. Podcast episodes stay out of the stats, and clearing the history starts them over.
@@ -260,7 +273,7 @@ Next to Stats' ranges, Your year looks back at one calendar year of your history
 - your top five songs, artists and albums;
 - the month you listened most, the song the year began with, the song you played most often in one day, and how many new artists you found, which are those you hadn't played before the year, when your plays reach back that far.
 
-It shows the year's [top genres](#top-genres) too, once some are known. **Save image** saves a card of the year as a PNG, a square for a chat or a feed, and **Save image for a story** a tall one, with your top artists and albums too. Both are in your theme's colours. **Save as mix** makes a mix of the year's most played songs, the top 50 or every one. Your year counts every play of the year, as the stats do; a year before MixMusic kept every play shows what the last 1,000 plays of the history held of it.
+It shows the year's [top genres](#top-genres) too, once some are known, and its [taste map](#taste-map). **Save image** saves a card of the year as a PNG, a square for a chat or a feed, and **Save image for a story** a tall one, with your top artists and albums too. Both are in your theme's colours. **Save as mix** makes a mix of the year's most played songs, the top 50 or every one. Your year counts every play of the year, as the stats do; a year before MixMusic kept every play shows what the last 1,000 plays of the history held of it.
 
 ## Downloads
 

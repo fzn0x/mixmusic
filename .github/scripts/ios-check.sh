@@ -45,6 +45,19 @@ listener=$!
 dns-sd -R "MixMusic ci0001" _mixmusic._tcp local 52399 id=ci0001 "name=CI Mac" "v=$version" >/dev/null &
 announcer=$!
 trap 'kill "$listener" "$announcer" 2>/dev/null || true' EXIT
+# mDNS probes a name a second or two before it announces it: the page
+# looks once the Mac's own Bonjour lists the computer, up to 10 s.
+dns-sd -B _mixmusic._tcp local >dns-sd-browse.txt 2>&1 &
+browser=$!
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+	if grep -q "MixMusic ci0001" dns-sd-browse.txt; then
+		break
+	fi
+	sleep 1
+done
+kill "$browser" 2>/dev/null || true
+grep -q "MixMusic ci0001" dns-sd-browse.txt ||
+	echo "::warning::The Mac's own Bonjour didn't list the runner's computer within 10 s."
 found=0
 if mygo-automation open --socket /tmp/mixmusic.sock; then
 	more=$(mygo-automation snapshot | sed -n 's/^ *\(@e[0-9]*\) \[tab\] "More".*/\1/p' | head -n 1)

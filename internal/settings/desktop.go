@@ -105,6 +105,13 @@ type Desktop struct {
 	// DiscordAppID is the ID of the user's own Discord application, which
 	// DiscordPresence shows as; "" is MixMusic's.
 	DiscordAppID string `json:"discordAppId"`
+	// DiscordActivity is what Discord says the user does: one of
+	// DiscordActivities, DiscordListening at first (#682).
+	DiscordActivity string `json:"discordActivity"`
+	// DiscordMemberLine is what the member list shows beside the user's
+	// name: one of DiscordMemberLines, the application's name at first. An
+	// empty line falls back to the name.
+	DiscordMemberLine string `json:"discordMemberLine"`
 	// DiscordName is what Discord shows after "Listening to", a template
 	// whose placeholders, as {title}, name the track's. Empty at first,
 	// so Discord shows the application's name.
@@ -116,19 +123,38 @@ type Desktop struct {
 	// DiscordSecondLine is the status's second line, a template as
 	// DiscordFirstLine is.
 	DiscordSecondLine string `json:"discordSecondLine"`
-	// DiscordCover shows the track's cover in the status, where its
-	// service has it online.
-	DiscordCover bool `json:"discordCover"`
-	// DiscordServiceBadge shows a badge of the track's service, YouTube
-	// Music, Spotify or this computer, at the cover's corner. It is off
-	// at first.
+	// DiscordCover and DiscordServiceBadge were the switches of the
+	// status's cover and service badge. They say what the pictures show
+	// until DiscordLargeImage and DiscordSmallImage are chosen (#682), and
+	// are not shown any more.
+	DiscordCover        bool `json:"discordCover"`
 	DiscordServiceBadge bool `json:"discordServiceBadge"`
+	// DiscordLargeImage and DiscordSmallImage are what the large and the
+	// small picture of the status show: one of DiscordImages, or "" until
+	// the user chose, for DiscordCover and DiscordServiceBadge to say.
+	DiscordLargeImage string `json:"discordLargeImage"`
+	DiscordSmallImage string `json:"discordSmallImage"`
+	// DiscordLargeURL and DiscordSmallURL are the https links of the
+	// pictures that are DiscordImageCustom, up to DiscordImageURLMax
+	// characters.
+	DiscordLargeURL string `json:"discordLargeUrl"`
+	DiscordSmallURL string `json:"discordSmallUrl"`
+	// DiscordLargeText and DiscordSmallText are what the pictures say as
+	// they are hovered, templates as the lines are; empty, nothing.
+	DiscordLargeText string `json:"discordLargeText"`
+	DiscordSmallText string `json:"discordSmallText"`
 	// DiscordTimeLeft shows the time played and the time left in the
 	// status.
 	DiscordTimeLeft bool `json:"discordTimeLeft"`
-	// DiscordListenButton shows a button in the status that opens the
-	// track on its service. It is off at first.
+	// DiscordListenButton shows the first button of the status, which
+	// opens the track on its service at first. It is off at first.
 	DiscordListenButton bool `json:"discordListenButton"`
+	// DiscordButton2 shows the status's second button. It is off at first.
+	DiscordButton2 bool `json:"discordButton2"`
+	// DiscordButtons are how the two buttons look and where they lead
+	// (#682): the first leads to the track on its service at first, the
+	// second to the artist's page.
+	DiscordButtons [2]DiscordButton `json:"discordButtons"`
 	// DiscordKeepWhilePaused keeps the status while the track is paused,
 	// marked as paused and without its times, where pausing clears it at
 	// first.
@@ -186,7 +212,10 @@ func defaultDesktop() Desktop {
 	d.RoomChat = true
 	d.ProxyBypass = DefaultProxyBypass
 	d.DiscordPresence = true
+	d.DiscordActivity, d.DiscordMemberLine = DiscordListening, DiscordMemberName
 	d.DiscordName = DefaultDiscordName
+	d.DiscordLargeText, d.DiscordSmallText = DefaultDiscordLargeText, DefaultDiscordSmallText
+	d.DiscordButtons = [2]DiscordButton{{Link: DiscordLinkTrack}, {Link: DiscordLinkArtist}}
 	d.DiscordFirstLine, d.DiscordSecondLine = DefaultDiscordFirstLine, DefaultDiscordSecondLine
 	d.DiscordCover, d.DiscordTimeLeft = true, true
 	d.NotchPlayer = true
@@ -216,6 +245,12 @@ func (d Desktop) clean() Desktop {
 	if d.DiscordAppID = strings.TrimSpace(d.DiscordAppID); !discordIDRe.MatchString(d.DiscordAppID) {
 		d.DiscordAppID = ""
 	}
+	d.DiscordActivity = cleanChoice(d.DiscordActivity, DiscordActivities, DiscordListening)
+	d.DiscordMemberLine = cleanChoice(d.DiscordMemberLine, DiscordMemberLines, DiscordMemberName)
+	d.DiscordLargeImage, d.DiscordSmallImage = cleanDiscordImage(d.DiscordLargeImage), cleanDiscordImage(d.DiscordSmallImage)
+	d.DiscordLargeURL, d.DiscordSmallURL = cleanDiscordImageURL(d.DiscordLargeURL), cleanDiscordImageURL(d.DiscordSmallURL)
+	d.DiscordLargeText, d.DiscordSmallText = cleanDiscordLine(d.DiscordLargeText), cleanDiscordLine(d.DiscordSmallText)
+	d.DiscordButtons[0], d.DiscordButtons[1] = d.DiscordButtons[0].clean(DiscordLinkTrack), d.DiscordButtons[1].clean(DiscordLinkArtist)
 	d.DiscordName = cleanDiscordLine(d.DiscordName)
 	d.DiscordFirstLine, d.DiscordSecondLine = cleanDiscordLine(d.DiscordFirstLine), cleanDiscordLine(d.DiscordSecondLine)
 	d.BackupEvery, d.BackupFolder, d.BackupKeep = cleanBackups(d.BackupEvery, d.BackupFolder, d.BackupKeep)

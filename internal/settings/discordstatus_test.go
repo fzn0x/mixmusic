@@ -74,3 +74,53 @@ func TestLastfmNowPlayingStartsOn(t *testing.T) {
 		t.Error("a new install doesn't send now playing")
 	}
 }
+
+// TestDiscordChoices shows the status as it was before its activity, member
+// line, pictures, hover texts and buttons could be chosen, in settings that
+// lack their keys, and keeps what the user chose that Discord takes (#682).
+func TestDiscordChoices(t *testing.T) {
+	s, err := Decode([]byte(`{"discordCover":false,"discordServiceBadge":true,"discordListenButton":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := s.Desktop
+	if d.DiscordActivity != DiscordListening || d.DiscordMemberLine != DiscordMemberName {
+		t.Errorf("activity %q, member line %q", d.DiscordActivity, d.DiscordMemberLine)
+	}
+	// The earlier switches say what the pictures show until they are chosen.
+	if d.DiscordLarge() != DiscordImageNone || d.DiscordSmall() != DiscordImageBadge {
+		t.Errorf("pictures %q and %q", d.DiscordLarge(), d.DiscordSmall())
+	}
+	if d.DiscordLargeText != "{album}" || d.DiscordSmallText != "{service}" {
+		t.Errorf("hover texts %q and %q", d.DiscordLargeText, d.DiscordSmallText)
+	}
+	if d.DiscordButton2 || d.DiscordButtons[0].Link != DiscordLinkTrack || d.DiscordButtons[1].Link != DiscordLinkArtist {
+		t.Errorf("buttons %+v, second on %v", d.DiscordButtons, d.DiscordButton2)
+	}
+
+	s, err = Decode([]byte(`{"discordActivity":"streaming","discordMemberLine":"first","discordLargeImage":"artist","discordSmallImage":"gif",` +
+		`"discordLargeUrl":"http://example.com/a.png","discordSmallUrl":"https://example.com/b.png","discordSmallText":"",` +
+		`"discordButtons":[{"label":"` + strings.Repeat("a", 40) + `","link":"nowhere","url":" https://example.com "},{"link":"album"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d = s.Desktop
+	if d.DiscordActivity != DiscordListening || d.DiscordMemberLine != DiscordMemberFirst {
+		t.Errorf("activity %q, member line %q", d.DiscordActivity, d.DiscordMemberLine)
+	}
+	if d.DiscordLarge() != DiscordImageArtist || d.DiscordSmall() != DiscordImageNone {
+		t.Errorf("pictures %q and %q", d.DiscordLarge(), d.DiscordSmall())
+	}
+	if d.DiscordLargeURL != "" || d.DiscordSmallURL != "https://example.com/b.png" {
+		t.Errorf("links %q and %q: only an https one is kept", d.DiscordLargeURL, d.DiscordSmallURL)
+	}
+	if d.DiscordSmallText != "" || d.DiscordLargeText != "{album}" {
+		t.Errorf("hover texts %q and %q: an empty one stays empty", d.DiscordLargeText, d.DiscordSmallText)
+	}
+	if b := d.DiscordButtons[0]; b.Label != strings.Repeat("a", 32) || b.Link != DiscordLinkTrack || b.URL != "https://example.com" {
+		t.Errorf("button 1 %+v", b)
+	}
+	if b := d.DiscordButtons[1]; b.Link != DiscordLinkAlbum {
+		t.Errorf("button 2 %+v", b)
+	}
+}

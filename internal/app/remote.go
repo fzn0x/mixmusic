@@ -55,6 +55,9 @@ type RemoteOptions struct {
 	// PhoneListen listens for phones in place of the network chosen and
 	// its port (#560).
 	PhoneListen func() (net.Listener, error)
+	// FindEvery is how long a look for the computers holds before Find
+	// looks again: castBrowseAgain when 0.
+	FindEvery time.Duration
 }
 
 // remoteSecret is the key of the computer's key in the credential store.

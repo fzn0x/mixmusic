@@ -108,6 +108,7 @@
   "hideMusicVideos": false,
   "hideShortsPlaylists": false,
   "musicVideos": false,
+  "songVideos": false,
   "musicVideoLarger": false,
   "musicVideoQuality": 0,
   "musicVideoLyrics": true,

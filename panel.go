@@ -19,7 +19,7 @@ import (
 // left, its left: the queue, the lyrics, or the comments (comments.go).
 func (s *shell) sidePanel(c *ui.Context) {
 	k := &s.lk
-	panel := ui.Column(c).Width(s.panelWidth(c)).Shrink(0).Background(k.surface)
+	panel := ui.Column(c).Width(s.panelWidth(c)).Shrink(0).Background(s.panelFill(k.surface))
 	if k.floating {
 		panel.Margin(0, 0, floatMargin).MarginEnd(floatMargin).Radius(k.radius).Clip()
 	} else {

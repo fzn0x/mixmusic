@@ -77,7 +77,7 @@ func (s *shell) searchField(c *ui.Context) {
 	k := &s.lk
 	// Keyed, it is the same box in the phone's layout (keyBody).
 	box := ui.Row(c.Key("search-box")).Height(36).MaxWidth(520).Grow(1).Shrink(1).MinWidth(160).Gap(8).PaddingX(12).
-		Radius(k.round(36)).Background(k.bg).Cursor(ui.CursorText)
+		Radius(k.round(36)).Background(s.panelFill(k.bg)).Cursor(ui.CursorText)
 	if k.pill {
 		box.PaddingX(16)
 	}
@@ -91,12 +91,12 @@ func (s *shell) searchField(c *ui.Context) {
 		box.Border(2, k.accent)
 		ink = k.text
 	case k.tonal:
-		box.Background(k.surface2)
+		box.Background(s.panelFill(k.surface2))
 	default:
 		box.Border(2, k.outline)
 	}
 	if focused && k.tonal {
-		box.Background(k.surface2)
+		box.Background(s.panelFill(k.surface2))
 	}
 	search := func(q string) {
 		// A link opens what it names, as one of the recent searches kept

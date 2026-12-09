@@ -3569,6 +3569,18 @@
   "dislikeSee": "See the songs you dislike",
   "dislikeSkip": "Skip songs you dislike",
   "dislikeSkipDesc": "Songs you dislike don't play when the queue moves on, and radios leave them out.",
+  "dislikesDesc": "Adds a Dislikes row to Track info, an estimate that Return YouTube Dislike makes, not YouTube. Off at first: while it is on, opening the Track info of a YouTube track sends that video's ID to returnyoutubedislikeapi.com, and nothing else.",
+  "@dislikesDesc": {
+    "description": "Under the switch Show dislike estimates in Settings › Playback › Track info: what it adds, that it is off at first, and what it sends."
+  },
+  "dislikesGroup": "Track info",
+  "@dislikesGroup": {
+    "description": "The title of the group of Settings › Playback that holds Show dislike estimates."
+  },
+  "dislikesTitle": "Show dislike estimates",
+  "@dislikesTitle": {
+    "description": "The label of the switch in Settings › Playback › Track info that adds the Dislikes row to Track info."
+  },
   "downloadAddedAbout": "When a playlist, an album, a mix or the liked songs you downloaded gain songs, they download too as you open its page. Over a hundred at once, or a gigabyte, wait for you to ask. Off: its page offers them.",
   "downloadAddedRowTitle": "Download songs added later",
   "downloadQualityAbout": "The quality new downloads are fetched in. Each keeps the quality it was added with. Best takes YouTube Music Premium's audio while Play audio as your account is on.",
@@ -16053,6 +16065,24 @@
   },
   "trackInfoCopied": "Copied the stream's address: it stops working after a few hours",
   "trackInfoCopyURL": "copy stream URL",
+  "trackInfoDislikes": "Dislikes",
+  "@trackInfoDislikes": {
+    "description": "The label of the row in Track info that tells the estimate of a YouTube track's dislikes, beside its value. It shows only while Show dislike estimates is on in Settings."
+  },
+  "trackInfoDislikesValue": "About {count}, an estimate from {service}",
+  "@trackInfoDislikesValue": {
+    "description": "The value of the Dislikes row in Track info. {count} is the count in short form, as 1.2K, and {service} is Return YouTube Dislike's name, a link to its site, which credits it as its usage rights ask.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "1.2K"
+      },
+      "service": {
+        "type": "String",
+        "example": "Return YouTube Dislike"
+      }
+    }
+  },
   "trackInfoDownload": "Download",
   "trackInfoDownloaded": "{source}, downloaded",
   "@trackInfoDownloaded": {

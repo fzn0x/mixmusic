@@ -70,6 +70,7 @@ func (a *App) Start() {
 	a.stopWatch = stop
 	a.mu.Unlock()
 	go a.watchSettings(ctx)
+	a.watchPower(ctx)
 	a.tellStart()
 	a.setupTray()
 	a.followLanguage()

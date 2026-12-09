@@ -147,6 +147,9 @@ type Options struct {
 	// OutputDevices, when set, lists the audio output devices in place of
 	// the system: tests set it.
 	OutputDevices func() ([]OutputDevice, error)
+	// OnBattery, when set, tells whether the computer runs on battery in
+	// place of the system: tests set it (power.go).
+	OnBattery func() bool
 	// ReadShow, when set, reads a show's first page for the checks of new
 	// episodes in place of its service: tests set it (newepisodes.go).
 	ReadShow func(ctx context.Context, id string) (media.Podcast, error)
@@ -367,6 +370,9 @@ type App struct {
 	global globalShortcuts
 	// metered is set while the system tells the connection is metered.
 	metered atomic.Bool
+	// onBattery is set while the computer runs on battery, as last checked
+	// (power.go).
+	onBattery atomic.Bool
 
 	mu         sync.Mutex
 	installed  string // the version installed to run at the next start

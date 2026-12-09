@@ -86,6 +86,7 @@ func sourceData(t *testing.T) string {
 		"library.json":                        marshal(t, lib),
 		"plays.jsonl":                         `{"at":"2026-11-01T10:00:00Z","id":"yt:a","title":"A"}` + "\n" + `{"at":"2026-11-02T10:00:00Z","id":"yt:b","title":"B"}` + "\n",
 		"mix-covers/m1-00.jpg":                "jpeg",
+		"background/picture-0123456789ab.jpg": "picture",
 		"settings.json":                       marshal(t, s),
 		"addons/themes/midnight/theme.json":   `{"id":"midnight"}`,
 		"addons/plugins/spectrum/plugin.json": `{"id":"spectrum"}`,
@@ -138,7 +139,7 @@ func TestWriteOpen(t *testing.T) {
 		}
 	}
 	want := []string{"addons/.storage/spectrum.json", "addons/plugins/spectrum/plugin.json", "addons/themes/midnight/theme.json",
-		"downloads.json", "library.json", "mix-covers/m1-00.jpg", "plays.jsonl", "positions.json", "queue.json", "settings.json", "taste.json"}
+		"background/picture-0123456789ab.jpg", "downloads.json", "library.json", "mix-covers/m1-00.jpg", "plays.jsonl", "positions.json", "queue.json", "settings.json", "taste.json"}
 	if !slices.Equal(names, want) {
 		t.Errorf("entries %q, want %q", names, want)
 	}
@@ -291,7 +292,7 @@ func TestOpenUpgrades(t *testing.T) {
 	old := m
 	old.Format = 0
 	text, _ := os.ReadFile(filepath.Join(dir, "settings.json"))
-	path = zipOf(t, &old, map[string]string{"settings.json": string(text)})
+	path = zipOf(t, &old, map[string]string{"settings.json": string(text), "background/picture-0123456789ab.jpg": "picture"})
 	if _, err := Open(path, t.TempDir()); !isProblem(err, NotBackup) {
 		t.Fatalf("format 0 opened: %v", err)
 	}
@@ -305,7 +306,7 @@ func TestOpenUpgrades(t *testing.T) {
 	t.Cleanup(func() { upgrades = saved })
 	format := Format
 	old.Format = format
-	path = zipOf(t, &old, map[string]string{"settings.json": string(text)})
+	path = zipOf(t, &old, map[string]string{"settings.json": string(text), "background/picture-0123456789ab.jpg": "picture"})
 	b, err := openAs(path, t.TempDir(), format+1)
 	if err != nil {
 		t.Fatal(err)
@@ -358,11 +359,12 @@ func TestStageApplyUndo(t *testing.T) {
 	mine.SpotifyDevice = "laptop"
 	mine.EnabledPlugins = []string{"mine"}
 	writeFiles(t, here, map[string]string{
-		"library.json":       marshal(t, library.Data{Liked: []media.Track{track("yt:z", "Z")}}),
-		"settings.json":      marshal(t, mine),
-		"queue.json":         `{"tracks":[],"index":-1}`,
-		"local-copies.json":  `{"version":1,"songs":[]}`,
-		"spotify-token.json": "mine",
+		"library.json":                        marshal(t, library.Data{Liked: []media.Track{track("yt:z", "Z")}}),
+		"settings.json":                       marshal(t, mine),
+		"queue.json":                          `{"tracks":[],"index":-1}`,
+		"local-copies.json":                   `{"version":1,"songs":[]}`,
+		"spotify-token.json":                  "mine",
+		"background/picture-aaaaaaaaaaaa.png": "mine",
 	})
 	b, err := Open(path, Work(here))
 	if err != nil {
@@ -403,6 +405,13 @@ func TestStageApplyUndo(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(here, "addons", "plugins", "spectrum", "plugin.json")); err != nil {
 		t.Error("the add-ons didn't come")
 	}
+	// The picture the settings name comes with them, and the one here goes.
+	if got, _ := os.ReadFile(filepath.Join(here, "background", "picture-0123456789ab.jpg")); string(got) != "picture" {
+		t.Errorf("the picture didn't come: %q", got)
+	}
+	if _, err := os.Stat(filepath.Join(here, "background", "picture-aaaaaaaaaaaa.png")); err == nil {
+		t.Error("the picture here, which the settings no longer name, stayed")
+	}
 	if got, _ := os.ReadFile(filepath.Join(here, "queue.json")); string(got) != `{"tracks":[],"index":-1}` {
 		t.Errorf("the queue, not chosen, changed: %s", got)
 	}
@@ -434,6 +443,12 @@ func TestStageApplyUndo(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(here, "addons")); err == nil {
 		t.Error("the add-ons the restore brought stayed")
+	}
+	if got, _ := os.ReadFile(filepath.Join(here, "background", "picture-aaaaaaaaaaaa.png")); string(got) != "mine" {
+		t.Errorf("the picture here after the undo: %q", got)
+	}
+	if _, err := os.Stat(filepath.Join(here, "background", "picture-0123456789ab.jpg")); err == nil {
+		t.Error("the picture the restore brought stayed after the undo")
 	}
 	data, _ = os.ReadFile(filepath.Join(here, "settings.json"))
 	if s, _ := settings.Decode(data); !slices.Equal(s.EnabledPlugins, []string{"mine"}) {

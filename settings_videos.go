@@ -37,6 +37,23 @@ func (s *shell) showVideoRow(c *ui.Context) {
 	})
 }
 
+func init() { addSettings(videoRows, 12, (*shell).songVideoRow) }
+
+// songVideoRow shows the music video of songs over their own sound (#686),
+// off at first.
+func (s *shell) songVideoRow(c *ui.Context) {
+	desc := locales.VideosSongsDesc()
+	problem := s.videoProblem()
+	if problem != "" {
+		desc = problem
+	}
+	s.row(c, locales.VideosSongs(), desc, func() {
+		if s.switchOf(c.Key("song-videos"), &s.set.SongVideos).Label(locales.VideosSongs()).Disabled(problem != "").Changed() {
+			s.save()
+		}
+	}, "song", "picture")
+}
+
 func init() { addSettings(videoRows, 15, (*shell).videoQualitySetting) }
 
 // videoQualitySetting is the row of the pictures' quality, under the

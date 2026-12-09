@@ -221,6 +221,13 @@ func TestVideoLink(t *testing.T) {
 // its web view is a nil one, which places nowhere, and its page fake.
 func videoShell(t *testing.T, track media.Track) (*shell, *ui.Tester, *fakePage, *app.VideoSource) {
 	t.Helper()
+	return videoShellOf(t, track, track, nil)
+}
+
+// videoShellOf is videoShell for the track that plays whose picture is
+// rec's: a song's music video (#686). before runs once the shell is made.
+func videoShellOf(t *testing.T, track, rec media.Track, before func(s *shell)) (*shell, *ui.Tester, *fakePage, *app.VideoSource) {
+	t.Helper()
 	s := newTestShell(t)
 	set := s.svc.Preferences.Get()
 	set.MusicVideos = true
@@ -238,11 +245,14 @@ func videoShell(t *testing.T, track media.Track) (*shell, *ui.Tester, *fakePage,
 	t.Cleanup(s.video.link.close)
 	src := &app.VideoSource{Src: "stream://localhost/video/x?itag=243", MimeType: `video/webm; codecs="vp9"`, Width: 640, Height: 360, Init: 220}
 	s.loads["related-"+track.ID] = &loaded[[]media.Shelf]{done: true}
+	if before != nil {
+		before(s)
+	}
 	s.p.PlayTracks([]media.Track{track}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil })
 	tt := testerOf(t, s, 1600, 1000)
 	s.drain() // the frame's pixels, which the video's size counts in
-	s.loads[squareVideoKey(s, track)] = &loaded[app.VideoSource]{done: true, value: *src}
+	s.loads[squareVideoKey(s, rec)] = &loaded[app.VideoSource]{done: true, value: *src}
 	show(s, tt, "/now-playing")
 	return s, tt, page, src
 }
@@ -615,4 +625,118 @@ func TestPhoneSheetVideo(t *testing.T) {
 		t.Errorf("the picture's menu holds %q", tt.Menu())
 	}
 	tt.CloseMenu()
+}
+
+// TestVideoLinkPlacesSongVideo tells the page the time of the song's music
+// video, which the song's clock is placed in: the shift plus the clock at
+// the scale.
+func TestVideoLinkPlacesSongVideo(t *testing.T) {
+	cmd := videoCmd{shift: 12500 * time.Millisecond, scale: 1.01}
+	if got := cmd.placed(10 * time.Second); got != 22600*time.Millisecond {
+		t.Errorf("placed = %v", got)
+	}
+	if got := (videoCmd{}).placed(10 * time.Second); got != 10*time.Second {
+		t.Errorf("a video's own clock = %v", got)
+	}
+	page := newFakePage()
+	l := newVideoLink(page.call, func() time.Duration { return 10 * time.Second }, func(videoStatus) {})
+	t.Cleanup(l.close)
+	src := &app.VideoSource{Src: "stream://localhost/video/a?itag=243"}
+	page.status = videoStatus{Src: src.Src}
+	l.post(videoCmd{src: src, active: true, playing: true, rate: 1.01, shift: 12500 * time.Millisecond, scale: 1.01})
+	page.next(t)
+	if js := page.next(t); !strings.Contains(js, "at: 22.6000") || !strings.Contains(js, "rate: 1.0100") {
+		t.Errorf("syncs with %s", js)
+	}
+}
+
+// songVideoShell plays a song of YouTube Music whose music video the app
+// found, timed 12.5 s in, with Show the music video of songs on.
+func songVideoShell(t *testing.T, hidden bool) (*shell, *ui.Tester, *fakePage, media.Track, media.Track) {
+	t.Helper()
+	song := testTracks[0]
+	video := musicVideo()
+	s, tt, page, _ := videoShellOf(t, song, video, func(s *shell) {
+		set := s.svc.Preferences.Get()
+		set.MusicVideos, set.SongVideos = false, true
+		if _, err := s.svc.Preferences.Set(set); err != nil {
+			t.Fatal(err)
+		}
+		s.refresh()
+		s.loads[songVideoKey(song.ID)] = &loaded[app.SongVideo]{done: true,
+			value: app.SongVideo{Video: video, Shift: 12500 * time.Millisecond, Speed: 1, Hidden: hidden}}
+	})
+	return s, tt, page, song, video
+}
+
+// TestNowPlayingSongVideo shows the picture of a song's music video over
+// the song's own sound: the page is told the song's clock, moved by the
+// shift, and the song's own sound is what the player plays.
+func TestNowPlayingSongVideo(t *testing.T) {
+	s, tt, page, song, video := songVideoShell(t, false)
+	if _, ok := tt.Find("Music video: " + song.Title); !ok {
+		t.Fatalf("no picture: %q", tt.Texts())
+	}
+	if js := waitScript(t, s, page, "mv.sync("); !strings.Contains(js, "playing: true, active: true") {
+		t.Errorf("syncs with %s", js)
+	}
+	if cur := s.st.Source; cur == nil || cur.Track.ID != song.ID || s.st.Source.Track.ID == video.ID {
+		t.Errorf("plays %+v, not the song", cur)
+	}
+	if s.video.lastTrack != video.ID {
+		t.Errorf("the picture is of %s", s.video.lastTrack)
+	}
+	if want := 12500*time.Millisecond + s.st.Position; s.video.want.pos != 0 && s.video.want.pos < want-time.Second {
+		t.Errorf("the picture is at %v", s.video.want.pos)
+	}
+	// The song's own switch gives the cover back, and keeps the choice.
+	click(t, s, tt, "Show the cover")
+	tt.Frame()
+	if _, ok := tt.Find("Music video: " + song.Title); ok {
+		t.Error("the picture stays after the cover was chosen")
+	}
+	if _, ok := tt.Find("Show the video"); !ok {
+		t.Error("no button gives the picture back")
+	}
+}
+
+// TestNowPlayingSongVideoChosenCover keeps the cover of a song whose user
+// chose it, with the button to show its picture.
+func TestNowPlayingSongVideoChosenCover(t *testing.T) {
+	_, tt, _, song, _ := songVideoShell(t, true)
+	if _, ok := tt.Find("Music video: " + song.Title); ok {
+		t.Error("the picture shows")
+	}
+	if _, ok := tt.Find("Show the video"); !ok {
+		t.Errorf("no button shows the picture: %q", tt.Texts())
+	}
+}
+
+// TestNowPlayingSongVideoOff keeps the cover while Show the music video of
+// songs is off, and asks nothing.
+func TestNowPlayingSongVideoOff(t *testing.T) {
+	song := testTracks[0]
+	s, tt, _, _ := videoShellOf(t, song, musicVideo(), nil)
+	if _, ok := tt.Find("Music video: " + song.Title); ok {
+		t.Error("the picture shows")
+	}
+	if _, ok := s.loads[songVideoKey(song.ID)]; ok {
+		t.Error("the song's video was looked for")
+	}
+}
+
+// TestNowPlayingSongVideoReducedMotion holds the picture of a song's music
+// video still while the system asks for less motion, until it is asked for.
+func TestNowPlayingSongVideoReducedMotion(t *testing.T) {
+	s, tt, _, song, _ := songVideoShell(t, false)
+	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	tt.Frame()
+	if _, ok := tt.Find("Music video: " + song.Title); ok {
+		t.Error("the picture plays by itself")
+	}
+	click(t, s, tt, "Play the video")
+	tt.Advance(time.Second)
+	if _, ok := tt.Find("Music video: " + song.Title); !ok {
+		t.Errorf("the button didn't play it: %q", tt.Texts())
+	}
 }

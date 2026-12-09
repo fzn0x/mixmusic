@@ -79,6 +79,11 @@ type videoWant struct {
 	filter  string
 	// ask is what the stream src was picked for.
 	ask videoAsk
+	// shift and scale place the picture in the clock: a song's music
+	// video plays at the shift plus the song's time times the scale
+	// (#686). A scale of 0 is the clock's own time.
+	shift time.Duration
+	scale float64
 }
 
 // videoSent is what the page was told last, and when.
@@ -122,6 +127,9 @@ type videoCmd struct {
 	// too: 0 is its own.
 	rate   float64
 	filter string
+	// shift and scale are videoWant's.
+	shift time.Duration
+	scale float64
 }
 
 // videoLink talks to the page of the picture from a goroutine of its own,
@@ -206,7 +214,7 @@ func (l *videoLink) send(cmd videoCmd) {
 			l.loaded = cmd.src.Src
 		}
 		filter, _ := json.Marshal(cmd.filter)
-		at := l.clock()
+		at := cmd.placed(l.clock())
 		sentAt := float64(time.Now().UnixMicro()) / 1000
 		rate := cmd.rate
 		if rate <= 0 {
@@ -236,6 +244,16 @@ func (l *videoLink) send(cmd videoCmd) {
 		l.last = st
 		l.report(st)
 	}
+}
+
+// placed returns the time of the picture that plays as the engine's clock
+// reads at: the clock's own, or, for a song's music video, moved by where
+// the song starts in it and at the speed it plays there.
+func (c videoCmd) placed(at time.Duration) time.Duration {
+	if c.scale <= 0 {
+		return at
+	}
+	return c.shift + time.Duration(float64(at)*c.scale)
 }
 
 // unknownPicture is what a videoLink takes the page to play when it
@@ -372,11 +390,63 @@ func hasPicture(st player.State) bool {
 // on, a web view to show it, and the mini player closed, the main window
 // showing no picture while it is open.
 func (s *shell) videoTrack() (media.Track, bool) {
+	if song, ok := s.songPicture(); ok {
+		return song.Video, true
+	}
 	if !s.set.MusicVideos || !hasPicture(s.st) || s.video.broken[s.st.Source.Track.ID] ||
 		s.videoProblem() != "" || s.svc.System.MiniPlayerOpen() {
 		return media.Track{}, false
 	}
 	return s.st.Source.Track, true
+}
+
+// songVideo returns the official music video of the song that plays, timed
+// to it, once found, while Show the music video of songs is on and a web
+// view can show it: the song's own sound plays on, the picture follows its
+// clock (#686). Nothing is asked while the setting is off, or for what
+// isn't a song of YouTube Music the engine plays.
+func (s *shell) songVideo() (*loaded[app.SongVideo], bool) {
+	cur := s.st.Source
+	if !s.set.SongVideos || cur == nil || cur.Mode != player.ModeStream || s.st.Live || cur.Track.Source != media.SourceYouTube ||
+		cur.Track.MusicVideo() || cur.Track.IsEpisode() || s.videoProblem() != "" || s.svc.System.MiniPlayerOpen() {
+		return nil, false
+	}
+	t := cur.Track
+	l := fetch(s, songVideoKey(t.ID), func(ctx context.Context) (app.SongVideo, error) {
+		return s.svc.Player.SongVideo(ctx, t)
+	})
+	return l, l.done && l.err == nil && !s.video.broken[l.value.Video.ID]
+}
+
+// songVideoKey is the key of the music video of the song id.
+func songVideoKey(id string) string { return "songvideo:" + id }
+
+// songPicture returns the music video of the song that plays, when its
+// picture shows: the user didn't choose its cover.
+func (s *shell) songPicture() (app.SongVideo, bool) {
+	l, ok := s.songVideo()
+	if !ok || l.value.Hidden {
+		return app.SongVideo{}, false
+	}
+	return l.value, true
+}
+
+// recordingOf returns the recording whose picture shows for t, the track
+// that plays: t, or, for a song whose music video shows, that video.
+func (s *shell) recordingOf(t media.Track) media.Track {
+	if song, ok := s.songPicture(); ok {
+		return song.Video
+	}
+	return t
+}
+
+// videoHeld reports whether the picture of rec holds still, showing no
+// motion the user didn't ask for: while the system asks for less motion,
+// or the battery saving is on (#675), until the user asks for it. It is
+// the one check that stills pictures, and where the mini player's picture
+// will ask too (#685).
+func (s *shell) videoHeld(c *ui.Context, rec media.Track) bool {
+	return s.still(c) && !s.video.played[rec.ID]
 }
 
 // sleeve is the now playing page's sleeve, size wide: the cover, which
@@ -422,7 +492,7 @@ func (s *shell) videoSleeveIn(c *ui.Context, t, rec media.Track, boxW, boxH floa
 	}
 	// While the system asks for less motion, nothing loads until the user
 	// asks for the picture.
-	asked := !s.still(c) || v.played[rec.ID]
+	asked := !s.videoHeld(c, rec)
 	var res *loaded[app.VideoSource]
 	var src *app.VideoSource
 	ask := s.videoAskOf(rec, larger)
@@ -485,6 +555,13 @@ func (s *shell) videoSleeveIn(c *ui.Context, t, rec media.Track, boxW, boxH floa
 		}
 		v.want = videoWant{src: src, track: rec.ID, active: true, playing: s.st.Playing && !s.st.Buffering, pos: s.st.Position,
 			rate: s.st.Speed, filter: filter, ask: ask}
+		if song, ok := s.songPicture(); ok && song.Video.ID == rec.ID {
+			// The song's sound is what plays: the picture follows its
+			// clock, placed in the video, at the speed the video has it.
+			v.want.shift, v.want.scale = song.Shift, song.Speed
+			v.want.pos = song.At(s.st.Position)
+			v.want.rate = s.st.Speed * song.Speed
+		}
 		v.built, v.pictured = true, src
 	})
 }
@@ -759,8 +836,10 @@ func (s *shell) videoTold(st videoStatus) {
 	if st.Failed == "" || s.clipTold(st) {
 		return
 	}
-	if src := s.st.Source; src != nil && src.Track.ID == v.lastTrack && v.lastSrc != nil && v.lastSrc.Src == st.Src {
-		s.videoBroke(src.Track, *v.lastSrc, st.Failed)
+	if src := s.st.Source; src != nil && v.lastSrc != nil && v.lastSrc.Src == st.Src {
+		if rec := s.recordingOf(src.Track); rec.ID == v.lastTrack {
+			s.videoBroke(rec, *v.lastSrc, st.Failed)
+		}
 	}
 }
 
@@ -816,7 +895,7 @@ func (s *shell) followVideo() {
 		// The picture of what still plays waits to show again, where it
 		// was; another track's goes.
 		want = videoWant{}
-		if cur := s.st.Source; cur != nil && cur.Track.ID == v.lastTrack {
+		if cur := s.st.Source; cur != nil && s.recordingOf(cur.Track).ID == v.lastTrack {
 			want = videoWant{src: v.lastSrc, track: v.lastTrack, filter: v.sent.filter, ask: v.lastAsk}
 		}
 	}
@@ -830,7 +909,8 @@ func (s *shell) followVideo() {
 	}
 	v.sent = videoSent{src: src, active: want.active, playing: want.playing, pos: want.pos, rate: want.rate, filter: want.filter, at: now}
 	v.lastSrc, v.lastTrack, v.lastAsk = want.src, want.track, want.ask
-	v.link.post(videoCmd{src: want.src, active: want.active, playing: want.playing, rate: want.rate, filter: want.filter})
+	v.link.post(videoCmd{src: want.src, active: want.active, playing: want.playing, rate: want.rate, filter: want.filter,
+		shift: want.shift, scale: want.scale})
 }
 
 // idleVideo tells the page to stop, as the window hides or minimizes: no
@@ -886,6 +966,18 @@ func (s *shell) closeVideo() {
 // videoToggle shows or hides the picture of music videos, beside the
 // transport, while a music video plays where its picture can show.
 func (s *shell) videoToggle(c *ui.Context) {
+	if l, ok := s.songVideo(); ok {
+		// A song's music video: the switch between its cover and its
+		// picture is the song's own, and kept (#686).
+		label := locales.VideoShowVideo()
+		if !l.value.Hidden {
+			label = locales.VideoShowCover()
+		}
+		if s.iconButton(c, "now-video", "video", label, !l.value.Hidden, 18).Clicked() {
+			s.hideSongVideo(l, !l.value.Hidden)
+		}
+		return
+	}
 	if !hasPicture(s.st) || s.videoProblem() != "" {
 		return
 	}
@@ -896,6 +988,14 @@ func (s *shell) videoToggle(c *ui.Context) {
 	if s.iconButton(c, "now-video", "video", label, s.set.MusicVideos, 18).Clicked() {
 		s.toggleVideos()
 	}
+}
+
+// hideSongVideo shows the cover of the song that plays, or its picture,
+// and keeps the choice for it.
+func (s *shell) hideSongVideo(l *loaded[app.SongVideo], hidden bool) {
+	id := s.st.Source.Track.ID
+	l.value.Hidden = hidden
+	go s.svc.Player.SetSongVideoHidden(id, hidden)
 }
 
 // toggleVideos turns the picture of music videos on or off.

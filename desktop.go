@@ -33,6 +33,7 @@ func (s *shell) desktopSettings(c *ui.Context) {
 		if app.MediaKeysAsShortcuts(runtime.GOOS) {
 			toggle("media-keys", locales.DesktopSettingsMediaKeysTitle(), locales.DesktopSettingsMediaKeysAbout(), &s.set.MediaKeys)
 		}
+		s.mediaLyricsRows(c)
 		toggle("notifications", locales.DesktopSettingsNotificationsTitle(), locales.DesktopSettingsNotificationsAbout(), &s.set.Notifications)
 		// Of the shows followed, apart from what plays (#647).
 		toggle("new-episodes", locales.DesktopSettingsNewEpisodesTitle(), locales.DesktopSettingsNewEpisodesAbout(), &s.set.NewEpisodeNotices,

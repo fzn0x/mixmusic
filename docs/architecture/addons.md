@@ -33,8 +33,11 @@
   hands `Host.Close` to `App.OnFlush`), and waits for their stop functions
   and what they keep in storage, 3 seconds at most. `api.net.connect`
   (`socket.go`) dials a TCP socket for a plugin, to loopback only (the host
-  is checked before anything is resolved: `localhost`, 127.0.0.1 or ::1), 8
-  open at most, each closed as the plugin's context ends, with 10 seconds
+  is checked before anything is resolved: `localhost`, 127.0.0.1 or ::1), after
+  the user answered, once for each plugin and port, a question the window asks
+  through `plugins.PortAsker` (`pluginUI.AskPort`, which queues it behind other
+  questions) and `Addons.SetPluginPort` keeps in `pluginPorts` of the
+  settings, 8 open at most, each closed as the plugin's context ends, with 10 seconds
   on every read and write. What they add
   to the interface the windows show: pages and widgets as views of
   elements, which the windows draw in their own styles, and canvases, whose

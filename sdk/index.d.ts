@@ -585,6 +585,10 @@ export interface MixMusicAPI {
     /**
      * Opens a TCP connection to a port of this computer: host is "localhost", "127.0.0.1" or "::1", and any other
      * rejects, so a plugin reaches no other computer this way. A plugin keeps 8 sockets open at most.
+     *
+     * The first time a plugin connects to a port, MixMusic asks the user, in its window, to allow it or not, and waits
+     * for the answer; it keeps the answer for the plugin and the port, until the user takes it back in Settings ›
+     * Plugins. A user who refused makes it reject at once, with a message that starts "not allowed".
      */
     connect(host: string, port: number): Promise<Socket>;
   };

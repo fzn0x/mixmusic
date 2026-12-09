@@ -8,7 +8,9 @@
 // > Appearance takes the accent from the artwork. The bass is the lowest
 // bins of the analyser, read about 30 times a second while a track plays.
 // OpenRGB 0.7 or later, protocol version 3, which is spoken here; all
-// numbers go over the wire little endian.
+// numbers go over the wire little endian. MixMusic asks the user, the first
+// time, whether this plugin may connect to port 6742; if they refuse, the
+// plugin logs it once and stops trying until the plugin starts again.
 
 import type { MixMusicAPI, Socket } from "../../../sdk";
 
@@ -188,6 +190,13 @@ export default function activate(api: MixMusicAPI) {
         try {
           socket = await connect();
         } catch (e) {
+          if (String((e as Error)?.message).startsWith("not allowed")) {
+            // The user refused the connection: say so once, and stop. Settings > Plugins takes the answer back.
+            console.log(`openrgb: not allowed to connect to port ${PORT}: ${(e as Error).message}`);
+            stopped = true;
+            clearInterval(timer);
+            return;
+          }
           // OpenRGB is not running, or its server is not started: ask again in 5 seconds.
           retryAt = Date.now() + 5000;
           return;

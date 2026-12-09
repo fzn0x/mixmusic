@@ -430,7 +430,16 @@ What a plugin reads for that:
   string or a `Uint8Array`, `read(length)`, which gives exactly that many
   bytes as a `Uint8Array`, and `close()`. `host` is `"localhost"`,
   `"127.0.0.1"` or `"::1"`: any other rejects, so a plugin reaches the apps
-  of this computer and no other computer. A plugin keeps
+  of this computer and no other computer. **MixMusic asks you, per port.**
+  The first time a plugin connects to a port, a window says so ("OpenRGB
+  lighting wants to connect to port 6742 on this computer") with **Allow**
+  and **Don't allow**, and `connect` waits for the answer, up to the minute
+  a call of the API takes. The answer is kept for that plugin and that port:
+  allowed, it connects without asking; refused, `connect` rejects at once
+  with an error whose message starts "not allowed", and the plugin isn't
+  asked again until you take the answer back in [Settings ›
+  Plugins](settings.md#plugins) (Escape refuses too). Removing the plugin
+  forgets its answers. A plugin keeps
   8 sockets open, each read or write waits 10 seconds at most, and they
   close as the plugin stops. The plugin says `localnetwork` in its
   `permissions`.
@@ -447,7 +456,7 @@ with **Start Server**, and enable the plugin in
 protocol, that of OpenRGB 0.7 and later, finds every device with LEDs, and
 sets them all to one colour about 30 times a second while a track plays,
 dimmer between beats; when OpenRGB isn't running, it asks again every 5
-seconds. It leaves the lights as they were last set when you disable it:
+seconds. If you don't allow it, it logs that once and stops trying. It leaves the lights as they were last set when you disable it:
 choose a profile in OpenRGB to take them back. It sends OpenRGB the colour
 and the level of the bass, and nothing else: no title, no artist, no cover.
 

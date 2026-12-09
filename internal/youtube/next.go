@@ -13,6 +13,12 @@ func watchNextTabs(n node) []node {
 	return n.get("contents", "singleColumnMusicWatchNextResultsRenderer", "tabbedRenderer", "watchNextTabbedResultsRenderer", "tabs").list()
 }
 
+// TunerValue is the tuner value every radio request sends (#593). Google
+// documents no other. Whether others make a radio lean familiar or new is
+// not checked live, so Autoplay plays re-ranks on this computer instead and
+// the request stays as it was.
+const TunerValue = "AUTOMIX_SETTING_NORMAL"
+
 // Radio returns the start of a radio: a mix of tracks like the one given,
 // which YouTube Music plays after it. The first track is the one given.
 func (c *Client) Radio(ctx context.Context, videoID string) ([]media.Track, error) {
@@ -27,7 +33,7 @@ func (c *Client) RadioOf(ctx context.Context, videoID, playlistID string) ([]med
 		"playlistId":                    playlistID,
 		"isAudioOnly":                   true,
 		"enablePersistentPlaylistPanel": true,
-		"tunerSettingValue":             "AUTOMIX_SETTING_NORMAL",
+		"tunerSettingValue":             TunerValue,
 	}, nil)
 	if err != nil {
 		return nil, err

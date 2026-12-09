@@ -151,6 +151,7 @@ func (s *shell) trackInfoBody(c *ui.Context, t media.Track, l *loaded[app.TrackI
 		return
 	}
 	s.infoRows(c, trackFacts(t, l.value))
+	s.dislikeRows(c, t)
 	if rows := s.automixRows(t); len(rows) > 0 {
 		s.infoRows(c, rows)
 	}

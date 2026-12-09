@@ -213,3 +213,22 @@ func TestCleanSignIn(t *testing.T) {
 		t.Errorf("kept %d cookies, account %d", len(si.Cookies), si.AuthUser)
 	}
 }
+
+// TestSignInAgainAtOnce asks for the sign-in again as soon as each answer
+// comes: the computer controlled is never still asking its user. It
+// answered before it let the ask go, so one sent at once could be told
+// that computer asks its user already (TestSignIn, on #1120's Go
+// (ubuntu-latest)).
+func TestSignInAgainAtOnce(t *testing.T) {
+	h, _, _, sess := controlled(t)
+	h.mu.Lock()
+	h.signInErr = ErrNotSignedIn
+	h.mu.Unlock()
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	for i := range 300 {
+		if _, err := sess.SignIn(ctx); !errors.Is(err, ErrNotSignedIn) {
+			t.Fatalf("ask %d: %v", i, err)
+		}
+	}
+}

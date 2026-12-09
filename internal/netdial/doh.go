@@ -93,11 +93,11 @@ func NoteProxy(host string) {
 	proxies.Store(strings.ToLower(strings.TrimSuffix(host, ".")), struct{}{})
 }
 
-// system reports whether host keeps to the system's DNS even when a
+// SystemDNS reports whether host keeps to the system's DNS even when a
 // resolver is set: an IP address, a name only the local network knows (one
 // label, or ending in .local, .lan, .home.arpa, .internal or .localhost),
 // and a proxy's.
-func system(host string) bool {
+func SystemDNS(host string) bool {
 	host = strings.ToLower(strings.TrimSuffix(host, "."))
 	if host == "" || net.ParseIP(host) != nil || !strings.Contains(host, ".") {
 		return true

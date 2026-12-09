@@ -114,11 +114,11 @@ func (d *Dialer) DialContext(ctx context.Context, network, addr string) (net.Con
 
 // resolvesByDoH reports whether the dial of host on network takes the
 // DNS-over-HTTPS resolver's answer: a TCP connection to a name that isn't
-// the system's own to look up (system).
+// the system's own to look up (SystemDNS).
 func resolvesByDoH(network, host string) bool {
 	switch network {
 	case "tcp", "tcp4", "tcp6":
-		return !system(host)
+		return !SystemDNS(host)
 	}
 	return false
 }

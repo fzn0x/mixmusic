@@ -260,8 +260,8 @@ func TestSystemNames(t *testing.T) {
 		"a.internal": true, "a.localhost": true, "192.168.1.5": true, "::1": true, "": true,
 		"proxy.corp.example.com": true,
 	} {
-		if got := system(host); got != want {
-			t.Errorf("system(%q) = %v", host, got)
+		if got := SystemDNS(host); got != want {
+			t.Errorf("SystemDNS(%q) = %v", host, got)
 		}
 	}
 	f := newFakeDoH(t, nil)

@@ -62,7 +62,7 @@ var (
 // environment's, when it decides; then the system's settings', once
 // Install read them.
 func Proxy(r *http.Request) (*url.URL, error) {
-	u, err := proxyOf(r)
+	u, err := pickProxy(r)
 	if u != nil {
 		// The proxy's own name is the system's to look up, even with a
 		// DNS-over-HTTPS resolver set (#661).
@@ -71,8 +71,8 @@ func Proxy(r *http.Request) (*url.URL, error) {
 	return u, err
 }
 
-// proxyOf is Proxy before the proxy it picks is noted.
-func proxyOf(r *http.Request) (*url.URL, error) {
+// pickProxy is Proxy before the proxy it picks is noted.
+func pickProxy(r *http.Request) (*url.URL, error) {
 	if loopback(r.URL.Hostname()) {
 		return nil, nil
 	}

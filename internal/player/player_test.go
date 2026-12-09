@@ -35,6 +35,10 @@ type fakeServices struct {
 	settings settings.Settings
 	// prepare, when set, finds how a track plays.
 	prepare func(media.Track) (Source, error)
+	// prepareIn, when set, finds how a track plays in Prepare and
+	// PrepareStream, of their context, which tells the audio track chosen
+	// for it (ChosenAudioTrack).
+	prepareIn func(context.Context, media.Track) (Source, error)
 	// streamErr fails PrepareStream, which streamed counts.
 	streamErr error
 	streamed  int
@@ -77,20 +81,27 @@ func (f *fakeServices) Prepare(ctx context.Context, t media.Track) (Source, erro
 	if PlaysNow(ctx) {
 		f.preparedNow = append(f.preparedNow, t.ID)
 	}
-	prepare := f.prepare
+	prepare, prepareIn := f.prepare, f.prepareIn
 	f.mu.Unlock()
-	if prepare != nil {
+	switch {
+	case prepareIn != nil:
+		return prepareIn(ctx, t)
+	case prepare != nil:
 		return prepare(t)
 	}
 	return streamOf(t), nil
 }
 
-func (f *fakeServices) PrepareStream(_ context.Context, t media.Track) (Source, error) {
+func (f *fakeServices) PrepareStream(ctx context.Context, t media.Track) (Source, error) {
 	f.mu.Lock()
-	defer f.mu.Unlock()
 	f.streamed++
-	if f.streamErr != nil {
-		return Source{}, f.streamErr
+	err, prepareIn := f.streamErr, f.prepareIn
+	f.mu.Unlock()
+	switch {
+	case err != nil:
+		return Source{}, err
+	case prepareIn != nil:
+		return prepareIn(ctx, t)
 	}
 	return streamOf(t), nil
 }

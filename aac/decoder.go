@@ -61,6 +61,11 @@ type Decoder struct {
 	random uint32
 	// sbr is set once a frame held SBR data.
 	sbr bool
+	// he is the SBR of a stream of HE-AAC, which the decoder decodes at
+	// twice the core's rate: nil for AAC-LC.
+	he *sbr
+	// ps is set once a frame held parametric stereo.
+	ps bool
 
 	// Scratch of the filterbank.
 	buf [2 * FrameLength]float32
@@ -69,10 +74,16 @@ type Decoder struct {
 }
 
 // NewDecoder returns a decoder of streams of cfg, which must be of
-// ObjectTypeLC, of 1 or 2 channels. It returns errors.ErrUnsupported for
-// the others.
+// ObjectTypeLC, or of HE-AAC, of 1 or 2 channels. It returns
+// errors.ErrUnsupported for the others. A config of SBR, signalled
+// explicitly or found by ProbeConfig, decodes at twice the core's rate,
+// FrameLength() samples a frame; another decodes the AAC-LC core alone.
 func NewDecoder(cfg Config) (*Decoder, error) {
-	if cfg.ObjectType != ObjectTypeLC {
+	switch cfg.ObjectType {
+	case ObjectTypeLC:
+	case ObjectTypeSBR, ObjectTypePS:
+		cfg.SBR = true
+	default:
 		return nil, fmt.Errorf("aac: audio object type %d: %w", cfg.ObjectType, errors.ErrUnsupported)
 	}
 	if cfg.Channels != 1 && cfg.Channels != 2 {
@@ -83,6 +94,16 @@ func NewDecoder(cfg Config) (*Decoder, error) {
 	}
 	initTables()
 	d := &Decoder{cfg: cfg, tables: &rates[rateIndex(cfg.SampleRate)]}
+	if cfg.SBR {
+		if d.cfg.SBRRate == 0 {
+			d.cfg.SBRRate = 2 * cfg.SampleRate
+		}
+		if err := sbrSupported(d.cfg); err != nil {
+			return nil, err
+		}
+		initHE()
+		d.he = newSBR(d.cfg.SBRRate, cfg.Channels == 2)
+	}
 	d.Reset()
 	return d, nil
 }
@@ -90,14 +111,34 @@ func NewDecoder(cfg Config) (*Decoder, error) {
 // Config returns the config of the decoder's stream.
 func (d *Decoder) Config() Config { return d.cfg }
 
-// SampleRate is the sampling frequency of what the decoder outputs, in Hz.
-func (d *Decoder) SampleRate() int { return d.cfg.SampleRate }
+// SampleRate is the sampling frequency of what the decoder outputs, in Hz:
+// the core's, or SBR's for HE-AAC.
+func (d *Decoder) SampleRate() int {
+	if d.he != nil {
+		return d.cfg.SBRRate
+	}
+	return d.cfg.SampleRate
+}
+
+// FrameLength is the samples per channel of the frames the decoder
+// outputs: FrameLength for AAC-LC, MaxFrameLength for HE-AAC.
+func (d *Decoder) FrameLength() int {
+	if d.he != nil {
+		return MaxFrameLength
+	}
+	return FrameLength
+}
+
+// PS reports whether a frame the decoder decoded held the parametric
+// stereo of HE-AAC v2, which makes the two channels it outputs of a mono
+// core.
+func (d *Decoder) PS() bool { return d.ps }
 
 // SBR reports whether a frame the decoder decoded, since it was made, held
 // the SBR data of HE-AAC in a fill element, as a stream that signals SBR
-// implicitly does, ADTS's among them: the decoder skips it, and gives the
-// AAC-LC core alone, of half the bandwidth and at half the rate the
-// stream plays at.
+// implicitly does, ADTS's among them. A decoder of a config without SBR
+// skips it, and gives the AAC-LC core alone, of half the bandwidth and at
+// half the rate the stream plays at: ProbeConfig tells such a stream.
 func (d *Decoder) SBR() bool { return d.sbr }
 
 // Reset makes the decoder forget the stream, as for a new one or after a
@@ -110,20 +151,25 @@ func (d *Decoder) Reset() {
 		d.ch[c].prevShape = 0
 	}
 	d.random = randomSeed
+	if d.he != nil {
+		d.he.restart()
+	}
 }
 
 // Decode decodes a frame, a raw data block, as an MP4 sample or an ADTS
 // frame without its header holds it, into pcm, and returns the number of
-// samples per channel: FrameLength. The samples are interleaved, of two
-// channels, a mono stream's in both, as float32 of about [-1, 1], not
-// clipped, but finite. pcm must have room for 2*FrameLength.
+// samples per channel: FrameLength(). The samples are interleaved, of two
+// channels, a mono stream's in both but for its parametric stereo, as
+// float32 of about [-1, 1], not clipped, but finite. pcm must have room
+// for 2*FrameLength().
 //
 // A frame decodes into the second half of the last one's windows and the
 // first half of its own: a stream's first frame, or the first after
-// Reset, holds only half a window of audio. After an error the decoder
-// decodes the next frame as if the bad one never came.
+// Reset, holds only half a window of audio, and SBR's filters delay it
+// further. After an error the decoder decodes the next frame as if the
+// bad one never came.
 func (d *Decoder) Decode(frame []byte, pcm []float32) (int, error) {
-	if len(pcm) < 2*FrameLength {
+	if len(pcm) < 2*d.FrameLength() {
 		return 0, ErrBufferTooSmall
 	}
 	d.r.init(frame)
@@ -149,6 +195,16 @@ func (d *Decoder) Decode(frame []byte, pcm []float32) (int, error) {
 		}
 		d.synthesize(ch, info, d.out[c][:])
 	}
+	if d.he != nil {
+		d.he.process(&d.out, pcm)
+		if d.he.psData {
+			d.ps = true
+		}
+		for i := range 2 * MaxFrameLength {
+			pcm[i] = finite(pcm[i])
+		}
+		return MaxFrameLength, nil
+	}
 	left, right := &d.out[0], &d.out[channels-1]
 	for i := range FrameLength {
 		pcm[2*i] = finite(left[i])
@@ -172,6 +228,9 @@ func finite(v float32) float32 {
 func (d *Decoder) parse() error {
 	r := &d.r
 	audio := false
+	if d.he != nil {
+		d.he.data, d.he.psData = false, false
+	}
 	for {
 		id := r.read(3)
 		if r.over() {
@@ -228,12 +287,21 @@ func (d *Decoder) parse() error {
 			if n == 15 {
 				n += r.read(8) - 1
 			}
+			end := r.pos + 8*n
 			if n > 0 {
 				if ext := r.peek(4); ext == extSBR || ext == extSBRCRC {
 					d.sbr = true
+					if d.he != nil && audio && !d.he.data {
+						r.skip(4)
+						// SBR data the decoder can't read leaves the frame
+						// without SBR, not in error.
+						if d.he.read(r, 8*n-4, ext == extSBRCRC) != nil {
+							d.he.data = false
+						}
+					}
 				}
 			}
-			r.skip(8 * n)
+			r.pos = end
 		case elemEND:
 			if !audio {
 				return fmt.Errorf("%w: frame without a channel element", ErrFormat)

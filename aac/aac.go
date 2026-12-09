@@ -1,21 +1,30 @@
-// Package aac decodes AAC-LC audio (ISO/IEC 14496-3), such as the AAC
-// YouTube serves in MP4 (itag 140): a pure Go decoder derived from
-// SharpJaad, the C# port of JAAD, under the MIT license of
-// LICENSE.sharpjaad. JAAD itself is in the public domain.
+// Package aac decodes AAC-LC and HE-AAC audio (ISO/IEC 14496-3), such as
+// the AAC YouTube serves in MP4 (itag 140): a pure Go decoder of AAC-LC
+// derived from SharpJaad, the C# port of JAAD, under the MIT license of
+// LICENSE.sharpjaad, JAAD itself being in the public domain, and of
+// HE-AAC's SBR and parametric stereo written from the standard.
 //
 // It decodes the raw data blocks of the Low Complexity object type, with
 // frames of 1024 samples, in mono and in stereo, with all of its tools:
 // section data, scalefactors, pulse data, temporal noise shaping, M/S and
 // intensity stereo, perceptual noise substitution, and the long, start,
 // eight short and stop windows, of sine or KBD shape. It skips data
-// stream and fill elements, the SBR and PS data of HE-AAC among them, so
-// that a stream which signals SBR only in its fill elements decodes as
-// its AAC-LC core, at the core's rate, which Decoder.SBR tells of. The
-// other object types, among them
-// the explicit HE-AAC ones (5 and 29), Main's prediction and LTP, and
-// streams of more than two channels, are errors.ErrUnsupported. ParseADTS
-// reads the headers of ADTS frames, as the packed audio of YouTube's live
-// streams holds them, which give the config of their stream.
+// stream elements, and the fill elements that hold no SBR data.
+//
+// HE-AAC v1 adds spectral band replication (SBR, sbr.go) to an AAC-LC
+// core at half its rate, and HE-AAC v2 parametric stereo (PS, ps.go) to
+// a mono one: a Decoder of a config of SBR decodes them at twice the
+// core's rate, in frames of 2048 samples, its parametric stereo making
+// two channels of one. A stream signals SBR in its config, by the object
+// types 5 and 29 or a sync extension, or only by the SBR data of its
+// fill elements, as ADTS does: ProbeConfig finds it in a stream's first
+// frame, and a Decoder of a config without SBR decodes the core alone,
+// at the core's rate, which Decoder.SBR tells of. The other object
+// types, among them Main's prediction and LTP, streams of more than two
+// channels, and the downsampled SBR of a stream that signals SBR at the
+// core's rate, are errors.ErrUnsupported. ParseADTS reads the headers of
+// ADTS frames, as the packed audio of YouTube's live streams holds them,
+// which give the config of their stream.
 //
 // SharpJaad, like JAAD, leaves temporal noise shaping undone and the
 // pulse data unapplied, and gives the channels of a pair noise of their
@@ -23,7 +32,8 @@
 // as the decoding process of the standard describes them.
 //
 // The decoder checks what it reads against the bounds of the standard,
-// so that malformed frames make errors, never panics.
+// so that malformed frames make errors, never panics; SBR data it can't
+// read leaves its frame without SBR.
 package aac
 
 import (
@@ -63,19 +73,28 @@ const (
 // Config is what a decoder needs of a stream: what its
 // AudioSpecificConfig says, or the header of an ADTS frame.
 type Config struct {
-	// ObjectType is the audio object type: ObjectTypeLC for the streams
-	// a Decoder decodes.
+	// ObjectType is the audio object type: ObjectTypeLC, or, for HE-AAC
+	// signalled explicitly, ObjectTypeSBR or ObjectTypePS, whose core is
+	// AAC-LC.
 	ObjectType int
-	// SampleRate is the sampling frequency of the AAC core, in Hz, which
-	// a Decoder outputs.
+	// SampleRate is the sampling frequency of the AAC core, in Hz.
 	SampleRate int
-	// Channels is the number of channels, 1 or 2 for the streams a
-	// Decoder decodes: those of the channel configuration, or of its
-	// program config element when the configuration is 0.
+	// Channels is the number of channels of the core, 1 or 2 for the
+	// streams a Decoder decodes: those of the channel configuration, or
+	// of its program config element when the configuration is 0.
 	Channels int
-	// SBR is whether the config signals SBR data in a sync extension, as
-	// an HE-AAC stream compatible with AAC-LC does. A Decoder skips it.
+	// SBR is whether the stream is HE-AAC: the config signals SBR, by its
+	// object type or in a sync extension, as an HE-AAC stream compatible
+	// with AAC-LC does, or ProbeConfig found SBR data in its first frame.
+	// A Decoder decodes it at SBRRate.
 	SBR bool
+	// SBRRate is the sampling frequency of SBR's output, twice the core's;
+	// 0 when the config doesn't tell it.
+	SBRRate int
+	// PS is whether the stream holds the parametric stereo of HE-AAC v2,
+	// which makes a mono core stereo: signalled by the object type or a
+	// sync extension, or found by ProbeConfig.
+	PS bool
 }
 
 // sampleRates are the frequencies of the sampling frequency indexes.
@@ -91,6 +110,7 @@ func ParseConfig(asc []byte) (Config, error) {
 	var r bitReader
 	r.init(asc)
 	var c Config
+	var err error
 	c.ObjectType = objectType(&r)
 	rate, err := sampleRate(&r)
 	if err != nil {
@@ -101,12 +121,21 @@ func ParseConfig(asc []byte) (Config, error) {
 	if r.over() {
 		return Config{}, fmt.Errorf("%w: AudioSpecificConfig too short", ErrFormat)
 	}
-	switch c.ObjectType {
-	case ObjectTypeLC:
-	case ObjectTypeSBR, ObjectTypePS:
-		return Config{}, fmt.Errorf("aac: HE-AAC (audio object type %d): %w", c.ObjectType, errors.ErrUnsupported)
-	default:
-		return Config{}, fmt.Errorf("aac: audio object type %d: %w", c.ObjectType, errors.ErrUnsupported)
+	core := c.ObjectType
+	if core == ObjectTypeSBR || core == ObjectTypePS {
+		// HE-AAC signalled explicitly: SBR's rate, then the core's
+		// object type.
+		c.SBR, c.PS = true, core == ObjectTypePS
+		if c.SBRRate, err = sampleRate(&r); err != nil {
+			return Config{}, err
+		}
+		core = objectType(&r)
+		if core != ObjectTypeLC {
+			return Config{}, fmt.Errorf("aac: HE-AAC of a core of audio object type %d: %w", core, errors.ErrUnsupported)
+		}
+	}
+	if core != ObjectTypeLC {
+		return Config{}, fmt.Errorf("aac: audio object type %d: %w", core, errors.ErrUnsupported)
 	}
 
 	// GASpecificConfig.
@@ -144,12 +173,50 @@ func ParseConfig(asc []byte) (Config, error) {
 		return Config{}, fmt.Errorf("aac: %d channels: %w", c.Channels, errors.ErrUnsupported)
 	}
 
-	// A sync extension may signal SBR after the config of the core, which
-	// decodes without it.
-	if r.left() >= 16 && r.read(11) == 0x2B7 && objectType(&r) == ObjectTypeSBR {
-		c.SBR = r.flag() && !r.over()
+	// A sync extension may signal SBR after the config of the core, and
+	// parametric stereo after it.
+	if !c.SBR && r.left() >= 16 && r.read(11) == 0x2B7 && objectType(&r) == ObjectTypeSBR && r.flag() && !r.over() {
+		rate, err := sampleRate(&r)
+		if err == nil && !r.over() {
+			c.SBR, c.SBRRate = true, rate
+			if r.left() >= 12 && r.read(11) == 0x548 {
+				c.PS = r.flag()
+			}
+		}
+	}
+	if c.SBR {
+		if err := sbrSupported(c); err != nil {
+			return Config{}, err
+		}
 	}
 	return c, nil
+}
+
+// ProbeConfig returns cfg with what frame, the stream's first raw data
+// block, tells that the config may not: SBR, and parametric stereo, which
+// a stream may signal only by their data in its frames, as an ADTS stream
+// of HE-AAC does, or an MP4 file's that signals HE-AAC implicitly. A
+// stream ProbeConfig finds SBR in decodes as HE-AAC.
+func ProbeConfig(cfg Config, frame []byte) Config {
+	c := cfg
+	if !c.SBR {
+		c.SBR, c.SBRRate = true, 2*c.SampleRate
+	}
+	d, err := NewDecoder(c)
+	if err != nil {
+		return cfg
+	}
+	pcm := make([]float32, 2*MaxFrameLength)
+	if _, err := d.Decode(frame, pcm); err != nil {
+		return cfg
+	}
+	if d.SBR() && !cfg.SBR {
+		cfg.SBR, cfg.SBRRate = true, d.cfg.SBRRate
+	}
+	if d.PS() {
+		cfg.PS = true
+	}
+	return cfg
 }
 
 // objectType reads an audio object type, of 5 bits or, escaped, 11.

@@ -59,13 +59,6 @@ func (w *frameWriter) pair(a, b int) {
 	}
 }
 
-func btoi(b bool) int {
-	if b {
-		return 1
-	}
-	return 0
-}
-
 // pulseSpec is the pulse data of a test frame: increments of the offset
 // and amplitudes.
 type pulseSpec struct {

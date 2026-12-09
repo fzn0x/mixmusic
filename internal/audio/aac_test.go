@@ -295,8 +295,8 @@ func TestDeckAACFailures(t *testing.T) {
 		want error
 		says string
 	}{
-		// YouTube's itag 139.
-		{"HE-AAC", withConfig(t, aacFragments, func(asc []byte) { asc[0] = 5<<3 | asc[0]&7 }), errUnsupported, "mp4a.40.5"},
+		// Explicit HE-AAC, whose core is of no object type.
+		{"HE-AAC of no core", withConfig(t, aacFragments, func(asc []byte) { asc[0] = 5<<3 | asc[0]&7 }), errUnsupported, "HE-AAC"},
 		{"frames of 960 samples", withConfig(t, aacFragments, func(asc []byte) { asc[1] |= 4 }), errUnsupported, "960"},
 		{"no moov", append(ftyp[:len(ftyp):len(ftyp)], "\x00\x00\x00\x10mdat0123456789"...), errUnsupported, "mp4"},
 		{"cut short", b[:len(b)/2], errNetwork, ""},

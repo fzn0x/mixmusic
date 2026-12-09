@@ -15,23 +15,27 @@ import (
 // audio holds them (packed.go), after an ID3 tag, as taggers write one.
 // Unlike packed audio, which plays as it comes, a file has a length and
 // seeks: opening it reads the header of each of its frames, of
-// aac.FrameLength samples each, to count them, and keeps where every
-// adtsStride-th starts, a table to seek in.
+// aac.FrameLength samples each, or twice as many at twice the rate for
+// HE-AAC, to count them, and keeps where every adtsStride-th starts, a
+// table to seek in.
 
 // adtsStride is how many frames apart the frames the table keeps are:
 // some 0.7 s at 48 kHz.
 const adtsStride = 32
 
-// adtsCodec decodes the AAC-LC of a .aac file. The frames of another
-// config than the first's, as of a file joined from two, and the bytes
-// that are no frame, as an ID3v1 tag at the end, are passed over.
+// adtsCodec decodes the AAC-LC or HE-AAC of a .aac file. The frames of
+// another config than the first's, as of a file joined from two, and the
+// bytes that are no frame, as an ID3v1 tag at the end, are passed over.
 type adtsCodec struct {
 	src io.ReadSeeker
 	r   *bufio.Reader
 	// pos is the offset of what r reads next.
 	pos int64
-	cfg aac.Config
-	dec *aac.Decoder
+	// cfg is the config the first frame's header tells, and dec decodes
+	// the stream, of frameLen samples a frame.
+	cfg      aac.Config
+	dec      *aac.Decoder
+	frameLen int
 	// table is where the frames 0, adtsStride, 2*adtsStride and so on
 	// start, of the frames the file holds, and next is the frame read
 	// next.
@@ -64,19 +68,19 @@ type onDisk struct{ io.ReadSeeker }
 func (onDisk) Local() bool { return true }
 
 // openADTS returns the track of a .aac file. Its errors are worded for the
-// player. A file of HE-AAC, whose frames hold SBR data, is
-// errors.ErrUnsupported: its AAC-LC core alone would play muffled.
+// player. A file of HE-AAC, whose frames hold SBR data, plays at the rate
+// SBR doubles the core's to.
 func openADTS(src io.ReadSeeker) (track, timing, error) {
-	c := &adtsCodec{src: src, r: bufio.NewReaderSize(src, 16<<10), pcm: make([]float32, 2*aac.FrameLength)}
+	c := &adtsCodec{src: src, r: bufio.NewReaderSize(src, 16<<10)}
 	if err := c.scan(); err != nil {
 		return nil, timing{}, err
 	}
-	rate := c.cfg.SampleRate
+	rate := c.dec.SampleRate()
 	tm := timing{
-		total: time.Duration(c.frames*aac.FrameLength) * time.Second / time.Duration(rate),
-		// The first frame after a reset is only half there: the decoding
-		// after a seek starts two frames before its target.
-		preRoll: time.Duration(2*aac.FrameLength) * time.Second / time.Duration(rate),
+		total: time.Duration(c.frames*int64(c.frameLen)) * time.Second / time.Duration(rate),
+		// The decoding after a seek starts some frames before its target,
+		// as aacPreRoll tells.
+		preRoll: time.Duration(aacPreRoll(c.dec.Config())*c.frameLen) * time.Second / time.Duration(rate),
 	}
 	return newPCMTrack(c, rate, 2, tm)
 }
@@ -84,7 +88,7 @@ func openADTS(src io.ReadSeeker) (track, timing, error) {
 // scan reads the headers of the file's frames, from its start: their
 // config, the first's, and how many there are, of which the table keeps
 // where every adtsStride-th starts. It decodes the first, to tell
-// HE-AAC.
+// HE-AAC, which ADTS signals only in its frames.
 func (c *adtsCodec) scan() error {
 	if err := c.restart(0); err != nil {
 		return readError(err)
@@ -118,16 +122,13 @@ func (c *adtsCodec) scan() error {
 	if c.frames == 0 {
 		return readError(fmt.Errorf("%w: no ADTS frame", aac.ErrFormat))
 	}
-	dec, err := aac.NewDecoder(c.cfg)
+	dec, err := aac.NewDecoder(aac.ProbeConfig(c.cfg, first))
 	if err != nil {
 		return fmt.Errorf("%w (%v)", errUnsupported, err)
 	}
-	dec.Decode(first, c.pcm)
-	if dec.SBR() {
-		return fmt.Errorf("%w (HE-AAC in ADTS)", errUnsupported)
-	}
-	dec.Reset()
 	c.dec = dec
+	c.frameLen = dec.FrameLength()
+	c.pcm = make([]float32, 2*c.frameLen)
 	return nil
 }
 
@@ -194,7 +195,8 @@ func (c *adtsCodec) header() (aac.ADTSHeader, error) {
 }
 
 func (c *adtsCodec) seek(f int64) (int64, error) {
-	k := max(0, min(f/aac.FrameLength, c.frames))
+	n := int64(c.frameLen)
+	k := max(0, min(f/n, c.frames))
 	i := min(int(k/adtsStride), len(c.table)-1)
 	if err := c.restart(c.table[i]); err != nil {
 		return 0, err
@@ -210,7 +212,7 @@ func (c *adtsCodec) seek(f int64) (int64, error) {
 	}
 	c.dec.Reset()
 	c.bad = 0
-	return k * aac.FrameLength, nil
+	return k * n, nil
 }
 
 // read decodes the next frame. A frame the decoder fails on is silence,

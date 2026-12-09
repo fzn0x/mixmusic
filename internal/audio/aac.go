@@ -12,16 +12,16 @@ import (
 	"github.com/fzn0x/mixmusic/resample"
 )
 
-// frameDecoder is the decoder of an MP4 track's samples: AAC-LC's,
-// AC-3's and E-AC-3's, or ALAC's.
+// frameDecoder is the decoder of an MP4 track's samples: AAC's, AC-3's
+// and E-AC-3's, or ALAC's.
 type frameDecoder interface {
 	Decode(frame []byte, pcm []float32) (int, error)
 	Reset()
 }
 
 // mp4Track is the audio track of an MP4 file: AAC-LC, as YouTube serves it
-// at 44.1 kHz, in stereo, or the AC-3 and E-AC-3 of its 5.1 surround, in
-// six channels; converted to Rate.
+// at 44.1 kHz, in stereo, or HE-AAC, or the AC-3 and E-AC-3 of its 5.1
+// surround, in six channels; converted to Rate.
 type mp4Track struct {
 	r   *mp4.Reader
 	dec frameDecoder
@@ -59,9 +59,9 @@ type mp4Track struct {
 	pcm      []float32 // the converter's output
 }
 
-// openMP4 returns the audio track of an MP4 file: AAC-LC, the AC-3 or
-// E-AC-3 of 5.1 surround, or the Apple Lossless of an M4A file kept on a
-// computer. Its errors are worded for the player.
+// openMP4 returns the audio track of an MP4 file: AAC-LC or HE-AAC, the
+// AC-3 or E-AC-3 of 5.1 surround, or the Apple Lossless of an M4A file
+// kept on a computer. Its errors are worded for the player.
 func openMP4(src io.ReadSeeker) (track, timing, error) {
 	r, err := mp4.NewReader(src)
 	if err != nil {
@@ -69,7 +69,7 @@ func openMP4(src io.ReadSeeker) (track, timing, error) {
 	}
 	t := r.Track()
 	switch t.Codec {
-	case "mp4a.40.2":
+	case "mp4a.40.2", "mp4a.40.5", "mp4a.40.29":
 		return openAAC(r, t)
 	case "ac-3", "ec-3":
 		return openAC3(r, t)
@@ -79,21 +79,46 @@ func openMP4(src io.ReadSeeker) (track, timing, error) {
 	return nil, timing{}, fmt.Errorf("%w (%s in MP4)", errUnsupported, t.Codec)
 }
 
-// openAAC returns the AAC-LC track of r.
+// openAAC returns the AAC-LC or HE-AAC track of r.
 func openAAC(r *mp4.Reader, t mp4.Track) (track, timing, error) {
 	cfg, err := aac.ParseConfig(t.Config)
 	if err != nil {
 		return nil, timing{}, fmt.Errorf("%w (%v)", errUnsupported, err)
 	}
+	if !cfg.SBR {
+		// A config of AAC-LC may be HE-AAC's that signals SBR only in its
+		// frames, which the first tells.
+		p, err := r.ReadPacket()
+		if err == nil {
+			cfg = aac.ProbeConfig(cfg, p.Data)
+		}
+		if err := r.Seek(0); err != nil {
+			return nil, timing{}, readError(err)
+		}
+	}
 	dec, err := aac.NewDecoder(cfg)
 	if err != nil {
 		return nil, timing{}, fmt.Errorf("%w (%v)", errUnsupported, err)
 	}
-	// Decode writes stereo, a mono stream's in both channels. A frame of
-	// AAC overlaps the one before it: decoding starts two frames before a
-	// seek's target, as the first frame after a reset is only half there,
-	// and the second gives the converter what comes before the target.
-	return newMP4Track(r, t, dec, nil, cfg.SampleRate, 2, aac.FrameLength, 2*aac.FrameLength)
+	// Decode writes stereo, a mono stream's in both channels.
+	n := dec.FrameLength()
+	return newMP4Track(r, t, dec, nil, dec.SampleRate(), 2, n, aacPreRoll(cfg)*n)
+}
+
+// aacPreRoll is how many frames of AAC of cfg decoding starts before a
+// seek's target. A frame of AAC overlaps the one before it: decoding
+// starts two frames before the target, as the first frame after a reset
+// is only half there, and the second gives the converter what comes
+// before the target. The SBR and parametric stereo of HE-AAC code their
+// envelopes as differences to the last frame's for as long as their
+// encoder likes, which play wrong after a reset until the stream codes
+// them anew: encoders do every half second or so, and decoding starts 24
+// frames, a second or more, before the target.
+func aacPreRoll(cfg aac.Config) int {
+	if cfg.SBR {
+		return 24
+	}
+	return 2
 }
 
 // openAC3 returns the AC-3 or E-AC-3 track of r, of 5.1 surround, which

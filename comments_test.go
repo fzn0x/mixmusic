@@ -139,6 +139,10 @@ func TestCommentsPanel(t *testing.T) {
 		},
 	}
 	s, tt := commentsShell(t, f, commentsTrack)
+	// Room for the comments' button in a Linux install's wider fonts too,
+	// which have none to spare at 1280 points.
+	tt.SetSize(1600, 820)
+	outputFrames(s, tt)
 	if asked := f.asks(); len(asked) != 0 {
 		t.Fatalf("asked %q before the comments opened", asked)
 	}

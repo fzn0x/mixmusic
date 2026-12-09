@@ -15,9 +15,10 @@ import (
 )
 
 // sleepTester is a window wide enough for the moon beside every button
-// of the player bar, Spotify Connect's devices among them, as a Linux
-// install has: in a narrower one, it gives way while no timer runs.
-func sleepTester(t *testing.T, s *shell) *ui.Tester { return testerOf(t, s, 1440, 820) }
+// of the player bar, Spotify Connect's devices and the comments' among
+// them, in a Linux install's wider fonts: in a narrower one, it gives way
+// while no timer runs, to the comments' button first (#585).
+func sleepTester(t *testing.T, s *shell) *ui.Tester { return testerOf(t, s, 1600, 820) }
 
 // sleepMinutesLeft is how long the timer of minutes that runs has left,
 // or -1.
@@ -118,7 +119,7 @@ func TestSleepMenu(t *testing.T) {
 // than run over the player bar, and the last comes into view (#882).
 func TestSleepMenuScrolls(t *testing.T) {
 	s := playing(t)
-	tt := testerOf(t, s, 1440, 600)
+	tt := testerOf(t, s, 1600, 600)
 	openSleepMenu(t, s, tt)
 	click(t, s, tt, "30 minutes")
 	s.settle(t, func(st player.State) bool { return sleepMinutesLeft(st) > 29*time.Minute })

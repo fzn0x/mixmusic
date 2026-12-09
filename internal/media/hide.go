@@ -12,6 +12,9 @@ import "strings"
 // suggested for a playlist; radios too. The artists the user blocked
 // (#649) are one more reason (blocked.go). The user's own lists keep what a
 // reason hides, dimmed and marked with its name.
+//
+// A reason may depend on what the app knows, as the songs YouTube labels
+// as made with AI (HideMadeWithAI): the app makes it, the settings can't.
 
 // Reason is a reason the settings hide things for: Track, Album and
 // Playlist tell what it hides of each kind, nil for a kind it leaves
@@ -40,6 +43,16 @@ var (
 	// HideShortsPlaylists hides YouTube Music's playlists of Shorts.
 	HideShortsPlaylists = Reason{Name: "Shorts", Playlist: Playlist.Shorts}
 )
+
+// MadeWithAIName names the reason HideMadeWithAI makes.
+const MadeWithAIName = "made with AI"
+
+// HideMadeWithAI is the reason that hides the tracks labeled tells YouTube
+// labels as made with AI (#648). Which tracks that is the app knows, from
+// the labels it kept: it asks YouTube nothing for a list.
+func HideMadeWithAI(labeled func(Track) bool) Reason {
+	return Reason{Name: MadeWithAIName, Track: labeled}
+}
 
 // HiddenVideo reports whether t is a music video of YouTube Music, as
 // MusicVideo tells it, official or uploaded: a song is none, nor a

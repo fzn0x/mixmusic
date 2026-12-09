@@ -104,3 +104,33 @@ func TestFilter(t *testing.T) {
 		}
 	}
 }
+
+// TestHideMadeWithAI hides the tracks its test says are labeled, by the
+// reason's name, and leaves albums and playlists alone: it composes with
+// the other reasons as one more, which Same tells apart.
+func TestHideMadeWithAI(t *testing.T) {
+	made := Track{ID: "yt:made", Source: SourceYouTube}
+	song := Track{ID: "yt:song", Source: SourceYouTube}
+	loud := Track{ID: "yt:loud", Source: SourceYouTube, Explicit: true}
+	labeled := func(t Track) bool { return t.ID == "yt:made" }
+	f := Hiding(HideExplicit).With(HideMadeWithAI(labeled))
+	if got := f.Why(made); got != MadeWithAIName {
+		t.Errorf("Why(made) = %q", got)
+	}
+	if got := f.Why(loud); got != HideExplicit.Name {
+		t.Errorf("Why(loud) = %q", got)
+	}
+	if got := f.Tracks([]Track{made, song, loud}); len(got) != 1 || got[0].ID != song.ID {
+		t.Errorf("Tracks = %v", got)
+	}
+	if f.Album(Album{ID: "yt:a"}) || f.Playlist(Playlist{ID: "yt:p"}) {
+		t.Error("it hides an album or a playlist")
+	}
+	if !f.HidesFor(MadeWithAIName) || f.Same(Hiding(HideExplicit)) || !f.Same(Hiding(HideExplicit, HideMadeWithAI(nil))) {
+		t.Error("Same and HidesFor don't tell it apart")
+	}
+	own := Playlist{ID: "yt:own", Source: SourceYouTube, Editable: true}
+	if got := f.Of(own, []Track{made}); len(got) != 1 {
+		t.Error("a playlist of the user's own loses a track")
+	}
+}

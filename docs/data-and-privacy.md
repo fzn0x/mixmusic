@@ -64,6 +64,14 @@ AppImage or archive copy's.
   after it tells how long it sounded in all, as it ended. It grows by
   about 1 MB a year at 10 plays a day. Clear history empties it, and
   [Remove from stats](library.md#stats) takes a song's lines out.
+- `taste.json`: what autoplay learned of your taste, as scores by the
+  song and the artist, with the songs you hid from suggestions: up to
+  5,000 songs and 2,000 artists, each with its title, artists and one
+  cover address. It is made on this computer, from your plays, full
+  listens, early skips and likes, and sent to no service. A private
+  session teaches it nothing. Clear history empties it, but for the
+  songs you hid, which **Bring back hidden songs** clears. A backup's
+  library part carries it.
 - `mix-covers/`: the covers you chose for your mixes, cut to a square.
 - `fonts/`: the font files you added for the [typeface](look-and-feel.md#typeface),
   as they came.
@@ -411,8 +419,8 @@ backup** in the command palette:
 - **Back up…** saves a file, "MixMusic backup" and the day, where you
   choose. You tick what it holds: your **library** (liked and disliked
   songs, mixes and their covers, the history and the plays Stats counts,
-  searches, followed artists and podcasts, and linked copies of your
-  songs), your **settings**, your **add-ons** with what plugins keep, the
+  searches, followed artists and podcasts, linked copies of your
+  songs, and what autoplay learned), your **settings**, your **add-ons** with what plugins keep, the
   **queue and episode positions**, and a **list of downloads**, without
   their audio.
 - **Never in a backup**: your sign-ins and the files that stand in for

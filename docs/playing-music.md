@@ -179,9 +179,20 @@ The Queue button by the player, or Ctrl+J (⌘J), shows Up next at the right of 
 A radio plays tracks like one you choose, from YouTube Music.
 
 - **Autoplay,** in Settings › Playback › Sound and on by default: when the queue runs out, a radio of what you played carries on. Its songs join Up next while the last song plays, so the radio's first song starts as that one ends, or fades in under it with Crossfade on. Turning Autoplay off, or Repeat on, before the radio plays takes its songs out again.
+- **Autoplay plays,** under Autoplay, picks how many of the songs autoplay adds are by artists new to you: **Familiar** (about 1 in 6), **Balanced** (1 in 3, the default) or **Discover** (1 in 2). What you finish or skip in the last 90 minutes moves it a little within a range of its own: 12 to 24%, 22 to 46% and 40 to 64%. An artist you played, liked or follow stays familiar as its score fades. See [What autoplay learns](#what-autoplay-learns).
 - **Start radio,** in a track's menu or a list's More menu, plays the track, then a radio of it. The command palette's "Start a radio of what plays" does it for the track playing; [Settings › Shortcuts](settings.md#change-a-shortcut) can give it a key.
 - **What a radio plays:** songs like the one it started from, leaving out the songs you dislike and, while Skip songs made with AI is on, passing over those YouTube labels as made with AI. It passes over other uploads and the music videos of songs already in the queue, and leaves out covers, mashups and other uploads unless it has nothing else. The radio of a music video starts from its song, so it carries on with songs, not more videos.
 - A queue that ends on a podcast episode stops, rather than start a radio.
+- After a song on this computer or on your music server, which has no radio, autoplay carries on from your own songs: the liked ones, your history, your downloads and the music on this computer, picked as below.
+
+### What autoplay learns
+
+MixMusic learns what you like from what you do on this computer, and re-ranks the radios of autoplay by it. It sends nothing of it to any service, and a [private session](accounts.md) teaches it nothing.
+
+- **What it counts.** A play that counted adds 1, a full listen (80% or more heard) 2.5, an early skip (Next, or a click on another entry, before 20 seconds and 20% of the song) takes 2.5 off, a like adds 5 to the song and 4 to its artist, and an artist you follow adds 4 when songs are ranked. Scores halve every 30 days and stay between -8 and 8. A repeat within 10 minutes adds nothing, and two early skips rest a song for 20 minutes. A song that failed to load, one passed over as disliked or made with AI, and autoplay's own moves are never skips.
+- **One song** is a song across its uploads and its copies on each service. The profile keeps up to 5,000 songs and 2,000 artists, the weakest let go first, in `taste.json` in the data folder. It is seeded once from the play log, goes with **Clear history**, and a backup's library part carries it.
+- **What autoplay does with it.** Below 20 counted plays, the radio stays as YouTube Music makes it. After, autoplay asks the radios of two songs, the one that ended and one of the songs you play most, and picks up to 25 from both: an artist takes at most max(2, ceil(25 / artists in the pool)) of them and never plays twice in a row, a song rests 30 minutes after it counted, and an artist cools down over 6 hours. It only ranks what Hide explicit content, your dislikes and the other filters let through, and both Skip settings and the queue's de-duplication still apply. The radio request itself always sends the tuner value `AUTOMIX_SETTING_NORMAL`.
+- **Hide from suggestions,** in the menu of a song autoplay added or of a shelf's song, keeps it out of autoplay and the shelves without a dislike on YouTube Music, with **Undo**. Up to 2,000 are kept. **Bring back hidden songs,** under Autoplay plays, clears them.
 
 ## Crossfade and gapless playback
 

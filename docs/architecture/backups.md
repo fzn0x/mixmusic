@@ -6,7 +6,7 @@ ask for them.
 
 - **A backup** is a zip of the files of the data folder of the parts
   ticked (`backup.Part`): Library (`library.json`, `plays.jsonl`,
-  `local-copies.json`, `mix-covers/`), Settings (`settings.json`),
+  `local-copies.json`, `taste.json`, `mix-covers/`), Settings (`settings.json`),
   Add-ons (`addons/`), Queue (`queue.json`, `positions.json`), and
   Downloads, a `downloads.json` made of `downloads.Manager.Listing`, not
   a file of the folder. Each part names its files, so that nothing else,

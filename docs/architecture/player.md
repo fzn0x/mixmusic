@@ -1,5 +1,19 @@
 # The player
 
+Autoplay's taste (#593) is in `internal/affinity`, which keeps `taste.json`:
+a score for each song, as `media.SongKey` names it, and for each artist,
+learned from `Counted`, `Finished`, `Skipped` and `Liked`, halved every 30
+days, within -8 and 8, capped at 5,000 songs and 2,000 artists, and written
+on a timer, never on the player's goroutine. The player tells the app of a
+full listen or an early skip when an entry stops being current (`Tasting`,
+`internal/player/taste.go`), and asks it for autoplay's songs (`Autoplaying`):
+`app.playerServices.AutoRadio` ranks the radios of two seeds with
+`Profile.Rank`, on top of `Catalog.Radio`, which has the filters of the
+settings applied; after a track of the user's own it ranks their own
+songs. A rank is under 2 ms for the 600 songs it takes at most. A backup
+merges two profiles song by song (`affinity.Merge`). The radio request keeps
+sending `AUTOMIX_SETTING_NORMAL` (`youtube.TunerValue`).
+
 - **`internal/player`** plays the queue: one goroutine owns the queue and
   what plays, and the network calls run beside it. It plays YouTube Music,
   and Spotify tracks matched to their recording, through the engine, and

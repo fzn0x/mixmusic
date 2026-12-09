@@ -175,8 +175,8 @@ func showsText(texts []string, sub string) bool {
 	return slices.ContainsFunc(texts, func(s string) bool { return strings.Contains(strings.ToLower(s), strings.ToLower(sub)) })
 }
 
-// TestEpisodeMenu offers an episode's show and its played mark, and no
-// radio, nor a download.
+// TestEpisodeMenu offers an episode's show and its played mark, and a
+// download (#683), but no radio.
 func TestEpisodeMenu(t *testing.T) {
 	s := newPodcastShell(t)
 	s.loads["podcast:"+testShow.ID] = &loaded[media.Podcast]{done: true, value: testShow}
@@ -186,12 +186,12 @@ func TestEpisodeMenu(t *testing.T) {
 		t.Fatal(err)
 	}
 	menu := tt.Menu()
-	for _, want := range []string{"Go to podcast", "Mark as played"} {
+	for _, want := range []string{"Go to podcast", "Mark as played", "Download"} {
 		if !slices.Contains(menu, want) {
 			t.Errorf("the menu lacks %q: %q", want, menu)
 		}
 	}
-	for _, not := range []string{"Start radio", "Download"} {
+	for _, not := range []string{"Start radio"} {
 		if slices.Contains(menu, not) {
 			t.Errorf("the menu holds %q", not)
 		}

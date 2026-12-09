@@ -3594,6 +3594,18 @@
   "desktopSettingsDiscordTitle": "Show what plays on Discord",
   "desktopSettingsGroup": "On the desktop",
   "desktopSettingsLogin": "Start at login",
+  "desktopSettingsLyricsControlsAbout": "Shows the line being sung in the system's media controls, and on car and headset screens that read them. Lyrics whose source asks for a linked credit stay out, and those tracks keep their plain title and artist. MixMusic looks up the lyrics of every track that plays.",
+  "@desktopSettingsLyricsControlsAbout": {
+    "description": "Under Show lyrics in media controls (desktopSettingsLyricsControlsTitle), in Settings › Desktop."
+  },
+  "desktopSettingsLyricsControlsIn": "In place of",
+  "@desktopSettingsLyricsControlsIn": {
+    "description": "The label of the choice, beside Show lyrics in media controls in Settings › Desktop, of what the line takes the place of: Artist or Title."
+  },
+  "desktopSettingsLyricsControlsTitle": "Show lyrics in media controls",
+  "@desktopSettingsLyricsControlsTitle": {
+    "description": "The switch in Settings › Desktop, below Media keys, that shows the line sung now in the system's media controls."
+  },
   "desktopSettingsMediaKeysAbout": "The keyboard's play, next and previous keys control MixMusic. Keys of your own that work everywhere are in Settings › Shortcuts.",
   "desktopSettingsMediaKeysTitle": "Media keys",
   "desktopSettingsNewEpisodesAbout": "Tell of each show you follow that has a new episode.",

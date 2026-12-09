@@ -11434,6 +11434,60 @@ func (msgs Messages) DesktopSettingsLogin() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsLogin", nil)
 }
 
+// DesktopSettingsLyricsControlsAbout says "Shows the line being sung in the system's media controls, and on car and headset screens that read them. Lyrics whose…"
+// in the language the app shows.
+//
+// Under Show lyrics in media controls (desktopSettingsLyricsControlsTitle),
+// in Settings › Desktop.
+func DesktopSettingsLyricsControlsAbout() string {
+	return In(i18n.Locale()).DesktopSettingsLyricsControlsAbout()
+}
+
+// DesktopSettingsLyricsControlsAbout says "Shows the line being sung in the system's media controls, and on car and headset screens that read them. Lyrics whose…"
+// in the language of msgs.
+//
+// Under Show lyrics in media controls (desktopSettingsLyricsControlsTitle),
+// in Settings › Desktop.
+func (msgs Messages) DesktopSettingsLyricsControlsAbout() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsLyricsControlsAbout", nil)
+}
+
+// DesktopSettingsLyricsControlsIn says "In place of"
+// in the language the app shows.
+//
+// The label of the choice, beside Show lyrics in media controls in Settings
+// › Desktop, of what the line takes the place of: Artist or Title.
+func DesktopSettingsLyricsControlsIn() string {
+	return In(i18n.Locale()).DesktopSettingsLyricsControlsIn()
+}
+
+// DesktopSettingsLyricsControlsIn says "In place of"
+// in the language of msgs.
+//
+// The label of the choice, beside Show lyrics in media controls in Settings
+// › Desktop, of what the line takes the place of: Artist or Title.
+func (msgs Messages) DesktopSettingsLyricsControlsIn() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsLyricsControlsIn", nil)
+}
+
+// DesktopSettingsLyricsControlsTitle says "Show lyrics in media controls"
+// in the language the app shows.
+//
+// The switch in Settings › Desktop, below Media keys, that shows the line
+// sung now in the system's media controls.
+func DesktopSettingsLyricsControlsTitle() string {
+	return In(i18n.Locale()).DesktopSettingsLyricsControlsTitle()
+}
+
+// DesktopSettingsLyricsControlsTitle says "Show lyrics in media controls"
+// in the language of msgs.
+//
+// The switch in Settings › Desktop, below Media keys, that shows the line
+// sung now in the system's media controls.
+func (msgs Messages) DesktopSettingsLyricsControlsTitle() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsLyricsControlsTitle", nil)
+}
+
 // DesktopSettingsMediaKeysAbout says "The keyboard's play, next and previous keys control MixMusic. Keys of your own that work everywhere are in Settings …"
 // in the language the app shows.
 func DesktopSettingsMediaKeysAbout() string { return In(i18n.Locale()).DesktopSettingsMediaKeysAbout() }

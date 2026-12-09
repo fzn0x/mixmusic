@@ -168,8 +168,9 @@ func (s *shell) pickList(list ui.Element, key string, tracks []media.Track) {
 // pickRow makes row, of the track t at i of the list of key whose frame
 // built tracks, select as pickClick tells, and show it selected: tinted,
 // but as the track that plays, which the accent floods.
-func (s *shell) pickRow(row ui.Element, key string, i int, t media.Track, tracks []media.Track, current bool) {
-	if row.Clicked() {
+func (s *shell) pickRow(row ui.Element, key string, i int, t media.Track, tracks []media.Track, current, swiped bool) {
+	// A press that swiped the row is no click (rowswipe.go).
+	if row.Clicked() && !swiped {
 		s.pickClick(key, i, t, tracks, row.ClickModifiers())
 	}
 	if current || !s.picking(key) || !s.picks.ids[t.ID] {

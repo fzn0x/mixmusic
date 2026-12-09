@@ -40,8 +40,11 @@ type rowMoves struct {
 // shows where it goes: above, from below it, and below, from above.
 // lead, the row's play button, takes the focus once the keys moved the
 // track there, so that they move it on.
-func (s *shell) movable(row, lead ui.Element, key string, i, n int, move func(from, to int)) {
-	row.Drag(rowDrag{key, i})
+func (s *shell) movable(c *ui.Context, row, lead ui.Element, key string, i, n int, move func(from, to int)) {
+	// With Shift held at the press the row slides instead (rowswipe.go).
+	if dragsRow(c, row) {
+		row.Drag(rowDrag{key, i})
+	}
 	if row.Dragging() {
 		row.Opacity(0.4)
 	}

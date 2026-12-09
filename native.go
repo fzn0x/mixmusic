@@ -331,6 +331,8 @@ type shell struct {
 	// pull is a pull of the page shown down past its top, which refreshes
 	// it once let go (pullrefresh.go).
 	pull pullState
+	// swipe is the row slid sideways (rowswipe.go).
+	swipe rowSwipe
 	// capScroll scrolls the pages in capture mode, nil otherwise.
 	capScroll *ui.ScrollState
 	// here is what the top bar and the rows pinned under it know of the

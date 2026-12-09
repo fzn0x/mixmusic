@@ -95,7 +95,7 @@ func (s *shell) tabsEditor(c *ui.Context, applies func(id string) bool) {
 	ui.Text(c, hint).FontSize(k.bodySize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 24)
 	ui.Column(c.Key("library-tabs")).Gap(4).Margin(0, 0, k.sections()).Children(func() {
 		for i, e := range shown {
-			s.arrangeRow(c, a, i, e, e.Title, "", func() {
+			s.arrangeRow(c, a, i, e, e.Title, nil, func() {
 				if len(shown) > 1 && s.iconButton(c, "tabs-hide-"+e.Key, "close", locales.HomeEditHide(e.Title), false, 16).Clicked() {
 					s.arrangeHidden(c, a, e, true)
 				}
@@ -106,7 +106,7 @@ func (s *shell) tabsEditor(c *ui.Context, applies func(id string) bool) {
 		s.sectionTitle(c, locales.HomeEditHidden())
 		ui.Column(c.Key("tabs-hidden")).Gap(4).Children(func() {
 			for _, e := range hidden {
-				s.arrangeHiddenRow(c, a, e, "")
+				s.arrangeHiddenRow(c, a, e, nil)
 			}
 		})
 	}

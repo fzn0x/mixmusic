@@ -7,7 +7,6 @@ package main
 
 import (
 	"slices"
-	"strings"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -59,10 +58,10 @@ func (s *shell) keysAbout(id, def string) string {
 	return locales.ArrangeAlsoKeys(shortcutLabel(keys))
 }
 
-// aboutOf joins the lines that tell of a part, those that are empty left
-// out.
-func aboutOf(lines ...string) string {
-	return strings.Join(slices.DeleteFunc(lines, func(l string) bool { return l == "" }), " · ")
+// aboutOf returns the lines that tell of a part, those that are empty left
+// out: each shows on a line of its own under its title.
+func aboutOf(lines ...string) []string {
+	return slices.DeleteFunc(lines, func(l string) bool { return l == "" })
 }
 
 // barParts are the buttons of the player bar the user arranges, as they
@@ -75,18 +74,18 @@ func (s *shell) barParts() []windowPart {
 	parts := []windowPart{
 		{key: barSurround, title: locales.TrackInfoSurround(), about: aboutOf(locales.ArrangeWhenSurround(), playback)},
 		{key: barAudio, title: locales.PlayerAudioTrack()},
-		{key: barLyrics, title: locales.EpisodeLyrics(), about: s.keysAbout("view.lyrics", "Mod+Shift+L")},
-		{key: barQueue, title: locales.PlayerQueue(), about: s.keysAbout("view.queue", "Mod+J")},
-		{key: barComments, title: locales.CommentsTitle(), about: palette},
+		{key: barLyrics, title: locales.EpisodeLyrics(), about: aboutOf(s.keysAbout("view.lyrics", "Mod+Shift+L"))},
+		{key: barQueue, title: locales.PlayerQueue(), about: aboutOf(s.keysAbout("view.queue", "Mod+J"))},
+		{key: barComments, title: locales.CommentsTitle(), about: aboutOf(palette)},
 		{key: barCast, title: locales.MiniPanelCast(), about: aboutOf(locales.ArrangeWhenCast(), mini)},
 		{key: barDevices, title: locales.PlayerDevices(), about: aboutOf(locales.ArrangeWhenDevices(), mini)},
-		{key: barSpeed, title: locales.SpeedTitle(), about: playback},
+		{key: barSpeed, title: locales.SpeedTitle(), about: aboutOf(playback)},
 		{key: barSleep, title: locales.SleepTimerTitle(), about: aboutOf(locales.ArrangeWhenSleep(), palette)},
 		{key: barOutput, title: locales.OutputDevice(), about: aboutOf(locales.ArrangeWhenOutput(), playback)},
-		{key: barVolume, title: locales.PlayerVolume(), about: s.keysAbout("player.mute", "M")},
+		{key: barVolume, title: locales.PlayerVolume(), about: aboutOf(s.keysAbout("player.mute", "M"))},
 	}
 	if hasMini() {
-		parts = append(parts, windowPart{key: barMini, title: locales.CmdViewMini(), about: s.keysAbout("view.mini", "Mod+M")})
+		parts = append(parts, windowPart{key: barMini, title: locales.CmdViewMini(), about: aboutOf(s.keysAbout("view.mini", "Mod+M"))})
 	}
 	return append(parts,
 		windowPart{key: barLike, title: locales.PlayerLike(), about: aboutOf(locales.ArrangeStaysTitle(), s.keysAbout("player.like", "Mod+L")), fixed: true},
@@ -118,9 +117,9 @@ func (s *shell) sidebarParts() []windowPart {
 	palette := locales.ArrangeAlsoPalette()
 	var parts []windowPart
 	for _, n := range s.navShown() {
-		p := windowPart{key: n.id, title: n.label(), about: palette}
+		p := windowPart{key: n.id, title: n.label(), about: aboutOf(palette)}
 		if n.id == "settings" {
-			p.keep, p.about = true, locales.ArrangeAlways()
+			p.keep, p.about = true, aboutOf(locales.ArrangeAlways())
 		}
 		parts = append(parts, p)
 	}
@@ -128,8 +127,8 @@ func (s *shell) sidebarParts() []windowPart {
 		parts = append(parts, windowPart{key: sidePlugin + it.ID, title: it.Label})
 	}
 	return append(parts,
-		windowPart{key: sideMixes, title: locales.RailYourMixes(), about: locales.ArrangeStaysMixes(), fixed: true},
-		windowPart{key: sideLive, title: locales.ArrangeLiveCard(), about: locales.ArrangeStaysFoot(), fixed: true})
+		windowPart{key: sideMixes, title: locales.RailYourMixes(), about: aboutOf(locales.ArrangeStaysMixes()), fixed: true},
+		windowPart{key: sideLive, title: locales.ArrangeLiveCard(), about: aboutOf(locales.ArrangeStaysFoot()), fixed: true})
 }
 
 // sidebarOrder returns the keys of the pages the sidebar shows, in their

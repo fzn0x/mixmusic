@@ -191,16 +191,16 @@ func (s *shell) hideButton(c *ui.Context, a arrangement, e settings.Arranged) {
 
 // arrangeFixedRow is the row of e, a part that keeps its place and which
 // the user can only hide.
-func (s *shell) arrangeFixedRow(c *ui.Context, a arrangement, e settings.Arranged, label, sub string) {
+func (s *shell) arrangeFixedRow(c *ui.Context, a arrangement, e settings.Arranged, label string, sub []string) {
 	k := &s.lk
-	row := ui.Row(c.Key(a.list + "-row-" + e.Key)).Height(56).PaddingStart(16).PaddingEnd(8).Gap(12).Radius(k.radiusSm).
+	row := ui.Row(c.Key(a.list + "-row-" + e.Key)).Height(rowHeight(sub)).PaddingStart(16).PaddingEnd(8).Gap(12).Radius(k.radiusSm).
 		Background(k.surface2).Label(label)
 	row.Children(func() {
 		ui.Box(c).Size(10, 16).Shrink(0)
 		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
 			ui.Text(c, e.Title).FontSize(k.bodySize()).SingleLine().MinWidth(0)
-			if sub != "" {
-				ui.Text(c, sub).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+			for _, line := range sub {
+				ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
 			}
 		})
 		s.hideButton(c, a, e)

@@ -43,8 +43,9 @@ func arrangedInDefault(layout []settings.Arranged, defaults []string) []settings
 // fixed part keeps its place and can only be hidden; a kept part is
 // always shown.
 type windowPart struct {
-	key, title, about string
-	fixed, keep       bool
+	key, title  string
+	about       []string
+	fixed, keep bool
 }
 
 // windowDefaults are the keys of parts in their own order, the movable

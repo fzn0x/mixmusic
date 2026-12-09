@@ -151,7 +151,7 @@ func (s *shell) homeEditor(c *ui.Context) {
 		s.sectionTitle(c, locales.HomeEditHidden())
 		ui.Column(c.Key("home-hidden")).Gap(4).Children(func() {
 			for _, e := range hidden {
-				s.arrangeHiddenRow(c, a, e, homeSourceLabel(keySource(e.Key)))
+				s.arrangeHiddenRow(c, a, e, []string{homeSourceLabel(keySource(e.Key))})
 			}
 		})
 	}
@@ -166,7 +166,7 @@ func (s *shell) homeEditor(c *ui.Context) {
 // which removes a shelf the user added, and hides the others.
 func (s *shell) homeEditRow(c *ui.Context, a arrangement, i int, e settings.HomeShelf) {
 	from := homeSourceLabel(keySource(e.Key))
-	s.arrangeRow(c, a, i, e, locales.HomeEditRowLabel(e.Title, from), from, func() {
+	s.arrangeRow(c, a, i, e, locales.HomeEditRowLabel(e.Title, from), []string{from}, func() {
 		if addedKind(e.Key) {
 			if s.iconButton(c, "home-remove-"+e.Key, "trash", locales.HomeEditRemove(e.Title), false, 16).Clicked() {
 				a.set(withoutShelf(a.full, e.Key))
@@ -181,9 +181,9 @@ func (s *shell) homeEditRow(c *ui.Context, a arrangement, i int, e settings.Home
 // another and moves with Alt+Up and Alt+Down while it has the focus: label
 // is what screen readers call it, sub what shows under its title, if
 // anything, and end builds its buttons.
-func (s *shell) arrangeRow(c *ui.Context, a arrangement, i int, e settings.Arranged, label, sub string, end func()) {
+func (s *shell) arrangeRow(c *ui.Context, a arrangement, i int, e settings.Arranged, label string, sub []string, end func()) {
 	k := &s.lk
-	row := ui.Row(c.Key(a.list + "-row-" + e.Key)).Height(56).PaddingStart(16).PaddingEnd(8).Gap(12).Radius(k.radiusSm).
+	row := ui.Row(c.Key(a.list + "-row-" + e.Key)).Height(rowHeight(sub)).PaddingStart(16).PaddingEnd(8).Gap(12).Radius(k.radiusSm).
 		Background(k.surface2).Label(label).Focusable().Cursor(ui.CursorGrab)
 	if row.Hovered() {
 		row.Background(k.surface2.Mix(k.text, 0.06))
@@ -220,8 +220,8 @@ func (s *shell) arrangeRow(c *ui.Context, a arrangement, i int, e settings.Arran
 		s.grip(c)
 		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
 			ui.Text(c, e.Title).FontSize(k.bodySize()).SingleLine().MinWidth(0)
-			if sub != "" {
-				ui.Text(c, sub).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+			for _, line := range sub {
+				ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
 			}
 		})
 		end()
@@ -231,19 +231,28 @@ func (s *shell) arrangeRow(c *ui.Context, a arrangement, i int, e settings.Arran
 // arrangeHiddenRow is the row of e, which the user hid of the list a, and
 // which Show brings back where it was; sub shows under its title, if
 // anything.
-func (s *shell) arrangeHiddenRow(c *ui.Context, a arrangement, e settings.Arranged, sub string) {
+func (s *shell) arrangeHiddenRow(c *ui.Context, a arrangement, e settings.Arranged, sub []string) {
 	k := &s.lk
-	ui.Row(c.Key(a.list + "-hidden-" + e.Key)).Height(56).PaddingStart(16).PaddingEnd(8).Gap(12).Children(func() {
+	ui.Row(c.Key(a.list + "-hidden-" + e.Key)).Height(rowHeight(sub)).PaddingStart(16).PaddingEnd(8).Gap(12).Children(func() {
 		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
 			ui.Text(c, e.Title).FontSize(k.bodySize()).TextColor(k.muted).SingleLine().MinWidth(0)
-			if sub != "" {
-				ui.Text(c, sub).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+			for _, line := range sub {
+				ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
 			}
 		})
 		if s.button(c, a.list+"-show-"+e.Key, locales.HomeEditShow(), false).Label(locales.HomeEditShowTitle(e.Title)).Clicked() {
 			s.arrangeHidden(c, a, e, false)
 		}
 	})
+}
+
+// rowHeight is the height of a row of an arranged list with the lines sub
+// under its title: 56, and 72 for two.
+func rowHeight(sub []string) float32 {
+	if len(sub) > 1 {
+		return 72
+	}
+	return 56
 }
 
 // grip is the dots that tell a row drags.

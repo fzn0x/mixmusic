@@ -29,6 +29,7 @@ func TestSetAside(t *testing.T) {
 	p.Crossfade, p.Automix, p.Normalize, p.Loudness = 6, true, true, true
 	p.SongSpeed, p.PodcastSpeed = 1.25, 1.5
 	p.Pitch, p.KeepPitch = 3, false
+	p.SkipSilence = true
 	p.SoundMood.Mood = Mood8D
 	p.Surround, p.Volume = true, 0.4
 	q := &p.Equalizer
@@ -48,7 +49,7 @@ func TestSetAside(t *testing.T) {
 		return
 	}
 	g, e := got.Playback, got.Equalizer
-	if g.Crossfade != 0 || g.Automix || g.Normalize || g.Loudness || g.SongSpeed != 1 || g.PodcastSpeed != 1 || g.Pitch != 0 || !g.KeepPitch ||
+	if g.Crossfade != 0 || g.Automix || g.SkipSilence || g.Normalize || g.Loudness || g.SongSpeed != 1 || g.PodcastSpeed != 1 || g.Pitch != 0 || !g.KeepPitch ||
 		g.SoundMood.Mood != MoodOff || e.Enabled || e.Effects || e.Balance != 0 || e.Mono || e.Crossfeed != 0 ||
 		e.Width != 100 || e.Headphones.ID != "" || e.Reverb.On || e.Echo.On {
 		t.Errorf("set aside: %+v", g)
@@ -56,7 +57,7 @@ func TestSetAside(t *testing.T) {
 	if !g.Surround || g.Volume != 0.4 || g.OutputDevice.ID != "dac" {
 		t.Errorf("set aside what doesn't change the samples: %+v", g)
 	}
-	if s.Crossfade != 6 || s.Pitch != 3 || s.KeepPitch || !s.Equalizer.Enabled || s.Equalizer.Headphones.ID == "" {
+	if s.Crossfade != 6 || s.Pitch != 3 || s.KeepPitch || !s.SkipSilence || !s.Equalizer.Enabled || s.Equalizer.Headphones.ID == "" {
 		t.Errorf("the settings themselves changed: %+v", s.Playback)
 	}
 }

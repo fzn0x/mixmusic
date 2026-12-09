@@ -63,8 +63,8 @@ type VolumeOnDevice interface {
 // for an output that has its device to itself: the equalizer and the
 // stages after it, the levelling, Even loudness and Automix's filters are
 // set aside, and the output opens for the bits of each track, again when
-// a track of other bits plays. The speed, the sound mood and the crossfade
-// are the player's to set aside. An output that plays opens again with
+// a track of other bits plays. The speed, Skip silence, the sound mood and
+// the crossfade are the player's to set aside. An output that plays opens again with
 // it.
 func (e *Engine) SetExact(on bool) {
 	e.mu.Lock()

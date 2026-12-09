@@ -99,6 +99,8 @@
     "server": ""
   },
   "showDislikes": false,
+  "skipSilence": false,
+  "skipSilenceEnds": false,
   "cleanVersions": false,
   "hideExplicit": false,
   "hideMusicVideos": false,

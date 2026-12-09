@@ -57,9 +57,10 @@ func (a *App) startGoPlayer() (*player.Player, error) {
 }
 
 // applyEngine gives the engine the sound of the settings: the equalizer
-// and the stages after it, the levelling, Even loudness, the output of 5.1
-// surround, and the device it plays on, to itself while Exclusive mode
-// is on, which sets the effects aside (exclusive.go).
+// and the stages after it, the levelling, Even loudness, the silences it
+// passes over, the output of 5.1 surround, and the device it plays on, to
+// itself while Exclusive mode is on, which sets the effects aside
+// (exclusive.go).
 func (a *App) applyEngine(s settings.Settings) {
 	e := a.nativeEngine()
 	if e == nil {
@@ -73,6 +74,7 @@ func (a *App) applyEngine(s settings.Settings) {
 	applySound(e, s.Equalizer)
 	e.SetNormalize(s.Normalize)
 	e.SetLoudness(s.Loudness)
+	a.applySilence(e, s)
 	e.SetSurround(s.Surround)
 	a.applyOutputDevice(e, s.OutputDevice)
 	a.applyExclusive(e, all)

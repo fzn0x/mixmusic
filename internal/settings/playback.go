@@ -144,6 +144,15 @@ type Playback struct {
 	// at first, because it sends the video ID of each track whose Track info
 	// opens to returnyoutubedislikeapi.com.
 	ShowDislikes bool `json:"showDislikes"`
+	// SkipSilence has MixMusic's own player pass over the silences of a
+	// second or more in what it plays, a quarter of a second of each side
+	// kept, so that each sounds as half a second (#552): Skip silence. It
+	// is off at first.
+	SkipSilence bool `json:"skipSilence"`
+	// SkipSilenceEnds passes over only the silence before a track's first
+	// sound and the one after its last, while SkipSilence is on: Only at
+	// the start and end, beside Everywhere, as at first.
+	SkipSilenceEnds bool `json:"skipSilenceEnds"`
 	// CleanVersions shows and opens the clean version of an album that
 	// comes explicit and clean, in place of the explicit one (#345).
 	CleanVersions bool `json:"cleanVersions"`

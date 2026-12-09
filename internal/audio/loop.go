@@ -97,7 +97,7 @@ func (l *deckLoop) deckFrame(t int64) int64 {
 func (d *deck) loopAt(l *deckLoop) {
 	d.mu.Lock()
 	l.gen = d.gen
-	if r := d.ring.Load(); d.seekTo < 0 && r.start+r.write.Load() > l.start {
+	if r := d.ring.Load(); d.seekTo < 0 && (r.start+r.write.Load() > l.start || r.drops.Load() != nil) {
 		l.failed.Store(true)
 	}
 	d.mu.Unlock()
@@ -135,14 +135,15 @@ type loopWriter struct {
 }
 
 // take has the writer write l, from the frame the ring r is to be given
-// next: the loop fails when that is past its start.
+// next: the loop fails when that is past its start, or when silence was
+// passed over before (silence.go), as its frames wouldn't count the track's.
 func (w *loopWriter) take(l *deckLoop, r *ring) {
 	*w = loopWriter{l: l}
 	if l == nil {
 		return
 	}
 	w.at = r.start + r.write.Load()
-	if w.at > l.start {
+	if w.at > l.start || r.drops.Load() != nil {
 		l.failed.Store(true)
 		w.done = true
 		return

@@ -15363,6 +15363,26 @@
   },
   "skipPartsSwitchLabel": "Skip the parts SponsorBlock marks",
   "skipPartsTitle": "Skip the parts SponsorBlock marks",
+  "skipSilenceDesc": "Silences of a second or more pass in half a second, keeping a quarter of a second of each side. Live streams, casting and rooms you join as a guest play every silence in full.",
+  "@skipSilenceDesc": {
+    "description": "In Settings › Playback › Speed, below Songs and Podcasts, under Skip silence (skipSilenceTitle): what the switch does, and what it never reaches: a live stream, playing on a cast device, and listening in a listening room as a guest play their silences whole."
+  },
+  "skipSilenceDescSpotify": "Silences of a second or more pass in half a second, keeping a quarter of a second of each side. Live streams, casting and rooms you join as a guest play every silence in full. Spotify plays the silences of its own tracks in full too.",
+  "@skipSilenceDescSpotify": {
+    "description": "skipSilenceDesc, in its place while Spotify plays its own tracks, in MixMusic or on Spotify Connect: those play their silences whole as well."
+  },
+  "skipSilenceEnds": "Only at the start and end",
+  "@skipSilenceEnds": {
+    "description": "In Settings › Playback › Speed, under the Skip silence switch while it's on, beside Everywhere (skipSilenceEverywhere) in a row of two segments: the choice that passes over only the silence before a track's first sound and the one after its last, so that the silences within a song play as recorded. Keep it short."
+  },
+  "skipSilenceEverywhere": "Everywhere",
+  "@skipSilenceEverywhere": {
+    "description": "In Settings › Playback › Speed, under the Skip silence switch while it's on, in a row of two segments: the first choice, chosen at first, which passes over every long silence wherever it is in a track. Keep it short."
+  },
+  "skipSilenceTitle": "Skip silence",
+  "@skipSilenceTitle": {
+    "description": "In Settings › Playback › Speed, below Songs and Podcasts: the name of the switch that passes over the silences of a second or more in tracks, which the settings' search finds; also the switch's label for screen readers."
+  },
   "sleepAdd": "+{minutes} min",
   "@sleepAdd": {
     "description": "A button of the sleep timer's menu while the timer runs, and an item of its submenus: the music stops that many minutes later. Keep it short.",

@@ -146,6 +146,11 @@ type deck struct {
 	cut  atomic.Bool
 	// sought is set once the deck was sought.
 	sought atomic.Bool
+	// silence is what the deck passes over of its track's silences, a
+	// Silence, as SetSilence said, and ahead its reads ahead in one
+	// (silence.go).
+	silence atomic.Int32
+	ahead   aheadState
 	// mood is the sound mood the deck plays its track in (mood.go), and
 	// reels its tape's, which tape fades to: Engine.mu guards them, as it
 	// does speed, and tape is the audio thread's.
@@ -190,12 +195,19 @@ func newDeck(url string, start time.Duration, open Opener, notify func()) *deck 
 // newDeckSkipping is newDeck of a deck that passes over skips of its
 // track: from the end of the one it starts in, if any.
 func newDeckSkipping(url string, start time.Duration, skips []Skip, open Opener, notify func()) *deck {
-	return newDeckLooping(url, start, skips, nil, open, notify)
+	return newDeckSilent(url, start, skips, SilenceKept, open, notify)
 }
 
-// newDeckLooping is newDeckSkipping of a deck that plays loop of its
+// newDeckSilent is newDeckSkipping of a deck that passes over the
+// silences of its track as silence says, from its first frame
+// (silence.go).
+func newDeckSilent(url string, start time.Duration, skips []Skip, silence Silence, open Opener, notify func()) *deck {
+	return newDeckLooping(url, start, skips, nil, silence, open, notify)
+}
+
+// newDeckLooping is newDeckSilent of a deck that plays loop of its
 // track, if not nil (loop.go).
-func newDeckLooping(url string, start time.Duration, skips []Skip, loop *deckLoop, open Opener, notify func()) *deck {
+func newDeckLooping(url string, start time.Duration, skips []Skip, loop *deckLoop, silence Silence, open Opener, notify func()) *deck {
 	ctx, cancel := context.WithCancel(context.Background())
 	d := &deck{
 		url:      url,
@@ -213,6 +225,7 @@ func newDeckLooping(url string, start time.Duration, skips []Skip, loop *deckLoo
 	d.lkfs.Store(math.Float64bits(math.NaN()))
 	d.ring.Store(newRing(frames(start), 2))
 	d.loop.Store(loop)
+	d.silence.Store(int32(silence))
 	go func() {
 		defer close(d.done)
 		cur := d.ring.Load()
@@ -362,21 +375,28 @@ func (d *deck) wanted() *reels {
 }
 
 // heard returns the frame of the track the deck plays next, which the
-// stretch may hold back from what it read: on the audio thread. Through a
-// loop's passes, it is the frame of the loop that plays.
+// stretch may hold back from what it read, past the silence dropped before
+// it (silence.go). Through a loop's passes, it is the frame of the loop that
+// plays: on the audio thread.
 func (d *deck) heard() int64 { return d.heardLoop().track(d.playsAt()) }
 
-// playsAt returns the deck's own frame it plays next: its track's, but
-// for the passes of a loop after its first, which count on (loop.go). On
-// the audio thread.
+// playsAt returns the deck's own frame it plays next: its track's, past
+// the silence dropped before it, but for the passes of a loop after its
+// first, which count on (loop.go). On the audio thread.
 func (d *deck) playsAt() int64 {
 	r := d.ring.Load()
+	return r.track(d.heardAt(r))
+}
+
+// heardAt returns the frame of r, from its start, the deck plays next: on
+// the audio thread.
+func (d *deck) heardAt(r *ring) int64 {
 	p := d.stretch.position(r)
 	if held := d.tape.held(r); held > 0 {
 		// What the tape holds plays after it.
 		p = max(0, p-int64(math.Round(held*d.tempo())))
 	}
-	return r.start + p
+	return p
 }
 
 // pending reports whether the deck has more of r to play than r holds: on
@@ -385,19 +405,20 @@ func (d *deck) pending(r *ring) bool { return d.stretch.pending(r) || d.tape.pen
 
 // left returns the frames heard, at the deck's rate, of its track left to
 // play, and whether it knows them: from the end of its ring, once that
-// holds the rest of the track, else from the track's duration. On the
-// audio thread.
+// holds the rest of the track, the silence it passed over left out, else
+// from the track's duration. On the audio thread.
 func (d *deck) left() (int64, bool) {
 	r := d.ring.Load()
-	var end int64
+	at := d.heardAt(r)
+	var n int64
 	if r.done.Load() {
-		end = r.start + r.write.Load()
+		n = r.write.Load() - at
 	} else if total, ready := d.info(); ready && total > 0 {
-		end = d.heardLoop().deckFrame(frames(total))
+		n = d.heardLoop().deckFrame(frames(total)) - d.playsAt()
 	} else {
 		return 0, false
 	}
-	return int64(float64(max(0, end-d.playsAt())) / d.rate()), true
+	return int64(float64(max(0, n)) / d.rate()), true
 }
 
 // faded reports whether the deck, as it fades out, is silent for good: its
@@ -554,16 +575,27 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 		return ctx.Err() == nil
 	}
 	// write plays the frames of pcm, which follow those decoded before,
-	// from from to to and from skip on.
+	// from from to to and from skip on, through the gate that passes over
+	// silence (silence.go).
+	gate := newSilenceGate(d, ctx, src, ch, tm.live)
+	defer gate.stop()
+	gate.put = func(r *ring, pcm []float32, wait func(<-chan struct{}) bool) {
+		d.put(&loop, r, gen, pcm, wait)
+	}
+	gate.looped = func() bool {
+		l := d.loop.Load()
+		return l != nil && l.gen == gen && !l.failed.Load()
+	}
 	write := func(pcm []float32, from, to int64) {
 		if next < skip {
 			from = max(from, min(skip-next, to))
 		}
 		next += int64(len(pcm) / ch)
 		if from < to {
-			d.put(&loop, *cur, gen, pcm[int64(ch)*from:int64(ch)*to], wait)
+			gate.write(*cur, pcm[int64(ch)*from:int64(ch)*to], wait)
 		}
 	}
+	gate.reset(start)
 	if err := seekTo(start); err != nil {
 		if !interrupted() {
 			return readError(err)
@@ -575,6 +607,7 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 		}
 		if t, r, g, ok := d.takeSeek(); ok {
 			*cur, gen = r, g
+			gate.reset(t)
 			notify()
 			if err := seekTo(t); err != nil {
 				if interrupted() {
@@ -596,6 +629,7 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 			if pcm := tr.end(); len(pcm) > 0 {
 				write(pcm, 0, int64(len(pcm)/ch))
 			}
+			gate.end(*cur, wait)
 			d.loopEnded(&loop, *cur, gen, wait)
 			(*cur).done.Store(true)
 			notify()

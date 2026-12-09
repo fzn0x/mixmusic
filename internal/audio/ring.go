@@ -22,6 +22,11 @@ type ring struct {
 	write    atomic.Int64 // the frames written
 	// start is the frame of the track the ring starts at.
 	start int64
+	// drops are where the writer dropped the frames of silences from the
+	// ring (silence.go), in order, and crossing is set while it drops
+	// them, as the reader runs dry.
+	drops    atomic.Pointer[[]ringDrop]
+	crossing atomic.Bool
 	// done is set after the last frame: the track's end, or an error.
 	done atomic.Bool
 	// space wakes the writer when the reader frees some.

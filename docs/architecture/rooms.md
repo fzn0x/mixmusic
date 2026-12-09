@@ -450,8 +450,9 @@ note.
 
 While it follows a host, the guest's crossfade, autoplay, speeds and skips
 of disliked songs, songs made with AI and the parts SponsorBlock marks
-rest (`roomSettings`): the host's own skips, which it hears as seeks,
-are the room's, and its
+rest (`roomSettings`), and so does Skip silence, its engine playing every
+sample (`applySilence`, #552): the host's own skips, which it hears as
+seeks, are the room's, and its
 player keeps no queue: `queue.json` keeps the user's own, as it was as
 they joined, which comes back, paused, as they leave, or the room ends,
 and at the next start if MixMusic quit in the room. Its volume, output
@@ -539,8 +540,7 @@ Output device chooses, tells them apart.
 
 - **Phones and browsers**: the page the host would serve to browsers,
   which waits for the decision on the phone page's plain HTTP (#560).
-- A guest's **Sound mood** (#547) and **Skip silence** (#552), once they
-  are on main, rest through `roomSettings` too.
+- A guest's **Sound mood** (#547) resting through `roomSettings` too.
 - A guest that drops off plays on alone, until it comes back.
 - A guest away as the room moves comes back to the old host, which is
   gone: its place in the new room waits for it 15 minutes, but it finds

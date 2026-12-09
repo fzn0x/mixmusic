@@ -26,7 +26,7 @@ on Linux) opens only for three things, and only while it's needed:
   MixMusic itself. It opens at the first Spotify track that plays there.
 - **Google's sign-in page**, when you sign in to YouTube Music.
 - **The picture of music videos**, when "Show the video of music videos"
-  is on in Settings › Playback. It closes a minute after the last picture.
+  or "Show the music video of songs" is on in Settings › Playback. It closes a minute after the last picture.
 
 MixMusic builds without a C compiler: it calls the system's libraries
 while it runs, for the audio output, the media controls, the tray and the

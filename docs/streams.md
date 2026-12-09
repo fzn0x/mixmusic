@@ -335,11 +335,20 @@ or E-AC-3, format 328.
 
 ## The picture of music videos
 
+A song's own picture is its official music video's, played muted over the
+song's sound: the page is told the song's clock moved by where the song
+starts in the video and at the speed the video plays it, which
+`internal/align` measured (`lyrics-timing.json`), and the cover stays until
+that is known. The video is found by YouTube Music's own pairing of the song
+(the `counterpart` of its "next" answer) or a search of its videos, both of
+its undocumented app API, and kept in `song-videos.json`.
+
 Turn on "Show the video of music videos" in Settings › Playback › Music
 videos, or press the video button by the transport while one plays.
 
 - **What shows it.** It shows only for official music videos and other
-  uploads, never for songs or live streams. MyGo draws no video, so a web
+  uploads, and, with "Show the music video of songs", for a song's official
+  video (below), never for live streams. MyGo draws no video, so a web
   view of the main window shows a page of MixMusic's own over the cover,
   which plays the picture, muted, through the browser's Media Source
   Extensions. The sound stays in MixMusic's engine, with its equalizer and

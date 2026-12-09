@@ -16,9 +16,9 @@ package app
 // nothing, and the video's lyrics show as the song has them for
 // timingHold.
 //
-// YouTube Music's own map of a video and its song, the counterpart and
-// segmentMap of the "next" answer signed in, isn't read: no recorded
-// answer holds it yet.
+// A song's picture (songvideo.go) asks the same measurement the other way
+// round. YouTube Music's own segmentMap of a video and its song isn't read:
+// no recorded answer holds it yet.
 
 import (
 	"cmp"

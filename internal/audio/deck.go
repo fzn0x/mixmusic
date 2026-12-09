@@ -619,7 +619,7 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 			gate.write(*cur, pcm[int64(ch)*from:int64(ch)*to], wait)
 		}
 	}
-	gate.reset(start)
+	gate.reset(start, rate)
 	if err := seekTo(start); err != nil {
 		if !interrupted() {
 			return readError(err)
@@ -639,7 +639,7 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 				}
 				rate = r.rate
 			}
-			gate.reset(t)
+			gate.reset(t, rate)
 			notify()
 			if err := seekTo(t); err != nil {
 				if interrupted() {

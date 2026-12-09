@@ -68,7 +68,8 @@ const (
 	aheadTo = 24 * time.Hour
 )
 
-// The frames of silenceKeep, silenceJoin and automix.SilentFor.
+// The frames of silenceKeep, silenceJoin and automix.SilentFor at Rate: a
+// gate counts them at the rate of the ring it fills (silenceGate.rated).
 const (
 	keepFrames   = int64(silenceKeep) * Rate / int64(time.Second)
 	joinFrames   = int64(silenceJoin) * Rate / int64(time.Second)
@@ -188,12 +189,12 @@ type silenceGate struct {
 	runs    int64
 	leading bool
 	// held are the frames of the silence under way held back past its
-	// head, while holding, until it lasted silentFrames.
+	// head, while holding, until it lasted silentN.
 	held    []float32
 	holding bool
 	// cutting is set while the gate passes over the silence under way:
 	// the frames after those played go to fade, the side the join fades
-	// out of, then the last keepFrames of them to tail, a ring of them,
+	// out of, then the last keepN of them to tail, a ring of them,
 	// which drops the older ones, dropped counting them. fadeN and tailN
 	// are the frames that went to each.
 	cutting      bool
@@ -205,11 +206,31 @@ type silenceGate struct {
 	aheadAt int64
 	// join holds the frames of a join as they're written.
 	join []float32
+	// rate is the rate of the frames the gate takes, which it counts
+	// silenceKeep, silenceJoin and automix.SilentFor in: keepN, joinN and
+	// silentN frames, so that a silence lasts as long at any rate (#657).
+	rate                  int
+	keepN, joinN, silentN int64
 }
 
 func newSilenceGate(d *deck, ctx context.Context, src Source, ch int, live bool) *silenceGate {
-	return &silenceGate{d: d, ctx: ctx, src: src, ch: ch, live: live,
+	g := &silenceGate{d: d, ctx: ctx, src: src, ch: ch, live: live,
 		put: func(r *ring, pcm []float32, wait func(<-chan struct{}) bool) { r.writeFrom(pcm, wait) }}
+	g.rated(Rate)
+	return g
+}
+
+// rated has the gate take frames at rate, as the deck decodes its track
+// at it: the frames of what it keeps of a silence, of its join and of a
+// silence long enough to pass over are as long in time.
+func (g *silenceGate) rated(rate int) {
+	if rate == g.rate {
+		return
+	}
+	r := int64(rate)
+	g.rate = rate
+	g.keepN, g.joinN, g.silentN = framesAt(silenceKeep, r), framesAt(silenceJoin, r), framesAt(automix.SilentFor, r)
+	g.fade, g.tail = nil, nil
 }
 
 // mode returns what the gate passes over now: nothing of a live stream,
@@ -226,10 +247,11 @@ func (g *silenceGate) out(r *ring, pcm []float32, wait func(<-chan struct{}) boo
 	g.put(r, pcm, wait)
 }
 
-// reset starts the gate over at start, as the deck seeks there: what it
-// held of where the deck was goes with that.
-func (g *silenceGate) reset(start time.Duration) {
-	g.at = frames(start)
+// reset starts the gate over at start, as the deck seeks there, of frames
+// at rate: what it held of where the deck was goes with that.
+func (g *silenceGate) reset(start time.Duration, rate int) {
+	g.rated(rate)
+	g.at = framesAt(start, int64(rate))
 	g.quiet, g.run, g.holding, g.cutting = false, 0, false, false
 	g.held = g.held[:0]
 	g.fadeN, g.tailN, g.dropped = 0, 0, 0
@@ -266,7 +288,7 @@ func (g *silenceGate) write(r *ring, pcm []float32, wait func(<-chan struct{}) b
 				pcm = pcm[ch*i:]
 				continue
 			}
-			g.quiet, g.run, g.aheadAt = true, 0, keepFrames
+			g.quiet, g.run, g.aheadAt = true, 0, g.keepN
 			g.newRun()
 		}
 		j := firstSounding(pcm, ch)
@@ -301,14 +323,14 @@ func (g *silenceGate) silent(r *ring, pcm []float32, wait func(<-chan struct{}) 
 			k = n
 			g.keep(pcm)
 		case g.holding:
-			k = min(n, silentFrames-g.run)
+			k = min(n, g.silentN-g.run)
 			g.held = append(g.held, pcm[:ch*int(k)]...)
-		case g.run < keepFrames:
+		case g.run < g.keepN:
 			// The head of the silence plays.
-			k = min(n, keepFrames-g.run)
+			k = min(n, g.keepN-g.run)
 			g.out(r, pcm[:ch*int(k)], wait)
 		case g.holds(mode):
-			if g.run >= silentFrames {
+			if g.run >= g.silentN {
 				g.cut(r)
 			} else {
 				g.holding = true
@@ -328,7 +350,7 @@ func (g *silenceGate) silent(r *ring, pcm []float32, wait func(<-chan struct{}) 
 		g.run += k
 		g.at += k
 		pcm = pcm[ch*int(k):]
-		if g.holding && g.run >= silentFrames {
+		if g.holding && g.run >= g.silentN {
 			// It lasted: passed over from the end of its head.
 			g.holding = false
 			g.cut(r)
@@ -358,16 +380,16 @@ func (g *silenceGate) cut(r *ring) {
 	r.crossing.Store(true)
 }
 
-// keep takes frames of a silence passed over: the first joinFrames to
-// fade, then each to tail, which keeps the last keepFrames of them.
+// keep takes frames of a silence passed over: the first joinN to
+// fade, then each to tail, which keeps the last keepN of them.
 func (g *silenceGate) keep(pcm []float32) {
 	ch := int64(g.ch)
 	if g.fade == nil {
-		g.fade = make([]float32, ch*joinFrames)
-		g.tail = make([]float32, ch*keepFrames)
+		g.fade = make([]float32, ch*g.joinN)
+		g.tail = make([]float32, ch*g.keepN)
 	}
 	n := int64(len(pcm)) / ch
-	if f := min(n, joinFrames-g.fadeN); f > 0 {
+	if f := min(n, g.joinN-g.fadeN); f > 0 {
 		copy(g.fade[ch*g.fadeN:], pcm[:ch*f])
 		g.fadeN += f
 		pcm = pcm[ch*f:]
@@ -376,15 +398,15 @@ func (g *silenceGate) keep(pcm []float32) {
 	if n == 0 {
 		return
 	}
-	g.dropped += max(0, g.tailN+n-keepFrames) - max(0, g.tailN-keepFrames)
+	g.dropped += max(0, g.tailN+n-g.keepN) - max(0, g.tailN-g.keepN)
 	g.tailN += n
-	if n > keepFrames {
-		pcm = pcm[ch*(n-keepFrames):]
-		n = keepFrames
+	if n > g.keepN {
+		pcm = pcm[ch*(n-g.keepN):]
+		n = g.keepN
 	}
 	for i := g.tailN - n; len(pcm) > 0; {
-		at := i % keepFrames
-		c := min(int64(len(pcm))/ch, keepFrames-at)
+		at := i % g.keepN
+		c := min(int64(len(pcm))/ch, g.keepN-at)
 		copy(g.tail[ch*at:], pcm[:ch*c])
 		pcm = pcm[ch*c:]
 		i += c
@@ -407,7 +429,7 @@ func (g *silenceGate) settle(r *ring, wait func(<-chan struct{}) bool) {
 }
 
 // joinSides writes the side of the silence passed over that plays after
-// the frames it dropped, its first joinFrames crossfaded with the side
+// the frames it dropped, its first joinN crossfaded with the side
 // before them, and tells the ring how many of the track's frames it
 // dropped: when it dropped none, the frames it holds play as they were.
 func (g *silenceGate) joinSides(r *ring, wait func(<-chan struct{}) bool) {
@@ -424,17 +446,17 @@ func (g *silenceGate) joinSides(r *ring, wait func(<-chan struct{}) bool) {
 	}
 	// The tail is full, its oldest frame where the next goes, and so is the
 	// fade.
-	oldest := g.tailN % keepFrames
+	oldest := g.tailN % g.keepN
 	g.join = append(g.join[:0], g.tail[ch*oldest:]...)
 	g.join = append(g.join, g.tail[:ch*oldest]...)
-	for i := range joinFrames {
-		theta := (float64(i) + 0.5) / float64(joinFrames) * math.Pi / 2
+	for i := range g.joinN {
+		theta := (float64(i) + 0.5) / float64(g.joinN) * math.Pi / 2
 		out, in := float32(math.Cos(theta)), float32(math.Sin(theta))
 		for c := range ch {
 			g.join[ch*i+c] = g.fade[ch*i+c]*out + g.join[ch*i+c]*in
 		}
 	}
-	r.drop(joinFrames + g.dropped)
+	r.drop(g.joinN + g.dropped)
 	g.out(r, g.join, wait)
 }
 
@@ -453,8 +475,8 @@ func (g *silenceGate) readAhead() {
 		g.aheadAt = math.MaxInt64
 		return
 	}
-	g.aheadAt = g.run + frames(aheadAgain)
-	run, from, ctx := g.runs, duration(g.at), g.ctx
+	g.aheadAt = g.run + framesAt(aheadAgain, int64(g.rate))
+	run, from, ctx := g.runs, durationAt(g.at, int64(g.rate)), g.ctx
 	a.busy.Store(true)
 	a.wg.Add(1)
 	go func() {

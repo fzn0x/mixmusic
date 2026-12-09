@@ -199,7 +199,7 @@ func (s *shell) nowGroundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 	// The lights: the cover's colour in two, the accent, as it reads on
 	// the ground, in a third.
 	accent := col(groundReadable(nrgba(k.accent), inks))
-	drift := ground == settings.GroundDrifting && !c.Preferences().ReduceMotion
+	drift := ground == settings.GroundDrifting && !c.Preferences().ReduceMotion && s.groundMoves()
 	lights := &s.coverGround.lights
 	return func(p *ui.Painter, r ui.Rect) {
 		cc := t.color(p.Now())

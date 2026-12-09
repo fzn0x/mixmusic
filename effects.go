@@ -131,18 +131,19 @@ func (s *shell) groundOn(c *ui.Context, e ui.Element) {
 }
 
 // groundPaint paints the theme's ground on the window's box, or is nil
-// for a theme of none. The now playing page is laid on the ground of the
-// cover the settings choose, if any (nowground.go).
+// for a theme of none. The now playing page, and the full-screen player, are
+// laid on the ground of the cover the settings choose, if any
+// (nowground.go), which moves only while music plays under the player.
 func (s *shell) groundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 	k := &s.lk
-	if s.router.Path() == "/now-playing" {
+	if s.router.Path() == "/now-playing" || s.full.open {
 		if paint := s.nowGroundPaint(c); paint != nil {
 			return paint
 		}
 	}
 	switch {
 	case k.fx.aurora:
-		bg, tint, accent, drift := k.bg, k.fx.tint, k.accent, k.fx.drift && !c.Preferences().ReduceMotion
+		bg, tint, accent, drift := k.bg, k.fx.tint, k.accent, k.fx.drift && !c.Preferences().ReduceMotion && s.groundMoves()
 		return func(p *ui.Painter, r ui.Rect) { s.paintAurora(p, r, bg, tint, accent, drift) }
 	case k.fx.petals:
 		return paintPetals

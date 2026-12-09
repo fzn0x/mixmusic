@@ -316,12 +316,19 @@ type videoView struct {
 	// frame is of.
 	display   [2]float32
 	displayAt float32
+	// screen is the size of the main window's display, in DIPs, as read
+	// at the scale of screenAt, which the full-screen player's largest
+	// frame is of (#605).
+	screen   [2]float32
+	screenAt float32
 }
 
-// videoAsk is what the stream of a picture is picked for: the view, and
-// the height the user chose, or 0 for Auto.
+// videoAsk is what the stream of a picture is picked for: the view, the
+// larger or the full-screen player's (#605), and the height the user chose,
+// or 0 for Auto.
 type videoAsk struct {
 	larger bool
+	full   bool
 	lines  int
 }
 
@@ -464,7 +471,11 @@ func (s *shell) videoSleeveIn(c *ui.Context, t, rec media.Track, boxW, boxH floa
 		}
 		// Until its first frame, the page shows nothing over the cover.
 		web.Opacity(web.Animate("fade", target, videoFade))
-		ui.Box(c.Key("sleeve-video-over")).Absolute().Left(0).Top(0).Size(w, h).ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
+		over := ui.Box(c.Key("sleeve-video-over")).Absolute().Left(0).Top(0).Size(w, h).ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
+		// A double click opens the full-screen player, or closes it (#605).
+		if !onPhone && over.DoubleClicked() {
+			s.toggleFullPlayer()
+		}
 		if s.set.MusicVideoLyrics {
 			s.videoLyrics(c, t, w, h)
 		}
@@ -479,14 +490,15 @@ func (s *shell) videoSleeveIn(c *ui.Context, t, rec media.Track, boxW, boxH floa
 }
 
 // videoAskOf is what the stream of rec's picture is picked for in the
-// view larger tells: the height the user chose, or, for a picture that
-// didn't play at another, the one it stepped down to.
+// view larger tells, or the full-screen player's while it shows: the
+// height the user chose, or, for a picture that didn't play at another,
+// the one it stepped down to.
 func (s *shell) videoAskOf(rec media.Track, larger bool) videoAsk {
 	lines := s.set.MusicVideoQuality
 	if n := s.video.stepped[rec.ID]; n > 0 {
 		lines = n
 	}
-	return videoAsk{larger: larger, lines: lines}
+	return videoAsk{larger: larger, full: s.full.open, lines: lines}
 }
 
 // videoSource returns the stream of the picture of rec for the page, as
@@ -542,7 +554,11 @@ func (s *shell) videoPixels(rec media.Track, ask videoAsk) (int, int) {
 	}
 	aspect := videoAspect(rec.Artwork, nil)
 	w, h := videoShape(aspect, videoFrame)
-	if ask.larger {
+	switch {
+	case ask.full:
+		boxW, boxH := s.fullRoom()
+		w, h = videoFit(aspect, boxW, boxH)
+	case ask.larger:
 		boxW, boxH := s.largerRoom()
 		w, h = videoFit(aspect, boxW, boxH)
 	}
@@ -568,6 +584,39 @@ func (s *shell) largerRoom() (float32, float32) {
 	}
 	z := s.zoomOf()
 	return max(w/z-2*k.gutter, videoFrame), max(h/z-k.player, videoFrame)
+}
+
+// fullScreenDisplay gives the size of the display the main window is on, in
+// DIPs, once MyGo can tell it; tests set it.
+var fullScreenDisplay = func(s *shell) (w, h float32, ok bool) {
+	if !mygo.App.IsReady() {
+		return 0, 0, false
+	}
+	d := mygo.Screen.PrimaryDisplay()
+	if main, ok := s.svc.System.MainWindowBounds(); ok {
+		d = mygo.Screen.DisplayMatching(main)
+	}
+	b := d.Bounds
+	return float32(b.Width), float32(b.Height), b.Width > 0 && b.Height > 0
+}
+
+// fullRoom is the box of the full-screen player's largest frame, in
+// points: the whole display the window fills, at its zoom (#605), read
+// again as the window's pixels change. Before MyGo can tell the display,
+// it's a large one's.
+func (s *shell) fullRoom() (float32, float32) {
+	v := &s.video
+	if v.screenAt != s.pixelScale {
+		if w, h, ok := fullScreenDisplay(s); ok {
+			v.screen, v.screenAt = [2]float32{w, h}, s.pixelScale
+		}
+	}
+	w, h := v.screen[0], v.screen[1]
+	if w <= 0 || h <= 0 {
+		w, h = 1920, 1080
+	}
+	z := s.zoomOf()
+	return max(w/z, videoFrame), max(h/z, videoFrame)
 }
 
 // videoOf is the video the stream at src is of, whatever its size:

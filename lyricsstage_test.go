@@ -242,9 +242,11 @@ func TestStagePaletteOverStage(t *testing.T) {
 }
 
 // TestStageOpensFromTheLyrics opens the stage from the button of the lyrics
-// panel and from its shortcut, and closes it with the shortcut again.
+// panel and from the shortcut the user gave it, as it has none of its own
+// (#605), and closes it with the shortcut again.
 func TestStageOpensFromTheLyrics(t *testing.T) {
 	s, tt := sungIn(t, "en", stageSong, 15200*time.Millisecond)
+	stageKeys(s)
 	if err := tt.Click("Full-screen lyrics"); err != nil {
 		t.Fatalf("the lyrics panel has no button for the stage: %v; the window shows %q", err, tt.Texts())
 	}
@@ -253,18 +255,27 @@ func TestStageOpensFromTheLyrics(t *testing.T) {
 	if !s.stage.open {
 		t.Fatal("the button didn't open the stage")
 	}
-	tt.Key(ui.Cmd|ui.Shift, ui.KeyF)
+	tt.Key(ui.Cmd|ui.Alt, ui.KeyF)
 	s.drain()
 	tt.Frame()
 	if s.stage.open {
 		t.Fatal("the shortcut didn't close the stage")
 	}
-	tt.Key(ui.Cmd|ui.Shift, ui.KeyF)
+	tt.Key(ui.Cmd|ui.Alt, ui.KeyF)
 	s.drain()
 	tt.Frame()
 	if !s.stage.open {
 		t.Fatal("the shortcut didn't open the stage")
 	}
+}
+
+// stageKeys gives the full-screen lyrics Mod+Alt+F, as Settings › Shortcuts
+// does: they have no keys of their own.
+func stageKeys(s *shell) {
+	if s.set.Shortcuts == nil {
+		s.set.Shortcuts = map[string]string{}
+	}
+	s.set.Shortcuts["view.lyricsStage"] = "Mod+Alt+F"
 }
 
 // TestStageInkReadsOnAnyCover checks the stage's ink, and its quieter one,
@@ -285,12 +296,14 @@ func TestStageInkReadsOnAnyCover(t *testing.T) {
 	}
 }
 
-// TestStageKeyboardOpen opens the stage with its shortcut, as a user without
-// a pointer does, and finds Space still plays and pauses and Enter does
-// nothing: no button of the stage, the close button included, takes them.
+// TestStageKeyboardOpen opens the stage with a shortcut the user gave it, as
+// a user without a pointer does, and finds Space still plays and pauses and
+// Enter does nothing: no button of the stage, the close button included,
+// takes them.
 func TestStageKeyboardOpen(t *testing.T) {
 	s, tt := sungIn(t, "en", stageSong, 15200*time.Millisecond)
-	tt.Key(ui.Cmd|ui.Shift, ui.KeyF)
+	stageKeys(s)
+	tt.Key(ui.Cmd|ui.Alt, ui.KeyF)
 	s.drain()
 	tt.Frame()
 	if !s.stage.open {

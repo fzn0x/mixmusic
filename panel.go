@@ -284,6 +284,8 @@ type lyricsState struct {
 	sheet lyricsScroll
 	// stage is the full-screen lyrics' (lyricsstage.go).
 	stage lyricsScroll
+	// full is the full-screen player's column's (fullplayer.go).
+	full lyricsScroll
 	// previewAt is when the preview's made-up song started, in Settings
 	// (lyricspreview.go), and previewBall what its line tells its ball.
 	previewAt   time.Time
@@ -364,6 +366,10 @@ type lyricsOptions struct {
 	// (lyricsstage.go), each line drawn in the style: with no switches,
 	// share bar or note above them, and no way to choose lines to share.
 	stage *lyricStyle
+	// full shows them in the full-screen player's column (fullplayer.go),
+	// at its own size, as the panel draws them, with no switches, share
+	// bar, note or find box above them.
+	full bool
 }
 
 // lyricsWith is lyrics for the options o.
@@ -376,6 +382,8 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 		view, where = &ls.stage, "stage"
 	case o.sheet:
 		view, where = &ls.sheet, "sheet"
+	case o.full:
+		view, where = &ls.full, "full"
 	case o.large:
 		view, where = &ls.page, "page"
 	}
@@ -422,10 +430,12 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 	ly := l.value
 	if ls.track != t.ID {
 		ls.track, ls.panel.scrolled, ls.page.scrolled, ls.stage.scrolled = t.ID, -1, -1, -1
+		ls.full.scrolled = -1
 	}
 	synced := ly.Synced && !s.set.LyricsPlain
-	x := s.lyricsChoicesWith(c, t, ly, where, lyricsChoiceOptions{quiet: o.stage != nil})
-	if o.stage == nil {
+	quiet := o.stage != nil || o.full
+	x := s.lyricsChoicesWith(c, t, ly, where, lyricsChoiceOptions{quiet: quiet})
+	if !quiet {
 		s.lyricsShareBar(c, t, ly, where)
 		if ly.Note != "" {
 			s.lyricsNote(c, ly.Note)
@@ -439,7 +449,7 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 	}
 	// Find in the lyrics: its box, and the lines it found (lyricsfind.go).
 	f := &view.find
-	finding := o.stage == nil && s.lyricsFindOn(c, view, lyricsFindIn{where: where, t: t, ly: ly, x: x, synced: synced, active: active, shift: shift})
+	finding := !quiet && s.lyricsFindOn(c, view, lyricsFindIn{where: where, t: t, ly: ly, x: x, synced: synced, active: active, shift: shift})
 	// A break in the singing under way: its dots show under the line sung,
 	// or over the first line, before it, and the line sung goes out, as one
 	// sung (lyricsbreaks.go). The full-screen lyrics keep it lit, as the
@@ -459,6 +469,12 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 	// their lines (lyricslook.go).
 	scale := s.lyricsTextScale()
 	size, sub = size*scale, sub*scale
+	if o.full {
+		// The full-screen player's own, which steps with the window's width.
+		w, _ := c.Size()
+		size = float32(fullLyricsSize(w, s.set.FullPlayerLyricsMove))
+		sub = size / 2
+	}
 	padY := 4 * s.lyricsSpacing()
 	// The lyrics glide to the line sung when the song goes on to it from a
 	// line near; from afar, or at first, they jump (lyricslook.go).
@@ -596,7 +612,7 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 	if gliding {
 		glided = glideTo(&view.scroll, list, glideRow)
 	}
-	if o.stage != nil {
+	if o.stage != nil || o.full {
 		// Room above the first line and below the last, so that the line sung
 		// can sit in the middle of the window even at the song's ends.
 		_, wh := c.Size()

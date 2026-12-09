@@ -14,8 +14,9 @@ a frame and shapes it a quantum at a time.
   classes of each 0.34 s, by a transform of 4,096 points. `Start` and
   `End` read an `Edge` from it: where the sound starts, past the silence
   before it, or ends, where it falls silent for a second or more under
-  -50 dBFS (`SilentFor`, `SilentLevel`, by which the engine's Skip
-  silence passes over silences too, sample by sample, #552), or has
+  -50 dBFS (`SilentFor`, `SilentLevel`, which the engine's Skip
+  silence takes too, but by the peak of each sample, not by this
+  level, #552), or has
   faded 30 dB under its loud level, never with more than
   12 s of audible music after it; its beats there (`Grid`: a first beat,
   a period and a count, of 8 beats or more, a confidence from 0 to 1, and

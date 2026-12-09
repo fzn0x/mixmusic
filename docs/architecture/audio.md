@@ -188,7 +188,7 @@
   opens the output for each track's bits, and keeps the engine's volume
   at full scale while the device plays it. `settings.SetAside` turns off
   what the player does to the samples (the crossfade, the speeds, the
-  pitch and Keep the pitch, the sound mood), `internal/app/exclusive.go` opens the outputs so and keeps
+  pitch and Keep the pitch, Skip silence, the sound mood), `internal/app/exclusive.go` opens the outputs so and keeps
   how the last one played, for its device and format, and the root
   package's `settings_exclusive.go` and `exclusive.go` show the switch,
   the parts it sets aside, faded, and Track info's Output device row.

@@ -675,8 +675,9 @@ music](playing-music.md#skip-silence) tells what it does for you.
 
 - **Silence** is a stretch where every channel of every sample stays
   under -50 dBFS, the level under which Automix takes the ends of songs
-  for silence. The test is of each sample rather than of the level of a
-  stretch, so no sample above it is ever dropped.
+  for silence. Automix measures that level over 10 ms of the song; Skip
+  silence tests each sample's peak instead, so no sample above it is ever
+  dropped.
 - **The gate.** A silence plays its first quarter of a second as it
   comes; the deck holds back what follows until the silence has lasted a
   second, then plays it as recorded if the sound came back sooner. Of a

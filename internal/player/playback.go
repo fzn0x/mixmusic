@@ -1252,9 +1252,17 @@ func (p *Player) writeQueue() {
 	defer p.writing.Unlock()
 	p.mu.Lock()
 	st, order, played, version := p.snap, p.snapOrder, p.snapPlayed, p.version
+	set, setSeq := p.snapSet, p.snapSetSeq
 	p.mu.Unlock()
 	if version <= p.written {
 		return
+	}
+	// The queues kept beside the active one go first: written the other
+	// way round, a stop between the two would leave the active queue
+	// without the queue it is named in.
+	if k, ok := p.svc.(Keeper); ok && setSeq > p.setWritten {
+		k.SaveQueues(set)
+		p.setWritten = setSeq
 	}
 	p.svc.SaveQueue(savedOf(st, order, played))
 	p.written = version
@@ -1284,6 +1292,7 @@ func savedOf(st State, unshuffled []Item, played map[string]bool) Saved {
 	from, to := savedWindow(len(st.Queue), st.Index)
 	kept := st.Queue[from:to]
 	saved := Saved{
+		ID:       st.QueueID,
 		Tracks:   make([]media.Track, len(kept)),
 		Index:    st.Index - from,
 		Position: int(st.Position / time.Millisecond),

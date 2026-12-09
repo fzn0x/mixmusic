@@ -311,6 +311,8 @@ type App struct {
 	// identify is song recognition's: its key, the take and the songs it
 	// named (identify.go).
 	identify identifyState
+	// network is the proxy's password and Test connection (network.go).
+	network networkState
 	// here is MixMusic's own Spotify device, which the player plays
 	// Spotify tracks on where it can.
 	here spotifyHere
@@ -452,6 +454,8 @@ func New(opts Options) (*App, error) {
 		return nil, fmt.Errorf("opening the parts SponsorBlock marks: %w", err)
 	}
 	s := a.settings.Get().Clean()
+	// The proxy and the IP version of the settings, before any request.
+	a.applyNetwork(s)
 
 	a.youtube = youtube.New()
 	a.auth = spotify.NewAuth(s.SpotifyClientID)
@@ -584,6 +588,7 @@ func (a *App) apply(s settings.Settings) {
 	// accounts and the tray shows it (private.go).
 	a.applyPrivate(s)
 	a.applyCountry(s)
+	a.applyNetwork(s)
 	if mygo.App.IsReady() {
 		a.applyMediaKeys(s.MediaKeys)
 	}

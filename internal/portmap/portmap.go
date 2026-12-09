@@ -19,6 +19,8 @@ import (
 	"net/http"
 	"net/netip"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/sysproxy"
 )
 
 // Method is how a router was asked to forward the port.
@@ -95,7 +97,9 @@ func (c *Client) httpClient() *http.Client {
 	if c.HTTP != nil {
 		return c.HTTP
 	}
-	return &http.Client{Timeout: 4 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	// The router is on this network, which no proxy reaches (#660).
+	return &http.Client{Timeout: 4 * time.Second, Transport: sysproxy.Local(),
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 }
 
 func (c *Client) description() string {

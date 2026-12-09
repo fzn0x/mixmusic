@@ -2,9 +2,10 @@ package main
 
 // How a stream was found, in Track info (#475): the route that found the
 // stream of a YouTube Music track, the arguments of the run of yt-dlp that
-// did, whether it was asked for as the user's account, and Copy stream URL,
-// which copies the address the engine plays. A bug report about a stream
-// that fails, or sounds wrong, needs them.
+// did, whether it was asked for as the user's account, the proxy its audio
+// comes through (#660), and Copy stream URL, which copies the address the
+// engine plays. A bug report about a stream that fails, or sounds wrong,
+// needs them.
 
 import (
 	"github.com/egoist/mygo/ui"
@@ -15,7 +16,8 @@ import (
 )
 
 // streamRows are the rows of Track info that tell how the stream st was
-// found: by which route, with which arguments, and as whom.
+// found: by which route, with which arguments, and as whom; and the proxy
+// its audio comes through, without its sign-in.
 func streamRows(st *app.TrackStream) []infoRow {
 	if st == nil || st.Route == "" {
 		return nil
@@ -28,7 +30,11 @@ func streamRows(st *app.TrackStream) []infoRow {
 	if st.AsAccount {
 		signed = locales.TrackInfoSignedInYes()
 	}
-	return append(rows, infoRow{locales.TrackInfoSignedIn(), signed, false})
+	proxy := st.Proxy
+	if proxy == "" {
+		proxy = locales.TrackInfoProxyNone()
+	}
+	return append(rows, infoRow{locales.TrackInfoSignedIn(), signed, false}, infoRow{locales.TrackInfoProxy(), proxy, false})
 }
 
 // routeLine tells how a route finds a stream.

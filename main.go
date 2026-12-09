@@ -110,6 +110,8 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	// The web pages take the proxy of the settings, on Windows (#660).
+	proxyWebPages(a)
 	a.Bind()
 	mygo.App.OnSecondInstance(a.SecondInstance)
 	mygo.App.OnActivate(a.Activate)

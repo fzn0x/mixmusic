@@ -518,6 +518,8 @@ func newShell(a *app.App, p *player.Player) *shell {
 	p.SetSettingsErrors(settingsError)
 	// The notice of a track the account may play once offers it (#644).
 	p.SetAccountErrors(accountError)
+	// The notice of a failure at the proxy offers its settings (#660).
+	p.SetProxyErrors(proxyError)
 	// The covers the downloads keep show without the network, as those of
 	// the music on this computer do.
 	s.art = newArtworks(s.update, keptArt{s.localArt, s.svc.System.Artwork()})

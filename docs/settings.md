@@ -144,6 +144,17 @@ can't, with **allow** when MixMusic's own rules can let them in, and
 [Remote control](remote-control.md#firewalls-and-the-local-network) tells
 more.
 
+The **Network** group: **Proxy**, **System** at first, which follows
+the environment's proxy, or else the system's settings; **No proxy**;
+or **Manual**, whose rows come under it: **Address**, with a **Type**
+list of HTTP, HTTPS, SOCKS4, SOCKS4a, SOCKS5 and SOCKS5h, **User name**
+and **Password**, kept in your system's credential store, **Bypass**,
+`<local>` and the private ranges at first, and **Streams connect
+directly**, off at first. **Test connection** asks YouTube Music the
+way MixMusic's requests go, and says what happened. **IP version**:
+Automatic at first, IPv4 only or IPv6 only.
+[Proxies](streams.md#proxies) tells more.
+
 The **AI assistants** group: **Let AI assistants control MixMusic**, off
 at first, lets the AI assistants of this computer that speak MCP control
 MixMusic; on, it shows the command an assistant starts and its

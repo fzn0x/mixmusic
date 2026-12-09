@@ -16452,6 +16452,64 @@ func (msgs Messages) ErrorLocalFilesWatchLimit() string {
 	return Catalog.Format(msgs.locale, "errorLocalFilesWatchLimit", nil)
 }
 
+// ErrorProxyNoAnswer says "the proxy at {proxy} did not answer"
+// in the language the app shows.
+//
+// Why a request failed, as a toast, in a page's error, in Test connection's
+// result after a capital, or as {error} of playerCouldntPlay: MixMusic
+// couldn't reach the proxy it connects through. {proxy} is the proxy's host
+// and port.
+func ErrorProxyNoAnswer(proxy string) string { return In(i18n.Locale()).ErrorProxyNoAnswer(proxy) }
+
+// ErrorProxyNoAnswer says "the proxy at {proxy} did not answer"
+// in the language of msgs.
+//
+// Why a request failed, as a toast, in a page's error, in Test connection's
+// result after a capital, or as {error} of playerCouldntPlay: MixMusic
+// couldn't reach the proxy it connects through. {proxy} is the proxy's host
+// and port.
+func (msgs Messages) ErrorProxyNoAnswer(proxy string) string {
+	return Catalog.Format(msgs.locale, "errorProxyNoAnswer", map[string]any{"proxy": proxy})
+}
+
+// ErrorProxySignIn says "the proxy at {proxy} refused the sign-in"
+// in the language the app shows.
+//
+// Why a request failed, as errorProxyNoAnswer: the proxy refused the user
+// name and password, or asked for some it wasn't given. {proxy} is the
+// proxy's host and port.
+func ErrorProxySignIn(proxy string) string { return In(i18n.Locale()).ErrorProxySignIn(proxy) }
+
+// ErrorProxySignIn says "the proxy at {proxy} refused the sign-in"
+// in the language of msgs.
+//
+// Why a request failed, as errorProxyNoAnswer: the proxy refused the user
+// name and password, or asked for some it wasn't given. {proxy} is the
+// proxy's host and port.
+func (msgs Messages) ErrorProxySignIn(proxy string) string {
+	return Catalog.Format(msgs.locale, "errorProxySignIn", map[string]any{"proxy": proxy})
+}
+
+// ErrorProxyStatus says "the proxy at {proxy} answered HTTP {status}"
+// in the language the app shows.
+//
+// Why a request failed, as errorProxyNoAnswer: the proxy turned the
+// connection down with an HTTP status code. {proxy} is the proxy's host and
+// port, {status} the code, as digits.
+func ErrorProxyStatus(proxy string, status string) string {
+	return In(i18n.Locale()).ErrorProxyStatus(proxy, status)
+}
+
+// ErrorProxyStatus says "the proxy at {proxy} answered HTTP {status}"
+// in the language of msgs.
+//
+// Why a request failed, as errorProxyNoAnswer: the proxy turned the
+// connection down with an HTTP status code. {proxy} is the proxy's host and
+// port, {status} the code, as digits.
+func (msgs Messages) ErrorProxyStatus(proxy string, status string) string {
+	return Catalog.Format(msgs.locale, "errorProxyStatus", map[string]any{"proxy": proxy, "status": status})
+}
+
 // ErrorSpotifyInvalidSPDC says "invalid or expired Spotify sp_dc session cookie"
 // in the language the app shows.
 //
@@ -16858,6 +16916,24 @@ func ErrorStreamCountry() string { return In(i18n.Locale()).ErrorStreamCountry()
 // leads it.
 func (msgs Messages) ErrorStreamCountry() string {
 	return Catalog.Format(msgs.locale, "errorStreamCountry", nil)
+}
+
+// ErrorStreamCountryProxy says "this track is not available in the country of the proxy at {proxy}, whose address decides the country YouTube sees"
+// in the language the app shows.
+//
+// Why a track's audio wasn't found, as errorStreamCountry, while MixMusic
+// connects through a proxy. {proxy} is the proxy's host and port.
+func ErrorStreamCountryProxy(proxy string) string {
+	return In(i18n.Locale()).ErrorStreamCountryProxy(proxy)
+}
+
+// ErrorStreamCountryProxy says "this track is not available in the country of the proxy at {proxy}, whose address decides the country YouTube sees"
+// in the language of msgs.
+//
+// Why a track's audio wasn't found, as errorStreamCountry, while MixMusic
+// connects through a proxy. {proxy} is the proxy's host and port.
+func (msgs Messages) ErrorStreamCountryProxy(proxy string) string {
+	return Catalog.Format(msgs.locale, "errorStreamCountryProxy", map[string]any{"proxy": proxy})
 }
 
 // ErrorStreamGone says "this track is no longer on YouTube Music"
@@ -32210,6 +32286,632 @@ func (msgs Messages) NativeCrashTitle() string {
 	return Catalog.Format(msgs.locale, "nativeCrashTitle", nil)
 }
 
+// NetworkAddress says "Address"
+// in the language the app shows.
+//
+// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// row, and the label of the field, that takes the proxy's address.
+func NetworkAddress() string { return In(i18n.Locale()).NetworkAddress() }
+
+// NetworkAddress says "Address"
+// in the language of msgs.
+//
+// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// row, and the label of the field, that takes the proxy's address.
+func (msgs Messages) NetworkAddress() string {
+	return Catalog.Format(msgs.locale, "networkAddress", nil)
+}
+
+// NetworkAddressDesc says "The proxy MixMusic connects through: an empty field connects directly. A proxy sees every address MixMusic reaches, s…"
+// in the language the app shows.
+//
+// Under networkAddress, in Settings › Desktop › Network.
+func NetworkAddressDesc() string { return In(i18n.Locale()).NetworkAddressDesc() }
+
+// NetworkAddressDesc says "The proxy MixMusic connects through: an empty field connects directly. A proxy sees every address MixMusic reaches, s…"
+// in the language of msgs.
+//
+// Under networkAddress, in Settings › Desktop › Network.
+func (msgs Messages) NetworkAddressDesc() string {
+	return Catalog.Format(msgs.locale, "networkAddressDesc", nil)
+}
+
+// NetworkAddressInvalid says "Not a proxy's address: write one as {first} or {second}, with a host and a port from 1 to 65535, in at most 200 chara…"
+// in the language the app shows.
+//
+// Under the address field of Settings › Desktop › Network as one types
+// an address that isn't a proxy's, and as a toast when it isn't saved.
+// {first} and {second} are example addresses, which stay as they are.
+func NetworkAddressInvalid(first string, second string) string {
+	return In(i18n.Locale()).NetworkAddressInvalid(first, second)
+}
+
+// NetworkAddressInvalid says "Not a proxy's address: write one as {first} or {second}, with a host and a port from 1 to 65535, in at most 200 chara…"
+// in the language of msgs.
+//
+// Under the address field of Settings › Desktop › Network as one types
+// an address that isn't a proxy's, and as a toast when it isn't saved.
+// {first} and {second} are example addresses, which stay as they are.
+func (msgs Messages) NetworkAddressInvalid(first string, second string) string {
+	return Catalog.Format(msgs.locale, "networkAddressInvalid", map[string]any{"first": first, "second": second})
+}
+
+// NetworkBypass says "Bypass"
+// in the language the app shows.
+//
+// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// row, and the label of the field, of the addresses that don't take the
+// proxy.
+func NetworkBypass() string { return In(i18n.Locale()).NetworkBypass() }
+
+// NetworkBypass says "Bypass"
+// in the language of msgs.
+//
+// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// row, and the label of the field, of the addresses that don't take the
+// proxy.
+func (msgs Messages) NetworkBypass() string {
+	return Catalog.Format(msgs.locale, "networkBypass", nil)
+}
+
+// NetworkBypassDesc says "The addresses that connect directly, separated by semicolons, as Windows writes them: <local> for the names without a…"
+// in the language the app shows.
+//
+// Under networkBypass. Keep <local>, *.example.com, 10.0.0.0/8 and
+// host:port as they are written.
+func NetworkBypassDesc() string { return In(i18n.Locale()).NetworkBypassDesc() }
+
+// NetworkBypassDesc says "The addresses that connect directly, separated by semicolons, as Windows writes them: <local> for the names without a…"
+// in the language of msgs.
+//
+// Under networkBypass. Keep <local>, *.example.com, 10.0.0.0/8 and
+// host:port as they are written.
+func (msgs Messages) NetworkBypassDesc() string {
+	return Catalog.Format(msgs.locale, "networkBypassDesc", nil)
+}
+
+// NetworkDirectStreams says "Streams connect directly"
+// in the language the app shows.
+//
+// Settings › Desktop › Network, under Proxy's Manual: the title of a
+// switch, off at first.
+func NetworkDirectStreams() string { return In(i18n.Locale()).NetworkDirectStreams() }
+
+// NetworkDirectStreams says "Streams connect directly"
+// in the language of msgs.
+//
+// Settings › Desktop › Network, under Proxy's Manual: the title of a
+// switch, off at first.
+func (msgs Messages) NetworkDirectStreams() string {
+	return Catalog.Format(msgs.locale, "networkDirectStreams", nil)
+}
+
+// NetworkDirectStreamsDesc says "yt-dlp, the player's requests and the audio skip the proxy together, as a stream found from one address may be refuse…"
+// in the language the app shows.
+//
+// Under networkDirectStreams. yt-dlp is a program's name.
+func NetworkDirectStreamsDesc() string { return In(i18n.Locale()).NetworkDirectStreamsDesc() }
+
+// NetworkDirectStreamsDesc says "yt-dlp, the player's requests and the audio skip the proxy together, as a stream found from one address may be refuse…"
+// in the language of msgs.
+//
+// Under networkDirectStreams. yt-dlp is a program's name.
+func (msgs Messages) NetworkDirectStreamsDesc() string {
+	return Catalog.Format(msgs.locale, "networkDirectStreamsDesc", nil)
+}
+
+// NetworkIPAutomatic says "Automatic"
+// in the language the app shows.
+//
+// Settings › Desktop › Network › IP version: the segment that takes
+// both IPv4 and IPv6, as at first.
+func NetworkIPAutomatic() string { return In(i18n.Locale()).NetworkIPAutomatic() }
+
+// NetworkIPAutomatic says "Automatic"
+// in the language of msgs.
+//
+// Settings › Desktop › Network › IP version: the segment that takes
+// both IPv4 and IPv6, as at first.
+func (msgs Messages) NetworkIPAutomatic() string {
+	return Catalog.Format(msgs.locale, "networkIPAutomatic", nil)
+}
+
+// NetworkIPVersion says "IP version"
+// in the language the app shows.
+//
+// Settings › Desktop › Network: the title of the row that chooses IPv4,
+// IPv6 or both.
+func NetworkIPVersion() string { return In(i18n.Locale()).NetworkIPVersion() }
+
+// NetworkIPVersion says "IP version"
+// in the language of msgs.
+//
+// Settings › Desktop › Network: the title of the row that chooses IPv4,
+// IPv6 or both.
+func (msgs Messages) NetworkIPVersion() string {
+	return Catalog.Format(msgs.locale, "networkIPVersion", nil)
+}
+
+// NetworkIPVersionDesc says "For every request and yt-dlp, from the next connection. IPv4 only or IPv6 only helps where the other is broken."
+// in the language the app shows.
+//
+// Under networkIPVersion. "IPv4 only" and "IPv6 only" are networkIPv4Only
+// and networkIPv6Only.
+func NetworkIPVersionDesc() string { return In(i18n.Locale()).NetworkIPVersionDesc() }
+
+// NetworkIPVersionDesc says "For every request and yt-dlp, from the next connection. IPv4 only or IPv6 only helps where the other is broken."
+// in the language of msgs.
+//
+// Under networkIPVersion. "IPv4 only" and "IPv6 only" are networkIPv4Only
+// and networkIPv6Only.
+func (msgs Messages) NetworkIPVersionDesc() string {
+	return Catalog.Format(msgs.locale, "networkIPVersionDesc", nil)
+}
+
+// NetworkIPv4Only says "IPv4 only"
+// in the language the app shows.
+//
+// Settings › Desktop › Network › IP version: a segment.
+func NetworkIPv4Only() string { return In(i18n.Locale()).NetworkIPv4Only() }
+
+// NetworkIPv4Only says "IPv4 only"
+// in the language of msgs.
+//
+// Settings › Desktop › Network › IP version: a segment.
+func (msgs Messages) NetworkIPv4Only() string {
+	return Catalog.Format(msgs.locale, "networkIPv4Only", nil)
+}
+
+// NetworkIPv6Only says "IPv6 only"
+// in the language the app shows.
+//
+// Settings › Desktop › Network › IP version: a segment.
+func NetworkIPv6Only() string { return In(i18n.Locale()).NetworkIPv6Only() }
+
+// NetworkIPv6Only says "IPv6 only"
+// in the language of msgs.
+//
+// Settings › Desktop › Network › IP version: a segment.
+func (msgs Messages) NetworkIPv6Only() string {
+	return Catalog.Format(msgs.locale, "networkIPv6Only", nil)
+}
+
+// NetworkOptional says "optional"
+// in the language the app shows.
+//
+// The placeholder of the empty user name and password fields of Settings
+// › Desktop › Network.
+func NetworkOptional() string { return In(i18n.Locale()).NetworkOptional() }
+
+// NetworkOptional says "optional"
+// in the language of msgs.
+//
+// The placeholder of the empty user name and password fields of Settings
+// › Desktop › Network.
+func (msgs Messages) NetworkOptional() string {
+	return Catalog.Format(msgs.locale, "networkOptional", nil)
+}
+
+// NetworkPassword says "Password"
+// in the language the app shows.
+//
+// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// row, and the label of the field, of the password of the proxy's sign-in.
+func NetworkPassword() string { return In(i18n.Locale()).NetworkPassword() }
+
+// NetworkPassword says "Password"
+// in the language of msgs.
+//
+// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// row, and the label of the field, of the password of the proxy's sign-in.
+func (msgs Messages) NetworkPassword() string {
+	return Catalog.Format(msgs.locale, "networkPassword", nil)
+}
+
+// NetworkPasswordDesc says "Kept in your system's credential store, never in settings.json. It signs in with the user name, from the next request."
+// in the language the app shows.
+//
+// Under networkPassword. settings.json is a file's name.
+func NetworkPasswordDesc() string { return In(i18n.Locale()).NetworkPasswordDesc() }
+
+// NetworkPasswordDesc says "Kept in your system's credential store, never in settings.json. It signs in with the user name, from the next request."
+// in the language of msgs.
+//
+// Under networkPassword. settings.json is a file's name.
+func (msgs Messages) NetworkPasswordDesc() string {
+	return Catalog.Format(msgs.locale, "networkPasswordDesc", nil)
+}
+
+// NetworkPasswordKept says "kept"
+// in the language the app shows.
+//
+// The placeholder of the empty password field of Settings › Desktop ›
+// Network while a password is kept: typing replaces it.
+func NetworkPasswordKept() string { return In(i18n.Locale()).NetworkPasswordKept() }
+
+// NetworkPasswordKept says "kept"
+// in the language of msgs.
+//
+// The placeholder of the empty password field of Settings › Desktop ›
+// Network while a password is kept: typing replaces it.
+func (msgs Messages) NetworkPasswordKept() string {
+	return Catalog.Format(msgs.locale, "networkPasswordKept", nil)
+}
+
+// NetworkPasswordRemove says "Remove the proxy's password"
+// in the language the app shows.
+//
+// What screen readers say of the remove button beside the password field of
+// Settings › Desktop › Network.
+func NetworkPasswordRemove() string { return In(i18n.Locale()).NetworkPasswordRemove() }
+
+// NetworkPasswordRemove says "Remove the proxy's password"
+// in the language of msgs.
+//
+// What screen readers say of the remove button beside the password field of
+// Settings › Desktop › Network.
+func (msgs Messages) NetworkPasswordRemove() string {
+	return Catalog.Format(msgs.locale, "networkPasswordRemove", nil)
+}
+
+// NetworkPasswordSaved says "The proxy's password is kept in your system's credential store"
+// in the language the app shows.
+//
+// A toast, once the password typed in Settings › Desktop › Network is
+// kept.
+func NetworkPasswordSaved() string { return In(i18n.Locale()).NetworkPasswordSaved() }
+
+// NetworkPasswordSaved says "The proxy's password is kept in your system's credential store"
+// in the language of msgs.
+//
+// A toast, once the password typed in Settings › Desktop › Network is
+// kept.
+func (msgs Messages) NetworkPasswordSaved() string {
+	return Catalog.Format(msgs.locale, "networkPasswordSaved", nil)
+}
+
+// NetworkProxy says "Proxy"
+// in the language the app shows.
+//
+// Settings › Desktop › Network: the title of the row that chooses
+// System, No proxy or Manual.
+func NetworkProxy() string { return In(i18n.Locale()).NetworkProxy() }
+
+// NetworkProxy says "Proxy"
+// in the language of msgs.
+//
+// Settings › Desktop › Network: the title of the row that chooses
+// System, No proxy or Manual.
+func (msgs Messages) NetworkProxy() string {
+	return Catalog.Format(msgs.locale, "networkProxy", nil)
+}
+
+// NetworkProxyManual says "Manual"
+// in the language the app shows.
+//
+// Settings › Desktop › Network › Proxy: the segment of a proxy of
+// one's own, whose address the rows under it take.
+func NetworkProxyManual() string { return In(i18n.Locale()).NetworkProxyManual() }
+
+// NetworkProxyManual says "Manual"
+// in the language of msgs.
+//
+// Settings › Desktop › Network › Proxy: the segment of a proxy of
+// one's own, whose address the rows under it take.
+func (msgs Messages) NetworkProxyManual() string {
+	return Catalog.Format(msgs.locale, "networkProxyManual", nil)
+}
+
+// NetworkProxyManualDesc says "Connects through the proxy below, whatever your system's settings or HTTPS_PROXY name, from the next request on."
+// in the language the app shows.
+//
+// Under networkProxy while Manual is chosen. HTTPS_PROXY is the name of a
+// variable of the environment, which stays as it is.
+func NetworkProxyManualDesc() string { return In(i18n.Locale()).NetworkProxyManualDesc() }
+
+// NetworkProxyManualDesc says "Connects through the proxy below, whatever your system's settings or HTTPS_PROXY name, from the next request on."
+// in the language of msgs.
+//
+// Under networkProxy while Manual is chosen. HTTPS_PROXY is the name of a
+// variable of the environment, which stays as it is.
+func (msgs Messages) NetworkProxyManualDesc() string {
+	return Catalog.Format(msgs.locale, "networkProxyManualDesc", nil)
+}
+
+// NetworkProxyNone says "No proxy"
+// in the language the app shows.
+//
+// Settings › Desktop › Network › Proxy: the segment that connects
+// directly.
+func NetworkProxyNone() string { return In(i18n.Locale()).NetworkProxyNone() }
+
+// NetworkProxyNone says "No proxy"
+// in the language of msgs.
+//
+// Settings › Desktop › Network › Proxy: the segment that connects
+// directly.
+func (msgs Messages) NetworkProxyNone() string {
+	return Catalog.Format(msgs.locale, "networkProxyNone", nil)
+}
+
+// NetworkProxyNoneDesc says "Connects directly, whatever your system's settings or HTTPS_PROXY name, from the next request on."
+// in the language the app shows.
+//
+// Under networkProxy while No proxy is chosen. HTTPS_PROXY stays as it is.
+func NetworkProxyNoneDesc() string { return In(i18n.Locale()).NetworkProxyNoneDesc() }
+
+// NetworkProxyNoneDesc says "Connects directly, whatever your system's settings or HTTPS_PROXY name, from the next request on."
+// in the language of msgs.
+//
+// Under networkProxy while No proxy is chosen. HTTPS_PROXY stays as it is.
+func (msgs Messages) NetworkProxyNoneDesc() string {
+	return Catalog.Format(msgs.locale, "networkProxyNoneDesc", nil)
+}
+
+// NetworkProxySystem says "System"
+// in the language the app shows.
+//
+// Settings › Desktop › Network › Proxy: the segment that follows the
+// system's proxy settings, as at first.
+func NetworkProxySystem() string { return In(i18n.Locale()).NetworkProxySystem() }
+
+// NetworkProxySystem says "System"
+// in the language of msgs.
+//
+// Settings › Desktop › Network › Proxy: the segment that follows the
+// system's proxy settings, as at first.
+func (msgs Messages) NetworkProxySystem() string {
+	return Catalog.Format(msgs.locale, "networkProxySystem", nil)
+}
+
+// NetworkProxySystemDesc says "Connects through the proxy that HTTPS_PROXY and the like name, else the one of your system's settings, as browsers do."
+// in the language the app shows.
+//
+// Under networkProxy while System is chosen. HTTPS_PROXY stays as it is.
+func NetworkProxySystemDesc() string { return In(i18n.Locale()).NetworkProxySystemDesc() }
+
+// NetworkProxySystemDesc says "Connects through the proxy that HTTPS_PROXY and the like name, else the one of your system's settings, as browsers do."
+// in the language of msgs.
+//
+// Under networkProxy while System is chosen. HTTPS_PROXY stays as it is.
+func (msgs Messages) NetworkProxySystemDesc() string {
+	return Catalog.Format(msgs.locale, "networkProxySystemDesc", nil)
+}
+
+// NetworkTest says "Test connection"
+// in the language the app shows.
+//
+// Settings › Desktop › Network: the title of the row that asks YouTube
+// Music through the proxy, and what screen readers say of its button.
+func NetworkTest() string { return In(i18n.Locale()).NetworkTest() }
+
+// NetworkTest says "Test connection"
+// in the language of msgs.
+//
+// Settings › Desktop › Network: the title of the row that asks YouTube
+// Music through the proxy, and what screen readers say of its button.
+func (msgs Messages) NetworkTest() string {
+	return Catalog.Format(msgs.locale, "networkTest", nil)
+}
+
+// NetworkTestButton says "test"
+// in the language the app shows.
+//
+// The button of networkTest.
+func NetworkTestButton() string { return In(i18n.Locale()).NetworkTestButton() }
+
+// NetworkTestButton says "test"
+// in the language of msgs.
+//
+// The button of networkTest.
+func (msgs Messages) NetworkTestButton() string {
+	return Catalog.Format(msgs.locale, "networkTestButton", nil)
+}
+
+// NetworkTestDesc says "Asks YouTube Music the way MixMusic's requests go, with {seconds, plural, one {# second} other {# seconds}} to connec…"
+// in the language the app shows.
+//
+// Under networkTest before it ran.
+func NetworkTestDesc(seconds int) string { return In(i18n.Locale()).NetworkTestDesc(seconds) }
+
+// NetworkTestDesc says "Asks YouTube Music the way MixMusic's requests go, with {seconds, plural, one {# second} other {# seconds}} to connec…"
+// in the language of msgs.
+//
+// Under networkTest before it ran.
+func (msgs Messages) NetworkTestDesc(seconds int) string {
+	return Catalog.Format(msgs.locale, "networkTestDesc", map[string]any{"seconds": seconds})
+}
+
+// NetworkTestDirect says "Connected directly in {ms} ms."
+// in the language the app shows.
+//
+// Under networkTest once it ran: YouTube Music answered, without a proxy,
+// after {ms} milliseconds.
+func NetworkTestDirect(ms int) string { return In(i18n.Locale()).NetworkTestDirect(ms) }
+
+// NetworkTestDirect says "Connected directly in {ms} ms."
+// in the language of msgs.
+//
+// Under networkTest once it ran: YouTube Music answered, without a proxy,
+// after {ms} milliseconds.
+func (msgs Messages) NetworkTestDirect(ms int) string {
+	return Catalog.Format(msgs.locale, "networkTestDirect", map[string]any{"ms": ms})
+}
+
+// NetworkTestFailed says "It didn't connect: {error}"
+// in the language the app shows.
+//
+// Under networkTest once it ran: it failed for {error}, an error's words.
+func NetworkTestFailed(error string) string { return In(i18n.Locale()).NetworkTestFailed(error) }
+
+// NetworkTestFailed says "It didn't connect: {error}"
+// in the language of msgs.
+//
+// Under networkTest once it ran: it failed for {error}, an error's words.
+func (msgs Messages) NetworkTestFailed(error string) string {
+	return Catalog.Format(msgs.locale, "networkTestFailed", map[string]any{"error": error})
+}
+
+// NetworkTestStatus says "Connected, but YouTube Music answered HTTP {status}, where 204 was expected."
+// in the language the app shows.
+//
+// Under networkTest once it ran. {status} is an HTTP status code, as
+// digits.
+func NetworkTestStatus(status string) string { return In(i18n.Locale()).NetworkTestStatus(status) }
+
+// NetworkTestStatus says "Connected, but YouTube Music answered HTTP {status}, where 204 was expected."
+// in the language of msgs.
+//
+// Under networkTest once it ran. {status} is an HTTP status code, as
+// digits.
+func (msgs Messages) NetworkTestStatus(status string) string {
+	return Catalog.Format(msgs.locale, "networkTestStatus", map[string]any{"status": status})
+}
+
+// NetworkTestThrough says "Connected through {proxy} in {ms} ms."
+// in the language the app shows.
+//
+// Under networkTest once it ran: YouTube Music answered through the proxy
+// {proxy}, its scheme, host and port, after {ms} milliseconds.
+func NetworkTestThrough(proxy string, ms int) string {
+	return In(i18n.Locale()).NetworkTestThrough(proxy, ms)
+}
+
+// NetworkTestThrough says "Connected through {proxy} in {ms} ms."
+// in the language of msgs.
+//
+// Under networkTest once it ran: YouTube Music answered through the proxy
+// {proxy}, its scheme, host and port, after {ms} milliseconds.
+func (msgs Messages) NetworkTestThrough(proxy string, ms int) string {
+	return Catalog.Format(msgs.locale, "networkTestThrough", map[string]any{"proxy": proxy, "ms": ms})
+}
+
+// NetworkTestTimedOut says "Time ran out: nothing answered in time."
+// in the language the app shows.
+//
+// Under networkTest once it ran: neither the proxy nor YouTube Music
+// answered within the time Test connection gives them.
+func NetworkTestTimedOut() string { return In(i18n.Locale()).NetworkTestTimedOut() }
+
+// NetworkTestTimedOut says "Time ran out: nothing answered in time."
+// in the language of msgs.
+//
+// Under networkTest once it ran: neither the proxy nor YouTube Music
+// answered within the time Test connection gives them.
+func (msgs Messages) NetworkTestTimedOut() string {
+	return Catalog.Format(msgs.locale, "networkTestTimedOut", nil)
+}
+
+// NetworkTesting says "testing…"
+// in the language the app shows.
+//
+// The button of networkTest while it runs.
+func NetworkTesting() string { return In(i18n.Locale()).NetworkTesting() }
+
+// NetworkTesting says "testing…"
+// in the language of msgs.
+//
+// The button of networkTest while it runs.
+func (msgs Messages) NetworkTesting() string {
+	return Catalog.Format(msgs.locale, "networkTesting", nil)
+}
+
+// NetworkTitle says "Network"
+// in the language the app shows.
+//
+// The title of the group of Settings › Desktop that chooses the proxy and
+// the IP version.
+func NetworkTitle() string { return In(i18n.Locale()).NetworkTitle() }
+
+// NetworkTitle says "Network"
+// in the language of msgs.
+//
+// The title of the group of Settings › Desktop that chooses the proxy and
+// the IP version.
+func (msgs Messages) NetworkTitle() string {
+	return Catalog.Format(msgs.locale, "networkTitle", nil)
+}
+
+// NetworkType says "Type of proxy"
+// in the language the app shows.
+//
+// What screen readers say of the list beside the address of Settings ›
+// Desktop › Network, whose items are HTTP, HTTPS, SOCKS4, SOCKS4a, SOCKS5
+// and SOCKS5h.
+func NetworkType() string { return In(i18n.Locale()).NetworkType() }
+
+// NetworkType says "Type of proxy"
+// in the language of msgs.
+//
+// What screen readers say of the list beside the address of Settings ›
+// Desktop › Network, whose items are HTTP, HTTPS, SOCKS4, SOCKS4a, SOCKS5
+// and SOCKS5h.
+func (msgs Messages) NetworkType() string {
+	return Catalog.Format(msgs.locale, "networkType", nil)
+}
+
+// NetworkUser says "User name"
+// in the language the app shows.
+//
+// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// row, and the label of the field, of the user name of the proxy's sign-in.
+func NetworkUser() string { return In(i18n.Locale()).NetworkUser() }
+
+// NetworkUser says "User name"
+// in the language of msgs.
+//
+// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// row, and the label of the field, of the user name of the proxy's sign-in.
+func (msgs Messages) NetworkUser() string {
+	return Catalog.Format(msgs.locale, "networkUser", nil)
+}
+
+// NetworkUserDesc says "Signs in to HTTP and SOCKS5 proxies, with the password, and SOCKS4 takes it as its user ID. Both are optional."
+// in the language the app shows.
+//
+// Under networkUser.
+func NetworkUserDesc() string { return In(i18n.Locale()).NetworkUserDesc() }
+
+// NetworkUserDesc says "Signs in to HTTP and SOCKS5 proxies, with the password, and SOCKS4 takes it as its user ID. Both are optional."
+// in the language of msgs.
+//
+// Under networkUser.
+func (msgs Messages) NetworkUserDesc() string {
+	return Catalog.Format(msgs.locale, "networkUserDesc", nil)
+}
+
+// NetworkWebNextStart says "Web pages, such as Google's sign-in, take this proxy from the next start."
+// in the language the app shows.
+//
+// Settings › Desktop › Network, under Proxy, on Windows, once the
+// choice changed.
+func NetworkWebNextStart() string { return In(i18n.Locale()).NetworkWebNextStart() }
+
+// NetworkWebNextStart says "Web pages, such as Google's sign-in, take this proxy from the next start."
+// in the language of msgs.
+//
+// Settings › Desktop › Network, under Proxy, on Windows, once the
+// choice changed.
+func (msgs Messages) NetworkWebNextStart() string {
+	return Catalog.Format(msgs.locale, "networkWebNextStart", nil)
+}
+
+// NetworkWebSystem says "Web pages, such as Google's sign-in, keep your system's proxy on this computer: MixMusic can't set theirs yet."
+// in the language the app shows.
+//
+// Settings › Desktop › Network, under Proxy, on macOS and Linux, while
+// No proxy or Manual is chosen.
+func NetworkWebSystem() string { return In(i18n.Locale()).NetworkWebSystem() }
+
+// NetworkWebSystem says "Web pages, such as Google's sign-in, keep your system's proxy on this computer: MixMusic can't set theirs yet."
+// in the language of msgs.
+//
+// Settings › Desktop › Network, under Proxy, on macOS and Linux, while
+// No proxy or Manual is chosen.
+func (msgs Messages) NetworkWebSystem() string {
+	return Catalog.Format(msgs.locale, "networkWebSystem", nil)
+}
+
 // NotchDescription says "While a track is loaded, the black around the camera shows its cover, and bars that move with the music. Click it for…"
 // in the language the app shows.
 func NotchDescription() string { return In(i18n.Locale()).NotchDescription() }
@@ -45246,6 +45948,22 @@ func (msgs Messages) ShellToastAsAccount() string {
 	return Catalog.Format(msgs.locale, "shellToastAsAccount", nil)
 }
 
+// ShellToastProxySettings says "proxy settings"
+// in the language the app shows.
+//
+// The button of a toast, or of a page's error, of a request that failed at
+// the proxy: it opens the proxy's settings.
+func ShellToastProxySettings() string { return In(i18n.Locale()).ShellToastProxySettings() }
+
+// ShellToastProxySettings says "proxy settings"
+// in the language of msgs.
+//
+// The button of a toast, or of a page's error, of a request that failed at
+// the proxy: it opens the proxy's settings.
+func (msgs Messages) ShellToastProxySettings() string {
+	return Catalog.Format(msgs.locale, "shellToastProxySettings", nil)
+}
+
 // ShellToastSettings says "settings"
 // in the language the app shows.
 func ShellToastSettings() string { return In(i18n.Locale()).ShellToastSettings() }
@@ -49980,6 +50698,36 @@ func TrackInfoPlaysSpotify() string { return In(i18n.Locale()).TrackInfoPlaysSpo
 // in the language of msgs.
 func (msgs Messages) TrackInfoPlaysSpotify() string {
 	return Catalog.Format(msgs.locale, "trackInfoPlaysSpotify", nil)
+}
+
+// TrackInfoProxy says "Proxy"
+// in the language the app shows.
+//
+// Track info: the label of the row that names the proxy the track's audio
+// comes through.
+func TrackInfoProxy() string { return In(i18n.Locale()).TrackInfoProxy() }
+
+// TrackInfoProxy says "Proxy"
+// in the language of msgs.
+//
+// Track info: the label of the row that names the proxy the track's audio
+// comes through.
+func (msgs Messages) TrackInfoProxy() string {
+	return Catalog.Format(msgs.locale, "trackInfoProxy", nil)
+}
+
+// TrackInfoProxyNone says "None: its audio comes directly."
+// in the language the app shows.
+//
+// Track info: the value of trackInfoProxy when the audio takes no proxy.
+func TrackInfoProxyNone() string { return In(i18n.Locale()).TrackInfoProxyNone() }
+
+// TrackInfoProxyNone says "None: its audio comes directly."
+// in the language of msgs.
+//
+// Track info: the value of trackInfoProxy when the audio takes no proxy.
+func (msgs Messages) TrackInfoProxyNone() string {
+	return Catalog.Format(msgs.locale, "trackInfoProxyNone", nil)
 }
 
 // TrackInfoQualitySpotify says "As your Spotify account and Spotify's settings choose: Spotify tells MixMusic nothing of its audio."

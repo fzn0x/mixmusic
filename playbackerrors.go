@@ -32,7 +32,8 @@ const failureToastTime = 8 * time.Second
 // settings change why, as for a track YouTube plays only to signed-in
 // viewers whose words tell what to change (#577), it offers Settings ›
 // Playback in its place: a toast has one action, and the details stay in
-// Settings › About. Of a track the user's account may play once, as one
+// Settings › About. Of one that failed at the proxy MixMusic connects
+// through, it offers the proxy's settings (#660). Of a track the user's account may play once, as one
 // YouTube asks to sign in to play while Play audio as your account is
 // off (#644), it offers Play as your account, which plays it so.
 func (s *shell) failureToast(c *ui.Context, n player.Notice) { c.AddToast(s.failureToastOf(n)) }
@@ -43,6 +44,8 @@ func (s *shell) failureToastOf(n player.Notice) ui.Toast {
 	t := ui.Toast{ID: n.Message, Title: n.Message, Type: "error", Timeout: failureToastTime,
 		Action: "details", OnAction: func() { s.showFailure(id) }}
 	switch {
+	case n.Proxy:
+		t.Action, t.OnAction = locales.ShellToastProxySettings(), s.openProxySettings
 	case n.AsAccount:
 		t.Action, t.OnAction = locales.ShellToastAsAccount(), func() { s.playAsAccount(id) }
 	case n.Settings:

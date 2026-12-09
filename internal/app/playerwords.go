@@ -29,6 +29,9 @@ func engineWords(err error) error {
 	if said, ok := deckWords(err); ok {
 		return worded(err.Error(), said, err)
 	}
+	if said, ok := proxyText(err); ok {
+		return worded(err.Error(), said, err)
+	}
 	var se *stream.ServeError
 	switch {
 	case errors.As(err, &se) && stream.Reason(err) == "":

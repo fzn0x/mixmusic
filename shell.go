@@ -234,6 +234,8 @@ func (s *shell) toasts(c *ui.Context) {
 		switch {
 		case n.Failure != 0:
 			s.failureToast(c, n)
+		case n.Proxy:
+			c.AddToast(ui.Toast{Title: n.Message, Type: "error", Action: locales.ShellToastProxySettings(), OnAction: s.openProxySettings})
 		case n.Settings:
 			c.ToastAction(n.Message, locales.ShellToastSettings(), func() { s.navigate("/settings/playback") })
 		case n.Undo != nil:

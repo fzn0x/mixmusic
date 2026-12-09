@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/proc"
+	"github.com/fzn0x/mixmusic/internal/sysproxy"
 	"github.com/fzn0x/mixmusic/internal/tools"
 )
 
@@ -614,6 +615,8 @@ func (r *Resolver) runYTDLP(ctx context.Context, args ...string) ([]byte, error)
 	}
 	var stderr strings.Builder
 	cmd := proc.Command(ctx, path, args...)
+	// The sign-in of the proxy of the settings, off the command line.
+	cmd.Env = r.Tools.YTDLPEnv()
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
 	if err != nil {
@@ -635,6 +638,11 @@ func ytdlpFailure(stderr string) error {
 	if plain, kind := plainError(msg); plain != "" {
 		log.Printf("mixmusic: %s", msg)
 		return failure{plain, kind}
+	}
+	// The proxy didn't answer, or refused the sign-in, which the windows
+	// say naming it (sysproxy.Failed).
+	if kind := sysproxy.YTDLPFailure(msg); kind != nil {
+		return failure{msg, kind}
 	}
 	return failure{msg, networkKind(msg)}
 }

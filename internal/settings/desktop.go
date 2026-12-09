@@ -75,6 +75,29 @@ type Desktop struct {
 	// finds, as a VPN's both sides run or a forward made by hand: a host,
 	// with a port or not. "" has MixMusic find them.
 	RoomAddress string `json:"roomAddress"`
+	// Proxy is how MixMusic picks the proxy of its requests (#660):
+	// ProxySystem, as at first, the one the environment or the system's
+	// settings name; ProxyNone, none; or ProxyManual, ProxyAddress.
+	Proxy string `json:"proxy"`
+	// ProxyAddress is the proxy of ProxyManual, scheme://host:port, as
+	// ParseProxyAddress reads it: "" connects directly.
+	ProxyAddress string `json:"proxyAddress"`
+	// ProxyUser is the user name MixMusic signs in to the proxy of
+	// ProxyAddress with, "" for none. Its password stays in the system's
+	// credential store, never here: plugins read this file.
+	ProxyUser string `json:"proxyUser"`
+	// ProxyBypass is the addresses that connect directly under
+	// ProxyManual, in the form of Windows' bypass list, separated by
+	// semicolons: DefaultProxyBypass at first.
+	ProxyBypass string `json:"proxyBypass"`
+	// ProxyDirectStreams has YouTube's streams connect directly under
+	// ProxyManual: yt-dlp, the player's requests and the audio together,
+	// as a stream found from one address may be refused from another. It
+	// is off at first.
+	ProxyDirectStreams bool `json:"proxyDirectStreams"`
+	// IPVersion is the version of IP MixMusic connects over (#660):
+	// IPAutomatic, as at first, IPv4Only or IPv6Only.
+	IPVersion string `json:"ipVersion"`
 	// DiscordPresence shows what plays on the user's Discord profile, as
 	// the Discord application of DiscordAppID, or MixMusic's own when it
 	// is empty.
@@ -161,6 +184,7 @@ func defaultDesktop() Desktop {
 	d.MediaKeys = true
 	d.RoomSongs = RoomSongsAsk
 	d.RoomChat = true
+	d.ProxyBypass = DefaultProxyBypass
 	d.DiscordPresence = true
 	d.DiscordName = DefaultDiscordName
 	d.DiscordFirstLine, d.DiscordSecondLine = DefaultDiscordFirstLine, DefaultDiscordSecondLine
@@ -174,8 +198,9 @@ func defaultDesktop() Desktop {
 
 // clean is d without a Discord application ID that isn't one, with lines of
 // the Discord status that Discord takes, with a panel of the mini player
-// it has, and a zoom of it that is one, and with floating lyrics of a
-// size, opacities and a colour they take.
+// it has, and a zoom of it that is one, with floating lyrics of a size,
+// opacities and a colour they take, and with a proxy and an IP version
+// MixMusic connects by.
 func (d Desktop) clean() Desktop {
 	d.MiniPanel = cleanMiniPanel(d.MiniPanel)
 	d.MiniZoom = zoomStep(d.MiniZoom, 0)
@@ -184,6 +209,8 @@ func (d Desktop) clean() Desktop {
 	d.FloatingLyricsBackdrop = cleanPercent(d.FloatingLyricsBackdrop, 0)
 	d.FloatingLyricsColor = cleanFloatingColor(d.FloatingLyricsColor)
 	d.RoomPort, d.RoomAddress = cleanRoomPort(d.RoomPort), cleanRoomAddress(d.RoomAddress)
+	d.Proxy, d.ProxyAddress, d.ProxyUser = cleanProxy(d.Proxy), cleanProxyAddress(d.ProxyAddress), cleanProxyUser(d.ProxyUser)
+	d.ProxyBypass, d.IPVersion = cleanProxyBypass(d.ProxyBypass), cleanIPVersion(d.IPVersion)
 	d.RoomName = cleanRoomName(d.RoomName)
 	d.RoomSongs = cleanRoomSongs(d.RoomSongs)
 	if d.DiscordAppID = strings.TrimSpace(d.DiscordAppID); !discordIDRe.MatchString(d.DiscordAppID) {

@@ -5245,6 +5245,40 @@
   "@errorLocalFilesWatchLimit": {
     "description": "Why a folder of music isn't watched for changes, inside a message that leads it."
   },
+  "errorProxyNoAnswer": "the proxy at {proxy} did not answer",
+  "@errorProxyNoAnswer": {
+    "description": "Why a request failed, as a toast, in a page's error, in Test connection's result after a capital, or as {error} of playerCouldntPlay: MixMusic couldn't reach the proxy it connects through. {proxy} is the proxy's host and port.",
+    "placeholders": {
+      "proxy": {
+        "type": "String",
+        "example": "192.168.1.2:1080"
+      }
+    }
+  },
+  "errorProxySignIn": "the proxy at {proxy} refused the sign-in",
+  "@errorProxySignIn": {
+    "description": "Why a request failed, as errorProxyNoAnswer: the proxy refused the user name and password, or asked for some it wasn't given. {proxy} is the proxy's host and port.",
+    "placeholders": {
+      "proxy": {
+        "type": "String",
+        "example": "192.168.1.2:1080"
+      }
+    }
+  },
+  "errorProxyStatus": "the proxy at {proxy} answered HTTP {status}",
+  "@errorProxyStatus": {
+    "description": "Why a request failed, as errorProxyNoAnswer: the proxy turned the connection down with an HTTP status code. {proxy} is the proxy's host and port, {status} the code, as digits.",
+    "placeholders": {
+      "proxy": {
+        "type": "String",
+        "example": "192.168.1.2:3128"
+      },
+      "status": {
+        "type": "String",
+        "example": "403"
+      }
+    }
+  },
   "errorSpotifyInvalidSPDC": "invalid or expired Spotify sp_dc session cookie",
   "@errorSpotifyInvalidSPDC": {
     "description": "An error of Spotify, as a toast or inside a message that leads it: the sp_dc web cookie is missing, invalid or expired."
@@ -5368,6 +5402,16 @@
   "errorStreamCountry": "this track is not available in your country",
   "@errorStreamCountry": {
     "description": "Why a track's audio wasn't found, as a toast or inside a message that leads it."
+  },
+  "errorStreamCountryProxy": "this track is not available in the country of the proxy at {proxy}, whose address decides the country YouTube sees",
+  "@errorStreamCountryProxy": {
+    "description": "Why a track's audio wasn't found, as errorStreamCountry, while MixMusic connects through a proxy. {proxy} is the proxy's host and port.",
+    "placeholders": {
+      "proxy": {
+        "type": "String",
+        "example": "192.168.1.2:1080"
+      }
+    }
   },
   "errorStreamGone": "this track is no longer on YouTube Music",
   "@errorStreamGone": {
@@ -10099,6 +10143,206 @@
   },
   "nativeCrashReport": "report it",
   "nativeCrashTitle": "mixmusic quit unexpectedly",
+  "networkAddress": "Address",
+  "@networkAddress": {
+    "description": "Settings › Desktop › Network, under Proxy's Manual: the title of the row, and the label of the field, that takes the proxy's address."
+  },
+  "networkAddressDesc": "The proxy MixMusic connects through: an empty field connects directly. A proxy sees every address MixMusic reaches, so a free one you don't know may be unsafe.",
+  "@networkAddressDesc": {
+    "description": "Under networkAddress, in Settings › Desktop › Network."
+  },
+  "networkAddressInvalid": "Not a proxy's address: write one as {first} or {second}, with a host and a port from 1 to 65535, in at most 200 characters, with no spaces, path, query or fragment.",
+  "@networkAddressInvalid": {
+    "description": "Under the address field of Settings › Desktop › Network as one types an address that isn't a proxy's, and as a toast when it isn't saved. {first} and {second} are example addresses, which stay as they are.",
+    "placeholders": {
+      "first": {
+        "type": "String",
+        "example": "http://proxy.example.com:3128"
+      },
+      "second": {
+        "type": "String",
+        "example": "socks5://192.168.1.2:1080"
+      }
+    }
+  },
+  "networkBypass": "Bypass",
+  "@networkBypass": {
+    "description": "Settings › Desktop › Network, under Proxy's Manual: the title of the row, and the label of the field, of the addresses that don't take the proxy."
+  },
+  "networkBypassDesc": "The addresses that connect directly, separated by semicolons, as Windows writes them: <local> for the names without a dot, *.example.com, 10.0.0.0/8 or host:port. Casting and remote control never take the proxy.",
+  "@networkBypassDesc": {
+    "description": "Under networkBypass. Keep <local>, *.example.com, 10.0.0.0/8 and host:port as they are written."
+  },
+  "networkDirectStreams": "Streams connect directly",
+  "@networkDirectStreams": {
+    "description": "Settings › Desktop › Network, under Proxy's Manual: the title of a switch, off at first."
+  },
+  "networkDirectStreamsDesc": "yt-dlp, the player's requests and the audio skip the proxy together, as a stream found from one address may be refused from another.",
+  "@networkDirectStreamsDesc": {
+    "description": "Under networkDirectStreams. yt-dlp is a program's name."
+  },
+  "networkIPAutomatic": "Automatic",
+  "@networkIPAutomatic": {
+    "description": "Settings › Desktop › Network › IP version: the segment that takes both IPv4 and IPv6, as at first."
+  },
+  "networkIPVersion": "IP version",
+  "@networkIPVersion": {
+    "description": "Settings › Desktop › Network: the title of the row that chooses IPv4, IPv6 or both."
+  },
+  "networkIPVersionDesc": "For every request and yt-dlp, from the next connection. IPv4 only or IPv6 only helps where the other is broken.",
+  "@networkIPVersionDesc": {
+    "description": "Under networkIPVersion. \"IPv4 only\" and \"IPv6 only\" are networkIPv4Only and networkIPv6Only."
+  },
+  "networkIPv4Only": "IPv4 only",
+  "@networkIPv4Only": {
+    "description": "Settings › Desktop › Network › IP version: a segment."
+  },
+  "networkIPv6Only": "IPv6 only",
+  "@networkIPv6Only": {
+    "description": "Settings › Desktop › Network › IP version: a segment."
+  },
+  "networkOptional": "optional",
+  "@networkOptional": {
+    "description": "The placeholder of the empty user name and password fields of Settings › Desktop › Network."
+  },
+  "networkPassword": "Password",
+  "@networkPassword": {
+    "description": "Settings › Desktop › Network, under Proxy's Manual: the title of the row, and the label of the field, of the password of the proxy's sign-in."
+  },
+  "networkPasswordDesc": "Kept in your system's credential store, never in settings.json. It signs in with the user name, from the next request.",
+  "@networkPasswordDesc": {
+    "description": "Under networkPassword. settings.json is a file's name."
+  },
+  "networkPasswordKept": "kept",
+  "@networkPasswordKept": {
+    "description": "The placeholder of the empty password field of Settings › Desktop › Network while a password is kept: typing replaces it."
+  },
+  "networkPasswordRemove": "Remove the proxy's password",
+  "@networkPasswordRemove": {
+    "description": "What screen readers say of the remove button beside the password field of Settings › Desktop › Network."
+  },
+  "networkPasswordSaved": "The proxy's password is kept in your system's credential store",
+  "@networkPasswordSaved": {
+    "description": "A toast, once the password typed in Settings › Desktop › Network is kept."
+  },
+  "networkProxy": "Proxy",
+  "@networkProxy": {
+    "description": "Settings › Desktop › Network: the title of the row that chooses System, No proxy or Manual."
+  },
+  "networkProxyManual": "Manual",
+  "@networkProxyManual": {
+    "description": "Settings › Desktop › Network › Proxy: the segment of a proxy of one's own, whose address the rows under it take."
+  },
+  "networkProxyManualDesc": "Connects through the proxy below, whatever your system's settings or HTTPS_PROXY name, from the next request on.",
+  "@networkProxyManualDesc": {
+    "description": "Under networkProxy while Manual is chosen. HTTPS_PROXY is the name of a variable of the environment, which stays as it is."
+  },
+  "networkProxyNone": "No proxy",
+  "@networkProxyNone": {
+    "description": "Settings › Desktop › Network › Proxy: the segment that connects directly."
+  },
+  "networkProxyNoneDesc": "Connects directly, whatever your system's settings or HTTPS_PROXY name, from the next request on.",
+  "@networkProxyNoneDesc": {
+    "description": "Under networkProxy while No proxy is chosen. HTTPS_PROXY stays as it is."
+  },
+  "networkProxySystem": "System",
+  "@networkProxySystem": {
+    "description": "Settings › Desktop › Network › Proxy: the segment that follows the system's proxy settings, as at first."
+  },
+  "networkProxySystemDesc": "Connects through the proxy that HTTPS_PROXY and the like name, else the one of your system's settings, as browsers do.",
+  "@networkProxySystemDesc": {
+    "description": "Under networkProxy while System is chosen. HTTPS_PROXY stays as it is."
+  },
+  "networkTest": "Test connection",
+  "@networkTest": {
+    "description": "Settings › Desktop › Network: the title of the row that asks YouTube Music through the proxy, and what screen readers say of its button."
+  },
+  "networkTestButton": "test",
+  "@networkTestButton": {
+    "description": "The button of networkTest."
+  },
+  "networkTestDesc": "Asks YouTube Music the way MixMusic's requests go, with {seconds, plural, one {# second} other {# seconds}} to connect and as many to answer.",
+  "@networkTestDesc": {
+    "description": "Under networkTest before it ran.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "networkTestDirect": "Connected directly in {ms} ms.",
+  "@networkTestDirect": {
+    "description": "Under networkTest once it ran: YouTube Music answered, without a proxy, after {ms} milliseconds.",
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "networkTestFailed": "It didn't connect: {error}",
+  "@networkTestFailed": {
+    "description": "Under networkTest once it ran: it failed for {error}, an error's words.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "networkTestStatus": "Connected, but YouTube Music answered HTTP {status}, where 204 was expected.",
+  "@networkTestStatus": {
+    "description": "Under networkTest once it ran. {status} is an HTTP status code, as digits.",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "403"
+      }
+    }
+  },
+  "networkTestThrough": "Connected through {proxy} in {ms} ms.",
+  "@networkTestThrough": {
+    "description": "Under networkTest once it ran: YouTube Music answered through the proxy {proxy}, its scheme, host and port, after {ms} milliseconds.",
+    "placeholders": {
+      "proxy": {
+        "type": "String",
+        "example": "socks5://192.168.1.2:1080"
+      },
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "networkTestTimedOut": "Time ran out: nothing answered in time.",
+  "@networkTestTimedOut": {
+    "description": "Under networkTest once it ran: neither the proxy nor YouTube Music answered within the time Test connection gives them."
+  },
+  "networkTesting": "testing…",
+  "@networkTesting": {
+    "description": "The button of networkTest while it runs."
+  },
+  "networkTitle": "Network",
+  "@networkTitle": {
+    "description": "The title of the group of Settings › Desktop that chooses the proxy and the IP version."
+  },
+  "networkType": "Type of proxy",
+  "@networkType": {
+    "description": "What screen readers say of the list beside the address of Settings › Desktop › Network, whose items are HTTP, HTTPS, SOCKS4, SOCKS4a, SOCKS5 and SOCKS5h."
+  },
+  "networkUser": "User name",
+  "@networkUser": {
+    "description": "Settings › Desktop › Network, under Proxy's Manual: the title of the row, and the label of the field, of the user name of the proxy's sign-in."
+  },
+  "networkUserDesc": "Signs in to HTTP and SOCKS5 proxies, with the password, and SOCKS4 takes it as its user ID. Both are optional.",
+  "@networkUserDesc": {
+    "description": "Under networkUser."
+  },
+  "networkWebNextStart": "Web pages, such as Google's sign-in, take this proxy from the next start.",
+  "@networkWebNextStart": {
+    "description": "Settings › Desktop › Network, under Proxy, on Windows, once the choice changed."
+  },
+  "networkWebSystem": "Web pages, such as Google's sign-in, keep your system's proxy on this computer: MixMusic can't set theirs yet.",
+  "@networkWebSystem": {
+    "description": "Settings › Desktop › Network, under Proxy, on macOS and Linux, while No proxy or Manual is chosen."
+  },
   "notchDescription": "While a track is loaded, the black around the camera shows its cover, and bars that move with the music. Click it for the player and the lyrics, over any app and on every Space.",
   "notchPanelClosePlayer": "Close the player",
   "notchPanelInstrumental": "This track is instrumental.",
@@ -14891,6 +15135,10 @@
   "@shellToastAsAccount": {
     "description": "The action of the toast of a track that couldn't play as YouTube asks to sign in to play it, while Play audio as your account (audioAsAccountTitle) is off: plays that track again, once, as the user's YouTube Music account. Lowercase, as the toasts' other actions, such as shellToastSettings."
   },
+  "shellToastProxySettings": "proxy settings",
+  "@shellToastProxySettings": {
+    "description": "The button of a toast, or of a page's error, of a request that failed at the proxy: it opens the proxy's settings."
+  },
   "shellToastSettings": "settings",
   "shelvesDownloads": "Downloads",
   "shelvesNewFrom": "New from {name}",
@@ -16472,6 +16720,14 @@
   "trackInfoPlaysAs": "Plays as",
   "trackInfoPlaysConnect": "On a Spotify Connect device",
   "trackInfoPlaysSpotify": "In Spotify's own player, in MixMusic",
+  "trackInfoProxy": "Proxy",
+  "@trackInfoProxy": {
+    "description": "Track info: the label of the row that names the proxy the track's audio comes through."
+  },
+  "trackInfoProxyNone": "None: its audio comes directly.",
+  "@trackInfoProxyNone": {
+    "description": "Track info: the value of trackInfoProxy when the audio takes no proxy."
+  },
   "trackInfoQualitySpotify": "As your Spotify account and Spotify's settings choose: Spotify tells MixMusic nothing of its audio.",
   "trackInfoReading": "Reading what it holds…",
   "trackInfoRecording": "{title} · {artists}, on YouTube Music",

@@ -18,6 +18,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/stream"
+	"github.com/fzn0x/mixmusic/internal/sysproxy"
 	"github.com/fzn0x/mixmusic/internal/tags"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -134,6 +135,9 @@ type TrackStream struct {
 	// that asked for it, and it may carry that network's IP address: it is
 	// never logged, and only shown to the user who copies it.
 	URL string
+	// Proxy is the proxy its audio comes through (#660), its scheme, host
+	// and port without its sign-in; "" directly.
+	Proxy string
 }
 
 // engineLoaded returns what MixMusic's audio engine plays, while the
@@ -322,6 +326,9 @@ func readTrackFile(kind FileKind, path string, withTags bool) *TrackFile {
 func trackStream(s stream.Stream) *TrackStream {
 	ts := &TrackStream{Codec: codecName(s.Codec), Container: containerName(s.MimeType), Bitrate: s.Bitrate,
 		Size: s.Size, Duration: s.Duration, Live: s.Live, Route: s.Route, AsAccount: s.AsAccount, URL: s.URL}
+	if s.URL != "" {
+		ts.Proxy = sysproxy.Through(s.URL)
+	}
 	if len(s.Args) > 0 {
 		ts.Command = shellLine(append([]string{"yt-dlp"}, stream.ShownArgs(s.Args)...))
 	}

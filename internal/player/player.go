@@ -230,6 +230,10 @@ type Notice struct {
 	// couldn't play, once, as for one YouTube asks to sign in to play
 	// while Play audio as your account is off (#644).
 	AsAccount bool
+	// Proxy is set when it tells of a request that failed at the proxy
+	// MixMusic connects through, which it names, and whose settings
+	// change it (#660).
+	Proxy bool
 	// Undo, when set, takes back what it tells, as the user asks.
 	Undo func()
 }

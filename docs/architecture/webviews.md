@@ -51,3 +51,15 @@ Three web pages still show, and only while they're needed:
   fails a clip that shows no new frame for 5 seconds. GIF covers move
   with no web view (`movingcover.go`): MyGo's GIF decoder draws each
   frame into a bitmap that a `Draw` closure paints as it comes due.
+
+The pages take the proxy of Settings › Desktop › Network on Windows
+(#660): `proxyWebPages` (`webproxy.go`) adds `app.WebProxyArgs`,
+Chromium's `--proxy-server` and `--proxy-bypass-list`, or
+`--no-proxy-server`, to `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` before
+the first page, so a change applies from the next start
+(`WebProxyChanged` tells the row). Chromium speaks SOCKS4 without 4a and
+SOCKS5 without a sign-in: SOCKS4a goes as SOCKS4, SOCKS5h as SOCKS5.
+`answerProxySignIn` gives each window MyGo's `Page.SetAuthHandler`,
+which answers an HTTP proxy's challenge, whose host WebView2 names, with
+the sign-in of the settings. macOS's WKWebView and Linux's WebKitGTK
+keep the system's proxy until MyGo has an API to set theirs.

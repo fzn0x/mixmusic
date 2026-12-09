@@ -26,6 +26,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/netdial"
 	"github.com/fzn0x/mixmusic/internal/proc"
 	"github.com/fzn0x/mixmusic/internal/sysproxy"
 )
@@ -257,7 +258,8 @@ func (m *Manager) JSRuntime() (name, path string, ok bool) {
 
 // YTDLPArgs returns the arguments every yt-dlp run gets: the JavaScript
 // runtime to use, where to cache what it learns about YouTube's player,
-// and the proxy MixMusic uses when yt-dlp wouldn't find it.
+// the proxy MixMusic uses when yt-dlp wouldn't find it, and the version of
+// IP the settings keep to.
 func (m *Manager) YTDLPArgs(cacheDir string) []string {
 	args := []string{"--no-warnings", "--no-progress"}
 	if cacheDir != "" {
@@ -266,8 +268,18 @@ func (m *Manager) YTDLPArgs(cacheDir string) []string {
 	if name, path, ok := m.JSRuntime(); ok {
 		args = append(args, "--js-runtimes", name+":"+path)
 	}
-	return append(args, sysproxy.YTDLPArgs("https://music.youtube.com/")...)
+	args = append(args, sysproxy.YTDLPArgs(youtubeMusic)...)
+	return append(args, netdial.YTDLPArgs()...)
 }
+
+// YTDLPEnv returns the environment every yt-dlp run gets, nil for
+// MixMusic's own: the proxy of MixMusic's settings goes there when it has
+// a sign-in, off yt-dlp's command line (sysproxy.YTDLPEnv).
+func (m *Manager) YTDLPEnv() []string { return sysproxy.YTDLPEnv(youtubeMusic, os.Environ()) }
+
+// youtubeMusic is the address yt-dlp's runs reach first, whose proxy they
+// take.
+const youtubeMusic = "https://music.youtube.com/"
 
 // Tool describes an installed tool.
 type Tool struct {

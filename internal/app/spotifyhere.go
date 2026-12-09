@@ -83,6 +83,7 @@ func (h *spotifyHere) page(ctx context.Context) (*mygo.Page, error) {
 			URL:         "/spotify.html",
 			Page:        herePage(runtime.GOOS),
 		})
+		h.a.answerProxySignIn(win)
 		loaded := make(chan struct{})
 		h.win, h.loaded = win, loaded
 		win.OnClosed(func() {

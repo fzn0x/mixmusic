@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"regexp"
 	"strings"
 	"time"
 
@@ -70,6 +71,23 @@ func (r *Resolver) SetAsAccount(on bool) {
 	}
 }
 
+// ForgetAccountStreams drops the streams found so far, as SetAsAccount
+// does as the switch changes, while the user asks for their account's
+// audio, as every one found as the account is the former identity's: the
+// app calls it as MixMusic uses another Google account or brand channel
+// (useYouTubeAccount). The streams are found again as they are asked for,
+// and the refusals go as ForgetRefusals has them.
+func (r *Resolver) ForgetAccountStreams() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if !r.asAccount && !r.whenAsked && len(r.onceAsAccount) == 0 {
+		return
+	}
+	r.calls = map[string]*resolution{}
+	r.startedSignedOut = nil
+	r.refusedAsAccount = nil
+}
+
 // ForgetRefusals asks as the account again at once for the videos YouTube
 // refused the stream of found as it. The app calls it as MixMusic signs in
 // to YouTube Music, or uses it as another Google account or channel: the
@@ -116,7 +134,11 @@ func (r *Resolver) accountStream(ctx context.Context, videoID string, quality Qu
 	}
 	start := time.Now()
 	actx, cancel := context.WithTimeout(ctx, accountTimeout)
-	s, err := r.ytdlpAsAccount(actx, videoID, quality, cookies)
+	syncID, err := r.dataSyncID(actx)
+	var s Stream
+	if err == nil {
+		s, err = r.ytdlpAsAccount(actx, videoID, quality, cookies, syncID)
+	}
 	if err != nil && ctx.Err() == nil && errors.Is(actx.Err(), context.DeadlineExceeded) {
 		err = fmt.Errorf("yt-dlp gave no answer in %s", accountTimeout)
 	}
@@ -137,6 +159,33 @@ func (r *Resolver) accountStream(ctx context.Context, videoID string, quality Qu
 	log.Printf("mixmusic: found the stream of %s as your YouTube Music account%s in %s with yt-dlp: %s at %.0f kbit/s",
 		videoID, more, took, s.Codec, s.Bitrate)
 	return s, accountTry{}
+}
+
+// syncIDForm is what yt-dlp's data_sync_id argument takes: one or two
+// IDs of digits, as Google's are, joined by "||". Nothing else goes onto
+// its command line, where "," and ";" part arguments.
+var syncIDForm = regexp.MustCompile(`^[0-9]+(\|\|[0-9]*)?$`)
+
+// dataSyncID returns the data sync ID yt-dlp is told to ask as, "" for
+// the account itself, which DataSyncID gives, or why it can't be told,
+// which the log tells once: the run is found signed out then.
+func (r *Resolver) dataSyncID(ctx context.Context) (string, error) {
+	if r.DataSyncID == nil {
+		return "", nil
+	}
+	id, err := r.DataSyncID(ctx)
+	if err == nil && id != "" && !syncIDForm.MatchString(id) {
+		err = errors.New("the data sync ID YouTube listed is not one yt-dlp takes")
+	}
+	if err != nil {
+		r.noChannel.Do(func() {
+			log.Printf("mixmusic: yt-dlp can't be told the brand channel chosen in Settings › Accounts (%s): "+
+				"streams are found signed out",
+				strings.TrimPrefix(err.Error(), "stream: "))
+		})
+		return "", err
+	}
+	return id, nil
 }
 
 // againAsAccount has yt-dlp find the stream of a video as the account
@@ -322,8 +371,9 @@ func takenAsAccount(s Stream) error {
 
 // ytdlpAsAccount asks yt-dlp for the stream of an audio key the full way, as
 // ytdlp does, with the cookies of the session in a file of their own,
-// which goes once yt-dlp ran.
-func (r *Resolver) ytdlpAsAccount(ctx context.Context, key string, quality Quality, cookies []*http.Cookie) (Stream, error) {
+// which goes once yt-dlp ran, and the data sync ID of the brand channel
+// to ask as, unless it is "".
+func (r *Resolver) ytdlpAsAccount(ctx context.Context, key string, quality Quality, cookies []*http.Cookie, syncID string) (Stream, error) {
 	videoID, want := SplitKey(key)
 	file, err := writeSession(cookies, time.Now())
 	if err != nil {
@@ -331,6 +381,12 @@ func (r *Resolver) ytdlpAsAccount(ctx context.Context, key string, quality Quali
 	}
 	defer os.Remove(file)
 	args := []string{"-J", "--no-playlist", "-f", formatsFor(quality, want), "--cookies", file, "--extractor-args", accountArgs}
+	// A brand channel of the account is told as yt-dlp takes it: the
+	// channel's ID is the X-Goog-PageId of its requests (data_sync_id of
+	// yt-dlp's YouTube arguments).
+	if syncID != "" {
+		args = append(args, "--extractor-args", "youtube:data_sync_id="+syncID)
+	}
 	if r.Tools != nil {
 		args = append(args, r.Tools.YTDLPArgs(r.CacheDir)...)
 	}

@@ -275,6 +275,14 @@ type Resolver struct {
 	// signed out. The failure of a track YouTube plays only to some
 	// signed-in viewers tells what to change (Account).
 	NoSession func() string
+	// DataSyncID, when set, tells which of the session's identities yt-dlp
+	// asks as, as the account or the brand channel the user chose: the
+	// data sync ID it takes for its data_sync_id argument, such as
+	// "channel||account", or "" for the account itself, which yt-dlp asks
+	// as with no argument. It may ask YouTube, so it gets the run's time
+	// (accountTimeout). An error finds the stream signed out, and the log
+	// tells why, once.
+	DataSyncID func(ctx context.Context) (string, error)
 
 	mu      sync.Mutex
 	quality Quality
@@ -292,7 +300,9 @@ type Resolver struct {
 	onceAsAccount map[string]bool
 	// noLogin tells the log once of a session yt-dlp can't ask as.
 	noLogin sync.Once
-	calls   map[string]*resolution
+	// noChannel tells the log once of an identity yt-dlp can't be told.
+	noChannel sync.Once
+	calls     map[string]*resolution
 	// surrounds are the 5.1 surround audio yt-dlp found of videos whose
 	// stream YouTube's player API gave.
 	surrounds map[string]*resolution

@@ -35,6 +35,7 @@ func (a *App) Close() {
 	a.stopScrobbling()
 	a.stopMemory()
 	a.stopLyricsTiming()
+	a.sung.close()
 	a.stopMixpoints()
 	a.stopImport()
 	a.stopOverlay()

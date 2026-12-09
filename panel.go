@@ -647,12 +647,7 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 // the speed the track plays at: the position comes every 250 ms, in which
 // the track moves on 250 ms at its speed, so a line lights up no later
 // than it starts.
-func lyricsLead(speed float64) time.Duration {
-	if speed <= 0 {
-		speed = 1
-	}
-	return time.Duration(float64(250*time.Millisecond) * speed)
-}
+func lyricsLead(speed float64) time.Duration { return app.LyricsLead(speed) }
 
 // lyricsCredit names where lyrics come from, and who gave them to it, as
 // creditParts says.

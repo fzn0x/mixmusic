@@ -43676,6 +43676,222 @@ func (msgs Messages) QueueSelectRemoveLabel() string {
 	return Catalog.Format(msgs.locale, "queueSelectRemoveLabel", nil)
 }
 
+// QueuesButton says "Queues"
+// in the language the app shows.
+//
+// The button in the head of Up next, of the mini player's queue and of the
+// phone's queue page, beside Save and Clear: it opens the menu of the
+// queues, to switch to one, start a new one, rename or delete one.
+func QueuesButton() string { return In(i18n.Locale()).QueuesButton() }
+
+// QueuesButton says "Queues"
+// in the language of msgs.
+//
+// The button in the head of Up next, of the mini player's queue and of the
+// phone's queue page, beside Save and Clear: it opens the menu of the
+// queues, to switch to one, start a new one, rename or delete one.
+func (msgs Messages) QueuesButton() string {
+	return Catalog.Format(msgs.locale, "queuesButton", nil)
+}
+
+// QueuesButtonLabel says "Switch queue"
+// in the language the app shows.
+//
+// The tooltip and the label for assistive technology of the Queues button
+// in the head of Up next, of the mini player's queue and of the phone's
+// queue page.
+func QueuesButtonLabel() string { return In(i18n.Locale()).QueuesButtonLabel() }
+
+// QueuesButtonLabel says "Switch queue"
+// in the language of msgs.
+//
+// The tooltip and the label for assistive technology of the Queues button
+// in the head of Up next, of the mini player's queue and of the phone's
+// queue page.
+func (msgs Messages) QueuesButtonLabel() string {
+	return Catalog.Format(msgs.locale, "queuesButtonLabel", nil)
+}
+
+// QueuesDeleteQuestion says "Delete {name}? Its tracks leave MixMusic's queues. Nothing in your library changes."
+// in the language the app shows.
+//
+// The question that asks before a queue is deleted, from the Queues menu.
+// {name} is the queue's name.
+func QueuesDeleteQuestion(name string) string { return In(i18n.Locale()).QueuesDeleteQuestion(name) }
+
+// QueuesDeleteQuestion says "Delete {name}? Its tracks leave MixMusic's queues. Nothing in your library changes."
+// in the language of msgs.
+//
+// The question that asks before a queue is deleted, from the Queues menu.
+// {name} is the queue's name.
+func (msgs Messages) QueuesDeleteQuestion(name string) string {
+	return Catalog.Format(msgs.locale, "queuesDeleteQuestion", map[string]any{"name": name})
+}
+
+// QueuesDeleteTitle says "Delete queue"
+// in the language the app shows.
+//
+// The title of the question that asks before a queue is deleted, opened
+// from Delete in the Queues menu.
+func QueuesDeleteTitle() string { return In(i18n.Locale()).QueuesDeleteTitle() }
+
+// QueuesDeleteTitle says "Delete queue"
+// in the language of msgs.
+//
+// The title of the question that asks before a queue is deleted, opened
+// from Delete in the Queues menu.
+func (msgs Messages) QueuesDeleteTitle() string {
+	return Catalog.Format(msgs.locale, "queuesDeleteTitle", nil)
+}
+
+// QueuesEmpty says "Empty"
+// in the language the app shows.
+//
+// What the Queues menu shows at the end of the row of a queue that holds no
+// track, in place of its place in it.
+func QueuesEmpty() string { return In(i18n.Locale()).QueuesEmpty() }
+
+// QueuesEmpty says "Empty"
+// in the language of msgs.
+//
+// What the Queues menu shows at the end of the row of a queue that holds no
+// track, in place of its place in it.
+func (msgs Messages) QueuesEmpty() string {
+	return Catalog.Format(msgs.locale, "queuesEmpty", nil)
+}
+
+// QueuesFull says "MixMusic keeps {count, plural, one {# queue} other {# queues}} at most. Delete one first."
+// in the language the app shows.
+//
+// The toast when New queue or Play in a new queue finds the most queues
+// MixMusic keeps already made. {count} is that most.
+func QueuesFull(count int) string { return In(i18n.Locale()).QueuesFull(count) }
+
+// QueuesFull says "MixMusic keeps {count, plural, one {# queue} other {# queues}} at most. Delete one first."
+// in the language of msgs.
+//
+// The toast when New queue or Play in a new queue finds the most queues
+// MixMusic keeps already made. {count} is that most.
+func (msgs Messages) QueuesFull(count int) string {
+	return Catalog.Format(msgs.locale, "queuesFull", map[string]any{"count": count})
+}
+
+// QueuesLocked says "Leave the room to change queues."
+// in the language the app shows.
+//
+// The toast when the user tries to switch, start, rename or delete a queue
+// while this computer follows the host of a room: its queue is the host's,
+// and its own comes back as it leaves.
+func QueuesLocked() string { return In(i18n.Locale()).QueuesLocked() }
+
+// QueuesLocked says "Leave the room to change queues."
+// in the language of msgs.
+//
+// The toast when the user tries to switch, start, rename or delete a queue
+// while this computer follows the host of a room: its queue is the host's,
+// and its own comes back as it leaves.
+func (msgs Messages) QueuesLocked() string {
+	return Catalog.Format(msgs.locale, "queuesLocked", nil)
+}
+
+// QueuesNew says "New queue"
+// in the language the app shows.
+//
+// The item of the Queues menu, and the command in the command palette, that
+// switch to an empty queue: what plays pauses and stays in the queue left.
+func QueuesNew() string { return In(i18n.Locale()).QueuesNew() }
+
+// QueuesNew says "New queue"
+// in the language of msgs.
+//
+// The item of the Queues menu, and the command in the command palette, that
+// switch to an empty queue: what plays pauses and stays in the queue left.
+func (msgs Messages) QueuesNew() string {
+	return Catalog.Format(msgs.locale, "queuesNew", nil)
+}
+
+// QueuesPlayInNew says "Play in a new queue"
+// in the language the app shows.
+//
+// The item in the menus of a track, an album, a playlist and a mix: it
+// starts a new queue with it and keeps the queue that played, as it was.
+func QueuesPlayInNew() string { return In(i18n.Locale()).QueuesPlayInNew() }
+
+// QueuesPlayInNew says "Play in a new queue"
+// in the language of msgs.
+//
+// The item in the menus of a track, an album, a playlist and a mix: it
+// starts a new queue with it and keeps the queue that played, as it was.
+func (msgs Messages) QueuesPlayInNew() string {
+	return Catalog.Format(msgs.locale, "queuesPlayInNew", nil)
+}
+
+// QueuesRadio says "{title} radio"
+// in the language the app shows.
+//
+// The name a queue takes when a radio fills it, as Start radio makes: shown
+// in the Queues menu. {title} is the title of the song the radio started
+// from.
+func QueuesRadio(title string) string { return In(i18n.Locale()).QueuesRadio(title) }
+
+// QueuesRadio says "{title} radio"
+// in the language of msgs.
+//
+// The name a queue takes when a radio fills it, as Start radio makes: shown
+// in the Queues menu. {title} is the title of the song the radio started
+// from.
+func (msgs Messages) QueuesRadio(title string) string {
+	return Catalog.Format(msgs.locale, "queuesRadio", map[string]any{"title": title})
+}
+
+// QueuesRenameTitle says "Rename queue"
+// in the language the app shows.
+//
+// The title of the box that asks for a queue's new name, opened from Rename
+// in the Queues menu.
+func QueuesRenameTitle() string { return In(i18n.Locale()).QueuesRenameTitle() }
+
+// QueuesRenameTitle says "Rename queue"
+// in the language of msgs.
+//
+// The title of the box that asks for a queue's new name, opened from Rename
+// in the Queues menu.
+func (msgs Messages) QueuesRenameTitle() string {
+	return Catalog.Format(msgs.locale, "queuesRenameTitle", nil)
+}
+
+// QueuesSwitchTo says "Switch queue: {name}"
+// in the language the app shows.
+//
+// A command in the command palette, one for each queue but the active one:
+// it switches to that queue. {name} is the queue's name.
+func QueuesSwitchTo(name string) string { return In(i18n.Locale()).QueuesSwitchTo(name) }
+
+// QueuesSwitchTo says "Switch queue: {name}"
+// in the language of msgs.
+//
+// A command in the command palette, one for each queue but the active one:
+// it switches to that queue. {name} is the queue's name.
+func (msgs Messages) QueuesSwitchTo(name string) string {
+	return Catalog.Format(msgs.locale, "queuesSwitchTo", map[string]any{"name": name})
+}
+
+// QueuesUntitled says "Untitled queue"
+// in the language the app shows.
+//
+// How the Queues menu names a queue that is empty and has no name: one that
+// no album, playlist, mix or radio filled.
+func QueuesUntitled() string { return In(i18n.Locale()).QueuesUntitled() }
+
+// QueuesUntitled says "Untitled queue"
+// in the language of msgs.
+//
+// How the Queues menu names a queue that is empty and has no name: one that
+// no album, playlist, mix or radio filled.
+func (msgs Messages) QueuesUntitled() string {
+	return Catalog.Format(msgs.locale, "queuesUntitled", nil)
+}
+
 // RailCollapse says "Collapse the sidebar"
 // in the language the app shows.
 func RailCollapse() string { return In(i18n.Locale()).RailCollapse() }

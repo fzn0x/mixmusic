@@ -101,7 +101,7 @@ Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), whi
   - While Automix is on, **Longest blend** (4, 8, 16 or 32 bars, 8 at first) in its row.
   - While Automix is on, **Match keys** (off at first) in its row.
   - **Keep albums gapless** (on at first) under it while either is on.
-- **[Even loudness](playing-music.md#even-loudness-volume-levelling-and-the-volume)**.
+- **[Even loudness](playing-music.md#even-loudness-volume-levelling-and-the-volume)** (on at first: loud tracks turned down, quiet ones up by 6 dB at most).
   - While it's on, **Loudness level** (-20, -14 at first, -11 or -7 LKFS).
 - **Volume levelling**.
 - **Play 5.1 surround when a track has it**.

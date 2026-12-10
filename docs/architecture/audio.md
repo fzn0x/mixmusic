@@ -12,12 +12,17 @@
   Apple Lossless in MP4 with `alac` (`alac.go`) and Opus in Matroska, as
   its first bytes tell, and decodes it into
   a ring the audio thread plays from, at the engine's rate, 48 kHz but
-  with exclusive mode on (`rate.go`), each turning a track louder than
-  the level chosen, -14 LKFS at first, down to it, from the loudness
-  its `Measured` source tells (Even loudness, `SetLoudnessLevel`,
-  never turning a quiet track up), and the preamp, equalizer, levelling
-  compressor, volume and analyser of the web player MixMusic had, ported
-  from Chromium's Web Audio, which they match sample for sample. A deck
+  with exclusive mode on (`rate.go`), each bringing a track to the level
+  chosen, -14 LKFS at first, from the loudness its `Measured` source
+  tells (Even loudness, `SetLoudnessLevel`): down for a louder track,
+  and up for a quieter one, by 6 dB at most (`loudnessTrim`), and the
+  preamp, equalizer, levelling compressor, volume and analyser of the web
+  player MixMusic had, ported from Chromium's Web Audio, which they match
+  sample for sample. Before the volume, a peak limiter of its own
+  (`limiter.go`) holds every sample at or under 0.985 of full scale, of
+  one gain for all the channels: it reacts on the sample that would pass
+  the ceiling, with no look-ahead, so it delays nothing, lets go over
+  80 ms, and leaves the samples as they are while it isn't cutting. A deck
   plays its track faster or slower at its own pitch by WSOLA
   (`stretch.go`), the waveform-similarity overlap-add of Verhelst and
   Roelands, between its ring and the mix; at 1× it plays the ring as it

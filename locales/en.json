@@ -13056,11 +13056,33 @@
       }
     }
   },
+  "recapCardHeadingSoFar": "YOUR {year, number, ::group-off} SO FAR",
+  "@recapCardHeadingSoFar": {
+    "description": "The heading of the card Save image makes from Your year, while the year is not over yet, in place of recapCardHeading.",
+    "placeholders": {
+      "year": {
+        "type": "int",
+        "example": "2027"
+      }
+    }
+  },
   "recapCardMinutes": "minutes of music, {plays, plural, one {# track} other {# tracks}}",
   "@recapCardMinutes": {
     "placeholders": {
       "plays": {
         "type": "int"
+      }
+    }
+  },
+  "recapCardSpan": "{from, date, ::MMMMd} to {until, date, ::MMMMd}",
+  "@recapCardSpan": {
+    "description": "The days the card of Your year covers while the year is not over yet, under the minutes: from 1 January to today.",
+    "placeholders": {
+      "from": {
+        "type": "DateTime"
+      },
+      "until": {
+        "type": "DateTime"
       }
     }
   },
@@ -13083,11 +13105,31 @@
       }
     }
   },
+  "recapFileNameSoFar": "MixMusic {year, number, ::group-off} so far",
+  "@recapFileNameSoFar": {
+    "description": "The name the square card of Your year is saved under while the year is not over yet, in place of recapFileName.",
+    "placeholders": {
+      "year": {
+        "type": "int",
+        "example": "2027"
+      }
+    }
+  },
   "recapFileNameStory": "MixMusic {year, number, ::group-off} story",
   "@recapFileNameStory": {
     "placeholders": {
       "year": {
         "type": "int"
+      }
+    }
+  },
+  "recapFileNameStorySoFar": "MixMusic {year, number, ::group-off} so far story",
+  "@recapFileNameStorySoFar": {
+    "description": "The name the story card of Your year is saved under while the year is not over yet, in place of recapFileNameStory.",
+    "placeholders": {
+      "year": {
+        "type": "int",
+        "example": "2027"
       }
     }
   },
@@ -13114,6 +13156,24 @@
       "minutes": {
         "type": "String",
         "example": "5,310 minutes"
+      }
+    }
+  },
+  "recapHeadlineSoFar": "So far in {year, number, ::group-off} you played {tracks} for {minutes}.",
+  "@recapHeadlineSoFar": {
+    "description": "The headline of Your year, a tab of Stats, while the year is not over yet, in place of recapHeadline. {tracks} is recapTracksPlayed and {minutes} recapMinutes, which the page shows a little bolder.",
+    "placeholders": {
+      "year": {
+        "type": "int",
+        "example": "2027"
+      },
+      "tracks": {
+        "type": "String",
+        "example": "412 tracks"
+      },
+      "minutes": {
+        "type": "String",
+        "example": "1,830 minutes"
       }
     }
   },
@@ -13173,6 +13233,16 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "recapYearSoFar": "{year, number, ::group-off} so far",
+  "@recapYearSoFar": {
+    "description": "The chip of the year in course among the years of Your year, a tab of Stats, while the year is not over yet.",
+    "placeholders": {
+      "year": {
+        "type": "int",
+        "example": "2027"
       }
     }
   },

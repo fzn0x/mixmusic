@@ -26,6 +26,8 @@ type Recap struct {
 	Year    int `json:"year"`
 	Plays   int `json:"plays"`
 	Minutes int `json:"minutes"`
+	// Days counts the days of the year with a play of music on them.
+	Days int `json:"days"`
 	// The five most played songs, artists and albums.
 	TopTracks  []TrackPlays  `json:"topTracks"`
 	TopArtists []ArtistPlays `json:"topArtists"`
@@ -101,6 +103,8 @@ func countRecap(v playsView, loc *time.Location, year int) Recap {
 	var order []int32
 	type dayTrack struct{ date, id string }
 	perDay := map[dayTrack]int{}
+	// The days with a play.
+	played := map[string]bool{}
 	var months [13]int // milliseconds of each month, from 1
 	ms := 0
 	first := -1 // the first play of the year, of v
@@ -133,6 +137,7 @@ func countRecap(v playsView, loc *time.Location, year int) Recap {
 		}
 		counts[p.track]++
 		date := at.Format(time.DateOnly)
+		played[date] = true
 		n := perDay[dayTrack{date, t.ID}] + 1
 		perDay[dayTrack{date, t.ID}] = n
 		if n >= 2 && (r.Repeated == nil || n > r.Repeated.Plays ||
@@ -145,6 +150,7 @@ func countRecap(v playsView, loc *time.Location, year int) Recap {
 		r.First = &Play{Track: v.tracks[p.track].Track, PlayedAt: time.Unix(p.at, 0).In(loc)}
 	}
 	r.Minutes = ms / 60000
+	r.Days = len(played)
 	for m := time.January; m <= time.December; m++ {
 		if months[m] > months[r.BusiestMonth] {
 			r.BusiestMonth = m

@@ -140,7 +140,7 @@ func TestPseudoLocale(t *testing.T) {
 	}
 	// Stats' last tab, Your year, looks back at the past year: as on a
 	// day before December, whatever day the test runs, as the current
-	// year's recap opens in December, first.
+	// year's recap opens in December, or after 30 days with plays (#681).
 	was := recapClock
 	recapClock = func() time.Time { return time.Date(2026, time.June, 1, 12, 0, 0, 0, time.Local) }
 	t.Cleanup(func() { recapClock = was })

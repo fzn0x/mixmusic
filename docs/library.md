@@ -267,13 +267,13 @@ Tracks count as in the history, every play: MixMusic keeps each in `plays.jsonl`
 
 ### Your year
 
-Next to Stats' ranges, Your year looks back at one calendar year of your history. It shows for past years that have plays, and for the current year from December; with several years, a row of years above it chooses one. It tells:
+Next to Stats' ranges, Your year looks back at one calendar year of your history. It shows for past years that have plays. The current year shows once it has 30 days with plays, or from December whatever its days; until it ends it is the year so far, its sentence starts "So far in" and its chip reads, for example, **2027 so far**. With several years, a row of years above it chooses one. It tells:
 
 - how many tracks you played and the minutes you listened;
 - your top five songs, artists and albums;
 - the month you listened most, the song the year began with, the song you played most often in one day, and how many new artists you found, which are those you hadn't played before the year, when your plays reach back that far.
 
-It shows the year's [top genres](#top-genres) too, once some are known, and its [taste map](#taste-map). **Save image** saves a card of the year as a PNG, a square for a chat or a feed, and **Save image for a story** a tall one, with your top artists and albums too. Both are in your theme's colours. **Save as mix** makes a mix of the year's most played songs, the top 50 or every one. Your year counts every play of the year, as the stats do; a year before MixMusic kept every play shows what the last 1,000 plays of the history held of it.
+It shows the year's [top genres](#top-genres) too, once some are known, and its [taste map](#taste-map). **Save image** saves a card of the year as a PNG, a square for a chat or a feed, and **Save image for a story** a tall one, with your top artists and albums too. Both are in your theme's colours; a card of the year so far says so in its heading and in the file's name, and under its minutes tells the days it covers, from 1 January to today. **Save as mix** makes a mix of the year's most played songs, the top 50 or every one. Your year counts every play of the year, as the stats do; a year before MixMusic kept every play shows what the last 1,000 plays of the history held of it.
 
 ## Downloads
 

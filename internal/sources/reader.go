@@ -244,6 +244,7 @@ func (r *Reader) request(ctx context.Context, d *download, ready func()) (lost b
 			}
 			r.put(d.at, buf[:n])
 			d.at += int64(n)
+			r.keepWhole()
 			r.cond.Broadcast()
 			r.mu.Unlock()
 		}
@@ -273,8 +274,7 @@ func stalled(ctx context.Context, stall *time.Timer) bool {
 
 // finish takes in the end of a download: one that stopped short of the
 // end of the audio failed with err, unless it was a transcode, whose end
-// is where it stopped; one that brought it whole from its start hands it
-// to Keep.
+// is where it stopped, which tells that the audio came whole, for Keep.
 func (r *Reader) finish(d *download, err error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -290,6 +290,15 @@ func (r *Reader) finish(d *download, err error) {
 		r.size = reached
 	}
 	r.cond.Broadcast()
+	r.keepWhole()
+}
+
+// keepWhole hands the audio to Keep once all of it came from its start.
+// Its caller holds mu. A download whose size is known calls it as its last
+// bytes come, before a Read can see the end, so that a reader closed once
+// it was read to the end, before its connection ended, keeps the audio
+// too.
+func (r *Reader) keepWhole() {
 	if r.err == nil && !r.kept && r.keep != nil && len(r.spans) == 1 && r.spans[0].off == 0 && r.size > 0 && r.spans[0].end() == r.size {
 		r.kept = true
 		data := r.spans[0].data

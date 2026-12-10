@@ -366,23 +366,32 @@ func TestPasteCookies(t *testing.T) {
 	}
 }
 
-// TestRemoveCookieExports deletes the copies of browsers' cookies that a
-// MixMusic that stopped while it imported one left, and nothing else.
+// TestRemoveCookieExports deletes the files of cookies that a MixMusic
+// that stopped while it used one left, and nothing else: not one another
+// MixMusic may be using now, which yt-dlp reads (#1172).
 func TestRemoveCookieExports(t *testing.T) {
 	tmp := t.TempDir()
 	for _, v := range []string{"TMPDIR", "TMP", "TEMP"} {
 		t.Setenv(v, tmp)
 	}
 	left := filepath.Join(tmp, cookieExportPrefix+"123.txt")
+	inUse := filepath.Join(tmp, cookieExportPrefix+"456.txt")
 	other := filepath.Join(tmp, "other.txt")
-	for _, f := range []string{left, other} {
+	for _, f := range []string{left, inUse, other} {
 		if err := os.WriteFile(f, []byte("x"), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
+	old := time.Now().Add(-cookieFileLife - time.Minute)
+	if err := os.Chtimes(left, old, old); err != nil {
+		t.Fatal(err)
+	}
 	removeCookieExports()
 	if _, err := os.Stat(left); !errors.Is(err, os.ErrNotExist) {
-		t.Error("a copy of a browser's cookies stayed")
+		t.Error("a file of cookies left behind stayed")
+	}
+	if _, err := os.Stat(inUse); err != nil {
+		t.Error("a file of cookies another MixMusic may be using went")
 	}
 	if _, err := os.Stat(other); err != nil {
 		t.Error("another file went")

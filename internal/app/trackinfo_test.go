@@ -137,18 +137,18 @@ func TestTrackInfoOfADownload(t *testing.T) {
 	if f := info.File.Format; f.Codec != "Opus" || f.Container != "WebM" || info.File.Tags != nil {
 		t.Errorf("its file: %+v", info.File)
 	}
-	// A quiet recording plays at its own level.
-	if !info.Measured || info.LKFS != -20 || info.Trim != 0 || !info.EvenLoudness || info.LoudnessLevel != -14 {
+	// A quiet recording is turned up, by 6 dB at most (#656).
+	if !info.Measured || info.LKFS != -20 || info.Trim != 6 || !info.EvenLoudness || info.LoudnessLevel != -14 {
 		t.Errorf("its loudness: %+v", info)
 	}
-	// At a higher level the quiet recording is still left as it is, and a
-	// loud one is turned down to the level chosen.
+	// At a higher level a quieter recording is turned up to it, and a loud
+	// one is turned down to the level chosen.
 	st.LoudnessLevel = -7
 	if err := a.settings.Set(st); err != nil {
 		t.Fatal(err)
 	}
 	a.loudness.keep("eeeeeeeeeee", -9)
-	if info := infoOf(t, a, kept, nil); info.LoudnessLevel != -7 || info.Trim != 0 {
+	if info := infoOf(t, a, kept, nil); info.LoudnessLevel != -7 || info.Trim != 2 {
 		t.Errorf("a track of -9 LKFS at -7: %+v", info)
 	}
 	a.loudness.keep("eeeeeeeeeee", -4)

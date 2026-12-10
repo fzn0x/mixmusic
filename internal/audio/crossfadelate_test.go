@@ -30,6 +30,7 @@ func newGatedEngine(t *testing.T, url string, gate <-chan struct{}) (*Engine, *f
 	e := NewEngine(gatedOpener(url, gate), dev.start, rec)
 	dev.e = e
 	e.master = newSmoother(1, glide, Rate)
+	unlimited(e)
 	t.Cleanup(e.Close)
 	return e, dev, rec
 }

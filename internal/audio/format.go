@@ -186,12 +186,12 @@ type Loaded struct {
 	// EvenLoudness and Levelling tell whether Even loudness and Volume
 	// levelling are on.
 	EvenLoudness, Levelling bool
-	// Level is the level, in LKFS, that Even loudness turns tracks down
-	// to.
+	// Level is the level, in LKFS, that Even loudness brings tracks to.
 	Level float64
-	// Trim is the gain, in dB, that Even loudness plays the track at: 0,
-	// or less for a track louder than its target. It is 0 while Even
-	// loudness is off, or the track's loudness is unknown.
+	// Trim is the gain, in dB, that Even loudness plays the track at: less
+	// than 0 for a track louder than its level, more for a quieter one, by
+	// 6 dB at most. It is 0 while Even loudness is off, or the track's
+	// loudness is unknown.
 	Trim float64
 	// Exact is set while the engine plays the tracks' samples as they
 	// are, as SetExact asks (exact.go).
@@ -239,6 +239,7 @@ func (e *Engine) Loaded() (Loaded, bool) {
 }
 
 // LoudnessTrim returns the gain, in dB, that Even loudness plays a track
-// of lkfs at, as YouTube measured it, when Even loudness turns tracks down
-// to level, in LKFS: 0, or less for a track louder than the level.
+// of lkfs at, as YouTube measured it, when it brings tracks to level, in
+// LKFS: less than 0 for a track louder than the level, more for a quieter
+// one, by 6 dB at most.
 func LoudnessTrim(lkfs, level float64) float64 { return loudnessTrim(lkfs, level) }

@@ -88,9 +88,9 @@ type TrackInfo struct {
 	Measured bool
 	// EvenLoudness and Levelling tell whether the settings have Even
 	// loudness and Volume levelling on, and Trim is the gain, in dB, Even
-	// loudness plays the track at: 0, or less for a loud one, at
-	// LoudnessLevel, in LKFS: the level the settings have it turn tracks
-	// down to.
+	// loudness plays the track at: less than 0 for a loud one, more for a
+	// quiet one, by 6 dB at most, at LoudnessLevel, in LKFS: the level the
+	// settings have it bring tracks to.
 	EvenLoudness, Levelling bool
 	Trim, LoudnessLevel     float64
 }

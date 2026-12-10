@@ -61,10 +61,10 @@ var ErrNoOutput = errors.New("no audio output device")
 var ErrInterrupted = errors.New("the system interrupted the audio")
 
 // Engine plays tracks on two decks, so that one can fade into the next,
-// each at its speed and turned down to an even loudness when its track is
-// loud, through the preamp, equalizer, levelling, volume and analyser of
-// the web player: the API of its AudioEngine. Its methods are safe for
-// concurrent use.
+// each at its speed and at an even loudness, through the preamp,
+// equalizer, levelling, volume and analyser of the web player, the API of
+// its AudioEngine, with a limiter before the volume. Its methods are safe
+// for concurrent use.
 type Engine struct {
 	open   Opener
 	start  OutputOpener
@@ -85,7 +85,7 @@ type Engine struct {
 	paused    bool
 	normalize bool
 	loudness  bool
-	level     float64 // the level Even loudness turns tracks down to, in LKFS
+	level     float64 // the level Even loudness brings tracks to, in LKFS
 	// armed is set while the idle deck follows the active one on its next
 	// sample, as Preload's cue asks, and glide while it starts at the
 	// loudness of the active one; followed is the deck it followed, until
@@ -115,6 +115,7 @@ type Engine struct {
 	sound       *sound  // the stages after the equalizer (sound.go)
 	corr        *correction
 	comp        *compressor
+	limit       limiter // limiter.go
 	master      smoother
 	// vol is the volume's position, from 0 to 1, and curve the curve it
 	// plays on, whose gain at vol is what master glides to.
@@ -567,19 +568,18 @@ func (e *Engine) SetNormalize(on bool) {
 	e.mu.Unlock()
 }
 
-// SetLoudness turns Even loudness on or off: each track louder than the
-// level (SetLoudnessLevel) plays turned down to it, as its Measured source
-// tells.
+// SetLoudness turns Even loudness on or off: each track plays brought to
+// the level (SetLoudnessLevel), as its Measured source tells, turned down
+// when it is louder and up, by 6 dB at most, when it is quieter.
 func (e *Engine) SetLoudness(on bool) {
 	e.mu.Lock()
 	e.loudness = on
 	e.mu.Unlock()
 }
 
-// SetLoudnessLevel sets the level, in LKFS, that Even loudness turns loud
-// tracks down to, -14 at first. A track that plays glides to its new trim,
-// as it does when Even loudness turns on. A quiet track is never turned
-// up, whatever the level.
+// SetLoudnessLevel sets the level, in LKFS, that Even loudness brings
+// tracks to, -14 at first. A track that plays glides to its new trim, as
+// it does when Even loudness turns on.
 func (e *Engine) SetLoudnessLevel(lkfs float64) {
 	e.mu.Lock()
 	e.level = lkfs
@@ -609,8 +609,8 @@ func (e *Engine) outputChannels() int {
 }
 
 // trimOf returns the trim of deck d, toward its target: the gain that
-// turns its track down to an even loudness, while Even loudness is on and
-// the track's loudness is known, else 1. A deck takes its trim at once with
+// brings its track to an even loudness, while Even loudness is on and the
+// track's loudness is known, else 1. A deck takes its trim at once with
 // its first frames, so a track starts at its level; after, the trim glides
 // to a new target, as the volume does. On the audio thread.
 func (e *Engine) trimOf(d *deck, frames bool) *smoother {
@@ -691,8 +691,10 @@ func (e *Engine) ensureOutput() error {
 	e.out, e.outChannels, e.outBits = out, o.Channels, o.Bits
 	e.toDevice()
 	// The output stopped, as playback stopped or a pause lasted: the
-	// echo's and the reverb's tails are gone, and don't sound again.
+	// echo's and the reverb's tails are gone, and don't sound again, nor
+	// does a cut of the limiter hold the next sound down.
 	e.echo.stale, e.verb.stale = true, true
+	e.limit.reset()
 	e.mu.Unlock()
 	return nil
 }
@@ -942,8 +944,10 @@ func (e *Engine) renderQuantum() {
 
 // shape runs a quantum of the decks' mix, of ch channels interleaved,
 // through the equalizer, the echo, the reverb and the stages after them
-// (sound.go), the correction of headphones, the compressor, the ring of
-// what played last (heard.go), the volume, and into the analyser.
+// (sound.go), the correction of headphones, the compressor, the limiter,
+// which holds back the peaks any of them, Even loudness or a crossfade
+// adds (limiter.go), the ring of what played last (heard.go), the
+// volume, and into the analyser.
 func (e *Engine) shape(buf []float32, ch int) {
 	if e.exact {
 		e.plainly(buf, ch)
@@ -958,6 +962,7 @@ func (e *Engine) shape(buf []float32, ch int) {
 	if e.normalize {
 		e.comp.process(buf, ch, levelThreshold, levelKnee, levelRatio, levelAttack, levelRelease)
 	}
+	e.limit.process(buf, ch)
 	e.heard.write(buf, ch)
 	for i := 0; i < len(buf); i += ch {
 		g := float32(e.master.next() * e.away.gain())

@@ -9085,15 +9085,21 @@
     }
   },
   "loudnessEven": "Even loudness",
-  "loudnessEvenDesc": "Turns loud tracks down to one level, from YouTube's measure of each, so none jumps out. Quiet recordings keep their level.",
-  "loudnessEvenDescSpotify": "Turns loud tracks down to one level, from YouTube's measure of each, so none jumps out. Quiet recordings keep their level. Spotify plays its own tracks at its own loudness.",
+  "loudnessEvenDesc": "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones up by 6 dB at most.",
+  "@loudnessEvenDesc": {
+    "description": "In Settings › Playback › Sound, under the title Even loudness (loudnessEven): what the switch does. It turns tracks louder than the level down to it, and quieter ones up to it, but by 6 dB at most."
+  },
+  "loudnessEvenDescSpotify": "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones up by 6 dB at most. Spotify plays its own tracks at its own loudness.",
+  "@loudnessEvenDescSpotify": {
+    "description": "loudnessEvenDesc, while Spotify plays Spotify's tracks itself: the same sentence, then one that says Spotify keeps its own loudness for them."
+  },
   "loudnessLevel": "Loudness level",
   "@loudnessLevel": {
-    "description": "In Settings › Playback › Sound, in the Even loudness row while it is on: the label of the choice of the level, in LKFS (a unit of loudness: keep it), that loud tracks are turned down to: −20, −14, −11 or −7 LKFS."
+    "description": "In Settings › Playback › Sound, in the Even loudness row while it is on: the label of the choice of the level, in LKFS (a unit of loudness: keep it), that tracks are brought to: −20, −14, −11 or −7 LKFS."
   },
-  "loudnessLevelDesc": "The level, in LKFS, that loud tracks are turned down to. A lower level turns more tracks down, and further. A higher one turns fewer down, and less. Quiet recordings keep their level at any of them.",
+  "loudnessLevelDesc": "The level, in LKFS, that tracks are brought to. A lower level turns more tracks down, and further. A higher one turns more tracks up, by 6 dB at most.",
   "@loudnessLevelDesc": {
-    "description": "In Settings › Playback › Sound, under the title Loudness level (loudnessLevel), in the Even loudness row while it is on: what the choice does. LKFS is a unit of loudness. Even loudness only turns tracks down, never up, so a higher level never makes a quiet recording louder."
+    "description": "In Settings › Playback › Sound, under the title Loudness level (loudnessLevel), in the Even loudness row while it is on: what the choice does. LKFS is a unit of loudness. Even loudness turns tracks louder than the level down to it, and quieter ones up to it, but by 6 dB at most."
   },
   "loudnessLevelling": "Volume levelling",
   "loudnessLevellingDesc": "Squeezes loud and quiet moments closer together as they play, and lifts quiet recordings.",
@@ -17964,7 +17970,10 @@
     }
   },
   "trackInfoFile": "File",
-  "trackInfoFileLoudness": "It plays at its own level: Even loudness turns tracks down from YouTube's measure of each, which a file on this computer hasn't.",
+  "trackInfoFileLoudness": "It plays at its own level: Even loudness brings tracks to one level from YouTube's measure of each, which a file on this computer hasn't.",
+  "@trackInfoFileLoudness": {
+    "description": "Track info's Loudness row, for a file on this computer: it has no YouTube measure, so Even loudness leaves it as it is."
+  },
   "trackInfoFileNotFound": "File not found",
   "@trackInfoFileNotFound": {
     "description": "A problem of a track's file, in Track info."
@@ -18020,13 +18029,14 @@
   "trackInfoLive": "Live",
   "trackInfoLoudness": "Loudness",
   "trackInfoLoudnessSpotify": "Spotify plays it at its own loudness.",
-  "trackInfoMeasuredLeave": "YouTube measured it at {lkfs}. Even loudness leaves it as it is: it isn't louder than {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube measured it at {lkfs}. Even loudness leaves it as it is: it's at {level} already.",
   "@trackInfoMeasuredLeave": {
+    "description": "Track info's Loudness row, for a track as loud as the level Even loudness brings tracks to: {lkfs} is YouTube's measure of it and {level} the level, each as \"−14.0 LKFS\".",
     "placeholders": {
       "lkfs": {
         "type": "String"
       },
-      "ceiling": {
+      "level": {
         "type": "String"
       }
     }
@@ -18041,6 +18051,18 @@
   },
   "trackInfoMeasuredTurnDown": "YouTube measured it at {lkfs}. Even loudness turns it down by {db} dB.",
   "@trackInfoMeasuredTurnDown": {
+    "placeholders": {
+      "lkfs": {
+        "type": "String"
+      },
+      "db": {
+        "type": "String"
+      }
+    }
+  },
+  "trackInfoMeasuredTurnUp": "YouTube measured it at {lkfs}. Even loudness turns it up by {db} dB.",
+  "@trackInfoMeasuredTurnUp": {
+    "description": "Track info's Loudness row, for a track quieter than the level Even loudness brings tracks to: {lkfs} is YouTube's measure of it, as \"−22.0 LKFS\", and {db} how far Even loudness turns it up, as \"6.0\", 6 at most. trackInfoMeasuredTurnDown says how far Even loudness turns a loud track down.",
     "placeholders": {
       "lkfs": {
         "type": "String"

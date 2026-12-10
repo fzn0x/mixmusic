@@ -9,12 +9,18 @@ import (
 	"time"
 )
 
+// TestLoudnessTrim brings tracks to -14 LKFS: loud ones down, and quiet
+// ones up by 6 dB at most (#656).
 func TestLoudnessTrim(t *testing.T) {
 	for lkfs, want := range map[float64]float64{
 		-7.93:  -6.07,
 		-11.93: -2.07,
 		-14:    0,
-		-24.39: 0, // quiet recordings keep their level
+		-17:    3,
+		-20:    6,
+		-22:    6, // turned up by 6 dB at most: it plays at -16
+		-24.39: 6,
+		-70:    6,
 		0:      -14,
 		3:      0, // out of range: no measure a track can have
 		-90:    0,
@@ -28,18 +34,18 @@ func TestLoudnessTrim(t *testing.T) {
 	}
 }
 
-// TestLoudnessLevels turns tracks down to the level chosen: a lower level
-// turns more tracks down and further, a higher one fewer and less, and
-// none turns a quiet track up (#655).
+// TestLoudnessLevels brings tracks to the level chosen: a lower level
+// turns more tracks down and further, a higher one more tracks up, each by
+// 6 dB at most (#655, #656).
 func TestLoudnessLevels(t *testing.T) {
 	for _, c := range []struct {
 		lkfs float64
 		want map[float64]float64 // the trim at each level
 	}{
 		{-6, map[float64]float64{-20: -14, -14: -8, -11: -5, -7: -1}},
-		{-9.5, map[float64]float64{-20: -10.5, -14: -4.5, -11: -1.5, -7: 0}},
-		{-13, map[float64]float64{-20: -7, -14: -1, -11: 0, -7: 0}},
-		{-24, map[float64]float64{-20: 0, -14: 0, -11: 0, -7: 0}},
+		{-9.5, map[float64]float64{-20: -10.5, -14: -4.5, -11: -1.5, -7: 2.5}},
+		{-13, map[float64]float64{-20: -7, -14: -1, -11: 2, -7: 6}},
+		{-24, map[float64]float64{-20: 4, -14: 6, -11: 6, -7: 6}},
 	} {
 		for level, want := range c.want {
 			if got := loudnessTrim(c.lkfs, level); math.Abs(got-want) > 1e-9 {
@@ -79,6 +85,7 @@ func newMeasuredEngine(t *testing.T) (*Engine, *fakeDevice) {
 	e := NewEngine(measuredOpener, dev.start, newRecorder())
 	dev.e = e
 	e.master = newSmoother(1, glide, Rate)
+	unlimited(e)
 	e.SetLoudness(true)
 	t.Cleanup(e.Close)
 	return e, dev
@@ -88,7 +95,8 @@ func TestEngineLoudness(t *testing.T) {
 	want := reference(t, cuesFront)
 	for url, db := range map[string]float64{
 		cuesFront + "#-8":  -6, // a loud track, turned down from its first frame
-		cuesFront + "#-20": 0,  // a quiet one, as it is
+		cuesFront + "#-17": 3,  // a quiet one, turned up
+		cuesFront + "#-22": 6,  // a quieter one, turned up by 6 dB at most
 		cuesFront:          0,  // one of no known loudness, as it is
 	} {
 		e, dev := newMeasuredEngine(t)
@@ -105,9 +113,9 @@ func TestEngineLoudness(t *testing.T) {
 	}
 }
 
-// TestEngineLoudnessLevel plays a loud and a quiet track at each level
-// Even loudness offers: the loud one turned down to it, from its first
-// frame, and the quiet one as it is.
+// TestEngineLoudnessLevel plays a loud and a quiet track at levels Even
+// loudness offers, each brought to the level from its first frame: down,
+// or up by 6 dB at most.
 func TestEngineLoudnessLevel(t *testing.T) {
 	want := reference(t, cuesFront)
 	for _, c := range []struct {
@@ -118,8 +126,9 @@ func TestEngineLoudnessLevel(t *testing.T) {
 		{cuesFront + "#-8", -20, -12},
 		{cuesFront + "#-8", -14, -6},
 		{cuesFront + "#-8", -11, -3},
-		{cuesFront + "#-8", -7, 0}, // quieter than the level: never turned up
-		{cuesFront + "#-20", -7, 0},
+		{cuesFront + "#-8", -7, 1}, // quieter than the level: turned up
+		{cuesFront + "#-20", -7, 6},
+		{cuesFront + "#-20", -14, 6},
 		{cuesFront + "#-20", -20, 0},
 	} {
 		e, dev := newMeasuredEngine(t)

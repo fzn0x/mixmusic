@@ -9,10 +9,10 @@ package audio
 // or, for a track of another rate while exact, the track's own, held
 // silent until the output opens again for it. The stages that follow the
 // decks follow the engine's rate: the smoothers, the equalizer and the
-// filters, the compressor, the echo and the reverb, the orbit, the speed's
-// stretch and the tape of a mood; the analyser and the ring of what played
-// last take what plays converted to Rate, so that their bands and their
-// samples are as ever for those who read them.
+// filters, the compressor and the limiter, the echo and the reverb, the
+// orbit, the speed's stretch and the tape of a mood; the analyser and the
+// ring of what played last take what plays converted to Rate, so that
+// their bands and their samples are as ever for those who read them.
 
 import (
 	"sync/atomic"
@@ -69,6 +69,7 @@ func (e *Engine) setRate(rate int) {
 	e.sound.rated(rate)
 	e.corr.rated(rate)
 	e.comp.rated(rate)
+	e.limit.rated(rate)
 	e.master.at(rate)
 	e.mood.orbit.rated(was, rate)
 	e.away.phase.rated(was, rate)

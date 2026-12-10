@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -42,13 +43,32 @@ func TestLoudnessLevelRow(t *testing.T) {
 // TestTrackInfoNamesTheLevel names the level chosen where Track info
 // named -14 LKFS.
 func TestTrackInfoNamesTheLevel(t *testing.T) {
-	info := app.TrackInfo{Plays: app.PlaysEngine, EvenLoudness: true, Measured: true, LKFS: -9, LoudnessLevel: -7}
-	if got := loudnessLine(testTracks[0], info); got != "YouTube measured it at −9.0 LKFS. Even loudness leaves it as it is: it isn't louder than −7.0 LKFS." {
+	info := app.TrackInfo{Plays: app.PlaysEngine, EvenLoudness: true, Measured: true, LKFS: -7, LoudnessLevel: -7}
+	if got := loudnessLine(testTracks[0], info); got != "YouTube measured it at −7.0 LKFS. Even loudness leaves it as it is: it's at −7.0 LKFS already." {
 		t.Errorf("the line is %q", got)
 	}
 	info.Trim = -3
 	info.LKFS = -4
 	if got := loudnessLine(testTracks[0], info); got != "YouTube measured it at −4.0 LKFS. Even loudness turns it down by 3.0 dB." {
+		t.Errorf("the line is %q", got)
+	}
+}
+
+// TestTrackInfoTellsATrackTurnedUp says how far Even loudness turns a
+// quiet track up, as it says how far it turns a loud one down (#656).
+func TestTrackInfoTellsATrackTurnedUp(t *testing.T) {
+	info := app.TrackInfo{Plays: app.PlaysEngine, EvenLoudness: true, Measured: true, LKFS: -22, LoudnessLevel: -14, Trim: 6}
+	if got := loudnessLine(testTracks[0], info); got != "YouTube measured it at −22.0 LKFS. Even loudness turns it up by 6.0 dB." {
+		t.Errorf("the line is %q", got)
+	}
+	// A track a hair from the level is left as it is.
+	info.LKFS, info.Trim = -14.03, 0.03
+	if got := loudnessLine(testTracks[0], info); got != "YouTube measured it at −14.0 LKFS. Even loudness leaves it as it is: it's at −14.0 LKFS already." {
+		t.Errorf("the line is %q", got)
+	}
+	// With Volume levelling on too, the line says so after.
+	info.LKFS, info.Trim, info.Levelling = -17.5, 3.5, true
+	if got := loudnessLine(testTracks[0], info); !strings.HasPrefix(got, "YouTube measured it at −17.5 LKFS. Even loudness turns it up by 3.5 dB.") {
 		t.Errorf("the line is %q", got)
 	}
 }

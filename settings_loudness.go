@@ -13,8 +13,8 @@ import (
 
 func init() { addSettings(soundRows, 30, (*shell).loudnessRow) }
 
-// loudnessRow turns loud tracks down to one level, in Settings › Playback
-// › Sound.
+// loudnessRow brings tracks to one level, loud ones down and quiet ones up
+// (#656), in Settings › Playback › Sound.
 func (s *shell) loudnessRow(c *ui.Context) {
 	even := locales.LoudnessEvenDesc()
 	if mode := s.set.SpotifyPlays(); mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere && spotifyPlaysHere {
@@ -29,8 +29,8 @@ func (s *shell) loudnessRow(c *ui.Context) {
 
 func init() { addSettings(soundRows, 35, (*shell).loudnessLevelRow) }
 
-// loudnessLevelRow chooses the level Even loudness turns loud tracks down
-// to, in LKFS, right under Even loudness while it's on (#655).
+// loudnessLevelRow chooses the level Even loudness brings tracks to, in
+// LKFS, right under Even loudness while it's on (#655).
 func (s *shell) loudnessLevelRow(c *ui.Context) {
 	if !s.set.Loudness {
 		return
@@ -38,8 +38,8 @@ func (s *shell) loudnessLevelRow(c *ui.Context) {
 	s.row(c, locales.LoudnessLevel(), locales.LoudnessLevelDesc(), func() { s.loudnessLevel(c) })
 }
 
-// loudnessLevel chooses the level Even loudness turns loud tracks down to,
-// in LKFS.
+// loudnessLevel chooses the level Even loudness brings tracks to, in
+// LKFS.
 func (s *shell) loudnessLevel(c *ui.Context) {
 	choices := settings.LoudnessLevels
 	labels := make([]string, len(choices))

@@ -375,9 +375,10 @@ func TestAppearance(t *testing.T) {
 }
 
 // TestEvenLoudness turns Even loudness off, and tells how it differs from
-// Volume levelling, and that Spotify's own tracks keep their loudness.
+// Volume levelling, that it turns quiet tracks up by 6 dB at most (#656),
+// and that Spotify's own tracks keep their loudness.
 func TestEvenLoudness(t *testing.T) {
-	const line = "Turns loud tracks down to one level, from YouTube's measure of each, so none jumps out. Quiet recordings keep their level."
+	const line = "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones up by 6 dB at most."
 	const spotify = " Spotify plays its own tracks at its own loudness."
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 3200)

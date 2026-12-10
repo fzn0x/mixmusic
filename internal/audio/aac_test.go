@@ -482,6 +482,7 @@ func TestEngineCrossfadesIntoAAC(t *testing.T) {
 	e := NewEngine(measuredOpener, dev.start, rec)
 	dev.e = e
 	e.master = newSmoother(1, glide, Rate)
+	unlimited(e)
 	e.SetLoudness(true)
 	t.Cleanup(e.Close)
 	e.Load(cuesFront+"#-8", Cue{})

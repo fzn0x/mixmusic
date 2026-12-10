@@ -1,7 +1,7 @@
 # The audio engine
 <!-- docs: group=inside order=20 -->
 
-MixMusic plays YouTube Music through an audio engine of its own, written in Go. This page covers its decoders, loudness, equalizer, reverb and echo, crossfade and Automix, speed, sound moods and 5.1.
+MixMusic plays YouTube Music through an audio engine of its own, written in Go. This page covers its decoders, loudness, limiter, equalizer, reverb and echo, crossfade and Automix, speed, sound moods and 5.1.
 
 The engine plays everything MixMusic plays itself: YouTube Music tracks
 and podcast episodes, live streams, and Spotify tracks played from their
@@ -96,7 +96,8 @@ In order:
    [Skip silence](#skipping-silence) is on.
 2. **Speed** stretches or squeezes it, at its own pitch, when it isn't 1×,
    and a **sound mood**'s tape plays it faster or slower, pitch and all.
-3. **Even loudness** turns the track down when it is loud, as below.
+3. **Even loudness** turns the track down when it is loud, or up when it
+   is quiet, as below.
 4. **The two decks are mixed**, which a crossfade moves from one to the
    other.
 5. **The preamp and the equalizer** shape the sound.
@@ -106,15 +107,18 @@ In order:
 8. **The correction of your headphones**, when one is chosen.
 9. **Volume levelling**, when it's on, squeezes loud and quiet moments
    closer together.
-10. **The volume** of the slider.
-11. **The analyser** reads what you hear, for the visualizer and plugins.
-12. **The output** plays it on your device.
+10. **The limiter** holds every sample at or under 0.985 of full scale,
+    whatever the steps before it added, as below.
+11. **The volume** of the slider.
+12. **The analyser** reads what you hear, for the visualizer and plugins.
+13. **The output** plays it on your device.
 
-Steps 5 and 9 to 11 are ports of Chromium's Web Audio, the biquad filters,
-DynamicsCompressor and AnalyserNode of Blink, which MixMusic used while it
-ran in a web view, before 0.5.0. They match Chromium sample for sample, so
-MixMusic sounds as it did. Pausing and playing fade over 5 ms, so that
-they don't click.
+Steps 5, 9, 12 and 13 are ports of Chromium's Web Audio, the biquad
+filters, DynamicsCompressor and AnalyserNode of Blink, which MixMusic used
+while it ran in a web view, before 0.5.0. They match Chromium sample for
+sample, so MixMusic sounds as it did; the limiter leaves every sample it
+isn't cutting as it is. Pausing and playing fade over 5 ms, so that they
+don't click.
 
 ## The output on each system
 
@@ -201,17 +205,18 @@ YouTube's Opus plays at 48 kHz and its AAC (formats 140 and 141) at
 48 kHz, as before.
 
 While it's on, the engine sets aside every stage that changes the
-samples: the equalizer and those after it, Volume levelling, Even
-loudness and Automix's filters, and the player plays no crossfade, no
-speed and no sound mood. Where the device has a volume in its hardware
-(IAudioEndpointVolume), the engine plays at full scale and the volume
-moves the device's: its level, in dB, is the volume's gain on its curve,
-in the device's range and never above 0 dB, and never above what it was
-as the output opens; the output gives the device its level and its
-mute back as it closes, as MixMusic quits, and, after a crash, as
-MixMusic starts next, from `exclusive-devices.json` in its data folder,
-which keeps them before the output changes them. After a fallback to shared mode, the engine's own volume takes
-over at once, at the volume's level, never at full scale.
+samples: the equalizer and those after it, Volume levelling, the
+limiter, Even loudness and Automix's filters, and the player plays no
+crossfade, no speed and no sound mood. Where the device has a volume in
+its hardware (IAudioEndpointVolume), the engine plays at full scale and
+the volume moves the device's: its level, in dB, is the volume's gain on
+its curve, in the device's range and never above 0 dB, and never above
+what it was as the output opens; the output gives the device its level
+and its mute back as it closes, as MixMusic quits, and, after a crash,
+as MixMusic starts next, from `exclusive-devices.json` in its data
+folder, which keeps them before the output changes them. After a
+fallback to shared mode, the engine's own volume takes over at once, at
+the volume's level, never at full scale.
 
 When the device takes none of the formats, another app has it to
 itself, or its Allow applications to take exclusive control of this
@@ -259,9 +264,10 @@ it.
 
 ## Even loudness
 
-Settings › Playback › Sound › Even loudness, on by default, turns loud
-tracks down to one level, so that none jumps out. **Loudness level**, under
-it while it is on, chooses the level.
+Settings › Playback › Sound › Even loudness, on by default, brings tracks
+to one level, so that none jumps out: loud ones down, and quiet ones up by
+6 dB at most. **Loudness level**, under it while it is on, chooses the
+level.
 
 - **Where the measure comes from.** YouTube measures the loudness of each
   video, the integrated loudness of ITU-R BS.1770 in LKFS, and its player
@@ -269,17 +275,22 @@ it while it is on, chooses the level.
   doesn't carry it, MixMusic asks the player API for the measure apart.
 - **What it does.** A track louder than the level, -14 LKFS at first,
   YouTube's own target, plays turned down by the difference: a master at
-  -8 LKFS plays 6 dB quieter. A quieter track is never turned up, as
-  YouTube tells no peak level and a quiet recording turned up could clip.
-  Loud masters are common, so many tracks play 4 to 7 dB quieter than with
-  it off.
+  -8 LKFS plays 6 dB quieter. A quieter track plays turned up by the
+  difference, by 6 dB at most: a recording at -17 LKFS plays 3 dB louder,
+  and one at -22 LKFS 6 dB louder, at -16 LKFS. YouTube tells no peak
+  level, and a quiet recording's loudest moments often come near full
+  scale already: what turning it up takes past the ceiling, the limiter
+  holds back (below). Loud masters are common, so many tracks play 4 to 7
+  dB quieter than with it off, and quiet ones, as older and classical
+  recordings often are, up to 6 dB louder.
 - **Loudness level.** -20, -14 (the default), -11 or -7 LKFS, kept as
   `loudnessLevel` in settings.json. A lower level turns more tracks down,
   and further: at -20, a master at -8 LKFS plays 12 dB quieter. A higher
-  one turns fewer down, and less: at -7, the same master plays as it is.
-  A higher level never turns a quiet track up, whatever it is: Even
-  loudness only turns tracks down. Track info names the level it used.
-  The track that plays glides to the new level, as to any change.
+  one turns fewer down, and less, and more up: at -7, the same master
+  plays 1 dB louder, and a recording at -16 LKFS 6 dB louder, by the same
+  6 dB at most. Track info says how far Even loudness turns the track
+  down or up, and names the level it used. The track that plays glides to
+  the new level, as to any change.
 - **When.** A track takes its level with its first sample, so it never
   starts loud; a later change glides. The next song of the same album,
   following on without a crossfade, starts at the level of the one before
@@ -287,8 +298,9 @@ it while it is on, chooses the level.
 - **Offline.** MixMusic keeps the measures of the tracks you played in
   `loudness.json` in its cache folder, so cached and downloaded tracks
   keep their level without the network.
-- **Not measured.** Live streams have no measure, and play at their own
-  level. Spotify tracks that Spotify plays keep Spotify's own loudness.
+- **Not measured.** Live streams and files on this computer have no
+  measure, and play at their own level, neither turned down nor up.
+  Spotify tracks that Spotify plays keep Spotify's own loudness.
 
 **Volume levelling**, the switch below it and off by default, is
 different: a compressor that squeezes loud and quiet moments closer
@@ -306,6 +318,37 @@ the square root of that gain as its volume, as MixMusic has always sent
 it. The slider keeps its position as the curve changes, and so does
 settings.json, whose `volume` is the square root of the position's gain
 on Natural, whatever the curve.
+
+## The limiter
+
+A peak limiter holds every sample the engine plays at or under 0.985 of
+full scale, about -0.13 dBFS. It comes after the equalizer, the echo, 8D,
+the reverb, the stages after them, the correction of your headphones and
+Volume levelling, and before the volume, so it catches what any of them
+adds: a quiet track that Even loudness turns up, an equalizer's boost, an
+echo's repeats, or two songs overlapping in a crossfade. The volume then
+turns down what it lets through, so it cuts the same at any volume.
+
+- **At once.** It reacts to a peak on the very sample that would pass the
+  ceiling, rather than looking ahead, so it delays nothing: the clock,
+  synced lyrics and the picture of music videos keep their time.
+- **Letting go.** A cut lets go over 80 ms, along a smooth curve that is
+  flat at both ends: the gain barely moves between the peaks of a loud
+  passage, and is back at 1 80 ms after the last cut. A track turned up
+  keeps its punch, and the gain doesn't flutter into a crackle.
+- **Untouched otherwise.** While it isn't cutting, every sample at or
+  under the ceiling passes as it is, bit for bit: a track that needs
+  nothing sounds exactly as it did before the limiter.
+- **5.1.** The six channels share one gain, so that a cut keeps the
+  balance of the mix.
+- **On the audio thread.** It works in the engine's quanta of 128
+  frames and allocates nothing, a few microseconds at most of each
+  quantum's 2.67 ms. Exclusive mode sets it aside, with every stage that
+  changes the samples.
+
+Tests play sines, square waves and bursts at full scale and 6 dB past it,
+and a crossfade of two loud songs, at 44.1, 48 and 96 kHz and on 5.1, and
+no sample passes the ceiling.
 
 ## The equalizer
 
@@ -531,11 +574,11 @@ off.
 - **A fade that keeps its loudness.** The track fading out follows a
   cosine of the fade's progress and the one fading in a sine, so that two
   unlike songs keep the same power all through, where gains in straight
-  lines sag 3 dB halfway. Two alike songs add their samples rather than
-  their powers, and the two gains sum to more than 1 in between, up to
-  1.41: both are then scaled by one over the square root of that sum, so
-  that halfway two unlike songs dip 1.5 dB at most and two alike ones
-  rise 1.5 dB at most, instead of 3 dB. The gains move a quantum of 128
+  lines sag 3 dB halfway: halfway, each plays at 0.71, and the two keep
+  their full loudness. Two alike songs add their samples rather than
+  their powers, and rise by up to 3 dB halfway. Where two loud songs
+  overlapping pass full scale, [the limiter](#the-limiter) holds them
+  back, so neither is scaled down for it. The gains move a quantum of 128
   frames at a time (`fadeGains`, `fadecurve.go`; Automix's blends on the
   beat follow the same curve). Pause and play fades, and each deck's
   Even loudness level, stay as they were.

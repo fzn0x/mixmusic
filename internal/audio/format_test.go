@@ -132,7 +132,7 @@ func TestEngineLoaded(t *testing.T) {
 }
 
 // TestEngineLoadedLoudness tells how loud the engine plays a track: as its
-// source measured it, turned down by Even loudness while it's on.
+// source measured it, turned down or up by Even loudness while it's on.
 func TestEngineLoadedLoudness(t *testing.T) {
 	e, _ := newMeasuredEngine(t)
 	e.Load(cuesFront+"#-8", Cue{})
@@ -148,7 +148,10 @@ func TestEngineLoadedLoudness(t *testing.T) {
 	if l := loadedOf(t, e); l.Measured || l.Trim != 0 {
 		t.Errorf("a track of no known loudness: %+v", l)
 	}
-	if got := LoudnessTrim(-20, -14); got != 0 {
-		t.Errorf("a quiet track's trim: %v", got)
+	if got := LoudnessTrim(-17, -14); got != 3 {
+		t.Errorf("a quiet track's trim: %v, want 3", got)
+	}
+	if got := LoudnessTrim(-22, -14); got != 6 {
+		t.Errorf("a quieter track's trim: %v, want 6 at most", got)
 	}
 }

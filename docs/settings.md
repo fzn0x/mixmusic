@@ -21,14 +21,52 @@ and each group a list of rows.
 
 How MixMusic looks; [Look and feel](look-and-feel.md) tells all of it.
 
-| Group | What's there |
-|---|---|
-| Language | **System**, the default, takes the first of the computer's preferred languages MixMusic has, or else English; each of its languages follows, named in itself. A choice applies at once. Dates, times and numbers follow the computer's region format, its 12- or 24-hour clock too: English with British formats writes 17 Nov and 15:04. A language chosen here that the region doesn't speak writes them its own way. [Look and feel](look-and-feel.md#language) lists the languages, and which a machine translated. Errors MixMusic knows from Spotify, YouTube Music, Last.fm, Libre.fm, ListenBrainz, YouTube's streams, yt-dlp, the sound, the firewall, the colour file, the music folders, the tags and the add-ons show in this language too, in toasts and in the notice of a track that couldn't play; an error it has no message for keeps the service's or the system's own words, after MixMusic's lead-in in this language where there is one. The logs keep every error in English. |
-| [Layout](look-and-feel.md#layouts) | Blend, Expressive, Crate or Tiles. |
-| [Theme](look-and-feel.md#themes) | **Follow the computer**, with **In light mode** and **In dark mode**; a card for each theme; **get more themes**, which opens the marketplace, and **open themes folder**. Themes that didn't load are listed with the reason. |
-| [*Theme* options](look-and-feel.md#theme-options) | The options of a built-in theme that has some, as Aurora's drifting lights and glass blur. |
-| [Lyrics style](lyrics.md#full-screen-lyrics) | The style of the full-screen lyrics: Spotlight (the default), Glow, Focus, Simple, Bold or Calm; the size of their text; the bouncing ball and how it goes from a line to the next; a small preview of them; and a button that shows the lyrics. |
-| Colour and type | **[Colours from a file](look-and-feel.md#colours-from-a-file)** (pywal, matugen or a file of your own) and its **Colour file**, on computers only, **[Follow the artwork](look-and-feel.md#the-accent-and-the-artwork)**, **Accent colour**, **[Now playing ground](look-and-feel.md#the-now-playing-ground)**, with **Under the player bar too**, **[Zoom](look-and-feel.md#density-text-size-and-zoom)**, **Text size**, **[Typeface](look-and-feel.md#typeface)**, **Density**, **Icons only in the sidebar**, which a phone leaves out, **[Show tag filters](library.md#tags)**, **Wavy progress bar** and **[Lighter effects on battery](look-and-feel.md#battery)**. |
+#### Language
+
+- **System**, the default, takes the first of the computer's preferred languages MixMusic has, or else English; each of its languages follows, named in itself. A choice applies at once.
+
+Dates, times and numbers follow the computer's region format, its 12- or 24-hour clock too: English with British formats writes 17 Nov and 15:04. A language chosen here that the region doesn't speak writes them its own way. [Look and feel](look-and-feel.md#language) lists the languages, and which a machine translated. Errors MixMusic knows from Spotify, YouTube Music, Last.fm, Libre.fm, ListenBrainz, YouTube's streams, yt-dlp, the sound, the firewall, the colour file, the music folders, the tags and the add-ons show in this language too, in toasts and in the notice of a track that couldn't play; an error it has no message for keeps the service's or the system's own words, after MixMusic's lead-in in this language where there is one. The logs keep every error in English.
+
+#### [Layout](look-and-feel.md#layouts)
+
+- Blend, Expressive, Crate or Tiles.
+
+#### [Theme](look-and-feel.md#themes)
+
+- **Follow the computer**, with **In light mode** and **In dark mode**.
+- A card for each theme.
+- **get more themes**, which opens the marketplace.
+- **open themes folder**.
+- Themes that didn't load are listed with the reason.
+
+#### [*Theme* options](look-and-feel.md#theme-options)
+
+- The options of a built-in theme that has some, as Aurora's drifting lights and glass blur.
+
+#### [Lyrics style](lyrics.md#full-screen-lyrics)
+
+- The style of the full-screen lyrics: Spotlight (the default), Glow, Focus, Simple, Bold or Calm.
+- The size of their text.
+- The bouncing ball and how it goes from a line to the next.
+- A small preview of them.
+- A button that shows the lyrics.
+
+#### Colour and type
+
+- **[Colours from a file](look-and-feel.md#colours-from-a-file)** (pywal, matugen or a file of your own), on computers only.
+  - Its **Colour file**.
+- **[Follow the artwork](look-and-feel.md#the-accent-and-the-artwork)**.
+- **Accent colour**.
+- **[Now playing ground](look-and-feel.md#the-now-playing-ground)**.
+  - With **Under the player bar too**.
+- **[Zoom](look-and-feel.md#density-text-size-and-zoom)**.
+- **Text size**.
+- **[Typeface](look-and-feel.md#typeface)**.
+- **Density**.
+- **Icons only in the sidebar**, which a phone leaves out.
+- **[Show tag filters](library.md#tags)**.
+- **Wavy progress bar**.
+- **[Lighter effects on battery](look-and-feel.md#battery)**.
 
 ### Playback
 

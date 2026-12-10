@@ -21,6 +21,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/colorfile"
 	"github.com/fzn0x/mixmusic/internal/downloads"
+	"github.com/fzn0x/mixmusic/internal/fontcover"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/plugins"
@@ -230,6 +231,9 @@ type shell struct {
 	// privateTold is what the main window told of the private session
 	// (privatesession.go).
 	privateTold privateTold
+	// letters learns which scripts the computer has no font for, as the
+	// interface shows them (missingfont.go).
+	letters *fontcover.Watch
 	// screen is the main window's full screen (fullscreen.go).
 	screen fullScreen
 	// full is the full-screen player (fullplayer.go).

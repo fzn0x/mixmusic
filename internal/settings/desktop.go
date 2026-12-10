@@ -29,6 +29,10 @@ type Desktop struct {
 	// KeepOnTop keeps the main window above the other windows (#350). It
 	// is off at first; the mini player stays on top either way.
 	KeepOnTop bool `json:"keepOnTop"`
+	// FontNotice tells, in a toast, of letters that no font of a Linux
+	// computer draws (#673). It is on at first, and off once the user
+	// asks for no more of it; other systems never tell.
+	FontNotice bool `json:"fontNotice"`
 	// MiniPanel is the panel the mini player shows beside it as it opens
 	// (#371): MiniQueue, MiniLyrics or MiniOutput, or "" for none.
 	MiniPanel string `json:"miniPanel"`
@@ -227,6 +231,7 @@ func defaultDesktop() Desktop {
 	d.Notifications = true
 	d.NewEpisodeNotices = true
 	d.ShowInTitle = true
+	d.FontNotice = true
 	d.MediaKeys = true
 	d.RoomSongs = RoomSongsAsk
 	d.MediaLyricsIn = MediaLyricsArtist

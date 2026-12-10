@@ -365,6 +365,7 @@
   "newEpisodeNotices": false,
   "showInTitle": false,
   "keepOnTop": true,
+  "fontNotice": false,
   "miniPanel": "lyrics",
   "miniShape": "card",
   "miniZoom": 1.25,

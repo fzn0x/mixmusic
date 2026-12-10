@@ -10342,6 +10342,71 @@
     "description": "The mini player's slimmest shape: no cover, the title and the artists on one line, the transport and the volume. A choice in the Shape menu of the mini player, in Settings › Desktop, and the {shape} of cmdMiniShape."
   },
   "miniWindowTitle": "MixMusic mini player",
+  "missingFontArabic": "an Arabic font",
+  "@missingFontArabic": {
+    "description": "The kind of font to install for Arabic letters, in {font} of missingFontNotice and missingFontPackage (Linux only). It follows \"Install\", so it starts with the article."
+  },
+  "missingFontBengali": "a Bengali font",
+  "@missingFontBengali": {
+    "description": "The kind of font to install for Bengali letters, in {font} of missingFontNotice and missingFontPackage (Linux only). It follows \"Install\", so it starts with the article."
+  },
+  "missingFontCjk": "a Chinese, Japanese and Korean font",
+  "@missingFontCjk": {
+    "description": "The kind of font to install for Chinese, Japanese and Korean letters, in {font} of missingFontNotice and missingFontPackage, in the toast that says some letters can't be shown (Linux only). It follows \"Install\", so it starts with the article."
+  },
+  "missingFontDesc": "A toast says when a title, an artist, an album or a lyric line has letters that no installed font draws, and names the package to install. Once for each kind of letters in a run.",
+  "@missingFontDesc": {
+    "description": "Under the switch missingFontTitle in Settings › On the desktop, on Linux only."
+  },
+  "missingFontDevanagari": "a Devanagari font",
+  "@missingFontDevanagari": {
+    "description": "The kind of font to install for Devanagari letters, as Hindi's, in {font} of missingFontNotice and missingFontPackage (Linux only). It follows \"Install\", so it starts with the article."
+  },
+  "missingFontEmoji": "an emoji font",
+  "@missingFontEmoji": {
+    "description": "The kind of font to install for emoji, in {font} of missingFontNotice and missingFontPackage (Linux only). It follows \"Install\", so it starts with the article."
+  },
+  "missingFontEthiopic": "an Ethiopic font",
+  "@missingFontEthiopic": {
+    "description": "The kind of font to install for Ethiopic letters, as Amharic's, in {font} of missingFontNotice and missingFontPackage (Linux only). It follows \"Install\", so it starts with the article."
+  },
+  "missingFontHebrew": "a Hebrew font",
+  "@missingFontHebrew": {
+    "description": "The kind of font to install for Hebrew letters, in {font} of missingFontNotice and missingFontPackage (Linux only). It follows \"Install\", so it starts with the article."
+  },
+  "missingFontHow": "How to fix",
+  "@missingFontHow": {
+    "description": "The button of the missing-font toast (missingFontNotice, missingFontPackage), which opens Troubleshooting in the browser."
+  },
+  "missingFontNotice": "Some letters can't be shown. Install {font}, then restart MixMusic.",
+  "@missingFontNotice": {
+    "description": "A toast, on Linux only, that tells the titles, artists, albums or lyrics shown hold letters that no installed font has, which draw as empty space. {font} is one of the missingFont kinds (missingFontCjk and the others), as \"a Thai font\". It shows once for each kind of letters in a run, for a system whose package MixMusic doesn't know.",
+    "placeholders": {
+      "font": {
+        "type": "String"
+      }
+    }
+  },
+  "missingFontPackage": "Some letters can't be shown. Install {font}, such as the package {package}, then restart MixMusic.",
+  "@missingFontPackage": {
+    "description": "A toast, on Linux only, as missingFontNotice, for a system whose package MixMusic knows from /etc/os-release. {font} is one of the missingFont kinds, as \"a Thai font\"; {package} is the name of a package of the system's, as fonts-noto-cjk, which is not translated.",
+    "placeholders": {
+      "font": {
+        "type": "String"
+      },
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "missingFontThai": "a Thai font",
+  "@missingFontThai": {
+    "description": "The kind of font to install for Thai letters, in {font} of missingFontNotice and missingFontPackage (Linux only). It follows \"Install\", so it starts with the article."
+  },
+  "missingFontTitle": "Tell me about missing fonts",
+  "@missingFontTitle": {
+    "description": "The switch's name in Settings › On the desktop, on Linux only: it turns the missing-font toast (missingFontNotice) on and off."
+  },
   "mixCoverCancel": "cancel",
   "mixCoverCantRead": "couldn't read the image: {error}",
   "@mixCoverCantRead": {

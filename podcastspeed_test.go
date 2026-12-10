@@ -8,14 +8,16 @@ func TestPodcastSpeedSettings(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 3200)
 	show(s, tt, "/settings/playback")
+	// The podcasts' slider is far down the page, under what each setting
+	// added above it.
+	if !reveal(tt, "Speed of podcasts") {
+		t.Fatalf("no slider of the podcasts' speed in view: %q", tt.Texts())
+	}
 	songs, ok := tt.Find("Speed of songs")
 	if !ok {
 		t.Fatalf("no slider of the songs' speed: %q", tt.Texts())
 	}
-	r, ok := tt.Find("Speed of podcasts")
-	if !ok {
-		t.Fatalf("no slider of the podcasts' speed: %q", tt.Texts())
-	}
+	r, _ := tt.Find("Speed of podcasts")
 	if r.Y <= songs.Y || !tt.HasText("Podcasts") {
 		t.Errorf("the podcasts' row isn't under the songs': %v, %v", songs, r)
 	}

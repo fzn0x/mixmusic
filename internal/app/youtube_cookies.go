@@ -201,7 +201,7 @@ func (s *Accounts) YouTubeImportCookies(ctx context.Context, browser, profile st
 	cookies, undecrypted, err := s.a.browserCookies(ctx, spec)
 	switch {
 	case youtube.HasSigningCookie(cookies):
-		return s.a.youtubeSignIn(ctx, cookies)
+		return s.a.youtubeSignInFrom(ctx, cookies, b.id, profile)
 	case err != nil:
 		return AccountsStatus{}, b.problem(err, strings.TrimSpace(profile) != "")
 	case undecrypted:

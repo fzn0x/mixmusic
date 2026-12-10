@@ -34,8 +34,10 @@ type youtubeKept struct {
 	formerKey     bool
 	// ended are the sessions YouTube ended, by id, as MixMusic found them
 	// ended since it started: each stays kept, marked, until it's signed
-	// out of or in again, and the others go on.
-	ended map[string]bool
+	// out of or in again, or read again from its browser, and the others go
+	// on. renewed are the imported ones read again since they ended, once,
+	// and asks those that wait for the user's yes to be (youtube_renew.go).
+	ended, renewed, asks map[string]bool
 }
 
 // clone is a copy of k whose list the caller may change.
@@ -125,20 +127,6 @@ func (a *App) sessionClient(session youtubeSession) *youtube.Client {
 	c.SetAccount(session.authUser, session.channel)
 	c.OnCookies = func(cookies []*http.Cookie) { a.keepCookies(session.id, cookies) }
 	return c
-}
-
-// youtubeSessionEnded marks the session of id as one YouTube ended.
-func (a *App) youtubeSessionEnded(id string) {
-	k := &a.youtubeKept
-	k.mu.Lock()
-	defer k.mu.Unlock()
-	if k.index(id) < 0 {
-		return
-	}
-	if k.ended == nil {
-		k.ended = map[string]bool{}
-	}
-	k.ended[id] = true
 }
 
 // sessionNamed keeps name, as YouTube Music answered the session in use,
@@ -234,6 +222,11 @@ type YouTubeSession struct {
 	// ended.
 	Current bool `json:"current,omitempty"`
 	Ended   bool `json:"ended,omitempty"`
+	// Browser names the browser an imported session was read from, which
+	// MixMusic reads again once YouTube ends it, and AsksRenew is set while
+	// it waits for the user's yes to (YouTubeRenew).
+	Browser   string `json:"browser,omitempty"`
+	AsksRenew bool   `json:"asksRenew,omitempty"`
 }
 
 // youtubeSessionList lists the sessions kept, as the windows show them.
@@ -243,7 +236,10 @@ func (a *App) youtubeSessionList() []YouTubeSession {
 	defer k.mu.Unlock()
 	list := make([]YouTubeSession, len(k.list))
 	for i, s := range k.list {
-		list[i] = YouTubeSession{ID: s.id, Name: s.name, Email: s.email, Current: s.id == k.current, Ended: k.ended[s.id]}
+		list[i] = YouTubeSession{ID: s.id, Name: s.name, Email: s.email, Current: s.id == k.current, Ended: k.ended[s.id], AsksRenew: k.asks[s.id]}
+		if s.browser != "" {
+			list[i].Browser = browserName(s.browser)
+		}
 	}
 	return list
 }
@@ -278,6 +274,8 @@ func (s *Accounts) YouTubeSessionLogout(ctx context.Context, id string) error {
 		return err
 	}
 	delete(k.ended, id)
+	delete(k.renewed, id)
+	delete(k.asks, id)
 	if inUse {
 		a.youtube.SetCookies(nil) // what the session before was told
 		a.takeSession()

@@ -490,6 +490,13 @@ func (s *Accounts) YouTubeLogin(ctx context.Context) (AccountsStatus, error) {
 // addresses, or that is the same session of Google. One used then goes on
 // as the account and channel it used, when the new one reaches them.
 func (a *App) youtubeSignIn(ctx context.Context, cookies []*http.Cookie) (AccountsStatus, error) {
+	return a.youtubeSignInFrom(ctx, cookies, "", "")
+}
+
+// youtubeSignInFrom is youtubeSignIn of a session imported from the
+// browser of id, of profile, which reads it again once YouTube ends it
+// (youtube_renew.go); "" for a session of another way.
+func (a *App) youtubeSignInFrom(ctx context.Context, cookies []*http.Cookie, browser, profile string) (AccountsStatus, error) {
 	c := a.youtubeClient()
 	c.SetCookies(cookies)
 	me, err := c.UseFirstAccount(ctx)
@@ -501,7 +508,7 @@ func (a *App) youtubeSignIn(ctx context.Context, cookies []*http.Cookie) (Accoun
 		return AccountsStatus{}, wordedLater("YouTube Music did not accept the sign-in: "+err.Error(),
 			func() string { return locales.AccountSettingsYouTubeNotAccepted(ErrorText(err)) }, err)
 	}
-	session := youtubeSession{id: newSessionID(), authUser: c.AuthUser(), name: me.Name}
+	session := youtubeSession{id: newSessionID(), authUser: c.AuthUser(), name: me.Name, browser: browser, profile: strings.TrimSpace(profile)}
 	// The accounts it reaches, of the list of live sign-ins, name the
 	// sessions it takes the place of. Unread, it takes the place of none
 	// but its own.
@@ -524,6 +531,8 @@ func (a *App) youtubeSignIn(ctx context.Context, cookies []*http.Cookie) (Accoun
 			}
 		}
 		delete(k.ended, old.id)
+		delete(k.renewed, old.id)
+		delete(k.asks, old.id)
 		return true
 	})
 	k.list, k.current = append(k.list, session), session.id
@@ -584,7 +593,7 @@ func windowSession() ([]*http.Cookie, error) {
 func (s *Accounts) YouTubeLogout(ctx context.Context) error {
 	k := &s.a.youtubeKept
 	k.mu.Lock()
-	k.youtubeSessions, k.ended = youtubeSessions{}, nil
+	k.youtubeSessions, k.ended, k.renewed, k.asks = youtubeSessions{}, nil, nil, nil
 	s.a.youtube.SetCookies(nil)
 	err := s.a.youtubeStore.Clear()
 	k.mu.Unlock()

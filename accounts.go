@@ -11,7 +11,6 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
-	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -309,33 +308,8 @@ func (s *shell) youtubeAccount(c *ui.Context, yt app.YouTubeAccount) {
 		// whichever way the rows of the sign-in end.
 		defer s.youtubeCountryRow(c)
 		if !yt.SignedIn {
-			// One sign-in at a time, of the three ways.
-			busy := strings.HasPrefix(s.signingIn, "youtube")
-			if onPhone {
-				// A phone's web view reads no cookies, and Google may
-				// refuse it: a computer's sign-in comes in its place, and
-				// a Cookie header pasted (#901).
-				s.youtubeComputerSignIn(c, busy)
-				s.youtubeCookieSignIn(c, busy)
-				return
-			}
-			s.found(c, locales.AccountSettingsYouTubeSignInTitle(), locales.AccountSettingsYouTubeForm(), func() {
-				s.hint(c, locales.AccountSettingsYouTubeHint())
-				label := locales.AccountSettingsYouTubeSignInButton()
-				if s.signingIn == "youtube" {
-					label = locales.AccountSettingsWaitingWindow()
-				}
-				if s.button(c, "youtube-in", label, true).Disabled(busy).Clicked() {
-					s.youtubeCookies.problem, s.youtubePick = "", false
-					s.account("youtube", locales.AccountSettingsYouTubeSignedIn(), func(ctx context.Context) error {
-						_, err := s.svc.Accounts.YouTubeLogin(ctx)
-						return err
-					})
-				}
-				s.hint(c, locales.AccountSettingsYouTubeSession())
-			})
-			s.youtubeBrowserSignIn(c, busy)
-			s.youtubeCookieSignIn(c, busy)
+			s.youtubeAdd = youtubeAdding{}
+			s.youtubeSignInWays(c)
 			return
 		}
 		if yt.Error != "" {
@@ -344,18 +318,7 @@ func (s *shell) youtubeAccount(c *ui.Context, yt app.YouTubeAccount) {
 				s.alert(c, locales.AccountSettingsYouTubeRefused(), again, nil).Margin(12, 0)
 			})
 		}
-		who := locales.AccountSettingsSignedIn()
-		if yt.Account != nil {
-			who = locales.AccountSettingsSignedInAs(yt.Account.Name)
-		}
-		s.row(c, who, locales.AccountSettingsYouTubeSignedInDesc(), func() {
-			if s.button(c, "youtube-out", locales.AccountSettingsSignOut(), false).Clicked() {
-				s.ask(locales.AccountSettingsYouTubeSignOutTitle(), locales.AccountSettingsYouTubeSignOutBody(), locales.AccountSettingsSignOut(), func() {
-					s.youtubePick = false
-					s.account("", "", func(ctx context.Context) error { return s.svc.Accounts.YouTubeLogout(ctx) })
-				})
-			}
-		}, "sign out, log out")
+		s.youtubeSessions(c, yt)
 		s.youtubeChannels(c)
 		s.row(c, locales.AccountSettingsYouTubeHistoryTitle(), locales.AccountSettingsYouTubeHistoryDesc(), func() {
 			if s.switchOf(c.Key("youtube-history"), &s.set.YouTubeHistory).Label(locales.AccountSettingsYouTubeHistoryLabel()).Changed() {
@@ -363,6 +326,38 @@ func (s *shell) youtubeAccount(c *ui.Context, yt app.YouTubeAccount) {
 			}
 		})
 	})
+}
+
+// youtubeSignInWays are the ways to sign in to YouTube Music: signed out,
+// and once add account was chosen, signed in (#684).
+func (s *shell) youtubeSignInWays(c *ui.Context) {
+	// One sign-in at a time, of the three ways.
+	busy := strings.HasPrefix(s.signingIn, "youtube")
+	if onPhone {
+		// A phone's web view reads no cookies, and Google may refuse it: a
+		// computer's sign-in comes in its place, and a Cookie header
+		// pasted (#901).
+		s.youtubeComputerSignIn(c, busy)
+		s.youtubeCookieSignIn(c, busy)
+		return
+	}
+	s.found(c, locales.AccountSettingsYouTubeSignInTitle(), locales.AccountSettingsYouTubeForm(), func() {
+		s.hint(c, locales.AccountSettingsYouTubeHint())
+		label := locales.AccountSettingsYouTubeSignInButton()
+		if s.signingIn == "youtube" {
+			label = locales.AccountSettingsWaitingWindow()
+		}
+		if s.button(c, "youtube-in", label, true).Disabled(busy).Clicked() {
+			s.youtubeCookies.problem, s.youtubePick = "", false
+			s.account("youtube", locales.AccountSettingsYouTubeSignedIn(), func(ctx context.Context) error {
+				_, err := s.svc.Accounts.YouTubeLogin(ctx)
+				return err
+			})
+		}
+		s.hint(c, locales.AccountSettingsYouTubeSession())
+	})
+	s.youtubeBrowserSignIn(c, busy)
+	s.youtubeCookieSignIn(c, busy)
 }
 
 // youtubeCookieSignIn signs in to YouTube Music with the session of a
@@ -469,8 +464,9 @@ func (s *shell) youtubeSignIn(kind string, do func(ctx context.Context) error) {
 }
 
 // youtubeChannels chooses the account and channel YouTube Music is used
-// as, when the session has more than one, or when the one used is no
-// longer of it.
+// as, of every session kept (#684), when they have more than one, or when
+// the one used is no longer of its session. Those of a session YouTube
+// ended stay listed, and say so.
 func (s *shell) youtubeChannels(c *ui.Context) {
 	// The search of the settings finds the row by what it says, whichever
 	// it says, without asking YouTube for the session's channels.
@@ -479,11 +475,14 @@ func (s *shell) youtubeChannels(c *ui.Context) {
 		return
 	}
 	list := fetch(s, "channels", s.svc.Accounts.YouTubeChannels).value
-	current := slices.IndexFunc(list, func(ch youtube.AccountChannel) bool { return ch.Current })
-	if len(list) < 2 && (len(list) == 0 || current >= 0) {
+	current := slices.IndexFunc(list, func(ch app.YouTubeChannel) bool { return ch.Current })
+	live := slices.ContainsFunc(list, func(ch app.YouTubeChannel) bool { return !ch.Ended })
+	if !live || len(list) < 2 && current >= 0 {
 		return
 	}
-	accounts := slices.ContainsFunc(list, func(ch youtube.AccountChannel) bool { return ch.Email != list[0].Email })
+	// The session in use ended: the alert above tells, rather than this row.
+	inUseEnded := slices.ContainsFunc(list, func(ch app.YouTubeChannel) bool { return ch.Ended && ch.Session == s.youtubeInUseSession() })
+	accounts := slices.ContainsFunc(list, func(ch app.YouTubeChannel) bool { return ch.Email != list[0].Email })
 	labels := make([]string, len(list))
 	chosen := ""
 	for i, ch := range list {
@@ -494,7 +493,10 @@ func (s *shell) youtubeChannels(c *ui.Context) {
 		if accounts && ch.Email != "" {
 			labels[i] += " · " + ch.Email
 		}
-		if ch.Unswitchable {
+		switch {
+		case ch.Ended:
+			labels[i] += " · " + locales.AccountSettingsYouTubeEnded()
+		case ch.Unswitchable:
 			labels[i] += " · " + locales.AccountSettingsYouTubeUnswitchable()
 		}
 		if i == current {
@@ -506,7 +508,7 @@ func (s *shell) youtubeChannels(c *ui.Context) {
 		title, about = locales.AccountSettingsYouTubeAccountTitle(), locales.AccountSettingsYouTubeAccountAbout()
 	}
 	switch {
-	case current < 0:
+	case current < 0 && !inUseEnded:
 		about = locales.AccountSettingsYouTubeNoAccount()
 	case s.youtubePick:
 		about = locales.AccountSettingsYouTubeMultiple()
@@ -518,15 +520,10 @@ func (s *shell) youtubeChannels(c *ui.Context) {
 			case list[i].Unswitchable:
 				// It stays listed, and the one used stays chosen.
 				s.notes = append(s.notes, noticeOf(errors.New(locales.AccountSettingsYouTubeSwitchNamed(list[i].Name))))
+			case list[i].Ended:
+				s.notes = append(s.notes, noticeOf(errors.New(locales.AccountSettingsYouTubeAgain(locales.ErrorYouTubeSessionRejected()))))
 			default:
-				ch := list[i]
-				s.youtubePick = false
-				// The notice names the channel once switched, unless YouTube
-				// Music answered as the account itself, which the app tells.
-				s.account("", locales.AccountSettingsYouTubeUsingAs(ch.Name), func(ctx context.Context) error {
-					_, err := s.svc.Accounts.SetYouTubeChannel(ctx, ch)
-					return err
-				})
+				s.useYouTubeChannel(list[i])
 			}
 		}
 	}, words)

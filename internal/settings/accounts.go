@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"encoding/json"
 	"regexp"
 	"slices"
 	"strings"
@@ -62,9 +63,6 @@ type Accounts struct {
 	// LibrefmLoves sends the user's likes to Libre.fm as loves, and their
 	// unlikes as unloves, once they connected it.
 	LibrefmLoves bool `json:"librefmLoves"`
-	// YouTubeChannel is the brand channel the user uses YouTube Music as,
-	// by its page ID; "" is the account itself.
-	YouTubeChannel string `json:"youtubeChannel"`
 	// YouTubeHistory adds what the user plays to their history on YouTube
 	// Music, once they signed in, for its recommendations, and where they
 	// left episodes, which YouTube Music resumes them from.
@@ -92,19 +90,40 @@ func defaultAccounts() Accounts {
 	return a
 }
 
-// clean is a without the spaces around its IDs, without a channel that
-// isn't a page ID, with a quality of the music server it offers, and a
-// country of two letters, in upper case, or none.
+// clean is a without the spaces around its IDs, with a quality of the
+// music server it offers, and a country of two letters, in upper case, or
+// none.
 func (a Accounts) clean() Accounts {
 	a.SpotifyClientID = strings.TrimSpace(a.SpotifyClientID)
 	if !slices.Contains(ServerQualities, a.ServerQuality) {
 		a.ServerQuality = 0
 	}
-	if a.YouTubeChannel = strings.TrimSpace(a.YouTubeChannel); !pageIDRe.MatchString(a.YouTubeChannel) {
-		a.YouTubeChannel = ""
-	}
 	if a.YouTubeCountry = strings.ToUpper(strings.TrimSpace(a.YouTubeCountry)); !countryRe.MatchString(a.YouTubeCountry) {
 		a.YouTubeCountry = ""
 	}
 	return a
+}
+
+// PageID returns id, without the spaces around it, when it is the page ID
+// of a YouTube brand channel, a number; "" otherwise.
+func PageID(id string) string {
+	if id = strings.TrimSpace(id); pageIDRe.MatchString(id) {
+		return id
+	}
+	return ""
+}
+
+// FormerYouTubeChannel reads the brand channel that settings.json, data,
+// kept as youtubeChannel before #684, when MixMusic kept one session: its
+// page ID, "" for the account itself. had tells whether the file has the
+// key, which MixMusic writes no more: the session keeps its channel now.
+func FormerYouTubeChannel(data []byte) (pageID string, had bool) {
+	text, _ := Text(data)
+	var file struct {
+		Channel *string `json:"youtubeChannel"`
+	}
+	if json.Unmarshal(text, &file) != nil || file.Channel == nil {
+		return "", false
+	}
+	return PageID(*file.Channel), true
 }

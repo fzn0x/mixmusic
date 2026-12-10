@@ -103,6 +103,9 @@ func (a *App) knownAccountsStatus() AccountsStatus {
 		Lastfm:  a.lastfmAccount(),
 	}
 	status.Spotify.Profile = spotifyMe
+	if status.YouTube.SignedIn {
+		status.YouTube.Sessions = a.youtubeSessionList()
+	}
 	status.ListenBrainz = a.listenbrainzAccount()
 	status.Librefm = a.librefmAccount()
 	status.Server = a.serverAccount()

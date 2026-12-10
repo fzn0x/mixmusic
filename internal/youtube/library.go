@@ -90,7 +90,7 @@ func (c *Client) UseFirstAccount(ctx context.Context) (Account, error) {
 		return a, err
 	}
 	c.SetAccount(wasUser, wasPage)
-	c.reject()
+	c.reject(c.signing())
 	return Account{}, ErrSessionRejected
 }
 

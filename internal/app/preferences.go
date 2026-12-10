@@ -77,7 +77,6 @@ func (p *Preferences) Reset() (settings.Settings, error) {
 	d := settings.Default()
 	d.SpotifyClientID = cur.SpotifyClientID
 	d.SpotifyOn, d.YouTubeMusicOn, d.ServicesOffered = cur.SpotifyOn, cur.YouTubeMusicOn, cur.ServicesOffered
-	d.YouTubeChannel = cur.YouTubeChannel
 	d.YTDLPPath, d.JSRuntime = cur.YTDLPPath, cur.JSRuntime
 	d.CacheFolder, d.CacheWithDownloads = cur.CacheFolder, cur.CacheWithDownloads
 	d.DownloadsFolder = cur.DownloadsFolder

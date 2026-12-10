@@ -17,7 +17,6 @@ import (
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/store"
 	"github.com/fzn0x/mixmusic/internal/volume"
-	"github.com/fzn0x/mixmusic/internal/youtube"
 )
 
 // fileApp is an app of a folder of its own, whose settings.json holds
@@ -283,19 +282,6 @@ func TestReloadSettingsSignsOutOnNewClientID(t *testing.T) {
 	a.ReloadSettings()
 	if a.spotify.SignedIn() || a.auth.ClientID() != "another" {
 		t.Errorf("signed in %v, client ID %q", a.spotify.SignedIn(), a.auth.ClientID())
-	}
-}
-
-func TestReloadSettingsForgetsTheChannelsProfile(t *testing.T) {
-	a := fileApp(t, `{"youtubeChannel": "111"}`)
-	a.youtubeMe = &youtube.Account{Name: "The former channel"}
-	writeSettings(t, a.settings.Path(), `{"youtubeChannel": "222"}`)
-	a.ReloadSettings()
-	a.mu.Lock()
-	me := a.youtubeMe
-	a.mu.Unlock()
-	if me != nil {
-		t.Errorf("the profile of the former channel stays: %+v", me)
 	}
 }
 

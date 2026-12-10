@@ -44,11 +44,12 @@ func TestAudioAsAccountDataSyncID(t *testing.T) {
 		"another channel's":      {"222222222222222222222||100000000000000000001", "", true},
 		"the account's, no pair": {"100000000000000000001||", "", true},
 	} {
-		lists.Store(0)
 		a, _ := cookieApp(t, list(tc.syncID))
 		if _, err := (&Accounts{a}).YouTubePasteCookies(ctx, "SAPISID=pasted"); err != nil {
 			t.Fatal(err)
 		}
+		// Signing in read the list once, for the session's accounts.
+		lists.Store(0)
 		if id, err := a.audioAsAccountDataSyncID(ctx); id != "" || err != nil || lists.Load() != 0 {
 			t.Errorf("%s, the account itself: %q, %v after %d lists", name, id, err, lists.Load())
 		}

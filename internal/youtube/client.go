@@ -217,18 +217,22 @@ func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, 
 		req.Header.Set("X-Goog-Visitor-Id", v)
 	}
 	now := time.Now()
-	signed := !o.anonymous && c.signRequestAs(req, now, o.account)
+	session := ""
+	if !o.anonymous {
+		session = c.signRequestAs(req, now, o.account)
+	}
+	signed := session != ""
 	signedAs := c.signedAs(signed && o.account == nil)
 	res, err := c.HTTP.Do(req)
 	if err != nil {
 		return node{}, fmt.Errorf("youtube music: %w", err)
 	}
 	defer res.Body.Close()
-	if !o.anonymous {
-		c.keepCookies(res.Cookies(), now)
+	if signed {
+		c.keepCookies(session, res.Cookies(), now)
 	}
 	if signed && deniedStatus(res.StatusCode) && !refusable[endpoint] && !o.probe {
-		c.reject()
+		c.reject(session)
 	}
 	raw, err := io.ReadAll(io.LimitReader(res.Body, 32<<20))
 	if err != nil {
@@ -249,7 +253,7 @@ func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, 
 		c.setVisitorID(v)
 	}
 	if signed && accountEndpoints[endpoint] && loggedOut(n) && !o.probe {
-		c.reject()
+		c.reject(session)
 	}
 	if signed && !loggedOut(n) {
 		c.seePremium(signedAs, n)

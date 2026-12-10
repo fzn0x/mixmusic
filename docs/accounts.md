@@ -113,7 +113,10 @@ Settings › Accounts › YouTube Music offers four ways to sign in. The
 first is the simplest; the others are for when it can't open, or Google
 refuses it. A phone or a tablet signs in
 [from MixMusic on your computer](#on-a-phone-or-a-tablet), or with a
-pasted cookie header.
+pasted cookie header. Signed in, **add account** offers them again, to
+sign in with another Google account beside the first:
+[Several Google accounts and brand channels](#several-google-accounts-and-brand-channels)
+tells how.
 
 ![Settings › Accounts › YouTube Music, signed out: the sign in to youtube music button and a note on Google's own page, Import from a browser with Firefox chosen, Profile, "The browser's own", and the Import button, then Paste a cookie header, with its box and the sign in with it button](shots/accounts-youtube.webp)
 
@@ -241,20 +244,47 @@ computer pastes a cookie header, as below.
 
 ### Several Google accounts and brand channels
 
-A session can reach more than one Google account, when you signed in to
-several in the browser or the window, and an account can have brand
-channels, each with its own home feed, library and likes. When yours
-does, Settings › Accounts shows an **Account and channel** row (or
-**Channel**, for one account with brand channels), which lists each by
-name, with its handle and, for several accounts, its email. MixMusic uses
-the first account still signed in until you choose another there. An
-account signed out of since, as from another device, isn't listed.
+MixMusic keeps as many YouTube Music sessions as you sign in with. **Add
+account**, beside **Signed in as** in Settings › Accounts › YouTube Music,
+offers the four ways to sign in again, with **cancel** to close them: the
+session you sign in with joins the others, and MixMusic uses it at once.
+The sign-in window starts signed out of Google then, as Google would
+otherwise send it straight back as the account you have. Signing in again
+to an account MixMusic has already, in any session, takes the place of
+the session that used it.
+
+Each session is kept as the first one is: its cookies, the account and
+the brand channel it uses, and their name and email, encrypted on your
+computer, never in settings.json or a backup. One session can reach more
+than one Google account too, when the browser you imported it or pasted
+it from was signed in to several.
+
+The **Account and channel** row (or **Channel**, for one account with
+brand channels) lists every account of every session, and each brand
+channel they manage, grouped by email, with its handle and, for several
+accounts, its email. Choosing one switches to it at once, with no
+restart. Until you choose, MixMusic uses the first account of a new
+session still signed in. An account signed out of since, as from another
+device, isn't listed.
 
 - A brand channel that YouTube lists without the ID MixMusic needs shows in
   the list, but can't be chosen, and says so.
 - If YouTube Music still answers as the account itself after you choose a
   brand channel, MixMusic goes back to the one it used before, and tells
   you.
+
+While you're signed in, the picture of the account or channel in use sits
+in the top bar, beside the command palette's button. A click opens a menu
+of every account and channel, each with its picture, its name, its handle
+and, for several accounts, its email, a check on the one in use and
+**Add account** last: choose one to switch to it. Those MixMusic can't
+switch to show greyed out, saying why. **Switch YouTube Music account**,
+in the [command palette](settings.md#the-command-palette), opens the same menu.
+
+Each session has its own **sign out** in Settings › Accounts, which
+forgets that session alone; MixMusic goes on with the next one. **Sign out
+of all**, under them while there are several, signs out of every one, as
+[signing out](#signing-out) did with one.
 
 **Play audio as your account** asks as the account and channel you choose
 here, with one limit: yt-dlp can be told a brand channel, but not which
@@ -327,7 +357,25 @@ in settings.json, `""` for System.
 
 YouTube ends a session when you sign out of Google everywhere or change
 your password. Settings › Accounts then says that YouTube Music refused
-the sign-in: sign out there, then sign in again.
+the sign-in, and the rows of that session say that YouTube ended it, in
+the Account and channel list and the top bar's menu: sign out of that
+session, then sign in again. Your other sessions keep working, and you
+can switch to one of them meanwhile.
+
+A session you [imported from a browser](#import-from-a-browser) renews
+itself: MixMusic remembers the browser and the profile it came from, and
+once YouTube ends it, reads that browser again, once, the same way, with
+yt-dlp, within 90 seconds and with no click. It keeps what it read only
+when YouTube Music answers as the same Google account, by its email, and
+goes on with the account and channel the session used. When the browser
+can't be read, as an open browser may hold its cookies, or it no longer
+holds that account, Settings › Accounts asks you to sign out, then sign
+in again, as above. On macOS, reading Chrome or another browser made from
+Chromium can bring up a Keychain prompt for your password, so MixMusic
+asks first there, in a notice and under the session in Settings ›
+Accounts: choose **read again** to read it. Sessions from the sign-in
+window, **Sign in with your browser** or a pasted cookie header aren't
+read again.
 
 ## Spotify
 
@@ -561,7 +609,8 @@ checked.
 Each account has its button in Settings › Accounts, which asks first:
 
 - **YouTube Music: sign out.** MixMusic forgets your session; your library
-  stays on YouTube Music.
+  stays on YouTube Music. With several sessions, each has its sign out,
+  and **sign out of all** forgets every one.
 - **Spotify: sign out.** MixMusic forgets your Spotify sign-in.
 - **Last.fm: disconnect.** MixMusic forgets the connection; your scrobbles
   stay on Last.fm.

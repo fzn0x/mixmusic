@@ -14,7 +14,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/tools"
 	"github.com/fzn0x/mixmusic/internal/youtube"
 )
@@ -254,10 +253,7 @@ func TestImportCookies(t *testing.T) {
 		t.Fatal(err)
 	}
 	a, _ := cookieApp(t, signedIn(true))
-	set := a.settings.Get()
-	set.YouTubeChannel = "123456789012345678901"
-	a.settings.Set(set)
-	a.youtube.SetAuthUser(3)
+	a.youtube.SetAccount(3, "123456789012345678901")
 	browsers := fakeExport(t, string(jar), false, nil)
 
 	status, err := (&Accounts{a}).YouTubeImportCookies(context.Background(), "firefox", "")
@@ -273,7 +269,7 @@ func TestImportCookies(t *testing.T) {
 	if left := leftExports(t); len(left) != 0 {
 		t.Errorf("the browser's cookies were left in %q", left)
 	}
-	kept, err := a.youtubeStore.Load()
+	kept, err := loadInUse(a.youtubeStore)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -282,8 +278,8 @@ func TestImportCookies(t *testing.T) {
 		t.Errorf("kept %q, want %q", got, want)
 	}
 	// A new session starts as its first account, itself.
-	if kept.authUser != 0 || a.youtube.AuthUser() != 0 || a.youtube.Channel() != "" || a.settings.Get().YouTubeChannel != "" {
-		t.Errorf("signed in as account %d, channel %q", a.youtube.AuthUser(), a.settings.Get().YouTubeChannel)
+	if kept.authUser != 0 || kept.channel != "" || a.youtube.AuthUser() != 0 || a.youtube.Channel() != "" {
+		t.Errorf("signed in as account %d, channel %q", a.youtube.AuthUser(), a.youtube.Channel())
 	}
 }
 
@@ -300,7 +296,7 @@ func TestImportRefused(t *testing.T) {
 	if a.youtube.SignedIn() {
 		t.Error("signed in with a session YouTube Music refused")
 	}
-	if _, err := a.youtubeStore.Load(); err == nil {
+	if _, err := loadInUse(a.youtubeStore); err == nil {
 		t.Error("kept a session YouTube Music refused")
 	}
 	if left := leftExports(t); len(left) != 0 {
@@ -364,25 +360,9 @@ func TestPasteCookies(t *testing.T) {
 	if err != nil || !status.YouTube.SignedIn {
 		t.Fatalf("pasting a session: %+v, %v", status.YouTube, err)
 	}
-	kept, err := a.youtubeStore.Load()
+	kept, err := loadInUse(a.youtubeStore)
 	if err != nil || !slices.Contains(cookieNames(kept.cookies), "SAPISID=pasted") {
 		t.Errorf("kept %q, %v", cookieNames(kept.cookies), err)
-	}
-}
-
-// TestSignInKeepsSettingsEdits forgets the channel of the session before,
-// and keeps what an edit of settings.json changed since MixMusic read it.
-func TestSignInKeepsSettingsEdits(t *testing.T) {
-	a, _ := cookieApp(t, signedIn(true))
-	if _, err := (&Preferences{a}).Update(func(set *settings.Settings) { set.YouTubeChannel = "123456789012345678901" }); err != nil {
-		t.Fatal(err)
-	}
-	writeSettings(t, a.settings.Path(), `{"youtubeChannel": "123456789012345678901", "crossfade": 7}`)
-	if _, err := (&Accounts{a}).YouTubePasteCookies(context.Background(), "SAPISID=pasted"); err != nil {
-		t.Fatal(err)
-	}
-	if set := a.settings.Get(); set.YouTubeChannel != "" || set.Crossfade != 7 {
-		t.Errorf("after signing in, the channel is %q and the crossfade %d", set.YouTubeChannel, set.Crossfade)
 	}
 }
 
@@ -450,27 +430,27 @@ func TestChooseAccountAndChannel(t *testing.T) {
 	if r := last.Load(); r.Header.Get("X-Goog-AuthUser") != "1" || r.Header.Get("X-Goog-PageId") != band.PageID {
 		t.Errorf("the account was read as %q, %q", r.Header.Get("X-Goog-AuthUser"), r.Header.Get("X-Goog-PageId"))
 	}
-	if a.settings.Get().YouTubeChannel != band.PageID {
-		t.Errorf("the channel kept is %q", a.settings.Get().YouTubeChannel)
+	if keptChannel(t, a) != band.PageID {
+		t.Errorf("the channel kept is %q", keptChannel(t, a))
 	}
 	if list, _ := s.YouTubeChannels(ctx); list[0].Current || !list[1].Current {
 		t.Errorf("after choosing: %+v", list)
 	}
 	// YouTube changed a cookie meanwhile, last in the menu the list asks of
 	// the other account: the account in use stays with it.
-	kept, err := a.youtubeStore.Load()
+	kept, err := loadInUse(a.youtubeStore)
 	if err != nil || kept.authUser != 1 || !slices.Contains(cookieNames(kept.cookies), "SIDCC=changed") {
 		t.Errorf("kept account %d with %q, %v", kept.authUser, cookieNames(kept.cookies), err)
 	}
 
 	// A channel that isn't one of the session any more is none of the list.
-	if _, err := s.SetYouTubeChannel(ctx, youtube.AccountChannel{AuthUser: 1, PageID: "333333333333333333333"}); err != nil {
+	if _, err := s.SetYouTubeChannel(ctx, YouTubeChannel{AccountChannel: youtube.AccountChannel{AuthUser: 1, PageID: "333333333333333333333"}}); err != nil {
 		t.Fatal(err)
 	}
 	if list, _ := s.YouTubeChannels(ctx); list[0].Current || list[1].Current {
 		t.Errorf("a channel gone is current: %+v", list)
 	}
-	if _, err := s.SetYouTubeChannel(ctx, youtube.AccountChannel{AuthUser: -1}); err == nil {
+	if _, err := s.SetYouTubeChannel(ctx, YouTubeChannel{AccountChannel: youtube.AccountChannel{AuthUser: -1}}); err == nil {
 		t.Error("chose an account that can't be")
 	}
 }

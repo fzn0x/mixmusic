@@ -2,8 +2,11 @@ package app
 
 import (
 	"bytes"
+	"errors"
 	"net/http"
 	"path/filepath"
+	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -42,9 +45,26 @@ func testYouTube(t *testing.T, keep keeper, seal sealer) *youtubeStore {
 
 var testCookies = []*http.Cookie{{Name: "SAPISID", Value: "x", Domain: ".youtube.com", Path: "/", Secure: true}}
 
+// oneSession is the sessions of one, of the cookies given.
+func oneSession(cookies []*http.Cookie, authUser int) youtubeSessions {
+	return youtubeSessions{list: []youtubeSession{{id: "first", cookies: cookies, authUser: authUser}}, current: "first"}
+}
+
+// loadInUse reads the session in use of those s keeps.
+func loadInUse(s *youtubeStore) (youtubeSession, error) {
+	kept, err := s.Load()
+	if err != nil {
+		return youtubeSession{}, err
+	}
+	if session, ok := kept.inUse(); ok {
+		return session, nil
+	}
+	return youtubeSession{}, errors.New("no session in use")
+}
+
 func loadCookies(t *testing.T, s *youtubeStore) []*http.Cookie {
 	t.Helper()
-	session, err := s.Load()
+	session, err := loadInUse(s)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -62,10 +82,10 @@ func TestYouTubeStore(t *testing.T) {
 	t.Run("store", func(t *testing.T) {
 		k := newKeeper()
 		s := testYouTube(t, k, fakeSealer{})
-		if err := s.Save(youtubeSession{cookies: testCookies}); err != nil {
+		if err := s.Save(oneSession(testCookies, 0)); err != nil {
 			t.Fatal(err)
 		}
-		if err := s.Save(youtubeSession{cookies: testCookies}); err != nil {
+		if err := s.Save(oneSession(testCookies, 0)); err != nil {
 			t.Fatal(err)
 		}
 		if len(k.kept[youtubeKeySecret]) != 32 || !exists(s.sealed()) || exists(s.plain()) {
@@ -79,7 +99,7 @@ func TestYouTubeStore(t *testing.T) {
 	})
 	t.Run("sealed key", func(t *testing.T) {
 		s := testYouTube(t, unavailableKeeper(), fakeSealer{})
-		if err := s.Save(youtubeSession{cookies: testCookies}); err != nil {
+		if err := s.Save(oneSession(testCookies, 0)); err != nil {
 			t.Fatal(err)
 		}
 		if !exists(s.key.sealed) || !exists(s.sealed()) || exists(s.plain()) {
@@ -90,7 +110,7 @@ func TestYouTubeStore(t *testing.T) {
 	})
 	t.Run("no store", func(t *testing.T) {
 		s := testYouTube(t, unavailableKeeper(), nil)
-		if err := s.Save(youtubeSession{cookies: testCookies}); err != nil {
+		if err := s.Save(oneSession(testCookies, 0)); err != nil {
 			t.Fatal(err)
 		}
 		if !exists(s.plain()) || exists(s.sealed()) {
@@ -117,31 +137,41 @@ func TestYouTubeStore(t *testing.T) {
 			loadCookies(t, s)
 		}
 	})
-	// The account the session uses stays beside its cookies; the first
-	// account's session is kept as its cookies alone, as before.
-	t.Run("account", func(t *testing.T) {
+	// Each session keeps its account and channel beside its cookies, with
+	// what names it and the browser it was imported from.
+	t.Run("sessions", func(t *testing.T) {
 		s := testYouTube(t, newKeeper(), nil)
-		if err := s.Save(youtubeSession{cookies: testCookies, authUser: 2}); err != nil {
+		other := []*http.Cookie{{Name: "SAPISID", Value: "y"}}
+		want := youtubeSessions{list: []youtubeSession{
+			{id: "a", cookies: testCookies, authUser: 2, channel: "111", name: "Ada Records", email: "ada@example.com", browser: "firefox", profile: "work"},
+			{id: "b", cookies: other, name: "Bob", email: "bob@example.com"},
+		}, current: "b"}
+		if err := s.Save(want); err != nil {
 			t.Fatal(err)
 		}
 		s.cached = nil
-		if got, err := s.Load(); err != nil || got.authUser != 2 {
-			t.Fatalf("loaded the account %d, %v", got.authUser, err)
+		got, err := s.Load()
+		if err != nil {
+			t.Fatal(err)
 		}
-		loadCookies(t, s)
-		s.Save(youtubeSession{cookies: testCookies})
-		data, err := s.load()
-		if err != nil || !bytes.HasPrefix(data, []byte(`[{"name":"SAPISID"`)) {
-			t.Errorf("the first account's session is kept as %s, %v", data, err)
+		if got.current != "b" || got.former || len(got.list) != 2 {
+			t.Fatalf("loaded %+v", got)
 		}
-		if got := loadCookies(t, s); got[0].Domain != ".youtube.com" {
-			t.Errorf("loaded %+v", got[0])
+		for i, w := range want.list {
+			g := got.list[i]
+			g.cookies, w.cookies = nil, nil
+			if !reflect.DeepEqual(g, w) {
+				t.Errorf("session %d = %+v, want %+v", i, g, w)
+			}
+		}
+		if got.list[1].cookies[0].Value != "y" || got.list[0].cookies[0].Domain != ".youtube.com" {
+			t.Errorf("cookies %+v, %+v", got.list[0].cookies[0], got.list[1].cookies[0])
 		}
 	})
 	t.Run("clear", func(t *testing.T) {
 		k := newKeeper()
 		s := testYouTube(t, k, fakeSealer{})
-		if err := s.Save(youtubeSession{cookies: testCookies}); err != nil {
+		if err := s.Save(oneSession(testCookies, 0)); err != nil {
 			t.Fatal(err)
 		}
 		if err := s.Clear(); err != nil {
@@ -154,4 +184,81 @@ func TestYouTubeStore(t *testing.T) {
 			t.Error("a session was loaded after clearing")
 		}
 	})
+}
+
+// TestYouTubeStoreBefore684 reads the session file of the versions before
+// #684 once, as the first session, whichever of its two forms it has, and
+// keeps it as of #684 once saved.
+func TestYouTubeStoreBefore684(t *testing.T) {
+	for _, c := range []struct {
+		name, file string
+		authUser   int
+	}{
+		{"cookies", `[{"name":"SAPISID","value":"x","domain":".youtube.com","path":"/","secure":true,"httpOnly":false}]`, 0},
+		{"account", `{"cookies":[{"name":"SAPISID","value":"x","domain":".youtube.com","path":"/","secure":true,"httpOnly":false}],"authUser":2}`, 2},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			s := testYouTube(t, newKeeper(), nil)
+			if err := s.save([]byte(c.file)); err != nil {
+				t.Fatal(err)
+			}
+			s.cached = nil
+			kept, err := s.Load()
+			if err != nil {
+				t.Fatal(err)
+			}
+			first, ok := kept.inUse()
+			if !kept.former || len(kept.list) != 1 || !ok || first.id == "" || first.authUser != c.authUser || first.channel != "" {
+				t.Fatalf("loaded %+v", kept)
+			}
+			loadCookies(t, s)
+			if err := s.Save(kept); err != nil {
+				t.Fatal(err)
+			}
+			data, err := s.load()
+			if err != nil || !bytes.HasPrefix(data, []byte(`{"sessions":[{"id":"`+first.id+`"`)) {
+				t.Errorf("kept as %.40s…, %v", data, err)
+			}
+			again, err := s.Load()
+			if err != nil || again.former || again.current != first.id || again.list[0].authUser != c.authUser {
+				t.Errorf("read again %+v, %v", again, err)
+			}
+		})
+	}
+}
+
+// TestYouTubeChannelMovesIntoSession reads today's files once: the session
+// of youtube-session.bin, of the second account, and the brand channel
+// settings.json keeps beside it, which goes into that session as it's kept
+// as of #684. settings.json keeps its other settings, without the key.
+func TestYouTubeChannelMovesIntoSession(t *testing.T) {
+	a := fileApp(t, `{"youtubeChannel": "112233445566778899", "crossfade": 7}`)
+	a.youtubeStore = testYouTube(t, newKeeper(), nil)
+	today := `{"cookies":[{"name":"SAPISID","value":"x","domain":".youtube.com","path":"/","secure":true,"httpOnly":false}],"authUser":1}`
+	if err := a.youtubeStore.save([]byte(today)); err != nil {
+		t.Fatal(err)
+	}
+	a.openYouTube()
+	if !a.youtube.SignedIn() || a.youtube.AuthUser() != 1 || a.youtube.Channel() != "112233445566778899" {
+		t.Errorf("signed in %v, as account %d, channel %q", a.youtube.SignedIn(), a.youtube.AuthUser(), a.youtube.Channel())
+	}
+	a.youtubeStore.cached = nil
+	kept, err := a.youtubeStore.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if session, ok := kept.inUse(); kept.former || !ok || session.authUser != 1 || session.channel != "112233445566778899" {
+		t.Errorf("kept %+v", kept)
+	}
+	text := readSettings(t, a.settings.Path())
+	if strings.Contains(text, "youtubeChannel") || !strings.Contains(text, `"crossfade": 7`) {
+		t.Errorf("settings.json is\n%s", text)
+	}
+
+	// Read again, as at the next start, the sessions are as kept.
+	a.youtubeKept.youtubeSessions = youtubeSessions{}
+	a.openYouTube()
+	if a.youtube.AuthUser() != 1 || a.youtube.Channel() != "112233445566778899" {
+		t.Errorf("the next start uses account %d, channel %q", a.youtube.AuthUser(), a.youtube.Channel())
+	}
 }

@@ -99,6 +99,7 @@ func (s *shell) commands() []command {
 	cmds = append(cmds, s.backupCommands()...)
 	cmds = append(cmds, s.themeCommands...)
 	cmds = append(cmds, s.floatingLyricsCommands()...)
+	cmds = append(cmds, s.miniShapeCommands()...)
 	// Full screen, and the full-screen player (#605).
 	cmds = append(cmds, s.fullScreenCommands()...)
 	cmds = append(cmds, s.lyricStyleCommands()...)

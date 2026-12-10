@@ -7692,6 +7692,24 @@ func (msgs Messages) CmdIdentify() string {
 	return Catalog.Format(msgs.locale, "cmdIdentify", nil)
 }
 
+// CmdMiniShape says "Mini player shape: {shape}"
+// in the language the app shows.
+//
+// Three commands of the command palette, one for each shape of the mini
+// player. {shape} is its name: Strip, Bar or Card (miniShapeStrip,
+// miniShapeBar, miniShapeCard).
+func CmdMiniShape(shape string) string { return In(i18n.Locale()).CmdMiniShape(shape) }
+
+// CmdMiniShape says "Mini player shape: {shape}"
+// in the language of msgs.
+//
+// Three commands of the command palette, one for each shape of the mini
+// player. {shape} is its name: Strip, Bar or Card (miniShapeStrip,
+// miniShapeBar, miniShapeCard).
+func (msgs Messages) CmdMiniShape(shape string) string {
+	return Catalog.Format(msgs.locale, "cmdMiniShape", map[string]any{"shape": shape})
+}
+
 // CmdNormalPitch says "Normal pitch"
 // in the language the app shows.
 //
@@ -11576,6 +11594,38 @@ func DesktopSettingsMediaKeysTitle() string { return In(i18n.Locale()).DesktopSe
 // in the language of msgs.
 func (msgs Messages) DesktopSettingsMediaKeysTitle() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsMediaKeysTitle", nil)
+}
+
+// DesktopSettingsMiniShapeAbout says "A slim strip without the cover, a bar with the cover beside what plays, or a card led by the cover. Dragging the edge…"
+// in the language the app shows.
+//
+// The description of the Mini player shape row in Settings › Desktop ›
+// On the desktop.
+func DesktopSettingsMiniShapeAbout() string { return In(i18n.Locale()).DesktopSettingsMiniShapeAbout() }
+
+// DesktopSettingsMiniShapeAbout says "A slim strip without the cover, a bar with the cover beside what plays, or a card led by the cover. Dragging the edge…"
+// in the language of msgs.
+//
+// The description of the Mini player shape row in Settings › Desktop ›
+// On the desktop.
+func (msgs Messages) DesktopSettingsMiniShapeAbout() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsMiniShapeAbout", nil)
+}
+
+// DesktopSettingsMiniShapeTitle says "Mini player shape"
+// in the language the app shows.
+//
+// The row of Settings › Desktop › On the desktop where the mini
+// player's shape is chosen: Strip, Bar or Card.
+func DesktopSettingsMiniShapeTitle() string { return In(i18n.Locale()).DesktopSettingsMiniShapeTitle() }
+
+// DesktopSettingsMiniShapeTitle says "Mini player shape"
+// in the language of msgs.
+//
+// The row of Settings › Desktop › On the desktop where the mini
+// player's shape is chosen: Strip, Bar or Card.
+func (msgs Messages) DesktopSettingsMiniShapeTitle() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsMiniShapeTitle", nil)
 }
 
 // DesktopSettingsNewEpisodesAbout says "Tell of each show you follow that has a new episode."
@@ -31754,6 +31804,78 @@ func MiniSeekValue(at string, total string) string { return In(i18n.Locale()).Mi
 // in the language of msgs.
 func (msgs Messages) MiniSeekValue(at string, total string) string {
 	return Catalog.Format(msgs.locale, "miniSeekValue", map[string]any{"at": at, "total": total})
+}
+
+// MiniShape says "Shape"
+// in the language the app shows.
+//
+// The item of the mini player's right-click menu that opens the choice of
+// its shapes: Strip, Bar and Card.
+func MiniShape() string { return In(i18n.Locale()).MiniShape() }
+
+// MiniShape says "Shape"
+// in the language of msgs.
+//
+// The item of the mini player's right-click menu that opens the choice of
+// its shapes: Strip, Bar and Card.
+func (msgs Messages) MiniShape() string {
+	return Catalog.Format(msgs.locale, "miniShape", nil)
+}
+
+// MiniShapeBar says "Bar"
+// in the language the app shows.
+//
+// The mini player's usual shape: the cover on the left, what plays and the
+// transport beside it. A choice in the Shape menu of the mini player, in
+// Settings › Desktop, and the {shape} of cmdMiniShape.
+func MiniShapeBar() string { return In(i18n.Locale()).MiniShapeBar() }
+
+// MiniShapeBar says "Bar"
+// in the language of msgs.
+//
+// The mini player's usual shape: the cover on the left, what plays and the
+// transport beside it. A choice in the Shape menu of the mini player, in
+// Settings › Desktop, and the {shape} of cmdMiniShape.
+func (msgs Messages) MiniShapeBar() string {
+	return Catalog.Format(msgs.locale, "miniShapeBar", nil)
+}
+
+// MiniShapeCard says "Card"
+// in the language the app shows.
+//
+// The mini player's tall shape: the cover on top, what plays, the line of
+// the lyrics sung and the transport under it. A choice in the Shape menu of
+// the mini player, in Settings › Desktop, and the {shape} of
+// cmdMiniShape.
+func MiniShapeCard() string { return In(i18n.Locale()).MiniShapeCard() }
+
+// MiniShapeCard says "Card"
+// in the language of msgs.
+//
+// The mini player's tall shape: the cover on top, what plays, the line of
+// the lyrics sung and the transport under it. A choice in the Shape menu of
+// the mini player, in Settings › Desktop, and the {shape} of
+// cmdMiniShape.
+func (msgs Messages) MiniShapeCard() string {
+	return Catalog.Format(msgs.locale, "miniShapeCard", nil)
+}
+
+// MiniShapeStrip says "Strip"
+// in the language the app shows.
+//
+// The mini player's slimmest shape: no cover, the title and the artists on
+// one line, the transport and the volume. A choice in the Shape menu of the
+// mini player, in Settings › Desktop, and the {shape} of cmdMiniShape.
+func MiniShapeStrip() string { return In(i18n.Locale()).MiniShapeStrip() }
+
+// MiniShapeStrip says "Strip"
+// in the language of msgs.
+//
+// The mini player's slimmest shape: no cover, the title and the artists on
+// one line, the transport and the volume. A choice in the Shape menu of the
+// mini player, in Settings › Desktop, and the {shape} of cmdMiniShape.
+func (msgs Messages) MiniShapeStrip() string {
+	return Catalog.Format(msgs.locale, "miniShapeStrip", nil)
 }
 
 // MiniWindowTitle says "MixMusic mini player"

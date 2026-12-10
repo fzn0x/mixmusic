@@ -114,17 +114,23 @@ func between(a, b mygo.Rectangle, t float64) mygo.Rectangle {
 type miniLimit struct{ min, max float32 }
 
 // miniLimits are the mini player's window's heights, at 100%: those of the
-// player alone, those of the player as tall as it opened beside the panel
-// while it shows, and none while the window moves.
+// player alone, which are the strip's least and none at most, so that a
+// drag of the window's edge may reach any shape (minishape.go); those of
+// the player as tall as it opened beside the panel while it shows, at most
+// as tall as its shape; and no largest while the window moves.
 func (s *shell) miniLimits() miniLimit {
 	m := &s.mini
 	switch {
 	case m.move != nil:
-		return miniLimit{min: miniMinHeight}
+		return miniLimit{min: miniStripMinHeight}
 	case m.shown != "":
-		return miniLimit{min: m.part + miniPanelHeight, max: miniArt + miniPanelHeight}
+		lim := miniLimit{min: m.part + miniPanelHeight}
+		if tall := miniMaxHeight(s.miniShapeNow()); tall > 0 {
+			lim.max = tall + miniPanelHeight
+		}
+		return lim
 	}
-	return miniLimit{min: miniMinHeight, max: miniArt}
+	return miniLimit{min: miniStripMinHeight}
 }
 
 // limitMini sets the limits of miniLimits on the window, at the zoom.
@@ -132,10 +138,10 @@ func (s *shell) limitMini() {
 	lim, z := s.miniLimits(), s.zoomOf()
 	scale := func(n float32) int { return int(math.Ceil(float64(n * z))) }
 	if lim.max == 0 {
-		s.mini.win.limit(scale(miniMinWidth), scale(lim.min), 0)
+		s.mini.win.limit(scale(miniStripMinWidth), scale(lim.min), 0)
 		return
 	}
-	s.mini.win.limit(scale(miniMinWidth), scale(lim.min), scale(lim.max))
+	s.mini.win.limit(scale(miniStripMinWidth), scale(lim.min), scale(lim.max))
 }
 
 // growMini has the window grow for the panel, once this frame is drawn:

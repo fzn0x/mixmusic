@@ -8,6 +8,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -47,7 +48,7 @@ func OpenMini(a *app.App) *mygo.Window {
 // miniWindow is the mini player's window: a small one over the others, or
 // on an iPad a window of the system's own, beside them (#913).
 func (s *shell) miniWindow() mygo.WindowOptions {
-	w, h, minW, minH, maxH := miniSize(s.set.Zoom)
+	w, h, minW, minH, maxH := miniSize(s.set.MiniShape, s.set.Zoom)
 	return mygo.WindowOptions{
 		// An iPad's is a window of the system's own, beside MixMusic's
 		// and other apps' (#913); a computer's floats over them.
@@ -69,10 +70,12 @@ func (s *shell) miniWindow() mygo.WindowOptions {
 	}
 }
 
-// miniView builds the mini player: the artwork the height of the player,
-// what plays with the buttons of the panels and the transport beside it,
-// buttons that open MixMusic or close the window, and the progress along
-// its foot, which seeks. The panel shows above or below it, where the
+// miniView builds the mini player in its shape (minishape.go). A bar is the
+// artwork the height of the player, what plays with the buttons of the
+// panels and the transport beside it; a strip (ministrip.go) has no
+// artwork, and a card (minicard.go) leads with it. All have buttons that
+// open MixMusic or close the window, and the progress along their foot,
+// which seeks. The panel shows above or below the player, where the
 // window grows for it (minipanel.go). Dragging it anywhere but its
 // controls moves the window.
 func (s *shell) miniView(c *ui.Context) {
@@ -89,9 +92,7 @@ func (s *shell) miniView(c *ui.Context) {
 	k := &s.lk
 	w, h := c.Size()
 	part, room := s.miniHeights(h)
-	// The artwork is square, but narrower in a narrow window, which it
-	// leaves the transport.
-	side := min(part, max(w-miniRoom, 0))
+	shape := s.miniShape(c, w, h, part)
 	_, ok := s.st.Current()
 	// A click in it leaves the focus where it was: the mini player runs no
 	// shortcuts (#38), and Space would press the button clicked last again.
@@ -105,15 +106,34 @@ func (s *shell) miniView(c *ui.Context) {
 	root.ContextMenu(s.miniMenu)
 	s.ground(c, root)
 	root.Children(func() {
-		ui.Row(c.Key("mini-player")).Height(part).Shrink(0).Children(func() {
-			s.miniArtwork(c, side, part)
-			s.miniBody(c, w-side)
+		seekLine := func() {
 			if ok && !s.st.Live {
 				// The progress reads left to right in every language: built in a
 				// box over the player that the pointer passes through.
 				ui.Box(c.Key("mini-seek-line")).Direction(ui.LeftToRight).Absolute().Fill().PassThrough().Children(func() { s.miniSeek(c, w) })
 			}
-		})
+		}
+		switch shape {
+		case settings.MiniStrip:
+			ui.Row(c.Key("mini-player")).Height(part).Shrink(0).Children(func() {
+				s.miniStrip(c, w)
+				seekLine()
+			})
+		case settings.MiniCard:
+			ui.Column(c.Key("mini-player")).Height(part).Shrink(0).Children(func() {
+				s.miniCard(c, w)
+				seekLine()
+			})
+		default:
+			ui.Row(c.Key("mini-player")).Height(part).Shrink(0).Children(func() {
+				// The artwork is square, but narrower in a narrow window, which it
+				// leaves the transport.
+				side := min(part, max(w-miniRoom, 0))
+				s.miniPicture(c, side, part, miniArt, nil)
+				s.miniBody(c, w-side)
+				seekLine()
+			})
+		}
 		if room > 0 {
 			s.miniPanel(c, w, room)
 		}
@@ -133,20 +153,35 @@ func (s *shell) miniView(c *ui.Context) {
 	s.overlay(c)
 }
 
-// miniArtwork is the artwork of what plays, side wide and as tall as the
-// player.
-func (s *shell) miniArtwork(c *ui.Context, side, h float32) {
-	art := ui.Box(c.Key("mini-art")).Size(side, h).Shrink(0).Clip()
+// miniPicture is the picture of what plays, w wide and h high, the artwork
+// loaded at px, and what over builds above it: the area of a bar and of a
+// card that shows it, which shows no other image than the artwork yet. An h
+// of 0 leaves it the height its box is given.
+func (s *shell) miniPicture(c *ui.Context, w, h, px float32, over func()) {
+	art := ui.Box(c.Key("mini-art")).Width(w).Clip()
+	if h > 0 {
+		art.Height(h).Shrink(0)
+	} else {
+		art.Grow(1).MinHeight(0)
+	}
 	var b *ui.Bitmap
 	if cur, ok := s.st.Current(); ok {
-		b = s.art.getLarge(c, s.artAt(cur.Track.Artwork, miniArt), s.artPixels(miniArt))
+		b = s.art.getLarge(c, s.artAt(cur.Track.Artwork, px), s.artPixels(px))
 	}
 	if b == nil {
 		art.Background(s.lk.surface3)
 	}
 	art.Children(func() {
 		if b != nil {
-			ui.Image(c, b).Size(side, h).Fit(ui.Cover)
+			img := ui.Image(c, b).Fit(ui.Cover)
+			if h > 0 {
+				img.Size(w, h)
+			} else {
+				img.Fill()
+			}
+		}
+		if over != nil {
+			over()
 		}
 	})
 }
@@ -155,47 +190,78 @@ func (s *shell) miniArtwork(c *ui.Context, side, h float32) {
 // title with the window's buttons, the artists and the time with the
 // panels' buttons, and the transport.
 func (s *shell) miniBody(c *ui.Context, w float32) {
-	k := &s.lk
-	cur, ok := s.st.Current()
 	ui.Column(c).Grow(1).MinWidth(0).Padding(2, 0, miniSeekRoom-4).PaddingStart(12).PaddingEnd(4).
 		Gap(4).Justify(ui.Center).Children(func() {
-		title, line := k.words(locales.MiniRowNothingPlaying()), locales.MiniRowPlaySomething()
-		if ok {
-			title, line = cur.Track.Title, names(cur.Track.Artists)
-		}
-		if ok && s.st.Waiting {
-			line = locales.PlayerWaiting(line)
-		}
 		ui.Column(c).MinWidth(0).Children(func() {
-			ui.Row(c).Gap(2).AlignItems(ui.Center).MinWidth(0).Children(func() {
-				ui.Text(c, title).FontSize(k.size(1.25)).FontWeight(k.titleWeight()).Font(k.display).
-					LetterSpacing(k.tracking(-0.02, k.size(1.25))).SingleLine().Grow(1).MinWidth(0).PaddingEnd(6)
-				// Both close this window once this frame is drawn: on Linux
-				// the frame draws in the window's GL area, and GTK crashed
-				// finishing it once the window was gone (#37).
-				if s.miniButton(c, "mini-open", "mini", locales.MiniRowOpen(), false, 26, 15).Clicked() {
-					go s.svc.System.ShowMainWindow()
-				}
-				if s.miniButton(c, "mini-close", "close", locales.MiniRowClose(), false, 26, 15).Clicked() {
-					go s.win.Close()
-				}
-			})
-			ui.Row(c).Gap(6).AlignItems(ui.Center).MinWidth(0).Children(func() {
-				if ok {
-					s.sourceMark(c, cur.Track.Source, false)
-				}
-				ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().Grow(1).MinWidth(0)
-				switch {
-				case ok && s.st.Live:
-					ui.Text(c, k.sentence(locales.PlayerLive())).FontSize(k.captionSize()).TextColor(k.accent).Shrink(0).SingleLine()
-				case ok:
-					ui.Text(c, clock(s.st.Position)+" / "+clockLength(s.miniDuration())).Direction(ui.LeftToRight).FontSize(k.captionSize()).
-						TextColor(k.muted).FontFeatures("tnum").Shrink(0).SingleLine()
-				}
-				s.miniPanelButtons(c)
-			})
+			s.miniTitleRow(c, true)
+			s.miniLineRow(c)
 		})
 		s.miniControls(c, w-16)
+	})
+}
+
+// miniNowPlaying is the title and the artists of what plays, or the words
+// of a mini player with nothing to play, and whether something plays.
+func (s *shell) miniNowPlaying() (title, line string, ok bool) {
+	k := &s.lk
+	cur, ok := s.st.Current()
+	title, line = k.words(locales.MiniRowNothingPlaying()), locales.MiniRowPlaySomething()
+	if ok {
+		title, line = cur.Track.Title, names(cur.Track.Artists)
+	}
+	if ok && s.st.Waiting {
+		line = locales.PlayerWaiting(line)
+	}
+	return title, line, ok
+}
+
+// miniTitleRow is the title of what plays, with the window's buttons after
+// it when buttons is set.
+func (s *shell) miniTitleRow(c *ui.Context, buttons bool) {
+	k := &s.lk
+	title, _, _ := s.miniNowPlaying()
+	ui.Row(c).Gap(2).AlignItems(ui.Center).MinWidth(0).Children(func() {
+		ui.Text(c, title).FontSize(k.size(1.25)).FontWeight(k.titleWeight()).Font(k.display).
+			LetterSpacing(k.tracking(-0.02, k.size(1.25))).SingleLine().Grow(1).MinWidth(0).PaddingEnd(6)
+		if buttons {
+			s.miniWindowButtons(c, 26, 15)
+		}
+	})
+}
+
+// miniWindowButtons are the buttons that open MixMusic and close the
+// window, size wide and high, their icons glyph high.
+func (s *shell) miniWindowButtons(c *ui.Context, size, glyph float32) {
+	// Both close this window once this frame is drawn: on Linux
+	// the frame draws in the window's GL area, and GTK crashed
+	// finishing it once the window was gone (#37).
+	if s.miniButton(c, "mini-open", "mini", locales.MiniRowOpen(), false, size, glyph).Clicked() {
+		go s.svc.System.ShowMainWindow()
+	}
+	if s.miniButton(c, "mini-close", "close", locales.MiniRowClose(), false, size, glyph).Clicked() {
+		go s.win.Close()
+	}
+}
+
+// miniLineRow is the artists of what plays and the time, with the panels'
+// buttons.
+func (s *shell) miniLineRow(c *ui.Context) {
+	k := &s.lk
+	cur, ok := s.st.Current()
+	_, line, _ := s.miniNowPlaying()
+	ui.Row(c).Gap(6).AlignItems(ui.Center).MinWidth(0).Children(func() {
+		if ok {
+			s.sourceMark(c, cur.Track.Source, false)
+		}
+		ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().Grow(1).MinWidth(0)
+		switch {
+		case ok && s.st.Live:
+			ui.Text(c, k.sentence(locales.PlayerLive())).FontSize(k.captionSize()).TextColor(k.accent).Shrink(0).SingleLine()
+		case ok:
+			ui.Text(c, clock(s.st.Position)+" / "+clockLength(s.miniDuration())).Direction(ui.LeftToRight).FontSize(k.captionSize()).
+				TextColor(k.muted).FontFeatures("tnum").Shrink(0).SingleLine()
+		}
+		s.miniPanelButtons(c)
 	})
 }
 
@@ -209,40 +275,7 @@ func (s *shell) miniControls(c *ui.Context, w float32) {
 	r := miniRowWith(w, ok, skips)
 	s.mini.hidden = r.hidden
 	ui.Row(c).Gap(r.groupGap).AlignItems(ui.Center).Children(func() {
-		ui.Row(c).Direction(ui.LeftToRight).Gap(r.gap).AlignItems(ui.Center).Children(func() {
-			if r.shows(miniShuffle) {
-				shuffle := s.miniButton(c, "mini-shuffle", "shuffle", locales.PlayerShuffle(), s.st.Shuffle, 28, 16)
-				if shuffle.Role(ui.RoleToggleButton).Checked(s.st.Shuffle).Size(28, 32).Clicked() {
-					s.p.ToggleShuffle()
-				}
-			}
-			if s.miniButton(c, "mini-previous", "previous", locales.PlayerPrevious(), false, 30, 18).Size(30, 32).Clicked() {
-				s.p.Previous()
-			}
-			if skips && r.shows(miniSkips) && s.miniButton(c, "mini-skip-back", s.skipIcon(false), s.skipLabel(false), false, miniSkip, 21).Size(miniSkip, 32).Clicked() {
-				s.skip(false)
-			}
-			name, label := toggleOf(s.st)
-			toggle := s.round(c, "mini-toggle", name, label, true, s.st.Loading || !ok && len(s.st.Queue) == 0, 40, 18)
-			if pulses(s.st) {
-				toggle.Opacity(0.55 + 0.45*toggle.Loop("busy", 900*time.Millisecond, ui.EaseInOut))
-			}
-			if toggle.Clicked() {
-				s.p.Toggle()
-			}
-			if skips && r.shows(miniSkips) && s.miniButton(c, "mini-skip-forward", s.skipIcon(true), s.skipLabel(true), false, miniSkip, 21).Size(miniSkip, 32).Clicked() {
-				s.skip(true)
-			}
-			if s.miniButton(c, "mini-next", "next", locales.PlayerNext(), false, 30, 18).Size(30, 32).Clicked() {
-				s.p.Next()
-			}
-			if r.shows(miniRepeat) {
-				name, label := repeatOf(s.st.Repeat)
-				if s.miniButton(c, "mini-repeat", name, label, s.st.Repeat != player.RepeatOff, 28, 16).Size(28, 32).Clicked() {
-					s.p.CycleRepeat()
-				}
-			}
-		})
+		s.miniTransport(c, r, ok, skips)
 		ui.Row(c).Children(func() {
 			if r.shows(miniLike) {
 				s.likeButton(c, "mini-like", cur.Track, 16)
@@ -252,6 +285,46 @@ func (s *shell) miniControls(c *ui.Context, w float32) {
 			}
 			s.miniVolume(c)
 		})
+	})
+}
+
+// miniTransport is the transport of the row r: shuffle, previous, the
+// skips of an episode, play or pause, next and repeat, the buttons r shows.
+// ok is set when something plays, skips when it is an episode.
+func (s *shell) miniTransport(c *ui.Context, r miniRow, ok, skips bool) {
+	ui.Row(c).Direction(ui.LeftToRight).Gap(r.gap).AlignItems(ui.Center).Children(func() {
+		if r.shows(miniShuffle) {
+			shuffle := s.miniButton(c, "mini-shuffle", "shuffle", locales.PlayerShuffle(), s.st.Shuffle, 28, 16)
+			if shuffle.Role(ui.RoleToggleButton).Checked(s.st.Shuffle).Size(28, 32).Clicked() {
+				s.p.ToggleShuffle()
+			}
+		}
+		if s.miniButton(c, "mini-previous", "previous", locales.PlayerPrevious(), false, 30, 18).Size(30, 32).Clicked() {
+			s.p.Previous()
+		}
+		if skips && r.shows(miniSkips) && s.miniButton(c, "mini-skip-back", s.skipIcon(false), s.skipLabel(false), false, miniSkip, 21).Size(miniSkip, 32).Clicked() {
+			s.skip(false)
+		}
+		name, label := toggleOf(s.st)
+		toggle := s.round(c, "mini-toggle", name, label, true, s.st.Loading || !ok && len(s.st.Queue) == 0, 40, 18)
+		if pulses(s.st) {
+			toggle.Opacity(0.55 + 0.45*toggle.Loop("busy", 900*time.Millisecond, ui.EaseInOut))
+		}
+		if toggle.Clicked() {
+			s.p.Toggle()
+		}
+		if skips && r.shows(miniSkips) && s.miniButton(c, "mini-skip-forward", s.skipIcon(true), s.skipLabel(true), false, miniSkip, 21).Size(miniSkip, 32).Clicked() {
+			s.skip(true)
+		}
+		if s.miniButton(c, "mini-next", "next", locales.PlayerNext(), false, 30, 18).Size(30, 32).Clicked() {
+			s.p.Next()
+		}
+		if r.shows(miniRepeat) {
+			name, label := repeatOf(s.st.Repeat)
+			if s.miniButton(c, "mini-repeat", name, label, s.st.Repeat != player.RepeatOff, 28, 16).Size(28, 32).Clicked() {
+				s.p.CycleRepeat()
+			}
+		}
 	})
 }
 
@@ -311,7 +384,15 @@ func (s *shell) applyMiniZoom(c *ui.Context) {
 	// After the frame, as closing it is (#37), and in turn with the moves
 	// of the panel's window, which read its size.
 	win := s.win
-	mygo.App.WhenReady(func() { fitMini(win, from, z, s.miniLimits()) })
+	mygo.App.WhenReady(func() {
+		// A window with a panel is sized for the panel's limits; its player's
+		// size is what fits a shape.
+		shape := ""
+		if s.mini.shown == "" {
+			shape = s.miniShapeNow()
+		}
+		fitMini(win, from, z, s.miniLimits(), shape)
+	})
 	s.keepMiniZoom(z)
 }
 
@@ -324,34 +405,59 @@ func (s *shell) keepMiniZoom(z float64) {
 	}
 }
 
-// miniSize is the size of the mini player's window at the zoom z, and its
-// least and largest, which it opens at when it keeps no size of its own,
-// as the first time it opens (#717).
-func miniSize(z float64) (w, h, minW, minH, maxH int) {
+// miniSize is the size of the mini player's window at the zoom z, in the
+// shape, which it opens at when it keeps no size of its own, as the first
+// time it opens (#717), and its least and largest, which hold for every
+// shape: a drag of its edge may reach another (#608), and the largest height
+// is none.
+func miniSize(shape string, z float64) (w, h, minW, minH, maxH int) {
 	if z <= 0 {
 		z = 1
 	}
 	scale := func(n float32) int { return int(float64(n)*z + 0.5) }
-	return scale(miniWidth), scale(miniHeight), scale(miniMinWidth), scale(miniMinHeight), scale(miniArt)
+	sw, sh := miniShapeSize(shape)
+	return scale(sw), scale(sh), scale(miniStripMinWidth), scale(miniStripMinHeight), 0
 }
 
 // fitMini sizes the mini player's window for the zoom z, from the zoom
 // was its size suits, 0 for one not known: it keeps the size then, but
-// for its least and largest. Those heights are lim's, at 100%.
-func fitMini(win *mygo.Window, was, z float64, lim miniLimit) {
+// for its least and largest. Those heights are lim's, at 100%. A size that
+// doesn't fit the shape, "" for any, as one the window kept in another
+// shape, becomes the size that shape kept, or opens at (#608).
+func fitMini(win *mygo.Window, was, z float64, lim miniLimit, shape string) {
 	scale := func(n float32) int { return int(float64(n)*z + 0.5) }
-	win.SetMinimumSize(scale(miniMinWidth), scale(lim.min))
+	win.SetMinimumSize(scale(miniStripMinWidth), scale(lim.min))
 	win.SetMaximumSize(0, scale(lim.max))
 	w, h := win.ContentSize()
 	if was > 0 {
 		w, h = int(float64(w)*z/was+0.5), int(float64(h)*z/was+0.5)
 	}
-	w = max(w, scale(miniMinWidth))
+	w = max(w, scale(miniStripMinWidth))
 	h = max(h, scale(lim.min))
 	if lim.max > 0 {
 		h = min(h, scale(lim.max))
 	}
+	if shape != "" {
+		w, h = fitShape(shape, w, h, z)
+	}
 	if cw, ch := win.ContentSize(); cw != w || ch != h {
 		win.SetContentSize(w, h)
 	}
+}
+
+// fitShape is the size w by h DIPs of a player at the zoom z in the shape:
+// itself where it fits, else the size the shape kept, or opens at, snapped
+// to it.
+func fitShape(shape string, w, h int, z float64) (int, int) {
+	w100, h100 := float32(float64(w)/z), float32(float64(h)/z)
+	if miniFits(shape, w100, h100) {
+		return w, h
+	}
+	if kw, kh, ok := keptMiniSize(shape); ok {
+		w100, h100 = kw, kh
+	} else {
+		w100, h100 = miniShapeSize(shape)
+	}
+	w100, h100 = miniSnap(shape, w100, h100)
+	return int(float64(w100)*z + 0.5), int(float64(h100)*z + 0.5)
 }

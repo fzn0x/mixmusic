@@ -362,6 +362,7 @@
   "showInTitle": false,
   "keepOnTop": true,
   "miniPanel": "lyrics",
+  "miniShape": "card",
   "miniZoom": 1.25,
   "mediaKeys": false,
   "assistantControl": true,

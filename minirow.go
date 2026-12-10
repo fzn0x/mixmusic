@@ -26,6 +26,9 @@ const (
 	// miniSkips are an episode's skip buttons, back and forward, which
 	// go into the menu last (#647).
 	miniSkips
+	// miniMute is the volume's button, which a strip too narrow for the
+	// volume leaves to the menu (#608).
+	miniMute
 )
 
 // The widths of the transport row's buttons: those that are always there,
@@ -139,19 +142,29 @@ func (s *shell) miniHiddenItems(m *ui.Menu) {
 			s.skip(true)
 		}
 	}
+	if !r.shows(miniMute) {
+		hid = true
+		_, label := muteOf(s.st)
+		if m.Item(label).Chosen() {
+			s.p.ToggleMute()
+		}
+	}
 	if hid {
 		m.Separator()
 	}
 }
 
 // miniMenu is the mini player's menu, on a right click: the buttons its
-// window has no room for, then the speed of what plays, the pitch of
-// songs, the sound mood, the sleep timer, and the floating lyrics.
+// window has no room for, the panels' of a strip, then the speed of what
+// plays, the pitch of songs, the sound mood, the sleep timer, the floating
+// lyrics, and the shape of the mini player.
 func (s *shell) miniMenu(m *ui.Menu) {
 	s.miniHiddenItems(m)
+	s.miniPanelItems(m)
 	s.speedItems(m)
 	s.pitchItems(m)
 	s.moodItems(m)
 	s.sleepItems(m)
 	s.floatingLyricsItems(m)
+	s.miniShapeItems(m)
 }

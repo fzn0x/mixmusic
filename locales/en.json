@@ -2344,6 +2344,15 @@
   "@cmdIdentify": {
     "description": "Command palette item, search box button's tooltip and Library › Identified's button that open song recognition's sheet, which names the song another app, MixMusic or a file plays."
   },
+  "cmdMiniShape": "Mini player shape: {shape}",
+  "@cmdMiniShape": {
+    "description": "Three commands of the command palette, one for each shape of the mini player. {shape} is its name: Strip, Bar or Card (miniShapeStrip, miniShapeBar, miniShapeCard).",
+    "placeholders": {
+      "shape": {
+        "type": "String"
+      }
+    }
+  },
   "cmdNormalPitch": "Normal pitch",
   "@cmdNormalPitch": {
     "description": "A command of the command palette, in the Playback group: songs play at their own pitch again, as the pitch of songs (Settings › Playback › Speed › Pitch) goes back to 0 semitones. It has no keys of its own."
@@ -3632,6 +3641,14 @@
   "desktopSettingsLogin": "Start at login",
   "desktopSettingsMediaKeysAbout": "The keyboard's play, next and previous keys control MixMusic. Keys of your own that work everywhere are in Settings › Shortcuts.",
   "desktopSettingsMediaKeysTitle": "Media keys",
+  "desktopSettingsMiniShapeAbout": "A slim strip without the cover, a bar with the cover beside what plays, or a card led by the cover. Dragging the edge of the mini player to another size changes it too.",
+  "@desktopSettingsMiniShapeAbout": {
+    "description": "The description of the Mini player shape row in Settings › Desktop › On the desktop."
+  },
+  "desktopSettingsMiniShapeTitle": "Mini player shape",
+  "@desktopSettingsMiniShapeTitle": {
+    "description": "The row of Settings › Desktop › On the desktop where the mini player's shape is chosen: Strip, Bar or Card."
+  },
   "desktopSettingsNewEpisodesAbout": "Tell of each show you follow that has a new episode.",
   "@desktopSettingsNewEpisodesAbout": {
     "description": "Under New episodes (desktopSettingsNewEpisodesTitle), in Settings › Desktop."
@@ -9918,6 +9935,22 @@
         "type": "String"
       }
     }
+  },
+  "miniShape": "Shape",
+  "@miniShape": {
+    "description": "The item of the mini player's right-click menu that opens the choice of its shapes: Strip, Bar and Card."
+  },
+  "miniShapeBar": "Bar",
+  "@miniShapeBar": {
+    "description": "The mini player's usual shape: the cover on the left, what plays and the transport beside it. A choice in the Shape menu of the mini player, in Settings › Desktop, and the {shape} of cmdMiniShape."
+  },
+  "miniShapeCard": "Card",
+  "@miniShapeCard": {
+    "description": "The mini player's tall shape: the cover on top, what plays, the line of the lyrics sung and the transport under it. A choice in the Shape menu of the mini player, in Settings › Desktop, and the {shape} of cmdMiniShape."
+  },
+  "miniShapeStrip": "Strip",
+  "@miniShapeStrip": {
+    "description": "The mini player's slimmest shape: no cover, the title and the artists on one line, the transport and the volume. A choice in the Shape menu of the mini player, in Settings › Desktop, and the {shape} of cmdMiniShape."
   },
   "miniWindowTitle": "MixMusic mini player",
   "mixCoverCancel": "cancel",

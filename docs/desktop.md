@@ -24,7 +24,7 @@ beside MixMusic and other apps in Split View, Slide Over or Stage
 Manager, which you size as any. An iPhone and an Android phone or tablet
 show MixMusic in one window, and have no mini player.
 
-It shows the cover, the title, the artists with the mark of their service,
+In its bar shape, it shows the cover, the title, the artists with the mark of their service,
 and the time and the length ("live" for a live stream), with a line of the
 accent along its foot for the progress. Its buttons:
 
@@ -49,13 +49,55 @@ The line along its foot seeks: click it or drag it, or reach it with
 the time there shows above it.
 
 Drag the mini player anywhere but its buttons to move it, and drag its
-edges to resize it: the cover takes its height, and grows up to 180 px at
-100% zoom. It opens where you left it. A right click opens a menu of
-[speeds](playing-music.md#speed) for what plays, and of the
-[sleep timer](playing-music.md#a-sleep-timer). The mini player takes no
-keyboard shortcuts but the zoom's, and <kbd>Escape</kbd>, which closes its
-panel. It [zooms](look-and-feel.md#density-text-size-and-zoom) with the
-main window, and its window grows and shrinks with it.
+edges to resize it: in the bar the cover takes its height, and grows up to
+180 px at 100% zoom, and a drag into another size
+[changes its shape](#its-shapes). It opens where you left it. A right
+click opens a menu of [speeds](playing-music.md#speed) for what plays, and
+of the [sleep timer](playing-music.md#a-sleep-timer). The mini player
+takes no keyboard shortcuts but the zoom's, and <kbd>Escape</kbd>, which
+closes its panel. It [zooms](look-and-feel.md#density-text-size-and-zoom)
+with the main window, and its window grows and shrinks with it.
+
+### Its shapes
+
+The mini player has three shapes. What is described above is the **Bar**,
+which it has at first. The sizes here are at 100% zoom.
+
+- **Strip**: a slim line with no cover, from 200 by 56 up to 80 high. The
+  title and the artists share one line, then come previous, play or pause
+  and next, the volume, and the buttons that open MixMusic and close the
+  mini player, with the progress along its foot. As the strip narrows, the
+  title gives way first, and below about 290 wide the volume goes. Shuffle,
+  repeat, the heart, the thumbs-down, an episode's skips, the buttons of
+  the [panels](#its-panel) and, where the volume has no room, **Mute** are
+  in its right-click menu.
+- **Bar**: the cover on the left as tall as the player, from 340 by 112
+  up to 180 high.
+- **Card**: square or taller, from 200 by 200, and no wider than 1.3 times
+  its height. The cover fills its width on top, with the buttons that open
+  MixMusic and close the mini player over its corner. Under it come the
+  title, the artists with the time and the buttons of the panels, and the
+  line sung now, lit word by word as in the Lyrics panel, when the lyrics
+  have times: an episode shows its chapter. The lyrics' credit shows under
+  that line for the first 5 seconds of each song. Then come the transport
+  and the progress. MixMusic looks up the lyrics of each track while the
+  card shows, as it does when the Lyrics panel is open.
+
+Pick a shape in the right-click menu (**Shape**), with a command of the
+[command palette](settings.md#the-command-palette) (**Mini player shape: Strip**,
+**Bar** or **Card**), or in **Settings › On the desktop › Mini player
+shape**. The window changes its shape where it stands, at the size that
+shape had last, and a command picked while the mini player is closed opens
+it in that shape. Dragging the edge of the window changes the shape too:
+up to 80 high is a strip, from 200 high is a card when it is no more than
+1.3 times as wide as high, and anything else is a bar; when you let go of
+the edge, a size between two shapes snaps to the nearer one, and a size
+too small or too large for its shape to the shape's own limits. Each shape
+keeps its own size, and the mini player opens in the shape you closed it
+in.
+
+The panels open above or below every shape, as the next section tells;
+the shape is the player's part of the window, not the panel's.
 
 ### Its panel
 

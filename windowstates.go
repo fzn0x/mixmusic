@@ -57,6 +57,7 @@ func (w windowStates) LoadWindowStates() (map[string]mygo.WindowState, error) {
 	if err := json.Unmarshal(data, &states); err != nil {
 		return nil, err // a damaged file is replaced by the next save
 	}
+	loadMiniSizes(states)
 	return states, nil
 }
 
@@ -64,7 +65,7 @@ func (w windowStates) LoadWindowStates() (map[string]mygo.WindowState, error) {
 // while its full-screen player shows, through a file beside it, which takes
 // the place of the file once written.
 func (w windowStates) SaveWindowStates(states map[string]mygo.WindowState) error {
-	states = maps.Clone(states)
+	states = withMiniSizes(maps.Clone(states))
 	if st, ok := states["main"]; ok && fullPlayerShows.Load() {
 		st.FullScreen = false
 		states["main"] = st

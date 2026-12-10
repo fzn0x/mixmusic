@@ -156,6 +156,32 @@ func TestReaderTranscode(t *testing.T) {
 	}
 }
 
+// TestReaderCloseWaitsForKeep closes a transcode read whole while Keep
+// still writes it: Close returns once Keep did, as the folder Keep writes
+// in may go once Close returned, as internal/app's TestServerQuality's
+// temporary folders did, now and then, while the cache wrote in them.
+func TestReaderCloseWaitsForKeep(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "audio/mpeg")
+		w.Write(audio(4 << 10))
+	}))
+	defer srv.Close()
+	release := make(chan struct{})
+	var kept bool
+	r := open(t, Stream{URL: srv.URL}, Options{Keep: func([]byte, string) {
+		<-release
+		kept = true
+	}})
+	if _, err := io.ReadAll(r); err != nil {
+		t.Fatal(err)
+	}
+	time.AfterFunc(20*time.Millisecond, func() { close(release) })
+	r.Close()
+	if !kept {
+		t.Error("Close returned before Keep did")
+	}
+}
+
 // TestReaderRefused tells a refusal, by its status, and a server that
 // doesn't answer, at once.
 func TestReaderRefused(t *testing.T) {

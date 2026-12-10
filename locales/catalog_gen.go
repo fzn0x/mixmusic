@@ -38591,7 +38591,7 @@ func (msgs Messages) PlaybackErrorsNone() string {
 //
 // The label of the switch in Settings › Playback › Sound, under
 // Autoplay, that adds songs found through MusicBrainz and ListenBrainz to
-// autoplay and radios.
+// autoplay and Picked for you.
 func PlaybackFindNew() string { return In(i18n.Locale()).PlaybackFindNew() }
 
 // PlaybackFindNew says "Find new music through ListenBrainz"
@@ -38599,12 +38599,12 @@ func PlaybackFindNew() string { return In(i18n.Locale()).PlaybackFindNew() }
 //
 // The label of the switch in Settings › Playback › Sound, under
 // Autoplay, that adds songs found through MusicBrainz and ListenBrainz to
-// autoplay and radios.
+// autoplay and Picked for you.
 func (msgs Messages) PlaybackFindNew() string {
 	return Catalog.Format(msgs.locale, "playbackFindNew", nil)
 }
 
-// PlaybackFindNewDesc says "Adds songs of artists like the two you play most to autoplay and radios, found through MusicBrainz and ListenBrainz, …"
+// PlaybackFindNewDesc says "Adds songs of artists like the two you play most to autoplay and Picked for you, found through MusicBrainz and Listen…"
 // in the language the app shows.
 //
 // Under the switch Find new music through ListenBrainz in Settings ›
@@ -38612,7 +38612,7 @@ func (msgs Messages) PlaybackFindNew() string {
 // leaves the computer.
 func PlaybackFindNewDesc() string { return In(i18n.Locale()).PlaybackFindNewDesc() }
 
-// PlaybackFindNewDesc says "Adds songs of artists like the two you play most to autoplay and radios, found through MusicBrainz and ListenBrainz, …"
+// PlaybackFindNewDesc says "Adds songs of artists like the two you play most to autoplay and Picked for you, found through MusicBrainz and Listen…"
 // in the language of msgs.
 //
 // Under the switch Find new music through ListenBrainz in Settings ›

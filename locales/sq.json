@@ -2876,7 +2876,7 @@
   "playbackErrorsGroup": "Gabimet e fundit të luajtjes",
   "playbackErrorsNone": "Asnjë këngë nuk dështoi të luhej qysh kur nisi MixMusic. Të fundit që dështojnë listohen këtu derisa MixMusic mbyllet, me çfarë u provua.",
   "playbackFindNew": "Gjej muzikë të re përmes ListenBrainz",
-  "playbackFindNewDesc": "Shton te luajtja automatike dhe te radiot këngë nga artistë të ngjashëm me dy ata që dëgjon më shpesh, të gjetura përmes MusicBrainz dhe ListenBrainz, dy shërbime të hapura. Fillimisht çaktivizuar: sa kohë është aktivizuar, MixMusic u dërgon emrat dhe zhanret e atyre dy artistëve, kurrë historikun tënd, dhe asgjë në një sesion privat.",
+  "playbackFindNewDesc": "Shton te luajtja automatike dhe te «Të zgjedhura për ju» këngë nga artistë të ngjashëm me dy ata që dëgjon më shpesh, të gjetura përmes MusicBrainz dhe ListenBrainz, dy shërbime të hapura. Nuk bën asgjë sa kohë «Luajtja automatike luan» është «Të njohura». Fillimisht çaktivizuar: sa kohë është aktivizuar, MixMusic u dërgon emrat dhe zhanret e atyre dy artistëve, kurrë historikun tënd, dhe asgjë në një sesion privat.",
   "playbackFinishSignIn": "Përfundoni hyrjen në shfletuesin tuaj",
   "playbackFromSpotify": "Në MixMusic, nga Spotify",
   "playbackFromYouTube": "Në MixMusic, nga YouTube Music",

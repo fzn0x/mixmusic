@@ -2876,7 +2876,7 @@
   "playbackErrorsGroup": "Ostatnie błędy odtwarzania",
   "playbackErrorsNone": "Od uruchomienia MixMusic żaden utwór nie zawiódł przy odtwarzaniu. Kilka ostatnich takich jest tu wymienionych do zamknięcia MixMusic, razem z tym, co próbowano.",
   "playbackFindNew": "Znajduj nową muzykę przez ListenBrainz",
-  "playbackFindNewDesc": "Dodaje do autoodtwarzania i radia utwory wykonawców podobnych do dwóch, których słuchasz najczęściej. Są wyszukiwane przez MusicBrainz i ListenBrainz, dwie otwarte usługi. Domyślnie wyłączone: gdy jest włączone, MixMusic wysyła im nazwy i gatunki tych dwóch wykonawców, nigdy Twojej historii, i nic w sesji prywatnej.",
+  "playbackFindNewDesc": "Dodaje do autoodtwarzania i sekcji „Wybrane dla ciebie“ utwory wykonawców podobnych do dwóch, których słuchasz najczęściej. Są wyszukiwane przez MusicBrainz i ListenBrainz, dwie otwarte usługi. Nie robi nic, gdy opcja „Autoodtwarzanie odtwarza“ ma wartość „Znane“. Domyślnie wyłączone: gdy jest włączone, MixMusic wysyła im nazwy i gatunki tych dwóch wykonawców, nigdy Twojej historii, i nic w sesji prywatnej.",
   "playbackFinishSignIn": "Dokończ logowanie w przeglądarce",
   "playbackFromSpotify": "W MixMusic, ze Spotify",
   "playbackFromYouTube": "W MixMusic, z YouTube Music",

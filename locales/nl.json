@@ -2876,7 +2876,7 @@
   "playbackErrorsGroup": "Recente afspeelfouten",
   "playbackErrorsNone": "Sinds MixMusic startte, is geen nummer mislukt. De laatste die mislukken, staan hier tot MixMusic sluit, met wat er is geprobeerd.",
   "playbackFindNew": "Ontdek nieuwe muziek via ListenBrainz",
-  "playbackFindNewDesc": "Voegt nummers toe van artiesten die lijken op de twee die je het vaakst afspeelt, aan automatisch afspelen en radio's, gevonden via MusicBrainz en ListenBrainz, twee open diensten. Standaard uit: zolang het aan staat, stuurt MixMusic hun de namen en genres van die twee artiesten, nooit je geschiedenis, en niets in een privésessie.",
+  "playbackFindNewDesc": "Voegt nummers toe van artiesten die lijken op de twee die je het vaakst afspeelt, aan automatisch afspelen en “Voor jou gekozen”, gevonden via MusicBrainz en ListenBrainz, twee open diensten. Doet niets zolang “Automatisch afspelen speelt” op “Vertrouwd” staat. Standaard uit: zolang het aan staat, stuurt MixMusic hun de namen en genres van die twee artiesten, nooit je geschiedenis, en niets in een privésessie.",
   "playbackFinishSignIn": "Rond het inloggen af in je browser",
   "playbackFromSpotify": "In MixMusic, van Spotify",
   "playbackFromYouTube": "In MixMusic, van YouTube Music",

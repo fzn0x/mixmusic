@@ -12139,9 +12139,9 @@
   "playbackErrorsNone": "No track failed to play since MixMusic started. The last few that do are listed here until MixMusic closes, with what was tried.",
   "playbackFindNew": "Find new music through ListenBrainz",
   "@playbackFindNew": {
-    "description": "The label of the switch in Settings › Playback › Sound, under Autoplay, that adds songs found through MusicBrainz and ListenBrainz to autoplay and radios."
+    "description": "The label of the switch in Settings › Playback › Sound, under Autoplay, that adds songs found through MusicBrainz and ListenBrainz to autoplay and Picked for you."
   },
-  "playbackFindNewDesc": "Adds songs of artists like the two you play most to autoplay and radios, found through MusicBrainz and ListenBrainz, two open services. Off at first: while it is on, MixMusic sends them the names and genres of those two artists, never your history, and nothing in a private session.",
+  "playbackFindNewDesc": "Adds songs of artists like the two you play most to autoplay and Picked for you, found through MusicBrainz and ListenBrainz, two open services. It does nothing while Autoplay plays is Familiar. Off at first: while it is on, MixMusic sends them the names and genres of those two artists, never your history, and nothing in a private session.",
   "@playbackFindNewDesc": {
     "description": "Under the switch Find new music through ListenBrainz in Settings › Playback › Sound: what it adds, that it is off at first, and what leaves the computer."
   },

@@ -2876,7 +2876,7 @@
   "playbackErrorsGroup": "최근 재생 오류",
   "playbackErrorsNone": "MixMusic을 시작한 뒤로 재생에 실패한 곡이 없습니다. 실패한 최근 곡은 시도한 방법과 함께 MixMusic을 닫을 때까지 여기에 표시됩니다.",
   "playbackFindNew": "ListenBrainz로 새로운 음악 찾기",
-  "playbackFindNewDesc": "가장 많이 재생하는 두 아티스트와 비슷한 아티스트의 곡을 자동 재생과 라디오에 추가합니다. 곡은 열린 서비스인 MusicBrainz와 ListenBrainz를 통해 찾습니다. 처음에는 꺼져 있습니다. 켜져 있는 동안 MixMusic은 이 두 아티스트의 이름과 장르를 두 서비스에 보내며, 재생 기록은 절대 보내지 않고, 비공개 세션에서는 아무것도 보내지 않습니다.",
+  "playbackFindNewDesc": "가장 많이 재생하는 두 아티스트와 비슷한 아티스트의 곡을 자동 재생과 “맞춤 선곡”에 추가합니다. 곡은 열린 서비스인 MusicBrainz와 ListenBrainz를 통해 찾습니다. “자동 재생 구성” 설정이 “익숙한 곡”인 동안에는 아무것도 하지 않습니다. 처음에는 꺼져 있습니다. 켜져 있는 동안 MixMusic은 이 두 아티스트의 이름과 장르를 두 서비스에 보내며, 재생 기록은 절대 보내지 않고, 비공개 세션에서는 아무것도 보내지 않습니다.",
   "playbackFinishSignIn": "브라우저에서 로그인을 완료하세요",
   "playbackFromSpotify": "MixMusic에서 Spotify 음원으로",
   "playbackFromYouTube": "MixMusic에서 YouTube Music 음원으로",

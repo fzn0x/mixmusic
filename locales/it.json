@@ -2876,7 +2876,7 @@
   "playbackErrorsGroup": "Errori di riproduzione recenti",
   "playbackErrorsNone": "Nessun errore di riproduzione da quando MixMusic è stato avviato. Gli ultimi brani che non si riproducono vengono elencati qui finché MixMusic non viene chiuso, con ciò che è stato provato.",
   "playbackFindNew": "Trova nuova musica con ListenBrainz",
-  "playbackFindNewDesc": "Aggiunge alla riproduzione automatica e alle radio brani di artisti simili ai due che ascolti di più, trovati tramite MusicBrainz e ListenBrainz, due servizi aperti. All'inizio è disattivato: quando è attivo, MixMusic invia loro i nomi e i generi di quei due artisti, mai la tua cronologia, e niente in una sessione privata.",
+  "playbackFindNewDesc": "Aggiunge alla riproduzione automatica e a «Scelti per te» brani di artisti simili ai due che ascolti di più, trovati tramite MusicBrainz e ListenBrainz, due servizi aperti. Non fa nulla finché «La riproduzione automatica riproduce» è impostato su «Familiare». All'inizio è disattivato: quando è attivo, MixMusic invia loro i nomi e i generi di quei due artisti, mai la tua cronologia, e niente in una sessione privata.",
   "playbackFinishSignIn": "Completa l’accesso nel browser",
   "playbackFromSpotify": "In MixMusic, da Spotify",
   "playbackFromYouTube": "In MixMusic, da YouTube Music",

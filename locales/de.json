@@ -2876,7 +2876,7 @@
   "playbackErrorsGroup": "Letzte Wiedergabefehler",
   "playbackErrorsNone": "Seit dem Start von MixMusic konnte kein Titel nicht gespielt werden. Die letzten, bei denen es passiert, stehen hier, bis MixMusic geschlossen wird, mit dem, was versucht wurde.",
   "playbackFindNew": "Neue Musik über ListenBrainz finden",
-  "playbackFindNewDesc": "Fügt Autoplay und Radios Songs von Künstlern hinzu, die den beiden ähnlich sind, die du am meisten hörst. Sie werden über MusicBrainz und ListenBrainz gefunden, zwei offene Dienste. Zunächst aus: Solange es an ist, sendet MixMusic ihnen die Namen und Genres dieser beiden Künstler, nie deinen Verlauf, und in einer privaten Sitzung nichts.",
+  "playbackFindNewDesc": "Fügt Autoplay und „Für dich ausgewählt“ Songs von Künstlern hinzu, die den beiden ähnlich sind, die du am meisten hörst. Sie werden über MusicBrainz und ListenBrainz gefunden, zwei offene Dienste. Es bewirkt nichts, solange „Autoplay spielt“ auf „Vertraut“ steht. Zunächst aus: Solange es an ist, sendet MixMusic ihnen die Namen und Genres dieser beiden Künstler, nie deinen Verlauf, und in einer privaten Sitzung nichts.",
   "playbackFinishSignIn": "Schließe die Anmeldung im Browser ab",
   "playbackFromSpotify": "In MixMusic, von Spotify",
   "playbackFromYouTube": "In MixMusic, von YouTube Music",

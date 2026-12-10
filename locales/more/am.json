@@ -2875,7 +2875,7 @@
   "playbackErrorsGroup": "የቅርብ ጊዜ የማጫወት ስህተቶች",
   "playbackErrorsNone": "MixMusic ከጀመረ ወዲህ መጫወት ያቃተው ትራክ የለም። ያቃታቸው የመጨረሻዎቹ ጥቂቶች MixMusic እስኪዘጋ ድረስ ከተሞከረው ጋር እዚህ ይዘረዘራሉ።",
   "playbackFindNew": "አዲስ ሙዚቃን በListenBrainz ያግኙ",
-  "playbackFindNewDesc": "ከሁሉም በላይ ከሚያጫውቷቸው ሁለት አርቲስቶች ጋር ተመሳሳይ የሆኑ አርቲስቶችን ዘፈኖች ወደ ራስ-ሰር ማጫወት እና ሬዲዮዎች ይጨምራል፤ በMusicBrainz እና በListenBrainz፣ ሁለት ክፍት አገልግሎቶች በኩል ይገኛሉ። መጀመሪያ ጠፍቷል፦ ሲበራ MixMusic የእነዚያን ሁለት አርቲስቶች ስሞች እና ዘውጎች ይልክላቸዋል፤ ታሪክዎን ግን በጭራሽ አይልክም፣ በግል ክፍለ ጊዜም ምንም አይልክም።",
+  "playbackFindNewDesc": "ከሁሉም በላይ ከሚያጫውቷቸው ሁለት አርቲስቶች ጋር ተመሳሳይ የሆኑ አርቲስቶችን ዘፈኖች ወደ ራስ-ሰር ማጫወት እና “ለእርስዎ የተመረጡ” ይጨምራል፤ በMusicBrainz እና በListenBrainz፣ ሁለት ክፍት አገልግሎቶች በኩል ይገኛሉ። “ራስ-አጫውት የሚያጫውተው” “የተለመደ” ሲሆን ምንም አያደርግም። መጀመሪያ ጠፍቷል፦ ሲበራ MixMusic የእነዚያን ሁለት አርቲስቶች ስሞች እና ዘውጎች ይልክላቸዋል፤ ታሪክዎን ግን በጭራሽ አይልክም፣ በግል ክፍለ ጊዜም ምንም አይልክም።",
   "playbackFinishSignIn": "መግባቱን በብሮውዘርዎ ውስጥ ይጨርሱ",
   "playbackFromSpotify": "በMixMusic ውስጥ፣ ከSpotify",
   "playbackFromYouTube": "በMixMusic ውስጥ፣ ከYouTube Music",

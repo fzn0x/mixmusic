@@ -2876,7 +2876,7 @@
   "playbackErrorsGroup": "Kesalahan pemutaran terbaru",
   "playbackErrorsNone": "Tidak ada lagu yang gagal diputar sejak MixMusic dimulai. Beberapa yang terakhir gagal tercantum di sini sampai MixMusic ditutup, beserta apa yang sudah dicoba.",
   "playbackFindNew": "Temukan musik baru lewat ListenBrainz",
-  "playbackFindNewDesc": "Menambahkan lagu artis yang mirip dengan dua artis yang paling sering Anda putar ke putar otomatis dan radio, ditemukan lewat MusicBrainz dan ListenBrainz, dua layanan terbuka. Mati di awal: saat aktif, MixMusic mengirimkan nama dan genre kedua artis itu kepada mereka, tidak pernah riwayat Anda, dan tidak ada apa pun dalam sesi pribadi.",
+  "playbackFindNewDesc": "Menambahkan lagu artis yang mirip dengan dua artis yang paling sering Anda putar ke putar otomatis dan “Dipilih untuk Anda”, ditemukan lewat MusicBrainz dan ListenBrainz, dua layanan terbuka. Tidak berfungsi selama “Yang diputar putar otomatis” diatur ke “Familier”. Mati di awal: saat aktif, MixMusic mengirimkan nama dan genre kedua artis itu kepada mereka, tidak pernah riwayat Anda, dan tidak ada apa pun dalam sesi pribadi.",
   "playbackFinishSignIn": "Selesaikan proses masuk di browser Anda",
   "playbackFromSpotify": "Di MixMusic, dari Spotify",
   "playbackFromYouTube": "Di MixMusic, dari YouTube Music",

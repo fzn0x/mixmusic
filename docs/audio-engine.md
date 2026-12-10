@@ -207,8 +207,10 @@ speed and no sound mood. Where the device has a volume in its hardware
 (IAudioEndpointVolume), the engine plays at full scale and the volume
 moves the device's: its level, in dB, is the volume's gain on its curve,
 in the device's range and never above 0 dB, and never above what it was
-as the output opens; the output gives the device its level back as it
-closes. After a fallback to shared mode, the engine's own volume takes
+as the output opens; the output gives the device its level and its
+mute back as it closes, as MixMusic quits, and, after a crash, as
+MixMusic starts next, from `exclusive-devices.json` in its data folder,
+which keeps them before the output changes them. After a fallback to shared mode, the engine's own volume takes
 over at once, at the volume's level, never at full scale.
 
 When the device takes none of the formats, another app has it to

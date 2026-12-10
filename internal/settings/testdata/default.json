@@ -224,6 +224,7 @@
   "fetchAheadOnMetered": false,
   "movingCoversMb": 256,
   "lyricsTranslateTo": "",
+  "lyricsTranslator": "",
   "downloadsFolder": "",
   "downloadOnMetered": false,
   "downloadQuality": "follow",

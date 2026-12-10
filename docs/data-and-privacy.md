@@ -169,7 +169,8 @@ AppImage or archive copy's.
   played, and their MusicBrainz IDs, for the
   [top genres](library.md#top-genres) of Stats.
 - `lyrics-translations/`: the translations of lyrics you turned on, by
-  track and language.
+  track and language, and by translator, where a
+  [plugin's](plugins.md#lyrics-translators) translated them.
 - `lyrics-timing.json`: where the songs of the music videos you played
   start in them, and how fast they play there, for
   [their lyrics](lyrics.md#music-videos), kept 180 days, and the videos
@@ -267,6 +268,7 @@ Where the credential store can't keep a secret:
 | Lyrics of a track on this computer | the sources on, but YouTube captions and YouTube video & comments | its title, artists, album and length, as its tags tell, unless they name no artist or [its file holds synced lyrics](lyrics.md#songs-on-this-computer); never its file, nor the lyrics it holds. A plugin's source gets the track as plugins see it, as above |
 | Lyrics of your downloads, and of the tracks fetched ahead | the sources on, as for a track that plays | what a track that plays sends, as each download is done, once for each song downloaded before, and as each track is fetched ahead: one at a time, at least 3 seconds apart |
 | Translate, or romanized Arabic, while it's on beside the lyrics | Unison, which has Google translate them | the lyrics of the track that plays, with its video ID |
+| Translate, while it's on beside the lyrics and you chose a [plugin's translator](plugins.md#lyrics-translators) in Settings › Playback › Lyrics › Translate with | that plugin, and wherever it sends them, in Unison's place | the lines of the lyrics of the track that plays, their language, the language they go into, and the track's title and first artist: no video ID. MixMusic sends lyrics nowhere itself and ships no translation service; a plugin that translates sees them, and what it does with them is its own, as its description says |
 | Romaji, the first time you turn it on | GitHub | a download of the dictionary of kanji readings; the lyrics stay on your computer |
 | [Automix](audio-engine.md#automix), while it's on | the sources of lyrics above, the same way | the same details of the song that plays next, to tell when it sings, beside the one playing. Its audio is measured on your computer, from what is downloaded to play it: nothing is sent, nor fetched for it |
 | [Top genres](library.md#top-genres) of Stats and Your year | MusicBrainz (`musicbrainz.org`) | the names of the artists you played, each once, the most played of what Stats shows first, to find them, and the MusicBrainz ID of each found, for its genres; at most one request a second, never while the network is gone, with MixMusic's name and version |

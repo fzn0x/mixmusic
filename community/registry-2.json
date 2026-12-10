@@ -145,6 +145,22 @@
       "api": 2
     },
     {
+      "id": "pseudo-translator",
+      "name": "Pseudo Translator",
+      "version": "1.0.0",
+      "author": "MixMusic community",
+      "description": "Shows how a plugin translates lyrics, with a pseudo-language that needs no service or key.",
+      "path": "plugins/pseudo-translator",
+      "files": [
+        "index.js",
+        "plugin.json"
+      ],
+      "permissions": [
+        "lyrics"
+      ],
+      "api": 2
+    },
+    {
       "id": "sleep-timer",
       "name": "Sleep Timer",
       "version": "2.0.1",

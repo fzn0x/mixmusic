@@ -249,6 +249,9 @@ type App struct {
 	// lyricsPlugins are the sources of lyrics plugins add
 	// (lyricsplugins.go).
 	lyricsPlugins lyricsPlugins
+	// lyricsTranslators are the translators of lyrics plugins add
+	// (lyricstranslators.go).
+	lyricsTranslators lyricsTranslators
 	// lyricsTiming times music videos' lyrics to them (lyricsvideo.go).
 	lyricsTiming lyricsTiming
 	// mixpoints keeps the ends of songs measured, for crossfades and

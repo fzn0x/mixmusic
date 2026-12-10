@@ -143,6 +143,14 @@ func (pl *plugin) natives() *sobek.Object {
 			function(call.Argument(3), "the source's get")))
 	})
 
+	// The translators of lyrics (translate.go).
+	set("addLyricsTranslator", func(call sobek.FunctionCall) sobek.Value {
+		id := call.Argument(0).String()
+		name(id, "the translator's id")
+		return remover(pl.addLyricsTranslator(id, call.Argument(1).String(),
+			function(call.Argument(2), "the translator's translate")))
+	})
+
 	// The library. The player hears of a dislike at once, as the
 	// interface's own buttons tell it: liking a disliked track takes the
 	// dislike back.

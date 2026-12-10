@@ -9637,6 +9637,60 @@
   },
   "lyricsTranslationFailed": "Translation isn't available right now.",
   "lyricsTranslationWaiting": "Translation is on its way…",
+  "lyricsTranslatorFailed": "{translator} couldn't translate the lyrics: {reason}",
+  "@lyricsTranslatorFailed": {
+    "description": "Note above the lyrics, in place of the translation, when a translator a plugin adds failed. {translator} is the translator with its plugin, as lyricsSourcePluginName names it; {reason} is why, a lowercase fragment as lyricsTranslatorTooLong, or what the plugin said.",
+    "placeholders": {
+      "translator": {
+        "type": "String",
+        "example": "Pseudo (Translate Demo)"
+      },
+      "reason": {
+        "type": "String",
+        "example": "it took too long"
+      }
+    }
+  },
+  "lyricsTranslatorNoLines": "it didn't give a line for each line",
+  "@lyricsTranslatorNoLines": {
+    "description": "Why a translator a plugin adds failed, as the reason in lyricsTranslatorFailed: it gave another number of lines than the lyrics have. A lowercase fragment."
+  },
+  "lyricsTranslatorRow": "Translate with",
+  "@lyricsTranslatorRow": {
+    "description": "Title of the row in Settings › Playback › Lyrics that chooses who translates the lyrics: Unison, or a translator a plugin adds. It shows only while a plugin has added a translator."
+  },
+  "lyricsTranslatorRowDescription": "Who translates the lyrics while Translate is on above them: Unison, which has Google translate them, or a translator a plugin adds, named with its plugin. A plugin's translator gets the lines of the lyrics, their language, the language they go into and the track's title and first artist; what it does with them is up to the plugin you enabled. MixMusic ships no translation service of its own, and sends nothing while Translate is off.",
+  "@lyricsTranslatorRowDescription": {
+    "description": "Description of the row lyricsTranslatorRow in Settings › Playback › Lyrics. Unison is a service's name: keep it."
+  },
+  "lyricsTranslatorStopped": "the plugin stopped",
+  "@lyricsTranslatorStopped": {
+    "description": "Why a translator a plugin adds failed, as the reason in lyricsTranslatorFailed: its plugin was turned off while it translated. A lowercase fragment."
+  },
+  "lyricsTranslatorTip": "Shows each line's translation under it. While it's on, the lyrics of the track playing, with its title and first artist, go to {translator}, a plugin that translates them.",
+  "@lyricsTranslatorTip": {
+    "description": "Tooltip on the translate switch above the lyrics while a translator a plugin adds is chosen in Settings › Playback › Lyrics. {translator} is the translator with its plugin, as lyricsSourcePluginName names it.",
+    "placeholders": {
+      "translator": {
+        "type": "String",
+        "example": "Pseudo (Translate Demo)"
+      }
+    }
+  },
+  "lyricsTranslatorTooLong": "it took too long",
+  "@lyricsTranslatorTooLong": {
+    "description": "Why a translator a plugin adds failed, as the reason in lyricsTranslatorFailed: it didn't answer in time. A lowercase fragment."
+  },
+  "lyricsTranslatorWaiting": "{translator} is translating the lyrics…",
+  "@lyricsTranslatorWaiting": {
+    "description": "Note above the lyrics while a translator a plugin adds translates them. {translator} is the translator with its plugin, as lyricsSourcePluginName names it.",
+    "placeholders": {
+      "translator": {
+        "type": "String",
+        "example": "Pseudo (Translate Demo)"
+      }
+    }
+  },
   "lyricsUnisonFirstTip": "Shows the lyrics in Latin letters too. While it's on, the lyrics of the track playing and its video ID go to Unison, which has Google romanize them with the vowels their script leaves out; until they come, or when they can't, they're made on this computer.",
   "lyricsVideoNotSynced": "Not synced: the song's synced lyrics don't match this video.",
   "@lyricsVideoNotSynced": {

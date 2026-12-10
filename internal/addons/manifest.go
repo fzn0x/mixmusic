@@ -107,7 +107,8 @@ type Plugin struct {
 	// Main is the plugin's ES module, a file of its folder.
 	Main string `json:"main"`
 	// Permissions tell users what the plugin does that they should know
-	// of, such as "network", "localnetwork" or "notifications".
+	// of, such as "network", "localnetwork" or "notifications", or "lyrics"
+	// for one that translates them.
 	Permissions []string `json:"permissions,omitempty"`
 	Files       []string `json:"files,omitempty"`
 	// API is the version of the plugin API the plugin was written for:
@@ -130,7 +131,7 @@ var (
 )
 
 // permissions are the permissions plugins may declare.
-var permissions = []string{"network", "localnetwork", "notifications", "storage", "playback"}
+var permissions = []string{"network", "localnetwork", "notifications", "storage", "playback", "lyrics"}
 
 // ValidColor reports whether s is a colour a theme may set: #rgb, #rgba,
 // #rrggbb, #rrggbbaa, rgb(), rgba(), hsl(), hsla(), oklch(), oklab() or

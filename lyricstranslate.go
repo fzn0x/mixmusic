@@ -252,17 +252,30 @@ func (s *shell) lyricsChoicesWith(c *ui.Context, t media.Track, ly lyrics.Lyrics
 	case lyrics.Romanizable(lang) || hasEmbeddedRoman:
 		romanize = s.set.LyricsRomanize[lang]
 	}
-	needUnison := (x.translate && !hasEmbeddedTrans) ||
+	// A translator a plugin adds, when the user chose it, translates in
+	// Unison's place (#678): Unison is asked only for what it alone gives,
+	// Arabic's Latin letters.
+	by := s.activeTranslator()
+	byPlugin := by != "" && x.translate && !hasEmbeddedTrans
+	byUnison := x.translate && !byPlugin
+	needUnison := (byUnison && !hasEmbeddedTrans) ||
 		(!hasEmbeddedRoman && !x.ja && romanize != "" && (x.local == "" && romanizedFirst[lang] || unisonFirst[x.local] && romanizedFirst[x.local]))
 	var tr *loaded[translated]
 	if hasEmbeddedTrans || (hasEmbeddedRoman && !needUnison) {
 		x.tr = ly.Translation
 	}
 	if needUnison {
-		tr = s.translation(t, ly, to, x.translate && !hasEmbeddedTrans)
+		tr = s.translation(t, ly, to, byUnison && !hasEmbeddedTrans)
 		if tr.done && tr.err == nil && len(tr.value.Lines) == len(ly.Lines) {
 			x.tr = &tr.value.Translation
 			x.embedded = false
+		}
+	}
+	var pt *loaded[lyrics.Translation]
+	if byPlugin {
+		pt = s.pluginTranslation(t, ly, to, by)
+		if pt.done && pt.err == nil && len(pt.value.Lines) == len(ly.Lines) {
+			x.tr = withRomanized(pt.value, x.tr)
 		}
 	}
 	canRomanize := hasEmbeddedRoman || x.ja || x.local != "" || lyrics.Romanizable(lang) && (romanizedFirst[lang] || x.translate && x.tr != nil && tr != nil && tr.value.romanized)
@@ -278,24 +291,30 @@ func (s *shell) lyricsChoicesWith(c *ui.Context, t media.Track, ly lyrics.Lyrics
 	if x.local != "" && !hasEmbeddedRoman && x.romanize != "" {
 		x.roman = s.lyricsRomanized(t, ly, x.local)
 	}
-	if tr == nil || o.quiet {
+	if o.quiet {
+		return x
+	}
+	if pt != nil {
+		s.translatorNote(c, t, ly, to, by, where, pt)
+	}
+	if tr == nil {
 		return x
 	}
 	waiting, failed := locales.LyricsRomanizationWaiting(), locales.LyricsRomanizationFailed()
-	if x.translate {
+	if byUnison {
 		waiting, failed = locales.LyricsTranslationWaiting(), locales.LyricsTranslationFailed()
 	}
 	switch {
-	case !tr.done && (x.translate || x.roman == nil):
+	case !tr.done && (byUnison || x.roman == nil):
 		s.lyricsNote(c, waiting)
-	case tr.err != nil && (x.translate || x.local == ""):
+	case tr.err != nil && (byUnison || x.local == ""):
 		// One quiet line; the lyrics show all the same.
 		k := &s.lk
 		ui.Row(c).Padding(0, 24, 8).Gap(12).AlignItems(ui.Center).Shrink(0).Children(func() {
 			ui.Text(c, failed).FontSize(k.smallSize()).TextColor(k.muted)
 			if s.link(c, "lyrics-translate-again-"+where, locales.WidgetsTryAgain()) {
 				s.svc.Catalog.TranslateAgain()
-				s.forget(translationKey(t, translationInto(ly, to, x.translate)))
+				s.forget(translationKey(t, translationInto(ly, to, byUnison)))
 			}
 		})
 	}
@@ -310,6 +329,61 @@ func (s *shell) translation(t media.Track, ly lyrics.Lyrics, to string, translat
 		tr, err := s.svc.Catalog.TranslateLyrics(ctx, t, ly, to)
 		return translated{tr, slices.ContainsFunc(tr.Lines, func(l lyrics.TranslatedLine) bool { return l.Romanized != "" })}, err
 	})
+}
+
+// activeTranslator is the key of the translator a plugin adds that the user
+// chose in Settings › Playback › Lyrics, while its plugin runs; "" for
+// Unison, which translates as long as no such translator is chosen.
+func (s *shell) activeTranslator() string {
+	if key := s.set.LyricsTranslator; key != "" && s.svc.Catalog.LyricsTranslatorName(key) != "" {
+		return key
+	}
+	return ""
+}
+
+// pluginTranslation fetches the translation of a track's lyrics into the
+// language to by the translator by a plugin adds.
+func (s *shell) pluginTranslation(t media.Track, ly lyrics.Lyrics, to, by string) *loaded[lyrics.Translation] {
+	return fetch(s, pluginTranslationKey(t, to, by), func(ctx context.Context) (lyrics.Translation, error) {
+		return s.svc.Catalog.TranslateLyricsBy(ctx, t, ly, to, by)
+	})
+}
+
+// pluginTranslationKey is the key pluginTranslation fetches under.
+func pluginTranslationKey(t media.Track, to, by string) string {
+	return translationKey(t, to) + ":" + by
+}
+
+// withRomanized is the translation tr of lyrics with the lines in Latin
+// letters of other, where it has them: a plugin's translator gives none, and
+// Unison's, or those the lyrics came with, do.
+func withRomanized(tr lyrics.Translation, other *lyrics.Translation) *lyrics.Translation {
+	if other == nil || len(other.Lines) != len(tr.Lines) {
+		return &tr
+	}
+	tr.Lines = slices.Clone(tr.Lines)
+	for i := range tr.Lines {
+		tr.Lines[i].Romanized = other.Lines[i].Romanized
+	}
+	return &tr
+}
+
+// translatorNote says above the lyrics that the translator by a plugin adds
+// translates them, while it does, and, once it failed, why, naming it, with
+// a link to try again.
+func (s *shell) translatorNote(c *ui.Context, t media.Track, ly lyrics.Lyrics, to, by, where string, pt *loaded[lyrics.Translation]) {
+	switch {
+	case !pt.done:
+		s.lyricsNote(c, locales.LyricsTranslatorWaiting(s.svc.Catalog.LyricsTranslatorName(by)))
+	case pt.err != nil:
+		k := &s.lk
+		ui.Row(c).Padding(0, 24, 8).Gap(12).AlignItems(ui.Center).Shrink(0).Children(func() {
+			ui.Text(c, pt.err.Error()).FontSize(k.smallSize()).TextColor(k.muted)
+			if s.link(c, "lyrics-translator-again-"+where, locales.WidgetsTryAgain()) {
+				s.forget(pluginTranslationKey(t, to, by))
+			}
+		})
+	}
 }
 
 // translationInto is the language to ask a translation of lyrics into,
@@ -350,8 +424,11 @@ func (s *shell) lyricsSwitches(c *ui.Context, t media.Track, ly lyrics.Lyrics, l
 		s.lyricsSourceButton(c, t, &ly, where)
 		if canTranslate {
 			tip := locales.LyricsTranslateTip()
-			if hasEmbeddedTrans {
+			switch by := s.activeTranslator(); {
+			case hasEmbeddedTrans:
 				tip = locales.LyricsTranslateEmbeddedTip()
+			case by != "":
+				tip = locales.LyricsTranslatorTip(s.svc.Catalog.LyricsTranslatorName(by))
 			}
 			ui.Row(c).Gap(12).AlignItems(ui.Center).Shrink(0).Children(func() {
 				on := x.translate

@@ -30980,6 +30980,156 @@ func (msgs Messages) LyricsTranslationWaiting() string {
 	return Catalog.Format(msgs.locale, "lyricsTranslationWaiting", nil)
 }
 
+// LyricsTranslatorFailed says "{translator} couldn't translate the lyrics: {reason}"
+// in the language the app shows.
+//
+// Note above the lyrics, in place of the translation, when a translator a
+// plugin adds failed. {translator} is the translator with its plugin, as
+// lyricsSourcePluginName names it; {reason} is why, a lowercase fragment as
+// lyricsTranslatorTooLong, or what the plugin said.
+func LyricsTranslatorFailed(translator string, reason string) string {
+	return In(i18n.Locale()).LyricsTranslatorFailed(translator, reason)
+}
+
+// LyricsTranslatorFailed says "{translator} couldn't translate the lyrics: {reason}"
+// in the language of msgs.
+//
+// Note above the lyrics, in place of the translation, when a translator a
+// plugin adds failed. {translator} is the translator with its plugin, as
+// lyricsSourcePluginName names it; {reason} is why, a lowercase fragment as
+// lyricsTranslatorTooLong, or what the plugin said.
+func (msgs Messages) LyricsTranslatorFailed(translator string, reason string) string {
+	return Catalog.Format(msgs.locale, "lyricsTranslatorFailed", map[string]any{"translator": translator, "reason": reason})
+}
+
+// LyricsTranslatorNoLines says "it didn't give a line for each line"
+// in the language the app shows.
+//
+// Why a translator a plugin adds failed, as the reason in
+// lyricsTranslatorFailed: it gave another number of lines than the lyrics
+// have. A lowercase fragment.
+func LyricsTranslatorNoLines() string { return In(i18n.Locale()).LyricsTranslatorNoLines() }
+
+// LyricsTranslatorNoLines says "it didn't give a line for each line"
+// in the language of msgs.
+//
+// Why a translator a plugin adds failed, as the reason in
+// lyricsTranslatorFailed: it gave another number of lines than the lyrics
+// have. A lowercase fragment.
+func (msgs Messages) LyricsTranslatorNoLines() string {
+	return Catalog.Format(msgs.locale, "lyricsTranslatorNoLines", nil)
+}
+
+// LyricsTranslatorRow says "Translate with"
+// in the language the app shows.
+//
+// Title of the row in Settings › Playback › Lyrics that chooses who
+// translates the lyrics: Unison, or a translator a plugin adds. It shows
+// only while a plugin has added a translator.
+func LyricsTranslatorRow() string { return In(i18n.Locale()).LyricsTranslatorRow() }
+
+// LyricsTranslatorRow says "Translate with"
+// in the language of msgs.
+//
+// Title of the row in Settings › Playback › Lyrics that chooses who
+// translates the lyrics: Unison, or a translator a plugin adds. It shows
+// only while a plugin has added a translator.
+func (msgs Messages) LyricsTranslatorRow() string {
+	return Catalog.Format(msgs.locale, "lyricsTranslatorRow", nil)
+}
+
+// LyricsTranslatorRowDescription says "Who translates the lyrics while Translate is on above them: Unison, which has Google translate them, or a translator …"
+// in the language the app shows.
+//
+// Description of the row lyricsTranslatorRow in Settings › Playback ›
+// Lyrics. Unison is a service's name: keep it.
+func LyricsTranslatorRowDescription() string {
+	return In(i18n.Locale()).LyricsTranslatorRowDescription()
+}
+
+// LyricsTranslatorRowDescription says "Who translates the lyrics while Translate is on above them: Unison, which has Google translate them, or a translator …"
+// in the language of msgs.
+//
+// Description of the row lyricsTranslatorRow in Settings › Playback ›
+// Lyrics. Unison is a service's name: keep it.
+func (msgs Messages) LyricsTranslatorRowDescription() string {
+	return Catalog.Format(msgs.locale, "lyricsTranslatorRowDescription", nil)
+}
+
+// LyricsTranslatorStopped says "the plugin stopped"
+// in the language the app shows.
+//
+// Why a translator a plugin adds failed, as the reason in
+// lyricsTranslatorFailed: its plugin was turned off while it translated. A
+// lowercase fragment.
+func LyricsTranslatorStopped() string { return In(i18n.Locale()).LyricsTranslatorStopped() }
+
+// LyricsTranslatorStopped says "the plugin stopped"
+// in the language of msgs.
+//
+// Why a translator a plugin adds failed, as the reason in
+// lyricsTranslatorFailed: its plugin was turned off while it translated. A
+// lowercase fragment.
+func (msgs Messages) LyricsTranslatorStopped() string {
+	return Catalog.Format(msgs.locale, "lyricsTranslatorStopped", nil)
+}
+
+// LyricsTranslatorTip says "Shows each line's translation under it. While it's on, the lyrics of the track playing, with its title and first arti…"
+// in the language the app shows.
+//
+// Tooltip on the translate switch above the lyrics while a translator a
+// plugin adds is chosen in Settings › Playback › Lyrics. {translator}
+// is the translator with its plugin, as lyricsSourcePluginName names it.
+func LyricsTranslatorTip(translator string) string {
+	return In(i18n.Locale()).LyricsTranslatorTip(translator)
+}
+
+// LyricsTranslatorTip says "Shows each line's translation under it. While it's on, the lyrics of the track playing, with its title and first arti…"
+// in the language of msgs.
+//
+// Tooltip on the translate switch above the lyrics while a translator a
+// plugin adds is chosen in Settings › Playback › Lyrics. {translator}
+// is the translator with its plugin, as lyricsSourcePluginName names it.
+func (msgs Messages) LyricsTranslatorTip(translator string) string {
+	return Catalog.Format(msgs.locale, "lyricsTranslatorTip", map[string]any{"translator": translator})
+}
+
+// LyricsTranslatorTooLong says "it took too long"
+// in the language the app shows.
+//
+// Why a translator a plugin adds failed, as the reason in
+// lyricsTranslatorFailed: it didn't answer in time. A lowercase fragment.
+func LyricsTranslatorTooLong() string { return In(i18n.Locale()).LyricsTranslatorTooLong() }
+
+// LyricsTranslatorTooLong says "it took too long"
+// in the language of msgs.
+//
+// Why a translator a plugin adds failed, as the reason in
+// lyricsTranslatorFailed: it didn't answer in time. A lowercase fragment.
+func (msgs Messages) LyricsTranslatorTooLong() string {
+	return Catalog.Format(msgs.locale, "lyricsTranslatorTooLong", nil)
+}
+
+// LyricsTranslatorWaiting says "{translator} is translating the lyrics…"
+// in the language the app shows.
+//
+// Note above the lyrics while a translator a plugin adds translates them.
+// {translator} is the translator with its plugin, as lyricsSourcePluginName
+// names it.
+func LyricsTranslatorWaiting(translator string) string {
+	return In(i18n.Locale()).LyricsTranslatorWaiting(translator)
+}
+
+// LyricsTranslatorWaiting says "{translator} is translating the lyrics…"
+// in the language of msgs.
+//
+// Note above the lyrics while a translator a plugin adds translates them.
+// {translator} is the translator with its plugin, as lyricsSourcePluginName
+// names it.
+func (msgs Messages) LyricsTranslatorWaiting(translator string) string {
+	return Catalog.Format(msgs.locale, "lyricsTranslatorWaiting", map[string]any{"translator": translator})
+}
+
 // LyricsUnisonFirstTip says "Shows the lyrics in Latin letters too. While it's on, the lyrics of the track playing and its video ID go to Unison, …"
 // in the language the app shows.
 func LyricsUnisonFirstTip() string { return In(i18n.Locale()).LyricsUnisonFirstTip() }

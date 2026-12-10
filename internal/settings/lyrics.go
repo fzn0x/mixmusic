@@ -351,12 +351,19 @@ type Translation struct {
 	// LyricsTranslateTo is the language lyrics translate to, a code of ISO
 	// 639-1; "" is the system's.
 	LyricsTranslateTo string `json:"lyricsTranslateTo"`
+	// LyricsTranslator is the translator a plugin adds that translates
+	// lyrics (#678), by its key (PluginLyricsKey); "" is Unison. It keeps
+	// its place while its plugin is off, and Unison translates then.
+	LyricsTranslator string `json:"lyricsTranslator"`
 }
 
 // clean is t with the system's language in place of one that isn't one.
 func (t Translation) clean() Translation {
 	if !languageRe.MatchString(t.LyricsTranslateTo) {
 		t.LyricsTranslateTo = ""
+	}
+	if len(t.LyricsTranslator) > maxLyricsKey || t.LyricsTranslator != "" && !IsPluginLyricsKey(t.LyricsTranslator) {
+		t.LyricsTranslator = ""
 	}
 	return t
 }

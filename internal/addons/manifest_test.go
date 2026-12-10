@@ -66,6 +66,10 @@ func TestParsePlugin(t *testing.T) {
 	if _, err := ParsePlugin([]byte(strings.Replace(good, `["playback"]`, `["playback", "localnetwork"]`, 1))); err != nil {
 		t.Errorf("localnetwork: %v", err)
 	}
+	// A translator of lyrics sees them, and says so (#678).
+	if _, err := ParsePlugin([]byte(strings.Replace(good, `["playback"]`, `["network", "lyrics"]`, 1))); err != nil {
+		t.Errorf("the lyrics permission: %v", err)
+	}
 	for _, bad := range []string{
 		strings.Replace(good, `"main": "index.js"`, `"main": "../index.js"`, 1),
 		strings.Replace(good, `"main": "index.js"`, `"main": "index.ts"`, 1),

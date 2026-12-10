@@ -554,6 +554,18 @@
   "accountSettingsWaitingWindow": "waiting for the sign-in window…",
   "accountSettingsYouTubeAccountAbout": "Each Google account of the session, and each of their brand channels, has its own home feed, library and likes.",
   "accountSettingsYouTubeAccountTitle": "Account and channel",
+  "accountSettingsYouTubeAddAccount": "add account",
+  "@accountSettingsYouTubeAddAccount": {
+    "description": "A button beside Signed in as, in Settings › Accounts › YouTube Music, and the last item of the top bar's menu of YouTube Music accounts: it signs in with another Google account, keeping those already signed in. Lowercase, as the buttons of Settings are; the menu makes its first letter a capital."
+  },
+  "accountSettingsYouTubeAddDesc": "Sign in with another Google account. MixMusic keeps it beside those you're signed in with: switch between them under Account and channel, or with your picture in the top bar.",
+  "@accountSettingsYouTubeAddDesc": {
+    "description": "Under Add a Google account, in Settings › Accounts › YouTube Music, over the ways to sign in."
+  },
+  "accountSettingsYouTubeAddTitle": "Add a Google account",
+  "@accountSettingsYouTubeAddTitle": {
+    "description": "The title of the row over the ways to sign in, in Settings › Accounts › YouTube Music, once add account was chosen; its cancel button closes them."
+  },
   "accountSettingsYouTubeAgain": "{error}. Sign out, then sign in again.",
   "@accountSettingsYouTubeAgain": {
     "placeholders": {
@@ -631,6 +643,10 @@
     "description": "The title of the setting in Settings › Accounts › YouTube Music that chooses the country whose charts and Home YouTube Music shows, and the label of its list."
   },
   "accountSettingsYouTubeDidntSignIn": "MixMusic didn't sign in to YouTube Music",
+  "accountSettingsYouTubeEnded": "YouTube ended this session",
+  "@accountSettingsYouTubeEnded": {
+    "description": "After the name of an account or channel of a session YouTube ended, in the Account and channel list of Settings › Accounts, and in the top bar's menu of YouTube Music accounts, as why it can't be chosen."
+  },
   "accountSettingsYouTubeForm": "Sign in to YouTube Music. Log in. Google account. YouTube Music needs no account: search, artists, albums, playlists and radios work signed out. Signed in, MixMusic shows your own home feed and library, and saves what you like and follow to YouTube Music. Tracks play as they do signed out, unless Play audio as your account is on: then yt-dlp asks as your account first. You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session encrypted on this computer. YouTube Music does not offer this to apps officially, so it may stop working when YouTube changes.",
   "@accountSettingsYouTubeForm": {
     "description": "Never shown: what Settings' search finds the YouTube Music sign-in by, its steps and labels, then words people search for, as \"Log in. Google account.\". Translate it, and give the words and synonyms people search for in your language."
@@ -667,6 +683,19 @@
   "accountSettingsYouTubeProfilePlaceholder": "the browser's own",
   "accountSettingsYouTubeProfileTitle": "Profile",
   "accountSettingsYouTubeRefused": "YouTube Music refused the sign-in",
+  "accountSettingsYouTubeRenewAsk": "YouTube ended the session MixMusic imported from {browser}. Read {browser} again? macOS may ask for your password first, to open its cookies.",
+  "@accountSettingsYouTubeRenewAsk": {
+    "description": "On macOS, as a toast and under the session in Settings › Accounts › YouTube Music, once YouTube ended a session imported from a browser made from Chromium: MixMusic asks before it reads the browser's cookies again, as the Keychain may ask for the user's password. {browser} is the browser's name, as Chrome.",
+    "placeholders": {
+      "browser": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSettingsYouTubeRenewButton": "read again",
+  "@accountSettingsYouTubeRenewButton": {
+    "description": "The button of the question above, in its toast and in Settings › Accounts › YouTube Music: it reads the browser's cookies again. Lowercase, as the buttons of Settings are."
+  },
   "accountSettingsYouTubeSession": "You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session encrypted on this computer. YouTube Music does not offer this to apps officially, so it may stop working when YouTube changes.",
   "accountSettingsYouTubeSessionEnded": "YouTube Music did not accept the session: it may have ended, as when you sign out of Google. Sign in to YouTube Music again, then try again",
   "@accountSettingsYouTubeSessionEnded": {
@@ -674,7 +703,24 @@
   },
   "accountSettingsYouTubeSignInButton": "sign in to youtube music",
   "accountSettingsYouTubeSignInTitle": "Sign in to YouTube Music",
+  "accountSettingsYouTubeSignOutAll": "sign out of all",
+  "@accountSettingsYouTubeSignOutAll": {
+    "description": "A button under the YouTube Music sessions in Settings › Accounts, while there are several: it signs out of every one of them. Lowercase, as the buttons of Settings are."
+  },
   "accountSettingsYouTubeSignOutBody": "MixMusic forgets your YouTube Music session; your library stays on YouTube Music.",
+  "accountSettingsYouTubeSignOutOneBody": "MixMusic forgets this session; the others stay signed in, and your library stays on YouTube Music.",
+  "@accountSettingsYouTubeSignOutOneBody": {
+    "description": "The question asked before signing out of one of several YouTube Music sessions, in Settings › Accounts, under its title."
+  },
+  "accountSettingsYouTubeSignOutOneTitle": "sign out of {name}",
+  "@accountSettingsYouTubeSignOutOneTitle": {
+    "description": "The title of the question asked before signing out of one of several YouTube Music sessions, in Settings › Accounts. {name} is the account or channel the session uses, or its email. Lowercase, as the button it comes from.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "accountSettingsYouTubeSignOutTitle": "sign out of YouTube Music",
   "accountSettingsYouTubeSignedIn": "Signed in to YouTube Music",
   "accountSettingsYouTubeSignedInDesc": "Your home feed, your library, and likes that reach YouTube Music.",
@@ -2552,6 +2598,10 @@
         "type": "String"
       }
     }
+  },
+  "cmdSwitchYouTubeAccount": "Switch YouTube Music account",
+  "@cmdSwitchYouTubeAccount": {
+    "description": "A command of the palette, and the name and tooltip of the picture of the YouTube Music account in use in the top bar: both open a menu of the accounts and channels of the sessions signed in, to switch to one."
   },
   "cmdThemeTitle": "Theme: {name}",
   "@cmdThemeTitle": {

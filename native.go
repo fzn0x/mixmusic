@@ -396,6 +396,12 @@ type shell struct {
 	// youtubeInUse is the YouTube Music account and channel the pages were
 	// asked as (Accounts.YouTubeInUse).
 	youtubeInUse string
+	// youtubeAdd is add account, chosen; youtubeMenuOpen is set while the
+	// top bar's menu of the accounts shows; renewAsked are the sessions
+	// whose renewal the main window asked about (youtubeaccounts.go).
+	youtubeAdd      youtubeAdding
+	youtubeMenuOpen bool
+	renewAsked      map[string]bool
 	// country is the country of YouTube Music's content the pages asked it
 	// for; countries the Country list, as last made
 	// (settings_youtubecountry.go).

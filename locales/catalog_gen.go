@@ -2112,6 +2112,66 @@ func (msgs Messages) AccountSettingsYouTubeAccountTitle() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeAccountTitle", nil)
 }
 
+// AccountSettingsYouTubeAddAccount says "add account"
+// in the language the app shows.
+//
+// A button beside Signed in as, in Settings › Accounts › YouTube Music,
+// and the last item of the top bar's menu of YouTube Music accounts: it
+// signs in with another Google account, keeping those already signed in.
+// Lowercase, as the buttons of Settings are; the menu makes its first
+// letter a capital.
+func AccountSettingsYouTubeAddAccount() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeAddAccount()
+}
+
+// AccountSettingsYouTubeAddAccount says "add account"
+// in the language of msgs.
+//
+// A button beside Signed in as, in Settings › Accounts › YouTube Music,
+// and the last item of the top bar's menu of YouTube Music accounts: it
+// signs in with another Google account, keeping those already signed in.
+// Lowercase, as the buttons of Settings are; the menu makes its first
+// letter a capital.
+func (msgs Messages) AccountSettingsYouTubeAddAccount() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeAddAccount", nil)
+}
+
+// AccountSettingsYouTubeAddDesc says "Sign in with another Google account. MixMusic keeps it beside those you're signed in with: switch between them under …"
+// in the language the app shows.
+//
+// Under Add a Google account, in Settings › Accounts › YouTube Music,
+// over the ways to sign in.
+func AccountSettingsYouTubeAddDesc() string { return In(i18n.Locale()).AccountSettingsYouTubeAddDesc() }
+
+// AccountSettingsYouTubeAddDesc says "Sign in with another Google account. MixMusic keeps it beside those you're signed in with: switch between them under …"
+// in the language of msgs.
+//
+// Under Add a Google account, in Settings › Accounts › YouTube Music,
+// over the ways to sign in.
+func (msgs Messages) AccountSettingsYouTubeAddDesc() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeAddDesc", nil)
+}
+
+// AccountSettingsYouTubeAddTitle says "Add a Google account"
+// in the language the app shows.
+//
+// The title of the row over the ways to sign in, in Settings › Accounts
+// › YouTube Music, once add account was chosen; its cancel button closes
+// them.
+func AccountSettingsYouTubeAddTitle() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeAddTitle()
+}
+
+// AccountSettingsYouTubeAddTitle says "Add a Google account"
+// in the language of msgs.
+//
+// The title of the row over the ways to sign in, in Settings › Accounts
+// › YouTube Music, once add account was chosen; its cancel button closes
+// them.
+func (msgs Messages) AccountSettingsYouTubeAddTitle() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeAddTitle", nil)
+}
+
 // AccountSettingsYouTubeAgain says "{error}. Sign out, then sign in again."
 // in the language the app shows.
 func AccountSettingsYouTubeAgain(error string) string {
@@ -2384,6 +2444,24 @@ func AccountSettingsYouTubeDidntSignIn() string {
 // in the language of msgs.
 func (msgs Messages) AccountSettingsYouTubeDidntSignIn() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeDidntSignIn", nil)
+}
+
+// AccountSettingsYouTubeEnded says "YouTube ended this session"
+// in the language the app shows.
+//
+// After the name of an account or channel of a session YouTube ended, in
+// the Account and channel list of Settings › Accounts, and in the top
+// bar's menu of YouTube Music accounts, as why it can't be chosen.
+func AccountSettingsYouTubeEnded() string { return In(i18n.Locale()).AccountSettingsYouTubeEnded() }
+
+// AccountSettingsYouTubeEnded says "YouTube ended this session"
+// in the language of msgs.
+//
+// After the name of an account or channel of a session YouTube ended, in
+// the Account and channel list of Settings › Accounts, and in the top
+// bar's menu of YouTube Music accounts, as why it can't be chosen.
+func (msgs Messages) AccountSettingsYouTubeEnded() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeEnded", nil)
 }
 
 // AccountSettingsYouTubeForm says "Sign in to YouTube Music. Log in. Google account. YouTube Music needs no account: search, artists, albums, playlists …"
@@ -2666,6 +2744,50 @@ func (msgs Messages) AccountSettingsYouTubeRefused() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeRefused", nil)
 }
 
+// AccountSettingsYouTubeRenewAsk says "YouTube ended the session MixMusic imported from {browser}. Read {browser} again? macOS may ask for your password fir…"
+// in the language the app shows.
+//
+// On macOS, as a toast and under the session in Settings › Accounts ›
+// YouTube Music, once YouTube ended a session imported from a browser made
+// from Chromium: MixMusic asks before it reads the browser's cookies again,
+// as the Keychain may ask for the user's password. {browser} is the
+// browser's name, as Chrome.
+func AccountSettingsYouTubeRenewAsk(browser string) string {
+	return In(i18n.Locale()).AccountSettingsYouTubeRenewAsk(browser)
+}
+
+// AccountSettingsYouTubeRenewAsk says "YouTube ended the session MixMusic imported from {browser}. Read {browser} again? macOS may ask for your password fir…"
+// in the language of msgs.
+//
+// On macOS, as a toast and under the session in Settings › Accounts ›
+// YouTube Music, once YouTube ended a session imported from a browser made
+// from Chromium: MixMusic asks before it reads the browser's cookies again,
+// as the Keychain may ask for the user's password. {browser} is the
+// browser's name, as Chrome.
+func (msgs Messages) AccountSettingsYouTubeRenewAsk(browser string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeRenewAsk", map[string]any{"browser": browser})
+}
+
+// AccountSettingsYouTubeRenewButton says "read again"
+// in the language the app shows.
+//
+// The button of the question above, in its toast and in Settings ›
+// Accounts › YouTube Music: it reads the browser's cookies again.
+// Lowercase, as the buttons of Settings are.
+func AccountSettingsYouTubeRenewButton() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeRenewButton()
+}
+
+// AccountSettingsYouTubeRenewButton says "read again"
+// in the language of msgs.
+//
+// The button of the question above, in its toast and in Settings ›
+// Accounts › YouTube Music: it reads the browser's cookies again.
+// Lowercase, as the buttons of Settings are.
+func (msgs Messages) AccountSettingsYouTubeRenewButton() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeRenewButton", nil)
+}
+
 // AccountSettingsYouTubeSession says "You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session e…"
 // in the language the app shows.
 func AccountSettingsYouTubeSession() string { return In(i18n.Locale()).AccountSettingsYouTubeSession() }
@@ -2716,6 +2838,26 @@ func (msgs Messages) AccountSettingsYouTubeSignInTitle() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeSignInTitle", nil)
 }
 
+// AccountSettingsYouTubeSignOutAll says "sign out of all"
+// in the language the app shows.
+//
+// A button under the YouTube Music sessions in Settings › Accounts, while
+// there are several: it signs out of every one of them. Lowercase, as the
+// buttons of Settings are.
+func AccountSettingsYouTubeSignOutAll() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeSignOutAll()
+}
+
+// AccountSettingsYouTubeSignOutAll says "sign out of all"
+// in the language of msgs.
+//
+// A button under the YouTube Music sessions in Settings › Accounts, while
+// there are several: it signs out of every one of them. Lowercase, as the
+// buttons of Settings are.
+func (msgs Messages) AccountSettingsYouTubeSignOutAll() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeSignOutAll", nil)
+}
+
 // AccountSettingsYouTubeSignOutBody says "MixMusic forgets your YouTube Music session; your library stays on YouTube Music."
 // in the language the app shows.
 func AccountSettingsYouTubeSignOutBody() string {
@@ -2726,6 +2868,46 @@ func AccountSettingsYouTubeSignOutBody() string {
 // in the language of msgs.
 func (msgs Messages) AccountSettingsYouTubeSignOutBody() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeSignOutBody", nil)
+}
+
+// AccountSettingsYouTubeSignOutOneBody says "MixMusic forgets this session; the others stay signed in, and your library stays on YouTube Music."
+// in the language the app shows.
+//
+// The question asked before signing out of one of several YouTube Music
+// sessions, in Settings › Accounts, under its title.
+func AccountSettingsYouTubeSignOutOneBody() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeSignOutOneBody()
+}
+
+// AccountSettingsYouTubeSignOutOneBody says "MixMusic forgets this session; the others stay signed in, and your library stays on YouTube Music."
+// in the language of msgs.
+//
+// The question asked before signing out of one of several YouTube Music
+// sessions, in Settings › Accounts, under its title.
+func (msgs Messages) AccountSettingsYouTubeSignOutOneBody() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeSignOutOneBody", nil)
+}
+
+// AccountSettingsYouTubeSignOutOneTitle says "sign out of {name}"
+// in the language the app shows.
+//
+// The title of the question asked before signing out of one of several
+// YouTube Music sessions, in Settings › Accounts. {name} is the account
+// or channel the session uses, or its email. Lowercase, as the button it
+// comes from.
+func AccountSettingsYouTubeSignOutOneTitle(name string) string {
+	return In(i18n.Locale()).AccountSettingsYouTubeSignOutOneTitle(name)
+}
+
+// AccountSettingsYouTubeSignOutOneTitle says "sign out of {name}"
+// in the language of msgs.
+//
+// The title of the question asked before signing out of one of several
+// YouTube Music sessions, in Settings › Accounts. {name} is the account
+// or channel the session uses, or its email. Lowercase, as the button it
+// comes from.
+func (msgs Messages) AccountSettingsYouTubeSignOutOneTitle(name string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeSignOutOneTitle", map[string]any{"name": name})
 }
 
 // AccountSettingsYouTubeSignOutTitle says "sign out of YouTube Music"
@@ -8312,6 +8494,24 @@ func CmdSpeedOwnWhy(kind string, why string) string {
 // in the language of msgs.
 func (msgs Messages) CmdSpeedOwnWhy(kind string, why string) string {
 	return Catalog.Format(msgs.locale, "cmdSpeedOwnWhy", map[string]any{"kind": kind, "why": why})
+}
+
+// CmdSwitchYouTubeAccount says "Switch YouTube Music account"
+// in the language the app shows.
+//
+// A command of the palette, and the name and tooltip of the picture of the
+// YouTube Music account in use in the top bar: both open a menu of the
+// accounts and channels of the sessions signed in, to switch to one.
+func CmdSwitchYouTubeAccount() string { return In(i18n.Locale()).CmdSwitchYouTubeAccount() }
+
+// CmdSwitchYouTubeAccount says "Switch YouTube Music account"
+// in the language of msgs.
+//
+// A command of the palette, and the name and tooltip of the picture of the
+// YouTube Music account in use in the top bar: both open a menu of the
+// accounts and channels of the sessions signed in, to switch to one.
+func (msgs Messages) CmdSwitchYouTubeAccount() string {
+	return Catalog.Format(msgs.locale, "cmdSwitchYouTubeAccount", nil)
 }
 
 // CmdThemeTitle says "Theme: {name}"

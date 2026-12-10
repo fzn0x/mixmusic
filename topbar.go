@@ -14,8 +14,9 @@ import (
 
 // topBar holds the history arrows, the refresh button and the search box,
 // then the head of the page shown once the page scrolled it away
-// (topBarHead). Under a hidden title bar, it keeps clear of the window's
-// controls and drags the window.
+// (topBarHead), the picture of the YouTube Music account in use while
+// signed in, and the palette's button. Under a hidden title bar, it keeps
+// clear of the window's controls and drags the window.
 func (s *shell) topBar(c *ui.Context) {
 	k := &s.lk
 	bar := c.TitleBar()
@@ -36,6 +37,9 @@ func (s *shell) topBar(c *ui.Context) {
 		})
 		s.searchField(c)
 		s.topBarHead(c)
+		// The picture of the YouTube Music account in use, which switches
+		// between the accounts (#684).
+		s.youtubeAccountButton(c)
 		palette := s.buttonBase(c.Key("palette")).Height(32).PaddingX(8).Radius(k.round(32)).Label(locales.TopbarPalette()).Cursor(ui.CursorPointer)
 		ink := k.muted
 		if palette.Hovered() {

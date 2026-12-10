@@ -232,7 +232,15 @@ func TestWatchBurst(t *testing.T) {
 func TestWatchFolderGone(t *testing.T) {
 	fastWatch(t, 50*time.Millisecond, time.Second)
 	ti, w, rescans := watchedIndex(t)
-	if err := os.RemoveAll(ti.dir); err != nil {
+	// The folder goes at once, files and all, as a drive does: it moves
+	// away, then goes. Removed where it is, its files went first, one by
+	// one, and a watch that read them while the folder was still there
+	// rightly took them for songs deleted.
+	unplugged := filepath.Join(filepath.Dir(ti.dir), "unplugged")
+	if err := os.Rename(ti.dir, unplugged); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.RemoveAll(unplugged); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, "the scan of the folder gone", func() bool {

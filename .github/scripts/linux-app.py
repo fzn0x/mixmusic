@@ -745,6 +745,10 @@ class Session:
                   "not in now-playing" if kept is None else
                   f"{len(kept)} bytes, {'the' if kept == self.cover else 'not the'} cover's, "
                   f"{'as' if in_store else 'not as'} the store keeps it"))
+        # Playing is told as the track loads, before it sounds: listen waits
+        # until it has played a while, or it hears the silence before it
+        # too, and the tone counts fewer of its waves.
+        until(lambda: (get(MPRIS, MPRIS_PATH, PLAYER, "Position") or 0) >= 2_500_000, 10)
         level, hz = listen(self.source) if self.source else (-math.inf, 0)
         c.add("The track sounds from the sound server", level > -60 and abs(hz - TONE_HZ) < 15,
               f"{level:.1f} dBFS at {hz:.0f} Hz" if self.source else "no sound server")

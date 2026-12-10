@@ -290,9 +290,12 @@
   while the setting is off or a private session is on, and has
   `match.Matcher.Find` match up to 3 recordings on YouTube Music, keeping
   only a `Sure` verdict: the same title, artists and version, and a length
-  within 3 seconds or 2%. `Catalog.Radio` has the songs found join each
-  radio from its third place, once each, after the filters of radios
-  (dislikes, Hide explicit content). The tokens of an account (#568) are
+  within 3 seconds or 2%. Nothing is asked while Autoplay plays is
+  Familiar. The songs found are candidates of autoplay only (`autoRadio`
+  has them join the radio from its third place, before the profile ranks
+  it) and of the Picked for you shelf (#593), once each, after the filters
+  of radios (dislikes, Hide explicit content); `Catalog.Radio`, which
+  Start radio and plugins use, never has them. The tokens of an account (#568) are
   not used yet.
 - **`internal/sponsorblock`** asks SponsorBlock which parts of a video it
   marks, as sponsor reads, intros and the parts of music videos without

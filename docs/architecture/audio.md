@@ -189,6 +189,27 @@
   (`Played`); `SetExact` sets the stages that change the samples aside,
   opens the output for each track's bits, and keeps the engine's volume
   at full scale while the device plays it.
+  On macOS and Linux (#659): `exclusive_darwin.go` takes a Mac's device
+  in hog mode and sets its stream's physical format and its nominal rate
+  to the first of `exclusiveRates` and `formatsFor` it lists
+  (`listedFormat`, `choose`), reads them back, and plays the stream's
+  Audio Queue on it, which plays on a device its process hogs;
+  `exclusive_linux.go` opens a card's raw ALSA device (`rawCard`) with no
+  resampling in the first of `rawFormats` it takes, else plays through
+  the sound server on the same card (`cardSink`) or `plughw`, and says
+  why with a `SoundServer` error, which also tells the rate a sink's card
+  plays at (`/proc/asound`, `hwParamsRate`). Both play the volume on the
+  device through `ownVolume` (`exclusive.go`), Windows' too: Core Audio's
+  volume of the main element or each channel's, or the card's mixer.
+  `restore.go` keeps what a stream changed on a device in
+  `exclusive-devices.json` (`KeepRecords`, from `internal/app`) before it
+  changes it, gives it back as the stream stops, as MixMusic quits
+  (`Release`, from `flush`), and at the next start after a crash.
+  `DevicesFor` lists Linux's cards' raw devices while the switch is on.
+  `MIXMUSIC_AUDIO=1 MIXMUSIC_HOG_DEFAULT=1 go test ./internal/audio/output
+  -run TestHog` takes a Mac's default device in hog mode for a second,
+  silent, and checks the crash's record; `-run 'TestRawStream|TestOpenRawNull'`
+  opens each Linux card's raw device, and ALSA's null device as one.
   Each track at its own rate (#657): `Options.Rate` asks every output,
   on each system, for the rate of what render makes, which a shared
   stream has the system convert, and an exclusive one asks its device

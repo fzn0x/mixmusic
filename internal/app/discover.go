@@ -1,13 +1,15 @@
 package app
 
 // New music through ListenBrainz (#669): while Settings › Playback › Sound
-// › Find new music through ListenBrainz is on, the radios and autoplay
-// carry up to 3 songs of artists like the two the user plays most, which
+// › Find new music through ListenBrainz is on and Autoplay plays is
+// Balanced or Discover, autoplay and the Picked for you shelf (#593) carry
+// up to 3 songs of artists like the two the user plays most, which
 // MusicBrainz and ListenBrainz find (internal/discover) and YouTube
-// Music's search matches. Nothing is asked while the setting is off or a
-// private session is on, and a pass runs in the background, so that a
-// radio never waits for it: the songs it finds join the radios that come
-// after it.
+// Music's search matches. The radios the user starts, and plugins', never
+// carry them. Nothing is asked while the setting is off, Autoplay plays is
+// Familiar or a private session is on, and a pass runs in the background,
+// so that a radio never waits for it: the songs it finds join the autoplay
+// or the shelf that comes after it.
 
 import (
 	"context"
@@ -21,6 +23,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/match"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // These bound the use of the services; tests shorten some.
@@ -73,10 +76,13 @@ type matchedRecording struct {
 }
 
 // discoveryOn reports whether new music may be looked for: the setting is
-// on, YouTube Music is, which finds the songs, and no private session is.
+// on, Autoplay plays leans to new artists (Balanced or Discover, not
+// Familiar), YouTube Music is on, which finds the songs, and no private
+// session is.
 func (a *App) discoveryOn() bool {
 	s := a.settings.Get().Clean()
-	return s.FindNewMusic && s.YouTubeMusicOn && a.matcher != nil && !a.privateSession().On
+	return s.FindNewMusic && s.AutoplayPlays != settings.AutoplayFamiliar &&
+		s.YouTubeMusicOn && a.matcher != nil && !a.privateSession().On
 }
 
 // discovered returns the songs found that wait to be offered, and starts a
@@ -238,25 +244,32 @@ func (a *App) stopDiscovery() {
 	}
 }
 
-// withDiscovered has the songs found carry the radio of seed: they pass
-// the filters of radios (Hide explicit content, the songs disliked), leave
-// out the seed's song and the radio's, and take every third place from the
-// third, so that autoplay, which takes the first of a radio, reaches them.
-func (c *Catalog) withDiscovered(seed media.Track, radio []media.Track) []media.Track {
-	found := c.a.discovered()
-	if len(found) == 0 {
-		return radio
-	}
-	have := map[string]bool{player.SongKey(seed): true}
-	for _, t := range radio {
-		have[player.SongKey(t)] = true
-	}
+// newSongs are the songs found that wait to be offered, kept as radios
+// keep theirs (Hide explicit content, the songs disliked), without those
+// of the keys in have.
+func (c *Catalog) newSongs(have map[string]bool) []media.Track {
 	var add []media.Track
-	for _, t := range c.keptOfRadio(found) {
+	for _, t := range c.keptOfRadio(c.a.discovered()) {
 		if k := player.SongKey(t); !have[k] {
 			have[k] = true
 			add = append(add, t)
 		}
+	}
+	return add
+}
+
+// withDiscovered has the songs found carry the radio of seed, autoplay's:
+// they leave out the seed's song and the radio's, and take every third
+// place from the third, so that autoplay, which takes the first of a
+// radio, reaches them.
+func (c *Catalog) withDiscovered(seed media.Track, radio []media.Track) []media.Track {
+	have := map[string]bool{player.SongKey(seed): true}
+	for _, t := range radio {
+		have[player.SongKey(t)] = true
+	}
+	add := c.newSongs(have)
+	if len(add) == 0 {
+		return radio
 	}
 	out := make([]media.Track, 0, len(radio)+len(add))
 	out = append(out, radio...)

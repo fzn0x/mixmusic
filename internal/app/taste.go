@@ -106,7 +106,11 @@ func (s playerServices) AutoRadio(ctx context.Context, seed media.Track, queued 
 func (c *Catalog) autoRadio(ctx context.Context, seed media.Track, queued []media.Track) ([]media.Track, error) {
 	a := c.a
 	if !a.taste.Ready() {
-		return c.Radio(ctx, seed)
+		tracks, err := c.Radio(ctx, seed)
+		if err != nil {
+			return tracks, err
+		}
+		return c.withDiscovered(seed, tracks), nil
 	}
 	disliked := a.dislikedSongs()
 	var second []media.Track
@@ -125,6 +129,9 @@ func (c *Catalog) autoRadio(ctx context.Context, seed media.Track, queued []medi
 	if err != nil {
 		return first, err
 	}
+	// The songs found through ListenBrainz, while it is on and Autoplay
+	// plays leans to new artists, are candidates of the first radio (#669).
+	first = c.withDiscovered(seed, first)
 	ranked := a.taste.Rank(affinity.Request{
 		Pool:     inTurn(first, second),
 		Queued:   queued,

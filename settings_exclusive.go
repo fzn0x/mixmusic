@@ -10,9 +10,10 @@ import (
 )
 
 // Exclusive mode in Settings › Playback › Sound, under Output device
-// (#658): its switch, which asks first, greyed out while the system's
-// default plays, and how it plays; and the parts of the settings it sets
-// aside, shown faded, with why.
+// (#658, #659): its switch, which asks first, greyed out while the
+// system's default plays, and how it plays; and the parts of the settings
+// it sets aside, shown faded, with why. On Linux, the devices listed while
+// it's on are each card's raw devices too, which it plays on alone.
 
 func init() { addSettings(soundRows, 7, (*shell).exclusiveRow) }
 
@@ -41,14 +42,16 @@ func (s *shell) exclusiveRow(c *ui.Context) {
 		if !on {
 			s.set.ExclusiveMode = false
 			s.save()
+			s.refetch(outputDevicesKey)
 			return
 		}
 		name := deviceName(device)
 		s.ask(locales.ExclusiveAskTitle(name), locales.ExclusiveAskBody(name), locales.ExclusiveAskOk(), func() {
 			s.set.ExclusiveMode = true
 			s.save()
+			s.refetch(outputDevicesKey)
 		})
-	}, "bit-perfect", "bitperfect", "wasapi", "dac", "exclusive")
+	}, "bit-perfect", "bitperfect", "wasapi", "hog", "alsa", "dac", "exclusive")
 }
 
 // asideOpacity is how faded a part of the settings set aside shows.

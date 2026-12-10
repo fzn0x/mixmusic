@@ -271,7 +271,7 @@ func TestExclusiveVolume(t *testing.T) {
 			defer d.release()
 			if v := openEndpointVolume(d); v != nil {
 				db, ok = v.had, true
-				v.v.release()
+				v.c.(*endpointVolume).v.release()
 			}
 			return nil
 		})

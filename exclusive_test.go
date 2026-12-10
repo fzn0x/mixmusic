@@ -84,6 +84,13 @@ func TestExclusiveWhy(t *testing.T) {
 		{output.ErrExclusiveFormat, 44100, locales.ExclusiveFormatRefused("DAC", "44.1 kHz")},
 		{output.ErrExclusiveFormat, 192000, locales.ExclusiveFormatRefused("DAC", "192 kHz")},
 		{errors.New("output: WASAPI: error 0x88890020"), 0, locales.ExclusiveFailed("DAC", "output: WASAPI: error 0x88890020")},
+		// On Linux, the sound server holds the card, or shares the device
+		// at the card's rate (#659).
+		{&output.SoundServer{Name: "PipeWire", Holds: true}, 44100, locales.ExclusiveServerHolds("PipeWire", "DAC")},
+		{&output.SoundServer{Name: "PulseAudio"}, 44100, locales.ExclusiveServerShares("PulseAudio", "DAC")},
+		{&output.SoundServer{Name: "PipeWire", Rate: 44100}, 44100, locales.ExclusiveServerTrackRate("PipeWire", "DAC", "44.1 kHz")},
+		{&output.SoundServer{Name: "PipeWire", Rate: 48000}, 0, locales.ExclusiveServerTrackRate("PipeWire", "DAC", "48 kHz")},
+		{&output.SoundServer{Name: "PipeWire", Rate: 48000}, 96000, locales.ExclusiveServerOtherRate("PipeWire", "DAC", "48 kHz", "96 kHz")},
 	} {
 		if got := exclusiveWhy("DAC", c.err, c.asked); got != c.want {
 			t.Errorf("%v at %d Hz: %q, want %q", c.err, c.asked, got, c.want)

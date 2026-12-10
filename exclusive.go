@@ -1,7 +1,7 @@
 package main
 
 // How MixMusic's own player plays on the output device while exclusive
-// mode is on (#658), in words: to it alone, of which format, or why it
+// mode is on (#658, #659), in words: to it alone, of which format, or why it
 // can't, as the settings' row, the speaker button's menu and Track info
 // say it; and whether what plays reaches the device bit-perfect.
 
@@ -51,22 +51,42 @@ func exclusiveStatus(x app.Exclusive) string {
 
 // exclusiveWhy tells why the player can't have the device of the name to
 // itself, err as the output said it, which was asked for the rate asked,
-// the track's (#657): "" for none.
+// the track's (#657): "" for none. On Linux, the sound server holds the
+// card, or shares the device, at a rate that may be the track's (#659).
 func exclusiveWhy(name string, err error, asked int) string {
+	if asked <= 0 {
+		asked = output.Rate
+	}
+	var server *output.SoundServer
 	switch {
 	case err == nil:
 		return ""
+	case errors.As(err, &server):
+		return serverWhy(name, server, asked)
 	case errors.Is(err, output.ErrExclusiveBusy):
 		return locales.ExclusiveBusy(name)
 	case errors.Is(err, output.ErrExclusiveRefused):
 		return locales.ExclusiveRefused(name)
 	case errors.Is(err, output.ErrExclusiveFormat):
-		if asked <= 0 {
-			asked = output.Rate
-		}
 		return locales.ExclusiveFormatRefused(name, kilohertz(asked))
 	}
 	return locales.ExclusiveFailed(name, err.Error())
+}
+
+// serverWhy tells why the player plays through Linux's sound server on the
+// device of the name, asked for the track's rate: the server holds its
+// card, or the device is the server's, whose card plays at the track's
+// rate, or at another, or at one the system doesn't tell.
+func serverWhy(name string, server *output.SoundServer, asked int) string {
+	switch {
+	case server.Holds:
+		return locales.ExclusiveServerHolds(server.Name, name)
+	case server.Rate <= 0:
+		return locales.ExclusiveServerShares(server.Name, name)
+	case server.Rate == asked:
+		return locales.ExclusiveServerTrackRate(server.Name, name, kilohertz(server.Rate))
+	}
+	return locales.ExclusiveServerOtherRate(server.Name, name, kilohertz(server.Rate), kilohertz(asked))
 }
 
 // exclusiveFormat names the format a device plays to itself: its rate and

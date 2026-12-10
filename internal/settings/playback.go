@@ -104,9 +104,9 @@ type Playback struct {
 	OutputDevice OutputDevice `json:"outputDevice"`
 	// ExclusiveMode has MixMusic's own player take OutputDevice to itself,
 	// with no mixing and no conversion by the system, and set its effects
-	// aside, so that the tracks reach the device as they are (#658). It is
-	// off at first, and does nothing on the system's default device, or
-	// where ExclusiveModes is false (exclusive.go).
+	// aside, so that the tracks reach the device as they are (#658, #659).
+	// It is off at first, and does nothing on the system's default device,
+	// or where ExclusiveModes is false (exclusive.go).
 	ExclusiveMode bool `json:"exclusiveMode"`
 	// Autoplay continues with similar tracks when the queue ends.
 	Autoplay bool `json:"autoplay"`

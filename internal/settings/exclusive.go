@@ -3,8 +3,10 @@ package settings
 import "runtime"
 
 // ExclusiveModes reports whether MixMusic's own player can take an output
-// device to itself: on 64-bit Windows, in WASAPI's exclusive mode (#658).
-const ExclusiveModes = runtime.GOOS == "windows" && NativeAudio
+// device to itself: on 64-bit computers, in WASAPI's exclusive mode on
+// Windows (#658), Core Audio's hog mode on macOS, and on a card's raw ALSA
+// device on Linux (#659).
+const ExclusiveModes = (runtime.GOOS == "windows" || runtime.GOOS == "darwin" || runtime.GOOS == "linux") && NativeAudio
 
 // PlaysExclusive reports whether MixMusic's own player takes the output
 // device to itself: ExclusiveMode is on, a device is chosen, not the

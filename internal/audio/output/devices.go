@@ -8,6 +8,7 @@ package output
 import (
 	"cmp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -52,8 +53,9 @@ type Options struct {
 	Moved func(fallback bool)
 	// Exclusive asks for Device to itself, with no mixing and no
 	// conversion by the system, as WASAPI's exclusive mode has it on
-	// Windows (exclusive.go): elsewhere, and on the default device that
-	// plays in Device's place, the stream plays shared.
+	// Windows, hog mode on macOS and a card's raw device on Linux
+	// (exclusive.go): on phones, and on the default device that plays in
+	// Device's place, the stream plays shared.
 	Exclusive bool
 	// Bits is the bits of a sample of what an Exclusive stream plays, 0
 	// for floating-point samples or none known: the device takes the
@@ -186,10 +188,29 @@ func coreAudioDevices(devices []coreAudioDevice, defaultID uint32) []Device {
 }
 
 // pulseSink is what PulseAudio tells of a sink: its name, its description
-// and the positions of its channels.
+// and the positions of its channels, and the index of the ALSA card it
+// plays on and of the card's device, -1 for none.
 type pulseSink struct {
 	name, description string
 	positions         []int32
+	card, device      int
+}
+
+// cardSink returns the name of the sink of sinks that plays on the device
+// of the ALSA card of the index card, else on another device of the card,
+// "" for none.
+func cardSink(sinks []pulseSink, card, device int) string {
+	name := ""
+	for _, s := range sinks {
+		switch {
+		case s.card != card || card < 0:
+		case s.device == device:
+			return s.name
+		case name == "":
+			name = s.name
+		}
+	}
+	return name
 }
 
 // pulseDevices returns the devices of PulseAudio's sinks, the default sink,
@@ -261,4 +282,110 @@ func alsaName(h alsaHint) string {
 		return h.name
 	}
 	return strings.Join(lines, " · ")
+}
+
+// DevicesFor returns the devices Devices lists, and, for exclusive, those
+// besides that a stream plays on only to itself (#659): on Linux, each
+// card's raw devices, as hw:CARD=DAC,DEV=0, which only a stream that has
+// the card to itself plays on as they are.
+func DevicesFor(exclusive bool) ([]Device, error) {
+	devices, err := Devices()
+	if err != nil || !exclusive {
+		return devices, err
+	}
+	for _, d := range systemRawDevices() {
+		if !slices.ContainsFunc(devices, func(o Device) bool { return o.ID == d.ID }) {
+			devices = append(devices, d)
+		}
+	}
+	return sortDevices(devices), nil
+}
+
+// rawDevices returns the raw devices of ALSA's hints, each card's hw:
+// devices that play, by their names.
+func rawDevices(hints []alsaHint) []Device {
+	var out []Device
+	for _, h := range hints {
+		if _, _, ok := rawCard(h.name); ok && h.ioid != "Input" {
+			out = append(out, Device{ID: alsaPrefix + h.name, Name: alsaName(h)})
+		}
+	}
+	return sortDevices(out)
+}
+
+// rawCard returns the card and the device of the name of a raw ALSA
+// device: "hw:CARD=DAC,DEV=1", "hw:DAC,1" or "hw:1", whose device is 0.
+func rawCard(name string) (card string, device int, ok bool) {
+	rest, ok := strings.CutPrefix(name, "hw:")
+	if !ok || rest == "" {
+		return "", 0, false
+	}
+	for i, part := range strings.Split(rest, ",") {
+		key, value, named := strings.Cut(part, "=")
+		if !named {
+			key, value = []string{"CARD", "DEV"}[min(i, 1)], part
+		}
+		switch {
+		case key == "CARD" && i == 0:
+			card = value
+		case key == "DEV" && i == 1:
+			n, err := strconv.Atoi(value)
+			if err != nil || n < 0 {
+				return "", 0, false
+			}
+			device = n
+		default:
+			return "", 0, false
+		}
+	}
+	return card, device, card != ""
+}
+
+// hwParamsRate returns the rate of a card's PCM device, from its hw_params
+// in /proc/asound, as "rate: 44100 (44100/1)": 0 while it's closed.
+func hwParamsRate(text string) int {
+	for line := range strings.SplitSeq(text, "\n") {
+		if value, ok := strings.CutPrefix(strings.TrimSpace(line), "rate:"); ok {
+			if f := strings.Fields(value); len(f) > 0 {
+				if n, err := strconv.Atoi(f[0]); err == nil {
+					return n
+				}
+			}
+		}
+	}
+	return 0
+}
+
+// statusOwner returns the process that has a card's PCM device open,
+// from its status in /proc/asound, as "owner_pid   : 1234": 0 for none.
+func statusOwner(text string) int {
+	for line := range strings.SplitSeq(text, "\n") {
+		key, value, ok := strings.Cut(line, ":")
+		if ok && strings.TrimSpace(key) == "owner_pid" {
+			n, _ := strconv.Atoi(strings.TrimSpace(value))
+			return n
+		}
+	}
+	return 0
+}
+
+// serverOf returns the sound server a process of the command comm is,
+// "PipeWire" or "PulseAudio", "" for another.
+func serverOf(comm string) string {
+	switch c := strings.ToLower(strings.TrimSpace(comm)); {
+	case strings.HasPrefix(c, "pipewire"), c == "wireplumber":
+		return "PipeWire"
+	case strings.HasPrefix(c, "pulseaudio"):
+		return "PulseAudio"
+	}
+	return ""
+}
+
+// serverNamed returns the sound server whose PulseAudio server names
+// itself so: PipeWire's says "PulseAudio (on PipeWire 1.2.7)".
+func serverNamed(name string) string {
+	if strings.Contains(name, "PipeWire") {
+		return "PipeWire"
+	}
+	return "PulseAudio"
 }

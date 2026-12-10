@@ -147,17 +147,20 @@ chosen as it does on the default one.
   (fixed in 0.5.2). The devices are the render endpoints that are
   active, by their friendly names, and the device chosen is its
   endpoint, by its ID.
-- **macOS:** an Audio Queue of Core Audio on the default output. A 5.1
-  queue tells Core Audio its channel layout, which maps the channels to
-  your speakers. The devices are Core Audio's devices with output
-  channels that Sound settings shows, and a device chosen gets a queue of
-  its own, by its UID.
+- **macOS:** an Audio Queue of Core Audio on the default output, or,
+  with [Exclusive mode](#exclusive-mode) on, on the device chosen in hog
+  mode. A 5.1 queue tells Core Audio its channel layout, which maps the
+  channels to your speakers. The devices are Core Audio's devices with
+  output channels that Sound settings shows, and a device chosen gets a
+  queue of its own, by its UID.
 - **Linux:** PulseAudio's simple API, which PipeWire serves too, or else
   ALSA's default device. PulseAudio and PipeWire move the stream when the
   default device changes; ALSA's stays stereo. The devices are the sound
   server's sinks, by their descriptions, or, without a sound server,
   ALSA's: each card's default device, its HDMI and S/PDIF outputs, and the
-  devices of your own ALSA configuration.
+  devices of your own ALSA configuration. With
+  [Exclusive mode](#exclusive-mode) on, each card's raw devices (`hw:`)
+  are listed too, which MixMusic opens as they are.
 
 Spotify tracks that Spotify's own player plays don't go through the
 engine: in MixMusic, on Windows and macOS, its web view plays them on the
@@ -170,7 +173,8 @@ while MixMusic runs.
 ### Exclusive mode
 
 With [Exclusive mode](playing-music.md#exclusive-mode) on, on Windows,
-the output opens the device chosen in WASAPI's exclusive mode: event
+the output opens the device chosen in WASAPI's exclusive mode (macOS and
+Linux take it as the next sections tell): event
 driven, a period of the device at a time (10 ms on most, from 10 to
 50 ms), at the track's own rate, in 2 channels, or 6 where 5.1 plays
 today, with no conversion by Windows. It asks for the track's rate
@@ -214,6 +218,42 @@ its first buffer, and says why; where it can't play shared either, as
 while another app has it, it plays on the default device, as for a
 device that can't play. The render thread keeps its MMCSS Pro Audio
 priority.
+
+On macOS, the output takes the device chosen in Core Audio's hog mode,
+which leaves its IO to MixMusic's process alone, and sets the physical
+format of its output stream and its nominal rate, as Audio MIDI Setup
+shows them, to the first rate and format of the same turns the device
+lists, integers first, then floats, as on Windows, keeping its own
+channels; it reads them back, waiting a second at
+most for the device to switch. The Audio Queue then plays on it at that
+rate, in the process that has it: Core Audio turns the queue's floats
+into the device's integers, which a track of as many bits or fewer goes
+through as it is. Where the device has a volume Core Audio sets, of its
+main element or of each channel's, the volume moves it as on Windows.
+Before it changes anything, the output keeps what the device had in
+`exclusive-devices.json` in MixMusic's data folder, and gives it all
+back as it closes, as MixMusic quits, and, after a crash, as MixMusic
+starts next; hog mode goes with the process. A device another process
+has in hog mode, one that lists none of the formats at any of the
+rates, or one that doesn't play at the format it was given, plays
+shared, and the output says why.
+
+On Linux, the output opens a card's raw device, `hw:CARD=…,DEV=…`, with
+no plug layer and no resampling, in stereo, at the first of the same
+rates the card takes, in the first of the same formats it takes at it:
+S16_LE, S24_LE (24 bits in the bottom of 32), S24_3LE or S32_LE, then
+FLOAT_LE, as on Windows, and FLOAT_LE first for a stream; it reads back
+the rate, the format and the channels it got. It opens without waiting, so that a card in use answers
+at once: while PipeWire or PulseAudio has the card open, as
+`/proc/asound` tells, the output plays through the sound server's sink
+of the same card, else through ALSA's `plughw` of it, from its first
+buffer, and says why. The card's mixer plays the volume where it has a
+playback volume in dB (its Master control, else PCM, else the first),
+and gets its levels back as above. A sink of the sound server plays
+shared, at the track's rate, and the output tells the rate the card
+under it plays at, from `/proc/asound`, as it changes: PipeWire switches
+the card to the stream's rate where `default.clock.allowed-rates` lists
+it.
 
 ## Even loudness
 

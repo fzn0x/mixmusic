@@ -1,14 +1,16 @@
 package app
 
-// Exclusive mode (#658): MixMusic's own player takes the output device
-// chosen to itself, on Windows, with its effects set aside, so that the
-// tracks reach the device as they are, each at its own rate where the
-// device takes it (#657). The engine opens its outputs so while the
+// Exclusive mode (#658, #659): MixMusic's own player takes the output
+// device chosen to itself, on Windows, macOS and Linux, with its effects
+// set aside, so that the tracks reach the device as they are, each at its
+// own rate where the device takes it (#657). The engine opens its outputs so while the
 // settings ask for it (startNativeWith), and the windows hear how the last
 // one played: to itself, of which format, or shared, and why, which is
 // kept for the device and the format it asked for, until either changes.
 
 import (
+	"path/filepath"
+
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -34,13 +36,30 @@ type Exclusive struct {
 // exclusiveState is what the app keeps of exclusive mode, in outputState.
 type exclusiveState struct {
 	// on is whether the outputs the engine opens take the device to
-	// themselves; told the Mode the last one told, of its device and
-	// the format it asked for, key.
-	on   bool
-	told *output.Mode
-	key  exclusiveKey
+	// themselves; asked whether the switch is on, whatever the device,
+	// which lists the devices only a stream to itself plays on; told the
+	// Mode the last one told, of its device and the format it asked for,
+	// key.
+	on    bool
+	asked bool
+	told  *output.Mode
+	key   exclusiveKey
 	// watchers are told each time that changes.
 	watchers []*func()
+}
+
+// exclusiveRecords is the file, in the data folder, that keeps what an
+// output that has its device to itself changed on it, as on a Mac its rate
+// and its format, while it plays (#659).
+const exclusiveRecords = "exclusive-devices.json"
+
+// keepExclusiveRecords has the outputs keep what they change on a device
+// they have to themselves in the data folder dir, and gives the devices a
+// run before left changed, as by a crash, back what they had.
+func keepExclusiveRecords(dir string) {
+	if settings.ExclusiveModes {
+		output.KeepRecords(filepath.Join(dir, exclusiveRecords))
+	}
 }
 
 // exclusiveKey is the device and the format an output asked for: Mode is
@@ -94,6 +113,7 @@ func (a *App) applyExclusive(e *audio.Engine, s settings.Settings) {
 	o.mu.Lock()
 	changed := o.excl.on != on
 	o.excl.on = on
+	o.excl.asked = settings.ExclusiveModes && s.ExclusiveMode
 	if changed || o.excl.key.device != s.OutputDevice.ID {
 		o.excl.told = nil
 	}
@@ -103,6 +123,16 @@ func (a *App) applyExclusive(e *audio.Engine, s settings.Settings) {
 	if changed {
 		tell(fns)
 	}
+}
+
+// exclusiveAsked reports whether Exclusive mode's switch is on, whatever
+// the device chosen: the devices listed then are those a stream to itself
+// plays on too, as Linux's cards' raw devices.
+func (a *App) exclusiveAsked() bool {
+	o := &a.output
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	return o.excl.asked
 }
 
 // exclusiveOutput reports whether the engine's next output takes the

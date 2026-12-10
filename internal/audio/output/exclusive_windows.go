@@ -233,32 +233,26 @@ type iAudioEndpointVolumeVtbl struct {
 func (v *iAudioEndpointVolume) release() { release(unsafe.Pointer(v), &v.vtbl.iUnknownVtbl) }
 
 // endpointVolume is the volume of a device that has one in its hardware,
-// which an exclusive stream plays at: what it was as the stream opened,
-// which it gets again as the stream closes, and what the stream set.
+// which an exclusive stream plays at, as an ownVolume drives it: its
+// range's bottom and steps, and the level it had as the stream opened,
+// which it gets again as the stream closes.
 type endpointVolume struct {
 	v     *iAudioEndpointVolume
-	r     volumeRange
+	min   float64 // the bottom of its range, in dB
 	step  float64 // the dB of a step of its volume
 	steps uint32  // how many it has
-	// had and hadMute are the level and the mute it had; muted is set
-	// while the stream muted it, which it wasn't.
-	had     float64
-	hadMute bool
-	muted   bool
-	// gain is the gain of the volume the stream set last, -1 before.
-	gain float64
+	had   float64
 }
 
 // openEndpointVolume returns the volume of dev, nil where its hardware
 // has none, or Windows doesn't tell it.
-func openEndpointVolume(dev *iMMDevice) *endpointVolume {
+func openEndpointVolume(dev *iMMDevice) *ownVolume {
 	var v *iAudioEndpointVolume
 	r, _, _ := syscall.SyscallN(dev.vtbl.activate, uintptr(unsafe.Pointer(dev)),
 		uintptr(unsafe.Pointer(&iidIAudioEndpointVolume)), clsctxAll, 0, uintptr(unsafe.Pointer(&v)))
 	if check(r) != nil || v == nil {
 		return nil
 	}
-	ev := &endpointVolume{v: v, gain: -1}
 	var support uint32
 	r, _, _ = syscall.SyscallN(v.vtbl.queryHardwareSupport, uintptr(unsafe.Pointer(v)), uintptr(unsafe.Pointer(&support)))
 	var lo, hi, inc float32
@@ -275,55 +269,17 @@ func openEndpointVolume(dev *iMMDevice) *endpointVolume {
 		v.release()
 		return nil
 	}
-	ev.r = volumeRange{min: float64(lo), max: float64(hi)}
-	ev.had, ev.hadMute = float64(level), mute != 0
-	ev.steps = count
+	ev := &endpointVolume{v: v, min: float64(lo), steps: count, had: float64(level)}
 	if count > 1 {
-		ev.step = (ev.r.max - ev.r.min) / float64(count-1)
+		ev.step = float64(hi-lo) / float64(count-1)
 	}
-	return ev
+	return newOwnVolume(ev, volumeRange{min: float64(lo), max: float64(hi)}, float64(level), mute != 0)
 }
 
-// open sets the device's volume for the gain of the volume as the stream
-// opens: never above the level it had.
-func (ev *endpointVolume) open(gain float64) {
-	db, mute := ev.r.openLevel(gain, ev.had)
-	ev.apply(db, mute)
-	ev.gain = gain
-}
-
-// set sets the device's volume for the gain of the volume, unless it was
-// set so last.
-func (ev *endpointVolume) set(gain float64) {
-	if gain == ev.gain {
-		return
-	}
-	db, mute := ev.r.level(gain)
-	ev.apply(db, mute)
-	ev.gain = gain
-}
-
-// apply sets the device's level to db, and mutes it for mute, or unmutes
-// it if the stream muted it.
-func (ev *endpointVolume) apply(db float64, mute bool) {
-	ev.setLevel(db)
-	switch {
-	case mute && !ev.hadMute && !ev.muted:
-		ev.setMute(true)
-		ev.muted = true
-	case !mute && ev.muted:
-		ev.setMute(false)
-		ev.muted = false
-	}
-}
-
-// restore gives the device the volume it had as the stream opened, and
+// restore gives the device the level it had as the stream opened, and
 // releases it.
 func (ev *endpointVolume) restore() {
 	ev.setLevel(ev.had)
-	if ev.muted {
-		ev.setMute(false)
-	}
 	ev.v.release()
 }
 
@@ -344,7 +300,7 @@ func (ev *endpointVolume) setLevel(db float64) {
 		uintptr(unsafe.Pointer(&at)), uintptr(unsafe.Pointer(&count))); check(r) != nil {
 		return
 	}
-	want := uint32(min(max(math.Round((db-ev.r.min)/ev.step), 0), float64(count-1)))
+	want := uint32(min(max(math.Round((db-ev.min)/ev.step), 0), float64(count-1)))
 	for ; at < want; at++ {
 		syscall.SyscallN(v.vtbl.volumeStepUp, uintptr(unsafe.Pointer(v)), 0)
 	}

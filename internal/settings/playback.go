@@ -96,12 +96,12 @@ type Playback struct {
 	// Normalize runs Volume levelling, a compressor that squeezes loud and
 	// quiet moments closer together as they play.
 	Normalize bool `json:"normalize"`
-	// Loudness turns tracks louder than LoudnessLevel down to it, from
-	// YouTube's measure of each: Even loudness.
+	// Loudness brings tracks to LoudnessLevel, from YouTube's measure of
+	// each: Even loudness. It turns louder tracks down, and quieter ones
+	// up, by 6 dB at most (#656).
 	Loudness bool `json:"loudness"`
-	// LoudnessLevel is the level, in LKFS, that Even loudness turns loud
-	// tracks down to: one of LoudnessLevels, -14 at first (#655). It never
-	// turns a quiet track up.
+	// LoudnessLevel is the level, in LKFS, that Even loudness brings
+	// tracks to: one of LoudnessLevels, -14 at first (#655).
 	LoudnessLevel int `json:"loudnessLevel"`
 	// Surround plays a track's 5.1 surround audio, when YouTube has one,
 	// in place of its stereo audio: on six speakers where the output device
@@ -338,7 +338,7 @@ const (
 // (#655).
 var LoudnessLevels = []int{-20, -14, -11, -7}
 
-// DefaultLoudnessLevel is the level Even loudness turns tracks down to at
+// DefaultLoudnessLevel is the level Even loudness brings tracks to at
 // first.
 const DefaultLoudnessLevel = -14
 

@@ -79,6 +79,7 @@ func newMeasuredEngine(t *testing.T) (*Engine, *fakeDevice) {
 	e := NewEngine(measuredOpener, dev.start, newRecorder())
 	dev.e = e
 	e.master = newSmoother(1, glide, Rate)
+	unlimited(e)
 	e.SetLoudness(true)
 	t.Cleanup(e.Close)
 	return e, dev

@@ -115,6 +115,7 @@ type Engine struct {
 	sound       *sound  // the stages after the equalizer (sound.go)
 	corr        *correction
 	comp        *compressor
+	limit       limiter // limiter.go
 	master      smoother
 	// vol is the volume's position, from 0 to 1, and curve the curve it
 	// plays on, whose gain at vol is what master glides to.
@@ -691,8 +692,10 @@ func (e *Engine) ensureOutput() error {
 	e.out, e.outChannels, e.outBits = out, o.Channels, o.Bits
 	e.toDevice()
 	// The output stopped, as playback stopped or a pause lasted: the
-	// echo's and the reverb's tails are gone, and don't sound again.
+	// echo's and the reverb's tails are gone, and don't sound again, nor
+	// does a cut of the limiter hold the next sound down.
 	e.echo.stale, e.verb.stale = true, true
+	e.limit.reset()
 	e.mu.Unlock()
 	return nil
 }
@@ -942,8 +945,10 @@ func (e *Engine) renderQuantum() {
 
 // shape runs a quantum of the decks' mix, of ch channels interleaved,
 // through the equalizer, the echo, the reverb and the stages after them
-// (sound.go), the correction of headphones, the compressor, the ring of
-// what played last (heard.go), the volume, and into the analyser.
+// (sound.go), the correction of headphones, the compressor, the limiter,
+// which holds back the peaks any of them, Even loudness or a crossfade
+// adds (limiter.go), the ring of what played last (heard.go), the
+// volume, and into the analyser.
 func (e *Engine) shape(buf []float32, ch int) {
 	if e.exact {
 		e.plainly(buf, ch)
@@ -958,6 +963,7 @@ func (e *Engine) shape(buf []float32, ch int) {
 	if e.normalize {
 		e.comp.process(buf, ch, levelThreshold, levelKnee, levelRatio, levelAttack, levelRelease)
 	}
+	e.limit.process(buf, ch)
 	e.heard.write(buf, ch)
 	for i := 0; i < len(buf); i += ch {
 		g := float32(e.master.next() * e.away.gain())

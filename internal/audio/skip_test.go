@@ -47,13 +47,14 @@ func (r skipRecorder) Skipped(url string, from, to time.Duration) {
 }
 
 // newSkipEngine returns an engine at full volume, from the first sample,
-// which tells the parts it passes over.
+// without its limiter (unlimited), which tells the parts it passes over.
 func newSkipEngine(t *testing.T) (*Engine, *fakeDevice, skipRecorder) {
 	dev := &fakeDevice{}
 	rec := skipRecorder{newRecorder()}
 	e := NewEngine(fileOpener, dev.start, rec)
 	dev.e = e
 	e.master = newSmoother(1, glide, Rate)
+	unlimited(e)
 	t.Cleanup(e.Close)
 	return e, dev, rec
 }

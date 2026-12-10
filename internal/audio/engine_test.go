@@ -169,15 +169,27 @@ func (r *recorder) waitFor(t *testing.T, prefix string) string {
 	}
 }
 
-// newTestEngine returns an engine at full volume, from the first sample.
+// newTestEngine returns an engine at full volume, from the first sample,
+// without its limiter (unlimited).
 func newTestEngine(t *testing.T) (*Engine, *fakeDevice, *recorder) {
 	dev := &fakeDevice{}
 	rec := newRecorder()
 	e := NewEngine(fileOpener, dev.start, rec)
 	dev.e = e
 	e.master = newSmoother(1, glide, Rate)
+	unlimited(e)
 	t.Cleanup(e.Close)
 	return e, dev, rec
+}
+
+// unlimited has e play without its limiter, for the tests of what plays
+// before it, which compare what plays with the tracks' own samples: the
+// test tracks pass its ceiling, stereo-cues-front up to 1.06 of full
+// scale. limiter_test.go tests the limiter, in the engine too.
+func unlimited(e *Engine) {
+	e.mu.Lock()
+	e.limit.off = true
+	e.mu.Unlock()
 }
 
 // buffered waits until the active deck holds n frames, or its whole track.

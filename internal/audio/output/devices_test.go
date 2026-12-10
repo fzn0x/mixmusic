@@ -110,6 +110,107 @@ func TestALSADevices(t *testing.T) {
 	}
 }
 
+// TestRawDevices checks the raw devices listed while exclusive mode is on
+// (#659): each card's hw: devices that play, by their names, and the card
+// and the device of their names as ALSA writes them.
+func TestRawDevices(t *testing.T) {
+	hints := []alsaHint{
+		{"default", "Default ALSA Output (currently PipeWire Media Server)", ""},
+		{"hw:CARD=PCH,DEV=0", "HDA Intel PCH, ALC892 Analog\nDirect hardware device without any conversions", ""},
+		{"plughw:CARD=PCH,DEV=0", "HDA Intel PCH, ALC892 Analog\nHardware device with all software conversions", ""},
+		{"hw:CARD=PCH,DEV=3", "HDA Intel PCH, HDMI 0\nDirect hardware device without any conversions", ""},
+		{"hw:CARD=Mic,DEV=0", "Webcam Microphone, USB Audio\nDirect hardware device without any conversions", "Input"},
+		{"hw:CARD=DAC,DEV=0", "USB Audio DAC, USB Audio\nDirect hardware device without any conversions", ""},
+	}
+	want := []Device{
+		{ID: "alsa:hw:CARD=PCH,DEV=0", Name: "HDA Intel PCH, ALC892 Analog · Direct hardware device without any conversions"},
+		{ID: "alsa:hw:CARD=PCH,DEV=3", Name: "HDA Intel PCH, HDMI 0 · Direct hardware device without any conversions"},
+		{ID: "alsa:hw:CARD=DAC,DEV=0", Name: "USB Audio DAC, USB Audio · Direct hardware device without any conversions"},
+	}
+	if got := rawDevices(hints); !slices.Equal(got, want) {
+		t.Errorf("raw devices:\n%+v\nwant\n%+v", got, want)
+	}
+	for _, c := range []struct {
+		name   string
+		card   string
+		device int
+		ok     bool
+	}{
+		{"hw:CARD=DAC,DEV=1", "DAC", 1, true},
+		{"hw:CARD=DAC", "DAC", 0, true},
+		{"hw:DAC,2", "DAC", 2, true},
+		{"hw:1", "1", 0, true},
+		{"plughw:CARD=DAC,DEV=0", "", 0, false},
+		{"hw:", "", 0, false},
+		{"hw:CARD=DAC,DEV=x", "", 0, false},
+		{"hw:CARD=DAC,DEV=0,SUBDEV=1", "", 0, false},
+	} {
+		card, device, ok := rawCard(c.name)
+		if card != c.card || device != c.device || ok != c.ok {
+			t.Errorf("%q: %q, %d, %v; want %q, %d, %v", c.name, card, device, ok, c.card, c.device, c.ok)
+		}
+	}
+}
+
+// TestCardSink checks the sound server's sink a raw device's card plays
+// through while the card can't be had: the sink of its device, else of
+// another device of the card, none of another card.
+func TestCardSink(t *testing.T) {
+	sinks := []pulseSink{
+		{name: "bluez", card: -1, device: -1},
+		{name: "pch.hdmi", card: 0, device: 3},
+		{name: "pch.analog", card: 0, device: 0},
+		{name: "dac", card: 1, device: 0},
+	}
+	for _, c := range []struct {
+		card, device int
+		want         string
+	}{
+		{0, 0, "pch.analog"},
+		{0, 3, "pch.hdmi"},
+		{0, 7, "pch.hdmi"},
+		{1, 0, "dac"},
+		{2, 0, ""},
+		{-1, -1, ""},
+	} {
+		if got := cardSink(sinks, c.card, c.device); got != c.want {
+			t.Errorf("card %d, device %d: %q, want %q", c.card, c.device, got, c.want)
+		}
+	}
+}
+
+// TestProcAsound checks what a card's PCM device tells in /proc/asound:
+// the rate it plays at, and the process that has it open; and the sound
+// server a process or a PulseAudio server is.
+func TestProcAsound(t *testing.T) {
+	params := "access: MMAP_INTERLEAVED\nformat: S24_3LE\nsubformat: STD\nchannels: 2\nrate: 96000 (96000/1)\nperiod_size: 1024\nbuffer_size: 4096\n"
+	if got := hwParamsRate(params); got != 96000 {
+		t.Errorf("rate %d, want 96000", got)
+	}
+	if got := hwParamsRate("closed\n"); got != 0 {
+		t.Errorf("a closed device plays at %d Hz", got)
+	}
+	status := "state: RUNNING\nowner_pid   : 1834\ntrigger_time: 6031.581\n"
+	if got := statusOwner(status); got != 1834 {
+		t.Errorf("owner %d, want 1834", got)
+	}
+	if got := statusOwner("closed\n"); got != 0 {
+		t.Errorf("a closed device has owner %d", got)
+	}
+	for comm, want := range map[string]string{"pipewire\n": "PipeWire", "pipewire-pulse": "PipeWire", "wireplumber": "PipeWire",
+		"pulseaudio": "PulseAudio", "jackd": "", "mpv": ""} {
+		if got := serverOf(comm); got != want {
+			t.Errorf("%q is %q, want %q", comm, got, want)
+		}
+	}
+	if got := serverNamed("PulseAudio (on PipeWire 1.2.7)"); got != "PipeWire" {
+		t.Errorf("PipeWire's server is %q", got)
+	}
+	if got := serverNamed("pulseaudio"); got != "PulseAudio" {
+		t.Errorf("PulseAudio's server is %q", got)
+	}
+}
+
 // TestMover tells Moved where a stream that asks for a device plays, as it
 // starts and as that changes, once for each change, and never for a
 // stream of the default device.

@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automatik",
   "videosQualityDesc": "Automatik memilih resolusi setiap gambar mengikut bingkainya pada skrin, sehingga 1080p. Resolusi yang anda pilih kekal untuk video seterusnya, dan video yang tidak memilikinya dimainkan pada resolusi lebih rendah yang terdekat. Penjimat data memainkan yang terkecil.",
   "videosShow": "Tunjuk video bagi video muzik",
+  "videosSongs": "Tunjuk video muzik bagi lagu",
+  "videosSongsDesc": "Lagu yang mempunyai video muzik rasmi memainkan gambarnya pada halaman sedang dimainkan, dibisukan, di atas bunyi lagu itu sendiri. Ia menggunakan data YouTube Music yang tidak didokumenkan oleh Google: jika data itu berubah atau tiada, lagu itu kekal dengan kulitnya. Mencari video dan menyelaraskannya dengan lagu membaca sebahagian bunyi kedua-dua rakaman.",
   "volumeCurveDescription": "Semula jadi memberi peluncur kelantangan langkah kenyaringan yang sekata: setiap persepuluhnya ialah 6 dB. Pada Linear, aras bertambah sekata sepanjang peluncur, jadi pertengahannya ialah separuh aras, 6 dB lebih rendah. Lagu Spotify dimainkan pada lengkung yang sama.",
   "volumeCurveGroup": "Kelantangan",
   "volumeCurveLinear": "linear",

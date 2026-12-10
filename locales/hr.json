@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automatski",
   "videosQualityDesc": "Uz Automatski svaka se slika bira prema svojem okviru na zaslonu, do 1080p. Visina koju odaberete ostaje za sljedeće videozapise, a video bez nje reproducira se u najbližoj nižoj. Ušteda podataka reproducira najmanju.",
   "videosShow": "Prikaži video glazbenih spotova",
+  "videosSongs": "Prikaži glazbeni spot pjesama",
+  "videosSongsDesc": "Pjesma sa službenim glazbenim spotom reproducira njegovu sliku na stranici trenutačne reprodukcije, bez zvuka, povrh vlastitog zvuka pjesme. Koristi podatke YouTube Musica koje Google ne dokumentira: ako se promijene ili nedostaju, pjesma zadržava naslovnicu. Pronalaženje spota i usklađivanje s pjesmom čita dio zvuka obiju snimaka.",
   "volumeCurveDescription": "Prirodna daje klizaču glasnoće ujednačene korake glasnoće: svaka njegova desetina je 6 dB. Kod linearne razina raste ravnomjerno uz klizač, pa je njegova sredina pola razine, 6 dB niže. Spotify skladbe reproduciraju se na istoj krivulji.",
   "volumeCurveGroup": "Glasnoća",
   "volumeCurveLinear": "linearna",

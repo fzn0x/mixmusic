@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automatisch",
   "videosQualityDesc": "„Automatisch“ wählt jedes Bild passend zu seinem Rahmen auf dem Bildschirm, bis 1080p. Eine gewählte Auflösung bleibt für spätere Videos, und ein Video ohne sie spielt in der nächstniedrigeren. Datensparmodus spielt die kleinste.",
   "videosShow": "Video von Musikvideos anzeigen",
+  "videosSongs": "Musikvideo von Songs anzeigen",
+  "videosSongsDesc": "Ein Song mit offiziellem Musikvideo zeigt dessen Bild auf der Seite der aktuellen Wiedergabe, stumm, über dem eigenen Ton des Songs. Dafür werden YouTube-Music-Daten genutzt, die Google nicht dokumentiert: Ändern sie sich oder fehlen sie, behält der Song sein Cover. Das Finden des Videos und das zeitliche Abstimmen auf den Song liest einen Teil des Tons beider Aufnahmen.",
   "volumeCurveDescription": "Natürlich gibt dem Lautstärkeregler gleichmäßige Lautstärkestufen: Jedes Zehntel davon sind 6 dB. Bei Linear wächst der Pegel gleichmäßig entlang des Reglers, sodass seine Mitte den halben Pegel hat, 6 dB niedriger. Spotify-Titel spielen mit derselben Kurve.",
   "volumeCurveGroup": "Lautstärke",
   "volumeCurveLinear": "linear",

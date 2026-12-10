@@ -361,13 +361,24 @@ YouTube's live streams play, such as its 24/7 radio channels, from about 15 seco
 Music videos can show their picture on the now playing page, in place of the cover. Turn on "Show the video of music videos" in Settings › Playback › Music videos, press the video button beside the play and next buttons of the now playing page while a music video plays, or use the command "Show or hide the video of music videos".
 
 - The picture is muted and follows MixMusic's own sound, pausing and seeking with it.
-- It shows only for official music videos and other uploads, never for songs or live streams.
+- It shows only for official music videos and other uploads, never for live streams. A song shows its own music video only as [Music videos of songs](#music-videos-of-songs) below says.
 - It needs the system's web view, WebView2 on Windows and WebKitGTK on Linux: without one, the cover stays, and the setting says why. [Where the audio streams come from](streams.md#the-picture-of-music-videos) tells how the picture keeps in time.
 - It's fetched as it plays, at the cost of its height below. Nothing is fetched while it's paused or not shown: on another page, with the window hidden or minimized, or with the mini player open.
 - While your system asks for less motion, a button on the cover plays the picture.
 - A web view runs beside MixMusic while pictures show, which takes memory until a minute after the last one.
 - On a phone, the picture shows in the now playing sheet, in place of its cover; on a tablet in two panes or wider, on the now playing page, as on a computer.
 - On a computer, a double click on the picture opens the [full-screen player](desktop.md#the-full-screen-player), where it fills the screen, and closes it there.
+
+### Music videos of songs
+
+A song of YouTube Music, a recording of audio, can have an official music video. Turn on "Show the music video of songs" in Settings › Playback › Music videos, and while such a song plays, its video's picture shows on the now playing page in place of its cover, muted, over the song's own sound. The recording you hear never changes: the song keeps its sound, its equalizer and its speed, and the picture follows the song's clock, pausing, seeking and changing speed with it. It is off at first.
+
+- **Finding the video.** MixMusic first asks YouTube Music which video it pairs with the song, then, failing that, searches its videos for the song's title and artist. A video counts when YouTube Music calls it official, an artist of the song made it, its title is the song's once the artists' names and words like official, video, HD and 4K are set aside, and its length is from 5 seconds shorter to 20 seconds longer than the song's. A lyric video, a karaoke, cover, live, remix, slowed, sped-up, nightcore, 8D or loop upload, or one of hours, has other words in its title or another length, so it doesn't count, unless the song is one itself.
+- **Not documented.** Both ways use YouTube Music's own app interface, which Google doesn't document. If that changes or holds nothing for a song, the song keeps its cover, with no error.
+- **In time.** A video often opens with a scene the song lacks. The first time a song's picture is wanted, MixMusic finds where the song starts in the video, on your computer, by comparing stretches of both recordings' sound, as it does to [time lyrics to a music video](lyrics.md#music-videos), and keeps it. The cover stays until that is done, and for a video where the song has no clear match.
+- **The cover or the picture, per song.** The video button beside the play and next buttons, "Show the cover" and "Show the video", picks one for the song that plays, and the choice stays for that song.
+- **Remembered.** The videos found, and that a song has none, are kept in `song-videos.json` in the [cache folder](data-and-privacy.md#the-cache-folder): a video for 180 days, none for 7, 1000 songs at most. A lookup that fails keeps nothing, and the song isn't asked about again for 10 minutes.
+- **What it costs.** Nothing is looked up, and no sound read, while the setting is off. The picture costs what any [picture](#the-picture-of-music-videos) does, and the measurement reads a few stretches of both recordings. It uses Video quality and plays the smallest picture with data saver, shows only where the other pictures do, and holds still while your system asks for less motion until you press the button on the cover.
 
 While the picture shows, three more buttons sit beside the video button:
 

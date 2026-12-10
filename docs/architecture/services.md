@@ -345,9 +345,15 @@
   them up again (`App.OnLyricsTimed`). A shift and a speed are kept in
   `lyrics-timing.json` in the cache folder for 180 days, a record without
   a speed reading as 1, no clear match for 7, 400 videos at most; a
-  failure keeps nothing, and holds the video off for 10 minutes. YouTube Music's own map of a video and its song,
-  the `counterpart` and `segmentMap` of the "next" answer signed in,
-  isn't read yet: no recorded answer holds them.
+  failure keeps nothing, and holds the video off for 10 minutes.
+  A song's picture (`songvideo.go`, #686) reuses the measurement the other
+  way round: `youtube.Client.VideoOf` finds the song's official video, by
+  the `counterpart` of the "next" answer, which no recorded answer holds
+  (signed out, it has none), else by a search of videos that `MatchVideo`
+  filters, and `Player.SongVideo` returns it, kept in `song-videos.json`,
+  once `timingFor` has the song's shift and speed; the window tells the
+  page the song's clock moved by them (`videoCmd.placed`). YouTube Music's
+  `segmentMap` isn't read.
 - **`internal/align`** finds where a stretch of one recording's audio is
   in another's, on the computer: the envelopes of both, the level of
   each third of an octave from 100 Hz to 3.2 kHz every 10 ms (`Levels`),

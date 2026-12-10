@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automatike",
   "videosQualityDesc": "“Automatike” zgjedh çdo pamje sipas kornizës së saj në ekran, deri në 1080p. Një lartësi që zgjidhni mbetet për videot e mëvonshme, dhe një video pa të luhet në më të afërtën më të ulët. Kursimi i të dhënave luan më të voglën.",
   "videosShow": "Shfaq videon e klipeve muzikore",
+  "videosSongs": "Shfaq klipin muzikor të këngëve",
+  "videosSongsDesc": "Një këngë me klip muzikor zyrtar e luan pamjen e tij te faqja Po luhet tani, pa zë, mbi tingullin e vetë këngës. Përdor të dhëna të YouTube Music që Google nuk i dokumenton: nëse ndryshojnë ose mungojnë, kënga e mban kopertinën. Gjetja e videos dhe sinkronizimi i saj me këngën lexon një pjesë të tingullit të të dyja incizimeve.",
   "volumeCurveDescription": "E natyrshmja i jep rrëshqitësit të volumit hapa të barabartë forcie: çdo e dhjeta e tij është 6 dB. Në Lineare, niveli rritet njësoj përgjatë rrëshqitësit, ndaj mesi i tij është gjysma e nivelit, 6 dB më poshtë. Këngët e Spotify luhen në të njëjtën kurbë.",
   "volumeCurveGroup": "Volumi",
   "volumeCurveLinear": "lineare",

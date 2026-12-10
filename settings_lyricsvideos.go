@@ -31,5 +31,10 @@ func (s *shell) followLyricsTiming() func() {
 }
 
 // lyricsTimed looks the lyrics of the track trackID up again, keeping
-// those shown until the new ones come.
-func (s *shell) lyricsTimed(trackID string) { s.refetch("lyrics:" + trackID) }
+// those shown until the new ones come, and the music video of a song.
+func (s *shell) lyricsTimed(trackID string) {
+	s.refetch("lyrics:" + trackID)
+	// A song's picture waits for the timing too, which tells by the song's
+	// ID (#686).
+	s.refetch(songVideoKey(trackID))
+}

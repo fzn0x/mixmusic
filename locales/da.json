@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automatisk",
   "videosQualityDesc": "Med Automatisk vælges hvert billede efter dets ramme på skærmen, op til 1080p. En kvalitet, du vælger, bevares til senere videoer, og en video uden den afspilles i den nærmeste lavere. Datasparer afspiller den laveste.",
   "videosShow": "Vis videoen fra musikvideoer",
+  "videosSongs": "Vis musikvideoen til sange",
+  "videosSongsDesc": "En sang med en officiel musikvideo viser dens billede på siden Afspilles nu, uden lyd, oven på sangens egen lyd. Den bruger YouTube Music-data, som Google ikke dokumenterer: ændres de eller mangler de, beholder sangen sit cover. At finde videoen og time den til sangen læser noget af lyden fra begge optagelser.",
   "volumeCurveDescription": "Naturlig giver lydstyrkeskyderen jævne trin i lydstyrke: hver tiendedel af den er 6 dB. Ved Lineær vokser niveauet jævnt langs skyderen, så dens midte er halvdelen af niveauet, 6 dB nede. Spotify-numre afspilles på samme kurve.",
   "volumeCurveGroup": "Lydstyrke",
   "volumeCurveLinear": "lineær",

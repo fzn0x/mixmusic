@@ -4199,6 +4199,8 @@
   "videosQualityAuto": "Kiotomatiki",
   "videosQualityDesc": "“Kiotomatiki” huchagua kila picha kulingana na fremu yake kwenye skrini, hadi 1080p. Kimo unachochagua hubaki kwa video zinazofuata, na video isiyo nacho hucheza kimo kilicho karibu zaidi chini yake. Kiokoa data hucheza kilicho kidogo zaidi.",
   "videosShow": "Onyesha video ya video za muziki",
+  "videosSongs": "Onyesha video ya muziki ya nyimbo",
+  "videosSongsDesc": "Wimbo wenye video rasmi ya muziki huicheza picha yake kwenye ukurasa wa inayocheza sasa, bila sauti, juu ya sauti ya wimbo wenyewe. Hutumia data ya YouTube Music ambayo Google haijaiandika: ikibadilika au ikikosekana, wimbo hubaki na jalada lake. Kutafuta video na kuiweka sambamba na wimbo husoma sehemu ya sauti ya rekodi zote mbili.",
   "volumeCurveDescription": "Asilia huipa kitelezi cha kiwango cha sauti hatua sawa za ukubwa wa sauti: kila sehemu ya kumi yake ni dB 6. Kwa Mstari, kiwango hukua sawasawa kwenye kitelezi, kwa hivyo katikati yake ni nusu ya kiwango, dB 6 chini. Nyimbo za Spotify hucheza kwa mkunjo uleule.",
   "volumeCurveGroup": "Kiwango cha sauti",
   "volumeCurveLinear": "mstari",

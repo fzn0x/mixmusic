@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automātiski",
   "videosQualityDesc": "„Automātiski” katram attēlam izvēlas izšķirtspēju pēc tā rāmja ekrānā, līdz 1080p. Tevis izvēlētā izšķirtspēja paliek arī nākamajiem video, un video, kuram tās nav, tiek atskaņots ar tuvāko zemāko. Datu taupīšana atskaņo mazāko.",
   "videosShow": "Rādīt mūzikas video attēlu",
+  "videosSongs": "Rādīt dziesmu mūzikas video",
+  "videosSongsDesc": "Dziesma ar oficiālu mūzikas video lapā Tagad skan rāda tā attēlu bez skaņas virs pašas dziesmas skaņas. Tiek izmantoti YouTube Music dati, ko Google nedokumentē: ja tie mainās vai trūkst, dziesma paliek ar vāciņu. Video atrašana un saskaņošana ar dziesmu nolasa daļu no abu ierakstu skaņas.",
   "volumeCurveDescription": "Dabiskā līkne skaļuma slīdnim dod vienmērīgus skaļuma soļus: katra tā desmitā daļa ir 6 dB. Lineārajā līknē līmenis aug vienmērīgi gar slīdni, tāpēc tā vidus ir puse līmeņa, 6 dB zemāk. Spotify dziesmas skan pa to pašu līkni.",
   "volumeCurveGroup": "Skaļums",
   "volumeCurveLinear": "lineāra",

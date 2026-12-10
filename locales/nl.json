@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automatisch",
   "videosQualityDesc": "Automatisch kiest elk beeld passend bij zijn kader op het scherm, tot 1080p. Een resolutie die je kiest, blijft voor volgende video's, en een video zonder die resolutie speelt de dichtstbijzijnde lagere af. Databesparing speelt de kleinste af.",
   "videosShow": "De video van muziekvideo's tonen",
+  "videosSongs": "De muziekvideo van nummers tonen",
+  "videosSongsDesc": "Een nummer met een officiële muziekvideo speelt zijn beeld af op de pagina Nu aan het afspelen, gedempt, over het eigen geluid van het nummer. Het gebruikt YouTube Music-gegevens die Google niet documenteert: als die veranderen of ontbreken, houdt het nummer zijn hoes. Het vinden van de video en het afstemmen op het nummer leest een deel van het geluid van beide opnames.",
   "volumeCurveDescription": "Natuurlijk geeft de volumeschuif gelijkmatige stappen in luidheid: elk tiende deel ervan is 6 dB. Bij Lineair groeit het niveau gelijkmatig langs de schuif, dus het midden is het halve niveau, 6 dB lager. Spotify-nummers spelen af op dezelfde curve.",
   "volumeCurveGroup": "Volume",
   "volumeCurveLinear": "lineair",

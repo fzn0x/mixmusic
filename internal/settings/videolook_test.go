@@ -59,3 +59,21 @@ func TestGroundAndTypeface(t *testing.T) {
 		}
 	}
 }
+
+// TestSongVideos keeps the picture of songs' music videos off in new
+// installs and in the settings of earlier versions (#686), and on once the
+// user turned it on.
+func TestSongVideos(t *testing.T) {
+	if Default().SongVideos {
+		t.Error("songs show their music video at first")
+	}
+	for file, want := range map[string]bool{`{}`: false, `{"musicVideos":true}`: false, `{"songVideos":true}`: true} {
+		s := Default()
+		if err := json.Unmarshal([]byte(file), &s); err != nil {
+			t.Fatal(err)
+		}
+		if got := s.Clean().SongVideos; got != want {
+			t.Errorf("%s: songVideos = %v", file, got)
+		}
+	}
+}

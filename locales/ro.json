@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automat",
   "videosQualityDesc": "„Automat” alege fiecare imagine după cadrul ei de pe ecran, până la 1080p. O rezoluție pe care o alegi rămâne pentru videoclipurile următoare, iar un videoclip care nu o are se redă la cea mai apropiată inferioară. Economizorul de date o redă pe cea mai mică.",
   "videosShow": "Arată videoclipul videoclipurilor muzicale",
+  "videosSongs": "Arată videoclipul muzical al melodiilor",
+  "videosSongsDesc": "O melodie cu videoclip muzical oficial își redă imaginea pe pagina Se redă acum, fără sunet, peste sunetul propriu al melodiei. Folosește date YouTube Music pe care Google nu le documentează: dacă se schimbă sau lipsesc, melodia își păstrează coperta. Găsirea videoclipului și sincronizarea lui cu melodia citesc o parte din sunetul ambelor înregistrări.",
   "volumeCurveDescription": "Natural dă glisorului de volum trepte egale de volum sonor: fiecare zecime din el înseamnă 6 dB. Pe Liniar, nivelul crește uniform de-a lungul glisorului, așa că mijlocul lui este jumătate din nivel, cu 6 dB mai jos. Piesele Spotify se redau pe aceeași curbă.",
   "volumeCurveGroup": "Volum",
   "volumeCurveLinear": "liniar",

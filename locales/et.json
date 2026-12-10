@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automaatne",
   "videosQualityDesc": "Automaatne valib iga pildi selle ekraanil oleva raami järgi, kuni 1080p. Valitud eraldusvõime jääb ka järgmistele videotele ja video, millel seda pole, mängib lähima madalamaga. Andmesääst mängib väikseima.",
   "videosShow": "Näita muusikavideote videot",
+  "videosSongs": "Näita laulude muusikavideot",
+  "videosSongsDesc": "Ametliku muusikavideoga laul näitab selle pilti lehel Praegu mängib, vaigistatult, laulu enda heli kohal. See kasutab YouTube Musicu andmeid, mida Google ei dokumenteeri: kui need muutuvad või puuduvad, jääb laulule kaanepilt. Video leidmine ja laulule ajastamine loeb osa mõlema salvestuse helist.",
   "volumeCurveDescription": "Loomulik annab helitugevuse liugurile ühtlased valjuse sammud: iga kümnendik on 6 dB. Lineaarsel kasvab tase liugurit mööda ühtlaselt, seega on selle keskpunkt pool tasemest, 6 dB madalamal. Spotify lood mängivad samal kõveral.",
   "volumeCurveGroup": "Helitugevus",
   "volumeCurveLinear": "lineaarne",

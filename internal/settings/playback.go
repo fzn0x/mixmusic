@@ -178,6 +178,13 @@ type Playback struct {
 	// page, in place of their cover. It is off at first: it fetches more
 	// than the sound, and shows a web page there.
 	MusicVideos bool `json:"musicVideos"`
+	// SongVideos shows the picture of a song's official music video on the
+	// now playing page, muted, over the song's own sound, in place of its
+	// cover (#686). It is off at first: it looks the video up in data of
+	// YouTube Music that Google doesn't document, and measures where the
+	// song starts in it, which reads both recordings' audio. Nothing is
+	// looked up while it is off.
+	SongVideos bool `json:"songVideos"`
 	// MusicVideoLarger widens the picture of music videos to the now
 	// playing page's width, at its own shape, the names, the controls and
 	// the lyrics under it: Larger view (#602). It is off at first.

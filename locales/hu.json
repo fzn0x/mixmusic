@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automatikus",
   "videosQualityDesc": "Az Automatikus minden képet a képernyőn lévő keretéhez választ, legfeljebb 1080p-ig. A választott felbontás a későbbi videóknál is megmarad, és az a videó, amelyben nincs meg, a legközelebbi alacsonyabbal szól. Az adatspórolás a legkisebbet játssza le.",
   "videosShow": "A klipek képének megjelenítése",
+  "videosSongs": "A dalok klipjének megjelenítése",
+  "videosSongsDesc": "A hivatalos klippel rendelkező dal a Most szól oldalon a klip képét játssza le, némítva, a dal saját hangja felett. A Google által nem dokumentált YouTube Music-adatokat használja: ha ezek megváltoznak vagy hiányoznak, a dal megtartja a borítóját. A klip megkeresése és a dalhoz igazítása mindkét felvétel hangjának egy részét beolvassa.",
   "volumeCurveDescription": "A természetes egyenletes hangerőlépéseket ad a hangerőcsúszkának: minden tizede 6 dB. A lineárisnál a szint egyenletesen nő a csúszka mentén, ezért a közepe a szint fele, 6 dB-lel lejjebb. A Spotify-számok ugyanezen a görbén szólnak.",
   "volumeCurveGroup": "Hangerő",
   "volumeCurveLinear": "lineáris",

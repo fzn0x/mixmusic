@@ -1,0 +1,172 @@
+package app
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/youtube"
+)
+
+// officialCrush is instantCrushVideo as YouTube Music's official music
+// video of instantCrushSong.
+var officialCrush = func() media.Track {
+	t := instantCrushVideo
+	t.VideoType = media.VideoOfficial
+	return t
+}()
+
+// songVideoApp is the app of a timed video, with the switch of songs'
+// music videos as on says, finding officialCrush for instantCrushSong;
+// asked counts the lookups.
+func songVideoApp(t *testing.T, cache string, on bool) (*timedVideo, *Player, *atomic.Int32) {
+	t.Helper()
+	tv := newTimedVideo(t, 12500*time.Millisecond, cache)
+	tv.c.a.settings = testSettings(t, func(s *settings.Settings) { s.SongVideos = on })
+	asked := new(atomic.Int32)
+	tv.c.a.songVideos.find = func(_ context.Context, song media.Track) (media.Track, error) {
+		asked.Add(1)
+		if song.ID == instantCrushSong.ID {
+			return officialCrush, nil
+		}
+		return media.Track{}, youtube.ErrNotFound
+	}
+	return tv, &Player{tv.c.a}, asked
+}
+
+// TestSongVideo finds a song's video, measures where the song starts in
+// it, tells the windows by the song's ID, and then gives the video with
+// the shift: the song's time t is the video's shift + t.
+func TestSongVideo(t *testing.T) {
+	tv, p, asked := songVideoApp(t, t.TempDir(), true)
+	if _, err := p.SongVideo(t.Context(), instantCrushSong); !errors.Is(err, ErrNoSongVideo) {
+		t.Fatalf("while timing: %v", err)
+	}
+	tv.waitTold(t, instantCrushSong.ID)
+	v, err := p.SongVideo(t.Context(), instantCrushSong)
+	if err != nil || v.Video.ID != officialCrush.ID || v.Hidden {
+		t.Fatalf("video = %+v, %v", v, err)
+	}
+	if d := v.Shift - 12500*time.Millisecond; d < -50*time.Millisecond || d > 50*time.Millisecond {
+		t.Errorf("shift = %v", v.Shift)
+	}
+	if at := v.At(10 * time.Second); at < 22*time.Second || at > 23*time.Second {
+		t.Errorf("at 10 s = %v", at)
+	}
+	if asked.Load() != 1 {
+		t.Errorf("looked up %d times", asked.Load())
+	}
+}
+
+// TestSongVideoOff looks nothing up, and reads no audio, while the switch
+// is off.
+func TestSongVideoOff(t *testing.T) {
+	tv, p, asked := songVideoApp(t, t.TempDir(), false)
+	if _, err := p.SongVideo(t.Context(), instantCrushSong); !errors.Is(err, ErrNoSongVideo) {
+		t.Fatalf("err = %v", err)
+	}
+	if asked.Load() != 0 || len(tv.opened) != 0 {
+		t.Errorf("asked %d times, opened %v", asked.Load(), tv.opened)
+	}
+}
+
+// TestSongVideoOnlyOfSongs shows no video for a music video, which has its
+// own picture, nor for a song of another service.
+func TestSongVideoOnlyOfSongs(t *testing.T) {
+	_, p, asked := songVideoApp(t, t.TempDir(), true)
+	spotify := instantCrushSong
+	spotify.ID, spotify.Source = "spotify:abc", media.SourceSpotify
+	for _, tr := range []media.Track{officialCrush, instantCrushVideo, spotify} {
+		if _, err := p.SongVideo(t.Context(), tr); !errors.Is(err, ErrNoSongVideo) {
+			t.Errorf("%s: %v", tr.ID, err)
+		}
+	}
+	if asked.Load() != 0 {
+		t.Errorf("looked up %d times", asked.Load())
+	}
+}
+
+// TestSongWithNoVideo keeps that a song has none, and a lookup that fails
+// as nothing at all, which isn't asked again at once.
+func TestSongWithNoVideo(t *testing.T) {
+	cache := t.TempDir()
+	_, p, asked := songVideoApp(t, cache, true)
+	other := instantCrushSong
+	other.ID = "yt:bbbbbbbbbbb"
+	for range 2 {
+		if _, err := p.SongVideo(t.Context(), other); !errors.Is(err, ErrNoSongVideo) {
+			t.Fatalf("err = %v", err)
+		}
+	}
+	if asked.Load() != 1 {
+		t.Errorf("looked up %d times", asked.Load())
+	}
+	data, err := os.ReadFile(filepath.Join(cache, "song-videos.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var kept map[string]keptPair
+	if err := json.Unmarshal(data, &kept); err != nil || len(kept) != 1 || kept[other.ID].Video != nil {
+		t.Errorf("kept %v, %v", kept, err)
+	}
+
+	failing := instantCrushSong
+	failing.ID = "yt:ccccccccccc"
+	p.a.songVideos.find = func(context.Context, media.Track) (media.Track, error) {
+		asked.Add(1)
+		return media.Track{}, errors.New("YouTube Music changed")
+	}
+	before := asked.Load()
+	for range 2 {
+		if _, err := p.SongVideo(t.Context(), failing); !errors.Is(err, ErrNoSongVideo) {
+			t.Fatalf("err = %v", err)
+		}
+	}
+	if asked.Load() != before+1 {
+		t.Errorf("a lookup that failed was asked again at once")
+	}
+}
+
+// TestSongVideoChoice keeps the choice of the cover for a song, in the
+// file.
+func TestSongVideoChoice(t *testing.T) {
+	cache := t.TempDir()
+	tv, p, _ := songVideoApp(t, cache, true)
+	p.SongVideo(t.Context(), instantCrushSong)
+	tv.waitTold(t, instantCrushSong.ID)
+	p.SetSongVideoHidden(instantCrushSong.ID, true)
+	v, err := p.SongVideo(t.Context(), instantCrushSong)
+	if err != nil || !v.Hidden {
+		t.Fatalf("video = %+v, %v", v, err)
+	}
+	data, _ := os.ReadFile(filepath.Join(cache, "song-videos.json"))
+	var kept map[string]keptPair
+	if err := json.Unmarshal(data, &kept); err != nil || !kept[instantCrushSong.ID].Hidden {
+		t.Errorf("kept %s, %v", data, err)
+	}
+}
+
+// TestPairsKept keeps the latest pairsKept songs, and forgets old ones.
+func TestPairsKept(t *testing.T) {
+	var sv songVideos
+	sv.kept = map[string]keptPair{}
+	now := time.Now()
+	for i := range pairsKept + 50 {
+		sv.kept[string(rune('a'+i%26))+string(rune('A'+i/26))] = keptPair{At: now.Add(-time.Duration(i) * time.Minute).Unix()}
+	}
+	sv.kept["old"] = keptPair{At: now.Add(-unpairedFor - time.Hour).Unix()}
+	got := sv.latest(now)
+	if len(got) != pairsKept {
+		t.Errorf("%d kept", len(got))
+	}
+	if _, ok := got["old"]; ok {
+		t.Error("a stale pair kept")
+	}
+}

@@ -164,6 +164,7 @@
   "hideMusicVideos": true,
   "hideShortsPlaylists": true,
   "musicVideos": true,
+  "songVideos": true,
   "musicVideoLarger": true,
   "musicVideoQuality": 1440,
   "musicVideoLyrics": false,

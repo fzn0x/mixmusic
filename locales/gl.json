@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automática",
   "videosQualityDesc": "Automática escolle cada imaxe segundo o seu espazo na pantalla, ata 1080p. Unha resolución que escollas mantense para os vídeos seguintes, e un vídeo que non a teña reprodúcese na máis próxima por debaixo. O aforro de datos reproduce a máis pequena.",
   "videosShow": "Amosar o vídeo dos vídeos musicais",
+  "videosSongs": "Amosar o vídeo musical das cancións",
+  "videosSongsDesc": "Unha canción cun vídeo musical oficial reproduce a súa imaxe na páxina de reprodución actual, sen son, sobre o son da propia canción. Usa datos de YouTube Music que Google non documenta: se cambian ou faltan, a canción conserva a súa portada. Atopar o vídeo e sincronizalo coa canción le parte do son de ambas as gravacións.",
   "volumeCurveDescription": "A natural dálle ao control de volume pasos regulares de sonoridade: cada décimo dela son 6 dB. Na lineal, o nivel medra uniformemente ao longo do control, así que o seu medio é a metade do nivel, 6 dB menos. As cancións de Spotify reprodúcense coa mesma curva.",
   "volumeCurveGroup": "Volume",
   "volumeCurveLinear": "lineal",

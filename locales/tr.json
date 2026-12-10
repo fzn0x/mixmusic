@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Otomatik",
   "videosQualityDesc": "Otomatik, her görüntüyü ekrandaki çerçevesine göre 1080p'ye kadar seçer. Seçtiğiniz yükseklik sonraki videolarda da kalır; o yüksekliği olmayan bir video en yakın düşük yükseklikte oynar. Veri tasarrufu en küçüğünü oynatır.",
   "videosShow": "Müzik videolarının videosunu göster",
+  "videosSongs": "Şarkıların müzik videosunu göster",
+  "videosSongsDesc": "Resmi müzik videosu olan bir şarkı, görüntüsünü Şimdi çalıyor sayfasında sessiz olarak, şarkının kendi sesinin üzerinde oynatır. Google'ın belgelemediği YouTube Music verilerini kullanır: bunlar değişirse veya yoksa şarkı kapağını korur. Videoyu bulmak ve şarkıyla zamanlamak, iki kaydın da sesinden bir kısmını okur.",
   "volumeCurveDescription": "Doğal, ses düzeyi çubuğuna eşit ses şiddeti adımları verir: her onda biri 6 dB'dir. Doğrusalda düzey çubuk boyunca eşit artar; bu yüzden ortası düzeyin yarısıdır, 6 dB aşağıda. Spotify parçaları aynı eğriyle çalar.",
   "volumeCurveGroup": "Ses düzeyi",
   "volumeCurveLinear": "doğrusal",

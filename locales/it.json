@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automatica",
   "videosQualityDesc": "Automatica sceglie ogni immagine in base al suo riquadro sullo schermo, fino a 1080p. Una risoluzione che scegli resta per i video successivi, e un video che non ce l’ha si riproduce alla più vicina inferiore. Risparmio dati riproduce la più piccola.",
   "videosShow": "Mostra il video dei video musicali",
+  "videosSongs": "Mostra il video musicale dei brani",
+  "videosSongsDesc": "Un brano con un video musicale ufficiale mostra le sue immagini nella pagina In riproduzione, senza audio, sopra il suono del brano stesso. Usa dati di YouTube Music che Google non documenta: se cambiano o mancano, il brano mantiene la copertina. Trovare il video e sincronizzarlo con il brano legge una parte del suono di entrambe le registrazioni.",
   "volumeCurveDescription": "Naturale dà al cursore del volume passi regolari di intensità: ogni decimo vale 6 dB. Con Lineare, il livello cresce in modo uniforme lungo il cursore, quindi il suo punto medio è metà del livello, 6 dB in meno. I brani di Spotify seguono la stessa curva.",
   "volumeCurveGroup": "Volume",
   "volumeCurveLinear": "lineare",

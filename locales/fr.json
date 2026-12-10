@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automatique",
   "videosQualityDesc": "Automatique choisit chaque image selon son cadre à l’écran, jusqu’à 1080p. Une résolution que vous choisissez reste pour les vidéos suivantes, et une vidéo qui ne l’a pas est lue dans la plus proche en dessous. L’économie de données lit la plus petite.",
   "videosShow": "Afficher la vidéo des clips",
+  "videosSongs": "Afficher le clip des morceaux",
+  "videosSongsDesc": "Un morceau qui a un clip officiel affiche son image sur la page En cours de lecture, sans son, par-dessus le son du morceau lui-même. Cela utilise des données de YouTube Music que Google ne documente pas : si elles changent ou manquent, le morceau garde sa pochette. Trouver le clip et le caler sur le morceau lit une partie du son des deux enregistrements.",
   "volumeCurveDescription": "Naturelle donne au curseur de volume des paliers réguliers de volume sonore : chaque dixième vaut 6 dB. En Linéaire, le niveau croît régulièrement le long du curseur, donc son milieu est la moitié du niveau, 6 dB plus bas. Les titres Spotify sont lus sur la même courbe.",
   "volumeCurveGroup": "Volume",
   "volumeCurveLinear": "linéaire",

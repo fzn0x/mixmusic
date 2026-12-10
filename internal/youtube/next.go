@@ -48,18 +48,26 @@ func parseQueue(n node) []media.Track {
 		if !v.exists() {
 			v = item.get("playlistPanelVideoWrapperRenderer", "primaryRenderer", "playlistPanelVideoRenderer")
 		}
-		videoID := v.get("videoId").str()
-		if videoID == "" {
-			continue
+		if t, ok := parsePanelVideo(v); ok {
+			tracks = append(tracks, t)
 		}
-		b := parseByline(v.get("longBylineText").runs())
-		if b.duration == 0 {
-			b.duration = parseDuration(v.get("lengthText").text())
-		}
-		watch := v.get("navigationEndpoint", "watchEndpoint")
-		tracks = append(tracks, *newTrack(videoID, v.get("title").text(), watch, b, artwork(thumbnailList(v)), isExplicit(v)))
 	}
 	return tracks
+}
+
+// parsePanelVideo reads a playlistPanelVideoRenderer, a track of a queue,
+// or the counterpart of one.
+func parsePanelVideo(v node) (media.Track, bool) {
+	videoID := v.get("videoId").str()
+	if videoID == "" {
+		return media.Track{}, false
+	}
+	b := parseByline(v.get("longBylineText").runs())
+	if b.duration == 0 {
+		b.duration = parseDuration(v.get("lengthText").text())
+	}
+	watch := v.get("navigationEndpoint", "watchEndpoint")
+	return *newTrack(videoID, v.get("title").text(), watch, b, artwork(thumbnailList(v)), isExplicit(v)), true
 }
 
 // Lyrics returns the plain lyrics of a track and where they come from,

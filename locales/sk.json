@@ -4200,6 +4200,8 @@
   "videosQualityAuto": "Automaticky",
   "videosQualityDesc": "Možnosť „Automaticky“ vyberá každý obraz podľa jeho rámčeka na obrazovke, až do 1080p. Zvolené rozlíšenie zostane aj pre ďalšie videá a video bez neho sa prehrá v najbližšom nižšom. Šetrič dát prehráva najmenšie.",
   "videosShow": "Zobrazovať video hudobných videí",
+  "videosSongs": "Zobrazovať hudobné video piesní",
+  "videosSongsDesc": "Pieseň s oficiálnym hudobným videom prehráva jeho obraz na stránke Práve hrá, bez zvuku, nad vlastným zvukom piesne. Používa údaje YouTube Music, ktoré Google nedokumentuje: ak sa zmenia alebo chýbajú, pieseň si ponechá obal. Hľadanie videa a jeho načasovanie podľa piesne číta časť zvuku oboch nahrávok.",
   "volumeCurveDescription": "Prirodzená dáva posuvníku hlasitosti rovnomerné kroky hlasitosti: každá jeho desatina je 6 dB. Pri lineárnej úroveň rastie rovnomerne pozdĺž posuvníka, takže jeho stred je polovica úrovne, 6 dB nižšie. Skladby zo Spotify sa prehrávajú na tej istej krivke.",
   "volumeCurveGroup": "Hlasitosť",
   "volumeCurveLinear": "lineárna",

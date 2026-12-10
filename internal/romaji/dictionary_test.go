@@ -12,22 +12,28 @@ import (
 	"runtime"
 	"slices"
 	"strconv"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 )
 
 // served serves data as the dictionary, counting the requests, which
-// cut, when set, cuts off halfway.
+// cut, when set, cuts off halfway, and which wait, when hold is set, for
+// it to close.
 type served struct {
 	data     []byte
 	cut      bool
 	status   int
+	hold     chan struct{}
 	requests atomic.Int32
 }
 
 func (s *served) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.requests.Add(1)
+	if s.hold != nil {
+		<-s.hold
+	}
 	if s.status != 0 {
 		w.WriteHeader(s.status)
 		return
@@ -83,15 +89,21 @@ var weather = []string{"今日はいい天気", "", "Oh yeah"}
 // in romaji, and their kanji as they are.
 func TestDictionaryDownloads(t *testing.T) {
 	data := bytes.Repeat([]byte("辞書"), 1000)
-	srv := &served{data: data}
+	// The server holds its answer until the test saw the download under
+	// way: it could end before the test looked, which then found the
+	// dictionary ready.
+	srv := &served{data: data, hold: make(chan struct{})}
 	ts := httptest.NewServer(srv)
 	defer ts.Close()
+	answer := sync.OnceFunc(func() { close(srv.hold) })
+	defer answer()
 	d := testDictionary(t, ts, data)
 
 	got := d.Romanize(weather)
 	if got.Readings != Downloading || !slices.Equal(got.Romaji, []string{"今日 haii 天気", "", ""}) || d.Ready() {
 		t.Fatalf("while downloading: %+v", got)
 	}
+	answer()
 	waitDownload(t, d)
 	kept, err := os.ReadFile(d.path)
 	if err != nil || !bytes.Equal(kept, data) {

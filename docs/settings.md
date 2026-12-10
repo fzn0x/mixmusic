@@ -72,29 +72,194 @@ Dates, times and numbers follow the computer's region format, its 12- or 24-hour
 
 How MixMusic plays; [Playing music](playing-music.md) tells all of it.
 
-| Group | What's there |
-|---|---|
-| [Spotify tracks](playing-music.md#how-spotify-tracks-play) | How Spotify tracks play: **In MixMusic, from Spotify** (Premium, on Windows and macOS), **On Spotify Connect**, with the **Device** that plays them, or **In MixMusic, from YouTube Music**. Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), which On Spotify Connect alone plays. See [Spotify](spotify.md). |
-| Sound | **[Output device](playing-music.md#the-output-device)** (System default, or a device by name), **[Exclusive mode](playing-music.md#exclusive-mode)** (Windows, macOS and Linux, off at first, greyed out on System default), **[Quality](playing-music.md#data-saver)** (best, or data saver), **[Play audio as your account](playing-music.md#play-audio-as-your-account)** (Off at first, Only when YouTube asks to sign in, for the tracks only signed-in viewers can play, or Every track, for YouTube Music Premium's higher bitrate), **[Crossfade](playing-music.md#crossfade-and-gapless-playback)** (off, or 1 to 12 seconds), with **Automix** (off at first) and, while it's on, **Longest blend** (4, 8, 16 or 32 bars, 8 at first) and **Match keys** (off at first) in its row, and **Keep albums gapless** (on at first) under it while either is on, **[Even loudness](playing-music.md#even-loudness-volume-levelling-and-the-volume)**, **Volume levelling**, **Play 5.1 surround when a track has it**, **[Audio language](playing-music.md#audio-tracks-and-dubs)** (Original at first, or a language by name), **[Autoplay](playing-music.md#autoplay-and-radios)**, **[Skip songs made with AI](playing-music.md#skipping-songs-made-with-ai)** and **[Skip songs you dislike](playing-music.md#dislikes-and-skipping)**. |
-| [Speed](playing-music.md#speed) | **Songs** and **Podcasts**, each from 0.2× to 3× by 0.01, at the tracks' own pitch, with **normal** to go back to 1×. Under Songs, **[Pitch](playing-music.md#pitch)**, from 24 semitones down to 12 up by 0.05, with a semitone down and up and **normal**, and **Keep the pitch**, on at first: off, a song's speed moves its pitch too, as a record's does. Below them, **Skip back** and **Skip forward**, how far an episode's [skip buttons](podcasts.md#skip-back-and-forward) and arrow keys move: 5, 10, 15, 30 or 60 seconds, 15 and 30 at first, and **[Skip silence](playing-music.md#skip-silence)**, off at first, with **Everywhere** (at first) or **Only at the start and end** under it while it's on. |
-| [Sound mood](playing-music.md#sound-moods) | **Off**, **Slowed + reverb**, **Nightcore** or **8D**, for songs; with 8D, its **8D period**, from 3 to 30 seconds (8 at first), and its **8D direction**, left to right or right to left. |
-| [Sleep timer](playing-music.md#a-sleep-timer) | **Fade out**: off, 10, 30, 60 or 120 seconds, 30 at first. **Let the track finish**. **Start the sleep timer by itself**, off at first; once on, its **Window**, the same **Every day**, 22:00 to 06:00 at first, or **By day of the week**, each day with its switch. |
-| [Identify a song](identify.md) | The key of its service, AudD's API token or an ACRCloud project's host, access key and access secret, kept in the system's credential store, with **Remove**. **Play a song once it's named**, off at first. **Keep a history**, on at first. Not on phones. |
-| [Track info](playing-music.md#track-info) | **Show dislike estimates**: a Dislikes row in Track info, an estimate from Return YouTube Dislike, which gets only the video ID of a YouTube track. Off at first, and kept as `showDislikes` in `settings.json`. |
-| [Music videos](playing-music.md#the-picture-of-music-videos) | **Show the video of music videos**, on the now playing page, and **Video quality**: Auto, the default, or a height from 2160p to 144p. **[Hide music videos](playing-music.md#hiding-music-videos-and-shorts-playlists)**: they don't show where the services list music, and the queue passes over them; one you pick still plays. **Hide YouTube Shorts playlists**, out of Home and the search. Both off at first. |
-| [Moving covers](playing-music.md#moving-covers) | **Show moving covers**: GIF covers move on the now playing page and a mix's page. Off at first. **[Show songs' clips](playing-music.md#songs-own-clips)**, under it while a plugin gives songs' own clips: they loop in place of the cover. On at first; greyed while moving covers are off. |
-| [Explicit content](playing-music.md#hiding-explicit-content) | **[Prefer clean versions](playing-music.md#versions-of-an-album)**: an album that comes explicit and clean shows its clean version, and opens on it. **[Hide explicit content](playing-music.md#hiding-explicit-content)**: the songs, albums and videos marked explicit don't show where the services list music, and never play or download; Prefer clean versions stays on meanwhile. |
-| [Equalizer](playing-music.md#the-equalizer) | The **Equalizer** switch, a **Preset**, the preamp, and the ten bands, which go from −12 to +12 dB. |
-| | **Sound effects**, at the head of the group, turns the equalizer, the reverb, the echo, crossfeed and stereo width off at once, keeping their settings. **Preset** has 23 built-in presets, then yours, with **Save as…** beside it and **Rename…**, **Delete**, **Export…**, **Export all…** and **Import…** under it. **Simple mode**: Bass, Mid and Treble in place of the bands. **Auto headroom**, on at first, sets the preamp, which goes from −30 to +12 dB. **[Headphones](playing-music.md#headphones)**: **Choose…** an AutoEq profile of your model, or **Import file…** a ParametricEQ.txt, to correct the sound after the bands; None at first. In Sound, under Play 5.1 surround: **Balance**, **Mono**, **Crossfeed** and **Stereo width**. See [the equalizer](playing-music.md#the-equalizer). |
-| [Reverb](playing-music.md#reverb-and-echo) | **Reverb**, off at first; a **Room**: Small room, Hall, the default, Plate or Large space, each telling how it sounds; and **Mix**, from 0 to 100%, 25% at first. |
-| [Echo](playing-music.md#reverb-and-echo) | **Echo**, off at first; a **Preset**: Slapback, the default, Quarter note or Long tail; **Time**, from 20 to 2,000 ms; **Feedback**, from 0 to 90%; and **Mix**, from 0 to 100%. Moving a slider makes it Custom. |
-| [Volume](playing-music.md#even-loudness-volume-levelling-and-the-volume) | **Volume curve**: Natural, even steps of loudness, or Linear, where the level grows evenly along the slider. |
-| [Lyrics](lyrics.md#translate) | **Translate lyrics to**: the language the translate switch beside the lyrics shows them in, among 109. **[Translate with](lyrics.md#translate)**, once a [plugin](plugins.md#lyrics-translators) adds a translator: Unison, the default, or a plugin's. **[Lyrics sources](lyrics.md#choose-and-order-the-sources)**: Better Lyrics, Unison, lrc.red, Spotify, LRCLIB, QQ Music, YouTube Music, YouTube captions and YouTube video & comments, and the sources [plugins](plugins.md#lyrics-sources) add, each with a switch, in the order MixMusic asks them, which dragging a row or Alt+Up and Alt+Down changes, with **reset to default**. **Prefer word-by-word lyrics**, **[Time lyrics to music videos](lyrics.md#music-videos)**, **[Lyrics timing](lyrics.md#timing)**: every song's lyrics earlier or later, 10 s either way on its slider and up to 120 s typed, **Caption language**: Original, or one of the languages lyrics translate to, and [how they look](lyrics.md#how-lyrics-look): **Lyrics size**, from 75% to 250%, **Alignment** (Start, Centre or End), **Line spacing**, from 1× to 4×, **Other lines** (Unchanged, Dim or Blur) and **Show duet singers apart**, on at first. |
-| [Offline cache](library.md#the-offline-cache) | **Tracks kept**, with **show** and **clear**, and **Covers kept**, with **clear**, the cache's **Size** (off, 512 MB, 1 GB, 4 GB, 16 GB, Unlimited, or Custom), its **Folder** (with **open**, **change**, and **use the default**), **Merge with downloads**, **Fetch ahead** (the next track to 10 tracks) and **Fetch ahead on metered connections**. |
-| [Skip parts of videos](playing-music.md#skipping-parts-of-videos) | **Skip the parts SponsorBlock marks**, off at first; once on, a box for each kind of part, **Non-music parts**, **Sponsor** and **Self-promotion** ticked at first, **Reminders to like or subscribe**, **Intro**, **Outro**, **Preview or recap**, **Hook or greeting** and **Filler**, **Highlight**, ticked at first, **Leave marked parts out of exports**, off at first, and the **Server**, SponsorBlock's own or the https address of a mirror. |
-| [Downloads](library.md#where-they-are) | How many tracks are downloaded and how much room they take, with **show**; their **Folder**, with **open** and **change**; **Download on metered connections**, **Download songs added later**, **Download songs as you like them**, **Check downloaded playlists for new songs** (off at first, every 12 hours once on, greyed out while Download songs added later is off), **Download quality** (follow playback, best or data saver) and **Export layout** (one folder, by artist, by artist and album, or by playlist). |
-| [Music on this computer](local-music.md#add-a-folder) | **Folders**, with **add a folder** and **rescan**, then each folder of music, with how many tracks it holds, how many files were skipped and how many folders in it can't be read, and **remove**. Under the folders, each one MixMusic can't watch for changes, as one on a network drive, says why: its changes show after a **rescan**. |
-| [Tools](how-it-works.md#yt-dlp-and-the-javascript-runtime) | **yt-dlp**, which MixMusic installs and keeps up to date, the **JavaScript runtime** it runs with (found by itself, or Deno, Node.js, Bun or QuickJS), and **Own yt-dlp**, the path to one of yours. |
+#### [Spotify tracks](playing-music.md#how-spotify-tracks-play)
+
+How Spotify tracks play:
+
+- **In MixMusic, from Spotify** (Premium, on Windows and macOS).
+- **On Spotify Connect**, with the **Device** that plays them.
+- **In MixMusic, from YouTube Music**.
+
+Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), which On Spotify Connect alone plays. See [Spotify](spotify.md).
+
+#### Sound
+
+- **[Output device](playing-music.md#the-output-device)** (System default, or a device by name).
+- **[Exclusive mode](playing-music.md#exclusive-mode)** (Windows, macOS and Linux, off at first, greyed out on System default).
+- **[Quality](playing-music.md#data-saver)** (best, or data saver).
+- **[Play audio as your account](playing-music.md#play-audio-as-your-account)** (Off at first, Only when YouTube asks to sign in, for the tracks only signed-in viewers can play, or Every track, for YouTube Music Premium's higher bitrate).
+- **[Crossfade](playing-music.md#crossfade-and-gapless-playback)** (off, or 1 to 12 seconds).
+  - With **Automix** (off at first) in its row.
+  - While Automix is on, **Longest blend** (4, 8, 16 or 32 bars, 8 at first) in its row.
+  - While Automix is on, **Match keys** (off at first) in its row.
+  - **Keep albums gapless** (on at first) under it while either is on.
+- **[Even loudness](playing-music.md#even-loudness-volume-levelling-and-the-volume)**.
+- **Volume levelling**.
+- **Play 5.1 surround when a track has it**.
+- **[Audio language](playing-music.md#audio-tracks-and-dubs)** (Original at first, or a language by name).
+- **Balance**.
+- **Mono**.
+- **Crossfeed**.
+- **Stereo width**.
+- **[Autoplay](playing-music.md#autoplay-and-radios)**.
+- **[Skip songs made with AI](playing-music.md#skipping-songs-made-with-ai)**.
+- **[Skip songs you dislike](playing-music.md#dislikes-and-skipping)**.
+
+#### [Speed](playing-music.md#speed)
+
+- **Songs** and **Podcasts**, each from 0.2× to 3× by 0.01, at the tracks' own pitch, with **normal** to go back to 1×.
+  - Under Songs, **[Pitch](playing-music.md#pitch)**, from 24 semitones down to 12 up by 0.05, with a semitone down and up and **normal**.
+  - Under Songs, **Keep the pitch**, on at first: off, a song's speed moves its pitch too, as a record's does.
+- Below them, **Skip back** and **Skip forward**, how far an episode's [skip buttons](podcasts.md#skip-back-and-forward) and arrow keys move: 5, 10, 15, 30 or 60 seconds, 15 and 30 at first.
+- **[Skip silence](playing-music.md#skip-silence)**, off at first.
+  - **Everywhere** (at first) or **Only at the start and end** under it while it's on.
+
+#### [Sound mood](playing-music.md#sound-moods)
+
+- **Off**, **Slowed + reverb**, **Nightcore** or **8D**, for songs.
+  - With 8D, its **8D period**, from 3 to 30 seconds (8 at first).
+  - With 8D, its **8D direction**, left to right or right to left.
+
+#### [Sleep timer](playing-music.md#a-sleep-timer)
+
+- **Fade out**: off, 10, 30, 60 or 120 seconds, 30 at first.
+- **Let the track finish**.
+- **Start the sleep timer by itself**, off at first.
+  - Once on, its **Window**, the same **Every day**, 22:00 to 06:00 at first, or **By day of the week**, each day with its switch.
+
+#### [Identify a song](identify.md)
+
+- The key of its service, AudD's API token or an ACRCloud project's host, access key and access secret, kept in the system's credential store, with **Remove**.
+- **Play a song once it's named**, off at first.
+- **Keep a history**, on at first.
+
+Not on phones.
+
+#### [Track info](playing-music.md#track-info)
+
+- **Show dislike estimates**: a Dislikes row in Track info, an estimate from Return YouTube Dislike, which gets only the video ID of a YouTube track. Off at first, and kept as `showDislikes` in `settings.json`.
+
+#### [Music videos](playing-music.md#the-picture-of-music-videos)
+
+- **Show the video of music videos**, on the now playing page.
+- **Video quality**: Auto, the default, or a height from 2160p to 144p.
+- **[Hide music videos](playing-music.md#hiding-music-videos-and-shorts-playlists)**: they don't show where the services list music, and the queue passes over them; one you pick still plays. Off at first.
+- **Hide YouTube Shorts playlists**, out of Home and the search. Off at first.
+
+#### [Moving covers](playing-music.md#moving-covers)
+
+- **Show moving covers**: GIF covers move on the now playing page and a mix's page. Off at first.
+  - **[Show songs' clips](playing-music.md#songs-own-clips)**, under it while a plugin gives songs' own clips: they loop in place of the cover. On at first; greyed while moving covers are off.
+
+#### [Explicit content](playing-music.md#hiding-explicit-content)
+
+- **[Prefer clean versions](playing-music.md#versions-of-an-album)**: an album that comes explicit and clean shows its clean version, and opens on it.
+- **[Hide explicit content](playing-music.md#hiding-explicit-content)**: the songs, albums and videos marked explicit don't show where the services list music, and never play or download; Prefer clean versions stays on meanwhile.
+
+#### [Equalizer](playing-music.md#the-equalizer)
+
+- **Sound effects**, at the head of the group, turns the equalizer, the reverb, the echo, crossfeed and stereo width off at once, keeping their settings.
+- The **Equalizer** switch.
+- A **Preset**: 23 built-in presets, then yours.
+  - **Save as…** beside it.
+  - **Rename…**, **Delete**, **Export…**, **Export all…** and **Import…** under it.
+- The preamp.
+- The ten bands, which go from −12 to +12 dB.
+- **Simple mode**: Bass, Mid and Treble in place of the bands.
+- **Auto headroom**, on at first, sets the preamp, which goes from −30 to +12 dB.
+- **[Headphones](playing-music.md#headphones)**: to correct the sound after the bands; None at first.
+  - **Choose…** an AutoEq profile of your model.
+  - **Import file…** a ParametricEQ.txt.
+
+Balance, Mono, Crossfeed and Stereo width are in Sound, above.
+See [the equalizer](playing-music.md#the-equalizer).
+
+#### [Reverb](playing-music.md#reverb-and-echo)
+
+- **Reverb**, off at first.
+  - A **Room**: Small room, Hall, the default, Plate or Large space, each telling how it sounds.
+  - **Mix**, from 0 to 100%, 25% at first.
+
+#### [Echo](playing-music.md#reverb-and-echo)
+
+- **Echo**, off at first.
+  - A **Preset**: Slapback, the default, Quarter note or Long tail.
+  - **Time**, from 20 to 2,000 ms.
+  - **Feedback**, from 0 to 90%.
+  - **Mix**, from 0 to 100%.
+
+Moving a slider makes the preset Custom.
+
+#### [Volume](playing-music.md#even-loudness-volume-levelling-and-the-volume)
+
+- **Volume curve**: Natural, even steps of loudness, or Linear, where the level grows evenly along the slider.
+
+#### [Lyrics](lyrics.md#translate)
+
+- **Translate lyrics to**: the language the translate switch beside the lyrics shows them in, among 109.
+- **[Translate with](lyrics.md#translate)**, once a [plugin](plugins.md#lyrics-translators) adds a translator: Unison, the default, or a plugin's.
+- **[Lyrics sources](lyrics.md#choose-and-order-the-sources)**: Better Lyrics, Unison, lrc.red, Spotify, LRCLIB, QQ Music, YouTube Music, YouTube captions and YouTube video & comments, and the sources [plugins](plugins.md#lyrics-sources) add, each with a switch, in the order MixMusic asks them, which dragging a row or Alt+Up and Alt+Down changes.
+  - With **reset to default**.
+- **Prefer word-by-word lyrics**.
+- **[Time lyrics to music videos](lyrics.md#music-videos)**.
+- **[Lyrics timing](lyrics.md#timing)**: every song's lyrics earlier or later, 10 s either way on its slider and up to 120 s typed.
+- **Caption language**: Original, or one of the languages lyrics translate to.
+- [How they look](lyrics.md#how-lyrics-look):
+  - **Lyrics size**, from 75% to 250%.
+  - **Alignment** (Start, Centre or End).
+  - **Line spacing**, from 1× to 4×.
+  - **Other lines** (Unchanged, Dim or Blur).
+  - **Show duet singers apart**, on at first.
+
+#### [Offline cache](library.md#the-offline-cache)
+
+- **Tracks kept**, with **show** and **clear**.
+- **Covers kept**, with **clear**.
+- The cache's **Size** (off, 512 MB, 1 GB, 4 GB, 16 GB, Unlimited, or Custom).
+- Its **Folder** (with **open**, **change**, and **use the default**).
+- **Merge with downloads**.
+- **Fetch ahead** (the next track to 10 tracks).
+- **Fetch ahead on metered connections**.
+
+#### [Skip parts of videos](playing-music.md#skipping-parts-of-videos)
+
+- **Skip the parts SponsorBlock marks**, off at first.
+  - Once on, a box for each kind of part:
+    - **Non-music parts**, ticked at first.
+    - **Sponsor**, ticked at first.
+    - **Self-promotion**, ticked at first.
+    - **Reminders to like or subscribe**.
+    - **Intro**.
+    - **Outro**.
+    - **Preview or recap**.
+    - **Hook or greeting**.
+    - **Filler**.
+    - **Highlight**, ticked at first.
+  - **Leave marked parts out of exports**, off at first.
+  - The **Server**, SponsorBlock's own or the https address of a mirror.
+
+#### [Downloads](library.md#where-they-are)
+
+- How many tracks are downloaded and how much room they take, with **show**.
+- Their **Folder**, with **open** and **change**.
+- **Download on metered connections**.
+- **Download songs added later**.
+- **Download songs as you like them**.
+- **Check downloaded playlists for new songs** (off at first, every 12 hours once on, greyed out while Download songs added later is off).
+- **Download quality** (follow playback, best or data saver).
+- **Export layout** (one folder, by artist, by artist and album, or by playlist).
+
+#### [Music on this computer](local-music.md#add-a-folder)
+
+- **Folders**, with **add a folder** and **rescan**.
+  - Each folder of music, with how many tracks it holds, how many files were skipped and how many folders in it can't be read, and **remove**.
+  - Under the folders, each one MixMusic can't watch for changes, as one on a network drive, says why: its changes show after a **rescan**.
+
+#### [Tools](how-it-works.md#yt-dlp-and-the-javascript-runtime)
+
+- **yt-dlp**, which MixMusic installs and keeps up to date.
+- The **JavaScript runtime** it runs with (found by itself, or Deno, Node.js, Bun or QuickJS).
+- **Own yt-dlp**, the path to one of yours.
 
 ### Accounts
 

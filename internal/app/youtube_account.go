@@ -6,12 +6,14 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -68,43 +70,129 @@ func newYouTubeStore(dir string) *youtubeStore {
 func (s *youtubeStore) sealed() string { return filepath.Join(s.dir, "youtube-session.bin") }
 func (s *youtubeStore) plain() string  { return filepath.Join(s.dir, "youtube-session.json") }
 
-// youtubeSession is the YouTube session as kept: its cookies, and the
-// Google account of the session MixMusic uses, by its index among those
-// the session is signed in to (Client.SetAuthUser).
+// youtubeSession is a YouTube Music session MixMusic keeps (#684): the
+// session of Google a way of signing in ended with, which may reach
+// several Google accounts, and what MixMusic uses YouTube Music as with it.
 type youtubeSession struct {
-	cookies  []*http.Cookie
+	// id names the session to the windows while it's kept.
+	id      string
+	cookies []*http.Cookie
+	// authUser is the Google account of the session MixMusic uses, by its
+	// index among those the session is signed in to (Client.SetAuthUser),
+	// and channel its brand channel, by its page ID, "" for the account
+	// itself: each session keeps its own, as a channel is of one session.
 	authUser int
+	channel  string
+	// name is the name of that account or channel, and email the
+	// account's address, as last read: they name the session where YouTube
+	// isn't asked, as once it ended it.
+	name, email string
+	// browser and profile are those an imported session was read from
+	// (YouTubeImportCookies), to read it again once YouTube ends it
+	// (renewYouTube); "" for a session of another way.
+	browser, profile string
 }
 
-// sessionFile is a youtubeSession on disk. The session of the first
-// account is kept as its cookies alone, as MixMusic kept every session
-// before it could use another account, and still reads it.
-type sessionFile struct {
+// youtubeSessions are the sessions MixMusic keeps, in the order they came,
+// and the one it uses, by its id.
+type youtubeSessions struct {
+	list    []youtubeSession
+	current string
+	// former is set for the session of a file of before #684, which kept
+	// one, without its brand channel: settings.json kept that.
+	former bool
+}
+
+// keptSession is a youtubeSession on disk.
+type keptSession struct {
+	ID       string          `json:"id"`
 	Cookies  []youtubeCookie `json:"cookies"`
+	AuthUser int             `json:"authUser,omitempty"`
+	Channel  string          `json:"channel,omitempty"`
+	Name     string          `json:"name,omitempty"`
+	Email    string          `json:"email,omitempty"`
+	Browser  string          `json:"browser,omitempty"`
+	Profile  string          `json:"profile,omitempty"`
+}
+
+// sessionsFile is what youtube-session.bin holds: the sessions, and the
+// one used. A file of before #684 held one session's cookies, with the
+// account it used beside them unless it was the first, or the cookies
+// alone: Load reads it as the first session.
+type sessionsFile struct {
+	Sessions []keptSession `json:"sessions"`
+	Current  string        `json:"current,omitempty"`
+	// Cookies and AuthUser are those of a file of before #684.
+	Cookies  []youtubeCookie `json:"cookies,omitempty"`
 	AuthUser int             `json:"authUser,omitempty"`
 }
 
-func (s *youtubeStore) Load() (youtubeSession, error) {
+func (s *youtubeStore) Load() (youtubeSessions, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	data, err := s.load()
 	if err != nil {
-		return youtubeSession{}, err
+		return youtubeSessions{}, err
 	}
-	var kept sessionFile
+	var kept sessionsFile
 	if trimmed := bytes.TrimSpace(data); len(trimmed) > 0 && trimmed[0] == '[' {
 		err = json.Unmarshal(data, &kept.Cookies)
 	} else {
 		err = json.Unmarshal(data, &kept)
 	}
 	if err != nil {
-		return youtubeSession{}, err
+		return youtubeSessions{}, err
 	}
-	cookies := make([]*http.Cookie, len(kept.Cookies))
-	for i, k := range kept.Cookies {
+	if kept.Sessions == nil {
+		// Today's session, read once as the first.
+		first := youtubeSession{id: newSessionID(), cookies: httpCookies(kept.Cookies), authUser: max(kept.AuthUser, 0)}
+		return youtubeSessions{list: []youtubeSession{first}, current: first.id, former: true}, nil
+	}
+	out := youtubeSessions{current: kept.Current}
+	for _, k := range kept.Sessions {
+		if k.ID == "" || len(k.Cookies) == 0 {
+			continue
+		}
+		out.list = append(out.list, youtubeSession{id: k.ID, cookies: httpCookies(k.Cookies), authUser: max(k.AuthUser, 0),
+			channel: k.Channel, name: k.Name, email: k.Email, browser: k.Browser, profile: k.Profile})
+	}
+	if out.index(out.current) < 0 {
+		out.current = ""
+		if len(out.list) > 0 {
+			out.current = out.list[0].id
+		}
+	}
+	return out, nil
+}
+
+// httpCookies are the cookies kept, as requests send them.
+func httpCookies(kept []youtubeCookie) []*http.Cookie {
+	cookies := make([]*http.Cookie, len(kept))
+	for i, k := range kept {
 		cookies[i] = &http.Cookie{Name: k.Name, Value: k.Value, Domain: k.Domain, Path: k.Path, Expires: k.Expires, Secure: k.Secure, HttpOnly: k.HTTPOnly}
 	}
-	return youtubeSession{cookies: cookies, authUser: max(kept.AuthUser, 0)}, nil
+	return cookies
+}
+
+// keptCookies are cookies as they are kept.
+func keptCookies(cookies []*http.Cookie) []youtubeCookie {
+	kept := make([]youtubeCookie, len(cookies))
+	for i, c := range cookies {
+		kept[i] = youtubeCookie{Name: c.Name, Value: c.Value, Domain: c.Domain, Path: c.Path, Expires: c.Expires, Secure: c.Secure, HTTPOnly: c.HttpOnly}
+	}
+	return kept
+}
+
+// newSessionID returns an id for a new session.
+func newSessionID() string {
+	b := make([]byte, 8)
+	rand.Read(b)
+	return hex.EncodeToString(b)
+}
+
+// index returns the index of the session of id, or -1.
+func (k youtubeSessions) index(id string) int {
+	return slices.IndexFunc(k.list, func(s youtubeSession) bool { return s.id == id })
 }
 
 // load reads the cookies' JSON: from youtube-session.bin, or from the plain
@@ -142,18 +230,15 @@ func (s *youtubeStore) load() ([]byte, error) {
 	return data, nil
 }
 
-func (s *youtubeStore) Save(session youtubeSession) error {
-	kept := sessionFile{Cookies: make([]youtubeCookie, len(session.cookies)), AuthUser: session.authUser}
-	for i, c := range session.cookies {
-		kept.Cookies[i] = youtubeCookie{Name: c.Name, Value: c.Value, Domain: c.Domain, Path: c.Path, Expires: c.Expires, Secure: c.Secure, HTTPOnly: c.HttpOnly}
+// Save keeps the sessions, in the format of #684, whichever they were read
+// from.
+func (s *youtubeStore) Save(k youtubeSessions) error {
+	kept := sessionsFile{Sessions: make([]keptSession, len(k.list)), Current: k.current}
+	for i, session := range k.list {
+		kept.Sessions[i] = keptSession{ID: session.id, Cookies: keptCookies(session.cookies), AuthUser: session.authUser,
+			Channel: session.channel, Name: session.name, Email: session.email, Browser: session.browser, Profile: session.profile}
 	}
-	var data []byte
-	var err error
-	if kept.AuthUser > 0 {
-		data, err = json.Marshal(kept)
-	} else {
-		data, err = json.Marshal(kept.Cookies)
-	}
+	data, err := json.Marshal(kept)
 	if err != nil {
 		return err
 	}
@@ -252,7 +337,8 @@ type YouTubeAccount struct {
 	Fault error  `json:"-"`
 }
 
-// openYouTube signs the YouTube client in with the session kept, if any.
+// openYouTube signs the YouTube client in with the session in use of those
+// kept, if any.
 func (a *App) openYouTube() {
 	// Version 0.2.0 gave yt-dlp the session in this file. Streams are
 	// found signed out now, so the copy goes.
@@ -260,27 +346,29 @@ func (a *App) openYouTube() {
 	removeCookieExports()
 	browser.RemoveLeftovers()
 	a.watchYouTube()
-	session, err := a.youtubeStore.Load()
-	if err != nil || len(session.cookies) == 0 {
+	kept, err := a.youtubeStore.Load()
+	if err != nil || len(kept.list) == 0 {
 		return
 	}
-	a.youtube.SetCookies(session.cookies)
-	a.youtube.SetAuthUser(session.authUser)
+	k := &a.youtubeKept
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.youtubeSessions = kept
+	if kept.former {
+		// Kept as of #684 from now on.
+		if err := a.saveSessions(); err != nil {
+			log.Printf("mixmusic: keeping the YouTube session: %v", err)
+		}
+		k.former = false
+	}
+	a.takeSession()
 	a.youtube.SetChannel(a.settings.Get().YouTubeChannel)
 }
 
-// watchYouTube keeps the cookies YouTube changes, with the account the
-// session uses, and has the accounts tell when YouTube ends the session.
+// watchYouTube keeps the cookies YouTube changes of the session in use,
+// and has the accounts tell when YouTube ends it.
 func (a *App) watchYouTube() {
-	a.youtube.OnCookies = func(cookies []*http.Cookie) {
-		// A session YouTube Music hasn't taken yet is not kept.
-		if a.youtubeChecking.Load() {
-			return
-		}
-		if err := a.youtubeStore.Save(youtubeSession{cookies, a.youtube.AuthUser()}); err != nil {
-			log.Printf("mixmusic: keeping the YouTube session: %v", err)
-		}
-	}
+	a.youtube.OnCookies = a.keepCookies
 	// YouTube ended the session: the accounts say so, and ask to sign in
 	// again.
 	a.youtube.OnRejected = func() {
@@ -368,20 +456,13 @@ func (s *Accounts) YouTubeLogin(ctx context.Context) (AccountsStatus, error) {
 // them; then it keeps them, and that account's index beside them. A
 // browser keeps an account signed out of, as from another device, in its
 // session: the first may be one (#582). Every way of signing in ends
-// here. Nothing is kept of a session YouTube Music did not take.
+// here. Nothing is kept of a session YouTube Music did not take: it is
+// asked on a client of its own, which the session in use doesn't share.
 func (a *App) youtubeSignIn(ctx context.Context, cookies []*http.Cookie) (AccountsStatus, error) {
-	a.youtubeChecking.Store(true)
-	defer a.youtubeChecking.Store(false)
-	a.youtube.SetCookies(nil) // no account or channel of a session before
-	a.youtube.SetCookies(cookies)
-	a.mu.Lock()
-	a.youtubeMe, a.profileErrs.youtube = nil, nil
-	a.mu.Unlock()
-	// Nor the refusals of the audio found as the account before (#578).
-	a.resolver.ForgetRefusals()
-	me, err := a.youtube.UseFirstAccount(ctx)
+	c := a.youtubeClient()
+	c.SetCookies(cookies)
+	me, err := c.UseFirstAccount(ctx)
 	if err != nil {
-		a.youtube.SetCookies(nil)
 		if errors.Is(err, youtube.ErrSessionRejected) {
 			return AccountsStatus{}, worded("YouTube Music did not accept the session: it may have ended, as when you sign out of Google. Sign in to YouTube Music again, then try again",
 				locales.AccountSettingsYouTubeSessionEnded(), err)
@@ -389,6 +470,7 @@ func (a *App) youtubeSignIn(ctx context.Context, cookies []*http.Cookie) (Accoun
 		return AccountsStatus{}, wordedLater("YouTube Music did not accept the sign-in: "+err.Error(),
 			func() string { return locales.AccountSettingsYouTubeNotAccepted(ErrorText(err)) }, err)
 	}
+	session := youtubeSession{id: newSessionID(), cookies: c.Cookies(), authUser: c.AuthUser(), name: me.Name}
 	// As signing out does: over the settings as they are now, which an
 	// edit of settings.json may have changed since they were read.
 	if a.settings.Get().YouTubeChannel != "" {
@@ -396,16 +478,37 @@ func (a *App) youtubeSignIn(ctx context.Context, cookies []*http.Cookie) (Accoun
 			log.Printf("mixmusic: forgetting the YouTube Music channel: %v", err)
 		}
 	}
-	if err := a.youtubeStore.Save(youtubeSession{a.youtube.Cookies(), a.youtube.AuthUser()}); err != nil {
-		a.youtube.SetCookies(nil)
+	k := &a.youtubeKept
+	k.mu.Lock()
+	was := k.clone()
+	k.list, k.current = []youtubeSession{session}, session.id
+	if err := a.saveSessions(); err != nil {
+		k.youtubeSessions = was
+		k.mu.Unlock()
 		return AccountsStatus{}, err
 	}
+	a.youtube.SetCookies(nil) // what the session before was told
+	a.takeSession()
+	k.mu.Unlock()
+	// The client in use reads the profile again, which tells whether the
+	// account has Premium too.
 	a.mu.Lock()
-	a.youtubeMe = &me
+	a.youtubeMe, a.profileErrs.youtube = nil, nil
 	a.mu.Unlock()
+	// Nor the refusals of the audio found as the account before (#578).
+	a.resolver.ForgetRefusals()
 	status := a.accountsStatus(ctx)
 	notify()
 	return status, nil
+}
+
+// youtubeClient returns a client of YouTube Music of its own, as a.youtube
+// asks, signed out: to ask YouTube Music of a session other than the one
+// in use.
+func (a *App) youtubeClient() *youtube.Client {
+	c := youtube.New()
+	c.HTTP, c.BaseURL = a.youtube.HTTP, a.youtube.BaseURL
+	return c
 }
 
 // windowSession returns the cookies of the sign-in window that a request to
@@ -432,11 +535,15 @@ func windowSession() ([]*http.Cookie, error) {
 // YouTubeLogout signs MixMusic out of YouTube Music, and forgets the
 // Google session of the sign-in window.
 func (s *Accounts) YouTubeLogout(ctx context.Context) error {
+	k := &s.a.youtubeKept
+	k.mu.Lock()
+	k.youtubeSessions = youtubeSessions{}
 	s.a.youtube.SetCookies(nil)
+	err := s.a.youtubeStore.Clear()
+	k.mu.Unlock()
 	s.a.mu.Lock()
 	s.a.youtubeMe, s.a.profileErrs.youtube = nil, nil
 	s.a.mu.Unlock()
-	err := s.a.youtubeStore.Clear()
 	if s.a.settings.Get().YouTubeChannel != "" {
 		if serr := s.a.settings.Update(func(set *settings.Settings) error { set.YouTubeChannel = ""; return nil }); serr == nil {
 			notify()

@@ -119,6 +119,13 @@ func (c *Client) session() error {
 // YouTube Music is asked whether it takes them.
 func HasSigningCookie(cookies []*http.Cookie) bool { return signingCookie(cookies) != "" }
 
+// SameSession reports whether the cookies a and b are of one session, signed
+// in by one signing cookie: as when YouTube changed others of them since.
+func SameSession(a, b []*http.Cookie) bool {
+	s := signingCookie(a)
+	return s != "" && s == signingCookie(b)
+}
+
 // signingCookie returns the value of the cookie that signs requests.
 func signingCookie(cookies []*http.Cookie) string {
 	for _, h := range authHashes {

@@ -273,7 +273,7 @@ func TestImportCookies(t *testing.T) {
 	if left := leftExports(t); len(left) != 0 {
 		t.Errorf("the browser's cookies were left in %q", left)
 	}
-	kept, err := a.youtubeStore.Load()
+	kept, err := loadInUse(a.youtubeStore)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -300,7 +300,7 @@ func TestImportRefused(t *testing.T) {
 	if a.youtube.SignedIn() {
 		t.Error("signed in with a session YouTube Music refused")
 	}
-	if _, err := a.youtubeStore.Load(); err == nil {
+	if _, err := loadInUse(a.youtubeStore); err == nil {
 		t.Error("kept a session YouTube Music refused")
 	}
 	if left := leftExports(t); len(left) != 0 {
@@ -364,7 +364,7 @@ func TestPasteCookies(t *testing.T) {
 	if err != nil || !status.YouTube.SignedIn {
 		t.Fatalf("pasting a session: %+v, %v", status.YouTube, err)
 	}
-	kept, err := a.youtubeStore.Load()
+	kept, err := loadInUse(a.youtubeStore)
 	if err != nil || !slices.Contains(cookieNames(kept.cookies), "SAPISID=pasted") {
 		t.Errorf("kept %q, %v", cookieNames(kept.cookies), err)
 	}
@@ -458,7 +458,7 @@ func TestChooseAccountAndChannel(t *testing.T) {
 	}
 	// YouTube changed a cookie meanwhile, last in the menu the list asks of
 	// the other account: the account in use stays with it.
-	kept, err := a.youtubeStore.Load()
+	kept, err := loadInUse(a.youtubeStore)
 	if err != nil || kept.authUser != 1 || !slices.Contains(cookieNames(kept.cookies), "SIDCC=changed") {
 		t.Errorf("kept account %d with %q, %v", kept.authUser, cookieNames(kept.cookies), err)
 	}

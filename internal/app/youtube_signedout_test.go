@@ -51,7 +51,7 @@ func TestSignInFirstAccountSignedOut(t *testing.T) {
 	if a.youtube.AuthUser() != 1 || a.youtube.Rejected() {
 		t.Errorf("using account %d, rejected %v", a.youtube.AuthUser(), a.youtube.Rejected())
 	}
-	kept, err := a.youtubeStore.Load()
+	kept, err := loadInUse(a.youtubeStore)
 	if err != nil || kept.authUser != 1 {
 		t.Errorf("kept account %d, %v", kept.authUser, err)
 	}
@@ -70,7 +70,7 @@ func TestSignInFirstAccountSignedOut(t *testing.T) {
 	if _, err := s.SetYouTubeChannel(ctx, list[2]); err != nil {
 		t.Fatal(err)
 	}
-	if kept, _ := a.youtubeStore.Load(); a.youtube.AuthUser() != 4 || kept.authUser != 4 {
+	if kept, _ := loadInUse(a.youtubeStore); a.youtube.AuthUser() != 4 || kept.authUser != 4 {
 		t.Errorf("after switching, using account %d, kept %d", a.youtube.AuthUser(), kept.authUser)
 	}
 }

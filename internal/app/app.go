@@ -203,6 +203,8 @@ type App struct {
 	tokens       tokenStore
 	lastfmStore  lastfmStore
 	youtubeStore *youtubeStore
+	// youtubeKept are the YouTube Music sessions kept (youtube_sessions.go).
+	youtubeKept youtubeKept
 	// audioChannel is the data sync ID of the brand channel yt-dlp asks as
 	// (audioasaccount.go).
 	audioChannel audioChannel
@@ -369,9 +371,6 @@ type App struct {
 	// readingProfiles is set while the accounts' profiles are read in the
 	// background.
 	readingProfiles atomic.Bool
-	// youtubeChecking is set while a new YouTube session waits for YouTube
-	// Music to take it: the cookies YouTube changes meanwhile aren't kept.
-	youtubeChecking atomic.Bool
 	// updating is held while an update installs.
 	updating sync.Mutex
 	// quitting is set once MixMusic starts to quit: its windows close then,

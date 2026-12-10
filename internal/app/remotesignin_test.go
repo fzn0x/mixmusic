@@ -77,7 +77,7 @@ func TestRemoteYouTubeSignIn(t *testing.T) {
 	if !phone.youtube.SignedIn() {
 		t.Fatal("not signed in, allowed")
 	}
-	kept, err := phone.youtubeStore.Load()
+	kept, err := loadInUse(phone.youtubeStore)
 	if err != nil || !slices.Contains(cookieNames(kept.cookies), "SAPISID=desk") {
 		t.Errorf("the phone keeps %q, %v", cookieNames(kept.cookies), err)
 	}

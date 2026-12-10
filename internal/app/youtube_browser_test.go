@@ -71,7 +71,7 @@ func TestBrowserLogin(t *testing.T) {
 	if opened.ID != "zen" || !status.YouTube.SignedIn || status.YouTube.Account == nil || status.YouTube.Account.Name != "Ada" {
 		t.Errorf("signed in with %q as %+v", opened.ID, status.YouTube)
 	}
-	kept, err := a.youtubeStore.Load()
+	kept, err := loadInUse(a.youtubeStore)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -106,20 +106,28 @@ func (a *App) useYouTubeAccount(authUser int, pageID string) error {
 	// The client takes the account and its channel at once, as a brand
 	// channel is of one account, and the session keeps the account.
 	wasUser, wasPage := a.youtube.AuthUser(), a.youtube.Channel()
-	a.youtube.SetAccount(authUser, pageID)
-	if authUser != wasUser {
-		if err := a.youtubeStore.Save(youtubeSession{a.youtube.Cookies(), authUser}); err != nil {
-			a.youtube.SetAccount(wasUser, wasPage)
+	k := &a.youtubeKept
+	k.mu.Lock()
+	if i := k.index(k.current); i >= 0 && authUser != k.list[i].authUser {
+		k.list[i].authUser = authUser
+		if err := a.saveSessions(); err != nil {
+			k.list[i].authUser = wasUser
+			k.mu.Unlock()
 			return err
 		}
 	}
+	a.youtube.SetAccount(authUser, pageID)
+	k.mu.Unlock()
 	// As an edit of settings.json would: the settings keep the channel the
 	// client uses already, and the profile of the former one goes.
 	if _, err := (&Preferences{a}).Update(func(set *settings.Settings) { set.YouTubeChannel = pageID }); err != nil {
-		a.youtube.SetAccount(wasUser, wasPage)
-		if authUser != wasUser {
-			a.youtubeStore.Save(youtubeSession{a.youtube.Cookies(), wasUser})
+		k.mu.Lock()
+		if i := k.index(k.current); i >= 0 && k.list[i].authUser != wasUser {
+			k.list[i].authUser = wasUser
+			a.saveSessions()
 		}
+		a.youtube.SetAccount(wasUser, wasPage)
+		k.mu.Unlock()
 		return err
 	}
 	// The profile was the former account's, though the channel may be the

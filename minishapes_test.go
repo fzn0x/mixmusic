@@ -88,10 +88,9 @@ func TestMiniStripNarrow(t *testing.T) {
 	if err := tt.ChooseMenuItem("Mute"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
-	if !s.p.State().Muted {
-		t.Error("Mute in the strip's menu didn't mute")
-	}
+	// The player mutes on its own goroutine: wait for it, as Mute's menu
+	// item only asks it to.
+	s.settle(t, func(st player.State) bool { return st.Muted })
 }
 
 // TestMiniCard lays the card out: the cover on top with the buttons that

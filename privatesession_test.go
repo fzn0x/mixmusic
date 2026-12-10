@@ -1,9 +1,11 @@
 package main
 
 import (
+	"path/filepath"
 	"testing"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -122,9 +124,14 @@ func TestRemoveFromHistory(t *testing.T) {
 	if err := tt.ChooseMenuItem(locales.LibraryRemoveFromHistory()); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
+	// The play leaves the history, then the play log, whose file is written
+	// anew beside the main thread after the stats count one play less: the
+	// test waits for the file, or its folder could go as it's written.
+	plays := filepath.Join(s.svc.System.Info().DataDir, "plays.jsonl")
 	eventually(t, s, "the play gone", func() bool {
 		s.drain()
-		return len(s.svc.Collection.History(0)) == 1
+		n, err := library.CountPlays(plays)
+		return len(s.svc.Collection.History(0)) == 1 && err == nil && n == 1
 	})
 	if h := s.svc.Collection.History(0); h[0].Track.ID != fern.ID {
 		t.Errorf("the history holds %+v", h)

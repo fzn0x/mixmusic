@@ -7,6 +7,8 @@ Lyrics come from Better Lyrics, Unison, lrc.red, Spotify, LRCLIB, QQ Music, YouT
 
 ## Where lyrics show
 
+The line sung now can show in the [system's media controls](desktop.md#lyrics-in-the-media-controls) too, with **Show lyrics in media controls** in Settings › Desktop, but not lyrics whose source asks for a linked credit.
+
 - **The lyrics panel** opens at the right of the window, beside the page you're on, from the Lyrics button by the player (beside Queue), or with Ctrl+Shift+L (⇧⌘L on macOS). The same keys or button close it.
 - **The now playing page** shows them larger, under the player: open it from the cover in the player bar, the card at the foot of the sidebar, or Alt+4 (⌥4).
 - **The [full-screen lyrics](#full-screen-lyrics)** cover the window with the lyrics over the cover of the track, blurred, in a style you choose: from the full-screen button of the lyrics panel, or of the now playing page.

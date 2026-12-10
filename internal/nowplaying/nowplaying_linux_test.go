@@ -457,6 +457,88 @@ func TestMPRIS(t *testing.T) {
 	eventually(t, "the player back on the bus", func() bool { return b.hasOwner(busName) })
 }
 
+// TestMPRISLine puts the line sung in the place of the artist or of the
+// title, with the whole lyrics in xesam:asText, as a change of the metadata
+// alone, and leaves the lyrics out where there are none to show.
+func TestMPRISLine(t *testing.T) {
+	b := newTestBus(t)
+	c, err := Open(func(Request) {}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	c.lineGap = 0
+	info := Info{ID: "yt:abc", Title: "Song", Artists: []string{"Ann", "Bo"}, Duration: 200 * time.Second, At: time.Now(), Playing: true,
+		CoverFile: "/home/ann/.cache/MixMusic/now-playing/a.jpg"}
+	c.Show(&info)
+	eventually(t, "the player on the bus", func() bool { return b.hasOwner(busName) })
+	signals := b.listen()
+
+	// metadata reads one text, or the first of a list, of the Metadata.
+	metadata := func(key string) (string, bool) {
+		md := b.get(busName, playerInterface, "Metadata")
+		defer gVariantUnref(md)
+		v := gVariantLookupValue(md, key, 0)
+		if v == 0 {
+			return "", false
+		}
+		defer gVariantUnref(v)
+		if key == "xesam:artist" {
+			return stringArg(v, 0), true
+		}
+		return gVariantGetString(v, 0), true
+	}
+	if _, ok := metadata("xesam:asText"); ok {
+		t.Error("xesam:asText holds lyrics before there are any")
+	}
+
+	lined := info
+	lined.Line, lined.Lyrics = "Paper kites", "Paper kites\nover town"
+	c.Show(&lined)
+	if s := nextSignal(t, signals, "PropertiesChanged"); !s.props["Metadata"] || s.props["CanSeek"] || s.props["PlaybackStatus"] {
+		t.Errorf("a new line changed %v, want the metadata alone", s.props)
+	}
+	if got, _ := metadata("xesam:artist"); got != "Paper kites" {
+		t.Errorf("xesam:artist %q", got)
+	}
+	if got, _ := metadata("xesam:title"); got != "Song" {
+		t.Errorf("xesam:title %q", got)
+	}
+	if got, _ := metadata("xesam:asText"); got != "Paper kites\nover town" {
+		t.Errorf("xesam:asText %q", got)
+	}
+	if got, _ := metadata("mpris:trackid"); got != trackID(info.ID) {
+		t.Errorf("mpris:trackid %q", got)
+	}
+	if got, ok := metadata("mpris:artUrl"); !ok || got != "file:///home/ann/.cache/MixMusic/now-playing/a.jpg" {
+		t.Errorf("mpris:artUrl %q", got)
+	}
+
+	title := lined
+	title.LineIn = LineInTitle
+	c.Show(&title)
+	nextSignal(t, signals, "PropertiesChanged")
+	if got, _ := metadata("xesam:title"); got != "Paper kites" {
+		t.Errorf("xesam:title %q", got)
+	}
+	if got, _ := metadata("xesam:artist"); got != "Ann" {
+		t.Errorf("xesam:artist %q", got)
+	}
+
+	// Without a line, or lyrics that stay out, the plain text is back.
+	c.Show(&info)
+	nextSignal(t, signals, "PropertiesChanged")
+	if got, _ := metadata("xesam:artist"); got != "Ann" {
+		t.Errorf("xesam:artist %q", got)
+	}
+	if got, _ := metadata("xesam:title"); got != "Song" {
+		t.Errorf("xesam:title %q", got)
+	}
+	if _, ok := metadata("xesam:asText"); ok {
+		t.Error("xesam:asText stayed")
+	}
+}
+
 // TestMPRISNameTaken has the player take a name of its process when
 // another player has its own.
 func TestMPRISNameTaken(t *testing.T) {

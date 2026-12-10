@@ -379,6 +379,46 @@ keys reach MixMusic through Now Playing, as the buttons of headphones do.
 While a track loads, they and the system's controls do nothing:
 a track can't be paused or moved until you hear it.
 
+### Lyrics in the media controls
+
+**Show lyrics in media controls**, in Settings › Desktop below Media keys
+and off at first, shows the line being sung in the system's media
+controls, so that you can follow the lyrics from Windows' media flyout,
+macOS's Now Playing or your Linux desktop's media widget. **In place of**
+chooses what the line takes the place of, **Artist** (the default) or
+**Title**, as a small screen may show only one. The switch doesn't need
+Media keys, and turning it off puts the plain artist or title back at once.
+
+- The line changes as the lyrics panel lights it, with the same lead and
+  your timing of the lyrics, and MixMusic wakes at the next line's time
+  instead of asking again and again. A seek, a change of speed and a pause
+  plan it again, and while paused the line stays. Where you chose
+  **Romanized only** or **Romaji only** for a language, the line is in
+  Latin letters.
+- Before the first line, in gaps, on blank lines, for lyrics that aren't
+  synced or that you show as plain text, and for a track with no lyrics,
+  the controls show the plain artist or title. A podcast episode is left
+  alone and its lyrics never looked up, and so is a track a Spotify device
+  plays.
+- **Lyrics that ask for a credit stay out.** Better Lyrics, Unison and
+  lrc.red, and a plugin's source that gives a credit, ask apps that show
+  their lyrics to credit them with a link, which the media controls can't
+  show. Their lines never reach them, no other source's lines stand in for
+  them, and those tracks keep their plain title and artist there. As
+  MixMusic asks Better Lyrics and Unison first, many tracks stay plain
+  while the switch is on.
+- A new line sends only text: the cover stays. At most one line shows a
+  second on Windows, macOS and phones, and two on Linux; the lines in
+  between are skipped, and the last one shows.
+- **Linux** also hands the desktop the whole lyrics as plain text, in MPRIS's
+  `xesam:asText`, for lyrics that ask for no credit.
+- **Car and headset screens** show the line only where the system passes the
+  media controls on over Bluetooth (AVRCP), as BlueZ's `mpris-proxy` does on
+  Linux. Phones' lock screens and notifications show it as well.
+- The lyrics are looked up for every track that plays while the switch is
+  on, not only while a lyrics view is open, from the same sources and memory
+  cache as the [lyrics panel](lyrics.md#where-lyrics-show).
+
 ### The taskbar thumbnail on Windows
 
 On Windows, the thumbnail that shows while the pointer rests on MixMusic's

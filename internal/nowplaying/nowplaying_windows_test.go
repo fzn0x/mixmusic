@@ -342,6 +342,18 @@ func TestMediaFlyout(t *testing.T) {
 	c.Show(&info)
 	eventually(t, "the cover", func() bool { return read(t, s).thumbnail })
 
+	// A line sung takes the artist's place, and the cover stays; the plain
+	// artists come back with it gone (#557).
+	lined := info
+	lined.Line = "Paper kites"
+	c.Show(&lined)
+	eventually(t, "the line in the artist's place", func() bool { return read(t, s).artist == "Paper kites" })
+	if f := read(t, s); !f.thumbnail || f.album != "Album" || f.status != sessionPlaying {
+		t.Errorf("a new line changed more than the text: %+v", f)
+	}
+	c.Show(&info)
+	eventually(t, "the artists again", func() bool { return read(t, s).artist == "Ann, Bo" })
+
 	// At 2×, from 20 s: the controls are told the rate where Windows lets
 	// them, on x64, and where the track is. The session learns the two
 	// apart, either first.

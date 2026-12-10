@@ -13,7 +13,6 @@ package nowplaying
 import (
 	"fmt"
 	"runtime"
-	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -461,15 +460,22 @@ func (w *winControls) update(next *Info) {
 	}
 	c := diff(w.shown, shown)
 	rate := next != nil && next.rate() != w.rate
-	if next != nil && w.shown != nil && !c.track && !c.playing && !c.seeked && !rate {
+	if next != nil && w.shown != nil && !c.track && !c.playing && !c.seeked && !rate && !c.line {
 		// The flyout has no volume, and moves the position on itself.
 		return
 	}
+	only := next != nil && w.shown != nil && c.onlyLine() && !rate
 	w.shown = shown
 	defer w.settle()
 	if next == nil {
 		w.clear()
 		w.cleared, w.rate = time.Now(), 0
+		return
+	}
+	if only {
+		// A new line is text alone: the cover, the status and the place
+		// stay as they are (#557).
+		w.retext(next)
 		return
 	}
 	if c.track {
@@ -535,22 +541,32 @@ func (w *winControls) settle() {
 	}
 }
 
+// set puts the text s with the setter fn of the properties this.
+func (w *winControls) set(fn uintptr, this unsafe.Pointer, s string) {
+	h, err := newHString(s)
+	if err != nil {
+		return
+	}
+	defer h.free()
+	syscall.SyscallN(fn, uintptr(this), uintptr(h))
+}
+
+// retext shows the title and the artist of info again, as a new line sung
+// takes the place of one, and nothing else: the cover stays.
+func (w *winControls) retext(info *Info) {
+	w.set(w.music.vtbl.putTitle, unsafe.Pointer(w.music), info.shownTitle())
+	w.set(w.music.vtbl.putArtist, unsafe.Pointer(w.music), info.shownArtist())
+	syscall.SyscallN(w.updater.vtbl.update, uintptr(unsafe.Pointer(w.updater)))
+}
+
 // describe shows the track of info: its title, artists and album, and its
 // cover once MixMusic has it.
 func (w *winControls) describe(info *Info) {
-	set := func(fn uintptr, this unsafe.Pointer, s string) {
-		h, err := newHString(s)
-		if err != nil {
-			return
-		}
-		defer h.free()
-		syscall.SyscallN(fn, uintptr(this), uintptr(h))
-	}
 	// ClearAll forgets the type.
 	syscall.SyscallN(w.updater.vtbl.putType, uintptr(unsafe.Pointer(w.updater)), playbackMusic)
-	set(w.music.vtbl.putTitle, unsafe.Pointer(w.music), info.Title)
-	set(w.music.vtbl.putArtist, unsafe.Pointer(w.music), strings.Join(info.Artists, ", "))
-	set(w.music2.vtbl.putAlbumTitle, unsafe.Pointer(w.music2), info.Album)
+	w.set(w.music.vtbl.putTitle, unsafe.Pointer(w.music), info.shownTitle())
+	w.set(w.music.vtbl.putArtist, unsafe.Pointer(w.music), info.shownArtist())
+	w.set(w.music2.vtbl.putAlbumTitle, unsafe.Pointer(w.music2), info.Album)
 	if cover := info.cover(); cover != w.artwork {
 		var ref *iInspectable
 		if cover != "" {

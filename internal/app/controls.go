@@ -29,6 +29,9 @@ type controls struct {
 	// covers hands the controls the covers of the artwork store, once
 	// they're reached.
 	covers *controlsCovers
+	// sung is the line sung now of the track playing, as the tracker tells
+	// it (sungline.go).
+	sung sungNow
 }
 
 // controlCommands are the player's commands for what the system's
@@ -48,6 +51,15 @@ func (a *App) setNative(on bool) {
 	a.controls.native = on
 	a.controls.mu.Unlock()
 	a.showControls()
+	a.sung.update()
+}
+
+// setSung takes the line sung now, as the tracker follows it.
+func (a *App) setSung(now sungNow) {
+	a.controls.mu.Lock()
+	a.controls.sung = now
+	a.controls.mu.Unlock()
+	a.showControls()
 }
 
 // reportControls takes what the player plays.
@@ -56,6 +68,7 @@ func (a *App) reportControls(np NowPlaying) {
 	a.controls.np, a.controls.at = np, time.Now()
 	a.controls.mu.Unlock()
 	a.showControls()
+	a.sung.update()
 }
 
 // showControls shows the engine's track in the system's controls, or
@@ -91,6 +104,7 @@ func (a *App) showControls() {
 	if info != nil {
 		// An episode's skips, which macOS's Now Playing offers (#647).
 		info.SkipBack, info.SkipForward = controlsSkip(a.settings.Get(), c.np)
+		info.Line, info.Lyrics, info.LineIn = mediaLine(c.sung, info.ID, a.settings.Get().Desktop)
 	}
 	c.c.Show(info)
 }
@@ -179,4 +193,21 @@ func (a *App) controlsAsked(r nowplaying.Request) {
 			a.command(PlayerCommand{Command: c})
 		}
 	}
+}
+
+// mediaLine is what the system's media controls show of the line sung
+// now, of the track id: nothing while the setting is off, for another
+// track than the one followed, and for lyrics whose source asks for a
+// linked credit, which the controls can't show, and which no other
+// source's lines stand in for: those tracks keep their plain title and
+// artist.
+func mediaLine(now sungNow, id string, set settings.Desktop) (line, lyrics string, in nowplaying.LineIn) {
+	in = nowplaying.LineInArtist
+	if set.MediaLyricsIn == settings.MediaLyricsTitle {
+		in = nowplaying.LineInTitle
+	}
+	if !set.MediaLyrics || now.Track != id || now.Credit {
+		return "", "", in
+	}
+	return now.Line, now.Lyrics, in
 }

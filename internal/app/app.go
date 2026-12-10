@@ -306,6 +306,8 @@ type App struct {
 	nativeOnce sync.Once
 	// controls shows the engine's track in the system's media controls.
 	controls controls
+	// sung follows the line sung now for the media controls (sungline.go).
+	sung *sungTracker
 	// goPlayer is the player, once the main window opened, and queue its
 	// queue as kept between runs.
 	goPlayer atomic.Pointer[player.Player]
@@ -528,6 +530,8 @@ func New(opts Options) (*App, error) {
 	a.romaji = newRomaji(opts, userAgent)
 	a.autoEq = newAutoEq(opts, userAgent)
 	a.lyricsMemo = newMemo[lyrics.Lyrics](200)
+	a.sung = newSungTracker(a)
+	a.lyricsTold.add(func(id string, _ bool) { a.sung.reload(id) })
 	a.lyricsPicks = newLyricsPicks(filepath.Join(opts.DataDir, "lyrics-picks"))
 	a.lyricsAsked = newMemo[*lyricsAsked](200)
 	a.captionLists = newMemo[[]stream.CaptionTrack](200)
@@ -584,6 +588,11 @@ func (a *App) apply(s settings.Settings) {
 	a.resolver.SetAsAccountWhenAsked(s.AudioAsAccountWhenAsked && !onPhone)
 	a.resolver.SetSurround(s.Surround && !onPhone)
 	a.applyCache(s)
+	// The line sung in the media controls goes with its settings at once.
+	defer func() {
+		a.showControls()
+		a.sung.update()
+	}()
 	a.clips.SetLimit(clipLimit(s.MovingCoversMB))
 	a.downloads.SetMetered(a.metered.Load(), s.DownloadOnMetered)
 	a.followLocalFiles(s)

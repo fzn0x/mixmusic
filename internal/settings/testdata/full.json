@@ -366,6 +366,8 @@
   "miniShape": "card",
   "miniZoom": 1.25,
   "mediaKeys": false,
+  "mediaLyrics": true,
+  "mediaLyricsIn": "title",
   "assistantControl": true,
   "roomName": "Ana",
   "roomSongs": "add",

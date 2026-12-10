@@ -116,10 +116,12 @@ jobs:
         run: bash .github/scripts/retry.sh 45 go mod download github.com/ikawaha/kagome-dict/ipa@v1.2.6
       # tools/gotest runs a test that fails again, up to 3 more times: one
       # that passes then is reported as flaky, and one that fails every
-      # time fails the step.
+      # time fails the step. The root package takes up to about 9.5 minutes
+      # on macOS's runner, so go test's 10 would stop it, and its rerun
+      # takes as long again: 20 leave room.
       - name: Test
         if: env.CHECKS == 'full'
-        run: go run ./tools/gotest ./...
+        run: go run ./tools/gotest -timeout 20m ./...
         env:
           OPUS_TESTVECTORS: ${{ runner.os == 'Linux' && format('{0}/opus-vectors/opus_newvectors', runner.temp) || '' }}
       # The catalogs of locales/more/ as a release's build embeds them,

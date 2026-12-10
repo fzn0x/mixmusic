@@ -72,6 +72,16 @@ func answeringAs(name, handle string) http.HandlerFunc {
 	return func(w http.ResponseWriter, _ *http.Request) { answerMenu(w, name, handle) }
 }
 
+// keptChannel is the brand channel the session in use keeps.
+func keptChannel(t *testing.T, a *App) string {
+	t.Helper()
+	kept, err := loadInUse(a.youtubeStore)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return kept.channel
+}
+
 // channelNamed returns the channel of list named name.
 func channelNamed(t *testing.T, list []youtube.AccountChannel, name string) youtube.AccountChannel {
 	t.Helper()
@@ -101,7 +111,7 @@ func TestYouTubeChannelWithoutPageID(t *testing.T) {
 	if _, err := s.SetYouTubeChannel(ctx, archive); err == nil || err.Error() != "YouTube doesn't let MixMusic switch to this channel" {
 		t.Errorf("choosing it: %v", err)
 	}
-	if a.youtube.Channel() != "" || a.youtube.AuthUser() != 0 || a.settings.Get().YouTubeChannel != "" {
+	if a.youtube.Channel() != "" || a.youtube.AuthUser() != 0 || keptChannel(t, a) != "" {
 		t.Errorf("choosing it switched to %d, %q", a.youtube.AuthUser(), a.youtube.Channel())
 	}
 }
@@ -121,8 +131,8 @@ func chooseRecords(t *testing.T, s *Accounts) (AccountsStatus, error) {
 // it in the settings.
 func usesRecords(t *testing.T, a *App) {
 	t.Helper()
-	if a.youtube.Channel() != recordsPage || a.settings.Get().YouTubeChannel != recordsPage {
-		t.Errorf("using %q, keeping %q", a.youtube.Channel(), a.settings.Get().YouTubeChannel)
+	if a.youtube.Channel() != recordsPage || keptChannel(t, a) != recordsPage {
+		t.Errorf("using %q, keeping %q", a.youtube.Channel(), keptChannel(t, a))
 	}
 }
 
@@ -148,8 +158,8 @@ func TestYouTubeChannelAnswersAsAccount(t *testing.T) {
 	if err == nil || err.Error() != "YouTube Music answered as the account Ada, not as its channel Ada Records: MixMusic goes on as before" {
 		t.Errorf("choosing a channel YouTube Music answers as the account: %v", err)
 	}
-	if a.youtube.Channel() != "" || a.settings.Get().YouTubeChannel != "" {
-		t.Errorf("using %q, keeping %q", a.youtube.Channel(), a.settings.Get().YouTubeChannel)
+	if a.youtube.Channel() != "" || keptChannel(t, a) != "" {
+		t.Errorf("using %q, keeping %q", a.youtube.Channel(), keptChannel(t, a))
 	}
 	a.mu.Lock()
 	me := a.youtubeMe

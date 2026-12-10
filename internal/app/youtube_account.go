@@ -355,14 +355,19 @@ func (a *App) openYouTube() {
 	defer k.mu.Unlock()
 	k.youtubeSessions = kept
 	if kept.former {
-		// Kept as of #684 from now on.
+		// Today's session, with the channel settings.json kept: kept as of
+		// #684 from now on, and settings.json without the key.
+		k.list[0].channel = k.formerChannel
 		if err := a.saveSessions(); err != nil {
 			log.Printf("mixmusic: keeping the YouTube session: %v", err)
+		} else if k.formerKey {
+			if err := a.settings.Update(func(*settings.Settings) error { return nil }); err != nil {
+				log.Printf("mixmusic: settings.json keeps youtubeChannel: %v", err)
+			}
 		}
 		k.former = false
 	}
 	a.takeSession()
-	a.youtube.SetChannel(a.settings.Get().YouTubeChannel)
 }
 
 // watchYouTube keeps the cookies YouTube changes of the session in use,
@@ -471,13 +476,6 @@ func (a *App) youtubeSignIn(ctx context.Context, cookies []*http.Cookie) (Accoun
 			func() string { return locales.AccountSettingsYouTubeNotAccepted(ErrorText(err)) }, err)
 	}
 	session := youtubeSession{id: newSessionID(), cookies: c.Cookies(), authUser: c.AuthUser(), name: me.Name}
-	// As signing out does: over the settings as they are now, which an
-	// edit of settings.json may have changed since they were read.
-	if a.settings.Get().YouTubeChannel != "" {
-		if err := a.settings.Update(func(set *settings.Settings) error { set.YouTubeChannel = ""; return nil }); err != nil {
-			log.Printf("mixmusic: forgetting the YouTube Music channel: %v", err)
-		}
-	}
 	k := &a.youtubeKept
 	k.mu.Lock()
 	was := k.clone()
@@ -544,11 +542,6 @@ func (s *Accounts) YouTubeLogout(ctx context.Context) error {
 	s.a.mu.Lock()
 	s.a.youtubeMe, s.a.profileErrs.youtube = nil, nil
 	s.a.mu.Unlock()
-	if s.a.settings.Get().YouTubeChannel != "" {
-		if serr := s.a.settings.Update(func(set *settings.Settings) error { set.YouTubeChannel = ""; return nil }); serr == nil {
-			notify()
-		}
-	}
 	for _, domain := range []string{"youtube.com", "google.com"} {
 		list, lerr := mygo.Cookies.List(mygo.CookieFilter{Domain: domain})
 		if lerr != nil {

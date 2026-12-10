@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -223,5 +224,41 @@ func TestYouTubeStoreBefore684(t *testing.T) {
 				t.Errorf("read again %+v, %v", again, err)
 			}
 		})
+	}
+}
+
+// TestYouTubeChannelMovesIntoSession reads today's files once: the session
+// of youtube-session.bin, of the second account, and the brand channel
+// settings.json keeps beside it, which goes into that session as it's kept
+// as of #684. settings.json keeps its other settings, without the key.
+func TestYouTubeChannelMovesIntoSession(t *testing.T) {
+	a := fileApp(t, `{"youtubeChannel": "112233445566778899", "crossfade": 7}`)
+	a.youtubeStore = testYouTube(t, newKeeper(), nil)
+	today := `{"cookies":[{"name":"SAPISID","value":"x","domain":".youtube.com","path":"/","secure":true,"httpOnly":false}],"authUser":1}`
+	if err := a.youtubeStore.save([]byte(today)); err != nil {
+		t.Fatal(err)
+	}
+	a.openYouTube()
+	if !a.youtube.SignedIn() || a.youtube.AuthUser() != 1 || a.youtube.Channel() != "112233445566778899" {
+		t.Errorf("signed in %v, as account %d, channel %q", a.youtube.SignedIn(), a.youtube.AuthUser(), a.youtube.Channel())
+	}
+	a.youtubeStore.cached = nil
+	kept, err := a.youtubeStore.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if session, ok := kept.inUse(); kept.former || !ok || session.authUser != 1 || session.channel != "112233445566778899" {
+		t.Errorf("kept %+v", kept)
+	}
+	text := readSettings(t, a.settings.Path())
+	if strings.Contains(text, "youtubeChannel") || !strings.Contains(text, `"crossfade": 7`) {
+		t.Errorf("settings.json is\n%s", text)
+	}
+
+	// Read again, as at the next start, the sessions are as kept.
+	a.youtubeKept.youtubeSessions = youtubeSessions{}
+	a.openYouTube()
+	if a.youtube.AuthUser() != 1 || a.youtube.Channel() != "112233445566778899" {
+		t.Errorf("the next start uses account %d, channel %q", a.youtube.AuthUser(), a.youtube.Channel())
 	}
 }

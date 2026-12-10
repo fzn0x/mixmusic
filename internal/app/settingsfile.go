@@ -323,12 +323,6 @@ func (a *App) settingsChanged(prev, s settings.Settings, outside bool) {
 		// The token belongs to the former app.
 		a.signOutSpotify()
 	}
-	if prev.YouTubeChannel != s.YouTubeChannel {
-		// The profile is the former channel's.
-		a.mu.Lock()
-		a.youtubeMe, a.profileErrs.youtube = nil, nil
-		a.mu.Unlock()
-	}
 	a.apply(s)
 	if p := a.goPlayer.Load(); outside && p != nil && prev.Volume != s.Volume {
 		// The player keeps the volume it plays at, which it saves.

@@ -35,8 +35,8 @@ func (s *Accounts) YouTubeChannels(ctx context.Context) ([]youtube.AccountChanne
 // SetYouTubeChannel makes MixMusic use YouTube Music as ch, one of
 // YouTubeChannels: a Google account of the session, by its index
 // (AuthUser), and a brand channel of it, by its page ID, or the account
-// itself without one. The home, library and likes are theirs. The account
-// stays beside the session's cookies, the channel in the settings.
+// itself without one. The home, library and likes are theirs. The session
+// keeps both beside its cookies (#684).
 //
 // Switched to a brand channel, YouTube Music may still answer as the
 // Google account itself, as the account list names it: MixMusic then goes
@@ -49,9 +49,7 @@ func (s *Accounts) SetYouTubeChannel(ctx context.Context, ch youtube.AccountChan
 	if ch.Unswitchable {
 		return AccountsStatus{}, errUnswitchable
 	}
-	set := s.a.settings.Get()
-	set.YouTubeChannel = ch.PageID
-	if set = set.Clean(); set.YouTubeChannel != ch.PageID || ch.AuthUser < 0 {
+	if settings.PageID(ch.PageID) != ch.PageID || ch.AuthUser < 0 {
 		return AccountsStatus{}, wordedLater("that is not a channel of the account", locales.AccountSettingsYouTubeNotChannel, nil)
 	}
 	var itself *youtube.AccountChannel
@@ -99,37 +97,28 @@ func (a *App) youtubeAccountItself(ctx context.Context, ch youtube.AccountChanne
 
 // useYouTubeAccount makes the client use YouTube Music as the Google
 // account of index authUser of the session, and as its brand channel of
-// pageID, or the account itself with "", and keeps them: the account
-// beside the session, the channel in the settings. The profile read of the
-// one before goes. On a failure, nothing changed.
+// pageID, or the account itself with "", and keeps them beside the
+// session. The profile read of the one before goes. On a failure, nothing
+// changed.
 func (a *App) useYouTubeAccount(authUser int, pageID string) error {
-	// The client takes the account and its channel at once, as a brand
-	// channel is of one account, and the session keeps the account.
-	wasUser, wasPage := a.youtube.AuthUser(), a.youtube.Channel()
 	k := &a.youtubeKept
 	k.mu.Lock()
-	if i := k.index(k.current); i >= 0 && authUser != k.list[i].authUser {
-		k.list[i].authUser = authUser
-		if err := a.saveSessions(); err != nil {
-			k.list[i].authUser = wasUser
-			k.mu.Unlock()
-			return err
-		}
+	i := k.index(k.current)
+	if i < 0 {
+		k.mu.Unlock()
+		return errNotSignedIn
 	}
-	a.youtube.SetAccount(authUser, pageID)
-	k.mu.Unlock()
-	// As an edit of settings.json would: the settings keep the channel the
-	// client uses already, and the profile of the former one goes.
-	if _, err := (&Preferences{a}).Update(func(set *settings.Settings) { set.YouTubeChannel = pageID }); err != nil {
-		k.mu.Lock()
-		if i := k.index(k.current); i >= 0 && k.list[i].authUser != wasUser {
-			k.list[i].authUser = wasUser
-			a.saveSessions()
-		}
-		a.youtube.SetAccount(wasUser, wasPage)
+	was := k.list[i]
+	// The client takes the account and its channel at once, as a brand
+	// channel is of one account.
+	k.list[i].authUser, k.list[i].channel = max(authUser, 0), pageID
+	if err := a.saveSessions(); err != nil {
+		k.list[i] = was
 		k.mu.Unlock()
 		return err
 	}
+	a.takeSession()
+	k.mu.Unlock()
 	// The profile was the former account's, though the channel may be the
 	// same: each account's own.
 	a.mu.Lock()

@@ -11,6 +11,7 @@ import (
 	"log"
 	"net/http"
 	"slices"
+	"strconv"
 	"sync"
 
 	"github.com/fzn0x/mixmusic/internal/youtube"
@@ -23,6 +24,11 @@ import (
 type youtubeKept struct {
 	mu sync.Mutex
 	youtubeSessions
+	// formerChannel is the brand channel settings.json kept before #684,
+	// as MixMusic read it at start, and formerKey tells whether the file
+	// had the key (settings.FormerYouTubeChannel).
+	formerChannel string
+	formerKey     bool
 }
 
 // clone is a copy of k whose list the caller may change.
@@ -70,6 +76,20 @@ func (a *App) takeSession() {
 		a.youtube.SetCookies(s.cookies)
 	}
 	a.youtube.SetAccount(s.authUser, s.channel)
+}
+
+// YouTubeInUse names the session in use, with the account and the channel
+// it uses YouTube Music as, which the windows' pages are of: it changes as
+// they do. It is "" while none is kept.
+func (s *Accounts) YouTubeInUse() string {
+	k := &s.a.youtubeKept
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	session, ok := k.inUse()
+	if !ok {
+		return ""
+	}
+	return session.id + "|" + strconv.Itoa(session.authUser) + "|" + session.channel
 }
 
 // keepCookies keeps the cookies YouTube changed of the session in use, as

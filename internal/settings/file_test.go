@@ -171,6 +171,7 @@ func TestInspect(t *testing.T) {
 		{"as kept", `{"theme": "aurora", "volume": 0.50, "crossfade": 2}`, false, nil, nil},
 		{"a typo", `{"crosfade": 6, "theme": "aurora"}`, false, []string{"crosfade"}, nil},
 		{"the key of before 0.5.6", `{"discordPresence": true}`, false, nil, nil},
+		{"the channel of before #684", `{"youtubeChannel": "42"}`, false, nil, nil},
 		{"keys in another case", `{"Theme": "aurora", "FONTSCALE": 1.1}`, false, nil, nil},
 		{"out of range", `{"fontScale": 2, "crossfade": 60, "theme": "Not A Theme"}`, false, nil, []string{"crossfade", "fontScale", "theme"}},
 		{"nulls", `{"theme": null, "equalizer": null}`, false, nil, nil},

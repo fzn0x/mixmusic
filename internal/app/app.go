@@ -442,6 +442,12 @@ func New(opts Options) (*App, error) {
 	a.presence.qualityOf = (&Player{a}).DiscordQuality
 	a.global.repeats = runtime.GOOS == "linux"
 	var err error
+	// The brand channel settings.json kept before #684 goes into its
+	// session, once (openYouTube): read before anything writes the file,
+	// which keeps the key no more.
+	if data, err := store.ReadFile(filepath.Join(opts.DataDir, "settings.json")); err == nil {
+		a.youtubeKept.formerChannel, a.youtubeKept.formerKey = settings.FormerYouTubeChannel(data)
+	}
 	if a.settings, err = store.OpenWith(filepath.Join(opts.DataDir, "settings.json"), settings.Default(), settings.Decode); err != nil {
 		return nil, fmt.Errorf("opening settings: %w", err)
 	}
@@ -647,9 +653,6 @@ func (a *App) apply(s settings.Settings) {
 	// otherwise, or is off.
 	if s.SpotifyPlays() != settings.SpotifyPlaybackHere {
 		a.here.close()
-	}
-	if a.youtube.SignedIn() && a.youtube.Channel() != s.YouTubeChannel {
-		a.youtube.SetChannel(s.YouTubeChannel)
 	}
 	a.followColorFile(s)
 	a.retitle()

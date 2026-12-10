@@ -393,6 +393,9 @@ type shell struct {
 	spotifyMethod                  int  // 0 = Web session (sp_dc), 1 = Client ID (Developer API)
 	spotifyMethodPicked            bool // set once the user explicitly toggles the method switcher
 	youtubePick                    bool
+	// youtubeInUse is the YouTube Music account and channel the pages were
+	// asked as (Accounts.YouTubeInUse).
+	youtubeInUse string
 	// country is the country of YouTube Music's content the pages asked it
 	// for; countries the Country list, as last made
 	// (settings_youtubecountry.go).
@@ -683,6 +686,14 @@ func (s *shell) refresh() {
 		s.themeCommands = append(s.themeCommands, command{"theme." + id, locales.CmdThemeTitle(t.Name), "", "themes", func() { s.chooseTheme(id) }})
 	}
 	s.refetch("accounts")
+	// The pages are of the account or channel used before, as after a
+	// choice in Settings › Accounts, which another window may have made.
+	if using := s.svc.Accounts.YouTubeInUse(); using != s.youtubeInUse {
+		if !first {
+			clear(s.loads)
+		}
+		s.youtubeInUse = using
+	}
 	s.followCountry()
 	if s.offer == nil {
 		s.offer = s.svc.System.UpdateOffer()

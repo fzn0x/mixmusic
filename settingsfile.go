@@ -48,9 +48,9 @@ func (s *shell) followSettings(old settings.Settings) {
 	if old.Panel != s.set.Panel {
 		s.panel = shownPanel(s.set.Panel)
 	}
-	if old.YouTubeChannel != s.set.YouTubeChannel || old.SpotifyOn != s.set.SpotifyOn || old.YouTubeMusicOn != s.set.YouTubeMusicOn {
-		// The pages are the former channel's, or of the services shown
-		// before, as after a choice in Settings › Accounts.
+	if old.SpotifyOn != s.set.SpotifyOn || old.YouTubeMusicOn != s.set.YouTubeMusicOn {
+		// The pages are of the services shown before, as after a choice in
+		// Settings › Accounts.
 		clear(s.loads)
 	}
 	if old.YTDLPPath != s.set.YTDLPPath || old.JSRuntime != s.set.JSRuntime {

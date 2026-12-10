@@ -34,7 +34,6 @@ func TestCleanClampsAndRepairs(t *testing.T) {
 			EnabledPlugins: []string{"sleep-timer", "sleep-timer", "Bad ID", "../x"},
 			RegistryURL:    "http://insecure.example",
 		},
-		Accounts: Accounts{YouTubeChannel: "1234; x"},
 	}.Clean()
 	if s.Theme != "mix" || s.Accent != "" || s.FontScale != 1 || s.SpotifyPlayback != Default().SpotifyPlayback {
 		t.Errorf("appearance and playback not repaired: %+v", s)
@@ -44,12 +43,6 @@ func TestCleanClampsAndRepairs(t *testing.T) {
 	}
 	if s.JSRuntime != "" || len(s.EnabledPlugins) != 1 || s.RegistryURL != DefaultRegistryURL {
 		t.Errorf("tools and add-ons not repaired: %+v", s)
-	}
-	if s.YouTubeChannel != "" {
-		t.Errorf("a channel that is not a page ID was kept: %q", s.YouTubeChannel)
-	}
-	if c := (Settings{Accounts: Accounts{YouTubeChannel: " 112233445566778899 "}}).Clean(); c.YouTubeChannel != "112233445566778899" {
-		t.Errorf("a page ID was not kept: %q", c.YouTubeChannel)
 	}
 	if !Default().YouTubeHistory {
 		t.Error("plays do not reach the YouTube history by default")
@@ -343,5 +336,28 @@ func TestPluginPortsClean(t *testing.T) {
 	got := s.Clean().PluginPorts
 	if len(got) != 1 || len(got["lights"]) != 1 || !got["lights"][6742] {
 		t.Errorf("PluginPorts = %v, want only lights on 6742", got)
+	}
+}
+
+// TestFormerYouTubeChannel reads the channel settings.json kept before
+// #684, which its session keeps now: a page ID alone.
+func TestFormerYouTubeChannel(t *testing.T) {
+	for _, c := range []struct {
+		file, page string
+		had        bool
+	}{
+		{`{"youtubeChannel": " 112233445566778899 ", "crossfade": 7}`, "112233445566778899", true},
+		{`{"youtubeChannel": ""}`, "", true},
+		{`{"youtubeChannel": "1234; x"}`, "", true},
+		{`{"crossfade": 7}`, "", false},
+		{`{"youtubeChannel": 5}`, "", false},
+		{"\ufeff{\"youtubeChannel\": \"42\"}", "42", true},
+	} {
+		if page, had := FormerYouTubeChannel([]byte(c.file)); page != c.page || had != c.had {
+			t.Errorf("%s: %q, %v, want %q, %v", c.file, page, had, c.page, c.had)
+		}
+	}
+	if _, err := Decode([]byte(`{"youtubeChannel": "42"}`)); err != nil {
+		t.Errorf("a file of before #684 doesn't read: %v", err)
 	}
 }

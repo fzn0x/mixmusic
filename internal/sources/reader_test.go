@@ -97,6 +97,69 @@ func TestReaderOriginal(t *testing.T) {
 	}
 }
 
+// roundTrip is an http.RoundTripper of a function.
+type roundTrip func(*http.Request) (*http.Response, error)
+
+func (f roundTrip) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
+
+// heldBody is the body of an answer whose bytes all came, while its
+// connection holds back its end until release closes.
+type heldBody struct {
+	r       io.Reader
+	release chan struct{}
+}
+
+func (b *heldBody) Read(p []byte) (int, error) {
+	n, err := b.r.Read(p)
+	if err == io.EOF {
+		<-b.release
+	}
+	return n, err
+}
+
+func (b *heldBody) Close() error { return nil }
+
+// TestReaderKeepsOnceWhole reads an original to its end and closes the
+// reader while the connection that brought it hasn't ended yet: the audio
+// came whole, so Keep is given it all the same. internal/app's
+// TestServerPlays, which closes the reader once it read the end, saw its
+// track miss the offline cache now and then.
+func TestReaderKeepsOnceWhole(t *testing.T) {
+	data := audio(100 << 10)
+	release := make(chan struct{})
+	defer close(release)
+	client := &http.Client{Transport: roundTrip(func(req *http.Request) (*http.Response, error) {
+		return &http.Response{
+			StatusCode:    http.StatusOK,
+			Header:        http.Header{"Content-Type": {"audio/flac"}, "Accept-Ranges": {"bytes"}},
+			ContentLength: int64(len(data)),
+			Body:          &heldBody{r: bytes.NewReader(data), release: release},
+			Request:       req,
+		}, nil
+	})}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	kept := make(chan []byte, 1)
+	r, err := Open(ctx, client, Stream{URL: "http://music.test/song", Original: true},
+		Options{Keep: func(b []byte, _ string) { kept <- b }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	all, err := io.ReadAll(r)
+	r.Close()
+	if err != nil || !bytes.Equal(all, data) {
+		t.Fatalf("ReadAll = %d bytes, %v", len(all), err)
+	}
+	select {
+	case b := <-kept:
+		if !bytes.Equal(b, data) {
+			t.Errorf("Keep got %d bytes", len(b))
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Keep wasn't given the audio that came whole")
+	}
+}
+
 // TestReaderJumps reads far ahead of the download of an original with a
 // range request, as a decoder that reads the end of a file first does,
 // and comes back to its start.

@@ -295,24 +295,32 @@ computers: **Reset settings** is in About there.
 
 The **On the desktop** group:
 
-| Row | What it does |
-|---|---|
-| [Close to the tray](desktop.md#close-to-the-tray) | Closing the window keeps the music playing; quit from the tray icon. Off at first. |
-| Media keys | The keyboard's play, next and previous keys control MixMusic. On at first. Windows and Linux: on macOS, they reach MixMusic through Now Playing. |
-| [Notifications](desktop.md#notifications) | Tells what starts playing while neither MixMusic's window nor the mini player is in front. On at first. |
-| [New episodes](podcasts.md#new-episodes) | Tells of each show you follow that has a new episode. On at first. |
-| [Mini player shape](desktop.md#its-shapes) | The mini player as a **Strip** with no cover, a **Bar** with the cover beside what plays, or a **Card** led by the cover. Bar at first. Not on a phone: it has no mini player. |
-| [Show what plays in the window title](desktop.md#the-window-title) | The window's title names the track that plays. On at first. |
-| [Show what plays on Discord](desktop.md#discord) | Your Discord profile shows what you listen to. On at first. Under it, **Discord application ID**, to show another application's name, a preview of your status, and [what it shows](desktop.md#what-your-discord-status-shows): its activity, what comes after it, what the member list shows, its two lines, a large and a small picture with what each says as it is hovered, the time left, two buttons, and whether it stays while paused. |
-| [Player around the notch](desktop.md#the-player-around-the-notch) | The player around a MacBook's notch. On at first, and shown only on Macs with a notch. |
-| [Floating lyrics](desktop.md#floating-lyrics) | The lyrics sung, in a see-through strip above your other windows. Off at first. Under it, while it's on, **Lock**, which lets clicks through it, **Next line**, **Text size**, **Text opacity**, **Backdrop opacity** and **Colour**. |
-| [Keep on top](desktop.md#keep-the-window-on-top) | MixMusic's window stays above your other windows. Off at first. |
-| [Tell me about missing fonts](troubleshooting.md) | On Linux only: a toast says when the titles, artists, albums or lyrics shown have letters that no installed font draws, and names the package to install. On at first. |
-| [Now playing for overlays](stream-overlay.md) | A server on this computer, on `127.0.0.1` only, that tells what plays to the overlay of a stream: with **Overlay port** and the addresses to copy. Off at first. |
-| [Programs on this computer](control-api.md) | Lets a Stream Deck plugin, a macro or a script play, pause, skip, seek, set the volume, shuffle, repeat, and like what plays, over HTTP on the same port, each request with a token kept in `control.json`. Under it, **Token**, with **new token** and an example to copy of each of a `curl` and a PowerShell command. Off at first. |
-| [Start at login](desktop.md#start-at-login) | Starts MixMusic, hidden, when you sign in to your computer. |
-| Settings file | **open** opens `settings.json`, **show in folder** shows it in its folder. |
-| Reset settings | Puts back the settings of a new install, after asking. Your accounts, library and add-ons stay. |
+- [Close to the tray](desktop.md#close-to-the-tray): closing the window keeps the music playing; quit from the tray icon. Off at first.
+- Media keys: the keyboard's play, next and previous keys control MixMusic. On at first. Windows and Linux: on macOS, they reach MixMusic through Now Playing.
+- [Notifications](desktop.md#notifications): tells what starts playing while neither MixMusic's window nor the mini player is in front. On at first.
+- [New episodes](podcasts.md#new-episodes): tells of each show you follow that has a new episode. On at first.
+- [Mini player shape](desktop.md#its-shapes): the mini player as a **Strip** with no cover, a **Bar** with the cover beside what plays, or a **Card** led by the cover. Bar at first. Not on a phone: it has no mini player.
+- [Show what plays in the window title](desktop.md#the-window-title): the window's title names the track that plays. On at first.
+- [Show what plays on Discord](desktop.md#discord): your Discord profile shows what you listen to. On at first.
+  - Under it, **Discord application ID**, to show another application's name.
+  - Under it, a preview of your status.
+  - Under it, [what it shows](desktop.md#what-your-discord-status-shows): its activity, what comes after it, what the member list shows, its two lines, a large and a small picture with what each says as it is hovered, the time left, two buttons, and whether it stays while paused.
+- [Player around the notch](desktop.md#the-player-around-the-notch): the player around a MacBook's notch. On at first, and shown only on Macs with a notch.
+- [Floating lyrics](desktop.md#floating-lyrics): the lyrics sung, in a see-through strip above your other windows. Off at first.
+  - Under it, while it's on, **Lock**, which lets clicks through it.
+  - **Next line**.
+  - **Text size**.
+  - **Text opacity**.
+  - **Backdrop opacity**.
+  - **Colour**.
+- [Keep on top](desktop.md#keep-the-window-on-top): MixMusic's window stays above your other windows. Off at first.
+- [Tell me about missing fonts](troubleshooting.md): on Linux only, a toast says when the titles, artists, albums or lyrics shown have letters that no installed font draws, and names the package to install. On at first.
+- [Now playing for overlays](stream-overlay.md): a server on this computer, on `127.0.0.1` only, that tells what plays to the overlay of a stream: with **Overlay port** and the addresses to copy. Off at first.
+- [Programs on this computer](control-api.md): lets a Stream Deck plugin, a macro or a script play, pause, skip, seek, set the volume, shuffle, repeat, and like what plays, over HTTP on the same port, each request with a token kept in `control.json`. Off at first.
+  - Under it, **Token**, with **new token** and an example to copy of each of a `curl` and a PowerShell command.
+- [Start at login](desktop.md#start-at-login): starts MixMusic, hidden, when you sign in to your computer.
+- Settings file: **open** opens `settings.json`, **show in folder** shows it in its folder.
+- Reset settings: puts back the settings of a new install, after asking. Your accounts, library and add-ons stay.
 
 [On the desktop](desktop.md) tells what each does.
 

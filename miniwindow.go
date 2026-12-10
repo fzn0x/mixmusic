@@ -117,10 +117,14 @@ type miniLimit struct{ min, max float32 }
 // player alone, which are the strip's least and none at most, so that a
 // drag of the window's edge may reach any shape (minishape.go); those of
 // the player as tall as it opened beside the panel while it shows, at most
-// as tall as its shape; and no largest while the window moves.
+// as tall as its shape; no largest while the window moves; and those of the
+// video window, which has none at most (the width's least is limitMini's).
 func (s *shell) miniLimits() miniLimit {
 	m := &s.mini
 	switch {
+	case s.miniVideoNow():
+		// The video window, which is resized freely (#685).
+		return miniLimit{min: miniVideoMinHeight}
 	case m.move != nil:
 		return miniLimit{min: miniStripMinHeight}
 	case m.shown != "":
@@ -137,11 +141,15 @@ func (s *shell) miniLimits() miniLimit {
 func (s *shell) limitMini() {
 	lim, z := s.miniLimits(), s.zoomOf()
 	scale := func(n float32) int { return int(math.Ceil(float64(n * z))) }
+	minW := float32(miniStripMinWidth)
+	if s.miniVideoNow() {
+		minW = miniVideoMinWidth
+	}
 	if lim.max == 0 {
-		s.mini.win.limit(scale(miniStripMinWidth), scale(lim.min), 0)
+		s.mini.win.limit(scale(minW), scale(lim.min), 0)
 		return
 	}
-	s.mini.win.limit(scale(miniStripMinWidth), scale(lim.min), scale(lim.max))
+	s.mini.win.limit(scale(minW), scale(lim.min), scale(lim.max))
 }
 
 // growMini has the window grow for the panel, once this frame is drawn:

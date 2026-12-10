@@ -125,8 +125,14 @@ func (p *Player) Clock() time.Duration {
 }
 
 // SetVideoPage tells the app the page that plays the picture of music
-// videos, the only one the stream scheme serves; nil once it closed.
+// videos, the only one the stream scheme serves: the page of the window
+// that shows the picture, the main window's or the mini player's (#685),
+// which takes it from the other as it shows it.
 func (a *App) SetVideoPage(page *mygo.Page) { a.videoPage.Store(page) }
+
+// ReleaseVideoPage tells the app that page closed: it serves none then,
+// unless the other window's page took the place of page, which stays.
+func (a *App) ReleaseVideoPage(page *mygo.Page) { a.videoPage.CompareAndSwap(page, nil) }
 
 // callerPage tells the page that made a request of a custom scheme; tests
 // replace it.
@@ -167,5 +173,6 @@ func (s *System) WebViewProblem() string {
 }
 
 // MiniPlayerOpen reports whether the mini player is open: the main window
-// shows no music video meanwhile. Frames ask it.
+// shows no music video meanwhile, the mini player may (#685). Frames ask
+// it.
 func (s *System) MiniPlayerOpen() bool { return s.a.miniOpen.Load() }

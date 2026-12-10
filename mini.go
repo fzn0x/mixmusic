@@ -40,7 +40,10 @@ func OpenMini(a *app.App) *mygo.Window {
 	s.mini.win = nativeMini{s.win}
 	// Closed with its panel open, the window keeps the player's size for
 	// the next time, which opens the panel again.
-	s.follow(append(s.followMiniPanel(), s.win.OnClose(func(*mygo.CloseEvent) { s.compactMini() }))...)
+	s.follow(append(s.followMiniPanel(), s.win.OnClose(func(*mygo.CloseEvent) { s.compactMini() }),
+		// No frame comes while the window is minimized, to stop the picture
+		// of a music video, and its web view closes with it (#685).
+		s.win.OnMinimize(func() { s.update(s.idleVideo) }), s.closeVideo)...)
 	s.captureMiniFromEnv()
 	return s.win
 }
@@ -49,6 +52,11 @@ func OpenMini(a *app.App) *mygo.Window {
 // on an iPad a window of the system's own, beside them (#913).
 func (s *shell) miniWindow() mygo.WindowOptions {
 	w, h, minW, minH, maxH := miniSize(s.set.MiniShape, s.set.Zoom)
+	if s.set.MiniVideoWindow {
+		// As the video window it was closed in (#685).
+		w, h, minW, minH = miniVideoSize(s.set.Zoom)
+		maxH = 0
+	}
 	return mygo.WindowOptions{
 		// An iPad's is a window of the system's own, beside MixMusic's
 		// and other apps' (#913); a computer's floats over them.
@@ -60,7 +68,7 @@ func (s *shell) miniWindow() mygo.WindowOptions {
 		MinHeight:   minH,
 		MaxHeight:   maxH,
 		Frameless:   true,
-		AlwaysOnTop: true,
+		AlwaysOnTop: s.set.MiniOnTop,
 		// The whole window drags it: a double click on it doesn't spread
 		// it across the screen.
 		DisableMaximize: true,
@@ -89,14 +97,28 @@ func (s *shell) miniView(c *ui.Context) {
 	c.SetTheme(&s.lk.theme)
 	s.toasts(c)
 	s.beginMini(c)
+	s.followMiniVideo(c)
+	s.followMiniOnTop()
 	k := &s.lk
 	w, h := c.Size()
 	part, room := s.miniHeights(h)
-	shape := s.miniShape(c, w, h, part)
+	// As the video window (minivideo.go), it has no shape, nor a panel.
+	video := s.miniVideoNow()
+	shape := ""
+	if video {
+		s.mini.live, s.mini.height = "", h
+		room = 0
+	} else {
+		shape = s.miniShape(c, w, h, part)
+	}
 	_, ok := s.st.Current()
+	bg := k.bg
+	if video {
+		bg = ui.RGB(0, 0, 0)
+	}
 	// A click in it leaves the focus where it was: the mini player runs no
 	// shortcuts (#38), and Space would press the button clicked last again.
-	root := ui.Column(c).Fill().Background(k.bg).TextColor(k.text).Font(k.body).DragWindow().KeepFocus().DrawOver(s.notePixels)
+	root := ui.Column(c).Fill().Background(bg).TextColor(k.text).Font(k.body).DragWindow().KeepFocus().DrawOver(s.notePixels)
 	// The panel above the player comes after it, for Tab, as below it.
 	if !s.mini.below {
 		root.Reverse()
@@ -104,8 +126,14 @@ func (s *shell) miniView(c *ui.Context) {
 	// Its menu, on a right click, holds the buttons the window has no
 	// room for, and sets the speed of what plays.
 	root.ContextMenu(s.miniMenu)
-	s.ground(c, root)
+	if !video {
+		s.ground(c, root)
+	}
 	root.Children(func() {
+		if video {
+			s.miniVideoWindow(c, root, w, h)
+			return
+		}
 		seekLine := func() {
 			if ok && !s.st.Live {
 				// The progress reads left to right in every language: built in a
@@ -121,7 +149,7 @@ func (s *shell) miniView(c *ui.Context) {
 			})
 		case settings.MiniCard:
 			ui.Column(c.Key("mini-player")).Height(part).Shrink(0).Children(func() {
-				s.miniCard(c, w)
+				s.miniCard(c, w, part)
 				seekLine()
 			})
 		default:
@@ -129,7 +157,7 @@ func (s *shell) miniView(c *ui.Context) {
 				// The artwork is square, but narrower in a narrow window, which it
 				// leaves the transport.
 				side := min(part, max(w-miniRoom, 0))
-				s.miniPicture(c, side, part, miniArt, nil)
+				s.miniPicture(c, side, part, miniArt, part, nil)
 				s.miniBody(c, w-side)
 				seekLine()
 			})
@@ -151,27 +179,39 @@ func (s *shell) miniView(c *ui.Context) {
 		s.promptDialog(c)
 	}
 	s.overlay(c)
+	s.followVideo()
 }
 
 // miniPicture is the picture of what plays, w wide and h high, the artwork
 // loaded at px, and what over builds above it: the area of a bar and of a
-// card that shows it, which shows no other image than the artwork yet. An h
-// of 0 leaves it the height its box is given.
-func (s *shell) miniPicture(c *ui.Context, w, h, px float32, over func()) {
+// card that shows it, which shows no other image than the artwork yet,
+// unless the music video that plays has its picture here (#685), which
+// takes up to pic of the height, letterboxed. An h of 0 leaves it the
+// height its box is given.
+func (s *shell) miniPicture(c *ui.Context, w, h, px, pic float32, over func()) {
 	art := ui.Box(c.Key("mini-art")).Width(w).Clip()
 	if h > 0 {
 		art.Height(h).Shrink(0)
 	} else {
 		art.Grow(1).MinHeight(0)
 	}
+	cur, ok := s.st.Current()
+	rec, video := s.videoTrack()
+	video = video && ok && w >= 1 && pic >= 1
 	var b *ui.Bitmap
-	if cur, ok := s.st.Current(); ok {
+	if ok && !video {
 		b = s.art.getLarge(c, s.artAt(cur.Track.Artwork, px), s.artPixels(px))
 	}
-	if b == nil {
+	switch {
+	case video:
+		art.Background(ui.RGB(0, 0, 0)).AlignItems(ui.Center).Justify(ui.Center)
+	case b == nil:
 		art.Background(s.lk.surface3)
 	}
 	art.Children(func() {
+		if video {
+			s.videoSleeveIn(c, cur.Track, rec, w, pic, false)
+		}
 		if b != nil {
 			img := ui.Image(c, b).Fit(ui.Cover)
 			if h > 0 {
@@ -229,8 +269,8 @@ func (s *shell) miniTitleRow(c *ui.Context, buttons bool) {
 	})
 }
 
-// miniWindowButtons are the buttons that open MixMusic and close the
-// window, size wide and high, their icons glyph high.
+// miniWindowButtons are the buttons that open MixMusic, keep the window on
+// top and close it, size wide and high, their icons glyph high.
 func (s *shell) miniWindowButtons(c *ui.Context, size, glyph float32) {
 	// Both close this window once this frame is drawn: on Linux
 	// the frame draws in the window's GL area, and GTK crashed
@@ -238,6 +278,8 @@ func (s *shell) miniWindowButtons(c *ui.Context, size, glyph float32) {
 	if s.miniButton(c, "mini-open", "mini", locales.MiniRowOpen(), false, size, glyph).Clicked() {
 		go s.svc.System.ShowMainWindow()
 	}
+	// The pin lets the window go behind others (#685).
+	s.miniPinButton(c, size, glyph)
 	if s.miniButton(c, "mini-close", "close", locales.MiniRowClose(), false, size, glyph).Clicked() {
 		go s.win.Close()
 	}
@@ -385,6 +427,10 @@ func (s *shell) applyMiniZoom(c *ui.Context) {
 	// of the panel's window, which read its size.
 	win := s.win
 	mygo.App.WhenReady(func() {
+		if s.miniVideoNow() {
+			fitMiniVideo(win, from, z)
+			return
+		}
 		// A window with a panel is sized for the panel's limits; its player's
 		// size is what fits a shape.
 		shape := ""

@@ -15,7 +15,7 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-func init() { addSettings(desktopRows, 12, (*shell).floatingLyricsRows) }
+func init() { addSettings(desktopRows, 13, (*shell).floatingLyricsRows) }
 
 // floatingWords find the rows of the floating lyrics in the search of the
 // settings.

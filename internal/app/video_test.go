@@ -182,3 +182,21 @@ func TestVideoHandlerServesItsPageOnly(t *testing.T) {
 		}
 	}
 }
+
+// TestReleaseVideoPage serves the page of the window that shows the picture
+// to it alone: the main window's page, which closes after the mini
+// player's took its place, doesn't take the mini player's away (#685).
+func TestReleaseVideoPage(t *testing.T) {
+	a := &App{}
+	main, mini := new(mygo.Page), new(mygo.Page)
+	a.SetVideoPage(main)
+	a.SetVideoPage(mini)
+	a.ReleaseVideoPage(main)
+	if got := a.videoPage.Load(); got != mini {
+		t.Errorf("the main window's page closing leaves the page %p, not the mini player's %p", got, mini)
+	}
+	a.ReleaseVideoPage(mini)
+	if got := a.videoPage.Load(); got != nil {
+		t.Errorf("the mini player's page closing leaves the page %p", got)
+	}
+}

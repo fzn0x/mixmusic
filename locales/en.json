@@ -3752,6 +3752,14 @@
   "@desktopSettingsMiniShapeTitle": {
     "description": "The row of Settings › Desktop › On the desktop where the mini player's shape is chosen: Strip, Bar or Card."
   },
+  "desktopSettingsMiniVideoAbout": "A music video plays its picture in the mini player's cover, and its Video button turns the mini player into a small video window. It needs Show the video of music videos.",
+  "@desktopSettingsMiniVideoAbout": {
+    "description": "The description of the Video in the mini player row in Settings › Desktop › On the desktop. Show the video of music videos is videosShow, in Settings › Playback."
+  },
+  "desktopSettingsMiniVideoTitle": "Video in the mini player",
+  "@desktopSettingsMiniVideoTitle": {
+    "description": "The row of Settings › Desktop › On the desktop that has the mini player play the picture of music videos, and lets its Video button turn it into a video window."
+  },
   "desktopSettingsNewEpisodesAbout": "Tell of each show you follow that has a new episode.",
   "@desktopSettingsNewEpisodesAbout": {
     "description": "Under New episodes (desktopSettingsNewEpisodesTitle), in Settings › Desktop."
@@ -7609,7 +7617,7 @@
   "@identifyTitle": {
     "description": "Title of song recognition's sheet, of its group in Settings › Playback, its item in the tray icon's menu and its global shortcut in Settings › Shortcuts, and of a notification that tells why a take named no song."
   },
-  "keepOnTopDescription": "MixMusic's window stays above your other windows. The mini player stays on top either way.",
+  "keepOnTopDescription": "MixMusic's window stays above your other windows. The mini player has its own pin for that.",
   "keepOnTopMenu": "Keep on Top",
   "@keepOnTopMenu": {
     "description": "The item of the Window menu."
@@ -10435,6 +10443,10 @@
   "miniShapeStrip": "Strip",
   "@miniShapeStrip": {
     "description": "The mini player's slimmest shape: no cover, the title and the artists on one line, the transport and the volume. A choice in the Shape menu of the mini player, in Settings › Desktop, and the {shape} of cmdMiniShape."
+  },
+  "miniVideoButton": "Video",
+  "@miniVideoButton": {
+    "description": "The button of the mini player, beside the buttons of its panels, that turns it into a small video window and back, and the same item of its right-click menu. It shows while a music video plays and Video in the mini player is on."
   },
   "miniWindowTitle": "MixMusic mini player",
   "missingFontArabic": "an Arabic font",

@@ -344,6 +344,7 @@ The **On the desktop** group:
 - [Notifications](desktop.md#notifications): tells what starts playing while neither MixMusic's window nor the mini player is in front. On at first.
 - [New episodes](podcasts.md#new-episodes): tells of each show you follow that has a new episode. On at first.
 - [Mini player shape](desktop.md#its-shapes): the mini player as a **Strip** with no cover, a **Bar** with the cover beside what plays, or a **Card** led by the cover. Bar at first. Not on a phone: it has no mini player.
+- [Video in the mini player](desktop.md#the-video-in-the-mini-player): The mini player's cover plays the picture of music videos, and its **Video** button turns it into a [video window](desktop.md#the-video-window). Needs **Show the video of music videos**. Off at first. Not on a phone: it has no mini player.
 - [Show what plays in the window title](desktop.md#the-window-title): the window's title names the track that plays. On at first.
 - [Show what plays on Discord](desktop.md#discord): your Discord profile shows what you listen to. On at first.
   - Under it, **Discord application ID**, to show another application's name.
@@ -357,7 +358,7 @@ The **On the desktop** group:
   - **Text opacity**.
   - **Backdrop opacity**.
   - **Colour**.
-- [Keep on top](desktop.md#keep-the-window-on-top): MixMusic's window stays above your other windows. Off at first.
+- [Keep on top](desktop.md#keep-the-window-on-top): MixMusic's window stays above your other windows. Off at first. The mini player has its own pin.
 - [Tell me about missing fonts](troubleshooting.md): on Linux only, a toast says when the titles, artists, albums or lyrics shown have letters that no installed font draws, and names the package to install. On at first.
 - [Now playing for overlays](stream-overlay.md): a server on this computer, on `127.0.0.1` only, that tells what plays to the overlay of a stream: with **Overlay port** and the addresses to copy. Off at first.
 - [Programs on this computer](control-api.md): lets a Stream Deck plugin, a macro or a script play, pause, skip, seek, set the volume, shuffle, repeat, and like what plays, over HTTP on the same port, each request with a token kept in `control.json`. Off at first.

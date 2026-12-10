@@ -379,7 +379,7 @@ Music videos can show their picture on the now playing page, in place of the cov
 - The picture is muted and follows MixMusic's own sound, pausing and seeking with it.
 - It shows only for official music videos and other uploads, never for live streams. A song shows its own music video only as [Music videos of songs](#music-videos-of-songs) below says.
 - It needs the system's web view, WebView2 on Windows and WebKitGTK on Linux: without one, the cover stays, and the setting says why. [Where the audio streams come from](streams.md#the-picture-of-music-videos) tells how the picture keeps in time.
-- It's fetched as it plays, at the cost of its height below. Nothing is fetched while it's paused or not shown: on another page, with the window hidden or minimized, or with the mini player open.
+- It's fetched as it plays, at the cost of its height below. Nothing is fetched while it's paused or not shown: on another page, or with the window hidden or minimized. With the mini player open, the main window shows no picture and fetches none; the mini player's own video, once [turned on](desktop.md#the-video-in-the-mini-player), is fetched while it shows the picture, in its cover or as its [video window](desktop.md#the-video-window), and nothing while it is a strip.
 - While your system asks for less motion, a button on the cover plays the picture.
 - A web view runs beside MixMusic while pictures show, which takes memory until a minute after the last one.
 - On a phone, the picture shows in the now playing sheet, in place of its cover; on a tablet in two panes or wider, on the now playing page, as on a computer.

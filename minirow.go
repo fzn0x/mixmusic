@@ -157,10 +157,11 @@ func (s *shell) miniHiddenItems(m *ui.Menu) {
 // miniMenu is the mini player's menu, on a right click: the buttons its
 // window has no room for, the panels' of a strip, then the speed of what
 // plays, the pitch of songs, the sound mood, the sleep timer, the floating
-// lyrics, and the shape of the mini player.
+// lyrics, the Video window, and the shape of the mini player.
 func (s *shell) miniMenu(m *ui.Menu) {
 	s.miniHiddenItems(m)
 	s.miniPanelItems(m)
+	s.miniVideoItems(m)
 	s.speedItems(m)
 	s.pitchItems(m)
 	s.moodItems(m)

@@ -52,7 +52,7 @@ func (s *shell) videoLyrics(c *ui.Context, t media.Track, w, h float32) {
 	pad := size * 0.75
 	// Over a picture that fills the full-screen player, they rise above its
 	// names and controls (fullplayer.go).
-	lift := min(s.full.lift, h/2)
+	lift := min(max(s.full.lift, s.video.lift), h/2)
 	box := ui.Column(c.Key("video-lyrics")).Absolute().Left(0).Bottom(lift).Width(w).MaxHeight(h-lift).Padding(size*2, pad, pad).
 		Gap(size / 4).AlignItems(ui.Center).PassThrough().Clip()
 	box.Draw(func(p *ui.Painter, r ui.Rect) {

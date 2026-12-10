@@ -15,8 +15,8 @@ import (
 // it, the title, the artists with the time and the panels' buttons, the
 // line sung now word by word, as the Lyrics panel shows it, when the lyrics
 // have times (an episode shows its chapter), the transport, and the
-// progress along its foot. The cover is the card's picture area, which a
-// video can take the place of later.
+// progress along its foot. The cover is the card's picture area, where the
+// picture of a music video plays when the mini player shows it (#685).
 
 const (
 	// miniCardLineRoom is the height of the area of the line sung and the
@@ -29,8 +29,8 @@ const (
 )
 
 // miniCard is the card, w wide and part high, at 100%.
-func (s *shell) miniCard(c *ui.Context, w float32) {
-	s.miniPicture(c, w, 0, miniCardArt, func() {
+func (s *shell) miniCard(c *ui.Context, w, part float32) {
+	s.miniPicture(c, w, 0, miniCardArt, part-miniCardInfo, func() {
 		// Over the cover's top end corner, on a scrim that keeps them in
 		// sight over any cover.
 		ui.Row(c.Key("mini-card-buttons")).Absolute().Top(6).End(6).Gap(4).Children(func() {

@@ -386,8 +386,10 @@ videos, or press the video button by the transport while one plays.
   ([Playing music](playing-music.md#the-picture-of-music-videos) has the
   cost of each height), fetched only while the picture shows and
   plays: nothing on another page, with the window hidden or minimized, or
-  with the mini player open. The web view takes memory, and closes a
-  minute after the last picture.
+  with the mini player open, unless the mini player's video is on
+  ([the video in the mini player](desktop.md#the-video-in-the-mini-player)),
+  which plays it in its own cover or window instead of the main window's.
+  The web view takes memory, and closes a minute after the last picture.
 - **What it needs.** WebView2 on Windows, WebKitGTK on Linux. Without
   them, the cover stays. While your system asks for less motion, a button
   on the cover plays it.

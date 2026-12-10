@@ -34,6 +34,9 @@ Three web pages still show, and only while they're needed:
   view keeps the pointer and the keyboard in the native interface, and
   the line sung, with Lyrics on the video on, paints over the picture
   (`videolyrics.go`), as what paints after a web view shows over it. The
+  mini player's window makes a web view of its own while its video is
+  on (`windows.md`); the stream scheme serves the page of the window that
+  shows the picture. The
   stream is picked for the view's largest frame (`videoPixels`): the
   square's, or the larger view's, the width of the display
   (`largerRoom`), or for the height chosen (`videoAsk`,

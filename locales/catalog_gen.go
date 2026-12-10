@@ -11976,6 +11976,42 @@ func (msgs Messages) DesktopSettingsMiniShapeTitle() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsMiniShapeTitle", nil)
 }
 
+// DesktopSettingsMiniVideoAbout says "A music video plays its picture in the mini player's cover, and its Video button turns the mini player into a small v…"
+// in the language the app shows.
+//
+// The description of the Video in the mini player row in Settings ›
+// Desktop › On the desktop. Show the video of music videos is videosShow,
+// in Settings › Playback.
+func DesktopSettingsMiniVideoAbout() string { return In(i18n.Locale()).DesktopSettingsMiniVideoAbout() }
+
+// DesktopSettingsMiniVideoAbout says "A music video plays its picture in the mini player's cover, and its Video button turns the mini player into a small v…"
+// in the language of msgs.
+//
+// The description of the Video in the mini player row in Settings ›
+// Desktop › On the desktop. Show the video of music videos is videosShow,
+// in Settings › Playback.
+func (msgs Messages) DesktopSettingsMiniVideoAbout() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsMiniVideoAbout", nil)
+}
+
+// DesktopSettingsMiniVideoTitle says "Video in the mini player"
+// in the language the app shows.
+//
+// The row of Settings › Desktop › On the desktop that has the mini
+// player play the picture of music videos, and lets its Video button turn
+// it into a video window.
+func DesktopSettingsMiniVideoTitle() string { return In(i18n.Locale()).DesktopSettingsMiniVideoTitle() }
+
+// DesktopSettingsMiniVideoTitle says "Video in the mini player"
+// in the language of msgs.
+//
+// The row of Settings › Desktop › On the desktop that has the mini
+// player play the picture of music videos, and lets its Video button turn
+// it into a video window.
+func (msgs Messages) DesktopSettingsMiniVideoTitle() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsMiniVideoTitle", nil)
+}
+
 // DesktopSettingsNewEpisodesAbout says "Tell of each show you follow that has a new episode."
 // in the language the app shows.
 //
@@ -23558,11 +23594,11 @@ func (msgs Messages) IdentifyTitle() string {
 	return Catalog.Format(msgs.locale, "identifyTitle", nil)
 }
 
-// KeepOnTopDescription says "MixMusic's window stays above your other windows. The mini player stays on top either way."
+// KeepOnTopDescription says "MixMusic's window stays above your other windows. The mini player has its own pin for that."
 // in the language the app shows.
 func KeepOnTopDescription() string { return In(i18n.Locale()).KeepOnTopDescription() }
 
-// KeepOnTopDescription says "MixMusic's window stays above your other windows. The mini player stays on top either way."
+// KeepOnTopDescription says "MixMusic's window stays above your other windows. The mini player has its own pin for that."
 // in the language of msgs.
 func (msgs Messages) KeepOnTopDescription() string {
 	return Catalog.Format(msgs.locale, "keepOnTopDescription", nil)
@@ -33280,6 +33316,26 @@ func MiniShapeStrip() string { return In(i18n.Locale()).MiniShapeStrip() }
 // mini player, in Settings › Desktop, and the {shape} of cmdMiniShape.
 func (msgs Messages) MiniShapeStrip() string {
 	return Catalog.Format(msgs.locale, "miniShapeStrip", nil)
+}
+
+// MiniVideoButton says "Video"
+// in the language the app shows.
+//
+// The button of the mini player, beside the buttons of its panels, that
+// turns it into a small video window and back, and the same item of its
+// right-click menu. It shows while a music video plays and Video in the
+// mini player is on.
+func MiniVideoButton() string { return In(i18n.Locale()).MiniVideoButton() }
+
+// MiniVideoButton says "Video"
+// in the language of msgs.
+//
+// The button of the mini player, beside the buttons of its panels, that
+// turns it into a small video window and back, and the same item of its
+// right-click menu. It shows while a music video plays and Video in the
+// mini player is on.
+func (msgs Messages) MiniVideoButton() string {
+	return Catalog.Format(msgs.locale, "miniVideoButton", nil)
 }
 
 // MiniWindowTitle says "MixMusic mini player"

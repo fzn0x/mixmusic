@@ -93,7 +93,12 @@ sending `AUTOMIX_SETTING_NORMAL` (`youtube.TunerValue`).
   seen in the state, cancel it. A first reading that sounds, as the music
   starts, is ignored until it has been quiet. A Spotify device that
   refuses the lower volume pauses instead. The detector per system is
-  the app's: `output.WatchOtherSound`, Windows only so far.
+  the app's: `output.WatchOtherSound`, on Windows, macOS and Linux
+  (#671). The app's `ownProcesses` takes MixMusic's process tree, the
+  WebKit GPU process macOS holds it responsible for, and the Spotify app's
+  while Spotify Connect plays on it (`connectHere`: a computer of the host
+  name or, on macOS, the name Sharing gives it); `ownApps` names the
+  Spotify app on Linux, where streams aren't told by process.
 - **The sleep timer** (`sleep.go`, #594): a timer of minutes runs on the
   monotonic clock, and its fade starts so that half a second of silence
   comes before the pause (`checkSleep`). A timer that ends with a track

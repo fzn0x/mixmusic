@@ -189,13 +189,11 @@ func TestPhonePullRefresh(t *testing.T) {
 		t.Fatalf("a pull asked again %v, the indicator spins %v", l.asks != asks, s.pull.touch.Refreshing)
 	}
 	// The answers come as the window's would (Window.Update): each with a
-	// frame.
-	for range 5 {
-		s.drain()
-		tt.Frame()
-		tt.Advance(100 * time.Millisecond)
-	}
-	if s.refreshing() || s.pull.touch.Refreshing {
-		t.Errorf("the page has what it asked for: refreshing %v, the indicator spins %v", s.refreshing(), s.pull.touch.Refreshing)
+	// frame. The page asks again on a goroutine of its own (fetch), which
+	// five frames in a row, of no time, didn't always wait for on a busy
+	// machine: waitRefreshed waits for the answer itself.
+	waitRefreshed(t, s, tt)
+	if s.pull.touch.Refreshing {
+		t.Error("the page has what it asked for, and the indicator spins")
 	}
 }

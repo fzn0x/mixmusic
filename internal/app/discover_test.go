@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/affinity"
 	"github.com/fzn0x/mixmusic/internal/discover"
 	"github.com/fzn0x/mixmusic/internal/match"
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -27,7 +28,17 @@ type discoverFixture struct {
 func newDiscoverFixture(t *testing.T, recs []discover.Recording) *discoverFixture {
 	t.Helper()
 	nothing := func(w http.ResponseWriter, r *http.Request) {}
-	f := &discoverFixture{a: dislikeApp(t, nothing, nothing), explicit: map[string]bool{}}
+	return scriptDiscovery(t, dislikeApp(t, nothing, nothing), recs)
+}
+
+// scriptDiscovery has the services of a answer from a script: recs are
+// what ListenBrainz gives, and YouTube Music's search finds each of them.
+func scriptDiscovery(t *testing.T, a *App, recs []discover.Recording) *discoverFixture {
+	t.Helper()
+	f := &discoverFixture{a: a, explicit: map[string]bool{}}
+	if a.matcher == nil {
+		a.matcher = match.New(a.youtube, nil)
+	}
 	b := &f.a.discovery
 	b.now = time.Now
 	b.artists = func() []string { return []string{"Ann", "Bo"} }
@@ -187,4 +198,110 @@ func TestRadioWithDiscovered(t *testing.T) {
 	if want := []string{"yt:a", "yt:b", "yt:Fresh", "yt:c", "yt:d", "yt:again"}; !slices.Equal(got, want) {
 		t.Errorf("the radio is %v, want %v", got, want)
 	}
+}
+
+// pickPass has the pass under way end, and then the songs it found wait.
+func (f *discoverFixture) pickPass(t *testing.T) {
+	t.Helper()
+	f.a.discovered()
+	f.wait(t)
+}
+
+// TestDiscoveryNeedsALeanToNew asks neither service while Autoplay plays
+// is Familiar, and does while it is Balanced or Discover.
+func TestDiscoveryNeedsALeanToNew(t *testing.T) {
+	for _, tc := range []struct {
+		lean   settings.AutoplayPlays
+		passes int32
+	}{{settings.AutoplayFamiliar, 0}, {settings.AutoplayBalanced, 1}, {settings.AutoplayDiscover, 1}} {
+		f := newDiscoverFixture(t, []discover.Recording{recording("1", "Fresh")})
+		f.turnOn(t, func(s *settings.Settings) { s.AutoplayPlays = tc.lean })
+		f.pickPass(t)
+		got := f.a.discovered()
+		if f.passes.Load() != tc.passes || (tc.passes == 0) != (len(got) == 0) {
+			t.Errorf("%s: %d passes, found %v", tc.lean, f.passes.Load(), ids(got))
+		}
+	}
+}
+
+// TestStartedRadioHasNoDiscovered keeps the songs found out of a radio the
+// user starts, and out of its way: they stay for autoplay.
+func TestStartedRadioHasNoDiscovered(t *testing.T) {
+	c := newFakeMusic(t).catalog(t)
+	f := scriptDiscovery(t, c.a, []discover.Recording{recording("1", "Fresh")})
+	f.turnOn(t, func(s *settings.Settings) { s.AutoplayPlays = settings.AutoplayDiscover })
+	f.pickPass(t)
+	got, err := c.Radio(t.Context(), instantCrushSong)
+	if err != nil || len(got) == 0 || slices.Contains(trackIDs(got), "yt:Fresh") {
+		t.Fatalf("the radio is %v, %v", trackIDs(got), err)
+	}
+	if again := c.a.discovered(); !slices.Equal(ids(again), []string{"yt:Fresh"}) {
+		t.Errorf("the radio took the songs found: %v left", ids(again))
+	}
+}
+
+// TestAutoplayCarriesDiscovered adds the songs found to autoplay's radio,
+// before the profile counted enough plays and after, while Autoplay plays
+// leans to new artists, and not while it is Familiar.
+func TestAutoplayCarriesDiscovered(t *testing.T) {
+	for _, tc := range []struct {
+		plays int
+		lean  settings.AutoplayPlays
+		want  bool
+	}{
+		{affinity.MinPlays - 1, settings.AutoplayBalanced, true},
+		{affinity.MinPlays - 1, settings.AutoplayFamiliar, false},
+		{30, settings.AutoplayDiscover, true},
+		{30, settings.AutoplayFamiliar, false},
+	} {
+		c := newFakeMusic(t).catalog(t)
+		withTaste(t, c, tc.plays)
+		f := scriptDiscovery(t, c.a, []discover.Recording{recording("1", "Fresh"), recording("2", "Newer")})
+		f.turnOn(t, func(s *settings.Settings) { s.AutoplayPlays = tc.lean })
+		f.pickPass(t)
+		got, err := c.autoRadio(t.Context(), instantCrushSong, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if has := slices.Contains(trackIDs(got), "yt:Fresh"); has != tc.want {
+			t.Errorf("%d plays, %s: autoplay's songs are %v", tc.plays, tc.lean, trackIDs(got))
+		}
+	}
+}
+
+// TestPickedCarriesDiscovered puts the songs found on Picked for you, as
+// songs by artists new to the user, while Autoplay plays leans to new
+// artists, and not while it is Familiar.
+func TestPickedCarriesDiscovered(t *testing.T) {
+	for _, tc := range []struct {
+		lean settings.AutoplayPlays
+		want bool
+	}{{settings.AutoplayDiscover, true}, {settings.AutoplayBalanced, true}, {settings.AutoplayFamiliar, false}} {
+		c := newFakeMusic(t).catalog(t)
+		withTaste(t, c, 30)
+		f := scriptDiscovery(t, c.a, []discover.Recording{recording("1", "Fresh")})
+		f.turnOn(t, func(s *settings.Settings) { s.AutoplayPlays = tc.lean })
+		f.pickPass(t)
+		picks, err := (&Collection{c.a}).Picked(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got *Pick
+		for i, p := range picks {
+			if p.Track.ID == "yt:Fresh" {
+				got = &picks[i]
+			}
+		}
+		if (got != nil) != tc.want || got != nil && got.Reason != PickNew {
+			t.Errorf("%s: the shelf is %v, the found song %+v", tc.lean, trackIDs(pickTracks(picks)), got)
+		}
+	}
+}
+
+func pickTracks(picks []Pick) []media.Track {
+	out := make([]media.Track, len(picks))
+	for i, p := range picks {
+		out[i] = p.Track
+	}
+	return out
 }

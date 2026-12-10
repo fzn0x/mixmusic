@@ -234,6 +234,31 @@ func (s *Snapshot) Missing(id string, tracks []media.Track) int {
 	return n
 }
 
+// NotHeld returns the tracks, of those a collection holds now, that its
+// download never held: those added to it since it was downloaded, in
+// their order, but live streams, which it leaves out, and a track once.
+// The ones it held, whatever became of their download, are not among
+// them, as SyncCollection leaves them as they are. A collection not
+// downloaded holds none, so all of them are returned.
+func (s *Snapshot) NotHeld(id string, tracks []media.Track) []media.Track {
+	v, held := s.Collection(id)
+	had := make(map[string]bool, len(v.Tracks))
+	if held {
+		for _, tid := range v.Tracks {
+			had[tid] = true
+		}
+	}
+	var out []media.Track
+	for _, t := range tracks {
+		if t.ID == "" || had[t.ID] || s.Live(t.ID) {
+			continue
+		}
+		had[t.ID] = true
+		out = append(out, t)
+	}
+	return out
+}
+
 // Live reports whether a track is of a video found live, as its broadcast
 // went on: it doesn't download, as a live stream has no file to keep.
 func (s *Snapshot) Live(trackID string) bool {

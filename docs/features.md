@@ -184,7 +184,7 @@ What you keep in MixMusic and on your services, and what you did with it.
 - **[Year card images](library.md#your-year).** Saves your year as a picture card in your theme's colours, square or tall for a story. *Stats* · since 0.5.11
 - **[Downloads](library.md#downloads).** Downloads tracks, albums, playlists, mixes and liked songs so they play without the network. *A track's menu, A page's Download button* · since 0.5.9
 - **[Downloads page](library.md#following-a-download).** Shows what downloads, what failed and why, with pause, retry and remove, and lists every downloaded track. *Library › Downloads* · since 0.5.9
-- **[Download songs added later](library.md#songs-added-later).** A downloaded playlist, album, mix or liked list downloads the songs added to it by itself. *Settings › Playback › Downloads* · since 0.5.9
+- **[Download songs added later](library.md#songs-added-later).** A downloaded playlist, album, mix or liked list downloads the songs added to it by itself, a song you like or add to a mix at once, and **Download songs as you like them** downloads every like. *Settings › Playback › Downloads* · since 0.5.9
 - **[Download folder and metered connections](library.md#where-they-are).** Chooses where downloads are kept, and whether they download on metered connections. *Settings › Playback › Downloads* · since 0.5.9
 - **[Offline cache](library.md#the-offline-cache).** Keeps the tracks you played so they play again without the network, up to a size you choose. *Settings › Playback › Offline cache* · since 0.1.0
 - **[Kept covers](library.md#the-offline-cache).** Keeps the covers you saw on disk, up to 256 MB, so they show at once and offline. *Settings › Playback › Offline cache* · since 0.5.6

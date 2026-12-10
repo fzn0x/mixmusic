@@ -26,8 +26,8 @@ import (
 // bigDownload is how many tracks, or bytes, a download takes before
 // MixMusic asks first.
 const (
-	bigDownload      = 100
-	bigDownloadBytes = 1 << 30
+	bigDownload      = downloads.BigCount
+	bigDownloadBytes = downloads.BigBytes
 )
 
 // downloadable reports whether t downloads: a track of YouTube Music, or a

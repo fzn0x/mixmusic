@@ -304,12 +304,15 @@ Download tracks, albums, playlists, mixes and your liked songs, and they play wi
 
 ### Songs added later
 
-A playlist, an album, a mix or your liked songs that you downloaded download the songs added to them since on their own, as you open their page or refresh it.
+A playlist, an album, a mix or your liked songs that you downloaded download the songs added to them since on their own. A song you like, or add to a mix, downloads at once, from wherever you do it: a heart, a track's menu, Ctrl+L, the global shortcut, a plugin or an import, with no page to open, and it shows as waiting in Library › Downloads right after. The songs added to a playlist or an album on its service download as you open its page or refresh it.
 
-- Over a hundred songs at once, or a gigabyte, wait for you to choose Download more, as a notice tells.
+- A song on this computer, a track of your music server and a live stream aren't downloaded.
+- Over a hundred songs at once, or a gigabyte, wait for you to choose Download more on the page, as a notice tells. A like or an add that would start that many leaves them to the page.
+- Offline, on a metered connection or while YouTube turns requests down, a song waits like any download and starts when it can.
 - A song that failed isn't tried again, and one whose download you removed isn't downloaded again: Download more still offers them.
-- Songs taken out of a playlist stay downloaded with it until you remove its download, which removes them too.
+- Songs taken out of a playlist or a mix stay downloaded with it until you remove its download, which removes them too. A song you unlike stays downloaded with your liked songs the same way.
 - "Download songs added later", in Settings › Playback › Downloads, turns it off.
+- "Download songs as you like them", beside it, is off by default. On, every song you like from then on downloads, even when your liked songs aren't downloaded. The songs you liked before stay as they are. With it off, and your liked songs not downloaded, a like downloads nothing.
 
 ### Export to a folder
 
@@ -331,6 +334,7 @@ Settings › Playback › Downloads shows how many tracks the downloads hold and
 - **Folder:** where they are, with open, change and, once you moved it, use the default. Moving the downloads asks first, and they wait meanwhile. By default, the folder is `%LocalAppData%\MixMusic\downloads` on Windows, `~/Library/Application Support/MixMusic/downloads` on macOS and `~/.local/share/MixMusic/downloads` on Linux: never a folder the system treats as a cache, whose files cleaning tools delete. A phone or a tablet keeps them in MixMusic's own storage, with no folder to change, and on iPhone and iPad out of iCloud's backup, as MixMusic can download them again.
 - **Download on metered connections:** off by default, so that downloads wait on a phone's hotspot and the like. On a phone or a tablet it's **Download on mobile data**: off at first, the downloads wait for Wi-Fi, and use none of your mobile data.
 - **Download songs added later:** on by default.
+- **Download songs as you like them:** off by default.
 - **Download quality:** Follow playback by default, as [how they download](#how-they-download) tells.
 - **Export layout:** One folder by default, as [export to a folder](#export-to-a-folder) tells.
 

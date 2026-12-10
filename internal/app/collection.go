@@ -37,8 +37,11 @@ func (c *Collection) LikedIDs() []string {
 // SetLiked likes or unlikes a track. Spotify tracks are also saved to, or
 // removed from, the user's Spotify library when they signed in, and YouTube
 // Music tracks liked or unliked on YouTube Music; the scrobbling services
-// hear of it as loves, where the settings say to. Liking a disliked track
-// takes the dislike back; the player hears of that from the caller.
+// hear of it as loves, where the settings say to. A song liked joins the
+// download of the liked songs at once, when they are downloaded, and
+// downloads on its own where the settings say to (#676). Liking a
+// disliked track takes the dislike back; the player hears of that from
+// the caller.
 func (c *Collection) SetLiked(ctx context.Context, track media.Track, liked bool) error {
 	track = c.a.asSong(track)
 	if err := c.a.library.SetLiked(track, liked); err != nil {
@@ -48,6 +51,9 @@ func (c *Collection) SetLiked(ctx context.Context, track media.Track, liked bool
 	c.a.syncSpotifyLike(ctx, track, liked)
 	c.a.syncSourceLike(ctx, track, liked)
 	c.a.sendLoves(ctx, track, liked)
+	if liked {
+		c.a.downloadLike(track)
+	}
 	return nil
 }
 
@@ -135,7 +141,8 @@ func (c *Collection) DeletePlaylist(id string) error {
 }
 
 // AddToPlaylist appends tracks to a playlist made in MixMusic, or to a
-// Spotify playlist the user may edit.
+// Spotify playlist the user may edit. The tracks added to a mix join its
+// download at once, when it is downloaded.
 func (c *Collection) AddToPlaylist(ctx context.Context, id string, tracks []media.Track) error {
 	source, native, err := media.ParseID(id)
 	if err != nil {
@@ -158,7 +165,11 @@ func (c *Collection) AddToPlaylist(ctx context.Context, id string, tracks []medi
 	if err != nil {
 		return err
 	}
-	return c.a.library.AddToPlaylist(native, c.a.asSongs(tracks))
+	if err := c.a.library.AddToPlaylist(native, c.a.asSongs(tracks)); err != nil {
+		return err
+	}
+	c.a.downloadMix(id)
+	return nil
 }
 
 // RemoveFromPlaylist removes the track at index from a playlist.

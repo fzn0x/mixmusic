@@ -191,9 +191,18 @@
   download never held, and leaves those it held as they are, so that one
   that failed or whose download was removed isn't asked for again. As
   many tracks as Download asks before wait for the head's button, and
-  the setting `downloadAdded` turns it off. Nothing happens in the
-  background: knowing what was added to a playlist means reading it
-  whole. The proxy serves downloads before the cache
+  the setting `downloadAdded` turns it off. A song liked or added to a
+  mix doesn't wait for its page: `SetLiked`, `AddToMix`,
+  `AddToMixAnyway` and `AddToPlaylist` (and the imports) hand the
+  liked songs, or the mix, to `syncDownloaded` in
+  `internal/app/downloadsadded.go`, which runs the same
+  `SyncCollection` of the same queue over `Snapshot.NotHeld`, and
+  leaves a backlog above `downloads.BigCount` or `BigBytes` to the
+  page. An unlike or a track taken out of a mix changes nothing. The
+  setting `downloadLiked` downloads a song liked on its own (`Add`),
+  even when the liked songs aren't downloaded. Nothing else happens in
+  the background: knowing what was added to a playlist of a service
+  means reading it whole. The proxy serves downloads before the cache
   (`stream.Store`), and the windows read a snapshot of what they hold in
   each frame, a map lookup a track row. Downloads hold stereo audio only:
   the proxy serves 5.1 surround audio from the cache or YouTube, and

@@ -108,6 +108,14 @@ var (
 // workers is how many tracks download at once.
 const workers = 2
 
+// BigCount and BigBytes are how many tracks, or bytes, a download takes
+// before MixMusic asks first, or, for a download that starts on its own,
+// leaves it to the page that asks.
+const (
+	BigCount = 100
+	BigBytes = 1 << 30
+)
+
 // The holds, which keep downloads from starting; those of holdCancels stop
 // the downloads under way too, whose parts stay.
 const (

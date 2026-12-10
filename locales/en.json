@@ -3839,8 +3839,19 @@
   "@dislikesTitle": {
     "description": "The label of the switch in Settings › Playback › Track info that adds the Dislikes row to Track info."
   },
-  "downloadAddedAbout": "When a playlist, an album, a mix or the liked songs you downloaded gain songs, they download too as you open its page. Over a hundred at once, or a gigabyte, wait for you to ask. Off: its page offers them.",
+  "downloadAddedAbout": "When a playlist, an album, a mix or the liked songs you downloaded gain songs, they download too. A song you like or add to a mix downloads at once, the others as you open their page. Over a hundred at once, or a gigabyte, wait for you to ask. Off: the page offers them.",
+  "@downloadAddedAbout": {
+    "description": "Under Download songs added later, in Settings › Playback › Downloads."
+  },
   "downloadAddedRowTitle": "Download songs added later",
+  "downloadLikedAbout": "Every song you like from now on downloads at once, even when your liked songs aren't downloaded. The songs you liked before stay as they are.",
+  "@downloadLikedAbout": {
+    "description": "Under Download songs as you like them, in Settings › Playback › Downloads."
+  },
+  "downloadLikedRowTitle": "Download songs as you like them",
+  "@downloadLikedRowTitle": {
+    "description": "The label of the switch in Settings › Playback › Downloads that downloads every song the user likes from then on."
+  },
   "downloadQualityAbout": "The quality new downloads are fetched in. Each keeps the quality it was added with. Best takes YouTube Music Premium's audio while Play audio as your account is on.",
   "@downloadQualityAbout": {
     "description": "Under Download quality, in Settings › Playback › Downloads. Best and Play audio as your account are the names of a choice beside it and of a setting of Settings › Playback."

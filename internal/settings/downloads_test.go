@@ -36,3 +36,17 @@ func TestDownloadAdded(t *testing.T) {
 		t.Errorf("turned off, the tracks added download %v: %v", s.DownloadAdded, err)
 	}
 }
+
+// TestDownloadLiked downloads the songs liked only when asked to: off at
+// first, and in the settings of before.
+func TestDownloadLiked(t *testing.T) {
+	if Default().DownloadLiked {
+		t.Error("a new install downloads the songs it likes")
+	}
+	if s, err := Decode([]byte(`{"downloadAdded": true}`)); err != nil || s.DownloadLiked {
+		t.Errorf("settings of before download the songs liked %v: %v", s.DownloadLiked, err)
+	}
+	if s, err := Decode([]byte(`{"downloadLiked": true}`)); err != nil || !s.DownloadLiked {
+		t.Errorf("turned on, the songs liked don't download %v: %v", s.DownloadLiked, err)
+	}
+}

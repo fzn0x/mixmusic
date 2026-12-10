@@ -394,14 +394,40 @@ settings.json or the backups, which belong to computers.
 
 ### About
 
-| Group | What's there |
-|---|---|
-| MixMusic | The **Version**, with the system and how this copy was [installed](getting-started.md#install); whether a newer version is out, with **what's new** and **install** (or its download, for a copy that can't replace itself); the folder your [data](data-and-privacy.md#where-mixmusic-keeps-its-data) lives in; and **source code**, **contribute**, **report a problem** and **open logs folder** (see [Troubleshooting](troubleshooting.md)). |
-| Translation | Only in a language a machine translated, which no speaker of it has read through yet, or whose file names its translators. A machine's translation says so, in the language, with **fix the translation**, which tells how to send fixes on GitHub. A language with translators has a **Translators** row naming them (today, Simplified Chinese's), with **fix the translation** where no machine made it. To be named, a translator adds `"@@x-translators": ["Name"]` after `"@@locale"` in the language's file in `locales/`, as [Contributing](https://github.com/fzn0x/mixmusic/blob/main/CONTRIBUTING.md#adding-or-fixing-a-language) tells. [Look and feel](look-and-feel.md#language) lists the languages. |
-| Memory use | **Record memory use**, for a report of MixMusic taking too much memory: while it's on, MixMusic writes how it uses its memory to `memory.log` in [the logs folder](data-and-privacy.md#the-logs-folder) each minute, and saves a heap profile there once it passes 1 GB, and **save a heap profile** saves one at once. It's off again at the next start. |
-| [Updates](how-it-works.md#mixmusic-itself) | **Check for updates**, at start and every few hours, and **Install updates without asking**, which downloads them in the background for the next launch. |
-| [Recent playback errors](troubleshooting.md#tracks-that-fail-to-play) | The last 10 tracks that couldn't play since MixMusic started, the latest first, with the time and why, each with **details**: what was tried, and **copy**. |
-| Licenses | The licenses of the code and the typefaces MixMusic includes, each with **show**: see [License](license.md) and [Credits](credits.md). |
+#### MixMusic
+
+- The **Version**, with the system and how this copy was [installed](getting-started.md#install).
+- Whether a newer version is out, with **what's new** and **install** (or its download, for a copy that can't replace itself).
+- The folder your [data](data-and-privacy.md#where-mixmusic-keeps-its-data) lives in.
+- **source code**, **contribute**, **report a problem** and **open logs folder** (see [Troubleshooting](troubleshooting.md)).
+
+#### Translation
+
+- Only in a language a machine translated, which no speaker of it has read through yet, or whose file names its translators.
+- A machine's translation says so, in the language, with **fix the translation**, which tells how to send fixes on GitHub.
+- A language with translators has a **Translators** row naming them (today, Simplified Chinese's), with **fix the translation** where no machine made it.
+
+To be named, a translator adds `"@@x-translators": ["Name"]` after `"@@locale"` in the language's file in `locales/`, as [Contributing](https://github.com/fzn0x/mixmusic/blob/main/CONTRIBUTING.md#adding-or-fixing-a-language) tells. [Look and feel](look-and-feel.md#language) lists the languages.
+
+#### Memory use
+
+- **Record memory use**, for a report of MixMusic taking too much memory: while it's on, MixMusic writes how it uses its memory to `memory.log` in [the logs folder](data-and-privacy.md#the-logs-folder) each minute, and saves a heap profile there once it passes 1 GB. It's off again at the next start.
+- **save a heap profile** saves one at once.
+
+#### [Updates](how-it-works.md#mixmusic-itself)
+
+- **Check for updates**, at start and every few hours.
+- **Install updates without asking**, which downloads them in the background for the next launch.
+
+#### [Recent playback errors](troubleshooting.md#tracks-that-fail-to-play)
+
+- The last 10 tracks that couldn't play since MixMusic started, the latest first, with the time and why.
+  - Each with **details**: what was tried.
+  - Each with **copy**.
+
+#### Licenses
+
+- The licenses of the code and the typefaces MixMusic includes, each with **show**: see [License](license.md) and [Credits](credits.md).
 
 ![Settings › About: the MixMusic group, with the version, MixMusic 0.5.9 · windows amd64 · portable, "This is the newest version" with Check again, where your data lives, its folder covered here, and the Source code, Contribute, Report a problem and Open logs folder buttons; then Updates, with Check for updates on and Install updates without asking off](shots/about.webp)
 

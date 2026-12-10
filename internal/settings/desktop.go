@@ -27,12 +27,16 @@ type Desktop struct {
 	// ShowInTitle names what plays in the main window's title.
 	ShowInTitle bool `json:"showInTitle"`
 	// KeepOnTop keeps the main window above the other windows (#350). It
-	// is off at first; the mini player stays on top either way.
+	// is off at first; the mini player has its own, MiniOnTop.
 	KeepOnTop bool `json:"keepOnTop"`
 	// FontNotice tells, in a toast, of letters that no font of a Linux
 	// computer draws (#673). It is on at first, and off once the user
 	// asks for no more of it; other systems never tell.
 	FontNotice bool `json:"fontNotice"`
+	// MiniOnTop keeps the mini player, and its video window, above the
+	// other windows (#685): the pin beside its close button turns it off
+	// and on. It is on at first, as the mini player always was.
+	MiniOnTop bool `json:"miniOnTop"`
 	// MiniPanel is the panel the mini player shows beside it as it opens
 	// (#371): MiniQueue, MiniLyrics or MiniOutput, or "" for none.
 	MiniPanel string `json:"miniPanel"`
@@ -43,6 +47,15 @@ type Desktop struct {
 	// the size the window keeps of its last run suits it, and the mini
 	// player scales it to the zoom as it opens (#717). 0 before it opened.
 	MiniZoom float64 `json:"miniZoom"`
+	// MiniVideo plays the picture of music videos in the mini player, in
+	// its cover, and lets its Video button turn it into a video window
+	// (#685). It needs the music videos' own setting, MusicVideos, and is
+	// off at first.
+	MiniVideo bool `json:"miniVideo"`
+	// MiniVideoWindow is set while the mini player is a video window, which
+	// its Video button turns on and off, and which it opens as again. It
+	// counts only while MiniVideo does.
+	MiniVideoWindow bool `json:"miniVideoWindow"`
 	// MediaKeys has the keyboard's play, next and previous keys control
 	// MixMusic.
 	MediaKeys bool `json:"mediaKeys"`
@@ -245,6 +258,7 @@ func defaultDesktop() Desktop {
 	d.DiscordFirstLine, d.DiscordSecondLine = DefaultDiscordFirstLine, DefaultDiscordSecondLine
 	d.DiscordCover, d.DiscordTimeLeft = true, true
 	d.MiniShape = MiniBar
+	d.MiniOnTop = true
 	d.NotchPlayer = true
 	d.FloatingLyricsNext = true
 	d.FloatingLyricsSize, d.FloatingLyricsOpacity = DefaultFloatingLyricsSize, 100

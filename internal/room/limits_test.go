@@ -25,7 +25,21 @@ func TestConnectionsOfASourceAreBounded(t *testing.T) {
 	}
 	in[0].Leave()
 	waitFor(t, "the guest gone", func() bool { return r.server.Listeners() == maxConnsFrom-1 })
+	// The room lets the guest go before the server closes its connection,
+	// and only that frees the source's place.
+	waitFor(t, "the guest's connection closed", func() bool { return r.placeFor(sourceOf(r.addr)) })
 	r.join(newGuest(t, "Another"))
+}
+
+// placeFor reports whether the room's listener would take one more
+// connection of src.
+func (r *testRoom) placeFor(src string) bool {
+	r.server.mu.Lock()
+	l := r.server.ln.(*limitListener)
+	r.server.mu.Unlock()
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.from[src] < l.most
 }
 
 // TestLimitListenerBoundsAll holds as many connections as it takes in

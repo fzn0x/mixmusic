@@ -373,10 +373,20 @@ func (a *App) openYouTube() {
 // watchYouTube keeps the cookies YouTube changes of the session in use,
 // and has the accounts tell when YouTube ends it.
 func (a *App) watchYouTube() {
-	a.youtube.OnCookies = a.keepCookies
+	a.youtube.OnCookies = func(cookies []*http.Cookie) { a.keepCookies("", cookies) }
 	// YouTube ended the session: the accounts say so, and ask to sign in
-	// again.
+	// again; its rows are marked, and the other sessions go on.
 	a.youtube.OnRejected = func() {
+		k := &a.youtubeKept
+		k.mu.Lock()
+		// Not one the client switched from since, which no longer counts.
+		if a.youtube.Rejected() && k.index(k.current) >= 0 {
+			if k.ended == nil {
+				k.ended = map[string]bool{}
+			}
+			k.ended[k.current] = true
+		}
+		k.mu.Unlock()
 		a.mu.Lock()
 		a.youtubeMe, a.profileErrs.youtube = nil, nil
 		a.mu.Unlock()
@@ -510,6 +520,7 @@ func (a *App) youtubeSignIn(ctx context.Context, cookies []*http.Cookie) (Accoun
 				session.authUser, session.channel, session.name = ch.AuthUser, ch.PageID, ch.Name
 			}
 		}
+		delete(k.ended, old.id)
 		return true
 	})
 	k.list, k.current = append(k.list, session), session.id
@@ -570,7 +581,7 @@ func windowSession() ([]*http.Cookie, error) {
 func (s *Accounts) YouTubeLogout(ctx context.Context) error {
 	k := &s.a.youtubeKept
 	k.mu.Lock()
-	k.youtubeSessions = youtubeSessions{}
+	k.youtubeSessions, k.ended = youtubeSessions{}, nil
 	s.a.youtube.SetCookies(nil)
 	err := s.a.youtubeStore.Clear()
 	k.mu.Unlock()

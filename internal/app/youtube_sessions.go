@@ -8,6 +8,7 @@ package app
 // and never in settings.json or a backup.
 
 import (
+	"cmp"
 	"log"
 	"net/http"
 	"slices"
@@ -30,6 +31,10 @@ type youtubeKept struct {
 	// had the key (settings.FormerYouTubeChannel).
 	formerChannel string
 	formerKey     bool
+	// ended are the sessions YouTube ended, by id, as MixMusic found them
+	// ended since it started: each stays kept, marked, until it's signed
+	// out of or in again, and the others go on.
+	ended map[string]bool
 }
 
 // clone is a copy of k whose list the caller may change.
@@ -93,20 +98,81 @@ func (s *Accounts) YouTubeInUse() string {
 	return session.id + "|" + strconv.Itoa(session.authUser) + "|" + session.channel
 }
 
-// keepCookies keeps the cookies YouTube changed of the session in use, as
-// the client reports them: of that session alone, which the client may
-// have switched from since.
-func (a *App) keepCookies(cookies []*http.Cookie) {
+// keepCookies keeps the cookies YouTube changed of the session of id, ""
+// for the one in use, as a client reports them: of that session alone,
+// which the client may have switched from since.
+func (a *App) keepCookies(id string, cookies []*http.Cookie) {
 	k := &a.youtubeKept
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	i := k.index(k.current)
+	i := k.index(cmp.Or(id, k.current))
 	if i < 0 || !youtube.SameSession(k.list[i].cookies, cookies) {
 		return
 	}
 	k.list[i].cookies = cookies
 	if err := a.saveSessions(); err != nil {
 		log.Printf("mixmusic: keeping the YouTube session: %v", err)
+	}
+}
+
+// sessionClient returns a client of its own signed in with session, as its
+// account and channel, to ask YouTube Music of a session other than the
+// one in use: the cookies YouTube changes stay with the session.
+func (a *App) sessionClient(session youtubeSession) *youtube.Client {
+	c := a.youtubeClient()
+	c.SetCookies(session.cookies)
+	c.SetAccount(session.authUser, session.channel)
+	c.OnCookies = func(cookies []*http.Cookie) { a.keepCookies(session.id, cookies) }
+	return c
+}
+
+// sessionEnded marks the session of id as one YouTube ended.
+func (a *App) sessionEnded(id string) {
+	k := &a.youtubeKept
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	if k.index(id) < 0 || k.ended[id] {
+		return
+	}
+	if k.ended == nil {
+		k.ended = map[string]bool{}
+	}
+	k.ended[id] = true
+}
+
+// youtubeEnded reports whether YouTube ended the session of id.
+func (a *App) youtubeEnded(id string) bool {
+	k := &a.youtubeKept
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	return k.ended[id]
+}
+
+// sessionRead keeps what list, the channels of the session of id, tells
+// of the account or channel it uses: its name and its account's address,
+// which name it while YouTube isn't asked.
+func (a *App) sessionRead(id string, list []youtube.AccountChannel) {
+	k := &a.youtubeKept
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	i := k.index(id)
+	if i < 0 {
+		return
+	}
+	s := &k.list[i]
+	for _, ch := range list {
+		if ch.AuthUser != s.authUser || ch.PageID != s.channel || ch.Unswitchable {
+			continue
+		}
+		email := cmp.Or(accountEmail(list, s.authUser), s.email)
+		if ch.Name == s.name && email == s.email {
+			return
+		}
+		s.name, s.email = ch.Name, email
+		if err := a.saveSessions(); err != nil {
+			log.Printf("mixmusic: keeping the YouTube session: %v", err)
+		}
+		return
 	}
 }
 

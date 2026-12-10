@@ -3,12 +3,15 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/fzn0x/mixmusic/internal/youtube"
 )
 
 // fakeAccount is a Google account of a session fakeGoogle answers for,
@@ -28,6 +31,9 @@ type fakeGoogle struct {
 	ended    map[string]bool
 	// asked counts the requests of each session.
 	asked map[string]int
+	// asAccount has YouTube Music answer as the account itself, whatever
+	// brand channel is asked.
+	asAccount bool
 }
 
 func newFakeGoogle() *fakeGoogle {
@@ -74,8 +80,11 @@ func (g *fakeGoogle) answer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	acct := accounts[user]
+	g.mu.Lock()
+	asAccount := g.asAccount
+	g.mu.Unlock()
 	for name, page := range acct.channels {
-		if r.Header.Get("X-Goog-PageId") == page {
+		if r.Header.Get("X-Goog-PageId") == page && !asAccount {
 			answerMenu(w, name, "")
 			return
 		}
@@ -221,7 +230,7 @@ func TestAddAccountGoesOn(t *testing.T) {
 	a, s := googleApp(t, g)
 	signInAs(t, s, "a")
 	ctx := context.Background()
-	if err := a.useYouTubeAccount(0, ada.channels["Ada Records"]); err != nil {
+	if err := a.useYouTubeAccount("", 0, ada.channels["Ada Records"]); err != nil {
 		t.Fatal(err)
 	}
 	g.add("a2", bob, ada)
@@ -231,5 +240,162 @@ func TestAddAccountGoesOn(t *testing.T) {
 	}
 	if st := a.accountsStatus(ctx); st.YouTube.Account == nil || st.YouTube.Account.Name != "Ada Records" {
 		t.Errorf("using %+v", st.YouTube.Account)
+	}
+}
+
+// rowNames names the rows of the Account and channel list, as "Ada Records
+// (a)" for the channel of the session a, "*" after the one used, "!"
+// after those of an ended session.
+func rowNames(t *testing.T, a *App, list []YouTubeChannel) []string {
+	t.Helper()
+	kept := a.youtubeSessionsNow()
+	var out []string
+	for _, ch := range list {
+		i := kept.index(ch.Session)
+		if i < 0 {
+			t.Fatalf("a row of no session kept: %+v", ch)
+		}
+		id := ""
+		for _, c := range kept.list[i].cookies {
+			if c.Name == "SAPISID" {
+				id = c.Value
+			}
+		}
+		name := ch.Name + " (" + id + ")"
+		if ch.Current {
+			name += "*"
+		}
+		if ch.Ended {
+			name += "!"
+		}
+		out = append(out, name)
+	}
+	return out
+}
+
+// TestSwitchSessions lists the accounts and channels of every session,
+// grouped by address, and switches to one of another session at once, with
+// the way back a brand channel's switch has; a session YouTube ends is
+// marked on its row, and the others go on.
+func TestSwitchSessions(t *testing.T) {
+	g := newFakeGoogle()
+	g.add("a", ada)
+	g.add("b", bob, cy)
+	a, s := googleApp(t, g)
+	ctx := context.Background()
+	signInAs(t, s, "a")
+	signInAs(t, s, "b")
+	list, err := s.YouTubeChannels(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := rowNames(t, a, list); !slices.Equal(got, []string{"Ada (a)", "Ada Records (a)", "Bob (b)*", "Cy (b)"}) {
+		t.Errorf("rows %q", got)
+	}
+
+	if _, err := s.SetYouTubeChannel(ctx, channelNamed(t, list, "Ada Records")); err != nil {
+		t.Fatal(err)
+	}
+	if signedWith(a) != "a" || a.youtube.AuthUser() != 0 || a.youtube.Channel() != ada.channels["Ada Records"] {
+		t.Errorf("signed in with %q as account %d, channel %q", signedWith(a), a.youtube.AuthUser(), a.youtube.Channel())
+	}
+	if got := keptIDs(t, a); !slices.Equal(got, []string{"a*", "b"}) || keptChannel(t, a) != ada.channels["Ada Records"] {
+		t.Errorf("kept %q, channel %q", got, keptChannel(t, a))
+	}
+	if st := a.accountsStatus(ctx); st.YouTube.Account == nil || st.YouTube.Account.Name != "Ada Records" {
+		t.Errorf("using %+v", st.YouTube.Account)
+	}
+
+	// Back to Bob, then to Ada Records again, which YouTube Music answers
+	// as Ada now: Bob it is.
+	list, _ = s.YouTubeChannels(ctx)
+	if _, err := s.SetYouTubeChannel(ctx, channelNamed(t, list, "Bob")); err != nil {
+		t.Fatal(err)
+	}
+	g.mu.Lock()
+	g.asAccount = true
+	g.mu.Unlock()
+	list, _ = s.YouTubeChannels(ctx)
+	if _, err := s.SetYouTubeChannel(ctx, channelNamed(t, list, "Ada Records")); err == nil || !strings.Contains(err.Error(), "goes on as before") {
+		t.Errorf("a channel YouTube Music answers as its account gave %v", err)
+	}
+	if signedWith(a) != "b" || a.youtube.AuthUser() != 0 || a.youtube.Channel() != "" {
+		t.Errorf("back with %q as account %d, channel %q", signedWith(a), a.youtube.AuthUser(), a.youtube.Channel())
+	}
+	g.mu.Lock()
+	g.asAccount = false
+	g.mu.Unlock()
+
+	// YouTube ends the session a: its row is marked, the one it used, and
+	// can't be chosen; the session in use goes on.
+	if _, err := s.SetYouTubeChannel(ctx, channelNamed(t, list, "Ada Records")); err != nil {
+		t.Fatal(err)
+	}
+	list, _ = s.YouTubeChannels(ctx)
+	if _, err := s.SetYouTubeChannel(ctx, channelNamed(t, list, "Bob")); err != nil {
+		t.Fatal(err)
+	}
+	g.end("a")
+	list, err = s.YouTubeChannels(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := rowNames(t, a, list); !slices.Equal(got, []string{"Ada Records (a)!", "Bob (b)*", "Cy (b)"}) {
+		t.Errorf("rows %q", got)
+	}
+	if _, err := s.SetYouTubeChannel(ctx, channelNamed(t, list, "Ada Records")); !errors.Is(err, youtube.ErrSessionRejected) {
+		t.Errorf("chose an ended session's channel: %v", err)
+	}
+	if signedWith(a) != "b" || a.youtube.Rejected() {
+		t.Errorf("signed in with %q, rejected %v", signedWith(a), a.youtube.Rejected())
+	}
+}
+
+// TestSessionInUseEnds marks the session in use once YouTube ends it, on
+// its row, while the others stay listed, to switch to.
+func TestSessionInUseEnds(t *testing.T) {
+	g := newFakeGoogle()
+	g.add("a", ada)
+	g.add("b", bob)
+	a, s := googleApp(t, g)
+	ctx := context.Background()
+	signInAs(t, s, "a")
+	signInAs(t, s, "b")
+	g.end("b")
+	if _, err := a.youtube.Account(ctx); err == nil {
+		t.Fatal("an ended session read its account")
+	}
+	until(t, "the session marked ended", func() bool { return a.youtubeEnded(a.youtubeSessionsNow().current) })
+	list, err := s.YouTubeChannels(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := rowNames(t, a, list); !slices.Equal(got, []string{"Ada (a)", "Ada Records (a)", "Bob (b)!"}) {
+		t.Errorf("rows %q", got)
+	}
+	if _, err := s.SetYouTubeChannel(ctx, channelNamed(t, list, "Ada")); err != nil {
+		t.Fatal(err)
+	}
+	if signedWith(a) != "a" || a.youtube.Rejected() {
+		t.Errorf("signed in with %q, rejected %v", signedWith(a), a.youtube.Rejected())
+	}
+}
+
+// TestSessionsReachOneAccount lists an account two sessions reach once,
+// of the session in use.
+func TestSessionsReachOneAccount(t *testing.T) {
+	g := newFakeGoogle()
+	g.add("b", bob, cy)
+	g.add("d", fakeAccount{name: "Dan", email: "dan@example.com"}, cy)
+	a, s := googleApp(t, g)
+	ctx := context.Background()
+	signInAs(t, s, "b")
+	signInAs(t, s, "d")
+	list, err := s.YouTubeChannels(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := rowNames(t, a, list); !slices.Equal(got, []string{"Bob (b)", "Cy (d)", "Dan (d)*"}) {
+		t.Errorf("rows %q", got)
 	}
 }

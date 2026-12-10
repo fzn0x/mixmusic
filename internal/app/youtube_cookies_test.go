@@ -444,13 +444,13 @@ func TestChooseAccountAndChannel(t *testing.T) {
 	}
 
 	// A channel that isn't one of the session any more is none of the list.
-	if _, err := s.SetYouTubeChannel(ctx, youtube.AccountChannel{AuthUser: 1, PageID: "333333333333333333333"}); err != nil {
+	if _, err := s.SetYouTubeChannel(ctx, YouTubeChannel{AccountChannel: youtube.AccountChannel{AuthUser: 1, PageID: "333333333333333333333"}}); err != nil {
 		t.Fatal(err)
 	}
 	if list, _ := s.YouTubeChannels(ctx); list[0].Current || list[1].Current {
 		t.Errorf("a channel gone is current: %+v", list)
 	}
-	if _, err := s.SetYouTubeChannel(ctx, youtube.AccountChannel{AuthUser: -1}); err == nil {
+	if _, err := s.SetYouTubeChannel(ctx, YouTubeChannel{AccountChannel: youtube.AccountChannel{AuthUser: -1}}); err == nil {
 		t.Error("chose an account that can't be")
 	}
 }

@@ -46,7 +46,7 @@ func (rc *Remote) YouTubeSignIn(ctx context.Context, id string) (AccountsStatus,
 	// As the computer's account, when it uses another than the session's
 	// first.
 	if si.AuthUser > 0 && si.AuthUser != a.youtube.AuthUser() {
-		if err := a.useYouTubeAccount(si.AuthUser, ""); err == nil {
+		if err := a.useYouTubeAccount("", si.AuthUser, ""); err == nil {
 			status = a.accountsStatus(ctx)
 			notify()
 		}

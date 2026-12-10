@@ -171,7 +171,7 @@ func TestYouTubeAccountPicker(t *testing.T) {
 		{Name: "Ada", Email: "ada@example.com", Current: true},
 		{Name: "Bob's Band", Handle: "@band", PageID: "222", AuthUser: 1, Email: "bob@example.com"},
 	}
-	s.loads["channels"] = &loaded[[]youtube.AccountChannel]{done: true, value: channels}
+	s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: channelsOf(channels)}
 	s.youtubePick = true
 	tt := testerOf(t, s, 1280, 1800)
 	show(s, tt, "/settings/accounts")
@@ -182,12 +182,12 @@ func TestYouTubeAccountPicker(t *testing.T) {
 	}
 
 	// The channel used is gone: what remains is offered, even alone.
-	s.loads["channels"] = &loaded[[]youtube.AccountChannel]{done: true, value: []youtube.AccountChannel{{Name: "Ada", Email: "ada@example.com"}}}
+	s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: channelsOf([]youtube.AccountChannel{{Name: "Ada", Email: "ada@example.com"}})}
 	tt.Frame()
 	if !tt.HasText("The account or channel MixMusic used is no longer one of this session: choose one.") || !tt.HasText("Channel") {
 		t.Errorf("a channel gone isn't told: %q", tt.Texts())
 	}
-	s.loads["channels"] = &loaded[[]youtube.AccountChannel]{done: true, value: []youtube.AccountChannel{{Name: "Ada", Current: true}}}
+	s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: channelsOf([]youtube.AccountChannel{{Name: "Ada", Current: true}})}
 	tt.Frame()
 	if tt.HasText("Channel") || tt.HasText("Account and channel") {
 		t.Errorf("a session of one channel offers a choice: %q", tt.Texts())
@@ -212,16 +212,16 @@ func TestSettingsFindCookieSignIn(t *testing.T) {
 	showsOnly(t, tt, "searching crossfade", nil, form)
 
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{YouTube: app.YouTubeAccount{SignedIn: true}}}
-	s.loads["channels"] = &loaded[[]youtube.AccountChannel]{done: true, value: []youtube.AccountChannel{
+	s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: channelsOf([]youtube.AccountChannel{
 		{Name: "Ada", Email: "ada@example.com", Current: true},
 		{Name: "Bob's Band", PageID: "222", AuthUser: 1, Email: "bob@example.com"},
-	}}
+	})}
 	for _, q := range []string{"account and channel", "brand channels", "google account"} {
 		show(s, tt, settingsPath("", q))
 		showsOnly(t, tt, "searching "+q, []string{"Account and channel", "Ada · ada@example.com"}, nil)
 	}
 	// The channel used is gone, which the row says instead.
-	s.loads["channels"] = &loaded[[]youtube.AccountChannel]{done: true, value: []youtube.AccountChannel{{Name: "Ada"}, {Name: "My band", PageID: "b"}}}
+	s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: channelsOf([]youtube.AccountChannel{{Name: "Ada"}, {Name: "My band", PageID: "b"}})}
 	show(s, tt, settingsPath("", "brand channels"))
 	showsOnly(t, tt, "a channel gone, searching brand channels", []string{"Channel", "The account or channel MixMusic used is no longer one of this session: choose one."}, nil)
 }

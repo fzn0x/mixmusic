@@ -274,9 +274,9 @@ func TestSettingsFindNothingElse(t *testing.T) {
 				YouTube: app.YouTubeAccount{SignedIn: true},
 				Lastfm:  app.LastfmAccount{Connected: true, Name: "someone"},
 			}}
-			s.loads["channels"] = &loaded[[]youtube.AccountChannel]{done: true, value: []youtube.AccountChannel{
+			s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: channelsOf([]youtube.AccountChannel{
 				{Name: "Me", Current: true}, {Name: "My band", PageID: "b"},
-			}}
+			})}
 			s.set.SpotifyPlayback = settings.SpotifyPlaybackHere
 		}},
 		{"on spotify connect", func(s *shell) {
@@ -355,7 +355,7 @@ func TestSettingsFindForms(t *testing.T) {
 		Spotify: app.SpotifyAccount{SignedIn: true}, YouTube: app.YouTubeAccount{SignedIn: true},
 		Lastfm: app.LastfmAccount{Connected: true, Name: "someone"},
 	}}
-	s.loads["channels"] = &loaded[[]youtube.AccountChannel]{done: true}
+	s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true}
 	show(s, tt, settingsPath("", "sign out"))
 	showsOnly(t, tt, "signed in, searching sign out", []string{"Search, your library and playback of Spotify.", "Your home feed, your library, and likes that reach YouTube Music.", "disconnect"}, []string{"Client ID"})
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true}

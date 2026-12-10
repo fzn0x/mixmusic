@@ -11,7 +11,6 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
-	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -479,11 +478,11 @@ func (s *shell) youtubeChannels(c *ui.Context) {
 		return
 	}
 	list := fetch(s, "channels", s.svc.Accounts.YouTubeChannels).value
-	current := slices.IndexFunc(list, func(ch youtube.AccountChannel) bool { return ch.Current })
+	current := slices.IndexFunc(list, func(ch app.YouTubeChannel) bool { return ch.Current })
 	if len(list) < 2 && (len(list) == 0 || current >= 0) {
 		return
 	}
-	accounts := slices.ContainsFunc(list, func(ch youtube.AccountChannel) bool { return ch.Email != list[0].Email })
+	accounts := slices.ContainsFunc(list, func(ch app.YouTubeChannel) bool { return ch.Email != list[0].Email })
 	labels := make([]string, len(list))
 	chosen := ""
 	for i, ch := range list {

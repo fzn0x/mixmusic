@@ -9,8 +9,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/fzn0x/mixmusic/internal/youtube"
 )
 
 // recordsPage is the page ID of the brand channel of channelsApp's
@@ -83,7 +81,7 @@ func keptChannel(t *testing.T, a *App) string {
 }
 
 // channelNamed returns the channel of list named name.
-func channelNamed(t *testing.T, list []youtube.AccountChannel, name string) youtube.AccountChannel {
+func channelNamed(t *testing.T, list []YouTubeChannel, name string) YouTubeChannel {
 	t.Helper()
 	for _, ch := range list {
 		if ch.Name == name {
@@ -91,7 +89,7 @@ func channelNamed(t *testing.T, list []youtube.AccountChannel, name string) yout
 		}
 	}
 	t.Fatalf("no channel %s in %+v", name, list)
-	return youtube.AccountChannel{}
+	return YouTubeChannel{}
 }
 
 // TestYouTubeChannelWithoutPageID lists a brand channel YouTube tells no

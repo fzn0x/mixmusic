@@ -65,7 +65,7 @@ func TestYouTubeAccountSwitchForgetsRefusals(t *testing.T) {
 	}
 
 	for _, user := range []int{1, 0} {
-		if err := a.useYouTubeAccount(user, ""); err != nil {
+		if err := a.useYouTubeAccount("", user, ""); err != nil {
 			t.Fatal(err)
 		}
 	}

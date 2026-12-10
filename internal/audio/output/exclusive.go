@@ -1,15 +1,17 @@
 package output
 
-// Exclusive mode (#658): a stream that has its output device to itself,
-// so that what it renders reaches the device as it is, with no mixing and
-// no conversion by the system, as WASAPI's exclusive mode has it on
-// Windows. What it does apart from the system's calls is here, so that
+// Exclusive mode (#658, #659): a stream that has its output device to
+// itself, so that what it renders reaches the device as it is, with no
+// mixing and no conversion by the system: WASAPI's exclusive mode on
+// Windows, Core Audio's hog mode on macOS, and a card's raw ALSA device on
+// Linux. What it does apart from the system's calls is here, so that
 // tests run it on every system: the formats it asks the device for, how
 // it packs its samples into them, and the device's own volume.
 
 import (
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"math"
 	"slices"
 )
@@ -27,7 +29,43 @@ var (
 	// device that takes none of the formats the stream asks for, at any
 	// of the rates it asks for.
 	ErrExclusiveFormat = errors.New("output: the device takes no format the stream can play")
+	// ErrExclusiveShared is why an Exclusive stream plays shared on a
+	// device of Linux's sound server, PulseAudio or PipeWire, which mixes
+	// what every app plays on it: a SoundServer error tells it.
+	ErrExclusiveShared = errors.New("output: the sound server shares the device")
 )
+
+// SoundServer is why an Exclusive stream on Linux plays through the sound
+// server (#659): the device it asks for is one of the server's, which the
+// server shares, or the server holds the card of the raw device it asks
+// for, as ErrExclusiveShared and ErrExclusiveBusy tell.
+type SoundServer struct {
+	// Name is the server's: "PipeWire" or "PulseAudio".
+	Name string
+	// Holds is set while the server holds the card of the raw device the
+	// stream asks for, which it then plays through the server on.
+	Holds bool
+	// Rate is the rate the card under the server's device plays at, as
+	// ALSA tells it, in Hz: 0 while it doesn't, as for a device of no
+	// card.
+	Rate int
+}
+
+func (e *SoundServer) Error() string {
+	switch {
+	case e.Holds:
+		return fmt.Sprintf("output: %s holds the card", e.Name)
+	case e.Rate > 0:
+		return fmt.Sprintf("output: %s shares the device, at %d Hz", e.Name, e.Rate)
+	}
+	return fmt.Sprintf("output: %s shares the device", e.Name)
+}
+
+// Is reports whether e is ErrExclusiveBusy, while the server holds the
+// card, or else ErrExclusiveShared.
+func (e *SoundServer) Is(target error) bool {
+	return e.Holds && target == ErrExclusiveBusy || !e.Holds && target == ErrExclusiveShared
+}
 
 // Mode is how a stream that asks for its device to itself plays, as
 // Options.Mode tells it.
@@ -53,8 +91,9 @@ type Mode struct {
 	// scale, which the device's own volume turns down.
 	DeviceVolume bool
 	// Shared is why the stream doesn't have the device it asks for to
-	// itself: an error that wraps ErrExclusiveBusy, ErrExclusiveRefused or
-	// ErrExclusiveFormat, or the system's own. The stream plays shared on
+	// itself: an error that wraps ErrExclusiveBusy, ErrExclusiveRefused,
+	// ErrExclusiveFormat or ErrExclusiveShared, a SoundServer on Linux, or
+	// the system's own. The stream plays shared on
 	// that device, or, where it can't, as while another app has it, on the
 	// default device (Options.Moved tells it). It is nil while Exclusive,
 	// and while the device asked for isn't there.
@@ -69,10 +108,11 @@ func (m Mode) Equal(n Mode) bool {
 }
 
 // sampleFormat is a format of samples a device may take: of bits, in
-// containers of size bits, little-endian, integers but where float.
+// containers of size bits, little-endian, integers but where float, in
+// the top of their container but where low.
 type sampleFormat struct {
 	bits, size int
-	float      bool
+	float, low bool
 }
 
 var (
@@ -84,6 +124,9 @@ var (
 	packed24Samples = sampleFormat{bits: 24, size: 24}
 	int32Samples    = sampleFormat{bits: 32, size: 32}
 	float32Samples  = sampleFormat{bits: 32, size: 32, float: true}
+	// low24Samples are 24 bits in the bottom of 32, as ALSA's S24_LE has
+	// them.
+	low24Samples = sampleFormat{bits: 24, size: 32, low: true}
 )
 
 // bytes is the size of a sample, in bytes.
@@ -133,6 +176,50 @@ func exclusiveRates(rate int) []int {
 		return b - a
 	})
 	return append(out, rest...)
+}
+
+// rawFormats returns the formats of formatsFor(bits) as a card's raw
+// ALSA device takes them, in turn: 24 bits in the bottom of 32, as its
+// S24_LE has them, for those in the top.
+func rawFormats(bits int) []sampleFormat {
+	out := formatsFor(bits)
+	for i, f := range out {
+		if f == int24Samples {
+			out[i] = low24Samples
+		}
+	}
+	return out
+}
+
+// choose returns the format and the rate a stream that has its device to
+// itself plays at, asked for rate in one of formats: at the first of
+// exclusiveRates(rate) the device takes, as takes tells, the first of
+// formats it takes at it.
+func choose(rate int, formats []sampleFormat, takes func(f sampleFormat, rate int) bool) (sampleFormat, int, bool) {
+	for _, r := range exclusiveRates(rate) {
+		for _, f := range formats {
+			if takes(f, r) {
+				return f, r, true
+			}
+		}
+	}
+	return sampleFormat{}, 0, false
+}
+
+// listedFormat is a format a device lists that it takes, as a Mac's
+// device's stream lists its physical formats: of channels, in samples of
+// bits in containers of size bits, integers or floats, at the rates from
+// least to most.
+type listedFormat struct {
+	channels, bits, size int
+	float                bool
+	least, most          float64
+}
+
+// takes reports whether l is f at rate, of channels.
+func (l listedFormat) takes(f sampleFormat, channels, rate int) bool {
+	return l.float == f.float && l.channels == channels && l.bits == f.bits && l.size == f.size &&
+		l.least <= float64(rate) && float64(rate) <= l.most
 }
 
 func abs(x int) int {
@@ -193,6 +280,10 @@ func pack(dst []byte, src []float32, f sampleFormat, d *dither) {
 			}
 			binary.LittleEndian.PutUint16(dst[2*i:], uint16(int16(quantize(x, 16))))
 		}
+	case f.low:
+		for i, v := range src {
+			binary.LittleEndian.PutUint32(dst[4*i:], uint32(quantize(float64(v)*(1<<23), 24)))
+		}
 	case f.bits == 24 && f.size == 24:
 		for i, v := range src {
 			n := uint32(quantize(float64(v)*(1<<23), 24))
@@ -246,4 +337,86 @@ func (r volumeRange) level(gain float64) (db float64, mute bool) {
 func (r volumeRange) openLevel(gain, had float64) (db float64, mute bool) {
 	db, mute = r.level(gain)
 	return min(db, had), mute
+}
+
+// volumeControl is a device's own volume, as a system sets it, which an
+// ownVolume drives.
+type volumeControl interface {
+	// setLevel sets the level of each of the device's channels, in dB.
+	setLevel(db float64)
+	// setMute mutes the device, or unmutes it.
+	setMute(on bool)
+	// restore gives each of the device's channels the level it had as
+	// the stream opened, and lets the control go.
+	restore()
+}
+
+// ownVolume is the volume of a device that has one of its own, which a
+// stream that has the device to itself plays at, as the volume bar moves
+// it: what it was as the stream opened, which it gets again as the stream
+// closes, and what the stream set.
+type ownVolume struct {
+	c volumeControl
+	r volumeRange
+	// had and hadMute are the level and the mute the device had, the
+	// level of its loudest channel; muted is set while the stream muted
+	// it, which it wasn't.
+	had     float64
+	hadMute bool
+	muted   bool
+	// gain is the gain of the volume the stream set last, -1 before.
+	gain     float64
+	restored bool
+}
+
+// newOwnVolume returns the volume of a device whose control c moves it in
+// the range r, which is at had dB, muted for hadMute.
+func newOwnVolume(c volumeControl, r volumeRange, had float64, hadMute bool) *ownVolume {
+	return &ownVolume{c: c, r: r, had: had, hadMute: hadMute, gain: -1}
+}
+
+// open sets the device's volume for the gain of the volume as the stream
+// opens: never above the level it had.
+func (v *ownVolume) open(gain float64) {
+	db, mute := v.r.openLevel(gain, v.had)
+	v.apply(db, mute)
+	v.gain = gain
+}
+
+// set sets the device's volume for the gain of the volume, unless it was
+// set so last.
+func (v *ownVolume) set(gain float64) {
+	if gain == v.gain {
+		return
+	}
+	db, mute := v.r.level(gain)
+	v.apply(db, mute)
+	v.gain = gain
+}
+
+// apply sets the device's level to db, and mutes it for mute, or unmutes
+// it if the stream muted it.
+func (v *ownVolume) apply(db float64, mute bool) {
+	v.c.setLevel(db)
+	switch {
+	case mute && !v.hadMute && !v.muted:
+		v.c.setMute(true)
+		v.muted = true
+	case !mute && v.muted:
+		v.c.setMute(false)
+		v.muted = false
+	}
+}
+
+// restore gives the device the volume it had as the stream opened, once.
+func (v *ownVolume) restore() {
+	if v.restored {
+		return
+	}
+	v.restored = true
+	if v.muted {
+		v.c.setMute(false)
+		v.muted = false
+	}
+	v.c.restore()
 }

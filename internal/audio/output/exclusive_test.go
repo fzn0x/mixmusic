@@ -2,6 +2,7 @@ package output
 
 import (
 	"encoding/binary"
+	"errors"
 	"math"
 	"slices"
 	"testing"
@@ -65,6 +66,81 @@ func TestFormatsFor(t *testing.T) {
 	}
 }
 
+// TestChooseListed checks the format and the rate a stream that has a
+// Mac's device to itself sets, of those the device lists (#659): the
+// track's rate where a format of it holds the track's samples, in the
+// narrowest integers that do, else a rate of its family, else the
+// nearest; floats for floats, or where the device lists nothing else, as
+// its built-in speakers do; never formats of other channels.
+func TestChooseListed(t *testing.T) {
+	dac := []listedFormat{
+		{channels: 2, bits: 32, size: 32, float: true, least: 44100, most: 192000},
+		{channels: 2, bits: 24, size: 32, least: 44100, most: 192000},
+		{channels: 2, bits: 16, size: 16, least: 44100, most: 96000},
+		{channels: 8, bits: 32, size: 32, least: 44100, most: 384000},
+	}
+	speakers := []listedFormat{{channels: 2, bits: 32, size: 32, float: true, least: 48000, most: 48000}}
+	for _, c := range []struct {
+		device     []listedFormat
+		bits, rate int
+		want       sampleFormat
+		at         int
+	}{
+		{dac, 16, 44100, int16Samples, 44100},
+		{dac, 24, 96000, int24Samples, 96000},
+		{dac, 16, 192000, int24Samples, 192000},
+		{dac, 0, 48000, float32Samples, 48000},
+		{dac, 32, 48000, float32Samples, 48000},
+		{dac, 24, 384000, int24Samples, 192000},
+		{dac, 16, 22050, int16Samples, 44100},
+		{speakers, 16, 44100, float32Samples, 48000},
+	} {
+		f, r, ok := choose(c.rate, formatsFor(c.bits), func(f sampleFormat, r int) bool {
+			return slices.ContainsFunc(c.device, func(l listedFormat) bool { return l.takes(f, 2, r) })
+		})
+		if !ok || f != c.want || r != c.at {
+			t.Errorf("%d bits at %d Hz: %+v at %d Hz, %v; want %+v at %d Hz", c.bits, c.rate, f, r, ok, c.want, c.at)
+		}
+	}
+	if _, _, ok := choose(44100, formatsFor(16), func(f sampleFormat, r int) bool {
+		return listedFormat{channels: 6, bits: 16, size: 16, least: 44100, most: 48000}.takes(f, 2, r)
+	}); ok {
+		t.Error("chose a format of other channels")
+	}
+}
+
+// TestRawFormats checks the formats a stream asks a card's raw ALSA
+// device for: those of formatsFor, in turn, 24 bits in the bottom of 32.
+func TestRawFormats(t *testing.T) {
+	for _, bits := range []int{0, 16, 24, 32} {
+		got, want := rawFormats(bits), formatsFor(bits)
+		for i := range want {
+			if want[i] == int24Samples {
+				want[i] = low24Samples
+			}
+		}
+		if !slices.Equal(got, want) || slices.Contains(got, int24Samples) {
+			t.Errorf("%d bits: %v", bits, got)
+		}
+	}
+}
+
+// TestSoundServer checks why a stream on Linux plays through the sound
+// server: busy while it holds the card, else shared, at the card's rate.
+func TestSoundServer(t *testing.T) {
+	holds := error(&SoundServer{Name: "PipeWire", Holds: true})
+	if !errors.Is(holds, ErrExclusiveBusy) || errors.Is(holds, ErrExclusiveShared) {
+		t.Errorf("%v isn't busy", holds)
+	}
+	shares := error(&SoundServer{Name: "PipeWire", Rate: 44100})
+	if !errors.Is(shares, ErrExclusiveShared) || errors.Is(shares, ErrExclusiveBusy) {
+		t.Errorf("%v isn't shared", shares)
+	}
+	if a, b := (Mode{Shared: shares}), (Mode{Shared: &SoundServer{Name: "PipeWire", Rate: 48000}}); a.Equal(b) {
+		t.Errorf("modes at 44.1 and 48 kHz are equal")
+	}
+}
+
 // TestPackExact checks that samples a device's integers hold reach it as
 // they are: those of a track of 16 bits in 16, 24 and 32 bits, with no
 // dither, and those of 24 bits in 24 and 32, packed or not.
@@ -111,6 +187,12 @@ func TestPackExact(t *testing.T) {
 			t.Errorf("24 in 24 bits: %d became %d", n, got)
 		}
 	}
+	pack(b, src, low24Samples, &d)
+	for i, n := range twentyFour {
+		if got := int32(binary.LittleEndian.Uint32(b[4*i:])); got != n {
+			t.Errorf("24 in the low 24 bits of 32: %d became %d", n, got)
+		}
+	}
 	pack(b, src, float32Samples, &d)
 	for i, v := range src {
 		if got := math.Float32frombits(binary.LittleEndian.Uint32(b[4*i:])); got != v {
@@ -153,6 +235,7 @@ func TestPackDither(t *testing.T) {
 	tops := map[sampleFormat][2]int64{
 		int16Samples:    {1<<15 - 1, -1 << 15},
 		int24Samples:    {1<<23 - 1, -1 << 23},
+		low24Samples:    {1<<23 - 1, -1 << 23},
 		packed24Samples: {1<<23 - 1, -1 << 23},
 		int32Samples:    {1<<31 - 1, -1 << 31},
 	}
@@ -174,6 +257,8 @@ func sampleAt(b []byte, f sampleFormat, i int) int64 {
 		return int64(int16(binary.LittleEndian.Uint16(b[2*i:])))
 	case f.size == 24:
 		return int64(int32(uint32(b[3*i])|uint32(b[3*i+1])<<8|uint32(b[3*i+2])<<16) << 8 >> 8)
+	case f.low:
+		return int64(int32(binary.LittleEndian.Uint32(b[4*i:])))
 	case f.bits == 24:
 		return int64(int32(binary.LittleEndian.Uint32(b[4*i:])) >> 8)
 	}
@@ -208,5 +293,67 @@ func TestVolumeLevel(t *testing.T) {
 	}
 	if db, _ := r.openLevel(0.1, -10); math.Abs(db+20) > 1e-9 {
 		t.Errorf("opening at the gain 0.1 set the device's volume to %v dB", db)
+	}
+}
+
+// fakeVolume is a device's own volume, of one level for all its channels,
+// that a test reads.
+type fakeVolume struct {
+	level    float64
+	mute     bool
+	had      float64
+	sets     int
+	restored bool
+}
+
+func (f *fakeVolume) setLevel(db float64) { f.level = db; f.sets++ }
+func (f *fakeVolume) setMute(on bool)     { f.mute = on }
+func (f *fakeVolume) restore()            { f.level = f.had; f.restored = true }
+
+// TestOwnVolume checks the volume of a device that has one of its own, as
+// a stream that has the device to itself plays at it: opening never raises
+// it, the volume bar then moves it up to full scale, none mutes it,
+// setting the same gain again sets nothing, and closing gives it back the
+// level and the mute it had, once.
+func TestOwnVolume(t *testing.T) {
+	f := &fakeVolume{level: -20, had: -20}
+	v := newOwnVolume(f, volumeRange{min: -60, max: 6}, -20, false)
+	v.open(1)
+	if f.level != -20 || f.mute {
+		t.Fatalf("opened at the gain 1: %v dB, mute %v; want -20 dB, as it was", f.level, f.mute)
+	}
+	v.set(0.8)
+	v.set(1)
+	if f.sets != 3 || f.level != 0 {
+		t.Errorf("the bar moved to full: %v dB after %d sets, want 0 dB, never above", f.level, f.sets)
+	}
+	v.set(1)
+	if f.sets != 3 {
+		t.Errorf("the same gain set the level again: %d sets", f.sets)
+	}
+	v.set(0)
+	if !f.mute || f.level != -60 {
+		t.Errorf("the bar at none: %v dB, mute %v", f.level, f.mute)
+	}
+	v.set(0.5)
+	if f.mute || math.Abs(f.level-20*math.Log10(0.5)) > 1e-9 {
+		t.Errorf("the bar at half: %v dB, mute %v", f.level, f.mute)
+	}
+	v.set(0)
+	v.restore()
+	v.restore()
+	if !f.restored || f.level != -20 || f.mute {
+		t.Errorf("closed: %v dB, mute %v, restored %v", f.level, f.mute, f.restored)
+	}
+
+	// A device muted as the stream opened stays so: the stream never
+	// unmutes what it didn't mute.
+	g := &fakeVolume{level: -10, had: -10, mute: true}
+	w := newOwnVolume(g, volumeRange{min: -60, max: 0}, -10, true)
+	w.open(0)
+	w.set(0.5)
+	w.restore()
+	if !g.mute {
+		t.Errorf("a device muted before the stream was unmuted")
 	}
 }

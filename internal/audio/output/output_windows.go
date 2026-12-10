@@ -80,7 +80,7 @@ type device struct {
 	exclusive bool
 	format    sampleFormat
 	packed    []float32
-	volume    *endpointVolume
+	volume    *ownVolume
 	shared    error
 }
 

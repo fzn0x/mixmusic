@@ -9,11 +9,14 @@ package output
 // maps its channels to the device's speakers. A stream that asks for a
 // device plays on it through a queue of its UID, and checks every second
 // that the device is there: when it went away, a queue on the default
-// output takes over, and gives way to one on the device once it's back.
+// output takes over, and gives way to one on the device once it's back. A
+// stream that asks for its device to itself takes it in hog mode first
+// (exclusive_darwin.go).
 
 import (
 	"errors"
 	"fmt"
+	"math"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -176,6 +179,16 @@ type Stream struct {
 	want  string
 	avoid avoid
 	mover *mover
+	// exclusive and bits are what the stream asks of the device it asks
+	// for, to itself, in hog mode (exclusive_darwin.go); mode is told how
+	// it plays, and told is what it was told last.
+	exclusive bool
+	bits      int
+	mode      func(Mode)
+	told      *Mode
+	// volume is the gain of the volume, as SetDeviceVolume set it last,
+	// in the bits of a float64, for a device that plays it itself.
+	volume atomic.Uint64
 	// q is the queue that plays, which the stream's goroutine changes as
 	// the device does.
 	q    atomic.Pointer[queue]
@@ -187,15 +200,22 @@ type Stream struct {
 // queue is an Audio Queue of a stream, on one device.
 type queue struct {
 	q uintptr
-	// channels is the queue's: 2, or Surround.
+	// channels is the queue's: 2, or Surround; rate is its rate, the one
+	// the stream asks for, or the one a device it has to itself plays at.
 	channels int
+	rate     int
 	// device is the UID of the device it plays on, "" for the default
 	// device, which it follows; fallback is set while it plays there in
 	// place of the device the stream asks for.
 	device   string
 	fallback bool
-	free     chan *audioQueueBuffer
-	queued   atomic.Int64 // buffers the queue holds
+	// hog is the device the queue plays on, to itself, nil while it
+	// plays shared; shared is why a stream that asked for the device to
+	// itself plays shared on it.
+	hog    *hogDevice
+	shared error
+	free   chan *audioQueueBuffer
+	queued atomic.Int64 // buffers the queue holds
 }
 
 // Open starts a stream as o tells: of o.Channels, 2, or Surround for 5.1,
@@ -208,8 +228,9 @@ func Open(o Options) (*Stream, error) {
 		return nil, err
 	}
 	s := &Stream{render: o.Render, asked: o.Channels, rate: rateOf(o.Rate), want: o.Device, mover: newMover(o),
-		stop: make(chan struct{}), done: make(chan struct{})}
-	q, err := s.open()
+		stop: make(chan struct{}), done: make(chan struct{}), exclusive: o.Exclusive, bits: o.Bits, mode: o.Mode}
+	s.volume.Store(math.Float64bits(o.Volume))
+	q, err := s.open(nil)
 	if err != nil {
 		return nil, err
 	}
@@ -240,21 +261,35 @@ func (s *Stream) target() (uid string, channels int, fallback bool) {
 
 // open starts a queue on the device the stream plays on, as target tells.
 // When the device asked for is there but fails to start, the default
-// device plays, and avoid keeps the stream from trying it for a while.
-func (s *Stream) open() (*queue, error) {
+// device plays, and avoid keeps the stream from trying it for a while. A
+// stream that asks for the device to itself plays shared on it, from its
+// first buffer, when it can't have it so, and says why: that isn't a
+// failure. why is why the device it asks for doesn't play, while the
+// default device plays in its place.
+func (s *Stream) open(why error) (*queue, error) {
 	uid, ch, fallback := s.target()
 	channels := 2
 	if s.asked == Surround {
 		channels = coreAudioChannels(Surround, ch)
 	}
-	q, err := s.start(channels, uid)
-	if err != nil && channels == Surround {
-		// A device that takes no queue of 5.1 plays stereo.
-		q, err = s.start(2, uid)
+	var hog *hogDevice
+	shared := why
+	if s.exclusive && uid != "" {
+		hog, shared = takeHog(uid, s.bits, s.rate)
+	}
+	q, err := s.startOn(channels, uid, hog, shared)
+	if err != nil && hog != nil {
+		// No queue plays on the device in hog mode: one plays there
+		// shared.
+		hog.release()
+		shared = fmt.Errorf("output: Core Audio: no audio queue plays on the device in hog mode (%w)", err)
+		q, err = s.startOn(channels, uid, nil, shared)
 	}
 	if err != nil && uid != "" {
+		// Nor shared: the default device plays, and the stream says why
+		// it doesn't have the device it asks for.
 		s.avoid.failed(time.Now())
-		return s.open()
+		return s.open(shared)
 	}
 	if err != nil {
 		return nil, err
@@ -263,11 +298,28 @@ func (s *Stream) open() (*queue, error) {
 	return q, nil
 }
 
+// startOn starts a queue of channels, or of stereo where the device takes
+// no queue of 5.1, as start does.
+func (s *Stream) startOn(channels int, uid string, hog *hogDevice, shared error) (*queue, error) {
+	q, err := s.start(channels, uid, hog, shared)
+	if err != nil && channels == Surround {
+		q, err = s.start(2, uid, hog, shared)
+	}
+	return q, err
+}
+
 // start starts a queue of channels on the device of the UID uid, or on the
-// default device when it's "".
-func (s *Stream) start(channels int, uid string) (*queue, error) {
+// default device when it's "": at the rate of hog, the device the stream
+// has to itself, else at the stream's own, which Core Audio converts to
+// the device's. Before render plays, Mode is told how it plays, shared
+// being why the stream plays shared on a device it asked for to itself.
+func (s *Stream) start(channels int, uid string, hog *hogDevice, shared error) (*queue, error) {
+	rate := s.rate
+	if hog != nil {
+		rate = hog.rate
+	}
 	desc := audioStreamBasicDescription{
-		sampleRate:       float64(s.rate),
+		sampleRate:       float64(rate),
 		formatID:         kAudioFormatLinearPCM,
 		formatFlags:      kAudioFormatFlagsNativeFloatPacked,
 		bytesPerPacket:   uint32(channels * 4),
@@ -276,7 +328,7 @@ func (s *Stream) start(channels int, uid string) (*queue, error) {
 		channelsPerFrame: uint32(channels),
 		bitsPerChannel:   32,
 	}
-	q := &queue{channels: channels, device: uid, free: make(chan *audioQueueBuffer, aqBuffers)}
+	q := &queue{channels: channels, rate: rate, device: uid, shared: shared, free: make(chan *audioQueueBuffer, aqBuffers)}
 	if st := audioQueueNewOutput(&desc, aqCallback, 0, 0, 0, 0, &q.q); st != 0 {
 		return nil, osStatus("AudioQueueNewOutput", st)
 	}
@@ -299,11 +351,15 @@ func (s *Stream) start(channels int, uid string) (*queue, error) {
 			return fail(osStatus("AudioQueueSetProperty", st))
 		}
 	}
+	if hog != nil {
+		hog.setVolume(math.Float64frombits(s.volume.Load()), true)
+	}
+	s.opened(q, hog)
 	// Each buffer holds something before the queue starts, not to start
 	// with an underrun.
 	for range aqBuffers {
 		var b *audioQueueBuffer
-		if st := audioQueueAllocateBuffer(q.q, uint32(periodOf(s.rate)*channels*4), &b); st != 0 {
+		if st := audioQueueAllocateBuffer(q.q, uint32(periodOf(rate)*channels*4), &b); st != 0 {
 			return fail(osStatus("AudioQueueAllocateBuffer", st))
 		}
 		if err := s.fill(q, b); err != nil {
@@ -313,10 +369,34 @@ func (s *Stream) start(channels int, uid string) (*queue, error) {
 	if st := audioQueueStart(q.q, 0); st != 0 {
 		return fail(osStatus("AudioQueueStart", st))
 	}
+	q.hog = hog
 	return q, nil
 }
 
-// dispose stops the queue and disposes of it.
+// opened tells Mode how the queue q plays, on hog to itself or shared,
+// unless it told so last.
+func (s *Stream) opened(q *queue, hog *hogDevice) {
+	if s.mode == nil || !s.exclusive {
+		return
+	}
+	m := Mode{Rate: q.rate, Channels: q.channels, Shared: q.shared}
+	if hog != nil {
+		m.Exclusive, m.Bits, m.Float, m.DeviceVolume, m.Shared = true, hog.format.bits, hog.format.float, hog.volume != nil, nil
+	}
+	if s.told != nil && s.told.Equal(m) {
+		return
+	}
+	s.told = &m
+	s.mode(m)
+}
+
+// SetDeviceVolume sets the gain of the volume, from 0 to 1, that a device
+// the stream has to itself plays at, while its Mode tells DeviceVolume:
+// the stream's goroutine sets it on the device by the next period.
+func (s *Stream) SetDeviceVolume(gain float64) { s.volume.Store(math.Float64bits(gain)) }
+
+// dispose stops the queue and disposes of it, and gives the device it had
+// to itself back what it had.
 func (q *queue) dispose() {
 	if q.q == 0 {
 		return
@@ -324,6 +404,9 @@ func (q *queue) dispose() {
 	audioQueueStop(q.q, true)
 	audioQueueDispose(q.q, true)
 	aqStreams.Delete(q.q)
+	if q.hog != nil {
+		q.hog.release()
+	}
 }
 
 // Stop stops the stream and disposes of its queue. It waits for the
@@ -363,6 +446,9 @@ func (s *Stream) run() error {
 			if err := s.fill(q, b); err != nil {
 				return err
 			}
+			if q.hog != nil {
+				q.hog.setVolume(math.Float64frombits(s.volume.Load()), false)
+			}
 			stalled.Reset(time.Second)
 		case <-stalled.C:
 			if uid, _, _ := s.target(); s.want == "" || q.device == "" || uid == q.device {
@@ -389,7 +475,7 @@ func (s *Stream) run() error {
 // own: what the queue before held is dropped.
 func (s *Stream) move() error {
 	s.q.Load().dispose()
-	q, err := s.open()
+	q, err := s.open(nil)
 	if err != nil {
 		// Stop and the stream's end dispose of a queue that never played.
 		s.q.Store(&queue{free: make(chan *audioQueueBuffer)})
@@ -403,7 +489,7 @@ func (s *Stream) move() error {
 // fill renders a period into b and queues it on q, turning a panic of
 // render into an error.
 func (s *Stream) fill(q *queue, b *audioQueueBuffer) (err error) {
-	out := unsafe.Slice((*float32)(b.audioData), periodOf(s.rate)*q.channels)
+	out := unsafe.Slice((*float32)(b.audioData), periodOf(q.rate)*q.channels)
 	defer func() {
 		if v := recover(); v != nil {
 			clear(out)

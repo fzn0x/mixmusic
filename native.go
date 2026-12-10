@@ -167,6 +167,8 @@ type shell struct {
 	lights groundLights
 	// coverGround is the now playing ground of the cover (nowground.go).
 	coverGround coverGround
+	// own is the picture of the user's own behind the app (ownground.go).
+	own ownGround
 	// asking is the question a dialog asks before an action, if any.
 	asking *question
 	// queued are the questions that wait for it to be answered.

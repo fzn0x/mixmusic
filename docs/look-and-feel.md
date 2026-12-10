@@ -195,6 +195,53 @@ less motion. Each ground is a colour, a gradient or a small picture drawn
 once and stretched over the window, so it costs the window no more than
 Aurora's lights.
 
+## A picture of your own
+
+**Background picture**, in Settings › Appearance, after the theme's
+options, puts a picture or an animated GIF of your own behind the app, in
+any theme. **Choose picture…** takes a PNG, JPEG, WebP or GIF file of up to
+300 MB and 80,000,000 pixels, told by what is in the file, not by its
+name; **Change…** and **Remove** come after it, beside a thumbnail. **Show
+the picture** turns it off and keeps it. Searching the settings for
+"background", "picture", "photo" or "wallpaper" finds it.
+
+- MixMusic keeps one copy in its data folder, scaled down to fit a screen
+  of 2560 by 1440 and with every frame of a GIF, so that moving or deleting
+  the original does no harm. A [backup](data-and-privacy.md#back-up-and-restore)
+  of the settings carries the copy. A copy that is missing or can't be read
+  as MixMusic starts is forgotten, and the group says why. A file that is
+  refused leaves the picture there is, and says why.
+- It replaces the theme's ground while it is on, in the main window and in
+  the mini player, unless **In the mini player** is off. Terminal's
+  scanlines still draw over it. The now playing page shows its
+  [own ground](#the-now-playing-ground) in its place, when you chose one
+  other than the theme's.
+- **Blur**, from 0 to 60 pixels, 24 at first. **Contrast** and
+  **Brightness**, from 50% to 200%, 100% at first.
+- **Fit**: **Fill**, the default, crops the picture to the window around a
+  point you click on the thumbnail; **Fit** shows all of it, on the theme's
+  ground colour.
+- **Dim**, from 0% to 85%, 40% at first, lays the theme's ground colour over
+  the picture: it darkens the picture in a dark theme and lightens it in a
+  light one. It never goes below what keeps muted text at a contrast of
+  4.5:1 or more, as [every theme's](themes.md) text must be, over the
+  picture's brightest part, or its darkest in a light theme; a note under
+  the slider says when that holds it up.
+- **Panels**, from 15% to 100%, 70% at first: how much the sidebar, the side
+  panel, the player bar, docked or floating, the search box and the dialogs
+  cover the picture. Where a theme frosts its dialogs with blur, they stay
+  frosted.
+- Changes show at once, behind Settings. A new picture fades in over about
+  half a second, at once while the system asks for less motion, and the
+  picture shows from the first frame as MixMusic starts.
+- A GIF loops while the window shows, stops while it is minimized or
+  hidden, and holds its first frame while the system asks for less motion.
+  Its decoded frames take 128 MB at most: a larger GIF is drawn smaller, or
+  refused, with a message.
+
+[The picture behind the app](architecture/ownbackground.md) tells how it
+is kept and drawn.
+
 ## Typeface
 
 **Typeface**, in Settings › Appearance › Colour and type, sets the text,
@@ -268,6 +315,8 @@ or animations turned off on a Linux desktop), MixMusic moves less:
   what plays next.
 - The [wavy progress bar](#density-text-size-and-zoom) holds still, and
   goes flat at once when you pause.
+- A GIF behind the app, [of your own](#a-picture-of-your-own), holds its first
+  frame.
 - Lyrics timed [word by word](lyrics.md#word-by-word) light each word
   whole as it starts, rather than filling it as it's sung.
 - The [full-screen lyrics](lyrics.md#full-screen-lyrics) jump to each line as

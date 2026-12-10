@@ -127,7 +127,7 @@ func (s *shell) miniView(c *ui.Context) {
 	// room for, and sets the speed of what plays.
 	root.ContextMenu(s.miniMenu)
 	if !video {
-		s.ground(c, root)
+		s.groundOf(c, root, true)
 	}
 	root.Children(func() {
 		if video {

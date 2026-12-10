@@ -49,6 +49,20 @@ See [theme options](look-and-feel.md#theme-options).
 
 - The options of a built-in theme that has some, as Aurora's drifting lights and glass blur.
 
+#### Background picture
+
+See [a picture of your own](look-and-feel.md#a-picture-of-your-own).
+
+- **Choose picture…**, **Change…** and **Remove**, for a picture or animated GIF of your own behind the app.
+- **Show the picture**.
+- **Blur**.
+- **Contrast**.
+- **Brightness**.
+- **Fit**.
+- **Dim**.
+- **Panels**.
+- **In the mini player**.
+
 #### Lyrics style
 
 See [full-screen lyrics](lyrics.md#full-screen-lyrics).

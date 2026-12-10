@@ -34,7 +34,8 @@ import (
 // A part that holds a path an older MixMusic doesn't know takes a new
 // format, so that MixMusic says the backup is of a newer version rather
 // than damaged. Format 2 (0.5.14): the Library part holds the taste
-// profile (#593).
+// profile (#593), and the Settings part the background picture, the
+// background folder (#667).
 const Format = 2
 
 // The bounds of a backup MixMusic opens: of its file, and of what it
@@ -56,7 +57,8 @@ const (
 	// and podcasts followed, the copies of songs linked, and the taste
 	// profile autoplay learned (#593).
 	Library Part = "library"
-	// Settings: settings.json.
+	// Settings: settings.json, and the copy of the picture of the user's
+	// own behind the app (#667), which its settings name.
 	Settings Part = "settings"
 	// Addons: the themes and plugins, with what plugins keep.
 	Addons Part = "addons"
@@ -84,7 +86,7 @@ func (p Part) paths() []string {
 	case Library:
 		return []string{"library.json", "plays.jsonl", "local-copies.json", affinity.Name, "mix-covers"}
 	case Settings:
-		return []string{"settings.json"}
+		return []string{"settings.json", "background"}
 	case Addons:
 		return []string{"addons"}
 	case Queue:

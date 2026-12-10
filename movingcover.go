@@ -71,10 +71,7 @@ type gifCover struct {
 	loading, still bool
 	dec            ui.VideoDecoder
 	bmp            *ui.Bitmap
-	// pos is how long the frame shown has shown, of end, how long it
-	// shows; drawn is when it last painted while it played.
-	pos, end time.Duration
-	drawn    time.Time
+	frameClock
 	// built is when a frame last built it.
 	built time.Time
 }
@@ -199,48 +196,15 @@ func openGIF(path string) (ui.VideoDecoder, ui.VideoFrame, error) {
 // gifCatchUp of them; one painted long after it was due, as once the
 // window shows again, shows the next frame from its start.
 func (g *gifCover) paint(p *ui.Painter, r ui.Rect, playing bool) {
-	if playing && !g.still {
-		now := p.Now()
-		if !g.drawn.IsZero() && now.After(g.drawn) {
-			if since := now.Sub(g.drawn); since-(g.end-g.pos) > gifLate {
-				g.pos = g.end
-			} else {
-				g.pos += since
-			}
-		}
-		g.drawn = now
-		for n := 0; g.pos+gifSlack >= g.end && !g.still; n++ {
-			if n == gifCatchUp {
-				g.pos = 0
-				break
-			}
-			g.pos -= g.end
-			g.next()
-		}
-		if !g.still {
-			p.After(max(g.end-g.pos, 0))
-		}
-	} else {
-		g.drawn = time.Time{}
+	if !g.still && !g.run(p, playing, g.next) {
+		g.still = true
 	}
 	p.Image(g.bmp, r, ui.Cover)
 }
 
-const (
-	// gifSlack is how early a frame may show: the display's frames come
-	// at times of their own.
-	gifSlack = time.Millisecond
-	// gifLate is how late a frame may be painted and still keep the GIF's
-	// time, rather than go on from where it was.
-	gifLate = 250 * time.Millisecond
-	// gifCatchUp bounds the frames a paint draws to keep the GIF's time,
-	// each over the one before.
-	gifCatchUp = 4
-)
-
-// next shows the next frame, the first again after the last. A frame that
-// doesn't decode leaves the one shown, still.
-func (g *gifCover) next() {
+// next shows the next frame, the first again after the last, and says how
+// long it shows. A frame that doesn't decode leaves the one shown, still.
+func (g *gifCover) next() (time.Duration, bool) {
 	f, err := g.dec.Next()
 	if err == io.EOF {
 		if err = g.dec.Rewind(); err == nil {
@@ -248,11 +212,10 @@ func (g *gifCover) next() {
 		}
 	}
 	if err != nil {
-		g.still = true
-		return
+		return 0, false
 	}
 	g.bmp.Update(f.Image)
-	g.end = f.Duration
+	return f.Duration, true
 }
 
 // movingCover is the cover images at size, as cover draws it, which plays

@@ -4952,6 +4952,582 @@ func (msgs Messages) AutoplayPlaysTitle() string {
 	return Catalog.Format(msgs.locale, "autoplayPlaysTitle", nil)
 }
 
+// BackgroundAnimatedWebP says "an animated WebP can't be read, but a GIF can"
+// in the language the app shows.
+//
+// Why a file was refused as the picture, in the {error} of
+// backgroundFailed.
+func BackgroundAnimatedWebP() string { return In(i18n.Locale()).BackgroundAnimatedWebP() }
+
+// BackgroundAnimatedWebP says "an animated WebP can't be read, but a GIF can"
+// in the language of msgs.
+//
+// Why a file was refused as the picture, in the {error} of
+// backgroundFailed.
+func (msgs Messages) BackgroundAnimatedWebP() string {
+	return Catalog.Format(msgs.locale, "backgroundAnimatedWebP", nil)
+}
+
+// BackgroundBlur says "Blur"
+// in the language the app shows.
+//
+// A slider in Settings › Appearance › Background picture: how far the
+// picture is blurred, from 0 to 60 pixels.
+func BackgroundBlur() string { return In(i18n.Locale()).BackgroundBlur() }
+
+// BackgroundBlur says "Blur"
+// in the language of msgs.
+//
+// A slider in Settings › Appearance › Background picture: how far the
+// picture is blurred, from 0 to 60 pixels.
+func (msgs Messages) BackgroundBlur() string {
+	return Catalog.Format(msgs.locale, "backgroundBlur", nil)
+}
+
+// BackgroundBrightness says "Brightness"
+// in the language the app shows.
+//
+// A slider in Settings › Appearance › Background picture, from 50% to
+// 200%.
+func BackgroundBrightness() string { return In(i18n.Locale()).BackgroundBrightness() }
+
+// BackgroundBrightness says "Brightness"
+// in the language of msgs.
+//
+// A slider in Settings › Appearance › Background picture, from 50% to
+// 200%.
+func (msgs Messages) BackgroundBrightness() string {
+	return Catalog.Format(msgs.locale, "backgroundBrightness", nil)
+}
+
+// BackgroundChange says "Change…"
+// in the language the app shows.
+//
+// A button in Settings › Appearance › Background picture, while a
+// picture is chosen, that opens the dialog to choose another.
+func BackgroundChange() string { return In(i18n.Locale()).BackgroundChange() }
+
+// BackgroundChange says "Change…"
+// in the language of msgs.
+//
+// A button in Settings › Appearance › Background picture, while a
+// picture is chosen, that opens the dialog to choose another.
+func (msgs Messages) BackgroundChange() string {
+	return Catalog.Format(msgs.locale, "backgroundChange", nil)
+}
+
+// BackgroundChoose says "Choose picture…"
+// in the language the app shows.
+//
+// A button in Settings › Appearance › Background picture, while there
+// is no picture, that opens the dialog to choose one.
+func BackgroundChoose() string { return In(i18n.Locale()).BackgroundChoose() }
+
+// BackgroundChoose says "Choose picture…"
+// in the language of msgs.
+//
+// A button in Settings › Appearance › Background picture, while there
+// is no picture, that opens the dialog to choose one.
+func (msgs Messages) BackgroundChoose() string {
+	return Catalog.Format(msgs.locale, "backgroundChoose", nil)
+}
+
+// BackgroundChooseTitle says "Choose a picture"
+// in the language the app shows.
+//
+// The title of the dialog that asks for the picture in Settings ›
+// Appearance › Background picture.
+func BackgroundChooseTitle() string { return In(i18n.Locale()).BackgroundChooseTitle() }
+
+// BackgroundChooseTitle says "Choose a picture"
+// in the language of msgs.
+//
+// The title of the dialog that asks for the picture in Settings ›
+// Appearance › Background picture.
+func (msgs Messages) BackgroundChooseTitle() string {
+	return Catalog.Format(msgs.locale, "backgroundChooseTitle", nil)
+}
+
+// BackgroundContrast says "Contrast"
+// in the language the app shows.
+//
+// A slider in Settings › Appearance › Background picture, from 50% to
+// 200%.
+func BackgroundContrast() string { return In(i18n.Locale()).BackgroundContrast() }
+
+// BackgroundContrast says "Contrast"
+// in the language of msgs.
+//
+// A slider in Settings › Appearance › Background picture, from 50% to
+// 200%.
+func (msgs Messages) BackgroundContrast() string {
+	return Catalog.Format(msgs.locale, "backgroundContrast", nil)
+}
+
+// BackgroundDescription says "A picture or animated GIF of your own behind the app, over every theme. MixMusic keeps a copy of it in its data folder."
+// in the language the app shows.
+//
+// Under Picture in Settings › Appearance › Background picture, while
+// there is no picture.
+func BackgroundDescription() string { return In(i18n.Locale()).BackgroundDescription() }
+
+// BackgroundDescription says "A picture or animated GIF of your own behind the app, over every theme. MixMusic keeps a copy of it in its data folder."
+// in the language of msgs.
+//
+// Under Picture in Settings › Appearance › Background picture, while
+// there is no picture.
+func (msgs Messages) BackgroundDescription() string {
+	return Catalog.Format(msgs.locale, "backgroundDescription", nil)
+}
+
+// BackgroundDim says "Dim"
+// in the language the app shows.
+//
+// A slider in Settings › Appearance › Background picture, from 0% to
+// 85%.
+func BackgroundDim() string { return In(i18n.Locale()).BackgroundDim() }
+
+// BackgroundDim says "Dim"
+// in the language of msgs.
+//
+// A slider in Settings › Appearance › Background picture, from 0% to
+// 85%.
+func (msgs Messages) BackgroundDim() string {
+	return Catalog.Format(msgs.locale, "backgroundDim", nil)
+}
+
+// BackgroundDimDescription says "Lays the theme's ground colour over the picture: it darkens the picture in a dark theme and lightens it in a light one."
+// in the language the app shows.
+//
+// Under Dim in Settings › Appearance › Background picture.
+func BackgroundDimDescription() string { return In(i18n.Locale()).BackgroundDimDescription() }
+
+// BackgroundDimDescription says "Lays the theme's ground colour over the picture: it darkens the picture in a dark theme and lightens it in a light one."
+// in the language of msgs.
+//
+// Under Dim in Settings › Appearance › Background picture.
+func (msgs Messages) BackgroundDimDescription() string {
+	return Catalog.Format(msgs.locale, "backgroundDimDescription", nil)
+}
+
+// BackgroundDimHeld says "Held at {percent}% so that muted text stays easy to read over the picture."
+// in the language the app shows.
+//
+// A note under Dim in Settings › Appearance › Background picture, while
+// the dim is higher than the slider says because the picture is too bright
+// (or, in a light theme, too dark) for the text. {percent} is a whole
+// number from 1 to 100.
+func BackgroundDimHeld(percent int) string { return In(i18n.Locale()).BackgroundDimHeld(percent) }
+
+// BackgroundDimHeld says "Held at {percent}% so that muted text stays easy to read over the picture."
+// in the language of msgs.
+//
+// A note under Dim in Settings › Appearance › Background picture, while
+// the dim is higher than the slider says because the picture is too bright
+// (or, in a light theme, too dark) for the text. {percent} is a whole
+// number from 1 to 100.
+func (msgs Messages) BackgroundDimHeld(percent int) string {
+	return Catalog.Format(msgs.locale, "backgroundDimHeld", map[string]any{"percent": percent})
+}
+
+// BackgroundFailed says "Couldn't use {file} as the picture: {error}"
+// in the language the app shows.
+//
+// A toast, when a file chosen in Settings › Appearance › Background
+// picture was refused: the picture shown stays. {file} is the file's name,
+// {error} is why, as backgroundNotPicture.
+func BackgroundFailed(file string, error string) string {
+	return In(i18n.Locale()).BackgroundFailed(file, error)
+}
+
+// BackgroundFailed says "Couldn't use {file} as the picture: {error}"
+// in the language of msgs.
+//
+// A toast, when a file chosen in Settings › Appearance › Background
+// picture was refused: the picture shown stays. {file} is the file's name,
+// {error} is why, as backgroundNotPicture.
+func (msgs Messages) BackgroundFailed(file string, error string) string {
+	return Catalog.Format(msgs.locale, "backgroundFailed", map[string]any{"file": file, "error": error})
+}
+
+// BackgroundFilterPictures says "Pictures"
+// in the language the app shows.
+//
+// The name of the type of file the picture dialog of Settings ›
+// Appearance › Background picture shows: PNG, JPEG, WebP and GIF.
+func BackgroundFilterPictures() string { return In(i18n.Locale()).BackgroundFilterPictures() }
+
+// BackgroundFilterPictures says "Pictures"
+// in the language of msgs.
+//
+// The name of the type of file the picture dialog of Settings ›
+// Appearance › Background picture shows: PNG, JPEG, WebP and GIF.
+func (msgs Messages) BackgroundFilterPictures() string {
+	return Catalog.Format(msgs.locale, "backgroundFilterPictures", nil)
+}
+
+// BackgroundFit says "Fit"
+// in the language the app shows.
+//
+// The title of the choice in Settings › Appearance › Background picture
+// of how the picture sits behind the window.
+func BackgroundFit() string { return In(i18n.Locale()).BackgroundFit() }
+
+// BackgroundFit says "Fit"
+// in the language of msgs.
+//
+// The title of the choice in Settings › Appearance › Background picture
+// of how the picture sits behind the window.
+func (msgs Messages) BackgroundFit() string {
+	return Catalog.Format(msgs.locale, "backgroundFit", nil)
+}
+
+// BackgroundFitDescription says "Fill crops the picture to the window around the point you click on it. Fit shows all of it on the theme's ground."
+// in the language the app shows.
+//
+// Under Fit in Settings › Appearance › Background picture.
+func BackgroundFitDescription() string { return In(i18n.Locale()).BackgroundFitDescription() }
+
+// BackgroundFitDescription says "Fill crops the picture to the window around the point you click on it. Fit shows all of it on the theme's ground."
+// in the language of msgs.
+//
+// Under Fit in Settings › Appearance › Background picture.
+func (msgs Messages) BackgroundFitDescription() string {
+	return Catalog.Format(msgs.locale, "backgroundFitDescription", nil)
+}
+
+// BackgroundFitFill says "Fill"
+// in the language the app shows.
+//
+// A choice of Fit in Settings › Appearance › Background picture: the
+// picture is cropped to fill the window.
+func BackgroundFitFill() string { return In(i18n.Locale()).BackgroundFitFill() }
+
+// BackgroundFitFill says "Fill"
+// in the language of msgs.
+//
+// A choice of Fit in Settings › Appearance › Background picture: the
+// picture is cropped to fill the window.
+func (msgs Messages) BackgroundFitFill() string {
+	return Catalog.Format(msgs.locale, "backgroundFitFill", nil)
+}
+
+// BackgroundFitWhole says "Fit"
+// in the language the app shows.
+//
+// A choice of Fit in Settings › Appearance › Background picture: the
+// whole picture shows, on the theme's ground.
+func BackgroundFitWhole() string { return In(i18n.Locale()).BackgroundFitWhole() }
+
+// BackgroundFitWhole says "Fit"
+// in the language of msgs.
+//
+// A choice of Fit in Settings › Appearance › Background picture: the
+// whole picture shows, on the theme's ground.
+func (msgs Messages) BackgroundFitWhole() string {
+	return Catalog.Format(msgs.locale, "backgroundFitWhole", nil)
+}
+
+// BackgroundFocalHint says "Click the picture to choose the part that stays in view."
+// in the language the app shows.
+//
+// Under Picture in Settings › Appearance › Background picture, while a
+// picture is chosen and Fit is Fill.
+func BackgroundFocalHint() string { return In(i18n.Locale()).BackgroundFocalHint() }
+
+// BackgroundFocalHint says "Click the picture to choose the part that stays in view."
+// in the language of msgs.
+//
+// Under Picture in Settings › Appearance › Background picture, while a
+// picture is chosen and Fit is Fill.
+func (msgs Messages) BackgroundFocalHint() string {
+	return Catalog.Format(msgs.locale, "backgroundFocalHint", nil)
+}
+
+// BackgroundMiniPlayer says "In the mini player"
+// in the language the app shows.
+//
+// The title of a switch in Settings › Appearance › Background picture
+// that shows the picture in the mini player too.
+func BackgroundMiniPlayer() string { return In(i18n.Locale()).BackgroundMiniPlayer() }
+
+// BackgroundMiniPlayer says "In the mini player"
+// in the language of msgs.
+//
+// The title of a switch in Settings › Appearance › Background picture
+// that shows the picture in the mini player too.
+func (msgs Messages) BackgroundMiniPlayer() string {
+	return Catalog.Format(msgs.locale, "backgroundMiniPlayer", nil)
+}
+
+// BackgroundMissing says "The copy of the picture in MixMusic's data folder is missing, so MixMusic forgot it. Choose a picture again."
+// in the language the app shows.
+//
+// A note in Settings › Appearance › Background picture, in place of the
+// picture, when the copy could not be found as MixMusic started.
+func BackgroundMissing() string { return In(i18n.Locale()).BackgroundMissing() }
+
+// BackgroundMissing says "The copy of the picture in MixMusic's data folder is missing, so MixMusic forgot it. Choose a picture again."
+// in the language of msgs.
+//
+// A note in Settings › Appearance › Background picture, in place of the
+// picture, when the copy could not be found as MixMusic started.
+func (msgs Messages) BackgroundMissing() string {
+	return Catalog.Format(msgs.locale, "backgroundMissing", nil)
+}
+
+// BackgroundNotPicture says "it isn't a PNG, JPEG, WebP or GIF picture"
+// in the language the app shows.
+//
+// Why a file was refused as the picture, in the {error} of
+// backgroundFailed.
+func BackgroundNotPicture() string { return In(i18n.Locale()).BackgroundNotPicture() }
+
+// BackgroundNotPicture says "it isn't a PNG, JPEG, WebP or GIF picture"
+// in the language of msgs.
+//
+// Why a file was refused as the picture, in the {error} of
+// backgroundFailed.
+func (msgs Messages) BackgroundNotPicture() string {
+	return Catalog.Format(msgs.locale, "backgroundNotPicture", nil)
+}
+
+// BackgroundNowPlaying says "The now playing page shows its own ground, chosen under Now playing ground, in place of the picture."
+// in the language the app shows.
+//
+// A note in Settings › Appearance › Background picture, while Now
+// playing ground is not the theme's.
+func BackgroundNowPlaying() string { return In(i18n.Locale()).BackgroundNowPlaying() }
+
+// BackgroundNowPlaying says "The now playing page shows its own ground, chosen under Now playing ground, in place of the picture."
+// in the language of msgs.
+//
+// A note in Settings › Appearance › Background picture, while Now
+// playing ground is not the theme's.
+func (msgs Messages) BackgroundNowPlaying() string {
+	return Catalog.Format(msgs.locale, "backgroundNowPlaying", nil)
+}
+
+// BackgroundPanels says "Panels"
+// in the language the app shows.
+//
+// A slider in Settings › Appearance › Background picture, from 15% to
+// 100%.
+func BackgroundPanels() string { return In(i18n.Locale()).BackgroundPanels() }
+
+// BackgroundPanels says "Panels"
+// in the language of msgs.
+//
+// A slider in Settings › Appearance › Background picture, from 15% to
+// 100%.
+func (msgs Messages) BackgroundPanels() string {
+	return Catalog.Format(msgs.locale, "backgroundPanels", nil)
+}
+
+// BackgroundPanelsDescription says "How much the sidebar, the side panel, the player bar, the search box and the dialogs cover the picture."
+// in the language the app shows.
+//
+// Under Panels in Settings › Appearance › Background picture.
+func BackgroundPanelsDescription() string { return In(i18n.Locale()).BackgroundPanelsDescription() }
+
+// BackgroundPanelsDescription says "How much the sidebar, the side panel, the player bar, the search box and the dialogs cover the picture."
+// in the language of msgs.
+//
+// Under Panels in Settings › Appearance › Background picture.
+func (msgs Messages) BackgroundPanelsDescription() string {
+	return Catalog.Format(msgs.locale, "backgroundPanelsDescription", nil)
+}
+
+// BackgroundPicture says "Picture"
+// in the language the app shows.
+//
+// The title of the first row of the group Background picture, in Settings
+// › Appearance, with the thumbnail and its buttons.
+func BackgroundPicture() string { return In(i18n.Locale()).BackgroundPicture() }
+
+// BackgroundPicture says "Picture"
+// in the language of msgs.
+//
+// The title of the first row of the group Background picture, in Settings
+// › Appearance, with the thumbnail and its buttons.
+func (msgs Messages) BackgroundPicture() string {
+	return Catalog.Format(msgs.locale, "backgroundPicture", nil)
+}
+
+// BackgroundPreparing says "Preparing the picture…"
+// in the language the app shows.
+//
+// Under Picture in Settings › Appearance › Background picture, while
+// MixMusic reads the chosen file and keeps its copy.
+func BackgroundPreparing() string { return In(i18n.Locale()).BackgroundPreparing() }
+
+// BackgroundPreparing says "Preparing the picture…"
+// in the language of msgs.
+//
+// Under Picture in Settings › Appearance › Background picture, while
+// MixMusic reads the chosen file and keeps its copy.
+func (msgs Messages) BackgroundPreparing() string {
+	return Catalog.Format(msgs.locale, "backgroundPreparing", nil)
+}
+
+// BackgroundRemove says "Remove"
+// in the language the app shows.
+//
+// A button in Settings › Appearance › Background picture that removes
+// the picture and the copy MixMusic kept.
+func BackgroundRemove() string { return In(i18n.Locale()).BackgroundRemove() }
+
+// BackgroundRemove says "Remove"
+// in the language of msgs.
+//
+// A button in Settings › Appearance › Background picture that removes
+// the picture and the copy MixMusic kept.
+func (msgs Messages) BackgroundRemove() string {
+	return Catalog.Format(msgs.locale, "backgroundRemove", nil)
+}
+
+// BackgroundShow says "Show the picture"
+// in the language the app shows.
+//
+// The title of a switch in Settings › Appearance › Background picture
+// that turns the picture off while keeping it.
+func BackgroundShow() string { return In(i18n.Locale()).BackgroundShow() }
+
+// BackgroundShow says "Show the picture"
+// in the language of msgs.
+//
+// The title of a switch in Settings › Appearance › Background picture
+// that turns the picture off while keeping it.
+func (msgs Messages) BackgroundShow() string {
+	return Catalog.Format(msgs.locale, "backgroundShow", nil)
+}
+
+// BackgroundShowDescription says "Turn it off to see the theme's own ground again. MixMusic keeps the picture."
+// in the language the app shows.
+//
+// Under Show the picture in Settings › Appearance › Background picture.
+func BackgroundShowDescription() string { return In(i18n.Locale()).BackgroundShowDescription() }
+
+// BackgroundShowDescription says "Turn it off to see the theme's own ground again. MixMusic keeps the picture."
+// in the language of msgs.
+//
+// Under Show the picture in Settings › Appearance › Background picture.
+func (msgs Messages) BackgroundShowDescription() string {
+	return Catalog.Format(msgs.locale, "backgroundShowDescription", nil)
+}
+
+// BackgroundStill says "Your system asks for less motion, so the GIF holds its first frame."
+// in the language the app shows.
+//
+// A note under Picture in Settings › Appearance › Background picture,
+// while a GIF is chosen and the system asks for less motion.
+func BackgroundStill() string { return In(i18n.Locale()).BackgroundStill() }
+
+// BackgroundStill says "Your system asks for less motion, so the GIF holds its first frame."
+// in the language of msgs.
+//
+// A note under Picture in Settings › Appearance › Background picture,
+// while a GIF is chosen and the system asks for less motion.
+func (msgs Messages) BackgroundStill() string {
+	return Catalog.Format(msgs.locale, "backgroundStill", nil)
+}
+
+// BackgroundThumbnail says "The picture behind the app"
+// in the language the app shows.
+//
+// The accessible name of the thumbnail in Settings › Appearance ›
+// Background picture.
+func BackgroundThumbnail() string { return In(i18n.Locale()).BackgroundThumbnail() }
+
+// BackgroundThumbnail says "The picture behind the app"
+// in the language of msgs.
+//
+// The accessible name of the thumbnail in Settings › Appearance ›
+// Background picture.
+func (msgs Messages) BackgroundThumbnail() string {
+	return Catalog.Format(msgs.locale, "backgroundThumbnail", nil)
+}
+
+// BackgroundTitle says "Background picture"
+// in the language the app shows.
+//
+// The title of the group in Settings › Appearance, after the theme's
+// options, that sets the picture or animated GIF of the user's own behind
+// the app.
+func BackgroundTitle() string { return In(i18n.Locale()).BackgroundTitle() }
+
+// BackgroundTitle says "Background picture"
+// in the language of msgs.
+//
+// The title of the group in Settings › Appearance, after the theme's
+// options, that sets the picture or animated GIF of the user's own behind
+// the app.
+func (msgs Messages) BackgroundTitle() string {
+	return Catalog.Format(msgs.locale, "backgroundTitle", nil)
+}
+
+// BackgroundTooLarge says "it is over 300 MB"
+// in the language the app shows.
+//
+// Why a file was refused as the picture, in the {error} of
+// backgroundFailed.
+func BackgroundTooLarge() string { return In(i18n.Locale()).BackgroundTooLarge() }
+
+// BackgroundTooLarge says "it is over 300 MB"
+// in the language of msgs.
+//
+// Why a file was refused as the picture, in the {error} of
+// backgroundFailed.
+func (msgs Messages) BackgroundTooLarge() string {
+	return Catalog.Format(msgs.locale, "backgroundTooLarge", nil)
+}
+
+// BackgroundTooManyFrames says "it has too many frames to keep at a size that shows well"
+// in the language the app shows.
+//
+// Why a GIF was refused as the picture, in the {error} of backgroundFailed.
+func BackgroundTooManyFrames() string { return In(i18n.Locale()).BackgroundTooManyFrames() }
+
+// BackgroundTooManyFrames says "it has too many frames to keep at a size that shows well"
+// in the language of msgs.
+//
+// Why a GIF was refused as the picture, in the {error} of backgroundFailed.
+func (msgs Messages) BackgroundTooManyFrames() string {
+	return Catalog.Format(msgs.locale, "backgroundTooManyFrames", nil)
+}
+
+// BackgroundTooManyPixels says "it has more than 80,000,000 pixels"
+// in the language the app shows.
+//
+// Why a file was refused as the picture, in the {error} of
+// backgroundFailed.
+func BackgroundTooManyPixels() string { return In(i18n.Locale()).BackgroundTooManyPixels() }
+
+// BackgroundTooManyPixels says "it has more than 80,000,000 pixels"
+// in the language of msgs.
+//
+// Why a file was refused as the picture, in the {error} of
+// backgroundFailed.
+func (msgs Messages) BackgroundTooManyPixels() string {
+	return Catalog.Format(msgs.locale, "backgroundTooManyPixels", nil)
+}
+
+// BackgroundUnreadable says "The copy of the picture in MixMusic's data folder couldn't be read, so MixMusic forgot it. Choose a picture again."
+// in the language the app shows.
+//
+// A note in Settings › Appearance › Background picture, in place of the
+// picture, when the copy could not be read.
+func BackgroundUnreadable() string { return In(i18n.Locale()).BackgroundUnreadable() }
+
+// BackgroundUnreadable says "The copy of the picture in MixMusic's data folder couldn't be read, so MixMusic forgot it. Choose a picture again."
+// in the language of msgs.
+//
+// A note in Settings › Appearance › Background picture, in place of the
+// picture, when the copy could not be read.
+func (msgs Messages) BackgroundUnreadable() string {
+	return Catalog.Format(msgs.locale, "backgroundUnreadable", nil)
+}
+
 // BackupAbout says "Saves your library, settings and add-ons in a file, to restore here or on another computer."
 // in the language the app shows.
 //

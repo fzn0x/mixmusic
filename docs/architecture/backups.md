@@ -6,7 +6,7 @@ ask for them.
 
 - **A backup** is a zip of the files of the data folder of the parts
   ticked (`backup.Part`): Library (`library.json`, `plays.jsonl`,
-  `local-copies.json`, `taste.json`, `mix-covers/`), Settings (`settings.json`),
+  `local-copies.json`, `taste.json`, `mix-covers/`), Settings (`settings.json`, `background/`),
   Add-ons (`addons/`), Queue (`queue.json`, `positions.json`), and
   Downloads, a `downloads.json` made of `downloads.Manager.Listing`, not
   a file of the folder. Each part names its files, so that nothing else,
@@ -23,7 +23,9 @@ ask for them.
 - **A new format** comes with any path a part gains, so that an older
   MixMusic says the backup is of a newer version rather than damaged, as
   it would of an entry of no part it knows. Format 2 (0.5.14) has the
-  taste profile in the Library part; a backup of format 1 opens as is.
+  taste profile in the Library part and the background picture, the
+  `background/` folder, in the Settings part; a backup of format 1 opens
+  as is.
 - **A restore** (`Backup.Stage`) moves what is ticked into
   `restore/next/files`, then makes it fit this computer: the songs of
   music files move to the folder here that matches theirs

@@ -34,10 +34,10 @@ func (s *shell) playerBar(c *ui.Context) {
 		if k.dark {
 			shade = 0.4
 		}
-		bar.Margin(0, floatMargin, floatMargin).PaddingStart(9).PaddingEnd(floatEnd).Radius(k.radius).Background(col(over(nrgba(k.surface2), nrgba(k.bg)))).
+		bar.Margin(0, floatMargin, floatMargin).PaddingStart(9).PaddingEnd(floatEnd).Radius(k.radius).Background(s.panelFill(k.surface2)).
 			Shadow(0, 6, 20, -6, ui.RGBA(0, 0, 0, float32(shade)))
 	} else {
-		bar.Background(k.surface).BorderWidth(1, 0, 0, 0).BorderColor(k.border)
+		bar.Background(s.panelFill(k.surface)).BorderWidth(1, 0, 0, 0).BorderColor(k.border)
 	}
 	s.groundUnderBar(c, bar)
 	bar.Children(func() {

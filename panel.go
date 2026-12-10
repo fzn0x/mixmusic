@@ -102,7 +102,7 @@ func (s *shell) queueEntries(c *ui.Context) {
 	if s.queuePicking() {
 		foot += pickBar + pickGap
 	}
-	ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 12, foot).Children(func() {
+	ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 12, foot).HandleInput(s.swipe.fingersLeft).Children(func() {
 		if cur, ok := s.st.Current(); ok {
 			ui.Text(c, k.words(locales.NowPlayingTitle())).FontSize(k.smallSize()).TextColor(k.accent).Padding(0, 8, 6)
 			s.queueRow(c, at, cur, true)
@@ -141,7 +141,8 @@ const queueRowHeight = 56
 func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 	k := &s.lk
 	t := it.Track
-	row := ui.Row(c.Key("q-"+it.UID)).Height(queueRowHeight).Padding(0, 8).Gap(10).Radius(k.radiusSm).Cursor(ui.CursorDefault)
+	rowKey := "q-" + it.UID
+	row := ui.Row(c.Key(rowKey)).Height(queueRowHeight).Padding(0, 8).Gap(10).Radius(k.radiusSm).Cursor(ui.CursorDefault)
 	ink, sub := k.text, k.muted
 	skipped := it.Skip != "" && !current
 	missing := s.missingFile(t)
@@ -162,15 +163,23 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 	row.ContextMenu(menu)
 	// While entries are selected, a click selects, and a double click is
 	// two of them.
-	if row.DoubleClicked() && !current && !s.queuePicking() {
+	swiped := s.swipe.swiped(rowKey)
+	if row.DoubleClicked() && !current && !s.queuePicking() && !swiped {
 		s.p.PlayAt(i)
 	}
-	s.queuePickRow(c, row, i, it, current)
+	s.queuePickRow(c, row, i, it, current, swiped)
 	if !current {
-		s.reorderable(row, it.UID, i)
+		s.reorderable(c, row, it.UID, i)
+	}
+	slid := s.swipeEntry(c, row, rowKey, it, current)
+	if slid != 0 {
+		row.Translate(slid, 0)
 	}
 	hovered := hovers(c, row)
 	row.Children(func() {
+		if slid != 0 {
+			s.swipeStrip(c, rowKey, slid, s.queueSwipeActs(it, current))
+		}
 		s.queuePickBox(c, i, it)
 		art := s.buttonBase(c.Key("q-art-"+it.UID)).Size(40, 40).Shrink(0).Label(locales.PanelPlayTrack(t.Title)).Cursor(ui.CursorPointer)
 		if art.Clicked() {
@@ -219,7 +228,7 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 		}
 		if !current && hovered && !s.queuePicking() {
 			if s.iconButton(c, "q-remove-"+it.UID, "close", locales.PanelRemoveTrack(t.Title), false, 14).Clicked() {
-				s.p.RemoveAt(i)
+				s.takeFromQueue(it.UID, t.Title)
 			}
 		}
 		// A finger has no right click, and holding an entry drags it: on a
@@ -237,8 +246,11 @@ type queueDrag struct{ uid string }
 // reorderable lets the user drag the upcoming entry of uid, at i, onto
 // another, which takes it in its place, as the web interface's queue does:
 // a line of the accent over an entry shows where it would go.
-func (s *shell) reorderable(row ui.Element, uid string, i int) {
-	row.Drag(queueDrag{uid})
+func (s *shell) reorderable(c *ui.Context, row ui.Element, uid string, i int) {
+	// With Shift held at the press the row slides instead (rowswipe.go).
+	if dragsRow(c, row) {
+		row.Drag(queueDrag{uid})
+	}
 	if row.Dragging() {
 		row.Opacity(0.4)
 	}
@@ -717,7 +729,7 @@ func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
 			s.notes = append(s.notes, notice(locales.PanelPlaysNext(t.Title)))
 		}
 		if queued != s.st.Index && m.Item(locales.PanelRemoveFromQueue()).Chosen() {
-			s.p.RemoveAt(queued)
+			s.takeFromQueueAt(queued)
 		}
 	default:
 		if m.Item(locales.PlayerPlay()).Chosen() {

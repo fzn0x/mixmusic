@@ -89,7 +89,8 @@ func (s *shell) trackSwipes(t media.Track) mobile.SwipeOptions {
 // trackRowBody is the row of a track itself, as trackRow shows it.
 func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tracks []media.Track, current bool, o trackListOptions) {
 	k := &s.lk
-	row := ui.Row(c.Key(key+"-"+count(i)+"-"+t.ID)).Height(k.row).Padding(0, 8).Gap(16).Radius(k.radiusSm)
+	rowKey := key + "-" + count(i) + "-" + t.ID
+	row := ui.Row(c.Key(rowKey)).Height(k.row).Padding(0, 8).Gap(16).Radius(k.radiusSm)
 	ink, sub := k.text, k.muted
 	disliked := s.a.IsDisliked(t.ID)
 	missing := s.missingFile(t)
@@ -114,10 +115,11 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 	// click is two of them. On a phone or a tablet a tap plays, as a
 	// finger has no double click (#891); held, it opens the menu, and
 	// lifted then, it taps nothing.
-	if (row.DoubleClicked() || onPhone && row.Clicked()) && !s.picking(key) {
+	swiped := s.swipe.swiped(rowKey)
+	if (row.DoubleClicked() || onPhone && row.Clicked()) && !s.picking(key) && !swiped {
 		play()
 	}
-	s.pickRow(row, key, i, t, tracks, current)
+	s.pickRow(row, key, i, t, tracks, current, swiped)
 	menu := func(m *ui.Menu) {
 		s.trackMenu(m, t)
 		if o.menu != nil {
@@ -127,6 +129,10 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 	}
 	row.ContextMenu(menu)
 	s.queueKeys(row, t)
+	slid := s.swipeTrack(c, row, rowKey, t)
+	if slid != 0 {
+		row.Translate(slid, 0)
+	}
 	hovered := hovers(c, row)
 	// A phone's row has no room for a computer's columns of the album and
 	// the plays: with them, the title's column, which starts from nothing,
@@ -143,6 +149,9 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 		art = 48
 	}
 	row.Children(func() {
+		if slid != 0 {
+			s.swipeStrip(c, rowKey, slid, s.trackSwipeActs(t))
+		}
 		s.pickBox(c, key, i, t, tracks)
 		lead := s.buttonBase(c.Key(key+"-lead-"+count(i))).Size(art, art).Shrink(0).Cursor(ui.CursorPointer)
 		label := locales.TracksPlay(t.Title)
@@ -154,7 +163,7 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 			play()
 		}
 		if o.move != nil {
-			s.movable(row, lead, key, i, len(tracks), o.move)
+			s.movable(c, row, lead, key, i, len(tracks), o.move)
 		}
 		lead.Children(func() {
 			switch {

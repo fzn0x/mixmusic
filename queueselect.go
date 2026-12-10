@@ -80,8 +80,9 @@ func (s *shell) queuePickRange(i int) {
 // queuePickRow makes row, the entry it at i of the queue, select as
 // queuePickClick tells, and shows it selected: tinted, but the current
 // one, which the accent floods.
-func (s *shell) queuePickRow(c *ui.Context, row ui.Element, i int, it player.Item, current bool) {
-	if row.Clicked() {
+func (s *shell) queuePickRow(c *ui.Context, row ui.Element, i int, it player.Item, current, swiped bool) {
+	// A press that swiped the row is no click (rowswipe.go).
+	if row.Clicked() && !swiped {
 		s.queuePickClick(i, it.UID, row.ClickModifiers())
 	}
 	if current || !s.queuePicks.sel.Has(it.UID) {

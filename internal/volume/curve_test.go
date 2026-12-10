@@ -70,3 +70,17 @@ func TestCurves(t *testing.T) {
 		t.Errorf("Curves = %v", Curves)
 	}
 }
+
+// TestPosition inverts Gain on each curve.
+func TestPosition(t *testing.T) {
+	for _, c := range Curves {
+		for p := 0.05; p <= 1; p += 0.05 {
+			if got := c.Position(c.Gain(p)); math.Abs(got-p) > 1e-6 {
+				t.Errorf("%s: position %v comes back as %v", c, p, got)
+			}
+		}
+		if c.Position(0) != 0 || c.Position(1) != 1 || c.Position(math.NaN()) != 0 {
+			t.Errorf("%s: the ends move", c)
+		}
+	}
+}

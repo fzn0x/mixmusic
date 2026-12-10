@@ -1,0 +1,74 @@
+package main
+
+import (
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// Pausing or lowering the music while another app plays sound, in Settings
+// › Playback › Sound (#670): its switch, what the music does, and the
+// switch that plays it again when the other app goes quiet, which turns on
+// only while the first is on. They show only where MixMusic can tell that
+// another app plays sound.
+
+func init() {
+	addSettings(soundRows, 90, (*shell).otherAppsRow)
+	addSettings(soundRows, 91, (*shell).otherAppsActionRow)
+	addSettings(soundRows, 92, (*shell).otherAppsResumeRow)
+}
+
+// otherAppsRow is the switch that has the music give way.
+func (s *shell) otherAppsRow(c *ui.Context) {
+	if !settings.OtherAppsSupported || onPhone {
+		return
+	}
+	s.row(c, locales.OtherAppsPauseTitle(), locales.OtherAppsPauseDescription(), func() {
+		on := s.set.OtherApps.Pause
+		if s.switchOf(c.Key("other-apps"), &on).Label(locales.OtherAppsPauseTitle()).Changed() {
+			s.set.OtherApps.Pause = on
+			if !on {
+				s.set.OtherApps.Resume = false
+			}
+			s.save()
+		}
+	}, "pause", "duck", "lower", "call", "video", "game", "another app", "other app")
+}
+
+// otherAppsActionRow chooses between pausing the music and lowering it,
+// under the switch, while it is on.
+func (s *shell) otherAppsActionRow(c *ui.Context) {
+	if !settings.OtherAppsSupported || onPhone || !s.set.OtherApps.Pause {
+		return
+	}
+	s.row(c, locales.OtherAppsActionTitle(), locales.OtherAppsActionDescription(), func() {
+		at := 0
+		if s.set.OtherApps.Action == settings.OtherAppsLower {
+			at = 1
+		}
+		if s.segmented(c, "other-apps-action", locales.OtherAppsActionTitle(), &at,
+			locales.OtherAppsActionPause(), locales.OtherAppsActionLower()) {
+			s.set.OtherApps.Action = settings.OtherAppsPause
+			if at == 1 {
+				s.set.OtherApps.Action = settings.OtherAppsLower
+			}
+			s.save()
+		}
+	}, "pause", "lower", "duck", "quieter")
+}
+
+// otherAppsResumeRow plays the music again when the other app goes quiet.
+func (s *shell) otherAppsResumeRow(c *ui.Context) {
+	if !settings.OtherAppsSupported || onPhone {
+		return
+	}
+	s.row(c, locales.OtherAppsResumeTitle(), locales.OtherAppsResumeDescription(), func() {
+		off := !s.set.OtherApps.Pause
+		on := s.set.OtherApps.Resume
+		if s.switchOf(c.Key("other-apps-resume"), &on).Label(locales.OtherAppsResumeTitle()).Disabled(off).Changed() && !off {
+			s.set.OtherApps.Resume = on
+			s.save()
+		}
+	}, "resume", "play again", "quiet")
+}

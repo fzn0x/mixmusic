@@ -112,12 +112,13 @@ func (p *Player) setStreamVolume() {
 	p.stream.SetVolume(p.heardVolume())
 }
 
-// heardVolume is the volume the outputs play at: 0 while muted.
+// heardVolume is the volume the outputs play at: 0 while muted, and lower
+// while the music gives way to another app's sound (othersound.go).
 func (p *Player) heardVolume() float64 {
 	if p.s.Muted {
 		return 0
 	}
-	return p.s.Volume
+	return p.lowered(p.s.Volume)
 }
 
 // keptVolume returns the volume the settings keep of st: the computer's,

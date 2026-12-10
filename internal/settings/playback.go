@@ -121,6 +121,9 @@ type Playback struct {
 	// It is off at first, and does nothing on the system's default device,
 	// or where ExclusiveModes is false (exclusive.go).
 	ExclusiveMode bool `json:"exclusiveMode"`
+	// OtherApps is how the music gives way while another app plays sound
+	// (#670): paused or lowered, and played again when it goes quiet.
+	OtherApps OtherApps `json:"otherApps"`
 	// Autoplay continues with similar tracks when the queue ends.
 	Autoplay bool `json:"autoplay"`
 	// AutoplayPlays is how many of the songs Autoplay adds are by artists
@@ -257,6 +260,7 @@ func defaultPlayback() Playback {
 	p.SongClips = true
 	p.SkipParts = defaultSkipParts()
 	p.SleepTimer = defaultSleepTimer()
+	p.OtherApps = defaultOtherApps()
 	p.Identify = defaultIdentify()
 	p.Equalizer = defaultEqualizer()
 	p.VolumeCurve = volume.Natural
@@ -310,6 +314,7 @@ func (p Playback) clean(d Playback) Playback {
 	p.SoundMood = p.SoundMood.clean()
 	p.SkipParts = p.SkipParts.clean()
 	p.SleepTimer = p.SleepTimer.clean()
+	p.OtherApps = p.OtherApps.clean()
 	p.Identify = p.Identify.clean()
 	p.Volume = min(max(p.Volume, 0), 1)
 	p.VolumeCurve = cleanVolumeCurve(p.VolumeCurve, d.VolumeCurve)

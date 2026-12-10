@@ -75,6 +75,11 @@
     "name": ""
   },
   "exclusiveMode": false,
+  "otherApps": {
+    "pause": false,
+    "resume": false,
+    "action": "pause"
+  },
   "autoplay": true,
   "autoplayPlays": "balanced",
   "songSpeed": 1,

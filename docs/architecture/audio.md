@@ -256,6 +256,16 @@
   the visualizer and the plugins' analyser read while Spotify plays. It
   hears only while they read it; on macOS, which asks the user once, the
   tap is of WebKit's GPU process ([Spotify here](spotify-here.md#macos)).
+  `output.WatchOtherSound` (`othersound.go`, #670) tells the player whether
+  another app plays sound: on Windows (`othersound_windows.go`,
+  `sessions_windows.go`) it lists the audio sessions of the device in use
+  and of the default communications device each second, and reads each
+  active session of another process, outside the ones `Exclude` names,
+  every 100 ms, keeping the highest peak of 250 ms: above 0.015, times the
+  session's volume, and not muted, as the session's meter reads the stream
+  before its volume and mute. `IAudioVolumeDuckNotification` tells when a call
+  holds a communications stream. macOS and Linux (#671) fill in the same
+  `WatchOptions` and `OtherSound`, in files of their own.
   On phones and tablets it plays through `internal/phoneaudio`, a native
   module of MixMusic's own (#884): on iOS and iPadOS an `AVAudioEngine`,
   whose player node plays the periods, in the audio session of music, and

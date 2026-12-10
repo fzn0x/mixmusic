@@ -60,3 +60,26 @@ func Of(v float64) float64 {
 	v = min(max(v, 0), 1)
 	return math.Log(999*v*v+1) / math.Log(1000)
 }
+
+// Position is the position of the slider that plays at the gain g on c,
+// from 0 to 1: the inverse of Gain, found by halving, as the music that
+// gives way to another app's sound plays at a share of the gain it had
+// (#670).
+func (c Curve) Position(g float64) float64 {
+	if math.IsNaN(g) || g <= 0 {
+		return 0
+	}
+	if g >= 1 {
+		return 1
+	}
+	lo, hi := 0.0, 1.0
+	for range 40 {
+		mid := (lo + hi) / 2
+		if c.Gain(mid) < g {
+			lo = mid
+		} else {
+			hi = mid
+		}
+	}
+	return (lo + hi) / 2
+}

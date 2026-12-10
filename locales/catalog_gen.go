@@ -36150,6 +36150,154 @@ func (msgs Messages) OnTopStays() string {
 	return Catalog.Format(msgs.locale, "onTopStays", nil)
 }
 
+// OtherAppsActionDescription says "Pause stops the music. Lower keeps it playing at 20% of the volume, fading down in half a second and back up when the…"
+// in the language the app shows.
+//
+// Description of the choice under Pause when another app plays sound in
+// Settings › Playback › Sound: pause the music or lower it.
+func OtherAppsActionDescription() string { return In(i18n.Locale()).OtherAppsActionDescription() }
+
+// OtherAppsActionDescription says "Pause stops the music. Lower keeps it playing at 20% of the volume, fading down in half a second and back up when the…"
+// in the language of msgs.
+//
+// Description of the choice under Pause when another app plays sound in
+// Settings › Playback › Sound: pause the music or lower it.
+func (msgs Messages) OtherAppsActionDescription() string {
+	return Catalog.Format(msgs.locale, "otherAppsActionDescription", nil)
+}
+
+// OtherAppsActionLower says "Lower to 20%"
+// in the language the app shows.
+//
+// Option of the choice under Pause when another app plays sound in Settings
+// › Playback › Sound: lower the music to 20% of the volume.
+func OtherAppsActionLower() string { return In(i18n.Locale()).OtherAppsActionLower() }
+
+// OtherAppsActionLower says "Lower to 20%"
+// in the language of msgs.
+//
+// Option of the choice under Pause when another app plays sound in Settings
+// › Playback › Sound: lower the music to 20% of the volume.
+func (msgs Messages) OtherAppsActionLower() string {
+	return Catalog.Format(msgs.locale, "otherAppsActionLower", nil)
+}
+
+// OtherAppsActionPause says "Pause"
+// in the language the app shows.
+//
+// Option of the choice under Pause when another app plays sound in Settings
+// › Playback › Sound: pause the music.
+func OtherAppsActionPause() string { return In(i18n.Locale()).OtherAppsActionPause() }
+
+// OtherAppsActionPause says "Pause"
+// in the language of msgs.
+//
+// Option of the choice under Pause when another app plays sound in Settings
+// › Playback › Sound: pause the music.
+func (msgs Messages) OtherAppsActionPause() string {
+	return Catalog.Format(msgs.locale, "otherAppsActionPause", nil)
+}
+
+// OtherAppsActionTitle says "While another app plays sound"
+// in the language the app shows.
+//
+// Title of the choice under Pause when another app plays sound in Settings
+// › Playback › Sound: what the music does, pause or lower.
+func OtherAppsActionTitle() string { return In(i18n.Locale()).OtherAppsActionTitle() }
+
+// OtherAppsActionTitle says "While another app plays sound"
+// in the language of msgs.
+//
+// Title of the choice under Pause when another app plays sound in Settings
+// › Playback › Sound: what the music does, pause or lower.
+func (msgs Messages) OtherAppsActionTitle() string {
+	return Catalog.Format(msgs.locale, "otherAppsActionTitle", nil)
+}
+
+// OtherAppsPauseDescription says "Pauses or lowers the music when a video, a game or a call plays sound in another app on this computer. A short ding d…"
+// in the language the app shows.
+//
+// Description of the switch in Settings › Playback › Sound that has the
+// music give way while another app plays sound, on Windows.
+func OtherAppsPauseDescription() string { return In(i18n.Locale()).OtherAppsPauseDescription() }
+
+// OtherAppsPauseDescription says "Pauses or lowers the music when a video, a game or a call plays sound in another app on this computer. A short ding d…"
+// in the language of msgs.
+//
+// Description of the switch in Settings › Playback › Sound that has the
+// music give way while another app plays sound, on Windows.
+func (msgs Messages) OtherAppsPauseDescription() string {
+	return Catalog.Format(msgs.locale, "otherAppsPauseDescription", nil)
+}
+
+// OtherAppsPauseTitle says "Pause when another app plays sound"
+// in the language the app shows.
+//
+// Title of the switch in Settings › Playback › Sound that has the music
+// pause, or lower, while another app plays sound, on Windows.
+func OtherAppsPauseTitle() string { return In(i18n.Locale()).OtherAppsPauseTitle() }
+
+// OtherAppsPauseTitle says "Pause when another app plays sound"
+// in the language of msgs.
+//
+// Title of the switch in Settings › Playback › Sound that has the music
+// pause, or lower, while another app plays sound, on Windows.
+func (msgs Messages) OtherAppsPauseTitle() string {
+	return Catalog.Format(msgs.locale, "otherAppsPauseTitle", nil)
+}
+
+// OtherAppsPausedToast says "Paused: another app plays sound"
+// in the language the app shows.
+//
+// Toast when MixMusic paused the music because another app started to play
+// sound.
+func OtherAppsPausedToast() string { return In(i18n.Locale()).OtherAppsPausedToast() }
+
+// OtherAppsPausedToast says "Paused: another app plays sound"
+// in the language of msgs.
+//
+// Toast when MixMusic paused the music because another app started to play
+// sound.
+func (msgs Messages) OtherAppsPausedToast() string {
+	return Catalog.Format(msgs.locale, "otherAppsPausedToast", nil)
+}
+
+// OtherAppsResumeDescription says "Plays the music again once the other app has been quiet for 3 seconds. Only music that this setting paused plays agai…"
+// in the language the app shows.
+//
+// Description of the switch under Pause when another app plays sound in
+// Settings › Playback › Sound, which turns on only while that one is
+// on.
+func OtherAppsResumeDescription() string { return In(i18n.Locale()).OtherAppsResumeDescription() }
+
+// OtherAppsResumeDescription says "Plays the music again once the other app has been quiet for 3 seconds. Only music that this setting paused plays agai…"
+// in the language of msgs.
+//
+// Description of the switch under Pause when another app plays sound in
+// Settings › Playback › Sound, which turns on only while that one is
+// on.
+func (msgs Messages) OtherAppsResumeDescription() string {
+	return Catalog.Format(msgs.locale, "otherAppsResumeDescription", nil)
+}
+
+// OtherAppsResumeTitle says "Play again when it goes quiet"
+// in the language the app shows.
+//
+// Title of the switch under Pause when another app plays sound in Settings
+// › Playback › Sound: play the music again, or bring it back up, when
+// the other app goes quiet.
+func OtherAppsResumeTitle() string { return In(i18n.Locale()).OtherAppsResumeTitle() }
+
+// OtherAppsResumeTitle says "Play again when it goes quiet"
+// in the language of msgs.
+//
+// Title of the switch under Pause when another app plays sound in Settings
+// › Playback › Sound: play the music again, or bring it back up, when
+// the other app goes quiet.
+func (msgs Messages) OtherAppsResumeTitle() string {
+	return Catalog.Format(msgs.locale, "otherAppsResumeTitle", nil)
+}
+
 // OutputBack says "Playing on {name} again"
 // in the language the app shows.
 //

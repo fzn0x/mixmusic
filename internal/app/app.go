@@ -345,8 +345,10 @@ type App struct {
 	room roomState
 	// output is the audio output device the engine plays on.
 	output outputState
-	// videoPage is the page of the main window that plays the picture of
-	// music videos, while it is open.
+	// videoPage is the page of the window that plays the picture of music
+	// videos, the main window's or the mini player's (#685), while it is
+	// open: the stream scheme serves one page at a time, the window that
+	// shows the picture's.
 	videoPage atomic.Pointer[mygo.Page]
 	// miniOpen is set while the mini player is open, which the main
 	// window's frames ask without taking mu.

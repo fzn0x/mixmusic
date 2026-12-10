@@ -9,11 +9,11 @@ import (
 // dB is a ratio of amplitudes in decibels.
 func dB(ratio float64) float64 { return 20 * math.Log10(ratio) }
 
-// TestFadeGainsKeepTheLoudness has two unlike songs dip no more than 1.5
-// dB through a fade, against the 3 dB of a straight line, and two alike
-// songs rise no more than 1.5 dB, at every point of it (#655).
+// TestFadeGainsKeepTheLoudness has two unlike songs keep their loudness
+// all through a fade, against the 3 dB a straight line dips, and two alike
+// songs rise by 3 dB at most, at the middle (#655, #656).
 func TestFadeGainsKeepTheLoudness(t *testing.T) {
-	const slack = 0.01 // dB: the bound is 10*log10(1/sqrt(2)) = -1.505
+	const slack = 0.01 // dB: two alike songs rise 20*log10(sqrt(2)) = 3.01
 	var dip, rise, line float64
 	for i := 0; i <= 1000; i++ {
 		u := float64(i) / 1000
@@ -27,11 +27,14 @@ func TestFadeGainsKeepTheLoudness(t *testing.T) {
 			t.Fatalf("gains %v, %v at %v", in, out, u)
 		}
 	}
-	if dip < -1.5-slack || dip > -1.4 {
-		t.Errorf("unlike songs dip %.3f dB, want 1.5 at most", -dip)
+	if dip < -slack {
+		t.Errorf("unlike songs dip %.3f dB, want none", -dip)
 	}
-	if rise > 1.5+slack || rise < 1.4 {
-		t.Errorf("alike songs rise %.3f dB, want 1.5 at most", rise)
+	if rise > 3.01+slack || rise < 3 {
+		t.Errorf("alike songs rise %.3f dB, want 3 at most", rise)
+	}
+	if in, out := fadeGains(0.5); math.Abs(in-math.Sqrt2/2) > 1e-12 || math.Abs(out-math.Sqrt2/2) > 1e-12 {
+		t.Errorf("halfway: %v, %v, want each at 0.71", in, out)
 	}
 	if line > -3+slack {
 		t.Errorf("a straight line dips %.3f dB, as the issue has it: 3", -line)
@@ -61,9 +64,10 @@ func rms(pcm []float32, from, to int) float64 {
 // TestEngineFadeKeepsTheLoudness crossfades two songs through the engine,
 // over 2.5, 12 and 30 seconds, and measures the output's loudness through
 // the fade, a quarter of a second at a time, against that of one song
-// alone: two unlike songs, of two tones, dip 1.5 dB at most, and two alike
-// ones, of one tone, rise 1.5 dB at most. The decks' buffers and the fade
-// cover 30 seconds: the track fading in plays through them with no gap.
+// alone: two unlike songs, of two tones, keep their loudness, and two
+// alike ones, of one tone, rise 3 dB at most, the limiter on. The decks'
+// buffers and the fade cover 30 seconds: the track fading in plays through
+// them with no gap.
 func TestEngineFadeKeepsTheLoudness(t *testing.T) {
 	const slack = 0.1 // dB, for the windows' cross terms
 	for _, c := range []struct {
@@ -72,10 +76,10 @@ func TestEngineFadeKeepsTheLoudness(t *testing.T) {
 		low, high  float64 // the loudness through the fade, dB: its bounds
 		wantAround float64 // the dB at the middle
 	}{
-		{"unlike", 375, 500, -1.5 - slack, slack, -1.5},
+		{"unlike", 375, 500, -slack, slack, 0},
 		// 375 Hz has a period of 128 frames, a whole quantum: the songs'
 		// phases meet at the fade's start, as the engine starts it.
-		{"alike", 375, 375, -slack, 1.5 + slack, 1.5},
+		{"alike", 375, 375, -slack, 3.01 + slack, 3.01},
 	} {
 		for _, fade := range []time.Duration{2500 * time.Millisecond, 12 * time.Second, 30 * time.Second} {
 			t.Run(c.name+" over "+fade.String(), func(t *testing.T) {
@@ -86,6 +90,10 @@ func TestEngineFadeKeepsTheLoudness(t *testing.T) {
 				floatWAV(t, first, sine(c.out, float64(at+n+Rate)/Rate))
 				floatWAV(t, next, sine(c.in, float64(n+Rate)/Rate))
 				e, dev, _ := newTestEngine(t)
+				// With the limiter, which songs at 0.5 never reach.
+				e.mu.Lock()
+				e.limit.off = false
+				e.mu.Unlock()
 				if err := e.Load(first, Cue{}); err != nil {
 					t.Fatal(err)
 				}

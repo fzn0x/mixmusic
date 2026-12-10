@@ -152,7 +152,7 @@ func (a *App) dislikeGoPlayer(p *player.Player, t media.Track, disliked bool) {
 type playerServices struct{ a *App }
 
 func playerSource(src PlaybackSource) player.Source {
-	return player.Source{Mode: player.Mode(src.Mode), URL: src.URL, SurroundURL: src.SurroundURL, Track: src.Track, Live: src.Live,
+	return player.Source{Mode: player.Mode(src.Mode), URL: src.URL, SurroundURL: src.SurroundURL, Track: src.Track, Live: src.Live, File: src.File,
 		AudioTracks: src.AudioTracks, AudioTrack: src.AudioTrack}
 }
 

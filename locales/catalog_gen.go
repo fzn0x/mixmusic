@@ -36192,6 +36192,222 @@ func (msgs Messages) OverlayTitle() string {
 	return Catalog.Format(msgs.locale, "overlayTitle", nil)
 }
 
+// OwnFileAbout says "Choose a file of the music on this computer. It plays for this song wherever the song shows: the queue, playlists, mi…"
+// in the language the app shows.
+//
+// The text at the top of the dialog Play my own file…, from the menu of a
+// YouTube Music or Spotify track: what choosing a file does.
+func OwnFileAbout() string { return In(i18n.Locale()).OwnFileAbout() }
+
+// OwnFileAbout says "Choose a file of the music on this computer. It plays for this song wherever the song shows: the queue, playlists, mi…"
+// in the language of msgs.
+//
+// The text at the top of the dialog Play my own file…, from the menu of a
+// YouTube Music or Spotify track: what choosing a file does.
+func (msgs Messages) OwnFileAbout() string {
+	return Catalog.Format(msgs.locale, "ownFileAbout", nil)
+}
+
+// OwnFileChoiceLabel says "Play {title}, {artists} for this song"
+// in the language the app shows.
+//
+// The accessible label of a file the search of the dialog Play my own
+// file… found: choosing it plays that file for the song. {title} and
+// {artists} are the file's tags.
+func OwnFileChoiceLabel(title string, artists string) string {
+	return In(i18n.Locale()).OwnFileChoiceLabel(title, artists)
+}
+
+// OwnFileChoiceLabel says "Play {title}, {artists} for this song"
+// in the language of msgs.
+//
+// The accessible label of a file the search of the dialog Play my own
+// file… found: choosing it plays that file for the song. {title} and
+// {artists} are the file's tags.
+func (msgs Messages) OwnFileChoiceLabel(title string, artists string) string {
+	return Catalog.Format(msgs.locale, "ownFileChoiceLabel", map[string]any{"title": title, "artists": artists})
+}
+
+// OwnFileGoneNote says "The file you chose for {title} changed or is gone, so its stream plays instead."
+// in the language the app shows.
+//
+// A notice, shown once for each song, when the file the user chose for a
+// YouTube Music or Spotify track is not there as it was chosen, and the
+// track plays its stream instead. {title} is the track's title.
+func OwnFileGoneNote(title string) string { return In(i18n.Locale()).OwnFileGoneNote(title) }
+
+// OwnFileGoneNote says "The file you chose for {title} changed or is gone, so its stream plays instead."
+// in the language of msgs.
+//
+// A notice, shown once for each song, when the file the user chose for a
+// YouTube Music or Spotify track is not there as it was chosen, and the
+// track plays its stream instead. {title} is the track's title.
+func (msgs Messages) OwnFileGoneNote(title string) string {
+	return Catalog.Format(msgs.locale, "ownFileGoneNote", map[string]any{"title": title})
+}
+
+// OwnFileLengthDiffers says "{length}, but the song lasts {songLength}"
+// in the language the app shows.
+//
+// Under a file in the dialog Play my own file…, when its length differs
+// from the song's by more than 2 seconds or 1%: its length, and the song's,
+// as 3:45.
+func OwnFileLengthDiffers(length string, songLength string) string {
+	return In(i18n.Locale()).OwnFileLengthDiffers(length, songLength)
+}
+
+// OwnFileLengthDiffers says "{length}, but the song lasts {songLength}"
+// in the language of msgs.
+//
+// Under a file in the dialog Play my own file…, when its length differs
+// from the song's by more than 2 seconds or 1%: its length, and the song's,
+// as 3:45.
+func (msgs Messages) OwnFileLengthDiffers(length string, songLength string) string {
+	return Catalog.Format(msgs.locale, "ownFileLengthDiffers", map[string]any{"length": length, "songLength": songLength})
+}
+
+// OwnFileMenu says "Play my own file…"
+// in the language the app shows.
+//
+// An item of the menu of a YouTube Music or Spotify track: it opens a
+// search of the music on this computer, to choose the file that plays for
+// the song in place of its stream.
+func OwnFileMenu() string { return In(i18n.Locale()).OwnFileMenu() }
+
+// OwnFileMenu says "Play my own file…"
+// in the language of msgs.
+//
+// An item of the menu of a YouTube Music or Spotify track: it opens a
+// search of the music on this computer, to choose the file that plays for
+// the song in place of its stream.
+func (msgs Messages) OwnFileMenu() string {
+	return Catalog.Format(msgs.locale, "ownFileMenu", nil)
+}
+
+// OwnFileNoMatch says "No file of this computer matches that."
+// in the language the app shows.
+//
+// In the dialog Play my own file…, under the search, when no file of the
+// music on this computer matches the words typed.
+func OwnFileNoMatch() string { return In(i18n.Locale()).OwnFileNoMatch() }
+
+// OwnFileNoMatch says "No file of this computer matches that."
+// in the language of msgs.
+//
+// In the dialog Play my own file…, under the search, when no file of the
+// music on this computer matches the words typed.
+func (msgs Messages) OwnFileNoMatch() string {
+	return Catalog.Format(msgs.locale, "ownFileNoMatch", nil)
+}
+
+// OwnFileStandInNote says "{title} couldn't play from its stream, so a file of yours on this computer plays instead."
+// in the language the app shows.
+//
+// A notice when the stream of a YouTube Music or Spotify track fails, or
+// the network is gone, and the one file of this computer that is the same
+// song plays instead, as Use my own files when a stream fails asks. {title}
+// is the track's title.
+func OwnFileStandInNote(title string) string { return In(i18n.Locale()).OwnFileStandInNote(title) }
+
+// OwnFileStandInNote says "{title} couldn't play from its stream, so a file of yours on this computer plays instead."
+// in the language of msgs.
+//
+// A notice when the stream of a YouTube Music or Spotify track fails, or
+// the network is gone, and the one file of this computer that is the same
+// song plays instead, as Use my own files when a stream fails asks. {title}
+// is the track's title.
+func (msgs Messages) OwnFileStandInNote(title string) string {
+	return Catalog.Format(msgs.locale, "ownFileStandInNote", map[string]any{"title": title})
+}
+
+// OwnFileTitle says "your own file of {title}"
+// in the language the app shows.
+//
+// The title of the dialog Play my own file…, in lowercase as the dialog
+// of copies is. {title} is the song's title.
+func OwnFileTitle(title string) string { return In(i18n.Locale()).OwnFileTitle(title) }
+
+// OwnFileTitle says "your own file of {title}"
+// in the language of msgs.
+//
+// The title of the dialog Play my own file…, in lowercase as the dialog
+// of copies is. {title} is the song's title.
+func (msgs Messages) OwnFileTitle(title string) string {
+	return Catalog.Format(msgs.locale, "ownFileTitle", map[string]any{"title": title})
+}
+
+// OwnFileUseStream says "Use the stream again"
+// in the language the app shows.
+//
+// An item of the menu of a YouTube Music or Spotify track that plays a file
+// the user chose, and a button of the dialog Play my own file…: it takes
+// the choice back, so the track plays its stream.
+func OwnFileUseStream() string { return In(i18n.Locale()).OwnFileUseStream() }
+
+// OwnFileUseStream says "Use the stream again"
+// in the language of msgs.
+//
+// An item of the menu of a YouTube Music or Spotify track that plays a file
+// the user chose, and a button of the dialog Play my own file…: it takes
+// the choice back, so the track plays its stream.
+func (msgs Messages) OwnFileUseStream() string {
+	return Catalog.Format(msgs.locale, "ownFileUseStream", nil)
+}
+
+// OwnFileUseStreamGone says "Your file changed or is gone: use the stream again"
+// in the language the app shows.
+//
+// An item of the menu of a YouTube Music or Spotify track whose chosen file
+// changed since, or is gone: the track plays its stream meanwhile, and the
+// item takes the choice back.
+func OwnFileUseStreamGone() string { return In(i18n.Locale()).OwnFileUseStreamGone() }
+
+// OwnFileUseStreamGone says "Your file changed or is gone: use the stream again"
+// in the language of msgs.
+//
+// An item of the menu of a YouTube Music or Spotify track whose chosen file
+// changed since, or is gone: the track plays its stream meanwhile, and the
+// item takes the choice back.
+func (msgs Messages) OwnFileUseStreamGone() string {
+	return Catalog.Format(msgs.locale, "ownFileUseStreamGone", nil)
+}
+
+// OwnFilesDesc says "When the stream of a YouTube Music or Spotify track fails, or the network is gone and the track isn't downloaded, a f…"
+// in the language the app shows.
+//
+// Under the switch Use my own files when a stream fails in Settings ›
+// Playback › Music on this computer: when a file plays by itself, and how
+// strictly it is matched.
+func OwnFilesDesc() string { return In(i18n.Locale()).OwnFilesDesc() }
+
+// OwnFilesDesc says "When the stream of a YouTube Music or Spotify track fails, or the network is gone and the track isn't downloaded, a f…"
+// in the language of msgs.
+//
+// Under the switch Use my own files when a stream fails in Settings ›
+// Playback › Music on this computer: when a file plays by itself, and how
+// strictly it is matched.
+func (msgs Messages) OwnFilesDesc() string {
+	return Catalog.Format(msgs.locale, "ownFilesDesc", nil)
+}
+
+// OwnFilesTitle says "Use my own files when a stream fails"
+// in the language the app shows.
+//
+// The label of the switch in Settings › Playback › Music on this
+// computer that plays the one matching file of this computer when a YouTube
+// Music or Spotify stream fails.
+func OwnFilesTitle() string { return In(i18n.Locale()).OwnFilesTitle() }
+
+// OwnFilesTitle says "Use my own files when a stream fails"
+// in the language of msgs.
+//
+// The label of the switch in Settings › Playback › Music on this
+// computer that plays the one matching file of this computer when a YouTube
+// Music or Spotify stream fails.
+func (msgs Messages) OwnFilesTitle() string {
+	return Catalog.Format(msgs.locale, "ownFilesTitle", nil)
+}
+
 // PanelAddToQueue says "Add to queue"
 // in the language the app shows.
 func PanelAddToQueue() string { return In(i18n.Locale()).PanelAddToQueue() }
@@ -53970,6 +54186,24 @@ func TrackInfoOutputAlone(device string, format string, how string) string {
 // what changes the sound, as "converted to 48 kHz, volume at 80%".
 func (msgs Messages) TrackInfoOutputAlone(device string, format string, how string) string {
 	return Catalog.Format(msgs.locale, "trackInfoOutputAlone", map[string]any{"device": device, "format": format, "how": how})
+}
+
+// TrackInfoOwnFile says "Plays your file"
+// in the language the app shows.
+//
+// The label of the row in Track info of a YouTube Music or Spotify track
+// that tells the file of this computer that plays for it, chosen by the
+// user or found when its stream failed, beside the file's path.
+func TrackInfoOwnFile() string { return In(i18n.Locale()).TrackInfoOwnFile() }
+
+// TrackInfoOwnFile says "Plays your file"
+// in the language of msgs.
+//
+// The label of the row in Track info of a YouTube Music or Spotify track
+// that tells the file of this computer that plays for it, chosen by the
+// user or found when its stream failed, beside the file's path.
+func (msgs Messages) TrackInfoOwnFile() string {
+	return Catalog.Format(msgs.locale, "trackInfoOwnFile", nil)
 }
 
 // TrackInfoPlaying says "Playing"

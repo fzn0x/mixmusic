@@ -54,8 +54,48 @@ song, which shows once and plays its best copy (#340).
   Show in Explorer, Edit info… and Move to album… of a song use the copy
   that plays (`FileOf`, `fileID`); Edit info… writes to every copy
   (`copyIDs`), so that they stay one song.
+- **Own files** (#680). The file the user chose for a track of a
+  service is kept in the same `local-copies.json`, as `own` beside
+  `songs`: the track's ID, the file's path, size and time of change
+  (`internal/localfiles/own.go`). A file written before it has none, and
+  reads as ever; one written with it reads in a build that doesn't know
+  it, which ignores it. `relinkHeld` carries `own` over each grouping,
+  `cloneLinks` and `mapPaths` copy it, and `MoveLinks`, which a restore
+  of a backup runs, moves its paths as those of songs, so the backup's
+  Library part holds them with no new entry. `Own` stats the file for
+  its status, ready, changed or gone, when asked, never from the index:
+  the file needn't stay in it. `SetOwn` takes a file of the index, or a
+  song with copies, whose best copy plays.
+- **What plays for a service's track.** `Player.Prepare` and
+  `PrepareStream` ask `ownSource` first (`internal/app/ownfile.go`): a
+  file that is ready plays as a `PlaybackSource` with `File` set, the
+  stream address of the file's path, and the track the one asked for, so
+  that the player, the likes and the scrobbles go on with the service's
+  track, and `noteCached` leaves it alone. A file that changed or is gone
+  gives way to the stream, and `tellOwnGone` tells it once for each track
+  while it is the one playing now. `playsOffline` counts such a track, and
+  one `Match` finds a file of, as playing without the network.
+- **The one file that is the song** (`internal/localfiles/match.go`).
+  `Index.Match` finds the entries of a track's title and artists
+  (`titleKey`, as `matchKey` reads a file), a length within 0.5% of its
+  length, bounded by 0.5 s and 2 s (`matchWithin`), and the same album
+  when both name one. Files that are copies of one song count as one,
+  whose best matching copy that is there it returns; none, or more than
+  one song, is no match. `LengthDiffers` is the dialog's warning, 2 s or
+  1%.
 - **The windows** (`copies.go`): Play this copy and "2 copies…" in a
   song's menu, beside its other local items, Link a copy… of a file
   without copies, the dialog of the copies side by side, with Play,
   Unlink and a search of the songs to link, and the copies in Track info
   (`trackCopies`).
+- **Play my own file…** (`ownfile.go` of the root package): an item of
+  the menu of a YouTube Music or Spotify track, but not of the mini
+  player's, which opens a dialog with the file chosen now, **Use the
+  stream again**, and a search of the index (`LocalFiles.Search`), each
+  file with its length, in the danger colour with the song's when
+  `LengthDiffers`. Choosing one runs `ChooseOwnFile` beside the main
+  thread, as the index keeps it in the data folder. **Use my own files
+  when a stream fails** (`ownFiles` in `settings.json`, on at first) is a
+  row of Settings › Playback › Music on this computer, and of a phone's
+  music settings, which search the phone's own folder. The player's side
+  is in [player.md](player.md).

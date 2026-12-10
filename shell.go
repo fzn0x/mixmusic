@@ -79,6 +79,7 @@ func (s *shell) view(c *ui.Context) {
 	s.moveDialog(c)
 	s.libraryTagDialogs(c)
 	s.copiesDialog(c)
+	s.ownFileDialog(c)
 	s.lyricsPickDialogs(c)
 	s.choosePlaylistsDialog(c)
 	s.promptDialog(c)

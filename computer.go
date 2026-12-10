@@ -243,6 +243,7 @@ func (s *shell) computerSettings(c *ui.Context) {
 		}
 		s.unwatchedFolders(c)
 		s.leaveOutRows(c)
+		s.ownFilesRow(c)
 	})
 }
 

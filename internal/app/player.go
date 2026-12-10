@@ -56,6 +56,11 @@ type PlaybackSource struct {
 	// engine plays from near its live edge: it has no length, can't seek,
 	// and isn't cached.
 	Live bool `json:"live,omitempty"`
+	// File is set when the audio is a file of this computer that plays in
+	// place of the track's stream (#680): the one the user chose for it,
+	// or the one that stood in for a stream that failed. Track is the
+	// track asked for, not a file's.
+	File bool `json:"file,omitempty"`
 }
 
 // Player prepares tracks for the player of the main window, controls
@@ -65,7 +70,9 @@ type Player struct{ a *App }
 
 // Prepare finds how to play a track: the URL of its audio, found ahead so
 // that errors such as YouTube refusing it show before playback starts, a
-// Spotify Connect device, or Spotify in MixMusic.
+// Spotify Connect device, or Spotify in MixMusic. A track the user chose a
+// file of this computer for plays from that file, in the engine, while it
+// is there as it was chosen (#680).
 //
 // While the network is known to be gone, a Spotify track that plays
 // through Spotify plays from its download, or the offline cache, instead,
@@ -73,6 +80,9 @@ type Player struct{ a *App }
 func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource, error) {
 	if track.Source == media.SourceFile {
 		return p.a.prepareFile(track)
+	}
+	if src, ok := p.a.ownSource(ctx, track); ok {
+		return src, nil
 	}
 	if apiSource(track.Source) {
 		return p.a.prepareSourced(ctx, track)
@@ -120,6 +130,9 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 func (p *Player) PrepareStream(ctx context.Context, track media.Track) (PlaybackSource, error) {
 	if track.Source == media.SourceFile {
 		return p.a.prepareFile(track)
+	}
+	if src, ok := p.a.ownSource(ctx, track); ok {
+		return src, nil
 	}
 	if apiSource(track.Source) {
 		return p.a.prepareSourced(ctx, track)

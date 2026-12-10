@@ -76,8 +76,10 @@ AppImage or archive copy's.
   [leaves out](local-music.md#leave-things-out) of them
   `leftOutFolders`, `skipShorter` and `hiddenFiles`.
 - `local-copies.json`: the [copies of one song](local-music.md#copies-of-one-song)
-  among those files, the ones you linked or unlinked by hand, and what
-  each copy's audio is.
+  among those files, the ones you linked or unlinked by hand, what
+  each copy's audio is, and the files you chose to
+  [play for a track](local-music.md#play-your-own-file-of-a-song) of YouTube
+  Music or Spotify, with their path, size and time of change.
 - `lyrics-offsets/`: how far you moved the lyrics of a track earlier or
   later, with [their timing](lyrics.md#timing), and their source, a file
   each, for 10,000 tracks at most.

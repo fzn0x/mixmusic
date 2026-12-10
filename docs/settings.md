@@ -297,6 +297,7 @@ See [adding a folder](local-music.md#add-a-folder).
 - **Folders**, with **add a folder** and **rescan**.
   - Each folder of music, with how many tracks it holds, how many files were skipped and how many folders in it can't be read, and **remove**.
   - Under the folders, each one MixMusic can't watch for changes, as one on a network drive, says why: its changes show after a **rescan**.
+- **Use my own files when a stream fails**, on at first, plays the one file of this computer that is the same song when a YouTube Music or Spotify stream [fails](local-music.md#when-a-stream-fails).
 
 #### Tools
 

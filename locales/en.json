@@ -11328,6 +11328,92 @@
   "overlayPortReset": "reset",
   "overlayPortTitle": "Overlay port",
   "overlayTitle": "Now playing for overlays",
+  "ownFileAbout": "Choose a file of the music on this computer. It plays for this song wherever the song shows: the queue, playlists, mixes, liked songs and search. A Spotify song plays in MixMusic's own engine then, as files do. The song stays the service's, so its likes, plays and scrobbles stay with it. Nothing is sent to any service.",
+  "@ownFileAbout": {
+    "description": "The text at the top of the dialog Play my own file…, from the menu of a YouTube Music or Spotify track: what choosing a file does."
+  },
+  "ownFileChoiceLabel": "Play {title}, {artists} for this song",
+  "@ownFileChoiceLabel": {
+    "description": "The accessible label of a file the search of the dialog Play my own file… found: choosing it plays that file for the song. {title} and {artists} are the file's tags.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Paper Kites"
+      },
+      "artists": {
+        "type": "String",
+        "example": "Ada Field"
+      }
+    }
+  },
+  "ownFileGoneNote": "The file you chose for {title} changed or is gone, so its stream plays instead.",
+  "@ownFileGoneNote": {
+    "description": "A notice, shown once for each song, when the file the user chose for a YouTube Music or Spotify track is not there as it was chosen, and the track plays its stream instead. {title} is the track's title.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Paper Kites"
+      }
+    }
+  },
+  "ownFileLengthDiffers": "{length}, but the song lasts {songLength}",
+  "@ownFileLengthDiffers": {
+    "description": "Under a file in the dialog Play my own file…, when its length differs from the song's by more than 2 seconds or 1%: its length, and the song's, as 3:45.",
+    "placeholders": {
+      "length": {
+        "type": "String",
+        "example": "3:45"
+      },
+      "songLength": {
+        "type": "String",
+        "example": "3:41"
+      }
+    }
+  },
+  "ownFileMenu": "Play my own file…",
+  "@ownFileMenu": {
+    "description": "An item of the menu of a YouTube Music or Spotify track: it opens a search of the music on this computer, to choose the file that plays for the song in place of its stream."
+  },
+  "ownFileNoMatch": "No file of this computer matches that.",
+  "@ownFileNoMatch": {
+    "description": "In the dialog Play my own file…, under the search, when no file of the music on this computer matches the words typed."
+  },
+  "ownFileStandInNote": "{title} couldn't play from its stream, so a file of yours on this computer plays instead.",
+  "@ownFileStandInNote": {
+    "description": "A notice when the stream of a YouTube Music or Spotify track fails, or the network is gone, and the one file of this computer that is the same song plays instead, as Use my own files when a stream fails asks. {title} is the track's title.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Paper Kites"
+      }
+    }
+  },
+  "ownFileTitle": "your own file of {title}",
+  "@ownFileTitle": {
+    "description": "The title of the dialog Play my own file…, in lowercase as the dialog of copies is. {title} is the song's title.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Paper Kites"
+      }
+    }
+  },
+  "ownFileUseStream": "Use the stream again",
+  "@ownFileUseStream": {
+    "description": "An item of the menu of a YouTube Music or Spotify track that plays a file the user chose, and a button of the dialog Play my own file…: it takes the choice back, so the track plays its stream."
+  },
+  "ownFileUseStreamGone": "Your file changed or is gone: use the stream again",
+  "@ownFileUseStreamGone": {
+    "description": "An item of the menu of a YouTube Music or Spotify track whose chosen file changed since, or is gone: the track plays its stream meanwhile, and the item takes the choice back."
+  },
+  "ownFilesDesc": "When the stream of a YouTube Music or Spotify track fails, or the network is gone and the track isn't downloaded, a file of this computer plays instead, but only when exactly one file is that song: the same title and artists, a length within 0.5%, and the same album when both name one. Nothing is sent to any service.",
+  "@ownFilesDesc": {
+    "description": "Under the switch Use my own files when a stream fails in Settings › Playback › Music on this computer: when a file plays by itself, and how strictly it is matched."
+  },
+  "ownFilesTitle": "Use my own files when a stream fails",
+  "@ownFilesTitle": {
+    "description": "The label of the switch in Settings › Playback › Music on this computer that plays the one matching file of this computer when a YouTube Music or Spotify stream fails."
+  },
   "panelAddToQueue": "Add to queue",
   "panelAddedToQueue": "Added {title} to the queue",
   "@panelAddedToQueue": {
@@ -17853,6 +17939,10 @@
         "example": "bit-perfect"
       }
     }
+  },
+  "trackInfoOwnFile": "Plays your file",
+  "@trackInfoOwnFile": {
+    "description": "The label of the row in Track info of a YouTube Music or Spotify track that tells the file of this computer that plays for it, chosen by the user or found when its stream failed, beside the file's path."
   },
   "trackInfoPlaying": "Playing",
   "trackInfoPlays": "Plays",

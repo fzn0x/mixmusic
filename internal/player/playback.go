@@ -435,6 +435,9 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 			return
 		}
 		if err != nil {
+			if p.standIn(token, entry, start, autoplay, err) {
+				return
+			}
 			if errors.Is(err, ErrOffline) && p.skipOffline(i, autoplay) || p.passOverDown(err, i, autoplay) {
 				return
 			}
@@ -522,6 +525,9 @@ func (p *Player) streamInstead(token int, entry Item, start time.Duration, autop
 				return
 			}
 			if err != nil {
+				if p.standIn(token, entry, start, autoplay, err) {
+					return
+				}
 				if errors.Is(err, ErrOffline) && p.skipOffline(p.s.Index, autoplay) {
 					return
 				}
@@ -641,7 +647,8 @@ func (p *Player) failWith(err error) {
 // onStreamError takes in a stream the engine can't play on, for err, and
 // tries it again where it stopped.
 func (p *Player) onStreamError(err error) {
-	if _, ok := p.s.Current(); !ok || !p.loaded {
+	entry, ok := p.s.Current()
+	if !ok || !p.loaded {
 		return // of a stream a load, or a try, took over from
 	}
 	// The engine tells that the stream can't play; the stream tells why, as
@@ -673,7 +680,14 @@ func (p *Player) onStreamError(err error) {
 		p.retryStream(why)
 		return
 	}
-	p.checkOnline(func() { p.wait(p.s.Position, autoplay) }, func() { p.retryStream(why) })
+	token, at := p.loadToken, p.s.Position
+	p.checkOnline(func() {
+		// The network is gone: a file of this computer that is the song
+		// plays on from here, else the track waits for it (#680).
+		if !p.standIn(token, entry, at, autoplay, why) {
+			p.wait(at, autoplay)
+		}
+	}, func() { p.retryStream(why) })
 }
 
 // retryStream plays the current track's stream again from where it was,
@@ -693,6 +707,9 @@ func (p *Player) retryStream(why error) {
 		tries = len(retryWaits)
 	}
 	if r.n >= tries {
+		if p.standIn(p.loadToken, entry, p.s.Position, !p.paused, why) {
+			return
+		}
 		p.failWith(why)
 		return
 	}
@@ -719,6 +736,9 @@ func (p *Player) retryStream(why error) {
 				return
 			}
 			if err != nil {
+				if p.standIn(token, entry, at, autoplay, err) {
+					return
+				}
 				if !p.offline(err, at, autoplay) {
 					p.retryStream(err)
 				}

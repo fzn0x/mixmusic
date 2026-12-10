@@ -23,6 +23,11 @@ resolver and the engine hold.
   and `exclusiveChanges`, in the root package's `exclusive.go`, says
   "bit-perfect" from those only while nothing changes the samples, and
   names what does.
+- **A file of its own** (#680). A track of a service that plays a file
+  of this computer, the one that plays now as the player's source tells it
+  (`Source.File`), or else the one the user chose while it is ready,
+  shows that file in place of a recording and a stream: `FileOwn`, read
+  with its tags, labelled Plays your file.
 - **What a track plays from.** `Player.TrackInfo` (`internal/app`) takes
   the track, and how it plays when it's the one playing, as the player's
   state tells it. A file on this computer is its own file, read with its

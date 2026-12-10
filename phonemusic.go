@@ -138,5 +138,6 @@ func (s *shell) phoneMusicSettings(c *ui.Context) {
 		}
 		// A phone's folder holds voice notes and the like too (#645).
 		s.leaveOutRows(c)
+		s.ownFilesRow(c)
 	})
 }

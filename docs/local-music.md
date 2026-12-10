@@ -287,6 +287,65 @@ never taken as copies by themselves: link them by hand. MixMusic keeps
 the links in `local-copies.json` in your
 [data folder](data-and-privacy.md#the-data-folder), never in the files.
 
+## Play your own file of a song
+
+A YouTube Music or Spotify track always plays a service's audio: its
+stream, a Spotify track's recording on YouTube Music, or your download of
+one. A file of the same song on this computer, as a FLAC, can play in its
+place:
+
+- **Play my own file…**, in the menu of a YouTube Music or Spotify track,
+  opens a search of the music on this computer. Each file shows its
+  length, and a warning when it differs from the track's by more than 2
+  seconds or 1%, whichever is larger. Choosing one plays it for that
+  track wherever it shows: the queue, playlists, mixes, liked songs and
+  search. A Spotify track plays in MixMusic's own engine then, as files
+  do, and not on a Spotify device. Any number of tracks can have a file.
+  The mini player's menus leave it out: its window is too small for the
+  dialog.
+- **The track stays the service's.** Its likes, its plays and its
+  scrobbles stay with the YouTube Music or Spotify track, not the file.
+- **A file that changed or is gone gives way to the stream,** and the
+  notice says so once for each track. MixMusic keeps each choice with the
+  file's path, size and time of change, and checks them before the file
+  plays: a file you wrote to since, or moved, or on a drive that isn't
+  plugged in, isn't played. The track's menu says so too, with **Your
+  file changed or is gone: use the stream again**. **Use the stream
+  again** takes a choice back whenever you like.
+- [Track info](playing-music.md#track-info) says which file plays, in a
+  **Plays your file** row.
+- **Casting is unchanged:** a cast device still gets the stream, as it
+  can't reach your files.
+
+### When a stream fails
+
+When the stream of a YouTube Music or Spotify track fails for good, once
+its tries ran out, or the network is gone and the track isn't
+downloaded, MixMusic plays a file of this computer by itself, from where
+the stream stopped, but only when exactly one file is that song:
+
+- the same title and artists, as the tags read, in any order and
+  regardless of case and accents, as for [copies](#copies-of-one-song);
+- a length within 0.5% of the track's, at least 0.5 seconds and at most
+  2 seconds;
+- the same album, when both name one.
+
+Files that are copies of one song count as one, which plays its best copy
+that matches. With none, or more than one, the track is skipped, or
+waits for the network, as before. A notice tells that a file plays
+instead.
+
+**Use my own files when a stream fails**, in Settings › Playback › Music
+on this computer, turns this on and off. It is on at first, as the match
+is strict. A file you chose by hand plays whatever it says. The
+match is made in the index on this computer, and nothing is sent to any
+service. On a phone it is made in the phone's own folder of music.
+
+MixMusic keeps the files you chose in `local-copies.json`, with the
+links of [copies](#copies-of-one-song), and a [backup](data-and-privacy.md#back-up-and-restore)'s
+Library part carries them, their paths moved as those of songs on this
+computer.
+
 ## When a file is gone
 
 A track whose file moved, was deleted, or is on a drive that isn't
@@ -338,7 +397,8 @@ Nothing of your music files leaves your computer. MixMusic keeps an index
 of what your folders hold, their paths and tags, and when it found each,
 in `local-files.json` in
 your [data folder](data-and-privacy.md#the-data-folder), the copies of
-one song in `local-copies.json` beside it, and their covers in the cache
+one song and the files you chose for tracks of a service in
+`local-copies.json` beside it, and their covers in the cache
 folder's `local-art`.
 
 A track on this computer is treated as any other by the features that send

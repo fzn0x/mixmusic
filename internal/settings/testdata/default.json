@@ -240,6 +240,7 @@
   "leftOutFolders": [],
   "skipShorter": 0,
   "hiddenFiles": [],
+  "ownFiles": true,
   "spotifyOn": true,
   "youtubeMusicOn": true,
   "servicesOffered": false,

@@ -12,7 +12,8 @@ import (
 )
 
 // TestSystemExecutables leaves out macOS's services, and keeps its apps,
-// WebKit's processes and the tools a user runs.
+// WebKit's processes, the tools a user runs, and the daemon that plays
+// the sound of calls.
 func TestSystemExecutables(t *testing.T) {
 	services := []string{
 		"/usr/sbin/systemsoundserverd",
@@ -26,6 +27,8 @@ func TestSystemExecutables(t *testing.T) {
 		"/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari",
 		"/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU",
 		"/usr/bin/afplay",
+		// FaceTime's and Continuity's calls, though in /usr/libexec.
+		"/usr/libexec/avconferenced",
 		"",
 	}
 	for _, path := range services {

@@ -276,9 +276,10 @@
   `kAudioProcessPropertyIsRunningOutput` is 1, outside the ones `Exclude`
   names and macOS's services, whose executables are in
   `/System/Library/CoreServices`, `/System/Library/PrivateFrameworks`,
-  `/usr/libexec` or `/usr/sbin`. Apple doesn't say from which version the
-  property answers: `OtherSoundAvailable` asks it of MixMusic's own
-  process, and the rows hide where it doesn't. No tap is made, so nothing
+  `/usr/libexec` or `/usr/sbin`, all but `/usr/libexec/avconferenced`,
+  which plays FaceTime's and Continuity's calls. Apple doesn't say from
+  which version the property answers: `OtherSoundAvailable` asks it of
+  MixMusic's own process, and the rows hide where it doesn't. No tap is made, so nothing
   is recorded and TCC asks nothing. On Linux (`othersound_linux.go`) a
   context of PulseAudio's asynchronous API, on a main loop of its own,
   follows the events of sink inputs, sinks and the server, and lists the

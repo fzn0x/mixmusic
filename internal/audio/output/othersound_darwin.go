@@ -120,9 +120,18 @@ var systemFolders = []string{
 	"/usr/sbin/",
 }
 
+// callAudio is the daemon that plays the sound of FaceTime's calls, and
+// of the calls a Mac takes from an iPhone (Continuity): a call is a main
+// reason to pause the music, so it counts as another app, though it lives
+// among macOS's services.
+const callAudio = "/usr/libexec/avconferenced"
+
 // systemExecutable reports whether the executable at path is one of
-// macOS's services.
+// macOS's services, apart from callAudio.
 func systemExecutable(path string) bool {
+	if path == callAudio {
+		return false
+	}
 	for _, f := range systemFolders {
 		if strings.HasPrefix(path, f) {
 			return true

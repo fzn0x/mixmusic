@@ -22,6 +22,10 @@ import (
 	"unsafe"
 )
 
+// OtherSoundAvailable reports true: every 64-bit Windows lists the audio
+// sessions of its devices.
+func OtherSoundAvailable() bool { return true }
+
 // WatchOtherSound reads what other apps play, as o says, until stop: it
 // tells o.Changed each time the reading changes. It returns once the
 // reading runs, or why it can't.

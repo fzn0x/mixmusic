@@ -245,21 +245,13 @@ type AudioProcess struct {
 // AudioProcesses returns the processes Core Audio knows, from macOS 14.2
 // on; none before.
 func AudioProcesses() []AudioProcess {
-	if loadTaps() != nil {
-		return nil
-	}
-	addr := audioObjectPropertyAddress{kAudioHardwarePropertyProcessObjectList, kAudioObjectPropertyScopeGlobal, 0}
-	var size uint32
-	if audioObjectGetPropertyDataSize(kAudioObjectSystemObject, &addr, 0, nil, &size) != 0 || size < 4 {
-		return nil
-	}
-	ids := make([]uint32, size/4)
-	if audioObjectGetPropertyData(kAudioObjectSystemObject, &addr, 0, nil, &size, unsafe.Pointer(&ids[0])) != 0 {
+	ids := processObjects()
+	if len(ids) == 0 {
 		return nil
 	}
 	var procs []AudioProcess
 	withPool(func() {
-		for _, id := range ids[:min(int(size/4), len(ids))] {
+		for _, id := range ids {
 			var pid int32
 			addr := audioObjectPropertyAddress{kAudioProcessPropertyPID, kAudioObjectPropertyScopeGlobal, 0}
 			size := uint32(unsafe.Sizeof(pid))
@@ -279,6 +271,24 @@ func AudioProcesses() []AudioProcess {
 		}
 	})
 	return procs
+}
+
+// processObjects returns Core Audio's objects of the processes it knows,
+// from macOS 14.2 on; none before.
+func processObjects() []uint32 {
+	if loadTaps() != nil {
+		return nil
+	}
+	addr := audioObjectPropertyAddress{kAudioHardwarePropertyProcessObjectList, kAudioObjectPropertyScopeGlobal, 0}
+	var size uint32
+	if audioObjectGetPropertyDataSize(kAudioObjectSystemObject, &addr, 0, nil, &size) != 0 || size < 4 {
+		return nil
+	}
+	ids := make([]uint32, size/4)
+	if audioObjectGetPropertyData(kAudioObjectSystemObject, &addr, 0, nil, &size, unsafe.Pointer(&ids[0])) != 0 {
+		return nil
+	}
+	return ids[:min(int(size/4), len(ids))]
 }
 
 // processObject returns Core Audio's object of the process pid, 0 for none.

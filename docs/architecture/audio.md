@@ -269,8 +269,28 @@
   every 100 ms, keeping the highest peak of 250 ms: above 0.015, times the
   session's volume, and not muted, as the session's meter reads the stream
   before its volume and mute. `IAudioVolumeDuckNotification` tells when a call
-  holds a communications stream. macOS and Linux (#671) fill in the same
-  `WatchOptions` and `OtherSound`, in files of their own.
+  holds a communications stream. macOS and Linux (#671) tell an open
+  stream, not a sound, as neither tells another app's level without
+  recording it. On macOS (`othersound_darwin.go`) it lists Core Audio's
+  processes each second, from macOS 14.2 on, and counts one whose
+  `kAudioProcessPropertyIsRunningOutput` is 1, outside the ones `Exclude`
+  names and macOS's services, whose executables are in
+  `/System/Library/CoreServices`, `/System/Library/PrivateFrameworks`,
+  `/usr/libexec` or `/usr/sbin`, all but `/usr/libexec/avconferenced`,
+  which plays FaceTime's and Continuity's calls. Apple doesn't say from
+  which version the property answers: `OtherSoundAvailable` asks it of
+  MixMusic's own process, and the rows hide where it doesn't. No tap is made, so nothing
+  is recorded and TCC asks nothing. On Linux (`othersound_linux.go`) a
+  context of PulseAudio's asynchronous API, on a main loop of its own,
+  follows the events of sink inputs, sinks and the server, and lists the
+  sink inputs at each one and each second: one counts while it isn't
+  corked and plays on the sink chosen, or the default one, unless its
+  `application.name` is MixMusic's (`pulseApp`, the name all its clients
+  give), it has no client, as a module's stream, its `media.role` is
+  `event`, or `ExcludeApps` names its binary or application. One whose
+  `media.role` is `phone` counts on any sink, as a call. Process IDs
+  aren't used there: a sandboxed app tells the one it has in its sandbox.
+  With no server, ALSA alone, `OtherSoundAvailable` is false.
   On phones and tablets it plays through `internal/phoneaudio`, a native
   module of MixMusic's own (#884): on iOS and iPadOS an `AVAudioEngine`,
   whose player node plays the periods, in the audio session of music, and

@@ -5,6 +5,8 @@ package app
 import (
 	"errors"
 	"os"
+	"os/exec"
+	"strings"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/audio/output"
@@ -58,5 +60,16 @@ func TestWebViewAudioOfOthers(t *testing.T) {
 	procs = append(procs, proc{pid: 52, parent: self, name: "com.apple.WebKit.GPU"})
 	if got := webViewAudio(procs); got != 52 {
 		t.Errorf("MixMusic's GPU process is %d, want 52", got)
+	}
+}
+
+// TestSharingName reads the name Sharing gives this Mac, as scutil does.
+func TestSharingName(t *testing.T) {
+	out, err := exec.Command("scutil", "--get", "ComputerName").Output()
+	if err != nil {
+		t.Skip(err)
+	}
+	if want := strings.TrimSpace(string(out)); sharingName() != want {
+		t.Errorf("this Mac's name is %q, want %q", sharingName(), want)
 	}
 }

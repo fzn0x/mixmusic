@@ -11515,11 +11515,11 @@
   },
   "otherAppsPauseDescription": "Pauses or lowers the music when a video, a game or a call plays sound in another app on this computer. A short ding doesn't count.",
   "@otherAppsPauseDescription": {
-    "description": "Description of the switch in Settings › Playback › Sound that has the music give way while another app plays sound, on Windows."
+    "description": "Description of the switch in Settings › Playback › Sound that has the music give way while another app plays sound, on Windows, macOS and Linux."
   },
   "otherAppsPauseTitle": "Pause when another app plays sound",
   "@otherAppsPauseTitle": {
-    "description": "Title of the switch in Settings › Playback › Sound that has the music pause, or lower, while another app plays sound, on Windows."
+    "description": "Title of the switch in Settings › Playback › Sound that has the music pause, or lower, while another app plays sound, on Windows, macOS and Linux."
   },
   "otherAppsPausedToast": "Paused: another app plays sound",
   "@otherAppsPausedToast": {

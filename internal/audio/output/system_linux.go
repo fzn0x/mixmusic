@@ -69,7 +69,7 @@ func CaptureSystem(write func([]float32)) (Hearing, error) {
 	// A fragment of 10 ms: each read returns as soon.
 	attr := paBufferAttr{maxLength: ^uint32(0), tLength: ^uint32(0), preBuf: ^uint32(0), minReq: ^uint32(0), fragSize: periodFrames * 8}
 	var code int32
-	s := paSimpleNew(nil, cstr("MixMusic"), paStreamRecord, cstr(defaultMonitor), cstr("Song recognition"), &spec, nil, unsafe.Pointer(&attr), &code)
+	s := paSimpleNew(nil, cstr(pulseApp), paStreamRecord, cstr(defaultMonitor), cstr("Song recognition"), &spec, nil, unsafe.Pointer(&attr), &code)
 	if s == 0 {
 		return nil, fmt.Errorf("%w (%s)", ErrNoSoundServer, paStrerror(code))
 	}

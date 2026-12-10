@@ -36886,14 +36886,16 @@ func (msgs Messages) OtherAppsActionTitle() string {
 // in the language the app shows.
 //
 // Description of the switch in Settings › Playback › Sound that has the
-// music give way while another app plays sound, on Windows.
+// music give way while another app plays sound, on Windows, macOS and
+// Linux.
 func OtherAppsPauseDescription() string { return In(i18n.Locale()).OtherAppsPauseDescription() }
 
 // OtherAppsPauseDescription says "Pauses or lowers the music when a video, a game or a call plays sound in another app on this computer. A short ding d…"
 // in the language of msgs.
 //
 // Description of the switch in Settings › Playback › Sound that has the
-// music give way while another app plays sound, on Windows.
+// music give way while another app plays sound, on Windows, macOS and
+// Linux.
 func (msgs Messages) OtherAppsPauseDescription() string {
 	return Catalog.Format(msgs.locale, "otherAppsPauseDescription", nil)
 }
@@ -36902,14 +36904,16 @@ func (msgs Messages) OtherAppsPauseDescription() string {
 // in the language the app shows.
 //
 // Title of the switch in Settings › Playback › Sound that has the music
-// pause, or lower, while another app plays sound, on Windows.
+// pause, or lower, while another app plays sound, on Windows, macOS and
+// Linux.
 func OtherAppsPauseTitle() string { return In(i18n.Locale()).OtherAppsPauseTitle() }
 
 // OtherAppsPauseTitle says "Pause when another app plays sound"
 // in the language of msgs.
 //
 // Title of the switch in Settings › Playback › Sound that has the music
-// pause, or lower, while another app plays sound, on Windows.
+// pause, or lower, while another app plays sound, on Windows, macOS and
+// Linux.
 func (msgs Messages) OtherAppsPauseTitle() string {
 	return Catalog.Format(msgs.locale, "otherAppsPauseTitle", nil)
 }

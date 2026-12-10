@@ -115,3 +115,30 @@ func TestMadeWithAILearnedLater(t *testing.T) {
 		t.Error("a label learned isn't counted once the page loads again")
 	}
 }
+
+// TestMadeWithAIBesideBlockedArtists counts a label learned while the page
+// is open once it loads again, with an artist blocked too: the blocked
+// artists' filter is under the AI one, whose reason tells no labels apart
+// by its name and key, so it would keep the labels of the page before.
+func TestMadeWithAIBesideBlockedArtists(t *testing.T) {
+	s := newTestShellOf(t, labelsKnown("aiLabeled01"))
+	s.set.SkipAI = true
+	s.save()
+	other := media.Artist{ID: "yt:blockedOne", Source: media.SourceYouTube, Name: "Blocked One"}
+	if _, err := s.svc.Collection.SetArtistBlocked(other, true); err != nil {
+		t.Fatal(err)
+	}
+	theirs := media.Track{ID: "yt:blockedSong", Source: media.SourceYouTube, Title: "Not Here",
+		Artists: []media.Ref{{ID: other.ID, Name: other.Name}}, DurationMs: 200000}
+	if !s.hides(theirs) || s.hides(madeByHand) {
+		t.Fatalf("the blocked artist's song hides %v, the hand-made one %v", s.hides(theirs), s.hides(madeByHand))
+	}
+	s.ai.asOf, s.ai.of = time.Now().Add(-2*time.Hour), media.Filter{}
+	if s.hides(madeByMachine) {
+		t.Error("a label learned while the page is open moves its rows")
+	}
+	s.ai.reload()
+	if !s.hides(madeByMachine) || !s.hides(theirs) {
+		t.Errorf("once the page loads again, the labeled song hides %v, the blocked artist's %v", s.hides(madeByMachine), s.hides(theirs))
+	}
+}

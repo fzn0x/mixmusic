@@ -124,8 +124,10 @@ AppImage or archive copy's.
   checked, and `profiles/`, a file for each profile you picked. The list
   may be 16 MB at most, a profile 64 kB. The correction you chose is in
   `settings.json`, under `equalizer`, so that it plays offline.
-- `youtube-session.bin`: your YouTube Music session, encrypted with a key
-  that the credential store keeps.
+- `youtube-session.bin`: your YouTube Music sessions, each with the
+  account and channel it uses, their name and email, and, for a session
+  imported from a browser, that browser and profile, encrypted with a key
+  that the credential store keeps. A backup leaves it out.
 - `matugen.json`, when you follow the colours that matugen writes there.
 - `listchecks.json`: when the last [check of the downloaded playlists](library.md#checking-for-them-in-the-background)
   began, and when one stopped before the end. A backup leaves it out.

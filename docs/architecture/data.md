@@ -12,7 +12,7 @@ track, a file each, 10,000 at most),
 `local-copies.json` (the copies of one song among its files, [copies.md](copies.md)),
 `lyrics-offsets/` (how far the user moved a track's lyrics, a file each,
 10,000 at most),
-`addons/`, `bin/` (yt-dlp), the YouTube session
+`addons/`, `bin/` (yt-dlp), the YouTube sessions
 (`youtube-session.bin`, encrypted with a key of the system's credential
 store, which also keeps the Spotify token and the Last.fm connection), the
 scrobbles still to send, and `updater.json`, the update preferences. On
@@ -23,6 +23,15 @@ Linux without a Secret Service, the secrets and the session are in plain
 files only the user can read (`spotify-token.json`, `lastfm.json`,
 `youtube-session.json`). `secretStore` (`internal/app/secrets.go`) moves a
 secret found in a file into the credential store once it can keep it.
+The YouTube file holds every session kept (#684,
+`internal/app/youtube_sessions.go`): each with its cookies, the Google
+account and brand channel it uses, their name and email, and the browser
+and profile of an imported one, which reads it again once YouTube ends it
+(`youtube_renew.go`), with the one in use. The client signs in with that
+one alone; another session's accounts are asked on a client of their
+own. A file of before #684 held one session, read once as the first, with
+the brand channel settings.json kept as `youtubeChannel` then, which
+settings.json no longer has.
 `settings.json` may be edited while MixMusic runs: `App.watchSettings`
 watches it (`mygo.WatchFiles`, or a look every two seconds where it can't),
 and `App.ReloadSettings` applies an edit as Settings applies a change, then

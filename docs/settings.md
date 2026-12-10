@@ -309,7 +309,7 @@ The [Private session](accounts.md#private-session), which keeps what you
 play and search out of your history and the services, then the
 [Music services](accounts.md#music-services) switches, which show
 Spotify and YouTube Music or leave them out, then your YouTube Music,
-Spotify, Last.fm, ListenBrainz and Libre.fm accounts: signing in and out, the YouTube Music channel you use, the
+Spotify, Last.fm, ListenBrainz and Libre.fm accounts: signing in and out, adding another Google account, the YouTube Music account and channel you use, the
 [Country](accounts.md#the-country-of-its-content) of YouTube Music's charts and Home, the switch that adds what you
 play to your YouTube Music history, and for each scrobbling service the
 switch that pauses scrobbling, how many scrobbles wait, and **Send likes as
@@ -703,6 +703,7 @@ while you're not typing in a text field. The ID is the command's name in
 |---|---|---|---|
 | Reload add-ons | none | none | `addons.reload` |
 | Open the settings file | none | none | `settings.openFile` |
+| [Switch YouTube Music account](accounts.md#several-google-accounts-and-brand-channels), while signed in | none | none | `accounts.switchYouTube` |
 | Back up MixMusic | none | none | `backup.now` |
 | Restore a backup | none | none | `backup.restore` |
 | Undo the last restore, after one | none | none | `backup.undo` |

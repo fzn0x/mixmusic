@@ -114,7 +114,7 @@ func TestTrackInfoOfAFile(t *testing.T) {
 	s.showTrackInfo(track)
 	until(t, s, tt, "the dialog", func() bool { return tt.HasText("FLAC") })
 	if !hasAll(t, tt, "A file on this computer", "44.1 kHz", "16-bit", "Stereo", "3:31", path, "22 MB", "About 872 kbit/s, on average",
-		"its tags", "Low Water", "2011", "Even loudness turns tracks down from YouTube's measure of each") {
+		"its tags", "Low Water", "2011", "Even loudness brings tracks to one level from YouTube's measure of each") {
 		t.Fatalf("the dialog shows %q", tt.Texts())
 	}
 	click(t, s, tt, strings.ToLower(showInFolderLabel()))
@@ -223,7 +223,7 @@ func TestTrackFacts(t *testing.T) {
 		t.Errorf("a track not played: %q", got)
 	}
 	// 5.1 surround, from the cache, and a quiet track.
-	got = values(trackFacts(testTracks[0], app.TrackInfo{Plays: app.PlaysEngine, Playing: true, Surround: true, EvenLoudness: true, Measured: true, LKFS: -16, LoudnessLevel: -14,
+	got = values(trackFacts(testTracks[0], app.TrackInfo{Plays: app.PlaysEngine, Playing: true, Surround: true, EvenLoudness: true, Measured: true, LKFS: -16, LoudnessLevel: -14, Trim: 2,
 		File:   &app.TrackFile{Kind: app.FileCache, Path: "/c/a.5.1.m4a"},
 		Engine: &audio.Loaded{Ready: true, Format: audio.Format{Container: "MP4", Codec: "E-AC-3", SampleRate: 48000, Channels: 6}}}))
 	for label, want := range map[string]string{
@@ -231,7 +231,7 @@ func TestTrackFacts(t *testing.T) {
 		"Channels":     "5.1 surround",
 		"Offline copy": "/c/a.5.1.m4a",
 		"Playing":      "In MixMusic's audio engine, its 5.1 surround audio, from the offline cache",
-		"Loudness":     "YouTube measured it at −16.0 LKFS. Even loudness leaves it as it is: it isn't louder than −14.0 LKFS.",
+		"Loudness":     "YouTube measured it at −16.0 LKFS. Even loudness turns it up by 2.0 dB.",
 	} {
 		if got[label] != want {
 			t.Errorf("%s: %q, want %q", label, got[label], want)

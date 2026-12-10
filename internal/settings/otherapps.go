@@ -4,9 +4,10 @@ import "runtime"
 
 // OtherAppsSupported reports whether MixMusic can tell that another app
 // plays sound, so that the music pauses or lowers for it (#670): on 64-bit
-// Windows, through its audio sessions. macOS and Linux follow (#671), each
-// with its own reading, behind the same settings.
-const OtherAppsSupported = runtime.GOOS == "windows" && NativeAudio
+// Windows, through its audio sessions, and on macOS and Linux, through the
+// sound streams other apps hold open (#671), where the system answers,
+// which output.OtherSoundAvailable tells as MixMusic runs.
+const OtherAppsSupported = (runtime.GOOS == "windows" || runtime.GOOS == "darwin" || runtime.GOOS == "linux") && NativeAudio
 
 // OtherAppsAction is what the music does while another app plays sound.
 type OtherAppsAction string

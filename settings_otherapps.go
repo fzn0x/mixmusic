@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -11,7 +12,8 @@ import (
 // › Playback › Sound (#670): its switch, what the music does, and the
 // switch that plays it again when the other app goes quiet, which turns on
 // only while the first is on. They show only where MixMusic can tell that
-// another app plays sound.
+// another app plays sound: not on macOS before 14.2, or on Linux with ALSA
+// alone (#671), which output.OtherSoundAvailable tells.
 
 func init() {
 	addSettings(soundRows, 90, (*shell).otherAppsRow)
@@ -19,9 +21,15 @@ func init() {
 	addSettings(soundRows, 92, (*shell).otherAppsResumeRow)
 }
 
+// otherAppsShown reports whether the rows show: on a computer whose system
+// tells that another app plays sound.
+func otherAppsShown() bool {
+	return settings.OtherAppsSupported && !onPhone && output.OtherSoundAvailable()
+}
+
 // otherAppsRow is the switch that has the music give way.
 func (s *shell) otherAppsRow(c *ui.Context) {
-	if !settings.OtherAppsSupported || onPhone {
+	if !otherAppsShown() {
 		return
 	}
 	s.row(c, locales.OtherAppsPauseTitle(), locales.OtherAppsPauseDescription(), func() {
@@ -39,7 +47,7 @@ func (s *shell) otherAppsRow(c *ui.Context) {
 // otherAppsActionRow chooses between pausing the music and lowering it,
 // under the switch, while it is on.
 func (s *shell) otherAppsActionRow(c *ui.Context) {
-	if !settings.OtherAppsSupported || onPhone || !s.set.OtherApps.Pause {
+	if !otherAppsShown() || !s.set.OtherApps.Pause {
 		return
 	}
 	s.row(c, locales.OtherAppsActionTitle(), locales.OtherAppsActionDescription(), func() {
@@ -60,7 +68,7 @@ func (s *shell) otherAppsActionRow(c *ui.Context) {
 
 // otherAppsResumeRow plays the music again when the other app goes quiet.
 func (s *shell) otherAppsResumeRow(c *ui.Context) {
-	if !settings.OtherAppsSupported || onPhone {
+	if !otherAppsShown() {
 		return
 	}
 	s.row(c, locales.OtherAppsResumeTitle(), locales.OtherAppsResumeDescription(), func() {

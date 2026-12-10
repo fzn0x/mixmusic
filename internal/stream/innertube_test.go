@@ -329,10 +329,13 @@ func TestDirectLiveStream(t *testing.T) {
 		}
 	})
 
-	// A master playlist of 233 alone.
+	// A master playlist of 233 alone. The host goes in once 234 went: the
+	// fake server's port may hold "234" too, and the URIs led to another
+	// port, where nothing listened.
 	f.servesHLS(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "/master.m3u8") {
-			fmt.Fprint(w, strings.ReplaceAll(masterPlaylist(f.srv.URL+"/media/hls/hls_playlist"), "234", "299"))
+			master := strings.ReplaceAll(masterPlaylist("{{host}}"), "234", "299")
+			fmt.Fprint(w, strings.ReplaceAll(master, "{{host}}", f.srv.URL+"/media/hls/hls_playlist"))
 			return
 		}
 		f.serveHLS(w, r)

@@ -23,13 +23,19 @@ import (
 	"strings"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/affinity"
 	"github.com/fzn0x/mixmusic/internal/media"
 )
 
 // Format is the format of the backups this MixMusic writes. A backup of an
 // older format is brought up to date as it opens; one of a newer format is
 // refused.
-const Format = 1
+//
+// A part that holds a path an older MixMusic doesn't know takes a new
+// format, so that MixMusic says the backup is of a newer version rather
+// than damaged. Format 2 (0.5.14): the Library part holds the taste
+// profile (#593).
+const Format = 2
 
 // The bounds of a backup MixMusic opens: of its file, and of what it
 // unpacks to.
@@ -47,7 +53,8 @@ type Part string
 const (
 	// Library: the liked and disliked songs, the mixes and their covers,
 	// the history and the play log of Stats, the searches, the artists
-	// and podcasts followed, and the copies of songs linked.
+	// and podcasts followed, the copies of songs linked, and the taste
+	// profile autoplay learned (#593).
 	Library Part = "library"
 	// Settings: settings.json.
 	Settings Part = "settings"
@@ -75,7 +82,7 @@ const ManifestName = "manifest.json"
 func (p Part) paths() []string {
 	switch p {
 	case Library:
-		return []string{"library.json", "plays.jsonl", "local-copies.json", "mix-covers"}
+		return []string{"library.json", "plays.jsonl", "local-copies.json", affinity.Name, "mix-covers"}
 	case Settings:
 		return []string{"settings.json"}
 	case Addons:

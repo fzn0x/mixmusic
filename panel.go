@@ -762,6 +762,10 @@ func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
 		s.setDisliked(t, !disliked)
 	}
 	s.blockArtistMenu(m, t)
+	// A song autoplay added, or a shelf suggested, can be kept out of both.
+	if s.suggestedSong || queued >= 0 && queued < len(s.st.Queue) && s.st.Queue[queued].Radio {
+		s.hideSuggestionItem(m, t)
+	}
 	s.librarySongItem(m, t)
 	s.addToMenus(m, one)
 	s.addToSpotifyMenu(m, one)

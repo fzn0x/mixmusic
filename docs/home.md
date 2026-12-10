@@ -30,7 +30,9 @@ Your own shelves show at once. A service's shelves that are still coming show a 
   - an artist's new releases: the newest albums and singles of an artist you follow;
   - Recently played, if you hid it;
   - Most played this month: the tracks you played most these 30 days, as [Stats](library.md#stats) count them;
-  - your [downloads](library.md#downloads), the last downloaded first.
+  - your [downloads](library.md#downloads), the last downloaded first;
+  - Picked for you: up to 40 songs [what autoplay learns](playing-music.md#what-autoplay-learns) chooses from the radios of 3 songs you play, the related songs of your top song and the newest releases of 2 followed artists, in turn. It is built in the background and kept for an hour, or until your likes, dislikes or follows change, and shows nothing before 20 plays counted. Each card says why it is there: One of your likes, By an artist you follow, Because you play an artist, Back from your history, New artist for you, or Like a song, for one of that song's radio. A song's menu has **Hide from suggestions**;
+  - Not played lately: up to 40 songs you played often before and rarely in the last 30 days (under a fifth of their plays before, with 3 plays at least), as the play log counts them by month.
 
   The menu checks those Home shows already; choosing one again takes it off. A shelf you added has a bin on its row instead of the ×, which removes it.
 - **Reset home** puts Home back as it comes, once you said so: its shelves in their own order, those you hid shown, and those you added taken off.

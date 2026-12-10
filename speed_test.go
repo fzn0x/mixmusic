@@ -39,10 +39,12 @@ func TestSpeedSettings(t *testing.T) {
 	if tt.HasText("normal") {
 		t.Error("normal is offered at the songs' own speed")
 	}
-	r, ok := tt.Find("Speed of songs")
-	if !ok {
-		t.Fatalf("no slider of the speed: %q", tt.Texts())
+	// The slider is far down the page, under what each setting added
+	// above it.
+	if !reveal(tt, "Speed of songs") {
+		t.Fatalf("no slider of the speed in view: %q", tt.Texts())
 	}
+	r, _ := tt.Find("Speed of songs")
 	for _, c := range []struct {
 		x    float32
 		want float64

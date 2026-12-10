@@ -73,6 +73,9 @@ func (p *Player) holds() bool {
 // choose marks the entry at i as one the user chose to play, which plays
 // though the queue would pass over it.
 func (p *Player) choose(i int) {
+	if cur, ok := p.s.Current(); ok && i >= 0 && i < len(p.s.Queue) && p.s.Queue[i].UID != cur.UID {
+		p.leaving()
+	}
 	if i < 0 || i >= len(p.s.Queue) || p.s.Queue[i].Chosen {
 		return
 	}
@@ -1109,6 +1112,9 @@ func (p *Player) advance(ended bool) {
 		p.playAt(p.s.Index, 0, true)
 		return
 	}
+	if !ended {
+		p.leaving()
+	}
 	m, at := p.moveOn(ended)
 	p.step(m, at+1)
 }
@@ -1124,6 +1130,7 @@ func (p *Player) stopAtEnd(ended bool) {
 	// The track ended: the app hears how long it sounded.
 	p.hear()
 	p.tellHeard()
+	p.tellTaste()
 	p.report()
 	p.emit(StateChange)
 }

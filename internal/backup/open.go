@@ -27,8 +27,12 @@ type Backup struct {
 
 // upgrades bring a backup of an older format up to date: upgrades[n]
 // makes one of format n of format n+1, its manifest and the files dir
-// holds. Format 1 is the first, which none brings up yet.
-var upgrades = map[int]func(m *Manifest, dir string) error{}
+// holds.
+var upgrades = map[int]func(m *Manifest, dir string) error{
+	// Format 2 only adds paths to parts, which a backup of format 1 just
+	// doesn't have.
+	1: func(*Manifest, string) error { return nil },
+}
 
 // Open opens the backup at path, checks it, and unpacks it in a folder of
 // its own in work, which Close removes. It refuses, with an *Error, a

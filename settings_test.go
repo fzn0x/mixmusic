@@ -252,14 +252,16 @@ func TestSkipAISwitch(t *testing.T) {
 func TestSkipAISwitchFound(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 6000)
-	const ai, disliked = "Skip songs made with AI", "Skip songs you dislike"
+	// The Autoplay switch is told by its description: "Autoplay" alone is
+	// also in the title of Autoplay plays, which says "skip" too.
+	const ai, disliked, autoplay = "Skip songs made with AI", "Skip songs you dislike", "When the queue runs out"
 	for _, c := range []struct {
 		q         string
 		want, not []string
 	}{
-		{"made with ai", []string{ai}, []string{disliked, "Autoplay"}},
-		{"labels only some", []string{ai}, []string{disliked, "Autoplay"}},
-		{"skip songs", []string{ai, disliked}, []string{"Autoplay"}},
+		{"made with ai", []string{ai}, []string{disliked, autoplay}},
+		{"labels only some", []string{ai}, []string{disliked, autoplay}},
+		{"skip songs", []string{ai, disliked}, []string{autoplay}},
 	} {
 		show(s, tt, settingsPath("", c.q))
 		showsOnly(t, tt, "searching "+c.q, c.want, c.not)

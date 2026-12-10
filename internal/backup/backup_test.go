@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -13,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/affinity"
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -90,9 +92,17 @@ func sourceData(t *testing.T) string {
 		"addons/.storage/spectrum.json":       `{"k":"v"}`,
 		"queue.json":                          `{"tracks":[` + marshal(t, track("yt:q", "Q")) + `],"index":0}`,
 		"positions.json":                      `{}`,
+		"taste.json":                          tasteOf("Liked in the backup", 5),
 	})
 	writeFiles(t, dir, secrets)
 	return dir
+}
+
+// tasteOf is a taste profile of one song, as taste.json holds it, which
+// scores score.
+func tasteOf(title string, score float64) string {
+	return fmt.Sprintf(`{"version":1,"plays":3,"seeded":true,"songs":[{"k":%q,"t":{"id":"yt:t","title":%q},"s":%v,"a":1800000000}],"artists":[],"hidden":[]}`,
+		strings.ToLower(strings.ReplaceAll(title, " ", ""))+"|", title, score)
 }
 
 func source(dir string) Source {
@@ -128,7 +138,7 @@ func TestWriteOpen(t *testing.T) {
 		}
 	}
 	want := []string{"addons/.storage/spectrum.json", "addons/plugins/spectrum/plugin.json", "addons/themes/midnight/theme.json",
-		"downloads.json", "library.json", "mix-covers/m1-00.jpg", "plays.jsonl", "positions.json", "queue.json", "settings.json"}
+		"downloads.json", "library.json", "mix-covers/m1-00.jpg", "plays.jsonl", "positions.json", "queue.json", "settings.json", "taste.json"}
 	if !slices.Equal(names, want) {
 		t.Errorf("entries %q, want %q", names, want)
 	}
@@ -288,7 +298,7 @@ func TestOpenUpgrades(t *testing.T) {
 	// A format before this one, which an upgrade brings up.
 	upgraded := false
 	saved := upgrades
-	upgrades = map[int]func(*Manifest, string) error{1: func(m *Manifest, dir string) error {
+	upgrades = map[int]func(*Manifest, string) error{Format: func(m *Manifest, dir string) error {
 		upgraded = true
 		return os.WriteFile(filepath.Join(dir, "settings.json"), []byte("{}"), 0o644)
 	}}
@@ -303,6 +313,31 @@ func TestOpenUpgrades(t *testing.T) {
 	defer b.Close()
 	if !upgraded || b.Manifest.Format != format+1 {
 		t.Errorf("upgraded %v, format %d", upgraded, b.Manifest.Format)
+	}
+}
+
+// TestOpenFormat1 opens a backup of format 1, which MixMusic 0.5.13 and
+// before wrote, as one of this format, with what it holds unchanged.
+func TestOpenFormat1(t *testing.T) {
+	dir := sourceData(t)
+	m, err := Write(filepath.Join(t.TempDir(), "b.zip"), source(dir), []Part{Settings})
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := m
+	old.Format = 1
+	text, _ := os.ReadFile(filepath.Join(dir, "settings.json"))
+	b, err := Open(zipOf(t, &old, map[string]string{"settings.json": string(text)}), t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer b.Close()
+	if b.Manifest.Format != Format {
+		t.Errorf("format %d, want %d", b.Manifest.Format, Format)
+	}
+	got, err := os.ReadFile(filepath.Join(b.dir, "settings.json"))
+	if err != nil || string(got) != string(text) {
+		t.Errorf("settings.json %q, %v", got, err)
 	}
 }
 
@@ -468,6 +503,7 @@ func TestStageMerge(t *testing.T) {
 		}),
 		"plays.jsonl":          `{"at":"2026-11-02T10:00:00Z","id":"yt:b","title":"B"}` + "\n" + `{"at":"2026-11-05T10:00:00Z","id":"yt:z","title":"Z"}` + "\n",
 		"mix-covers/m2-00.jpg": "mine",
+		"taste.json":           tasteOf("Liked here", 3),
 	})
 	b, err := Open(path, Work(here))
 	if err != nil {
@@ -504,6 +540,14 @@ func TestStageMerge(t *testing.T) {
 	}
 	if n, _ := library.CountPlays(filepath.Join(here, "plays.jsonl")); n != 3 {
 		t.Errorf("%d plays, want 3", n)
+	}
+	// The taste profile of both: the songs scored here and in the backup.
+	taste, err := affinity.Open(filepath.Join(here, affinity.Name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if songs, _, _ := taste.Sizes(); songs != 2 {
+		t.Errorf("the merged taste profile holds %d songs, want 2", songs)
 	}
 	for _, name := range []string{"m1-00.jpg", "m2-00.jpg"} {
 		if _, err := os.Stat(filepath.Join(here, "mix-covers", name)); err != nil {

@@ -25,6 +25,8 @@ const (
 	homeReleases  = "local:releases"
 	homeTopMonth  = "local:top-month"
 	homeDownloads = "local:downloads"
+	homePicked    = "local:picked"
+	homeNotPlayed = "local:not-played"
 	homePlaylist  = "playlist:"
 	homeArtist    = "artist:"
 )
@@ -136,7 +138,7 @@ func withAdded(layout []settings.HomeShelf, key, title string) []settings.HomeSh
 // addedKind reports whether key names a shelf only the user adds, which
 // shows only where they put it, and which they remove rather than hide.
 func addedKind(key string) bool {
-	return key == homeTopMonth || key == homeDownloads || strings.HasPrefix(key, homePlaylist) || strings.HasPrefix(key, homeArtist)
+	return key == homeTopMonth || key == homeDownloads || key == homePicked || key == homeNotPlayed || strings.HasPrefix(key, homePlaylist) || strings.HasPrefix(key, homeArtist)
 }
 
 // keySource returns the source of the shelves key names: a service's, or

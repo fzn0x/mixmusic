@@ -6,6 +6,7 @@ import (
 	"log"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/affinity"
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/spotify"
@@ -49,6 +50,7 @@ func (c *Collection) SetLiked(ctx context.Context, track media.Track, liked bool
 	if err := c.a.library.SetLiked(track, liked); err != nil {
 		return err
 	}
+	c.a.teach(func(p *affinity.Profile) { p.Liked(track, liked) })
 	c.a.syncYouTubeLike(ctx, track, liked)
 	c.a.syncSpotifyLike(ctx, track, liked)
 	c.a.syncSourceLike(ctx, track, liked)
@@ -244,6 +246,7 @@ func (c *Collection) RecordPlayHeard(track media.Track, heard time.Duration) err
 		return nil
 	}
 	err := c.a.library.RecordPlayHeard(c.a.asSong(track), heard)
+	c.a.teach(func(p *affinity.Profile) { p.Counted(c.a.asSong(track)) })
 	c.a.reportYouTubePlay(track)
 	return err
 }
@@ -257,7 +260,14 @@ func (c *Collection) History(limit int) []library.Play { return c.a.library.Hist
 func (c *Collection) RemovePlay(p library.Play) error { return c.a.library.RemovePlay(p) }
 
 // ClearHistory forgets what the user played.
-func (c *Collection) ClearHistory() error { return c.a.library.ClearHistory() }
+func (c *Collection) ClearHistory() error {
+	err := c.a.library.ClearHistory()
+	// What the profile learned goes with it (#593).
+	if c.a.taste != nil {
+		c.a.taste.Clear()
+	}
+	return err
+}
 
 // Stats sums up the plays of the last days, or of all time when days is 0.
 func (c *Collection) Stats(days int) library.Stats { return c.a.library.Stats(days) }

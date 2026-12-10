@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/affinity"
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -254,7 +255,7 @@ func exists(path string) bool {
 // library of the data folder dataDir with the backup's added: the likes,
 // mixes, follows, history and searches as library.MergeData merges them,
 // every play of both logs, the covers of both, and the songs with copies
-// of this computer, if it has any.
+// of this computer, if it has any, and the taste profile.
 func mergeHere(dataDir, files string) error {
 	var here, theirs library.Data
 	if data, err := store.ReadFile(filepath.Join(dataDir, "library.json")); err == nil {
@@ -301,6 +302,17 @@ func mergeHere(dataDir, files string) error {
 	})
 	if err != nil {
 		return err
+	}
+	// The taste profile of both: each song and artist as scored last.
+	taste := filepath.Join(files, affinity.Name)
+	if exists(taste) || exists(filepath.Join(dataDir, affinity.Name)) {
+		out := filepath.Join(files, "taste.merged")
+		if err := affinity.Merge(filepath.Join(dataDir, affinity.Name), taste, out); err != nil {
+			return &Error{Problem: Damaged, Entry: affinity.Name, Err: err}
+		}
+		if err := os.Rename(out, taste); err != nil {
+			return err
+		}
 	}
 	if links := filepath.Join(dataDir, "local-copies.json"); exists(links) {
 		return copyFile(links, filepath.Join(files, "local-copies.json"))

@@ -18,6 +18,7 @@ import (
 	"github.com/egoist/mygo"
 
 	"github.com/fzn0x/mixmusic/internal/addons"
+	"github.com/fzn0x/mixmusic/internal/affinity"
 	"github.com/fzn0x/mixmusic/internal/artwork"
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/autoeq"
@@ -193,6 +194,11 @@ type App struct {
 	// the media keys (goplayer.go) and the programs' control (control.go),
 	// which Close waits for.
 	marking sync.WaitGroup
+
+	// taste is what MixMusic learned of the user's taste on this computer
+	// (taste.go).
+	taste  *affinity.Profile
+	picked pickedMemo
 
 	settings     *store.File[settings.Settings]
 	library      *library.Library
@@ -466,6 +472,7 @@ func New(opts Options) (*App, error) {
 		return nil, fmt.Errorf("opening where episodes were left: %w", err)
 	}
 	keepExclusiveRecords(opts.DataDir)
+	a.openTaste()
 	a.lyricsOffset = newLyricsOffsets(filepath.Join(opts.DataDir, "lyrics-offsets"))
 	a.OnFlush(a.lyricsOffset.flush)
 	if a.updates, err = store.Open(filepath.Join(opts.DataDir, "updater.json"), updatePrefs{}); err != nil {

@@ -21,42 +21,287 @@ and each group a list of rows.
 
 How MixMusic looks; [Look and feel](look-and-feel.md) tells all of it.
 
-| Group | What's there |
-|---|---|
-| Language | **System**, the default, takes the first of the computer's preferred languages MixMusic has, or else English; each of its languages follows, named in itself. A choice applies at once. Dates, times and numbers follow the computer's region format, its 12- or 24-hour clock too: English with British formats writes 17 Nov and 15:04. A language chosen here that the region doesn't speak writes them its own way. [Look and feel](look-and-feel.md#language) lists the languages, and which a machine translated. Errors MixMusic knows from Spotify, YouTube Music, Last.fm, Libre.fm, ListenBrainz, YouTube's streams, yt-dlp, the sound, the firewall, the colour file, the music folders, the tags and the add-ons show in this language too, in toasts and in the notice of a track that couldn't play; an error it has no message for keeps the service's or the system's own words, after MixMusic's lead-in in this language where there is one. The logs keep every error in English. |
-| [Layout](look-and-feel.md#layouts) | Blend, Expressive, Crate or Tiles. |
-| [Theme](look-and-feel.md#themes) | **Follow the computer**, with **In light mode** and **In dark mode**; a card for each theme; **get more themes**, which opens the marketplace, and **open themes folder**. Themes that didn't load are listed with the reason. |
-| [*Theme* options](look-and-feel.md#theme-options) | The options of a built-in theme that has some, as Aurora's drifting lights and glass blur. |
-| [Lyrics style](lyrics.md#full-screen-lyrics) | The style of the full-screen lyrics: Spotlight (the default), Glow, Focus, Simple, Bold or Calm; the size of their text; the bouncing ball and how it goes from a line to the next; a small preview of them; and a button that shows the lyrics. |
-| Colour and type | **[Colours from a file](look-and-feel.md#colours-from-a-file)** (pywal, matugen or a file of your own) and its **Colour file**, on computers only, **[Follow the artwork](look-and-feel.md#the-accent-and-the-artwork)**, **Accent colour**, **[Now playing ground](look-and-feel.md#the-now-playing-ground)**, with **Under the player bar too**, **[Zoom](look-and-feel.md#density-text-size-and-zoom)**, **Text size**, **[Typeface](look-and-feel.md#typeface)**, **Density**, **Icons only in the sidebar**, which a phone leaves out, **[Show tag filters](library.md#tags)**, **Wavy progress bar** and **[Lighter effects on battery](look-and-feel.md#battery)**. |
+#### Language
+
+- **System**, the default, takes the first of the computer's preferred languages MixMusic has, or else English; each of its languages follows, named in itself. A choice applies at once.
+
+Dates, times and numbers follow the computer's region format, its 12- or 24-hour clock too: English with British formats writes 17 Nov and 15:04. A language chosen here that the region doesn't speak writes them its own way. [Look and feel](look-and-feel.md#language) lists the languages, and which a machine translated. Errors MixMusic knows from Spotify, YouTube Music, Last.fm, Libre.fm, ListenBrainz, YouTube's streams, yt-dlp, the sound, the firewall, the colour file, the music folders, the tags and the add-ons show in this language too, in toasts and in the notice of a track that couldn't play; an error it has no message for keeps the service's or the system's own words, after MixMusic's lead-in in this language where there is one. The logs keep every error in English.
+
+#### Layout
+
+See [layouts](look-and-feel.md#layouts).
+
+- Blend, Expressive, Crate or Tiles.
+
+#### Theme
+
+See [themes](look-and-feel.md#themes).
+
+- **Follow the computer**, with **In light mode** and **In dark mode**.
+- A card for each theme.
+- **get more themes**, which opens the marketplace.
+- **open themes folder**.
+- Themes that didn't load are listed with the reason.
+
+#### *Theme* options
+
+See [theme options](look-and-feel.md#theme-options).
+
+- The options of a built-in theme that has some, as Aurora's drifting lights and glass blur.
+
+#### Lyrics style
+
+See [full-screen lyrics](lyrics.md#full-screen-lyrics).
+
+- The style of the full-screen lyrics: Spotlight (the default), Glow, Focus, Simple, Bold or Calm.
+- The size of their text.
+- The bouncing ball and how it goes from a line to the next.
+- A small preview of them.
+- A button that shows the lyrics.
+
+#### Colour and type
+
+- **[Colours from a file](look-and-feel.md#colours-from-a-file)** (pywal, matugen or a file of your own), on computers only.
+  - Its **Colour file**.
+- **[Follow the artwork](look-and-feel.md#the-accent-and-the-artwork)**.
+- **Accent colour**.
+- **[Now playing ground](look-and-feel.md#the-now-playing-ground)**.
+  - With **Under the player bar too**.
+- **[Zoom](look-and-feel.md#density-text-size-and-zoom)**.
+- **Text size**.
+- **[Typeface](look-and-feel.md#typeface)**.
+- **Density**.
+- **Icons only in the sidebar**, which a phone leaves out.
+- **[Show tag filters](library.md#tags)**.
+- **Wavy progress bar**.
+- **[Lighter effects on battery](look-and-feel.md#battery)**.
 
 ### Playback
 
 How MixMusic plays; [Playing music](playing-music.md) tells all of it.
 
-| Group | What's there |
-|---|---|
-| [Spotify tracks](playing-music.md#how-spotify-tracks-play) | How Spotify tracks play: **In MixMusic, from Spotify** (Premium, on Windows and macOS), **On Spotify Connect**, with the **Device** that plays them, or **In MixMusic, from YouTube Music**. Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), which On Spotify Connect alone plays. See [Spotify](spotify.md). |
-| Sound | **[Output device](playing-music.md#the-output-device)** (System default, or a device by name), **[Exclusive mode](playing-music.md#exclusive-mode)** (Windows, macOS and Linux, off at first, greyed out on System default), **[Quality](playing-music.md#data-saver)** (best, or data saver), **[Play audio as your account](playing-music.md#play-audio-as-your-account)** (Off at first, Only when YouTube asks to sign in, for the tracks only signed-in viewers can play, or Every track, for YouTube Music Premium's higher bitrate), **[Crossfade](playing-music.md#crossfade-and-gapless-playback)** (off, or 1 to 12 seconds), with **Automix** (off at first) and, while it's on, **Longest blend** (4, 8, 16 or 32 bars, 8 at first) and **Match keys** (off at first) in its row, and **Keep albums gapless** (on at first) under it while either is on, **[Even loudness](playing-music.md#even-loudness-volume-levelling-and-the-volume)**, **Volume levelling**, **Play 5.1 surround when a track has it**, **[Audio language](playing-music.md#audio-tracks-and-dubs)** (Original at first, or a language by name), **[Autoplay](playing-music.md#autoplay-and-radios)**, **[Skip songs made with AI](playing-music.md#skipping-songs-made-with-ai)** and **[Skip songs you dislike](playing-music.md#dislikes-and-skipping)**. |
-| [Speed](playing-music.md#speed) | **Songs** and **Podcasts**, each from 0.2× to 3× by 0.01, at the tracks' own pitch, with **normal** to go back to 1×. Under Songs, **[Pitch](playing-music.md#pitch)**, from 24 semitones down to 12 up by 0.05, with a semitone down and up and **normal**, and **Keep the pitch**, on at first: off, a song's speed moves its pitch too, as a record's does. Below them, **Skip back** and **Skip forward**, how far an episode's [skip buttons](podcasts.md#skip-back-and-forward) and arrow keys move: 5, 10, 15, 30 or 60 seconds, 15 and 30 at first, and **[Skip silence](playing-music.md#skip-silence)**, off at first, with **Everywhere** (at first) or **Only at the start and end** under it while it's on. |
-| [Sound mood](playing-music.md#sound-moods) | **Off**, **Slowed + reverb**, **Nightcore** or **8D**, for songs; with 8D, its **8D period**, from 3 to 30 seconds (8 at first), and its **8D direction**, left to right or right to left. |
-| [Sleep timer](playing-music.md#a-sleep-timer) | **Fade out**: off, 10, 30, 60 or 120 seconds, 30 at first. **Let the track finish**. **Start the sleep timer by itself**, off at first; once on, its **Window**, the same **Every day**, 22:00 to 06:00 at first, or **By day of the week**, each day with its switch. |
-| [Identify a song](identify.md) | The key of its service, AudD's API token or an ACRCloud project's host, access key and access secret, kept in the system's credential store, with **Remove**. **Play a song once it's named**, off at first. **Keep a history**, on at first. Not on phones. |
-| [Track info](playing-music.md#track-info) | **Show dislike estimates**: a Dislikes row in Track info, an estimate from Return YouTube Dislike, which gets only the video ID of a YouTube track. Off at first, and kept as `showDislikes` in `settings.json`. |
-| [Music videos](playing-music.md#the-picture-of-music-videos) | **Show the video of music videos**, on the now playing page, and **Video quality**: Auto, the default, or a height from 2160p to 144p. **[Hide music videos](playing-music.md#hiding-music-videos-and-shorts-playlists)**: they don't show where the services list music, and the queue passes over them; one you pick still plays. **Hide YouTube Shorts playlists**, out of Home and the search. Both off at first. |
-| [Moving covers](playing-music.md#moving-covers) | **Show moving covers**: GIF covers move on the now playing page and a mix's page. Off at first. **[Show songs' clips](playing-music.md#songs-own-clips)**, under it while a plugin gives songs' own clips: they loop in place of the cover. On at first; greyed while moving covers are off. |
-| [Explicit content](playing-music.md#hiding-explicit-content) | **[Prefer clean versions](playing-music.md#versions-of-an-album)**: an album that comes explicit and clean shows its clean version, and opens on it. **[Hide explicit content](playing-music.md#hiding-explicit-content)**: the songs, albums and videos marked explicit don't show where the services list music, and never play or download; Prefer clean versions stays on meanwhile. |
-| [Equalizer](playing-music.md#the-equalizer) | The **Equalizer** switch, a **Preset**, the preamp, and the ten bands, which go from −12 to +12 dB. |
-| | **Sound effects**, at the head of the group, turns the equalizer, the reverb, the echo, crossfeed and stereo width off at once, keeping their settings. **Preset** has 23 built-in presets, then yours, with **Save as…** beside it and **Rename…**, **Delete**, **Export…**, **Export all…** and **Import…** under it. **Simple mode**: Bass, Mid and Treble in place of the bands. **Auto headroom**, on at first, sets the preamp, which goes from −30 to +12 dB. **[Headphones](playing-music.md#headphones)**: **Choose…** an AutoEq profile of your model, or **Import file…** a ParametricEQ.txt, to correct the sound after the bands; None at first. In Sound, under Play 5.1 surround: **Balance**, **Mono**, **Crossfeed** and **Stereo width**. See [the equalizer](playing-music.md#the-equalizer). |
-| [Reverb](playing-music.md#reverb-and-echo) | **Reverb**, off at first; a **Room**: Small room, Hall, the default, Plate or Large space, each telling how it sounds; and **Mix**, from 0 to 100%, 25% at first. |
-| [Echo](playing-music.md#reverb-and-echo) | **Echo**, off at first; a **Preset**: Slapback, the default, Quarter note or Long tail; **Time**, from 20 to 2,000 ms; **Feedback**, from 0 to 90%; and **Mix**, from 0 to 100%. Moving a slider makes it Custom. |
-| [Volume](playing-music.md#even-loudness-volume-levelling-and-the-volume) | **Volume curve**: Natural, even steps of loudness, or Linear, where the level grows evenly along the slider. |
-| [Lyrics](lyrics.md#translate) | **Translate lyrics to**: the language the translate switch beside the lyrics shows them in, among 109. **[Translate with](lyrics.md#translate)**, once a [plugin](plugins.md#lyrics-translators) adds a translator: Unison, the default, or a plugin's. **[Lyrics sources](lyrics.md#choose-and-order-the-sources)**: Better Lyrics, Unison, lrc.red, Spotify, LRCLIB, QQ Music, YouTube Music, YouTube captions and YouTube video & comments, and the sources [plugins](plugins.md#lyrics-sources) add, each with a switch, in the order MixMusic asks them, which dragging a row or Alt+Up and Alt+Down changes, with **reset to default**. **Prefer word-by-word lyrics**, **[Time lyrics to music videos](lyrics.md#music-videos)**, **[Lyrics timing](lyrics.md#timing)**: every song's lyrics earlier or later, 10 s either way on its slider and up to 120 s typed, **Caption language**: Original, or one of the languages lyrics translate to, and [how they look](lyrics.md#how-lyrics-look): **Lyrics size**, from 75% to 250%, **Alignment** (Start, Centre or End), **Line spacing**, from 1× to 4×, **Other lines** (Unchanged, Dim or Blur) and **Show duet singers apart**, on at first. |
-| [Offline cache](library.md#the-offline-cache) | **Tracks kept**, with **show** and **clear**, and **Covers kept**, with **clear**, the cache's **Size** (off, 512 MB, 1 GB, 4 GB, 16 GB, Unlimited, or Custom), its **Folder** (with **open**, **change**, and **use the default**), **Merge with downloads**, **Fetch ahead** (the next track to 10 tracks) and **Fetch ahead on metered connections**. |
-| [Skip parts of videos](playing-music.md#skipping-parts-of-videos) | **Skip the parts SponsorBlock marks**, off at first; once on, a box for each kind of part, **Non-music parts**, **Sponsor** and **Self-promotion** ticked at first, **Reminders to like or subscribe**, **Intro**, **Outro**, **Preview or recap**, **Hook or greeting** and **Filler**, **Highlight**, ticked at first, **Leave marked parts out of exports**, off at first, and the **Server**, SponsorBlock's own or the https address of a mirror. |
-| [Downloads](library.md#where-they-are) | How many tracks are downloaded and how much room they take, with **show**; their **Folder**, with **open** and **change**; **Download on metered connections**, **Download songs added later**, **Download songs as you like them**, **Check downloaded playlists for new songs** (off at first, every 12 hours once on, greyed out while Download songs added later is off), **Download quality** (follow playback, best or data saver) and **Export layout** (one folder, by artist, by artist and album, or by playlist). |
-| [Music on this computer](local-music.md#add-a-folder) | **Folders**, with **add a folder** and **rescan**, then each folder of music, with how many tracks it holds, how many files were skipped and how many folders in it can't be read, and **remove**. Under the folders, each one MixMusic can't watch for changes, as one on a network drive, says why: its changes show after a **rescan**. |
-| [Tools](how-it-works.md#yt-dlp-and-the-javascript-runtime) | **yt-dlp**, which MixMusic installs and keeps up to date, the **JavaScript runtime** it runs with (found by itself, or Deno, Node.js, Bun or QuickJS), and **Own yt-dlp**, the path to one of yours. |
+#### Spotify tracks
+
+[How Spotify tracks play](playing-music.md#how-spotify-tracks-play):
+
+- **In MixMusic, from Spotify** (Premium, on Windows and macOS).
+- **On Spotify Connect**, with the **Device** that plays them.
+- **In MixMusic, from YouTube Music**.
+
+Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), which On Spotify Connect alone plays. See [Spotify](spotify.md).
+
+#### Sound
+
+- **[Output device](playing-music.md#the-output-device)** (System default, or a device by name).
+- **[Exclusive mode](playing-music.md#exclusive-mode)** (Windows, macOS and Linux, off at first, greyed out on System default).
+- **[Quality](playing-music.md#data-saver)** (best, or data saver).
+- **[Play audio as your account](playing-music.md#play-audio-as-your-account)** (Off at first, Only when YouTube asks to sign in, for the tracks only signed-in viewers can play, or Every track, for YouTube Music Premium's higher bitrate).
+- **[Crossfade](playing-music.md#crossfade-and-gapless-playback)** (off, or 1 to 12 seconds).
+  - With **Automix** (off at first) in its row.
+  - While Automix is on, **Longest blend** (4, 8, 16 or 32 bars, 8 at first) in its row.
+  - While Automix is on, **Match keys** (off at first) in its row.
+  - **Keep albums gapless** (on at first) under it while either is on.
+- **[Even loudness](playing-music.md#even-loudness-volume-levelling-and-the-volume)**.
+- **Volume levelling**.
+- **Play 5.1 surround when a track has it**.
+- **[Audio language](playing-music.md#audio-tracks-and-dubs)** (Original at first, or a language by name).
+- **Balance**.
+- **Mono**.
+- **Crossfeed**.
+- **Stereo width**.
+- **[Autoplay](playing-music.md#autoplay-and-radios)**.
+- **[Skip songs made with AI](playing-music.md#skipping-songs-made-with-ai)**.
+- **[Skip songs you dislike](playing-music.md#dislikes-and-skipping)**.
+
+#### Speed
+
+See [the speed of songs and podcasts](playing-music.md#speed).
+
+- **Songs** and **Podcasts**, each from 0.2× to 3× by 0.01, at the tracks' own pitch, with **normal** to go back to 1×.
+  - Under Songs, **[Pitch](playing-music.md#pitch)**, from 24 semitones down to 12 up by 0.05, with a semitone down and up and **normal**.
+  - Under Songs, **Keep the pitch**, on at first: off, a song's speed moves its pitch too, as a record's does.
+- Below them, **Skip back** and **Skip forward**, how far an episode's [skip buttons](podcasts.md#skip-back-and-forward) and arrow keys move: 5, 10, 15, 30 or 60 seconds, 15 and 30 at first.
+- **[Skip silence](playing-music.md#skip-silence)**, off at first.
+  - **Everywhere** (at first) or **Only at the start and end** under it while it's on.
+
+#### Sound mood
+
+See [sound moods](playing-music.md#sound-moods).
+
+- **Off**, **Slowed + reverb**, **Nightcore** or **8D**, for songs.
+  - With 8D, its **8D period**, from 3 to 30 seconds (8 at first).
+  - With 8D, its **8D direction**, left to right or right to left.
+
+#### Sleep timer
+
+See [the sleep timer](playing-music.md#a-sleep-timer).
+
+- **Fade out**: off, 10, 30, 60 or 120 seconds, 30 at first.
+- **Let the track finish**.
+- **Start the sleep timer by itself**, off at first.
+  - Once on, its **Window**, the same **Every day**, 22:00 to 06:00 at first, or **By day of the week**, each day with its switch.
+
+#### Identify a song
+
+See [Identify a song](identify.md).
+
+- The key of its service, AudD's API token or an ACRCloud project's host, access key and access secret, kept in the system's credential store, with **Remove**.
+- **Play a song once it's named**, off at first.
+- **Keep a history**, on at first.
+
+Not on phones.
+
+#### Track info
+
+See [track info](playing-music.md#track-info).
+
+- **Show dislike estimates**: a Dislikes row in Track info, an estimate from Return YouTube Dislike, which gets only the video ID of a YouTube track. Off at first, and kept as `showDislikes` in `settings.json`.
+
+#### Music videos
+
+See [the picture of music videos](playing-music.md#the-picture-of-music-videos).
+
+- **Show the video of music videos**, on the now playing page.
+- **Video quality**: Auto, the default, or a height from 2160p to 144p.
+- **[Hide music videos](playing-music.md#hiding-music-videos-and-shorts-playlists)**: they don't show where the services list music, and the queue passes over them; one you pick still plays. Off at first.
+- **Hide YouTube Shorts playlists**, out of Home and the search. Off at first.
+
+#### Moving covers
+
+See [moving covers](playing-music.md#moving-covers).
+
+- **Show moving covers**: GIF covers move on the now playing page and a mix's page. Off at first.
+  - **[Show songs' clips](playing-music.md#songs-own-clips)**, under it while a plugin gives songs' own clips: they loop in place of the cover. On at first; greyed while moving covers are off.
+
+#### Explicit content
+
+See [hiding explicit content](playing-music.md#hiding-explicit-content).
+
+- **[Prefer clean versions](playing-music.md#versions-of-an-album)**: an album that comes explicit and clean shows its clean version, and opens on it.
+- **[Hide explicit content](playing-music.md#hiding-explicit-content)**: the songs, albums and videos marked explicit don't show where the services list music, and never play or download; Prefer clean versions stays on meanwhile.
+
+#### Equalizer
+
+- **Sound effects**, at the head of the group, turns the equalizer, the reverb, the echo, crossfeed and stereo width off at once, keeping their settings.
+- The **Equalizer** switch.
+- A **Preset**: 23 built-in presets, then yours.
+  - **Save as…** beside it.
+  - **Rename…**, **Delete**, **Export…**, **Export all…** and **Import…** under it.
+- The preamp.
+- The ten bands, which go from −12 to +12 dB.
+- **Simple mode**: Bass, Mid and Treble in place of the bands.
+- **Auto headroom**, on at first, sets the preamp, which goes from −30 to +12 dB.
+- **[Headphones](playing-music.md#headphones)**: to correct the sound after the bands; None at first.
+  - **Choose…** an AutoEq profile of your model.
+  - **Import file…** a ParametricEQ.txt.
+
+Balance, Mono, Crossfeed and Stereo width are in Sound, above.
+See [the equalizer](playing-music.md#the-equalizer).
+
+#### Reverb
+
+See [reverb and echo](playing-music.md#reverb-and-echo).
+
+- **Reverb**, off at first.
+  - A **Room**: Small room, Hall, the default, Plate or Large space, each telling how it sounds.
+  - **Mix**, from 0 to 100%, 25% at first.
+
+#### Echo
+
+See [reverb and echo](playing-music.md#reverb-and-echo).
+
+- **Echo**, off at first.
+  - A **Preset**: Slapback, the default, Quarter note or Long tail.
+  - **Time**, from 20 to 2,000 ms.
+  - **Feedback**, from 0 to 90%.
+  - **Mix**, from 0 to 100%.
+
+Moving a slider makes the preset Custom.
+
+#### Volume
+
+See [the volume](playing-music.md#even-loudness-volume-levelling-and-the-volume).
+
+- **Volume curve**: Natural, even steps of loudness, or Linear, where the level grows evenly along the slider.
+
+#### Lyrics
+
+See [translating lyrics](lyrics.md#translate).
+
+- **Translate lyrics to**: the language the translate switch beside the lyrics shows them in, among 109.
+- **[Translate with](lyrics.md#translate)**, once a [plugin](plugins.md#lyrics-translators) adds a translator: Unison, the default, or a plugin's.
+- **[Lyrics sources](lyrics.md#choose-and-order-the-sources)**: Better Lyrics, Unison, lrc.red, Spotify, LRCLIB, QQ Music, YouTube Music, YouTube captions and YouTube video & comments, and the sources [plugins](plugins.md#lyrics-sources) add, each with a switch, in the order MixMusic asks them, which dragging a row or Alt+Up and Alt+Down changes.
+  - With **reset to default**.
+- **Prefer word-by-word lyrics**.
+- **[Time lyrics to music videos](lyrics.md#music-videos)**.
+- **[Lyrics timing](lyrics.md#timing)**: every song's lyrics earlier or later, 10 s either way on its slider and up to 120 s typed.
+- **Caption language**: Original, or one of the languages lyrics translate to.
+- [How they look](lyrics.md#how-lyrics-look):
+  - **Lyrics size**, from 75% to 250%.
+  - **Alignment** (Start, Centre or End).
+  - **Line spacing**, from 1× to 4×.
+  - **Other lines** (Unchanged, Dim or Blur).
+  - **Show duet singers apart**, on at first.
+
+#### Offline cache
+
+See [the offline cache](library.md#the-offline-cache).
+
+- **Tracks kept**, with **show** and **clear**.
+- **Covers kept**, with **clear**.
+- The cache's **Size** (off, 512 MB, 1 GB, 4 GB, 16 GB, Unlimited, or Custom).
+- Its **Folder** (with **open**, **change**, and **use the default**).
+- **Merge with downloads**.
+- **Fetch ahead** (the next track to 10 tracks).
+- **Fetch ahead on metered connections**.
+
+#### Skip parts of videos
+
+See [skipping parts of videos](playing-music.md#skipping-parts-of-videos).
+
+- **Skip the parts SponsorBlock marks**, off at first.
+  - Once on, a box for each kind of part:
+    - **Non-music parts**, ticked at first.
+    - **Sponsor**, ticked at first.
+    - **Self-promotion**, ticked at first.
+    - **Reminders to like or subscribe**.
+    - **Intro**.
+    - **Outro**.
+    - **Preview or recap**.
+    - **Hook or greeting**.
+    - **Filler**.
+    - **Highlight**, ticked at first.
+  - **Leave marked parts out of exports**, off at first.
+  - The **Server**, SponsorBlock's own or the https address of a mirror.
+
+#### Downloads
+
+See [where downloads are](library.md#where-they-are).
+
+- How many tracks are downloaded and how much room they take, with **show**.
+- Their **Folder**, with **open** and **change**.
+- **Download on metered connections**.
+- **Download songs added later**.
+- **Download songs as you like them**.
+- **Check downloaded playlists for new songs** (off at first, every 12 hours once on, greyed out while Download songs added later is off).
+- **Download quality** (follow playback, best or data saver).
+- **Export layout** (one folder, by artist, by artist and album, or by playlist).
+
+#### Music on this computer
+
+See [adding a folder](local-music.md#add-a-folder).
+
+- **Folders**, with **add a folder** and **rescan**.
+  - Each folder of music, with how many tracks it holds, how many files were skipped and how many folders in it can't be read, and **remove**.
+  - Under the folders, each one MixMusic can't watch for changes, as one on a network drive, says why: its changes show after a **rescan**.
+
+#### Tools
+
+See [yt-dlp and the JavaScript runtime](how-it-works.md#yt-dlp-and-the-javascript-runtime).
+
+- **yt-dlp**, which MixMusic installs and keeps up to date.
+- The **JavaScript runtime** it runs with (found by itself, or Deno, Node.js, Bun or QuickJS).
+- **Own yt-dlp**, the path to one of yours.
 
 ### Accounts
 
@@ -92,24 +337,32 @@ computers: **Reset settings** is in About there.
 
 The **On the desktop** group:
 
-| Row | What it does |
-|---|---|
-| [Close to the tray](desktop.md#close-to-the-tray) | Closing the window keeps the music playing; quit from the tray icon. Off at first. |
-| Media keys | The keyboard's play, next and previous keys control MixMusic. On at first. Windows and Linux: on macOS, they reach MixMusic through Now Playing. |
-| [Notifications](desktop.md#notifications) | Tells what starts playing while neither MixMusic's window nor the mini player is in front. On at first. |
-| [New episodes](podcasts.md#new-episodes) | Tells of each show you follow that has a new episode. On at first. |
-| [Mini player shape](desktop.md#its-shapes) | The mini player as a **Strip** with no cover, a **Bar** with the cover beside what plays, or a **Card** led by the cover. Bar at first. Not on a phone: it has no mini player. |
-| [Show what plays in the window title](desktop.md#the-window-title) | The window's title names the track that plays. On at first. |
-| [Show what plays on Discord](desktop.md#discord) | Your Discord profile shows what you listen to. On at first. Under it, **Discord application ID**, to show another application's name, a preview of your status, and [what it shows](desktop.md#what-your-discord-status-shows): its activity, what comes after it, what the member list shows, its two lines, a large and a small picture with what each says as it is hovered, the time left, two buttons, and whether it stays while paused. |
-| [Player around the notch](desktop.md#the-player-around-the-notch) | The player around a MacBook's notch. On at first, and shown only on Macs with a notch. |
-| [Floating lyrics](desktop.md#floating-lyrics) | The lyrics sung, in a see-through strip above your other windows. Off at first. Under it, while it's on, **Lock**, which lets clicks through it, **Next line**, **Text size**, **Text opacity**, **Backdrop opacity** and **Colour**. |
-| [Keep on top](desktop.md#keep-the-window-on-top) | MixMusic's window stays above your other windows. Off at first. |
-| [Tell me about missing fonts](troubleshooting.md) | On Linux only: a toast says when the titles, artists, albums or lyrics shown have letters that no installed font draws, and names the package to install. On at first. |
-| [Now playing for overlays](stream-overlay.md) | A server on this computer, on `127.0.0.1` only, that tells what plays to the overlay of a stream: with **Overlay port** and the addresses to copy. Off at first. |
-| [Programs on this computer](control-api.md) | Lets a Stream Deck plugin, a macro or a script play, pause, skip, seek, set the volume, shuffle, repeat, and like what plays, over HTTP on the same port, each request with a token kept in `control.json`. Under it, **Token**, with **new token** and an example to copy of each of a `curl` and a PowerShell command. Off at first. |
-| [Start at login](desktop.md#start-at-login) | Starts MixMusic, hidden, when you sign in to your computer. |
-| Settings file | **open** opens `settings.json`, **show in folder** shows it in its folder. |
-| Reset settings | Puts back the settings of a new install, after asking. Your accounts, library and add-ons stay. |
+- [Close to the tray](desktop.md#close-to-the-tray): closing the window keeps the music playing; quit from the tray icon. Off at first.
+- Media keys: the keyboard's play, next and previous keys control MixMusic. On at first. Windows and Linux: on macOS, they reach MixMusic through Now Playing.
+- [Notifications](desktop.md#notifications): tells what starts playing while neither MixMusic's window nor the mini player is in front. On at first.
+- [New episodes](podcasts.md#new-episodes): tells of each show you follow that has a new episode. On at first.
+- [Mini player shape](desktop.md#its-shapes): the mini player as a **Strip** with no cover, a **Bar** with the cover beside what plays, or a **Card** led by the cover. Bar at first. Not on a phone: it has no mini player.
+- [Show what plays in the window title](desktop.md#the-window-title): the window's title names the track that plays. On at first.
+- [Show what plays on Discord](desktop.md#discord): your Discord profile shows what you listen to. On at first.
+  - Under it, **Discord application ID**, to show another application's name.
+  - Under it, a preview of your status.
+  - Under it, [what it shows](desktop.md#what-your-discord-status-shows): its activity, what comes after it, what the member list shows, its two lines, a large and a small picture with what each says as it is hovered, the time left, two buttons, and whether it stays while paused.
+- [Player around the notch](desktop.md#the-player-around-the-notch): the player around a MacBook's notch. On at first, and shown only on Macs with a notch.
+- [Floating lyrics](desktop.md#floating-lyrics): the lyrics sung, in a see-through strip above your other windows. Off at first.
+  - Under it, while it's on, **Lock**, which lets clicks through it.
+  - **Next line**.
+  - **Text size**.
+  - **Text opacity**.
+  - **Backdrop opacity**.
+  - **Colour**.
+- [Keep on top](desktop.md#keep-the-window-on-top): MixMusic's window stays above your other windows. Off at first.
+- [Tell me about missing fonts](troubleshooting.md): on Linux only, a toast says when the titles, artists, albums or lyrics shown have letters that no installed font draws, and names the package to install. On at first.
+- [Now playing for overlays](stream-overlay.md): a server on this computer, on `127.0.0.1` only, that tells what plays to the overlay of a stream: with **Overlay port** and the addresses to copy. Off at first.
+- [Programs on this computer](control-api.md): lets a Stream Deck plugin, a macro or a script play, pause, skip, seek, set the volume, shuffle, repeat, and like what plays, over HTTP on the same port, each request with a token kept in `control.json`. Off at first.
+  - Under it, **Token**, with **new token** and an example to copy of each of a `curl` and a PowerShell command.
+- [Start at login](desktop.md#start-at-login): starts MixMusic, hidden, when you sign in to your computer.
+- Settings file: **open** opens `settings.json`, **show in folder** shows it in its folder.
+- Reset settings: puts back the settings of a new install, after asking. Your accounts, library and add-ons stay.
 
 [On the desktop](desktop.md) tells what each does.
 
@@ -183,14 +436,44 @@ settings.json or the backups, which belong to computers.
 
 ### About
 
-| Group | What's there |
-|---|---|
-| MixMusic | The **Version**, with the system and how this copy was [installed](getting-started.md#install); whether a newer version is out, with **what's new** and **install** (or its download, for a copy that can't replace itself); the folder your [data](data-and-privacy.md#where-mixmusic-keeps-its-data) lives in; and **source code**, **contribute**, **report a problem** and **open logs folder** (see [Troubleshooting](troubleshooting.md)). |
-| Translation | Only in a language a machine translated, which no speaker of it has read through yet, or whose file names its translators. A machine's translation says so, in the language, with **fix the translation**, which tells how to send fixes on GitHub. A language with translators has a **Translators** row naming them (today, Simplified Chinese's), with **fix the translation** where no machine made it. To be named, a translator adds `"@@x-translators": ["Name"]` after `"@@locale"` in the language's file in `locales/`, as [Contributing](https://github.com/fzn0x/mixmusic/blob/main/CONTRIBUTING.md#adding-or-fixing-a-language) tells. [Look and feel](look-and-feel.md#language) lists the languages. |
-| Memory use | **Record memory use**, for a report of MixMusic taking too much memory: while it's on, MixMusic writes how it uses its memory to `memory.log` in [the logs folder](data-and-privacy.md#the-logs-folder) each minute, and saves a heap profile there once it passes 1 GB, and **save a heap profile** saves one at once. It's off again at the next start. |
-| [Updates](how-it-works.md#mixmusic-itself) | **Check for updates**, at start and every few hours, and **Install updates without asking**, which downloads them in the background for the next launch. |
-| [Recent playback errors](troubleshooting.md#tracks-that-fail-to-play) | The last 10 tracks that couldn't play since MixMusic started, the latest first, with the time and why, each with **details**: what was tried, and **copy**. |
-| Licenses | The licenses of the code and the typefaces MixMusic includes, each with **show**: see [License](license.md) and [Credits](credits.md). |
+#### MixMusic
+
+- The **Version**, with the system and how this copy was [installed](getting-started.md#install).
+- Whether a newer version is out, with **what's new** and **install** (or its download, for a copy that can't replace itself).
+- The folder your [data](data-and-privacy.md#where-mixmusic-keeps-its-data) lives in.
+- **source code**, **contribute**, **report a problem** and **open logs folder** (see [Troubleshooting](troubleshooting.md)).
+
+#### Translation
+
+- Only in a language a machine translated, which no speaker of it has read through yet, or whose file names its translators.
+- A machine's translation says so, in the language, with **fix the translation**, which tells how to send fixes on GitHub.
+- A language with translators has a **Translators** row naming them (today, Simplified Chinese's), with **fix the translation** where no machine made it.
+
+To be named, a translator adds `"@@x-translators": ["Name"]` after `"@@locale"` in the language's file in `locales/`, as [Contributing](https://github.com/fzn0x/mixmusic/blob/main/CONTRIBUTING.md#adding-or-fixing-a-language) tells. [Look and feel](look-and-feel.md#language) lists the languages.
+
+#### Memory use
+
+- **Record memory use**, for a report of MixMusic taking too much memory: while it's on, MixMusic writes how it uses its memory to `memory.log` in [the logs folder](data-and-privacy.md#the-logs-folder) each minute, and saves a heap profile there once it passes 1 GB. It's off again at the next start.
+- **save a heap profile** saves one at once.
+
+#### Updates
+
+See [how MixMusic updates itself](how-it-works.md#mixmusic-itself).
+
+- **Check for updates**, at start and every few hours.
+- **Install updates without asking**, which downloads them in the background for the next launch.
+
+#### Recent playback errors
+
+See [tracks that fail to play](troubleshooting.md#tracks-that-fail-to-play).
+
+- The last 10 tracks that couldn't play since MixMusic started, the latest first, with the time and why.
+  - Each with **details**: what was tried.
+  - Each with **copy**.
+
+#### Licenses
+
+- The licenses of the code and the typefaces MixMusic includes, each with **show**: see [License](license.md) and [Credits](credits.md).
 
 ![Settings › About: the MixMusic group, with the version, MixMusic 0.5.9 · windows amd64 · portable, "This is the newest version" with Check again, where your data lives, its folder covered here, and the Source code, Contribute, Report a problem and Open logs folder buttons; then Updates, with Check for updates on and Install updates without asking off](shots/about.webp)
 

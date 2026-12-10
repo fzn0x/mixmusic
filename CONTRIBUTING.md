@@ -123,6 +123,9 @@ for the other to merge.
   hand. A feature that is a part of its own, such as podcasts, gets a new
   file there; one that adds to a part goes in that part's file, beside
   what it's nearest to.
+- **Settings docs.** A new setting gets a line of its own in its group of
+  [docs/settings.md](docs/settings.md), beside the closest one, not at the
+  end.
 - **Beside, not at the end.** Where a change has to add to something
   shared, such as a field of `app.Options`, a check of a condition or an
   item of a list, it goes beside the ones it's nearest to. The end, and

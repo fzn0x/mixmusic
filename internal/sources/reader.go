@@ -68,6 +68,11 @@ type Reader struct {
 	closed bool
 	kept   bool
 	pos    int64
+	// keeping is the hand-off to Keep, which runs beside the reader, and
+	// which Close waits for: a transcode's Read sees its end as Keep
+	// starts, and a caller that closed the reader then and removed the
+	// folder Keep writes in, as a test's folders go, raced the write.
+	keeping sync.WaitGroup
 }
 
 // span is bytes of the audio, from off.
@@ -92,7 +97,8 @@ type Options struct {
 	// returns true; Wake has the Read check it again.
 	Interrupted func() bool
 	// Keep, if set, is given the whole audio once it came from its start,
-	// with its content type, which its first bytes tell.
+	// with its content type, which its first bytes tell, beside the
+	// reader: the reader's Close waits for it to return.
 	Keep func(data []byte, mime string)
 }
 
@@ -287,7 +293,9 @@ func (r *Reader) finish(d *download, err error) {
 	if r.err == nil && !r.kept && r.keep != nil && len(r.spans) == 1 && r.spans[0].off == 0 && r.size > 0 && r.spans[0].end() == r.size {
 		r.kept = true
 		data := r.spans[0].data
-		go r.keep(data, sniff(data))
+		// Counted under mu, before a Read can see the end: Close, which
+		// takes mu after, waits for it.
+		r.keeping.Go(func() { r.keep(data, sniff(data)) })
 	}
 }
 
@@ -399,7 +407,9 @@ func (r *Reader) Wake() {
 // Local reports that the audio comes over the network.
 func (r *Reader) Local() bool { return false }
 
-// Close stops the download, and drops what came.
+// Close stops the download, drops what came, and waits for Keep, if it
+// was given the audio, to return. The engine closes a track's source off
+// its audio thread, so the wait holds up no sound.
 func (r *Reader) Close() error {
 	r.cancel()
 	r.mu.Lock()
@@ -408,6 +418,7 @@ func (r *Reader) Close() error {
 	r.spans = nil
 	r.cond.Broadcast()
 	r.mu.Unlock()
+	r.keeping.Wait()
 	return nil
 }
 

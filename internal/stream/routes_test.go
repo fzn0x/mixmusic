@@ -21,7 +21,7 @@ func TestStreamKeepsHowItWasFound(t *testing.T) {
 	if err != nil || full.Route != RouteFull || hasArg(full.Args, quickArgs) {
 		t.Errorf("full run: route %q args %v err %v", full.Route, full.Args, err)
 	}
-	acct, err := r.ytdlpAsAccount(ctx, "aaaaaaaaaaa", QualityBest, nil)
+	acct, err := r.ytdlpAsAccount(ctx, "aaaaaaaaaaa", QualityBest, nil, "")
 	if err != nil || acct.Route != RouteAccount || !hasArg(acct.Args, "--cookies") {
 		t.Errorf("account run: route %q args %v err %v", acct.Route, acct.Args, err)
 	}

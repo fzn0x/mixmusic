@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "aç",
   "audioAsAccountDesc": "Yalnızca YouTube oturum açmanızı istediğinde seçeneğiyle MixMusic, bir parça oturum açmadan çalmadığında, örneğin YouTube'un yalnızca oturum açmış izleyicilere çaldığı bir parçada, parçanın sesini YouTube Music hesabınızla ister. Her parça seçeneğiyle, YouTube Music Premium'un daha yüksek bit hızı için her parçanın sesini bu şekilde ister. YouTube bu şekilde kullanılan bir hesabı işaretleyebilir ve bu şekilde istenen parçalar daha geç başlar.",
   "audioAsAccountEvery": "Her parça",
+  "audioAsAccountNotFirst": "MixMusic, oturumunuzun ilk hesabı yerine başka bir Google hesabını kullanıyor. yt-dlp'ye hangi hesapla istek yapacağı söylenemediği için parçalar oturum açılmadan istenir. Bu hesapla istemek için Ayarlar › Hesaplar bölümünde ilk hesabı ya da kanallarından birini seçin.",
   "audioAsAccountOff": "Kapalı",
   "audioAsAccountSignIn": "Yalnızca YouTube oturum açmanızı istediğinde seçeneğiyle MixMusic, bir parça oturum açmadan çalmadığında, örneğin YouTube'un yalnızca oturum açmış izleyicilere çaldığı bir parçada, parçanın sesini YouTube Music hesabınızla ister. Her parça seçeneğiyle, YouTube Music Premium'un daha yüksek bit hızı için her parçanın sesini bu şekilde ister. YouTube bu şekilde kullanılan bir hesabı işaretleyebilir ve bu şekilde istenen parçalar daha geç başlar. Önce hesaplarda YouTube Music'te oturum açın.",
   "audioAsAccountTitle": "Sesi hesabınızla çal",

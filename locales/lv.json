@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "ieslēgt",
   "audioAsAccountDesc": "Ar opciju Tikai tad, kad YouTube prasa pierakstīties MixMusic pieprasa dziesmas audio kā tavs YouTube Music konts, kad dziesma bez pierakstīšanās neskan, piemēram, dziesmu, ko YouTube atskaņo tikai pierakstītiem skatītājiem. Ar opciju Katra dziesma tas šādi pieprasa katras dziesmas audio, lai iegūtu YouTube Music Premium augstāko bitu pārraides ātrumu. YouTube var atzīmēt šādi izmantotu kontu, un šādi pieprasītas dziesmas sākas lēnāk.",
   "audioAsAccountEvery": "Katra dziesma",
+  "audioAsAccountNotFirst": "MixMusic izmanto citu tavas sesijas Google kontu, nevis pirmo. yt-dlp nevar pateikt, ar kuru kontu pieprasīt, tāpēc ieraksti tiek pieprasīti, esot izrakstītam. Sadaļā Iestatījumi › Konti izvēlies pirmo kontu vai kādu no tā kanāliem, lai pieprasītu kā tas.",
   "audioAsAccountOff": "Izslēgts",
   "audioAsAccountSignIn": "Ar opciju Tikai tad, kad YouTube prasa pierakstīties MixMusic pieprasa dziesmas audio kā tavs YouTube Music konts, kad dziesma bez pierakstīšanās neskan, piemēram, dziesmu, ko YouTube atskaņo tikai pierakstītiem skatītājiem. Ar opciju Katra dziesma tas šādi pieprasa katras dziesmas audio, lai iegūtu YouTube Music Premium augstāko bitu pārraides ātrumu. YouTube var atzīmēt šādi izmantotu kontu, un šādi pieprasītas dziesmas sākas lēnāk. Vispirms sadaļā Konti izvēlies Pierakstīties pakalpojumā YouTube Music.",
   "audioAsAccountTitle": "Atskaņot audio kā tavs konts",

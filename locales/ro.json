@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "activează",
   "audioAsAccountDesc": "Cu Doar când YouTube cere conectarea, MixMusic cere audio-ul unei piese ca în contul tău YouTube Music când piesa nu se redă fără conectare, cum ar fi una pe care YouTube o redă doar spectatorilor conectați. Cu Fiecare piesă, îl cere astfel pentru fiecare piesă, pentru rata de biți mai mare din YouTube Music Premium. YouTube poate marca un cont folosit astfel, iar piesele cerute astfel pornesc mai încet.",
   "audioAsAccountEvery": "Fiecare piesă",
+  "audioAsAccountNotFirst": "MixMusic folosește alt cont Google din sesiunea ta decât primul. yt-dlp nu poate fi informat cu ce cont să ceară, așa că piesele se cer fără autentificare. Alege primul cont, sau unul dintre canalele lui, în Setări › Conturi ca să se ceară ca el.",
   "audioAsAccountOff": "Dezactivat",
   "audioAsAccountSignIn": "Cu Doar când YouTube cere conectarea, MixMusic cere audio-ul unei piese ca în contul tău YouTube Music când piesa nu se redă fără conectare, cum ar fi una pe care YouTube o redă doar spectatorilor conectați. Cu Fiecare piesă, îl cere astfel pentru fiecare piesă, pentru rata de biți mai mare din YouTube Music Premium. YouTube poate marca un cont folosit astfel, iar piesele cerute astfel pornesc mai încet. Conectează-te mai întâi la YouTube Music în conturi.",
   "audioAsAccountTitle": "Redă audio ca în contul tău",

@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "aktivizo",
   "audioAsAccountDesc": "Me Vetëm kur YouTube kërkon hyrjen, MixMusic e kërkon audion e një kënge si llogaria juaj e YouTube Music kur kënga nuk luhet pa hyrë, si një këngë që YouTube e luan vetëm për shikuesit që kanë hyrë. Me Çdo këngë, e kërkon kështu audion e çdo kënge, për bitrate-in më të lartë të YouTube Music Premium. YouTube mund ta shënojë një llogari të përdorur kështu, dhe këngët e kërkuara kështu nisin më ngadalë.",
   "audioAsAccountEvery": "Çdo këngë",
+  "audioAsAccountNotFirst": "MixMusic përdor një llogari tjetër Google të sesionit tuaj, jo të parën. yt-dlp nuk mund të informohet se si cilën llogari të kërkojë, ndaj pjesët kërkohen pa hyrë në llogari. Zgjidhni llogarinë e parë, ose një nga kanalet e saj, te Cilësimet › Llogaritë, që të kërkohet si ajo.",
   "audioAsAccountOff": "Joaktive",
   "audioAsAccountSignIn": "Me Vetëm kur YouTube kërkon hyrjen, MixMusic e kërkon audion e një kënge si llogaria juaj e YouTube Music kur kënga nuk luhet pa hyrë, si një këngë që YouTube e luan vetëm për shikuesit që kanë hyrë. Me Çdo këngë, e kërkon kështu audion e çdo kënge, për bitrate-in më të lartë të YouTube Music Premium. YouTube mund ta shënojë një llogari të përdorur kështu, dhe këngët e kërkuara kështu nisin më ngadalë. Hyni më parë në YouTube Music te llogaritë.",
   "audioAsAccountTitle": "Luaj audion si llogaria juaj",

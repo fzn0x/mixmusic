@@ -1197,6 +1197,10 @@
   "@audioAsAccountEvery": {
     "description": "A choice of Play audio as your account (audioAsAccountTitle), in Settings › Playback › Sound: MixMusic asks for every track's audio as the user's YouTube Music account, for YouTube Music Premium's higher bitrate."
   },
+  "audioAsAccountNotFirst": "MixMusic uses another Google account of your session than its first. yt-dlp can't be told which account to ask as, so tracks are asked for signed out. Choose the first account, or one of its channels, in Settings › Accounts to ask as it.",
+  "@audioAsAccountNotFirst": {
+    "description": "In Settings › Playback › Sound, under Play audio as your account (audioAsAccountTitle), after audioAsAccountDesc, while MixMusic uses another Google account of the YouTube Music session than its first: yt-dlp asks as the first one only, so tracks are asked for signed out. yt-dlp is a program's name: keep it."
+  },
   "audioAsAccountOff": "Off",
   "@audioAsAccountOff": {
     "description": "A choice of Play audio as your account (audioAsAccountTitle), in Settings › Playback › Sound, as at first: MixMusic asks for every track's audio signed out."

@@ -28,7 +28,8 @@ func channelsApp(t *testing.T, records http.HandlerFunc) (*App, *Accounts) {
 			{"accountItem":{"accountName":{"simpleText":"Ada"},"channelHandle":{"simpleText":"@ada"},
 				"serviceEndpoint":{"selectActiveIdentityEndpoint":{"supportedTokens":[{"datasyncIdToken":{"datasyncIdToken":"100000000000000000001||"}}]}}}},
 			{"accountItem":{"accountName":{"simpleText":"Ada Records"},"channelHandle":{"simpleText":"@adarecords"},
-				"serviceEndpoint":{"selectActiveIdentityEndpoint":{"supportedTokens":[{"pageIdToken":{"pageId":"` + recordsPage + `"}}]}}}},
+				"serviceEndpoint":{"selectActiveIdentityEndpoint":{"supportedTokens":[{"pageIdToken":{"pageId":"` + recordsPage + `"}},
+				{"datasyncIdToken":{"datasyncIdToken":"` + recordsPage + `||100000000000000000001"}}]}}}},
 			{"accountItem":{"accountName":{"simpleText":"Ada Archive"},"channelHandle":{"simpleText":"@adaarchive"},
 				"serviceEndpoint":{"selectActiveIdentityEndpoint":{"supportedTokens":[{"accountStateToken":{"hasChannel":true}}]}}}}
 		]}}]}}

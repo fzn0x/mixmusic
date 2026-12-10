@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "vklopi",
   "audioAsAccountDesc": "Z možnostjo Samo ko YouTube zahteva prijavo MixMusic zvok skladbe zahteva kot vaš račun YouTube Music, ko se skladba brez prijave ne predvaja, na primer skladba, ki jo YouTube predvaja samo prijavljenim gledalcem. Z možnostjo Vsaka skladba tako zahteva zvok vsake skladbe, za višjo bitno hitrost YouTube Music Premium. YouTube lahko tako uporabljen račun označi, tako zahtevane skladbe pa se začnejo počasneje.",
   "audioAsAccountEvery": "Vsaka skladba",
+  "audioAsAccountNotFirst": "MixMusic uporablja drug Googlov račun vaše seje, ne prvega. yt-dlp ni mogoče povedati, kot kateri račun naj zahteva, zato se skladbe zahtevajo brez prijave. Izberite prvi račun ali enega njegovih kanalov v Nastavitve › Računi, da se zahteva kot on.",
   "audioAsAccountOff": "Izklopljeno",
   "audioAsAccountSignIn": "Z možnostjo Samo ko YouTube zahteva prijavo MixMusic zvok skladbe zahteva kot vaš račun YouTube Music, ko se skladba brez prijave ne predvaja, na primer skladba, ki jo YouTube predvaja samo prijavljenim gledalcem. Z možnostjo Vsaka skladba tako zahteva zvok vsake skladbe, za višjo bitno hitrost YouTube Music Premium. YouTube lahko tako uporabljen račun označi, tako zahtevane skladbe pa se začnejo počasneje. Najprej se v računih prijavite v YouTube Music.",
   "audioAsAccountTitle": "Predvajaj zvok kot vaš račun",

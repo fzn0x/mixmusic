@@ -9,14 +9,14 @@ import "testing"
 func TestParseChannelsWithoutPageID(t *testing.T) {
 	got := parseChannels(fixture(t, "accounts-list"), 0)
 	want := []AccountChannel{
-		{Name: "Ada Example", Handle: "@adaexample", Photo: "https://yt3.example.com/ada=s88", Email: "ada@example.com", Current: true},
-		{Name: "Ada Records", Handle: "@adarecords", PageID: "100000000000000000002", Email: "ada@example.com"},
+		{Name: "Ada Example", Handle: "@adaexample", Photo: "https://yt3.example.com/ada=s88", Email: "ada@example.com", Current: true, DataSyncID: "100000000000000000001||"},
+		{Name: "Ada Records", Handle: "@adarecords", PageID: "100000000000000000002", DataSyncID: "100000000000000000002||100000000000000000001", Email: "ada@example.com"},
 		// Its data sync ID is the channel's before the account's.
-		{Name: "Ada Live", Handle: "@adalive", PageID: "100000000000000000003", Email: "ada@example.com"},
+		{Name: "Ada Live", Handle: "@adalive", PageID: "100000000000000000003", DataSyncID: "100000000000000000003||100000000000000000001", Email: "ada@example.com"},
 		{Name: "Ada Archive", Handle: "@adaarchive", Email: "ada@example.com", Unswitchable: true},
 		// Listed before the account, which its data sync ID tells.
 		{Name: "Bob's Band", Handle: "@bobsband", AuthUser: 1, Email: "bob@example.com", Unswitchable: true},
-		{Name: "Bob Example", Handle: "@bobexample", AuthUser: 1, Email: "bob@example.com"},
+		{Name: "Bob Example", Handle: "@bobexample", AuthUser: 1, Email: "bob@example.com", DataSyncID: "200000000000000000001||"},
 		// Its sign-in link names its page.
 		{Name: "Bob Podcasts", Handle: "@bobpodcasts", PageID: "200000000000000000003", AuthUser: 1, Email: "bob@example.com"},
 	}

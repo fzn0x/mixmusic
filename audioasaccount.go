@@ -8,17 +8,19 @@ import (
 
 // audioAsAccountOffer offers, once, to play audio as the account, when the
 // accounts tell that the YouTube Music account has Premium and Play audio
-// as your account is off (#471): a dialog says what it brings and what it
-// risks, and chooses Every track only when asked. It waits while another
-// dialog asks something. Answered either way, or closed, it never shows
-// again; the choice stays in Settings › Playback › Sound. It isn't offered
-// while the user chose Only when YouTube asks to sign in (#644), nor on
-// phones, which have no such choice (#887).
+// as your account is off (#471), and MixMusic uses the first Google
+// account of the session, the one yt-dlp can ask as (#643): a dialog says
+// what it brings and what it risks, and chooses Every track only when
+// asked. It waits while another dialog asks something. Answered either
+// way, or closed, it never shows again; the choice stays in Settings ›
+// Playback › Sound. It isn't offered while the user chose Only when
+// YouTube asks to sign in (#644), nor on phones, which have no such choice
+// (#887).
 func (s *shell) audioAsAccountOffer(c *ui.Context) {
 	if onPhone || s.set.AudioAsAccount || s.set.AudioAsAccountWhenAsked || s.set.AudioAsAccountOffered || s.offer != nil || s.asking != nil {
 		return
 	}
-	if yt := s.accounts().YouTube; !yt.SignedIn || !yt.Premium {
+	if yt := s.accounts().YouTube; !yt.SignedIn || !yt.Premium || yt.AuthUser != 0 {
 		return
 	}
 	k := &s.lk

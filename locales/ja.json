@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "オンにする",
   "audioAsAccountDesc": "「YouTubeがサインインを求めたときのみ」では、サインインしないと再生できない曲（サインインした視聴者のみに再生される曲など）の音声を、MixMusicがYouTube Musicアカウントとして要求します。「すべての曲」では、YouTube Music Premiumの高いビットレートのために、すべての曲をこの方法で要求します。この方法で使用したアカウントはYouTubeに警告されることがあり、この方法で要求した曲は再生開始が遅くなります。",
   "audioAsAccountEvery": "すべての曲",
+  "audioAsAccountNotFirst": "MixMusicはセッションの最初ではない別のGoogleアカウントを使っています。yt-dlpには、どのアカウントとして要求するかを伝えられないため、曲はログアウト状態で要求されます。そのアカウントとして要求するには、「設定 › アカウント」で最初のアカウント、またはそのチャンネルのいずれかを選んでください。",
   "audioAsAccountOff": "オフ",
   "audioAsAccountSignIn": "「YouTubeがサインインを求めたときのみ」では、サインインしないと再生できない曲（サインインした視聴者のみに再生される曲など）の音声を、MixMusicがYouTube Musicアカウントとして要求します。「すべての曲」では、YouTube Music Premiumの高いビットレートのために、すべての曲をこの方法で要求します。この方法で使用したアカウントはYouTubeに警告されることがあり、この方法で要求した曲は再生開始が遅くなります。先にアカウントでYouTube Musicにサインインしてください。",
   "audioAsAccountTitle": "アカウントで音声を再生",

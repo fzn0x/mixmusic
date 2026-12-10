@@ -49,8 +49,13 @@ func (s *shell) audioAsAccountRow(c *ui.Context) {
 		return
 	}
 	description := audioAsAccountDescription()
-	if !s.accounts().YouTube.SignedIn {
+	switch yt := s.accounts().YouTube; {
+	case !yt.SignedIn:
 		description = locales.AudioAsAccountSignIn()
+	case yt.AuthUser != 0:
+		// yt-dlp can't be told which Google account to ask as: it asks as
+		// the first, so the tracks are asked for signed out (#643).
+		description += " " + locales.AudioAsAccountNotFirst()
 	}
 	choices := audioAsAccountChoices()
 	chosen := choices[audioAsAccountChoice(s.set)]

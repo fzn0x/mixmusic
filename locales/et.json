@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "lülita sisse",
   "audioAsAccountDesc": "Valikuga Ainult siis, kui YouTube palub sisse logida küsib MixMusic loo heli sinu YouTube Music-i kontona, kui lugu sisse logimata ei mängi, näiteks lugu, mida YouTube mängib ainult sisse logitud vaatajatele. Valikuga Iga lugu küsib see nii iga loo heli, YouTube Music Premiumi kõrgema bitikiiruse jaoks. YouTube võib sel viisil kasutatud konto märkida ning nii küsitud lood algavad aeglasemalt.",
   "audioAsAccountEvery": "Iga lugu",
+  "audioAsAccountNotFirst": "MixMusic kasutab sinu seansi mõnda muud Google'i kontot, mitte esimest. yt-dlp-le ei saa öelda, millise kontona küsida, seega küsitakse lugusid väljalogituna. Vali esimene konto või üks selle kanalitest jaotises Seaded › Kontod, et küsida selle kontona.",
   "audioAsAccountOff": "Väljas",
   "audioAsAccountSignIn": "Valikuga Ainult siis, kui YouTube palub sisse logida küsib MixMusic loo heli sinu YouTube Music-i kontona, kui lugu sisse logimata ei mängi, näiteks lugu, mida YouTube mängib ainult sisse logitud vaatajatele. Valikuga Iga lugu küsib see nii iga loo heli, YouTube Music Premiumi kõrgema bitikiiruse jaoks. YouTube võib sel viisil kasutatud konto märkida ning nii küsitud lood algavad aeglasemalt. Logi esmalt kontode all YouTube Music-isse sisse.",
   "audioAsAccountTitle": "Esita heli oma kontona",

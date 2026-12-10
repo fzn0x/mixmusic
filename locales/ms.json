@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "hidupkan",
   "audioAsAccountDesc": "Dengan Hanya apabila YouTube meminta log masuk, MixMusic meminta audio sesebuah lagu sebagai akaun YouTube Music anda apabila lagu itu tidak dimainkan tanpa log masuk, seperti lagu yang YouTube mainkan hanya kepada penonton yang telah log masuk. Dengan Setiap lagu, MixMusic memintanya begini untuk setiap lagu, untuk kadar bit YouTube Music Premium yang lebih tinggi. YouTube mungkin menandai akaun yang digunakan begini, dan lagu yang diminta begini bermula dengan lebih perlahan.",
   "audioAsAccountEvery": "Setiap lagu",
+  "audioAsAccountNotFirst": "MixMusic menggunakan akaun Google lain dalam sesi anda, bukan yang pertama. yt-dlp tidak boleh diberitahu akaun mana yang perlu digunakan untuk meminta, jadi lagu diminta dalam keadaan log keluar. Pilih akaun pertama, atau salah satu salurannya, dalam Tetapan › Akaun untuk meminta sebagai akaun itu.",
   "audioAsAccountOff": "Mati",
   "audioAsAccountSignIn": "Dengan Hanya apabila YouTube meminta log masuk, MixMusic meminta audio sesebuah lagu sebagai akaun YouTube Music anda apabila lagu itu tidak dimainkan tanpa log masuk, seperti lagu yang YouTube mainkan hanya kepada penonton yang telah log masuk. Dengan Setiap lagu, MixMusic memintanya begini untuk setiap lagu, untuk kadar bit YouTube Music Premium yang lebih tinggi. YouTube mungkin menandai akaun yang digunakan begini, dan lagu yang diminta begini bermula dengan lebih perlahan. Log masuk ke YouTube Music dalam akaun dahulu.",
   "audioAsAccountTitle": "Main audio sebagai akaun anda",

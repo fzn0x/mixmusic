@@ -319,6 +319,7 @@
   "audioAccount2TurnOn": "开启",
   "audioAsAccountDesc": "选择“仅在 YouTube 要求登录时”时，如果歌曲不登录就无法播放（例如 YouTube 只向已登录观众播放的歌曲），MixMusic 会以你的 YouTube Music 账户请求该歌曲的音频。选择“每首歌曲”时，为获得 YouTube Music Premium 更高的比特率，MixMusic 会以这种方式请求每首歌曲的音频。YouTube 可能会标记以这种方式使用的账户，以这种方式请求的歌曲开始播放也会更慢。",
   "audioAsAccountEvery": "每首歌曲",
+  "audioAsAccountNotFirst": "MixMusic 使用的是你会话中第一个以外的 Google 账户。yt-dlp 无法指定以哪个账户请求，因此曲目会在未登录状态下请求。请在“设置 › 账户”中选择第一个账户或其频道之一，以该账户请求。",
   "audioAsAccountOff": "关闭",
   "audioAsAccountSignIn": "选择“仅在 YouTube 要求登录时”时，如果歌曲不登录就无法播放（例如 YouTube 只向已登录观众播放的歌曲），MixMusic 会以你的 YouTube Music 账户请求该歌曲的音频。选择“每首歌曲”时，为获得 YouTube Music Premium 更高的比特率，MixMusic 会以这种方式请求每首歌曲的音频。YouTube 可能会标记以这种方式使用的账户，以这种方式请求的歌曲开始播放也会更慢。请先在账户中登录 YouTube Music。",
   "audioAsAccountTitle": "以你的账户播放音频",

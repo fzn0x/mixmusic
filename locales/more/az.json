@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "yandır",
   "audioAsAccountDesc": "«Yalnız YouTube daxil olmağı istəyəndə» seçimində MixMusic mahnı daxil olmadan oxunmadıqda, məsələn, YouTube'un yalnız daxil olmuş istifadəçilərə oxutduğu mahnıda, onun səsini YouTube Music hesabınız adından tələb edir. «Hər mahnı» seçimində YouTube Music Premium'un yüksək bitreyti üçün hər mahnının səsini bu cür tələb edir. YouTube bu cür istifadə olunan hesabı işarələyə bilər və bu cür tələb olunan mahnılar daha gec başlayır.",
   "audioAsAccountEvery": "Hər mahnı",
+  "audioAsAccountNotFirst": "MixMusic sessiyanızın ilk hesabı yox, başqa Google hesabından istifadə edir. yt-dlp-yə hansı hesab adından sorğu göndərəcəyini demək mümkün olmadığından, treklər hesabdan çıxılmış halda tələb olunur. Onun adından tələb etmək üçün Ayarlar › Hesablar bölməsində ilk hesabı və ya onun kanallarından birini seçin.",
   "audioAsAccountOff": "Söndürülüb",
   "audioAsAccountSignIn": "«Yalnız YouTube daxil olmağı istəyəndə» seçimində MixMusic mahnı daxil olmadan oxunmadıqda, məsələn, YouTube'un yalnız daxil olmuş istifadəçilərə oxutduğu mahnıda, onun səsini YouTube Music hesabınız adından tələb edir. «Hər mahnı» seçimində YouTube Music Premium'un yüksək bitreyti üçün hər mahnının səsini bu cür tələb edir. YouTube bu cür istifadə olunan hesabı işarələyə bilər və bu cür tələb olunan mahnılar daha gec başlayır. Əvvəlcə hesablarda YouTube Music'ə daxil olun.",
   "audioAsAccountTitle": "Səsi hesabınız adından oxuyun",

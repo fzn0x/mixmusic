@@ -4386,6 +4386,28 @@ func (msgs Messages) AudioAsAccountEvery() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountEvery", nil)
 }
 
+// AudioAsAccountNotFirst says "MixMusic uses another Google account of your session than its first. yt-dlp can't be told which account to ask as, so…"
+// in the language the app shows.
+//
+// In Settings › Playback › Sound, under Play audio as your account
+// (audioAsAccountTitle), after audioAsAccountDesc, while MixMusic uses
+// another Google account of the YouTube Music session than its first:
+// yt-dlp asks as the first one only, so tracks are asked for signed out.
+// yt-dlp is a program's name: keep it.
+func AudioAsAccountNotFirst() string { return In(i18n.Locale()).AudioAsAccountNotFirst() }
+
+// AudioAsAccountNotFirst says "MixMusic uses another Google account of your session than its first. yt-dlp can't be told which account to ask as, so…"
+// in the language of msgs.
+//
+// In Settings › Playback › Sound, under Play audio as your account
+// (audioAsAccountTitle), after audioAsAccountDesc, while MixMusic uses
+// another Google account of the YouTube Music session than its first:
+// yt-dlp asks as the first one only, so tracks are asked for signed out.
+// yt-dlp is a program's name: keep it.
+func (msgs Messages) AudioAsAccountNotFirst() string {
+	return Catalog.Format(msgs.locale, "audioAsAccountNotFirst", nil)
+}
+
 // AudioAsAccountOff says "Off"
 // in the language the app shows.
 //

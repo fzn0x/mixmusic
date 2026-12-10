@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "slå på",
   "audioAsAccountDesc": "Med Bare når YouTube ber deg logge inn ber MixMusic om lyden til en låt som YouTube Music-kontoen din når låten ikke spilles uten innlogging, som en låt YouTube bare spiller for innloggede seere. Med Hver låt ber det om lyden slik for hver låt, for YouTube Music Premiums høyere bitrate. YouTube kan flagge en konto som brukes slik, og låter det bes om slik, starter langsommere.",
   "audioAsAccountEvery": "Hver låt",
+  "audioAsAccountNotFirst": "MixMusic bruker en annen Google-konto i økten din enn den første. yt-dlp kan ikke få beskjed om hvilken konto den skal spørre som, så sporene bes om utlogget. Velg den første kontoen, eller en av kanalene dens, under Innstillinger › Kontoer for å spørre som den.",
   "audioAsAccountOff": "Av",
   "audioAsAccountSignIn": "Med Bare når YouTube ber deg logge inn ber MixMusic om lyden til en låt som YouTube Music-kontoen din når låten ikke spilles uten innlogging, som en låt YouTube bare spiller for innloggede seere. Med Hver låt ber det om lyden slik for hver låt, for YouTube Music Premiums høyere bitrate. YouTube kan flagge en konto som brukes slik, og låter det bes om slik, starter langsommere. Logg inn på YouTube Music under kontoer først.",
   "audioAsAccountTitle": "Spill av lyd som kontoen din",

@@ -317,6 +317,7 @@
   "audioAccount2TurnOn": "slå til",
   "audioAsAccountDesc": "Med Kun når YouTube beder dig logge ind beder MixMusic om et nummers lyd som din YouTube Music-konto, når nummeret ikke kan afspilles uden at være logget ind, som et nummer, YouTube kun afspiller for seere, der er logget ind. Med Alle numre beder det om lyden på denne måde for hvert nummer, for YouTube Music Premiums højere bitrate. YouTube kan markere en konto, der bruges på denne måde, og numre, der hentes på denne måde, starter langsommere.",
   "audioAsAccountEvery": "Alle numre",
+  "audioAsAccountNotFirst": "MixMusic bruger en anden Google-konto i din session end den første. yt-dlp kan ikke få at vide, hvilken konto den skal spørge som, så numrene bedes om uden at være logget ind. Vælg den første konto eller en af dens kanaler under Indstillinger › Konti for at spørge som den.",
   "audioAsAccountOff": "Fra",
   "audioAsAccountSignIn": "Med Kun når YouTube beder dig logge ind beder MixMusic om et nummers lyd som din YouTube Music-konto, når nummeret ikke kan afspilles uden at være logget ind, som et nummer, YouTube kun afspiller for seere, der er logget ind. Med Alle numre beder det om lyden på denne måde for hvert nummer, for YouTube Music Premiums højere bitrate. YouTube kan markere en konto, der bruges på denne måde, og numre, der hentes på denne måde, starter langsommere. Log først ind på YouTube Music under konti.",
   "audioAsAccountTitle": "Afspil lyd som din konto",

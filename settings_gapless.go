@@ -12,7 +12,7 @@ func init() { addSettings(soundRows, 25, (*shell).gaplessAlbumsRow) }
 // crossfade, in Settings › Playback › Sound, right under Crossfade, while
 // Crossfade is on (#601), or Automix (#551).
 func (s *shell) gaplessAlbumsRow(c *ui.Context) {
-	if s.set.FadeSeconds() == 0 {
+	if s.set.Fade() == 0 {
 		return
 	}
 	s.row(c, locales.CrossfadeGapless(), locales.CrossfadeGaplessDesc(), func() {

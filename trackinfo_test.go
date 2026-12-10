@@ -223,7 +223,7 @@ func TestTrackFacts(t *testing.T) {
 		t.Errorf("a track not played: %q", got)
 	}
 	// 5.1 surround, from the cache, and a quiet track.
-	got = values(trackFacts(testTracks[0], app.TrackInfo{Plays: app.PlaysEngine, Playing: true, Surround: true, EvenLoudness: true, Measured: true, LKFS: -16,
+	got = values(trackFacts(testTracks[0], app.TrackInfo{Plays: app.PlaysEngine, Playing: true, Surround: true, EvenLoudness: true, Measured: true, LKFS: -16, LoudnessLevel: -14,
 		File:   &app.TrackFile{Kind: app.FileCache, Path: "/c/a.5.1.m4a"},
 		Engine: &audio.Loaded{Ready: true, Format: audio.Format{Container: "MP4", Codec: "E-AC-3", SampleRate: 48000, Channels: 6}}}))
 	for label, want := range map[string]string{

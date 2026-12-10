@@ -76,7 +76,7 @@ func TestDecodeCleans(t *testing.T) {
 	want := Default()
 	want.Volume = 0.5
 	want.Shortcuts = map[string]string{"player.next": "Mod+N"}
-	want.Crossfade = 12
+	want.Crossfade = 30
 	want.ServicesOffered = true // a file of an earlier version
 	if !reflect.DeepEqual(s, want.Clean()) {
 		t.Errorf("Decode = %+v\nwant %+v", s, want.Clean())

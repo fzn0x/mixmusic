@@ -28,7 +28,8 @@ func (s Settings) SetAside() Settings {
 		return s
 	}
 	p := &s.Playback
-	p.Crossfade, p.Automix = 0, false
+	p.SetCrossfade(0)
+	p.Automix = false
 	p.Normalize, p.Loudness = false, false
 	p.SongSpeed, p.PodcastSpeed = 1, 1
 	p.Pitch, p.KeepPitch = 0, true

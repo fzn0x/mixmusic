@@ -224,15 +224,19 @@ func (e *Engine) startMix() {
 }
 
 // blendWith shapes the crossfade that starts, into the active deck, as b
-// asks, if b isn't nil: the track fading in at b's speed, without its bass
-// until the swap, or under its sweep's high-pass, the one fading out under
-// its low-pass, and on keyed, if not nil, at b's pitch; or on loops. Its
-// caller holds mu.
+// asks: the track fading in at b's speed, without its bass until the
+// swap, or under its sweep's high-pass, the one fading out under its
+// low-pass, and on keyed, if not nil, at b's pitch; or on loops. With no
+// b, or a b that asks for none of that, the two fade evenly (fadeGains).
+// Its caller holds mu.
 func (e *Engine) blendWith(b *Blend, keyed *reels) {
 	e.blend = blendState{}
 	in, out := e.decks[e.active], e.decks[1-e.active]
-	if b == nil || in == nil {
+	if in == nil {
 		return
+	}
+	if b == nil {
+		b = &Blend{}
 	}
 	e.blend = blendState{b: *b, on: true}
 	if out != nil && keyed != nil {
@@ -310,7 +314,7 @@ func (e *Engine) stepBlend(in, out *deck, n int) {
 		out.fx.lowHz = sweepTop * math.Pow(sweepBottom/sweepTop, u)
 		in.fx.highHz = sweepBottom * math.Pow(openCut/sweepBottom, u)
 	default:
-		gin, gout = math.Sin(math.Pi/2*u), math.Cos(math.Pi/2*u)
+		gin, gout = fadeGains(u)
 	}
 	in.gain.over(gin, quantum)
 	out.gain.over(gout, quantum)

@@ -416,7 +416,7 @@ func loudnessLine(t media.Track, info app.TrackInfo) string {
 	case info.Measured && info.Trim < -0.05:
 		line = locales.TrackInfoMeasuredTurnDown(lkfs(info.LKFS), strconv.FormatFloat(-info.Trim, 'f', 1, 64))
 	case info.Measured:
-		line = locales.TrackInfoMeasuredLeave(lkfs(info.LKFS), lkfs(-14))
+		line = locales.TrackInfoMeasuredLeave(lkfs(info.LKFS), lkfs(info.LoudnessLevel))
 	case t.Source == media.SourceFile:
 		line = locales.TrackInfoFileLoudness()
 	default:

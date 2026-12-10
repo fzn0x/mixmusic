@@ -3,6 +3,7 @@ package settings
 import (
 	"encoding/json"
 	"testing"
+	"time"
 )
 
 // TestAutomix has Automix off at first, its longest blend 8 bars, one of
@@ -12,21 +13,21 @@ func TestAutomix(t *testing.T) {
 		file      string
 		automix   bool
 		bars      int
-		fadeAfter int
+		fadeAfter time.Duration
 	}{
 		{`{}`, false, 8, 0},
-		{`{"crossfade":5}`, false, 8, 5},
-		{`{"automix":true}`, true, 8, AutomixFade},
-		{`{"automix":true,"crossfade":3,"automixBars":32}`, true, 32, 3},
-		{`{"automix":true,"automixBars":12}`, true, 8, AutomixFade},
+		{`{"crossfade":5}`, false, 8, 5 * time.Second},
+		{`{"automix":true}`, true, 8, AutomixFade * time.Second},
+		{`{"automix":true,"crossfade":3,"automixBars":32}`, true, 32, 3 * time.Second},
+		{`{"automix":true,"automixBars":12}`, true, 8, AutomixFade * time.Second},
 	} {
 		s := Default()
 		if err := json.Unmarshal([]byte(c.file), &s); err != nil {
 			t.Fatal(err)
 		}
 		s = s.Clean()
-		if s.Automix != c.automix || s.AutomixBars != c.bars || s.FadeSeconds() != c.fadeAfter {
-			t.Errorf("%s: Automix %v of %d bars, a fade of %d s", c.file, s.Automix, s.AutomixBars, s.FadeSeconds())
+		if s.Automix != c.automix || s.AutomixBars != c.bars || s.Fade() != c.fadeAfter {
+			t.Errorf("%s: Automix %v of %d bars, a fade of %v", c.file, s.Automix, s.AutomixBars, s.Fade())
 		}
 	}
 }

@@ -12,9 +12,10 @@
   Apple Lossless in MP4 with `alac` (`alac.go`) and Opus in Matroska, as
   its first bytes tell, and decodes it into
   a ring the audio thread plays from, at the engine's rate, 48 kHz but
-  with exclusive mode on (`rate.go`), each turning a
-  track louder than -14 LKFS down to it, from the loudness its `Measured`
-  source tells (Even loudness), and the preamp, equalizer, levelling
+  with exclusive mode on (`rate.go`), each turning a track louder than
+  the level chosen, -14 LKFS at first, down to it, from the loudness
+  its `Measured` source tells (Even loudness, `SetLoudnessLevel`,
+  never turning a quiet track up), and the preamp, equalizer, levelling
   compressor, volume and analyser of the web player MixMusic had, ported
   from Chromium's Web Audio, which they match sample for sample. A deck
   plays its track faster or slower at its own pitch by WSOLA
@@ -75,8 +76,12 @@
   as the track that plays reaches that frame, telling `Mixed`
   (`MixEvents`); a `Cue.Blend` shapes it a quantum at a time: a speed for
   the track fading in, the bass handed over through each deck's own
-  filters, or a sweep. A seek ends a crossfade (`mix.go`,
-  [automix.md](automix.md), #551).
+  filters, or a sweep. A crossfade with none of those, or a `Blend` that
+  asks for none, fades the two by `fadeGains` (`fadecurve.go`): a sine in
+  and a cosine out of the fade's progress, both scaled by one over the
+  square root of their sum while it passes 1, so that unlike songs dip
+  1.5 dB at most and alike ones rise 1.5 dB at most (#655). A seek ends a
+  crossfade (`mix.go`, [automix.md](automix.md), #551).
   `MIXMUSIC_STRETCH_WAV=<dir> go test ./internal/audio -run StretchListen`
   writes the test files at each speed, to listen to. `Stretches`
   decodes stretches of a file as a deck plays them, from the frame a seek

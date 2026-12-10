@@ -814,7 +814,7 @@ func (p *Player) onProgress() {
 	// 10 s of the track before its end. A track paused, whose time a seek
 	// tells, waits to play again. The silence at the songs' ends, and
 	// Automix, move it once they're measured (automix.go).
-	fade := time.Duration(p.svc.Settings().FadeSeconds()) * time.Second
+	fade := p.svc.Settings().Fade()
 	if fade > 0 && p.s.Source != nil && p.s.Source.Mode == ModeStream &&
 		hasNext && next.UID != entry.UID && dur > 0 && p.mayStart(next) &&
 		!spoken(entry.Track) && !spoken(next.Track) && !p.gapless(entry, next) {

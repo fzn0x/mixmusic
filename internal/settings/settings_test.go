@@ -39,7 +39,7 @@ func TestCleanClampsAndRepairs(t *testing.T) {
 	if s.Theme != "mix" || s.Accent != "" || s.FontScale != 1 || s.SpotifyPlayback != Default().SpotifyPlayback {
 		t.Errorf("appearance and playback not repaired: %+v", s)
 	}
-	if s.Crossfade != 12 || s.Volume != 0 || len(s.Equalizer.Gains) != len(Bands) {
+	if s.Crossfade != 30 || s.CrossfadeExact != 30 || s.Volume != 0 || len(s.Equalizer.Gains) != len(Bands) {
 		t.Errorf("ranges not clamped: %+v", s)
 	}
 	if s.JSRuntime != "" || len(s.EnabledPlugins) != 1 || s.RegistryURL != DefaultRegistryURL {

@@ -315,12 +315,11 @@ func TestEngineCrossfade(t *testing.T) {
 	}
 	n := int(frames(fade)) + 4800
 	got := dev.play(t, n)
-	// The same ramps, from the same frames.
-	ga, gb := ramp{value: 1, target: 1}, ramp{}
-	ga.to(0, fade, Rate)
-	gb.to(1, fade, Rate)
+	// The same gains, from the same frames.
+	gains := newEvenFade(frames(fade))
 	for f := range n {
-		wa, wb := float32(ga.next()), float32(gb.next())
+		ga, gb := gains.next()
+		wa, wb := float32(ga), float32(gb)
 		for c := range 2 {
 			want := float32(0) + a[2*(at+f)+c]*wa
 			want += b[2*f+c] * wb

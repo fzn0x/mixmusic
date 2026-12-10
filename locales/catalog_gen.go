@@ -11524,6 +11524,30 @@ func (msgs Messages) CrossfadeAutomixOn(seconds int) string {
 	return Catalog.Format(msgs.locale, "crossfadeAutomixOn", map[string]any{"seconds": seconds})
 }
 
+// CrossfadeAutomixOnFraction says "Songs blend on the beat, the next at the tempo of the one ending where it can. Others fade over {seconds} seconds."
+// in the language the app shows.
+//
+// crossfadeAutomixOn of a fade with a half second, as 2.5: write the form
+// your language uses with fractions. In Settings › Playback › Sound,
+// under the title Crossfade while Automix (crossfadeAutomix) is on.
+// {seconds} is the fade of the songs it can't blend on the beat, as the
+// Crossfade slider sets it, as 2.5.
+func CrossfadeAutomixOnFraction(seconds string) string {
+	return In(i18n.Locale()).CrossfadeAutomixOnFraction(seconds)
+}
+
+// CrossfadeAutomixOnFraction says "Songs blend on the beat, the next at the tempo of the one ending where it can. Others fade over {seconds} seconds."
+// in the language of msgs.
+//
+// crossfadeAutomixOn of a fade with a half second, as 2.5: write the form
+// your language uses with fractions. In Settings › Playback › Sound,
+// under the title Crossfade while Automix (crossfadeAutomix) is on.
+// {seconds} is the fade of the songs it can't blend on the beat, as the
+// Crossfade slider sets it, as 2.5.
+func (msgs Messages) CrossfadeAutomixOnFraction(seconds string) string {
+	return Catalog.Format(msgs.locale, "crossfadeAutomixOnFraction", map[string]any{"seconds": seconds})
+}
+
 // CrossfadeBars says "{bars, plural, one {# bar} other {# bars}}"
 // in the language the app shows.
 //
@@ -11638,6 +11662,28 @@ func CrossfadeOverlap(seconds int) string { return In(i18n.Locale()).CrossfadeOv
 // in the language of msgs.
 func (msgs Messages) CrossfadeOverlap(seconds int) string {
 	return Catalog.Format(msgs.locale, "crossfadeOverlap", map[string]any{"seconds": seconds})
+}
+
+// CrossfadeOverlapFraction says "Tracks overlap by {seconds} seconds."
+// in the language the app shows.
+//
+// crossfadeOverlap of a number of seconds with a half second, as 2.5: write
+// the form your language uses with fractions. In Settings › Playback ›
+// Sound, under the title Crossfade: how long two tracks play together.
+// {seconds} is the number as written, as 2.5.
+func CrossfadeOverlapFraction(seconds string) string {
+	return In(i18n.Locale()).CrossfadeOverlapFraction(seconds)
+}
+
+// CrossfadeOverlapFraction says "Tracks overlap by {seconds} seconds."
+// in the language of msgs.
+//
+// crossfadeOverlap of a number of seconds with a half second, as 2.5: write
+// the form your language uses with fractions. In Settings › Playback ›
+// Sound, under the title Crossfade: how long two tracks play together.
+// {seconds} is the number as written, as 2.5.
+func (msgs Messages) CrossfadeOverlapFraction(seconds string) string {
+	return Catalog.Format(msgs.locale, "crossfadeOverlapFraction", map[string]any{"seconds": seconds})
 }
 
 // CrossfadeTitle says "Crossfade"
@@ -27450,6 +27496,46 @@ func LoudnessEvenDescSpotify() string { return In(i18n.Locale()).LoudnessEvenDes
 // in the language of msgs.
 func (msgs Messages) LoudnessEvenDescSpotify() string {
 	return Catalog.Format(msgs.locale, "loudnessEvenDescSpotify", nil)
+}
+
+// LoudnessLevel says "Loudness level"
+// in the language the app shows.
+//
+// In Settings › Playback › Sound, in the Even loudness row while it is
+// on: the label of the choice of the level, in LKFS (a unit of loudness:
+// keep it), that loud tracks are turned down to: −20, −14, −11 or
+// −7 LKFS.
+func LoudnessLevel() string { return In(i18n.Locale()).LoudnessLevel() }
+
+// LoudnessLevel says "Loudness level"
+// in the language of msgs.
+//
+// In Settings › Playback › Sound, in the Even loudness row while it is
+// on: the label of the choice of the level, in LKFS (a unit of loudness:
+// keep it), that loud tracks are turned down to: −20, −14, −11 or
+// −7 LKFS.
+func (msgs Messages) LoudnessLevel() string {
+	return Catalog.Format(msgs.locale, "loudnessLevel", nil)
+}
+
+// LoudnessLevelDesc says "The level, in LKFS, that loud tracks are turned down to. A lower level turns more tracks down, and further. A higher …"
+// in the language the app shows.
+//
+// In Settings › Playback › Sound, under the title Loudness level
+// (loudnessLevel), in the Even loudness row while it is on: what the choice
+// does. LKFS is a unit of loudness. Even loudness only turns tracks down,
+// never up, so a higher level never makes a quiet recording louder.
+func LoudnessLevelDesc() string { return In(i18n.Locale()).LoudnessLevelDesc() }
+
+// LoudnessLevelDesc says "The level, in LKFS, that loud tracks are turned down to. A lower level turns more tracks down, and further. A higher …"
+// in the language of msgs.
+//
+// In Settings › Playback › Sound, under the title Loudness level
+// (loudnessLevel), in the Even loudness row while it is on: what the choice
+// does. LKFS is a unit of loudness. Even loudness only turns tracks down,
+// never up, so a higher level never makes a quiet recording louder.
+func (msgs Messages) LoudnessLevelDesc() string {
+	return Catalog.Format(msgs.locale, "loudnessLevelDesc", nil)
 }
 
 // LoudnessLevelling says "Volume levelling"

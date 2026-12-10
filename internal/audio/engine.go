@@ -85,6 +85,7 @@ type Engine struct {
 	paused    bool
 	normalize bool
 	loudness  bool
+	level     float64 // the level Even loudness turns tracks down to, in LKFS
 	// armed is set while the idle deck follows the active one on its next
 	// sample, as Preload's cue asks, and glide while it starts at the
 	// loudness of the active one; followed is the deck it followed, until
@@ -185,6 +186,7 @@ func NewEngineOf(open Opener, start OutputOpener, events Events) *Engine {
 		sound:  newSound(),
 		corr:   newCorrection(),
 		comp:   newCompressor(),
+		level:  loudnessTarget,
 		master: newSmoother(0.64, glide, Rate), // the gain of the volume 0.8 saved
 		vol:    volume.Of(0.8),
 		an:     newAnalyser(),
@@ -565,11 +567,22 @@ func (e *Engine) SetNormalize(on bool) {
 	e.mu.Unlock()
 }
 
-// SetLoudness turns Even loudness on or off: each track louder than
-// loudnessTarget plays turned down to it, as its Measured source tells.
+// SetLoudness turns Even loudness on or off: each track louder than the
+// level (SetLoudnessLevel) plays turned down to it, as its Measured source
+// tells.
 func (e *Engine) SetLoudness(on bool) {
 	e.mu.Lock()
 	e.loudness = on
+	e.mu.Unlock()
+}
+
+// SetLoudnessLevel sets the level, in LKFS, that Even loudness turns loud
+// tracks down to, -14 at first. A track that plays glides to its new trim,
+// as it does when Even loudness turns on. A quiet track is never turned
+// up, whatever the level.
+func (e *Engine) SetLoudnessLevel(lkfs float64) {
+	e.mu.Lock()
+	e.level = lkfs
 	e.mu.Unlock()
 }
 
@@ -603,7 +616,7 @@ func (e *Engine) outputChannels() int {
 func (e *Engine) trimOf(d *deck, frames bool) *smoother {
 	target := 1.0
 	if lkfs := math.Float64frombits(d.lkfs.Load()); e.loudness && !e.exact && !math.IsNaN(lkfs) {
-		target = math.Pow(10, loudnessTrim(lkfs)/20)
+		target = math.Pow(10, loudnessTrim(lkfs, e.level)/20)
 	}
 	switch {
 	case d.trimmed:

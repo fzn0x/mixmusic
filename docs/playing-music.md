@@ -355,7 +355,10 @@ Once blocked, the item reads **Unblock artist**. A toast says "Blocked" and the 
 - YouTube labels only some of them, so others still play.
 - A song you pick by name plays anyway.
 - Skipped songs stay in the queue, dimmed and marked "made with AI", and one notice tells of them.
-- MixMusic asks YouTube about each song once, signed out, and keeps the answer for 30 days. That can add up to half a second before a song you skip to starts; a song YouTube doesn't answer for within 10 seconds plays.
+- MixMusic asks YouTube about each song once, signed out. That can add up to half a second before a song you skip to starts; a song YouTube doesn't answer for within 10 seconds plays.
+- What MixMusic keeps of YouTube's answer: a song found labeled is kept for 30 days, on disk, the latest 5,000 of them at most, so it's known after a restart. A song found not labeled is kept for 24 hours, in memory only, so it's asked again after a day or a restart.
+- **Lists leave out the songs whose label MixMusic knows.** While the setting is on, a YouTube Music song found labeled doesn't show in the search and what the search box suggests, on Home, in Explore and its moods and genres, on artists' pages, in the playlists and mixes of others, or among the songs suggested for a playlist, as [explicit songs don't](#hiding-explicit-content) while you hide them. Showing a list asks YouTube nothing, so a song whose label isn't known yet shows. A label learned while a page is open, as the queue checks songs, takes effect when the page loads again, so rows don't move under the pointer.
+- **Your own lists keep them,** and so do the library, an album's page and the queue: dimmed, marked "made with AI". A song you pick still plays.
 - Spotify songs are checked by their recording on YouTube Music, when they play from there.
 
 ## Skipping parts of videos

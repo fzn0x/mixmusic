@@ -109,6 +109,20 @@ func (c *labelCache) Known(videoID string) player.Label {
 	return c.knownLocked(videoID)
 }
 
+// LabeledBefore reports whether a video was found labeled as made with AI
+// at or before asOf, and is still known so: what a page's lists leave out
+// is what was known when it loaded, so that a label learned while it's
+// open doesn't move its rows (#648). It asks nothing.
+func (c *labelCache) LabeledBefore(videoID string, asOf time.Time) bool {
+	if c == nil {
+		return false
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	at, ok := c.labeled[videoID]
+	return ok && !at.After(asOf) && c.now().Sub(at) < labeledFor
+}
+
 func (c *labelCache) knownLocked(videoID string) player.Label {
 	now := c.now()
 	if at, ok := c.labeled[videoID]; ok && now.Sub(at) < labeledFor {

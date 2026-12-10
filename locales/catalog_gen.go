@@ -3054,6 +3054,24 @@ func (msgs Messages) AccountsClientID() string {
 	return Catalog.Format(msgs.locale, "accountsClientID", nil)
 }
 
+// AiHiddenNote says "made with AI"
+// in the language the app shows.
+//
+// The note after the artists on the row of a song in the listener's own
+// playlists, liked songs and library, shown dimmed while Skip songs made
+// with AI is on and YouTube labels it so. A lowercase fragment.
+func AiHiddenNote() string { return In(i18n.Locale()).AiHiddenNote() }
+
+// AiHiddenNote says "made with AI"
+// in the language of msgs.
+//
+// The note after the artists on the row of a song in the listener's own
+// playlists, liked songs and library, shown dimmed while Skip songs made
+// with AI is on and YouTube labels it so. A lowercase fragment.
+func (msgs Messages) AiHiddenNote() string {
+	return Catalog.Format(msgs.locale, "aiHiddenNote", nil)
+}
+
 // AlreadyInAddAnyway says "add anyway"
 // in the language the app shows.
 func AlreadyInAddAnyway() string { return In(i18n.Locale()).AlreadyInAddAnyway() }
@@ -50044,12 +50062,18 @@ func (msgs Messages) ShortcutsSet() string {
 	return Catalog.Format(msgs.locale, "shortcutsSet", nil)
 }
 
-// SkipAIDesc says "Skips the tracks YouTube labels as made with AI. YouTube labels only some of them, so others still play."
+// SkipAIDesc says "Skips the songs YouTube labels as made with AI, and leaves those MixMusic knows are labeled out of search, Home, Expl…"
 // in the language the app shows.
+//
+// The description of Skip songs made with AI, in Settings › Playback ›
+// Sound.
 func SkipAIDesc() string { return In(i18n.Locale()).SkipAIDesc() }
 
-// SkipAIDesc says "Skips the tracks YouTube labels as made with AI. YouTube labels only some of them, so others still play."
+// SkipAIDesc says "Skips the songs YouTube labels as made with AI, and leaves those MixMusic knows are labeled out of search, Home, Expl…"
 // in the language of msgs.
+//
+// The description of Skip songs made with AI, in Settings › Playback ›
+// Sound.
 func (msgs Messages) SkipAIDesc() string {
 	return Catalog.Format(msgs.locale, "skipAIDesc", nil)
 }

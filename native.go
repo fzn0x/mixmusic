@@ -343,6 +343,8 @@ type shell struct {
 	pull pullState
 	// swipe is the row slid sideways (rowswipe.go).
 	swipe rowSwipe
+	// ai is what the lists leave out for their songs' AI labels (explicit.go).
+	ai aiView
 	// capScroll scrolls the pages in capture mode, nil otherwise.
 	capScroll *ui.ScrollState
 	// here is what the top bar and the rows pinned under it know of the
@@ -1023,6 +1025,9 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 	l, ok := s.loads[key].(*loaded[T])
 	if ok && !l.again {
 		return l
+	}
+	if strings.HasPrefix(key, "search") || strings.HasPrefix(key, "suggest") {
+		s.ai.reload() // a new search is a new load: the labels learned since count
 	}
 	if !ok {
 		l = &loaded[T]{}

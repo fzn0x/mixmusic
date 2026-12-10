@@ -173,7 +173,8 @@ AppImage or archive copy's.
   searching, kept 90 days, 20,000 at most.
 - `loudness.json`: how loud YouTube measured the tracks you played.
 - `ai-labels.json`: the videos YouTube labels as made with AI, kept 30
-  days, while you skip them.
+  days, the latest 5,000 at most, while you skip them. A video found not
+  labeled is kept in memory for 24 hours, never on disk.
 - `sponsorblock.json`: the parts SponsorBlock marks of the videos you
   played, 5,000 videos at most, those you downloaded first, while you skip
   them: asked again after 7 days, and used however old offline.

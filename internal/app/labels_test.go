@@ -365,3 +365,71 @@ func TestLabelCacheNil(t *testing.T) {
 	}
 	c.save()
 }
+
+// TestLabeledBefore tells a label found at or before the time asked, and
+// asks nothing: one found later, one not labeled, one unknown and one
+// expired aren't.
+func TestLabeledBefore(t *testing.T) {
+	f := newFakeLabels("labeledAI01")
+	now := &clock{t: time.Unix(1_800_000_000, 0)}
+	c := openLabels(t, filepath.Join(t.TempDir(), "ai-labels.json"), f, now)
+	ctx := context.Background()
+	if c.LabeledBefore("labeledAI01", now.now()) || f.count("labeledAI01") != 0 {
+		t.Error("an unknown label counts, or was asked")
+	}
+	c.Get(ctx, "labeledAI01", true)
+	c.Get(ctx, "notLabeled1", true)
+	found := now.now()
+	now.move(time.Minute)
+	if !c.LabeledBefore("labeledAI01", now.now()) || !c.LabeledBefore("labeledAI01", found) {
+		t.Error("a label found before isn't known")
+	}
+	if c.LabeledBefore("labeledAI01", found.Add(-time.Second)) {
+		t.Error("a label found after counts")
+	}
+	if c.LabeledBefore("notLabeled1", now.now()) || c.LabeledBefore("never", now.now()) {
+		t.Error("a video not labeled counts")
+	}
+	now.move(labeledFor)
+	if c.LabeledBefore("labeledAI01", now.now()) {
+		t.Error("an expired label counts")
+	}
+	if n := f.count("labeledAI01"); n != 1 {
+		t.Errorf("asked %d times", n)
+	}
+	var none *labelCache
+	if none.LabeledBefore("x", now.now()) {
+		t.Error("a nil cache knows labels")
+	}
+}
+
+// TestCatalogMadeWithAI hides the YouTube Music songs found labeled, and
+// no track of another service, nor an episode, whatever its ID.
+func TestCatalogMadeWithAI(t *testing.T) {
+	f := newFakeLabels("labeledAI01")
+	now := &clock{t: time.Unix(1_800_000_000, 0)}
+	a := &App{}
+	a.labels = openLabels(t, filepath.Join(t.TempDir(), "ai-labels.json"), f, now)
+	a.labels.Get(context.Background(), "labeledAI01", true)
+	r := (&Catalog{a}).MadeWithAI(now.now().Add(time.Second))
+	if r.Name != media.MadeWithAIName {
+		t.Errorf("named %q", r.Name)
+	}
+	for _, c := range []struct {
+		t    media.Track
+		want bool
+	}{
+		{media.Track{ID: "yt:labeledAI01", Source: media.SourceYouTube}, true},
+		{media.Track{ID: "yt:notLabeled1", Source: media.SourceYouTube}, false},
+		{media.Track{ID: "yt:labeledAI01", Source: media.SourceYouTube, Episode: &media.Episode{}}, false},
+		{media.Track{ID: "spotify:labeledAI01", Source: media.SourceSpotify}, false},
+		{media.Track{ID: "file:labeledAI01", Source: media.SourceFile}, false},
+	} {
+		if got := r.Track(c.t); got != c.want {
+			t.Errorf("%s: hidden = %v", c.t.ID, got)
+		}
+	}
+	if (&Catalog{a}).MadeWithAI(now.now().Add(-time.Second)).Track(media.Track{ID: "yt:labeledAI01", Source: media.SourceYouTube}) {
+		t.Error("a label found after the page loaded hides its row")
+	}
+}

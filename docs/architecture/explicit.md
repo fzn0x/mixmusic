@@ -13,7 +13,16 @@ keep them, dimmed.
   whose ID starts with "SS": `Playlist.Shorts`). `settings.Playback.Hiding`
   makes the filter of the three switches, once for each choice of them;
   `App.hidden` is the app's, where a reason of the app's own plugs in, as
-  the labels of AI (#648) and blocked artists (#649) do. Every list below
+  blocked artists (#649) do. The labels of AI (#648) are one: `HideMadeWithAI`,
+  made by `Catalog.MadeWithAI` from the label cache (`internal/app/labels.go`,
+  `LabeledBefore`) and added by the windows' `shell.filter` alone, while
+  Skip songs made with AI is on, so radios, assistants and plugins don't use
+  it: the player passes over the songs of a radio itself. It asks YouTube
+  nothing, so a song whose label isn't known shows; it hides a YouTube Music
+  song found labeled as of when the page loaded (`aiView`: the time moves
+  when the page changes, a refresh or a search starts), so a label learned
+  meanwhile moves no row. The user's own lists, the library, an album's page
+  and the queue keep the songs, dimmed, with "made with AI" (`hiddenNote`). Every list below
   goes through it, and `Catalog.Hidden` gives it to the plugins, whose
   reads of a search, an album, an artist and a playlist leave out what it
   hides (`internal/plugins/natives.go`). `WithoutExplicit` and its kin are

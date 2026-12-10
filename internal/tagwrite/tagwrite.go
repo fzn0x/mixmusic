@@ -1,6 +1,7 @@
 // Package tagwrite writes the tags of music files kept on a computer, as
 // internal/tags reads them: the title, artists, album, album artists,
-// track and disc numbers, year, genre, ISRC and cover. It writes ID3v2 in
+// track and disc numbers, year, genre, ISRC, cover and, of an export,
+// lyrics. It writes ID3v2 in
 // MP3 and .aac files, Vorbis comments and PICTURE blocks in FLAC files,
 // the comment header of Ogg Opus and Ogg Vorbis files, and the items of
 // an MP4 file's ilst, as M4A files hold them, of AAC or ALAC. WAV, AIFF
@@ -31,6 +32,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/store"
 	"github.com/fzn0x/mixmusic/internal/tags"
+	"github.com/fzn0x/mixmusic/lyrics"
 )
 
 // Tags are what a file is to tell of itself. An empty field, or 0,
@@ -52,6 +54,10 @@ type Tags struct {
 	// Cover is the front cover: written, it takes the place of every
 	// picture the file holds.
 	Cover *Picture
+	// Lyrics are the lyrics of the song, written when Fields names Lyrics:
+	// as the format holds them, synchronized when they are (lyrics.go). Nil
+	// takes them away.
+	Lyrics *lyrics.Lyrics
 }
 
 // Picture is an image a file holds.
@@ -76,9 +82,12 @@ const (
 	Genre
 	ISRC
 	Cover
+	// Lyrics is the lyrics of the song, which All leaves out: a write of
+	// All would take away those a file holds.
+	Lyrics
 )
 
-// All are every field.
+// All are every field but Lyrics.
 const All = Title | Artists | Album | AlbumArtists | Track | Disc | Year | Genre | ISRC | Cover
 
 // Why a file's tags can't be written, in the words the windows tell them

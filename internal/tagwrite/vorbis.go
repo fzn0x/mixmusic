@@ -29,6 +29,7 @@ var commentKeys = []struct {
 	{Genre, []string{"GENRE"}},
 	{ISRC, []string{"ISRC"}},
 	{Cover, []string{"METADATA_BLOCK_PICTURE", "COVERART", "COVERARTMIME"}},
+	{Lyrics, lyricsKeys},
 }
 
 // comments are Vorbis comments: the vendor, and each comment as it was.
@@ -161,6 +162,9 @@ func (c *comments) edit(t Tags, fields Fields, picture []byte) {
 	}
 	if fields&Cover != 0 && picture != nil {
 		add("METADATA_BLOCK_PICTURE", base64.StdEncoding.EncodeToString(picture))
+	}
+	if fields&Lyrics != 0 {
+		add("LYRICS", t.lyricsText())
 	}
 	for _, v := range c.list {
 		if k, ok := key(v); ok && drop[k] {

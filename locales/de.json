@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "Ein Ordner",
   "exportLayoutPlaylist": "Nach Playlist",
   "exportLayoutTitle": "Exportstruktur",
+  "exportLrcAbout": "Schreibt neben jede Kopie eines heruntergeladenen Songs eine .lrc-Datei mit dem Songtext, benannt wie die Kopie, für Apps und Geräte, die nur solche Dateien lesen. Hat der Songtext Zeiten für jedes Wort, enthält die Datei auch diese. Der Songtext kommt in jedem Fall in die Tags der Kopie, außer seine Quelle verlangt eine Nennung, wie Unison es tut: Dann kommt er in keins von beiden.",
+  "exportLrcTitle": "Auch .lrc-Dateien schreiben",
   "exportMenu": "Exportieren…",
   "exportNotOnComputer": "dieser Titel ist weder heruntergeladen noch auf diesem Computer",
   "exportOnlyDownloaded": "Nur heruntergeladene Titel oder Titel auf diesem Computer lassen sich exportieren",

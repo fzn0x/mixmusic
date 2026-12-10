@@ -47,6 +47,7 @@ var mp4Fields = []struct {
 	{Year, []string{"\xa9day"}},
 	{Genre, []string{"\xa9gen", "gnre"}},
 	{Cover, []string{"covr"}},
+	{Lyrics, []string{"\xa9lyr"}},
 }
 
 // topBox is a box of the file's top level: where it starts, how long its
@@ -423,6 +424,9 @@ func editIlst(data []byte, t Tags, fields Fields) ([]byte, error) {
 			typ = 14
 		}
 		item("covr", typ, t.Cover.Data)
+	}
+	if fields&Lyrics != 0 {
+		text("\xa9lyr", t.lyricsText())
 	}
 	for _, it := range items {
 		if drop[it.kind] || fields&ISRC != 0 && it.kind == "----" && freeformName(it.data) == "ISRC" {

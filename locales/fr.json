@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "Un seul dossier",
   "exportLayoutPlaylist": "Par playlist",
   "exportLayoutTitle": "Organisation de l’export",
+  "exportLrcAbout": "Écrit à côté de chaque copie d’un morceau téléchargé un fichier .lrc de ses paroles, du nom de la copie, pour les applications et appareils qui ne lisent que ces fichiers. Quand les paroles sont minutées mot à mot, le fichier contient aussi ces temps. Les paroles vont dans les tags de la copie dans les deux cas, sauf si leur source demande d’être citée, comme Unison : elles restent alors hors des deux.",
+  "exportLrcTitle": "Écrire aussi des fichiers .lrc",
   "exportMenu": "Exporter…",
   "exportNotOnComputer": "ce titre n’est ni téléchargé, ni sur cet ordinateur",
   "exportOnlyDownloaded": "Seuls les titres téléchargés ou présents sur cet ordinateur s’exportent",

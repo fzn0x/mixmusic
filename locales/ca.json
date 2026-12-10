@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "Una sola carpeta",
   "exportLayoutPlaylist": "Per llista de reproducció",
   "exportLayoutTitle": "Organització de l’exportació",
+  "exportLrcAbout": "Escriu al costat de cada còpia d’una cançó baixada un fitxer .lrc amb la lletra, amb el nom de la còpia, per a aplicacions i dispositius que només llegeixen aquests fitxers. Si la lletra té el temps de cada paraula, el fitxer també conté aquests temps. La lletra va a les etiquetes de la còpia en tots dos casos, tret que la seva font demani que se la citi, com fa Unison: aleshores no va a cap dels dos llocs.",
+  "exportLrcTitle": "Escriu també fitxers .lrc",
   "exportMenu": "Exporta…",
   "exportNotOnComputer": "aquesta cançó no està baixada ni és en aquest ordinador",
   "exportOnlyDownloaded": "Només s’exporten les cançons baixades o d’aquest ordinador",

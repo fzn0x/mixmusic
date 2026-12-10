@@ -2,11 +2,12 @@ package app
 
 // Exporting tracks (#341): copies of the tracks downloaded, and of the
 // songs on this computer, in a folder the user chose, named "Artist -
-// Title", with their tags and cover in each file, through
+// Title", with their tags, cover and lyrics in each file, through
 // internal/export. The downloads and the files stay as they are.
 
 import (
 	"context"
+	"log"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -20,6 +21,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/tagwrite"
 	"github.com/fzn0x/mixmusic/locales"
+	"github.com/fzn0x/mixmusic/lyrics"
 )
 
 // albumWait bounds how long an export waits for the page of an album, for
@@ -120,7 +122,9 @@ func dirExists(path string) bool {
 // asks (exportPlace). A download gets the title, artists and album of its
 // track, the cover the downloads keep, and, of the page of its album,
 // which o.Album gives, the year, the album's artists and its number
-// there, and its ISRC where its service gave one; while the settings ask,
+// there, its ISRC where its service gave one, and the lyrics kept with it,
+// when their source asks no credit (exportLyrics), and a .lrc file of them
+// beside the copy when the settings ask (#679); while the settings ask,
 // a download of Opus leaves out the parts SponsorBlock marks
 // (exportparts.go). A song on this computer goes as it is, its best copy
 // of a song with copies. A copy made before, by an export of the same
@@ -179,12 +183,31 @@ func (a *App) exportOne(ctx context.Context, t media.Track, dir string, place ex
 		}
 		tr.Tags.Cover = a.exportCover(t)
 		tr.Leave = a.exportLeave(ctx, t, parts)
+		tr.Tags.Lyrics = a.exportLyrics(t)
+		tr.LRC = a.settings.Get().Clean().ExportLRC
 		tg = tr.Tags
 	} else if place.layout == export.ByAlbum {
 		tg = ownAlbumTags(path)
 	}
 	tr.Folders, tr.Name = export.Place(dir, place.placing(t, names, tg))
-	return export.Put(dir, tr)
+	c, err := export.Put(dir, tr)
+	if c.LRCErr != nil {
+		log.Printf("mixmusic: writing the .lrc file of %s: %v", t.ID, c.LRCErr)
+	}
+	return c, err
+}
+
+// exportLyrics are the lyrics a copy of t's download carries (#679): those
+// kept with it (keptLyrics), nil when none are, or they have no words.
+// Only lyrics of a source that asks no credit go: where the source of the
+// lyrics asks for one, as Unison does, a file's tags have no place for it,
+// so the copy goes without lyrics, and no other source stands in.
+func (a *App) exportLyrics(t media.Track) *lyrics.Lyrics {
+	l, ok := a.keptLyrics(t)
+	if !ok || l.AsksCredit() || !l.HasText() {
+		return nil
+	}
+	return &l
 }
 
 // exportCover is the cover the downloads keep of t, nil for none.

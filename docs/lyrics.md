@@ -73,6 +73,8 @@ The first synced lyrics found show, else the first plain ones. Of a song with [c
 
 The lyrics of your [downloads](library.md#how-they-download) are kept beside them in the downloads folder, and those of the tracks of the [offline cache](library.md#the-offline-cache) in its records, as they came: synced, word by word, and with the line that credits their source. They're read before the sources are asked, so they show offline, after a restart too. Lyrics you [picked](#pick-another-source) show as they load, and those kept while they can't.
 
+[Exporting](library.md#export-to-a-folder) a download writes its kept lyrics into the copy's tags, synced or plain, and, with Also write .lrc files on, into a .lrc file beside it. Only lyrics whose source asks for no credit go: Unison's, whose licence asks for the source and the person who submitted them, stay out of exported files, and no other source's stand in.
+
 ### Choose and order the sources
 
 Settings › Playback › Lyrics lists the sources under **Lyrics sources**, in the order MixMusic asks them, a row each with a switch and what MixMusic sends that source.

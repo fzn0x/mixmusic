@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "Ena mapa",
   "exportLayoutPlaylist": "Po seznamu predvajanja",
   "exportLayoutTitle": "Razporeditev izvoza",
+  "exportLrcAbout": "Ob vsaki kopiji prenesene pesmi zapiše datoteko .lrc z njenim besedilom, z imenom kopije, za aplikacije in naprave, ki berejo samo take datoteke. Če ima besedilo čase po besedah, jih vsebuje tudi datoteka. Besedilo v obeh primerih pride v oznake kopije, razen če njegov vir zahteva navedbo, kot Unison: takrat ne pride nikamor.",
+  "exportLrcTitle": "Zapiši tudi datoteke .lrc",
   "exportMenu": "Izvozi …",
   "exportNotOnComputer": "ta skladba ni prenesena in ni v tem računalniku",
   "exportOnlyDownloaded": "Izvozijo se samo prenesene skladbe ali skladbe v tem računalniku",

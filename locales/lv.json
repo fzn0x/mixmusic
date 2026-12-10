@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "Viena mape",
   "exportLayoutPlaylist": "Pēc atskaņošanas saraksta",
   "exportLayoutTitle": "Eksporta izkārtojums",
+  "exportLrcAbout": "Blakus katrai lejupielādētas dziesmas kopijai ieraksta tās vārdu .lrc failu ar kopijas nosaukumu, lietotnēm un ierīcēm, kas lasa tikai šādus failus. Ja vārdiem ir laiki pa vārdam, failā ir arī tie. Vārdi abos gadījumos nonāk kopijas birkās, ja vien to avots neprasa norādi, kā Unison: tad tie nenonāk nevienā.",
+  "exportLrcTitle": "Rakstīt arī .lrc failus",
   "exportMenu": "Eksportēt…",
   "exportNotOnComputer": "šī dziesma nav lejupielādēta un nav arī šajā datorā",
   "exportOnlyDownloaded": "Eksportēt var tikai lejupielādētās vai šajā datorā esošās dziesmas",

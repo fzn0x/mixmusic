@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "單一資料夾",
   "exportLayoutPlaylist": "依播放清單",
   "exportLayoutTitle": "匯出配置",
+  "exportLrcAbout": "在每個已下載歌曲的複本旁寫入一個同名的 .lrc 歌詞檔，供只能讀取這類檔案的應用程式和裝置使用。歌詞若逐字標有時間，檔案中也包含這些時間。歌詞無論哪種情況都會寫入複本的標籤，但來源像 Unison 那樣要求標示出處的歌詞，兩處都不會寫入。",
+  "exportLrcTitle": "同時寫入 .lrc 檔案",
   "exportMenu": "匯出…",
   "exportNotOnComputer": "這首曲目沒有下載，也不在這部電腦上",
   "exportOnlyDownloaded": "只能匯出已下載或位於這部電腦上的曲目",

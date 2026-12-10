@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "Isang folder",
   "exportLayoutPlaylist": "Ayon sa playlist",
   "exportLayoutTitle": "Ayos ng export",
+  "exportLrcAbout": "Nagsusulat sa tabi ng bawat kopya ng na-download na kanta ng .lrc file ng lyrics nito, na kapareho ng pangalan ng kopya, para sa mga app at device na ganitong file lang ang binabasa. Kung may oras ang bawat salita ng lyrics, nasa file din ang mga oras na iyon. Napupunta ang lyrics sa mga tag ng kopya sa parehong kaso, maliban kung humihingi ng kredito ang pinagmulan nito, tulad ng Unison: hindi iyon napupunta sa alinman.",
+  "exportLrcTitle": "Magsulat din ng .lrc files",
   "exportMenu": "I-export…",
   "exportNotOnComputer": "hindi na-download ang track na ito, at wala rin sa computer na ito",
   "exportOnlyDownloaded": "Mga track lang na na-download o nasa computer na ito ang nae-export",

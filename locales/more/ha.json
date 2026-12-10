@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "Babban fayil ɗaya",
   "exportLayoutPlaylist": "Ta jerin waƙoƙi",
   "exportLayoutTitle": "Tsarin fitarwa",
+  "exportLrcAbout": "Yana rubuta fayil ɗin .lrc na kalmomin waƙa kusa da kowace kwafin waƙar da aka sauke, da sunan kwafin, don manhajoji da na'urorin da ke karanta irin waɗannan fayiloli kawai. Idan kalmomin waƙar suna da lokacin kowace kalma, fayil ɗin yana ƙunshe da waɗannan lokuta ma. Kalmomin suna shiga alamomin kwafin ko ta yaya, sai dai idan tushensu yana neman a ambace shi, kamar Unison: to ba za su shiga ko ɗaya ba.",
+  "exportLrcTitle": "Rubuta fayilolin .lrc ma",
   "exportMenu": "Fitar da…",
   "exportNotOnComputer": "ba a zazzage wannan waƙa ba, kuma ba ta kan wannan kwamfuta",
   "exportOnlyDownloaded": "Waƙoƙin da aka zazzage ko waɗanda suke a wannan kwamfuta kaɗai ake fitarwa",

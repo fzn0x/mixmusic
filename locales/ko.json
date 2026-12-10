@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "폴더 하나",
   "exportLayoutPlaylist": "재생목록별",
   "exportLayoutTitle": "내보내기 구성",
+  "exportLrcAbout": "내려받은 곡의 사본마다 옆에 가사의 .lrc 파일을 사본과 같은 이름으로 씁니다. 이런 파일만 읽는 앱과 기기를 위한 것입니다. 가사에 단어별 시간이 있으면 파일에도 그 시간이 담깁니다. 가사는 어느 경우든 사본의 태그에 들어가지만, Unison처럼 출처 표기를 요구하는 출처의 가사는 둘 다에 넣지 않습니다.",
+  "exportLrcTitle": ".lrc 파일도 쓰기",
   "exportMenu": "내보내기…",
   "exportNotOnComputer": "이 곡은 다운로드되지 않았고 이 컴퓨터에도 없습니다",
   "exportOnlyDownloaded": "다운로드한 곡이나 이 컴퓨터의 곡만 내보낼 수 있습니다",

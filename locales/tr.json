@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "Tek klasör",
   "exportLayoutPlaylist": "Çalma listesine göre",
   "exportLayoutTitle": "Dışa aktarma düzeni",
+  "exportLrcAbout": "İndirilen bir şarkının her kopyasının yanına, kopyayla aynı adı taşıyan, sözlerinin .lrc dosyasını yazar; yalnızca bu tür dosyaları okuyan uygulamalar ve cihazlar içindir. Sözlerde her kelimenin zamanı varsa dosya bu zamanları da içerir. Sözler her iki durumda da kopyanın etiketlerine girer, ancak kaynağı Unison gibi anılmayı isterse ikisine de girmez.",
+  "exportLrcTitle": "Ayrıca .lrc dosyaları yaz",
   "exportMenu": "Dışa aktar…",
   "exportNotOnComputer": "bu parça indirilmemiş, bu bilgisayarda da yok",
   "exportOnlyDownloaded": "Yalnızca indirilen veya bu bilgisayardaki parçalar dışa aktarılır",

@@ -65,3 +65,15 @@ func TestFetchAhead(t *testing.T) {
 		t.Errorf("settings of before fetch %d ahead: %v", s.FetchAhead, err)
 	}
 }
+
+// TestExportLRC writes no .lrc files beside exports until asked (#679),
+// and keeps the choice.
+func TestExportLRC(t *testing.T) {
+	if Default().ExportLRC {
+		t.Error("a new install writes .lrc files")
+	}
+	s, err := Decode([]byte(`{"exportLrc": true}`))
+	if err != nil || !s.ExportLRC || !s.Clean().ExportLRC {
+		t.Errorf("exportLrc true came out as %v: %v", s.ExportLRC, err)
+	}
+}

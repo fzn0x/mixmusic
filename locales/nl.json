@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "Eén map",
   "exportLayoutPlaylist": "Op afspeellijst",
   "exportLayoutTitle": "Exportindeling",
+  "exportLrcAbout": "Schrijft naast elke kopie van een gedownload nummer een .lrc-bestand met de songtekst, met de naam van de kopie, voor apps en apparaten die alleen zulke bestanden lezen. Heeft de tekst tijden per woord, dan bevat het bestand ook die. De tekst komt in beide gevallen in de tags van de kopie, tenzij de bron om vermelding vraagt, zoals Unison: dan komt hij in geen van beide.",
+  "exportLrcTitle": "Ook .lrc-bestanden schrijven",
   "exportMenu": "Exporteren…",
   "exportNotOnComputer": "dit nummer is niet gedownload en staat ook niet op deze computer",
   "exportOnlyDownloaded": "Alleen gedownloade nummers of nummers op deze computer worden geëxporteerd",

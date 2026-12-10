@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "Uma pasta",
   "exportLayoutPlaylist": "Por lista de reprodução",
   "exportLayoutTitle": "Organização da exportação",
+  "exportLrcAbout": "Grava junto a cada cópia de uma música transferida um ficheiro .lrc com a letra, com o nome da cópia, para aplicações e dispositivos que só leem esses ficheiros. Quando a letra tem o tempo de cada palavra, o ficheiro guarda esses tempos também. A letra vai nas etiquetas da cópia nos dois casos, a menos que a fonte peça crédito, como faz o Unison: então fica fora de ambos.",
+  "exportLrcTitle": "Gravar também ficheiros .lrc",
   "exportMenu": "Exportar…",
   "exportNotOnComputer": "esta faixa não foi transferida nem está neste computador",
   "exportOnlyDownloaded": "Só as faixas transferidas ou neste computador são exportadas",

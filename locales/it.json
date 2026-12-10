@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "Una cartella",
   "exportLayoutPlaylist": "Per playlist",
   "exportLayoutTitle": "Organizzazione dell’esportazione",
+  "exportLrcAbout": "Scrive accanto a ogni copia di un brano scaricato un file .lrc con il testo, con il nome della copia, per app e dispositivi che leggono solo questi file. Dove il testo ha i tempi di ogni parola, il file contiene anche quei tempi. Il testo va comunque nei tag della copia, a meno che la sua fonte chieda di essere citata, come fa Unison: allora resta fuori da entrambi.",
+  "exportLrcTitle": "Scrivi anche file .lrc",
   "exportMenu": "Esporta…",
   "exportNotOnComputer": "questo brano non è né scaricato né su questo computer",
   "exportOnlyDownloaded": "Si esportano solo i brani scaricati o presenti su questo computer",

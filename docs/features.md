@@ -543,6 +543,7 @@ Keeping your library safe and moving it in and out.
 - **[Export the library](import-export.md#export-a-list).** Saves every mix and your liked songs in one file. *Command palette* · since 0.5.12
 - **[Export tracks to a folder](library.md#export-to-a-folder).** Copies downloaded songs and music on this computer to a folder, named Artist - Title, with tags and cover. *A track's menu, The selection bar* · since 0.5.11
 - **[Leave marked parts out of exports](library.md#export-to-a-folder).** Leaves the parts SponsorBlock marks out of the Opus copies you export. *Settings › Playback › Skip parts of videos* · since 0.5.12
+- **[Lyrics in exported songs](library.md#export-to-a-folder).** Writes the lyrics kept with a download into its exported copy, synced as LRC where its format holds them so and in an MP3's SYLT frame, plain as unsynced lyrics, and a .lrc file beside each copy when asked. Lyrics of a source that asks for a credit stay out. *Settings › Playback › Downloads › Also write .lrc files* · since 0.5.14
 
 ## Data, privacy and updates
 

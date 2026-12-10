@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "Un só cartafol",
   "exportLayoutPlaylist": "Por lista de reprodución",
   "exportLayoutTitle": "Organización da exportación",
+  "exportLrcAbout": "Escribe xunto a cada copia dunha canción descargada un ficheiro .lrc coa súa letra, co nome da copia, para aplicacións e dispositivos que só len eses ficheiros. Se a letra ten o tempo de cada palabra, o ficheiro garda tamén eses tempos. A letra vai nas etiquetas da copia en ambos os casos, salvo que a súa fonte pida que se cite, como fai Unison: entón non vai en ningún dos dous.",
+  "exportLrcTitle": "Escribir tamén ficheiros .lrc",
   "exportMenu": "Exportar…",
   "exportNotOnComputer": "esta canción non está descargada nin está neste ordenador",
   "exportOnlyDownloaded": "Só se exportan as cancións descargadas ou deste ordenador",

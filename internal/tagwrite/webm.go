@@ -86,8 +86,20 @@ func RemuxWebMWith(w io.Writer, src io.ReadSeeker, t Tags, fields Fields, o Remu
 	if err != nil {
 		return err
 	}
+	var left []Cut
+	if leave := o.Leave; leave != nil {
+		o.Leave = func(length time.Duration) []Cut {
+			left = leave(length)
+			return left
+		}
+	}
 	kept := &keptPackets{src: &packetSource{r: r},
 		plan: o.plan(r.Duration(), int64(binary.LittleEndian.Uint16(head[10:])))}
+	if fields&Lyrics != 0 && t.Lyrics != nil && len(left) > 0 {
+		// The lyrics' times follow the audio that stays (#679).
+		cut := t.Lyrics.Without(Spans(left))
+		t.Lyrics = &cut
+	}
 	if head, err = kept.skipStart(head); err != nil {
 		return err
 	}

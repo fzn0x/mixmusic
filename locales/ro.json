@@ -1381,6 +1381,8 @@
   "exportLayoutOne": "Un singur folder",
   "exportLayoutPlaylist": "După playlist",
   "exportLayoutTitle": "Organizarea exportului",
+  "exportLrcAbout": "Scrie lângă fiecare copie a unei melodii descărcate un fișier .lrc cu versurile, cu numele copiei, pentru aplicații și dispozitive care citesc doar astfel de fișiere. Dacă versurile au timpul fiecărui cuvânt, fișierul conține și acești timpi. Versurile intră în etichetele copiei în ambele cazuri, afară de cazul în care sursa lor cere menționare, ca Unison: atunci nu intră în niciuna.",
+  "exportLrcTitle": "Scrie și fișiere .lrc",
   "exportMenu": "Exportă…",
   "exportNotOnComputer": "această piesă nu este descărcată și nici nu este pe acest computer",
   "exportOnlyDownloaded": "Se exportă doar piesele descărcate sau de pe acest computer",

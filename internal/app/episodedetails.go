@@ -26,6 +26,13 @@ func (c *Catalog) EpisodeDetails(ctx context.Context, t media.Track) (media.Epis
 		return d, nil
 	}
 	source, id, err := media.ParseID(t.ID)
+	if err == nil && t.IsEpisode() {
+		// A downloaded episode's details are kept beside its audio.
+		if d, ok := c.a.keptDetails(t); ok {
+			c.a.episodeDetails.put(t.ID, d)
+			return d, nil
+		}
+	}
 	if err != nil || !t.IsEpisode() {
 		return media.EpisodeDetails{}, worded("This track isn't a podcast's episode.", locales.EpisodeDetailsNotEpisode(), ErrNoEpisodeDetails)
 	}
@@ -50,6 +57,7 @@ func (c *Catalog) EpisodeDetails(ctx context.Context, t media.Track) (media.Epis
 	}
 	d.Chapters = media.ChaptersOf(d.Description)
 	c.a.episodeDetails.put(t.ID, d)
+	c.a.keepDetails(t, d)
 	return d, nil
 }
 

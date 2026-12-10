@@ -268,7 +268,9 @@ func (c *Cache) Serve(w http.ResponseWriter, r *http.Request, videoID string) bo
 }
 
 // Begin starts keeping the audio of a video as it streams, or returns nil
-// when the cache is off, moving, unreachable, or cannot take it.
+// when the cache is off, moving, unreachable, or cannot take it. It takes
+// no long audio (Long), as a podcast's episode of hours, which would fill
+// the share of many songs: a download keeps it.
 func (c *Cache) Begin(videoID, mime string, size int64) *capture {
 	c.mu.Lock()
 	dir, rootDir, mustExist, limit, moving := c.dir, c.rootDir, c.mustExist, c.limit, c.moving
@@ -276,7 +278,7 @@ func (c *Cache) Begin(videoID, mime string, size int64) *capture {
 
 	base, _, _ := strings.Cut(mime, ";")
 	ext, known := extensions[strings.TrimSpace(base)]
-	if moving || dir == "" || limit == 0 || !known || size <= 0 || (limit > 0 && size > limit) {
+	if moving || dir == "" || limit == 0 || !known || size <= 0 || (limit > 0 && size > limit) || Long(size) {
 		return nil
 	}
 	if mustExist {

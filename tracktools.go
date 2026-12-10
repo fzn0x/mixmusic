@@ -15,6 +15,10 @@ import (
 // first, and their labels after it.
 var trackSorts = []string{"order", "title", "artist", "length", "plays"}
 
+// episodeSorts are the orders a list of episodes shows in: the list's own,
+// newest first, the title and the length.
+var episodeSorts = []string{"order", "title", "length"}
+
 // addedSort is the order of when the tracks' files came to the library,
 // newest first, which the songs on this computer offer after the others
 // (#645).
@@ -28,6 +32,10 @@ type trackToolsOptions struct {
 	added map[string]int
 	// reverse offers Reverse order, which turns any sort the other way.
 	reverse bool
+	// episodes is set for a list of podcast episodes, sorted newest first
+	// as it comes: its sorts are the day released, which is that order,
+	// the title and the length (#683).
+	episodes bool
 }
 
 // trackTool is how the user sorted a list of tracks, and what they search
@@ -131,6 +139,10 @@ func (s *shell) trackToolsWith(c *ui.Context, key, noun string, tracks []media.T
 func (s *shell) trackSortSelect(c *ui.Context, key, noun string, tool *trackTool, opts trackToolsOptions) {
 	sorts := trackSorts
 	labels := []string{locales.TrackToolsOrder(noun), locales.TrackToolsSortTitle(), locales.TrackToolsSortArtist(), locales.TrackToolsSortLength(), locales.TrackToolsSortPlays()}
+	if opts.episodes {
+		sorts = episodeSorts
+		labels = []string{locales.TrackToolsSortReleased(), locales.TrackToolsSortTitle(), locales.TrackToolsSortLength()}
+	}
 	if opts.added != nil {
 		sorts = append(slices.Clone(sorts), addedSort)
 		labels = append(labels, locales.TrackToolsSortAdded())

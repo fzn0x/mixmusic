@@ -297,6 +297,9 @@ type App struct {
 	// listChecks reads the playlists and albums downloaded for the tracks
 	// added to them (downloadchecks.go).
 	listChecks listChecks
+	// heard are the downloaded episodes that counted as played, which
+	// Delete once played removes (episodedownloads.go).
+	heard heardEpisodes
 	// genres keeps the genres of the artists played, for the stats.
 	genres genreBook
 	// mixes keeps the mixes as they were sorted last (order.go).

@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 
@@ -32,8 +33,13 @@ const (
 
 // downloadable reports whether t downloads: a track of YouTube Music, or a
 // Spotify track, as its recording there, but a live stream, which has no
-// file to keep, once playback or a download found it live.
+// file to keep, once playback or a download found it live. A Spotify
+// episode doesn't: it plays only from Spotify, as YouTube Music has no
+// recording of it (#683).
 func (s *shell) downloadable(t media.Track) bool {
+	if t.Source == media.SourceSpotify && t.IsEpisode() {
+		return false
+	}
 	return (t.Source == media.SourceYouTube || t.Source == media.SourceSpotify) && !s.kept.Live(t.ID)
 }
 
@@ -388,7 +394,8 @@ func (s *shell) downloadedTracks() []media.Track {
 	if s.downloadsList.version == v && s.downloadsList.of == s.downloadsOf && s.downloadsList.tracks != nil {
 		return s.downloadsList.tracks
 	}
-	tracks := s.kept.Tracks()
+	// Episodes list in Library › Podcasts (episodedownloads.go).
+	tracks := slices.DeleteFunc(slices.Clone(s.kept.Tracks()), media.Track.IsEpisode)
 	if col, ok := s.kept.Collection(s.downloadsOf); ok {
 		tracks = make([]media.Track, 0, len(col.Tracks))
 		for _, id := range col.Tracks {

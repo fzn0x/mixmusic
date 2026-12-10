@@ -180,16 +180,18 @@ func (c *Collection) SetListeningHidden(id string, hidden bool) { c.a.positions.
 
 // SetPlayed marks an episode played, or not played, which forgets where
 // it was left.
-func (c *Collection) SetPlayed(t media.Track, played bool) { c.a.positions.SetPlayed(t, played) }
+func (c *Collection) SetPlayed(t media.Track, played bool) {
+	c.a.positions.SetPlayed(t, played)
+	if played {
+		c.a.heardDownloaded(t.ID)
+	} else {
+		c.a.unheardDownloaded(t.ID)
+	}
+}
 
 // keepPosition keeps where the episode that plays is, as the player
 // reports it each second: not while it loads, at where it starts.
-func (a *App) keepPosition(np NowPlaying) {
-	if np.Track == nil || !np.Track.IsEpisode() || np.Live || np.Loading {
-		return
-	}
-	a.positions.Keep(*np.Track, time.Duration(np.PositionMs)*time.Millisecond, time.Duration(np.DurationMs)*time.Millisecond)
-}
+func (a *App) keepPosition(np NowPlaying) { a.keepPlace(np) }
 
 // ResumeAt is where an episode plays from as it becomes current, which
 // brings it back to Keep listening, if the user took it out (#647).

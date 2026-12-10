@@ -741,6 +741,7 @@ func (m *Manager) dropVideo(video string) {
 		delete(m.idx.Files, video)
 		m.remove(f.Path)
 		m.remove(lyricsOf(f.Path))
+		m.remove(detailsOf(f.Path))
 	}
 	delete(m.idx.Parts, video)
 	os.Remove(m.partPath(video))

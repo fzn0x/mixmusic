@@ -32,7 +32,7 @@ A Spotify show's page says so when Spotify tracks play from YouTube Music: Spoti
 
 ## An episode's menu
 
-An episode's menu, from its … button or a right click, has Play, Play next and Add to queue, [Add to liked songs](library.md#liked-songs), [Dislike](playing-music.md#dislikes-and-skipping) and [Add to mix](library.md#mixes), Go to podcast, which opens its show, and Mark as played or Mark as unplayed. Signed in to YouTube Music, an episode of YouTube Music has **Save for later** too, or **Remove from saved** once it's in your [Episodes for later](#episodes-for-later). Open in its service and Copy link follow. Episodes don't start radios, and they don't download.
+An episode's menu, from its … button or a right click, has Play, Play next and Add to queue, [Add to liked songs](library.md#liked-songs), [Dislike](playing-music.md#dislikes-and-skipping) and [Add to mix](library.md#mixes), Go to podcast, which opens its show, and Mark as played or Mark as unplayed. Signed in to YouTube Music, an episode of YouTube Music has **Save for later** too, or **Remove from saved** once it's in your [Episodes for later](#episodes-for-later). Open in its service and Copy link follow. **Download** follows for an episode of YouTube Music, or **Remove download** once it is downloaded: see [Downloaded episodes](#downloaded-episodes). Episodes don't start radios. Spotify's episodes don't download.
 
 With the pointer over an episode's row, a button in place of its length adds it to the queue, and plays it while nothing plays. With the keyboard's focus in the row, Shift+Enter adds it, and Alt+Enter (⌥Enter on macOS) plays it next.
 
@@ -64,6 +64,16 @@ Library › Podcasts lists the new episodes you haven't heard, the newest first,
 ## Episodes for later
 
 Signed in to YouTube Music, Library › Podcasts lists your account's Episodes for later, as YouTube Music keeps them, and an episode's menu has **Save for later** and **Remove from saved**, which change the list on your account, as YouTube Music's own app does. A card under Following opens YouTube Music's own New episodes. Both are lists of YouTube Music's API that YouTube doesn't document: they may change without warning.
+
+## Downloaded episodes
+
+An episode of YouTube Music downloads to play without the network, as [songs download](library.md#downloads): through the same queue, which waits for the network and, unless you allow it, for a connection that isn't metered, and in the same folder. Spotify's episodes play only from Spotify, so they don't.
+
+- **Download** is in an episode's menu, and **Download N episodes** in the More menu of a show's page: those the page lists, as far as you loaded them, that aren't downloaded. A mark on each row tells where its download is.
+- **Library › Podcasts** has a **Downloaded** section, under New episodes, with a search and a sort by the day released, newest first, the title or the length, and Reverse order. They stay out of the list of songs in Library › Downloads.
+- **Offline,** an episode plays from its file, keeps where you left it, and shows its description with its chapters, which MixMusic keeps beside the audio. Its transcript isn't kept.
+- **Delete once played,** in Settings › Playback › Downloads, removes a downloaded episode once it counts as played, as [Where you left off](#where-you-left-off) tells, or you marked it played, and it isn't the one that plays. It is off at first; turning it on removes the episodes played already. A [private session](accounts.md) changes nothing for downloads: they download and go as they do otherwise.
+- **Long episodes** of three hours or more play and download with a bounded share of memory, and stay out of the offline cache, which would give them a large share of it.
 
 ## Where you left off
 

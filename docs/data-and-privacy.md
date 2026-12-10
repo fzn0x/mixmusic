@@ -349,7 +349,7 @@ Where the credential store can't keep a secret:
 - Latin letters for lyrics, Japanese romaji included: MixMusic makes them
   itself, and sends no lyrics for them. Only Arabic's come from Unison,
   while romanize is on.
-- The audio: the offline cache, the downloads, and on Windows what the
+- The audio: the offline cache, the downloads (their folder also holds a downloaded episode's description, beside its audio), and on Windows what the
   visualizer hears of Spotify through Windows' process loopback, which
   hears only Spotify's app. On macOS it hears Spotify in MixMusic through
   a process tap of MixMusic's own web views, which macOS lets it do once

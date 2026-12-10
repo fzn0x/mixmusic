@@ -45,6 +45,11 @@ type podcastPages struct {
 	news             []media.Track
 	newAt, newPlaces uint64
 	newRead          bool
+	// downloaded are the episodes downloaded, the newest first, as of the
+	// downloads' version downloadedAt (episodedownloads.go).
+	downloaded   []media.Track
+	downloadedAt uint64
+	downloadedOK bool
 }
 
 // episodePages are the episodes a podcast's page lists: its first page, of
@@ -141,7 +146,7 @@ func (s *shell) podcastPage(c *ui.Context, id string) {
 		h := headProps{art: p.Artwork, source: p.Source, facts: facts, description: p.Description,
 			keep: &following, keepLabel: locales.PodcastsFollow(), keptLabel: locales.PodcastsFollowing(), keeping: s.keeping[key],
 			onKeep: func(on bool) { s.followPodcast(key, p, &res.value.Saved, on) },
-			menu:   s.collectionMenu(p.Title, nil, p.URL, p.Source, ""),
+			menu:   s.withEpisodeDownloads(s.collectionMenu(p.Title, nil, p.URL, p.Source, ""), episodes),
 		}
 		if len(episodes) > 0 {
 			h.play = func() { s.p.PlayTracks(episodeQueue(episodes, 0, s.episodePlayed), 0) }
@@ -424,6 +429,7 @@ func (s *shell) episodeRow(c *ui.Context, key string, i int, episodes []media.Tr
 			ui.Text(c, s.episodeLine(t, o.show, now)).FontSize(k.smallSize()).TextColor(sub).SingleLine().MinWidth(0)
 		})
 		s.sourceMark(c, t.Source, current)
+		s.downloadMark(c, key+"-dl-"+count(i), t, current)
 		duration := ""
 		if t.DurationMs > 0 {
 			duration = clockLength(ms(t.DurationMs))
@@ -637,6 +643,7 @@ func (s *shell) podcastLibrary(c *ui.Context) {
 	k := &s.lk
 	accounts := s.accounts()
 	s.newEpisodesSection(c)
+	s.downloadedEpisodesSection(c)
 	if listening := s.listening(); len(listening) > 0 {
 		s.sectionTitle(c, locales.PodcastsKeepListening())
 		ui.Column(c).Margin(0, 0, 48).Children(func() {

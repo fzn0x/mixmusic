@@ -4270,6 +4270,14 @@
   "@downloadCheckRowTitle": {
     "description": "The label of the switch in Settings › Playback › Downloads that has MixMusic look for new songs in the playlists and albums downloaded, every 12 hours. It is greyed out while Download songs added later is off."
   },
+  "downloadDeletePlayedDesc": "Removes a downloaded episode from this computer once you have heard it to its end, or marked it played. Off, episodes stay until you remove them.",
+  "@downloadDeletePlayedDesc": {
+    "description": "Under Delete once played, in Settings › Playback › Downloads."
+  },
+  "downloadDeletePlayedTitle": "Delete once played",
+  "@downloadDeletePlayedTitle": {
+    "description": "Title of the switch of Settings › Playback › Downloads that removes a downloaded podcast episode once it counts as played."
+  },
   "downloadLikedAbout": "Every song you like from now on downloads at once, even when your liked songs aren't downloaded. The songs you liked before stay as they are.",
   "@downloadLikedAbout": {
     "description": "Under Download songs as you like them, in Settings › Playback › Downloads."
@@ -4749,6 +4757,10 @@
   "@downloadsPhaseFinding": {
     "description": "What the download of a Spotify track does, on its row of the downloads page: it looks for the track's recording on YouTube Music, which downloads in its place."
   },
+  "downloadsPodcastsTitle": "Downloaded",
+  "@downloadsPodcastsTitle": {
+    "description": "Title of the section of Library › Podcasts that lists the podcast episodes the user downloaded, which play offline."
+  },
   "downloadsProblemMessage": "{problem}. Tracks stream as before meanwhile.",
   "@downloadsProblemMessage": {
     "placeholders": {
@@ -4868,6 +4880,15 @@
   "downloadsStarting": "{count, plural, one {Downloading # track} other {Downloading # tracks}}",
   "@downloadsStarting": {
     "description": "Notice when tracks start downloading.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadsStartingEpisodes": "{count, plural, one {Downloading # episode} other {Downloading # episodes}}",
+  "@downloadsStartingEpisodes": {
+    "description": "Notice when the episodes of a show start downloading.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -13447,6 +13468,15 @@
   },
   "pluginUIDrawing": "Drawing",
   "pluginUILost": "This page may belong to a plugin that is not enabled.",
+  "podcastsDownloadEpisodes": "{count, plural, one {Download # episode} other {Download # episodes}}",
+  "@podcastsDownloadEpisodes": {
+    "description": "Item of the More menu of a YouTube Music show's page: downloads the episodes the page lists that aren't downloaded yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "podcastsEpisodeCount": "{count, plural, one {# episode} other {# episodes}}",
   "@podcastsEpisodeCount": {
     "placeholders": {
@@ -18332,6 +18362,10 @@
   },
   "trackToolsSortLength": "Length",
   "trackToolsSortPlays": "Plays",
+  "trackToolsSortReleased": "Day released",
+  "@trackToolsSortReleased": {
+    "description": "Choice of the sort menu of the list of downloaded episodes in Library › Podcasts: by the day the episode came out, newest first. Beside Title and Length."
+  },
   "trackToolsSortReversed": "{sort}, reversed",
   "@trackToolsSortReversed": {
     "description": "The Sort by menu of Library › On this computer › Songs, while Reverse order is on: {sort} is the order chosen, as Title or Date added.",

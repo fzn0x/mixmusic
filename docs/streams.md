@@ -400,7 +400,7 @@ MixMusic keeps audio on disk two ways:
 
 | | Offline cache | Downloads |
 |---|---|---|
-| What | tracks you played, once their whole audio came | tracks, albums, playlists, mixes and liked songs you download |
+| What | tracks you played, once their whole audio came, but not audio of 96 MiB or more, as a long episode | tracks, albums, playlists, mixes and liked songs you download |
 | How long | until it is full: the tracks played least recently go first | until you remove them |
 | Where | `audio` in the cache folder | the downloads folder, which Settings › Playback › Downloads can move |
 | Quality | the quality they played in | Download quality's, as each download was added |

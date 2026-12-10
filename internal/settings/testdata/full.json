@@ -337,6 +337,7 @@
   "downloadAdded": false,
   "downloadLiked": true,
   "checkDownloadedLists": true,
+  "deletePlayedEpisodes": true,
   "exportLayout": "album",
   "exportLrc": true,
   "musicFolders": [

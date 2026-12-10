@@ -88,14 +88,15 @@ func childNamed(procs []proc, parent uint32, name string) uint32 {
 }
 
 // rootNamed returns a process named name whose parent is not, whose tree
-// holds the others, or 0 for none.
+// holds the others, or 0 for none. A process that is its own parent, as
+// macOS tells of an app it holds responsible for itself, is a root.
 func rootNamed(procs []proc, name string) uint32 {
 	names := make(map[uint32]string, len(procs))
 	for _, p := range procs {
 		names[p.pid] = p.name
 	}
 	for _, p := range procs {
-		if strings.EqualFold(p.name, name) && !strings.EqualFold(names[p.parent], name) {
+		if strings.EqualFold(p.name, name) && (p.parent == p.pid || !strings.EqualFold(names[p.parent], name)) {
 			return p.pid
 		}
 	}

@@ -68,6 +68,19 @@ func TestRootNamed(t *testing.T) {
 	if got := rootNamed(procs[:1], "Spotify.exe"); got != 0 {
 		t.Errorf("without the Spotify app, found process %d", got)
 	}
+	// On macOS, an app opened is the process macOS holds responsible for
+	// it, its parent in Core Audio's list, and its helpers are its own.
+	mac := []proc{
+		{pid: 51, parent: 50, name: "com.spotify.client.helper"},
+		{pid: 50, parent: 50, name: "com.spotify.client"},
+		{pid: 60, parent: 60, name: "com.apple.Music"},
+	}
+	if got := rootNamed(mac, "com.spotify.client"); got != 50 {
+		t.Errorf("the Spotify app that is its own parent is process %d, want 50", got)
+	}
+	if tree := treeOf(mac, 50); !tree[51] || tree[60] {
+		t.Errorf("the Spotify app's tree: %v", tree)
+	}
 }
 
 // TestNativeAnalyserOfOutside reads the listener's tap while the track

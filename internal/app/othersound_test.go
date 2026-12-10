@@ -2,6 +2,7 @@ package app
 
 import (
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/spotify"
@@ -47,5 +48,27 @@ func TestIsThisComputer(t *testing.T) {
 	}
 	if isThisComputer(spotify.Device{Type: "Speaker", Name: host}) || isThisComputer(spotify.Device{Type: "Computer", Name: host + "-other"}) {
 		t.Error("another device is this computer")
+	}
+	if short, ok := strings.CutSuffix(host, ".local"); ok && !isThisComputer(spotify.Device{Type: "Computer", Name: short}) {
+		t.Errorf("%q, without .local, isn't this computer", short)
+	}
+	if name := sharingName(); name != "" && !isThisComputer(spotify.Device{Type: "Computer", Name: name}) {
+		t.Errorf("the name Sharing gives this computer, %q, isn't this computer", name)
+	}
+	if isThisComputer(spotify.Device{Type: "Computer", Name: ""}) {
+		t.Error("a computer of no name is this one")
+	}
+}
+
+// TestOwnApps leaves out the Spotify app by name only while Spotify
+// Connect plays on it.
+func TestOwnApps(t *testing.T) {
+	a := &App{}
+	if got := a.ownApps(); got != nil {
+		t.Errorf("with Spotify Connect elsewhere: %v", got)
+	}
+	a.connectHere.Store(true)
+	if got := a.ownApps(); len(got) != 1 || got[0] != spotifyApp {
+		t.Errorf("with Spotify Connect on this computer: %v", got)
 	}
 }

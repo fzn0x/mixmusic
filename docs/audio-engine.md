@@ -223,7 +223,8 @@ On macOS, the output takes the device chosen in Core Audio's hog mode,
 which leaves its IO to MixMusic's process alone, and sets the physical
 format of its output stream and its nominal rate, as Audio MIDI Setup
 shows them, to the first rate and format of the same turns the device
-lists, keeping its own channels; it reads them back, waiting a second at
+lists, integers first, then floats, as on Windows, keeping its own
+channels; it reads them back, waiting a second at
 most for the device to switch. The Audio Queue then plays on it at that
 rate, in the process that has it: Core Audio turns the queue's floats
 into the device's integers, which a track of as many bits or fewer goes
@@ -240,9 +241,9 @@ shared, and the output says why.
 On Linux, the output opens a card's raw device, `hw:CARD=…,DEV=…`, with
 no plug layer and no resampling, in stereo, at the first of the same
 rates the card takes, in the first of the same formats it takes at it:
-S16_LE, S24_LE (24 bits in the bottom of 32), S24_3LE, S32_LE or, for a
-stream, FLOAT_LE first; it reads back the rate, the format and the
-channels it got. It opens without waiting, so that a card in use answers
+S16_LE, S24_LE (24 bits in the bottom of 32), S24_3LE or S32_LE, then
+FLOAT_LE, as on Windows, and FLOAT_LE first for a stream; it reads back
+the rate, the format and the channels it got. It opens without waiting, so that a card in use answers
 at once: while PipeWire or PulseAudio has the card open, as
 `/proc/asound` tells, the output plays through the sound server's sink
 of the same card, else through ALSA's `plughw` of it, from its first

@@ -399,3 +399,58 @@ func TestSessionsReachOneAccount(t *testing.T) {
 		t.Errorf("rows %q", got)
 	}
 }
+
+// TestSignOutOfOneSession forgets the session signed out of alone: the
+// session in use goes to the first of those left, as the account and
+// channel it used; the last one signs out of YouTube Music.
+func TestSignOutOfOneSession(t *testing.T) {
+	g := newFakeGoogle()
+	g.add("a", ada)
+	g.add("b", bob)
+	g.add("c", cy)
+	a, s := googleApp(t, g)
+	ctx := context.Background()
+	signInAs(t, s, "a")
+	if err := a.useYouTubeAccount("", 0, ada.channels["Ada Records"]); err != nil {
+		t.Fatal(err)
+	}
+	a.accountsStatus(ctx) // reads the profile, as a switch does
+	signInAs(t, s, "b")
+	signInAs(t, s, "c")
+	st := a.knownAccountsStatus().YouTube
+	if len(st.Sessions) != 3 || st.Sessions[0].Name != "Ada Records" || st.Sessions[0].Email != "ada@example.com" || !st.Sessions[2].Current {
+		t.Fatalf("sessions %+v", st.Sessions)
+	}
+
+	// Not the one in use: it alone goes.
+	if err := s.YouTubeSessionLogout(ctx, st.Sessions[1].ID); err != nil {
+		t.Fatal(err)
+	}
+	if got := keptIDs(t, a); !slices.Equal(got, []string{"a", "c*"}) || signedWith(a) != "c" {
+		t.Errorf("kept %q, signed in with %q", got, signedWith(a))
+	}
+	// The one in use: the first left is used, as Ada Records.
+	if err := s.YouTubeSessionLogout(ctx, st.Sessions[2].ID); err != nil {
+		t.Fatal(err)
+	}
+	if got := keptIDs(t, a); !slices.Equal(got, []string{"a*"}) || signedWith(a) != "a" || a.youtube.Channel() != ada.channels["Ada Records"] {
+		t.Errorf("kept %q, signed in with %q as %q", got, signedWith(a), a.youtube.Channel())
+	}
+	if st := a.accountsStatus(ctx); st.YouTube.Account == nil || st.YouTube.Account.Name != "Ada Records" {
+		t.Errorf("using %+v", st.YouTube.Account)
+	}
+	// The last: signed out, as Sign out of all does.
+	forgot := false
+	saved := forgetWindowSession
+	forgetWindowSession = func() error { forgot = true; return nil }
+	t.Cleanup(func() { forgetWindowSession = saved })
+	if err := s.YouTubeSessionLogout(ctx, st.Sessions[0].ID); err != nil || !forgot {
+		t.Fatal(err)
+	}
+	if a.youtube.SignedIn() || len(a.youtubeSessionsNow().list) != 0 {
+		t.Error("still signed in after the last session went")
+	}
+	if _, err := a.youtubeStore.Load(); err == nil {
+		t.Error("a session stays on disk")
+	}
+}

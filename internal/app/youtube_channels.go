@@ -75,7 +75,7 @@ func (s *Accounts) YouTubeChannels(ctx context.Context) ([]YouTubeChannel, error
 	for i, session := range kept.list {
 		switch {
 		case ended[i]:
-			a.sessionEnded(session.id)
+			a.youtubeSessionEnded(session.id)
 		case errs[i] != nil && session.id == kept.current:
 			return nil, errs[i]
 		case errs[i] == nil && len(lists[i]) > 0:

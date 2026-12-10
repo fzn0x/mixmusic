@@ -335,6 +335,9 @@ type YouTubeAccount struct {
 	// Fault is that error, which the windows say in their language.
 	Error string `json:"error,omitempty"`
 	Fault error  `json:"-"`
+	// Sessions are the sessions MixMusic keeps, in the order they came,
+	// each signed out of on its own (#684).
+	Sessions []YouTubeSession `json:"sessions,omitempty"`
 }
 
 // openYouTube signs the YouTube client in with the session in use of those
@@ -380,13 +383,12 @@ func (a *App) watchYouTube() {
 		k := &a.youtubeKept
 		k.mu.Lock()
 		// Not one the client switched from since, which no longer counts.
-		if a.youtube.Rejected() && k.index(k.current) >= 0 {
-			if k.ended == nil {
-				k.ended = map[string]bool{}
-			}
-			k.ended[k.current] = true
+		id := ""
+		if a.youtube.Rejected() {
+			id = k.current
 		}
 		k.mu.Unlock()
+		a.youtubeSessionEnded(id)
 		a.mu.Lock()
 		a.youtubeMe, a.profileErrs.youtube = nil, nil
 		a.mu.Unlock()
@@ -404,14 +406,15 @@ func (a *App) youtubeAccount(ctx context.Context) YouTubeAccount {
 	if me == nil {
 		acct, err := a.youtube.Account(ctx)
 		if err != nil {
-			return YouTubeAccount{SignedIn: true, Error: err.Error(), Fault: err, AuthUser: a.youtube.AuthUser()}
+			return YouTubeAccount{SignedIn: true, Error: err.Error(), Fault: err, AuthUser: a.youtube.AuthUser(), Sessions: a.youtubeSessionList()}
 		}
 		me = &acct
 		a.mu.Lock()
 		a.youtubeMe = me
 		a.mu.Unlock()
+		a.sessionNamed(acct.Name)
 	}
-	return YouTubeAccount{SignedIn: true, Account: me, Premium: a.youtube.Premium(), AuthUser: a.youtube.AuthUser()}
+	return YouTubeAccount{SignedIn: true, Account: me, Premium: a.youtube.Premium(), AuthUser: a.youtube.AuthUser(), Sessions: a.youtubeSessionList()}
 }
 
 // YouTubeLogin opens a window where the user signs in to Google, and signs
@@ -594,9 +597,9 @@ func (s *Accounts) YouTubeLogout(ctx context.Context) error {
 }
 
 // forgetWindowSession deletes the Google session the sign-in window's web
-// view keeps, of youtube.com and google.com. Without a web view, there is
-// none.
-func forgetWindowSession() error {
+// view keeps, of youtube.com and google.com. It is a variable for tests,
+// which have no web view to ask.
+var forgetWindowSession = func() error {
 	var err error
 	for _, domain := range []string{"youtube.com", "google.com"} {
 		list, lerr := mygo.Cookies.List(mygo.CookieFilter{Domain: domain})

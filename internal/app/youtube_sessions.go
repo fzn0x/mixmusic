@@ -9,6 +9,7 @@ package app
 
 import (
 	"cmp"
+	"context"
 	"log"
 	"net/http"
 	"slices"
@@ -126,18 +127,32 @@ func (a *App) sessionClient(session youtubeSession) *youtube.Client {
 	return c
 }
 
-// sessionEnded marks the session of id as one YouTube ended.
-func (a *App) sessionEnded(id string) {
+// youtubeSessionEnded marks the session of id as one YouTube ended.
+func (a *App) youtubeSessionEnded(id string) {
 	k := &a.youtubeKept
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	if k.index(id) < 0 || k.ended[id] {
+	if k.index(id) < 0 {
 		return
 	}
 	if k.ended == nil {
 		k.ended = map[string]bool{}
 	}
 	k.ended[id] = true
+}
+
+// sessionNamed keeps name, as YouTube Music answered the session in use,
+// as the name of the account or channel it uses.
+func (a *App) sessionNamed(name string) {
+	k := &a.youtubeKept
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	if i := k.index(k.current); i >= 0 && name != "" && k.list[i].name != name {
+		k.list[i].name = name
+		if err := a.saveSessions(); err != nil {
+			log.Printf("mixmusic: keeping the YouTube session: %v", err)
+		}
+	}
 }
 
 // youtubeEnded reports whether YouTube ended the session of id.
@@ -205,4 +220,76 @@ func identityOf(list []youtube.AccountChannel, email, pageID string) (youtube.Ac
 		}
 	}
 	return youtube.AccountChannel{}, false
+}
+
+// YouTubeSession is a YouTube Music session MixMusic keeps, as Settings ›
+// Accounts lists them, each with its own Sign out (#684).
+type YouTubeSession struct {
+	ID string `json:"id"`
+	// Name names the account or channel it uses, and Email that account's
+	// address, as last read.
+	Name  string `json:"name,omitempty"`
+	Email string `json:"email,omitempty"`
+	// Current is set for the session in use, and Ended for one YouTube
+	// ended.
+	Current bool `json:"current,omitempty"`
+	Ended   bool `json:"ended,omitempty"`
+}
+
+// youtubeSessionList lists the sessions kept, as the windows show them.
+func (a *App) youtubeSessionList() []YouTubeSession {
+	k := &a.youtubeKept
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	list := make([]YouTubeSession, len(k.list))
+	for i, s := range k.list {
+		list[i] = YouTubeSession{ID: s.id, Name: s.name, Email: s.email, Current: s.id == k.current, Ended: k.ended[s.id]}
+	}
+	return list
+}
+
+// YouTubeSessionLogout signs MixMusic out of the session of id alone,
+// which it forgets; the others stay (#684). Of the session in use, the
+// first of those left that YouTube didn't end is used then, as the account
+// and channel it used. The last one left signs out as YouTubeLogout does.
+func (s *Accounts) YouTubeSessionLogout(ctx context.Context, id string) error {
+	a := s.a
+	k := &a.youtubeKept
+	k.mu.Lock()
+	i := k.index(id)
+	switch {
+	case i < 0:
+		k.mu.Unlock()
+		return nil
+	case len(k.list) == 1:
+		k.mu.Unlock()
+		return s.YouTubeLogout(ctx)
+	}
+	was := k.clone()
+	inUse := id == k.current
+	k.list = slices.Delete(k.list, i, i+1)
+	if inUse {
+		next := slices.IndexFunc(k.list, func(s youtubeSession) bool { return !k.ended[s.id] })
+		k.current = k.list[max(next, 0)].id
+	}
+	if err := a.saveSessions(); err != nil {
+		k.youtubeSessions = was
+		k.mu.Unlock()
+		return err
+	}
+	delete(k.ended, id)
+	if inUse {
+		a.youtube.SetCookies(nil) // what the session before was told
+		a.takeSession()
+	}
+	k.mu.Unlock()
+	if inUse {
+		a.mu.Lock()
+		a.youtubeMe, a.profileErrs.youtube = nil, nil
+		a.mu.Unlock()
+		a.resolver.ForgetRefusals()
+		a.resolver.ForgetAccountStreams()
+	}
+	notify()
+	return nil
 }

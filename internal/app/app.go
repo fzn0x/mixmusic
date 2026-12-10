@@ -277,6 +277,9 @@ type App struct {
 	// newEpisodes keeps the new episodes of the shows the user follows
 	// (newepisodes.go).
 	newEpisodes episodeChecks
+	// listChecks reads the playlists and albums downloaded for the tracks
+	// added to them (downloadchecks.go).
+	listChecks listChecks
 	// genres keeps the genres of the artists played, for the stats.
 	genres genreBook
 	// mixes keeps the mixes as they were sorted last (order.go).

@@ -950,6 +950,8 @@
   "dislikesTitle": "Näita mittemeeldimiste hinnanguid",
   "downloadAddedAbout": "Kui allalaaditud esitusloendisse, albumisse, segusse või meeldinud lugudesse lisandub laule, laaditakse needki alla. Laul, mis sulle meeldib või mille lisad segusse, laaditakse kohe alla, teised siis, kui avad selle lehe. Kui neid on korraga üle saja või üle gigabaidi, ootavad need sinu käsku. Väljas: selle leht pakub neid.",
   "downloadAddedRowTitle": "Laadi hiljem lisatud laulud alla",
+  "downloadCheckAbout": "Iga 12 tunni järel, kui MixMusic töötab, ja käivitamisel, kui kontroll on kätte jõudnud, loeb see läbi iga sinu allalaaditud esitusloendi ja albumi, ühe korraga: umbes üks YouTube Musicu päring iga 100 loo kohta. See ootab, kui oled võrguühenduseta, piiratud mahuga ühendusel, privaatses seansis või kui ketas on täis. Üle saja uue loo või gigabaidi ootavad sinu käsku.",
+  "downloadCheckRowTitle": "Otsi allalaaditud esitusloenditest uusi laule",
   "downloadLikedAbout": "Iga laul, mis sulle edaspidi meeldib, laaditakse kohe alla, isegi kui sinu meeldinud lood pole alla laaditud. Varem meeldinud laulud jäävad, nagu nad on.",
   "downloadLikedRowTitle": "Laadi laulud alla, kui need meeldivad",
   "downloadQualityAbout": "Kvaliteet, milles uued allalaadimised tuuakse. Igaüks säilitab kvaliteedi, millega see lisati. Parim kasutab YouTube Music Premiumi heli, kui Esita heli oma kontona on sees.",

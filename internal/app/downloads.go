@@ -87,6 +87,54 @@ func (d *Downloads) SyncCollection(c downloads.Collection, tracks []media.Track)
 	return d.a.downloads.SyncCollection(c, tracks, d.a.quality())
 }
 
+// Synced is what SyncAdded did for a collection downloaded.
+type Synced struct {
+	// Started is how many tracks added to it started downloading.
+	Started int
+	// Waiting is how many tracks added to it are too many, or too big, to
+	// download on their own, and Size about how many bytes they take.
+	Waiting int
+	Size    int64
+}
+
+// SyncAdded downloads the tracks added to a collection downloaded before,
+// those of tracks, the tracks it holds now, that its download never held,
+// as the page of a collection does (#227) and the check of the downloaded
+// lists (#677). The tracks the download held stay as they are: one that
+// failed isn't tried again, one whose download was removed isn't
+// downloaded again, and a live stream isn't downloaded. As many as
+// downloads.BigCount, or as big as downloads.BigBytes, wait for the user to ask,
+// and Synced tells so.
+func (d *Downloads) SyncAdded(c downloads.Collection, tracks []media.Track) Synced {
+	snap := d.a.downloads.Snapshot()
+	v, held := snap.Collection(c.ID)
+	if !held {
+		return Synced{}
+	}
+	had := make(map[string]bool, len(v.Tracks))
+	for _, id := range v.Tracks {
+		had[id] = true
+	}
+	var fits, added []media.Track
+	for _, t := range tracks {
+		if (t.Source != media.SourceYouTube && t.Source != media.SourceSpotify) || snap.Live(t.ID) {
+			continue
+		}
+		fits = append(fits, t)
+		if t.ID != "" && !had[t.ID] {
+			had[t.ID] = true
+			added = append(added, t)
+		}
+	}
+	if len(added) == 0 {
+		return Synced{}
+	}
+	if size := d.Estimate(added); len(added) > downloads.BigCount || size >= downloads.BigBytes {
+		return Synced{Waiting: len(added), Size: size}
+	}
+	return Synced{Started: d.SyncCollection(c, fits)}
+}
+
 // Remove removes the downloads of tracks.
 func (d *Downloads) Remove(ids ...string) { d.a.downloads.Remove(ids...) }
 

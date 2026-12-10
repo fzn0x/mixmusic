@@ -950,6 +950,8 @@
   "dislikesTitle": "Vis skøn over ikke-likes",
   "downloadAddedAbout": "Når en afspilningsliste, et album, et mix eller de likede sange, du har downloadet, får flere sange, downloades de også. En sang, du liker eller føjer til et mix, downloades med det samme, de andre, når du åbner dens side. Over hundrede ad gangen eller en gigabyte venter på, at du beder om det. Slået fra: dens side tilbyder dem.",
   "downloadAddedRowTitle": "Download sange, der tilføjes senere",
+  "downloadCheckAbout": "Hver 12. time, mens MixMusic kører, og ved start, når en kontrol er forfalden, læser den hver afspilningsliste og hvert album, du har downloadet, ét ad gangen: omkring én YouTube Music-forespørgsel for hver 100 sange. Den venter, mens du er offline, på en forbindelse med datagrænse, i en privat session, eller når disken er fuld. Over hundrede nye sange eller en gigabyte venter på, at du beder om det.",
+  "downloadCheckRowTitle": "Søg efter nye sange i downloadede afspilningslister",
   "downloadLikedAbout": "Hver sang, du liker fra nu af, downloades med det samme, også når dine likede sange ikke er downloadet. De sange, du har liket før, forbliver, som de er.",
   "downloadLikedRowTitle": "Download sange, når du liker dem",
   "downloadQualityAbout": "Den kvalitet, nye downloads hentes i. Hver beholder den kvalitet, den blev tilføjet med. Bedst bruger lyden fra YouTube Music Premium, mens Afspil lyd som din konto er slået til.",

@@ -950,6 +950,8 @@
   "dislikesTitle": "Vis anslag på «liker ikke»",
   "downloadAddedAbout": "Når en spilleliste, et album, en miks eller de likte låtene du har lastet ned, får flere låter, lastes de også ned. En låt du liker eller legger i en miks, lastes ned med én gang, de andre når du åpner siden. Over hundre på én gang, eller en gigabyte, venter til du ber om det. Når dette er av, tilbyr siden dem.",
   "downloadAddedRowTitle": "Last ned låter som legges til senere",
+  "downloadCheckAbout": "Hver 12. time mens MixMusic kjører, og ved oppstart når en sjekk er på tide, leses hver spilleliste og hvert album du har lastet ned, ett om gangen: omtrent én YouTube Music-forespørsel for hver 100 låter. Den venter mens du er frakoblet, på en forbruksmålt tilkobling, i en privat økt eller når disken er full. Over 100 nye låter, eller en gigabyte, venter til du ber om det.",
+  "downloadCheckRowTitle": "Se etter nye låter i nedlastede spillelister",
   "downloadLikedAbout": "Hver låt du liker fra nå av, lastes ned med én gang, selv når de likte låtene dine ikke er lastet ned. Låtene du likte før, forblir som de er.",
   "downloadLikedRowTitle": "Last ned låter når du liker dem",
   "downloadQualityAbout": "Kvaliteten nye nedlastinger hentes i. Hver beholder kvaliteten den ble lagt til med. Best bruker lyden fra YouTube Music Premium mens Spill av lyd som kontoen din er på.",

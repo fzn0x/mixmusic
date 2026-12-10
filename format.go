@@ -10,6 +10,7 @@ import (
 
 	"github.com/egoist/mygo/i18n"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -130,19 +131,7 @@ func sourceName(s media.Source) string {
 func trackLine(t media.Track) string { return t.Title + " - " + names(t.Artists) }
 
 // byteSize writes a size as "512 MB".
-func byteSize(n int64) string {
-	units := []string{"B", "KB", "MB", "GB", "TB"}
-	v := float64(n)
-	i := 0
-	for v >= 1024 && i < len(units)-1 {
-		v /= 1024
-		i++
-	}
-	if v < 10 && i > 0 {
-		return locales.FormatBytes(strconv.FormatFloat(v, 'f', 1, 64), units[i])
-	}
-	return locales.FormatBytes(strconv.FormatFloat(v, 'f', 0, 64), units[i])
-}
+func byteSize(n int64) string { return app.ByteSize(n) }
 
 // compactCount writes a count as YouTube Music does, in three figures at
 // most: 148, 2.2K, 757K, 13M, 1.2B. It rounds down, as YouTube Music does:

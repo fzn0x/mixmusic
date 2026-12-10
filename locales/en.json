@@ -4075,6 +4075,14 @@
     "description": "Under Download songs added later, in Settings › Playback › Downloads."
   },
   "downloadAddedRowTitle": "Download songs added later",
+  "downloadCheckAbout": "Every 12 hours while MixMusic runs, and at start once a check is due, it reads each playlist and album you downloaded, one at a time: about one YouTube Music request for every 100 songs. It waits while you're offline, on a metered connection, in a private session, or when the disk is full. Over a hundred new songs, or a gigabyte, wait for you to ask.",
+  "@downloadCheckAbout": {
+    "description": "Under Check downloaded playlists for new songs, in Settings › Playback › Downloads: what the check reads, when, and when it waits. Download songs added later is the name of the switch above it."
+  },
+  "downloadCheckRowTitle": "Check downloaded playlists for new songs",
+  "@downloadCheckRowTitle": {
+    "description": "The label of the switch in Settings › Playback › Downloads that has MixMusic look for new songs in the playlists and albums downloaded, every 12 hours. It is greyed out while Download songs added later is off."
+  },
   "downloadLikedAbout": "Every song you like from now on downloads at once, even when your liked songs aren't downloaded. The songs you liked before stay as they are.",
   "@downloadLikedAbout": {
     "description": "Under Download songs as you like them, in Settings › Playback › Downloads."

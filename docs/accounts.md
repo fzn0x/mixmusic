@@ -50,7 +50,10 @@ services and, with Send likes as loves on, as loves to the scrobbling
 services; playlists and mixes; downloads; where you left episodes; the
 saved queue; and the offline cache, which keeps the audio of what you
 play and lists it in Library › Downloads. Scrobbles queued before the
-session still go out.
+session still go out. The
+[check of the downloaded playlists](library.md#checking-for-them-in-the-background),
+which asks YouTube Music and Spotify in your name, waits for the session
+to end.
 
 What it can't keep:
 

@@ -292,3 +292,32 @@ func TestDownloadLikedSetting(t *testing.T) {
 		t.Error("the song liked doesn't download")
 	}
 }
+
+// TestDownloadCheckSetting is off at first, and turns on from the keyboard,
+// in Settings › Playback › Downloads, under Download songs added later,
+// with a switch that is greyed out while that is off (#677).
+func TestDownloadCheckSetting(t *testing.T) {
+	s := newTestShell(t)
+	if s.svc.Preferences.Get().CheckDownloadedLists {
+		t.Fatal("the check is on in a new install")
+	}
+	tt := testerOf(t, s, 1280, 3000)
+	show(s, tt, "/settings/playback")
+	const label = "Check downloaded playlists for new songs"
+	focused := func() bool { return tt.Focused(label) && !tt.Focused(locales.DownloadCheckAbout()) }
+	for i := 0; i < 200 && !focused(); i++ {
+		tt.Key(0, ui.KeyTab)
+	}
+	if !focused() {
+		t.Fatalf("Tab doesn't reach the switch: the page shows %q", tt.Texts())
+	}
+	tt.Key(0, ui.KeySpace)
+	s.drain()
+	tt.Frame()
+	if !s.svc.Preferences.Get().CheckDownloadedLists {
+		t.Error("the switch wasn't kept")
+	}
+	if !tt.HasText("Every 12 hours while MixMusic runs") {
+		t.Errorf("the row doesn't say when: %q", tt.Texts())
+	}
+}

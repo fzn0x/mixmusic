@@ -26,6 +26,12 @@ type Downloads struct {
 	// liked songs aren't downloaded: off at first. The songs liked before
 	// stay as they are.
 	DownloadLiked bool `json:"downloadLiked"`
+	// CheckDownloadedLists has MixMusic read each playlist, album and mix
+	// downloaded every 12 hours while it runs, and once at start when a
+	// check is due, to find the tracks added to it since (#677): off at
+	// first, as it asks YouTube Music and Spotify for each of them. It
+	// needs DownloadAdded: with that off, the page offers what was found.
+	CheckDownloadedLists bool `json:"checkDownloadedLists"`
 	// ExportLayout is how an export lays its copies out in the folder
 	// chosen: in that folder alone, at first, or in folders by artist, by
 	// artist and album, or by playlist (#550).

@@ -127,6 +127,8 @@ AppImage or archive copy's.
 - `youtube-session.bin`: your YouTube Music session, encrypted with a key
   that the credential store keeps.
 - `matugen.json`, when you follow the colours that matugen writes there.
+- `listchecks.json`: when the last [check of the downloaded playlists](library.md#checking-for-them-in-the-background)
+  began, and when one stopped before the end. A backup leaves it out.
 - `backups.json`: when the last [automatic backup](#back-up-and-restore)
   was made, to which file, and a fingerprint of what it holds, so that
   none is made while nothing changed.
@@ -266,6 +268,7 @@ Where the credential store can't keep a secret:
 | Lyrics, the same way | YouTube (`www.youtube.com`), signed out | the video ID of the track that plays, or of its recording there, for its description and top comments |
 | [Search by title and artist…](lyrics.md#pick-another-source), when you search | every source on, at once | the title and artist you give, with the album and length of the track that plays (YouTube video & comments searches YouTube signed out by the title and first artist and reads the descriptions and top comments of up to 3 matching videos); Spotify, YouTube Music and YouTube captions get the track's own Spotify ID or video ID, as above; a plugin's source gets the track that plays too |
 | Lyrics of a track on this computer | the sources on, but YouTube captions and YouTube video & comments | its title, artists, album and length, as its tags tell, unless they name no artist or [its file holds synced lyrics](lyrics.md#songs-on-this-computer); never its file, nor the lyrics it holds. A plugin's source gets the track as plugins see it, as above |
+| [Check downloaded playlists for new songs](library.md#checking-for-them-in-the-background), while it's on (off at first) | YouTube Music (`music.youtube.com`), as when you open the playlist or album, signed in if you are; Spotify (`api.spotify.com`, or its web session's hosts) for a Spotify one, signed in | the ID of each playlist or album you downloaded, to read it whole as its page does: one request for every 100 songs of a YouTube Music playlist, and its pages, at least 400 ms apart, one playlist at a time with 20 seconds between playlists. Every 12 hours while MixMusic runs, and at start, once the network is up, when 6 hours or more passed since the last full check. Nothing is sent while a private session is on, you're offline, the connection is metered without Download on metered connections, or YouTube turns requests down. Mixes need no request |
 | Lyrics of your downloads, and of the tracks fetched ahead | the sources on, as for a track that plays | what a track that plays sends, as each download is done, once for each song downloaded before, and as each track is fetched ahead: one at a time, at least 3 seconds apart |
 | Translate, or romanized Arabic, while it's on beside the lyrics | Unison, which has Google translate them | the lyrics of the track that plays, with its video ID |
 | Translate, while it's on beside the lyrics and you chose a [plugin's translator](plugins.md#lyrics-translators) in Settings › Playback › Lyrics › Translate with | that plugin, and wherever it sends them, in Unison's place | the lines of the lyrics of the track that plays, their language, the language they go into, and the track's title and first artist: no video ID. MixMusic sends lyrics nowhere itself and ships no translation service; a plugin that translates sees them, and what it does with them is its own, as its description says |
@@ -293,7 +296,9 @@ Where the credential store can't keep a secret:
   sends no play to your YouTube Music history, Last.fm, ListenBrainz,
   Libre.fm, your music server or Discord, and searches YouTube Music
   signed out, as a visitor with no cookies and no visitor ID. Spotify
-  still keeps its own history of what it plays.
+  still keeps its own history of what it plays. The
+  [check of the downloaded playlists](library.md#checking-for-them-in-the-background)
+  waits while it's on.
 - **Plugins** can send what they like: a plugin's permissions are shown
   to you, not enforced, which is why MixMusic asks you to trust a plugin
   before it enables it. A plugin can also open a connection to an app on

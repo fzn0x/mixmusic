@@ -314,6 +314,16 @@ A playlist, an album, a mix or your liked songs that you downloaded download the
 - "Download songs added later", in Settings › Playback › Downloads, turns it off.
 - "Download songs as you like them", beside it, is off by default. On, every song you like from then on downloads, even when your liked songs aren't downloaded. The songs you liked before stay as they are. With it off, and your liked songs not downloaded, a like downloads nothing.
 
+#### Checking for them in the background
+
+By default MixMusic looks only as you open a page. **Check downloaded playlists for new songs**, under it in Settings › Playback › Downloads, off at first, has MixMusic look for you, so that songs you added to a downloaded playlist on a phone or in a browser are downloaded before the network goes. It needs "Download songs added later", and is greyed out while that is off.
+
+- Once on, MixMusic reads each downloaded playlist and album **every 12 hours** while it runs, in the tray too, and **at start**, once the network is up, when 6 hours or more passed since the last full check. Mixes live in MixMusic's library, and need no request.
+- It reads one playlist or album at a time, whole, with the requests and the account its page uses: about one YouTube Music request for every 100 songs of a playlist. The requests are at least 400 ms apart, and 20 seconds pass between one playlist and the next, so that many playlists never ask at once.
+- What it finds follows the rules of songs added later: only songs the download never held download, a song that failed or whose download you removed isn't tried again, and songs taken out of the playlist stay downloaded with it. Over a hundred songs in one playlist, or about a gigabyte, wait for you: a notice, or a notification while no window of MixMusic is in front and Settings › Desktop lets it, says how many were added to which playlist, and its page offers them. An open page shows what was found at once.
+- It stops while you're offline, on a metered connection unless downloads may go on over one, while YouTube or Spotify turns requests down, when the disk is full, and during a [private session](accounts.md#private-session). A check that stopped tries again an hour later, and a playlist that can't be read (removed, made private) is left as it is and read again at the next check.
+- Settings › Playback › Downloads is where to turn it off. Its last check is kept in `listchecks.json` in the data folder, which a backup leaves out.
+
 ### Export to a folder
 
 Take your downloads, and the music on this computer, to a phone or another player: **Export…** in a track's menu, or **export** in the bar of the [tracks you selected](playing-music.md#selecting-tracks), asks for a folder and writes a copy of each track there.
@@ -335,6 +345,7 @@ Settings › Playback › Downloads shows how many tracks the downloads hold and
 - **Download on metered connections:** off by default, so that downloads wait on a phone's hotspot and the like. On a phone or a tablet it's **Download on mobile data**: off at first, the downloads wait for Wi-Fi, and use none of your mobile data.
 - **Download songs added later:** on by default.
 - **Download songs as you like them:** off by default.
+- **Check downloaded playlists for new songs:** off by default; once on, [every 12 hours](#checking-for-them-in-the-background). Greyed out while Download songs added later is off.
 - **Download quality:** Follow playback by default, as [how they download](#how-they-download) tells.
 - **Export layout:** One folder by default, as [export to a folder](#export-to-a-folder) tells.
 

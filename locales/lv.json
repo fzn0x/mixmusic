@@ -950,6 +950,8 @@
   "dislikesTitle": "Rādīt atzīmju „Nepatīk” aplēses",
   "downloadAddedAbout": "Kad atskaņošanas sarakstam, albumam, miksam vai atzīmētajām dziesmām, ko lejupielādēji, tiek pievienotas dziesmas, tās tiek lejupielādētas arī. Dziesma, ko atzīmēsi vai pievienosi miksam, tiek lejupielādēta uzreiz, pārējās, kad atver tā lapu. Vairāk nekā simts vienlaikus vai gigabaits gaida, kamēr pieprasi. Izslēgts: to lapa tās piedāvā.",
   "downloadAddedRowTitle": "Lejupielādēt vēlāk pievienotās dziesmas",
+  "downloadCheckAbout": "Ik pēc 12 stundām, kamēr darbojas MixMusic, un palaišanas brīdī, kad pārbaude ir jāveic, tiek nolasīts katrs lejupielādētais atskaņošanas saraksts un albums, pa vienam: aptuveni viens YouTube Music pieprasījums uz katrām 100 dziesmām. Pārbaude gaida, kamēr esi bezsaistē, izmanto mērītu savienojumu, privātajā sesijā vai kamēr disks ir pilns. Vairāk nekā 100 jaunu dziesmu vai gigabaits gaida, kamēr pieprasi.",
+  "downloadCheckRowTitle": "Pārbaudīt lejupielādētos atskaņošanas sarakstus, vai nav jaunu dziesmu",
   "downloadLikedAbout": "Katra dziesma, ko turpmāk atzīmēsi, tiek lejupielādēta uzreiz, arī tad, ja atzīmētās dziesmas nav lejupielādētas. Agrāk atzīmētās dziesmas paliek, kā bija.",
   "downloadLikedRowTitle": "Lejupielādēt dziesmas, tiklīdz tās atzīmē",
   "downloadQualityAbout": "Kvalitāte, kādā ielādē jaunās lejupielādes. Katra saglabā kvalitāti, ar kādu tā tika pievienota. Labākā ņem YouTube Music Premium audio, kamēr ir ieslēgta opcija Atskaņot audio kā tavs konts.",

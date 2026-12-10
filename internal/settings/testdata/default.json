@@ -230,6 +230,7 @@
   "downloadQuality": "follow",
   "downloadAdded": true,
   "downloadLiked": false,
+  "checkDownloadedLists": false,
   "exportLayout": "one",
   "musicFolders": [],
   "leftOutFolders": [],

@@ -950,6 +950,8 @@
   "dislikesTitle": "Schätzungen für „Gefällt mir nicht“ anzeigen",
   "downloadAddedAbout": "Wenn eine Playlist, ein Album, ein Mix oder die Songs mit „Gefällt mir“, die du heruntergeladen hast, neue Songs bekommen, werden diese ebenfalls heruntergeladen. Ein Song, der dir gefällt oder den du zu einem Mix hinzufügst, wird sofort heruntergeladen, die anderen beim Öffnen der Seite. Über hundert auf einmal oder ein Gigabyte warten, bis du es verlangst. Aus: Die Seite bietet sie an.",
   "downloadAddedRowTitle": "Später hinzugefügte Songs herunterladen",
+  "downloadCheckAbout": "Alle 12 Stunden, solange MixMusic läuft, und beim Start, sobald eine Prüfung fällig ist, liest die App jede heruntergeladene Playlist und jedes heruntergeladene Album nacheinander: etwa eine YouTube-Music-Anfrage pro 100 Songs. Sie wartet, solange du offline bist, bei einer getakteten Verbindung, in einer privaten Sitzung oder wenn der Datenträger voll ist. Über hundert neue Songs oder ein Gigabyte warten, bis du es verlangst.",
+  "downloadCheckRowTitle": "Heruntergeladene Playlists auf neue Songs prüfen",
   "downloadLikedAbout": "Jeder Song, der dir ab jetzt gefällt, wird sofort heruntergeladen, auch wenn deine Songs mit „Gefällt mir“ nicht heruntergeladen sind. Songs, die dir vorher gefallen haben, bleiben, wie sie sind.",
   "downloadLikedRowTitle": "Songs beim Liken herunterladen",
   "downloadQualityAbout": "Die Qualität, in der neue Downloads geladen werden. Jeder behält die Qualität, mit der er hinzugefügt wurde. „beste“ nimmt das Audio von YouTube Music Premium, solange „Audio als dein Konto wiedergeben“ an ist.",

@@ -13236,6 +13236,42 @@ func (msgs Messages) DownloadAddedRowTitle() string {
 	return Catalog.Format(msgs.locale, "downloadAddedRowTitle", nil)
 }
 
+// DownloadCheckAbout says "Every 12 hours while MixMusic runs, and at start once a check is due, it reads each playlist and album you downloaded…"
+// in the language the app shows.
+//
+// Under Check downloaded playlists for new songs, in Settings › Playback
+// › Downloads: what the check reads, when, and when it waits. Download
+// songs added later is the name of the switch above it.
+func DownloadCheckAbout() string { return In(i18n.Locale()).DownloadCheckAbout() }
+
+// DownloadCheckAbout says "Every 12 hours while MixMusic runs, and at start once a check is due, it reads each playlist and album you downloaded…"
+// in the language of msgs.
+//
+// Under Check downloaded playlists for new songs, in Settings › Playback
+// › Downloads: what the check reads, when, and when it waits. Download
+// songs added later is the name of the switch above it.
+func (msgs Messages) DownloadCheckAbout() string {
+	return Catalog.Format(msgs.locale, "downloadCheckAbout", nil)
+}
+
+// DownloadCheckRowTitle says "Check downloaded playlists for new songs"
+// in the language the app shows.
+//
+// The label of the switch in Settings › Playback › Downloads that has
+// MixMusic look for new songs in the playlists and albums downloaded, every
+// 12 hours. It is greyed out while Download songs added later is off.
+func DownloadCheckRowTitle() string { return In(i18n.Locale()).DownloadCheckRowTitle() }
+
+// DownloadCheckRowTitle says "Check downloaded playlists for new songs"
+// in the language of msgs.
+//
+// The label of the switch in Settings › Playback › Downloads that has
+// MixMusic look for new songs in the playlists and albums downloaded, every
+// 12 hours. It is greyed out while Download songs added later is off.
+func (msgs Messages) DownloadCheckRowTitle() string {
+	return Catalog.Format(msgs.locale, "downloadCheckRowTitle", nil)
+}
+
 // DownloadLikedAbout says "Every song you like from now on downloads at once, even when your liked songs aren't downloaded. The songs you liked …"
 // in the language the app shows.
 //

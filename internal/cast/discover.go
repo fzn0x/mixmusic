@@ -67,37 +67,27 @@ func Browse(ctx context.Context, opts BrowseOptions) ([]Device, error) {
 		return nil, err
 	}
 	found := newFindings()
-	deadline := time.Now().Add(wait)
-	// Halfway, the instances whose answers were in part are asked again
-	// for the rest: a device may answer the first question alone.
-	again := time.Now().Add(wait / 2)
-	asked := false
+	conn.SetReadDeadline(time.Now().Add(wait))
 	buf := make([]byte, 9000)
 	for {
-		until := deadline
-		if !asked {
-			until = again
-		}
-		conn.SetReadDeadline(until)
 		n, from, err := conn.ReadFromUDP(buf)
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
 		if err != nil {
 			var ne net.Error
-			if !errors.As(err, &ne) || !ne.Timeout() {
-				return nil, err
-			}
-			if asked || time.Now().After(deadline) {
+			if errors.As(err, &ne) && ne.Timeout() {
 				break
 			}
-			asked = true
-			if qs := found.missing(); len(qs) > 0 {
-				_ = send(qs)
-			}
-			continue
+			return nil, err
 		}
 		found.read(buf[:n], from.IP)
+		// A device may answer the first question alone: it is asked for
+		// the rest at once, while the wait lasts, however late it
+		// answered.
+		if qs := found.missing(); len(qs) > 0 {
+			_ = send(qs)
+		}
 	}
 	return found.devices(), nil
 }
@@ -173,11 +163,13 @@ type findings struct {
 	// from is the address each instance's answer came from, which is the
 	// device's own when no record tells its host's address.
 	from map[string]net.IP
+	// asked are the instances asked for the rest of what they tell.
+	asked map[string]bool
 }
 
 func newFindings() *findings {
 	return &findings{srv: map[string]record{}, txt: map[string][]string{}, hosts: map[string]net.IP{},
-		from: map[string]net.IP{}}
+		from: map[string]net.IP{}, asked: map[string]bool{}}
 }
 
 // read takes in an answer from the address from: a device may put its
@@ -215,10 +207,15 @@ func (f *findings) read(msg []byte, from net.IP) {
 }
 
 // missing returns the questions that would tell the rest of the instances
-// found in part: where they are, and what they say of themselves.
+// found in part, those of each instance once: where they are, and what
+// they say of themselves.
 func (f *findings) missing() []question {
 	var qs []question
 	for _, inst := range f.instances {
+		if f.asked[inst] {
+			continue
+		}
+		f.asked[inst] = true
 		srv, ok := f.srv[inst]
 		if !ok {
 			qs = append(qs, question{inst, typeSRV})

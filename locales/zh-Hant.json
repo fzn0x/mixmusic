@@ -4052,7 +4052,7 @@
   "trackInfoLive": "直播",
   "trackInfoLoudness": "響度",
   "trackInfoLoudnessSpotify": "Spotify 以它自己的響度播放。",
-  "trackInfoMeasuredLeave": "YouTube 量測到 {lkfs}。「平均音量」不會調整它：它沒有比 {ceiling} 大聲。",
+  "trackInfoMeasuredLeave": "YouTube 量測到 {lkfs}。「平均音量」不會調整它：它沒有比 {level} 大聲。",
   "trackInfoMeasuredOff": "YouTube 量測到 {lkfs}。「平均音量」已關閉：它以自己的音量播放。",
   "trackInfoMeasuredTurnDown": "YouTube 量測到 {lkfs}。「平均音量」會將它調降 {db} dB。",
   "trackInfoMenuItem": "曲目資訊",

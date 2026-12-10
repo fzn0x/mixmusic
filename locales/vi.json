@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Trực tiếp",
   "trackInfoLoudness": "Độ lớn âm thanh",
   "trackInfoLoudnessSpotify": "Spotify phát nó ở độ lớn riêng của nó.",
-  "trackInfoMeasuredLeave": "YouTube đo được {lkfs}. Âm lượng đồng đều để nguyên: nó không to hơn {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube đo được {lkfs}. Âm lượng đồng đều để nguyên: nó không to hơn {level}.",
   "trackInfoMeasuredOff": "YouTube đo được {lkfs}. Âm lượng đồng đều đang tắt: nó phát ở mức riêng của nó.",
   "trackInfoMeasuredTurnDown": "YouTube đo được {lkfs}. Âm lượng đồng đều hạ nó xuống {db} dB.",
   "trackInfoMenuItem": "Thông tin bài hát",

@@ -4051,7 +4051,7 @@
   "trackInfoLive": "တိုက်ရိုက်",
   "trackInfoLoudness": "အသံကျယ်မှု",
   "trackInfoLoudnessSpotify": "Spotify သည် ၎င်းကို ၎င်း၏ကိုယ်ပိုင် အသံကျယ်မှုဖြင့် ဖွင့်သည်။",
-  "trackInfoMeasuredLeave": "YouTube က ၎င်းကို {lkfs} ဟု တိုင်းတာထားသည်။ “အသံကျယ်မှု ညီညာစေခြင်း” က ၎င်းကို မူလအတိုင်း ထားသည် - ၎င်းသည် {ceiling} ထက် မကျယ်ပါ။",
+  "trackInfoMeasuredLeave": "YouTube က ၎င်းကို {lkfs} ဟု တိုင်းတာထားသည်။ “အသံကျယ်မှု ညီညာစေခြင်း” က ၎င်းကို မူလအတိုင်း ထားသည် - ၎င်းသည် {level} ထက် မကျယ်ပါ။",
   "trackInfoMeasuredOff": "YouTube က ၎င်းကို {lkfs} ဟု တိုင်းတာထားသည်။ “အသံကျယ်မှု ညီညာစေခြင်း” ပိတ်ထားသည် - ၎င်းသည် ၎င်း၏ကိုယ်ပိုင်အဆင့်ဖြင့် ဖွင့်သည်။",
   "trackInfoMeasuredTurnDown": "YouTube က ၎င်းကို {lkfs} ဟု တိုင်းတာထားသည်။ “အသံကျယ်မှု ညီညာစေခြင်း” က ၎င်းကို {db} dB လျှော့ချသည်။",
   "trackInfoMenuItem": "သီချင်း အချက်အလက်",

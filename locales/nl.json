@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Live",
   "trackInfoLoudness": "Luidheid",
   "trackInfoLoudnessSpotify": "Spotify speelt het af op zijn eigen luidheid.",
-  "trackInfoMeasuredLeave": "YouTube mat {lkfs}. Gelijke luidheid laat het zoals het is: het is niet luider dan {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube mat {lkfs}. Gelijke luidheid laat het zoals het is: het is niet luider dan {level}.",
   "trackInfoMeasuredOff": "YouTube mat {lkfs}. Gelijke luidheid staat uit: het speelt af op zijn eigen niveau.",
   "trackInfoMeasuredTurnDown": "YouTube mat {lkfs}. Gelijke luidheid zet het {db} dB zachter.",
   "trackInfoMenuItem": "Nummerinfo",

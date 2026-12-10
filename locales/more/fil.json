@@ -4051,7 +4051,7 @@
   "trackInfoLive": "Live",
   "trackInfoLoudness": "Lakas ng tunog",
   "trackInfoLoudnessSpotify": "Pinapatugtog ito ng Spotify sa sarili nitong lakas.",
-  "trackInfoMeasuredLeave": "Sinukat ito ng YouTube sa {lkfs}. Hindi ito ginagalaw ng Pantay na lakas: hindi ito mas malakas kaysa sa {ceiling}.",
+  "trackInfoMeasuredLeave": "Sinukat ito ng YouTube sa {lkfs}. Hindi ito ginagalaw ng Pantay na lakas: hindi ito mas malakas kaysa sa {level}.",
   "trackInfoMeasuredOff": "Sinukat ito ng YouTube sa {lkfs}. Naka-off ang Pantay na lakas: nagpe-play ito sa sarili nitong antas.",
   "trackInfoMeasuredTurnDown": "Sinukat ito ng YouTube sa {lkfs}. Ibinababa ito ng Pantay na lakas nang {db} dB.",
   "trackInfoMenuItem": "Info ng track",

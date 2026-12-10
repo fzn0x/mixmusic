@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Наживо",
   "trackInfoLoudness": "Гучність",
   "trackInfoLoudnessSpotify": "Spotify відтворює його зі своєю гучністю.",
-  "trackInfoMeasuredLeave": "Гучність за вимірюванням YouTube: {lkfs}. «Рівномірна гучність» лишає його як є: він не гучніший за {ceiling}.",
+  "trackInfoMeasuredLeave": "Гучність за вимірюванням YouTube: {lkfs}. «Рівномірна гучність» лишає його як є: він не гучніший за {level}.",
   "trackInfoMeasuredOff": "Гучність за вимірюванням YouTube: {lkfs}. «Рівномірна гучність» вимкнена: він відтворюється зі своїм рівнем.",
   "trackInfoMeasuredTurnDown": "Гучність за вимірюванням YouTube: {lkfs}. «Рівномірна гучність» знижує його на {db} дБ.",
   "trackInfoMenuItem": "Відомості про трек",

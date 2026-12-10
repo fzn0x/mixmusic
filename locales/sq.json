@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Drejtpërdrejt",
   "trackInfoLoudness": "Volumi",
   "trackInfoLoudnessSpotify": "Spotify e luan me volumin e vet.",
-  "trackInfoMeasuredLeave": "YouTube e mati në {lkfs}. Volum i njëtrajtshëm e lë siç është: nuk është më i fortë se {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube e mati në {lkfs}. Volum i njëtrajtshëm e lë siç është: nuk është më i fortë se {level}.",
   "trackInfoMeasuredOff": "YouTube e mati në {lkfs}. Volum i njëtrajtshëm është joaktiv: luhet me nivelin e vet.",
   "trackInfoMeasuredTurnDown": "YouTube e mati në {lkfs}. Volum i njëtrajtshëm e ul me {db} dB.",
   "trackInfoMenuItem": "Informacioni i këngës",

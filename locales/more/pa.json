@@ -4051,7 +4051,7 @@
   "trackInfoLive": "ਲਾਈਵ",
   "trackInfoLoudness": "ਲਾਊਡਨੈੱਸ",
   "trackInfoLoudnessSpotify": "Spotify ਇਸਨੂੰ ਆਪਣੀ ਲਾਊਡਨੈੱਸ ਉੱਤੇ ਚਲਾਉਂਦਾ ਹੈ।",
-  "trackInfoMeasuredLeave": "YouTube ਨੇ ਇਸਨੂੰ {lkfs} ਮਾਪਿਆ। ਇੱਕਸਾਰ ਲਾਊਡਨੈੱਸ ਇਸਨੂੰ ਜਿਵੇਂ ਹੈ ਉਵੇਂ ਛੱਡਦੀ ਹੈ: ਇਹ {ceiling} ਤੋਂ ਉੱਚਾ ਨਹੀਂ।",
+  "trackInfoMeasuredLeave": "YouTube ਨੇ ਇਸਨੂੰ {lkfs} ਮਾਪਿਆ। ਇੱਕਸਾਰ ਲਾਊਡਨੈੱਸ ਇਸਨੂੰ ਜਿਵੇਂ ਹੈ ਉਵੇਂ ਛੱਡਦੀ ਹੈ: ਇਹ {level} ਤੋਂ ਉੱਚਾ ਨਹੀਂ।",
   "trackInfoMeasuredOff": "YouTube ਨੇ ਇਸਨੂੰ {lkfs} ਮਾਪਿਆ। ਇੱਕਸਾਰ ਲਾਊਡਨੈੱਸ ਬੰਦ ਹੈ: ਇਹ ਆਪਣੇ ਪੱਧਰ ਉੱਤੇ ਚੱਲਦਾ ਹੈ।",
   "trackInfoMeasuredTurnDown": "YouTube ਨੇ ਇਸਨੂੰ {lkfs} ਮਾਪਿਆ। ਇੱਕਸਾਰ ਲਾਊਡਨੈੱਸ ਇਸਨੂੰ {db} dB ਘਟਾਉਂਦੀ ਹੈ।",
   "trackInfoMenuItem": "ਗੀਤ ਦੀ ਜਾਣਕਾਰੀ",

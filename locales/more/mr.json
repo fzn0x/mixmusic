@@ -4051,7 +4051,7 @@
   "trackInfoLive": "लाइव्ह",
   "trackInfoLoudness": "आवाज पातळी",
   "trackInfoLoudnessSpotify": "Spotify ते त्याच्या स्वतःच्या आवाज पातळीवर वाजवते.",
-  "trackInfoMeasuredLeave": "YouTube ने ते {lkfs} मोजले. समान आवाज पातळी ते जसे आहे तसे ठेवते: ते {ceiling} पेक्षा मोठे नाही.",
+  "trackInfoMeasuredLeave": "YouTube ने ते {lkfs} मोजले. समान आवाज पातळी ते जसे आहे तसे ठेवते: ते {level} पेक्षा मोठे नाही.",
   "trackInfoMeasuredOff": "YouTube ने ते {lkfs} मोजले. समान आवाज पातळी बंद आहे: ते त्याच्या स्वतःच्या पातळीवर वाजते.",
   "trackInfoMeasuredTurnDown": "YouTube ने ते {lkfs} मोजले. समान आवाज पातळी ते {db} dB ने कमी करते.",
   "trackInfoMenuItem": "ट्रॅक माहिती",

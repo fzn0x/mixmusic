@@ -4051,7 +4051,7 @@
   "trackInfoLive": "লাইভ",
   "trackInfoLoudness": "লাউডনেস",
   "trackInfoLoudnessSpotify": "Spotify এটি নিজের লাউডনেসে বাজায়।",
-  "trackInfoMeasuredLeave": "YouTube এটিকে {lkfs} মেপেছে। সমান লাউডনেস এটিকে যেমন আছে তেমনই রাখে: এটি {ceiling}-এর চেয়ে জোরালো নয়।",
+  "trackInfoMeasuredLeave": "YouTube এটিকে {lkfs} মেপেছে। সমান লাউডনেস এটিকে যেমন আছে তেমনই রাখে: এটি {level}-এর চেয়ে জোরালো নয়।",
   "trackInfoMeasuredOff": "YouTube এটিকে {lkfs} মেপেছে। সমান লাউডনেস বন্ধ: এটি নিজের মাত্রায় বাজে।",
   "trackInfoMeasuredTurnDown": "YouTube এটিকে {lkfs} মেপেছে। সমান লাউডনেস এটিকে {db} dB নামিয়ে আনে।",
   "trackInfoMenuItem": "গানের তথ্য",

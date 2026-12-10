@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Live",
   "trackInfoLoudness": "Lydstyrke",
   "trackInfoLoudnessSpotify": "Spotify afspiller det med sin egen lydstyrke.",
-  "trackInfoMeasuredLeave": "YouTube målte det til {lkfs}. Ens lydstyrke lader det være, som det er: det er ikke højere end {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube målte det til {lkfs}. Ens lydstyrke lader det være, som det er: det er ikke højere end {level}.",
   "trackInfoMeasuredOff": "YouTube målte det til {lkfs}. Ens lydstyrke er slået fra: det afspilles med sit eget niveau.",
   "trackInfoMeasuredTurnDown": "YouTube målte det til {lkfs}. Ens lydstyrke skruer ned for det med {db} dB.",
   "trackInfoMenuItem": "Oplysninger om nummeret",

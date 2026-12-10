@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Otse",
   "trackInfoLoudness": "Valjus",
   "trackInfoLoudnessSpotify": "Spotify mängib seda oma valjusega.",
-  "trackInfoMeasuredLeave": "YouTube mõõtis selle väärtuseks {lkfs}. Ühtlane valjus jätab selle samaks: see pole valjem kui {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube mõõtis selle väärtuseks {lkfs}. Ühtlane valjus jätab selle samaks: see pole valjem kui {level}.",
   "trackInfoMeasuredOff": "YouTube mõõtis selle väärtuseks {lkfs}. Ühtlane valjus on väljas: see mängib oma tasemel.",
   "trackInfoMeasuredTurnDown": "YouTube mõõtis selle väärtuseks {lkfs}. Ühtlane valjus vähendab selle valjust {db} dB võrra.",
   "trackInfoMenuItem": "Loo info",

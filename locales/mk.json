@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Во живо",
   "trackInfoLoudness": "Гласност",
   "trackInfoLoudnessSpotify": "Spotify ја пушта со своја гласност.",
-  "trackInfoMeasuredLeave": "YouTube ја измери на {lkfs}. „Изедначена гласност“ ја остава каква што е: не е погласна од {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube ја измери на {lkfs}. „Изедначена гласност“ ја остава каква што е: не е погласна од {level}.",
   "trackInfoMeasuredOff": "YouTube ја измери на {lkfs}. „Изедначена гласност“ е исклучена: се пушта на своето ниво.",
   "trackInfoMeasuredTurnDown": "YouTube ја измери на {lkfs}. „Изедначена гласност“ ја стишува за {db} dB.",
   "trackInfoMenuItem": "Информации за песната",

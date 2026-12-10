@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Tiesiogiai",
   "trackInfoLoudness": "Garsumas",
   "trackInfoLoudnessSpotify": "Spotify groja jį savo garsumu.",
-  "trackInfoMeasuredLeave": "YouTube išmatavo jį {lkfs}. Vienodas garsumas palieka jį tokį, koks yra: jis nėra garsesnis nei {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube išmatavo jį {lkfs}. Vienodas garsumas palieka jį tokį, koks yra: jis nėra garsesnis nei {level}.",
   "trackInfoMeasuredOff": "YouTube išmatavo jį {lkfs}. Vienodas garsumas išjungtas: jis groja savo lygiu.",
   "trackInfoMeasuredTurnDown": "YouTube išmatavo jį {lkfs}. Vienodas garsumas patildo jį {db} dB.",
   "trackInfoMenuItem": "Takelio informacija",

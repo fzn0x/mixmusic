@@ -4051,7 +4051,7 @@
   "trackInfoLive": "நேரலை",
   "trackInfoLoudness": "ஒலியுரப்பு",
   "trackInfoLoudnessSpotify": "Spotify இதைத் தனது சொந்த ஒலியுரப்பில் இயக்குகிறது.",
-  "trackInfoMeasuredLeave": "YouTube இதை {lkfs} என அளந்தது. சீரான ஒலியுரப்பு இதை அப்படியே விடும்: இது {ceiling}-ஐவிட உரத்தது அல்ல.",
+  "trackInfoMeasuredLeave": "YouTube இதை {lkfs} என அளந்தது. சீரான ஒலியுரப்பு இதை அப்படியே விடும்: இது {level}-ஐவிட உரத்தது அல்ல.",
   "trackInfoMeasuredOff": "YouTube இதை {lkfs} என அளந்தது. சீரான ஒலியுரப்பு முடக்கத்தில் உள்ளது: இது தன் சொந்த நிலையில் இயங்கும்.",
   "trackInfoMeasuredTurnDown": "YouTube இதை {lkfs} என அளந்தது. சீரான ஒலியுரப்பு இதை {db} dB குறைக்கும்.",
   "trackInfoMenuItem": "பாடல் தகவல்",

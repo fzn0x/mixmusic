@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Langsung",
   "trackInfoLoudness": "Kekerasan suara",
   "trackInfoLoudnessSpotify": "Spotify memutarnya dengan kekerasan suaranya sendiri.",
-  "trackInfoMeasuredLeave": "YouTube mengukurnya pada {lkfs}. Kekerasan suara merata membiarkannya apa adanya: tidak lebih keras dari {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube mengukurnya pada {lkfs}. Kekerasan suara merata membiarkannya apa adanya: tidak lebih keras dari {level}.",
   "trackInfoMeasuredOff": "YouTube mengukurnya pada {lkfs}. Kekerasan suara merata mati: lagu diputar pada tingkatnya sendiri.",
   "trackInfoMeasuredTurnDown": "YouTube mengukurnya pada {lkfs}. Kekerasan suara merata menurunkannya {db} dB.",
   "trackInfoMenuItem": "Info lagu",

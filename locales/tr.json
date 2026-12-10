@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Canlı",
   "trackInfoLoudness": "Ses şiddeti",
   "trackInfoLoudnessSpotify": "Spotify bunu kendi ses şiddetinde çalar.",
-  "trackInfoMeasuredLeave": "YouTube bunu {lkfs} olarak ölçtü. Eşit ses şiddeti onu olduğu gibi bırakır: {ceiling} değerinden yüksek değil.",
+  "trackInfoMeasuredLeave": "YouTube bunu {lkfs} olarak ölçtü. Eşit ses şiddeti onu olduğu gibi bırakır: {level} değerinden yüksek değil.",
   "trackInfoMeasuredOff": "YouTube bunu {lkfs} olarak ölçtü. Eşit ses şiddeti kapalı: kendi düzeyinde çalar.",
   "trackInfoMeasuredTurnDown": "YouTube bunu {lkfs} olarak ölçtü. Eşit ses şiddeti onu {db} dB kısar.",
   "trackInfoMenuItem": "Parça bilgisi",

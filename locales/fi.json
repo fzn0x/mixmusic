@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Live",
   "trackInfoLoudness": "Äänekkyys",
   "trackInfoLoudnessSpotify": "Spotify toistaa sen omalla äänekkyydellään.",
-  "trackInfoMeasuredLeave": "YouTube mittasi sen arvoon {lkfs}. Tasainen äänekkyys jättää sen ennalleen: se ei ole kovempi kuin {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube mittasi sen arvoon {lkfs}. Tasainen äänekkyys jättää sen ennalleen: se ei ole kovempi kuin {level}.",
   "trackInfoMeasuredOff": "YouTube mittasi sen arvoon {lkfs}. Tasainen äänekkyys on pois päältä: se soi omalla tasollaan.",
   "trackInfoMeasuredTurnDown": "YouTube mittasi sen arvoon {lkfs}. Tasainen äänekkyys hiljentää sitä {db} dB.",
   "trackInfoMenuItem": "Kappaleen tiedot",

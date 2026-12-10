@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Tiešraide",
   "trackInfoLoudness": "Skaļums",
   "trackInfoLoudnessSpotify": "Spotify to atskaņo ar savu skaļumu.",
-  "trackInfoMeasuredLeave": "YouTube to izmērīja kā {lkfs}. Vienmērīgs skaļums to atstāj, kā ir: tas nav skaļāks par {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube to izmērīja kā {lkfs}. Vienmērīgs skaļums to atstāj, kā ir: tas nav skaļāks par {level}.",
   "trackInfoMeasuredOff": "YouTube to izmērīja kā {lkfs}. Vienmērīgs skaļums ir izslēgts: tas skan ar savu līmeni.",
   "trackInfoMeasuredTurnDown": "YouTube to izmērīja kā {lkfs}. Vienmērīgs skaļums to pieklusina par {db} dB.",
   "trackInfoMenuItem": "Dziesmas informācija",

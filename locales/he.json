@@ -4052,7 +4052,7 @@
   "trackInfoLive": "שידור חי",
   "trackInfoLoudness": "עוצמת שמע",
   "trackInfoLoudnessSpotify": "Spotify משמיעה אותו בעוצמה שלה.",
-  "trackInfoMeasuredLeave": "YouTube מדדה אותו ב-{lkfs}. \"עוצמת שמע אחידה\" משאירה אותו כפי שהוא: הוא לא חזק מ-{ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube מדדה אותו ב-{lkfs}. \"עוצמת שמע אחידה\" משאירה אותו כפי שהוא: הוא לא חזק מ-{level}.",
   "trackInfoMeasuredOff": "YouTube מדדה אותו ב-{lkfs}. \"עוצמת שמע אחידה\" כבויה: הוא מושמע ברמה שלו.",
   "trackInfoMeasuredTurnDown": "YouTube מדדה אותו ב-{lkfs}. \"עוצמת שמע אחידה\" מנמיכה אותו ב-{db} dB.",
   "trackInfoMenuItem": "פרטי רצועה",

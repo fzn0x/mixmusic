@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Live",
   "trackInfoLoudness": "Ljudstyrka",
   "trackInfoLoudnessSpotify": "Spotify spelar den med sin egen ljudstyrka.",
-  "trackInfoMeasuredLeave": "YouTube mätte den till {lkfs}. Jämn ljudstyrka lämnar den som den är: den är inte högre än {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube mätte den till {lkfs}. Jämn ljudstyrka lämnar den som den är: den är inte högre än {level}.",
   "trackInfoMeasuredOff": "YouTube mätte den till {lkfs}. Jämn ljudstyrka är av: den spelas med sin egen nivå.",
   "trackInfoMeasuredTurnDown": "YouTube mätte den till {lkfs}. Jämn ljudstyrka sänker den med {db} dB.",
   "trackInfoMenuItem": "Låtinfo",

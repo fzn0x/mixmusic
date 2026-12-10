@@ -4052,7 +4052,7 @@
   "trackInfoLive": "라이브",
   "trackInfoLoudness": "음량",
   "trackInfoLoudnessSpotify": "Spotify가 자체 음량으로 재생합니다.",
-  "trackInfoMeasuredLeave": "YouTube가 {lkfs}로 측정했습니다. 균일한 음량은 {ceiling}보다 크지 않으므로 그대로 둡니다.",
+  "trackInfoMeasuredLeave": "YouTube가 {lkfs}로 측정했습니다. 균일한 음량은 {level}보다 크지 않으므로 그대로 둡니다.",
   "trackInfoMeasuredOff": "YouTube가 {lkfs}로 측정했습니다. 균일한 음량이 꺼져 있어 자체 음량으로 재생됩니다.",
   "trackInfoMeasuredTurnDown": "YouTube가 {lkfs}로 측정했습니다. 균일한 음량이 {db} dB 낮춥니다.",
   "trackInfoMenuItem": "곡 정보",

@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Na żywo",
   "trackInfoLoudness": "Głośność",
   "trackInfoLoudnessSpotify": "Spotify odtwarza go z własną głośnością.",
-  "trackInfoMeasuredLeave": "YouTube zmierzyło jego głośność: {lkfs}. Wyrównana głośność zostawia go bez zmian: nie jest głośniejszy niż {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube zmierzyło jego głośność: {lkfs}. Wyrównana głośność zostawia go bez zmian: nie jest głośniejszy niż {level}.",
   "trackInfoMeasuredOff": "YouTube zmierzyło jego głośność: {lkfs}. Wyrównana głośność jest wyłączona: gra z własnym poziomem.",
   "trackInfoMeasuredTurnDown": "YouTube zmierzyło jego głośność: {lkfs}. Wyrównana głośność ścisza go o {db} dB.",
   "trackInfoMenuItem": "Informacje o utworze",

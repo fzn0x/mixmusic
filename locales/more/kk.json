@@ -4051,7 +4051,7 @@
   "trackInfoLive": "Тікелей эфир",
   "trackInfoLoudness": "Дыбыс қаттылығы",
   "trackInfoLoudnessSpotify": "Spotify оны өз дыбыс деңгейінде ойнатады.",
-  "trackInfoMeasuredLeave": "YouTube оны {lkfs} деп өлшеді. «Бірқалыпты дыбыс деңгейі» оны өзгеріссіз қалдырады: ол {ceiling} мәнінен қаттырақ емес.",
+  "trackInfoMeasuredLeave": "YouTube оны {lkfs} деп өлшеді. «Бірқалыпты дыбыс деңгейі» оны өзгеріссіз қалдырады: ол {level} мәнінен қаттырақ емес.",
   "trackInfoMeasuredOff": "YouTube оны {lkfs} деп өлшеді. «Бірқалыпты дыбыс деңгейі» өшірулі: ол өз деңгейінде ойналады.",
   "trackInfoMeasuredTurnDown": "YouTube оны {lkfs} деп өлшеді. «Бірқалыпты дыбыс деңгейі» оны {db} dB төмендетеді.",
   "trackInfoMenuItem": "Трек мәліметі",

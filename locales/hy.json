@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Ուղիղ",
   "trackInfoLoudness": "Բարձրություն",
   "trackInfoLoudnessSpotify": "Spotify-ը այն նվագարկում է իր սեփական բարձրությամբ։",
-  "trackInfoMeasuredLeave": "YouTube-ի չափմամբ՝ {lkfs}։ «Հավասար բարձրություն»-ը թողնում է այն ինչպես կա. այն ավելի բարձր չէ, քան {ceiling}։",
+  "trackInfoMeasuredLeave": "YouTube-ի չափմամբ՝ {lkfs}։ «Հավասար բարձրություն»-ը թողնում է այն ինչպես կա. այն ավելի բարձր չէ, քան {level}։",
   "trackInfoMeasuredOff": "YouTube-ի չափմամբ՝ {lkfs}։ «Հավասար բարձրություն»-ն անջատված է. այն հնչում է իր սեփական մակարդակով։",
   "trackInfoMeasuredTurnDown": "YouTube-ի չափմամբ՝ {lkfs}։ «Հավասար բարձրություն»-ը այն իջեցնում է {db} dB-ով։",
   "trackInfoMenuItem": "Երգի տվյալներ",

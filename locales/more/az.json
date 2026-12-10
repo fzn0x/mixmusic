@@ -4051,7 +4051,7 @@
   "trackInfoLive": "Canlı",
   "trackInfoLoudness": "Ucalıq",
   "trackInfoLoudnessSpotify": "Spotify onu öz ucalığında oxuyur.",
-  "trackInfoMeasuredLeave": "YouTube bunu {lkfs} ölçüb. Bərabər ucalıq ona toxunmur: o, {ceiling} dəyərindən yüksək deyil.",
+  "trackInfoMeasuredLeave": "YouTube bunu {lkfs} ölçüb. Bərabər ucalıq ona toxunmur: o, {level} dəyərindən yüksək deyil.",
   "trackInfoMeasuredOff": "YouTube bunu {lkfs} ölçüb. Bərabər ucalıq söndürülüb: o, öz səviyyəsində oxunur.",
   "trackInfoMeasuredTurnDown": "YouTube bunu {lkfs} ölçüb. Bərabər ucalıq onu {db} dB azaldır.",
   "trackInfoMenuItem": "Mahnı məlumatı",

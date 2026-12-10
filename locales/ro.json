@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Live",
   "trackInfoLoudness": "Volum sonor",
   "trackInfoLoudnessSpotify": "Spotify o redă la volumul lui sonor propriu.",
-  "trackInfoMeasuredLeave": "YouTube a măsurat-o la {lkfs}. Volum uniform o lasă cum este: nu este mai tare de {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube a măsurat-o la {lkfs}. Volum uniform o lasă cum este: nu este mai tare de {level}.",
   "trackInfoMeasuredOff": "YouTube a măsurat-o la {lkfs}. Volum uniform este dezactivat: se redă la nivelul ei propriu.",
   "trackInfoMeasuredTurnDown": "YouTube a măsurat-o la {lkfs}. Volum uniform o reduce cu {db} dB.",
   "trackInfoMenuItem": "Informații despre piesă",

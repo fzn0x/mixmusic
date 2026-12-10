@@ -4051,7 +4051,7 @@
   "trackInfoLive": "തത്സമയം",
   "trackInfoLoudness": "ശബ്ദനില",
   "trackInfoLoudnessSpotify": "Spotify ഇത് അതിന്റെ സ്വന്തം ശബ്ദനിലയിൽ പ്ലേ ചെയ്യുന്നു.",
-  "trackInfoMeasuredLeave": "YouTube ഇത് {lkfs} ആയി അളന്നു. “ഒരേ ശബ്ദനില” ഇതിനെ അതേപടി വിടുന്നു: ഇത് {ceiling}-നേക്കാൾ ഉച്ചത്തിലല്ല.",
+  "trackInfoMeasuredLeave": "YouTube ഇത് {lkfs} ആയി അളന്നു. “ഒരേ ശബ്ദനില” ഇതിനെ അതേപടി വിടുന്നു: ഇത് {level}-നേക്കാൾ ഉച്ചത്തിലല്ല.",
   "trackInfoMeasuredOff": "YouTube ഇത് {lkfs} ആയി അളന്നു. “ഒരേ ശബ്ദനില” ഓഫാണ്: ഇത് അതിന്റെ സ്വന്തം നിലയിൽ പ്ലേ ചെയ്യുന്നു.",
   "trackInfoMeasuredTurnDown": "YouTube ഇത് {lkfs} ആയി അളന്നു. “ഒരേ ശബ്ദനില” ഇതിനെ {db} dB താഴ്ത്തുന്നു.",
   "trackInfoMenuItem": "പാട്ടിന്റെ വിവരങ്ങൾ",

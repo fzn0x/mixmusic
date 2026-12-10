@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Naživo",
   "trackInfoLoudness": "Hlasitosť",
   "trackInfoLoudnessSpotify": "Spotify ju prehráva svojou vlastnou hlasitosťou.",
-  "trackInfoMeasuredLeave": "YouTube ju nameral na {lkfs}. Vyrovnaná hlasitosť ju nechá tak: nie je hlasnejšia ako {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube ju nameral na {lkfs}. Vyrovnaná hlasitosť ju nechá tak: nie je hlasnejšia ako {level}.",
   "trackInfoMeasuredOff": "YouTube ju nameral na {lkfs}. Vyrovnaná hlasitosť je vypnutá: hrá svojou vlastnou úrovňou.",
   "trackInfoMeasuredTurnDown": "YouTube ju nameral na {lkfs}. Vyrovnaná hlasitosť ju zníži o {db} dB.",
   "trackInfoMenuItem": "Informácie o skladbe",

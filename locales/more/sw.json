@@ -4051,7 +4051,7 @@
   "trackInfoLive": "Mubashara",
   "trackInfoLoudness": "Ukubwa wa sauti",
   "trackInfoLoudnessSpotify": "Spotify huucheza kwa ukubwa wake wa sauti.",
-  "trackInfoMeasuredLeave": "YouTube imeupima kuwa {lkfs}. Sauti iliyosawazishwa huuacha kama ulivyo: hauna sauti kubwa kuliko {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube imeupima kuwa {lkfs}. Sauti iliyosawazishwa huuacha kama ulivyo: hauna sauti kubwa kuliko {level}.",
   "trackInfoMeasuredOff": "YouTube imeupima kuwa {lkfs}. Sauti iliyosawazishwa imezimwa: hucheza kwa kiwango chake.",
   "trackInfoMeasuredTurnDown": "YouTube imeupima kuwa {lkfs}. Sauti iliyosawazishwa huupunguza kwa {db} dB.",
   "trackInfoMenuItem": "Maelezo ya wimbo",

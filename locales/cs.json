@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Živě",
   "trackInfoLoudness": "Hlasitost",
   "trackInfoLoudnessSpotify": "Spotify ji přehrává s vlastní hlasitostí.",
-  "trackInfoMeasuredLeave": "YouTube ji naměřil na {lkfs}. Jednotná hlasitost ji nechá, jak je: není hlasitější než {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube ji naměřil na {lkfs}. Jednotná hlasitost ji nechá, jak je: není hlasitější než {level}.",
   "trackInfoMeasuredOff": "YouTube ji naměřil na {lkfs}. Jednotná hlasitost je vypnutá: přehrává se na vlastní úrovni.",
   "trackInfoMeasuredTurnDown": "YouTube ji naměřil na {lkfs}. Jednotná hlasitost ji ztiší o {db} dB.",
   "trackInfoMenuItem": "Informace o skladbě",

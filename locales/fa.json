@@ -4052,7 +4052,7 @@
   "trackInfoLive": "زنده",
   "trackInfoLoudness": "بلندی",
   "trackInfoLoudnessSpotify": "Spotify آن را با بلندی خودش پخش می‌کند.",
-  "trackInfoMeasuredLeave": "YouTube آن را {lkfs} اندازه گرفت. «بلندی یکنواخت» آن را همان‌طور که هست می‌گذارد: بلندتر از {ceiling} نیست.",
+  "trackInfoMeasuredLeave": "YouTube آن را {lkfs} اندازه گرفت. «بلندی یکنواخت» آن را همان‌طور که هست می‌گذارد: بلندتر از {level} نیست.",
   "trackInfoMeasuredOff": "YouTube آن را {lkfs} اندازه گرفت. «بلندی یکنواخت» خاموش است: با سطح خودش پخش می‌شود.",
   "trackInfoMeasuredTurnDown": "YouTube آن را {lkfs} اندازه گرفت. «بلندی یکنواخت» آن را {db} dB پایین می‌آورد.",
   "trackInfoMenuItem": "اطلاعات آهنگ",

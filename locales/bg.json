@@ -4052,7 +4052,7 @@
   "trackInfoLive": "На живо",
   "trackInfoLoudness": "Сила на звука",
   "trackInfoLoudnessSpotify": "Spotify я пуска със собствената си сила на звука.",
-  "trackInfoMeasuredLeave": "YouTube я измери на {lkfs}. „Изравнена сила на звука“ я оставя каквато е: не е по-силна от {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube я измери на {lkfs}. „Изравнена сила на звука“ я оставя каквато е: не е по-силна от {level}.",
   "trackInfoMeasuredOff": "YouTube я измери на {lkfs}. „Изравнена сила на звука“ е изключена: пуска се със собственото си ниво.",
   "trackInfoMeasuredTurnDown": "YouTube я измери на {lkfs}. „Изравнена сила на звука“ я намалява с {db} dB.",
   "trackInfoMenuItem": "Информация за песента",

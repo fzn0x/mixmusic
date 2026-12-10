@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Уживо",
   "trackInfoLoudness": "Јачина звука",
   "trackInfoLoudnessSpotify": "Spotify је пушта својом јачином звука.",
-  "trackInfoMeasuredLeave": "YouTube је измерио њену јачину на {lkfs}. „Уједначена јачина звука” је оставља каква јесте: није гласнија од {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube је измерио њену јачину на {lkfs}. „Уједначена јачина звука” је оставља каква јесте: није гласнија од {level}.",
   "trackInfoMeasuredOff": "YouTube је измерио њену јачину на {lkfs}. „Уједначена јачина звука” је искључена: пушта се својим нивоом.",
   "trackInfoMeasuredTurnDown": "YouTube је измерио њену јачину на {lkfs}. „Уједначена јачина звука” је стишава за {db} dB.",
   "trackInfoMenuItem": "Подаци о нумери",

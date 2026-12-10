@@ -4051,7 +4051,7 @@
   "trackInfoLive": "ಲೈವ್",
   "trackInfoLoudness": "ಧ್ವನಿಮಟ್ಟ",
   "trackInfoLoudnessSpotify": "Spotify ಇದನ್ನು ತನ್ನದೇ ಧ್ವನಿಮಟ್ಟದಲ್ಲಿ ಪ್ಲೇ ಮಾಡುತ್ತದೆ.",
-  "trackInfoMeasuredLeave": "YouTube ಇದನ್ನು {lkfs} ಎಂದು ಅಳೆದಿದೆ. ಸಮಾನ ಧ್ವನಿಮಟ್ಟವು ಇದನ್ನು ಹಾಗೆಯೇ ಬಿಡುತ್ತದೆ: ಇದು {ceiling} ಗಿಂತ ಜೋರಾಗಿಲ್ಲ.",
+  "trackInfoMeasuredLeave": "YouTube ಇದನ್ನು {lkfs} ಎಂದು ಅಳೆದಿದೆ. ಸಮಾನ ಧ್ವನಿಮಟ್ಟವು ಇದನ್ನು ಹಾಗೆಯೇ ಬಿಡುತ್ತದೆ: ಇದು {level} ಗಿಂತ ಜೋರಾಗಿಲ್ಲ.",
   "trackInfoMeasuredOff": "YouTube ಇದನ್ನು {lkfs} ಎಂದು ಅಳೆದಿದೆ. ಸಮಾನ ಧ್ವನಿಮಟ್ಟ ಆಫ್ ಆಗಿದೆ: ಇದು ತನ್ನದೇ ಮಟ್ಟದಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತದೆ.",
   "trackInfoMeasuredTurnDown": "YouTube ಇದನ್ನು {lkfs} ಎಂದು ಅಳೆದಿದೆ. ಸಮಾನ ಧ್ವನಿಮಟ್ಟವು ಇದನ್ನು {db} dB ಇಳಿಸುತ್ತದೆ.",
   "trackInfoMenuItem": "ಹಾಡಿನ ಮಾಹಿತಿ",

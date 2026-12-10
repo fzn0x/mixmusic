@@ -4051,7 +4051,7 @@
   "trackInfoLive": "लाइभ",
   "trackInfoLoudness": "आवाज स्तर",
   "trackInfoLoudnessSpotify": "Spotify ले यसलाई आफ्नै आवाज स्तरमा बजाउँछ।",
-  "trackInfoMeasuredLeave": "YouTube ले यसलाई {lkfs} मापन गर्‍यो। “समान आवाज स्तर” ले यसलाई जस्ताको तस्तै छोड्छ: यो {ceiling} भन्दा चर्को छैन।",
+  "trackInfoMeasuredLeave": "YouTube ले यसलाई {lkfs} मापन गर्‍यो। “समान आवाज स्तर” ले यसलाई जस्ताको तस्तै छोड्छ: यो {level} भन्दा चर्को छैन।",
   "trackInfoMeasuredOff": "YouTube ले यसलाई {lkfs} मापन गर्‍यो। “समान आवाज स्तर” निष्क्रिय छ: यो आफ्नै स्तरमा बज्छ।",
   "trackInfoMeasuredTurnDown": "YouTube ले यसलाई {lkfs} मापन गर्‍यो। “समान आवाज स्तर” ले यसलाई {db} dB घटाउँछ।",
   "trackInfoMenuItem": "ट्र्याकको जानकारी",

@@ -4052,7 +4052,7 @@
   "trackInfoLive": "პირდაპირი",
   "trackInfoLoudness": "ხმამაღლობა",
   "trackInfoLoudnessSpotify": "Spotify მას საკუთარი ხმამაღლობით უკრავს.",
-  "trackInfoMeasuredLeave": "YouTube-ის გაზომვით: {lkfs}. „თანაბარი ხმამაღლობა“ მას ისე ტოვებს, როგორც არის: ის {ceiling}-ზე ხმამაღალი არ არის.",
+  "trackInfoMeasuredLeave": "YouTube-ის გაზომვით: {lkfs}. „თანაბარი ხმამაღლობა“ მას ისე ტოვებს, როგორც არის: ის {level}-ზე ხმამაღალი არ არის.",
   "trackInfoMeasuredOff": "YouTube-ის გაზომვით: {lkfs}. „თანაბარი ხმამაღლობა“ გამორთულია: ის საკუთარი დონით იკვრება.",
   "trackInfoMeasuredTurnDown": "YouTube-ის გაზომვით: {lkfs}. „თანაბარი ხმამაღლობა“ მას {db} dB-ით უწევს.",
   "trackInfoMenuItem": "ტრეკის ინფორმაცია",

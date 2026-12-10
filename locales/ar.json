@@ -4052,7 +4052,7 @@
   "trackInfoLive": "مباشر",
   "trackInfoLoudness": "شدة الصوت",
   "trackInfoLoudnessSpotify": "يشغّلها Spotify بشدة صوته الخاصة.",
-  "trackInfoMeasuredLeave": "قاسها YouTube عند {lkfs}. «شدة صوت متساوية» تتركها كما هي: فهي ليست أعلى من {ceiling}.",
+  "trackInfoMeasuredLeave": "قاسها YouTube عند {lkfs}. «شدة صوت متساوية» تتركها كما هي: فهي ليست أعلى من {level}.",
   "trackInfoMeasuredOff": "قاسها YouTube عند {lkfs}. «شدة صوت متساوية» متوقفة: فتُشغَّل بمستواها الخاص.",
   "trackInfoMeasuredTurnDown": "قاسها YouTube عند {lkfs}. «شدة صوت متساوية» تخفضها بمقدار {db} dB.",
   "trackInfoMenuItem": "معلومات الأغنية",

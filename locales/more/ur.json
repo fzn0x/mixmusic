@@ -4051,7 +4051,7 @@
   "trackInfoLive": "لائیو",
   "trackInfoLoudness": "بلندیِ آواز",
   "trackInfoLoudnessSpotify": "Spotify اسے اپنی بلندیِ آواز پر چلاتا ہے۔",
-  "trackInfoMeasuredLeave": "YouTube نے اسے {lkfs} ناپا۔ “یکساں بلندیِ آواز” اسے ویسا ہی رہنے دیتا ہے: یہ {ceiling} سے اونچا نہیں۔",
+  "trackInfoMeasuredLeave": "YouTube نے اسے {lkfs} ناپا۔ “یکساں بلندیِ آواز” اسے ویسا ہی رہنے دیتا ہے: یہ {level} سے اونچا نہیں۔",
   "trackInfoMeasuredOff": "YouTube نے اسے {lkfs} ناپا۔ “یکساں بلندیِ آواز” بند ہے: یہ اپنی سطح پر چلتا ہے۔",
   "trackInfoMeasuredTurnDown": "YouTube نے اسے {lkfs} ناپا۔ “یکساں بلندیِ آواز” اسے {db} dB دھیما کرتا ہے۔",
   "trackInfoMenuItem": "ٹریک کی معلومات",

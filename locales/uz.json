@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Jonli",
   "trackInfoLoudness": "Balandlik",
   "trackInfoLoudnessSpotify": "Spotify uni oʻz balandligida ijro etadi.",
-  "trackInfoMeasuredLeave": "YouTube uni {lkfs} deb oʻlchadi. Tekis balandlik uni oʻz holicha qoldiradi: u {ceiling} chegarasidan baland emas.",
+  "trackInfoMeasuredLeave": "YouTube uni {lkfs} deb oʻlchadi. Tekis balandlik uni oʻz holicha qoldiradi: u {level} chegarasidan baland emas.",
   "trackInfoMeasuredOff": "YouTube uni {lkfs} deb oʻlchadi. Tekis balandlik oʻchiq: u oʻz darajasida ijro etiladi.",
   "trackInfoMeasuredTurnDown": "YouTube uni {lkfs} deb oʻlchadi. Tekis balandlik uni {db} dB ga pasaytiradi.",
   "trackInfoMenuItem": "Trek maʼlumoti",

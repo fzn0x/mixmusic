@@ -27750,22 +27750,36 @@ func (msgs Messages) LoudnessEven() string {
 	return Catalog.Format(msgs.locale, "loudnessEven", nil)
 }
 
-// LoudnessEvenDesc says "Turns loud tracks down to one level, from YouTube's measure of each, so none jumps out. Quiet recordings keep their l…"
+// LoudnessEvenDesc says "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones …"
 // in the language the app shows.
+//
+// In Settings › Playback › Sound, under the title Even loudness
+// (loudnessEven): what the switch does. It turns tracks louder than the
+// level down to it, and quieter ones up to it, but by 6 dB at most.
 func LoudnessEvenDesc() string { return In(i18n.Locale()).LoudnessEvenDesc() }
 
-// LoudnessEvenDesc says "Turns loud tracks down to one level, from YouTube's measure of each, so none jumps out. Quiet recordings keep their l…"
+// LoudnessEvenDesc says "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones …"
 // in the language of msgs.
+//
+// In Settings › Playback › Sound, under the title Even loudness
+// (loudnessEven): what the switch does. It turns tracks louder than the
+// level down to it, and quieter ones up to it, but by 6 dB at most.
 func (msgs Messages) LoudnessEvenDesc() string {
 	return Catalog.Format(msgs.locale, "loudnessEvenDesc", nil)
 }
 
-// LoudnessEvenDescSpotify says "Turns loud tracks down to one level, from YouTube's measure of each, so none jumps out. Quiet recordings keep their l…"
+// LoudnessEvenDescSpotify says "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones …"
 // in the language the app shows.
+//
+// loudnessEvenDesc, while Spotify plays Spotify's tracks itself: the same
+// sentence, then one that says Spotify keeps its own loudness for them.
 func LoudnessEvenDescSpotify() string { return In(i18n.Locale()).LoudnessEvenDescSpotify() }
 
-// LoudnessEvenDescSpotify says "Turns loud tracks down to one level, from YouTube's measure of each, so none jumps out. Quiet recordings keep their l…"
+// LoudnessEvenDescSpotify says "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones …"
 // in the language of msgs.
+//
+// loudnessEvenDesc, while Spotify plays Spotify's tracks itself: the same
+// sentence, then one that says Spotify keeps its own loudness for them.
 func (msgs Messages) LoudnessEvenDescSpotify() string {
 	return Catalog.Format(msgs.locale, "loudnessEvenDescSpotify", nil)
 }
@@ -27775,8 +27789,7 @@ func (msgs Messages) LoudnessEvenDescSpotify() string {
 //
 // In Settings › Playback › Sound, in the Even loudness row while it is
 // on: the label of the choice of the level, in LKFS (a unit of loudness:
-// keep it), that loud tracks are turned down to: −20, −14, −11 or
-// −7 LKFS.
+// keep it), that tracks are brought to: −20, −14, −11 or −7 LKFS.
 func LoudnessLevel() string { return In(i18n.Locale()).LoudnessLevel() }
 
 // LoudnessLevel says "Loudness level"
@@ -27784,28 +27797,27 @@ func LoudnessLevel() string { return In(i18n.Locale()).LoudnessLevel() }
 //
 // In Settings › Playback › Sound, in the Even loudness row while it is
 // on: the label of the choice of the level, in LKFS (a unit of loudness:
-// keep it), that loud tracks are turned down to: −20, −14, −11 or
-// −7 LKFS.
+// keep it), that tracks are brought to: −20, −14, −11 or −7 LKFS.
 func (msgs Messages) LoudnessLevel() string {
 	return Catalog.Format(msgs.locale, "loudnessLevel", nil)
 }
 
-// LoudnessLevelDesc says "The level, in LKFS, that loud tracks are turned down to. A lower level turns more tracks down, and further. A higher …"
+// LoudnessLevelDesc says "The level, in LKFS, that tracks are brought to. A lower level turns more tracks down, and further. A higher one turns…"
 // in the language the app shows.
 //
 // In Settings › Playback › Sound, under the title Loudness level
 // (loudnessLevel), in the Even loudness row while it is on: what the choice
-// does. LKFS is a unit of loudness. Even loudness only turns tracks down,
-// never up, so a higher level never makes a quiet recording louder.
+// does. LKFS is a unit of loudness. Even loudness turns tracks louder than
+// the level down to it, and quieter ones up to it, but by 6 dB at most.
 func LoudnessLevelDesc() string { return In(i18n.Locale()).LoudnessLevelDesc() }
 
-// LoudnessLevelDesc says "The level, in LKFS, that loud tracks are turned down to. A lower level turns more tracks down, and further. A higher …"
+// LoudnessLevelDesc says "The level, in LKFS, that tracks are brought to. A lower level turns more tracks down, and further. A higher one turns…"
 // in the language of msgs.
 //
 // In Settings › Playback › Sound, under the title Loudness level
 // (loudnessLevel), in the Even loudness row while it is on: what the choice
-// does. LKFS is a unit of loudness. Even loudness only turns tracks down,
-// never up, so a higher level never makes a quiet recording louder.
+// does. LKFS is a unit of loudness. Even loudness turns tracks louder than
+// the level down to it, and quieter ones up to it, but by 6 dB at most.
 func (msgs Messages) LoudnessLevelDesc() string {
 	return Catalog.Format(msgs.locale, "loudnessLevelDesc", nil)
 }
@@ -53850,12 +53862,18 @@ func (msgs Messages) TrackInfoFile() string {
 	return Catalog.Format(msgs.locale, "trackInfoFile", nil)
 }
 
-// TrackInfoFileLoudness says "It plays at its own level: Even loudness turns tracks down from YouTube's measure of each, which a file on this compu…"
+// TrackInfoFileLoudness says "It plays at its own level: Even loudness brings tracks to one level from YouTube's measure of each, which a file on t…"
 // in the language the app shows.
+//
+// Track info's Loudness row, for a file on this computer: it has no YouTube
+// measure, so Even loudness leaves it as it is.
 func TrackInfoFileLoudness() string { return In(i18n.Locale()).TrackInfoFileLoudness() }
 
-// TrackInfoFileLoudness says "It plays at its own level: Even loudness turns tracks down from YouTube's measure of each, which a file on this compu…"
+// TrackInfoFileLoudness says "It plays at its own level: Even loudness brings tracks to one level from YouTube's measure of each, which a file on t…"
 // in the language of msgs.
+//
+// Track info's Loudness row, for a file on this computer: it has no YouTube
+// measure, so Even loudness leaves it as it is.
 func (msgs Messages) TrackInfoFileLoudness() string {
 	return Catalog.Format(msgs.locale, "trackInfoFileLoudness", nil)
 }
@@ -54046,16 +54064,24 @@ func (msgs Messages) TrackInfoLoudnessSpotify() string {
 	return Catalog.Format(msgs.locale, "trackInfoLoudnessSpotify", nil)
 }
 
-// TrackInfoMeasuredLeave says "YouTube measured it at {lkfs}. Even loudness leaves it as it is: it isn't louder than {ceiling}."
+// TrackInfoMeasuredLeave says "YouTube measured it at {lkfs}. Even loudness leaves it as it is: it's at {level} already."
 // in the language the app shows.
-func TrackInfoMeasuredLeave(lkfs string, ceiling string) string {
-	return In(i18n.Locale()).TrackInfoMeasuredLeave(lkfs, ceiling)
+//
+// Track info's Loudness row, for a track as loud as the level Even loudness
+// brings tracks to: {lkfs} is YouTube's measure of it and {level} the
+// level, each as "−14.0 LKFS".
+func TrackInfoMeasuredLeave(lkfs string, level string) string {
+	return In(i18n.Locale()).TrackInfoMeasuredLeave(lkfs, level)
 }
 
-// TrackInfoMeasuredLeave says "YouTube measured it at {lkfs}. Even loudness leaves it as it is: it isn't louder than {ceiling}."
+// TrackInfoMeasuredLeave says "YouTube measured it at {lkfs}. Even loudness leaves it as it is: it's at {level} already."
 // in the language of msgs.
-func (msgs Messages) TrackInfoMeasuredLeave(lkfs string, ceiling string) string {
-	return Catalog.Format(msgs.locale, "trackInfoMeasuredLeave", map[string]any{"lkfs": lkfs, "ceiling": ceiling})
+//
+// Track info's Loudness row, for a track as loud as the level Even loudness
+// brings tracks to: {lkfs} is YouTube's measure of it and {level} the
+// level, each as "−14.0 LKFS".
+func (msgs Messages) TrackInfoMeasuredLeave(lkfs string, level string) string {
+	return Catalog.Format(msgs.locale, "trackInfoMeasuredLeave", map[string]any{"lkfs": lkfs, "level": level})
 }
 
 // TrackInfoMeasuredOff says "YouTube measured it at {lkfs}. Even loudness is off: it plays at its own level."
@@ -54078,6 +54104,30 @@ func TrackInfoMeasuredTurnDown(lkfs string, db string) string {
 // in the language of msgs.
 func (msgs Messages) TrackInfoMeasuredTurnDown(lkfs string, db string) string {
 	return Catalog.Format(msgs.locale, "trackInfoMeasuredTurnDown", map[string]any{"lkfs": lkfs, "db": db})
+}
+
+// TrackInfoMeasuredTurnUp says "YouTube measured it at {lkfs}. Even loudness turns it up by {db} dB."
+// in the language the app shows.
+//
+// Track info's Loudness row, for a track quieter than the level Even
+// loudness brings tracks to: {lkfs} is YouTube's measure of it, as "−22.0
+// LKFS", and {db} how far Even loudness turns it up, as "6.0", 6 at most.
+// trackInfoMeasuredTurnDown says how far Even loudness turns a loud track
+// down.
+func TrackInfoMeasuredTurnUp(lkfs string, db string) string {
+	return In(i18n.Locale()).TrackInfoMeasuredTurnUp(lkfs, db)
+}
+
+// TrackInfoMeasuredTurnUp says "YouTube measured it at {lkfs}. Even loudness turns it up by {db} dB."
+// in the language of msgs.
+//
+// Track info's Loudness row, for a track quieter than the level Even
+// loudness brings tracks to: {lkfs} is YouTube's measure of it, as "−22.0
+// LKFS", and {db} how far Even loudness turns it up, as "6.0", 6 at most.
+// trackInfoMeasuredTurnDown says how far Even loudness turns a loud track
+// down.
+func (msgs Messages) TrackInfoMeasuredTurnUp(lkfs string, db string) string {
+	return Catalog.Format(msgs.locale, "trackInfoMeasuredTurnUp", map[string]any{"lkfs": lkfs, "db": db})
 }
 
 // TrackInfoMenuItem says "Track info"

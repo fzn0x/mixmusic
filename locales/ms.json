@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Langsung",
   "trackInfoLoudness": "Kenyaringan",
   "trackInfoLoudnessSpotify": "Spotify memainkannya pada kenyaringannya sendiri.",
-  "trackInfoMeasuredLeave": "YouTube mengukurnya pada {lkfs}. Kenyaringan sekata membiarkannya seperti sedia ada: ia tidak lebih kuat daripada {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube mengukurnya pada {lkfs}. Kenyaringan sekata membiarkannya seperti sedia ada: ia tidak lebih kuat daripada {level}.",
   "trackInfoMeasuredOff": "YouTube mengukurnya pada {lkfs}. Kenyaringan sekata dimatikan: ia dimainkan pada arasnya sendiri.",
   "trackInfoMeasuredTurnDown": "YouTube mengukurnya pada {lkfs}. Kenyaringan sekata merendahkannya sebanyak {db} dB.",
   "trackInfoMenuItem": "Maklumat lagu",

@@ -4054,7 +4054,7 @@
   "trackInfoLive": "直播",
   "trackInfoLoudness": "响度",
   "trackInfoLoudnessSpotify": "Spotify 以其自身的响度播放。",
-  "trackInfoMeasuredLeave": "YouTube 测得其响度为 {lkfs}。均衡响度保持原样：它不会比 {ceiling} 更响。",
+  "trackInfoMeasuredLeave": "YouTube 测得其响度为 {lkfs}。均衡响度保持原样：它不会比 {level} 更响。",
   "trackInfoMeasuredOff": "YouTube 测得其响度为 {lkfs}。均衡响度已关闭：以其自身的音量播放。",
   "trackInfoMeasuredTurnDown": "YouTube 测得其响度为 {lkfs}。均衡响度将其调低 {db} dB。",
   "trackInfoMenuItem": "歌曲信息",

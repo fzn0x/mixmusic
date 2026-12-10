@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Ζωντανά",
   "trackInfoLoudness": "Ένταση ήχου",
   "trackInfoLoudnessSpotify": "Το Spotify το παίζει με τη δική του ένταση.",
-  "trackInfoMeasuredLeave": "Το YouTube το μέτρησε στα {lkfs}. Η Ομοιόμορφη ένταση το αφήνει ως έχει: δεν είναι πιο δυνατό από {ceiling}.",
+  "trackInfoMeasuredLeave": "Το YouTube το μέτρησε στα {lkfs}. Η Ομοιόμορφη ένταση το αφήνει ως έχει: δεν είναι πιο δυνατό από {level}.",
   "trackInfoMeasuredOff": "Το YouTube το μέτρησε στα {lkfs}. Η Ομοιόμορφη ένταση είναι ανενεργή: παίζει με το δικό του επίπεδο.",
   "trackInfoMeasuredTurnDown": "Το YouTube το μέτρησε στα {lkfs}. Η Ομοιόμορφη ένταση το χαμηλώνει κατά {db} dB.",
   "trackInfoMenuItem": "Πληροφορίες κομματιού",

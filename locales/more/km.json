@@ -4051,7 +4051,7 @@
   "trackInfoLive": "ផ្ទាល់",
   "trackInfoLoudness": "កម្រិតខ្លាំងសំឡេង",
   "trackInfoLoudnessSpotify": "Spotify ចាក់វាតាមកម្រិតខ្លាំងសំឡេងផ្ទាល់របស់វា។",
-  "trackInfoMeasuredLeave": "YouTube បានវាស់វាបាន {lkfs}។ សំឡេងស្មើគ្នា ទុកវាដដែល៖ វាមិនខ្លាំងជាង {ceiling} ទេ។",
+  "trackInfoMeasuredLeave": "YouTube បានវាស់វាបាន {lkfs}។ សំឡេងស្មើគ្នា ទុកវាដដែល៖ វាមិនខ្លាំងជាង {level} ទេ។",
   "trackInfoMeasuredOff": "YouTube បានវាស់វាបាន {lkfs}។ សំឡេងស្មើគ្នា បិទ៖ វាចាក់តាមកម្រិតផ្ទាល់របស់វា។",
   "trackInfoMeasuredTurnDown": "YouTube បានវាស់វាបាន {lkfs}។ សំឡេងស្មើគ្នា បន្ថយវា {db} dB។",
   "trackInfoMenuItem": "ព័ត៌មានបទ",

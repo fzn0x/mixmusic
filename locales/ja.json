@@ -4052,7 +4052,7 @@
   "trackInfoLive": "ライブ",
   "trackInfoLoudness": "ラウドネス",
   "trackInfoLoudnessSpotify": "Spotifyは、Spotify自身のラウドネスで再生します。",
-  "trackInfoMeasuredLeave": "YouTubeの測定値は{lkfs}です。「均一なラウドネス」はそのままにします。{ceiling}より大きくありません。",
+  "trackInfoMeasuredLeave": "YouTubeの測定値は{lkfs}です。「均一なラウドネス」はそのままにします。{level}より大きくありません。",
   "trackInfoMeasuredOff": "YouTubeの測定値は{lkfs}です。「均一なラウドネス」がオフのため、元のレベルで再生されます。",
   "trackInfoMeasuredTurnDown": "YouTubeの測定値は{lkfs}です。「均一なラウドネス」で{db} dB下げます。",
   "trackInfoMenuItem": "曲の情報",

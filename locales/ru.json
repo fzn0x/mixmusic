@@ -4052,7 +4052,7 @@
   "trackInfoLive": "В эфире",
   "trackInfoLoudness": "Громкость",
   "trackInfoLoudnessSpotify": "Spotify воспроизводит его со своей громкостью.",
-  "trackInfoMeasuredLeave": "YouTube измерил его в {lkfs}. «Ровная громкость» оставляет его как есть: он не громче {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube измерил его в {lkfs}. «Ровная громкость» оставляет его как есть: он не громче {level}.",
   "trackInfoMeasuredOff": "YouTube измерил его в {lkfs}. «Ровная громкость» выключена: он играет со своим уровнем.",
   "trackInfoMeasuredTurnDown": "YouTube измерил его в {lkfs}. «Ровная громкость» приглушает его на {db} dB.",
   "trackInfoMenuItem": "Сведения о треке",

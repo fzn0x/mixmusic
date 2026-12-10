@@ -4052,7 +4052,7 @@
   "trackInfoLive": "สด",
   "trackInfoLoudness": "ความดัง",
   "trackInfoLoudnessSpotify": "Spotify เล่นด้วยความดังของตัวเอง",
-  "trackInfoMeasuredLeave": "YouTube วัดได้ {lkfs} ความดังสม่ำเสมอจะคงไว้ตามเดิม: เพลงไม่ดังกว่า {ceiling}",
+  "trackInfoMeasuredLeave": "YouTube วัดได้ {lkfs} ความดังสม่ำเสมอจะคงไว้ตามเดิม: เพลงไม่ดังกว่า {level}",
   "trackInfoMeasuredOff": "YouTube วัดได้ {lkfs} ความดังสม่ำเสมอปิดอยู่: เล่นด้วยระดับเสียงของตัวเอง",
   "trackInfoMeasuredTurnDown": "YouTube วัดได้ {lkfs} ความดังสม่ำเสมอลดเสียงลง {db} dB",
   "trackInfoMenuItem": "ข้อมูลเพลง",

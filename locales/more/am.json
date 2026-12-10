@@ -4051,7 +4051,7 @@
   "trackInfoLive": "ቀጥታ",
   "trackInfoLoudness": "የድምፅ ጥንካሬ",
   "trackInfoLoudnessSpotify": "Spotify በራሱ የድምፅ ጥንካሬ ያጫውተዋል።",
-  "trackInfoMeasuredLeave": "YouTube በ{lkfs} ለክቶታል። እኩል የድምፅ ጥንካሬ እንዳለ ይተወዋል፦ ከ{ceiling} አይበልጥም።",
+  "trackInfoMeasuredLeave": "YouTube በ{lkfs} ለክቶታል። እኩል የድምፅ ጥንካሬ እንዳለ ይተወዋል፦ ከ{level} አይበልጥም።",
   "trackInfoMeasuredOff": "YouTube በ{lkfs} ለክቶታል። እኩል የድምፅ ጥንካሬ ጠፍቷል፦ በራሱ ደረጃ ይጫወታል።",
   "trackInfoMeasuredTurnDown": "YouTube በ{lkfs} ለክቶታል። እኩል የድምፅ ጥንካሬ በ{db} dB ዝቅ ያደርገዋል።",
   "trackInfoMenuItem": "የትራክ መረጃ",

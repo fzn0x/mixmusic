@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Uživo",
   "trackInfoLoudness": "Glasnoća",
   "trackInfoLoudnessSpotify": "Spotify je reproducira vlastitom glasnoćom.",
-  "trackInfoMeasuredLeave": "YouTube je izmjerio {lkfs}. Ujednačena glasnoća ne mijenja skladbu: nije glasnija od {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube je izmjerio {lkfs}. Ujednačena glasnoća ne mijenja skladbu: nije glasnija od {level}.",
   "trackInfoMeasuredOff": "YouTube je izmjerio {lkfs}. Ujednačena glasnoća je isključena: skladba se reproducira vlastitom razinom.",
   "trackInfoMeasuredTurnDown": "YouTube je izmjerio {lkfs}. Ujednačena glasnoća skladbu stišava za {db} dB.",
   "trackInfoMenuItem": "Podaci o skladbi",

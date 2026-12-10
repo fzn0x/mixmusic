@@ -4052,7 +4052,7 @@
   "trackInfoLive": "En directo",
   "trackInfoLoudness": "Sonoridade",
   "trackInfoLoudnessSpotify": "Spotify reprodúceo coa súa propia sonoridade.",
-  "trackInfoMeasuredLeave": "YouTube mediuna en {lkfs}. Sonoridade uniforme déixaa como está: non é máis forte que {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube mediuna en {lkfs}. Sonoridade uniforme déixaa como está: non é máis forte que {level}.",
   "trackInfoMeasuredOff": "YouTube mediuna en {lkfs}. Sonoridade uniforme está desactivada: reprodúcese ao seu propio nivel.",
   "trackInfoMeasuredTurnDown": "YouTube mediuna en {lkfs}. Sonoridade uniforme báixaa {db} dB.",
   "trackInfoMenuItem": "Información da canción",

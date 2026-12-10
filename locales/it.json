@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Diretta",
   "trackInfoLoudness": "Volume",
   "trackInfoLoudnessSpotify": "Spotify lo riproduce al proprio volume.",
-  "trackInfoMeasuredLeave": "YouTube lo ha misurato a {lkfs}. Volume uniforme lo lascia com’è: non è più forte di {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube lo ha misurato a {lkfs}. Volume uniforme lo lascia com’è: non è più forte di {level}.",
   "trackInfoMeasuredOff": "YouTube lo ha misurato a {lkfs}. Volume uniforme è disattivato: viene riprodotto al proprio livello.",
   "trackInfoMeasuredTurnDown": "YouTube lo ha misurato a {lkfs}. Volume uniforme lo abbassa di {db} dB.",
   "trackInfoMenuItem": "Informazioni sul brano",

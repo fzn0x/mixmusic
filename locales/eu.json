@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Zuzenean",
   "trackInfoLoudness": "Ozentasuna",
   "trackInfoLoudnessSpotify": "Spotify-k bere ozentasunean erreproduzitzen du.",
-  "trackInfoMeasuredLeave": "YouTube-k {lkfs}-n neurtu du. Ozentasun berdinak dagoen bezala uzten du: ez da {ceiling} baino ozenagoa.",
+  "trackInfoMeasuredLeave": "YouTube-k {lkfs}-n neurtu du. Ozentasun berdinak dagoen bezala uzten du: ez da {level} baino ozenagoa.",
   "trackInfoMeasuredOff": "YouTube-k {lkfs}-n neurtu du. Ozentasun berdina desaktibatuta dago: bere mailan erreproduzitzen da.",
   "trackInfoMeasuredTurnDown": "YouTube-k {lkfs}-n neurtu du. Ozentasun berdinak {db} dB jaisten du.",
   "trackInfoMenuItem": "Pistaren informazioa",

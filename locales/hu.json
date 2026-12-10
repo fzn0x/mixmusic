@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Élő",
   "trackInfoLoudness": "Hangerő",
   "trackInfoLoudnessSpotify": "A Spotify a saját hangerején játssza.",
-  "trackInfoMeasuredLeave": "A YouTube {lkfs} értéken mérte. Az Egyenletes hangerő változatlanul hagyja: nem hangosabb, mint {ceiling}.",
+  "trackInfoMeasuredLeave": "A YouTube {lkfs} értéken mérte. Az Egyenletes hangerő változatlanul hagyja: nem hangosabb, mint {level}.",
   "trackInfoMeasuredOff": "A YouTube {lkfs} értéken mérte. Az Egyenletes hangerő ki van kapcsolva: a saját szintjén szól.",
   "trackInfoMeasuredTurnDown": "A YouTube {lkfs} értéken mérte. Az Egyenletes hangerő {db} dB-lel lehalkítja.",
   "trackInfoMenuItem": "Számadatok",

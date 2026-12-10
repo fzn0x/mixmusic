@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Ao vivo",
   "trackInfoLoudness": "Volume",
   "trackInfoLoudnessSpotify": "O Spotify a toca no volume dele.",
-  "trackInfoMeasuredLeave": "O YouTube mediu {lkfs}. O Volume uniforme a deixa como está: ela não é mais alta que {ceiling}.",
+  "trackInfoMeasuredLeave": "O YouTube mediu {lkfs}. O Volume uniforme a deixa como está: ela não é mais alta que {level}.",
   "trackInfoMeasuredOff": "O YouTube mediu {lkfs}. O Volume uniforme está desativado: ela toca no nível próprio.",
   "trackInfoMeasuredTurnDown": "O YouTube mediu {lkfs}. O Volume uniforme a baixa em {db} dB.",
   "trackInfoMenuItem": "Informações da faixa",

@@ -4051,7 +4051,7 @@
   "trackInfoLive": "లైవ్",
   "trackInfoLoudness": "లౌడ్‌నెస్",
   "trackInfoLoudnessSpotify": "Spotify దీన్ని తన స్వంత లౌడ్‌నెస్‌తో ప్లే చేస్తుంది.",
-  "trackInfoMeasuredLeave": "YouTube దీన్ని {lkfs}గా కొలిచింది. \"సమాన లౌడ్‌నెస్\" దీన్ని అలాగే వదిలేస్తుంది: ఇది {ceiling} కంటే బిగ్గరగా లేదు.",
+  "trackInfoMeasuredLeave": "YouTube దీన్ని {lkfs}గా కొలిచింది. \"సమాన లౌడ్‌నెస్\" దీన్ని అలాగే వదిలేస్తుంది: ఇది {level} కంటే బిగ్గరగా లేదు.",
   "trackInfoMeasuredOff": "YouTube దీన్ని {lkfs}గా కొలిచింది. \"సమాన లౌడ్‌నెస్\" ఆఫ్‌లో ఉంది: ఇది తన స్వంత స్థాయిలో ప్లే అవుతుంది.",
   "trackInfoMeasuredTurnDown": "YouTube దీన్ని {lkfs}గా కొలిచింది. \"సమాన లౌడ్‌నెస్\" దీన్ని {db} dB తగ్గిస్తుంది.",
   "trackInfoMenuItem": "ట్రాక్ సమాచారం",

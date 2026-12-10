@@ -4051,7 +4051,7 @@
   "trackInfoLive": "લાઇવ",
   "trackInfoLoudness": "લાઉડનેસ",
   "trackInfoLoudnessSpotify": "Spotify તેને પોતાની લાઉડનેસ પર વગાડે છે.",
-  "trackInfoMeasuredLeave": "YouTube એ તેને {lkfs} માપ્યું. એકસરખી લાઉડનેસ તેને જેમ છે તેમ રહેવા દે છે: તે {ceiling} કરતાં મોટું નથી.",
+  "trackInfoMeasuredLeave": "YouTube એ તેને {lkfs} માપ્યું. એકસરખી લાઉડનેસ તેને જેમ છે તેમ રહેવા દે છે: તે {level} કરતાં મોટું નથી.",
   "trackInfoMeasuredOff": "YouTube એ તેને {lkfs} માપ્યું. એકસરખી લાઉડનેસ બંધ છે: તે પોતાના સ્તરે વાગે છે.",
   "trackInfoMeasuredTurnDown": "YouTube એ તેને {lkfs} માપ્યું. એકસરખી લાઉડનેસ તેને {db} dB ધીમું કરે છે.",
   "trackInfoMenuItem": "ગીતની માહિતી",

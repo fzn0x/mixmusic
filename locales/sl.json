@@ -4052,7 +4052,7 @@
   "trackInfoLive": "V živo",
   "trackInfoLoudness": "Glasnost",
   "trackInfoLoudnessSpotify": "Spotify jo predvaja z lastno glasnostjo.",
-  "trackInfoMeasuredLeave": "YouTube jo je izmeril pri {lkfs}. Enakomerna glasnost jo pusti, kot je: ni glasnejša od {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube jo je izmeril pri {lkfs}. Enakomerna glasnost jo pusti, kot je: ni glasnejša od {level}.",
   "trackInfoMeasuredOff": "YouTube jo je izmeril pri {lkfs}. Enakomerna glasnost je izklopljena: predvaja se z lastno ravnjo.",
   "trackInfoMeasuredTurnDown": "YouTube jo je izmeril pri {lkfs}. Enakomerna glasnost jo zmanjša za {db} dB.",
   "trackInfoMenuItem": "Podatki o skladbi",

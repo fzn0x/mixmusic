@@ -4051,7 +4051,7 @@
   "trackInfoLive": "සජීවී",
   "trackInfoLoudness": "හඬ",
   "trackInfoLoudnessSpotify": "Spotify එය එහිම හඬින් වාදනය කරයි.",
-  "trackInfoMeasuredLeave": "YouTube එය {lkfs} ලෙස මැන ඇත. ඒකාකාරී හඬ එය එලෙසම තබයි: එය {ceiling} ට වඩා හඬ වැඩි නැත.",
+  "trackInfoMeasuredLeave": "YouTube එය {lkfs} ලෙස මැන ඇත. ඒකාකාරී හඬ එය එලෙසම තබයි: එය {level} ට වඩා හඬ වැඩි නැත.",
   "trackInfoMeasuredOff": "YouTube එය {lkfs} ලෙස මැන ඇත. ඒකාකාරී හඬ අක්‍රියයි: එය එහිම මට්ටමින් වාදනය වේ.",
   "trackInfoMeasuredTurnDown": "YouTube එය {lkfs} ලෙස මැන ඇත. ඒකාකාරී හඬ එය {db} dB කින් අඩු කරයි.",
   "trackInfoMenuItem": "ගීත තොරතුරු",

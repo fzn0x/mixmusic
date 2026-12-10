@@ -4052,7 +4052,7 @@
   "trackInfoLive": "Live",
   "trackInfoLoudness": "Lautstärke",
   "trackInfoLoudnessSpotify": "Spotify spielt ihn mit seiner eigenen Lautstärke.",
-  "trackInfoMeasuredLeave": "YouTube hat ihn mit {lkfs} gemessen. Gleichmäßige Lautstärke lässt ihn, wie er ist: Er ist nicht lauter als {ceiling}.",
+  "trackInfoMeasuredLeave": "YouTube hat ihn mit {lkfs} gemessen. Gleichmäßige Lautstärke lässt ihn, wie er ist: Er ist nicht lauter als {level}.",
   "trackInfoMeasuredOff": "YouTube hat ihn mit {lkfs} gemessen. Gleichmäßige Lautstärke ist aus: Er spielt mit seinem eigenen Pegel.",
   "trackInfoMeasuredTurnDown": "YouTube hat ihn mit {lkfs} gemessen. Gleichmäßige Lautstärke senkt ihn um {db} dB.",
   "trackInfoMenuItem": "Titelinfos",

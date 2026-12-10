@@ -23,6 +23,9 @@ export default function activate(api) {
 	h.Commands()[0].Run()
 	h.Commands()[1].Run()
 	h.wait("its own pitch", func() bool { return h.ui.said("at 0") })
+	// The track takes the pitch of the services' settings as it loads,
+	// and these keep its own: the pitch changes once it loaded.
+	h.wait("the track to load", func() bool { return h.p.State().Source != nil })
 	st := settings.Default()
 	st.Pitch = -2.5
 	h.p.SettingsChanged(st)

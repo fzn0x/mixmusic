@@ -414,9 +414,19 @@ back online: as soon as MixMusic hears the network again, and after a send
 that failed, again after 15 seconds, then twice as long each time, up to
 every 5 minutes. While scrobbles wait, a line under **Scrobbling as** says
 how many. When Last.fm rejects a batch of scrobbles, MixMusic sends it
-again in halves, so that only the one at fault is dropped. Last.fm hears
+again in halves, so that only the one at fault is dropped. Last.fm ignores
+a play more than 13 days old, so MixMusic drops those from the waiting
+scrobbles instead of sending them, and writes in its log how many it
+dropped, and how many plays of a batch Last.fm ignored. Last.fm hears
 that a [live stream](playing-music.md#live-streams) plays, but it isn't
 scrobbled, and [podcasts' episodes](podcasts.md#not-counted) aren't either.
+
+**Now playing**, under **Scrobbling as**, has a switch, **Show what plays
+now on Last.fm**, on at first: Last.fm shows the track you play now on your
+profile. Off, MixMusic sends no now-playing update, and the scrobbles go as
+before. Since 1 December 2026, a Last.fm account without Pro can still
+scrobble, send now playing and sign in; the other calls need Pro. A
+[private session](#private-session) sends neither.
 
 **Send likes as loves**, off at first, sends each song you like to Last.fm
 as a love, and each you unlike as the love taken back. Since 1 December

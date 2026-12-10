@@ -241,6 +241,7 @@
   "spotifyClientId": "",
   "serverQuality": 0,
   "scrobbling": true,
+  "lastfmNowPlaying": true,
   "lastfmLoves": false,
   "listenbrainzScrobbling": true,
   "listenbrainzLoves": false,
@@ -286,13 +287,34 @@
   "dohAddress": "",
   "showOnDiscord": true,
   "discordAppId": "",
+  "discordActivity": "listening",
+  "discordMemberLine": "name",
   "discordName": "",
   "discordFirstLine": "{title}",
   "discordSecondLine": "{artist}",
   "discordCover": true,
   "discordServiceBadge": false,
+  "discordLargeImage": "",
+  "discordSmallImage": "",
+  "discordLargeUrl": "",
+  "discordSmallUrl": "",
+  "discordLargeText": "{album}",
+  "discordSmallText": "{service}",
   "discordTimeLeft": true,
   "discordListenButton": false,
+  "discordButton2": false,
+  "discordButtons": [
+    {
+      "label": "",
+      "link": "track",
+      "url": ""
+    },
+    {
+      "label": "",
+      "link": "artist",
+      "url": ""
+    }
+  ],
   "discordKeepWhilePaused": false,
   "notchPlayer": true,
   "floatingLyrics": false,

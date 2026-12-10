@@ -7,6 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // discordSwitch turns a switch of the Discord status by its label, and
@@ -19,17 +20,18 @@ func discordSwitch(t *testing.T, s *shell, tt *ui.Tester, label string) {
 }
 
 // TestDiscordStatusRows chooses what the Discord status shows from
-// Settings › On the desktop (#352): under Discord's switch and its
-// application ID, a preview of the status, its lines and five switches,
-// as a new install has them, which show only while Discord shows what
-// plays. The preview follows each switch.
+// Settings › On the desktop (#352, #682): under Discord's switch and its
+// application ID, a preview of the status, its activity, its lines, its
+// pictures, the time, two buttons and keeping it while paused, as a new
+// install has them, which show only while Discord shows what plays. The
+// preview follows each switch.
 func TestDiscordStatusRows(t *testing.T) {
 	s := newTestShell(t)
-	tt := testerOf(t, s, 1280, 2400)
+	tt := testerOf(t, s, 1280, 3200)
 	show(s, tt, "/settings/desktop")
 	var above float32
-	for _, text := range []string{"Show what plays on Discord", "Discord application ID", "Preview", "Listening to", "First line", "Second line",
-		"Cover", "Service badge", "Time left", "Listen button", "Keep while paused", "Start at login"} {
+	for _, text := range []string{"Show what plays on Discord", "Discord application ID", "Preview", "Activity", "Listening to", "Member list shows", "First line", "Second line",
+		"Large picture", "Large picture's hover text", "Small picture", "Small picture's hover text", "Time left", "Button 1", "Button 2", "Keep while paused", "Start at login"} {
 		r, ok := tt.Find(text)
 		if !ok || r.Y <= above {
 			t.Fatalf("Settings › Desktop shows %q out of place: %q", text, tt.Texts())
@@ -56,34 +58,92 @@ func TestDiscordStatusRows(t *testing.T) {
 	if tt.HasText("1:12") || tt.HasText("3:34") {
 		t.Errorf("without the time, the preview shows it: %q", tt.Texts())
 	}
-	discordSwitch(t, s, tt, "Show a Listen button on Discord")
+	discordSwitch(t, s, tt, "Show button 1 on Discord")
 	if !s.svc.Preferences.Get().DiscordListenButton {
 		t.Error("the switch didn't save discordListenButton")
 	}
 	if _, ok := tt.Find("Listen on YouTube Music"); !ok {
 		t.Errorf("the preview has no button: %q", tt.Texts())
 	}
-	// The sample has no cover: its badge takes the cover's place.
-	discordSwitch(t, s, tt, "Show the service's badge on Discord")
-	if !s.svc.Preferences.Get().DiscordServiceBadge {
-		t.Error("the switch didn't save discordServiceBadge")
+	discordSwitch(t, s, tt, "Show button 2 on Discord")
+	if !s.svc.Preferences.Get().DiscordButton2 {
+		t.Error("the switch didn't save discordButton2")
 	}
-	if _, ok := tt.Find("YouTube Music"); !ok {
-		t.Errorf("the preview has no badge: %q", tt.Texts())
-	}
-	discordSwitch(t, s, tt, "Show the cover on Discord")
 	discordSwitch(t, s, tt, "Keep the Discord status while paused")
-	if got := s.svc.Preferences.Get(); got.DiscordCover || !got.DiscordKeepWhilePaused {
-		t.Errorf("the switches saved cover %v and kept while paused %v", got.DiscordCover, got.DiscordKeepWhilePaused)
+	if !s.svc.Preferences.Get().DiscordKeepWhilePaused {
+		t.Error("the switch didn't save discordKeepWhilePaused")
 	}
 
 	s.set.DiscordPresence = false
 	s.save()
 	tt.Frame()
-	for _, text := range []string{"Preview", "Listening to", "First line", "Listen button", "Keep while paused"} {
+	for _, text := range []string{"Preview", "Listening to", "First line", "Large picture", "Button 1", "Keep while paused"} {
 		if _, ok := tt.Find(text); ok {
 			t.Errorf("with Discord off, the settings show %q", text)
 		}
+	}
+}
+
+// discordPicked chooses option of the select of label, and saves.
+func discordPicked(t *testing.T, s *shell, tt *ui.Tester, label, option string) {
+	t.Helper()
+	pop, ok := tt.AccessByRole(ui.RolePopUpButton, label)
+	if !ok {
+		t.Fatalf("no select %q: %q", label, tt.Texts())
+	}
+	tt.ClickAt(pop.Bounds.X+pop.Bounds.W/2, pop.Bounds.Y+pop.Bounds.H/2)
+	s.drain()
+	tt.Frame()
+	click(t, s, tt, option)
+}
+
+// TestDiscordStatusChoices chooses the activity, the member list's line,
+// the pictures and where a button leads, and sees the preview follow, and a
+// field for a link of one's own appear (#682).
+func TestDiscordStatusChoices(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 3200)
+	show(s, tt, "/settings/desktop")
+	discordPicked(t, s, tt, "Activity", "Competing")
+	if got := s.svc.Preferences.Get().DiscordActivity; got != settings.DiscordCompeting {
+		t.Fatalf("the select saved the activity %q", got)
+	}
+	if _, ok := tt.Find("Competing in MixMusic"); !ok {
+		t.Errorf("the preview's header doesn't follow the activity: %q", tt.Texts())
+	}
+	if _, ok := tt.Find("Competing in"); !ok {
+		t.Errorf("the name's row doesn't follow the activity: %q", tt.Texts())
+	}
+	discordPicked(t, s, tt, "Member list shows", "The second line")
+	if got := s.svc.Preferences.Get().DiscordMemberLine; got != settings.DiscordMemberSecond {
+		t.Errorf("the select saved the member line %q", got)
+	}
+
+	// The sample has no cover: the badge takes its place once chosen.
+	discordPicked(t, s, tt, "Large picture", "The service's badge")
+	if got := s.svc.Preferences.Get(); got.DiscordLargeImage != settings.DiscordImageBadge || got.DiscordCover != true {
+		t.Errorf("the select saved %q", got.DiscordLargeImage)
+	}
+	if _, ok := tt.Find("Link of the large picture"); ok {
+		t.Errorf("a field for a link shows without a link of one's own: %q", tt.Texts())
+	}
+	discordPicked(t, s, tt, "Small picture", "A link of your own")
+	if _, ok := tt.Find("Link of the small picture"); !ok {
+		t.Errorf("no field for the link of the small picture: %q", tt.Texts())
+	}
+
+	discordSwitch(t, s, tt, "Show button 2 on Discord")
+	for _, text := range []string{"Label of button 2", "Where button 2 leads"} {
+		if _, ok := tt.Find(text); !ok {
+			t.Errorf("an open button has no %q: %q", text, tt.Texts())
+		}
+	}
+	discordPicked(t, s, tt, "Where button 2 leads", "A link of your own")
+	if got := s.svc.Preferences.Get().DiscordButtons[1].Link; got != settings.DiscordLinkCustom {
+		t.Errorf("the select saved the link %q", got)
+	}
+	if _, ok := tt.Find("Link of button 2"); !ok {
+		t.Errorf("no field for the link of button 2: %q", tt.Texts())
 	}
 }
 
@@ -233,8 +293,8 @@ func TestDiscordStatusSearch(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 2400)
 	for q, want := range map[string]string{"listening to": "Listening to",
-		"placeholders": "First line", "listen button": "Listen button",
-		"keep while paused": "Keep while paused", "rich presence": "Service badge", "discord preview": "Preview"} {
+		"placeholders": "First line", "button": "Button 1", "hover": "Large picture's hover text", "member list": "Member list shows",
+		"keep while paused": "Keep while paused", "rich presence": "Time left", "discord preview": "Preview"} {
 		show(s, tt, settingsPath("", q))
 		if _, ok := tt.Find(want); !ok {
 			t.Errorf("searching %q doesn't find %q: %q", q, want, tt.Texts())

@@ -430,6 +430,8 @@ type App struct {
 func New(opts Options) (*App, error) {
 	a := &App{opts: opts, lastCrash: opts.LastCrash}
 	a.here.a = a
+	a.presence.artistOf = (&Catalog{a}).DiscordArtistImage
+	a.presence.qualityOf = (&Player{a}).DiscordQuality
 	a.global.repeats = runtime.GOOS == "linux"
 	var err error
 	if a.settings, err = store.OpenWith(filepath.Join(opts.DataDir, "settings.json"), settings.Default(), settings.Decode); err != nil {

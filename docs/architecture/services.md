@@ -408,7 +408,11 @@
   Last.fm's rules: a track over 30 seconds, once half of it or 4 minutes
   played, each play once. It keeps those not taken yet in a queue, up to
   5000, the oldest dropped first, and sends them to a `Service` with its
-  now-playing updates, `Options.Batch` at a time. A service's errors tell
+  now-playing updates, `Options.Batch` at a time. `Options.MaxAge` drops
+  the plays older than a service takes before each send and logs how many
+  (`lastfm.MaxPlayAge`, 13 days, Last.fm's), and `SetNowPlaying(false)`
+  sends no now-playing update while the scrobbles go as they do: Show
+  what plays now on Last.fm (#682). A service's errors tell
   what becomes of the plays: `ErrKeyRefused` keeps them, and the plays
   heard meanwhile, until `SetSession` gives a new key; `Rejected` drops
   them, once the batch has gone again in halves until the play at fault
@@ -423,7 +427,8 @@
   plays wait only while sends fail, and once none do (`waitingTold`).
 - **`internal/lastfm`** signs in to Last.fm with the user's API account,
   and is a `scrobble.Service`: now-playing updates and scrobbles, and
-  loves (`track.love`, `track.unlove`). The app saves its queue in
+  loves (`track.love`, `track.unlove`); the number of plays a
+  `track.scrobble` answer says it ignored is logged. The app saves its queue in
   `lastfm-queue.json`; disconnecting is the only thing that deletes the
   file.
 - **`internal/librefm`** gives a `lastfm.Client` the addresses of
@@ -463,14 +468,25 @@
   (`recordingBook`), which `loves.go` sends a like's feedback by, or else
   by the MusicBrainz ID the lookup finds.
 - **`internal/discord`** shows what plays on the user's Discord profile, over
-  Discord's local pipe or socket: an activity's name ("Listening to"),
-  lines, times, picture, the small image at its corner and up to two
-  buttons, fitted to Discord's limits. What the activity holds is the
-  app's choice
-  (`internal/app/discordstatus.go`): `DiscordActivity` makes it of what
-  plays and the settings, as a pure function that the settings page's
+  Discord's local pipe or socket: an activity's type (Listening, Playing,
+  Watching or Competing, the four its RPC takes), name, lines, which line
+  the member list shows (`status_display_type`), times, picture, the small
+  image at its corner and up to two buttons, fitted to Discord's limits:
+  texts of 2 to 128 characters, a button label of 32 and a link of 512, an
+  image link of 256. On Linux, `socketPaths` also lists every folder of
+  `$XDG_RUNTIME_DIR/app/`, every `.flatpak/<id>/xdg-run` and every
+  `snap.*` there. What the activity holds is the app's choice
+  (`internal/app/discordstatus.go`): `DiscordActivityWith` makes it of
+  what plays, the settings and `DiscordExtras` (the artist's picture and
+  `{quality}`, which `presence` finds: the picture once for each artist
+  from `Catalog.Artist`, the quality from `Player.TrackInfo`, and only
+  while a setting shows them), as a pure function that the settings page's
   preview draws too, and `presence` sends it again whenever the track, the
-  play or pause, the position or those settings change. The badges of
+  play or pause, the position, those settings or those extras change. The
+  pictures' choices (`settings.Desktop.DiscordLarge` and `DiscordSmall`)
+  fall back on the old Cover and Service badge switches until chosen. It
+  is a desktop feature: the phone builds compile it, and show no Discord
+  row. The badges of
   the services and of a pause are `brand/discord`'s PNGs, drawn by
   `tools/discordbadges`, which Discord reads from GitHub by their
   addresses, whatever the application.

@@ -304,15 +304,7 @@ func trackFacts(t media.Track, info app.TrackInfo) []infoRow {
 
 // formatOf is what a track's audio is: what the engine plays of the track
 // playing, once it opened it, else what its file holds.
-func formatOf(info app.TrackInfo) (audio.Format, bool) {
-	if e := info.Engine; e != nil && e.Ready {
-		return e.Format, true
-	}
-	if f := info.File; f != nil && f.Problem == "" {
-		return f.Format, true
-	}
-	return audio.Format{}, false
-}
+func formatOf(info app.TrackInfo) (audio.Format, bool) { return app.FormatOf(info) }
 
 // sourceLine tells where t comes from: its service, and whether it plays
 // from its download, or this computer, or the user's music server.
@@ -332,15 +324,7 @@ func sourceLine(t media.Track, info app.TrackInfo) string {
 
 // formatName names a codec in its kind of file, as "Opus in WebM", or
 // "FLAC" alone, which is both.
-func formatName(codec, container string) string {
-	switch container {
-	case "", codec:
-		return codec
-	case "ADTS":
-		container = locales.TrackInfoHLSPacked()
-	}
-	return locales.TrackInfoCodecIn(codec, container)
-}
+func formatName(codec, container string) string { return app.FormatName(codec, container) }
 
 // kilohertz writes a sample rate as "44.1 kHz".
 func kilohertz(hz int) string {

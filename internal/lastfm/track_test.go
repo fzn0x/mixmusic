@@ -1,12 +1,16 @@
 package lastfm
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"log"
 	"net/http"
 	"net/url"
+	"os"
 	"reflect"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -125,5 +129,30 @@ func TestScrobbleStopsAtAFailedCall(t *testing.T) {
 	}
 	if err := c.Scrobble(context.Background(), "SK", nil); err != nil || calls != 2 {
 		t.Errorf("no plays: err = %v, calls = %d", err, calls)
+	}
+}
+
+func TestScrobbleLogsIgnoredPlays(t *testing.T) {
+	var logged bytes.Buffer
+	log.SetOutput(&logged)
+	defer log.SetOutput(os.Stderr)
+	answers := []string{
+		`{"scrobbles": {"scrobble": [], "@attr": {"accepted": 1, "ignored": 1}}}`,
+		`{"scrobbles": {"scrobble": [], "@attr": {"accepted": 2, "ignored": 0}}}`,
+		`{"scrobbles": "ok"}`,
+	}
+	c := testServer(t, func(url.Values) (int, string) {
+		a := answers[0]
+		answers = answers[1:]
+		return http.StatusOK, a
+	})
+	plays := []Play{{Track: Track{Artist: "A", Title: "T"}, Start: time.Unix(1700000000, 0)}, {Track: Track{Artist: "B", Title: "U"}, Start: time.Unix(1700000300, 0)}}
+	for range 3 {
+		if err := c.Scrobble(context.Background(), "SK", plays); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := logged.String(); strings.Count(got, "ignored") != 1 || !strings.Contains(got, "ignored 1 of 2 scrobbles") {
+		t.Errorf("log = %q", got)
 	}
 }

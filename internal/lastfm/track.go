@@ -2,6 +2,8 @@ package lastfm
 
 import (
 	"context"
+	"encoding/json"
+	"log"
 	"net/url"
 	"slices"
 	"strconv"
@@ -12,6 +14,10 @@ import (
 
 // maxBatch is the most plays one track.scrobble call takes.
 const maxBatch = 50
+
+// MaxPlayAge is how far in the past Last.fm takes a play: it ignores older
+// ones (https://www.last.fm/api/scrobbling), so the queue drops them.
+const MaxPlayAge = 13 * 24 * time.Hour
 
 // Track is a song as Last.fm knows it, as every scrobbling service does.
 type Track = scrobble.Track
@@ -53,11 +59,46 @@ func (c *Client) Scrobble(ctx context.Context, sessionKey string, plays []Play) 
 				params.Set("duration"+n, strconv.Itoa(s))
 			}
 		}
-		if err := c.call(ctx, "track.scrobble", params, nil); err != nil {
+		var answer scrobbleAnswer
+		if err := c.call(ctx, "track.scrobble", params, &answer); err != nil {
 			return err
+		}
+		if n := answer.ignored(); n > 0 {
+			log.Printf("mixmusic: %s ignored %d of %d scrobbles of a batch", serviceName(c.Name), n, len(batch))
 		}
 	}
 	return nil
+}
+
+// scrobbleAnswer is what track.scrobble answers that Scrobble reads: how
+// many plays of the batch the service ignored, as Last.fm does for plays
+// too far in the past. A server that doesn't tell leaves it zero.
+type scrobbleAnswer struct {
+	Scrobbles struct {
+		Attr struct {
+			Ignored json.Number `json:"ignored"`
+		} `json:"@attr"`
+	} `json:"scrobbles"`
+}
+
+// UnmarshalJSON reads what it can: an answer of another shape, as a GNU FM
+// server's, is not an error, since the plays were taken.
+func (a *scrobbleAnswer) UnmarshalJSON(data []byte) error {
+	type plain scrobbleAnswer
+	var p plain
+	if json.Unmarshal(data, &p) == nil {
+		*a = scrobbleAnswer(p)
+	}
+	return nil
+}
+
+// ignored returns how many plays the answer says the service ignored.
+func (a scrobbleAnswer) ignored() int {
+	n, err := strconv.Atoi(a.Scrobbles.Attr.Ignored.String())
+	if err != nil {
+		return 0
+	}
+	return n
 }
 
 // seconds returns d in whole seconds, rounded.

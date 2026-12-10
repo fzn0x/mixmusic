@@ -345,6 +345,7 @@
   "spotifyClientId": "0123456789abcdef",
   "serverQuality": 192,
   "scrobbling": false,
+  "lastfmNowPlaying": false,
   "lastfmLoves": true,
   "listenbrainzScrobbling": false,
   "listenbrainzLoves": true,
@@ -390,13 +391,34 @@
   "dohAddress": "https://dns.example.com/query",
   "showOnDiscord": false,
   "discordAppId": "123456789012345678",
+  "discordActivity": "competing",
+  "discordMemberLine": "second",
   "discordName": "{title} · {artist}",
   "discordFirstLine": "{artist} · {title}",
   "discordSecondLine": "on {album}",
   "discordCover": false,
   "discordServiceBadge": true,
+  "discordLargeImage": "custom",
+  "discordSmallImage": "artist",
+  "discordLargeUrl": "https://example.com/large.png",
+  "discordSmallUrl": "https://example.com/small.png",
+  "discordLargeText": "{title} on {album}",
+  "discordSmallText": "",
   "discordTimeLeft": false,
   "discordListenButton": true,
+  "discordButton2": true,
+  "discordButtons": [
+    {
+      "label": "Hear {title}",
+      "link": "custom",
+      "url": "https://example.com/?q={title}"
+    },
+    {
+      "label": "More of {artist}",
+      "link": "album",
+      "url": ""
+    }
+  ],
   "discordKeepWhilePaused": true,
   "notchPlayer": false,
   "floatingLyrics": true,

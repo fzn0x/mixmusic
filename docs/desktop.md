@@ -529,12 +529,13 @@ what you listen to: the title, the artists, the cover and the time left.
 Pausing clears it, and a live stream shows how long it has played. You
 can [choose what it shows](#what-your-discord-status-shows). Discord's
 member list says "Listening to MixMusic" at first, which you can change
-to the song's title or any text. There's nothing to set up: turn it off
+to the song's title or any text, to another activity, or to a line of the
+status. There's nothing to set up: turn it off
 with **Show what plays on Discord** in Settings › Desktop.
 
 - **Discord application ID**, under the switch, shows the name of a Discord
-  application of your own in place of MixMusic's while **Listening to** is
-  empty: create one in Discord's
+  application of your own in place of MixMusic's while the name after the
+  activity is empty: create one in Discord's
   [developer portal](https://discord.com/developers/applications) and paste
   its application ID.
 - Under them, a **preview** shows your status as Discord's card does, of
@@ -551,20 +552,47 @@ with **Show what plays on Discord** in Settings › Desktop.
 
 The rows under the preview choose what your profile says. At first it
 says what it always did: the title, the artists, the cover and the time
-left, and a pause clears it.
+left, "Listening to" and the application's name, and a pause clears it.
+The Discord status is for computers: a phone has no Settings › Desktop,
+and sends nothing to Discord.
 
 | Row | What it does |
 |---|---|
-| Listening to | What Discord shows after "Listening to", using the same placeholders and custom text as the lines below (for example `{title}` for the song's title). Empty at first, so Discord shows the application's name (MixMusic's or your own application ID's). **reset** clears it back to the application's name. |
-| First line, Second line | What the two lines say. Type text and placeholders: `{title}`, `{artist}`, `{album}` and `{service}` (YouTube Music, Spotify or my computer), as `{artist} · {album}`. A placeholder at a line's start or end with nothing to show, as the album of a single, takes the separator beside it along. Anything else in braces shows as typed, and the row says so in red. A line holds 128 characters, as many as Discord shows; an empty one shows nothing. **reset** puts back `{title}` or `{artist}`. |
-| Cover | The track's cover, where its service has one online. A file on your computer has none Discord can read. On at first. |
-| Service badge | A small round mark at the cover's corner: a green disc for Spotify, a red square for YouTube Music, a record for a file on your computer. Without a cover, the badge takes its place. Off at first. |
+| Activity | What Discord says you do: **Listening** (at first), **Playing**, **Watching** or **Competing**, which Discord writes as "Listening to", "Playing", "Watching" or "Competing in" before the name. They are the four kinds of activity that Discord's [local RPC](https://docs.discord.com/developers/topics/rpc) takes of an application such as MixMusic; the preview's header follows, as "Competing in MixMusic". |
+| Listening to (Playing, Watching, Competing in) | What Discord shows after the activity, using the same placeholders and custom text as the lines below (for example `{title}` for the song's title). Empty at first, so Discord shows the application's name (MixMusic's or your own application ID's). **reset** clears it back to the application's name. |
+| Member list shows | What Discord writes beside your name in the member list: **the application's name** (at first), **the first line** or **the second line**. An empty line shows the application's name. How each looks is up to Discord, which doesn't say; check it on your own Discord. |
+| First line, Second line | What the two lines say. Type text and placeholders (below). A placeholder at a line's start or end with nothing to show, as the album of a single, takes the separator beside it along. Anything else in braces shows as typed, and the row says so in red. A line holds 128 characters, as many as Discord shows; an empty one shows nothing. **reset** puts back `{title}` or `{artist}`. |
+| Large picture, Small picture | What each picture shows: **the cover** (the large one at first), **the artist's picture** from their page on YouTube Music or Spotify, **the service's badge**, **a link of your own**, or **none** (the small one at first). A link of your own is an `https://` address of up to 256 characters, to an image Discord can read. These two rows replace the **Cover** and **Service badge** switches, and start as you had set them. A picture that is missing, as a file's cover, is left out. The small picture shows on the large one alone: when only the small is there, it takes the large one's place. While paused, the pause badge shows as the small picture. |
+| Large picture's hover text, Small picture's hover text | What each picture says as it is hovered, with the placeholders: `{album}` for the large one and `{service}` for the small one at first. Empty, the picture says nothing. |
 | Time left | How long the track has played and how long it has left, as a bar; a live stream, how long it has played. On at first. |
-| Listen button | A **Listen on Spotify** or **Listen on YouTube Music** button that opens the track there. Discord shows it to the others who see your profile, not always to you. A file on your computer has none. Off at first. |
+| Button 1, Button 2 | Up to two buttons under your status, which Discord shows to the others who see your profile, not always to you. Each has a switch, a **label** of up to 32 characters, and where it leads: **the track on its service**, **the artist's page**, **the album's page**, or **a link of your own**, an `http://` or `https://` address of up to 512 characters. The label and a link of your own take the placeholders. Button 1 is the old **Listen button**: it says **Listen on Spotify** or **Listen on YouTube Music** while its label is empty, and opens the track there. Button 2 has no label at first, which leaves it out. A button with no link, as for a file on your computer, is left out. Both are off at first. |
 | Keep while paused | A paused track stays, marked with a pause badge, whose tip says Paused, and without its time. Off, a pause clears your status, as before. |
 
+The placeholders of the lines, the hover texts and the buttons are
+`{title}`, `{artist}`, `{album}` and `{service}` (YouTube Music, Spotify
+or my computer), and, since 0.5.14:
+
+- `{speed}`, which shows "1.25×" while the track plays at another speed than
+  its own, and nothing at its own;
+- `{quality}`, which shows the format and the bitrate of what plays, as
+  [Track info](playing-music.md#track-info) tells them, as "Opus in WebM ·
+  160 kbit/s", and nothing where MixMusic doesn't know them yet, as for what
+  Spotify plays itself.
+
+In a link of your own, each placeholder shows as part of an address, so
+that `https://example.com/?q={title}` finds the song.
+
 Discord reads the badges from MixMusic's GitHub repository, and an
-application of your own shows them as MixMusic's does.
+application of your own shows them as MixMusic's does. The artist's picture
+needs one request to the artist's page on their service, once for each
+artist, as you play; a track of your music server or a file has none, and
+shows no picture there.
+
+On Linux, MixMusic finds the Discord app in the runtime and temporary
+folders, and in every folder of `$XDG_RUNTIME_DIR/app/`, every
+`$XDG_RUNTIME_DIR/.flatpak/<id>/xdg-run` and every `$XDG_RUNTIME_DIR/snap.*`,
+so that Discord packaged as a Flatpak or a Snap, and clients such as Vesktop,
+are found whatever their name.
 
 ## Start at login
 

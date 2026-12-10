@@ -47,6 +47,7 @@ func (a *App) scrobble(np NowPlaying) {
 	id, t := scrobbleTrack(np)
 	private := s.Private.CoversPlays()
 	if lf != nil && s.Scrobbling {
+		lf.scrobbler.SetNowPlaying(s.LastfmNowPlaying)
 		a.feed(&lf.scrobbling, np, id, t, private)
 	}
 	if lb != nil && s.ListenBrainzScrobbling {

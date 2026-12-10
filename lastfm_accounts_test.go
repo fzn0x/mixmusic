@@ -49,6 +49,21 @@ func TestLastfmWaitingAndLoves(t *testing.T) {
 	}
 }
 
+// TestLastfmNowPlayingRow offers the switch of the now-playing update beside
+// Scrobble to Last.fm, on at first (#682).
+func TestLastfmNowPlayingRow(t *testing.T) {
+	s, texts := showAccounts(t, app.AccountsStatus{Lastfm: app.LastfmAccount{Connected: true, Name: "ann"}})
+	got := texts()
+	for _, want := range []string{"Scrobble to Last.fm", "Now playing", "Show what plays now on Last.fm"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the Last.fm group lacks %q: %q", want, got)
+		}
+	}
+	if !s.set.LastfmNowPlaying {
+		t.Fatal("a new install doesn't show what plays now on Last.fm")
+	}
+}
+
 // TestLastfmFormGuide walks the user through making a Last.fm API account:
 // the steps, with the page to open and where the key and secret show.
 func TestLastfmFormGuide(t *testing.T) {

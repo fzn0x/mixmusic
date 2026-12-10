@@ -3,9 +3,10 @@ package output
 // What other apps play (#670): whether any app but MixMusic is making
 // sound on the computer, so that the music can give way to it. Each system
 // reads it its own way, behind WatchOtherSound: Windows reads the audio
-// sessions of the devices (othersound_windows.go). The macOS and Linux
-// readings (#671) come in files of their own, with the same Options and
-// the same reading.
+// sessions of the devices (othersound_windows.go), with their peaks. macOS
+// (#671) reads which apps hold a sound stream open, as it doesn't tell
+// another app's level without recording it: Core Audio's processes
+// (othersound_darwin.go).
 
 import (
 	"errors"
@@ -13,7 +14,8 @@ import (
 )
 
 // ErrNoOtherSound is why WatchOtherSound fails where the system's way of
-// telling that other apps play sound isn't built.
+// telling that other apps play sound isn't built, or doesn't answer
+// (OtherSoundAvailable).
 var ErrNoOtherSound = errors.New("output: this system can't tell whether other apps play sound")
 
 // The constants of the reading, which tests shorten.
@@ -68,6 +70,25 @@ type WatchOptions struct {
 	// NoCommunications leaves out the default communications device, for
 	// tests that play on one device alone.
 	NoCommunications bool
+}
+
+// teller tells o.Changed the first reading, and then each one that
+// changes.
+type teller struct {
+	changed func(OtherSound)
+	last    OtherSound
+	told    bool
+}
+
+// tell tells cur, unless it was the last one told.
+func (t *teller) tell(cur OtherSound) {
+	if t.told && cur == t.last {
+		return
+	}
+	t.last, t.told = cur, true
+	if t.changed != nil {
+		t.changed(cur)
+	}
 }
 
 // peakHold keeps the peaks read within a time, and tells the highest.

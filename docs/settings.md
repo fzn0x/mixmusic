@@ -27,11 +27,15 @@ How MixMusic looks; [Look and feel](look-and-feel.md) tells all of it.
 
 Dates, times and numbers follow the computer's region format, its 12- or 24-hour clock too: English with British formats writes 17 Nov and 15:04. A language chosen here that the region doesn't speak writes them its own way. [Look and feel](look-and-feel.md#language) lists the languages, and which a machine translated. Errors MixMusic knows from Spotify, YouTube Music, Last.fm, Libre.fm, ListenBrainz, YouTube's streams, yt-dlp, the sound, the firewall, the colour file, the music folders, the tags and the add-ons show in this language too, in toasts and in the notice of a track that couldn't play; an error it has no message for keeps the service's or the system's own words, after MixMusic's lead-in in this language where there is one. The logs keep every error in English.
 
-#### [Layout](look-and-feel.md#layouts)
+#### Layout
+
+See [layouts](look-and-feel.md#layouts).
 
 - Blend, Expressive, Crate or Tiles.
 
-#### [Theme](look-and-feel.md#themes)
+#### Theme
+
+See [themes](look-and-feel.md#themes).
 
 - **Follow the computer**, with **In light mode** and **In dark mode**.
 - A card for each theme.
@@ -39,11 +43,15 @@ Dates, times and numbers follow the computer's region format, its 12- or 24-hour
 - **open themes folder**.
 - Themes that didn't load are listed with the reason.
 
-#### [*Theme* options](look-and-feel.md#theme-options)
+#### *Theme* options
+
+See [theme options](look-and-feel.md#theme-options).
 
 - The options of a built-in theme that has some, as Aurora's drifting lights and glass blur.
 
-#### [Lyrics style](lyrics.md#full-screen-lyrics)
+#### Lyrics style
+
+See [full-screen lyrics](lyrics.md#full-screen-lyrics).
 
 - The style of the full-screen lyrics: Spotlight (the default), Glow, Focus, Simple, Bold or Calm.
 - The size of their text.
@@ -72,9 +80,9 @@ Dates, times and numbers follow the computer's region format, its 12- or 24-hour
 
 How MixMusic plays; [Playing music](playing-music.md) tells all of it.
 
-#### [Spotify tracks](playing-music.md#how-spotify-tracks-play)
+#### Spotify tracks
 
-How Spotify tracks play:
+[How Spotify tracks play](playing-music.md#how-spotify-tracks-play):
 
 - **In MixMusic, from Spotify** (Premium, on Windows and macOS).
 - **On Spotify Connect**, with the **Device** that plays them.
@@ -105,7 +113,9 @@ Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), whi
 - **[Skip songs made with AI](playing-music.md#skipping-songs-made-with-ai)**.
 - **[Skip songs you dislike](playing-music.md#dislikes-and-skipping)**.
 
-#### [Speed](playing-music.md#speed)
+#### Speed
+
+See [the speed of songs and podcasts](playing-music.md#speed).
 
 - **Songs** and **Podcasts**, each from 0.2× to 3× by 0.01, at the tracks' own pitch, with **normal** to go back to 1×.
   - Under Songs, **[Pitch](playing-music.md#pitch)**, from 24 semitones down to 12 up by 0.05, with a semitone down and up and **normal**.
@@ -114,20 +124,26 @@ Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), whi
 - **[Skip silence](playing-music.md#skip-silence)**, off at first.
   - **Everywhere** (at first) or **Only at the start and end** under it while it's on.
 
-#### [Sound mood](playing-music.md#sound-moods)
+#### Sound mood
+
+See [sound moods](playing-music.md#sound-moods).
 
 - **Off**, **Slowed + reverb**, **Nightcore** or **8D**, for songs.
   - With 8D, its **8D period**, from 3 to 30 seconds (8 at first).
   - With 8D, its **8D direction**, left to right or right to left.
 
-#### [Sleep timer](playing-music.md#a-sleep-timer)
+#### Sleep timer
+
+See [the sleep timer](playing-music.md#a-sleep-timer).
 
 - **Fade out**: off, 10, 30, 60 or 120 seconds, 30 at first.
 - **Let the track finish**.
 - **Start the sleep timer by itself**, off at first.
   - Once on, its **Window**, the same **Every day**, 22:00 to 06:00 at first, or **By day of the week**, each day with its switch.
 
-#### [Identify a song](identify.md)
+#### Identify a song
+
+See [Identify a song](identify.md).
 
 - The key of its service, AudD's API token or an ACRCloud project's host, access key and access secret, kept in the system's credential store, with **Remove**.
 - **Play a song once it's named**, off at first.
@@ -135,28 +151,36 @@ Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), whi
 
 Not on phones.
 
-#### [Track info](playing-music.md#track-info)
+#### Track info
+
+See [track info](playing-music.md#track-info).
 
 - **Show dislike estimates**: a Dislikes row in Track info, an estimate from Return YouTube Dislike, which gets only the video ID of a YouTube track. Off at first, and kept as `showDislikes` in `settings.json`.
 
-#### [Music videos](playing-music.md#the-picture-of-music-videos)
+#### Music videos
+
+See [the picture of music videos](playing-music.md#the-picture-of-music-videos).
 
 - **Show the video of music videos**, on the now playing page.
 - **Video quality**: Auto, the default, or a height from 2160p to 144p.
 - **[Hide music videos](playing-music.md#hiding-music-videos-and-shorts-playlists)**: they don't show where the services list music, and the queue passes over them; one you pick still plays. Off at first.
 - **Hide YouTube Shorts playlists**, out of Home and the search. Off at first.
 
-#### [Moving covers](playing-music.md#moving-covers)
+#### Moving covers
+
+See [moving covers](playing-music.md#moving-covers).
 
 - **Show moving covers**: GIF covers move on the now playing page and a mix's page. Off at first.
   - **[Show songs' clips](playing-music.md#songs-own-clips)**, under it while a plugin gives songs' own clips: they loop in place of the cover. On at first; greyed while moving covers are off.
 
-#### [Explicit content](playing-music.md#hiding-explicit-content)
+#### Explicit content
+
+See [hiding explicit content](playing-music.md#hiding-explicit-content).
 
 - **[Prefer clean versions](playing-music.md#versions-of-an-album)**: an album that comes explicit and clean shows its clean version, and opens on it.
 - **[Hide explicit content](playing-music.md#hiding-explicit-content)**: the songs, albums and videos marked explicit don't show where the services list music, and never play or download; Prefer clean versions stays on meanwhile.
 
-#### [Equalizer](playing-music.md#the-equalizer)
+#### Equalizer
 
 - **Sound effects**, at the head of the group, turns the equalizer, the reverb, the echo, crossfeed and stereo width off at once, keeping their settings.
 - The **Equalizer** switch.
@@ -174,13 +198,17 @@ Not on phones.
 Balance, Mono, Crossfeed and Stereo width are in Sound, above.
 See [the equalizer](playing-music.md#the-equalizer).
 
-#### [Reverb](playing-music.md#reverb-and-echo)
+#### Reverb
+
+See [reverb and echo](playing-music.md#reverb-and-echo).
 
 - **Reverb**, off at first.
   - A **Room**: Small room, Hall, the default, Plate or Large space, each telling how it sounds.
   - **Mix**, from 0 to 100%, 25% at first.
 
-#### [Echo](playing-music.md#reverb-and-echo)
+#### Echo
+
+See [reverb and echo](playing-music.md#reverb-and-echo).
 
 - **Echo**, off at first.
   - A **Preset**: Slapback, the default, Quarter note or Long tail.
@@ -190,11 +218,15 @@ See [the equalizer](playing-music.md#the-equalizer).
 
 Moving a slider makes the preset Custom.
 
-#### [Volume](playing-music.md#even-loudness-volume-levelling-and-the-volume)
+#### Volume
+
+See [the volume](playing-music.md#even-loudness-volume-levelling-and-the-volume).
 
 - **Volume curve**: Natural, even steps of loudness, or Linear, where the level grows evenly along the slider.
 
-#### [Lyrics](lyrics.md#translate)
+#### Lyrics
+
+See [translating lyrics](lyrics.md#translate).
 
 - **Translate lyrics to**: the language the translate switch beside the lyrics shows them in, among 109.
 - **[Translate with](lyrics.md#translate)**, once a [plugin](plugins.md#lyrics-translators) adds a translator: Unison, the default, or a plugin's.
@@ -211,7 +243,9 @@ Moving a slider makes the preset Custom.
   - **Other lines** (Unchanged, Dim or Blur).
   - **Show duet singers apart**, on at first.
 
-#### [Offline cache](library.md#the-offline-cache)
+#### Offline cache
+
+See [the offline cache](library.md#the-offline-cache).
 
 - **Tracks kept**, with **show** and **clear**.
 - **Covers kept**, with **clear**.
@@ -221,7 +255,9 @@ Moving a slider makes the preset Custom.
 - **Fetch ahead** (the next track to 10 tracks).
 - **Fetch ahead on metered connections**.
 
-#### [Skip parts of videos](playing-music.md#skipping-parts-of-videos)
+#### Skip parts of videos
+
+See [skipping parts of videos](playing-music.md#skipping-parts-of-videos).
 
 - **Skip the parts SponsorBlock marks**, off at first.
   - Once on, a box for each kind of part:
@@ -238,7 +274,9 @@ Moving a slider makes the preset Custom.
   - **Leave marked parts out of exports**, off at first.
   - The **Server**, SponsorBlock's own or the https address of a mirror.
 
-#### [Downloads](library.md#where-they-are)
+#### Downloads
+
+See [where downloads are](library.md#where-they-are).
 
 - How many tracks are downloaded and how much room they take, with **show**.
 - Their **Folder**, with **open** and **change**.
@@ -249,13 +287,17 @@ Moving a slider makes the preset Custom.
 - **Download quality** (follow playback, best or data saver).
 - **Export layout** (one folder, by artist, by artist and album, or by playlist).
 
-#### [Music on this computer](local-music.md#add-a-folder)
+#### Music on this computer
+
+See [adding a folder](local-music.md#add-a-folder).
 
 - **Folders**, with **add a folder** and **rescan**.
   - Each folder of music, with how many tracks it holds, how many files were skipped and how many folders in it can't be read, and **remove**.
   - Under the folders, each one MixMusic can't watch for changes, as one on a network drive, says why: its changes show after a **rescan**.
 
-#### [Tools](how-it-works.md#yt-dlp-and-the-javascript-runtime)
+#### Tools
+
+See [yt-dlp and the JavaScript runtime](how-it-works.md#yt-dlp-and-the-javascript-runtime).
 
 - **yt-dlp**, which MixMusic installs and keeps up to date.
 - The **JavaScript runtime** it runs with (found by itself, or Deno, Node.js, Bun or QuickJS).
@@ -414,12 +456,16 @@ To be named, a translator adds `"@@x-translators": ["Name"]` after `"@@locale"` 
 - **Record memory use**, for a report of MixMusic taking too much memory: while it's on, MixMusic writes how it uses its memory to `memory.log` in [the logs folder](data-and-privacy.md#the-logs-folder) each minute, and saves a heap profile there once it passes 1 GB. It's off again at the next start.
 - **save a heap profile** saves one at once.
 
-#### [Updates](how-it-works.md#mixmusic-itself)
+#### Updates
+
+See [how MixMusic updates itself](how-it-works.md#mixmusic-itself).
 
 - **Check for updates**, at start and every few hours.
 - **Install updates without asking**, which downloads them in the background for the next launch.
 
-#### [Recent playback errors](troubleshooting.md#tracks-that-fail-to-play)
+#### Recent playback errors
+
+See [tracks that fail to play](troubleshooting.md#tracks-that-fail-to-play).
 
 - The last 10 tracks that couldn't play since MixMusic started, the latest first, with the time and why.
   - Each with **details**: what was tried.

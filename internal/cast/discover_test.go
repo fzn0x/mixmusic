@@ -61,6 +61,23 @@ func TestBrowseAsksForTheRest(t *testing.T) {
 	}
 }
 
+// TestBrowseAsksLate asks a device that answered the first question
+// alone, past half the wait, for the rest at once. Browse asked again only
+// at half the wait, for what had come by then: it missed such a device,
+// as TestBrowseAsksForTheRest's did now and then on a busy runner.
+func TestBrowseAsksLate(t *testing.T) {
+	r := casttest.NewResponder(t, casttest.Entry{ID: "d4", Name: "Bedroom", Model: "Google Home", Port: 8009, Host: "-"})
+	r.Sparse()
+	r.Late(600 * time.Millisecond)
+	got, err := cast.Browse(context.Background(), cast.BrowseOptions{To: r.Addr(), Wait: time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].Name != "Bedroom" {
+		t.Fatalf("found %+v after %d queries", got, r.Queries())
+	}
+}
+
 // TestBrowseNothing finds nothing where nothing answers, after the wait,
 // and stops as its context ends.
 func TestBrowseNothing(t *testing.T) {

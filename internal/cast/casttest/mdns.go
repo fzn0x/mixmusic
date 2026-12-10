@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 // Entry is a cast device as the responder announces it.
@@ -30,6 +31,8 @@ type Responder struct {
 	// sparse has it answer only what each question asks, with nothing
 	// beside it.
 	sparse bool
+	// late is how long the first answer waits.
+	late time.Duration
 	// queries counts the queries it got.
 	queries int
 }
@@ -55,6 +58,14 @@ func (r *Responder) Addr() string { return r.conn.LocalAddr().String() }
 func (r *Responder) Sparse() {
 	r.mu.Lock()
 	r.sparse = true
+	r.mu.Unlock()
+}
+
+// Late has the responder answer the first query after d, as a device
+// slow to answer does.
+func (r *Responder) Late(d time.Duration) {
+	r.mu.Lock()
+	r.late = d
 	r.mu.Unlock()
 }
 
@@ -100,9 +111,11 @@ func (r *Responder) serve() {
 		}
 		r.mu.Lock()
 		r.queries++
-		entries, sparse := append([]Entry(nil), r.entries...), r.sparse
+		entries, sparse, late := append([]Entry(nil), r.entries...), r.sparse, r.late
+		r.late = 0
 		r.mu.Unlock()
 		if msg := answer(id, qs, entries, sparse); msg != nil {
+			time.Sleep(late)
 			r.conn.WriteToUDP(msg, from)
 		}
 	}

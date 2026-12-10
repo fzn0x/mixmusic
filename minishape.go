@@ -322,10 +322,13 @@ func (s *shell) reshapeMini(to string) {
 // takes it on at its next frame (followMiniShape).
 func (s *shell) pickMiniShape(shape string) {
 	shape = cleanShape(shape)
-	if cleanShape(s.set.MiniShape) == shape {
+	if cleanShape(s.set.MiniShape) == shape && !s.set.MiniVideoWindow {
 		return
 	}
+	// A shape is another mode than the video window (#685): picking one
+	// turns the window back into the mini player.
 	s.set.MiniShape = shape
+	s.set.MiniVideoWindow = false
 	s.save()
 	if s.win != nil && !s.main {
 		s.win.Invalidate()
@@ -337,7 +340,7 @@ func (s *shell) miniShapeItems(m *ui.Menu) {
 	m.Separator()
 	m.Submenu(locales.MiniShape(), func(m *ui.Menu) {
 		for _, shape := range settings.MiniShapes {
-			if m.Item(miniShapeLabel(shape)).Radio(s.mini.live == shape).Chosen() {
+			if m.Item(miniShapeLabel(shape)).Radio(!s.miniVideoNow() && s.mini.live == shape).Chosen() {
 				s.pickMiniShape(shape)
 			}
 		}

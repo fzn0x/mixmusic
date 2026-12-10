@@ -43,6 +43,10 @@ const (
 	// stream is chosen, whatever the frame's size now: one stream from a
 	// narrow window to a wide one.
 	videoFrame = 420
+	// videoWindowFrame is the same for the mini player's video window
+	// (#685), which is resized freely: one stream from its least size to
+	// well above its default.
+	videoWindowFrame = 640
 	// videoAtLeast is the fewest pixels a point of the frame takes at
 	// 100%, as Auto picks the stream (#602): at most displays' scale, the
 	// square's frame takes 360p.
@@ -324,6 +328,9 @@ type videoView struct {
 	// pictured is the stream of the picture the frame built shows, for
 	// the quality menu beside the video button.
 	pictured *app.VideoSource
+	// lift is how far the line sung rises over the picture's foot, where
+	// the mini player's video window keeps its controls (#685).
+	lift float32
 	// keep closes the web view once no picture showed for videoKeep.
 	keep *time.Timer
 	// stepped holds, by track, the height a picture that didn't play
@@ -342,11 +349,12 @@ type videoView struct {
 }
 
 // videoAsk is what the stream of a picture is picked for: the view, the
-// larger or the full-screen player's (#605), and the height the user chose,
-// or 0 for Auto.
+// larger or the full-screen player's (#605) or the mini player's video
+// window's (#685), and the height the user chose, or 0 for Auto.
 type videoAsk struct {
 	larger bool
 	full   bool
+	window bool
 	lines  int
 }
 
@@ -387,14 +395,21 @@ func hasPicture(st player.State) bool {
 
 // videoTrack returns the recording that plays, when the now playing page
 // shows its picture: a music video playing in the engine, with the setting
-// on, a web view to show it, and the mini player closed, the main window
-// showing no picture while it is open.
+// on, and a web view to show it. The main window shows no picture while
+// the mini player is open; the mini player shows it, in its cover or as a
+// video window, when its own setting is on (#685).
 func (s *shell) videoTrack() (media.Track, bool) {
 	if song, ok := s.songPicture(); ok {
 		return song.Video, true
 	}
-	if !s.set.MusicVideos || !hasPicture(s.st) || s.video.broken[s.st.Source.Track.ID] ||
-		s.videoProblem() != "" || s.svc.System.MiniPlayerOpen() {
+	if !s.set.MusicVideos || !hasPicture(s.st) || s.video.broken[s.st.Source.Track.ID] || s.videoProblem() != "" {
+		return media.Track{}, false
+	}
+	if s.isMini() {
+		if !s.set.MiniVideo {
+			return media.Track{}, false
+		}
+	} else if s.svc.System.MiniPlayerOpen() {
 		return media.Track{}, false
 	}
 	return s.st.Source.Track, true
@@ -541,12 +556,21 @@ func (s *shell) videoSleeveIn(c *ui.Context, t, rec media.Track, boxW, boxH floa
 		}
 		// Until its first frame, the page shows nothing over the cover.
 		web.Opacity(web.Animate("fade", target, videoFade))
-		over := ui.Box(c.Key("sleeve-video-over")).Absolute().Left(0).Top(0).Size(w, h).ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
-		// A double click opens the full-screen player, or closes it (#605).
-		if !onPhone && over.DoubleClicked() {
-			s.toggleFullPlayer()
+		over := ui.Box(c.Key("sleeve-video-over")).Absolute().Left(0).Top(0).Size(w, h)
+		if s.isMini() {
+			// The mini player's menu, which its own picture has, as its
+			// cover has.
+			over.ContextMenu(s.miniMenu)
+		} else {
+			over.ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
+			// A double click opens the full-screen player, or closes it (#605).
+			if !onPhone && over.DoubleClicked() {
+				s.toggleFullPlayer()
+			}
 		}
-		if s.set.MusicVideoLyrics {
+		// The card's cover has the line sung under it, and only the video
+		// window shows it over the picture (#685).
+		if s.set.MusicVideoLyrics && (!s.isMini() || s.mini.video) {
 			s.videoLyrics(c, t, w, h)
 		}
 		filter := ""
@@ -575,7 +599,7 @@ func (s *shell) videoAskOf(rec media.Track, larger bool) videoAsk {
 	if n := s.video.stepped[rec.ID]; n > 0 {
 		lines = n
 	}
-	return videoAsk{larger: larger, full: s.full.open, lines: lines}
+	return videoAsk{larger: larger, full: s.full.open, window: s.isMini() && s.mini.video, lines: lines}
 }
 
 // videoSource returns the stream of the picture of rec for the page, as
@@ -638,6 +662,8 @@ func (s *shell) videoPixels(rec media.Track, ask videoAsk) (int, int) {
 	case ask.larger:
 		boxW, boxH := s.largerRoom()
 		w, h = videoFit(aspect, boxW, boxH)
+	case ask.window:
+		w, h = videoShape(aspect, videoWindowFrame)
 	}
 	scale := max(s.pixelScale, videoAtLeast*s.zoomOf())
 	return int(w * scale), int(h * scale)
@@ -887,6 +913,12 @@ func (s *shell) followVideo() {
 			if v.keep != nil {
 				v.keep.Stop()
 			}
+			// The stream scheme serves the page of the window that shows the
+			// picture: the other window's took it while this one showed none
+			// (#685).
+			if v.web != nil {
+				s.a.SetVideoPage(v.web.Page())
+			}
 		} else {
 			s.closeVideoLater()
 		}
@@ -956,7 +988,8 @@ func (s *shell) closeVideo() {
 		v.link.close()
 	}
 	if web := v.web; web != nil {
-		s.a.SetVideoPage(nil)
+		// Unless the other window's page took the place of this one's.
+		s.a.ReleaseVideoPage(web.Page())
 		go web.Destroy()
 	}
 	v.web, v.view, v.link, v.families = nil, nil, nil, nil

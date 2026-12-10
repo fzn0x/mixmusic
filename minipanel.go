@@ -69,6 +69,17 @@ type miniState struct {
 	// since when: one that stays the same ends a drag of the window's edge.
 	sized   [2]float32
 	sizedAt time.Time
+	// video is set while the window is the video window (minivideo.go), as
+	// of its first frame, which takes the settings'.
+	video bool
+	// onTop is what the window was last told of staying on top.
+	onTop bool
+	// controls is whether the video window showed its controls in the last
+	// frame: while the pointer is over it or a control has the focus.
+	controls bool
+	// reopen is set once the video window turned back into the player,
+	// whose next frame opens the panel the settings keep.
+	reopen bool
 }
 
 // beginMini takes in, in the mini player's first frame with its window,
@@ -81,7 +92,19 @@ func (s *shell) beginMini(c *ui.Context) {
 	}
 	m.begun = true
 	m.shape = cleanShape(s.set.MiniShape)
+	m.video = s.set.MiniVideoWindow
+	m.onTop = s.set.MiniOnTop
 	s.sawFailure()
+	if !m.video {
+		s.openKeptMini(c)
+	}
+}
+
+// openKeptMini opens the panel the settings keep, from the player the
+// window is now, as the mini player opens, or turns back from the video
+// window (#685).
+func (s *shell) openKeptMini(c *ui.Context) {
+	m := &s.mini
 	if p := s.set.MiniPanel; p != "" {
 		w, h := c.Size()
 		_, part := miniSnap(m.shape, w, h)
@@ -205,6 +228,7 @@ func (s *shell) miniPanelButtons(c *ui.Context) {
 	// Keyed: the track's source and time come before the buttons once a
 	// track shows, and a press as it shows stays on its button.
 	ui.Row(c.Key("mini-panel-buttons")).Shrink(0).Children(func() {
+		s.miniVideoButton(c, 24, 15)
 		button(settings.MiniQueue, "queue", locales.PlayerQueue())
 		button(settings.MiniLyrics, s.lyricsIcon(), s.lyricsTitle())
 		button(settings.MiniOutput, "speaker", locales.OutputDevice())

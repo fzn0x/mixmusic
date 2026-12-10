@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Anslut, logga sedan in och godkänn MixMusic på sidan som öppnas i webbläsaren: MixMusic ser aldrig ditt lösenord.",
   "librefmSettingsTooLong": "{server} hörde inte av dig i tid: godkänn MixMusic i webbläsaren och anslut sedan igen",
   "librefmSettingsWaiting": "väntar på {server}…",
+  "lighterBatteryDescription": "Medan den här datorn går på batteri står allt som rör sig av sig självt stilla, som när systemet ber om mindre rörelse: drivande ljus, gnistor, hastighetslinjer, det vågiga förloppsfältet, staplarna runt kameran och ord-för-ord-fyllningen. Musikvideor och rörliga omslag väntar på dig, dialogrutor är heltäckande i stället för frostat glas, och visualiseraren ritar högst 15 bilder per sekund. När det är av ser MixMusic ut på batteri som när det är inkopplat.{state, select, battery { Nu: den här datorn går på batteri.} other {}}",
+  "lighterBatteryTitle": "Lättare effekter på batteri",
   "listenBrainzSettingsAboutListenBrainz": "Det du lyssnar på hamnar bland dina lyssningar på ListenBrainz. En låt räknas när hälften av den har spelats, eller fyra minuter.",
   "listenBrainzSettingsAboutServer": "Det du lyssnar på hamnar bland dina lyssningar på {server}. En låt räknas när hälften av den har spelats, eller fyra minuter.",
   "listenBrainzSettingsCheckFailed": "MixMusic kunde inte kontrollera token med servern, så inget sparades: kontrollera adressen och din anslutning ({error})",

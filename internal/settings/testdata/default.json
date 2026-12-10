@@ -18,6 +18,7 @@
   "groundUnderBar": false,
   "sidebarCollapsed": false,
   "wavyProgress": false,
+  "lighterOnBattery": true,
   "panel": "queue",
   "lyricsPlain": false,
   "lyricsSources": [],

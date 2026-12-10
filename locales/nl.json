@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Koppel, log dan in en keur MixMusic goed op de pagina die in je browser opent: MixMusic ziet je wachtwoord nooit.",
   "librefmSettingsTooLong": "{server} heeft niet op tijd iets van je gehoord: keur MixMusic goed in de browser en koppel daarna opnieuw",
   "librefmSettingsWaiting": "wachten op {server}…",
+  "lighterBatteryDescription": "Zolang deze computer op de batterij draait, staat alles wat uit zichzelf beweegt stil, zoals wanneer je systeem om minder beweging vraagt: zwevende lichtjes, vonkjes, snelheidslijnen, de golvende voortgangsbalk, de balken rond de camera en het woord voor woord vullen. Muziekvideo's en bewegende hoezen wachten op jou, dialogen zijn effen in plaats van matglas, en de visualizer tekent hooguit 15 beeldjes per seconde. Staat het uit, dan ziet MixMusic er op batterij hetzelfde uit als aan de stekker.{state, select, battery { Nu actief: deze computer draait op batterij.} other {}}",
+  "lighterBatteryTitle": "Lichtere effecten op batterij",
   "listenBrainzSettingsAboutListenBrainz": "Wat je luistert, komt bij je luisterbeurten op ListenBrainz: een nummer telt zodra de helft ervan is afgespeeld, of na vier minuten.",
   "listenBrainzSettingsAboutServer": "Wat je luistert, komt bij je luisterbeurten op {server}: een nummer telt zodra de helft ervan is afgespeeld, of na vier minuten.",
   "listenBrainzSettingsCheckFailed": "MixMusic kon de token niet bij de server controleren, dus er is niets bewaard: controleer het adres ervan en je verbinding ({error})",

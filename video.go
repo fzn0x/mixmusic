@@ -422,7 +422,7 @@ func (s *shell) videoSleeveIn(c *ui.Context, t, rec media.Track, boxW, boxH floa
 	}
 	// While the system asks for less motion, nothing loads until the user
 	// asks for the picture.
-	asked := !c.Preferences().ReduceMotion || v.played[rec.ID]
+	asked := !s.still(c) || v.played[rec.ID]
 	var res *loaded[app.VideoSource]
 	var src *app.VideoSource
 	ask := s.videoAskOf(rec, larger)

@@ -65,7 +65,7 @@ func (s *shell) sungTextWith(c *ui.Context, e ui.Element, text string, font ui.F
 	// The words light at the lyrics' time: the song's, moved by their
 	// timing, with no lead.
 	clock.pos += o.shift
-	dir, still := c.Direction(), c.Preferences().ReduceMotion
+	dir, still := c.Direction(), s.still(c)
 	return e.Font(font.Family).FontWeight(font.Weight).TextColor(lit.Alpha(0)).Draw(func(p *ui.Painter, r ui.Rect) {
 		g := l.layout(sungKey{text, font, r.W - 2*padX, dir}, o.look, words)
 		at := clock.at(p.Now())

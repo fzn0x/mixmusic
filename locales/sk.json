@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Pripojte sa, potom sa prihláste a schváľte MixMusic na stránke, ktorá sa otvorí vo vašom prehliadači: MixMusic vaše heslo nikdy neuvidí.",
   "librefmSettingsTooLong": "{server} od vás včas nedostal odpoveď: schváľte MixMusic v prehliadači a potom sa pripojte znova",
   "librefmSettingsWaiting": "čaká sa na {server}…",
+  "lighterBatteryDescription": "Kým tento počítač beží na batériu, všetko, čo sa hýbe samo, zostáva nehybné, ako pri menšom pohybe: plávajúce svetlá, iskry, čiary rýchlosti, vlnitý ukazovateľ priebehu, pruhy okolo kamery a vypĺňanie slovo po slove. Hudobné videá a pohyblivé obaly čakajú na vás, dialógy sú plné namiesto mliečneho skla a vizualizér kreslí najviac 15 snímok za sekundu. Keď je vypnuté, MixMusic na batérii vyzerá rovnako ako pri zapojení do siete.{state, select, battery { Teraz: tento počítač beží na batériu.} other {}}",
+  "lighterBatteryTitle": "Ľahšie efekty na batérii",
   "listenBrainzSettingsAboutListenBrainz": "To, čo počúvate, sa pridá k vašim počúvaniam v ListenBrainz: skladba sa počíta, keď sa prehrá jej polovica alebo štyri minúty.",
   "listenBrainzSettingsAboutServer": "To, čo počúvate, sa pridá k vašim počúvaniam na {server}: skladba sa počíta, keď sa prehrá jej polovica alebo štyri minúty.",
   "listenBrainzSettingsCheckFailed": "MixMusic nemohol overiť token na serveri, preto nič neuložil: skontrolujte jeho adresu a svoje pripojenie ({error})",

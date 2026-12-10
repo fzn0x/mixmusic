@@ -315,7 +315,7 @@ func (s *shell) pluginTile(c *ui.Context, key string, v *plugins.View, n plugins
 // pluginCanvas is a canvas a plugin draws on: it paints the frame the
 // plugin drew last, and asks for another at every frame while it
 // animates, unless the computer asks for less motion, or else when its
-// size changes.
+// size changes. On battery it asks for 15 a second at most.
 func (s *shell) pluginCanvas(c *ui.Context, key string, v *plugins.View, n plugins.Node) {
 	cv := v.Canvas(n.Canvas)
 	box := ui.Box(c.Key(key)).Height(n.Height).FillWidth().Label(locales.PluginUIDrawing())
@@ -333,7 +333,7 @@ func (s *shell) pluginCanvas(c *ui.Context, key string, v *plugins.View, n plugi
 			cv.Request(r.W, r.H)
 		}
 		if animate {
-			p.AnimationFrame()
+			s.animate(p)
 		}
 		p.Clip(r, 0, func() {
 			for _, op := range cv.Frame() {

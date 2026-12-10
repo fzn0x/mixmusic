@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Prisijunkite, tada naršyklėje atsidariusiame puslapyje prisiregistruokite ir patvirtinkite MixMusic: MixMusic niekada nemato jūsų slaptažodžio.",
   "librefmSettingsTooLong": "{server} laiku nesulaukė jūsų atsakymo: patvirtinkite MixMusic naršyklėje, tada prisijunkite dar kartą",
   "librefmSettingsWaiting": "laukiama {server}…",
+  "lighterBatteryDescription": "Kol šis kompiuteris veikia naudodamas bateriją, viskas, kas juda savaime, lieka nejudru, kaip tada, kai sistema prašo mažiau judesio: plaukiojančios šviesos, kibirkštys, greičio linijos, banguota eigos juosta, išpjovos juostos ir užpildymas žodis po žodžio. Muzikos vaizdo klipai ir judantys viršeliai laukia jūsų, dialogai yra vientisi, o ne iš matinio stiklo, o vizualizatorius piešia ne daugiau kaip 15 kadrų per sekundę. Išjungus, MixMusic naudojant bateriją atrodo taip pat, kaip prijungta prie maitinimo.{state, select, battery { Dabar įjungta: šis kompiuteris veikia naudodamas bateriją.} other {}}",
+  "lighterBatteryTitle": "Lengvesni efektai naudojant bateriją",
   "listenBrainzSettingsAboutListenBrainz": "Tai, ko klausotės, patenka į jūsų ListenBrainz klausymus: takelis įskaitomas, kai nugrojama pusė jo arba keturios minutės.",
   "listenBrainzSettingsAboutServer": "Tai, ko klausotės, patenka į jūsų klausymus {server}: takelis įskaitomas, kai nugrojama pusė jo arba keturios minutės.",
   "listenBrainzSettingsCheckFailed": "MixMusic nepavyko patikrinti prieigos rakto serveryje, todėl niekas neišsaugota: patikrinkite jo adresą ir savo ryšį ({error})",

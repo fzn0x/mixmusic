@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Povežite se, zatim se prijavite i odobrite MixMusic na stranici koja se otvori u pregledniku: MixMusic nikad ne vidi vašu lozinku.",
   "librefmSettingsTooLong": "{server} nije na vrijeme dobio vaš odgovor: odobrite MixMusic u pregledniku pa se ponovno povežite",
   "librefmSettingsWaiting": "čekanje poslužitelja {server}…",
+  "lighterBatteryDescription": "Dok ovo računalo radi na bateriji, sve što se samo kreće miruje, kao kad sustav traži manje kretanja: plutajuća svjetla, iskre, linije brzine, valovita traka napretka, trake oko izreza i popunjavanje riječ po riječ. Glazbeni spotovi i pokretne naslovnice čekaju vas, dijalozi su neprozirni umjesto mat stakla, a vizualizator crta najviše 15 sličica u sekundi. Kad je isključeno, MixMusic na bateriji izgleda isto kao na struji.{state, select, battery { Trenutačno aktivno: ovo računalo radi na bateriji.} other {}}",
+  "lighterBatteryTitle": "Lakši efekti na bateriji",
   "listenBrainzSettingsAboutListenBrainz": "Ono što slušate pridružuje se vašim slušanjima na ListenBrainzu: skladba se računa kad se odsvira polovica ili četiri minute.",
   "listenBrainzSettingsAboutServer": "Ono što slušate pridružuje se vašim slušanjima na poslužitelju {server}: skladba se računa kad se odsvira polovica ili četiri minute.",
   "listenBrainzSettingsCheckFailed": "MixMusic nije mogao provjeriti token s poslužiteljem pa ništa nije spremljeno: provjerite njegovu adresu i svoju vezu ({error})",

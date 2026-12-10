@@ -273,6 +273,23 @@ belongs to its main thread: what finishes elsewhere comes back through
   pauses, and goes at once under Reduce Motion, where the wave holds
   still. Flat, it is the theme's slider to the pixel, which
   `TestWavyProgress` checks.
+- **The effects on battery** (`battery.go`, `internal/app/power.go`,
+  #675). MyGo has no event for a change of power, so the app reads
+  `mygo.Power.IsOnBattery()` as it starts, on waking and every 30 seconds
+  (`watchPower`, `CheckPower`), keeps it in `App.onBattery`, and tells the
+  windows with `notify` when it changes: they read the settings again and
+  repaint, with no restart. `Options.OnBattery` stands in for the system,
+  as tests set it. A computer without a battery, or whose system doesn't
+  tell, reads as plugged in. The shell's `saving` is that and Settings'
+  `LighterOnBattery`; `still` is `saving` or Reduce Motion, and takes the
+  place of Reduce Motion where an effect moves on its own: the grounds
+  (`groundPaint`, `nowGroundPaint`, `tint.follow`, `burstAt`), the wavy
+  bars, the notch's bars, the words' fill, the break's dots, the video, the
+  clip and the GIF, and the sleeve's card in the rail. What moves only as
+  touched asks `Preferences().ReduceMotion` alone, and the visualizer's
+  hiding too. `frosted` paints the theme's solid surface in place of the
+  glass while `saving`, and `animate` asks for frames at 15 a second at
+  most (`batteryFrames`) for the visualizer and the plugins' canvases.
 - **Lyrics** light the line sung now, and its words as they are sung when
   they have times (`lyricswords.go`); in Latin letters made on the
   computer, under the line or in its place, each word's romanization

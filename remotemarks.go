@@ -47,7 +47,7 @@ func (s *shell) remoteSeekSlider(c *ui.Context, at *float64, most float64, m see
 	}
 	dur := time.Duration(most * float64(time.Second))
 	paint := func(p *ui.Painter, line ui.Rect, rtl bool) { m.paint(p, &s.lk, line, dur, rtl) }
-	sl := wavySliderMarked(c.Key("remote-seek"), at, 0, most, false, paint)
+	sl := wavySliderMarked(c.Key("remote-seek"), at, 0, most, false, false, paint)
 	m.tip(sl, dur, c.Theme().Space(5)/2, c.Direction() == ui.RightToLeft)
 	return sl
 }

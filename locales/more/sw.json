@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Unganisha, kisha ingia na uidhinishe MixMusic kwenye ukurasa unaofunguka katika kivinjari chako: MixMusic haioni nenosiri lako kamwe.",
   "librefmSettingsTooLong": "{server} haikupata jibu lako kwa wakati: idhinisha MixMusic kwenye kivinjari, kisha uunganishe tena",
   "librefmSettingsWaiting": "inasubiri {server}…",
+  "lighterBatteryDescription": "Kompyuta hii inapotumia betri, kila kinachosonga chenyewe hutulia, kama chini ya mwendo mdogo: taa zinazoelea, kumetameta, mistari ya kasi, upau wa maendeleo wenye mawimbi, pau zinazozunguka kamera na kujaza neno kwa neno. Video za muziki na majalada yanayosonga hukusubiri, madirisha ya mazungumzo huwa imara badala ya kioo chenye ukungu, na kionyesha sauti huchora fremu 15 tu kwa sekunde kwa upeo. Ikizimwa, MixMusic huonekana kwenye betri kama inavyoonekana ikichomekwa.{state, select, battery { Sasa: kompyuta hii inatumia betri.} other {}}",
+  "lighterBatteryTitle": "Athari nyepesi kwenye betri",
   "listenBrainzSettingsAboutListenBrainz": "Unachosikiliza kinaongezwa kwenye usikilizaji wako wa ListenBrainz: wimbo unahesabiwa ukishachezwa nusu yake, au dakika nne.",
   "listenBrainzSettingsAboutServer": "Unachosikiliza kinaongezwa kwenye usikilizaji wako kwenye {server}: wimbo unahesabiwa ukishachezwa nusu yake, au dakika nne.",
   "listenBrainzSettingsCheckFailed": "MixMusic haikuweza kukagua tokeni kwenye seva, kwa hivyo hakuna kilichohifadhiwa: angalia anwani yake na muunganisho wako ({error})",

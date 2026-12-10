@@ -1760,6 +1760,8 @@
   "librefmSettingsStep2": "连接后，在浏览器打开的页面中登录并批准 MixMusic：MixMusic 永远不会看到你的密码。",
   "librefmSettingsTooLong": "{server} 未能及时收到你的批准：请在浏览器中批准 MixMusic，然后重新连接",
   "librefmSettingsWaiting": "正在等待 {server}…",
+  "lighterBatteryDescription": "这台电脑使用电池时，所有会自行运动的效果都会静止下来，和“减少动态效果”一样：漂浮的光点、闪光、速度线、波浪进度条、摄像头周围的条形，以及逐字填充。音乐视频和动态封面会等你来触发，对话框改为实心，不再使用磨砂玻璃，可视化效果每秒最多绘制 15 帧。关闭后，MixMusic 在电池下的外观与接通电源时一致。{state, select, battery {当前：这台电脑正在使用电池。} other {}}",
+  "lighterBatteryTitle": "使用电池时减轻效果",
   "listenBrainzSettingsAboutListenBrainz": "你收听的内容会加入你在 ListenBrainz 的收听记录：一首歌曲播放过一半或满四分钟即计入。",
   "listenBrainzSettingsAboutServer": "你收听的内容会加入你在 {server} 的收听记录：一首歌曲播放过一半或满四分钟即计入。",
   "listenBrainzSettingsCheckFailed": "MixMusic 无法向服务器验证此令牌，因此未保存任何内容：请检查服务器地址和你的网络连接（{error}）",

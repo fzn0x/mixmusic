@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "接続してから、ブラウザーで開くページでサインインしてMixMusicを承認してください。MixMusicがパスワードを見ることはありません。",
   "librefmSettingsTooLong": "{server}で時間内に承認されませんでした。ブラウザーでMixMusicを承認してから、もう一度接続してください",
   "librefmSettingsWaiting": "{server}を待っています…",
+  "lighterBatteryDescription": "このコンピューターがバッテリーで動作している間、勝手に動くものは、システムが動きを減らす設定のときと同じように止まります。漂う光、きらめき、スピード線、波状のプログレスバー、ノッチのバー、単語ごとの塗りつぶしが対象です。ミュージックビデオと動くカバーは、あなたが操作するまで動きません。ダイアログはすりガラスではなく不透明になり、ビジュアライザーは1秒あたり最大15フレームで描画します。オフにすると、MixMusicはバッテリーでも電源接続時と同じ見た目です。{state, select, battery {現在有効です。このコンピューターはバッテリーで動作中です。} other {}}",
+  "lighterBatteryTitle": "バッテリー時は効果を軽く",
   "listenBrainzSettingsAboutListenBrainz": "再生した曲がListenBrainzの再生記録に追加されます。曲の半分、または4分再生すると1回と数えます。",
   "listenBrainzSettingsAboutServer": "再生した曲が{server}の再生記録に追加されます。曲の半分、または4分再生すると1回と数えます。",
   "listenBrainzSettingsCheckFailed": "MixMusicはサーバーでトークンを確認できなかったため、何も保存していません。アドレスと接続を確認してください({error})",

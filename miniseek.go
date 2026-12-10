@@ -57,7 +57,7 @@ func (s *shell) miniSeek(c *ui.Context, w float32) {
 	if wavy {
 		rise = seek.Animate("wave", b2f(s.st.Playing && !s.st.Loading), waveEase)
 	}
-	still := c.Preferences().ReduceMotion
+	still := s.still(c)
 	points := ui.Local(seek, "wave", func() [][2]float32 { return nil })
 	seek.Draw(func(p *ui.Painter, r ui.Rect) {
 		x, part := r.X, r.W*done

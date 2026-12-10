@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Haɗa, sannan ka shiga ka amince da MixMusic a shafin da zai buɗe a burauzarka: MixMusic ba ya taɓa ganin kalmar sirrinka.",
   "librefmSettingsTooLong": "{server} ba ta ji daga gare ka a kan lokaci ba: amince da MixMusic a burauza, sannan ka sake haɗawa",
   "librefmSettingsWaiting": "ana jiran {server}…",
+  "lighterBatteryDescription": "Yayin da wannan kwamfuta take aiki da baturi, duk abin da yake motsi da kansa yana tsayawa cak, kamar lokacin da tsarin yake neman ƙarancin motsi: fitilu masu shawagi, walƙiya, layukan gudu, sandar ci gaba mai raƙuman ruwa, sandunan notch da cika kalma-kalma. Bidiyon kiɗa da murfi masu motsi suna jiran ka, akwatunan tattaunawa masu kauri ne maimakon gilashi mai hazo, kuma visualizer yana zana firam 15 a cikin daƙiƙa ɗaya a mafi yawa. A kashe, MixMusic yana kama a kan baturi kamar yadda yake idan an haɗa shi da wuta.{state, select, battery { A kunne yanzu: wannan kwamfuta tana aiki da baturi.} other {}}",
+  "lighterBatteryTitle": "Ƙananan tasiri a baturi",
   "listenBrainzSettingsAboutListenBrainz": "Abin da kake saurare yana shiga saurarenka na ListenBrainz: waƙa tana ƙirguwa da zarar rabinta ya kunna, ko minti huɗu.",
   "listenBrainzSettingsAboutServer": "Abin da kake saurare yana shiga saurarenka a {server}: waƙa tana ƙirguwa da zarar rabinta ya kunna, ko minti huɗu.",
   "listenBrainzSettingsCheckFailed": "MixMusic bai iya duba token ɗin da sabar ba, don haka ba a ajiye komai ba: duba adireshinta da haɗinka ({error})",

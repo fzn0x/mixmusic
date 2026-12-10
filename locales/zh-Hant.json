@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "連線後，在瀏覽器開啟的頁面中登入並允許 MixMusic：MixMusic 永遠看不到你的密碼。",
   "librefmSettingsTooLong": "{server} 未及時收到你的回應：請在瀏覽器中允許 MixMusic，然後重新連線",
   "librefmSettingsWaiting": "正在等待 {server}…",
+  "lighterBatteryDescription": "這台電腦使用電池時，所有會自行移動的效果都會靜止下來，就像「減少動態效果」一樣：漂浮的光點、閃光、速度線、波浪形進度列、相機周圍的長條，以及逐字填色。音樂影片和動態封面會等你來觸發，對話框改為實心，不再使用霧面玻璃，視覺化效果每秒最多繪製 15 格。關閉後，MixMusic 在電池下的外觀與接上電源時相同。{state, select, battery {目前：這台電腦正在使用電池。} other {}}",
+  "lighterBatteryTitle": "使用電池時減輕效果",
   "listenBrainzSettingsAboutListenBrainz": "你聽的內容會加入你的 ListenBrainz 收聽記錄：曲目播放過一半或滿四分鐘就會計入。",
   "listenBrainzSettingsAboutServer": "你聽的內容會加入你在 {server} 上的收聽記錄：曲目播放過一半或滿四分鐘就會計入。",
   "listenBrainzSettingsCheckFailed": "MixMusic 無法向伺服器驗證權杖，因此沒有保存任何內容：請檢查伺服器位址和你的連線（{error}）",

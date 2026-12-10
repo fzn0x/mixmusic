@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Konektatu, eta gero hasi saioa eta baimendu MixMusic zure nabigatzailean irekitzen den orrian: MixMusic-ek ez du inoiz zure pasahitza ikusten.",
   "librefmSettingsTooLong": "{server}-(e)k ez du zure erantzunik jaso garaiz: baimendu MixMusic nabigatzailean, eta konektatu berriro",
   "librefmSettingsWaiting": "{server}-(r)en zain…",
+  "lighterBatteryDescription": "Ordenagailu hau bateriarekin dabilen bitartean, bere kabuz mugitzen dena geldirik geratzen da, sistemak mugimendu gutxiago eskatzen duenean bezala: noraezeko argiak, txinparta-efektuak, abiadura-lerroak, aurrerapen-barra uhindua, notch-aren barrak eta hitzez hitzeko betetzea. Musika-bideoek eta azal mugikorrek zure aginduaren zain egoten dira, elkarrizketa-koadroak beira lausoaren ordez opakoak dira, eta bisualizatzaileak segundoko 15 fotograma marrazten ditu gehienez. Desaktibatuta, MixMusic bateriarekin korrontera konektatuta bezala ikusten da.{state, select, battery { Orain aktibo: ordenagailu hau bateriarekin dabil.} other {}}",
+  "lighterBatteryTitle": "Efektu arinagoak bateriarekin",
   "listenBrainzSettingsAboutListenBrainz": "Entzuten duzuna zure ListenBrainz entzunaldietara gehitzen da: pista bat kontatzen da erdia erreproduzitu denean, edo lau minutu.",
   "listenBrainzSettingsAboutServer": "Entzuten duzuna {server}-(e)ko zure entzunaldietara gehitzen da: pista bat kontatzen da erdia erreproduzitu denean, edo lau minutu.",
   "listenBrainzSettingsCheckFailed": "MixMusic-ek ezin izan du tokena zerbitzariarekin egiaztatu, beraz ez da ezer gorde: egiaztatu haren helbidea eta zure konexioa ({error})",

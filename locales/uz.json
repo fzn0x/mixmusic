@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Ulang, soʻng brauzeringizda ochilgan sahifada hisobga kiring va MixMusic-ni tasdiqlang: MixMusic parolingizni hech qachon koʻrmaydi.",
   "librefmSettingsTooLong": "{server} sizdan oʻz vaqtida javob olmadi: brauzerda MixMusic-ni tasdiqlang, soʻng qayta ulang",
   "librefmSettingsWaiting": "{server} kutilmoqda…",
+  "lighterBatteryDescription": "Bu kompyuter batareyada ishlayotganda, oʻzi harakatlanadigan hamma narsa kamroq harakat soʻralgandagidek qimirlamay turadi: suzuvchi chiroqlar, uchqunlar, tezlik chiziqlari, toʻlqinsimon jarayon chizigʻi, kamera atrofidagi chiziqlar va soʻzma-soʻz toʻldirish. Musiqiy videolar va harakatlanuvchi muqovalar sizni kutadi, muloqot oynalari xira shisha oʻrniga yaxlit boʻladi, vizualizator esa soniyasiga koʼpi bilan 15 kadr chizadi. Oʻchirilganda MixMusic batareyada ham tarmoqqa ulangandagidek koʻrinadi.{state, select, battery { Hozir: bu kompyuter batareyada ishlayapti.} other {}}",
+  "lighterBatteryTitle": "Batareyada yengilroq effektlar",
   "listenBrainzSettingsAboutListenBrainz": "Tinglaganlaringiz ListenBrainz tinglashlaringizga qoʻshiladi: trek yarmi yoki toʻrt daqiqa ijro etilgach hisoblanadi.",
   "listenBrainzSettingsAboutServer": "Tinglaganlaringiz serverdagi tinglashlaringizga qoʻshiladi ({server}): trek yarmi yoki toʻrt daqiqa ijro etilgach hisoblanadi.",
   "listenBrainzSettingsCheckFailed": "MixMusic tokenni server bilan tekshira olmadi, shuning uchun hech narsa saqlanmadi: server manzilini va ulanishingizni tekshiring ({error})",

@@ -143,7 +143,7 @@ func (s *shell) groundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 	}
 	switch {
 	case k.fx.aurora:
-		bg, tint, accent, drift := k.bg, k.fx.tint, k.accent, k.fx.drift && !c.Preferences().ReduceMotion && s.groundMoves()
+		bg, tint, accent, drift := k.bg, k.fx.tint, k.accent, k.fx.drift && !s.still(c) && s.groundMoves()
 		return func(p *ui.Painter, r ui.Rect) { s.paintAurora(p, r, bg, tint, accent, drift) }
 	case k.fx.petals:
 		return paintPetals
@@ -186,7 +186,7 @@ func (s *shell) groundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 	case k.fx.sparkles:
 		// They rise while something plays, and hold still where they are
 		// otherwise, as while the computer asks for less motion.
-		s.rise.set(c.Now(), s.st.Playing && !c.Preferences().ReduceMotion)
+		s.rise.set(c.Now(), s.st.Playing && !s.still(c))
 		inks, rise := sparkleInks(k), s.rise
 		return func(p *ui.Painter, r ui.Rect) { paintSparkles(p, r, inks, rise) }
 	}
@@ -196,10 +196,12 @@ func (s *shell) groundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 // frosted fills a dialog's panel with the surface, laid over the ground
 // where the theme's would show the page through, or, in Aurora and
 // Glasshouse, with frosted glass that what is under it shows through:
-// Glasshouse's white, its raised surface over the blur.
+// Glasshouse's white, its raised surface over the blur. On battery, the
+// dialog is solid, as the theme's are (battery.go).
 func (s *shell) frosted(panel ui.Element) ui.Element {
 	k := &s.lk
 	switch {
+	case s.saving():
 	case k.fx.blur > 0 && k.fx.white:
 		return panel.Material(frost{glass.Blur{Radius: k.fx.blur}, k.surface2})
 	case k.fx.blur > 0:

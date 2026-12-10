@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Qoşulun, sonra brauzerinizdə açılan səhifədə daxil olun və MixMusic'i təsdiqləyin: MixMusic parolunuzu heç vaxt görmür.",
   "librefmSettingsTooLong": "{server} vaxtında sizdən cavab almadı: brauzerdə MixMusic'i təsdiqləyin, sonra yenidən qoşulun",
   "librefmSettingsWaiting": "{server} gözlənilir…",
+  "lighterBatteryDescription": "Bu kompüter batareya ilə işləyərkən öz-özünə hərəkət edən hər şey sistem daha az hərəkət istəyəndəki kimi qımıldamır: süzülən işıqlar, qığılcımlar, sürət xətləri, dalğalı irəliləyiş zolağı, çentik zolaqları və söz-söz dolma. Musiqi videoları və hərəkətli üz qabıqları sizi gözləyir, dialoqlar buzlu şüşə əvəzinə bütövdür, vizuallaşdırıcı isə saniyədə ən çox 15 kadr çəkir. Söndürülü olanda MixMusic batareyada şəbəkəyə qoşulu olduğu kimi görünür.{state, select, battery { İndi aktivdir: bu kompüter batareya ilə işləyir.} other {}}",
+  "lighterBatteryTitle": "Batareyada daha yüngül effektlər",
   "listenBrainzSettingsAboutListenBrainz": "Dinlədikləriniz ListenBrainz dinləmələrinizə əlavə olunur: mahnı yarısı oxunduqda və ya dörd dəqiqə keçdikdə sayılır.",
   "listenBrainzSettingsAboutServer": "Dinlədikləriniz bu serverdəki dinləmələrinizə əlavə olunur: {server}. Mahnı yarısı oxunduqda və ya dörd dəqiqə keçdikdə sayılır.",
   "listenBrainzSettingsCheckFailed": "MixMusic tokeni serverlə yoxlaya bilmədi, ona görə heç nə saxlanmadı: serverin ünvanını və bağlantınızı yoxlayın ({error})",

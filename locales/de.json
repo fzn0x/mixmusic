@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Verbinde, melde dich dann auf der Seite an, die sich im Browser öffnet, und gib MixMusic frei: MixMusic sieht dein Passwort nie.",
   "librefmSettingsTooLong": "{server} hat nicht rechtzeitig von dir gehört: Gib MixMusic im Browser frei und verbinde dann erneut",
   "librefmSettingsWaiting": "Warten auf {server}…",
+  "lighterBatteryDescription": "Solange dieser Computer im Akkubetrieb läuft, bleibt alles ruhig, was sich von selbst bewegt, wie wenn das System weniger Bewegung wünscht: treibende Lichter, Funken, Speedlines, der wellenförmige Fortschrittsbalken, die Balken der Notch und das wortweise Füllen. Musikvideos und bewegte Cover warten auf dich, Dialoge sind blickdicht statt aus Milchglas, und die Visualisierung zeichnet höchstens 15 Bilder pro Sekunde. Ausgeschaltet sieht MixMusic im Akkubetrieb so aus wie am Netzteil.{state, select, battery { Gerade aktiv: Dieser Computer läuft im Akkubetrieb.} other {}}",
+  "lighterBatteryTitle": "Leichtere Effekte im Akkubetrieb",
   "listenBrainzSettingsAboutListenBrainz": "Was du hörst, landet in deinen ListenBrainz-Wiedergaben: Ein Titel zählt, sobald die Hälfte oder vier Minuten davon gespielt wurden.",
   "listenBrainzSettingsAboutServer": "Was du hörst, landet in deinen Wiedergaben auf {server}: Ein Titel zählt, sobald die Hälfte oder vier Minuten davon gespielt wurden.",
   "listenBrainzSettingsCheckFailed": "MixMusic konnte den Token nicht beim Server prüfen, daher wurde nichts gespeichert: Prüfe seine Adresse und deine Verbindung ({error})",

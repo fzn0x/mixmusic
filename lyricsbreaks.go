@@ -107,7 +107,7 @@ func (s *shell) breakNow(c *ui.Context, t media.Track, ly lyrics.Lyrics, active 
 func (s *shell) breakDots(c *ui.Context, b lyricsBreak, shift time.Duration, size float32, ink ui.Color, side ui.Align, padX float32) ui.Element {
 	clock := s.songNow(c.Now())
 	clock.pos += shift
-	still := c.Preferences().ReduceMotion
+	still := s.still(c)
 	gap := 0.6 * size
 	w := 3*size + 2*gap
 	row := ui.Row(c).Justify(side).PaddingX(padX).Shrink(0)

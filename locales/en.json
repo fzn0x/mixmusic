@@ -8139,6 +8139,19 @@
       }
     }
   },
+  "lighterBatteryDescription": "While this computer runs on battery, what moves on its own holds still, as under Reduced motion: drifting lights, sparkles, speed lines, the wavy bar, the notch's bars and the word-by-word fill. Music videos and moving covers wait for you, dialogs are solid in place of frosted glass, and the visualizer draws at most 15 frames a second. Off, MixMusic looks on battery as it does plugged in.{state, select, battery { On now: this computer runs on battery.} other {}}",
+  "@lighterBatteryDescription": {
+    "description": "Under the switch Lighter effects on battery in Settings › Appearance › Colour and type: what eases off on battery. {state} is battery while the computer runs on battery now, which adds the sentence On now (with the space before it), and anything else otherwise.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "lighterBatteryTitle": "Lighter effects on battery",
+  "@lighterBatteryTitle": {
+    "description": "The label of the switch in Settings › Appearance › Colour and type, after Wavy progress bar, that eases effects off while the computer runs on battery."
+  },
   "listenBrainzSettingsAboutListenBrainz": "What you listen to joins your ListenBrainz listens: a track counts once half of it played, or four minutes.",
   "listenBrainzSettingsAboutServer": "What you listen to joins your listens on {server}: a track counts once half of it played, or four minutes.",
   "@listenBrainzSettingsAboutServer": {

@@ -320,7 +320,7 @@ func (n *notch) topRow(c *ui.Context, cx, alpha float32) {
 			return
 		}
 		playing := s.st.Playing
-		moving := playing && !c.Preferences().ReduceMotion
+		moving := playing && !s.still(c)
 		box.Label(pick(playing, locales.NotchPanelPlaying(), locales.NotchPanelPaused())).Draw(func(p *ui.Painter, r ui.Rect) {
 			drawBars(p, r, playing, moving)
 		})

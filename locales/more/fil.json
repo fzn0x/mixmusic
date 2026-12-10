@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Kumonekta, saka mag-sign in at i-aprubahan ang MixMusic sa pahinang bubukas sa browser mo: hindi kailanman nakikita ng MixMusic ang password mo.",
   "librefmSettingsTooLong": "hindi ka nasagot ng {server} sa tamang oras: aprubahan ang MixMusic sa browser, saka kumonekta ulit",
   "librefmSettingsWaiting": "naghihintay sa {server}…",
+  "lighterBatteryDescription": "Habang tumatakbo sa baterya ang computer na ito, ang mga kumikilos nang kusa ay nananatiling nakatigil, tulad ng kapag humihingi ang system ng mas kaunting galaw: lumulutang na ilaw, kislap, speed lines, wavy na progress bar, mga bar ng notch at pagpuno nang salita-bawat-salita. Naghihintay sa iyo ang mga music video at gumagalaw na cover, solid ang mga dialog sa halip na frosted glass, at hanggang 15 frame bawat segundo lang ang iginuguhit ng visualizer. Kapag naka-off, ganoon din ang hitsura ng MixMusic sa baterya tulad ng kapag nakasaksak.{state, select, battery { Aktibo ngayon: nasa baterya ang computer na ito.} other {}}",
+  "lighterBatteryTitle": "Mas magaan na effects sa baterya",
   "listenBrainzSettingsAboutListenBrainz": "Napupunta sa mga listen mo sa ListenBrainz ang pinakikinggan mo: nabibilang ang isang track kapag kalahati nito ang na-play, o apat na minuto.",
   "listenBrainzSettingsAboutServer": "Napupunta sa mga listen mo sa {server} ang pinakikinggan mo: nabibilang ang isang track kapag kalahati nito ang na-play, o apat na minuto.",
   "listenBrainzSettingsCheckFailed": "Hindi masuri ng MixMusic ang token sa server, kaya walang itinago: tingnan ang address nito at ang koneksyon mo ({error})",

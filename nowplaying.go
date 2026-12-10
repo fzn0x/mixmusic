@@ -113,12 +113,13 @@ func (s *shell) related(c *ui.Context, t media.Track) {
 }
 
 // visualizer draws the spectrum of what plays over the foot of the sleeve,
-// in the accent, at every frame while it plays. Where MixMusic hears
+// in the accent, at every frame while it plays, and at 15 a second on
+// battery. Where MixMusic hears
 // nothing, as of a Spotify device elsewhere, it draws nothing.
 func (s *shell) visualizer(c *ui.Context, size float32) {
 	k := &s.lk
 	ui.Box(c).Absolute().Left(0).Bottom(0).Size(size, size/3).PassThrough().Label(locales.NowPlayingVisualizer()).Draw(func(p *ui.Painter, r ui.Rect) {
-		p.AnimationFrame()
+		s.animate(p)
 		bins := s.svc.Player.NativeAnalyser(false, false).Bytes
 		const bars = 48
 		if len(bins) < bars {

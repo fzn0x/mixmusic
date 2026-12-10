@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Conecte, depois entre e autorize o MixMusic na página que abrir no navegador: o MixMusic nunca vê sua senha.",
   "librefmSettingsTooLong": "{server} não recebeu sua resposta a tempo: aprove o MixMusic no navegador e conecte de novo",
   "librefmSettingsWaiting": "aguardando {server}…",
+  "lighterBatteryDescription": "Enquanto este computador funciona na bateria, tudo o que se mexe sozinho fica parado, como em menos movimento: luzes flutuantes, brilhos, linhas de velocidade, a barra de progresso ondulada, as barras ao redor da câmera e o preenchimento palavra por palavra. Videoclipes e capas em movimento esperam por você, as caixas de diálogo ficam sólidas em vez de vidro fosco, e o visualizador desenha no máximo 15 quadros por segundo. Desativado, o MixMusic fica na bateria igual a quando está ligado na tomada.{state, select, battery { Agora: este computador está na bateria.} other {}}",
+  "lighterBatteryTitle": "Efeitos mais leves na bateria",
   "listenBrainzSettingsAboutListenBrainz": "O que você ouve vai para as suas audições do ListenBrainz: uma faixa conta depois de tocar metade dela, ou quatro minutos.",
   "listenBrainzSettingsAboutServer": "O que você ouve vai para as suas audições em {server}: uma faixa conta depois de tocar metade dela, ou quatro minutos.",
   "listenBrainzSettingsCheckFailed": "O MixMusic não conseguiu verificar o token com o servidor, então nada foi salvo: verifique o endereço dele e sua conexão ({error})",

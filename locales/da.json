@@ -1758,6 +1758,8 @@
   "librefmSettingsStep2": "Opret forbindelse, log så ind, og godkend MixMusic på den side, der åbner i din browser: MixMusic ser aldrig din adgangskode.",
   "librefmSettingsTooLong": "{server} hørte ikke fra dig i tide: godkend MixMusic i browseren, og opret så forbindelse igen",
   "librefmSettingsWaiting": "venter på {server}…",
+  "lighterBatteryDescription": "Mens denne computer kører på batteri, står det, der bevæger sig af sig selv, stille, som når systemet beder om mindre bevægelse: svævende lys, gnister, fartstreger, den bølgende statuslinje, notchens bjælker og udfyldningen ord for ord. Musikvideoer og bevægelige covers venter på dig, dialogerne er massive i stedet for matteret glas, og visualiseringen tegner højst 15 billeder i sekundet. Slået fra ser MixMusic på batteri ud, som når den er tilsluttet.{state, select, battery { Aktiv nu: denne computer kører på batteri.} other {}}",
+  "lighterBatteryTitle": "Lettere effekter på batteri",
   "listenBrainzSettingsAboutListenBrainz": "Det, du lytter til, kommer med i dine lytninger på ListenBrainz: et nummer tæller, når halvdelen er afspillet, eller efter fire minutter.",
   "listenBrainzSettingsAboutServer": "Det, du lytter til, kommer med i dine lytninger på {server}: et nummer tæller, når halvdelen er afspillet, eller efter fire minutter.",
   "listenBrainzSettingsCheckFailed": "MixMusic kunne ikke tjekke tokenet hos serveren, så intet blev gemt: tjek dens adresse og din forbindelse ({error})",

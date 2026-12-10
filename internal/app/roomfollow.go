@@ -49,9 +49,15 @@ func (f *follower) noteNow() string {
 }
 
 // follow follows the host in the session s, until it ends or stop: one
-// session at a time.
+// session at a time. A follower halted, as the guest left or the room
+// ended, follows no more: leaving can halt it while the guest comes back,
+// between entered taking it and following.
 func (f *follower) follow(s *room.Session) {
 	f.mu.Lock()
+	if f.stopped {
+		f.mu.Unlock()
+		return
+	}
 	if f.stopCh != nil {
 		close(f.stopCh)
 	}

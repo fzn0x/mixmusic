@@ -10,7 +10,8 @@ import (
 )
 
 // track is the audio track of a file as a deck plays it: the packets its
-// reader reads, decoded into frames of its channels at Rate.
+// reader reads, decoded into frames of its channels at Rate, or at the
+// rate retune asks.
 type track interface {
 	// channels returns the channels of the frames it decodes: 2, or 6 for
 	// 5.1 surround, in the order of ac3's Left to RightSurround.
@@ -29,10 +30,13 @@ type track interface {
 	// end returns the frames the decoder holds back after the last packet,
 	// at the end of the stream.
 	end() []float32
+	// retune has the track decode into frames at rate, which a seek
+	// follows: at its own rate, its frames are as it holds them (#657).
+	retune(rate int) error
 }
 
 // decoded is the audio of a packet: the frames of pcm, of the track's
-// channels interleaved, at Rate, which follow those decoded before since
+// channels interleaved, at the track's rate, which follow those decoded before since
 // the last seek. Those from from to to play; the others are padding.
 type decoded struct {
 	pcm []float32
@@ -229,6 +233,10 @@ type opusTrack struct {
 	dec *opus.Decoder
 	p   webm.Packet // the packet read last
 	pcm []float32   // room for the longest packet, of 120 ms
+	// to converts its frames to another rate than Rate, which Opus
+	// decodes at: nil for none.
+	to    *converter
+	delay time.Duration
 }
 
 // openOpus returns the Opus track r reads, of a WebM or Matroska file.
@@ -255,7 +263,31 @@ func openOpus(r *webm.Reader) (track, timing, error) {
 	if tm.preRoll == 0 {
 		tm.preRoll = 80 * time.Millisecond
 	}
-	return &opusTrack{r: r, dec: dec, pcm: make([]float32, 2*5760)}, tm, nil
+	return &opusTrack{r: r, dec: dec, pcm: make([]float32, 2*5760), delay: tm.delay}, tm, nil
+}
+
+// opusTo returns the converter of Opus, which decodes at Rate, to rate, of
+// a track whose codec delays its audio by delay: nil for Rate.
+func opusTo(rate int, delay time.Duration) (*converter, error) {
+	if rate == Rate {
+		return nil, nil
+	}
+	c, err := newConverter(Rate, delay, rate)
+	return &c, err
+}
+
+// opusAt converts d, Opus's frames at Rate, with the converter to, if not
+// nil: its frames from from to to, which play.
+func opusAt(to *converter, d decoded) decoded {
+	if to == nil {
+		return d
+	}
+	return to.convert(d.at+int64(d.from), d.pcm[2*d.from:2*d.to])
+}
+
+func (t *opusTrack) retune(rate int) (err error) {
+	t.to, err = opusTo(rate, t.delay)
+	return err
 }
 
 // containerOf names the kind of file r reads, by its DocType: WebM, or
@@ -274,6 +306,9 @@ func (t *opusTrack) seek(at time.Duration) error {
 		return err
 	}
 	t.dec.Reset()
+	if t.to != nil {
+		t.to.reset()
+	}
 	return nil
 }
 
@@ -294,7 +329,12 @@ func (t *opusTrack) decode() (decoded, error) {
 	} else if pad < 0 {
 		d.from = int(min(frames(-pad), int64(n)))
 	}
-	return d, nil
+	return opusAt(t.to, d), nil
 }
 
-func (t *opusTrack) end() []float32 { return nil }
+func (t *opusTrack) end() []float32 {
+	if t.to != nil {
+		return t.to.flush()
+	}
+	return nil
+}

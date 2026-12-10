@@ -61,6 +61,10 @@ type compressor struct {
 	preDelay                    [maxChannels][maxPreDelayFrames]float32
 	preDelayRead, preDelayWrite int
 	lastPreDelayFrames          int
+
+	// rate is the rate of the samples it compresses, which its times are
+	// counted in.
+	rate float32
 }
 
 func newCompressor() *compressor {
@@ -69,11 +73,16 @@ func newCompressor() *compressor {
 		ratio: uninitialized, slope: uninitialized, linearThreshold: uninitialized,
 		dbThreshold: uninitialized, dbKnee: uninitialized, kneeThreshold: uninitialized,
 		dbKneeThreshold: uninitialized, dbYKneeThreshold: uninitialized, knee: uninitialized,
-		lastPreDelayFrames: defaultPreDelayFrames,
+		lastPreDelayFrames: defaultPreDelayFrames, rate: Rate,
 	}
 	c.reset()
 	return c
 }
+
+// rated has the compressor compress samples at rate: its attack, release
+// and look-ahead last as long, the look-ahead at most maxPreDelayFrames,
+// as Blink's does.
+func (c *compressor) rated(rate int) { c.rate = float32(rate) }
 
 // reset is DynamicsCompressor::Reset.
 func (c *compressor) reset() {
@@ -124,9 +133,9 @@ func (c *compressor) process(buf []float32, ch int, dbThreshold, dbKnee, ratio, 
 	k := c.updateStaticCurveParameters(dbThreshold, dbKnee, ratio)
 	// Makeup gain with empirical/perceptual tuning.
 	linearPostGain := float32(math.Pow(float64(1/c.saturate(1, k)), float64(float32(0.6))))
-	attackFrames := max(0.001, attackTime) * Rate
-	releaseFrames := Rate * releaseTime
-	satReleaseFrames := float32(satReleaseTime) * Rate
+	attackFrames := max(0.001, attackTime) * c.rate
+	releaseFrames := c.rate * releaseTime
+	satReleaseFrames := float32(satReleaseTime) * c.rate
 	// A smooth function through four points: y = a + b·x + c·x² + d·x³ + e·x⁴.
 	a, b, cc, d, e := releaseFrames*kABase, releaseFrames*kBBase, releaseFrames*kCBase,
 		releaseFrames*kDBase, releaseFrames*kEBase
@@ -241,7 +250,7 @@ func (c *compressor) process(buf []float32, ch int, dbThreshold, dbKnee, ratio, 
 
 // setPreDelayTime reconfigures the look-ahead when its time changes.
 func (c *compressor) setPreDelayTime(seconds float32) {
-	frames := min(int(seconds*Rate), maxPreDelayFrames-1)
+	frames := min(int(seconds*c.rate), maxPreDelayFrames-1)
 	if c.lastPreDelayFrames != frames {
 		c.lastPreDelayFrames = frames
 		c.preDelay = [maxChannels][maxPreDelayFrames]float32{}

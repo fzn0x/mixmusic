@@ -5,6 +5,7 @@ package output
 import (
 	"errors"
 	"os"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -31,12 +32,14 @@ func TestPCMFormat(t *testing.T) {
 		{float32Samples, 32, 32, subtypeIEEEFloat},
 	} {
 		for _, ch := range []int{2, Surround} {
-			w := pcmFormat(ch, speakerStereo, c.f)
-			block := ch * c.size / 8
-			if w.formatTag != waveFormatExtensible || int(w.channels) != ch || int(w.bitsPerSample) != c.size ||
-				int(w.validBits) != c.valid || int(w.blockAlign) != block || w.avgBytesPerSec != uint32(Rate*block) ||
-				w.samplesPerSec != Rate || w.subFormat != c.sub || w.size != 22 {
-				t.Errorf("%+v of %d channels: %+v", c.f, ch, w)
+			for _, rate := range []int{44100, Rate, 192000} {
+				w := pcmFormat(ch, speakerStereo, c.f, rate)
+				block := ch * c.size / 8
+				if w.formatTag != waveFormatExtensible || int(w.channels) != ch || int(w.bitsPerSample) != c.size ||
+					int(w.validBits) != c.valid || int(w.blockAlign) != block || w.avgBytesPerSec != uint32(rate*block) ||
+					int(w.samplesPerSec) != rate || w.subFormat != c.sub || w.size != 22 {
+					t.Errorf("%+v of %d channels at %d Hz: %+v", c.f, ch, rate, w)
+				}
 			}
 		}
 	}
@@ -167,6 +170,88 @@ func TestExclusiveStream(t *testing.T) {
 	if md := again.first(t); !md.Exclusive {
 		t.Errorf("after the first let it go: %+v", md)
 	}
+}
+
+// TestExclusiveRate plays a second of silence on a device that isn't the
+// default one, to itself, at 44.1 kHz and at 96 kHz (#657): the stream
+// plays at the rate asked where the device takes it, else at the first of
+// exclusiveRates it takes, as Mode tells, and render makes frames at the
+// pace of that rate. It opens the device, so it runs only with
+// MIXMUSIC_AUDIO=1.
+func TestExclusiveRate(t *testing.T) {
+	dev := otherDevices(t)[0]
+	t.Logf("on %q", dev.Name)
+	for _, rate := range []int{44100, 96000} {
+		var frames atomic.Int64
+		var m modes
+		s, err := Open(Options{
+			Channels:  2,
+			Render:    func(out []float32, ch int) { clear(out); frames.Add(int64(len(out) / ch)) },
+			Failed:    func(err error) { t.Errorf("the stream failed: %v", err) },
+			Device:    dev.ID,
+			Exclusive: true,
+			Bits:      24,
+			Rate:      rate,
+			Mode:      m.tell,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		start := time.Now()
+		time.Sleep(time.Second)
+		delay := s.Delay()
+		s.Stop()
+		elapsed := time.Since(start)
+		md := m.first(t)
+		t.Logf("%d Hz: mode %+v, delay %v", rate, md, delay)
+		if !md.Exclusive {
+			t.Skipf("the device plays shared: %v", md.Shared)
+		}
+		if !slices.Contains(exclusiveRates(rate), md.Rate) {
+			t.Errorf("%d Hz: plays at %d Hz", rate, md.Rate)
+		}
+		if takes(t, dev.ID, rate) && md.Rate != rate {
+			t.Errorf("%d Hz: the device takes it, and the stream plays at %d Hz", rate, md.Rate)
+		}
+		want := elapsed.Seconds() * float64(md.Rate)
+		if got := float64(frames.Load()); got < want*0.8 || got > want*1.2+float64(md.Rate)/10 {
+			t.Errorf("%d Hz: rendered %.0f frames in %v, want about %.0f", rate, got, elapsed, want)
+		}
+		if delay <= 0 || delay > 200*time.Millisecond {
+			t.Errorf("%d Hz: delay %v", rate, delay)
+		}
+	}
+}
+
+// takes reports whether the device of the ID takes stereo at rate to
+// itself, in any format an exclusive stream asks for.
+func takes(t *testing.T, id string, rate int) bool {
+	t.Helper()
+	var ok bool
+	err := withCOM(func(e *iMMDeviceEnumerator) error {
+		d, err := e.device(id)
+		if err != nil {
+			return err
+		}
+		defer d.release()
+		c, err := d.activateClient()
+		if err != nil {
+			return err
+		}
+		defer c.release()
+		for _, f := range formatsFor(24) {
+			wf := pcmFormat(2, speakerStereo, f, rate)
+			if c.supportsExclusive(&wf) {
+				ok = true
+				break
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ok
 }
 
 // TestExclusiveVolume checks that a stream that has a device with a volume

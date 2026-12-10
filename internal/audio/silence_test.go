@@ -59,7 +59,7 @@ func gated(t *testing.T, mode Silence, ch int, pcm []float32, start time.Duratio
 	d.silence.Store(int32(mode))
 	g := newSilenceGate(d, context.Background(), src, ch, false)
 	r := newRing(frames(start), ch)
-	g.reset(start)
+	g.reset(start, Rate)
 	full := func(<-chan struct{}) bool {
 		t.Fatal("the ring filled")
 		return false
@@ -284,7 +284,7 @@ func TestSilenceFollowsTheSetting(t *testing.T) {
 	d := &deck{}
 	g := newSilenceGate(d, context.Background(), nil, ch, false)
 	r := newRing(0, ch)
-	g.reset(0)
+	g.reset(0, Rate)
 	var out []float32
 	buf := make([]float32, ch*ringFrames)
 	wait := func(<-chan struct{}) bool { t.Fatal("the ring filled"); return false }
@@ -318,7 +318,7 @@ func TestSilenceOfALiveStream(t *testing.T) {
 	d.silence.Store(int32(SilenceSkipped))
 	g := newSilenceGate(d, context.Background(), nil, 2, true)
 	r := newRing(0, 2)
-	g.reset(0)
+	g.reset(0, Rate)
 	var out []float32
 	buf := make([]float32, 2*ringFrames)
 	wait := func(<-chan struct{}) bool { t.Fatal("the ring filled"); return false }
@@ -615,7 +615,7 @@ func TestDeckLoopKeepsItsSilence(t *testing.T) {
 		part{true, 3 * time.Second}, part{false, time.Second})
 	file := wavOf(Rate, ch, in)
 	l := newDeckLoop(frames(500*time.Millisecond), frames(3*time.Second), 2)
-	d := newDeckLooping("a", 0, nil, l, SilenceSkipped, wavOpener(map[string][]byte{"a": file}), func() {})
+	d := newDeckLooping("a", 0, nil, l, SilenceSkipped, wavOpener(map[string][]byte{"a": file}), func() {}, nil)
 	defer d.close()
 	got := drain(t, d)
 	if l.failed.Load() {
@@ -633,12 +633,77 @@ func TestDeckLoopFailsAfterSilencePassed(t *testing.T) {
 	const ch = 2
 	in := trackOf(ch, part{false, time.Second}, part{true, 3 * time.Second}, part{false, 3 * time.Second})
 	file := wavOf(Rate, ch, in)
-	d := newDeckLooping("a", 0, nil, nil, SilenceSkipped, wavOpener(map[string][]byte{"a": file}), func() {})
+	d := newDeckLooping("a", 0, nil, nil, SilenceSkipped, wavOpener(map[string][]byte{"a": file}), func() {}, nil)
 	defer d.close()
 	waitFor(t, func() bool { r := d.ring.Load(); return r.drops.Load() != nil })
 	l := newDeckLoop(frames(6*time.Second), frames(time.Second), 2)
 	d.loopAt(l)
 	if !l.failed.Load() {
 		t.Error("the loop didn't fail")
+	}
+}
+
+// TestSilenceAtRate passes over the same silences of a track decoded at
+// 96 kHz as at 48 kHz (#657): a second and more of silence plays as half
+// a second, a quarter of a second of each side, joined by 10 ms, and
+// 0.8 s of it as recorded, in the track's own time at either rate.
+func TestSilenceAtRate(t *testing.T) {
+	const ch = 2
+	for _, rate := range []int{Rate, 96000} {
+		track := func(parts ...part) []float32 {
+			var pcm []float32
+			for _, p := range parts {
+				n := int(framesAt(p.d, int64(rate)))
+				from := len(pcm) / ch
+				for i := from; i < from+n; i++ {
+					for c := range ch {
+						if p.sound {
+							pcm = append(pcm, soundFrame(i, c))
+						} else {
+							pcm = append(pcm, quietFrame(i, c))
+						}
+					}
+				}
+			}
+			return pcm
+		}
+		in := track(part{true, time.Second}, part{false, 3 * time.Second}, part{true, time.Second},
+			part{false, 800 * time.Millisecond}, part{true, time.Second})
+		d := &deck{}
+		d.silence.Store(int32(SilenceSkipped))
+		g := newSilenceGate(d, context.Background(), nil, ch, false)
+		r := newRingAt(0, ch, rate)
+		g.reset(0, rate)
+		if g.keepN != framesAt(silenceKeep, int64(rate)) || g.joinN != framesAt(silenceJoin, int64(rate)) {
+			t.Fatalf("at %d Hz, the gate keeps %d frames and joins over %d", rate, g.keepN, g.joinN)
+		}
+		full := func(<-chan struct{}) bool {
+			t.Fatal("the ring filled")
+			return false
+		}
+		var out []float32
+		buf := make([]float32, ch*int(r.size))
+		take := func() {
+			n := r.readTo(buf)
+			out = append(out, buf[:ch*n]...)
+		}
+		packet := ch * rate / 50
+		for len(in) > 0 {
+			n := min(len(in), packet)
+			g.write(r, in[:n], full)
+			in = in[n:]
+			take()
+		}
+		g.end(r, full)
+		g.stop()
+		take()
+		// 3.8 s of sound and kept silence, and 0.5 s of the 3 s.
+		want := 4300 * time.Millisecond
+		if got := durationAt(int64(len(out)/ch), int64(rate)); got != want {
+			t.Errorf("at %d Hz, %v plays, want %v", rate, got, want)
+		}
+		if got := durationAt(r.dropped(r.write.Load()), int64(rate)); got != 2500*time.Millisecond {
+			t.Errorf("at %d Hz, %v of the track passed over, want 2.5 s", rate, got)
+		}
 	}
 }

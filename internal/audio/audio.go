@@ -19,8 +19,11 @@ import (
 var License string
 
 const (
-	// Rate is the sample rate of everything the engine plays, in Hz: Opus
-	// decodes to it, AAC is converted to it, and the device plays it.
+	// Rate is the sample rate the engine plays at, in Hz, but while its
+	// output has its device to itself: Opus decodes to it, the other
+	// codecs are converted to it, and the device plays it. An output that
+	// has its device to itself plays each track at its own rate where the
+	// device takes it (#657), which the engine then plays at: Engine.rate.
 	Rate = 48000
 	// quantum is the frames the engine processes at a time, as Web Audio
 	// does: its parameters move from one to the next.
@@ -31,14 +34,21 @@ const (
 // does: v(t) = target + (v0 - target)·e^(-t/τ).
 type smoother struct {
 	value, target float64
-	// k is the share of the distance covered by a sample.
-	k float64
+	// k is the share of the distance covered by a sample, at the rate of
+	// the samples, and tau the time constant, in seconds.
+	k, tau float64
 }
 
-// newSmoother returns a smoother at v, with time constant tau in seconds.
-func newSmoother(v, tau float64) smoother {
-	return smoother{value: v, target: v, k: 1 - math.Exp(-1/(tau*Rate))}
+// newSmoother returns a smoother at v, with time constant tau in seconds,
+// of samples at rate.
+func newSmoother(v, tau float64, rate int) smoother {
+	s := smoother{value: v, target: v, tau: tau}
+	s.at(rate)
+	return s
 }
+
+// at has the smoother move as fast in time for samples at rate.
+func (s *smoother) at(rate int) { s.k = 1 - math.Exp(-1/(s.tau*float64(rate))) }
 
 // next returns the value of the next sample.
 func (s *smoother) next() float64 {

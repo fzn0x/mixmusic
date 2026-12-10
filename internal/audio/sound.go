@@ -35,17 +35,19 @@ const (
 	// crossfeedFeed is how far below the side its copy plays in the other
 	// ear, at the low notes, at full crossfeed: 4.5 dB.
 	crossfeedFeed = 4.5
-	// crossfeedDelay is the samples the copy waits, besides the low-pass's
-	// own delay, 0.23 ms: about 0.3 ms in all, as a speaker to one side
-	// reaches the far ear later.
+	// crossfeedDelay is the samples the copy waits at Rate, besides the
+	// low-pass's own delay, 0.23 ms: about 0.3 ms in all, as a speaker to
+	// one side reaches the far ear later. crossfeedLine holds as long at
+	// the highest rate an output plays, 768 kHz.
 	crossfeedDelay = 4
+	crossfeedLine  = 16 * crossfeedDelay
 	// MaxWidth is the widest Width.
 	MaxWidth = 2
 )
 
 // crossfeedPole is the share of the distance to the input the copy's
-// one-pole low-pass covers each sample.
-var crossfeedPole = 1 - math.Exp(-2*math.Pi*crossfeedHz/Rate)
+// one-pole low-pass covers each sample at rate.
+func crossfeedPole(rate int) float64 { return 1 - math.Exp(-2*math.Pi*crossfeedHz/float64(rate)) }
 
 // crossfeedGain is the copy's gain, relative to the side, at full
 // crossfeed.
@@ -55,22 +57,39 @@ var crossfeedGain = math.Pow(10, -crossfeedFeed/20)
 type sound struct {
 	width, crossfeed, mono, balance smoother
 	// The crossfeed's memory: each side's low-pass, and the last of them,
-	// which the other side hears late, from at on.
-	low  [2]float64
-	late [2][crossfeedDelay]float64
-	at   int
+	// which the other side hears delay samples late, from at on; pole is
+	// its low-pass's, of samples at rate.
+	low       [2]float64
+	late      [2][crossfeedLine]float64
+	at, delay int
+	pole      float64
+	rate      int
 	// fed is whether the crossfeed ran the last quantum: one that starts
 	// again starts from silence.
 	fed bool
 }
 
 func newSound() *sound {
-	return &sound{
-		width:     newSmoother(1, glide),
-		crossfeed: newSmoother(0, glide),
-		mono:      newSmoother(0, glide),
-		balance:   newSmoother(0, glide),
+	f := &sound{
+		width:     newSmoother(1, glide, Rate),
+		crossfeed: newSmoother(0, glide, Rate),
+		mono:      newSmoother(0, glide, Rate),
+		balance:   newSmoother(0, glide, Rate),
 	}
+	f.rated(Rate)
+	return f
+}
+
+// rated has the stages play samples at rate: their glides, the copy's
+// low-pass and its wait last as long, from silence.
+func (f *sound) rated(rate int) {
+	f.rate = rate
+	for _, s := range []*smoother{&f.width, &f.crossfeed, &f.mono, &f.balance} {
+		s.at(rate)
+	}
+	f.pole = crossfeedPole(rate)
+	f.delay = min(max(1, int(math.Round(crossfeedDelay*float64(rate)/Rate))), crossfeedLine)
+	f.fed = false
 }
 
 // set has the stages glide to s.
@@ -137,18 +156,19 @@ func (f *sound) widen(buf []float32) {
 func (f *sound) feed(buf []float32) {
 	if !f.fed {
 		f.low = [2]float64{}
-		f.late = [2][crossfeedDelay]float64{}
+		f.late = [2][crossfeedLine]float64{}
+		f.at = 0
 		f.fed = true
 	}
 	for i := 0; i < len(buf); i += 2 {
 		g := f.crossfeed.next() * crossfeedGain
 		share := g / (1 + g)
 		l, r := float64(buf[i]), float64(buf[i+1])
-		f.low[0] += crossfeedPole * (l - f.low[0])
-		f.low[1] += crossfeedPole * (r - f.low[1])
+		f.low[0] += f.pole * (l - f.low[0])
+		f.low[1] += f.pole * (r - f.low[1])
 		lateL, lateR := f.late[0][f.at], f.late[1][f.at]
 		f.late[0][f.at], f.late[1][f.at] = f.low[0], f.low[1]
-		f.at = (f.at + 1) % crossfeedDelay
+		f.at = (f.at + 1) % f.delay
 		d := share * (lateR - lateL)
 		buf[i], buf[i+1] = float32(l+d), float32(r-d)
 	}

@@ -59,8 +59,10 @@ engine, from its files, which the engine tells apart by their first bytes:
 | AAC in MP4 (`.m4a`) | `aac`, after `mp4` | AAC-LC, as YouTube's |
 
 - **Any rate, any channels.** A file's audio is converted to 48 kHz by
-  `resample`, and more than two channels are mixed down to stereo, as
-  ITU-R BS.775 mixes 5.1 down, scaled so that they don't clip.
+  `resample`, or, with [Exclusive mode](#exclusive-mode) on, plays at its
+  own rate where the device takes it, and more than two channels are mixed
+  down to stereo, as ITU-R BS.775 mixes 5.1 down, scaled so that they
+  don't clip.
 - **The decoders MixMusic didn't write**, go-mp3's and Vorbis's, run
   guarded: a file made to break one fails as a broken file, and never
   stops MixMusic. Every reader of files, MixMusic's own and theirs, is
@@ -68,12 +70,21 @@ engine, from its files, which the engine tells apart by their first bytes:
 
 ## Resampling
 
-The engine plays everything at 48 kHz, the rate Opus decodes to. YouTube's
-AAC is at 44.1 kHz (22.05 kHz for a live stream with data saver), so
-`resample` converts it: a polyphase filter of Kaiser-windowed sincs, with
-exact coefficients for each of its phases, 160 of them from 44.1 to 48 kHz.
-From 44.1 kHz, it passes everything below 20 kHz untouched, within
-0.001 dB, and keeps the images and aliases it makes 100 dB below the sound.
+The engine plays everything at 48 kHz, the rate Opus decodes to, unless
+[Exclusive mode](#exclusive-mode) is on. YouTube's AAC is at 44.1 kHz
+(22.05 kHz for a live stream with data saver), so `resample` converts it:
+a polyphase filter of Kaiser-windowed sincs, with exact coefficients for
+each of its phases, 160 of them from 44.1 to 48 kHz. From 44.1 kHz, it
+passes everything below 20 kHz untouched, within 0.001 dB, and keeps the
+images and aliases it makes 100 dB below the sound.
+
+With Exclusive mode on, the engine plays at the rate of its output, which
+plays each track at the track's own rate where the device takes it: a
+track at that rate isn't converted at all, as the converter passes it as
+it is. A track the device can't take at its own rate is converted the
+same way to the rate the device plays in its place, as cleanly as 44.1 to
+48 kHz: from 44.1 to 88.2 kHz, it passes everything below 20 kHz within
+0.001 dB, its images 100 dB down.
 
 ## What a track goes through
 
@@ -108,7 +119,10 @@ they don't click.
 ## The output on each system
 
 The engine plays 32-bit float audio at 48 kHz on the system's default
-output device, in stereo, or in 5.1 where the device has it, and follows
+output device, or at the rate its output asks the system for, as
+[Exclusive mode](#exclusive-mode) asks for a track's own, which the
+system converts to the device's own on a device it shares, in stereo, or
+in 5.1 where the device has it, and follows
 the default device when you change it. It renders 10 ms of audio at a
 time, at most 40 ms ahead of the device. After a second of silence, as
 when you pause, it lets the device go, so that the computer can sleep;
@@ -158,17 +172,29 @@ while MixMusic runs.
 With [Exclusive mode](playing-music.md#exclusive-mode) on, on Windows,
 the output opens the device chosen in WASAPI's exclusive mode: event
 driven, a period of the device at a time (10 ms on most, from 10 to
-50 ms), at 48 kHz, in 2 channels, or 6 where 5.1 plays today, with no
-conversion by Windows. It asks the device, in turn, for the narrowest
+50 ms), at the track's own rate, in 2 channels, or 6 where 5.1 plays
+today, with no conversion by Windows. It asks for the track's rate
+first; a device that doesn't take it gets the higher rates of the same
+family, 88.2, 176.4, 352.8 and 705.6 kHz for 44.1 kHz, or 96, 192, 384
+and 768 kHz for 48 kHz, and then the nearest of those ten standard
+rates, which the engine converts the track to. At each rate, it asks the
+device, in turn, for the narrowest
 integers that hold the track's samples, as the file tells them (16 bits
 for 16, 24 bits, in 32 or packed in 3 bytes, for 24), then wider ones,
 then 32-bit floats, then 16 bits; a stream, whose samples are floats,
 asks for floats first, then the widest integers. The engine renders
 floats, which 16 and 24 bits hold exactly for a track of as many bits;
 only samples cut to 16 bits are dithered, with noise of triangular
-distribution of one step, and silence stays silent. A track of other
-bits than the output was opened for opens it again for its own, with a
-short gap.
+distribution of one step, and silence stays silent.
+
+The next track at the same rate and the same bits follows on its very
+next sample, as with Crossfade off. A track of another rate or other
+bits than the output was opened for opens it again for its own: the
+output plays out what it holds, the new track waits silent at its start,
+and it plays from there once the device opened again, after a short gap.
+YouTube's Opus plays at 48 kHz and its AAC (formats 140 and 141) at
+44.1 kHz, unconverted. Without Exclusive mode, everything plays at
+48 kHz, as before.
 
 While it's on, the engine sets aside every stage that changes the
 samples: the equalizer and those after it, Volume levelling, Even

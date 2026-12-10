@@ -196,6 +196,9 @@ type Loaded struct {
 	// Played is what the output that plays told it plays: the zero
 	// Played while no output plays, or it told nothing.
 	Played Played
+	// Rate is the rate the engine plays at, while an output plays: Rate,
+	// or, while Exact, the one the output plays the track at (#657).
+	Rate int
 	// Volume is the volume's position, from 0 to 1.
 	Volume float64
 	// Gain is the gain the engine plays the volume at: 1 while the device
@@ -214,7 +217,7 @@ func (e *Engine) Loaded() (Loaded, bool) {
 	l := Loaded{EvenLoudness: e.loudness && !e.exact, Levelling: e.normalize && !e.exact, Exact: e.exact,
 		Volume: e.vol, Gain: e.masterGain(), Mixing: e.fading && e.decks[1-e.active] != nil}
 	if e.out != nil {
-		l.Played = e.played
+		l.Played, l.Rate = e.played, e.rate
 	}
 	e.mu.Unlock()
 	if d == nil {

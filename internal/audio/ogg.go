@@ -52,6 +52,9 @@ type oggOpusTrack struct {
 	// that the packet read next starts at.
 	next int64
 	pcm  []float32
+	// to converts its frames to another rate than Rate: nil for none.
+	to    *converter
+	delay time.Duration
 }
 
 // openOggOpus returns the Opus track of r, whose OpusHead is head.
@@ -77,7 +80,12 @@ func openOggOpus(r *ogg.Reader, head []byte) (track, timing, error) {
 	if last > 0 {
 		tm.total = duration(last)
 	}
-	return &oggOpusTrack{r: r, dec: dec, ch: h.channels, pcm: make([]float32, 2*5760)}, tm, nil
+	return &oggOpusTrack{r: r, dec: dec, ch: h.channels, pcm: make([]float32, 2*5760), delay: tm.delay}, tm, nil
+}
+
+func (t *oggOpusTrack) retune(rate int) (err error) {
+	t.to, err = opusTo(rate, t.delay)
+	return err
 }
 
 func (t *oggOpusTrack) channels() int { return 2 }
@@ -89,6 +97,9 @@ func (t *oggOpusTrack) seek(at time.Duration) error {
 	}
 	t.next = start
 	t.dec.Reset()
+	if t.to != nil {
+		t.to.reset()
+	}
 	return nil
 }
 
@@ -110,10 +121,15 @@ func (t *oggOpusTrack) decode() (decoded, error) {
 		d.to = int(max(0, t.p.Granule-t.next))
 	}
 	t.next += int64(n)
-	return d, nil
+	return opusAt(t.to, d), nil
 }
 
-func (t *oggOpusTrack) end() []float32 { return nil }
+func (t *oggOpusTrack) end() []float32 {
+	if t.to != nil {
+		return t.to.flush()
+	}
+	return nil
+}
 
 // vorbisCodec decodes the Vorbis of an Ogg file, with the decoder of
 // jfreymuth/vorbis.

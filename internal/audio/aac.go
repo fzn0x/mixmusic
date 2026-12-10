@@ -20,8 +20,9 @@ type frameDecoder interface {
 }
 
 // mp4Track is the audio track of an MP4 file: AAC-LC, as YouTube serves it
-// at 44.1 kHz, in stereo, or HE-AAC, or the AC-3 and E-AC-3 of its 5.1
-// surround, in six channels; converted to Rate.
+// at 44.1 kHz, in stereo, or HE-AAC, at the rate SBR doubles its core's
+// to, or the AC-3 and E-AC-3 of its 5.1 surround, in six channels;
+// converted to Rate, or to the rate retune asks.
 type mp4Track struct {
 	r   *mp4.Reader
 	dec frameDecoder
@@ -36,8 +37,8 @@ type mp4Track struct {
 	// a sample decodes to at most.
 	ch, frameLength int
 	// rate is the track's sampling frequency. The converter makes up frames
-	// at Rate of each down frames at rate, the two rates divided by their
-	// greatest common divisor.
+	// at its rate of each down frames at rate, the two rates divided by
+	// their greatest common divisor.
 	rate     int64
 	up, down int64
 	// slack is how many frames short of its frame a packet's duration may
@@ -46,10 +47,11 @@ type mp4Track struct {
 	slack int64
 	// origin is the track's first frame that plays, after the codec delay,
 	// at its rate, and originAt the frame of the stream that plays it, the
-	// codec delay at Rate. The converter's output falls on the frames at
-	// Rate from originAt on when its input starts a multiple of down frames
-	// from origin.
+	// codec delay at the converter's rate. The converter's output falls on
+	// its frames from originAt on when its input starts a multiple of down
+	// frames from origin.
 	origin, originAt int64
+	delay            time.Duration
 	// After a seek, the first packet tells drop, the frames the converter
 	// is not given, so that its input starts at such a frame, and at, the
 	// frame of the stream its output starts at.
@@ -146,32 +148,43 @@ func openAC3(r *mp4.Reader, t mp4.Track) (track, timing, error) {
 // ch channels at rate, of up to frameLength frames a sample; the decoding
 // after a seek starts preRoll frames before its target.
 func newMP4Track(r *mp4.Reader, t mp4.Track, dec frameDecoder, surround *ac3.Decoder, rate, ch, frameLength, preRoll int) (track, timing, error) {
-	rs, err := resample.New(rate, Rate, ch)
-	if err != nil {
-		return nil, timing{}, fmt.Errorf("%w (%v)", errUnsupported, err)
-	}
 	r64 := int64(rate)
-	g := gcd(r64, Rate)
 	tm := timing{
 		delay:   t.CodecDelay,
 		preRoll: time.Duration(preRoll) * time.Second / time.Duration(rate),
 		total:   r.Duration(),
 	}
 	tr := &mp4Track{
-		r: r, dec: dec, surround: surround, rs: rs,
+		r: r, dec: dec, surround: surround,
 		ch: ch, frameLength: frameLength,
-		rate: r64, up: Rate / g, down: r64 / g,
-		origin:   framesAt(tm.delay, r64),
-		originAt: frames(tm.delay),
-		frame:    make([]float32, ch*frameLength),
-		// The converter gives the frames of the input it holds back with
-		// those of a frame, or at the end.
-		pcm: make([]float32, ch*(rs.MaxOutput(frameLength)+rs.Latency())),
+		rate: r64, delay: tm.delay,
+		origin: framesAt(tm.delay, r64),
+		frame:  make([]float32, ch*frameLength),
+	}
+	if err := tr.retune(Rate); err != nil {
+		return nil, timing{}, err
 	}
 	if scale := int64(t.Timescale); scale != r64 {
 		tr.slack = (r64 + scale - 1) / scale
 	}
 	return tr, tm, nil
+}
+
+// retune has the track's converter convert to rate.
+func (t *mp4Track) retune(rate int) error {
+	rs, err := resample.New(int(t.rate), rate, t.ch)
+	if err != nil {
+		return fmt.Errorf("%w (%v)", errUnsupported, err)
+	}
+	to := int64(rate)
+	g := gcd(t.rate, to)
+	t.rs, t.up, t.down = rs, to/g, t.rate/g
+	t.originAt = framesAt(t.delay, to)
+	// The converter gives the frames of the input it holds back with those
+	// of a frame, or at the end.
+	t.pcm = make([]float32, t.ch*(rs.MaxOutput(t.frameLength)+rs.Latency()))
+	t.started = false
+	return nil
 }
 
 func (t *mp4Track) channels() int { return t.ch }
@@ -240,12 +253,6 @@ func (t *mp4Track) decode() (decoded, error) {
 func (t *mp4Track) end() []float32 {
 	n := t.rs.Flush(t.pcm)
 	return t.pcm[:t.ch*n]
-}
-
-// framesAt converts a duration to frames at rate, rounded.
-func framesAt(d time.Duration, rate int64) int64 {
-	s, ns := int64(d/time.Second), int64(d%time.Second)
-	return s*rate + (ns*rate+int64(time.Second)/2)/int64(time.Second)
 }
 
 func gcd(a, b int64) int64 {

@@ -407,8 +407,14 @@ func playingLine(info app.TrackInfo) string {
 		how = locales.TrackInfoEngineSurround(how)
 	}
 	line := locales.TrackInfoEngineLine(how)
-	if r := e.Format.SampleRate; r > 0 && r != audio.Rate {
-		line = locales.TrackInfoEngineConverted(line, kilohertz(audio.Rate))
+	// The engine plays at Rate, or, while exclusive mode is on, at the
+	// rate the output plays the track at (#657).
+	plays := audio.Rate
+	if e.Rate > 0 {
+		plays = e.Rate
+	}
+	if r := e.Format.SampleRate; r > 0 && r != plays {
+		line = locales.TrackInfoEngineConverted(line, kilohertz(plays))
 	}
 	return line
 }

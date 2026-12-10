@@ -2,11 +2,11 @@ package app
 
 // Exclusive mode (#658): MixMusic's own player takes the output device
 // chosen to itself, on Windows, with its effects set aside, so that the
-// tracks reach the device as they are. The engine opens its outputs so
-// while the settings ask for it (startNativeWith), and the windows hear
-// how the last one played: to itself, of which format, or shared, and
-// why, which is kept for the device and the format it asked for, until
-// either changes.
+// tracks reach the device as they are, each at its own rate where the
+// device takes it (#657). The engine opens its outputs so while the
+// settings ask for it (startNativeWith), and the windows hear how the last
+// one played: to itself, of which format, or shared, and why, which is
+// kept for the device and the format it asked for, until either changes.
 
 import (
 	"github.com/fzn0x/mixmusic/internal/audio"
@@ -24,9 +24,11 @@ type Exclusive struct {
 	// Device is the device chosen.
 	Device settings.OutputDevice
 	// Told is set once an output on it told how it plays, as Mode says:
-	// to itself, or shared, and why.
-	Told bool
-	Mode output.Mode
+	// to itself, or shared, and why. Asked is the rate that output was
+	// asked for, the track's.
+	Told  bool
+	Mode  output.Mode
+	Asked int
 }
 
 // exclusiveState is what the app keeps of exclusive mode, in outputState.
@@ -44,8 +46,8 @@ type exclusiveState struct {
 // exclusiveKey is the device and the format an output asked for: Mode is
 // kept until either changes.
 type exclusiveKey struct {
-	device         string
-	bits, channels int
+	device               string
+	bits, channels, rate int
 }
 
 // Exclusive returns how MixMusic's own player plays on the output device
@@ -56,7 +58,7 @@ func (p *Player) Exclusive() Exclusive {
 	defer o.mu.Unlock()
 	x := Exclusive{On: o.excl.on, Device: o.chosen}
 	if o.excl.on && o.excl.told != nil {
-		x.Told, x.Mode = true, *o.excl.told
+		x.Told, x.Mode, x.Asked = true, *o.excl.told, o.excl.key.rate
 	}
 	return x
 }
@@ -117,7 +119,8 @@ func (a *App) exclusiveOutput() bool {
 // chose another device since, and tells the windows when it changed.
 func (a *App) outputMode(chosen settings.OutputDevice, opts audio.OutputOptions, m output.Mode) {
 	if opts.Played != nil {
-		opts.Played(audio.Played{Exclusive: m.Exclusive, Bits: m.Bits, Float: m.Float, Channels: m.Channels, DeviceVolume: m.DeviceVolume})
+		opts.Played(audio.Played{Exclusive: m.Exclusive, Bits: m.Bits, Float: m.Float, Rate: m.Rate, Channels: m.Channels,
+			DeviceVolume: m.DeviceVolume})
 	}
 	o := &a.output
 	o.mu.Lock()
@@ -125,9 +128,9 @@ func (a *App) outputMode(chosen settings.OutputDevice, opts audio.OutputOptions,
 		o.mu.Unlock()
 		return
 	}
-	same := o.excl.told != nil && o.excl.told.Equal(m)
-	o.excl.told = &m
-	o.excl.key = exclusiveKey{device: chosen.ID, bits: opts.Bits, channels: opts.Channels}
+	key := exclusiveKey{device: chosen.ID, bits: opts.Bits, channels: opts.Channels, rate: opts.Rate}
+	same := o.excl.told != nil && o.excl.told.Equal(m) && o.excl.key == key
+	o.excl.told, o.excl.key = &m, key
 	fns := o.excl.watchers
 	o.mu.Unlock()
 	if !same {

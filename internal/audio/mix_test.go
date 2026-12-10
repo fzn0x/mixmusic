@@ -19,7 +19,7 @@ func newMixEngine(t *testing.T) (*Engine, *fakeDevice, *recorder) {
 	rec := newRecorder()
 	e := NewEngine(fileOpener, dev.start, mixRecorder{rec})
 	dev.e = e
-	e.master = newSmoother(1, glide)
+	e.master = newSmoother(1, glide, Rate)
 	t.Cleanup(e.Close)
 	return e, dev, rec
 }

@@ -70,8 +70,8 @@ const (
 	// errors of a system without an output device.
 	errCannotStart   = -66681
 	errInvalidDevice = -66683
-	// aqBuffers is how many buffers a queue holds, of periodFrames each:
-	// bufferDuration in all.
+	// aqBuffers is how many buffers a queue holds, of a period each, 10
+	// ms: bufferDuration in all.
 	aqBuffers = int(int64(Rate)*int64(bufferDuration)/int64(time.Second)) / periodFrames
 
 	kAudioQueuePropertyChannelLayout = 0x6171636C // 'aqcl'
@@ -168,9 +168,11 @@ func outputChannels() int {
 // on the device its Options name, while that one is there.
 type Stream struct {
 	render func([]float32, int)
-	// asked is the channels the stream asks for, and want the UID of the
-	// device it asks for, "" for the default.
+	// asked is the channels the stream asks for, rate the rate it plays
+	// at, which Core Audio converts to the device's, and want the UID of
+	// the device it asks for, "" for the default.
 	asked int
+	rate  int
 	want  string
 	avoid avoid
 	mover *mover
@@ -205,7 +207,7 @@ func Open(o Options) (*Stream, error) {
 	if err := loadAudioToolbox(); err != nil {
 		return nil, err
 	}
-	s := &Stream{render: o.Render, asked: o.Channels, want: o.Device, mover: newMover(o),
+	s := &Stream{render: o.Render, asked: o.Channels, rate: rateOf(o.Rate), want: o.Device, mover: newMover(o),
 		stop: make(chan struct{}), done: make(chan struct{})}
 	q, err := s.open()
 	if err != nil {
@@ -265,7 +267,7 @@ func (s *Stream) open() (*queue, error) {
 // default device when it's "".
 func (s *Stream) start(channels int, uid string) (*queue, error) {
 	desc := audioStreamBasicDescription{
-		sampleRate:       Rate,
+		sampleRate:       float64(s.rate),
 		formatID:         kAudioFormatLinearPCM,
 		formatFlags:      kAudioFormatFlagsNativeFloatPacked,
 		bytesPerPacket:   uint32(channels * 4),
@@ -301,7 +303,7 @@ func (s *Stream) start(channels int, uid string) (*queue, error) {
 	// with an underrun.
 	for range aqBuffers {
 		var b *audioQueueBuffer
-		if st := audioQueueAllocateBuffer(q.q, uint32(periodFrames*channels*4), &b); st != 0 {
+		if st := audioQueueAllocateBuffer(q.q, uint32(periodOf(s.rate)*channels*4), &b); st != 0 {
 			return fail(osStatus("AudioQueueAllocateBuffer", st))
 		}
 		if err := s.fill(q, b); err != nil {
@@ -337,7 +339,7 @@ func (s *Stream) Delay() time.Duration {
 	if q == nil {
 		return 0
 	}
-	return time.Duration(q.queued.Load()*periodFrames) * time.Second / Rate
+	return time.Duration(q.queued.Load()) * 10 * time.Millisecond
 }
 
 func (s *Stream) run() error {
@@ -401,7 +403,7 @@ func (s *Stream) move() error {
 // fill renders a period into b and queues it on q, turning a panic of
 // render into an error.
 func (s *Stream) fill(q *queue, b *audioQueueBuffer) (err error) {
-	out := unsafe.Slice((*float32)(b.audioData), periodFrames*q.channels)
+	out := unsafe.Slice((*float32)(b.audioData), periodOf(s.rate)*q.channels)
 	defer func() {
 		if v := recover(); v != nil {
 			clear(out)

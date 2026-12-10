@@ -30,7 +30,7 @@ func (f *fadeAway) gain() float64 {
 // that start meanwhile play silent too.
 func (e *Engine) FadeAway(d time.Duration) {
 	e.mu.Lock()
-	e.away.phase.to(1, d)
+	e.away.phase.to(1, d, e.rate)
 	e.mu.Unlock()
 }
 
@@ -38,6 +38,6 @@ func (e *Engine) FadeAway(d time.Duration) {
 // full over d, at once for none.
 func (e *Engine) FadeBack(d time.Duration) {
 	e.mu.Lock()
-	e.away.phase.to(0, d)
+	e.away.phase.to(0, d, e.rate)
 	e.mu.Unlock()
 }

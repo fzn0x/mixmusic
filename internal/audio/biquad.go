@@ -38,11 +38,11 @@ type biquad struct {
 
 // set computes the coefficients of a filter at frequency hz, of quality q
 // (for peaking, the shelves of a Q and the low-pass and high-pass) and gain
-// in dB (for peaking and the shelves), as Blink's SetLowShelfParams,
-// SetHighShelfParams and SetPeakingParams do, and the cookbook's LPF and
-// HPF.
-func (f *biquad) set(kind filterKind, hz, q, gain float64) {
-	frequency := min(max(hz/(Rate/2), 0), 1)
+// in dB (for peaking and the shelves), for samples at rate, as Blink's
+// SetLowShelfParams, SetHighShelfParams and SetPeakingParams do, and the
+// cookbook's LPF and HPF.
+func (f *biquad) set(kind filterKind, hz, q, gain float64, rate int) {
+	frequency := min(max(hz/(float64(rate)/2), 0), 1)
 	a := pow10(gain / 40)
 	switch kind {
 	case lowShelf, highShelf, lowShelfQ, highShelfQ:

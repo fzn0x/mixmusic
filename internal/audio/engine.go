@@ -130,6 +130,15 @@ type Engine struct {
 	exact   bool
 	played  Played
 	outBits int
+	// rate is the rate the engine plays at: the one it asked its output
+	// for, or the one the output told it plays at; outRate is the one it
+	// asked the output that plays or starts for, 0 while none does; tune
+	// is what the decks decode their tracks for; and draining is set while
+	// an output that stops for another plays what it holds (rate.go).
+	rate     int
+	outRate  int
+	tune     atomic.Pointer[tuning]
+	draining bool
 	// The audio thread's buffers: a quantum, the rest of the last one, and
 	// each deck's frames. bus is the channels of the quantum, as the output
 	// asked for them last.
@@ -176,13 +185,16 @@ func NewEngineOf(open Opener, start OutputOpener, events Events) *Engine {
 		sound:  newSound(),
 		corr:   newCorrection(),
 		comp:   newCompressor(),
-		master: newSmoother(0.64, glide), // the gain of the volume 0.8 saved
+		master: newSmoother(0.64, glide, Rate), // the gain of the volume 0.8 saved
 		vol:    volume.Of(0.8),
 		an:     newAnalyser(),
 		bus:    2,
+		rate:   Rate,
 		notify: make(chan struct{}, 1),
 		closed: make(chan struct{}),
 	}
+	e.mood.orbit.rate = Rate
+	e.tune.Store(&atRate)
 	e.wg.Add(1)
 	go e.loop()
 	return e
@@ -193,6 +205,13 @@ func (e *Engine) Close() {
 	e.Stop()
 	close(e.closed)
 	e.wg.Wait()
+}
+
+// newDeck starts a deck of url at start, looping loop, if not nil, passing
+// over its silences as the engine does, at the engine's tuning. Its caller
+// holds mu.
+func (e *Engine) newDeck(url string, start time.Duration, loop *deckLoop) *deck {
+	return newDeckLooping(url, start, e.skips[url], loop, e.silence, e.open, e.wake, &e.tune)
 }
 
 func (e *Engine) wake() {
@@ -220,7 +239,7 @@ func (e *Engine) Load(url string, cue Cue) error {
 	} else {
 		stale = append(stale, e.decks[e.active], e.decks[other])
 		e.decks[other] = nil
-		e.decks[e.active] = newDeckSilent(url, cue.Start, e.skips[url], e.silence, e.open, e.wake)
+		e.decks[e.active] = e.newDeck(url, cue.Start, nil)
 	}
 	d := e.decks[e.active]
 	d.gain = ramp{value: 1, target: 1}
@@ -256,7 +275,7 @@ func (e *Engine) Preload(url string, cue Cue) {
 	var stale *deck
 	if d := e.decks[other]; d == nil || d.url != url {
 		stale = d
-		e.decks[other] = newDeckSilent(url, 0, e.skips[url], e.silence, e.open, e.wake)
+		e.decks[other] = e.newDeck(url, 0, nil)
 		e.levels[other] = ramp{}
 	}
 	e.decks[other].speed = clampSpeed(cue.Speed)
@@ -289,7 +308,7 @@ func (e *Engine) Crossfade(url string, d time.Duration, cue Cue) error {
 	blend, loop := e.loopsOf(cue, at)
 	if dk := e.decks[to]; dk == nil || dk.url != url {
 		stale = append(stale, dk)
-		e.decks[to] = newDeckLooping(url, cue.Start, e.skips[url], loop, e.silence, e.open, e.wake)
+		e.decks[to] = e.newDeck(url, cue.Start, loop)
 	} else if cue.Start != 0 || !dk.fresh() || loop != nil {
 		dk.seekWith(cue.Start, loop)
 	}
@@ -306,7 +325,7 @@ func (e *Engine) Crossfade(url string, d time.Duration, cue Cue) error {
 		return nil
 	}
 	if out := e.decks[from]; out != nil {
-		out.gain.to(out.gain.value, 0) // until url's audio comes
+		out.gain.over(out.gain.value, 0) // until url's audio comes
 	}
 	e.decks[to].gain = ramp{}
 	e.levels[to] = ramp{value: 1, target: 1}
@@ -348,18 +367,18 @@ func (e *Engine) followFade(in *deck, r *ring, n int) {
 		if !e.fadeHeld {
 			e.fadeHeld = true
 			in.gain = ramp{}
-			out.gain.to(out.gain.value, 0)
+			out.gain.over(out.gain.value, 0)
 		}
 	case n > 0 && e.fadeHeld:
 		e.fadeHeld = false
-		span := frames(e.fadeFor)
+		span := framesAt(e.fadeFor, int64(e.rate))
 		left, known := out.left()
 		if known {
 			span = min(span, left)
 		}
 		in.gain = ramp{}
 		switch {
-		case known && left < frames(lateFade):
+		case known && left < framesAt(lateFade, int64(e.rate)):
 			out.gain.over(0, span)
 			in.gain = ramp{value: 1, target: 1}
 			e.endBlend(true)
@@ -400,9 +419,9 @@ func (e *Engine) Play() error {
 		e.mu.Unlock()
 		return nil
 	}
-	e.levels[e.active].to(1, pauseFade)
+	e.levels[e.active].to(1, pauseFade, e.rate)
 	if e.fading && e.decks[1-e.active] != nil {
-		e.levels[1-e.active].to(1, pauseFade)
+		e.levels[1-e.active].to(1, pauseFade, e.rate)
 	}
 	wasPaused := e.paused
 	e.paused = false
@@ -429,7 +448,7 @@ func (e *Engine) Pause() {
 	wasPaused := e.paused
 	e.paused = true
 	for i := range e.levels {
-		e.levels[i].to(0, pauseFade)
+		e.levels[i].to(0, pauseFade, e.rate)
 	}
 	e.mu.Unlock()
 	if !wasPaused {
@@ -591,7 +610,7 @@ func (e *Engine) trimOf(d *deck, frames bool) *smoother {
 		d.trim.target = target
 		d.trim.settled()
 	case frames:
-		d.trim = newSmoother(target, glide)
+		d.trim = newSmoother(target, glide, e.rate)
 		d.trimmed = true
 	}
 	return &d.trim
@@ -614,7 +633,7 @@ func (e *Engine) position() time.Duration {
 	if d == nil {
 		return 0
 	}
-	pos := duration(d.heard())
+	pos := d.ring.Load().time(d.heard())
 	if e.out != nil && !e.paused {
 		// What waits to be heard plays the track at the deck's rate.
 		pos -= time.Duration(float64(e.out.Delay()) * d.rate())
@@ -646,9 +665,13 @@ func (e *Engine) ensureOutput() error {
 	e.mu.Lock()
 	e.unplayed()
 	o := e.outputOptions()
+	e.asking(o)
 	e.mu.Unlock()
 	out, err := e.start(o)
 	if err != nil {
+		e.mu.Lock()
+		e.outRate = 0
+		e.mu.Unlock()
 		return err
 	}
 	e.mu.Lock()
@@ -662,25 +685,34 @@ func (e *Engine) ensureOutput() error {
 }
 
 // restartOutput starts the output that plays again, when it was asked for
-// other channels than the engine asks for now, or always. One that fails
-// to start fails as one that stops of itself does.
+// other channels than the engine asks for now, or always: the one that
+// plays plays what it holds first (drain). One that fails to start fails
+// as one that stops of itself does.
 func (e *Engine) restartOutput(always bool) {
 	e.outMu.Lock()
 	defer e.outMu.Unlock()
 	e.mu.Lock()
-	out, o := e.out, e.outputOptions()
-	if out == nil || !always && e.outChannels == o.Channels {
+	out := e.out
+	if out == nil || !always && e.outChannels == e.outputChannels() {
 		e.mu.Unlock()
 		return
 	}
 	e.out = nil
 	e.mu.Unlock()
-	out.Stop()
+	e.drain(out)
 	e.mu.Lock()
 	e.unplayed()
+	e.silentFor = 0
+	// What to ask of the next is known once the one before played out:
+	// the track that plays may have changed meanwhile.
+	o := e.outputOptions()
+	e.asking(o)
 	e.mu.Unlock()
 	next, err := e.start(o)
 	if err != nil {
+		e.mu.Lock()
+		e.outRate = 0
+		e.mu.Unlock()
 		e.outputFailed(err)
 		return
 	}
@@ -690,13 +722,22 @@ func (e *Engine) restartOutput(always bool) {
 	e.mu.Unlock()
 }
 
+// asking readies the engine for an output asked for as o, before it
+// starts: the engine plays at the rate asked until the output tells
+// another, and the decks decode for it. Its caller holds mu.
+func (e *Engine) asking(o OutputOptions) {
+	e.outRate = o.Rate
+	e.setRate(o.Rate)
+	e.retune()
+}
+
 // stopOutput stops the output, if it plays.
 func (e *Engine) stopOutput() {
 	e.outMu.Lock()
 	defer e.outMu.Unlock()
 	e.mu.Lock()
 	out := e.out
-	e.out = nil
+	e.out, e.outRate = nil, 0
 	e.mu.Unlock()
 	if out != nil {
 		out.Stop()
@@ -719,6 +760,11 @@ func (e *Engine) render(out []float32, channels int) {
 	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
+	if e.draining {
+		// The output plays what it holds before it stops: nothing more.
+		clear(out)
+		return
+	}
 	if channels != e.bus {
 		// The device changed: the rest of the last quantum, of the other
 		// channels, is dropped, and the filters forget the channels it
@@ -777,6 +823,15 @@ func (e *Engine) renderQuantum() {
 		if d == nil || (level.value == 0 && level.target == 0) || reads[i].r != nil {
 			continue
 		}
+		// A deck of frames at another rate than the engine plays, or of a
+		// track the output opens again for, holds silent where it is, and
+		// isn't late (rate.go).
+		if !e.fits(d, d.ring.Load()) {
+			if i == active {
+				e.underrun = false
+			}
+			continue
+		}
 		// The track a loop mix fades in waits for its bar line.
 		if i == active && e.looping() && !e.blend.loops.entered {
 			if e.blend.loops.enter >= 0 {
@@ -820,7 +875,7 @@ func (e *Engine) renderQuantum() {
 		level := &e.levels[i]
 		dch := r.channels
 		if fx := &d.fx; fx.on() && n > from && !e.exact {
-			fx.process(e.deckBuf[i][dch*from:dch*n], dch)
+			fx.process(e.deckBuf[i][dch*from:dch*n], dch, e.rate)
 		}
 		trim := e.trimOf(d, n > from)
 		var m *[2][6]float32
@@ -967,7 +1022,7 @@ func (e *Engine) report() {
 		passes          []Skip
 		outFailure      = e.outFailure
 		buffering       = e.underrun && !e.paused
-		idle            = e.out != nil && e.silentFor >= frames(idleTime) && !e.fading
+		idle            = e.out != nil && e.silentFor >= framesAt(idleTime, int64(e.rate)) && !e.fading
 		playing         = !e.paused
 		refit           = e.refits(d)
 	)
@@ -1044,10 +1099,10 @@ func (e *Engine) report() {
 	if idle {
 		e.outMu.Lock()
 		e.mu.Lock()
-		still := e.out != nil && e.silentFor >= frames(idleTime) && !e.fading
+		still := e.out != nil && e.silentFor >= framesAt(idleTime, int64(e.rate)) && !e.fading
 		out := e.out
 		if still {
-			e.out = nil
+			e.out, e.outRate = nil, 0
 		}
 		e.mu.Unlock()
 		if still {

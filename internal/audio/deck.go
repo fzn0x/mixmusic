@@ -170,8 +170,15 @@ type deck struct {
 	// changed wakes the goroutine for a seek.
 	changed chan struct{}
 
+	// tune is the engine's tuning (rate.go), which tells the rate the deck
+	// decodes its track at: nil for Rate. known is what its file holds,
+	// once it read its headers, for the audio thread.
+	tune  *atomic.Pointer[tuning]
+	known atomic.Pointer[Format]
+
 	mu       sync.Mutex
 	channels int           // of the track, once its headers were read: 2 before
+	hz       int           // the rate of the frames of the rings it makes
 	seekTo   time.Duration // a seek asked for, or -1
 	gen      int64         // the seeks asked for, which a loop is of one of
 	src      Source        // the open source, to wake for seeks
@@ -186,8 +193,8 @@ type deck struct {
 	skips, passes []Skip
 }
 
-// newDeck starts a deck of url at start. notify is called, from the deck's
-// goroutine, when its state changes.
+// newDeck starts a deck of url at start, at Rate. notify is called, from
+// the deck's goroutine, when its state changes.
 func newDeck(url string, start time.Duration, open Opener, notify func()) *deck {
 	return newDeckSkipping(url, start, nil, open, notify)
 }
@@ -202,17 +209,19 @@ func newDeckSkipping(url string, start time.Duration, skips []Skip, open Opener,
 // silences of its track as silence says, from its first frame
 // (silence.go).
 func newDeckSilent(url string, start time.Duration, skips []Skip, silence Silence, open Opener, notify func()) *deck {
-	return newDeckLooping(url, start, skips, nil, silence, open, notify)
+	return newDeckLooping(url, start, skips, nil, silence, open, notify, nil)
 }
 
-// newDeckLooping is newDeckSilent of a deck that plays loop of its
-// track, if not nil (loop.go).
-func newDeckLooping(url string, start time.Duration, skips []Skip, loop *deckLoop, silence Silence, open Opener, notify func()) *deck {
+// newDeckLooping is newDeckSilent of a deck that plays loop of its track,
+// if not nil (loop.go), at the rate tune tells (rate.go), Rate for nil.
+func newDeckLooping(url string, start time.Duration, skips []Skip, loop *deckLoop, silence Silence, open Opener,
+	notify func(), tune *atomic.Pointer[tuning]) *deck {
 	ctx, cancel := context.WithCancel(context.Background())
+	rate := tuned(tune).plays
 	d := &deck{
 		url:      url,
 		gain:     ramp{value: 1, target: 1},
-		trim:     newSmoother(1, glide),
+		trim:     newSmoother(1, glide, rate),
 		speed:    1,
 		base:     1,
 		cancel:   cancel,
@@ -220,10 +229,13 @@ func newDeckLooping(url string, start time.Duration, skips []Skip, loop *deckLoo
 		changed:  make(chan struct{}, 1),
 		seekTo:   -1,
 		channels: 2,
+		hz:       rate,
 		skips:    skips,
+		tune:     tune,
 	}
 	d.lkfs.Store(math.Float64bits(math.NaN()))
-	d.ring.Store(newRing(frames(start), 2))
+	d.ring.Store(newRingAt(framesAt(start, int64(rate)), 2, rate))
+	d.stretch.sized(rate)
 	d.loop.Store(loop)
 	d.silence.Store(int32(silence))
 	go func() {
@@ -269,7 +281,7 @@ func (d *deck) seekWith(t time.Duration, loop *deckLoop) {
 	d.sought.Store(true)
 	d.mu.Lock()
 	d.seekTo = t
-	d.ring.Store(newRing(frames(t), d.channels))
+	d.ring.Store(newRingAt(framesAt(t, int64(d.hz)), d.channels, d.hz))
 	d.gen++
 	if loop != nil {
 		loop.gen = d.gen
@@ -414,7 +426,7 @@ func (d *deck) left() (int64, bool) {
 	if r.done.Load() {
 		n = r.write.Load() - at
 	} else if total, ready := d.info(); ready && total > 0 {
-		n = d.heardLoop().deckFrame(frames(total)) - d.playsAt()
+		n = d.heardLoop().deckFrame(r.span(total)) - d.playsAt()
 	} else {
 		return 0, false
 	}
@@ -515,12 +527,17 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 	d.ready = true
 	d.holds = describe(tr)
 	d.holds.Duration = d.duration
-	// The rings from now on hold frames of the track's channels: the one
-	// the audio thread reads takes them before it got a frame, as the one
-	// a seek asked for meanwhile, which the loop below takes.
+	f := d.holds
+	d.known.Store(&f)
+	// The rings from now on hold frames of the track's channels, at the
+	// rate the engine's tuning has the track play at: the one the audio
+	// thread reads takes them before it got a frame, as the one a seek
+	// asked for meanwhile, which the loop below takes.
 	d.channels = ch
-	if r := d.ring.Load(); r.channels != ch {
-		nr := newRing(r.start, ch)
+	d.hz = tuned(d.tune).rateFor(f.SampleRate)
+	rate := d.hz
+	if r := d.ring.Load(); r.channels != ch || r.rate != rate {
+		nr := newRingAt(framesAt(r.time(r.start), int64(rate)), ch, rate)
 		d.ring.Store(nr)
 		if *cur == r {
 			*cur = nr
@@ -532,23 +549,30 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 	if r := d.ring.Load(); r == *cur && d.seekTo < 0 {
 		if past := d.passStart(start); past != start {
 			start = past
-			nr := newRing(frames(start), ch)
+			nr := newRingAt(framesAt(start, int64(rate)), ch, rate)
 			d.ring.Store(nr)
 			*cur = nr
 		}
 	}
 	d.mu.Unlock()
+	// The track decodes at Rate as it opens: at another rate, its
+	// converter converts to that.
+	if rate != Rate {
+		if err := tr.retune(rate); err != nil {
+			return err
+		}
+	}
 	notify()
 
 	// next is the frame of the stream, codec delay included, of the next
-	// sample decoded, once known; skip is the frame to play from.
+	// sample decoded, once known, at rate; skip is the frame to play from.
 	var next, skip int64
 	seekTo := func(t time.Duration) error {
 		target := t + delay
 		if err := tr.seek(max(0, target-tm.preRoll)); err != nil {
 			return err
 		}
-		next, skip = -1, frames(target)
+		next, skip = -1, framesAt(target, int64(rate))
 		return nil
 	}
 	// wait waits for space in the ring, unless a seek or the end comes.
@@ -595,7 +619,7 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 			gate.write(*cur, pcm[int64(ch)*from:int64(ch)*to], wait)
 		}
 	}
-	gate.reset(start)
+	gate.reset(start, rate)
 	if err := seekTo(start); err != nil {
 		if !interrupted() {
 			return readError(err)
@@ -607,7 +631,15 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 		}
 		if t, r, g, ok := d.takeSeek(); ok {
 			*cur, gen = r, g
-			gate.reset(t)
+			// A ring of another rate, as the engine's changed: the track
+			// decodes at it from the seek on.
+			if r.rate != rate {
+				if err := tr.retune(r.rate); err != nil {
+					return err
+				}
+				rate = r.rate
+			}
+			gate.reset(t, rate)
 			notify()
 			if err := seekTo(t); err != nil {
 				if interrupted() {
@@ -617,7 +649,7 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 			}
 		}
 		err := tr.read()
-		if err != nil && err != io.EOF && !interrupted() && d.brokeNearEnd(err, next, skip, delay) {
+		if err != nil && err != io.EOF && !interrupted() && d.brokeNearEnd(err, next, skip, delay, rate) {
 			err = io.EOF // what's left is less than loading it again costs
 		}
 		if err == io.EOF {
@@ -675,10 +707,10 @@ const endSlack = time.Second
 
 // brokeNearEnd reports whether err, a read that failed with the track
 // decoded up to frame next of the stream (codec delay included), or from
-// frame skip on before the first packet after a seek, is the stream
-// breaking off within endSlack of the track's end. A track whose duration
-// the file doesn't tell has no end to be near.
-func (d *deck) brokeNearEnd(err error, next, skip int64, delay time.Duration) bool {
+// frame skip on before the first packet after a seek, frames at rate, is
+// the stream breaking off within endSlack of the track's end. A track
+// whose duration the file doesn't tell has no end to be near.
+func (d *deck) brokeNearEnd(err error, next, skip int64, delay time.Duration, rate int) bool {
 	if readError(err) != errNetwork {
 		return false // a file it can't read, not a break
 	}
@@ -687,7 +719,7 @@ func (d *deck) brokeNearEnd(err error, next, skip int64, delay time.Duration) bo
 	if at < 0 {
 		at = skip
 	}
-	return total > 0 && duration(at)-delay >= total-endSlack
+	return total > 0 && durationAt(at, int64(rate))-delay >= total-endSlack
 }
 
 // ramp moves a gain linearly, as linearRampToValueAtTime does.
@@ -696,8 +728,14 @@ type ramp struct {
 	step          float64 // per frame
 }
 
-// to starts a ramp to target over d; at once when d is 0.
-func (r *ramp) to(target float64, d time.Duration) { r.over(target, frames(d)) }
+// to starts a ramp to target over d, of frames at rate; at once when d is
+// 0.
+func (r *ramp) to(target float64, d time.Duration, rate int) {
+	r.over(target, framesAt(d, int64(rate)))
+}
+
+// rated has a ramp under way of frames at from go on over as long at to.
+func (r *ramp) rated(from, to int) { r.step *= float64(from) / float64(to) }
 
 // over starts a ramp to target over n frames; at once when n is 0.
 func (r *ramp) over(target float64, n int64) {

@@ -75,7 +75,7 @@ func TestEngineFadeAway(t *testing.T) {
 // time asked, and holds no gain past 1.
 func TestFadeAwayBackMidway(t *testing.T) {
 	var f fadeAway
-	f.phase.to(1, 10*time.Millisecond)
+	f.phase.to(1, 10*time.Millisecond, Rate)
 	half := int(frames(5 * time.Millisecond))
 	var g float64
 	for range half {
@@ -84,7 +84,7 @@ func TestFadeAwayBackMidway(t *testing.T) {
 	if math.Abs(g-math.Cos(math.Pi/4)) > 1e-3 {
 		t.Errorf("half way, the gain is %v", g)
 	}
-	f.phase.to(0, 5*time.Millisecond)
+	f.phase.to(0, 5*time.Millisecond, Rate)
 	prev := g
 	for range 2 * half {
 		g = f.gain()

@@ -50,7 +50,8 @@ When you play a YouTube Music track, this happens:
    from YouTube in chunks of 4 MB, in the background, so that seeking
    back costs nothing.
 4. **The audio engine plays it.** MixMusic decodes the audio itself, in
-   Go, converts it to 48 kHz, turns a loud track down to an even
+   Go, converts it to 48 kHz (or, with exclusive mode on, plays it at
+   its own rate where the device takes it), turns a loud track down to an even
    loudness, applies the speed, the equalizer, volume levelling and the
    volume, and plays it on your system's output.
    [The audio engine](audio-engine.md) tells the details.

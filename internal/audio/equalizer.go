@@ -31,17 +31,30 @@ type equalizer struct {
 	preamp  smoother // a linear gain
 	gains   [len(Bands)]smoother
 	filters [len(Bands)]biquad
-	// at is the gain of the coefficients of each filter.
-	at [len(Bands)]float64
+	// at is the gain of the coefficients of each filter, and rate the rate
+	// of the samples they filter.
+	at   [len(Bands)]float64
+	rate int
 }
 
 func newEqualizer() *equalizer {
-	e := &equalizer{preamp: newSmoother(1, glide)}
+	e := &equalizer{preamp: newSmoother(1, glide, Rate), rate: Rate}
 	for i := range e.filters {
-		e.gains[i] = newSmoother(0, glide)
-		e.filters[i].set(bandKind(i), Bands[i], bandQ, 0)
+		e.gains[i] = newSmoother(0, glide, Rate)
+		e.filters[i].set(bandKind(i), Bands[i], bandQ, 0, Rate)
 	}
 	return e
+}
+
+// rated has the equalizer filter samples at rate: its bands stay at their
+// frequencies, and its gains glide as fast.
+func (e *equalizer) rated(rate int) {
+	e.rate = rate
+	e.preamp.at(rate)
+	for i := range e.filters {
+		e.gains[i].at(rate)
+		e.filters[i].set(bandKind(i), Bands[i], bandQ, e.at[i], rate)
+	}
 }
 
 // set changes the equalizer, as the web player's applyEq: the gains of the
@@ -75,7 +88,7 @@ func (e *equalizer) process(buf []float32, ch int) {
 		f, g := &e.filters[i], &e.gains[i]
 		moving := !g.settled()
 		if e.at[i] != g.value {
-			f.set(bandKind(i), Bands[i], bandQ, g.value)
+			f.set(bandKind(i), Bands[i], bandQ, g.value, e.rate)
 			e.at[i] = g.value
 		}
 		if moving {

@@ -57,7 +57,7 @@ func newMeasuredEngine(t *testing.T) (*Engine, *fakeDevice) {
 	dev := &fakeDevice{}
 	e := NewEngine(measuredOpener, dev.start, newRecorder())
 	dev.e = e
-	e.master = newSmoother(1, glide)
+	e.master = newSmoother(1, glide, Rate)
 	e.SetLoudness(true)
 	t.Cleanup(e.Close)
 	return e, dev
@@ -130,8 +130,8 @@ func TestEngineLoudnessCrossfade(t *testing.T) {
 	// Each track fades at its own level.
 	ta, tb := math.Pow(10, -6.0/20), math.Pow(10, -3.0/20)
 	ga, gb := ramp{value: 1, target: 1}, ramp{}
-	ga.to(0, fade)
-	gb.to(1, fade)
+	ga.to(0, fade, Rate)
+	gb.to(1, fade, Rate)
 	for f := range n {
 		wa, wb := float32(ga.next()*1*ta), float32(gb.next()*1*tb)
 		for c := range 2 {

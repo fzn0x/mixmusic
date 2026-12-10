@@ -129,6 +129,38 @@ func (c *counting) render(out []float32, ch int) {
 	}
 }
 
+// TestPhoneStreamRate plays at the rate its Options ask: the output opens
+// at it, 40 ms of it ahead, and takes periods of 10 ms of it.
+func TestPhoneStreamRate(t *testing.T) {
+	f := newFakePhone()
+	var c counting
+	s, err := openPhone(f, Options{Render: c.render, Rate: 44100}, errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		go func() {
+			for range 100 {
+				f.play(441)
+				time.Sleep(time.Millisecond)
+			}
+		}()
+		s.Stop()
+	}()
+	f.waitFull(t)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.rate != 44100 || f.ahead != 1764 {
+		t.Errorf("opened at %d Hz, %d frames ahead; want 44100, 1764", f.rate, f.ahead)
+	}
+	if len(f.writes) == 0 || f.writes[0] != 441*2*4 {
+		t.Errorf("writes of %v bytes, want %d: 10 ms of float32 stereo", f.writes, 441*2*4)
+	}
+	if got, want := s.Delay(), time.Duration(f.held+f.latency)*time.Second/44100; got != want {
+		t.Errorf("Delay() = %v, want %v", got, want)
+	}
+}
+
 // TestPhoneStream writes periods of 10 ms of stereo to the phone's output,
 // as render made them, keeps 40 ms ahead of it, and tells as Delay what the
 // output holds and its latency. It writes again as the output plays.

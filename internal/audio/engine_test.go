@@ -175,7 +175,7 @@ func newTestEngine(t *testing.T) (*Engine, *fakeDevice, *recorder) {
 	rec := newRecorder()
 	e := NewEngine(fileOpener, dev.start, rec)
 	dev.e = e
-	e.master = newSmoother(1, glide)
+	e.master = newSmoother(1, glide, Rate)
 	t.Cleanup(e.Close)
 	return e, dev, rec
 }
@@ -317,8 +317,8 @@ func TestEngineCrossfade(t *testing.T) {
 	got := dev.play(t, n)
 	// The same ramps, from the same frames.
 	ga, gb := ramp{value: 1, target: 1}, ramp{}
-	ga.to(0, fade)
-	gb.to(1, fade)
+	ga.to(0, fade, Rate)
+	gb.to(1, fade, Rate)
 	for f := range n {
 		wa, wb := float32(ga.next()), float32(gb.next())
 		for c := range 2 {

@@ -46,12 +46,13 @@ func exclusiveStatus(x app.Exclusive) string {
 	if x.Mode.Exclusive {
 		return locales.ExclusivePlaying(deviceName(x.Device), exclusiveFormat(x.Mode))
 	}
-	return exclusiveWhy(deviceName(x.Device), x.Mode.Shared)
+	return exclusiveWhy(deviceName(x.Device), x.Mode.Shared, x.Asked)
 }
 
 // exclusiveWhy tells why the player can't have the device of the name to
-// itself, err as the output said it: "" for none.
-func exclusiveWhy(name string, err error) string {
+// itself, err as the output said it, which was asked for the rate asked,
+// the track's (#657): "" for none.
+func exclusiveWhy(name string, err error, asked int) string {
 	switch {
 	case err == nil:
 		return ""
@@ -60,7 +61,10 @@ func exclusiveWhy(name string, err error) string {
 	case errors.Is(err, output.ErrExclusiveRefused):
 		return locales.ExclusiveRefused(name)
 	case errors.Is(err, output.ErrExclusiveFormat):
-		return locales.ExclusiveFormatRefused(name, kilohertz(output.Rate))
+		if asked <= 0 {
+			asked = output.Rate
+		}
+		return locales.ExclusiveFormatRefused(name, kilohertz(asked))
 	}
 	return locales.ExclusiveFailed(name, err.Error())
 }
@@ -96,7 +100,7 @@ func exclusiveLine(info app.TrackInfo) string {
 	}
 	name := deviceName(x.Device)
 	if !x.Mode.Exclusive {
-		return exclusiveWhy(name, x.Mode.Shared)
+		return exclusiveWhy(name, x.Mode.Shared, x.Asked)
 	}
 	how := locales.TrackInfoBitPerfect()
 	if changes := exclusiveChanges(*l, x.Mode); len(changes) > 0 {

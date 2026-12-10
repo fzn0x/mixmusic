@@ -61,6 +61,10 @@ type device struct {
 	event  syscall.Handle
 	frames uint32 // the size of its buffer
 	freq   uint64 // the frequency of its clock
+	// rate is the sample rate of the stream on it: the one the stream
+	// asks for, which Windows converts on a device it shares, or the one
+	// a device it has to itself takes (exclusive_windows.go).
+	rate int
 	// channels is the channels of the stream: 2, or Surround on a device
 	// of 5.1 or more, when the stream asks for them.
 	channels int
@@ -117,10 +121,12 @@ func pick(e *iMMDeviceEnumerator, want string, may bool) (dev *iMMDevice, fallba
 	return dev, want != "", err
 }
 
-// wish is what a stream asks of the devices it opens: its channels, and
-// whether to have the device it asks for to itself, for samples of bits.
+// wish is what a stream asks of the devices it opens: its channels, its
+// rate, and whether to have the device it asks for to itself, for samples
+// of bits.
 type wish struct {
 	channels  int
+	rate      int
 	exclusive bool
 	bits      int
 }
@@ -138,12 +144,12 @@ func openOn(e *iMMDeviceEnumerator, want string, a *avoid, w wish) (*device, err
 	var d *device
 	var shared error
 	if w.exclusive && !fallback && want != "" {
-		if d, shared = openExclusive(dev, w.channels, w.bits); shared != nil {
+		if d, shared = openExclusive(dev, w.channels, w.bits, w.rate); shared != nil {
 			d = nil
 		}
 	}
 	if d == nil {
-		d, err = openEndpoint(dev, w.channels)
+		d, err = openEndpoint(dev, w.channels, w.rate)
 	}
 	dev.release()
 	if err != nil && !fallback && want != "" {
@@ -162,13 +168,13 @@ func openOn(e *iMMDeviceEnumerator, want string, a *avoid, w wish) (*device, err
 	return d, err
 }
 
-// openEndpoint opens an output device for a stream of float32 at Rate,
+// openEndpoint opens an output device for a stream of float32 at rate,
 // which Windows converts to the device's own format: of Surround channels
 // when asked for them and the device mixes 5.1 or more, its surrounds as
 // the device's mix names them, else stereo.
-func openEndpoint(dev *iMMDevice, channels int) (*device, error) {
+func openEndpoint(dev *iMMDevice, channels, rate int) (*device, error) {
 	var err error
-	d := &device{}
+	d := &device{rate: rate}
 	if d.id, err = dev.id(); err != nil {
 		return nil, err
 	}
@@ -188,14 +194,14 @@ func openEndpoint(dev *iMMDevice, channels int) (*device, error) {
 			}
 		}
 	}
-	format := streamFormat(d.channels, mask)
+	format := streamFormat(d.channels, mask, rate)
 	const flags = streamflagsEventCallback | streamflagsAutoConvert | streamflagsSRCQuality
 	if err := d.client.initialize(flags, int64(bufferDuration/100), &format); err != nil {
 		if d.channels == Surround {
 			// A device that takes no stream of 5.1, whatever its mix says,
 			// plays stereo, through a client of its own.
 			d.close()
-			return openEndpoint(dev, 2)
+			return openEndpoint(dev, 2, rate)
 		}
 		return fail(err)
 	}
@@ -234,14 +240,14 @@ func (d *device) finish() (err error) {
 	return nil
 }
 
-// streamFormat is the WAVEFORMATEXTENSIBLE of a stream of float32 at Rate
+// streamFormat is the WAVEFORMATEXTENSIBLE of a stream of float32 at rate
 // of channels on the speakers of mask.
-func streamFormat(channels int, mask uint32) waveFormat {
+func streamFormat(channels int, mask uint32, rate int) waveFormat {
 	return waveFormat{
 		formatTag:      waveFormatExtensible,
 		channels:       uint16(channels),
-		samplesPerSec:  Rate,
-		avgBytesPerSec: uint32(Rate * 4 * channels),
+		samplesPerSec:  uint32(rate),
+		avgBytesPerSec: uint32(rate * 4 * channels),
 		blockAlign:     uint16(4 * channels),
 		bitsPerSample:  32,
 		size:           22,
@@ -259,9 +265,10 @@ func Available() error { return nil }
 // its Options name, while that one is there.
 type Stream struct {
 	render func([]float32, int)
-	// channels is what the stream asks devices for, and want the device it
-	// asks for, "" for the default.
+	// channels and rate are what the stream asks devices for, and want
+	// the device it asks for, "" for the default.
 	channels int
+	rate     int
 	want     string
 	avoid    avoid
 	mover    *mover
@@ -277,8 +284,10 @@ type Stream struct {
 
 	stopping atomic.Bool
 	done     chan struct{}
-	// delay is the frames rendered that the device has not played yet.
-	delay atomic.Int64
+	// delay is the frames rendered that the device has not played yet, at
+	// playing, the rate of the device that plays.
+	delay   atomic.Int64
+	playing atomic.Int64
 	// volume is the gain of the volume, as SetDeviceVolume set it last,
 	// in the bits of a float64, for a device that plays it itself.
 	volume atomic.Uint64
@@ -289,8 +298,9 @@ type Stream struct {
 // o.Device or the default device. It returns once the device plays, or why
 // it can't.
 func Open(o Options) (*Stream, error) {
-	s := &Stream{render: o.Render, channels: o.Channels, want: o.Device, mover: newMover(o), done: make(chan struct{}),
-		exclusive: o.Exclusive, bits: o.Bits, mode: o.Mode}
+	s := &Stream{render: o.Render, channels: o.Channels, rate: rateOf(o.Rate), want: o.Device, mover: newMover(o),
+		done: make(chan struct{}), exclusive: o.Exclusive, bits: o.Bits, mode: o.Mode}
+	s.playing.Store(int64(s.rate))
 	s.volume.Store(math.Float64bits(o.Volume))
 	ready := make(chan error, 1)
 	go func() {
@@ -316,7 +326,7 @@ func (s *Stream) Stop() {
 
 // Delay returns how long what render makes now waits before it plays.
 func (s *Stream) Delay() time.Duration {
-	return time.Duration(s.delay.Load()) * time.Second / Rate
+	return time.Duration(s.delay.Load()) * time.Second / time.Duration(s.playing.Load())
 }
 
 // SetDeviceVolume sets the gain of the volume, from 0 to 1, that a device
@@ -325,12 +335,15 @@ func (s *Stream) Delay() time.Duration {
 func (s *Stream) SetDeviceVolume(gain float64) { s.volume.Store(math.Float64bits(gain)) }
 
 // wish is what the stream asks of the devices it opens.
-func (s *Stream) wish() wish { return wish{channels: s.channels, exclusive: s.exclusive, bits: s.bits} }
+func (s *Stream) wish() wish {
+	return wish{channels: s.channels, rate: s.rate, exclusive: s.exclusive, bits: s.bits}
+}
 
 // opened tells Mode how the device d plays, unless it told so last, and
 // gives a device that plays the volume itself the volume's level, before
 // render plays on it.
 func (s *Stream) opened(d *device) {
+	s.playing.Store(int64(d.rate))
 	if d.volume != nil {
 		d.volume.open(math.Float64frombits(s.volume.Load()))
 	}
@@ -467,7 +480,7 @@ func (s *Stream) loop(e *iMMDeviceEnumerator, d *device) error {
 			reopen = true
 		}
 		if pos, err := d.clock.position(); err == nil {
-			played = base + int64(pos*Rate/d.freq)
+			played = base + int64(pos*uint64(d.rate)/d.freq)
 			s.delay.Store(max(0, written-played))
 		}
 		if !reopen && time.Since(lastCheck) >= checkInterval {

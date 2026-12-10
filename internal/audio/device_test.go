@@ -25,7 +25,7 @@ func TestEngineOnTheDevice(t *testing.T) {
 	e := NewEngine(fileOpener, start, rec)
 	defer e.Close()
 	e.SetVolume(0)
-	e.master = newSmoother(0, glide)
+	e.master = newSmoother(0, glide, Rate)
 	err := e.Load(cuesFront, Cue{Autoplay: true})
 	if errors.Is(err, output.ErrNoDevice) || errors.Is(err, output.ErrUnsupported) {
 		t.Skip(err)
@@ -76,7 +76,7 @@ func TestEngineOnTheDeviceAtSpeed(t *testing.T) {
 	e := NewEngine(fileOpener, start, rec)
 	defer e.Close()
 	e.SetVolume(0)
-	e.master = newSmoother(0, glide)
+	e.master = newSmoother(0, glide, Rate)
 	if err := e.Load(cuesFront, Cue{Speed: 2}); err != nil {
 		t.Fatal(err)
 	}

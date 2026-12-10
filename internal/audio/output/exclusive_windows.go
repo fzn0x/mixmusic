@@ -3,7 +3,8 @@
 package output
 
 // WASAPI's exclusive mode (#658): an event-driven stream that has the
-// device to itself, at Rate, in samples the device takes as they are, and
+// device to itself, at the rate it asks for or another the device takes
+// (#657), in samples the device takes as they are, and
 // the device's own volume, IAudioEndpointVolume, which an exclusive stream
 // plays at where the device has one in its hardware: Windows' volume
 // doesn't reach the stream otherwise.
@@ -51,9 +52,9 @@ const (
 	endpointVolumeStepsMost = 1024
 )
 
-// pcmFormat is the WAVEFORMATEXTENSIBLE of a stream at Rate of channels on
+// pcmFormat is the WAVEFORMATEXTENSIBLE of a stream at rate of channels on
 // the speakers of mask, in samples of f.
-func pcmFormat(channels int, mask uint32, f sampleFormat) waveFormat {
+func pcmFormat(channels int, mask uint32, f sampleFormat, rate int) waveFormat {
 	sub := subtypePCM
 	if f.float {
 		sub = subtypeIEEEFloat
@@ -62,8 +63,8 @@ func pcmFormat(channels int, mask uint32, f sampleFormat) waveFormat {
 	return waveFormat{
 		formatTag:      waveFormatExtensible,
 		channels:       uint16(channels),
-		samplesPerSec:  Rate,
-		avgBytesPerSec: uint32(Rate * block),
+		samplesPerSec:  uint32(rate),
+		avgBytesPerSec: uint32(rate * block),
 		blockAlign:     uint16(block),
 		bitsPerSample:  uint16(f.size),
 		size:           22,
@@ -114,25 +115,30 @@ func exclusiveWhy(err error) error {
 	return err
 }
 
-// exclusiveFormat returns the format of channels on the speakers of mask,
-// of the first of formatsFor(bits) the device takes exclusively.
-func exclusiveFormat(c *iAudioClient, channels int, mask uint32, bits int) (waveFormat, sampleFormat, bool) {
-	for _, f := range formatsFor(bits) {
-		wf := pcmFormat(channels, mask, f)
-		if c.supportsExclusive(&wf) {
-			return wf, f, true
+// exclusiveFormat returns the format of channels on the speakers of mask
+// the device takes exclusively, and its rate: at the first of
+// exclusiveRates(rate) the device takes, the first of formatsFor(bits) it
+// takes at it.
+func exclusiveFormat(c *iAudioClient, channels int, mask uint32, bits, rate int) (waveFormat, sampleFormat, int, bool) {
+	for _, r := range exclusiveRates(rate) {
+		for _, f := range formatsFor(bits) {
+			wf := pcmFormat(channels, mask, f, r)
+			if c.supportsExclusive(&wf) {
+				return wf, f, r, true
+			}
 		}
 	}
-	return waveFormat{}, sampleFormat{}, false
+	return waveFormat{}, sampleFormat{}, 0, false
 }
 
 // openExclusive opens dev for a stream that has it to itself: of Surround
 // channels when asked for them and the device mixes 5.1 or more and takes
-// them so, else stereo, in the first format of formatsFor(bits) the device
-// takes, driven by its events, a period of the device at a time. Its error
-// says why the device can't be had so, wrapping ErrExclusiveBusy,
-// ErrExclusiveRefused or ErrExclusiveFormat where it is one of those.
-func openExclusive(dev *iMMDevice, channels, bits int) (*device, error) {
+// them so, else stereo, at rate or the rate exclusiveFormat finds, in the
+// first format of formatsFor(bits) the device takes, driven by its events,
+// a period of the device at a time. Its error says why the device can't be
+// had so, wrapping ErrExclusiveBusy, ErrExclusiveRefused or
+// ErrExclusiveFormat where it is one of those.
+func openExclusive(dev *iMMDevice, channels, bits, rate int) (*device, error) {
 	var err error
 	d := &device{exclusive: true}
 	if d.id, err = dev.id(); err != nil {
@@ -162,13 +168,13 @@ func openExclusive(dev *iMMDevice, channels, bits int) (*device, error) {
 		found  bool
 	)
 	for _, l := range layouts {
-		if format, d.format, found = exclusiveFormat(d.client, l.channels, l.mask, bits); found {
+		if format, d.format, d.rate, found = exclusiveFormat(d.client, l.channels, l.mask, bits, rate); found {
 			d.channels = l.channels
 			break
 		}
 	}
 	if !found {
-		return fail(fmt.Errorf("%w: %d Hz", ErrExclusiveFormat, Rate))
+		return fail(fmt.Errorf("%w: %d Hz", ErrExclusiveFormat, rate))
 	}
 	period, err := d.client.devicePeriod()
 	if err != nil {
@@ -189,7 +195,7 @@ func openExclusive(dev *iMMDevice, channels, bits int) (*device, error) {
 			d.client = nil
 			return fail(err)
 		}
-		period = int64(math.Round(float64(frames) * unitsPerSecond / Rate))
+		period = int64(math.Round(float64(frames) * unitsPerSecond / float64(d.rate)))
 		err = d.client.initializeExclusive(period, &format)
 	}
 	if err != nil {
@@ -205,7 +211,7 @@ func openExclusive(dev *iMMDevice, channels, bits int) (*device, error) {
 
 // mode is how the device plays, as an Exclusive stream tells it.
 func (d *device) mode() Mode {
-	m := Mode{Exclusive: d.exclusive, Rate: Rate, Channels: d.channels, Shared: d.shared}
+	m := Mode{Exclusive: d.exclusive, Rate: d.rate, Channels: d.channels, Shared: d.shared}
 	if d.exclusive {
 		m.Bits, m.Float = d.format.bits, d.format.float
 		m.DeviceVolume = d.volume != nil

@@ -8,10 +8,11 @@
   `flac`, Opus and Vorbis in Ogg with `ogg`, `opus` and jfreymuth/vorbis,
   MP3 with go-mp3, the delay and padding of its LAME tag dropped, WAV,
   AIFF and AIFF-C (`aiff.go`), and the ADTS frames of a `.aac` file
-  (`adts.go`), each converted to 48 kHz and mixed down to stereo, and
+  (`adts.go`), each converted to the engine's rate and mixed down to stereo, and
   Apple Lossless in MP4 with `alac` (`alac.go`) and Opus in Matroska, as
   its first bytes tell, and decodes it into
-  a ring the audio thread plays from, at 48 kHz, each turning a
+  a ring the audio thread plays from, at the engine's rate, 48 kHz but
+  with exclusive mode on (`rate.go`), each turning a
   track louder than -14 LKFS down to it, from the loudness its `Measured`
   source tells (Even loudness), and the preamp, equalizer, levelling
   compressor, volume and analyser of the web player MixMusic had, ported
@@ -131,7 +132,8 @@
   The sound moods of #547 (`mood.go`) belong to a deck's track, as its
   speed does (`Cue.Mood`, `SetMood`): `tape.go` plays what the deck's
   stretch gives through a `resample.Converter` from the mood's rate to
-  Rate, a ratio of small numbers (`tapeRatio`), its reels made off the
+  the engine's, a ratio of small numbers (`tapeRatio`) the same at any
+  rate the engine plays at, its reels made off the
   audio thread for two channels and six (`tuneTo`). The pitch of songs
   (#652) is a mood's `Pitch`, which the player sets while no mood plays
   (`internal/player/pitch.go`): `tuneOf` makes the reels of the shift
@@ -186,7 +188,27 @@
   of the track and the volume's gain and hear back what the output plays
   (`Played`); `SetExact` sets the stages that change the samples aside,
   opens the output for each track's bits, and keeps the engine's volume
-  at full scale while the device plays it. `settings.SetAside` turns off
+  at full scale while the device plays it.
+  Each track at its own rate (#657): `Options.Rate` asks every output,
+  on each system, for the rate of what render makes, which a shared
+  stream has the system convert, and an exclusive one asks its device
+  for, then for the higher rates of its family among `output.Rates`,
+  then the nearest (`exclusiveRates`), telling `Mode.Rate`. While exact,
+  `OutputOptions.Rate` is the track's own rate, and `Played.Rate` the
+  one the output plays at, which the engine then plays at
+  (`Engine.rate`, `rate.go`): `setRate` has its smoothers, filters,
+  compressor, echo, rooms, orbit and the decks' stretches (`gridOf`,
+  windows as long at any rate) follow it, and the analyser and the ring
+  of what played last convert what plays back to 48 kHz, so that their
+  bins and samples stay as plugins and song recognition read them. Each
+  ring carries its rate; a deck decodes its track at the rate its
+  `tuning` gives it, the engine's, or, while exact, the track's own when
+  the output was asked for another (`track.retune` rebuilds the
+  converter, a plain copy at the track's rate), and a ring of another
+  rate, or a track the output opens again for (`misfit`), holds silent
+  where it is and follows nothing. `report` has the output open again
+  for it (`refits`): `restartOutput` lets the old one play out what it
+  holds first (`drain`). `settings.SetAside` turns off
   what the player does to the samples (the crossfade, the speeds, the
   pitch and Keep the pitch, Skip silence, the sound mood), `internal/app/exclusive.go` opens the outputs so and keeps
   how the last one played, for its device and format, and the root
@@ -194,7 +216,8 @@
   the parts it sets aside, faded, and Track info's Output device row.
   `MIXMUSIC_AUDIO=1 go test ./internal/audio/output -run TestExclusive`
   takes a device that isn't the default one to itself, if there is one,
-  so as not to silence what the user hears.
+  so as not to silence what the user hears, at 44.1 and 96 kHz too
+  (`TestExclusiveRate`).
   `MIXMUSIC_AUDIO=1 go test ./internal/audio/output -run TestStream`
   plays on the default device by its ID, and on one that isn't there;
   on Linux it moves a stream between a null sink that `pactl` adds and

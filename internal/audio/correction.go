@@ -61,29 +61,40 @@ func (c Correction) equal(d Correction) bool {
 	return c.Preamp == d.Preamp && slices.Equal(c.Filters, d.Filters)
 }
 
-// chain is a correction's preamp and filters, and their memory.
+// chain is a correction's preamp and filters, and their memory: specs are
+// the filters', of which their coefficients are computed.
 type chain struct {
 	gain    float32
 	filters []biquad
+	specs   []CorrectionFilter
 }
 
 // newChain returns the chain of c, of its first MaxCorrectionFilters
-// filters of a type it knows, or nil for none.
-func newChain(c Correction) *chain {
+// filters of a type it knows, for samples at rate, or nil for none.
+func newChain(c Correction, rate int) *chain {
 	if c.none() {
 		return nil
 	}
 	ch := &chain{gain: float32(math.Pow(10, c.Preamp/20))}
 	for _, f := range c.Filters[:min(len(c.Filters), MaxCorrectionFilters)] {
-		kind, ok := correctionKinds[f.Type]
-		if !ok {
-			continue
+		if _, ok := correctionKinds[f.Type]; ok {
+			ch.specs = append(ch.specs, f)
 		}
-		var b biquad
-		b.set(kind, f.Hz, f.Q, f.Gain)
-		ch.filters = append(ch.filters, b)
 	}
+	ch.filters = make([]biquad, len(ch.specs))
+	ch.rated(rate)
 	return ch
+}
+
+// rated computes the coefficients of the chain's filters for samples at
+// rate, keeping their memory.
+func (c *chain) rated(rate int) {
+	if c == nil {
+		return
+	}
+	for i, f := range c.specs {
+		c.filters[i].set(correctionKinds[f.Type], f.Hz, f.Q, f.Gain, rate)
+	}
 }
 
 // process runs frames of ch channels interleaved through the chain: none,
@@ -123,12 +134,26 @@ type correction struct {
 	cur, next *chain
 	fading    bool
 	mix       smoother
-	// wet is the quantum next plays, while fading.
-	wet []float32
+	// wet is the quantum next plays, while fading, and rate the rate of
+	// the samples it filters.
+	wet  []float32
+	rate int
 }
 
 func newCorrection() *correction {
-	return &correction{mix: newSmoother(0, glide), wet: make([]float32, maxChannels*quantum)}
+	return &correction{mix: newSmoother(0, glide, Rate), wet: make([]float32, maxChannels*quantum), rate: Rate}
+}
+
+// rated has the stage filter samples at rate: the filters of its chains
+// stay at their frequencies.
+func (f *correction) rated(rate int) {
+	f.rate = rate
+	f.mix.at(rate)
+	f.want.rated(rate)
+	f.cur.rated(rate)
+	if f.next != f.want && f.next != f.cur {
+		f.next.rated(rate)
+	}
 }
 
 // setTo has the stage play c, fading to it from what it plays.
@@ -137,7 +162,7 @@ func (f *correction) setTo(c Correction) {
 		return
 	}
 	f.set = Correction{Preamp: c.Preamp, Filters: slices.Clone(c.Filters)}
-	f.want = newChain(c)
+	f.want = newChain(c, f.rate)
 }
 
 // process runs a quantum of frames of ch channels interleaved through the

@@ -8,12 +8,13 @@ import (
 
 // The tape of a sound mood (#547): what a deck's stretch plays, played on
 // faster or slower, its pitch moving with its tempo, as a tape's does. It
-// is a converter of the resample package from the tape's rate to Rate: at
-// a shift of 0.85, the stretch's frames are taken as 40,800 a second and
-// played at 48,000. The converters are made off the audio thread, one for
-// each count of channels a ring has, and a new shift fades the tape out
-// and in over tapeFade, rather than jump: a mood that comes or goes as the
-// track plays doesn't click. With no shift, and none asked, the stretch
+// is a converter of the resample package from the tape's rate to the
+// engine's: at a shift of 0.85, at Rate, the stretch's frames are taken as
+// 40,800 a second and played at 48,000. The converters are made off the
+// audio thread, one for each count of channels a ring has, and a new
+// shift fades the tape out and in over tapeFade, 5 ms at the rate of the
+// ring, rather than jump: a mood that comes or goes as the track plays
+// doesn't click. With no shift, and none asked, the stretch
 // plays straight to the deck, as it did before the moods.
 //
 // A pitch set plays on the tape too (#652), at any of the 721 a twentieth
@@ -23,7 +24,9 @@ import (
 // two octaves down off by several cents, or need megabytes. Within
 // tapePhases phases, every shift plays within a cent of the one asked,
 // and the stretch plays at the rate that leaves (mood.go), so that the
-// tempo doesn't move.
+// tempo doesn't move. The ratio is the same at any rate the engine plays
+// at (#657): its converter, whose filter is of the ratio, plays the same
+// shift as finely at 96 kHz as at 48.
 
 const (
 	// tapeBlock is the frames of the stretch the tape takes at a time:
@@ -31,7 +34,7 @@ const (
 	// after another.
 	tapeBlock = 256
 	// tapeFade is how long the tape fades out and in over as its shift
-	// changes: 5 ms each way.
+	// changes, 5 ms each way, in frames at Rate (rampOf).
 	tapeFade = Rate / 200
 	// minShift and maxShift bound the shifts of a tape: a song two
 	// octaves down at MinSpeed, its pitch following its speed as a
@@ -49,8 +52,9 @@ const (
 // reels are a tape's converters at a shift, for a ring of two channels and
 // for one of six: made off the audio thread.
 type reels struct {
-	// shift is the tape's rate over Rate: the ratio nearest the shift
-	// asked that the converters take (tapeRatio).
+	// shift is the tape's rate over the engine's, at any rate it plays
+	// at: the ratio nearest the shift asked that the converters take
+	// (tapeRatio).
 	shift    float64
 	two, six *resample.Converter
 }
@@ -141,8 +145,9 @@ type tape struct {
 	// the end of the track.
 	drained bool
 	// fadeOut is the frames left of a fade out, before the tape changes
-	// its reels, and fadeIn of the fade in after.
-	fadeOut, fadeIn int
+	// its reels, and fadeIn of the fade in after, each of span frames, 5
+	// ms of its ring's.
+	fadeOut, fadeIn, span int
 }
 
 // idle reports whether the tape plays no reels and asks none, nor fades:
@@ -154,7 +159,7 @@ func (t *tape) idle(want *reels) bool {
 // restart starts the tape over on r, on want, with no fade: what it held
 // was of another ring, whose frames are gone.
 func (t *tape) restart(r *ring, want *reels) {
-	t.src, t.fadeOut, t.fadeIn = r, 0, 0
+	t.src, t.fadeOut, t.fadeIn, t.span = r, 0, 0, rampOf(r.rate)
 	t.change(want)
 }
 
@@ -182,7 +187,7 @@ func (t *tape) read(s *stretcher, r *ring, out []float32, speed float64, want *r
 	n, got := len(out)/ch, 0
 	for got < n {
 		if t.fadeOut == 0 && t.fadeIn == 0 && t.play != want {
-			t.fadeOut = tapeFade
+			t.fadeOut = t.span
 		}
 		k := n - got
 		fading := t.fadeOut > 0
@@ -197,7 +202,7 @@ func (t *tape) read(s *stretcher, r *ring, out []float32, speed float64, want *r
 			if t.play != want {
 				t.change(want)
 			}
-			t.fadeIn = tapeFade
+			t.fadeIn = t.span
 			continue
 		}
 		if k == 0 {
@@ -214,10 +219,10 @@ func (t *tape) fade(buf []float32, ch int) {
 		var g float32
 		if t.fadeOut > 0 {
 			t.fadeOut--
-			g = float32(t.fadeOut) / tapeFade
+			g = float32(t.fadeOut) / float32(t.span)
 		} else {
 			t.fadeIn--
-			g = 1 - float32(t.fadeIn)/tapeFade
+			g = 1 - float32(t.fadeIn)/float32(t.span)
 		}
 		for c := range ch {
 			buf[ch*f+c] *= g

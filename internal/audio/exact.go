@@ -3,8 +3,9 @@ package audio
 // Exact playback (#658): while the output has its device to itself, as
 // Windows' exclusive mode gives it, the engine plays the tracks' samples
 // as they are. The effects are set aside, the output opens for the bits
-// of the track that plays, and the volume plays on the device where it
-// has a volume of its own, so that the engine's stays at full scale.
+// and the rate of the track that plays (#657), and the volume plays on the
+// device where it has a volume of its own, so that the engine's stays at
+// full scale.
 
 import (
 	"time"
@@ -26,6 +27,11 @@ type OutputOptions struct {
 	// known, or for floating-point samples, or a codec's whose samples
 	// have none.
 	Bits int
+	// Rate is the rate of what Render makes, in Hz: Rate, or, while
+	// SetExact is on, the rate of the track the active deck plays, as its
+	// file tells it, which Played's Rate may tell the output plays at in
+	// its place (rate.go).
+	Rate int
 	// Gain is the gain of the volume now, for an output that plays it on
 	// its device (VolumeOnDevice).
 	Gain float64
@@ -45,6 +51,10 @@ type Played struct {
 	Exclusive bool
 	Bits      int
 	Float     bool
+	// Rate is the rate the output plays at, in Hz, which Render then
+	// makes: the one OutputOptions asked for, or another the device takes
+	// in its place. 0 tells nothing of it.
+	Rate int
 	// Channels is the channels the device plays: 2 or 6.
 	Channels int
 	// DeviceVolume is set while the device plays the volume itself, as
@@ -62,14 +72,19 @@ type VolumeOnDevice interface {
 // SetExact has the engine play the tracks' samples as they are, or not,
 // for an output that has its device to itself: the equalizer and the
 // stages after it, the levelling, Even loudness and Automix's filters are
-// set aside, and the output opens for the bits of each track, again when
-// a track of other bits plays. The speed, Skip silence, the sound mood and
-// the crossfade are the player's to set aside. An output that plays opens again with
-// it.
+// set aside, and the output opens for the bits and the rate of each track,
+// again when a track of other bits or another rate plays, after what it
+// holds played out (rate.go). The speed, Skip silence, the sound mood and
+// the crossfade are the player's to set aside. An output that plays opens
+// again with it, at Rate once off.
 func (e *Engine) SetExact(on bool) {
 	e.mu.Lock()
 	changed := e.exact != on
 	e.exact = on
+	if changed {
+		// The decks decode for the rate the output will play at.
+		e.retune()
+	}
 	e.mu.Unlock()
 	if changed {
 		e.restartOutput(true)
@@ -85,10 +100,14 @@ func (e *Engine) outputOptions() OutputOptions {
 		Failed:   e.outputFailed,
 		Gain:     e.curve.Gain(e.vol),
 		Played:   e.outputPlays,
+		Rate:     Rate,
 	}
 	if d := e.decks[e.active]; e.exact && d != nil {
 		if f, ready := d.format(); ready {
 			o.Bits = bitsOf(f)
+			if f.SampleRate > 0 {
+				o.Rate = f.SampleRate
+			}
 		}
 	}
 	return o
@@ -104,13 +123,13 @@ func bitsOf(f Format) int {
 }
 
 // formatWait is how long a play waits for the file of the track to tell
-// its bits before the output opens, while exact: a file on the computer
-// tells them at once, and a stream's audio has none.
+// its bits and its rate before the output opens, while exact: a file on
+// the computer tells them at once, a stream as its headers come.
 const formatWait = 500 * time.Millisecond
 
 // awaitFormat waits, while exact, until the active deck read the headers
 // of its file, for formatWait at most, so that the output opens for its
-// bits rather than open again for them as it starts.
+// bits and its rate rather than open again for them as it starts.
 func (e *Engine) awaitFormat() {
 	e.mu.Lock()
 	d := e.decks[e.active]
@@ -127,27 +146,27 @@ func (e *Engine) awaitFormat() {
 }
 
 // refits reports whether the output should open again for the track of
-// d, the active deck: while it has its device to itself, once d's file
-// told its bits, other than those the output was asked for. Under mu.
-func (e *Engine) refits(d *deck) bool {
-	if !e.exact || e.out == nil || d == nil || !e.played.Exclusive {
-		return false
-	}
-	f, ready := d.format()
-	return ready && bitsOf(f) != e.outBits
-}
+// d, the active deck, while exact, once d's file told its format: for its
+// rate, other than the one the output was asked for, or, while the output
+// has its device to itself, for its bits (misfit). Under mu.
+func (e *Engine) refits(d *deck) bool { return e.misfit(d) }
 
 // outputPlays hears what the output plays. The volume moves at once to
 // where it then plays: to full scale in the engine as the device takes it,
 // and back to the volume's gain as the device leaves it, so that nothing
-// jumps to full scale.
+// jumps to full scale. The engine plays at the rate the output tells, the
+// decks decoding for it (rate.go).
 func (e *Engine) outputPlays(p Played) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	was := e.played.DeviceVolume
 	e.played = p
 	if p.DeviceVolume != was {
-		e.master = newSmoother(e.masterGain(), glide)
+		e.master = newSmoother(e.masterGain(), glide, e.rate)
+	}
+	if p.Rate > 0 && p.Rate != e.rate {
+		e.setRate(p.Rate)
+		e.retune()
 	}
 }
 
@@ -155,7 +174,7 @@ func (e *Engine) outputPlays(p Played) {
 // until it tells, the engine plays the volume. Under mu.
 func (e *Engine) unplayed() {
 	if e.played.DeviceVolume {
-		e.master = newSmoother(e.curve.Gain(e.vol), glide)
+		e.master = newSmoother(e.curve.Gain(e.vol), glide, e.rate)
 	}
 	e.played = Played{}
 }

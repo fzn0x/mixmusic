@@ -41,11 +41,13 @@ func TestStreamFormat(t *testing.T) {
 		channels int
 		mask     uint32
 	}{{2, speakerStereo}, {Surround, speaker51Side}, {Surround, speaker51}} {
-		f := streamFormat(c.channels, c.mask)
-		if f.formatTag != waveFormatExtensible || int(f.channels) != c.channels || f.blockAlign != uint16(4*c.channels) ||
-			f.avgBytesPerSec != uint32(Rate*4*c.channels) || f.channelMask != c.mask || f.subFormat != subtypeIEEEFloat ||
-			f.bitsPerSample != 32 || f.validBits != 32 || f.size != 22 {
-			t.Errorf("%d channels: %+v", c.channels, f)
+		for _, rate := range []int{44100, Rate, 96000} {
+			f := streamFormat(c.channels, c.mask, rate)
+			if f.formatTag != waveFormatExtensible || int(f.channels) != c.channels || f.blockAlign != uint16(4*c.channels) ||
+				f.avgBytesPerSec != uint32(rate*4*c.channels) || int(f.samplesPerSec) != rate || f.channelMask != c.mask ||
+				f.subFormat != subtypeIEEEFloat || f.bitsPerSample != 32 || f.validBits != 32 || f.size != 22 {
+				t.Errorf("%d channels at %d Hz: %+v", c.channels, rate, f)
+			}
 		}
 	}
 }

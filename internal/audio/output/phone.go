@@ -32,21 +32,24 @@ type phoneStream struct {
 	// interrupted is the host's error for a write the system interrupted,
 	// which the stream's failure wraps as ErrInterrupted, or nil.
 	interrupted error
-	stopping    atomic.Bool
-	done        chan struct{}
-	delay       atomic.Int64 // frames
+	// rate is the rate it plays at, as its Options ask.
+	rate     int
+	stopping atomic.Bool
+	done     chan struct{}
+	delay    atomic.Int64 // frames
 }
 
 // openPhone starts a stream on host, as Open does, and returns once host is
 // open. A write that fails with interrupted, the host's error when the
 // system took the audio, fails the stream with ErrInterrupted.
 func openPhone(host phoneHost, o Options, interrupted error) (*phoneStream, error) {
-	ahead := int(int64(Rate) * int64(bufferDuration) / int64(time.Second))
-	if err := host.Open(Rate, ahead); err != nil {
+	rate := rateOf(o.Rate)
+	ahead := int(int64(rate) * int64(bufferDuration) / int64(time.Second))
+	if err := host.Open(rate, ahead); err != nil {
 		host.Close()
 		return nil, err
 	}
-	s := &phoneStream{render: o.Render, host: host, interrupted: interrupted, done: make(chan struct{})}
+	s := &phoneStream{render: o.Render, host: host, interrupted: interrupted, rate: rate, done: make(chan struct{})}
 	go func() {
 		err := s.run()
 		s.host.Close()
@@ -69,11 +72,11 @@ func (s *phoneStream) Stop() {
 
 // Delay returns how long what render makes now waits before it plays.
 func (s *phoneStream) Delay() time.Duration {
-	return time.Duration(s.delay.Load()) * time.Second / Rate
+	return time.Duration(s.delay.Load()) * time.Second / time.Duration(s.rate)
 }
 
 func (s *phoneStream) run() error {
-	buf := make([]float32, 2*periodFrames)
+	buf := make([]float32, 2*periodOf(s.rate))
 	b := unsafe.Slice((*byte)(unsafe.Pointer(&buf[0])), len(buf)*4)
 	for !s.stopping.Load() {
 		if err := s.fill(buf); err != nil {

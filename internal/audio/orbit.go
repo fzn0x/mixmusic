@@ -54,10 +54,11 @@ const (
 	// 2c/a, 1.25 kHz.
 	shadowCorner = 2 * soundSpeed / headRadius
 	// orbitLine is the frames each ear's delay line holds: past the most
-	// delay, with the frames its interpolation reads around it.
-	orbitLine = 64
+	// delay, 0.66 ms, with the frames its interpolation reads around it,
+	// at the highest rate an output plays, 768 kHz.
+	orbitLine = 1024
 	// orbitFade is how long the orbit fades in and out over: 50 ms.
-	orbitFade = Rate / 20
+	orbitFade = 50 * time.Millisecond
 )
 
 // shadow returns the head shadow's gain of the highs at angle theta, in
@@ -74,10 +75,11 @@ type ear struct {
 }
 
 // shelf returns the ear that hears the highs at gain alpha, delay frames
-// late: the bilinear transform of (αs + β)/(s + β), whose gain is 1 at
-// 0 Hz and alpha at the highs. At alpha 1 it passes the sound as it is.
-func shelf(alpha, delay float64) ear {
-	const k = 2 * Rate
+// late, of samples at rate: the bilinear transform of (αs + β)/(s + β),
+// whose gain is 1 at 0 Hz and alpha at the highs. At alpha 1 it passes the
+// sound as it is.
+func shelf(alpha, delay float64, rate int) ear {
+	k := 2 * float64(rate)
 	a0 := k + shadowCorner
 	return ear{
 		delay: float32(delay),
@@ -107,15 +109,15 @@ type ears struct {
 	gain float32
 }
 
-// earsAt returns how the ears hear the sound at turn: the ear turned from
-// it late and in the head's shadow, as Brown and Duda's model has it from
-// the front, the other as it is.
-func earsAt(turn float64) ears {
+// earsAt returns how the ears hear the sound at turn, of samples at rate:
+// the ear turned from it late and in the head's shadow, as Brown and
+// Duda's model has it from the front, the other as it is.
+func earsAt(turn float64, rate int) ears {
 	s := math.Sin(2 * math.Pi * turn)
 	// How far the sound is to the side, from 0 in front or behind to π/2
 	// beside the head.
 	lateral := math.Asin(min(math.Abs(s), 1))
-	e := ears{side: [2]ear{shelf(1, 0), shelf(1, 0)}, gain: 1}
+	e := ears{side: [2]ear{shelf(1, 0, rate), shelf(1, 0, rate)}, gain: 1}
 	if lateral == 0 {
 		return e
 	}
@@ -124,7 +126,7 @@ func earsAt(turn float64) ears {
 		far = 0
 	}
 	alpha := shadow(math.Pi/2+lateral) / shadow(math.Pi/2)
-	e.side[far] = shelf(alpha, headTime*(lateral+math.Sin(lateral))*Rate)
+	e.side[far] = shelf(alpha, headTime*(lateral+math.Sin(lateral))*float64(rate), rate)
 	e.gain = float32(math.Sqrt(2 / (1 + pinkPower(alpha))))
 	return e
 }
@@ -173,8 +175,9 @@ type orbit struct {
 	period  time.Duration
 	reverse bool
 	// mix is the share of the orbit's sound in what plays, which fades as
-	// it turns on and off.
-	mix ramp
+	// it turns on and off, and rate the rate of the samples it plays.
+	mix  ramp
+	rate int
 	// rested is set while it is skipped, and ch is the channels it played
 	// last: it starts from silence after either changes.
 	rested bool
@@ -198,8 +201,16 @@ func (o *orbit) setTo(set Orbit) {
 		o.reverse = set.Reverse
 	}
 	if o.mix.target != target {
-		o.mix.over(target, orbitFade)
+		o.mix.to(target, orbitFade, o.hz())
 	}
+}
+
+// hz is the rate of the samples the orbit plays: Rate but as rated says.
+func (o *orbit) hz() int {
+	if o.rate == 0 {
+		return Rate
+	}
+	return o.rate
 }
 
 // process runs a quantum of frames of ch channels interleaved, 2 or 6,
@@ -216,7 +227,7 @@ func (o *orbit) process(buf []float32, ch int, moving bool) {
 	n := len(buf) / ch
 	from := o.turn
 	if moving {
-		step := float64(n) / (o.period.Seconds() * Rate)
+		step := float64(n) / (o.period.Seconds() * float64(o.hz()))
 		if o.reverse {
 			step = -step
 		}
@@ -234,7 +245,7 @@ func (o *orbit) process(buf []float32, ch int, moving bool) {
 // hear plays the frames of buf, stereo, as the ears hear them while the
 // sound moves from turn from to turn to over them.
 func (o *orbit) hear(buf []float32, from, to float64) {
-	a, b := earsAt(from), earsAt(to)
+	a, b := earsAt(from, o.hz()), earsAt(to, o.hz())
 	n := len(buf) / 2
 	for f := range n {
 		t := float32(f) / float32(n)

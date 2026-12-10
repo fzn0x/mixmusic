@@ -4,6 +4,8 @@ import "math"
 
 // Auto headroom (#615): the preamp cuts as much as the equalizer's bands
 // boost at most, so that no frequency comes out louder than it went in.
+// The bands' response is theirs at Rate, which the equalizer plays at:
+// exclusive mode, which plays at other rates, sets the equalizer aside.
 
 // headroomMargin is what Headroom cuts beyond the peak, in dB: room for
 // the peaks between samples, and the filters' gliding.
@@ -37,7 +39,7 @@ func bandFilters(gains [len(Bands)]float64) []biquad {
 	for i, g := range gains {
 		if g != 0 {
 			var f biquad
-			f.set(bandKind(i), Bands[i], bandQ, g)
+			f.set(bandKind(i), Bands[i], bandQ, g, Rate)
 			fs = append(fs, f)
 		}
 	}

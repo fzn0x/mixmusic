@@ -14,7 +14,7 @@ package audio
 // and falls back to a plain fade after. Once it plays, the track fading
 // in is held to the other's beats, within the stretches' narrowed search:
 // how far its beats are off the other's, as heard, it makes up for over
-// lockFrames, playing up to lockMost faster or slower. It enters over
+// lockTime, playing up to lockMost faster or slower. It enters over
 // Enter bars, its bass cut by 18 dB; the tempo glides over Glide; the
 // track fading out leaves over Leave, draining through a high-pass that
 // rises from 20 Hz to 1.5 kHz, as the cut lifts; and the track fading in
@@ -63,9 +63,9 @@ const (
 	// for each window, 3 ms either way, so that their beats keep within
 	// 10 ms of each other's.
 	loopSearch = 144
-	// loopReady is the audio, in frames, the track fading in has ready
-	// before it enters: half a second.
-	loopReady = Rate / 2
+	// loopReady is the audio the track fading in has ready before it
+	// enters.
+	loopReady = 500 * time.Millisecond
 	// lateBeats is how far past a bar line, in beats of the blend, the
 	// track fading in still enters on it, its loop's frames before the
 	// beat it enters on passed over: the beat measured of a stretched
@@ -75,11 +75,11 @@ const (
 	// loopWait is how long the track fading out loops at most, heard, for
 	// the audio of the one fading in, before a plain fade takes over.
 	loopWait = 30 * time.Second
-	// lockFrames is the frames heard over which the track fading in makes
-	// up for how far its beats are off the other's, and lockMost how much
+	// lockTime is how long, heard, the track fading in takes to make up
+	// for how far its beats are off the other's, and lockMost how much
 	// faster or slower than the tempo it plays for that at most.
-	lockFrames = Rate / 2
-	lockMost   = 0.02
+	lockTime = 500 * time.Millisecond
+	lockMost = 0.02
 )
 
 // loopMix is the loop mix under way: the audio thread's.
@@ -113,10 +113,10 @@ func perOf(per float64) float64 {
 	return per
 }
 
-// beatFrames returns the frames of a track a beat of the blend takes, of
-// beats beat apart in its time, each per beats of the blend.
-func beatFrames(beat time.Duration, per float64) float64 {
-	return float64(beat) * Rate / float64(time.Second) / perOf(per)
+// beatFrames returns the frames of a track at rate a beat of the blend
+// takes, of beats beat apart in its time, each per beats of the blend.
+func beatFrames(beat time.Duration, per float64, rate int) float64 {
+	return float64(beat) * float64(rate) / float64(time.Second) / perOf(per)
 }
 
 // loopsOf returns the blend of cue, and the loop of the track it fades
@@ -137,7 +137,8 @@ func (e *Engine) loopsOf(cue Cue, at bool) (*Blend, *deckLoop) {
 	// loop, which the blend's bars hold whole.
 	blend := float64(4 * (lp.Enter + lp.Glide + lp.Leave + lp.Settle))
 	passes := max(1, int(math.Round(blend/(float64(4*in.Bars)*perOf(in.Per)))))
-	return b, newDeckLoop(frames(cue.Start), frames(time.Duration(4*in.Bars)*in.Beat), passes)
+	rate := int64(e.rate)
+	return b, newDeckLoop(framesAt(cue.Start, rate), framesAt(time.Duration(4*in.Bars)*in.Beat, rate), passes)
 }
 
 // loopOut has the active deck loop, from at on, as blend's Loops ask, if
@@ -150,8 +151,8 @@ func (e *Engine) loopOut(blend *Blend, at time.Duration) {
 	if blend == nil || blend.Loops == nil || d == nil {
 		return
 	}
-	o := blend.Loops.Out
-	d.loopAt(newDeckLoop(frames(at), frames(time.Duration(4*o.Bars)*o.Beat), 0))
+	o, r := blend.Loops.Out, d.ring.Load()
+	d.loopAt(newDeckLoop(r.span(at), r.span(time.Duration(4*o.Bars)*o.Beat), 0))
 	d.stretch.narrow = loopSearch
 }
 
@@ -200,8 +201,8 @@ func (e *Engine) startLoops(in, out *deck) {
 	}
 	e.blend.loops = loopMix{
 		on: true, enter: -1,
-		outStart: float64(ol.start), outBeat: beatFrames(lp.Out.Beat, lp.Out.Per),
-		inStart: float64(in.ring.Load().start), inBeat: beatFrames(lp.In.Beat, lp.In.Per),
+		outStart: float64(ol.start), outBeat: beatFrames(lp.Out.Beat, lp.Out.Per, out.ring.Load().rate),
+		inStart: float64(in.ring.Load().start), inBeat: beatFrames(lp.In.Beat, lp.In.Per, in.ring.Load().rate),
 	}
 	e.fadeHeld = false
 	in.fx.off()
@@ -234,13 +235,13 @@ func (e *Engine) loopsFallBack() {
 // tempoOf returns the tempo of the deck d's track, heard at speed, in
 // beats a minute of the blend, of beat frames of its track a beat.
 func tempoOf(d *deck, speed, beat float64) float64 {
-	return min(speed*d.moodShift(), MaxSpeed) * 60 * Rate / beat
+	return min(speed*d.moodShift(), MaxSpeed) * 60 * float64(d.ring.Load().rate) / beat
 }
 
 // speedFor returns the speed the deck d plays at for its beats, of beat
 // frames of its track each, to go at tempo, in beats a minute heard.
 func speedFor(d *deck, tempo, beat float64) float64 {
-	return tempo * beat / (60 * Rate * d.moodShift())
+	return tempo * beat / (60 * float64(d.ring.Load().rate) * d.moodShift())
 }
 
 // beatOf returns the blend's beat: from the start of the loop of the
@@ -296,17 +297,17 @@ func (e *Engine) loopTempo() {
 	speed := speedFor(in, m.tempo, m.inBeat)
 	switch {
 	case !m.entered:
-		if in.failure() != nil || out == nil || m.waited >= frames(loopWait) {
+		if in.failure() != nil || out == nil || m.waited >= framesAt(loopWait, int64(e.rate)) {
 			e.loopsFallBack()
 			return
 		}
-		m.enterAt(in)
+		m.enterAt(in, e.rate)
 	case out != nil && !out.faded():
 		// The track fading in makes up for how far its beats are off the
 		// other's, as heard.
 		off := float64(in.playsAt()) - (m.inStart + (m.beat-m.entry)*m.inBeat)
 		most := lockMost * speed
-		speed += min(max(-off/lockFrames/in.moodShift(), -most), most)
+		speed += min(max(-off/float64(framesAt(lockTime, int64(e.rate)))/in.moodShift(), -most), most)
 	}
 	in.speed = clampSpeed(speed)
 	in.stretch.narrow = loopSearch
@@ -319,13 +320,13 @@ func (e *Engine) loopTempo() {
 // limits enters on the beat, so that no rounding of the beat decides
 // anything. Until then, the quantum counts as waited. On the audio
 // thread.
-func (m *loopMix) enterAt(in *deck) {
+func (m *loopMix) enterAt(in *deck, rate int) {
 	r := in.ring.Load()
-	if r.done.Load() || r.readable() >= loopReady {
+	if r.done.Load() || r.readable() >= r.span(loopReady) {
 		line := 4 * math.Ceil((m.beat-lateBeats)/4)
 		// The frames to the line, from the quantum's start, as whole
 		// frames: under 0 for a line passed.
-		at := math.Floor((line - m.beat) * 60 * Rate / m.tempo)
+		at := math.Floor((line - m.beat) * 60 * float64(rate) / m.tempo)
 		switch {
 		case line < 0 || at >= quantum:
 		case at >= 0:
@@ -333,7 +334,7 @@ func (m *loopMix) enterAt(in *deck) {
 			return
 		default:
 			skip := int64(math.Round((m.beat - line) * m.inBeat))
-			if r.done.Load() || r.readable() >= skip+stretchHeld {
+			if r.done.Load() || r.readable() >= skip+int64(gridOf(r.rate).held) {
 				m.enter, m.skip, m.entry = 0, skip, line
 				return
 			}
@@ -365,7 +366,7 @@ func (e *Engine) stepLoops(in, out *deck) {
 		return
 	}
 	enter, glide, leave := float64(4*lp.Enter), float64(4*lp.Glide), float64(4*lp.Leave)
-	rel := m.beat + m.tempo*quantum/(60*Rate) - m.entry
+	rel := m.beat + m.tempo*quantum/(60*float64(e.rate)) - m.entry
 	gin, gout, cut, drain := 1.0, 1.0, loopBassCut, 0.0
 	switch {
 	case rel < enter:

@@ -55,13 +55,42 @@ const (
 // The input held fits in its room: the length would be negative else.
 var _ [stretchFrames - stretchHeld]struct{}
 
-// stretchHann is a periodic Hann window: w[i] + w[i+stretchHop] is 1.
-var stretchHann = func() (w [stretchWindow]float32) {
-	for i := range w {
-		w[i] = float32(0.5 - 0.5*math.Cos(2*math.Pi*float64(i)/stretchWindow))
+// stretchGrid is the stretch's windows for a ring at a rate (#657): as
+// long as at Rate, of z times the frames, z the power of two at or above
+// the rate over Rate, from 1 to 16, for 768 kHz. hann is its periodic Hann
+// window: hann[i] + hann[i+hop] is 1.
+type stretchGrid struct {
+	z                                         int
+	window, hop, search, stride, held, frames int
+	hann                                      []float32
+}
+
+// stretchGrids are the grids of each z, 1, 2, 4, 8 and 16.
+var stretchGrids = func() (gs [5]*stretchGrid) {
+	for i := range gs {
+		z := 1 << i
+		g := &stretchGrid{z: z, window: z * stretchWindow, hop: z * stretchHop, search: z * stretchSearch,
+			stride: z * stretchStride, held: z * stretchHeld, frames: z * stretchFrames}
+		g.hann = make([]float32, g.window)
+		for j := range g.hann {
+			g.hann[j] = float32(0.5 - 0.5*math.Cos(2*math.Pi*float64(j)/float64(g.window)))
+		}
+		gs[i] = g
 	}
-	return w
+	return gs
 }()
+
+// stretchHann is the periodic Hann window at Rate.
+var stretchHann = stretchGrids[0].hann
+
+// gridOf returns the stretch's grid for a ring at rate.
+func gridOf(rate int) *stretchGrid {
+	i := 0
+	for z := 1; z*Rate < rate && i < len(stretchGrids)-1; z *= 2 {
+		i++
+	}
+	return stretchGrids[i]
+}
 
 // clampSpeed returns v within MinSpeed and MaxSpeed, and 1 for a speed
 // that isn't a number.
@@ -87,8 +116,11 @@ const (
 )
 
 // stretcher time-stretches what a deck reads from its ring. It belongs to
-// the audio thread, and allocates nothing: its room is for maxChannels.
+// the audio thread, and allocates nothing there once sized for the rate of
+// the ring it reads (sized): its room is for maxChannels.
 type stretcher struct {
+	// g is its windows, for the rate of the rings it reads.
+	g *stretchGrid
 	// src is the ring it reads, and ch the channels of its frames, which a
 	// ring keeps: another ring, as after a seek, or the one a deck makes
 	// once it read its track's channels, starts it over.
@@ -98,8 +130,8 @@ type stretcher struct {
 	// in holds have frames of the input, of ch channels interleaved, from
 	// frame lo of the ring; mono holds them with their channels mixed,
 	// which the search compares.
-	in   [maxChannels * stretchFrames]float32
-	mono [stretchFrames]float32
+	in   []float32
+	mono []float32
 	lo   int64
 	have int
 	// end is the frame of the ring the track ends at, once the ring ended,
@@ -117,7 +149,7 @@ type stretcher struct {
 	// out is the hop the last window made, of which outAt frames played,
 	// and tail the falling half of that window, which the next window's
 	// rising half adds to.
-	out, tail [maxChannels * stretchHop]float32
+	out, tail []float32
 	outAt     int
 	// from and to are the frames of the input out plays from and to.
 	from, to int64
@@ -129,18 +161,34 @@ type stretcher struct {
 	narrow int64
 }
 
-// search is how far from where the speed puts a window it may start.
+// search is how far from where the speed puts a window it may start: the
+// narrow search's frames are of Rate.
 func (s *stretcher) search() int64 {
 	if s.narrow > 0 {
-		return s.narrow
+		return s.narrow * int64(s.g.z)
 	}
-	return stretchSearch
+	return int64(s.g.search)
 }
 
-// reset starts the stretcher over on r, at 1×.
+// sized makes the stretcher's room for rings at rate, unless it has it:
+// off the audio thread, as the engine's rate changes and a deck starts.
+func (s *stretcher) sized(rate int) {
+	g := gridOf(rate)
+	if s.g == g {
+		return
+	}
+	s.g, s.src = g, nil
+	s.in = make([]float32, maxChannels*g.frames)
+	s.mono = make([]float32, g.frames)
+	s.out = make([]float32, maxChannels*g.hop)
+	s.tail = make([]float32, maxChannels*g.hop)
+}
+
+// reset starts the stretcher over on r, at 1×, sized for its rate.
 func (s *stretcher) reset(r *ring) {
+	s.sized(r.rate)
 	s.src, s.ch, s.mode, s.have, s.end, s.done = r, r.channels, bypassed, 0, -1, false
-	s.outAt = stretchHop
+	s.outAt = s.g.hop
 }
 
 // start stretches from the frame the stretcher plays next, which the ring
@@ -149,12 +197,12 @@ func (s *stretcher) start(r *ring, speed float64) {
 	if s.mode == bypassed {
 		s.lo, s.have = r.read.Load(), 0
 	}
-	q := s.lo
+	q, hop := s.lo, s.g.hop
 	s.mode = stretching
-	s.prev = q - stretchHop
-	s.nominal = float64(s.prev) + stretchHop*speed
+	s.prev = q - int64(hop)
+	s.nominal = float64(s.prev) + float64(hop)*speed
 	s.floor, s.fresh = q, true
-	s.outAt, s.from, s.to = stretchHop, q, q
+	s.outAt, s.from, s.to = hop, q, q
 }
 
 // ready reports whether the stretch at speed has the input its first
@@ -168,12 +216,13 @@ func (s *stretcher) ready(r *ring, speed float64) bool {
 			held = min(held, max(s.end-s.lo, 0))
 		}
 	}
-	return held+r.readable() >= stretchNeed(speed)
+	return held+r.readable() >= int64(s.g.z)*stretchNeed(speed)
 }
 
-// stretchNeed is the input a stretch at speed waits for before it starts:
-// what it holds at most at MaxSpeed, and past it, as the stretch of a
-// track played lower is, what it holds at its speed, up to stretchHeld.
+// stretchNeed is the input a stretch at speed waits for before it starts,
+// at Rate: what it holds at most at MaxSpeed, and past it, as the stretch
+// of a track played lower is, what it holds at its speed, up to
+// stretchHeld. At another rate, its grid's z times as many frames.
 func stretchNeed(speed float64) int64 {
 	return int64(2*stretchSearch + stretchHop*(min(max(speed, MaxSpeed), maxStretch)-1) + stretchWindow)
 }
@@ -219,14 +268,15 @@ func (s *stretcher) read(r *ring, out []float32, speed float64) int {
 			s.drop(s.lo + int64(k))
 			got += k
 		case stretching:
-			if s.outAt < stretchHop {
-				k := min(stretchHop-s.outAt, want-got)
-				copy(out[ch*got:ch*(got+k)], s.out[ch*s.outAt:])
+			hop := s.g.hop
+			if s.outAt < hop {
+				k := min(hop-s.outAt, want-got)
+				copy(out[ch*got:ch*(got+k)], s.out[ch*s.outAt:ch*hop])
 				s.outAt += k
 				got += k
 				continue
 			}
-			if s.end >= 0 && s.prev+stretchHop >= s.end {
+			if s.end >= 0 && s.prev+int64(hop) >= s.end {
 				s.done = true
 				return got
 			}
@@ -235,7 +285,7 @@ func (s *stretcher) read(r *ring, out []float32, speed float64) int {
 				// At 1× the next window would start where the last one
 				// goes on, whose falling half and the next's rising half
 				// add up to the input as it is: it plays from there.
-				s.drop(s.prev + stretchHop)
+				s.drop(s.prev + int64(hop))
 				s.mode = unwinding
 				continue
 			}
@@ -247,14 +297,16 @@ func (s *stretcher) read(r *ring, out []float32, speed float64) int {
 // step makes the next hop of the output, at speed, once the ring has the
 // input it needs.
 func (s *stretcher) step(r *ring, speed float64) bool {
+	g := s.g
+	hop, window, hann := g.hop, g.window, g.hann
 	center := int64(math.Round(s.nominal))
 	search := s.search()
 	lo := max(center-search, s.floor, s.lo)
 	hi := max(center+search, lo)
 	// The window before goes on from tpl: the next one is the stretch of
 	// the input most like it.
-	tpl := s.prev + stretchHop
-	if !s.fill(r, max(tpl, hi)+stretchWindow) {
+	tpl := s.prev + int64(hop)
+	if !s.fill(r, max(tpl, hi)+int64(window)) {
 		return false
 	}
 	if s.end >= 0 {
@@ -262,18 +314,18 @@ func (s *stretcher) step(r *ring, speed float64) bool {
 		// into the silence past it: once a hop of them no longer fits, what
 		// is left plays as it is, to the last sample, so that a track that
 		// follows on the next one has no gap (follow.go).
-		hi = min(hi, s.end-stretchWindow)
-		if hi < lo+stretchHop || tpl+stretchHop > s.end {
+		hi = min(hi, s.end-int64(window))
+		if hi < lo+int64(hop) || tpl+int64(hop) > s.end {
 			return false
 		}
 	}
 	ch := s.ch
 	if s.fresh {
 		s.fresh = false
-		in := s.in[ch*int(tpl-s.lo):][:ch*stretchHop]
-		tail := s.tail[:ch*stretchHop]
-		for f := range stretchHop {
-			w := stretchHann[stretchHop+f]
+		in := s.in[ch*int(tpl-s.lo):][:ch*hop]
+		tail := s.tail[:ch*hop]
+		for f := range hop {
+			w := hann[hop+f]
 			for c := range ch {
 				tail[ch*f+c] = w * in[ch*f+c]
 			}
@@ -283,23 +335,23 @@ func (s *stretcher) step(r *ring, speed float64) bool {
 	// The rising half of the window adds to the falling half of the one
 	// before, on every channel; its falling half waits for the next.
 	j := ch * int(x-s.lo)
-	in := s.in[j : j+ch*stretchWindow]
-	rise, fall := in[:ch*stretchHop], in[ch*stretchHop:]
-	out, tail := s.out[:ch*stretchHop], s.tail[:ch*stretchHop]
-	for f := range stretchHop {
-		w, v := stretchHann[f], stretchHann[stretchHop+f]
+	in := s.in[j : j+ch*window]
+	rise, fall := in[:ch*hop], in[ch*hop:]
+	out, tail := s.out[:ch*hop], s.tail[:ch*hop]
+	for f := range hop {
+		w, v := hann[f], hann[hop+f]
 		for c := range ch {
 			i := ch*f + c
 			out[i] = tail[i] + w*rise[i]
 			tail[i] = v * fall[i]
 		}
 	}
-	s.from, s.to = tpl, x+stretchHop
+	s.from, s.to = tpl, x+int64(hop)
 	s.prev = x
-	s.nominal += stretchHop * speed
+	s.nominal += float64(hop) * speed
 	s.outAt = 0
 	// What the next window may start from, and what it continues.
-	s.drop(min(x+stretchHop, int64(math.Round(s.nominal))-search))
+	s.drop(min(x+int64(hop), int64(math.Round(s.nominal))-search))
 	return true
 }
 
@@ -309,10 +361,11 @@ func (s *stretcher) step(r *ring, speed float64) bool {
 // root of the start's window, on the channels mixed. Silence has no
 // likeness: its window starts at center, where the speed puts it.
 func (s *stretcher) best(tpl, lo, hi, center int64) int64 {
+	window, stride := s.g.window, s.g.stride
 	m := s.mono[:s.have]
-	t := m[tpl-s.lo:][:stretchWindow]
+	t := m[tpl-s.lo:][:window]
 	var te float32
-	for i := 0; i < stretchWindow; i += stretchStride {
+	for i := 0; i < window; i += stride {
 		te += t[i] * t[i]
 	}
 	best := min(max(center, lo), hi)
@@ -324,14 +377,14 @@ func (s *stretcher) best(tpl, lo, hi, center int64) int64 {
 	// but for one at each end.
 	j := int(lo - s.lo)
 	var e float64
-	for i := 0; i < stretchWindow; i += stretchStride {
+	for i := 0; i < window; i += stride {
 		e += float64(m[j+i]) * float64(m[j+i])
 	}
-	for x := lo; x <= hi; x += stretchStride {
+	for x := lo; x <= hi; x += int64(stride) {
 		j := int(x - s.lo)
-		c := m[j:][:stretchWindow]
+		c := m[j:][:window]
 		var dot float32
-		for i := 0; i < stretchWindow; i += stretchStride {
+		for i := 0; i < window; i += stride {
 			dot += t[i] * c[i]
 		}
 		if e > 1e-12 {
@@ -339,17 +392,17 @@ func (s *stretcher) best(tpl, lo, hi, center int64) int64 {
 				best, score = x, v
 			}
 		}
-		if x+stretchStride <= hi {
-			e += float64(m[j+stretchWindow])*float64(m[j+stretchWindow]) - float64(m[j])*float64(m[j])
+		if x+int64(stride) <= hi {
+			e += float64(m[j+window])*float64(m[j+window]) - float64(m[j])*float64(m[j])
 			e = max(e, 0)
 		}
 	}
 	coarse := best
 	score = float32(math.Inf(-1))
-	for x := max(coarse-stretchStride+1, lo); x <= min(coarse+stretchStride-1, hi); x++ {
-		c := m[x-s.lo:][:stretchWindow]
+	for x := max(coarse-int64(stride)+1, lo); x <= min(coarse+int64(stride)-1, hi); x++ {
+		c := m[x-s.lo:][:window]
 		var dot, e float32
-		for i := range stretchWindow {
+		for i := range window {
 			dot += t[i] * c[i]
 			e += c[i] * c[i]
 		}
@@ -370,7 +423,7 @@ func (s *stretcher) fill(r *ring, need int64) bool {
 	mix := 1 / float32(ch)
 	for s.lo+int64(s.have) < need {
 		at := s.have
-		k := int(min(need-s.lo-int64(at), int64(stretchFrames-at)))
+		k := int(min(need-s.lo-int64(at), int64(s.g.frames-at)))
 		if k <= 0 {
 			return false
 		}
@@ -407,8 +460,8 @@ func (s *stretcher) drop(keep int64) {
 	if k == 0 {
 		return
 	}
-	copy(s.in[:], s.in[s.ch*k:s.ch*s.have])
-	copy(s.mono[:], s.mono[k:s.have])
+	copy(s.in, s.in[s.ch*k:s.ch*s.have])
+	copy(s.mono, s.mono[k:s.have])
 	s.have -= k
 	s.lo += int64(k)
 }
@@ -421,7 +474,7 @@ func (s *stretcher) position(r *ring) int64 {
 	p := s.lo
 	if s.mode == stretching {
 		// Each hop fades from the input at from to that at to.
-		p = s.from + (s.to-s.from)*int64(s.outAt)/stretchHop
+		p = s.from + (s.to-s.from)*int64(s.outAt)/int64(s.g.hop)
 	}
 	// Never past the frames the ring was given.
 	return min(p, r.write.Load())

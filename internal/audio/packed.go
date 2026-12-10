@@ -43,8 +43,10 @@ type packedTrack struct {
 	// block.
 	h     aac.ADTSHeader
 	frame []byte
-	// at is the frame of the stream, at Rate, of what decode gives next.
+	// at is the frame of the stream, at to, of what decode gives next: to
+	// is the rate the converter converts to, Rate but as retune asks.
 	at int64
+	to int
 	// skip is what is left to skip of an ID3 tag, junk counts the bytes in
 	// a row that were no frame, and bad the frames in a row the decoder
 	// failed on.
@@ -57,7 +59,7 @@ type packedTrack struct {
 // with an ID3 tag or an ADTS frame. Its errors are worded for the player.
 func openPacked(src io.Reader) (track, timing, error) {
 	// A frame is of 8191 bytes at most, which Peek takes whole.
-	t := &packedTrack{r: bufio.NewReaderSize(src, 16<<10), pcm: make([]float32, 2*aac.FrameLength)}
+	t := &packedTrack{r: bufio.NewReaderSize(src, 16<<10), pcm: make([]float32, 2*aac.FrameLength), to: Rate}
 	h, err := t.header()
 	if err == io.EOF {
 		err = fmt.Errorf("%w: no ADTS frame", aac.ErrFormat)
@@ -81,7 +83,7 @@ func (t *packedTrack) configure(cfg aac.Config) error {
 		return fmt.Errorf("%w (%v)", errUnsupported, err)
 	}
 	// Decode writes stereo, a mono stream's in both channels.
-	rs, err := resample.New(cfg.SampleRate, Rate, 2)
+	rs, err := resample.New(cfg.SampleRate, t.to, 2)
 	if err != nil {
 		return fmt.Errorf("%w (%v)", errUnsupported, err)
 	}
@@ -155,7 +157,7 @@ func (t *packedTrack) channels() int { return 2 }
 // seek tells where the stream is: a live one can't move, but the frames
 // that come next are at t.
 func (t *packedTrack) seek(at time.Duration) error {
-	t.at = frames(at)
+	t.at = framesAt(at, int64(t.to))
 	return nil
 }
 
@@ -208,6 +210,12 @@ func (t *packedTrack) decode() (decoded, error) {
 	d := decoded{pcm: pcm, at: t.at, to: len(pcm) / 2}
 	t.at += int64(d.to)
 	return d, nil
+}
+
+// retune has the stream's converter convert to rate.
+func (t *packedTrack) retune(rate int) error {
+	t.to = rate
+	return t.configure(t.cfg)
 }
 
 func (t *packedTrack) end() []float32 {

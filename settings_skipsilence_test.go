@@ -30,6 +30,11 @@ func TestSkipSilenceRow(t *testing.T) {
 	if s.svc.Preferences.Get().SkipSilence || tt.HasText(everywhere) {
 		t.Fatal("on at first")
 	}
+	// The switch is far down the page, under what each setting added
+	// above it.
+	if !reveal(tt, "Skip silence") {
+		t.Fatalf("Skip silence isn't in view: %q", tt.Texts())
+	}
 	sw, ok := tt.AccessByRole(ui.RoleSwitch, "Skip silence")
 	if !ok || sw.Checked {
 		t.Fatalf("the switch is %+v", sw)

@@ -282,7 +282,9 @@ const relayTries = 3
 // isn't heard twice.
 //
 // While the settings skip the songs the user disliked, the radio leaves
-// them out.
+// them out. The songs found through ListenBrainz (#669) never join it:
+// autoplay and the Picked for you shelf add them, not a radio the user
+// starts.
 func (c *Catalog) Radio(ctx context.Context, track media.Track) ([]media.Track, error) {
 	tracks, err := c.radioOf(ctx, track)
 	if err != nil {

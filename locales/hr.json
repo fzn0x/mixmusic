@@ -2911,6 +2911,8 @@
   "playbackErrorsDetailsOf": "pojedinosti: {title}",
   "playbackErrorsGroup": "Nedavne pogreške reprodukcije",
   "playbackErrorsNone": "Nijedna skladba nije se pokvarila otkako je MixMusic pokrenut. Zadnjih nekoliko koje se pokvare navedeno je ovdje dok se MixMusic ne zatvori, uz ono što je pokušano.",
+  "playbackFindNew": "Pronađite novu glazbu putem ListenBrainza",
+  "playbackFindNewDesc": "Dodaje u automatsku reprodukciju i „Odabrano za vas“ pjesme izvođača sličnih dvama koje najviše slušate, pronađene putem MusicBrainza i ListenBrainza, dviju otvorenih usluga. Ne radi ništa dok je „Automatska reprodukcija reproducira“ postavljeno na „Poznato“. Isprva je isključeno: dok je uključeno, MixMusic im šalje imena i žanrove tih dvaju izvođača, nikad vašu povijest, i ništa u privatnoj sesiji.",
   "playbackFinishSignIn": "Dovršite prijavu u pregledniku",
   "playbackFromSpotify": "U MixMusicu, sa Spotifyja",
   "playbackFromYouTube": "U MixMusicu, s YouTube Musica",

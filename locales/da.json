@@ -2911,6 +2911,8 @@
   "playbackErrorsDetailsOf": "detaljer om {title}",
   "playbackErrorsGroup": "Seneste afspilningsfejl",
   "playbackErrorsNone": "Ingen numre har fejlet, siden MixMusic startede. De seneste, der fejler, vises her, indtil MixMusic lukkes, sammen med det, der blev prøvet.",
+  "playbackFindNew": "Find ny musik via ListenBrainz",
+  "playbackFindNewDesc": "Tilføjer sange af kunstnere, der ligner de to, du afspiller mest, til autoafspilning og “Udvalgt til dig”. De findes via MusicBrainz og ListenBrainz, to åbne tjenester. Den gør ingenting, så længe “Automatisk afspilning afspiller” er sat til “Velkendt”. Slået fra som standard: når det er slået til, sender MixMusic dem navnene og genrerne på de to kunstnere, aldrig din historik, og intet i en privat session.",
   "playbackFinishSignIn": "Afslut login i din browser",
   "playbackFromSpotify": "I MixMusic, fra Spotify",
   "playbackFromYouTube": "I MixMusic, fra YouTube Music",

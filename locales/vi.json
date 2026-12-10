@@ -2911,6 +2911,8 @@
   "playbackErrorsDetailsOf": "chi tiết của {title}",
   "playbackErrorsGroup": "Lỗi phát nhạc gần đây",
   "playbackErrorsNone": "Không có bài hát nào phát lỗi kể từ khi MixMusic khởi động. Những bài lỗi gần nhất sẽ được liệt kê ở đây cho đến khi MixMusic đóng, cùng với những gì đã thử.",
+  "playbackFindNew": "Tìm nhạc mới qua ListenBrainz",
+  "playbackFindNewDesc": "Thêm bài hát của các nghệ sĩ giống hai nghệ sĩ bạn nghe nhiều nhất vào tự động phát và “Chọn cho bạn”, tìm qua MusicBrainz và ListenBrainz, hai dịch vụ mở. Tính năng này không làm gì khi “Tự động phát sẽ phát” đang là “Quen thuộc”. Mặc định tắt: khi bật, MixMusic gửi cho họ tên và thể loại của hai nghệ sĩ đó, không bao giờ gửi lịch sử nghe của bạn, và không gửi gì trong phiên riêng tư.",
   "playbackFinishSignIn": "Hoàn tất đăng nhập trong trình duyệt của bạn",
   "playbackFromSpotify": "Trong MixMusic, từ Spotify",
   "playbackFromYouTube": "Trong MixMusic, từ YouTube Music",

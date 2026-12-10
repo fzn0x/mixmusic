@@ -2911,6 +2911,8 @@
   "playbackErrorsDetailsOf": "detalhes de {title}",
   "playbackErrorsGroup": "Erros de reprodução recentes",
   "playbackErrorsNone": "Nenhuma faixa falhou a reprodução desde que o MixMusic iniciou. As últimas que falharem são listadas aqui até o MixMusic fechar, com o que foi tentado.",
+  "playbackFindNew": "Descobrir música nova através do ListenBrainz",
+  "playbackFindNewDesc": "Adiciona à reprodução automática e a «Escolhidas para si» músicas de artistas semelhantes aos dois que mais ouve, encontradas através do MusicBrainz e do ListenBrainz, dois serviços abertos. Não faz nada enquanto «A reprodução automática reproduz» estiver em «Familiar». Desativado por predefinição: enquanto estiver ativado, o MixMusic envia-lhes os nomes e os géneros desses dois artistas, nunca o seu histórico, e nada numa sessão privada.",
   "playbackFinishSignIn": "Conclua o início de sessão no seu navegador",
   "playbackFromSpotify": "No MixMusic, a partir do Spotify",
   "playbackFromYouTube": "No MixMusic, a partir do YouTube Music",

@@ -2911,6 +2911,8 @@
   "playbackErrorsDetailsOf": "détails de {title}",
   "playbackErrorsGroup": "Erreurs de lecture récentes",
   "playbackErrorsNone": "Aucun titre n’a échoué depuis le démarrage de MixMusic. Les derniers qui échouent sont listés ici jusqu’à la fermeture de MixMusic, avec ce qui a été essayé.",
+  "playbackFindNew": "Trouver de nouvelles musiques avec ListenBrainz",
+  "playbackFindNewDesc": "Ajoute à la lecture automatique et à «Choisis pour vous» des titres d'artistes proches des deux que vous écoutez le plus, trouvés via MusicBrainz et ListenBrainz, deux services ouverts. Ne fait rien tant que «La lecture automatique lit» est réglé sur «Familier». Désactivé au départ : quand il est activé, MixMusic leur envoie les noms et les genres de ces deux artistes, jamais votre historique, et rien en session privée.",
   "playbackFinishSignIn": "Terminez la connexion dans votre navigateur",
   "playbackFromSpotify": "Dans MixMusic, depuis Spotify",
   "playbackFromYouTube": "Dans MixMusic, depuis YouTube Music",

@@ -2911,6 +2911,8 @@
   "playbackErrorsDetailsOf": "{title} részletei",
   "playbackErrorsGroup": "Legutóbbi lejátszási hibák",
   "playbackErrorsNone": "A MixMusic indulása óta egyetlen szám lejátszása sem hiúsult meg. A legutóbbi néhány sikertelen lejátszás itt jelenik meg a MixMusic bezárásáig, a próbálkozásokkal együtt.",
+  "playbackFindNew": "Találj új zenét a ListenBrainz segítségével",
+  "playbackFindNewDesc": "Az automatikus lejátszásba és a(z) „Önnek válogatva” szekcióba olyan előadók dalait teszi, akik hasonlítanak a két legtöbbet játszott előadódhoz. A dalokat a MusicBrainz és a ListenBrainz, két nyílt szolgáltatás segítségével találja meg. Nem csinál semmit, ha a(z) „Amit az automatikus lejátszás játszik” beállítás értéke „Ismerős”. Eleinte ki van kapcsolva: amíg be van kapcsolva, a MixMusic elküldi nekik ennek a két előadónak a nevét és műfaját, soha az előzményeidet, és privát munkamenetben semmit.",
   "playbackFinishSignIn": "Fejezze be a bejelentkezést a böngészőben",
   "playbackFromSpotify": "A MixMusicban, a Spotify-ból",
   "playbackFromYouTube": "A MixMusicban, a YouTube Music-ból",

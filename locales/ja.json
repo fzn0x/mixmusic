@@ -2911,6 +2911,8 @@
   "playbackErrorsDetailsOf": "{title}の詳細",
   "playbackErrorsGroup": "最近の再生エラー",
   "playbackErrorsNone": "MixMusicの起動後に再生できなかった曲はありません。再生できなかった曲は、試した内容とともに、MixMusicを閉じるまで最新の数件がここに表示されます。",
+  "playbackFindNew": "ListenBrainzで新しい音楽を見つける",
+  "playbackFindNewDesc": "最もよく再生する2組のアーティストに似たアーティストの曲を、自動再生と「あなたへのおすすめ」に追加します。曲はオープンな2つのサービス、MusicBrainzとListenBrainzで探します。「自動再生で流す曲」が「おなじみ」の間は何もしません。初期設定ではオフです。オンの間、MixMusicはその2組のアーティスト名とジャンルをこれらのサービスに送りますが、再生履歴は送りません。プライベートセッション中は何も送りません。",
   "playbackFinishSignIn": "ブラウザーでサインインを完了してください",
   "playbackFromSpotify": "MixMusicで、Spotifyから",
   "playbackFromYouTube": "MixMusicで、YouTube Musicから",

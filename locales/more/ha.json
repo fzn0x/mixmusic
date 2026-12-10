@@ -2910,6 +2910,8 @@
   "playbackErrorsDetailsOf": "bayanin {title}",
   "playbackErrorsGroup": "Kurakuran kunnawa na kwanan nan",
   "playbackErrorsNone": "Babu waƙar da ta kasa kunnawa tun da MixMusic ya fara. Ƴan ƙarshe da suka kasa ana lissafa su a nan har sai MixMusic ya rufe, tare da abin da aka gwada.",
+  "playbackFindNew": "Nemo sabon kiɗa ta ListenBrainz",
+  "playbackFindNewDesc": "Yana ƙara waƙoƙin mawaƙa masu kama da biyun da kake kunnawa fiye da kowa zuwa kunna kai tsaye da “Zaɓaɓɓu a gare ka”, ana samunsu ta MusicBrainz da ListenBrainz, ayyuka biyu a buɗe. Ba ya yin komai idan “Abin da kunnawa ta atomatik ke kunnawa” yana kan “Sananne”. A kashe yake da farko: idan an kunna, MixMusic na aika musu sunaye da nau'ukan waƙoƙin mawaƙan nan biyu, ba tarihinka ba har abada, kuma ba komai a zaman sirri.",
   "playbackFinishSignIn": "Kammala shiga a burauzarka",
   "playbackFromSpotify": "A MixMusic, daga Spotify",
   "playbackFromYouTube": "A MixMusic, daga YouTube Music",

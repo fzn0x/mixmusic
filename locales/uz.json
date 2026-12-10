@@ -2911,6 +2911,8 @@
   "playbackErrorsDetailsOf": "tafsilotlari: {title}",
   "playbackErrorsGroup": "Oxirgi ijro xatolari",
   "playbackErrorsNone": "MixMusic ishga tushganidan beri hech bir trek ijro etilmay qolmagan. Ijro etilmay qolgan oxirgi bir nechtasi MixMusic yopilguncha shu yerda, nima sinab koʻrilgani bilan roʻyxatlanadi.",
+  "playbackFindNew": "ListenBrainz orqali yangi musiqa topish",
+  "playbackFindNewDesc": "Eng ko'p tinglaydigan ikki ijrochingizga o'xshash ijrochilarning qo'shiqlarini MusicBrainz va ListenBrainz, ya'ni ikki ochiq xizmat orqali topib, avtomatik ijro va “Siz uchun tanlangan” bo'limiga qo'shadi. “Avtoijro ijro etadi” sozlamasi “Tanish” bo'lganda hech narsa qilmaydi. Dastlab o'chiq: yoqilgan vaqtda MixMusic ularga shu ikki ijrochining ismi va janrlarini yuboradi, tinglash tarixingizni hech qachon yubormaydi, shaxsiy seansda esa hech narsa yubormaydi.",
   "playbackFinishSignIn": "Brauzerda kirishni yakunlang",
   "playbackFromSpotify": "MixMusic ichida, Spotify orqali",
   "playbackFromYouTube": "MixMusic ichida, YouTube Music orqali",

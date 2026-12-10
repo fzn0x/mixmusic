@@ -180,6 +180,7 @@
   "showDislikes": true,
   "skipSilence": true,
   "skipSilenceEnds": true,
+  "findNewMusic": true,
   "cleanVersions": true,
   "hideExplicit": true,
   "hideMusicVideos": true,

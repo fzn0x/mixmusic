@@ -5,7 +5,8 @@ package app
 //
 // Picked for you holds up to 40 songs the profile chooses from the radios
 // of 3 of its songs, the related songs of the song it scores highest, and
-// the newest releases of 2 followed artists, one of each source in turn.
+// the newest releases of 2 followed artists, one of each source in turn,
+// and the songs found through ListenBrainz (#669) while they are on.
 // It is built in the background, from requests a minute long at most, and
 // kept for an hour, or until the library's likes, dislikes or follows
 // change. Each song says why it is there. Not played lately holds up to 40
@@ -188,6 +189,15 @@ func (c *Catalog) picked(ctx context.Context) ([]Pick, error) {
 			}
 		}
 	}
+	// The songs found through ListenBrainz, while it is on and Autoplay
+	// plays leans to new artists, are candidates too (#669).
+	have := map[string]bool{}
+	for _, l := range lists {
+		for _, t := range l {
+			have[media.SongKey(t)] = true
+		}
+	}
+	lists = append(lists, c.newSongs(have))
 	pool := inTurn(lists...)
 	if len(pool) == 0 {
 		if failed != nil {

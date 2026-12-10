@@ -2910,6 +2910,8 @@
   "playbackErrorsDetailsOf": "{title} ਦੇ ਵੇਰਵੇ",
   "playbackErrorsGroup": "ਹਾਲੀਆ ਪਲੇਬੈਕ ਗੜਬੜਾਂ",
   "playbackErrorsNone": "MixMusic ਦੇ ਸ਼ੁਰੂ ਹੋਣ ਤੋਂ ਬਾਅਦ ਕੋਈ ਗੀਤ ਚੱਲਣ ਵਿੱਚ ਅਸਫਲ ਨਹੀਂ ਹੋਇਆ। ਜੋ ਆਖ਼ਰੀ ਕੁਝ ਅਸਫਲ ਹੁੰਦੇ ਹਨ ਉਹ MixMusic ਬੰਦ ਹੋਣ ਤੱਕ ਇੱਥੇ ਸੂਚੀਬੱਧ ਰਹਿੰਦੇ ਹਨ, ਕੀਤੀਆਂ ਕੋਸ਼ਿਸ਼ਾਂ ਸਮੇਤ।",
+  "playbackFindNew": "ListenBrainz ਰਾਹੀਂ ਨਵਾਂ ਸੰਗੀਤ ਲੱਭੋ",
+  "playbackFindNewDesc": "ਤੁਹਾਡੇ ਸਭ ਤੋਂ ਵੱਧ ਸੁਣੇ ਜਾਣ ਵਾਲੇ ਦੋ ਕਲਾਕਾਰਾਂ ਵਰਗੇ ਕਲਾਕਾਰਾਂ ਦੇ ਗੀਤ ਆਟੋਪਲੇ ਅਤੇ “ਤੁਹਾਡੇ ਲਈ ਚੁਣੇ” ਵਿੱਚ ਜੋੜਦਾ ਹੈ। ਇਹ MusicBrainz ਅਤੇ ListenBrainz, ਦੋ ਖੁੱਲ੍ਹੀਆਂ ਸੇਵਾਵਾਂ, ਰਾਹੀਂ ਲੱਭੇ ਜਾਂਦੇ ਹਨ। ਜਦੋਂ “ਆਟੋਪਲੇ ਕੀ ਚਲਾਉਂਦਾ ਹੈ” “ਜਾਣੇ-ਪਛਾਣੇ” ਹੋਵੇ, ਇਹ ਕੁਝ ਨਹੀਂ ਕਰਦਾ। ਸ਼ੁਰੂ ਵਿੱਚ ਬੰਦ ਹੈ: ਚਾਲੂ ਹੋਣ 'ਤੇ MixMusic ਉਨ੍ਹਾਂ ਨੂੰ ਉਹਨਾਂ ਦੋ ਕਲਾਕਾਰਾਂ ਦੇ ਨਾਮ ਅਤੇ ਸ਼ੈਲੀਆਂ ਭੇਜਦਾ ਹੈ, ਤੁਹਾਡਾ ਇਤਿਹਾਸ ਕਦੇ ਨਹੀਂ, ਅਤੇ ਨਿੱਜੀ ਸੈਸ਼ਨ ਵਿੱਚ ਕੁਝ ਵੀ ਨਹੀਂ।",
   "playbackFinishSignIn": "ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸਾਈਨ ਇਨ ਪੂਰਾ ਕਰੋ",
   "playbackFromSpotify": "MixMusic ਵਿੱਚ, Spotify ਤੋਂ",
   "playbackFromYouTube": "MixMusic ਵਿੱਚ, YouTube Music ਤੋਂ",

@@ -2911,6 +2911,8 @@
   "playbackErrorsDetailsOf": "{title} ayrıntıları",
   "playbackErrorsGroup": "Son oynatma hataları",
   "playbackErrorsNone": "MixMusic başladığından beri çalınamayan parça yok. Çalınamayan son birkaçı, denenenlerle birlikte MixMusic kapanana kadar burada listelenir.",
+  "playbackFindNew": "ListenBrainz ile yeni müzik bul",
+  "playbackFindNewDesc": "En çok çaldığınız iki sanatçıya benzer sanatçıların şarkılarını, açık iki hizmet olan MusicBrainz ve ListenBrainz üzerinden bulup otomatik oynatmaya ve “Sizin için seçilenler” bölümüne ekler. “Otomatik oynatma şunu çalar” ayarı “Tanıdık” iken hiçbir şey yapmaz. Başlangıçta kapalıdır: açıkken MixMusic bu iki sanatçının adlarını ve türlerini onlara gönderir, geçmişinizi asla göndermez, özel oturumda da hiçbir şey göndermez.",
   "playbackFinishSignIn": "Oturum açmayı tarayıcınızda tamamlayın",
   "playbackFromSpotify": "MixMusic'te, Spotify'dan",
   "playbackFromYouTube": "MixMusic'te, YouTube Music'ten",

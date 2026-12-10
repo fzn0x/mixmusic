@@ -179,6 +179,11 @@ type Playback struct {
 	// sound and the one after its last, while SkipSilence is on: Only at
 	// the start and end, beside Everywhere, as at first.
 	SkipSilenceEnds bool `json:"skipSilenceEnds"`
+	// FindNewMusic adds songs of artists like the two the user plays most to
+	// autoplay and radios, found through MusicBrainz and ListenBrainz
+	// (#669). It is off at first, because it sends those two artists' names
+	// and genres to musicbrainz.org and api.listenbrainz.org.
+	FindNewMusic bool `json:"findNewMusic"`
 	// CleanVersions shows and opens the clean version of an album that
 	// comes explicit and clean, in place of the explicit one (#345).
 	CleanVersions bool `json:"cleanVersions"`

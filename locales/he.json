@@ -2911,6 +2911,8 @@
   "playbackErrorsDetailsOf": "פרטי {title}",
   "playbackErrorsGroup": "שגיאות השמעה אחרונות",
   "playbackErrorsNone": "אף רצועה לא נכשלה בהשמעה מאז ש-MixMusic התחילה. האחרונות שייכשלו יוצגו כאן עד ש-MixMusic תיסגר, עם מה שנוסה.",
+  "playbackFindNew": "מצאו מוזיקה חדשה דרך ListenBrainz",
+  "playbackFindNewDesc": "מוסיף להשמעה האוטומטית ול“נבחרו בשבילך” שירים של אמנים הדומים לשניים שאתם מנגנים הכי הרבה, שנמצאים דרך MusicBrainz ו-ListenBrainz, שני שירותים פתוחים. לא עושה דבר כאשר “מה ההשמעה האוטומטית משמיעה” מוגדר כ“מוכר”. כבוי בהתחלה: כשהוא פועל, MixMusic שולח להם את השמות והז'אנרים של שני האמנים האלה, לעולם לא את ההיסטוריה שלכם, ושום דבר בסשן פרטי.",
   "playbackFinishSignIn": "יש לסיים את ההתחברות בדפדפן",
   "playbackFromSpotify": "ב-MixMusic, מ-Spotify",
   "playbackFromYouTube": "ב-MixMusic, מ-YouTube Music",

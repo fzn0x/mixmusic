@@ -2911,6 +2911,8 @@
   "playbackErrorsDetailsOf": "{title} išsami informacija",
   "playbackErrorsGroup": "Naujausios atkūrimo klaidos",
   "playbackErrorsNone": "Nuo MixMusic paleidimo nė vieno takelio groti nepavyko. Keli paskutiniai, kurių nepavyks, išvardijami čia, kol MixMusic uždaroma, kartu su tuo, kas bandyta.",
+  "playbackFindNew": "Raskite naujos muzikos per ListenBrainz",
+  "playbackFindNewDesc": "Prie automatinio grojimo ir skilties „Parinkta jums“ prideda dainų atlikėjų, panašių į du, kuriuos grojate dažniausiai. Jie randami per MusicBrainz ir ListenBrainz, dvi atviras paslaugas. Nieko nedaro, kol nustatymas „Automatinio grojimo dainos“ yra „Pažįstamos“. Iš pradžių išjungta: kol įjungta, MixMusic joms siunčia šių dviejų atlikėjų vardus ir žanrus, niekada jūsų istorijos, o privačioje sesijoje nieko.",
   "playbackFinishSignIn": "Užbaikite prisijungimą naršyklėje",
   "playbackFromSpotify": "MixMusic, iš Spotify",
   "playbackFromYouTube": "MixMusic, iš YouTube Music",

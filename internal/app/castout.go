@@ -185,7 +185,8 @@ var errLive = errors.New("live streams don't play on cast devices yet")
 var errLocalCast = errors.New("tracks on this computer don't play on cast devices")
 
 // videoOf returns the video of the address of a stream PrepareStream
-// gave, and whether it is the video's 5.1 audio.
+// gave, as its audio key, of the audio track it plays in, and whether it
+// is the video's 5.1 audio.
 func videoOf(rawURL string) (videoID string, surround bool, err error) {
 	u, err := url.Parse(rawURL)
 	if err != nil {
@@ -204,7 +205,7 @@ func videoOf(rawURL string) (videoID string, surround bool, err error) {
 	if !signedOut {
 		id, surround = strings.CutSuffix(id, stream.SurroundSuffix)
 	}
-	if !ok || !stream.ValidVideoID(id) {
+	if !ok || !stream.ValidKey(id) {
 		return "", false, worded("this track's audio can't play on a cast device", locales.CastCantPlayAudio(), nil)
 	}
 	return id, surround, nil

@@ -219,12 +219,22 @@ quality.
 
 Of a video's audio, MixMusic picks:
 
-- **The original audio track**, before a dub, and audio descriptions last.
-  On the player API route MixMusic ranks the tracks itself. Of what
-  yt-dlp finds, it asks for the track yt-dlp marks with a language
-  preference of 10, then YouTube's default of 5, then any: yt-dlp sorts
-  by quality before language, so data saver's smallest Opus would be a
-  dub's. The 5.1 mix is of the original track the same way.
+- **The original audio track**, before a dub, and audio descriptions last,
+  unless [Audio language](playing-music.md#audio-tracks-and-dubs) or the
+  Audio track button asks for another. On the player API route MixMusic
+  ranks the tracks itself. Of what yt-dlp finds, it asks for the track
+  yt-dlp marks with a language preference of 10, then YouTube's default
+  of 5, then any: yt-dlp sorts by quality before language, so data
+  saver's smallest Opus would be a dub's. The 5.1 mix and the AAC beside
+  the stream are of the stream's track.
+- **The track of the language asked for**, before the original. YouTube's
+  player API tells a track's language in its ID, as `es.3` or `en-US.4`,
+  whether YouTube dubbed it itself, and its name; yt-dlp prints the same
+  language of each format (`language`, `-desc` after it for an audio
+  description). MixMusic asks for that very track first, then any of its
+  language, with or without a region, never an audio description, then
+  the original. Of two of the language, as `pt` and `pt-BR`, the lower
+  code comes first, so that both qualities take the same one.
 - **Stereo or mono.** A 5.1 surround format is never picked as a track's
   stereo stream, though it is the best of them; it comes beside it.
 - **The original dynamics.** YouTube also serves a few videos in a
@@ -371,6 +381,7 @@ MixMusic keeps audio on disk two ways:
 | Where | `audio` in the cache folder | the downloads folder, which Settings › Playback › Downloads can move |
 | Quality | the quality they played in | Download quality's, as each download was added |
 | 5.1 | kept beside the stereo audio, while 5.1 is on | stereo only |
+| Audio track | the one that played, apart from the others | Audio language's, as each download was added |
 | Clearing | Settings › Playback › Offline cache › Clear tracks | Remove download in its menu, or remove all downloads in Library › Downloads |
 
 - **Which comes first.** A track plays from its download, then from the
@@ -384,7 +395,9 @@ MixMusic keeps audio on disk two ways:
   send fails with why; others try again after 30 seconds, 2 minutes and
   10 minutes.
 - **What they hold.** The downloads folder holds each track's audio,
-  `audio/<video id>.webm`, or `.m4a` for a track in AAC, its lyrics
+  `audio/<video id>.webm`, or `.m4a` for a track in AAC, or
+  `audio/<video id>.<language>.webm` in an Audio language other than
+  Original, as the cache keeps a video's other audio tracks, its lyrics
   beside it, `audio/<video id>.lyrics.json`, its cover in
   `art/`, and an `index.json` of what it holds. Its paths are relative, so
   the folder moves whole.

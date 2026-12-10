@@ -1198,6 +1198,42 @@
   "@audioAsAccountWhenAsked": {
     "description": "A choice of Play audio as your account (audioAsAccountTitle), in Settings › Playback › Sound: MixMusic asks for a track's audio as the user's YouTube Music account only when the track won't play signed out, as YouTube asks to sign in to play it."
   },
+  "audioLanguageDescription": "Some videos have several audio tracks: the original, dubs, some made by YouTube itself, and audio descriptions. A video with a track in the language chosen plays it, whatever its region, and one without plays its original. The Audio track button by the player chooses another for the video that plays.",
+  "@audioLanguageDescription": {
+    "description": "Settings › Playback › Sound: the description of Audio language (audioLanguageTitle). The Audio track button is playerAudioTrack."
+  },
+  "audioLanguageTitle": "Audio language",
+  "@audioLanguageTitle": {
+    "description": "Settings › Playback › Sound: the title of the row that chooses the language of the audio track of the videos that have several, as dubs: Original (audioTrackOriginal), or a language, by name."
+  },
+  "audioTrackAutoDubbed": "Auto-dubbed",
+  "@audioTrackAutoDubbed": {
+    "description": "What an audio track is, in the Audio track menu and Track info ({kind} of audioTrackName): a dub YouTube made itself, with its automatic dubbing."
+  },
+  "audioTrackDescription": "Audio description",
+  "@audioTrackDescription": {
+    "description": "What an audio track is, in the Audio track menu and Track info ({kind} of audioTrackName): an audio description, the video's audio with what it shows told aloud, for blind and low-vision viewers."
+  },
+  "audioTrackDubbed": "Dubbed",
+  "@audioTrackDubbed": {
+    "description": "What an audio track is, in the Audio track menu and Track info ({kind} of audioTrackName): a dub of the video in another language."
+  },
+  "audioTrackName": "{language} ({kind})",
+  "@audioTrackName": {
+    "description": "An audio track of a video, in the Audio track menu by the player, in the menu of the track that plays, and in Track info: {language} is the name of its language, as \"Spanish\", and {kind} what it is: audioTrackOriginal, audioTrackDubbed, audioTrackAutoDubbed or audioTrackDescription.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "audioTrackOriginal": "Original",
+  "@audioTrackOriginal": {
+    "description": "A video's original audio: the first choice of Audio language (audioLanguageTitle), which plays it, and what an audio track is in the Audio track menu and Track info ({kind} of audioTrackName)."
+  },
   "backupAbout": "Saves your library, settings and add-ons in a file, to restore here or on another computer.",
   "@backupAbout": {
     "description": "Settings › Desktop › Backups: what the Back up row does, under its title."
@@ -11232,6 +11268,10 @@
   "playerAllMadeWithAI": "YouTube labels every song here as made with AI",
   "@playerAllMadeWithAI": {
     "description": "A notice, as a list played has nothing the settings let play."
+  },
+  "playerAudioTrack": "Audio track",
+  "@playerAudioTrack": {
+    "description": "The button by the player, the submenu of the menu of the track that plays, and the label of a row of Track info, of a video that has several audio tracks, as dubs: it chooses, or names, the one that plays."
   },
   "playerAutoplayNothingNew": "{what, select, disliked {Autoplay stopped: the radio held nothing new but songs you dislike or YouTube labels as made with AI} other {Autoplay stopped: the radio held nothing new but songs YouTube labels as made with AI}}",
   "@playerAutoplayNothingNew": {

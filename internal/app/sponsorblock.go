@@ -259,7 +259,8 @@ func streamVideo(src player.Source) (string, bool) {
 		return "", false
 	}
 	videoID, ok := strings.CutPrefix(u.Path, stream.Path(""))
-	videoID = strings.TrimSuffix(videoID, stream.SurroundSuffix)
+	// The parts are of the video, in any of its audio tracks.
+	videoID, _ = stream.SplitKey(strings.TrimSuffix(videoID, stream.SurroundSuffix))
 	return videoID, ok && stream.ValidVideoID(videoID)
 }
 

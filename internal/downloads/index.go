@@ -10,6 +10,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/store"
+	"github.com/fzn0x/mixmusic/internal/stream"
 )
 
 // indexVersion is the version of index.json this MixMusic writes.
@@ -53,6 +54,10 @@ type entry struct {
 	// Quality is the quality the download was asked in: "best" or
 	// "saver".
 	Quality string `json:"quality"`
+	// Language is the audio language the download was asked in, the
+	// settings' as it was added, "" for a video's original audio (#663):
+	// its audio is kept by the audio key of the video and it.
+	Language string `json:"language,omitempty"`
 	// Pins are what keeps the track: "track" when it was downloaded on its
 	// own, and the IDs of the collections downloaded that hold it. A track
 	// without pins goes.
@@ -202,8 +207,17 @@ func safePath(p string) bool {
 	return (dir == "audio" || dir == "art") && name != "" && name != "." && name != ".." && filepath.Base(name) == name
 }
 
-// video returns the ID of the video whose audio plays for e, once known.
+// video returns the audio key of the audio that plays for e, once known:
+// the ID of its video, and the language it was asked in (stream.AudioKey).
 func (e *entry) video() string {
+	if v := e.videoID(); v != "" {
+		return stream.AudioKey(v, e.Language)
+	}
+	return ""
+}
+
+// videoID returns the ID of the video whose audio plays for e, once known.
+func (e *entry) videoID() string {
 	if e.Recording != nil {
 		return videoOf(*e.Recording)
 	}

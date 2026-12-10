@@ -28,7 +28,7 @@ func (a *App) openDownloads(folder string) {
 	}
 	o := downloads.Options{Fetcher: a.proxy, Matcher: a.matcher, Cache: a.cache, Network: a.online, Art: a.artStore.Large,
 		Avoid: []string{filepath.Join(a.opts.CacheDir, "audio"), filepath.Join(a.opts.CacheDir, "artwork")}, AvoidFunc: a.downloadsAvoid, Exists: chosen,
-		Hides: a.hidesExplicit, Done: a.downloadDone}
+		Hides: a.hidesExplicit, Done: a.downloadDone, Language: a.audioLanguage}
 	a.downloads = downloads.Open(folder, o)
 	a.proxy.Kept = a.downloads
 	keepOutOfBackup(folder)

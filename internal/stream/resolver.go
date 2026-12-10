@@ -17,6 +17,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -74,6 +75,48 @@ func trackTiers(which string) string {
 		}
 	}
 	return b.String()
+}
+
+// formatsFor returns yt-dlp's format selector of quality q for the audio
+// track want, a track or a language, asks for (trackMatch): formats' own,
+// of the original track, for "". Else the tiers of trackTiers of that
+// very track come first, as yt-dlp's language names it, then of its
+// language, without a region or with any, of no audio description (whose
+// language ends in "-desc"), and formats' own after them, for a video
+// that has no such track.
+func formatsFor(q Quality, want string) string {
+	if want == "" || !ValidTrack(want) {
+		return formats[q]
+	}
+	which := "bestaudio"
+	if q == QualitySaver {
+		which = "worstaudio"
+	}
+	base := BaseLanguage(want)
+	codes := []string{base}
+	for old, c := range oldCodes {
+		if c == base {
+			codes = append(codes, old)
+		}
+	}
+	slices.Sort(codes[1:])
+	filters := []string{"[language=" + want + "]"}
+	for _, c := range codes {
+		if c != want {
+			filters = append(filters, "[language="+c+"]")
+		}
+	}
+	for _, c := range codes {
+		filters = append(filters, "[language^="+c+"-][language!$="+descSuffix+"]")
+	}
+	var b strings.Builder
+	for _, track := range filters {
+		for _, codec := range []string{"opus", "mp4a.40.2"} {
+			plain := which + "[acodec=" + codec + "][audio_channels<=?2]" + track
+			b.WriteString(plain + "[format_id!*=drc]/" + plain + "/")
+		}
+	}
+	return b.String() + formats[q]
 }
 
 // liveFormats are the itags of the audio of a live video, in the order
@@ -148,6 +191,12 @@ type Stream struct {
 	// Stream of Opus in WebM, for a cast device that plays no WebM: nil
 	// when the Stream is AAC itself, or YouTube lists none.
 	AAC *Stream
+	// Tracks are the audio tracks of the video, when it has more than one,
+	// the original first (#663), and Track the ID of the one the stream is
+	// of: "" when it is the original's, or the video has one, so that
+	// AudioKey of the video and Track is the key of what plays.
+	Tracks []AudioTrack
+	Track  string
 	// later is the answer of YouTube's TV app of the video's 5.1 surround
 	// audio, while Surround is nil and the answer hadn't come as the
 	// direct route found the stream: the resolver keeps it with the stream
@@ -210,11 +259,12 @@ type Resolver struct {
 	// Run runs yt-dlp with args and returns what it printed; tests replace
 	// it.
 	Run func(ctx context.Context, args ...string) ([]byte, error)
-	// Told, when set, is called with a video's ID once YouTube's TV app
-	// told, after Resolve returned the video's stream, that the video has
-	// 5.1 surround audio: the stream Resolve returns has its Surround from
-	// then on, and the track that plays it can offer it. It is called on
-	// a goroutine of its own.
+	// Told, when set, is called with a video's audio key, of the track
+	// that plays (keyOf), once YouTube's TV app told, after Resolve
+	// returned the video's stream, that the video has 5.1 surround audio:
+	// the stream Resolve returns has its Surround from then on, and the
+	// track that plays it can offer it. It is called on a goroutine of its
+	// own.
 	Told func(videoID string)
 	// Session, when set, returns the cookies of the user's YouTube Music
 	// session that yt-dlp asks for streams as, while SetAsAccount asks for
@@ -303,9 +353,12 @@ func (r *Resolver) Quality() Quality {
 	return r.quality
 }
 
-// Resolve returns the audio stream of a video. While 5.1 is on, one that
-// yt-dlp's quick run found has the full run look for its 5.1 audio behind
-// it (lookBehind).
+// Resolve returns the audio stream of a video, of its audio key: of its
+// original audio for its ID, else of the track the key asks for, or the
+// original when it has none (AudioKey). While 5.1 is on, one that yt-dlp's
+// quick run found has the full run look for its 5.1 audio behind it
+// (lookBehind). The stream is kept by the key it was asked for and by the
+// key of what plays (keyOf), so that asking either again finds it.
 func (r *Resolver) Resolve(ctx context.Context, videoID string) (Stream, error) {
 	s, err := r.resolveStereo(ctx, videoID)
 	if err == nil && s.Route == RouteQuick && s.Surround == nil {
@@ -317,7 +370,7 @@ func (r *Resolver) Resolve(ctx context.Context, videoID string) (Stream, error) 
 // resolveStereo is Resolve for what keeps the stereo audio alone, a
 // download: no 5.1 audio is looked for behind it.
 func (r *Resolver) resolveStereo(ctx context.Context, videoID string) (Stream, error) {
-	if !ValidVideoID(videoID) {
+	if !ValidKey(videoID) {
 		return Stream{}, ErrBadVideoID
 	}
 	return r.share(ctx, videoID, false, r.resolve)
@@ -404,6 +457,17 @@ func (r *Resolver) begin(calls map[string]*resolution, videoID string,
 			later := s.later
 			s.later = nil
 			res.stream, res.err = s, err
+			// Asked for in a language, the stream is of a very track, or the
+			// original: the proxy asks for it by that key.
+			if err == nil {
+				if found := keyOf(videoID, s); found != videoID {
+					r.mu.Lock()
+					if held := calls[found]; held == nil || held.ended() && !held.fresh() {
+						calls[found] = res
+					}
+					r.mu.Unlock()
+				}
+			}
 			close(res.done)
 			// The TV app's answer of 5.1 audio that came after the stream.
 			if later != nil {
@@ -459,8 +523,9 @@ func (r *Resolver) Live(videoID string) bool {
 	}
 }
 
-// Forget drops what the resolver remembers of a video, its 5.1 surround
-// audio too, for example after its stream URL was refused.
+// Forget drops what the resolver remembers of an audio key, its 5.1
+// surround audio too, for example after its stream URL was refused: by
+// every key it was kept by.
 func (r *Resolver) Forget(videoID string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -469,9 +534,18 @@ func (r *Resolver) Forget(videoID string) {
 			select {
 			case <-res.done:
 				r.refused(videoID, res)
-				delete(calls, videoID)
+				forgetRes(calls, res)
 			default:
 			}
+		}
+	}
+}
+
+// forgetRes deletes res from calls, by every key it is kept by.
+func forgetRes(calls map[string]*resolution, res *resolution) {
+	for k, held := range calls {
+		if held == res {
+			delete(calls, k)
 		}
 	}
 }
@@ -583,15 +657,16 @@ func (r *Resolver) findSurround(ctx context.Context, videoID string, quality Qua
 	return *s.Surround, nil
 }
 
-// ytdlp asks yt-dlp for the stream of a video the full way: with its
+// ytdlp asks yt-dlp for the stream of an audio key the full way: with its
 // default clients and the JavaScript runtime, which find what the quick
 // run can't, and the 5.1 surround audio, as the stream's Surround. It asks
 // signed out, also when the user signed in to YouTube Music: with an
 // account's cookies, YouTube answers yt-dlp with fewer streams, often none
 // it can play, and it may flag the account for using yt-dlp. Only the
 // user's own choice asks as their account, before it (accountStream).
-func (r *Resolver) ytdlp(ctx context.Context, videoID string, quality Quality) (Stream, error) {
-	args := []string{"-J", "--no-playlist", "-f", formats[quality]}
+func (r *Resolver) ytdlp(ctx context.Context, key string, quality Quality) (Stream, error) {
+	videoID, want := SplitKey(key)
+	args := []string{"-J", "--no-playlist", "-f", formatsFor(quality, want)}
 	if r.Tools != nil {
 		args = append(args, r.Tools.YTDLPArgs(r.CacheDir)...)
 	}
@@ -743,6 +818,14 @@ type ytFormat struct {
 	VCodec        string  `json:"vcodec"`
 	ABR           float64 `json:"abr"`
 	AudioChannels int     `json:"audio_channels"`
+	// Language is the language of the format's audio track, as YouTube's
+	// ID of it tells it, "-desc" after it for an audio description: an
+	// AudioTrack's ID, "" when a video has one track.
+	Language string `json:"language"`
+	// FormatNote names the format's audio track, as "Spanish (US), low",
+	// and of a format of YouTube's HLS manifest, whether YouTube dubbed it
+	// itself: "es-US - dubbed-auto".
+	FormatNote string `json:"format_note"`
 	// LanguagePreference ranks the audio track: 10 for the original, 5 for
 	// YouTube's default, -1 for any other, -10 for an audio description;
 	// 0 when a video has one track and yt-dlp tells none.
@@ -839,10 +922,15 @@ func parseInfo(out []byte) (Stream, error) {
 	}
 	s := in.ytFormat.stream(in.Duration)
 	s.Videos = ytdlpVideos(in.Formats)
-	// The 5.1 surround beside it, of the best codec, then the most bits.
+	s.Tracks = ytdlpTracks(in.Formats)
+	if in.Language != ytdlpOriginal(in.Formats) {
+		s.Track = in.Language
+	}
+	// The 5.1 surround beside it, of its audio track, of the best codec,
+	// then the most bits.
 	var best *ytFormat
 	for i, f := range in.Formats {
-		if !f.surround() {
+		if !f.surround() || f.Language != in.Language {
 			continue
 		}
 		if best == nil || f.betterSurround(*best) {
@@ -851,23 +939,87 @@ func parseInfo(out []byte) (Stream, error) {
 	}
 	if best != nil {
 		sur := best.stream(in.Duration)
+		sur.Track, sur.Tracks = s.Track, s.Tracks
 		s.Surround = &sur
 	}
-	// The AAC beside an Opus stream, of the best audio track, then the
-	// original dynamics, then the most bits.
+	// The AAC beside an Opus stream, of its audio track, of the original
+	// dynamics, then the most bits.
 	if !strings.HasPrefix(s.MimeType, "audio/mp4") {
 		var aac *ytFormat
 		for i, f := range in.Formats {
-			if f.aacLC() && (aac == nil || f.betterAAC(*aac)) {
+			if f.aacLC() && f.Language == in.Language && (aac == nil || f.betterAAC(*aac)) {
 				aac = &in.Formats[i]
 			}
 		}
 		if aac != nil {
 			a := aac.stream(in.Duration)
+			a.Track, a.Tracks = s.Track, s.Tracks
 			s.AAC = &a
 		}
 	}
 	return s, nil
+}
+
+// audioOnly reports whether f is a format of audio alone, served whole
+// over plain HTTPS, as the engine plays them.
+func (f ytFormat) audioOnly() bool {
+	return (f.VCodec == "" || f.VCodec == "none") && f.ACodec != "" && f.ACodec != "none" &&
+		(f.Protocol == "" || f.Protocol == "https") && f.URL != ""
+}
+
+// ytdlpOriginal returns the language of the original audio track of a
+// video, of the formats yt-dlp lists: of the highest language preference,
+// as the tiers of formats rank them, of two the lower; "" for a video of
+// one track.
+func ytdlpOriginal(formats []ytFormat) string {
+	best, pref, found := "", 0, false
+	for _, f := range formats {
+		if !f.audioOnly() || f.Language == "" {
+			continue
+		}
+		if !found || f.LanguagePreference > pref || f.LanguagePreference == pref && f.Language < best {
+			best, pref, found = f.Language, f.LanguagePreference, true
+		}
+	}
+	return best
+}
+
+// ytdlpTracks returns the audio tracks of a video, of the formats yt-dlp
+// lists, the original first: nil for a video of one. yt-dlp tells an
+// audio description by its language preference, and YouTube's own dubs
+// only in the names of the formats of YouTube's HLS manifest, which the
+// full run reads and the quick run skips: a dub it doesn't tell is
+// Dubbed.
+func ytdlpTracks(formats []ytFormat) []AudioTrack {
+	original := ytdlpOriginal(formats)
+	auto := map[string]bool{}
+	for _, f := range formats {
+		if strings.HasPrefix(f.Protocol, "m3u8") && strings.HasSuffix(f.FormatNote, " - dubbed-auto") {
+			auto[f.Language] = true
+		}
+	}
+	var tracks []AudioTrack
+	for _, f := range formats {
+		if !f.audioOnly() || !ValidTrack(f.Language) || slices.ContainsFunc(tracks, func(t AudioTrack) bool { return t.ID == f.Language }) {
+			continue
+		}
+		name, _, _ := strings.Cut(f.FormatNote, ", ")
+		name = strings.TrimSuffix(strings.TrimSuffix(name, " (default)"), " (original)")
+		t := AudioTrack{ID: f.Language, Kind: TrackDubbed, Name: name}
+		switch {
+		case f.Language == original:
+			t.Kind = TrackOriginal
+		case f.LanguagePreference <= -10 || strings.HasSuffix(f.Language, descSuffix):
+			t.Kind = TrackDescription
+		case auto[f.Language]:
+			t.Kind = TrackAutoDubbed
+		}
+		tracks = append(tracks, t)
+	}
+	if len(tracks) < 2 {
+		return nil
+	}
+	return sortTracks(tracks)
 }
 
 // aacLC reports whether f is stereo or mono AAC-LC in MP4, as itag 140 is,

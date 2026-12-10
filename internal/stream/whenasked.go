@@ -66,8 +66,10 @@ func (r *Resolver) AsAccountOnce(videoID string) {
 }
 
 // takeOnce reports whether the user asked to play a video as their account
-// once (AsAccountOnce), which a resolve then takes.
+// once (AsAccountOnce), which a resolve of any of its audio keys then
+// takes.
 func (r *Resolver) takeOnce(videoID string) bool {
+	videoID, _ = SplitKey(videoID)
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	once := r.onceAsAccount[videoID]

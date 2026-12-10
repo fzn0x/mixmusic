@@ -2,6 +2,7 @@ package settings
 
 import (
 	"math"
+	"regexp"
 	"runtime"
 	"slices"
 
@@ -93,6 +94,11 @@ type Playback struct {
 	// in place of its stereo audio: on six speakers where the output device
 	// has them, else mixed down to stereo as the track's stream asks.
 	Surround bool `json:"surround"`
+	// AudioLanguage is the language of the audio track a video plays in,
+	// of those that have several, as dubs, when it has one in it (#663):
+	// an ISO 639-1 code, as "es", whatever the track's region, or "",
+	// Original, at first, for the video's original audio. Audio language.
+	AudioLanguage string `json:"audioLanguage"`
 	// OutputDevice is the device MixMusic's own player plays on: the
 	// system's default when its ID is empty.
 	OutputDevice OutputDevice `json:"outputDevice"`
@@ -254,6 +260,9 @@ func (p Playback) clean(d Playback) Playback {
 	if p.Quality != QualitySaver {
 		p.Quality = QualityBest
 	}
+	if !audioLanguageRe.MatchString(p.AudioLanguage) {
+		p.AudioLanguage = ""
+	}
 	if !slices.Contains(VideoQualities, p.MusicVideoQuality) {
 		p.MusicVideoQuality = 0
 	}
@@ -275,6 +284,10 @@ func (p Playback) clean(d Playback) Playback {
 	p.Equalizer = p.Equalizer.clean()
 	return p
 }
+
+// audioLanguageRe matches what AudioLanguage takes: a language's code of
+// two letters, with a script after it, as "zh-Hant", or nothing.
+var audioLanguageRe = regexp.MustCompile(`^([a-z]{2}(-[A-Z][a-z]{3})?)?$`)
 
 // VideoQualities are the heights of the pictures of music videos Video
 // quality offers beside Auto, from the largest down, as 1080 for 1080p.

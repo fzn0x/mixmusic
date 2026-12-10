@@ -11,9 +11,9 @@ import (
 // selectYTDLP picks a format of the audio formats of a yt-dlp run as yt-dlp
 // does with selector, of the forms the audio selectors use: best or worst
 // audio by bitrate, with the filters of an acodec, of channels, of a
-// format ID and of a language preference, the first alternative that picks
-// one. A format with no language preference fails a filter on it, as in
-// yt-dlp.
+// format ID, of a language and of a language preference, the first
+// alternative that picks one. A format with no language preference fails
+// a filter on it, as in yt-dlp.
 func selectYTDLP(t *testing.T, selector string, formats []ytFormat) string {
 	t.Helper()
 	for _, alt := range strings.Split(selector, "/") {
@@ -38,6 +38,14 @@ func selectYTDLP(t *testing.T, selector string, formats []ytFormat) string {
 					ok = ok && f.AudioChannels <= 2
 				case strings.HasPrefix(filter, "format_id!*="):
 					ok = ok && !strings.Contains(f.FormatID, strings.TrimPrefix(filter, "format_id!*="))
+				// The filters of an audio track's language, of which a format
+				// with none passes no one, as in yt-dlp.
+				case strings.HasPrefix(filter, "language="):
+					ok = ok && f.Language != "" && f.Language == strings.TrimPrefix(filter, "language=")
+				case strings.HasPrefix(filter, "language^="):
+					ok = ok && f.Language != "" && strings.HasPrefix(f.Language, strings.TrimPrefix(filter, "language^="))
+				case strings.HasPrefix(filter, "language!$="):
+					ok = ok && f.Language != "" && !strings.HasSuffix(f.Language, strings.TrimPrefix(filter, "language!$="))
 				case strings.HasPrefix(filter, "language_preference>="):
 					n, err := strconv.Atoi(strings.TrimPrefix(filter, "language_preference>="))
 					if err != nil {
@@ -127,9 +135,10 @@ func TestYTDLPTrackTiers(t *testing.T) {
 	}
 }
 
-// TestSurroundOfOriginalTrack picks the 5.1 mix of the original track,
-// though a dub's is of a better codec or more bits. The 5.1 formats are
-// added to the recorded run, as YouTube serves them of a dubbed video.
+// TestSurroundOfOriginalTrack picks the 5.1 mix of the track the stereo
+// stream is of, the original, though a dub's is of a better codec or more
+// bits; of a dub, the dub's, or none. The 5.1 formats are added to the
+// recorded run, as YouTube serves them of a dubbed video.
 func TestSurroundOfOriginalTrack(t *testing.T) {
 	raw, err := os.ReadFile("testdata/ytdlp-dubbed.json")
 	if err != nil {
@@ -139,19 +148,31 @@ func TestSurroundOfOriginalTrack(t *testing.T) {
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		t.Fatal(err)
 	}
-	mix := func(id, codec string, abr float64, pref int) map[string]any {
+	mix := func(id, codec string, abr float64, lang string, pref int) map[string]any {
 		return map[string]any{"format_id": id, "url": "https://rr1---sn-test.googlevideo.com/videoplayback?itag=" + id,
-			"ext": "m4a", "protocol": "https", "acodec": codec, "vcodec": "none", "abr": abr, "audio_channels": 6, "language_preference": pref}
+			"ext": "m4a", "protocol": "https", "acodec": codec, "vcodec": "none", "abr": abr, "audio_channels": 6,
+			"language": lang, "language_preference": pref}
 	}
 	doc["formats"] = append(doc["formats"].([]any),
-		mix("380-0", "ac-3", 384, -1), mix("328-1", "ec-3", 448, -1), mix("328-23", "ec-3", 384, 10), mix("380-2", "ac-3", 384, 5))
-	raw, _ = json.Marshal(doc)
-	s, err := parseInfo(raw)
-	if err != nil || s.Surround == nil {
-		t.Fatalf("%v, %+v", err, s)
+		mix("380-0", "ac-3", 384, "vi", -1), mix("328-1", "ec-3", 448, "ml", -1), mix("328-23", "ec-3", 384, "en-US", 10))
+	surround := func(selected, lang string) *Stream {
+		t.Helper()
+		doc["format_id"], doc["language"] = selected, lang
+		raw, _ := json.Marshal(doc)
+		s, err := parseInfo(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s.Surround
 	}
-	if !strings.HasSuffix(s.Surround.URL, "itag=328-23") {
-		t.Errorf("the 5.1 mix is %s, want the original's 328-23", s.Surround.URL)
+	if sur := surround("249-23", "en-US"); sur == nil || !strings.HasSuffix(sur.URL, "itag=328-23") {
+		t.Errorf("the original's 5.1 mix is %+v, want 328-23", sur)
+	}
+	if sur := surround("249-0", "vi"); sur == nil || !strings.HasSuffix(sur.URL, "itag=380-0") {
+		t.Errorf("the Vietnamese dub's 5.1 mix is %+v, want 380-0", sur)
+	}
+	if sur := surround("249-0", "fr"); sur != nil {
+		t.Errorf("the French dub, of no 5.1 mix, has %s", sur.URL)
 	}
 }
 

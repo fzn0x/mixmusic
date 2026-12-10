@@ -205,13 +205,14 @@ func (p *Player) Woke() {
 		if !ok || p.s.Source == nil || p.s.Source.Mode != ModeStream {
 			return
 		}
+		chosen := p.chosenFor(cur.UID)
 		await(p, func(ctx context.Context) (Source, error) {
 			ctx, cancel := context.WithTimeout(ctx, wakeRefresh)
 			defer cancel()
 			if err := n.WaitOnline(ctx); err != nil {
 				return Source{}, err
 			}
-			return p.svc.PrepareStream(ctx, cur.Track)
+			return p.svc.PrepareStream(chosen(ctx), cur.Track)
 		}, func(Source, error) {})
 	})
 }

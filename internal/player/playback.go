@@ -208,6 +208,7 @@ func (p *Player) SettingsChanged(s settings.Settings) {
 		if s.Surround != p.surround {
 			p.switchAudio(s.Surround)
 		}
+		p.languageChanged(s)
 		if s.VolumeCurve != p.curve {
 			// The device that plays hears the volume again, for its gain on
 			// the new curve; the engine hears of the curve from the app.
@@ -369,6 +370,7 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 	p.endWait()
 	p.atEnd = false
 	p.markPlayed(entry.UID)
+	p.leaveTrack(entry.UID)
 	p.s.Index = i
 	p.s.Position = start
 	p.s.Duration = ms(entry.Track.DurationMs)
@@ -391,7 +393,8 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 	p.unsounded = false
 	p.emit(TrackChange)
 	p.report()
-	await(p, func(ctx context.Context) (Source, error) { return p.svc.Prepare(PlayingNow(ctx), entry.Track) }, func(src Source, err error) {
+	chosen := p.chosenFor(entry.UID)
+	await(p, func(ctx context.Context) (Source, error) { return p.svc.Prepare(chosen(PlayingNow(ctx)), entry.Track) }, func(src Source, err error) {
 		if token != p.loadToken {
 			return
 		}
@@ -475,7 +478,10 @@ func (p *Player) playOnDevice(token int, entry Item, src Source, start time.Dura
 // unless the settings hide that recording, as explicit.
 func (p *Player) streamInstead(token int, entry Item, start time.Duration, autoplay bool) {
 	p.checkFallback(token, entry, func() {
-		await(p, func(ctx context.Context) (Source, error) { return p.svc.PrepareStream(PlayingNow(ctx), entry.Track) }, func(src Source, err error) {
+		chosen := p.chosenFor(entry.UID)
+		await(p, func(ctx context.Context) (Source, error) {
+			return p.svc.PrepareStream(chosen(PlayingNow(ctx)), entry.Track)
+		}, func(src Source, err error) {
 			if token != p.loadToken {
 				return
 			}
@@ -671,7 +677,8 @@ func (p *Player) retryStream(why error) {
 		if token != p.loadToken {
 			return
 		}
-		await(p, func(ctx context.Context) (Source, error) { return p.svc.PrepareStream(ctx, entry.Track) }, func(src Source, err error) {
+		chosen := p.chosenFor(entry.UID)
+		await(p, func(ctx context.Context) (Source, error) { return p.svc.PrepareStream(chosen(ctx), entry.Track) }, func(src Source, err error) {
 			if token != p.loadToken {
 				return
 			}
@@ -902,6 +909,7 @@ func (p *Player) becomeCurrent(i int, next Item, src Source) {
 	p.readyURL = ""
 	p.endWait()
 	p.markPlayed(next.UID)
+	p.leaveTrack(next.UID)
 	p.askedAt = time.Time{}
 	p.unsounded = false // it fades in under the track that ends
 	p.s.Index = i

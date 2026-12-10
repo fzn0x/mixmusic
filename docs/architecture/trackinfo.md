@@ -41,7 +41,9 @@ resolver and the engine hold.
   surround audio's, what the engine tells takes the place of the rest.
   A Spotify track that Spotify's own player plays, in MixMusic or on a
   Connect device, tells only that: Spotify tells MixMusic nothing of its
-  audio.
+  audio. Of a video of several audio tracks (#663), it follows the audio
+  key the track plays at, or its download's, and names the track
+  (`TrackInfo.AudioTrack`).
 - **The dialog** (`trackinfo.go`) fetches it as the page's answers are
   fetched, once each time it opens, and of the track that plays, again
   once a second for 10 seconds at most, until the engine opened it or

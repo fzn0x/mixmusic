@@ -54,6 +54,11 @@ type Source struct {
 	// place of URL's while the settings ask for 5.1: "" for a track
 	// YouTube has none of.
 	SurroundURL string
+	// AudioTracks are the audio tracks of the video of a stream, when it
+	// has more than one and YouTube told them, the original first, and
+	// AudioTrack the ID of the one that plays (audiotrack.go).
+	AudioTracks []AudioTrack
+	AudioTrack  string
 	// Track is the track that plays: for a Spotify track played from
 	// YouTube Music, its recording there.
 	Track media.Track
@@ -611,6 +616,9 @@ type Player struct {
 	// entry's 5.1 audio failed, which then plays in stereo.
 	surround   bool
 	stereoOnly bool
+	// track is what it keeps of the audio tracks of streams: the settings'
+	// language, and the one the user chose (audiotrack.go).
+	track trackState
 	// readying is the preparation of the current entry's 5.1 audio under way
 	// while its stereo audio plays, readySeq counts those started, readyURL
 	// is its 5.1 audio found ready, which plays at once, and inSurround is
@@ -660,6 +668,7 @@ func New(svc Services, stream Stream, device Device, saved Saved) *Player {
 	p.hideExplicit, p.hideVideos = st.HideExplicit, st.HideMusicVideos
 	p.parts.settings = st.SkipParts
 	p.surround = st.Surround
+	p.track.language = st.AudioLanguage
 	p.curve = st.VolumeCurve
 	if len(saved.Tracks) > 0 {
 		radio := marks(saved.Radio, len(saved.Tracks))

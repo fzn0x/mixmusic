@@ -70,6 +70,9 @@ type TrackInfo struct {
 	// Surround is set when it plays YouTube's 5.1 surround audio, as the
 	// settings ask.
 	Surround bool
+	// AudioTrack is the audio track of its video it plays in, of a video of
+	// several, once MixMusic knows them (#663).
+	AudioTrack *player.AudioTrack
 	// Engine is what MixMusic's audio engine plays of the track playing,
 	// once it loaded it.
 	Engine *audio.Loaded
@@ -185,16 +188,19 @@ func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Sourc
 		return info, nil
 	}
 	info.Surround = now != nil && st.Surround && now.SurroundURL != ""
-	key := video
+	// Of the audio track it plays in, at its audio key (#663).
+	plays := a.audioKeyOf(t, now, video)
+	info.AudioTrack = a.audioTrackOf(now, plays)
+	key := plays
 	if info.Surround {
-		key = stream.SurroundKey(video)
+		key = stream.SurroundKey(plays)
 	}
 	// What plays of a video, as the proxy serves it: its download, which
 	// holds its stereo audio, else the cache's copy, else its stream. A
 	// track that started with the stream found signed out plays that to
 	// its end, from YouTube (#955).
 	signedOut := now != nil && strings.HasSuffix(now.URL, stream.SignedOutSuffix)
-	if path, ok := a.downloads.Snapshot().VideoFile(video); ok && !info.Surround && !signedOut {
+	if path, ok := a.downloads.Snapshot().VideoFile(plays); ok && !info.Surround && !signedOut {
 		info.File = readTrackFile(FileDownload, path, false)
 	} else if path, _, ok := a.cache.Find(key); ok && !signedOut {
 		info.File = readTrackFile(FileCache, path, false)
@@ -206,11 +212,11 @@ func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Sourc
 		case info.Surround:
 			known = a.resolver.KnownSurround
 		}
-		if s, ok := known(video); ok {
+		if s, ok := known(plays); ok {
 			info.Stream = trackStream(s)
 		}
 	}
-	if lkfs, ok := a.loudness.lkfs(video); ok {
+	if lkfs, ok := a.loudness.lkfs(plays); ok {
 		info.LKFS, info.Measured = lkfs, true
 		if info.EvenLoudness {
 			info.Trim = audio.LoudnessTrim(lkfs)

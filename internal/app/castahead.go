@@ -47,7 +47,7 @@ func (a *App) castAhead(out *castOut) func(t media.Track) (string, bool) {
 		}
 		if k, ok := a.downloads.Lookup(t.ID); ok {
 			// A download plays in stereo.
-			return streamURL(k.Video), true
+			return streamURL(k.Audio), true
 		}
 		yt, ok := playerServices{a}.KnownRecording(t)
 		if !ok {
@@ -70,14 +70,22 @@ func (a *App) castAhead(out *castOut) func(t media.Track) (string, bool) {
 		if err != nil || !stream.ValidVideoID(videoID) {
 			return "", false
 		}
-		fresh := a.resolver.Fresh(videoID)
-		if fresh && a.resolver.Live(videoID) {
+		// In the settings' Audio language: the track held or found of it,
+		// else the stream the proxy finds in it.
+		key := videoID
+		if want := a.audioLanguage(); want != "" {
+			if key, ok = a.heldKey(videoID, want); !ok {
+				key = stream.AudioKey(videoID, want)
+			}
+		}
+		fresh := a.resolver.Fresh(key)
+		if fresh && a.resolver.Live(key) {
 			return "", false
 		}
-		if a.settings.Get().Surround && a.knownSurround(videoID, fresh) {
-			return schemeURL(streamScheme) + strings.TrimPrefix(stream.SurroundPath(videoID), "/"), true
+		if a.settings.Get().Surround && a.knownSurround(key, fresh) {
+			return schemeURL(streamScheme) + strings.TrimPrefix(stream.SurroundPath(key), "/"), true
 		}
-		return streamURL(videoID), true
+		return streamURL(key), true
 	}
 }
 

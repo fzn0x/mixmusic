@@ -127,7 +127,8 @@ func (m *Manager) pick() (*job, time.Duration, chan struct{}) {
 		return nil, wait, m.kick
 	}
 	ctx, cancel := context.WithCancelCause(m.ctx)
-	j := &job{id: bestID, seq: best.Seq, track: best.Track, recording: best.Recording, quality: best.Quality, cancel: cancel}
+	j := &job{id: bestID, seq: best.Seq, track: best.Track, recording: best.Recording, quality: best.Quality, language: best.Language,
+		cancel: cancel}
 	j.size.Store(-1)
 	j.ctx = ctx
 	if v := best.video(); v != "" {
@@ -190,6 +191,8 @@ func (m *Manager) fetch(j *job) error {
 	if err != nil || rec.Source != media.SourceYouTube || !stream.ValidVideoID(video) {
 		return errNotYouTube
 	}
+	// Its audio is kept by its audio key, in the language it was asked in.
+	video = stream.AudioKey(video, j.language)
 	m.mu.Lock()
 	if j.video != video {
 		if m.busy[video] {
@@ -371,14 +374,16 @@ func (m *Manager) finish(j *job, err error) {
 		m.batchDone++
 		m.keepArtSoon(j.id)
 		if m.opts.Done != nil && j.video != "" {
-			go m.opts.Done(e.Track, j.video)
+			videoID, _ := stream.SplitKey(j.video)
+			go m.opts.Done(e.Track, videoID)
 		}
 	case errors.Is(cause, errHeld), errors.Is(cause, errRemoved), m.ctx.Err() != nil:
 		// It waits, and goes on from its part.
 	case errors.Is(err, errBusy):
 		m.nextAt[j.id] = time.Now().Add(busyWait)
 	case errors.Is(err, stream.ErrLive):
-		m.leaveOut(j.video)
+		videoID, _ := stream.SplitKey(j.video)
+		m.leaveOut(videoID)
 	default:
 		if j.progressed() {
 			// It came on before it failed, as on a slow, flaky network: its

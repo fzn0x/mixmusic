@@ -41,6 +41,11 @@ type PlaybackSource struct {
 	// SurroundURL is the 5.1 surround audio of a stream, when YouTube has
 	// some, which plays in its place while the settings ask for 5.1.
 	SurroundURL string `json:"surroundUrl,omitempty"`
+	// AudioTracks are the audio tracks of the video of a stream, when it
+	// has more than one and YouTube told them, the original first, and
+	// AudioTrack the ID of the one that plays (#663).
+	AudioTracks []player.AudioTrack `json:"audioTracks,omitempty"`
+	AudioTrack  string              `json:"audioTrack,omitempty"`
 	// Track is the track that plays: for a Spotify track played from
 	// YouTube Music, its recording there.
 	Track media.Track `json:"track"`
@@ -107,6 +112,11 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 // network is known to be gone, a Spotify track plays from its recording
 // only when it was found before: searching for it would wait for the
 // network.
+//
+// A video of several audio tracks plays in the one the user chose for the
+// entry, else in the settings' Audio language when it has one in it, else
+// in its original (trackKey): its address is the audio key of the track
+// that plays.
 func (p *Player) PrepareStream(ctx context.Context, track media.Track) (PlaybackSource, error) {
 	if track.Source == media.SourceFile {
 		return p.a.prepareFile(track)
@@ -117,9 +127,13 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 	if track.Source == media.SourceSpotify && track.IsEpisode() {
 		return PlaybackSource{}, errSpotifyEpisode
 	}
-	if k, ok := p.a.downloads.Lookup(track.ID); ok {
-		p.learnLoudness(k.Video)
-		return PlaybackSource{Mode: PlaybackStream, URL: streamURL(k.Video), Track: k.Track, Cached: true}, nil
+	// A download plays, but in another audio track than the one the user
+	// chose for the entry.
+	if k, ok := p.a.downloads.Lookup(track.ID); ok && p.a.downloadPlays(ctx, k.Audio) {
+		p.learnLoudness(k.Audio)
+		src := PlaybackSource{Mode: PlaybackStream, URL: streamURL(k.Audio), Track: k.Track, Cached: true}
+		p.a.knownTracks(&src, k.Audio)
+		return src, nil
 	}
 	var yt media.Track
 	if p.a.offline() {
@@ -139,16 +153,19 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 	if err != nil {
 		return PlaybackSource{}, err
 	}
-	src := PlaybackSource{Mode: PlaybackStream, URL: streamURL(videoID), Track: yt}
-	surroundURL := schemeURL(streamScheme) + strings.TrimPrefix(stream.SurroundPath(videoID), "/")
+	key := videoID
+	if want := p.a.wantedTrack(ctx); want != "" {
+		key = p.a.trackKey(ctx, videoID, want)
+	}
+	src := PlaybackSource{Mode: PlaybackStream, URL: streamURL(key), Track: yt}
 	offline := p.a.offline()
 	// The stereo audio of its recording may be downloaded for another
 	// track.
-	stereo := p.a.downloads.Snapshot().HasVideo(videoID) || p.a.cache.Has(videoID)
-	if cachedSurround := p.a.cache.Has(stream.SurroundKey(videoID)); cachedSurround || stereo {
+	stereo := p.a.downloads.Snapshot().HasVideo(key) || p.a.cache.Has(key)
+	if cachedSurround := p.a.cache.Has(stream.SurroundKey(key)); cachedSurround || stereo {
 		surround := p.a.settings.Get().Surround
 		if cachedSurround {
-			src.SurroundURL = surroundURL
+			src.SurroundURL = surroundStreamURL(key)
 		}
 		// With 5.1 on, a track held in stereo plays its 5.1 audio when
 		// YouTube has some, which takes asking it while the network
@@ -156,8 +173,8 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 		// and the answer, which comes on, is there for its next play.
 		if surround && !cachedSurround && !offline {
 			ask, cancel := context.WithTimeout(ctx, surroundWait)
-			if s, err := p.a.resolveStream(ask, videoID); err == nil && s.Surround != nil {
-				src.SurroundURL = surroundURL
+			if s, err := p.a.resolveStream(ask, key); err == nil && s.Surround != nil {
+				src.SurroundURL = surroundStreamURL(key)
 			}
 			cancel()
 		}
@@ -168,23 +185,29 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 			src.Cached = stereo
 		}
 		// A track cached before MixMusic kept measures gets one now.
-		p.learnLoudness(videoID)
+		p.learnLoudness(key)
+		p.a.knownTracks(&src, key)
 		return src, nil
 	}
 	// A stream found before plays without the network, as the engine may
 	// hold its audio already; yt-dlp needs the network to find one.
-	if p.a.resolver.Fresh(videoID) {
-		live := p.a.resolver.Live(videoID)
+	if p.a.resolver.Fresh(key) {
+		live := p.a.resolver.Live(key)
 		p.a.downloads.SetLive(videoID, live)
 		if live {
 			return liveSource(src, videoID), nil
 		}
 		// Resolve gives what it found at once.
-		if s, err := p.a.resolver.Resolve(ctx, videoID); err == nil && s.Surround != nil {
-			src.SurroundURL = surroundURL
+		if s, err := p.a.resolver.Resolve(ctx, key); err == nil {
+			key = stream.AudioKey(videoID, s.Track)
+			src.URL = streamURL(key)
+			if s.Surround != nil {
+				src.SurroundURL = surroundStreamURL(key)
+			}
+			withTracks(&src, s)
 		}
 		// Its measure was kept as it was found, else it is asked for now.
-		p.learnLoudness(videoID)
+		p.learnLoudness(key)
 		return src, nil
 	}
 	if offline {
@@ -193,9 +216,9 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 	var s stream.Stream
 	signedOut := false
 	if player.PlaysNow(ctx) {
-		s, signedOut, err = p.a.resolveFirst(ctx, videoID)
+		s, signedOut, err = p.a.resolveFirst(ctx, key)
 	} else {
-		s, err = p.a.resolveStream(ctx, videoID)
+		s, err = p.a.resolveStream(ctx, key)
 	}
 	if err != nil {
 		return PlaybackSource{}, err
@@ -204,22 +227,26 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 	if s.Live {
 		return liveSource(src, videoID), nil
 	}
+	// Asked for in a language, the stream found tells the very track.
+	key = stream.AudioKey(videoID, s.Track)
+	src.URL = streamURL(key)
+	withTracks(&src, s)
 	switch {
 	case signedOut:
 		// It starts with the stream found signed out, which plays to its
 		// end from a path of its own: the one found as the account, as it
 		// is found on, is the next play's, in 5.1 when YouTube has some
 		// (#955).
-		src.URL = signedOutURL(videoID)
+		src.URL = signedOutURL(key)
 	case s.Surround != nil:
-		src.SurroundURL = surroundURL
+		src.SurroundURL = surroundStreamURL(key)
 	}
 	if s.Measured {
-		p.a.loudness.keep(videoID, s.Loudness)
+		p.a.loudness.keep(key, s.Loudness)
 	} else {
 		// yt-dlp tells no loudness: YouTube's player API does, while
 		// YouTube holds yt-dlp's stream back.
-		p.a.loudness.learn(videoID)
+		p.a.loudness.learn(key)
 	}
 	return src, nil
 }

@@ -45,9 +45,10 @@ const (
 	reconnectWait    = time.Second
 )
 
-// Proxy serves the audio of YouTube videos at /yt/<video id>, fetching it
-// from YouTube in chunks. It answers range requests, so the audio element
-// that plays it can seek.
+// Proxy serves the audio of YouTube videos at /yt/<audio key>, fetching
+// it from YouTube in chunks: of a video's original audio at its ID, and of
+// another of its audio tracks at the AudioKey of the two. It answers range
+// requests, so the audio element that plays it can seek.
 type Proxy struct {
 	Resolver *Resolver
 	HTTP     *http.Client
@@ -103,7 +104,8 @@ func (p *Proxy) timing() (stall, reconnect, backoff time.Duration) {
 	return stall, reconnect, backoff
 }
 
-// Path returns the path the proxy serves a video's audio at.
+// Path returns the path the proxy serves a video's audio at, of its audio
+// key: its ID, or that and an audio track's (AudioKey).
 func Path(videoID string) string { return "/yt/" + videoID }
 
 // SurroundSuffix ends the path the proxy serves a video's 5.1 surround
@@ -141,7 +143,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	videoID, surround := strings.CutSuffix(videoID, SurroundSuffix)
 	videoID, aac := strings.CutSuffix(videoID, AACSuffix)
 	videoID, signedOut := strings.CutSuffix(videoID, SignedOutSuffix)
-	if !ok || !ValidVideoID(videoID) || surround && aac || signedOut && (surround || aac) {
+	if !ok || !ValidKey(videoID) || surround && aac || signedOut && (surround || aac) {
 		http.Error(w, "not found", http.StatusNotFound)
 		return
 	}
@@ -409,16 +411,19 @@ func (p *Proxy) Failure(videoID string) string {
 }
 
 // Fault returns why the last request of a video's audio failed, as a
-// *ServeError, whose words Failure returns, or nil when it did not fail.
+// *ServeError, whose words Failure returns, or nil when it did not fail:
+// of any of its audio tracks, as videoID may be an audio key.
 func (p *Proxy) Fault(videoID string) error {
+	videoID, _ = SplitKey(videoID)
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	return p.failures[videoID]
 }
 
 // setFailure remembers why the last request of a video failed, or that it
-// did not when err is nil.
+// did not when err is nil, of any of its audio tracks.
 func (p *Proxy) setFailure(videoID string, err error) {
+	videoID, _ = SplitKey(videoID)
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if err == nil {

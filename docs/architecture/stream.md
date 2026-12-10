@@ -169,6 +169,21 @@
   from a custom scheme. Its answers are tested against recorded ones in
   `testdata/`, and against YouTube with
   `MIXMUSIC_LIVE=1 go test ./internal/stream -run Live`.
+  A video's audio tracks (#663, `audiotrack.go`) are found by an audio
+  key (`AudioKey`): the video's ID for its original audio, as every
+  stream was before, or its ID and a track's or a language's, as
+  `0e3GPea1Tyg.es`, which the direct route answers by the language of
+  YouTube's track IDs (`chosenTrack`, `trackMatch`) and yt-dlp by the
+  `language` it prints of each format (`formatsFor`): that very track,
+  then any of its language without an audio description, then the
+  original. The stream tells the video's tracks (`Stream.Tracks`) and
+  the one it is of (`Stream.Track`, "" for the original), whose key
+  (`keyOf`) the resolver keeps it by too, so that the proxy, asked for
+  that key, finds it once. The proxy serves, the cache keeps and the
+  downloads hold each key apart, as `<id>.es.webm`, its 5.1 and AAC audio
+  as `<id>.es.5.1` and `<id>.es.aac`; a failure is the video's, of any of
+  its keys. `Cache.FindTrack` finds a track the cache holds by the
+  language asked for.
 - **`internal/tools`** finds yt-dlp and a JavaScript runtime, and installs
   yt-dlp from its releases, checked against their published checksums. It
   downloads from the latest release's address, `releases/latest/download/`,

@@ -544,7 +544,7 @@ func TestDirectPicksTheOriginalOpusTrack(t *testing.T) {
 	}
 	length := time.Duration(ans.VideoDetails.LengthSeconds) * time.Second
 	for q, itag := range map[Quality]int{QualityBest: 251, QualitySaver: 249} {
-		got, err := pickAudio(ans.StreamingData.AdaptiveFormats, q, length)
+		got, err := pickAudio(ans.StreamingData.AdaptiveFormats, q, length, "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -586,16 +586,16 @@ func TestPickAudioTellsWhyNone(t *testing.T) {
 	cipheredAAC := playerFormat{Itag: 140, MimeType: `audio/mp4; codecs="mp4a.40.2"`, SignatureCipher: "s=AAAA&sp=sig&url=x"}
 	// HE-AAC, and HE-AAC v2, whose codec starts as AAC-LC's does, are no
 	// AAC-LC.
-	if _, err := pickAudio([]playerFormat{heAAC, ps, vorbis}, QualityBest, 0); !errors.Is(err, errNoStream) {
+	if _, err := pickAudio([]playerFormat{heAAC, ps, vorbis}, QualityBest, 0, ""); !errors.Is(err, errNoStream) {
 		t.Errorf("HE-AAC alone: %v", err)
 	}
 	for _, f := range []playerFormat{ciphered, challenged, sabr, cipheredAAC} {
-		if _, err := pickAudio([]playerFormat{heAAC, f}, QualityBest, 0); !errors.Is(err, errNoDirectURL) {
+		if _, err := pickAudio([]playerFormat{heAAC, f}, QualityBest, 0, ""); !errors.Is(err, errNoDirectURL) {
 			t.Errorf("%+v: %v", f, err)
 		}
 	}
 	short := playerFormat{Itag: 251, MimeType: `audio/webm; codecs="opus"`, URL: "https://media/a?itag=251", ApproxDurationMs: 30000}
-	if _, err := pickAudio([]playerFormat{short}, QualityBest, 200*time.Second); !errors.Is(err, errNoStream) {
+	if _, err := pickAudio([]playerFormat{short}, QualityBest, 200*time.Second, ""); !errors.Is(err, errNoStream) {
 		t.Errorf("a stream cut short: %v", err)
 	}
 }
@@ -607,14 +607,14 @@ func TestPickAudioFallsBackToAAC(t *testing.T) {
 	ciphered := playerFormat{Itag: 251, MimeType: `audio/webm; codecs="opus"`, SignatureCipher: "s=AAAA&sp=sig&url=x"}
 	for _, q := range []Quality{QualityBest, QualitySaver} {
 		// AAC-LC in either quality, never the smaller HE-AAC.
-		if got, err := pickAudio([]playerFormat{heAAC, aac}, q, 0); err != nil || got.Itag != 140 {
+		if got, err := pickAudio([]playerFormat{heAAC, aac}, q, 0, ""); err != nil || got.Itag != 140 {
 			t.Errorf("%s, AAC alone: %d, %v", q, got.Itag, err)
 		}
 		// Opus first, even when yt-dlp must find it.
-		if got, err := pickAudio([]playerFormat{heAAC, aac, opus}, q, 0); err != nil || got.Itag != 251 {
+		if got, err := pickAudio([]playerFormat{heAAC, aac, opus}, q, 0, ""); err != nil || got.Itag != 251 {
 			t.Errorf("%s, with Opus: %d, %v", q, got.Itag, err)
 		}
-		if _, err := pickAudio([]playerFormat{heAAC, aac, ciphered}, q, 0); !errors.Is(err, errNoDirectURL) {
+		if _, err := pickAudio([]playerFormat{heAAC, aac, ciphered}, q, 0, ""); !errors.Is(err, errNoDirectURL) {
 			t.Errorf("%s, with Opus that needs yt-dlp: %v", q, err)
 		}
 	}
@@ -629,7 +629,7 @@ func TestPickAudioFallsBackToAAC(t *testing.T) {
 		}
 		length := time.Duration(ans.VideoDetails.LengthSeconds) * time.Second
 		for _, q := range []Quality{QualityBest, QualitySaver} {
-			got, err := pickAudio(ans.StreamingData.AdaptiveFormats, q, length)
+			got, err := pickAudio(ans.StreamingData.AdaptiveFormats, q, length, "")
 			if err != nil || got.Itag != 140 || got.IsDrc || !got.direct() ||
 				got.AudioTrack != nil && got.AudioTrack.DisplayName != "English (US) original" {
 				t.Errorf("%s, %s: picked %d of %+v, drc %v: %v", suffix, q, got.Itag, got.AudioTrack, got.IsDrc, err)
@@ -781,7 +781,11 @@ func TestPlayerAnswerLoudness(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		got, ok := ans.loudness(picked)
+		track := ""
+		if picked != nil {
+			track = picked.trackID()
+		}
+		got, ok := ans.loudness(picked, track)
 		if ok != tc.ok || math.Abs(got-tc.want) > 1e-9 {
 			t.Errorf("%s: %v, %v; want %v", tc.name, got, ok, tc.want)
 		}

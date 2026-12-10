@@ -446,6 +446,7 @@ func New(opts Options) (*App, error) {
 	if a.positions, err = library.OpenPositions(filepath.Join(opts.DataDir, "positions.json")); err != nil {
 		return nil, fmt.Errorf("opening where episodes were left: %w", err)
 	}
+	keepExclusiveRecords(opts.DataDir)
 	a.lyricsOffset = newLyricsOffsets(filepath.Join(opts.DataDir, "lyrics-offsets"))
 	a.OnFlush(a.lyricsOffset.flush)
 	if a.updates, err = store.Open(filepath.Join(opts.DataDir, "updater.json"), updatePrefs{}); err != nil {

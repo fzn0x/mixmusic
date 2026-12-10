@@ -3,6 +3,8 @@ package app
 import (
 	"log"
 	"slices"
+
+	"github.com/fzn0x/mixmusic/internal/audio/output"
 )
 
 // OnFlush has fn save at once what a window holds back, as MixMusic quits
@@ -44,9 +46,12 @@ func (a *App) Close() {
 }
 
 // flush saves at once what waits a moment to be saved, as MixMusic quits:
-// it stops following settings.json first, saves (save), and last makes
-// the backup of each quit, when the settings ask for one.
+// it gives a device the player has to itself back its rate, its format
+// and its volume first (#659), as the player's output doesn't stop, stops
+// following settings.json, saves (save), and last makes the backup of
+// each quit, when the settings ask for one.
 func (a *App) flush() {
+	output.Release()
 	a.mu.Lock()
 	stop := a.stopWatch
 	a.mu.Unlock()

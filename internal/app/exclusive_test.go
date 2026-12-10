@@ -12,8 +12,8 @@ import (
 
 // TestExclusiveFromSettings takes the device chosen to itself while
 // Exclusive mode is on, where the system can, and never the system's
-// default; the player then hears the settings with the effects set aside,
-// which keep their values.
+// default, whose devices then list those to itself too; the player then
+// hears the settings with the effects set aside, which keep their values.
 func TestExclusiveFromSettings(t *testing.T) {
 	a := newQuietApp(t, nil)
 	p := &Player{a}
@@ -28,6 +28,11 @@ func TestExclusiveFromSettings(t *testing.T) {
 	set(func(st *settings.Settings) { st.ExclusiveMode, st.Crossfade, st.SongSpeed = true, 6, 1.5 })
 	if a.exclusiveOutput() || p.Exclusive().On {
 		t.Error("exclusive on the system's default device")
+	}
+	// The switch is on, greyed out: the devices listed are those a stream
+	// to itself plays on too, for one of them to be chosen (#659).
+	if a.exclusiveAsked() != settings.ExclusiveModes {
+		t.Errorf("the switch on lists the devices to itself: %v, where the system can %v", a.exclusiveAsked(), settings.ExclusiveModes)
 	}
 	dac := settings.OutputDevice{ID: "dac", Name: "USB DAC"}
 	set(func(st *settings.Settings) { st.OutputDevice = dac })

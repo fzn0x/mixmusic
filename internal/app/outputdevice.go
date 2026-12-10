@@ -45,17 +45,19 @@ type outputState struct {
 func errNoOutputs() error { return errors.New(locales.OutputNoOutputs()) }
 
 // OutputDevices lists this computer's audio output devices, sorted by
-// name, the default one marked.
+// name, the default one marked, and, while Exclusive mode is on, those
+// only a stream to itself plays on: each of Linux's cards' raw devices.
 func (p *Player) OutputDevices(ctx context.Context) ([]OutputDevice, error) {
 	if list := p.a.opts.OutputDevices; list != nil {
 		return list()
 	}
-	return systemOutputs()
+	return systemOutputs(p.a.exclusiveAsked())
 }
 
-// systemOutputs lists the system's audio output devices.
-func systemOutputs() ([]OutputDevice, error) {
-	found, err := output.Devices()
+// systemOutputs lists the system's audio output devices, and, for
+// exclusive, those only a stream to itself plays on.
+func systemOutputs(exclusive bool) ([]OutputDevice, error) {
+	found, err := output.DevicesFor(exclusive)
 	switch {
 	case errors.Is(err, output.ErrNoDevice):
 		return nil, nil

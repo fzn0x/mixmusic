@@ -19018,8 +19018,8 @@ func (msgs Messages) ExclusiveDescription() string {
 // in the language the app shows.
 //
 // Under the Exclusive mode switch, in the speaker button's menu and in
-// Track info, when Windows refused exclusive mode for another reason.
-// {error} is Windows' error, in English.
+// Track info, when the system refused exclusive mode for another reason.
+// {error} is the system's error, in English.
 func ExclusiveFailed(device string, error string) string {
 	return In(i18n.Locale()).ExclusiveFailed(device, error)
 }
@@ -19028,8 +19028,8 @@ func ExclusiveFailed(device string, error string) string {
 // in the language of msgs.
 //
 // Under the Exclusive mode switch, in the speaker button's menu and in
-// Track info, when Windows refused exclusive mode for another reason.
-// {error} is Windows' error, in English.
+// Track info, when the system refused exclusive mode for another reason.
+// {error} is the system's error, in English.
 func (msgs Messages) ExclusiveFailed(device string, error string) string {
 	return Catalog.Format(msgs.locale, "exclusiveFailed", map[string]any{"device": device, "error": error})
 }
@@ -19110,12 +19110,105 @@ func (msgs Messages) ExclusiveRefused(device string) string {
 	return Catalog.Format(msgs.locale, "exclusiveRefused", map[string]any{"device": device})
 }
 
+// ExclusiveServerHolds says "{server} holds {device}, so MixMusic plays through {server} on the same card. {server} lets the card go a few seconds…"
+// in the language the app shows.
+//
+// Linux only. Under the Exclusive mode switch, in the speaker button's menu
+// and in Track info, when the sound server (PipeWire or PulseAudio) holds
+// the card of the raw device chosen. Keep pavucontrol, its Configuration
+// tab and the profile Off as they are named in your language's pavucontrol
+// if you know it.
+func ExclusiveServerHolds(server string, device string) string {
+	return In(i18n.Locale()).ExclusiveServerHolds(server, device)
+}
+
+// ExclusiveServerHolds says "{server} holds {device}, so MixMusic plays through {server} on the same card. {server} lets the card go a few seconds…"
+// in the language of msgs.
+//
+// Linux only. Under the Exclusive mode switch, in the speaker button's menu
+// and in Track info, when the sound server (PipeWire or PulseAudio) holds
+// the card of the raw device chosen. Keep pavucontrol, its Configuration
+// tab and the profile Off as they are named in your language's pavucontrol
+// if you know it.
+func (msgs Messages) ExclusiveServerHolds(server string, device string) string {
+	return Catalog.Format(msgs.locale, "exclusiveServerHolds", map[string]any{"server": server, "device": device})
+}
+
+// ExclusiveServerOtherRate says "{server} shares {device} with other apps, so MixMusic can't have it alone, and plays its card at {rate}, not at the t…"
+// in the language the app shows.
+//
+// Linux only. Under the Exclusive mode switch, in the speaker button's menu
+// and in Track info, when the device chosen is one of the sound server's,
+// whose card plays at another rate than the track's. Keep
+// default.clock.allowed-rates and avoid-resampling as they are: they are
+// settings' names. {rate} and {trackRate} are as "48 kHz".
+func ExclusiveServerOtherRate(server string, device string, rate string, trackRate string) string {
+	return In(i18n.Locale()).ExclusiveServerOtherRate(server, device, rate, trackRate)
+}
+
+// ExclusiveServerOtherRate says "{server} shares {device} with other apps, so MixMusic can't have it alone, and plays its card at {rate}, not at the t…"
+// in the language of msgs.
+//
+// Linux only. Under the Exclusive mode switch, in the speaker button's menu
+// and in Track info, when the device chosen is one of the sound server's,
+// whose card plays at another rate than the track's. Keep
+// default.clock.allowed-rates and avoid-resampling as they are: they are
+// settings' names. {rate} and {trackRate} are as "48 kHz".
+func (msgs Messages) ExclusiveServerOtherRate(server string, device string, rate string, trackRate string) string {
+	return Catalog.Format(msgs.locale, "exclusiveServerOtherRate", map[string]any{"server": server, "device": device, "rate": rate, "trackRate": trackRate})
+}
+
+// ExclusiveServerShares says "{server} shares {device} with other apps, so MixMusic can't have it alone. To have a card alone, choose one of its hw…"
+// in the language the app shows.
+//
+// Linux only. Under the Exclusive mode switch, in the speaker button's menu
+// and in Track info, when the device chosen is one of the sound server's,
+// which mixes every app's sound. Keep hw: as it is. Output device is the
+// setting above the switch.
+func ExclusiveServerShares(server string, device string) string {
+	return In(i18n.Locale()).ExclusiveServerShares(server, device)
+}
+
+// ExclusiveServerShares says "{server} shares {device} with other apps, so MixMusic can't have it alone. To have a card alone, choose one of its hw…"
+// in the language of msgs.
+//
+// Linux only. Under the Exclusive mode switch, in the speaker button's menu
+// and in Track info, when the device chosen is one of the sound server's,
+// which mixes every app's sound. Keep hw: as it is. Output device is the
+// setting above the switch.
+func (msgs Messages) ExclusiveServerShares(server string, device string) string {
+	return Catalog.Format(msgs.locale, "exclusiveServerShares", map[string]any{"server": server, "device": device})
+}
+
+// ExclusiveServerTrackRate says "{server} shares {device} with other apps, so MixMusic can't have it alone, but plays its card at the track's {rate}. …"
+// in the language the app shows.
+//
+// Linux only. Under the Exclusive mode switch, in the speaker button's menu
+// and in Track info, when the device chosen is one of the sound server's,
+// which switched its card to the track's rate. Keep hw: as it is. Output
+// device is the setting above the switch. {rate} is as "44.1 kHz".
+func ExclusiveServerTrackRate(server string, device string, rate string) string {
+	return In(i18n.Locale()).ExclusiveServerTrackRate(server, device, rate)
+}
+
+// ExclusiveServerTrackRate says "{server} shares {device} with other apps, so MixMusic can't have it alone, but plays its card at the track's {rate}. …"
+// in the language of msgs.
+//
+// Linux only. Under the Exclusive mode switch, in the speaker button's menu
+// and in Track info, when the device chosen is one of the sound server's,
+// which switched its card to the track's rate. Keep hw: as it is. Output
+// device is the setting above the switch. {rate} is as "44.1 kHz".
+func (msgs Messages) ExclusiveServerTrackRate(server string, device string, rate string) string {
+	return Catalog.Format(msgs.locale, "exclusiveServerTrackRate", map[string]any{"server": server, "device": device, "rate": rate})
+}
+
 // ExclusiveTitle says "Exclusive mode"
 // in the language the app shows.
 //
 // Title of the switch in Settings › Playback › Sound, under Output
 // device, that has MixMusic take the output device to itself (WASAPI's
-// exclusive mode on Windows).
+// exclusive mode on Windows, hog mode on macOS, a card's raw ALSA device on
+// Linux).
 func ExclusiveTitle() string { return In(i18n.Locale()).ExclusiveTitle() }
 
 // ExclusiveTitle says "Exclusive mode"
@@ -19123,7 +19216,8 @@ func ExclusiveTitle() string { return In(i18n.Locale()).ExclusiveTitle() }
 //
 // Title of the switch in Settings › Playback › Sound, under Output
 // device, that has MixMusic take the output device to itself (WASAPI's
-// exclusive mode on Windows).
+// exclusive mode on Windows, hog mode on macOS, a card's raw ALSA device on
+// Linux).
 func (msgs Messages) ExclusiveTitle() string {
 	return Catalog.Format(msgs.locale, "exclusiveTitle", nil)
 }

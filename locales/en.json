@@ -6053,7 +6053,7 @@
   },
   "exclusiveFailed": "{device} couldn't be had alone ({error}), so MixMusic plays through the system's mixer.",
   "@exclusiveFailed": {
-    "description": "Under the Exclusive mode switch, in the speaker button's menu and in Track info, when Windows refused exclusive mode for another reason. {error} is Windows' error, in English.",
+    "description": "Under the Exclusive mode switch, in the speaker button's menu and in Track info, when the system refused exclusive mode for another reason. {error} is the system's error, in English.",
     "placeholders": {
       "device": {
         "type": "String",
@@ -6107,9 +6107,77 @@
       }
     }
   },
+  "exclusiveServerHolds": "{server} holds {device}, so MixMusic plays through {server} on the same card. {server} lets the card go a few seconds after nothing plays on it, or for good once the card's profile is Off, as in pavucontrol's Configuration tab.",
+  "@exclusiveServerHolds": {
+    "description": "Linux only. Under the Exclusive mode switch, in the speaker button's menu and in Track info, when the sound server (PipeWire or PulseAudio) holds the card of the raw device chosen. Keep pavucontrol, its Configuration tab and the profile Off as they are named in your language's pavucontrol if you know it.",
+    "placeholders": {
+      "server": {
+        "type": "String",
+        "example": "PipeWire"
+      },
+      "device": {
+        "type": "String",
+        "example": "USB Audio DAC · Direct hardware device without any conversions"
+      }
+    }
+  },
+  "exclusiveServerOtherRate": "{server} shares {device} with other apps, so MixMusic can't have it alone, and plays its card at {rate}, not at the track's {trackRate}. A sound server plays a track's rate only where its settings allow it: PipeWire's default.clock.allowed-rates, PulseAudio's avoid-resampling.",
+  "@exclusiveServerOtherRate": {
+    "description": "Linux only. Under the Exclusive mode switch, in the speaker button's menu and in Track info, when the device chosen is one of the sound server's, whose card plays at another rate than the track's. Keep default.clock.allowed-rates and avoid-resampling as they are: they are settings' names. {rate} and {trackRate} are as \"48 kHz\".",
+    "placeholders": {
+      "server": {
+        "type": "String",
+        "example": "PipeWire"
+      },
+      "device": {
+        "type": "String",
+        "example": "Built-in Audio Analog Stereo"
+      },
+      "rate": {
+        "type": "String",
+        "example": "48 kHz"
+      },
+      "trackRate": {
+        "type": "String",
+        "example": "44.1 kHz"
+      }
+    }
+  },
+  "exclusiveServerShares": "{server} shares {device} with other apps, so MixMusic can't have it alone. To have a card alone, choose one of its hw: devices in Output device.",
+  "@exclusiveServerShares": {
+    "description": "Linux only. Under the Exclusive mode switch, in the speaker button's menu and in Track info, when the device chosen is one of the sound server's, which mixes every app's sound. Keep hw: as it is. Output device is the setting above the switch.",
+    "placeholders": {
+      "server": {
+        "type": "String",
+        "example": "PipeWire"
+      },
+      "device": {
+        "type": "String",
+        "example": "Built-in Audio Analog Stereo"
+      }
+    }
+  },
+  "exclusiveServerTrackRate": "{server} shares {device} with other apps, so MixMusic can't have it alone, but plays its card at the track's {rate}. To have a card alone, choose one of its hw: devices in Output device.",
+  "@exclusiveServerTrackRate": {
+    "description": "Linux only. Under the Exclusive mode switch, in the speaker button's menu and in Track info, when the device chosen is one of the sound server's, which switched its card to the track's rate. Keep hw: as it is. Output device is the setting above the switch. {rate} is as \"44.1 kHz\".",
+    "placeholders": {
+      "server": {
+        "type": "String",
+        "example": "PipeWire"
+      },
+      "device": {
+        "type": "String",
+        "example": "Built-in Audio Analog Stereo"
+      },
+      "rate": {
+        "type": "String",
+        "example": "44.1 kHz"
+      }
+    }
+  },
   "exclusiveTitle": "Exclusive mode",
   "@exclusiveTitle": {
-    "description": "Title of the switch in Settings › Playback › Sound, under Output device, that has MixMusic take the output device to itself (WASAPI's exclusive mode on Windows)."
+    "description": "Title of the switch in Settings › Playback › Sound, under Output device, that has MixMusic take the output device to itself (WASAPI's exclusive mode on Windows, hog mode on macOS, a card's raw ALSA device on Linux)."
   },
   "explicitBadge": "e",
   "@explicitBadge": {

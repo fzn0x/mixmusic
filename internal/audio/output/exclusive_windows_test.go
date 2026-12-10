@@ -5,6 +5,7 @@ package output
 import (
 	"errors"
 	"os"
+	"path/filepath"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -269,9 +270,9 @@ func TestExclusiveVolume(t *testing.T) {
 				return err
 			}
 			defer d.release()
-			if v := openEndpointVolume(d); v != nil {
-				db, ok = v.had, true
-				v.c.(*endpointVolume).v.release()
+			if ev, _, level, _ := activateEndpointVolume(d); ev != nil {
+				db, ok = level, true
+				ev.v.release()
 			}
 			return nil
 		})
@@ -312,5 +313,110 @@ func TestExclusiveVolume(t *testing.T) {
 	}
 	if had > -5 && now > -5 {
 		t.Errorf("the gain 0.5 left the volume at %v dB", now)
+	}
+}
+
+// volumeRecords returns the record of the volume of each active device
+// that has one in its hardware, as a stream that opened it would keep it.
+func volumeRecords(t *testing.T) []deviceRecord {
+	t.Helper()
+	if os.Getenv("MIXMUSIC_AUDIO") != "1" {
+		t.Skip("MIXMUSIC_AUDIO=1 runs the tests that open the audio device")
+	}
+	devices, err := Devices()
+	if err != nil {
+		t.Skip(err)
+	}
+	var out []deviceRecord
+	for _, d := range devices {
+		withCOM(func(e *iMMDeviceEnumerator) error {
+			dev, err := e.device(d.ID)
+			if err != nil {
+				return err
+			}
+			defer dev.release()
+			if ev, _, level, mute := activateEndpointVolume(dev); ev != nil {
+				out = append(out, endpointRecord(d.ID, level, mute))
+				ev.v.release()
+			}
+			return nil
+		})
+	}
+	if len(out) == 0 {
+		t.Skip("no device has a volume in its hardware")
+	}
+	return out
+}
+
+// TestGiveBackEndpoint gives each device with a volume in its hardware the
+// level and the mute it has, as the next start after a crash gives a
+// device its record's, from a thread of its own: nothing changes. A
+// device that isn't there keeps its record (#1152).
+func TestGiveBackEndpoint(t *testing.T) {
+	before := volumeRecords(t)
+	for _, r := range before {
+		if !giveBackEndpoint(r) {
+			t.Errorf("%q wasn't given back %+v", r.Device, r)
+		}
+	}
+	if after := volumeRecords(t); !slices.EqualFunc(before, after, func(a, b deviceRecord) bool {
+		return a.Device == b.Device && a.Mute == b.Mute && slices.Equal(a.Levels, b.Levels)
+	}) {
+		t.Errorf("the devices had %+v, and have %+v", before, after)
+	}
+	if giveBackEndpoint(endpointRecord("{0.0.0.00000000}.{00000000-0000-0000-0000-000000000000}", -10, false)) {
+		t.Error("a device that isn't there was given back its volume")
+	}
+}
+
+// TestEndpointVolumeQuit opens the volume of a device with one in its
+// hardware as a stream does: its record is kept before anything changes,
+// Release gives it back from another thread, as MixMusic quits, and
+// forgets the record, and the stream's own restore after leaves it. It
+// changes no device's volume, as the stream sets none (#1152).
+func TestEndpointVolumeQuit(t *testing.T) {
+	r := volumeRecords(t)[0]
+	path := filepath.Join(t.TempDir(), "devices.json")
+	records.mu.Lock()
+	records.path, records.loaded, records.held = path, true, nil
+	records.mu.Unlock()
+	defer func() {
+		records.mu.Lock()
+		records.path, records.loaded, records.held = "", false, nil
+		records.mu.Unlock()
+	}()
+	err := withCOM(func(e *iMMDeviceEnumerator) error {
+		dev, err := e.device(r.Device)
+		if err != nil {
+			return err
+		}
+		defer dev.release()
+		v := openEndpointVolume(dev, r.Device)
+		if v == nil {
+			t.Fatal("no volume")
+		}
+		kept := &keeper{path: path}
+		kept.load()
+		if got := kept.held[r.Device]; got.Mute != r.Mute || !slices.Equal(got.Levels, r.Levels) {
+			t.Errorf("kept %+v before any change, want %+v", got, r)
+		}
+		Release()
+		ev := v.c.(*endpointVolume)
+		if !ev.gone {
+			t.Error("Release didn't give the device back its volume")
+		}
+		if _, err := os.Stat(path); !os.IsNotExist(err) {
+			t.Errorf("the record stayed after Release: %v", err)
+		}
+		v.restore()
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after := volumeRecords(t); !slices.ContainsFunc(after, func(a deviceRecord) bool {
+		return a.Device == r.Device && a.Mute == r.Mute && slices.Equal(a.Levels, r.Levels)
+	}) {
+		t.Errorf("the device had %+v, and has %+v", r, after)
 	}
 }

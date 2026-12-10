@@ -2,8 +2,8 @@ package output
 
 // What a stream that has its device to itself changes on the device
 // (#659), which stays so after the stream ends: on macOS the device's
-// nominal rate and physical format, as Audio MIDI Setup shows them, and on
-// macOS and Linux the level of its own volume. The stream gives them back
+// nominal rate and physical format, as Audio MIDI Setup shows them, and
+// on every computer the level and the mute of its own volume (#1152). The stream gives them back
 // as it stops; MixMusic, as it quits (Release); and the next start, from
 // the file KeepRecords names, after a run that ended first, as by a crash.
 

@@ -14,7 +14,9 @@ import (
 	"fmt"
 	"math"
 	"runtime"
+	"sync"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -205,7 +207,7 @@ func openExclusive(dev *iMMDevice, channels, bits, rate int) (*device, error) {
 		return fail(err)
 	}
 	d.packed = make([]float32, d.channels*int(d.frames))
-	d.volume = openEndpointVolume(dev)
+	d.volume = openEndpointVolume(dev, d.id)
 	return d, nil
 }
 
@@ -234,24 +236,40 @@ func (v *iAudioEndpointVolume) release() { release(unsafe.Pointer(v), &v.vtbl.iU
 
 // endpointVolume is the volume of a device that has one in its hardware,
 // which an exclusive stream plays at, as an ownVolume drives it: its
-// range's bottom and steps, and the level it had as the stream opened,
-// which it gets again as the stream closes.
+// range's bottom and steps, and the level and the mute it had as the
+// stream opened, which it gets again as the stream closes, or, as
+// MixMusic quits, from Release, which the device's record holds too, for
+// the next start after a crash (#1152).
 type endpointVolume struct {
 	v     *iAudioEndpointVolume
 	min   float64 // the bottom of its range, in dB
 	step  float64 // the dB of a step of its volume
 	steps uint32  // how many it has
 	had   float64
+	// id is the device's endpoint, its record's. mu guards the volume
+	// against Release, from another thread: gone is set once the device
+	// has back what it had, after which the stream sets it no more.
+	id     string
+	mu     sync.Mutex
+	gone   bool
+	forget func()
 }
 
-// openEndpointVolume returns the volume of dev, nil where its hardware
-// has none, or Windows doesn't tell it.
-func openEndpointVolume(dev *iMMDevice) *ownVolume {
+// giveBackWait is how long MixMusic waits, as it quits, for a device to
+// get back its volume.
+const giveBackWait = 2 * time.Second
+
+func init() { giveBackDevice = giveBackEndpoint }
+
+// activateEndpointVolume returns the volume of dev, its range, the level
+// it has and whether it is muted, nil where its hardware has none, or
+// Windows doesn't tell it.
+func activateEndpointVolume(dev *iMMDevice) (*endpointVolume, volumeRange, float64, bool) {
 	var v *iAudioEndpointVolume
 	r, _, _ := syscall.SyscallN(dev.vtbl.activate, uintptr(unsafe.Pointer(dev)),
 		uintptr(unsafe.Pointer(&iidIAudioEndpointVolume)), clsctxAll, 0, uintptr(unsafe.Pointer(&v)))
 	if check(r) != nil || v == nil {
-		return nil
+		return nil, volumeRange{}, 0, false
 	}
 	var support uint32
 	r, _, _ = syscall.SyscallN(v.vtbl.queryHardwareSupport, uintptr(unsafe.Pointer(v)), uintptr(unsafe.Pointer(&support)))
@@ -267,26 +285,93 @@ func openEndpointVolume(dev *iMMDevice) *ownVolume {
 	if check(r) != nil || support&endpointHardwareSupportVolume == 0 || check(r2) != nil || check(r3) != nil ||
 		check(r4) != nil || check(r5) != nil || !(hi > lo) {
 		v.release()
-		return nil
+		return nil, volumeRange{}, 0, false
 	}
 	ev := &endpointVolume{v: v, min: float64(lo), steps: count, had: float64(level)}
 	if count > 1 {
 		ev.step = float64(hi-lo) / float64(count-1)
 	}
-	return newOwnVolume(ev, volumeRange{min: float64(lo), max: float64(hi)}, float64(level), mute != 0)
+	return ev, volumeRange{min: float64(lo), max: float64(hi)}, float64(level), mute != 0
 }
 
-// restore gives the device the level it had as the stream opened, and
-// releases it.
+// openEndpointVolume returns the volume of dev, the device of the
+// endpoint id, which an exclusive stream plays at, nil where its hardware
+// has none, or Windows doesn't tell it. A device a run before left changed
+// gets back what it had first; then its record holds the level and the
+// mute it has, before the stream changes them, and Release gives them
+// back, as MixMusic quits.
+func openEndpointVolume(dev *iMMDevice, id string) *ownVolume {
+	records.leftover(id)
+	ev, vr, level, mute := activateEndpointVolume(dev)
+	if ev == nil {
+		return nil
+	}
+	ev.id = id
+	r := endpointRecord(id, level, mute)
+	records.keep(r)
+	ev.forget = hold(func() { ev.quit(r) })
+	return newOwnVolume(ev, vr, level, mute)
+}
+
+// endpointRecord is the record of a device of the endpoint id, whose
+// volume is at level, in dB, muted for mute.
+func endpointRecord(id string, level float64, mute bool) deviceRecord {
+	return deviceRecord{Device: id, Levels: []channelLevel{{DB: level}}, Mute: mute}
+}
+
+// quit gives the device back the level and the mute of its record r, as
+// MixMusic quits, on a thread of its own with COM set up, as the stream's
+// thread has its volume: the stream sets it no more after.
+func (ev *endpointVolume) quit(r deviceRecord) {
+	ev.mu.Lock()
+	defer ev.mu.Unlock()
+	if ev.gone {
+		return
+	}
+	ev.gone = true
+	if giveBackEndpoint(r) {
+		records.drop(r.Device)
+	}
+}
+
+// restore gives the device the level it had as the stream opened, unless
+// Release did, forgets its record, and releases it.
 func (ev *endpointVolume) restore() {
-	ev.setLevel(ev.had)
+	ev.forget()
+	ev.mu.Lock()
+	if !ev.gone {
+		ev.gone = true
+		ev.level(ev.had)
+		records.drop(ev.id)
+	}
+	ev.mu.Unlock()
 	ev.v.release()
 }
 
-// setLevel sets the device's level, in dB. Windows on Arm passes floats
-// in registers Go's syscalls don't set: there the volume moves to the
-// step of db, a step at a time.
+// setLevel sets the device's level, in dB, unless it got back what it
+// had.
 func (ev *endpointVolume) setLevel(db float64) {
+	ev.mu.Lock()
+	defer ev.mu.Unlock()
+	if !ev.gone {
+		ev.level(db)
+	}
+}
+
+// setMute mutes the device, or unmutes it, unless it got back what it
+// had.
+func (ev *endpointVolume) setMute(on bool) {
+	ev.mu.Lock()
+	defer ev.mu.Unlock()
+	if !ev.gone {
+		ev.mute(on)
+	}
+}
+
+// level sets the device's level, in dB. Windows on Arm passes floats in
+// registers Go's syscalls don't set: there the volume moves to the step of
+// db, a step at a time.
+func (ev *endpointVolume) level(db float64) {
 	v := ev.v
 	if floatArguments {
 		syscall.SyscallN(v.vtbl.setMasterVolumeLevel, uintptr(unsafe.Pointer(v)), uintptr(math.Float32bits(float32(db))), 0)
@@ -309,10 +394,52 @@ func (ev *endpointVolume) setLevel(db float64) {
 	}
 }
 
-func (ev *endpointVolume) setMute(on bool) {
+// mute mutes the device, or unmutes it.
+func (ev *endpointVolume) mute(on bool) {
 	b := uintptr(0)
 	if on {
 		b = 1
 	}
 	syscall.SyscallN(ev.v.vtbl.setMute, uintptr(unsafe.Pointer(ev.v)), b, 0)
+}
+
+// errGone is why a device's volume isn't given back: it isn't there.
+var errGone = errors.New("output: the device isn't there")
+
+// giveBackEndpoint gives the device of the endpoint its record r names
+// the level and the mute the record holds, and reports whether it could:
+// false while the device isn't there. It sets them on a thread of its own
+// with COM set up, through an endpoint volume of its own, so that it may
+// run from any thread, as MixMusic's start and its quit do, waiting
+// giveBackWait at most.
+func giveBackEndpoint(r deviceRecord) bool {
+	if len(r.Levels) == 0 {
+		return true
+	}
+	done := make(chan bool, 1)
+	go func() {
+		err := withCOM(func(e *iMMDeviceEnumerator) error {
+			dev, err := e.device(r.Device)
+			if err != nil {
+				return err
+			}
+			defer dev.release()
+			if st, err := dev.state(); err != nil || st != deviceStateActive {
+				return errGone
+			}
+			if ev, _, _, _ := activateEndpointVolume(dev); ev != nil {
+				ev.level(r.Levels[0].DB)
+				ev.mute(r.Mute)
+				ev.v.release()
+			}
+			return nil
+		})
+		done <- err == nil
+	}()
+	select {
+	case ok := <-done:
+		return ok
+	case <-time.After(giveBackWait):
+		return false
+	}
 }

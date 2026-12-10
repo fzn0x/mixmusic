@@ -129,7 +129,10 @@ belongs to its main thread: what finishes elsewhere comes back through
   (`Window.SetAlwaysOnTop`, through `keepAbove`, which tests replace).
   The Window menu's item is a checkbox whose label is fixed, as MyGo
   builds the menu as it opens; the frame checks it as the setting
-  changes. The mini player's window is always on top, by its own options.
+  changes. The mini player has its own, `miniOnTop`, which its pin
+  (`miniPinButton`, `minivideo.go`) sets and `followMiniOnTop` tells the
+  window, once the frame is drawn (#37): its window opens above the
+  others by it (`WindowOptions.AlwaysOnTop`), on at first.
 
 - **The top bar and the rows pinned under it** (`compacthead.go`). The
   page shown keeps where it scrolled in a `ui.ScrollState`
@@ -523,11 +526,41 @@ belongs to its main thread: what finishes elsewhere comes back through
   window's state itself is what it was before, its place and its size in
   the shape it closed in, and a size that doesn't fit the shape is
   `fitShape`'s nearest. The bar's picture is `miniPicture`, which the
-  card's cover shares and which shows only the artwork: a video can take
-  its place there later. The card fetches the lyrics of the track with
+  card's cover shares and which shows the artwork, or the picture of the
+  music video that plays (below). The card fetches the lyrics of the track with
   the key the Lyrics panel uses and lights the line with
   `lyricsTextWith`. A phone has no mini player and none of this: the
   setting's row and the palette's commands are left out where
   `hasMini()` is false.
+- **The mini player's video** (`minivideo.go`, `video.go`) is off at first
+  (`miniVideo`). The mini player's shell is told apart by its window
+  (`isMini`): with `miniVideo` and the music videos' own setting on,
+  `videoTrack` gives it the picture, while the main window, with the mini
+  player open, gets none. `miniPicture` then lays `videoSleeveIn` in the
+  cover, in a black box, letterboxed, with no line sung over it (the card
+  has its own); each frame ends with `followVideo`, which has the page
+  play the picture as the main window's frames do, and which, as the
+  picture shows again, gives the stream scheme this window's page
+  (`App.SetVideoPage`): `internal/app/video.go` serves one page, and a
+  window's closing releases its page only while it is still the app's
+  (`ReleaseVideoPage`), so that the main window's web view, which lives a
+  minute past its last picture, doesn't take the mini player's away.
+  The Video button, the mini player's menu or `miniVideoWindow` in the
+  settings (`toggleMiniVideo`) turn the window into the video window, a
+  mode beside the shapes, kept as `miniVideoWindow`: `followMiniVideo`
+  compares it with the window's mode (`miniState.video`) each frame, and
+  `switchMiniVideo` places the window once the frame is drawn, from the
+  place the other mode kept. `miniplaces.go` keeps those places, the
+  player's as `mini-place` and the video window's as `mini-video` in the
+  windows' states, sizes at 100%, beside the window's own `mini`, which is
+  the mode it closed in; so a window opens in its mode with its own size
+  (`miniVideoSize` for its default and least, `fitMiniVideo` for a change
+  of zoom). The video window has no shape and no panel: `miniVideoWindow`
+  lays the picture, or the cover whole, across the window, with the
+  controls in a layer over it that fades in while the pointer is over the
+  window or a control has the focus (`root.Hovered`, `FocusWithin`), which
+  nothing but the buttons takes the pointer from, as the web view takes
+  the pointer where nothing painted over it does. Its stream is picked for
+  a frame of `videoWindowFrame`, whatever the window's size.
 - **Deep links** and second launches open their pages in the main window
   (`App.OnNavigate`).

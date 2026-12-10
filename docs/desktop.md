@@ -12,7 +12,8 @@ All of it works on Windows, macOS and Linux unless a section says otherwise.
 ## The mini player
 
 The mini player is a small window that stays on top of your other
-windows, with what plays and the buttons to control it. Open it with:
+windows, unless you unpin it, with what plays and the buttons to control
+it. Open it with:
 
 - the mini player button at the end of the player bar;
 - <kbd>Ctrl</kbd> <kbd>M</kbd> (<kbd>⌘</kbd> <kbd>M</kbd> on macOS), or
@@ -28,11 +29,12 @@ In its bar shape, it shows the cover, the title, the artists with the mark of th
 and the time and the length ("live" for a live stream), with a line of the
 accent along its foot for the progress. Its buttons:
 
-- at the top right, one button that opens MixMusic's main window and one
-  that closes the mini player;
+- at the top right, one button that opens MixMusic's main window, a pin,
+  **Keep on top**, and one that closes the mini player;
 - beside the time, the buttons of its [panel](#its-panel): the queue, the
   lyrics and the output device, and, after a track couldn't play, a red
-  warning sign;
+  warning sign; and, while a music video plays with
+  [the mini player's video](#the-video-in-the-mini-player) on, **Video**;
 - [shuffle and repeat](playing-music.md#shuffle-and-repeat), in the accent
   while they're on, around previous, play or pause, and next;
 - the heart, which [likes](library.md#liked-songs) what plays, and the
@@ -47,6 +49,14 @@ accent along its foot for the progress. Its buttons:
 The line along its foot seeks: click it or drag it, or reach it with
 <kbd>Tab</kbd> and use the arrow keys. Under the pointer it thickens, and
 the time there shows above it.
+
+The pin beside the close button, **Keep on top**, is on at first, as the
+mini player always stayed on top. Press it and the mini player, and its
+[video window](#the-video-window), can go behind other windows; press it
+again to keep it above them. MixMusic remembers it, apart from the main
+window's [Keep on top](#keep-the-window-on-top). An iPad's mini player is
+a window of the system's own, which has no pin. On Linux, your desktop
+decides: one on Wayland may keep no window on top.
 
 Drag the mini player anywhere but its buttons to move it, and drag its
 edges to resize it: in the bar the cover takes its height, and grows up to
@@ -98,6 +108,49 @@ in.
 
 The panels open above or below every shape, as the next section tells;
 the shape is the player's part of the window, not the panel's.
+
+### The video in the mini player
+
+**Video in the mini player**, in Settings › On the desktop, is off at
+first. Turned on, and with **Show the video of music videos** on in
+Settings › Playback › Music videos, the cover of the bar and of the card
+plays the picture of a music video, muted and in time with the sound, as
+the now playing page does, whole in its cover with the rest black. The
+strip has no cover and shows none. The main window shows no picture while
+the mini player is open: one window plays it at a time. Everything
+[the picture of music videos](playing-music.md#the-picture-of-music-videos)
+tells holds here: data saver plays the smallest picture, your system's
+asking for less motion leaves a button on the cover that plays it, and the
+web view that plays it closes a minute after the last picture. Without a
+web view, the setting says why, and the mini player shows only its cover.
+
+The row is off, with its reason, while music videos show no picture. A
+phone has no mini player and none of this.
+
+### The video window
+
+The **Video** button, beside the buttons of the panel and in the right-click
+menu, turns the mini player into a video window while a music video
+plays: a mode of its own, beside the [shapes](#its-shapes), where the
+picture fills the window at its own shape. It opens at 512 by 288 at 100%
+zoom where the mini player stands, and you can resize it freely, to 256 by
+144 at the least and as large as you like. The Video button turns it back
+into the shape the mini player had, where it was; each keeps its own size
+and place, and MixMusic opens the window as you left it. Picking a shape
+turns it back too, and so does turning off the video in Settings or the
+picture of music videos.
+
+In the video window the title, the artists, the buttons, the transport and
+the progress stay out of sight: they show over the picture while the
+pointer is over the window or a control has the keyboard's focus, and
+while nothing plays. Drag the window anywhere but its controls to move it;
+a right click opens the mini player's menu. With **Lyrics on the video**
+on, the line sung now shows over the picture's foot, lit word by word
+where the lyrics have the words' times, with the lyrics' credit for the
+first 5 seconds of each song, above the progress, so that showing the
+controls moves nothing. A song or a music video that can't play its
+picture shows its cover whole instead. The video window has no panels:
+turning back into the mini player opens the one the mini player had.
 
 ### Its panel
 
@@ -445,9 +498,9 @@ MixMusic remembers it between starts. Turn it on or off with:
 - **Keep on Top** in macOS's Window menu, checked while it's on;
 - `"keepOnTop": true` in `settings.json`.
 
-The [mini player](#the-mini-player) stays on top either way. On Linux,
-your desktop decides: one on Wayland may keep no window above the others,
-the mini player included.
+The [mini player](#the-mini-player) has a pin of its own, **Keep on top**
+beside its close button, on at first. On Linux, your desktop decides: one
+on Wayland may keep no window above the others, the mini player included.
 
 ## Global shortcuts
 

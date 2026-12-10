@@ -87,7 +87,7 @@ func pulseMicrophone(write func([]float32)) (Hearing, error) {
 	// A fragment of 10 ms: each read returns as soon.
 	attr := paBufferAttr{maxLength: ^uint32(0), tLength: ^uint32(0), preBuf: ^uint32(0), minReq: ^uint32(0), fragSize: periodFrames * 4}
 	var code int32
-	s := paSimpleNew(nil, cstr("MixMusic"), paStreamRecord, nil, cstr("Song recognition"), &spec, nil, unsafe.Pointer(&attr), &code)
+	s := paSimpleNew(nil, cstr(pulseApp), paStreamRecord, nil, cstr("Song recognition"), &spec, nil, unsafe.Pointer(&attr), &code)
 	if s == 0 {
 		return nil, pulseMicError(code, paStrerror(code))
 	}

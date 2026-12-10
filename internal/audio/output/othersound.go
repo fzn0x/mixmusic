@@ -4,9 +4,10 @@ package output
 // sound on the computer, so that the music can give way to it. Each system
 // reads it its own way, behind WatchOtherSound: Windows reads the audio
 // sessions of the devices (othersound_windows.go), with their peaks. macOS
-// (#671) reads which apps hold a sound stream open, as it doesn't tell
-// another app's level without recording it: Core Audio's processes
-// (othersound_darwin.go).
+// and Linux (#671) read which apps hold a sound stream open, as neither
+// tells another app's level without recording it: Core Audio's processes
+// (othersound_darwin.go) and PulseAudio's streams, which PipeWire serves
+// as well (othersound_linux.go).
 
 import (
 	"errors"
@@ -61,8 +62,16 @@ type WatchOptions struct {
 	// Exclude returns the IDs of the processes that are MixMusic's own,
 	// whose sound never counts: it is called at each listing of the
 	// sessions, so that the processes MixMusic starts, and ends, count
-	// as they are. Process 0 and the system sounds never count.
+	// as they are. Process 0 and the system sounds never count. Linux
+	// leaves it out: a sandboxed app tells the sound server the ID it has
+	// in its sandbox, which another app's can match.
 	Exclude func() map[uint32]bool
+	// ExcludeApps returns the names of the apps whose sound never counts
+	// where the system tells streams by app rather than by process: on
+	// Linux, a stream's application.process.binary or application.name,
+	// in any case. It is called at each listing, as Exclude is. MixMusic's
+	// own streams never count.
+	ExcludeApps func() []string
 	// Changed is told the first reading, a moment after the reading
 	// starts, and then each time it changes, from a goroutine of the
 	// reading's; it must not block.

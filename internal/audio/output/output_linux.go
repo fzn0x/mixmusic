@@ -284,7 +284,7 @@ func pulseAsk(start func(c uintptr) uintptr) bool {
 		return false
 	}
 	defer paMainloopFree(m)
-	c := paContextNew(paMainloopGetAPI(m), cstr("MixMusic"))
+	c := paContextNew(paMainloopGetAPI(m), cstr(pulseApp))
 	if c == 0 {
 		return false
 	}
@@ -595,7 +595,7 @@ func openPulse(sink string, channels, rate int) (*pulseDevice, error) {
 		dev = cstr(sink)
 	}
 	var code int32
-	s := paSimpleNew(nil, cstr("MixMusic"), paStreamPlayback, dev, cstr("Music"), &spec, chmap, unsafe.Pointer(&attr), &code)
+	s := paSimpleNew(nil, cstr(pulseApp), paStreamPlayback, dev, cstr("Music"), &spec, chmap, unsafe.Pointer(&attr), &code)
 	if s == 0 {
 		if ch == Surround {
 			return openPulse(sink, 2, rate)

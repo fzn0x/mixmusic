@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 
 	"github.com/fzn0x/mixmusic/internal/youtube"
@@ -107,4 +108,35 @@ func (a *App) keepCookies(cookies []*http.Cookie) {
 	if err := a.saveSessions(); err != nil {
 		log.Printf("mixmusic: keeping the YouTube session: %v", err)
 	}
+}
+
+// accountEmail returns the address of the Google account of index
+// authUser, as the list of a session's channels tells it, "" when it
+// doesn't.
+func accountEmail(list []youtube.AccountChannel, authUser int) string {
+	for _, ch := range list {
+		if ch.AuthUser == authUser && ch.Email != "" {
+			return ch.Email
+		}
+	}
+	return ""
+}
+
+// reaches reports whether the list of a session's channels holds one of
+// the Google account of email.
+func reaches(list []youtube.AccountChannel, email string) bool {
+	return email != "" && slices.ContainsFunc(list, func(ch youtube.AccountChannel) bool { return strings.EqualFold(ch.Email, email) })
+}
+
+// identityOf returns, of the list of a session's channels, the one of the
+// Google account of email, by its address, that is the brand channel of
+// pageID, or the account itself with "": what a session used, as another
+// session of the same account lists it, whose index may differ.
+func identityOf(list []youtube.AccountChannel, email, pageID string) (youtube.AccountChannel, bool) {
+	for _, ch := range list {
+		if email != "" && strings.EqualFold(ch.Email, email) && ch.PageID == pageID && !ch.Unswitchable {
+			return ch, true
+		}
+	}
+	return youtube.AccountChannel{}, false
 }

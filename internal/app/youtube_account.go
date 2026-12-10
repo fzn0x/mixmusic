@@ -407,10 +407,18 @@ func (a *App) youtubeAccount(ctx context.Context) YouTubeAccount {
 // YouTubeLogin opens a window where the user signs in to Google, and signs
 // MixMusic in to YouTube Music with that session once Google comes back to
 // YouTube Music. Nothing the user types passes through MixMusic: it reads
-// the cookies of the session the window ends with.
+// the cookies of the session the window ends with. Signed in already, the
+// window adds an account (#684): it starts without the Google session its
+// web view keeps, which Google would send straight back to YouTube Music,
+// as the account MixMusic has.
 func (s *Accounts) YouTubeLogin(ctx context.Context) (AccountsStatus, error) {
 	if err := needWebView(webViewSignIn); err != nil {
 		return AccountsStatus{}, err
+	}
+	if len(s.a.youtubeSessionsNow().list) > 0 {
+		if err := forgetWindowSession(); err != nil {
+			log.Printf("mixmusic: the sign-in window keeps a Google session: %v", err)
+		}
 	}
 	ctx, cancel := context.WithTimeout(ctx, loginTimeout)
 	defer cancel()
@@ -462,7 +470,12 @@ func (s *Accounts) YouTubeLogin(ctx context.Context) (AccountsStatus, error) {
 // browser keeps an account signed out of, as from another device, in its
 // session: the first may be one (#582). Every way of signing in ends
 // here. Nothing is kept of a session YouTube Music did not take: it is
-// asked on a client of its own, which the session in use doesn't share.
+// asked on a client of its own, and the session in use goes on.
+//
+// The session joins those kept, as the one used (#684), in the place of a
+// session kept that uses one of the Google accounts it reaches, by their
+// addresses, or that is the same session of Google. One used then goes on
+// as the account and channel it used, when the new one reaches them.
 func (a *App) youtubeSignIn(ctx context.Context, cookies []*http.Cookie) (AccountsStatus, error) {
 	c := a.youtubeClient()
 	c.SetCookies(cookies)
@@ -475,11 +488,31 @@ func (a *App) youtubeSignIn(ctx context.Context, cookies []*http.Cookie) (Accoun
 		return AccountsStatus{}, wordedLater("YouTube Music did not accept the sign-in: "+err.Error(),
 			func() string { return locales.AccountSettingsYouTubeNotAccepted(ErrorText(err)) }, err)
 	}
-	session := youtubeSession{id: newSessionID(), cookies: c.Cookies(), authUser: c.AuthUser(), name: me.Name}
+	session := youtubeSession{id: newSessionID(), authUser: c.AuthUser(), name: me.Name}
+	// The accounts it reaches, of the list of live sign-ins, name the
+	// sessions it takes the place of. Unread, it takes the place of none
+	// but its own.
+	reached, err := c.Channels(ctx)
+	if err != nil {
+		log.Printf("mixmusic: the accounts of the new YouTube Music session: %v", err)
+	}
+	session.email = accountEmail(reached, session.authUser)
+	session.cookies = c.Cookies()
 	k := &a.youtubeKept
 	k.mu.Lock()
 	was := k.clone()
-	k.list, k.current = []youtubeSession{session}, session.id
+	k.list = slices.DeleteFunc(k.list, func(old youtubeSession) bool {
+		if !youtube.SameSession(old.cookies, session.cookies) && !reaches(reached, old.email) {
+			return false
+		}
+		if old.id == k.current {
+			if ch, ok := identityOf(reached, old.email, old.channel); ok {
+				session.authUser, session.channel, session.name = ch.AuthUser, ch.PageID, ch.Name
+			}
+		}
+		return true
+	})
+	k.list, k.current = append(k.list, session), session.id
 	if err := a.saveSessions(); err != nil {
 		k.youtubeSessions = was
 		k.mu.Unlock()
@@ -493,8 +526,10 @@ func (a *App) youtubeSignIn(ctx context.Context, cookies []*http.Cookie) (Accoun
 	a.mu.Lock()
 	a.youtubeMe, a.profileErrs.youtube = nil, nil
 	a.mu.Unlock()
-	// Nor the refusals of the audio found as the account before (#578).
+	// Nor the refusals of the audio found as the account before (#578),
+	// nor the streams found as it (#643).
 	a.resolver.ForgetRefusals()
+	a.resolver.ForgetAccountStreams()
 	status := a.accountsStatus(ctx)
 	notify()
 	return status, nil
@@ -530,8 +565,8 @@ func windowSession() ([]*http.Cookie, error) {
 	return cookies, nil
 }
 
-// YouTubeLogout signs MixMusic out of YouTube Music, and forgets the
-// Google session of the sign-in window.
+// YouTubeLogout signs MixMusic out of YouTube Music, of every session it
+// keeps, and forgets the Google session of the sign-in window.
 func (s *Accounts) YouTubeLogout(ctx context.Context) error {
 	k := &s.a.youtubeKept
 	k.mu.Lock()
@@ -542,6 +577,16 @@ func (s *Accounts) YouTubeLogout(ctx context.Context) error {
 	s.a.mu.Lock()
 	s.a.youtubeMe, s.a.profileErrs.youtube = nil, nil
 	s.a.mu.Unlock()
+	err = errors.Join(err, forgetWindowSession())
+	notify()
+	return err
+}
+
+// forgetWindowSession deletes the Google session the sign-in window's web
+// view keeps, of youtube.com and google.com. Without a web view, there is
+// none.
+func forgetWindowSession() error {
+	var err error
 	for _, domain := range []string{"youtube.com", "google.com"} {
 		list, lerr := mygo.Cookies.List(mygo.CookieFilter{Domain: domain})
 		if lerr != nil {
@@ -553,6 +598,5 @@ func (s *Accounts) YouTubeLogout(ctx context.Context) error {
 			}
 		}
 	}
-	notify()
 	return err
 }

@@ -32,6 +32,19 @@ func titlePlaying(s *shell) string {
 	return ""
 }
 
+// playsSoon reports whether the player plays the track titled want within
+// 5 seconds, and what it plays then: a tap or a click only asks the
+// player, which starts the track on its own goroutine.
+func playsSoon(s *shell, want string) (string, bool) {
+	for deadline := time.Now().Add(5 * time.Second); ; {
+		got := titlePlaying(s)
+		if got == want || time.Now().After(deadline) {
+			return got, got == want
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+}
+
 // TestPhoneTapPlays plays a track at a finger's tap on a phone (#891),
 // where a computer's click selects nothing and plays nothing, and its
 // double click plays.
@@ -50,7 +63,7 @@ func TestPhoneTapPlays(t *testing.T) {
 		x, y := r.X+r.W/2, r.Y+r.H/2
 		if phone {
 			tap(s, tt, x, y)
-			if got := titlePlaying(s); got != "Lantern 2" {
+			if got, ok := playsSoon(s, "Lantern 2"); !ok {
 				t.Errorf("a phone's tap played %q", got)
 			}
 			continue
@@ -62,7 +75,7 @@ func TestPhoneTapPlays(t *testing.T) {
 		}
 		tt.ClickAt(x, y)
 		tt.ClickAt(x, y)
-		if got := titlePlaying(s); got != "Lantern 2" {
+		if got, ok := playsSoon(s, "Lantern 2"); !ok {
 			t.Errorf("a computer's double click played %q", got)
 		}
 	}

@@ -18,6 +18,18 @@ keep them, dimmed.
   reads of a search, an album, an artist and a playlist leave out what it
   hides (`internal/plugins/natives.go`). `WithoutExplicit` and its kin are
   the filter of explicit content alone.
+- **Blocked artists** (#649) are one more reason, made of the library's
+  blocklist (`media.Blocklist`, `internal/media/blocked.go`; kept in
+  `library.json` as `blockedArtists`, `internal/library/blocked.go`):
+  `Filter.Blocking` plugs it in, in `App.hidden` and the window's filter
+  (`blockartist.go`), so every list above and the radios leave the artist
+  out, and the shelves leave out their tile too (`Reason.Artist`). A
+  credit matches by ID within a source and by folded name across sources
+  or without an ID (`media.SameArtist`); placeholders never match.
+  The player passes over their entries as `SkipBlocked`, whatever
+  `skipDisliked` says, through `Services.Skip`; `Player.BlocksChanged`
+  marks the queue again at once, clearing `Chosen` and moving on from the
+  current entry as a dislike does. A song picked by hand later plays.
 - **Music videos** differ from explicit songs in the player alone: the
   queue passes over them as `SkipMusicVideo` (`internal/player/videos.go`),
   as over a disliked song, and one the user chooses plays. Turning the

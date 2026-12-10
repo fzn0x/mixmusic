@@ -95,10 +95,12 @@ type Item struct {
 }
 
 // Why the queue passes over an entry, while the settings skip those:
-// SkipDisliked a track the user disliked, SkipMadeWithAI one YouTube labels
-// as made with AI, SkipMusicVideo a music video while they hide those.
+// SkipDisliked a track the user disliked, SkipBlocked one by an artist they
+// blocked, whatever the settings say, SkipMadeWithAI one YouTube labels as
+// made with AI, SkipMusicVideo a music video while they hide those.
 const (
 	SkipDisliked   = "disliked"
+	SkipBlocked    = "blocked artist"
 	SkipMadeWithAI = "made with AI"
 	SkipMusicVideo = "music video"
 )
@@ -335,8 +337,9 @@ type Services interface {
 	// none. Autoplay plays it when the queue ends on an episode (#589).
 	NextEpisode(ctx context.Context, track media.Track) (media.Track, bool, error)
 	// Skip tells why the queue passes over track as it moves on, as the
-	// settings ask: SkipDisliked for a track the user disliked while they
-	// skip those, or "" for one that plays.
+	// settings ask: SkipBlocked for a track by an artist the user blocked,
+	// SkipDisliked for a track the user disliked while they skip those, or
+	// "" for one that plays.
 	Skip(track media.Track) string
 	Settings() settings.Settings
 	// SaveVolume keeps the volume in the settings, as volume.Saved gives

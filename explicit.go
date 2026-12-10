@@ -12,7 +12,9 @@ package main
 // the queue list them, dimmed, with a note of why. The player passes over
 // them (internal/player/explicit.go and videos.go): never an explicit song,
 // but a music video the user chose plays. Radios leave them out in the
-// app.
+// app. The songs and albums of the artists the user blocked (#649,
+// blockartist.go) are one more reason, which the lists leave out the
+// same way, and whose tile the shelves leave out too.
 
 import (
 	"github.com/egoist/mygo/ui"
@@ -22,7 +24,8 @@ import (
 )
 
 // filter is what the settings leave out of the lists the services make.
-func (s *shell) filter() media.Filter { return s.set.Hiding() }
+// The artists the user blocked are one of its reasons (#649).
+func (s *shell) filter() media.Filter { return s.blockedFilter(s.set.Hiding()) }
 
 // hides reports whether the settings hide the track t, for any reason.
 func (s *shell) hides(t media.Track) bool { return s.filter().Track(t) }
@@ -95,13 +98,17 @@ func (s *shell) shownPlaylist(key string, p media.Playlist, tracks []media.Track
 // offers, of g as their list gave them, and versions as their pages tell
 // them where read: those the settings don't hide.
 func (s *shell) shownVersions(g, versions []media.Album) ([]media.Album, []media.Album) {
-	if !s.set.HideExplicit {
+	blocked := s.svc.Collection.Blocklist()
+	if !s.set.HideExplicit && blocked.Empty() {
 		return g, versions
 	}
-	explicit := media.ExplicitVersions(versions)
+	var explicit []bool
+	if s.set.HideExplicit {
+		explicit = media.ExplicitVersions(versions)
+	}
 	var keptG, keptVersions []media.Album
 	for i := range g {
-		if !explicit[i] {
+		if !(explicit != nil && explicit[i]) && !blocked.Album(g[i]) && !blocked.Album(versions[i]) {
 			keptG, keptVersions = append(keptG, g[i]), append(keptVersions, versions[i])
 		}
 	}
@@ -122,10 +129,14 @@ func (s *shell) explicitBadge(c *ui.Context, ink ui.Color) {
 }
 
 // hiddenNote is the note of a row of t, a track the settings hide: why,
-// for a music video, which still plays, else that they hide it.
+// for a music video, which still plays, or a blocked artist's song, which
+// a click plays too, else that they hide it.
 func (s *shell) hiddenNote(t media.Track) string {
-	if s.filter().Why(t) == media.HideMusicVideos.Name {
+	switch s.filter().Why(t) {
+	case media.HideMusicVideos.Name:
 		return locales.VideosHiddenNote()
+	case media.HideBlockedArtists:
+		return locales.BlockedNote()
 	}
 	return locales.ExplicitTagHidden()
 }

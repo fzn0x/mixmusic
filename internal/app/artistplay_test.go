@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/player/playertest"
@@ -55,6 +56,11 @@ func newArtistSongs(t *testing.T, set func(s *settings.Settings)) *artistSongs {
 		t.Fatal(err)
 	}
 	c.a.settings = f
+	lib, err := library.Open(filepath.Join(t.TempDir(), "library.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.a.library = lib
 	whole, err := c.Playlist(context.Background(), longID)
 	if err != nil || len(whole.Tracks) != 6 {
 		t.Fatalf("the list: %d tracks, %v", len(whole.Tracks), err)

@@ -214,6 +214,9 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 					line = locales.PanelMadeWithAI(line)
 				case skipped && it.Skip == player.SkipExplicit:
 					line = locales.PanelHiddenNote(line)
+				case skipped && it.Skip == player.SkipBlocked:
+					// A click still plays it.
+					line = locales.PanelBlockedArtist(line)
 				case skipped && it.Skip == player.SkipMusicVideo:
 					// The settings hide music videos: a click still plays it.
 					line = locales.PanelMusicVideo(line)
@@ -758,6 +761,7 @@ func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
 	if m.Item(label).Chosen() {
 		s.setDisliked(t, !disliked)
 	}
+	s.blockArtistMenu(m, t)
 	s.librarySongItem(m, t)
 	s.addToMenus(m, one)
 	s.addToSpotifyMenu(m, one)

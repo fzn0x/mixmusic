@@ -4,7 +4,8 @@ package player
 // track, on Next and Previous, round the queue on repeat all, into a radio
 // autoplay adds, and from the start of a list played. An entry is passed
 // over for a reason (Item.Skip): the user disliked its track, or YouTube
-// labels it as made with AI, as the settings skip those. An entry the user
+// labels it as made with AI, as the settings skip those, or its artist is
+// one the user blocked, whatever the settings say (#649). An entry the user
 // chose (Item.Chosen) plays all the same.
 //
 // The reasons the player knows as an entry is made, or later, it keeps in
@@ -76,9 +77,10 @@ type move struct {
 	wrapped bool
 	// held is set once the move stopped what played.
 	held bool
-	// passed counts the entries the move passed over, and ai those of them
-	// YouTube labels as made with AI.
-	passed, ai int
+	// passed counts the entries the move passed over, ai those of them
+	// YouTube labels as made with AI, and blocked those by an artist the
+	// user blocked.
+	passed, ai, blocked int
 }
 
 // moveOn starts a move forward from the current entry, at the index it
@@ -281,8 +283,11 @@ func (p *Player) passOver(m *move, it Item, why string) {
 		return
 	}
 	m.passed++
-	if why == SkipMadeWithAI {
+	switch why {
+	case SkipMadeWithAI:
 		m.ai++
+	case SkipBlocked:
+		m.blocked++
 	}
 	if slices.ContainsFunc(p.passing.skipped, func(s skippedEntry) bool { return s.uid == it.UID }) {
 		return
@@ -292,10 +297,14 @@ func (p *Player) passOver(m *move, it Item, why string) {
 }
 
 // what is the case of its notices of what the move m passed over: the
-// songs YouTube labels as made with AI, with those the user dislikes
-// ("disliked") when it passed over those too.
+// songs YouTube labels as made with AI, with those of artists the user
+// blocked ("blocked") or those they dislike ("disliked") when it passed
+// over those too.
 func (m *move) what() string {
-	if m.passed > m.ai {
+	switch {
+	case m.blocked > 0:
+		return "blocked"
+	case m.passed > m.ai:
 		return "disliked"
 	}
 	return "ai"
@@ -305,7 +314,8 @@ func (m *move) what() string {
 // the queue passes over: the current track stops, when it ended, or the
 // move stopped it. It tells why, when the move passed over a track YouTube
 // labels as made with AI: the queue passes over the tracks the user
-// disliked without a word, as they know them.
+// disliked, and the songs of artists they blocked, without a word, as
+// they know them.
 func (p *Player) stopMove(m *move, why string) {
 	p.passing.skipped = nil
 	if m.held {
@@ -392,6 +402,9 @@ func allPassedOver(items []Item) string {
 		return why
 	}
 	if why := videosPassedOver(items); why != "" {
+		return why
+	}
+	if why := blockedPassedOver(items); why != "" {
 		return why
 	}
 	ai := 0

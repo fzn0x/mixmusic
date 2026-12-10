@@ -9,17 +9,25 @@ import "strings"
 // search found and what the search box suggests, the shelves of Home,
 // Explore, the moods and genres and the now playing page, an artist's page,
 // the playlists and mixes that aren't the user's own, and the songs
-// suggested for a playlist; radios too. The user's own lists keep what a
+// suggested for a playlist; radios too. The artists the user blocked
+// (#649) are one more reason (blocked.go). The user's own lists keep what a
 // reason hides, dimmed and marked with its name.
 
 // Reason is a reason the settings hide things for: Track, Album and
 // Playlist tell what it hides of each kind, nil for a kind it leaves
-// alone. Name names it, as the user's own lists mark a track it hides.
+// alone; Artist tells which artists' tiles it hides from shelves, and Ref
+// which credits of an artist's related artists, of their source. Name
+// names it, as the user's own lists mark a track it hides. Key tells apart
+// the reasons of one name that hide different things, as the blocked
+// artists of the time.
 type Reason struct {
 	Name     string
+	Key      string
 	Track    func(Track) bool
 	Album    func(Album) bool
 	Playlist func(Playlist) bool
+	Artist   func(Artist) bool
+	Ref      func(Source, Ref) bool
 }
 
 // The reasons of the settings of Playback.
@@ -61,13 +69,14 @@ func (f Filter) With(reasons ...Reason) Filter {
 	return Filter{reasons: append(append([]Reason(nil), f.reasons...), reasons...)}
 }
 
-// Same reports whether f and g hide for the same reasons, by their names.
+// Same reports whether f and g hide for the same reasons, by their names
+// and keys.
 func (f Filter) Same(g Filter) bool {
 	if len(f.reasons) != len(g.reasons) {
 		return false
 	}
 	for i := range f.reasons {
-		if f.reasons[i].Name != g.reasons[i].Name {
+		if f.reasons[i].Name != g.reasons[i].Name || f.reasons[i].Key != g.reasons[i].Key {
 			return false
 		}
 	}
@@ -121,10 +130,21 @@ func (f Filter) Playlist(p Playlist) bool {
 	return false
 }
 
+// ArtistTile reports whether f hides the tile of the artist a from the
+// shelves: an artist the user blocked has none. Search keeps it.
+func (f Filter) ArtistTile(a Artist) bool {
+	for _, r := range f.reasons {
+		if r.Artist != nil && r.Artist(a) {
+			return true
+		}
+	}
+	return false
+}
+
 // Item reports whether f hides the item it of a shelf, or of suggestions.
 func (f Filter) Item(it Item) bool {
 	return it.Track != nil && f.Track(*it.Track) || it.Album != nil && f.Album(*it.Album) ||
-		it.Playlist != nil && f.Playlist(*it.Playlist)
+		it.Artist != nil && f.ArtistTile(*it.Artist) || it.Playlist != nil && f.Playlist(*it.Playlist)
 }
 
 // Tracks returns tracks without those f hides: tracks itself when it
@@ -171,12 +191,26 @@ func (f Filter) Results(r SearchResults) SearchResults {
 }
 
 // Artist returns an artist's page without what f hides of its songs,
-// albums and singles.
+// albums and singles, and of the artists it lists as related.
 func (f Filter) Artist(a Artist) Artist {
 	a.TopTracks = f.Tracks(a.TopTracks)
 	a.Albums = f.Albums(a.Albums)
 	a.Singles = f.Albums(a.Singles)
+	if f.Hides() {
+		a.Related = without(a.Related, func(r Ref) bool { return f.related(a.Source, r) })
+	}
 	return a
+}
+
+// related reports whether f hides the credit r of an artist's related
+// artists, of their source.
+func (f Filter) related(source Source, r Ref) bool {
+	for _, x := range f.reasons {
+		if x.Ref != nil && x.Ref(source, r) {
+			return true
+		}
+	}
+	return false
 }
 
 // Of returns the tracks of p, a playlist read, without those f hides,

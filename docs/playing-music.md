@@ -316,9 +316,25 @@ Dislike a song you never want to hear again:
 - with Dislike in any track's menu;
 - with Ctrl+D (⌘D on macOS) for the song playing, or from any app with a [global shortcut](desktop.md#global-shortcuts) of your own.
 
-A disliked song that plays moves on at once, and a toast's undo takes the dislike back and goes back to the song where it was. From then on, the queue passes over the song as it moves on, forward and back, radios leave it out, and the play buttons of albums, playlists, mixes and artists start at their first song you don't dislike. A song you pick yourself still plays, and Up next shows the songs it skips.
+A disliked song that plays moves on at once, and a toast's undo takes the dislike back and goes back to the song where it was. From then on, the queue passes over the song as it moves on, forward and back, radios leave it out, and the play buttons of albums, playlists, mixes and artists start at their first song you don't dislike. A song you pick yourself still plays, and Up next shows the songs it skips. To keep out all of an artist's songs, [block the artist](#blocking-an-artist).
 
 A song is liked or disliked, not both: disliking a liked song unlikes it, on Spotify too. Signed in to YouTube Music, your dislikes of its songs go there too; Spotify takes none from apps, so those of its tracks stay in MixMusic. Library › Disliked lists them all (see [Your library](library.md#disliked-songs)), and "Skip songs you dislike" in Settings › Playback › Sound turns the skipping off.
+
+## Blocking an artist
+
+Block an artist whose songs you never want to hear, rather than disliking them one by one:
+
+- **Block artist** in the menu of an artist's page and of their tile, beside Follow;
+- **Block artist** in the menu of any track, beside Dislike, which lists each artist credited on it. The same menu opens on the queue's rows and on the player bar's cover.
+
+Once blocked, the item reads **Unblock artist**. A toast says "Blocked" and the artist's name, and its undo takes the block back, goes back to the song that was playing, and follows the artist again if the block unfollowed them.
+
+- **A song is the artist's** when any credited artist matches, featured ones too. Within one service the match is by the artist's ID; across services, or where a credit has no ID, by name, with case, accents and punctuation set aside. Placeholders such as "Various artists" and "Unknown artist" can't be blocked.
+- **The queue** passes over every entry of their songs at once, whatever "Skip songs you dislike" says, those you picked by hand too, and a song of theirs that plays moves on, as after a dislike. Queues you start later pass over them too, and Up next marks them "blocked artist". A song of theirs that you pick by hand later still plays. Radios and autoplay leave the artist out, and the notice of autoplay stopping, after three radios in a row of passed-over songs, names blocked artists too.
+- **Lists** leave their songs and albums out, as [Hide explicit content](#hiding-explicit-content) does: search results and suggestions, the shelves of Home, Explore, moods, genres and the now playing page, an artist's page, playlists and mixes that aren't your own, new releases, Jump back in, the songs suggested for a playlist, album versions, and what an AI assistant searches. Their tile leaves these lists too, but not the search: there it stays, and their page opens with Unblock artist. Your own lists, such as liked songs and your mixes, still show their songs, dimmed and noted "blocked artist". History and stats keep past plays.
+- **Blocked artists**, in Settings › Playback › Sound under "Skip songs you dislike", lists them, the last blocked first, with their service and an Unblock button. There is no limit on how many you block.
+
+`library.json` keeps the list, and no service is told: blocking an artist you follow in MixMusic stops following them there only, and a subscription on YouTube Music or a follow on Spotify stays. Nothing differs between Windows, macOS and Linux.
 
 ## Skipping songs made with AI
 

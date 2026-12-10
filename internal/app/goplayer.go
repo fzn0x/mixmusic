@@ -208,9 +208,13 @@ func (s playerServices) NextEpisode(ctx context.Context, t media.Track) (media.T
 	return next, ok, s.a.offlineErr(ctx, err)
 }
 
-// Skip passes over the tracks the user disliked, while the settings skip
+// Skip passes over the songs of the artists the user blocked, whatever the
+// settings say, and the tracks the user disliked, while the settings skip
 // those.
 func (s playerServices) Skip(t media.Track) string {
+	if s.a.IsBlockedTrack(t) {
+		return player.SkipBlocked
+	}
 	if s.a.settings.Get().SkipDisliked && s.a.IsDisliked(t.ID) {
 		return player.SkipDisliked
 	}
@@ -398,6 +402,10 @@ func (a *App) Services() Services {
 
 // IsLiked reports whether a track is among the liked songs.
 func (a *App) IsLiked(id string) bool { return a.library.IsLiked(a.songID(id)) }
+
+// IsBlockedTrack reports whether a track is by an artist the user blocked
+// (#649): any of its credited artists is one.
+func (a *App) IsBlockedTrack(t media.Track) bool { return a.library.Blocklist().Track(t) }
 
 // IsDisliked reports whether the user dislikes a track.
 func (a *App) IsDisliked(id string) bool { return a.library.IsDisliked(a.songID(id)) }

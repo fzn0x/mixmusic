@@ -65,6 +65,10 @@ type Data struct {
 	// their service, the last followed first.
 	Artists []FollowedArtist `json:"artists,omitempty"`
 
+	// BlockedArtists are the artists the user blocked, the last blocked
+	// first (blocked.go).
+	BlockedArtists []media.BlockedArtist `json:"blockedArtists,omitempty"`
+
 	// Podcasts are the podcasts the user follows, without their episodes,
 	// the last followed first.
 	Podcasts []media.Podcast `json:"podcasts,omitempty"`
@@ -100,6 +104,8 @@ type Library struct {
 	// each of their rows as they draw; indexing orders its changes.
 	disliked atomic.Pointer[map[string]bool]
 	indexing sync.Mutex
+	// blocked is the blocklist of the artists blocked (blocked.go).
+	blocked atomic.Pointer[media.Blocklist]
 	// marks holds the IDs of what is pinned and hidden, as disliked does
 	// of the disliked tracks.
 	marks atomic.Pointer[markIndex]
@@ -129,6 +135,7 @@ func Open(path string) (*Library, error) {
 	}
 	l := &Library{file: f, plays: plays, now: time.Now}
 	l.indexDisliked()
+	l.indexBlocked()
 	l.indexMarks()
 	return l, nil
 }

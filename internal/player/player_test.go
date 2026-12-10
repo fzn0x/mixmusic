@@ -64,6 +64,8 @@ type fakeServices struct {
 	saveHook   func(Saved)
 	// disliked holds the tracks the user dislikes, by ID.
 	disliked map[string]bool
+	// blocked holds the artists the user blocked (nil blocks nobody).
+	blocked *media.Blocklist
 }
 
 func newServices() *fakeServices {
@@ -138,6 +140,9 @@ func (f *fakeServices) Radio(context.Context, media.Track) ([]media.Track, error
 func (f *fakeServices) Skip(t media.Track) string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.blocked.Track(t) {
+		return SkipBlocked
+	}
 	if f.settings.SkipDisliked && f.disliked[t.ID] {
 		return SkipDisliked
 	}

@@ -125,6 +125,42 @@ func (p *Player) disliked(id string, disliked bool) {
 	}
 }
 
+// BlocksChanged takes in that the user blocked an artist, or took a block
+// back, as they do it: the library keeps it before the call. Whatever the
+// settings say, the queue passes over the entries of the artist's songs
+// from then on, those the user chose too, and moves on from the current
+// one, playing or paused as it was; an unblocked artist's entries are
+// passed over no longer, but for another reason.
+func (p *Player) BlocksChanged() { p.do(p.blocksChanged) }
+
+func (p *Player) blocksChanged() {
+	q := slices.Clone(p.s.Queue)
+	changed, leaving := false, false
+	for i, it := range q {
+		was := it
+		switch {
+		case p.svc.Skip(it.Track) == SkipBlocked:
+			if it.Skip != SkipExplicit {
+				it.Chosen, it.Skip = false, SkipBlocked
+			}
+		case it.Skip == SkipBlocked:
+			it.Skip = p.skipOf(it.Track)
+		}
+		if it.Chosen != was.Chosen || it.Skip != was.Skip {
+			q[i], changed = it, true
+			leaving = leaving || i == p.s.Index && it.Skip == SkipBlocked
+		}
+	}
+	if !changed {
+		return
+	}
+	p.s.Queue = q
+	p.emit(QueueChange)
+	if leaving {
+		p.leave()
+	}
+}
+
 // halt stops the current track at its start, as the end of the queue
 // does: Play plays it from there.
 func (p *Player) halt() {

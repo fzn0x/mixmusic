@@ -365,6 +365,13 @@ func TestEngineLimitsWhatPlays(t *testing.T) {
 		{"the equalizer boosting a 5.1 track", 6, func(e *Engine) {
 			e.SetEqualizer(true, [len(Bands)]float64{12, 12, 9, 6, 0, 0, 3, 6, 9, 12}, 0)
 		}, func() []*deck { return []*deck{surroundDeck(6, n, tone(60, 0.9, 6), nil)} }},
+		{"Even loudness turning a quiet track up", 2, func(e *Engine) {
+			e.SetLoudness(true)
+		}, func() []*deck {
+			d := surroundDeck(2, n, tone(100, 0.8, 2), nil)
+			d.lkfs.Store(math.Float64bits(-22))
+			return []*deck{d}
+		}},
 		{"the echo and the reverb on a loud 5.1 track", 6, func(e *Engine) {
 			e.SetEcho(Echo{On: true, Delay: 100 * time.Millisecond, Feedback: 0.5, Wet: 0.6, Dry: 1})
 			e.SetReverb(Reverb{On: true, Room: RoomHall, Wet: 0.5, Dry: 1})

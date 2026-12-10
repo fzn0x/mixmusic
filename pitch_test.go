@@ -134,6 +134,11 @@ func TestPitchSettings(t *testing.T) {
 	s.set.SongSpeed = 1.5
 	s.save()
 	tt.Frame()
+	// Keep the pitch is far down the page, under what each setting added
+	// above it.
+	if !reveal(tt, "Keep the pitch") {
+		t.Fatalf("Keep the pitch isn't in view: %q", tt.Texts())
+	}
 	clickSwitch(t, s, tt, "Keep the pitch")
 	if s.svc.Preferences.Get().KeepPitch || !tt.HasText("1.5×, their pitch moving with it.") {
 		t.Errorf("off, Keep the pitch keeps %v, and the speed says %q", s.svc.Preferences.Get().KeepPitch, tt.Texts())

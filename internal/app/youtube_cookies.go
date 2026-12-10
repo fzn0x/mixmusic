@@ -250,12 +250,21 @@ func (a *App) browserCookiesFor(ctx context.Context, browser string, parse func(
 	return cookies, undecrypted, problem
 }
 
-// removeCookieExports deletes the copies of browsers' cookies a MixMusic
-// that stopped while it imported one left.
+// cookieFileLife is how long a MixMusic may still use a file of cookies it
+// wrote: past the 2 minutes a browser's import takes at most, and the 30
+// seconds of yt-dlp's run as the account (internal/stream's accountTimeout).
+const cookieFileLife = 10 * time.Minute
+
+// removeCookieExports deletes the copies of browsers' cookies, and the
+// sessions handed to yt-dlp, that a MixMusic that stopped while it used
+// one left: those older than cookieFileLife. A newer one may be another
+// MixMusic's, in use, as a test build's beside the one the user plays.
 func removeCookieExports() {
 	left, _ := filepath.Glob(filepath.Join(os.TempDir(), cookieExportPrefix+"*.txt"))
 	for _, f := range left {
-		os.Remove(f)
+		if info, err := os.Stat(f); err == nil && time.Since(info.ModTime()) > cookieFileLife {
+			os.Remove(f)
+		}
 	}
 }
 

@@ -75,17 +75,32 @@ func (c *Client) Rejected() bool {
 	return c.rejected
 }
 
-// reject records that YouTube stopped accepting the session, and tells
-// OnRejected the first time.
-func (c *Client) reject() {
+// reject records that YouTube stopped accepting session, the session that
+// signed a request, by its signing cookie (signRequestAs), and tells
+// OnRejected the first time. A session the client no longer signs in
+// with, as one the app switched from while the request went (#684),
+// changes nothing.
+func (c *Client) reject(session string) {
 	c.mu.Lock()
-	first := !c.rejected && signingCookie(c.cookies) != ""
+	if session == "" || session != signingCookie(c.cookies) {
+		c.mu.Unlock()
+		return
+	}
+	first := !c.rejected
 	c.rejected = true
 	fn := c.OnRejected
 	c.mu.Unlock()
 	if first && fn != nil {
 		go fn()
 	}
+}
+
+// signing returns the signing cookie of the session the client signs in
+// with now, "" while signed out.
+func (c *Client) signing() string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return signingCookie(c.cookies)
 }
 
 // session returns why what needs the account cannot be done, or nil.
@@ -150,21 +165,24 @@ func cookieHeader(cookies []*http.Cookie, now time.Time) string {
 // signRequest adds the user's cookies and signature to a request, when the
 // client is signed in, and reports whether it did.
 func (c *Client) signRequest(req *http.Request, now time.Time) bool {
-	return c.signRequestAs(req, now, nil)
+	return c.signRequestAs(req, now, nil) != ""
 }
 
 // signRequestAs is signRequest, signing as account, the index of a Google
 // account of the session, that account itself, when it isn't nil: not as
-// the client's account and channel.
-func (c *Client) signRequestAs(req *http.Request, now time.Time, account *int) bool {
+// the client's account and channel. It returns the session it signed with,
+// by its signing cookie, for what the answer tells of it (keepCookies,
+// reject), or "" when it didn't sign.
+func (c *Client) signRequestAs(req *http.Request, now time.Time, account *int) string {
 	c.mu.Lock()
 	cookies, page, user, off := c.cookies, c.pageID, c.authUser, c.off
 	c.mu.Unlock()
 	if account != nil {
 		page, user = "", max(*account, 0)
 	}
-	if off || signingCookie(cookies) == "" {
-		return false
+	session := signingCookie(cookies)
+	if off || session == "" {
+		return ""
 	}
 	req.Header.Set("Cookie", cookieHeader(cookies, now))
 	req.Header.Set("Authorization", authorization(cookies, now, defaultBaseURL))
@@ -173,20 +191,23 @@ func (c *Client) signRequestAs(req *http.Request, now time.Time, account *int) b
 	if page != "" {
 		req.Header.Set("X-Goog-PageId", page)
 	}
-	return true
+	return session
 }
 
 // keepCookies merges the cookies a response set into the session, and
 // reports the session to OnCookies when one of them changed. Cookies set
-// to expire leave it.
-func (c *Client) keepCookies(set []*http.Cookie, now time.Time) {
+// to expire leave it. session is the one that signed the request
+// (signRequestAs): the answer to another, or to a visitor, is not kept.
+func (c *Client) keepCookies(session string, set []*http.Cookie, now time.Time) {
 	if len(set) == 0 {
 		return
 	}
 	c.mu.Lock()
-	if c.off || signingCookie(c.cookies) == "" {
+	if c.off || session == "" || signingCookie(c.cookies) != session {
 		c.mu.Unlock()
-		return // signed out or off: what YouTube sets for visitors is not kept
+		// Signed out or off: what YouTube sets for visitors is not kept;
+		// nor what it set for a session the client switched from.
+		return
 	}
 	changed := false
 	for _, ck := range set {

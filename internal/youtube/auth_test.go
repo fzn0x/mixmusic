@@ -81,3 +81,44 @@ func TestSignedRequests(t *testing.T) {
 		t.Error("still signed in after signing out")
 	}
 }
+
+// TestAnswerOfFormerSession leaves the session the client switched to as
+// it is when the answer to a request of the one before comes after the
+// switch: the cookies that answer set, and its signed-out answer, were of
+// that one (#684).
+func TestAnswerOfFormerSession(t *testing.T) {
+	other := []*http.Cookie{{Name: "SAPISID", Value: "other"}, {Name: "SIDCC", Value: "theirs"}}
+	var c *Client
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// The app switches sessions while the request goes.
+		c.SetCookies(other)
+		http.SetCookie(w, &http.Cookie{Name: "SIDCC", Value: "former", Path: "/"})
+		w.Write([]byte(`{"responseContext":{"serviceTrackingParams":[{"params":[{"key":"logged_in","value":"0"}]}]}}`))
+	}))
+	defer srv.Close()
+	c = New()
+	c.BaseURL = srv.URL
+	rejected := false
+	c.OnRejected = func() { rejected = true }
+	c.OnCookies = func([]*http.Cookie) { t.Error("the cookies of the session before were reported") }
+	c.SetCookies(session)
+	c.call(context.Background(), "browse", nil, nil)
+	if c.Rejected() || rejected {
+		t.Error("the session switched to was rejected for the answer to the one before")
+	}
+	for _, ck := range c.Cookies() {
+		if ck.Name == "SIDCC" && ck.Value != "theirs" {
+			t.Errorf("SIDCC = %q", ck.Value)
+		}
+	}
+
+	// The session that asked is still rejected for its own answer.
+	c.SetCookies(session)
+	srv.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"responseContext":{"serviceTrackingParams":[{"params":[{"key":"logged_in","value":"0"}]}]}}`))
+	})
+	c.call(context.Background(), "browse", nil, nil)
+	if !c.Rejected() {
+		t.Error("a session answered as signed out wasn't rejected")
+	}
+}

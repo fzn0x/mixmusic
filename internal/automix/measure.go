@@ -18,6 +18,8 @@ package automix
 import (
 	"math"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/fft"
 )
 
 const (
@@ -77,7 +79,7 @@ type Meter struct {
 	chromaBuf  []float64
 	chroma     [12]float64
 	pitchClass []int8 // of each bin of the transform: -1 out of range
-	fft        *fft
+	fft        *fft.FFT
 }
 
 // NewMeter returns a meter of audio at rate, mixed down to mono, whose
@@ -92,7 +94,7 @@ func NewMeter(rate int, from time.Duration) *Meter {
 		low:       low,
 		levelSize: max(1, int(float64(rate)*levelHop.Seconds())),
 		hopSize:   max(1, int(math.Round(low*hop.Seconds()))),
-		fft:       newFFT(chromaSize),
+		fft:       fft.New(chromaSize),
 	}
 	m.alias.lowPass(0.4*low, float64(rate))
 	m.bands[0].lowPass(150, low)
@@ -166,12 +168,12 @@ func (m *Meter) lowSample(x float64) {
 // addChroma adds the pitch classes of the samples of chromaBuf, of a
 // total of 1, unless they're near silence.
 func (m *Meter) addChroma() {
-	re, im := m.fft.re, m.fft.im
+	re, im := m.fft.Re, m.fft.Im
 	for i, x := range m.chromaBuf {
-		re[i] = x * m.fft.window[i]
+		re[i] = x * m.fft.Window[i]
 		im[i] = 0
 	}
-	m.fft.transform()
+	m.fft.Transform()
 	var frame [12]float64
 	var total float64
 	for i, pc := range m.pitchClass {

@@ -102,6 +102,20 @@
   hands back until the plays change, and only draws it: the work on the
   window's thread stays that of 60 stars and 160 lines, whatever the
   history holds.
+- **The library search** (#922, `librarysearch.go`, `internal/libsearch`)
+  is an index in memory of the lists the app has read: the liked songs,
+  each mix, the downloads, the songs and playlists and albums of the
+  services that were opened. A part is one list, set by key and replaced
+  whole when it changes; a track in several parts is held once, with the
+  parts that hold it, which the results tell as where it's kept. The shell
+  keeps it current each frame (`keepLibrary`) from the library's version,
+  the downloads' version and `loadStamp`, which counts the answers of the
+  loads; each list is looked at again only when its stamp (a load's answer
+  or a hash of its track IDs) changed. Nothing reads the network but Read
+  them now. The files of this computer keep their own index
+  (`localfiles.Index.Search`), searched live. A track costs about 450
+  bytes (`TestMemoryOfALargeLibrary`: 22 MB for 50,000), and a search of
+  50,000 takes about 1 ms (`BenchmarkSearch50000`).
 - **`internal/localfiles`** keeps the index of the music on the user's
   computer, `local-files.json`: the music files of the folders the
   settings name (`musicFolders`), of the 19 extensions of `kinds.go`'s

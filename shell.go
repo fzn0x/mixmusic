@@ -75,6 +75,7 @@ func (s *shell) view(c *ui.Context) {
 	s.backupDialogs(c)
 	s.audioAsAccountOffer(c)
 	s.questionDialog(c)
+	s.detailsDialog(c)
 	s.trackInfoDialog(c)
 	s.identifyDialogs(c)
 	s.tagDialog(c)

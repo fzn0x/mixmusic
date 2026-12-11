@@ -359,6 +359,7 @@ func (s *shell) playlistPage(c *ui.Context, id string) {
 		d := playlistDownload(whole)
 		menu = s.withDownload(menu, d)
 		menu = s.withCollab(menu, &res.value)
+		menu = s.withEditItems(menu, p)
 		if p.Deletable && p.Source == media.SourceYouTube {
 			base := menu
 			menu = func(m *ui.Menu) {

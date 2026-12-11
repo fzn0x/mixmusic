@@ -370,6 +370,9 @@ type shell struct {
 	renaming, deleting, clearingHistory bool
 	renameTo, renameID                  string
 	deleteID, deleteTitle               string
+	// details is the dialog that renames and describes a playlist of the
+	// user's on a service (playlistdetails.go).
+	details detailsEdit
 	// covering changes the cover of a mix (mixcover.go).
 	covering mixCovering
 	// mixSync is what the window holds of the mixes kept in step with

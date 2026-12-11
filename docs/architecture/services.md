@@ -73,13 +73,24 @@
   tells it from other refusals (`ErrAlreadyInPlaylist`), and
   `AddToPlaylistAnyway` sends it. Collaboration on a playlist of the
   user's goes through the same `browse/edit_playlist`: an action that
+  (`Library.Retitle`). The live runs of these writes are not recorded.
   turns it on answers with an invite link (`InviteCollaborators`),
   another closes the playlist to contributions (`StopCollaboration`), and
   a private playlist, which collaborators can't open, is made unlisted
   first (`SetPlaylistPrivacy`). YouTube refuses the invite with 400
   ("Precondition check failed") until that change reaches it, 18 s in a
   live run, so `InviteCollaboratorsOnceUnlisted` asks again every 3 s for
-  up to 45 s. A playlist page's header tells who may
+  up to 45 s.
+  The name and the description of a playlist of the user's are two more
+  actions of the same edit, `ACTION_SET_PLAYLIST_NAME` and
+  `ACTION_SET_PLAYLIST_DESCRIPTION`, sent together in one
+  (`EditPlaylistDetails`, #920): YouTube refuses both or neither. Spotify's
+  are Change Playlist Details, `PUT /playlists/{id}`, with the fields
+  that change (`ChangePlaylistDetails`); Spotify's apps delete a playlist
+  by unfollowing it, which `FollowPlaylist` does. A rename also names the
+  marks of the playlist (pin, folder, tags) in `library.json`
+  (`Library.Retitle`). The live runs of these writes are not recorded.
+  A playlist page's header tells who may
   open a playlist of the user's, in its tools, and whether its avatars
   are its collaborators', by the panel they open: `Mine`, `Privacy` and
   `Collaborative` of `media.Playlist`. A collaborator's page has none of

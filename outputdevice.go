@@ -180,6 +180,9 @@ type outputSlot struct {
 	// came in this frame, which the room measured knows nothing of yet:
 	// the moon gives way to it (comments.go).
 	comments, commentsWait bool
+	// off tells that the user hid the device button (#588), which then
+	// keeps the moon from giving way to it.
+	off bool
 }
 
 // fits reports whether the device button fits beside the others: once

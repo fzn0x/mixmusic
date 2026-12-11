@@ -52,6 +52,7 @@ func (s *shell) playerBar(c *ui.Context) {
 		} else {
 			side.Grow(1).Basis(0).MinWidth(sideLeast)
 		}
+		side.ContextMenu(s.arrangeMenu)
 		side.Children(func() { s.playerSide(c) })
 	})
 }
@@ -110,9 +111,11 @@ func (s *shell) nowPlayingInfo(c *ui.Context) {
 		}
 	})
 	ui.Row(c).Shrink(0).Children(func() {
-		s.likeButton(c, "player-like", t, 18)
+		if !hides(s.set.PlayerBar, barLike) {
+			s.likeButton(c, "player-like", t, 18)
+		}
 		// Two panes leave it to the now playing sheet.
-		if !s.twoPanes {
+		if !s.twoPanes && !hides(s.set.PlayerBar, barDislike) {
 			s.dislikeButton(c, "player-dislike", t, 18)
 		}
 	})
@@ -391,39 +394,73 @@ func pinAcross(sl ui.Element, pin *ui.Point) {
 	sl.Draggable(pin, ui.DraggableOptions{Axis: ui.Horizontal, Bounds: &ui.Rect{}, Rigid: true})
 }
 
+// playerSide is the buttons at the end of the player bar, in the order the
+// user put them in (barShown), but for the private session's mark, which
+// stays first. The device button's room is measured first, whichever
+// buttons it sits among (outputRoom). Right-clicking them offers to
+// arrange them (windowedit.go).
 func (s *shell) playerSide(c *ui.Context) {
 	room := s.outputRoom(c)
+	room.off = hides(s.set.PlayerBar, barOutput)
 	// A private session's mark (privatesession.go).
 	s.privateMark(c, 18)
-	if hasSurround(s.st) {
-		s.surroundButton(c)
+	if hides(s.set.PlayerBar, barComments) {
+		// Hidden, the comments' button holds no room, and the moon needn't
+		// give way to it (comments.go).
+		room.comments, room.commentsWait = false, false
 	}
-	if audioTracksOf(s.st) != nil {
-		s.audioTrackButton(c)
+	for _, key := range s.barShown() {
+		s.barButton(c, key, room)
 	}
-	if s.iconButton(c, "lyrics", s.lyricsIcon(), s.lyricsTitle(), s.panelOpen(panelLyrics), 18).Clicked() {
-		s.togglePanel(panelLyrics)
-	}
-	if s.iconButton(c, "queue", "queue", locales.PlayerQueue(), s.panelOpen(panelQueue), 18).Clicked() {
-		s.togglePanel(panelQueue)
-	}
-	s.commentsButton(c, room)
-	s.castButton(c)
-	if s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect {
-		s.devicesButton(c)
-	}
-	// Two panes leave the speed to the now playing sheet, which shows the
-	// sleep timer too: here the moon gives way, as in any narrow bar.
-	if !s.twoPanes {
-		s.speedButton(c)
-	}
-	s.sleepButton(c, room)
-	s.outputButton(c, room)
-	s.volumeControl(c)
-	// A phone shows one window, which fills its screen: it has no mini
-	// player. An iPad has, in a window of its own (#913).
-	if hasMini() && s.iconButton(c, "mini", "mini", locales.PlayerMiniPlayer(), false, 18).Clicked() {
-		s.showMini()
+}
+
+// barButton is the button of key at the end of the player bar, which
+// shows where its own conditions say.
+func (s *shell) barButton(c *ui.Context, key string, room *outputSlot) {
+	switch key {
+	case barSurround:
+		if hasSurround(s.st) {
+			s.surroundButton(c)
+		}
+	case barAudio:
+		if audioTracksOf(s.st) != nil {
+			s.audioTrackButton(c)
+		}
+	case barLyrics:
+		if s.iconButton(c, "lyrics", s.lyricsIcon(), s.lyricsTitle(), s.panelOpen(panelLyrics), 18).Clicked() {
+			s.togglePanel(panelLyrics)
+		}
+	case barQueue:
+		if s.iconButton(c, "queue", "queue", locales.PlayerQueue(), s.panelOpen(panelQueue), 18).Clicked() {
+			s.togglePanel(panelQueue)
+		}
+	case barComments:
+		s.commentsButton(c, room)
+	case barCast:
+		s.castButton(c)
+	case barDevices:
+		if s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect {
+			s.devicesButton(c)
+		}
+	case barSpeed:
+		// Two panes leave the speed to the now playing sheet, which shows
+		// the sleep timer too: here the moon gives way, as in any narrow
+		// bar.
+		if !s.twoPanes {
+			s.speedButton(c)
+		}
+	case barSleep:
+		s.sleepButton(c, room)
+	case barOutput:
+		s.outputButton(c, room)
+	case barVolume:
+		s.volumeControl(c)
+	case barMini:
+		// A phone shows one window, which fills its screen: it has no mini
+		// player. An iPad has, in a window of its own (#913).
+		if hasMini() && s.iconButton(c, "mini", "mini", locales.PlayerMiniPlayer(), false, 18).Clicked() {
+			s.showMini()
+		}
 	}
 }
 

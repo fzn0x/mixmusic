@@ -54,7 +54,7 @@ func (s *shell) sleepButton(c *ui.Context, room *outputSlot) {
 	// (comments.go). A timer that runs always shows, as its time left. Its
 	// menu is also in the palette, the mini player and the tray.
 	if !on {
-		waits := s.outputChoice() && !room.shown || room.commentsWait
+		waits := s.outputChoice() && !room.off && !room.shown || room.commentsWait
 		if room.moon {
 			room.moon = !waits && room.free >= 1
 		} else {

@@ -965,6 +965,169 @@
   },
   "appearanceUseFile": "use the file's",
   "appearanceUseTheme": "use the theme's",
+  "arrangeAlsoKeys": "Also on {keys}",
+  "@arrangeAlsoKeys": {
+    "description": "Under a row of Settings › Appearance › Player bar and sidebar, of a button or a page that has keys of its own: {keys} are the keys, as \"Ctrl+J\" (\"⌘J\" on macOS).",
+    "placeholders": {
+      "keys": {
+        "type": "String"
+      }
+    }
+  },
+  "arrangeAlsoMini": "Also in the mini player's panel",
+  "@arrangeAlsoMini": {
+    "description": "Under the Cast and Spotify Connect devices rows of Settings › Appearance › Player bar and sidebar, after when the button shows: where else to choose a device."
+  },
+  "arrangeAlsoPalette": "Also in the command palette",
+  "@arrangeAlsoPalette": {
+    "description": "Under the rows of the sidebar's pages and of the sleep timer in Settings › Appearance › Player bar and sidebar: where else to open them."
+  },
+  "arrangeAlsoPlayback": "Also in Settings › Playback",
+  "@arrangeAlsoPlayback": {
+    "description": "Under the 5.1 surround, Speed and Output device rows of Settings › Appearance › Player bar and sidebar: where else to change them."
+  },
+  "arrangeAlways": "Always shown",
+  "@arrangeAlways": {
+    "description": "Under the Settings row of the sidebar's pages in Settings › Appearance › Player bar and sidebar: it has no button to hide it, so that the settings stay within reach."
+  },
+  "arrangeCommand": "Arrange the player bar and sidebar",
+  "@arrangeCommand": {
+    "description": "The title of a command of the command palette: it opens Settings › Appearance › Player bar and sidebar."
+  },
+  "arrangeHidden": "{title} hidden",
+  "@arrangeHidden": {
+    "description": "Read out to screen readers once the user hid a button of the player bar, a page of the sidebar, a shelf of Home or a tab of the Library: {title} is its name.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "arrangeHint": "Drag a row onto another to move it there, or press Alt+Up or Alt+Down on it. A row you hide waits under Hidden, to show again.",
+  "@arrangeHint": {
+    "description": "Under the title of each list of Settings › Appearance › Player bar and sidebar, on a computer with a keyboard: how to move the rows, and where those hidden wait."
+  },
+  "arrangeHintTouch": "Drag a row onto another to move it there. A row you hide waits under Hidden, to show again.",
+  "@arrangeHintTouch": {
+    "description": "On a phone, or a tablet without a keyboard, under the title of each list of Settings › Appearance › Player bar and sidebar: arrangeHint without its keys, which a finger doesn't press."
+  },
+  "arrangeLiveCard": "What plays now",
+  "@arrangeLiveCard": {
+    "description": "The name of the card at the foot of the sidebar that shows the artwork and the title of what plays, as a row of Settings › Appearance › Player bar and sidebar's list of the sidebar."
+  },
+  "arrangeMenu": "Arrange…",
+  "@arrangeMenu": {
+    "description": "An item of the menu a right click opens on the end of the player bar and on the sidebar: it opens Settings › Appearance › Player bar and sidebar."
+  },
+  "arrangeMoved": "{title} moved to place {place} of {total}",
+  "@arrangeMoved": {
+    "description": "Read out to screen readers once the user moved a row of a list they arrange: a button of the player bar, a page of the sidebar, a shelf of Home or a tab of the Library. {title} is its name, {place} where it is now in the list, and {total} how many rows the list shows.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "place": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "arrangePlayerBar": "Player bar",
+  "@arrangePlayerBar": {
+    "description": "The title of the list of the player bar's buttons in Settings › Appearance › Player bar and sidebar."
+  },
+  "arrangeResetBar": "Reset the player bar",
+  "@arrangeResetBar": {
+    "description": "The button under the title of the player bar's list in Settings › Appearance › Player bar and sidebar, and the title of the question it asks."
+  },
+  "arrangeResetBarBody": "Put the player bar's buttons back in their own order and show those you hid?",
+  "@arrangeResetBarBody": {
+    "description": "The question the Reset the player bar button asks."
+  },
+  "arrangeResetDone": "{list} is back as it comes",
+  "@arrangeResetDone": {
+    "description": "Read out to screen readers once the user reset a list they arrange: {list} is its name, as Home, Library, Player bar or Sidebar.",
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "arrangeResetSidebar": "Reset the sidebar",
+  "@arrangeResetSidebar": {
+    "description": "The button under the title of the sidebar's list in Settings › Appearance › Player bar and sidebar, and the title of the question it asks."
+  },
+  "arrangeResetSidebarBody": "Put the sidebar's pages back in their own order and show those you hid?",
+  "@arrangeResetSidebarBody": {
+    "description": "The question the Reset the sidebar button asks."
+  },
+  "arrangeResizePanel": "Resize the panel",
+  "@arrangeResizePanel": {
+    "description": "The name screen readers give the edge of the queue and lyrics panel, which the pointer drags and the arrow keys move, to resize it."
+  },
+  "arrangeResizeSidebar": "Resize the sidebar",
+  "@arrangeResizeSidebar": {
+    "description": "The name screen readers give the edge of the sidebar, which the pointer drags and the arrow keys move, to resize it."
+  },
+  "arrangeShown": "{title} shown",
+  "@arrangeShown": {
+    "description": "Read out to screen readers once the user brought back a row they had hidden: a button of the player bar, a page of the sidebar, a shelf of Home or a tab of the Library. {title} is its name.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "arrangeSidebar": "Sidebar",
+  "@arrangeSidebar": {
+    "description": "The title of the list of the sidebar's pages in Settings › Appearance › Player bar and sidebar."
+  },
+  "arrangeStaysFoot": "Stays at the sidebar's foot",
+  "@arrangeStaysFoot": {
+    "description": "Under the row of the card of what plays in Settings › Appearance › Player bar and sidebar: it can be hidden, not moved."
+  },
+  "arrangeStaysMixes": "Stays under the pages",
+  "@arrangeStaysMixes": {
+    "description": "Under the Your mixes row in Settings › Appearance › Player bar and sidebar: it can be hidden, not moved."
+  },
+  "arrangeStaysTitle": "Stays by the title",
+  "@arrangeStaysTitle": {
+    "description": "Under the Like and Dislike rows in Settings › Appearance › Player bar and sidebar: these buttons stay by the title of what plays, and can be hidden, not moved."
+  },
+  "arrangeSwap": "Swap the sides",
+  "@arrangeSwap": {
+    "description": "The title of a switch in Settings › Appearance › Player bar and sidebar, and of a command of the command palette: it swaps the sidebar and the queue and lyrics panel."
+  },
+  "arrangeSwapAbout": "Puts the sidebar and the queue and lyrics panel at each other's side of the window. The player bar stays as it is.",
+  "@arrangeSwapAbout": {
+    "description": "Under the Swap the sides switch in Settings › Appearance › Player bar and sidebar."
+  },
+  "arrangeTitle": "Player bar and sidebar",
+  "@arrangeTitle": {
+    "description": "The title of a group of Settings › Appearance: where the buttons of the player bar and the pages of the sidebar are arranged, the sides swapped."
+  },
+  "arrangeWhenCast": "Shows when a device or a computer is found",
+  "@arrangeWhenCast": {
+    "description": "Under the Cast row of Settings › Appearance › Player bar and sidebar: when the button shows."
+  },
+  "arrangeWhenDevices": "Shows while Spotify plays on Spotify Connect",
+  "@arrangeWhenDevices": {
+    "description": "Under the Spotify Connect devices row of Settings › Appearance › Player bar and sidebar: when the button shows."
+  },
+  "arrangeWhenOutput": "Shows when there is a choice of devices, and room",
+  "@arrangeWhenOutput": {
+    "description": "Under the Output device row of Settings › Appearance › Player bar and sidebar: when the button shows."
+  },
+  "arrangeWhenSleep": "Shows when there is room, or while a timer runs",
+  "@arrangeWhenSleep": {
+    "description": "Under the Sleep timer row of Settings › Appearance › Player bar and sidebar: when the button shows."
+  },
+  "arrangeWhenSurround": "Shows when the track has 5.1 surround",
+  "@arrangeWhenSurround": {
+    "description": "Under the 5.1 surround row of Settings › Appearance › Player bar and sidebar: when the button shows."
+  },
   "artistPlayCouldntOpen": "the artist couldn't be opened: {error}",
   "@artistPlayCouldntOpen": {
     "description": "Why playing all of an artist's songs didn't start, as a toast. {error} is why, often in the service's own words.",

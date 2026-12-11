@@ -23,7 +23,9 @@ func (s *shell) view(c *ui.Context) {
 	s.usePhone(c)
 	// A window that turns narrow or wide drops the fold the user gave
 	// its rail.
-	if w, _ := c.Size(); (w <= narrowWidth) != s.narrow {
+	w, _ := c.Size()
+	s.windowW = w
+	if (w <= narrowWidth) != s.narrow {
 		s.narrow, s.narrowFold = w <= narrowWidth, nil
 	}
 	s.followArtwork()
@@ -99,20 +101,32 @@ func (s *shell) view(c *ui.Context) {
 // across the bottom. A tablet's two panes have no side panel: its lyrics
 // and queue are the now playing sheet's, over the window (tablet.go).
 func (s *shell) computerShell(c *ui.Context) {
-	ui.Row(c.Key(keyBody)).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
+	// Swapped, the sidebar is at the end of the window and the panel at
+	// its start (#588): the rows lay out the other way round.
+	body := ui.Row(c.Key(keyBody)).Grow(1).MinHeight(0).AlignItems(ui.Stretch)
+	if s.set.SwapSides {
+		body.Reverse()
+	}
+	body.Children(func() {
 		s.rail(c)
 		ui.Column(c.Key(keyMain)).Grow(1).MinWidth(0).Children(func() {
 			s.topBar(c)
-			ui.Row(c.Key(keyPane)).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Children(func() {
+			pane := ui.Row(c.Key(keyPane)).Grow(1).MinHeight(0).AlignItems(ui.Stretch)
+			if s.set.SwapSides {
+				pane.Reverse()
+			}
+			pane.Children(func() {
 				s.mainPane(c)
 				if s.sidePanelShown() {
 					// The panel's lyrics refresh with the page.
 					s.collecting = true
 					s.sidePanel(c)
 					s.collecting = false
+					s.panelEdge(c)
 				}
 			})
 		})
+		s.sidebarEdge(c)
 	})
 	s.playerBar(c)
 	if s.twoPanes {

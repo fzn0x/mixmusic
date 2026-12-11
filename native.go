@@ -218,6 +218,11 @@ type shell struct {
 	// folds the rail; narrowFold is the fold the user gave it there.
 	narrow     bool
 	narrowFold *bool
+	// windowW is the window's width as the frame began, which the widths
+	// of the sidebar and the side panel fit (windowlayout.go), and edge
+	// the sidebar's or the panel's edge the pointer drags, as it began.
+	windowW  float32
+	edgeGrab edgeDrag
 	// wordmark is the size of MixMusic's name in the rail (wordmarkSize).
 	wordmark wordmarkFit
 	// zoom is the zoom the window shows, zoomRoom the largest it has room
@@ -252,6 +257,8 @@ type shell struct {
 	moving movingCovers
 	// home is Home's own state, as the user arranges it (homeedit.go).
 	home homeArrange
+	// arr is the editor of the player bar and the sidebar (windowedit.go).
+	arr windowArrange
 	// order is how the user searches and moves the lists of their library
 	// (libraryorder.go), and tabs the Library's tabs as they edit them
 	// (librarytabs.go).

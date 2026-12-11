@@ -297,18 +297,23 @@ func (s *shell) picksBar(c *ui.Context) {
 	k := &s.lk
 	tracks := p.inOrder()
 	// Over the main pane, between the rail and the side panel, or above
-	// the phone's player bar and tabs.
-	right, foot := float32(0), k.barRoom()
+	// the phone's player bar and tabs. With the sides swapped, the panel
+	// is at its start and the rail at its end.
+	panel, foot := float32(0), k.barRoom()
 	switch {
 	case s.phone.on:
 		foot = s.phone.foot
 	case s.sidePanelShown():
-		right = s.panelWidth(c)
+		panel = s.panelWidth(c)
 		if k.floating {
-			right += floatMargin
+			panel += floatMargin
 		}
 	}
-	ui.Row(c.Key("picks")).Absolute().Start(s.railWidth()).End(right).Bottom(foot+pickGap).Padding(0, 16).
+	start, end := s.railWidth(), panel
+	if s.set.SwapSides {
+		start, end = panel, s.railWidth()
+	}
+	ui.Row(c.Key("picks")).Absolute().Start(start).End(end).Bottom(foot+pickGap).Padding(0, 16).
 		Justify(ui.Center).PassThrough().Children(func() {
 		s.pickBarRow(c, "picks-bar", len(tracks), func() {
 			if p.inShown < len(p.shown) && s.link(c, "picks-all", locales.TrackSelectAll()) {

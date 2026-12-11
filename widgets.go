@@ -728,13 +728,8 @@ func (s *shell) paneWidth(c *ui.Context) float32 {
 	return max(w, 200)
 }
 
-// panelWidth is the side panel's width, narrower in narrow windows.
-func (s *shell) panelWidth(c *ui.Context) float32 {
-	if w, _ := c.Size(); w < 1100 {
-		return 300
-	}
-	return s.lk.panel
-}
+// panelWidth is the side panel's width: see paneWidths.
+func (s *shell) panelWidth(c *ui.Context) float32 { return s.paneWidths().panel }
 
 // choice is an option of choices: its title, what it does, and whether
 // it can't be chosen.

@@ -801,6 +801,18 @@ export interface MixMusicAPI {
     setJSON(key: string, value: unknown): Promise<void>;
   };
 
+  /**
+   * Secrets the plugin keeps between runs in the system's credential store, as MixMusic keeps its own sign-ins: a
+   * sign-in to a service, or a key the user brings, which api.storage would keep in a file. Each is a string of 2,560
+   * bytes at most, under a key of letters, digits, dots, dashes and underscores, 64 at most, apart from other plugins'.
+   * They stay once the plugin is removed, as its storage does, and backups carry none.
+   */
+  secrets: {
+    get(key: string): Promise<string | undefined>;
+    set(key: string, value: string): Promise<void>;
+    delete(key: string): Promise<void>;
+  };
+
   /** Shows a desktop notification. */
   notify(title: string, body: string): Promise<void>;
   /** Opens a web page in the default browser. */

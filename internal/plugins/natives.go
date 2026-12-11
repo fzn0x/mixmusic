@@ -282,6 +282,23 @@ func (pl *plugin) natives() *sobek.Object {
 	set("storageDelete", func(key string) sobek.Value {
 		return pl.async(func(context.Context) (any, error) { return none{}, svc.Addons.StorageDelete(pl.id, key) })
 	})
+	// The secrets, in the system's credential store (internal/app's
+	// pluginsecrets.go).
+	set("secretGet", func(key string) sobek.Value {
+		return pl.async(func(context.Context) (any, error) {
+			v, ok, err := svc.Addons.SecretGet(pl.id, key)
+			if !ok || err != nil {
+				return none{}, err
+			}
+			return v, nil
+		})
+	})
+	set("secretSet", func(key, value string) sobek.Value {
+		return pl.async(func(context.Context) (any, error) { return none{}, svc.Addons.SecretSet(pl.id, key, value) })
+	})
+	set("secretDelete", func(key string) sobek.Value {
+		return pl.async(func(context.Context) (any, error) { return none{}, svc.Addons.SecretDelete(pl.id, key) })
+	})
 	set("notify", func(title, body string) sobek.Value {
 		return pl.async(func(context.Context) (any, error) { return none{}, svc.System.Notify(title, body) })
 	})

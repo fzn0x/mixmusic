@@ -67,6 +67,9 @@ interface Natives {
   storageGet(key: string): Promise<string | undefined>;
   storageSet(key: string, value: string): Promise<void>;
   storageDelete(key: string): Promise<void>;
+  secretGet(key: string): Promise<string | undefined>;
+  secretSet(key: string, value: string): Promise<void>;
+  secretDelete(key: string): Promise<void>;
   notify(title: string, body: string): Promise<void>;
   openExternal(url: string): Promise<void>;
   connect(host: string, port: number): Promise<NativeSocket>;
@@ -232,6 +235,11 @@ interface NativeSocket {
       delete: (key: string) => native.storageDelete(String(key)),
       getJSON,
       setJSON: (key: string, value: unknown) => native.storageSet(String(key), JSON.stringify(value)),
+    }),
+    secrets: Object.freeze({
+      get: (key: string) => native.secretGet(String(key)),
+      set: (key: string, value: string) => native.secretSet(String(key), String(value)),
+      delete: (key: string) => native.secretDelete(String(key)),
     }),
     notify: (title: string, body: string) => native.notify(String(title), String(body)),
     openExternal: (url: string) => native.openExternal(String(url)),

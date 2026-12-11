@@ -159,6 +159,11 @@
             getJSON,
             setJSON: (key, value) => native.storageSet(String(key), JSON.stringify(value)),
         }),
+        secrets: Object.freeze({
+            get: (key) => native.secretGet(String(key)),
+            set: (key, value) => native.secretSet(String(key), String(value)),
+            delete: (key) => native.secretDelete(String(key)),
+        }),
         notify: (title, body) => native.notify(String(title), String(body)),
         openExternal: (url) => native.openExternal(String(url)),
     });

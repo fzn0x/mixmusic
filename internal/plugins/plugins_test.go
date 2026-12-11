@@ -109,8 +109,10 @@ type testHost struct {
 func newTestHost(t *testing.T) *testHost {
 	t.Helper()
 	dir := t.TempDir()
+	// The plugins' secrets are kept in a store of the test's, not the
+	// system's.
 	a, err := app.New(app.Options{DataDir: filepath.Join(dir, "data"), CacheDir: filepath.Join(dir, "cache"),
-		LogsDir: filepath.Join(dir, "logs"), Builtin: builtin.FS, Version: "0.5.0"})
+		LogsDir: filepath.Join(dir, "logs"), Builtin: builtin.FS, Version: "0.5.0", PluginSecrets: &testSecrets{kept: map[string][]byte{}}})
 	if err != nil {
 		t.Fatal(err)
 	}

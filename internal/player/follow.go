@@ -35,11 +35,14 @@ type join struct {
 	speed     float64
 	// mood is the sound mood it plays in (mood.go).
 	mood audio.Mood
+	// album is set when the next entry plays within its album, at its
+	// album's loudness, whether it follows or not (albumloudness.go).
+	album bool
 }
 
 // cue is the engine's cue of j, for Preload.
 func (j join) cue() audio.Cue {
-	return audio.Cue{Speed: j.speed, Follow: j.on, Glide: j.glide, Mood: j.mood}
+	return audio.Cue{Speed: j.speed, Follow: j.on, Glide: j.glide, Mood: j.mood, Album: j.album}
 }
 
 // Joiner is a Stream that may refuse to start the next track on the sample
@@ -77,16 +80,18 @@ func (p *Player) arm() {
 // and mayFollow lets it, at its own speed, at the current track's loudness
 // for a song of the same album, which comes next on it.
 func (p *Player) joinWanted() join {
+	album := p.withinAlbum(p.ahead.uid)
 	cur, ok := p.s.Current()
 	next, hasNext := p.s.UpNext()
 	if !ok || !hasNext || next.UID != p.ahead.uid || !p.mayFollow(cur, next) {
-		return join{}
+		return join{album: album}
 	}
 	return join{
 		on:    true,
 		glide: sameAlbum(cur.Track, next.Track) && follows(cur.Track, next.Track),
 		speed: speedOf(p.svc.Settings(), next.Track, false),
 		mood:  p.nextMood(next.Track),
+		album: album,
 	}
 }
 

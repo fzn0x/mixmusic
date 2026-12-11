@@ -428,7 +428,8 @@ func (p *Player) keepVocals() {
 func (p *Player) mixCue(plan automix.Plan, next Item, at bool) audio.Cue {
 	t := next.Track
 	mood := p.nextMood(t)
-	c := audio.Cue{Start: plan.In, Speed: speedOf(p.svc.Settings(), t, false), Track: &t, Mood: mood}
+	c := audio.Cue{Start: plan.In, Speed: speedOf(p.svc.Settings(), t, false), Track: &t, Mood: mood,
+		Album: p.withinAlbum(next.UID)}
 	if at {
 		c.At = plan.Out
 	}

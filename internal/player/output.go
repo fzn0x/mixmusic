@@ -156,12 +156,14 @@ func (p *Player) moveStream(paused bool) {
 
 // cue is how the stream of the current track starts, from start: at the
 // speed the track plays at, in its mood, with the track, for an output
-// that shows it.
+// that shows it, at its album's loudness within its album
+// (albumloudness.go).
 func (p *Player) cue(start time.Duration, autoplay bool) audio.Cue {
 	c := audio.Cue{Start: start, Autoplay: autoplay, Speed: p.tempo(), Mood: p.mood}
 	if cur, ok := p.s.Current(); ok {
 		t := cur.Track
 		c.Track = &t
+		c.Album = p.withinAlbum(cur.UID)
 	}
 	return c
 }

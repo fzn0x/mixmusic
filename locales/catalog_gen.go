@@ -29176,6 +29176,138 @@ func (msgs Messages) LocalTagsYearRange(least int, most int) string {
 	return Catalog.Format(msgs.locale, "localTagsYearRange", map[string]any{"least": least, "most": most})
 }
 
+// LoopClear says "Clear loop"
+// in the language the app shows.
+//
+// In the now playing page's More menu and the command palette: stops the
+// A-B loop, which repeats the part of the song between two marks, and plays
+// the song on.
+func LoopClear() string { return In(i18n.Locale()).LoopClear() }
+
+// LoopClear says "Clear loop"
+// in the language of msgs.
+//
+// In the now playing page's More menu and the command palette: stops the
+// A-B loop, which repeats the part of the song between two marks, and plays
+// the song on.
+func (msgs Messages) LoopClear() string {
+	return Catalog.Format(msgs.locale, "loopClear", nil)
+}
+
+// LoopLive says "A live stream can't be looped."
+// in the language the app shows.
+//
+// In the now playing page's More menu, greyed items' reason, and the toast
+// of the loop's commands, while a live stream plays.
+func LoopLive() string { return In(i18n.Locale()).LoopLive() }
+
+// LoopLive says "A live stream can't be looped."
+// in the language of msgs.
+//
+// In the now playing page's More menu, greyed items' reason, and the toast
+// of the loop's commands, while a live stream plays.
+func (msgs Messages) LoopLive() string {
+	return Catalog.Format(msgs.locale, "loopLive", nil)
+}
+
+// LoopOnDevice says "This track plays on another device, not in MixMusic, so it can't be looped."
+// in the language the app shows.
+//
+// In the now playing page's More menu, greyed items' reason, and the toast
+// of the loop's commands, while a track plays on a Spotify device or a cast
+// device.
+func LoopOnDevice() string { return In(i18n.Locale()).LoopOnDevice() }
+
+// LoopOnDevice says "This track plays on another device, not in MixMusic, so it can't be looped."
+// in the language of msgs.
+//
+// In the now playing page's More menu, greyed items' reason, and the toast
+// of the loop's commands, while a track plays on a Spotify device or a cast
+// device.
+func (msgs Messages) LoopOnDevice() string {
+	return Catalog.Format(msgs.locale, "loopOnDevice", nil)
+}
+
+// LoopSetEnd says "Set loop end (B)"
+// in the language the app shows.
+//
+// In the now playing page's More menu and the command palette: marks where
+// the part to repeat ends (B) at the song's time now, and plays the part
+// from its start (A) over and over.
+func LoopSetEnd() string { return In(i18n.Locale()).LoopSetEnd() }
+
+// LoopSetEnd says "Set loop end (B)"
+// in the language of msgs.
+//
+// In the now playing page's More menu and the command palette: marks where
+// the part to repeat ends (B) at the song's time now, and plays the part
+// from its start (A) over and over.
+func (msgs Messages) LoopSetEnd() string {
+	return Catalog.Format(msgs.locale, "loopSetEnd", nil)
+}
+
+// LoopSetStart says "Set loop start (A)"
+// in the language the app shows.
+//
+// In the now playing page's More menu and the command palette: marks where
+// the part to repeat starts (A) at the song's time now.
+func LoopSetStart() string { return In(i18n.Locale()).LoopSetStart() }
+
+// LoopSetStart says "Set loop start (A)"
+// in the language of msgs.
+//
+// In the now playing page's More menu and the command palette: marks where
+// the part to repeat starts (A) at the song's time now.
+func (msgs Messages) LoopSetStart() string {
+	return Catalog.Format(msgs.locale, "loopSetStart", nil)
+}
+
+// LoopStartTip says "Loop start (A), {at}"
+// in the language the app shows.
+//
+// The tooltip on the seek bars over the mark of the A-B loop's start, while
+// only A is marked. {at} is the time of the song there, as 1:20.
+func LoopStartTip(at string) string { return In(i18n.Locale()).LoopStartTip(at) }
+
+// LoopStartTip says "Loop start (A), {at}"
+// in the language of msgs.
+//
+// The tooltip on the seek bars over the mark of the A-B loop's start, while
+// only A is marked. {at} is the time of the song there, as 1:20.
+func (msgs Messages) LoopStartTip(at string) string {
+	return Catalog.Format(msgs.locale, "loopStartTip", map[string]any{"at": at})
+}
+
+// LoopTip says "Loop, {from} to {to}"
+// in the language the app shows.
+//
+// The tooltip on the seek bars over the part of the song the A-B loop
+// repeats. {from} and {to} are times of the song, as 1:20.
+func LoopTip(from string, to string) string { return In(i18n.Locale()).LoopTip(from, to) }
+
+// LoopTip says "Loop, {from} to {to}"
+// in the language of msgs.
+//
+// The tooltip on the seek bars over the part of the song the A-B loop
+// repeats. {from} and {to} are times of the song, as 1:20.
+func (msgs Messages) LoopTip(from string, to string) string {
+	return Catalog.Format(msgs.locale, "loopTip", map[string]any{"from": from, "to": to})
+}
+
+// LoopTooShort says "The end of the loop has to come after its start."
+// in the language the app shows.
+//
+// The toast when the loop's end (B) is marked at or before its start (A).
+func LoopTooShort() string { return In(i18n.Locale()).LoopTooShort() }
+
+// LoopTooShort says "The end of the loop has to come after its start."
+// in the language of msgs.
+//
+// The toast when the loop's end (B) is marked at or before its start (A).
+func (msgs Messages) LoopTooShort() string {
+	return Catalog.Format(msgs.locale, "loopTooShort", nil)
+}
+
 // LoudnessEven says "Even loudness"
 // in the language the app shows.
 func LoudnessEven() string { return In(i18n.Locale()).LoudnessEven() }

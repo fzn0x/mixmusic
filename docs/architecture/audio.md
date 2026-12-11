@@ -92,6 +92,8 @@
   decodes stretches of a file as a deck plays them, from the frame a seek
   plays from, mixed down to mono, for measuring rather than playing:
   where a song starts in its music video, to time its lyrics (#565).
+  `Samples` decodes the whole of a file at its own rate, converting
+  nothing, for Track info's spectrogram (#1199).
   `MIXMUSIC_LIVE=1 go test ./internal/audio -run Live` plays songs of both
   codecs, and a 24/7 live stream, as the app finds them on YouTube,
   against ffmpeg's decode. `Probe` tells whether a deck plays a file, and

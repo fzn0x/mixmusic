@@ -80,6 +80,7 @@ func (s *shell) playingSource(t media.Track) *player.Source {
 func (s *shell) trackInfoDialog(c *ui.Context) {
 	v := &s.trackInfo
 	if !v.open {
+		stopSpectra()
 		return
 	}
 	t := v.track
@@ -153,6 +154,8 @@ func (s *shell) trackInfoBody(c *ui.Context, t media.Track, l *loaded[app.TrackI
 		return
 	}
 	s.infoRows(c, trackFacts(t, l.value))
+	// What the audio of its file really holds (trackinfospectrum.go).
+	s.trackSpectrum(c, l.value)
 	s.dislikeRows(c, t)
 	if rows := s.automixRows(t); len(rows) > 0 {
 		s.infoRows(c, rows)

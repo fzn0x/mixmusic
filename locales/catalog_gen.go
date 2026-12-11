@@ -56774,6 +56774,238 @@ func (msgs Messages) TrackInfoSource() string {
 	return Catalog.Format(msgs.locale, "trackInfoSource", nil)
 }
 
+// TrackInfoSpectrogram says "its spectrogram"
+// in the language the app shows.
+//
+// Track info of a file on this computer or phone, or of a download: the
+// heading over the picture of its audio (time across, frequency up,
+// loudness as colour) and the line under it that tells what MixMusic finds
+// the audio really holds. Lowercase: the dialog's heading style capitalises
+// it, as trackInfoTags.
+func TrackInfoSpectrogram() string { return In(i18n.Locale()).TrackInfoSpectrogram() }
+
+// TrackInfoSpectrogram says "its spectrogram"
+// in the language of msgs.
+//
+// Track info of a file on this computer or phone, or of a download: the
+// heading over the picture of its audio (time across, frequency up,
+// loudness as colour) and the line under it that tells what MixMusic finds
+// the audio really holds. Lowercase: the dialog's heading style capitalises
+// it, as trackInfoTags.
+func (msgs Messages) TrackInfoSpectrogram() string {
+	return Catalog.Format(msgs.locale, "trackInfoSpectrogram", nil)
+}
+
+// TrackInfoSpectrogramLabel says "Spectrogram of its audio: time across, frequency up to {frequency}, loudness as colour"
+// in the language the app shows.
+//
+// Track info: what a screen reader says of the spectrogram, the picture
+// under trackInfoSpectrogram. {frequency} is half the file's sample rate,
+// at the picture's top.
+func TrackInfoSpectrogramLabel(frequency string) string {
+	return In(i18n.Locale()).TrackInfoSpectrogramLabel(frequency)
+}
+
+// TrackInfoSpectrogramLabel says "Spectrogram of its audio: time across, frequency up to {frequency}, loudness as colour"
+// in the language of msgs.
+//
+// Track info: what a screen reader says of the spectrogram, the picture
+// under trackInfoSpectrogram. {frequency} is half the file's sample rate,
+// at the picture's top.
+func (msgs Messages) TrackInfoSpectrogramLabel(frequency string) string {
+	return Catalog.Format(msgs.locale, "trackInfoSpectrogramLabel", map[string]any{"frequency": frequency})
+}
+
+// TrackInfoSpectrogramReading says "Reading all of its audio…"
+// in the language the app shows.
+//
+// Track info: under its spectrogram heading (trackInfoSpectrogram), while
+// MixMusic reads the whole file to draw its spectrogram, with a progress
+// bar beside it.
+func TrackInfoSpectrogramReading() string { return In(i18n.Locale()).TrackInfoSpectrogramReading() }
+
+// TrackInfoSpectrogramReading says "Reading all of its audio…"
+// in the language of msgs.
+//
+// Track info: under its spectrogram heading (trackInfoSpectrogram), while
+// MixMusic reads the whole file to draw its spectrogram, with a progress
+// bar beside it.
+func (msgs Messages) TrackInfoSpectrogramReading() string {
+	return Catalog.Format(msgs.locale, "trackInfoSpectrogramReading", nil)
+}
+
+// TrackInfoSpectrumBandLimited says "Band-limited: its audio rolls off gently from about {frequency}, as an old analogue recording's does. Not a sign of a…"
+// in the language the app shows.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram): the file's
+// audio fades out gently above {frequency}, with hiss or near silence
+// above, as old tape recordings do. That's no sign it was made from an MP3
+// or another lossy file.
+func TrackInfoSpectrumBandLimited(frequency string) string {
+	return In(i18n.Locale()).TrackInfoSpectrumBandLimited(frequency)
+}
+
+// TrackInfoSpectrumBandLimited says "Band-limited: its audio rolls off gently from about {frequency}, as an old analogue recording's does. Not a sign of a…"
+// in the language of msgs.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram): the file's
+// audio fades out gently above {frequency}, with hiss or near silence
+// above, as old tape recordings do. That's no sign it was made from an MP3
+// or another lossy file.
+func (msgs Messages) TrackInfoSpectrumBandLimited(frequency string) string {
+	return Catalog.Format(msgs.locale, "trackInfoSpectrumBandLimited", map[string]any{"frequency": frequency})
+}
+
+// TrackInfoSpectrumBits says "Not really {depth}-bit: {zeros, plural, one {the lowest bit of its samples is} other {the lowest # bits of its sample…"
+// in the language the app shows.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram), shown as a
+// warning: a file whose format says {depth} bits a sample, as 24, holds
+// audio of only {held} bits, as 16, made bigger: its {zeros} lowest bits,
+// as 8, are zero in every sample. Give the forms your language needs for
+// {zeros}.
+func TrackInfoSpectrumBits(depth int, zeros int, held int) string {
+	return In(i18n.Locale()).TrackInfoSpectrumBits(depth, zeros, held)
+}
+
+// TrackInfoSpectrumBits says "Not really {depth}-bit: {zeros, plural, one {the lowest bit of its samples is} other {the lowest # bits of its sample…"
+// in the language of msgs.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram), shown as a
+// warning: a file whose format says {depth} bits a sample, as 24, holds
+// audio of only {held} bits, as 16, made bigger: its {zeros} lowest bits,
+// as 8, are zero in every sample. Give the forms your language needs for
+// {zeros}.
+func (msgs Messages) TrackInfoSpectrumBits(depth int, zeros int, held int) string {
+	return Catalog.Format(msgs.locale, "trackInfoSpectrumBits", map[string]any{"depth": depth, "zeros": zeros, "held": held})
+}
+
+// TrackInfoSpectrumCutoff says "Its audio cuts off at {frequency}, as a lossy file's does."
+// in the language the app shows.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram) of an MP3, AAC,
+// Opus or Vorbis file: its audio stops sharply at {frequency}, as these
+// formats' encoders cut it. Expected, not a warning.
+func TrackInfoSpectrumCutoff(frequency string) string {
+	return In(i18n.Locale()).TrackInfoSpectrumCutoff(frequency)
+}
+
+// TrackInfoSpectrumCutoff says "Its audio cuts off at {frequency}, as a lossy file's does."
+// in the language of msgs.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram) of an MP3, AAC,
+// Opus or Vorbis file: its audio stops sharply at {frequency}, as these
+// formats' encoders cut it. Expected, not a warning.
+func (msgs Messages) TrackInfoSpectrumCutoff(frequency string) string {
+	return Catalog.Format(msgs.locale, "trackInfoSpectrumCutoff", map[string]any{"frequency": frequency})
+}
+
+// TrackInfoSpectrumFromLossy says "Likely made from a lossy file: its audio cuts off at {frequency}, as an MP3 of about {kbps, number, ::group-off} kbit…"
+// in the language the app shows.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram) of a FLAC, ALAC,
+// WAV or AIFF file, shown as a warning: its audio stops sharply at
+// {frequency}, with near silence above, where an MP3 encoder cuts at {kbps}
+// kbit/s, as 128: the file was likely made from an MP3 or another lossy
+// file.
+func TrackInfoSpectrumFromLossy(frequency string, kbps int) string {
+	return In(i18n.Locale()).TrackInfoSpectrumFromLossy(frequency, kbps)
+}
+
+// TrackInfoSpectrumFromLossy says "Likely made from a lossy file: its audio cuts off at {frequency}, as an MP3 of about {kbps, number, ::group-off} kbit…"
+// in the language of msgs.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram) of a FLAC, ALAC,
+// WAV or AIFF file, shown as a warning: its audio stops sharply at
+// {frequency}, with near silence above, where an MP3 encoder cuts at {kbps}
+// kbit/s, as 128: the file was likely made from an MP3 or another lossy
+// file.
+func (msgs Messages) TrackInfoSpectrumFromLossy(frequency string, kbps int) string {
+	return Catalog.Format(msgs.locale, "trackInfoSpectrumFromLossy", map[string]any{"frequency": frequency, "kbps": kbps})
+}
+
+// TrackInfoSpectrumFromLossyLow says "Likely made from a lossy file: its audio cuts off at {frequency}, well below half the sample rate, with near silence …"
+// in the language the app shows.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram) of a FLAC, ALAC,
+// WAV or AIFF file, shown as a warning: its audio stops sharply at
+// {frequency}, far below where a lossless recording's reaches, with near
+// silence above: the file was likely made from an MP3 or another lossy file
+// of a low bitrate.
+func TrackInfoSpectrumFromLossyLow(frequency string) string {
+	return In(i18n.Locale()).TrackInfoSpectrumFromLossyLow(frequency)
+}
+
+// TrackInfoSpectrumFromLossyLow says "Likely made from a lossy file: its audio cuts off at {frequency}, well below half the sample rate, with near silence …"
+// in the language of msgs.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram) of a FLAC, ALAC,
+// WAV or AIFF file, shown as a warning: its audio stops sharply at
+// {frequency}, far below where a lossless recording's reaches, with near
+// silence above: the file was likely made from an MP3 or another lossy file
+// of a low bitrate.
+func (msgs Messages) TrackInfoSpectrumFromLossyLow(frequency string) string {
+	return Catalog.Format(msgs.locale, "trackInfoSpectrumFromLossyLow", map[string]any{"frequency": frequency})
+}
+
+// TrackInfoSpectrumFullBand says "Full band: its audio reaches near half the sample rate, as a lossless recording's does."
+// in the language the app shows.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram): the file's
+// audio reaches near the highest frequency its sample rate holds, as a real
+// lossless file's does.
+func TrackInfoSpectrumFullBand() string { return In(i18n.Locale()).TrackInfoSpectrumFullBand() }
+
+// TrackInfoSpectrumFullBand says "Full band: its audio reaches near half the sample rate, as a lossless recording's does."
+// in the language of msgs.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram): the file's
+// audio reaches near the highest frequency its sample rate holds, as a real
+// lossless file's does.
+func (msgs Messages) TrackInfoSpectrumFullBand() string {
+	return Catalog.Format(msgs.locale, "trackInfoSpectrumFullBand", nil)
+}
+
+// TrackInfoSpectrumUnsure says "Can't tell what its audio holds: it's too short or too quiet."
+// in the language the app shows.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram): the file has
+// too little loud audio for MixMusic to tell whether it's lossless.
+func TrackInfoSpectrumUnsure() string { return In(i18n.Locale()).TrackInfoSpectrumUnsure() }
+
+// TrackInfoSpectrumUnsure says "Can't tell what its audio holds: it's too short or too quiet."
+// in the language of msgs.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram): the file has
+// too little loud audio for MixMusic to tell whether it's lossless.
+func (msgs Messages) TrackInfoSpectrumUnsure() string {
+	return Catalog.Format(msgs.locale, "trackInfoSpectrumUnsure", nil)
+}
+
+// TrackInfoSpectrumUpsampled says "Likely upsampled: nothing above {frequency}, as a file of CD quality converted to a higher sample rate has."
+// in the language the app shows.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram) of a file of
+// 88.2 kHz or more, as a warning when it's a FLAC, ALAC, WAV or AIFF file:
+// its audio stops sharply at {frequency}, near 22 or 24 kHz, with near
+// silence above, as a 44.1 or 48 kHz file converted to a higher rate holds:
+// it isn't really hi-res.
+func TrackInfoSpectrumUpsampled(frequency string) string {
+	return In(i18n.Locale()).TrackInfoSpectrumUpsampled(frequency)
+}
+
+// TrackInfoSpectrumUpsampled says "Likely upsampled: nothing above {frequency}, as a file of CD quality converted to a higher sample rate has."
+// in the language of msgs.
+//
+// Track info, under the spectrogram (trackInfoSpectrogram) of a file of
+// 88.2 kHz or more, as a warning when it's a FLAC, ALAC, WAV or AIFF file:
+// its audio stops sharply at {frequency}, near 22 or 24 kHz, with near
+// silence above, as a 44.1 or 48 kHz file converted to a higher rate holds:
+// it isn't really hi-res.
+func (msgs Messages) TrackInfoSpectrumUpsampled(frequency string) string {
+	return Catalog.Format(msgs.locale, "trackInfoSpectrumUpsampled", map[string]any{"frequency": frequency})
+}
+
 // TrackInfoStereo says "Stereo"
 // in the language the app shows.
 func TrackInfoStereo() string { return In(i18n.Locale()).TrackInfoStereo() }

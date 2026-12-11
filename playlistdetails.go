@@ -14,11 +14,13 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -105,7 +107,11 @@ func (s *shell) detailsDialog(c *ui.Context) {
 	s.dialog(c, &e.open, dialogOptions{key: "edit-details", title: title}, func() {
 		in = keyboard(ui.TextInput(c.Key("edit-name"), &e.name), fieldName).AutoFocus().Label(locales.RailName()).Width(360)
 		if e.details {
-			keyboard(ui.TextArea(c.Key("edit-about"), &e.about), fieldName).Height(120).Width(360).Label(locales.EditPlaylistDescription())
+			about := keyboard(ui.TextArea(c.Key("edit-about"), &e.about), fieldName).Height(120).Width(360).Label(locales.EditPlaylistDescription())
+			// Spotify holds 300 characters of it, and stops the field there.
+			if e.p.Source == media.SourceSpotify {
+				about.MaxLength(spotify.MaxDescription)
+			}
 		}
 	}, func() {
 		if s.dialogButton(c, "edit-cancel", locales.LibraryCancel(), false).Clicked() {
@@ -129,6 +135,9 @@ func (s *shell) detailsDialog(c *ui.Context) {
 // lists that show it. Only what changed goes to the service.
 func (s *shell) changeDetails(p media.Playlist, name, about string, details bool) {
 	name, about = strings.TrimSpace(name), strings.TrimSpace(about)
+	if p.Source == media.SourceSpotify && utf8.RuneCountInString(about) > spotify.MaxDescription {
+		about = strings.TrimSpace(string([]rune(about)[:spotify.MaxDescription]))
+	}
 	var newName, newAbout *string
 	if name != p.Title {
 		newName = &name

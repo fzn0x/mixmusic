@@ -62,3 +62,21 @@ func TestChangePlaylistDetailsRefused(t *testing.T) {
 		t.Errorf("a 403 = %v, want ErrPlaylistRefused", err)
 	}
 }
+
+// TestChangePlaylistDetailsLength takes a description of 300 characters,
+// the most Spotify holds, and sends none longer.
+func TestChangePlaylistDetailsLength(t *testing.T) {
+	status, body := http.StatusOK, ""
+	c, got := changes(t, &status, &body)
+	long := strings.Repeat("é", MaxDescription)
+	if err := c.ChangePlaylistDetails(context.Background(), "p1", nil, &long); err != nil {
+		t.Fatal(err)
+	}
+	over := long + "x"
+	if err := c.ChangePlaylistDetails(context.Background(), "p1", nil, &over); err == nil {
+		t.Error("a description of 301 characters was sent")
+	}
+	if n := len(got()); n != 1 {
+		t.Errorf("asked Spotify %d times", n)
+	}
+}

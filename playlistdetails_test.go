@@ -235,3 +235,20 @@ func toastShown(t *testing.T, s *shell, tt *ui.Tester, message string, isError b
 		tt.Frame()
 	}
 }
+
+// TestEditDetailsCap sends no more than 300 characters of a description to
+// Spotify, and all of one to YouTube Music.
+func TestEditDetailsCap(t *testing.T) {
+	asks := answerDetails(t)
+	long := strings.Repeat("a", 320)
+	s := newTestShell(t)
+	s.changeDetails(roadList, roadList.Title, long, true)
+	s.changeDetails(lanternList, lanternList.Title, long, true)
+	for deadline := time.Now().Add(5 * time.Second); len(asks.asked()) < 2 && time.Now().Before(deadline); time.Sleep(time.Millisecond) {
+	}
+	got := asks.asked()
+	slices.Sort(got)
+	if len(got) != 2 || got[0] != "edit sp:road name - about "+long[:300] || got[1] != "edit yt:PLlanterns name - about "+long {
+		t.Errorf("the services were asked %q", got)
+	}
+}

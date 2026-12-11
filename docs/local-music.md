@@ -385,7 +385,9 @@ a service doesn't apply to them:
   folder of its file.
 - [Track info](playing-music.md#track-info), in a track's menu, tells what
   its file holds, its format, bitrate, sample rate, bit depth, channels
-  and length, and its path, size and tags.
+  and length, and its path, size and tags, and draws the spectrogram of
+  its audio: it warns of a lossless file made from an MP3 or AAC file, or
+  upsampled, or of 16-bit audio in a 24-bit file.
 - [Edit info… and Move to album…](#edit-tags), in a track's menu, change
   its file's tags, and Edit album…, in an album's, those of its songs.
 - The system's [media controls](desktop.md)

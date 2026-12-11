@@ -56,6 +56,43 @@ resolver and the engine hold.
   tests give the dialog its answers through `trackInfoOf`. Show in
   Explorer, Finder or its folder shows the file of a track on this
   computer, or its download, through `showInFolder`.
+- **The spectrogram** (`trackinfospectrum.go`, #1199). Of the file a
+  track plays from, the dialog draws the spectrogram of its audio, and
+  says what it finds the audio really holds. `audio.Samples` decodes the
+  whole file with a deck's decoders at its own rate, converting nothing,
+  so a 96 kHz file shows what it holds up to 48 kHz and a 24-bit file's
+  samples keep their lowest bits. `internal/spectrum` mixes it down to
+  mono and draws the spectrogram from Hann-windowed 2048-point transforms,
+  each column the mean power of those of its stretch of time, from -120 to
+  0 dB of a full-scale sine wave, in colours of its own: as long as the
+  length is unknown, a column starts as one transform, and once there are
+  twice the width's, each two become one. From the spectrum averaged over
+  the whole file, of 8192-point transforms half overlapping, those under
+  -60 dBFS skipped, smoothed over 200 Hz, it finds the sharpest fall from
+  2 kHz up, from 250 Hz below to 250 Hz above: 25 dB or more, to 45 dB or
+  more under the music's level between 500 Hz and 5 kHz, is a sharp edge.
+  Near half the sample rate it's the recording's own anti-aliasing filter
+  (full band); in a file of 88.2 kHz or more between 19.5 and 30 kHz,
+  where converting a file of 44.1 or 48 kHz cuts, it was upsampled; up to
+  20.7 kHz, where an MP3 encoder at 320 kbit/s cuts, lossy, named after
+  the MP3 bitrate whose encoder's low-pass is within 700 Hz of it (15.1
+  kHz at 96 kbit/s to 20.5 at 320). With no sharp edge, the audio reaches
+  near the top, unless the level there is 40 dB or more under the music
+  and the audio stands out of it no more from below 80% of half the rate,
+  or 26 kHz in a hi-res file: band-limited, as an analogue recording
+  rolls off into its hiss. Under 3
+  seconds of loud audio tells nothing. Of a 24-bit file in one or two
+  channels, the bits set in any sample tell how many it uses. The
+  transforms of real frames run two at a time, one as the real part and
+  the next as the imaginary, through `internal/fft`, the transform
+  automix's pitch classes use. The thresholds were tuned on noise encoded
+  on purpose at the low-passes of known bitrates, which
+  `internal/spectrum`'s tests make with ffmpeg where it is. Only a FLAC,
+  ALAC, WAV or AIFF file is warned of: a lossy file's own cut-off is
+  expected. The dialog reads the file in a goroutine as it shows it,
+  telling its progress, stops when it closes, and keeps what it found for
+  the latest 6 files, by path, until a file's size or time of change
+  differs; tests replace the reading with `spectrumOf`.
 - **The estimate of dislikes** (`trackinfo_dislikes.go`, #664). While
   `ShowDislikes` is on (Settings › Playback › Track info, off at first),
   the dialog fetches, under its own key and after the rest showed,

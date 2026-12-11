@@ -291,9 +291,17 @@ func TestUpNextPlainDragReorders(t *testing.T) {
 		tt.Frame()
 	}
 	drag()
-	got := queueTitlesOf(s)
-	if i, j := slices.Index(got, from.Title), slices.Index(got, over.Title); i != j+1 && i != j-1 || i < j {
-		t.Fatalf("a plain drag left the queue as %q", got)
+	// The player moves the entry on its own goroutine, a moment after the
+	// drop.
+	moved := func() bool {
+		got := queueTitlesOf(s)
+		i, j := slices.Index(got, from.Title), slices.Index(got, over.Title)
+		return j >= 0 && i == j+1
+	}
+	for deadline := time.Now().Add(5 * time.Second); !moved(); time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("a plain drag left the queue as %q", queueTitlesOf(s))
+		}
 	}
 	before := queueTitlesOf(s)
 	tt.HoldModifiers(ui.Shift)
@@ -301,6 +309,11 @@ func TestUpNextPlainDragReorders(t *testing.T) {
 	fx, fy = rowOf(t, tt, over.Title)
 	ox, oy = rowOf(t, tt, from.Title)
 	drag()
+	// The player takes what it's asked in order: once the repeat asked for
+	// after the drag changed, a move the drag asked for would have too.
+	was := s.p.State().Repeat
+	s.p.CycleRepeat()
+	s.settle(t, func(st player.State) bool { return st.Repeat != was })
 	if got := queueTitlesOf(s); !slices.Equal(got, before) {
 		t.Errorf("a drag with Shift reordered the queue: %q, was %q", got, before)
 	}

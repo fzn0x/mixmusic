@@ -73,6 +73,13 @@ func systemOutputs(exclusive bool) ([]OutputDevice, error) {
 	return devices, nil
 }
 
+// OnOutputDevices has fn told, on the main thread, each time an audio
+// output device is plugged in or out, where the system tells it: on
+// Android, as a USB DAC, which Android 14 and later play to bit-perfect
+// (#1198), for the windows to list the devices again. It returns how to
+// stop.
+func (a *App) OnOutputDevices(fn func()) (cancel func()) { return output.WatchDevices(fn) }
+
 // OutputFallback reports whether MixMusic plays on the system's default
 // device in place of the one chosen, which isn't there or can't play, as
 // the engine found when it last played.

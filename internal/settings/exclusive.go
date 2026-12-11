@@ -5,8 +5,10 @@ import "runtime"
 // ExclusiveModes reports whether MixMusic's own player can take an output
 // device to itself: on 64-bit computers, in WASAPI's exclusive mode on
 // Windows (#658), Core Audio's hog mode on macOS, and on a card's raw ALSA
-// device on Linux (#659).
-const ExclusiveModes = (runtime.GOOS == "windows" || runtime.GOOS == "darwin" || runtime.GOOS == "linux") && NativeAudio
+// device on Linux (#659); and on Android, a USB DAC, bit-perfect, from
+// Android 14 (#1198), which lists none before.
+const ExclusiveModes = (runtime.GOOS == "windows" || runtime.GOOS == "darwin" || runtime.GOOS == "linux" ||
+	runtime.GOOS == "android") && NativeAudio
 
 // PlaysExclusive reports whether MixMusic's own player takes the output
 // device to itself: ExclusiveMode is on, a device is chosen, not the

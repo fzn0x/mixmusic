@@ -6559,6 +6559,16 @@
       }
     }
   },
+  "exclusiveAskBodyPhone": "While MixMusic plays, Android sends its sound to {device} as it is, and other apps' sounds may go silent on it. MixMusic's volume stays at full: the phone's volume buttons set {device}'s own volume, and a DAC without one plays at full volume, so turn it down on the DAC first. The equalizer, Volume levelling, Even loudness, the speed, the sound mood and Crossfade are set aside, so the sound reaches the device as it is.",
+  "@exclusiveAskBodyPhone": {
+    "description": "Message of the dialog that asks before Exclusive mode turns on, on an Android phone, for a USB DAC. Keep the settings' names as your language's settings call them.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      }
+    }
+  },
   "exclusiveAskOk": "Turn on",
   "@exclusiveAskOk": {
     "description": "Button of the dialog that turns Exclusive mode on."
@@ -6583,9 +6593,23 @@
       }
     }
   },
+  "exclusiveDeclined": "Android didn't play to {device} bit-perfect, as during a call or an alarm, so MixMusic plays through Android's mixer.",
+  "@exclusiveDeclined": {
+    "description": "Under the Exclusive mode switch and in Track info, on an Android phone, when Android didn't play to the USB DAC bit-perfect.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      }
+    }
+  },
   "exclusiveDescription": "Plays to the device chosen above alone, so the system doesn't mix or convert the sound: other apps go silent on it while MixMusic plays, and the effects are set aside.",
   "@exclusiveDescription": {
     "description": "Description of the Exclusive mode switch in Settings › Playback › Sound, while it's off or hasn't played yet."
+  },
+  "exclusiveDescriptionPhone": "Plays to the USB DAC chosen above bit-perfect, on Android 14 and later: Android doesn't mix or convert the sound, and the effects are set aside. A DAC without a volume of its own plays at full volume.",
+  "@exclusiveDescriptionPhone": {
+    "description": "Description of the Exclusive mode switch in Settings › Playback › Sound on an Android phone, while it's off or hasn't played yet."
   },
   "exclusiveFailed": "{device} couldn't be had alone ({error}), so MixMusic plays through the system's mixer.",
   "@exclusiveFailed": {
@@ -6604,6 +6628,20 @@
   "exclusiveFormatRefused": "{device} can't be had alone at {rate} in any bit depth, so MixMusic plays through the system's mixer.",
   "@exclusiveFormatRefused": {
     "description": "Under the Exclusive mode switch, in the speaker button's menu and in Track info, when the device refuses every bit depth at the rate. {rate} is as \"48 kHz\".",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      },
+      "rate": {
+        "type": "String",
+        "example": "48 kHz"
+      }
+    }
+  },
+  "exclusiveMixer": "This phone has no bit-perfect format for {device}, so MixMusic plays through Android's mixer, at {rate}.",
+  "@exclusiveMixer": {
+    "description": "Under the Exclusive mode switch and in Track info, on an Android phone, when the phone has no bit-perfect format for the USB DAC. {rate} is as \"48 kHz\".",
     "placeholders": {
       "device": {
         "type": "String",

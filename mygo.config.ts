@@ -189,6 +189,10 @@ export default defineConfig({
       "READ_EXTERNAL_STORAGE",
       // Finding MixMusic on computers, and speakers, with multicast DNS.
       "CHANGE_WIFI_MULTICAST_STATE",
+      // Exclusive mode on a USB DAC, bit-perfect (#1198): Android 14's
+      // setPreferredMixerAttributes needs it, which Android grants without
+      // asking.
+      "MODIFY_AUDIO_SETTINGS",
     ],
   },
 });

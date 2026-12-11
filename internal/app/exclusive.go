@@ -1,7 +1,8 @@
 package app
 
 // Exclusive mode (#658, #659): MixMusic's own player takes the output
-// device chosen to itself, on Windows, macOS and Linux, with its effects
+// device chosen to itself, on Windows, macOS and Linux, and a USB DAC on
+// Android 14 and later, bit-perfect (#1198), with its effects
 // set aside, so that the tracks reach the device as they are, each at its
 // own rate where the device takes it (#657). The engine opens its outputs so while the
 // settings ask for it (startNativeWith), and the windows hear how the last

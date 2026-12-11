@@ -53,16 +53,25 @@ func exclusiveStatus(x app.Exclusive) string {
 // itself, err as the output said it, which was asked for the rate asked,
 // the track's (#657): "" for none. On Linux, the sound server holds the
 // card, or shares the device, at a rate that may be the track's (#659).
+// On Android, its mixer plays to a USB DAC, as the phone has no
+// bit-perfect format for it, or Android declined it (#1198).
 func exclusiveWhy(name string, err error, asked int) string {
 	if asked <= 0 {
 		asked = output.Rate
 	}
-	var server *output.SoundServer
+	var (
+		server *output.SoundServer
+		mixer  *output.AndroidMixer
+	)
 	switch {
 	case err == nil:
 		return ""
 	case errors.As(err, &server):
 		return serverWhy(name, server, asked)
+	case errors.As(err, &mixer) && mixer.Declined:
+		return locales.ExclusiveDeclined(name)
+	case errors.As(err, &mixer):
+		return locales.ExclusiveMixer(name, kilohertz(mixer.Rate))
 	case errors.Is(err, output.ErrExclusiveBusy):
 		return locales.ExclusiveBusy(name)
 	case errors.Is(err, output.ErrExclusiveRefused):

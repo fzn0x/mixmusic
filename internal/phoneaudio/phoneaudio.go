@@ -1,7 +1,8 @@
 // Package phoneaudio is the audio of phones and tablets, a native module of
 // MixMusic's own: an AVAudioEngine on iOS and iPadOS, in swift/, and an
 // AudioTrack on Android, in kotlin/, which internal/audio/output plays the
-// engine's audio through (docs/architecture/audio.md); and the phone's media
+// engine's audio through (docs/architecture/audio.md), bit-perfect to a
+// USB DAC on Android 14 and later (#1198); and the phone's media
 // session, which internal/nowplaying shows what plays in, on the lock
 // screen, and hears the controls of: MPNowPlayingInfoCenter and
 // MPRemoteCommandCenter on iOS, a MediaSession in a service of media
@@ -29,6 +30,10 @@ var (
 	// for a while, as for a phone call on an iPhone: the output plays again
 	// once opened again, as the Session's Listen asks to play after.
 	ErrInterrupted = native.NewError("interrupted")
+	// ErrGone is returned by Write once the USB device the output plays
+	// on, as OpenDevice opened it, is gone, as when it's unplugged: the
+	// output plays again once opened again, on the phone.
+	ErrGone = native.NewError("gone")
 )
 
 // Output is the phone's audio output: frames of float32 stereo at the rate
@@ -43,15 +48,71 @@ type Output interface {
 	// background.
 	Open(rate int, ahead int) error
 	// Write plays samples after those written before: frames of two
-	// float32s, left then right, in the phone's byte order. It waits while
+	// float32s, left then right, in the phone's byte order, or, once
+	// OpenDevice opened the output, frames of its Format. It waits while
 	// the output holds ahead frames already, and returns ErrStopped once the
-	// output stopped of itself.
+	// output stopped of itself, ErrGone once its USB device is unplugged.
 	Write(samples []byte) error
 	// Delay returns how many frames written aren't heard yet: those the
 	// output holds, and the system's own latency after them.
 	Delay() int
-	// Close stops the output, and drops what it holds.
+	// Devices lists the USB audio devices plugged in, as DACs, with the
+	// formats Android's mixer can play to each: on Android 14 and later,
+	// which can play to them bit-perfect, and none before, or on iOS.
+	Devices() []Device
+	// OpenDevice starts the output on the USB device of id, as Devices
+	// lists it, in f, one of the formats it lists for it, to hold about
+	// ahead frames, as Open does: Android's mixer plays to the device in
+	// f, as it is where f is BitPerfect, and Write takes frames of f. It
+	// returns how Android plays it. On iOS it returns
+	// errors.ErrUnsupported.
+	OpenDevice(id string, f Format, ahead int) (Route, error)
+	// WatchDevices calls changed each time an audio output device is
+	// plugged in or out, as a USB DAC, until the subscription closes.
+	WatchDevices(changed func()) io.Closer
+	// Close stops the output, and drops what it holds. On a USB device, it
+	// clears the format it asked Android's mixer for.
 	Close() error
+}
+
+// Device is a USB audio device plugged into an Android phone, as a DAC.
+type Device struct {
+	// ID tells the device from the others, from one time it's plugged in
+	// to the next: "usb:" and its name.
+	ID string
+	// Name is what Android calls the device: its product name.
+	Name string
+	// Formats are those Android's mixer can play to the device in, as
+	// Android lists them (AudioManager.getSupportedMixerAttributes).
+	Formats []Format
+}
+
+// Format is a format Android's mixer can play to a USB device in
+// (AudioMixerAttributes): samples of Bits, little-endian integers, those
+// of 24 bits packed in 3 bytes, or floats of 32 bits where Float, at Rate
+// frames a second, of Channels, interleaved.
+type Format struct {
+	Bits     int
+	Float    bool
+	Rate     int
+	Channels int
+	// BitPerfect is set where the mixer sends what the output writes to
+	// the device as it is, with nothing mixed in, no volume and no effects
+	// (MIXER_BEHAVIOR_BIT_PERFECT); else it mixes at the format.
+	BitPerfect bool
+}
+
+// Route is how Android plays an output that OpenDevice opened.
+type Route struct {
+	// Preferred is set when Android took the format asked for as the
+	// device's mixer's (setPreferredMixerAttributes).
+	Preferred bool
+	// BitPerfect is set when the device's mixer reads back bit-perfect
+	// (getPreferredMixerAttributes).
+	BitPerfect bool
+	// Routed is set when the output plays on the device
+	// (AudioTrack.getRoutedDevice).
+	Routed bool
 }
 
 // Command is what the phone's media controls ask of the player: those of

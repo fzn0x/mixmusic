@@ -12,10 +12,11 @@ func init() { addSettings(soundRows, 5, (*shell).outputDeviceRow) }
 
 // outputDeviceRow chooses the device MixMusic's own player plays on, in
 // Settings › Playback › Sound: the system's default, or a device by name.
-// Phones have no such row: their system routes their audio, to headphones,
-// Bluetooth or AirPlay.
+// A phone shows it while a USB DAC is plugged in, or chosen, which Android
+// 14 and later play to bit-perfect (#1198): its system routes its audio
+// otherwise, to headphones, Bluetooth or AirPlay.
 func (s *shell) outputDeviceRow(c *ui.Context) {
-	if onPhone {
+	if onPhone && !s.deviceChoice() {
 		return
 	}
 	description := outputDescription()

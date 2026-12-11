@@ -34,13 +34,40 @@ func (l *LocalFiles) loudnessPaths(id string) []string {
 	for _, t := range page.All {
 		ids = append(ids, t.ID)
 	}
-	var paths []string
+	var in []string
 	for _, tid := range l.a.copyIDs(ids) {
-		p, ok := localfiles.PathOf(tid)
-		if !ok || !inFolder(p, page.Path) || slices.Contains(paths, p) {
+		if p, ok := localfiles.PathOf(tid); ok && inFolder(p, page.Path) {
+			in = append(in, p)
+		}
+	}
+	return l.untagged(in)
+}
+
+// albumLoudnessPaths are the files of the album of id, an album of the
+// music on this computer, whose tags tell no loudness.
+func (l *LocalFiles) albumLoudnessPaths(id string) []string {
+	a, ok := l.a.localFiles.Album(id)
+	if !ok {
+		return nil
+	}
+	var in []string
+	for _, t := range a.Tracks {
+		if p, ok := localfiles.PathOf(t.ID); ok {
+			in = append(in, p)
+		}
+	}
+	return l.untagged(in)
+}
+
+// untagged are the files of in, each once, that the index has and whose
+// tags tell no loudness.
+func (l *LocalFiles) untagged(in []string) []string {
+	var paths []string
+	for _, p := range in {
+		if slices.Contains(paths, p) {
 			continue
 		}
-		if e, ok := x.Entry(p); ok && e.Skipped == "" && e.Gain == nil {
+		if e, ok := l.a.localFiles.Entry(p); ok && e.Skipped == "" && e.Gain == nil {
 			paths = append(paths, p)
 		}
 	}
@@ -60,8 +87,26 @@ func inFolder(path, dir string) bool {
 // again. It returns how many files it changed, and why the first that
 // failed did, by its name; the others are written all the same.
 func (l *LocalFiles) WriteLoudnessTags(id string, progress func(done int)) (int, error) {
+	return l.writeLoudness(l.loudnessPaths(id), progress)
+}
+
+// LoudnessTagsWantedOfAlbum counts the files of the album of id, an album
+// of the music on this computer, whose tags tell no loudness, which
+// WriteAlbumLoudnessTags writes the tags of loudness into.
+func (l *LocalFiles) LoudnessTagsWantedOfAlbum(id string) int {
+	return len(l.albumLoudnessPaths(id))
+}
+
+// WriteAlbumLoudnessTags writes the tags of loudness of the files of the
+// album of id whose tags tell none, as WriteLoudnessTags does for a
+// folder's: the album's gain is the album's measure.
+func (l *LocalFiles) WriteAlbumLoudnessTags(id string, progress func(done int)) (int, error) {
+	return l.writeLoudness(l.albumLoudnessPaths(id), progress)
+}
+
+// writeLoudness writes the tags of loudness into paths.
+func (l *LocalFiles) writeLoudness(paths []string, progress func(done int)) (int, error) {
 	x := l.a.localFiles
-	paths := l.loudnessPaths(id)
 	for _, p := range paths {
 		if !x.HasMeasure(p) {
 			l.a.measureOne(context.Background(), p, false)

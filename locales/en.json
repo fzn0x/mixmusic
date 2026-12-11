@@ -18657,6 +18657,104 @@
   "trackInfoSignedInYes": "Yes: asked for as your YouTube Music account.",
   "trackInfoSignedOut": "No: asked for signed out, as no one's account.",
   "trackInfoSource": "Source",
+  "trackInfoSpectrogram": "its spectrogram",
+  "@trackInfoSpectrogram": {
+    "description": "Track info of a file on this computer or phone, or of a download: the heading over the picture of its audio (time across, frequency up, loudness as colour) and the line under it that tells what MixMusic finds the audio really holds. Lowercase: the dialog's heading style capitalises it, as trackInfoTags."
+  },
+  "trackInfoSpectrogramLabel": "Spectrogram of its audio: time across, frequency up to {frequency}, loudness as colour",
+  "@trackInfoSpectrogramLabel": {
+    "description": "Track info: what a screen reader says of the spectrogram, the picture under trackInfoSpectrogram. {frequency} is half the file's sample rate, at the picture's top.",
+    "placeholders": {
+      "frequency": {
+        "type": "String",
+        "example": "22.05 kHz"
+      }
+    }
+  },
+  "trackInfoSpectrogramReading": "Reading all of its audio…",
+  "@trackInfoSpectrogramReading": {
+    "description": "Track info: under its spectrogram heading (trackInfoSpectrogram), while MixMusic reads the whole file to draw its spectrogram, with a progress bar beside it."
+  },
+  "trackInfoSpectrumBandLimited": "Band-limited: its audio rolls off gently from about {frequency}, as an old analogue recording's does. Not a sign of a lossy source.",
+  "@trackInfoSpectrumBandLimited": {
+    "description": "Track info, under the spectrogram (trackInfoSpectrogram): the file's audio fades out gently above {frequency}, with hiss or near silence above, as old tape recordings do. That's no sign it was made from an MP3 or another lossy file.",
+    "placeholders": {
+      "frequency": {
+        "type": "String",
+        "example": "16.9 kHz"
+      }
+    }
+  },
+  "trackInfoSpectrumBits": "Not really {depth}-bit: {zeros, plural, one {the lowest bit of its samples is} other {the lowest # bits of its samples are}} always zero, so it holds {held}-bit audio.",
+  "@trackInfoSpectrumBits": {
+    "description": "Track info, under the spectrogram (trackInfoSpectrogram), shown as a warning: a file whose format says {depth} bits a sample, as 24, holds audio of only {held} bits, as 16, made bigger: its {zeros} lowest bits, as 8, are zero in every sample. Give the forms your language needs for {zeros}.",
+    "placeholders": {
+      "depth": {
+        "type": "int",
+        "example": "24"
+      },
+      "zeros": {
+        "type": "int",
+        "example": "8"
+      },
+      "held": {
+        "type": "int",
+        "example": "16"
+      }
+    }
+  },
+  "trackInfoSpectrumCutoff": "Its audio cuts off at {frequency}, as a lossy file's does.",
+  "@trackInfoSpectrumCutoff": {
+    "description": "Track info, under the spectrogram (trackInfoSpectrogram) of an MP3, AAC, Opus or Vorbis file: its audio stops sharply at {frequency}, as these formats' encoders cut it. Expected, not a warning.",
+    "placeholders": {
+      "frequency": {
+        "type": "String",
+        "example": "16.9 kHz"
+      }
+    }
+  },
+  "trackInfoSpectrumFromLossy": "Likely made from a lossy file: its audio cuts off at {frequency}, as an MP3 of about {kbps, number, ::group-off} kbit/s does, with near silence above.",
+  "@trackInfoSpectrumFromLossy": {
+    "description": "Track info, under the spectrogram (trackInfoSpectrogram) of a FLAC, ALAC, WAV or AIFF file, shown as a warning: its audio stops sharply at {frequency}, with near silence above, where an MP3 encoder cuts at {kbps} kbit/s, as 128: the file was likely made from an MP3 or another lossy file.",
+    "placeholders": {
+      "frequency": {
+        "type": "String",
+        "example": "16.9 kHz"
+      },
+      "kbps": {
+        "type": "int",
+        "example": "128"
+      }
+    }
+  },
+  "trackInfoSpectrumFromLossyLow": "Likely made from a lossy file: its audio cuts off at {frequency}, well below half the sample rate, with near silence above.",
+  "@trackInfoSpectrumFromLossyLow": {
+    "description": "Track info, under the spectrogram (trackInfoSpectrogram) of a FLAC, ALAC, WAV or AIFF file, shown as a warning: its audio stops sharply at {frequency}, far below where a lossless recording's reaches, with near silence above: the file was likely made from an MP3 or another lossy file of a low bitrate.",
+    "placeholders": {
+      "frequency": {
+        "type": "String",
+        "example": "16.9 kHz"
+      }
+    }
+  },
+  "trackInfoSpectrumFullBand": "Full band: its audio reaches near half the sample rate, as a lossless recording's does.",
+  "@trackInfoSpectrumFullBand": {
+    "description": "Track info, under the spectrogram (trackInfoSpectrogram): the file's audio reaches near the highest frequency its sample rate holds, as a real lossless file's does."
+  },
+  "trackInfoSpectrumUnsure": "Can't tell what its audio holds: it's too short or too quiet.",
+  "@trackInfoSpectrumUnsure": {
+    "description": "Track info, under the spectrogram (trackInfoSpectrogram): the file has too little loud audio for MixMusic to tell whether it's lossless."
+  },
+  "trackInfoSpectrumUpsampled": "Likely upsampled: nothing above {frequency}, as a file of CD quality converted to a higher sample rate has.",
+  "@trackInfoSpectrumUpsampled": {
+    "description": "Track info, under the spectrogram (trackInfoSpectrogram) of a file of 88.2 kHz or more, as a warning when it's a FLAC, ALAC, WAV or AIFF file: its audio stops sharply at {frequency}, near 22 or 24 kHz, with near silence above, as a 44.1 or 48 kHz file converted to a higher rate holds: it isn't really hi-res.",
+    "placeholders": {
+      "frequency": {
+        "type": "String",
+        "example": "16.9 kHz"
+      }
+    }
+  },
   "trackInfoStereo": "Stereo",
   "trackInfoStreamNote": "It stops working after a few hours, and is tied to this network: it may carry your IP address, so share it with care.",
   "trackInfoSurround": "5.1 surround",

@@ -48,6 +48,7 @@ func (s *shell) folderTile(c *ui.Context, key string, f localfiles.TrackFolder) 
 				s.playTrackFolder(f.ID, true)
 			}
 			s.showFolderItem(m, f.Path)
+			s.loudnessTagsItem(m, f.ID, f.Name)
 		}, tileExtras{})
 	switch {
 	case play:
@@ -102,7 +103,10 @@ func (s *shell) folderPage(c *ui.Context, id string) {
 			shuffle: func() { s.shuffled(p.All) },
 		}
 		if !onPhone {
-			h.menu = func(m *ui.Menu) { s.showFolderItem(m, p.Path) }
+			h.menu = func(m *ui.Menu) {
+				s.showFolderItem(m, p.Path)
+				s.loudnessTagsItem(m, p.ID, p.Name)
+			}
 		}
 		s.collectionHead(c, h)
 		if len(p.Folders) > 0 {

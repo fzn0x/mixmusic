@@ -102,10 +102,17 @@ func TestPluginSecretsForgottenFiles(t *testing.T) {
 	keep := unavailableKeeper()
 	dir := t.TempDir()
 	ad := &Addons{&App{opts: Options{DataDir: dir, PluginSecrets: keep}}}
-	if err := ad.SecretSet("seaside", "token", "a"); err != nil {
+	// Where the system seals no files (userSealer, Windows' alone), a
+	// secret the store can't keep isn't kept at all: neither it nor its
+	// plugin's list of keys may be left in a file then.
+	err := ad.SecretSet("seaside", "token", "a")
+	if userSealer != nil && err != nil {
 		t.Fatal(err)
 	}
-	if err := ad.SecretsForget("seaside"); err != nil {
+	if userSealer == nil && err == nil {
+		t.Fatal("kept a secret with neither a store nor a sealer")
+	}
+	if err := ad.SecretsForget("seaside"); err != nil && userSealer != nil {
 		t.Fatal(err)
 	}
 	var left []string

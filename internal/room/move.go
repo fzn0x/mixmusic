@@ -28,13 +28,18 @@ func init() {
 	guestAsks["hosting"] = (*Server).hosting
 	guestAsks["reach"] = func(s *Server, c *conn, m message) { s.reachedBy(c, m.OK) }
 	hostTells["host"] = func(s *Session, m message) {
-		s.tell(Event{Kind: HostAsked, Seats: Seats{Guests: membersOfSeats(m.Seats, MaxGuests+1), Blocked: membersOfSeats(m.Blocked, maxBlocked),
+		s.keepMoveAsk(Event{Kind: HostAsked, Seats: Seats{Guests: membersOfSeats(m.Seats, MaxGuests+1), Blocked: membersOfSeats(m.Blocked, maxBlocked),
 			Muted: membersOfSeats(m.Muted, MaxGuests)}})
 	}
-	hostTells["unhost"] = func(s *Session, m message) { s.tell(Event{Kind: Unhosted}) }
+	hostTells["unhost"] = func(s *Session, m message) {
+		s.mu.Lock()
+		s.asks.move = slices.DeleteFunc(s.asks.move, func(e Event) bool { return e.Kind == HostAsked })
+		s.mu.Unlock()
+		s.tell(Event{Kind: Unhosted})
+	}
 	hostTells["reach"] = func(s *Session, m message) {
 		if key, err := remote.ParseFingerprint(m.Key); err == nil {
-			s.tell(Event{Kind: Reach, Key: key, Addr: cleanText(m.Addr, 300)})
+			s.keepMoveAsk(Event{Kind: Reach, Key: key, Addr: cleanText(m.Addr, 300)})
 		}
 	}
 	hostTells["moved"] = (*Session).moved
@@ -486,6 +491,28 @@ func (s *Session) Hosting(port int, addrs ...string) error {
 // room.
 func (s *Session) DeclineHost() error {
 	return s.f.Send(message{Type: "hosting", Reason: reasonDeclined}, s.timing.silence())
+}
+
+// keepMoveAsk keeps e, an ask of the host as the room moves, in place of
+// the one of its kind before, until it's taken, and tells it.
+func (s *Session) keepMoveAsk(e Event) {
+	s.mu.Lock()
+	s.asks.move = append(slices.DeleteFunc(s.asks.move, func(k Event) bool { return k.Kind == e.Kind }), e)
+	s.mu.Unlock()
+	s.tell(e)
+}
+
+// TakeMoveAsks returns what the host asked as the room moves, each ask
+// once: that this guest host the room (HostAsked), until the host takes
+// it back (Unhosted), and that it try the room the host moves to (Reach).
+// A guest that watches the session only once it joined takes the asks
+// the host made before then, which no watcher was told of.
+func (s *Session) TakeMoveAsks() []Event {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	asks := s.asks.move
+	s.asks.move = nil
+	return asks
 }
 
 // Reached tells the host whether this guest reaches the room it moves to.

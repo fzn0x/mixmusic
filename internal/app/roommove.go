@@ -323,13 +323,28 @@ func (a *App) reaches(ctx context.Context, key remote.Fingerprint, addr string) 
 // watchMove has this computer, a guest of the room of g in the session s,
 // open a room for it to move to, or try to reach the one it moves to, as
 // its host asks, until the session ends: one try each MoveFor at most,
-// whatever the host asks.
+// whatever the host asks. What the host asked as this computer joined,
+// before the watch, is taken too: the session keeps each ask until it's
+// taken, once.
 func (a *App) watchMove(g *guestRoom, s *room.Session) {
 	var reaching reachGate
+	take := func() {
+		for _, e := range s.TakeMoveAsks() {
+			switch e.Kind {
+			case room.HostAsked:
+				go a.askToHost(g, s, e.Seats)
+			case room.Reach:
+				if reaching.take(time.Now()) {
+					go a.reach(s.Reached, e.Key, e.Addr)
+				}
+			}
+		}
+	}
+	defer take()
 	s.Watch(func(e room.Event) {
 		switch e.Kind {
-		case room.HostAsked:
-			go a.askToHost(g, s, e.Seats)
+		case room.HostAsked, room.Reach:
+			take()
 		case room.Unhosted:
 			r := &a.room
 			r.mu.Lock()
@@ -340,10 +355,6 @@ func (a *App) watchMove(g *guestRoom, s *room.Session) {
 			}
 			if ask != nil && ask.session == s {
 				go a.answerHost(g, ask, false, false)
-			}
-		case room.Reach:
-			if reaching.take(time.Now()) {
-				go a.reach(s.Reached, e.Key, e.Addr)
 			}
 		}
 	})

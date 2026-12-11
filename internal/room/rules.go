@@ -179,6 +179,9 @@ type sessionAsks struct {
 	songs    map[int64]remote.QueueTrack
 	asking   bool
 	moved    *Move
+	// move are the host's asks as the room moves, one of each kind at
+	// most, until they're taken (move.go).
+	move []Event
 	// muted is set while the host muted this guest in the chat, and chat
 	// are the last messages it told, chatKept at most (chat.go).
 	muted bool

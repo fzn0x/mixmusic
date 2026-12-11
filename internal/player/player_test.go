@@ -529,6 +529,27 @@ func (h *harness) on(fn func(*Player)) {
 	<-done
 }
 
+// published waits until the player published the state that the work
+// queued before it left. on returns once its function ran, a moment before
+// the player publishes after it, and Flush counts that publish as a change.
+func (h *harness) published() {
+	h.t.Helper()
+	version := func() uint64 {
+		h.p.mu.Lock()
+		defer h.p.mu.Unlock()
+		return h.p.version
+	}
+	var before uint64
+	h.on(func(*Player) { before = version() })
+	deadline := time.Now().Add(5 * time.Second)
+	for version() <= before {
+		if time.Now().After(deadline) {
+			h.t.Fatal("the player didn't publish")
+		}
+		time.Sleep(time.Millisecond)
+	}
+}
+
 func track(id string, artist ...string) media.Track {
 	t := media.Track{ID: "yt:" + id, Source: media.SourceYouTube, Title: "Song " + id, DurationMs: 200000}
 	for _, a := range artist {
@@ -1787,7 +1808,8 @@ func TestFlush(t *testing.T) {
 	h.p.Enqueue(tracks("c"))
 	h.p.CycleRepeat()
 	h.p.SetVolume(0.3)
-	h.on(func(*Player) {})
+	// Nothing publishes between the two Flushes below.
+	h.published()
 	if n := h.saves(); n != 1 {
 		t.Fatalf("%d saves before Flush, want the throttle to hold them", n)
 	}

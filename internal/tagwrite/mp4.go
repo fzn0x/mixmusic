@@ -428,8 +428,10 @@ func editIlst(data []byte, t Tags, fields Fields) ([]byte, error) {
 	if fields&Lyrics != 0 {
 		text("\xa9lyr", t.lyricsText())
 	}
+	out = append(out, gainItems(t, fields)...)
 	for _, it := range items {
-		if drop[it.kind] || fields&ISRC != 0 && it.kind == "----" && freeformName(it.data) == "ISRC" {
+		if drop[it.kind] || fields&ISRC != 0 && it.kind == "----" && freeformName(it.data) == "ISRC" ||
+			fields&Loudness != 0 && it.kind == "----" && isGainKey(freeformName(it.data)) {
 			continue
 		}
 		out = append(out, boxBytes(it.kind, it.data)...)

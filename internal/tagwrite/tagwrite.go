@@ -1,11 +1,11 @@
 // Package tagwrite writes the tags of music files kept on a computer, as
 // internal/tags reads them: the title, artists, album, album artists,
-// track and disc numbers, year, genre, ISRC, cover and, of an export,
-// lyrics. It writes ID3v2 in
-// MP3 and .aac files, Vorbis comments and PICTURE blocks in FLAC files,
-// the comment header of Ogg Opus and Ogg Vorbis files, and the items of
-// an MP4 file's ilst, as M4A files hold them, of AAC or ALAC. WAV, AIFF
-// and Matroska files it leaves as they are. RemuxWebM writes the Opus of
+// track and disc numbers, year, genre, ISRC, cover, of an export, lyrics,
+// and the tags of loudness, ReplayGain's or R128's (loudness.go). It
+// writes ID3v2 in MP3 and .aac files, Vorbis comments and PICTURE blocks
+// in FLAC files, the comment header of Ogg Opus and Ogg Vorbis files, and
+// the items of an MP4 file's ilst, as M4A files hold them, of AAC or
+// ALAC. WAV, AIFF and Matroska files it leaves as they are. RemuxWebM writes the Opus of
 // a WebM file, whose tags other players don't read, as an Ogg Opus file
 // with tags, for an export.
 //
@@ -58,6 +58,10 @@ type Tags struct {
 	// as the format holds them, synchronized when they are (lyrics.go). Nil
 	// takes them away.
 	Lyrics *lyrics.Lyrics
+	// Loudness is how loud the audio is, written when Fields names
+	// Loudness: as ReplayGain's tags, or an Opus file's R128 tags
+	// (loudness.go). Nil takes them away.
+	Loudness *Gain
 }
 
 // Picture is an image a file holds.
@@ -85,6 +89,8 @@ const (
 	// Lyrics is the lyrics of the song, which All leaves out: a write of
 	// All would take away those a file holds.
 	Lyrics
+	// Loudness is the tags of loudness, which All leaves out too.
+	Loudness
 )
 
 // All are every field but Lyrics.
@@ -250,7 +256,8 @@ func wrote(got tags.Tags, t Tags, fields Fields) bool {
 		same(Album, got.Album == t.Album) && same(AlbumArtists, slices.Equal(got.AlbumArtists, t.AlbumArtists)) &&
 		same(Track, got.Track == t.Track) && same(Disc, got.Disc == t.Disc) && same(Year, got.Year == t.Year) &&
 		same(Genre, got.Genre == t.Genre || numeric(t.Genre)) && same(ISRC, got.ISRC == t.ISRC) &&
-		same(Cover, (got.Picture == nil) == (t.Cover == nil) && (t.Cover == nil || string(got.Picture.Data) == string(t.Cover.Data)))
+		same(Cover, (got.Picture == nil) == (t.Cover == nil) && (t.Cover == nil || string(got.Picture.Data) == string(t.Cover.Data))) &&
+		same(Loudness, wroteLoudness(got.Gain, t.Loudness))
 }
 
 // numeric reports whether a genre is all digits, which ID3 reads as the

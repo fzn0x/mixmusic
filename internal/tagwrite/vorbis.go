@@ -30,12 +30,16 @@ var commentKeys = []struct {
 	{ISRC, []string{"ISRC"}},
 	{Cover, []string{"METADATA_BLOCK_PICTURE", "COVERART", "COVERARTMIME"}},
 	{Lyrics, lyricsKeys},
+	{Loudness, gainKeys},
 }
 
-// comments are Vorbis comments: the vendor, and each comment as it was.
+// comments are Vorbis comments: the vendor, and each comment as it was;
+// opus is set for those of an Opus file, which hold R128's tags of
+// loudness.
 type comments struct {
 	vendor []byte
 	list   [][]byte
+	opus   bool
 }
 
 // parseComments reads Vorbis comments, and returns what follows them, as
@@ -165,6 +169,11 @@ func (c *comments) edit(t Tags, fields Fields, picture []byte) {
 	}
 	if fields&Lyrics != 0 {
 		add("LYRICS", t.lyricsText())
+	}
+	if fields&Loudness != 0 {
+		for _, kv := range gainComments(t, c.opus) {
+			add(kv[0], kv[1])
+		}
 	}
 	for _, v := range c.list {
 		if k, ok := key(v); ok && drop[k] {

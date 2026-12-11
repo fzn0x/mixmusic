@@ -54,8 +54,9 @@ type Options struct {
 	// Exclusive asks for Device to itself, with no mixing and no
 	// conversion by the system, as WASAPI's exclusive mode has it on
 	// Windows, hog mode on macOS and a card's raw device on Linux
-	// (exclusive.go): on phones, and on the default device that plays in
-	// Device's place, the stream plays shared.
+	// (exclusive.go), and Android 14 and later a USB DAC bit-perfect
+	// (phone.go): on iPhones, on the phone itself, and on the default
+	// device that plays in Device's place, the stream plays shared.
 	Exclusive bool
 	// Bits is the bits of a sample of what an Exclusive stream plays, 0
 	// for floating-point samples or none known: the device takes the

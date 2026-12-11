@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"math"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -25,8 +26,19 @@ type fakePhone struct {
 	writes        []int     // the bytes of each write
 	held          int
 	waiting       int // writes waiting for room
+	// What it did on a USB device: the device it opened, "" while it
+	// plays on the phone, in format, and the bytes written to it.
+	device      string
+	format      usbFormat
+	deviceOpens int
+	raw         []byte
 	// What it does.
 	openErr, writeErr error
+	// usb are the USB devices it lists, route how it plays one it opens,
+	// deviceErr why it can't open one.
+	usb       []usbDevice
+	route     usbRoute
+	deviceErr error
 }
 
 func newFakePhone() *fakePhone {
@@ -39,8 +51,38 @@ func (f *fakePhone) Open(rate, ahead int) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.rate, f.ahead = rate, ahead
+	f.device, f.format, f.held = "", usbFormat{}, 0
+	if errors.Is(f.writeErr, errDeviceGone) {
+		f.writeErr = nil
+	}
 	f.opens++
 	return f.openErr
+}
+
+func (f *fakePhone) Devices() []usbDevice {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return slices.Clone(f.usb)
+}
+
+func (f *fakePhone) OpenDevice(id string, format usbFormat, ahead int) (usbRoute, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.deviceOpens++
+	if f.deviceErr != nil {
+		return usbRoute{}, f.deviceErr
+	}
+	f.rate, f.ahead = format.rate, ahead
+	f.device, f.format, f.held = id, format, 0
+	return f.route, nil
+}
+
+// frame is the bytes of a frame the fake takes now. Under mu.
+func (f *fakePhone) frame() int {
+	if f.device == "" {
+		return 8
+	}
+	return f.format.channels * f.format.samples.bytes()
 }
 
 func (f *fakePhone) Write(b []byte) error {
@@ -56,10 +98,14 @@ func (f *fakePhone) Write(b []byte) error {
 		return f.writeErr
 	}
 	f.writes = append(f.writes, len(b))
-	for i := 0; i+4 <= len(b); i += 4 {
-		f.samples = append(f.samples, math.Float32frombits(binary.NativeEndian.Uint32(b[i:])))
+	if f.device != "" {
+		f.raw = append(f.raw, b...)
+	} else {
+		for i := 0; i+4 <= len(b); i += 4 {
+			f.samples = append(f.samples, math.Float32frombits(binary.NativeEndian.Uint32(b[i:])))
+		}
 	}
-	f.held += len(b) / 8
+	f.held += len(b) / f.frame()
 	f.changed.Broadcast()
 	return nil
 }

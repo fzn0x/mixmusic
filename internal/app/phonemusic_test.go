@@ -183,3 +183,58 @@ func TestPhoneMusicDir(t *testing.T) {
 		}
 	}
 }
+
+// TestPhoneMusicSharedStorage reads the songs of the other folders of
+// Android's shared storage, as Download, with those of Music (#1238), and
+// passes over the folders of the apps' data, of photos and hidden ones.
+func TestPhoneMusicSharedStorage(t *testing.T) {
+	root := t.TempDir()
+	data, err := os.ReadFile(filepath.Join("..", "..", "flac", "testdata", "stereo-16.flac"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, song := range map[string]string{
+		"Music":         "Slow Tide.flac",
+		"Download":      "Low Water.flac",
+		"Notifications": "Bell.flac",
+		"Android":       "Data.flac",
+		"DCIM":          "Camera.flac",
+		".thumbnails":   "Hidden.flac",
+	} {
+		dir := filepath.Join(root, name)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, song), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a, err := New(Options{DataDir: filepath.Join(root, "data"), CacheDir: filepath.Join(root, "cache"), Builtin: builtin.FS, Version: "test",
+		PhoneMusic: &PhoneMusicOptions{Dir: filepath.Join(root, "Music"), Storage: root}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(a.Close)
+	l := &LocalFiles{a}
+	if got := l.PhoneFolders(); len(got) != 4 || got[0] != filepath.Join(root, "Music") {
+		t.Errorf("PhoneFolders = %q, want Music first, then Download, Notifications and data", got)
+	}
+	a.startLocalFiles()
+	untilTitles(t, l, "Bell", "Low Water", "Slow Tide")
+}
+
+// TestSharedStorage finds the shared storage on Android alone.
+func TestSharedStorage(t *testing.T) {
+	env := map[string]string{}
+	getenv := func(k string) string { return env[k] }
+	if got := sharedStorage("android", getenv); got != "/sdcard" {
+		t.Errorf("android = %q", got)
+	}
+	env["EXTERNAL_STORAGE"] = "/storage/emulated/0"
+	if got := sharedStorage("android", getenv); got != "/storage/emulated/0" {
+		t.Errorf("android with EXTERNAL_STORAGE = %q", got)
+	}
+	if got := sharedStorage("ios", getenv); got != "" {
+		t.Errorf("ios = %q", got)
+	}
+}

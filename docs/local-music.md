@@ -74,18 +74,21 @@ queue. The settings keep it, as `leftOutFolders`, `skipShorter` and
 
 ## On phones and tablets
 
-A phone or a tablet has one folder of music, and Library › On this device
-shows its songs:
+A phone or a tablet has folders of music you don't choose, and Library › On
+this device shows their songs:
 
 - **Android**: the device's Music folder, which you fill from a computer
-  over USB or with another app. MixMusic asks first: Allow shows
+  over USB or with another app, and the other folders of its shared
+  storage, as Download, Notifications or a chat app's folder. Folders
+  of Android's apps' data, photos and hidden folders are passed over, and a
+  folder you add later is read at the next scan. MixMusic asks first: Allow shows
   Android's prompt. If you turned it down, allow it in Android's Settings
   › Apps › MixMusic › Permissions.
 - **iPhone and iPad**: MixMusic's folder in the Files app, under On My
   iPhone or On My iPad. Put songs there, or use Add songs in MixMusic,
   which copies the songs you pick into it.
 
-Settings › Playback › Music on this device shows the folder, with how
+Settings › Playback › Music on this device shows each folder, with how
 many tracks it holds, how many files it skipped and how many folders in
 it can't be read, as on a computer, and the same ways. There is no folder
 to add or remove there, or to leave out: the system decides where an app

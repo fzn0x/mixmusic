@@ -1,8 +1,9 @@
 package app
 
-// The music on a phone (#902). A phone has one folder of music, which the
+// The music on a phone (#902). A phone has folders of music, which the
 // user doesn't choose: on Android, the shared Music folder, which other
-// apps and a computer over USB fill, and which MixMusic reads once the
+// apps and a computer over USB fill, and the other folders of the shared
+// storage, as Download (#1238), which MixMusic reads once the
 // user lets it (internal/phonemedia); on iPhone and iPad, MixMusic's own
 // folder, which the Files app shows under On My iPhone › MixMusic and
 // opens in place, and where Add songs copies the songs the user picks.
@@ -18,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 
@@ -41,6 +43,9 @@ type PhoneMusicOptions struct {
 	// Access is Android's permission: nil reads the folder as iOS does,
 	// asking nothing.
 	Access MediaAccess
+	// Storage is the shared storage whose other folders are read too, as
+	// Android's /sdcard: "" reads Dir alone.
+	Storage string
 }
 
 // phoneMusicDir is the phone's folder of music here (phoneMusicDirOn).
@@ -66,6 +71,45 @@ func phoneMusicDirOn(goos string, getenv func(string) string, path func(mygo.Pat
 		return path(mygo.PathDocuments)
 	}
 	return path(mygo.PathMusic)
+}
+
+// sharedStorage is the root of the shared storage on Android, whose
+// folders hold the songs other apps and the user put there: Download, the
+// recordings, a chat app's folder, not only Music (#1238).
+func sharedStorage(goos string, getenv func(string) string) string {
+	if goos != "android" {
+		return ""
+	}
+	if root := getenv("EXTERNAL_STORAGE"); root != "" {
+		return root
+	}
+	return "/sdcard"
+}
+
+// notMusicFolders are the folders of the shared storage that hold no songs
+// of the user's: Android's own for the apps' data, which it lets no other
+// app read, and those of photos, which the scan would walk for nothing.
+var notMusicFolders = []string{"Android", "DCIM", "Pictures"}
+
+// sharedFolders are the folders to read in the shared storage root: music
+// first, as the folder the phone's songs are added to, then every other
+// folder in it but hidden ones and notMusicFolders. A folder that comes
+// later is read at the next scan.
+func sharedFolders(root, music string) []string {
+	out := []string{music}
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return out
+	}
+	for _, e := range entries {
+		name := e.Name()
+		dir := filepath.Join(root, name)
+		if !e.IsDir() || strings.HasPrefix(name, ".") || slices.ContainsFunc(notMusicFolders, func(n string) bool { return strings.EqualFold(n, name) }) || filepath.Clean(dir) == filepath.Clean(music) {
+			continue
+		}
+		out = append(out, dir)
+	}
+	return out
 }
 
 // phoneMedia is what the app keeps of the phone's music: the permission,
@@ -117,25 +161,45 @@ func (a *App) phoneFolder() string {
 	return dir
 }
 
-// musicFolders are the folders whose music the library holds: the
-// settings' on a computer, and on a phone its own folder, once the user
-// lets MixMusic read it.
-func (a *App) musicFolders(s settings.Settings) []string {
-	if !a.readsPhone() {
-		return s.Clean().MusicFolders
-	}
+// phoneFolders are the folders of music on the phone: its folder, and on
+// Android the other folders of the shared storage too (#1238), as songs
+// come to Download and other places, not only to Music.
+func (a *App) phoneFolders() []string {
 	dir := a.phoneFolder()
 	if dir == "" {
 		return nil
 	}
+	root := ""
+	if o := a.opts.PhoneMusic; o != nil {
+		root = o.Storage
+	} else {
+		root = sharedStorage(runtime.GOOS, os.Getenv)
+	}
+	if root == "" {
+		return []string{dir}
+	}
+	return sharedFolders(root, dir)
+}
+
+// musicFolders are the folders whose music the library holds: the
+// settings' on a computer, and on a phone its own, once the user
+// lets MixMusic read them.
+func (a *App) musicFolders(s settings.Settings) []string {
+	if !a.readsPhone() {
+		return s.Clean().MusicFolders
+	}
 	if acc := a.mediaAccess(); acc != nil && !acc.Granted() {
 		return nil
 	}
-	return []string{dir}
+	return a.phoneFolders()
 }
 
 // PhoneFolder is the phone's folder of music, "" on a computer.
 func (l *LocalFiles) PhoneFolder() string { return l.a.phoneFolder() }
+
+// PhoneFolders are the folders of music on the phone, the one songs are
+// added to first.
+func (l *LocalFiles) PhoneFolders() []string { return l.a.phoneFolders() }
 
 // PhoneAllowed reports whether MixMusic may read the phone's songs:
 // Android asks the user first, and iOS and computers never.

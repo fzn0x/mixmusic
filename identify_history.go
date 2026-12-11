@@ -149,7 +149,7 @@ func (s *shell) identifiedRow(c *ui.Context, e app.Identified) {
 				s.notes = append(s.notes, notice(locales.IdentifiedLiked(t.Title)))
 			})
 		}
-		s.iconButton(c, "identified-menu-"+e.ID, "more", locales.CompactHeadMore(song.Title), false, 18).Menu(func(m *ui.Menu) {
+		s.rowMenu(c, s.iconButton(c, "identified-menu-"+e.ID, "more", locales.CompactHeadMore(song.Title), false, 18), "identified-menu-"+e.ID, func(m *ui.Menu) {
 			if m.Item(locales.LibraryDeleteItem()).Chosen() {
 				if err := s.a.DeleteIdentified(e.ID); err != nil {
 					s.notes = append(s.notes, noticeOf(err))

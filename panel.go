@@ -246,7 +246,7 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 		// A finger has no right click, and holding an entry drags it: on a
 		// phone or a tablet the menu has a button, as a track's row has.
 		if onPhone {
-			s.iconButton(c, "q-more-"+it.UID, "more", locales.TracksMoreFor(t.Title), false, 18).Menu(menu)
+			s.rowMenu(c, s.iconButton(c, "q-more-"+it.UID, "more", locales.TracksMoreFor(t.Title), false, 18), "q-more-"+it.UID, menu)
 		}
 	})
 }

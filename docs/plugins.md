@@ -5,7 +5,8 @@ A plugin adds to MixMusic: a page, a command, an item in the menu of every
 track, a widget on the
 [now playing page](getting-started.md#up-next-lyrics-and-now-playing), a
 [source of lyrics](#lyrics-sources), a [translator of
-lyrics](#lyrics-translators). It is a folder holding a manifest
+lyrics](#lyrics-translators), a [source of music](#music-sources). It is
+a folder holding a manifest
 and an ES module, written in TypeScript and compiled to the JavaScript
 MixMusic runs:
 
@@ -39,7 +40,7 @@ author to move them to the API of this page.
 before they enable it: `playback` (controls the player), `network` (talks to
 the internet), `localnetwork` (talks to apps on this computer), `notifications`
 (shows desktop notifications), `storage`
-(keeps values), `lyrics` (sees the lyrics of what plays, to translate them). They are shown, not enforced: every plugin can use the
+(keeps values, or [secrets](#secrets)), `lyrics` (sees the lyrics of what plays, to translate them). They are shown, not enforced: every plugin can use the
 whole API, which is why MixMusic asks the user to trust a plugin before
 enabling it.
 
@@ -72,7 +73,7 @@ export default function activate(api: MixMusicAPI) {
 ```
 
 Everything a plugin adds through the API (pages, sidebar items, commands,
-track actions, widgets, sources and translators of lyrics and listeners) is removed for it
+track actions, widgets, sources and translators of lyrics, sources of music and listeners) is removed for it
 when it stops, and its timers stop: return a function only for what else
 you started.
 
@@ -126,12 +127,14 @@ its artists name the show.
 | `api.lyrics` | `addSource`, a [source of lyrics](#lyrics-sources) MixMusic asks as it asks its own, and `addTranslator`, a [translator of lyrics](#lyrics-translators) the user can choose in Unison's place |
 | `api.library` | liked and disliked songs (`isLiked`, `setLiked`, `isDisliked`, `setDisliked`), and the user's mixes; while Settings › Playback skips disliked songs, `api.player.next()` passes over them as Next does, and they never fire `trackchange` |
 | `api.playlists` | `addSource`, a source that reads the playlists someone else made on Spotify, which the user copies into a mix: see [Playlists someone else made](#playlists-someone-else-made) |
+| `api.music` | `addSource`, a source of music: a service's search, albums, artists, playlists and the audio of its tracks, with its user's own keys: see [Music sources](#music-sources) |
 | `api.ui` | `toast`, `navigate`, `theme`, `addSidebarItem`, `addPage`, `addTrackAction`, `addWidget`, and the elements pages show |
 | `api.clips` | `addSource`, a source of songs' own clips, which loop on the now playing page: see [Songs' clips](#songs-clips) |
 | `api.commands` | `register` a command of the command palette, with an optional shortcut |
 | `api.net` | `connect`, a TCP socket to an app on this computer, and to no other computer: see [Lighting your devices with OpenRGB](#lighting-your-devices-with-openrgb) |
 | `api.settings` | the user's settings, read only |
 | `api.storage` | strings, or JSON, the plugin keeps between runs, up to 1 MB |
+| `api.secrets` | strings the plugin keeps in the system's credential store, as a sign-in: see [Secrets](#secrets) |
 | `api.notify`, `api.openExternal` | a desktop notification; a web page in the browser |
 
 ### Pages and widgets
@@ -336,8 +339,9 @@ api.playlists.addSource({
 ### Tracks
 
 Tracks have an `id` whose prefix tells their service: `yt:` for YouTube
-Music, `sp:` for Spotify. A track's `source` says the same: `youtube` or
-`spotify`.
+Music, `sp:` for Spotify, and the source's own for a [source of
+music](#music-sources) a plugin adds, as `hifi.music:`. A track's `source`
+says the same: `youtube`, `spotify` or `hifi.music`.
 
 ```js
 api.ui.addTrackAction({
@@ -346,6 +350,140 @@ api.ui.addTrackAction({
   run: (track) => api.openExternal(`https://duckduckgo.com/?q=${encodeURIComponent(`${track.title} ${track.artists[0]?.name ?? ""}`)}`),
 });
 ```
+
+### Music sources
+
+A plugin may add a source of music: a service MixMusic's own code leaves
+out, which the plugin reaches with its user's own account and keys. Its
+songs, albums, artists and playlists join search, and its tracks go
+wherever a track goes: the queue, mixes, likes, the history and Stats.
+MixMusic plays their audio in its own engine, from the address the source
+gives, so that the equalizer, crossfades, Even loudness, the visualizer
+and the offline cache work as for any track. The source answers with its
+service's own IDs, as `album`, `artist`, `playlist` and `stream` are asked
+by them:
+
+```js
+const service = async (path) => {
+  const token = await api.secrets.get("token"); // the user's own sign-in
+  const res = await fetch(`https://api.example.com/v1${path}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`the service answered ${res.status}`);
+  return await res.json();
+};
+const track = (t) => ({
+  id: t.id,
+  title: t.title,
+  artists: [{ id: t.artistId, name: t.artist }],
+  album: { id: t.albumId, name: t.album },
+  durationMs: t.seconds * 1000,
+  artwork: t.cover, // an https address
+  isrc: t.isrc,
+});
+
+api.music.addSource({
+  id: "music",
+  name: "Example Music",
+  icon: svgString,
+  async search(query) {
+    const found = await service(`/search?q=${encodeURIComponent(query)}`);
+    return {
+      tracks: found.tracks.map(track),
+      albums: found.albums.map((a) => ({ id: a.id, title: a.title, artists: [a.artist], artwork: a.cover })),
+    };
+  },
+  async album(id) {
+    const a = await service(`/albums/${id}`);
+    return a && { id, title: a.title, artists: [a.artist], artwork: a.cover, tracks: a.tracks.map(track) };
+  },
+  async stream(id) {
+    const s = await service(`/tracks/${id}/stream?quality=lossless`);
+    if (!s) return null; // none of its audio: it plays from its recording
+    return { url: s.url, headers: { Authorization: `Bearer ${await api.secrets.get("token")}` }, format: s.codec, sampleRate: s.rate };
+  },
+});
+```
+
+- **Its IDs.** MixMusic gives the source's items IDs of the source's own
+  prefix, the plugin's ID and the source's joined by a dot, as
+  `example-music.music:1234` for the item `1234` of the source `music` of
+  the plugin `example-music`, and the same `source`, `example-music.music`.
+  However the item travels, a queue, a mix or a like, its ID comes back
+  to the source, which gets its own ID again.
+- **Where it shows.** Search, under All music, has a section of each
+  source, with its name and its icon: its songs, its albums, its artists
+  and its playlists. Their pages open as a service's. A source without an
+  `album` function has none of its albums in search, and its tracks'
+  albums open nothing; the same goes for `artist` and `playlist`. Track
+  info names the source and its plugin, "Example Music (My Plugin)", and
+  the stream: its format, bitrate and sample rate, as `stream` told
+  them.
+- **What it answers.** Search results, tracks, albums, artists and
+  playlists, of the shapes of `MusicResults`, `MusicTrack`, `MusicAlbum`,
+  `MusicArtist` and `MusicPlaylist` in the [SDK](../sdk/index.d.ts): an
+  artist or an album may be its name alone, and artwork its https address
+  alone. Artwork and links at other addresses than https are left out,
+  and items of no ID or no title; a search gives 100 of each kind at
+  most, a playlist 20,000 tracks. `album`, `artist` and `playlist` answer
+  `null` for one the service doesn't have.
+- **Its audio.** `stream(id, track)` gets the track's own ID, and the
+  track as plugins see tracks, and answers the https address of its
+  audio, with the `headers` to fetch it with, as the user's sign-in, and
+  what Track info tells of it: `format`, `bitrate` in kbit/s and
+  `sampleRate` in Hz. FLAC, WAV, MP3, Opus and Vorbis in Ogg, and AAC in
+  MP4 play; audio under DRM can't come this way. MixMusic asks as the
+  track starts, and asks again for an address more than a minute old, as
+  a service's last minutes; it sets `Range` itself. Once the audio came
+  whole, the [offline cache](library.md#the-offline-cache) keeps it, and it
+  plays from there next, without the network or the plugin.
+- **No audio.** A source without `stream`, or whose `stream` answers
+  `null` for a track, has the track play from its recording on YouTube
+  Music, found by its title, artists, length and ISRC as a Spotify
+  track's is: a source can be a catalogue alone.
+- **Time.** `search`, `album`, `artist` and `stream` get 30 seconds,
+  `playlist` 2 minutes. One that throws, rejects or takes longer fails
+  what it was asked for, and the windows say why, naming the source and
+  its plugin: "Example Music (My Plugin) couldn't answer: the service
+  answered 401".
+- **While its plugin is off.** The source's tracks stay where they're
+  kept. Those the offline cache holds play; the queue passes over the
+  others, saying to turn the plugin on, as their pages do.
+- **Keys and the marketplace.** Each user brings their own account and
+  keys: keep a sign-in with [`api.secrets`](#secrets), not in
+  `api.storage`. A source that reaches its service otherwise than through
+  what the service documents for apps isn't listed in the
+  [marketplace](marketplace.md#what-a-plugin-can-do), and MixMusic's own
+  code has none of these services in it.
+- **Not yet.** Casting the source's tracks, and playing them in [Listen
+  with friends](listen-with-friends.md), as for the music server.
+- **Away.** `addSource` returns the function that takes the source away;
+  it goes too as the plugin stops.
+
+### Secrets
+
+`api.secrets` keeps strings in the system's credential store, as MixMusic
+keeps its own sign-ins: the login Keychain on macOS, the Credential
+Manager on Windows, the Secret Service on Linux. It's for a sign-in to a
+service, a token or a key the user brings, which `api.storage` would keep
+in a file:
+
+```js
+await api.secrets.set("token", token); // once the user signed in
+const token = await api.secrets.get("token"); // undefined when there is none
+await api.secrets.delete("token"); // as the user signs out
+```
+
+- **Its size.** A secret is a string of 2,560 bytes at most, the most the
+  Credential Manager keeps, under a key of letters, digits, dots, dashes
+  and underscores, 64 at most. A plugin's secrets are apart from the
+  others'.
+- **Without a credential store,** as on Linux without a Secret Service,
+  they're kept as MixMusic keeps its own: sealed for the Windows user, or
+  in a file the user alone may read.
+- **They stay** once the plugin is removed, as what it keeps in
+  `api.storage` does, so that installing it again keeps its sign-in, and
+  backups carry none. A plugin that keeps them says `storage` in its
+  `permissions`.
 
 ### Lyrics sources
 

@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Capas em movimento",
   "movingCoversShow": "Mostrar capas em movimento",
   "musicServer": "Servidor de música",
+  "musicSourceFailed": "{source} não conseguiu responder: {reason}",
+  "musicSourceOff": "Ative o plugin {plugin} para tocar e abrir as músicas dele",
   "mygo.alreadyExists": "Já existe um item chamado “{name}” neste local. Deseja substituí-lo?",
   "mygo.alreadyExistsDetail": "Substituí-lo sobrescreve o conteúdo atual dele.",
   "mygo.appName": "MixMusic",

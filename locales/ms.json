@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Kulit bergerak",
   "movingCoversShow": "Tunjuk kulit bergerak",
   "musicServer": "Pelayan muzik",
+  "musicSourceFailed": "{source} tidak dapat menjawab: {reason}",
+  "musicSourceOff": "Hidupkan pemalam {plugin} untuk memainkan dan membuka muziknya",
   "mygo.alreadyExists": "Item bernama “{name}” sudah wujud di lokasi ini. Adakah anda mahu menggantikannya?",
   "mygo.alreadyExistsDetail": "Menggantikannya menulis ganti kandungannya sekarang.",
   "mygo.appName": "MixMusic",

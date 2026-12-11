@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "עטיפות נעות",
   "movingCoversShow": "הצגת עטיפות נעות",
   "musicServer": "שרת מוזיקה",
+  "musicSourceFailed": "{source} לא הצליח להשיב: {reason}",
+  "musicSourceOff": "יש להפעיל את הפלאגין {plugin} כדי לנגן ולפתוח את המוזיקה שלו",
   "mygo.alreadyExists": "פריט בשם \"{name}\" כבר קיים במיקום הזה. האם להחליף אותו?",
   "mygo.alreadyExistsDetail": "החלפה תדרוס את התוכן הנוכחי שלו.",
   "mygo.appName": "MixMusic",

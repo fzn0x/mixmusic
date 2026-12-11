@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Liikuvad kaanepildid",
   "movingCoversShow": "Näita liikuvaid kaanepilte",
   "musicServer": "Muusikaserver",
+  "musicSourceFailed": "{source} ei saanud vastata: {reason}",
+  "musicSourceOff": "Lülita plugin {plugin} sisse, et selle muusikat mängida ja avada",
   "mygo.alreadyExists": "Nimega „{name}” üksus on selles asukohas juba olemas. Kas soovid selle asendada?",
   "mygo.alreadyExistsDetail": "Asendamine kirjutab selle praeguse sisu üle.",
   "mygo.appName": "MixMusic",

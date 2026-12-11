@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "جلدهای متحرک",
   "movingCoversShow": "نمایش جلدهای متحرک",
   "musicServer": "سرور موسیقی",
+  "musicSourceFailed": "{source} نتوانست پاسخ دهد: {reason}",
+  "musicSourceOff": "برای پخش و باز کردن موسیقی پلاگین {plugin}، آن را روشن کنید",
   "mygo.alreadyExists": "موردی با نام «{name}» از قبل در این مکان هست. می‌خواهید جایگزین شود؟",
   "mygo.alreadyExistsDetail": "جایگزینی محتوای فعلی آن را بازنویسی می‌کند.",
   "mygo.appName": "MixMusic",

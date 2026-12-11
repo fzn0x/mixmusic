@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "චලනය වන කවර",
   "movingCoversShow": "චලනය වන කවර පෙන්වන්න",
   "musicServer": "සංගීත සේවාදායකය",
+  "musicSourceFailed": "{source} හට පිළිතුරු දිය නොහැකි විය: {reason}",
+  "musicSourceOff": "එහි සංගීතය වාදනය කිරීමට සහ විවෘත කිරීමට {plugin} ප්ලගිනය සක්‍රිය කරන්න",
   "mygo.alreadyExists": "“{name}” නමින් අයිතමයක් මෙම ස්ථානයේ දැනටමත් පවතී. ඔබට එය ප්‍රතිස්ථාපනය කිරීමට අවශ්‍යද?",
   "mygo.alreadyExistsDetail": "එය ප්‍රතිස්ථාපනය කිරීම එහි වත්මන් අන්තර්ගතය උඩින් ලියයි.",
   "mygo.camelCase": "Camel Case",

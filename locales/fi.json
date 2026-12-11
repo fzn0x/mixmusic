@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Liikkuvat kannet",
   "movingCoversShow": "Näytä liikkuvat kannet",
   "musicServer": "Musiikkipalvelin",
+  "musicSourceFailed": "{source} ei pystynyt vastaamaan: {reason}",
+  "musicSourceOff": "Ota laajennus {plugin} käyttöön, niin voit toistaa ja avata sen musiikkia",
   "mygo.alreadyExists": "Tässä sijainnissa on jo kohde nimeltä ”{name}”. Haluatko korvata sen?",
   "mygo.alreadyExistsDetail": "Korvaaminen ylikirjoittaa sen nykyisen sisällön.",
   "mygo.appName": "MixMusic",

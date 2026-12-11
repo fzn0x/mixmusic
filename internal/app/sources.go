@@ -2,9 +2,11 @@ package app
 
 // The sources MixMusic reaches through an API with a sign-in of its own
 // (internal/sources), beside YouTube Music, Spotify and the music on this
-// computer: the user's music server (#641). Each part of the app routes an
-// item of such a source by its ID to the source the user signed in to,
-// here: its pages, its search, its library, its likes and its audio.
+// computer: the user's music server (#641), and the sources of music
+// plugins add (#918, musicplugins.go). Each part of the app routes an item
+// of such a source by its ID to the source the user signed in to, or the
+// plugin that runs it, here: its pages, its search, its library, its likes
+// and its audio.
 
 import (
 	"context"
@@ -19,16 +21,21 @@ import (
 )
 
 // apiSource reports whether the items of source come of a source MixMusic
-// reaches through its API, with a sign-in of its own.
-func apiSource(source media.Source) bool { return source == media.SourceServer }
+// reaches through its API, with a sign-in of its own, or of a plugin's
+// source of music.
+func apiSource(source media.Source) bool { return source == media.SourceServer || source.FromPlugin() }
 
 // sourceOf returns the source of the items of source, once the user signed
-// in to it: false for a source of another kind, or signed out.
+// in to it, or while the plugin that adds it runs: false for a source of
+// another kind, or signed out.
 func (a *App) sourceOf(source media.Source) (sources.Source, bool) {
 	if source == media.SourceServer {
 		if c := a.serverConnection(); c != nil {
 			return c.src, true
 		}
+	}
+	if s, ok := a.musicPlugins.get(source); ok {
+		return pluginMusic{s}, true
 	}
 	return nil, false
 }
@@ -38,15 +45,22 @@ func (a *App) sourceOf(source media.Source) (sources.Source, bool) {
 var errSourceSignedOut = errors.New("sign in to your music server again")
 
 // signedOutOf is why an item of source can't open while the user isn't
-// signed in to it, in the windows' words.
-func signedOutOf(media.Source) error {
+// signed in to it, or its plugin is off, in the windows' words.
+func (a *App) signedOutOf(source media.Source) error {
+	if source.FromPlugin() {
+		return a.pluginSourceOff(source)
+	}
 	return worded(errSourceSignedOut.Error(), locales.ServerSignedOut(), errSourceSignedOut)
 }
 
 // sourceErr is err, of a call of source, in the words the windows say:
 // one of the network's marks the source down, as one that doesn't answer,
-// and any answer marks it up.
+// and any answer marks it up. A plugin's source tells what its plugin
+// said.
 func (a *App) sourceErr(source media.Source, err error) error {
+	if source.FromPlugin() {
+		return a.pluginSourceErr(source, err)
+	}
 	c := a.serverConnection()
 	if source != media.SourceServer || c == nil {
 		return err
@@ -68,7 +82,7 @@ func fromSource[T any](a *App, source media.Source, ask func(sources.Source) (T,
 	src, ok := a.sourceOf(source)
 	if !ok {
 		var zero T
-		return zero, signedOutOf(source)
+		return zero, a.signedOutOf(source)
 	}
 	v, err := ask(src)
 	return v, a.sourceErr(source, err)
@@ -82,12 +96,17 @@ func (c *Catalog) Sourced(source media.Source) bool {
 }
 
 // SourceName names the source of source as it tells its name, as
-// "Navidrome", "" while the user isn't signed in to it.
+// "Navidrome", "" while the user isn't signed in to it. A plugin's source
+// of music is named as its plugin names it, or after its plugin while it
+// is off.
 func (c *Catalog) SourceName(source media.Source) string {
 	if source == media.SourceServer {
 		if conn := c.a.serverConnection(); conn != nil {
 			return conn.creds.Name
 		}
+	}
+	if source.FromPlugin() {
+		return c.a.pluginSourceName(source)
 	}
 	return ""
 }

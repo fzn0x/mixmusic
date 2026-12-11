@@ -17,11 +17,14 @@
 // MixMusic runs the JavaScript a plugin's TypeScript compiles to.
 // Everything a plugin adds through the API (sidebar items, pages, track
 // actions, widgets, commands, sources and translators of lyrics,
-// sources of playlists, and listeners) is removed for it when it stops, and its timers stop. See
+// sources of playlists, sources of music, and listeners) is removed for it when it stops, and its timers stop. See
 // docs/plugins.md.
 
-/** A service tracks come from; "local" is a mix made in MixMusic. */
-export type Source = "youtube" | "spotify" | "local";
+/**
+ * A service tracks come from; "local" is a mix made in MixMusic, "file" the music on this computer and "server" the
+ * user's music server. A source of music a plugin adds is "<plugin id>.<source id>", as "hifi.music".
+ */
+export type Source = "youtube" | "spotify" | "local" | "file" | "server" | `${string}.${string}`;
 
 export interface Image {
   url: string;
@@ -35,7 +38,10 @@ export interface Ref {
   name: string;
 }
 
-/** A track. Its id starts with its service: "yt:" for YouTube Music, "sp:" for Spotify. */
+/**
+ * A track. Its id starts with its service: "yt:" for YouTube Music, "sp:" for Spotify, and the source's own, as
+ * "hifi.music:", for a source of music a plugin adds, its service's own ID after the colon.
+ */
 export interface Track {
   id: string;
   source: Source;
@@ -323,6 +329,130 @@ export interface PlaylistSource {
   read(query: PlaylistQuery): SourcePlaylist | null | undefined | Promise<SourcePlaylist | null | undefined>;
 }
 
+/** A link to an artist or an album of a source of music a plugin adds: its service's own ID and its name, or its name alone. */
+export type MusicRef = string | { id?: string; name: string };
+
+/** Artwork a source of music gives: its sizes, or one https address alone. Addresses that aren't https are left out. */
+export type MusicArtwork = string | Image[];
+
+/**
+ * A track a source of music a plugin adds answers with, by its service's own ID: MixMusic gives it its source's,
+ * "<plugin id>.<source id>:<id>", which comes back to the source wherever the track is kept. One of no id or no title is
+ * left out.
+ */
+export interface MusicTrack {
+  id: string;
+  title: string;
+  /** Its artists, the first first; their ids link to the source's artists, where it has an artist function. */
+  artists?: MusicRef[];
+  /** Its album; the id links to the source's album, where it has an album function. */
+  album?: MusicRef | null;
+  durationMs?: number;
+  artwork?: MusicArtwork;
+  explicit?: boolean;
+  /** Its https address on its service's website. */
+  url?: string;
+  /** Its International Standard Recording Code, as "GBAYE0601498", which finds its recording on YouTube Music. */
+  isrc?: string;
+  trackNumber?: number;
+  discNumber?: number;
+  year?: string | number;
+}
+
+/** An album a source of music answers with; its tracks on its page, none in a list. */
+export interface MusicAlbum {
+  id: string;
+  title: string;
+  artists?: MusicRef[];
+  kind?: "album" | "single" | "ep";
+  year?: string | number;
+  artwork?: MusicArtwork;
+  trackCount?: number;
+  tracks?: MusicTrack[];
+  url?: string;
+  explicit?: boolean;
+}
+
+/** An artist a source of music answers with; their songs and albums on their page, none in a list. */
+export interface MusicArtist {
+  id: string;
+  name: string;
+  artwork?: MusicArtwork;
+  subtitle?: string;
+  description?: string;
+  topTracks?: MusicTrack[];
+  albums?: MusicAlbum[];
+  singles?: MusicAlbum[];
+  url?: string;
+}
+
+/** A playlist a source of music answers with; its tracks on its page, 20,000 at most, none in a list. */
+export interface MusicPlaylist {
+  id: string;
+  title: string;
+  description?: string;
+  owner?: string;
+  artwork?: MusicArtwork;
+  trackCount?: number;
+  tracks?: MusicTrack[];
+  url?: string;
+}
+
+/** What a source of music found: 100 of each kind at most. Albums, artists and playlists show where it reads them. */
+export interface MusicResults {
+  tracks?: MusicTrack[];
+  albums?: MusicAlbum[];
+  artists?: MusicArtist[];
+  playlists?: MusicPlaylist[];
+}
+
+/**
+ * Where the audio of a track is: an https address, which MixMusic fetches with the headers given and plays in its
+ * engine, so that the equalizer, crossfades, Even loudness, the visualizer and the offline cache work. FLAC, WAV, MP3,
+ * Opus and Vorbis in Ogg, and AAC in MP4 play; audio under DRM doesn't.
+ */
+export interface MusicStream {
+  url: string;
+  /** Headers of its requests, as a sign-in: MixMusic sets Range and how the audio comes itself. */
+  headers?: Record<string, string>;
+  /** What Track info tells of it: its kind, as "flac", its bitrate in kbit/s and its sample rate in Hz. */
+  format?: string;
+  bitrate?: number;
+  sampleRate?: number;
+}
+
+/** An answer of a source of music, at once or as a promise: null for none. */
+export type MusicAnswer<T> = T | null | undefined | Promise<T | null | undefined>;
+
+/**
+ * A source of music a plugin adds (api.music.addSource): a service's search, albums, artists, playlists and the audio of
+ * its tracks, by the service's own IDs. Each function is called with the source as this, and may throw, or reject, with
+ * why it can't answer, which MixMusic shows, naming the source and its plugin. Search, album, artist and stream get 30
+ * seconds, playlist 2 minutes.
+ */
+export interface MusicSource {
+  /** Lowercase letters, digits and dashes, unique among the plugin's sources. */
+  id: string;
+  /** Its name, as its service's, which search and Track info show: at most 60 characters. */
+  name: string;
+  /** The SVG of its 24×24 icon, drawn in currentColor, beside its section of search. */
+  icon?: string;
+  /** Finds its songs, albums, artists and playlists. */
+  search(query: string): MusicAnswer<MusicResults>;
+  /** Reads the album of the service's own ID, with its tracks: without this function, the source's albums link nowhere. */
+  album?(id: string): MusicAnswer<MusicAlbum>;
+  /** Reads the artist of the service's own ID, with their songs and albums. */
+  artist?(id: string): MusicAnswer<MusicArtist>;
+  /** Reads the playlist of the service's own ID, with its tracks. */
+  playlist?(id: string): MusicAnswer<MusicPlaylist>;
+  /**
+   * Finds the audio of the track of the service's own ID, which plays, as MixMusic has it: null for one it gives none
+   * of, as one its service keeps under DRM, which plays from its recording on YouTube Music, found by its title,
+   * artists, length and ISRC. Without this function, every track of the source plays so.
+   */
+  stream?(id: string, track: Track): MusicAnswer<MusicStream>;
+}
+
 /**
  * What a translator of lyrics a plugin adds is told besides the lines it
  * translates.
@@ -577,6 +707,19 @@ export interface MixMusicAPI {
   };
 
   /**
+   * Sources of music beside MixMusic's own, as a service its code leaves out, which the plugin reaches with its user's
+   * own keys: their tracks go wherever a track goes, the queue, mixes, likes and the history.
+   */
+  music: {
+    /**
+     * Adds a source of music: search shows a section of what it finds, its albums, artists and playlists open as
+     * pages, and its tracks play in MixMusic's engine from the streams it gives. Returns the function that takes it
+     * away; it goes too as the plugin stops, and its tracks wait for it to run again.
+     */
+    addSource(source: MusicSource): () => void;
+  };
+
+  /**
    * Playlists MixMusic can't read itself, as one someone else made on Spotify, which Spotify shows apps none of the
    * tracks of: the user copies them into a mix from their page, or their link, through the sources plugins add.
    */
@@ -656,6 +799,18 @@ export interface MixMusicAPI {
     delete(key: string): Promise<void>;
     getJSON<T>(key: string, fallback: T): Promise<T>;
     setJSON(key: string, value: unknown): Promise<void>;
+  };
+
+  /**
+   * Secrets the plugin keeps between runs in the system's credential store, as MixMusic keeps its own sign-ins: a
+   * sign-in to a service, or a key the user brings, which api.storage would keep in a file. Each is a string of 2,560
+   * bytes at most, under a key of letters, digits, dots, dashes and underscores, 64 at most, apart from other plugins'.
+   * They stay once the plugin is removed, as its storage does, and backups carry none.
+   */
+  secrets: {
+    get(key: string): Promise<string | undefined>;
+    set(key: string, value: string): Promise<void>;
+    delete(key: string): Promise<void>;
   };
 
   /** Shows a desktop notification. */

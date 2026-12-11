@@ -49,7 +49,7 @@ var playArtistID = func(s *shell, id string, shuffled bool) {
 // as it was for the others.
 func (s *shell) artistPlay(h *headProps, a media.Artist) {
 	if a.SongsID != "" || a.Source == media.SourceFile && len(a.TopTracks) > 0 ||
-		(a.Source == media.SourceSpotify || a.Source == media.SourceServer) && len(a.Albums)+len(a.Singles) > 0 {
+		(a.Source == media.SourceSpotify || a.Source == media.SourceServer || a.Source.FromPlugin()) && len(a.Albums)+len(a.Singles) > 0 {
 		h.playLabel = locales.LibraryPlay()
 		h.play = func() { playAllSongs(s, a, false) }
 		h.shuffle = func() { playAllSongs(s, a, true) }

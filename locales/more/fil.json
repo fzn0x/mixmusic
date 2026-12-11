@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Mga gumagalaw na cover",
   "movingCoversShow": "Ipakita ang mga gumagalaw na cover",
   "musicServer": "Music server",
+  "musicSourceFailed": "Hindi nakasagot ang {source}: {reason}",
+  "musicSourceOff": "I-on ang plugin na {plugin} para patugtugin at buksan ang musika nito",
   "mygo.alreadyExists": "May item nang may pangalang “{name}” sa lokasyong ito. Gusto mo bang palitan ito?",
   "mygo.alreadyExistsDetail": "Mapapalitan ang kasalukuyan nitong laman kapag pinalitan ito.",
   "mygo.camelCase": "Camel Case",

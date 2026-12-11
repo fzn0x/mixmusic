@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "움직이는 커버",
   "movingCoversShow": "움직이는 커버 표시",
   "musicServer": "음악 서버",
+  "musicSourceFailed": "{source}이(가) 응답하지 못했습니다: {reason}",
+  "musicSourceOff": "음악을 재생하고 열려면 {plugin} 플러그인을 켜세요",
   "mygo.alreadyExists": "이 위치에 “{name}” 항목이 이미 있습니다. 바꾸시겠습니까?",
   "mygo.alreadyExistsDetail": "바꾸면 현재 내용을 덮어씁니다.",
   "mygo.appName": "MixMusic",

@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Подвижни насловни слики",
   "movingCoversShow": "Прикажи подвижни насловни слики",
   "musicServer": "Музички сервер",
+  "musicSourceFailed": "{source} не можеше да одговори: {reason}",
+  "musicSourceOff": "Вклучете го приклучокот {plugin} за да ја пуштате и отворате неговата музика",
   "mygo.alreadyExists": "Ставка со име „{name}“ веќе постои на оваа локација. Дали сакате да ја замените?",
   "mygo.alreadyExistsDetail": "Заменувањето ја пребришува нејзината сегашна содржина.",
   "mygo.appName": "MixMusic",

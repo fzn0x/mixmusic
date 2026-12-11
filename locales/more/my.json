@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "လှုပ်ရှားမျက်နှာဖုံးပုံများ",
   "movingCoversShow": "လှုပ်ရှားမျက်နှာဖုံးပုံများကို ပြရန်",
   "musicServer": "ဂီတဆာဗာ",
+  "musicSourceFailed": "{source} က ပြန်မဖြေနိုင်ပါ - {reason}",
+  "musicSourceOff": "၎င်း၏ သီချင်းများကို နားထောင်ရန်နှင့် ကြည့်ရန် {plugin} ပလပ်အင်ကို ဖွင့်ပါ",
   "mygo.alreadyExists": "“{name}” အမည်ရှိ အရာတစ်ခု ဤနေရာတွင် ရှိပြီးသားဖြစ်သည်။ ၎င်းကို အစားထိုးလိုပါသလား။",
   "mygo.alreadyExistsDetail": "အစားထိုးလျှင် ၎င်း၏ လက်ရှိအကြောင်းအရာကို ထပ်ရေးမည်။",
   "mygo.camelCase": "Camel Case",

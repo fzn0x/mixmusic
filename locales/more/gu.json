@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "ચાલતાં કવર",
   "movingCoversShow": "ચાલતાં કવર બતાવો",
   "musicServer": "મ્યુઝિક સર્વર",
+  "musicSourceFailed": "{source} જવાબ આપી શક્યું નહીં: {reason}",
+  "musicSourceOff": "તેનું સંગીત વગાડવા અને ખોલવા માટે {plugin} પ્લગઇન ચાલુ કરો",
   "mygo.alreadyExists": "આ સ્થાન પર “{name}” નામની આઇટમ પહેલેથી છે. શું તમે તેને બદલવા માગો છો?",
   "mygo.alreadyExistsDetail": "તેને બદલવાથી તેની હાલની સામગ્રી પર ઓવરરાઇટ થાય છે.",
   "mygo.camelCase": "કૅમલ કેસ",

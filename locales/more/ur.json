@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "متحرک کور",
   "movingCoversShow": "متحرک کور دکھائیں",
   "musicServer": "میوزک سرور",
+  "musicSourceFailed": "{source} جواب نہیں دے سکا: {reason}",
+  "musicSourceOff": "اس کی موسیقی چلانے اور کھولنے کے لیے پلگ اِن {plugin} آن کریں",
   "mygo.alreadyExists": "اس جگہ “{name}” نام کی ایک چیز پہلے سے موجود ہے۔ کیا آپ اسے بدلنا چاہتے ہیں؟",
   "mygo.alreadyExistsDetail": "اسے بدلنے سے اس کا موجودہ مواد مٹ جائے گا۔",
   "mygo.camelCase": "کیمل کیس",

@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Mozgó borítók",
   "movingCoversShow": "Mozgó borítók megjelenítése",
   "musicServer": "Zeneszerver",
+  "musicSourceFailed": "{source} nem tudott válaszolni: {reason}",
+  "musicSourceOff": "Kapcsolja be a(z) {plugin} beépülőt a zenéje lejátszásához és megnyitásához",
   "mygo.alreadyExists": "Ezen a helyen már létezik „{name}” nevű elem. Le szeretné cserélni?",
   "mygo.alreadyExistsDetail": "A lecserélése felülírja a jelenlegi tartalmát.",
   "mygo.appName": "MixMusic",

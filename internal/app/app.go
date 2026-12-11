@@ -134,6 +134,9 @@ type Options struct {
 	// listen and keep its key in place of the network and the credential
 	// store: tests set it (remote.go).
 	Remote *RemoteOptions
+	// PluginSecrets, when set, keeps the secrets of plugins in place of
+	// the system's credential store: tests set it (pluginsecrets.go).
+	PluginSecrets SecretKeeper
 	// PhoneMusic, when set, has the app read its music as a phone does,
 	// from the folder it names: tests set it (phonemusic.go).
 	PhoneMusic *PhoneMusicOptions
@@ -421,6 +424,9 @@ type App struct {
 	librefm librefmState
 	// server is the user's own music server (server.go).
 	server serverState
+	// musicPlugins are the sources of music plugins add
+	// (musicplugins.go).
+	musicPlugins musicPlugins
 	// started is the ID of the track whose start the reports told last
 	// (startOf).
 	started    string

@@ -151,8 +151,8 @@ func sameLook(a, b media.Track) bool {
 // noteCached records a track readied to play from the audio of src, as
 // Prepare found it, for the list of the cache's tracks, beside the
 // player: a stream of YouTube that isn't live, of a track that isn't an
-// episode, or a track of the user's music server, by the name the cache
-// keeps its audio by.
+// episode, or a track of the user's music server, or of a plugin's source
+// that plays its audio, by the name the cache keeps its audio by.
 func (a *App) noteCached(t media.Track, src PlaybackSource, err error) {
 	if err != nil || src.Mode != PlaybackStream || src.Live || src.File || t.IsEpisode() || t.Source == media.SourceFile {
 		return
@@ -161,6 +161,10 @@ func (a *App) noteCached(t media.Track, src PlaybackSource, err error) {
 		if key := a.cachedKey(t); key != "" {
 			a.recordBeside(key, t)
 		}
+		return
+	}
+	if source, native, perr := media.ParseID(src.Track.ID); perr == nil && source.FromPlugin() {
+		a.recordBeside(pluginCacheKey(source, native), t)
 		return
 	}
 	source, video, perr := media.ParseID(src.Track.ID)

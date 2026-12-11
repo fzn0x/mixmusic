@@ -10344,7 +10344,7 @@
   "lyricsSourceOn": "on",
   "lyricsSourcePluginName": "{name} ({plugin})",
   "@lyricsSourcePluginName": {
-    "description": "A source of lyrics a plugin adds, as Settings › Playback › Lyrics sources lists it, and as the menu of the lyrics sources, its button and the results of lyricsSearchTitle name it. {name} is the name the plugin gives the source, {plugin} the plugin's name.",
+    "description": "A source of lyrics a plugin adds, as Settings › Playback › Lyrics sources lists it, and as the menu of the lyrics sources, its button and the results of lyricsSearchTitle name it; and a source of music a plugin adds, as Track info's source and musicSourceFailed name it. {name} is the name the plugin gives the source, {plugin} the plugin's name.",
     "placeholders": {
       "name": {
         "type": "String",
@@ -10637,7 +10637,7 @@
   },
   "lyricsTranslatorTooLong": "it took too long",
   "@lyricsTranslatorTooLong": {
-    "description": "Why a translator a plugin adds failed, as the reason in lyricsTranslatorFailed: it didn't answer in time. A lowercase fragment."
+    "description": "Why a translator a plugin adds failed, as the reason in lyricsTranslatorFailed, or a source of music a plugin adds, as the reason in musicSourceFailed: it didn't answer in time. A lowercase fragment."
   },
   "lyricsTranslatorWaiting": "{translator} is translating the lyrics…",
   "@lyricsTranslatorWaiting": {
@@ -11493,6 +11493,30 @@
   "musicServer": "Music server",
   "@musicServer": {
     "description": "The name of the user's own music server, Navidrome, another Subsonic server or Jellyfin, as a source: the group's title in Settings › Accounts, the Library's pivot, the section of search, and Track info's source."
+  },
+  "musicSourceFailed": "{source} couldn't answer: {reason}",
+  "@musicSourceFailed": {
+    "description": "Error where a source of music a plugin adds failed: its section of search, a page of its album, artist or playlist, and a notice as one of its tracks can't play. {source} is the source with its plugin, as lyricsSourcePluginName names it; {reason} is why, what the plugin said, or lyricsTranslatorTooLong.",
+    "placeholders": {
+      "source": {
+        "type": "String",
+        "example": "Archive (Archive Music)"
+      },
+      "reason": {
+        "type": "String",
+        "example": "the service answered 401"
+      }
+    }
+  },
+  "musicSourceOff": "Turn on the plugin {plugin} to play and open its music",
+  "@musicSourceOff": {
+    "description": "A notice as the queue passes over the tracks of a source of music a plugin adds while that plugin is off or removed, and the error of a page of the source's album, artist or playlist then. {plugin} is the plugin's name.",
+    "placeholders": {
+      "plugin": {
+        "type": "String",
+        "example": "Archive Music"
+      }
+    }
   },
   "nativeCrashMessage": "It kept a report of what happened, {report}, in its logs folder. Reporting it on GitHub, with that file attached, helps fix it.",
   "@nativeCrashMessage": {

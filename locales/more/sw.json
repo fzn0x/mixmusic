@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Majalada yanayosonga",
   "movingCoversShow": "Onyesha majalada yanayosonga",
   "musicServer": "Seva ya muziki",
+  "musicSourceFailed": "{source} imeshindwa kujibu: {reason}",
+  "musicSourceOff": "Washa programu-jalizi {plugin} ili kucheza na kufungua muziki wake",
   "mygo.alreadyExists": "Kipengee chenye jina “{name}” tayari kipo mahali hapa. Ungependa kukibadilisha?",
   "mygo.alreadyExistsDetail": "Kukibadilisha kunafuta maudhui yake ya sasa.",
   "mygo.camelCase": "Camel Case",

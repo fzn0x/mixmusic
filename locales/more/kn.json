@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "ಚಲಿಸುವ ಕವರ್‌ಗಳು",
   "movingCoversShow": "ಚಲಿಸುವ ಕವರ್‌ಗಳನ್ನು ತೋರಿಸಿ",
   "musicServer": "ಸಂಗೀತ ಸರ್ವರ್",
+  "musicSourceFailed": "{source} ಉತ್ತರಿಸಲು ಆಗಲಿಲ್ಲ: {reason}",
+  "musicSourceOff": "ಇದರ ಸಂಗೀತವನ್ನು ಪ್ಲೇ ಮಾಡಲು ಮತ್ತು ತೆರೆಯಲು {plugin} ಪ್ಲಗಿನ್ ಆನ್ ಮಾಡಿ",
   "mygo.alreadyExists": "“{name}” ಹೆಸರಿನ ಐಟಂ ಈ ಸ್ಥಳದಲ್ಲಿ ಈಗಾಗಲೇ ಇದೆ. ನೀವು ಅದನ್ನು ಬದಲಾಯಿಸಲು ಬಯಸುವಿರಾ?",
   "mygo.alreadyExistsDetail": "ಅದನ್ನು ಬದಲಾಯಿಸಿದರೆ ಅದರ ಪ್ರಸ್ತುತ ವಿಷಯಗಳು ಓವರ್‌ರೈಟ್ ಆಗುತ್ತವೆ.",
   "mygo.camelCase": "ಕ್ಯಾಮೆಲ್ ಕೇಸ್",

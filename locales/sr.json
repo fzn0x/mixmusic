@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Покретни омоти",
   "movingCoversShow": "Прикажи покретне омоте",
   "musicServer": "Музички сервер",
+  "musicSourceFailed": "Извор {source} није могао да одговори: {reason}",
+  "musicSourceOff": "Укључите плагин {plugin} да бисте пуштали и отварали његову музику",
   "mygo.alreadyExists": "У овој локацији већ постоји ставка под именом „{name}”. Желите ли да је замените?",
   "mygo.alreadyExistsDetail": "Замена пребрисује њен тренутни садржај.",
   "mygo.appName": "MixMusic",

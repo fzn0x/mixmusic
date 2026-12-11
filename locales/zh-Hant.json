@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "動態封面",
   "movingCoversShow": "顯示動態封面",
   "musicServer": "音樂伺服器",
+  "musicSourceFailed": "{source} 無法回應：{reason}",
+  "musicSourceOff": "請開啟外掛程式 {plugin}，才能播放和開啟它的音樂",
   "mygo.alreadyExists": "此位置已有名為「{name}」的項目。要取代它嗎？",
   "mygo.alreadyExistsDetail": "取代會覆寫它目前的內容。",
   "mygo.appName": "MixMusic",

@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Қозғалатын мұқабалар",
   "movingCoversShow": "Қозғалатын мұқабаларды көрсету",
   "musicServer": "Музыка сервері",
+  "musicSourceFailed": "{source} жауап бере алмады: {reason}",
+  "musicSourceOff": "Оның музыкасын ойнату және ашу үшін {plugin} плагинін қосыңыз",
   "mygo.alreadyExists": "Бұл орында «{name}» атты элемент бұрыннан бар. Оны ауыстырғыңыз келе ме?",
   "mygo.alreadyExistsDetail": "Ауыстыру оның қазіргі мазмұнын қайта жазады.",
   "mygo.camelCase": "Camel Case",

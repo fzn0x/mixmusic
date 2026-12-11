@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Rörliga omslag",
   "movingCoversShow": "Visa rörliga omslag",
   "musicServer": "Musikserver",
+  "musicSourceFailed": "{source} kunde inte svara: {reason}",
+  "musicSourceOff": "Slå på pluginet {plugin} för att spela och öppna dess musik",
   "mygo.alreadyExists": "Ett objekt med namnet ”{name}” finns redan på den här platsen. Vill du ersätta det?",
   "mygo.alreadyExistsDetail": "Om du ersätter det skrivs dess nuvarande innehåll över.",
   "mygo.appName": "MixMusic",

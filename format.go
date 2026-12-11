@@ -112,7 +112,8 @@ func artworkURL(images []media.Image, size int) string {
 	return sorted[len(sorted)-1].URL
 }
 
-// sourceName names a service.
+// sourceName names a service, or a source of music a plugin adds
+// (musicsources.go).
 func sourceName(s media.Source) string {
 	switch s {
 	case media.SourceSpotify:
@@ -123,6 +124,9 @@ func sourceName(s media.Source) string {
 		return locales.FormatThisComputer()
 	case media.SourceServer:
 		return locales.MusicServer()
+	}
+	if s.FromPlugin() {
+		return pluginSourceName(s)
 	}
 	return "MixMusic"
 }

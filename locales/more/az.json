@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Hərəkətli üz qabıqları",
   "movingCoversShow": "Hərəkətli üz qabıqlarını göstər",
   "musicServer": "Musiqi serveri",
+  "musicSourceFailed": "{source} cavab verə bilmədi: {reason}",
+  "musicSourceOff": "Musiqisini oxutmaq və açmaq üçün {plugin} plaginini yandırın",
   "mygo.alreadyExists": "Bu yerdə “{name}” adlı element artıq var. Onu əvəz etmək istəyirsiniz?",
   "mygo.alreadyExistsDetail": "Əvəz etmək onun cari məzmununun üzərinə yazır.",
   "mygo.camelCase": "Camel Case",

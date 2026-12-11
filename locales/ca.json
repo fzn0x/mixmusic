@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Portades en moviment",
   "movingCoversShow": "Mostra les portades en moviment",
   "musicServer": "Servidor de música",
+  "musicSourceFailed": "{source} no ha pogut respondre: {reason}",
+  "musicSourceOff": "Activa el connector {plugin} per reproduir i obrir-ne la música",
   "mygo.alreadyExists": "Ja hi ha un element anomenat «{name}» en aquesta ubicació. Vols substituir-lo?",
   "mygo.alreadyExistsDetail": "Si el substitueixes, se sobreescriu el seu contingut actual.",
   "mygo.appName": "MixMusic",

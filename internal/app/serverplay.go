@@ -91,6 +91,9 @@ func (a *App) serverCached(c *serverConn, native string, q sources.Quality, any 
 // sourcedOffline reports whether a track of a source reached by its API
 // plays without it: the offline cache holds it.
 func (a *App) sourcedOffline(t media.Track) bool {
+	if t.Source.FromPlugin() {
+		return a.pluginOffline(t)
+	}
 	c := a.serverConnection()
 	_, native, err := media.ParseID(t.ID)
 	if t.Source != media.SourceServer || c == nil || err != nil {
@@ -116,6 +119,9 @@ const serverDownFor = time.Minute
 // player.SourceDown, so that the queue passes over its other tracks the
 // cache doesn't hold; while the network is gone, with player.ErrOffline.
 func (a *App) prepareSourced(ctx context.Context, track media.Track) (PlaybackSource, error) {
+	if track.Source.FromPlugin() {
+		return a.preparePluginTrack(ctx, track)
+	}
 	_, native, err := media.ParseID(track.ID)
 	if err != nil {
 		return PlaybackSource{}, err
@@ -158,9 +164,12 @@ func serverStreamKey(native string, q sources.Quality) string {
 // source: the offline cache's copy, else the stream prepareSourced found,
 // or one found now, which joins the cache once it came whole.
 func (a *App) openSourced(ctx context.Context, source media.Source, native string, interrupted func() bool) (audio.Source, error) {
+	if source.FromPlugin() {
+		return a.openPluginTrack(ctx, source, native, interrupted)
+	}
 	c := a.serverConnection()
 	if source != media.SourceServer || c == nil {
-		return nil, signedOutOf(source)
+		return nil, a.signedOutOf(source)
 	}
 	q := a.serverQuality()
 	if path, ok := a.serverCached(c, native, q, a.offline() || c.isDown()); ok {

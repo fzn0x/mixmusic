@@ -2535,6 +2535,8 @@
   "movingCoversGroup": "动态封面",
   "movingCoversShow": "显示动态封面",
   "musicServer": "音乐服务器",
+  "musicSourceFailed": "{source} 无法回应：{reason}",
+  "musicSourceOff": "请打开插件 {plugin}，才能播放和打开它的音乐",
   "mygo.alreadyExists": "此位置已存在名为“{name}”的项目。要替换它吗？",
   "mygo.alreadyExistsDetail": "替换将覆盖它当前的内容。",
   "mygo.appName": "MixMusic",

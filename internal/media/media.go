@@ -47,8 +47,12 @@ func Owned(source Source) bool { return source == SourceFile || source == Source
 // ErrBadID is returned for IDs that name no source.
 var ErrBadID = errors.New("media: malformed id")
 
-// ID returns the ID of an item of source whose own ID is native.
+// ID returns the ID of an item of source whose own ID is native. The
+// sources plugins add are their own prefix (PluginSource).
 func ID(source Source, native string) string {
+	if source.FromPlugin() {
+		return string(source) + ":" + native
+	}
 	return prefixes[source] + ":" + native
 }
 
@@ -62,6 +66,9 @@ func ParseID(id string) (Source, string, error) {
 		if p == prefix {
 			return source, native, nil
 		}
+	}
+	if source := Source(prefix); source.FromPlugin() {
+		return source, native, nil
 	}
 	return "", "", ErrBadID
 }

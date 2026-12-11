@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "គម្របមានចលនា",
   "movingCoversShow": "បង្ហាញគម្របមានចលនា",
   "musicServer": "ម៉ាស៊ីនមេតន្ត្រី",
+  "musicSourceFailed": "{source} មិនអាចឆ្លើយតបបានទេ៖ {reason}",
+  "musicSourceOff": "បើកកម្មវិធីជំនួយ {plugin} ដើម្បីចាក់ និងបើកតន្ត្រីរបស់វា",
   "mygo.alreadyExists": "ធាតុដែលមានឈ្មោះ “{name}” មានរួចហើយនៅក្នុងទីតាំងនេះ។ តើអ្នកចង់ជំនួសវាទេ?",
   "mygo.alreadyExistsDetail": "ការជំនួសវានឹងសរសេរជាន់ខ្លឹមសារបច្ចុប្បន្នរបស់វា។",
   "mygo.camelCase": "Camel Case",

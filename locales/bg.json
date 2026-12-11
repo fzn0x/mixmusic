@@ -2533,6 +2533,8 @@
   "movingCoversGroup": "Движещи се обложки",
   "movingCoversShow": "Показване на движещите се обложки",
   "musicServer": "Музикален сървър",
+  "musicSourceFailed": "{source} не успя да отговори: {reason}",
+  "musicSourceOff": "Включете приставката {plugin}, за да пускате и отваряте музиката ѝ",
   "mygo.alreadyExists": "В това местоположение вече има елемент с име „{name}“. Искате ли да го замените?",
   "mygo.alreadyExistsDetail": "Заменянето презаписва сегашното му съдържание.",
   "mygo.appName": "MixMusic",

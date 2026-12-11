@@ -39,7 +39,8 @@ func TestControlsCoverOfADownloadOffline(t *testing.T) {
 	a.downloads.Add([]media.Track{track}, "best")
 	a.downloads.Start()
 	url := track.Artwork[0].URL
-	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(2 * time.Millisecond) {
+	// A busy runner takes a while for a download, as withDownloads waits.
+	for deadline := time.Now().Add(20 * time.Second); ; time.Sleep(2 * time.Millisecond) {
 		if _, ok := a.downloads.ArtworkFile(url); ok && a.downloads.Status().Tracks == 1 {
 			break
 		}

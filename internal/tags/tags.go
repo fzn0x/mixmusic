@@ -1,10 +1,12 @@
 // Package tags reads the tags of music files kept on a computer: the
 // title, artists, album, album artists, track and disc numbers, year,
-// genre, ISRC, lyrics and cover a file tells of itself. It reads ID3v2 and ID3v1 tags, as MP3
-// and .aac files have them, and WAV and AIFF files in a chunk, the items
-// of an MP4 file's ilst, Vorbis comments and pictures, as FLAC, Opus and
-// Vorbis files have them, the INFO list of a WAV file, the NAME and AUTH
-// chunks of an AIFF file, and the Tags of a Matroska or WebM file.
+// genre, ISRC, lyrics and cover a file tells of itself, and how loud its
+// audio is, as its ReplayGain or R128 tags tell (gain.go). It reads ID3v2
+// and ID3v1 tags, as MP3 and .aac files have them, and WAV and AIFF files
+// in a chunk, an MP3 file's APEv2 tag, the items of an MP4 file's ilst,
+// Vorbis comments and pictures, as FLAC, Opus and Vorbis files have them,
+// the INFO list of a WAV file, the NAME and AUTH chunks of an AIFF file,
+// and the Tags of a Matroska or WebM file.
 //
 // Files on disk can be broken, or made to break what reads them: the
 // sizes it reads are bounded, so that a corrupt one cannot allocate much
@@ -67,6 +69,12 @@ type Tags struct {
 	lyricsRank, syncedRank int
 	// Picture is the cover, the front cover when the file tells which.
 	Picture *Picture
+	// Gain is how loud the file's audio is, as its ReplayGain or R128 tags
+	// tell (gain.go): nil when they tell nothing.
+	Gain *Gain
+	// gains are the values of its tags of loudness, by their names in
+	// upper case, as they are read, which resolveGain reads at the end.
+	gains map[string]string
 }
 
 // Picture is an image a file holds.
@@ -122,14 +130,18 @@ func Read(r io.ReadSeeker) (Tags, error) {
 	case n >= 8 && mp4Box(string(head[4:8])):
 		err = f.mp4(&t)
 	case known, n >= 2 && head[0] == 0xFF && head[1]&0xE0 == 0xE0:
-		// MP3, which may have an ID3v1 tag at its end too.
-		err = f.id3v1(&t)
+		// MP3, which may have an ID3v1 tag at its end too, and an APEv2
+		// tag before it.
+		if err = f.id3v1(&t); err == nil {
+			err = f.ape(&t)
+		}
 	default:
 		return Tags{}, ErrUnknown
 	}
 	if err != nil {
 		return Tags{}, err
 	}
+	t.resolveGain(f.opus)
 	return t, nil
 }
 
@@ -146,6 +158,9 @@ func mp4Box(kind string) bool {
 type file struct {
 	r    io.ReadSeeker
 	size int64
+	// opus is set for an Ogg Opus file, whose R128 tags tell its
+	// loudness (gain.go).
+	opus bool
 }
 
 // readAt reads len(b) bytes at offset off.

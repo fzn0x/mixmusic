@@ -66,6 +66,7 @@ func (f *file) ogg(t *Tags) error {
 	if !opus && !bytes.HasPrefix(head.Data, []byte("\x01vorbis")) {
 		return nil
 	}
+	f.opus = opus
 	p, err := r.ReadPacket()
 	if err != nil {
 		return nil
@@ -119,6 +120,8 @@ func comments(b []byte, t *Tags) {
 			t.setAdvisory(key, values[key]...)
 		case isLyricsKey(key):
 			t.setLyrics(key, values[key]...)
+		case gainKeys[key]:
+			t.setGain(key, values[key]...)
 		case key == "METADATA_BLOCK_PICTURE":
 			for _, v := range values[key] {
 				if raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(v)); err == nil {

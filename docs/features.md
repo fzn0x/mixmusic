@@ -218,7 +218,7 @@ Music files from your own folders, played like any other track.
 - **[Tracks join your library](local-music.md#what-they-do-and-dont-do).** Music on this computer joins the queue, your mixes and your liked songs like any other track. *Built in* · since 0.5.10
 - **[Edit a song's tags](local-music.md#edit-tags).** Changes a song's title, artists, album, track numbers, year, genre and cover, written safely into the file. *A track's menu* · since 0.5.11
 - **[Edit an album](local-music.md#edit-tags).** Changes what the songs of an album share, as its title, album artist, year and cover, in one go. *An album's menu, An album's page* · since 0.5.11
-- **[Write ReplayGain tags](local-music.md#edit-tags).** Writes how loud MixMusic measured the songs of a folder into their tags, so other players and devices level them too. *A folder's menu* · since 0.5.15
+- **[Write ReplayGain tags](local-music.md#edit-tags).** Writes how loud MixMusic measured the songs of a folder or an album into their tags, so other players and devices level them too. *A folder's menu, An album's menu* · since 0.5.15
 - **[Move to album](local-music.md#edit-tags).** Files a song under another album of your library, or under a new one. *A track's menu* · since 0.5.11
 - **[Copies of one song](local-music.md#copies-of-one-song).** Shows a song held as an MP3 and a FLAC once, and plays the best copy. *Library › On this computer, Search* · since 0.5.11
 - **[Play or link a copy](local-music.md#copies-of-one-song).** Plays a chosen copy, shows copies side by side, and links or unlinks copies by hand. *A track's menu* · since 0.5.11

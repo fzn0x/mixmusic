@@ -3,5 +3,5 @@
   R128, taken in the background after each scan and kept, so only a
   changed file is measured again. Keep albums' dynamics plays the songs
   of an album played in order at the album's loudness, Track info says
-  where a file's loudness comes from, and a folder's menu writes
-  ReplayGain tags of the measures into its songs. (#923)
+  where a file's loudness comes from, and a folder's or an
+  album's menu writes ReplayGain tags of the measures into its songs. (#923)

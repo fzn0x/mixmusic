@@ -26,8 +26,9 @@ func downloadedForExport(t *testing.T, tracks []media.Track) *App {
 	t.Cleanup(a.downloads.Close)
 	a.downloads.Add(tracks, "best")
 	a.downloads.Start()
-	// Each download asks YouTube 3 s after the one before.
-	for deadline := time.Now().Add(time.Duration(len(tracks)) * 5 * time.Second); a.downloads.Status().Tracks < len(tracks); time.Sleep(2 * time.Millisecond) {
+	// Each download asks YouTube 3 s after the one before, and a busy
+	// runner takes a while for each: as withDownloads waits.
+	for deadline := time.Now().Add(time.Duration(len(tracks)) * 20 * time.Second); a.downloads.Status().Tracks < len(tracks); time.Sleep(2 * time.Millisecond) {
 		if time.Now().After(deadline) {
 			t.Fatalf("the downloads didn't finish: %+v", a.downloads.Status())
 		}

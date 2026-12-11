@@ -106,7 +106,9 @@ func TestPhoneMusicFilesApp(t *testing.T) {
 	phoneFilesApp = true
 	s, tt, dir := phoneMusicShell(t, nil)
 	// As MixMusic reads its folders as it starts, which test windows don't.
-	s.svc.LocalFiles.Rescan()
+	// The song shows before the scan ends, as it saves the index, and while
+	// it runs, Settings › Playback tells of it in place of the folder's text.
+	waitScanned(t, s)
 	untilText(t, s, tt, "Slow Tide")
 	show(s, tt, "/settings/playback")
 	reveal(tt, s.lk.words(locales.PhoneMusicSettingsGroup()))

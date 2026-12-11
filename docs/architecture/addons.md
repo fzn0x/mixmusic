@@ -24,6 +24,30 @@
   `playlistio.Checked` holds its songs to what a list's file gives, and
   they start an import of #613, remembered by the playlist's ID, so the
   same playlist copied again goes to the same mix.
+- **Music sources from plugins** (#918): the sources of music plugins
+  add (`internal/plugins/music.go`) are the app's
+  `PluginMusicSource`s (`internal/app/musicplugins.go`), which join and
+  leave as their plugins start and stop. Each is a `sources.Source`, as
+  the music server is ([sources.md](sources.md)): its items carry IDs of
+  its own prefix, `<plugin>.<source>:` (`media.PluginSource`), which the
+  app routes back to it, its search, album, artist and playlist posted
+  to its plugin's loop and awaited, 30 seconds at most, 2 minutes for a
+  playlist, their answers read through JSON into `media`'s shapes, the
+  service's IDs prefixed, links kept only to the kinds the source reads,
+  artwork and links at https only. Its stream answers an https address
+  with headers, a `sources.Stream` whose `Authorize` sets them but those
+  the engine's requests set; `null` is `app.ErrNoStream`.
+  `internal/app/pluginplay.go` plays it: the offline cache first, by
+  `stream.TrackKey("plg", …)`, else the stream found as the track was
+  prepared, while under a minute old, else one asked anew, read by a
+  `sources.Reader` that gives the cache the whole audio; a track of no
+  stream plays from its recording on YouTube Music (`errPlaysRecording`
+  falls through to `PrepareStream`'s match). While its plugin is off, a
+  track the cache doesn't hold fails with a `player.SourceDown`.
+  `api.secrets` keeps a plugin's secrets as MixMusic keeps its own
+  (`internal/app/pluginsecrets.go`): each a `secretStore` of its own,
+  "plugin <plugin> <key>" in the credential store, or a file of
+  `plugin-secrets/` where there is none.
 - **`internal/plugins`** runs the plugins the user enabled, each in a
   JavaScript runtime of its own, [sobek](https://github.com/grafana/sobek)
   (a fork of goja with ES modules), on a goroutine of its own: their

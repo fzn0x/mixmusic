@@ -3,7 +3,10 @@
 A source of music beside YouTube Music, Spotify and the music on this
 computer, which MixMusic reaches through its API with a sign-in of its
 own: the user's own music server (#641), Navidrome or another Subsonic
-server, or Jellyfin; SoundCloud (#316) is to take the same way.
+server, or Jellyfin; SoundCloud (#316) is to take the same way. The
+sources of music plugins add (#918) take it too, as
+[the add-ons' part](addons.md) tells: their items' source is
+`<plugin>.<source>`, which `apiSource` takes as one of these.
 
 - **`internal/media`**: the server's items are of `SourceServer`, their
   IDs `srv:` and the server's own ID. `media.Owned` tells the user's own
@@ -72,8 +75,10 @@ server, or Jellyfin; SoundCloud (#316) is to take the same way.
   documents.
 - **`internal/app/sources.go`** routes an item of a source by its ID:
   `apiSource` tells the sources of this kind, `sourceOf` the one the user
-  signed in to, and `fromSource` asks it, wording its errors: one of the
-  network's marks the server down, as "Can't reach your music server".
+  signed in to, or the plugin's source that runs, and `fromSource` asks
+  it, wording its errors: one of the network's marks the server down, as
+  "Can't reach your music server"; a plugin's names the source and its
+  plugin, and a source whose plugin is off asks to turn it on.
   `Catalog.Album`, `Artist`, `Playlist` and `ArtistSongs` (album after
   album, for an artist's Play) fall to it; `Catalog.SourceSearch` and the
   `Collection.Source…` lists are its own, and `Collection.SetLiked` stars

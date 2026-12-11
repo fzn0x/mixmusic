@@ -111,6 +111,12 @@ func TestYouTubeBrowsers(t *testing.T) {
 	if got := names("linux"); !slices.Equal(got, want) {
 		t.Errorf("on Linux: %q", got)
 	}
+	// A phone reads no browser's cookies (#1217).
+	for _, goos := range []string{"android", "ios"} {
+		if got := names(goos); len(got) != 0 {
+			t.Errorf("on %s: %q", goos, got)
+		}
+	}
 }
 
 func browserOf(t *testing.T, id string) cookieBrowser {

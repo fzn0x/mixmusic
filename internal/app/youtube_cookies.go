@@ -94,8 +94,12 @@ func (s *Accounts) YouTubeBrowsers() []YouTubeBrowser {
 }
 
 // youtubeBrowsers lists the browsers of goos, but the Flatpaks of those not
-// installed as one in home.
+// installed as one in home. A phone's browsers keep their cookies to
+// themselves, so it lists none there (#1217).
 func youtubeBrowsers(goos, home string) []YouTubeBrowser {
+	if phoneOS(goos) {
+		return nil
+	}
 	var list []YouTubeBrowser
 	for _, b := range browsersOn(goos) {
 		if !b.flatpak || b.found(goos, home) {

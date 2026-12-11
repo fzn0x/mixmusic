@@ -2,8 +2,11 @@ package plugins
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
@@ -188,5 +191,108 @@ func TestMusicSourceStreams(t *testing.T) {
 	if err != nil || info.Plugin == nil || info.Plugin.Source != "Archive" || info.Plugin.Plugin != "SEASIDE" || !info.Plugin.Found ||
 		info.Plugin.Format != "flac" || info.Plugin.Bitrate != 900 {
 		t.Errorf("TrackInfo = %+v, %v", info.Plugin, err)
+	}
+}
+
+// TestMusicSourceFromTheDocs runs the example of docs/plugins.md: a source
+// that asks its service, with the user's own token kept in api.secrets,
+// and answers with its songs, albums and streams; a track the service
+// gives no stream of plays from its recording.
+func TestMusicSourceFromTheDocs(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer users-own-key" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		song := map[string]any{"id": "t1", "title": "Low Tide", "artistId": "ar1", "artist": "Tam Reed", "albumId": "al1", "album": "Harbour",
+			"seconds": 198, "cover": "https://img.example/al1.jpg", "isrc": "GBAYE0601498"}
+		var answer any
+		switch r.URL.Path {
+		case "/v1/search":
+			answer = map[string]any{"tracks": []any{song}, "albums": []any{map[string]any{"id": "al1", "title": "Harbour", "artist": "Tam Reed",
+				"cover": "https://img.example/al1.jpg"}}}
+		case "/v1/albums/al1":
+			answer = map[string]any{"title": "Harbour", "artist": "Tam Reed", "cover": "https://img.example/al1.jpg", "tracks": []any{song}}
+		case "/v1/tracks/t1/stream":
+			answer = map[string]any{"url": "https://audio.example/t1.flac", "codec": "flac", "rate": 96000}
+		default:
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		json.NewEncoder(w).Encode(answer)
+	}))
+	defer srv.Close()
+	h := newTestHost(t)
+	svc := h.a.Services()
+	if err := svc.Addons.SecretSet("web-music", "token", "users-own-key"); err != nil {
+		t.Fatal(err)
+	}
+	h.install("web-music", manifest("web-music"), map[string]string{"index.js": fmt.Sprintf(`
+const svgString = "<svg viewBox='0 0 24 24'></svg>";
+export default function activate(api) {
+const service = async (path) => {
+  const token = await api.secrets.get("token"); // the user's own sign-in
+  const res = await fetch(%q + path, { headers: { Authorization: `+"`Bearer ${token}`"+` } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`+"`the service answered ${res.status}`"+`);
+  return await res.json();
+};
+const track = (t) => ({
+  id: t.id,
+  title: t.title,
+  artists: [{ id: t.artistId, name: t.artist }],
+  album: { id: t.albumId, name: t.album },
+  durationMs: t.seconds * 1000,
+  artwork: t.cover, // an https address
+  isrc: t.isrc,
+});
+
+api.music.addSource({
+  id: "music",
+  name: "Example Music",
+  icon: svgString,
+  async search(query) {
+    const found = await service(`+"`/search?q=${encodeURIComponent(query)}`"+`);
+    return {
+      tracks: found.tracks.map(track),
+      albums: found.albums.map((a) => ({ id: a.id, title: a.title, artists: [a.artist], artwork: a.cover })),
+    };
+  },
+  async album(id) {
+    const a = await service(`+"`/albums/${id}`"+`);
+    return a && { id, title: a.title, artists: [a.artist], artwork: a.cover, tracks: a.tracks.map(track) };
+  },
+  async stream(id) {
+    const s = await service(`+"`/tracks/${id}/stream?quality=lossless`"+`);
+    if (!s) return null; // none of its audio: it plays from its recording
+    return { url: s.url, headers: { Authorization: `+"`Bearer ${await api.secrets.get(\"token\")}`"+` }, format: s.codec, sampleRate: s.rate };
+  },
+});
+}`, srv.URL+"/v1")})
+	h.enable("web-music")
+	cat := svc.Catalog
+	h.wait("the source", func() bool { return len(cat.MusicSources()) == 1 })
+	ctx := context.Background()
+	source := media.PluginSource("web-music", "music")
+	res, err := cat.SourceSearch(ctx, source, "low tide")
+	if err != nil || len(res.Tracks) != 1 || res.Tracks[0].ID != "web-music.music:t1" || res.Tracks[0].DurationMs != 198000 ||
+		len(res.Albums) != 1 || res.Albums[0].Artists[0].Name != "Tam Reed" {
+		t.Fatalf("SourceSearch = %+v, %v", res, err)
+	}
+	if al, err := cat.Album(ctx, "web-music.music:al1"); err != nil || len(al.Tracks) != 1 || al.Tracks[0].Album.ID != "web-music.music:al1" {
+		t.Errorf("Album = %+v, %v", al, err)
+	}
+	src := cat.MusicSources()[0]
+	s, err := src.Stream(ctx, "t1", res.Tracks[0])
+	if err != nil || s.URL != "https://audio.example/t1.flac" || s.Format != "flac" || s.SampleRate != 96000 {
+		t.Fatalf("Stream = %+v, %v", s, err)
+	}
+	req, _ := http.NewRequest(http.MethodGet, s.URL, nil)
+	s.Authorize(req)
+	if req.Header.Get("Authorization") != "Bearer users-own-key" {
+		t.Errorf("the stream's request carries %v", req.Header)
+	}
+	if _, err := src.Stream(ctx, "t2", res.Tracks[0]); !errors.Is(err, app.ErrNoStream) {
+		t.Errorf("a track of no stream: %v", err)
 	}
 }

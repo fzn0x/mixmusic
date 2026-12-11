@@ -24,8 +24,9 @@ import (
 // version is the version of the index file: one of another is read again
 // from the files. 2 reads the lengths of VBR MP3s from their frame counts
 // (#370), which the files indexed before held wrong. 3 reads the content
-// advisory that marks a track explicit (#427), which they didn't keep.
-const version = 3
+// advisory that marks a track explicit (#427), which they didn't keep. 4
+// reads the tags of loudness, ReplayGain's and R128's (#923).
+const version = 4
 
 // Entry is a file of the index: where it is, its size and time of change,
 // which tell a scan whether it changed, and what its tags tell.
@@ -44,6 +45,9 @@ type Entry struct {
 	DurationMs   int      `json:"durationMs,omitempty"`
 	// Explicit is set for a file its tags' content advisory marks explicit.
 	Explicit bool `json:"explicit,omitempty"`
+	// Gain is how loud its ReplayGain or R128 tags tell it is (#923): nil
+	// when they tell nothing (loudness.go).
+	Gain *Gain `json:"gain,omitempty"`
 	// Added is when a scan first saw the file, in nanoseconds since 1970,
 	// which Songs sorts by (#645): 0 for a file indexed before the index
 	// kept it, which sorts by its time of change.
@@ -126,6 +130,8 @@ type Index struct {
 	watch   []*func()
 	// copies are the songs with copies of the entries (songs.go).
 	copies copyLinks
+	// measures are how loud MixMusic measured the files (loudness.go).
+	measures measures
 }
 
 // stat is whether a file was there, and when it was looked at.
@@ -153,6 +159,9 @@ func Open(path, art string, probe func(io.ReadSeeker) (time.Duration, error)) (*
 		}
 	}
 	if err := x.openLinks(path); err != nil {
+		return nil, err
+	}
+	if err := x.openMeasures(path); err != nil {
 		return nil, err
 	}
 	return x, nil

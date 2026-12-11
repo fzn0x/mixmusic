@@ -340,3 +340,21 @@
   the gain of the position on it (`hereDevice.gain`), and a Spotify
   Connect device the square root of that gain (`connectPercent`). As the
   curve changes, the player sends the device that plays the volume again.
+- **The A-B loop** (#921, `internal/audio/abloop.go`) repeats a part of the
+  track that plays. `Engine.SetLoop(from, to)` seeks the active deck to A
+  and gives it the decoder's loop that loop mixes use (`loop.go`): the
+  decoder keeps the part's frames and the seam after them, and writes each
+  pass into the ring, crossfaded over `seamFrames` (10 ms), so that the
+  jump from B to A is made in the stream of samples, on the sample, not by
+  the player's clock. The deck's heard position maps back into the part.
+  A part longer than `MaxLoop` (3 minutes, whose frames would be kept in
+  memory), and one the decoder can't loop (the track ends within the seam
+  after B), is repeated as parts passed over are (`skip.go`): the audio
+  thread holds the deck still at B and the engine's loop seeks it to A,
+  which costs a gap. A seek into the part drops the decoder's loop, and the
+  next jump from B restores it. `ClearLoop` drops the passes ahead with a
+  seek. A deck with a loop never counts as played, so a deck armed to
+  follow it (gapless) waits, and the player (`internal/player/abloop.go`)
+  plans no crossfade or Automix while the loop is set, and clears it on a
+  seek out of the part, Next, Previous or a track that loads. It is not a
+  new play: plays and scrobbles count by the track's entry, once.

@@ -16449,6 +16449,22 @@
   "searchClearRecent": "Clear the recent searches",
   "searchFindAnything": "Find anything",
   "searchIntro": "One search looks through YouTube Music and, once you sign in, Spotify.",
+  "searchLibraryNone": "Nothing in your library matches.",
+  "@searchLibraryNone": {
+    "description": "Shown on the search page when Your library is chosen and nothing it keeps matches."
+  },
+  "searchLibraryReadNow": "Read them now",
+  "@searchLibraryReadNow": {
+    "description": "The button after searchLibraryUnread: it reads the tracks of those lists, so the search finds them."
+  },
+  "searchLibraryReading": "Reading the lists, {done} of {total}…",
+  "@searchLibraryReading": {
+    "description": "Replaces searchLibraryReadNow's line while the lists are read: how many are read of how many."
+  },
+  "searchLibraryUnread": "{count, plural, one {# list isn't read yet, so it matches by its name only.} other {# lists aren't read yet, so they match by their names only.}}",
+  "@searchLibraryUnread": {
+    "description": "A line on the search page when Your library is chosen: how many playlists and albums of your services MixMusic hasn't read the tracks of."
+  },
   "searchNoSongs": "No songs match.",
   "searchNoVideos": "No videos match.",
   "searchOnlyYouTubeVideos": "Only YouTube Music has videos.",
@@ -16462,17 +16478,29 @@
   "searchPlaylists": "Playlists",
   "searchRecent": "Recent",
   "searchScopeAllMusic": "all music",
+  "searchScopeLibrary": "Your library",
+  "@searchScopeLibrary": {
+    "description": "A choice of Services on the search page: it searches only what you keep, on this computer."
+  },
   "searchServices": "Services",
   "searchSignInSpotify": "Sign in to Spotify",
   "searchSongs": "Songs",
   "searchSortBestMatch": "Best match",
   "searchSortMostPlayed": "Most played",
   "searchSortNewest": "Newest",
+  "searchSortRecent": "Recently added",
+  "@searchSortRecent": {
+    "description": "A choice of Sort by on the search page, when Your library is chosen: the newest of each list first."
+  },
   "searchSortSpotifyNote": "Spotify gives apps no play counts, so its results come after YouTube Music's.",
   "searchSpotifyPlaylists": "Spotify shows apps the tracks of the playlists you own or collaborate on only, so only those are listed.",
   "searchStartTyping": "start typing",
   "searchTitle": "Search",
   "searchVideos": "Videos",
+  "searchWhereMixes": "{count, plural, one {In # mix} other {In # mixes}}",
+  "@searchWhereMixes": {
+    "description": "Under a song found in Your library on the search page: how many of your mixes hold it."
+  },
   "searchYouTubeOnly": "Searching YouTube Music only. {link} to search it too.",
   "@searchYouTubeOnly": {
     "description": "Above the results of a search, while Spotify isn't signed in to. {link} is searchSignInSpotify, a link to Settings › Accounts.",

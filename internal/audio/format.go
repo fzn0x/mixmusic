@@ -180,9 +180,13 @@ type Loaded struct {
 	// its headers.
 	Format Format
 	Ready  bool
-	// LKFS is the track's loudness, when Measured: its source told it.
+	// LKFS is the track's loudness, when Measured: its source told it, or
+	// a measure since (SetMeasure).
 	LKFS     float64
 	Measured bool
+	// Album is set when LKFS is the loudness of the track's album, which
+	// it plays within (Cue.Album).
+	Album bool
 	// EvenLoudness and Levelling tell whether Even loudness and Volume
 	// levelling are on.
 	EvenLoudness, Levelling bool
@@ -229,8 +233,9 @@ func (e *Engine) Loaded() (Loaded, bool) {
 	}
 	l.URL = d.url
 	l.Format, l.Ready = d.format()
-	if lkfs := math.Float64frombits(d.lkfs.Load()); !math.IsNaN(lkfs) {
+	if lkfs := d.loudness(); !math.IsNaN(lkfs) {
 		l.LKFS, l.Measured = lkfs, true
+		l.Album = d.album.Load() && !math.IsNaN(math.Float64frombits(d.albumLKFS.Load()))
 		if l.EvenLoudness {
 			l.Trim = loudnessTrim(lkfs, level)
 		}

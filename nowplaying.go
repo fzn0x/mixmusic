@@ -15,6 +15,7 @@ import (
 func (s *shell) nowPlayingPage(c *ui.Context) {
 	k := &s.lk
 	cur, ok := s.st.Current()
+	s.loopEscape(c)
 	s.pageScroll(c, func() {
 		if !ok {
 			s.pageHeader(c, locales.NowPlayingTitle(), nil, nil)
@@ -90,6 +91,7 @@ func (s *shell) nowPlayingPage(c *ui.Context) {
 					if !t.IsEpisode() && s.iconButton(c, "now-stage", "expand", locales.LyricsFullScreen(), false, 18).Clicked() {
 						s.toggleStage()
 					}
+					s.nowMore(c, t)
 				})
 				ui.Column(c).Height(420).Children(func() { s.lyrics(c, true) })
 				s.pluginWidgets(c)

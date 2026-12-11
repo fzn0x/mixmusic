@@ -207,7 +207,9 @@ type shell struct {
 	seeking bool
 	seekTo  float64
 	seekPin ui.Point
-	volume  float64
+	// loopDrag is the loop's handle dragged on a seek bar (abloop.go).
+	loopDrag loopDrag
+	volume   float64
 	// song is the song's time, as the lyrics read it (songNow).
 	song songClock
 	// linkOpens is the link the search box or the palette opens once it

@@ -230,6 +230,10 @@ func (d *deck) holdsStill() bool {
 	if d.jump.Load() != nil || d.cut.Load() {
 		return true
 	}
+	// The end of the part it repeats, which its decoder doesn't loop.
+	if d.back.Load() || d.reachedLoopEnd() && d.back.CompareAndSwap(false, true) {
+		return true
+	}
 	p := d.plan.Load()
 	if p == nil {
 		return false
@@ -251,6 +255,10 @@ func (d *deck) holdsStill() bool {
 // or, for the part that ends the track, nowhere, cut there. On the
 // engine's loop.
 func (d *deck) passOver() {
+	if d.back.Load() || d.endsInLoop() {
+		d.loopBack()
+		return
+	}
 	s := d.jump.Load()
 	if s == nil {
 		return

@@ -108,6 +108,7 @@ func (s *shell) commands() []command {
 	cmds = append(cmds, s.privateCommands()...)
 	cmds = append(cmds, s.youtubeAccountCommands()...)
 	cmds = append(cmds, s.sleepCommands()...)
+	cmds = append(cmds, s.loopCommands()...)
 	cmds = append(cmds, s.moodCommands()...)
 	cmds = append(cmds, s.pitchCommands()...)
 	cmds = append(cmds, s.arrangeCommands()...)

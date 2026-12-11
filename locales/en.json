@@ -9505,6 +9505,51 @@
       }
     }
   },
+  "loopClear": "Clear loop",
+  "@loopClear": {
+    "description": "In the now playing page's More menu and the command palette: stops the A-B loop, which repeats the part of the song between two marks, and plays the song on."
+  },
+  "loopLive": "A live stream can't be looped.",
+  "@loopLive": {
+    "description": "In the now playing page's More menu, greyed items' reason, and the toast of the loop's commands, while a live stream plays."
+  },
+  "loopOnDevice": "This track plays on another device, not in MixMusic, so it can't be looped.",
+  "@loopOnDevice": {
+    "description": "In the now playing page's More menu, greyed items' reason, and the toast of the loop's commands, while a track plays on a Spotify device or a cast device."
+  },
+  "loopSetEnd": "Set loop end (B)",
+  "@loopSetEnd": {
+    "description": "In the now playing page's More menu and the command palette: marks where the part to repeat ends (B) at the song's time now, and plays the part from its start (A) over and over."
+  },
+  "loopSetStart": "Set loop start (A)",
+  "@loopSetStart": {
+    "description": "In the now playing page's More menu and the command palette: marks where the part to repeat starts (A) at the song's time now."
+  },
+  "loopStartTip": "Loop start (A), {at}",
+  "@loopStartTip": {
+    "description": "The tooltip on the seek bars over the mark of the A-B loop's start, while only A is marked. {at} is the time of the song there, as 1:20.",
+    "placeholders": {
+      "at": {
+        "type": "String"
+      }
+    }
+  },
+  "loopTip": "Loop, {from} to {to}",
+  "@loopTip": {
+    "description": "The tooltip on the seek bars over the part of the song the A-B loop repeats. {from} and {to} are times of the song, as 1:20.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "loopTooShort": "The end of the loop has to come after its start.",
+  "@loopTooShort": {
+    "description": "The toast when the loop's end (B) is marked at or before its start (A)."
+  },
   "loudnessEven": "Even loudness",
   "loudnessEvenDesc": "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones up by 6 dB at most.",
   "@loudnessEvenDesc": {

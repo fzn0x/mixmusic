@@ -510,15 +510,7 @@ func (e *Engine) Seek(t time.Duration) {
 	}
 	var stale *deck
 	if d != nil {
-		e.reported.ended, e.reported.failed = nil, nil
-		// The echo's and the reverb's tails fade out, so that what was
-		// heard before doesn't ring on where the track plays from now.
-		e.echo.cut, e.verb.cut = true, true
-		if e.mix != nil {
-			e.letLoopsGo()
-		}
-		e.mix = nil
-		stale = e.endFade()
+		stale = e.beforeSeek()
 	}
 	e.mu.Unlock()
 	closeDecks([]*deck{stale})
@@ -527,6 +519,21 @@ func (e *Engine) Seek(t time.Duration) {
 		e.lastTime.Store(int64(max(0, t)))
 		e.wake()
 	}
+}
+
+// beforeSeek does what a seek of the active deck asks of the engine, and
+// returns the deck of the crossfade it ended, to close. Its caller holds
+// mu.
+func (e *Engine) beforeSeek() *deck {
+	e.reported.ended, e.reported.failed = nil, nil
+	// The echo's and the reverb's tails fade out, so that what was heard
+	// before doesn't ring on where the track plays from now.
+	e.echo.cut, e.verb.cut = true, true
+	if e.mix != nil {
+		e.letLoopsGo()
+	}
+	e.mix = nil
+	return e.endFade()
 }
 
 // SetSpeed plays the active deck's track at speed, from MinSpeed to

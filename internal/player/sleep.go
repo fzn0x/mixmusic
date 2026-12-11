@@ -450,7 +450,7 @@ func (p *Player) sleepProgress() {
 		p.sleep.heardAt = time.Now()
 	}
 	sl := p.s.Sleep
-	if !p.sleepLast() || p.s.Live {
+	if !p.sleepLast() || p.s.Live || p.looping() {
 		return
 	}
 	fade, rest, dur := p.sleepFade(), sleepRest(), p.s.Duration

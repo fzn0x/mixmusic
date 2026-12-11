@@ -371,7 +371,8 @@ func (s *shell) progress(c *ui.Context) {
 			Label(locales.PlayerSeek()).Disabled(!ok || s.st.Loading)
 		pinAcross(seek, &s.seekPin)
 		_, _, held := seek.Dragged()
-		if ok && !held && (s.seeking || seek.Changed()) {
+		grabbed := s.dragLoop(c, seek, held, dur, s.seekTo)
+		if ok && !held && !grabbed && (s.seeking || seek.Changed()) {
 			s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
 		}
 		s.seeking = held

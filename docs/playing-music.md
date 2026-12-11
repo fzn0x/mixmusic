@@ -314,6 +314,17 @@ Songs play higher or lower than their own pitch, at any speed: from 24 semitones
 
 The player bar shows the pitch after the speed while it isn't 0, and plugins read it in `api.player.state()`. The pitch is one setting for every song: podcast episodes keep their own pitch, as do the tracks Spotify's players and a cast device play; for those, the pitch is dimmed, and its tip tells why. A live stream takes it, at its own speed, and so do a [listening room](listen-with-friends.md)'s songs, each listener's at their own pitch, as it doesn't move their tempo. While a [sound mood](#sound-moods) plays, the mood sets the pitch: Pitch and Keep the pitch are dimmed until it's off. A change while a song plays fades over 5 ms, without a click, and the clock and synced lyrics stay where they are. [The audio engine](audio-engine.md#pitch) tells how it's made.
 
+## A-B loop
+
+MixMusic plays a part of a song over and over, to learn a solo, a dance step or the words of a fast verse.
+
+- **Set loop start (A)** and **Set loop end (B)** are in the More menu of the now playing page (the button with three dots beside the full-screen buttons) and in the command palette, and are commands with no keys until you give them some in Settings › Shortcuts. A marks the song's time now. B marks where the part ends, and plays the part from A at once; with no A, the song's start is A. B has to come after A.
+- **The seek bars** shade the part, with a handle at each end. On the player bar and the now playing page, drag a handle to move it; the part plays from its start when you let go. The pointer over the part tells its times.
+- **Clear loop,** in the same places, and Esc on the now playing page, play the song on from where it is. A seek outside the part, Next, Previous or another song clear it too; a seek inside it keeps it.
+- **The jump from B to A** is made by the audio engine on the sample, with a crossfade of 10 ms, so that it doesn't click or wait for the player's clock. A part longer than 3 minutes, or one that reaches the song's very end, is repeated by seeking instead, which leaves a short gap at each jump.
+- **Speed** applies inside the loop, so a part can be slowed down to learn it. The loop is not a new play: the play counts once as before, and the loop adds no scrobble or history entry. While a loop is set the song never reaches its end, so Crossfade, gapless joins, Automix and the sleep timer's end of track wait for you to clear it.
+- **Where it works:** songs and episodes MixMusic plays itself, from YouTube Music, files on this computer, and Spotify tracks played from their YouTube Music recording. A live stream, a Spotify device and a cast device play their sound elsewhere: the items are dimmed, with the reason.
+
 ## Skip silence
 
 **Skip silence,** in Settings › Playback › Speed below Songs and Podcasts and off at first, passes over the long silences in what MixMusic plays itself: a silent intro or ending, the minutes before a hidden track, dead air in an episode.

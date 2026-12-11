@@ -127,6 +127,14 @@ func (d *deck) retune(rate int, at time.Duration) {
 	d.seekTo = max(0, at)
 	d.ring.Store(newRingAt(framesAt(d.seekTo, int64(rate)), d.channels, rate))
 	d.gen++
+	// The part it repeats is of frames of the new rate.
+	if span := d.ab.Load(); span != nil {
+		loop := d.abLoop(span)
+		if loop != nil {
+			loop.gen = d.gen
+		}
+		d.loop.Store(loop)
+	}
 	d.mu.Unlock()
 	d.wake()
 }

@@ -323,3 +323,73 @@ func TestLiveDislike(t *testing.T) {
 		t.Errorf("after taking the dislike back, %s is %s", videoID, got)
 	}
 }
+
+// TestLiveEditPlaylistDetails makes a private playlist on a real account,
+// renames it and sets its description with EditPlaylistDetails, reads the
+// playlist back to see both changed, and deletes it, also when a step
+// fails. It changes the account, so it runs only with MIXMUSIC_YT_WRITE=1
+// too, best with an account kept for tests:
+//
+//	MIXMUSIC_LIVE=1 MIXMUSIC_YT_WRITE=1 MIXMUSIC_YT_COOKIES='SAPISID=…; …' go test ./internal/youtube -run LiveEditPlaylistDetails -v
+func TestLiveEditPlaylistDetails(t *testing.T) {
+	header := os.Getenv("MIXMUSIC_YT_COOKIES")
+	if os.Getenv("MIXMUSIC_LIVE") == "" || os.Getenv("MIXMUSIC_YT_WRITE") == "" || header == "" {
+		t.Skip("set MIXMUSIC_LIVE=1, MIXMUSIC_YT_WRITE=1 and MIXMUSIC_YT_COOKIES to edit a playlist of a signed-in account")
+	}
+	c := New()
+	cookies, err := http.ParseCookie(header)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.SetCookies(cookies)
+	liveEditDetails(t, c)
+}
+
+// liveEditDetails is TestLiveEditPlaylistDetails for a client signed in.
+func liveEditDetails(t *testing.T, c *Client) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	defer cancel()
+	stamp := time.Now().Format("2006-01-02 15:04:05")
+	id, err := c.CreatePlaylist(ctx, "MixMusic live check "+stamp, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := c.DeletePlaylist(context.Background(), id); err != nil {
+			t.Errorf("deleting %s at the end: %v", id, err)
+		}
+	})
+	// YouTube turns down edits of a playlist made a moment ago.
+	if err := pause(ctx, freshWait); err != nil {
+		t.Fatal(err)
+	}
+	name, about := "MixMusic renamed "+stamp, "A description set by a live check."
+	if err := c.EditPlaylistDetails(ctx, id, &name, &about); err != nil {
+		t.Fatalf("EditPlaylistDetails: %v", err)
+	}
+	var got media.Playlist
+	for start := time.Now(); ; time.Sleep(time.Second) {
+		if got, err = c.Playlist(ctx, id); err == nil && got.Title == name && got.Description == about {
+			break
+		}
+		if time.Since(start) > 30*time.Second {
+			t.Fatalf("read back %q and %q (%v), want %q and %q", got.Title, got.Description, err, name, about)
+		}
+	}
+	t.Logf("read back the new name and description")
+	// Taking the description off.
+	none := ""
+	if err := c.EditPlaylistDetails(ctx, id, nil, &none); err != nil {
+		t.Fatalf("clearing the description: %v", err)
+	}
+	for start := time.Now(); ; time.Sleep(time.Second) {
+		if got, err = c.Playlist(ctx, id); err == nil && got.Title == name && got.Description == "" {
+			break
+		}
+		if time.Since(start) > 30*time.Second {
+			t.Fatalf("after clearing, read back %q and %q (%v)", got.Title, got.Description, err)
+		}
+	}
+	t.Logf("read back the cleared description")
+}

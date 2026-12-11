@@ -10,7 +10,12 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"unicode/utf8"
 )
+
+// MaxDescription is how many characters a playlist's description holds on
+// Spotify, at most.
+const MaxDescription = 300
 
 // ChangePlaylistDetails renames a playlist the user owns, when name isn't
 // nil, and sets its description, when description isn't nil: "" takes the
@@ -26,7 +31,11 @@ func (c *Client) ChangePlaylistDetails(ctx context.Context, playlistID string, n
 		body["name"] = n
 	}
 	if description != nil {
-		body["description"] = strings.TrimSpace(*description)
+		d := strings.TrimSpace(*description)
+		if utf8.RuneCountInString(d) > MaxDescription {
+			return errors.New("spotify: a description holds up to 300 characters")
+		}
+		body["description"] = d
 	}
 	if len(body) == 0 {
 		return nil

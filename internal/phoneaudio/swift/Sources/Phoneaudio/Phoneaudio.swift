@@ -161,6 +161,19 @@ final class EngineOutput: Output, @unchecked Sendable {
         return Int(max(0, written - rendered)) + Int(after)
     }
 
+    // An iPhone plays to a USB DAC through the audio session's route, as
+    // to headphones: it lists no device of its own, and opens none
+    // (Android's are in Phoneaudio.kt).
+    func devices() -> [Device] { [] }
+
+    func openDevice(id: String, f: Format, ahead: Int) throws -> Route {
+        throw NativeError.unsupported
+    }
+
+    func watchDevices(changed: @escaping @Sendable () -> Void) -> any Closer {
+        NativeCloser {}
+    }
+
     func close() throws {
         lock.lock()
         let e = engine, p = player, o = observer

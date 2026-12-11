@@ -74,7 +74,10 @@ func TestExport(t *testing.T) {
 	t.Cleanup(a.downloads.Close)
 	a.downloads.Add(exportTracks, "best")
 	a.downloads.Start()
-	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(2 * time.Millisecond) {
+	// The second download asks YouTube for its stream 3 s after the first,
+	// the manager's startGap, and a busy runner takes a while for each: as
+	// withDownloads waits.
+	for deadline := time.Now().Add(20 * time.Second); ; time.Sleep(2 * time.Millisecond) {
 		_, art := a.downloads.ArtworkFile(exportTracks[0].Artwork[0].URL)
 		if a.downloads.Status().Tracks == 2 && art {
 			break

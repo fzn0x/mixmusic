@@ -158,6 +158,17 @@ func (x *Index) measureOf(e Entry) (Measure, bool) {
 	return m.Measure, true
 }
 
+// HasMeasure reports whether MixMusic measured the file at path as it is
+// now in the index, silent or not.
+func (x *Index) HasMeasure(path string) bool {
+	e, ok := x.Entry(path)
+	if !ok {
+		return false
+	}
+	_, ok = x.measureOf(e)
+	return ok
+}
+
 // Loudness returns how loud the file at path is, when the index knows: as
 // its tags tell, else as MixMusic measured it, with its album's loudness
 // when known. A file measured silent has none.

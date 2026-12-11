@@ -75,6 +75,7 @@ func (a *App) startLocalFiles() {
 	a.localScans.started = true
 	a.localScans.mu.Unlock()
 	a.scanLocalFiles(a.musicFolders(a.settings.Get()), false)
+	a.startMeasures()
 }
 
 // followLocalFiles scans the folders the settings s name, once they differ
@@ -123,6 +124,7 @@ func (a *App) closeLocalFiles() {
 	}
 	a.localScans.cancel()
 	a.closeLocalWatch()
+	a.stopMeasures()
 	a.localScans.wg.Wait()
 }
 
@@ -316,7 +318,9 @@ func (a *App) openFile(native string) (audio.Source, error) {
 		a.localFiles.Gone(media.ID(media.SourceFile, native))
 		return nil, fileMissing()
 	}
-	return newFileSource(f), nil
+	// With its loudness, for Even loudness to bring it to its level
+	// (fileloudness.go).
+	return a.withLoudness(path, newFileSource(f)), nil
 }
 
 // fileSource is a file as the engine reads it: all of it is there, so a

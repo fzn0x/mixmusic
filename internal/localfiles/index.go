@@ -130,8 +130,11 @@ type Index struct {
 	watch   []*func()
 	// copies are the songs with copies of the entries (songs.go).
 	copies copyLinks
-	// measures are how loud MixMusic measured the files (loudness.go).
-	measures measures
+	// measures are how loud MixMusic measured the files, and albumFiles
+	// the files of each album, which an album's measure is of
+	// (loudness.go).
+	measures   measures
+	albumFiles albumFiles
 }
 
 // stat is whether a file was there, and when it was looked at.

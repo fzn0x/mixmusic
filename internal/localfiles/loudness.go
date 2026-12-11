@@ -177,12 +177,9 @@ func (x *Index) Loudness(path string) (Loudness, bool) {
 	x.mu.Lock()
 	e, ok := x.entries[path]
 	var mates []Entry
-	if ok && e.Album != "" {
-		key := e.albumKey()
-		for _, o := range x.entries {
-			if o.Skipped == "" && o.Album != "" && o.albumKey() == key {
-				mates = append(mates, o)
-			}
+	if ok && e.Album != "" && (e.Gain == nil || e.Gain.Album == nil) {
+		for _, p := range x.albumFilesLocked()[e.albumKey()] {
+			mates = append(mates, x.entries[p])
 		}
 	}
 	x.mu.Unlock()
@@ -206,6 +203,31 @@ func (x *Index) Loudness(path string) (Loudness, bool) {
 	}
 	l.Album, l.AlbumPeak, l.HasAlbum = x.albumLoudness(e, mates)
 	return l, true
+}
+
+// albumFiles are the paths of the files of each album, by its key, as of
+// a version of the entries.
+type albumFiles struct {
+	version uint64
+	byKey   map[string][]string
+}
+
+// albumFilesLocked returns the paths of the files of each album the
+// entries hold, by its key, worked out again once they changed: the
+// caller holds mu.
+func (x *Index) albumFilesLocked() map[string][]string {
+	if x.albumFiles.byKey != nil && x.albumFiles.version == x.version {
+		return x.albumFiles.byKey
+	}
+	byKey := map[string][]string{}
+	for p, e := range x.entries {
+		if e.Skipped == "" && e.Album != "" {
+			k := e.albumKey()
+			byKey[k] = append(byKey[k], p)
+		}
+	}
+	x.albumFiles = albumFiles{version: x.version, byKey: byKey}
+	return byKey
 }
 
 // albumLoudness returns the loudness of the album of e, whose files are

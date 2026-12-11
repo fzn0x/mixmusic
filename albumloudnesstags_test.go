@@ -65,16 +65,20 @@ func TestAlbumWritesLoudnessTags(t *testing.T) {
 	if err := tt.Click("Write tags"); err != nil {
 		t.Fatal(err)
 	}
-	for deadline := time.Now().Add(20 * time.Second); s.svc.LocalFiles.LoudnessTagsWantedOfAlbum(tones.ID) != 0; {
-		if time.Now().After(deadline) {
-			t.Fatal("the album's file wasn't written")
-		}
+	// The notice comes after the file is written and read again, on the
+	// main thread: wait for it.
+	for deadline := time.Now().Add(20 * time.Second); ; {
 		s.drain()
+		tt.Frame()
+		if tt.HasText("Wrote ReplayGain tags into 1 song of Tones.") {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("no notice of the tags written in %q", tt.Texts())
+		}
 		time.Sleep(20 * time.Millisecond)
 	}
-	s.drain()
-	tt.Frame()
-	if !tt.HasText("Wrote ReplayGain tags into 1 song of Tones.") {
-		t.Errorf("no toast of the tags written in %q", tt.Texts())
+	if n := s.svc.LocalFiles.LoudnessTagsWantedOfAlbum(tones.ID); n != 0 {
+		t.Errorf("%d songs still want tags after they were written", n)
 	}
 }

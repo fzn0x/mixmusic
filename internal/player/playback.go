@@ -409,6 +409,7 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 	if p.refuses(p.s.Queue[i].Track) {
 		return
 	}
+	p.clearLoop()
 	entry := p.s.Queue[i]
 	if cur, ok := p.s.Current(); !ok || cur.UID != entry.UID {
 		p.s.Live = false // until its stream is found
@@ -568,6 +569,8 @@ func (p *Player) streamInstead(token int, entry Item, start time.Duration, autop
 // loadStream plays a stream of the current entry in the engine, at the
 // speed of its kind. Its failures come back as its Error events.
 func (p *Player) loadStream(src Source, start time.Duration, autoplay bool) {
+	// The engine loads it anew: a loop of the track before goes.
+	p.clearLoop()
 	// A Spotify device left in the middle of its track pauses.
 	p.connect.stop(true)
 	// YouTube may have told of its 5.1 audio while it was found.
@@ -857,7 +860,7 @@ func (p *Player) onProgress() {
 	fade := p.svc.Settings().Fade()
 	if fade > 0 && p.s.Source != nil && p.s.Source.Mode == ModeStream &&
 		hasNext && next.UID != entry.UID && dur > 0 && p.mayStart(next) &&
-		!spoken(entry.Track) && !spoken(next.Track) && !p.gapless(entry, next) {
+		!spoken(entry.Track) && !spoken(next.Track) && !p.gapless(entry, next) && !p.looping() {
 		p.fadeOrMix(entry, next, pos, dur, fade)
 	} else {
 		p.unmix()
@@ -977,6 +980,7 @@ func (p *Player) fadeTo(next Item, fade time.Duration, plan *automix.Plan) {
 // fades out, or which ended on the sample before (follow.go): the engine
 // tells no start of it, and plays the next entry's audio it held.
 func (p *Player) becomeCurrent(i int, next Item, src Source) {
+	p.clearLoop()
 	p.fadingInto(next)
 	p.loadToken++
 	p.retry = retryState{}
@@ -1088,6 +1092,7 @@ func (p *Player) seek(t time.Duration) {
 	if p.s.Duration > 0 {
 		t = min(t, p.s.Duration)
 	}
+	p.seekLeavesLoop(t)
 	if p.s.Waiting && !p.radioWaits {
 		// The track plays from there once the network answers.
 		p.s.Position = t
@@ -1155,6 +1160,7 @@ func (p *Player) stopAtEnd(ended bool) {
 // previous goes back to the start of the track, or to the entry before it,
 // past those the queue passes over, early in it as heard at its speed.
 func (p *Player) previous() {
+	p.clearLoop()
 	at, _ := p.withoutParts(p.s.Position, p.s.Duration)
 	heard, i := p.heard(at), p.s.Index
 	if p.s.Live {

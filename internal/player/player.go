@@ -176,6 +176,9 @@ type State struct {
 	Remote bool
 	// Sleep is the sleep timer that runs, or nil (sleep.go).
 	Sleep *Sleep
+	// Loop is the part of the current track marked for the A-B loop, or
+	// nil (abloop.go): it repeats once B is marked.
+	Loop *Loop
 }
 
 // Current returns the current entry.

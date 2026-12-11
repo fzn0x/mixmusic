@@ -20826,6 +20826,26 @@ func (msgs Messages) ExclusiveAskBody(device string) string {
 	return Catalog.Format(msgs.locale, "exclusiveAskBody", map[string]any{"device": device})
 }
 
+// ExclusiveAskBodyPhone says "While MixMusic plays, Android sends its sound to {device} as it is, and other apps' sounds may go silent on it. MixMu…"
+// in the language the app shows.
+//
+// Message of the dialog that asks before Exclusive mode turns on, on an
+// Android phone, for a USB DAC. Keep the settings' names as your language's
+// settings call them.
+func ExclusiveAskBodyPhone(device string) string {
+	return In(i18n.Locale()).ExclusiveAskBodyPhone(device)
+}
+
+// ExclusiveAskBodyPhone says "While MixMusic plays, Android sends its sound to {device} as it is, and other apps' sounds may go silent on it. MixMu…"
+// in the language of msgs.
+//
+// Message of the dialog that asks before Exclusive mode turns on, on an
+// Android phone, for a USB DAC. Keep the settings' names as your language's
+// settings call them.
+func (msgs Messages) ExclusiveAskBodyPhone(device string) string {
+	return Catalog.Format(msgs.locale, "exclusiveAskBodyPhone", map[string]any{"device": device})
+}
+
 // ExclusiveAskOk says "Turn on"
 // in the language the app shows.
 //
@@ -20870,6 +20890,22 @@ func (msgs Messages) ExclusiveBusy(device string) string {
 	return Catalog.Format(msgs.locale, "exclusiveBusy", map[string]any{"device": device})
 }
 
+// ExclusiveDeclined says "Android didn't play to {device} bit-perfect, as during a call or an alarm, so MixMusic plays through Android's mixer."
+// in the language the app shows.
+//
+// Under the Exclusive mode switch and in Track info, on an Android phone,
+// when Android didn't play to the USB DAC bit-perfect.
+func ExclusiveDeclined(device string) string { return In(i18n.Locale()).ExclusiveDeclined(device) }
+
+// ExclusiveDeclined says "Android didn't play to {device} bit-perfect, as during a call or an alarm, so MixMusic plays through Android's mixer."
+// in the language of msgs.
+//
+// Under the Exclusive mode switch and in Track info, on an Android phone,
+// when Android didn't play to the USB DAC bit-perfect.
+func (msgs Messages) ExclusiveDeclined(device string) string {
+	return Catalog.Format(msgs.locale, "exclusiveDeclined", map[string]any{"device": device})
+}
+
 // ExclusiveDescription says "Plays to the device chosen above alone, so the system doesn't mix or convert the sound: other apps go silent on it wh…"
 // in the language the app shows.
 //
@@ -20884,6 +20920,22 @@ func ExclusiveDescription() string { return In(i18n.Locale()).ExclusiveDescripti
 // Sound, while it's off or hasn't played yet.
 func (msgs Messages) ExclusiveDescription() string {
 	return Catalog.Format(msgs.locale, "exclusiveDescription", nil)
+}
+
+// ExclusiveDescriptionPhone says "Plays to the USB DAC chosen above bit-perfect, on Android 14 and later: Android doesn't mix or convert the sound, and…"
+// in the language the app shows.
+//
+// Description of the Exclusive mode switch in Settings › Playback ›
+// Sound on an Android phone, while it's off or hasn't played yet.
+func ExclusiveDescriptionPhone() string { return In(i18n.Locale()).ExclusiveDescriptionPhone() }
+
+// ExclusiveDescriptionPhone says "Plays to the USB DAC chosen above bit-perfect, on Android 14 and later: Android doesn't mix or convert the sound, and…"
+// in the language of msgs.
+//
+// Description of the Exclusive mode switch in Settings › Playback ›
+// Sound on an Android phone, while it's off or hasn't played yet.
+func (msgs Messages) ExclusiveDescriptionPhone() string {
+	return Catalog.Format(msgs.locale, "exclusiveDescriptionPhone", nil)
 }
 
 // ExclusiveFailed says "{device} couldn't be had alone ({error}), so MixMusic plays through the system's mixer."
@@ -20924,6 +20976,26 @@ func ExclusiveFormatRefused(device string, rate string) string {
 // is as "48 kHz".
 func (msgs Messages) ExclusiveFormatRefused(device string, rate string) string {
 	return Catalog.Format(msgs.locale, "exclusiveFormatRefused", map[string]any{"device": device, "rate": rate})
+}
+
+// ExclusiveMixer says "This phone has no bit-perfect format for {device}, so MixMusic plays through Android's mixer, at {rate}."
+// in the language the app shows.
+//
+// Under the Exclusive mode switch and in Track info, on an Android phone,
+// when the phone has no bit-perfect format for the USB DAC. {rate} is as
+// "48 kHz".
+func ExclusiveMixer(device string, rate string) string {
+	return In(i18n.Locale()).ExclusiveMixer(device, rate)
+}
+
+// ExclusiveMixer says "This phone has no bit-perfect format for {device}, so MixMusic plays through Android's mixer, at {rate}."
+// in the language of msgs.
+//
+// Under the Exclusive mode switch and in Track info, on an Android phone,
+// when the phone has no bit-perfect format for the USB DAC. {rate} is as
+// "48 kHz".
+func (msgs Messages) ExclusiveMixer(device string, rate string) string {
+	return Catalog.Format(msgs.locale, "exclusiveMixer", map[string]any{"device": device, "rate": rate})
 }
 
 // ExclusiveNeedsDevice says "Choose a device in Output device above: exclusive mode can't take the system's default."

@@ -144,6 +144,8 @@ type deck struct {
 	plan atomic.Pointer[skipPlan]
 	jump atomic.Pointer[skipSpan]
 	cut  atomic.Bool
+	// abState is the part of its track the deck repeats (abloop.go).
+	abState
 	// sought is set once the deck was sought.
 	sought atomic.Bool
 	// silence is what the deck passes over of its track's silences, a
@@ -291,6 +293,7 @@ func (d *deck) seekWith(t time.Duration, loop *deckLoop) {
 	// A part the deck held at gives way once the new ring is there.
 	d.jump.Store(nil)
 	d.cut.Store(false)
+	d.back.Store(false)
 	d.wake()
 }
 

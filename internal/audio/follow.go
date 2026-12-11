@@ -43,7 +43,7 @@ type deckRead struct {
 // the ring, its stretch's last frames too, rather than failing: on the
 // audio thread, once it read.
 func (d *deck) played(r *ring) bool {
-	return r.done.Load() && r.readable() == 0 && !d.pending(r) && d.failure() == nil
+	return r.done.Load() && r.readable() == 0 && !d.pending(r) && d.failure() == nil && d.ab.Load() == nil
 }
 
 // endsAtPart reports whether the deck holds still at the part that ends

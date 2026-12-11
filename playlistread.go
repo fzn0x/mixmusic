@@ -105,6 +105,7 @@ func (s *shell) readRest(r *playlistRead) {
 					return
 				}
 				r.p = p
+				s.loadStamp++
 			})
 		})
 		s.update(func() {
@@ -120,6 +121,7 @@ func (s *shell) readRest(r *playlistRead) {
 // what was read.
 func (s *shell) readDone(r *playlistRead, p media.Playlist, err error) {
 	r.p, r.err, r.reading, r.waiting, r.cancel = p, err, false, false, nil
+	s.loadStamp++
 	if err == nil {
 		r.length = total(p.Tracks)
 	}

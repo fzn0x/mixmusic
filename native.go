@@ -292,6 +292,11 @@ type shell struct {
 	artistPivot int
 	artistOf    string
 	searchScope int
+	// loadStamp counts the answers of loads, and the loads forgotten, as
+	// what the library search follows to keep its index current
+	// (librarysearch.go).
+	loadStamp uint64
+	library   libraryIndex
 	// searchSort is the order chosen for the search results (searchsort.go).
 	searchSort  searchSorting
 	libraryTab  int
@@ -1081,13 +1086,17 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 			}
 			l.value, l.err, l.done = v, err, true
 			l.answers++
+			s.loadStamp++
 		})
 	}()
 	return l
 }
 
 // forget drops what fetch got for key, so that the page asks again.
-func (s *shell) forget(key string) { delete(s.loads, key) }
+func (s *shell) forget(key string) {
+	delete(s.loads, key)
+	s.loadStamp++
+}
 
 // refetch has fetch ask again for key, while the page goes on showing what
 // it got: forgotten, it would show nothing, or what a zero value means,

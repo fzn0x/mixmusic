@@ -48,7 +48,7 @@ func TestSearchScopesNameYouTube(t *testing.T) {
 	if got := searchScopes[youtubeScope]; got != "YouTube" {
 		t.Errorf("scope %d is %q, want YouTube", youtubeScope, got)
 	}
-	if len(searchScopes) != 4 {
+	if len(searchScopes) != 5 || searchScopes[libraryScope] != "Your library" {
 		t.Errorf("scopes = %v", searchScopes)
 	}
 	// The first covers every service and this computer's music: with four

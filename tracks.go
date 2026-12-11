@@ -21,7 +21,10 @@ type trackListOptions struct {
 	// onto another or presses Alt+Up or Alt+Down on it (movable).
 	move func(from, to int)
 	// menu adds items to a track's menu, as removing it from a playlist.
-	menu  func(m *ui.Menu, i int, t media.Track)
+	menu func(m *ui.Menu, i int, t media.Track)
+	// where tells, under a row's artists, where the track is kept: a
+	// search of the library (#922).
+	where func(t media.Track) string
 	empty string
 }
 
@@ -144,6 +147,15 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 	if o.plays && s.phone.on {
 		playsAfter = playsLabel(t)
 	}
+	where := ""
+	if o.where != nil {
+		where = o.where(t)
+		// A phone's row has no room for another column: it follows the
+		// artists, as the plays do.
+		if s.phone.on {
+			playsAfter = where
+		}
+	}
 	// A row of 60px or more shows larger artwork.
 	art := float32(40)
 	if k.row >= 60 {
@@ -208,6 +220,11 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 				s.artistLine(c, key+"-artists-"+count(i), t, sub)
 			}
 		})
+		if where != "" && !s.phone.on {
+			// Where the track is kept, in a column of its own, as the
+			// album's.
+			ui.Text(c, where).FontSize(k.smallSize()).TextColor(sub).SingleLine().Grow(1).Basis(0).MinWidth(0)
+		}
 		if album {
 			ui.Row(c).Grow(1).Basis(0).MinWidth(0).Children(func() {
 				if t.Album == nil {

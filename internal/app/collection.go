@@ -137,6 +137,10 @@ func (c *Collection) SetArtistBlocked(a media.Artist, on bool) (unfollowed bool,
 // as the user sorted them in the Library, the pinned ones first.
 func (c *Collection) Playlists() []media.Playlist { return c.a.sortedMixes() }
 
+// Mixes returns the playlists made in MixMusic with their tracks, in no
+// set order: what the library search indexes (#922). Don't change them.
+func (c *Collection) Mixes() []media.Playlist { return c.a.library.Mixes() }
+
 // localID returns the library's ID of a playlist made in MixMusic.
 func localID(id string) (string, error) {
 	source, native, err := media.ParseID(id)

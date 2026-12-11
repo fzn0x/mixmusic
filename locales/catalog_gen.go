@@ -50230,6 +50230,72 @@ func (msgs Messages) SearchIntro() string {
 	return Catalog.Format(msgs.locale, "searchIntro", nil)
 }
 
+// SearchLibraryNone says "Nothing in your library matches."
+// in the language the app shows.
+//
+// Shown on the search page when Your library is chosen and nothing it keeps
+// matches.
+func SearchLibraryNone() string { return In(i18n.Locale()).SearchLibraryNone() }
+
+// SearchLibraryNone says "Nothing in your library matches."
+// in the language of msgs.
+//
+// Shown on the search page when Your library is chosen and nothing it keeps
+// matches.
+func (msgs Messages) SearchLibraryNone() string {
+	return Catalog.Format(msgs.locale, "searchLibraryNone", nil)
+}
+
+// SearchLibraryReadNow says "Read them now"
+// in the language the app shows.
+//
+// The button after searchLibraryUnread: it reads the tracks of those lists,
+// so the search finds them.
+func SearchLibraryReadNow() string { return In(i18n.Locale()).SearchLibraryReadNow() }
+
+// SearchLibraryReadNow says "Read them now"
+// in the language of msgs.
+//
+// The button after searchLibraryUnread: it reads the tracks of those lists,
+// so the search finds them.
+func (msgs Messages) SearchLibraryReadNow() string {
+	return Catalog.Format(msgs.locale, "searchLibraryReadNow", nil)
+}
+
+// SearchLibraryReading says "Reading the lists, {done} of {total}…"
+// in the language the app shows.
+//
+// Replaces searchLibraryReadNow's line while the lists are read: how many
+// are read of how many.
+func SearchLibraryReading(done string, total string) string {
+	return In(i18n.Locale()).SearchLibraryReading(done, total)
+}
+
+// SearchLibraryReading says "Reading the lists, {done} of {total}…"
+// in the language of msgs.
+//
+// Replaces searchLibraryReadNow's line while the lists are read: how many
+// are read of how many.
+func (msgs Messages) SearchLibraryReading(done string, total string) string {
+	return Catalog.Format(msgs.locale, "searchLibraryReading", map[string]any{"done": done, "total": total})
+}
+
+// SearchLibraryUnread says "{count, plural, one {# list isn't read yet, so it matches by its name only.} other {# lists aren't read yet, so they …"
+// in the language the app shows.
+//
+// A line on the search page when Your library is chosen: how many playlists
+// and albums of your services MixMusic hasn't read the tracks of.
+func SearchLibraryUnread(count int) string { return In(i18n.Locale()).SearchLibraryUnread(count) }
+
+// SearchLibraryUnread says "{count, plural, one {# list isn't read yet, so it matches by its name only.} other {# lists aren't read yet, so they …"
+// in the language of msgs.
+//
+// A line on the search page when Your library is chosen: how many playlists
+// and albums of your services MixMusic hasn't read the tracks of.
+func (msgs Messages) SearchLibraryUnread(count int) string {
+	return Catalog.Format(msgs.locale, "searchLibraryUnread", map[string]any{"count": count})
+}
+
 // SearchNoSongs says "No songs match."
 // in the language the app shows.
 func SearchNoSongs() string { return In(i18n.Locale()).SearchNoSongs() }
@@ -50360,6 +50426,22 @@ func (msgs Messages) SearchScopeAllMusic() string {
 	return Catalog.Format(msgs.locale, "searchScopeAllMusic", nil)
 }
 
+// SearchScopeLibrary says "Your library"
+// in the language the app shows.
+//
+// A choice of Services on the search page: it searches only what you keep,
+// on this computer.
+func SearchScopeLibrary() string { return In(i18n.Locale()).SearchScopeLibrary() }
+
+// SearchScopeLibrary says "Your library"
+// in the language of msgs.
+//
+// A choice of Services on the search page: it searches only what you keep,
+// on this computer.
+func (msgs Messages) SearchScopeLibrary() string {
+	return Catalog.Format(msgs.locale, "searchScopeLibrary", nil)
+}
+
 // SearchServices says "Services"
 // in the language the app shows.
 func SearchServices() string { return In(i18n.Locale()).SearchServices() }
@@ -50420,6 +50502,22 @@ func (msgs Messages) SearchSortNewest() string {
 	return Catalog.Format(msgs.locale, "searchSortNewest", nil)
 }
 
+// SearchSortRecent says "Recently added"
+// in the language the app shows.
+//
+// A choice of Sort by on the search page, when Your library is chosen: the
+// newest of each list first.
+func SearchSortRecent() string { return In(i18n.Locale()).SearchSortRecent() }
+
+// SearchSortRecent says "Recently added"
+// in the language of msgs.
+//
+// A choice of Sort by on the search page, when Your library is chosen: the
+// newest of each list first.
+func (msgs Messages) SearchSortRecent() string {
+	return Catalog.Format(msgs.locale, "searchSortRecent", nil)
+}
+
 // SearchSortSpotifyNote says "Spotify gives apps no play counts, so its results come after YouTube Music's."
 // in the language the app shows.
 func SearchSortSpotifyNote() string { return In(i18n.Locale()).SearchSortSpotifyNote() }
@@ -50468,6 +50566,22 @@ func SearchVideos() string { return In(i18n.Locale()).SearchVideos() }
 // in the language of msgs.
 func (msgs Messages) SearchVideos() string {
 	return Catalog.Format(msgs.locale, "searchVideos", nil)
+}
+
+// SearchWhereMixes says "{count, plural, one {In # mix} other {In # mixes}}"
+// in the language the app shows.
+//
+// Under a song found in Your library on the search page: how many of your
+// mixes hold it.
+func SearchWhereMixes(count int) string { return In(i18n.Locale()).SearchWhereMixes(count) }
+
+// SearchWhereMixes says "{count, plural, one {In # mix} other {In # mixes}}"
+// in the language of msgs.
+//
+// Under a song found in Your library on the search page: how many of your
+// mixes hold it.
+func (msgs Messages) SearchWhereMixes(count int) string {
+	return Catalog.Format(msgs.locale, "searchWhereMixes", map[string]any{"count": count})
 }
 
 // SearchYouTubeOnly says "Searching YouTube Music only. {link} to search it too."

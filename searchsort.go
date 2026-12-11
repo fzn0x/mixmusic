@@ -20,6 +20,7 @@ const (
 	sortBestMatch  = "Best match"
 	sortMostPlayed = "Most played"
 	sortNewest     = "Newest"
+	sortRecent     = "Recently added"
 )
 
 // searchSorting is the order chosen for the results of the search query:
@@ -35,6 +36,14 @@ type searchSorting struct {
 // only Spotify chosen, Most played isn't offered. Artists and podcasts
 // have no order to choose.
 func searchSortOptions(pivot string, scope int) []string {
+	// The library's own songs and videos, by when they came as well.
+	if scope == libraryScope {
+		switch pivot {
+		case "all", "songs", "videos":
+			return []string{sortBestMatch, sortRecent, sortMostPlayed}
+		}
+		return nil
+	}
 	switch pivot {
 	case "albums":
 		return []string{sortBestMatch, sortNewest}
@@ -91,6 +100,8 @@ func sortLabel(order string) string {
 		return locales.SearchSortMostPlayed()
 	case sortNewest:
 		return locales.SearchSortNewest()
+	case sortRecent:
+		return locales.SearchSortRecent()
 	}
 	return locales.SearchSortBestMatch()
 }

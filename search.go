@@ -16,8 +16,9 @@ var (
 	searchPivots = []string{"all", "songs", "videos", "albums", "artists", "playlists", "podcasts"}
 	// searchScopes are the services a search covers, by their names: the
 	// product names stay as they are, and searchScopeLabels translates "all
-	// music", the first: Spotify, YouTube Music and this computer's music.
-	searchScopes = []string{"all music", "Spotify", "YouTube Music", "YouTube"}
+	// music", the first: Spotify, YouTube Music and this computer's music;
+	// and "Your library", the last: only what the user keeps.
+	searchScopes = []string{"all music", "Spotify", "YouTube Music", "YouTube", "Your library"}
 )
 
 // searchPivotLabels are the names of searchPivots, in the language the app
@@ -34,6 +35,7 @@ func searchPivotLabels() []string {
 func searchScopeLabels() []string {
 	labels := slices.Clone(searchScopes)
 	labels[0] = locales.SearchScopeAllMusic()
+	labels[libraryScope] = locales.SearchScopeLibrary()
 	return labels
 }
 
@@ -88,6 +90,11 @@ func (s *shell) searchPage(c *ui.Context, q string) {
 		scopes := s.searchScopesShown()
 		if scopes[s.searchScope] == "" {
 			s.searchScope = 0
+		}
+		// Your library asks no service: it searches an index in memory.
+		if s.searchScope == libraryScope {
+			s.librarySearch(c, q, scopes)
+			return
 		}
 		res := fetch(s, "search:"+q, func(ctx context.Context) (app.SearchResponse, error) { return s.svc.Catalog.Search(ctx, q) })
 		var counts []int

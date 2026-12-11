@@ -8,6 +8,8 @@ package app
 import (
 	"context"
 	"errors"
+	"log"
+	"strings"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 )
@@ -30,14 +32,22 @@ func (c *Collection) EditPlaylistDetails(ctx context.Context, playlistID string,
 		if !c.a.youtube.SignedIn() {
 			return errSignInToCollaborate
 		}
-		return c.a.youtube.EditPlaylistDetails(ctx, native, title, description)
+		err = c.a.youtube.EditPlaylistDetails(ctx, native, title, description)
 	case media.SourceSpotify:
 		if !c.a.spotify.SignedIn() {
 			return errSignInToCollaborate
 		}
-		return c.a.spotify.ChangePlaylistDetails(ctx, native, title, description)
+		err = c.a.spotify.ChangePlaylistDetails(ctx, native, title, description)
+	default:
+		return errNoDetails
 	}
-	return errNoDetails
+	if err == nil && title != nil {
+		// The pin, folder and tags that hold its name follow the rename.
+		if rerr := c.a.library.Retitle(playlistID, strings.TrimSpace(*title)); rerr != nil {
+			log.Printf("mixmusic: naming a renamed playlist in the library: %v", rerr)
+		}
+	}
+	return err
 }
 
 // DeleteSpotifyPlaylist deletes a playlist the user made on Spotify, by its

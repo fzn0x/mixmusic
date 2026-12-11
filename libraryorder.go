@@ -357,6 +357,10 @@ func (s *shell) libraryItems(key string) func(m *ui.Menu, p media.Playlist) {
 		s.folderItems(m, playlistMark(p))
 		s.playlistTagsItem(m, p)
 		s.hideItem(m, playlistMark(p))
+		s.editItems(m, p)
+		if key == "spotify" {
+			s.deleteSpotifyItem(m, p)
+		}
 		if key == "youtube" {
 			s.youtubeLibraryItems(m, p)
 		}

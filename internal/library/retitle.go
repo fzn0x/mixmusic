@@ -30,4 +30,3 @@ func (l *Library) Retitle(id, title string) error {
 	l.indexMarks()
 	return err
 }
-

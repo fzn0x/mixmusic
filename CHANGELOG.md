@@ -6,6 +6,749 @@ All notable changes to MixMusic are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.14] - 2026-12-11
+
+Exclusive mode plays a track to your DAC alone, at its own sample rate
+and bit-perfect, on Windows, macOS and Linux (#657, #658, #659), and to
+a USB DAC on Android 14 and later (#1198). Track info shows a file's
+spectrogram, and warns of a lossless file made from a lossy one or
+upsampled (#1199). Autoplay learns what you like (#593) and finds new
+music through ListenBrainz (#669); Automix blends songs on the beat
+(#551, #653), and sound moods are a click away (#547). Play your own
+music server (#641), keep up to 10 queues (#674), arrange the window
+(#588), set a picture or GIF of your own behind it (#667), and float the
+lyrics over other apps (#607). Rooms have a chat (#651), Stats steps
+through past weeks, months and years (#544), Identify a song names what
+plays (#637, #638), and you can block an artist (#649), add another
+Google account (#684) and download YouTube Music episodes (#683). With
+Play audio as your account on, a track you click starts at once again
+(#1127). MixMusic 0.3.0 and later offer this version in Settings ›
+About, except the Linux x64 copies of 0.5.6, which don't start: install
+it from the release page.
+
+### Added
+
+- Stats steps through past weeks, Monday to Sunday, months and years,
+  with arrows from your first play to the current one; a year's chart
+  has a column for each month. This week and This month became Last 7
+  days and Last 30 days, whose sentence and chart count the same whole
+  days (#544).
+- Stats' minutes are the time each play really sounded, written as the
+  track ends, is skipped or replaced, or MixMusic quits: a song skipped
+  after 31 seconds adds 31 seconds, a live stream the time it played,
+  and pauses, stalls, seeks and a crossfade's overlap add nothing, on a
+  cast device and through Spotify Connect too. Plays counted before keep
+  their listed length (#544).
+- Every range and period of Stats shows its different songs, artists
+  and albums, each total's change from the span before, the top 10
+  albums, Show all with the plays and minutes of each, a filter by
+  artist, the minutes by hour, weekday and the decade of the albums,
+  and Remove from stats in a top song's menu (#544).
+- Stats and Your year rank the top 5 genres, from the genres MusicBrainz
+  gives each artist, looked up once in the background with no account
+  (#544).
+- Save image, Save image for a story and Save as mix, the top 50 or
+  every song, under every range and period of Stats; Save as mix in
+  Your year too (#544).
+- Sound moods, one click from the player: Slowed + reverb plays songs at
+  0.85×, lower, in a hall; Nightcore at 1.25×, higher; and 8D turns them
+  around your head, every 3 to 30 seconds, either way. Choose one in
+  Settings › Playback, the speed button's menu, the mini player's menu
+  or the command palette; the player bar names it after the artists, and
+  a click on its name turns it off. The speed you set plays on top of it
+  (#547).
+- More of your music offline: each song you download keeps its lyrics
+  beside it, synced and with their credit, so they show offline and
+  after a restart, and the songs downloaded before get theirs once.
+  Library › Downloads lists the tracks of the offline cache under In the
+  offline cache, with Play, Shuffle, search and Sort, which Tracks kept
+  shows. Fetch ahead keeps up to 10 tracks coming up whole in the cache,
+  with their lyrics; on a metered connection nothing is fetched ahead,
+  the next track neither, unless you allow it. Download quality chooses
+  best or data saver for downloads, apart from playback. Exports show
+  their progress with Stop, leave the copies made before as they are,
+  and lay the copies out by artist, by artist and album or by playlist
+  (#550).
+- Automix, a switch in the Crossfade row of Settings › Playback › Sound,
+  blends each song into the next on the beat: where it can, the next song
+  plays at the tempo of the one ending, at its own pitch, the bass handed
+  over on a beat, and glides back to your speed after; else it comes in
+  on a downbeat. Longest blend sets 4 to 32 bars. A mark on the seek bar
+  shows where the blend starts, its last 16 beats count down beside the
+  time, and Track info tells the song's tempo and the plan. Every
+  crossfade now ends where the song falls silent or has faded out, and
+  starts the next past its silence, once MixMusic has measured both on
+  your computer (#551).
+- Skip silence, a switch in Settings › Playback › Speed, passes over the
+  long silences in what MixMusic plays itself: a silence of a second or
+  more, as a silent intro or ending, the gap before a hidden track or the
+  dead air of an episode, sounds as half a second, and nothing louder
+  than -50 dBFS is ever dropped. Only at the start and end, beside
+  Everywhere, plays the silences within a song as recorded. The clock,
+  the seek bar, synced lyrics and an episode's resume keep the track's
+  own time, and Last.fm counts what you heard (#552).
+- A cast device plays the next track without a gap: a Google Cast device,
+  or an FCast receiver of version 4, holds the track that plays and up to
+  99 after it in a queue of its own, which follows MixMusic's queue a
+  moment after it changes, and MixMusic follows the device as it goes on
+  by itself, without loading the track again. A DLNA renderer gets the
+  next track ahead as it changes too. A device that turns its queue down
+  plays one track at a time, as before (#553).
+- Music on this computer plays Apple Lossless (ALAC) in `.m4a` files,
+  AIFF and AIFF-C, `.aac` files with their length and seeking, Opus in
+  `.webm`, `.weba` and `.mka` files with their tags and lyrics, and AAC
+  in `.m4b`, `.3gp` and `.3ga`: the library takes 19 kinds of files,
+  where it took 9, and the Open dialog offers them all. ALAC and AIFF
+  count as lossless, so a song's best copy picks them before an MP3 or
+  an AAC one (#555).
+- The line being sung can show in the system's media controls, and on
+  car and headset screens that read them: **Show lyrics in media
+  controls** in Settings › Desktop, off at first, with **In place of**
+  Artist or Title. Windows' flyout, macOS's Now Playing, MPRIS (with the
+  lyrics in `xesam:asText`) and phones' sessions get it as each line
+  starts, at most one a second (two on Linux). Lyrics whose source asks
+  for a linked credit, as Better Lyrics and Unison do, stay out, and
+  those tracks keep their plain title and artist (#557).
+- Control MixMusic from a phone's browser, with nothing to install: turn
+  on Control from a phone in Settings › Desktop › Remote control, scan
+  its QR code or type its address, and allow the phone. It plays, pauses,
+  skips, seeks, sets the volume, shuffle and repeat, plays, moves and
+  removes the next tracks, and searches, in MixMusic's colors and
+  language. The page isn't encrypted, as the setting says: turn it on at
+  home (#560).
+- A Comments button beside Lyrics and Queue, and Show or hide the
+  comments, open the YouTube comments of the track that plays in a side
+  panel, or the now playing sheet's last page on a phone: Top or Newest,
+  their replies, likes and the creator's pins and hearts, more as you
+  scroll; links open in the browser and times play the track from there.
+  A Spotify track shows its recording's. Track info tells how many like
+  the track's video on YouTube. MixMusic reads comments only, signed out:
+  it posts nothing (#585).
+- Settings › Appearance › Player bar and sidebar arranges the window: the
+  buttons at the end of the player bar and the sidebar's pages, those
+  plugins add too, move and hide as Home's shelves do, each row saying
+  how else to reach what you hid, and Reset asks first. Like and
+  Dislike, Your mixes and the card of what plays hide too. Swap the
+  sides, also in the command palette, puts the sidebar and the queue and
+  lyrics panel at each other's side of the window in every layout. The
+  panel's edge drags from 220 to 480 px and the sidebar's from 190 to 340
+  px, or moves 16 px by the arrow keys, and a double click puts it back;
+  the main pane keeps 560 px where it can. Arrange… in the right-click
+  menu of the player bar and the sidebar opens it. Edit home and Edit tabs
+  now read out each move, hide and reset to screen readers (#588).
+- Autoplay learns what you like on this computer, from the plays that
+  count, the songs you hear in full, those you skip early and your
+  likes, and re-ranks YouTube Music's radios by it. Autoplay plays, in
+  Settings › Playback › Sound, leans familiar, balanced or new. After a
+  song on this computer autoplay goes on from your own songs. Home can
+  add the shelves Picked for you, with a line on each card that says why
+  it is there, and Not played lately, and a song's menu can Hide from
+  suggestions. All of it stays on this computer and goes with Clear
+  history, and a backup carries it (#593).
+- Music videos have a Larger view, as wide as the now playing page, a
+  Video quality menu, Auto or a height from 144p to 2160p that later
+  videos keep, and Lyrics on the video, the line sung over the picture.
+  Auto picks up to 1080p for the frame, and a picture that doesn't play
+  steps down a height. In Settings › Appearance, the now playing page
+  can lie on its cover's colour, a gradient, a blur or its lights, in
+  any theme and under the player bar too, and the text and the titles
+  can each take a typeface of your own (#602).
+- Lyrics have a look of their own in Settings › Playback › Lyrics: a
+  size from 75% to 250% for the panel, the now playing page and the mini
+  player, lines lined up at the start, the centre or the end, more room
+  between them, and the other lines dimmed or blurred around the line
+  sung. The view glides to the line sung, a break in the singing shows
+  three dots that fill, a duet's singers sit on sides of their own,
+  background vocals get a row of their own, romaji lights word by word,
+  and lyrics translate into 109 languages, up from 47 (#604).
+- Full screen on Windows and Linux too, with F11 (Control-Command-F on
+  macOS) or the command palette, and Escape out; and a full-screen
+  player, where the song fills the screen with its cover or music video,
+  its controls, and a column of its lyrics at a size of their own or of
+  what plays next. Open it from the now playing page, the player bar's
+  cover, Ctrl+Shift+F (Shift-Command-F), the tray or a double click on a
+  music video; its controls fade as you watch, and the display stays
+  awake while music plays. The full-screen lyrics have no keys of their
+  own now (#605).
+- Floating lyrics: the line sung, lit word by word, and the next line,
+  in a see-through strip above your other windows, also while MixMusic
+  is in the tray. Turn them on in Settings › Desktop, with their text
+  size, text and backdrop opacity, and colour. Unlocked, the strip drags
+  from anywhere and shows a toolbar under the pointer; locked, clicks
+  pass through it. Show, hide and lock it from the command palette,
+  global shortcuts, the tray, the mini player's menu and the lyrics
+  panel (#607).
+- The mini player has three shapes: a slim Strip with no cover, the Bar
+  it always was, and a Card led by the cover that also shows the line
+  sung now. Pick one in its right-click menu, in the command palette or
+  in Settings › On the desktop, or drag its edge into another size; each
+  shape keeps its own size, and it opens in the shape you closed it in
+  (#608).
+- A song can loop a short clip of its own in place of its cover on the
+  now playing page, as Spotify's Canvas does, from a plugin that gives
+  songs' clips: plugins add a source with `api.clips.addSource`, and
+  answer with an https address or a file of their folder. MixMusic keeps
+  each clip with the moving covers, and Show songs' clips, in Settings ›
+  Playback › Moving covers, names the plugins and what they get (#635).
+- Plugins can add sources of lyrics, with `api.lyrics.addSource`: each
+  joins Settings › Playback › Lyrics sources after MixMusic's own, as
+  "name (plugin name)", where you move it or switch it off, and keeps its
+  place while its plugin is off. MixMusic asks it as it asks its own,
+  waits 3 seconds at most for it, holds its lyrics to the same checks, and
+  credits them as the plugin asks (#636).
+- Identify a song… names the song another app, MixMusic or a file plays,
+  through AudD or ACRCloud with a key of yours, which Settings › Playback
+  keeps in the system's credential store. Open it from the command
+  palette, Ctrl+Shift+I, the search box, the tray or a global shortcut:
+  it hears this computer, pausing what MixMusic plays meanwhile, the last
+  12 seconds MixMusic played, or a file. The song's card plays, queues,
+  likes and shares its closest track, and fills the tags of a file;
+  Library › Identified keeps the songs named. Only a take you start
+  sends sound: up to 12 seconds of it, to the service of your key (#637).
+- Identify a song… hears the room through the microphone too, as a song
+  in a shop, a car or on another device: Microphone, in the sheet's
+  source picker, which is now a drop-down. MixMusic opens the microphone
+  only while a take you start runs, and asks for it then: macOS asks
+  once, and the sheet's Open settings leads to the system's microphone
+  privacy page when it's refused or heard nothing (#638).
+- On macOS and Linux, MixMusic connects through the proxy set in the
+  system's settings, as on Windows: the proxies and setup script of
+  System Settings › Network on macOS, GNOME's or KDE's proxy settings on
+  Linux. A change applies within 5 seconds, and yt-dlp and updates go the
+  same way. `ALL_PROXY` and `NO_PROXY` now hand the choice to the
+  environment too, as `HTTPS_PROXY` and `HTTP_PROXY` do (#639).
+- Save, beside Clear in Up next and in the mini player's queue, keeps the
+  whole queue, in the order it plays: as a new mix, named from today's
+  date, or in one of yours; or as a new or an existing playlist on
+  YouTube Music or Spotify, or in several at once with Choose
+  playlists…. The toast tells how many tracks went in and why the others
+  didn't. The command palette has Save the queue as a mix (#640).
+- Entries of Up next can be selected, with Ctrl or Shift and a click,
+  Select in an entry's menu, the keyboard, or a finger: the bar adds them
+  to a mix or a playlist, or takes them out of the queue (#640).
+- Playlists made on YouTube Music, and those saved from an album or
+  shared from a mix, take their tracks 50 at a time, and Spotify's 100,
+  trying a write again when it fails, and say how many went in (#640).
+- Play your own music server: Navidrome or another Subsonic server, or
+  Jellyfin. Sign in in Settings › Accounts › Music server, with a
+  password or an OpenSubsonic API key, and Library gets a Music server
+  pivot of its playlists, albums, artists and shelves, with Shuffle all
+  and the songs you starred there. Search shows its songs, albums and
+  artists, its tracks play in MixMusic's engine and join the offline
+  cache, a like stars the song on the server, and your plays reach it.
+  Server quality streams the files as they are, or a smaller transcode
+  (#641).
+- A mix can keep a YouTube Music playlist in step with it: Keep it in
+  step, under the name Share and Save as a YouTube Music playlist ask
+  for, or Keep in step with YouTube Music in its More menu. Its adds,
+  removals, moves and renames go to the playlist a few seconds later,
+  songs added there by you or collaborators come back to the mix as its
+  page opens, and Delete can delete the playlist too (#642).
+- Play audio as your account, in Settings › Playback › Sound, is now a
+  choice: Off, as at first, Only when YouTube asks to sign in, and Every
+  track, as the switch was when on. Only when YouTube asks to sign in
+  finds each track signed out, as fast as Off, and asks as your account
+  once for a track that won't play signed out: one YouTube plays only to
+  signed-in viewers or adults, or to a channel's members, or one its
+  check of bots stops. While the choice is Off, the toast of such a track
+  offers play as your account, which plays that track so once (#644).
+- Library › On this computer has Folders, a tile of each folder that
+  holds music, whose page lists the folders in it, then its tracks, to
+  play together. Your file manager's Open with offers MixMusic for music
+  files, without taking any default; files opened so, dropped on the
+  Dock icon or given on the command line play as one queue, also in the
+  MixMusic that runs. Settings › Playback › Music on this computer leaves
+  out folders inside a music folder, the files shorter than a length,
+  and songs hidden from their menu with Hide from library. Songs sort by
+  Date added, and Reverse order turns any sort the other way (#645).
+- Connecting Last.fm walks you through its API account: Settings ›
+  Accounts › Last.fm says that making a key needs Last.fm Pro, and points
+  to ListenBrainz and Libre.fm when you have none, then has four steps, a
+  button that opens Last.fm's page for making a key and what to fill in
+  on its form, and where to find the key and shared secret again. The
+  block Last.fm shows can be pasted whole, in the API key box. A key or
+  secret that isn't 32 letters and digits is refused with a message, and
+  a key Last.fm doesn't know, or a secret that doesn't belong to it, is
+  told before the browser opens (#646).
+- Podcasts: while an episode plays, skip buttons that show their seconds
+  sit beside Previous and Next, in the player bar, the mini player and
+  the notch, and the arrow keys and Back and Forward move by the same,
+  15 and 30 seconds at first, set in Settings › Playback › Speed; Back
+  and Forward can be global shortcuts, and macOS's Now Playing skips too.
+  Library › Podcasts lists the new episodes of the shows you follow,
+  checked every 6 hours, with a count on each show's tile and a
+  notification; signed in to YouTube Music, your Episodes for later, and
+  an episode's menu saves one there. A show's page lists its episodes
+  oldest first, hides those played and searches them, and Remove takes
+  an episode out of Keep listening, keeping its place (#647).
+- While Skip songs made with AI is on, the songs YouTube labels as made
+  with AI, once MixMusic knows it, no longer show in search, Home,
+  Explore, artists' pages, other people's playlists and the songs
+  suggested for a playlist. Your own lists, the library, albums and the
+  queue keep them, dimmed and marked "made with AI", and one you pick
+  still plays. The docs now say how long MixMusic keeps YouTube's answer:
+  30 days for a labeled song, 24 hours for one that isn't (#648).
+- Block an artist from the menu of their page or tile, or from the Block
+  artist submenu of any track's menu, so that their songs stay out of the
+  queue, radios, autoplay, search, Home and the other lists, as explicit
+  songs do with Hide explicit content. The queue passes over them at
+  once, whatever "Skip songs you dislike" says, and a song of theirs you
+  pick yourself still plays. Blocked artists, in Settings > Playback >
+  Sound, lists them with an Unblock button (#649).
+- Choose the country of YouTube Music's charts and Home suggestions in
+  Settings › Accounts › YouTube Music, signed in or out: your computer's
+  region at first. Settings › Playback › Music videos can hide music
+  videos, which the queue then passes over though one you pick plays,
+  and YouTube Shorts playlists. Plugins' reads leave out what the
+  settings hide, explicit songs too (#650).
+- Rooms of Listen with friends have a chat: everyone in the room, the
+  host too, writes to the others in messages of 500 characters at most,
+  replies to one, and reacts with emoji that rise over the song that
+  plays on every member's page. The host mutes a guest in the chat,
+  beside its Remove and Block, and Show chat hides it all for someone who
+  only wants to listen. The chat stays in memory, and goes as the room
+  ends (#651).
+- Songs play up to 24 semitones lower or 12 higher, by a twentieth of a
+  semitone, at any speed, live streams too: Pitch, in Settings ›
+  Playback › Speed, the speed button's menu, the mini player's menu and
+  the palette's Pitch up, Pitch down and Normal pitch. Keep the pitch
+  off lets a song's speed move its pitch too, as a record's does.
+  Episodes keep their own pitch, as do Spotify's and cast devices'
+  tracks; a sound mood sets its own. Speeds now go from 0.2× to 3× by
+  0.01, Slow down stops at 0.2×, and a cast device that turns a speed
+  down says so (#652).
+- Automix bridges songs too far apart in tempo to match, such as 95 and
+  125 BPM, with a loop mix: the song ending loops 4 bars where no one
+  sings, the next comes in on a loop of its own with its bass cut, and
+  both play at one tempo that glides from the one song's to the other's,
+  then the next plays on at your speed. The songs' synced lyrics, or
+  lyrics that mark a song instrumental, tell where no one sings. Match
+  keys, under Automix, moves the pitch of the song ending a semitone or
+  two toward the next one's key when their keys clash, rather than
+  shorten the blend. Track info names the loop mix and its bars (#653).
+- A Spotify playlist someone else made, whose tracks Spotify shows apps
+  none of, can be copied into a mix through a plugin that reads it:
+  plugins add a source with `api.playlists.addSource`, and Copy into a
+  mix you can extend, on the playlist's page, in its More menu, or in the
+  toast of its link pasted signed out, has them read it. Its songs come
+  in as an import to review, those of a Spotify ID without a search, and
+  the review says how many weren't read. Without such a plugin, the page
+  says one is needed, with a way to the marketplace (#654).
+- Crossfade runs from 0 to 30 seconds in steps of half a second, where
+  it ran to 12 whole seconds: "Tracks overlap by 2.5 seconds." In
+  settings.json, `crossfade` keeps the whole seconds and the new
+  `crossfadeExact` the exact value, so an older MixMusic still reads the
+  file (#655).
+- Loudness level, under Even loudness while it is on, chooses the level
+  tracks are brought to: -20, -14 (as before), -11 or -7 LKFS. Track
+  info names the level (#655).
+- Exclusive mode plays each track at its own sample rate wherever the
+  device takes it, so 44.1, 96 and 192 kHz files reach a DAC unconverted
+  and bit-perfect. A device without the rate gets a higher one of the
+  same family, else the nearest, and Track info says what really plays.
+  The next track at the same rate follows gaplessly; another rate opens
+  the device again after a short gap (#657).
+- Exclusive mode on Windows, under Output device in Settings › Playback ›
+  Sound: MixMusic takes the device chosen, as a DAC, to itself, so
+  Windows doesn't mix or convert the sound, sets its effects aside, and
+  plays at the device's own volume where it has one. Track info says
+  when a track reaches the device bit-perfect, or what changes it, and a
+  device MixMusic can't have alone plays shared, saying why (#658).
+- Exclusive mode on macOS and Linux, as on Windows: a Mac's device in
+  hog mode, at the track's rate and format, given back as MixMusic lets
+  it go, quits, or starts after a crash; on Linux, a sound card's raw
+  device, listed while it's on, else the sound server on the same card,
+  saying why, and the rate PipeWire plays a card at. The device's own
+  volume follows the volume bar (#659).
+- Settings › Desktop › Network chooses the proxy: the system's, none, or
+  one of your own, HTTP, HTTPS, SOCKS4, SOCKS4a, SOCKS5 or SOCKS5h, which
+  comes before HTTPS_PROXY and the system's settings, with a sign-in
+  whose password stays in your system's credential store, a bypass list,
+  and streams that may connect directly. Test connection says what
+  happened, errors that come from the proxy name it, with a way to its
+  settings, Track info names it, and IP version keeps to IPv4 or IPv6
+  only. Web pages take it from the next start on Windows (#660).
+- Settings › Desktop › Network › DNS over HTTPS looks up the names
+  MixMusic connects to through Cloudflare, Google, Quad9, AdGuard's
+  resolver that filters nothing, or one of your own, where a network
+  blocks YouTube or Spotify by DNS. It covers every request, keeps each
+  answer for its time to live, and applies from the next connection. A
+  resolver that fails fails the request, naming it, with no fallback to
+  the system's DNS; yt-dlp and web pages keep the system's DNS (#661).
+- A private session, at the top of Settings › Accounts, in the command
+  palette and in the tray: while it's on, what you play stays out of your
+  history and Stats, YouTube Music, Last.fm, ListenBrainz, Libre.fm, your
+  music server and Discord, and what you search stays out of your recent
+  searches and Identified, with YouTube Music searched signed out. It ends
+  when MixMusic quits, unless you keep it on after a restart; Spotify
+  still keeps its own history. Remove from history, in a play's menu in
+  Library › History, takes one play out of your history and Stats, and
+  plugins read whether the session keeps the plays (#662).
+- Audio language, in Settings › Playback › Sound, plays a video that has
+  several audio tracks, as dubs, in a language you choose, whatever its
+  region, else its original, as before; an audio description never
+  counts as a language's. While one plays, an Audio track button by the
+  player and the menu of the track that plays list its tracks, marked
+  Original, Dubbed, Auto-dubbed or Audio description, and play the one
+  chosen from where it is. Track info names it. The offline cache keeps
+  each track apart, and downloads take the language set (#663).
+- Track info can show an estimate of a YouTube track's dislikes, beside
+  its other facts, credited to Return YouTube Dislike, whose numbers they
+  are: YouTube no longer gives them out. Show dislike estimates, in
+  Settings › Playback › Track info, is off at first, and while it is on
+  Track info sends that service the video ID of a YouTube track, and
+  nothing else, when it opens (#664).
+- Stats and Your year draw a taste map of the artists you played, up to
+  60 stars sized by their plays, joined when they are credited on the
+  same track or play in one sitting, grouped into coloured
+  constellations beside a list you can hover, click and read as text,
+  with names, a tip with plays, minutes and links, and arrow-key
+  navigation (#665).
+- Plugins can open a TCP socket to a port of an app on this computer, and
+  to no other computer (`api.net.connect`, with the `localnetwork`
+  permission), once you allowed that plugin and that port in a question;
+  Settings › Plugins lists the answers and takes them back. A new example
+  plugin, OpenRGB lighting, uses it with the theme's accent and the
+  analyser's bass to light the keyboards, mice and LED strips OpenRGB
+  drives in the cover's colour, beating with the music. MixMusic itself
+  sends nothing to OpenRGB (#666).
+- A picture or animated GIF of your own behind the app: Settings ›
+  Appearance › Background picture takes a PNG, JPEG, WebP or GIF, keeps a
+  copy in the data folder (a backup of the settings carries it), and lays
+  it under every theme with blur, contrast, brightness, a dim that keeps
+  muted text readable, and see-through panels. A GIF loops while the
+  window shows (#667).
+- Autoplay and Picked for you can carry up to 3 songs of artists like the
+  2 you play most, found through MusicBrainz and ListenBrainz and matched
+  on YouTube Music by title, artists, version and length, so that a wrong
+  version never plays. Find new music through ListenBrainz, in Settings
+  › Playback › Sound, is off at first and does nothing while Autoplay
+  plays is Familiar: while it is on, those 2 artists' names and genres go
+  to the two services, never your history, and nothing is sent in a
+  private session (#669).
+- Pause or lower the music while another app plays sound, on Windows:
+  Pause when another app plays sound, in Settings › Playback › Sound,
+  watches the apps that play on the device MixMusic plays on and on the
+  communications device, pauses the music after a second of their sound,
+  or lowers it to 20% as you choose, with a toast, and Play again when it
+  goes quiet plays it again after 3 seconds without sound and no call.
+  Your own Pause, seek, skip and play win (#670).
+- Pause or lower the music while another app plays sound on macOS 14.2
+  and later and on Linux with PulseAudio or PipeWire too: there an app
+  counts while it holds a sound stream open, however quiet, as telling
+  how loud it plays would mean recording it, so nothing is recorded and
+  macOS asks for no permission. MixMusic's own sound, macOS's services,
+  Linux's event sounds and the Spotify app while Spotify Connect plays on
+  it never count (#671).
+- Swipe a song's row sideways, with Shift held or two fingers on a
+  touchpad: to the right plays it next, to the left adds it to the
+  queue, and in Up next either way takes it out. Taking a song out of
+  Up next, by a swipe, the × or the menu, now says so with an undo that
+  puts it back (#672).
+- On Linux, a toast says when titles, artists, albums or lyrics have
+  letters that no installed font draws, for Chinese, Japanese, Korean,
+  Thai, Devanagari, Bengali, Hebrew, Arabic, Ethiopic and emoji. It names
+  the package for your system (Debian, Ubuntu, Fedora, Arch or openSUSE),
+  has a How to fix button that opens Troubleshooting, shows once for each
+  kind of letters in a run, and Settings › Desktop › Tell me about missing
+  fonts turns it off (#673).
+- Keep up to 10 queues and switch between them without losing your place.
+  Queues, in Up next's head, the mini player's queue and the phone's
+  queue page, lists them with their names and places; each keeps its
+  tracks, position, shuffle and repeat. New queue, Rename and Delete,
+  Play in a new queue in the menus of tracks, albums, playlists and
+  mixes, and New queue and Switch queue in the command palette. All the
+  queues come back after a restart, and a backup holds them (#674).
+- Lighter effects on battery, a switch in Settings › Appearance › Colour
+  and type, on at first: while the computer runs on battery, what moves
+  on its own holds still as under Reduced motion (Aurora's lights, Mochi's
+  sparkles, Anime's speed lines, the wavy bar, the notch's bars and the
+  word-by-word fill), music videos and moving covers wait for their play
+  button, dialogs in Aurora and Glasshouse are solid in place of frosted
+  glass, and the visualizer and plugin drawings take 15 frames a second at
+  most. MixMusic checks the power at start, on waking and every 30
+  seconds, and everything comes back when you plug in (#675).
+- A song you like, or add to a mix, joins the download of your liked
+  songs or of that mix at once, from a heart, a menu, a shortcut or a
+  plugin, with no page to open. New **Download songs as you like them**,
+  off at first, downloads every song you like from then on (#676).
+- Check downloaded playlists for new songs, in Settings › Playback ›
+  Downloads, off at first, has MixMusic read each downloaded playlist and
+  album every 12 hours while it runs, and at start, once the network is
+  up, when the last full check is 6 hours old or more,
+  to download the songs added to it on a phone or in a browser before the
+  network goes. It reads one at a time, whole, with the requests of the
+  playlist's page, about one YouTube Music request for every 100 songs,
+  waits while you're offline, on a metered connection, in a private
+  session or when YouTube turns requests down, and leaves over a hundred
+  new songs, or a gigabyte, for you to ask for, as songs added later does
+  (#677).
+- Plugins can translate lyrics, with `api.lyrics.addTranslator`, for
+  DeepL or an AI with your own key. Once a plugin adds a translator,
+  Settings › Playback › Lyrics has a Translate with row: Unison, as
+  before, or the plugin's translator, named with its plugin. Only then,
+  while Translate is on, do the lines of the lyrics go to the plugin, in
+  batches and once for each song; a failure names the plugin. MixMusic
+  sends the lyrics nowhere itself. The new Pseudo Translator plugin shows
+  the hook (#678).
+- Exported songs carry their lyrics: a download's copy holds the lyrics
+  kept with it, synced with each line's time where its format has a place
+  for them (an MP3's SYLT frame, LRC text in an M4A, Opus, Ogg Vorbis or
+  FLAC file) and plain as unsynced lyrics. Lyrics of a source that asks
+  for a credit, as Unison's do, stay out. Also write .lrc files, off at
+  first, in Settings › Playback › Downloads, writes beside each copy a
+  .lrc file of it, with the words' times where the lyrics have them
+  (#679).
+- A YouTube Music or Spotify track can play a file of your own: Play my
+  own file…, in its menu, searches the music on this computer, and the
+  file plays for that track wherever it shows, in MixMusic's own engine.
+  The track keeps its service ID, so its likes, plays and scrobbles stay
+  with it, and a file that changed or is gone gives way to the stream.
+  When a stream fails, or the network is gone and the track isn't
+  downloaded, the one file of this computer that is the same song plays
+  by itself: Use my own files when a stream fails, in Settings ›
+  Playback › Music on this computer, is on at first. Your choices are in
+  `local-copies.json`, which a backup's Library part carries (#680).
+- Your year opens the current year once it has 30 days with plays,
+  before December too, and says it is the year so far: "So far in
+  2027 you played...", the chip "2027 so far", and its cards, with the
+  days they cover (#681).
+- Settings › Desktop lets you choose how the Discord status looks: its
+  activity (Listening, Playing, Watching or Competing), what the member
+  list shows beside your name, two buttons that lead to the track, the
+  artist, the album or a link of your own, the large and the small
+  picture (the cover, the artist's picture, the service's badge or an
+  image of your own) with what each says as it is hovered, and the
+  `{speed}` and `{quality}` placeholders. On Linux, more packaged Discord
+  clients are found. In Settings › Accounts, **Show what plays now on
+  Last.fm** turns off the now-playing update and keeps scrobbling, and
+  scrobbles older than the 13 days Last.fm takes are dropped, with the
+  ignored ones logged (#682).
+- YouTube Music episodes download, to hear them offline: Download in an
+  episode's menu, and Download episodes in a show's More menu, on the
+  queue songs use. Library › Podcasts lists them under Downloaded,
+  sorted by the day released, the title or the length, and they play
+  offline from where you left them, with their chapters. Delete once
+  played, in Settings › Playback › Downloads, removes one once it counts
+  as played, and is off at first. Episodes of hours play and download
+  with memory bounded, and stay out of the offline cache (#683).
+- Add another Google account to YouTube Music without signing out:
+  **add account** in Settings › Accounts keeps each session beside the
+  others, the Account and channel row lists all their accounts and
+  channels, grouped by email, and the picture of the one in use, in the
+  top bar, or **Switch YouTube Music account** in the palette, switches
+  at once. Each session signs out on its own, or **sign out of all**; a
+  session YouTube ends is marked on its rows, and one imported from a
+  browser is read again from it, once, when it's the same account
+  (#684).
+- The mini player can show the music video. With Video in the mini player
+  on in Settings › On the desktop, the cover of its bar and card plays the
+  picture, muted and in time with the sound, and a Video button turns it
+  into a small video window you can resize, with its controls on hover and
+  Lyrics on the video over the picture. It is off at first. A pin beside
+  its close button, Keep on top, lets the mini player go behind other
+  windows, and Settings › On the desktop's Keep on top now says so (#685).
+- A song with an official music video can show its picture, muted, over
+  the song's own sound, in place of its cover: turn on Show the music
+  video of songs in Settings › Playback › Music videos, off at first. The
+  video comes from YouTube Music data Google doesn't document, so where
+  that changes or is missing the song keeps its cover. The video button
+  picks the cover or the picture for each song (#686).
+- On a phone or a tablet, the line of synced lyrics sung now stands out
+  by its size too: the other lines are a little smaller, those still to
+  come fainter, and each line grows smoothly as the song reaches it
+  (#1057).
+- HE-AAC files on this computer play: the spectral band replication of
+  HE-AAC v1 and the parametric stereo of v2, in `.m4a` and other MP4
+  files and in `.aac` files, signalled in their config or only in their
+  frames, at twice the rate of their core. They no longer count as
+  skipped, and Track info names them HE-AAC or HE-AAC v2 (#1090).
+- Exclusive mode on Android 14 and later: with a USB DAC plugged in,
+  Settings › Playback offers it in Output device, and MixMusic plays to
+  it bit-perfect, each track at its own rate and bit depth where the DAC
+  takes them, with no mixing, no conversion and none of the phone's own
+  effects. The phone's volume buttons set the DAC's own volume. Track
+  info says "bit-perfect", or why not, as on computers. Unplugging the
+  DAC goes back to the phone; Android before 14 plays as before (#1198).
+- Track info draws the spectrogram of a file's audio, on a computer and
+  on a phone, and says in a line under it what the audio really holds:
+  all of its band, or a sharp edge well below half its sample rate, as a
+  FLAC, ALAC, WAV or AIFF file made from an MP3 or AAC file has ("cuts off
+  at 16.9 kHz, as an MP3 of about 128 kbit/s does"), or nothing above 22
+  kHz in an upsampled hi-res file, or a gentle roll-off, as old analogue
+  recordings have. A 24-bit file whose lowest 8 bits are always zero is
+  told to hold 16-bit audio (#1199).
+
+### Changed
+
+- Play audio as your account asks as the brand channel you chose under
+  Account and channel, by telling yt-dlp its data sync ID, and drops the
+  streams found as the former account or channel when you switch. yt-dlp
+  can't be told which Google account of the session to ask as, so while
+  you use another one than the first, tracks are asked for signed out,
+  the switch's row in Settings says so, and the one-time offer is made
+  only for the first account (#643).
+- Crossfades keep their loudness: the track fading out follows a cosine
+  and the one fading in a sine, so the middle of a fade no longer sags
+  about 3 dB for two unlike songs. Every crossfade sounds a little fuller
+  in the middle, on purpose (#655).
+- Even loudness turns quiet tracks up too, by 6 dB at most, where it
+  only turned loud ones down: at the default level of -14 LKFS, a
+  recording at -22 LKFS now plays at -16 LKFS. Quiet tracks get louder
+  after the update, on purpose; Track info says how far a track is
+  turned up, and a higher Loudness level turns more tracks up (#656).
+- A peak limiter after the equalizer, the effects and Volume levelling,
+  and before the volume, holds every sample just under full scale, so a
+  track turned up, an equalizer boost or two loud songs overlapping
+  never clip. It reacts at once and lets go over 80 ms, delays nothing,
+  and leaves a track that needs nothing as it is. So a crossfade no
+  longer turns both songs down halfway: two unrelated songs keep their
+  full loudness through it (#656).
+- The install steps for Android lead with the APK of your device's chip,
+  `-arm64-v8a.apk` for nearly every phone: about 70 MB, where the APK for
+  every chip, which holds all three chips' code, is larger (#1078).
+- The Android APK for every chip, `mixmusic-<version>-android.apk`, is a
+  third of its size to download, about 70 MB rather than 206 MB: its
+  libraries are compressed, and the installer keeps its own chip's alone
+  (#1078).
+- MixMusic takes about 7 MB less space once installed, and each chip's
+  Android APK is about 7 MB smaller: the translations into 20 of its
+  languages are compressed in the app (#1078).
+
+### Fixed
+
+- On a phone, a search's songs and videos show their titles and artists,
+  not only their "e": a row leaves out the album's and the plays'
+  columns, and its plays follow the artists (#1027).
+- On a phone, More, Library, Search and Settings no longer draw a frame at
+  every refresh of the screen while nothing on them changes, up to 120 a
+  second, which kept the phone busy and warm and slowed it down (#1028).
+- On a phone held upright, the full-screen lyrics fill the screen: the
+  cover shows small at the top beside the title and the artist, and the
+  lyrics take the whole width under them, in lines sized to fit, rather
+  than a narrow column beside the cover that broke words apart. The
+  system's bar goes while they show (#1031).
+- On a phone, a page's title shows once, in the system's bar at the top,
+  rather than again as the page's own heading just under it, which also
+  cut the welcome page's title short. Pages keep their chips (#1032).
+- While a song plays from the Spotify app, its lyrics lit word by word no
+  longer jump back near the end of each line, and each line starts from
+  its first word: a line comes at its time rather than with the device's
+  next report, once a second (#1034).
+- On a phone, a search typed after clearing the box searches what was
+  typed, rather than putting the last search back: the keyboard's search
+  key chose the recent search the box suggested while it looked empty
+  (#1035).
+- On a tall phone, the now playing sheet fills the screen: the title, the
+  seek bar and the buttons sit at its foot and the cover in the middle of
+  the room above them, rather than all at the top over an empty foot
+  (#1036).
+- On a phone or a tablet, dragging the now playing sheet's seek bar seeks
+  where the finger goes, rather than sliding the sheet toward the lyrics
+  (#1038).
+- On a phone or a tablet, the rows and tiles under a finger scrolling a
+  list no longer light up one after another and show their buttons, as
+  under a computer's pointer (#1040).
+- On a phone or a tablet, Spotify signs in with the web session of
+  MixMusic on your computer, paired by remote control, once you allow it
+  there, as YouTube Music does. The phone's own sign-in window showed
+  Spotify signed in but never signed MixMusic in, as a phone reads no web
+  view's cookies; it no longer shows there, nor a browser's sign-in
+  (#1041).
+- On a phone, Settings › Playback offers Spotify tracks the two ways a
+  phone plays them, on Spotify Connect and from YouTube Music, without a
+  computer's third, turned off with a computer's reason that named
+  WebKitGTK on Android (#1048).
+- The speed menu holds still while its slider changes the speed: the
+  speed button under it kept changing width with each speed, 3× or 1.65×,
+  and the menu, which hangs from it, jittered across (#1051).
+- On a phone or a tablet, synced lyrics scrolled ahead to read the lines
+  to come stay there for ten seconds, not four, before they follow the
+  song again: they went back to the line sung while still read (#1053).
+- On a phone, the equalizer's Preset, the colour file's and the
+  headphones' rows put their controls under their words, as the other
+  settings do: their descriptions showed one letter a line, squeezed
+  beside the controls (#1062).
+- Switching the tabs of Settings, the Library, Explore or the Marketplace
+  keeps the page's title and its tabs still, on a phone and a computer:
+  only the tab's content fades in, where the whole page slid or faded in
+  before (#1063).
+- The parts SponsorBlock marks are skipped again, as the settings ask:
+  since 0.5.12 they played, though the seek bar marked them, as the
+  player never handed them to the audio engine (#1064).
+- On Android, the playback notification's small icon is MixMusic's mark
+  in one colour, which the status bar and the notification tint as they
+  do other apps': the coloured app icon there showed washed out, and
+  didn't follow a light or dark status bar (#1073).
+- A song that started on the stream found signed out casts: a cast device
+  was told its audio couldn't play there (#1083).
+- Last.fm takes loves only from an API key whose account has Last.fm Pro
+  since 1 December 2026. When it refuses one, MixMusic now says so once
+  and sends no more, where it failed each like silently; scrobbles go on
+  (#1091).
+- On a phone, Colour and type's rows stay inside the screen: a colour
+  file of your own shows its path and Choose side by side in the row,
+  rather than Choose past its edge, and the typeface's Titles menu goes
+  under its Text menu, rather than off the screen (#1104).
+- Phones no longer show Colours from a file, whose pywal, matugen and
+  file of your own work on computers alone, with paths in MixMusic's own
+  folders that nothing there writes: a phone wears the theme's colours,
+  though one set a file before (#1105).
+- On a phone, or a tablet without a keyboard, texts name no keys: Edit
+  home, Edit tabs, Lyrics sources and Manage tags tell to drag a row,
+  with no Alt+Up or Alt+Down, the zoom names no Ctrl+=, the skips of
+  episodes no arrow keys and the timing of the lyrics no Shift. They show
+  again once a keyboard is attached. The import of playlists no longer
+  asks to drop files on a phone's window, and a phone's Settings ›
+  Appearance has no Icons only in the sidebar, as its tabs along the foot
+  take the sidebar's place (#1106). Lyrics size tells of the now playing
+  sheet, where a phone shows the lyrics, rather than the panel and the
+  mini player, which it has none of (#1118).
+- An MP3 whose tags hold a cover of over a megabyte, as some downloaders
+  embed, lists in the library and plays, rather than being skipped as
+  holding no audio. Settings › Playback › Music on this device tells how
+  many files it skipped, as a computer's folders do (#1107).
+- An MP3 with something between its ID3 tag and its first frame, as zero
+  padding outside the tag or a second tag, lists in the library and
+  plays, rather than being taken for AAC and skipped (#1116).
+- On a phone, and in a window as narrow, every row of the settings stays
+  inside the screen: Lyrics timing's slider shortens beside its field,
+  the equalizer's Preset menu beside Save as… and the output device's
+  menu beside its button, the equalizer's ten bands share the row, a
+  segmented choice's long labels wrap, as the Spotify sign-in method's
+  do, and the Discord status's preview fits the row, rather than run
+  past its edge (#1117).
+- A track played as your account that starts on the stream found signed
+  out, as 0.5.13 made it start at once, opens in the player: its address
+  wasn't one the player could open, so it couldn't start from it (#1127).
+- Exclusive mode on Windows gives a device with a volume of its own its
+  level and mute back as MixMusic quits, and after a crash as MixMusic
+  starts next, rather than leaving it at MixMusic's volume (#1152).
+- Leaving a room while MixMusic comes back to it, after its host
+  stopped answering, no longer crashes MixMusic (#1171).
+- A MixMusic that starts, such as a second copy, no longer deletes the
+  file of cookies another one is using to find a stream as your YouTube
+  Music account, which made that track play signed out (#1172).
+- A cast device that answers late, and only in part, shows among the
+  devices to cast to: MixMusic asks it for the rest at once, rather than
+  only halfway through its look for devices, and missed one that
+  answered after that.
+- A cast device that goes on to the next song by itself just as MixMusic
+  adds songs to its queue plays it on: MixMusic took the end of the song
+  before for the end of the queue and loaded the next one again, or
+  missed that the device couldn't play it.
+- A phone's page of the computers to control looks for them again every
+  few seconds while it shows: a computer that turned remote control on
+  after the page opened, or one a look missed, showed only once the page
+  was opened again.
+- Make host works for a guest who just joined the room, or came back to
+  it: the host's ask that they host it, or that they try the computer it
+  moves to, could be lost then, and the room stayed where it was after a
+  while.
+- A song of your music server that came whole joins the offline cache
+  even when it stops just as its last bytes come: now and then it
+  didn't, and played from the server again next time.
+
 ## [0.5.13] - 2026-12-06
 
 MixMusic for iPhone, iPad, and Android phones and tablets, on MyGo
@@ -2781,7 +3524,8 @@ player, for macOS, Windows and Linux.
 - Apps for macOS 12 and later (Apple silicon and Intel), Windows 10 and 11,
   and Linux, on x64 and Arm64.
 
-[Unreleased]: https://github.com/fzn0x/mixmusic/compare/v0.5.13...HEAD
+[Unreleased]: https://github.com/fzn0x/mixmusic/compare/v0.5.14...HEAD
+[0.5.14]: https://github.com/fzn0x/mixmusic/compare/v0.5.13...v0.5.14
 [0.5.13]: https://github.com/fzn0x/mixmusic/compare/v0.5.12...v0.5.13
 [0.5.12]: https://github.com/fzn0x/mixmusic/compare/v0.5.11...v0.5.12
 [0.5.11]: https://github.com/fzn0x/mixmusic/compare/v0.5.10...v0.5.11

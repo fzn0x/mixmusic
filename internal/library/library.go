@@ -227,6 +227,17 @@ func (l *Library) Playlists() []media.Playlist {
 	return out
 }
 
+// Mixes returns the playlists with their tracks, as they are held: the
+// library search indexes them (#922). Don't change the tracks.
+func (l *Library) Mixes() []media.Playlist {
+	ps := l.file.Get().Playlists
+	out := make([]media.Playlist, 0, len(ps))
+	for _, p := range ps {
+		out = append(out, p.media())
+	}
+	return out
+}
+
 // media converts a playlist, taking its artwork from its first tracks,
 // or from the cover chosen for it.
 func (p Playlist) media() media.Playlist {

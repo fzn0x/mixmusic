@@ -294,6 +294,7 @@ type shell struct {
 	// what the library search follows to keep its index current
 	// (librarysearch.go).
 	loadStamp uint64
+	library   libraryIndex
 	// searchSort is the order chosen for the search results (searchsort.go).
 	searchSort  searchSorting
 	libraryTab  int

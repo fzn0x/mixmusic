@@ -32,6 +32,7 @@ func (s *shell) view(c *ui.Context) {
 	s.keepYouTubePlaylists()
 	s.keepSpotifyPlaylists()
 	s.keepYouTubeSongs()
+	s.keepLibrary()
 	c.SetTheme(&s.lk.theme)
 	// A link read since the last frame opens, and says why it can't
 	// with this frame's toasts.

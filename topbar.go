@@ -240,6 +240,11 @@ func (s *shell) suggestions(c *ui.Context) (searches []string, items []media.Ite
 			items = items[:min(len(items), 5)]
 		}
 	}
+	// With Your library chosen, what it keeps that matches comes first
+	// (#922), from the index, which waits for no service.
+	if q != "" && s.searchScope == libraryScope {
+		items = s.libraryMatches(q, items)
+	}
 	return searches, items
 }
 

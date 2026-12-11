@@ -12,6 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -46,7 +47,8 @@ func (o outputChoice) title() string {
 // outputChoices lists where MixMusic's own player can play: the system's
 // default, then each output device by name, those of one name told apart
 // by a number, and the device chosen, while it isn't among them. Until
-// the devices are listed, the device chosen stands for itself.
+// the devices are listed, the device chosen stands for itself. A phone's
+// own output is its system's default, which the first choice stands for.
 func outputChoices(devices []app.OutputDevice, listed bool, chosen settings.OutputDevice) []outputChoice {
 	def := outputChoice{Label: locales.OutputChoiceSystemDefault(), Chosen: chosen.ID == ""}
 	names := map[string]int{}
@@ -60,6 +62,9 @@ func outputChoices(devices []app.OutputDevice, listed bool, chosen settings.Outp
 	seen := map[string]int{}
 	found := false
 	for _, d := range devices {
+		if d.ID == output.PhoneDevice {
+			continue
+		}
 		label := d.Name
 		if names[d.Name] > 1 {
 			seen[d.Name]++
@@ -197,11 +202,23 @@ func (o *outputSlot) fits() bool {
 
 // outputChoice reports whether there is a choice of output device to make,
 // which the device button offers: while MixMusic's own player is there,
-// more than one device, or a device chosen. It lists the devices whatever
-// the room, so that they're there once the room is. A phone has none to
-// make: its system routes its audio.
+// as deviceChoice tells. It lists the devices whatever the room, so that
+// they're there once the room is. A phone's choice is in its settings
+// alone.
 func (s *shell) outputChoice() bool {
 	if !settings.NativeAudio || onPhone {
+		return false
+	}
+	return s.deviceChoice()
+}
+
+// deviceChoice reports whether there is a choice of output device to make:
+// more than one device, or a device chosen. A phone has one while a USB
+// DAC is plugged in, or chosen, which Android 14 and later play to
+// bit-perfect (#1198); an iPhone's system routes its audio, and it never
+// asks for the devices.
+func (s *shell) deviceChoice() bool {
+	if onPhone && !settings.ExclusiveModes {
 		return false
 	}
 	devices := s.outputDevices()
@@ -229,6 +246,15 @@ func (s *shell) outputButton(c *ui.Context, room *outputSlot) {
 			s.refetch(outputDevicesKey)
 		}
 	})
+}
+
+// followDevices looks for the output devices again as one is plugged in or
+// out, on a phone, whose settings offer a USB DAC while it's plugged in.
+func (s *shell) followDevices() func() {
+	if !onPhone || !settings.ExclusiveModes {
+		return func() {}
+	}
+	return s.a.OnOutputDevices(func() { s.update(func() { s.refetch(outputDevicesKey) }) })
 }
 
 // followOutput tells, in a notice, when the device chosen goes away and

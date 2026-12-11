@@ -604,6 +604,7 @@ func (s *shell) start() {
 		s.followRemote(),
 		s.followRooms(),
 		s.followOutput(),
+		s.followDevices(),
 		s.followExclusive(),
 		s.a.OnGlobalShortcut(s.globalPress),
 		s.a.OnIdentify(s.win.Invalidate),

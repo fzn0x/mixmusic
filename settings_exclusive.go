@@ -13,19 +13,25 @@ import (
 // (#658, #659): its switch, which asks first, greyed out while the
 // system's default plays, and how it plays; and the parts of the settings
 // it sets aside, shown faded, with why. On Linux, the devices listed while
-// it's on are each card's raw devices too, which it plays on alone.
+// it's on are each card's raw devices too, which it plays on alone. On
+// Android 14 and later it plays to a USB DAC bit-perfect (#1198), and
+// says first that a DAC with no volume of its own plays at full volume.
 
 func init() { addSettings(soundRows, 7, (*shell).exclusiveRow) }
 
 // exclusiveRow takes the output device chosen to itself, or not. It shows
-// where the system can, on computers: a phone's system routes its audio.
+// where the system can: on computers, and on an Android phone while it
+// shows Output device, as a USB DAC is plugged in or chosen.
 func (s *shell) exclusiveRow(c *ui.Context) {
-	if !settings.ExclusiveModes || onPhone {
+	if !settings.ExclusiveModes || onPhone && !s.deviceChoice() {
 		return
 	}
 	device := s.set.OutputDevice
 	none := device.ID == ""
-	description := locales.ExclusiveDescription()
+	description, ask := locales.ExclusiveDescription(), locales.ExclusiveAskBody
+	if onPhone {
+		description, ask = locales.ExclusiveDescriptionPhone(), locales.ExclusiveAskBodyPhone
+	}
 	switch x := s.svc.Player.Exclusive(); {
 	case none:
 		description = locales.ExclusiveNeedsDevice()
@@ -46,12 +52,12 @@ func (s *shell) exclusiveRow(c *ui.Context) {
 			return
 		}
 		name := deviceName(device)
-		s.ask(locales.ExclusiveAskTitle(name), locales.ExclusiveAskBody(name), locales.ExclusiveAskOk(), func() {
+		s.ask(locales.ExclusiveAskTitle(name), ask(name), locales.ExclusiveAskOk(), func() {
 			s.set.ExclusiveMode = true
 			s.save()
 			s.refetch(outputDevicesKey)
 		})
-	}, "bit-perfect", "bitperfect", "wasapi", "hog", "alsa", "dac", "exclusive")
+	}, "bit-perfect", "bitperfect", "wasapi", "hog", "alsa", "dac", "usb", "exclusive")
 }
 
 // asideOpacity is how faded a part of the settings set aside shows.

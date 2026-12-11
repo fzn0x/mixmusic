@@ -34,6 +34,8 @@ func TestExclusiveChanges(t *testing.T) {
 	cdRate.Rate = 44100
 	doubled := twentyFour
 	doubled.Rate = 88200
+	phoneDAC := output.Mode{Exclusive: true, Bits: 24, Rate: 96000, Channels: 2, DeviceVolume: true}
+	hiresPhone := audio.Format{Codec: "FLAC", SampleRate: 96000, BitDepth: 24, Channels: 2}
 	for _, c := range []struct {
 		name string
 		mode output.Mode
@@ -51,6 +53,9 @@ func TestExclusiveChanges(t *testing.T) {
 		// the device takes a higher one in its place, it is converted.
 		{"a CD at its rate", cdRate, audio.Loaded{Format: cd, Gain: 1}, "USB DAC alone, at 44.1 kHz, 16-bit: bit-perfect"},
 		{"a CD at 88.2 kHz", doubled, audio.Loaded{Format: cd, Gain: 1}, "USB DAC alone, at 88.2 kHz, 24-bit: converted to 88.2 kHz"},
+		// A phone's DAC, bit-perfect on Android 14 (#1198), whose volume
+		// Android sets, as the phone's buttons move it.
+		{"hi-res on a phone's DAC", phoneDAC, audio.Loaded{Format: hiresPhone, Gain: 1, Volume: 0.3}, "USB DAC alone, at 96 kHz, 24-bit: bit-perfect"},
 	} {
 		info := app.TrackInfo{Engine: &c.l, Exclusive: &app.Exclusive{On: true, Device: dac, Told: true, Mode: c.mode}}
 		if got := exclusiveLine(info); got != c.want {
@@ -91,6 +96,10 @@ func TestExclusiveWhy(t *testing.T) {
 		{&output.SoundServer{Name: "PipeWire", Rate: 44100}, 44100, locales.ExclusiveServerTrackRate("PipeWire", "DAC", "44.1 kHz")},
 		{&output.SoundServer{Name: "PipeWire", Rate: 48000}, 0, locales.ExclusiveServerTrackRate("PipeWire", "DAC", "48 kHz")},
 		{&output.SoundServer{Name: "PipeWire", Rate: 48000}, 96000, locales.ExclusiveServerOtherRate("PipeWire", "DAC", "48 kHz", "96 kHz")},
+		// On Android, its mixer plays to a USB DAC: the phone has no
+		// bit-perfect format for it, or Android declined it (#1198).
+		{&output.AndroidMixer{Rate: 96000}, 96000, locales.ExclusiveMixer("DAC", "96 kHz")},
+		{&output.AndroidMixer{Declined: true, Rate: 44100}, 44100, locales.ExclusiveDeclined("DAC")},
 	} {
 		if got := exclusiveWhy("DAC", c.err, c.asked); got != c.want {
 			t.Errorf("%v at %d Hz: %q, want %q", c.err, c.asked, got, c.want)

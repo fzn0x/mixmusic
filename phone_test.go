@@ -1,39 +1,73 @@
 package main
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/audio/output"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/tools"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestOutputDeviceOnPhone shows no choice of output device on a phone,
-// whose system routes its audio: no button beside the volume, though there
-// are two devices, no row in Settings › Playback, and no row a search
-// finds. It never asks for the devices.
+// whose system routes its audio, while it lists itself alone: no button
+// beside the volume, no row in Settings › Playback, and no row a search
+// finds. With a USB DAC plugged in, which Android 14 and later play to
+// bit-perfect (#1198), Settings › Playback offers it, with Exclusive mode
+// under it, saying first that a DAC without a volume of its own plays at
+// full volume; the player bar still has no button.
 func TestOutputDeviceOnPhone(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true
-	s := outputShell(t, func() []app.OutputDevice {
-		return []app.OutputDevice{{ID: "hp", Name: "Headphones"}, {ID: "sp", Name: "Speakers", Default: true}}
-	})
+	phone := app.OutputDevice{ID: output.PhoneDevice, Name: "This device", Default: true}
+	s := outputShell(t, func() []app.OutputDevice { return []app.OutputDevice{phone} })
 	tt := testerOf(t, s, 1280, 3200)
 	outputFrames(s, tt)
 	if _, ok := tt.Find("Output device: System default"); ok {
 		t.Error("a device button on a phone")
 	}
 	show(s, tt, "/settings/playback")
-	outputFrames(s, tt)
-	if tt.HasText("Output device") || tt.HasText(outputDescription()) {
+	settleOutput(t, s, tt)
+	if tt.HasText("Output device") || tt.HasText(outputDescription()) || tt.HasText(locales.ExclusiveTitle()) {
 		t.Errorf("an output device row on a phone: %q", tt.Texts())
 	}
 	show(s, tt, settingsPath("", "output device"))
+	outputFrames(s, tt)
 	if tt.HasText("Output device") {
 		t.Errorf("a search finds an output device on a phone: %q", tt.Texts())
 	}
-	if s.loads[outputDevicesKey] != nil {
-		t.Error("the window asked for the output devices on a phone")
+
+	dac := app.OutputDevice{ID: "usb:FiiO KA3", Name: "FiiO KA3"}
+	s = outputShell(t, func() []app.OutputDevice { return []app.OutputDevice{phone, dac} })
+	tt = testerOf(t, s, 1280, 3200)
+	show(s, tt, "/settings/playback")
+	settleOutput(t, s, tt)
+	if !tt.HasText("Output device") || !tt.HasText(locales.ExclusiveTitle()) || !tt.HasText(locales.ExclusiveNeedsDevice()) {
+		t.Errorf("no output device row, or no Exclusive mode under it, with a DAC: %q", tt.Texts())
+	}
+	if _, ok := tt.Find("Output device: System default"); ok {
+		t.Error("a device button on a phone with a DAC")
+	}
+	s.set.OutputDevice = settings.OutputDevice{ID: dac.ID, Name: dac.Name}
+	s.save()
+	settleOutput(t, s, tt)
+	if !tt.HasText(locales.ExclusiveDescriptionPhone()) {
+		t.Errorf("Exclusive mode doesn't warn of a DAC's full volume: %q", tt.Texts())
+	}
+}
+
+// TestOutputChoicesOnPhone lists a phone's own output as the system's
+// default alone, and a USB DAC after it.
+func TestOutputChoicesOnPhone(t *testing.T) {
+	devices := []app.OutputDevice{{ID: output.PhoneDevice, Name: "This device", Default: true}, {ID: "usb:FiiO KA3", Name: "FiiO KA3"}}
+	var got []string
+	for _, c := range outputChoices(devices, true, settings.OutputDevice{}) {
+		got = append(got, c.title())
+	}
+	if want := []string{"System default · This device", "FiiO KA3"}; !slices.Equal(got, want) {
+		t.Errorf("choices %q, want %q", got, want)
 	}
 }
 

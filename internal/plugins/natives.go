@@ -188,6 +188,26 @@ func (pl *plugin) natives() *sobek.Object {
 		return remover(pl.addPlaylistSource(id, function(call.Argument(1), "the source's read")))
 	})
 
+	// The sources of music (music.go): search, and those of album,
+	// artist, playlist and stream the source has.
+	set("addMusicSource", func(call sobek.FunctionCall) sobek.Value {
+		id := call.Argument(0).String()
+		name(id, "the source's id")
+		fns, ok := call.Argument(3).(*sobek.Object)
+		if !ok {
+			panic(vm.NewTypeError("the source has no functions"))
+		}
+		optional := func(key string) jsFunc {
+			if v := fns.Get(key); v != nil && !sobek.IsUndefined(v) && !sobek.IsNull(v) {
+				return function(v, "the source's "+key)
+			}
+			return nil
+		}
+		return remover(pl.addMusicSource(id, call.Argument(1).String(), call.Argument(2).String(), musicFuncs{
+			search: function(fns.Get("search"), "the source's search"), album: optional("album"), artist: optional("artist"),
+			playlist: optional("playlist"), stream: optional("stream")}))
+	})
+
 	// Sockets to the apps of this computer (socket.go).
 	set("connect", func(host string, port int) sobek.Value {
 		return pl.async(func(ctx context.Context) (any, error) { return pl.connect(ctx, host, port) },

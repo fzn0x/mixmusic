@@ -10,6 +10,16 @@ type Track = import("../../sdk").Track;
 type LyricsSource = import("../../sdk").LyricsSource;
 type LyricsTranslator = import("../../sdk").LyricsTranslator;
 type PlaylistSource = import("../../sdk").PlaylistSource;
+type MusicSource = import("../../sdk").MusicSource;
+
+/** The functions of a source of music, called with the source as this. */
+interface MusicFunctions {
+  search: MusicSource["search"];
+  album?: MusicSource["album"];
+  artist?: MusicSource["artist"];
+  playlist?: MusicSource["playlist"];
+  stream?: MusicSource["stream"];
+}
 
 /** What the Go side gives the API to build on (natives.go). */
 interface Natives {
@@ -43,6 +53,7 @@ interface Natives {
   mixes(): ReturnType<API["library"]["mixes"]>;
   createMix(title: string, tracks: Track[]): ReturnType<API["library"]["createMix"]>;
   addPlaylistSource(id: string, read: PlaylistSource["read"]): () => void;
+  addMusicSource(id: string, name: string, icon: string, functions: MusicFunctions): () => void;
   toast(message: string, tone: string): void;
   navigate(path: string): void;
   theme(): ReturnType<API["ui"]["theme"]>;
@@ -158,6 +169,26 @@ interface NativeSocket {
         const read = source.read;
         if (typeof read !== "function") throw new TypeError("the source's read is not a function");
         return native.addPlaylistSource(String(source.id), (playlist) => read.call(source, playlist));
+      },
+    }),
+    music: Object.freeze({
+      addSource: (source: MusicSource) => {
+        const search = source.search;
+        if (typeof search !== "function") throw new TypeError("the source's search is not a function");
+        // Those of album, artist, playlist and stream it has.
+        const method = <K extends "album" | "artist" | "playlist" | "stream">(key: K): MusicSource[K] => {
+          const fn: unknown = source[key];
+          if (fn == null) return undefined;
+          if (typeof fn !== "function") throw new TypeError(`the source's ${key} is not a function`);
+          return ((...args: unknown[]) => fn.apply(source, args)) as MusicSource[K];
+        };
+        return native.addMusicSource(String(source.id), String(source.name), String(source.icon ?? ""), {
+          search: (query) => search.call(source, query),
+          album: method("album"),
+          artist: method("artist"),
+          playlist: method("playlist"),
+          stream: method("stream"),
+        });
       },
     }),
     ui: Object.freeze({

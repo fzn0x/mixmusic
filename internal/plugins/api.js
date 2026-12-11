@@ -95,6 +95,29 @@
                 return native.addPlaylistSource(String(source.id), (playlist) => read.call(source, playlist));
             },
         }),
+        music: Object.freeze({
+            addSource: (source) => {
+                const search = source.search;
+                if (typeof search !== "function")
+                    throw new TypeError("the source's search is not a function");
+                // Those of album, artist, playlist and stream it has.
+                const method = (key) => {
+                    const fn = source[key];
+                    if (fn == null)
+                        return undefined;
+                    if (typeof fn !== "function")
+                        throw new TypeError(`the source's ${key} is not a function`);
+                    return ((...args) => fn.apply(source, args));
+                };
+                return native.addMusicSource(String(source.id), String(source.name), String(source.icon ?? ""), {
+                    search: (query) => search.call(source, query),
+                    album: method("album"),
+                    artist: method("artist"),
+                    playlist: method("playlist"),
+                    stream: method("stream"),
+                });
+            },
+        }),
         ui: Object.freeze({
             toast: (message, options) => native.toast(String(message), String(options?.tone ?? "info")),
             navigate: (path) => native.navigate(String(path)),

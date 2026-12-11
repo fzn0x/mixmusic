@@ -164,6 +164,8 @@
   "normalize": true,
   "loudness": false,
   "loudnessLevel": -11,
+  "loudnessAlbums": false,
+  "measureLoudness": false,
   "surround": true,
   "audioLanguage": "es",
   "outputDevice": {

@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Kustīgie vāciņi",
   "movingCoversShow": "Rādīt kustīgos vāciņus",
   "musicServer": "Mūzikas serveris",
+  "musicSourceFailed": "{source} nevarēja atbildēt: {reason}",
+  "musicSourceOff": "Ieslēdz spraudni {plugin}, lai atskaņotu un atvērtu tā mūziku",
   "mygo.alreadyExists": "Šajā vietā jau ir vienums ar nosaukumu „{name}”. Vai vēlies to aizstāt?",
   "mygo.alreadyExistsDetail": "Aizstāšana pārraksta tā pašreizējo saturu.",
   "mygo.appName": "MixMusic",

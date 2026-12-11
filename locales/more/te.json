@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "కదిలే కవర్‌లు",
   "movingCoversShow": "కదిలే కవర్‌లను చూపండి",
   "musicServer": "మ్యూజిక్ సర్వర్",
+  "musicSourceFailed": "{source} సమాధానం ఇవ్వలేకపోయింది: {reason}",
+  "musicSourceOff": "దీని సంగీతాన్ని ప్లే చేయడానికి, తెరవడానికి {plugin} ప్లగిన్‌ను ఆన్ చేయండి",
   "mygo.alreadyExists": "“{name}” అనే పేరుతో ఒక అంశం ఈ స్థానంలో ఇప్పటికే ఉంది. మీరు దాన్ని భర్తీ చేయాలనుకుంటున్నారా?",
   "mygo.alreadyExistsDetail": "దాన్ని భర్తీ చేస్తే దాని ప్రస్తుత కంటెంట్ ఓవర్‌రైట్ అవుతుంది.",
   "mygo.camelCase": "క్యామెల్ కేస్",

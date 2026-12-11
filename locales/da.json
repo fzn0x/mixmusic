@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Bevægelige covers",
   "movingCoversShow": "Vis bevægelige covers",
   "musicServer": "Musikserver",
+  "musicSourceFailed": "{source} kunne ikke svare: {reason}",
+  "musicSourceOff": "Slå pluginet {plugin} til for at afspille og åbne dets musik",
   "mygo.alreadyExists": "Der findes allerede et element med navnet “{name}” på denne placering. Vil du erstatte det?",
   "mygo.alreadyExistsDetail": "Hvis du erstatter det, overskrives dets nuværende indhold.",
   "mygo.appName": "MixMusic",

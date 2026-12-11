@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "நகரும் அட்டைப்படங்கள்",
   "movingCoversShow": "நகரும் அட்டைப்படங்களைக் காட்டு",
   "musicServer": "இசை சர்வர்",
+  "musicSourceFailed": "{source} பதிலளிக்க முடியவில்லை: {reason}",
+  "musicSourceOff": "இதன் இசையை இயக்கவும் திறக்கவும் {plugin} செருகுநிரலை ஆன் செய்யவும்",
   "mygo.alreadyExists": "“{name}” என்ற பெயரில் ஒரு உருப்படி இந்த இடத்தில் ஏற்கெனவே உள்ளது. அதை மாற்ற விரும்புகிறீர்களா?",
   "mygo.alreadyExistsDetail": "அதை மாற்றினால் அதன் தற்போதைய உள்ளடக்கம் மேலெழுதப்படும்.",
   "mygo.camelCase": "Camel Case",

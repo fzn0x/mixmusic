@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Azal mugikorrak",
   "movingCoversShow": "Erakutsi azal mugikorrak",
   "musicServer": "Musika-zerbitzaria",
+  "musicSourceFailed": "{source} iturriak ezin izan du erantzun: {reason}",
+  "musicSourceOff": "Aktibatu {plugin} plugina haren musika erreproduzitzeko eta irekitzeko",
   "mygo.alreadyExists": "“{name}” izeneko elementu bat badago jada kokaleku honetan. Ordezkatu nahi duzu?",
   "mygo.alreadyExistsDetail": "Ordezkatzeak bere edukia gainidazten du.",
   "mygo.appName": "MixMusic",

@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Premikajoče se naslovnice",
   "movingCoversShow": "Pokaži premikajoče se naslovnice",
   "musicServer": "Glasbeni strežnik",
+  "musicSourceFailed": "Vir {source} ni mogel odgovoriti: {reason}",
+  "musicSourceOff": "Vklopite vtičnik {plugin}, da boste lahko predvajali in odpirali njegovo glasbo",
   "mygo.alreadyExists": "Element z imenom »{name}« že obstaja na tej lokaciji. Ali ga želite zamenjati?",
   "mygo.alreadyExistsDetail": "Z zamenjavo se prepiše njegova trenutna vsebina.",
   "mygo.appName": "MixMusic",

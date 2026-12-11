@@ -421,6 +421,9 @@ type App struct {
 	librefm librefmState
 	// server is the user's own music server (server.go).
 	server serverState
+	// musicPlugins are the sources of music plugins add
+	// (musicplugins.go).
+	musicPlugins musicPlugins
 	// started is the ID of the track whose start the reports told last
 	// (startOf).
 	started    string

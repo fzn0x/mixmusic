@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "ചലിക്കുന്ന കവറുകൾ",
   "movingCoversShow": "ചലിക്കുന്ന കവറുകൾ കാണിക്കുക",
   "musicServer": "മ്യൂസിക് സെർവർ",
+  "musicSourceFailed": "{source}-ന് മറുപടി നൽകാനായില്ല: {reason}",
+  "musicSourceOff": "ഇതിന്റെ സംഗീതം പ്ലേ ചെയ്യാനും തുറക്കാനും {plugin} പ്ലഗിൻ ഓണാക്കുക",
   "mygo.alreadyExists": "“{name}” എന്ന് പേരുള്ള ഒരു ഇനം ഈ ലൊക്കേഷനിൽ ഇതിനകം നിലവിലുണ്ട്. അത് മാറ്റിസ്ഥാപിക്കണോ?",
   "mygo.alreadyExistsDetail": "അത് മാറ്റിസ്ഥാപിക്കുന്നത് അതിന്റെ നിലവിലെ ഉള്ളടക്കം തിരുത്തിയെഴുതും.",
   "mygo.camelCase": "കാമൽ കേസ്",

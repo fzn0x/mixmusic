@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Pochettes animées",
   "movingCoversShow": "Afficher les pochettes animées",
   "musicServer": "Serveur de musique",
+  "musicSourceFailed": "{source} n’a pas pu répondre : {reason}",
+  "musicSourceOff": "Activez le plugin {plugin} pour écouter et ouvrir sa musique",
   "mygo.alreadyExists": "Un élément nommé « {name} » existe déjà à cet emplacement. Voulez-vous le remplacer ?",
   "mygo.alreadyExistsDetail": "Le remplacer écrase son contenu actuel.",
   "mygo.appName": "MixMusic",

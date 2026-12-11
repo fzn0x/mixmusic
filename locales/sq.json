@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Kopertina në lëvizje",
   "movingCoversShow": "Shfaq kopertinat në lëvizje",
   "musicServer": "Serveri i muzikës",
+  "musicSourceFailed": "{source} nuk mundi të përgjigjej: {reason}",
+  "musicSourceOff": "Aktivizoni shtojcën {plugin} për të luajtur dhe hapur muzikën e saj",
   "mygo.alreadyExists": "Një artikull me emrin “{name}” ekziston tashmë në këtë vend. Dëshironi ta zëvendësoni?",
   "mygo.alreadyExistsDetail": "Zëvendësimi shkruan sipër përmbajtjes së tij aktuale.",
   "mygo.appName": "MixMusic",

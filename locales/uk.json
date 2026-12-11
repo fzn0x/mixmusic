@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Рухомі обкладинки",
   "movingCoversShow": "Показувати рухомі обкладинки",
   "musicServer": "Музичний сервер",
+  "musicSourceFailed": "Джерело {source} не змогло відповісти: {reason}",
+  "musicSourceOff": "Увімкніть плагін {plugin}, щоб відтворювати й відкривати його музику",
   "mygo.alreadyExists": "Елемент з іменем «{name}» уже існує в цьому розташуванні. Замінити його?",
   "mygo.alreadyExistsDetail": "Заміна перезапише його поточний вміст.",
   "mygo.appName": "MixMusic",

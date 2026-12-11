@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "ተንቀሳቃሽ ሽፋኖች",
   "movingCoversShow": "ተንቀሳቃሽ ሽፋኖችን አሳይ",
   "musicServer": "የሙዚቃ ሰርቨር",
+  "musicSourceFailed": "{source} መልስ መስጠት አልቻለም፦ {reason}",
+  "musicSourceOff": "ሙዚቃውን ለማጫወትና ለመክፈት ፕለጊኑን {plugin} ያብሩ",
   "mygo.alreadyExists": "“{name}” የሚባል ንጥል በዚህ ቦታ አስቀድሞ አለ። ሊተኩት ይፈልጋሉ?",
   "mygo.alreadyExistsDetail": "መተካት የአሁኑን ይዘቱን ይጽፍበታል።",
   "mygo.camelCase": "ካሜል ኬዝ",

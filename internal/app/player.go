@@ -81,6 +81,11 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 	if track.Source == media.SourceFile {
 		return p.a.prepareFile(track)
 	}
+	// A plugin's source of music plays in the engine, or from its
+	// recording (#918).
+	if track.Source.FromPlugin() {
+		return p.PrepareStream(ctx, track)
+	}
 	if src, ok := p.a.ownSource(ctx, track); ok {
 		return src, nil
 	}
@@ -135,7 +140,9 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 		return src, nil
 	}
 	if apiSource(track.Source) {
-		return p.a.prepareSourced(ctx, track)
+		if src, err := p.a.prepareSourced(ctx, track); !errors.Is(err, errPlaysRecording) {
+			return src, err
+		}
 	}
 	if track.Source == media.SourceSpotify && track.IsEpisode() {
 		return PlaybackSource{}, errSpotifyEpisode

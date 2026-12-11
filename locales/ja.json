@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "動くカバー",
   "movingCoversShow": "動くカバーを表示",
   "musicServer": "音楽サーバー",
+  "musicSourceFailed": "{source}は応答できませんでした: {reason}",
+  "musicSourceOff": "この音楽を再生して開くには、プラグイン{plugin}をオンにしてください",
   "mygo.alreadyExists": "“{name}”という名前の項目はこの場所にすでに存在します。置き換えますか？",
   "mygo.alreadyExistsDetail": "置き換えると、現在の内容は上書きされます。",
   "mygo.appName": "MixMusic",

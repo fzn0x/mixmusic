@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "أغلفة متحركة",
   "movingCoversShow": "إظهار الأغلفة المتحركة",
   "musicServer": "خادم الموسيقى",
+  "musicSourceFailed": "تعذّر على {source} الرد: {reason}",
+  "musicSourceOff": "فعّل المكوّن الإضافي {plugin} لتشغيل موسيقاه وفتحها",
   "mygo.alreadyExists": "يوجد بالفعل عنصر باسم «{name}» في هذا الموقع. هل تريد استبداله؟",
   "mygo.alreadyExistsDetail": "الاستبدال يكتب فوق محتواه الحالي.",
   "mygo.appName": "MixMusic",

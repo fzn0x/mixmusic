@@ -71,6 +71,9 @@ type TrackInfo struct {
 	Stream *TrackStream
 	// Server is the user's music server, of a track of theirs there.
 	Server *TrackServer
+	// Plugin is the source of music a plugin adds, of a track of it
+	// (#918).
+	Plugin *TrackPlugin
 	// Surround is set when it plays YouTube's 5.1 surround audio, as the
 	// settings ask.
 	Surround bool
@@ -180,7 +183,10 @@ func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Sourc
 		info.engine(a, now)
 		return info, ctx.Err()
 	}
-	if apiSource(t.Source) {
+	if t.Source.FromPlugin() && a.pluginTrackInfo(t, now, &info) {
+		return info, ctx.Err()
+	}
+	if t.Source == media.SourceServer {
 		return a.sourcedTrackInfo(t, now, info), ctx.Err()
 	}
 	if path, ok := a.ownPath(t, now); ok {

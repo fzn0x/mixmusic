@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Bewegende hoezen",
   "movingCoversShow": "Bewegende hoezen tonen",
   "musicServer": "Muziekserver",
+  "musicSourceFailed": "{source} kon niet antwoorden: {reason}",
+  "musicSourceOff": "Zet de plug-in {plugin} aan om de muziek ervan af te spelen en te openen",
   "mygo.alreadyExists": "Er bestaat al een item met de naam “{name}” op deze locatie. Wil je het vervangen?",
   "mygo.alreadyExistsDetail": "Vervangen overschrijft de huidige inhoud.",
   "mygo.appName": "MixMusic",

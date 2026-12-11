@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Κινούμενα εξώφυλλα",
   "movingCoversShow": "Εμφάνιση κινούμενων εξωφύλλων",
   "musicServer": "Διακομιστής μουσικής",
+  "musicSourceFailed": "Η πηγή {source} δεν μπόρεσε να απαντήσει: {reason}",
+  "musicSourceOff": "Ενεργοποιήστε την προσθήκη {plugin} για να παίζετε και να ανοίγετε τη μουσική της",
   "mygo.alreadyExists": "Υπάρχει ήδη ένα στοιχείο με το όνομα «{name}» σε αυτήν τη θέση. Θέλετε να το αντικαταστήσετε;",
   "mygo.alreadyExistsDetail": "Η αντικατάστασή του θα αντικαταστήσει τα τρέχοντα περιεχόμενά του.",
   "mygo.appName": "MixMusic",

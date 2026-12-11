@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "চলমান কভার",
   "movingCoversShow": "চলমান কভার দেখান",
   "musicServer": "মিউজিক সার্ভার",
+  "musicSourceFailed": "{source} উত্তর দিতে পারেনি: {reason}",
+  "musicSourceOff": "এর গান বাজাতে ও খুলতে {plugin} প্লাগইনটি চালু করুন",
   "mygo.alreadyExists": "এই জায়গায় “{name}” নামে একটি আইটেম আগে থেকেই আছে। আপনি কি এটি প্রতিস্থাপন করতে চান?",
   "mygo.alreadyExistsDetail": "প্রতিস্থাপন করলে এর বর্তমান কনটেন্ট মুছে নতুন লেখা হবে।",
   "mygo.camelCase": "ক্যামেল কেস",

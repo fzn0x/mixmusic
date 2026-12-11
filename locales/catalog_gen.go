@@ -32903,8 +32903,9 @@ func (msgs Messages) LyricsSourceOn() string {
 //
 // A source of lyrics a plugin adds, as Settings › Playback › Lyrics
 // sources lists it, and as the menu of the lyrics sources, its button and
-// the results of lyricsSearchTitle name it. {name} is the name the plugin
-// gives the source, {plugin} the plugin's name.
+// the results of lyricsSearchTitle name it; and a source of music a plugin
+// adds, as Track info's source and musicSourceFailed name it. {name} is the
+// name the plugin gives the source, {plugin} the plugin's name.
 func LyricsSourcePluginName(name string, plugin string) string {
 	return In(i18n.Locale()).LyricsSourcePluginName(name, plugin)
 }
@@ -32914,8 +32915,9 @@ func LyricsSourcePluginName(name string, plugin string) string {
 //
 // A source of lyrics a plugin adds, as Settings › Playback › Lyrics
 // sources lists it, and as the menu of the lyrics sources, its button and
-// the results of lyricsSearchTitle name it. {name} is the name the plugin
-// gives the source, {plugin} the plugin's name.
+// the results of lyricsSearchTitle name it; and a source of music a plugin
+// adds, as Track info's source and musicSourceFailed name it. {name} is the
+// name the plugin gives the source, {plugin} the plugin's name.
 func (msgs Messages) LyricsSourcePluginName(name string, plugin string) string {
 	return Catalog.Format(msgs.locale, "lyricsSourcePluginName", map[string]any{"name": name, "plugin": plugin})
 }
@@ -33942,14 +33944,16 @@ func (msgs Messages) LyricsTranslatorTip(translator string) string {
 // in the language the app shows.
 //
 // Why a translator a plugin adds failed, as the reason in
-// lyricsTranslatorFailed: it didn't answer in time. A lowercase fragment.
+// lyricsTranslatorFailed, or a source of music a plugin adds, as the reason
+// in musicSourceFailed: it didn't answer in time. A lowercase fragment.
 func LyricsTranslatorTooLong() string { return In(i18n.Locale()).LyricsTranslatorTooLong() }
 
 // LyricsTranslatorTooLong says "it took too long"
 // in the language of msgs.
 //
 // Why a translator a plugin adds failed, as the reason in
-// lyricsTranslatorFailed: it didn't answer in time. A lowercase fragment.
+// lyricsTranslatorFailed, or a source of music a plugin adds, as the reason
+// in musicSourceFailed: it didn't answer in time. A lowercase fragment.
 func (msgs Messages) LyricsTranslatorTooLong() string {
 	return Catalog.Format(msgs.locale, "lyricsTranslatorTooLong", nil)
 }
@@ -36464,6 +36468,50 @@ func MusicServer() string { return In(i18n.Locale()).MusicServer() }
 // source.
 func (msgs Messages) MusicServer() string {
 	return Catalog.Format(msgs.locale, "musicServer", nil)
+}
+
+// MusicSourceFailed says "{source} couldn't answer: {reason}"
+// in the language the app shows.
+//
+// Error where a source of music a plugin adds failed: its section of
+// search, a page of its album, artist or playlist, and a notice as one of
+// its tracks can't play. {source} is the source with its plugin, as
+// lyricsSourcePluginName names it; {reason} is why, what the plugin said,
+// or lyricsTranslatorTooLong.
+func MusicSourceFailed(source string, reason string) string {
+	return In(i18n.Locale()).MusicSourceFailed(source, reason)
+}
+
+// MusicSourceFailed says "{source} couldn't answer: {reason}"
+// in the language of msgs.
+//
+// Error where a source of music a plugin adds failed: its section of
+// search, a page of its album, artist or playlist, and a notice as one of
+// its tracks can't play. {source} is the source with its plugin, as
+// lyricsSourcePluginName names it; {reason} is why, what the plugin said,
+// or lyricsTranslatorTooLong.
+func (msgs Messages) MusicSourceFailed(source string, reason string) string {
+	return Catalog.Format(msgs.locale, "musicSourceFailed", map[string]any{"source": source, "reason": reason})
+}
+
+// MusicSourceOff says "Turn on the plugin {plugin} to play and open its music"
+// in the language the app shows.
+//
+// A notice as the queue passes over the tracks of a source of music a
+// plugin adds while that plugin is off or removed, and the error of a page
+// of the source's album, artist or playlist then. {plugin} is the plugin's
+// name.
+func MusicSourceOff(plugin string) string { return In(i18n.Locale()).MusicSourceOff(plugin) }
+
+// MusicSourceOff says "Turn on the plugin {plugin} to play and open its music"
+// in the language of msgs.
+//
+// A notice as the queue passes over the tracks of a source of music a
+// plugin adds while that plugin is off or removed, and the error of a page
+// of the source's album, artist or playlist then. {plugin} is the plugin's
+// name.
+func (msgs Messages) MusicSourceOff(plugin string) string {
+	return Catalog.Format(msgs.locale, "musicSourceOff", map[string]any{"plugin": plugin})
 }
 
 // NativeCrashMessage says "It kept a report of what happened, {report}, in its logs folder. Reporting it on GitHub, with that file attached, hel…"

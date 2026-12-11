@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "हलती कव्हर",
   "movingCoversShow": "हलती कव्हर दाखवा",
   "musicServer": "म्युझिक सर्व्हर",
+  "musicSourceFailed": "{source} उत्तर देऊ शकले नाही: {reason}",
+  "musicSourceOff": "याचे संगीत प्ले करण्यासाठी आणि उघडण्यासाठी {plugin} प्लगइन सुरू करा",
   "mygo.alreadyExists": "“{name}” नावाचा आयटम या स्थानावर आधीच अस्तित्वात आहे. तुम्हाला तो बदलायचा आहे का?",
   "mygo.alreadyExistsDetail": "तो बदलल्याने त्याची सध्याची सामग्री अधिलिखित होते.",
   "mygo.camelCase": "कॅमल केस",

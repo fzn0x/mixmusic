@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Harakatlanuvchi muqovalar",
   "movingCoversShow": "Harakatlanuvchi muqovalarni koʻrsatish",
   "musicServer": "Musiqa serveri",
+  "musicSourceFailed": "{source} javob bera olmadi: {reason}",
+  "musicSourceOff": "Musiqasini ijro etish va ochish uchun {plugin} plaginini yoqing",
   "mygo.alreadyExists": "Bu joyda “{name}” nomli element allaqachon mavjud. Uni almashtirmoqchimisiz?",
   "mygo.alreadyExistsDetail": "Almashtirish uning joriy mazmunini ustidan yozadi.",
   "mygo.appName": "MixMusic",

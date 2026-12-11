@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "ਚੱਲਦੇ ਕਵਰ",
   "movingCoversShow": "ਚੱਲਦੇ ਕਵਰ ਦਿਖਾਓ",
   "musicServer": "ਸੰਗੀਤ ਸਰਵਰ",
+  "musicSourceFailed": "{source} ਜਵਾਬ ਨਹੀਂ ਦੇ ਸਕਿਆ: {reason}",
+  "musicSourceOff": "ਇਸਦਾ ਸੰਗੀਤ ਚਲਾਉਣ ਅਤੇ ਖੋਲ੍ਹਣ ਲਈ ਪਲੱਗਇਨ {plugin} ਚਾਲੂ ਕਰੋ",
   "mygo.alreadyExists": "ਇਸ ਟਿਕਾਣੇ ਉੱਤੇ “{name}” ਨਾਂ ਦੀ ਆਈਟਮ ਪਹਿਲਾਂ ਹੀ ਮੌਜੂਦ ਹੈ। ਕੀ ਤੁਸੀਂ ਇਸਨੂੰ ਬਦਲਣਾ ਚਾਹੁੰਦੇ ਹੋ?",
   "mygo.alreadyExistsDetail": "ਇਸਨੂੰ ਬਦਲਣ ਨਾਲ ਇਸਦੀ ਮੌਜੂਦਾ ਸਮੱਗਰੀ ਉੱਤੇ ਲਿਖਿਆ ਜਾਂਦਾ ਹੈ।",
   "mygo.camelCase": "Camel Case",

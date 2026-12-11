@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "चल्ने कभरहरू",
   "movingCoversShow": "चल्ने कभरहरू देखाउनुहोस्",
   "musicServer": "सङ्गीत सर्भर",
+  "musicSourceFailed": "{source} ले जवाफ दिन सकेन: {reason}",
+  "musicSourceOff": "यसको सङ्गीत बजाउन र खोल्न प्लगइन {plugin} सुरु गर्नुहोस्",
   "mygo.alreadyExists": "“{name}” नामको वस्तु यो स्थानमा पहिल्यै छ। के तपाईं यसलाई बदल्न चाहनुहुन्छ?",
   "mygo.alreadyExistsDetail": "यसलाई बदल्दा यसको हालको सामग्री मेटिएर नयाँ लेखिन्छ।",
   "mygo.camelCase": "क्यामल केस",

@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Pohyblivé obaly",
   "movingCoversShow": "Zobrazovat pohyblivé obaly",
   "musicServer": "Hudební server",
+  "musicSourceFailed": "Zdroj {source} nemohl odpovědět: {reason}",
+  "musicSourceOff": "Zapněte modul {plugin}, abyste mohli přehrávat a otevírat jeho hudbu",
   "mygo.alreadyExists": "Položka s názvem „{name}“ už na tomto místě existuje. Chcete ji nahradit?",
   "mygo.alreadyExistsDetail": "Nahrazením se přepíše její současný obsah.",
   "mygo.appName": "MixMusic",

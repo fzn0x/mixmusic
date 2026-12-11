@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Murfuna masu motsi",
   "movingCoversShow": "Nuna murfuna masu motsi",
   "musicServer": "Sabar waƙoƙi",
+  "musicSourceFailed": "{source} bai iya amsawa ba: {reason}",
+  "musicSourceOff": "Kunna plugin ɗin {plugin} don kunna da buɗe waƙoƙinsa",
   "mygo.alreadyExists": "Akwai abu mai suna “{name}” a wannan wuri tuni. Kana so ka maye gurbinsa?",
   "mygo.alreadyExistsDetail": "Maye gurbinsa yana rubuta a kan abun cikinsa na yanzu.",
   "mygo.camelCase": "Camel Case",

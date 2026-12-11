@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Շարժվող շապիկներ",
   "movingCoversShow": "Ցույց տալ շարժվող շապիկները",
   "musicServer": "Երաժշտական սերվեր",
+  "musicSourceFailed": "{source}-ը չկարողացավ պատասխանել՝ {reason}",
+  "musicSourceOff": "Միացրեք {plugin} պլագինը՝ դրա երաժշտությունը նվագարկելու և բացելու համար",
   "mygo.alreadyExists": "«{name}» անունով տարր արդեն գոյություն ունի այս վայրում։ Ցանկանո՞ւմ եք փոխարինել այն։",
   "mygo.alreadyExistsDetail": "Փոխարինելը կվերագրի դրա ներկայիս բովանդակությունը։",
   "mygo.appName": "MixMusic",

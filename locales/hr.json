@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Pokretne naslovnice",
   "movingCoversShow": "Prikaži pokretne naslovnice",
   "musicServer": "Glazbeni poslužitelj",
+  "musicSourceFailed": "Izvor {source} nije mogao odgovoriti: {reason}",
+  "musicSourceOff": "Uključite plugin {plugin} da biste reproducirali i otvarali njegovu glazbu",
   "mygo.alreadyExists": "Stavka s nazivom „{name}” već postoji na ovoj lokaciji. Želite li je zamijeniti?",
   "mygo.alreadyExistsDetail": "Zamjena prepisuje njezin trenutačni sadržaj.",
   "mygo.appName": "MixMusic",

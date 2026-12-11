@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Coperte animate",
   "movingCoversShow": "Arată copertele animate",
   "musicServer": "Server de muzică",
+  "musicSourceFailed": "{source} nu a putut răspunde: {reason}",
+  "musicSourceOff": "Pornește pluginul {plugin} pentru a-i reda și deschide muzica",
   "mygo.alreadyExists": "Un element numit „{name}” există deja în această locație. Vrei să îl înlocuiești?",
   "mygo.alreadyExistsDetail": "Înlocuirea îi suprascrie conținutul actual.",
   "mygo.appName": "MixMusic",

@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Judantys viršeliai",
   "movingCoversShow": "Rodyti judančius viršelius",
   "musicServer": "Muzikos serveris",
+  "musicSourceFailed": "{source} negalėjo atsakyti: {reason}",
+  "musicSourceOff": "Įjunkite papildinį {plugin}, kad galėtumėte groti ir atidaryti jo muziką",
   "mygo.alreadyExists": "Šioje vietoje jau yra elementas, pavadintas „{name}“. Ar norite jį pakeisti?",
   "mygo.alreadyExistsDetail": "Pakeitimas perrašo dabartinį jo turinį.",
   "mygo.appName": "MixMusic",

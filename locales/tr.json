@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "Hareketli kapaklar",
   "movingCoversShow": "Hareketli kapakları göster",
   "musicServer": "Müzik sunucusu",
+  "musicSourceFailed": "{source} yanıt veremedi: {reason}",
+  "musicSourceOff": "Müziğini çalmak ve açmak için {plugin} eklentisini açın",
   "mygo.alreadyExists": "Bu konumda “{name}” adlı bir öğe zaten var. Değiştirmek istiyor musunuz?",
   "mygo.alreadyExistsDetail": "Değiştirmek mevcut içeriğinin üzerine yazar.",
   "mygo.appName": "MixMusic",

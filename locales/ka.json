@@ -2523,6 +2523,8 @@
   "movingCoversGroup": "მოძრავი გარეკნები",
   "movingCoversShow": "მოძრავი გარეკნების ჩვენება",
   "musicServer": "მუსიკის სერვერი",
+  "musicSourceFailed": "{source}-მა ვერ უპასუხა: {reason}",
+  "musicSourceOff": "ჩართეთ პლაგინი {plugin}, რომ მისი მუსიკა დაუკრათ და გახსნათ",
   "mygo.alreadyExists": "ამ ადგილას უკვე არის ელემენტი სახელით „{name}“. გსურთ მისი ჩანაცვლება?",
   "mygo.alreadyExistsDetail": "ჩანაცვლება მის ამჟამინდელ შიგთავსს გადაწერს.",
   "mygo.appName": "MixMusic",

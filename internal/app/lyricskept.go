@@ -51,11 +51,15 @@ type keptFile struct {
 
 // keptVideo is the video whose audio plays t, as the downloads, YouTube
 // Music or the recording found before tell it, or of a track of the
-// user's music server, the name the offline cache keeps its audio by
-// (cachedKey): "" when unknown.
+// user's music server, or of a plugin's source that plays its audio, the
+// name the offline cache keeps its audio by (cachedKey, pluginCacheKey):
+// "" when unknown.
 func (a *App) keptVideo(t media.Track) string {
 	if t.Source == media.SourceServer {
 		return a.cachedKey(t)
+	}
+	if _, native, err := media.ParseID(t.ID); err == nil && t.Source.FromPlugin() && !a.playsRecording(t) {
+		return pluginCacheKey(t.Source, native)
 	}
 	if k, ok := a.downloads.Lookup(t.ID); ok {
 		return k.Video
@@ -63,7 +67,7 @@ func (a *App) keptVideo(t media.Track) string {
 	if source, id, err := media.ParseID(t.ID); err == nil && source == media.SourceYouTube {
 		return id
 	}
-	if t.Source == media.SourceSpotify && a.matcher != nil {
+	if (t.Source == media.SourceSpotify || t.Source.FromPlugin()) && a.matcher != nil {
 		if yt, ok := a.matcher.Matched(t); ok {
 			if _, id, err := media.ParseID(yt.ID); err == nil {
 				return id

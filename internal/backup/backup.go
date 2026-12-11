@@ -34,8 +34,9 @@ import (
 // A part that holds a path an older MixMusic doesn't know takes a new
 // format, so that MixMusic says the backup is of a newer version rather
 // than damaged. Format 2 (0.5.14): the Library part holds the taste
-// profile (#593), and the Settings part the background picture, the
-// background folder (#667).
+// profile (#593), the Settings part the background picture, the
+// background folder (#667), and the Queue part the queues besides the
+// active one, queues.json (#674).
 const Format = 2
 
 // The bounds of a backup MixMusic opens: of its file, and of what it
@@ -62,7 +63,8 @@ const (
 	Settings Part = "settings"
 	// Addons: the themes and plugins, with what plugins keep.
 	Addons Part = "addons"
-	// Queue: the queue, and where the episodes were left.
+	// Queue: the queues (the active one in queue.json, the others in
+	// queues.json), and where the episodes were left.
 	Queue Part = "queue"
 	// Downloads: the list of the downloads, without their audio, to
 	// download them again.
@@ -90,7 +92,7 @@ func (p Part) paths() []string {
 	case Addons:
 		return []string{"addons"}
 	case Queue:
-		return []string{"queue.json", "positions.json"}
+		return []string{"queue.json", "queues.json", "positions.json"}
 	case Downloads:
 		return []string{DownloadsName}
 	}

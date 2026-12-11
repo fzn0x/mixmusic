@@ -56,7 +56,7 @@ func (s *shell) followLink() {
 		return
 	}
 	if t := res.value.Item.Track; t != nil && l.Kind == media.LinkRadio {
-		s.p.PlayRadio(*t, res.value.Radio)
+		s.p.PlayRadioAs(locales.QueuesRadio(t.Title), *t, res.value.Radio)
 		return
 	}
 	s.openSuggested(res.value.Item)

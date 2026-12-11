@@ -344,13 +344,19 @@ func (s *shell) miniHead(c *ui.Context) {
 	title := s.miniTitle(m.shown)
 	ui.Row(c).Shrink(0).Padding(6, 6, 2).PaddingStart(12).Gap(8).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, k.words(title)).FontSize(k.bodySize()).FontWeight(k.titleWeight()).SingleLine().MinWidth(0).Shrink(1)
+		// The queue's name, once the player keeps more than one.
+		if m.shown == settings.MiniQueue && len(s.st.Queues) > 1 {
+			ui.Text(c, s.activeQueueTitle()).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0).Shrink(2)
+		}
 		if m.shown == settings.MiniQueue && s.st.Index >= 0 && len(s.st.Queue) > 0 {
 			ui.Text(c, queuePlace(s.st.Index, len(s.st.Queue))).FontSize(k.smallSize()).TextColor(k.muted).
 				FontFeatures("tnum").SingleLine().Shrink(0)
 		}
 		ui.Box(c).Grow(1)
-		// Save saves the queue (savequeue.go).
+		// Queues switches between the queues (queues.go), and Save saves the
+		// queue (savequeue.go).
 		if m.shown == settings.MiniQueue {
+			s.queuesButton(c, "mini-queues")
 			s.saveQueueButton(c, "mini-save-queue")
 		}
 		if s.miniButton(c, "mini-panel-close", "close", miniCloseLabel(m.shown), false, 24, 14).Clicked() {

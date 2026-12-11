@@ -586,6 +586,8 @@ func TestStageMovesSongs(t *testing.T) {
 		"library.json": marshal(t, library.Data{Liked: []media.Track{song, other}}),
 		"plays.jsonl":  `{"at":"2026-11-01T10:00:00Z","id":"` + song.ID + `","source":"file","title":"One"}` + "\n",
 		"queue.json":   `{"tracks":[` + marshal(t, song) + `],"index":0}`,
+		// A queue held beside the active one.
+		"queues.json": `{"queues":[{"id":"q1","name":"Album","saved":{"id":"q1","tracks":[` + marshal(t, song) + `,` + marshal(t, other) + `],"index":1}},{"id":"q2"}]}`,
 	})
 	src := source(there)
 	path := filepath.Join(t.TempDir(), "b.zip")
@@ -639,6 +641,22 @@ func TestStageMovesSongs(t *testing.T) {
 	readJSON(filepath.Join(here, "queue.json"), &q)
 	if len(q.Tracks) != 1 || q.Tracks[0].ID != want {
 		t.Errorf("queue %+v", q.Tracks)
+	}
+	var held struct {
+		Queues []struct {
+			ID, Name string
+			Saved    *struct {
+				Tracks []media.Track
+				Index  int
+			}
+		}
+	}
+	readJSON(filepath.Join(here, "queues.json"), &held)
+	if len(held.Queues) != 2 || held.Queues[0].Name != "Album" || held.Queues[1].Saved != nil {
+		t.Fatalf("queues %+v", held)
+	}
+	if h := held.Queues[0].Saved; len(h.Tracks) != 2 || h.Tracks[0].ID != want || h.Tracks[1].ID != other.ID || h.Index != 1 {
+		t.Errorf("held queue %+v, want its first song moved and its place kept", h)
 	}
 }
 

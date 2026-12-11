@@ -153,7 +153,20 @@ The Queue button by the player, or Ctrl+J (⌘J), shows Up next at the right of 
 - **Undo a removal:** taking a track out of Up next shows "Removed Midnight City from the queue" with **undo**, which puts the same track back right after the one it followed, in the shuffled order and in the queue's own order alike. If that track has left the queue or played since, the toast says the queue changed, and nothing moves.
 - **Marks** after the artists tell what a track is: "radio" for those a radio added, "skipped" for a song the queue passes over as you dislike it, "made with AI" for one it passes over as YouTube labels it so, and "music video" for one it passes over as [your settings hide music videos](#hiding-music-videos-and-shorts-playlists). Clicking a skipped track's cover still plays it.
 - **In a wide window,** the player bar shows the track that plays next under the one playing, while Up next is closed.
-- **After a restart,** the queue comes back on the track that played, where it was, with up to 500 tracks around it.
+- **After a restart,** the queue comes back on the track that played, where it was, with up to 500 tracks around it, and so do the [other queues](#several-queues).
+
+### Several queues
+
+MixMusic keeps up to 10 queues, so that you can hear one album and then go back to where you were in a long shuffled playlist. Playing an album, a playlist or a mix still replaces the queue that is active, as it always did; it is the other queues that stay.
+
+- **Queues,** in Up next's head beside Save and Clear, in the head of the mini player's queue and on the phone's queue page, opens a menu of the queues, each with its name and its place, "12 of 240", the active one checked. Choosing one switches to it. What plays pauses and stays in the queue you left; the queue you chose comes back paused on its track, at its position.
+- **Each queue keeps its own** tracks, current track and position, Shuffle and the order it was shuffled from, Repeat, and which entries came from a radio, haven't played or were chosen. A new queue starts with Shuffle and Repeat off.
+- **New queue,** in the same menu and in the command palette, switches to an empty queue. When MixMusic keeps 10 queues already, it says so and asks you to delete one first.
+- **Names:** a queue takes the name of the album, playlist, mix or radio that filled it; one filled by a track alone, or by another way, shows the title of its current track. **Rename** and **Delete** are submenus of the menu, which list the queues. Deleting the active queue switches to the one you used last, and the last queue left can't be deleted.
+- **Play in a new queue,** in the menus of tracks, albums, playlists and mixes, starts a new queue with it and keeps the one that played.
+- **The command palette** has **New queue**, and **Switch queue: …** for each queue but the active one.
+- **Rooms, remote control and assistants:** these see the active queue only. In a room you host, a switch is as if you paused and held another track: guests follow what your player holds, and the room goes on. While you're a guest of a room, the queues can't change; your own queue comes back when you leave. **Move to …** on [remote control](remote-control.md) moves the active queue, and a queue another computer hands over replaces the active one here. Switching also pauses a Spotify Connect device that plays a queue's track. AI assistants and plugins see and change the active queue only.
+- **After a restart,** all the queues come back. A queue keeps all its tracks while MixMusic runs; a restart keeps up to 500 around its current one, as for the queue before. A [backup](data-and-privacy.md#back-up-and-restore) of the queue part holds every queue.
 
 ### Saving the queue
 

@@ -14106,6 +14106,78 @@
   "@queueSelectRemoveLabel": {
     "description": "What screen readers say of queueSelectRemove, and its tooltip."
   },
+  "queuesButton": "Queues",
+  "@queuesButton": {
+    "description": "The button in the head of Up next, of the mini player's queue and of the phone's queue page, beside Save and Clear: it opens the menu of the queues, to switch to one, start a new one, rename or delete one."
+  },
+  "queuesButtonLabel": "Switch queue",
+  "@queuesButtonLabel": {
+    "description": "The tooltip and the label for assistive technology of the Queues button in the head of Up next, of the mini player's queue and of the phone's queue page."
+  },
+  "queuesDeleteQuestion": "Delete {name}? Its tracks leave MixMusic's queues. Nothing in your library changes.",
+  "@queuesDeleteQuestion": {
+    "description": "The question that asks before a queue is deleted, from the Queues menu. {name} is the queue's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queuesDeleteTitle": "Delete queue",
+  "@queuesDeleteTitle": {
+    "description": "The title of the question that asks before a queue is deleted, opened from Delete in the Queues menu."
+  },
+  "queuesEmpty": "Empty",
+  "@queuesEmpty": {
+    "description": "What the Queues menu shows at the end of the row of a queue that holds no track, in place of its place in it."
+  },
+  "queuesFull": "MixMusic keeps {count, plural, one {# queue} other {# queues}} at most. Delete one first.",
+  "@queuesFull": {
+    "description": "The toast when New queue or Play in a new queue finds the most queues MixMusic keeps already made. {count} is that most.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queuesLocked": "Leave the room to change queues.",
+  "@queuesLocked": {
+    "description": "The toast when the user tries to switch, start, rename or delete a queue while this computer follows the host of a room: its queue is the host's, and its own comes back as it leaves."
+  },
+  "queuesNew": "New queue",
+  "@queuesNew": {
+    "description": "The item of the Queues menu, and the command in the command palette, that switch to an empty queue: what plays pauses and stays in the queue left."
+  },
+  "queuesPlayInNew": "Play in a new queue",
+  "@queuesPlayInNew": {
+    "description": "The item in the menus of a track, an album, a playlist and a mix: it starts a new queue with it and keeps the queue that played, as it was."
+  },
+  "queuesRadio": "{title} radio",
+  "@queuesRadio": {
+    "description": "The name a queue takes when a radio fills it, as Start radio makes: shown in the Queues menu. {title} is the title of the song the radio started from.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "queuesRenameTitle": "Rename queue",
+  "@queuesRenameTitle": {
+    "description": "The title of the box that asks for a queue's new name, opened from Rename in the Queues menu."
+  },
+  "queuesSwitchTo": "Switch queue: {name}",
+  "@queuesSwitchTo": {
+    "description": "A command in the command palette, one for each queue but the active one: it switches to that queue. {name} is the queue's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "queuesUntitled": "Untitled queue",
+  "@queuesUntitled": {
+    "description": "How the Queues menu names a queue that is empty and has no name: one that no album, playlist, mix or radio filled."
+  },
   "railCollapse": "Collapse the sidebar",
   "railCreate": "create",
   "railDownloads": "Downloads",

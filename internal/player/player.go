@@ -111,6 +111,10 @@ const (
 // State is what the player does. Its Queue is shared: don't change it.
 type State struct {
 	Queue []Item
+	// QueueID is the active queue's, and Queues lists those kept, the
+	// active one included (queues.go): Queue is the active queue's.
+	QueueID string
+	Queues  []QueueInfo
 	// Index is the current entry's, or -1.
 	Index     int
 	Playing   bool
@@ -275,6 +279,9 @@ type Now struct {
 
 // Saved is the queue as it survives a restart.
 type Saved struct {
+	// ID names the queue among the several kept (queues.go): "" for a
+	// queue kept before there were several.
+	ID string `json:"id,omitempty"`
 	// Tracks is the part of the queue kept: the whole queue up to savedMax
 	// tracks, else the savedMax around the current one.
 	Tracks []media.Track `json:"tracks"`
@@ -662,6 +669,21 @@ type Player struct {
 	// queueTold is what the stream that queues the next entries was last
 	// told of them (queuer.go).
 	queueTold queueTold
+	// slots are the queues kept, in the order they were made, activeID the
+	// active one's; nameFor is what a play that replaces the queue names
+	// it; queueGen counts the switches (queues.go).
+	slots    []slot
+	activeID string
+	nameFor  string
+	queueGen int
+	// set is what the app keeps of the queues but the active one, setSeq
+	// counts its changes; snapSet and snapSetSeq are the last published,
+	// and setWritten the last kept.
+	set        SavedQueues
+	setSeq     uint64
+	snapSet    SavedQueues
+	snapSetSeq uint64
+	setWritten uint64
 }
 
 // New returns a player of the queue saved, which plays through stream and
@@ -689,47 +711,8 @@ func New(svc Services, stream Stream, device Device, saved Saved) *Player {
 	p.track.language = st.AudioLanguage
 	p.curve = st.VolumeCurve
 	p.otherSettings(st)
-	if len(saved.Tracks) > 0 {
-		radio := marks(saved.Radio, len(saved.Tracks))
-		chosen := marks(saved.Chosen, len(saved.Tracks))
-		p.s.Queue = make([]Item, len(saved.Tracks))
-		for i, t := range saved.Tracks {
-			p.s.Queue[i] = p.item(t, radio[i])
-			if chosen[i] {
-				p.s.Queue[i].Chosen, p.s.Queue[i].Skip = true, p.keptSkip(t)
-			}
-		}
-		p.s.Index = min(max(saved.Index, 0), len(p.s.Queue)-1)
-		// The current entry plays on, as it was: the queue passes over a
-		// track disliked meanwhile only as it moves on. One the settings
-		// hide doesn't play.
-		p.s.Queue[p.s.Index].Chosen, p.s.Queue[p.s.Index].Skip = true, p.keptSkip(p.s.Queue[p.s.Index].Track)
-		// The position is the saved current track's. A queue kept before
-		// the index was kept within its tracks may name one past them: the
-		// track held instead starts from its start.
-		if saved.Index >= 0 && saved.Index < len(saved.Tracks) {
-			p.s.Position = time.Duration(saved.Position) * time.Millisecond
-		}
-		p.s.Duration = ms(p.s.Queue[p.s.Index].Track.DurationMs)
-		// Whether it is a live stream, its stream tells once found.
-		p.pace(st, p.s.Queue[p.s.Index].Track, false)
-		p.s.Shuffle = saved.Shuffle
-		if saved.Repeat == RepeatAll || saved.Repeat == RepeatOne {
-			p.s.Repeat = saved.Repeat
-		}
-		// What comes before the current entry played, unless the queue
-		// says otherwise.
-		unplayed := marks(saved.Unplayed, len(p.s.Queue))
-		p.played = map[string]bool{}
-		for i, it := range p.s.Queue[:p.s.Index+1] {
-			if !unplayed[i] {
-				p.played[it.UID] = true
-			}
-		}
-		if p.s.Shuffle && len(saved.Order) > 0 {
-			p.unshuffled = ordered(p.s.Queue, saved.Order)
-		}
-	}
+	p.install(p.queueFrom(saved))
+	p.initQueues(saved)
 	p.snap = p.s
 	go p.run()
 	p.do(p.apply)
@@ -900,6 +883,7 @@ func (p *Player) publish() {
 	p.snapOrder, p.snapPlayed = p.unshuffled, p.played
 	p.snapHome = p.home.volume
 	p.snapHeard = p.sounding
+	p.snapSet, p.snapSetSeq = p.set, p.setSeq
 	p.version++
 	subs, noticed := p.subs, p.noticed
 	p.mu.Unlock()

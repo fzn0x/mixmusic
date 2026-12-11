@@ -290,6 +290,23 @@ func (b *Backup) Counts() Counts {
 			c.Queue = len(q.Tracks)
 		}
 	}
+	// The queues besides the active one count their tracks too.
+	if b.has("queues.json") {
+		var set struct {
+			Queues []struct {
+				Saved *struct {
+					Tracks []json.RawMessage `json:"tracks"`
+				} `json:"saved"`
+			} `json:"queues"`
+		}
+		if readJSON(b.file("queues.json"), &set) == nil {
+			for _, q := range set.Queues {
+				if q.Saved != nil {
+					c.Queue += len(q.Saved.Tracks)
+				}
+			}
+		}
+	}
 	if l, ok := b.Downloads(); ok {
 		c.Downloads = l.Songs()
 	}

@@ -23,7 +23,9 @@ sending `AUTOMIX_SETTING_NORMAL` (`youtube.TunerValue`).
   passes over the songs the user dislikes but those they
   pick, counts plays and keeps up to 500 tracks of the queue,
   around the one playing, in `queue.json`, as it changes and as MixMusic
-  quits. A track that can't play for want of the network gives way at once
+  quits. It keeps up to 10 queues (`queues.go`, #674): the active one is
+  `State.Queue`, the others are held as they were left, and the app keeps
+  them, with their names, in `queues.json` (`Keeper`). A track that can't play for want of the network gives way at once
   to the next that plays without it, a download or a track the offline
   cache holds, as the app tells; once none is left, it waits for the
   network where it was, and plays on once it answers. A track that plays

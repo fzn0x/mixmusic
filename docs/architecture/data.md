@@ -8,7 +8,7 @@ Windows, `~/Library/Application Support/MixMusic` on macOS,
 `background/` (the copy of the picture behind the app, [ownbackground.md](ownbackground.md)),
 `lyrics-picks/` (the lyrics source picked, searched or edited for a
 track, a file each, 10,000 at most),
-`queue.json`, `positions.json` (where the user left podcasts' episodes),
+`queue.json`, `queues.json` (the other queues), `positions.json` (where the user left podcasts' episodes),
 `local-files.json` (the index of the music on the computer),
 `local-copies.json` (the copies of one song among its files, [copies.md](copies.md)),
 `lyrics-offsets/` (how far the user moved a track's lyrics, a file each,

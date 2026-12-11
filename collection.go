@@ -257,7 +257,7 @@ func (s *shell) albumPage(c *ui.Context, page string) {
 		}
 		d := albumDownload(a)
 		h := headProps{title: a.Title, art: a.Artwork, source: a.Source, facts: facts,
-			play:     func() { s.p.PlayAll(a.Tracks, false) },
+			play:     func() { s.p.PlayAllAs(a.Title, a.Tracks, false) },
 			shuffle:  func() { s.shuffled(a.Tracks) },
 			download: d,
 			menu:     s.withDownload(s.withShare(s.collectionMenu(a.Title, a.Tracks, a.URL, a.Source, ""), albumShare(a)), d),
@@ -369,7 +369,7 @@ func (s *shell) playlistPage(c *ui.Context, id string) {
 		h := headProps{title: p.Title, art: p.Artwork, source: p.Source, facts: facts, description: p.Description, download: d, menu: menu}
 		h.moving = local
 		if len(tracks) > 0 {
-			h.play = func() { s.whenRead(r, "plays", func(t []media.Track) { s.p.PlayAll(t, false) }) }
+			h.play = func() { s.whenRead(r, "plays", func(t []media.Track) { s.p.PlayAllAs(p.Title, t, false) }) }
 			h.shuffle = func() { s.whenRead(r, "shuffles", s.shuffled) }
 		}
 		if !local && !p.Editable && s.signedIn(p.Source) {
@@ -605,6 +605,9 @@ func (s *shell) keepPlaylist(key string, p media.Playlist) {
 func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string, source media.Source, id string) func(m *ui.Menu) {
 	return func(m *ui.Menu) {
 		if len(tracks) > 0 {
+			if m.Item(locales.QueuesPlayInNew()).Chosen() {
+				s.p.PlayAllInNewQueue(title, tracks, false)
+			}
 			if m.Item(locales.LibraryPlayNext()).Chosen() {
 				s.p.PlayNext(tracks)
 				s.notes = append(s.notes, player.Notice{Message: locales.LibraryPlaysNext(title)})

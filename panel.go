@@ -70,6 +70,7 @@ func (s *shell) panelHead(c *ui.Context, title string, actions func()) {
 // queue (savequeue.go).
 func (s *shell) queuePanel(c *ui.Context) {
 	s.panelHead(c, locales.PanelUpNext(), func() {
+		s.queuesButton(c, "queues")
 		s.saveQueueButton(c, "save-queue")
 		s.clearQueueButton(c)
 	})
@@ -741,6 +742,9 @@ func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
 		if m.Item(locales.PlayerPlay()).Chosen() {
 			s.p.PlayTracks(one, 0)
 		}
+		if m.Item(locales.QueuesPlayInNew()).Chosen() {
+			s.p.PlayTracksInNewQueue("", one, 0)
+		}
 		if m.Item(locales.PanelPlayNext()).Chosen() {
 			s.playNextTrack(t)
 		}
@@ -854,7 +858,7 @@ func (s *shell) startRadio(t media.Track) {
 				s.notes = append(s.notes, noticeOf(err))
 				return
 			}
-			s.p.PlayRadio(t, found)
+			s.p.PlayRadioAs(locales.QueuesRadio(t.Title), t, found)
 		})
 	}()
 }

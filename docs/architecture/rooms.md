@@ -453,7 +453,8 @@ of disliked songs, songs made with AI and the parts SponsorBlock marks
 rest (`roomSettings`), and so does Skip silence, its engine playing every
 sample (`applySilence`, #552): the host's own skips, which it hears as
 seeks, are the room's, and its
-player keeps no queue: `queue.json` keeps the user's own, as it was as
+player keeps no queue, and changes none of its queues (`Locker`):
+`queue.json` keeps the user's own, as it was as
 they joined, which comes back, paused, as they leave, or the room ends,
 and at the next start if MixMusic quit in the room. Its volume, output
 device and equalizer stay its own, unless **Follow the host's volume**.

@@ -45,15 +45,18 @@ func (p *Player) PlayWithRadio(t media.Track) {
 // what the user adds afterwards goes before them, as after autoplay's.
 func (p *Player) PlayRadio(t media.Track, found []media.Track) {
 	found = slices.Clone(found)
-	p.do(func() {
-		if p.refuses(t) {
-			return
-		}
-		p.playTracks([]media.Track{t}, 0)
-		if len(p.s.Queue) > 0 {
-			p.addRadio(found)
-		}
-	})
+	p.do(func() { p.playRadio(t, found) })
+}
+
+// playRadio is PlayRadio on the player's goroutine.
+func (p *Player) playRadio(t media.Track, found []media.Track) {
+	if p.refuses(t) {
+		return
+	}
+	p.playTracks([]media.Track{t}, 0)
+	if len(p.s.Queue) > 0 {
+		p.addRadio(found)
+	}
 }
 
 // PlayAll replaces the queue with tracks, and plays them from the first
@@ -263,6 +266,8 @@ func (p *Player) playTracks(tracks []media.Track, start int) {
 // for a list played, the first from there that it doesn't pass over, once
 // checked.
 func (p *Player) playItems(items []Item, first int, list bool) {
+	// The queue takes the name of what fills it, or none.
+	p.setQueueName(p.nameFor)
 	p.unshuffled = nil
 	p.played = nil
 	if p.s.Shuffle {
@@ -387,7 +392,13 @@ func (p *Player) radioSeed() (Item, bool) {
 // extendWithRadio adds tracks like seed's to the queue, and then tells
 // whether it added any, or why it couldn't find them.
 func (p *Player) extendWithRadio(seed Item, then func(added bool, err error)) {
+	gen := p.queueGen
 	await(p, p.autoRadio(seed.Track), func(found []media.Track, err error) {
+		// A radio found for a queue left isn't the active queue's.
+		if gen != p.queueGen {
+			then(false, nil)
+			return
+		}
 		if err != nil {
 			then(false, err)
 			return

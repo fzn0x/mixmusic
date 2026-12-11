@@ -5410,6 +5410,69 @@
   "@echoTitle": {
     "description": "In Settings › Playback, the title of the echo's group, the row of its switch, and the switch's name to screen readers: the echo repeats the music a moment later."
   },
+  "editPlaylistDeleteSpotify": "Delete from Spotify…",
+  "@editPlaylistDeleteSpotify": {
+    "description": "Menu item of a playlist of the user's on Spotify, on its page and its tile in the library: it asks, then deletes the playlist."
+  },
+  "editPlaylistDeleteSpotifyQuestion": "Delete {title} from Spotify? It leaves your library on Spotify, and MixMusic can't bring it back. To keep its tracks in MixMusic, copy it into a mix first.",
+  "@editPlaylistDeleteSpotifyQuestion": {
+    "description": "Question before a playlist on Spotify is deleted. {title} is its name.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "editPlaylistDeletedSpotify": "Deleted {title} from Spotify",
+  "@editPlaylistDeletedSpotify": {
+    "description": "Toast once a playlist on Spotify was deleted. {title} is its name.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "editPlaylistDescription": "Description",
+  "@editPlaylistDescription": {
+    "description": "Label of the field for a playlist's description, in the dialog that edits its details."
+  },
+  "editPlaylistDetailsItem": "Edit details…",
+  "@editPlaylistDetailsItem": {
+    "description": "Menu item of a playlist of the user's on YouTube Music or Spotify, on its page and its tile in the library: it asks for a new name and description."
+  },
+  "editPlaylistDetailsTitle": "edit playlist details",
+  "@editPlaylistDetailsTitle": {
+    "description": "Title of the dialog that changes the name and the description of a playlist on YouTube Music or Spotify. Lowercase."
+  },
+  "editPlaylistFailed": "Couldn't change {title}: {error}",
+  "@editPlaylistFailed": {
+    "description": "Toast when YouTube Music or Spotify refused a playlist's new name or description. {title} is its name, {error} the reason, a lowercase fragment.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "editPlaylistRenameItem": "Rename…",
+  "@editPlaylistRenameItem": {
+    "description": "Menu item of a playlist of the user's on YouTube Music or Spotify, on its page and its tile in the library: it asks for a new name."
+  },
+  "editPlaylistRenameTitle": "rename playlist",
+  "@editPlaylistRenameTitle": {
+    "description": "Title of the dialog that renames a playlist on YouTube Music or Spotify. Lowercase."
+  },
+  "editPlaylistSaved": "Saved the changes to {title}",
+  "@editPlaylistSaved": {
+    "description": "Toast once YouTube Music or Spotify took a playlist's new name or description. {title} is its new name.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "episodeDetails": "Details",
   "episodeDetailsFailed": "The episode's details can't be loaded right now. Check your connection, or try again in a moment.",
   "@episodeDetailsFailed": {

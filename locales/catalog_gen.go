@@ -17218,6 +17218,170 @@ func (msgs Messages) EchoTitle() string {
 	return Catalog.Format(msgs.locale, "echoTitle", nil)
 }
 
+// EditPlaylistDeleteSpotify says "Delete from Spotify…"
+// in the language the app shows.
+//
+// Menu item of a playlist of the user's on Spotify, on its page and its
+// tile in the library: it asks, then deletes the playlist.
+func EditPlaylistDeleteSpotify() string { return In(i18n.Locale()).EditPlaylistDeleteSpotify() }
+
+// EditPlaylistDeleteSpotify says "Delete from Spotify…"
+// in the language of msgs.
+//
+// Menu item of a playlist of the user's on Spotify, on its page and its
+// tile in the library: it asks, then deletes the playlist.
+func (msgs Messages) EditPlaylistDeleteSpotify() string {
+	return Catalog.Format(msgs.locale, "editPlaylistDeleteSpotify", nil)
+}
+
+// EditPlaylistDeleteSpotifyQuestion says "Delete {title} from Spotify? It leaves your library on Spotify, and MixMusic can't bring it back. To keep its tracks …"
+// in the language the app shows.
+//
+// Question before a playlist on Spotify is deleted. {title} is its name.
+func EditPlaylistDeleteSpotifyQuestion(title string) string {
+	return In(i18n.Locale()).EditPlaylistDeleteSpotifyQuestion(title)
+}
+
+// EditPlaylistDeleteSpotifyQuestion says "Delete {title} from Spotify? It leaves your library on Spotify, and MixMusic can't bring it back. To keep its tracks …"
+// in the language of msgs.
+//
+// Question before a playlist on Spotify is deleted. {title} is its name.
+func (msgs Messages) EditPlaylistDeleteSpotifyQuestion(title string) string {
+	return Catalog.Format(msgs.locale, "editPlaylistDeleteSpotifyQuestion", map[string]any{"title": title})
+}
+
+// EditPlaylistDeletedSpotify says "Deleted {title} from Spotify"
+// in the language the app shows.
+//
+// Toast once a playlist on Spotify was deleted. {title} is its name.
+func EditPlaylistDeletedSpotify(title string) string {
+	return In(i18n.Locale()).EditPlaylistDeletedSpotify(title)
+}
+
+// EditPlaylistDeletedSpotify says "Deleted {title} from Spotify"
+// in the language of msgs.
+//
+// Toast once a playlist on Spotify was deleted. {title} is its name.
+func (msgs Messages) EditPlaylistDeletedSpotify(title string) string {
+	return Catalog.Format(msgs.locale, "editPlaylistDeletedSpotify", map[string]any{"title": title})
+}
+
+// EditPlaylistDescription says "Description"
+// in the language the app shows.
+//
+// Label of the field for a playlist's description, in the dialog that edits
+// its details.
+func EditPlaylistDescription() string { return In(i18n.Locale()).EditPlaylistDescription() }
+
+// EditPlaylistDescription says "Description"
+// in the language of msgs.
+//
+// Label of the field for a playlist's description, in the dialog that edits
+// its details.
+func (msgs Messages) EditPlaylistDescription() string {
+	return Catalog.Format(msgs.locale, "editPlaylistDescription", nil)
+}
+
+// EditPlaylistDetailsItem says "Edit details…"
+// in the language the app shows.
+//
+// Menu item of a playlist of the user's on YouTube Music or Spotify, on its
+// page and its tile in the library: it asks for a new name and description.
+func EditPlaylistDetailsItem() string { return In(i18n.Locale()).EditPlaylistDetailsItem() }
+
+// EditPlaylistDetailsItem says "Edit details…"
+// in the language of msgs.
+//
+// Menu item of a playlist of the user's on YouTube Music or Spotify, on its
+// page and its tile in the library: it asks for a new name and description.
+func (msgs Messages) EditPlaylistDetailsItem() string {
+	return Catalog.Format(msgs.locale, "editPlaylistDetailsItem", nil)
+}
+
+// EditPlaylistDetailsTitle says "edit playlist details"
+// in the language the app shows.
+//
+// Title of the dialog that changes the name and the description of a
+// playlist on YouTube Music or Spotify. Lowercase.
+func EditPlaylistDetailsTitle() string { return In(i18n.Locale()).EditPlaylistDetailsTitle() }
+
+// EditPlaylistDetailsTitle says "edit playlist details"
+// in the language of msgs.
+//
+// Title of the dialog that changes the name and the description of a
+// playlist on YouTube Music or Spotify. Lowercase.
+func (msgs Messages) EditPlaylistDetailsTitle() string {
+	return Catalog.Format(msgs.locale, "editPlaylistDetailsTitle", nil)
+}
+
+// EditPlaylistFailed says "Couldn't change {title}: {error}"
+// in the language the app shows.
+//
+// Toast when YouTube Music or Spotify refused a playlist's new name or
+// description. {title} is its name, {error} the reason, a lowercase
+// fragment.
+func EditPlaylistFailed(title string, error string) string {
+	return In(i18n.Locale()).EditPlaylistFailed(title, error)
+}
+
+// EditPlaylistFailed says "Couldn't change {title}: {error}"
+// in the language of msgs.
+//
+// Toast when YouTube Music or Spotify refused a playlist's new name or
+// description. {title} is its name, {error} the reason, a lowercase
+// fragment.
+func (msgs Messages) EditPlaylistFailed(title string, error string) string {
+	return Catalog.Format(msgs.locale, "editPlaylistFailed", map[string]any{"title": title, "error": error})
+}
+
+// EditPlaylistRenameItem says "Rename…"
+// in the language the app shows.
+//
+// Menu item of a playlist of the user's on YouTube Music or Spotify, on its
+// page and its tile in the library: it asks for a new name.
+func EditPlaylistRenameItem() string { return In(i18n.Locale()).EditPlaylistRenameItem() }
+
+// EditPlaylistRenameItem says "Rename…"
+// in the language of msgs.
+//
+// Menu item of a playlist of the user's on YouTube Music or Spotify, on its
+// page and its tile in the library: it asks for a new name.
+func (msgs Messages) EditPlaylistRenameItem() string {
+	return Catalog.Format(msgs.locale, "editPlaylistRenameItem", nil)
+}
+
+// EditPlaylistRenameTitle says "rename playlist"
+// in the language the app shows.
+//
+// Title of the dialog that renames a playlist on YouTube Music or Spotify.
+// Lowercase.
+func EditPlaylistRenameTitle() string { return In(i18n.Locale()).EditPlaylistRenameTitle() }
+
+// EditPlaylistRenameTitle says "rename playlist"
+// in the language of msgs.
+//
+// Title of the dialog that renames a playlist on YouTube Music or Spotify.
+// Lowercase.
+func (msgs Messages) EditPlaylistRenameTitle() string {
+	return Catalog.Format(msgs.locale, "editPlaylistRenameTitle", nil)
+}
+
+// EditPlaylistSaved says "Saved the changes to {title}"
+// in the language the app shows.
+//
+// Toast once YouTube Music or Spotify took a playlist's new name or
+// description. {title} is its new name.
+func EditPlaylistSaved(title string) string { return In(i18n.Locale()).EditPlaylistSaved(title) }
+
+// EditPlaylistSaved says "Saved the changes to {title}"
+// in the language of msgs.
+//
+// Toast once YouTube Music or Spotify took a playlist's new name or
+// description. {title} is its new name.
+func (msgs Messages) EditPlaylistSaved(title string) string {
+	return Catalog.Format(msgs.locale, "editPlaylistSaved", map[string]any{"title": title})
+}
+
 // EpisodeDetails says "Details"
 // in the language the app shows.
 func EpisodeDetails() string { return In(i18n.Locale()).EpisodeDetails() }

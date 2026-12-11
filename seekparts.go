@@ -25,14 +25,18 @@ type seekMarks struct {
 	parts     []player.Part
 	highlight time.Duration
 	mix       time.Duration
+	// loop is the part marked for the A-B loop, or nil (abloop.go).
+	loop *player.Loop
 }
 
 // any reports whether m marks anything.
-func (m seekMarks) any() bool { return len(m.parts) > 0 || m.highlight > 0 || m.mix > 0 }
+func (m seekMarks) any() bool {
+	return len(m.parts) > 0 || m.highlight > 0 || m.mix > 0 || m.loop != nil
+}
 
 // marks are the marks of the track that plays here.
 func (s *shell) marks() seekMarks {
-	return seekMarks{parts: s.st.Parts, highlight: s.st.Highlight, mix: automixMark(s.st)}
+	return seekMarks{parts: s.st.Parts, highlight: s.st.Highlight, mix: automixMark(s.st), loop: s.loopShown()}
 }
 
 // hasMarks reports whether the seek bars mark anything of the track that
@@ -85,6 +89,7 @@ func (m seekMarks) paint(p *ui.Painter, k *look, line ui.Rect, dur time.Duration
 		w := max(x1-x0, 2)
 		p.Fill(ui.Rect{X: x0, Y: line.Y, W: w, H: line.H}, k.partColor(part.Kind).Alpha(0.9), min(line.H/2, w/2))
 	}
+	m.paintLoop(p, k, line, at)
 	if h := m.highlight; h > 0 && h < dur {
 		d := line.H + 3
 		p.Fill(ui.Rect{X: at(h) - d/2, Y: line.Y + line.H/2 - d/2, W: d, H: d}, k.danger, d/2)
@@ -118,6 +123,9 @@ func (m seekMarks) at(f float64, dur time.Duration, near float64) (string, bool)
 		if t >= part.From && t < part.To {
 			return partTip(part), true
 		}
+	}
+	if tip, ok := m.loopTip(t, dur, near); ok {
+		return tip, true
 	}
 	return "", false
 }

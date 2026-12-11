@@ -237,6 +237,9 @@ func trackFacts(t media.Track, info app.TrackInfo) []infoRow {
 	st := info.Stream
 	sv := info.Server
 	found := sv != nil && sv.Found
+	// The stream a plugin's source of music gave (#918).
+	pl := info.Plugin
+	streamed := pl != nil && pl.Found
 	switch {
 	case ok:
 		rows = append(rows, infoRow{locales.TrackInfoFormat(), formatName(f.Codec, f.Container), false})
@@ -244,6 +247,8 @@ func trackFacts(t media.Track, info app.TrackInfo) []infoRow {
 		rows = append(rows, infoRow{locales.TrackInfoFormat(), formatName(st.Codec, st.Container), false})
 	case found && info.File == nil && sv.Format != "":
 		rows = append(rows, infoRow{locales.TrackInfoFormat(), strings.ToUpper(sv.Format), false})
+	case streamed && info.File == nil && pl.Format != "":
+		rows = append(rows, infoRow{locales.TrackInfoFormat(), strings.ToUpper(pl.Format), false})
 	case info.File == nil && t.Source == media.SourceSpotify && info.Recording == nil:
 		rows = append(rows, infoRow{locales.TrackInfoFormat(), locales.TrackInfoFormatSpotify(), false})
 	case info.File == nil:
@@ -263,12 +268,16 @@ func trackFacts(t media.Track, info app.TrackInfo) []infoRow {
 		rows = append(rows, infoRow{locales.TrackInfoBitrate(), locales.TrackInfoBitrateAverage(int(file.Bitrate() + 0.5)), false})
 	case found && sv.Original && sv.Bitrate > 0:
 		rows = append(rows, infoRow{locales.TrackInfoBitrate(), locales.TrackInfoBitrateValue(sv.Bitrate), false})
+	case streamed && pl.Bitrate > 0:
+		rows = append(rows, infoRow{locales.TrackInfoBitrate(), locales.TrackInfoBitrateValue(pl.Bitrate), false})
 	}
 	switch {
 	case ok && f.SampleRate > 0:
 		rows = append(rows, infoRow{locales.TrackInfoSampleRate(), kilohertz(f.SampleRate), false})
 	case found && sv.Original && sv.SampleRate > 0:
 		rows = append(rows, infoRow{locales.TrackInfoSampleRate(), kilohertz(sv.SampleRate), false})
+	case streamed && pl.SampleRate > 0:
+		rows = append(rows, infoRow{locales.TrackInfoSampleRate(), kilohertz(pl.SampleRate), false})
 	}
 	if ok && f.BitDepth > 0 {
 		depth := locales.TrackInfoBitDepth(f.BitDepth)
@@ -317,6 +326,9 @@ func sourceLine(t media.Track, info app.TrackInfo) string {
 	}
 	if sv := info.Server; sv != nil {
 		return locales.ServerSettingsAt(sv.Name, sv.Host)
+	}
+	if p := info.Plugin; p != nil {
+		return locales.LyricsSourcePluginName(p.Source, p.Plugin)
 	}
 	line := sourceName(t.Source)
 	if f := info.File; f != nil && f.Kind == app.FileDownload {

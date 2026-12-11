@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "從 YouTube 串流",
   "trackInfoEngineSurround": "它的 5.1 環繞音訊，{from}",
   "trackInfoFile": "檔案",
-  "trackInfoFileLoudness": "它以自己的音量播放：「平均音量」會依 YouTube 對每首曲目的量測，將曲目調整到同一水準，而這部電腦上的檔案沒有這項量測。",
   "trackInfoFileNotFound": "找不到檔案",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "這部電腦上的檔案",

@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "YouTubeからストリーミングで",
   "trackInfoEngineSurround": "5.1サラウンド音声を、{from}",
   "trackInfoFile": "ファイル",
-  "trackInfoFileLoudness": "元のレベルで再生されます。「均一なラウドネス」は、YouTubeによる各曲の測定値をもとに曲を同じレベルにそろえますが、このコンピューター上のファイルには測定値がありません。",
   "trackInfoFileNotFound": "ファイルが見つかりません",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "このコンピューター上のファイル",

@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "YouTube에서 스트리밍",
   "trackInfoEngineSurround": "5.1 서라운드 오디오: {from}",
   "trackInfoFile": "파일",
-  "trackInfoFileLoudness": "자체 음량으로 재생됩니다. 균일한 음량은 YouTube가 측정한 곡별 음량을 기준으로 곡을 하나의 수준으로 맞추며, 이 컴퓨터의 파일에는 측정값이 없습니다.",
   "trackInfoFileNotFound": "파일을 찾을 수 없음",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "이 컴퓨터의 파일",

@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "di-stream dari YouTube",
   "trackInfoEngineSurround": "audio surround 5.1-nya, {from}",
   "trackInfoFile": "File",
-  "trackInfoFileLoudness": "Diputar pada tingkatnya sendiri: Kekerasan suara merata membawa lagu ke satu tingkat berdasarkan ukuran YouTube untuk tiap lagu, yang tidak dimiliki file di komputer ini.",
   "trackInfoFileNotFound": "File tidak ditemukan",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "File di komputer ini",

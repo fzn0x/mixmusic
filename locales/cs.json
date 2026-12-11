@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "streamováno z YouTube",
   "trackInfoEngineSurround": "její prostorový zvuk 5.1, {from}",
   "trackInfoFile": "Soubor",
-  "trackInfoFileLoudness": "Přehrává se na vlastní úrovni: Jednotná hlasitost srovná skladby na jednu úroveň podle měření hlasitosti každé z nich na YouTube, které soubor v tomto počítači nemá.",
   "trackInfoFileNotFound": "Soubor nebyl nalezen",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Soubor v tomto počítači",

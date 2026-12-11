@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "پخش‌شده از YouTube",
   "trackInfoEngineSurround": "صدای فراگیر 5.1 آن، {from}",
   "trackInfoFile": "فایل",
-  "trackInfoFileLoudness": "با سطح خودش پخش می‌شود: «بلندی یکنواخت» آهنگ‌ها را بر پایهٔ اندازه‌گیری YouTube از هر کدام به یک سطح می‌رساند و فایل روی این رایانه چنین اندازه‌ای ندارد.",
   "trackInfoFileNotFound": "فایل پیدا نشد",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "فایلی روی این رایانه",

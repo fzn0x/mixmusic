@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "стримовано са YouTube-а",
   "trackInfoEngineSurround": "њен 5.1 сурраунд звук, {from}",
   "trackInfoFile": "Датотека",
-  "trackInfoFileLoudness": "Пушта се својим нивоом: „Уједначена јачина звука” доводи нумере на један ниво према YouTube-овој мери за сваку, коју датотека на овом рачунару нема.",
   "trackInfoFileNotFound": "Датотека није пронађена",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Датотека на овом рачунару",

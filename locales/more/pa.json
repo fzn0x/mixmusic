@@ -4176,7 +4176,6 @@
   "trackInfoEngineStreamed": "YouTube ਤੋਂ ਸਟ੍ਰੀਮ ਕੀਤਾ",
   "trackInfoEngineSurround": "ਇਸਦਾ 5.1 ਸਰਾਊਂਡ ਆਡੀਓ, {from}",
   "trackInfoFile": "ਫ਼ਾਈਲ",
-  "trackInfoFileLoudness": "ਇਹ ਆਪਣੇ ਪੱਧਰ ਉੱਤੇ ਚੱਲਦਾ ਹੈ: ਇੱਕਸਾਰ ਲਾਊਡਨੈੱਸ ਗੀਤਾਂ ਨੂੰ YouTube ਦੇ ਹਰ ਗੀਤ ਦੇ ਮਾਪ ਤੋਂ ਇੱਕ ਪੱਧਰ ਤੱਕ ਲਿਆਉਂਦੀ ਹੈ, ਜੋ ਇਸ ਕੰਪਿਊਟਰ ਦੀ ਫ਼ਾਈਲ ਕੋਲ ਨਹੀਂ।",
   "trackInfoFileNotFound": "ਫ਼ਾਈਲ ਨਹੀਂ ਮਿਲੀ",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "ਇਸ ਕੰਪਿਊਟਰ ਦੀ ਇੱਕ ਫ਼ਾਈਲ",

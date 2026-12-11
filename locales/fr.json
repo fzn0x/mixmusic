@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "en streaming depuis YouTube",
   "trackInfoEngineSurround": "son audio surround 5.1, {from}",
   "trackInfoFile": "Fichier",
-  "trackInfoFileLoudness": "Il est lu à son propre niveau : Volume uniforme amène les titres à un même niveau d’après la mesure de YouTube pour chacun, ce qu’un fichier de cet ordinateur n’a pas.",
   "trackInfoFileNotFound": "Fichier introuvable",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Un fichier de cet ordinateur",

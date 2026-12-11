@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "suoratoistettuna YouTubesta",
   "trackInfoEngineSurround": "sen 5.1-surround-ääni, {from}",
   "trackInfoFile": "Tiedosto",
-  "trackInfoFileLoudness": "Se soi omalla tasollaan: Tasainen äänekkyys tuo kappaleet yhteen tasoon YouTuben jokaisesta mittaaman arvon perusteella, eikä tämän tietokoneen tiedostolla ole sellaista.",
   "trackInfoFileNotFound": "Tiedostoa ei löydy",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Tämän tietokoneen tiedosto",

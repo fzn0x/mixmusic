@@ -4176,7 +4176,6 @@
   "trackInfoEngineStreamed": "ini-stream mula sa YouTube",
   "trackInfoEngineSurround": "ang 5.1 surround na audio nito, {from}",
   "trackInfoFile": "File",
-  "trackInfoFileLoudness": "Nagpe-play ito sa sarili nitong antas: dinadala ng Pantay na lakas ang mga track sa iisang antas ayon sa sukat ng YouTube sa bawat isa, na wala ang file sa computer na ito.",
   "trackInfoFileNotFound": "Hindi nahanap ang file",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Isang file sa computer na ito",

@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "emès des de YouTube",
   "trackInfoEngineSurround": "el seu àudio envoltant 5.1, {from}",
   "trackInfoFile": "Fitxer",
-  "trackInfoFileLoudness": "Es reprodueix al seu propi nivell: Volum uniforme porta les cançons a un mateix nivell segons la mesura que YouTube en fa, que un fitxer d’aquest ordinador no té.",
   "trackInfoFileNotFound": "No s’ha trobat el fitxer",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Un fitxer d’aquest ordinador",

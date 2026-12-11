@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "streamelve a YouTube-ról",
   "trackInfoEngineSurround": "az 5.1 térhatású hangja, {from}",
   "trackInfoFile": "Fájl",
-  "trackInfoFileLoudness": "A saját szintjén szól: az Egyenletes hangerő egy szintre hozza a számokat a YouTube mérése alapján, ilyen pedig a számítógépen lévő fájlnak nincs.",
   "trackInfoFileNotFound": "A fájl nem található",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "A számítógépen lévő fájl",

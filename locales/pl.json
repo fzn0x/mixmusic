@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "strumieniowane z YouTube",
   "trackInfoEngineSurround": "jego dźwięk przestrzenny 5.1, {from}",
   "trackInfoFile": "Plik",
-  "trackInfoFileLoudness": "Gra z własnym poziomem: „Wyrównana głośność” sprowadza utwory do jednego poziomu według pomiaru YouTube dla każdego, a plik z tego komputera go nie ma.",
   "trackInfoFileNotFound": "Nie znaleziono pliku",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Plik na tym komputerze",

@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "поточно от YouTube",
   "trackInfoEngineSurround": "неговия 5.1 съраунд звук, {from}",
   "trackInfoFile": "Файл",
-  "trackInfoFileLoudness": "Пуска се със собственото си ниво: „Изравнена сила на звука“ довежда песните до едно ниво по мярката на YouTube за всяка, каквато файл на този компютър няма.",
   "trackInfoFileNotFound": "Файлът не е намерен",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Файл на този компютър",

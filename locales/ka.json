@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "სტრიმით YouTube-იდან",
   "trackInfoEngineSurround": "მისი 5.1 სივრცითი აუდიო, {from}",
   "trackInfoFile": "ფაილი",
-  "trackInfoFileLoudness": "ის საკუთარი დონით იკვრება: „თანაბარი ხმამაღლობა“ ტრეკებს ერთ დონემდე მიჰყავს თითოეულის YouTube-ის გაზომვით, რაც ამ კომპიუტერზე არსებულ ფაილს არ აქვს.",
   "trackInfoFileNotFound": "ფაილი ვერ მოიძებნა",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "ფაილი ამ კომპიუტერზე",

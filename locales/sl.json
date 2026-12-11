@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "pretočeno iz YouTube",
   "trackInfoEngineSurround": "njen prostorski zvok 5.1, {from}",
   "trackInfoFile": "Datoteka",
-  "trackInfoFileLoudness": "Predvaja se z lastno ravnjo: Enakomerna glasnost izenači skladbe na eno raven glede na meritev YouTube za vsako, ki je datoteka v tem računalniku nima.",
   "trackInfoFileNotFound": "Datoteke ni mogoče najti",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Datoteka v tem računalniku",

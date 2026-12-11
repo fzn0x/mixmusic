@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "σε ροή από το YouTube",
   "trackInfoEngineSurround": "ο ήχος surround 5.1 του, {from}",
   "trackInfoFile": "Αρχείο",
-  "trackInfoFileLoudness": "Παίζει με το δικό του επίπεδο: η Ομοιόμορφη ένταση φέρνει τα κομμάτια σε ένα επίπεδο με βάση τη μέτρηση του YouTube για καθένα, κάτι που ένα αρχείο σε αυτόν τον υπολογιστή δεν έχει.",
   "trackInfoFileNotFound": "Το αρχείο δεν βρέθηκε",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Ένα αρχείο σε αυτόν τον υπολογιστή",

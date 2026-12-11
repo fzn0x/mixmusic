@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "transmetuar nga YouTube",
   "trackInfoEngineSurround": "audioja e saj me zë përreth 5.1, {from}",
   "trackInfoFile": "Skedari",
-  "trackInfoFileLoudness": "Luhet me nivelin e vet: Volum i njëtrajtshëm i sjell këngët në një nivel sipas matjes së YouTube për secilën, që një skedar në këtë kompjuter nuk e ka.",
   "trackInfoFileNotFound": "Skedari nuk u gjet",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Një skedar në këtë kompjuter",

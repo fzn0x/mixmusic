@@ -4176,7 +4176,6 @@
   "trackInfoEngineStreamed": "imetiririshwa kutoka YouTube",
   "trackInfoEngineSurround": "sauti yake ya mzingo 5.1, {from}",
   "trackInfoFile": "Faili",
-  "trackInfoFileLoudness": "Hucheza kwa kiwango chake: Sauti iliyosawazishwa huleta nyimbo kwenye kiwango kimoja kutokana na kipimo cha YouTube cha kila wimbo, ambacho faili lililo kwenye kompyuta hii halina.",
   "trackInfoFileNotFound": "Faili halikupatikana",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Faili lililo kwenye kompyuta hii",

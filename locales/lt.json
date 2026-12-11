@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "transliuojama iš YouTube",
   "trackInfoEngineSurround": "5.1 erdvinis garsas, {from}",
   "trackInfoFile": "Failas",
-  "trackInfoFileLoudness": "Jis groja savo lygiu: Vienodas garsumas suveda takelius į vieną lygį pagal YouTube kiekvieno jų matavimą, o šio kompiuterio failas jo neturi.",
   "trackInfoFileNotFound": "Failas nerastas",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Failas šiame kompiuteryje",

@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "مبثوثًا من YouTube",
   "trackInfoEngineSurround": "صوته المحيطي 5.1، {from}",
   "trackInfoFile": "الملف",
-  "trackInfoFileLoudness": "يُشغَّل بمستواه الخاص: «شدة صوت متساوية» توصل الأغاني إلى مستوى واحد بحسب قياس YouTube لكل منها، وهو ما لا يملكه ملف على هذا الكمبيوتر.",
   "trackInfoFileNotFound": "الملف غير موجود",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "ملف على هذا الكمبيوتر",

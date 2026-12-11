@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "von YouTube gestreamt",
   "trackInfoEngineSurround": "sein 5.1-Surround-Audio, {from}",
   "trackInfoFile": "Datei",
-  "trackInfoFileLoudness": "Er spielt mit seinem eigenen Pegel: Gleichmäßige Lautstärke bringt Titel auf einen Pegel, nach der Messung von YouTube für jeden, die eine Datei auf diesem Computer nicht hat.",
   "trackInfoFileNotFound": "Datei nicht gefunden",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Eine Datei auf diesem Computer",

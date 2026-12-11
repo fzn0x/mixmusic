@@ -423,12 +423,13 @@ func playingLine(info app.TrackInfo) string {
 	return line
 }
 
-// loudnessLine tells how loud t plays: as YouTube measured it, and what
-// Even loudness and Volume levelling make of it: how far Even loudness
-// turns it down, or up (#656).
+// loudnessLine tells how loud t plays: as YouTube measured it, or a file
+// on this computer is (#923), and what Even loudness and Volume levelling
+// make of it: how far Even loudness turns it down, or up (#656).
 func loudnessLine(t media.Track, info app.TrackInfo) string {
-	var line string
+	line, file := fileLoudnessLine(t, info)
 	switch {
+	case file:
 	case info.Measured && !info.EvenLoudness:
 		line = locales.TrackInfoMeasuredOff(lkfs(info.LKFS))
 	case info.Measured && info.Trim < -0.05:
@@ -437,8 +438,6 @@ func loudnessLine(t media.Track, info app.TrackInfo) string {
 		line = locales.TrackInfoMeasuredTurnUp(lkfs(info.LKFS), strconv.FormatFloat(info.Trim, 'f', 1, 64))
 	case info.Measured:
 		line = locales.TrackInfoMeasuredLeave(lkfs(info.LKFS), lkfs(info.LoudnessLevel))
-	case t.Source == media.SourceFile:
-		line = locales.TrackInfoFileLoudness()
 	default:
 		line = locales.TrackInfoNoMeasure()
 	}

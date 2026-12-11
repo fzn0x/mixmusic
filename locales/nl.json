@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "gestreamd van YouTube",
   "trackInfoEngineSurround": "de 5.1 surround-audio ervan, {from}",
   "trackInfoFile": "Bestand",
-  "trackInfoFileLoudness": "Het speelt af op zijn eigen niveau: Gelijke luidheid brengt nummers naar één niveau op basis van de meting van YouTube, die een bestand op deze computer niet heeft.",
   "trackInfoFileNotFound": "Bestand niet gevonden",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Een bestand op deze computer",

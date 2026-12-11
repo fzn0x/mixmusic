@@ -4176,7 +4176,6 @@
   "trackInfoEngineStreamed": "YouTube'dan yayımlanır",
   "trackInfoEngineSurround": "5.1 əhatəli səsi, {from}",
   "trackInfoFile": "Fayl",
-  "trackInfoFileLoudness": "O, öz səviyyəsində oxunur: Bərabər ucalıq mahnıları YouTube'un hər birinin ölçüsünə görə bir səviyyəyə gətirir, bu kompüterdəki faylın isə belə ölçüsü yoxdur.",
   "trackInfoFileNotFound": "Fayl tapılmadı",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Bu kompüterdəki fayl",

@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "straumēts no YouTube",
   "trackInfoEngineSurround": "tā 5.1 telpiskā skaņa, {from}",
   "trackInfoFile": "Fails",
-  "trackInfoFileLoudness": "Tas skan ar savu līmeni: Vienmērīgs skaļums nogādā dziesmas līdz vienam līmenim pēc YouTube mērījuma katrai dziesmai, kāda šī datora failam nav.",
   "trackInfoFileNotFound": "Fails nav atrasts",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Fails šajā datorā",

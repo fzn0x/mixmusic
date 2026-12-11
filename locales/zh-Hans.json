@@ -4179,7 +4179,6 @@
   "trackInfoEngineStreamed": "从 YouTube 串流播放",
   "trackInfoEngineSurround": "其 5.1 环绕声音频，{from}",
   "trackInfoFile": "文件",
-  "trackInfoFileLoudness": "以其自身的音量播放：均衡响度依据 YouTube 对每首歌曲的测量将歌曲调到同一水平，而这台电脑上的文件没有这种测量。",
   "trackInfoFileNotFound": "找不到文件",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "这台电脑上的文件",

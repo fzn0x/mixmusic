@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "transmitida do YouTube",
   "trackInfoEngineSurround": "o respetivo áudio surround 5.1, {from}",
   "trackInfoFile": "Ficheiro",
-  "trackInfoFileLoudness": "É reproduzida ao seu próprio nível: Volume uniforme leva as faixas para um só nível, a partir da medição do YouTube de cada uma, que um ficheiro neste computador não tem.",
   "trackInfoFileNotFound": "Ficheiro não encontrado",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Um ficheiro neste computador",

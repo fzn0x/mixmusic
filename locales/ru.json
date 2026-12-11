@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "потоком с YouTube",
   "trackInfoEngineSurround": "его объёмный звук 5.1, {from}",
   "trackInfoFile": "Файл",
-  "trackInfoFileLoudness": "Он играет со своим уровнем: «Ровная громкость» приводит треки к одному уровню по замеру YouTube для каждого, а у файла на этом компьютере такого замера нет.",
   "trackInfoFileNotFound": "Файл не найден",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Файл на этом компьютере",

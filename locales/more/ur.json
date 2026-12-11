@@ -4176,7 +4176,6 @@
   "trackInfoEngineStreamed": "YouTube سے اسٹریم شدہ",
   "trackInfoEngineSurround": "اس کی 5.1 سرائونڈ آڈیو، {from}",
   "trackInfoFile": "فائل",
-  "trackInfoFileLoudness": "یہ اپنی سطح پر چلتا ہے: “یکساں بلندیِ آواز” ٹریکس کو ہر ایک کی YouTube کی پیمائش کے مطابق ایک سطح پر لاتا ہے، جو اس کمپیوٹر کی فائل کی نہیں ہوتی۔",
   "trackInfoFileNotFound": "فائل نہیں ملی",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "اس کمپیوٹر کی ایک فائل",

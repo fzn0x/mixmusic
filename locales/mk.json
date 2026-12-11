@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "емитувано од YouTube",
   "trackInfoEngineSurround": "нејзиниот опкружувачки звук 5.1, {from}",
   "trackInfoFile": "Датотека",
-  "trackInfoFileLoudness": "Се пушта на своето ниво: „Изедначена гласност“ ги доведува песните на едно ниво според мерењето на YouTube за секоја, што датотека на овој компјутер го нема.",
   "trackInfoFileNotFound": "Датотеката не е најдена",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Датотека на овој компјутер",

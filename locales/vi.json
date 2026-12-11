@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "phát trực tuyến từ YouTube",
   "trackInfoEngineSurround": "âm thanh vòm 5.1 của nó, {from}",
   "trackInfoFile": "Tệp",
-  "trackInfoFileLoudness": "Nó phát ở mức riêng của nó: Âm lượng đồng đều đưa các bài hát về cùng một mức theo số đo của YouTube cho từng bài, mà một tệp trên máy tính này không có.",
   "trackInfoFileNotFound": "Không tìm thấy tệp",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Một tệp trên máy tính này",

@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "מוזרם מ-YouTube",
   "trackInfoEngineSurround": "שמע 5.1 היקפי שלו, {from}",
   "trackInfoFile": "קובץ",
-  "trackInfoFileLoudness": "הוא מושמע ברמה שלו: \"עוצמת שמע אחידה\" מביאה רצועות לרמה אחת לפי המדידה של YouTube לכל אחת, ולקובץ במחשב הזה אין כזו.",
   "trackInfoFileNotFound": "הקובץ לא נמצא",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "קובץ במחשב הזה",

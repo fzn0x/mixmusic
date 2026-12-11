@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "în flux de pe YouTube",
   "trackInfoEngineSurround": "audio ei surround 5.1, {from}",
   "trackInfoFile": "Fișier",
-  "trackInfoFileLoudness": "Se redă la nivelul ei propriu: Volum uniform aduce piesele la un singur nivel după măsurarea YouTube pentru fiecare, pe care un fișier de pe acest computer nu o are.",
   "trackInfoFileNotFound": "Fișierul nu a fost găsit",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Un fișier de pe acest computer",

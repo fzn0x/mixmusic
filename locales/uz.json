@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "YouTube-dan oqim sifatida",
   "trackInfoEngineSurround": "5.1 surround audiosi, {from}",
   "trackInfoFile": "Fayl",
-  "trackInfoFileLoudness": "U oʻz darajasida ijro etiladi: Tekis balandlik treklarni YouTube oʻlchovi boʻyicha bir darajaga keltiradi, shu kompyuterdagi faylda esa u yoʻq.",
   "trackInfoFileNotFound": "Fayl topilmadi",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Shu kompyuterdagi fayl",

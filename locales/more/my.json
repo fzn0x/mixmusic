@@ -4176,7 +4176,6 @@
   "trackInfoEngineStreamed": "YouTube မှ အွန်လိုင်းဖွင့်ထားသည်",
   "trackInfoEngineSurround": "၎င်း၏ 5.1 surround အသံ၊ {from}",
   "trackInfoFile": "ဖိုင်",
-  "trackInfoFileLoudness": "၎င်းသည် ၎င်း၏ကိုယ်ပိုင်အဆင့်ဖြင့် ဖွင့်သည် - “အသံကျယ်မှု ညီညာစေခြင်း” သည် YouTube ၏ တိုင်းတာချက်အရ သီချင်းများကို အဆင့်တစ်ခုတည်းသို့ ညှိပေးပြီး ဤကွန်ပျူတာပေါ်ရှိ ဖိုင်တွင် ထိုတိုင်းတာချက် မရှိပါ။",
   "trackInfoFileNotFound": "ဖိုင် ရှာမတွေ့ပါ",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "ဤကွန်ပျူတာပေါ်ရှိ ဖိုင်တစ်ခု",

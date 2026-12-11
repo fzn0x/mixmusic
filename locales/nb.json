@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "strømmet fra YouTube",
   "trackInfoEngineSurround": "5.1 surround-lyden, {from}",
   "trackInfoFile": "Fil",
-  "trackInfoFileLoudness": "Den spilles med sitt eget nivå: Jevn lydstyrke bringer låter til ett nivå ut fra YouTubes mål for hver av dem, noe en fil på denne datamaskinen ikke har.",
   "trackInfoFileNotFound": "Fant ikke filen",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "En fil på denne datamaskinen",

@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "հոսքով YouTube-ից",
   "trackInfoEngineSurround": "դրա 5.1 ծավալային ձայնը՝ {from}",
   "trackInfoFile": "Ֆայլ",
-  "trackInfoFileLoudness": "Այն հնչում է իր սեփական մակարդակով. «Հավասար բարձրություն»-ը երգերը հասցնում է մեկ մակարդակի՝ ըստ YouTube-ի կատարած չափման, որը այս համակարգչի ֆայլը չունի։",
   "trackInfoFileNotFound": "Ֆայլը չի գտնվել",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Ֆայլ այս համակարգչում",

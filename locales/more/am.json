@@ -4176,7 +4176,6 @@
   "trackInfoEngineStreamed": "ከYouTube በስርጭት",
   "trackInfoEngineSurround": "የ5.1 የዙሪያ ድምፁ፣ {from}",
   "trackInfoFile": "ፋይል",
-  "trackInfoFileLoudness": "በራሱ ደረጃ ይጫወታል፦ እኩል የድምፅ ጥንካሬ ትራኮችን በYouTube የእያንዳንዳቸው ልኬት ወደ አንድ ደረጃ ያመጣል፣ በዚህ ኮምፒውተር ላይ ያለ ፋይል ደግሞ ይህ ልኬት የለውም።",
   "trackInfoFileNotFound": "ፋይሉ አልተገኘም",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "በዚህ ኮምፒውተር ላይ ያለ ፋይል",

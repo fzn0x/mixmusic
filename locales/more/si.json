@@ -4176,7 +4176,6 @@
   "trackInfoEngineStreamed": "YouTube වෙතින් ප්‍රවාහ කර",
   "trackInfoEngineSurround": "එහි 5.1 වට ශබ්ද ශ්‍රව්‍ය, {from}",
   "trackInfoFile": "ගොනුව",
-  "trackInfoFileLoudness": "එය එහිම මට්ටමින් වාදනය වේ: ඒකාකාරී හඬ ගීත එක් මට්ටමකට ගෙන එන්නේ YouTube හි එක් එක් ගීතයේ මිනුමෙනි, මෙම පරිගණකයේ ගොනුවකට එය නැත.",
   "trackInfoFileNotFound": "ගොනුව හමු නොවීය",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "මෙම පරිගණකයේ ගොනුවක්",

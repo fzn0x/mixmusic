@@ -4176,7 +4176,6 @@
   "trackInfoEngineStreamed": "YouTube నుండి స్ట్రీమ్ అయింది",
   "trackInfoEngineSurround": "దాని 5.1 సరౌండ్ ఆడియో, {from}",
   "trackInfoFile": "ఫైల్",
-  "trackInfoFileLoudness": "ఇది తన స్వంత స్థాయిలో ప్లే అవుతుంది: \"సమాన లౌడ్‌నెస్\" ప్రతి ట్రాక్‌కు YouTube కొలత ఆధారంగా ట్రాక్‌లను ఒకే స్థాయికి తెస్తుంది, ఈ కంప్యూటర్‌లోని ఫైల్‌కు అది ఉండదు.",
   "trackInfoFileNotFound": "ఫైల్ కనిపించలేదు",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "ఈ కంప్యూటర్‌లోని ఫైల్",

@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "YouTube-tik streaming bidez",
   "trackInfoEngineSurround": "bere 5.1 surround audioa, {from}",
   "trackInfoFile": "Fitxategia",
-  "trackInfoFileLoudness": "Bere mailan erreproduzitzen da: Ozentasun berdinak pistak maila bakar batera eramaten ditu YouTube-k bakoitzari neurtutakoaren arabera, eta ordenagailu honetako fitxategi batek ez du neurketarik.",
   "trackInfoFileNotFound": "Ez da fitxategia aurkitu",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Ordenagailu honetako fitxategi bat",

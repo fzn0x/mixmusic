@@ -4176,7 +4176,6 @@
   "trackInfoEngineStreamed": "YouTube-тан ағынмен",
   "trackInfoEngineSurround": "оның 5.1 көлемді дыбысы, {from}",
   "trackInfoFile": "Файл",
-  "trackInfoFileLoudness": "Ол өз деңгейінде ойналады: «Бірқалыпты дыбыс деңгейі» тректерді YouTube-тың әрқайсысын өлшеуі бойынша бір деңгейге келтіреді, ал осы компьютердегі файлда ондай өлшем жоқ.",
   "trackInfoFileNotFound": "Файл табылмады",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "Осы компьютердегі файл",

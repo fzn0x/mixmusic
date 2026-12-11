@@ -4177,7 +4177,6 @@
   "trackInfoEngineStreamed": "สตรีมจาก YouTube",
   "trackInfoEngineSurround": "เสียงเซอร์ราวด์ 5.1 ของเพลง {from}",
   "trackInfoFile": "ไฟล์",
-  "trackInfoFileLoudness": "เล่นด้วยระดับเสียงของตัวเอง: ความดังสม่ำเสมอปรับเพลงให้อยู่ในระดับเดียวกันตามค่าที่ YouTube วัดของแต่ละเพลง ซึ่งไฟล์ในคอมพิวเตอร์เครื่องนี้ไม่มี",
   "trackInfoFileNotFound": "ไม่พบไฟล์",
   "trackInfoFileProblem": "{path} · {problem}",
   "trackInfoFileSource": "ไฟล์ในคอมพิวเตอร์เครื่องนี้",

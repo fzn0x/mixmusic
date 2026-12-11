@@ -32,8 +32,14 @@ func TestGlobalSkip(t *testing.T) {
 	a.controlsAsked(nowplaying.Request{Command: nowplaying.Skip, By: -2 * time.Minute})
 	waitPlayer(t, p, "back to the start", positionNear(0))
 
+	// The song is current as it starts to load, while Playing still holds
+	// from the episode. Seek doesn't move a track that loads, so the skip
+	// waits for the song to sound.
 	p.Next()
-	waitPlayer(t, p, "the song playing", func(s player.State) bool { cur, ok := s.Current(); return ok && cur.Track.ID == "yt:b" })
+	waitPlayer(t, p, "the song playing", func(s player.State) bool {
+		cur, ok := s.Current()
+		return ok && cur.Track.ID == "yt:b" && s.Playing && !s.Loading
+	})
 	a.globalCommand("player.forward")
 	waitPlayer(t, p, "10 seconds ahead", positionNear(10*time.Second))
 	found := 0

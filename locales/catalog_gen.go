@@ -39050,7 +39050,7 @@ func (msgs Messages) PhoneMusicAllow() string {
 	return Catalog.Format(msgs.locale, "phoneMusicAllow", nil)
 }
 
-// PhoneMusicAllowText says "Let MixMusic read the songs in the Music folder of this device, and they play here, beside Spotify and YouTube Music.…"
+// PhoneMusicAllowText says "Let MixMusic read the songs on this device, and they play here, beside Spotify and YouTube Music. Nothing of them is …"
 // in the language the app shows.
 //
 // On Android, before the user let MixMusic read the songs on the device:
@@ -39058,7 +39058,7 @@ func (msgs Messages) PhoneMusicAllow() string {
 // Playback.
 func PhoneMusicAllowText() string { return In(i18n.Locale()).PhoneMusicAllowText() }
 
-// PhoneMusicAllowText says "Let MixMusic read the songs in the Music folder of this device, and they play here, beside Spotify and YouTube Music.…"
+// PhoneMusicAllowText says "Let MixMusic read the songs on this device, and they play here, beside Spotify and YouTube Music. Nothing of them is …"
 // in the language of msgs.
 //
 // On Android, before the user let MixMusic read the songs on the device:
@@ -39068,7 +39068,7 @@ func (msgs Messages) PhoneMusicAllowText() string {
 	return Catalog.Format(msgs.locale, "phoneMusicAllowText", nil)
 }
 
-// PhoneMusicAndroidText says "The songs in the Music folder of this device play here: copy some there from a computer, or with another app. MP3, FL…"
+// PhoneMusicAndroidText says "The songs in the folders of this device, as Music and Download, play here: copy some to Music from a computer, or wit…"
 // in the language the app shows.
 //
 // On Android, once MixMusic may read the songs: where they come from, under
@@ -39076,7 +39076,7 @@ func (msgs Messages) PhoneMusicAllowText() string {
 // Playback.
 func PhoneMusicAndroidText() string { return In(i18n.Locale()).PhoneMusicAndroidText() }
 
-// PhoneMusicAndroidText says "The songs in the Music folder of this device play here: copy some there from a computer, or with another app. MP3, FL…"
+// PhoneMusicAndroidText says "The songs in the folders of this device, as Music and Download, play here: copy some to Music from a computer, or wit…"
 // in the language of msgs.
 //
 // On Android, once MixMusic may read the songs: where they come from, under

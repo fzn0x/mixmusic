@@ -262,6 +262,25 @@ under it plays at, from `/proc/asound`, as it changes: PipeWire switches
 the card to the stream's rate where `default.clock.allowed-rates` lists
 it.
 
+On Android 14 and later, the output plays to a USB DAC chosen in Output
+device through Android's own way for one app to play bit-perfect to a
+USB device: it asks Android for the formats the DAC's mixer takes
+(`AudioManager.getSupportedMixerAttributes`), picks among the
+bit-perfect ones of two channels the first of the same rates and
+formats as on Windows (Android's 24 bits are packed in 3 bytes), asks
+for it (`setPreferredMixerAttributes`), and opens its `AudioTrack` in
+exactly that format, routed to the DAC. It plays bit-perfect when
+Android took the format, the mixer reads back bit-perfect, and the track
+is routed to the DAC; Android then sets the DAC's own volume from the
+phone's volume buttons, and the engine plays at full scale. A DAC that
+lists no bit-perfect format gets a format of its mixer at the track's
+rate, or the nearest, through Android's mixer, and the output says why,
+as it does when Android declines, as during a call, which it asks again
+for after 10 seconds, then twice as long each time, 5 minutes at most.
+As the DAC is unplugged, Android clears the format, and the output plays
+on the phone at the same rate, then on the DAC again a second after it's
+back; it clears the format as it closes.
+
 ## Even loudness
 
 Settings › Playback › Sound › Even loudness, on by default, brings tracks

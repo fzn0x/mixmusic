@@ -529,7 +529,8 @@ tablets need not mind: their window is laid out by its width.
 native module of MixMusic's own, in Swift and Kotlin, which only phones'
 builds import ([the audio engine](audio.md)). The windows offer no choice
 of output device on a phone (`onPhone` in the root package), whose system
-routes its audio.
+routes its audio, but on Android 14 and later while a USB DAC is plugged
+in, which Exclusive mode plays to bit-perfect (#1198, `deviceChoice`).
 
 The same module holds the phone's media session (#888), which
 `internal/nowplaying` shows what plays in (`nowplaying_phone.go`, with
@@ -593,8 +594,9 @@ from the start, so that each phone's task keeps out of that file:
   on a Mac, and MixMusic's folder in the Files app.
 - **Android**: the media playback service in the background
   (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK`),
-  the songs on the phone (`READ_MEDIA_AUDIO`) and multicast DNS
-  (`CHANGE_WIFI_MULTICAST_STATE`). MyGo declares the network and
+  the songs on the phone (`READ_MEDIA_AUDIO`), multicast DNS
+  (`CHANGE_WIFI_MULTICAST_STATE`) and a USB DAC's format in Exclusive mode
+  (`MODIFY_AUDIO_SETTINGS`, #1198). MyGo declares the network and
   notifications itself.
 - **Icons** (#908): Android's adaptive icon (`adaptiveIcon`) is the rings
   on transparency over the black of the icon's tile, which launchers mask

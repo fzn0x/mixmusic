@@ -298,8 +298,27 @@
   the stream as a desktop's runs, periods of 10 ms held 40 ms ahead, and
   its `Delay` is what the module holds and the system's latency;
   `phone_test.go` runs it with a fake of the module, on any system.
-  `Devices` lists the phone alone, as its system routes its audio, so the
-  windows offer no choice of device there (`onPhone`). A phone call, or
+  `Devices` lists the phone, as its system routes its audio (`PhoneDevice`),
+  and, on Android 14 and later, the USB audio devices plugged in, which an
+  Exclusive stream plays to bit-perfect (#1198): the module's `Devices`
+  lists each with the formats of its mixer (`AudioMixerAttributes`),
+  `chooseUSB` picks one as `choose` does on computers, and `OpenDevice`
+  asks Android's mixer for it (`setPreferredMixerAttributes`) and opens the
+  `AudioTrack` in exactly its format, which `pack` packs the samples
+  into. Its `Route` says whether Android took it, reads it back
+  bit-perfect and routes the track to the device: `Mode` then tells
+  `Exclusive`, with the device's volume, else an `AndroidMixer` error, for
+  a device with no bit-perfect format, whose mixer plays the track's rate,
+  or one Android declined, as during a call, which the stream asks for
+  again later. As the device is unplugged, Android clears the format
+  (`OnPreferredMixerAttributesChangedListener`): `Write` returns
+  `ErrGone`, and the stream plays on the phone, at the same rate, and on
+  the device again once `Devices` lists it; `Close` clears the format.
+  `phone_usb_test.go` runs it all with a fake DAC. The windows offer the
+  choice of device on a phone only while it lists more than itself, and
+  look for the devices again as one is plugged in or out
+  (`WatchDevices`, `followDevices`): never on an iPhone or iPad, whose
+  system routes its audio. A phone call, or
   another app's audio, stops iOS's engine: the module's `Write` returns
   `ErrInterrupted`, and the stream's failure wraps `output.ErrInterrupted`,
   which `internal/app` passes on as `audio.ErrInterrupted`: the engine

@@ -95,14 +95,14 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 			// A phone's web view reads no cookies, so its own sign-in window
 			// never got the web session, and it has no browser to sign in
 			// through or import from: a computer's web session comes in their
-			// place, and an sp_dc pasted (#1041).
+			// place (#1041). Nor can its browser copy an sp_dc to paste:
+			// without a computer, a phone signs in by its Client ID (#1217).
 			if s.spotifyWebProblem != "" {
 				s.found(c, locales.AccountSettingsSpotifyDidntSignIn(), s.spotifyWebProblem, func() {
 					s.alert(c, locales.AccountSettingsSpotifyDidntSignIn(), s.spotifyWebProblem, nil).Margin(12, 0)
 				})
 			}
 			s.spotifyComputerSignIn(c, busy)
-			s.spotifyCookieSignIn(c, busy)
 		} else if s.spotifyMethod == 0 || s.find.on() {
 			s.found(c, locales.AccountSettingsSpotifyWebSignInTitle(), locales.AccountSettingsSpotifyWebForm()+" "+s.spotifyWebProblem, func() {
 				if s.spotifyWebProblem != "" {
@@ -203,9 +203,9 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 
 func (s *shell) spotifyCookieSignIn(c *ui.Context, busy bool) {
 	k, sc := &s.lk, &s.spotifyCookies
-	// A phone reads no browser's cookies, as for YouTube Music (#901): it
-	// takes a pasted sp_dc, or a paired computer's session, alone (#1210).
-	if sc.browsers == nil && !onPhone {
+	// A computer's alone: a phone reads no browser's cookies (#1210), nor
+	// can its browser copy an sp_dc to paste (#1217).
+	if sc.browsers == nil {
 		sc.browsers = s.svc.Accounts.YouTubeBrowsers()
 		for _, b := range sc.browsers {
 			sc.names = append(sc.names, b.Name)

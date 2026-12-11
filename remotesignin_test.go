@@ -194,8 +194,8 @@ func TestRemoteSignInDialogSpotify(t *testing.T) {
 
 // TestPhoneSpotifyComputerSignIn signs a phone in to Spotify with the web
 // session of a computer it controls, paired (#1041), in place of the
-// sign-in window, whose session a phone can't read, and a browser's; an
-// sp_dc pasted stays.
+// sign-in window, whose session a phone can't read, a browser's, and an
+// sp_dc pasted, which a phone's browser can't copy (#1217).
 func TestPhoneSpotifyComputerSignIn(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true
@@ -208,15 +208,12 @@ func TestPhoneSpotifyComputerSignIn(t *testing.T) {
 	if !ok {
 		t.Fatalf("a phone doesn't offer a computer's Spotify sign-in: %q", tt.Texts())
 	}
-	// Nor the import of a browser's sp_dc (#1210).
+	// Nor the import of a browser's sp_dc (#1210), nor a pasted one (#1217).
 	for _, gone := range []string{locales.AccountSettingsSpotifyWebButton(), locales.AccountSettingsSpotifyBrowserTitle(),
-		locales.AccountSettingsSpotifyImportDesc(), locales.AccountSettingsSpotifyImportButton()} {
+		locales.AccountSettingsSpotifyImportDesc(), locales.AccountSettingsSpotifyImportButton(), locales.AccountSettingsSpotifyPasteSPDCTitle()} {
 		if tt.HasText(gone) {
 			t.Errorf("a phone shows %q", gone)
 		}
-	}
-	if !tt.HasText(locales.AccountSettingsSpotifyPasteSPDCTitle()) {
-		t.Error("a phone doesn't take a pasted sp_dc")
 	}
 	// Spotify's button, under its words: YouTube Music has one too.
 	var button ui.Rect

@@ -26,6 +26,9 @@ const (
 	ChangeMove
 	// ChangeRename names the playlist Title.
 	ChangeRename
+	// ChangeDescribe sets the playlist's description to Description, or
+	// takes it off when that is "" (#920).
+	ChangeDescribe
 )
 
 // PlaylistChange is one change of a playlist of the user's.
@@ -38,6 +41,8 @@ type PlaylistChange struct {
 	Entry, Before string
 	// Title is the playlist's new name.
 	Title string
+	// Description is the playlist's new description.
+	Description string
 }
 
 // ChangeOptions say how ChangePlaylist changes a playlist. Its zero value
@@ -108,6 +113,8 @@ func changeAction(ch PlaylistChange) map[string]any {
 		return action
 	case ChangeRename:
 		return map[string]any{"action": "ACTION_SET_PLAYLIST_NAME", "playlistName": ch.Title}
+	case ChangeDescribe:
+		return map[string]any{"action": "ACTION_SET_PLAYLIST_DESCRIPTION", "playlistDescription": ch.Description}
 	}
 	return map[string]any{"action": "ACTION_ADD_VIDEO", "addedVideoId": ch.VideoID, "dedupeOption": dedupeSkip}
 }

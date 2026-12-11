@@ -76,10 +76,14 @@ not in a browser. Through the [plugin API](plugins.md#the-api), it can:
   spectrum of its sound;
 - search YouTube Music and Spotify, and read albums, artists, playlists,
   radios and lyrics;
+- add a **source of music**, a service MixMusic's own code leaves out,
+  with your own sign-in there: its songs, albums, artists and playlists
+  join search, and its tracks play as any track;
 - read and change your **liked and disliked songs** and your mixes;
 - read your **settings**, but not change them;
 - show toasts and **desktop notifications**, open web pages in your browser,
-  reach the **internet**, and keep up to 1 MB of its own **storage**.
+  reach the **internet**, keep up to 1 MB of its own **storage**, and
+  keep a sign-in in your system's credential store.
 
 What it draws, it draws in your theme's colours and type. Everything it
 added goes when you turn it off.
@@ -105,6 +109,11 @@ These tell you what the plugin does. They aren't enforced: every plugin can
 use the whole API, which is why MixMusic asks you to trust it, and why the
 community's reviewers read every line of it before it reaches the
 marketplace.
+
+A plugin that adds a source of music reaches its service through what the
+service documents for apps, with your own account and keys: one that uses
+a service's private API isn't listed in the marketplace, and MixMusic's
+own code keeps to documented routes too.
 
 ## Update and remove
 

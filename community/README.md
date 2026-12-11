@@ -55,6 +55,9 @@ marketplace.
   description says why, and cleans up after itself. Plugins can use the
   whole plugin API whatever their permissions say, so reviewers read every
   line.
+- A plugin that adds a source of music reaches its service through the
+  API the service documents for apps, with its user's own account and
+  keys, never a private one.
 - No add-on uses the logos or the look of other brands, or presents itself as
   official.
 - An add-on's folder stays under 4 MB.

@@ -15,7 +15,11 @@
   with exclusive mode on (`rate.go`), each bringing a track to the level
   chosen, -14 LKFS at first, from the loudness its `Measured` source
   tells (Even loudness, `SetLoudnessLevel`): down for a louder track,
-  and up for a quieter one, by 6 dB at most (`loudnessTrim`), and the
+  and up for a quieter one, by 6 dB at most (`loudnessTrim`), from its
+  album's loudness, which an `AlbumMeasured` source tells, while its
+  `Cue.Album` has it play within its album, and gliding over a few
+  seconds to a measure `SetMeasure` tells after the deck opened it
+  (`albumloudness.go`, #923), and the
   preamp, equalizer, levelling compressor, volume and analyser of the web
   player MixMusic had, ported from Chromium's Web Audio, which they match
   sample for sample. Before the volume, a peak limiter of its own

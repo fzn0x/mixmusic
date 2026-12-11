@@ -28,6 +28,13 @@ resolver and the engine hold.
   (`Source.File`), or else the one the user chose while it is ready,
   shows that file in place of a recording and a stream: `FileOwn`, read
   with its tags, labelled Plays your file.
+- **A file's loudness** (#923). Of a file on this computer, the index
+  tells how loud it is (`fileLoudness`): `LoudnessFrom` its ReplayGain
+  tags, its R128 tags or MixMusic's measure, or `Measuring` while it
+  waits for one. Of the file that plays, the engine's album loudness, as
+  `Loaded.Album` tells, is `AlbumLKFS`, the track's own staying. The root
+  package's `fileLoudnessLine` joins the sentence of where it comes from
+  to the one of what Even loudness makes of it.
 - **What a track plays from.** `Player.TrackInfo` (`internal/app`) takes
   the track, and how it plays when it's the one playing, as the player's
   state tells it. A file on this computer is its own file, read with its

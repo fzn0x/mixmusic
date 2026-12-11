@@ -159,6 +159,11 @@ sending `AUTOMIX_SETTING_NORMAL` (`youtube.TunerValue`).
   once the audio came whole, skipping those that play offline already,
   live streams, and those the settings pass over or hide; one that fails
   isn't tried again while it's wanted, and loads at its turn.
+- **An album's loudness** (`albumloudness.go`, #923): while the settings
+  keep albums' dynamics, the cue of an entry whose neighbour in the queue
+  is the next or the one before of its album, neither the radio's, asks
+  the engine to play it at its album's loudness (`Cue.Album`): as it
+  loads, as it is preloaded (in `join`), and as it is crossfaded into.
 - **The next track on the next sample** (`follow.go`, #600): the next
   entry's audio the player preloads (`holdAhead`) is armed to follow the
   current track on the engine's other deck, at its kind's speed, and at

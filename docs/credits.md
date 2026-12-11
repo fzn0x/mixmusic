@@ -189,7 +189,11 @@ of its own.
 - AC-3 and E-AC-3: ATSC A/52, and its Annex E.
 - WebM: Matroska's EBML. MP4: ISO/IEC 14496-12.
 - Live streams: HLS, RFC 8216.
-- Loudness: ITU-R BS.1770, which YouTube measures with.
+- Loudness: ITU-R BS.1770-4, which YouTube measures with and MixMusic
+  measures files by, its true peak by its Annex 2, EBU R128 and the test
+  signals of EBU Tech 3341, ReplayGain 2.0's tags, and the R128 tags of
+  RFC 7845. The K-weighting at any sample rate comes from the analog
+  filters libebur128 (MIT) works BS.1770's out of.
 - Casting: multicast DNS, RFC 6762, and the Cast v2 protocol, from its
   public descriptions.
 - DLNA and UPnP renderers: SSDP and the UPnP Device Architecture, the

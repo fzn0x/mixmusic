@@ -292,6 +292,39 @@ level.
   video, the integrated loudness of ITU-R BS.1770 in LKFS, and its player
   API tells it with the video's streams. For a stream yt-dlp found, which
   doesn't carry it, MixMusic asks the player API for the measure apart.
+- **Files on this computer.** A file's own tags tell first: ReplayGain's
+  `REPLAYGAIN_TRACK_GAIN` and `REPLAYGAIN_ALBUM_GAIN`, in the Vorbis
+  comments of FLAC, Ogg and Opus files, the TXXX frames of an MP3 file's
+  ID3v2 tag, its APEv2 tag, and the freeform items of an M4A file, and an
+  Opus file's `R128_TRACK_GAIN` and `R128_ALBUM_GAIN`. A gain is what
+  brings the audio to a reference level, so the file's loudness is that
+  level less the gain: -18 LUFS for ReplayGain 2.0, whose reference the
+  first ReplayGain's gains were made to match, or the level a file's
+  `REPLAYGAIN_REFERENCE_LOUDNESS` names, and -23 LUFS for the R128 tags,
+  of 1/256 dB, on top of the Opus header's output gain, which the decoder
+  applies. A file whose tags tell nothing MixMusic measures itself, by
+  ITU-R BS.1770-4 and EBU R128: the K-weighting filter made for the
+  file's own rate, blocks of 400 ms overlapping by 75%, gated at -70 LUFS
+  and then 10 LU below the rest, and the true peak, interpolated four
+  times as BS.1770-4's Annex 2 does. It measures EBU Tech 3341's test
+  signals within 0.1 LU, and ffmpeg's measures of noise and tones within
+  0.01 LU. A mono file is measured as it plays, in both speakers. The
+  measures run in the background after each scan, one file at a time,
+  paced to a third of a processor, on Linux and Android on a thread of
+  lower priority, and only a file that changed is measured again.
+  **Measure files' loudness**, under Even loudness, stops them. A file
+  that plays before its measure is taken is measured first, at once,
+  plays at its own level meanwhile, and glides to its level over a few
+  seconds once measured.
+- **Albums.** With **Keep albums' dynamics**, on by default under Even
+  loudness, the songs of one album played in order, the one before or
+  after each being the next of its album in the queue, take the album's
+  loudness rather than their own: the album comes to the level as a
+  whole, and a quiet song stays quiet within it. A file's album loudness
+  is its `REPLAYGAIN_ALBUM_GAIN` or `R128_ALBUM_GAIN`, or, once MixMusic
+  measured every file of the album, the loudness of all their blocks
+  gated together, as if the album played whole. A song played alone, or
+  of an album whose loudness isn't known, takes its own.
 - **What it does.** A track louder than the level, -14 LKFS at first,
   YouTube's own target, plays turned down by the difference: a master at
   -8 LKFS plays 6 dB quieter. A quieter track plays turned up by the
@@ -317,9 +350,10 @@ level.
 - **Offline.** MixMusic keeps the measures of the tracks you played in
   `loudness.json` in its cache folder, so cached and downloaded tracks
   keep their level without the network.
-- **Not measured.** Live streams and files on this computer have no
-  measure, and play at their own level, neither turned down nor up.
-  Spotify tracks that Spotify plays keep Spotify's own loudness.
+- **Not measured.** Live streams have no measure, and play at their own
+  level, neither turned down nor up, as do files too short or too quiet
+  to measure. Spotify tracks that Spotify plays keep Spotify's own
+  loudness.
 
 **Volume levelling**, the switch below it and off by default, is
 different: a compressor that squeezes loud and quiet moments closer

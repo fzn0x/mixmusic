@@ -480,9 +480,9 @@ await api.secrets.delete("token"); // as the user signs out
 - **Without a credential store,** as on Linux without a Secret Service,
   they're kept as MixMusic keeps its own: sealed for the Windows user, or
   in a file the user alone may read.
-- **They stay** once the plugin is removed, as what it keeps in
-  `api.storage` does, so that installing it again keeps its sign-in, and
-  backups carry none. A plugin that keeps them says `storage` in its
+- **They go with the plugin.** Removing it deletes its secrets, unlike
+  what it keeps in `api.storage`, which stays; turning it off keeps them.
+  Backups carry none. A plugin that keeps them says `storage` in its
   `permissions`.
 
 ### Lyrics sources

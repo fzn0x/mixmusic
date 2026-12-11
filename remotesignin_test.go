@@ -208,7 +208,9 @@ func TestPhoneSpotifyComputerSignIn(t *testing.T) {
 	if !ok {
 		t.Fatalf("a phone doesn't offer a computer's Spotify sign-in: %q", tt.Texts())
 	}
-	for _, gone := range []string{locales.AccountSettingsSpotifyWebButton(), locales.AccountSettingsSpotifyBrowserTitle()} {
+	// Nor the import of a browser's sp_dc (#1210).
+	for _, gone := range []string{locales.AccountSettingsSpotifyWebButton(), locales.AccountSettingsSpotifyBrowserTitle(),
+		locales.AccountSettingsSpotifyImportDesc(), locales.AccountSettingsSpotifyImportButton()} {
 		if tt.HasText(gone) {
 			t.Errorf("a phone shows %q", gone)
 		}

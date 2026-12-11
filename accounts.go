@@ -203,7 +203,9 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 
 func (s *shell) spotifyCookieSignIn(c *ui.Context, busy bool) {
 	k, sc := &s.lk, &s.spotifyCookies
-	if sc.browsers == nil {
+	// A phone reads no browser's cookies, as for YouTube Music (#901): it
+	// takes a pasted sp_dc, or a paired computer's session, alone (#1210).
+	if sc.browsers == nil && !onPhone {
 		sc.browsers = s.svc.Accounts.YouTubeBrowsers()
 		for _, b := range sc.browsers {
 			sc.names = append(sc.names, b.Name)

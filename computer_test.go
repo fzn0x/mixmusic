@@ -16,6 +16,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // The songs of these tests are made up, as their tones are.
@@ -264,4 +265,35 @@ func TestRenderComputer(t *testing.T) {
 	tt := testerOf(t, s, 1280, 900)
 	show(s, tt, "/library/computer")
 	renderTo(t, s, tt, dir, "computer-empty")
+}
+
+// TestComputerManageScrolls opens Settings from the library's Manage link
+// with the folders' group in view, though it lies far below the top of its
+// section, on a computer and on a phone (#1240).
+func TestComputerManageScrolls(t *testing.T) {
+	for _, phone := range []bool{false, true} {
+		t.Run(map[bool]string{false: "computer", true: "phone"}[phone], func(t *testing.T) {
+			defer func(was bool) { onPhone = was }(onPhone)
+			onPhone = phone
+			s, _ := computerShell(t, settings.LayoutTiles, "mix")
+			tt := testerOf(t, s, 800, 700)
+			show(s, tt, "/library/computer")
+			if err := tt.Click(s.lk.sentence(locales.ComputerManage())); err != nil {
+				t.Fatal(err)
+			}
+			s.drain()
+			tt.Frame()
+			tt.Advance(time.Second)
+			tt.Frame()
+			if got := s.router.Path(); got != "/settings/playback" {
+				t.Fatalf("Manage opens %q", got)
+			}
+			title := s.lk.words(computerSettingsGroup())
+			r, ok := tt.Find(title)
+			h := float32(tt.Image().Bounds().Dy())
+			if !ok || r.Y < 0 || r.Y+r.H > h {
+				t.Errorf("the folders' group %q is out of view: %v, %v of %v", title, r, ok, h)
+			}
+		})
+	}
 }

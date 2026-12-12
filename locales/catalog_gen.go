@@ -24484,6 +24484,22 @@ func (msgs Messages) IdentifyAboutMicrophone() string {
 	return Catalog.Format(msgs.locale, "identifyAboutMicrophone", nil)
 }
 
+// IdentifyAboutMicrophonePhone says "Hears the room through this phone's microphone, only while the take runs: a song in a shop, a car or on another devic…"
+// in the language the app shows.
+//
+// At the top of song recognition's sheet on a phone or tablet, which hears
+// its microphone alone: what a take hears and when it ends.
+func IdentifyAboutMicrophonePhone() string { return In(i18n.Locale()).IdentifyAboutMicrophonePhone() }
+
+// IdentifyAboutMicrophonePhone says "Hears the room through this phone's microphone, only while the take runs: a song in a shop, a car or on another devic…"
+// in the language of msgs.
+//
+// At the top of song recognition's sheet on a phone or tablet, which hears
+// its microphone alone: what a take hears and when it ends.
+func (msgs Messages) IdentifyAboutMicrophonePhone() string {
+	return Catalog.Format(msgs.locale, "identifyAboutMicrophonePhone", nil)
+}
+
 // IdentifyAboutMixMusic says "Hears the last 12 seconds MixMusic played, as a DJ mix or an untitled upload. Spotify tracks that Spotify plays never…"
 // in the language the app shows.
 //
@@ -24682,6 +24698,26 @@ func IdentifyErrorMicrophoneRefusedMac() string {
 // language.
 func (msgs Messages) IdentifyErrorMicrophoneRefusedMac() string {
 	return Catalog.Format(msgs.locale, "identifyErrorMicrophoneRefusedMac", nil)
+}
+
+// IdentifyErrorMicrophoneRefusedPhone says "MixMusic isn't allowed to use the microphone. Allow it in the phone's settings, then try again."
+// in the language the app shows.
+//
+// Why a take of the microphone named no song on a phone or tablet: the user
+// refused MixMusic the microphone. Above a button that opens the app's page
+// in the system's settings.
+func IdentifyErrorMicrophoneRefusedPhone() string {
+	return In(i18n.Locale()).IdentifyErrorMicrophoneRefusedPhone()
+}
+
+// IdentifyErrorMicrophoneRefusedPhone says "MixMusic isn't allowed to use the microphone. Allow it in the phone's settings, then try again."
+// in the language of msgs.
+//
+// Why a take of the microphone named no song on a phone or tablet: the user
+// refused MixMusic the microphone. Above a button that opens the app's page
+// in the system's settings.
+func (msgs Messages) IdentifyErrorMicrophoneRefusedPhone() string {
+	return Catalog.Format(msgs.locale, "identifyErrorMicrophoneRefusedPhone", nil)
 }
 
 // IdentifyErrorMicrophoneRefusedWindows says "Windows keeps the microphone from MixMusic. Turn on Let desktop apps access your microphone in Settings › Privacy &…"

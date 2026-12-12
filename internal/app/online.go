@@ -54,8 +54,11 @@ func (a *App) watchNetwork() {
 
 // suspended takes in the computer going to sleep: what MixMusic plays
 // pauses (Player.Sleeping). MyGo tells the same as a phone's app goes to
-// the background, where music plays on (#888), so phones skip it.
+// the background, where music plays on (#888), so phones skip that.
 func (a *App) suspended() {
+	// A take of the microphone stops: a phone's app in the background
+	// hears none, and a computer asleep would wake to a take gone stale.
+	a.cancelMicrophoneTake()
 	if onPhone {
 		return
 	}

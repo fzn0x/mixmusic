@@ -152,3 +152,28 @@ func TestHandedOverNote(t *testing.T) {
 		}
 	}
 }
+
+// TestRemoteQueueRowMenuOnPhone takes a track out of the other computer's
+// queue on a phone, where a row has no right click and holding it drags:
+// the row's more button opens its menu.
+func TestRemoteQueueRowMenuOnPhone(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	desk, dt, lap, lt, _ := controlledShells(t)
+	desk.p.PlayTracks(testTracks, 0)
+	desk.settle(t, func(st player.State) bool { return st.Playing })
+	more := "More for Windowlicker"
+	untilBoth(t, desk, dt, lap, lt, "the queue there", func() bool {
+		_, ok := lt.Find(more)
+		return ok
+	})
+	click(t, lap, lt, more)
+	if got := lt.Menu(); !slices.Contains(got, "Remove from the queue") {
+		t.Fatalf("the more button opened %q", got)
+	}
+	if err := lt.ChooseMenuItem("Remove from the queue"); err != nil {
+		t.Fatal(err)
+	}
+	lap.drain()
+	desk.settle(t, func(st player.State) bool { return !slices.Contains(queueOf(st), "Windowlicker") })
+}

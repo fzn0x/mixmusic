@@ -57,6 +57,23 @@ modules:
   # The tray icon's library, of Flathub's shared modules.
   - shared-modules/libayatana-appindicator/libayatana-appindicator-gtk3.json
 
+  # The layer shell's library, which MyGo loads for floating lyrics to float
+  # above other windows under Wayland where the desktop has the layer shell
+  # (KDE Plasma, Sway, Hyprland, COSMIC): the runtime doesn't have it. Only
+  # the library is built, without its examples, tests, docs and bindings.
+  - name: gtk-layer-shell
+    buildsystem: meson
+    config-opts:
+      - -Dexamples=false
+      - -Ddocs=false
+      - -Dtests=false
+      - -Dintrospection=false
+      - -Dvapi=false
+    sources:
+      - type: archive
+        url: https://github.com/wmww/gtk-layer-shell/archive/refs/tags/v0.9.0.tar.gz
+        sha256: 3809e5565d9ed02e44bb73787ff218523e8760fef65830afe60ea7322e22da1c
+
   # Node.js, which yt-dlp solves YouTube's challenges with, as the
   # extension installs it, on the runtime's OpenSSL, zlib and ICU.
   - name: node

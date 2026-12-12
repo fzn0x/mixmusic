@@ -105,6 +105,8 @@ type Card struct {
 	Lines   []Line
 	Foot    []Line
 	Align   Align
+	// Style is how the card is laid out; the zero one is the poster.
+	Style Style
 	// Mark is set at the bottom right; nil sets none.
 	Mark *Mark
 }
@@ -148,6 +150,10 @@ func (c Card) Render(fam Family) (*image.NRGBA, error) {
 	}
 	if len(fam.Faces) == 0 {
 		return nil, errFont
+	}
+	if c.Style == StyleSticker {
+		img, _, err := c.renderSticker(fam)
+		return img, err
 	}
 	img := image.NewNRGBA(image.Rect(0, 0, c.Size.W, c.Size.H))
 	paintGround(img, c.Colors)

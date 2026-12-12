@@ -201,7 +201,12 @@ type shell struct {
 	// once it has the focus, or, set false, closes them.
 	showSuggestions *bool
 	searchBox       ui.Handle
-	queueList       ui.ListState
+	// searchChose is set when a suggestion or a recent search was chosen,
+	// until the box has put its caret at the end of the text and, on a
+	// phone, given the focus to searchAway (finishChoice).
+	searchChose bool
+	searchAway  ui.Handle
+	queueList   ui.ListState
 	// seeking and seekTo are the seek bar while the user drags it, and
 	// seekPin its offset as a Draggable, which never moves (pinAcross).
 	seeking bool

@@ -26,8 +26,8 @@ func accountError(err error) bool { return stream.OffersAccount(err) }
 // proxyError reports whether err failed at the proxy MixMusic connects
 // through, or is of a track not available in the country of its address,
 // which the toast that tells of it offers the proxy's settings for
-// (#660): Settings › Desktop, which phones have none of.
-func proxyError(err error) bool { return !onPhone && app.ProxyFailure(err) }
+// (#660): Settings › Desktop, or on a phone Settings › Playback (#1290).
+func proxyError(err error) bool { return app.ProxyFailure(err) }
 
 // colorFileFault is why the colour file of st couldn't be read, as the
 // windows show it.

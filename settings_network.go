@@ -1,6 +1,7 @@
 package main
 
-// Settings › Desktop › Network (#660), beside Windows Firewall: Proxy,
+// Settings › Desktop › Network (#660), beside Windows Firewall, and on
+// phones and tablets at the foot of Playback (#1290): Proxy,
 // System, No proxy or Manual; Manual's address and its Type, its sign-in,
 // the bypass list and whether the streams connect directly; Test
 // connection; and the IP version. The rows of the group register from
@@ -20,13 +21,35 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-func init() { addSettings("desktop", 18, (*shell).networkSettings) }
+func init() {
+	addSettings("desktop", 18, (*shell).networkSettings)
+	addSettings("playback", 95, (*shell).phoneNetworkSettings)
+}
 
 // networkRows are the rows of Settings › Desktop › Network.
 const networkRows = "desktop › Network"
 
-// networkSettings is the group Network, of the rows at networkRows.
+// networkSettings is the group Network, of the rows at networkRows, on
+// computers: a phone's is in Playback.
 func (s *shell) networkSettings(c *ui.Context) {
+	if onPhone {
+		return
+	}
+	s.networkGroup(c)
+}
+
+// phoneNetworkSettings is the group Network at the foot of Playback on
+// phones and tablets, which have no Settings › Desktop: a proxy, the
+// version of IP and DNS over HTTPS work on every system (#1290).
+func (s *shell) phoneNetworkSettings(c *ui.Context) {
+	if !onPhone {
+		return
+	}
+	s.networkGroup(c)
+}
+
+// networkGroup is the group Network.
+func (s *shell) networkGroup(c *ui.Context) {
 	s.group(c, locales.NetworkTitle(), func() { s.settingsOf(c, networkRows) })
 }
 
@@ -43,6 +66,10 @@ func (s *shell) openProxySettings() {
 		return
 	}
 	s.find.reveal = locales.NetworkTitle()
+	if onPhone {
+		s.navigate(settingsPath("playback", ""))
+		return
+	}
 	s.navigate(settingsPath("desktop", ""))
 }
 
@@ -126,6 +153,8 @@ func proxyModeAbout(mode string) string {
 // macOS and Linux they keep the system's, as MyGo can't set theirs yet.
 func (s *shell) webProxyNote() string {
 	switch {
+	case onPhone:
+		// Phones say nothing of the web pages' proxy.
 	case runtime.GOOS == "windows":
 		if s.a.WebProxyChanged() {
 			return locales.NetworkWebNextStart()

@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube weigert voorlopig verzoeken van dit netwerk; probeer het over een tijdje opnieuw",
   "errorStreamUnavailable": "YouTube wil dit nummer niet sturen",
   "errorStreamUnreachable": "MixMusic kon de audioservers van YouTube niet bereiken, wat een firewall, een VPN of een DNS-filter kan blokkeren",
+  "errorTagsBackupKept": "het nummer is mogelijk beschadigd, en een kopie van het origineel staat in {path}",
   "errorTagsCover": "de hoes moet een JPEG- of PNG-afbeelding van maximaal 10 MB zijn",
   "errorTagsFolderReadOnly": "MixMusic kan niet schrijven in de map van het bestand",
   "errorTagsFormat": "de opbouw ervan is er geen die MixMusic veilig kan wijzigen",

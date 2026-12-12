@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "το YouTube απορρίπτει προς το παρόν αιτήματα από αυτό το δίκτυο· δοκιμάστε ξανά σε λίγο",
   "errorStreamUnavailable": "το YouTube δεν στέλνει αυτό το κομμάτι",
   "errorStreamUnreachable": "το MixMusic δεν μπόρεσε να φτάσει στους διακομιστές ήχου του YouTube, που μπορεί να τους μπλοκάρει ένα τείχος προστασίας, ένα VPN ή ένα φίλτρο DNS",
+  "errorTagsBackupKept": "το τραγούδι ίσως έχει καταστραφεί και ένα αντίγραφο του πρωτοτύπου βρίσκεται στο {path}",
   "errorTagsCover": "το εξώφυλλο πρέπει να είναι εικόνα JPEG ή PNG έως 10 MB",
   "errorTagsFolderReadOnly": "το MixMusic δεν μπορεί να γράψει στον φάκελο του αρχείου",
   "errorTagsFormat": "η δομή του δεν είναι από αυτές που μπορεί να αλλάξει με ασφάλεια το MixMusic",

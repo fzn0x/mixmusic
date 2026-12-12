@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube afviser anmodninger fra dette netværk lige nu. Prøv igen om lidt",
   "errorStreamUnavailable": "YouTube vil ikke sende dette nummer",
   "errorStreamUnreachable": "MixMusic kunne ikke nå YouTubes lydservere, hvilket en firewall, en VPN eller et DNS-filter kan blokere",
+  "errorTagsBackupKept": "sangen kan være beskadiget, og en kopi af originalen ligger i {path}",
   "errorTagsCover": "coveret skal være et JPEG- eller PNG-billede på højst 10 MB",
   "errorTagsFolderReadOnly": "MixMusic kan ikke skrive i filens mappe",
   "errorTagsFormat": "filens opbygning er ikke en, MixMusic kan ændre sikkert",

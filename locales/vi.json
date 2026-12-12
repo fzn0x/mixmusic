@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube đang tạm thời từ chối các yêu cầu từ mạng này; hãy thử lại sau một lúc",
   "errorStreamUnavailable": "YouTube không gửi bài hát này",
   "errorStreamUnreachable": "MixMusic không kết nối được tới máy chủ âm thanh của YouTube, có thể bị tường lửa, VPN hoặc bộ lọc DNS chặn",
+  "errorTagsBackupKept": "bài hát có thể đã bị hỏng, và bản sao của bản gốc được giữ tại {path}",
   "errorTagsCover": "ảnh bìa phải là ảnh JPEG hoặc PNG có dung lượng tối đa 10 MB",
   "errorTagsFolderReadOnly": "MixMusic không ghi được vào thư mục của tệp",
   "errorTagsFormat": "cấu trúc của tệp không phải loại MixMusic có thể thay đổi an toàn",

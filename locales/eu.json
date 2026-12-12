@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube-k sare honetako eskaerak ukatzen ditu oraingoz; saiatu berriro pixka bat barru",
   "errorStreamUnavailable": "YouTube-k ez du pista hau bidaliko",
   "errorStreamUnreachable": "MixMusic ezin izan da YouTube-ren audio-zerbitzarietara iritsi; baliteke suebaki batek, VPN batek edo DNS iragazki batek blokeatzea",
+  "errorTagsBackupKept": "abestia hondatuta egon daiteke, eta jatorrizkoaren kopia hemen dago: {path}",
   "errorTagsCover": "azalak gehienez 10 MB-ko JPEG edo PNG irudi bat izan behar du",
   "errorTagsFolderReadOnly": "MixMusic-ek ezin du fitxategiaren karpetan idatzi",
   "errorTagsFormat": "bere egitura ez da MixMusic-ek seguru alda dezakeen bat",

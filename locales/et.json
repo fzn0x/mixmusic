@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube keeldub praegu selle võrgu päringutest; proovi mõne aja pärast uuesti",
   "errorStreamUnavailable": "YouTube ei saada seda lugu",
   "errorStreamUnreachable": "MixMusic ei jõudnud YouTube'i heliserveriteni, mida võib blokeerida tulemüür, VPN või DNS-filter",
+  "errorTagsBackupKept": "lugu võib olla rikutud ja originaali koopia on kaustas {path}",
   "errorTagsCover": "kaanepilt peab olema kuni 10 MB suurune JPEG- või PNG-pilt",
   "errorTagsFolderReadOnly": "MixMusic ei saa faili kausta kirjutada",
   "errorTagsFormat": "selle ülesehitus pole selline, mida MixMusic saaks ohutult muuta",

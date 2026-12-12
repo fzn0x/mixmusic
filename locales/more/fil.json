@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "tumatanggi muna ang YouTube sa mga request mula sa network na ito; subukan ulit mamaya",
   "errorStreamUnavailable": "hindi ipapadala ng YouTube ang track na ito",
   "errorStreamUnreachable": "hindi maabot ng MixMusic ang mga audio server ng YouTube, na maaaring hinaharangan ng firewall, VPN o DNS filter",
+  "errorTagsBackupKept": "maaaring nasira ang kanta, at may kopya ng orihinal sa {path}",
   "errorTagsCover": "dapat JPEG o PNG na larawan ang cover na hindi lalampas sa 10 MB",
   "errorTagsFolderReadOnly": "hindi makasulat ang MixMusic sa folder ng file",
   "errorTagsFormat": "hindi ligtas na mababago ng MixMusic ang ayos nito",

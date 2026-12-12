@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube දැනට මෙම ජාලයෙන් එන ඉල්ලීම් ප්‍රතික්ෂේප කරයි; ටික වේලාවකින් නැවත උත්සාහ කරන්න",
   "errorStreamUnavailable": "YouTube මෙම ගීතය නොයවයි",
   "errorStreamUnreachable": "MixMusic හට YouTube හි ශ්‍රව්‍ය සේවාදායක වෙත ළඟා විය නොහැකි විය; ෆයර්වෝලයක්, VPN එකක් හෝ DNS පෙරහනක් ඒවා අවහිර කරනවා විය හැක",
+  "errorTagsBackupKept": "ගීතය හානි වී ඇතිවා විය හැක, මුල් පිටපතක් {path} හි තබා ඇත",
   "errorTagsCover": "කවරය 10 MB හෝ ඊට අඩු JPEG හෝ PNG රූපයක් විය යුතුය",
   "errorTagsFolderReadOnly": "MixMusic හට ගොනුවේ ෆෝල්ඩරයේ ලිවිය නොහැක",
   "errorTagsFormat": "එහි සැකැස්ම MixMusic හට ආරක්ෂිතව වෙනස් කළ හැකි එකක් නොවේ",

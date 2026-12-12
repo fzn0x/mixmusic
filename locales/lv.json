@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube pagaidām noraida pieprasījumus no šī tīkla; pēc brīža mēģini vēlreiz",
   "errorStreamUnavailable": "YouTube nesūta šo dziesmu",
   "errorStreamUnreachable": "MixMusic nevarēja sasniegt YouTube audio serverus, ko var bloķēt ugunsmūris, VPN vai DNS filtrs",
+  "errorTagsBackupKept": "dziesma var būt bojāta, un oriģināla kopija ir saglabāta šeit: {path}",
   "errorTagsCover": "vāciņam jābūt JPEG vai PNG attēlam, kas nav lielāks par 10 MB",
   "errorTagsFolderReadOnly": "MixMusic nevar rakstīt faila mapē",
   "errorTagsFormat": "tā uzbūvi MixMusic nevar droši mainīt",

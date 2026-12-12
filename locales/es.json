@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube está rechazando por ahora las solicitudes de esta red; inténtalo de nuevo dentro de un rato",
   "errorStreamUnavailable": "YouTube no envía esta pista",
   "errorStreamUnreachable": "MixMusic no pudo acceder a los servidores de audio de YouTube, que pueden estar bloqueados por un firewall, una VPN o un filtro DNS",
+  "errorTagsBackupKept": "la canción puede estar dañada, y hay una copia del original en {path}",
   "errorTagsCover": "la portada debe ser una imagen JPEG o PNG de 10 MB como máximo",
   "errorTagsFolderReadOnly": "MixMusic no puede escribir en la carpeta del archivo",
   "errorTagsFormat": "su estructura no es una que MixMusic pueda cambiar con seguridad",

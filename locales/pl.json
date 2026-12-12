@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube na razie odrzuca żądania z tej sieci; spróbuj ponownie za jakiś czas",
   "errorStreamUnavailable": "YouTube nie chce przesłać tego utworu",
   "errorStreamUnreachable": "MixMusic nie mógł połączyć się z serwerami dźwięku YouTube, co może blokować zapora, VPN lub filtr DNS",
+  "errorTagsBackupKept": "utwór może być uszkodzony, a kopia oryginału jest zapisana w {path}",
   "errorTagsCover": "okładka musi być obrazem JPEG lub PNG o rozmiarze najwyżej 10 MB",
   "errorTagsFolderReadOnly": "MixMusic nie może zapisywać w folderze tego pliku",
   "errorTagsFormat": "jego układu MixMusic nie potrafi bezpiecznie zmienić",

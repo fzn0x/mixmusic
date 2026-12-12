@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube yana ƙin buƙatu daga wannan hanyar sadarwa a yanzu; sake gwadawa bayan ɗan lokaci",
   "errorStreamUnavailable": "YouTube ba zai aika wannan waƙa ba",
   "errorStreamUnreachable": "MixMusic bai iya isa ga sabobin sauti na YouTube ba, waɗanda firewall, VPN ko matatar DNS ke iya toshewa",
+  "errorTagsBackupKept": "waƙar na iya lalacewa, kuma an ajiye kwafin asalin a {path}",
   "errorTagsCover": "dole murfin ya zama hoton JPEG ko PNG wanda bai wuce 10 MB ba",
   "errorTagsFolderReadOnly": "MixMusic ba zai iya rubutu a babban fayil na fayil ɗin ba",
   "errorTagsFormat": "tsarinsa ba irin wanda MixMusic zai iya sauyawa lafiya ba ne",

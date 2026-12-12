@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "يرفض YouTube الطلبات من هذه الشبكة حاليًا؛ أعد المحاولة بعد قليل",
   "errorStreamUnavailable": "لن يرسل YouTube هذه الأغنية",
   "errorStreamUnreachable": "تعذّر على MixMusic الوصول إلى خوادم الصوت في YouTube، وقد يحجبها جدار حماية أو VPN أو مرشّح DNS",
+  "errorTagsBackupKept": "قد يكون الملف تالفًا، وتوجد نسخة من الأصل في {path}",
   "errorTagsCover": "يجب أن يكون الغلاف صورة JPEG أو PNG بحجم 10 MB على الأكثر",
   "errorTagsFolderReadOnly": "لا يستطيع MixMusic الكتابة في مجلد الملف",
   "errorTagsFormat": "بنيته ليست مما يستطيع MixMusic تغييره بأمان",

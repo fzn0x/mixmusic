@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube ამ ქსელიდან მოთხოვნებს ახლა უარყოფს; ცოტა ხანში კვლავ სცადეთ",
   "errorStreamUnavailable": "YouTube ამ ტრეკს არ გზავნის",
   "errorStreamUnreachable": "MixMusic-მა YouTube-ის აუდიოსერვერებს ვერ მიაღწია, რომლებსაც შესაძლოა ფაირვოლი, VPN ან DNS ფილტრი ბლოკავდეს",
+  "errorTagsBackupKept": "სიმღერა შეიძლება დაზიანდა და ორიგინალის ასლი ინახება აქ: {path}",
   "errorTagsCover": "გარეკანი უნდა იყოს JPEG ან PNG სურათი, მაქსიმუმ 10 MB",
   "errorTagsFolderReadOnly": "MixMusic ვერ წერს ფაილის საქაღალდეში",
   "errorTagsFormat": "მისი სტრუქტურა ისეთი არ არის, რომლის უსაფრთხოდ შეცვლაც MixMusic-ს შეუძლია",

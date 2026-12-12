@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube inakataa maombi kutoka mtandao huu kwa sasa; jaribu tena baada ya muda",
   "errorStreamUnavailable": "YouTube haitatuma wimbo huu",
   "errorStreamUnreachable": "MixMusic haikuweza kufikia seva za sauti za YouTube, ambazo huenda zimezuiwa na firewall, VPN au kichujio cha DNS",
+  "errorTagsBackupKept": "wimbo huenda umeharibika, na nakala ya asili imehifadhiwa katika {path}",
   "errorTagsCover": "jalada lazima liwe picha ya JPEG au PNG isiyozidi MB 10",
   "errorTagsFolderReadOnly": "MixMusic haiwezi kuandika katika folda ya faili",
   "errorTagsFormat": "muundo wake si ule ambao MixMusic inaweza kubadilisha kwa usalama",

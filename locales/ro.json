@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube refuză deocamdată cererile din această rețea; încearcă din nou peste puțin timp",
   "errorStreamUnavailable": "YouTube nu trimite această piesă",
   "errorStreamUnreachable": "MixMusic nu a putut ajunge la serverele audio ale YouTube, pe care le poate bloca un firewall, un VPN sau un filtru DNS",
+  "errorTagsBackupKept": "melodia poate fi deteriorată, iar o copie a originalului este păstrată în {path}",
   "errorTagsCover": "coperta trebuie să fie o imagine JPEG sau PNG de cel mult 10 MB",
   "errorTagsFolderReadOnly": "MixMusic nu poate scrie în folderul fișierului",
   "errorTagsFormat": "structura lui nu este una pe care MixMusic o poate modifica în siguranță",

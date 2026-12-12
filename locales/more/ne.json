@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube ले अहिलेलाई यो नेटवर्कबाट आएका अनुरोधहरू अस्वीकार गरिरहेको छ; केही समयपछि फेरि प्रयास गर्नुहोस्",
   "errorStreamUnavailable": "YouTube ले यो ट्र्याक पठाउँदैन",
   "errorStreamUnreachable": "MixMusic YouTube का अडियो सर्भरहरूसम्म पुग्न सकेन; फायरवाल, VPN वा DNS फिल्टरले तिनलाई रोकेको हुन सक्छ",
+  "errorTagsBackupKept": "गीत बिग्रिएको हुन सक्छ, र मूलको एउटा प्रति {path} मा राखिएको छ",
   "errorTagsCover": "कभर बढीमा 10 MB को JPEG वा PNG छवि हुनुपर्छ",
   "errorTagsFolderReadOnly": "MixMusic ले फाइलको फोल्डरमा लेख्न सक्दैन",
   "errorTagsFormat": "यसको संरचना MixMusic ले सुरक्षित रूपमा बदल्न सक्ने खालको होइन",

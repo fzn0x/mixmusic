@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube rebutja de moment les sol·licituds d’aquesta xarxa; torna-ho a provar d’aquí a una estona",
   "errorStreamUnavailable": "YouTube no envia aquesta cançó",
   "errorStreamUnreachable": "MixMusic no ha pogut accedir als servidors d’àudio de YouTube, que pot bloquejar un tallafoc, una VPN o un filtre DNS",
+  "errorTagsBackupKept": "la cançó pot estar malmesa, i hi ha una còpia de l'original a {path}",
   "errorTagsCover": "la portada ha de ser una imatge JPEG o PNG de 10 MB com a màxim",
   "errorTagsFolderReadOnly": "MixMusic no pot escriure a la carpeta del fitxer",
   "errorTagsFormat": "la seva estructura no és una que MixMusic pugui canviar amb seguretat",

@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube kol kas atmeta užklausas iš šio tinklo; po kurio laiko bandykite dar kartą",
   "errorStreamUnavailable": "YouTube nesiunčia šio takelio",
   "errorStreamUnreachable": "MixMusic nepavyko pasiekti YouTube garso serverių, kuriuos gali blokuoti užkarda, VPN arba DNS filtras",
+  "errorTagsBackupKept": "daina gali būti sugadinta, o originalo kopija saugoma čia: {path}",
   "errorTagsCover": "viršelis turi būti JPEG arba PNG paveikslėlis, ne didesnis nei 10 MB",
   "errorTagsFolderReadOnly": "MixMusic negali rašyti į failo aplanką",
   "errorTagsFormat": "jo struktūros MixMusic negali saugiai pakeisti",

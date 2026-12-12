@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube သည် ဤကွန်ရက်မှ တောင်းဆိုမှုများကို ယခုလောလောဆယ် ငြင်းပယ်နေသည်။ ခဏကြာမှ ထပ်စမ်းကြည့်ပါ",
   "errorStreamUnavailable": "YouTube သည် ဤသီချင်းကို မပို့ပေးပါ",
   "errorStreamUnreachable": "MixMusic သည် YouTube ၏ အသံဆာဗာများသို့ မရောက်နိုင်ပါ - firewall၊ VPN သို့မဟုတ် DNS filter က ပိတ်ထားနိုင်သည်",
+  "errorTagsBackupKept": "သီချင်း ပျက်စီးနေနိုင်ပြီး မူရင်း၏ မိတ္တူကို {path} တွင် သိမ်းထားသည်",
   "errorTagsCover": "မျက်နှာဖုံးပုံသည် အများဆုံး 10 MB ရှိသော JPEG သို့မဟုတ် PNG ပုံ ဖြစ်ရမည်",
   "errorTagsFolderReadOnly": "MixMusic သည် ဖိုင်၏ဖိုင်တွဲတွင် ရေး၍ မရပါ",
   "errorTagsFormat": "၎င်း၏ ဖိုင်ပုံစံကို MixMusic က လုံခြုံစွာ မပြောင်းနိုင်ပါ",

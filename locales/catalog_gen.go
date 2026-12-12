@@ -20704,6 +20704,24 @@ func (msgs Messages) ErrorStreamUnreachable() string {
 	return Catalog.Format(msgs.locale, "errorStreamUnreachable", nil)
 }
 
+// ErrorTagsBackupKept says "the song may be damaged, and a copy of the original is kept at {path}"
+// in the language the app shows.
+//
+// Why a song on a phone didn't change, and couldn't be put back as it was
+// either: {path} is where MixMusic kept a copy of the original. Shown as a
+// toast or inside a message that leads it.
+func ErrorTagsBackupKept(path string) string { return In(i18n.Locale()).ErrorTagsBackupKept(path) }
+
+// ErrorTagsBackupKept says "the song may be damaged, and a copy of the original is kept at {path}"
+// in the language of msgs.
+//
+// Why a song on a phone didn't change, and couldn't be put back as it was
+// either: {path} is where MixMusic kept a copy of the original. Shown as a
+// toast or inside a message that leads it.
+func (msgs Messages) ErrorTagsBackupKept(path string) string {
+	return Catalog.Format(msgs.locale, "errorTagsBackupKept", map[string]any{"path": path})
+}
+
 // ErrorTagsCover says "the cover must be a JPEG or PNG image of at most 10 MB"
 // in the language the app shows.
 //

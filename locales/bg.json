@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube засега отказва заявки от тази мрежа; опитайте отново след малко",
   "errorStreamUnavailable": "YouTube не изпраща тази песен",
   "errorStreamUnreachable": "MixMusic не можа да достигне аудиосървърите на YouTube, които защитна стена, VPN или DNS филтър може да блокират",
+  "errorTagsBackupKept": "песента може да е повредена, а копие на оригинала е запазено в {path}",
   "errorTagsCover": "обложката трябва да е изображение JPEG или PNG до 10 MB",
   "errorTagsFolderReadOnly": "MixMusic не може да записва в папката на файла",
   "errorTagsFormat": "структурата му не е такава, която MixMusic може безопасно да промени",

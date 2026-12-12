@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube әзірге осы желіден келген сұрауларды қабылдамай тұр; біраздан кейін қайталап көріңіз",
   "errorStreamUnavailable": "YouTube бұл тректі жібермейді",
   "errorStreamUnreachable": "MixMusic YouTube-тың дыбыс серверлеріне жете алмады; оларды брандмауэр, VPN немесе DNS сүзгісі бұғаттауы мүмкін",
+  "errorTagsBackupKept": "ән бүлінген болуы мүмкін, түпнұсқаның көшірмесі мына жерде сақталған: {path}",
   "errorTagsCover": "мұқаба 10 MB-тан аспайтын JPEG немесе PNG суреті болуы керек",
   "errorTagsFolderReadOnly": "MixMusic файлдың қалтасына жаза алмайды",
   "errorTagsFormat": "оның құрылымын MixMusic қауіпсіз өзгерте алмайды",

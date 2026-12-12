@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube sedang menolak permintaan dari jaringan ini; coba lagi nanti",
   "errorStreamUnavailable": "YouTube tidak mau mengirim lagu ini",
   "errorStreamUnreachable": "MixMusic tidak bisa menjangkau server audio YouTube, yang mungkin diblokir firewall, VPN, atau filter DNS",
+  "errorTagsBackupKept": "lagu mungkin rusak, dan salinan aslinya disimpan di {path}",
   "errorTagsCover": "sampul harus berupa gambar JPEG atau PNG berukuran paling besar 10 MB",
   "errorTagsFolderReadOnly": "MixMusic tidak bisa menulis di folder file ini",
   "errorTagsFormat": "struktur file ini tidak bisa diubah MixMusic dengan aman",

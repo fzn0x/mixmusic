@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube şimdilik bu ağdan gelen istekleri geri çeviriyor; bir süre sonra yeniden deneyin",
   "errorStreamUnavailable": "YouTube bu parçayı göndermiyor",
   "errorStreamUnreachable": "MixMusic, YouTube'un ses sunucularına ulaşamadı; bir güvenlik duvarı, VPN ya da DNS filtresi bunları engelliyor olabilir",
+  "errorTagsBackupKept": "şarkı zarar görmüş olabilir, orijinalin bir kopyası {path} konumunda duruyor",
   "errorTagsCover": "kapak en fazla 10 MB boyutunda bir JPEG ya da PNG görüntüsü olmalı",
   "errorTagsFolderReadOnly": "MixMusic dosyanın klasörüne yazamıyor",
   "errorTagsFormat": "dosyanın yapısı MixMusic'in güvenle değiştirebileceği bir yapı değil",

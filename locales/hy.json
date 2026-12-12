@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube-ը առայժմ մերժում է այս ցանցից եկող հարցումները. կրկին փորձեք որոշ ժամանակ անց",
   "errorStreamUnavailable": "YouTube-ը չի ուղարկի այս երգը",
   "errorStreamUnreachable": "MixMusic-ը չկարողացավ հասնել YouTube-ի ձայնային սերվերներին, որոնք կարող է արգելափակել firewall-ը, VPN-ը կամ DNS զտիչը",
+  "errorTagsBackupKept": "երգը կարող է վնասված լինել, իսկ բնօրինակի պատճենը պահվում է այստեղ՝ {path}",
   "errorTagsCover": "շապիկը պետք է լինի JPEG կամ PNG պատկեր՝ առավելագույնը 10 MB",
   "errorTagsFolderReadOnly": "MixMusic-ը չի կարող գրել ֆայլի թղթապանակում",
   "errorTagsFormat": "դրա կառուցվածքը այնպիսին չէ, որ MixMusic-ը կարողանա անվտանգ փոխել",

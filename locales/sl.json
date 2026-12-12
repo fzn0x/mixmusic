@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube trenutno zavrača zahteve iz tega omrežja; poskusite znova čez nekaj časa",
   "errorStreamUnavailable": "YouTube te skladbe ne pošlje",
   "errorStreamUnreachable": "MixMusic ni mogel doseči zvočnih strežnikov YouTube, ki jih lahko blokira požarni zid, VPN ali filter DNS",
+  "errorTagsBackupKept": "skladba je morda poškodovana, kopija izvirnika pa je shranjena v {path}",
   "errorTagsCover": "naslovnica mora biti slika JPEG ali PNG velikosti največ 10 MB",
   "errorTagsFolderReadOnly": "MixMusic ne more pisati v mapo datoteke",
   "errorTagsFormat": "njene zgradbe MixMusic ne more varno spremeniti",

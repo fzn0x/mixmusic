@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube فعلاً درخواست‌های این شبکه را رد می‌کند؛ کمی بعد دوباره امتحان کنید",
   "errorStreamUnavailable": "YouTube این آهنگ را نمی‌فرستد",
   "errorStreamUnreachable": "MixMusic نتوانست به سرورهای صدای YouTube برسد؛ ممکن است یک فایروال، VPN یا فیلتر DNS آن‌ها را مسدود کند",
+  "errorTagsBackupKept": "ممکن است آهنگ آسیب دیده باشد و نسخه‌ای از اصل آن در {path} نگهداری شده است",
   "errorTagsCover": "جلد باید تصویر JPEG یا PNG با حداکثر ۱۰ MB باشد",
   "errorTagsFolderReadOnly": "MixMusic نمی‌تواند در پوشهٔ فایل بنویسد",
   "errorTagsFormat": "ساختار آن از نوعی نیست که MixMusic بتواند با اطمینان تغییر دهد",

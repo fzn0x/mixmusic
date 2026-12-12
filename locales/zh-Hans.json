@@ -1419,6 +1419,7 @@
   "errorStreamThrottled": "YouTube 暂时拒绝来自此网络的请求，请稍后再试",
   "errorStreamUnavailable": "YouTube 不提供这首歌曲",
   "errorStreamUnreachable": "MixMusic 无法连接到 YouTube 的音频服务器，可能被防火墙、VPN 或 DNS 过滤拦截",
+  "errorTagsBackupKept": "歌曲可能已损坏，原文件的副本保存在 {path}",
   "errorTagsCover": "封面必须是不超过 10 MB 的 JPEG 或 PNG 图片",
   "errorTagsFolderReadOnly": "MixMusic 无法写入该文件所在的文件夹",
   "errorTagsFormat": "MixMusic 无法安全地修改此文件的结构",

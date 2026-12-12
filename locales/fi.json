@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube torjuu tämän verkon pyyntöjä toistaiseksi; yritä hetken päästä uudelleen",
   "errorStreamUnavailable": "YouTube ei lähetä tätä kappaletta",
   "errorStreamUnreachable": "MixMusic ei saanut yhteyttä YouTuben äänipalvelimiin, minkä palomuuri, VPN tai DNS-suodatin voi estää",
+  "errorTagsBackupKept": "kappale voi olla vahingoittunut, ja alkuperäisen kopio on tallessa täällä: {path}",
   "errorTagsCover": "kannen on oltava JPEG- tai PNG-kuva, enintään 10 MB",
   "errorTagsFolderReadOnly": "MixMusic ei voi kirjoittaa tiedoston kansioon",
   "errorTagsFormat": "sen rakennetta MixMusic ei voi muuttaa turvallisesti",

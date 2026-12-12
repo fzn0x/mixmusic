@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube hələlik bu şəbəkədən gələn sorğuları rədd edir; bir müddətdən sonra yenidən cəhd edin",
   "errorStreamUnavailable": "YouTube bu mahnını göndərmir",
   "errorStreamUnreachable": "MixMusic YouTube'un səs serverlərinə çata bilmədi; onları firewall, VPN və ya DNS filtri bloklaya bilər",
+  "errorTagsBackupKept": "mahnı zədələnmiş ola bilər, orijinalın surəti {path} ünvanında saxlanılıb",
   "errorTagsCover": "üz qabığı ən çox 10 MB olan JPEG və ya PNG şəkli olmalıdır",
   "errorTagsFolderReadOnly": "MixMusic faylın qovluğuna yaza bilmir",
   "errorTagsFormat": "onun quruluşunu MixMusic təhlükəsiz dəyişə bilmir",

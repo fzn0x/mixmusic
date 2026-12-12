@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube momentálne odmieta požiadavky z tejto siete; skúste to znova o chvíľu",
   "errorStreamUnavailable": "YouTube túto skladbu nepošle",
   "errorStreamUnreachable": "MixMusic sa nemohol spojiť so zvukovými servermi YouTube, čo môže blokovať firewall, VPN alebo filter DNS",
+  "errorTagsBackupKept": "skladba môže byť poškodená, kópia originálu je uložená v {path}",
   "errorTagsCover": "obal musí byť obrázok JPEG alebo PNG s veľkosťou najviac 10 MB",
   "errorTagsFolderReadOnly": "MixMusic nemôže zapisovať do priečinka tohto súboru",
   "errorTagsFormat": "jeho štruktúru MixMusic nedokáže bezpečne zmeniť",

@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube refuse pour l’instant les requêtes de ce réseau ; réessayez dans un moment",
   "errorStreamUnavailable": "YouTube refuse d’envoyer ce titre",
   "errorStreamUnreachable": "MixMusic n’a pas pu joindre les serveurs audio de YouTube, peut-être bloqués par un pare-feu, un VPN ou un filtre DNS",
+  "errorTagsBackupKept": "le morceau est peut-être endommagé, et une copie de l'original est conservée dans {path}",
   "errorTagsCover": "la pochette doit être une image JPEG ou PNG de 10 Mo au plus",
   "errorTagsFolderReadOnly": "MixMusic ne peut pas écrire dans le dossier du fichier",
   "errorTagsFormat": "sa structure n’est pas de celles que MixMusic peut modifier sans risque",

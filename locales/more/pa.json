@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube ਫ਼ਿਲਹਾਲ ਇਸ ਨੈੱਟਵਰਕ ਤੋਂ ਬੇਨਤੀਆਂ ਠੁਕਰਾ ਰਿਹਾ ਹੈ; ਕੁਝ ਸਮੇਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
   "errorStreamUnavailable": "YouTube ਇਹ ਗੀਤ ਨਹੀਂ ਭੇਜੇਗਾ",
   "errorStreamUnreachable": "MixMusic YouTube ਦੇ ਆਡੀਓ ਸਰਵਰਾਂ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਿਆ, ਜਿਹਨਾਂ ਨੂੰ ਫ਼ਾਇਰਵਾਲ, VPN ਜਾਂ DNS ਫ਼ਿਲਟਰ ਰੋਕ ਸਕਦਾ ਹੈ",
+  "errorTagsBackupKept": "ਗੀਤ ਖ਼ਰਾਬ ਹੋ ਸਕਦਾ ਹੈ, ਅਤੇ ਅਸਲ ਦੀ ਇੱਕ ਕਾਪੀ {path} ਵਿੱਚ ਰੱਖੀ ਹੈ",
   "errorTagsCover": "ਕਵਰ ਵੱਧ ਤੋਂ ਵੱਧ 10 MB ਦੀ JPEG ਜਾਂ PNG ਤਸਵੀਰ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ",
   "errorTagsFolderReadOnly": "MixMusic ਫ਼ਾਈਲ ਦੇ ਫ਼ੋਲਡਰ ਵਿੱਚ ਲਿਖ ਨਹੀਂ ਸਕਦਾ",
   "errorTagsFormat": "ਇਸਦੀ ਬਣਤਰ ਅਜਿਹੀ ਨਹੀਂ ਜਿਸਨੂੰ MixMusic ਸੁਰੱਖਿਅਤ ਢੰਗ ਨਾਲ ਬਦਲ ਸਕੇ",

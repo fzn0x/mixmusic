@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "YouTube ለጊዜው ከዚህ አውታረ መረብ የሚመጡ ጥያቄዎችን እየከለከለ ነው፤ ከትንሽ ጊዜ በኋላ እንደገና ይሞክሩ",
   "errorStreamUnavailable": "YouTube ይህን ትራክ አይልክም",
   "errorStreamUnreachable": "MixMusic የYouTube ን የድምፅ ሰርቨሮች መድረስ አልቻለም፤ ፋየርዎል፣ VPN ወይም የDNS ማጣሪያ ሊያግዳቸው ይችላል",
+  "errorTagsBackupKept": "ዘፈኑ ተጎድቶ ሊሆን ይችላል፤ የዋናው ቅጂ በ{path} ተቀምጧል",
   "errorTagsCover": "ሽፋኑ ቢበዛ 10 MB የሆነ የJPEG ወይም የPNG ምስል መሆን አለበት",
   "errorTagsFolderReadOnly": "MixMusic በፋይሉ ፎልደር ውስጥ መጻፍ አይችልም",
   "errorTagsFormat": "አወቃቀሩ MixMusic በደህና ሊቀይረው የሚችለው ዓይነት አይደለም",

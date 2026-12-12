@@ -1417,6 +1417,7 @@
   "errorStreamThrottled": "ขณะนี้ YouTube ปฏิเสธคำขอจากเครือข่ายนี้ ลองอีกครั้งในอีกสักครู่",
   "errorStreamUnavailable": "YouTube ไม่ส่งเพลงนี้",
   "errorStreamUnreachable": "MixMusic เข้าถึงเซิร์ฟเวอร์เสียงของ YouTube ไม่ได้ ซึ่งอาจถูกไฟร์วอลล์ VPN หรือตัวกรอง DNS บล็อกไว้",
+  "errorTagsBackupKept": "เพลงอาจเสียหาย และมีสำเนาของต้นฉบับเก็บไว้ที่ {path}",
   "errorTagsCover": "ปกต้องเป็นรูปภาพ JPEG หรือ PNG ขนาดไม่เกิน 10 MB",
   "errorTagsFolderReadOnly": "MixMusic เขียนลงในโฟลเดอร์ของไฟล์ไม่ได้",
   "errorTagsFormat": "โครงสร้างของไฟล์ไม่ใช่แบบที่ MixMusic เปลี่ยนได้อย่างปลอดภัย",

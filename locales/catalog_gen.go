@@ -34892,6 +34892,24 @@ func (msgs Messages) MemorySaveHeap() string {
 	return Catalog.Format(msgs.locale, "memorySaveHeap", nil)
 }
 
+// MemorySaveLog says "save the memory log"
+// in the language the app shows.
+//
+// The button, on a phone, under Settings › About › Memory use › Heap
+// profile, that hands memory.log to the system save picker; phones can not
+// open the logs folder.
+func MemorySaveLog() string { return In(i18n.Locale()).MemorySaveLog() }
+
+// MemorySaveLog says "save the memory log"
+// in the language of msgs.
+//
+// The button, on a phone, under Settings › About › Memory use › Heap
+// profile, that hands memory.log to the system save picker; phones can not
+// open the logs folder.
+func (msgs Messages) MemorySaveLog() string {
+	return Catalog.Format(msgs.locale, "memorySaveLog", nil)
+}
+
 // MemorySaved says "Saved {name} in the logs folder"
 // in the language the app shows.
 func MemorySaved(name string) string { return In(i18n.Locale()).MemorySaved(name) }
@@ -37006,6 +37024,24 @@ func NativeCrashMessage(report string) string { return In(i18n.Locale()).NativeC
 // in the language of msgs.
 func (msgs Messages) NativeCrashMessage(report string) string {
 	return Catalog.Format(msgs.locale, "nativeCrashMessage", map[string]any{"report": report})
+}
+
+// NativeCrashMessagePhone says "It kept a report of what happened, {report}. Reporting it on GitHub opens the page, then asks where to save that file…"
+// in the language the app shows.
+//
+// The crash dialog on a phone, which can not open the logs folder: the
+// report goes to the system save picker instead.
+func NativeCrashMessagePhone(report string) string {
+	return In(i18n.Locale()).NativeCrashMessagePhone(report)
+}
+
+// NativeCrashMessagePhone says "It kept a report of what happened, {report}. Reporting it on GitHub opens the page, then asks where to save that file…"
+// in the language of msgs.
+//
+// The crash dialog on a phone, which can not open the logs folder: the
+// report goes to the system save picker instead.
+func (msgs Messages) NativeCrashMessagePhone(report string) string {
+	return Catalog.Format(msgs.locale, "nativeCrashMessagePhone", map[string]any{"report": report})
 }
 
 // NativeCrashReport says "report it"

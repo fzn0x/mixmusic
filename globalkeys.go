@@ -20,9 +20,17 @@ import (
 const globalRecording = "global:"
 
 // globalHint is the first line of the group of global shortcuts on goos.
-func globalHint(goos string) string {
+func globalHint(goos string) string { return globalHintOn(goos, app.OnWayland()) }
+
+// globalHintOn is globalHint, told whether the session is Wayland's: there
+// the shortcuts need the desktop's GlobalShortcuts portal, and the media
+// keys come through MPRIS instead (#1294).
+func globalHintOn(goos string, wayland bool) string {
 	switch goos {
 	case "linux":
+		if wayland {
+			return locales.GlobalKeysHintWayland()
+		}
 		return locales.GlobalKeysHintLinux()
 	case "darwin":
 		return locales.GlobalKeysHintMac()

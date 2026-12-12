@@ -11,7 +11,9 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/portal"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -90,6 +92,10 @@ func setLogin(open bool) error {
 	return setOpenAtLogin(open)
 }
 
+// errBackgroundDenied is what keepInBackground returns when the desktop
+// answered that MixMusic may not run in the background.
+var errBackgroundDenied = errors.New("the desktop doesn't let MixMusic run in the background: closing its window may stop it")
+
 // keepInBackground asks the desktop to let MixMusic play on in the tray,
 // with no window, in a Flatpak. It waits for the answer.
 func keepInBackground() error {
@@ -105,17 +111,41 @@ func keepInBackground() error {
 	case err != nil:
 		return fmt.Errorf("asking the desktop to let MixMusic run in the background: %w", err)
 	case !answer.Background:
-		return errors.New("the desktop doesn't let MixMusic run in the background: closing its window may stop it")
+		return errBackgroundDenied
 	}
 	return nil
 }
 
+// tellDesktop has the windows tell n, through the player, once it's
+// there.
+var tellDesktop = func(a *App, n player.Notice) {
+	if p := a.goPlayer.Load(); p != nil {
+		p.Tell(n)
+	}
+}
+
 // runInBackground asks, beside the main thread, to let MixMusic play on in
-// the tray, where close to the tray is on.
-func runInBackground() {
+// the tray, where close to the tray is on. A desktop that refuses is told
+// to the listener, and the setting goes back off: a window closed to the
+// tray would stop the music (#1294).
+func (a *App) runInBackground() {
 	go func() {
-		if err := keepInBackground(); err != nil {
-			log.Printf("mixmusic: %v", err)
+		err := keepInBackground()
+		if err == nil {
+			return
+		}
+		log.Printf("mixmusic: %v", err)
+		if errors.Is(err, errBackgroundDenied) {
+			a.backgroundDenied()
 		}
 	}()
+}
+
+// backgroundDenied turns Close to the tray off, and says why.
+func (a *App) backgroundDenied() {
+	p := &Preferences{a}
+	if _, err := p.Update(func(s *settings.Settings) { s.CloseToTray = false }); err != nil {
+		log.Printf("mixmusic: turning close to the tray off: %v", err)
+	}
+	tellDesktop(a, player.Notice{Message: locales.DesktopSettingsBackgroundDenied(), Error: true})
 }

@@ -403,7 +403,13 @@ closing the window quits MixMusic.
   play on with the window closed.
 - On Linux, the tray needs `libayatana-appindicator3` and a desktop that
   shows AppIndicator icons; GNOME needs its AppIndicator extension. Without
-  a tray icon, closing the window quits MixMusic.
+  a tray icon, closing the window quits MixMusic, and a start at login
+  opens the window. MixMusic asks your desktop whether it shows tray icons
+  each time the window closes, so adding or removing the extension takes
+  effect at once, and the **Close to the tray** row says when there is no
+  tray.
+- In the Flatpak, if your desktop refuses to let MixMusic run in the
+  background, MixMusic tells you and turns **Close to the tray** off.
 
 ## Media keys and the system's media controls
 
@@ -431,6 +437,9 @@ beside it, from MixMusic's copy in its cache.
 play or pause, next and previous keys control MixMusic, and its stop key
 pause it, on Windows and Linux. macOS has no such switch: there the media
 keys reach MixMusic through Now Playing, as the buttons of headphones do.
+Nor does Linux under Wayland: your desktop gives the keys to MixMusic
+through its media controls (MPRIS), as it does to any player, without a
+global shortcut to confirm.
 While a track loads, they and the system's controls do nothing:
 a track can't be paused or moved until you hear it.
 
@@ -542,8 +551,9 @@ the keys; <kbd>Escape</kbd> cancels and <kbd>Backspace</kbd> removes it.
 - Keys the system refuses, as when another app has them, stay yours: the
   row says why, with **try again**, and MixMusic tries again at each
   start.
-- On Wayland, your desktop asks you to confirm them, and its keyboard
-  settings can change them. On macOS, a letter is the key in its place on
+- On Wayland, global shortcuts need a desktop with the GlobalShortcuts
+  portal: it asks you to confirm them, and its keyboard settings can change
+  them. Without it they can't work, and the group says so. On macOS, a letter is the key in its place on
   a US keyboard.
 - Liking or disliking from another window shows a notification, while
   notifications are on and neither MixMusic's window nor the mini player

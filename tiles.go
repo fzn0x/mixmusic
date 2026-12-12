@@ -228,7 +228,9 @@ func (s *shell) artTileOf(c *ui.Context, key string, art []media.Image, title, s
 	if onPhone {
 		playRise = 1
 	}
-	tile.Children(func() {
+	// A tile that moves drags: on a phone its cover and words take the
+	// tap, so that a swipe from them scrolls (#1257).
+	body := func() {
 		frame := ui.Box(c).Size(size, size).Shrink(0)
 		frame.Children(func() {
 			s.cover(c, key+"-cover", art, size, round)
@@ -261,6 +263,13 @@ func (s *shell) artTileOf(c *ui.Context, key string, art []media.Image, title, s
 				ui.Text(c, subtitle).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0)
 			})
 		})
+	}
+	tile.Children(func() {
+		if x.moves == nil {
+			body()
+		} else if s.dragFace(c, key+"-face", label, func(face ui.Element) { face.Column().AlignItems(ui.Start).Gap(8) }, body) {
+			open = true
+		}
 	})
 	return open && !play, play
 }

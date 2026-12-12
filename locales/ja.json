@@ -1420,6 +1420,7 @@
   "errorTagsCover": "カバーは10 MB以下のJPEGまたはPNG画像にしてください",
   "errorTagsFolderReadOnly": "MixMusicはファイルのあるフォルダーに書き込めません",
   "errorTagsFormat": "MixMusicが安全に変更できない構造のファイルです",
+  "errorTagsNotAllowed": "Android が MixMusic にファイルの変更を許可しませんでした",
   "errorTagsReadOnly": "ファイルは読み取り専用です",
   "errorTagsUnsupported": "MixMusicはこの種類のファイルのタグを変更できません",
   "errorToolsBrowserOpen": "ブラウザーが開いていて、Cookieを使用中です。ブラウザーを閉じてから、もう一度お試しください",

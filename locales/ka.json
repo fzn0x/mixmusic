@@ -1420,6 +1420,7 @@
   "errorTagsCover": "გარეკანი უნდა იყოს JPEG ან PNG სურათი, მაქსიმუმ 10 MB",
   "errorTagsFolderReadOnly": "MixMusic ვერ წერს ფაილის საქაღალდეში",
   "errorTagsFormat": "მისი სტრუქტურა ისეთი არ არის, რომლის უსაფრთხოდ შეცვლაც MixMusic-ს შეუძლია",
+  "errorTagsNotAllowed": "Android-მა არ მისცა MixMusic-ს ფაილის შეცვლის უფლება",
   "errorTagsReadOnly": "ფაილი მხოლოდ წაკითხვადია",
   "errorTagsUnsupported": "MixMusic ამ სახეობის ფაილის ტეგებს არ ცვლის",
   "errorToolsBrowserOpen": "ბრაუზერი გახსნილია და თავის ქუქიებს იკავებს: დახურეთ, შემდეგ კვლავ სცადეთ",

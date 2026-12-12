@@ -1420,6 +1420,7 @@
   "errorTagsCover": "ሽፋኑ ቢበዛ 10 MB የሆነ የJPEG ወይም የPNG ምስል መሆን አለበት",
   "errorTagsFolderReadOnly": "MixMusic በፋይሉ ፎልደር ውስጥ መጻፍ አይችልም",
   "errorTagsFormat": "አወቃቀሩ MixMusic በደህና ሊቀይረው የሚችለው ዓይነት አይደለም",
+  "errorTagsNotAllowed": "Android MixMusic ፋይሉን እንዲቀይር አልፈቀደም",
   "errorTagsReadOnly": "ፋይሉ ለንባብ ብቻ ነው",
   "errorTagsUnsupported": "MixMusic የዚህን ዓይነት ፋይል መለያ ጽሑፎች አይቀይርም",
   "errorToolsBrowserOpen": "ብሮውዘሩ ክፍት ነው፣ ኩኪዎቹንም ይዟል፦ ይዝጉትና እንደገና ይሞክሩ",

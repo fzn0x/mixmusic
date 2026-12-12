@@ -1420,6 +1420,7 @@
   "errorTagsCover": "de hoes moet een JPEG- of PNG-afbeelding van maximaal 10 MB zijn",
   "errorTagsFolderReadOnly": "MixMusic kan niet schrijven in de map van het bestand",
   "errorTagsFormat": "de opbouw ervan is er geen die MixMusic veilig kan wijzigen",
+  "errorTagsNotAllowed": "Android liet MixMusic het bestand niet wijzigen",
   "errorTagsReadOnly": "het bestand is alleen-lezen",
   "errorTagsUnsupported": "MixMusic wijzigt de tags van dit soort bestanden niet",
   "errorToolsBrowserOpen": "de browser is geopend en houdt zijn cookies vast: sluit de browser en probeer het daarna opnieuw",

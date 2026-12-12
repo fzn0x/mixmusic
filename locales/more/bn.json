@@ -1420,6 +1420,7 @@
   "errorTagsCover": "কভারকে সর্বোচ্চ 10 MB-এর একটি JPEG বা PNG ছবি হতে হবে",
   "errorTagsFolderReadOnly": "MixMusic ফাইলটির ফোল্ডারে লিখতে পারছে না",
   "errorTagsFormat": "এর গঠন এমন নয় যা MixMusic নিরাপদে বদলাতে পারে",
+  "errorTagsNotAllowed": "Android MixMusic-কে ফাইলটি বদলাতে দেয়নি",
   "errorTagsReadOnly": "ফাইলটি শুধু পড়ার জন্য",
   "errorTagsUnsupported": "MixMusic এই ধরনের ফাইলের ট্যাগ বদলায় না",
   "errorToolsBrowserOpen": "ব্রাউজার খোলা আছে আর কুকি আটকে রেখেছে: এটি বন্ধ করে আবার চেষ্টা করুন",

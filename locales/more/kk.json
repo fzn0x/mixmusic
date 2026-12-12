@@ -1420,6 +1420,7 @@
   "errorTagsCover": "мұқаба 10 MB-тан аспайтын JPEG немесе PNG суреті болуы керек",
   "errorTagsFolderReadOnly": "MixMusic файлдың қалтасына жаза алмайды",
   "errorTagsFormat": "оның құрылымын MixMusic қауіпсіз өзгерте алмайды",
+  "errorTagsNotAllowed": "Android MixMusic-ке файлды өзгертуге рұқсат бермеді",
   "errorTagsReadOnly": "файл тек оқуға арналған",
   "errorTagsUnsupported": "MixMusic мұндай файлдардың тегтерін өзгертпейді",
   "errorToolsBrowserOpen": "браузер ашық және cookie файлдарын ұстап тұр: оны жауып, қайталап көріңіз",

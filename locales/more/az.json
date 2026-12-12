@@ -1420,6 +1420,7 @@
   "errorTagsCover": "üz qabığı ən çox 10 MB olan JPEG və ya PNG şəkli olmalıdır",
   "errorTagsFolderReadOnly": "MixMusic faylın qovluğuna yaza bilmir",
   "errorTagsFormat": "onun quruluşunu MixMusic təhlükəsiz dəyişə bilmir",
+  "errorTagsNotAllowed": "Android MixMusic-ə faylı dəyişməyə icazə vermədi",
   "errorTagsReadOnly": "fayl yalnız oxunmaq üçündür",
   "errorTagsUnsupported": "MixMusic bu növ faylın teqlərini dəyişmir",
   "errorToolsBrowserOpen": "brauzer açıqdır və kukilərini tutur: onu bağlayın, sonra yenidən cəhd edin",

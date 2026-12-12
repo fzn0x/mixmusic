@@ -1420,6 +1420,7 @@
   "errorTagsCover": "කවරය 10 MB හෝ ඊට අඩු JPEG හෝ PNG රූපයක් විය යුතුය",
   "errorTagsFolderReadOnly": "MixMusic හට ගොනුවේ ෆෝල්ඩරයේ ලිවිය නොහැක",
   "errorTagsFormat": "එහි සැකැස්ම MixMusic හට ආරක්ෂිතව වෙනස් කළ හැකි එකක් නොවේ",
+  "errorTagsNotAllowed": "Android මගින් MixMusic හට ගොනුව වෙනස් කිරීමට ඉඩ දුන්නේ නැත",
   "errorTagsReadOnly": "ගොනුව කියවීමට පමණි",
   "errorTagsUnsupported": "MixMusic මෙවැනි ගොනුවල ටැග වෙනස් නොකරයි",
   "errorToolsBrowserOpen": "බ්‍රව්සරය විවෘතව ඇති අතර එහි කුකී රඳවා ගනී: එය වසා, නැවත උත්සාහ කරන්න",

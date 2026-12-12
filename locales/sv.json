@@ -1420,6 +1420,7 @@
   "errorTagsCover": "omslaget måste vara en JPEG- eller PNG-bild på högst 10 MB",
   "errorTagsFolderReadOnly": "MixMusic kan inte skriva i filens mapp",
   "errorTagsFormat": "filens struktur är inte en som MixMusic kan ändra på ett säkert sätt",
+  "errorTagsNotAllowed": "Android lät inte MixMusic ändra filen",
   "errorTagsReadOnly": "filen är skrivskyddad",
   "errorTagsUnsupported": "MixMusic ändrar inte taggarna i den här typen av fil",
   "errorToolsBrowserOpen": "webbläsaren är öppen och håller kvar sina cookies: stäng den och försök sedan igen",

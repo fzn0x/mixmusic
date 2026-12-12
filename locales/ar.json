@@ -1420,6 +1420,7 @@
   "errorTagsCover": "يجب أن يكون الغلاف صورة JPEG أو PNG بحجم 10 MB على الأكثر",
   "errorTagsFolderReadOnly": "لا يستطيع MixMusic الكتابة في مجلد الملف",
   "errorTagsFormat": "بنيته ليست مما يستطيع MixMusic تغييره بأمان",
+  "errorTagsNotAllowed": "لم يسمح Android لـ MixMusic بتغيير الملف",
   "errorTagsReadOnly": "الملف للقراءة فقط",
   "errorTagsUnsupported": "لا يغيّر MixMusic وسوم هذا النوع من الملفات",
   "errorToolsBrowserOpen": "المتصفح مفتوح ويحتفظ بكوكيزه: أغلقه، ثم أعد المحاولة",

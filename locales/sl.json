@@ -1420,6 +1420,7 @@
   "errorTagsCover": "naslovnica mora biti slika JPEG ali PNG velikosti največ 10 MB",
   "errorTagsFolderReadOnly": "MixMusic ne more pisati v mapo datoteke",
   "errorTagsFormat": "njene zgradbe MixMusic ne more varno spremeniti",
+  "errorTagsNotAllowed": "Android ni dovolil MixMusicu spremeniti datoteke",
   "errorTagsReadOnly": "datoteka je samo za branje",
   "errorTagsUnsupported": "MixMusic ne spreminja oznak te vrste datotek",
   "errorToolsBrowserOpen": "brskalnik je odprt in drži svoje piškotke: zaprite ga in poskusite znova",

@@ -1420,6 +1420,7 @@
   "errorTagsCover": "ಕವರ್ ಗರಿಷ್ಠ 10 MB ಯ JPEG ಅಥವಾ PNG ಚಿತ್ರವಾಗಿರಬೇಕು",
   "errorTagsFolderReadOnly": "MixMusic ಫೈಲ್‌ನ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಬರೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ",
   "errorTagsFormat": "ಅದರ ರಚನೆಯನ್ನು MixMusic ಸುರಕ್ಷಿತವಾಗಿ ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ",
+  "errorTagsNotAllowed": "Android MixMusic ಗೆ ಫೈಲ್ ಬದಲಾಯಿಸಲು ಅನುಮತಿಸಲಿಲ್ಲ",
   "errorTagsReadOnly": "ಫೈಲ್ ಓದಲು ಮಾತ್ರ ಇದೆ",
   "errorTagsUnsupported": "MixMusic ಈ ರೀತಿಯ ಫೈಲ್‌ನ ಟ್ಯಾಗ್‌ಗಳನ್ನು ಬದಲಾಯಿಸುವುದಿಲ್ಲ",
   "errorToolsBrowserOpen": "ಬ್ರೌಸರ್ ತೆರೆದಿದೆ ಮತ್ತು ತನ್ನ ಕುಕೀಗಳನ್ನು ಹಿಡಿದಿಟ್ಟಿದೆ: ಅದನ್ನು ಮುಚ್ಚಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",

@@ -1420,6 +1420,7 @@
   "errorTagsCover": "coperta trebuie să fie o imagine JPEG sau PNG de cel mult 10 MB",
   "errorTagsFolderReadOnly": "MixMusic nu poate scrie în folderul fișierului",
   "errorTagsFormat": "structura lui nu este una pe care MixMusic o poate modifica în siguranță",
+  "errorTagsNotAllowed": "Android nu a lăsat MixMusic să schimbe fișierul",
   "errorTagsReadOnly": "fișierul este doar în citire",
   "errorTagsUnsupported": "MixMusic nu modifică etichetele acestui tip de fișier",
   "errorToolsBrowserOpen": "browserul este deschis și își ține cookie-urile: închide-l, apoi încearcă din nou",

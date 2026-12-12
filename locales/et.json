@@ -1420,6 +1420,7 @@
   "errorTagsCover": "kaanepilt peab olema kuni 10 MB suurune JPEG- või PNG-pilt",
   "errorTagsFolderReadOnly": "MixMusic ei saa faili kausta kirjutada",
   "errorTagsFormat": "selle ülesehitus pole selline, mida MixMusic saaks ohutult muuta",
+  "errorTagsNotAllowed": "Android ei lubanud MixMusicul faili muuta",
   "errorTagsReadOnly": "fail on kirjutuskaitstud",
   "errorTagsUnsupported": "MixMusic ei muuda seda tüüpi failide silte",
   "errorToolsBrowserOpen": "brauser on avatud ja hoiab oma küpsiseid kinni: sulge see ja proovi uuesti",

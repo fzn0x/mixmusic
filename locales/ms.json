@@ -1420,6 +1420,7 @@
   "errorTagsCover": "kulit mestilah imej JPEG atau PNG tidak melebihi 10 MB",
   "errorTagsFolderReadOnly": "MixMusic tidak dapat menulis dalam folder fail ini",
   "errorTagsFormat": "susunannya bukan jenis yang boleh diubah oleh MixMusic dengan selamat",
+  "errorTagsNotAllowed": "Android tidak membenarkan MixMusic menukar fail",
   "errorTagsReadOnly": "fail ini baca sahaja",
   "errorTagsUnsupported": "MixMusic tidak mengubah tag jenis fail ini",
   "errorToolsBrowserOpen": "pelayar sedang dibuka dan menahan kukinya: tutupnya, kemudian cuba lagi",

@@ -1420,6 +1420,7 @@
   "errorTagsCover": "sampul harus berupa gambar JPEG atau PNG berukuran paling besar 10 MB",
   "errorTagsFolderReadOnly": "MixMusic tidak bisa menulis di folder file ini",
   "errorTagsFormat": "struktur file ini tidak bisa diubah MixMusic dengan aman",
+  "errorTagsNotAllowed": "Android tidak mengizinkan MixMusic mengubah file",
   "errorTagsReadOnly": "file hanya-baca",
   "errorTagsUnsupported": "MixMusic tidak mengubah tag jenis file ini",
   "errorToolsBrowserOpen": "browser sedang terbuka dan menahan cookie-nya: tutup browser itu, lalu coba lagi",

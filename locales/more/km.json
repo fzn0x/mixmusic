@@ -1420,6 +1420,7 @@
   "errorTagsCover": "គម្របត្រូវតែជារូបភាព JPEG ឬ PNG ដែលមានទំហំមិនលើស 10 MB",
   "errorTagsFolderReadOnly": "MixMusic មិនអាចសរសេរក្នុងថតរបស់ឯកសារបានទេ",
   "errorTagsFormat": "ប្លង់របស់វាមិនមែនជាប្លង់ដែល MixMusic អាចប្ដូរដោយសុវត្ថិភាពបានទេ",
+  "errorTagsNotAllowed": "Android មិនបានអនុញ្ញាតឱ្យ MixMusic ប្តូរឯកសារទេ",
   "errorTagsReadOnly": "ឯកសារនេះអាចអានបានតែប៉ុណ្ណោះ",
   "errorTagsUnsupported": "MixMusic មិនប្ដូរស្លាកនៃប្រភេទឯកសារនេះទេ",
   "errorToolsBrowserOpen": "កម្មវិធីរុករកកំពុងបើក ហើយកាន់ខូគីរបស់វា៖ បិទវា រួចព្យាយាមម្ដងទៀត",

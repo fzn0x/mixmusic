@@ -1420,6 +1420,7 @@
   "errorTagsCover": "a borítónak legfeljebb 10 MB-os JPEG- vagy PNG-képnek kell lennie",
   "errorTagsFolderReadOnly": "a MixMusic nem tud írni a fájl mappájába",
   "errorTagsFormat": "a felépítése nem olyan, amelyet a MixMusic biztonságosan módosíthat",
+  "errorTagsNotAllowed": "az Android nem engedte, hogy a MixMusic módosítsa a fájlt",
   "errorTagsReadOnly": "a fájl írásvédett",
   "errorTagsUnsupported": "a MixMusic nem módosítja az ilyen fájlok címkéit",
   "errorToolsBrowserOpen": "a böngésző nyitva van, és zárolja a cookie-jait: zárja be, majd próbálja újra",

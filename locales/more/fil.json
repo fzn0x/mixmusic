@@ -1420,6 +1420,7 @@
   "errorTagsCover": "dapat JPEG o PNG na larawan ang cover na hindi lalampas sa 10 MB",
   "errorTagsFolderReadOnly": "hindi makasulat ang MixMusic sa folder ng file",
   "errorTagsFormat": "hindi ligtas na mababago ng MixMusic ang ayos nito",
+  "errorTagsNotAllowed": "Hindi pinayagan ng Android ang MixMusic na baguhin ang file",
   "errorTagsReadOnly": "read-only ang file",
   "errorTagsUnsupported": "hindi binabago ng MixMusic ang mga tag ng ganitong uri ng file",
   "errorToolsBrowserOpen": "bukas ang browser at hawak nito ang mga cookie nito: isara ito, saka subukan ulit",

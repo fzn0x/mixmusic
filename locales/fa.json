@@ -1420,6 +1420,7 @@
   "errorTagsCover": "جلد باید تصویر JPEG یا PNG با حداکثر ۱۰ MB باشد",
   "errorTagsFolderReadOnly": "MixMusic نمی‌تواند در پوشهٔ فایل بنویسد",
   "errorTagsFormat": "ساختار آن از نوعی نیست که MixMusic بتواند با اطمینان تغییر دهد",
+  "errorTagsNotAllowed": "Android به MixMusic اجازه نداد فایل را تغییر دهد",
   "errorTagsReadOnly": "فایل فقط‌خواندنی است",
   "errorTagsUnsupported": "MixMusic برچسب‌های این نوع فایل را تغییر نمی‌دهد",
   "errorToolsBrowserOpen": "مرورگر باز است و کوکی‌هایش را نگه می‌دارد: آن را ببندید و دوباره امتحان کنید",

@@ -1420,6 +1420,7 @@
   "errorTagsCover": "vāciņam jābūt JPEG vai PNG attēlam, kas nav lielāks par 10 MB",
   "errorTagsFolderReadOnly": "MixMusic nevar rakstīt faila mapē",
   "errorTagsFormat": "tā uzbūvi MixMusic nevar droši mainīt",
+  "errorTagsNotAllowed": "Android neļāva MixMusic mainīt failu",
   "errorTagsReadOnly": "fails ir tikai lasāms",
   "errorTagsUnsupported": "MixMusic nemaina šāda veida failu tagus",
   "errorToolsBrowserOpen": "pārlūks ir atvērts un patur savus sīkfailus: aizver to un mēģini vēlreiz",

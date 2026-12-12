@@ -1420,6 +1420,7 @@
   "errorTagsCover": "அட்டைப்படம் அதிகபட்சம் 10 MB உள்ள JPEG அல்லது PNG படமாக இருக்க வேண்டும்",
   "errorTagsFolderReadOnly": "MixMusic-ஆல் கோப்பின் கோப்புறையில் எழுத முடியவில்லை",
   "errorTagsFormat": "அதன் அமைப்பை MixMusic-ஆல் பாதுகாப்பாக மாற்ற முடியாது",
+  "errorTagsNotAllowed": "Android MixMusic-ஐ கோப்பை மாற்ற அனுமதிக்கவில்லை",
   "errorTagsReadOnly": "கோப்பு படிக்க மட்டுமே உரியது",
   "errorTagsUnsupported": "இந்த வகைக் கோப்பின் குறிச்சொற்களை MixMusic மாற்றுவதில்லை",
   "errorToolsBrowserOpen": "உலாவி திறந்துள்ளது, அதன் குக்கீகளைப் பிடித்து வைத்துள்ளது: அதை மூடிவிட்டு, மீண்டும் முயலவும்",

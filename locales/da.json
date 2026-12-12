@@ -1420,6 +1420,7 @@
   "errorTagsCover": "coveret skal være et JPEG- eller PNG-billede på højst 10 MB",
   "errorTagsFolderReadOnly": "MixMusic kan ikke skrive i filens mappe",
   "errorTagsFormat": "filens opbygning er ikke en, MixMusic kan ændre sikkert",
+  "errorTagsNotAllowed": "Android lod ikke MixMusic ændre filen",
   "errorTagsReadOnly": "filen er skrivebeskyttet",
   "errorTagsUnsupported": "MixMusic ændrer ikke tags i denne slags filer",
   "errorToolsBrowserOpen": "browseren er åben og holder på sine cookies: luk den, og prøv så igen",

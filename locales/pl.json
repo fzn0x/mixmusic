@@ -1420,6 +1420,7 @@
   "errorTagsCover": "okładka musi być obrazem JPEG lub PNG o rozmiarze najwyżej 10 MB",
   "errorTagsFolderReadOnly": "MixMusic nie może zapisywać w folderze tego pliku",
   "errorTagsFormat": "jego układu MixMusic nie potrafi bezpiecznie zmienić",
+  "errorTagsNotAllowed": "Android nie pozwolił MixMusic zmienić pliku",
   "errorTagsReadOnly": "plik jest tylko do odczytu",
   "errorTagsUnsupported": "MixMusic nie zmienia tagów tego rodzaju plików",
   "errorToolsBrowserOpen": "przeglądarka jest otwarta i blokuje swoje pliki cookie: zamknij ją, a potem spróbuj ponownie",

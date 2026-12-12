@@ -1420,6 +1420,7 @@
   "errorTagsCover": "la portada debe ser una imagen JPEG o PNG de 10 MB como máximo",
   "errorTagsFolderReadOnly": "MixMusic no puede escribir en la carpeta del archivo",
   "errorTagsFormat": "su estructura no es una que MixMusic pueda cambiar con seguridad",
+  "errorTagsNotAllowed": "Android no dejó que MixMusic cambiara el archivo",
   "errorTagsReadOnly": "el archivo es de solo lectura",
   "errorTagsUnsupported": "MixMusic no cambia las etiquetas de este tipo de archivo",
   "errorToolsBrowserOpen": "el navegador está abierto y retiene sus cookies: ciérralo e inténtalo de nuevo",

@@ -1420,6 +1420,7 @@
   "errorTagsCover": "kopertina duhet të jetë imazh JPEG ose PNG deri në 10 MB",
   "errorTagsFolderReadOnly": "MixMusic nuk mund të shkruajë në dosjen e skedarit",
   "errorTagsFormat": "struktura e tij nuk është nga ato që MixMusic mund t'i ndryshojë në mënyrë të sigurt",
+  "errorTagsNotAllowed": "Android nuk e lejoi MixMusic të ndryshonte skedarin",
   "errorTagsReadOnly": "skedari është vetëm për lexim",
   "errorTagsUnsupported": "MixMusic nuk i ndryshon etiketat e këtij lloji skedari",
   "errorToolsBrowserOpen": "shfletuesi është i hapur dhe i mban cookie-t e tij: mbylleni, pastaj provoni sërish",

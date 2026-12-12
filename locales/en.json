@@ -6556,6 +6556,10 @@
   "@errorTagsFormat": {
     "description": "Why a file's tags didn't change, as a toast or inside a message that leads it."
   },
+  "errorTagsNotAllowed": "Android didn't let MixMusic change the file",
+  "@errorTagsNotAllowed": {
+    "description": "Why the tags of a song on a phone didn't change: another app owns the file, and the user didn't allow MixMusic to change it. Shown as a toast or inside a message that leads it."
+  },
   "errorTagsReadOnly": "the file is read-only",
   "@errorTagsReadOnly": {
     "description": "Why a file's tags didn't change, as a toast or inside a message that leads it."

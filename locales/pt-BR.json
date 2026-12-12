@@ -1420,6 +1420,7 @@
   "errorTagsCover": "a capa deve ser uma imagem JPEG ou PNG de no máximo 10 MB",
   "errorTagsFolderReadOnly": "o MixMusic não consegue gravar na pasta do arquivo",
   "errorTagsFormat": "a estrutura dele não é uma que o MixMusic consiga alterar com segurança",
+  "errorTagsNotAllowed": "o Android não deixou o MixMusic alterar o arquivo",
   "errorTagsReadOnly": "o arquivo é somente leitura",
   "errorTagsUnsupported": "o MixMusic não altera as tags deste tipo de arquivo",
   "errorToolsBrowserOpen": "o navegador está aberto e retém os cookies: feche-o e tente de novo",

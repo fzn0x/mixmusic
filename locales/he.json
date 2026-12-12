@@ -1420,6 +1420,7 @@
   "errorTagsCover": "העטיפה חייבת להיות תמונת JPEG או PNG בגודל של עד 10 MB",
   "errorTagsFolderReadOnly": "MixMusic לא יכולה לכתוב בתיקייה של הקובץ",
   "errorTagsFormat": "המבנה שלו לא כזה ש-MixMusic יכולה לשנות בבטחה",
+  "errorTagsNotAllowed": "Android לא אפשר ל-MixMusic לשנות את הקובץ",
   "errorTagsReadOnly": "הקובץ מוגדר לקריאה בלבד",
   "errorTagsUnsupported": "MixMusic לא משנה את התגיות של סוג הקובץ הזה",
   "errorToolsBrowserOpen": "הדפדפן פתוח ונועל את העוגיות שלו: יש לסגור אותו ואז לנסות שוב",

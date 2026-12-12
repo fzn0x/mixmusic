@@ -1420,6 +1420,7 @@
   "errorTagsCover": "ảnh bìa phải là ảnh JPEG hoặc PNG có dung lượng tối đa 10 MB",
   "errorTagsFolderReadOnly": "MixMusic không ghi được vào thư mục của tệp",
   "errorTagsFormat": "cấu trúc của tệp không phải loại MixMusic có thể thay đổi an toàn",
+  "errorTagsNotAllowed": "Android không cho MixMusic thay đổi tệp",
   "errorTagsReadOnly": "tệp chỉ đọc",
   "errorTagsUnsupported": "MixMusic không thay đổi thẻ của loại tệp này",
   "errorToolsBrowserOpen": "trình duyệt đang mở và giữ cookie của nó: hãy đóng trình duyệt, rồi thử lại",

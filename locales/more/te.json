@@ -1420,6 +1420,7 @@
   "errorTagsCover": "కవర్ గరిష్టంగా 10 MB ఉండే JPEG లేదా PNG చిత్రం అయి ఉండాలి",
   "errorTagsFolderReadOnly": "MixMusic ఫైల్ ఫోల్డర్‌లో రాయలేదు",
   "errorTagsFormat": "దాని లేఅవుట్‌ను MixMusic సురక్షితంగా మార్చలేదు",
+  "errorTagsNotAllowed": "Android MixMusic ని ఫైల్‌ను మార్చడానికి అనుమతించలేదు",
   "errorTagsReadOnly": "ఫైల్ చదవడానికి మాత్రమే",
   "errorTagsUnsupported": "MixMusic ఈ రకమైన ఫైల్ ట్యాగ్‌లను మార్చదు",
   "errorToolsBrowserOpen": "బ్రౌజర్ తెరిచి ఉంది, దాని కుకీలను పట్టి ఉంచుతోంది: దాన్ని మూసివేసి, మళ్లీ ప్రయత్నించండి",

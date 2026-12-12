@@ -1420,6 +1420,7 @@
   "errorTagsCover": "kannen on oltava JPEG- tai PNG-kuva, enintään 10 MB",
   "errorTagsFolderReadOnly": "MixMusic ei voi kirjoittaa tiedoston kansioon",
   "errorTagsFormat": "sen rakennetta MixMusic ei voi muuttaa turvallisesti",
+  "errorTagsNotAllowed": "Android ei sallinut MixMusicin muuttaa tiedostoa",
   "errorTagsReadOnly": "tiedosto on vain luku -tilassa",
   "errorTagsUnsupported": "MixMusic ei muuta tämäntyyppisten tiedostojen tunnisteita",
   "errorToolsBrowserOpen": "selain on auki ja pitää evästeensä lukittuina: sulje se ja yritä sitten uudelleen",

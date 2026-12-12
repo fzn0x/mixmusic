@@ -1420,6 +1420,7 @@
   "errorTagsCover": "കവർ പരമാവധി 10 MB ഉള്ള ഒരു JPEG അല്ലെങ്കിൽ PNG ചിത്രം ആയിരിക്കണം",
   "errorTagsFolderReadOnly": "MixMusic-ന് ഫയലിന്റെ ഫോൾഡറിൽ എഴുതാനാകുന്നില്ല",
   "errorTagsFormat": "അതിന്റെ ഘടന MixMusic-ന് സുരക്ഷിതമായി മാറ്റാനാകുന്ന ഒന്നല്ല",
+  "errorTagsNotAllowed": "Android MixMusic-നെ ഫയൽ മാറ്റാൻ അനുവദിച്ചില്ല",
   "errorTagsReadOnly": "ഫയൽ വായിക്കാൻ മാത്രമുള്ളതാണ്",
   "errorTagsUnsupported": "ഈ തരം ഫയലിന്റെ ടാഗുകൾ MixMusic മാറ്റുന്നില്ല",
   "errorToolsBrowserOpen": "ബ്രൗസർ തുറന്നിരിക്കുന്നു, അത് കുക്കികൾ പിടിച്ചുവെക്കുന്നു: അത് അടച്ചശേഷം വീണ്ടും ശ്രമിക്കുക",

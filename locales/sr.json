@@ -1420,6 +1420,7 @@
   "errorTagsCover": "омот мора бити JPEG или PNG слика од највише 10 MB",
   "errorTagsFolderReadOnly": "MixMusic не може да пише у фасциклу датотеке",
   "errorTagsFormat": "њен распоред није такав да га MixMusic може безбедно мењати",
+  "errorTagsNotAllowed": "Android није дозволио MixMusic-у да промени датотеку",
   "errorTagsReadOnly": "датотека је само за читање",
   "errorTagsUnsupported": "MixMusic не мења ознаке ове врсте датотека",
   "errorToolsBrowserOpen": "прегледач је отворен и држи своје cookie датотеке: затворите га, па покушајте поново",

@@ -1422,6 +1422,7 @@
   "errorTagsCover": "封面必须是不超过 10 MB 的 JPEG 或 PNG 图片",
   "errorTagsFolderReadOnly": "MixMusic 无法写入该文件所在的文件夹",
   "errorTagsFormat": "MixMusic 无法安全地修改此文件的结构",
+  "errorTagsNotAllowed": "Android 不允许 MixMusic 更改该文件",
   "errorTagsReadOnly": "该文件为只读",
   "errorTagsUnsupported": "MixMusic 不能修改此类文件的标签",
   "errorToolsBrowserOpen": "浏览器正在运行并占用着其 Cookie：请关闭它，然后重试",

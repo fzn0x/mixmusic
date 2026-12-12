@@ -1420,6 +1420,7 @@
   "errorTagsCover": "das Cover muss ein JPEG- oder PNG-Bild von höchstens 10 MB sein",
   "errorTagsFolderReadOnly": "MixMusic kann nicht in den Ordner der Datei schreiben",
   "errorTagsFormat": "ihr Aufbau lässt sich von MixMusic nicht sicher ändern",
+  "errorTagsNotAllowed": "Android hat MixMusic nicht erlaubt, die Datei zu ändern",
   "errorTagsReadOnly": "die Datei ist schreibgeschützt",
   "errorTagsUnsupported": "MixMusic ändert die Tags dieser Art von Datei nicht",
   "errorToolsBrowserOpen": "der Browser ist geöffnet und hält seine Cookies fest: Schließe ihn und versuche es dann erneut",

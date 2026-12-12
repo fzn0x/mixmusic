@@ -1420,6 +1420,7 @@
   "errorTagsCover": "dole murfin ya zama hoton JPEG ko PNG wanda bai wuce 10 MB ba",
   "errorTagsFolderReadOnly": "MixMusic ba zai iya rubutu a babban fayil na fayil ɗin ba",
   "errorTagsFormat": "tsarinsa ba irin wanda MixMusic zai iya sauyawa lafiya ba ne",
+  "errorTagsNotAllowed": "Android bai bar MixMusic ya canza fayil ɗin ba",
   "errorTagsReadOnly": "fayil ɗin na karantawa ne kawai",
   "errorTagsUnsupported": "MixMusic ba ya sauya tag na irin wannan fayil",
   "errorToolsBrowserOpen": "burauzar a buɗe take kuma tana riƙe kukinta: rufe ta, sannan ka sake gwadawa",

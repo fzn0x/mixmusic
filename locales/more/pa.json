@@ -1420,6 +1420,7 @@
   "errorTagsCover": "ਕਵਰ ਵੱਧ ਤੋਂ ਵੱਧ 10 MB ਦੀ JPEG ਜਾਂ PNG ਤਸਵੀਰ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ",
   "errorTagsFolderReadOnly": "MixMusic ਫ਼ਾਈਲ ਦੇ ਫ਼ੋਲਡਰ ਵਿੱਚ ਲਿਖ ਨਹੀਂ ਸਕਦਾ",
   "errorTagsFormat": "ਇਸਦੀ ਬਣਤਰ ਅਜਿਹੀ ਨਹੀਂ ਜਿਸਨੂੰ MixMusic ਸੁਰੱਖਿਅਤ ਢੰਗ ਨਾਲ ਬਦਲ ਸਕੇ",
+  "errorTagsNotAllowed": "Android ਨੇ MixMusic ਨੂੰ ਫ਼ਾਈਲ ਬਦਲਣ ਨਹੀਂ ਦਿੱਤੀ",
   "errorTagsReadOnly": "ਫ਼ਾਈਲ ਸਿਰਫ਼ ਪੜ੍ਹਨ ਲਈ ਹੈ",
   "errorTagsUnsupported": "MixMusic ਇਸ ਕਿਸਮ ਦੀ ਫ਼ਾਈਲ ਦੇ ਟੈਗ ਨਹੀਂ ਬਦਲਦਾ",
   "errorToolsBrowserOpen": "ਬ੍ਰਾਊਜ਼ਰ ਖੁੱਲ੍ਹਾ ਹੈ ਅਤੇ ਆਪਣੀਆਂ ਕੂਕੀਆਂ ਰੋਕ ਕੇ ਰੱਖਦਾ ਹੈ: ਇਸਨੂੰ ਬੰਦ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",

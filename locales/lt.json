@@ -1420,6 +1420,7 @@
   "errorTagsCover": "viršelis turi būti JPEG arba PNG paveikslėlis, ne didesnis nei 10 MB",
   "errorTagsFolderReadOnly": "MixMusic negali rašyti į failo aplanką",
   "errorTagsFormat": "jo struktūros MixMusic negali saugiai pakeisti",
+  "errorTagsNotAllowed": "Android neleido MixMusic pakeisti failo",
   "errorTagsReadOnly": "failas tik skaitomas",
   "errorTagsUnsupported": "MixMusic nekeičia tokio tipo failų žymų",
   "errorToolsBrowserOpen": "naršyklė atidaryta ir laiko savo slapukus: uždarykite ją, tada bandykite dar kartą",

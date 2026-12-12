@@ -1420,6 +1420,7 @@
   "errorTagsCover": "မျက်နှာဖုံးပုံသည် အများဆုံး 10 MB ရှိသော JPEG သို့မဟုတ် PNG ပုံ ဖြစ်ရမည်",
   "errorTagsFolderReadOnly": "MixMusic သည် ဖိုင်၏ဖိုင်တွဲတွင် ရေး၍ မရပါ",
   "errorTagsFormat": "၎င်း၏ ဖိုင်ပုံစံကို MixMusic က လုံခြုံစွာ မပြောင်းနိုင်ပါ",
+  "errorTagsNotAllowed": "Android က MixMusic ကို ဖိုင်ပြောင်းခွင့် မပေးခဲ့ပါ",
   "errorTagsReadOnly": "ဖိုင်သည် ဖတ်ရန်သာ ဖြစ်သည်",
   "errorTagsUnsupported": "MixMusic သည် ဤဖိုင်အမျိုးအစား၏ တဂ်များကို မပြောင်းပါ",
   "errorToolsBrowserOpen": "ဘရောက်ဇာ ပွင့်နေပြီး ၎င်း၏ကွတ်ကီးများကို ကိုင်ထားသည် - ၎င်းကို ပိတ်ပြီးနောက် ထပ်စမ်းကြည့်ပါ",

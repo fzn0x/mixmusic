@@ -20752,6 +20752,24 @@ func (msgs Messages) ErrorTagsFormat() string {
 	return Catalog.Format(msgs.locale, "errorTagsFormat", nil)
 }
 
+// ErrorTagsNotAllowed says "Android didn't let MixMusic change the file"
+// in the language the app shows.
+//
+// Why the tags of a song on a phone didn't change: another app owns the
+// file, and the user didn't allow MixMusic to change it. Shown as a toast
+// or inside a message that leads it.
+func ErrorTagsNotAllowed() string { return In(i18n.Locale()).ErrorTagsNotAllowed() }
+
+// ErrorTagsNotAllowed says "Android didn't let MixMusic change the file"
+// in the language of msgs.
+//
+// Why the tags of a song on a phone didn't change: another app owns the
+// file, and the user didn't allow MixMusic to change it. Shown as a toast
+// or inside a message that leads it.
+func (msgs Messages) ErrorTagsNotAllowed() string {
+	return Catalog.Format(msgs.locale, "errorTagsNotAllowed", nil)
+}
+
 // ErrorTagsReadOnly says "the file is read-only"
 // in the language the app shows.
 //

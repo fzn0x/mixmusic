@@ -1420,6 +1420,7 @@
   "errorTagsCover": "کور زیادہ سے زیادہ 10 MB کی JPEG یا PNG تصویر ہونا چاہیے",
   "errorTagsFolderReadOnly": "MixMusic فائل کے فولڈر میں نہیں لکھ سکتا",
   "errorTagsFormat": "اس کی ساخت ایسی نہیں جسے MixMusic محفوظ طریقے سے بدل سکے",
+  "errorTagsNotAllowed": "Android نے MixMusic کو فائل تبدیل کرنے نہیں دی",
   "errorTagsReadOnly": "فائل صرف پڑھنے کے لیے ہے",
   "errorTagsUnsupported": "MixMusic اس قسم کی فائل کے ٹیگز نہیں بدلتا",
   "errorToolsBrowserOpen": "براؤزر کھلا ہے اور اپنی کوکیز روکے ہوئے ہے: اسے بند کریں، پھر دوبارہ کوشش کریں",

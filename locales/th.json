@@ -1420,6 +1420,7 @@
   "errorTagsCover": "ปกต้องเป็นรูปภาพ JPEG หรือ PNG ขนาดไม่เกิน 10 MB",
   "errorTagsFolderReadOnly": "MixMusic เขียนลงในโฟลเดอร์ของไฟล์ไม่ได้",
   "errorTagsFormat": "โครงสร้างของไฟล์ไม่ใช่แบบที่ MixMusic เปลี่ยนได้อย่างปลอดภัย",
+  "errorTagsNotAllowed": "Android ไม่อนุญาตให้ MixMusic เปลี่ยนไฟล์",
   "errorTagsReadOnly": "ไฟล์เป็นแบบอ่านอย่างเดียว",
   "errorTagsUnsupported": "MixMusic ไม่เปลี่ยนแท็กของไฟล์ประเภทนี้",
   "errorToolsBrowserOpen": "เบราว์เซอร์เปิดอยู่และล็อกคุกกี้ไว้: ปิดเบราว์เซอร์ แล้วลองอีกครั้ง",

@@ -1420,6 +1420,7 @@
   "errorTagsCover": "obal musí být obrázek JPEG nebo PNG o velikosti nejvýše 10 MB",
   "errorTagsFolderReadOnly": "MixMusic nemůže zapisovat do složky tohoto souboru",
   "errorTagsFormat": "jeho struktura není taková, kterou by MixMusic dokázal bezpečně změnit",
+  "errorTagsNotAllowed": "Android nedovolil MixMusicu změnit soubor",
   "errorTagsReadOnly": "soubor je jen pro čtení",
   "errorTagsUnsupported": "MixMusic nemění značky tohoto druhu souborů",
   "errorToolsBrowserOpen": "prohlížeč je otevřený a drží své soubory cookie zamčené: zavřete ho a zkuste to znovu",

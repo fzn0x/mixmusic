@@ -1420,6 +1420,7 @@
   "errorTagsCover": "շապիկը պետք է լինի JPEG կամ PNG պատկեր՝ առավելագույնը 10 MB",
   "errorTagsFolderReadOnly": "MixMusic-ը չի կարող գրել ֆայլի թղթապանակում",
   "errorTagsFormat": "դրա կառուցվածքը այնպիսին չէ, որ MixMusic-ը կարողանա անվտանգ փոխել",
+  "errorTagsNotAllowed": "Android-ը չթողեց, որ MixMusic-ը փոխի ֆայլը",
   "errorTagsReadOnly": "ֆայլը միայն կարդալու համար է",
   "errorTagsUnsupported": "MixMusic-ը չի փոխում այս տեսակի ֆայլերի պիտակները",
   "errorToolsBrowserOpen": "դիտարկիչը բաց է և պահում է իր քուքիները. փակեք այն, ապա կրկին փորձեք",

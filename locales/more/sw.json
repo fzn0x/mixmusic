@@ -1420,6 +1420,7 @@
   "errorTagsCover": "jalada lazima liwe picha ya JPEG au PNG isiyozidi MB 10",
   "errorTagsFolderReadOnly": "MixMusic haiwezi kuandika katika folda ya faili",
   "errorTagsFormat": "muundo wake si ule ambao MixMusic inaweza kubadilisha kwa usalama",
+  "errorTagsNotAllowed": "Android haikuruhusu MixMusic kubadilisha faili",
   "errorTagsReadOnly": "faili ni la kusoma tu",
   "errorTagsUnsupported": "MixMusic haibadilishi lebo za aina hii ya faili",
   "errorToolsBrowserOpen": "kivinjari kiko wazi na kinazishikilia cookie zake: kifunge, kisha ujaribu tena",

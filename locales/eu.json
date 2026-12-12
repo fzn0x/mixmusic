@@ -1420,6 +1420,7 @@
   "errorTagsCover": "azalak gehienez 10 MB-ko JPEG edo PNG irudi bat izan behar du",
   "errorTagsFolderReadOnly": "MixMusic-ek ezin du fitxategiaren karpetan idatzi",
   "errorTagsFormat": "bere egitura ez da MixMusic-ek seguru alda dezakeen bat",
+  "errorTagsNotAllowed": "Androidek ez dio MixMusic-i fitxategia aldatzen utzi",
   "errorTagsReadOnly": "fitxategia irakurtzeko soilik da",
   "errorTagsUnsupported": "MixMusic-ek ez ditu mota honetako fitxategien etiketak aldatzen",
   "errorToolsBrowserOpen": "nabigatzailea irekita dago eta bere cookieak harrapatuta ditu: itxi, eta saiatu berriro",

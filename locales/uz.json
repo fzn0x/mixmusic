@@ -1420,6 +1420,7 @@
   "errorTagsCover": "muqova koʻpi bilan 10 MB hajmdagi JPEG yoki PNG rasm boʻlishi kerak",
   "errorTagsFolderReadOnly": "MixMusic fayl jildiga yoza olmaydi",
   "errorTagsFormat": "uning tuzilishini MixMusic xavfsiz oʻzgartira olmaydi",
+  "errorTagsNotAllowed": "Android MixMusic faylni o'zgartirishiga ruxsat bermadi",
   "errorTagsReadOnly": "fayl faqat oʻqish uchun",
   "errorTagsUnsupported": "MixMusic bunday fayllarning teglarini oʻzgartirmaydi",
   "errorToolsBrowserOpen": "brauzer ochiq va cookie fayllarini band qilib turibdi: uni yoping, soʻng qayta urinib koʻring",

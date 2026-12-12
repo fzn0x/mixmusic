@@ -1420,6 +1420,7 @@
   "errorTagsCover": "обложка должна быть изображением JPEG или PNG размером не больше 10 MB",
   "errorTagsFolderReadOnly": "MixMusic не может записывать в папку этого файла",
   "errorTagsFormat": "MixMusic не может безопасно изменить его структуру",
+  "errorTagsNotAllowed": "Android не разрешил MixMusic изменить файл",
   "errorTagsReadOnly": "файл доступен только для чтения",
   "errorTagsUnsupported": "MixMusic не изменяет теги файлов этого типа",
   "errorToolsBrowserOpen": "браузер открыт и удерживает свои cookie: закройте его и повторите попытку",

@@ -235,6 +235,36 @@ func (c *conn) end(reason string, wait time.Duration) {
 	c.close()
 }
 
+// refuse tells c why the host turns it away, sent within send, and waits,
+// linger at most, for it to hang up: what it sends meanwhile is read, and
+// goes unanswered, as after end. Closed with what the other end sent
+// unread, the connection would end in a reset, which on Windows drops the
+// reason before the guest reads it: the guest would end as of a host that
+// stopped answering (ErrLost), not one that turned it away.
+func (c *conn) refuse(reason string, send, linger time.Duration) {
+	c.ending.Store(true)
+	if c.f.Send(message{Type: "refused", Reason: reason}, send) != nil {
+		return
+	}
+	in := c.messages(linger)
+	wait := time.NewTimer(linger)
+	defer wait.Stop()
+	for {
+		select {
+		case _, ok := <-in:
+			if !ok {
+				return
+			}
+		case <-wait.C:
+			return
+		}
+	}
+}
+
+// refuseLinger is how long the host waits for a computer it turned away
+// to hang up (conn.refuse): it does at once, as it reads why.
+const refuseLinger = time.Second
+
 // write sends what is queued for c, until it closes.
 func (c *conn) write(wait time.Duration) {
 	for {
@@ -394,7 +424,7 @@ func (s *Server) handle(raw net.Conn, u *unproven) {
 	if err := c.f.Receive(&hello, until(proveBy)); err != nil || hello.Type != "hello" {
 		return
 	}
-	refuse := func(reason string) { _ = c.f.Send(message{Type: "refused", Reason: reason}, t.silence()) }
+	refuse := func(reason string) { c.refuse(reason, t.silence(), min(refuseLinger, t.silence())) }
 	if hello.Version != version {
 		refuse(reasonVersion)
 		return

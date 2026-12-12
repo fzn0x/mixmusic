@@ -52,7 +52,7 @@ func (l *LocalFiles) EditableTags(id string) (FileTags, error) {
 	if err != nil {
 		return FileTags{}, err
 	}
-	if err := tagwrite.Writable(path); err != nil {
+	if err := l.a.canChange(path); err != nil {
 		return FileTags{}, cantEdit(path, err)
 	}
 	f, err := os.Open(path)
@@ -81,7 +81,7 @@ func (l *LocalFiles) Editable(ids []string) error {
 		if err != nil {
 			return err
 		}
-		if err := tagwrite.Writable(path); err != nil {
+		if err := l.a.canChange(path); err != nil {
 			return cantEdit(path, err)
 		}
 	}
@@ -226,9 +226,14 @@ func (l *LocalFiles) write(paths []string, edit func(path string) (tagwrite.Tags
 		done  []string
 		first error
 	)
+	if err := l.a.allowChanges(paths); err != nil {
+		name := filepath.Base(paths[0])
+		return 0, wordedLater(fmt.Sprintf("couldn't save %s: %v", name, err),
+			func() string { return locales.LocalTagsCouldntSave(name, ErrorText(err)) }, err)
+	}
 	for _, path := range paths {
 		t, fields := edit(path)
-		if err := tagwrite.Write(path, t, fields, writeOptions); err != nil {
+		if err := l.a.writeTags(path, t, fields); err != nil {
 			if first == nil {
 				name := filepath.Base(path)
 				first = wordedLater(fmt.Sprintf("couldn't save %s: %v", name, err),

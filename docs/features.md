@@ -546,6 +546,7 @@ Finding and changing settings, the keyboard, and MixMusic in your language.
 Keeping your library safe and moving it in and out.
 
 - **[Back up](data-and-privacy.md#back-up-and-restore).** Saves your library, settings, add-ons, queue and a list of downloads, as you tick them, in one zip file. *Settings › Desktop › Backups, Command palette* · since 0.5.12
+- **[Back up and restore on a phone](data-and-privacy.md#back-up-and-restore).** Saves the same backup file through the system's picker of places, such as Google Drive or iCloud Drive, and restores one from it, with no sign-in of MixMusic's own. *Settings › About › Backups* · Phones and tablets · since 0.5.15
 - **[Restore a backup](data-and-privacy.md#back-up-and-restore).** Checks a backup file, previews what it holds, and swaps in the parts you tick when MixMusic restarts. *Settings › Desktop › Backups, Command palette* · since 0.5.12
 - **[Undo the last restore](data-and-privacy.md#back-up-and-restore).** Puts back what the last restore replaced. *Settings › Desktop › Backups* · since 0.5.12
 - **[Restore on another computer](data-and-privacy.md#back-up-and-restore).** Finds your songs in the folder here that matches theirs, downloads songs again, and brings plugins back switched off. *Settings › Desktop › Backups* · since 0.5.12

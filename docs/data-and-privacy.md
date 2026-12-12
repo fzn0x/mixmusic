@@ -422,7 +422,14 @@ downloads and automatic backups in the `data`, `cache`, `logs`,
 ## Back up and restore
 
 Settings › Desktop › Backups, and **Back up MixMusic** and **Restore a
-backup** in the command palette:
+backup** in the command palette. On a phone or a tablet they are in
+Settings › About › Backups: **Back up…** hands the file to the system's
+picker of places (Files on iPhone and iPad, the storage access framework
+on Android), where you choose Google Drive, iCloud Drive or a folder of
+the phone, and **Restore…** opens a backup from that picker. MixMusic
+signs in nowhere for it. The same parts are ticked, and a phone has no
+automatic backups to a folder. After a restore, close MixMusic in your
+recent apps and open it again to swap it in.
 
 - **Back up…** saves a file, "MixMusic backup" and the day, where you
   choose. You tick what it holds: your **library** (liked and disliked

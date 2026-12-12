@@ -52,7 +52,7 @@ const (
 // "" where it has none.
 func (s *shell) keysAbout(id, def string) string {
 	keys := s.shortcutOf(command{id: id, shortcut: def})
-	if keys == "" {
+	if keys == "" || !s.showsKeys() {
 		return ""
 	}
 	return locales.ArrangeAlsoKeys(shortcutLabel(keys))
@@ -66,10 +66,15 @@ func aboutOf(lines ...string) []string {
 
 // barParts are the buttons of the player bar the user arranges, as they
 // come, each with what the editor tells of it: when it shows, where else
-// it is. A mini player only a computer has, and an iPad.
+// it is. A mini player only a computer has, and an iPad. A tablet has the
+// computer's player bar, but not the buttons its barButton never shows on a
+// phone's system: Cast, the output device and 5.1 surround (#1296).
 func (s *shell) barParts() []windowPart {
 	playback := locales.ArrangeAlsoPlayback()
-	mini := locales.ArrangeAlsoMini()
+	mini := ""
+	if hasMini() {
+		mini = locales.ArrangeAlsoMini()
+	}
 	palette := locales.ArrangeAlsoPalette()
 	parts := []windowPart{
 		{key: barSurround, title: locales.TrackInfoSurround(), about: aboutOf(locales.ArrangeWhenSurround(), playback)},
@@ -83,6 +88,11 @@ func (s *shell) barParts() []windowPart {
 		{key: barSleep, title: locales.SleepTimerTitle(), about: aboutOf(locales.ArrangeWhenSleep(), palette)},
 		{key: barOutput, title: locales.OutputDevice(), about: aboutOf(locales.ArrangeWhenOutput(), playback)},
 		{key: barVolume, title: locales.PlayerVolume(), about: aboutOf(s.keysAbout("player.mute", "M"))},
+	}
+	if onPhone {
+		parts = slices.DeleteFunc(parts, func(p windowPart) bool {
+			return p.key == barSurround || p.key == barCast || p.key == barOutput
+		})
 	}
 	if hasMini() {
 		parts = append(parts, windowPart{key: barMini, title: locales.CmdViewMini(), about: aboutOf(s.keysAbout("view.mini", miniKeys()))})

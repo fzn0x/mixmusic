@@ -254,3 +254,35 @@ func TestEditHomeReadsOut(t *testing.T) {
 		t.Errorf("the reset is read out as %q", got)
 	}
 }
+
+// TestArrangeEditorOnATablet lists the buttons a tablet's player bar can
+// show, as a computer's list holds all (#1296).
+func TestArrangeEditorOnATablet(t *testing.T) {
+	has := func(s *shell, key string) bool {
+		return slices.ContainsFunc(s.barParts(), func(p windowPart) bool { return p.key == key })
+	}
+	s := newTestShell(t)
+	for _, k := range []string{barCast, barOutput, barSurround} {
+		if !has(s, k) {
+			t.Errorf("a computer's editor lacks %q", k)
+		}
+	}
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	s = newTestShell(t)
+	for _, k := range []string{barCast, barOutput, barSurround} {
+		if has(s, k) {
+			t.Errorf("a tablet's editor lists %q, which it never shows", k)
+		}
+	}
+	if !has(s, barQueue) {
+		t.Error("a tablet's editor lacks the queue")
+	}
+	if got := s.keysAbout("player.mute", "M"); got != "" {
+		t.Errorf("a tablet without a keyboard is told of keys: %q", got)
+	}
+	s.keyboardSeen = true
+	if s.keysAbout("player.mute", "M") == "" {
+		t.Error("a tablet with a keyboard isn't told of keys")
+	}
+}

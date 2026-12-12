@@ -87,3 +87,28 @@ func TestComputerArtistPlaysAllSongs(t *testing.T) {
 	click(t, s, tt, "shuffle")
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == 3 && st.Shuffle })
 }
+
+// TestArtistTopSongsShowPlays shows how many times each top song played, as
+// the service counts, on a computer in its column and on a phone after the
+// artists (#1227); songs with no count show none.
+func TestArtistTopSongsShowPlays(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, phone := range []bool{false, true} {
+		onPhone = phone
+		s := newTestShell(t)
+		tracks := slices.Clone(testTracks[:3])
+		tracks[0].Plays, tracks[1].Plays = 1_200_000_000, 21_000
+		a := media.Artist{ID: "yt:UCplays", Source: media.SourceYouTube, Name: "Harbour Lights", TopTracks: tracks}
+		s.loads["artist:"+a.ID] = &loaded[media.Artist]{done: true, value: a}
+		tt := testerOf(t, s, 1280, 820)
+		if phone {
+			tt = testerOf(t, s, 390, 820)
+		}
+		show(s, tt, artistPath(a.ID))
+		for _, want := range []string{"1.2B plays", "21K plays"} {
+			if !tt.HasText(want) {
+				t.Errorf("phone=%v: the page shows %q, want %q", phone, tt.Texts(), want)
+			}
+		}
+	}
+}

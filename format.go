@@ -167,6 +167,18 @@ func playsLabel(t media.Track) string {
 	return locales.FormatPlays(int(t.Plays), compactCount(t.Plays))
 }
 
+// anyPlays reports whether its service counted the plays of any of the
+// tracks: a list shows the column of plays only then, where the service
+// says none, as for the songs of this computer, the column would be empty.
+func anyPlays(tracks []media.Track) bool {
+	for _, t := range tracks {
+		if t.Plays > 0 {
+			return true
+		}
+	}
+	return false
+}
+
 // ms is v milliseconds.
 func ms(v int) time.Duration { return time.Duration(v) * time.Millisecond }
 

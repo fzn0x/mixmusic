@@ -324,8 +324,18 @@ Discord's status, the overlay, the remote control, Listen with friends,
 the firewall, the AI assistants, the backups or settings.json; About
 resets the settings instead. Shortcuts lists no global ones, and the
 command palette no mini player, window on top, settings.json or backups
-(`computerCommands`). The player bar has no cast button, whose menu holds
-the rooms, and a link to a room says rooms aren't on phones yet. A phone
+(`computerCommands`). A phone casts (#1303): the now playing sheet has the
+cast button, whose menu starts with "This phone" and holds no rooms, and a
+link to a room says rooms aren't on phones yet. Android finds the devices
+as a computer does, with Wi-Fi's multicast lock held (`browseCast` runs
+its looks in `withMulticast`), mDNS for Google Cast and FCast and SSDP for
+DLNA. iOS finds Google Cast devices and FCast receivers by the system's
+Bonjour (`defaultCastBrowse`, `defaultFarBrowse`, in `castphone.go`),
+which `_googlecast._tcp` and `_fcast._tcp` in `NSBonjourServices` allow,
+and no DLNA renderer, as SSDP needs the multicast entitlement. The phone
+serves the device its audio from its own proxy as a computer does
+(`serveCast`), and the media session of `phoneaudio` follows the player,
+so the lock screen's controls steer the cast. A phone
 shows no app's folders, so no row opens the downloads', the offline
 cache's, the themes', the plugins' or the logs' folder, nor picks another
 (`opensFolders`). Where a computer shows a file in its file manager, a

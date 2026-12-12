@@ -33,9 +33,9 @@ func (s *shell) serverAccount(c *ui.Context, sv app.ServerAccount) {
 			return
 		}
 		// The form shows whole, as its buttons need its fields.
-		s.found(c, locales.MusicServer(), locales.ServerSettingsAbout()+" Navidrome Jellyfin Subsonic", func() {
+		s.found(c, locales.MusicServer(), locales.ServerSettingsAbout(secretWhere())+" Navidrome Jellyfin Subsonic", func() {
 			k := &s.lk
-			ui.Text(c, locales.ServerSettingsAbout()).FontSize(k.smallSize()).TextColor(k.muted).Padding(12, 0).MaxWidth(720)
+			ui.Text(c, locales.ServerSettingsAbout(secretWhere())).FontSize(k.smallSize()).TextColor(k.muted).Padding(12, 0).MaxWidth(720)
 			addr, user, password := s.listenbrainzDraft(serverAddressKey), s.listenbrainzDraft(serverUserKey), s.listenbrainzDraft(serverPasswordKey)
 			s.rowOf(c, locales.LibrefmSettingsAddress(), locales.ServerSettingsAddressHint(), func() {
 				keyboard(ui.TextInput(c.Key(serverAddressKey), &addr.text), fieldURL).Placeholder("https://music.example.com").Width(260).Label(locales.LibrefmSettingsAddress())

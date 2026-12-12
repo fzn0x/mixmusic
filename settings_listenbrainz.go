@@ -76,7 +76,7 @@ func (s *shell) listenbrainzSettings(c *ui.Context) {
 					})
 				}
 			})
-			s.hint(c, locales.ListenBrainzSettingsHint())
+			s.hint(c, locales.ListenBrainzSettingsHint(secretWhere()))
 		})
 	})
 }

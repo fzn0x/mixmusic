@@ -194,12 +194,26 @@
       }
     }
   },
-  "accountSettingsLastfmForm": "Create an API account on Last.fm: it needs Last.fm Pro, the paid plan; a key made during Pro keeps scrobbling after it ends. Without Pro, use ListenBrainz or Libre.fm, which are free. Open the API account page, sign in, and fill in the form: the application name is the only field you must fill in, the callback URL stays empty. Last.fm shows the API key and the shared secret, and lists them on its API accounts page. Paste them here, or the whole block, and connect. Approve MixMusic on the page that opens in your browser. Connect to Last.fm. Scrobble, scrobbling. Sign in, log in. MixMusic keeps them in your system's credential store, with the connection.",
+  "accountSettingsLastfmForm": "Create an API account on Last.fm: it needs Last.fm Pro, the paid plan; a key made during Pro keeps scrobbling after it ends. Without Pro, use ListenBrainz or Libre.fm, which are free. Open the API account page, sign in, and fill in the form: the application name is the only field you must fill in, the callback URL stays empty. Last.fm shows the API key and the shared secret, and lists them on its API accounts page. Paste them here, or the whole block, and connect. Approve MixMusic on the page that opens in your browser. Connect to Last.fm. Scrobble, scrobbling. Sign in, log in. MixMusic keeps them {where}, with the connection.",
   "@accountSettingsLastfmForm": {
-    "description": "Never shown: what Settings' search finds the Last.fm form by, its steps and labels, then words people search for, as \"Scrobble, scrobbling. Sign in, log in.\". Translate it, and give the words and synonyms people search for in your language."
+    "description": "Never shown: what Settings' search finds the Last.fm form by, its steps and labels, then words people search for, as \"Scrobble, scrobbling. Sign in, log in.\". Translate it, and give the words and synonyms people search for in your language.",
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in the macOS Keychain"
+      }
+    }
   },
   "accountSettingsLastfmGone": "Last.fm no longer accepts this connection",
-  "accountSettingsLastfmHint": "MixMusic keeps them in your system's credential store, with the connection.",
+  "accountSettingsLastfmHint": "MixMusic keeps them {where}, with the connection.",
+  "@accountSettingsLastfmHint": {
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in the macOS Keychain"
+      }
+    }
+  },
   "accountSettingsLastfmKeyRefused": "Last.fm does not accept this API key: copy it again from your API accounts page",
   "@accountSettingsLastfmKeyRefused": {
     "description": "Why connecting to Last.fm failed, as a toast: Last.fm answered that it doesn't know the API key, or has suspended it."
@@ -697,9 +711,15 @@
       }
     }
   },
-  "accountSettingsYouTubeCookieForm": "Import from a browser. Sign in with the session of a browser you signed in to YouTube Music with. Browser. Profile. Another profile than the browser's own, by its name or its folder. MixMusic finds those of Zen, Helium and the browsers installed as Flatpaks in their folders. Import. MixMusic reads the browser's cookies with yt-dlp, keeps YouTube's alone, encrypted on this computer, and deletes the rest at once. Close the browser first: while it's open, it may hold its cookies, or not have saved a new sign-in yet. Recent Chrome on Windows seals its cookies against other programs: use Firefox there, or paste a cookie header. Paste a cookie header. In a tab signed in to music.youtube.com, open the developer tools, and copy the Cookie header of a request to music.youtube.com from the Network panel. The text of a cookies.txt file will do too. Sign in with it. Log in. A cookie header is as good as your password: paste it here alone. YouTube may end a session that goes on in the browser; one from a private window you then close lasts longest.",
+  "accountSettingsYouTubeCookieForm": "Import from a browser. Sign in with the session of a browser you signed in to YouTube Music with. Browser. Profile. Another profile than the browser's own, by its name or its folder. MixMusic finds those of Zen, Helium and the browsers installed as Flatpaks in their folders. Import. MixMusic reads the browser's cookies with yt-dlp, keeps YouTube's alone, {where}, and deletes the rest at once. Close the browser first: while it's open, it may hold its cookies, or not have saved a new sign-in yet. Recent Chrome on Windows seals its cookies against other programs: use Firefox there, or paste a cookie header. Paste a cookie header. In a tab signed in to music.youtube.com, open the developer tools, and copy the Cookie header of a request to music.youtube.com from the Network panel. The text of a cookies.txt file will do too. Sign in with it. Log in. A cookie header is as good as your password: paste it here alone. YouTube may end a session that goes on in the browser; one from a private window you then close lasts longest.",
   "@accountSettingsYouTubeCookieForm": {
-    "description": "Never shown: what Settings' search finds the form that imports a browser's YouTube Music session by, its steps and labels, then words people search for. Translate it, and give the words and synonyms people search for in your language."
+    "description": "Never shown: what Settings' search finds the form that imports a browser's YouTube Music session by, its steps and labels, then words people search for. Translate it, and give the words and synonyms people search for in your language.",
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in the macOS Keychain"
+      }
+    }
   },
   "accountSettingsYouTubeCookieLabel": "Cookie header",
   "accountSettingsYouTubeCookieTitle": "Sign in to YouTube Music with a browser's cookies",
@@ -725,9 +745,15 @@
   "@accountSettingsYouTubeEnded": {
     "description": "After the name of an account or channel of a session YouTube ended, in the Account and channel list of Settings › Accounts, and in the top bar's menu of YouTube Music accounts, as why it can't be chosen."
   },
-  "accountSettingsYouTubeForm": "Sign in to YouTube Music. Log in. Google account. YouTube Music needs no account: search, artists, albums, playlists and radios work signed out. Signed in, MixMusic shows your own home feed and library, and saves what you like and follow to YouTube Music. Tracks play as they do signed out, unless Play audio as your account is on: then yt-dlp asks as your account first. You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session encrypted on this computer. YouTube Music does not offer this to apps officially, so it may stop working when YouTube changes.",
+  "accountSettingsYouTubeForm": "Sign in to YouTube Music. Log in. Google account. YouTube Music needs no account: search, artists, albums, playlists and radios work signed out. Signed in, MixMusic shows your own home feed and library, and saves what you like and follow to YouTube Music. Tracks play as they do signed out, unless Play audio as your account is on: then yt-dlp asks as your account first. You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session {where}. YouTube Music does not offer this to apps officially, so it may stop working when YouTube changes.",
   "@accountSettingsYouTubeForm": {
-    "description": "Never shown: what Settings' search finds the YouTube Music sign-in by, its steps and labels, then words people search for, as \"Log in. Google account.\". Translate it, and give the words and synonyms people search for in your language."
+    "description": "Never shown: what Settings' search finds the YouTube Music sign-in by, its steps and labels, then words people search for, as \"Log in. Google account.\". Translate it, and give the words and synonyms people search for in your language.",
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in the macOS Keychain"
+      }
+    }
   },
   "accountSettingsYouTubeHint": "YouTube Music needs no account: search, artists, albums, playlists and radios work signed out. Signed in, MixMusic shows your own home feed and library, and saves what you like and follow to YouTube Music. Tracks play as they do signed out, unless Play audio as your account is on: then yt-dlp asks as your account first.",
   "accountSettingsYouTubeHistoryDesc": "YouTube Music makes its home and its radios of your history. Tracks join it once they played a while, as they do on Last.fm, and episodes keep where you left them, for YouTube Music to go on from there on your other devices.",
@@ -735,7 +761,15 @@
   "accountSettingsYouTubeHistoryTitle": "Add what you play to your history",
   "accountSettingsYouTubeImportButton": "import",
   "accountSettingsYouTubeImportDesc": "Sign in with the session of a browser you signed in to YouTube Music with.",
-  "accountSettingsYouTubeImportHint": "MixMusic reads the browser's cookies with yt-dlp, keeps YouTube's alone, encrypted on this computer, and deletes the rest at once. Close the browser first: while it's open, it may hold its cookies, or not have saved a new sign-in yet. Recent Chrome on Windows seals its cookies against other programs: use Firefox there, or paste a cookie header.",
+  "accountSettingsYouTubeImportHint": "MixMusic reads the browser's cookies with yt-dlp, keeps YouTube's alone, {where}, and deletes the rest at once. Close the browser first: while it's open, it may hold its cookies, or not have saved a new sign-in yet. Recent Chrome on Windows seals its cookies against other programs: use Firefox there, or paste a cookie header.",
+  "@accountSettingsYouTubeImportHint": {
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in the macOS Keychain"
+      }
+    }
+  },
   "accountSettingsYouTubeImportTitle": "Import from a browser",
   "accountSettingsYouTubeImporting": "importing…",
   "accountSettingsYouTubeMultiple": "Your session reaches more than one account or channel. MixMusic uses the first account: choose another here.",
@@ -761,12 +795,16 @@
   "accountSettingsYouTubeProfilePlaceholder": "the browser's own",
   "accountSettingsYouTubeProfileTitle": "Profile",
   "accountSettingsYouTubeRefused": "YouTube Music refused the sign-in",
-  "accountSettingsYouTubeRenewAsk": "YouTube ended the session MixMusic imported from {browser}. Read {browser} again? macOS may ask for your password first, to open its cookies.",
+  "accountSettingsYouTubeRenewAsk": "YouTube ended the session MixMusic imported from {browser}. Read {browser} again?{system, select, macos { macOS may ask for your password first, to open its cookies.} other {}}",
   "@accountSettingsYouTubeRenewAsk": {
-    "description": "On macOS, as a toast and under the session in Settings › Accounts › YouTube Music, once YouTube ended a session imported from a browser made from Chromium: MixMusic asks before it reads the browser's cookies again, as the Keychain may ask for the user's password. {browser} is the browser's name, as Chrome.",
+    "description": "As a toast and under the session in Settings › Accounts › YouTube Music, once YouTube ended a session imported from a browser made from Chromium: MixMusic asks before it reads the browser's cookies again. {browser} is the browser's name, as Chrome. {system} is macos on a Mac, where the Keychain may ask for the user's password, else other: the sentence about the password shows on macOS only.",
     "placeholders": {
       "browser": {
         "type": "String"
+      },
+      "system": {
+        "type": "String",
+        "example": "macos"
       }
     }
   },
@@ -774,7 +812,15 @@
   "@accountSettingsYouTubeRenewButton": {
     "description": "The button of the question above, in its toast and in Settings › Accounts › YouTube Music: it reads the browser's cookies again. Lowercase, as the buttons of Settings are."
   },
-  "accountSettingsYouTubeSession": "You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session encrypted on this computer. YouTube Music does not offer this to apps officially, so it may stop working when YouTube changes.",
+  "accountSettingsYouTubeSession": "You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session {where}. YouTube Music does not offer this to apps officially, so it may stop working when YouTube changes.",
+  "@accountSettingsYouTubeSession": {
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in the macOS Keychain"
+      }
+    }
+  },
   "accountSettingsYouTubeSessionEnded": "YouTube Music did not accept the session: it may have ended, as when you sign out of Google. Sign in to YouTube Music again, then try again",
   "@accountSettingsYouTubeSessionEnded": {
     "description": "Why signing in to YouTube Music failed, in Settings › Accounts."
@@ -8291,7 +8337,7 @@
   "@identifySettingsHost": {
     "description": "Label of the field of an ACRCloud project's host, in Settings › Playback › Identify a song."
   },
-  "identifySettingsKept": "Your key, ending in {hint}, is kept in the system's credential store. Takes send their sound to {service}.",
+  "identifySettingsKept": "Your key, ending in {hint}, is kept {where}. Takes send their sound to {service}.",
   "@identifySettingsKept": {
     "description": "Settings › Playback › Identify a song once a key is kept, beside Remove. {hint} is the key's last characters; {service} is AudD or ACRCloud.",
     "placeholders": {
@@ -8302,6 +8348,10 @@
       "service": {
         "type": "String",
         "example": "AudD"
+      },
+      "where": {
+        "type": "String",
+        "example": "in the macOS Keychain"
       }
     }
   },
@@ -9202,9 +9252,15 @@
       }
     }
   },
-  "librefmSettingsHint": "MixMusic keeps the connection in your system's credential store, with the server.",
+  "librefmSettingsHint": "MixMusic keeps the connection {where}, with the server.",
   "@librefmSettingsHint": {
-    "description": "Under the connect button of Settings › Accounts › Libre.fm."
+    "description": "Under the connect button of Settings › Accounts › Libre.fm.",
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in the macOS Keychain"
+      }
+    }
   },
   "librefmSettingsLovesDesc": "A like loves the song on {server}, and an unlike takes the love back.",
   "@librefmSettingsLovesDesc": {
@@ -9361,7 +9417,15 @@
   "@listenBrainzSettingsForm": {
     "description": "Never shown: what Settings' search finds the ListenBrainz form by, its steps and labels, then words people search for. Translate it, and give the words and synonyms people search for in your language."
   },
-  "listenBrainzSettingsHint": "MixMusic keeps your token in your system's credential store, with the connection.",
+  "listenBrainzSettingsHint": "MixMusic keeps your token {where}, with the connection.",
+  "@listenBrainzSettingsHint": {
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in the macOS Keychain"
+      }
+    }
+  },
   "listenBrainzSettingsLoves": "A like loves the song on ListenBrainz, and an unlike takes the love back.",
   "listenBrainzSettingsLovesSwitch": "Send likes to ListenBrainz as loves",
   "listenBrainzSettingsLovesTitle": "Send likes as loves",
@@ -16948,6 +17012,16 @@
       }
     }
   },
+  "secretWhere": "{place, select, windows {in the Windows Credential Manager} windowsfile {in a file sealed for your Windows account} macos {in the macOS Keychain} linux {in your keyring, the Secret Service} file {in a file only you can read, not encrypted} android {in Android's keystore} ios {in the iOS Keychain} other {in a file only you can read}}",
+  "@secretWhere": {
+    "description": "Said in place of {where} in the texts of Settings that tell where MixMusic keeps a sign-in, token or key: a place with its preposition, as a phrase that goes after a verb (\"MixMusic keeps your token in the macOS Keychain, with the connection.\"). windows is the Credential Manager; windowsfile a file sealed with the Windows account where the Credential Manager isn't available; linux the keyring (GNOME Keyring, KWallet) that the Secret Service reaches; file Linux without a keyring, where a file only the user can read keeps it, not encrypted.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "macos"
+      }
+    }
+  },
   "seekHighlightTip": "{kind}, {time}",
   "@seekHighlightTip": {
     "placeholders": {
@@ -17041,9 +17115,15 @@
   "@serverErrorUser": {
     "description": "Why signing in to a Jellyfin server failed, as a toast: the user name is empty."
   },
-  "serverSettingsAbout": "Play the music of your own server: Navidrome or another Subsonic server, or Jellyfin. MixMusic talks to its address alone, and keeps your password in your system's credential store.",
+  "serverSettingsAbout": "Play the music of your own server: Navidrome or another Subsonic server, or Jellyfin. MixMusic talks to its address alone, and keeps your password {where}.",
   "@serverSettingsAbout": {
-    "description": "Settings › Accounts › Music server, above the sign-in form."
+    "description": "Settings › Accounts › Music server, above the sign-in form.",
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in the macOS Keychain"
+      }
+    }
   },
   "serverSettingsAddressHint": "On your own network, as http://192.168.1.10:4533, or anywhere over https, as https://music.example.com.",
   "@serverSettingsAddressHint": {
@@ -19976,9 +20056,15 @@
     }
   },
   "youtubeBrowserDidntSignIn": "MixMusic didn't sign in to YouTube Music",
-  "youtubeBrowserForm": "MixMusic opens the browser with a new, empty profile of its own, at YouTube Music's sign-in. Sign in there as in any browser: MixMusic then takes the session, closes the browser and deletes the profile. Your own profiles stay as they are. MixMusic signs in through Firefox or Zen, and found neither. Google refuses a sign-in in Chrome, Edge and the others made from Chromium when MixMusic opens them. Closing the browser, or cancel, ends the sign-in, as do 10 minutes without one. MixMusic reads the new profile alone, never yours, and keeps the session encrypted on this computer. Sign in with. Log in. Temporary profile. Google refuses.",
+  "youtubeBrowserForm": "MixMusic opens the browser with a new, empty profile of its own, at YouTube Music's sign-in. Sign in there as in any browser: MixMusic then takes the session, closes the browser and deletes the profile. Your own profiles stay as they are. MixMusic signs in through Firefox or Zen, and found neither. Google refuses a sign-in in Chrome, Edge and the others made from Chromium when MixMusic opens them. Closing the browser, or cancel, ends the sign-in, as do 10 minutes without one. MixMusic reads the new profile alone, never yours, and keeps the session {where}. Sign in with. Log in. Temporary profile. Google refuses.",
   "@youtubeBrowserForm": {
-    "description": "Never shown: what Settings' search finds the browser sign-in to YouTube Music by, its steps and labels, then words people search for. Translate it, and give the words and synonyms people search for in your language."
+    "description": "Never shown: what Settings' search finds the browser sign-in to YouTube Music by, its steps and labels, then words people search for. Translate it, and give the words and synonyms people search for in your language.",
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in the macOS Keychain"
+      }
+    }
   },
   "youtubeBrowserGone": "MixMusic no longer finds {browser} on this computer",
   "@youtubeBrowserGone": {
@@ -19989,7 +20075,15 @@
       }
     }
   },
-  "youtubeBrowserHint": "Closing the browser, or cancel, ends the sign-in, as do 10 minutes without one. MixMusic reads the new profile alone, never yours, and keeps the session encrypted on this computer.",
+  "youtubeBrowserHint": "Closing the browser, or cancel, ends the sign-in, as do 10 minutes without one. MixMusic reads the new profile alone, never yours, and keeps the session {where}.",
+  "@youtubeBrowserHint": {
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in the macOS Keychain"
+      }
+    }
+  },
   "youtubeBrowserNone": "MixMusic signs in through Firefox or Zen, and found neither. Google refuses a sign-in in Chrome, Edge and the others made from Chromium when MixMusic opens them.",
   "youtubeBrowserSignInNotice": "Sign in to YouTube Music in {browser}",
   "@youtubeBrowserSignInNotice": {

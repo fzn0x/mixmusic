@@ -46,7 +46,7 @@ func (s *shell) youtubeBrowserSignIn(c *ui.Context, busy bool) {
 			yb.chosen = yb.names[0]
 		}
 	}
-	if !s.findable(locales.YoutubeBrowserTitle(), locales.YoutubeBrowserForm(), yb.problem) {
+	if !s.findable(locales.YoutubeBrowserTitle(), locales.YoutubeBrowserForm(secretWhere()), yb.problem) {
 		return
 	}
 	s.show(c, func() {
@@ -73,7 +73,7 @@ func (s *shell) youtubeBrowserSignIn(c *ui.Context, busy bool) {
 				yb.cancel()
 			}
 		})
-		s.hint(c, locales.YoutubeBrowserHint())
+		s.hint(c, locales.YoutubeBrowserHint(secretWhere()))
 	})
 }
 
@@ -161,7 +161,7 @@ func (s *shell) spotifyBrowserSignIn(c *ui.Context, busy bool) {
 				sb.cancel()
 			}
 		})
-		s.hint(c, locales.YoutubeBrowserHint())
+		s.hint(c, locales.YoutubeBrowserHint(secretWhere()))
 	})
 }
 

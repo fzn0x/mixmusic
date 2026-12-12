@@ -10,7 +10,8 @@ your own library and recommendations. Every account is in Settings ›
 Accounts, and MixMusic keeps each sign-in in your system's
 [credential store](data-and-privacy.md#sign-ins) (the keyring on Linux): on
 Windows, one the Credential Manager can't keep goes in a file encrypted for
-your Windows account.
+your Windows account, and on Linux without a keyring, in a file only you can
+read, not encrypted. The texts of Settings name the place your system uses.
 
 ## Private session
 

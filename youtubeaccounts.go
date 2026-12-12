@@ -73,7 +73,7 @@ func (s *shell) youtubeSessions(c *ui.Context, yt app.YouTubeAccount) {
 		desc := locales.AccountSettingsYouTubeSignedInDesc()
 		switch {
 		case ss.AsksRenew:
-			desc = locales.AccountSettingsYouTubeRenewAsk(ss.Browser)
+			desc = locales.AccountSettingsYouTubeRenewAsk(ss.Browser, passwordPrompt())
 		case several && ss.Ended:
 			desc = locales.AccountSettingsYouTubeAgain(locales.ErrorYouTubeSessionRejected())
 		case several && ss.Email != "" && ss.Email != name:
@@ -162,7 +162,7 @@ func (s *shell) askRenew(yt app.YouTubeAccount) {
 		}
 		s.renewAsked[ss.ID] = true
 		id := ss.ID
-		s.actionToasts = append(s.actionToasts, actionToast{locales.AccountSettingsYouTubeRenewAsk(ss.Browser), locales.AccountSettingsYouTubeRenewButton(), func() { s.renewYouTube(id) }})
+		s.actionToasts = append(s.actionToasts, actionToast{locales.AccountSettingsYouTubeRenewAsk(ss.Browser, passwordPrompt()), locales.AccountSettingsYouTubeRenewButton(), func() { s.renewYouTube(id) }})
 	}
 }
 

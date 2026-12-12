@@ -116,7 +116,7 @@ func (s *shell) librefmConnect(c *ui.Context) {
 			})
 		}
 	})
-	s.hint(c, locales.LibrefmSettingsHint())
+	s.hint(c, locales.LibrefmSettingsHint(secretWhere()))
 }
 
 // librefmConnected is the group once connected: what becomes of the

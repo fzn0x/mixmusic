@@ -1,10 +1,12 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/builtin"
@@ -19,6 +21,11 @@ type fakeEdits struct {
 	answer   bool
 	asked    [][]string
 	replaced []string
+	// stops says how a call of Replace goes, by its number from 0: "half"
+	// writes half the file and fails, "wrong" writes other bytes and
+	// succeeds, "fail" writes nothing and fails; others write the file.
+	stops map[int]string
+	calls int
 }
 
 func (f *fakeEdits) Ask(_ context.Context, paths []string) (bool, error) {
@@ -32,6 +39,17 @@ func (f *fakeEdits) Replace(_ context.Context, path, from string) error {
 		return err
 	}
 	f.replaced = append(f.replaced, path)
+	n := f.calls
+	f.calls++
+	switch f.stops[n] {
+	case "half":
+		os.WriteFile(path, data[:len(data)/2], 0o644)
+		return errors.New("the write stopped")
+	case "wrong":
+		return os.WriteFile(path, append(data[:len(data)-1:len(data)-1], data[len(data)-1]^1), 0o644)
+	case "fail":
+		return errors.New("the write failed")
+	}
 	return os.WriteFile(path, data, 0o644)
 }
 
@@ -117,5 +135,55 @@ func TestPhoneEditWithoutModule(t *testing.T) {
 	}
 	if err := l.Editable([]string{trackNamed(t, l, "Two").ID}); !errors.Is(err, tagwrite.ErrNotAllowed) {
 		t.Fatalf("Editable = %v, want ErrNotAllowed", err)
+	}
+}
+
+// TestPhoneEditHalfWrite puts the song back as it was when a write stops
+// halfway, and leaves no backup behind.
+func TestPhoneEditHalfWrite(t *testing.T) {
+	f := &fakeEdits{answer: true, stops: map[int]string{0: "half"}}
+	l, music := phoneEditApp(t, f)
+	before, _ := os.ReadFile(filepath.Join(music, "One.flac"))
+	n, err := l.EditTags([]string{trackNamed(t, l, "One").ID}, tagwrite.Tags{Title: "Changed"}, tagwrite.Title, nil)
+	if n != 0 || err == nil {
+		t.Fatalf("EditTags = %d, %v", n, err)
+	}
+	after, _ := os.ReadFile(filepath.Join(music, "One.flac"))
+	if !bytes.Equal(before, after) || len(f.replaced) != 2 {
+		t.Fatalf("the song isn't as it was (%d of %d bytes), or wasn't put back (%d writes)", len(after), len(before), len(f.replaced))
+	}
+	if left, _ := filepath.Glob(filepath.Join(l.a.opts.CacheDir, "song-backups", "*")); len(left) != 0 {
+		t.Fatalf("backups left behind: %v", left)
+	}
+}
+
+// TestPhoneEditMismatch puts the song back when what's on the disk isn't
+// what was written, though the write said it went well.
+func TestPhoneEditMismatch(t *testing.T) {
+	f := &fakeEdits{answer: true, stops: map[int]string{0: "wrong"}}
+	l, music := phoneEditApp(t, f)
+	before, _ := os.ReadFile(filepath.Join(music, "One.flac"))
+	if n, err := l.EditTags([]string{trackNamed(t, l, "One").ID}, tagwrite.Tags{Title: "Changed"}, tagwrite.Title, nil); n != 0 || err == nil {
+		t.Fatalf("EditTags = %d, %v", n, err)
+	}
+	after, _ := os.ReadFile(filepath.Join(music, "One.flac"))
+	if !bytes.Equal(before, after) {
+		t.Fatal("the song isn't as it was")
+	}
+}
+
+// TestPhoneEditKeepsBackup keeps the original, and says where, when it
+// can't be put back either.
+func TestPhoneEditKeepsBackup(t *testing.T) {
+	f := &fakeEdits{answer: true, stops: map[int]string{0: "half", 1: "fail"}}
+	l, music := phoneEditApp(t, f)
+	before, _ := os.ReadFile(filepath.Join(music, "One.flac"))
+	_, err := l.EditTags([]string{trackNamed(t, l, "One").ID}, tagwrite.Tags{Title: "Changed"}, tagwrite.Title, nil)
+	left, _ := filepath.Glob(filepath.Join(l.a.opts.CacheDir, "song-backups", "*"))
+	if err == nil || len(left) != 1 || !strings.Contains(err.Error(), left[0]) {
+		t.Fatalf("error %v, backups %v", err, left)
+	}
+	if kept, _ := os.ReadFile(left[0]); !bytes.Equal(kept, before) {
+		t.Fatal("the backup isn't the original")
 	}
 }

@@ -12,6 +12,9 @@ package app
 
 import (
 	"context"
+	"crypto/sha256"
+	"errors"
+	"fmt"
 	"io"
 	"log"
 	"os"
@@ -23,6 +26,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/phonemedia"
 	"github.com/fzn0x/mixmusic/internal/tagwrite"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // MediaEdits is Android's leave to change the songs of other apps.
@@ -124,8 +128,15 @@ func (a *App) allowChanges(paths []string) error {
 }
 
 // writeTags writes the tags of t at fields to the song at path: itself,
-// or for a song of another app, a copy of it in MixMusic's own folder,
-// which the system then puts in the song's place.
+// or for a song of another app, a copy of it in MixMusic's own temporary
+// folder, which the system then puts in the song's place. The system
+// writes in place, and a write that stops halfway would leave a broken
+// song of the listener's, so the original is kept first, as a copy in the
+// cache folder (not in memory: songs are tens of megabytes, and an edit
+// may hold many), the song is read back once written and must match the
+// copy, and if it doesn't, or the write failed, the original is written
+// back and checked in turn. The backup goes only then; if the song can't
+// be put back, it stays, and the error says where.
 func (a *App) writeTags(path string, t tagwrite.Tags, fields tagwrite.Fields) error {
 	if !a.ownedByOthers(path) {
 		return tagwrite.Write(path, t, fields, writeOptions)
@@ -134,7 +145,7 @@ func (a *App) writeTags(path string, t tagwrite.Tags, fields tagwrite.Fields) er
 	if e == nil {
 		return tagwrite.ErrNotAllowed
 	}
-	tmp, err := copyForEdit(path)
+	tmp, err := copyForEdit("", path)
 	if err != nil {
 		return err
 	}
@@ -142,24 +153,84 @@ func (a *App) writeTags(path string, t tagwrite.Tags, fields tagwrite.Fields) er
 	if err := tagwrite.Write(tmp, t, fields, writeOptions); err != nil {
 		return err
 	}
+	dir := filepath.Join(a.opts.CacheDir, "song-backups")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	backup, err := copyForEdit(dir, path)
+	if err != nil {
+		return err
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
-	if err := e.Replace(ctx, path, tmp); err != nil {
-		log.Printf("mixmusic: changing %s: %v", filepath.Base(path), err)
-		return tagwrite.ErrNotAllowed
+	err = replaceChecked(ctx, e, path, tmp)
+	if err == nil {
+		os.Remove(backup)
+		return nil
+	}
+	log.Printf("mixmusic: changing %s: %v", filepath.Base(path), err)
+	if rerr := replaceChecked(ctx, e, path, backup); rerr != nil {
+		log.Printf("mixmusic: putting %s back: %v", filepath.Base(path), rerr)
+		return wordedLater(fmt.Sprintf("%s may be damaged: a copy of the original is at %s", filepath.Base(path), backup),
+			func() string { return locales.ErrorTagsBackupKept(backup) }, rerr)
+	}
+	os.Remove(backup)
+	return tagwrite.ErrNotAllowed
+}
+
+// replaceChecked has the system write the file at from over the song at
+// path, then reads the song back: it must be the same size and bytes.
+func replaceChecked(ctx context.Context, e MediaEdits, path, from string) error {
+	if err := e.Replace(ctx, path, from); err != nil {
+		return err
+	}
+	want, err := sumOf(from)
+	if err != nil {
+		return err
+	}
+	got, err := sumOf(path)
+	if err != nil {
+		return err
+	}
+	if got != want {
+		return errors.New("the song written doesn't match the file given")
 	}
 	return nil
 }
 
-// copyForEdit copies the file at path into MixMusic's own temporary
-// folder, with its extension, and returns the copy's path.
-func copyForEdit(path string) (string, error) {
+// fileSum is a file's size and the SHA-256 of its bytes.
+type fileSum struct {
+	size int64
+	hash [sha256.Size]byte
+}
+
+// sumOf reads the file at path.
+func sumOf(path string) (fileSum, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return fileSum{}, err
+	}
+	defer f.Close()
+	h := sha256.New()
+	n, err := io.Copy(h, f)
+	if err != nil {
+		return fileSum{}, err
+	}
+	var s fileSum
+	s.size = n
+	copy(s.hash[:], h.Sum(nil))
+	return s, nil
+}
+
+// copyForEdit copies the file at path into dir, MixMusic's own temporary
+// folder when "", with its extension, and returns the copy's path.
+func copyForEdit(dir, path string) (string, error) {
 	src, err := os.Open(path)
 	if err != nil {
 		return "", err
 	}
 	defer src.Close()
-	dst, err := os.CreateTemp("", "edit-*"+filepath.Ext(path))
+	dst, err := os.CreateTemp(dir, "edit-*"+filepath.Ext(path))
 	if err != nil {
 		return "", err
 	}

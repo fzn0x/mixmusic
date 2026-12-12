@@ -12577,6 +12577,26 @@
   "@phoneMusicSettingsGroup": {
     "description": "Title of the group of Settings › Playback, on a phone or a tablet, for the songs in the device's own folder, as computerSettingsGroup is on a computer."
   },
+  "phoneNotifyAbout": "Tell of a request in your room while MixMusic is in the background. What plays already shows in the media notification.",
+  "@phoneNotifyAbout": {
+    "description": "Under Alerts (phoneNotifyTitle), in Settings › Playback › Notifications on a phone or a tablet."
+  },
+  "phoneNotifyEpisodesAbout": "Tell of each show you follow that has a new episode. MixMusic checks while it is open or playing, not once the system has closed it.",
+  "@phoneNotifyEpisodesAbout": {
+    "description": "Under New episodes, in Settings › Playback › Notifications on a phone or a tablet."
+  },
+  "phoneNotifyGroup": "Notifications",
+  "@phoneNotifyGroup": {
+    "description": "Title of the group of Settings › Playback, on a phone or a tablet, for the notifications MixMusic shows."
+  },
+  "phoneNotifyRefused": "The system doesn't let MixMusic show notifications. Allow them in its settings for MixMusic, then turn this on again.",
+  "@phoneNotifyRefused": {
+    "description": "Toast, on a phone or a tablet, after the user turned on a switch of Settings › Playback › Notifications and the system refused notifications; the switch turns back off."
+  },
+  "phoneNotifyTitle": "Alerts",
+  "@phoneNotifyTitle": {
+    "description": "Title of a switch of Settings › Playback › Notifications on a phone or a tablet: a notification of a request in the user's room while MixMusic is in the background."
+  },
   "phonePageBusy": "Another phone is pairing with {name}. Try again in a moment.",
   "@phonePageBusy": {
     "description": "The phone's page when another phone pairs at the same time. {name} is the computer's name.",

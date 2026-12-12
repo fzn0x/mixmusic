@@ -255,6 +255,25 @@ func TestLatestRelease(t *testing.T) {
 	}
 }
 
+// TestLatestReleaseRefusesBetas: a pre-release, as the betas of beta.yml
+// are, is never offered as the newest version (#1281).
+func TestLatestReleaseRefusesBetas(t *testing.T) {
+	for _, body := range []string{
+		`{"tag_name": "beta-20261212-abcdef0", "prerelease": true, "assets": []}`,
+		`{"tag_name": "v9.9.9", "prerelease": true, "assets": []}`,
+		`{"tag_name": "v9.9.9", "draft": true, "assets": []}`,
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Write([]byte(body))
+		}))
+		r, err := latestRelease(context.Background(), srv.Client(), srv.URL, "android", "arm64", "0.5.14")
+		srv.Close()
+		if err == nil || r.Newer {
+			t.Errorf("latestRelease(%s) = %+v, %v; want an error", body, r, err)
+		}
+	}
+}
+
 // TestTaggedManifest: when GitHub's latest/download address fails, the
 // update is read from the release's own address (#412).
 func TestTaggedManifest(t *testing.T) {

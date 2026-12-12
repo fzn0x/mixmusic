@@ -1,6 +1,7 @@
 package main
 
 import (
+	"runtime"
 	"slices"
 
 	"github.com/egoist/mygo/ui"
@@ -28,9 +29,9 @@ func (s *shell) exclusiveRow(c *ui.Context) {
 	}
 	device := s.set.OutputDevice
 	none := device.ID == ""
-	description, ask := locales.ExclusiveDescription(), locales.ExclusiveAskBody
+	description, ask := locales.ExclusiveDescription(), exclusiveAskBody(runtime.GOOS, onPhone)
 	if onPhone {
-		description, ask = locales.ExclusiveDescriptionPhone(), locales.ExclusiveAskBodyPhone
+		description = locales.ExclusiveDescriptionPhone()
 	}
 	switch x := s.svc.Player.Exclusive(); {
 	case none:
@@ -58,6 +59,22 @@ func (s *shell) exclusiveRow(c *ui.Context) {
 			s.refetch(outputDevicesKey)
 		})
 	}, "bit-perfect", "bitperfect", "wasapi", "hog", "alsa", "dac", "usb", "exclusive")
+}
+
+// exclusiveAskBody is the words of the dialog that asks before exclusive
+// mode turns on, for the system: Android's, which sends the sound to a USB
+// DAC as it is; Linux's, where only a card's raw device is had alone and
+// the sound server's devices are shared; and the other computers', where
+// the device is taken from every other app, Spotify played in MixMusic
+// among them.
+func exclusiveAskBody(goos string, phone bool) func(device string) string {
+	switch {
+	case phone:
+		return locales.ExclusiveAskBodyPhone
+	case goos == "linux":
+		return locales.ExclusiveAskBodyLinux
+	}
+	return locales.ExclusiveAskBody
 }
 
 // asideOpacity is how faded a part of the settings set aside shows.

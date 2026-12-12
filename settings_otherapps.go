@@ -1,6 +1,8 @@
 package main
 
 import (
+	"runtime"
+
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/audio/output"
@@ -27,12 +29,23 @@ func otherAppsShown() bool {
 	return settings.OtherAppsSupported && !onPhone && output.OtherSoundAvailable()
 }
 
+// otherAppsDescription says what the switch watches for, on the system:
+// sound that plays, on Windows, which hears how loud an app is; and a
+// sound stream an app opens, on macOS and Linux, which can't tell, so a
+// silent stream counts too.
+func otherAppsDescription(goos string) string {
+	if goos == "darwin" || goos == "linux" {
+		return locales.OtherAppsPauseDescriptionStreams()
+	}
+	return locales.OtherAppsPauseDescription()
+}
+
 // otherAppsRow is the switch that has the music give way.
 func (s *shell) otherAppsRow(c *ui.Context) {
 	if !otherAppsShown() {
 		return
 	}
-	s.row(c, locales.OtherAppsPauseTitle(), locales.OtherAppsPauseDescription(), func() {
+	s.row(c, locales.OtherAppsPauseTitle(), otherAppsDescription(runtime.GOOS), func() {
 		on := s.set.OtherApps.Pause
 		if s.switchOf(c.Key("other-apps"), &on).Label(locales.OtherAppsPauseTitle()).Changed() {
 			s.set.OtherApps.Pause = on

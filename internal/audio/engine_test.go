@@ -75,7 +75,9 @@ func (f *fakeDevice) play(t *testing.T, n int) []float32 {
 
 // waitDecks waits for the decks that play to hold n frames of what they
 // play, or their whole track: at a speed, the frames those take, and the
-// stretch's windows and search beyond them.
+// stretch's windows and search beyond them. A deck held at the end of the
+// part it repeats by seeking waits for the engine's loop to seek it back,
+// as it would have by the device's next buffer.
 func (f *fakeDevice) waitDecks(t *testing.T, n int) {
 	t.Helper()
 	deadline := time.Now().Add(5 * time.Second)
@@ -92,7 +94,7 @@ func (f *fakeDevice) waitDecks(t *testing.T, n int) {
 				need = int64(math.Ceil(float64(n)*d.speed)) + stretchWindow + 2*stretchSearch
 			}
 			r := d.ring.Load()
-			ready = ready && (r.readable() >= need || r.done.Load())
+			ready = ready && (r.readable() >= need || r.done.Load()) && !d.back.Load()
 		}
 		f.e.mu.Unlock()
 		if ready {

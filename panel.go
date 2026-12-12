@@ -100,7 +100,9 @@ func (s *shell) clearQueueButton(c *ui.Context) {
 }
 
 // queueEntries is the track playing and what plays next, as the queue panel
-// and the phone's now playing sheet list them.
+// and the phone's now playing sheet list them, after the entries played
+// before it (#1256): the list shows Now playing at its top as it opens and
+// as the next entry plays, the played ones a scroll up away.
 func (s *shell) queueEntries(c *ui.Context) {
 	k := &s.lk
 	q, at := s.st.Queue, s.st.Index
@@ -111,9 +113,24 @@ func (s *shell) queueEntries(c *ui.Context) {
 	if s.queuePicking() {
 		foot += pickBar + pickGap
 	}
-	ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 12, foot).HandleInput(s.swipe.fingersLeft).Children(func() {
+	scroll := ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 12, foot).HandleInput(s.swipe.fingersLeft)
+	// The entry Now playing was last put at the top for.
+	placed := ui.Local(scroll, "placed", func() string { return "" })
+	scroll.Children(func() {
+		s.playedEntries(c, q, at)
 		if cur, ok := s.st.Current(); ok {
-			ui.Text(c, k.words(locales.NowPlayingTitle())).FontSize(k.smallSize()).TextColor(k.accent).Padding(0, 8, 6)
+			now := ui.Text(c.Key("queue-now"), k.words(locales.NowPlayingTitle())).FontSize(k.smallSize()).TextColor(k.accent).Padding(0, 8, 6)
+			switch {
+			case *placed == cur.UID:
+			case now.Bounds() == (ui.Rect{}):
+				// Not laid out yet, in the list's first frame: in the next.
+				c.Invalidate()
+			default:
+				*placed = cur.UID
+				if at > 0 {
+					now.ScrollIntoView(ui.ScrollIntoViewOptions{Block: ui.ScrollStart})
+				}
+			}
 			s.queueRow(c, at, cur, true)
 		}
 		if upcoming == 0 {
@@ -142,11 +159,37 @@ func (s *shell) queueEntries(c *ui.Context) {
 	})
 }
 
+// playedEntries are the entries of the queue q played before the one at
+// at, muted under a heading of their own, as comparable players list them.
+// A long queue builds those near the view alone, as the upcoming ones.
+func (s *shell) playedEntries(c *ui.Context, q []player.Item, at int) {
+	if at <= 0 || at > len(q) {
+		return
+	}
+	k := &s.lk
+	ui.Text(c, k.words(locales.PanelPlayed())).FontSize(k.smallSize()).TextColor(k.muted).Padding(0, 8, 6)
+	list := ui.Column(c.Key("queue-played")).Margin(0, 0, 12)
+	from, to := s.nearRows(c, "queue-played", list, at, queueRowHeight)
+	list.Children(func() {
+		if from > 0 {
+			ui.Box(c).Height(float32(from) * queueRowHeight)
+		}
+		for i := from; i < to; i++ {
+			s.queueRow(c, i, q[i], false)
+		}
+		if to < at {
+			ui.Box(c).Height(float32(at-to) * queueRowHeight)
+		}
+	})
+}
+
 // queueRowHeight is the height of an entry of the queue.
 const queueRowHeight = 56
 
 // queueRow is an entry of the queue; the current one floods with the
-// accent, and one the queue passes over is muted.
+// accent, and one the queue passes over, or one played, is muted. A played
+// entry plays again and has its menu, but doesn't drag, swipe or select:
+// the queue moved on from it.
 func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 	k := &s.lk
 	t := it.Track
@@ -155,7 +198,8 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 	ink, sub := k.text, k.muted
 	skipped := it.Skip != "" && !current
 	missing := s.missingFile(t)
-	if skipped || missing {
+	played := !current && i < s.st.Index
+	if skipped || missing || played {
 		ink = k.muted
 	}
 	switch {
@@ -167,7 +211,9 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 	}
 	menu := func(m *ui.Menu) {
 		s.trackMenuAt(m, t, i)
-		s.queuePickItem(m, it)
+		if !played {
+			s.queuePickItem(m, it)
+		}
 	}
 	row.ContextMenu(menu)
 	// While entries are selected, a click selects, and a double click is
@@ -176,11 +222,13 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 	if row.DoubleClicked() && !current && !s.queuePicking() && !swiped {
 		s.p.PlayAt(i)
 	}
-	s.queuePickRow(c, row, i, it, current, swiped)
-	if !current {
+	if !played {
+		s.queuePickRow(c, row, i, it, current, swiped)
+	}
+	if !current && !played {
 		s.reorderable(c, row, it.UID, i)
 	}
-	slid := s.swipeEntry(c, row, rowKey, it, current)
+	slid := s.swipeEntry(c, row, rowKey, it, current || played)
 	if slid != 0 {
 		row.Translate(slid, 0)
 	}
@@ -189,7 +237,9 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 		if slid != 0 {
 			s.swipeStrip(c, rowKey, slid, s.queueSwipeActs(it, current))
 		}
-		s.queuePickBox(c, i, it)
+		if !played {
+			s.queuePickBox(c, i, it)
+		}
 		art := s.buttonBase(c.Key("q-art-"+it.UID)).Size(40, 40).Shrink(0).Label(locales.PanelPlayTrack(t.Title)).Cursor(ui.CursorPointer)
 		if art.Clicked() {
 			if current {
@@ -239,7 +289,8 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 			ui.Text(c, clockLength(ms(t.DurationMs))).FontSize(k.captionSize()).TextColor(sub).FontFeatures("tnum")
 		}
 		if !current && hovered && !s.queuePicking() {
-			if s.iconButton(c, "q-remove-"+it.UID, "close", locales.PanelRemoveTrack(t.Title), false, 14).Clicked() {
+			// A played entry has none: the queue moved on from it.
+			if !played && s.iconButton(c, "q-remove-"+it.UID, "close", locales.PanelRemoveTrack(t.Title), false, 14).Clicked() {
 				s.takeFromQueue(it.UID, t.Title)
 			}
 		}
@@ -735,7 +786,8 @@ func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
 			s.p.PlayNextAt(queued)
 			s.notes = append(s.notes, notice(locales.PanelPlaysNext(t.Title)))
 		}
-		if queued != s.st.Index && m.Item(locales.PanelRemoveFromQueue()).Chosen() {
+		// A played entry stays: the queue moved on from it.
+		if queued > s.st.Index && m.Item(locales.PanelRemoveFromQueue()).Chosen() {
 			s.takeFromQueueAt(queued)
 		}
 	default:

@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "Bu yerdagi har bir qoʻshiq siz bloklagan ijrochiniki",
   "playerBlockedOrSkipped": "Bu yerda oʻzi ijro etiladigan hech narsa yoʻq: baʼzi qoʻshiqlar siz bloklagan ijrochilarniki, qolganini sozlamalaringiz oʻtkazib yuboradi",
   "playerCantPlayHere": "MixMusic bu kompyuterda ijro eta olmaydi",
+  "playerCantPlayHereDevice": "MixMusic bu qurilmada ijro eta olmaydi",
   "playerCouldntPlay": "Ijro etib boʻlmadi: {title}. {error}",
   "playerCouldntPlayStopped": "Ijro etib boʻlmadi: {title}. {error}. Ketma-ket {count, plural, one {# trek} other {# trek}} ijro etilmagani uchun toʻxtatildi",
   "playerDeviceActive": "{name} · faol",

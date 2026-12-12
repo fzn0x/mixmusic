@@ -3005,6 +3005,7 @@
   "playerBlockedAll": "Мұндағы әр ән сіз бұғаттаған орындаушыныкі",
   "playerBlockedOrSkipped": "Мұнда өздігінен ойнайтын ештеңе жоқ: кейбір әндер сіз бұғаттаған орындаушылардікі, қалғанын параметрлеріңіз өткізіп жібереді",
   "playerCantPlayHere": "MixMusic бұл компьютерде ойната алмайды",
+  "playerCantPlayHereDevice": "MixMusic бұл құрылғыда ойната алмайды",
   "playerCouldntPlay": "{title} ойнату мүмкін болмады: {error}",
   "playerCouldntPlayStopped": "{title} ойнату мүмкін болмады: {error}. Қатарынан {count, plural, one {# трек} other {# трек}} ойналмағандықтан, тоқтатылды",
   "playerDeviceActive": "{name} · белсенді",

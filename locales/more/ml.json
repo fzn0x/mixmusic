@@ -3005,6 +3005,7 @@
   "playerBlockedAll": "ഇവിടെയുള്ള ഓരോ പാട്ടും നിങ്ങൾ ബ്ലോക്ക് ചെയ്ത ആർട്ടിസ്റ്റിന്റേതാണ്",
   "playerBlockedOrSkipped": "ഇവിടെ സ്വയം പ്ലേ ആകാൻ ഒന്നുമില്ല: ചില പാട്ടുകൾ നിങ്ങൾ ബ്ലോക്ക് ചെയ്ത ആർട്ടിസ്റ്റുകളുടേതാണ്, ബാക്കിയുള്ളവ നിങ്ങളുടെ ക്രമീകരണങ്ങൾ ഒഴിവാക്കുന്നു",
   "playerCantPlayHere": "MixMusic-ന് ഈ കമ്പ്യൂട്ടറിൽ പ്ലേ ചെയ്യാനാകില്ല",
+  "playerCantPlayHereDevice": "MixMusic-ന് ഈ ഉപകരണത്തിൽ പ്ലേ ചെയ്യാനാകില്ല",
   "playerCouldntPlay": "{title} പ്ലേ ചെയ്യാനായില്ല: {error}",
   "playerCouldntPlayStopped": "{title} പ്ലേ ചെയ്യാനായില്ല: {error}. തുടർച്ചയായി {count, plural, one {# പാട്ട്} other {# പാട്ടുകൾ}} പ്ലേ ചെയ്യാനാകാത്തതിനാൽ നിർത്തി",
   "playerDeviceActive": "{name} · സജീവം",

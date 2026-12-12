@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "Jokainen kappale täällä on artistilta, jonka olet estänyt",
   "playerBlockedOrSkipped": "Täällä ei ole mitään, mikä soisi itsestään: osa kappaleista on artisteilta, jotka olet estänyt, ja asetuksesi ohittavat loput",
   "playerCantPlayHere": "MixMusic ei voi toistaa tällä tietokoneella",
+  "playerCantPlayHereDevice": "MixMusic ei voi toistaa tällä laitteella",
   "playerCouldntPlay": "Kohdetta {title} ei voitu toistaa: {error}",
   "playerCouldntPlayStopped": "Kohdetta {title} ei voitu toistaa: {error}. Pysäytetty, koska {count, plural, one {# kappale} other {# kappaletta}} peräkkäin jäi soimatta",
   "playerDeviceActive": "{name} · aktiivinen",

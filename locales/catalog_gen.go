@@ -40610,6 +40610,22 @@ func (msgs Messages) PlayerCantPlayHere() string {
 	return Catalog.Format(msgs.locale, "playerCantPlayHere", nil)
 }
 
+// PlayerCantPlayHereDevice says "MixMusic can't play on this device"
+// in the language the app shows.
+//
+// The dialog playerCantPlayHere as MixMusic starts on a phone or tablet,
+// where it can't play: its details say why, then it quits.
+func PlayerCantPlayHereDevice() string { return In(i18n.Locale()).PlayerCantPlayHereDevice() }
+
+// PlayerCantPlayHereDevice says "MixMusic can't play on this device"
+// in the language of msgs.
+//
+// The dialog playerCantPlayHere as MixMusic starts on a phone or tablet,
+// where it can't play: its details say why, then it quits.
+func (msgs Messages) PlayerCantPlayHereDevice() string {
+	return Catalog.Format(msgs.locale, "playerCantPlayHereDevice", nil)
+}
+
 // PlayerCouldntPlay says "Couldn't play {title}: {error}"
 // in the language the app shows.
 //

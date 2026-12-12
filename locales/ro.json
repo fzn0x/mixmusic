@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "Fiecare melodie de aici este a unui artist pe care l-ai blocat",
   "playerBlockedOrSkipped": "Nimic de aici nu se poate reda singur: unele melodii sunt ale unor artiști pe care i-ai blocat, iar setările tale le sar pe restul",
   "playerCantPlayHere": "MixMusic nu poate reda pe acest computer",
+  "playerCantPlayHereDevice": "MixMusic nu poate reda pe acest dispozitiv",
   "playerCouldntPlay": "Nu s-a putut reda {title}: {error}",
   "playerCouldntPlayStopped": "Nu s-a putut reda {title}: {error}. Redarea s-a oprit, deoarece {count, plural, one {# piesă la rând nu a putut fi redată} few {# piese la rând nu au putut fi redate} other {# de piese la rând nu au putut fi redate}}",
   "playerDeviceActive": "{name} · activ",

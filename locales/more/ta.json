@@ -3005,6 +3005,7 @@
   "playerBlockedAll": "இங்குள்ள ஒவ்வொரு பாடலும் நீங்கள் தடுத்த கலைஞருடையது",
   "playerBlockedOrSkipped": "இங்கே தானாக இயக்க எதுவும் இல்லை: சில பாடல்கள் நீங்கள் தடுத்த கலைஞர்களுடையவை, மீதமுள்ளவற்றை உங்கள் அமைப்புகள் தவிர்க்கின்றன",
   "playerCantPlayHere": "MixMusic இந்தக் கணினியில் இயக்க முடியாது",
+  "playerCantPlayHereDevice": "MixMusic இந்தச் சாதனத்தில் இயக்க முடியாது",
   "playerCouldntPlay": "{title}-ஐ இயக்க முடியவில்லை: {error}",
   "playerCouldntPlayStopped": "{title}-ஐ இயக்க முடியவில்லை: {error}. தொடர்ந்து {count, plural, one {# பாடல்} other {# பாடல்கள்}} இயங்காததால் நிறுத்தப்பட்டது",
   "playerDeviceActive": "{name} · செயலில்",

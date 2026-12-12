@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "Každá skladba tu je od interpreta, ktorého ste zablokovali",
   "playerBlockedOrSkipped": "Nič tu sa nedá prehrať samo: niektoré skladby sú od interpretov, ktorých ste zablokovali, a zvyšok preskakujú vaše nastavenia",
   "playerCantPlayHere": "MixMusic nemôže na tomto počítači prehrávať",
+  "playerCantPlayHereDevice": "MixMusic nemôže na tomto zariadení prehrávať",
   "playerCouldntPlay": "{title} sa nedá prehrať: {error}",
   "playerCouldntPlayStopped": "{title} sa nedá prehrať: {error}. Zastavené, pretože sa nedalo prehrať {count, plural, one {# skladbu} few {# skladby} many {# skladby} other {# skladieb}} po sebe",
   "playerDeviceActive": "{name} · aktívne",

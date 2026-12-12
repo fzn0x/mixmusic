@@ -3008,6 +3008,7 @@
   "playerBlockedAll": "这里的歌曲都来自你屏蔽的艺人",
   "playerBlockedOrSkipped": "这里没有可以自动播放的歌曲：部分歌曲来自你屏蔽的艺人，其余的会按你的设置跳过",
   "playerCantPlayHere": "MixMusic 无法在这台电脑上播放",
+  "playerCantPlayHereDevice": "MixMusic 无法在这台设备上播放",
   "playerCouldntPlay": "无法播放 {title}：{error}",
   "playerCouldntPlayStopped": "无法播放 {title}：{error}。连续 {count, plural, other {# 首歌曲}}无法播放，已停止",
   "playerDeviceActive": "{name} · 活动中",

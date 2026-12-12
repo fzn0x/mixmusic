@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "ここにあるのはすべて、ブロックしたアーティストの曲です",
   "playerBlockedOrSkipped": "ここには自動で再生できる曲がありません。ブロックしたアーティストの曲があり、残りは設定によりスキップされます",
   "playerCantPlayHere": "MixMusicはこのコンピューターで再生できません",
+  "playerCantPlayHereDevice": "MixMusicはこのデバイスで再生できません",
   "playerCouldntPlay": "{title}を再生できませんでした: {error}",
   "playerCouldntPlayStopped": "{title}を再生できませんでした: {error}。{count, plural, other {#曲}}続けて再生できなかったため停止しました",
   "playerDeviceActive": "{name} · アクティブ",

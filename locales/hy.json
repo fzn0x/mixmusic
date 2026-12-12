@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "Այստեղի յուրաքանչյուր երգ Ձեր արգելափակած արտիստինն է",
   "playerBlockedOrSkipped": "Այստեղ ոչինչ ինքն իրեն չի նվագարկվի. որոշ երգեր Ձեր արգելափակած արտիստներինն են, իսկ մնացածը բաց են թողնվում Ձեր կարգավորումներով",
   "playerCantPlayHere": "MixMusic-ը չի կարող նվագարկել այս համակարգչում",
+  "playerCantPlayHereDevice": "MixMusic-ը չի կարող նվագարկել այս սարքում",
   "playerCouldntPlay": "Չհաջողվեց նվագարկել «{title}»՝ {error}",
   "playerCouldntPlayStopped": "Չհաջողվեց նվագարկել «{title}»՝ {error}։ Նվագարկումը դադարեց, քանի որ անընդմեջ {count, plural, one {# երգ} other {# երգ}} չհաջողվեց նվագարկել",
   "playerDeviceActive": "{name} · ակտիվ",

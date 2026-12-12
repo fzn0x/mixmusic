@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "Buradaki her şarkı engellediğiniz bir sanatçıya ait",
   "playerBlockedOrSkipped": "Burada kendiliğinden çalabilecek bir şey yok: bazı şarkılar engellediğiniz sanatçılara ait, geri kalanını ayarlarınız atlıyor",
   "playerCantPlayHere": "MixMusic bu bilgisayarda çalamıyor",
+  "playerCantPlayHereDevice": "MixMusic bu cihazda çalamıyor",
   "playerCouldntPlay": "{title} çalınamadı: {error}",
   "playerCouldntPlayStopped": "{title} çalınamadı: {error}. Art arda {count, plural, one {# parça} other {# parça}} çalınamadığı için durduruldu",
   "playerDeviceActive": "{name} · etkin",

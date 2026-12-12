@@ -3005,6 +3005,7 @@
   "playerBlockedAll": "यहाँका सबै गीत तपाईंले ब्लक गरेको कलाकारका हुन्",
   "playerBlockedOrSkipped": "यहाँ आफैँ बज्ने केही छैन: केही गीत तपाईंले ब्लक गरेका कलाकारका हुन् र बाँकी तपाईंका सेटिङहरूले छोड्छन्",
   "playerCantPlayHere": "MixMusic यो कम्प्युटरमा बजाउन सक्दैन",
+  "playerCantPlayHereDevice": "MixMusic यो उपकरणमा बजाउन सक्दैन",
   "playerCouldntPlay": "{title} बजाउन सकिएन: {error}",
   "playerCouldntPlayStopped": "{title} बजाउन सकिएन: {error}। रोकियो, किनकि लगातार {count, plural, one {# ट्र्याक} other {# ट्र्याकहरू}} बज्न सकेनन्",
   "playerDeviceActive": "{name} · सक्रिय",

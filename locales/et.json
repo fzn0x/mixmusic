@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "Iga lugu siin on esitajalt, kelle oled blokeerinud",
   "playerBlockedOrSkipped": "Siin pole midagi, mis ise mängiks: mõned lood on esitajatelt, kelle oled blokeerinud, ja ülejäänud jätavad seaded vahele",
   "playerCantPlayHere": "MixMusic ei saa selles arvutis mängida",
+  "playerCantPlayHereDevice": "MixMusic ei saa selles seadmes mängida",
   "playerCouldntPlay": "Lugu {title} ei saanud mängida: {error}",
   "playerCouldntPlayStopped": "Lugu {title} ei saanud mängida: {error}. Peatatud, sest {count, plural, one {# lugu} other {# lugu}} järjest ei saanud mängida",
   "playerDeviceActive": "{name} · aktiivne",

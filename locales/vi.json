@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "Mọi bài hát ở đây đều của nghệ sĩ bạn đã chặn",
   "playerBlockedOrSkipped": "Ở đây không có gì tự phát được: một số bài của nghệ sĩ bạn đã chặn, còn lại bị cài đặt của bạn bỏ qua",
   "playerCantPlayHere": "MixMusic không thể phát trên máy tính này",
+  "playerCantPlayHereDevice": "MixMusic không thể phát trên thiết bị này",
   "playerCouldntPlay": "Không thể phát {title}: {error}",
   "playerCouldntPlayStopped": "Không thể phát {title}: {error}. Đã dừng vì {count, plural, other {# bài hát}} liên tiếp không phát được",
   "playerDeviceActive": "{name} · đang hoạt động",

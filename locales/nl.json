@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "Elk nummer hier is van een artiest die je hebt geblokkeerd",
   "playerBlockedOrSkipped": "Niets hier kan vanzelf spelen: sommige nummers zijn van artiesten die je hebt geblokkeerd en de rest wordt overgeslagen door je instellingen",
   "playerCantPlayHere": "MixMusic kan niet afspelen op deze computer",
+  "playerCantPlayHereDevice": "MixMusic kan niet afspelen op dit apparaat",
   "playerCouldntPlay": "Kan {title} niet afspelen: {error}",
   "playerCouldntPlayStopped": "Kan {title} niet afspelen: {error}. Gestopt, omdat {count, plural, one {# nummer op rij niet kon worden afgespeeld} other {# nummers op rij niet konden worden afgespeeld}}",
   "playerDeviceActive": "{name} · actief",

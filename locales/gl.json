@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "Todas as cancións de aquí son dun artista que bloqueaches",
   "playerBlockedOrSkipped": "Aquí non hai nada que se poida reproducir por si só: algunhas cancións son de artistas que bloqueaches e a túa configuración omite as demais",
   "playerCantPlayHere": "MixMusic non pode reproducir neste ordenador",
+  "playerCantPlayHereDevice": "MixMusic non pode reproducir neste dispositivo",
   "playerCouldntPlay": "Non se puido reproducir {title}: {error}",
   "playerCouldntPlayStopped": "Non se puido reproducir {title}: {error}. Detívose porque {count, plural, one {# canción seguida non se puido reproducir} other {# cancións seguidas non se puideron reproducir}}",
   "playerDeviceActive": "{name} · activo",

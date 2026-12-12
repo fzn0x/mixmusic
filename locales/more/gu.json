@@ -3005,6 +3005,7 @@
   "playerBlockedAll": "અહીંનું દરેક ગીત તમે બ્લૉક કરેલા કલાકારનું છે",
   "playerBlockedOrSkipped": "અહીં આપમેળે વાગે એવું કંઈ નથી: કેટલાંક ગીતો તમે બ્લૉક કરેલા કલાકારોનાં છે અને બાકીનાં તમારાં સેટિંગ છોડી દે છે",
   "playerCantPlayHere": "MixMusic આ કમ્પ્યુટર પર વગાડી શકતું નથી",
+  "playerCantPlayHereDevice": "MixMusic આ ડિવાઇસ પર વગાડી શકતું નથી",
   "playerCouldntPlay": "{title} વગાડી શકાયું નહીં: {error}",
   "playerCouldntPlayStopped": "{title} વગાડી શકાયું નહીં: {error}. બંધ કર્યું, કારણ કે સતત {count, plural, one {# ગીત} other {# ગીતો}} વગાડી શકાયાં નહીં",
   "playerDeviceActive": "{name} · સક્રિય",

@@ -3005,6 +3005,7 @@
   "playerBlockedAll": "እዚህ ያለው እያንዳንዱ ዘፈን እርስዎ ባገዱት አርቲስት ነው",
   "playerBlockedOrSkipped": "እዚህ በራሱ የሚጫወት ምንም የለም፦ አንዳንድ ዘፈኖች እርስዎ ባገዷቸው አርቲስቶች ናቸው፣ የቀሩትን ደግሞ ቅንብሮችዎ ይዘላሉ",
   "playerCantPlayHere": "MixMusic በዚህ ኮምፒውተር ላይ ማጫወት አይችልም",
+  "playerCantPlayHereDevice": "MixMusic በዚህ መሣሪያ ላይ ማጫወት አይችልም",
   "playerCouldntPlay": "{title} ን ማጫወት አልተቻለም፦ {error}",
   "playerCouldntPlayStopped": "{title} ን ማጫወት አልተቻለም፦ {error}። በተከታታይ {count, plural, one {# ትራክ} other {# ትራኮች}} መጫወት ስላልቻሉ ቆሟል",
   "playerDeviceActive": "{name} · ንቁ",

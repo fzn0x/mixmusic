@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "כל שיר כאן הוא של אמן שחסמת",
   "playerBlockedOrSkipped": "אין כאן שום דבר שיושמע מעצמו: חלק מהשירים הם של אמנים שחסמת, ושאר השירים מדולגים לפי ההגדרות שלך",
   "playerCantPlayHere": "MixMusic לא יכולה להשמיע במחשב הזה",
+  "playerCantPlayHereDevice": "MixMusic לא יכולה להשמיע במכשיר הזה",
   "playerCouldntPlay": "לא ניתן להשמיע את {title}: {error}",
   "playerCouldntPlayStopped": "לא ניתן להשמיע את {title}: {error}. ההשמעה נעצרה, כי {count, plural, one {רצועה אחת} two {# רצועות} other {# רצועות}} ברצף לא הושמעו",
   "playerDeviceActive": "{name} · פעיל",

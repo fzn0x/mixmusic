@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "Hemengo abesti guztiak blokeatu duzun artista batenak dira",
   "playerBlockedOrSkipped": "Hemen ez dago bere kabuz jo daitekeen ezer: abesti batzuk blokeatu dituzun artistenak dira, eta gainerakoak zure ezarpenek saltatzen dituzte",
   "playerCantPlayHere": "MixMusic-ek ezin du ordenagailu honetan erreproduzitu",
+  "playerCantPlayHereDevice": "MixMusic-ek ezin du gailu honetan erreproduzitu",
   "playerCouldntPlay": "Ezin izan da {title} erreproduzitu: {error}",
   "playerCouldntPlayStopped": "Ezin izan da {title} erreproduzitu: {error}. Gelditu da, {count, plural, one {jarraian # pista ezin izan delako erreproduzitu} other {jarraian # pista ezin izan direlako erreproduzitu}}",
   "playerDeviceActive": "{name} · aktiboa",

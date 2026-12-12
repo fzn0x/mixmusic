@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "كل أغنية هنا لفنان حظرته",
   "playerBlockedOrSkipped": "لا شيء هنا يُشغَّل تلقائيًا: بعض الأغاني لفنانين حظرتهم، وتتخطى إعداداتك الباقي",
   "playerCantPlayHere": "لا يستطيع MixMusic التشغيل على هذا الكمبيوتر",
+  "playerCantPlayHereDevice": "لا يستطيع MixMusic التشغيل على هذا الجهاز",
   "playerCouldntPlay": "تعذّر تشغيل {title}: {error}",
   "playerCouldntPlayStopped": "تعذّر تشغيل {title}: {error}. توقف التشغيل، لأن {count, plural, zero {# أغنية} one {أغنية واحدة} two {أغنيتين} few {# أغانٍ} many {# أغنية} other {# أغنية}} متتالية تعذّر تشغيلها",
   "playerDeviceActive": "{name} · نشط",

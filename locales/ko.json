@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "여기 있는 곡은 모두 차단한 아티스트의 곡입니다",
   "playerBlockedOrSkipped": "여기에는 자동으로 재생될 곡이 없습니다. 일부는 차단한 아티스트의 곡이고, 나머지는 설정에 따라 건너뜁니다",
   "playerCantPlayHere": "MixMusic이 이 컴퓨터에서 재생할 수 없습니다",
+  "playerCantPlayHereDevice": "MixMusic이 이 기기에서 재생할 수 없습니다",
   "playerCouldntPlay": "{title}을(를) 재생할 수 없습니다: {error}",
   "playerCouldntPlayStopped": "{title}을(를) 재생할 수 없습니다: {error}. {count, plural, other {#곡}}이 연속으로 재생되지 않아 중지했습니다",
   "playerDeviceActive": "{name} · 활성",

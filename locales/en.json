@@ -12726,6 +12726,10 @@
   "@playerCantPlayHere": {
     "description": "A dialog as MixMusic starts, where it can't play: its details say why, then it quits."
   },
+  "playerCantPlayHereDevice": "MixMusic can't play on this device",
+  "@playerCantPlayHereDevice": {
+    "description": "The dialog playerCantPlayHere as MixMusic starts on a phone or tablet, where it can't play: its details say why, then it quits."
+  },
   "playerCouldntPlay": "Couldn't play {title}: {error}",
   "@playerCouldntPlay": {
     "description": "A notice, as a track can't play. {error} says why, as the service or the system says it.",

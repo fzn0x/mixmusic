@@ -3005,6 +3005,7 @@
   "playerBlockedAll": "මෙහි සෑම ගීතයක්ම ඔබ අවහිර කළ කලාකරුවෙකුගේ ය",
   "playerBlockedOrSkipped": "මෙහි තනිවම වාදනය විය හැකි කිසිවක් නැත: සමහර ගීත ඔබ අවහිර කළ කලාකරුවන්ගේ වන අතර ඉතිරිය ඔබේ සැකසීම් මඟ හරියි",
   "playerCantPlayHere": "MixMusic හට මෙම පරිගණකයේ වාදනය කළ නොහැක",
+  "playerCantPlayHereDevice": "MixMusic හට මෙම උපාංගයේ වාදනය කළ නොහැක",
   "playerCouldntPlay": "{title} වාදනය කළ නොහැකි විය: {error}",
   "playerCouldntPlayStopped": "{title} වාදනය කළ නොහැකි විය: {error}. පිළිවෙළින් {count, plural, one {ගීත #ක්} other {ගීත #ක්}} වාදනය කළ නොහැකි වූ නිසා නතර කරන ලදී",
   "playerDeviceActive": "{name} · සක්‍රිය",

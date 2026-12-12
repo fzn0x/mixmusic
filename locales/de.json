@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "Jeder Song hier ist von einem Künstler, den du blockiert hast",
   "playerBlockedOrSkipped": "Hier lässt sich nichts von selbst abspielen: Manche Songs sind von Künstlern, die du blockiert hast, und deine Einstellungen überspringen den Rest",
   "playerCantPlayHere": "MixMusic kann auf diesem Computer nicht abspielen",
+  "playerCantPlayHereDevice": "MixMusic kann auf diesem Gerät nicht abspielen",
   "playerCouldntPlay": "{title} konnte nicht abgespielt werden: {error}",
   "playerCouldntPlayStopped": "{title} konnte nicht abgespielt werden: {error}. Angehalten, da {count, plural, one {# Titel hintereinander nicht abgespielt werden konnte} other {# Titel hintereinander nicht abgespielt werden konnten}}",
   "playerDeviceActive": "{name} · aktiv",

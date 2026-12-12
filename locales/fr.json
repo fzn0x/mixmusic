@@ -3006,6 +3006,7 @@
   "playerBlockedAll": "Chaque titre ici est d’un artiste que vous avez bloqué",
   "playerBlockedOrSkipped": "Rien ici ne peut être lu seul : certains titres sont d’artistes que vous avez bloqués, et vos réglages ignorent le reste",
   "playerCantPlayHere": "MixMusic ne peut pas lire sur cet ordinateur",
+  "playerCantPlayHereDevice": "MixMusic ne peut pas lire sur cet appareil",
   "playerCouldntPlay": "Impossible de lire {title} : {error}",
   "playerCouldntPlayStopped": "Impossible de lire {title} : {error}. Arrêt, car {count, plural, one {# titre d’affilée n’a pas pu être lu} many {# de titres d’affilée n’ont pas pu être lus} other {# titres d’affilée n’ont pas pu être lus}}",
   "playerDeviceActive": "{name} · actif",

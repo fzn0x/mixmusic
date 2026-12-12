@@ -3005,6 +3005,7 @@
   "playerBlockedAll": "Kowace waƙa a nan ta mawaƙin da ka toshe ne",
   "playerBlockedOrSkipped": "Babu abin da zai kunna kansa a nan: wasu waƙoƙi na mawaƙan da ka toshe ne, saitunanka kuma suna tsallake sauran",
   "playerCantPlayHere": "MixMusic ba zai iya kunnawa a wannan kwamfuta ba",
+  "playerCantPlayHereDevice": "MixMusic ba zai iya kunnawa a wannan na'ura ba",
   "playerCouldntPlay": "Ba a iya kunna {title} ba: {error}",
   "playerCouldntPlayStopped": "Ba a iya kunna {title} ba: {error}. An tsaya, saboda {count, plural, one {waƙa #} other {waƙoƙi #}} a jere ba su iya kunnawa ba",
   "playerDeviceActive": "{name} · a aiki",

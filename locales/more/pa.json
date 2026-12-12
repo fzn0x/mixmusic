@@ -3005,6 +3005,7 @@
   "playerBlockedAll": "ਇੱਥੇ ਹਰ ਗੀਤ ਤੁਹਾਡੇ ਬਲੌਕ ਕੀਤੇ ਕਲਾਕਾਰ ਦਾ ਹੈ",
   "playerBlockedOrSkipped": "ਇੱਥੇ ਆਪਣੇ ਆਪ ਚੱਲਣ ਵਾਲਾ ਕੁਝ ਨਹੀਂ ਹੈ: ਕੁਝ ਗੀਤ ਤੁਹਾਡੇ ਬਲੌਕ ਕੀਤੇ ਕਲਾਕਾਰਾਂ ਦੇ ਹਨ ਅਤੇ ਬਾਕੀ ਤੁਹਾਡੀਆਂ ਸੈਟਿੰਗਾਂ ਛੱਡ ਦਿੰਦੀਆਂ ਹਨ",
   "playerCantPlayHere": "MixMusic ਇਸ ਕੰਪਿਊਟਰ ਉੱਤੇ ਨਹੀਂ ਚਲਾ ਸਕਦਾ",
+  "playerCantPlayHereDevice": "MixMusic ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਨਹੀਂ ਚਲਾ ਸਕਦਾ",
   "playerCouldntPlay": "{title} ਨਹੀਂ ਚੱਲ ਸਕਿਆ: {error}",
   "playerCouldntPlayStopped": "{title} ਨਹੀਂ ਚੱਲ ਸਕਿਆ: {error}। ਰੋਕ ਦਿੱਤਾ, ਕਿਉਂਕਿ ਲਗਾਤਾਰ {count, plural, one {# ਗੀਤ} other {# ਗੀਤ}} ਨਹੀਂ ਚੱਲ ਸਕੇ",
   "playerDeviceActive": "{name} · ਸਰਗਰਮ",

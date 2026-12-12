@@ -201,25 +201,38 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 				ui.Text(c, count(i+1)).FontSize(k.smallSize()).TextColor(sub).FontFeatures("tnum")
 			}
 		})
-		ui.Column(c).Grow(2).Basis(0).MinWidth(0).Gap(2).Children(func() {
-			ui.Row(c).Gap(6).MinWidth(0).Children(func() {
-				ui.Text(c, t.Title).FontSize(k.bodySize()).TextColor(ink).SingleLine().MinWidth(0)
-				s.explicitMark(c, t, sub)
-			})
-			switch {
-			case missing:
-				ui.Text(c, locales.TracksFileNotFound()).FontSize(k.smallSize()).TextColor(sub).SingleLine()
-			case playsAfter != "":
-				// The artists give way; the plays keep their width.
-				ui.Row(c).MinWidth(0).Gap(k.smallSize() / 4).Children(func() {
-					s.artistLine(c, key+"-artists-"+count(i), t, sub)
-					ui.Text(c, "·").FontSize(k.smallSize()).TextColor(sub).Shrink(0)
-					ui.Text(c, playsAfter).FontSize(k.smallSize()).TextColor(sub).FontFeatures("tnum").SingleLine().Shrink(0)
+		// While the list is ordered by hand, its rows drag: on a phone the
+		// words take the tap, so that a swipe from them scrolls (#1257).
+		words := func() {
+			ui.Column(c).Grow(2).Basis(0).MinWidth(0).Gap(2).Children(func() {
+				ui.Row(c).Gap(6).MinWidth(0).Children(func() {
+					ui.Text(c, t.Title).FontSize(k.bodySize()).TextColor(ink).SingleLine().MinWidth(0)
+					s.explicitMark(c, t, sub)
 				})
-			default:
-				s.artistLine(c, key+"-artists-"+count(i), t, sub)
+				switch {
+				case missing:
+					ui.Text(c, locales.TracksFileNotFound()).FontSize(k.smallSize()).TextColor(sub).SingleLine()
+				case playsAfter != "":
+					// The artists give way; the plays keep their width.
+					ui.Row(c).MinWidth(0).Gap(k.smallSize() / 4).Children(func() {
+						s.artistLine(c, key+"-artists-"+count(i), t, sub)
+						ui.Text(c, "·").FontSize(k.smallSize()).TextColor(sub).Shrink(0)
+						ui.Text(c, playsAfter).FontSize(k.smallSize()).TextColor(sub).FontFeatures("tnum").SingleLine().Shrink(0)
+					})
+				default:
+					s.artistLine(c, key+"-artists-"+count(i), t, sub)
+				}
+			})
+		}
+		if o.move == nil {
+			words()
+		} else if s.dragFace(c, key+"-face-"+count(i), t.Title, func(face ui.Element) { face.Grow(2).Basis(0) }, words) && !swiped {
+			if s.picking(key) {
+				s.pickClick(key, i, t, tracks, 0)
+			} else {
+				play()
 			}
-		})
+		}
 		if where != "" && !s.phone.on {
 			// Where the track is kept, in a column of its own, as the
 			// album's.

@@ -144,17 +144,28 @@ func (s *shell) lyricsSourceRow(c *ui.Context, i int, order []settings.LyricsSou
 	}
 	row.Children(func() {
 		s.grip(c)
-		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-			ink := k.text
-			if src.Off {
-				ink = k.muted
-			}
-			ui.Text(c, text.name).FontSize(k.bodySize()).TextColor(ink).SingleLine().MinWidth(0)
-			ui.Text(c, text.sent).FontSize(k.smallSize()).TextColor(k.muted)
-		})
 		lit := !src.Off
 		// The last source on stays on: lyrics come from somewhere.
 		last := lit && on == 1
+		// The row drags: on a phone its words take the tap, which turns
+		// the source on or off as its switch does, so that a swipe from
+		// them scrolls (#1257).
+		tapped := s.dragFace(c, "lyrics-source-face-"+src.Key, text.name, nil, func() {
+			ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
+				ink := k.text
+				if src.Off {
+					ink = k.muted
+				}
+				ui.Text(c, text.name).FontSize(k.bodySize()).TextColor(ink).SingleLine().MinWidth(0)
+				ui.Text(c, text.sent).FontSize(k.smallSize()).TextColor(k.muted)
+			})
+		})
+		if tapped && !last {
+			lit = !lit
+			next := slices.Clone(order)
+			next[i].Off = !lit
+			s.setLyricsSources(next)
+		}
 		label := text.name
 		if last {
 			label = locales.LyricsSourceLastOn(text.name)

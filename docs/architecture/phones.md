@@ -247,11 +247,33 @@ plain HTTP a phone's web view may refuse. Closing the window first ends
 the sign-in at once. Spotify tracks play on Spotify Connect there, as on
 Linux: only Windows and macOS decrypt them in MixMusic.
 
-YouTube Music's sign-in comes from a computer (#901): Google may refuse a
-sign-in in a phone's web view, and MyGo reads no cookies on phones, so
-Settings › Accounts on a phone offers a computer it controls, paired, in
-place of the sign-in window and a browser's cookies, and keeps a pasted
-Cookie header. `Remote.YouTubeSignIn` (`internal/app/youtube_remote.go`)
+YouTube Music's sign-in comes from a code or from a computer: Google may
+refuse a sign-in in a phone's web view, MyGo reads no cookies on phones,
+and a phone's browser can't copy a Cookie header to paste. So Settings ›
+Accounts on a phone offers those two, in place of the sign-in window, a
+browser's cookies and a pasted header (`youtubeSignInWays`).
+
+A code (#1216) is Google's device flow for OAuth, with an OAuth client of
+the user's own, of the type "TVs and Limited Input devices", as ytmusicapi
+signs in (`internal/youtube/oauth.go`). `RequestCode` asks Google's
+`device/code` for the scope `youtube`; `WaitForSignIn` asks its token
+endpoint at the pace it gives, slower on `slow_down`, until the user allows
+the code in their browser, refuses it, or it runs out. The session it
+gives is kept as cookies, as a browser's is, of names of MixMusic's own
+(`MIXMUSIC_OAUTH_*`) that hold the client and the refresh token, so the
+store, the switch between sessions and the sign-out of #684 keep it as
+they keep the others, and `signingCookie` knows it by its refresh token.
+Those cookies never go to YouTube: `freshAccess` renews the access token a
+minute before it ends, one renewal at a time, and `signRequestAs` sends it
+alone, as `Authorization: Bearer`, with `X-Goog-Request-Time`;
+`keepCookies` keeps none of what YouTube sets in answer. A refresh token
+Google refuses (`invalid_grant`, or the client gone) rejects the session as
+YouTube ending a cookie session does. Google asks for the account, or the
+brand channel, as the user allows the code, so `Channels` lists that one
+alone, and `UseFirstAccount` asks once. The access token isn't kept on
+disk: a session taken from the store renews one first.
+
+From a computer (#901), `Remote.YouTubeSignIn` (`internal/app/youtube_remote.go`)
 dials that computer and asks for its sign-in (`remote.Session.SignIn`,
 `FeatureSignIn`). The computer's server waits for its user beside the
 session's messages, one ask at a time, for `signInFor`, two minutes:

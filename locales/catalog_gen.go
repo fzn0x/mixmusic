@@ -2238,6 +2238,310 @@ func (msgs Messages) AccountSettingsYouTubeChannelTitle() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeChannelTitle", nil)
 }
 
+// AccountSettingsYouTubeCodeAsking says "asking Google…"
+// in the language the app shows.
+//
+// On a phone or a tablet, the button that gets a code to sign in to YouTube
+// Music with, while MixMusic asks Google for it.
+func AccountSettingsYouTubeCodeAsking() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeAsking()
+}
+
+// AccountSettingsYouTubeCodeAsking says "asking Google…"
+// in the language of msgs.
+//
+// On a phone or a tablet, the button that gets a code to sign in to YouTube
+// Music with, while MixMusic asks Google for it.
+func (msgs Messages) AccountSettingsYouTubeCodeAsking() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeAsking", nil)
+}
+
+// AccountSettingsYouTubeCodeBadClient says "Google refused the client: check its ID and secret, that its type is TVs and Limited Input devices, and that its proj…"
+// in the language the app shows.
+//
+// Why a code to sign in to YouTube Music with couldn't be had, shown in an
+// alert. TVs and Limited Input devices is the name Google Cloud's console
+// gives that type of OAuth client, and YouTube Data API the name of the
+// API: write them as Google Cloud shows them in the language, or keep them
+// in English.
+func AccountSettingsYouTubeCodeBadClient() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeBadClient()
+}
+
+// AccountSettingsYouTubeCodeBadClient says "Google refused the client: check its ID and secret, that its type is TVs and Limited Input devices, and that its proj…"
+// in the language of msgs.
+//
+// Why a code to sign in to YouTube Music with couldn't be had, shown in an
+// alert. TVs and Limited Input devices is the name Google Cloud's console
+// gives that type of OAuth client, and YouTube Data API the name of the
+// API: write them as Google Cloud shows them in the language, or keep them
+// in English.
+func (msgs Messages) AccountSettingsYouTubeCodeBadClient() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeBadClient", nil)
+}
+
+// AccountSettingsYouTubeCodeClientID says "Client ID"
+// in the language the app shows.
+//
+// The label of the field of the OAuth client's ID, in the way to sign in to
+// YouTube Music by a code. Client ID is what Google Cloud's console calls
+// it.
+func AccountSettingsYouTubeCodeClientID() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeClientID()
+}
+
+// AccountSettingsYouTubeCodeClientID says "Client ID"
+// in the language of msgs.
+//
+// The label of the field of the OAuth client's ID, in the way to sign in to
+// YouTube Music by a code. Client ID is what Google Cloud's console calls
+// it.
+func (msgs Messages) AccountSettingsYouTubeCodeClientID() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeClientID", nil)
+}
+
+// AccountSettingsYouTubeCodeClientSecret says "Client secret"
+// in the language the app shows.
+//
+// The label of the field of the OAuth client's secret, in the way to sign
+// in to YouTube Music by a code. Client secret is what Google Cloud's
+// console calls it.
+func AccountSettingsYouTubeCodeClientSecret() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeClientSecret()
+}
+
+// AccountSettingsYouTubeCodeClientSecret says "Client secret"
+// in the language of msgs.
+//
+// The label of the field of the OAuth client's secret, in the way to sign
+// in to YouTube Music by a code. Client secret is what Google Cloud's
+// console calls it.
+func (msgs Messages) AccountSettingsYouTubeCodeClientSecret() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeClientSecret", nil)
+}
+
+// AccountSettingsYouTubeCodeDenied says "you didn't allow MixMusic at Google's page. Get a new code to try again"
+// in the language the app shows.
+//
+// Why signing in to YouTube Music by a code failed, shown in an alert: the
+// user refused MixMusic at Google's page.
+func AccountSettingsYouTubeCodeDenied() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeDenied()
+}
+
+// AccountSettingsYouTubeCodeDenied says "you didn't allow MixMusic at Google's page. Get a new code to try again"
+// in the language of msgs.
+//
+// Why signing in to YouTube Music by a code failed, shown in an alert: the
+// user refused MixMusic at Google's page.
+func (msgs Messages) AccountSettingsYouTubeCodeDenied() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeDenied", nil)
+}
+
+// AccountSettingsYouTubeCodeDesc says "As a TV does: MixMusic shows a code, you type it at Google's page in your browser, and you allow MixMusic there. It n…"
+// in the language the app shows.
+//
+// On a phone or a tablet, under the title of the way to sign in to YouTube
+// Music by a code. TVs and Limited Input devices is the name Google Cloud's
+// console gives that type of OAuth client: write it as Google Cloud shows
+// it in the language, or keep it in English.
+func AccountSettingsYouTubeCodeDesc() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeDesc()
+}
+
+// AccountSettingsYouTubeCodeDesc says "As a TV does: MixMusic shows a code, you type it at Google's page in your browser, and you allow MixMusic there. It n…"
+// in the language of msgs.
+//
+// On a phone or a tablet, under the title of the way to sign in to YouTube
+// Music by a code. TVs and Limited Input devices is the name Google Cloud's
+// console gives that type of OAuth client: write it as Google Cloud shows
+// it in the language, or keep it in English.
+func (msgs Messages) AccountSettingsYouTubeCodeDesc() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeDesc", nil)
+}
+
+// AccountSettingsYouTubeCodeExpired says "the code ran out before you allowed it. Get a new code to try again"
+// in the language the app shows.
+//
+// Why signing in to YouTube Music by a code failed, shown in an alert:
+// Google's code expired before the user allowed MixMusic.
+func AccountSettingsYouTubeCodeExpired() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeExpired()
+}
+
+// AccountSettingsYouTubeCodeExpired says "the code ran out before you allowed it. Get a new code to try again"
+// in the language of msgs.
+//
+// Why signing in to YouTube Music by a code failed, shown in an alert:
+// Google's code expired before the user allowed MixMusic.
+func (msgs Messages) AccountSettingsYouTubeCodeExpired() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeExpired", nil)
+}
+
+// AccountSettingsYouTubeCodeFailed says "the sign-in by a code failed: {error}"
+// in the language the app shows.
+//
+// Why signing in to YouTube Music by a code failed, shown in an alert.
+// {error} is the error, often in English.
+func AccountSettingsYouTubeCodeFailed(error string) string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeFailed(error)
+}
+
+// AccountSettingsYouTubeCodeFailed says "the sign-in by a code failed: {error}"
+// in the language of msgs.
+//
+// Why signing in to YouTube Music by a code failed, shown in an alert.
+// {error} is the error, often in English.
+func (msgs Messages) AccountSettingsYouTubeCodeFailed(error string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeFailed", map[string]any{"error": error})
+}
+
+// AccountSettingsYouTubeCodeGet says "get a code"
+// in the language the app shows.
+//
+// On a phone or a tablet, the button that asks Google for a code to sign in
+// to YouTube Music with.
+func AccountSettingsYouTubeCodeGet() string { return In(i18n.Locale()).AccountSettingsYouTubeCodeGet() }
+
+// AccountSettingsYouTubeCodeGet says "get a code"
+// in the language of msgs.
+//
+// On a phone or a tablet, the button that asks Google for a code to sign in
+// to YouTube Music with.
+func (msgs Messages) AccountSettingsYouTubeCodeGet() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeGet", nil)
+}
+
+// AccountSettingsYouTubeCodeHint says "Set the client's publishing status to In production: while it is in Testing, Google ends the sign-in after 7 days."
+// in the language the app shows.
+//
+// A note under the way to sign in to YouTube Music by a code. Publishing
+// status, In production and Testing are the words of Google Cloud's
+// console: write them as it shows them in the language, or keep them in
+// English.
+func AccountSettingsYouTubeCodeHint() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeHint()
+}
+
+// AccountSettingsYouTubeCodeHint says "Set the client's publishing status to In production: while it is in Testing, Google ends the sign-in after 7 days."
+// in the language of msgs.
+//
+// A note under the way to sign in to YouTube Music by a code. Publishing
+// status, In production and Testing are the words of Google Cloud's
+// console: write them as it shows them in the language, or keep them in
+// English.
+func (msgs Messages) AccountSettingsYouTubeCodeHint() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeHint", nil)
+}
+
+// AccountSettingsYouTubeCodeHowTo says "how to make a client"
+// in the language the app shows.
+//
+// A link to the guide on making the OAuth client of Google Cloud that the
+// sign-in by a code needs.
+func AccountSettingsYouTubeCodeHowTo() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeHowTo()
+}
+
+// AccountSettingsYouTubeCodeHowTo says "how to make a client"
+// in the language of msgs.
+//
+// A link to the guide on making the OAuth client of Google Cloud that the
+// sign-in by a code needs.
+func (msgs Messages) AccountSettingsYouTubeCodeHowTo() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeHowTo", nil)
+}
+
+// AccountSettingsYouTubeCodeOpen says "copy and open the page"
+// in the language the app shows.
+//
+// On a phone or a tablet, the button that copies the code shown and opens
+// Google's page, where the user types it, in their browser.
+func AccountSettingsYouTubeCodeOpen() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeOpen()
+}
+
+// AccountSettingsYouTubeCodeOpen says "copy and open the page"
+// in the language of msgs.
+//
+// On a phone or a tablet, the button that copies the code shown and opens
+// Google's page, where the user types it, in their browser.
+func (msgs Messages) AccountSettingsYouTubeCodeOpen() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeOpen", nil)
+}
+
+// AccountSettingsYouTubeCodeShown says "Type this code at {url}, in your browser, and allow MixMusic there. The button below copies it and opens the page."
+// in the language the app shows.
+//
+// Under the code to sign in to YouTube Music with, on a phone or a tablet.
+// {url} is Google's address to type it at, such as
+// https://www.google.com/device.
+func AccountSettingsYouTubeCodeShown(url string) string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeShown(url)
+}
+
+// AccountSettingsYouTubeCodeShown says "Type this code at {url}, in your browser, and allow MixMusic there. The button below copies it and opens the page."
+// in the language of msgs.
+//
+// Under the code to sign in to YouTube Music with, on a phone or a tablet.
+// {url} is Google's address to type it at, such as
+// https://www.google.com/device.
+func (msgs Messages) AccountSettingsYouTubeCodeShown(url string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeShown", map[string]any{"url": url})
+}
+
+// AccountSettingsYouTubeCodeTitle says "Sign in with a code"
+// in the language the app shows.
+//
+// On a phone or a tablet, the title of the way to sign in to YouTube Music
+// by a code typed at Google's page in a browser, as a TV signs in.
+func AccountSettingsYouTubeCodeTitle() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeTitle()
+}
+
+// AccountSettingsYouTubeCodeTitle says "Sign in with a code"
+// in the language of msgs.
+//
+// On a phone or a tablet, the title of the way to sign in to YouTube Music
+// by a code typed at Google's page in a browser, as a TV signs in.
+func (msgs Messages) AccountSettingsYouTubeCodeTitle() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeTitle", nil)
+}
+
+// AccountSettingsYouTubeCodeWaiting says "Waiting for you to allow it…"
+// in the language the app shows.
+//
+// Under the code to sign in to YouTube Music with, while MixMusic waits for
+// the user to allow it at Google's page.
+func AccountSettingsYouTubeCodeWaiting() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeWaiting()
+}
+
+// AccountSettingsYouTubeCodeWaiting says "Waiting for you to allow it…"
+// in the language of msgs.
+//
+// Under the code to sign in to YouTube Music with, while MixMusic waits for
+// the user to allow it at Google's page.
+func (msgs Messages) AccountSettingsYouTubeCodeWaiting() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeWaiting", nil)
+}
+
+// AccountSettingsYouTubeCodeYours says "Your code"
+// in the language the app shows.
+//
+// Above the code to sign in to YouTube Music with, on a phone or a tablet.
+func AccountSettingsYouTubeCodeYours() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCodeYours()
+}
+
+// AccountSettingsYouTubeCodeYours says "Your code"
+// in the language of msgs.
+//
+// Above the code to sign in to YouTube Music with, on a phone or a tablet.
+func (msgs Messages) AccountSettingsYouTubeCodeYours() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCodeYours", nil)
+}
+
 // AccountSettingsYouTubeComputerButton says "Sign in from {name}"
 // in the language the app shows.
 //

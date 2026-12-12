@@ -564,6 +564,7 @@ func (a *App) youtubeSignInFrom(ctx context.Context, cookies []*http.Cookie, bro
 func (a *App) youtubeClient() *youtube.Client {
 	c := youtube.New()
 	c.HTTP, c.BaseURL = a.youtube.HTTP, a.youtube.BaseURL
+	c.DeviceCodeURL, c.TokenURL = a.youtube.DeviceCodeURL, a.youtube.TokenURL
 	return c
 }
 

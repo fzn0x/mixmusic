@@ -72,13 +72,18 @@ const maxAccounts = 10
 // names an account. A session whose first account was signed out of has
 // others still signed in. With none, YouTube ended the session:
 // ErrSessionRejected. Any other failure stops the search, as the account
-// asked as may be signed in still, and the client goes on as before.
+// asked as may be signed in still, and the client goes on as before. A
+// code's session is of the one account the user allowed, asked once.
 func (c *Client) UseFirstAccount(ctx context.Context) (Account, error) {
 	if err := c.session(); err != nil {
 		return Account{}, err
 	}
+	accounts := maxAccounts
+	if c.CodeSigned() {
+		accounts = 1
+	}
 	wasUser, wasPage := c.AuthUser(), c.Channel()
-	for i := range maxAccounts {
+	for i := range accounts {
 		c.SetAccount(i, "")
 		a, err := c.probeAccount(ctx, nil)
 		if errors.Is(err, errAccountOut) {

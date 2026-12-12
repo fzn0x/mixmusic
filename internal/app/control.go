@@ -14,6 +14,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"sync"
 	"time"
@@ -348,17 +349,38 @@ func (s *System) ControlStatus() overlay.Status { return s.OverlayStatus() }
 func (s *System) NewControlToken() error { return s.a.NewControlToken() }
 
 // ControlExample is a command to copy, with the token: "curl" or
-// "powershell".
+// "powershell". The quoting fits the system's shells.
 func (s *System) ControlExample(kind string) (string, error) {
 	token, err := s.a.controlToken()
 	if err != nil {
 		return "", err
 	}
 	st := s.OverlayStatus()
-	base := "http://" + st.Addr
+	return controlExample(runtime.GOOS, kind, token, "http://"+st.Addr), nil
+}
+
+// ControlExampleKinds are the examples that fit this system: PowerShell's
+// only on Windows, where it is the shell at hand.
+func ControlExampleKinds() []string { return controlExampleKinds(runtime.GOOS) }
+
+func controlExampleKinds(goos string) []string {
+	if goos == "windows" {
+		return []string{"curl", "powershell"}
+	}
+	return []string{"curl"}
+}
+
+// controlExample writes the command of kind for goos. On Windows curl is
+// curl.exe with double quotes, as PowerShell 5.1 makes "curl" its own
+// alias and neither it nor cmd takes single quotes; elsewhere the shells
+// take single quotes.
+func controlExample(goos, kind, token, base string) string {
 	if kind == "powershell" {
 		return "Invoke-RestMethod -Method Post -Headers @{Authorization='Bearer " + token +
-			"'} " + base + "/control/next", nil
+			"'} " + base + "/control/next"
 	}
-	return "curl -X POST -H 'Authorization: Bearer " + token + "' " + base + "/control/next", nil
+	if goos == "windows" {
+		return "curl.exe -X POST -H \"Authorization: Bearer " + token + "\" " + base + "/control/next"
+	}
+	return "curl -X POST -H 'Authorization: Bearer " + token + "' " + base + "/control/next"
 }

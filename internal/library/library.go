@@ -116,6 +116,9 @@ type Library struct {
 	// tags the tags (tags.go).
 	folders folderMemo
 	tags    tagMemo
+	// lengths are the lengths learned of tracks listed without one
+	// (length.go).
+	lengths lengths
 }
 
 // Open opens the library kept at path, and the play log beside it.
@@ -157,6 +160,7 @@ func (l *Library) IsLiked(id string) bool {
 // SetLiked likes or unlikes a track. Liking a disliked track takes the
 // dislike back.
 func (l *Library) SetLiked(t media.Track, liked bool) error {
+	t = l.lengths.fill(t)
 	err := l.file.Update(func(d *Data) error {
 		d.Liked = slices.DeleteFunc(d.Liked, func(x media.Track) bool { return x.ID == t.ID })
 		if liked {
@@ -281,6 +285,7 @@ func (l *Library) CreatePlaylist(title, description string, tracks []media.Track
 		title = "New playlist"
 	}
 	now := l.now()
+	tracks = l.filled(tracks)
 	p := Playlist{ID: newID(), Title: title, Description: strings.TrimSpace(description), Tracks: orEmpty(tracks), Created: now, Updated: now}
 	err := l.file.Update(func(d *Data) error {
 		d.Playlists = slices.Insert(d.Playlists, 0, p)
@@ -343,6 +348,7 @@ func (l *Library) DeletePlaylist(id string) error {
 
 // AddToPlaylist appends tracks to a playlist, leaving out those it has.
 func (l *Library) AddToPlaylist(id string, tracks []media.Track) error {
+	tracks = l.filled(tracks)
 	return l.editPlaylist(id, func(p *Playlist) {
 		for _, t := range tracks {
 			if !slices.ContainsFunc(p.Tracks, func(x media.Track) bool { return x.ID == t.ID }) {

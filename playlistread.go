@@ -42,7 +42,8 @@ type playlistRead struct {
 	// keeps.
 	waiting bool
 	err     error
-	// length is how long the tracks last, summed once they're all read.
+	// length is how long the tracks last, summed once they're all read, and
+	// left 0 while a track has no length.
 	length time.Duration
 	// then plays the tracks once they're all read, as the user asked while
 	// they came, unless another track started meanwhile: from is the entry
@@ -122,7 +123,7 @@ func (s *shell) readRest(r *playlistRead) {
 func (s *shell) readDone(r *playlistRead, p media.Playlist, err error) {
 	r.p, r.err, r.reading, r.waiting, r.cancel = p, err, false, false, nil
 	s.loadStamp++
-	if err == nil {
+	if err == nil && lengthsKnown(p.Tracks) {
 		r.length = total(p.Tracks)
 	}
 	if then := r.then; then != nil {

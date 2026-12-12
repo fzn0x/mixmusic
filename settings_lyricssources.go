@@ -166,6 +166,7 @@ func (s *shell) lyricsSourceRow(c *ui.Context, i int, order []settings.LyricsSou
 			next[i].Off = !lit
 			s.setLyricsSources(next)
 		}
+		s.moveButtons(c, "lyrics-source-"+src.Key, i, len(order), func(by int) { step(i + by) })
 		label := text.name
 		if last {
 			label = locales.LyricsSourceLastOn(text.name)

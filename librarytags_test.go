@@ -13,6 +13,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // focusOnRole tabs to the control of role labelled label, until it has
@@ -553,5 +554,24 @@ func TestTagsBound(t *testing.T) {
 	}
 	if _, ok := tt.AccessByRole(ui.RoleTextField, "New tag"); ok {
 		t.Error("a new tag can be named at the most tags")
+	}
+}
+
+// TestManageTagsMoveButtons moves a tag by the Move down button beside its
+// row on a TV (#1299), where a remote can't drag it nor press Alt+Down.
+func TestManageTagsMoveButtons(t *testing.T) {
+	asTV(t)
+	s := libraryShell(t)
+	ids := makeMixes(t, s, "Walk", "Run")
+	makeTag(t, s, "Work out", "red", mixMark(ids, "Run"))
+	makeTag(t, s, "Calm", "blue", mixMark(ids, "Walk"))
+	tt := testerOf(t, s, 1280, 1400)
+	show(s, tt, "/library/mixes")
+	click(t, s, tt, "Manage tags")
+	before := tagNames(s)
+	click(t, s, tt, locales.PhonePageMoveDown())
+	after := tagNames(s)
+	if len(before) != 2 || after[0] != before[1] || after[1] != before[0] {
+		t.Errorf("Move down on the first tag: %q, then %q", before, after)
 	}
 }

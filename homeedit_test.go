@@ -13,6 +13,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // homeReads answers for the services as Home reads the playlists and the
@@ -434,4 +435,30 @@ func TestEditHomeResets(t *testing.T) {
 	if got, want := homeRowOrder(tt, "Shelf 0", "Shelf 1"), []string{"Shelf 0", "Shelf 1"}; !slices.Equal(got, want) {
 		t.Errorf("reset, the edit lists %q, want %q", got, want)
 	}
+}
+
+// TestEditHomeMoveButtons moves a shelf by the Move down and Move up
+// buttons of its row on a TV, where a remote neither drags nor presses
+// Alt+Down (#1299), and shows no such buttons on a computer.
+func TestEditHomeMoveButtons(t *testing.T) {
+	titles := []string{"Shelf 0", "Shelf 1", "Shelf 2"}
+	t.Run("computer", func(t *testing.T) {
+		s, tt := homeShell(t, shelves(3, 2))
+		openHomeEdit(t, s, tt, titles...)
+		if err := tt.Click(locales.PhonePageMoveDown()); err == nil {
+			t.Error("a computer's rows have Move down buttons")
+		}
+	})
+	t.Run("tv", func(t *testing.T) {
+		asTV(t)
+		s, tt := homeShell(t, shelves(3, 2))
+		openHomeEdit(t, s, tt, titles...)
+		click(t, s, tt, locales.PhonePageMoveDown())
+		if got, want := homeRowOrder(tt, titles...), []string{"Shelf 1", "Shelf 0", "Shelf 2"}; !slices.Equal(got, want) {
+			t.Errorf("after Move down on the first row, the edit lists %q, want %q", got, want)
+		}
+		if got, want := keysOf(homeKept(t, s)), []string{"youtube:title:Shelf 1", "youtube:title:Shelf 0", "youtube:title:Shelf 2"}; !slices.Equal(got, want) {
+			t.Errorf("settings.json keeps %q, want %q", got, want)
+		}
+	})
 }

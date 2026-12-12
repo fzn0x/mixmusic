@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Otvori u usluzi {source}",
   "panelPlayNext": "Reproduciraj sljedeće",
   "panelPlayTrack": "Reproduciraj {title}",
+  "panelPlayed": "Odslušano",
   "panelPlaysNext": "{title} svira sljedeće",
   "panelQueueChanged": "Red čekanja se promijenio pa {title} ostaje izvan njega",
   "panelQueueEmpty": "Ništa nije u redu čekanja. Kad red čekanja ponestane, nastavlja radio prema onome što ste slušali.",

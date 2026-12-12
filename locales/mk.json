@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Отвори во {source}",
   "panelPlayNext": "Пушти следно",
   "panelPlayTrack": "Пушти {title}",
+  "panelPlayed": "Пуштени",
   "panelPlaysNext": "{title} свири следно",
   "panelQueueChanged": "Редицата се промени, па {title} останува надвор",
   "panelQueueEmpty": "Ништо не чека во редицата. Кога редицата ќе заврши, продолжува радио од тоа што сте го пуштиле.",

@@ -2889,6 +2889,7 @@
   "panelOpenIn": "In {source} öffnen",
   "panelPlayNext": "Als Nächstes abspielen",
   "panelPlayTrack": "{title} abspielen",
+  "panelPlayed": "Bereits gespielt",
   "panelPlaysNext": "{title} wird als Nächstes abgespielt",
   "panelQueueChanged": "Die Warteschlange hat sich geändert, daher bleibt {title} draußen",
   "panelQueueEmpty": "Nichts in der Warteschlange. Wenn sie zu Ende ist, spielt ein Radio aus dem, was du gehört hast, weiter.",

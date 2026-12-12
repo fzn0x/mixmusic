@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Ava: {source}",
   "panelPlayNext": "Mängi järgmisena",
   "panelPlayTrack": "Mängi: {title}",
+  "panelPlayed": "Mängitud",
   "panelPlaysNext": "{title} mängib järgmisena",
   "panelQueueChanged": "Järjekord muutus, seega {title} jääb väljapoole",
   "panelQueueEmpty": "Järjekorras pole midagi. Kui järjekord saab otsa, jätkab sinu mängitu raadio.",

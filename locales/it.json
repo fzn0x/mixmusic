@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Apri in {source}",
   "panelPlayNext": "Riproduci come successivo",
   "panelPlayTrack": "Riproduci {title}",
+  "panelPlayed": "Già riprodotti",
   "panelPlaysNext": "{title} sarà il prossimo",
   "panelQueueChanged": "La coda è cambiata, quindi {title} resta fuori",
   "panelQueueEmpty": "Nessun brano in coda. Quando la coda finisce, prosegue una radio di ciò che hai riprodotto.",

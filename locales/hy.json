@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Բացել այստեղ՝ {source}",
   "panelPlayNext": "Նվագարկել հաջորդը",
   "panelPlayTrack": "Նվագարկել «{title}»",
+  "panelPlayed": "Նվագարկված",
   "panelPlaysNext": "«{title}» կհնչի հաջորդը",
   "panelQueueChanged": "Հերթը փոխվել է, ուստի «{title}» մնում է դրսում",
   "panelQueueEmpty": "Հերթում ոչինչ չկա։ Երբ հերթն ավարտվի, Ձեր նվագարկածից ռադիոն կշարունակի։",

@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Отваряне в {source}",
   "panelPlayNext": "Пускане като следваща",
   "panelPlayTrack": "Пускане на {title}",
+  "panelPlayed": "Пуснати",
   "panelPlaysNext": "{title} се пуска следваща",
   "panelQueueChanged": "Опашката се промени, затова {title} остава извън нея",
   "panelQueueEmpty": "Нищо в опашката. Когато опашката свърши, продължава радио от пуснатото.",

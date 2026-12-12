@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Avaa palvelussa {source}",
   "panelPlayNext": "Toista seuraavaksi",
   "panelPlayTrack": "Toista {title}",
+  "panelPlayed": "Toistetut",
   "panelPlaysNext": "{title} soi seuraavaksi",
   "panelQueueChanged": "Jono muuttui, joten {title} jää sen ulkopuolelle",
   "panelQueueEmpty": "Jonossa ei ole mitään. Kun jono loppuu, toistamasi pohjalta tehty radio jatkaa.",

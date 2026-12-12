@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Відкрити в {source}",
   "panelPlayNext": "Відтворити наступним",
   "panelPlayTrack": "Відтворити {title}",
+  "panelPlayed": "Прослухані",
   "panelPlaysNext": "{title} відтворюється наступним",
   "panelQueueChanged": "Черга змінилася, тому {title} залишається поза нею",
   "panelQueueEmpty": "У черзі нічого немає. Коли черга закінчиться, радіо за тим, що ви слухали, продовжить відтворення.",

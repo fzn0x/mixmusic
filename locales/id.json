@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Buka di {source}",
   "panelPlayNext": "Putar berikutnya",
   "panelPlayTrack": "Putar {title}",
+  "panelPlayed": "Sudah diputar",
   "panelPlaysNext": "{title} diputar berikutnya",
   "panelQueueChanged": "Antrean berubah, jadi {title} tetap di luar",
   "panelQueueEmpty": "Tidak ada yang diantrekan. Saat antrean habis, radio dari lagu yang Anda putar akan melanjutkan.",

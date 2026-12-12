@@ -2888,6 +2888,7 @@
   "panelOpenIn": "Fungua katika {source}",
   "panelPlayNext": "Cheza inayofuata",
   "panelPlayTrack": "Cheza {title}",
+  "panelPlayed": "Vilivyochezwa",
   "panelPlaysNext": "Kinachofuata: {title}",
   "panelQueueChanged": "Foleni imebadilika, kwa hiyo {title} inabaki nje yake",
   "panelQueueEmpty": "Hakuna kilicho kwenye foleni. Foleni ikiisha, redio ya ulichocheza huendelea.",

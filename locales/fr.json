@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Ouvrir dans {source}",
   "panelPlayNext": "Lire ensuite",
   "panelPlayTrack": "Lire {title}",
+  "panelPlayed": "Déjà écouté",
   "panelPlaysNext": "{title} sera lu ensuite",
   "panelQueueChanged": "La file d’attente a changé, donc {title} reste à l’extérieur",
   "panelQueueEmpty": "Rien en attente. Quand la file est épuisée, une radio de ce que vous avez écouté prend le relais.",

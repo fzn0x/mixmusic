@@ -12229,6 +12229,10 @@
       }
     }
   },
+  "panelPlayed": "Played",
+  "@panelPlayed": {
+    "description": "In Up next, the heading of the songs and episodes of the queue played before the one playing, listed above Now playing."
+  },
   "panelPlaysNext": "{title} plays next",
   "@panelPlaysNext": {
     "placeholders": {

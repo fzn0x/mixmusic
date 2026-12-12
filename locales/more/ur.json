@@ -2888,6 +2888,7 @@
   "panelOpenIn": "{source} میں کھولیں",
   "panelPlayNext": "اگلا چلائیں",
   "panelPlayTrack": "{title} چلائیں",
+  "panelPlayed": "سنی ہوئی",
   "panelPlaysNext": "{title} اگلا چلے گا",
   "panelQueueChanged": "قطار بدل گئی ہے، اس لیے {title} باہر ہی رہے گا",
   "panelQueueEmpty": "قطار میں کچھ نہیں۔ قطار ختم ہونے پر آپ کی چلائی ہوئی چیزوں کا ریڈیو جاری رہتا ہے۔",

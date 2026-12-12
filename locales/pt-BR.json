@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Abrir no {source}",
   "panelPlayNext": "Tocar a seguir",
   "panelPlayTrack": "Tocar {title}",
+  "panelPlayed": "Já ouvidos",
   "panelPlaysNext": "{title} toca a seguir",
   "panelQueueChanged": "A fila mudou, então {title} fica de fora",
   "panelQueueEmpty": "Nada na fila. Quando a fila acabar, um rádio do que você tocou continua.",

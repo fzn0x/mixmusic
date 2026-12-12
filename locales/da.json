@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Åbn i {source}",
   "panelPlayNext": "Afspil som næste",
   "panelPlayTrack": "Afspil {title}",
+  "panelPlayed": "Afspillet",
   "panelPlaysNext": "{title} afspilles som det næste",
   "panelQueueChanged": "Køen er ændret, så {title} forbliver udenfor",
   "panelQueueEmpty": "Intet i køen. Når køen løber tør, fortsætter en radio ud fra det, du har afspillet.",

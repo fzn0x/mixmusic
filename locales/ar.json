@@ -2889,6 +2889,7 @@
   "panelOpenIn": "فتح في {source}",
   "panelPlayNext": "تشغيل التالي",
   "panelPlayTrack": "تشغيل {title}",
+  "panelPlayed": "تم تشغيلها",
   "panelPlaysNext": "سيُشغَّل {title} تاليًا",
   "panelQueueChanged": "تغيّرت قائمة الانتظار، لذا يبقى {title} خارجها",
   "panelQueueEmpty": "لا شيء في قائمة الانتظار. عندما تنفد، يستمر التشغيل براديو مبني على ما شغّلته.",

@@ -2888,6 +2888,7 @@
   "panelOpenIn": "{source} मा खोल्नुहोस्",
   "panelPlayNext": "अर्कोमा बजाउनुहोस्",
   "panelPlayTrack": "{title} बजाउनुहोस्",
+  "panelPlayed": "बजाइएका",
   "panelPlaysNext": "{title} अर्कोमा बज्छ",
   "panelQueueChanged": "लाम बदलियो, त्यसैले {title} लामबाहिरै रहन्छ",
   "panelQueueEmpty": "लाममा केही छैन। लाम सकिएपछि, तपाईंले बजाएका कुराको रेडियो जारी रहन्छ।",

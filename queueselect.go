@@ -51,6 +51,10 @@ func (s *shell) clearQueuePicks() { s.queuePicks = queuePicks{} }
 // selects the entries from the anchor to it. Without either, it selects
 // or lets go once some are, and does nothing otherwise.
 func (s *shell) queuePickClick(i int, uid string, mods ui.Modifiers) {
+	if i < s.st.Index {
+		// A played entry isn't selected: the queue moved on from it.
+		return
+	}
 	switch {
 	case mods&ui.Shift != 0:
 		s.queuePickRange(i)

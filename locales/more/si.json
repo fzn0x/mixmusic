@@ -2888,6 +2888,7 @@
   "panelOpenIn": "{source} හි විවෘත කරන්න",
   "panelPlayNext": "ඊළඟට වාදනය කරන්න",
   "panelPlayTrack": "{title} වාදනය කරන්න",
+  "panelPlayed": "වාදනය කළ ඒවා",
   "panelPlaysNext": "{title} ඊළඟට වාදනය වේ",
   "panelQueueChanged": "පෝලිම වෙනස් විය, ඒ නිසා {title} පෝලිමෙන් පිටතම පවතී",
   "panelQueueEmpty": "පෝලිමේ කිසිවක් නැත. පෝලිම අවසන් වූ විට, ඔබ වාදනය කළ දෙයෙහි රේඩියෝවක් දිගටම යයි.",

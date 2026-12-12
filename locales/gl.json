@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Abrir en {source}",
   "panelPlayNext": "Reproducir a continuación",
   "panelPlayTrack": "Reproducir {title}",
+  "panelPlayed": "Xa reproducido",
   "panelPlaysNext": "{title} reprodúcese a continuación",
   "panelQueueChanged": "A cola cambiou, así que {title} queda fóra",
   "panelQueueEmpty": "Non hai nada na cola. Cando a cola se esgote, continúa unha radio do que reproduciches.",

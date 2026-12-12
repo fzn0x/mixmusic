@@ -2888,6 +2888,7 @@
   "panelOpenIn": "{source}-ൽ തുറക്കുക",
   "panelPlayNext": "അടുത്തതായി പ്ലേ ചെയ്യുക",
   "panelPlayTrack": "{title} പ്ലേ ചെയ്യുക",
+  "panelPlayed": "പ്ലേ ചെയ്തവ",
   "panelPlaysNext": "{title} അടുത്തതായി പ്ലേ ചെയ്യും",
   "panelQueueChanged": "ക്യൂ മാറിയതിനാൽ {title} ക്യൂവിന് പുറത്തുതന്നെ തുടരുന്നു",
   "panelQueueEmpty": "ക്യൂവിൽ ഒന്നുമില്ല. ക്യൂ തീരുമ്പോൾ, നിങ്ങൾ പ്ലേ ചെയ്തതിന്റെ ഒരു റേഡിയോ തുടരും.",

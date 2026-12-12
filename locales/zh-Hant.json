@@ -2889,6 +2889,7 @@
   "panelOpenIn": "在 {source} 開啟",
   "panelPlayNext": "接著播放",
   "panelPlayTrack": "播放 {title}",
+  "panelPlayed": "已播放",
   "panelPlaysNext": "接著播放 {title}",
   "panelQueueChanged": "佇列已變更，因此 {title} 不會放回",
   "panelQueueEmpty": "佇列中沒有內容。佇列播完後，會接著播放根據你播放過的內容產生的電台。",

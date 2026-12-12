@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Otwórz w {source}",
   "panelPlayNext": "Odtwórz jako następny",
   "panelPlayTrack": "Odtwórz {title}",
+  "panelPlayed": "Odtworzone",
   "panelPlaysNext": "{title} zagra jako następny",
   "panelQueueChanged": "Kolejka się zmieniła, więc {title} zostaje poza nią",
   "panelQueueEmpty": "Nic w kolejce. Gdy kolejka się skończy, gra dalej radio na podstawie tego, co odtwarzano.",

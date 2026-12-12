@@ -2888,6 +2888,7 @@
   "panelOpenIn": "Buɗe a {source}",
   "panelPlayNext": "Kunna na gaba",
   "panelPlayTrack": "Kunna {title}",
+  "panelPlayed": "An kunna",
   "panelPlaysNext": "{title} zai kunna na gaba",
   "panelQueueChanged": "Jerin gaba ya canja, don haka {title} ya ci gaba da zama a waje",
   "panelQueueEmpty": "Babu komai a jerin gaba. Idan jerin gaba ya ƙare, rediyo na abin da ka kunna yana ci gaba.",

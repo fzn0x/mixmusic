@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Άνοιγμα στο {source}",
   "panelPlayNext": "Αναπαραγωγή ως επόμενο",
   "panelPlayTrack": "Αναπαραγωγή του {title}",
+  "panelPlayed": "Παίχτηκαν",
   "panelPlaysNext": "Το {title} παίζει επόμενο",
   "panelQueueChanged": "Η ουρά άλλαξε, οπότε το {title} μένει εκτός",
   "panelQueueEmpty": "Η ουρά είναι κενή. Όταν τελειώσει η ουρά, συνεχίζει ένα ραδιόφωνο από ό,τι παίξατε.",

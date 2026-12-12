@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Megnyitás itt: {source}",
   "panelPlayNext": "Lejátszás következőként",
   "panelPlayTrack": "{title} lejátszása",
+  "panelPlayed": "Lejátszott",
   "panelPlaysNext": "A(z) {title} szól következőként",
   "panelQueueChanged": "A lejátszási sor megváltozott, ezért a(z) {title} kimarad belőle",
   "panelQueueEmpty": "Nincs semmi a sorban. Amikor a lejátszási sor elfogy, a lejátszottak rádiója folytatja.",

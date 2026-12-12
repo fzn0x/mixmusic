@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Otvoriť v {source}",
   "panelPlayNext": "Prehrať ako ďalšie",
   "panelPlayTrack": "Prehrať {title}",
+  "panelPlayed": "Prehrané",
   "panelPlaysNext": "{title} sa prehrá ako ďalšie",
   "panelQueueChanged": "Poradie sa zmenilo, preto {title} ostáva mimo neho",
   "panelQueueEmpty": "Nič nie je v poradí. Keď poradie dôjde, pokračuje rádio z toho, čo ste prehrávali.",

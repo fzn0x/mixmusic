@@ -38972,6 +38972,22 @@ func (msgs Messages) PanelPlayTrack(title string) string {
 	return Catalog.Format(msgs.locale, "panelPlayTrack", map[string]any{"title": title})
 }
 
+// PanelPlayed says "Played"
+// in the language the app shows.
+//
+// In Up next, the heading of the songs and episodes of the queue played
+// before the one playing, listed above Now playing.
+func PanelPlayed() string { return In(i18n.Locale()).PanelPlayed() }
+
+// PanelPlayed says "Played"
+// in the language of msgs.
+//
+// In Up next, the heading of the songs and episodes of the queue played
+// before the one playing, listed above Now playing.
+func (msgs Messages) PanelPlayed() string {
+	return Catalog.Format(msgs.locale, "panelPlayed", nil)
+}
+
 // PanelPlaysNext says "{title} plays next"
 // in the language the app shows.
 func PanelPlaysNext(title string) string { return In(i18n.Locale()).PanelPlaysNext(title) }

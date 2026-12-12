@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Abrir em {source}",
   "panelPlayNext": "Reproduzir a seguir",
   "panelPlayTrack": "Reproduzir {title}",
+  "panelPlayed": "Já reproduzidos",
   "panelPlaysNext": "{title} é reproduzida a seguir",
   "panelQueueChanged": "A fila mudou, por isso {title} fica de fora",
   "panelQueueEmpty": "Nada na fila. Quando a fila acabar, continua uma rádio do que reproduziu.",

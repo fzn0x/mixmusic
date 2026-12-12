@@ -2889,6 +2889,7 @@
   "panelOpenIn": "{source} üzerinde aç",
   "panelPlayNext": "Sonra çal",
   "panelPlayTrack": "{title} çal",
+  "panelPlayed": "Çalınanlar",
   "panelPlaysNext": "{title} sonra çalacak",
   "panelQueueChanged": "Sıra değişti, bu yüzden {title} dışarıda kalıyor",
   "panelQueueEmpty": "Sırada bir şey yok. Sıra bitince çaldıklarınızın radyosu devam eder.",

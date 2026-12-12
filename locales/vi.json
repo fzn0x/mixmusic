@@ -2889,6 +2889,7 @@
   "panelOpenIn": "Mở trong {source}",
   "panelPlayNext": "Phát tiếp theo",
   "panelPlayTrack": "Phát {title}",
+  "panelPlayed": "Đã phát",
   "panelPlaysNext": "{title} sẽ phát tiếp theo",
   "panelQueueChanged": "Hàng đợi đã thay đổi nên {title} vẫn ở ngoài",
   "panelQueueEmpty": "Không có gì trong hàng đợi. Khi hàng đợi hết, một radio từ những gì bạn đã phát sẽ tiếp tục.",

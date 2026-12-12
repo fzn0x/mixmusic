@@ -3016,6 +3016,7 @@
   "playerBlockedAll": "ఇక్కడ ప్రతి పాట మీరు బ్లాక్ చేసిన ఆర్టిస్ట్‌ది",
   "playerBlockedOrSkipped": "ఇక్కడ దానంతట అదే ప్లే అయ్యేది ఏదీ లేదు: కొన్ని పాటలు మీరు బ్లాక్ చేసిన ఆర్టిస్టులవి, మిగిలినవాటిని మీ సెట్టింగ్‌లు దాటవేస్తాయి",
   "playerCantPlayHere": "MixMusic ఈ కంప్యూటర్‌లో ప్లే చేయలేదు",
+  "playerCantPlayHereDevice": "MixMusic ఈ పరికరంలో ప్లే చేయలేదు",
   "playerCouldntPlay": "{title}ను ప్లే చేయలేకపోయింది: {error}",
   "playerCouldntPlayStopped": "{title}ను ప్లే చేయలేకపోయింది: {error}. వరుసగా {count, plural, one {# ట్రాక్} other {# ట్రాక్‌లు}} ప్లే కానందున ఆపివేయబడింది",
   "playerDeviceActive": "{name} · యాక్టివ్",

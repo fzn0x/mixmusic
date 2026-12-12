@@ -3016,6 +3016,7 @@
   "playerBlockedAll": "Lahat ng kanta rito ay sa artist na na-block mo",
   "playerBlockedOrSkipped": "Walang puwedeng tumugtog nang kusa rito: may mga kantang sa artist na na-block mo, at nilalaktawan ng mga setting mo ang iba",
   "playerCantPlayHere": "Hindi makapag-play ang MixMusic sa computer na ito",
+  "playerCantPlayHereDevice": "Hindi makapag-play ang MixMusic sa device na ito",
   "playerCouldntPlay": "Hindi ma-play ang {title}: {error}",
   "playerCouldntPlayStopped": "Hindi ma-play ang {title}: {error}. Huminto, dahil hindi na-play ang {count, plural, one {# track} other {# track}} nang sunod-sunod",
   "playerDeviceActive": "{name} · aktibo",

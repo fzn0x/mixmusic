@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Alle sange her er af en kunstner, du har blokeret",
   "playerBlockedOrSkipped": "Intet her kan afspilles af sig selv: nogle sange er af kunstnere, du har blokeret, og dine indstillinger springer resten over",
   "playerCantPlayHere": "MixMusic kan ikke afspille på denne computer",
+  "playerCantPlayHereDevice": "MixMusic kan ikke afspille på denne enhed",
   "playerCouldntPlay": "Kunne ikke afspille {title}: {error}",
   "playerCouldntPlayStopped": "Kunne ikke afspille {title}: {error}. Stoppet, da {count, plural, one {# nummer} other {# numre}} i træk ikke kunne afspilles",
   "playerDeviceActive": "{name} · aktiv",

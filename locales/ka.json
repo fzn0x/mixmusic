@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "აქ ყოველი სიმღერა თქვენ დაბლოკილი შემსრულებლისაა",
   "playerBlockedOrSkipped": "აქ თავისით დასაკრავი არაფერია: ზოგი სიმღერა თქვენ დაბლოკილი შემსრულებლისაა, დანარჩენს კი თქვენი პარამეტრები გამოტოვებს",
   "playerCantPlayHere": "MixMusic ამ კომპიუტერზე დაკვრას ვერ ახერხებს",
+  "playerCantPlayHereDevice": "MixMusic ამ მოწყობილობაზე დაკვრას ვერ ახერხებს",
   "playerCouldntPlay": "„{title}“ ვერ დაიკრა: {error}",
   "playerCouldntPlayStopped": "„{title}“ ვერ დაიკრა: {error}. დაკვრა შეწყდა, რადგან ზედიზედ {count, plural, one {# ტრეკი} other {# ტრეკი}} ვერ დაიკრა",
   "playerDeviceActive": "{name} · აქტიური",

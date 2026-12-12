@@ -3016,6 +3016,7 @@
   "playerBlockedAll": "ဤနေရာရှိ သီချင်းတိုင်းသည် သင်ပိတ်ပင်ထားသော အနုပညာရှင်၏ သီချင်းများဖြစ်သည်",
   "playerBlockedOrSkipped": "ဤနေရာတွင် ကိုယ်တိုင်ဖွင့်နိုင်သည့်အရာ မရှိပါ - သီချင်းအချို့သည် သင်ပိတ်ပင်ထားသော အနုပညာရှင်များ၏ဖြစ်ပြီး ကျန်သည်များကို သင့်ဆက်တင်များက ကျော်ပါသည်",
   "playerCantPlayHere": "MixMusic သည် ဤကွန်ပျူတာပေါ်တွင် မဖွင့်နိုင်ပါ",
+  "playerCantPlayHereDevice": "MixMusic သည် ဤစက်ပစ္စည်းပေါ်တွင် မဖွင့်နိုင်ပါ",
   "playerCouldntPlay": "{title} ကို ဖွင့်၍ မရပါ - {error}",
   "playerCouldntPlayStopped": "{title} ကို ဖွင့်၍ မရပါ - {error}။ {count, plural, other {သီချင်း # ပုဒ်}} ဆက်တိုက် မဖွင့်နိုင်သဖြင့် ရပ်လိုက်သည်",
   "playerDeviceActive": "{name} · အသုံးပြုနေသည်",

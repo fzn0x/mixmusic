@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Vsaka pesem tukaj je izvajalca, ki ste ga blokirali",
   "playerBlockedOrSkipped": "Tukaj se nič ne more predvajati samo: nekatere pesmi so izvajalcev, ki ste jih blokirali, preostale pa preskoči vaše nastavitve",
   "playerCantPlayHere": "MixMusic v tem računalniku ne more predvajati",
+  "playerCantPlayHereDevice": "MixMusic v tej napravi ne more predvajati",
   "playerCouldntPlay": "Skladbe »{title}« ni bilo mogoče predvajati: {error}",
   "playerCouldntPlayStopped": "Skladbe »{title}« ni bilo mogoče predvajati: {error}. Ustavljeno, ker {count, plural, one {# skladbe zapored ni bilo mogoče} two {# skladb zapored ni bilo mogoče} few {# skladb zapored ni bilo mogoče} other {# skladb zapored ni bilo mogoče}} predvajati",
   "playerDeviceActive": "{name} · aktivna",

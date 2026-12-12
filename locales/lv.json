@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Katra dziesma šeit ir izpildītājam, kuru esi bloķējis",
   "playerBlockedOrSkipped": "Šeit nekas neatskaņosies pats: dažas dziesmas ir izpildītājiem, kurus esi bloķējis, bet pārējās izlaiž tavi iestatījumi",
   "playerCantPlayHere": "MixMusic šajā datorā nevar atskaņot",
+  "playerCantPlayHereDevice": "MixMusic šajā ierīcē nevar atskaņot",
   "playerCouldntPlay": "Neizdevās atskaņot {title}: {error}",
   "playerCouldntPlayStopped": "Neizdevās atskaņot {title}: {error}. Apturēts, jo pēc kārtas nevarēja atskaņot {count, plural, zero {# dziesmas} one {# dziesmu} other {# dziesmas}}",
   "playerDeviceActive": "{name} · aktīva",

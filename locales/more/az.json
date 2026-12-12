@@ -3016,6 +3016,7 @@
   "playerBlockedAll": "Buradakı hər mahnı sizin blokladığınız ifaçıya məxsusdur",
   "playerBlockedOrSkipped": "Burada öz-özünə oxunacaq heç nə yoxdur: bəzi mahnılar blokladığınız ifaçılarındır, qalanını isə ayarlarınız keçir",
   "playerCantPlayHere": "MixMusic bu kompüterdə oxuda bilmir",
+  "playerCantPlayHereDevice": "MixMusic bu cihazda oxuda bilmir",
   "playerCouldntPlay": "Oxutmaq alınmadı: {title}. {error}",
   "playerCouldntPlayStopped": "Oxutmaq alınmadı: {title}. {error}. Ardıcıl {count, plural, one {# mahnı} other {# mahnı}} oxuna bilmədiyi üçün dayandırıldı",
   "playerDeviceActive": "{name} · aktiv",

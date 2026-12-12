@@ -3016,6 +3016,7 @@
   "playerBlockedAll": "Kila wimbo hapa ni wa msanii uliyemzuia",
   "playerBlockedOrSkipped": "Hakuna cha kucheza chenyewe hapa: baadhi ya nyimbo ni za wasanii uliowazuia, na mipangilio yako inaruka zilizobaki",
   "playerCantPlayHere": "MixMusic haiwezi kucheza kwenye kompyuta hii",
+  "playerCantPlayHereDevice": "MixMusic haiwezi kucheza kwenye kifaa hiki",
   "playerCouldntPlay": "Imeshindwa kucheza {title}: {error}",
   "playerCouldntPlayStopped": "Imeshindwa kucheza {title}: {error}. Imesimama, kwa kuwa {count, plural, one {wimbo #} other {nyimbo #}} mfululizo hazikuweza kucheza",
   "playerDeviceActive": "{name} · kinatumika",

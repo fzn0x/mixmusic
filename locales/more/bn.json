@@ -3016,6 +3016,7 @@
   "playerBlockedAll": "এখানকার প্রতিটি গান আপনার ব্লক করা শিল্পীর",
   "playerBlockedOrSkipped": "এখানে নিজে থেকে চলার মতো কিছু নেই: কিছু গান আপনার ব্লক করা শিল্পীর, বাকিগুলো আপনার সেটিংস স্কিপ করে",
   "playerCantPlayHere": "MixMusic এই কম্পিউটারে বাজাতে পারে না",
+  "playerCantPlayHereDevice": "MixMusic এই ডিভাইসে বাজাতে পারে না",
   "playerCouldntPlay": "{title} বাজানো যায়নি: {error}",
   "playerCouldntPlayStopped": "{title} বাজানো যায়নি: {error}। থামানো হয়েছে, কারণ পরপর {count, plural, one {#টি গান} other {#টি গান}} বাজানো যায়নি",
   "playerDeviceActive": "{name} · সক্রিয়",

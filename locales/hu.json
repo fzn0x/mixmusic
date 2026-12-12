@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Itt minden dal egy általad letiltott előadótól való",
   "playerBlockedOrSkipped": "Itt nincs semmi, ami magától lejátszódna: egyes dalok általad letiltott előadóktól valók, a többit pedig a beállításaid kihagyják",
   "playerCantPlayHere": "A MixMusic nem tud lejátszani ezen a számítógépen",
+  "playerCantPlayHereDevice": "A MixMusic nem tud lejátszani ezen az eszközön",
   "playerCouldntPlay": "Nem játszható le: {title}: {error}",
   "playerCouldntPlayStopped": "Nem játszható le: {title}: {error}. Leállítva, mert egymás után {count, plural, one {# szám} other {# szám}} nem volt lejátszható",
   "playerDeviceActive": "{name} · aktív",

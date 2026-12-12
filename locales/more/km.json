@@ -3016,6 +3016,7 @@
   "playerBlockedAll": "រាល់បទនៅទីនេះជារបស់សិល្បករដែលអ្នកបានរារាំង",
   "playerBlockedOrSkipped": "គ្មានអ្វីអាចចាក់ដោយខ្លួនឯងនៅទីនេះទេ៖ បទខ្លះជារបស់សិល្បករដែលអ្នកបានរារាំង ហើយការកំណត់របស់អ្នករំលងបទដែលនៅសល់",
   "playerCantPlayHere": "MixMusic មិនអាចចាក់នៅលើកុំព្យូទ័រនេះបានទេ",
+  "playerCantPlayHereDevice": "MixMusic មិនអាចចាក់នៅលើឧបករណ៍នេះបានទេ",
   "playerCouldntPlay": "មិនអាចចាក់ {title} បានទេ៖ {error}",
   "playerCouldntPlayStopped": "មិនអាចចាក់ {title} បានទេ៖ {error}។ បានឈប់ ព្រោះ {count, plural, other {# បទ}} ជាប់គ្នាមិនអាចចាក់បាន",
   "playerDeviceActive": "{name} · សកម្ម",

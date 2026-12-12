@@ -132,8 +132,12 @@ func (a *App) keepYTDLPCurrent() {
 func (a *App) openMain(hidden bool) *mygo.Window {
 	if _, err := a.startGoPlayer(); err != nil {
 		log.Printf("mixmusic: can't play: %v", err)
+		cant := locales.PlayerCantPlayHere()
+		if onPhone {
+			cant = locales.PlayerCantPlayHereDevice()
+		}
 		_, _ = mygo.Dialog.Message(mygo.MessageOptions{Type: mygo.MessageError, Title: "MixMusic",
-			Message: locales.PlayerCantPlayHere(), Detail: ErrorWords(err)})
+			Message: cant, Detail: ErrorWords(err)})
 		mygo.App.Quit()
 		return nil
 	}

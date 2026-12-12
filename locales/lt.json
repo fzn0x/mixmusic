@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Kiekviena čia esanti daina yra jūsų užblokuoto atlikėjo",
   "playerBlockedOrSkipped": "Čia nėra nieko, kas grotų pats: kai kurios dainos yra jūsų užblokuotų atlikėjų, o likusias praleidžia jūsų nustatymai",
   "playerCantPlayHere": "MixMusic negali groti šiame kompiuteryje",
+  "playerCantPlayHereDevice": "MixMusic negali groti šiame įrenginyje",
   "playerCouldntPlay": "Nepavyko groti {title}: {error}",
   "playerCouldntPlayStopped": "Nepavyko groti {title}: {error}. Sustabdyta, nes iš eilės nepavyko groti {count, plural, one {# takelio} few {# takelių} many {# takelio} other {# takelių}}",
   "playerDeviceActive": "{name} · aktyvus",

@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Każda piosenka tutaj jest zablokowanego przez Ciebie wykonawcy",
   "playerBlockedOrSkipped": "Nic tutaj nie odtworzy się samo: część piosenek pochodzi od zablokowanych wykonawców, a resztę pomijają Twoje ustawienia",
   "playerCantPlayHere": "MixMusic nie może odtwarzać na tym komputerze",
+  "playerCantPlayHereDevice": "MixMusic nie może odtwarzać na tym urządzeniu",
   "playerCouldntPlay": "Nie udało się odtworzyć {title}: {error}",
   "playerCouldntPlayStopped": "Nie udało się odtworzyć {title}: {error}. Zatrzymano, bo nie udało się odtworzyć {count, plural, one {# utworu} few {# utworów} many {# utworów} other {# utworu}} z rzędu",
   "playerDeviceActive": "{name} · aktywne",

@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Setiap lagu di sini dibawakan artis yang Anda blokir",
   "playerBlockedOrSkipped": "Tidak ada yang bisa diputar otomatis di sini: sebagian lagu dibawakan artis yang Anda blokir, dan sisanya dilewati oleh pengaturan Anda",
   "playerCantPlayHere": "MixMusic tidak bisa memutar di komputer ini",
+  "playerCantPlayHereDevice": "MixMusic tidak bisa memutar di perangkat ini",
   "playerCouldntPlay": "Tidak bisa memutar {title}: {error}",
   "playerCouldntPlayStopped": "Tidak bisa memutar {title}: {error}. Dihentikan, karena {count, plural, other {# lagu}} berturut-turut tidak bisa diputar",
   "playerDeviceActive": "{name} · aktif",

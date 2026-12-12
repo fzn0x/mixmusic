@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Свака песма овде је извођача кога сте блокирали",
   "playerBlockedOrSkipped": "Овде ништа не може да се пусти само од себе: неке песме су извођача које сте блокирали, а остале прескачу ваша подешавања",
   "playerCantPlayHere": "MixMusic не може да пушта на овом рачунару",
+  "playerCantPlayHereDevice": "MixMusic не може да пушта на овом уређају",
   "playerCouldntPlay": "„{title}” није могло да се пусти: {error}",
   "playerCouldntPlayStopped": "„{title}” није могло да се пусти: {error}. Заустављено, јер {count, plural, one {# нумера заредом није могла} few {# нумере заредом нису могле} other {# нумера заредом није могло}} да се пусти",
   "playerDeviceActive": "{name} · активан",

@@ -3016,6 +3016,7 @@
   "playerBlockedAll": "ಇಲ್ಲಿರುವ ಪ್ರತಿ ಹಾಡು ನೀವು ನಿರ್ಬಂಧಿಸಿದ ಕಲಾವಿದರದ್ದು",
   "playerBlockedOrSkipped": "ಇಲ್ಲಿ ತಾನಾಗಿ ಪ್ಲೇ ಆಗುವಂಥದ್ದು ಏನೂ ಇಲ್ಲ: ಕೆಲವು ಹಾಡುಗಳು ನೀವು ನಿರ್ಬಂಧಿಸಿದ ಕಲಾವಿದರದ್ದು, ಉಳಿದವನ್ನು ನಿಮ್ಮ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಬಿಟ್ಟುಬಿಡುತ್ತವೆ",
   "playerCantPlayHere": "MixMusic ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಪ್ಲೇ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ",
+  "playerCantPlayHereDevice": "MixMusic ಈ ಸಾಧನದಲ್ಲಿ ಪ್ಲೇ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ",
   "playerCouldntPlay": "{title} ಅನ್ನು ಪ್ಲೇ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {error}",
   "playerCouldntPlayStopped": "{title} ಅನ್ನು ಪ್ಲೇ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {error}. ಸತತ {count, plural, one {# ಹಾಡು} other {# ಹಾಡುಗಳು}} ಪ್ಲೇ ಆಗದ ಕಾರಣ ನಿಲ್ಲಿಸಲಾಗಿದೆ",
   "playerDeviceActive": "{name} · ಸಕ್ರಿಯ",

@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Alla låtar här är av en artist du har blockerat",
   "playerBlockedOrSkipped": "Inget här kan spelas av sig självt: vissa låtar är av artister du har blockerat, och dina inställningar hoppar över resten",
   "playerCantPlayHere": "MixMusic kan inte spela upp på den här datorn",
+  "playerCantPlayHereDevice": "MixMusic kan inte spela upp på den här enheten",
   "playerCouldntPlay": "Det gick inte att spela {title}: {error}",
   "playerCouldntPlayStopped": "Det gick inte att spela {title}: {error}. Stoppat, eftersom {count, plural, one {# låt} other {# låtar}} i rad inte kunde spelas",
   "playerDeviceActive": "{name} · aktiv",

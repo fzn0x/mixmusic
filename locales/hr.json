@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Svaka pjesma ovdje je izvođača kojeg ste blokirali",
   "playerBlockedOrSkipped": "Ovdje se ništa ne može reproducirati samo od sebe: neke su pjesme blokiranih izvođača, a ostale preskaču vaše postavke",
   "playerCantPlayHere": "MixMusic ne može reproducirati na ovom računalu",
+  "playerCantPlayHereDevice": "MixMusic ne može reproducirati na ovom uređaju",
   "playerCouldntPlay": "Nije moguće reproducirati „{title}”: {error}",
   "playerCouldntPlayStopped": "Nije moguće reproducirati „{title}”: {error}. Zaustavljeno jer se {count, plural, one {# skladba zaredom nije mogla} few {# skladbe zaredom nisu mogle} other {# skladbi zaredom nije moglo}} reproducirati",
   "playerDeviceActive": "{name} · aktivan",

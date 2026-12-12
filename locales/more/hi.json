@@ -3016,6 +3016,7 @@
   "playerBlockedAll": "यहाँ का हर गाना आपके ब्लॉक किए कलाकार का है",
   "playerBlockedOrSkipped": "यहाँ अपने आप चलने लायक कुछ नहीं है: कुछ गाने आपके ब्लॉक किए कलाकारों के हैं और बाकी को आपकी सेटिंग छोड़ देती हैं",
   "playerCantPlayHere": "MixMusic इस कंप्यूटर पर नहीं चल सकता",
+  "playerCantPlayHereDevice": "MixMusic इस डिवाइस पर नहीं चल सकता",
   "playerCouldntPlay": "{title} नहीं चल सका: {error}",
   "playerCouldntPlayStopped": "{title} नहीं चल सका: {error}। रोक दिया गया, क्योंकि लगातार {count, plural, one {# गाना} other {# गाने}} नहीं चल सके",
   "playerDeviceActive": "{name} · सक्रिय",

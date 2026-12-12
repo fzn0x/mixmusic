@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Totes les cançons d’aquí són d’un artista que has bloquejat",
   "playerBlockedOrSkipped": "Aquí no hi ha res que soni sol: algunes cançons són d’artistes que has bloquejat i la configuració omet la resta",
   "playerCantPlayHere": "MixMusic no pot reproduir en aquest ordinador",
+  "playerCantPlayHereDevice": "MixMusic no pot reproduir en aquest dispositiu",
   "playerCouldntPlay": "No s’ha pogut reproduir {title}: {error}",
   "playerCouldntPlayStopped": "No s’ha pogut reproduir {title}: {error}. S’ha aturat perquè {count, plural, one {# cançó seguida no s’ha pogut reproduir} many {# cançons seguides no s’han pogut reproduir} other {# cançons seguides no s’han pogut reproduir}}",
   "playerDeviceActive": "{name} · actiu",

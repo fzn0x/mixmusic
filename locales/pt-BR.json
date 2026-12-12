@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Todas as músicas aqui são de um artista que você bloqueou",
   "playerBlockedOrSkipped": "Nada aqui pode tocar sozinho: algumas músicas são de artistas que você bloqueou, e suas configurações pulam o resto",
   "playerCantPlayHere": "O MixMusic não consegue tocar neste computador",
+  "playerCantPlayHereDevice": "O MixMusic não consegue tocar neste dispositivo",
   "playerCouldntPlay": "Não foi possível tocar {title}: {error}",
   "playerCouldntPlayStopped": "Não foi possível tocar {title}: {error}. Parado, porque {count, plural, one {# faixa seguida não pôde tocar} many {# de faixas seguidas não puderam tocar} other {# faixas seguidas não puderam tocar}}",
   "playerDeviceActive": "{name} · ativo",

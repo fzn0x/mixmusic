@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Ogni brano qui è di un artista che hai bloccato",
   "playerBlockedOrSkipped": "Qui nulla può partire da solo: alcuni brani sono di artisti che hai bloccato e le tue impostazioni saltano gli altri",
   "playerCantPlayHere": "MixMusic non può riprodurre su questo computer",
+  "playerCantPlayHereDevice": "MixMusic non può riprodurre su questo dispositivo",
   "playerCouldntPlay": "Impossibile riprodurre {title}: {error}",
   "playerCouldntPlayStopped": "Impossibile riprodurre {title}: {error}. Interrotto, perché {count, plural, one {# brano di fila non è stato riprodotto} many {# brani di fila non sono stati riprodotti} other {# brani di fila non sono stati riprodotti}}",
   "playerDeviceActive": "{name} · attivo",

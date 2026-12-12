@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "ทุกเพลงที่นี่เป็นของศิลปินที่คุณบล็อก",
   "playerBlockedOrSkipped": "ที่นี่ไม่มีเพลงที่เล่นเองได้ บางเพลงเป็นของศิลปินที่คุณบล็อก และที่เหลือถูกข้ามตามการตั้งค่าของคุณ",
   "playerCantPlayHere": "MixMusic เล่นบนคอมพิวเตอร์เครื่องนี้ไม่ได้",
+  "playerCantPlayHereDevice": "MixMusic เล่นบนอุปกรณ์เครื่องนี้ไม่ได้",
   "playerCouldntPlay": "เล่น {title} ไม่ได้: {error}",
   "playerCouldntPlayStopped": "เล่น {title} ไม่ได้: {error} หยุดแล้ว เนื่องจาก {count, plural, other {# เพลง}}ติดกันเล่นไม่ได้",
   "playerDeviceActive": "{name} · ใช้งานอยู่",

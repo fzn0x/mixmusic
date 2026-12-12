@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "這裡的歌曲都來自你封鎖的藝人",
   "playerBlockedOrSkipped": "這裡沒有可以自動播放的歌曲：部分歌曲來自你封鎖的藝人，其餘的會依你的設定跳過",
   "playerCantPlayHere": "MixMusic 無法在這部電腦上播放",
+  "playerCantPlayHereDevice": "MixMusic 無法在這部裝置上播放",
   "playerCouldntPlay": "無法播放 {title}：{error}",
   "playerCouldntPlayStopped": "無法播放 {title}：{error}。已停止，因為連續 {count, plural, other {# 首曲目}}無法播放",
   "playerDeviceActive": "{name} · 使用中",

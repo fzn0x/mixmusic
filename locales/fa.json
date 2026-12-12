@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "هر آهنگ این‌جا از هنرمندی است که مسدود کرده‌اید",
   "playerBlockedOrSkipped": "این‌جا چیزی نیست که خودکار پخش شود: برخی آهنگ‌ها از هنرمندانی هستند که مسدود کرده‌اید و تنظیمات شما بقیه را رد می‌کند",
   "playerCantPlayHere": "MixMusic نمی‌تواند در این رایانه پخش کند",
+  "playerCantPlayHereDevice": "MixMusic نمی‌تواند در این دستگاه پخش کند",
   "playerCouldntPlay": "پخش {title} ممکن نشد: {error}",
   "playerCouldntPlayStopped": "پخش {title} ممکن نشد: {error}. پخش متوقف شد، چون {count, plural, one {# آهنگ} other {# آهنگ}} پشت سر هم پخش نشد",
   "playerDeviceActive": "{name} · فعال",

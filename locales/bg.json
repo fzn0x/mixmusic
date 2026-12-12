@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Всяка песен тук е на изпълнител, когото сте блокирали",
   "playerBlockedOrSkipped": "Тук няма нищо, което да се пусне само: някои песни са на изпълнители, които сте блокирали, а останалите се пропускат от настройките ви",
   "playerCantPlayHere": "MixMusic не може да пуска на този компютър",
+  "playerCantPlayHereDevice": "MixMusic не може да пуска на това устройство",
   "playerCouldntPlay": "„{title}“ не можа да се пусне: {error}",
   "playerCouldntPlayStopped": "„{title}“ не можа да се пусне: {error}. Спряно, тъй като {count, plural, one {# песен поред не можа} other {# песни поред не можаха}} да се пуснат",
   "playerDeviceActive": "{name} · активно",

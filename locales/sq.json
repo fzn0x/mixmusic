@@ -3017,6 +3017,7 @@
   "playerBlockedAll": "Çdo këngë këtu është e një artisti që keni bllokuar",
   "playerBlockedOrSkipped": "Këtu nuk ka asgjë që luhet vetë: disa këngë janë të artistëve që keni bllokuar, ndërsa pjesën tjetër e kalojnë cilësimet tuaja",
   "playerCantPlayHere": "MixMusic nuk mund të luajë në këtë kompjuter",
+  "playerCantPlayHereDevice": "MixMusic nuk mund të luajë në këtë pajisje",
   "playerCouldntPlay": "{title} nuk u luajt dot: {error}",
   "playerCouldntPlayStopped": "{title} nuk u luajt dot: {error}. U ndal, sepse {count, plural, one {# këngë radhazi nuk u luajt dot} other {# këngë radhazi nuk u luajtën dot}}",
   "playerDeviceActive": "{name} · aktive",

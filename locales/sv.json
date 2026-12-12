@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "En annan app har {device} exklusivt, så MixMusic kan inte få den.",
   "exclusiveDeclined": "Android spelade inte bitperfekt på {device}, till exempel under ett samtal eller ett larm, så MixMusic spelar via Androids mixer.",
   "exclusiveDescription": "Spelar exklusivt på enheten som valts ovan, så att systemet inte mixar eller konverterar ljudet: andra appar tystnar på den medan MixMusic spelar, och effekterna läggs åt sidan.",
+  "exclusiveDescriptionLinux": "Spelar exklusivt på enheten som valts ovan, så att systemet inte mixar eller konverterar ljudet, och effekterna läggs åt sidan. Den råa enheten för ett ljudkort används endast av MixMusic, och andra appar kan inte spela upp på den; en enhet för ljudservern förblir delad.",
   "exclusiveDescriptionPhone": "Spelar bitperfekt på den USB DAC som valts ovan, på Android 14 och senare: Android mixar eller konverterar inte ljudet, och effekterna läggs åt sidan. En DAC utan egen volym spelar på full volym.",
   "exclusiveFailed": "{device} kunde inte tas exklusivt ({error}), så MixMusic spelar via systemets mixer.",
   "exclusiveFormatRefused": "{device} kan inte tas exklusivt vid {rate} i något bitdjup, så MixMusic spelar via systemets mixer.",

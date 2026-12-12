@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "{device} cihazını başqa tətbiq eksklüziv tutub, ona görə MixMusic onu ala bilmir.",
   "exclusiveDeclined": "Android səsi {device} cihazında bit-perfect oxutmadı, məsələn zəng və ya həyəcan siqnalı zamanı, ona görə MixMusic Android mikseri vasitəsilə oxudur.",
   "exclusiveDescription": "Yuxarıda seçilən cihazda eksklüziv oxudur ki, sistem səsi qarışdırmasın və çevirməsin: MixMusic oxudarkən digər tətbiqlər orada susur, effektlər isə kənara qoyulur.",
+  "exclusiveDescriptionLinux": "Yuxarıda seçilən cihazda eksklüziv oxudur, beləliklə sistem səsi qarışdırmır və çevirmir, effektlər isə kənara qoyulur. Kartın xam cihazı təkbaşına tutulur, digər tətbiqlər onda oxuda bilmir; ses serverinin cihazı isə ortaq qalır.",
   "exclusiveDescriptionPhone": "Yuxarıda seçilən USB DAC cihazında bit-perfect oxudur, Android 14 və daha yeni versiyalarda: Android səsi qarışdırmır və çevirmir, effektlər isə kənara qoyulur. Öz səs səviyyəsi olmayan DAC tam səslə oxudur.",
   "exclusiveFailed": "{device} eksklüziv alına bilmədi ({error}), ona görə MixMusic sistemin mikseri vasitəsilə oxudur.",
   "exclusiveFormatRefused": "{device} {rate} tezliyində heç bir bit dərinliyində eksklüziv alına bilmir, ona görə MixMusic sistemin mikseri vasitəsilə oxudur.",

@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Toinen sovellus käyttää laitetta {device} yksinomaisesti, joten MixMusic ei saa sitä.",
   "exclusiveDeclined": "Android ei toistanut laitteelle {device} bit-perfect-tilassa, kuten puhelun tai herätyksen aikana, joten MixMusic toistaa Androidin mikserin kautta.",
   "exclusiveDescription": "Toistaa yllä valitulla laitteella yksinomaisesti, joten järjestelmä ei miksaa eikä muunna ääntä: muut sovellukset vaikenevat laitteella MixMusicin soittaessa, ja efektit ohitetaan.",
+  "exclusiveDescriptionLinux": "Toistaa vain yllä valitulla laitteella, joten järjestelmä ei miksaa eikä muunna ääntä, ja efektit ohitetaan. Kortin raakalaite varataan yksin, eikä muut sovellukset voi toistaa sillä; äänipalvelimen laite pysyy jaettuna.",
   "exclusiveDescriptionPhone": "Toistaa bit-perfect-tilassa yllä valitulle USB DAC:lle, Android 14:ssä ja uudemmissa: Android ei miksaa eikä muunna ääntä, ja efektit ohitetaan. DAC ilman omaa äänenvoimakkuutta soittaa täydellä voimakkuudella.",
   "exclusiveFailed": "Laitetta {device} ei saatu yksinomaiseen käyttöön ({error}), joten MixMusic toistaa järjestelmän mikserin kautta.",
   "exclusiveFormatRefused": "Laitetta {device} ei saa yksinomaiseen käyttöön taajuudella {rate} millään bittisyvyydellä, joten MixMusic toistaa järjestelmän mikserin kautta.",

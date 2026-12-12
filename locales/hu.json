@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "{device}: egy másik alkalmazás használja kizárólagosan, ezért a MixMusic nem kaphatja meg.",
   "exclusiveDeclined": "Az Android nem bit-perfect módon játszott ide: {device}, például hívás vagy ébresztő közben, ezért a MixMusic az Android keverőjén át játszik.",
   "exclusiveDescription": "Kizárólagosan játszik a fent választott eszközön, így a rendszer nem keveri és nem alakítja át a hangot: a többi alkalmazás elnémul rajta, amíg a MixMusic játszik, és az effektusok félre lesznek téve.",
+  "exclusiveDescriptionLinux": "Kizárólagosan játszik a fent választott eszközön, így a rendszer nem keveri és nem alakítja át a hangot, az effektusok pedig félre lesznek téve. A hangkártya nyers eszközét csak a MixMusic használja, más alkalmazások nem játszhatnak le rajta; a hangkiszolgáló eszköze megosztott marad.",
   "exclusiveDescriptionPhone": "Bit-perfect módon játszik a fent választott USB DAC-on, Android 14 és újabb rendszeren: az Android nem keveri és nem alakítja át a hangot, az effektusok pedig félre lesznek téve. A saját hangerő nélküli DAC teljes hangerővel játszik.",
   "exclusiveFailed": "{device}: nem sikerült kizárólagosan megkapni ({error}), ezért a MixMusic a rendszer keverőjén át játszik.",
   "exclusiveFormatRefused": "{device}: {rate} mellett egyik bitmélységben sem kapható meg kizárólagosan, ezért a MixMusic a rendszer keverőjén át játszik.",

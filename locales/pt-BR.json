@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Outro app está usando {device} com exclusividade, então o MixMusic não pode usá-lo.",
   "exclusiveDeclined": "O Android não tocou em {device} em bit-perfect, como durante uma chamada ou um alarme, então o MixMusic toca pelo mixer do Android.",
   "exclusiveDescription": "Toca com exclusividade no dispositivo escolhido acima, para que o sistema não misture nem converta o som: os outros apps ficam em silêncio nele enquanto o MixMusic toca, e os efeitos ficam de lado.",
+  "exclusiveDescriptionLinux": "Toca com exclusividade no dispositivo escolhido acima, para que o sistema não misture nem converta o som, e os efeitos ficam de lado. O dispositivo bruto de uma placa de som é usado somente pelo MixMusic, e outros apps não conseguem tocar nele; um dispositivo do servidor de som continua compartilhado.",
   "exclusiveDescriptionPhone": "Toca em bit-perfect no DAC USB escolhido acima, no Android 14 e posteriores: o Android não mistura nem converte o som, e os efeitos ficam de lado. Um DAC sem volume próprio toca em volume total.",
   "exclusiveFailed": "Não foi possível usar {device} com exclusividade ({error}), então o MixMusic toca pelo mixer do sistema.",
   "exclusiveFormatRefused": "Não é possível usar {device} com exclusividade a {rate} em nenhuma profundidade de bits, então o MixMusic toca pelo mixer do sistema.",

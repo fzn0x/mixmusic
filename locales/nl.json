@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Een andere app gebruikt {device} exclusief, dus MixMusic kan het niet krijgen.",
   "exclusiveDeclined": "Android speelde niet bit-perfect af op {device}, zoals tijdens een gesprek of een alarm, dus MixMusic speelt via de mixer van Android.",
   "exclusiveDescription": "Speelt exclusief af op het apparaat dat hierboven is gekozen, zodat het systeem het geluid niet mengt of omzet: andere apps zwijgen erop terwijl MixMusic speelt, en de effecten worden opzijgezet.",
+  "exclusiveDescriptionLinux": "Speelt exclusief af op het apparaat dat hierboven is gekozen, zodat het systeem het geluid niet mengt of omzet, en de effecten worden opzijgezet. Het ruwe apparaat van een geluidskaart wordt alleen door MixMusic gebruikt, en andere apps kunnen er niet op afspelen; een apparaat van de geluidsserver blijft gedeeld.",
   "exclusiveDescriptionPhone": "Speelt bit-perfect af op de hierboven gekozen USB-DAC, op Android 14 en nieuwer: Android mengt of zet het geluid niet om, en de effecten worden opzijgezet. Een DAC zonder eigen volume speelt op vol volume.",
   "exclusiveFailed": "{device} kon niet exclusief worden gebruikt ({error}), dus MixMusic speelt via de mixer van het systeem.",
   "exclusiveFormatRefused": "{device} kan niet exclusief worden gebruikt op {rate} in welke bitdiepte ook, dus MixMusic speelt via de mixer van het systeem.",

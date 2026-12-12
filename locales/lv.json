@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Ierīci {device} ekskluzīvi izmanto cita lietotne, tāpēc MixMusic to nevar iegūt.",
   "exclusiveDeclined": "Android neatskaņoja ierīcē {device} bit-perfect režīmā, kā zvana vai modinātāja laikā, tāpēc MixMusic atskaņo caur Android mikseri.",
   "exclusiveDescription": "Atskaņo ekskluzīvi augstāk izvēlētajā ierīcē, lai sistēma skaņu nejauktu un nepārveidotu: kamēr MixMusic atskaņo, citas lietotnes tajā apklust, un efekti tiek atlikti.",
+  "exclusiveDescriptionLinux": "Atskaņo ekskluzīvi augstāk izvēlētajā ierīcē, lai sistēma skaņu nejauktu un nepārveidotu, un efekti tiek atlikti. Skaņas kartes neapstrādāto ierīci izmanto tikai MixMusic, un citas lietotnes uz tās atskaņot nevar; skaņas servera ierīce paliek kopīga.",
   "exclusiveDescriptionPhone": "Atskaņo bit-perfect režīmā augstāk izvēlētajā USB DAC, sistēmā Android 14 un jaunākā: Android skaņu nejauc un nepārveido, un efekti tiek atlikti. DAC bez sava skaļuma atskaņo pilnā skaļumā.",
   "exclusiveFailed": "Ierīci {device} neizdevās iegūt ekskluzīvi ({error}), tāpēc MixMusic atskaņo caur sistēmas mikseri.",
   "exclusiveFormatRefused": "Ierīci {device} nevar iegūt ekskluzīvi ar {rate} nevienā bitu dziļumā, tāpēc MixMusic atskaņo caur sistēmas mikseri.",

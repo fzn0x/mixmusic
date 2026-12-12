@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "En anden app har {device} eksklusivt, så MixMusic kan ikke få den.",
   "exclusiveDeclined": "Android afspillede ikke bit-perfect til {device}, som under et opkald eller en alarm, så MixMusic afspiller gennem Androids mixer.",
   "exclusiveDescription": "Afspiller eksklusivt på enheden valgt ovenfor, så systemet ikke mikser eller konverterer lyden: andre apps bliver tavse på den, mens MixMusic afspiller, og effekterne sættes ud af spil.",
+  "exclusiveDescriptionLinux": "Afspiller kun på enheden valgt ovenfor, så systemet hverken mikser eller konverterer lyden, og effekterne sættes ud af spil. Kortets rå enhed bliver brugt alene, og andre apps kan ikke afspille på den; en enhed fra lydserveren forbliver delt.",
   "exclusiveDescriptionPhone": "Afspiller bit-perfect til den USB DAC, der er valgt ovenfor, på Android 14 og nyere: Android mikser eller konverterer ikke lyden, og effekterne sættes ud af spil. En DAC uden egen lydstyrke afspiller på fuld styrke.",
   "exclusiveFailed": "{device} kunne ikke fås eksklusivt ({error}), så MixMusic afspiller gennem systemets mixer.",
   "exclusiveFormatRefused": "{device} kan ikke fås eksklusivt ved {rate} i nogen bitdybde, så MixMusic afspiller gennem systemets mixer.",

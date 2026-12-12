@@ -21104,6 +21104,22 @@ func (msgs Messages) ExclusiveDescription() string {
 	return Catalog.Format(msgs.locale, "exclusiveDescription", nil)
 }
 
+// ExclusiveDescriptionLinux says "Plays to the device chosen above alone, so nothing mixes or converts the sound, and the effects are set aside. A card…"
+// in the language the app shows.
+//
+// Description of the Exclusive mode switch in Settings › Playback ›
+// Sound, on Linux, where only a sound card's raw device can be had alone.
+func ExclusiveDescriptionLinux() string { return In(i18n.Locale()).ExclusiveDescriptionLinux() }
+
+// ExclusiveDescriptionLinux says "Plays to the device chosen above alone, so nothing mixes or converts the sound, and the effects are set aside. A card…"
+// in the language of msgs.
+//
+// Description of the Exclusive mode switch in Settings › Playback ›
+// Sound, on Linux, where only a sound card's raw device can be had alone.
+func (msgs Messages) ExclusiveDescriptionLinux() string {
+	return Catalog.Format(msgs.locale, "exclusiveDescriptionLinux", nil)
+}
+
 // ExclusiveDescriptionPhone says "Plays to the USB DAC chosen above bit-perfect, on Android 14 and later: Android doesn't mix or convert the sound, and…"
 // in the language the app shows.
 //

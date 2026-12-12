@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "ほかのアプリが{device}を排他的に使っているため、MixMusicは使えません。",
   "exclusiveDeclined": "通話中やアラーム中など、Androidが{device}にビットパーフェクトで再生しなかったため、MixMusicはAndroidのミキサーを通して再生します。",
   "exclusiveDescription": "上で選んだデバイスを排他的に使って再生し、システムによる音のミックスや変換を避けます。MixMusicの再生中はそのデバイスでほかのアプリが鳴らなくなり、エフェクトは無効になります。",
+  "exclusiveDescriptionLinux": "上で選んだデバイスだけで再生し、システムによる音のミックスや変換を避けます。エフェクトは無効になります。サウンドカードの生のデバイスはMixMusicだけが使い、ほかのアプリはそこで再生できません。サウンドサーバーのデバイスは共有されたままです。",
   "exclusiveDescriptionPhone": "Android 14以降で、上で選んだUSB DACにビットパーフェクトで再生します。Androidは音をミックスも変換もせず、エフェクトは無効になります。独自の音量を持たないDACは最大音量で再生します。",
   "exclusiveFailed": "{device}を排他的に使えなかったため({error})、MixMusicはシステムのミキサーを通して再生します。",
   "exclusiveFormatRefused": "{device}は{rate}ではどのビット深度でも排他的に使えないため、MixMusicはシステムのミキサーを通して再生します。",

@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Një aplikacion tjetër e ka {device} në mënyrë ekskluzive, ndaj MixMusic nuk mund ta marrë.",
   "exclusiveDeclined": "Android nuk luajti bit-perfect te {device}, si gjatë një thirrjeje ose alarmi, ndaj MixMusic luan përmes mikserit të Android.",
   "exclusiveDescription": "Luan në pajisjen e zgjedhur më lart në mënyrë ekskluzive, që sistemi të mos e përziejë apo konvertojë zërin: aplikacionet e tjera heshtin në të sa luan MixMusic, dhe efektet lihen mënjanë.",
+  "exclusiveDescriptionLinux": "Luan në pajisjen e zgjedhur më lart në mënyrë ekskluzive, që sistemi të mos e përziejë apo konvertojë zërin, dhe efektet lihen mënjanë. Pajisja e papërpunuar e një karte zërimi përdoret vetëm nga MixMusic, dhe aplikacionet e tjera nuk mund të luajnë në të; pajisja e serverit të zërit mbetet e ndarë.",
   "exclusiveDescriptionPhone": "Luan bit-perfect në USB DAC-un e zgjedhur më lart, në Android 14 e më lart: Android nuk e përzien dhe nuk e konverton zërin, dhe efektet lihen mënjanë. Një DAC pa volum të vetin luan me volum të plotë.",
   "exclusiveFailed": "{device} nuk mund të merrej në mënyrë ekskluzive ({error}), ndaj MixMusic luan përmes mikserit të sistemit.",
   "exclusiveFormatRefused": "{device} nuk mund të merret në mënyrë ekskluzive me {rate} në asnjë thellësi bitesh, ndaj MixMusic luan përmes mikserit të sistemit.",

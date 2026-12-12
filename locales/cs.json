@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Zařízení {device} má výhradně pro sebe jiná aplikace, takže ho MixMusic nemůže získat.",
   "exclusiveDeclined": "Android nepřehrál do zařízení {device} bit-perfect, například během hovoru nebo budíku, takže MixMusic hraje přes směšovač systému Android.",
   "exclusiveDescription": "Hraje výhradně na zařízení vybraném výše, takže systém zvuk nemíchá ani nepřevádí: ostatní aplikace na něm ztichnou, zatímco MixMusic hraje, a efekty se odloží.",
+  "exclusiveDescriptionLinux": "Hraje pouze na zařízení vybraném výše, takže systém zvuk nemíchá ani nepřevádí, a efekty se odloží. Surové zařízení karty se převezme výhradně, takže na něm ostatní aplikace nemohou hrát; zařízení zvukového serveru zůstává sdílené.",
   "exclusiveDescriptionPhone": "Hraje bit-perfect na USB DAC vybraný výše, v systému Android 14 a novějším: Android zvuk nemíchá ani nepřevádí a efekty se odloží. DAC bez vlastní hlasitosti hraje naplno.",
   "exclusiveFailed": "Zařízení {device} nešlo získat výhradně ({error}), takže MixMusic hraje přes systémový směšovač.",
   "exclusiveFormatRefused": "Zařízení {device} nejde získat výhradně při {rate} v žádné bitové hloubce, takže MixMusic hraje přes systémový směšovač.",

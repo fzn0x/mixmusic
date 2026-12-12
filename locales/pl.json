@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Inna aplikacja używa urządzenia {device} na wyłączność, więc MixMusic nie może go przejąć.",
   "exclusiveDeclined": "Android nie odtworzył dźwięku na urządzeniu {device} bit-perfect, jak podczas połączenia lub alarmu, więc MixMusic gra przez mikser systemu Android.",
   "exclusiveDescription": "Gra na wybranym powyżej urządzeniu na wyłączność, więc system nie miksuje ani nie konwertuje dźwięku: inne aplikacje milkną na nim, gdy gra MixMusic, a efekty są odkładane na bok.",
+  "exclusiveDescriptionLinux": "Gra na wybranym powyżej urządzeniu na wyłączność, więc system nie miksuje ani nie konwertuje dźwięku, a efekty są odkładane na bok. Surowe urządzenie karty dźwiękowej używane jest tylko przez MixMusic, a inne aplikacje nie mogą na nim grać; urządzenie serwera dźwięku pozostaje wspólne.",
   "exclusiveDescriptionPhone": "Gra bit-perfect na wybranym powyżej USB DAC, w systemie Android 14 i nowszym: Android nie miksuje ani nie konwertuje dźwięku, a efekty są odkładane na bok. DAC bez własnej głośności gra na pełnej głośności.",
   "exclusiveFailed": "Nie udało się przejąć urządzenia {device} na wyłączność ({error}), więc MixMusic gra przez mikser systemu.",
   "exclusiveFormatRefused": "Urządzenia {device} nie da się przejąć na wyłączność przy {rate} w żadnej głębi bitowej, więc MixMusic gra przez mikser systemu.",

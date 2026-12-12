@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Altă aplicație folosește {device} în exclusivitate, așa că MixMusic nu îl poate prelua.",
   "exclusiveDeclined": "Android nu a redat pe {device} bit-perfect, ca în timpul unui apel sau al unei alarme, așa că MixMusic redă prin mixerul Android.",
   "exclusiveDescription": "Redă în exclusivitate pe dispozitivul ales mai sus, ca sistemul să nu mixeze și să nu convertească sunetul: celelalte aplicații tac pe el cât timp redă MixMusic, iar efectele sunt puse deoparte.",
+  "exclusiveDescriptionLinux": "Redă în exclusivitate pe dispozitivul ales mai sus, ca sistemul să nu mixeze și să nu convertească sunetul, iar efectele sunt puse deoparte. Dispozitivul brut al unei plăci de sunet este folosit doar de MixMusic, iar celelalte aplicații nu pot reda pe el; un dispozitiv al serverului de sunet rămâne partajat.",
   "exclusiveDescriptionPhone": "Redă bit-perfect pe DAC-ul USB ales mai sus, pe Android 14 și mai nou: Android nu mixează și nu convertește sunetul, iar efectele sunt puse deoparte. Un DAC fără volum propriu redă la volum maxim.",
   "exclusiveFailed": "{device} nu a putut fi preluat în exclusivitate ({error}), așa că MixMusic redă prin mixerul sistemului.",
   "exclusiveFormatRefused": "{device} nu poate fi preluat în exclusivitate la {rate} cu nicio adâncime de biți, așa că MixMusic redă prin mixerul sistemului.",

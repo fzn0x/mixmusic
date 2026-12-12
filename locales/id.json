@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Aplikasi lain sedang memakai {device} secara eksklusif, jadi MixMusic tidak bisa memakainya.",
   "exclusiveDeclined": "Android tidak memutar ke {device} secara bit-perfect, seperti saat panggilan atau alarm, jadi MixMusic memutar melalui mixer Android.",
   "exclusiveDescription": "Memutar ke perangkat yang dipilih di atas secara eksklusif, agar sistem tidak mencampur atau mengonversi suara: aplikasi lain senyap di perangkat itu selama MixMusic memutar, dan efek suara dikesampingkan.",
+  "exclusiveDescriptionLinux": "Memutar secara eksklusif ke perangkat yang dipilih di atas, agar sistem tidak mencampur atau mengonversi suara, dan efek suara dikesampingkan. Perangkat mentah dari kartu suara hanya dipakai MixMusic, dan aplikasi lain tidak dapat memutar di atasnya; perangkat server suara tetap dibagi.",
   "exclusiveDescriptionPhone": "Memutar secara bit-perfect ke USB DAC yang dipilih di atas, di Android 14 dan yang lebih baru: Android tidak mencampur atau mengonversi suara, dan efek suara dikesampingkan. DAC tanpa volume sendiri memutar dengan volume penuh.",
   "exclusiveFailed": "{device} tidak bisa dipakai secara eksklusif ({error}), jadi MixMusic memutar melalui mixer sistem.",
   "exclusiveFormatRefused": "{device} tidak bisa dipakai secara eksklusif pada {rate} dengan kedalaman bit apa pun, jadi MixMusic memutar melalui mixer sistem.",

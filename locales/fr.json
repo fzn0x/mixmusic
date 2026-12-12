@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Une autre application utilise {device} en exclusivité, donc MixMusic ne peut pas l’obtenir.",
   "exclusiveDeclined": "Android n’a pas lu en bit-perfect sur {device}, comme pendant un appel ou une alarme, donc MixMusic lit via le mixeur d’Android.",
   "exclusiveDescription": "Lit sur le périphérique choisi ci-dessus en exclusivité, pour que le système ne mixe ni ne convertisse le son : les autres applications s’y taisent pendant que MixMusic lit, et les effets sont mis de côté.",
+  "exclusiveDescriptionLinux": "Lit uniquement sur le périphérique choisi ci-dessus, pour que le système ne mixe ni ne convertisse le son, et les effets sont mis de côté. Le périphérique brut de la carte est réservé en exclusivité, et les autres applications ne peuvent pas y lire ; un périphérique du serveur audio reste partagé.",
   "exclusiveDescriptionPhone": "Lit en bit-perfect sur le DAC USB choisi ci-dessus, sous Android 14 et versions ultérieures : Android ne mixe ni ne convertit le son, et les effets sont mis de côté. Un DAC sans volume propre lit à plein volume.",
   "exclusiveFailed": "{device} n’a pas pu être obtenu en exclusivité ({error}), donc MixMusic lit via le mixeur du système.",
   "exclusiveFormatRefused": "{device} ne peut être obtenu en exclusivité à {rate} avec aucune profondeur de bits, donc MixMusic lit via le mixeur du système.",

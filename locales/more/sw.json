@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Programu nyingine inamiliki {device} peke yake, kwa hivyo MixMusic haiwezi kukipata.",
   "exclusiveDeclined": "Android haikucheza bit-perfect kwenye {device}, kama wakati wa simu au kengele, kwa hivyo MixMusic inacheza kupitia kichanganyaji cha Android.",
   "exclusiveDescription": "Inacheza kwenye kifaa kilichochaguliwa hapo juu peke yake, ili mfumo usichanganye wala kugeuza sauti: programu nyingine zinanyamaza kwenye kifaa hicho wakati MixMusic inacheza, na madoido yanawekwa kando.",
+  "exclusiveDescriptionLinux": "Inacheza kwenye kifaa kilichochaguliwa hapo juu peke yake, ili mfumo usichanganye wala kugeuza sauti, na madoido yanawekwa kando. Kifaa ghafi cha kadi kinachukuliwa peke yake, na programu nyingine haziwezi kucheza juu yake; kifaa cha seva ya sauti kinabaki kikishirikiwa.",
   "exclusiveDescriptionPhone": "Inacheza bit-perfect kwenye USB DAC iliyochaguliwa hapo juu, kwenye Android 14 na zaidi: Android haichanganyi wala kugeuza sauti, na madoido yanawekwa kando. DAC isiyo na kiwango chake cha sauti hucheza kwa kiwango kamili.",
   "exclusiveFailed": "{device} hakikuweza kupatikana peke yake ({error}), kwa hivyo MixMusic inacheza kupitia kichanganyaji cha mfumo.",
   "exclusiveFormatRefused": "{device} hakiwezi kupatikana peke yake kwa {rate} katika kina chochote cha biti, kwa hivyo MixMusic inacheza kupitia kichanganyaji cha mfumo.",

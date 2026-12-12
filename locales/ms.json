@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Apl lain menggunakan {device} secara eksklusif, jadi MixMusic tidak dapat menggunakannya.",
   "exclusiveDeclined": "Android tidak memainkan ke {device} secara bit-perfect, seperti semasa panggilan atau penggera, jadi MixMusic bermain melalui pengadun Android.",
   "exclusiveDescription": "Memainkan pada peranti yang dipilih di atas secara eksklusif, supaya sistem tidak mencampur atau menukar bunyi: apl lain senyap padanya semasa MixMusic bermain, dan kesan diketepikan.",
+  "exclusiveDescriptionLinux": "Memainkan secara eksklusif pada peranti yang dipilih di atas, supaya sistem tidak mencampur atau menukar bunyi, dan kesan diketepikan. Peranti mentah kad bunyi digunakan hanya oleh MixMusic, dan apl lain tidak boleh bermain padanya; peranti pelayan bunyi kekal dikongsi.",
   "exclusiveDescriptionPhone": "Memainkan secara bit-perfect pada USB DAC yang dipilih di atas, pada Android 14 dan lebih baharu: Android tidak mencampur atau menukar bunyi, dan kesan diketepikan. DAC tanpa kelantangan sendiri bermain pada kelantangan penuh.",
   "exclusiveFailed": "{device} tidak dapat digunakan secara eksklusif ({error}), jadi MixMusic bermain melalui pengadun sistem.",
   "exclusiveFormatRefused": "{device} tidak dapat digunakan secara eksklusif pada {rate} dalam sebarang kedalaman bit, jadi MixMusic bermain melalui pengadun sistem.",

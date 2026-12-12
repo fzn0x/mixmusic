@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Un’altra app usa {device} in esclusiva, quindi MixMusic non può averlo.",
   "exclusiveDeclined": "Android non ha riprodotto su {device} in bit-perfect, come durante una chiamata o una sveglia, quindi MixMusic riproduce tramite il mixer di Android.",
   "exclusiveDescription": "Riproduce in esclusiva sul dispositivo scelto sopra, così il sistema non mixa né converte il suono: le altre app tacciono su di esso mentre MixMusic riproduce, e gli effetti vengono messi da parte.",
+  "exclusiveDescriptionLinux": "Riproduce in esclusiva sul dispositivo scelto sopra, così il sistema non mixa né converte il suono, e gli effetti vengono messi da parte. Il dispositivo grezzo di una scheda audio viene usato solo da MixMusic, e le altre app non possono riprodurvi; un dispositivo del server audio resta condiviso.",
   "exclusiveDescriptionPhone": "Riproduce in bit-perfect sul DAC USB scelto sopra, su Android 14 e versioni successive: Android non mixa né converte il suono, e gli effetti vengono messi da parte. Un DAC senza volume proprio riproduce a pieno volume.",
   "exclusiveFailed": "Non è stato possibile avere {device} in esclusiva ({error}), quindi MixMusic riproduce tramite il mixer di sistema.",
   "exclusiveFormatRefused": "Non è possibile avere {device} in esclusiva a {rate} con nessuna profondità in bit, quindi MixMusic riproduce tramite il mixer di sistema.",

@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Kita programa naudoja {device} išskirtinai, todėl MixMusic jo gauti negali.",
   "exclusiveDeclined": "Android negrojo į įrenginį {device} bit-perfect režimu, kaip skambučio ar žadintuvo metu, todėl MixMusic groja per Android maišytuvą.",
   "exclusiveDescription": "Groja išskirtinai per aukščiau pasirinktą įrenginį, todėl sistema garso nemaišo ir nekonvertuoja: kol MixMusic groja, kitos programos jame nutyla, o efektai išjungiami.",
+  "exclusiveDescriptionLinux": "Groja išskirtinai per aukščiau pasirinktą įrenginį, todėl sistema garso nemaišo ir nekonvertuoja, o efektai išjungiami. Garso plokštės neapdorotas įrenginys naudojamas tik MixMusic, ir kitos programos juo groti negali; garso serverio įrenginys lieka bendras.",
   "exclusiveDescriptionPhone": "Groja bit-perfect režimu per aukščiau pasirinktą USB DAC, Android 14 ir naujesnėje versijoje: Android garso nemaišo ir nekonvertuoja, o efektai išjungiami. DAC be savo garsumo groja pilnu garsumu.",
   "exclusiveFailed": "Įrenginio {device} nepavyko gauti išskirtinai ({error}), todėl MixMusic groja per sistemos maišytuvą.",
   "exclusiveFormatRefused": "Įrenginio {device} negalima gauti išskirtinai esant {rate} jokiu bitų gyliu, todėl MixMusic groja per sistemos maišytuvą.",

@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "ሌላ መተግበሪያ {device} ን በብቸኝነት ይዞታል፣ ስለዚህ MixMusic ሊይዘው አይችልም።",
   "exclusiveDeclined": "Android በ{device} ላይ bit-perfect አላጫወተም፣ ለምሳሌ በጥሪ ወይም በማንቂያ ጊዜ፣ ስለዚህ MixMusic በAndroid ማቀላቀያ በኩል ያጫውታል።",
   "exclusiveDescription": "ሲስተሙ ድምፁን እንዳይቀላቅል ወይም እንዳይቀይር ከላይ በተመረጠው መሣሪያ ላይ በብቸኝነት ያጫውታል፦ MixMusic በሚያጫውትበት ጊዜ ሌሎች መተግበሪያዎች በእሱ ላይ ጸጥ ይላሉ፣ የድምፅ ውጤቶቹም ወደ ጎን ይደረጋሉ።",
+  "exclusiveDescriptionLinux": "ከላይ በተመረጠው መሣሪያ ላይ ብቻ ያጫውታል፣ ስለዚህ ሲስተሙ ድምፁን አይቀላቅልም ወይም አይቀይርም፣ ውጤቶቹም ወደ ጎን ይደረጋሉ። የካርድ ጥሬ መሣሪያ ለብቻው ይያዛል፣ ሌሎች መተግበሪያዎች ግን በእሱ ላይ ማጫወት አይችሉም፤ የድምፅ ሰርቨሩ መሣሪያ ግን የጋራ ሆኖ ይቀራል።",
   "exclusiveDescriptionPhone": "ከላይ በተመረጠው USB DAC ላይ bit-perfect ያጫውታል፣ በAndroid 14 እና ከዚያ በላይ፦ Android ድምፁን አይቀላቅልም ወይም አይቀይርም፣ የድምፅ ውጤቶቹም ወደ ጎን ይደረጋሉ። የራሱ የድምፅ መጠን የሌለው DAC በሙሉ የድምፅ መጠን ያጫውታል።",
   "exclusiveFailed": "{device} በብቸኝነት ሊያዝ አልቻለም ({error})፣ ስለዚህ MixMusic በሲስተሙ ማቀላቀያ በኩል ያጫውታል።",
   "exclusiveFormatRefused": "{device} በ{rate} በየትኛውም የቢት ጥልቀት በብቸኝነት ሊያዝ አይችልም፣ ስለዚህ MixMusic በሲስተሙ ማቀላቀያ በኩል ያጫውታል።",

@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Seadet {device} kasutab eksklusiivselt teine rakendus, seega MixMusic ei saa seda kasutada.",
   "exclusiveDeclined": "Android ei mänginud seadmesse {device} bit-perfect-kvaliteediga, nagu kõne või äratuse ajal, seega mängib MixMusic Androidi mikseri kaudu.",
   "exclusiveDescription": "Mängib ülal valitud seadmes eksklusiivselt, nii et süsteem heli ei miksi ega teisenda: MixMusicu mängimise ajal vaikivad selles seadmes teised rakendused ja efektid jäetakse kõrvale.",
+  "exclusiveDescriptionLinux": "Mängib ainult ülal valitud seadmes, nii et süsteem heli ei miksi ega teisenda ning efektid jäetakse kõrvale. Kaardi toorseade võetakse ainult enda kasutusse ja teised rakendused ei saa sellel mängida; heliserveri seade jääb jagatuks.",
   "exclusiveDescriptionPhone": "Mängib bit-perfect-kvaliteediga ülal valitud USB DAC-is, Android 14 ja uuemal: Android heli ei miksi ega teisenda ja efektid jäetakse kõrvale. DAC ilma oma helitugevuseta mängib täisvaljusel.",
   "exclusiveFailed": "Seadet {device} ei saanud eksklusiivselt kasutada ({error}), seega mängib MixMusic süsteemi mikseri kaudu.",
   "exclusiveFormatRefused": "Seadet {device} ei saa sagedusel {rate} üheski bitisügavuses eksklusiivselt kasutada, seega mängib MixMusic süsteemi mikseri kaudu.",

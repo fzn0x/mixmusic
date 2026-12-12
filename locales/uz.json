@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "{device} qurilmasini boshqa ilova eksklyuziv band qilgan, shuning uchun MixMusic uni ololmaydi.",
   "exclusiveDeclined": "Android tovushni {device} qurilmasida bit-perfect ijro etmadi, masalan, qoʻngʻiroq yoki budilnik paytida, shuning uchun MixMusic Android mikseri orqali ijro etmoqda.",
   "exclusiveDescription": "Yuqorida tanlangan qurilmada eksklyuziv ijro etadi, shunda tizim tovushni aralashtirmaydi va aylantirmaydi: MixMusic ijro etayotganda boshqa ilovalar unda oʻchadi, effektlar esa chetga qoʻyiladi.",
+  "exclusiveDescriptionLinux": "Yuqorida tanlangan qurilmada eksklyuziv ijro etadi, shunda tizim tovushni aralashtirmaydi va aylantirmaydi, effektlar esa chetga qoʻyiladi. Ovoz kartasining xom qurilmasidan faqat MixMusic foydalanadi, boshqa ilovalar unda ijro eta olmaydi; ovoz serveri qurilmasi esa umumiy boʻlib qoladi.",
   "exclusiveDescriptionPhone": "Yuqorida tanlangan USB DAC qurilmasida bit-perfect ijro etadi, Android 14 va undan yangi versiyalarda: Android tovushni aralashtirmaydi va aylantirmaydi, effektlar esa chetga qoʻyiladi. Oʻz ovoz balandligi yoʻq DAC toʻliq balandlikda ijro etadi.",
   "exclusiveFailed": "{device} qurilmasini eksklyuziv olib boʻlmadi ({error}), shuning uchun MixMusic tizim mikseri orqali ijro etmoqda.",
   "exclusiveFormatRefused": "{device} qurilmasini {rate} chastotada hech qaysi bit chuqurligida eksklyuziv olib boʻlmaydi, shuning uchun MixMusic tizim mikseri orqali ijro etmoqda.",

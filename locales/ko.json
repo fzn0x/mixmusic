@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "다른 앱이 {device}을(를) 단독으로 사용하고 있어 MixMusic이 사용할 수 없습니다.",
   "exclusiveDeclined": "통화나 알람 중처럼 Android가 {device}에 비트 퍼펙트로 재생하지 않아서, MixMusic은 Android의 믹서를 통해 재생합니다.",
   "exclusiveDescription": "위에서 선택한 장치에서 단독으로 재생하므로 시스템이 소리를 믹싱하거나 변환하지 않습니다. MixMusic이 재생하는 동안 이 장치에서 다른 앱의 소리는 나지 않으며, 효과는 해제됩니다.",
+  "exclusiveDescriptionLinux": "위에서 선택한 장치에서 단독으로 재생하므로 시스템이 소리를 믹싱하거나 변환하지 않으며, 효과는 해제됩니다. 사운드 카드의 원시 장치는 MixMusic만 사용하고 다른 앱은 여기서 재생할 수 없습니다. 사운드 서버의 장치는 공유된 상태로 남습니다.",
   "exclusiveDescriptionPhone": "Android 14 이상에서 위에서 선택한 USB DAC로 비트 퍼펙트로 재생합니다. Android가 소리를 믹싱하거나 변환하지 않으며, 효과는 해제됩니다. 자체 음량이 없는 DAC는 최대 음량으로 재생합니다.",
   "exclusiveFailed": "{device}을(를) 단독으로 사용할 수 없어({error}) MixMusic이 시스템 믹서를 통해 재생합니다.",
   "exclusiveFormatRefused": "{device}은(는) {rate}에서 어떤 비트 심도로도 단독으로 사용할 수 없어 MixMusic이 시스템 믹서를 통해 재생합니다.",

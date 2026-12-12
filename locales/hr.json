@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Druga aplikacija isključivo koristi uređaj {device}, pa ga MixMusic ne može dobiti.",
   "exclusiveDeclined": "Android nije reproducirao na uređaju {device} bit-perfect, kao tijekom poziva ili alarma, pa MixMusic reproducira kroz mikser sustava Android.",
   "exclusiveDescription": "Reproducira isključivo na uređaju odabranom iznad, da sustav ne miješa i ne pretvara zvuk: druge aplikacije na njemu utihnu dok MixMusic svira, a efekti se stavljaju na stranu.",
+  "exclusiveDescriptionLinux": "Reproducira isključivo na uređaju odabranom iznad, da sustav ne miješa i ne pretvara zvuk, a efekti se stavljaju na stranu. Sirovi uređaj zvučne kartice koristi samo MixMusic, a druge aplikacije na njemu ne mogu reproducirati; uređaj zvučnog poslužitelja ostaje dijeljen.",
   "exclusiveDescriptionPhone": "Reproducira bit-perfect na USB DAC odabran iznad, u sustavu Android 14 i novijem: Android ne miješa i ne pretvara zvuk, a efekti se stavljaju na stranu. DAC bez vlastite glasnoće svira punom glasnoćom.",
   "exclusiveFailed": "Uređaj {device} nije se mogao dobiti isključivo ({error}), pa MixMusic reproducira kroz mikser sustava.",
   "exclusiveFormatRefused": "Uređaj {device} ne može se dobiti isključivo pri {rate} ni u jednoj dubini bita, pa MixMusic reproducira kroz mikser sustava.",

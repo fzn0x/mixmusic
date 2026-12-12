@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Eine andere App nutzt {device} exklusiv, daher kann MixMusic es nicht bekommen.",
   "exclusiveDeclined": "Android hat {device} nicht bitgenau bespielt, etwa bei einem Anruf oder einem Alarm, daher spielt MixMusic über den Mixer von Android.",
   "exclusiveDescription": "Spielt exklusiv auf dem oben gewählten Gerät, damit das System den Klang weder mischt noch umwandelt: Andere Apps verstummen darauf, während MixMusic spielt, und die Effekte werden ausgesetzt.",
+  "exclusiveDescriptionLinux": "Spielt nur auf dem oben gewählten Gerät ab, damit das System den Klang weder mischt noch umwandelt, und die Effekte werden ausgesetzt. Das rohe Gerät der Karte wird exklusiv belegt, andere Apps können darauf nicht abspielen; ein Gerät des Soundservers bleibt geteilt.",
   "exclusiveDescriptionPhone": "Spielt bitgenau auf dem oben gewählten USB-DAC, ab Android 14: Android mischt oder wandelt den Klang nicht, und die Effekte werden ausgesetzt. Ein DAC ohne eigene Lautstärke spielt mit voller Lautstärke.",
   "exclusiveFailed": "{device} konnte nicht exklusiv genutzt werden ({error}), daher spielt MixMusic über den Mixer des Systems.",
   "exclusiveFormatRefused": "{device} lässt sich bei {rate} in keiner Bittiefe exklusiv nutzen, daher spielt MixMusic über den Mixer des Systems.",

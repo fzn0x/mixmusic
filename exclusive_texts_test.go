@@ -53,3 +53,23 @@ func TestOtherAppsDescriptionPerSystem(t *testing.T) {
 		}
 	}
 }
+
+// TestExclusiveDescriptionPerSystem words the row under the switch for the
+// system, as the dialog is.
+func TestExclusiveDescriptionPerSystem(t *testing.T) {
+	for _, c := range []struct {
+		goos  string
+		phone bool
+		want  string
+	}{
+		{"windows", false, locales.ExclusiveDescription()},
+		{"darwin", false, locales.ExclusiveDescription()},
+		{"linux", false, locales.ExclusiveDescriptionLinux()},
+		{"android", true, locales.ExclusiveDescriptionPhone()},
+		{"linux", true, locales.ExclusiveDescriptionPhone()},
+	} {
+		if got := exclusiveDescription(c.goos, c.phone); got != c.want {
+			t.Errorf("%s, phone %v: %q, want %q", c.goos, c.phone, got, c.want)
+		}
+	}
+}

@@ -29,10 +29,7 @@ func (s *shell) exclusiveRow(c *ui.Context) {
 	}
 	device := s.set.OutputDevice
 	none := device.ID == ""
-	description, ask := locales.ExclusiveDescription(), exclusiveAskBody(runtime.GOOS, onPhone)
-	if onPhone {
-		description = locales.ExclusiveDescriptionPhone()
-	}
+	description, ask := exclusiveDescription(runtime.GOOS, onPhone), exclusiveAskBody(runtime.GOOS, onPhone)
 	switch x := s.svc.Player.Exclusive(); {
 	case none:
 		description = locales.ExclusiveNeedsDevice()
@@ -59,6 +56,19 @@ func (s *shell) exclusiveRow(c *ui.Context) {
 			s.refetch(outputDevicesKey)
 		})
 	}, "bit-perfect", "bitperfect", "wasapi", "hog", "alsa", "dac", "usb", "exclusive")
+}
+
+// exclusiveDescription is the row's words under its title, for the system,
+// as exclusiveAskBody picks the dialog's: Android's, Linux's, and the other
+// computers'.
+func exclusiveDescription(goos string, phone bool) string {
+	switch {
+	case phone:
+		return locales.ExclusiveDescriptionPhone()
+	case goos == "linux":
+		return locales.ExclusiveDescriptionLinux()
+	}
+	return locales.ExclusiveDescription()
 }
 
 // exclusiveAskBody is the words of the dialog that asks before exclusive

@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "{device} cihazını başka bir uygulama özel olarak kullanıyor, bu yüzden MixMusic onu alamıyor.",
   "exclusiveDeclined": "Android sesi {device} cihazında bit-perfect çalmadı, örneğin arama veya alarm sırasında, bu yüzden MixMusic Android'in karıştırıcısı üzerinden çalıyor.",
   "exclusiveDescription": "Yukarıda seçilen cihazda özel olarak çalar, böylece sistem sesi karıştırmaz veya dönüştürmez: MixMusic çalarken diğer uygulamalar bu cihazda susar ve efektler bir kenara bırakılır.",
+  "exclusiveDescriptionLinux": "Yukarıda seçilen cihazda özel olarak çalar, böylece sistem sesi karıştırmaz veya dönüştürmez, efektler de bir kenara bırakılır. Bir ses kartının ham cihazı yalnızca MixMusic tarafından kullanılır ve diğer uygulamalar bu cihazda çalamaz; ses sunucusunun cihazı ise paylaşımlı kalır.",
   "exclusiveDescriptionPhone": "Yukarıda seçilen USB DAC cihazında bit-perfect çalar, Android 14 ve üzerinde: Android sesi karıştırmaz veya dönüştürmez, efektler de bir kenara bırakılır. Kendi ses düzeyi olmayan bir DAC tam ses düzeyinde çalar.",
   "exclusiveFailed": "{device} cihazı özel olarak alınamadı ({error}), bu yüzden MixMusic sistemin karıştırıcısı üzerinden çalıyor.",
   "exclusiveFormatRefused": "{device} cihazı {rate} hızında hiçbir bit derinliğinde özel olarak alınamıyor, bu yüzden MixMusic sistemin karıştırıcısı üzerinden çalıyor.",

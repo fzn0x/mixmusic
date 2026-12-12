@@ -1444,6 +1444,7 @@
   "exclusiveBusy": "另一个应用正在独占 {device}，因此 MixMusic 无法使用它。",
   "exclusiveDeclined": "Android 未能以比特完美方式播放到 {device}，例如通话或闹钟期间，因此 MixMusic 通过 Android 混音器播放。",
   "exclusiveDescription": "独占上方所选的设备播放，系统不会混音或转换声音：MixMusic 播放时，其他应用在该设备上会静音，音效也暂不生效。",
+  "exclusiveDescriptionLinux": "独占上方所选的设备播放，系统不会混音或转换声音，音效也暂不生效。声卡的原始设备只供 MixMusic 独占使用，其他应用无法在其上播放；声音服务器的设备仍然共享。",
   "exclusiveDescriptionPhone": "在 Android 14 及更高版本上，以比特完美方式播放到上方所选的 USB DAC：Android 不会混音或转换声音，音效也暂不生效。没有自带音量的 DAC 会以最大音量播放。",
   "exclusiveFailed": "无法独占 {device}（{error}），因此 MixMusic 通过系统混音器播放。",
   "exclusiveFormatRefused": "{device} 在 {rate} 下的任何位深度都无法被独占，因此 MixMusic 通过系统混音器播放。",

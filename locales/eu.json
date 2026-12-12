@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Beste aplikazio batek {device} esklusiboki darabil, eta MixMusic-ek ezin du hartu.",
   "exclusiveDeclined": "Androidek ez du {device} gailuan bit-perfect erreproduzitu, deialdi edo alarma batean bezala, beraz MixMusic-ek Androiden nahasgailuaren bidez erreproduzitzen du.",
   "exclusiveDescription": "Goian aukeratutako gailuan esklusiboki erreproduzitzen du, sistemak soinua nahastu edo bihurtu ez dezan: MixMusic-ek erreproduzitzen duen bitartean beste aplikazioak isildu egiten dira gailu horretan, eta efektuak alde batera uzten dira.",
+  "exclusiveDescriptionLinux": "Goian aukeratutako gailuan bakarrik erreproduzitzen du, sistemak soinua nahastu edo bihurtu ez dezan, eta efektuak alde batera uzten dira. Txartelaren gailu gordina bakarka hartzen da, eta beste aplikazioek ezin dute bertan erreproduzitu; soinu-zerbitzariaren gailua partekatuta dago.",
   "exclusiveDescriptionPhone": "Goian aukeratutako USB DAC gailuan erreproduzitzen du bit-perfect moduan, Android 14 eta berriagoetan: Androidek ez du soinua nahasten ezta bihurtzen ere, eta efektuak alde batera uzten dira. Bolumen propiorik gabeko DAC batek bolumen osoan erreproduzitzen du.",
   "exclusiveFailed": "Ezin izan da {device} esklusiboki hartu ({error}), beraz MixMusic-ek sistemaren nahasgailuaren bidez erreproduzitzen du.",
   "exclusiveFormatRefused": "Ezin da {device} esklusiboki hartu {rate}-(e)an inongo bit-sakoneratan, beraz MixMusic-ek sistemaren nahasgailuaren bidez erreproduzitzen du.",

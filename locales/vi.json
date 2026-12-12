@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Một ứng dụng khác đang dùng độc quyền {device}, nên MixMusic không thể dùng thiết bị này.",
   "exclusiveDeclined": "Android đã không phát bit-perfect tới {device}, chẳng hạn khi đang gọi điện hoặc báo thức, nên MixMusic phát qua bộ trộn âm của Android.",
   "exclusiveDescription": "Phát độc quyền trên thiết bị đã chọn ở trên, để hệ thống không trộn hay chuyển đổi âm thanh: các ứng dụng khác im lặng trên thiết bị đó khi MixMusic phát, và các hiệu ứng tạm bỏ qua.",
+  "exclusiveDescriptionLinux": "Phát độc quyền trên thiết bị đã chọn ở trên, để hệ thống không trộn hay chuyển đổi âm thanh, và các hiệu ứng tạm bỏ qua. Thiết bị thô của card âm thanh chỉ dùng cho MixMusic, các ứng dụng khác không thể phát trên đó; thiết bị của máy chủ âm thanh vẫn được dùng chung.",
   "exclusiveDescriptionPhone": "Phát bit-perfect tới USB DAC đã chọn ở trên, trên Android 14 trở lên: Android không trộn hay chuyển đổi âm thanh, và các hiệu ứng tạm bỏ qua. DAC không có âm lượng riêng sẽ phát ở âm lượng tối đa.",
   "exclusiveFailed": "Không thể dùng độc quyền {device} ({error}), nên MixMusic phát qua bộ trộn âm của hệ thống.",
   "exclusiveFormatRefused": "Không thể dùng độc quyền {device} ở {rate} với bất kỳ độ sâu bit nào, nên MixMusic phát qua bộ trộn âm của hệ thống.",

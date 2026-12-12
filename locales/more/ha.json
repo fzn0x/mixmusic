@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Wata manhaja ta keɓe {device} ita kaɗai, don haka MixMusic ba zai iya samunsa ba.",
   "exclusiveDeclined": "Android bai kunna zuwa {device} bit-perfect ba, kamar lokacin kira ko ƙararrawa, don haka MixMusic yana kunnawa ta mai gauraya sauti na Android.",
   "exclusiveDescription": "Yana kunnawa ta naʼurar da aka zaɓa a sama a keɓe, don kada tsarin ya gauraya ko ya sauya sautin: sauran manhajoji suna yin shiru a kanta yayin da MixMusic yake kunnawa, kuma an ajiye tasirorin sauti a gefe.",
+  "exclusiveDescriptionLinux": "Tana kunnawa ne a kan naʼurar da aka zaɓa a sama shi kaɗai, don kada tsarin ya gauraya ko ya canza sautin, kuma an ajiye tasirorin sauti a gefe. Ana riƙe ɗanyen naʼurar kati shi kaɗai, sauran manhajoji ba sa iya kunna a kanta; naʼurar sabar sauti kuma tana zama ta kowa.",
   "exclusiveDescriptionPhone": "Yana kunnawa ta USB DAC da aka zaɓa a sama bit-perfect, a Android 14 zuwa gaba: Android ba ya gauraya ko sauya sautin, kuma an ajiye tasirorin sauti a gefe. DAC wanda ba shi da ƙara na kansa yana kunnawa da cikakken ƙara.",
   "exclusiveFailed": "Ba a iya keɓe {device} ba ({error}), don haka MixMusic yana kunnawa ta mai gauraya sauti na tsarin.",
   "exclusiveFormatRefused": "Ba za a iya keɓe {device} a {rate} da kowane zurfin bit ba, don haka MixMusic yana kunnawa ta mai gauraya sauti na tsarin.",

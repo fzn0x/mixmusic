@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Una altra aplicació té {device} en exclusiva, així que MixMusic no el pot fer servir.",
   "exclusiveDeclined": "Android no ha reproduït a {device} en bit-perfect, com durant una trucada o una alarma, així que MixMusic reprodueix pel mesclador d’Android.",
   "exclusiveDescription": "Reprodueix en exclusiva al dispositiu triat a dalt, perquè el sistema no barregi ni converteixi el so: les altres aplicacions hi callen mentre MixMusic reprodueix, i els efectes es deixen de banda.",
+  "exclusiveDescriptionLinux": "Reprodueix només al dispositiu triat a dalt, perquè el sistema no barregi ni converteixi el so, i els efectes es deixen de banda. El dispositiu en brut de la targeta s'agafa tot sol, i les altres aplicacions no hi poden reproduir; un dispositiu del servidor de so es manté compartit.",
   "exclusiveDescriptionPhone": "Reprodueix en bit-perfect al DAC USB triat a dalt, a Android 14 i posteriors: Android no barreja ni converteix el so, i els efectes es deixen de banda. Un DAC sense volum propi reprodueix a tot volum.",
   "exclusiveFailed": "No s’ha pogut tenir {device} en exclusiva ({error}), així que MixMusic reprodueix pel mesclador del sistema.",
   "exclusiveFormatRefused": "{device} no es pot tenir en exclusiva a {rate} amb cap profunditat de bits, així que MixMusic reprodueix pel mesclador del sistema.",

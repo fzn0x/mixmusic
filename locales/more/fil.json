@@ -1442,6 +1442,7 @@
   "exclusiveBusy": "Eksklusibong hawak ng ibang app ang {device}, kaya hindi ito makuha ng MixMusic.",
   "exclusiveDeclined": "Hindi tumugtog nang bit-perfect ang Android sa {device}, tulad ng habang may tawag o alarm, kaya tumutugtog ang MixMusic sa pamamagitan ng mixer ng Android.",
   "exclusiveDescription": "Eksklusibong tumutugtog sa device na pinili sa itaas, para hindi i-mix o i-convert ng system ang tunog: tatahimik dito ang ibang app habang tumutugtog ang MixMusic, at isinasantabi ang mga effect.",
+  "exclusiveDescriptionLinux": "Eksklusibong tumutugtog sa device na pinili sa itaas, para hindi i-mix o i-convert ng system ang tunog, at isinasantabi ang mga effect. Ang raw device ng isang card ay sinasakop nang mag-isa, at hindi makapagpatugtog dito ang ibang app; nananatiling shared ang device ng sound server.",
   "exclusiveDescriptionPhone": "Tumutugtog nang bit-perfect sa USB DAC na pinili sa itaas, sa Android 14 at mas bago: hindi ini-mix o kino-convert ng Android ang tunog, at isinasantabi ang mga effect. Tumutugtog nang full volume ang DAC na walang sariling volume.",
   "exclusiveFailed": "Hindi makuha nang eksklusibo ang {device} ({error}), kaya tumutugtog ang MixMusic sa pamamagitan ng mixer ng system.",
   "exclusiveFormatRefused": "Hindi makuha nang eksklusibo ang {device} sa {rate} sa anumang bit depth, kaya tumutugtog ang MixMusic sa pamamagitan ng mixer ng system.",

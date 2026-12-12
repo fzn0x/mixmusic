@@ -91,6 +91,11 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 			}
 		}, locales.AccountSettingsSpotifyMethodWords())
 		busy := strings.HasPrefix(s.signingIn, "spotify")
+		if onPhone {
+			// Why a phone signs in from a computer or by a Client ID, first:
+			// before the ways, and the Client ID's fields (#1212).
+			s.hint(c, locales.AccountSettingsSpotifyPhoneWhy())
+		}
 		if (s.spotifyMethod == 0 || s.find.on()) && onPhone {
 			// A phone's web view reads no cookies, so its own sign-in window
 			// never got the web session, and it has no browser to sign in

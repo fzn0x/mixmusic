@@ -240,3 +240,36 @@ func TestPhoneSpotifyComputerSignIn(t *testing.T) {
 		t.Errorf("signed in to Spotify from %q, YouTube Music from %q, still waiting %q", f.spotifyAsked, f.asked, s.signingIn)
 	}
 }
+
+// TestSpotifyPhoneWhy tells a phone, above its ways to sign in to Spotify,
+// and above the Client ID's fields, why it signs in from a computer or by
+// a Client ID of its own (#1212): and a computer is told nothing of it.
+func TestSpotifyPhoneWhy(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, phone := range []bool{true, false} {
+		onPhone = phone
+		f := &fakeSignIns{result: make(chan error, 1), paired: []app.PairedComputer{{ID: "d1", Name: "Desktop", Controlled: true}}}
+		s := signInsShell(t, f)
+		s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{}}
+		tt := testerOf(t, s, 390, 4000)
+		show(s, tt, "/settings/accounts")
+		why, shown := tt.Find(locales.AccountSettingsSpotifyPhoneWhy())
+		if shown != phone {
+			t.Fatalf("phone %v: the hint shows %v: %q", phone, shown, tt.Texts())
+		}
+		if !phone {
+			continue
+		}
+		if computer, ok := tt.Find(locales.AccountSettingsSpotifyComputerDesc()); !ok || computer.Y < why.Y {
+			t.Errorf("the hint at %v isn't above the computer's sign-in at %v (%v)", why.Y, computer.Y, ok)
+		}
+		// The Client ID's way shows it too, above its fields.
+		s.spotifyMethod, s.spotifyMethodPicked = 1, true
+		tt.Frame()
+		why, shown = tt.Find(locales.AccountSettingsSpotifyPhoneWhy())
+		id, ok := tt.Find(locales.AccountsClientID())
+		if !shown || !ok || id.Y < why.Y {
+			t.Errorf("the hint (%v at %v) isn't above the Client ID (%v at %v)", shown, why.Y, ok, id.Y)
+		}
+	}
+}

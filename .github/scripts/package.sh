@@ -106,7 +106,7 @@ for dir in "${linux[@]}"; do
 		echo "homepage: https://github.com/fzn0x/mixmusic"
 		echo "license: MIT"
 		echo "depends: [gtk3, webkit2gtk4.1, '(pulseaudio-libs or alsa-lib)']"
-		echo "recommends: [libayatana-appindicator-gtk3, libsecret, '$cjk_font_rpm']"
+		echo "recommends: [libayatana-appindicator-gtk3, libsecret, gtk-layer-shell, '$cjk_font_rpm']"
 		echo "rpm: {compression: xz}"
 		echo "contents:"
 		echo "  - dst: /opt/mixmusic"

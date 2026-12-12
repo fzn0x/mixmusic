@@ -39,7 +39,7 @@ func (s *shell) desktopSettings(c *ui.Context) {
 		toggle("new-episodes", locales.DesktopSettingsNewEpisodesTitle(), locales.DesktopSettingsNewEpisodesAbout(), &s.set.NewEpisodeNotices,
 			"podcasts shows notifications")
 		toggle("title", locales.DesktopSettingsTitleTitle(), locales.DesktopSettingsTitleAbout(), &s.set.ShowInTitle)
-		toggle("discord", locales.DesktopSettingsDiscordTitle(), locales.DesktopSettingsDiscordAbout(), &s.set.DiscordPresence)
+		toggle("discord", locales.DesktopSettingsDiscordTitle(), discordAbout(s.svc.System.Info().Flatpak), &s.set.DiscordPresence)
 		if s.set.DiscordPresence {
 			describe := func() {
 				inlineMessage(c, locales.DesktopSettingsDiscordAppIDAbout(mark(0, locales.DesktopSettingsDiscordPortal())), func(text string) {

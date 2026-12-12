@@ -73,6 +73,16 @@ func discordTyped() []struct {
 	return typed
 }
 
+// discordAbout describes the Discord switch: in the Flatpak it adds that a
+// Discord installed any other way is reached only if it ran before MixMusic
+// started, as the sandbox binds its socket's file only while it exists.
+func discordAbout(flatpak bool) string {
+	if flatpak {
+		return locales.DesktopSettingsDiscordAboutFlatpak()
+	}
+	return locales.DesktopSettingsDiscordAbout()
+}
+
 // discordStatusRows choose what the Discord status shows, while it shows.
 func (s *shell) discordStatusRows(c *ui.Context) {
 	if !s.set.DiscordPresence {

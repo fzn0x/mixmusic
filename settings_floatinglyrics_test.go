@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -63,5 +64,62 @@ func TestFloatingLyricsRows(t *testing.T) {
 	show(s, tt, settingsPath("", "click through"))
 	if !tt.HasText(label) {
 		t.Errorf("searching \"click through\" doesn't find the row: %q", tt.Texts())
+	}
+}
+
+// TestNoLayerShell tells GNOME's Wayland session, whose compositor has no
+// layer shell, from the sessions where the strip floats: other Wayland
+// desktops, X11 and the other systems.
+func TestNoLayerShell(t *testing.T) {
+	env := func(session, display, desktop string) func(string) string {
+		return func(k string) string {
+			return map[string]string{"XDG_SESSION_TYPE": session, "WAYLAND_DISPLAY": display, "XDG_CURRENT_DESKTOP": desktop}[k]
+		}
+	}
+	for _, c := range []struct {
+		name string
+		goos string
+		env  func(string) string
+		want bool
+	}{
+		{"GNOME on Wayland", "linux", env("wayland", "wayland-0", "GNOME"), true},
+		{"Ubuntu's GNOME", "linux", env("wayland", "", "ubuntu:GNOME"), true},
+		{"a display alone", "linux", env("", "wayland-0", "gnome"), true},
+		{"GNOME on X11", "linux", env("x11", "", "GNOME"), false},
+		{"KDE on Wayland", "linux", env("wayland", "wayland-0", "KDE"), false},
+		{"Sway", "linux", env("wayland", "wayland-1", "sway"), false},
+		{"COSMIC", "linux", env("wayland", "wayland-1", "COSMIC"), false},
+		{"no desktop", "linux", env("wayland", "wayland-0", ""), false},
+		{"Windows", "windows", env("wayland", "wayland-0", "GNOME"), false},
+		{"macOS", "darwin", env("", "", "GNOME"), false},
+	} {
+		if got := noLayerShell(c.goos, c.env); got != c.want {
+			t.Errorf("%s: noLayerShell = %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+// TestFloatingLyricsAbout words the switch's description for GNOME under
+// Wayland, and keeps the usual text elsewhere.
+func TestFloatingLyricsAbout(t *testing.T) {
+	gnome := func(k string) string {
+		return map[string]string{"XDG_SESSION_TYPE": "wayland", "XDG_CURRENT_DESKTOP": "GNOME"}[k]
+	}
+	if got := floatingLyricsAbout("linux", gnome); !strings.Contains(got, "layer shell") {
+		t.Errorf("on GNOME under Wayland the description is %q, which doesn't say other windows can cover the strip", got)
+	}
+	if got := floatingLyricsAbout("linux", func(string) string { return "" }); strings.Contains(got, "layer shell") {
+		t.Errorf("elsewhere the description is %q, which names the layer shell", got)
+	}
+}
+
+// TestDiscordAbout adds the Flatpak's limit to the Discord switch's
+// description there alone.
+func TestDiscordAbout(t *testing.T) {
+	if got := discordAbout(true); !strings.Contains(got, "Flatpak") {
+		t.Errorf("in the Flatpak the description is %q, which doesn't name it", got)
+	}
+	if got := discordAbout(false); strings.Contains(got, "Flatpak") {
+		t.Errorf("outside the Flatpak the description is %q, which names it", got)
 	}
 }

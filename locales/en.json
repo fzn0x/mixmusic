@@ -4134,6 +4134,10 @@
     "description": "Why MixMusic asks to run in the background, which the Linux desktop shows as it asks the user."
   },
   "desktopSettingsDiscordAbout": "While Discord runs, your profile says what you listen to: you choose its lines, cover, time and button.",
+  "desktopSettingsDiscordAboutFlatpak": "While Discord runs, your profile says what you listen to: you choose its lines, cover, time and button. In the Flatpak, a Discord installed any other way is reached only if it was already running when MixMusic started.",
+  "@desktopSettingsDiscordAboutFlatpak": {
+    "description": "The description of the Show what plays on Discord switch in Settings › Desktop in the Flatpak: the usual text, and that a Discord installed any other way is reached only if it was running before MixMusic started."
+  },
   "desktopSettingsDiscordAppID": "Discord application ID",
   "desktopSettingsDiscordAppIDAbout": "Discord shows the name of MixMusic's application. To show another, create one in the {link} and paste its application ID.",
   "@desktopSettingsDiscordAppIDAbout": {
@@ -7274,6 +7278,10 @@
   "floatingLyricsAbout": "While a track is loaded, the words sung show in a see-through strip above your other windows, also while MixMusic is in the tray. Drag the strip to move it, and its edges to resize it.",
   "@floatingLyricsAbout": {
     "description": "The description of the Floating lyrics switch in Settings › Desktop."
+  },
+  "floatingLyricsAboutGnome": "While a track is loaded, the words sung show in a see-through strip above your other windows, also while MixMusic is in the tray. Drag the strip to move it, and its edges to resize it. GNOME under Wayland has no layer shell, so other windows can cover the strip here.",
+  "@floatingLyricsAboutGnome": {
+    "description": "The description of the Floating lyrics switch in Settings › Desktop on GNOME under Wayland, which has no layer shell: the usual text, and that other windows can cover the strip."
   },
   "floatingLyricsBackdrop": "Backdrop opacity",
   "@floatingLyricsBackdrop": {

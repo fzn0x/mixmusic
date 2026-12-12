@@ -359,8 +359,10 @@ How it floats depends on your system:
 - **Linux:** above the other windows on X11, see-through only with a
   compositor running, and under Wayland where your desktop has the layer
   shell, as KDE Plasma, Sway or Hyprland, with `libgtk-layer-shell`
-  installed. On GNOME under Wayland, which has no layer shell, it's a
-  window as any: GNOME places it, and other windows may cover it. Under
+  installed, which the Flatpak and the `.rpm` bring. On GNOME under
+  Wayland, which has no layer shell, it's a window as any: GNOME places
+  it, and other windows may cover it, as the row's description in Settings
+  says there. Under
   X11 a click on the unlocked strip may give it the keyboard.
 
 It closes with MixMusic's main window. Phones and tablets have none.
@@ -599,7 +601,8 @@ with **Show what plays on Discord** in Settings › Desktop.
   in Discord's Connections.
 - MixMusic finds Discord's Canary build too, and Vesktop installed with
   Flatpak. In MixMusic's Flatpak, a Discord app that isn't a Flatpak shows
-  what plays only if it was running when MixMusic started.
+  what plays only if it was running when MixMusic started, as the
+  switch's description says there.
 
 ### What your Discord status shows
 

@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "només els membres de YouTube Music Premium poden reproduir aquesta cançó",
   "errorStreamPrivate": "aquesta cançó és privada",
   "errorStreamRefused": "YouTube no ha volgut enviar-ne l’àudio; sovint s’arregla actualitzant yt-dlp a Configuració › Reproducció",
+  "errorStreamRefusedPhone": "YouTube ha refusat enviar-ne l'àudio; torna-ho a provar d'aquí una estona",
   "errorStreamSignedIn": "YouTube només reprodueix aquesta cançó a qui té la sessió iniciada; l’opció «Reprodueix l’àudio amb el teu compte», a Configuració › Reproducció, la pot reproduir",
   "errorStreamSignedInOnly": "YouTube només reprodueix aquesta cançó a qui té la sessió iniciada",
   "errorStreamStalled": "YouTube ha deixat d’enviar l’àudio, com passa quan es perd la connexió; comprova la connexió i torna a reproduir la cançó",

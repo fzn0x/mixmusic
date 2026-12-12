@@ -6510,6 +6510,10 @@
   "@errorStreamRefused": {
     "description": "Why a track's audio failed, as a toast or inside a message that leads it."
   },
+  "errorStreamRefusedPhone": "YouTube refused to send its audio; try again in a while",
+  "@errorStreamRefusedPhone": {
+    "description": "Why a track's audio failed on a phone or a tablet, as a toast or inside a message that leads it, as playerCouldntPlay: YouTube refused to send it. Unlike errorStreamRefused, it names no yt-dlp, which phones and tablets can't run."
+  },
   "errorStreamSignedIn": "YouTube plays this track only to signed-in viewers; Play audio as your account, in Settings › Playback, can play it",
   "@errorStreamSignedIn": {
     "description": "Why a track's audio wasn't found, as a toast or inside a message that leads it, as playerCouldntPlay, while Play audio as your account (audioAsAccountTitle) is off and the user is signed in to YouTube Music. Name the switch as audioAsAccountTitle does."

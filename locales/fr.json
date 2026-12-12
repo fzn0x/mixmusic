@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "seuls les membres YouTube Music Premium peuvent lire ce titre",
   "errorStreamPrivate": "ce titre est privé",
   "errorStreamRefused": "YouTube a refusé d’envoyer son audio ; mettre à jour yt-dlp dans Réglages › Lecture règle souvent le problème",
+  "errorStreamRefusedPhone": "YouTube a refusé d'envoyer son audio ; réessayez dans un moment",
   "errorStreamSignedIn": "YouTube ne lit ce titre qu’aux utilisateurs connectés ; Lire l’audio avec votre compte, dans Réglages › Lecture, permet de le lire",
   "errorStreamSignedInOnly": "YouTube ne lit ce titre qu’aux utilisateurs connectés",
   "errorStreamStalled": "YouTube a cessé d’envoyer l’audio, comme quand la connexion est coupée ; vérifiez la connexion et relancez le titre",

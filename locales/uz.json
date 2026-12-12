@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "bu trekni faqat YouTube Music Premium aʼzolari ijro eta oladi",
   "errorStreamPrivate": "bu trek yopiq",
   "errorStreamRefused": "YouTube audiosini yuborishni rad etdi; Sozlamalar › Ijro boʻlimida yt-dlp-ni yangilash odatda buni tuzatadi",
+  "errorStreamRefusedPhone": "YouTube audioni yuborishni rad etdi; birozdan keyin qayta urinib ko'ring",
   "errorStreamSignedIn": "YouTube bu trekni faqat hisobiga kirgan tomoshabinlarga ijro etadi; Sozlamalar › Ijro boʻlimidagi Audioni hisobingiz sifatida ijro etish uni ijro eta oladi",
   "errorStreamSignedInOnly": "YouTube bu trekni faqat hisobiga kirgan tomoshabinlarga ijro etadi",
   "errorStreamStalled": "YouTube audio yuborishni toʻxtatdi, bu ulanish uzilganda sodir boʻladi; ulanishni tekshiring va trekni qayta ijro eting",

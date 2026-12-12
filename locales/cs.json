@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "tuto skladbu mohou přehrát jen členové YouTube Music Premium",
   "errorStreamPrivate": "tato skladba je soukromá",
   "errorStreamRefused": "YouTube odmítl poslat zvuk; často pomůže aktualizovat yt-dlp v Nastavení › Přehrávání",
+  "errorStreamRefusedPhone": "YouTube odmítl poslat zvuk; zkuste to znovu za chvíli",
   "errorStreamSignedIn": "YouTube tuto skladbu přehrává jen přihlášeným divákům; přehrát ji může možnost Přehrávat zvuk jako váš účet v Nastavení › Přehrávání",
   "errorStreamSignedInOnly": "YouTube tuto skladbu přehrává jen přihlášeným divákům",
   "errorStreamStalled": "YouTube přestal posílat zvuk, jak se stává, když vypadne připojení; zkontrolujte připojení a přehrajte skladbu znovu",

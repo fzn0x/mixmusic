@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "só assinantes do YouTube Music Premium podem tocar esta faixa",
   "errorStreamPrivate": "esta faixa é privada",
   "errorStreamRefused": "o YouTube se recusou a enviar o áudio; atualizar o yt-dlp em Configurações › Reprodução costuma resolver",
+  "errorStreamRefusedPhone": "O YouTube se recusou a enviar o áudio; tente de novo daqui a pouco",
   "errorStreamSignedIn": "o YouTube só toca esta faixa para quem está conectado; Tocar o áudio como a sua conta, em Configurações › Reprodução, pode tocá-la",
   "errorStreamSignedInOnly": "o YouTube só toca esta faixa para quem está conectado",
   "errorStreamStalled": "o YouTube parou de enviar o áudio, como acontece quando a conexão cai; verifique a conexão e toque a faixa de novo",

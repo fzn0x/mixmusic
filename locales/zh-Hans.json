@@ -1412,6 +1412,7 @@
   "errorStreamPremium": "只有 YouTube Music Premium 会员才能播放这首歌曲",
   "errorStreamPrivate": "这首歌曲已设为私密",
   "errorStreamRefused": "YouTube 拒绝发送其音频；在“设置 › 播放”中更新 yt-dlp 通常可以解决",
+  "errorStreamRefusedPhone": "YouTube 拒绝发送音频；请稍后再试",
   "errorStreamSignedIn": "YouTube 只向已登录的观众播放这首歌曲；开启“设置 › 播放”中的“以你的账户播放音频”即可播放",
   "errorStreamSignedInOnly": "YouTube 只向已登录的观众播放这首歌曲",
   "errorStreamStalled": "YouTube 停止发送音频，连接断开时就会这样；请检查网络连接，然后重新播放这首歌曲",

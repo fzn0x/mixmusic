@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "ову нумеру могу да пуштају само чланови YouTube Music Premium",
   "errorStreamPrivate": "ова нумера је приватна",
   "errorStreamRefused": "YouTube је одбио да пошаље звук; ажурирање yt-dlp у Подешавања › Пуштање често то решава",
+  "errorStreamRefusedPhone": "YouTube je odbio da pošalje zvuk; pokušajte ponovo za neko vreme",
   "errorStreamSignedIn": "YouTube пушта ову нумеру само пријављеним гледаоцима; „Пуштај звук као ваш налог”, у Подешавања › Пуштање, може да је пусти",
   "errorStreamSignedInOnly": "YouTube пушта ову нумеру само пријављеним гледаоцима",
   "errorStreamStalled": "YouTube је престао да шаље звук, као што се дешава када се веза прекине; проверите везу и поново пустите нумеру",

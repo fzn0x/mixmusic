@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "YouTube Music Premium-eko kideek soilik erreproduzi dezakete pista hau",
   "errorStreamPrivate": "pista hau pribatua da",
   "errorStreamRefused": "YouTube-k ukatu egin du bere audioa bidaltzea; yt-dlp eguneratzeak Ezarpenak › Erreprodukzioa atalean askotan konpontzen du",
+  "errorStreamRefusedPhone": "YouTubek ez du audioa bidali nahi izan; saiatu berriro pixka bat geroago",
   "errorStreamSignedIn": "YouTube-k pista hau saioa hasita duten ikusleei soilik erreproduzitzen die; \"Erreproduzitu audioa zure kontu gisa\" aukerak, Ezarpenak › Erreprodukzioa atalean, erreproduzi dezake",
   "errorStreamSignedInOnly": "YouTube-k pista hau saioa hasita duten ikusleei soilik erreproduzitzen die",
   "errorStreamStalled": "YouTube-k audioa bidaltzeari utzi dio, konexioa galtzen denean gertatzen den bezala; egiaztatu konexioa eta erreproduzitu pista berriro",

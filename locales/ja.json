@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "この曲は、YouTube Music Premiumのメンバーのみ再生できます",
   "errorStreamPrivate": "この曲は非公開です",
   "errorStreamRefused": "YouTubeがオーディオの送信を拒否しました。「設定 › 再生」でyt-dlpを更新すると、多くの場合解決します",
+  "errorStreamRefusedPhone": "YouTubeがオーディオの送信を拒否しました。しばらくしてからもう一度お試しください",
   "errorStreamSignedIn": "この曲は、YouTubeにサインインした視聴者のみ再生できます。「設定 › 再生」の「アカウントで音声を再生」で再生できます",
   "errorStreamSignedInOnly": "この曲は、YouTubeにサインインした視聴者のみ再生できます",
   "errorStreamStalled": "接続が切れたときのように、YouTubeからのオーディオが途絶えました。接続を確認して、もう一度曲を再生してください",

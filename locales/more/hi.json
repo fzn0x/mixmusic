@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "यह गाना सिर्फ़ YouTube Music Premium के सदस्य चला सकते हैं",
   "errorStreamPrivate": "यह गाना प्राइवेट है",
   "errorStreamRefused": "YouTube ने इसका ऑडियो भेजने से मना कर दिया; सेटिंग › प्लेबैक में yt-dlp अपडेट करने से अक्सर यह ठीक हो जाता है",
+  "errorStreamRefusedPhone": "YouTube ने ऑडियो भेजने से मना कर दिया; थोड़ी देर बाद फिर कोशिश करें",
   "errorStreamSignedIn": "YouTube यह गाना सिर्फ़ साइन इन किए हुए दर्शकों को चलाता है; सेटिंग › प्लेबैक में अपने अकाउंट से ऑडियो चलाएँ से यह चल सकता है",
   "errorStreamSignedInOnly": "YouTube यह गाना सिर्फ़ साइन इन किए हुए दर्शकों को चलाता है",
   "errorStreamStalled": "YouTube ने ऑडियो भेजना बंद कर दिया, जैसा कनेक्शन टूटने पर होता है; कनेक्शन जाँचें और गाना फिर से चलाएँ",

@@ -20586,6 +20586,26 @@ func (msgs Messages) ErrorStreamRefused() string {
 	return Catalog.Format(msgs.locale, "errorStreamRefused", nil)
 }
 
+// ErrorStreamRefusedPhone says "YouTube refused to send its audio; try again in a while"
+// in the language the app shows.
+//
+// Why a track's audio failed on a phone or a tablet, as a toast or inside a
+// message that leads it, as playerCouldntPlay: YouTube refused to send it.
+// Unlike errorStreamRefused, it names no yt-dlp, which phones and tablets
+// can't run.
+func ErrorStreamRefusedPhone() string { return In(i18n.Locale()).ErrorStreamRefusedPhone() }
+
+// ErrorStreamRefusedPhone says "YouTube refused to send its audio; try again in a while"
+// in the language of msgs.
+//
+// Why a track's audio failed on a phone or a tablet, as a toast or inside a
+// message that leads it, as playerCouldntPlay: YouTube refused to send it.
+// Unlike errorStreamRefused, it names no yt-dlp, which phones and tablets
+// can't run.
+func (msgs Messages) ErrorStreamRefusedPhone() string {
+	return Catalog.Format(msgs.locale, "errorStreamRefusedPhone", nil)
+}
+
 // ErrorStreamSignedIn says "YouTube plays this track only to signed-in viewers; Play audio as your account, in Settings › Playback, can play it"
 // in the language the app shows.
 //

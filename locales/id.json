@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "hanya anggota YouTube Music Premium yang bisa memutar lagu ini",
   "errorStreamPrivate": "lagu ini bersifat pribadi",
   "errorStreamRefused": "YouTube menolak mengirim audionya; memperbarui yt-dlp di Pengaturan › Pemutaran sering kali memperbaikinya",
+  "errorStreamRefusedPhone": "YouTube menolak mengirim audionya; coba lagi beberapa saat lagi",
   "errorStreamSignedIn": "YouTube hanya memutar lagu ini untuk penonton yang sudah masuk; Putar audio sebagai akun Anda, di Pengaturan › Pemutaran, bisa memutarnya",
   "errorStreamSignedInOnly": "YouTube hanya memutar lagu ini untuk penonton yang sudah masuk",
   "errorStreamStalled": "YouTube berhenti mengirim audio, seperti saat koneksi terputus; periksa koneksi lalu putar lagu itu lagi",

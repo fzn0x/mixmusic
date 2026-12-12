@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "ezt a számot csak a YouTube Music Premium tagjai játszhatják le",
   "errorStreamPrivate": "ez a szám privát",
   "errorStreamRefused": "a YouTube megtagadta a hang küldését; a yt-dlp frissítése a Beállítások › Lejátszás alatt gyakran megoldja",
+  "errorStreamRefusedPhone": "A YouTube megtagadta a hang küldését; próbáld újra egy kis idő múlva",
   "errorStreamSignedIn": "a YouTube ezt a számot csak bejelentkezett nézőknek játssza le; a Beállítások › Lejátszás alatti Hang lejátszása a fiókkal le tudja játszani",
   "errorStreamSignedInOnly": "a YouTube ezt a számot csak bejelentkezett nézőknek játssza le",
   "errorStreamStalled": "a YouTube abbahagyta a hang küldését, ahogy a kapcsolat megszakadásakor szokta; ellenőrizze a kapcsolatot, és játssza le újra a számot",

@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "vain YouTube Music Premiumin jäsenet voivat toistaa tämän kappaleen",
   "errorStreamPrivate": "tämä kappale on yksityinen",
   "errorStreamRefused": "YouTube kieltäytyi lähettämästä ääntä; yt-dlp:n päivittäminen kohdassa Asetukset › Toisto korjaa tämän usein",
+  "errorStreamRefusedPhone": "YouTube kieltäytyi lähettämästä ääntä; yritä hetken kuluttua uudelleen",
   "errorStreamSignedIn": "YouTube toistaa tämän kappaleen vain kirjautuneille katsojille; Toista ääni tilisi kautta -asetus kohdassa Asetukset › Toisto voi toistaa sen",
   "errorStreamSignedInOnly": "YouTube toistaa tämän kappaleen vain kirjautuneille katsojille",
   "errorStreamStalled": "YouTube lakkasi lähettämästä ääntä, kuten käy yhteyden katketessa; tarkista yhteys ja toista kappale uudelleen",

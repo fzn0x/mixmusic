@@ -446,6 +446,11 @@ const (
 	ReasonNeedsYTDLP = "needsYTDLP"
 	// ReasonPhone: only yt-dlp finds the track, which phones don't run.
 	ReasonPhone = "phone"
+	// ReasonRefused: YouTube refused to send the audio, which the windows
+	// say without a yt-dlp to update where there is none (#1243).
+	ReasonRefused = stream.ReasonRefused
+	// ReasonNoFormat: YouTube gave no audio, as ReasonRefused.
+	ReasonNoFormat = stream.ReasonNoFormat
 	// ReasonNoAudio: the video has no audio to download.
 	ReasonNoAudio = "noAudio"
 	// ReasonNoMatch: a Spotify track's recording wasn't found.
@@ -488,6 +493,10 @@ func reasonOf(err error) string {
 		return ReasonDiskFull
 	case stream.IsNetwork(err):
 		return ReasonNetwork
+	}
+	switch r := stream.Reason(err); r {
+	case ReasonRefused, ReasonNoFormat:
+		return r
 	}
 	return ""
 }

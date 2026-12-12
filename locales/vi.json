@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "chỉ hội viên YouTube Music Premium mới phát được bài hát này",
   "errorStreamPrivate": "bài hát này ở chế độ riêng tư",
   "errorStreamRefused": "YouTube đã từ chối gửi âm thanh; cập nhật yt-dlp trong Cài đặt › Phát nhạc thường khắc phục được",
+  "errorStreamRefusedPhone": "YouTube từ chối gửi âm thanh; hãy thử lại sau ít phút",
   "errorStreamSignedIn": "YouTube chỉ phát bài hát này cho người xem đã đăng nhập; Phát âm thanh bằng tài khoản của bạn, trong Cài đặt › Phát nhạc, có thể phát được",
   "errorStreamSignedInOnly": "YouTube chỉ phát bài hát này cho người xem đã đăng nhập",
   "errorStreamStalled": "YouTube đã ngừng gửi âm thanh, như khi mất kết nối; hãy kiểm tra kết nối và phát lại bài hát",

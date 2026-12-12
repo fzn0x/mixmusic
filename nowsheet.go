@@ -12,6 +12,7 @@ import (
 	"github.com/egoist/mygo/ui/mobile"
 
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -160,6 +161,11 @@ func (s *shell) sheetPlayingPage(c *ui.Context) {
 				// phone or of two panes has room for (#892).
 				s.speedButton(c)
 				s.sleepButton(c, &outputSlot{free: sheetRoom, shown: true})
+				// Spotify Connect's devices, the only place a phone plays
+				// Spotify on, as the player bar of a computer offers them.
+				if s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect {
+					s.devicesButton(c)
+				}
 				// The picture's quality and its lyrics, while it shows (#602).
 				s.videoViewButtons(c, false)
 				// An episode has details, not lyrics: nothing to show full screen.

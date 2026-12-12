@@ -2877,6 +2877,7 @@
   "panelOpenIn": "በ{source} ውስጥ ክፈት",
   "panelPlayNext": "ቀጥሎ አጫውት",
   "panelPlayTrack": "{title} ን አጫውት",
+  "panelPlayed": "የተጫወቱ",
   "panelPlaysNext": "{title} ቀጥሎ ይጫወታል",
   "panelQueueChanged": "ወረፋው ተለውጧል፣ ስለዚህ {title} ከወረፋው ውጭ ይቆያል",
   "panelQueueEmpty": "በወረፋ (ሰልፍ) ውስጥ ምንም የለም። ወረፋው ሲያልቅ ካጫወቱት የተሠራ ራዲዮ ይቀጥላል።",

@@ -2877,6 +2877,7 @@
   "panelOpenIn": "{source} માં ખોલો",
   "panelPlayNext": "આગળ ચલાવો",
   "panelPlayTrack": "{title} ચલાવો",
+  "panelPlayed": "વગાડેલા",
   "panelPlaysNext": "{title} હવે પછી વાગશે",
   "panelQueueChanged": "કતાર બદલાઈ ગઈ છે, તેથી {title} કતારની બહાર જ રહે છે",
   "panelQueueEmpty": "કતારમાં કંઈ નથી. કતાર પૂરી થાય ત્યારે, તમે ચલાવેલાં ગીતોનો રેડિયો આગળ ચાલે છે.",

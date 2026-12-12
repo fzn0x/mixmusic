@@ -2878,6 +2878,7 @@
   "panelOpenIn": "باز کردن در {source}",
   "panelPlayNext": "پخش بعدی",
   "panelPlayTrack": "پخش {title}",
+  "panelPlayed": "پخش‌شده",
   "panelPlaysNext": "{title} بعدی پخش می‌شود",
   "panelQueueChanged": "صف پخش تغییر کرده است، بنابراین {title} بیرون می‌ماند",
   "panelQueueEmpty": "چیزی در صف نیست. وقتی صف تمام شود، رادیویی از آنچه پخش کرده‌اید ادامه می‌دهد.",

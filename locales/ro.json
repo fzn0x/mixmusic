@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Deschide în {source}",
   "panelPlayNext": "Redă următoarea",
   "panelPlayTrack": "Redă {title}",
+  "panelPlayed": "Redate",
   "panelPlaysNext": "{title} se redă următoarea",
   "panelQueueChanged": "Coada s-a schimbat, așa că {title} rămâne în afara ei",
   "panelQueueEmpty": "Nimic în coadă. Când coada se termină, continuă un radio după ce ai redat.",

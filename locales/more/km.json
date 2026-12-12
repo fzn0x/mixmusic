@@ -2877,6 +2877,7 @@
   "panelOpenIn": "បើកក្នុង {source}",
   "panelPlayNext": "ចាក់បន្ទាប់",
   "panelPlayTrack": "ចាក់ {title}",
+  "panelPlayed": "បានចាក់រួច",
   "panelPlaysNext": "{title} ចាក់បន្ទាប់",
   "panelQueueChanged": "ជួរបានផ្លាស់ប្តូរ ដូច្នេះ {title} នៅក្រៅជួរដដែល",
   "panelQueueEmpty": "គ្មានអ្វីក្នុងជួរទេ។ នៅពេលជួរអស់ វិទ្យុនៃអ្វីដែលអ្នកបានចាក់នឹងបន្ត។",

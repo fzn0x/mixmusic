@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Ochish: {source}",
   "panelPlayNext": "Keyingi qilib ijro etish",
   "panelPlayTrack": "Ijro etish: {title}",
+  "panelPlayed": "Ijro etilganlar",
   "panelPlaysNext": "Keyingi ijro: {title}",
   "panelQueueChanged": "Navbat oʻzgargan, shuning uchun {title} tashqarida qoladi",
   "panelQueueEmpty": "Navbatda hech narsa yoʻq. Navbat tugaganda ijro etganlaringiz asosidagi radio davom etadi.",

@@ -2880,6 +2880,7 @@
   "panelOpenIn": "在 {source} 中打开",
   "panelPlayNext": "接下来播放",
   "panelPlayTrack": "播放 {title}",
+  "panelPlayed": "已播放",
   "panelPlaysNext": "{title} 将接着播放",
   "panelQueueChanged": "播放队列已变化，因此 {title} 不会放回",
   "panelQueueEmpty": "播放队列为空。队列播完后，将继续播放根据你听过的歌曲生成的电台。",

@@ -2878,6 +2878,7 @@
   "panelOpenIn": "פתיחה ב-{source}",
   "panelPlayNext": "השמעה הבא",
   "panelPlayTrack": "השמעת {title}",
+  "panelPlayed": "הושמעו",
   "panelPlaysNext": "{title} מושמע הבא",
   "panelQueueChanged": "התור השתנה, ולכן {title} נשאר מחוצה לו",
   "panelQueueEmpty": "אין כלום בתור. כשהתור נגמר, רדיו של מה שהושמע ממשיך.",

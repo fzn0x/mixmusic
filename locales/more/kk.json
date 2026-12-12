@@ -2877,6 +2877,7 @@
   "panelOpenIn": "Ашу: {source}",
   "panelPlayNext": "Келесі болып ойнату",
   "panelPlayTrack": "Ойнату: {title}",
+  "panelPlayed": "Ойналғандар",
   "panelPlaysNext": "Келесі ойналады: {title}",
   "panelQueueChanged": "Кезек өзгерді, сондықтан {title} кезекке қайтарылмады",
   "panelQueueEmpty": "Кезекте ештеңе жоқ. Кезек таусылғанда ойнатқаныңыз негізіндегі радио жалғасады.",

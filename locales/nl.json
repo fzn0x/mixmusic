@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Openen in {source}",
   "panelPlayNext": "Hierna afspelen",
   "panelPlayTrack": "{title} afspelen",
+  "panelPlayed": "Afgespeeld",
   "panelPlaysNext": "{title} speelt hierna",
   "panelQueueChanged": "De wachtrij is veranderd, dus {title} blijft eruit",
   "panelQueueEmpty": "Niets in de wachtrij. Als de wachtrij op is, gaat een radio van wat je hebt afgespeeld door.",

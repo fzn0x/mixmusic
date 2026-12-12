@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Öppna i {source}",
   "panelPlayNext": "Spela härnäst",
   "panelPlayTrack": "Spela {title}",
+  "panelPlayed": "Spelade",
   "panelPlaysNext": "{title} spelas härnäst",
   "panelQueueChanged": "Kön har ändrats, så {title} stannar utanför",
   "panelQueueEmpty": "Inget i kön. När kön tar slut fortsätter en radio av det du spelade.",

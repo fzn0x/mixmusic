@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Atvērt pakalpojumā {source}",
   "panelPlayNext": "Atskaņot kā nākamo",
   "panelPlayTrack": "Atskaņot {title}",
+  "panelPlayed": "Atskaņots",
   "panelPlaysNext": "{title} skanēs nākamais",
   "panelQueueChanged": "Rinda ir mainījusies, tāpēc {title} paliek ārpus tās",
   "panelQueueEmpty": "Nekas nav rindā. Kad rinda beidzas, turpinās radio no tā, ko atskaņoji.",

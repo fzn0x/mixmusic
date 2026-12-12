@@ -2877,6 +2877,7 @@
   "panelOpenIn": "{source}లో తెరవండి",
   "panelPlayNext": "తర్వాత ప్లే చేయండి",
   "panelPlayTrack": "{title}ను ప్లే చేయండి",
+  "panelPlayed": "ప్లే అయినవి",
   "panelPlaysNext": "{title} తర్వాత ప్లే అవుతుంది",
   "panelQueueChanged": "క్యూ మారింది, కాబట్టి {title} క్యూ వెలుపలే ఉంటుంది",
   "panelQueueEmpty": "క్యూలో ఏమీ లేదు. క్యూ అయిపోయినప్పుడు, మీరు ప్లే చేసినదాని రేడియో కొనసాగుతుంది.",

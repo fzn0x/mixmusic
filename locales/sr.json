@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Отвори на {source}",
   "panelPlayNext": "Пусти следеће",
   "panelPlayTrack": "Пусти {title}",
+  "panelPlayed": "Пуштено",
   "panelPlaysNext": "{title} се пушта следеће",
   "panelQueueChanged": "Ред чекања се променио, па {title} остаје ван њега",
   "panelQueueEmpty": "У реду чекања нема ничега. Када ред чекања понестане, наставља радио на основу онога што сте пуштали.",

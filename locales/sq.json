@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Hap në {source}",
   "panelPlayNext": "Luaj tjetrën",
   "panelPlayTrack": "Luaj {title}",
+  "panelPlayed": "Të luajtura",
   "panelPlaysNext": "{title} luhet më pas",
   "panelQueueChanged": "Radha ndryshoi, prandaj {title} mbetet jashtë saj",
   "panelQueueEmpty": "Asgjë në radhë. Kur radha mbaron, vazhdon një radio e asaj që keni luajtur.",

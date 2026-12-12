@@ -2877,6 +2877,7 @@
   "panelOpenIn": "{source}-இல் திற",
   "panelPlayNext": "அடுத்து இயக்கு",
   "panelPlayTrack": "{title}-ஐ இயக்கு",
+  "panelPlayed": "இயக்கியவை",
   "panelPlaysNext": "{title} அடுத்து இயங்கும்",
   "panelQueueChanged": "வரிசை மாறிவிட்டது, அதனால் {title} வரிசைக்கு வெளியே இருக்கும்",
   "panelQueueEmpty": "வரிசையில் எதுவும் இல்லை. வரிசை தீர்ந்ததும், நீங்கள் இயக்கியவற்றின் ரேடியோ தொடரும்.",

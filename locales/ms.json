@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Buka dalam {source}",
   "panelPlayNext": "Main seterusnya",
   "panelPlayTrack": "Main {title}",
+  "panelPlayed": "Sudah dimainkan",
   "panelPlaysNext": "{title} dimainkan seterusnya",
   "panelQueueChanged": "Giliran telah berubah, jadi {title} kekal di luar",
   "panelQueueEmpty": "Tiada apa-apa dalam giliran. Apabila giliran habis, radio daripada apa yang anda mainkan diteruskan.",

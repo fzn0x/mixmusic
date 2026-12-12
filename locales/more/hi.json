@@ -2877,6 +2877,7 @@
   "panelOpenIn": "{source} में खोलें",
   "panelPlayNext": "अगला चलाएँ",
   "panelPlayTrack": "{title} चलाएँ",
+  "panelPlayed": "सुने हुए",
   "panelPlaysNext": "{title} अगला चलेगा",
   "panelQueueChanged": "क्यू बदल गई है, इसलिए {title} बाहर ही रहेगा",
   "panelQueueEmpty": "क्यू में कुछ नहीं। क्यू खत्म होने पर, आपके चलाए गानों का रेडियो चलता रहता है।",

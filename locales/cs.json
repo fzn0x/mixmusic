@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Otevřít v {source}",
   "panelPlayNext": "Přehrát jako další",
   "panelPlayTrack": "Přehrát {title}",
+  "panelPlayed": "Přehráno",
   "panelPlaysNext": "{title} se přehraje jako další",
   "panelQueueChanged": "Fronta se změnila, proto {title} zůstává mimo ni",
   "panelQueueEmpty": "Nic ve frontě. Když fronta dojde, pokračuje rádio podle toho, co jste přehráli.",

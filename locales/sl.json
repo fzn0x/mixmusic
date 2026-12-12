@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Odpri v {source}",
   "panelPlayNext": "Predvajaj naslednje",
   "panelPlayTrack": "Predvajaj {title}",
+  "panelPlayed": "Predvajano",
   "panelPlaysNext": "{title} se predvaja naslednji",
   "panelQueueChanged": "Čakalna vrsta se je spremenila, zato {title} ostane zunaj",
   "panelQueueEmpty": "Nič ni v čakalni vrsti. Ko se čakalna vrsta izteče, se nadaljuje radio iz tega, kar ste predvajali.",

@@ -2877,6 +2877,7 @@
   "panelOpenIn": "{source} ನಲ್ಲಿ ತೆರೆಯಿರಿ",
   "panelPlayNext": "ಮುಂದೆ ಪ್ಲೇ ಮಾಡಿ",
   "panelPlayTrack": "{title} ಪ್ಲೇ ಮಾಡಿ",
+  "panelPlayed": "ಪ್ಲೇ ಆದವು",
   "panelPlaysNext": "{title} ಮುಂದೆ ಪ್ಲೇ ಆಗುತ್ತದೆ",
   "panelQueueChanged": "ಸರದಿ ಬದಲಾಗಿದೆ, ಆದ್ದರಿಂದ {title} ಸರದಿಯ ಹೊರಗೇ ಉಳಿಯುತ್ತದೆ",
   "panelQueueEmpty": "ಸರದಿಯಲ್ಲಿ ಏನೂ ಇಲ್ಲ. ಸರದಿ ಮುಗಿದಾಗ, ನೀವು ಪ್ಲೇ ಮಾಡಿದ್ದರ ರೇಡಿಯೋ ಮುಂದುವರಿಯುತ್ತದೆ.",

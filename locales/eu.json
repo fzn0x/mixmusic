@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Ireki hemen: {source}",
   "panelPlayNext": "Erreproduzitu hurrengoa",
   "panelPlayTrack": "Erreproduzitu {title}",
+  "panelPlayed": "Erreproduzituak",
   "panelPlaysNext": "{title} izango da hurrengoa",
   "panelQueueChanged": "Ilara aldatu da, beraz {title} kanpoan geratzen da",
   "panelQueueEmpty": "Ez dago ezer ilaran. Ilara agortzean, erreproduzitu duzunaren irrati batek jarraitzen du.",

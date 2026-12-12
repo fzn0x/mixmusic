@@ -2878,6 +2878,7 @@
   "panelOpenIn": "გახსნა აქ: {source}",
   "panelPlayNext": "შემდეგად დაკვრა",
   "panelPlayTrack": "დაკვრა: {title}",
+  "panelPlayed": "მოსმენილი",
   "panelPlaysNext": "„{title}“ შემდეგი დაიკვრება",
   "panelQueueChanged": "რიგი შეიცვალა, ამიტომ „{title}“ მის გარეთ რჩება",
   "panelQueueEmpty": "რიგი ცარიელია. როცა რიგი დასრულდება, დაკრულის რადიო გააგრძელებს.",

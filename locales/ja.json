@@ -2878,6 +2878,7 @@
   "panelOpenIn": "{source}で開く",
   "panelPlayNext": "次に再生",
   "panelPlayTrack": "{title}を再生",
+  "panelPlayed": "再生済み",
   "panelPlaysNext": "{title}を次に再生します",
   "panelQueueChanged": "キューが変わったため、{title}は戻しません",
   "panelQueueEmpty": "キューは空です。キューが尽きると、再生した曲のラジオが続きます。",

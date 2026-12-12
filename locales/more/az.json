@@ -2877,6 +2877,7 @@
   "panelOpenIn": "{source} xidmətində aç",
   "panelPlayNext": "Ardınca oxut",
   "panelPlayTrack": "Oxut: {title}",
+  "panelPlayed": "Dinlənilənlər",
   "panelPlaysNext": "Sonrakı oxunacaq: {title}",
   "panelQueueChanged": "Növbə dəyişdi, buna görə {title} növbədən kənarda qalır",
   "panelQueueEmpty": "Növbədə heç nə yoxdur. Növbə bitdikdə, dinlədiklərinizin radiosu davam edir.",

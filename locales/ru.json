@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Открыть в {source}",
   "panelPlayNext": "Включить следующим",
   "panelPlayTrack": "Включить «{title}»",
+  "panelPlayed": "Прослушанные",
   "panelPlaysNext": "«{title}» играет следующим",
   "panelQueueChanged": "Очередь изменилась, поэтому «{title}» остаётся вне её",
   "panelQueueEmpty": "В очереди ничего нет. Когда очередь закончится, продолжит играть радио по тому, что вы слушали.",

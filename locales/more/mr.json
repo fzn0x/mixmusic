@@ -2877,6 +2877,7 @@
   "panelOpenIn": "{source} मध्ये उघडा",
   "panelPlayNext": "पुढे प्ले करा",
   "panelPlayTrack": "{title} प्ले करा",
+  "panelPlayed": "प्ले केलेली",
   "panelPlaysNext": "{title} पुढे वाजेल",
   "panelQueueChanged": "रांग बदलली आहे, म्हणून {title} रांगेबाहेरच राहील",
   "panelQueueEmpty": "रांगेत काहीही नाही. रांग संपल्यावर, तुम्ही प्ले केलेल्याचा रेडिओ पुढे चालू राहतो.",

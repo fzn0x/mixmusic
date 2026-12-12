@@ -2878,6 +2878,7 @@
   "panelOpenIn": "เปิดใน {source}",
   "panelPlayNext": "เล่นถัดไป",
   "panelPlayTrack": "เล่น {title}",
+  "panelPlayed": "เล่นแล้ว",
   "panelPlaysNext": "{title} จะเล่นถัดไป",
   "panelQueueChanged": "คิวมีการเปลี่ยนแปลง {title} จึงอยู่นอกคิวต่อไป",
   "panelQueueEmpty": "ไม่มีเพลงในคิว เมื่อคิวหมด วิทยุจากเพลงที่คุณเล่นจะเล่นต่อ",

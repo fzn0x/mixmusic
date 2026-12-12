@@ -2877,6 +2877,7 @@
   "panelOpenIn": "{source}-এ খুলুন",
   "panelPlayNext": "এরপর চালান",
   "panelPlayTrack": "{title} চালান",
+  "panelPlayed": "শোনা হয়েছে",
   "panelPlaysNext": "{title} এরপর বাজবে",
   "panelQueueChanged": "কিউ বদলে গেছে, তাই {title} কিউয়ের বাইরেই থাকছে",
   "panelQueueEmpty": "কিউতে কিছু নেই। কিউ শেষ হলে আপনি যা চালিয়েছেন তার রেডিও চলতে থাকে।",

@@ -2877,6 +2877,7 @@
   "panelOpenIn": "Buksan sa {source}",
   "panelPlayNext": "I-play nang susunod",
   "panelPlayTrack": "I-play ang {title}",
+  "panelPlayed": "Napatugtog na",
   "panelPlaysNext": "Susunod na tutugtog ang {title}",
   "panelQueueChanged": "Nagbago ang pila, kaya mananatiling wala ang {title} rito",
   "panelQueueEmpty": "Walang nakapila. Kapag naubos ang pila, magpapatuloy ang radio ng pinatugtog mo.",

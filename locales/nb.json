@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Åpne i {source}",
   "panelPlayNext": "Spill neste",
   "panelPlayTrack": "Spill {title}",
+  "panelPlayed": "Spilt",
   "panelPlaysNext": "{title} spilles neste",
   "panelQueueChanged": "Køen har endret seg, så {title} blir stående utenfor",
   "panelQueueEmpty": "Ingenting i køen. Når køen er tom, fortsetter en radio av det du har spilt.",

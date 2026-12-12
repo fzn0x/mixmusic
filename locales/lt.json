@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Atidaryti: {source}",
   "panelPlayNext": "Groti toliau",
   "panelPlayTrack": "Groti {title}",
+  "panelPlayed": "Išklausyta",
   "panelPlaysNext": "{title} groja toliau",
   "panelQueueChanged": "Eilė pasikeitė, todėl {title} lieka už jos ribų",
   "panelQueueEmpty": "Eilėje nieko nėra. Kai eilė baigiasi, tęsia to, ką grojote, radijas.",

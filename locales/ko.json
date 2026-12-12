@@ -2878,6 +2878,7 @@
   "panelOpenIn": "{source}에서 열기",
   "panelPlayNext": "다음에 재생",
   "panelPlayTrack": "{title} 재생",
+  "panelPlayed": "재생한 곡",
   "panelPlaysNext": "{title}이(가) 다음에 재생됩니다",
   "panelQueueChanged": "대기열이 바뀌어서 {title}은(는) 대기열 밖에 그대로 둡니다",
   "panelQueueEmpty": "대기열이 비어 있습니다. 대기열이 끝나면 재생한 곡의 라디오가 이어집니다.",

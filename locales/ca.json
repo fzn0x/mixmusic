@@ -2878,6 +2878,7 @@
   "panelOpenIn": "Obre a {source}",
   "panelPlayNext": "Reprodueix a continuació",
   "panelPlayTrack": "Reprodueix {title}",
+  "panelPlayed": "Ja reproduït",
   "panelPlaysNext": "{title} sonarà a continuació",
   "panelQueueChanged": "La cua ha canviat, així que {title} es queda fora",
   "panelQueueEmpty": "No hi ha res a la cua. Quan la cua s’acaba, continua una ràdio del que has reproduït.",

@@ -621,10 +621,10 @@ func (r *Resolver) signedOutWays(ctx context.Context, videoID string, quality Qu
 				return Stream{}, failure{plain, kind}
 			}
 		}
-		// A phone has no yt-dlp to try after a network that was too slow:
-		// the slowness is why, not yt-dlp.
-		if errors.Is(err, tools.ErrPhone) && direct != nil && slowNetwork(direct) {
-			return Stream{}, slowError{direct}
+		// A phone has no yt-dlp to try after the direct route: why it found
+		// no stream is the answer, in plain words (phoneFailure).
+		if errors.Is(err, tools.ErrPhone) && direct != nil {
+			return Stream{}, phoneFailure(direct)
 		}
 		if direct != nil {
 			return Stream{}, bothFailed{direct, err}
@@ -686,6 +686,50 @@ var aloneRetryWait = 500 * time.Millisecond
 func slowNetwork(err error) bool {
 	return errors.Is(err, context.DeadlineExceeded) || IsNetwork(err)
 }
+
+// phoneFailure is why a phone found no stream, of the error of the direct
+// route, which is the only way there: the network was too slow (slowError),
+// YouTube said why in plain words, YouTube gave no audio the engine plays,
+// or it refused, which is the rest. None names yt-dlp, which phones lack.
+func phoneFailure(direct error) error { return onPhone{phoneWhy(direct)} }
+
+// onPhone is a phone's failure to find a stream. It is still tools.ErrPhone
+// to errors.Is, for the downloads, which tell phones apart; the windows
+// tell its reason.
+type onPhone struct{ why error }
+
+func (e onPhone) Error() string   { return e.why.Error() }
+func (e onPhone) Unwrap() []error { return []error{e.why, tools.ErrPhone} }
+
+// phoneWhy is the reason of phoneFailure.
+func phoneWhy(direct error) error {
+	var told playabilityError
+	switch {
+	case slowNetwork(direct):
+		return slowError{direct}
+	case errors.As(direct, &told):
+		if plain, kind := plainError(told.Reason); plain != "" {
+			return failure{plain, kind}
+		}
+		if !told.botCheck() {
+			return noFormat
+		}
+	case errors.Is(direct, errNoStream), errors.Is(direct, errNoDirectURL), errors.Is(direct, errNoLiveStream):
+		return noFormat
+	}
+	return refusedError{direct}
+}
+
+// noFormat is the failure of a video YouTube gave no audio of the engine
+// plays; the windows tell it as ReasonNoFormat.
+var noFormat = failure{"YouTube gave no audio for this track; updating yt-dlp in Settings › Playback often fixes it", nil}
+
+// refusedError is a phone's direct route turned down: ReasonRefused.
+type refusedError struct{ direct error }
+
+func (e refusedError) Error() string        { return e.direct.Error() }
+func (e refusedError) Unwrap() error        { return e.direct }
+func (e refusedError) Is(target error) bool { return target == errExpired }
 
 // slowError is why a phone found no stream: YouTube's player API, the only
 // way there, didn't answer in time, or the network failed, even asked

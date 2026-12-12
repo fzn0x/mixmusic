@@ -95,6 +95,11 @@ func (d *Direct) count(ctx context.Context, err error, retried bool) (retry bool
 	case !late && !retried:
 		return true
 	}
+	if d.alone {
+		// Resting makes sense where yt-dlp finds streams meanwhile: a phone
+		// has none, and every track would fail for the rest (#1246, #1243).
+		return false
+	}
 	now := d.now()
 	if now.Before(r.until) {
 		return false // another stream rests it already

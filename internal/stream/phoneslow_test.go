@@ -3,6 +3,7 @@ package stream
 import (
 	"context"
 	"errors"
+	"net/http"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -63,7 +64,7 @@ func TestPhoneSlowNetworkIsNotYTDLP(t *testing.T) {
 	})
 	r := phoneSlow(t, f)
 	_, err := r.Resolve(context.Background(), songID)
-	if err == nil || errors.Is(err, tools.ErrPhone) {
+	if err == nil {
 		t.Fatalf("a network that never answers: %v", err)
 	}
 	if got := Reason(err); got != ReasonStalled {
@@ -71,5 +72,38 @@ func TestPhoneSlowNetworkIsNotYTDLP(t *testing.T) {
 	}
 	if r.Direct.rest.until.After(time.Now()) {
 		t.Error("the direct route rests after slow tries on a phone")
+	}
+}
+
+// TestPhoneNeverRests keeps the direct route of a phone asking after it
+// was refused three streams in a row, and again with a new visitor ID:
+// resting makes sense where yt-dlp finds streams meanwhile, and a phone
+// has none (#1246). The fourth track finds its stream, and the refusals
+// are told as such, not as yt-dlp's absence.
+func TestPhoneNeverRests(t *testing.T) {
+	f := newFakeTube(t)
+	var refuse atomic.Bool
+	refuse.Store(true)
+	f.serves(func(w http.ResponseWriter, r *http.Request) {
+		if refuse.Load() {
+			http.Error(w, "no", http.StatusForbidden)
+			return
+		}
+		serveClen(w, r)
+	})
+	r := phoneSlow(t, f)
+	for i := range 4 {
+		_, err := r.Resolve(context.Background(), songID)
+		if got := Reason(err); got != ReasonRefused || !errors.Is(err, tools.ErrPhone) {
+			t.Fatalf("refusal %d: Reason %q, %v", i+1, got, err)
+		}
+		if errors.Is(err, errDirectPaused) {
+			t.Fatalf("refusal %d: the route rests", i+1)
+		}
+	}
+	refuse.Store(false)
+	s, err := r.Resolve(context.Background(), songID)
+	if err != nil || s.Route != RoutePlayerAPI {
+		t.Fatalf("a track after the refusals: %+v, %v", s, err)
 	}
 }

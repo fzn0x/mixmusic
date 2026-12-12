@@ -51,9 +51,11 @@
   On phones, which run no yt-dlp, the route is alone (`Direct.SetAlone`):
   a try gets `aloneTimeout`, 20 s, `Resolver.direct` asks again, for a new
   URL, when one runs out of its time or the network fails, up to
-  `aloneTries`, 3, and slowness never rests the route. A track that
-  still finds no stream tells that the connection was too slow
-  (`ReasonStalled`), never yt-dlp.
+  `aloneTries`, 3, and the route never rests, refusals included: no yt-dlp
+  takes over there. A track that
+  still finds no stream tells why in plain words (`phoneFailure`: the
+  connection was too slow,
+  `ReasonStalled`, or refused, or no audio), never yt-dlp.
   The URL of a track's stream names each of YouTube's servers that hold
   it: when one doesn't connect within 3 seconds, the TLS handshake
   included, the stream's requests, and the direct route's check of it,

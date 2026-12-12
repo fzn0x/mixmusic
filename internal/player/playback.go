@@ -437,6 +437,7 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 	p.s.Error = ""
 	p.s.Buffering = true
 	p.s.Loading = autoplay
+	p.paused = !autoplay
 	p.s.Source = nil
 	p.clearParts()
 	// What the engine played stops now: finding the track's stream may take
@@ -463,7 +464,7 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 				return
 			}
 			if !p.offline(err, start, autoplay) {
-				p.failWith(err)
+				p.failWith(err, autoplay)
 			}
 			return
 		}
@@ -553,7 +554,7 @@ func (p *Player) streamInstead(token int, entry Item, start time.Duration, autop
 					return
 				}
 				if !p.offline(err, start, autoplay) {
-					p.failWith(err)
+					p.failWith(err, autoplay)
 				}
 				return
 			}
@@ -627,7 +628,7 @@ func (p *Player) fellBack(why error) {
 // maxFailures in a row it stops, as nothing seems to play. Its notice
 // says err as the windows do, in their words, and offers the playback
 // settings when they change it: its log and the state keep its English.
-func (p *Player) failWith(err error) {
+func (p *Player) failWith(err error, autoplay bool) {
 	message, said, settings := err.Error(), p.errorWords.say(err), p.errorWords.inSettings(err)
 	asAccount, atProxy := p.errorWords.asAccount(err), p.errorWords.atProxy(err)
 	cur, ok := p.s.Current()
@@ -637,9 +638,20 @@ func (p *Player) failWith(err error) {
 	p.s.Buffering = false
 	p.s.Loading = false
 	p.s.Playing = false
+	if !autoplay {
+		p.paused = true
+	}
 	// The app last heard of the track as loading: it hears it stopped.
 	p.report()
 	p.emit(StateChange)
+	if !autoplay {
+		// Never auto-advance and start playback while the user had it paused;
+		// pressing Play later retries from the saved position.
+		if ok {
+			log.Printf("mixmusic: couldn't play %s while paused: %s", cur.Track.ID, message)
+		}
+		return
+	}
 	p.failures++
 	stop := p.failures >= maxFailures
 	why := said
@@ -733,7 +745,7 @@ func (p *Player) retryStream(why error) {
 		if p.standIn(p.loadToken, entry, p.s.Position, !p.paused, why) {
 			return
 		}
-		p.failWith(why)
+		p.failWith(why, !p.paused)
 		return
 	}
 	if waits {
@@ -1357,6 +1369,10 @@ func (p *Player) onEnded() {
 	p.retellQueue()
 	if p.retry.n > 0 && p.loaded && p.playsOffline() && !p.endsNear(p.retry.from) {
 		p.retryStream(p.retry.why)
+		return
+	}
+	if p.paused {
+		p.stopAtEnd(true)
 		return
 	}
 	p.advance(true)

@@ -255,7 +255,7 @@ func (s *shell) roomChatLine(c *ui.Context, l app.RoomChatLine, ch app.RoomChat)
 			}
 			ui.Text(c, l.Text).FontSize(k.bodySize()).Selectable()
 		})
-		s.iconButton(c, "room-chat-more-"+id, "more", locales.RoomChatMore(l.Name), false, 18).Menu(menu)
+		s.rowMenu(c, s.iconButton(c, "room-chat-more-"+id, "more", locales.RoomChatMore(l.Name), false, 18), "room-chat-more-"+id, menu)
 	})
 }
 

@@ -347,7 +347,12 @@ or a tablet, a tap on a track's row plays it, and a long press opens its
 menu, as MyGo opens context menus, with Select, which starts picking
 tracks; while tracks are picked a tap picks. Each row's menu button always
 shows, and so does the play circle of each tile that plays: the queue's
-buttons of a song's tile stay in its menu. A page pulls to refresh with
+buttons of a song's tile stay in its menu. A row's menu button opens its
+menu on a tap, as the finger lifts without having moved (#1254,
+`rowmenu.go`): MyGo's menu buttons open as the pointer goes down, so a
+swipe from one opened the menu instead of scrolling. That menu is MyGo's,
+drawn in the window, not the system's: a hidden button that fills the
+row's menu button opens it, without taking the finger. A page pulls to refresh with
 MyGo's `PullToRefresh` (`touchPull`), the system's own indicator, in place
 of the strip a wheel or a touchpad pulls on computers.
 

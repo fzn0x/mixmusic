@@ -450,7 +450,7 @@ func (s *shell) episodeRow(c *ui.Context, key string, i int, episodes []media.Tr
 				remove.Opacity(0)
 			}
 		}
-		more := s.iconButton(c, key+"-more-"+count(i), "more", locales.PodcastsMoreFor(t.Title), false, 18).Menu(menu)
+		more := s.rowMenu(c, s.iconButton(c, key+"-more-"+count(i), "more", locales.PodcastsMoreFor(t.Title), false, 18), key+"-more-"+count(i), menu)
 		if !hovered && !more.FocusVisible() {
 			more.Opacity(0)
 		}

@@ -279,7 +279,7 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 		// its place on the others. The focus a click leaves on it shows
 		// none, and it goes with the pointer.
 		// A finger has no pointer to show it: on a phone it always shows.
-		more := s.iconButton(c, key+"-more-"+count(i), "more", locales.TracksMoreFor(t.Title), false, 18).Menu(menu)
+		more := s.rowMenu(c, s.iconButton(c, key+"-more-"+count(i), "more", locales.TracksMoreFor(t.Title), false, 18), key+"-more-"+count(i), menu)
 		if !hovered && !more.FocusVisible() && !onPhone {
 			more.Opacity(0)
 		}

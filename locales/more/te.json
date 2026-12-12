@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.comలో మీ బ్రౌజర్ డెవలపర్ టూల్స్‌లో, మీ sp_dc కుకీ విలువను (లేదా sp_dc=… ఉన్న Cookie హెడర్‌ను) కాపీ చేసి ఇక్కడ పేస్ట్ చేయండి.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc కుకీ",
   "accountSettingsSpotifyPasteSPDCTitle": "మీ sp_dc కుకీని పేస్ట్ చేయండి",
+  "accountSettingsSpotifyPhoneWhy": "ఫోన్‌లో Spotify కి సైన్ ఇన్ చేయడానికి సులభమైన మార్గం కంప్యూటర్ నుండి సైన్ ఇన్ చేయడం: రిమోట్ కంట్రోల్ లో ఒకదాన్ని జత చేసి, దాని నుండి సైన్ ఇన్ చేయండి. లేకపోతే మీ స్వంత Client ID ను ఉపయోగించండి. ఫోన్‌లోనే సైన్ ఇన్ చేయడం సిస్టమ్ అనుమతించినప్పుడు వస్తుంది.",
   "accountSettingsSpotifyRedirect": "ఈ దారి మళ్లింపు URIని దానికి జోడించండి: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify సైన్ ఇన్‌ను తిరస్కరించింది",
   "accountSettingsSpotifySignIn": "Spotifyకి సైన్ ఇన్ చేయండి",

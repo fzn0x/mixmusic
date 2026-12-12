@@ -457,6 +457,10 @@
   "@accountSettingsSpotifyPasteSPDCTitle": {
     "description": "Heading for pasting an sp_dc cookie under Settings › Accounts › Spotify."
   },
+  "accountSettingsSpotifyPhoneWhy": "The easiest way to sign in to Spotify on a phone is from a computer: pair one in Remote control, then sign in from it. Otherwise, use a Client ID of your own. Signing in on the phone itself will come once the system allows it.",
+  "@accountSettingsSpotifyPhoneWhy": {
+    "description": "A hint at the top of the Spotify section of Settings, Accounts, on a phone only: why it signs in from a computer or by a Client ID, not on its own."
+  },
   "accountSettingsSpotifyRedirect": "Add this redirect URI to it: {uri} {copy}",
   "@accountSettingsSpotifyRedirect": {
     "description": "The second step of signing in to Spotify. {uri} is the address, in a monospace face, and {copy} accountSettingsCopy, a link that copies it.",

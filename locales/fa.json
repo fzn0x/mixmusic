@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "در ابزارهای توسعه‌دهندهٔ مرورگرتان روی open.spotify.com، مقدار کوکی sp_dc (یا یک سرایند Cookie که sp_dc=… در آن است) را کپی کنید و اینجا جایگذاری کنید.",
   "accountSettingsSpotifyPasteSPDCLabel": "کوکی sp_dc از Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "کوکی sp_dc خود را جایگذاری کنید",
+  "accountSettingsSpotifyPhoneWhy": "ساده‌ترین راه ورود به Spotify در تلفن، ورود از طریق رایانه است: یکی را در «کنترل از راه دور» جفت کنید و از آن وارد شوید. در غیر این صورت از شناسه کلاینت خودتان استفاده کنید. ورود در خود تلفن وقتی می‌آید که سیستم اجازه دهد.",
   "accountSettingsSpotifyRedirect": "این نشانی بازهدایت را به آن اضافه کنید: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify ورود را نپذیرفت",
   "accountSettingsSpotifySignIn": "ورود به Spotify",

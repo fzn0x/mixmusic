@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "En las herramientas de desarrollo de tu navegador en open.spotify.com, copia el valor de tu cookie sp_dc (o un encabezado Cookie que contenga sp_dc=…) y pégalo aquí.",
   "accountSettingsSpotifyPasteSPDCLabel": "Cookie sp_dc de Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Pega tu cookie sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "La forma más fácil de iniciar sesión en Spotify en un teléfono es desde un ordenador: vincula uno en «Control remoto» e inicia sesión desde él. Si no, usa un ID de cliente propio. Iniciar sesión en el propio teléfono llegará cuando el sistema lo permita.",
   "accountSettingsSpotifyRedirect": "Añade este URI de redirección: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify rechazó el inicio de sesión",
   "accountSettingsSpotifySignIn": "Iniciar sesión en Spotify",

@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Az open.spotify.com oldalon a böngésző fejlesztői eszközeiben másolja ki az sp_dc cookie értékét (vagy egy sp_dc=… részt tartalmazó Cookie fejlécet), és illessze be ide.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc cookie",
   "accountSettingsSpotifyPasteSPDCTitle": "Az sp_dc cookie beillesztése",
+  "accountSettingsSpotifyPhoneWhy": "A Spotifyba telefonon a legkönnyebb számítógépről bejelentkezni: párosíts egyet a(z) Távvezérlés részben, majd jelentkezz be vele. Ha nem, használd a saját Client ID-det. A magán a telefonon való bejelentkezés akkor jön, ha a rendszer engedi.",
   "accountSettingsSpotifyRedirect": "Adja hozzá ezt az átirányítási URI-t: {uri} {copy}",
   "accountSettingsSpotifyRefused": "A Spotify elutasította a bejelentkezést",
   "accountSettingsSpotifySignIn": "Bejelentkezés a Spotify-ba",

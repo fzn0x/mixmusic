@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Dans les outils de développement de votre navigateur sur open.spotify.com, copiez la valeur de votre cookie sp_dc (ou un en-tête Cookie contenant sp_dc=…) et collez-la ici.",
   "accountSettingsSpotifyPasteSPDCLabel": "Cookie sp_dc de Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Coller votre cookie sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "Le plus simple pour se connecter à Spotify sur un téléphone, c'est depuis un ordinateur : associez-en un dans « Télécommande », puis connectez-vous depuis lui. Sinon, utilisez votre propre ID client. La connexion sur le téléphone lui-même viendra quand le système le permettra.",
   "accountSettingsSpotifyRedirect": "Ajoutez-lui cette URI de redirection : {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify a refusé la connexion",
   "accountSettingsSpotifySignIn": "Se connecter à Spotify",

@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Sa developer tools ng browser mo sa open.spotify.com, kopyahin ang value ng sp_dc cookie mo (o isang Cookie header na may sp_dc=…) at i-paste ito dito.",
   "accountSettingsSpotifyPasteSPDCLabel": "sp_dc cookie ng Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "I-paste ang sp_dc cookie mo",
+  "accountSettingsSpotifyPhoneWhy": "Ang pinakamadaling paraan para mag-sign in sa Spotify sa phone ay mula sa computer: mag-pair ng isa sa Remote control, saka mag-sign in mula rito. Kung hindi, gumamit ng sarili mong Client ID. Darating ang pag-sign in mismo sa phone kapag pinayagan na ito ng system.",
   "accountSettingsSpotifyRedirect": "Idagdag dito ang redirect URI na ito: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Tinanggihan ng Spotify ang pag-sign in",
   "accountSettingsSpotifySignIn": "Mag-sign in sa Spotify",

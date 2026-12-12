@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "В инструментите за разработчици на браузъра Ви на open.spotify.com копирайте стойността на бисквитката sp_dc (или заглавка Cookie, съдържаща sp_dc=…) и я поставете тук.",
   "accountSettingsSpotifyPasteSPDCLabel": "Бисквитка sp_dc на Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Поставете бисквитката sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "Най-лесният начин да влезете в Spotify на телефон е от компютър: сдвоете един в „Дистанционно управление“, после влезте от него. Иначе използвайте свой Client ID. Влизането на самия телефон ще дойде, когато системата го позволи.",
   "accountSettingsSpotifyRedirect": "Добавете към него този адрес за пренасочване: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify отказа влизането",
   "accountSettingsSpotifySignIn": "Вход в Spotify",

@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com හි ඔබේ බ්‍රව්සරයේ සංවර්ධක මෙවලම්වලින්, ඔබේ sp_dc කුකියේ අගය (හෝ sp_dc=… අඩංගු Cookie ශීර්ෂයක්) පිටපත් කර මෙහි අලවන්න.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc කුකිය",
   "accountSettingsSpotifyPasteSPDCTitle": "ඔබේ sp_dc කුකිය අලවන්න",
+  "accountSettingsSpotifyPhoneWhy": "දුරකථනයේ Spotify වෙත පුරනය වීමට පහසුම ක්‍රමය පරිගණකයකින් පුරනය වීමයි: දුරස්ථ පාලනය හි එකක් යුගල කර, ඉන්පසු එයින් පුරන්න. නැතිනම් ඔබේම Client ID එකක් භාවිතා කරන්න. දුරකථනයේම පුරනය වීම පද්ධතිය ඉඩ දුන් විට පැමිණේ.",
   "accountSettingsSpotifyRedirect": "මෙම Redirect URI එයට එක් කරන්න: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify පුරනය ප්‍රතික්ෂේප කළේය",
   "accountSettingsSpotifySignIn": "Spotify වෙත පුරන්න",

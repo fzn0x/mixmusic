@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Në mjetet e zhvilluesit të shfletuesit, te open.spotify.com, kopjoni vlerën e cookie-t tuaj sp_dc (ose një kreu Cookie që përmban sp_dc=…) dhe ngjiteni këtu.",
   "accountSettingsSpotifyPasteSPDCLabel": "Cookie sp_dc i Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Ngjitni cookie-n tuaj sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "Mënyra më e lehtë për t'u kyçur në Spotify në telefon është nga një kompjuter: çiftoje një te «Kontroll në distancë» dhe kyçu prej tij. Përndryshe, përdor ID e klientit tënde. Kyçja në vetë telefonin do të vijë kur ta lejojë sistemi.",
   "accountSettingsSpotifyRedirect": "Shtoni këtë URI ridrejtimi në të: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify e refuzoi hyrjen",
   "accountSettingsSpotifySignIn": "Hyni në Spotify",

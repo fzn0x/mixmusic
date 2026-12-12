@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "នៅក្នុងឧបករណ៍អ្នកអភិវឌ្ឍនៃកម្មវិធីរុករករបស់អ្នក នៅលើ open.spotify.com ចម្លងតម្លៃខូគី sp_dc របស់អ្នក (ឬក្បាល Cookie ដែលមាន sp_dc=…) ហើយបិទភ្ជាប់វានៅទីនេះ។",
   "accountSettingsSpotifyPasteSPDCLabel": "ខូគី sp_dc របស់ Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "បិទភ្ជាប់ខូគី sp_dc របស់អ្នក",
+  "accountSettingsSpotifyPhoneWhy": "វិធីងាយបំផុតដើម្បីចូល Spotify នៅលើទូរសព្ទគឺចូលពីកុំព្យូទ័រ៖ ផ្គូផ្គងមួយនៅក្នុង ការបញ្ជាពីចម្ងាយ រួចចូលពីវា។ បើមិនដូច្នេះទេ សូមប្រើ Client IDផ្ទាល់ខ្លួនរបស់អ្នក។ ការចូលនៅលើទូរសព្ទផ្ទាល់នឹងមកដល់ នៅពេលប្រព័ន្ធអនុញ្ញាត។",
   "accountSettingsSpotifyRedirect": "បន្ថែម URI បញ្ជូនបន្តនេះទៅវា៖ {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify បានបដិសេធការចូល",
   "accountSettingsSpotifySignIn": "ចូល Spotify",

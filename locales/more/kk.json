@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com сайтында браузеріңіздің әзірлеуші құралдарынан sp_dc cookie мәнін (немесе sp_dc=… бар Cookie тақырыбын) көшіріп, осында қойыңыз.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc cookie файлы",
   "accountSettingsSpotifyPasteSPDCTitle": "sp_dc cookie файлын қойыңыз",
+  "accountSettingsSpotifyPhoneWhy": "Телефонда Spotify-ға кірудің ең оңай жолы: компьютерден кіру. Қашықтан басқару бөлімінде біреуін жұптастырыңыз, содан кейін сол арқылы кіріңіз. Болмаса, өз Client ID мәніңізді қолданыңыз. Телефонның өзінде кіру жүйе рұқсат бергенде қосылады.",
   "accountSettingsSpotifyRedirect": "Оған осы қайта бағыттау URI-ін қосыңыз: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify кіруден бас тартты",
   "accountSettingsSpotifySignIn": "Spotify-ға кіру",

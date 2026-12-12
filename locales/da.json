@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Kopiér værdien af din sp_dc-cookie (eller en Cookie-header, der indeholder sp_dc=…) i browserens udviklerværktøjer på open.spotify.com, og indsæt den her.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc-cookie",
   "accountSettingsSpotifyPasteSPDCTitle": "Indsæt din sp_dc-cookie",
+  "accountSettingsSpotifyPhoneWhy": "Den nemmeste måde at logge ind på Spotify på en telefon er fra en computer: par en i Fjernbetjening, og log så ind fra den. Ellers kan du bruge dit eget Klient-id. At logge ind på selve telefonen kommer, når systemet tillader det.",
   "accountSettingsSpotifyRedirect": "Tilføj denne omdirigerings-URI til den: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify afviste login",
   "accountSettingsSpotifySignIn": "Log ind på Spotify",

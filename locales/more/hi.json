@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com पर अपने ब्राउज़र के डेवलपर टूल में, अपनी sp_dc कुकी की वैल्यू (या sp_dc=… वाला Cookie हेडर) कॉपी करें और यहाँ पेस्ट करें।",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc कुकी",
   "accountSettingsSpotifyPasteSPDCTitle": "अपनी sp_dc कुकी पेस्ट करें",
+  "accountSettingsSpotifyPhoneWhy": "फ़ोन पर Spotify में साइन इन करने का सबसे आसान तरीका कंप्यूटर से साइन इन करना है: रिमोट कंट्रोल में एक को पेयर करें, फिर उससे साइन इन करें। नहीं तो अपना खुद का Client ID इस्तेमाल करें। फ़ोन पर ही साइन इन करना तब आएगा जब सिस्टम इसकी अनुमति देगा।",
   "accountSettingsSpotifyRedirect": "उसमें यह रीडायरेक्ट URI जोड़ें: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify ने साइन इन से इनकार कर दिया",
   "accountSettingsSpotifySignIn": "Spotify में साइन इन करें",

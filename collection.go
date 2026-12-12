@@ -745,7 +745,7 @@ func (s *shell) artistPage(c *ui.Context, id string) {
 		section("songs", func() {
 			s.topSongsTitle(c, a)
 			ui.Column(c).Margin(0, 0, 48).Children(func() {
-				s.trackList(c, "top", a.TopTracks, trackListOptions{art: true, album: true, empty: locales.CollectionNoArtistSongs()})
+				s.trackList(c, "top", a.TopTracks, trackListOptions{art: true, album: true, plays: anyPlays(a.TopTracks), empty: locales.CollectionNoArtistSongs()})
 			})
 		})
 		if len(a.Albums) > 0 {

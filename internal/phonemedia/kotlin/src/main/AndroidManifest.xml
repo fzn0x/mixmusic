@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Shows the system's prompt to change songs of other apps (#1237). -->
+        <activity
+            android:name="com.github.fzn0x.mixmusic.internal.phonemedia.WriteRequestActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+    </application>
+</manifest>

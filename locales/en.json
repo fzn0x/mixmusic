@@ -589,6 +589,80 @@
   "accountSettingsYouTubeBrowser": "Browser",
   "accountSettingsYouTubeChannelAbout": "Brand channels of your account have their own home feed, library and likes.",
   "accountSettingsYouTubeChannelTitle": "Channel",
+  "accountSettingsYouTubeCodeAsking": "asking Google…",
+  "@accountSettingsYouTubeCodeAsking": {
+    "description": "On a phone or a tablet, the button that gets a code to sign in to YouTube Music with, while MixMusic asks Google for it."
+  },
+  "accountSettingsYouTubeCodeBadClient": "Google refused the client: check its ID and secret, that its type is TVs and Limited Input devices, and that its project has the YouTube Data API on",
+  "@accountSettingsYouTubeCodeBadClient": {
+    "description": "Why a code to sign in to YouTube Music with couldn't be had, shown in an alert. TVs and Limited Input devices is the name Google Cloud's console gives that type of OAuth client, and YouTube Data API the name of the API: write them as Google Cloud shows them in the language, or keep them in English."
+  },
+  "accountSettingsYouTubeCodeClientID": "Client ID",
+  "@accountSettingsYouTubeCodeClientID": {
+    "description": "The label of the field of the OAuth client's ID, in the way to sign in to YouTube Music by a code. Client ID is what Google Cloud's console calls it."
+  },
+  "accountSettingsYouTubeCodeClientSecret": "Client secret",
+  "@accountSettingsYouTubeCodeClientSecret": {
+    "description": "The label of the field of the OAuth client's secret, in the way to sign in to YouTube Music by a code. Client secret is what Google Cloud's console calls it."
+  },
+  "accountSettingsYouTubeCodeDenied": "you didn't allow MixMusic at Google's page. Get a new code to try again",
+  "@accountSettingsYouTubeCodeDenied": {
+    "description": "Why signing in to YouTube Music by a code failed, shown in an alert: the user refused MixMusic at Google's page."
+  },
+  "accountSettingsYouTubeCodeDesc": "As a TV does: MixMusic shows a code, you type it at Google's page in your browser, and you allow MixMusic there. It needs an OAuth client of your own from Google Cloud, of the type TVs and Limited Input devices.",
+  "@accountSettingsYouTubeCodeDesc": {
+    "description": "On a phone or a tablet, under the title of the way to sign in to YouTube Music by a code. TVs and Limited Input devices is the name Google Cloud's console gives that type of OAuth client: write it as Google Cloud shows it in the language, or keep it in English."
+  },
+  "accountSettingsYouTubeCodeExpired": "the code ran out before you allowed it. Get a new code to try again",
+  "@accountSettingsYouTubeCodeExpired": {
+    "description": "Why signing in to YouTube Music by a code failed, shown in an alert: Google's code expired before the user allowed MixMusic."
+  },
+  "accountSettingsYouTubeCodeFailed": "the sign-in by a code failed: {error}",
+  "@accountSettingsYouTubeCodeFailed": {
+    "description": "Why signing in to YouTube Music by a code failed, shown in an alert. {error} is the error, often in English.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSettingsYouTubeCodeGet": "get a code",
+  "@accountSettingsYouTubeCodeGet": {
+    "description": "On a phone or a tablet, the button that asks Google for a code to sign in to YouTube Music with."
+  },
+  "accountSettingsYouTubeCodeHint": "Set the client's publishing status to In production: while it is in Testing, Google ends the sign-in after 7 days.",
+  "@accountSettingsYouTubeCodeHint": {
+    "description": "A note under the way to sign in to YouTube Music by a code. Publishing status, In production and Testing are the words of Google Cloud's console: write them as it shows them in the language, or keep them in English."
+  },
+  "accountSettingsYouTubeCodeHowTo": "how to make a client",
+  "@accountSettingsYouTubeCodeHowTo": {
+    "description": "A link to the guide on making the OAuth client of Google Cloud that the sign-in by a code needs."
+  },
+  "accountSettingsYouTubeCodeOpen": "copy and open the page",
+  "@accountSettingsYouTubeCodeOpen": {
+    "description": "On a phone or a tablet, the button that copies the code shown and opens Google's page, where the user types it, in their browser."
+  },
+  "accountSettingsYouTubeCodeShown": "Type this code at {url}, in your browser, and allow MixMusic there. The button below copies it and opens the page.",
+  "@accountSettingsYouTubeCodeShown": {
+    "description": "Under the code to sign in to YouTube Music with, on a phone or a tablet. {url} is Google's address to type it at, such as https://www.google.com/device.",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSettingsYouTubeCodeTitle": "Sign in with a code",
+  "@accountSettingsYouTubeCodeTitle": {
+    "description": "On a phone or a tablet, the title of the way to sign in to YouTube Music by a code typed at Google's page in a browser, as a TV signs in."
+  },
+  "accountSettingsYouTubeCodeWaiting": "Waiting for you to allow it…",
+  "@accountSettingsYouTubeCodeWaiting": {
+    "description": "Under the code to sign in to YouTube Music with, while MixMusic waits for the user to allow it at Google's page."
+  },
+  "accountSettingsYouTubeCodeYours": "Your code",
+  "@accountSettingsYouTubeCodeYours": {
+    "description": "Above the code to sign in to YouTube Music with, on a phone or a tablet."
+  },
   "accountSettingsYouTubeComputerButton": "Sign in from {name}",
   "@accountSettingsYouTubeComputerButton": {
     "description": "On a phone or a tablet, the button that signs in to YouTube Music with the sign-in of the computer named {name}, paired with it.",

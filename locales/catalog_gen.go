@@ -13292,6 +13292,26 @@ func (msgs Messages) DesktopSettingsDiscordAbout() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsDiscordAbout", nil)
 }
 
+// DesktopSettingsDiscordAboutFlatpak says "While Discord runs, your profile says what you listen to: you choose its lines, cover, time and button. In the Flatpa…"
+// in the language the app shows.
+//
+// The description of the Show what plays on Discord switch in Settings ›
+// Desktop in the Flatpak: the usual text, and that a Discord installed any
+// other way is reached only if it was running before MixMusic started.
+func DesktopSettingsDiscordAboutFlatpak() string {
+	return In(i18n.Locale()).DesktopSettingsDiscordAboutFlatpak()
+}
+
+// DesktopSettingsDiscordAboutFlatpak says "While Discord runs, your profile says what you listen to: you choose its lines, cover, time and button. In the Flatpa…"
+// in the language of msgs.
+//
+// The description of the Show what plays on Discord switch in Settings ›
+// Desktop in the Flatpak: the usual text, and that a Discord installed any
+// other way is reached only if it was running before MixMusic started.
+func (msgs Messages) DesktopSettingsDiscordAboutFlatpak() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsDiscordAboutFlatpak", nil)
+}
+
 // DesktopSettingsDiscordAppID says "Discord application ID"
 // in the language the app shows.
 func DesktopSettingsDiscordAppID() string { return In(i18n.Locale()).DesktopSettingsDiscordAppID() }
@@ -22622,6 +22642,24 @@ func FloatingLyricsAbout() string { return In(i18n.Locale()).FloatingLyricsAbout
 // The description of the Floating lyrics switch in Settings › Desktop.
 func (msgs Messages) FloatingLyricsAbout() string {
 	return Catalog.Format(msgs.locale, "floatingLyricsAbout", nil)
+}
+
+// FloatingLyricsAboutGnome says "While a track is loaded, the words sung show in a see-through strip above your other windows, also while MixMusic is …"
+// in the language the app shows.
+//
+// The description of the Floating lyrics switch in Settings › Desktop on
+// GNOME under Wayland, which has no layer shell: the usual text, and that
+// other windows can cover the strip.
+func FloatingLyricsAboutGnome() string { return In(i18n.Locale()).FloatingLyricsAboutGnome() }
+
+// FloatingLyricsAboutGnome says "While a track is loaded, the words sung show in a see-through strip above your other windows, also while MixMusic is …"
+// in the language of msgs.
+//
+// The description of the Floating lyrics switch in Settings › Desktop on
+// GNOME under Wayland, which has no layer shell: the usual text, and that
+// other windows can cover the strip.
+func (msgs Messages) FloatingLyricsAboutGnome() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsAboutGnome", nil)
 }
 
 // FloatingLyricsBackdrop says "Backdrop opacity"

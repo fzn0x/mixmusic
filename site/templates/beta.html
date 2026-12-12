@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{#- The page of the newest beta (#1281): a test build of MixMusic's Android
+    app that .github/workflows/beta.yml publishes as a GitHub pre-release.
+    static/beta.js reads GitHub's releases API, as stars.js reads the star
+    count, and fills [data-beta]. Without script, or when GitHub doesn't
+    answer, the link to the releases stays. #}
+
+{%- block title %}Beta builds · MixMusic{% endblock title %}
+{%- block description %}{{ page.description }}{% endblock description %}
+{%- block meta %}
+  <meta name="robots" content="noindex" />
+{%- endblock meta %}
+{%- block head %}
+  <link rel="stylesheet" href="{{ get_url(path='beta.css') }}" />
+  <script src="{{ get_url(path='beta.js') }}" defer></script>
+{%- endblock head %}
+
+{%- block body %}
+  {%- set home = config.base_url | trim_end(pat='/') ~ '/' %}
+  <main id="content" class="beta">
+    <h1>Beta builds</h1>
+    <p class="beta-lead">Try a fix on your Android phone or tablet before it ships. A beta is a test build: it may break, and it isn't a release.</p>
+
+    <section class="beta-card" aria-labelledby="beta-newest" data-beta>
+      <h2 id="beta-newest">The newest beta</h2>
+      <p data-beta-status role="status">Loading the newest beta from GitHub.</p>
+      <div data-beta-result hidden>
+        <p class="beta-meta"><span data-beta-name></span> <span data-beta-date></span></p>
+        <p data-beta-ref></p>
+        <h3>What it holds</h3>
+        <ul data-beta-holds></ul>
+        <h3>Download</h3>
+        <p>Not sure which one? Pick the first: it is made for most phones and tablets.</p>
+        <ul class="beta-files" data-beta-files></ul>
+        <p><a data-beta-page href="https://github.com/fzn0x/mixmusic/releases">The beta's page on GitHub</a>, with every note and the SHA256SUMS file.</p>
+      </div>
+      <noscript><p>This page needs JavaScript to show the newest beta. <a href="https://github.com/fzn0x/mixmusic/releases">The betas are on GitHub</a>, among the pre-releases.</p></noscript>
+    </section>
+
+    <section aria-labelledby="beta-words">
+      <h2 id="beta-words">Before you install</h2>
+      <ul>
+        <li>It is a test build. Tell us what you find at <a href="https://github.com/fzn0x/mixmusic/issues">GitHub issues</a>.</li>
+        <li>It is signed like the release, so it installs over MixMusic and keeps your playlists, your sign-ins and your settings. Android may ask you to allow your browser to install apps.</li>
+        <li>MixMusic's own updater never offers a beta, and a beta doesn't update itself: come back here for a newer one.</li>
+        <li>To go back, install <a href="https://github.com/fzn0x/mixmusic/releases/latest">the latest release's</a> APK over the beta. Android refuses to install an older version over a newer one. If it says so, back up your library in MixMusic's settings, uninstall the app, and install the release: the uninstall removes the app's data.</li>
+        <li>Check a download against its SHA-256 below it, when you want to be sure it is what GitHub holds.</li>
+      </ul>
+    </section>
+
+    <p data-beta-fallback>If this page can't reach GitHub, <a href="https://github.com/fzn0x/mixmusic/releases">the betas are listed there</a>, among the releases marked Pre-release. <a href="{{ home }}">Back to MixMusic</a>.</p>
+  </main>
+{%- endblock body %}

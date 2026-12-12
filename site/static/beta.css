@@ -1,0 +1,20 @@
+/*
+ * The page of the newest beta (beta.js, templates/beta.html): a card of
+ * what the beta holds and its downloads, in the docs' colours.
+ */
+
+.beta { max-width: 44rem; margin: 0 auto; padding: clamp(32px, 7vw, 80px) 24px 24px; overflow-wrap: anywhere; }
+.beta h1 { margin: 0 0 12px; font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 850; letter-spacing: -0.03em; }
+.beta h2 { margin: 28px 0 8px; font-size: 1.25rem; font-weight: 800; }
+.beta h3 { margin: 20px 0 6px; font-size: 1rem; font-weight: 800; }
+.beta p, .beta li { color: var(--on-surface-variant); line-height: 1.55; }
+.beta a:not(.btn) { color: var(--primary); }
+.beta-lead { font-size: 1.0625rem; }
+.beta-card { margin: 24px 0; padding: 4px 20px 20px; border: 1px solid var(--outline-variant); border-radius: 16px; background: var(--surface-container); }
+.beta-meta { font-weight: 700; color: var(--on-surface); }
+.beta-holds, .beta-files { padding: 0; list-style: none; }
+.beta [data-beta-holds] { list-style: disc; padding-inline-start: 1.25rem; }
+.beta-files > li { margin: 0 0 14px; }
+.beta-files .btn { display: inline-flex; max-width: 100%; }
+.beta-sum { display: block; margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8125rem; color: var(--on-surface-variant); user-select: all; }
+.beta [hidden] { display: none !important; }

@@ -338,6 +338,10 @@ See [yt-dlp and the JavaScript runtime](how-it-works.md#yt-dlp-and-the-javascrip
 - The **JavaScript runtime** it runs with (found by itself, or Deno, Node.js, Bun or QuickJS).
 - **Own yt-dlp**, the path to one of yours.
 
+#### Network
+
+On phones and tablets only, the **Network** group of [Desktop](#desktop): the proxy, the IP version and DNS over HTTPS. A restore keeps the ones this device has.
+
 ### Accounts
 
 The [Private session](accounts.md#private-session), which keeps what you
@@ -368,7 +372,8 @@ Removing a plugin forgets its answers. They are kept in `pluginPorts` of
 ### Desktop
 
 Phones and tablets have no Desktop section, as its rows belong to
-computers: **Reset settings** is in About there.
+computers: **Reset settings** is in About there, and the **Network** group
+is at the foot of Playback.
 
 The **On the desktop** group:
 

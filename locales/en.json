@@ -11945,7 +11945,7 @@
   "@networkPassword": {
     "description": "Settings › Desktop › Network, under Proxy's Manual: the title of the row, and the label of the field, of the password of the proxy's sign-in."
   },
-  "networkPasswordDesc": "Kept in your system's credential store, never in settings.json. It signs in with the user name, from the next request.",
+  "networkPasswordDesc": "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the user name, from the next request.",
   "@networkPasswordDesc": {
     "description": "Under networkPassword. settings.json is a file's name."
   },
@@ -11957,7 +11957,7 @@
   "@networkPasswordRemove": {
     "description": "What screen readers say of the remove button beside the password field of Settings › Desktop › Network."
   },
-  "networkPasswordSaved": "The proxy's password is kept in your system's credential store",
+  "networkPasswordSaved": "The proxy's password is kept, apart from your settings",
   "@networkPasswordSaved": {
     "description": "A toast, once the password typed in Settings › Desktop › Network is kept."
   },

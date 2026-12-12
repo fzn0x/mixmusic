@@ -38090,13 +38090,13 @@ func (msgs Messages) NetworkPassword() string {
 	return Catalog.Format(msgs.locale, "networkPassword", nil)
 }
 
-// NetworkPasswordDesc says "Kept in your system's credential store, never in settings.json. It signs in with the user name, from the next request."
+// NetworkPasswordDesc says "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the use…"
 // in the language the app shows.
 //
 // Under networkPassword. settings.json is a file's name.
 func NetworkPasswordDesc() string { return In(i18n.Locale()).NetworkPasswordDesc() }
 
-// NetworkPasswordDesc says "Kept in your system's credential store, never in settings.json. It signs in with the user name, from the next request."
+// NetworkPasswordDesc says "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the use…"
 // in the language of msgs.
 //
 // Under networkPassword. settings.json is a file's name.
@@ -38136,14 +38136,14 @@ func (msgs Messages) NetworkPasswordRemove() string {
 	return Catalog.Format(msgs.locale, "networkPasswordRemove", nil)
 }
 
-// NetworkPasswordSaved says "The proxy's password is kept in your system's credential store"
+// NetworkPasswordSaved says "The proxy's password is kept, apart from your settings"
 // in the language the app shows.
 //
 // A toast, once the password typed in Settings › Desktop › Network is
 // kept.
 func NetworkPasswordSaved() string { return In(i18n.Locale()).NetworkPasswordSaved() }
 
-// NetworkPasswordSaved says "The proxy's password is kept in your system's credential store"
+// NetworkPasswordSaved says "The proxy's password is kept, apart from your settings"
 // in the language of msgs.
 //
 // A toast, once the password typed in Settings › Desktop › Network is

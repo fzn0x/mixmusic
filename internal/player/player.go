@@ -527,6 +527,9 @@ type Player struct {
 	// snapHeard is the time the current entry sounded then, which Flush
 	// tells (heard.go).
 	snapHeard heardState
+	// lengthTold is the entry whose stream's length the app was told
+	// (heard.go).
+	lengthTold string
 
 	// writing orders the writes of the queue: written is the version of
 	// the state the last of them kept.

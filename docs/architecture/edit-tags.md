@@ -9,7 +9,9 @@ on this computer (#339). MixMusic changes a file only then.
   fields a `Fields` mask names, and keeps the rest; `Write` changes a
   file on the disk, and `Writable` tells first why it can't: a file
   read-only, a folder that can't take a new file, or a kind it doesn't
-  write (`ErrUnsupported`, as WAV, AIFF and Matroska). Each kind has its
+  write (`ErrUnsupported`, as WAV, AIFF and Matroska). `Rewritable` is
+  `Writable` without the permissions, for a phone's songs of other apps
+  (below). Each kind has its
   file:
   - `id3.go`: ID3v2 at the start of an MP3, or of a `.aac` file's ADTS
     frames (`AAC`, which an export copies as `.aac`), of the version the
@@ -65,3 +67,18 @@ on this computer (#339). MixMusic changes a file only then.
   artists shown ask the library again, and an album page whose album
   went shows the one its songs went to. The mini player's menus have
   none of them.
+
+## Songs of other apps on Android
+
+Android lets only the app that made a file in the shared storage change
+it (#1237). `internal/app/phoneedit.go` writes such a song from a copy in
+MixMusic's own temporary folder, then has `phonemedia.Edits` put the copy
+in the song's place. `Ask` shows the system's prompt, once for all the
+songs of an edit: `MediaStore.createWriteRequest` on Android 11 and later,
+and on Android 10 the prompt comes as each song is written, from the
+`RecoverableSecurityException`. A `WriteRequestActivity` of the module
+starts the prompt, as the host's `startForResult` takes an `Intent`, not
+an `IntentSender`. `Replace` writes the copy through the song's
+MediaStore address. Before Android 10, and without the module, a song of
+another app can't be changed: `ErrNotAllowed`, which the dialog tells
+before it opens. The tests give `Options.PhoneEdits` a fake.

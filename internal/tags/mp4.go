@@ -162,6 +162,7 @@ func ilst(meta []byte, t *Tags) {
 			case item == "----":
 				t.setAdvisory(name, texts...)
 				t.setLyrics(name, texts...)
+				t.setGain(name, texts...)
 			}
 		})
 	})

@@ -230,11 +230,13 @@ type App struct {
 	// ownTold are the tracks whose chosen file went missing, told once
 	// (#680, ownfile.go).
 	ownTold ownTold
-	// localFiles is the index of the music on the computer, and
-	// localScans its scans; phoneMedia the permission to read a phone's
+	// localFiles is the index of the music on the computer, localScans
+	// its scans, and fileMeasures the measures of how loud its files are
+	// (fileloudness.go); phoneMedia the permission to read a phone's
 	// (phonemusic.go).
 	localFiles   *localfiles.Index
 	localScans   localScans
+	fileMeasures fileMeasures
 	phoneMedia   phoneMedia
 	loudness     *loudnessBook
 	matcher      *match.Matcher
@@ -645,6 +647,7 @@ func (a *App) apply(s settings.Settings) {
 	a.clips.SetLimit(clipLimit(s.MovingCoversMB))
 	a.downloads.SetMetered(a.metered.Load(), s.DownloadOnMetered)
 	a.followLocalFiles(s)
+	a.followMeasures(measuresWanted(s))
 	if a.auth.ClientID() != s.SpotifyClientID {
 		a.auth.SetClientID(s.SpotifyClientID)
 	}

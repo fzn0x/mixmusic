@@ -123,7 +123,16 @@
   time of change and tags, which `internal/tags` reads (ID3v2 and ID3v1,
   MP4's `ilst`, Vorbis comments and FLAC's PICTURE, WAV's INFO, AIFF's
   ID3 chunk and NAME and AUTH, Matroska's Tags), and whether the engine
-  plays them, as `audio.Probe` tells. A scan, at the start,
+  plays them, as `audio.Probe` tells, and how loud their ReplayGain or
+  R128 tags (`internal/tags/gain.go`, of APEv2 too) tell they are; and
+  beside it, `local-loudness.json`, MixMusic's measures of the files
+  whose tags tell none (`loudness.go`, #923), each with its file's size
+  and time of change, so that only a changed file is measured again, and
+  the histogram of its blocks' loudness, of which an album's loudness is
+  measured once all its files are. `internal/loudness` measures them by
+  ITU-R BS.1770-4 and EBU R128, and `internal/app/fileloudness.go` runs
+  the measures after each scan, one file at a time, paced, the file
+  that plays first. A scan, at the start,
   when the folders change and on demand, reads only the files new or
   changed by their size or time of change, four at a time, drops those
   gone, and keeps those of a folder that can't be read until a scan

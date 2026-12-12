@@ -86,9 +86,21 @@ type TrackInfo struct {
 	// Exclusive is how the engine plays on the output device while
 	// Exclusive mode is on (exclusive.go): nil while it's off.
 	Exclusive *Exclusive
-	// LKFS is how loud YouTube measured its audio, when Measured.
+	// LKFS is how loud YouTube measured its audio, when Measured: of a
+	// file on this computer, how loud it is as LoudnessFrom tells (#923).
 	LKFS     float64
 	Measured bool
+	// LoudnessFrom is where a file's loudness comes from: its ReplayGain
+	// tags, its R128 tags, or MixMusic's measure, as localfiles names
+	// them; "" for YouTube's measure.
+	LoudnessFrom string
+	// AlbumLevel is set while the track plays within its album, at its
+	// album's loudness, AlbumLKFS, which Trim is of (#923).
+	AlbumLevel bool
+	AlbumLKFS  float64
+	// Measuring is set for a file whose loudness isn't known yet, which
+	// MixMusic measures as the settings ask.
+	Measuring bool
 	// EvenLoudness and Levelling tell whether the settings have Even
 	// loudness and Volume levelling on, and Trim is the gain, in dB, Even
 	// loudness plays the track at: less than 0 for a loud one, more for a
@@ -180,6 +192,7 @@ func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Sourc
 			return TrackInfo{}, wordedLater("not a file of this computer: "+t.ID, locales.TrackInfoFileNotFound, nil)
 		}
 		info.File = readTrackFile(FileMusic, path, true)
+		info.fileLoudness(a, path)
 		info.engine(a, now)
 		return info, ctx.Err()
 	}
@@ -191,6 +204,7 @@ func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Sourc
 	}
 	if path, ok := a.ownPath(t, now); ok {
 		info.File = readTrackFile(FileOwn, path, true)
+		info.fileLoudness(a, path)
 		info.engine(a, now)
 		return info, ctx.Err()
 	}
@@ -310,7 +324,34 @@ func (info *TrackInfo) engine(a *App, now *player.Source) {
 	}
 	info.Surround = now.SurroundURL != "" && l.URL == now.SurroundURL
 	info.EvenLoudness, info.Levelling, info.LoudnessLevel = l.EvenLoudness, l.Levelling, l.Level
-	info.LKFS, info.Measured, info.Trim = l.LKFS, l.Measured, l.Trim
+	switch {
+	case l.Album:
+		// The track's own loudness stays as the index tells it.
+		info.AlbumLevel, info.AlbumLKFS = true, l.LKFS
+	case l.Measured:
+		info.LKFS, info.Measured = l.LKFS, true
+	default:
+		info.Measured = false
+	}
+	if info.Measured {
+		info.Measuring = false
+	}
+	info.Trim = l.Trim
+}
+
+// fileLoudness adds how loud the file at path is, a file on this computer
+// the track plays from, as the index knows it (fileloudness.go), and the
+// trim Even loudness plays it at, from its own loudness.
+func (info *TrackInfo) fileLoudness(a *App, path string) {
+	l, ok, measuring := a.fileLoudnessOf(path)
+	info.Measuring = measuring
+	if !ok {
+		return
+	}
+	info.LKFS, info.Measured, info.LoudnessFrom = l.Track, true, l.From
+	if info.EvenLoudness {
+		info.Trim = audio.LoudnessTrim(l.Track, info.LoudnessLevel)
+	}
 }
 
 // readTrackFile reads a file a track plays from: its size, what it holds,

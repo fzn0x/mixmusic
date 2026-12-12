@@ -203,6 +203,7 @@ func (f *file) writeOgg(w io.Writer, t Tags, fields Fields) error {
 	if fields&Cover != 0 && t.Cover != nil {
 		picture = pictureBlock(t.Cover)
 	}
+	vc.opus = kind == Opus
 	vc.edit(t, fields, picture)
 	packets[0] = append(append(append([]byte{}, prefix...), vc.bytes()...), rest...)
 	pages := paginate(packets, first.serial, first.seq+1)

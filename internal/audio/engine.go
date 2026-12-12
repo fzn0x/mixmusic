@@ -246,6 +246,7 @@ func (e *Engine) Load(url string, cue Cue) error {
 	}
 	d := e.decks[e.active]
 	d.gain = ramp{value: 1, target: 1}
+	d.album.Store(cue.Album)
 	d.plainly(clampSpeed(cue.Speed))
 	e.levels[e.active] = ramp{}
 	e.levels[1-e.active] = ramp{}
@@ -282,6 +283,7 @@ func (e *Engine) Preload(url string, cue Cue) {
 		e.levels[other] = ramp{}
 	}
 	e.decks[other].speed = clampSpeed(cue.Speed)
+	e.decks[other].album.Store(cue.Album)
 	e.decks[other].take(tuned)
 	_, hears := e.events.(FollowEvents)
 	e.armed = cue.Follow && hears
@@ -316,6 +318,7 @@ func (e *Engine) Crossfade(url string, d time.Duration, cue Cue) error {
 		dk.seekWith(cue.Start, loop)
 	}
 	e.decks[to].plainly(clampSpeed(cue.Speed))
+	e.decks[to].album.Store(cue.Album)
 	e.decks[to].take(tuned)
 	if at {
 		// The track that plays plays on, at its level, until At.
@@ -617,16 +620,21 @@ func (e *Engine) outputChannels() int {
 
 // trimOf returns the trim of deck d, toward its target: the gain that
 // brings its track to an even loudness, while Even loudness is on and the
-// track's loudness is known, else 1. A deck takes its trim at once with
-// its first frames, so a track starts at its level; after, the trim glides
-// to a new target, as the volume does. On the audio thread.
+// track's loudness is known, else 1: its album's, while it plays within
+// its album (albumloudness.go). A deck takes its trim at once with its
+// first frames, so a track starts at its level; after, the trim glides to
+// a new target, as the volume does, and over seconds to one a measure
+// told late. On the audio thread.
 func (e *Engine) trimOf(d *deck, frames bool) *smoother {
 	target := 1.0
-	if lkfs := math.Float64frombits(d.lkfs.Load()); e.loudness && !e.exact && !math.IsNaN(lkfs) {
+	if lkfs := d.loudness(); e.loudness && !e.exact && !math.IsNaN(lkfs) {
 		target = math.Pow(10, loudnessTrim(lkfs, e.level)/20)
 	}
 	switch {
 	case d.trimmed:
+		if d.late.Swap(false) {
+			d.trim = newSmoother(d.trim.value, albumGlide, e.rate)
+		}
 		d.trim.target = target
 		d.trim.settled()
 	case frames:

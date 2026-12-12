@@ -87,6 +87,11 @@ AppImage or archive copy's.
   are `musicFolders` in `settings.json`, and what the library
   [leaves out](local-music.md#leave-things-out) of them
   `leftOutFolders`, `skipShorter` and `hiddenFiles`.
+- `local-loudness.json`: how loud MixMusic measured the music files whose
+  tags tell no loudness, for [Even loudness](audio-engine.md#even-loudness),
+  each with the size and time of change its file had then. Like
+  `local-files.json`, a backup doesn't carry it: the files are measured
+  again.
 - `local-copies.json`: the [copies of one song](local-music.md#copies-of-one-song)
   among those files, the ones you linked or unlinked by hand, what
   each copy's audio is, and the files you chose to

@@ -237,6 +237,16 @@ edited.
 
 - **Only the tags change.** The audio stays as it was, byte for byte, as
   do the tags you didn't change, as a comment or ReplayGain.
+- **ReplayGain tags.** A folder's menu, and an album's of the music on this
+  computer, has **Write ReplayGain tags**, which writes how loud MixMusic
+  measured each of its songs, and the folders' in it, into the song's tags, so that other players and devices
+  level them too: ReplayGain's `REPLAYGAIN_TRACK_GAIN` and peak, and the
+  album's where MixMusic measured all of the album, an Opus file's
+  `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` instead. It asks first, and
+  measures the songs it didn't yet. Songs whose tags tell their loudness
+  already keep them, and WAV and AIFF files aren't written.
+  [Even loudness](audio-engine.md#even-loudness) levels the music on this
+  computer from these tags, or from MixMusic's measures.
 - **Safe writes.** MixMusic writes the new file beside the old one,
   reads its tags back, opens it as the player would, and only then
   renames it over the old one. Whatever fails, as a full disk, leaves the

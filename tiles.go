@@ -366,6 +366,7 @@ func (s *shell) albumTileWith(c *ui.Context, key string, a media.Album, more fun
 		if a.Source == media.SourceFile {
 			s.albumTagsItem(m, a)
 		}
+		s.albumLoudnessTagsItem(m, a.Source, a.ID, a.Title)
 		if more != nil {
 			more(m)
 		}

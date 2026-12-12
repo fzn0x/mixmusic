@@ -636,6 +636,9 @@ func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string
 				s.offerKeepInStep(media.Playlist{ID: id, Title: title}, tracks, media.Private)
 			}
 			s.editAlbumOf(m, source, tracks)
+			if tracks[0].Album != nil {
+				s.albumLoudnessTagsItem(m, source, tracks[0].Album.ID, title)
+			}
 			s.exportListItem(m, title, tracks)
 		}
 		if id != "" && source != media.SourceLocal && m.Item(locales.CollectionCopyIntoMix()).Chosen() {

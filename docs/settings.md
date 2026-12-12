@@ -125,6 +125,8 @@ Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), whi
   - **Keep albums gapless** (on at first) under it while either is on.
 - **[Even loudness](playing-music.md#even-loudness-volume-levelling-and-the-volume)** (on at first: loud tracks turned down, quiet ones up by 6 dB at most).
   - While it's on, **Loudness level** (-20, -14 at first, -11 or -7 LKFS).
+  - While it's on, **Keep albums' dynamics** (on at first: the songs of an album played in order take the album's loudness).
+  - While it's on, **Measure files' loudness** (on at first: the files whose tags tell no loudness are measured in the background).
 - **Volume levelling**.
 - **Play 5.1 surround when a track has it**.
 - **[Audio language](playing-music.md#audio-tracks-and-dubs)** (Original at first, or a language by name).

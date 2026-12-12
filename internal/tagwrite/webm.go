@@ -109,7 +109,7 @@ func RemuxWebMWith(w io.Writer, src io.ReadSeeker, t Tags, fields Fields, o Remu
 	if err := ow.page(oggPage{flags: pageFirst, granule: 0, segs: []byte{byte(len(head))}, body: head}); err != nil {
 		return err
 	}
-	vc := comments{vendor: []byte("MixMusic")}
+	vc := comments{vendor: []byte("MixMusic"), opus: true}
 	var picture []byte
 	if fields&Cover != 0 && t.Cover != nil {
 		picture = pictureBlock(t.Cover)

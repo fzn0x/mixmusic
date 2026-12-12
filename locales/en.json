@@ -9550,12 +9550,20 @@
   "@loopTooShort": {
     "description": "The toast when the loop's end (B) is marked at or before its start (A)."
   },
+  "loudnessAlbums": "Keep albums' dynamics",
+  "@loudnessAlbums": {
+    "description": "The switch in Settings › Playback › Sound, under Even loudness, that plays the songs of an album played in order at their album's loudness, so that a quiet song stays quiet within its album."
+  },
+  "loudnessAlbumsDesc": "Songs of one album played in order take the album's loudness, so a quiet song stays quiet within its album. Where the album's loudness is known: from its files' tags, or once MixMusic measured them all.",
+  "@loudnessAlbumsDesc": {
+    "description": "The description under Keep albums' dynamics (loudnessAlbums), in Settings › Playback › Sound."
+  },
   "loudnessEven": "Even loudness",
-  "loudnessEvenDesc": "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones up by 6 dB at most.",
+  "loudnessEvenDesc": "Brings tracks to one level, from YouTube's measure of each, or a file's own tags or MixMusic's measure of it, so none jumps out: loud ones are turned down, quiet ones up by 6 dB at most.",
   "@loudnessEvenDesc": {
     "description": "In Settings › Playback › Sound, under the title Even loudness (loudnessEven): what the switch does. It turns tracks louder than the level down to it, and quieter ones up to it, but by 6 dB at most."
   },
-  "loudnessEvenDescSpotify": "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones up by 6 dB at most. Spotify plays its own tracks at its own loudness.",
+  "loudnessEvenDescSpotify": "Brings tracks to one level, from YouTube's measure of each, or a file's own tags or MixMusic's measure of it, so none jumps out: loud ones are turned down, quiet ones up by 6 dB at most. Spotify plays its own tracks at its own loudness.",
   "@loudnessEvenDescSpotify": {
     "description": "loudnessEvenDesc, while Spotify plays Spotify's tracks itself: the same sentence, then one that says Spotify keeps its own loudness for them."
   },
@@ -9569,6 +9577,71 @@
   },
   "loudnessLevelling": "Volume levelling",
   "loudnessLevellingDesc": "Squeezes loud and quiet moments closer together as they play, and lifts quiet recordings.",
+  "loudnessMeasure": "Measure files' loudness",
+  "@loudnessMeasure": {
+    "description": "The switch in Settings › Playback › Sound, under Even loudness, that has MixMusic measure in the background how loud the songs on this computer are whose tags don't tell it."
+  },
+  "loudnessMeasureDesc": "Measures in the background how loud the songs on this computer are whose tags don't tell, one at a time, for Even loudness to level them too.",
+  "@loudnessMeasureDesc": {
+    "description": "The description under Measure files' loudness (loudnessMeasure), in Settings › Playback › Sound."
+  },
+  "loudnessTagsAsk": "MixMusic writes how loud {count, plural, one {the song} other {each of the # songs}} of {folder} is into its tags, as it measured them, so other players and devices level them too. Songs whose tags tell their loudness already keep them.",
+  "@loudnessTagsAsk": {
+    "description": "The question of the dialog loudnessTagsTitle: {count} is how many songs of the folder get the tags, {folder} the folder's name.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "loudnessTagsButton": "Write tags",
+  "@loudnessTagsButton": {
+    "description": "The button of the dialog loudnessTagsTitle that writes the tags."
+  },
+  "loudnessTagsNone": "The songs of {folder} tell their loudness in their tags already.",
+  "@loudnessTagsNone": {
+    "description": "The notice after loudnessTagsWrite, when every song of the folder already has tags of its loudness: {folder} is the folder's name.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "loudnessTagsTitle": "Write ReplayGain tags?",
+  "@loudnessTagsTitle": {
+    "description": "The title of the dialog that asks before loudnessTagsWrite writes the tags of a folder's songs."
+  },
+  "loudnessTagsWrite": "Write ReplayGain tags",
+  "@loudnessTagsWrite": {
+    "description": "The item of a folder's menu, in the music on this computer, that writes how loud each of its songs is into the song's tags, as MixMusic measured it. ReplayGain is a name: keep it."
+  },
+  "loudnessTagsWriting": "Writing ReplayGain tags into {count, plural, one {# song} other {# songs}} of {folder}…",
+  "@loudnessTagsWriting": {
+    "description": "The notice as MixMusic starts writing the tags of loudness, after the dialog loudnessTagsTitle: {count} songs of the folder {folder}. It measures those it didn't yet first, which can take a while.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "loudnessTagsWritten": "Wrote ReplayGain tags into {count, plural, one {# song} other {# songs}} of {folder}.",
+  "@loudnessTagsWritten": {
+    "description": "The notice once MixMusic wrote the tags of loudness: {count} songs of the folder {folder}.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
   "lyricBallBoomerangAbout": "Thrown out past the end of the line, it curves back to the next.",
   "lyricBallBoomerangName": "Boomerang",
   "lyricBallDiveAbout": "It rises a little, as to gather itself, and drops to the next line.",
@@ -18428,6 +18501,18 @@
       }
     }
   },
+  "trackInfoAlbumLevel": "{line} Played with its album, it takes the album's {lkfs}, which keeps the album's dynamics.",
+  "@trackInfoAlbumLevel": {
+    "description": "Track info's Loudness row, of a song played within its album, in order, while Keep albums' dynamics is on: {line} is trackInfoTagReplayGain, trackInfoTagR128 or trackInfoOwnMeasure, and {lkfs} the album's loudness, as −9.2 LKFS.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "lkfs": {
+        "type": "String"
+      }
+    }
+  },
   "trackInfoBitDepth": "{bits}-bit",
   "@trackInfoBitDepth": {
     "placeholders": {
@@ -18567,11 +18652,38 @@
       }
     }
   },
-  "trackInfoFile": "File",
-  "trackInfoFileLoudness": "It plays at its own level: Even loudness brings tracks to one level from YouTube's measure of each, which a file on this computer hasn't.",
-  "@trackInfoFileLoudness": {
-    "description": "Track info's Loudness row, for a file on this computer: it has no YouTube measure, so Even loudness leaves it as it is."
+  "trackInfoEvenDown": "Even loudness turns it down by {db} dB.",
+  "@trackInfoEvenDown": {
+    "description": "Track info's Loudness row, of a loud song on this computer: the second sentence, after trackInfoTagReplayGain, trackInfoTagR128 or trackInfoOwnMeasure. {db} is a number, as 3.5.",
+    "placeholders": {
+      "db": {
+        "type": "String"
+      }
+    }
   },
+  "trackInfoEvenLeave": "Even loudness leaves it as it is: it's at {level} already.",
+  "@trackInfoEvenLeave": {
+    "description": "Track info's Loudness row, of a song on this computer already at the level Even loudness brings songs to: the second sentence, after trackInfoTagReplayGain, trackInfoTagR128 or trackInfoOwnMeasure. {level} is the level, as −14.0 LKFS.",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "trackInfoEvenOff": "Even loudness is off: it plays at its own level.",
+  "@trackInfoEvenOff": {
+    "description": "Track info's Loudness row, of a song on this computer, while Even loudness is off: the second sentence, after trackInfoTagReplayGain, trackInfoTagR128 or trackInfoOwnMeasure."
+  },
+  "trackInfoEvenUp": "Even loudness turns it up by {db} dB.",
+  "@trackInfoEvenUp": {
+    "description": "Track info's Loudness row, of a quiet song on this computer: the second sentence, after trackInfoTagReplayGain, trackInfoTagR128 or trackInfoOwnMeasure. {db} is a number, as 3.5.",
+    "placeholders": {
+      "db": {
+        "type": "String"
+      }
+    }
+  },
+  "trackInfoFile": "File",
   "trackInfoFileNotFound": "File not found",
   "@trackInfoFileNotFound": {
     "description": "A problem of a track's file, in Track info."
@@ -18627,6 +18739,18 @@
   "trackInfoLive": "Live",
   "trackInfoLoudness": "Loudness",
   "trackInfoLoudnessSpotify": "Spotify plays it at its own loudness.",
+  "trackInfoMeasureEven": "{measure} {even}",
+  "@trackInfoMeasureEven": {
+    "description": "Track info's Loudness row, of a song on this computer: {measure}, how loud it is (trackInfoTagReplayGain, trackInfoTagR128 or trackInfoOwnMeasure, maybe in trackInfoAlbumLevel), then {even}, what Even loudness makes of it (trackInfoEvenOff, trackInfoEvenDown, trackInfoEvenUp or trackInfoEvenLeave). Two sentences one after the other: keep the space, or none where the language writes none between sentences.",
+    "placeholders": {
+      "measure": {
+        "type": "String"
+      },
+      "even": {
+        "type": "String"
+      }
+    }
+  },
   "trackInfoMeasuredLeave": "YouTube measured it at {lkfs}. Even loudness leaves it as it is: it's at {level} already.",
   "@trackInfoMeasuredLeave": {
     "description": "Track info's Loudness row, for a track as loud as the level Even loudness brings tracks to: {lkfs} is YouTube's measure of it and {level} the level, each as \"−14.0 LKFS\".",
@@ -18669,6 +18793,10 @@
         "type": "String"
       }
     }
+  },
+  "trackInfoMeasuring": "MixMusic is measuring how loud it is: it plays at its own level until then, and glides to its level once measured.",
+  "@trackInfoMeasuring": {
+    "description": "Track info's Loudness row, of a song on this computer whose tags don't tell how loud it is, while MixMusic measures it."
   },
   "trackInfoMenuItem": "Track info",
   "trackInfoMix": "Next song",
@@ -18787,6 +18915,15 @@
   "trackInfoOwnFile": "Plays your file",
   "@trackInfoOwnFile": {
     "description": "The label of the row in Track info of a YouTube Music or Spotify track that tells the file of this computer that plays for it, chosen by the user or found when its stream failed, beside the file's path."
+  },
+  "trackInfoOwnMeasure": "MixMusic measured it at {lkfs}.",
+  "@trackInfoOwnMeasure": {
+    "description": "Track info's Loudness row, of a song on this computer whose loudness MixMusic measured itself: the first sentence, which trackInfoMeasureEven joins to the next. {lkfs} is a loudness, as −9.2 LKFS.",
+    "placeholders": {
+      "lkfs": {
+        "type": "String"
+      }
+    }
   },
   "trackInfoPlaying": "Playing",
   "trackInfoPlays": "Plays",
@@ -18960,6 +19097,24 @@
   "trackInfoTagAlbumArtist": "Album artist",
   "trackInfoTagArtist": "Artist",
   "trackInfoTagDisc": "Disc",
+  "trackInfoTagR128": "Its R128 tags put it at {lkfs}.",
+  "@trackInfoTagR128": {
+    "description": "Track info's Loudness row, of an Opus file on this computer whose R128 tags (EBU R128's loudness) tell how loud it is: the first sentence, which trackInfoMeasureEven joins to the next. {lkfs} is a loudness, as −9.2 LKFS. R128 is a name: keep it.",
+    "placeholders": {
+      "lkfs": {
+        "type": "String"
+      }
+    }
+  },
+  "trackInfoTagReplayGain": "Its ReplayGain tags put it at {lkfs}.",
+  "@trackInfoTagReplayGain": {
+    "description": "Track info's Loudness row, of a song on this computer whose ReplayGain tags tell how loud it is: the first sentence, which trackInfoMeasureEven joins to the next. {lkfs} is a loudness, as −9.2 LKFS. ReplayGain is a name: keep it.",
+    "placeholders": {
+      "lkfs": {
+        "type": "String"
+      }
+    }
+  },
   "trackInfoTagTitle": "Title",
   "trackInfoTagTrack": "Track",
   "trackInfoTagYear": "Year",

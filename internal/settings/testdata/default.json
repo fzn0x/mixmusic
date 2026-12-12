@@ -86,6 +86,8 @@
   "normalize": false,
   "loudness": true,
   "loudnessLevel": -14,
+  "loudnessAlbums": true,
+  "measureLoudness": true,
   "surround": false,
   "audioLanguage": "",
   "outputDevice": {

@@ -29472,6 +29472,40 @@ func (msgs Messages) LoopTooShort() string {
 	return Catalog.Format(msgs.locale, "loopTooShort", nil)
 }
 
+// LoudnessAlbums says "Keep albums' dynamics"
+// in the language the app shows.
+//
+// The switch in Settings › Playback › Sound, under Even loudness, that
+// plays the songs of an album played in order at their album's loudness, so
+// that a quiet song stays quiet within its album.
+func LoudnessAlbums() string { return In(i18n.Locale()).LoudnessAlbums() }
+
+// LoudnessAlbums says "Keep albums' dynamics"
+// in the language of msgs.
+//
+// The switch in Settings › Playback › Sound, under Even loudness, that
+// plays the songs of an album played in order at their album's loudness, so
+// that a quiet song stays quiet within its album.
+func (msgs Messages) LoudnessAlbums() string {
+	return Catalog.Format(msgs.locale, "loudnessAlbums", nil)
+}
+
+// LoudnessAlbumsDesc says "Songs of one album played in order take the album's loudness, so a quiet song stays quiet within its album. Where the…"
+// in the language the app shows.
+//
+// The description under Keep albums' dynamics (loudnessAlbums), in Settings
+// › Playback › Sound.
+func LoudnessAlbumsDesc() string { return In(i18n.Locale()).LoudnessAlbumsDesc() }
+
+// LoudnessAlbumsDesc says "Songs of one album played in order take the album's loudness, so a quiet song stays quiet within its album. Where the…"
+// in the language of msgs.
+//
+// The description under Keep albums' dynamics (loudnessAlbums), in Settings
+// › Playback › Sound.
+func (msgs Messages) LoudnessAlbumsDesc() string {
+	return Catalog.Format(msgs.locale, "loudnessAlbumsDesc", nil)
+}
+
 // LoudnessEven says "Even loudness"
 // in the language the app shows.
 func LoudnessEven() string { return In(i18n.Locale()).LoudnessEven() }
@@ -29482,7 +29516,7 @@ func (msgs Messages) LoudnessEven() string {
 	return Catalog.Format(msgs.locale, "loudnessEven", nil)
 }
 
-// LoudnessEvenDesc says "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones …"
+// LoudnessEvenDesc says "Brings tracks to one level, from YouTube's measure of each, or a file's own tags or MixMusic's measure of it, so none…"
 // in the language the app shows.
 //
 // In Settings › Playback › Sound, under the title Even loudness
@@ -29490,7 +29524,7 @@ func (msgs Messages) LoudnessEven() string {
 // level down to it, and quieter ones up to it, but by 6 dB at most.
 func LoudnessEvenDesc() string { return In(i18n.Locale()).LoudnessEvenDesc() }
 
-// LoudnessEvenDesc says "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones …"
+// LoudnessEvenDesc says "Brings tracks to one level, from YouTube's measure of each, or a file's own tags or MixMusic's measure of it, so none…"
 // in the language of msgs.
 //
 // In Settings › Playback › Sound, under the title Even loudness
@@ -29500,14 +29534,14 @@ func (msgs Messages) LoudnessEvenDesc() string {
 	return Catalog.Format(msgs.locale, "loudnessEvenDesc", nil)
 }
 
-// LoudnessEvenDescSpotify says "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones …"
+// LoudnessEvenDescSpotify says "Brings tracks to one level, from YouTube's measure of each, or a file's own tags or MixMusic's measure of it, so none…"
 // in the language the app shows.
 //
 // loudnessEvenDesc, while Spotify plays Spotify's tracks itself: the same
 // sentence, then one that says Spotify keeps its own loudness for them.
 func LoudnessEvenDescSpotify() string { return In(i18n.Locale()).LoudnessEvenDescSpotify() }
 
-// LoudnessEvenDescSpotify says "Brings tracks to one level, from YouTube's measure of each, so none jumps out: loud ones are turned down, quiet ones …"
+// LoudnessEvenDescSpotify says "Brings tracks to one level, from YouTube's measure of each, or a file's own tags or MixMusic's measure of it, so none…"
 // in the language of msgs.
 //
 // loudnessEvenDesc, while Spotify plays Spotify's tracks itself: the same
@@ -29572,6 +29606,160 @@ func LoudnessLevellingDesc() string { return In(i18n.Locale()).LoudnessLevelling
 // in the language of msgs.
 func (msgs Messages) LoudnessLevellingDesc() string {
 	return Catalog.Format(msgs.locale, "loudnessLevellingDesc", nil)
+}
+
+// LoudnessMeasure says "Measure files' loudness"
+// in the language the app shows.
+//
+// The switch in Settings › Playback › Sound, under Even loudness, that
+// has MixMusic measure in the background how loud the songs on this
+// computer are whose tags don't tell it.
+func LoudnessMeasure() string { return In(i18n.Locale()).LoudnessMeasure() }
+
+// LoudnessMeasure says "Measure files' loudness"
+// in the language of msgs.
+//
+// The switch in Settings › Playback › Sound, under Even loudness, that
+// has MixMusic measure in the background how loud the songs on this
+// computer are whose tags don't tell it.
+func (msgs Messages) LoudnessMeasure() string {
+	return Catalog.Format(msgs.locale, "loudnessMeasure", nil)
+}
+
+// LoudnessMeasureDesc says "Measures in the background how loud the songs on this computer are whose tags don't tell, one at a time, for Even lou…"
+// in the language the app shows.
+//
+// The description under Measure files' loudness (loudnessMeasure), in
+// Settings › Playback › Sound.
+func LoudnessMeasureDesc() string { return In(i18n.Locale()).LoudnessMeasureDesc() }
+
+// LoudnessMeasureDesc says "Measures in the background how loud the songs on this computer are whose tags don't tell, one at a time, for Even lou…"
+// in the language of msgs.
+//
+// The description under Measure files' loudness (loudnessMeasure), in
+// Settings › Playback › Sound.
+func (msgs Messages) LoudnessMeasureDesc() string {
+	return Catalog.Format(msgs.locale, "loudnessMeasureDesc", nil)
+}
+
+// LoudnessTagsAsk says "MixMusic writes how loud {count, plural, one {the song} other {each of the # songs}} of {folder} is into its tags, as…"
+// in the language the app shows.
+//
+// The question of the dialog loudnessTagsTitle: {count} is how many songs
+// of the folder get the tags, {folder} the folder's name.
+func LoudnessTagsAsk(count int, folder string) string {
+	return In(i18n.Locale()).LoudnessTagsAsk(count, folder)
+}
+
+// LoudnessTagsAsk says "MixMusic writes how loud {count, plural, one {the song} other {each of the # songs}} of {folder} is into its tags, as…"
+// in the language of msgs.
+//
+// The question of the dialog loudnessTagsTitle: {count} is how many songs
+// of the folder get the tags, {folder} the folder's name.
+func (msgs Messages) LoudnessTagsAsk(count int, folder string) string {
+	return Catalog.Format(msgs.locale, "loudnessTagsAsk", map[string]any{"count": count, "folder": folder})
+}
+
+// LoudnessTagsButton says "Write tags"
+// in the language the app shows.
+//
+// The button of the dialog loudnessTagsTitle that writes the tags.
+func LoudnessTagsButton() string { return In(i18n.Locale()).LoudnessTagsButton() }
+
+// LoudnessTagsButton says "Write tags"
+// in the language of msgs.
+//
+// The button of the dialog loudnessTagsTitle that writes the tags.
+func (msgs Messages) LoudnessTagsButton() string {
+	return Catalog.Format(msgs.locale, "loudnessTagsButton", nil)
+}
+
+// LoudnessTagsNone says "The songs of {folder} tell their loudness in their tags already."
+// in the language the app shows.
+//
+// The notice after loudnessTagsWrite, when every song of the folder already
+// has tags of its loudness: {folder} is the folder's name.
+func LoudnessTagsNone(folder string) string { return In(i18n.Locale()).LoudnessTagsNone(folder) }
+
+// LoudnessTagsNone says "The songs of {folder} tell their loudness in their tags already."
+// in the language of msgs.
+//
+// The notice after loudnessTagsWrite, when every song of the folder already
+// has tags of its loudness: {folder} is the folder's name.
+func (msgs Messages) LoudnessTagsNone(folder string) string {
+	return Catalog.Format(msgs.locale, "loudnessTagsNone", map[string]any{"folder": folder})
+}
+
+// LoudnessTagsTitle says "Write ReplayGain tags?"
+// in the language the app shows.
+//
+// The title of the dialog that asks before loudnessTagsWrite writes the
+// tags of a folder's songs.
+func LoudnessTagsTitle() string { return In(i18n.Locale()).LoudnessTagsTitle() }
+
+// LoudnessTagsTitle says "Write ReplayGain tags?"
+// in the language of msgs.
+//
+// The title of the dialog that asks before loudnessTagsWrite writes the
+// tags of a folder's songs.
+func (msgs Messages) LoudnessTagsTitle() string {
+	return Catalog.Format(msgs.locale, "loudnessTagsTitle", nil)
+}
+
+// LoudnessTagsWrite says "Write ReplayGain tags"
+// in the language the app shows.
+//
+// The item of a folder's menu, in the music on this computer, that writes
+// how loud each of its songs is into the song's tags, as MixMusic measured
+// it. ReplayGain is a name: keep it.
+func LoudnessTagsWrite() string { return In(i18n.Locale()).LoudnessTagsWrite() }
+
+// LoudnessTagsWrite says "Write ReplayGain tags"
+// in the language of msgs.
+//
+// The item of a folder's menu, in the music on this computer, that writes
+// how loud each of its songs is into the song's tags, as MixMusic measured
+// it. ReplayGain is a name: keep it.
+func (msgs Messages) LoudnessTagsWrite() string {
+	return Catalog.Format(msgs.locale, "loudnessTagsWrite", nil)
+}
+
+// LoudnessTagsWriting says "Writing ReplayGain tags into {count, plural, one {# song} other {# songs}} of {folder}…"
+// in the language the app shows.
+//
+// The notice as MixMusic starts writing the tags of loudness, after the
+// dialog loudnessTagsTitle: {count} songs of the folder {folder}. It
+// measures those it didn't yet first, which can take a while.
+func LoudnessTagsWriting(count int, folder string) string {
+	return In(i18n.Locale()).LoudnessTagsWriting(count, folder)
+}
+
+// LoudnessTagsWriting says "Writing ReplayGain tags into {count, plural, one {# song} other {# songs}} of {folder}…"
+// in the language of msgs.
+//
+// The notice as MixMusic starts writing the tags of loudness, after the
+// dialog loudnessTagsTitle: {count} songs of the folder {folder}. It
+// measures those it didn't yet first, which can take a while.
+func (msgs Messages) LoudnessTagsWriting(count int, folder string) string {
+	return Catalog.Format(msgs.locale, "loudnessTagsWriting", map[string]any{"count": count, "folder": folder})
+}
+
+// LoudnessTagsWritten says "Wrote ReplayGain tags into {count, plural, one {# song} other {# songs}} of {folder}."
+// in the language the app shows.
+//
+// The notice once MixMusic wrote the tags of loudness: {count} songs of the
+// folder {folder}.
+func LoudnessTagsWritten(count int, folder string) string {
+	return In(i18n.Locale()).LoudnessTagsWritten(count, folder)
+}
+
+// LoudnessTagsWritten says "Wrote ReplayGain tags into {count, plural, one {# song} other {# songs}} of {folder}."
+// in the language of msgs.
+//
+// The notice once MixMusic wrote the tags of loudness: {count} songs of the
+// folder {folder}.
+func (msgs Messages) LoudnessTagsWritten(count int, folder string) string {
+	return Catalog.Format(msgs.locale, "loudnessTagsWritten", map[string]any{"count": count, "folder": folder})
 }
 
 // LyricBallBoomerangAbout says "Thrown out past the end of the line, it curves back to the next."
@@ -56008,6 +56196,28 @@ func (msgs Messages) TopbarSuggestedLabel(title string, line string) string {
 	return Catalog.Format(msgs.locale, "topbarSuggestedLabel", map[string]any{"title": title, "line": line})
 }
 
+// TrackInfoAlbumLevel says "{line} Played with its album, it takes the album's {lkfs}, which keeps the album's dynamics."
+// in the language the app shows.
+//
+// Track info's Loudness row, of a song played within its album, in order,
+// while Keep albums' dynamics is on: {line} is trackInfoTagReplayGain,
+// trackInfoTagR128 or trackInfoOwnMeasure, and {lkfs} the album's loudness,
+// as −9.2 LKFS.
+func TrackInfoAlbumLevel(line string, lkfs string) string {
+	return In(i18n.Locale()).TrackInfoAlbumLevel(line, lkfs)
+}
+
+// TrackInfoAlbumLevel says "{line} Played with its album, it takes the album's {lkfs}, which keeps the album's dynamics."
+// in the language of msgs.
+//
+// Track info's Loudness row, of a song played within its album, in order,
+// while Keep albums' dynamics is on: {line} is trackInfoTagReplayGain,
+// trackInfoTagR128 or trackInfoOwnMeasure, and {lkfs} the album's loudness,
+// as −9.2 LKFS.
+func (msgs Messages) TrackInfoAlbumLevel(line string, lkfs string) string {
+	return Catalog.Format(msgs.locale, "trackInfoAlbumLevel", map[string]any{"line": line, "lkfs": lkfs})
+}
+
 // TrackInfoBitDepth says "{bits}-bit"
 // in the language the app shows.
 func TrackInfoBitDepth(bits int) string { return In(i18n.Locale()).TrackInfoBitDepth(bits) }
@@ -56342,6 +56552,80 @@ func (msgs Messages) TrackInfoEngineSurround(from string) string {
 	return Catalog.Format(msgs.locale, "trackInfoEngineSurround", map[string]any{"from": from})
 }
 
+// TrackInfoEvenDown says "Even loudness turns it down by {db} dB."
+// in the language the app shows.
+//
+// Track info's Loudness row, of a loud song on this computer: the second
+// sentence, after trackInfoTagReplayGain, trackInfoTagR128 or
+// trackInfoOwnMeasure. {db} is a number, as 3.5.
+func TrackInfoEvenDown(db string) string { return In(i18n.Locale()).TrackInfoEvenDown(db) }
+
+// TrackInfoEvenDown says "Even loudness turns it down by {db} dB."
+// in the language of msgs.
+//
+// Track info's Loudness row, of a loud song on this computer: the second
+// sentence, after trackInfoTagReplayGain, trackInfoTagR128 or
+// trackInfoOwnMeasure. {db} is a number, as 3.5.
+func (msgs Messages) TrackInfoEvenDown(db string) string {
+	return Catalog.Format(msgs.locale, "trackInfoEvenDown", map[string]any{"db": db})
+}
+
+// TrackInfoEvenLeave says "Even loudness leaves it as it is: it's at {level} already."
+// in the language the app shows.
+//
+// Track info's Loudness row, of a song on this computer already at the
+// level Even loudness brings songs to: the second sentence, after
+// trackInfoTagReplayGain, trackInfoTagR128 or trackInfoOwnMeasure. {level}
+// is the level, as −14.0 LKFS.
+func TrackInfoEvenLeave(level string) string { return In(i18n.Locale()).TrackInfoEvenLeave(level) }
+
+// TrackInfoEvenLeave says "Even loudness leaves it as it is: it's at {level} already."
+// in the language of msgs.
+//
+// Track info's Loudness row, of a song on this computer already at the
+// level Even loudness brings songs to: the second sentence, after
+// trackInfoTagReplayGain, trackInfoTagR128 or trackInfoOwnMeasure. {level}
+// is the level, as −14.0 LKFS.
+func (msgs Messages) TrackInfoEvenLeave(level string) string {
+	return Catalog.Format(msgs.locale, "trackInfoEvenLeave", map[string]any{"level": level})
+}
+
+// TrackInfoEvenOff says "Even loudness is off: it plays at its own level."
+// in the language the app shows.
+//
+// Track info's Loudness row, of a song on this computer, while Even
+// loudness is off: the second sentence, after trackInfoTagReplayGain,
+// trackInfoTagR128 or trackInfoOwnMeasure.
+func TrackInfoEvenOff() string { return In(i18n.Locale()).TrackInfoEvenOff() }
+
+// TrackInfoEvenOff says "Even loudness is off: it plays at its own level."
+// in the language of msgs.
+//
+// Track info's Loudness row, of a song on this computer, while Even
+// loudness is off: the second sentence, after trackInfoTagReplayGain,
+// trackInfoTagR128 or trackInfoOwnMeasure.
+func (msgs Messages) TrackInfoEvenOff() string {
+	return Catalog.Format(msgs.locale, "trackInfoEvenOff", nil)
+}
+
+// TrackInfoEvenUp says "Even loudness turns it up by {db} dB."
+// in the language the app shows.
+//
+// Track info's Loudness row, of a quiet song on this computer: the second
+// sentence, after trackInfoTagReplayGain, trackInfoTagR128 or
+// trackInfoOwnMeasure. {db} is a number, as 3.5.
+func TrackInfoEvenUp(db string) string { return In(i18n.Locale()).TrackInfoEvenUp(db) }
+
+// TrackInfoEvenUp says "Even loudness turns it up by {db} dB."
+// in the language of msgs.
+//
+// Track info's Loudness row, of a quiet song on this computer: the second
+// sentence, after trackInfoTagReplayGain, trackInfoTagR128 or
+// trackInfoOwnMeasure. {db} is a number, as 3.5.
+func (msgs Messages) TrackInfoEvenUp(db string) string {
+	return Catalog.Format(msgs.locale, "trackInfoEvenUp", map[string]any{"db": db})
+}
+
 // TrackInfoFile says "File"
 // in the language the app shows.
 func TrackInfoFile() string { return In(i18n.Locale()).TrackInfoFile() }
@@ -56350,22 +56634,6 @@ func TrackInfoFile() string { return In(i18n.Locale()).TrackInfoFile() }
 // in the language of msgs.
 func (msgs Messages) TrackInfoFile() string {
 	return Catalog.Format(msgs.locale, "trackInfoFile", nil)
-}
-
-// TrackInfoFileLoudness says "It plays at its own level: Even loudness brings tracks to one level from YouTube's measure of each, which a file on t…"
-// in the language the app shows.
-//
-// Track info's Loudness row, for a file on this computer: it has no YouTube
-// measure, so Even loudness leaves it as it is.
-func TrackInfoFileLoudness() string { return In(i18n.Locale()).TrackInfoFileLoudness() }
-
-// TrackInfoFileLoudness says "It plays at its own level: Even loudness brings tracks to one level from YouTube's measure of each, which a file on t…"
-// in the language of msgs.
-//
-// Track info's Loudness row, for a file on this computer: it has no YouTube
-// measure, so Even loudness leaves it as it is.
-func (msgs Messages) TrackInfoFileLoudness() string {
-	return Catalog.Format(msgs.locale, "trackInfoFileLoudness", nil)
 }
 
 // TrackInfoFileNotFound says "File not found"
@@ -56554,6 +56822,34 @@ func (msgs Messages) TrackInfoLoudnessSpotify() string {
 	return Catalog.Format(msgs.locale, "trackInfoLoudnessSpotify", nil)
 }
 
+// TrackInfoMeasureEven says "{measure} {even}"
+// in the language the app shows.
+//
+// Track info's Loudness row, of a song on this computer: {measure}, how
+// loud it is (trackInfoTagReplayGain, trackInfoTagR128 or
+// trackInfoOwnMeasure, maybe in trackInfoAlbumLevel), then {even}, what
+// Even loudness makes of it (trackInfoEvenOff, trackInfoEvenDown,
+// trackInfoEvenUp or trackInfoEvenLeave). Two sentences one after the
+// other: keep the space, or none where the language writes none between
+// sentences.
+func TrackInfoMeasureEven(measure string, even string) string {
+	return In(i18n.Locale()).TrackInfoMeasureEven(measure, even)
+}
+
+// TrackInfoMeasureEven says "{measure} {even}"
+// in the language of msgs.
+//
+// Track info's Loudness row, of a song on this computer: {measure}, how
+// loud it is (trackInfoTagReplayGain, trackInfoTagR128 or
+// trackInfoOwnMeasure, maybe in trackInfoAlbumLevel), then {even}, what
+// Even loudness makes of it (trackInfoEvenOff, trackInfoEvenDown,
+// trackInfoEvenUp or trackInfoEvenLeave). Two sentences one after the
+// other: keep the space, or none where the language writes none between
+// sentences.
+func (msgs Messages) TrackInfoMeasureEven(measure string, even string) string {
+	return Catalog.Format(msgs.locale, "trackInfoMeasureEven", map[string]any{"measure": measure, "even": even})
+}
+
 // TrackInfoMeasuredLeave says "YouTube measured it at {lkfs}. Even loudness leaves it as it is: it's at {level} already."
 // in the language the app shows.
 //
@@ -56618,6 +56914,22 @@ func TrackInfoMeasuredTurnUp(lkfs string, db string) string {
 // down.
 func (msgs Messages) TrackInfoMeasuredTurnUp(lkfs string, db string) string {
 	return Catalog.Format(msgs.locale, "trackInfoMeasuredTurnUp", map[string]any{"lkfs": lkfs, "db": db})
+}
+
+// TrackInfoMeasuring says "MixMusic is measuring how loud it is: it plays at its own level until then, and glides to its level once measured."
+// in the language the app shows.
+//
+// Track info's Loudness row, of a song on this computer whose tags don't
+// tell how loud it is, while MixMusic measures it.
+func TrackInfoMeasuring() string { return In(i18n.Locale()).TrackInfoMeasuring() }
+
+// TrackInfoMeasuring says "MixMusic is measuring how loud it is: it plays at its own level until then, and glides to its level once measured."
+// in the language of msgs.
+//
+// Track info's Loudness row, of a song on this computer whose tags don't
+// tell how loud it is, while MixMusic measures it.
+func (msgs Messages) TrackInfoMeasuring() string {
+	return Catalog.Format(msgs.locale, "trackInfoMeasuring", nil)
 }
 
 // TrackInfoMenuItem says "Track info"
@@ -56944,6 +57256,24 @@ func TrackInfoOwnFile() string { return In(i18n.Locale()).TrackInfoOwnFile() }
 // user or found when its stream failed, beside the file's path.
 func (msgs Messages) TrackInfoOwnFile() string {
 	return Catalog.Format(msgs.locale, "trackInfoOwnFile", nil)
+}
+
+// TrackInfoOwnMeasure says "MixMusic measured it at {lkfs}."
+// in the language the app shows.
+//
+// Track info's Loudness row, of a song on this computer whose loudness
+// MixMusic measured itself: the first sentence, which trackInfoMeasureEven
+// joins to the next. {lkfs} is a loudness, as −9.2 LKFS.
+func TrackInfoOwnMeasure(lkfs string) string { return In(i18n.Locale()).TrackInfoOwnMeasure(lkfs) }
+
+// TrackInfoOwnMeasure says "MixMusic measured it at {lkfs}."
+// in the language of msgs.
+//
+// Track info's Loudness row, of a song on this computer whose loudness
+// MixMusic measured itself: the first sentence, which trackInfoMeasureEven
+// joins to the next. {lkfs} is a loudness, as −9.2 LKFS.
+func (msgs Messages) TrackInfoOwnMeasure(lkfs string) string {
+	return Catalog.Format(msgs.locale, "trackInfoOwnMeasure", map[string]any{"lkfs": lkfs})
 }
 
 // TrackInfoPlaying says "Playing"
@@ -57532,6 +57862,48 @@ func TrackInfoTagDisc() string { return In(i18n.Locale()).TrackInfoTagDisc() }
 // in the language of msgs.
 func (msgs Messages) TrackInfoTagDisc() string {
 	return Catalog.Format(msgs.locale, "trackInfoTagDisc", nil)
+}
+
+// TrackInfoTagR128 says "Its R128 tags put it at {lkfs}."
+// in the language the app shows.
+//
+// Track info's Loudness row, of an Opus file on this computer whose R128
+// tags (EBU R128's loudness) tell how loud it is: the first sentence, which
+// trackInfoMeasureEven joins to the next. {lkfs} is a loudness, as −9.2
+// LKFS. R128 is a name: keep it.
+func TrackInfoTagR128(lkfs string) string { return In(i18n.Locale()).TrackInfoTagR128(lkfs) }
+
+// TrackInfoTagR128 says "Its R128 tags put it at {lkfs}."
+// in the language of msgs.
+//
+// Track info's Loudness row, of an Opus file on this computer whose R128
+// tags (EBU R128's loudness) tell how loud it is: the first sentence, which
+// trackInfoMeasureEven joins to the next. {lkfs} is a loudness, as −9.2
+// LKFS. R128 is a name: keep it.
+func (msgs Messages) TrackInfoTagR128(lkfs string) string {
+	return Catalog.Format(msgs.locale, "trackInfoTagR128", map[string]any{"lkfs": lkfs})
+}
+
+// TrackInfoTagReplayGain says "Its ReplayGain tags put it at {lkfs}."
+// in the language the app shows.
+//
+// Track info's Loudness row, of a song on this computer whose ReplayGain
+// tags tell how loud it is: the first sentence, which trackInfoMeasureEven
+// joins to the next. {lkfs} is a loudness, as −9.2 LKFS. ReplayGain is a
+// name: keep it.
+func TrackInfoTagReplayGain(lkfs string) string {
+	return In(i18n.Locale()).TrackInfoTagReplayGain(lkfs)
+}
+
+// TrackInfoTagReplayGain says "Its ReplayGain tags put it at {lkfs}."
+// in the language of msgs.
+//
+// Track info's Loudness row, of a song on this computer whose ReplayGain
+// tags tell how loud it is: the first sentence, which trackInfoMeasureEven
+// joins to the next. {lkfs} is a loudness, as −9.2 LKFS. ReplayGain is a
+// name: keep it.
+func (msgs Messages) TrackInfoTagReplayGain(lkfs string) string {
+	return Catalog.Format(msgs.locale, "trackInfoTagReplayGain", map[string]any{"lkfs": lkfs})
 }
 
 // TrackInfoTagTitle says "Title"

@@ -113,6 +113,13 @@ type deck struct {
 	// float64: NaN until the deck opened a Measured source, which it does
 	// before it decodes a frame.
 	lkfs atomic.Uint64
+	// albumLKFS is the loudness of the track's album, likewise, which the
+	// track is brought to its level from while album is set: the Cue had
+	// it play within its album (albumloudness.go). late is set when
+	// SetMeasure told them after the deck opened its track.
+	albumLKFS atomic.Uint64
+	album     atomic.Bool
+	late      atomic.Bool
 	// trim turns a loud track down to an even loudness, and trimmed tells
 	// that it took its level, with the deck's first frames: the audio
 	// thread's.
@@ -236,6 +243,7 @@ func newDeckLooping(url string, start time.Duration, skips []Skip, loop *deckLoo
 		tune:     tune,
 	}
 	d.lkfs.Store(math.Float64bits(math.NaN()))
+	d.albumLKFS.Store(math.Float64bits(math.NaN()))
 	d.ring.Store(newRingAt(framesAt(start, int64(rate)), 2, rate))
 	d.stretch.sized(rate)
 	d.loop.Store(loop)
@@ -481,11 +489,7 @@ func (d *deck) play(ctx context.Context, start time.Duration, cur **ring, open O
 	}()
 	// Before any frame: the audio thread sees the loudness with the first
 	// frames the ring gives it.
-	if m, ok := src.(Measured); ok {
-		if lkfs, ok := m.Loudness(); ok {
-			d.lkfs.Store(math.Float64bits(lkfs))
-		}
-	}
+	d.measured(src)
 	d.mu.Lock()
 	d.src = src
 	d.mu.Unlock()

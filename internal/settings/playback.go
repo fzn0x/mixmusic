@@ -103,6 +103,15 @@ type Playback struct {
 	// LoudnessLevel is the level, in LKFS, that Even loudness brings
 	// tracks to: one of LoudnessLevels, -14 at first (#655).
 	LoudnessLevel int `json:"loudnessLevel"`
+	// LoudnessAlbums brings the songs of one album played in order to
+	// the level from their album's loudness, under Even loudness, where
+	// it's known, so that a quiet song stays quiet within its album: Keep
+	// albums' dynamics (#923). It is on at first.
+	LoudnessAlbums bool `json:"loudnessAlbums"`
+	// MeasureLoudness measures how loud the files on this computer whose
+	// tags tell no loudness are, in the background, for Even loudness to
+	// level them (#923). It is on at first.
+	MeasureLoudness bool `json:"measureLoudness"`
 	// Surround plays a track's 5.1 surround audio, when YouTube has one,
 	// in place of its stereo audio: on six speakers where the output device
 	// has them, else mixed down to stereo as the track's stream asks.
@@ -253,6 +262,8 @@ func defaultPlayback() Playback {
 	p.AutomixBars = 8
 	p.Loudness = true
 	p.LoudnessLevel = DefaultLoudnessLevel
+	p.LoudnessAlbums = true
+	p.MeasureLoudness = true
 	p.Autoplay = true
 	p.AutoplayPlays = AutoplayBalanced
 	p.SongSpeed = 1

@@ -241,7 +241,7 @@ func (old id3Tag) kept(version byte, fields Fields) []id3Frame {
 				continue
 			}
 		}
-		if !drop[fr.id] && fr.data != nil {
+		if !drop[fr.id] && fr.data != nil && (fields&Loudness == 0 || !isGainFrame(fr)) {
 			out = append(out, fr)
 		}
 	}
@@ -333,7 +333,7 @@ func newID3Frames(version byte, t Tags, fields Fields, old id3Tag) []id3Frame {
 	if fields&Lyrics != 0 {
 		out = append(out, id3Lyrics(version, t)...)
 	}
-	return out
+	return append(out, gainFrames(t, fields)...)
 }
 
 // withCount is the number n as a track's or a disc's frame holds it, with

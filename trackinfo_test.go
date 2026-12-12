@@ -114,7 +114,7 @@ func TestTrackInfoOfAFile(t *testing.T) {
 	s.showTrackInfo(track)
 	until(t, s, tt, "the dialog", func() bool { return tt.HasText("FLAC") })
 	if !hasAll(t, tt, "A file on this computer", "44.1 kHz", "16-bit", "Stereo", "3:31", path, "22 MB", "About 872 kbit/s, on average",
-		"its tags", "Low Water", "2011", "Even loudness brings tracks to one level from YouTube's measure of each") {
+		"its tags", "Low Water", "2011", "MixMusic has no measure of it yet") {
 		t.Fatalf("the dialog shows %q", tt.Texts())
 	}
 	click(t, s, tt, strings.ToLower(showInFolderLabel()))

@@ -35,6 +35,11 @@ type Cue struct {
 	// plays at, under Even loudness, and glide to its own, as the songs of
 	// one album do, so that the album doesn't step in level.
 	Glide bool
+	// Album has Even loudness bring the track to its level from its
+	// album's loudness, when its source tells it (AlbumMeasured), as a
+	// song of an album played in order does, so that a quiet song stays
+	// quiet within its album (#923).
+	Album bool
 	// At has Crossfade start the fade as the track that plays reaches it,
 	// within a quantum, rather than at once: the track it fades into
 	// waits on the idle deck, and the engine tells Mixed as it starts

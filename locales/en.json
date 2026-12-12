@@ -4218,6 +4218,10 @@
   "@desktopSettingsAutostartStays": {
     "description": "Why Start at login (desktopSettingsLogin) didn't turn off, as a toast."
   },
+  "desktopSettingsBackgroundDenied": "The desktop doesn't let MixMusic run in the background, so Close to the tray is off again. Allow it in your system's settings for apps, then turn it on.",
+  "@desktopSettingsBackgroundDenied": {
+    "description": "A notice at the start or on turning on Close to the tray, when the desktop (the Background portal in a Flatpak) refused to let MixMusic run in the background, which turns the setting off."
+  },
   "desktopSettingsBackgroundReason": "MixMusic plays on in the tray when you close its window",
   "@desktopSettingsBackgroundReason": {
     "description": "Why MixMusic asks to run in the background, which the Linux desktop shows as it asks the user."
@@ -4303,6 +4307,10 @@
   "desktopSettingsTitleAbout": "The window's title names the track that plays, for the taskbar, the window switcher and screen readers.",
   "desktopSettingsTitleTitle": "Show what plays in the window title",
   "desktopSettingsTrayAbout": "Closing the window keeps the music playing; quit from the tray icon.",
+  "desktopSettingsTrayNone": "This desktop shows no tray icon, so closing the window quits MixMusic. Add a tray extension, such as AppIndicator on GNOME, to keep the music playing.",
+  "@desktopSettingsTrayNone": {
+    "description": "The description of Close to the tray (desktopSettingsTrayTitle) in Settings › Desktop, in place of its usual one, on a Linux desktop that shows no tray icon."
+  },
   "desktopSettingsTrayTitle": "Close to the tray",
   "dialogMoreOf": "more of {title}",
   "@dialogMoreOf": {
@@ -7771,6 +7779,10 @@
   "globalKeysHint": "These keys control MixMusic whichever window is in front, and while it runs they do nothing else.",
   "globalKeysHintLinux": "These keys control MixMusic whichever window is in front, and while it runs they do nothing else. On Wayland your desktop asks you to confirm them, and its keyboard settings can change them.",
   "globalKeysHintMac": "These keys control MixMusic whichever window is in front, and while it runs they do nothing else. A letter is the key in its place on a US keyboard.",
+  "globalKeysHintWayland": "These keys control MixMusic whichever window is in front, and while it runs they do nothing else. On Wayland they need a desktop with the GlobalShortcuts portal, which asks you to confirm them; without one they can't work. The keyboard's media keys reach MixMusic through your desktop and need no setting.",
+  "@globalKeysHintWayland": {
+    "description": "The first line of the From any app group in Settings › Shortcuts, in a Wayland session."
+  },
   "globalKeysInUse": "If nothing happens, these keys are in use elsewhere.",
   "globalKeysNoGlobal": "{title} has no global shortcut now",
   "@globalKeysNoGlobal": {

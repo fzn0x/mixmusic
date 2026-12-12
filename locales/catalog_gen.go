@@ -13628,6 +13628,26 @@ func (msgs Messages) DesktopSettingsAutostartStays() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsAutostartStays", nil)
 }
 
+// DesktopSettingsBackgroundDenied says "The desktop doesn't let MixMusic run in the background, so Close to the tray is off again. Allow it in your system's …"
+// in the language the app shows.
+//
+// A notice at the start or on turning on Close to the tray, when the
+// desktop (the Background portal in a Flatpak) refused to let MixMusic run
+// in the background, which turns the setting off.
+func DesktopSettingsBackgroundDenied() string {
+	return In(i18n.Locale()).DesktopSettingsBackgroundDenied()
+}
+
+// DesktopSettingsBackgroundDenied says "The desktop doesn't let MixMusic run in the background, so Close to the tray is off again. Allow it in your system's …"
+// in the language of msgs.
+//
+// A notice at the start or on turning on Close to the tray, when the
+// desktop (the Background portal in a Flatpak) refused to let MixMusic run
+// in the background, which turns the setting off.
+func (msgs Messages) DesktopSettingsBackgroundDenied() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsBackgroundDenied", nil)
+}
+
 // DesktopSettingsBackgroundReason says "MixMusic plays on in the tray when you close its window"
 // in the language the app shows.
 //
@@ -14114,6 +14134,24 @@ func DesktopSettingsTrayAbout() string { return In(i18n.Locale()).DesktopSetting
 // in the language of msgs.
 func (msgs Messages) DesktopSettingsTrayAbout() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsTrayAbout", nil)
+}
+
+// DesktopSettingsTrayNone says "This desktop shows no tray icon, so closing the window quits MixMusic. Add a tray extension, such as AppIndicator on …"
+// in the language the app shows.
+//
+// The description of Close to the tray (desktopSettingsTrayTitle) in
+// Settings › Desktop, in place of its usual one, on a Linux desktop that
+// shows no tray icon.
+func DesktopSettingsTrayNone() string { return In(i18n.Locale()).DesktopSettingsTrayNone() }
+
+// DesktopSettingsTrayNone says "This desktop shows no tray icon, so closing the window quits MixMusic. Add a tray extension, such as AppIndicator on …"
+// in the language of msgs.
+//
+// The description of Close to the tray (desktopSettingsTrayTitle) in
+// Settings › Desktop, in place of its usual one, on a Linux desktop that
+// shows no tray icon.
+func (msgs Messages) DesktopSettingsTrayNone() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsTrayNone", nil)
 }
 
 // DesktopSettingsTrayTitle says "Close to the tray"
@@ -24166,6 +24204,22 @@ func GlobalKeysHintMac() string { return In(i18n.Locale()).GlobalKeysHintMac() }
 // in the language of msgs.
 func (msgs Messages) GlobalKeysHintMac() string {
 	return Catalog.Format(msgs.locale, "globalKeysHintMac", nil)
+}
+
+// GlobalKeysHintWayland says "These keys control MixMusic whichever window is in front, and while it runs they do nothing else. On Wayland they nee…"
+// in the language the app shows.
+//
+// The first line of the From any app group in Settings › Shortcuts, in a
+// Wayland session.
+func GlobalKeysHintWayland() string { return In(i18n.Locale()).GlobalKeysHintWayland() }
+
+// GlobalKeysHintWayland says "These keys control MixMusic whichever window is in front, and while it runs they do nothing else. On Wayland they nee…"
+// in the language of msgs.
+//
+// The first line of the From any app group in Settings › Shortcuts, in a
+// Wayland session.
+func (msgs Messages) GlobalKeysHintWayland() string {
+	return Catalog.Format(msgs.locale, "globalKeysHintWayland", nil)
 }
 
 // GlobalKeysInUse says "If nothing happens, these keys are in use elsewhere."

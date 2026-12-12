@@ -62,12 +62,22 @@ func fontFolders(goos string) []string {
 			dirs = append(dirs, filepath.Join(local, "Microsoft", "Windows", "Fonts"))
 		}
 		return dirs
+	case "ios":
+		return []string{
+			"/System/Library/Fonts", "/System/Library/Fonts/Core", "/System/Library/Fonts/LanguageSupport",
+			"/System/Library/Fonts/CoreUI", "/System/Library/Fonts/Cache",
+		}
 	case "darwin":
 		dirs := []string{"/System/Library/Fonts", "/System/Library/Fonts/Supplemental", "/Library/Fonts"}
 		if home != "" {
 			dirs = append(dirs, filepath.Join(home, "Library", "Fonts"))
 		}
 		return dirs
+	}
+	if goos == "android" {
+		// A phone's fonts are the system's, in these folders, which every
+		// app may read. Android has no XDG folders and no fontconfig.
+		return []string{"/system/fonts", "/system/font", "/product/fonts", "/system_ext/fonts", "/vendor/fonts"}
 	}
 	var dirs []string
 	data := os.Getenv("XDG_DATA_HOME")
@@ -101,14 +111,14 @@ func fontFolders(goos string) []string {
 var linuxScripts = []string{
 	"", "Devanagari", "Bengali", "Thai", "Ethiopic", "Tamil", "Telugu", "Kannada", "Malayalam", "Gujarati",
 	"Gurmukhi", "Sinhala", "Khmer", "Lao", "Myanmar", "Tibetan", "Armenian", "Georgian", "Hebrew", "Arabic",
-	"Oriya", "Thaana", "Javanese", "Cherokee", "CJK(jp|kr|sc|tc|hk)?", "ColorEmoji", "Symbols", "Symbols2",
+	"Oriya", "Thaana", "Javanese", "Cherokee", "CJK(jp|kr|sc|tc|hk)?", "SC", "JP", "KR", "TC", "HK", "ColorEmoji", "Symbols", "Symbols2",
 }
 
 // linuxFonts are the other fonts to find, by name, after the ones of
 // linuxScripts.
 var linuxFonts = []string{
 	"dejavusans.ttf", "wqy-microhei.ttc", "wqy-zenhei.ttc", "droidsansfallbackfull.ttf", "droidsansfallback.ttf",
-	"unifont.ttf",
+	"unifont.ttf", "notonaskharabic-regular.ttf",
 }
 
 // linuxNoto has a pattern for the file names of each of linuxScripts.
@@ -199,8 +209,12 @@ func systemFontFiles(goos string) []string {
 	dirs := fontFolders(goos)
 	var out []string
 	switch goos {
-	case "windows", "darwin":
-		for _, name := range systemFonts[goos] {
+	case "windows", "darwin", "ios":
+		list := systemFonts[goos]
+		if goos == "ios" {
+			list = systemFonts["darwin"]
+		}
+		for _, name := range list {
 			for _, dir := range dirs {
 				file := filepath.Join(dir, name)
 				if _, err := os.Stat(file); err == nil {

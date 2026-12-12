@@ -233,3 +233,35 @@ func TestFoundFontDrawsItsLetters(t *testing.T) {
 		t.Errorf("the letters draw %d pixels", got)
 	}
 }
+
+// TestAndroidFonts looks for a phone's fonts in the system's folders, which
+// hold Android's Chinese, Japanese and Korean letters under the names
+// below, and takes those names as fallback fonts, the Noto ones first.
+func TestAndroidFonts(t *testing.T) {
+	dirs := fontFolders("android")
+	if len(dirs) == 0 || dirs[0] != "/system/fonts" {
+		t.Errorf("Android's fonts are looked for in %v, want /system/fonts first", dirs)
+	}
+	for _, name := range []string{
+		"NotoSansCJK-Regular.ttc", "NotoSansSC-Regular.otf", "NotoSansJP-Regular.otf", "NotoSansKR-Regular.otf",
+		"NotoSansTC-Regular.otf", "NotoSansThai-Regular.ttf", "NotoSansDevanagari-Regular.ttf",
+		"NotoNaskhArabic-Regular.ttf", "DroidSansFallback.ttf",
+	} {
+		if _, ok := linuxRank(name); !ok {
+			t.Errorf("%s isn't taken as a fallback font", name)
+		}
+	}
+	for _, name := range []string{"Roboto-Regular.ttf", "NotoSerifCJK-Regular.ttc"} {
+		if _, ok := linuxRank(name); ok {
+			t.Errorf("%s is taken as a fallback font", name)
+		}
+	}
+}
+
+// TestPhoneFontFolders gives iOS the folders of Apple's system fonts.
+func TestPhoneFontFolders(t *testing.T) {
+	dirs := fontFolders("ios")
+	if len(dirs) == 0 || dirs[0] != "/System/Library/Fonts" {
+		t.Errorf("iOS's fonts are looked for in %v", dirs)
+	}
+}

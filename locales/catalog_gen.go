@@ -4364,7 +4364,7 @@ func (msgs Messages) ArrangeHint() string {
 	return Catalog.Format(msgs.locale, "arrangeHint", nil)
 }
 
-// ArrangeHintRemote says "Press OK on a row's × to hide it. A row you hide waits under Hidden, to show again."
+// ArrangeHintRemote says "Press OK on a row's Move up or Move down to move it, or on its × to hide it. A row you hide waits under Hidden, to s…"
 // in the language the app shows.
 //
 // On a TV, under the title of each list of Settings › Appearance ›
@@ -4372,7 +4372,7 @@ func (msgs Messages) ArrangeHint() string {
 // doesn't have.
 func ArrangeHintRemote() string { return In(i18n.Locale()).ArrangeHintRemote() }
 
-// ArrangeHintRemote says "Press OK on a row's × to hide it. A row you hide waits under Hidden, to show again."
+// ArrangeHintRemote says "Press OK on a row's Move up or Move down to move it, or on its × to hide it. A row you hide waits under Hidden, to s…"
 // in the language of msgs.
 //
 // On a TV, under the title of each list of Settings › Appearance ›
@@ -24592,14 +24592,14 @@ func (msgs Messages) HomeEditHint() string {
 	return Catalog.Format(msgs.locale, "homeEditHint", nil)
 }
 
-// HomeEditHintRemote says "Press OK on a shelf's × to hide it. A shelf you hide waits under them, to show again."
+// HomeEditHintRemote says "Press OK on a shelf's Move up or Move down to move it, or on its × to hide it. A shelf you hide waits under them, to…"
 // in the language the app shows.
 //
 // On a TV, above the shelves of Home while the user edits them:
 // homeEditHint without drags or keys, which a remote doesn't have.
 func HomeEditHintRemote() string { return In(i18n.Locale()).HomeEditHintRemote() }
 
-// HomeEditHintRemote says "Press OK on a shelf's × to hide it. A shelf you hide waits under them, to show again."
+// HomeEditHintRemote says "Press OK on a shelf's Move up or Move down to move it, or on its × to hide it. A shelf you hide waits under them, to…"
 // in the language of msgs.
 //
 // On a TV, above the shelves of Home while the user edits them:
@@ -26512,14 +26512,14 @@ func (msgs Messages) LibraryEditTabsHint() string {
 	return Catalog.Format(msgs.locale, "libraryEditTabsHint", nil)
 }
 
-// LibraryEditTabsHintRemote says "Press OK on a tab's × to hide it. A tab you hide waits under them, and still opens from its links."
+// LibraryEditTabsHintRemote says "Press OK on a tab's Move up or Move down to move it, or on its × to hide it. A tab you hide waits under them, and st…"
 // in the language the app shows.
 //
 // On a TV, above the tabs of Library while the user edits them:
 // libraryEditTabsHint without drags or keys, which a remote doesn't have.
 func LibraryEditTabsHintRemote() string { return In(i18n.Locale()).LibraryEditTabsHintRemote() }
 
-// LibraryEditTabsHintRemote says "Press OK on a tab's × to hide it. A tab you hide waits under them, and still opens from its links."
+// LibraryEditTabsHintRemote says "Press OK on a tab's Move up or Move down to move it, or on its × to hide it. A tab you hide waits under them, and st…"
 // in the language of msgs.
 //
 // On a TV, above the tabs of Library while the user edits them:
@@ -28012,14 +28012,14 @@ func (msgs Messages) LibraryTagsManageHint() string {
 	return Catalog.Format(msgs.locale, "libraryTagsManageHint", nil)
 }
 
-// LibraryTagsManageHintRemote says "Choose a tag to rename it, change its colour, tag many items at once or delete it."
+// LibraryTagsManageHintRemote says "Press OK on a tag's Move up or Move down to change the order of the chips. Choose a tag to rename it, change its colo…"
 // in the language the app shows.
 //
 // On a TV, above the tags in the dialog that manages them:
 // libraryTagsManageHint without drags or keys, which a remote doesn't have.
 func LibraryTagsManageHintRemote() string { return In(i18n.Locale()).LibraryTagsManageHintRemote() }
 
-// LibraryTagsManageHintRemote says "Choose a tag to rename it, change its colour, tag many items at once or delete it."
+// LibraryTagsManageHintRemote says "Press OK on a tag's Move up or Move down to change the order of the chips. Choose a tag to rename it, change its colo…"
 // in the language of msgs.
 //
 // On a TV, above the tags in the dialog that manages them:
@@ -34404,14 +34404,14 @@ func (msgs Messages) LyricsSourcesAbout() string {
 	return Catalog.Format(msgs.locale, "lyricsSourcesAbout", nil)
 }
 
-// LyricsSourcesAboutRemote says "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics."
+// LyricsSourcesAboutRemote says "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics. Press OK on a source…"
 // in the language the app shows.
 //
 // On a TV, under the title of the list of lyrics sources in Settings:
 // lyricsSourcesAbout without drags or keys, which a remote doesn't have.
 func LyricsSourcesAboutRemote() string { return In(i18n.Locale()).LyricsSourcesAboutRemote() }
 
-// LyricsSourcesAboutRemote says "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics."
+// LyricsSourcesAboutRemote says "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics. Press OK on a source…"
 // in the language of msgs.
 //
 // On a TV, under the title of the list of lyrics sources in Settings:
@@ -40366,14 +40366,16 @@ func (msgs Messages) PhonePageIntro(name string) string {
 // in the language the app shows.
 //
 // The phone's page: the button that moves a track of the queue one place
-// later.
+// later. Also on a TV, the button that moves a row of an editor, as Edit
+// home, one place later.
 func PhonePageMoveDown() string { return In(i18n.Locale()).PhonePageMoveDown() }
 
 // PhonePageMoveDown says "Move down"
 // in the language of msgs.
 //
 // The phone's page: the button that moves a track of the queue one place
-// later.
+// later. Also on a TV, the button that moves a row of an editor, as Edit
+// home, one place later.
 func (msgs Messages) PhonePageMoveDown() string {
 	return Catalog.Format(msgs.locale, "phonePageMoveDown", nil)
 }
@@ -40382,14 +40384,16 @@ func (msgs Messages) PhonePageMoveDown() string {
 // in the language the app shows.
 //
 // The phone's page: the button that moves a track of the queue one place
-// earlier.
+// earlier. Also on a TV, the button that moves a row of an editor, as Edit
+// home, one place earlier.
 func PhonePageMoveUp() string { return In(i18n.Locale()).PhonePageMoveUp() }
 
 // PhonePageMoveUp says "Move up"
 // in the language of msgs.
 //
 // The phone's page: the button that moves a track of the queue one place
-// earlier.
+// earlier. Also on a TV, the button that moves a row of an editor, as Edit
+// home, one place earlier.
 func (msgs Messages) PhonePageMoveUp() string {
 	return Catalog.Format(msgs.locale, "phonePageMoveUp", nil)
 }

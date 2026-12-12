@@ -43,6 +43,7 @@ var iconPaths = map[string]string{
 	"check":        "M4.5 12.5 9.5 17.5 19.5 6.5",
 	"chevronRight": "M9.5 5.5 16 12l-6.5 6.5",
 	"chevronDown":  "M5.5 9.5 12 16l6.5-6.5",
+	"chevronUp":    "M5.5 14.5 12 8l6.5 6.5",
 	"external":     "M13.5 4h6.5v6.5M20 4l-9 9M17.5 14v6h-14V6.5h6",
 	"download":     "M12 3.5v12M7 10.5l5 5 5-5M4 20.5h16",
 	"trash":        "M4 6.5h16M9.5 6.5V4h5v2.5M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6",

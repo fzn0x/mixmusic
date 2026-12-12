@@ -1085,7 +1085,7 @@
   "@arrangeHint": {
     "description": "Under the title of each list of Settings › Appearance › Player bar and sidebar, on a computer with a keyboard: how to move the rows, and where those hidden wait."
   },
-  "arrangeHintRemote": "Press OK on a row's × to hide it. A row you hide waits under Hidden, to show again.",
+  "arrangeHintRemote": "Press OK on a row's Move up or Move down to move it, or on its × to hide it. A row you hide waits under Hidden, to show again.",
   "@arrangeHintRemote": {
     "description": "On a TV, under the title of each list of Settings › Appearance › Player bar and sidebar: arrangeHint without drags or keys, which a remote doesn't have."
   },
@@ -7909,7 +7909,7 @@
     }
   },
   "homeEditHint": "Drag a shelf onto another to move it there, or press Alt+Up or Alt+Down on it. A shelf you hide waits under them, to show again.",
-  "homeEditHintRemote": "Press OK on a shelf's × to hide it. A shelf you hide waits under them, to show again.",
+  "homeEditHintRemote": "Press OK on a shelf's Move up or Move down to move it, or on its × to hide it. A shelf you hide waits under them, to show again.",
   "@homeEditHintRemote": {
     "description": "On a TV, above the shelves of Home while the user edits them: homeEditHint without drags or keys, which a remote doesn't have."
   },
@@ -8468,7 +8468,7 @@
   "@libraryEditTabsHint": {
     "description": "Under the buttons of Edit tabs, over the list of the Library's tabs."
   },
-  "libraryEditTabsHintRemote": "Press OK on a tab's × to hide it. A tab you hide waits under them, and still opens from its links.",
+  "libraryEditTabsHintRemote": "Press OK on a tab's Move up or Move down to move it, or on its × to hide it. A tab you hide waits under them, and still opens from its links.",
   "@libraryEditTabsHintRemote": {
     "description": "On a TV, above the tabs of Library while the user edits them: libraryEditTabsHint without drags or keys, which a remote doesn't have."
   },
@@ -8958,7 +8958,7 @@
   "@libraryTagsManageHint": {
     "description": "Under the title of Manage tags (libraryTagsManage), over the list of the user's tags."
   },
-  "libraryTagsManageHintRemote": "Choose a tag to rename it, change its colour, tag many items at once or delete it.",
+  "libraryTagsManageHintRemote": "Press OK on a tag's Move up or Move down to change the order of the chips. Choose a tag to rename it, change its colour, tag many items at once or delete it.",
   "@libraryTagsManageHintRemote": {
     "description": "On a TV, above the tags in the dialog that manages them: libraryTagsManageHint without drags or keys, which a remote doesn't have."
   },
@@ -10762,7 +10762,7 @@
     "description": "Under YouTube video & comments in Settings › Playback › Lyrics sources: describes what the source provides and sends."
   },
   "lyricsSourcesAbout": "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics. Drag a source onto another to move it there, or press Alt+Up or Alt+Down on it.",
-  "lyricsSourcesAboutRemote": "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics.",
+  "lyricsSourcesAboutRemote": "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics. Press OK on a source's Move up or Move down to move it.",
   "@lyricsSourcesAboutRemote": {
     "description": "On a TV, under the title of the list of lyrics sources in Settings: lyricsSourcesAbout without drags or keys, which a remote doesn't have."
   },
@@ -12646,11 +12646,11 @@
   },
   "phonePageMoveDown": "Move down",
   "@phonePageMoveDown": {
-    "description": "The phone's page: the button that moves a track of the queue one place later."
+    "description": "The phone's page: the button that moves a track of the queue one place later. Also on a TV, the button that moves a row of an editor, as Edit home, one place later."
   },
   "phonePageMoveUp": "Move up",
   "@phonePageMoveUp": {
-    "description": "The phone's page: the button that moves a track of the queue one place earlier."
+    "description": "The phone's page: the button that moves a track of the queue one place earlier. Also on a TV, the button that moves a row of an editor, as Edit home, one place earlier."
   },
   "phonePageName": "Name this phone",
   "@phonePageName": {

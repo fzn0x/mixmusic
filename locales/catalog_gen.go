@@ -9292,16 +9292,6 @@ func (msgs Messages) CmdBackupRestore() string {
 	return Catalog.Format(msgs.locale, "cmdBackupRestore", nil)
 }
 
-// CmdGoComputer says "On this computer"
-// in the language the app shows.
-func CmdGoComputer() string { return In(i18n.Locale()).CmdGoComputer() }
-
-// CmdGoComputer says "On this computer"
-// in the language of msgs.
-func (msgs Messages) CmdGoComputer() string {
-	return Catalog.Format(msgs.locale, "cmdGoComputer", nil)
-}
-
 // CmdGoHome says "Go home"
 // in the language the app shows.
 func CmdGoHome() string { return In(i18n.Locale()).CmdGoHome() }

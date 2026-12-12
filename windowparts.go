@@ -85,7 +85,7 @@ func (s *shell) barParts() []windowPart {
 		{key: barVolume, title: locales.PlayerVolume(), about: aboutOf(s.keysAbout("player.mute", "M"))},
 	}
 	if hasMini() {
-		parts = append(parts, windowPart{key: barMini, title: locales.CmdViewMini(), about: aboutOf(s.keysAbout("view.mini", "Mod+M"))})
+		parts = append(parts, windowPart{key: barMini, title: locales.CmdViewMini(), about: aboutOf(s.keysAbout("view.mini", miniKeys()))})
 	}
 	return append(parts,
 		windowPart{key: barLike, title: locales.PlayerLike(), about: aboutOf(locales.ArrangeStaysTitle(), s.keysAbout("player.like", "Mod+L")), fixed: true},

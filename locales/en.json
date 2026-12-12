@@ -2813,7 +2813,6 @@
   "@cmdBackupRestore": {
     "description": "A command of the command palette, which asks for a backup's file to restore."
   },
-  "cmdGoComputer": "On this computer",
   "cmdGoHome": "Go home",
   "cmdGoNowPlaying": "Now playing",
   "cmdGroupAddons": "add-ons",

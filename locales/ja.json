@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "ヨルバ語",
   "lyricsLangZulu": "ズールー語",
   "lyricsLocalTip": "歌詞をローマ字(ラテン文字)でも表示します。このコンピューター上で変換するため、何も送信されません。",
+  "lyricsLockScreenAbout": "いま歌われている行を、ロック画面、通知、ヘッドホンや車の画面に、アーティストまたはタイトルの代わりとして、下の設定に従って表示します。提供元がリンク付きのクレジットを求める歌詞は表示せず、その曲は通常のタイトルとアーティストのままです。MixMusicは再生中のすべての曲の歌詞を検索します。",
+  "lyricsLockScreenTitle": "ロック画面に歌詞の行を表示",
   "lyricsLookAlign": "配置",
   "lyricsLookAlignCenter": "中央揃え",
   "lyricsLookAlignDesc": "歌詞の行を揃える位置です。ここと全画面歌詞に適用されます。アラビア語のように右から左へ書く文字の行は、反対側に揃います。",

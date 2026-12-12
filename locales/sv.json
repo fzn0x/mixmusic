@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "Yoruba",
   "lyricsLangZulu": "Zulu",
   "lyricsLocalTip": "Visar låttexten med latinska bokstäver också, framtagen på den här datorn: ingenting skickas.",
+  "lyricsLockScreenAbout": "Visar raden som sjungs på låsskärmen, i aviseringen och på hörlurs- och bilskärmar, i stället för artisten eller titeln, som du väljer nedan. Låttexter vars källa kräver en länkad kreditering visas inte, och de spåren behåller vanlig titel och artist. MixMusic slår upp låttexten för varje spår som spelas.",
+  "lyricsLockScreenTitle": "Visa låttextraden på låsskärmen",
   "lyricsLookAlign": "Justering",
   "lyricsLookAlignCenter": "Centrerad",
   "lyricsLookAlignDesc": "Var låttextens rader ställs upp, här och i låttexten i helskärm. En rad i en skrift som skrivs från höger till vänster, som arabiska, hamnar på andra sidan.",

@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "Jorubera",
   "lyricsLangZulu": "Zuluera",
   "lyricsLocalTip": "Letra alfabeto latinoan ere erakusten du, ordenagailu honetan egina: ez da ezer bidaltzen.",
+  "lyricsLockScreenAbout": "Kantatzen ari den lerroa erakusten du blokeo-pantailan, jakinarazpenean eta aurikularren eta autoen pantailetan, artistaren edo izenburuaren ordez, behean aukeratzen duzunaren arabera. Iturriak lotutako kreditua eskatzen duen letrak kanpoan geratzen dira, eta pista horiek izenburu eta artista soilak mantentzen dituzte. Erreproduzitzen den pista bakoitzaren letra bilatzen du MixMusic-ek.",
+  "lyricsLockScreenTitle": "Erakutsi letraren lerroa blokeo-pantailan",
   "lyricsLookAlign": "Lerrokatzea",
   "lyricsLookAlignCenter": "Erdia",
   "lyricsLookAlignDesc": "Letraren lerroak non lerrokatzen diren, hemen eta pantaila osoko letran. Eskuinetik ezkerrera idazten den idazkera bateko lerro batek, arabierak bezala, beste aldea hartzen du.",

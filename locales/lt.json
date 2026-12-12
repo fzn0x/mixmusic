@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "Jorubų",
   "lyricsLangZulu": "Zulų",
   "lyricsLocalTip": "Rodo dainos žodžius ir lotyniškomis raidėmis, sukurtais šiame kompiuteryje: nieko nesiunčiama.",
+  "lyricsLockScreenAbout": "Užrakinimo ekrane, pranešime ir ausinių bei automobilių ekranuose rodo dabar dainuojamą eilutę vietoje atlikėjo ar pavadinimo, kaip pasirinksite žemiau. Dainų žodžiai, kurių šaltinis reikalauja susieto autorystės nurodymo, neįtraukiami, o tų takelių pavadinimas ir atlikėjas lieka įprasti. MixMusic ieško kiekvieno grojamo takelio dainos žodžių.",
+  "lyricsLockScreenTitle": "Rodyti dainos žodžių eilutę užrakinimo ekrane",
   "lyricsLookAlign": "Lygiavimas",
   "lyricsLookAlignCenter": "Centre",
   "lyricsLookAlignDesc": "Kur lygiuojamos dainos žodžių eilutės, čia ir viso ekrano dainos žodžiuose. Eilutė raštu, kuris rašomas iš dešinės į kairę, pvz., arabų, atsiduria kitoje pusėje.",

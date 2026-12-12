@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "Kiyoruba",
   "lyricsLangZulu": "Kizulu",
   "lyricsLocalTip": "Huonyesha maneno ya wimbo kwa herufi za Kilatini pia, yaliyotengenezwa kwenye kompyuta hii: hakuna kinachotumwa.",
+  "lyricsLockScreenAbout": "Huonyesha mstari unaoimbwa kwenye skrini ya kufunga, kwenye arifa na kwenye skrini za vipokea sauti na gari, badala ya msanii au kichwa, kama utakavyochagua hapa chini. Maneno ya wimbo ambayo chanzo chake kinahitaji sifa yenye kiungo hayaonyeshwi, na nyimbo hizo hubaki na kichwa na msanii wa kawaida. MixMusic hutafuta maneno ya kila wimbo unaochezwa.",
+  "lyricsLockScreenTitle": "Onyesha mstari wa wimbo kwenye skrini ya kufunga",
   "lyricsLookAlign": "Mpangilio",
   "lyricsLookAlignCenter": "Katikati",
   "lyricsLookAlignDesc": "Upande ambao mistari ya maneno ya wimbo hujipanga, hapa na katika maneno ya wimbo katika skrini nzima. Mstari wa hati inayoandikwa kutoka kulia kwenda kushoto, kama Kiarabu, huchukua upande mwingine.",

@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "Joruba",
   "lyricsLangZulu": "Zulu",
   "lyricsLocalTip": "Viser sangteksten også med latinske bokstaver, laget på denne datamaskinen: ingenting sendes.",
+  "lyricsLockScreenAbout": "Viser linjen som synges, på låseskjermen, i varselet og på hodetelefon- og bilskjermer, i stedet for artisten eller tittelen, slik du velger nedenfor. Sangtekster der kilden krever en lenket kreditering, vises ikke, og de sporene beholder vanlig tittel og artist. MixMusic slår opp sangteksten til hvert spor som spilles.",
+  "lyricsLockScreenTitle": "Vis sangtekstlinjen på låseskjermen",
   "lyricsLookAlign": "Justering",
   "lyricsLookAlignCenter": "Midtstilt",
   "lyricsLookAlignDesc": "Hvor linjene i sangteksten stilles opp, her og i sangteksten i fullskjerm. En linje i en skrift som skrives fra høyre mot venstre, som arabisk, havner på motsatt side.",

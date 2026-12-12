@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "Yoruba",
   "lyricsLangZulu": "Zulu",
   "lyricsLocalTip": "Arată versurile și cu litere latine, create pe acest computer: nu se trimite nimic.",
+  "lyricsLockScreenAbout": "Arată rândul cântat pe ecranul de blocare, în notificare și pe ecranele căștilor și ale mașinii, în locul artistului sau al titlului, după cum alegi mai jos. Versurile a căror sursă cere un credit cu link rămân deoparte, iar acele piese își păstrează titlul și artistul obișnuite. MixMusic caută versurile fiecărei piese care rulează.",
+  "lyricsLockScreenTitle": "Arată rândul din versuri pe ecranul de blocare",
   "lyricsLookAlign": "Aliniere",
   "lyricsLookAlignCenter": "Centru",
   "lyricsLookAlignDesc": "Unde se aliniază rândurile versurilor, aici și în versurile pe tot ecranul. Un rând într-o scriere de la dreapta la stânga, ca araba, trece pe partea cealaltă.",

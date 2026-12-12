@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "jorubščina",
   "lyricsLangZulu": "zulujščina",
   "lyricsLocalTip": "Besedilo prikaže tudi v latinici, narejeno v tem računalniku: nič se ne pošlje.",
+  "lyricsLockScreenAbout": "Prikaže vrstico, ki se trenutno poje, na zaklenjenem zaslonu, v obvestilu ter na zaslonih slušalk in avtomobilov, namesto izvajalca ali naslova, kot izberete spodaj. Besedila, katerih vir zahteva povezano navedbo, so izpuščena, te skladbe pa obdržijo navaden naslov in izvajalca. MixMusic poišče besedilo vsake skladbe, ki se predvaja.",
+  "lyricsLockScreenTitle": "Pokaži vrstico besedila na zaklenjenem zaslonu",
   "lyricsLookAlign": "Poravnava",
   "lyricsLookAlignCenter": "Sredina",
   "lyricsLookAlignDesc": "Na katero stran se poravnajo vrstice besedila pesmi, tukaj in v besedilu čez ves zaslon. Vrstica v pisavi, ki se piše od desne proti levi, kot arabska, gre na drugo stran.",

@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "joruba",
   "lyricsLangZulu": "suulu",
   "lyricsLocalTip": "Näitab sõnu ka ladina tähtedega, tehtud selles arvutis: midagi ei saadeta.",
+  "lyricsLockScreenAbout": "Näitab parajasti lauldavat rida lukustuskuval, teatises ning kõrvaklappide ja autode ekraanidel esitaja või pealkirja asemel, nii nagu allpool valid. Sõnad, mille allikas nõuab lingitud viidet, jäävad välja ja need lood säilitavad lihtsa pealkirja ja esitaja. MixMusic otsib sõnad igale mängivale loole.",
+  "lyricsLockScreenTitle": "Näita sõnaderida lukustuskuval",
   "lyricsLookAlign": "Joondus",
   "lyricsLookAlignCenter": "Keskel",
   "lyricsLookAlignDesc": "Kuhu sõnade read joondatakse, siin ja täisekraani sõnades. Paremalt vasakule kirjutatava kirja, nagu araabia, rida läheb vastaspoolele.",

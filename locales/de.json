@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "Yoruba",
   "lyricsLangZulu": "Zulu",
   "lyricsLocalTip": "Zeigt den Songtext auch in lateinischen Buchstaben, auf diesem Computer erzeugt: Es wird nichts gesendet.",
+  "lyricsLockScreenAbout": "Zeigt die gerade gesungene Zeile auf dem Sperrbildschirm, in der Benachrichtigung und auf Kopfhörer- und Autodisplays an, anstelle von Künstler oder Titel, wie du unten wählst. Songtexte, deren Quelle eine verlinkte Nennung verlangt, bleiben außen vor, und diese Songs behalten ihren schlichten Titel und Künstler. MixMusic sucht die Songtexte jedes abgespielten Songs.",
+  "lyricsLockScreenTitle": "Songtextzeile auf dem Sperrbildschirm anzeigen",
   "lyricsLookAlign": "Ausrichtung",
   "lyricsLookAlignCenter": "Mitte",
   "lyricsLookAlignDesc": "Wo die Zeilen des Songtextes ausgerichtet sind, hier und im Vollbild-Songtext. Eine Zeile in einer Schrift, die von rechts nach links geschrieben wird, wie Arabisch, steht auf der anderen Seite.",

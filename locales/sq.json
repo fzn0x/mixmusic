@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "Jorubaisht",
   "lyricsLangZulu": "Zuluisht",
   "lyricsLocalTip": "Shfaq tekstin edhe me shkronja latine, të krijuara në këtë kompjuter: nuk dërgohet asgjë.",
+  "lyricsLockScreenAbout": "Shfaq rreshtin që këndohet në ekranin e kyçjes, në njoftim dhe në ekranet e kufjeve e të makinave, në vend të artistit ose titullit, siç zgjidhni më poshtë. Tekstet që burimi i tyre kërkon kredit me lidhje lihen jashtë, dhe ato këngë ruajnë titullin dhe artistin e zakonshëm. MixMusic kërkon tekstin e çdo kënge që luhet.",
+  "lyricsLockScreenTitle": "Shfaq rreshtin e tekstit në ekranin e kyçjes",
   "lyricsLookAlign": "Rreshtimi",
   "lyricsLookAlignCenter": "Qendra",
   "lyricsLookAlignDesc": "Ku rreshtohen rreshtat e tekstit, këtu dhe te teksti në ekran të plotë. Një rresht në një shkrim që shkruhet nga e djathta në të majtë, si arabishtja, merr anën tjetër.",

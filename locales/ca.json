@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "Ioruba",
   "lyricsLangZulu": "Zulu",
   "lyricsLocalTip": "Mostra la lletra també en lletres llatines, feta en aquest ordinador: no s’envia res.",
+  "lyricsLockScreenAbout": "Mostra la línia que s’està cantant a la pantalla de bloqueig, a la notificació i a les pantalles d’auriculars i cotxes, en lloc de l’artista o del títol, segons el que triïs a sota. Les lletres amb una font que demana un crèdit enllaçat queden fora, i aquestes pistes conserven el títol i l’artista senzills. MixMusic busca la lletra de cada pista que sona.",
+  "lyricsLockScreenTitle": "Mostra la línia de la lletra a la pantalla de bloqueig",
   "lyricsLookAlign": "Alineació",
   "lyricsLookAlignCenter": "Centre",
   "lyricsLookAlignDesc": "On s’alineen les línies de la lletra, aquí i a la lletra a pantalla completa. Una línia en una escriptura de dreta a esquerra, com l’àrab, va a l’altre costat.",

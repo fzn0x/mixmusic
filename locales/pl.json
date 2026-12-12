@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "joruba",
   "lyricsLangZulu": "zulu",
   "lyricsLocalTip": "Pokazuje tekst także alfabetem łacińskim; transliteracja powstaje na tym komputerze, nic nie jest wysyłane.",
+  "lyricsLockScreenAbout": "Pokazuje śpiewany właśnie wers na ekranie blokady, w powiadomieniu oraz na ekranach słuchawek i samochodów, zamiast wykonawcy lub tytułu, zgodnie z wyborem poniżej. Teksty, których źródło wymaga podlinkowanego autorstwa, są pomijane, a te utwory zachowują zwykły tytuł i wykonawcę. MixMusic wyszukuje tekst każdego odtwarzanego utworu.",
+  "lyricsLockScreenTitle": "Pokazuj wers piosenki na ekranie blokady",
   "lyricsLookAlign": "Wyrównanie",
   "lyricsLookAlignCenter": "Do środka",
   "lyricsLookAlignDesc": "Do której strony wyrównują się wiersze tekstu piosenki, tutaj i w tekście piosenki na pełnym ekranie. Wiersz w piśmie zapisywanym od prawej do lewej, jak arabskie, idzie na drugą stronę.",

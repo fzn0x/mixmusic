@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "Jorubu",
   "lyricsLangZulu": "Zulu",
   "lyricsLocalTip": "Rāda dziesmas vārdus arī latīņu burtiem, izveidotus šajā datorā: nekas netiek sūtīts.",
+  "lyricsLockScreenAbout": "Bloķēšanas ekrānā, paziņojumā un austiņu un automašīnu ekrānos rāda pašlaik dziedāto rindiņu izpildītāja vai nosaukuma vietā, kā izvēlaties zemāk. Dziesmu vārdi, kuru avots prasa saistītu norādi, netiek rādīti, un šiem ierakstiem paliek parastais nosaukums un izpildītājs. MixMusic meklē katra atskaņotā ieraksta dziesmas vārdus.",
+  "lyricsLockScreenTitle": "Rādīt dziesmas vārdu rindiņu bloķēšanas ekrānā",
   "lyricsLookAlign": "Līdzinājums",
   "lyricsLookAlignCenter": "Centrā",
   "lyricsLookAlignDesc": "Kur tiek līdzinātas dziesmas vārdu rindas, šeit un pilnekrāna dziesmas vārdos. Rinda rakstībā, ko raksta no labās uz kreiso, piemēram, arābu, novietojas otrā pusē.",

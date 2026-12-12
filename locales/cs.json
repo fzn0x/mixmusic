@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "jorubština",
   "lyricsLangZulu": "zuluština",
   "lyricsLocalTip": "Zobrazí text písně i v latince. Přepis vzniká v tomto počítači: nic se neodesílá.",
+  "lyricsLockScreenAbout": "Zobrazuje právě zpívaný řádek na zamykací obrazovce, v oznámení a na displejích sluchátek a aut, místo interpreta nebo názvu, podle toho, co si níže vyberete. Texty, jejichž zdroj žádá odkazované uvedení autorů, se nezobrazují a tyto skladby si ponechají obyčejný název a interpreta. MixMusic hledá text každé přehrávané skladby.",
+  "lyricsLockScreenTitle": "Zobrazit řádek textu na zamykací obrazovce",
   "lyricsLookAlign": "Zarovnání",
   "lyricsLookAlignCenter": "Na střed",
   "lyricsLookAlignDesc": "Ke které straně se zarovnávají řádky textu písně, tady i v textu písně na celou obrazovku. Řádek v písmu, které se píše zprava doleva, jako arabské, jde na druhou stranu.",

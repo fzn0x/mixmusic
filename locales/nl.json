@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "Yoruba",
   "lyricsLangZulu": "Zoeloe",
   "lyricsLocalTip": "Toont de songtekst ook in Latijnse letters, gemaakt op deze computer: er wordt niets verstuurd.",
+  "lyricsLockScreenAbout": "Toont de regel die wordt gezongen op het vergrendelscherm, in de melding en op koptelefoon- en autoschermen, in plaats van de artiest of de titel, zoals je hieronder kiest. Songteksten waarvan de bron een gelinkte vermelding vraagt, blijven buiten beeld, en die nummers houden hun gewone titel en artiest. MixMusic zoekt de songtekst op van elk nummer dat speelt.",
+  "lyricsLockScreenTitle": "Songtekstregel tonen op het vergrendelscherm",
   "lyricsLookAlign": "Uitlijning",
   "lyricsLookAlignCenter": "Midden",
   "lyricsLookAlignDesc": "Waar de regels van de songtekst worden uitgelijnd, hier en in de songtekst op volledig scherm. Een regel in een schrift dat van rechts naar links wordt geschreven, zoals Arabisch, komt aan de andere kant.",

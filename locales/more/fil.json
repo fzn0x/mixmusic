@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "Yoruba",
   "lyricsLangZulu": "Zulu",
   "lyricsLocalTip": "Ipinapakita rin ang lyrics sa mga letrang Latin, na ginawa sa computer na ito: walang ipinapadala.",
+  "lyricsLockScreenAbout": "Ipinapakita ang linyang kinakanta sa lock screen, sa notification, at sa mga screen ng headphone at kotse, kapalit ng artist o ng pamagat, ayon sa pipiliin mo sa ibaba. Hindi kasama ang lyrics na ang pinagmulan ay humihingi ng naka-link na credit, at pinananatili ng mga track na iyon ang kanilang payak na pamagat at artist. Hinahanap ng MixMusic ang lyrics ng bawat track na tumutugtog.",
+  "lyricsLockScreenTitle": "Ipakita ang linya ng lyrics sa lock screen",
   "lyricsLookAlign": "Pagkakahanay",
   "lyricsLookAlignCenter": "Gitna",
   "lyricsLookAlignDesc": "Kung saan nakahanay ang mga linya ng lyrics, dito at sa full-screen na lyrics. Ang linya sa sulat na isinusulat mula kanan pakaliwa, gaya ng Arabe, ay pumupunta sa kabilang panig.",

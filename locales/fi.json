@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "joruba",
   "lyricsLangZulu": "zulu",
   "lyricsLocalTip": "Näyttää sanoitukset myös latinalaisin kirjaimin, tehtynä tällä tietokoneella: mitään ei lähetetä.",
+  "lyricsLockScreenAbout": "Näyttää parhaillaan laulettavan rivin lukitusnäytöllä, ilmoituksessa sekä kuulokkeiden ja autojen näytöillä artistin tai nimen tilalla sen mukaan, mitä valitset alla. Sanoitukset, joiden lähde vaatii linkitetyn maininnan, jäävät pois, ja ne kappaleet säilyttävät pelkän nimensä ja artistinsa. MixMusic hakee jokaisen soivan kappaleen sanoitukset.",
+  "lyricsLockScreenTitle": "Näytä sanoitusrivi lukitusnäytöllä",
   "lyricsLookAlign": "Tasaus",
   "lyricsLookAlignCenter": "Keskitetty",
   "lyricsLookAlignDesc": "Mihin sanoitusten rivit tasataan, täällä ja koko näytön sanoituksissa. Oikealta vasemmalle kirjoitetun kirjoitusjärjestelmän, kuten arabian, rivi menee vastakkaiselle puolelle.",

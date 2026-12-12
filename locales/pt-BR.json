@@ -2239,6 +2239,8 @@
   "lyricsLangYoruba": "Iorubá",
   "lyricsLangZulu": "Zulu",
   "lyricsLocalTip": "Mostra a letra também em letras latinas, feitas neste computador: nada é enviado.",
+  "lyricsLockScreenAbout": "Mostra o verso que está sendo cantado na tela de bloqueio, na notificação e nas telas de fone de ouvido e de carro, no lugar do artista ou do título, como você escolher abaixo. Letras cuja fonte pede um crédito com link ficam de fora, e essas faixas mantêm o título e o artista normais. O MixMusic busca a letra de cada faixa que toca.",
+  "lyricsLockScreenTitle": "Mostrar o verso da letra na tela de bloqueio",
   "lyricsLookAlign": "Alinhamento",
   "lyricsLookAlignCenter": "Centro",
   "lyricsLookAlignDesc": "Onde as linhas da letra se alinham, aqui e na letra em tela cheia. Uma linha em uma escrita da direita para a esquerda, como o árabe, vai para o outro lado.",

@@ -7,7 +7,9 @@ the reports of any crash, in
 [the logs folder](data-and-privacy.md#the-logs-folder). Settings › About ›
 report a problem opens a new issue on GitHub with your version, system,
 tools, theme and plugins filled in; attach the log after reading it. After
-a crash, MixMusic offers to report it the next time it starts.
+a crash, MixMusic offers to report it the next time it starts. On a
+phone, which can't open the logs folder, it asks where to save the
+crash report, to attach it to the issue.
 
 ![Settings › About: the version of MixMusic and whether it's the newest, with the Report a problem and Open logs folder buttons under it, and the Updates group below](shots/about.webp)
 
@@ -108,7 +110,8 @@ Settings › Playback; its details stay in Settings › About.
   passes 1 GB, or when you press save a heap profile. Report a problem
   then tells of them: attach them to the issue. They hold only how
   MixMusic uses its memory ([the logs folder](data-and-privacy.md#the-logs-folder)).
-  It's off again at the next start.
+  It's off again at the next start. On a phone, save a heap profile and
+  save the memory log ask where to save the file.
 - **No tray icon on Linux.** The [tray](desktop.md#the-tray) needs
   `libayatana-appindicator3` and a desktop that shows AppIndicator icons;
   GNOME needs its AppIndicator extension. Without it, closing the window

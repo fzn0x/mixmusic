@@ -37,21 +37,48 @@ func (s *shell) memorySettings(c *ui.Context) {
 					s.notes = append(s.notes, noticeOf(err))
 				}
 			}
+			// A phone's logs folder can't be opened: the log goes to the
+			// system's save picker instead (#1287).
+			if !opensFolders() && s.button(c, "memory-save-log", locales.MemorySaveLog(), false).Clicked() {
+				s.saveLogCopy("memory.log")
+			}
 		}, "memory heap profile pprof")
 	})
 }
 
 // saveHeapProfile saves a profile of the Go heap in the logs folder,
-// beside the main thread, and tells its name in a toast.
+// beside the main thread, and tells its name in a toast. On a phone it then
+// hands the profile to the system's save picker, as the folder is out of
+// reach (#1287).
 func (s *shell) saveHeapProfile() {
 	go func() {
 		name, err := s.svc.System.SaveHeapProfile()
+		if err == nil && !opensFolders() {
+			_, err = s.svc.System.SaveLogCopy(name)
+			name = ""
+		}
 		s.update(func() {
 			if err != nil {
 				s.notes = append(s.notes, noticeOf(err))
 				return
 			}
-			s.notes = append(s.notes, notice(locales.MemorySaved(name)))
+			if name != "" {
+				s.notes = append(s.notes, notice(locales.MemorySaved(name)))
+			}
+		})
+	}()
+}
+
+// saveLogCopy hands a file of the logs folder to the system's save picker,
+// beside the main thread. A toast tells only a failure: the picker is the
+// answer to a save.
+func (s *shell) saveLogCopy(name string) {
+	go func() {
+		_, err := s.svc.System.SaveLogCopy(name)
+		s.update(func() {
+			if err != nil {
+				s.notes = append(s.notes, noticeOf(err))
+			}
 		})
 	}()
 }

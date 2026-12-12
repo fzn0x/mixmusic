@@ -10910,6 +10910,10 @@
   "memoryRecordAbout": "Writes how MixMusic uses its memory to memory.log in the logs folder, once a minute, and saves a heap profile there once it passes 1 GB, for a report of a problem. They hold only how MixMusic uses its memory, nothing of your music or accounts. It's off again at the next start.",
   "memoryRecordTitle": "Record memory use",
   "memorySaveHeap": "save a heap profile",
+  "memorySaveLog": "save the memory log",
+  "@memorySaveLog": {
+    "description": "The button, on a phone, under Settings › About › Memory use › Heap profile, that hands memory.log to the system save picker; phones can not open the logs folder."
+  },
   "memorySaved": "Saved {name} in the logs folder",
   "@memorySaved": {
     "placeholders": {
@@ -11638,6 +11642,15 @@
   },
   "nativeCrashMessage": "It kept a report of what happened, {report}, in its logs folder. Reporting it on GitHub, with that file attached, helps fix it.",
   "@nativeCrashMessage": {
+    "placeholders": {
+      "report": {
+        "type": "String"
+      }
+    }
+  },
+  "nativeCrashMessagePhone": "It kept a report of what happened, {report}. Reporting it on GitHub opens the page, then asks where to save that file, to attach it there.",
+  "@nativeCrashMessagePhone": {
+    "description": "The crash dialog on a phone, which can not open the logs folder: the report goes to the system save picker instead.",
     "placeholders": {
       "report": {
         "type": "String"

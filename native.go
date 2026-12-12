@@ -953,15 +953,25 @@ func (s *shell) offerCrashReport() {
 	if report == "" {
 		return
 	}
+	message := locales.NativeCrashMessage(report)
+	if !opensFolders() {
+		message = locales.NativeCrashMessagePhone(report)
+	}
 	s.asking = &question{
 		title:   locales.NativeCrashTitle(),
-		message: locales.NativeCrashMessage(report),
+		message: message,
 		ok:      locales.NativeCrashReport(),
 		run: func() {
 			s.svc.System.DismissCrash()
 			go func() {
 				_ = s.svc.System.OpenExternal(s.svc.System.ReportURL(context.Background()))
-				_ = s.svc.System.OpenLogsFolder()
+				if opensFolders() {
+					_ = s.svc.System.OpenLogsFolder()
+					return
+				}
+				// A phone's logs folder can't be opened: the report goes
+				// to the system's save picker, to attach to the report.
+				_, _ = s.svc.System.SaveLogCopy(report)
 			}()
 		},
 		cancel: s.svc.System.DismissCrash,

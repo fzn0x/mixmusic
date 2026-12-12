@@ -26,6 +26,22 @@ func (s *System) OpenLogsFolder() error {
 	return mygo.Shell.OpenPath(s.a.opts.LogsDir)
 }
 
+// saveCopy has the user choose where a copy of a file goes: the save dialog
+// on computers, the system's picker on phones. Tests swap it for a fake.
+var saveCopy = func(path, name string) (string, error) { return mygo.Dialog.SaveCopy(path, name) }
+
+// SaveLogCopy hands the file called name in the logs folder, a log, a
+// crash report or a heap profile, to the user through the system's save
+// picker: phones keep their folders to themselves, so a report can't be
+// attached from where it is. It returns "" when the user canceled.
+func (s *System) SaveLogCopy(name string) (string, error) {
+	if s.a.opts.LogsDir == "" {
+		return "", errNoLogs
+	}
+	name = filepath.Base(name)
+	return saveCopy(filepath.Join(s.a.opts.LogsDir, name), name)
+}
+
 // LastCrash returns the name of the crash report of the run before, when
 // MixMusic crashed then and the user has not answered yet; "" otherwise.
 func (s *System) LastCrash() string {

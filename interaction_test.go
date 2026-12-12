@@ -1910,3 +1910,17 @@ func TestFitIn(t *testing.T) {
 		}
 	}
 }
+
+// TestCrashReportOnPhone words the offer for a phone, whose logs folder
+// can't be opened: the report is saved through the system's picker (#1287).
+func TestCrashReportOnPhone(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	s := newTestShellOf(t, func(o *app.Options) { o.LastCrash = filepath.Join(o.LogsDir, "crash-20261021.log") })
+	tt := tester(t, s)
+	s.offerCrashReport()
+	tt.Frame()
+	if !tt.HasText("then asks where to save that file") || tt.HasText("in its logs folder") {
+		t.Errorf("the offer on a phone: %q", tt.Texts())
+	}
+}

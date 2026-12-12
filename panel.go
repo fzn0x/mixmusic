@@ -206,7 +206,7 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 				})
 			}
 		})
-		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
+		s.queueWords(c, i, it, current, func() {
 			s.queueTitle(c, t, skipped && it.Skip == player.SkipExplicit, ink, sub)
 			ui.Row(c).Gap(6).MinWidth(0).Children(func() {
 				s.sourceMark(c, t.Source, current)
@@ -234,10 +234,11 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 				}
 				ui.Text(c, line).FontSize(k.smallSize()).TextColor(sub).SingleLine().MinWidth(0)
 			})
+		}, func() {
+			if t.DurationMs > 0 {
+				ui.Text(c, clockLength(ms(t.DurationMs))).FontSize(k.captionSize()).TextColor(sub).FontFeatures("tnum")
+			}
 		})
-		if t.DurationMs > 0 {
-			ui.Text(c, clockLength(ms(t.DurationMs))).FontSize(k.captionSize()).TextColor(sub).FontFeatures("tnum")
-		}
 		if !current && hovered && !s.queuePicking() {
 			if s.iconButton(c, "q-remove-"+it.UID, "close", locales.PanelRemoveTrack(t.Title), false, 14).Clicked() {
 				s.takeFromQueue(it.UID, t.Title)
@@ -249,6 +250,34 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 			s.iconButton(c, "q-more-"+it.UID, "more", locales.TracksMoreFor(t.Title), false, 18).Menu(menu)
 		}
 	})
+}
+
+// queueWords is an entry's words, its title and artists as lines fills
+// them and its length as tail does. On a phone or a tablet they are an
+// upcoming entry's face (#1253): a button a tap plays the entry with, or
+// selects it while entries are selected. The row drags at once under a
+// finger, so a swipe from it couldn't scroll the list; from its face it
+// does, as a swipe from a button does, and a finger held still on it lifts
+// the row to reorder it, as Android's lists do.
+func (s *shell) queueWords(c *ui.Context, i int, it player.Item, current bool, lines, tail func()) {
+	words := func() {
+		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(lines)
+		tail()
+	}
+	if !onPhone || current {
+		words()
+		return
+	}
+	face := s.buttonBase(c.Key("q-face-" + it.UID)).Grow(1).Shrink(1).MinWidth(0).AlignSelf(ui.Stretch).Justify(ui.Start).
+		Gap(10).Label(it.Track.Title)
+	if face.Clicked() {
+		if s.queuePicking() {
+			s.queuePickClick(i, it.UID, face.ClickModifiers())
+		} else {
+			s.p.PlayAt(i)
+		}
+	}
+	face.Children(words)
 }
 
 // queueDrag is an entry of the queue dragged, by its UID: what plays may

@@ -55,6 +55,16 @@ func downloadReason(reason, why string) string {
 		return locales.DownloadsReasonNeedsYTDLP()
 	case downloads.ReasonPhone:
 		return locales.DownloadsReasonPhone()
+	case downloads.ReasonRefused:
+		if onPhone {
+			return locales.ErrorStreamRefusedPhone()
+		}
+		return locales.ErrorStreamRefused()
+	case downloads.ReasonNoFormat:
+		if onPhone {
+			return locales.ErrorStreamNoAudio()
+		}
+		return locales.ErrorStreamNoFormat()
 	case downloads.ReasonNoAudio:
 		return locales.DownloadsReasonNoAudio()
 	case downloads.ReasonNoMatch:

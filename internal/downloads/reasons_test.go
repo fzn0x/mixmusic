@@ -10,6 +10,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/match"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/internal/tools"
 )
 
@@ -43,7 +44,7 @@ func TestFailureReasons(t *testing.T) {
 func TestReasonOf(t *testing.T) {
 	for err, want := range map[error]string{
 		tools.ErrNoYTDLP: ReasonNeedsYTDLP, tools.ErrPhone: ReasonPhone, match.ErrNoMatch: ReasonNoMatch, errBadAudio: ReasonBadAudio,
-		errNotYouTube: ReasonNotYouTube, errNoMatcher: ReasonNoMatcher, errHidden: ReasonExplicit, errors.New("something else"): "",
+		stream.ErrRefused: ReasonRefused, errNotYouTube: ReasonNotYouTube, errNoMatcher: ReasonNoMatcher, errHidden: ReasonExplicit, errors.New("something else"): "",
 	} {
 		if got := reasonOf(err); got != want {
 			t.Errorf("reasonOf(%v) = %q, want %q", err, got, want)

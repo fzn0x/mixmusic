@@ -32,6 +32,11 @@ const (
 	ReasonStalled = "stalled"
 )
 
+// ErrRefused is errExpired, which YouTube's media servers cause by
+// refusing a stream's URL, for the packages that tell how a download
+// failed.
+var ErrRefused = errExpired
+
 // plainReasons are the reasons of plainErrors, by their plain words.
 var plainReasons = map[string]string{
 	"YouTube asks to confirm this is not a bot; try again in a while":                             ReasonBot,

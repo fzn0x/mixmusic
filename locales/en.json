@@ -1670,6 +1670,10 @@
   "@backupAbout": {
     "description": "Settings › Desktop › Backups: what the Back up row does, under its title."
   },
+  "backupAboutPhone": "Saves your library, settings and add-ons in a file, in a place you choose, such as your cloud drive, to restore here or on another device.",
+  "@backupAboutPhone": {
+    "description": "Settings › About › Backups, on a phone: what the Back up row does, under its title."
+  },
   "backupAutoDaily": "Daily",
   "@backupAutoDaily": {
     "description": "Settings › Desktop › Backups › Back up automatically: the choice of a backup each day."
@@ -1939,6 +1943,10 @@
   "@backupPartSettingsAbout": {
     "description": "the Back up MixMusic dialog, which ticks what a backup holds: what becomes of the Settings part, under its box."
   },
+  "backupPhoneRestart": "Close MixMusic in your recent apps and open it again to finish restoring.",
+  "@backupPhoneRestart": {
+    "description": "On a phone: the toast after a restore or an undo is ready, and the Restore row's text while it waits, which tells to close MixMusic and open it again."
+  },
   "backupPrivate": "A backup holds your history: keep it where only you can read it.",
   "@backupPrivate": {
     "description": "the Back up MixMusic dialog, which ticks what a backup holds: under the parts, a warning that the file holds the history of what was played."
@@ -1962,6 +1970,10 @@
   "backupRestoreAbout": "Brings back what a backup holds, in place of what's here. MixMusic restarts to do it.",
   "@backupRestoreAbout": {
     "description": "Settings › Desktop › Backups: what the Restore row does, under its title."
+  },
+  "backupRestoreAboutPhone": "Brings back what a backup holds, in place of what's here. You choose the backup file in your phone's list of places, such as your cloud drive.",
+  "@backupRestoreAboutPhone": {
+    "description": "Settings › About › Backups, on a phone: what the Restore row does, under its title."
   },
   "backupRestoreAddons": "{count, plural, one {# add-on} other {# add-ons}}. Plugins come back switched off, to be trusted again.",
   "@backupRestoreAddons": {

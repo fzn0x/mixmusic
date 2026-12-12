@@ -6100,6 +6100,22 @@ func (msgs Messages) BackupAbout() string {
 	return Catalog.Format(msgs.locale, "backupAbout", nil)
 }
 
+// BackupAboutPhone says "Saves your library, settings and add-ons in a file, in a place you choose, such as your cloud drive, to restore here …"
+// in the language the app shows.
+//
+// Settings › About › Backups, on a phone: what the Back up row does,
+// under its title.
+func BackupAboutPhone() string { return In(i18n.Locale()).BackupAboutPhone() }
+
+// BackupAboutPhone says "Saves your library, settings and add-ons in a file, in a place you choose, such as your cloud drive, to restore here …"
+// in the language of msgs.
+//
+// Settings › About › Backups, on a phone: what the Back up row does,
+// under its title.
+func (msgs Messages) BackupAboutPhone() string {
+	return Catalog.Format(msgs.locale, "backupAboutPhone", nil)
+}
+
 // BackupAutoDaily says "Daily"
 // in the language the app shows.
 //
@@ -6930,6 +6946,24 @@ func (msgs Messages) BackupPartSettingsAbout() string {
 	return Catalog.Format(msgs.locale, "backupPartSettingsAbout", nil)
 }
 
+// BackupPhoneRestart says "Close MixMusic in your recent apps and open it again to finish restoring."
+// in the language the app shows.
+//
+// On a phone: the toast after a restore or an undo is ready, and the
+// Restore row's text while it waits, which tells to close MixMusic and open
+// it again.
+func BackupPhoneRestart() string { return In(i18n.Locale()).BackupPhoneRestart() }
+
+// BackupPhoneRestart says "Close MixMusic in your recent apps and open it again to finish restoring."
+// in the language of msgs.
+//
+// On a phone: the toast after a restore or an undo is ready, and the
+// Restore row's text while it waits, which tells to close MixMusic and open
+// it again.
+func (msgs Messages) BackupPhoneRestart() string {
+	return Catalog.Format(msgs.locale, "backupPhoneRestart", nil)
+}
+
 // BackupPrivate says "A backup holds your history: keep it where only you can read it."
 // in the language the app shows.
 //
@@ -6994,6 +7028,22 @@ func BackupRestoreAbout() string { return In(i18n.Locale()).BackupRestoreAbout()
 // title.
 func (msgs Messages) BackupRestoreAbout() string {
 	return Catalog.Format(msgs.locale, "backupRestoreAbout", nil)
+}
+
+// BackupRestoreAboutPhone says "Brings back what a backup holds, in place of what's here. You choose the backup file in your phone's list of places, …"
+// in the language the app shows.
+//
+// Settings › About › Backups, on a phone: what the Restore row does,
+// under its title.
+func BackupRestoreAboutPhone() string { return In(i18n.Locale()).BackupRestoreAboutPhone() }
+
+// BackupRestoreAboutPhone says "Brings back what a backup holds, in place of what's here. You choose the backup file in your phone's list of places, …"
+// in the language of msgs.
+//
+// Settings › About › Backups, on a phone: what the Restore row does,
+// under its title.
+func (msgs Messages) BackupRestoreAboutPhone() string {
+	return Catalog.Format(msgs.locale, "backupRestoreAboutPhone", nil)
 }
 
 // BackupRestoreAddons says "{count, plural, one {# add-on} other {# add-ons}}. Plugins come back switched off, to be trusted again."

@@ -52,3 +52,29 @@ func TestFileSourceNamesTheDevice(t *testing.T) {
 		})
 	}
 }
+
+// TestMeasureLoudnessSaysTheDevice has a phone or a tablet describe Measure
+// files' loudness as of the songs on this device, where a computer says
+// this computer (#1267, #923).
+func TestMeasureLoudnessSaysTheDevice(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		phone bool
+		want  string
+		other string
+	}{
+		{"computer", false, locales.LoudnessMeasureDesc(), locales.LoudnessMeasureDescDevice()},
+		{"phone", true, locales.LoudnessMeasureDescDevice(), locales.LoudnessMeasureDesc()},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			defer func(was bool) { onPhone = was }(onPhone)
+			onPhone = tc.phone
+			s := newTestShell(t)
+			tt := testerOf(t, s, 1280, 4000)
+			show(s, tt, "/settings/playback")
+			if !tt.HasText(tc.want) || tt.HasText(tc.other) {
+				t.Errorf("the row wants %q, not %q: %q", tc.want, tc.other, tt.Texts())
+			}
+		})
+	}
+}

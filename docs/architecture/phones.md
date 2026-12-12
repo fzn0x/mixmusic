@@ -359,6 +359,15 @@ new place, a selection's tick; the sleep timer set, from its menu, a
 track's or a command, plays success. iPads have no haptics, and computers
 play nothing (`tick`).
 
+Rows and tiles that drag to reorder take a finger at once in MyGo, so a
+swipe from one moved it instead of scrolling (#1253, #1257). On a phone
+or a tablet their words are a face (`dragFace`, `queueWords` for Up next):
+a button that takes the tap, so that a swipe from it scrolls, as one from
+a button does, and a finger held still on it lifts the row, as Android's
+lists do. The face does what a tap on the row did: it plays a track of a
+mix ordered by hand or of a computer's queue, opens a mix's tile or a
+tag, and turns a source of lyrics on or off.
+
 A phone never quits an app either: the user leaves it, and the system may
 end it in the background without a word, so that the handlers of a quit
 never run (#886). MyGo tells the app's going to the background as the

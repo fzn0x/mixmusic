@@ -33,13 +33,30 @@ type LocalFiles struct{ a *App }
 var errFileMissing = errors.New("File not found")
 
 func fileMissing() error {
-	return wordedLater(errFileMissing.Error(), locales.ErrorLocalFilesMissing, errFileMissing)
+	return wordedLater(errFileMissing.Error(), missingFileWords, errFileMissing)
 }
 
 // notIndexed is why a track of id, which the index doesn't know, doesn't
 // play.
 func notIndexed(id string) error {
-	return worded("not a file of this computer: "+id, locales.ErrorLocalFilesNotIndexed(), nil)
+	return worded("not a file of this computer: "+id, notIndexedWords(), nil)
+}
+
+// missingFileWords and notIndexedWords say fileMissing and notIndexed on
+// a phone or a tablet as on this device, and on a computer as on this
+// computer.
+func missingFileWords() string {
+	if onPhone {
+		return locales.ErrorLocalFilesMissingDevice()
+	}
+	return locales.ErrorLocalFilesMissing()
+}
+
+func notIndexedWords() string {
+	if onPhone {
+		return locales.ErrorLocalFilesNotIndexedDevice()
+	}
+	return locales.ErrorLocalFilesNotIndexed()
 }
 
 // localScans keeps the scans of the index: one at a time, the folders it

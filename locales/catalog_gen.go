@@ -19858,6 +19858,24 @@ func (msgs Messages) ErrorLocalFilesMissing() string {
 	return Catalog.Format(msgs.locale, "errorLocalFilesMissing", nil)
 }
 
+// ErrorLocalFilesMissingDevice says "the file isn't on this device anymore"
+// in the language the app shows.
+//
+// Why a track of this device couldn't play, on a phone or a tablet, as
+// {error} of playerCouldntPlay and a step of a failure's details: its file
+// was moved or deleted.
+func ErrorLocalFilesMissingDevice() string { return In(i18n.Locale()).ErrorLocalFilesMissingDevice() }
+
+// ErrorLocalFilesMissingDevice says "the file isn't on this device anymore"
+// in the language of msgs.
+//
+// Why a track of this device couldn't play, on a phone or a tablet, as
+// {error} of playerCouldntPlay and a step of a failure's details: its file
+// was moved or deleted.
+func (msgs Messages) ErrorLocalFilesMissingDevice() string {
+	return Catalog.Format(msgs.locale, "errorLocalFilesMissingDevice", nil)
+}
+
 // ErrorLocalFilesNetworkDrive says "it's on a network drive"
 // in the language the app shows.
 //
@@ -19890,6 +19908,26 @@ func ErrorLocalFilesNotIndexed() string { return In(i18n.Locale()).ErrorLocalFil
 // MixMusic found, as when its folder was taken out of Settings.
 func (msgs Messages) ErrorLocalFilesNotIndexed() string {
 	return Catalog.Format(msgs.locale, "errorLocalFilesNotIndexed", nil)
+}
+
+// ErrorLocalFilesNotIndexedDevice says "this track isn't a file MixMusic knows on this device"
+// in the language the app shows.
+//
+// Why a track on this device couldn't play, on a phone or a tablet: {error}
+// of playerCouldntPlay, and a step of a failure's details. Its file isn't
+// among the files MixMusic found.
+func ErrorLocalFilesNotIndexedDevice() string {
+	return In(i18n.Locale()).ErrorLocalFilesNotIndexedDevice()
+}
+
+// ErrorLocalFilesNotIndexedDevice says "this track isn't a file MixMusic knows on this device"
+// in the language of msgs.
+//
+// Why a track on this device couldn't play, on a phone or a tablet: {error}
+// of playerCouldntPlay, and a step of a failure's details. Its file isn't
+// among the files MixMusic found.
+func (msgs Messages) ErrorLocalFilesNotIndexedDevice() string {
+	return Catalog.Format(msgs.locale, "errorLocalFilesNotIndexedDevice", nil)
 }
 
 // ErrorLocalFilesRemovableDrive says "it's on a removable drive, which a watch would keep from being ejected"
@@ -22028,6 +22066,46 @@ func (msgs Messages) FailureFromFileAt(path string) string {
 	return Catalog.Format(msgs.locale, "failureFromFileAt", map[string]any{"path": path})
 }
 
+// FailureFromFileAtDevice says "a file on this device, {path}"
+// in the language the app shows.
+//
+// Where a track of a failure comes from, in its details, on a phone or a
+// tablet: the {from} of failureFromWhen, whose first letter MixMusic makes
+// a capital. {path} is the file's path. failurePlayedAsFileAtDevice says it
+// after “from”.
+func FailureFromFileAtDevice(path string) string {
+	return In(i18n.Locale()).FailureFromFileAtDevice(path)
+}
+
+// FailureFromFileAtDevice says "a file on this device, {path}"
+// in the language of msgs.
+//
+// Where a track of a failure comes from, in its details, on a phone or a
+// tablet: the {from} of failureFromWhen, whose first letter MixMusic makes
+// a capital. {path} is the file's path. failurePlayedAsFileAtDevice says it
+// after “from”.
+func (msgs Messages) FailureFromFileAtDevice(path string) string {
+	return Catalog.Format(msgs.locale, "failureFromFileAtDevice", map[string]any{"path": path})
+}
+
+// FailureFromFileDevice says "a file on this device"
+// in the language the app shows.
+//
+// Where a track of a failure comes from, in its details, on a phone or a
+// tablet: the {from} of failureFromWhen, whose first letter MixMusic makes
+// a capital. failurePlayedAsFileDevice says it after “from”.
+func FailureFromFileDevice() string { return In(i18n.Locale()).FailureFromFileDevice() }
+
+// FailureFromFileDevice says "a file on this device"
+// in the language of msgs.
+//
+// Where a track of a failure comes from, in its details, on a phone or a
+// tablet: the {from} of failureFromWhen, whose first letter MixMusic makes
+// a capital. failurePlayedAsFileDevice says it after “from”.
+func (msgs Messages) FailureFromFileDevice() string {
+	return Catalog.Format(msgs.locale, "failureFromFileDevice", nil)
+}
+
 // FailureFromWhen says "{from} · {when}"
 // in the language the app shows.
 func FailureFromWhen(from string, when string) string {
@@ -22096,6 +22174,46 @@ func FailurePlayedAsFileAt(track string, path string) string {
 // {path} is the file's path.
 func (msgs Messages) FailurePlayedAsFileAt(track string, path string) string {
 	return Catalog.Format(msgs.locale, "failurePlayedAsFileAt", map[string]any{"track": track, "path": path})
+}
+
+// FailurePlayedAsFileAtDevice says "Played as {track}, from a file on this device, {path}"
+// in the language the app shows.
+//
+// In a failure's details, on a phone or a tablet: the recording that played
+// for the track, a file on the device. {track} is the recording's title,
+// artists and album; {path} is the file's path.
+func FailurePlayedAsFileAtDevice(track string, path string) string {
+	return In(i18n.Locale()).FailurePlayedAsFileAtDevice(track, path)
+}
+
+// FailurePlayedAsFileAtDevice says "Played as {track}, from a file on this device, {path}"
+// in the language of msgs.
+//
+// In a failure's details, on a phone or a tablet: the recording that played
+// for the track, a file on the device. {track} is the recording's title,
+// artists and album; {path} is the file's path.
+func (msgs Messages) FailurePlayedAsFileAtDevice(track string, path string) string {
+	return Catalog.Format(msgs.locale, "failurePlayedAsFileAtDevice", map[string]any{"track": track, "path": path})
+}
+
+// FailurePlayedAsFileDevice says "Played as {track}, from a file on this device"
+// in the language the app shows.
+//
+// In a failure's details, on a phone or a tablet: the recording that played
+// for the track, a file on the device. {track} is the recording's title,
+// artists and album.
+func FailurePlayedAsFileDevice(track string) string {
+	return In(i18n.Locale()).FailurePlayedAsFileDevice(track)
+}
+
+// FailurePlayedAsFileDevice says "Played as {track}, from a file on this device"
+// in the language of msgs.
+//
+// In a failure's details, on a phone or a tablet: the recording that played
+// for the track, a file on the device. {track} is the recording's title,
+// artists and album.
+func (msgs Messages) FailurePlayedAsFileDevice(track string) string {
+	return Catalog.Format(msgs.locale, "failurePlayedAsFileDevice", map[string]any{"track": track})
 }
 
 // FailureStep says "{way}: {why}"
@@ -23382,6 +23500,22 @@ func FormatThisComputer() string { return In(i18n.Locale()).FormatThisComputer()
 // The source name of files on this computer, as in Open on this computer.
 func (msgs Messages) FormatThisComputer() string {
 	return Catalog.Format(msgs.locale, "formatThisComputer", nil)
+}
+
+// FormatThisDevice says "this device"
+// in the language the app shows.
+//
+// The source name of files on a phone or a tablet, as formatThisComputer is
+// on a computer.
+func FormatThisDevice() string { return In(i18n.Locale()).FormatThisDevice() }
+
+// FormatThisDevice says "this device"
+// in the language of msgs.
+//
+// The source name of files on a phone or a tablet, as formatThisComputer is
+// on a computer.
+func (msgs Messages) FormatThisDevice() string {
+	return Catalog.Format(msgs.locale, "formatThisDevice", nil)
 }
 
 // FormatViews says "{n, plural, one {{count} view} other {{count} views}}"
@@ -28718,6 +28852,24 @@ func (msgs Messages) LocalAlbumGone() string {
 	return Catalog.Format(msgs.locale, "localAlbumGone", nil)
 }
 
+// LocalAlbumGoneDevice says "this album is no longer on this device"
+// in the language the app shows.
+//
+// Why an album of the music on this device doesn't open, on a phone or a
+// tablet: its files went. Shown as a sentence, its first letter
+// capitalized.
+func LocalAlbumGoneDevice() string { return In(i18n.Locale()).LocalAlbumGoneDevice() }
+
+// LocalAlbumGoneDevice says "this album is no longer on this device"
+// in the language of msgs.
+//
+// Why an album of the music on this device doesn't open, on a phone or a
+// tablet: its files went. Shown as a sentence, its first letter
+// capitalized.
+func (msgs Messages) LocalAlbumGoneDevice() string {
+	return Catalog.Format(msgs.locale, "localAlbumGoneDevice", nil)
+}
+
 // LocalArtistGone says "this artist's music is no longer on this computer"
 // in the language the app shows.
 //
@@ -28732,6 +28884,24 @@ func LocalArtistGone() string { return In(i18n.Locale()).LocalArtistGone() }
 // went. Shown as a sentence, its first letter capitalized.
 func (msgs Messages) LocalArtistGone() string {
 	return Catalog.Format(msgs.locale, "localArtistGone", nil)
+}
+
+// LocalArtistGoneDevice says "this artist's music is no longer on this device"
+// in the language the app shows.
+//
+// Why an artist of the music on this device doesn't open, on a phone or a
+// tablet: their files went. Shown as a sentence, its first letter
+// capitalized.
+func LocalArtistGoneDevice() string { return In(i18n.Locale()).LocalArtistGoneDevice() }
+
+// LocalArtistGoneDevice says "this artist's music is no longer on this device"
+// in the language of msgs.
+//
+// Why an artist of the music on this device doesn't open, on a phone or a
+// tablet: their files went. Shown as a sentence, its first letter
+// capitalized.
+func (msgs Messages) LocalArtistGoneDevice() string {
+	return Catalog.Format(msgs.locale, "localArtistGoneDevice", nil)
 }
 
 // LocalFilesDialog says "Open music files"
@@ -29640,6 +29810,24 @@ func LoudnessMeasureDesc() string { return In(i18n.Locale()).LoudnessMeasureDesc
 // Settings › Playback › Sound.
 func (msgs Messages) LoudnessMeasureDesc() string {
 	return Catalog.Format(msgs.locale, "loudnessMeasureDesc", nil)
+}
+
+// LoudnessMeasureDescDevice says "Measures in the background how loud the songs on this device are whose tags don't tell, one at a time, for Even loudn…"
+// in the language the app shows.
+//
+// The description under Measure files' loudness (loudnessMeasure) on a
+// phone or a tablet, in Settings › Playback › Sound, where the songs
+// are on this device.
+func LoudnessMeasureDescDevice() string { return In(i18n.Locale()).LoudnessMeasureDescDevice() }
+
+// LoudnessMeasureDescDevice says "Measures in the background how loud the songs on this device are whose tags don't tell, one at a time, for Even loudn…"
+// in the language of msgs.
+//
+// The description under Measure files' loudness (loudnessMeasure) on a
+// phone or a tablet, in Settings › Playback › Sound, where the songs
+// are on this device.
+func (msgs Messages) LoudnessMeasureDescDevice() string {
+	return Catalog.Format(msgs.locale, "loudnessMeasureDescDevice", nil)
 }
 
 // LoudnessTagsAsk says "MixMusic writes how loud {count, plural, one {the song} other {each of the # songs}} of {folder} is into its tags, as…"
@@ -50294,6 +50482,26 @@ func (msgs Messages) SaveQueueWhyFiles(count int) string {
 	return Catalog.Format(msgs.locale, "saveQueueWhyFiles", map[string]any{"count": count})
 }
 
+// SaveQueueWhyFilesDevice says "{count, plural, one {# file on this device} other {# files on this device}}"
+// in the language the app shows.
+//
+// A reason in the {why} of saveQueueCreatedSome and saveQueueAddedSome, on
+// a phone or a tablet: songs on this device, which no service's playlist
+// takes.
+func SaveQueueWhyFilesDevice(count int) string {
+	return In(i18n.Locale()).SaveQueueWhyFilesDevice(count)
+}
+
+// SaveQueueWhyFilesDevice says "{count, plural, one {# file on this device} other {# files on this device}}"
+// in the language of msgs.
+//
+// A reason in the {why} of saveQueueCreatedSome and saveQueueAddedSome, on
+// a phone or a tablet: songs on this device, which no service's playlist
+// takes.
+func (msgs Messages) SaveQueueWhyFilesDevice(count int) string {
+	return Catalog.Format(msgs.locale, "saveQueueWhyFilesDevice", map[string]any{"count": count})
+}
+
 // SaveQueueWhyHeld says "{count, plural, one {# in it already} other {# in it already}}"
 // in the language the app shows.
 //
@@ -56670,6 +56878,22 @@ func TrackInfoFileSource() string { return In(i18n.Locale()).TrackInfoFileSource
 // in the language of msgs.
 func (msgs Messages) TrackInfoFileSource() string {
 	return Catalog.Format(msgs.locale, "trackInfoFileSource", nil)
+}
+
+// TrackInfoFileSourceDevice says "A file on this device"
+// in the language the app shows.
+//
+// In Track info on a phone or a tablet, the Source of a song that is a file
+// on the device, as trackInfoFileSource on a computer.
+func TrackInfoFileSourceDevice() string { return In(i18n.Locale()).TrackInfoFileSourceDevice() }
+
+// TrackInfoFileSourceDevice says "A file on this device"
+// in the language of msgs.
+//
+// In Track info on a phone or a tablet, the Source of a song that is a file
+// on the device, as trackInfoFileSource on a computer.
+func (msgs Messages) TrackInfoFileSourceDevice() string {
+	return Catalog.Format(msgs.locale, "trackInfoFileSourceDevice", nil)
 }
 
 // TrackInfoFormat says "Format"

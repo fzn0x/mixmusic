@@ -121,6 +121,9 @@ func sourceName(s media.Source) string {
 	case media.SourceYouTube:
 		return "YouTube Music"
 	case media.SourceFile:
+		if onPhone {
+			return locales.FormatThisDevice()
+		}
 		return locales.FormatThisComputer()
 	case media.SourceServer:
 		return locales.MusicServer()

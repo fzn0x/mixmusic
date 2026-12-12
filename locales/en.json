@@ -6622,9 +6622,19 @@
       }
     }
   },
-  "exclusiveAskBodyPhone": "While MixMusic plays, Android sends its sound to {device} as it is, and other apps' sounds may go silent on it. MixMusic's volume stays at full: the phone's volume buttons set {device}'s own volume, and a DAC without one plays at full volume, so turn it down on the DAC first. The equalizer, Volume levelling, Even loudness, the speed, the sound mood and Crossfade are set aside, so the sound reaches the device as it is.",
+  "exclusiveAskBodyLinux": "While MixMusic plays, it has {device} to itself, so other apps can't play on it. A device that belongs to the sound server is shared instead, and the Exclusive mode row says so. Apps that record what the computer plays don't hear MixMusic. The equalizer, Volume levelling, Even loudness, the speed, the sound mood and Crossfade are set aside, so the sound reaches the device as it is.",
+  "@exclusiveAskBodyLinux": {
+    "description": "Message of the dialog that asks before Exclusive mode turns on, on Linux. Keep the settings' names as your language's settings call them.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      }
+    }
+  },
+  "exclusiveAskBodyPhone": "While MixMusic plays, Android sends its sound to {device} as it is, and other apps' sounds may go silent on it. MixMusic's volume stays at full: the device's volume buttons set {device}'s own volume, and a DAC without one plays at full volume, so turn it down on the DAC first. The equalizer, Volume levelling, Even loudness, the speed, the sound mood and Crossfade are set aside, so the sound reaches the device as it is.",
   "@exclusiveAskBodyPhone": {
-    "description": "Message of the dialog that asks before Exclusive mode turns on, on an Android phone, for a USB DAC. Keep the settings' names as your language's settings call them.",
+    "description": "Message of the dialog that asks before Exclusive mode turns on, on an Android phone or tablet, for a USB DAC. Keep the settings' names as your language's settings call them.",
     "placeholders": {
       "device": {
         "type": "String",
@@ -6702,9 +6712,9 @@
       }
     }
   },
-  "exclusiveMixer": "This phone has no bit-perfect format for {device}, so MixMusic plays through Android's mixer, at {rate}.",
+  "exclusiveMixer": "This device has no bit-perfect format for {device}, so MixMusic plays through Android's mixer, at {rate}.",
   "@exclusiveMixer": {
-    "description": "Under the Exclusive mode switch and in Track info, on an Android phone, when the phone has no bit-perfect format for the USB DAC. {rate} is as \"48 kHz\".",
+    "description": "Under the Exclusive mode switch and in Track info, on an Android phone or tablet, when the device has no bit-perfect format for the USB DAC. {rate} is as \"48 kHz\".",
     "placeholders": {
       "device": {
         "type": "String",
@@ -11921,7 +11931,11 @@
   },
   "otherAppsPauseDescription": "Pauses or lowers the music when a video, a game or a call plays sound in another app on this computer. A short ding doesn't count.",
   "@otherAppsPauseDescription": {
-    "description": "Description of the switch in Settings › Playback › Sound that has the music give way while another app plays sound, on Windows, macOS and Linux."
+    "description": "Description of the switch in Settings › Playback › Sound that has the music give way while another app plays sound, on Windows, where the sound itself is heard."
+  },
+  "otherAppsPauseDescriptionStreams": "Pauses or lowers the music when a video, a game or a call opens a sound stream in another app on this computer, even a silent one. A short ding doesn't count.",
+  "@otherAppsPauseDescriptionStreams": {
+    "description": "Description of the switch in Settings › Playback › Sound that has the music give way while another app plays sound, on macOS and Linux, where an open stream counts, even a silent one."
   },
   "otherAppsPauseTitle": "Pause when another app plays sound",
   "@otherAppsPauseTitle": {

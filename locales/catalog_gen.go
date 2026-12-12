@@ -20990,12 +20990,30 @@ func (msgs Messages) ExclusiveAskBody(device string) string {
 	return Catalog.Format(msgs.locale, "exclusiveAskBody", map[string]any{"device": device})
 }
 
+// ExclusiveAskBodyLinux says "While MixMusic plays, it has {device} to itself, so other apps can't play on it. A device that belongs to the sound s…"
+// in the language the app shows.
+//
+// Message of the dialog that asks before Exclusive mode turns on, on Linux.
+// Keep the settings' names as your language's settings call them.
+func ExclusiveAskBodyLinux(device string) string {
+	return In(i18n.Locale()).ExclusiveAskBodyLinux(device)
+}
+
+// ExclusiveAskBodyLinux says "While MixMusic plays, it has {device} to itself, so other apps can't play on it. A device that belongs to the sound s…"
+// in the language of msgs.
+//
+// Message of the dialog that asks before Exclusive mode turns on, on Linux.
+// Keep the settings' names as your language's settings call them.
+func (msgs Messages) ExclusiveAskBodyLinux(device string) string {
+	return Catalog.Format(msgs.locale, "exclusiveAskBodyLinux", map[string]any{"device": device})
+}
+
 // ExclusiveAskBodyPhone says "While MixMusic plays, Android sends its sound to {device} as it is, and other apps' sounds may go silent on it. MixMu…"
 // in the language the app shows.
 //
 // Message of the dialog that asks before Exclusive mode turns on, on an
-// Android phone, for a USB DAC. Keep the settings' names as your language's
-// settings call them.
+// Android phone or tablet, for a USB DAC. Keep the settings' names as your
+// language's settings call them.
 func ExclusiveAskBodyPhone(device string) string {
 	return In(i18n.Locale()).ExclusiveAskBodyPhone(device)
 }
@@ -21004,8 +21022,8 @@ func ExclusiveAskBodyPhone(device string) string {
 // in the language of msgs.
 //
 // Message of the dialog that asks before Exclusive mode turns on, on an
-// Android phone, for a USB DAC. Keep the settings' names as your language's
-// settings call them.
+// Android phone or tablet, for a USB DAC. Keep the settings' names as your
+// language's settings call them.
 func (msgs Messages) ExclusiveAskBodyPhone(device string) string {
 	return Catalog.Format(msgs.locale, "exclusiveAskBodyPhone", map[string]any{"device": device})
 }
@@ -21142,22 +21160,22 @@ func (msgs Messages) ExclusiveFormatRefused(device string, rate string) string {
 	return Catalog.Format(msgs.locale, "exclusiveFormatRefused", map[string]any{"device": device, "rate": rate})
 }
 
-// ExclusiveMixer says "This phone has no bit-perfect format for {device}, so MixMusic plays through Android's mixer, at {rate}."
+// ExclusiveMixer says "This device has no bit-perfect format for {device}, so MixMusic plays through Android's mixer, at {rate}."
 // in the language the app shows.
 //
-// Under the Exclusive mode switch and in Track info, on an Android phone,
-// when the phone has no bit-perfect format for the USB DAC. {rate} is as
-// "48 kHz".
+// Under the Exclusive mode switch and in Track info, on an Android phone or
+// tablet, when the device has no bit-perfect format for the USB DAC. {rate}
+// is as "48 kHz".
 func ExclusiveMixer(device string, rate string) string {
 	return In(i18n.Locale()).ExclusiveMixer(device, rate)
 }
 
-// ExclusiveMixer says "This phone has no bit-perfect format for {device}, so MixMusic plays through Android's mixer, at {rate}."
+// ExclusiveMixer says "This device has no bit-perfect format for {device}, so MixMusic plays through Android's mixer, at {rate}."
 // in the language of msgs.
 //
-// Under the Exclusive mode switch and in Track info, on an Android phone,
-// when the phone has no bit-perfect format for the USB DAC. {rate} is as
-// "48 kHz".
+// Under the Exclusive mode switch and in Track info, on an Android phone or
+// tablet, when the device has no bit-perfect format for the USB DAC. {rate}
+// is as "48 kHz".
 func (msgs Messages) ExclusiveMixer(device string, rate string) string {
 	return Catalog.Format(msgs.locale, "exclusiveMixer", map[string]any{"device": device, "rate": rate})
 }
@@ -38046,18 +38064,38 @@ func (msgs Messages) OtherAppsActionTitle() string {
 // in the language the app shows.
 //
 // Description of the switch in Settings › Playback › Sound that has the
-// music give way while another app plays sound, on Windows, macOS and
-// Linux.
+// music give way while another app plays sound, on Windows, where the sound
+// itself is heard.
 func OtherAppsPauseDescription() string { return In(i18n.Locale()).OtherAppsPauseDescription() }
 
 // OtherAppsPauseDescription says "Pauses or lowers the music when a video, a game or a call plays sound in another app on this computer. A short ding d…"
 // in the language of msgs.
 //
 // Description of the switch in Settings › Playback › Sound that has the
-// music give way while another app plays sound, on Windows, macOS and
-// Linux.
+// music give way while another app plays sound, on Windows, where the sound
+// itself is heard.
 func (msgs Messages) OtherAppsPauseDescription() string {
 	return Catalog.Format(msgs.locale, "otherAppsPauseDescription", nil)
+}
+
+// OtherAppsPauseDescriptionStreams says "Pauses or lowers the music when a video, a game or a call opens a sound stream in another app on this computer, even …"
+// in the language the app shows.
+//
+// Description of the switch in Settings › Playback › Sound that has the
+// music give way while another app plays sound, on macOS and Linux, where
+// an open stream counts, even a silent one.
+func OtherAppsPauseDescriptionStreams() string {
+	return In(i18n.Locale()).OtherAppsPauseDescriptionStreams()
+}
+
+// OtherAppsPauseDescriptionStreams says "Pauses or lowers the music when a video, a game or a call opens a sound stream in another app on this computer, even …"
+// in the language of msgs.
+//
+// Description of the switch in Settings › Playback › Sound that has the
+// music give way while another app plays sound, on macOS and Linux, where
+// an open stream counts, even a silent one.
+func (msgs Messages) OtherAppsPauseDescriptionStreams() string {
+	return Catalog.Format(msgs.locale, "otherAppsPauseDescriptionStreams", nil)
 }
 
 // OtherAppsPauseTitle says "Pause when another app plays sound"

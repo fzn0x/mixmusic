@@ -393,7 +393,7 @@ Control MixMusic from another computer or from an assistant.
 
 How MixMusic sits in your system.
 
-- **[Mini player](desktop.md#the-mini-player).** Shows a small window on top of your other windows with the cover, what plays and the buttons to control it. *Player bar, Tray menu, Command palette, Keyboard (Ctrl+M, Cmd+M on macOS)* · since 0.1.0
+- **[Mini player](desktop.md#the-mini-player).** Shows a small window on top of your other windows with the cover, what plays and the buttons to control it. *Player bar, Tray menu, Command palette, Keyboard (Ctrl+M, Cmd+Shift+M on macOS)* · since 0.1.0
 - **[Full screen](desktop.md#full-screen).** Puts the window in full screen on Windows and Linux too, and takes it out again, Escape included there. *Command palette, Keyboard (F11, Ctrl+Cmd+F on macOS), macOS's View menu* · since 0.5.14
 - **[Full-screen player](desktop.md#the-full-screen-player).** Fills the screen with the song: its cover or music video, its controls and a column of its lyrics at their own size, or of what plays next, the controls fading as you watch. *Now playing, Player bar's cover, Tray menu, Command palette, Keyboard (Ctrl+Shift+F, Shift+Cmd+F on macOS), double click on a music video* · since 0.5.14
 - **[Mini player panel](desktop.md#its-panel).** Opens the queue, the line of lyrics sung now or the output devices under the mini player, and says why a track failed. *Mini player* · since 0.5.11

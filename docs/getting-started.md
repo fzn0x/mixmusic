@@ -130,7 +130,7 @@ The command palette, Ctrl+K (⌘K on macOS), finds every command by its name, pl
 | Ctrl+F | Search |
 | Ctrl+J, Ctrl+Shift+L | Show or hide the queue, or the lyrics |
 | Alt+1 to Alt+5 (⌥ on macOS) | Home, Library, Liked songs, Now playing, Explore |
-| Ctrl+M | Mini player |
+| Ctrl+M (⇧⌘M on macOS) | Mini player |
 | Ctrl+B | Fold or unfold the sidebar |
 | Ctrl+, | Settings |
 | Ctrl+= and Ctrl+-, Ctrl+0 | Zoom in and out, back to 100% |

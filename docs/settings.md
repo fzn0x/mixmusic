@@ -721,7 +721,7 @@ while you're not typing in a text field. The ID is the command's name in
 | Show or hide the [full-screen player](desktop.md#the-full-screen-player) | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>F</kbd> | <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>F</kbd> | `view.fullPlayer` |
 | [Full screen, or leave it](desktop.md#full-screen) | <kbd>F11</kbd> | <kbd>⌃</kbd> <kbd>⌘</kbd> <kbd>F</kbd> | `view.fullScreen` |
 | [Find in the lyrics](lyrics.md#find-in-the-lyrics) | none | none | `view.lyricsFind` |
-| Mini player | <kbd>Ctrl</kbd> <kbd>M</kbd> | <kbd>⌘</kbd> <kbd>M</kbd> | `view.mini` |
+| Mini player | <kbd>Ctrl</kbd> <kbd>M</kbd> | <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>M</kbd> | `view.mini` |
 | [Keep the window on top, or not](desktop.md#keep-the-window-on-top) | none | none | `view.keepOnTop` |
 | Show or hide [floating lyrics](desktop.md#floating-lyrics) | none | none | `view.floatingLyrics` |
 | Lock or unlock [floating lyrics](desktop.md#floating-lyrics) | none | none | `view.floatingLyricsLock` |

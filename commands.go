@@ -63,7 +63,7 @@ func (s *shell) commands() []command {
 		{"go.library", locales.RailLibrary(), "Alt+2", locales.CmdGroupGoTo(), func() { s.navigate("/library") }},
 		{"go.liked", locales.RailLikedSongs(), "Alt+3", locales.CmdGroupGoTo(), func() { s.navigate("/library/liked") }},
 		{"go.downloads", locales.RailDownloads(), "", locales.CmdGroupGoTo(), func() { s.navigate("/library/downloads") }},
-		{"go.computer", locales.CmdGoComputer(), "", locales.CmdGroupGoTo(), func() { s.navigate("/library/computer") }},
+		{"go.computer", onThisDevice(), "", locales.CmdGroupGoTo(), func() { s.navigate("/library/computer") }},
 		{"go.nowPlaying", locales.CmdGoNowPlaying(), "Alt+4", locales.CmdGroupGoTo(), func() { s.navigate("/now-playing") }},
 		{"go.stats", locales.RailStats(), "", locales.CmdGroupGoTo(), func() { s.navigate("/stats") }},
 		{"go.marketplace", locales.RailMarketplace(), "", locales.CmdGroupGoTo(), func() { s.navigate("/marketplace") }},
@@ -77,7 +77,7 @@ func (s *shell) commands() []command {
 		{"view.lyricsStage", locales.CmdViewLyricsStage(), "", locales.CmdGroupView(), s.toggleStage},
 		{"view.lyricsFind", locales.LyricsFind(), "", locales.CmdGroupView(), s.findInLyrics},
 		{"view.palette", locales.CmdViewPalette(), "Mod+K", locales.CmdGroupView(), func() { s.paletteOpen = !s.paletteOpen }},
-		{"view.mini", locales.CmdViewMini(), "Mod+M", locales.CmdGroupView(), s.showMini},
+		{"view.mini", locales.CmdViewMini(), miniKeys(), locales.CmdGroupView(), s.showMini},
 		{"view.keepOnTop", locales.CmdViewKeepOnTop(), "", locales.CmdGroupView(), s.toggleOnTop},
 		{"view.video", locales.CmdViewVideo(), "", locales.CmdGroupView(), s.toggleVideos},
 		{"view.videoLarger", locales.VideoLargerView(), "", locales.CmdGroupView(), s.toggleLargerVideo},
@@ -118,6 +118,13 @@ func (s *shell) commands() []command {
 	if !s.set.YouTubeMusicOn {
 		// Explore is YouTube Music's (#951).
 		cmds = slices.DeleteFunc(cmds, func(c command) bool { return c.id == "go.explore" })
+	}
+	if !canKeepOnTop() {
+		cmds = slices.DeleteFunc(cmds, func(c command) bool { return c.id == "view.keepOnTop" })
+	}
+	if s.phoneWindow() {
+		// A phone's window has no sidebar to collapse (#1292).
+		cmds = slices.DeleteFunc(cmds, func(c command) bool { return c.id == "view.sidebar" })
 	}
 	if onPhone {
 		cmds = slices.DeleteFunc(cmds, func(c command) bool {
@@ -339,7 +346,27 @@ func shortcutLabelOn(goos, s string) string {
 	if macKeys(goos) {
 		return macKeyLabels.Replace(s)
 	}
-	return arrowLabels.Replace(strings.ReplaceAll(s, "Mod+", "Ctrl+"))
+	s = strings.ReplaceAll(s, "Mod+", "Ctrl+")
+	// The Windows key, as the messages about global keys call it.
+	switch goos {
+	case "windows":
+		s = strings.ReplaceAll(s, "Meta+", "Win+")
+	case "linux":
+		s = strings.ReplaceAll(s, "Meta+", "Super+")
+	}
+	return arrowLabels.Replace(s)
+}
+
+// miniKeys are the mini player's keys: Mod+M, but not on macOS, where
+// Cmd+M stays the system's Minimize (#1292).
+func miniKeys() string { return miniKeysOn(runtime.GOOS) }
+
+// miniKeysOn is miniKeys on goos.
+func miniKeysOn(goos string) string {
+	if goos == "darwin" {
+		return "Mod+Shift+M"
+	}
+	return "Mod+M"
 }
 
 // macKeys tells whether goos's keyboards have Apple's keys, where Mod is

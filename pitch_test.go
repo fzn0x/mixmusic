@@ -34,28 +34,47 @@ func TestPitchWords(t *testing.T) {
 	}
 }
 
-// TestPitchCurve puts the slider's knob at the place of each pitch and
-// back, from -24 at its start to 12 at its end, finer near 0: the first
-// semitone up takes more of it than the last.
-func TestPitchCurve(t *testing.T) {
-	lo, hi := placeOfPitch(settings.MinPitch), placeOfPitch(settings.MaxPitch)
-	if math.Abs(lo+1) > 1e-12 || math.Abs(hi-2.0/3) > 1e-12 {
-		t.Errorf("the slider goes from %v to %v", lo, hi)
+// TestPitchSliderSteps drags the pitch slider to places between its steps,
+// in the settings and in the speed button's menu: the pitch kept and the
+// number said are on a step of half a semitone, whatever the place, and
+// a pitch off the steps stays as it is until the slider moves it.
+func TestPitchSliderSteps(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 1000)
+	show(s, tt, "/settings/playback")
+	if !reveal(tt, "Pitch of songs") {
+		t.Fatalf("the pitch's slider isn't in view: %q", tt.Texts())
 	}
-	for k := -480; k <= 240; k++ {
-		v := float64(k) / 20
-		if got := settings.CleanPitch(pitchOfPlace(placeOfPitch(v))); got != v {
-			t.Errorf("%v comes back as %v", v, got)
+	pitch := func() float64 { return s.svc.Preferences.Get().Pitch }
+	slider := func() ui.AccessInfo {
+		a, ok := tt.AccessByRole(ui.RoleSlider, "Pitch of songs")
+		if !ok {
+			t.Fatalf("no slider of the pitch: %q", tt.Texts())
+		}
+		return a
+	}
+	r := slider().Bounds
+	for _, f := range []float32{0.1, 0.237, 0.4, 0.61, 0.83, 0.97} {
+		tt.ClickAt(r.X+f*r.W, r.Y+r.H/2)
+		s.drain()
+		tt.Frame()
+		got := pitch()
+		if n := got / pitchSliderStep; n != math.Round(n) || got < pitchSliderMin || got > pitchSliderMax {
+			t.Errorf("at %v of the slider, the pitch kept is %v", f, got)
+		}
+		if a := slider(); a.Value != pitchWords(got) {
+			t.Errorf("the pitch kept is %v, and the slider reads %q, not %q", got, a.Value, pitchWords(got))
 		}
 	}
-	// Every pitch has places of its own, a step of the knob apart.
-	for u := lo; u < hi; u += pitchFine {
-		if d := pitchOfPlace(u+pitchFine) - pitchOfPlace(u); d >= settings.PitchStep {
-			t.Fatalf("a step of the knob from %v moves the pitch %v", u, d)
+	// One kept before the slider's steps, and past its ends, stays.
+	for _, v := range []float64{2.35, -24} {
+		s.set.Pitch = v
+		s.save()
+		tt.Frame()
+		tt.Frame()
+		if got := pitch(); got != v {
+			t.Errorf("a pitch of %v became %v on its own", v, got)
 		}
-	}
-	if first, last := placeOfPitch(1)-placeOfPitch(0), placeOfPitch(12)-placeOfPitch(11); first < 3*last {
-		t.Errorf("the first semitone takes %v of the slider, the last %v", first, last)
 	}
 }
 
@@ -104,30 +123,29 @@ func TestPitchSettings(t *testing.T) {
 	if got := pitch(); got != 0 || !tt.HasText("Their own pitch.") {
 		t.Errorf("normal keeps %v", got)
 	}
-	// The middle of the slider is a semitone and a half down, finer near
-	// 0; its arrows move it a twentieth of a semitone.
+	// The middle of the slider is 0; its arrows move it half a semitone.
 	r, ok := tt.Find("Pitch of songs")
 	if !ok {
 		t.Fatalf("no slider of the pitch: %q", tt.Texts())
 	}
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.ClickAt(r.X+r.W*3/4, r.Y+r.H/2)
 	s.drain()
 	tt.Frame()
-	if got := pitch(); math.Abs(got+1.5) > 0.15 {
-		t.Errorf("the middle of the slider keeps %v", got)
+	if got := pitch(); math.Abs(got-6) > 0.6 {
+		t.Errorf("three quarters along the slider keeps %v", got)
 	}
 	was := pitch()
 	tt.Key(0, ui.KeyRight)
 	s.drain()
 	tt.Frame()
-	if got := pitch(); got != settings.CleanPitch(was+0.05) {
+	if got := pitch(); got != was+pitchSliderStep {
 		t.Errorf("→ moves %v to %v", was, got)
 	}
 	tt.Key(0, ui.KeyLeft)
 	tt.Key(0, ui.KeyLeft)
 	s.drain()
 	tt.Frame()
-	if got := pitch(); got != settings.CleanPitch(was-0.05) {
+	if got := pitch(); got != was-pitchSliderStep {
 		t.Errorf("← twice moves %v to %v", was, got)
 	}
 

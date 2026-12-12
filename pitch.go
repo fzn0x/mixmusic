@@ -103,42 +103,28 @@ func (s *shell) pitchLocked() string {
 	return ""
 }
 
-// The pitch slider is finer near 0, where a song is moved a little, than
-// near its ends: its knob is at a place u from -1 to 2/3, whose pitch is
-// 6·u + 18·u·|u| semitones, -24 at -1 and 12 at 2/3: the first semitone
-// up takes nearly a fifth of the way to 12, rather than a twelfth. It
-// moves by pitchFine, less than a twentieth of a semitone even at its
-// ends, so that a drag reaches every pitch.
-const pitchFine = 0.001
+// The pitch slider goes from an octave down to one up, as its presets do,
+// by half a semitone: a drag lands on one of 49 clean values, and its
+// label says them with one decimal at most. The pitch itself keeps its
+// finer steps and wider range (settings.PitchStep, MinPitch, MaxPitch):
+// one of the settings from before, or one a plugin sets, off the slider's
+// steps or past its ends, shows at the nearest place of the slider and
+// stays as it is until the slider moves it.
+const (
+	pitchSliderMin  = -12
+	pitchSliderMax  = 12
+	pitchSliderStep = 0.5
+)
 
-// pitchOfPlace is the pitch of the place u of the slider's knob.
-func pitchOfPlace(u float64) float64 { return 6*u + 18*u*math.Abs(u) }
-
-// placeOfPitch is the place of the slider's knob at the pitch v.
-func placeOfPitch(v float64) float64 {
-	if v >= 0 {
-		return (math.Sqrt(36+72*v) - 6) / 36
-	}
-	return (6 - math.Sqrt(36-72*v)) / 36
-}
-
-// pitchSlider is a slider of the pitch of songs, labeled label, and
-// reports whether it changed it: the arrows move it a twentieth of a
-// semitone, and a drag along pitchOfPlace. It is dimmed while locked.
+// pitchSlider is a slider of the pitch of songs, labeled label. A drag
+// and the arrows move it by pitchSliderStep. It is dimmed while locked.
 func (s *shell) pitchSlider(c *ui.Context, key, label string, locked bool) ui.Element {
 	v := s.set.Pitch
-	lo, hi := placeOfPitch(settings.MinPitch), placeOfPitch(settings.MaxPitch)
-	at := placeOfPitch(v)
+	at := min(max(v, pitchSliderMin), pitchSliderMax)
 	u := at
-	slider := ui.Slider(c.Key(key), &u, lo, hi).Step(pitchFine).Label(label).Value(pitchWords(v)).Disabled(locked)
-	if slider.Changed() && !locked {
-		next := pitchOfPlace(u)
-		// The keys move the knob a step, which the pitch moves by one of
-		// its own: Home, End and the pages, further, go where they go.
-		if !slider.Pressed() && math.Abs(u-at) <= 1.5*pitchFine {
-			next = v + math.Copysign(settings.PitchStep, u-at)
-		}
-		s.setPitch(next)
+	slider := ui.Slider(c.Key(key), &u, pitchSliderMin, pitchSliderMax).Step(pitchSliderStep).Label(label).Value(pitchWords(v)).Disabled(locked)
+	if slider.Changed() && !locked && u != at {
+		s.setPitch(u)
 	}
 	return slider
 }

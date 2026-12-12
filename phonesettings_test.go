@@ -36,7 +36,7 @@ func TestPhoneSettingsTabs(t *testing.T) {
 // session, in Settings › Accounts, names Discord too (#662).
 func TestPhoneSettingsFind(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
-	for _, q := range []string{"tray", "show what plays on discord", "backup", "assistants", "listen with friends", "from any app", "settings.json"} {
+	for _, q := range []string{"tray", "show what plays on discord", "assistants", "listen with friends", "from any app", "settings.json"} {
 		for _, phone := range []bool{false, true} {
 			onPhone = phone
 			s := newTestShell(t)

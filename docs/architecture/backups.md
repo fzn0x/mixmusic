@@ -49,3 +49,15 @@ ask for them.
   folder and keeps the last few (`backup.Prune`), deleting only the names
   `backup.AutoName` makes. A folder's problem is a `*backup.FolderError`,
   which the windows tell, and the next start tries again.
+
+## Phones (#1229)
+
+A phone's apps have no paths of other apps' folders, so Back up writes the
+backup in a temporary folder and `saveCopy` (MyGo's `Dialog.SaveCopy`)
+hands it to the system's picker of places, then removes it. Restore opens
+the picker, which gives a copy of the file in the app's temporary folder;
+it goes once the backup is unpacked. The group is in Settings › About, as
+the desktop section is hidden on phones, and has no automatic backups. A
+phone's app never quits itself, so after staging `swapIn` tells the user
+to close MixMusic and open it again, which swaps the restore in at the
+start.

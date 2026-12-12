@@ -64,6 +64,12 @@ func Browse(ctx context.Context, opts BrowseOptions) ([]Receiver, error) {
 	if err != nil {
 		return nil, err
 	}
+	return ReceiversOf(insts), nil
+}
+
+// ReceiversOf makes the receivers of the instances of Service that were
+// found, as a phone's own Bonjour finds them, sorted by name.
+func ReceiversOf(insts []dnssd.Instance) []Receiver {
 	var out []Receiver
 	for _, in := range insts {
 		r := Receiver{Name: in.Name, Host: in.Host, Port: in.Port, Fingerprint: in.Text["fp"]}
@@ -78,7 +84,7 @@ func Browse(ctx context.Context, opts BrowseOptions) ([]Receiver, error) {
 		out = append(out, r)
 	}
 	slices.SortFunc(out, func(a, b Receiver) int { return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)) })
-	return out, nil
+	return out
 }
 
 // The opcodes of the packets, of both versions.

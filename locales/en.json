@@ -10768,6 +10768,10 @@
     }
   },
   "lyricsUnisonFirstTip": "Shows the lyrics in Latin letters too. While it's on, the lyrics of the track playing and its video ID go to Unison, which has Google romanize them with the vowels their script leaves out; until they come, or when they can't, they're made on this computer.",
+  "lyricsVersionNotSynced": "Not synced: the synced lyrics found are of another version of this song.",
+  "@lyricsVersionNotSynced": {
+    "description": "Above the lyrics of a track, when the only synced lyrics found are of another version of the song (the original's for an acoustic version) and show without their times."
+  },
   "lyricsVideoNotSynced": "Not synced: the song's synced lyrics don't match this video.",
   "@lyricsVideoNotSynced": {
     "description": "Above the lyrics of a music video, which its song's synced lyrics don't keep time with."

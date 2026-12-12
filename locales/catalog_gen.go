@@ -34472,6 +34472,24 @@ func (msgs Messages) LyricsUnisonFirstTip() string {
 	return Catalog.Format(msgs.locale, "lyricsUnisonFirstTip", nil)
 }
 
+// LyricsVersionNotSynced says "Not synced: the synced lyrics found are of another version of this song."
+// in the language the app shows.
+//
+// Above the lyrics of a track, when the only synced lyrics found are of
+// another version of the song (the original's for an acoustic version) and
+// show without their times.
+func LyricsVersionNotSynced() string { return In(i18n.Locale()).LyricsVersionNotSynced() }
+
+// LyricsVersionNotSynced says "Not synced: the synced lyrics found are of another version of this song."
+// in the language of msgs.
+//
+// Above the lyrics of a track, when the only synced lyrics found are of
+// another version of the song (the original's for an acoustic version) and
+// show without their times.
+func (msgs Messages) LyricsVersionNotSynced() string {
+	return Catalog.Format(msgs.locale, "lyricsVersionNotSynced", nil)
+}
+
 // LyricsVideoNotSynced says "Not synced: the song's synced lyrics don't match this video."
 // in the language the app shows.
 //

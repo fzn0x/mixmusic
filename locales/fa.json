@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "بیش از حد طول کشید",
   "lyricsTranslatorWaiting": "{translator} در حال ترجمهٔ متن آهنگ است…",
   "lyricsUnisonFirstTip": "متن آهنگ را با حروف لاتین هم نشان می‌دهد. تا وقتی روشن است، متن آهنگ در حال پخش و شناسهٔ ویدیوی آن به Unison می‌رود که آن را با Google، همراه با مصوت‌هایی که خطش نمی‌نویسد، لاتین‌نویسی می‌کند؛ تا رسیدن آن‌ها، یا وقتی نمی‌رسند، روی این رایانه ساخته می‌شوند.",
+  "lyricsVersionNotSynced": "همگام نیست: متن همگامی که پیدا شد مال نسخهٔ دیگری از این آهنگ است.",
   "lyricsVideoNotSynced": "همگام نیست: متن همگام آهنگ با این ویدیو جور نیست.",
   "lyricsYouTubeComment": "دیدگاه",
   "lyricsYouTubeCreatorComment": "دیدگاه سازنده",

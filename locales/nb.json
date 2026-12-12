@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "det tok for lang tid",
   "lyricsTranslatorWaiting": "{translator} oversetter sangteksten …",
   "lyricsUnisonFirstTip": "Viser sangteksten også med latinske bokstaver. Mens den er på, sendes sangteksten til låten som spilles og video-ID-en til Unison, som lar Google romanisere den med vokalene skriftsystemet utelater. Til de kommer, eller når de ikke kan, lages de på denne datamaskinen.",
+  "lyricsVersionNotSynced": "Ikke synkronisert: den synkroniserte teksten som ble funnet, er til en annen versjon av låten.",
   "lyricsVideoNotSynced": "Ikke synkronisert: den synkroniserte teksten til låten passer ikke til denne videoen.",
   "lyricsYouTubeComment": "Kommentar",
   "lyricsYouTubeCreatorComment": "Skaperkommentar",

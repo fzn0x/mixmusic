@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "ci ha messo troppo",
   "lyricsTranslatorWaiting": "{translator} sta traducendo i testi…",
   "lyricsUnisonFirstTip": "Mostra i testi anche in caratteri latini. Finché è attivo, i testi del brano in riproduzione e il suo ID video vanno a Unison, che li fa romanizzare da Google con le vocali che il loro sistema di scrittura omette; finché non arrivano, o quando non è possibile, vengono creati su questo computer.",
+  "lyricsVersionNotSynced": "Non sincronizzato: il testo sincronizzato trovato è di un'altra versione di questo brano.",
   "lyricsVideoNotSynced": "Non sincronizzato: il testo sincronizzato del brano non corrisponde a questo video.",
   "lyricsYouTubeComment": "Commento",
   "lyricsYouTubeCreatorComment": "Commento del creatore",

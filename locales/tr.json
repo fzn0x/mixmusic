@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "çok uzun sürdü",
   "lyricsTranslatorWaiting": "{translator} şarkı sözlerini çeviriyor…",
   "lyricsUnisonFirstTip": "Şarkı sözlerini Latin harfleriyle de gösterir. Açıkken çalan parçanın şarkı sözleri ve video kimliği Unison'a gider; Unison bunları Google'a, yazılarının atladığı ünlülerle latinleştirtir. Onlar gelene kadar ya da gelemezse bu bilgisayarda üretilir.",
+  "lyricsVersionNotSynced": "Eşzamanlı değil: bulunan eşzamanlı sözler bu şarkının başka bir sürümüne ait.",
   "lyricsVideoNotSynced": "Eşzamanlı değil: şarkının eşzamanlı sözleri bu videoya uymuyor.",
   "lyricsYouTubeComment": "Yorum",
   "lyricsYouTubeCreatorComment": "İçerik üreticisi yorumu",

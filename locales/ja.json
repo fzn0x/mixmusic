@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "時間がかかりすぎました",
   "lyricsTranslatorWaiting": "{translator}が歌詞を翻訳しています…",
   "lyricsUnisonFirstTip": "歌詞をラテン文字でも表示します。オンの間は、再生中の曲の歌詞と動画IDがUnisonに送られ、UnisonがGoogleで、その文字体系が表記しない母音を補ってローマ字化します。結果が届くまで、または届かない場合は、このコンピューター上で変換します。",
+  "lyricsVersionNotSynced": "同期していません: 見つかった同期歌詞はこの曲の別バージョンのものです。",
   "lyricsVideoNotSynced": "同期していません: この曲の同期歌詞はこの動画と合いません。",
   "lyricsYouTubeComment": "コメント",
   "lyricsYouTubeCreatorComment": "投稿者のコメント",

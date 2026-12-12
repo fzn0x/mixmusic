@@ -606,10 +606,12 @@ func (c *Catalog) videoID(t media.Track) string {
 }
 
 // lyricsQuery asks for a track: its title without what YouTube adds, as
-// "(Official Video)", and its first artist.
+// "(Official Video)", but with the words that name a version of the song,
+// as "(Acoustic Version)", since its lyrics are timed for that version,
+// and its first artist.
 func lyricsQuery(t media.Track) lyrics.Query {
 	q := lyrics.Query{
-		Title:    match.CleanTitle(t.Title),
+		Title:    match.VersionTitle(t.Title),
 		Duration: time.Duration(t.DurationMs) * time.Millisecond,
 		ISRC:     t.ISRC,
 	}

@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "çox uzun çəkdi",
   "lyricsTranslatorWaiting": "{translator} sözləri tərcümə edir…",
   "lyricsUnisonFirstTip": "Sözləri latın hərfləri ilə də göstərir. Açıq olduqda, oxunan mahnının sözləri və video ID-si Unison'a gedir, o da onları Google vasitəsilə, əlifbalarının yazmadığı saitlərlə latınlaşdırır; onlar gələnə qədər və ya gələ bilmədikdə, bu kompüterdə hazırlanır.",
+  "lyricsVersionNotSynced": "Sinxron deyil: tapılan sinxron sözlər bu mahnının başqa versiyasına aiddir.",
   "lyricsVideoNotSynced": "Sinxron deyil: mahnının sinxron sözləri bu videoya uyğun gəlmir.",
   "lyricsYouTubeComment": "Şərh",
   "lyricsYouTubeCreatorComment": "Müəllif şərhi",

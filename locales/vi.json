@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "mất quá nhiều thời gian",
   "lyricsTranslatorWaiting": "{translator} đang dịch lời bài hát…",
   "lyricsUnisonFirstTip": "Hiển thị cả lời bài hát bằng chữ cái Latin. Khi bật, lời bài hát đang phát và ID video của nó được gửi tới Unison, nơi nhờ Google chuyển sang chữ Latin kèm các nguyên âm mà hệ chữ của chúng bỏ qua; cho đến khi có kết quả, hoặc khi không làm được, chúng được tạo trên máy tính này.",
+  "lyricsVersionNotSynced": "Chưa đồng bộ: lời đồng bộ tìm được là của một phiên bản khác của bài hát này.",
   "lyricsVideoNotSynced": "Chưa đồng bộ: lời đồng bộ của bài hát không khớp với video này.",
   "lyricsYouTubeComment": "Bình luận",
   "lyricsYouTubeCreatorComment": "Bình luận của tác giả",

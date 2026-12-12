@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "එයට වැඩි කාලයක් ගත විය",
   "lyricsTranslatorWaiting": "{translator} ගී පද පරිවර්තනය කරමින් සිටී…",
   "lyricsUnisonFirstTip": "ලතින් අකුරෙන් ද ගී පද පෙන්වයි. එය සක්‍රිය අතරතුර, වාදනය වන ගීතයේ ගී පද සහ එහි වීඩියෝ ID, Google ලවා ඒවායේ අක්ෂර ක්‍රමය අතහරින ස්වර සමඟ ඒවා රෝමානුකරණය කරවන Unison වෙත යයි; ඒවා පැමිණෙන තුරු, හෝ පැමිණිය නොහැකි විට, ඒවා මෙම පරිගණකයේ සෑදේ.",
+  "lyricsVersionNotSynced": "සමමුහුර්ත නැත: හමු වූ සමමුහුර්ත ගී පද මෙම ගීතයේ වෙනත් අනුවාදයකට අයත් ය.",
   "lyricsVideoNotSynced": "සමමුහුර්ත නැත: ගීතයේ සමමුහුර්ත ගී පද මෙම වීඩියෝවට නොගැළපේ.",
   "lyricsYouTubeComment": "අදහස",
   "lyricsYouTubeCreatorComment": "නිර්මාපක අදහස",

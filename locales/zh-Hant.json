@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "耗時過久",
   "lyricsTranslatorWaiting": "{translator} 正在翻譯歌詞…",
   "lyricsUnisonFirstTip": "也會以拉丁字母顯示歌詞。開啟時，正在播放曲目的歌詞及其影片 ID 會傳送到 Unison，由 Google 補上其文字系統省略的母音再轉寫；在轉寫結果送達之前，或無法取得時，會在這部電腦上產生。",
+  "lyricsVersionNotSynced": "未同步：找到的同步歌詞屬於這首歌的另一個版本。",
   "lyricsVideoNotSynced": "未同步：這首歌的同步歌詞與此影片對不上。",
   "lyricsYouTubeComment": "留言",
   "lyricsYouTubeCreatorComment": "創作者留言",

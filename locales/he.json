@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "זה לקח יותר מדי זמן",
   "lyricsTranslatorWaiting": "{translator} מתרגם את מילות השיר…",
   "lyricsUnisonFirstTip": "מציג את מילות השיר גם באותיות לטיניות. כשהאפשרות פועלת, מילות השיר של הרצועה המושמעת ומזהה הסרטון שלה נשלחים אל Unison, ש-Google מתעתקת עבורו אותן עם התנועות שהכתב שלהן משמיט. עד שהן מגיעות, או כשאי אפשר, הן נוצרות במחשב הזה.",
+  "lyricsVersionNotSynced": "לא מסונכרן: מילות השיר המסונכרנות שנמצאו הן של גרסה אחרת של השיר הזה.",
   "lyricsVideoNotSynced": "לא מסונכרן: מילות השיר המסונכרנות לא תואמות לסרטון הזה.",
   "lyricsYouTubeComment": "תגובה",
   "lyricsYouTubeCreatorComment": "תגובת היוצר",

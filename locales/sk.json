@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "trvalo to príliš dlho",
   "lyricsTranslatorWaiting": "Prekladač {translator} prekladá texty…",
   "lyricsUnisonFirstTip": "Zobrazí texty aj v latinke. Kým je zapnutá, texty prehrávanej skladby a ID jej videa sa odosielajú do Unison, ktorý ich nechá romanizovať Google so samohláskami, ktoré ich písmo vynecháva; kým nepríde odpoveď, alebo keď nemôže prísť, vytvoria sa v tomto počítači.",
+  "lyricsVersionNotSynced": "Nesynchronizované: nájdené synchronizované texty patria inej verzii tejto skladby.",
   "lyricsVideoNotSynced": "Nesynchronizované: synchronizované texty skladby nezodpovedajú tomuto videu.",
   "lyricsYouTubeComment": "Komentár",
   "lyricsYouTubeCreatorComment": "Komentár autora",

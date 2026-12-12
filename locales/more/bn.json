@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "অনেক সময় লেগেছে",
   "lyricsTranslatorWaiting": "{translator} লিরিক্স অনুবাদ করছে…",
   "lyricsUnisonFirstTip": "লিরিক্স লাতিন অক্ষরেও দেখায়। এটি চালু থাকলে বাজতে থাকা গানের লিরিক্স ও তার ভিডিও ID Unison-এ যায়, যা Google দিয়ে সেগুলো রোমানাইজ করায়, লিপিতে বাদ পড়া স্বরবর্ণসহ; সেগুলো আসার আগে, বা না এলে, এই কম্পিউটারেই তৈরি হয়।",
+  "lyricsVersionNotSynced": "সিঙ্ক নয়: পাওয়া সিঙ্ক করা লিরিক্স এই গানের অন্য একটি সংস্করণের।",
   "lyricsVideoNotSynced": "সিঙ্ক নয়: গানের সিঙ্ক করা লিরিক্স এই ভিডিওর সঙ্গে মেলে না।",
   "lyricsYouTubeComment": "মন্তব্য",
   "lyricsYouTubeCreatorComment": "নির্মাতার মন্তব্য",

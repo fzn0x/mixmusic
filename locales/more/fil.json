@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "inabot ito nang masyadong matagal",
   "lyricsTranslatorWaiting": "Isinasalin ng {translator} ang lyrics…",
   "lyricsUnisonFirstTip": "Ipinapakita rin ang lyrics sa mga letrang Latin. Habang naka-on ito, napupunta sa Unison ang lyrics ng tumutugtog na track at ang video ID nito, na ipinapa-romanize sa Google gamit ang mga patinig na hindi isinusulat ng script nila; hanggang dumating ang mga ito, o kapag hindi nila magawa, ginagawa ang mga ito sa computer na ito.",
+  "lyricsVersionNotSynced": "Hindi naka-sync: ang nakitang naka-sync na lyrics ay sa ibang bersyon ng kantang ito.",
   "lyricsVideoNotSynced": "Hindi naka-sync: hindi tugma sa video na ito ang naka-sync na lyrics ng kanta.",
   "lyricsYouTubeComment": "Komento",
   "lyricsYouTubeCreatorComment": "Komento ng lumikha",

@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "ረጅም ጊዜ ወሰደ",
   "lyricsTranslatorWaiting": "{translator} ግጥሙን በመተርጎም ላይ ነው…",
   "lyricsUnisonFirstTip": "ግጥሙን በላቲን ፊደላትም ያሳያል። በርቶ ሳለ የሚጫወተው ትራክ ግጥምና የቪዲዮ IDው ወደ Unison ይሄዳሉ፣ እሱም Google ፊደላቸው በሚተዋቸው አናባቢዎች በላቲን ፊደል እንዲጽፋቸው ያደርጋል፤ እስኪመጡ ድረስ፣ ወይም ካልቻሉ፣ በዚህ ኮምፒውተር ላይ ይሠራሉ።",
+  "lyricsVersionNotSynced": "አልተመሳሰለም፦ የተገኘው የተመሳሰለ ግጥም የዚህ ዘፈን ሌላ ስሪት ነው።",
   "lyricsVideoNotSynced": "አልተመሳሰለም፦ የዘፈኑ የተመሳሰለ ግጥም ከዚህ ቪዲዮ ጋር አይገጥምም።",
   "lyricsYouTubeComment": "አስተያየት",
   "lyricsYouTubeCreatorComment": "የፈጣሪ አስተያየት",

@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "시간이 너무 오래 걸렸습니다",
   "lyricsTranslatorWaiting": "{translator}이(가) 가사를 번역하는 중…",
   "lyricsUnisonFirstTip": "가사를 로마자로도 표시합니다. 켜져 있는 동안 재생 중인 곡의 가사와 동영상 ID가 Unison으로 전송되며, Unison이 해당 문자가 표기하지 않는 모음을 넣어 Google로 로마자 변환을 합니다. 결과가 도착하기 전이나 변환할 수 없을 때는 이 컴퓨터에서 변환합니다.",
+  "lyricsVersionNotSynced": "동기화되지 않음: 찾은 싱크 가사는 이 곡의 다른 버전 것입니다.",
   "lyricsVideoNotSynced": "동기화되지 않음: 이 곡의 싱크 가사가 이 동영상과 맞지 않습니다.",
   "lyricsYouTubeComment": "댓글",
   "lyricsYouTubeCreatorComment": "크리에이터 댓글",

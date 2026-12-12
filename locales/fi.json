@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "se kesti liian kauan",
   "lyricsTranslatorWaiting": "{translator} kääntää sanoituksia…",
   "lyricsUnisonFirstTip": "Näyttää sanoitukset myös latinalaisin kirjaimin. Kun se on päällä, soivan kappaleen sanoitukset ja sen videotunnus lähetetään Unisonille, joka antaa Googlen translitteroida ne vokaaleilla, jotka niiden kirjoitusjärjestelmä jättää pois. Siihen asti, kun ne tulevat, tai jos ne eivät tule, ne tehdään tällä tietokoneella.",
+  "lyricsVersionNotSynced": "Ei synkronoitu: löydetyt synkronoidut sanoitukset ovat kappaleen toisesta versiosta.",
   "lyricsVideoNotSynced": "Ei synkronoitu: kappaleen synkronoidut sanoitukset eivät sovi tähän videoon.",
   "lyricsYouTubeComment": "Kommentti",
   "lyricsYouTubeCreatorComment": "Tekijän kommentti",

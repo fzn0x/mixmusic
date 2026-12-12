@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "terlalu lama",
   "lyricsTranslatorWaiting": "{translator} sedang menerjemahkan lirik…",
   "lyricsUnisonFirstTip": "Menampilkan lirik dalam huruf Latin juga. Selama menyala, lirik lagu yang diputar dan ID videonya dikirim ke Unison, yang meminta Google meromanisasinya dengan vokal yang tidak ditulis aksaranya; sampai hasilnya datang, atau jika tidak bisa, romanisasi dibuat di komputer ini.",
+  "lyricsVersionNotSynced": "Tidak tersinkron: lirik tersinkron yang ditemukan milik versi lain dari lagu ini.",
   "lyricsVideoNotSynced": "Tidak tersinkron: lirik tersinkron lagu ini tidak cocok dengan video ini.",
   "lyricsYouTubeComment": "Komentar",
   "lyricsYouTubeCreatorComment": "Komentar kreator",

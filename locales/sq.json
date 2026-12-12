@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "zgjati shumë",
   "lyricsTranslatorWaiting": "{translator} po e përkthen tekstin e këngës…",
   "lyricsUnisonFirstTip": "Shfaq tekstin edhe me shkronja latine. Sa kohë është aktiv, teksti i këngës që luhet dhe ID-ja e videos së saj shkojnë te Unison, që e bën Google ta romanizojë me zanoret që alfabeti i tyre i lë jashtë; derisa të vijnë, ose kur nuk mundet, krijohen në këtë kompjuter.",
+  "lyricsVersionNotSynced": "I pasinkronizuar: teksti i sinkronizuar i gjetur është i një versioni tjetër të kësaj kënge.",
   "lyricsVideoNotSynced": "I pasinkronizuar: teksti i sinkronizuar i këngës nuk përputhet me këtë video.",
   "lyricsYouTubeComment": "Koment",
   "lyricsYouTubeCreatorComment": "Koment i krijuesit",

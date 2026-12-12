@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "tardó demasiado",
   "lyricsTranslatorWaiting": "{translator} está traduciendo la letra…",
   "lyricsUnisonFirstTip": "Muestra también la letra en caracteres latinos. Mientras está activado, la letra de la pista que suena y su ID de vídeo van a Unison, que hace que Google la romanice con las vocales que su escritura omite; hasta que llegan, o cuando no pueden, se generan en este equipo.",
+  "lyricsVersionNotSynced": "Sin sincronizar: la letra sincronizada encontrada es de otra versión de esta canción.",
   "lyricsVideoNotSynced": "Sin sincronizar: la letra sincronizada de la canción no coincide con este vídeo.",
   "lyricsYouTubeComment": "Comentario",
   "lyricsYouTubeCreatorComment": "Comentario del creador",

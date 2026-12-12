@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "trwało to zbyt długo",
   "lyricsTranslatorWaiting": "Tłumacz {translator} tłumaczy tekst…",
   "lyricsUnisonFirstTip": "Pokazuje tekst także alfabetem łacińskim. Gdy jest włączone, tekst odtwarzanego utworu i jego identyfikator wideo trafiają do Unison, który każe Google go zromanizować z samogłoskami, które pomija jego pismo; do czasu ich nadejścia lub gdy się nie da, powstaje na tym komputerze.",
+  "lyricsVersionNotSynced": "Niezsynchronizowany: znaleziony zsynchronizowany tekst należy do innej wersji tej piosenki.",
   "lyricsVideoNotSynced": "Niezsynchronizowany: zsynchronizowany tekst piosenki nie pasuje do tego teledysku.",
   "lyricsYouTubeComment": "Komentarz",
   "lyricsYouTubeCreatorComment": "Komentarz twórcy",

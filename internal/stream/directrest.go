@@ -49,7 +49,7 @@ func (d *Direct) Stream(ctx context.Context, key string, q Quality) (Stream, err
 	if resting {
 		return Stream{}, errDirectPaused
 	}
-	if slow {
+	if slow && !d.alone {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, slowTimeout)
 		defer cancel()
@@ -72,7 +72,9 @@ func (d *Direct) Stream(ctx context.Context, key string, q Quality) (Stream, err
 // that ran out of its time rests it at once, as a new visitor ID wouldn't
 // make an answer come.
 func (d *Direct) count(ctx context.Context, err error, retried bool) (retry bool) {
-	late := err != nil && errors.Is(ctx.Err(), context.DeadlineExceeded)
+	// A route that finds streams alone, on a phone, never rests for being
+	// slow: no other way finds them meanwhile.
+	late := err != nil && !d.alone && errors.Is(ctx.Err(), context.DeadlineExceeded)
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	r := &d.rest
@@ -92,6 +94,11 @@ func (d *Direct) count(ctx context.Context, err error, retried bool) (retry bool
 		return false
 	case !late && !retried:
 		return true
+	}
+	if d.alone {
+		// Resting makes sense where yt-dlp finds streams meanwhile: a phone
+		// has none, and every track would fail for the rest (#1246, #1243).
+		return false
 	}
 	now := d.now()
 	if now.Before(r.until) {

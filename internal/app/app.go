@@ -551,6 +551,9 @@ func New(opts Options) (*App, error) {
 	// asked YouTube's player API: to time one against the other, or to
 	// tell which fails. The API still tells how loud tracks are.
 	direct := stream.NewDirect()
+	if onPhone {
+		direct.SetAlone()
+	}
 	if os.Getenv("MIXMUSIC_YTDLP_ONLY") == "" {
 		a.resolver.Direct = direct
 	} else {

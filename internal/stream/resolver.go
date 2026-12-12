@@ -597,9 +597,7 @@ func (r *Resolver) signedOutWays(ctx context.Context, videoID string, quality Qu
 	start := time.Now()
 	var direct error
 	if r.Direct != nil {
-		dctx, cancel := context.WithTimeout(ctx, directTimeout)
-		s, err := r.Direct.Stream(dctx, videoID, quality)
-		cancel()
+		s, err := r.direct(ctx, videoID, quality)
 		if err == nil {
 			if took := time.Since(start); took > slowResolve {
 				log.Printf("mixmusic: found the stream of %s in %s, through YouTube's player API", videoID, took.Round(10*time.Millisecond))
@@ -623,6 +621,11 @@ func (r *Resolver) signedOutWays(ctx context.Context, videoID string, quality Qu
 				return Stream{}, failure{plain, kind}
 			}
 		}
+		// A phone has no yt-dlp to try after the direct route: why it found
+		// no stream is the answer, in plain words (phoneFailure).
+		if errors.Is(err, tools.ErrPhone) && direct != nil {
+			return Stream{}, phoneFailure(direct)
+		}
 		if direct != nil {
 			return Stream{}, bothFailed{direct, err}
 		}
@@ -638,6 +641,104 @@ func (r *Resolver) signedOutWays(ctx context.Context, videoID string, quality Qu
 	}
 	return s, nil
 }
+
+// direct asks the direct route for a stream. Where it is the only way
+// (Direct.SetAlone), a try that runs out of its time or fails for the
+// network is asked again, which asks YouTube for a new URL, up to
+// aloneTries: one slow answer doesn't fail the track.
+func (r *Resolver) direct(ctx context.Context, videoID string, quality Quality) (Stream, error) {
+	tries, limit := 1, directTimeout
+	if r.Direct.alone {
+		tries, limit = aloneTries, aloneTimeout
+	}
+	var s Stream
+	var err error
+	for i := range tries {
+		if i > 0 {
+			log.Printf("mixmusic: YouTube's player API was too slow for %s (%v); asking again", videoID, loggable(err))
+			t := time.NewTimer(aloneRetryWait)
+			select {
+			case <-t.C:
+			case <-ctx.Done():
+				t.Stop()
+				return Stream{}, err
+			}
+		}
+		dctx, cancel := context.WithTimeout(ctx, limit)
+		s, err = r.Direct.Stream(dctx, videoID, quality)
+		cancel()
+		if err == nil || ctx.Err() != nil || !slowNetwork(err) {
+			break
+		}
+	}
+	return s, err
+}
+
+// aloneTimeout is _aloneTimeout, unless a test shortens it.
+var aloneTimeout = _aloneTimeout
+
+// aloneRetryWait is the pause before the direct route asks again, where it
+// is the only way; tests shorten it.
+var aloneRetryWait = 500 * time.Millisecond
+
+// slowNetwork reports whether err tells that the network was too slow or
+// failed, not that YouTube refused.
+func slowNetwork(err error) bool {
+	return errors.Is(err, context.DeadlineExceeded) || IsNetwork(err)
+}
+
+// phoneFailure is why a phone found no stream, of the error of the direct
+// route, which is the only way there: the network was too slow (slowError),
+// YouTube said why in plain words, YouTube gave no audio the engine plays,
+// or it refused, which is the rest. None names yt-dlp, which phones lack.
+func phoneFailure(direct error) error { return onPhone{phoneWhy(direct)} }
+
+// onPhone is a phone's failure to find a stream. It is still tools.ErrPhone
+// to errors.Is, for the downloads, which tell phones apart; the windows
+// tell its reason.
+type onPhone struct{ why error }
+
+func (e onPhone) Error() string   { return e.why.Error() }
+func (e onPhone) Unwrap() []error { return []error{e.why, tools.ErrPhone} }
+
+// phoneWhy is the reason of phoneFailure.
+func phoneWhy(direct error) error {
+	var told playabilityError
+	switch {
+	case slowNetwork(direct):
+		return slowError{direct}
+	case errors.As(direct, &told):
+		if plain, kind := plainError(told.Reason); plain != "" {
+			return failure{plain, kind}
+		}
+		if !told.botCheck() {
+			return noFormat
+		}
+	case errors.Is(direct, errNoStream), errors.Is(direct, errNoDirectURL), errors.Is(direct, errNoLiveStream):
+		return noFormat
+	}
+	return refusedError{direct}
+}
+
+// noFormat is the failure of a video YouTube gave no audio of the engine
+// plays; the windows tell it as ReasonNoFormat.
+var noFormat = failure{"YouTube gave no audio for this track; updating yt-dlp in Settings › Playback often fixes it", nil}
+
+// refusedError is a phone's direct route turned down: ReasonRefused.
+type refusedError struct{ direct error }
+
+func (e refusedError) Error() string        { return e.direct.Error() }
+func (e refusedError) Unwrap() error        { return e.direct }
+func (e refusedError) Is(target error) bool { return target == errExpired }
+
+// slowError is why a phone found no stream: YouTube's player API, the only
+// way there, didn't answer in time, or the network failed, even asked
+// again. The windows tell it as ReasonStalled, in plain words.
+type slowError struct{ direct error }
+
+func (e slowError) Error() string        { return e.direct.Error() }
+func (e slowError) Unwrap() error        { return e.direct }
+func (e slowError) Is(target error) bool { return target == errStalled }
 
 // findsSurround reports whether yt-dlp can find the 5.1 surround audio
 // YouTube's player API tells only of: its URL plays once yt-dlp solved a

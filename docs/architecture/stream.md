@@ -48,6 +48,12 @@
   30 minutes, until it finds a stream. A try that runs out of its time
   counts as a refusal, without the new visitor ID, and the one after it
   is bounded by `slowTimeout`, 2 s, rather than the resolver's 4 s.
+  On phones, which run no yt-dlp, the route is alone (`Direct.SetAlone`):
+  a try gets `aloneTimeout`, 20 s, `Resolver.direct` asks again, for a new
+  URL, when one runs out of its time or the network fails, up to
+  `aloneTries`, 3, and slowness never rests the route. A track that
+  still finds no stream tells that the connection was too slow
+  (`ReasonStalled`), never yt-dlp.
   The URL of a track's stream names each of YouTube's servers that hold
   it: when one doesn't connect within 3 seconds, the TLS handshake
   included, the stream's requests, and the direct route's check of it,

@@ -597,9 +597,7 @@ func (r *Resolver) signedOutWays(ctx context.Context, videoID string, quality Qu
 	start := time.Now()
 	var direct error
 	if r.Direct != nil {
-		dctx, cancel := context.WithTimeout(ctx, directTimeout)
-		s, err := r.Direct.Stream(dctx, videoID, quality)
-		cancel()
+		s, err := r.direct(ctx, videoID, quality)
 		if err == nil {
 			if took := time.Since(start); took > slowResolve {
 				log.Printf("mixmusic: found the stream of %s in %s, through YouTube's player API", videoID, took.Round(10*time.Millisecond))
@@ -623,6 +621,11 @@ func (r *Resolver) signedOutWays(ctx context.Context, videoID string, quality Qu
 				return Stream{}, failure{plain, kind}
 			}
 		}
+		// A phone has no yt-dlp to try after a network that was too slow:
+		// the slowness is why, not yt-dlp.
+		if errors.Is(err, tools.ErrPhone) && direct != nil && slowNetwork(direct) {
+			return Stream{}, slowError{direct}
+		}
 		if direct != nil {
 			return Stream{}, bothFailed{direct, err}
 		}
@@ -638,6 +641,60 @@ func (r *Resolver) signedOutWays(ctx context.Context, videoID string, quality Qu
 	}
 	return s, nil
 }
+
+// direct asks the direct route for a stream. Where it is the only way
+// (Direct.SetAlone), a try that runs out of its time or fails for the
+// network is asked again, which asks YouTube for a new URL, up to
+// aloneTries: one slow answer doesn't fail the track.
+func (r *Resolver) direct(ctx context.Context, videoID string, quality Quality) (Stream, error) {
+	tries, limit := 1, directTimeout
+	if r.Direct.alone {
+		tries, limit = aloneTries, aloneTimeout
+	}
+	var s Stream
+	var err error
+	for i := range tries {
+		if i > 0 {
+			log.Printf("mixmusic: YouTube's player API was too slow for %s (%v); asking again", videoID, loggable(err))
+			t := time.NewTimer(aloneRetryWait)
+			select {
+			case <-t.C:
+			case <-ctx.Done():
+				t.Stop()
+				return Stream{}, err
+			}
+		}
+		dctx, cancel := context.WithTimeout(ctx, limit)
+		s, err = r.Direct.Stream(dctx, videoID, quality)
+		cancel()
+		if err == nil || ctx.Err() != nil || !slowNetwork(err) {
+			break
+		}
+	}
+	return s, err
+}
+
+// aloneTimeout is _aloneTimeout, unless a test shortens it.
+var aloneTimeout = _aloneTimeout
+
+// aloneRetryWait is the pause before the direct route asks again, where it
+// is the only way; tests shorten it.
+var aloneRetryWait = 500 * time.Millisecond
+
+// slowNetwork reports whether err tells that the network was too slow or
+// failed, not that YouTube refused.
+func slowNetwork(err error) bool {
+	return errors.Is(err, context.DeadlineExceeded) || IsNetwork(err)
+}
+
+// slowError is why a phone found no stream: YouTube's player API, the only
+// way there, didn't answer in time, or the network failed, even asked
+// again. The windows tell it as ReasonStalled, in plain words.
+type slowError struct{ direct error }
+
+func (e slowError) Error() string        { return e.direct.Error() }
+func (e slowError) Unwrap() error        { return e.direct }
+func (e slowError) Is(target error) bool { return target == errStalled }
 
 // findsSurround reports whether yt-dlp can find the 5.1 surround audio
 // YouTube's player API tells only of: its URL plays once yt-dlp solved a

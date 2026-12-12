@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com ਉੱਤੇ ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਡਿਵੈਲਪਰ ਟੂਲ ਵਿੱਚ, ਆਪਣੀ sp_dc ਕੂਕੀ ਦਾ ਮੁੱਲ (ਜਾਂ sp_dc=… ਵਾਲਾ Cookie ਹੈਡਰ) ਕਾਪੀ ਕਰੋ ਅਤੇ ਇੱਥੇ ਪੇਸਟ ਕਰੋ।",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc ਕੂਕੀ",
   "accountSettingsSpotifyPasteSPDCTitle": "ਆਪਣੀ sp_dc ਕੂਕੀ ਪੇਸਟ ਕਰੋ",
+  "accountSettingsSpotifyPhoneWhy": "ਫ਼ੋਨ 'ਤੇ Spotify ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਨ ਦਾ ਸਭ ਤੋਂ ਸੌਖਾ ਤਰੀਕਾ ਕੰਪਿਊਟਰ ਤੋਂ ਸਾਈਨ ਇਨ ਕਰਨਾ ਹੈ: ਰਿਮੋਟ ਕੰਟਰੋਲ ਵਿੱਚ ਇੱਕ ਨੂੰ ਜੋੜੋ, ਫਿਰ ਉਸ ਤੋਂ ਸਾਈਨ ਇਨ ਕਰੋ। ਨਹੀਂ ਤਾਂ ਆਪਣਾ Client ID ਵਰਤੋ। ਫ਼ੋਨ 'ਤੇ ਹੀ ਸਾਈਨ ਇਨ ਕਰਨਾ ਉਦੋਂ ਆਵੇਗਾ ਜਦੋਂ ਸਿਸਟਮ ਇਜਾਜ਼ਤ ਦੇਵੇਗਾ।",
   "accountSettingsSpotifyRedirect": "ਇਸ ਵਿੱਚ ਇਹ ਰੀਡਾਇਰੈਕਟ URI ਸ਼ਾਮਲ ਕਰੋ: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify ਨੇ ਸਾਈਨ ਇਨ ਨਾਮਨਜ਼ੂਰ ਕੀਤਾ",
   "accountSettingsSpotifySignIn": "Spotify ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰੋ",

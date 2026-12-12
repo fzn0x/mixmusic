@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com-ում դիտարկիչի մշակողի գործիքներից պատճենեք Ձեր sp_dc քուքիի արժեքը (կամ sp_dc=… պարունակող Cookie վերնագիր) և տեղադրեք այստեղ։",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify-ի sp_dc քուքի",
   "accountSettingsSpotifyPasteSPDCTitle": "Տեղադրեք Ձեր sp_dc քուքին",
+  "accountSettingsSpotifyPhoneWhy": "Հեռախոսով Spotify մուտք գործելու ամենահեշտ ձևը համակարգչից մուտք գործելն է. զուգակցեք մեկը «Հեռակառավարում» բաժնում, հետո մուտք գործեք դրանից։ Հակառակ դեպքում օգտագործեք ձեր սեփական Client ID-ն։ Հենց հեռախոսում մուտք գործելը կգա, երբ համակարգը թույլ տա։",
   "accountSettingsSpotifyRedirect": "Ավելացրեք դրան այս վերահղման URI-ն՝ {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify-ը մերժեց մուտքը",
   "accountSettingsSpotifySignIn": "Մուտք գործել Spotify",

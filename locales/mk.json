@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Во алатките за програмери на Вашиот прелистувач на open.spotify.com, копирајте ја вредноста на колачето sp_dc (или заглавие Cookie што содржи sp_dc=…) и залепете ја овде.",
   "accountSettingsSpotifyPasteSPDCLabel": "Колаче sp_dc на Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Залепете го Вашето колаче sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "Најлесниот начин да се најавите на Spotify на телефон е од компјутер: спарете еден во „Далечинско управување“ и најавете се од него. Инаку користете сопствен Client ID. Најавата на самиот телефон ќе дојде кога системот ќе го дозволи.",
   "accountSettingsSpotifyRedirect": "Додајте ја оваа URI-адреса за пренасочување: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify ја одби најавата",
   "accountSettingsSpotifySignIn": "Најавете се на Spotify",

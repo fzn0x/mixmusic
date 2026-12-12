@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "W narzędziach deweloperskich przeglądarki na open.spotify.com skopiuj wartość pliku cookie sp_dc (albo nagłówek Cookie zawierający sp_dc=…) i wklej ją tutaj.",
   "accountSettingsSpotifyPasteSPDCLabel": "Plik cookie sp_dc Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Wklej swój plik cookie sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "Najłatwiej zalogować się do Spotify na telefonie z komputera: sparuj jeden w sekcji „Zdalne sterowanie” i zaloguj się z niego. Inaczej użyj własnego identyfikatora klienta. Logowanie na samym telefonie pojawi się, gdy system na to pozwoli.",
   "accountSettingsSpotifyRedirect": "Dodaj do niej ten URI przekierowania: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify odrzuciło logowanie",
   "accountSettingsSpotifySignIn": "Zaloguj się w Spotify",

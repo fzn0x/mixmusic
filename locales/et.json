@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Kopeeri open.spotify.com-is brauseri arendaja tööriistadest oma sp_dc küpsise väärtus (või Cookie päis, milles on sp_dc=…) ja kleebi see siia.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc küpsis",
   "accountSettingsSpotifyPasteSPDCTitle": "Kleebi oma sp_dc küpsis",
+  "accountSettingsSpotifyPhoneWhy": "Lihtsaim viis Spotifysse telefonis sisse logida on arvutist: seo üks jaotises „Kaugjuhtimine“ ja logi sisse selle kaudu. Muidu kasuta oma Client ID-d. Sisselogimine telefonis endas tuleb siis, kui süsteem seda lubab.",
   "accountSettingsSpotifyRedirect": "Lisa sellele see ümbersuunamise URI: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify keeldus sisselogimisest",
   "accountSettingsSpotifySignIn": "Logi Spotify-sse sisse",

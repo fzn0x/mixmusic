@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Trong công cụ dành cho nhà phát triển của trình duyệt trên open.spotify.com, hãy sao chép giá trị cookie sp_dc của bạn (hoặc tiêu đề Cookie có chứa sp_dc=…) rồi dán vào đây.",
   "accountSettingsSpotifyPasteSPDCLabel": "Cookie sp_dc của Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Dán cookie sp_dc của bạn",
+  "accountSettingsSpotifyPhoneWhy": "Cách dễ nhất để đăng nhập Spotify trên điện thoại là từ máy tính: ghép đôi một máy trong Điều khiển từ xa, rồi đăng nhập từ máy đó. Nếu không, hãy dùng Client ID của riêng bạn. Đăng nhập ngay trên điện thoại sẽ có khi hệ thống cho phép.",
   "accountSettingsSpotifyRedirect": "Thêm URI chuyển hướng này vào ứng dụng: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify đã từ chối đăng nhập",
   "accountSettingsSpotifySignIn": "Đăng nhập vào Spotify",

@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "في أدوات المطوّر في متصفحك على open.spotify.com، انسخ قيمة كوكي sp_dc (أو ترويسة Cookie تحتوي على sp_dc=…) والصقها هنا.",
   "accountSettingsSpotifyPasteSPDCLabel": "كوكي sp_dc من Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "الصق كوكي sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "أسهل طريقة لتسجيل الدخول إلى Spotify على الهاتف هي من حاسوب: اقرن حاسوبًا في «التحكم عن بُعد» ثم سجّل الدخول منه. وإلا فاستخدم معرّف العميل خاصًّا بك. وسيتوفر تسجيل الدخول على الهاتف نفسه حين يسمح النظام بذلك.",
   "accountSettingsSpotifyRedirect": "أضف إليه عنوان إعادة التوجيه هذا: {uri} {copy}",
   "accountSettingsSpotifyRefused": "رفض Spotify تسجيل الدخول",
   "accountSettingsSpotifySignIn": "تسجيل الدخول إلى Spotify",

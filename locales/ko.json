@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com에서 브라우저의 개발자 도구를 열고 sp_dc 쿠키 값(또는 sp_dc=…가 포함된 Cookie 헤더)을 복사해 여기에 붙여넣으세요.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc 쿠키",
   "accountSettingsSpotifyPasteSPDCTitle": "sp_dc 쿠키 붙여넣기",
+  "accountSettingsSpotifyPhoneWhy": "휴대폰에서 Spotify에 로그인하는 가장 쉬운 방법은 컴퓨터에서 로그인하는 것입니다. '원격 제어'에서 컴퓨터를 페어링한 뒤 그 컴퓨터로 로그인하세요. 그렇지 않으면 직접 만든 클라이언트 ID를 사용하세요. 휴대폰 자체에서 로그인하는 기능은 시스템이 허용하는 대로 제공됩니다.",
   "accountSettingsSpotifyRedirect": "이 리디렉션 URI를 앱에 추가하세요: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify가 로그인을 거부했습니다",
   "accountSettingsSpotifySignIn": "Spotify에 로그인",

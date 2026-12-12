@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com ನಲ್ಲಿ ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನ ಡೆವಲಪರ್ ಪರಿಕರಗಳಲ್ಲಿ, ನಿಮ್ಮ sp_dc ಕುಕೀಯ ಮೌಲ್ಯವನ್ನು (ಅಥವಾ sp_dc=… ಇರುವ Cookie ಹೆಡರ್ ಅನ್ನು) ನಕಲಿಸಿ ಮತ್ತು ಇಲ್ಲಿ ಅಂಟಿಸಿ.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc ಕುಕೀ",
   "accountSettingsSpotifyPasteSPDCTitle": "ನಿಮ್ಮ sp_dc ಕುಕೀ ಅಂಟಿಸಿ",
+  "accountSettingsSpotifyPhoneWhy": "ಫೋನ್‌ನಲ್ಲಿ Spotify ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಲು ಸುಲಭವಾದ ದಾರಿ ಕಂಪ್ಯೂಟರ್‌ನಿಂದ ಸೈನ್ ಇನ್ ಮಾಡುವುದು: ರಿಮೋಟ್ ಕಂಟ್ರೋಲ್ ನಲ್ಲಿ ಒಂದನ್ನು ಜೋಡಿಸಿ, ನಂತರ ಅದರಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ. ಇಲ್ಲದಿದ್ದರೆ ನಿಮ್ಮದೇ ಆದ Client ID ಬಳಸಿ. ಫೋನ್‌ನಲ್ಲೇ ಸೈನ್ ಇನ್ ಮಾಡುವುದು ಸಿಸ್ಟಮ್ ಅನುಮತಿಸಿದಾಗ ಬರುತ್ತದೆ.",
   "accountSettingsSpotifyRedirect": "ಈ ರೀಡೈರೆಕ್ಟ್ URI ಅನ್ನು ಅದಕ್ಕೆ ಸೇರಿಸಿ: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify ಸೈನ್ ಇನ್ ಅನ್ನು ನಿರಾಕರಿಸಿದೆ",
   "accountSettingsSpotifySignIn": "Spotify ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ",

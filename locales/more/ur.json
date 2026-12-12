@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com پر اپنے براؤزر کے ڈویلپر ٹولز میں اپنی sp_dc کوکی کی ویلیو (یا sp_dc=… والا Cookie ہیڈر) کاپی کریں اور یہاں پیسٹ کریں۔",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify کی sp_dc کوکی",
   "accountSettingsSpotifyPasteSPDCTitle": "اپنی sp_dc کوکی پیسٹ کریں",
+  "accountSettingsSpotifyPhoneWhy": "فون پر Spotify میں سائن اِن کرنے کا سب سے آسان طریقہ کمپیوٹر سے سائن اِن کرنا ہے: ریموٹ کنٹرول میں ایک کو جوڑیں، پھر اس سے سائن اِن کریں۔ ورنہ اپنا Client ID استعمال کریں۔ فون ہی پر سائن اِن کرنا اس وقت آئے گا جب سسٹم اجازت دے گا۔",
   "accountSettingsSpotifyRedirect": "اس میں یہ redirect URI شامل کریں: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify نے سائن اِن مسترد کر دیا",
   "accountSettingsSpotifySignIn": "Spotify میں سائن اِن کریں",

@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "בכלי המפתחים של הדפדפן ב-open.spotify.com, יש להעתיק את הערך של עוגיית sp_dc (או כותרת Cookie שמכילה sp_dc=…) ולהדביק אותו כאן.",
   "accountSettingsSpotifyPasteSPDCLabel": "עוגיית sp_dc של Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "הדבקת עוגיית sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "הדרך הקלה ביותר להתחבר ל-Spotify בטלפון היא מתוך מחשב: צרו זיווג עם אחד ב״שליטה מרחוק״ והתחברו דרכו. אחרת, השתמשו ב-Client ID משלכם. התחברות בטלפון עצמו תגיע כשהמערכת תאפשר זאת.",
   "accountSettingsSpotifyRedirect": "יש להוסיף אליה את כתובת ה-URI להפניה: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify דחתה את ההתחברות",
   "accountSettingsSpotifySignIn": "התחברות ל-Spotify",

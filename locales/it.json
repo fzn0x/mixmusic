@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Negli strumenti per sviluppatori del tuo browser su open.spotify.com, copia il valore del tuo cookie sp_dc (o un’intestazione Cookie che contiene sp_dc=…) e incollalo qui.",
   "accountSettingsSpotifyPasteSPDCLabel": "Cookie sp_dc di Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Incolla il tuo cookie sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "Il modo più semplice per accedere a Spotify su un telefono è da un computer: associane uno in «Controllo remoto» e accedi da lì. Altrimenti usa un ID client tuo. L'accesso sul telefono stesso arriverà quando il sistema lo permetterà.",
   "accountSettingsSpotifyRedirect": "Aggiungi a essa questo URI di reindirizzamento: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify ha rifiutato l’accesso",
   "accountSettingsSpotifySignIn": "Accedi a Spotify",

@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Di alat developer browser Anda pada open.spotify.com, salin nilai cookie sp_dc Anda (atau header Cookie yang berisi sp_dc=…) lalu tempel di sini.",
   "accountSettingsSpotifyPasteSPDCLabel": "Cookie sp_dc Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Tempel cookie sp_dc Anda",
+  "accountSettingsSpotifyPhoneWhy": "Cara termudah masuk ke Spotify di ponsel adalah dari komputer: pasangkan satu di Kendali jarak jauh, lalu masuk dari situ. Jika tidak, pakai Client ID milik Anda sendiri. Masuk langsung di ponsel akan hadir setelah sistem mengizinkannya.",
   "accountSettingsSpotifyRedirect": "Tambahkan URI pengalihan ini ke dalamnya: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify menolak proses masuk",
   "accountSettingsSpotifySignIn": "Masuk ke Spotify",

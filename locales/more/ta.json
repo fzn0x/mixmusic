@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com-இல் உங்கள் உலாவியின் டெவலப்பர் கருவிகளில், உங்கள் sp_dc குக்கீயின் மதிப்பை (அல்லது sp_dc=… உள்ள ஒரு Cookie தலைப்பை) நகலெடுத்து இங்கே ஒட்டவும்.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc குக்கீ",
   "accountSettingsSpotifyPasteSPDCTitle": "உங்கள் sp_dc குக்கீயை ஒட்டு",
+  "accountSettingsSpotifyPhoneWhy": "தொலைபேசியில் Spotify-இல் உள்நுழைய எளிதான வழி கணினியிலிருந்து உள்நுழைவது: தொலைக் கட்டுப்பாடு இல் ஒன்றை இணைத்து, அதன் மூலம் உள்நுழையுங்கள். இல்லையெனில் உங்களுடைய சொந்த Client ID ஐப் பயன்படுத்துங்கள். தொலைபேசியிலேயே உள்நுழைவது கணினி அனுமதிக்கும்போது வரும்.",
   "accountSettingsSpotifyRedirect": "இந்த Redirect URI-ஐ அதில் சேர்க்கவும்: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify உள்நுழைவை மறுத்தது",
   "accountSettingsSpotifySignIn": "Spotify-இல் உள்நுழை",

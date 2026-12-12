@@ -293,7 +293,11 @@ func (s *shell) reorderable(c *ui.Context, row ui.Element, uid string, i int) {
 		row.Drag(queueDrag{uid})
 	}
 	if row.Dragging() {
-		row.Opacity(0.4)
+		// The copy that follows the pointer is the row, painted faded: a
+		// ground of its own, as a lifted card's, hides the rows it passes
+		// over, whose titles would show through its own (#1255).
+		k := &s.lk
+		row.Opacity(0.4).Background(col(over(nrgba(k.surface), nrgba(k.bg)))).Radius(k.radiusSm)
 	}
 	if _, over := ui.DragOver[queueDrag](row); over {
 		row.InsetShadow(0, 2, 0, 0, s.lk.accent)

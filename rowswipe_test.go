@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image"
 	"slices"
 	"strings"
 	"testing"
@@ -316,6 +317,70 @@ func TestUpNextPlainDragReorders(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Repeat != was })
 	if got := queueTitlesOf(s); !slices.Equal(got, before) {
 		t.Errorf("a drag with Shift reordered the queue: %q, was %q", got, before)
+	}
+}
+
+// TestUpNextDraggedRowHidesWhatItPasses drags an entry of Up next over
+// the next one, and holds it there: the copy that follows the pointer is
+// opaque, so the title under it doesn't show through its own (#1255).
+func TestUpNextDraggedRowHidesWhatItPasses(t *testing.T) {
+	_, tt := swipeShell(t)
+	// A short title, up over a long one: the long one's end has no ink of
+	// the short one's to hide behind. The test plays the third, which
+	// doesn't move.
+	from, over := testTracks[4], testTracks[3]
+	fx, fy := rowOf(t, tt, from.Title)
+	_, oy := rowOf(t, tt, over.Title)
+	under, ok := tt.Find(over.Title)
+	if !ok {
+		t.Fatalf("no %q", over.Title)
+	}
+	// A copy: the tester draws the next frames in the same pixels.
+	img := tt.Image()
+	rest := &image.RGBA{Pix: slices.Clone(img.Pix), Stride: img.Stride, Rect: img.Rect}
+	tt.Press(fx, fy)
+	tt.Frame()
+	for i := float32(1); i <= 10; i++ {
+		tt.Move(fx, fy+(oy-fy)*i/10)
+		tt.Advance(16 * time.Millisecond)
+	}
+	tt.Frame()
+	held := tt.Image()
+	defer tt.Release(fx, oy)
+	// The copy lies on the entry under it, as the pointer moved. Where the
+	// title under it has ink and the dragged row has none, a few pixels
+	// around too, as the copy may lie a fraction of a pixel off, the title
+	// under it shows faded through the copy, never at its own strength.
+	b := image.Rect(int(under.X), int(under.Y), int(under.X+under.W), int(under.Y+under.H))
+	dy := int(fy - oy)
+	inked := func(m *image.RGBA, x, y int) bool { c := m.RGBAAt(x, y); return max(c.R, c.G, c.B) > 150 }
+	near := func(x, y int) bool {
+		for j := -2; j <= 2; j++ {
+			for i := -2; i <= 2; i++ {
+				if c := rest.RGBAAt(x+i, y+dy+j); max(c.R, c.G, c.B) > 60 {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	ink, shown := 0, 0
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			if !inked(rest, x, y) || near(x, y) {
+				continue
+			}
+			ink++
+			if c := held.RGBAAt(x, y); max(c.R, c.G, c.B) > 128 {
+				shown++
+			}
+		}
+	}
+	if ink < 20 {
+		t.Fatalf("%q has %d pixels of ink apart from %q's: not enough to tell", over.Title, ink, from.Title)
+	}
+	if shown > 0 {
+		t.Errorf("%d of %d pixels of %q show through the dragged row at full strength", shown, ink, over.Title)
 	}
 }
 

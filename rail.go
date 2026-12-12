@@ -133,11 +133,11 @@ type railEntry struct {
 // pages of nav, and those plugins add.
 func (s *shell) railEntries(keys []string, path string) []railEntry {
 	current := section(path)
-	items := s.plugins.SidebarItems()
+	items, pages := s.plugins.SidebarItems(), s.navShown()
 	entries := make([]railEntry, 0, len(keys))
 	for _, key := range keys {
-		if i := slices.IndexFunc(nav, func(n navItem) bool { return n.id == key }); i >= 0 {
-			n := nav[i]
+		if i := slices.IndexFunc(pages, func(n navItem) bool { return n.id == key }); i >= 0 {
+			n := pages[i]
 			entries = append(entries, railEntry{"nav-" + n.id, s.lk.words(n.label()), n.path, icon(n.icon), n.id == current})
 		} else if i := slices.IndexFunc(items, func(it plugins.SidebarItem) bool { return sidePlugin+it.ID == key }); i >= 0 {
 			it := items[i]

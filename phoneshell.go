@@ -278,7 +278,7 @@ func (s *shell) morePages() []navItem {
 			pages = append(pages, navItem{"podcasts", locales.LibraryPodcasts, "mic", "/library/podcasts"})
 		case "settings":
 			// The computers the phone controls (#900).
-			pages = append(pages, navItem{"remote", locales.RemoteTitle, "devices", remoteComputersPath})
+			pages = append(pages, remoteNav)
 		}
 		pages = append(pages, n)
 	}

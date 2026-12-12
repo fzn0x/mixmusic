@@ -161,3 +161,45 @@ func TestPhoneRemoteComputersLookAgain(t *testing.T) {
 		tt.Advance(every)
 	}
 }
+
+// TestRemoteControlOnTabletsAndTV reaches the computers a device controls
+// from the rail of a tablet's two panes, of its computer's layout and of
+// the TV build's 960 by 540, as the phone's More tab does (#1288), and
+// from none where a computer has them in Settings.
+func TestRemoteControlOnTabletsAndTV(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		w, h int
+	}{{"two panes", 800, 1280}, {"the computer's layout", 1280, 800}, {"the TV", 960, 540}} {
+		t.Run(c.name, func(t *testing.T) {
+			defer func(was bool) { onPhone = was }(onPhone)
+			onPhone = true
+			n := remotetest.New()
+			desk := newRemoteShell(t, n, "Desktop")
+			if err := desk.a.Remote().SetOn(true); err != nil {
+				t.Fatal(err)
+			}
+			s := newRemoteShell(t, n, "Tablet")
+			tt := testerOf(t, s, c.w, c.h)
+			show(s, tt, "/library")
+			if s.phone.on {
+				t.Fatalf("%dx%d is the phone's layout", c.w, c.h)
+			}
+			tapOn(t, s, tt, s.lk.words(locales.RemoteTitle()))
+			if s.router.Path() != remoteComputersPath {
+				t.Fatalf("the rail's remote control went to %q", s.router.Path())
+			}
+			untilShown(t, s, tt, "Desktop")
+		})
+	}
+	t.Run("a computer", func(t *testing.T) {
+		defer func(was bool) { onPhone = was }(onPhone)
+		onPhone = false
+		s := newRemoteShell(t, remotetest.New(), "Desktop")
+		for _, n := range s.navShown() {
+			if n.id == "remote" {
+				t.Fatal("a computer's rail has the phones' remote control")
+			}
+		}
+	})
+}

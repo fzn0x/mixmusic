@@ -82,3 +82,12 @@ an `IntentSender`. `Replace` writes the copy through the song's
 MediaStore address. Before Android 10, and without the module, a song of
 another app can't be changed: `ErrNotAllowed`, which the dialog tells
 before it opens. The tests give `Options.PhoneEdits` a fake.
+
+The system writes in place, so a write that stops halfway would break the
+song. `writeTags` keeps the original first, as a copy in the cache's
+`song-backups` folder (on disk, not in memory: songs are large, and an
+edit may hold many), reads the song back after the write and compares its
+size and SHA-256 with the file written, and on a failure or a mismatch
+writes the original back and checks that the same way. The backup goes
+only then; if the song can't be put back, it stays, and the error
+(`errorTagsBackupKept`) says where.

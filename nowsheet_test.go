@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -9,6 +10,8 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
@@ -321,5 +324,38 @@ func TestPhoneLyricsRank(t *testing.T) {
 	tt.Advance(time.Second)
 	if w, was := width(box(11)), width(box(10)); !near(w, 1) || !near(was, restScale) {
 		t.Errorf("at line 11, lines 10 and 11 are drawn at %v and %v of their size, want %v and 1", was, w, restScale)
+	}
+}
+
+// TestPhoneSheetConnectDevices offers Spotify Connect's devices in the
+// sheet's button row, as the player bar of a computer does, only while
+// Spotify plays on Connect, and lists the devices in the same picker.
+func TestPhoneSheetConnectDevices(t *testing.T) {
+	s, tt := sheetShell(t)
+	label := locales.PlayerDevices()
+	if _, ok := tt.Find(label); ok {
+		t.Fatal("a devices button while Spotify doesn't play on Connect")
+	}
+	if _, err := s.svc.Preferences.Update(func(st *settings.Settings) {
+		st.SpotifyOn = true
+		st.SpotifyPlayback = settings.SpotifyPlaybackConnect
+	}); err != nil {
+		t.Fatal(err)
+	}
+	s.refresh()
+	s.drain()
+	tt.Frame()
+	settle(tt)
+	// What Spotify answers, which the test's closed proxy can't.
+	s.loads["devices"] = &loaded[[]spotify.Device]{done: true, value: []spotify.Device{{ID: "phone", Name: "Kitchen speaker", Active: true}}}
+	r, ok := tt.Find(label)
+	if !ok {
+		t.Fatalf("no %q: %q", label, tt.Texts())
+	}
+	tt.FingerDown(r.X+r.W/2, r.Y+r.H/2)
+	tt.FingerUp(r.X+r.W/2, r.Y+r.H/2)
+	want := []string{locales.PlayerDeviceDefault(), locales.PlayerDeviceActive("Kitchen speaker")}
+	if got := tt.Menu(); !slices.Equal(got, want) {
+		t.Errorf("menu %q, want %q", got, want)
 	}
 }

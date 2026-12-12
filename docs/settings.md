@@ -148,7 +148,7 @@ Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), whi
 See [the speed of songs and podcasts](playing-music.md#speed).
 
 - **Songs** and **Podcasts**, each from 0.2× to 3× by 0.01, at the tracks' own pitch, with **normal** to go back to 1×.
-  - Under Songs, **[Pitch](playing-music.md#pitch)**, from 24 semitones down to 12 up by 0.05, with a semitone down and up and **normal**.
+  - Under Songs, **[Pitch](playing-music.md#pitch)**, a slider from 12 semitones down to 12 up by half a semitone (a pitch set finer, down to 24 down, stays), with a semitone down and up and **normal**.
   - Under Songs, **Keep the pitch**, on at first: off, a song's speed moves its pitch too, as a record's does.
 - Below them, **Skip back** and **Skip forward**, how far an episode's [skip buttons](podcasts.md#skip-back-and-forward) and arrow keys move: 5, 10, 15, 30 or 60 seconds, 15 and 30 at first.
 - **[Skip silence](playing-music.md#skip-silence)**, off at first.

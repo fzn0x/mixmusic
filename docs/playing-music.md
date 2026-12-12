@@ -307,7 +307,7 @@ Spotify plays its own tracks and episodes at their own speed, in MixMusic or on 
 
 Songs play higher or lower than their own pitch, at any speed: from 24 semitones down to 12 up, by 0.05 of a semitone (5 cents), 0 at first.
 
-- **Settings › Playback › Speed › Pitch,** under Songs, tells the pitch in semitones and as a ratio, as "+2 semitones, 1.122×". The minus and plus buttons move it a semitone, the slider's arrow keys 0.05, and the slider is finer near 0. **normal** puts back the songs' own pitch.
+- **Settings › Playback › Speed › Pitch,** under Songs, tells the pitch in semitones and as a ratio, as "+2 semitones, 1.122×". The minus and plus buttons move it a semitone, the slider goes from 12 semitones down to 12 up by half a semitone, as do its arrow keys. A pitch set before in finer steps, or beyond the slider (down to 24 semitones), stays until you move the slider. **normal** puts back the songs' own pitch.
 - **The speed button's menu** has a pitch slider under the speed, with a semitone down and up beside it, and the presets -12, -7, -5, 0, +5, +7 and +12. The [mini player](desktop.md#the-mini-player)'s menu has them too.
 - **The commands** Pitch up and Pitch down move it a semitone, and Normal pitch sets 0. They have no keys until you give them some in Settings › Shortcuts. Settings' search finds the row by pitch, key, transpose and semitone.
 - **Keep the pitch,** a switch under it and on at first, keeps songs at their own pitch at any speed. Off, a song's speed moves its pitch too, as a record's does: 0.5× plays an octave lower, 2× an octave higher, and the pitch you set adds to that. The speed of songs then says their pitch moves with it, and so does the player bar.

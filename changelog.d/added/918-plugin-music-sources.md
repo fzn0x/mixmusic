@@ -6,4 +6,4 @@
   the equalizer, crossfades, Even loudness, the visualizer and the
   offline cache; a track it gives no audio of plays from its recording on
   YouTube Music. `api.secrets` keeps a plugin's sign-in in the system's
-  credential store (#918).
+  credential store, and removing the plugin deletes it (#918).

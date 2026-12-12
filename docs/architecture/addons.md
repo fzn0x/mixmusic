@@ -47,7 +47,11 @@
   `api.secrets` keeps a plugin's secrets as MixMusic keeps its own
   (`internal/app/pluginsecrets.go`): each a `secretStore` of its own,
   "plugin <plugin> <key>" in the credential store, or a file of
-  `plugin-secrets/` where there is none.
+  `plugin-secrets/` where there is none. The store can't list keys, so a
+  secret "plugin <plugin>" lists the ones a plugin kept; `Uninstall`
+  deletes each and the list (`SecretsForget`), as it takes back the
+  plugin's port answers. Its `api.storage` stays; turning it off keeps
+  both.
 - **`internal/plugins`** runs the plugins the user enabled, each in a
   JavaScript runtime of its own, [sobek](https://github.com/grafana/sobek)
   (a fork of goja with ES modules), on a goroutine of its own: their

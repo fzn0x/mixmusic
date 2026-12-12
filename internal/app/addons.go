@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -82,6 +83,11 @@ func (s *Addons) Uninstall(kind addons.Kind, id string) (addons.Inventory, error
 	if kind == addons.KindPlugin {
 		// A plugin installed again later asks again.
 		s.ForgetPluginPorts(id)
+		// So do its secrets, unlike its storage: a sign-in isn't left in
+		// the credential store of a plugin that is gone (#918).
+		if err := s.SecretsForget(id); err != nil {
+			log.Printf("mixmusic: forgetting the secrets of %s: %v", id, err)
+		}
 	}
 	return s.Reload(), nil
 }

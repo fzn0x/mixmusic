@@ -25,9 +25,10 @@ import (
 // on both services for a Spotify song MixMusic found on YouTube Music too,
 // and an image: a card with its cover, title and artist in the colours of
 // the theme, which the system's dialog saves as a PNG, square for a chat
-// or tall for a story. Lyrics have their own (lyricsshare.go). There is no
-// server: the links go to the services' pages, and the image is made on
-// this computer (internal/sharecard).
+// or tall for a story, where it is a sticker on the cover's colours.
+// Lyrics have their own (lyricsshare.go). There is no server: the links go
+// to the services' pages, and the image is made on this computer
+// (internal/sharecard).
 
 // shareLink is a page of a service.
 type shareLink struct{ service, url string }
@@ -206,11 +207,17 @@ func (k *look) cardFamily() sharecard.Family {
 // one did.
 type cardBuilder func(cover image.Image, size sharecard.Size) sharecard.Card
 
-// titleCard builds the card of t in the colours of the current theme: its
-// kind, title and second line under its cover.
+// titleCard builds the card of t in the colours of the current theme. The
+// square one has its kind, title and second line under its cover. The
+// story one is the sticker a story carries (#1280): a panel in the middle
+// with the cover, the title and the artist, and MixMusic's mark at its
+// foot, no kind, on a ground made from the cover's colours.
 func (s *shell) titleCard(t shareTarget) cardBuilder {
 	colors := s.lk.cardColors()
 	return func(cover image.Image, size sharecard.Size) sharecard.Card {
+		if size == sharecard.Story {
+			return storySticker(t, colors, cover, size)
+		}
 		c := sharecard.Card{
 			Size: size, Colors: colors, Cover: cover,
 			Lines: []sharecard.Line{
@@ -224,6 +231,20 @@ func (s *shell) titleCard(t shareTarget) cardBuilder {
 		}
 		return c
 	}
+}
+
+// storySticker is the story card of t: its title, bold up to 3 rows, and
+// its second line up to 2, in a panel with the cover.
+func storySticker(t shareTarget, colors sharecard.Colors, cover image.Image, size sharecard.Size) sharecard.Card {
+	c := sharecard.Card{
+		Size: size, Colors: colors, Cover: cover, Style: sharecard.StyleSticker,
+		Lines: []sharecard.Line{{Text: t.title, Size: 60, Weight: 700, MaxLines: 3}},
+		Mark:  &sharecard.Mark{Logo: cardLogo(), Name: sharecard.Line{Text: "MixMusic", Size: 30, Weight: 700}},
+	}
+	if t.subtitle != "" {
+		c.Lines = append(c.Lines, sharecard.Line{Text: t.subtitle, Size: 42, Weight: 400, MaxLines: 2, Gap: 14})
+	}
+	return c
 }
 
 // saveFileDialog asks the user where to save a file, as MyGo's dialog

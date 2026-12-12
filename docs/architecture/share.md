@@ -23,6 +23,18 @@ go to the services' pages, and cards are drawn on this computer.
   rows go from the end. The foot keeps its place at the bottom. The ground
   is the background, tinted by the accent at the top and plain from 60% of
   the way down, so the foot's corners are exactly the background.
+- **The sticker** (`sticker.go`, `Card.Style = StyleSticker`, #1280) is
+  the story card of a song, album, playlist or mix. The ground is the cover's
+  middle, cut to the card's shape, shrunk to 36 pixels wide, blurred
+  three times with a 3 by 3 box and stretched back up, a little richer
+  and darker; its average colour picks a light or a dark panel (light
+  above 0.55 luminance). The panel is 800 pixels wide at 1080 (a rounded
+  rectangle with a soft shadow, drawn per pixel from its distance), as tall as
+  its content (cover, the first line in the panel's text colour, the others
+  muted, then the `Mark`), and centred. If it doesn't fit 90% of the card,
+  the text shrinks to 55%, then the cover. It renders in about 0.2 s. The
+  square and the other cards keep the poster layout. With no cover the
+  theme's ground is behind the panel.
 - **Scripts.** The bundled faces have Latin letters; Selawik, the
   default, has no Greek or Cyrillic ones. A letter they lack comes from
   `Family.Fallback`, which the app fills with `SystemFallback`: fonts the

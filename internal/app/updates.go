@@ -390,6 +390,8 @@ func (s *System) Restart() { mygo.App.Relaunch() }
 // githubRelease is what GitHub tells of a release.
 type githubRelease struct {
 	TagName     string `json:"tag_name"`
+	Prerelease  bool   `json:"prerelease"`
+	Draft       bool   `json:"draft"`
 	HTMLURL     string `json:"html_url"`
 	PublishedAt string `json:"published_at"`
 	Body        string `json:"body"`
@@ -422,6 +424,12 @@ func latestRelease(ctx context.Context, client *http.Client, api, kind, arch, ru
 	var gh githubRelease
 	if err := json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&gh); err != nil {
 		return Release{}, wordedLater(fmt.Sprintf("reading the newest version: %v", err), locales.UpdatesUnreadable, err)
+	}
+	// GitHub's releases/latest never answers a pre-release or a draft, as
+	// the betas (beta.yml) are; this keeps one out should the address ever
+	// list them.
+	if gh.Prerelease || gh.Draft {
+		return Release{}, wordedLater("reading the newest version: it is a pre-release", locales.UpdatesUnreadable, nil)
 	}
 	version := strings.TrimPrefix(gh.TagName, "v")
 	if version == "" {

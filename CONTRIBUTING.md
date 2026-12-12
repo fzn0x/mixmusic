@@ -373,6 +373,32 @@ out of the README's first launch, docs/troubleshooting.md and the
 website, its FAQ in site/data/faq.toml too. The
 release notes and the cask's caveats leave them out by themselves.
 
+## Beta builds
+
+To let listeners try a change on Android before it ships, start the Beta
+workflow by hand, with the branch, tag or commit to build:
+
+```
+gh workflow run beta.yml -f ref=<branch, tag or commit>
+```
+
+[beta.yml](.github/workflows/beta.yml) builds the phone APKs as the release
+does, signed with the same upload key (`ANDROID_KEYSTORE` and
+`ANDROID_KEYSTORE_PASSWORD`, see [Signing and Homebrew](#signing-and-homebrew)),
+so a beta installs over the app and keeps its data. It publishes a GitHub
+pre-release tagged `beta-<date>-<short commit>`, never marked Latest, with
+the APKs, SHA256SUMS and notes that name the ref, the commit and the pull
+requests since the latest release. The tag doesn't start the release
+workflow (which wants `v*`), and MixMusic's updater reads only
+`releases/latest`, which GitHub never answers with a pre-release, so no
+installed app is offered a beta. The newest five betas stay, and older ones
+and their tags are deleted.
+
+Testers download the newest one at https://mixmusic.functionx.dev/beta
+([site/templates/beta.html](site/templates/beta.html)), which reads GitHub's
+releases API in the browser, or from the pre-releases on GitHub. The page
+says how to go back: install the latest release's APK over the beta.
+
 ## The website
 
 The [website](site/templates/index.html) and the docs' pages are built with

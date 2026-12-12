@@ -4364,6 +4364,24 @@ func (msgs Messages) ArrangeHint() string {
 	return Catalog.Format(msgs.locale, "arrangeHint", nil)
 }
 
+// ArrangeHintRemote says "Press OK on a row's × to hide it. A row you hide waits under Hidden, to show again."
+// in the language the app shows.
+//
+// On a TV, under the title of each list of Settings › Appearance ›
+// Player bar and sidebar: arrangeHint without drags or keys, which a remote
+// doesn't have.
+func ArrangeHintRemote() string { return In(i18n.Locale()).ArrangeHintRemote() }
+
+// ArrangeHintRemote says "Press OK on a row's × to hide it. A row you hide waits under Hidden, to show again."
+// in the language of msgs.
+//
+// On a TV, under the title of each list of Settings › Appearance ›
+// Player bar and sidebar: arrangeHint without drags or keys, which a remote
+// doesn't have.
+func (msgs Messages) ArrangeHintRemote() string {
+	return Catalog.Format(msgs.locale, "arrangeHintRemote", nil)
+}
+
 // ArrangeHintTouch says "Drag a row onto another to move it there. A row you hide waits under Hidden, to show again."
 // in the language the app shows.
 //
@@ -24574,6 +24592,22 @@ func (msgs Messages) HomeEditHint() string {
 	return Catalog.Format(msgs.locale, "homeEditHint", nil)
 }
 
+// HomeEditHintRemote says "Press OK on a shelf's × to hide it. A shelf you hide waits under them, to show again."
+// in the language the app shows.
+//
+// On a TV, above the shelves of Home while the user edits them:
+// homeEditHint without drags or keys, which a remote doesn't have.
+func HomeEditHintRemote() string { return In(i18n.Locale()).HomeEditHintRemote() }
+
+// HomeEditHintRemote says "Press OK on a shelf's × to hide it. A shelf you hide waits under them, to show again."
+// in the language of msgs.
+//
+// On a TV, above the shelves of Home while the user edits them:
+// homeEditHint without drags or keys, which a remote doesn't have.
+func (msgs Messages) HomeEditHintRemote() string {
+	return Catalog.Format(msgs.locale, "homeEditHintRemote", nil)
+}
+
 // HomeEditHintTouch says "Drag a shelf onto another to move it there. A shelf you hide waits under them, to show again."
 // in the language the app shows.
 //
@@ -26478,6 +26512,22 @@ func (msgs Messages) LibraryEditTabsHint() string {
 	return Catalog.Format(msgs.locale, "libraryEditTabsHint", nil)
 }
 
+// LibraryEditTabsHintRemote says "Press OK on a tab's × to hide it. A tab you hide waits under them, and still opens from its links."
+// in the language the app shows.
+//
+// On a TV, above the tabs of Library while the user edits them:
+// libraryEditTabsHint without drags or keys, which a remote doesn't have.
+func LibraryEditTabsHintRemote() string { return In(i18n.Locale()).LibraryEditTabsHintRemote() }
+
+// LibraryEditTabsHintRemote says "Press OK on a tab's × to hide it. A tab you hide waits under them, and still opens from its links."
+// in the language of msgs.
+//
+// On a TV, above the tabs of Library while the user edits them:
+// libraryEditTabsHint without drags or keys, which a remote doesn't have.
+func (msgs Messages) LibraryEditTabsHintRemote() string {
+	return Catalog.Format(msgs.locale, "libraryEditTabsHintRemote", nil)
+}
+
 // LibraryEditTabsHintTouch says "Drag a tab onto another to move it there. A tab you hide waits under them, and still opens from its links."
 // in the language the app shows.
 //
@@ -27960,6 +28010,22 @@ func LibraryTagsManageHint() string { return In(i18n.Locale()).LibraryTagsManage
 // user's tags.
 func (msgs Messages) LibraryTagsManageHint() string {
 	return Catalog.Format(msgs.locale, "libraryTagsManageHint", nil)
+}
+
+// LibraryTagsManageHintRemote says "Choose a tag to rename it, change its colour, tag many items at once or delete it."
+// in the language the app shows.
+//
+// On a TV, above the tags in the dialog that manages them:
+// libraryTagsManageHint without drags or keys, which a remote doesn't have.
+func LibraryTagsManageHintRemote() string { return In(i18n.Locale()).LibraryTagsManageHintRemote() }
+
+// LibraryTagsManageHintRemote says "Choose a tag to rename it, change its colour, tag many items at once or delete it."
+// in the language of msgs.
+//
+// On a TV, above the tags in the dialog that manages them:
+// libraryTagsManageHint without drags or keys, which a remote doesn't have.
+func (msgs Messages) LibraryTagsManageHintRemote() string {
+	return Catalog.Format(msgs.locale, "libraryTagsManageHintRemote", nil)
 }
 
 // LibraryTagsManageHintTouch says "Drag a tag onto another to change the order of the chips. Choose one to rename it, change its colour, tag many items …"
@@ -33698,6 +33764,22 @@ func (msgs Messages) LyricsShareHint() string {
 	return Catalog.Format(msgs.locale, "lyricsShareHint", nil)
 }
 
+// LyricsShareHintRemote says "Press OK on the lines to share."
+// in the language the app shows.
+//
+// On a TV, above the lyrics while the user chooses the lines to share, as
+// lyricsShareHint says on a computer.
+func LyricsShareHintRemote() string { return In(i18n.Locale()).LyricsShareHintRemote() }
+
+// LyricsShareHintRemote says "Press OK on the lines to share."
+// in the language of msgs.
+//
+// On a TV, above the lyrics while the user chooses the lines to share, as
+// lyricsShareHint says on a computer.
+func (msgs Messages) LyricsShareHintRemote() string {
+	return Catalog.Format(msgs.locale, "lyricsShareHintRemote", nil)
+}
+
 // LyricsShareHintTap says "Tap the lines to share."
 // in the language the app shows.
 //
@@ -34322,6 +34404,22 @@ func (msgs Messages) LyricsSourcesAbout() string {
 	return Catalog.Format(msgs.locale, "lyricsSourcesAbout", nil)
 }
 
+// LyricsSourcesAboutRemote says "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics."
+// in the language the app shows.
+//
+// On a TV, under the title of the list of lyrics sources in Settings:
+// lyricsSourcesAbout without drags or keys, which a remote doesn't have.
+func LyricsSourcesAboutRemote() string { return In(i18n.Locale()).LyricsSourcesAboutRemote() }
+
+// LyricsSourcesAboutRemote says "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics."
+// in the language of msgs.
+//
+// On a TV, under the title of the list of lyrics sources in Settings:
+// lyricsSourcesAbout without drags or keys, which a remote doesn't have.
+func (msgs Messages) LyricsSourcesAboutRemote() string {
+	return Catalog.Format(msgs.locale, "lyricsSourcesAboutRemote", nil)
+}
+
 // LyricsSourcesAboutTouch says "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics. Drag a source onto a…"
 // in the language the app shows.
 //
@@ -34676,6 +34774,22 @@ func (msgs Messages) LyricsTimingEarlierTip() string {
 	return Catalog.Format(msgs.locale, "lyricsTimingEarlierTip", nil)
 }
 
+// LyricsTimingEarlierTipRemote says "Show the lyrics earlier: 0.05 s a press of OK"
+// in the language the app shows.
+//
+// On a TV, the tip of lyricsTimingEarlier, above synced lyrics, which
+// screen readers read: lyricsTimingEarlierTip without Shift.
+func LyricsTimingEarlierTipRemote() string { return In(i18n.Locale()).LyricsTimingEarlierTipRemote() }
+
+// LyricsTimingEarlierTipRemote says "Show the lyrics earlier: 0.05 s a press of OK"
+// in the language of msgs.
+//
+// On a TV, the tip of lyricsTimingEarlier, above synced lyrics, which
+// screen readers read: lyricsTimingEarlierTip without Shift.
+func (msgs Messages) LyricsTimingEarlierTipRemote() string {
+	return Catalog.Format(msgs.locale, "lyricsTimingEarlierTipRemote", nil)
+}
+
 // LyricsTimingEarlierTipTouch says "Show the lyrics earlier: 0.05 s a tap"
 // in the language the app shows.
 //
@@ -34816,6 +34930,22 @@ func LyricsTimingLaterTip() string { return In(i18n.Locale()).LyricsTimingLaterT
 // the keyboard.
 func (msgs Messages) LyricsTimingLaterTip() string {
 	return Catalog.Format(msgs.locale, "lyricsTimingLaterTip", nil)
+}
+
+// LyricsTimingLaterTipRemote says "Show the lyrics later: 0.05 s a press of OK"
+// in the language the app shows.
+//
+// On a TV, the tip of lyricsTimingLater, above synced lyrics, which screen
+// readers read: lyricsTimingLaterTip without Shift.
+func LyricsTimingLaterTipRemote() string { return In(i18n.Locale()).LyricsTimingLaterTipRemote() }
+
+// LyricsTimingLaterTipRemote says "Show the lyrics later: 0.05 s a press of OK"
+// in the language of msgs.
+//
+// On a TV, the tip of lyricsTimingLater, above synced lyrics, which screen
+// readers read: lyricsTimingLaterTip without Shift.
+func (msgs Messages) LyricsTimingLaterTipRemote() string {
+	return Catalog.Format(msgs.locale, "lyricsTimingLaterTipRemote", nil)
 }
 
 // LyricsTimingLaterTipTouch says "Show the lyrics later: 0.05 s a tap"

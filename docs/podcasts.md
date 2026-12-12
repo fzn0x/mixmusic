@@ -59,7 +59,7 @@ Library › Podcasts lists the new episodes you haven't heard, the newest first,
 - **A show's first check** only notes what is out, so that following a show never fills the list. After it, an episode counts as new when it wasn't on the show's page before, but one that came out a week or more before that first check.
 - **When a service is busy,** answering that it gets too many requests, MixMusic waits 30 seconds, then a minute, and leaves that service's other shows for the next check after a third try. A show that fails is read again at the next check.
 - **Played,** an episode leaves the list, as when you mark it played. A show you stop following takes its new episodes with it. MixMusic keeps the latest 100 it found.
-- **A notification** tells of each show with new episodes, with the title of the newest; a click opens the show's page. **New episodes,** in [Settings › Desktop](desktop.md#notifications), beside Notifications and on at first, turns them off. Phones show none.
+- **A notification** tells of each show with new episodes, with the title of the newest; a click opens the show's page. **New episodes,** in [Settings › Desktop](desktop.md#notifications), beside Notifications and on at first, turns them off. On a phone the switch is in **Settings › Playback › Notifications**, and turning it on asks the system to allow notifications; MixMusic checks while it is open or playing, not once the system has closed it, so a notification may wait until you open it.
 
 ## Episodes for later
 

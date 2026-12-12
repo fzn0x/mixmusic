@@ -14,7 +14,7 @@ func TestLibrefmForm(t *testing.T) {
 	s, texts := showAccounts(t, app.AccountsStatus{})
 	got := texts()
 	for _, want := range []string{"Libre.fm", "Choose Libre.fm, or another server that runs GNU FM.", "MixMusic never sees your password",
-		"Server", "Use your own API account", "connect to libre.fm", "MixMusic keeps the connection in your system's credential store"} {
+		"Server", "Use your own API account", "connect to libre.fm", "MixMusic keeps the connection " + secretWhere()} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the form lacks %q: %q", want, got)
 		}

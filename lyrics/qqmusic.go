@@ -173,7 +173,7 @@ func (q *QQMusic) Get(ctx context.Context, t Query) (Lyrics, error) {
 		tried++
 		l, err := q.GetByID(ctx, it.song.SongMID)
 		if err == nil {
-			return l, nil
+			return l.FitLength(it.dur, t.Duration), nil
 		}
 		if err != ErrNotFound {
 			return Lyrics{}, err

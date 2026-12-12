@@ -1,0 +1,52 @@
+[
+ {
+  "id": 8842189,
+  "trackName": "La La Lost You",
+  "artistName": "NIKI",
+  "albumName": "Head In The Clouds II",
+  "duration": 200.0,
+  "instrumental": false,
+  "plainLyrics": "la\nla",
+  "syncedLyrics": "[00:01.00] la\n[00:05.00] la"
+ },
+ {
+  "id": 34692750,
+  "trackName": "La La Lost You",
+  "artistName": "NIKI",
+  "albumName": "La La Lost You",
+  "duration": 209.0,
+  "instrumental": false,
+  "plainLyrics": "la\nla",
+  "syncedLyrics": "[00:01.00] la\n[00:05.00] la"
+ },
+ {
+  "id": 35467514,
+  "trackName": "La La Lost You",
+  "artistName": "nIKI",
+  "albumName": "Live at The Wiltern",
+  "duration": 215.0,
+  "instrumental": false,
+  "plainLyrics": "la\nla",
+  "syncedLyrics": "[00:01.00] la\n[00:05.00] la"
+ },
+ {
+  "id": 27974698,
+  "trackName": "La La Lost You",
+  "artistName": "NIKI",
+  "albumName": "NIKI Acoustic Sessions: Head In The Clouds II",
+  "duration": 209.0,
+  "instrumental": false,
+  "plainLyrics": "la\nla",
+  "syncedLyrics": "[00:01.00] la\n[00:05.00] la"
+ },
+ {
+  "id": 40557043,
+  "trackName": "La La Lost You",
+  "artistName": "NIKI",
+  "albumName": "Super Trouper",
+  "duration": 207.0,
+  "instrumental": false,
+  "plainLyrics": "la\nla",
+  "syncedLyrics": "[00:01.00] la\n[00:05.00] la"
+ }
+]

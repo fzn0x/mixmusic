@@ -49,7 +49,7 @@ func (s *shell) sourceText(key string) struct{ name, sent string } {
 // lyricsSourcesAbout describes the list of the sources of lyrics, with
 // the keys that move a source where the window shows keys.
 func (s *shell) lyricsSourcesAbout() string {
-	return s.keysOr(locales.LyricsSourcesAbout, locales.LyricsSourcesAboutTouch)
+	return s.hintFor(locales.LyricsSourcesAbout, locales.LyricsSourcesAboutTouch, locales.LyricsSourcesAboutRemote)
 }
 
 // lyricsSourceDrag is a source of lyrics dragged, by its key.

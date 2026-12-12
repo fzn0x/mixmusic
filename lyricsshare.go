@@ -90,7 +90,7 @@ func (s *shell) lyricsShareBar(c *ui.Context, t media.Track, ly lyrics.Lyrics, w
 		hint := locales.LyricsShareHint()
 		save, story := locales.LyricsShareSave(), locales.LyricsShareStory()
 		if onPhone {
-			hint, save, story = locales.LyricsShareHintTap(), locales.LyricsShareSend(), locales.LyricsShareSendStory()
+			hint, save, story = tapOrOK(television(), locales.LyricsShareHintTap, locales.LyricsShareHintRemote), locales.LyricsShareSend(), locales.LyricsShareSendStory()
 		}
 		if n > 0 {
 			hint = locales.LyricsShareChosen(n)

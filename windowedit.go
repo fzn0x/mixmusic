@@ -152,7 +152,7 @@ func (s *shell) windowEditor(c *ui.Context, w windowEditor) {
 			*w.resetting = true
 		}
 	})
-	ui.Text(c, s.keysOr(locales.ArrangeHint, locales.ArrangeHintTouch)).
+	ui.Text(c, s.hintFor(locales.ArrangeHint, locales.ArrangeHintTouch, locales.ArrangeHintRemote)).
 		FontSize(k.bodySize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 24)
 	ui.Column(c.Key(w.list+"-parts")).Gap(4).Margin(0, 0, k.sections()).Children(func() {
 		for i, e := range shown {

@@ -14,7 +14,12 @@ package main
 // in it, as on a page; and each frame reads the keys held, for the keys
 // that come while nothing has the focus.
 
-import "github.com/egoist/mygo/ui"
+import (
+	"regexp"
+	"runtime"
+
+	"github.com/egoist/mygo/ui"
+)
 
 // keyboardKeys are keys that only a keyboard sends: they type nothing.
 var keyboardKeys = map[ui.Key]bool{
@@ -72,10 +77,49 @@ func (s *shell) showsKeys() bool { return !onPhone || s.keyboardSeen }
 
 // keysOr is text, which names keys, where the window shows them
 // (showsKeys), and touch, which tells the same without them, over a
-// screen that only fingers touch, where no key is pressed (#1106).
+// screen that only fingers touch, where no key is pressed (#1106). The
+// keys carry the names of this computer's keyboard (nameKeys).
 func (s *shell) keysOr(text, touch func() string) string {
-	if s.showsKeys() {
-		return text()
+	return s.hintFor(text, touch, touch)
+}
+
+// hintFor is keysOr with a third text for a TV, whose remote has the
+// arrows and OK only: no drag, no tap, no Alt or Shift (#1299). Its words
+// name OK where a phone's say tap.
+func (s *shell) hintFor(text, touch, remote func() string) string {
+	return hintOn(runtime.GOOS, television(), s.showsKeys(), text, touch, remote)
+}
+
+// hintOn is hintFor on goos, on a TV or not, with the keys shown or not: a
+// TV with a keyboard attached shows the keys, as a tablet does.
+func hintOn(goos string, tv, keys bool, text, touch, remote func() string) string {
+	switch {
+	case keys:
+		return nameKeys(goos, text())
+	case tv:
+		return remote()
 	}
 	return touch()
 }
+
+// tapOrOK is tap's text, or ok's on a TV, where the remote's OK presses
+// what a finger taps.
+func tapOrOK(tv bool, tap, ok func() string) string {
+	if tv {
+		return ok()
+	}
+	return tap()
+}
+
+// nameKeys writes the keys in a text as goos's keyboards name them: macOS
+// calls Alt Option. The other keys are named alike everywhere.
+func nameKeys(goos, text string) string {
+	if macKeys(goos) {
+		return altKey.ReplaceAllString(text, "Option")
+	}
+	return text
+}
+
+// altKey is the word Alt in a text, which a key's name is in every
+// language of the catalog.
+var altKey = regexp.MustCompile(`\bAlt\b`)

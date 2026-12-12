@@ -375,10 +375,10 @@ Where the credential store can't keep a secret:
   never writes them to disk.
 - The microphone: MixMusic opens it only for a take of Identify a song
   whose source is the microphone, which you start, and closes it as the
-  take ends: on a song named, on Cancel, and as the sheet closes. It asks
-  for it then, and never before: macOS asks you the first time, and
-  Windows lets desktop apps have it while Settings › Privacy & security ›
-  Microphone does. What it hears stays in memory, at most the last 12
+  take ends: on a song named, on Cancel, as the sheet closes, and as the
+  app goes to the background. It asks for it then, and never before:
+  macOS, iOS and Android ask you the first time, and Windows lets desktop
+  apps have it while Settings › Privacy & security › Microphone does. What it hears stays in memory, at most the last 12
   seconds of it, goes to the service of your key alone, and is gone once
   the take ends: MixMusic never writes it to disk.
 - The log and the crash reports, until you choose to send one.

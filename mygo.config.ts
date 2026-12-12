@@ -147,6 +147,9 @@ export default defineConfig({
       NSBonjourServices: ["_googlecast._tcp", "_mixmusic._tcp", "_fcast._tcp"],
       // The pages of web views reach those over plain HTTP.
       NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
+      // Identify a song hears the phone's microphone (#1305), as iOS asks
+      // once, with this reason.
+      NSMicrophoneUsageDescription: "Only when you start Identify a song, MixMusic hears the room through the microphone, and sends up to 12 seconds of the sound to AudD or ACRCloud, the service of your key, to name the song. It never records otherwise.",
       // MixMusic's folder in the Files app, where the songs it plays from
       // the phone go, opened in place.
       UIFileSharingEnabled: true,
@@ -193,6 +196,9 @@ export default defineConfig({
       // setPreferredMixerAttributes needs it, which Android grants without
       // asking.
       "MODIFY_AUDIO_SETTINGS",
+      // Identify a song hears the microphone (#1305), asked for when first
+      // used, and only while a take runs.
+      "RECORD_AUDIO",
     ],
   },
 });

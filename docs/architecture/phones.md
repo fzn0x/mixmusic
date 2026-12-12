@@ -539,6 +539,11 @@ of output device on a phone (`onPhone` in the root package), whose system
 routes its audio, but on Android 14 and later while a USB DAC is plugged
 in, which Exclusive mode plays to bit-perfect (#1198, `deviceChoice`).
 
+It also holds the phone's microphone (#1305), which Identify a song hears
+(`mic_phone.go`, and `mic_phonehost.go` with its test run on any system
+with a fake): an `AudioRecord` on Android, an `AVAudioEngine` input on
+iOS, opened only while a take runs ([song recognition](recognize.md)).
+
 The same module holds the phone's media session (#888), which
 `internal/nowplaying` shows what plays in (`nowplaying_phone.go`, with
 `phone.go` and its tests run on any system with a fake). The session

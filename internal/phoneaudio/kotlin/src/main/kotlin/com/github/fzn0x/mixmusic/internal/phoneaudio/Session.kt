@@ -23,6 +23,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.Process
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
@@ -154,6 +155,16 @@ internal class PlaybackSession : Session {
         stayAwake(false)
         dropFocus()
         PlaybackService.hide(ctx)
+    }
+
+    // end releases the session on the main thread at once, as the app's
+    // process ends with the swipe away of its task (PlaybackService).
+    internal fun end() {
+        asks.clear()
+        clearNow()
+        session?.release()
+        session = null
+        if (current === this) current = null
     }
 
     override fun close() {
@@ -336,6 +347,21 @@ class PlaybackService : Service() {
         }
         instance = this
         return START_NOT_STICKY
+    }
+
+    // The user swiped the app away from Recent Apps. While music plays,
+    // the notification is what the swipe leaves running, as it always did.
+    // Paused or stopped, nothing is left to keep: the session and the
+    // notification end, and so does the process, as the app's state was
+    // saved as it went to the background (App.saveAsSuspended), so that the
+    // next start is a fresh one and not the last screen again (#1242).
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        if (foreground) return
+        val session = PlaybackSession.current
+        if (session != null) session.end() else hide(this)
+        stopSelf()
+        Process.killProcess(Process.myPid())
     }
 
     override fun onDestroy() {

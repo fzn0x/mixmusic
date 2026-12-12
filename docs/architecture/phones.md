@@ -560,6 +560,10 @@ passes on what the controls ask, and what the audio session tells:
   exempts it from, so MixMusic asks for none. Its small icon is
   `res/drawable/ic_stat_mixmusic.xml`, `brand/mark.svg`'s path in white
   on transparent, which Android tints as it does every app's (#1073).
+  Swiping the app away from Recent Apps while music plays leaves it
+  playing. Paused or stopped, `PlaybackService.onTaskRemoved` ends the
+  session, the notification and the process, as the app saved its state
+  as it went to the background: the next start is a fresh one (#1242).
 
 The phone shows the track only as what it shows changes: it moves the
 position on by itself. MixMusic's own notification of each track stays

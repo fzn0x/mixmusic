@@ -629,6 +629,7 @@
   "castStoppedTaken": "{device} cihazına yansıtma durdu: {why}",
   "castTakenBy": "cihazda artık {app} çalıyor",
   "castThisComputer": "Bu bilgisayar",
+  "castThisPhone": "Bu telefon",
   "castToDevice": "Bir cihaza yansıt",
   "castUnreachable": "yansıtma cihazı MixMusic'e ulaşamadı: güvenlik duvarında MixMusic'in ağınızdan bağlantı almasına izin verin",
   "castUnreachableFirewall": "yansıtma cihazı MixMusic'e ulaşamadı: Ayarlar › Masaüstü › Windows Güvenlik Duvarı nedenini gösterir ve bağlantıya izin vermenizi sağlar",

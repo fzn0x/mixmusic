@@ -629,6 +629,7 @@
   "castStoppedTaken": "Casten naar {device} gestopt: {why}",
   "castTakenBy": "{app} speelt nu op het apparaat",
   "castThisComputer": "Deze computer",
+  "castThisPhone": "Deze telefoon",
   "castToDevice": "Casten naar een apparaat",
   "castUnreachable": "het cast-apparaat kon MixMusic niet bereiken: sta in de firewall verbindingen vanaf je netwerk naar MixMusic toe",
   "castUnreachableFirewall": "het cast-apparaat kon MixMusic niet bereiken: Instellingen › Bureaublad › Windows Firewall vertelt waarom en laat je de verbinding toestaan",

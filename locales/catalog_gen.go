@@ -9510,6 +9510,22 @@ func (msgs Messages) CastThisComputer() string {
 	return Catalog.Format(msgs.locale, "castThisComputer", nil)
 }
 
+// CastThisPhone says "This phone"
+// in the language the app shows.
+//
+// The cast menu's first choice on a phone or tablet, which plays on the
+// phone itself, as castThisComputer does on a computer.
+func CastThisPhone() string { return In(i18n.Locale()).CastThisPhone() }
+
+// CastThisPhone says "This phone"
+// in the language of msgs.
+//
+// The cast menu's first choice on a phone or tablet, which plays on the
+// phone itself, as castThisComputer does on a computer.
+func (msgs Messages) CastThisPhone() string {
+	return Catalog.Format(msgs.locale, "castThisPhone", nil)
+}
+
 // CastToDevice says "Cast to a device"
 // in the language the app shows.
 func CastToDevice() string { return In(i18n.Locale()).CastToDevice() }

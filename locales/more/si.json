@@ -629,6 +629,7 @@
   "castStoppedTaken": "{device} වෙත විකාශනය නතර විය: {why}",
   "castTakenBy": "{app} දැන් උපාංගයේ වාදනය කරයි",
   "castThisComputer": "මෙම පරිගණකය",
+  "castThisPhone": "මෙම දුරකථනය",
   "castToDevice": "උපාංගයකට විකාශනය කරන්න",
   "castUnreachable": "විකාශන උපාංගයට MixMusic වෙත ළඟා විය නොහැකි විය: ෆයර්වෝලයේ ඔබේ ජාලයෙන් එන සම්බන්ධතා ගැනීමට MixMusic හට ඉඩ දෙන්න",
   "castUnreachableFirewall": "විකාශන උපාංගයට MixMusic වෙත ළඟා විය නොහැකි විය: සැකසීම් › ඩෙස්ක්ටොපය › Windows ෆයර්වෝලය හේතුව පවසන අතර, සම්බන්ධතාවයට ඉඩ දීමට ඔබට හැකි කරයි",

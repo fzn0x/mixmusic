@@ -629,6 +629,7 @@
   "castStoppedTaken": "ការបញ្ជូនទៅ {device} បានឈប់៖ {why}",
   "castTakenBy": "ឥឡូវ {app} កំពុងចាក់នៅលើឧបករណ៍នេះ",
   "castThisComputer": "កុំព្យូទ័រនេះ",
+  "castThisPhone": "ទូរសព្ទនេះ",
   "castToDevice": "បញ្ជូនទៅឧបករណ៍",
   "castUnreachable": "ឧបករណ៍បញ្ជូនមិនអាចទៅដល់ MixMusic បានទេ៖ អនុញ្ញាតឱ្យ MixMusic ទទួលការតភ្ជាប់ពីបណ្ដាញរបស់អ្នកនៅក្នុងជញ្ជាំងភ្លើង",
   "castUnreachableFirewall": "ឧបករណ៍បញ្ជូនមិនអាចទៅដល់ MixMusic បានទេ៖ ការកំណត់ › ផ្ទៃតុ › Windows Firewall ប្រាប់ពីមូលហេតុ ហើយឱ្យអ្នកអនុញ្ញាតការតភ្ជាប់បាន",

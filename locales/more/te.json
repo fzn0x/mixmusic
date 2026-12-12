@@ -629,6 +629,7 @@
   "castStoppedTaken": "{device}కి క్యాస్టింగ్ ఆగిపోయింది: {why}",
   "castTakenBy": "ఇప్పుడు పరికరంలో {app} ప్లే అవుతోంది",
   "castThisComputer": "ఈ కంప్యూటర్",
+  "castThisPhone": "ఈ ఫోన్",
   "castToDevice": "పరికరానికి క్యాస్ట్ చేయండి",
   "castUnreachable": "క్యాస్ట్ పరికరం MixMusicను చేరుకోలేకపోయింది: ఫైర్‌వాల్‌లో మీ నెట్‌వర్క్ నుండి కనెక్షన్‌లను స్వీకరించడానికి MixMusicను అనుమతించండి",
   "castUnreachableFirewall": "క్యాస్ట్ పరికరం MixMusicను చేరుకోలేకపోయింది: సెట్టింగ్‌లు › డెస్క్‌టాప్ › Windows Firewall కారణం చెబుతుంది, కనెక్షన్‌ను అనుమతించనిస్తుంది",

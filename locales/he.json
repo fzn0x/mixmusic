@@ -629,6 +629,7 @@
   "castStoppedTaken": "השידור אל {device} נעצר: {why}",
   "castTakenBy": "עכשיו {app} מנגן במכשיר",
   "castThisComputer": "המחשב הזה",
+  "castThisPhone": "הטלפון הזה",
   "castToDevice": "שידור למכשיר",
   "castUnreachable": "מכשיר השידור לא הצליח להגיע אל MixMusic: יש לאפשר ל-MixMusic לקבל חיבורים מהרשת שלך בחומת האש",
   "castUnreachableFirewall": "מכשיר השידור לא הצליח להגיע אל MixMusic: \"הגדרות › שולחן עבודה › חומת האש של Windows\" מסבירה למה, ושם אפשר לאשר את החיבור",

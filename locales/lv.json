@@ -629,6 +629,7 @@
   "castStoppedTaken": "Pārraide uz {device} apturēta: {why}",
   "castTakenBy": "ierīcē tagad atskaņo {app}",
   "castThisComputer": "Šis dators",
+  "castThisPhone": "Šis tālrunis",
   "castToDevice": "Pārraidīt uz ierīci",
   "castUnreachable": "pārraides ierīce nevarēja sasniegt MixMusic: ugunsmūrī atļauj MixMusic pieņemt savienojumus no tava tīkla",
   "castUnreachableFirewall": "pārraides ierīce nevarēja sasniegt MixMusic: sadaļā Iestatījumi › Darbvirsma › Windows ugunsmūris redzams, kāpēc, un tur var atļaut savienojumu",

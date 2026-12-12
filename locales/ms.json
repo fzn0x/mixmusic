@@ -629,6 +629,7 @@
   "castStoppedTaken": "Penghantaran ke {device} berhenti: {why}",
   "castTakenBy": "{app} kini bermain pada peranti ini",
   "castThisComputer": "Komputer ini",
+  "castThisPhone": "Telefon ini",
   "castToDevice": "Hantar ke peranti",
   "castUnreachable": "peranti hantar tidak dapat mencapai MixMusic: benarkan MixMusic menerima sambungan daripada rangkaian anda dalam firewall",
   "castUnreachableFirewall": "peranti hantar tidak dapat mencapai MixMusic: Tetapan › Desktop › Windows Firewall memberitahu sebabnya, dan membolehkan anda membenarkan sambungan itu",

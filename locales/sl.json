@@ -629,6 +629,7 @@
   "castStoppedTaken": "Predvajanje na napravi {device} se je ustavilo: {why}",
   "castTakenBy": "na napravi zdaj predvaja {app}",
   "castThisComputer": "Ta računalnik",
+  "castThisPhone": "Ta telefon",
   "castToDevice": "Predvajaj na napravi",
   "castUnreachable": "naprava za predvajanje ni mogla doseči MixMusic: v požarnem zidu dovolite MixMusic sprejemanje povezav iz vašega omrežja",
   "castUnreachableFirewall": "naprava za predvajanje ni mogla doseči MixMusic: Nastavitve › Namizje › Požarni zid Windows pokaže, zakaj, in omogoči, da povezavo dovolite",

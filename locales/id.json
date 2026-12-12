@@ -629,6 +629,7 @@
   "castStoppedTaken": "Cast ke {device} berhenti: {why}",
   "castTakenBy": "{app} sekarang memutar di perangkat ini",
   "castThisComputer": "Komputer ini",
+  "castThisPhone": "Ponsel ini",
   "castToDevice": "Cast ke perangkat",
   "castUnreachable": "perangkat cast tidak bisa menjangkau MixMusic: izinkan MixMusic menerima koneksi dari jaringan Anda di firewall",
   "castUnreachableFirewall": "perangkat cast tidak bisa menjangkau MixMusic: Pengaturan › Desktop › Windows Firewall memberi tahu alasannya, dan di sana koneksinya bisa diizinkan",

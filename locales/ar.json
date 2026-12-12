@@ -629,6 +629,7 @@
   "castStoppedTaken": "توقف البث إلى {device}: {why}",
   "castTakenBy": "يشغّل {app} على الجهاز الآن",
   "castThisComputer": "هذا الكمبيوتر",
+  "castThisPhone": "هذا الهاتف",
   "castToDevice": "البث إلى جهاز",
   "castUnreachable": "تعذّر على جهاز البث الوصول إلى MixMusic: اسمح لـ MixMusic باستقبال الاتصالات من شبكتك في جدار الحماية",
   "castUnreachableFirewall": "تعذّر على جهاز البث الوصول إلى MixMusic: في الإعدادات › سطح المكتب › جدار حماية Windows تجد السبب، ويمكنك السماح بالاتصال",

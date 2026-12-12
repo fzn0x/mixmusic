@@ -629,6 +629,7 @@
   "castStoppedTaken": "Casting til {device} stoppede: {why}",
   "castTakenBy": "{app} afspiller på enheden nu",
   "castThisComputer": "Denne computer",
+  "castThisPhone": "Denne telefon",
   "castToDevice": "Cast til en enhed",
   "castUnreachable": "cast-enheden kunne ikke nå MixMusic: lad MixMusic tage imod forbindelser fra dit netværk i firewallen",
   "castUnreachableFirewall": "cast-enheden kunne ikke nå MixMusic: Indstillinger › Skrivebord › Windows Firewall fortæller hvorfor og lader dig tillade forbindelsen",

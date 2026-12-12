@@ -629,6 +629,7 @@
   "castStoppedTaken": "Yayım dayandı ({device}): {why}",
   "castTakenBy": "cihazda indi {app} oxunur",
   "castThisComputer": "Bu kompüter",
+  "castThisPhone": "Bu telefon",
   "castToDevice": "Cihaza yayımla",
   "castUnreachable": "yayım cihazı MixMusic'ə çata bilmədi: firewall-da MixMusic'ə şəbəkənizdən bağlantı qəbul etməyə icazə verin",
   "castUnreachableFirewall": "yayım cihazı MixMusic'ə çata bilmədi: Ayarlar › İş masası › Windows Firewall səbəbi göstərir və bağlantıya icazə verməyə imkan yaradır",

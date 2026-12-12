@@ -629,6 +629,7 @@
   "castStoppedTaken": "Huminto ang pag-cast sa {device}: {why}",
   "castTakenBy": "nagpe-play na ngayon ang {app} sa device",
   "castThisComputer": "Ang computer na ito",
+  "castThisPhone": "Ang teleponong ito",
   "castToDevice": "I-cast sa device",
   "castUnreachable": "hindi maabot ng cast device ang MixMusic: payagan sa firewall ang MixMusic na tumanggap ng mga koneksyon mula sa network mo",
   "castUnreachableFirewall": "hindi maabot ng cast device ang MixMusic: sinasabi ng Mga setting › Desktop › Windows Firewall kung bakit, at doon mapapayagan ang koneksyon",

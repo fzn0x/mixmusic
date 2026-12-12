@@ -629,6 +629,7 @@
   "castStoppedTaken": "已停止投放到 {device}：{why}",
   "castTakenBy": "{app} 正在這部裝置上播放",
   "castThisComputer": "這部電腦",
+  "castThisPhone": "這支手機",
   "castToDevice": "投放到裝置",
   "castUnreachable": "投放裝置無法連到 MixMusic：請在防火牆中允許 MixMusic 接受來自你網路的連線",
   "castUnreachableFirewall": "投放裝置無法連到 MixMusic：「設定 › 桌面 › Windows 防火牆」會說明原因，並可允許這個連線",

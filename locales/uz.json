@@ -629,6 +629,7 @@
   "castStoppedTaken": "Translyatsiya toʻxtadi ({device}): {why}",
   "castTakenBy": "endi qurilmada {app} ijro etmoqda",
   "castThisComputer": "Shu kompyuter",
+  "castThisPhone": "Bu telefon",
   "castToDevice": "Qurilmaga translyatsiya qilish",
   "castUnreachable": "translyatsiya qurilmasi MixMusic-ga yeta olmadi: xavfsizlik devorida MixMusic-ga tarmogʻingizdan ulanishlarni qabul qilishga ruxsat bering",
   "castUnreachableFirewall": "translyatsiya qurilmasi MixMusic-ga yeta olmadi: Sozlamalar › Ish stoli › Windows Firewall sababini aytadi va ulanishga ruxsat berish imkonini beradi",

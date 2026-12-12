@@ -629,6 +629,7 @@
   "castStoppedTaken": "Edastus seadmesse {device} peatus: {why}",
   "castTakenBy": "seadmes mängib nüüd {app}",
   "castThisComputer": "See arvuti",
+  "castThisPhone": "See telefon",
   "castToDevice": "Edasta seadmesse",
   "castUnreachable": "edastusseade ei jõudnud MixMusicuni: luba tulemüüris MixMusicul sinu võrgust ühendusi vastu võtta",
   "castUnreachableFirewall": "edastusseade ei jõudnud MixMusicuni: jaotis Seaded › Töölaud › Windowsi tulemüür ütleb, miks, ja seal saab ühenduse lubada",

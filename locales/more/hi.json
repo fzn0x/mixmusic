@@ -629,6 +629,7 @@
   "castStoppedTaken": "{device} पर कास्टिंग रुक गई: {why}",
   "castTakenBy": "अब डिवाइस पर {app} चल रहा है",
   "castThisComputer": "यह कंप्यूटर",
+  "castThisPhone": "यह फ़ोन",
   "castToDevice": "किसी डिवाइस पर कास्ट करें",
   "castUnreachable": "कास्ट डिवाइस MixMusic तक नहीं पहुँच सका: फ़ायरवॉल में MixMusic को अपने नेटवर्क से कनेक्शन लेने दें",
   "castUnreachableFirewall": "कास्ट डिवाइस MixMusic तक नहीं पहुँच सका: सेटिंग › डेस्कटॉप › Windows फ़ायरवॉल वजह बताता है, और वहाँ कनेक्शन की अनुमति दी जा सकती है",

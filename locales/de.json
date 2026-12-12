@@ -629,6 +629,7 @@
   "castStoppedTaken": "Wiedergabe auf {device} beendet: {why}",
   "castTakenBy": "{app} spielt jetzt auf dem Gerät",
   "castThisComputer": "Dieser Computer",
+  "castThisPhone": "Dieses Telefon",
   "castToDevice": "Auf einem Gerät wiedergeben",
   "castUnreachable": "das Cast-Gerät konnte MixMusic nicht erreichen: Lass in der Firewall Verbindungen aus deinem Netzwerk zu MixMusic zu",
   "castUnreachableFirewall": "das Cast-Gerät konnte MixMusic nicht erreichen: Unter Einstellungen › Desktop › Windows-Firewall siehst du, warum, und kannst die Verbindung zulassen",

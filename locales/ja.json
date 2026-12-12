@@ -629,6 +629,7 @@
   "castStoppedTaken": "{device}へのキャストが停止しました: {why}",
   "castTakenBy": "現在{app}がこのデバイスで再生しています",
   "castThisComputer": "このコンピューター",
+  "castThisPhone": "この端末",
   "castToDevice": "デバイスにキャスト",
   "castUnreachable": "キャストデバイスがMixMusicに接続できませんでした。ファイアウォールで、ネットワークからMixMusicへの接続を許可してください",
   "castUnreachableFirewall": "キャストデバイスがMixMusicに接続できませんでした。「設定 › デスクトップ › Windows ファイアウォール」で理由を確認し、接続を許可できます",

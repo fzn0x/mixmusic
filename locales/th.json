@@ -629,6 +629,7 @@
   "castStoppedTaken": "หยุดแคสต์ไปยัง {device} แล้ว: {why}",
   "castTakenBy": "ตอนนี้ {app} กำลังเล่นบนอุปกรณ์นี้",
   "castThisComputer": "คอมพิวเตอร์เครื่องนี้",
+  "castThisPhone": "โทรศัพท์เครื่องนี้",
   "castToDevice": "แคสต์ไปยังอุปกรณ์",
   "castUnreachable": "อุปกรณ์แคสต์เข้าถึง MixMusic ไม่ได้: อนุญาตให้ MixMusic รับการเชื่อมต่อจากเครือข่ายของคุณในไฟร์วอลล์",
   "castUnreachableFirewall": "อุปกรณ์แคสต์เข้าถึง MixMusic ไม่ได้: การตั้งค่า › เดสก์ท็อป › Windows Firewall จะบอกสาเหตุ และให้คุณอนุญาตการเชื่อมต่อได้",

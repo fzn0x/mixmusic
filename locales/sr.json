@@ -629,6 +629,7 @@
   "castStoppedTaken": "Емитовање на „{device}” је заустављено: {why}",
   "castTakenBy": "на уређају сада пушта {app}",
   "castThisComputer": "Овај рачунар",
+  "castThisPhone": "Овај телефон",
   "castToDevice": "Емитуј на уређај",
   "castUnreachable": "уређај за емитовање није могао да се повеже са MixMusic: у заштитном зиду дозволите да MixMusic прима везе из ваше мреже",
   "castUnreachableFirewall": "уређај за емитовање није могао да се повеже са MixMusic: Подешавања › Радна површина › Windows заштитни зид показује зашто и омогућава да дозволите везу",

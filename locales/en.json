@@ -2870,6 +2870,10 @@
     }
   },
   "castThisComputer": "This computer",
+  "castThisPhone": "This phone",
+  "@castThisPhone": {
+    "description": "The cast menu's first choice on a phone or tablet, which plays on the phone itself, as castThisComputer does on a computer."
+  },
   "castToDevice": "Cast to a device",
   "castUnreachable": "the cast device couldn't reach MixMusic: let MixMusic take connections from your network in the firewall",
   "@castUnreachable": {

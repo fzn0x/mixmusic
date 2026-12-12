@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // The PowerShell example is offered on Windows only.
@@ -33,5 +35,25 @@ func TestControlExampleQuotingPerSystem(t *testing.T) {
 	}
 	if got := controlExample("windows", "powershell", "tok", base); !strings.HasPrefix(got, "Invoke-RestMethod ") {
 		t.Errorf("powershell = %q", got)
+	}
+}
+
+// Where MixMusic can't play Spotify, "in MixMusic" shows as the YouTube
+// Music choice it falls back to.
+func TestEffectiveSpotifyPlaybackPerSystem(t *testing.T) {
+	for _, goos := range []string{"windows", "darwin", "linux"} {
+		here := playsSpotifyOn(goos)
+		want := settings.SpotifyPlaybackHere
+		if !here {
+			want = settings.SpotifyPlaybackMatch
+		}
+		if got := effectiveSpotifyPlayback(here, settings.SpotifyPlaybackHere); got != want {
+			t.Errorf("%s: here = %q, want %q", goos, got, want)
+		}
+		for _, m := range []settings.SpotifyPlayback{settings.SpotifyPlaybackConnect, settings.SpotifyPlaybackMatch} {
+			if got := effectiveSpotifyPlayback(here, m); got != m {
+				t.Errorf("%s: %q became %q", goos, m, got)
+			}
+		}
 	}
 }

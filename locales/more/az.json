@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "bu mahnını yalnız YouTube Music Premium üzvləri oxuda bilər",
   "errorStreamPrivate": "bu mahnı məxfidir",
   "errorStreamRefused": "YouTube səsi göndərməyi rədd etdi; Ayarlar › Oxutma bölməsində yt-dlp'ni yeniləmək çox vaxt bunu düzəldir",
+  "errorStreamRefusedPhone": "YouTube səsi göndərməkdən imtina etdi; bir az sonra yenidən cəhd edin",
   "errorStreamSignedIn": "YouTube bu mahnını yalnız daxil olmuş istifadəçilərə oxudur; Ayarlar › Oxutma bölməsindəki «Səsi hesabınız adından oxuyun» onu oxuda bilər",
   "errorStreamSignedInOnly": "YouTube bu mahnını yalnız daxil olmuş istifadəçilərə oxudur",
   "errorStreamStalled": "YouTube səsi göndərməyi dayandırdı, bağlantı kəsiləndə olduğu kimi; bağlantını yoxlayın və mahnını yenidən oxudun",

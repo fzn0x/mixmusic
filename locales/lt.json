@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "šį takelį groti gali tik YouTube Music Premium nariai",
   "errorStreamPrivate": "šis takelis privatus",
   "errorStreamRefused": "YouTube atsisakė siųsti jo garsą; dažnai padeda atnaujinti yt-dlp skiltyje Nustatymai › Atkūrimas",
+  "errorStreamRefusedPhone": "„YouTube“ atsisakė siųsti garsą; bandykite dar kartą po kurio laiko",
   "errorStreamSignedIn": "YouTube šį takelį groja tik prisijungusiems žiūrovams; jį groti gali „Groti garsą kaip jūsų paskyra“ skiltyje Nustatymai › Atkūrimas",
   "errorStreamSignedInOnly": "YouTube šį takelį groja tik prisijungusiems žiūrovams",
   "errorStreamStalled": "YouTube nustojo siųsti garsą, kaip nutinka nutrūkus ryšiui; patikrinkite ryšį ir vėl paleiskite takelį",

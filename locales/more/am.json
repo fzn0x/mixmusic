@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "ይህን ትራክ ማጫወት የሚችሉት የYouTube Music Premium አባላት ብቻ ናቸው",
   "errorStreamPrivate": "ይህ ትራክ የግል ነው",
   "errorStreamRefused": "YouTube ድምፁን መላክ አልፈቀደም፤ yt-dlp ን በቅንብሮች › መልሶ ማጫወት ውስጥ ማዘመን ብዙ ጊዜ ያስተካክለዋል",
+  "errorStreamRefusedPhone": "ዩቲዩብ ድምጹን ለመላክ አልፈቀደም፤ ከጥቂት ጊዜ በኋላ እንደገና ይሞክሩ",
   "errorStreamSignedIn": "YouTube ይህን ትራክ የሚያጫውተው ለገቡ ተመልካቾች ብቻ ነው፤ በቅንብሮች › መልሶ ማጫወት ውስጥ ያለው ድምፅን እንደ መለያዎ አጫውት ሊያጫውተው ይችላል",
   "errorStreamSignedInOnly": "YouTube ይህን ትራክ የሚያጫውተው ለገቡ ተመልካቾች ብቻ ነው",
   "errorStreamStalled": "ግንኙነቱ ሲቋረጥ እንደሚሆነው YouTube ድምፁን መላክ አቁሟል፤ ግንኙነቱን ይፈትሹና ትራኩን እንደገና ያጫውቱ",

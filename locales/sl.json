@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "to skladbo lahko predvajajo samo naročniki YouTube Music Premium",
   "errorStreamPrivate": "ta skladba je zasebna",
   "errorStreamRefused": "YouTube je zavrnil pošiljanje zvoka; posodobitev yt-dlp v Nastavitve › Predvajanje to pogosto odpravi",
+  "errorStreamRefusedPhone": "YouTube je zavrnil pošiljanje zvoka; poskusite znova čez nekaj časa",
   "errorStreamSignedIn": "YouTube to skladbo predvaja samo prijavljenim gledalcem; lahko jo predvaja možnost Predvajaj zvok kot vaš račun v Nastavitve › Predvajanje",
   "errorStreamSignedInOnly": "YouTube to skladbo predvaja samo prijavljenim gledalcem",
   "errorStreamStalled": "YouTube je prenehal pošiljati zvok, kot se zgodi, ko se povezava prekine; preverite povezavo in znova predvajajte skladbo",

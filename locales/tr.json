@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "bu parçayı yalnızca YouTube Music Premium üyeleri çalabilir",
   "errorStreamPrivate": "bu parça gizli",
   "errorStreamRefused": "YouTube sesini göndermeyi reddetti; yt-dlp'yi Ayarlar › Oynatma bölümünden güncellemek çoğu zaman bunu düzeltir",
+  "errorStreamRefusedPhone": "YouTube sesi göndermeyi reddetti; biraz sonra tekrar deneyin",
   "errorStreamSignedIn": "YouTube bu parçayı yalnızca oturum açmış izleyicilere çalar; Ayarlar › Oynatma'daki Sesi hesabınızla çal seçeneği onu çalabilir",
   "errorStreamSignedInOnly": "YouTube bu parçayı yalnızca oturum açmış izleyicilere çalar",
   "errorStreamStalled": "YouTube, bağlantı koptuğunda olduğu gibi ses göndermeyi durdurdu; bağlantıyı denetleyin ve parçayı yeniden çalın",

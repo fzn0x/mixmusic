@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "vetëm anëtarët e YouTube Music Premium mund ta luajnë këtë këngë",
   "errorStreamPrivate": "kjo këngë është private",
   "errorStreamRefused": "YouTube refuzoi të dërgojë audion e saj; përditësimi i yt-dlp te Cilësimet › Luajtja shpesh e zgjidh",
+  "errorStreamRefusedPhone": "YouTube refuzoi të dërgonte audion; provo përsëri pas pak",
   "errorStreamSignedIn": "YouTube e luan këtë këngë vetëm për shikuesit që kanë hyrë; Luaj audion si llogaria juaj, te Cilësimet › Luajtja, mund ta luajë",
   "errorStreamSignedInOnly": "YouTube e luan këtë këngë vetëm për shikuesit që kanë hyrë",
   "errorStreamStalled": "YouTube ndaloi së dërguari audion, siç ndodh kur bie lidhja; kontrolloni lidhjen dhe luajeni sërish këngën",

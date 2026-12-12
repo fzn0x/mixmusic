@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "ni wanachama wa YouTube Music Premium tu wanaoweza kucheza wimbo huu",
   "errorStreamPrivate": "wimbo huu ni wa faragha",
   "errorStreamRefused": "YouTube ilikataa kutuma sauti yake; kusasisha yt-dlp katika Mipangilio › Uchezaji mara nyingi hutatua hili",
+  "errorStreamRefusedPhone": "YouTube ilikataa kutuma sauti yake; jaribu tena baada ya muda mfupi",
   "errorStreamSignedIn": "YouTube hucheza wimbo huu kwa watazamaji walioingia tu; Cheza sauti kama akaunti yako, katika Mipangilio › Uchezaji, inaweza kuucheza",
   "errorStreamSignedInOnly": "YouTube hucheza wimbo huu kwa watazamaji walioingia tu",
   "errorStreamStalled": "YouTube iliacha kutuma sauti, kama inavyotokea muunganisho unapokatika; kagua muunganisho na ucheze wimbo tena",

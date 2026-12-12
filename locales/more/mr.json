@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "फक्त YouTube Music Premium सदस्य हा ट्रॅक प्ले करू शकतात",
   "errorStreamPrivate": "हा ट्रॅक खाजगी आहे",
   "errorStreamRefused": "YouTube ने त्याचा ऑडिओ पाठवण्यास नकार दिला; सेटिंग्ज › प्लेबॅक मध्ये yt-dlp अपडेट केल्याने हे बहुधा दुरुस्त होते",
+  "errorStreamRefusedPhone": "YouTube ने ऑडिओ पाठवण्यास नकार दिला; थोड्या वेळाने पुन्हा प्रयत्न करा",
   "errorStreamSignedIn": "YouTube हा ट्रॅक फक्त साइन इन केलेल्या दर्शकांना वाजवते; सेटिंग्ज › प्लेबॅक मधील “तुमच्या खात्याने ऑडिओ प्ले करा” तो वाजवू शकते",
   "errorStreamSignedInOnly": "YouTube हा ट्रॅक फक्त साइन इन केलेल्या दर्शकांना वाजवते",
   "errorStreamStalled": "YouTube ने ऑडिओ पाठवणे थांबवले, जसे कनेक्शन तुटल्यावर होते; कनेक्शन तपासा आणि ट्रॅक पुन्हा प्ले करा",

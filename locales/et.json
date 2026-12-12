@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "seda lugu saavad mängida ainult YouTube Music Premiumi liikmed",
   "errorStreamPrivate": "see lugu on privaatne",
   "errorStreamRefused": "YouTube keeldus heli saatmast; sageli aitab yt-dlp värskendamine jaotises Seaded › Esitus",
+  "errorStreamRefusedPhone": "YouTube keeldus heli saatmisest; proovi mõne aja pärast uuesti",
   "errorStreamSignedIn": "YouTube mängib seda lugu ainult sisse logitud vaatajatele; seda saab mängida valik Esita heli oma kontona jaotises Seaded › Esitus",
   "errorStreamSignedInOnly": "YouTube mängib seda lugu ainult sisse logitud vaatajatele",
   "errorStreamStalled": "YouTube lõpetas heli saatmise, nagu juhtub ühenduse katkemisel; kontrolli ühendust ja mängi lugu uuesti",

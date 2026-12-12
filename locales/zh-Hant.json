@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "只有 YouTube Music Premium 會員才能播放這首曲目",
   "errorStreamPrivate": "這首曲目是私人內容",
   "errorStreamRefused": "YouTube 拒絕傳送音訊；在「設定 › 播放」中更新 yt-dlp 通常可以解決",
+  "errorStreamRefusedPhone": "YouTube 拒絕傳送音訊；請稍後再試",
   "errorStreamSignedIn": "YouTube 只向已登入的使用者播放這首曲目；開啟「設定 › 播放」中的「以你的帳號播放音訊」即可播放",
   "errorStreamSignedInOnly": "YouTube 只向已登入的使用者播放這首曲目",
   "errorStreamStalled": "YouTube 停止傳送音訊，連線中斷時就會如此；請檢查連線，然後重新播放這首曲目",

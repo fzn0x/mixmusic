@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "solo gli abbonati a YouTube Music Premium possono riprodurre questo brano",
   "errorStreamPrivate": "questo brano è privato",
   "errorStreamRefused": "YouTube ha rifiutato di inviare l’audio; spesso si risolve aggiornando yt-dlp in Impostazioni › Riproduzione",
+  "errorStreamRefusedPhone": "YouTube ha rifiutato di inviare l'audio; riprova tra un po'",
   "errorStreamSignedIn": "YouTube riproduce questo brano solo per chi ha effettuato l’accesso; Riproduci l’audio come il tuo account, in Impostazioni › Riproduzione, può riprodurlo",
   "errorStreamSignedInOnly": "YouTube riproduce questo brano solo per chi ha effettuato l’accesso",
   "errorStreamStalled": "YouTube ha smesso di inviare l’audio, come succede quando la connessione cade; controlla la connessione e riproduci di nuovo il brano",

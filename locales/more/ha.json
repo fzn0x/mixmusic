@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "membobin YouTube Music Premium kawai za su iya kunna wannan waƙa",
   "errorStreamPrivate": "wannan waƙa ta sirri ce",
   "errorStreamRefused": "YouTube ya ƙi aika sautinta; sabunta yt-dlp a Saituna › Kunnawa yakan gyara shi",
+  "errorStreamRefusedPhone": "YouTube ya ƙi aika sautin; a sake gwadawa nan da ɗan lokaci",
   "errorStreamSignedIn": "YouTube yana kunna wannan waƙa ga masu kallo da suka shiga kawai; Kunna sauti da asusunka, a Saituna › Kunnawa, zai iya kunna ta",
   "errorStreamSignedInOnly": "YouTube yana kunna wannan waƙa ga masu kallo da suka shiga kawai",
   "errorStreamStalled": "YouTube ya daina aika sautin, kamar yadda yake faruwa idan haɗi ya katse; duba haɗin ka sake kunna waƙar",

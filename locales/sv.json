@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "bara medlemmar i YouTube Music Premium kan spela den här låten",
   "errorStreamPrivate": "den här låten är privat",
   "errorStreamRefused": "YouTube vägrade skicka ljudet. Att uppdatera yt-dlp under Inställningar › Uppspelning löser det ofta",
+  "errorStreamRefusedPhone": "YouTube vägrade skicka ljudet; försök igen om en stund",
   "errorStreamSignedIn": "YouTube spelar bara den här låten för inloggade tittare. Spela upp ljud som ditt konto, under Inställningar › Uppspelning, kan spela den",
   "errorStreamSignedInOnly": "YouTube spelar bara den här låten för inloggade tittare",
   "errorStreamStalled": "YouTube slutade skicka ljudet, som när anslutningen bryts. Kontrollera anslutningen och spela låten igen",

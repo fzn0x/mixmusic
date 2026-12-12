@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "ਸਿਰਫ਼ YouTube Music Premium ਮੈਂਬਰ ਹੀ ਇਹ ਗੀਤ ਚਲਾ ਸਕਦੇ ਹਨ",
   "errorStreamPrivate": "ਇਹ ਗੀਤ ਪ੍ਰਾਈਵੇਟ ਹੈ",
   "errorStreamRefused": "YouTube ਨੇ ਇਸਦਾ ਆਡੀਓ ਭੇਜਣ ਤੋਂ ਇਨਕਾਰ ਕੀਤਾ; ਸੈਟਿੰਗਾਂ › ਪਲੇਬੈਕ ਵਿੱਚ yt-dlp ਅੱਪਡੇਟ ਕਰਨ ਨਾਲ ਅਕਸਰ ਇਹ ਠੀਕ ਹੋ ਜਾਂਦਾ ਹੈ",
+  "errorStreamRefusedPhone": "YouTube ਨੇ ਆਡੀਓ ਭੇਜਣ ਤੋਂ ਇਨਕਾਰ ਕੀਤਾ; ਕੁਝ ਸਮੇਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
   "errorStreamSignedIn": "YouTube ਇਹ ਗੀਤ ਸਿਰਫ਼ ਸਾਈਨ ਇਨ ਕੀਤੇ ਦਰਸ਼ਕਾਂ ਲਈ ਚਲਾਉਂਦਾ ਹੈ; ਸੈਟਿੰਗਾਂ › ਪਲੇਬੈਕ ਵਿੱਚ “ਆਡੀਓ ਆਪਣੇ ਖਾਤੇ ਵਜੋਂ ਚਲਾਓ” ਇਸਨੂੰ ਚਲਾ ਸਕਦਾ ਹੈ",
   "errorStreamSignedInOnly": "YouTube ਇਹ ਗੀਤ ਸਿਰਫ਼ ਸਾਈਨ ਇਨ ਕੀਤੇ ਦਰਸ਼ਕਾਂ ਲਈ ਚਲਾਉਂਦਾ ਹੈ",
   "errorStreamStalled": "YouTube ਨੇ ਆਡੀਓ ਭੇਜਣਾ ਬੰਦ ਕਰ ਦਿੱਤਾ, ਜਿਵੇਂ ਕਨੈਕਸ਼ਨ ਟੁੱਟਣ ਉੱਤੇ ਹੁੰਦਾ ਹੈ; ਕਨੈਕਸ਼ਨ ਦੇਖੋ ਅਤੇ ਗੀਤ ਦੁਬਾਰਾ ਚਲਾਓ",

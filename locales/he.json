@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "רק מנויי YouTube Music Premium יכולים להשמיע את הרצועה הזו",
   "errorStreamPrivate": "הרצועה הזו פרטית",
   "errorStreamRefused": "YouTube סירבה לשלוח את השמע. עדכון yt-dlp ב\"הגדרות › השמעה\" פותר את זה לרוב",
+  "errorStreamRefusedPhone": "YouTube סירב לשלוח את האודיו; נסו שוב בעוד זמן מה",
   "errorStreamSignedIn": "YouTube משמיעה את הרצועה הזו רק לצופים מחוברים. האפשרות \"השמעת שמע בתור החשבון שלך\", ב\"הגדרות › השמעה\", יכולה להשמיע אותה",
   "errorStreamSignedInOnly": "YouTube משמיעה את הרצועה הזו רק לצופים מחוברים",
   "errorStreamStalled": "YouTube הפסיקה לשלוח את השמע, כמו שקורה כשהחיבור נקטע. יש לבדוק את החיבור ולהשמיע שוב את הרצועה",

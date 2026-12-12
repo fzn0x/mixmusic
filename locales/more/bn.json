@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "শুধু YouTube Music Premium-এর সদস্যরা এই গানটি চালাতে পারেন",
   "errorStreamPrivate": "এই গানটি প্রাইভেট",
   "errorStreamRefused": "YouTube এর অডিও পাঠাতে রাজি হয়নি; সেটিংস › প্লেব্যাক-এ yt-dlp আপডেট করলে প্রায়ই ঠিক হয়ে যায়",
+  "errorStreamRefusedPhone": "YouTube অডিও পাঠাতে অস্বীকার করেছে; কিছুক্ষণ পরে আবার চেষ্টা করুন",
   "errorStreamSignedIn": "YouTube এই গানটি শুধু সাইন ইন করা দর্শকদের জন্য বাজায়; সেটিংস › প্লেব্যাক-এর “আপনার অ্যাকাউন্ট হিসেবে অডিও চালান” এটি চালাতে পারে",
   "errorStreamSignedInOnly": "YouTube এই গানটি শুধু সাইন ইন করা দর্শকদের জন্য বাজায়",
   "errorStreamStalled": "YouTube অডিও পাঠানো বন্ধ করে দিয়েছে, যেমন কানেকশন কেটে গেলে হয়; কানেকশন দেখে গানটি আবার চালান",

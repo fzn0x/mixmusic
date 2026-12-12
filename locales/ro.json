@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "doar membrii YouTube Music Premium pot reda această piesă",
   "errorStreamPrivate": "această piesă este privată",
   "errorStreamRefused": "YouTube a refuzat să trimită audioul; actualizarea yt-dlp în Setări › Redare rezolvă adesea problema",
+  "errorStreamRefusedPhone": "YouTube a refuzat să trimită sunetul; încearcă din nou peste puțin timp",
   "errorStreamSignedIn": "YouTube redă această piesă doar spectatorilor conectați; Redă audio ca în contul tău, în Setări › Redare, o poate reda",
   "errorStreamSignedInOnly": "YouTube redă această piesă doar spectatorilor conectați",
   "errorStreamStalled": "YouTube a încetat să trimită audioul, cum se întâmplă când cade conexiunea; verifică conexiunea și redă din nou piesa",

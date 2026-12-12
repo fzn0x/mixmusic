@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "kun medlemmer af YouTube Music Premium kan afspille dette nummer",
   "errorStreamPrivate": "dette nummer er privat",
   "errorStreamRefused": "YouTube nægtede at sende lyden. Det hjælper ofte at opdatere yt-dlp under Indstillinger › Afspilning",
+  "errorStreamRefusedPhone": "YouTube nægtede at sende lyden; prøv igen om lidt",
   "errorStreamSignedIn": "YouTube afspiller kun dette nummer for seere, der er logget ind. Afspil lyd som din konto under Indstillinger › Afspilning kan afspille det",
   "errorStreamSignedInOnly": "YouTube afspiller kun dette nummer for seere, der er logget ind",
   "errorStreamStalled": "YouTube holdt op med at sende lyden, som når forbindelsen afbrydes. Tjek forbindelsen, og afspil nummeret igen",

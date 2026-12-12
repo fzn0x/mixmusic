@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "ovu skladbu mogu reproducirati samo članovi YouTube Music Premiuma",
   "errorStreamPrivate": "ova je skladba privatna",
   "errorStreamRefused": "YouTube je odbio poslati zvuk; ažuriranje yt-dlp-a u Postavke › Reprodukcija to često popravi",
+  "errorStreamRefusedPhone": "YouTube je odbio poslati zvuk; pokušajte ponovno za neko vrijeme",
   "errorStreamSignedIn": "YouTube ovu skladbu reproducira samo prijavljenim gledateljima; može je reproducirati Reproduciraj zvuk kao vaš račun, u Postavke › Reprodukcija",
   "errorStreamSignedInOnly": "YouTube ovu skladbu reproducira samo prijavljenim gledateljima",
   "errorStreamStalled": "YouTube je prestao slati zvuk, kao kad se veza prekine; provjerite vezu i ponovno reproducirajte skladbu",

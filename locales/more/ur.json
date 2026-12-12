@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "یہ ٹریک صرف YouTube Music Premium کے ممبرز چلا سکتے ہیں",
   "errorStreamPrivate": "یہ ٹریک پرائیویٹ ہے",
   "errorStreamRefused": "YouTube نے اپنی آڈیو بھیجنے سے انکار کیا؛ ترتیبات › پلے بیک میں yt-dlp اپڈیٹ کرنے سے اکثر یہ ٹھیک ہو جاتا ہے",
+  "errorStreamRefusedPhone": "YouTube نے آڈیو بھیجنے سے انکار کر دیا؛ کچھ دیر بعد دوبارہ کوشش کریں",
   "errorStreamSignedIn": "YouTube یہ ٹریک صرف سائن اِن ناظرین کو چلاتا ہے؛ ترتیبات › پلے بیک میں “اپنے اکاؤنٹ کے طور پر آڈیو چلائیں” اسے چلا سکتا ہے",
   "errorStreamSignedInOnly": "YouTube یہ ٹریک صرف سائن اِن ناظرین کو چلاتا ہے",
   "errorStreamStalled": "YouTube نے آڈیو بھیجنا بند کر دیا، جیسا کنکشن ٹوٹنے پر ہوتا ہے؛ کنکشن دیکھیں اور ٹریک دوبارہ چلائیں",

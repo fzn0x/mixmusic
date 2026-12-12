@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "solo los miembros de YouTube Music Premium pueden reproducir esta pista",
   "errorStreamPrivate": "esta pista es privada",
   "errorStreamRefused": "YouTube se negó a enviar su audio; actualizar yt-dlp en Ajustes › Reproducción suele solucionarlo",
+  "errorStreamRefusedPhone": "YouTube se negó a enviar su audio; inténtalo de nuevo en un rato",
   "errorStreamSignedIn": "YouTube solo reproduce esta pista a quienes han iniciado sesión; Reproducir audio como tu cuenta, en Ajustes › Reproducción, puede reproducirla",
   "errorStreamSignedInOnly": "YouTube solo reproduce esta pista a quienes han iniciado sesión",
   "errorStreamStalled": "YouTube dejó de enviar el audio, como ocurre cuando se corta la conexión; comprueba la conexión y vuelve a reproducir la pista",

@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "เฉพาะสมาชิก YouTube Music Premium เท่านั้นที่เล่นเพลงนี้ได้",
   "errorStreamPrivate": "เพลงนี้เป็นแบบส่วนตัว",
   "errorStreamRefused": "YouTube ปฏิเสธการส่งเสียง การอัปเดต yt-dlp ในการตั้งค่า › การเล่น มักแก้ปัญหานี้ได้",
+  "errorStreamRefusedPhone": "YouTube ปฏิเสธที่จะส่งเสียง ลองใหม่อีกครั้งในอีกสักครู่",
   "errorStreamSignedIn": "YouTube เล่นเพลงนี้ให้เฉพาะผู้ชมที่เข้าสู่ระบบแล้ว “เล่นเสียงในนามบัญชีของคุณ” ในการตั้งค่า › การเล่น เล่นเพลงนี้ได้",
   "errorStreamSignedInOnly": "YouTube เล่นเพลงนี้ให้เฉพาะผู้ชมที่เข้าสู่ระบบแล้ว",
   "errorStreamStalled": "YouTube หยุดส่งเสียง ซึ่งเกิดขึ้นเมื่อการเชื่อมต่อขาด ตรวจสอบการเชื่อมต่อแล้วเล่นเพลงอีกครั้ง",

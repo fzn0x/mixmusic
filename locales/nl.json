@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "alleen leden van YouTube Music Premium kunnen dit nummer afspelen",
   "errorStreamPrivate": "dit nummer is privé",
   "errorStreamRefused": "YouTube weigerde de audio te sturen; yt-dlp bijwerken in Instellingen › Afspelen lost dit vaak op",
+  "errorStreamRefusedPhone": "YouTube weigerde de audio te sturen; probeer het over een poosje opnieuw",
   "errorStreamSignedIn": "YouTube speelt dit nummer alleen af voor ingelogde kijkers; Audio afspelen als jouw account, in Instellingen › Afspelen, kan het afspelen",
   "errorStreamSignedInOnly": "YouTube speelt dit nummer alleen af voor ingelogde kijkers",
   "errorStreamStalled": "YouTube stopte met het sturen van de audio, zoals gebeurt als de verbinding wegvalt; controleer de verbinding en speel het nummer opnieuw af",

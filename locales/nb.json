@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "bare YouTube Music Premium-medlemmer kan spille denne låten",
   "errorStreamPrivate": "denne låten er privat",
   "errorStreamRefused": "YouTube nektet å sende lyden; å oppdatere yt-dlp under Innstillinger › Avspilling løser det ofte",
+  "errorStreamRefusedPhone": "YouTube nektet å sende lyden; prøv igjen om litt",
   "errorStreamSignedIn": "YouTube spiller bare denne låten for innloggede seere; Spill av lyd som kontoen din, under Innstillinger › Avspilling, kan spille den",
   "errorStreamSignedInOnly": "YouTube spiller bare denne låten for innloggede seere",
   "errorStreamStalled": "YouTube sluttet å sende lyden, slik det skjer når tilkoblingen faller ut; sjekk tilkoblingen og spill låten på nytt",

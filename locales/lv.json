@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "šo dziesmu var atskaņot tikai YouTube Music Premium dalībnieki",
   "errorStreamPrivate": "šī dziesma ir privāta",
   "errorStreamRefused": "YouTube atteicās sūtīt tās audio; bieži palīdz yt-dlp atjaunināšana sadaļā Iestatījumi › Atskaņošana",
+  "errorStreamRefusedPhone": "YouTube atteicās sūtīt skaņu; mēģiniet vēlreiz pēc brīža",
   "errorStreamSignedIn": "YouTube atskaņo šo dziesmu tikai pierakstītiem skatītājiem; to var atskaņot opcija Atskaņot audio kā tavs konts sadaļā Iestatījumi › Atskaņošana",
   "errorStreamSignedInOnly": "YouTube atskaņo šo dziesmu tikai pierakstītiem skatītājiem",
   "errorStreamStalled": "YouTube pārtrauca sūtīt audio, kā notiek, kad savienojums pazūd; pārbaudi savienojumu un atskaņo dziesmu vēlreiz",

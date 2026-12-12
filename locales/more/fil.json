@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "mga miyembro lang ng YouTube Music Premium ang makakapag-play ng track na ito",
   "errorStreamPrivate": "private ang track na ito",
   "errorStreamRefused": "tumanggi ang YouTube na ipadala ang audio nito; madalas itong naaayos ng pag-update ng yt-dlp sa Mga setting › Pag-playback",
+  "errorStreamRefusedPhone": "Tumanggi ang YouTube na ipadala ang audio; subukan ulit pagkalipas ng sandali",
   "errorStreamSignedIn": "sa mga naka-sign in na manonood lang pinapatugtog ng YouTube ang track na ito; mapapatugtog ito ng I-play ang audio bilang iyong account, sa Mga setting › Pag-playback",
   "errorStreamSignedInOnly": "sa mga naka-sign in na manonood lang pinapatugtog ng YouTube ang track na ito",
   "errorStreamStalled": "huminto ang YouTube sa pagpapadala ng audio, gaya ng nangyayari kapag naputol ang koneksyon; tingnan ang koneksyon at i-play ulit ang track",

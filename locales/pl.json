@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "ten utwór mogą odtwarzać tylko członkowie YouTube Music Premium",
   "errorStreamPrivate": "ten utwór jest prywatny",
   "errorStreamRefused": "YouTube odmówił przesłania dźwięku; często pomaga aktualizacja yt-dlp w Ustawienia › Odtwarzanie",
+  "errorStreamRefusedPhone": "YouTube odmówił wysłania dźwięku; spróbuj ponownie za jakiś czas",
   "errorStreamSignedIn": "YouTube odtwarza ten utwór tylko zalogowanym widzom; opcja Odtwarzaj dźwięk przez twoje konto w Ustawienia › Odtwarzanie pozwala go odtworzyć",
   "errorStreamSignedInOnly": "YouTube odtwarza ten utwór tylko zalogowanym widzom",
   "errorStreamStalled": "YouTube przestał przesyłać dźwięk, jak bywa po zerwaniu połączenia; sprawdź połączenie i odtwórz utwór ponownie",

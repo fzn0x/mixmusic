@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "nur Mitglieder von YouTube Music Premium können diesen Titel abspielen",
   "errorStreamPrivate": "dieser Titel ist privat",
   "errorStreamRefused": "YouTube hat das Senden des Audios verweigert; ein Update von yt-dlp unter Einstellungen › Wiedergabe behebt das oft",
+  "errorStreamRefusedPhone": "YouTube hat das Senden des Audios verweigert; versuche es in einer Weile erneut",
   "errorStreamSignedIn": "YouTube spielt diesen Titel nur angemeldeten Zuschauern ab; „Audio als dein Konto wiedergeben“ unter Einstellungen › Wiedergabe kann ihn abspielen",
   "errorStreamSignedInOnly": "YouTube spielt diesen Titel nur angemeldeten Zuschauern ab",
   "errorStreamStalled": "YouTube hat aufgehört, das Audio zu senden, wie es passiert, wenn die Verbindung abbricht; prüfe die Verbindung und spiele den Titel erneut ab",

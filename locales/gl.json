@@ -1410,6 +1410,7 @@
   "errorStreamPremium": "só os membros de YouTube Music Premium poden reproducir esta canción",
   "errorStreamPrivate": "esta canción é privada",
   "errorStreamRefused": "YouTube rexeitou enviar o seu audio; actualizar yt-dlp en Configuración › Reprodución adoita arranxalo",
+  "errorStreamRefusedPhone": "YouTube negouse a enviar o seu audio; téntao de novo dentro dun momento",
   "errorStreamSignedIn": "YouTube só reproduce esta canción para espectadores con sesión iniciada; Reproducir o audio coa túa conta, en Configuración › Reprodución, pode reproducila",
   "errorStreamSignedInOnly": "YouTube só reproduce esta canción para espectadores con sesión iniciada",
   "errorStreamStalled": "YouTube deixou de enviar o audio, como pasa cando se corta a conexión; comproba a conexión e reproduce a canción de novo",

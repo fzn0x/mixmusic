@@ -17,12 +17,10 @@ const roomCast = 40
 // castShown reports whether the player bar shows the cast button: while a
 // cast device, or a computer with MixMusic's remote control on, is on the
 // network, or the player plays on a cast device, or a room of Listen with
-// friends runs or is found. A phone shows none: casting and the rooms
-// come to phones later (#893).
+// friends runs or is found. A phone casts as a computer does (#1303), its
+// button in the now playing sheet, but has no rooms: they come to phones
+// later (#893).
 func (s *shell) castShown() bool {
-	if onPhone {
-		return false
-	}
 	if len(s.svc.Player.CastDevices()) > 0 || len(s.a.Remote().Computers()) > 0 || s.roomsShown() {
 		return true
 	}
@@ -50,7 +48,7 @@ func (s *shell) castButton(c *ui.Context) {
 	b := s.iconButton(c, "cast", "cast", label, on, 18)
 	b.Menu(func(m *ui.Menu) {
 		starting, connecting := s.svc.Player.CastStarting()
-		if m.Item(locales.CastThisComputer()).Radio(!on).Disabled(connecting).Chosen() && on {
+		if m.Item(castHere()).Radio(!on).Disabled(connecting).Chosen() && on {
 			go s.svc.Player.StopCasting()
 		}
 		for _, d := range devices {
@@ -66,8 +64,10 @@ func (s *shell) castButton(c *ui.Context) {
 			}
 		}
 		s.remoteItems(m)
-		s.roomItems(m)
-		s.joinRoomItem(m)
+		if !onPhone {
+			s.roomItems(m)
+			s.joinRoomItem(m)
+		}
 	})
 	if b.Clicked() {
 		// The menu opens on what was found, and finds again beside it.
@@ -99,4 +99,13 @@ func (s *shell) followCast() func() {
 			}
 		})
 	})
+}
+
+// castHere is the cast menu's first choice, where the player plays when it
+// plays on no cast device: this computer, or this phone.
+func castHere() string {
+	if onPhone {
+		return locales.CastThisPhone()
+	}
+	return locales.CastThisComputer()
 }

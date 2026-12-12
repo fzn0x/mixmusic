@@ -7,3 +7,5 @@ import "context"
 func requestBackground(context.Context, Background) (Answer, error) {
 	return Answer{}, ErrUnsupported
 }
+
+func nameHasOwner(string) (bool, error) { return false, ErrUnsupported }

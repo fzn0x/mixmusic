@@ -327,3 +327,27 @@ func goString(p *byte) string {
 	}
 	return string(unsafe.Slice(p, n))
 }
+
+// nameHasOwner asks the session bus whether a program owns name now.
+func nameHasOwner(name string) (bool, error) {
+	if err := loadGIO(); err != nil {
+		return false, err
+	}
+	var gerr *gError
+	conn := gBusGetSync(gBusTypeSession, 0, &gerr)
+	if conn == 0 {
+		return false, fmt.Errorf("portal: the session bus: %w", takeError(gerr))
+	}
+	defer gObjectUnref(conn)
+	typ := gVariantTypeNew("(b)")
+	defer gVariantTypeFree(typ)
+	params := tuple(gVariantNewString(name))
+	v := gDBusConnectionCallSync(conn, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner", params, typ, 0, callTimeoutMs, 0, &gerr)
+	if v == 0 {
+		return false, takeError(gerr)
+	}
+	defer gVariantUnref(v)
+	b := gVariantGetChildValue(v, 0)
+	defer gVariantUnref(b)
+	return gVariantGetBoolean(b), nil
+}

@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "استغرق وقتًا طويلًا",
   "lyricsTranslatorWaiting": "{translator} يترجم الكلمات…",
   "lyricsUnisonFirstTip": "يعرض الكلمات بحروف لاتينية أيضًا. ما دام مفعّلًا، تذهب كلمات الأغنية المشغَّلة ومعرّف فيديوها إلى Unison، الذي يجعل Google يكتبها بحروف لاتينية مع الحركات التي تتركها أبجديتها؛ وإلى أن تصل، أو إذا تعذّر ذلك، تُنشأ على هذا الكمبيوتر.",
+  "lyricsVersionNotSynced": "غير متزامنة: كلمات الأغنية المتزامنة التي وُجدت هي لنسخة أخرى من هذه الأغنية.",
   "lyricsVideoNotSynced": "غير متزامنة: كلمات الأغنية المتزامنة لا تطابق هذا الفيديو.",
   "lyricsYouTubeComment": "تعليق",
   "lyricsYouTubeCreatorComment": "تعليق المنشئ",

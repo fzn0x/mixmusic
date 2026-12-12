@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "het duurde te lang",
   "lyricsTranslatorWaiting": "{translator} vertaalt de songtekst…",
   "lyricsUnisonFirstTip": "Toont de songtekst ook in Latijnse letters. Zolang dit aanstaat, gaan de songtekst van het nummer dat speelt en de video-ID naar Unison, dat ze door Google laat romaniseren met de klinkers die hun schrift weglaat. Tot ze er zijn, of als dat niet kan, worden ze op deze computer gemaakt.",
+  "lyricsVersionNotSynced": "Niet gesynchroniseerd: de gevonden gesynchroniseerde songtekst hoort bij een andere versie van dit nummer.",
   "lyricsVideoNotSynced": "Niet gesynchroniseerd: de gesynchroniseerde songtekst van het nummer past niet bij deze video.",
   "lyricsYouTubeComment": "Reactie",
   "lyricsYouTubeCreatorComment": "Reactie van de maker",

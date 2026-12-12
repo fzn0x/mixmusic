@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "ha trigat massa",
   "lyricsTranslatorWaiting": "{translator} està traduint la lletra…",
   "lyricsUnisonFirstTip": "Mostra la lletra també en lletres llatines. Mentre està activat, la lletra de la cançó que sona i l’ID del seu vídeo van a Unison, que fa que Google la romanitzi amb les vocals que la seva escriptura deixa fora; fins que arribin, o quan no es puguin obtenir, es fan en aquest ordinador.",
+  "lyricsVersionNotSynced": "Sense sincronitzar: la lletra sincronitzada trobada és d'una altra versió d'aquesta cançó.",
   "lyricsVideoNotSynced": "Sense sincronitzar: la lletra sincronitzada de la cançó no coincideix amb aquest vídeo.",
   "lyricsYouTubeComment": "Comentari",
   "lyricsYouTubeCreatorComment": "Comentari del creador",

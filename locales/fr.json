@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "cela a pris trop de temps",
   "lyricsTranslatorWaiting": "{translator} traduit les paroles…",
   "lyricsUnisonFirstTip": "Affiche aussi les paroles en lettres latines. Tant que c’est activé, les paroles du titre en cours et son ID vidéo sont envoyés à Unison, qui les fait romaniser par Google avec les voyelles que leur écriture omet ; en attendant, ou quand ce n’est pas possible, elles sont produites sur cet ordinateur.",
+  "lyricsVersionNotSynced": "Non synchronisées : les paroles synchronisées trouvées sont celles d'une autre version de ce titre.",
   "lyricsVideoNotSynced": "Non synchronisées : les paroles synchronisées du titre ne correspondent pas à cette vidéo.",
   "lyricsYouTubeComment": "Commentaire",
   "lyricsYouTubeCreatorComment": "Commentaire du créateur",

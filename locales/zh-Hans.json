@@ -2375,6 +2375,7 @@
   "lyricsTranslatorTooLong": "耗时过长",
   "lyricsTranslatorWaiting": "{translator} 正在翻译歌词…",
   "lyricsUnisonFirstTip": "同时以拉丁字母显示歌词。开启时，正在播放的歌曲的歌词及其视频 ID 会发送给 Unison，由 Google 补上其文字省略的元音后转写；在它们送达之前，或无法送达时，则在这台电脑上生成。",
+  "lyricsVersionNotSynced": "未同步：找到的同步歌词属于这首歌的另一个版本。",
   "lyricsVideoNotSynced": "未同步：这首歌的同步歌词与此视频不匹配。",
   "lyricsYouTubeComment": "评论",
   "lyricsYouTubeCreatorComment": "创作者评论",

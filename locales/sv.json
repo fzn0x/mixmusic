@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "det tog för lång tid",
   "lyricsTranslatorWaiting": "{translator} översätter låttexten…",
   "lyricsUnisonFirstTip": "Visar låttexten med latinska bokstäver också. Medan det är på skickas låttexten till låten som spelas och dess video-ID till Unison, som låter Google romanisera den med de vokaler som skriften utelämnar. Tills den kommer, eller om det inte går, skapas den på den här datorn.",
+  "lyricsVersionNotSynced": "Inte synkad: den synkade låttexten som hittades hör till en annan version av låten.",
   "lyricsVideoNotSynced": "Inte synkad: låtens synkade låttext stämmer inte med den här videon.",
   "lyricsYouTubeComment": "Kommentar",
   "lyricsYouTubeCreatorComment": "Skaparkommentar",

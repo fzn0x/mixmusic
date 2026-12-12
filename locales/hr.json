@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "trajalo je predugo",
   "lyricsTranslatorWaiting": "{translator} prevodi tekst…",
   "lyricsUnisonFirstTip": "Prikazuje tekst pjesme i latiničnim slovima. Dok je uključeno, tekst skladbe koja svira i ID njezina videa šalju se Unisonu, koji ga daje Googleu da ga romanizira sa samoglasnicima koje njegovo pismo izostavlja; dok ne stignu ili kad ne mogu, izrađuju se na ovom računalu.",
+  "lyricsVersionNotSynced": "Nije sinkronizirano: pronađeni sinkronizirani tekst je druge verzije ove pjesme.",
   "lyricsVideoNotSynced": "Nije sinkronizirano: sinkronizirani tekst pjesme ne odgovara ovom videozapisu.",
   "lyricsYouTubeComment": "Komentar",
   "lyricsYouTubeCreatorComment": "Komentar autora",

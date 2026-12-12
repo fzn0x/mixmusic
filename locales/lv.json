@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "tas aizņēma pārāk ilgi",
   "lyricsTranslatorWaiting": "{translator} tulko dziesmas vārdus…",
   "lyricsUnisonFirstTip": "Rāda dziesmas vārdus arī latīņu burtiem. Kamēr tas ieslēgts, skanošās dziesmas vārdi un tās video ID tiek nosūtīti Unison, kas liek Google tos romanizēt ar patskaņiem, ko to rakstība izlaiž; līdz tie ierodas vai ja nevar, tie tiek izveidoti šajā datorā.",
+  "lyricsVersionNotSynced": "Nav sinhronizēts: atrastie sinhronizētie vārdi ir šīs dziesmas citai versijai.",
   "lyricsVideoNotSynced": "Nav sinhronizēts: dziesmas sinhronizētie vārdi neatbilst šim videoklipam.",
   "lyricsYouTubeComment": "Komentārs",
   "lyricsYouTubeCreatorComment": "Autora komentārs",

@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "denbora gehiegi behar izan du",
   "lyricsTranslatorWaiting": "{translator} itzultzailea letra itzultzen ari da…",
   "lyricsUnisonFirstTip": "Letra alfabeto latinoan ere erakusten du. Aktibatuta dagoen bitartean, erreproduzitzen ari den pistaren letra eta bere bideo-IDa Unison-era doaz, eta honek Google-ren bidez erromanizatzen ditu, haien alfabetoak idazten ez dituen bokalekin; iritsi arte, edo ezin direnean, ordenagailu honetan egiten dira.",
+  "lyricsVersionNotSynced": "Sinkronizatu gabe: aurkitutako letra sinkronizatua abesti honen beste bertsio batena da.",
   "lyricsVideoNotSynced": "Sinkronizatu gabe: abestiaren letra sinkronizatua ez dator bat bideo honekin.",
   "lyricsYouTubeComment": "Iruzkina",
   "lyricsYouTubeCreatorComment": "Sortzailearen iruzkina",

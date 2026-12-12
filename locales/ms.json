@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "ia mengambil masa terlalu lama",
   "lyricsTranslatorWaiting": "{translator} sedang menterjemahkan lirik…",
   "lyricsUnisonFirstTip": "Menunjukkan lirik dalam huruf Latin juga. Semasa ia dihidupkan, lirik lagu yang dimainkan dan ID videonya dihantar ke Unison, yang meminta Google meromanisasikannya dengan vokal yang ditinggalkan oleh skripnya; sehingga ia tiba, atau jika tidak dapat, ia dibuat pada komputer ini.",
+  "lyricsVersionNotSynced": "Tidak disegerakkan: lirik disegerakkan yang ditemui adalah untuk versi lain lagu ini.",
   "lyricsVideoNotSynced": "Tidak disegerakkan: lirik disegerakkan lagu ini tidak sepadan dengan video ini.",
   "lyricsYouTubeComment": "Komen",
   "lyricsYouTubeCreatorComment": "Komen pencipta",

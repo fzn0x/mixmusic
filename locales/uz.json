@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "juda uzoq vaqt oldi",
   "lyricsTranslatorWaiting": "{translator} qoʻshiq matnini tarjima qilmoqda…",
   "lyricsUnisonFirstTip": "Qoʻshiq matnini lotin harflarida ham koʻrsatadi. Yoqiq boʻlganda ijro etilayotgan trekning qoʻshiq matni va video ID-si Unison-ga boradi, u Google orqali yozuvi tushirib qoldiradigan unlilar bilan romanizatsiya qiladi; ular kelguncha yoki kela olmasa, shu kompyuterda tayyorlanadi.",
+  "lyricsVersionNotSynced": "Sinxron emas: topilgan sinxron matn bu qoʻshiqning boshqa versiyasiga tegishli.",
   "lyricsVideoNotSynced": "Sinxron emas: qoʻshiqning sinxron matni bu videoga mos kelmaydi.",
   "lyricsYouTubeComment": "Izoh",
   "lyricsYouTubeCreatorComment": "Muallif izohi",

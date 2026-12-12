@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "túl sokáig tartott",
   "lyricsTranslatorWaiting": "{translator} fordítja a dalszöveget…",
   "lyricsUnisonFirstTip": "A dalszöveget latin betűkkel is megjeleníti. Amíg be van kapcsolva, az éppen szóló szám dalszövege és a videóazonosítója a Unisonhoz kerül, amely a Google-lel latin betűssé írja át, az írásrendszerük által kihagyott magánhangzókkal; amíg meg nem érkeznek, vagy ha nem lehet, ezen a számítógépen készülnek.",
+  "lyricsVersionNotSynced": "Nincs szinkronban: a talált szinkronizált dalszöveg a dal egy másik változatáé.",
   "lyricsVideoNotSynced": "Nincs szinkronban: a dal szinkronizált dalszövege nem illik ehhez a videóhoz.",
   "lyricsYouTubeComment": "Hozzászólás",
   "lyricsYouTubeCreatorComment": "Alkotói hozzászólás",

@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "je trajalo predolgo",
   "lyricsTranslatorWaiting": "Prevajalnik {translator} prevaja besedilo …",
   "lyricsUnisonFirstTip": "Besedilo prikaže tudi v latinici. Dokler je vklopljeno, besedilo skladbe, ki se predvaja, in njen ID videoposnetka gresta v Unison, ki ju da Googlu romanizirati z vokali, ki jih njuna pisava izpušča; dokler ne pridejo ali kadar jih ni mogoče dobiti, se naredijo v tem računalniku.",
+  "lyricsVersionNotSynced": "Ni sinhronizirano: najdeno sinhronizirano besedilo je druge različice te pesmi.",
   "lyricsVideoNotSynced": "Ni sinhronizirano: sinhronizirano besedilo pesmi se ne ujema s tem videoposnetkom.",
   "lyricsYouTubeComment": "Komentar",
   "lyricsYouTubeCreatorComment": "Komentar ustvarjalca",

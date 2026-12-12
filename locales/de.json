@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "es hat zu lange gedauert",
   "lyricsTranslatorWaiting": "{translator} übersetzt den Songtext…",
   "lyricsUnisonFirstTip": "Zeigt den Songtext auch in lateinischen Buchstaben. Solange es an ist, gehen der Songtext des laufenden Titels und seine Video-ID an Unison, das ihn von Google mit den Vokalen romanisieren lässt, die ihre Schrift auslässt; bis sie kommen oder wenn sie nicht kommen können, werden sie auf diesem Computer erzeugt.",
+  "lyricsVersionNotSynced": "Nicht synchron: Der gefundene synchronisierte Songtext gehört zu einer anderen Version dieses Songs.",
   "lyricsVideoNotSynced": "Nicht synchron: Der synchronisierte Songtext des Songs passt nicht zu diesem Video.",
   "lyricsYouTubeComment": "Kommentar",
   "lyricsYouTubeCreatorComment": "Kommentar des Erstellers",

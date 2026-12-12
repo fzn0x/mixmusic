@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "a durat prea mult",
   "lyricsTranslatorWaiting": "{translator} traduce versurile…",
   "lyricsUnisonFirstTip": "Arată versurile și cu litere latine. Cât este activat, versurile piesei care se redă și ID-ul videoclipului ei ajung la Unison, care le romanizează prin Google cu vocalele pe care alfabetul lor le omite; până sosesc sau când nu pot, sunt create pe acest computer.",
+  "lyricsVersionNotSynced": "Nesincronizate: versurile sincronizate găsite sunt ale altei versiuni a acestei melodii.",
   "lyricsVideoNotSynced": "Nesincronizate: versurile sincronizate ale melodiei nu se potrivesc cu acest videoclip.",
   "lyricsYouTubeComment": "Comentariu",
   "lyricsYouTubeCreatorComment": "Comentariul creatorului",

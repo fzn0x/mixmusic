@@ -2373,6 +2373,7 @@
   "lyricsTranslatorTooLong": "see võttis liiga kaua aega",
   "lyricsTranslatorWaiting": "{translator} tõlgib sõnu…",
   "lyricsUnisonFirstTip": "Näitab sõnu ka ladina tähtedega. Kui see on sees, lähevad mängiva loo sõnad ja selle video ID Unisonile, mis laseb Google'il need romaniseerida täishäälikutega, mida nende kirjasüsteem välja jätab; kuni need saabuvad või kui see ei õnnestu, tehakse need selles arvutis.",
+  "lyricsVersionNotSynced": "Pole sünkroonitud: leitud sünkroonitud sõnad on selle loo teisest versioonist.",
   "lyricsVideoNotSynced": "Pole sünkroonitud: loo sünkroonitud sõnad ei sobi selle videoga.",
   "lyricsYouTubeComment": "Kommentaar",
   "lyricsYouTubeCreatorComment": "Autori kommentaar",

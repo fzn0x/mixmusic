@@ -34,6 +34,15 @@ var (
 	// on, as OpenDevice opened it, is gone, as when it's unplugged: the
 	// output plays again once opened again, on the phone.
 	ErrGone = native.NewError("gone")
+	// ErrNoMicrophone is returned by Microphone's Open where the phone has
+	// no input to hear.
+	ErrNoMicrophone = native.NewError("noMicrophone")
+	// ErrMicrophoneBusy is returned by Open while a call, or another app,
+	// holds the microphone.
+	ErrMicrophoneBusy = native.NewError("microphoneBusy")
+	// ErrMicrophoneRefused is returned by Open where the user refused
+	// MixMusic the microphone's permission, or has not given it.
+	ErrMicrophoneRefused = native.NewError("microphoneRefused")
 )
 
 // Output is the phone's audio output: frames of float32 stereo at the rate
@@ -166,5 +175,24 @@ type Session interface {
 	// sleep.
 	Clear()
 	// Close ends the session.
+	Close() error
+}
+
+// Microphone is the phone's microphone, as song recognition hears the room
+// through it (#1305): an AudioRecord on Android and an AVAudioEngine's
+// input on iOS. It hears only between Open and Close, and never records
+// otherwise; the permission to use it is asked before (internal/app).
+//
+//mygo:native
+type Microphone interface {
+	// Open starts hearing the phone's microphone, and calls heard with what
+	// it hears: float32 mono samples at rate samples a second, in the
+	// phone's byte order, in pieces of about 10 ms, from a thread of the
+	// phone's own. heard must not block. On iOS it takes the audio session
+	// for play and record, which pauses other apps' music; Close gives it
+	// back. It returns ErrMicrophoneRefused, ErrMicrophoneBusy or
+	// ErrNoMicrophone where the microphone can't be heard.
+	Open(rate int, heard func(samples []byte)) error
+	// Close stops hearing, and releases the microphone.
 	Close() error
 }

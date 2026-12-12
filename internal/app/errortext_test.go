@@ -95,3 +95,24 @@ func TestErrorWordsKnowsServices(t *testing.T) {
 		t.Errorf("an error of no words says %q", got)
 	}
 }
+
+// TestStreamReasonTextOnPhones names no yt-dlp where YouTube refused the
+// audio or gave none: phones and tablets run no yt-dlp, so Settings ›
+// Playback has nothing to update there (#1243), while computers still
+// say it.
+func TestStreamReasonTextOnPhones(t *testing.T) {
+	was := i18n.Locale()
+	i18n.SetLocaleFunc(func() string { return "en" })
+	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, reason := range []string{stream.ReasonRefused, stream.ReasonNoFormat} {
+		onPhone = true
+		if got, ok := streamReasonText(reason); !ok || got == "" || strings.Contains(got, "yt-dlp") {
+			t.Errorf("on a phone, the reason %q says %q", reason, got)
+		}
+		onPhone = false
+		if got, _ := streamReasonText(reason); !strings.Contains(got, "yt-dlp") {
+			t.Errorf("on a computer, the reason %q says %q", reason, got)
+		}
+	}
+}

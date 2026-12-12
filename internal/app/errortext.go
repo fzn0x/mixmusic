@@ -185,10 +185,17 @@ func streamReasonText(reason string) (string, bool) {
 	case stream.ReasonPremium:
 		return locales.ErrorStreamPremium(), true
 	case stream.ReasonNoFormat:
+		// Phones run no yt-dlp to update (#887, #1243).
+		if onPhone {
+			return locales.ErrorStreamNoAudio(), true
+		}
 		return locales.ErrorStreamNoFormat(), true
 	case stream.ReasonGone:
 		return locales.ErrorStreamGone(), true
 	case stream.ReasonRefused:
+		if onPhone {
+			return locales.ErrorStreamRefusedPhone(), true
+		}
 		return locales.ErrorStreamRefused(), true
 	case stream.ReasonStalled:
 		return locales.ErrorStreamStalled(), true

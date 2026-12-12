@@ -400,8 +400,10 @@ func settingsHere(dataDir, files string, withSettings, withAddons bool) (bool, e
 // KeepLocal returns s, settings from a backup, with the values of here,
 // this computer's settings, of those that belong to it: the folders of
 // downloads, music and backups, yt-dlp and the JavaScript runtime, the
-// colour file, the output device and the Spotify device, and the plugins
-// switched on.
+// colour file, the output device and the Spotify device, the network
+// settings (the proxy, the version of IP and DNS over HTTPS: a computer's
+// proxy, as 127.0.0.1:7890, would govern a phone with no row to undo it,
+// #1290), and the plugins switched on.
 func KeepLocal(s, here settings.Settings) settings.Settings {
 	s.CacheFolder, s.CacheWithDownloads = here.CacheFolder, here.CacheWithDownloads
 	s.DownloadsFolder = here.DownloadsFolder
@@ -411,6 +413,9 @@ func KeepLocal(s, here settings.Settings) settings.Settings {
 	s.ColorSource, s.ColorFile = here.ColorSource, here.ColorFile
 	s.OutputDevice = here.OutputDevice
 	s.SpotifyDevice = here.SpotifyDevice
+	s.Proxy, s.ProxyAddress, s.ProxyUser = here.Proxy, here.ProxyAddress, here.ProxyUser
+	s.ProxyBypass, s.ProxyDirectStreams = here.ProxyBypass, here.ProxyDirectStreams
+	s.IPVersion, s.DoH, s.DoHAddress = here.IPVersion, here.DoH, here.DoHAddress
 	s.EnabledPlugins = slices.Clone(here.EnabledPlugins)
 	s.PluginPorts = make(map[string]map[int]bool, len(here.PluginPorts))
 	for id, answers := range here.PluginPorts {

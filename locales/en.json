@@ -6282,6 +6282,10 @@
   "@errorLocalFilesMissing": {
     "description": "Why a track of this computer couldn't play, as {error} of playerCouldntPlay and a step of a failure's details: its file was moved or deleted."
   },
+  "errorLocalFilesMissingDevice": "the file isn't on this device anymore",
+  "@errorLocalFilesMissingDevice": {
+    "description": "Why a track of this device couldn't play, on a phone or a tablet, as {error} of playerCouldntPlay and a step of a failure's details: its file was moved or deleted."
+  },
   "errorLocalFilesNetworkDrive": "it's on a network drive",
   "@errorLocalFilesNetworkDrive": {
     "description": "Why a folder of music isn't watched for changes, inside a message that leads it."
@@ -6289,6 +6293,10 @@
   "errorLocalFilesNotIndexed": "this track isn't a file MixMusic knows on this computer",
   "@errorLocalFilesNotIndexed": {
     "description": "Why a track on this computer couldn't play: {error} of playerCouldntPlay, and a step of a failure's details. Its file isn't among the files MixMusic found, as when its folder was taken out of Settings."
+  },
+  "errorLocalFilesNotIndexedDevice": "this track isn't a file MixMusic knows on this device",
+  "@errorLocalFilesNotIndexedDevice": {
+    "description": "Why a track on this device couldn't play, on a phone or a tablet: {error} of playerCouldntPlay, and a step of a failure's details. Its file isn't among the files MixMusic found."
   },
   "errorLocalFilesRemovableDrive": "it's on a removable drive, which a watch would keep from being ejected",
   "@errorLocalFilesRemovableDrive": {
@@ -7066,6 +7074,19 @@
       }
     }
   },
+  "failureFromFileAtDevice": "a file on this device, {path}",
+  "@failureFromFileAtDevice": {
+    "description": "Where a track of a failure comes from, in its details, on a phone or a tablet: the {from} of failureFromWhen, whose first letter MixMusic makes a capital. {path} is the file's path. failurePlayedAsFileAtDevice says it after “from”.",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "failureFromFileDevice": "a file on this device",
+  "@failureFromFileDevice": {
+    "description": "Where a track of a failure comes from, in its details, on a phone or a tablet: the {from} of failureFromWhen, whose first letter MixMusic makes a capital. failurePlayedAsFileDevice says it after “from”."
+  },
   "failureFromWhen": "{from} · {when}",
   "@failureFromWhen": {
     "placeholders": {
@@ -7106,6 +7127,27 @@
         "type": "String"
       },
       "path": {
+        "type": "String"
+      }
+    }
+  },
+  "failurePlayedAsFileAtDevice": "Played as {track}, from a file on this device, {path}",
+  "@failurePlayedAsFileAtDevice": {
+    "description": "In a failure's details, on a phone or a tablet: the recording that played for the track, a file on the device. {track} is the recording's title, artists and album; {path} is the file's path.",
+    "placeholders": {
+      "track": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "failurePlayedAsFileDevice": "Played as {track}, from a file on this device",
+  "@failurePlayedAsFileDevice": {
+    "description": "In a failure's details, on a phone or a tablet: the recording that played for the track, a file on the device. {track} is the recording's title, artists and album.",
+    "placeholders": {
+      "track": {
         "type": "String"
       }
     }
@@ -7540,6 +7582,10 @@
   "formatThisComputer": "this computer",
   "@formatThisComputer": {
     "description": "The source name of files on this computer, as in Open on this computer."
+  },
+  "formatThisDevice": "this device",
+  "@formatThisDevice": {
+    "description": "The source name of files on a phone or a tablet, as formatThisComputer is on a computer."
   },
   "formatViews": "{n, plural, one {{count} view} other {{count} views}}",
   "@formatViews": {
@@ -9247,9 +9293,17 @@
   "@localAlbumGone": {
     "description": "Why an album of the music on this computer doesn't open: its files went. Shown as a sentence, its first letter capitalized."
   },
+  "localAlbumGoneDevice": "this album is no longer on this device",
+  "@localAlbumGoneDevice": {
+    "description": "Why an album of the music on this device doesn't open, on a phone or a tablet: its files went. Shown as a sentence, its first letter capitalized."
+  },
   "localArtistGone": "this artist's music is no longer on this computer",
   "@localArtistGone": {
     "description": "Why an artist of the music on this computer doesn't open: their files went. Shown as a sentence, its first letter capitalized."
+  },
+  "localArtistGoneDevice": "this artist's music is no longer on this device",
+  "@localArtistGoneDevice": {
+    "description": "Why an artist of the music on this device doesn't open, on a phone or a tablet: their files went. Shown as a sentence, its first letter capitalized."
   },
   "localFilesDialog": "Open music files",
   "@localFilesDialog": {
@@ -9584,6 +9638,10 @@
   "loudnessMeasureDesc": "Measures in the background how loud the songs on this computer are whose tags don't tell, one at a time, for Even loudness to level them too.",
   "@loudnessMeasureDesc": {
     "description": "The description under Measure files' loudness (loudnessMeasure), in Settings › Playback › Sound."
+  },
+  "loudnessMeasureDescDevice": "Measures in the background how loud the songs on this device are whose tags don't tell, one at a time, for Even loudness to level them too.",
+  "@loudnessMeasureDescDevice": {
+    "description": "The description under Measure files' loudness (loudnessMeasure) on a phone or a tablet, in Settings › Playback › Sound, where the songs are on this device."
   },
   "loudnessTagsAsk": "MixMusic writes how loud {count, plural, one {the song} other {each of the # songs}} of {folder} is into its tags, as it measured them, so other players and devices level them too. Songs whose tags tell their loudness already keep them.",
   "@loudnessTagsAsk": {
@@ -16617,6 +16675,15 @@
       }
     }
   },
+  "saveQueueWhyFilesDevice": "{count, plural, one {# file on this device} other {# files on this device}}",
+  "@saveQueueWhyFilesDevice": {
+    "description": "A reason in the {why} of saveQueueCreatedSome and saveQueueAddedSome, on a phone or a tablet: songs on this device, which no service's playlist takes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "saveQueueWhyHeld": "{count, plural, one {# in it already} other {# in it already}}",
   "@saveQueueWhyHeld": {
     "description": "A reason in the {why} of saveQueueAddedSome: tracks the playlist held already, which stayed out; the toast offers to add them anyway.",
@@ -18700,6 +18767,10 @@
     }
   },
   "trackInfoFileSource": "A file on this computer",
+  "trackInfoFileSourceDevice": "A file on this device",
+  "@trackInfoFileSourceDevice": {
+    "description": "In Track info on a phone or a tablet, the Source of a song that is a file on the device, as trackInfoFileSource on a computer."
+  },
   "trackInfoFormat": "Format",
   "trackInfoFormatSpotify": "Play it to see its format, bitrate and the rest: MixMusic finds its recording on YouTube Music as it plays.",
   "trackInfoFormatStream": "Play it to see its format, bitrate and the rest: MixMusic finds its stream as it plays.",

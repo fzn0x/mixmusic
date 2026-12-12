@@ -111,6 +111,7 @@ func (s *shell) searchField(c *ui.Context) {
 			s.query = q
 			s.forget("suggest:")
 			s.navigate(searchPath(q))
+			s.searchChose = true
 		}
 	}
 	box.Children(func() {
@@ -122,6 +123,7 @@ func (s *shell) searchField(c *ui.Context) {
 		}
 		in := keyboard(cb.Input, fieldFind).Placeholder(k.words(locales.TopbarSearchPlaceholder())).Grow(1).MinWidth(0).Bind(&s.searchBox).
 			Label(locales.TopbarSearch()).FontSize(k.bodySize())
+		s.finishChoice(c, in)
 		changed := in.Changed()
 		if changed {
 			s.queryAt = c.Now()
@@ -178,6 +180,7 @@ func (s *shell) searchField(c *ui.Context) {
 			// The choice comes as the popup closes, which then built no rows.
 			if it, ok := suggestedOf(s.suggested.Items, v); ok {
 				s.openSuggested(it)
+				s.searchChose = true
 			} else if v == linkValue && isLink {
 				s.openLink(link)
 			} else {
@@ -194,6 +197,27 @@ func (s *shell) searchField(c *ui.Context) {
 		// Identify a song… names what plays (identify.go).
 		s.identifyButton(c)
 	})
+}
+
+// finishChoice finishes a choice among the suggestions or the recent
+// searches, in the frame after it, for the input in, which then holds the
+// text chosen. The caret goes to the end of it: the box held none, so it
+// stood at the start. On a phone the focus then leaves the box, for a point
+// nothing shows, which hides the soft keyboard over the results; a
+// computer's keyboard covers nothing, and keeps the focus (#1228).
+func (s *shell) finishChoice(c *ui.Context, in ui.Element) {
+	away := onPhone && s.phone.on
+	if away {
+		ui.Box(c.Key("search-away")).Absolute().Size(1, 1).Focusable().TabStop(false).AccessHidden(true).FocusRing(false).Bind(&s.searchAway)
+	}
+	if !s.searchChose {
+		return
+	}
+	s.searchChose = false
+	in.SetTextSelection(1<<30, 1<<30)
+	if away {
+		s.searchAway.Focus()
+	}
 }
 
 // typedChoice is what a choice among the suggestions searches: the option

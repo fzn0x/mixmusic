@@ -488,3 +488,22 @@ func TestDialogLongTitle(t *testing.T) {
 		t.Errorf("the name's field doesn't show whole at the body's end: %v, of %v", r, whole)
 	}
 }
+
+// TestDialogAboveKeyboard keeps a dialog's actions above the soft keyboard
+// a phone raises for the dialog's text field: the dialog lays out in what
+// the system's bars and the keyboard leave of the window.
+func TestDialogAboveKeyboard(t *testing.T) {
+	const w, h, keyboardH = 360, 640, 300
+	s := newTestShell(t)
+	tt := testerOf(t, s, w, h)
+	tt.SetInsets(24, 0, keyboardH, 0)
+	s.promptName("New mix", "Name", "late night drive", "create", func(string) {})
+	tt.Frame()
+	tt.Frame()
+	for _, label := range []string{"cancel", "create"} {
+		r, ok := tt.Find(label)
+		if !ok || r.H == 0 || r.Y < 24 || r.Y+r.H > float32(h-keyboardH)+0.5 {
+			t.Errorf("%q at %v (found %v), not above the keyboard's %d DIPs of a %d tall window", label, r, ok, keyboardH, h)
+		}
+	}
+}

@@ -140,6 +140,9 @@ type Options struct {
 	// PhoneMusic, when set, has the app read its music as a phone does,
 	// from the folder it names: tests set it (phonemusic.go).
 	PhoneMusic *PhoneMusicOptions
+	// PhoneEdits, when set, stands in for Android's leave to change the
+	// songs of other apps: tests set it (phoneedit.go).
+	PhoneEdits MediaEdits
 	// Room, when set, has the rooms of Listen with friends find each other
 	// and listen in place of the network, and play in step without the
 	// engine: tests set it (room.go).
@@ -238,6 +241,7 @@ type App struct {
 	localScans   localScans
 	fileMeasures fileMeasures
 	phoneMedia   phoneMedia
+	phoneEdits   phoneEdits
 	loudness     *loudnessBook
 	matcher      *match.Matcher
 	labels       *labelCache

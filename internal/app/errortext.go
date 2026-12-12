@@ -280,6 +280,8 @@ func systemErrorText(err error) (string, bool) {
 		return locales.ErrorTagsReadOnly(), true
 	case err == tagwrite.ErrFolderReadOnly:
 		return locales.ErrorTagsFolderReadOnly(), true
+	case err == tagwrite.ErrNotAllowed:
+		return locales.ErrorTagsNotAllowed(), true
 	case err == tagwrite.ErrCover:
 		return locales.ErrorTagsCover(), true
 	case err == addons.ErrBuiltin:

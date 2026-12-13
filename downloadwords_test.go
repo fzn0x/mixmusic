@@ -72,3 +72,20 @@ func TestPhoneDownloadsWaitForWiFi(t *testing.T) {
 		t.Error("a phone downloads on mobile data at first")
 	}
 }
+
+// TestDownloadReasonNamesNoYTDLPOnPhones says a download YouTube refused,
+// or found no audio of, with no yt-dlp to update on phones and tablets
+// (#1243), and with it on computers.
+func TestDownloadReasonNamesNoYTDLPOnPhones(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, reason := range []string{downloads.ReasonRefused, downloads.ReasonNoFormat} {
+		onPhone = true
+		if got := downloadReason(reason, "English why"); got == "English why" || strings.Contains(got, "yt-dlp") {
+			t.Errorf("a phone says %q for %q", got, reason)
+		}
+		onPhone = false
+		if got := downloadReason(reason, "English why"); !strings.Contains(got, "yt-dlp") {
+			t.Errorf("a computer says %q for %q", got, reason)
+		}
+	}
+}

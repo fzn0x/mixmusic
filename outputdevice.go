@@ -8,6 +8,7 @@ package main
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -170,6 +171,15 @@ func (s *shell) outputRoom(c *ui.Context) *outputSlot {
 	room := ui.Box(c.Key("output-room")).Grow(1).Basis(0).MinWidth(0).MarginEnd(-4)
 	slot := ui.Local(room, "slot", func() outputSlot { return outputSlot{} })
 	slot.free = room.Bounds().W
+	// In the frame a timer ends, the room measured still leaves out what
+	// its button took beyond the moon's: given back before any button asks
+	// for room, the moon and the buttons the timer pushed out show again
+	// in this frame (sleeptimer.go).
+	timer := slot.timer
+	slot.timer = 0
+	if _, on := s.st.SleepLeft(time.Now()); !on && timer > 0 {
+		slot.free += max(timer+4-roomSleep, 0)
+	}
 	return slot
 }
 
@@ -180,10 +190,12 @@ type outputSlot struct {
 	// moon tells that the sleep timer's button showed with no timer: it
 	// gives way to the device button (sleeptimer.go).
 	moon bool
+	// timer is how wide the button of a timer that runs was, in the frame
+	// before; 0 with none (outputRoom).
+	timer float32
 	// comments tells that the comments' button showed, which gives way to
-	// the device button too, and commentsWait that it waits for room, or
-	// came in this frame, which the room measured knows nothing of yet:
-	// the moon gives way to it (comments.go).
+	// the device button too, and commentsWait that it waits for room: the
+	// moon gives way to it (comments.go).
 	comments, commentsWait bool
 	// off tells that the user hid the device button (#588), which then
 	// keeps the moon from giving way to it.

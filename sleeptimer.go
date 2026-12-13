@@ -76,6 +76,9 @@ func (s *shell) sleepButton(c *ui.Context, room *outputSlot) {
 		c.After(max(left%time.Second, 10*time.Millisecond))
 	}
 	tip := ui.Box(c.Key("sleep-tip")).Shrink(0)
+	if on {
+		room.timer = tip.Bounds().W
+	}
 	open := ui.Local(tip, "open", func() bool { return false })
 	menu := ui.Local(tip, "menu", func() sleepMenuState { return sleepMenuState{tracks: 2} })
 	// The tip would cover the menu.

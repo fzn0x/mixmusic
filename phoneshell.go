@@ -7,6 +7,7 @@ package main
 // tablet.
 
 import (
+	"slices"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -277,8 +278,11 @@ func (s *shell) morePages() []navItem {
 		case "stats":
 			pages = append(pages, navItem{"podcasts", locales.LibraryPodcasts, "mic", "/library/podcasts"})
 		case "settings":
-			// The computers the phone controls (#900).
-			pages = append(pages, remoteNav)
+			// The computers the phone controls (#900), unless the rail's
+			// entries have them already (#1288).
+			if !slices.ContainsFunc(pages, func(p navItem) bool { return p.id == remoteNav.id }) {
+				pages = append(pages, remoteNav)
+			}
 		}
 		pages = append(pages, n)
 	}

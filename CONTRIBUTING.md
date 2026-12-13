@@ -85,9 +85,11 @@ request changes Go code, it merges it with all the others that merge with it,
 onto main, in one tree, and builds that once: go vet for Linux, Windows and
 macOS, and the tests, of the packages the whole set changes. Two that pass
 alone can still fail together, as when one changes a function the other's
-new code calls. When the set fails, the check bisects it and names the pull
-request that brings the failure, and the one it fails with; one that fails
-without yours is left out, and is its own check's to fix. The pull request
+new code calls. When the set fails, the check runs again only the tests that
+failed. One that yours fails without the others is yours, or main's when main
+fails it too. Otherwise the check bisects the set and names the pull request
+that brings the failure, and the one it fails with; one that fails without
+yours is left out, and is its own check's to fix. The pull request
 pushed last changes so that they don't touch the same lines, as below, and
 pass together, or waits for the other to merge. Drafts aren't in the set.
 

@@ -5,7 +5,7 @@ Home is where MixMusic opens: your own tiles first, then shelves of what you pla
 
 ## What it shows
 
-- **Your tiles.** Jump back in plays the track you played last; Liked songs and Your mixes open them; Add Spotify signs you in while you aren't.
+- **Your tiles.** Jump back in plays the track you played last; Liked songs and Your mixes open them; Add Spotify signs you in while you aren't, on the Everything and Spotify pivots, with an × to hide it while keeping Spotify turned on. You can also hide all of your tiles in Edit home so shelves start at the top.
 - **Your shelves.** Recently played, Your mixes, and [New from artists you follow](library.md#new-releases).
 - **Spotify's**, once you [signed in](accounts.md): what you played there lately, your top tracks, your playlists and your saved albums.
 - **YouTube Music's** home: its own shelves, as Quick picks, mixes and new releases, which are yours once you signed in.
@@ -35,14 +35,15 @@ Your own shelves show at once. A service's shelves that are still coming show a 
   - Not played lately: up to 40 songs you played often before and rarely in the last 30 days (under a fifth of their plays before, with 3 plays at least), as the play log counts them by month.
 
   The menu checks those Home shows already; choosing one again takes it off. A shelf you added has a bin on its row instead of the ×, which removes it.
-- **Reset home** puts Home back as it comes, once you said so: its shelves in their own order, those you hid shown, and those you added taken off.
+- **Hide your tiles:** the top row in Edit home hides or brings back the shortcut tiles (Jump back in, Liked songs, Your mixes and Add Spotify) so shelves start at the top.
+- **Reset home** puts Home back as it comes, once you said so: its shelves in their own order, those you hid shown, your tiles and Add Spotify shown again, and those you added taken off.
 
 ## How Home keeps your order
 
 - **Shelves keep their places as the services change theirs.** YouTube Music and Spotify change their shelves from day to day, and name them in your language. MixMusic tells a shelf of YouTube Music by the page its title or its More button opens, Spotify's and your own by what they hold, and only a shelf that opens no page, as Quick picks, by its title, so that a shelf renamed is a new one.
 - **A service's new shelves** come after the ones you placed, in the service's order.
 - **A shelf the service no longer has** shows nothing, and leaves your order the next time you edit Home. One you hid stays hidden, in case it comes back.
-- **It's kept in settings.json,** as `homeShelves`: each shelf's key, its title as you last arranged Home, and whether you hid it. It goes where your settings go, as when you [bring them to another copy](data-and-privacy.md#clear-move-or-reset).
+- **It's kept in settings.json,** as `homeShelves`: each shelf's key, its title as you last arranged Home, and whether you hid it, along with `hideHomeTiles` and `hideSpotifyTile`. It goes where your settings go, as when you [bring them to another copy](data-and-privacy.md#clear-move-or-reset).
 
 ## Explore
 

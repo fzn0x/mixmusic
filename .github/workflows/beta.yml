@@ -1,0 +1,196 @@
+name: Beta
+
+# Builds the Android APKs of a branch or commit, as the release does and
+# signed with the same upload key, and publishes them as a GitHub
+# pre-release tagged beta-<date>-<short commit>, listed at
+# https://mixmusic.functionx.dev/beta (site/static/beta.js). Because the key
+# is the release's, a beta installs over MixMusic on a phone and keeps its
+# data (#1281). Start it by hand:
+#
+#   gh workflow run beta.yml -f ref=<branch, tag or commit>
+#
+# A beta is never the Latest release, which MixMusic's updater and
+# releases/latest read, and its tag doesn't start release.yml (which wants
+# v*), nor any other workflow. The newest five betas are kept.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build
+        required: true
+        default: main
+
+permissions:
+  contents: write # the pre-release, its tag, and the old betas' removal
+
+# One beta at a time: the clean-up of old ones and a new tag must not race.
+concurrency:
+  group: beta
+  cancel-in-progress: false
+
+jobs:
+  # The same steps as release.yml's android job, for the phones' APKs only
+  # (the TV's are not offered to testers), named after the version, the beta
+  # and its commit.
+  build:
+    name: Android APKs
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.what.outputs.sha }}
+      tag: ${{ steps.what.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - name: What is built
+        id: what
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          tag="beta-$(date -u +%Y%m%d)-${sha:0:7}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Building $sha as $tag"
+      - name: The upload key
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          INPUT_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE" ]; then
+            echo "::error::No ANDROID_KEYSTORE secret: a beta signed otherwise wouldn't install over the app"
+            exit 1
+          fi
+          if [ ! -f .github/scripts/android-build.sh ]; then
+            echo "::error::$INPUT_REF has no Android build"
+            exit 1
+          fi
+          umask 077
+          ks="$RUNNER_TEMP/upload.jks"
+          echo "$ANDROID_KEYSTORE" | base64 --decode > "$ks"
+          echo "ANDROID_KEYSTORE_FILE=$ks" >> "$GITHUB_ENV"
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+      - name: Bun's and Go's packages
+        run: |
+          bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
+          bash .github/scripts/retry.sh 45 go mod download
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - name: Build
+        env:
+          MYGO_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          # The key's own password, when it has one apart from the keystore's.
+          MYGO_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        # Each build writes build/android/mixmusic-<version>.apk: -platform
+        # android builds every ABI into it, android/<arch> one.
+        run: |
+          set -euo pipefail
+          v="$(jq -r .version package.json)"
+          short="${{ steps.what.outputs.sha }}"
+          short="${short:0:7}"
+          mkdir -p beta
+          for build in android: android/arm64:-arm64-v8a android/arm:-armeabi-v7a android/amd64:-x86_64; do
+            # The APK of every chip compresses its three libraries (#1078):
+            # mygo.config.ts's extractNativeLibs.
+            compressed=0
+            [ "${build%%:*}" = android ] && compressed=1
+            MIXMUSIC_ANDROID_COMPRESSED_LIBS=$compressed bash .github/scripts/android-build.sh -platform "${build%%:*}"
+            mv "build/android/mixmusic-$v.apk" "beta/mixmusic-$v-beta-$short-android${build#*:}.apk"
+          done
+      # Each APK is signed with the upload key, never the debug key, holds
+      # the ABIs its name says, and is no TV build: release.yml's checks.
+      - name: The APKs' signatures and ABIs
+        run: |
+          set -euo pipefail
+          v="$(jq -r .version package.json)"
+          short="${{ steps.what.outputs.sha }}"
+          short="${short:0:7}"
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          for abis in ":arm64-v8a armeabi-v7a x86_64" "-arm64-v8a:arm64-v8a" "-armeabi-v7a:armeabi-v7a" \
+            "-x86_64:x86_64"; do
+            apk="beta/mixmusic-$v-beta-$short-android${abis%%:*}.apk"
+            "$tools/apksigner" verify --print-certs "$apk" | tee certs.txt
+            if grep -q 'CN=Android Debug' certs.txt; then
+              echo "$apk is signed with the debug key" >&2
+              exit 1
+            fi
+            "$tools/aapt2" dump badging "$apk" > badging.txt
+            grep '^package:' badging.txt
+            got="$(sed -n "s/^native-code: //p" badging.txt | tr -d "'" | tr ' ' '\n' | sort | xargs)"
+            if [ "$got" != "${abis#*:}" ]; then
+              echo "$apk holds the ABIs ${got:-none}, not ${abis#*:}" >&2
+              exit 1
+            fi
+            want=Stored
+            [ -z "${abis%%:*}" ] && want=Defl
+            if unzip -v "$apk" 'lib/*/libmygoapp.so' | awk 'NR>3 && /lib\//{print $2}' | grep -v "^$want"; then
+              echo "$apk stores its libraries otherwise than $want" >&2
+              exit 1
+            fi
+            if grep -q '^leanback-launchable-activity:' badging.txt; then
+              echo "$apk shows on a TV's home screen" >&2
+              exit 1
+            fi
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Beta APKs
+          path: beta/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    name: Publish the pre-release
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ needs.build.outputs.sha }}
+      TAG: ${{ needs.build.outputs.tag }}
+      REF: ${{ inputs.ref }}
+    steps:
+      # The whole history and the tags, for the notes' list of what came
+      # since the latest release.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: Beta APKs
+          path: beta
+      - name: The notes and the checksums
+        run: |
+          set -euo pipefail
+          (cd beta && sha256sum -- *.apk > SHA256SUMS)
+          latest="$(gh release view --json tagName --jq .tagName)"
+          bash .github/scripts/beta-notes.sh "$REF" "$SHA" "$latest" beta > notes.md
+          cat notes.md
+      # The same commit built again on the same day has the same tag:
+      # it is replaced.
+      - name: The pre-release
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --cleanup-tag --yes
+          fi
+          gh release create "$TAG" beta/*.apk beta/SHA256SUMS \
+            --title "Beta $TAG" --notes-file notes.md \
+            --target "$SHA" --prerelease --latest=false
+      # Only the newest five betas stay, with their tags.
+      - name: Remove the old betas
+        run: |
+          set -euo pipefail
+          gh release list --limit 200 --json tagName,isPrerelease,createdAt \
+            --jq '[.[] | select(.isPrerelease and (.tagName | startswith("beta-")))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' |
+            while read -r old; do
+              echo "Removing $old"
+              gh release delete "$old" --cleanup-tag --yes
+            done

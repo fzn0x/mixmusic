@@ -1,9 +1,41 @@
 import { expect, test as base } from "@playwright/test";
 
-// The one outside address the site asks for, the star count and the latest
-// release on GitHub, is answered here, so that no check calls a live service.
+// The one outside address the site asks for, the star count, the latest
+// release and the releases (the beta page's) on GitHub, is answered here,
+// so that no check calls a live service.
+export const beta = {
+  tag_name: "beta-20261212-abcdef0",
+  name: "Beta beta-20261212-abcdef0",
+  prerelease: true,
+  draft: false,
+  published_at: "2026-12-12T10:00:00Z",
+  html_url: "https://github.com/fzn0x/mixmusic/releases/tag/beta-20261212-abcdef0",
+  body: [
+    "**A test build, not a release.**",
+    "",
+    "Ref: `main`",
+    "Commit: [`abcdef0`](https://github.com/fzn0x/mixmusic/commit/abcdef0123456789abcdef0123456789abcdef01)",
+    "",
+    "### What it holds",
+    "",
+    "- fix: the story card shows its title (#1280)",
+    "- feat: A-B loop (#1214)",
+    "",
+    "### Checksums",
+    "",
+    "SHA-256:",
+    "",
+    `    ${"a".repeat(64)} *mixmusic-0.5.14-beta-abcdef0-android-arm64-v8a.apk`,
+  ].join("\n"),
+  assets: ["-android", "-android-arm64-v8a", "-android-armeabi-v7a", "-android-x86_64"].map((abi) => ({
+    name: `mixmusic-0.5.14-beta-abcdef0${abi}.apk`,
+    browser_download_url: `https://github.com/fzn0x/mixmusic/releases/download/beta-20261212-abcdef0/mixmusic-0.5.14-beta-abcdef0${abi}.apk`,
+  })),
+};
+
 const github = (route) => {
   const url = route.request().url();
+  if (/\/releases\?/.test(url)) return route.fulfill({ json: [beta] });
   if (url.endsWith("/releases/latest")) {
     return route.fulfill({ json: { tag_name: "v0.0.0", html_url: "https://github.com/fzn0x/mixmusic/releases/tag/v0.0.0", assets: [] } });
   }

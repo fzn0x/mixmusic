@@ -59,7 +59,7 @@ var this = map[string]string{
 
 // TestOverlapBuild builds the pull request with all the others once. One
 // of them fails go vet by itself, so it's left out of the set, which then
-// fails the tests with another: the one that brings the failure.
+// fails a test with another: the one that brings the failure.
 func TestOverlapBuild(t *testing.T) {
 	if testing.Short() {
 		t.Skip("it runs go vet and go test")
@@ -86,14 +86,15 @@ func TestOverlapBuild(t *testing.T) {
 	if len(r.base) > 0 || len(r.others) > 0 || r.alone != "" {
 		t.Fatalf("base %v, conflicts %v, alone %q", r.base, r.others, r.alone)
 	}
-	if r.fail == nil || r.fail.step != "the tests of ./lib ./win" && r.fail.step != "the tests of ./lib" ||
+	// Only the test that failed, in its package, after the set.
+	if r.fail == nil || r.fail.step != "TestA of ./lib" ||
 		!slices.Equal(r.fail.culprits, []string{"#4"}) || !strings.Contains(r.fail.out, "TestA") {
 		t.Fatalf("failure %+v", r.fail)
 	}
 	if !slices.Equal(r.ignored, []string{"#3"}) || r.merged != 5 {
 		t.Errorf("ignored %v, %d merged", r.ignored, r.merged)
 	}
-	if s := r.String(); !strings.Contains(s, "fails the tests of ./lib") || !strings.Contains(s, "without #4") ||
+	if s := r.String(); !strings.Contains(s, "fails TestA of ./lib") || !strings.Contains(s, "without #4") ||
 		!strings.Contains(s, "fail without it: #3") {
 		t.Errorf("the report:\n%s", s)
 	}
@@ -212,5 +213,103 @@ func TestOverlapBisectTheirs(t *testing.T) {
 	}
 	if r.fail != nil || !slices.Equal(r.ignored, []string{"#4"}) || r.built != 4 {
 		t.Errorf("failure %v, ignored %v, %d built", r.fail, r.ignored, r.built)
+	}
+}
+
+// testFails makes a fake step runner that fails TestX of ./lib, as gotest
+// prints it, when the worktree holds each of the files, and records the
+// steps of the tests it runs.
+func testFails(steps *[]step, files ...string) func(string, step) (string, bool) {
+	return func(dir string, s step) (string, bool) {
+		if s.goos != "" {
+			return "", true
+		}
+		*steps = append(*steps, s)
+		for _, f := range files {
+			if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(f))); err != nil {
+				return "ok  \texample.com/overlap/lib\t0.1s", true
+			}
+		}
+		return "    --- FAIL: TestX (0.00s)\n    FAIL\n    FAIL\texample.com/overlap/lib\t0.1s\n    gotest: example.com/overlap/lib TestX failed 4 times.", false
+	}
+}
+
+// TestOverlapNarrowsTheTests runs only the test that failed, in its
+// package, once the set fails the tests.
+func TestOverlapNarrowsTheTests(t *testing.T) {
+	dir, others := fakeRepo(t, 6)
+	var ran []step
+	r, err := check(dir, "main", "this", others, options{build: true, runStep: testFails(&ran, "lib/a.go", "lib/x5.go")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.fail == nil || !slices.Equal(r.fail.culprits, []string{"#5"}) || r.fail.step != "TestX of ./lib" {
+		t.Fatalf("failure %+v", r.fail)
+	}
+	for _, s := range ran[1:] {
+		if !slices.Equal(s.run, []string{"TestX"}) || !slices.Equal(s.packages, []string{"./lib"}) {
+			t.Errorf("after the set, a step of %v of %v", s.run, s.packages)
+		}
+	}
+}
+
+// TestOverlapOwnFailure names a failure of the set that the pull request
+// has without the others its own, without a bisect, and one the base has
+// too the base's, which doesn't fail the check.
+func TestOverlapOwnFailure(t *testing.T) {
+	t.Run("own", func(t *testing.T) {
+		dir, others := fakeRepo(t, 6)
+		var ran []step
+		r, err := check(dir, "main", "this", others, options{build: true, runStep: testFails(&ran, "lib/a.go")})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r.fail == nil || !r.fail.own || len(r.fail.culprits) > 0 || r.onBase != "" {
+			t.Fatalf("failure %+v, on the base %q", r.fail, r.onBase)
+		}
+		// The set, the pull request alone, the base.
+		if len(ran) != 3 {
+			t.Errorf("%d test steps", len(ran))
+		}
+		if !strings.Contains(r.String(), "fails it without them too") {
+			t.Errorf("report:\n%s", r)
+		}
+	})
+	t.Run("base", func(t *testing.T) {
+		dir, others := fakeRepo(t, 6)
+		var ran []step
+		r, err := check(dir, "main", "this", others, options{build: true, runStep: testFails(&ran)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r.fail != nil || r.onBase != "TestX of ./lib" {
+			t.Fatalf("failure %+v, on the base %q", r.fail, r.onBase)
+		}
+	})
+}
+
+// TestNarrow reads the failed tests and their packages from what gotest
+// prints, and keeps a step whole when it can't name them.
+func TestNarrow(t *testing.T) {
+	dir := t.TempDir()
+	files(t, dir, map[string]string{"go.mod": "module example.com/m\n\ngo 1.22\n"})
+	b := &builder{dir: dir}
+	whole := step{packages: []string{".", "./a", "./b"}}
+	for _, c := range []struct {
+		name, out string
+		want      step
+	}{
+		{"tests", "    --- FAIL: TestB (0.00s)\n        --- FAIL: TestB/sub (0.00s)\n    FAIL\n    FAIL\texample.com/m\t1.2s\n    --- FAIL: TestA (0.10s)\nFAIL\texample.com/m/b\t0.1s\n", step{packages: []string{".", "./b"}, run: []string{"TestA", "TestB"}}},
+		{"panic", "--- FAIL: TestA (0.00s)\npanic: boom\nFAIL\texample.com/m\t0.1s\n", whole},
+		{"nothing named", "FAIL\texample.com/m [build failed]\n", whole},
+		{"another module", "--- FAIL: TestA (0.00s)\nFAIL\texample.com/other\t0.1s\n", step{packages: whole.packages, run: []string{"TestA"}}},
+	} {
+		got := b.narrow(whole, c.out)
+		if !slices.Equal(got.packages, c.want.packages) || !slices.Equal(got.run, c.want.run) {
+			t.Errorf("%s: %v of %v, want %v of %v", c.name, got.run, got.packages, c.want.run, c.want.packages)
+		}
+	}
+	if v := (step{goos: "linux", packages: whole.packages}); !slices.Equal(b.narrow(v, "--- FAIL: TestA (0s)\n").packages, v.packages) || b.narrow(v, "--- FAIL: TestA (0s)\n").run != nil {
+		t.Error("go vet narrowed")
 	}
 }

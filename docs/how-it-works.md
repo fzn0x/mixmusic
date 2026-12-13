@@ -193,7 +193,10 @@ what each of these gets.
 
 MixMusic needs yt-dlp for some tracks, and yt-dlp needs a JavaScript
 runtime to solve the challenges YouTube sends. Settings › Playback ›
-Tools shows both.
+Tools shows both. While yt-dlp is missing, Home offers to install it;
+**Not now** dismisses that notice across restarts (kept in
+`settings.json` as `"skippedYtdlp": "missing"`, and cleared once yt-dlp
+is found), while Settings › Playback › Tools still offers it.
 
 - **MixMusic's own yt-dlp** is the one you install from Settings ›
   Playback or Home. MixMusic downloads it from yt-dlp's releases on

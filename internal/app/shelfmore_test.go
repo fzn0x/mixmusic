@@ -85,15 +85,15 @@ func TestRecentTracks(t *testing.T) {
 	}
 	all := c.RecentTracks(120)
 	if len(all) != 20 || all[0].ID != "yt:3" || all[1].ID != "yt:19" || all[19].ID != "yt:0" {
-		t.Errorf("RecentTracks(120) = %d tracks, from %q, want the 20 played, yt:3 first", len(all), ids(all))
+		t.Errorf("RecentTracks(120) = %d tracks, from %q, want the 20 played, yt:3 first", len(all), shelfTrackIDs(all))
 	}
 	if got := c.RecentTracks(17); len(got) != 17 || got[16].ID != all[16].ID {
 		t.Errorf("RecentTracks(17) = %d tracks, want 17, the same as the first of all", len(got))
 	}
 }
 
-// ids are the IDs of tracks, in order.
-func ids(tracks []media.Track) []string {
+// shelfTrackIDs are the IDs of tracks, in order.
+func shelfTrackIDs(tracks []media.Track) []string {
 	out := make([]string, len(tracks))
 	for i, t := range tracks {
 		out[i] = t.ID

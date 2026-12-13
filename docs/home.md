@@ -12,6 +12,8 @@ Home is where MixMusic opens: your own tiles first, then shelves of what you pla
 
 A shelf of songs, on Home, Explore and the now playing page, has **Play** and **Shuffle** buttons in its title row, before the arrows that scroll it. Play queues the shelf's songs in the order shown and starts at the first one the queue doesn't pass over; Shuffle queues the same songs with shuffle on, from one at random. Shuffle shows from two songs on. Songs that Hide explicit content leaves out stay out. A shelf that mixes songs with albums, playlists, artists or podcasts plays only its songs, and a shelf with no songs has no buttons; its tiles keep their own play circle.
 
+A shelf with more items than its first row, including Recently played and YouTube Music shelves that carry a browse page, shows a **More** button in its title row. Clicking **More** expands the shelf in place into a full grid (or a playlist or artist page when its button opens one instead), keeping the existing items visible while the rest load; **Show all** reveals the full list when it is long, and **Less** folds the shelf back.
+
 The pivots at the top keep Everything, only Yours, only Spotify's or only YouTube Music's.
 
 Jump back in, Recently played and Your mixes follow what you play and the mixes you make or delete, so they show the history as it is now, not as it was when Home first showed. Before there's any history, Jump back in is the track that's current.

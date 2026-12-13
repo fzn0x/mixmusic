@@ -332,6 +332,16 @@ func TestPhoneLyricsRank(t *testing.T) {
 // Spotify plays on Connect, and lists the devices in the same picker.
 func TestPhoneSheetConnectDevices(t *testing.T) {
 	s, tt := sheetShell(t)
+	// A new install on Linux plays Spotify on Connect already, and in
+	// MixMusic on Windows and macOS: start from YouTube Music on each.
+	if _, err := s.svc.Preferences.Update(func(st *settings.Settings) {
+		st.SpotifyPlayback = settings.SpotifyPlaybackMatch
+	}); err != nil {
+		t.Fatal(err)
+	}
+	s.refresh()
+	s.drain()
+	tt.Frame()
 	label := locales.PlayerDevices()
 	if _, ok := tt.Find(label); ok {
 		t.Fatal("a devices button while Spotify doesn't play on Connect")

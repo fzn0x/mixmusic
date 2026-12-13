@@ -89,6 +89,7 @@ See [full-screen lyrics](lyrics.md#full-screen-lyrics).
 - **[Show tag filters](library.md#tags)**.
 - **Wavy progress bar**.
 - **[Lighter effects on battery](look-and-feel.md#battery)**.
+- **[Long titles on hover](look-and-feel.md#density-text-size-and-zoom)**.
 
 #### Player bar and sidebar
 

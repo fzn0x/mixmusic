@@ -95,6 +95,7 @@ const (
 	LongTitlesTooltip = "tooltip"
 	LongTitlesOff     = "off"
 )
+
 // maxColorFile bounds the length of Settings.ColorFile, in bytes.
 const maxColorFile = 4096
 

@@ -279,6 +279,7 @@ The other rows of Settings › Appearance › Colour and type:
 | **Show tag filters** | Shows the row of your [tags](library.md#tags) above Library › Mixes, which shows the mixes of the tags you choose. On at first. Library › Tags keeps its row. |
 | **Wavy progress bar** | Draws the played part of the seek bar, in the player bar and on the now playing page, and of the mini player's progress line, as a gentle wave that moves along while music plays and eases flat when you pause. Seeking works as with the straight bar. Off at first. A live stream's bar stays straight. |
 | **Lighter effects on battery** | Eases the effects off while this computer runs on [battery](#battery), so that it lasts longer. On at first. Its description adds "On now: this computer runs on battery." while it does. |
+| **Long titles on hover** | How truncated song titles and artist names in the queue reveal their full text when you point at them: **Scroll** (the default, gliding smoothly with soft edge fades), **Tooltip** (a floating card with the wrapped full text) or **Off** (stay clipped with an ellipsis). In `settings.json`, `"longTitles"`: `"scroll"`, `"tooltip"` or `"off"`. |
 
 The zoom has keys of its own:
 

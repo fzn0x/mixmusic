@@ -171,6 +171,22 @@ type callOptions struct {
 	// answer as signed out tells of that account alone, so it doesn't end
 	// the session.
 	probe bool
+	// visitor, when non-nil, overrides the client's visitor ID for this
+	// request without reading or writing c.visitor or updating session
+	// cookies: pointing to "" asks without X-Goog-Visitor-Id so signed-out
+	// feeds rotate instead of pinning to the session's first slice.
+	visitor *string
+}
+
+// feedOptions returns callOptions for recommendation feeds (Home, Explore,
+// Related, RadioOf). Signed-in calls keep the session's persistent
+// X-Goog-Visitor-Id so InnerTube doesn't mint a cold-start visitor bucket;
+// signed-out calls omit it and carry the response's visitorData in visitor.
+func (c *Client) feedOptions(visitor *string) callOptions {
+	if c.SignedIn() {
+		return callOptions{}
+	}
+	return callOptions{visitor: visitor}
 }
 
 // callWith is callAs, asking as o says.
@@ -220,8 +236,17 @@ func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, 
 	for k, vs := range o.header {
 		req.Header[http.CanonicalHeaderKey(k)] = vs
 	}
-	if v := c.visitorID(); v != "" && !o.anonymous {
-		req.Header.Set("X-Goog-Visitor-Id", v)
+	if !o.anonymous {
+		v := ""
+		switch {
+		case o.visitor != nil:
+			v = *o.visitor
+		case !o.probe && o.account == nil:
+			v = c.visitorID()
+		}
+		if v != "" {
+			req.Header.Set("X-Goog-Visitor-Id", v)
+		}
 	}
 	session := ""
 	if !o.anonymous {
@@ -242,7 +267,7 @@ func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, 
 		return node{}, fmt.Errorf("youtube music: %w", err)
 	}
 	defer res.Body.Close()
-	if signed {
+	if signed && o.visitor == nil {
 		c.keepCookies(session, res.Cookies(), now)
 	}
 	if signed && deniedStatus(res.StatusCode) && !refusable[endpoint] && !o.probe {
@@ -263,7 +288,7 @@ func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, 
 	if res.StatusCode != http.StatusOK {
 		return node{}, &APIError{Status: res.StatusCode, Message: n.get("error", "message").str()}
 	}
-	if v := n.get("responseContext", "visitorData").str(); v != "" && !o.anonymous {
+	if v := n.get("responseContext", "visitorData").str(); v != "" && !o.anonymous && o.visitor == nil && !o.probe && o.account == nil {
 		c.setVisitorID(v)
 	}
 	if signed && accountEndpoints[endpoint] && loggedOut(n) && !o.probe {

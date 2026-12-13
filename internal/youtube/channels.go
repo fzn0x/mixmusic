@@ -271,7 +271,10 @@ func channelTokens(item node) []node {
 func (c *Client) SetChannel(pageID string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.pageID = pageID
+	if c.pageID != pageID {
+		c.pageID = pageID
+		c.visitor = ""
+	}
 }
 
 // Channel returns the page ID of the brand channel the client uses, "" for
@@ -289,7 +292,11 @@ func (c *Client) Channel() string {
 func (c *Client) SetAuthUser(i int) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.authUser = max(i, 0)
+	i = max(i, 0)
+	if c.authUser != i {
+		c.authUser = i
+		c.visitor = ""
+	}
 }
 
 // SetAccount makes the client use YouTube Music as the Google account of
@@ -298,7 +305,11 @@ func (c *Client) SetAuthUser(i int) {
 func (c *Client) SetAccount(authUser int, pageID string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.authUser, c.pageID = max(authUser, 0), pageID
+	authUser = max(authUser, 0)
+	if c.authUser != authUser || c.pageID != pageID {
+		c.authUser, c.pageID = authUser, pageID
+		c.visitor = ""
+	}
 }
 
 // AuthUser returns the index of the Google account the client uses.

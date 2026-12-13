@@ -26,15 +26,18 @@ func (c *Client) Radio(ctx context.Context, videoID string) ([]media.Track, erro
 }
 
 // RadioOf returns the start of the radio playlistID (RD…), as a link to
-// it plays it from videoID: that track first, then the radio's.
+// it plays it from videoID: that track first, then the radio's. Signed out,
+// it omits the cached visitor ID so radios rotate; signed in, it keeps the
+// session's persistent visitor ID.
 func (c *Client) RadioOf(ctx context.Context, videoID, playlistID string) ([]media.Track, error) {
-	n, err := c.call(ctx, "next", map[string]any{
+	visitor := ""
+	n, err := c.callWith(ctx, musicClient, "next", map[string]any{
 		"videoId":                       videoID,
 		"playlistId":                    playlistID,
 		"isAudioOnly":                   true,
 		"enablePersistentPlaylistPanel": true,
 		"tunerSettingValue":             TunerValue,
-	}, nil)
+	}, nil, c.feedOptions(&visitor))
 	if err != nil {
 		return nil, err
 	}

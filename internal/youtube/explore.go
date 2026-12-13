@@ -27,9 +27,12 @@ type MoodGroup struct {
 // Explore returns the shelves of YouTube Music's explore page: new albums
 // and singles, trending songs and new music videos. They are those of the
 // country the network is in, as are the moods and genres: YouTube Music
-// answers both so whatever gl asks.
+// answers both so whatever gl asks. Signed out, it omits the cached visitor
+// ID so refreshing rotates recommendations; signed in, it keeps the
+// session's visitor ID.
 func (c *Client) Explore(ctx context.Context) ([]media.Shelf, error) {
-	n, err := c.browse(ctx, "FEmusic_explore")
+	visitor := ""
+	n, err := c.callWith(ctx, musicClient, "browse", map[string]any{"browseId": "FEmusic_explore"}, nil, c.feedOptions(&visitor))
 	if err != nil {
 		return nil, err
 	}

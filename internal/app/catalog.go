@@ -697,12 +697,24 @@ func (c *Catalog) Mood(ctx context.Context, params string) (MoodPage, error) {
 // other performances and similar artists. A Spotify track shows what
 // relates to its recording on YouTube Music.
 func (c *Catalog) Related(ctx context.Context, track media.Track) ([]media.Shelf, error) {
+	return c.related(ctx, track, false)
+}
+
+// RefreshRelated is Related, asking YouTube Music again past the memo kept
+// for the session: a failure leaves the previously memoized shelves alone.
+func (c *Catalog) RefreshRelated(ctx context.Context, track media.Track) ([]media.Shelf, error) {
+	return c.related(ctx, track, true)
+}
+
+func (c *Catalog) related(ctx context.Context, track media.Track, fresh bool) ([]media.Shelf, error) {
 	seed, err := c.a.matcher.Match(ctx, track)
 	if err != nil {
 		return nil, err
 	}
-	if shelves, ok := c.a.related.get(seed.ID); ok {
-		return shelves, nil
+	if !fresh && c.a.related != nil {
+		if shelves, ok := c.a.related.get(seed.ID); ok {
+			return shelves, nil
+		}
 	}
 	_, videoID, err := media.ParseID(seed.ID)
 	if err != nil {
@@ -712,6 +724,8 @@ func (c *Catalog) Related(ctx context.Context, track media.Track) ([]media.Shelf
 	if err != nil {
 		return nil, err
 	}
-	c.a.related.put(seed.ID, shelves)
+	if c.a.related != nil {
+		c.a.related.put(seed.ID, shelves)
+	}
 	return shelves, nil
 }

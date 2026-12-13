@@ -8,17 +8,24 @@ import (
 )
 
 // Related returns the shelves YouTube Music relates to a track: songs you
-// might also like, playlists, other performances and similar artists.
+// might also like, playlists, other performances and similar artists. Signed
+// out, each call uses a fresh visitor ID across its next and browse pair;
+// signed in, it keeps the session's persistent visitor ID.
 func (c *Client) Related(ctx context.Context, videoID string) ([]media.Shelf, error) {
-	n, err := c.call(ctx, "next", map[string]any{"videoId": videoID, "isAudioOnly": true}, nil)
+	visitor := ""
+	opts := c.feedOptions(&visitor)
+	n, err := c.callWith(ctx, musicClient, "next", map[string]any{"videoId": videoID, "isAudioOnly": true}, nil, opts)
 	if err != nil {
 		return nil, err
+	}
+	if opts.visitor != nil {
+		visitor = n.get("responseContext", "visitorData").str()
 	}
 	browseID := relatedBrowseID(n)
 	if browseID == "" {
 		return []media.Shelf{}, nil
 	}
-	page, err := c.browse(ctx, browseID)
+	page, err := c.callWith(ctx, musicClient, "browse", map[string]any{"browseId": browseID}, nil, opts)
 	if err != nil {
 		return nil, err
 	}

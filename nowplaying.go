@@ -105,7 +105,13 @@ func (s *shell) nowPlayingPage(c *ui.Context) {
 // songs, playlists and artists like it. When it fails, the page goes
 // without it.
 func (s *shell) related(c *ui.Context, t media.Track) {
-	res := fetch(s, "related-"+t.ID, func(ctx context.Context) ([]media.Shelf, error) {
+	key := "related-" + t.ID
+	// A refresh asks YouTube Music again, past the shelves memoized for the session.
+	fresh := s.refreshingKey(key)
+	res := fetch(s, key, func(ctx context.Context) ([]media.Shelf, error) {
+		if fresh {
+			return s.svc.Catalog.RefreshRelated(ctx, t)
+		}
 		return s.svc.Catalog.Related(ctx, t)
 	})
 	if !res.done || res.err != nil || len(res.value) == 0 {

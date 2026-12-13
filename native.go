@@ -432,6 +432,8 @@ type shell struct {
 	youtubeAdd      youtubeAdding
 	youtubeMenuOpen bool
 	renewAsked      map[string]bool
+	// youtubeCode is a phone's sign-in by a code (accounts_code.go).
+	youtubeCode youtubeCodeForm
 	// country is the country of YouTube Music's content the pages asked it
 	// for; countries the Country list, as last made
 	// (settings_youtubecountry.go).

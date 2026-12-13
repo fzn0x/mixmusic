@@ -57,6 +57,15 @@ func (c *Client) Channels(ctx context.Context) ([]AccountChannel, error) {
 	if err := c.session(); err != nil {
 		return nil, err
 	}
+	if c.CodeSigned() {
+		// A code's session is of the account, or the brand channel, the
+		// user allowed it as, which Google asked them for: that one alone.
+		a, err := c.Account(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return []AccountChannel{{Name: a.Name, Handle: a.Handle, Photo: a.Photo, Current: true}}, nil
+	}
 	asked := c.AuthUser()
 	n, err := c.callAs(ctx, webClient, "account/accounts_list", map[string]any{
 		"requestType":      "ACCOUNTS_LIST_REQUEST_TYPE_CHANNEL_SWITCHER",

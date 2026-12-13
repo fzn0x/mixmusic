@@ -107,9 +107,10 @@ func TestRemoteSignInDialog(t *testing.T) {
 }
 
 // TestPhoneYouTubeComputerSignIn signs a phone in to YouTube Music from a
-// computer it controls, paired (#901), in place of the sign-in window and
-// a browser's cookies, which a phone can't read; a Cookie header pasted
-// stays. With no computer paired, it says to pair one, in Remote control.
+// computer it controls, paired (#901), in place of the sign-in window, a
+// browser's cookies, which a phone can't read, and a Cookie header pasted,
+// which its browser can't copy (#1216). With no computer paired, it says to
+// pair one, in Remote control.
 func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true
@@ -126,13 +127,11 @@ func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 	if !tt.HasText(button) || tt.HasText(locales.AccountSettingsYouTubeComputerButton("Other phone")) {
 		t.Fatalf("the phone offers %q", tt.Texts())
 	}
-	for _, gone := range []string{s.lk.words(locales.AccountSettingsYouTubeSignInButton()), locales.AccountSettingsYouTubeImportDesc()} {
+	for _, gone := range []string{s.lk.words(locales.AccountSettingsYouTubeSignInButton()), locales.AccountSettingsYouTubeImportDesc(),
+		locales.AccountSettingsYouTubePasteTitle()} {
 		if tt.HasText(gone) {
 			t.Errorf("a phone shows %q", gone)
 		}
-	}
-	if !tt.HasText(locales.AccountSettingsYouTubePasteTitle()) {
-		t.Error("a phone doesn't take a pasted Cookie header")
 	}
 	// YouTube Music's button, under its words: Spotify has one too (#1041).
 	desc, ok := tt.Find(locales.AccountSettingsYouTubeComputerDesc())

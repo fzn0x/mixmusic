@@ -126,8 +126,13 @@ func SameSession(a, b []*http.Cookie) bool {
 	return s != "" && s == signingCookie(b)
 }
 
-// signingCookie returns the value of the cookie that signs requests.
+// signingCookie returns the value of the cookie that signs requests: the
+// session's key. A session signed in by a code is known by its refresh
+// token (codeKey).
 func signingCookie(cookies []*http.Cookie) string {
+	if _, refresh := codeSession(cookies); refresh != "" {
+		return codeKey(refresh)
+	}
 	for _, h := range authHashes {
 		for _, ck := range cookies {
 			if ck.Name == h.cookie && ck.Value != "" {
@@ -191,6 +196,15 @@ func (c *Client) signRequestAs(req *http.Request, now time.Time, account *int) s
 	if off || session == "" {
 		return ""
 	}
+	if _, refresh := codeSession(cookies); refresh != "" {
+		// A code's session signs with its access token alone, which
+		// freshAccess got: as the account the user allowed, whatever
+		// account asks for.
+		if !c.signWithCode(req, now, refresh) {
+			return ""
+		}
+		return session
+	}
 	req.Header.Set("Cookie", cookieHeader(cookies, now))
 	req.Header.Set("Authorization", authorization(cookies, now, defaultBaseURL))
 	req.Header.Set("X-Goog-AuthUser", strconv.Itoa(user))
@@ -210,10 +224,11 @@ func (c *Client) keepCookies(session string, set []*http.Cookie, now time.Time) 
 		return
 	}
 	c.mu.Lock()
-	if c.off || session == "" || signingCookie(c.cookies) != session {
+	if c.off || session == "" || signingCookie(c.cookies) != session || strings.HasPrefix(session, codeKey("")) {
 		c.mu.Unlock()
 		// Signed out or off: what YouTube sets for visitors is not kept;
-		// nor what it set for a session the client switched from.
+		// nor what it set for a session the client switched from; nor
+		// what it set for a code's, which sends no cookies (oauth.go).
 		return
 	}
 	changed := false

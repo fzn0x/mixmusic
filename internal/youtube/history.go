@@ -113,6 +113,7 @@ func (c *Client) ping(ctx context.Context, u *url.URL) error {
 	req.Header.Set("User-Agent", userAgent)
 	req.Header.Set("Origin", defaultBaseURL)
 	req.Header.Set("Referer", defaultBaseURL+"/")
+	c.freshAccess(ctx) // a code's session: unrenewed, the report goes unsigned
 	c.signRequest(req, time.Now())
 	res, err := c.HTTP.Do(req)
 	if err != nil {

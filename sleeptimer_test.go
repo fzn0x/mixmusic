@@ -113,6 +113,35 @@ func TestSleepMenu(t *testing.T) {
 	}
 }
 
+// TestSleepCancelKeepsMoon cancels a timer in player bars of many widths:
+// the first frame after shows the moon as the bar goes on to, in the room
+// the timer's wider button took, never hiding it for a frame as the room
+// measured the frame before was the timer's.
+func TestSleepCancelKeepsMoon(t *testing.T) {
+	s := playing(t)
+	tt := sleepTester(t, s)
+	for w := 1700; w >= 1100; w -= 4 {
+		tt.SetSize(w, 820)
+		for range 3 {
+			tt.Frame()
+		}
+		s.p.StartSleep(player.SleepTimer{Mode: player.SleepMinutes, N: 50})
+		s.settle(t, func(st player.State) bool { return st.Sleep != nil })
+		tt.Frame()
+		tt.Frame()
+		s.p.CancelSleep(false)
+		s.settle(t, func(st player.State) bool { return st.Sleep == nil })
+		tt.Frame()
+		first := sleepLabel(tt)
+		for range 5 {
+			tt.Frame()
+		}
+		if then := sleepLabel(tt); first != then {
+			t.Fatalf("%d wide, cancelled, the moon button is %q, then %q", w, first, then)
+		}
+	}
+}
+
 // TestSleepMenuScrolls opens the moon button's menu, while a timer runs,
 // in a window as short as MixMusic's main window can be. MyGo keeps the
 // menu inside the window since 0.10.0: its rows scroll inside it rather

@@ -743,11 +743,18 @@ func (s *shell) tagRow(c *ui.Context, t library.Tag, keys []string) {
 			s.notes = append(s.notes, noticeOf(err))
 		}
 	})
+	// The row drags: on a phone its words take the tap, so that a swipe
+	// from them scrolls (#1257).
 	row.Children(func() {
-		s.tagDot(c, t.Color, s.dialogGround(), 14, ui.Color{})
-		ui.Text(c, t.Name).FontSize(k.bodySize()).SingleLine().Grow(1).MinWidth(0)
-		ui.Text(c, count(len(t.Items))).FontSize(k.smallSize()).TextColor(k.muted).FontFeatures("tnum")
-		ui.Icon(c, lineIcon(c, "chevronRight")).FontSize(14).TextColor(k.muted).Shrink(0)
+		if s.dragFace(c, "tag-face-"+t.ID, t.Name, func(face ui.Element) { face.Gap(12).AlignItems(ui.Center) }, func() {
+			s.tagDot(c, t.Color, s.dialogGround(), 14, ui.Color{})
+			ui.Text(c, t.Name).FontSize(k.bodySize()).SingleLine().Grow(1).MinWidth(0)
+			ui.Text(c, count(len(t.Items))).FontSize(k.smallSize()).TextColor(k.muted).FontFeatures("tnum")
+			ui.Icon(c, lineIcon(c, "chevronRight")).FontSize(14).TextColor(k.muted).Shrink(0)
+		}) {
+			v := &s.order.tags
+			v.edit, v.rename = t.ID, t.Name
+		}
 	})
 }
 

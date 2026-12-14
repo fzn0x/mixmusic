@@ -107,12 +107,19 @@ func (s *shell) remoteQueueRow(c *ui.Context, id, name string, t remote.Track) {
 				})
 			}
 		})
-		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-			ui.Text(c, t.Title).FontSize(k.bodySize()).SingleLine()
-			if len(t.Artists) > 0 {
-				ui.Text(c, strings.Join(t.Artists, ", ")).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0)
-			}
-		})
+		// The row drags: on a phone its words take the tap, which plays the
+		// entry as a double click does, so that a swipe from them scrolls
+		// (#1257).
+		if s.dragFace(c, "rq-face-"+t.Entry, t.Title, nil, func() {
+			ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
+				ui.Text(c, t.Title).FontSize(k.bodySize()).SingleLine()
+				if len(t.Artists) > 0 {
+					ui.Text(c, strings.Join(t.Artists, ", ")).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0)
+				}
+			})
+		}) {
+			play()
+		}
 		if hovered {
 			if s.iconButton(c, "rq-remove-"+t.Entry, "close", locales.RemoteQueueRemoveOn(t.Title, name), false, 14).Clicked() {
 				remove()

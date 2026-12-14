@@ -154,3 +154,46 @@ func TestCaptureSuggestions(t *testing.T) {
 		t.Errorf("once a song was chosen, the suggestions still show: %q", tt.Texts())
 	}
 }
+
+// TestChosenSuggestionCaret has a search chosen among the suggestions run
+// with the caret after its text, and on a phone drop the focus, which hides
+// the soft keyboard over the results; a computer's keyboard covers nothing,
+// so the box keeps the focus there (#1228).
+func TestChosenSuggestionCaret(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, phone := range []bool{false, true} {
+		onPhone = phone
+		s := newTestShell(t)
+		s.loads["suggest:wen"] = &loaded[media.Suggestions]{done: true, value: media.Suggestions{Searches: []string{"wendy"}}}
+		width := 1280
+		if phone {
+			width = 400
+		}
+		tt := testerOf(t, s, width, 800)
+		show(s, tt, "/search")
+		if err := tt.Click("Search"); err != nil {
+			t.Fatal(err)
+		}
+		tt.Type("wen")
+		tt.Advance(time.Second)
+		if err := tt.Click("wendy"); err != nil {
+			t.Fatal(err)
+		}
+		tt.Advance(time.Second)
+		if s.query != "wendy" || s.router.Location() != searchPath("wendy") {
+			t.Fatalf("phone %v: the query is %q at %q", phone, s.query, s.router.Location())
+		}
+		if got := tt.Focused("Search"); got == phone {
+			t.Errorf("phone %v: the box has the focus: %v", phone, got)
+		}
+		if active, _ := tt.TextInputActive(); active == phone {
+			t.Errorf("phone %v: the keyboard takes text: %v", phone, active)
+		}
+		if !phone {
+			tt.Type("!")
+			if s.query != "wendy!" {
+				t.Errorf("typed after the choice, the box holds %q: the caret was not at the end", s.query)
+			}
+		}
+	}
+}

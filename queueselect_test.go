@@ -77,22 +77,22 @@ func TestSelectQueueEntries(t *testing.T) {
 
 // TestSelectQueueEntryOfTwo selects one entry of a track queued twice,
 // which the selection follows, and removes it from the queue, the other
-// staying.
+// staying. Both are to come: Up next lists the played ones too (#1256).
 func TestSelectQueueEntryOfTwo(t *testing.T) {
 	s := newTestShell(t)
 	s.panel = "queue"
-	s.p.PlayTracks([]media.Track{testTracks[0], testTracks[1], testTracks[0], testTracks[2]}, 1)
+	s.p.PlayTracks([]media.Track{testTracks[1], testTracks[0], testTracks[2], testTracks[0]}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	tt := tester(t, s)
 	until(t, s, tt, "Up next", func() bool { return tt.HasText(testTracks[2].Title) })
 	clickEntry(t, s, tt, ui.Cmd, testTracks[0].Title)
 	q := s.p.State().Queue
-	if sel := &s.queuePicks.sel; !sel.Has(q[2].UID) || sel.Has(q[0].UID) {
+	if sel := &s.queuePicks.sel; !sel.Has(q[1].UID) || sel.Has(q[3].UID) {
 		t.Fatalf("selected %q, of entries %v", queueTitles(s), q)
 	}
 	// The entry moves; the selection follows it, not the other.
-	s.p.Move(2, 3)
-	s.settle(t, func(st player.State) bool { return st.Queue[3].UID == q[2].UID })
+	s.p.Move(1, 3)
+	s.settle(t, func(st player.State) bool { return st.Queue[3].UID == q[1].UID })
 	tt.Frame()
 	click(t, s, tt, "remove")
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == 3 })
@@ -100,7 +100,7 @@ func TestSelectQueueEntryOfTwo(t *testing.T) {
 	for _, it := range s.p.State().Queue {
 		ids = append(ids, it.Track.ID)
 	}
-	if want := []string{"yt:1", "spotify:2", "yt:3"}; !slices.Equal(ids, want) || s.queuePicking() {
+	if want := []string{"spotify:2", "yt:3", "yt:1"}; !slices.Equal(ids, want) || s.queuePicking() {
 		t.Errorf("the queue is %q, %q still selected", ids, queueTitles(s))
 	}
 }

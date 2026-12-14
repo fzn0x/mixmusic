@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Nas ferramentas de programador do seu navegador em open.spotify.com, copie o valor do seu cookie sp_dc (ou um cabeçalho Cookie que contenha sp_dc=…) e cole-o aqui.",
   "accountSettingsSpotifyPasteSPDCLabel": "Cookie sp_dc do Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Cole o seu cookie sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "A forma mais fácil de iniciar sessão no Spotify num telemóvel é a partir de um computador: emparelhe um em Controlo remoto e inicie sessão a partir dele. Se não, use um ID de cliente seu. Iniciar sessão no próprio telemóvel chegará quando o sistema o permitir.",
   "accountSettingsSpotifyRedirect": "Adicione-lhe este URI de redirecionamento: {uri} {copy}",
   "accountSettingsSpotifyRefused": "O Spotify recusou o início de sessão",
   "accountSettingsSpotifySignIn": "Iniciar sessão no Spotify",

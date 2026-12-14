@@ -1790,6 +1790,26 @@ func (msgs Messages) AccountSettingsSpotifyPasteSPDCTitle() string {
 	return Catalog.Format(msgs.locale, "accountSettingsSpotifyPasteSPDCTitle", nil)
 }
 
+// AccountSettingsSpotifyPhoneWhy says "The easiest way to sign in to Spotify on a phone is from a computer: pair one in Remote control, then sign in from it…"
+// in the language the app shows.
+//
+// A hint at the top of the Spotify section of Settings, Accounts, on a
+// phone only: why it signs in from a computer or by a Client ID, not on its
+// own.
+func AccountSettingsSpotifyPhoneWhy() string {
+	return In(i18n.Locale()).AccountSettingsSpotifyPhoneWhy()
+}
+
+// AccountSettingsSpotifyPhoneWhy says "The easiest way to sign in to Spotify on a phone is from a computer: pair one in Remote control, then sign in from it…"
+// in the language of msgs.
+//
+// A hint at the top of the Spotify section of Settings, Accounts, on a
+// phone only: why it signs in from a computer or by a Client ID, not on its
+// own.
+func (msgs Messages) AccountSettingsSpotifyPhoneWhy() string {
+	return Catalog.Format(msgs.locale, "accountSettingsSpotifyPhoneWhy", nil)
+}
+
 // AccountSettingsSpotifyRedirect says "Add this redirect URI to it: {uri} {copy}"
 // in the language the app shows.
 //

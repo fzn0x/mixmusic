@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com ပေါ်ရှိ သင့်ဘရောက်ဇာ၏ developer tools တွင် သင့် sp_dc ကွတ်ကီးတန်ဖိုး (သို့မဟုတ် sp_dc=… ပါသော Cookie header) ကို ကူးယူပြီး ဤနေရာတွင် ကူးထည့်ပါ။",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc ကွတ်ကီး",
   "accountSettingsSpotifyPasteSPDCTitle": "သင့် sp_dc ကွတ်ကီးကို ကူးထည့်ပါ",
+  "accountSettingsSpotifyPhoneWhy": "ဖုန်းတွင် Spotify သို့ ဝင်ရန် အလွယ်ဆုံးနည်းမှာ ကွန်ပျူတာမှ ဝင်ခြင်းဖြစ်သည်။ အဝေးထိန်း တွင် တစ်လုံးကို တွဲပြီး ၎င်းမှ ဝင်ပါ။ မဟုတ်ပါက သင့်ကိုယ်ပိုင် Client ID ကို သုံးပါ။ ဖုန်းပေါ်တွင်ပင် ဝင်ခြင်းကို စနစ်က ခွင့်ပြုသည့်အခါ ရရှိလာမည်။",
   "accountSettingsSpotifyRedirect": "ဤ redirect URI ကို ၎င်းတွင် ထည့်ပါ - {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify က လက်မှတ်ထိုးဝင်ခြင်းကို ငြင်းပယ်ခဲ့သည်",
   "accountSettingsSpotifySignIn": "Spotify သို့ လက်မှတ်ထိုးဝင်ရန်",

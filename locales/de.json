@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Kopiere in den Entwicklertools deines Browsers auf open.spotify.com den Wert deines sp_dc-Cookies (oder einen Cookie-Header mit sp_dc=…) und füge ihn hier ein.",
   "accountSettingsSpotifyPasteSPDCLabel": "sp_dc-Cookie von Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Dein sp_dc-Cookie einfügen",
+  "accountSettingsSpotifyPhoneWhy": "Am einfachsten meldest du dich am Handy bei Spotify von einem Computer aus an: Koppele einen unter Fernsteuerung und melde dich dann von ihm an. Sonst nutze eine eigene Client-ID. Die Anmeldung direkt am Handy kommt, sobald das System sie erlaubt.",
   "accountSettingsSpotifyRedirect": "Füge ihr diese Weiterleitungs-URI hinzu: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify hat die Anmeldung abgelehnt",
   "accountSettingsSpotifySignIn": "Bei Spotify anmelden",

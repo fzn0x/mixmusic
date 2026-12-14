@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "ในเครื่องมือสำหรับนักพัฒนาของเบราว์เซอร์บน open.spotify.com ให้คัดลอกค่าคุกกี้ sp_dc ของคุณ (หรือส่วนหัวคุกกี้ที่มี sp_dc=…) แล้ววางที่นี่",
   "accountSettingsSpotifyPasteSPDCLabel": "คุกกี้ sp_dc ของ Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "วางคุกกี้ sp_dc ของคุณ",
+  "accountSettingsSpotifyPhoneWhy": "วิธีเข้าสู่ระบบ Spotify บนโทรศัพท์ที่ง่ายที่สุดคือเข้าจากคอมพิวเตอร์: จับคู่เครื่องหนึ่งใน ควบคุมระยะไกล แล้วเข้าสู่ระบบจากเครื่องนั้น หรือใช้ Client ID ของคุณเอง การเข้าสู่ระบบบนโทรศัพท์เองจะมาเมื่อระบบอนุญาต",
   "accountSettingsSpotifyRedirect": "เพิ่ม Redirect URI นี้ลงไป: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify ปฏิเสธการเข้าสู่ระบบ",
   "accountSettingsSpotifySignIn": "เข้าสู่ระบบ Spotify",

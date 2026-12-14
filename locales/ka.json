@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com-ზე თქვენი ბრაუზერის დეველოპერის ხელსაწყოებში დააკოპირეთ sp_dc ქუქის მნიშვნელობა (ან Cookie სათაური, რომელიც sp_dc=…-ს შეიცავს) და ჩასვით აქ.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify-ის sp_dc ქუქი",
   "accountSettingsSpotifyPasteSPDCTitle": "ჩასვით თქვენი sp_dc ქუქი",
+  "accountSettingsSpotifyPhoneWhy": "ტელეფონზე Spotify-ში შესვლის უმარტივესი გზა კომპიუტერიდან შესვლაა: დააწყვილეთ ერთი განყოფილებაში „დისტანციური მართვა“ და მისგან შედით. თუ არა, გამოიყენეთ საკუთარი Client ID. თვით ტელეფონზე შესვლა მაშინ გამოჩნდება, როცა სისტემა დაუშვებს.",
   "accountSettingsSpotifyRedirect": "დაუმატეთ მას ეს გადამისამართების URI: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify-მ შესვლა უარყო",
   "accountSettingsSpotifySignIn": "Spotify-ში შესვლა",

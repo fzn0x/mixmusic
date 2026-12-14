@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Katika zana za wasanidi programu za kivinjari chako kwenye open.spotify.com, nakili thamani ya cookie yako ya sp_dc (au kichwa cha Cookie chenye sp_dc=…) na uibandike hapa.",
   "accountSettingsSpotifyPasteSPDCLabel": "Cookie ya sp_dc ya Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Bandika cookie yako ya sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "Njia rahisi zaidi ya kuingia kwenye Spotify kwenye simu ni kutoka kwenye kompyuta: oanisha moja katika Udhibiti wa mbali, kisha ingia kupitia hiyo. Vinginevyo, tumia Client ID yako mwenyewe. Kuingia kwenye simu yenyewe kutakuja mfumo ukiruhusu.",
   "accountSettingsSpotifyRedirect": "Ongeza redirect URI hii kwake: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify imekataa kuingia",
   "accountSettingsSpotifySignIn": "Ingia kwenye Spotify",

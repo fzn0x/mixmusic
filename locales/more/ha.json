@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "A kayan aikin masu haɓakawa na burauzarka a open.spotify.com, kwafi ƙimar kukin sp_dc ɗinka (ko kanun Cookie mai ɗauke da sp_dc=…) ka liƙa a nan.",
   "accountSettingsSpotifyPasteSPDCLabel": "Kukin sp_dc na Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Liƙa kukin sp_dc ɗinka",
+  "accountSettingsSpotifyPhoneWhy": "Hanya mafi sauƙi ta shiga Spotify a waya ita ce daga kwamfuta: haɗa ɗaya a cikin Sarrafa daga nesa, sannan ka shiga daga gare ta. Idan ba haka ba, yi amfani da Client ID naka. Shiga a wayar kanta zai zo idan tsarin ya ba da dama.",
   "accountSettingsSpotifyRedirect": "Ƙara wannan redirect URI a cikinta: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify ya ƙi shigar",
   "accountSettingsSpotifySignIn": "Shiga Spotify",

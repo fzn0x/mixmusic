@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "В інструментах розробника браузера на open.spotify.com скопіюйте значення файлу cookie sp_dc (або заголовок Cookie, що містить sp_dc=…) і вставте його сюди.",
   "accountSettingsSpotifyPasteSPDCLabel": "Файл cookie sp_dc Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Вставте файл cookie sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "Найпростіше увійти в Spotify на телефоні з комп'ютера: з'єднайте його в розділі «Віддалене керування» і увійдіть через нього. Інакше використайте власний Client ID. Вхід на самому телефоні з'явиться, коли система це дозволить.",
   "accountSettingsSpotifyRedirect": "Додайте до нього цей URI перенаправлення: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify відхилив вхід",
   "accountSettingsSpotifySignIn": "Увійти в Spotify",

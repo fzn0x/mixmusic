@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Dalam alat pembangun pelayar anda pada open.spotify.com, salin nilai kuki sp_dc anda (atau pengepala Cookie yang mengandungi sp_dc=…) dan tampal di sini.",
   "accountSettingsSpotifyPasteSPDCLabel": "Kuki sp_dc Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Tampal kuki sp_dc anda",
+  "accountSettingsSpotifyPhoneWhy": "Cara paling mudah untuk log masuk ke Spotify pada telefon ialah dari komputer: pasangkan satu dalam Kawalan jauh, kemudian log masuk daripadanya. Jika tidak, gunakan ID Klien anda sendiri. Log masuk pada telefon itu sendiri akan tiba apabila sistem membenarkannya.",
   "accountSettingsSpotifyRedirect": "Tambah URI ubah hala ini padanya: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify menolak log masuk",
   "accountSettingsSpotifySignIn": "Log masuk ke Spotify",

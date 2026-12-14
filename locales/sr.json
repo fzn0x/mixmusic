@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "У алаткама за програмере вашег прегледача на open.spotify.com копирајте вредност свог sp_dc cookie-ја (или заглавље Cookie које садржи sp_dc=…) и налепите је овде.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc cookie",
   "accountSettingsSpotifyPasteSPDCTitle": "Налепите свој sp_dc cookie",
+  "accountSettingsSpotifyPhoneWhy": "Најлакши начин да се пријавите на Spotify на телефону је са рачунара: упарите један у „Даљинско управљање“ и пријавите се са њега. Иначе користите сопствени Client ID. Пријава на самом телефону стиже када је систем дозволи.",
   "accountSettingsSpotifyRedirect": "Додајте овај URI за преусмеравање: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify је одбио пријаву",
   "accountSettingsSpotifySignIn": "Пријава на Spotify",

@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Vietnē open.spotify.com atver pārlūka izstrādātāja rīkus, nokopē sava sīkfaila sp_dc vērtību (vai galveni Cookie, kurā ir sp_dc=…) un ielīmē to šeit.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sīkfails sp_dc",
   "accountSettingsSpotifyPasteSPDCTitle": "Ielīmē savu sīkfailu sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "Vieglākais veids, kā telefonā pierakstīties Spotify, ir no datora: savienojiet pārī vienu sadaļā “Tālvadība” un pierakstieties no tā. Citādi izmantojiet savu Klienta ID. Pierakstīšanās pašā telefonā parādīsies, kad sistēma to atļaus.",
   "accountSettingsSpotifyRedirect": "Pievieno tai šo novirzīšanas URI: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify noraidīja pierakstīšanos",
   "accountSettingsSpotifySignIn": "Pierakstīties pakalpojumā Spotify",

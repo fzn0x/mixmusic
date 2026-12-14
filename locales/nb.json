@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Kopier verdien av sp_dc-informasjonskapselen din (eller en Cookie-header som inneholder sp_dc=…) i nettleserens utviklerverktøy på open.spotify.com, og lim den inn her.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc-informasjonskapsel",
   "accountSettingsSpotifyPasteSPDCTitle": "Lim inn sp_dc-informasjonskapselen din",
+  "accountSettingsSpotifyPhoneWhy": "Den enkleste måten å logge inn på Spotify på en telefon er fra en datamaskin: koble til en under Fjernkontroll, og logg inn fra den. Ellers kan du bruke din egen Klient-ID. Innlogging på selve telefonen kommer når systemet tillater det.",
   "accountSettingsSpotifyRedirect": "Legg til denne omdirigerings-URI-en i den: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify avviste innloggingen",
   "accountSettingsSpotifySignIn": "Logg inn på Spotify",

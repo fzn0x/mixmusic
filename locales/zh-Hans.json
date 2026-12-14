@@ -125,6 +125,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "在 open.spotify.com 上打开浏览器的开发者工具，复制你的 sp_dc Cookie 值（或包含 sp_dc=… 的 Cookie 标头），然后粘贴到这里。",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc Cookie",
   "accountSettingsSpotifyPasteSPDCTitle": "粘贴你的 sp_dc Cookie",
+  "accountSettingsSpotifyPhoneWhy": "在手机上登录 Spotify 最简单的方法是通过电脑：先在“远程控制”中配对一台电脑，再从它登录。否则，请使用你自己的客户端 ID。在手机本身登录，要等系统允许后才会提供。",
   "accountSettingsSpotifyRedirect": "在应用中添加此重定向 URI：{uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify 拒绝了登录",
   "accountSettingsSpotifySignIn": "登录 Spotify",

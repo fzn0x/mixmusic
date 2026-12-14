@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com sahifasida brauzeringizning dasturchi vositalarida sp_dc cookie qiymatini (yoki sp_dc=… boʻlgan Cookie sarlavhasini) nusxalang va shu yerga joylang.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc cookie",
   "accountSettingsSpotifyPasteSPDCTitle": "sp_dc cookie-ni joylang",
+  "accountSettingsSpotifyPhoneWhy": "Telefonda Spotify’ga kirishning eng oson yo‘li kompyuterdan kirish: «Masofadan boshqarish» bo‘limida bittasini juftlang, so‘ng u orqali kiring. Aks holda o‘z Client IDingizdan foydalaning. Telefonning o‘zida kirish tizim ruxsat bergach paydo bo‘ladi.",
   "accountSettingsSpotifyRedirect": "Unga shu redirect URI-ni qoʻshing: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify kirishni rad etdi",
   "accountSettingsSpotifySignIn": "Spotify hisobiga kirish",

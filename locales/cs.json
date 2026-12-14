@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "V nástrojích pro vývojáře prohlížeče na open.spotify.com zkopírujte hodnotu souboru cookie sp_dc (nebo hlavičku Cookie obsahující sp_dc=…) a vložte ji sem.",
   "accountSettingsSpotifyPasteSPDCLabel": "Soubor cookie sp_dc ze Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Vložte svůj soubor cookie sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "Nejjednodušší způsob, jak se na telefonu přihlásit ke Spotify, je z počítače: spárujte jeden v části „Vzdálené ovládání“ a přihlaste se z něj. Jinak použijte vlastní ID klienta. Přihlášení přímo na telefonu přijde, až to systém dovolí.",
   "accountSettingsSpotifyRedirect": "Přidejte do ní toto přesměrovací URI: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify přihlášení odmítlo",
   "accountSettingsSpotifySignIn": "Přihlásit se ke Spotify",

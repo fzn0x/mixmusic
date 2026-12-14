@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "În instrumentele pentru dezvoltatori ale browserului, pe open.spotify.com, copiază valoarea cookie-ului sp_dc (sau un antet Cookie care conține sp_dc=…) și lipește-o aici.",
   "accountSettingsSpotifyPasteSPDCLabel": "Cookie sp_dc Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Lipește cookie-ul sp_dc",
+  "accountSettingsSpotifyPhoneWhy": "Cel mai simplu mod de a te conecta la Spotify pe telefon este de pe un computer: asociază unul în „Control de la distanță” și conectează-te de pe el. Altfel, folosește propriul ID client. Conectarea chiar pe telefon va veni când o va permite sistemul.",
   "accountSettingsSpotifyRedirect": "Adaugă acest URI de redirecționare: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify a refuzat conectarea",
   "accountSettingsSpotifySignIn": "Conectează-te la Spotify",

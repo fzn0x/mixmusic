@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com'da brauzerinizin tərtibatçı alətlərində sp_dc kukisinin dəyərini (və ya sp_dc=… olan Cookie başlığını) kopyalayın və bura yapışdırın.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc kukisi",
   "accountSettingsSpotifyPasteSPDCTitle": "sp_dc kukinizi yapışdırın",
+  "accountSettingsSpotifyPhoneWhy": "Telefonda Spotify-a daxil olmağın ən asan yolu kompüterdən daxil olmaqdır: birini Uzaqdan idarəetmə bölməsində cütləyin, sonra onunla daxil olun. Yoxsa öz Müştəri ID-si məlumatınızdan istifadə edin. Telefonun özündə daxil olmaq sistem icazə verən kimi gələcək.",
   "accountSettingsSpotifyRedirect": "Bu yönləndirmə URI-ni ona əlavə edin: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify girişi rədd etdi",
   "accountSettingsSpotifySignIn": "Spotify'a daxil olun",

@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "在 open.spotify.com 開啟瀏覽器的開發人員工具，複製你的 sp_dc Cookie 值（或包含 sp_dc=… 的 Cookie 標頭），然後貼到這裡。",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc Cookie",
   "accountSettingsSpotifyPasteSPDCTitle": "貼上你的 sp_dc Cookie",
+  "accountSettingsSpotifyPhoneWhy": "在手機上登入 Spotify 最簡單的方法是透過電腦：先在「遙控」中配對一台電腦，再從它登入。否則請使用你自己的 Client ID。在手機本身登入，要等系統允許後才會提供。",
   "accountSettingsSpotifyRedirect": "將這個重新導向 URI 加入應用程式：{uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify 拒絕了登入",
   "accountSettingsSpotifySignIn": "登入 Spotify",

@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "በopen.spotify.com ላይ በብሮውዘርዎ የገንቢ መሣሪያዎች ውስጥ የsp_dc ኩኪዎን እሴት (ወይም sp_dc=… የያዘ የCookie ራስጌ) ይቅዱና እዚህ ይለጥፉት።",
   "accountSettingsSpotifyPasteSPDCLabel": "የSpotify sp_dc ኩኪ",
   "accountSettingsSpotifyPasteSPDCTitle": "የsp_dc ኩኪዎን ይለጥፉ",
+  "accountSettingsSpotifyPhoneWhy": "በስልክ ወደ Spotify ለመግባት ቀላሉ መንገድ ከኮምፒውተር መግባት ነው፦ አንዱን በየርቀት ቁጥጥር ውስጥ ያጣምሩ፣ ከዚያ በእሱ ይግቡ። አለበለዚያ የራስዎን Client ID ይጠቀሙ። በስልኩ ላይ በራሱ መግባት ሲስተሙ ሲፈቅድ ይመጣል።",
   "accountSettingsSpotifyRedirect": "ይህን Redirect URI ያክሉበት፦ {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify መግባቱን አልተቀበለም",
   "accountSettingsSpotifySignIn": "ወደ Spotify ይግቡ",

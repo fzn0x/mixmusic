@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com-en, zure nabigatzailearen garatzailearen tresnetan, kopiatu zure sp_dc cookiearen balioa (edo sp_dc=… duen Cookie goiburu bat) eta itsatsi hemen.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify-ren sp_dc cookiea",
   "accountSettingsSpotifyPasteSPDCTitle": "Itsatsi zure sp_dc cookiea",
+  "accountSettingsSpotifyPhoneWhy": "Telefono batean Spotify-n saioa hasteko modurik errazena ordenagailu batetik da: parekatu bat «Urrutiko kontrola» atalean eta hasi saioa harekin. Bestela, erabili zeure Bezero IDa. Telefonoan bertan saioa hastea sistemak onartzen duenean etorriko da.",
   "accountSettingsSpotifyRedirect": "Gehitu birbideratze-URI hau: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify-k saio-hasiera ukatu du",
   "accountSettingsSpotifySignIn": "Hasi saioa Spotify-n",

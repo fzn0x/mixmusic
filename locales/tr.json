@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com'da tarayıcınızın geliştirici araçlarından sp_dc çerezinizin değerini (ya da sp_dc=… içeren bir Cookie üstbilgisini) kopyalayın ve buraya yapıştırın.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify sp_dc çerezi",
   "accountSettingsSpotifyPasteSPDCTitle": "sp_dc çerezinizi yapıştırın",
+  "accountSettingsSpotifyPhoneWhy": "Telefonda Spotify'a giriş yapmanın en kolay yolu bir bilgisayardan girmektir: Uzaktan kumanda bölümünde birini eşleyin, sonra ondan oturum açın. Olmazsa kendi İstemci kimliği değerinizi kullanın. Telefonun kendisinde oturum açma, sistem izin verdiğinde gelecek.",
   "accountSettingsSpotifyRedirect": "Bu yönlendirme URI'sini ona ekleyin: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify oturum açmayı reddetti",
   "accountSettingsSpotifySignIn": "Spotify'da oturum aç",

@@ -123,6 +123,7 @@
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.comでブラウザーの開発者ツールを開き、sp_dc Cookieの値(またはsp_dc=…を含むCookieヘッダー)をコピーして、ここに貼り付けてください。",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotifyのsp_dc Cookie",
   "accountSettingsSpotifyPasteSPDCTitle": "sp_dc Cookieを貼り付け",
+  "accountSettingsSpotifyPhoneWhy": "スマートフォンでSpotifyにサインインする最も簡単な方法は、パソコンからサインインすることです。「リモート操作」でパソコンをペアリングし、そこからサインインしてください。それ以外は、自分のClient IDを使います。スマートフォン自体でのサインインは、システムが対応でき次第、利用できるようになります。",
   "accountSettingsSpotifyRedirect": "このリダイレクトURIをアプリに追加します: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotifyがサインインを拒否しました",
   "accountSettingsSpotifySignIn": "Spotifyにサインイン",

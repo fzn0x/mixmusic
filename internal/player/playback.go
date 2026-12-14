@@ -795,6 +795,15 @@ func (p *Player) onProgress() {
 	if dur == 0 && !p.s.Live {
 		dur = ms(entry.Track.DurationMs)
 	}
+	if entry.Track.DurationMs <= 0 && p.s.Duration > 0 && !p.s.Live && p.lengthTold != entry.UID {
+		// A list that gave no length, as a shelf's cards: the library's
+		// copies of the track take the one its stream tells, before the
+		// play counts (#1232).
+		p.lengthTold = entry.UID
+		if ls, ok := p.svc.(Lengths); ok {
+			go ls.Length(entry.Track, p.s.Duration)
+		}
+	}
 	if p.retry.n > 0 && p.loaded && pos >= p.retry.from+retryHold {
 		// The stream tried again holds: a later break has all its tries, and
 		// the next track, which the engine let go of, is prepared again.

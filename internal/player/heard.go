@@ -40,6 +40,13 @@ type Hearing interface {
 	Heard(track media.Track, heard time.Duration)
 }
 
+// Lengths is what the player tells the app of a track whose list gave no
+// length, once its stream tells it, when its Services have it too.
+type Lengths interface {
+	// Length tells that the stream of track lasts length.
+	Length(track media.Track, length time.Duration)
+}
+
 // heardState is what the player keeps of the time the current entry
 // sounded.
 type heardState struct {

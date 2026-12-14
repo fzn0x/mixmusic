@@ -95,7 +95,7 @@ func (s *shell) folderPage(c *ui.Context, id string) {
 	s.pageScroll(c, func() {
 		s.pageHeader(c, p.Name, nil, nil)
 		facts := texts(folderWhere(p.TrackFolder), locales.LibraryTrackCount(p.Tracks))
-		if len(p.All) > 0 {
+		if len(p.All) > 0 && lengthsKnown(p.All) {
 			facts = append(facts, fact{text: longDuration(total(p.All))})
 		}
 		h := headProps{title: p.Name, art: p.Artwork, source: media.SourceFile, facts: facts,

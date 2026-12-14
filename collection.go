@@ -149,6 +149,14 @@ func total(tracks []media.Track) time.Duration {
 	return d
 }
 
+// lengthsKnown reports whether every track has a length, which a total
+// needs to be one: a track a shelf listed without its length would leave
+// the total short, as "2 tracks · 5 min" for a first track of 4:42
+// (#1232).
+func lengthsKnown(tracks []media.Track) bool {
+	return !slices.ContainsFunc(tracks, func(t media.Track) bool { return t.DurationMs <= 0 })
+}
+
 // shuffled plays tracks shuffled, from one at random of those the user
 // doesn't dislike.
 func (s *shell) shuffled(tracks []media.Track) { s.p.PlayAll(tracks, true) }
@@ -252,7 +260,7 @@ func (s *shell) albumPage(c *ui.Context, page string) {
 			n = len(a.Tracks)
 		}
 		facts := []fact{{text: kind}, {text: a.Year}, {artists: a.Artists}, {text: locales.LibraryTrackCount(n)}}
-		if len(a.Tracks) > 0 {
+		if len(a.Tracks) > 0 && lengthsKnown(a.Tracks) {
 			facts = append(facts, fact{text: longDuration(total(a.Tracks))})
 		}
 		d := albumDownload(a)
@@ -323,7 +331,7 @@ func (s *shell) playlistPage(c *ui.Context, id string) {
 			n = len(tracks)
 		}
 		facts := texts(owner, collaborativeFact(p), s.mixLinkFact(p), locales.LibraryTrackCount(n))
-		if !r.reading && r.err == nil && len(tracks) > 0 {
+		if !r.reading && r.err == nil && r.length > 0 {
 			facts = append(facts, fact{text: longDuration(r.length)})
 		}
 		menu := s.withShare(s.collectionMenu(p.Title, whole.Tracks, p.URL, p.Source, p.ID), s.mixShare(p, whole.Tracks))

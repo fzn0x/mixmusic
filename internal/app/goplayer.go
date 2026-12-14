@@ -204,6 +204,16 @@ func (s playerServices) Heard(t media.Track, heard time.Duration) {
 	}
 }
 
+var _ player.Lengths = playerServices{}
+
+// Length keeps the length t's stream told in the library's copies of the
+// track that have none (#1232).
+func (s playerServices) Length(t media.Track, length time.Duration) {
+	if err := s.a.library.SetLength(s.a.asSong(t).ID, int(length/time.Millisecond)); err != nil {
+		log.Printf("mixmusic: keeping the length of %s: %v", t.ID, err)
+	}
+}
+
 func (s playerServices) Radio(ctx context.Context, t media.Track) ([]media.Track, error) {
 	tracks, err := (&Catalog{s.a}).Radio(ctx, t)
 	return tracks, s.a.offlineErr(ctx, err)

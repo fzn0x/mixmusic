@@ -81,6 +81,12 @@ const (
 	// directTimeout bounds the direct route, so that an answer that doesn't
 	// come leaves yt-dlp the time to find the stream.
 	directTimeout = 4 * time.Second
+	// _aloneTimeout bounds a try of the direct route where it is the only
+	// way (Direct.SetAlone): a phone on a slow network needs more than
+	// directTimeout, and has no yt-dlp to wait for. aloneTries is how many
+	// tries a stream gets, each asking YouTube for a new URL.
+	_aloneTimeout = 20 * time.Second
+	aloneTries    = 3
 	// After pauseAfter refusals in a row, the direct route rests, a few
 	// minutes at first (directrest.go), and the TV client for pauseFor:
 	// yt-dlp alone finds streams meanwhile.
@@ -160,6 +166,9 @@ type Direct struct {
 	now func() time.Time
 	// media sends the checks of streams, to their other servers too.
 	media mediaServers
+	// alone is set where no yt-dlp finds the streams the route doesn't, on
+	// phones (SetAlone).
+	alone bool
 
 	mu sync.Mutex
 	// visitor is the visitor ID YouTube gave the route, since visitorAt.
@@ -190,6 +199,17 @@ func NewDirect() *Direct {
 	// The default transport, which the proxy's client uses too, keeps the
 	// connection the check opened to the media server for its requests.
 	return &Direct{HTTP: &http.Client{Timeout: 8 * time.Second}, BaseURL: innertubeURL, now: time.Now}
+}
+
+// SetAlone tells the route that nothing else finds streams, as on phones,
+// which run no yt-dlp (#887): it gets aloneTimeout for each try, the
+// resolver tries again when one runs out of its time or the network
+// fails (aloneTries), and a slow network never rests it (#1246).
+func (d *Direct) SetAlone() {
+	d.alone = true
+	if d.HTTP != nil && d.HTTP.Timeout > 0 {
+		d.HTTP.Timeout = max(d.HTTP.Timeout, aloneTimeout)
+	}
 }
 
 func (d *Direct) stream(ctx context.Context, key string, q Quality) (Stream, error) {

@@ -181,6 +181,9 @@ func (a *App) renewSession(ctx context.Context, id string) error {
 		a.youtubeMe, a.profileErrs.youtube = nil, nil
 		a.mu.Unlock()
 		a.resolver.ForgetRefusals()
+		if a.related != nil {
+			a.related.clear()
+		}
 	}
 	return nil
 }

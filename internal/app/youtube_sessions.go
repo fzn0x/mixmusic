@@ -287,6 +287,9 @@ func (s *Accounts) YouTubeSessionLogout(ctx context.Context, id string) error {
 		a.mu.Unlock()
 		a.resolver.ForgetRefusals()
 		a.resolver.ForgetAccountStreams()
+		if a.related != nil {
+			a.related.clear()
+		}
 	}
 	notify()
 	return nil

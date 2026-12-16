@@ -76,4 +76,15 @@ func TestHomeHideTopTiles(t *testing.T) {
 	if !tt.HasText(locales.HomeTrackCount(0)) {
 		t.Errorf("top tiles did not come back: %q", tt.Texts())
 	}
+
+	// Hide both top tiles and Add Spotify, then confirm Reset home restores both.
+	click(t, s, tt, locales.HomeEditHide(locales.HomeAddSpotify()))
+	click(t, s, tt, locales.HomeEditButton())
+	click(t, s, tt, locales.HomeEditHide(locales.HomeJumpBack()))
+	click(t, s, tt, locales.HomeEditReset())
+	click(t, s, tt, locales.HomeEditResetButton())
+	if s.svc.Preferences.Get().HideHomeTiles || s.svc.Preferences.Get().HideSpotifyTile {
+		t.Errorf("Reset home did not clear tile flags: hideTiles=%v hideSpotify=%v",
+			s.svc.Preferences.Get().HideHomeTiles, s.svc.Preferences.Get().HideSpotifyTile)
+	}
 }

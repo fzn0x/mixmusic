@@ -95,6 +95,6 @@ func readShelf(s node) (sh media.Shelf, ok bool) {
 		return media.Shelf{}, false
 	}
 	sh = media.Shelf{Title: title, Subtitle: subtitle, Source: media.SourceYouTube, Items: items, Key: key}
-	sh.MoreID, sh.MoreParams, sh.MoreLabel, sh.MorePageType = shelfMore(head)
+	sh.MoreID, sh.MoreParams, sh.MorePageType = shelfMore(head)
 	return sh, true
 }

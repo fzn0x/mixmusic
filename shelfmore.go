@@ -8,6 +8,7 @@ package main
 
 import (
 	"context"
+	"strings"
 
 	"github.com/egoist/mygo/ui"
 
@@ -16,9 +17,9 @@ import (
 )
 
 const (
-	// moreInitialCap is how many tiles a shelf opened in place shows at
-	// first: one of more, as New releases' two hundred albums, shows the
-	// rest once asked to, so that opening it stays fast.
+	// moreInitialCap is the floor on how many tiles a shelf opened in place
+	// shows at first (at least len(sh.Items)+24): longer shelves, as New
+	// releases' two hundred albums, show the rest once asked to.
 	moreInitialCap = 48
 	// moreRecentCap is how many of the tracks played last Recently played
 	// shows once opened.
@@ -29,6 +30,10 @@ const (
 	// morePageArtist is the kind of page (media.Shelf.MorePageType) of an
 	// artist, which MixMusic has a page of its own for.
 	morePageArtist = "MUSIC_PAGE_TYPE_ARTIST"
+	// morePagePlaylist is the kind of page (media.Shelf.MorePageType) of a
+	// playlist (as Explore's Trending shelf), which opens as a playlist page
+	// rather than a single-column browse grid.
+	morePagePlaylist = "MUSIC_PAGE_TYPE_PLAYLIST"
 )
 
 // shelfMoreState is which shelves show all they hold, by page and shelf,
@@ -73,14 +78,27 @@ func isRecentShelf(sh media.Shelf) bool {
 	return sh.Source == media.SourceLocal && sh.Key == "recent"
 }
 
-// canExpandShelf reports whether the shelf sh, as its service gave it,
-// opens in place: a shelf of YouTube Music whose More button opens a page
-// other than the history, or Recently played while the user played more
-// tracks than it holds.
+// morePlaylistID returns the YouTube playlist ID (without its leading "VL")
+// when sh's More button opens a playlist page directly.
+func morePlaylistID(sh media.Shelf) (string, bool) {
+	if sh.Source != media.SourceYouTube || sh.MoreID == "" {
+		return "", false
+	}
+	if sh.MorePageType != morePagePlaylist && !(sh.MorePageType == "" && strings.HasPrefix(sh.MoreID, "VL")) {
+		return "", false
+	}
+	id := strings.TrimPrefix(sh.MoreID, "VL")
+	return id, id != ""
+}
+
+// canExpandShelf reports whether the shelf sh (already filtered by
+// shownShelf) offers a More button: a shelf of YouTube Music whose More
+// button opens a page other than the history, or Recently played while the
+// user has more visible played tracks than sh already holds.
 func canExpandShelf(s *shell, sh media.Shelf) bool {
 	switch {
 	case isRecentShelf(sh):
-		return len(s.recentMore()) > len(sh.Items)
+		return len(s.shownItems(s.recentMore())) > len(sh.Items)
 	case sh.Source == media.SourceYouTube:
 		return sh.MoreID != "" && sh.MoreID != moreHistoryID
 	}
@@ -114,7 +132,8 @@ func (s *shell) shelfMoreAt(key string, sh media.Shelf) string {
 }
 
 // moreLink returns links, the buttons of the header of the shelf keyed
-// key, with the button after them that opens the shelf in place.
+// key, with the button after them that opens the shelf in place (or opens
+// its playlist page when its More endpoint is a playlist).
 func (s *shell) moreLink(c *ui.Context, key string, sh media.Shelf, links func()) func() {
 	at := s.shelfMoreAt(key, sh)
 	return func() {
@@ -122,6 +141,10 @@ func (s *shell) moreLink(c *ui.Context, key string, sh media.Shelf, links func()
 			links()
 		}
 		if s.moreButton(c, key+"-more", locales.CollectionMore()) {
+			if pid, ok := morePlaylistID(sh); ok {
+				s.navigate(playlistPath(media.ID(media.SourceYouTube, pid)))
+				return
+			}
 			s.shelfMore.open(at)
 		}
 	}
@@ -134,18 +157,39 @@ func (s *shell) moreButton(c *ui.Context, key, label string) bool {
 	k := &s.lk
 	text := k.sentence(k.words(label))
 	b := s.buttonBase(c.Key(key)).Height(32).PaddingX(14).Radius(k.round(32)).
-		Label(label).Border(1, k.border).Cursor(ui.CursorPointer)
+		Label(label).Cursor(ui.CursorPointer)
+	ink := k.text
 	switch {
+	case k.tonal && b.Pressed():
+		b.Background(k.tonalFill.Mix(k.tonalInk, 0.18))
+		ink = k.tonalInk
+	case k.tonal && b.Hovered():
+		b.Background(k.tonalFill.Mix(k.tonalInk, 0.1))
+		ink = k.tonalInk
+	case k.tonal:
+		b.Background(k.tonalFill)
+		ink = k.tonalInk
+	case !k.cards && b.Pressed():
+		b.Background(k.text).Border(2, k.text)
+		ink = k.bg
+	case !k.cards && b.Hovered():
+		b.Background(k.hover).Border(2, k.outline)
+	case !k.cards:
+		b.Border(2, k.outline)
 	case b.Pressed():
-		b.Background(k.press)
+		b.Background(k.press).Border(1, k.border)
 	case b.Hovered():
 		b.Background(k.surface3).Border(1, k.outline)
 	default:
-		b.Background(k.surface2)
+		b.Background(k.surface2).Border(1, k.border)
 	}
-	s.pressMotion(b, 0.95)
+	if k.moves() {
+		s.pressMotion(b, 0.95)
+	} else if b.Pressed() {
+		b.Scale(0.97, 0.97)
+	}
 	b.Children(func() {
-		t := ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.text).NoWrap()
+		t := ui.Text(c, text).FontSize(k.smallSize()).TextColor(ink).NoWrap().Shrink(0)
 		k.labelWeight(t)
 	})
 	return b.Clicked()
@@ -226,7 +270,7 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 	if !several {
 		col.Margin(0, 0, k.sections()) // the last of several shelves leaves the room
 	}
-	if h, far := s.farFromView(c, "shelf "+at, col); far {
+	if h, far := s.farFromView(c, "shelf "+s.pagePath+" "+key, col); far {
 		col.Height(h) // its tiles build once it nears the view
 		return
 	}
@@ -234,7 +278,7 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 		s.sectionHead(c, sh.Title, links)
 		switch {
 		case waiting:
-			// Keep the already-loaded items visible underneath the spinner so
+			// Keep the already-loaded items visible above the spinner so
 			// clicking More never blanks out the shelf while fetching.
 			s.moreGrid(c, key, items, tracks)
 			ui.Column(c.Key(key+"-loading")).Margin(k.gap, 0, 0).Children(func() { s.loading(c) })
@@ -243,7 +287,7 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 			// under the shelf's title, and opens nothing further.
 			ui.Column(c.Key(key + "-subs")).PaddingStart(k.gap).Children(func() {
 				for i, sub := range whole {
-					sub.MoreID, sub.MoreParams, sub.MoreLabel, sub.MorePageType = "", "", "", ""
+					sub.MoreID, sub.MoreParams, sub.MorePageType = "", "", ""
 					s.itemShelf(c, key+"-sub-"+count(i), sub)
 				}
 			})

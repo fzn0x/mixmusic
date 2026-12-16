@@ -35,35 +35,37 @@ func browseEndpoint(id, params, pt string) map[string]any {
 }
 
 // The More button of a header tells the page it opens, with its
-// parameters, what it says and the kind of page; a button that plays the
-// shelf, and a header without one, open none.
+// parameters and the kind of page; a button that plays the shelf, and a
+// header without one, open none.
 func TestShelfMore(t *testing.T) {
 	for _, c := range []struct {
-		name                    string
-		header                  map[string]any
-		id, params, label, kind string
+		name             string
+		header           map[string]any
+		id, params, kind string
 	}{
 		{"a page of YouTube Music's own", moreButton("More", browseEndpoint("FEmusic_listen_again", "ggMCCAI%3D", "")),
-			"FEmusic_listen_again", "ggMCCAI%3D", "More", ""},
+			"FEmusic_listen_again", "ggMCCAI%3D", ""},
 		{"an artist", moreButton("More", browseEndpoint("UCdmrbmWDzVHOtrWyFSLDzLg", "", pageTypeArtist)),
-			"UCdmrbmWDzVHOtrWyFSLDzLg", "", "More", pageTypeArtist},
+			"UCdmrbmWDzVHOtrWyFSLDzLg", "", pageTypeArtist},
 		{"the user's recaps", moreButton("More", browseEndpoint("UC93x5w-V7qZ2vC1c0kuFWqQ", "", pageTypeChannel)),
-			"UC93x5w-V7qZ2vC1c0kuFWqQ", "", "More", pageTypeChannel},
+			"UC93x5w-V7qZ2vC1c0kuFWqQ", "", pageTypeChannel},
+		{"a playlist", moreButton("More", browseEndpoint("VLOLAK5uy_trend", "", pageTypePlaylist)),
+			"VLOLAK5uy_trend", "", pageTypePlaylist},
 		{"the history", moreButton("History", browseEndpoint("FEmusic_history", "", "")),
-			"FEmusic_history", "", "History", ""},
+			"FEmusic_history", "", ""},
 		{"Play all", moreButton("Play all", map[string]any{"watchEndpoint": map[string]any{"videoId": "tdS3ijuqxW4", "params": "Kgt0"}}),
-			"", "", "", ""},
+			"", "", ""},
 		{"no button", map[string]any{"title": map[string]any{"runs": []any{map[string]any{"text": "Quick picks"}}}},
-			"", "", "", ""},
+			"", "", ""},
 		{"title-linked artist spotlight", map[string]any{"title": map[string]any{"runs": []any{map[string]any{
 			"text":               "RJ Pasin",
 			"navigationEndpoint": browseEndpoint("UCQoj3J5ZmicxsBkHnYZgC3A", "", pageTypeArtist),
 		}}}},
-			"UCQoj3J5ZmicxsBkHnYZgC3A", "", "", pageTypeArtist},
+			"UCQoj3J5ZmicxsBkHnYZgC3A", "", pageTypeArtist},
 	} {
-		id, params, label, pt := shelfMore(node{c.header})
-		if id != c.id || params != c.params || label != c.label || pt != c.kind {
-			t.Errorf("%s: shelfMore = %q, %q, %q, %q, want %q, %q, %q, %q", c.name, id, params, label, pt, c.id, c.params, c.label, c.kind)
+		id, params, pt := shelfMore(node{c.header})
+		if id != c.id || params != c.params || pt != c.kind {
+			t.Errorf("%s: shelfMore = %q, %q, %q, want %q, %q, %q", c.name, id, params, pt, c.id, c.params, c.kind)
 		}
 	}
 }
@@ -79,11 +81,11 @@ func TestShelvesKeepMore(t *testing.T) {
 	if !ok {
 		t.Fatalf("no Long listening among %d shelves", len(byTitle))
 	}
-	if long.MoreID != "FEmusic_moods_and_genres_category" || long.MoreParams != "ggMPOg1uX1JOQWZFeDByc2Jm" || long.MoreLabel != "More" || long.MorePageType != "" {
-		t.Errorf("Long listening opens %q, %q, %q, %q", long.MoreID, long.MoreParams, long.MoreLabel, long.MorePageType)
+	if long.MoreID != "FEmusic_moods_and_genres_category" || long.MoreParams != "ggMPOg1uX1JOQWZFeDByc2Jm" || long.MorePageType != "" {
+		t.Errorf("Long listening opens %q, %q, %q", long.MoreID, long.MoreParams, long.MorePageType)
 	}
-	if quick, ok := byTitle["Quick picks"]; !ok || quick.MoreID != "" || quick.MoreParams != "" || quick.MoreLabel != "" {
-		t.Errorf("Quick picks, whose button plays it, opens %q, %q, %q (found %v)", quick.MoreID, quick.MoreParams, quick.MoreLabel, ok)
+	if quick, ok := byTitle["Quick picks"]; !ok || quick.MoreID != "" || quick.MoreParams != "" {
+		t.Errorf("Quick picks, whose button plays it, opens %q, %q (found %v)", quick.MoreID, quick.MoreParams, ok)
 	}
 }
 

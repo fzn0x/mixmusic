@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"strconv"
+	"sync"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -18,11 +19,16 @@ import (
 // button opens, by its ID and parameters, and gives its shelves; a shelf
 // that opens no page asks for nothing.
 func TestYouTubeShelfMore(t *testing.T) {
-	var asked []map[string]any
+	var (
+		mu    sync.Mutex
+		asked []map[string]any
+	)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var body map[string]any
 		json.NewDecoder(r.Body).Decode(&body)
+		mu.Lock()
 		asked = append(asked, body)
+		mu.Unlock()
 		if r.URL.Path != "/youtubei/v1/browse" {
 			http.NotFound(w, r)
 			return
@@ -47,15 +53,24 @@ func TestYouTubeShelfMore(t *testing.T) {
 			t.Errorf("shelf %q of %s has %d items", sh.Title, sh.Source, len(sh.Items))
 		}
 	}
-	if len(asked) != 1 || asked[0]["browseId"] != "FEmusic_moods_and_genres_category" || asked[0]["params"] != "ggMPOg1uX1JOQWZFeDByc2Jm" {
-		t.Errorf("asked YouTube Music %d times, first for %v with params %v", len(asked), asked[0]["browseId"], asked[0]["params"])
+	mu.Lock()
+	gotAsked := append([]map[string]any{}, asked...)
+	mu.Unlock()
+	if len(gotAsked) != 1 {
+		t.Fatalf("asked YouTube Music %d times, want 1", len(gotAsked))
+	}
+	if gotAsked[0]["browseId"] != "FEmusic_moods_and_genres_category" || gotAsked[0]["params"] != "ggMPOg1uX1JOQWZFeDByc2Jm" {
+		t.Errorf("asked for %v with params %v", gotAsked[0]["browseId"], gotAsked[0]["params"])
 	}
 
 	if shelves, err := c.YouTubeShelfMore(ctx, "", "ggMPOg1uX1JOQWZFeDByc2Jm"); err == nil {
 		t.Errorf("a shelf that opens no page gave %d shelves and no error", len(shelves))
 	}
-	if len(asked) != 1 {
-		t.Errorf("asked YouTube Music %d times, once for no page", len(asked))
+	mu.Lock()
+	nAsked := len(asked)
+	mu.Unlock()
+	if nAsked != 1 {
+		t.Errorf("asked YouTube Music %d times, once for no page", nAsked)
 	}
 }
 
@@ -80,10 +95,14 @@ func TestRecentTracks(t *testing.T) {
 	if err := lib.RecordPlay(media.Track{ID: "yt:3", Source: media.SourceYouTube, Title: "Song 3"}); err != nil {
 		t.Fatal(err)
 	}
-	if shelf := c.LocalShelves(); len(shelf) == 0 || shelf[0].Key != "recent" || len(shelf[0].Items) == 0 {
+	shelf := c.LocalShelves()
+	if len(shelf) == 0 || shelf[0].Key != "recent" || len(shelf[0].Items) == 0 {
 		t.Fatalf("the Recently played shelf: %+v", shelf)
 	}
 	all := c.RecentTracks(120)
+	if len(all) <= len(shelf[0].Items) {
+		t.Errorf("RecentTracks(120) = %d, want more than shelf's %d", len(all), len(shelf[0].Items))
+	}
 	if len(all) != 20 || all[0].ID != "yt:3" || all[1].ID != "yt:19" || all[19].ID != "yt:0" {
 		t.Errorf("RecentTracks(120) = %d tracks, from %q, want the 20 played, yt:3 first", len(all), shelfTrackIDs(all))
 	}

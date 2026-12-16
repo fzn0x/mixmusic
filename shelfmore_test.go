@@ -69,9 +69,9 @@ func TestShelfMoreButton(t *testing.T) {
 	more := locales.CollectionMore()
 	picks := media.Shelf{Title: "Quick picks", Source: media.SourceYouTube, Items: moreAlbums("Pick", 6)}
 	dial := media.Shelf{Title: "Speed dial", Source: media.SourceYouTube, Key: "FEmusic_history",
-		Items: moreAlbums("Dial", 6), MoreID: "FEmusic_history", MoreLabel: "History"}
+		Items: moreAlbums("Dial", 6), MoreID: "FEmusic_history"}
 	again := media.Shelf{Title: "Listen again", Source: media.SourceYouTube, Key: "FEmusic_listen_again",
-		Items: moreAlbums("Again", 6), MoreID: "FEmusic_listen_again", MoreParams: "ggMCCAI%3D", MoreLabel: "More"}
+		Items: moreAlbums("Again", 6), MoreID: "FEmusic_listen_again", MoreParams: "ggMCCAI%3D"}
 
 	_, tt := homeOf(t, []media.Shelf{picks, dial})
 	if !tt.HasText("Pick 00") || !tt.HasText("Dial 00") {
@@ -105,7 +105,7 @@ func TestShelfMoreGrid(t *testing.T) {
 	more, less, all := locales.CollectionMore(), locales.LyricsSearchPreviewLess(), locales.DownloadsShowAll()
 	whole := moreAlbums("Jam", 60)
 	s, tt := homeOf(t, []media.Shelf{{Title: "New releases", Source: media.SourceYouTube, Key: "FEmusic_new_releases_albums",
-		Items: whole[:10], MoreID: "FEmusic_new_releases_albums", MoreParams: "ggMCCAE%3D", MoreLabel: "More"}})
+		Items: whole[:10], MoreID: "FEmusic_new_releases_albums", MoreParams: "ggMCCAE%3D"}})
 	s.loads["more:FEmusic_new_releases_albums/ggMCCAE%3D"] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{
 		{Source: media.SourceYouTube, Items: whole},
 	}}
@@ -159,13 +159,13 @@ func TestShelfMoreGrid(t *testing.T) {
 func TestShelfMoreWaitsAndFails(t *testing.T) {
 	more, less := locales.CollectionMore(), locales.LyricsSearchPreviewLess()
 	s, tt := homeOf(t, []media.Shelf{{Title: "Mixed for you", Source: media.SourceYouTube, Key: "FEmusic_mixed_for_you",
-		Items: moreAlbums("Mix", 8), MoreID: "FEmusic_mixed_for_you", MoreLabel: "More"}})
+		Items: moreAlbums("Mix", 8), MoreID: "FEmusic_mixed_for_you"}})
 	const fetchKey = "more:FEmusic_mixed_for_you/"
 	waiting := &loaded[[]media.Shelf]{}
 	s.loads[fetchKey] = waiting
 	click(t, s, tt, more)
-	if !labeled(tt, locales.WidgetsLoading()) || !labeled(tt, less) {
-		t.Fatalf("a page on its way: %q", tt.Texts())
+	if !labeled(tt, locales.WidgetsLoading()) || !labeled(tt, less) || !tt.HasText("Mix 00") || !tt.HasText("Mix 07") {
+		t.Fatalf("a page on its way (expected existing items visible): %q", tt.Texts())
 	}
 
 	waiting.done, waiting.err = true, errors.New("YouTube Music is away")
@@ -192,7 +192,7 @@ func TestShelfMoreShelves(t *testing.T) {
 	more, less := locales.CollectionMore(), locales.LyricsSearchPreviewLess()
 	songs := moreTracks("Repeat", 4)
 	s, tt := homeOf(t, []media.Shelf{{Title: "Recaps", Source: media.SourceYouTube, Key: "UC93x5w-V7qZ2vC1c0kuFWqQ",
-		Items: moreAlbums("Recap", 3), MoreID: "UC93x5w-V7qZ2vC1c0kuFWqQ", MoreLabel: "More", MorePageType: "MUSIC_PAGE_TYPE_USER_CHANNEL"}})
+		Items: moreAlbums("Recap", 3), MoreID: "UC93x5w-V7qZ2vC1c0kuFWqQ", MorePageType: "MUSIC_PAGE_TYPE_USER_CHANNEL"}})
 	s.loads["more:UC93x5w-V7qZ2vC1c0kuFWqQ/"] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{
 		{Title: "Songs on repeat", Source: media.SourceYouTube, Items: trackItems(songs)},
 		{Title: "Artists on repeat", Source: media.SourceYouTube, Items: []media.Item{
@@ -200,7 +200,7 @@ func TestShelfMoreShelves(t *testing.T) {
 			{Kind: media.ItemArtist, Artist: &media.Artist{ID: "yt:UCtwo", Source: media.SourceYouTube, Name: "Loop Two"}},
 		}},
 		// A shelf of the page with a More of its own opens nothing here.
-		{Title: "Playlists", Source: media.SourceYouTube, Items: moreAlbums("List", 6), MoreID: "FEmusic_library_landing", MoreLabel: "More"},
+		{Title: "Playlists", Source: media.SourceYouTube, Items: moreAlbums("List", 6), MoreID: "FEmusic_library_landing"},
 	}}
 	if !shelfShows(tt, "Recaps") || !tt.HasText("Recap 02") || shelfShows(tt, "Songs on repeat") {
 		t.Fatalf("the shelf's row: %q", tt.Texts())
@@ -242,7 +242,7 @@ func TestShelfMoreArtist(t *testing.T) {
 	const channel = "UCzn2gx8zzhF0A4Utk8TEDNQ"
 	artist := media.Artist{ID: media.ID(media.SourceYouTube, channel), Source: media.SourceYouTube, Name: "EDEN", TopTracks: testTracks[:2]}
 	s, tt := homeOf(t, []media.Shelf{{Title: "EDEN", Source: media.SourceYouTube, Key: channel,
-		Items: moreAlbums("Eden", 4), MoreID: channel, MoreLabel: "More", MorePageType: "MUSIC_PAGE_TYPE_ARTIST"}})
+		Items: moreAlbums("Eden", 4), MoreID: channel, MorePageType: "MUSIC_PAGE_TYPE_ARTIST"}})
 	s.loads["more:"+channel+"/"] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{
 		{Title: "Top songs", Source: media.SourceYouTube, Items: trackItems(moreTracks("Top", 5))},
 		{Title: "Albums", Source: media.SourceYouTube, Items: moreAlbums("Album", 5)},
@@ -336,5 +336,77 @@ func TestShelfMoreRecent(t *testing.T) {
 	click(t, s, tt, less)
 	if !tt.HasText(newest) || tt.HasText("Played 03") || !shelfShows(tt, "Recently played") || !labeled(tt, more) {
 		t.Errorf("less left: %q", tt.Texts())
+	}
+}
+
+// TestShelfMorePlaylistNavigates opens a playlist-backed shelf's playlist page
+// directly instead of issuing a single-column BrowseShelfMore request.
+func TestShelfMorePlaylistNavigates(t *testing.T) {
+	more := locales.CollectionMore()
+	const rawID = "OLAK5uy_trending01"
+	plID := media.ID(media.SourceYouTube, rawID)
+	s, tt := homeOf(t, []media.Shelf{{Title: "Trending", Source: media.SourceYouTube, Key: "VL" + rawID,
+		Items: moreAlbums("Trend", 4), MoreID: "VL" + rawID, MorePageType: "MUSIC_PAGE_TYPE_PLAYLIST"}})
+	s.loads["playlist:"+plID] = &loaded[media.Playlist]{done: true, value: media.Playlist{ID: plID, Source: media.SourceYouTube, Title: "Trending"}}
+	click(t, s, tt, more)
+	if got, want := s.router.Path(), playlistPath(plID); got != want {
+		t.Errorf("More on playlist shelf navigated to %q, want %q", got, want)
+	}
+	if _, fetched := s.loads["more:VL"+rawID+"/"]; fetched {
+		t.Error("playlist shelf unexpectedly fetched BrowseShelfMore")
+	}
+	if len(s.shelfMore.expanded) != 0 {
+		t.Errorf("playlist shelf left inline expanded state: %v", s.shelfMore.expanded)
+	}
+}
+
+// TestShelfMoreRecentFiltersHidden does not offer More on Recently played when
+// every extra older play is hidden by HideExplicit, and clears stale expanded
+// state once the filtered count drops back.
+func TestShelfMoreRecentFiltersHidden(t *testing.T) {
+	more := locales.CollectionMore()
+	s := newTestShell(t)
+	s.panel = ""
+	for _, tr := range moreTracks("Probe", 60) {
+		if err := s.svc.Collection.RecordPlay(tr); err != nil {
+			t.Fatal(err)
+		}
+	}
+	recentCap := len(s.svc.Catalog.LocalShelves()[0].Items)
+
+	s = newTestShell(t)
+	s.panel = ""
+	played := moreTracks("Mix", recentCap+2)
+	played[0].Explicit = true
+	played[1].Explicit = true
+	for _, tr := range played {
+		if err := s.svc.Collection.RecordPlay(tr); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tt := testerOf(t, s, 1400, 1200)
+	show(s, tt, "/")
+	if !labeled(tt, more) {
+		t.Fatalf("expected More before HideExplicit: %q", tt.Texts())
+	}
+	click(t, s, tt, more)
+	if len(s.shelfMore.expanded) != 1 {
+		t.Fatalf("expected Recently played expanded: %v", s.shelfMore.expanded)
+	}
+	s.set.HideExplicit = true
+	tt.Frame()
+	if labeled(tt, more) {
+		t.Errorf("More still shown when extra plays are all explicit: %q", tt.Texts())
+	}
+	if len(s.shelfMore.expanded) != 0 {
+		t.Errorf("stale expanded state lingered after filtering: %v", s.shelfMore.expanded)
+	}
+}
+
+// TestShelfMoreCountryKey ensures expanded more:* shelves are refetched when
+// YouTube Music's content country changes.
+func TestShelfMoreCountryKey(t *testing.T) {
+	if !youtubeCountryKey("more:FEmusic_new_releases_albums/") {
+		t.Error("youtubeCountryKey returned false for more:* key")
 	}
 }

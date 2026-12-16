@@ -37,10 +37,11 @@ func (a *App) openDownloads(folder string) {
 	// right after Cache.Take. Drop the cached snapshot whenever downloaded
 	// track count or byte size changes (skipping per-tick progress updates).
 	var syncMu sync.Mutex
-	initSt := a.downloads.Snapshot().Status()
+	dl := a.downloads
+	initSt := dl.Snapshot().Status()
 	lastTracks, lastBytes := initSt.Tracks, initSt.Bytes
-	a.downloads.Watch(func() {
-		st := a.downloads.Snapshot().Status()
+	dl.Watch(func() {
+		st := dl.Snapshot().Status()
 		syncMu.Lock()
 		changed := st.Tracks != lastTracks || st.Bytes != lastBytes
 		if changed {

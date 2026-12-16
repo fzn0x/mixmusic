@@ -510,11 +510,15 @@ func (c *Cache) Begin(videoID, mime string, size int64) *capture {
 		lastNotify: time.Now(),
 	}
 	if ValidVideoID(cp.video) {
+		progress := float64(0)
+		if size <= 0 {
+			progress = -1
+		}
 		c.mu.Lock()
 		if c.active == nil {
 			c.active = map[*capture]activeCapture{}
 		}
-		c.active[cp] = activeCapture{video: cp.video, progress: 0}
+		c.active[cp] = activeCapture{video: cp.video, progress: progress}
 		c.publishLocked()
 		c.mu.Unlock()
 		c.notify()

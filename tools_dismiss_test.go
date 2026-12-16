@@ -40,6 +40,9 @@ func TestYTDLPMissingNotNow(t *testing.T) {
 		YTDLP: tools.Tool{Found: true, Version: "2025.01.01", Latest: "2026.10.01"},
 	}}
 	tt2.Frame()
+	if got := again.svc.Preferences.Get().SkippedYTDLP; got != "" {
+		t.Errorf("SkippedYTDLP = %q after yt-dlp appeared, want empty", got)
+	}
 	if !tt2.HasText("Your yt-dlp is out of date") {
 		t.Errorf("outdated yt-dlp notice suppressed: %q", tt2.Texts())
 	}

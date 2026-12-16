@@ -275,7 +275,7 @@
   "appearanceLayoutTilesDescription": "Blocos planos, palavras gigantes, leves e em minúsculas, e caixas com contorno, como o MixMusic foi no começo.",
   "appearanceLayoutTitle": "Layout",
   "appearanceLongTitles": "Títulos longos ao passar o cursor",
-  "appearanceLongTitlesDescription": "Como nomes cortados de músicas e artistas mostram o texto completo ao passar o cursor na fila e nas listas compactas.",
+  "appearanceLongTitlesDescription": "Como nomes cortados de músicas e artistas mostram o texto completo ao passar o cursor na fila.",
   "appearanceLongTitlesOff": "desativado",
   "appearanceLongTitlesScroll": "rolar",
   "appearanceLongTitlesTooltip": "dica",

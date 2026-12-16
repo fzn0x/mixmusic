@@ -88,6 +88,9 @@ var Grounds = []Ground{GroundTheme, GroundColor, GroundGradient, GroundBlur, Gro
 // TitleFont, in bytes.
 const maxFontName = 256
 
+// maxColorFile bounds the length of Settings.ColorFile, in bytes.
+const maxColorFile = 4096
+
 // LongTitles modes for hovering truncated track titles and artist lines
 // (settings.Appearance.LongTitles).
 const (
@@ -95,9 +98,6 @@ const (
 	LongTitlesTooltip = "tooltip"
 	LongTitlesOff     = "off"
 )
-
-// maxColorFile bounds the length of Settings.ColorFile, in bytes.
-const maxColorFile = 4096
 
 // colorRe matches a colour of the accent, as "#ff8800" or "#f80".
 var colorRe = regexp.MustCompile(`^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$`)
@@ -159,6 +159,10 @@ type Appearance struct {
 	// moves while the track plays and lies flat while it doesn't (#382).
 	// It is off at first.
 	WavyProgress bool `json:"wavyProgress"`
+	// LongTitles chooses how hovering a truncated track title or artist line
+	// reveals the full text: "scroll" (smooth marquee animation, default),
+	// "tooltip" (floating card with the full text), or "off" (stay clipped).
+	LongTitles string `json:"longTitles"`
 	// Background is the picture or GIF of the user's own behind the app
 	// (#667).
 	Background Background `json:"background"`
@@ -168,10 +172,6 @@ type Appearance struct {
 	// visualizer and plugin drawings take at most 15 frames a second. It is
 	// on at first.
 	LighterOnBattery bool `json:"lighterOnBattery"`
-	// LongTitles chooses how hovering a truncated track title or artist line
-	// reveals the full text: "scroll" (smooth marquee animation, default),
-	// "tooltip" (floating card with the full text), or "off" (stay clipped).
-	LongTitles string `json:"longTitles"`
 	// Panel is the side panel beside the pages: "queue", "lyrics",
 	// "comments" or "none". Settings from before it show the queue.
 	Panel string `json:"panel"`
@@ -185,10 +185,10 @@ func defaultAppearance() Appearance {
 	a.DarkTheme = "mix"
 	a.ThemeOptions = map[string]map[string]string{}
 	a.DynamicAccent = true
+	a.LongTitles = LongTitlesScroll
 	a.LighterOnBattery = true
 	a.Density = DensityComfortable
 	a.Layout = LayoutBlend
-	a.LongTitles = LongTitlesScroll
 	a.Panel = "queue"
 	a.Background = defaultBackground()
 	a.FontScale = 1
@@ -225,14 +225,14 @@ func (a Appearance) clean(d Appearance) Appearance {
 	if len(a.ColorFile) > maxColorFile {
 		a.ColorFile = ""
 	}
-	if a.LongTitles != LongTitlesTooltip && a.LongTitles != LongTitlesOff {
-		a.LongTitles = d.LongTitles
-	}
 	if !slices.Contains([]string{"lyrics", "comments", "none"}, a.Panel) {
 		a.Panel = d.Panel
 	}
 	if a.Density != DensityCompact {
 		a.Density = DensityComfortable
+	}
+	if a.LongTitles != LongTitlesTooltip && a.LongTitles != LongTitlesOff {
+		a.LongTitles = d.LongTitles
 	}
 	if !slices.Contains(Layouts, a.Layout) {
 		a.Layout = d.Layout

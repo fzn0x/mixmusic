@@ -275,7 +275,7 @@
   "appearanceLayoutTilesDescription": "Düz karolar, dev ince küçük harfli sözcükler ve çerçeveli kutular; MixMusic'in ilk hali gibi.",
   "appearanceLayoutTitle": "Düzen",
   "appearanceLongTitles": "Üzerine gelindiğinde uzun başlıklar",
-  "appearanceLongTitlesDescription": "Sırada ve kompakt listelerde kısaltılmış şarkı ve sanatçı adlarının üzerine gelindiğinde tam metni nasıl göstereceği.",
+  "appearanceLongTitlesDescription": "Sırada kısaltılmış şarkı ve sanatçı adlarının üzerine gelindiğinde tam metni nasıl göstereceği.",
   "appearanceLongTitlesOff": "kapalı",
   "appearanceLongTitlesScroll": "kaydır",
   "appearanceLongTitlesTooltip": "ipucu",

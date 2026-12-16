@@ -275,7 +275,7 @@
   "appearanceLayoutTilesDescription": "MixMusic의 처음 모습처럼 평평한 타일, 크고 가는 소문자 글자, 윤곽선 상자를 사용합니다.",
   "appearanceLayoutTitle": "레이아웃",
   "appearanceLongTitles": "가리킬 때 긴 제목",
-  "appearanceLongTitlesDescription": "재생목록과 간략 목록에서 잘린 곡명과 아티스트 이름에 포인터를 올렸을 때 전체 텍스트를 표시하는 방식입니다.",
+  "appearanceLongTitlesDescription": "재생목록에서 잘린 곡명과 아티스트 이름에 포인터를 올렸을 때 전체 텍스트를 표시하는 방식입니다.",
   "appearanceLongTitlesOff": "끄기",
   "appearanceLongTitlesScroll": "스크롤",
   "appearanceLongTitlesTooltip": "도구 설명",

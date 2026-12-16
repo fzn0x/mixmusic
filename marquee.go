@@ -1,8 +1,7 @@
 package main
 
 // Smooth hover-scrolling marquee and floating full-text tooltip for truncated
-// single-line text (e.g. long track titles and artist lines in the queue panel
-// and compact shelf rows).
+// single-line text (e.g. long track titles and artist lines in the queue).
 //
 // Controlled by Settings › Appearance › Long titles on hover (settings.LongTitles):
 //   - "scroll" (default): pauses briefly with an ellipsis, then smoothly glides

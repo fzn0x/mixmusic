@@ -18,6 +18,7 @@
   "groundUnderBar": false,
   "sidebarCollapsed": false,
   "wavyProgress": false,
+  "longTitles": "scroll",
   "background": {
     "file": "",
     "on": true,
@@ -32,7 +33,6 @@
     "miniPlayer": true
   },
   "lighterOnBattery": true,
-  "longTitles": "scroll",
   "panel": "queue",
   "lyricsPlain": false,
   "lyricsSources": [],

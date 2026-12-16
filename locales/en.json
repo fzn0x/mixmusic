@@ -967,7 +967,7 @@
   "@appearanceLongTitles": {
     "description": "Row label in Settings › Appearance › Colour and type for how truncated track titles and artists reveal their full text on hover."
   },
-  "appearanceLongTitlesDescription": "How truncated song and artist names reveal their full text when you point at them in the queue and compact lists.",
+  "appearanceLongTitlesDescription": "How truncated song and artist names reveal their full text when you point at them in the queue.",
   "@appearanceLongTitlesDescription": {
     "description": "Under Long titles on hover in Settings › Appearance › Colour and type."
   },

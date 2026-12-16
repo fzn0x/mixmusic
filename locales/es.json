@@ -275,7 +275,7 @@
   "appearanceLayoutTilesDescription": "Mosaicos planos, palabras gigantes en minúsculas y finas, y cuadros con contorno, como MixMusic era al principio.",
   "appearanceLayoutTitle": "Diseño",
   "appearanceLongTitles": "Títulos largos al pasar el cursor",
-  "appearanceLongTitlesDescription": "Cómo muestran el texto completo los nombres truncados de canciones y artistas al señalarlos en la cola y las listas compactas.",
+  "appearanceLongTitlesDescription": "Cómo muestran el texto completo los nombres truncados de canciones y artistas al señalarlos en la cola.",
   "appearanceLongTitlesOff": "desactivado",
   "appearanceLongTitlesScroll": "desplazar",
   "appearanceLongTitlesTooltip": "etiqueta",

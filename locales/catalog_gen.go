@@ -3964,7 +3964,7 @@ func (msgs Messages) AppearanceLongTitles() string {
 	return Catalog.Format(msgs.locale, "appearanceLongTitles", nil)
 }
 
-// AppearanceLongTitlesDescription says "How truncated song and artist names reveal their full text when you point at them in the queue and compact lists."
+// AppearanceLongTitlesDescription says "How truncated song and artist names reveal their full text when you point at them in the queue."
 // in the language the app shows.
 //
 // Under Long titles on hover in Settings › Appearance › Colour and
@@ -3973,7 +3973,7 @@ func AppearanceLongTitlesDescription() string {
 	return In(i18n.Locale()).AppearanceLongTitlesDescription()
 }
 
-// AppearanceLongTitlesDescription says "How truncated song and artist names reveal their full text when you point at them in the queue and compact lists."
+// AppearanceLongTitlesDescription says "How truncated song and artist names reveal their full text when you point at them in the queue."
 // in the language of msgs.
 //
 // Under Long titles on hover in Settings › Appearance › Colour and

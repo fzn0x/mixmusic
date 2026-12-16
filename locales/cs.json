@@ -275,7 +275,7 @@
   "appearanceLayoutTilesDescription": "Ploché dlaždice, obří tenká slova malými písmeny a obrysové rámečky, jak vypadal MixMusic na začátku.",
   "appearanceLayoutTitle": "Rozvržení",
   "appearanceLongTitles": "Dlouhé názvy po najetí",
-  "appearanceLongTitlesDescription": "Jak zkrácené názvy skladeb a interpretů zobrazí celý text po najetí ve frontě a kompaktních seznamech.",
+  "appearanceLongTitlesDescription": "Jak zkrácené názvy skladeb a interpretů zobrazí celý text po najetí ve frontě.",
   "appearanceLongTitlesOff": "vypnuto",
   "appearanceLongTitlesScroll": "posuv",
   "appearanceLongTitlesTooltip": "popisek",

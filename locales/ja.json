@@ -275,7 +275,7 @@
   "appearanceLayoutTilesDescription": "フラットなタイル、大きくて細い小文字の言葉、枠線のボックス。MixMusicの最初のデザインです。",
   "appearanceLayoutTitle": "レイアウト",
   "appearanceLongTitles": "ホバー時の長いタイトル",
-  "appearanceLongTitlesDescription": "キューやコンパクトリストで省略された曲名やアーティスト名にポインターを合わせたとき、全文を表示する方法です。",
+  "appearanceLongTitlesDescription": "キューで省略された曲名やアーティスト名にポインターを合わせたとき、全文を表示する方法です。",
   "appearanceLongTitlesOff": "オフ",
   "appearanceLongTitlesScroll": "スクロール",
   "appearanceLongTitlesTooltip": "ツールチップ",

@@ -119,7 +119,7 @@ func (s *shell) phoneMusicEmpty(c *ui.Context, st localfiles.Status) {
 func (s *shell) phoneMusicSettings(c *ui.Context) {
 	lf := s.svc.LocalFiles
 	st := lf.Status()
-	s.group(c, locales.PhoneMusicSettingsGroup(), func() {
+	s.group(c, computerSettingsGroup(), func() {
 		about := s.phoneMusicText()
 		if st.Scanning {
 			about = scanLine(st)

@@ -86,7 +86,12 @@ func (s *shell) computerLibrary(c *ui.Context) {
 			} else {
 				ui.Text(c, locales.ComputerFromFolders(len(st.Folders)))
 			}
-			s.linkOf(c, k.sentence(locales.ComputerManage()), "/settings/playback")
+			// Settings opens with the folders' group in view, a long way
+			// down its section (#1240).
+			if s.linkOf(c, k.sentence(locales.ComputerManage()), "").Clicked() {
+				s.find.reveal = computerSettingsGroup()
+				s.navigate("/settings/playback")
+			}
 		})
 	})
 	switch computerViews[page.view] {
@@ -206,6 +211,15 @@ func scanLine(st localfiles.Status) string {
 
 func init() { addSettings("playback", 85, (*shell).computerSettings) }
 
+// computerSettingsGroup is the title of the group of the folders of music,
+// as the platform names it.
+func computerSettingsGroup() string {
+	if onPhone {
+		return locales.PhoneMusicSettingsGroup()
+	}
+	return locales.ComputerSettingsGroup()
+}
+
 // computerSettings are Settings › Playback › Music on this computer: the
 // folders of music the library holds, with how many tracks each holds, how
 // many files MixMusic skipped and how many of the folders in it can't be
@@ -217,7 +231,7 @@ func (s *shell) computerSettings(c *ui.Context) {
 		return
 	}
 	st := s.svc.LocalFiles.Status()
-	s.group(c, locales.ComputerSettingsGroup(), func() {
+	s.group(c, computerSettingsGroup(), func() {
 		about := locales.ComputerSettingsAbout()
 		if st.Scanning {
 			about = scanLine(st)

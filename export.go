@@ -194,13 +194,16 @@ func (s *shell) exported(id string, tracks []media.Track, dir string, res app.Ex
 // the app's own temporary folder, beside the main thread, and has the
 // user choose where a copy of it goes, in the system's picker of places,
 // as the backup does (#1229). Once the user cancels a picker, the others
-// aren't asked for. The temporary files go as each answer comes.
+// aren't asked for. The temporary files go as each answer comes. The
+// exports share their lookups, so an album's page is asked for once, and
+// none after two failed in a row, as when a computer exports them all.
 func (s *shell) exportToPicker(tracks []media.Track, playlist string) {
 	go func() {
 		var saved int
 		var failed []app.ExportFailure
+		lookups := &app.ExportLookups{}
 		for _, t := range tracks {
-			name, err := s.exportOnePhone(t, playlist)
+			name, err := s.exportOnePhone(t, playlist, lookups)
 			if err != nil {
 				failed = append(failed, app.ExportFailure{Track: t, Err: err})
 				continue
@@ -230,10 +233,10 @@ func (s *shell) exportToPicker(tracks []media.Track, playlist string) {
 	}()
 }
 
-// exportOnePhone writes the export of t in a temporary folder, hands it to
-// the system's picker, and removes it: the name it was written under, or
-// "" when the user canceled.
-func (s *shell) exportOnePhone(t media.Track, playlist string) (string, error) {
+// exportOnePhone writes the export of t in a temporary folder, going on
+// with lookups, hands it to the system's picker, and removes it: the name
+// it was written under, or "" when the user canceled.
+func (s *shell) exportOnePhone(t media.Track, playlist string, lookups *app.ExportLookups) (string, error) {
 	dir, err := os.MkdirTemp("", "mixmusic-export-")
 	if err != nil {
 		return "", err
@@ -242,6 +245,7 @@ func (s *shell) exportOnePhone(t media.Track, playlist string) (string, error) {
 	res := s.svc.Downloads.Export(context.Background(), []media.Track{t}, dir, app.ExportOptions{
 		Album:    func(ctx context.Context, id string) (media.Album, error) { return exportAlbum(s, ctx, id) },
 		Playlist: playlist,
+		Lookups:  lookups,
 	})
 	if len(res.Failed) > 0 {
 		return "", res.Failed[0].Err

@@ -297,3 +297,34 @@ func TestLyricsPick(t *testing.T) {
 		t.Error("a line chosen twice stayed chosen")
 	}
 }
+
+// TestStoryCardIsASticker makes the story card of a song, an album, a
+// playlist and a mix a sticker with no kind label, and leaves the square
+// as it was (#1280).
+func TestStoryCardIsASticker(t *testing.T) {
+	s := newTestShell(t)
+	targets := []shareTarget{
+		{kind: "Song", title: "Glass Harbor", subtitle: "Noa Reed"},
+		{kind: "Album", title: "Glass Harbor", subtitle: "Noa Reed"},
+		{kind: "Playlist", title: "Glass Harbor"},
+		{kind: "Mix", title: "Glass Harbor", subtitle: "Noa Reed"},
+	}
+	for _, tg := range targets {
+		story := s.titleCard(tg)(nil, sharecard.Story)
+		if story.Style != sharecard.StyleSticker {
+			t.Errorf("%s: the story card is not a sticker", tg.kind)
+		}
+		for _, l := range story.Lines {
+			if strings.EqualFold(l.Text, tg.kind) {
+				t.Errorf("%s: the story card has the kind %q", tg.kind, l.Text)
+			}
+		}
+		if len(story.Foot) != 0 || story.Mark == nil {
+			t.Errorf("%s: the mark belongs at the panel's foot", tg.kind)
+		}
+		square := s.titleCard(tg)(nil, sharecard.Square)
+		if square.Style != sharecard.StylePoster || strings.ToUpper(tg.kind) != square.Lines[0].Text {
+			t.Errorf("%s: the square card changed", tg.kind)
+		}
+	}
+}

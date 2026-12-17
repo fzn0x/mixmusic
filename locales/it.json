@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Accede ai proxy HTTP e SOCKS5, insieme alla password, e SOCKS4 lo usa come user ID. Entrambi sono facoltativi.",
   "networkWebNextStart": "Le pagine web, come l’accesso a Google, usano questo proxy dal prossimo avvio.",
   "networkWebSystem": "Le pagine web, come l’accesso a Google, mantengono il proxy del sistema su questo computer: MixMusic non può ancora impostare il loro.",
+  "networkWebSystemDevice": "Le pagine web, come l’accesso a Google, mantengono il proxy del sistema su questo dispositivo: MixMusic non può ancora impostare il loro.",
   "notchDescription": "Mentre un brano è caricato, il nero attorno alla fotocamera mostra la sua copertina e barre che si muovono con la musica. Fai clic per il player e i testi, sopra qualsiasi app e in ogni Space.",
   "notchPanelClosePlayer": "Chiudi il player",
   "notchPanelInstrumental": "Questo brano è strumentale.",

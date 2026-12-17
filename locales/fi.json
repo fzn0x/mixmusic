@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Kirjautuu salasanan kanssa HTTP- ja SOCKS5-välityspalvelimiin, ja SOCKS4 käyttää sitä käyttäjätunnuksenaan (user ID). Molemmat ovat valinnaisia.",
   "networkWebNextStart": "Verkkosivut, kuten Googlen kirjautuminen, käyttävät tätä välityspalvelinta seuraavasta käynnistyksestä alkaen.",
   "networkWebSystem": "Verkkosivut, kuten Googlen kirjautuminen, käyttävät tällä tietokoneella järjestelmäsi välityspalvelinta: MixMusic ei vielä voi asettaa niiden välityspalvelinta.",
+  "networkWebSystemDevice": "Verkkosivut, kuten Googlen kirjautuminen, käyttävät tällä laitteella järjestelmäsi välityspalvelinta: MixMusic ei vielä voi asettaa niiden välityspalvelinta.",
   "notchDescription": "Kun kappale on ladattu, kameran ympärillä oleva musta alue näyttää sen kannen ja musiikin mukana liikkuvat palkit. Napsauta sitä saadaksesi soittimen ja sanoitukset minkä tahansa sovelluksen päälle ja jokaiseen Spaceen.",
   "notchPanelClosePlayer": "Sulje soitin",
   "notchPanelInstrumental": "Tämä kappale on instrumentaali.",

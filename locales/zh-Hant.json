@@ -2833,6 +2833,7 @@
   "networkUserDesc": "與密碼一起用來登入 HTTP 和 SOCKS5 Proxy；SOCKS4 會將其當作使用者 ID。兩者皆為選填。",
   "networkWebNextStart": "網頁（例如 Google 的登入頁面）會從下次啟動時開始使用這個 Proxy。",
   "networkWebSystem": "在這部電腦上，網頁（例如 Google 的登入頁面）仍會使用系統的 Proxy：MixMusic 目前還無法為其設定。",
+  "networkWebSystemDevice": "在這部裝置上，網頁（例如 Google 的登入頁面）仍會使用系統的 Proxy：MixMusic 目前還無法為其設定。",
   "notchDescription": "載入曲目時，相機周圍的黑色區域會顯示它的封面，以及隨音樂跳動的長條。點選它即可在任何應用程式上方、每個空間中使用播放器和歌詞。",
   "notchPanelClosePlayer": "關閉播放器",
   "notchPanelInstrumental": "這首曲目是純音樂。",

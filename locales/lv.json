@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Ar to kopā ar paroli pierakstās HTTP un SOCKS5 starpniekserveros, bet SOCKS4 to izmanto kā savu lietotāja ID. Abi lauki nav obligāti.",
   "networkWebNextStart": "Tīmekļa lapas, piemēram, Google pierakstīšanās, šo starpniekserveri izmanto no nākamās palaišanas.",
   "networkWebSystem": "Tīmekļa lapas, piemēram, Google pierakstīšanās, šajā datorā izmanto tavas sistēmas starpniekserveri: MixMusic vēl nevar iestatīt to starpniekserveri.",
+  "networkWebSystemDevice": "Tīmekļa lapas, piemēram, Google pierakstīšanās, šajā ierīcē izmanto tavas sistēmas starpniekserveri: MixMusic vēl nevar iestatīt to starpniekserveri.",
   "notchDescription": "Kamēr dziesma ir ielādēta, melnā zona ap kameru rāda tās vāciņu un joslas, kas kustas līdzi mūzikai. Noklikšķini uz tās, lai atvērtu atskaņotāju un dziesmas vārdus virs jebkuras lietotnes un katrā Space.",
   "notchPanelClosePlayer": "Aizvērt atskaņotāju",
   "notchPanelInstrumental": "Šī dziesma ir instrumentāla.",

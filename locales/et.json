@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Sellega logitakse koos parooliga sisse HTTP- ja SOCKS5-puhverserveritesse, SOCKS4 kasutab seda oma kasutaja ID-na. Mõlemad on valikulised.",
   "networkWebNextStart": "Veebilehed, näiteks Google'i sisselogimine, kasutavad seda puhverserverit alates järgmisest käivitusest.",
   "networkWebSystem": "Veebilehed, näiteks Google'i sisselogimine, kasutavad selles arvutis sinu süsteemi puhverserverit: MixMusic ei saa nende oma veel määrata.",
+  "networkWebSystemDevice": "Veebilehed, näiteks Google'i sisselogimine, kasutavad selles seadmes sinu süsteemi puhverserverit: MixMusic ei saa nende oma veel määrata.",
   "notchDescription": "Kui lugu on laaditud, näitab kaamera ümber olev must ala selle kaanepilti ja muusikaga liikuvaid ribasid. Klõpsa sellel pleieri ja sõnade jaoks, mis tahes rakenduse kohal ja igal Space'il.",
   "notchPanelClosePlayer": "Sulge pleier",
   "notchPanelInstrumental": "See lugu on instrumentaalne.",

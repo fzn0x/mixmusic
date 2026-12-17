@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Logt met het wachtwoord in bij HTTP- en SOCKS5-proxy's, en SOCKS4 neemt hem als zijn user ID. Beide zijn optioneel.",
   "networkWebNextStart": "Webpagina's, zoals het inloggen bij Google, gebruiken deze proxy vanaf de volgende start.",
   "networkWebSystem": "Webpagina's, zoals het inloggen bij Google, houden op deze computer de proxy van je systeem: MixMusic kan die van hen nog niet instellen.",
+  "networkWebSystemDevice": "Webpagina's, zoals het inloggen bij Google, houden op dit apparaat de proxy van je systeem: MixMusic kan die van hen nog niet instellen.",
   "notchDescription": "Zolang een nummer is geladen, toont het zwart rond de camera de hoes ervan, en balken die met de muziek meebewegen. Klik erop voor de speler en de songtekst, boven elke app en op elke Space.",
   "notchPanelClosePlayer": "De speler sluiten",
   "notchPanelInstrumental": "Dit nummer is instrumentaal.",

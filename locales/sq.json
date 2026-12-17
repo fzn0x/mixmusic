@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Hyn në përfaqësuesit HTTP dhe SOCKS5, bashkë me fjalëkalimin, dhe SOCKS4 e merr si user ID-në e tij. Të dyja janë opsionale.",
   "networkWebNextStart": "Faqet e uebit, si hyrja në Google, e përdorin këtë përfaqësues nga nisja e ardhshme.",
   "networkWebSystem": "Faqet e uebit, si hyrja në Google, mbajnë përfaqësuesin e sistemit tuaj në këtë kompjuter: MixMusic nuk mund ta caktojë ende të tyrin.",
+  "networkWebSystemDevice": "Faqet e uebit, si hyrja në Google, mbajnë përfaqësuesin e sistemit tuaj në këtë pajisje: MixMusic nuk mund ta caktojë ende të tyrin.",
   "notchDescription": "Sa kohë një këngë është e ngarkuar, e zeza rreth kamerës shfaq kopertinën e saj dhe shirita që lëvizin me muzikën. Klikoni mbi të për luajtësin dhe tekstin, mbi çdo aplikacion dhe në çdo Space.",
   "notchPanelClosePlayer": "Mbyll luajtësin",
   "notchPanelInstrumental": "Kjo këngë është instrumentale.",

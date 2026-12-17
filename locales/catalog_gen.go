@@ -38498,6 +38498,22 @@ func (msgs Messages) NetworkWebSystem() string {
 	return Catalog.Format(msgs.locale, "networkWebSystem", nil)
 }
 
+// NetworkWebSystemDevice says "Web pages, such as Google's sign-in, keep your system's proxy on this device: MixMusic can't set theirs yet."
+// in the language the app shows.
+//
+// Settings › Playback › Network, under Proxy, on a phone or a tablet,
+// while No proxy or Manual is chosen, as networkWebSystem is on a computer.
+func NetworkWebSystemDevice() string { return In(i18n.Locale()).NetworkWebSystemDevice() }
+
+// NetworkWebSystemDevice says "Web pages, such as Google's sign-in, keep your system's proxy on this device: MixMusic can't set theirs yet."
+// in the language of msgs.
+//
+// Settings › Playback › Network, under Proxy, on a phone or a tablet,
+// while No proxy or Manual is chosen, as networkWebSystem is on a computer.
+func (msgs Messages) NetworkWebSystemDevice() string {
+	return Catalog.Format(msgs.locale, "networkWebSystemDevice", nil)
+}
+
 // NotchDescription says "While a track is loaded, the black around the camera shows its cover, and bars that move with the music. Click it for…"
 // in the language the app shows.
 func NotchDescription() string { return In(i18n.Locale()).NotchDescription() }

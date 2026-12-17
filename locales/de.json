@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Meldet sich mit dem Passwort bei HTTP- und SOCKS5-Proxys an, und SOCKS4 nimmt ihn als seine User-ID. Beide sind optional.",
   "networkWebNextStart": "Webseiten, etwa die Anmeldung von Google, nutzen diesen Proxy ab dem nächsten Start.",
   "networkWebSystem": "Webseiten, etwa die Anmeldung von Google, behalten auf diesem Computer den Proxy deines Systems: MixMusic kann ihren noch nicht festlegen.",
+  "networkWebSystemDevice": "Webseiten, etwa die Anmeldung von Google, behalten auf diesem Gerät den Proxy deines Systems: MixMusic kann ihren noch nicht festlegen.",
   "notchDescription": "Solange ein Titel geladen ist, zeigt das Schwarz um die Kamera sein Cover und Balken, die sich mit der Musik bewegen. Klicke darauf für den Player und den Songtext, über jeder App und in jedem Space.",
   "notchPanelClosePlayer": "Player schließen",
   "notchPanelInstrumental": "Dieser Titel ist instrumental.",

@@ -2833,6 +2833,7 @@
   "networkUserDesc": "パスワードとともにHTTPとSOCKS5のプロキシへのサインインに使われます。SOCKS4ではユーザーIDとして使われます。どちらも省略できます。",
   "networkWebNextStart": "Googleのサインインページなどのウェブページには、次回の起動からこのプロキシが使われます。",
   "networkWebSystem": "Googleのサインインページなどのウェブページは、このコンピューターではシステムのプロキシを使い続けます。MixMusicはまだ設定を変更できません。",
+  "networkWebSystemDevice": "Googleのサインインページなどのウェブページは、このデバイスではシステムのプロキシを使い続けます。MixMusicはまだ設定を変更できません。",
   "notchDescription": "曲が読み込まれている間、カメラ周りの黒い部分にカバーと、音楽に合わせて動くバーが表示されます。クリックすると、どのアプリの上でも、すべてのSpaceで、プレーヤーと歌詞が表示されます。",
   "notchPanelClosePlayer": "プレーヤーを閉じる",
   "notchPanelInstrumental": "この曲はインストゥルメンタルです。",

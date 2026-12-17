@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Inicia la sessió als servidors intermediaris HTTP i SOCKS5, amb la contrasenya, i SOCKS4 el pren com el seu user ID. Tots dos són opcionals.",
   "networkWebNextStart": "Les pàgines web, com l’inici de sessió de Google, fan servir aquest servidor intermediari des del proper inici.",
   "networkWebSystem": "Les pàgines web, com l’inici de sessió de Google, mantenen el servidor intermediari del sistema en aquest ordinador: MixMusic encara no pot definir el seu.",
+  "networkWebSystemDevice": "Les pàgines web, com l’inici de sessió de Google, mantenen el servidor intermediari del sistema en aquest dispositiu: MixMusic encara no pot definir el seu.",
   "notchDescription": "Mentre hi ha una cançó carregada, el negre al voltant de la càmera mostra la seva portada i barres que es mouen amb la música. Fes-hi clic per veure el reproductor i la lletra, sobre qualsevol aplicació i a cada Space.",
   "notchPanelClosePlayer": "Tanca el reproductor",
   "notchPanelInstrumental": "Aquesta cançó és instrumental.",

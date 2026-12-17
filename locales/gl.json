@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Inicia sesión en proxies HTTP e SOCKS5, co contrasinal, e SOCKS4 tómao como o seu user ID. Ambos son opcionais.",
   "networkWebNextStart": "As páxinas web, como o inicio de sesión de Google, usan este proxy desde o próximo inicio.",
   "networkWebSystem": "As páxinas web, como o inicio de sesión de Google, manteñen o proxy do sistema neste ordenador: MixMusic aínda non pode definir o seu.",
+  "networkWebSystemDevice": "As páxinas web, como o inicio de sesión de Google, manteñen o proxy do sistema neste dispositivo: MixMusic aínda non pode definir o seu.",
   "notchDescription": "Mentres hai unha canción cargada, o negro arredor da cámara amosa a súa portada e barras que se moven coa música. Fai clic nel para o reprodutor e as letras, sobre calquera aplicación e en todos os Spaces.",
   "notchPanelClosePlayer": "Pechar o reprodutor",
   "notchPanelInstrumental": "Esta canción é instrumental.",

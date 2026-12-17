@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Prihlasuje do proxy serverov HTTP a SOCKS5 spolu s heslom a SOCKS4 ho použije ako svoje ID používateľa (user ID). Obe polia sú nepovinné.",
   "networkWebNextStart": "Webové stránky, napríklad prihlásenie do Googlu, použijú tento proxy server od ďalšieho spustenia.",
   "networkWebSystem": "Webové stránky, napríklad prihlásenie do Googlu, používajú v tomto počítači proxy server vášho systému: MixMusic im ho zatiaľ nastaviť nevie.",
+  "networkWebSystemDevice": "Webové stránky, napríklad prihlásenie do Googlu, používajú v tomto zariadení proxy server vášho systému: MixMusic im ho zatiaľ nastaviť nevie.",
   "notchDescription": "Kým je skladba načítaná, čierna plocha okolo kamery zobrazuje jej obal a pruhy, ktoré sa pohybujú s hudbou. Kliknutím na ňu otvoríte prehrávač a texty nad ľubovoľnou aplikáciou a na každej ploche Space.",
   "notchPanelClosePlayer": "Zavrieť prehrávač",
   "notchPanelInstrumental": "Táto skladba je inštrumentálna.",

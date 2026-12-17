@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Se conectează la proxy-urile HTTP și SOCKS5, împreună cu parola, iar SOCKS4 îl ia drept user ID. Ambele sunt opționale.",
   "networkWebNextStart": "Paginile web, cum ar fi conectarea la Google, folosesc acest proxy de la următoarea pornire.",
   "networkWebSystem": "Paginile web, cum ar fi conectarea la Google, păstrează proxy-ul sistemului pe acest computer: MixMusic nu îl poate seta încă pe al lor.",
+  "networkWebSystemDevice": "Paginile web, cum ar fi conectarea la Google, păstrează proxy-ul sistemului pe acest dispozitiv: MixMusic nu îl poate seta încă pe al lor.",
   "notchDescription": "Cât timp o piesă este încărcată, partea neagră din jurul camerei arată coperta ei și bare care se mișcă odată cu muzica. Fă clic pe ea pentru player și versuri, peste orice aplicație și pe fiecare Space.",
   "notchPanelClosePlayer": "Închide playerul",
   "notchPanelInstrumental": "Această piesă este instrumentală.",

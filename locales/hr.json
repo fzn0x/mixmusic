@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Prijavljuje se na HTTP i SOCKS5 proxy poslužitelje, zajedno s lozinkom, a SOCKS4 ga uzima kao svoj korisnički ID (user ID). Oba su polja neobavezna.",
   "networkWebNextStart": "Web-stranice, poput Googleove prijave, koriste ovaj proxy poslužitelj od sljedećeg pokretanja.",
   "networkWebSystem": "Web-stranice, poput Googleove prijave, na ovom računalu zadržavaju proxy poslužitelj vašeg sustava: MixMusic im ga još ne može postaviti.",
+  "networkWebSystemDevice": "Web-stranice, poput Googleove prijave, na ovom uređaju zadržavaju proxy poslužitelj vašeg sustava: MixMusic im ga još ne može postaviti.",
   "notchDescription": "Dok je skladba učitana, crno područje oko kamere prikazuje njezinu naslovnicu i trake koje se kreću uz glazbu. Kliknite ga za player i tekst pjesme, iznad bilo koje aplikacije i na svakom Spaceu.",
   "notchPanelClosePlayer": "Zatvori player",
   "notchPanelInstrumental": "Ova je skladba instrumentalna.",

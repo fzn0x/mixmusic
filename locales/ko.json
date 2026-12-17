@@ -2833,6 +2833,7 @@
   "networkUserDesc": "비밀번호와 함께 HTTP 및 SOCKS5 프록시에 로그인할 때 쓰이며, SOCKS4에서는 사용자 ID로 쓰입니다. 둘 다 선택 사항입니다.",
   "networkWebNextStart": "Google 로그인 페이지 같은 웹 페이지에는 다음 시작부터 이 프록시가 적용됩니다.",
   "networkWebSystem": "Google 로그인 페이지 같은 웹 페이지는 이 컴퓨터에서 시스템의 프록시를 계속 사용합니다. MixMusic은 아직 이를 설정할 수 없습니다.",
+  "networkWebSystemDevice": "Google 로그인 페이지 같은 웹 페이지는 이 기기에서 시스템의 프록시를 계속 사용합니다. MixMusic은 아직 이를 설정할 수 없습니다.",
   "notchDescription": "곡이 로드되어 있는 동안 카메라 주변의 검은 영역에 커버와 음악에 맞춰 움직이는 막대가 표시됩니다. 클릭하면 모든 앱과 모든 Space 위에서 플레이어와 가사를 볼 수 있습니다.",
   "notchPanelClosePlayer": "플레이어 닫기",
   "notchPanelInstrumental": "이 곡은 연주곡입니다.",

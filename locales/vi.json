@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Dùng cùng mật khẩu để đăng nhập vào proxy HTTP và SOCKS5; SOCKS4 dùng nó làm ID người dùng. Cả hai đều không bắt buộc.",
   "networkWebNextStart": "Các trang web, như trang đăng nhập của Google, dùng proxy này từ lần khởi động tiếp theo.",
   "networkWebSystem": "Các trang web, như trang đăng nhập của Google, vẫn dùng proxy của hệ thống trên máy tính này: MixMusic chưa thể đặt proxy cho chúng.",
+  "networkWebSystemDevice": "Các trang web, như trang đăng nhập của Google, vẫn dùng proxy của hệ thống trên thiết bị này: MixMusic chưa thể đặt proxy cho chúng.",
   "notchDescription": "Khi một bài hát được tải, phần màu đen quanh camera hiển thị ảnh bìa của nó, và các thanh chuyển động theo nhạc. Bấm vào đó để mở trình phát và lời bài hát, trên mọi ứng dụng và mọi Space.",
   "notchPanelClosePlayer": "Đóng trình phát",
   "notchPanelInstrumental": "Bài hát này không có lời.",

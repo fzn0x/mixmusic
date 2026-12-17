@@ -12079,6 +12079,10 @@
   "@networkWebSystem": {
     "description": "Settings › Desktop › Network, under Proxy, on macOS and Linux, while No proxy or Manual is chosen."
   },
+  "networkWebSystemDevice": "Web pages, such as Google's sign-in, keep your system's proxy on this device: MixMusic can't set theirs yet.",
+  "@networkWebSystemDevice": {
+    "description": "Settings › Playback › Network, under Proxy, on a phone or a tablet, while No proxy or Manual is chosen, as networkWebSystem is on a computer."
+  },
   "notchDescription": "While a track is loaded, the black around the camera shows its cover, and bars that move with the music. Click it for the player and the lyrics, over any app and on every Space.",
   "notchPanelClosePlayer": "Close the player",
   "notchPanelInstrumental": "This track is instrumental.",

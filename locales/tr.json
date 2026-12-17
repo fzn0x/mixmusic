@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Parolayla birlikte HTTP ve SOCKS5 ara sunucularında oturum açar; SOCKS4 ise bunu kullanıcı kimliği (user ID) olarak alır. İkisi de isteğe bağlıdır.",
   "networkWebNextStart": "Google'ın oturum açma sayfası gibi web sayfaları bu ara sunucuyu sonraki başlatmadan itibaren kullanır.",
   "networkWebSystem": "Google'ın oturum açma sayfası gibi web sayfaları bu bilgisayarda sisteminizin ara sunucusunu kullanmaya devam eder: MixMusic onlarınkini henüz ayarlayamıyor.",
+  "networkWebSystemDevice": "Google'ın oturum açma sayfası gibi web sayfaları bu cihazda sisteminizin ara sunucusunu kullanmaya devam eder: MixMusic onlarınkini henüz ayarlayamıyor.",
   "notchDescription": "Bir parça yüklüyken kameranın çevresindeki siyah alan kapağını ve müzikle hareket eden çubukları gösterir. Oynatıcı ve şarkı sözleri için ona tıklayın; her uygulamanın üstünde ve her Space'te.",
   "notchPanelClosePlayer": "Oynatıcıyı kapat",
   "notchPanelInstrumental": "Bu parça enstrümantal.",

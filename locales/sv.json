@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Loggar in på HTTP- och SOCKS5-proxyservrar tillsammans med lösenordet, och SOCKS4 använder det som sitt användar-ID. Båda är valfria.",
   "networkWebNextStart": "Webbsidor, som Googles inloggning, använder den här proxyn från nästa start.",
   "networkWebSystem": "Webbsidor, som Googles inloggning, behåller systemets proxy på den här datorn: MixMusic kan inte ställa in deras ännu.",
+  "networkWebSystemDevice": "Webbsidor, som Googles inloggning, behåller systemets proxy på den här enheten: MixMusic kan inte ställa in deras ännu.",
   "notchDescription": "När en låt är inläst visar det svarta runt kameran dess omslag och staplar som rör sig med musiken. Klicka på det för spelaren och låttexten, över vilken app som helst och på varje Space.",
   "notchPanelClosePlayer": "Stäng spelaren",
   "notchPanelInstrumental": "Den här låten är instrumental.",

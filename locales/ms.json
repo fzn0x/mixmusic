@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Digunakan untuk log masuk ke proksi HTTP dan SOCKS5 bersama kata laluan, dan SOCKS4 menggunakannya sebagai ID pengguna. Kedua-duanya pilihan.",
   "networkWebNextStart": "Halaman web, seperti halaman log masuk Google, menggunakan proksi ini mulai permulaan seterusnya.",
   "networkWebSystem": "Halaman web, seperti halaman log masuk Google, kekal menggunakan proksi sistem anda pada komputer ini: MixMusic belum dapat menetapkan proksi untuknya.",
+  "networkWebSystemDevice": "Halaman web, seperti halaman log masuk Google, kekal menggunakan proksi sistem anda pada peranti ini: MixMusic belum dapat menetapkan proksi untuknya.",
   "notchDescription": "Semasa lagu dimuatkan, warna hitam di sekeliling kamera menunjukkan kulitnya, dan bar yang bergerak bersama muzik. Klik padanya untuk pemain dan lirik, di atas mana-mana apl dan pada setiap Space.",
   "notchPanelClosePlayer": "Tutup pemain",
   "notchPanelInstrumental": "Lagu ini instrumental.",

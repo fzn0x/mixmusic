@@ -2835,6 +2835,7 @@
   "networkUserDesc": "与密码一起用于登录 HTTP 和 SOCKS5 代理；SOCKS4 将其用作用户 ID。两项均为可选。",
   "networkWebNextStart": "网页（例如 Google 的登录页面）将从下次启动时开始使用此代理。",
   "networkWebSystem": "在这台电脑上，网页（例如 Google 的登录页面）仍使用系统的代理：MixMusic 暂时无法为其设置代理。",
+  "networkWebSystemDevice": "在这台设备上，网页（例如 Google 的登录页面）仍使用系统的代理：MixMusic 暂时无法为其设置代理。",
   "notchDescription": "加载歌曲后，摄像头周围的黑色区域会显示其封面，以及随音乐跳动的条形。点击即可打开播放器和歌词，在任何应用之上、每个桌面空间都可用。",
   "notchPanelClosePlayer": "关闭播放器",
   "notchPanelInstrumental": "这首歌曲是纯音乐。",

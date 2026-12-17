@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Dipakai untuk masuk ke proxy HTTP dan SOCKS5 bersama kata sandi, dan SOCKS4 memakainya sebagai ID pengguna. Keduanya opsional.",
   "networkWebNextStart": "Halaman web, seperti halaman masuk Google, memakai proxy ini mulai saat MixMusic dibuka berikutnya.",
   "networkWebSystem": "Halaman web, seperti halaman masuk Google, tetap memakai proxy sistem Anda di komputer ini: MixMusic belum bisa mengatur proxy-nya.",
+  "networkWebSystemDevice": "Halaman web, seperti halaman masuk Google, tetap memakai proxy sistem Anda di perangkat ini: MixMusic belum bisa mengatur proxy-nya.",
   "notchDescription": "Selama ada lagu yang dimuat, area hitam di sekitar kamera menampilkan sampulnya, dan batang yang bergerak mengikuti musik. Klik untuk membuka pemutar dan lirik, di atas aplikasi apa pun dan di setiap Space.",
   "notchPanelClosePlayer": "Tutup pemutar",
   "notchPanelInstrumental": "Lagu ini instrumental.",

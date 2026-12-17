@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Parol bilan birga HTTP va SOCKS5 proksilariga kirishda ishlatiladi, SOCKS4 esa uni foydalanuvchi ID (user ID) sifatida oladi. Ikkalasi ham ixtiyoriy.",
   "networkWebNextStart": "Google kirish sahifasi kabi veb-sahifalar bu proksidan keyingi ishga tushirishdan boshlab foydalanadi.",
   "networkWebSystem": "Google kirish sahifasi kabi veb-sahifalar bu kompyuterda tizimingiz proksisini saqlab qoladi: MixMusic hozircha ularnikini oʻrnata olmaydi.",
+  "networkWebSystemDevice": "Google kirish sahifasi kabi veb-sahifalar bu qurilmada tizimingiz proksisini saqlab qoladi: MixMusic hozircha ularnikini oʻrnata olmaydi.",
   "notchDescription": "Trek yuklangan paytda kamera atrofidagi qora joy uning muqovasini va musiqa bilan harakatlanuvchi chiziqlarni koʻrsatadi. Pleyer va qoʻshiq matni uchun uni bosing, istalgan ilova ustida va har bir Space-da.",
   "notchPanelClosePlayer": "Pleyerni yopish",
   "notchPanelInstrumental": "Bu trek instrumental.",

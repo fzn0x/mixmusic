@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Służy do logowania w serwerach proxy HTTP i SOCKS5, razem z hasłem, a SOCKS4 przyjmuje ją jako swój identyfikator użytkownika (user ID). Oba pola są opcjonalne.",
   "networkWebNextStart": "Strony internetowe, takie jak logowanie Google, używają tego serwera proxy od następnego uruchomienia.",
   "networkWebSystem": "Strony internetowe, takie jak logowanie Google, używają na tym komputerze serwera proxy systemu: MixMusic nie potrafi jeszcze go dla nich ustawić.",
+  "networkWebSystemDevice": "Strony internetowe, takie jak logowanie Google, używają na tym urządzeniu serwera proxy systemu: MixMusic nie potrafi jeszcze go dla nich ustawić.",
   "notchDescription": "Gdy utwór jest wczytany, czerń wokół kamery pokazuje jego okładkę i paski poruszające się z muzyką. Kliknij ją, aby zobaczyć odtwarzacz i tekst piosenki, nad każdą aplikacją i na każdym Space.",
   "notchPanelClosePlayer": "Zamknij odtwarzacz",
   "notchPanelInstrumental": "Ten utwór jest instrumentalny.",

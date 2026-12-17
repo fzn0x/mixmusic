@@ -2833,6 +2833,7 @@
   "networkUserDesc": "Prijavlja v strežnike proxy HTTP in SOCKS5, skupaj z geslom, SOCKS4 pa ga uporabi kot svoj ID uporabnika (user ID). Obe polji sta izbirni.",
   "networkWebNextStart": "Spletne strani, kot je prijava v Google, uporabijo ta strežnik proxy od naslednjega zagona.",
   "networkWebSystem": "Spletne strani, kot je prijava v Google, v tem računalniku ohranijo strežnik proxy vašega sistema: MixMusic jim ga še ne zna nastaviti.",
+  "networkWebSystemDevice": "Spletne strani, kot je prijava v Google, v tej napravi ohranijo strežnik proxy vašega sistema: MixMusic jim ga še ne zna nastaviti.",
   "notchDescription": "Ko je skladba naložena, črnina okoli kamere prikaže njeno naslovnico in stolpce, ki se gibljejo z glasbo. Kliknite jo za predvajalnik in besedilo, nad katero koli aplikacijo in na vsakem prostoru Space.",
   "notchPanelClosePlayer": "Zapri predvajalnik",
   "notchPanelInstrumental": "Ta skladba je instrumentalna.",

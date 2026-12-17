@@ -2832,6 +2832,7 @@
   "networkUserDesc": "ከይለፍ ቃሉ ጋር ወደ HTTP እና SOCKS5 ፕሮክሲዎች ይገባል፣ SOCKS4 ደግሞ እንደ የተጠቃሚ መታወቂያው ይወስደዋል። ሁለቱም አማራጭ ናቸው።",
   "networkWebNextStart": "እንደ Google መግቢያ ያሉ ድረ-ገጾች ይህን ፕሮክሲ ከቀጣዩ ጅምር ጀምሮ ይጠቀማሉ።",
   "networkWebSystem": "እንደ Google መግቢያ ያሉ ድረ-ገጾች በዚህ ኮምፒውተር ላይ የሲስተምዎን ፕሮክሲ ይጠቀማሉ፦ MixMusic የእነሱን ገና ማዘጋጀት አይችልም።",
+  "networkWebSystemDevice": "እንደ Google መግቢያ ያሉ ድረ-ገጾች በዚህ መሣሪያ ላይ የሲስተምዎን ፕሮክሲ ይጠቀማሉ፦ MixMusic የእነሱን ገና ማዘጋጀት አይችልም።",
   "notchDescription": "ትራክ ተጭኖ ሳለ በካሜራው ዙሪያ ያለው ጥቁር ሽፋኑን፣ ከሙዚቃው ጋር የሚንቀሳቀሱ አሞሌዎችንም ያሳያል። ለማጫወቻውና ለግጥሙ ጠቅ ያድርጉት፣ በማንኛውም መተግበሪያ ላይና በእያንዳንዱ Space ላይ።",
   "notchPanelClosePlayer": "ማጫወቻውን ዝጋ",
   "notchPanelInstrumental": "ይህ ትራክ መሣሪያ ብቻ ነው።",

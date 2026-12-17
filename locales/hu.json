@@ -2833,6 +2833,7 @@
   "networkUserDesc": "A jelszóval együtt bejelentkezik a HTTP- és SOCKS5-proxykba, a SOCKS4 pedig felhasználói azonosítóként (user ID) használja. Mindkettő nem kötelező.",
   "networkWebNextStart": "A weboldalak, például a Google bejelentkezése, a következő indítástól használják ezt a proxyt.",
   "networkWebSystem": "A weboldalak, például a Google bejelentkezése, ezen a számítógépen a rendszer proxyját használják: a MixMusic ezt még nem tudja beállítani számukra.",
+  "networkWebSystemDevice": "A weboldalak, például a Google bejelentkezése, ezen az eszközön a rendszer proxyját használják: a MixMusic ezt még nem tudja beállítani számukra.",
   "notchDescription": "Amíg egy szám be van töltve, a kamera körüli fekete rész a borítóját mutatja, és a zenével mozgó sávokat. Kattintson rá a lejátszóért és a dalszövegért, bármely alkalmazás fölött és minden Spaceben.",
   "notchPanelClosePlayer": "A lejátszó bezárása",
   "notchPanelInstrumental": "Ez a szám hangszeres.",

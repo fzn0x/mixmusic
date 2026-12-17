@@ -178,7 +178,7 @@ func (c *LrcRed) Get(ctx context.Context, t Query) (Lyrics, error) {
 		tried++
 		l, err := c.GetByID(ctx, it.isrc)
 		if err == nil {
-			return l, nil
+			return l.FitLength(it.dur, t.Duration), nil
 		}
 		if !errors.Is(err, ErrNotFound) {
 			return Lyrics{}, err

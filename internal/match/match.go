@@ -260,6 +260,27 @@ var noise = regexp.MustCompile(`(?i)\s*([(\[][^)\]]*(remaster|version|edit|mono|
 // song, such as "(Remastered 2011)" or "[Official Video]".
 func CleanTitle(s string) string { return noise.ReplaceAllString(s, "") }
 
+// versionWord matches the words that name another version of a song, whose
+// words are timed differently: "(Acoustic Version)", "- Live", "(Sped Up)".
+var versionWord = regexp.MustCompile(`(?i)\b(acoustic|live|remix|mix|sped|speed|slowed|nightcore|demo|unplugged|piano|stripped|sessions?|instrumental|karaoke|cover|reprise|extended|edit|version|reverb|8d)\b`)
+
+// releaseWord matches what names a release or what is on it rather than a
+// version: the parts of a title that keep to CleanTitle even with a
+// version word, as "(Remastered 2011 Version)" or "(Official Live Video)".
+var releaseWord = regexp.MustCompile(`(?i)(remaster|official|video|audio|lyrics?|visuali[sz]er|feat\.?|ft\.?|with |deluxe|mono|stereo|(album|single|original|explicit|clean) version)`)
+
+// VersionTitle is CleanTitle that keeps the words that name another
+// version of the song, "(Acoustic Version)" or "- Live", which a lyrics
+// source needs to give the lyrics of that version.
+func VersionTitle(s string) string {
+	return strings.TrimSpace(noise.ReplaceAllStringFunc(s, func(part string) string {
+		if versionWord.MatchString(part) && !releaseWord.MatchString(part) {
+			return part
+		}
+		return ""
+	}))
+}
+
 // normalize lowercases s, strips its accents and punctuation, and
 // collapses its spaces.
 func normalize(s string) string {

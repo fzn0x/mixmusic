@@ -12,6 +12,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/internal/youtube"
+	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
@@ -125,6 +126,15 @@ func (c *Catalog) askLyrics(ctx context.Context, track media.Track, q lyrics.Que
 			continue
 		}
 		l, err := ask(c, ctx, track, q)
+		if err == nil && !track.Video {
+			// Whichever source gave them, synced lyrics that run past the
+			// track are of a longer version (a music video's are timed to
+			// it, lyricsvideo.go).
+			l = l.FitEnd(q.Duration)
+		}
+		if l.OtherVersion && !l.Synced && l.Note == "" {
+			l.Note = locales.LyricsVersionNotSynced()
+		}
 		asked.put(s.Key, lyricsAnswer{l: l, err: err, seen: seen})
 		if err != nil {
 			if !lyricsNone(err) && !errors.Is(err, lyrics.ErrNotFoundYet) {

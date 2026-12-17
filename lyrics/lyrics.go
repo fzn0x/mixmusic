@@ -159,6 +159,10 @@ type Lyrics struct {
 	// line-for-line with Lines when the lyrics source itself includes two
 	// languages (for example a bilingual YouTube comment or saved LRC).
 	Translation *Translation `json:"translation,omitempty"`
+	// OtherVersion is set when the lyrics are synced lyrics of another
+	// version of the track, as the original's for an acoustic version,
+	// whose times don't fit, shown without them (FitLength).
+	OtherVersion bool `json:"otherVersion,omitempty"`
 	// Note says why the lyrics don't show as their source has them, as
 	// synchronized lyrics shown without their times; "" when they do.
 	Note string `json:"note,omitempty"`
@@ -308,7 +312,7 @@ func (c *Client) Get(ctx context.Context, t Query) (Lyrics, error) {
 		case err != nil:
 			return Lyrics{}, err
 		}
-		best, ok := closest(found, int(t.Duration.Milliseconds()))
+		best, ok := closest(found, int(t.Duration.Milliseconds()), t.Title)
 		if !ok {
 			if busy {
 				return Lyrics{}, ErrNotFoundYet
@@ -319,7 +323,11 @@ func (c *Client) Get(ctx context.Context, t Query) (Lyrics, error) {
 	} else if err != nil {
 		return Lyrics{}, err
 	}
-	return rec.lyrics()
+	l, err := rec.lyrics()
+	if err != nil {
+		return Lyrics{}, err
+	}
+	return l.FitLength(time.Duration(math.Round(rec.Duration*1000))*time.Millisecond, t.Duration), nil
 }
 
 // Search returns all matching lyric candidates from LRCLIB for t, ordered
@@ -374,6 +382,9 @@ func (c *Client) Search(ctx context.Context, t Query) ([]Candidate, error) {
 		switch {
 		case c.Lyrics.Instrumental:
 			return 0
+		case c.Lyrics.Synced && !fitsLength(c.Duration, t.Duration):
+			// Synced for another version: no better than plain lyrics.
+			return 1
 		case c.Lyrics.WordTimed():
 			return 3
 		case c.Lyrics.Synced:
@@ -444,11 +455,16 @@ func (r record) lyrics() (Lyrics, error) {
 }
 
 // closest returns the record with lyrics closest in duration to ms, if
-// one is within ten seconds of it (any, when ms is unknown). Synced lyrics
-// win over plain ones up to two seconds further off.
-func closest(records []record, ms int) (record, bool) {
+// one is within twelve seconds of it (any, when ms is unknown). Synced
+// lyrics win over plain ones up to two seconds further off, but only when
+// their record is as long as the track, give or take LengthSlack: a
+// record of another length is of another version, and counts as plain
+// lyrics (Get shows it without its times). Of records as far off as
+// each other, the one titled as asked wins.
+func closest(records []record, ms int, title string) (record, bool) {
 	var best record
 	bestDiff := math.Inf(1)
+	want := normMatch(title)
 	for _, r := range records {
 		if r.SyncedLyrics == "" && r.PlainLyrics == "" && !r.Instrumental {
 			continue
@@ -457,14 +473,22 @@ func closest(records []record, ms int) (record, bool) {
 		if ms > 0 {
 			diff = math.Abs(r.Duration - float64(ms)/1000)
 		}
-		if r.SyncedLyrics == "" {
+		if r.SyncedLyrics == "" || !fitsLength(recordLength(r), time.Duration(ms)*time.Millisecond) {
 			diff += 2
+		}
+		if want != "" && normMatch(r.TrackName) != want {
+			diff += 0.5
 		}
 		if diff < bestDiff {
 			best, bestDiff = r, diff
 		}
 	}
 	return best, bestDiff <= 12
+}
+
+// recordLength is the length of a record's track.
+func recordLength(r record) time.Duration {
+	return time.Duration(math.Round(r.Duration*1000)) * time.Millisecond
 }
 
 func (c *Client) get(ctx context.Context, path string, q url.Values, out any) error {

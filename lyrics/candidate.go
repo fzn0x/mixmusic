@@ -32,6 +32,56 @@ type Candidate struct {
 	SyncHint string
 }
 
+// LengthSlack is how much longer or shorter than the track it is timed for
+// a recording may be for synced lyrics to keep time with it. Sources tell
+// lengths in whole seconds, and the same recording is told a second or two
+// apart; a version of a song (acoustic, live, a remix, an edit) is
+// seconds, often tens of seconds, off.
+const LengthSlack = 3 * time.Second
+
+// fitsLength reports whether a recording of length got keeps time with
+// lyrics of a track of length want. A length nobody tells fits.
+func fitsLength(got, want time.Duration) bool {
+	return got <= 0 || want <= 0 || (got-want).Abs() <= LengthSlack
+}
+
+// FitLength returns l as it shows for a track of length want, when the
+// recording l is timed for is recorded long: l when it is synced and that
+// is as long as the track (LengthSlack), or when either length is unknown;
+// else the lyrics without their times, as plain lyrics of OtherVersion,
+// since a version of a song of another length would sing every line at
+// the wrong time.
+func (l Lyrics) FitLength(recorded, want time.Duration) Lyrics {
+	if !l.Synced || fitsLength(recorded, want) {
+		return l
+	}
+	l = l.Untimed()
+	l.OtherVersion = true
+	return l
+}
+
+// FitEnd is FitLength for lyrics of a source that doesn't tell the length
+// of its recording: synced lyrics with a line that starts after the track
+// of length want has ended, give or take LengthSlack, are of a longer
+// version.
+func (l Lyrics) FitEnd(want time.Duration) Lyrics {
+	if !l.Synced || want <= 0 {
+		return l
+	}
+	last := 0
+	for _, line := range l.Lines {
+		if strings.TrimSpace(line.Text) != "" {
+			last = max(last, line.TimeMs)
+		}
+	}
+	if time.Duration(last)*time.Millisecond <= want+LengthSlack {
+		return l
+	}
+	l = l.Untimed()
+	l.OtherVersion = true
+	return l
+}
+
 // syncHintOf returns the SyncHint describing l's timing.
 func syncHintOf(l Lyrics) string {
 	switch {

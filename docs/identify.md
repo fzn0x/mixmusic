@@ -92,9 +92,17 @@ item or the global shortcut while it's the source of your last take.
 - **Linux** asks nothing: MixMusic hears the default source of PulseAudio
   or PipeWire, or ALSA's default capture device where neither answers.
   The Flatpak's permission of the sound server lets it record.
+- **iPhone, iPad and Android phones and tablets** ask you the first time
+  you start a take, with MixMusic's reason. Refused, the sheet says
+  **MixMusic isn't allowed to use the microphone**, and **Open settings**
+  opens MixMusic's page in the phone's settings, where you allow it. A
+  phone hears its own microphone alone, so its sheet has no choice of
+  source. The take ends as the sheet closes, and as you leave the app:
+  the phone keeps the microphone from an app in the background anyway.
 
 A take that heard nothing says the microphone may be muted, or blocked in
-the system's settings, with **Open settings** on macOS and Windows. Without
+the system's settings, with **Open settings** on macOS, Windows and
+phones. Without
 a microphone, the sheet says **No microphone found**, and while another
 app holds it alone, **Another app is using the microphone**.
 
@@ -169,4 +177,6 @@ characters, and its cover shows only from the service's own image hosts,
 over HTTPS. [Your data and privacy](data-and-privacy.md#what-each-feature-sends-where)
 lists it with the others.
 
-Phones have no Identify a song, nor its microphone: it hears a computer.
+Phones have Identify a song too: its button is in the search box,
+and its key goes in Settings › Playback › Identify a song, as on a
+computer. It hears the phone's microphone, the one source a phone has.

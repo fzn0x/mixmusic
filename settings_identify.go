@@ -36,12 +36,9 @@ func (s *shell) identifyDraft(key string) *draft {
 
 // identifySettings are the group Identify a song of Settings › Playback
 // (#637): the key of the service, kept in the credential store, or the
-// form that adds one; Play a song once it's named; Keep a history. A phone
-// shows none of it: song recognition is the computer's.
+// form that adds one; Play a song once it's named; Keep a history. A
+// phone has them too, as it hears its microphone (#1305).
 func (s *shell) identifySettings(c *ui.Context) {
-	if onPhone {
-		return
-	}
 	id := &s.set.Identify
 	s.group(c, locales.IdentifyTitle(), func() {
 		key := s.a.IdentifyKeyStatus()

@@ -168,6 +168,9 @@ type identifyState struct {
 	cancel  context.CancelFunc
 	rec     *recognize.Recording
 	paused  atomic.Bool
+	// hearing is set while the microphone is open for a take, which the
+	// permission's dialog, over a phone's app, is not.
+	hearing atomic.Bool
 	// client is the client of the key keyID, kept while the key is the
 	// same, for its pace and the answers it keeps.
 	client *recognize.Client
@@ -817,6 +820,9 @@ func IdentifyErrorText(err error, source string) string {
 	case errors.Is(err, output.ErrNoLoopback):
 		return locales.IdentifyErrorNoLoopback()
 	case errors.Is(err, output.ErrMicrophoneRefused):
+		if onPhone {
+			return locales.IdentifyErrorMicrophoneRefusedPhone()
+		}
 		if runtime.GOOS == "darwin" {
 			return locales.IdentifyErrorMicrophoneRefusedMac()
 		}

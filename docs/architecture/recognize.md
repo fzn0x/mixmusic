@@ -62,7 +62,13 @@ take. The [user's page](../identify.md) tells what it does.
   `AudioQueueNewInput`, of four buffers of 50 ms (`mic_darwin.go`); on
   Linux a record stream of PulseAudio's simple API on the default source,
   or ALSA's `default` capture device, `snd_pcm_readi`, where no server
-  answers (`mic_linux.go`); on phones and elsewhere `ErrNoMicrophone`.
+  answers (`mic_linux.go`); on phones (#1305) `internal/phoneaudio`'s
+  `Microphone`, an `AudioRecord` of float mono on Android
+  (`Microphone.kt`) and the input node of an `AVAudioEngine`, tapped and
+  converted to mono at 48 kHz, on iOS (`Microphone.swift`), whose
+  samples `mic_phonehost.go` turns into float32 (`mic_phone.go`);
+  elsewhere `ErrNoMicrophone`. On iOS the module takes the audio session
+  for play and record while it hears, and gives it back as it closes.
   WASAPI's `E_NOTFOUND`, `AUDCLNT_E_DEVICE_IN_USE` and `E_ACCESSDENIED`,
   PulseAudio's `PA_ERR_NOENTITY` and `PA_ERR_BUSY`, ALSA's `ENOENT`,
   `ENODEV` and `EBUSY`, and an input queue's missing device are
@@ -81,14 +87,21 @@ take. The [user's page](../identify.md) tells what it does.
   Music); the tray's item and the global shortcut `identify.song`, whose
   take answers in a notification that opens the card.
 - **`internal/app/identify_microphone.go`** runs a take of the
-  microphone. Before the microphone opens, `microphone_desktop.go` checks
+  microphone. Before the microphone opens, `microphone.go` checks
   its permission with MyGo's `permissionflow`: not asked yet, `Request`
   has macOS ask, with `NSMicrophoneUsageDescription` (`mygo.config.ts`);
   `Denied`, as macOS refused or Windows' consent store keeps it from
   desktop apps, is `ErrMicrophoneRefused`, and the sheet's **Open
   settings** is `permissionflow.OpenSettings`; Linux keeps none
-  (`errors.ErrUnsupported`). A phone's build leaves `permissionflow` out,
-  whose native code would come in with it (`microphone_phone.go`). The
+  (`errors.ErrUnsupported`). Phones use the same: `permissionflow`'s
+  native code asks `RECORD_AUDIO` on Android, with the manifest's
+  permission, and the microphone on iOS, with `NSMicrophoneUsageDescription`
+  (both in `mygo.config.ts`), and **Open settings** opens the app's page
+  of the system's settings. A phone hears its
+  microphone alone: its sheet has no picker of the source, and the take
+  ends as the app goes to the background (`Power.OnSuspend`,
+  `cancelMicrophoneTake`), but not while the permission's dialog covers
+  the app. The
   signed macOS app has `com.apple.security.device.audio-input`
   (`packaging/macos/entitlements.plist`), without which the hardened
   runtime gives it a silent microphone.

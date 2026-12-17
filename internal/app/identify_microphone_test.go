@@ -189,3 +189,61 @@ func TestIdentifyMicrophoneErrors(t *testing.T) {
 		t.Errorf("took %+v", tk)
 	}
 }
+
+// TestIdentifyMicrophoneBackground: a take that hears the microphone ends
+// as the app goes to the background, with no error and the microphone
+// closed; one that waits for the permission's dialog goes on, and a take
+// of another source is left alone.
+func TestIdentifyMicrophoneBackground(t *testing.T) {
+	svc := &fakeRecognizer{}
+	mic := &fakeMicrophone{}
+	a := microphoneApp(t, svc, mic)
+	captureMicrophone = func(func([]float32)) (output.Hearing, error) {
+		mic.opened.Add(1)
+		h := &fakeHearing{stop: make(chan struct{}), done: make(chan struct{})}
+		go func() {
+			<-h.stop
+			mic.stopped.Add(1)
+			close(h.done)
+		}()
+		return h, nil
+	}
+	// The permission's dialog is open: the app is in the background.
+	asking := make(chan struct{})
+	release := make(chan struct{})
+	microphoneAllowed = func(context.Context) error {
+		close(asking)
+		<-release
+		return nil
+	}
+	a.IdentifyStart(settings.IdentifyMicrophone, "")
+	<-asking
+	a.suspended()
+	if !a.IdentifyState().Running {
+		t.Fatal("the take ended while the permission's dialog was open")
+	}
+	close(release)
+	for deadline := time.Now().Add(10 * time.Second); mic.opened.Load() == 0; time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the microphone never opened")
+		}
+	}
+	a.suspended()
+	tk := waitTake(t, a)
+	if tk.Err != nil || tk.Found != nil || svc.sent() != 0 || mic.stopped.Load() != 1 {
+		t.Errorf("took %+v after %d clips, stopped %d", tk, svc.sent(), mic.stopped.Load())
+	}
+}
+
+// TestIdentifyMicrophoneRefusedPhone: a phone says the microphone is the
+// phone's to allow, not a computer's setting.
+func TestIdentifyMicrophoneRefusedPhone(t *testing.T) {
+	err := &recognize.Error{Kind: recognize.Capture, Err: output.ErrMicrophoneRefused}
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = false
+	computer := IdentifyErrorText(err, settings.IdentifyMicrophone)
+	onPhone = true
+	if phone := IdentifyErrorText(err, settings.IdentifyMicrophone); phone == "" || phone == computer {
+		t.Errorf("a phone says %q, a computer %q", phone, computer)
+	}
+}

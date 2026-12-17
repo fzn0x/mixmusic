@@ -3,11 +3,13 @@ package app
 // The microphone as a source of song recognition (#638): a take hears the
 // room, as a song in a shop, a car or on another device, through the
 // system's default input device, which opens as the take starts and
-// closes as it ends: on a song named, on Cancel, and as its sheet closes,
-// which cancels it. The system's permission is checked first
-// (microphone_desktop.go): macOS asks the user once, Windows' privacy
-// settings may keep the microphone from desktop apps, and Linux asks
-// nothing. MixMusic pauses what it plays here during the take, as the
+// closes as it ends: on a song named, on Cancel, as its sheet closes,
+// which cancels it, and as the app goes to the background, or the
+// computer to sleep (cancelMicrophoneTake). On a phone it is the phone's
+// microphone (#1305). The system's permission is checked first
+// (microphone.go): macOS, iOS and Android ask the user once, Windows'
+// privacy settings may keep the microphone from desktop apps, and Linux
+// asks nothing. MixMusic pauses what it plays here during the take, as the
 // microphone would hear it too, and plays it again after.
 
 import (
@@ -35,7 +37,10 @@ func (a *App) identifyMicrophone(ctx context.Context, seq uint64, client *recogn
 	if err := a.pauseAndSettle(ctx); err != nil {
 		return recognize.Song{}, err
 	}
-	return hear(ctx, client, a.identifier().recording(seq, output.Rate, 1), captureMicrophone)
+	st := a.identifier()
+	st.hearing.Store(true)
+	defer st.hearing.Store(false)
+	return hear(ctx, client, st.recording(seq, output.Rate, 1), captureMicrophone)
 }
 
 // IdentifyMicrophoneSettings reports whether the sheet offers Open
@@ -52,5 +57,18 @@ func IdentifyMicrophoneSettings(err error, source string) bool {
 
 // OpenMicrophoneSettings opens the system's page of the microphone's
 // permission: System Settings › Privacy & Security › Microphone on macOS,
-// Settings › Privacy & security › Microphone on Windows.
+// Settings › Privacy & security › Microphone on Windows, MixMusic's page
+// of the settings on a phone.
 func (a *App) OpenMicrophoneSettings() error { return openMicrophoneSettings() }
+
+// cancelMicrophoneTake ends the take that hears the microphone, if one
+// does, as the app goes to the background, which a phone keeps the
+// microphone from, or the computer to sleep: what MixMusic paused plays
+// again, as for Cancel. A take that waits for the permission's dialog,
+// which covers a phone's app, goes on.
+func (a *App) cancelMicrophoneTake() {
+	st := a.identifier()
+	if st.hearing.Load() {
+		a.IdentifyCancel()
+	}
+}

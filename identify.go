@@ -2,10 +2,11 @@ package main
 
 // Song recognition in the windows (#637): Identify a song…, in the command
 // palette, on Ctrl+Shift+I (Cmd+Shift+I on macOS) and as a button in the
-// search box, opens its sheet, which starts listening to the source heard
+// search box, which a phone has too (#1305), opens its sheet, which starts listening to the source heard
 // last: a picker of the source, a level meter and Cancel, then the card
 // of the song named, or why none was, with Try again, and Open settings
-// for a microphone refused or silent (#638). The card plays,
+// for a microphone refused or silent (#638). A phone hears its own
+// microphone alone, with no picker of the source. The card plays,
 // queues and likes the song's closest track, keeps it in a playlist,
 // searches, shares and copies it, opens it on the service, and fills the
 // tags of a file on this computer. Library › Identified keeps the songs
@@ -58,7 +59,12 @@ func (s *shell) openIdentify() {
 	if t := s.a.IdentifyState(); t.Running {
 		return
 	}
-	if src := s.set.Identify.Source; src != settings.IdentifyFile {
+	src := s.set.Identify.Source
+	if onPhone {
+		// A phone hears its microphone alone (#1305).
+		src = settings.IdentifyMicrophone
+	}
+	if src != settings.IdentifyFile {
 		s.startTake(src, "")
 	}
 }
@@ -100,9 +106,6 @@ func (s *shell) openMicrophoneSettings() {
 
 // identifyButton is the button in the search box that opens the sheet.
 func (s *shell) identifyButton(c *ui.Context) {
-	if onPhone {
-		return
-	}
 	if s.iconButton(c, "identify-open", "identify", locales.CmdIdentify(), s.identify.open, 18).Size(28, 28).Clicked() {
 		s.openIdentify()
 	}
@@ -226,15 +229,16 @@ func (s *shell) identifySheet(c *ui.Context) {
 // one hears: choosing another starts a take of it. It's a drop-down, as
 // the four sources' names side by side would be wider than the sheet in
 // many languages. The microphone warns of what it does to a Bluetooth
-// headset.
+// headset. A phone has no picker: it hears its microphone (#1305).
 func (s *shell) identifySources(c *ui.Context, t app.IdentifyTake) {
 	k := &s.lk
+	if onPhone {
+		ui.Text(c, locales.IdentifyAboutMicrophonePhone()).FontSize(k.smallSize()).TextColor(k.muted)
+		ui.Text(c, locales.IdentifyMicrophoneBluetooth()).FontSize(k.smallSize()).TextColor(k.muted)
+		return
+	}
 	var sources, labels []string
 	for _, src := range settings.IdentifySources {
-		if src == settings.IdentifyMicrophone && onPhone {
-			// Phones hear no microphone here (#638), nor anything else.
-			continue
-		}
 		sources, labels = append(sources, src), append(labels, identifySourceName(src))
 	}
 	chosen := identifySourceName(s.set.Identify.Source)

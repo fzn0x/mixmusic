@@ -12,7 +12,8 @@ import (
 // TestHomeShowsPickedForYou shows Picked for you on Home of its own
 // (#1283), after the user's own shelves, once the taste profile found
 // songs, and not before. An arrangement made before gets it once, after
-// Recently played and Your mixes; hidden, it stays hidden.
+// Recently played and Your mixes; placed, it stays there; hidden, it
+// stays hidden.
 func TestHomeShowsPickedForYou(t *testing.T) {
 	s := newTestShell(t)
 	col := s.svc.Collection
@@ -54,13 +55,26 @@ func TestHomeShowsPickedForYou(t *testing.T) {
 		t.Errorf("Home shows %q, want %q", got, titles)
 	}
 
+	// Placed by the user, as when they had added it to Home themselves, it
+	// stays where they put it.
+	arrangeHome(s, settings.HomeShelf{Key: homePicked, Title: "Picked for you"}, settings.HomeShelf{Key: homeMixes, Title: "Your mixes"}, settings.HomeShelf{Key: homeRecent, Title: "Recently played"})
+	tt.Frame()
+	tt.Frame()
+	if kept := keysOf(homeKept(t, s)); !slices.Equal(kept, []string{homePicked, homeMixes, homeRecent}) {
+		t.Errorf("Picked for you placed first keeps %q", kept)
+	}
+	titles = []string{"Picked for you", "Your mixes", "Recently played"}
+	if got := homeShelfOrder(tt, titles...); !slices.Equal(got, titles) {
+		t.Errorf("Home shows %q, want %q", got, titles)
+	}
+
 	arrangeHome(s, withHidden(s.set.HomeShelves, homePicked, true)...)
 	tt.Frame()
 	tt.Frame()
 	if tt.HasText("Picked Song") {
 		t.Error("Picked for you shows, hidden")
 	}
-	if kept := keysOf(homeKept(t, s)); !slices.Equal(kept, []string{homeMixes, homeRecent, "-" + homePicked}) {
+	if kept := keysOf(homeKept(t, s)); !slices.Equal(kept, []string{"-" + homePicked, homeMixes, homeRecent}) {
 		t.Errorf("hidden, settings.json keeps %q", kept)
 	}
 }

@@ -69,7 +69,7 @@ func init() { addSettings(colorTypeRows, 45, (*shell).typefaceRow) }
 
 // typefaceRow chooses the face of the text and that of the titles.
 func (s *shell) typefaceRow(c *ui.Context) {
-	s.row(c, locales.AppearanceTypeface(), locales.AppearanceTypefaceDescription(), func() {
+	s.row(c, locales.AppearanceTypeface(), deviceWords(locales.AppearanceTypefaceDescription, locales.AppearanceTypefaceDescriptionDevice), func() {
 		ui.Row(c).Gap(12).Wrap().Children(func() {
 			s.faceSelect(c, "text-face", locales.AppearanceTypefaceText(), &s.set.TextFont)
 			s.faceSelect(c, "title-face", locales.AppearanceTypefaceTitles(), &s.set.TitleFont)

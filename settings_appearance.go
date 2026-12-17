@@ -66,12 +66,13 @@ func (s *shell) themeSettings(c *ui.Context) {
 			s.openFolder(addons.KindTheme)
 		}
 	}, func() {
-		follow := locales.AppearanceFollowComputerDescription()
+		follow := deviceWords(locales.AppearanceFollowComputerDescription, locales.AppearanceFollowDeviceDescription)
 		if s.oneMode {
 			follow = locales.AppearanceFollowComputerOneModeDescription()
 		}
-		s.row(c, locales.AppearanceFollowComputer(), follow, func() {
-			if s.switchOf(c.Key("follow"), &s.set.FollowSystem).Label(locales.AppearanceFollowComputer()).Changed() {
+		followLabel := deviceWords(locales.AppearanceFollowComputer, locales.AppearanceFollowDevice)
+		s.row(c, followLabel, follow, func() {
+			if s.switchOf(c.Key("follow"), &s.set.FollowSystem).Label(followLabel).Changed() {
 				s.save()
 			}
 		})

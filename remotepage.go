@@ -32,7 +32,7 @@ func (s *shell) remotePage(c *ui.Context, id string) {
 			}
 			switch v.Step {
 			case app.RemoteAway:
-				say(locales.RemotePageAway(name))
+				say(deviceWords(func() string { return locales.RemotePageAway(name) }, func() string { return locales.RemotePageAwayDevice(name) }))
 			case app.RemoteUnpaired:
 				say(locales.RemotePageAskPair(name))
 				if s.button(c, "remote-pair", locales.RemotePagePair(), true).Clicked() {

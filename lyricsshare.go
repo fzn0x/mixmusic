@@ -111,12 +111,14 @@ func (s *shell) lyricsShareBar(c *ui.Context, t media.Track, ly lyrics.Lyrics, w
 }
 
 // pickLine makes the element of line i, which shows text, choose the line
-// when clicked, and shows it chosen.
+// when clicked, and shows it chosen. It takes the focus, so that the keys,
+// and a TV's remote, reach it and choose it with Enter or OK.
 func (s *shell) pickLine(p ui.Element, i int, text string) {
 	k := &s.lk
 	pick := &s.lyricPick
-	p.Cursor(ui.CursorPointer)
-	if _, ok := pick.lines[i]; ok {
+	_, chosen := pick.lines[i]
+	p.Cursor(ui.CursorPointer).Focusable().Role(ui.RoleToggleButton).Checked(chosen)
+	if chosen {
 		p.Background(k.accent.Alpha(0.2)).Radius(k.radiusSm)
 	}
 	if p.Clicked() {

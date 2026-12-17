@@ -10,6 +10,7 @@ package main
 import (
 	"fmt"
 	"maps"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -55,7 +56,21 @@ type backupView struct {
 // replace it.
 var restartApp = func(s *shell) { go s.svc.System.Restart() }
 
-func init() { addSettings("desktop", 12, (*shell).backupSettings) }
+// swapIn has the staged restore swapped in: computers restart MixMusic to
+// do it. A phone's app never quits itself, so it asks the user to close
+// MixMusic and open it again, which swaps it in at the start (#1229).
+func (s *shell) swapIn() {
+	if onPhone {
+		s.notes = append(s.notes, notice(locales.BackupPhoneRestart()))
+		return
+	}
+	restartApp(s)
+}
+
+func init() {
+	addSettings("desktop", 12, (*shell).backupSettings)
+	addSettings("about", 17, (*shell).phoneBackupSettings)
+}
 
 // backupEvery are the choices of Back up automatically, in their order.
 var backupEvery = []string{settings.BackupOff, settings.BackupDaily, settings.BackupWeekly, settings.BackupMonthly, settings.BackupAtQuit}
@@ -88,31 +103,10 @@ func backupKeepName(keep int) string {
 
 // backupSettings are the Backups group of Settings › Desktop.
 func (s *shell) backupSettings(c *ui.Context) {
-	b := &s.backups
 	st := s.a.Backups().Status()
 	k := &s.lk
 	s.group(c, locales.BackupGroup(), func() {
-		s.row(c, locales.BackupTitle(), locales.BackupAbout(), func() {
-			if s.button(c, "backup-now", locales.BackupButton(), false).Disabled(st.Running).Clicked() {
-				s.openBackupDialog()
-			}
-		}, "backup export save copy file zip another computer move")
-		s.row(c, locales.BackupRestoreTitle(), locales.BackupRestoreAbout(), func() {
-			label := locales.BackupRestoreButton()
-			if st.Staged {
-				label = locales.BackupRestarting()
-			}
-			if s.button(c, "backup-restore", label, false).Disabled(b.opening || st.Staged).Clicked() {
-				s.chooseRestore()
-			}
-		}, "restore import load backup zip another computer move")
-		if st.Undo != nil {
-			s.row(c, locales.BackupUndoTitle(), locales.BackupUndoAbout(st.Undo.Restored), func() {
-				if s.button(c, "backup-undo", locales.BackupUndoButton(), false).Clicked() {
-					b.undoing = true
-				}
-			}, "undo restore backup")
-		}
+		s.backupRows(c, st)
 		every := backupEveryName(s.set.BackupEvery)
 		names := make([]string, len(backupEvery))
 		for i, e := range backupEvery {
@@ -162,6 +156,53 @@ func (s *shell) backupSettings(c *ui.Context) {
 			}
 		}, "backup keep last delete old")
 	})
+}
+
+// phoneBackupSettings are the Backups group of a phone's Settings › About:
+// back up, restore and undo the last restore, by the system's pickers of
+// files, which reach the cloud drive the phone has, with no sign-in of
+// MixMusic's own (#1229). The folder of automatic backups is a
+// computer's: a phone's apps have no paths of other apps' folders.
+func (s *shell) phoneBackupSettings(c *ui.Context) {
+	if !onPhone {
+		return
+	}
+	st := s.a.Backups().Status()
+	s.group(c, locales.BackupGroup(), func() { s.backupRows(c, st) })
+}
+
+// backupRows are the rows of the Backups group that every system shows:
+// back up, restore, and undo the last restore while it can be.
+func (s *shell) backupRows(c *ui.Context, st app.BackupStatus) {
+	b := &s.backups
+	about, restoreAbout := locales.BackupAbout(), locales.BackupRestoreAbout()
+	if onPhone {
+		about, restoreAbout = locales.BackupAboutPhone(), locales.BackupRestoreAboutPhone()
+		if st.Staged {
+			restoreAbout = locales.BackupPhoneRestart()
+		}
+	}
+	s.row(c, locales.BackupTitle(), about, func() {
+		if s.button(c, "backup-now", locales.BackupButton(), false).Disabled(st.Running).Clicked() {
+			s.openBackupDialog()
+		}
+	}, "backup export save copy file zip another computer move google drive icloud")
+	s.row(c, locales.BackupRestoreTitle(), restoreAbout, func() {
+		label := locales.BackupRestoreButton()
+		if st.Staged && !onPhone {
+			label = locales.BackupRestarting()
+		}
+		if s.button(c, "backup-restore", label, false).Disabled(b.opening || st.Staged).Clicked() {
+			s.chooseRestore()
+		}
+	}, "restore import load backup zip another computer move google drive icloud")
+	if st.Undo != nil {
+		s.row(c, locales.BackupUndoTitle(), locales.BackupUndoAbout(st.Undo.Restored), func() {
+			if s.button(c, "backup-undo", locales.BackupUndoButton(), false).Clicked() {
+				b.undoing = true
+			}
+		}, "undo restore backup")
+	}
 }
 
 // setBackupEvery backs up automatically as every tells: in the Flatpak,
@@ -291,7 +332,7 @@ func (s *shell) backupDialogs(c *ui.Context) {
 					s.notes = append(s.notes, player.Notice{Message: locales.BackupUndoFailed(errorText(err)), Error: true})
 					return
 				}
-				restartApp(s)
+				s.swapIn()
 			})
 		}()
 	}
@@ -367,6 +408,10 @@ func (s *shell) backupDialog(c *ui.Context) {
 // saveBackup asks where to save a backup of parts, beside the main
 // thread, writes it there, and tells how it went.
 func (s *shell) saveBackup(parts []backup.Part) {
+	if onPhone {
+		s.saveBackupPhone(parts)
+		return
+	}
 	win := s.win
 	go func() {
 		path, err := saveFileDialog(mygo.SaveDialogOptions{Parent: win, Title: locales.BackupSaveTitle(), DefaultPath: backup.FileName(time.Now()),
@@ -391,6 +436,42 @@ func (s *shell) saveBackup(parts []backup.Part) {
 	}()
 }
 
+// saveCopy has the user choose where a copy of the file at path goes,
+// under name, in the system's picker of places, and returns where it went,
+// or "" when canceled, as MyGo's dialog does; tests replace it.
+var saveCopy = func(path, name string) (string, error) { return mygo.Dialog.SaveCopy(path, name) }
+
+// saveBackupPhone writes a backup of parts in the app's own temporary
+// folder, beside the main thread, and has the user choose where a copy of
+// it goes, in the system's picker: Files on iPhone and iPad, the storage
+// access framework on Android, which reach the cloud drive the phone has,
+// with no sign-in of MixMusic's own (#1229). The temporary file goes as
+// the picker answers.
+func (s *shell) saveBackupPhone(parts []backup.Part) {
+	name := backup.FileName(time.Now())
+	go func() {
+		s.update(func() { s.notes = append(s.notes, notice(locales.BackupSaving())) })
+		dir, err := os.MkdirTemp("", "mixmusic-backup-")
+		if err == nil {
+			defer os.RemoveAll(dir)
+			path := filepath.Join(dir, name)
+			if err = s.a.Backups().Write(path, parts); err == nil {
+				var saved string
+				if saved, err = saveCopy(path, name); err == nil && saved == "" {
+					return
+				}
+			}
+		}
+		s.update(func() {
+			if err != nil {
+				s.notes = append(s.notes, player.Notice{Message: locales.BackupFailed(errorText(err)), Error: true})
+				return
+			}
+			s.notes = append(s.notes, notice(locales.BackupSaved(name)))
+		})
+	}()
+}
+
 // chooseRestore asks for a backup to restore, beside the main thread,
 // checks it, and opens its dialog, or tells why it can't be restored.
 func (s *shell) chooseRestore() {
@@ -409,6 +490,11 @@ func (s *shell) chooseRestore() {
 			return
 		}
 		path := paths[0]
+		if onPhone {
+			// The picker gave a copy of the file: it goes once the
+			// backup is open (unpacked) or refused.
+			defer os.Remove(path)
+		}
 		s.update(func() {
 			b.opening = true
 			s.notes = append(s.notes, notice(locales.BackupOpening()))
@@ -526,7 +612,7 @@ func (s *shell) restoreDialog(c *ui.Context) {
 			some = some || p != backup.Downloads && ticked(p)
 		}
 		label := locales.BackupRestoreGo()
-		if b.staging {
+		if b.staging && !onPhone {
 			label = locales.BackupRestarting()
 		}
 		if s.dialogButton(c, "restore-go", label, true).Disabled(!some || b.staging || b.counting).AutoFocus().Clicked() {
@@ -626,7 +712,7 @@ func (s *shell) stageRestore() {
 				s.notes = append(s.notes, player.Notice{Message: locales.BackupRestoreFailed(errorText(err)), Error: true})
 				return
 			}
-			restartApp(s)
+			s.swapIn()
 		})
 	}()
 }

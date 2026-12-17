@@ -11947,7 +11947,7 @@
   },
   "networkPasswordDesc": "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the user name, from the next request.",
   "@networkPasswordDesc": {
-    "description": "Under networkPassword. settings.json is a file's name."
+    "description": "Under networkPassword: the password is kept in the system's credential store where the system has one, and never in MixMusic's settings or a backup."
   },
   "networkPasswordKept": "kept",
   "@networkPasswordKept": {

@@ -38093,13 +38093,17 @@ func (msgs Messages) NetworkPassword() string {
 // NetworkPasswordDesc says "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the use…"
 // in the language the app shows.
 //
-// Under networkPassword. settings.json is a file's name.
+// Under networkPassword: the password is kept in the system's credential
+// store where the system has one, and never in MixMusic's settings or a
+// backup.
 func NetworkPasswordDesc() string { return In(i18n.Locale()).NetworkPasswordDesc() }
 
 // NetworkPasswordDesc says "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the use…"
 // in the language of msgs.
 //
-// Under networkPassword. settings.json is a file's name.
+// Under networkPassword: the password is kept in the system's credential
+// store where the system has one, and never in MixMusic's settings or a
+// backup.
 func (msgs Messages) NetworkPasswordDesc() string {
 	return Catalog.Format(msgs.locale, "networkPasswordDesc", nil)
 }

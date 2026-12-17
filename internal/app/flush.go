@@ -31,7 +31,9 @@ func (a *App) OnFlush(fn func()) (cancel func()) {
 func (a *App) Close() {
 	a.marking.Wait()
 	a.keptOffline.noting.Wait()
+	a.stopDownloadsWatch()
 	a.downloads.Close()
+	a.cache.Close()
 	a.closeLocalFiles()
 	a.artStore.Close()
 	a.stopScrobbling()

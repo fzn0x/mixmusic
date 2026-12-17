@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "เพลงที่ถูกใจ",
   "downloadsMarkCached": "แคชไว้แบบออฟไลน์แล้ว",
   "downloadsMarkCachedMerged": "แคชไว้แบบออฟไลน์ในโฟลเดอร์ดาวน์โหลด",
-  "downloadsMarkCaching": "กำลังแคชแบบออฟไลน์",
-  "downloadsMarkCachingProgress": "กำลังแคชแบบออฟไลน์ {percent}%",
   "downloadsMarkDone": "ดาวน์โหลดแล้ว",
   "downloadsMarkFailed": "ดาวน์โหลดไม่ได้: {reason}",
   "downloadsMarkProgress": "กำลังดาวน์โหลด {percent}%",

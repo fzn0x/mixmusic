@@ -21,6 +21,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -313,65 +314,44 @@ func (s *shell) downloadPlaylist(id string) {
 	}()
 }
 
-// trackVideoID returns the YouTube video ID backing t using only in-memory
-// state (t itself for YouTube Music tracks, or the already-known match for
-// Spotify tracks).
-func (s *shell) trackVideoID(t media.Track) string {
-	if t.Source == media.SourceFile {
-		return ""
-	}
-	if src, id, err := media.ParseID(t.ID); err == nil && src == media.SourceYouTube {
-		return id
-	}
-	if yt, ok := s.svc.Player.Matched(t); ok {
-		if src, id, err := media.ParseID(yt.ID); err == nil && src == media.SourceYouTube {
-			return id
-		}
-	}
-	return ""
-}
-
 // downloadMark tells, after a track's source mark, where its offline copy is:
-// downloaded, waiting, downloading as a ring that fills, failed, caching into
-// the offline audio cache, or cached offline. It takes its room in every row
-// while downloads or the offline cache hold anything, so that the columns stay
-// in line, and none otherwise.
+// downloaded, waiting, downloading as a ring that fills, failed, or cached
+// offline. It takes its room in every row only while downloads hold anything,
+// so that download columns stay in line without adding a blank column when
+// only the offline cache holds tracks.
 func (s *shell) downloadMark(c *ui.Context, key string, t media.Track, on bool) {
-	s.drawOfflineMark(c, key, t, on, true)
+	var now *player.Source
+	if on {
+		now = s.playingSource(t)
+	}
+	s.drawOfflineMark(c, key, t, now, on, s.kept.Any())
 }
 
 // downloadMarkInline draws the same offline mark as downloadMark without
 // reserving space when the track has no download or cache status.
 func (s *shell) downloadMarkInline(c *ui.Context, key string, t media.Track, on bool) {
-	s.drawOfflineMark(c, key, t, on, false)
+	s.drawOfflineMark(c, key, t, s.playingSource(t), on, false)
 }
 
-func (s *shell) drawOfflineMark(c *ui.Context, key string, t media.Track, on, reserve bool) {
+func (s *shell) drawOfflineMark(c *ui.Context, key string, t media.Track, now *player.Source, on, reserve bool) {
 	if !s.kept.Any() && !s.cacheSnap.Any() {
 		return
 	}
 	st := s.kept.State(t.ID)
 	var (
 		sharedDone bool
-		caching    bool
-		cacheProg  float64
 		cachedDone bool
 	)
 	if st.Kind == downloads.None {
-		if video := s.trackVideoID(t); video != "" {
-			switch {
-			case s.kept.HasVideo(video):
-				sharedDone = true
-			default:
-				if prog, ok := s.cacheSnap.Writing(video); ok {
-					caching, cacheProg = true, prog
-				} else if s.cacheSnap.Has(video) {
-					cachedDone = true
-				}
-			}
+		audioKey, cacheKey := s.svc.System.TrackCacheKeys(t, now, s.cacheSnap, s.set)
+		switch {
+		case audioKey != "" && s.kept.HasVideo(audioKey):
+			sharedDone = true
+		case cacheKey != "" && s.cacheSnap.Has(cacheKey):
+			cachedDone = true
 		}
 	}
-	if !reserve && st.Kind == downloads.None && !sharedDone && !caching && !cachedDone {
+	if !reserve && st.Kind == downloads.None && !sharedDone && !cachedDone {
 		return
 	}
 	k := &s.lk
@@ -419,20 +399,6 @@ func (s *shell) drawOfflineMark(c *ui.Context, key string, t media.Track, on, re
 	case sharedDone:
 		box.Label(locales.DownloadsMarkDone()).Tooltip(locales.DownloadsMarkDone()).Children(func() {
 			ui.Icon(c, icon("download")).FontSize(13).TextColor(ink.Alpha(0.8))
-		})
-	case caching:
-		label := locales.DownloadsMarkCaching()
-		if cacheProg > 0 {
-			label = locales.DownloadsMarkCachingProgress(int(math.Round(cacheProg * 100)))
-		}
-		v := float32(max(cacheProg, 0.04))
-		box.Label(label).Tooltip(label).Draw(func(p *ui.Painter, r ui.Rect) {
-			var ring, arc ui.Path
-			ring.Circle(r.X+7, r.Y+7, 5.5)
-			p.StrokePath(&ring, 1.5, track)
-			circleFromTop(&arc, r.X+7, r.Y+7, 5.5)
-			arc.Trim(0, v)
-			p.StrokePath(&arc, 1.5, ink)
 		})
 	case cachedDone:
 		label := locales.DownloadsMarkCached()

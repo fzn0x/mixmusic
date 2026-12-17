@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Lagu disukai",
   "downloadsMarkCached": "Dicache luar talian",
   "downloadsMarkCachedMerged": "Dicache luar talian dalam folder muat turun",
-  "downloadsMarkCaching": "Mencache luar talian",
-  "downloadsMarkCachingProgress": "Mencache luar talian, {percent}%",
   "downloadsMarkDone": "Dimuat turun",
   "downloadsMarkFailed": "Tidak dapat memuat turun: {reason}",
   "downloadsMarkProgress": "Memuat turun, {percent}%",

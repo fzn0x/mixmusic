@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "የተወደዱ ዘፈኖች",
   "downloadsMarkCached": "ከመስመር ውጭ በመሸጎጫ ተቀምጧል",
   "downloadsMarkCachedMerged": "ከመስመር ውጭ በውርዶች አቃፊ ውስጥ በመሸጎጫ ተቀምጧል",
-  "downloadsMarkCaching": "ከመስመር ውጭ በመሸጎጫ ላይ",
-  "downloadsMarkCachingProgress": "ከመስመር ውጭ በመሸጎጫ ላይ፣ {percent}%",
   "downloadsMarkDone": "ወርዷል",
   "downloadsMarkFailed": "ማውረድ አልተቻለም፦ {reason}",
   "downloadsMarkProgress": "በማውረድ ላይ፣ {percent}%",

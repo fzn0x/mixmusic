@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Gustuko abestiak",
   "downloadsMarkCached": "Lineaz kanpoko cachean",
   "downloadsMarkCachedMerged": "Lineaz kanpoko cachean deskargen karpetan",
-  "downloadsMarkCaching": "Lineaz kanpoko cachean gordetzen",
-  "downloadsMarkCachingProgress": "Lineaz kanpoko cachean gordetzen, %{percent}",
   "downloadsMarkDone": "Deskargatuta",
   "downloadsMarkFailed": "Ezin izan da deskargatu: {reason}",
   "downloadsMarkProgress": "Deskargatzen, %{percent}",

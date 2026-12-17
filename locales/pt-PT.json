@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Músicas de que gosta",
   "downloadsMarkCached": "Em cache offline",
   "downloadsMarkCachedMerged": "Em cache offline na pasta de transferências",
-  "downloadsMarkCaching": "A guardar na cache offline",
-  "downloadsMarkCachingProgress": "A guardar na cache offline, {percent}%",
   "downloadsMarkDone": "Transferido",
   "downloadsMarkFailed": "Não foi possível transferir: {reason}",
   "downloadsMarkProgress": "A transferir, {percent}%",

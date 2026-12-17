@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Waƙoƙin da ka so",
   "downloadsMarkCached": "An adana a rumbun wucin-gadi ba tare da intanet ba",
   "downloadsMarkCachedMerged": "An adana a rumbun wucin-gadi a babban fayil ɗin saukewa",
-  "downloadsMarkCaching": "Ana adanawa a rumbun wucin-gadi",
-  "downloadsMarkCachingProgress": "Ana adanawa a rumbun wucin-gadi, {percent}%",
   "downloadsMarkDone": "An zazzage",
   "downloadsMarkFailed": "Ba a iya zazzagewa ba: {reason}",
   "downloadsMarkProgress": "Ana zazzagewa, {percent}%",

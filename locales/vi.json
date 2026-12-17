@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Bài hát đã thích",
   "downloadsMarkCached": "Đã lưu vào bộ nhớ đệm ngoại tuyến",
   "downloadsMarkCachedMerged": "Đã lưu vào bộ nhớ đệm ngoại tuyến trong thư mục tải xuống",
-  "downloadsMarkCaching": "Đang lưu vào bộ nhớ đệm ngoại tuyến",
-  "downloadsMarkCachingProgress": "Đang lưu vào bộ nhớ đệm ngoại tuyến, {percent}%",
   "downloadsMarkDone": "Đã tải xuống",
   "downloadsMarkFailed": "Không tải xuống được: {reason}",
   "downloadsMarkProgress": "Đang tải xuống, {percent}%",

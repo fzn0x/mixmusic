@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Հավանած երգեր",
   "downloadsMarkCached": "Պահված է անցանց քեշում",
   "downloadsMarkCachedMerged": "Պահված է անցանց քեշում՝ ներբեռնումների պանակում",
-  "downloadsMarkCaching": "Պահվում է անցանց քեշում",
-  "downloadsMarkCachingProgress": "Պահվում է անցանց քեշում, {percent}%",
   "downloadsMarkDone": "Ներբեռնված է",
   "downloadsMarkFailed": "Չհաջողվեց ներբեռնել՝ {reason}",
   "downloadsMarkProgress": "Ներբեռնվում է, {percent}%",

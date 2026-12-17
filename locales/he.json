@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "שירים שאהבתי",
   "downloadsMarkCached": "שמור במטמון ללא חיבור",
   "downloadsMarkCachedMerged": "שמור במטמון ללא חיבור בתיקיית ההורדות",
-  "downloadsMarkCaching": "שומר במטמון ללא חיבור",
-  "downloadsMarkCachingProgress": "שומר במטמון ללא חיבור, {percent}%",
   "downloadsMarkDone": "הורדה",
   "downloadsMarkFailed": "לא ניתן היה להוריד: {reason}",
   "downloadsMarkProgress": "מוריד, {percent}%",

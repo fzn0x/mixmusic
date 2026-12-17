@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Obľúbené skladby",
   "downloadsMarkCached": "V medzipamäti offline",
   "downloadsMarkCachedMerged": "V medzipamäti offline v priečinku stiahnutých",
-  "downloadsMarkCaching": "Ukladanie do medzipamäte offline",
-  "downloadsMarkCachingProgress": "Ukladanie do medzipamäte offline, {percent}%",
   "downloadsMarkDone": "Stiahnuté",
   "downloadsMarkFailed": "Nepodarilo sa stiahnuť: {reason}",
   "downloadsMarkProgress": "Sťahuje sa, {percent} %",

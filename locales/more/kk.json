@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Ұнатқан әндер",
   "downloadsMarkCached": "Офлайн кэште сақталған",
   "downloadsMarkCachedMerged": "Жүктеулер қалтасында офлайн кэште сақталған",
-  "downloadsMarkCaching": "Офлайн кэшке сақталуда",
-  "downloadsMarkCachingProgress": "Офлайн кэшке сақталуда, {percent}%",
   "downloadsMarkDone": "Жүктелді",
   "downloadsMarkFailed": "Жүктеп алу мүмкін болмады: {reason}",
   "downloadsMarkProgress": "Жүктелуде, {percent}%",

@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Cançons que t’agraden",
   "downloadsMarkCached": "A la memòria cau fora de línia",
   "downloadsMarkCachedMerged": "A la memòria cau fora de línia a la carpeta de baixades",
-  "downloadsMarkCaching": "Desant a la memòria cau fora de línia",
-  "downloadsMarkCachingProgress": "Desant a la memòria cau fora de línia, {percent}%",
   "downloadsMarkDone": "Baixada",
   "downloadsMarkFailed": "No s’ha pogut baixar: {reason}",
   "downloadsMarkProgress": "Baixant, {percent}%",

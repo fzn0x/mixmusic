@@ -150,7 +150,7 @@ type shell struct {
 
 	// st is what the player does, as the frame shows it, kept what the
 	// downloads hold and do, and cacheSnap what the offline audio cache
-	// holds or writes now.
+	// holds now.
 	st        player.State
 	kept      *downloads.Snapshot
 	cacheSnap *stream.CacheSnapshot

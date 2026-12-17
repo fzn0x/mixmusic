@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Kedvelt dalok",
   "downloadsMarkCached": "Offline gyorsítótárban",
   "downloadsMarkCachedMerged": "Offline gyorsítótárban a letöltések mappájában",
-  "downloadsMarkCaching": "Mentés offline gyorsítótárba",
-  "downloadsMarkCachingProgress": "Mentés offline gyorsítótárba, {percent}%",
   "downloadsMarkDone": "Letöltve",
   "downloadsMarkFailed": "A letöltés nem sikerült: {reason}",
   "downloadsMarkProgress": "Letöltés, {percent}%",

@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "ਪਸੰਦ ਕੀਤੇ ਗੀਤ",
   "downloadsMarkCached": "ਆਫ਼ਲਾਈਨ ਕੈਸ਼ ਵਿੱਚ ਸੁਰੱਖਿਅਤ",
   "downloadsMarkCachedMerged": "ਡਾਊਨਲੋਡ ਫ਼ੋਲਡਰ ਵਿੱਚ ਆਫ਼ਲਾਈਨ ਕੈਸ਼ ਵਿੱਚ ਸੁਰੱਖਿਅਤ",
-  "downloadsMarkCaching": "ਆਫ਼ਲਾਈਨ ਕੈਸ਼ ਹੋ ਰਿਹਾ ਹੈ",
-  "downloadsMarkCachingProgress": "ਆਫ਼ਲਾਈਨ ਕੈਸ਼ ਹੋ ਰਿਹਾ ਹੈ, {percent}%",
   "downloadsMarkDone": "ਡਾਊਨਲੋਡ ਹੋ ਗਿਆ",
   "downloadsMarkFailed": "ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ: {reason}",
   "downloadsMarkProgress": "ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ, {percent}%",

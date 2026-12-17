@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Songs mit „Gefällt mir“",
   "downloadsMarkCached": "Offline zwischengespeichert",
   "downloadsMarkCachedMerged": "Offline im Downloads-Ordner zwischengespeichert",
-  "downloadsMarkCaching": "Wird offline zwischengespeichert",
-  "downloadsMarkCachingProgress": "Wird offline zwischengespeichert, {percent} %",
   "downloadsMarkDone": "Heruntergeladen",
   "downloadsMarkFailed": "Download nicht möglich: {reason}",
   "downloadsMarkProgress": "Wird heruntergeladen, {percent} %",

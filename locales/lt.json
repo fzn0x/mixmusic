@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Patinkančios dainos",
   "downloadsMarkCached": "Talpykloje neprisijungus",
   "downloadsMarkCachedMerged": "Talpykloje neprisijungus atsisiuntimų aplanke",
-  "downloadsMarkCaching": "Išsaugoma talpykloje neprisijungus",
-  "downloadsMarkCachingProgress": "Išsaugoma talpykloje neprisijungus, {percent}%",
   "downloadsMarkDone": "Atsisiųsta",
   "downloadsMarkFailed": "Nepavyko atsisiųsti: {reason}",
   "downloadsMarkProgress": "Atsisiunčiama, {percent} %",

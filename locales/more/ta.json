@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "விரும்பிய பாடல்கள்",
   "downloadsMarkCached": "ஆஃப்லைன் தற்காலிக சேமிப்பில் உள்ளது",
   "downloadsMarkCachedMerged": "பதிவிறக்கங்கள் கோப்புறையில் ஆஃப்லைன் தற்காலிக சேமிப்பில் உள்ளது",
-  "downloadsMarkCaching": "ஆஃப்லைன் தற்காலிக சேமிப்பில் சேமிக்கிறது",
-  "downloadsMarkCachingProgress": "ஆஃப்லைன் தற்காலிக சேமிப்பில் சேமிக்கிறது, {percent}%",
   "downloadsMarkDone": "பதிவிறக்கப்பட்டது",
   "downloadsMarkFailed": "பதிவிறக்க முடியவில்லை: {reason}",
   "downloadsMarkProgress": "பதிவிறக்குகிறது, {percent}%",

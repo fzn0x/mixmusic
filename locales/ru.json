@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Понравившиеся песни",
   "downloadsMarkCached": "В офлайн-кэше",
   "downloadsMarkCachedMerged": "В офлайн-кэше в папке загрузок",
-  "downloadsMarkCaching": "Сохранение в офлайн-кэш",
-  "downloadsMarkCachingProgress": "Сохранение в офлайн-кэш, {percent}%",
   "downloadsMarkDone": "Скачано",
   "downloadsMarkFailed": "Не удалось скачать: {reason}",
   "downloadsMarkProgress": "Скачивается, {percent}%",

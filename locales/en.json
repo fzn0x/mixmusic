@@ -5001,19 +5001,6 @@
   "@downloadsMarkCachedMerged": {
     "description": "Mark on a track's row and its tooltip when kept in the offline cache while merged with downloads."
   },
-  "downloadsMarkCaching": "Caching offline",
-  "@downloadsMarkCaching": {
-    "description": "Mark on a track's row and its tooltip while its audio streams into the offline cache."
-  },
-  "downloadsMarkCachingProgress": "Caching offline, {percent}%",
-  "@downloadsMarkCachingProgress": {
-    "description": "Mark on a track's row while its audio streams into the offline cache.",
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
   "downloadsMarkDone": "Downloaded",
   "@downloadsMarkDone": {
     "description": "Mark on a track's row and its tooltip."

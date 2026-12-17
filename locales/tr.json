@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Beğenilen şarkılar",
   "downloadsMarkCached": "Çevrimdışı önbellekte",
   "downloadsMarkCachedMerged": "İndirilenler klasöründe çevrimdışı önbellekte",
-  "downloadsMarkCaching": "Çevrimdışı önbelleğe alınıyor",
-  "downloadsMarkCachingProgress": "Çevrimdışı önbelleğe alınıyor, %{percent}",
   "downloadsMarkDone": "İndirildi",
   "downloadsMarkFailed": "İndirilemedi: {reason}",
   "downloadsMarkProgress": "İndiriliyor, %{percent}",

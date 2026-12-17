@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "পছন্দের গান",
   "downloadsMarkCached": "অফলাইন ক্যাশে সংরক্ষিত",
   "downloadsMarkCachedMerged": "ডাউনলোড ফোল্ডারে অফলাইন ক্যাশে সংরক্ষিত",
-  "downloadsMarkCaching": "অফলাইন ক্যাশে সংরক্ষণ করা হচ্ছে",
-  "downloadsMarkCachingProgress": "অফলাইন ক্যাশে সংরক্ষণ করা হচ্ছে, {percent}%",
   "downloadsMarkDone": "ডাউনলোড হয়েছে",
   "downloadsMarkFailed": "ডাউনলোড করা যায়নি: {reason}",
   "downloadsMarkProgress": "ডাউনলোড হচ্ছে, {percent}%",

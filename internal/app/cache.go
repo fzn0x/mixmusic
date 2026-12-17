@@ -11,7 +11,10 @@ import (
 	"github.com/egoist/mygo"
 
 	"github.com/fzn0x/mixmusic/internal/downloads"
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/sources"
 	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -105,13 +108,117 @@ type MoveCacheResult struct {
 // CacheFolder returns the active directory storing cached audio.
 func (s *System) CacheFolder() string { return s.a.cache.Folder() }
 
-// CacheSnapshot returns an immutable view of video IDs stored in or streaming
-// into the offline audio cache.
+// CacheSnapshot returns the last built immutable view of exact keys stored in
+// the offline audio cache without touching the filesystem.
 func (s *System) CacheSnapshot() *stream.CacheSnapshot { return s.a.cache.Snapshot() }
 
-// WatchCache notifies fn whenever cached or in-progress tracks change, until
+// WatchCache notifies fn whenever the set of cached tracks changes, until
 // cancel is called.
 func (s *System) WatchCache(fn func()) (cancel func()) { return s.a.cache.Watch(fn) }
+
+// TrackCacheKeys returns, using only in-memory state, the audio key checked
+// against downloads and the exact offline cache key that playback would use
+// for t under set (and now when t is the actively playing entry).
+func (s *System) TrackCacheKeys(t media.Track, now *player.Source, snap *stream.CacheSnapshot, set settings.Settings) (audioKey, cacheKey string) {
+	return s.a.trackCacheKeys(t, now, snap, set)
+}
+
+func (a *App) trackCacheKeys(t media.Track, now *player.Source, snap *stream.CacheSnapshot, set settings.Settings) (audioKey, cacheKey string) {
+	if a == nil || t.Source == media.SourceFile {
+		return "", ""
+	}
+	if now != nil {
+		if now.Mode != player.ModeStream || now.Live || now.File || strings.HasSuffix(now.URL, stream.SignedOutSuffix) {
+			return "", ""
+		}
+	}
+	if t.Source == media.SourceServer {
+		c := a.serverConnection()
+		_, native, err := media.ParseID(t.ID)
+		if c == nil || err != nil {
+			return "", ""
+		}
+		return "", serverCacheKey(c, native, sources.Quality(set.ServerQuality))
+	}
+	if t.Source.FromPlugin() {
+		_, native, err := media.ParseID(t.ID)
+		if err != nil {
+			return "", ""
+		}
+		if key := pluginCacheKey(t.Source, native); snap != nil && snap.Has(key) {
+			return "", key
+		}
+		if now == nil && !a.pluginUsesRecording(t, native) {
+			return "", ""
+		}
+	}
+	if t.Source == media.SourceSpotify && t.IsEpisode() {
+		return "", ""
+	}
+	video := a.knownVideoID(t, now)
+	if video == "" {
+		return "", ""
+	}
+	if now != nil {
+		plays := a.audioKeyOf(t, now, video)
+		if set.Surround && now.SurroundURL != "" {
+			return plays, stream.SurroundKey(plays)
+		}
+		return plays, plays
+	}
+	plays := video
+	if want := set.AudioLanguage; want != "" {
+		wantKey := stream.AudioKey(video, want)
+		if st, ok := a.knownStream(wantKey); ok {
+			plays = stream.AudioKey(video, st.Track)
+		} else if a.downloads != nil && a.downloads.Snapshot().HasVideo(wantKey) {
+			plays = wantKey
+		} else if found, ok := snap.FindTrack(video, want); ok {
+			plays = found
+		} else {
+			plays = wantKey
+		}
+	}
+	if set.Surround && !onPhone {
+		return plays, stream.SurroundKey(plays)
+	}
+	return plays, plays
+}
+
+func (a *App) knownStream(key string) (stream.Stream, bool) {
+	if a.resolver == nil {
+		return stream.Stream{}, false
+	}
+	return a.resolver.Known(key)
+}
+
+func (a *App) pluginUsesRecording(t media.Track, native string) bool {
+	if s, ok := a.musicPlugins.get(t.Source); ok && s.Stream == nil {
+		return true
+	}
+	f, ok := a.musicPlugins.lastFound(t.Source, native)
+	return ok && f.none
+}
+
+func (a *App) knownVideoID(t media.Track, now *player.Source) string {
+	if now != nil && now.Track.ID != "" {
+		if src, id, err := media.ParseID(now.Track.ID); err == nil && src == media.SourceYouTube && stream.ValidVideoID(id) {
+			return id
+		}
+		return ""
+	}
+	if src, id, err := media.ParseID(t.ID); err == nil && src == media.SourceYouTube && stream.ValidVideoID(id) {
+		return id
+	}
+	if a.matcher != nil {
+		if yt, ok := a.matcher.Matched(t); ok {
+			if src, id, err := media.ParseID(yt.ID); err == nil && src == media.SourceYouTube && stream.ValidVideoID(id) {
+				return id
+			}
+		}
+	}
+	return ""
+}
 
 // DefaultCacheFolder returns the system default directory for cached audio.
 func (s *System) DefaultCacheFolder() string { return s.a.defaultCacheDir() }

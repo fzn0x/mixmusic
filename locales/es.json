@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Canciones que te gustan",
   "downloadsMarkCached": "En caché sin conexión",
   "downloadsMarkCachedMerged": "En caché sin conexión en la carpeta de descargas",
-  "downloadsMarkCaching": "Guardando en caché sin conexión",
-  "downloadsMarkCachingProgress": "Guardando en caché sin conexión, {percent}%",
   "downloadsMarkDone": "Descargada",
   "downloadsMarkFailed": "No se pudo descargar: {reason}",
   "downloadsMarkProgress": "Descargando, {percent} %",

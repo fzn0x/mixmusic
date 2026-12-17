@@ -4,16 +4,69 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/locales"
 )
+
+func waitShellCache(t *testing.T, s *shell, desc string, want func(*stream.CacheSnapshot) bool) *stream.CacheSnapshot {
+	t.Helper()
+	if snap := s.svc.System.CacheSnapshot(); want(snap) {
+		return snap
+	}
+	ch := make(chan struct{}, 1)
+	stop := s.svc.System.WatchCache(func() {
+		select {
+		case ch <- struct{}{}:
+		default:
+		}
+	})
+	defer stop()
+	deadline := time.After(5 * time.Second)
+	for {
+		if snap := s.svc.System.CacheSnapshot(); want(snap) {
+			return snap
+		}
+		select {
+		case <-ch:
+		case <-deadline:
+			t.Fatalf("timed out waiting for shell cache snapshot: %s", desc)
+		}
+	}
+}
+
+func waitLocalCache(t *testing.T, c *stream.Cache, desc string, want func(*stream.CacheSnapshot) bool) *stream.CacheSnapshot {
+	t.Helper()
+	if snap := c.Snapshot(); want(snap) {
+		return snap
+	}
+	ch := make(chan struct{}, 1)
+	stop := c.Watch(func() {
+		select {
+		case ch <- struct{}{}:
+		default:
+		}
+	})
+	defer stop()
+	deadline := time.After(5 * time.Second)
+	for {
+		if snap := c.Snapshot(); want(snap) {
+			return snap
+		}
+		select {
+		case <-ch:
+		case <-deadline:
+			t.Fatalf("timed out waiting for local cache snapshot: %s", desc)
+		}
+	}
+}
 
 func TestCacheMarkStates(t *testing.T) {
 	// Empty shell shows no offline marks.
@@ -61,6 +114,10 @@ func TestCacheMarkStates(t *testing.T) {
 		o.DownloadsDir = dlDir
 		o.CacheDir = cacheDir
 	})
+	waitShellCache(t, s, "initial scan", func(snap *stream.CacheSnapshot) bool {
+		return snap.Has("ccccccccccc")
+	})
+
 	cachedTrack := testTrack("yt:ccccccccccc", "Risingson", "Massive Attack", "Mezzanine", media.SourceYouTube)
 	uncachedTrack := testTrack("yt:ddddddddddd", "Inertia Creeps", "Massive Attack", "Mezzanine", media.SourceYouTube)
 	spDownloaded := testTrack("sp:dlmatch0001", "Teardrop (Spotify)", "Massive Attack", "Mezzanine", media.SourceSpotify)
@@ -98,17 +155,14 @@ func TestCacheMarkStates(t *testing.T) {
 	}
 	s.set.CacheWithDownloads = false
 
-	// Clearing the cache notifies WatchCache and removes cached marks while
+	// Clearing the cache updates asynchronously and removes cached marks while
 	// leaving downloads intact.
-	var watched atomic.Int32
-	stop := s.svc.System.WatchCache(func() { watched.Add(1) })
-	t.Cleanup(stop)
 	if err := s.svc.System.ClearCache(); err != nil {
 		t.Fatal(err)
 	}
-	if watched.Load() == 0 {
-		t.Error("ClearCache did not notify WatchCache")
-	}
+	waitShellCache(t, s, "cleared", func(snap *stream.CacheSnapshot) bool {
+		return !snap.Has("ccccccccccc")
+	})
 	tt.Frame()
 	if got := countLabel(locales.DownloadsMarkCached()); got != 0 {
 		t.Errorf("Cached marks after ClearCache = %d, want 0", got)
@@ -118,36 +172,139 @@ func TestCacheMarkStates(t *testing.T) {
 	}
 }
 
-func TestCacheMarkLiveWriting(t *testing.T) {
-	s := newTestShell(t)
-	cache := stream.NewCache(t.TempDir(), 1<<20)
-	tr := testTrack("yt:fffffffffff", "Dissolved Girl", "Massive Attack", "Mezzanine", media.SourceYouTube)
-
-	cp := cache.Begin("fffffffffff", "audio/webm", 10)
-	if cp == nil {
-		t.Fatal("Begin returned nil")
-	}
-	t.Cleanup(cp.Abort)
-
-	var snap *stream.CacheSnapshot
-	render := func() []string {
-		s.cacheSnap = snap
+func TestCacheMarkColumnReservation(t *testing.T) {
+	measureAfter := func(draw func(c *ui.Context)) float32 {
+		t.Helper()
 		tt := ui.NewTester(func(c *ui.Context) {
-			s.downloadMark(c, "mark", tr, false)
+			ui.Row(c).Gap(6).Children(func() {
+				if draw != nil {
+					draw(c)
+				}
+				ui.Text(c, "after")
+			})
+		}, 200, 40)
+		tt.Frame()
+		r, ok := tt.Find("after")
+		if !ok {
+			t.Fatal("missing sentinel text")
+		}
+		return r.X
+	}
+
+	baseline := measureAfter(nil)
+	cached := testTrack("yt:ccccccccccc", "Risingson", "Massive Attack", "Mezzanine", media.SourceYouTube)
+	uncached := testTrack("yt:ddddddddddd", "Inertia Creeps", "Massive Attack", "Mezzanine", media.SourceYouTube)
+
+	// Without downloads, only cached rows take mark width.
+	cacheOnly := newTestShell(t)
+	c := stream.NewCache(t.TempDir(), 1<<20)
+	t.Cleanup(c.Close)
+	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
+	snap := waitLocalCache(t, c, "cached track", func(s *stream.CacheSnapshot) bool {
+		return s.Has("ccccccccccc")
+	})
+	cacheOnly.cacheSnap = snap
+
+	if x := measureAfter(func(ctx *ui.Context) { cacheOnly.downloadMark(ctx, "m", uncached, false) }); x != baseline {
+		t.Errorf("uncached row reserved width without downloads: after.X=%v, baseline=%v", x, baseline)
+	}
+	if x := measureAfter(func(ctx *ui.Context) { cacheOnly.downloadMark(ctx, "m", cached, false) }); x <= baseline {
+		t.Errorf("cached row did not draw mark: after.X=%v, baseline=%v", x, baseline)
+	}
+
+	// With downloads, rows still reserve the column so icons stay aligned.
+	dlDir := seedDownloads(t, keptTracks[0])
+	withDL := newTestShellOf(t, func(o *app.Options) { o.DownloadsDir = dlDir })
+	withDL.cacheSnap = snap
+
+	xDone := measureAfter(func(ctx *ui.Context) { withDL.downloadMark(ctx, "m", keptTracks[0], false) })
+	xCached := measureAfter(func(ctx *ui.Context) { withDL.downloadMark(ctx, "m", cached, false) })
+	xUncached := measureAfter(func(ctx *ui.Context) { withDL.downloadMark(ctx, "m", uncached, false) })
+	if xDone <= baseline || xCached != xDone || xUncached != xDone {
+		t.Errorf("download column misaligned: baseline=%v done=%v cached=%v uncached=%v", baseline, xDone, xCached, xUncached)
+	}
+	if x := measureAfter(func(ctx *ui.Context) { withDL.downloadMarkInline(ctx, "m", uncached, false) }); x != baseline {
+		t.Errorf("inline mark reserved width for uncached row: after.X=%v, baseline=%v", x, baseline)
+	}
+}
+
+func TestCacheMarkNoWritingRingAndVariants(t *testing.T) {
+	s := newTestShell(t)
+	c := stream.NewCache(t.TempDir(), 1<<20)
+	t.Cleanup(c.Close)
+
+	trF := testTrack("yt:fffffffffff", "Dissolved Girl", "Massive Attack", "Mezzanine", media.SourceYouTube)
+	trE := testTrack("yt:eeeeeeeeeee", "Exchange", "Massive Attack", "Mezzanine", media.SourceYouTube)
+	trG := testTrack("yt:ggggggggggg", "Black Milk", "Massive Attack", "Mezzanine", media.SourceYouTube)
+
+	render := func(tr media.Track, inline bool) []string {
+		tt := ui.NewTester(func(ctx *ui.Context) {
+			if inline {
+				s.downloadMarkInline(ctx, "mark", tr, false)
+			} else {
+				s.downloadMark(ctx, "mark", tr, false)
+			}
 		}, 120, 40)
 		tt.Frame()
 		return tt.Texts()
 	}
 
-	snap = cache.Snapshot()
-	if texts := render(); len(texts) != 1 || texts[0] != locales.DownloadsMarkCaching() {
-		t.Fatalf("at Begin: texts = %q, want [%q]", texts, locales.DownloadsMarkCaching())
+	// An open capture shows no caching ring.
+	cp := c.Begin(stream.SurroundKey("fffffffffff"), "audio/mp4", 4)
+	if cp == nil {
+		t.Fatal("Begin returned nil")
+	}
+	t.Cleanup(cp.Abort)
+	s.cacheSnap = c.Snapshot()
+	if texts := render(trF, false); len(texts) != 0 {
+		t.Fatalf("at Begin: texts = %q, want empty", texts)
 	}
 
-	cp.Write([]byte("0123456789"))
+	cp.Write([]byte("data"))
 	cp.Commit()
-	snap = cache.Snapshot()
-	if texts := render(); len(texts) != 1 || texts[0] != locales.DownloadsMarkCached() {
-		t.Fatalf("after Commit: texts = %q, want [%q]", texts, locales.DownloadsMarkCached())
+	c.Put(stream.AudioKey("eeeeeeeeeee", "es-US"), "audio/webm", []byte("data"))
+	c.Put(stream.AACKey("ggggggggggg"), "audio/mp4", []byte("data"))
+	s.cacheSnap = waitLocalCache(t, c, "variants committed", func(snap *stream.CacheSnapshot) bool {
+		return snap.Has(stream.SurroundKey("fffffffffff")) &&
+			snap.Has(stream.AudioKey("eeeeeeeeeee", "es-US")) &&
+			snap.Has(stream.AACKey("ggggggggggg"))
+	})
+
+	// Under default settings (original audio, surround off), none match.
+	for _, tr := range []media.Track{trF, trE, trG} {
+		if texts := render(tr, false); len(texts) != 0 {
+			t.Errorf("default settings showed mark for variant-only %s: %q", tr.ID, texts)
+		}
+	}
+
+	// Surround enabled matches .5.1 only.
+	s.set.Surround = true
+	if texts := render(trF, false); len(texts) != 1 || texts[0] != locales.DownloadsMarkCached() {
+		t.Errorf("surround enabled on .5.1: texts = %q, want [%q]", texts, locales.DownloadsMarkCached())
+	}
+	if texts := render(trE, false); len(texts) != 0 {
+		t.Errorf("surround enabled on stereo .es-US: texts = %q, want empty", texts)
+	}
+	s.set.Surround = false
+
+	// Audio language es matches .es-US, while fr does not.
+	s.set.AudioLanguage = "es"
+	if texts := render(trE, false); len(texts) != 1 || texts[0] != locales.DownloadsMarkCached() {
+		t.Errorf("language es on .es-US: texts = %q, want [%q]", texts, locales.DownloadsMarkCached())
+	}
+	s.set.AudioLanguage = "fr"
+	if texts := render(trE, false); len(texts) != 0 {
+		t.Errorf("language fr on .es-US: texts = %q, want empty", texts)
+	}
+	s.set.AudioLanguage = ""
+
+	// Player bar inline mark follows the actively playing source variant.
+	s.st = player.State{
+		Queue:  []player.Item{{UID: "1", Track: trE}},
+		Index:  0,
+		Source: &player.Source{Mode: player.ModeStream, URL: "http://stream.localhost/yt/eeeeeeeeeee.es-US", Track: trE},
+	}
+	if texts := render(trE, true); len(texts) != 1 || texts[0] != locales.DownloadsMarkCached() {
+		t.Errorf("inline active .es-US source: texts = %q, want [%q]", texts, locales.DownloadsMarkCached())
 	}
 }

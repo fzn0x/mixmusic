@@ -5,7 +5,7 @@ package app
 import (
 	"context"
 	"path/filepath"
-	"sync"
+	"sync/atomic"
 
 	"github.com/egoist/mygo"
 
@@ -21,6 +21,7 @@ type Downloads struct{ a *App }
 // openDownloads opens the downloads in the folder of the settings, else
 // opts.DownloadsDir, else the data folder's.
 func (a *App) openDownloads(folder string) {
+	a.stopDownloadsWatch()
 	// A folder the user chose must be there: it may be on a drive that
 	// isn't plugged in.
 	chosen := folder != ""
@@ -32,27 +33,49 @@ func (a *App) openDownloads(folder string) {
 		Hides: a.hidesExplicit, Done: a.downloadDone, Language: a.audioLanguage}
 	a.downloads = downloads.Open(folder, o)
 	a.proxy.Kept = a.downloads
-	// When the offline cache shares the downloads audio folder, a promoted
-	// cache file stays at the same path and moves into the downloads index
-	// right after Cache.Take. Drop the cached snapshot whenever downloaded
-	// track count or byte size changes (skipping per-tick progress updates).
-	var syncMu sync.Mutex
-	dl := a.downloads
-	initSt := dl.Snapshot().Status()
-	lastTracks, lastBytes := initSt.Tracks, initSt.Bytes
-	dl.Watch(func() {
-		st := dl.Snapshot().Status()
-		syncMu.Lock()
-		changed := st.Tracks != lastTracks || st.Bytes != lastBytes
-		if changed {
-			lastTracks, lastBytes = st.Tracks, st.Bytes
+	a.watchDownloads(a.downloads)
+	keepOutOfBackup(folder)
+}
+
+// watchDownloads invalidates the offline cache snapshot when dl's snapshot
+// version changes while sharing the downloads audio folder. A promoted cache
+// file stays at the same path and enters the downloads index right after
+// Cache.Take; Version ignores per-tick progress updates.
+func (a *App) watchDownloads(dl *downloads.Manager) {
+	var lastVersion atomic.Uint64
+	lastVersion.Store(dl.Snapshot().Version())
+	stop := dl.Watch(func() {
+		v := dl.Snapshot().Version()
+		for {
+			cur := lastVersion.Load()
+			if v <= cur {
+				return
+			}
+			if lastVersion.CompareAndSwap(cur, v) {
+				break
+			}
 		}
-		syncMu.Unlock()
-		if changed && a.cache != nil && a.settings.Get().Clean().CacheWithDownloads {
+		if a.cache != nil && a.settings != nil && a.settings.Get().Clean().CacheWithDownloads {
 			a.cache.Invalidate()
 		}
 	})
-	keepOutOfBackup(folder)
+	a.mu.Lock()
+	prev := a.stopDownloads
+	a.stopDownloads = stop
+	a.mu.Unlock()
+	if prev != nil {
+		prev()
+	}
+}
+
+func (a *App) stopDownloadsWatch() {
+	a.mu.Lock()
+	stop := a.stopDownloads
+	a.stopDownloads = nil
+	a.mu.Unlock()
+	if stop != nil {
+		stop()
+	}
 }
 
 // hidesExplicit reports whether the settings hide t, an explicit song or

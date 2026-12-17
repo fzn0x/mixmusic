@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Харесани песни",
   "downloadsMarkCached": "Кеширано офлайн",
   "downloadsMarkCachedMerged": "Кеширано офлайн в папката за изтегляния",
-  "downloadsMarkCaching": "Кеширане офлайн",
-  "downloadsMarkCachingProgress": "Кеширане офлайн, {percent}%",
   "downloadsMarkDone": "Изтеглено",
   "downloadsMarkFailed": "Не можа да се изтегли: {reason}",
   "downloadsMarkProgress": "Изтегля се, {percent}%",

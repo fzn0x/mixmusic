@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Leuk gevonden nummers",
   "downloadsMarkCached": "Offline in cache",
   "downloadsMarkCachedMerged": "Offline in cache in de map met downloads",
-  "downloadsMarkCaching": "Offline opslaan in cache",
-  "downloadsMarkCachingProgress": "Offline opslaan in cache, {percent}%",
   "downloadsMarkDone": "Gedownload",
   "downloadsMarkFailed": "Kon niet downloaden: {reason}",
   "downloadsMarkProgress": "Downloaden, {percent}%",

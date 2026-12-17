@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "الأغاني المعجب بها",
   "downloadsMarkCached": "مخزّن مؤقتًا دون اتصال",
   "downloadsMarkCachedMerged": "مخزّن مؤقتًا دون اتصال في مجلد التنزيلات",
-  "downloadsMarkCaching": "جارٍ التخزين المؤقت دون اتصال",
-  "downloadsMarkCachingProgress": "جارٍ التخزين المؤقت دون اتصال، {percent}%",
   "downloadsMarkDone": "تم التنزيل",
   "downloadsMarkFailed": "تعذّر التنزيل: {reason}",
   "downloadsMarkProgress": "جارٍ التنزيل، {percent}%",

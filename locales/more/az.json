@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Bəyənilən mahnılar",
   "downloadsMarkCached": "Oflayn keşdə saxlanılıb",
   "downloadsMarkCachedMerged": "Endirmələr qovluğunda oflayn keşdə saxlanılıb",
-  "downloadsMarkCaching": "Oflayn keşlənir",
-  "downloadsMarkCachingProgress": "Oflayn keşlənir, {percent}%",
   "downloadsMarkDone": "Endirilib",
   "downloadsMarkFailed": "Endirmək alınmadı: {reason}",
   "downloadsMarkProgress": "Endirilir, {percent}%",

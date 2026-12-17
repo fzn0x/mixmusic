@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Këngët e pëlqyera",
   "downloadsMarkCached": "Në memorien e përkohshme jashtë linje",
   "downloadsMarkCachedMerged": "Në memorien e përkohshme jashtë linje në dosjen e shkarkimeve",
-  "downloadsMarkCaching": "Duke ruajtur në memorien e përkohshme jashtë linje",
-  "downloadsMarkCachingProgress": "Duke ruajtur në memorien e përkohshme jashtë linje, {percent}%",
   "downloadsMarkDone": "E shkarkuar",
   "downloadsMarkFailed": "Nuk u shkarkua dot: {reason}",
   "downloadsMarkProgress": "Po shkarkohet, {percent}%",

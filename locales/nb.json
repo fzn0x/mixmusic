@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Likte låter",
   "downloadsMarkCached": "Hurtigbufret frakoblet",
   "downloadsMarkCachedMerged": "Hurtigbufret frakoblet i nedlastingsmappen",
-  "downloadsMarkCaching": "Hurtigbufrer frakoblet",
-  "downloadsMarkCachingProgress": "Hurtigbufrer frakoblet, {percent} %",
   "downloadsMarkDone": "Lastet ned",
   "downloadsMarkFailed": "Kunne ikke laste ned: {reason}",
   "downloadsMarkProgress": "Laster ned, {percent} %",

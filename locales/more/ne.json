@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "मन परेका गीतहरू",
   "downloadsMarkCached": "अफलाइन क्यासमा सुरक्षित",
   "downloadsMarkCachedMerged": "डाउनलोड फोल्डरमा अफलाइन क्यासमा सुरक्षित",
-  "downloadsMarkCaching": "अफलाइन क्यास हुँदैछ",
-  "downloadsMarkCachingProgress": "अफलाइन क्यास हुँदैछ, {percent}%",
   "downloadsMarkDone": "डाउनलोड भयो",
   "downloadsMarkFailed": "डाउनलोड गर्न सकिएन: {reason}",
   "downloadsMarkProgress": "डाउनलोड हुँदैछ, {percent}%",

@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Вподобані пісні",
   "downloadsMarkCached": "В офлайн-кеші",
   "downloadsMarkCachedMerged": "В офлайн-кеші в папці завантажень",
-  "downloadsMarkCaching": "Збереження в офлайн-кеш",
-  "downloadsMarkCachingProgress": "Збереження в офлайн-кеш, {percent}%",
   "downloadsMarkDone": "Завантажено",
   "downloadsMarkFailed": "Не вдалося завантажити: {reason}",
   "downloadsMarkProgress": "Завантаження, {percent}%",

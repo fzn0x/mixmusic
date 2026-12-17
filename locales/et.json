@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Meeldivad laulud",
   "downloadsMarkCached": "Võrguühenduseta vahemälus",
   "downloadsMarkCachedMerged": "Võrguühenduseta vahemälus allalaadimiste kaustas",
-  "downloadsMarkCaching": "Salvestamine võrguühenduseta vahemällu",
-  "downloadsMarkCachingProgress": "Salvestamine võrguühenduseta vahemällu, {percent}%",
   "downloadsMarkDone": "Alla laaditud",
   "downloadsMarkFailed": "Allalaadimine ebaõnnestus: {reason}",
   "downloadsMarkProgress": "Allalaadimine, {percent}%",

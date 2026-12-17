@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -17,15 +18,15 @@ import (
 	"time"
 )
 
-// CacheSnapshot is an immutable point-in-time view of which YouTube video IDs
-// are stored in the offline audio cache or actively streaming into it.
+// CacheSnapshot is an immutable point-in-time view of the exact keys stored in
+// the offline audio cache.
 type CacheSnapshot struct {
 	version uint64
 	cached  map[string]struct{}
-	writing map[string]float64
+	tracks  map[string][]string
 }
 
-// Version increases whenever cached or in-progress tracks change.
+// Version increases whenever the set of cached keys changes.
 func (s *CacheSnapshot) Version() uint64 {
 	if s == nil {
 		return 0
@@ -33,33 +34,40 @@ func (s *CacheSnapshot) Version() uint64 {
 	return s.version
 }
 
-// Any reports whether the cache holds or is currently writing any track.
+// Any reports whether the cache holds any track.
 func (s *CacheSnapshot) Any() bool {
-	return s != nil && (len(s.cached) > 0 || len(s.writing) > 0)
+	return s != nil && len(s.cached) > 0
 }
 
-// Has reports whether videoID has a completed cached audio file.
-func (s *CacheSnapshot) Has(videoID string) bool {
-	if s == nil || videoID == "" {
+// Has reports whether key has a completed cached audio file.
+func (s *CacheSnapshot) Has(key string) bool {
+	if s == nil || key == "" {
 		return false
 	}
-	_, ok := s.cached[videoID]
+	_, ok := s.cached[key]
 	return ok
 }
 
-// Writing reports whether videoID is currently streaming into the cache, along
-// with its fractional progress in [0, 1] (or -1 when unknown).
-func (s *CacheSnapshot) Writing(videoID string) (progress float64, ok bool) {
-	if s == nil || videoID == "" {
-		return 0, false
+// FindTrack returns the audio key of the cached non-original audio track of
+// videoID that best answers want (a track ID or language), matching
+// Cache.FindTrack without touching the filesystem.
+func (s *CacheSnapshot) FindTrack(videoID, want string) (string, bool) {
+	if s == nil || want == "" || !ValidVideoID(videoID) {
+		return "", false
 	}
-	p, ok := s.writing[videoID]
-	return p, ok
-}
-
-type activeCapture struct {
-	video    string
-	progress float64
+	if exact := AudioKey(videoID, want); s.Has(exact) {
+		return exact, true
+	}
+	best, rank := "", 0
+	for _, track := range s.tracks[videoID] {
+		if r := trackMatch(want, track); r > rank || r == rank && r > 0 && track < best {
+			best, rank = track, r
+		}
+	}
+	if rank == 0 {
+		return "", false
+	}
+	return AudioKey(videoID, best), true
 }
 
 // Unlimited is the cache byte limit that keeps every cached track without
@@ -79,9 +87,12 @@ type Cache struct {
 	protected  func(dir, name string) bool
 	indexDirty bool
 	dirGen     uint64
+	scanning   bool
+	scanDone   chan struct{}
+	closed     bool
 	indexed    map[string]struct{}
-	active     map[*capture]activeCapture
 	version    uint64
+	started    atomic.Bool
 	snap       atomic.Pointer[CacheSnapshot]
 	watchers   map[int]func()
 	nextWatch  int
@@ -115,11 +126,27 @@ func TrackKey(prefix, track string) string {
 // NewCache returns a cache in dir of at most limit bytes; 0 caches nothing,
 // and Unlimited keeps every track.
 func NewCache(dir string, limit int64) *Cache {
-	return &Cache{dir: dir, rootDir: dir, limit: limit, indexDirty: true}
+	c := &Cache{dir: dir, rootDir: dir, limit: limit, indexDirty: true}
+	c.snap.Store(&CacheSnapshot{})
+	return c
 }
 
-// Watch calls fn (from any goroutine) whenever a track starts or finishes
-// caching, is promoted to downloads, pruned, cleared, or the cache folder
+// Close stops scheduling background snapshot scans and waits for any active
+// scan to finish.
+func (c *Cache) Close() {
+	if c == nil {
+		return
+	}
+	c.mu.Lock()
+	c.closed = true
+	done := c.scanDone
+	c.mu.Unlock()
+	if done != nil {
+		<-done
+	}
+}
+
+// Watch calls fn (from any goroutine) whenever the set of cached tracks
 // changes, until cancel is called.
 func (c *Cache) Watch(fn func()) (cancel func()) {
 	if c == nil || fn == nil {
@@ -132,6 +159,10 @@ func (c *Cache) Watch(fn func()) (cancel func()) {
 	id := c.nextWatch
 	c.nextWatch++
 	c.watchers[id] = fn
+	c.started.Store(true)
+	if c.indexDirty {
+		c.scheduleScanLocked()
+	}
 	c.mu.Unlock()
 	return func() {
 		c.mu.Lock()
@@ -142,7 +173,7 @@ func (c *Cache) Watch(fn func()) (cancel func()) {
 
 func (c *Cache) notify() {
 	c.mu.Lock()
-	if len(c.watchers) == 0 {
+	if c.closed || len(c.watchers) == 0 {
 		c.mu.Unlock()
 		return
 	}
@@ -156,82 +187,131 @@ func (c *Cache) notify() {
 	}
 }
 
-// publishLocked stores a new immutable CacheSnapshot when the disk index is
-// clean, or drops snap so the next Snapshot() rebuilds lazily. Caller holds mu.
+// publishLocked stores a new immutable CacheSnapshot from c.indexed.
+// Caller holds mu.
 func (c *Cache) publishLocked() {
 	c.version++
-	if c.indexDirty {
-		c.snap.Store(nil)
-		return
-	}
-	cached := make(map[string]struct{}, len(c.indexed))
-	for id := range c.indexed {
-		cached[id] = struct{}{}
-	}
-	var writing map[string]float64
-	if len(c.active) > 0 {
-		writing = make(map[string]float64, len(c.active))
-		for _, a := range c.active {
-			if prev, exists := writing[a.video]; !exists || a.progress > prev {
-				writing[a.video] = a.progress
-			}
+	cached := maps.Clone(c.indexed)
+	var tracks map[string][]string
+	for key := range cached {
+		if !ValidKey(key) {
+			continue
 		}
+		videoID, track := SplitKey(key)
+		if track == "" {
+			continue
+		}
+		if tracks == nil {
+			tracks = map[string][]string{}
+		}
+		tracks[videoID] = append(tracks[videoID], track)
 	}
-	c.snap.Store(&CacheSnapshot{version: c.version, cached: cached, writing: writing})
+	for _, list := range tracks {
+		slices.Sort(list)
+	}
+	c.snap.Store(&CacheSnapshot{version: c.version, cached: cached, tracks: tracks})
 }
 
-// Invalidate marks the on-disk index dirty and notifies watchers.
+func (c *Cache) invalidateLocked() {
+	c.indexDirty = true
+	c.dirGen++
+	if c.started.Load() {
+		c.scheduleScanLocked()
+	}
+}
+
+func (c *Cache) scheduleScanLocked() {
+	if c.scanning || c.closed {
+		return
+	}
+	done := make(chan struct{})
+	c.scanning = true
+	c.scanDone = done
+	go func() {
+		if c.runScan(done) {
+			c.notify()
+		}
+	}()
+}
+
+func (c *Cache) runScan(done chan struct{}) bool {
+	defer close(done)
+	for {
+		c.mu.Lock()
+		if c.closed || !c.indexDirty {
+			c.scanning = false
+			c.scanDone = nil
+			c.mu.Unlock()
+			return false
+		}
+		gen := c.dirGen
+		dir := c.dir
+		protected := c.protected
+		c.mu.Unlock()
+
+		scanned := scanCacheKeys(dir, protected)
+
+		c.mu.Lock()
+		if c.closed {
+			c.scanning = false
+			c.scanDone = nil
+			c.mu.Unlock()
+			return false
+		}
+		if c.dirGen != gen {
+			// Another invalidation arrived while scanning; rescan before exiting.
+			c.mu.Unlock()
+			continue
+		}
+		changed := !maps.Equal(c.indexed, scanned)
+		c.indexed = scanned
+		c.indexDirty = false
+		if changed {
+			c.publishLocked()
+		}
+		c.scanning = false
+		c.scanDone = nil
+		c.mu.Unlock()
+		return changed
+	}
+}
+
+// Invalidate marks the on-disk index dirty and schedules a coalesced
+// background rebuild when the cache is observed. Watchers are notified once
+// the rebuild finds a changed set of cached keys.
 func (c *Cache) Invalidate() {
 	if c == nil {
 		return
 	}
 	c.mu.Lock()
-	c.indexDirty = true
-	c.dirGen++
-	c.publishLocked()
+	c.invalidateLocked()
 	c.mu.Unlock()
-	c.notify()
 }
 
-// Snapshot returns an immutable view of cached and actively-caching video IDs
-// without touching the filesystem on steady-state UI frames.
+// Snapshot returns the last built immutable view of cached keys without
+// touching the filesystem. On the first call it starts a background scan if
+// the index is dirty, keeping the previous snapshot available until it finishes.
 func (c *Cache) Snapshot() *CacheSnapshot {
 	if c == nil {
 		return nil
 	}
+	if !c.started.Load() {
+		c.mu.Lock()
+		if !c.started.Load() {
+			c.started.Store(true)
+			if c.indexDirty {
+				c.scheduleScanLocked()
+			}
+		}
+		c.mu.Unlock()
+	}
 	if s := c.snap.Load(); s != nil {
 		return s
 	}
-	c.mu.Lock()
-	gen := c.dirGen
-	c.mu.Unlock()
-
-	scanned := c.scanVideoIDs()
-
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.dirGen == gen {
-		c.indexed = scanned
-		c.indexDirty = false
-		c.publishLocked()
-		return c.snap.Load()
-	}
-	var writing map[string]float64
-	if len(c.active) > 0 {
-		writing = make(map[string]float64, len(c.active))
-		for _, a := range c.active {
-			if prev, exists := writing[a.video]; !exists || a.progress > prev {
-				writing[a.video] = a.progress
-			}
-		}
-	}
-	return &CacheSnapshot{version: c.version, cached: scanned, writing: writing}
+	return &CacheSnapshot{}
 }
 
-func (c *Cache) scanVideoIDs() map[string]struct{} {
-	c.mu.Lock()
-	dir, protected := c.dir, c.protected
-	c.mu.Unlock()
+func scanCacheKeys(dir string, protected func(dir, name string) bool) map[string]struct{} {
 	if dir == "" {
 		return nil
 	}
@@ -245,14 +325,14 @@ func (c *Cache) scanVideoIDs() map[string]struct{} {
 		if e.IsDir() || strings.HasPrefix(name, ".") || !e.Type().IsRegular() {
 			continue
 		}
-		id, ok := cacheVideoID(name)
+		key, ok := cacheKey(name)
 		if !ok {
 			continue
 		}
 		if protected != nil && protected(dir, name) {
 			continue
 		}
-		scanned[id] = struct{}{}
+		scanned[key] = struct{}{}
 	}
 	return scanned
 }
@@ -271,14 +351,14 @@ func (c *Cache) SetDir(dir, rootDir string, mustExist bool) {
 		rootDir = dir
 	}
 	c.mu.Lock()
+	changed := c.dir != dir
 	c.dir = dir
 	c.rootDir = rootDir
 	c.mustExist = mustExist
-	c.indexDirty = true
-	c.dirGen++
-	c.publishLocked()
+	if changed {
+		c.invalidateLocked()
+	}
 	c.mu.Unlock()
-	c.notify()
 }
 
 // SetProtected sets a predicate that reports whether a file name inside dir
@@ -287,11 +367,8 @@ func (c *Cache) SetDir(dir, rootDir string, mustExist bool) {
 func (c *Cache) SetProtected(fn func(dir, name string) bool) {
 	c.mu.Lock()
 	c.protected = fn
-	c.indexDirty = true
-	c.dirGen++
-	c.publishLocked()
+	c.invalidateLocked()
 	c.mu.Unlock()
-	c.notify()
 }
 
 func (c *Cache) isProtected(dir, name string) bool {
@@ -501,44 +578,20 @@ func (c *Cache) Begin(videoID, mime string, size int64) *capture {
 	if err != nil {
 		return nil
 	}
-	cp := &capture{
-		cache:      c,
-		video:      canonicalVideoKey(videoID),
-		f:          f,
-		final:      filepath.Join(dir, videoID+ext),
-		size:       size,
-		lastNotify: time.Now(),
-	}
-	if ValidVideoID(cp.video) {
-		progress := float64(0)
-		if size <= 0 {
-			progress = -1
-		}
-		c.mu.Lock()
-		if c.active == nil {
-			c.active = map[*capture]activeCapture{}
-		}
-		c.active[cp] = activeCapture{video: cp.video, progress: progress}
-		c.publishLocked()
-		c.mu.Unlock()
-		c.notify()
-	}
-	return cp
+	return &capture{cache: c, key: videoID, f: f, final: filepath.Join(dir, videoID+ext), size: size}
 }
 
 // capture writes a stream into the cache as it is served. Its Write never
 // fails, so that a full disk never interrupts playback.
 type capture struct {
-	cache      *Cache
-	video      string
-	f          *os.File
-	final      string
-	size       int64
-	written    int64
-	lastStep   int
-	lastNotify time.Time
-	failed     bool
-	done       bool
+	cache   *Cache
+	key     string
+	f       *os.File
+	final   string
+	size    int64
+	written int64
+	failed  bool
+	done    bool
 }
 
 func (c *capture) Write(p []byte) (int, error) {
@@ -546,21 +599,6 @@ func (c *capture) Write(p []byte) (int, error) {
 		n, err := c.f.Write(p)
 		c.written += int64(n)
 		c.failed = err != nil
-		if !c.failed && c.size > 0 && ValidVideoID(c.video) {
-			step := int(min(c.written*20/c.size, 20))
-			if step > c.lastStep && time.Since(c.lastNotify) >= 200*time.Millisecond {
-				c.lastStep = step
-				c.lastNotify = time.Now()
-				prog := min(float64(c.written)/float64(c.size), 1)
-				c.cache.mu.Lock()
-				if _, ok := c.cache.active[c]; ok {
-					c.cache.active[c] = activeCapture{video: c.video, progress: prog}
-					c.cache.publishLocked()
-				}
-				c.cache.mu.Unlock()
-				c.cache.notify()
-			}
-		}
 	}
 	return len(p), nil
 }
@@ -574,36 +612,36 @@ func (c *capture) Commit() {
 	c.done = true
 	err := c.f.Close()
 	dir := filepath.Dir(c.final)
-	kept := err == nil && !c.failed && c.written == c.size &&
-		sameCachePath(c.cache.Folder(), dir) &&
-		!c.cache.isProtected(dir, filepath.Base(c.final)) &&
-		os.Rename(c.f.Name(), c.final) == nil
-	if !kept {
+	if err != nil || c.failed || c.written != c.size ||
+		!sameCachePath(c.cache.Folder(), dir) ||
+		c.cache.isProtected(dir, filepath.Base(c.final)) ||
+		os.Rename(c.f.Name(), c.final) != nil {
 		os.Remove(c.f.Name())
+		return
 	}
-	c.cache.mu.Lock()
-	_, wasActive := c.cache.active[c]
-	delete(c.cache.active, c)
-	if kept && ValidVideoID(c.video) && sameCachePath(c.cache.dir, dir) {
-		if !c.cache.indexDirty {
-			if c.cache.indexed == nil {
-				c.cache.indexed = map[string]struct{}{}
+	changed := false
+	if validCacheKey(c.key) {
+		c.cache.mu.Lock()
+		if sameCachePath(c.cache.dir, dir) {
+			if !c.cache.indexDirty {
+				if c.cache.indexed == nil {
+					c.cache.indexed = map[string]struct{}{}
+				}
+				if _, exists := c.cache.indexed[c.key]; !exists {
+					c.cache.indexed[c.key] = struct{}{}
+					c.cache.publishLocked()
+					changed = true
+				}
+			} else {
+				c.cache.invalidateLocked()
 			}
-			c.cache.indexed[c.video] = struct{}{}
-		} else {
-			c.cache.dirGen++
 		}
+		c.cache.mu.Unlock()
 	}
-	if kept || wasActive {
-		c.cache.publishLocked()
-	}
-	c.cache.mu.Unlock()
-	if kept || wasActive {
+	if changed {
 		c.cache.notify()
 	}
-	if kept {
-		c.cache.prune()
-	}
+	c.cache.prune()
 }
 
 // Abort drops a stream that did not arrive whole.
@@ -614,16 +652,6 @@ func (c *capture) Abort() {
 	c.done = true
 	c.f.Close()
 	os.Remove(c.f.Name())
-	c.cache.mu.Lock()
-	_, wasActive := c.cache.active[c]
-	delete(c.cache.active, c)
-	if wasActive {
-		c.cache.publishLocked()
-	}
-	c.cache.mu.Unlock()
-	if wasActive {
-		c.cache.notify()
-	}
 }
 
 // Put keeps data, the whole audio of the track cached by key, of the
@@ -667,60 +695,41 @@ type cachedFile struct {
 	modTime time.Time
 }
 
-func canonicalVideoKey(stem string) string {
-	if s, ok := strings.CutSuffix(stem, ".5.1"); ok {
-		stem = s
-	} else if s, ok := strings.CutSuffix(stem, ".aac"); ok {
-		stem = s
+// validCacheKey reports whether key is a valid cached audio stem: a valid
+// audio key (a video's ID, or that and an audio track's, optionally followed
+// by .5.1 or .aac), or a TrackKey.
+func validCacheKey(key string) bool {
+	if trackKeyRe.MatchString(key) {
+		return true
 	}
-	if ValidKey(stem) {
-		id, _, _ := strings.Cut(stem, ".")
-		return id
+	if s, ok := strings.CutSuffix(key, ".5.1"); ok {
+		key = s
+	} else if s, ok := strings.CutSuffix(key, ".aac"); ok {
+		key = s
 	}
-	return stem
+	return ValidKey(key)
 }
 
-// cacheVideoID extracts the canonical YouTube video ID from a cached audio file
-// name (a valid video ID, optionally with an audio track, .5.1, or .aac suffix,
-// and a known audio extension).
-func cacheVideoID(name string) (string, bool) {
-	stem := ""
+// cacheKey strips a known audio file extension from name and returns its exact
+// cache key (preserving any audio track, .5.1, or .aac suffix) when valid.
+func cacheKey(name string) (string, bool) {
 	for _, ext := range extensions {
-		if s, ok := strings.CutSuffix(name, ext); ok {
-			stem = s
-			break
+		if stem, ok := strings.CutSuffix(name, ext); ok {
+			if validCacheKey(stem) {
+				return stem, true
+			}
+			return "", false
 		}
 	}
-	if stem == "" {
-		return "", false
-	}
-	stem = canonicalVideoKey(stem)
-	if !ValidVideoID(stem) {
-		return "", false
-	}
-	return stem, true
+	return "", false
 }
 
 // isCacheFile reports whether name has a cached audio file name: a valid
 // audio key, a video's ID or that and an audio track's (optionally
 // followed by .5.1 or .aac), or a TrackKey, and a known audio extension.
 func isCacheFile(name string) bool {
-	stem := ""
-	for _, ext := range extensions {
-		if s, ok := strings.CutSuffix(name, ext); ok {
-			stem = s
-			break
-		}
-	}
-	if stem == "" {
-		return false
-	}
-	if s, ok := strings.CutSuffix(stem, ".5.1"); ok {
-		stem = s
-	} else if s, ok := strings.CutSuffix(stem, ".aac"); ok {
-		stem = s
-	}
-	return ValidKey(stem) || trackKeyRe.MatchString(stem)
+	_, ok := cacheKey(name)
+	return ok
 }
 
 // files lists the cached tracks, the least recently played first.

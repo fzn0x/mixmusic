@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "좋아요 표시한 곡",
   "downloadsMarkCached": "오프라인 캐시됨",
   "downloadsMarkCachedMerged": "다운로드 폴더에 오프라인 캐시됨",
-  "downloadsMarkCaching": "오프라인 캐시 중",
-  "downloadsMarkCachingProgress": "오프라인 캐시 중, {percent}%",
   "downloadsMarkDone": "다운로드됨",
   "downloadsMarkFailed": "다운로드하지 못했습니다: {reason}",
   "downloadsMarkProgress": "다운로드 중, {percent}%",

@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Yoqtirgan qoʻshiqlar",
   "downloadsMarkCached": "Oflayn keshda saqlangan",
   "downloadsMarkCachedMerged": "Yuklamalar jildida oflayn keshda saqlangan",
-  "downloadsMarkCaching": "Oflayn keshga saqlanmoqda",
-  "downloadsMarkCachingProgress": "Oflayn keshga saqlanmoqda, {percent}%",
   "downloadsMarkDone": "Yuklab olingan",
   "downloadsMarkFailed": "Yuklab boʻlmadi: {reason}",
   "downloadsMarkProgress": "Yuklab olinmoqda, {percent}%",

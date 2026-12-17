@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "पसंद किए गाने",
   "downloadsMarkCached": "ऑफ़लाइन कैश में सहेजा गया",
   "downloadsMarkCachedMerged": "डाउनलोड फ़ोल्डर में ऑफ़लाइन कैश में सहेजा गया",
-  "downloadsMarkCaching": "ऑफ़लाइन कैश किया जा रहा है",
-  "downloadsMarkCachingProgress": "ऑफ़लाइन कैश किया जा रहा है, {percent}%",
   "downloadsMarkDone": "डाउनलोड हो गया",
   "downloadsMarkFailed": "डाउनलोड नहीं हो सका: {reason}",
   "downloadsMarkProgress": "डाउनलोड हो रहा है, {percent}%",

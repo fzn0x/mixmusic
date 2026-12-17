@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "მოწონებული სიმღერები",
   "downloadsMarkCached": "ოფლაინ კეშშია",
   "downloadsMarkCachedMerged": "ოფლაინ კეშშია ჩამოტვირთვების საქაღალდეში",
-  "downloadsMarkCaching": "ოფლაინ კეშში ინახება",
-  "downloadsMarkCachingProgress": "ოფლაინ კეშში ინახება, {percent}%",
   "downloadsMarkDone": "ჩამოტვირთულია",
   "downloadsMarkFailed": "ვერ ჩამოიტვირთა: {reason}",
   "downloadsMarkProgress": "იტვირთება, {percent}%",

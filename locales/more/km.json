@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "បទដែលបានចូលចិត្ត",
   "downloadsMarkCached": "បានដាក់ក្នុងឃ្លាំងសម្ងាត់ក្រៅបណ្តាញ",
   "downloadsMarkCachedMerged": "បានដាក់ក្នុងឃ្លាំងសម្ងាត់ក្រៅបណ្តាញក្នុងថតទាញយក",
-  "downloadsMarkCaching": "កំពុងដាក់ក្នុងឃ្លាំងសម្ងាត់ក្រៅបណ្តាញ",
-  "downloadsMarkCachingProgress": "កំពុងដាក់ក្នុងឃ្លាំងសម្ងាត់ក្រៅបណ្តាញ {percent}%",
   "downloadsMarkDone": "បានទាញយក",
   "downloadsMarkFailed": "មិនអាចទាញយកបានទេ៖ {reason}",
   "downloadsMarkProgress": "កំពុងទាញយក {percent}%",

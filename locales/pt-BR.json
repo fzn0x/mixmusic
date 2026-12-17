@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Músicas curtidas",
   "downloadsMarkCached": "Em cache offline",
   "downloadsMarkCachedMerged": "Em cache offline na pasta de downloads",
-  "downloadsMarkCaching": "Salvando no cache offline",
-  "downloadsMarkCachingProgress": "Salvando no cache offline, {percent}%",
   "downloadsMarkDone": "Baixada",
   "downloadsMarkFailed": "Não foi possível baixar: {reason}",
   "downloadsMarkProgress": "Baixando, {percent}%",

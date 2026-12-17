@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Τραγούδια που μου αρέσουν",
   "downloadsMarkCached": "Στην προσωρινή μνήμη εκτός σύνδεσης",
   "downloadsMarkCachedMerged": "Στην προσωρινή μνήμη εκτός σύνδεσης στον φάκελο λήψεων",
-  "downloadsMarkCaching": "Αποθήκευση στην προσωρινή μνήμη εκτός σύνδεσης",
-  "downloadsMarkCachingProgress": "Αποθήκευση στην προσωρινή μνήμη εκτός σύνδεσης, {percent}%",
   "downloadsMarkDone": "Έγινε λήψη",
   "downloadsMarkFailed": "Η λήψη δεν ήταν δυνατή: {reason}",
   "downloadsMarkProgress": "Λήψη, {percent}%",

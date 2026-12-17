@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Polubione piosenki",
   "downloadsMarkCached": "W pamięci podręcznej offline",
   "downloadsMarkCachedMerged": "W pamięci podręcznej offline w folderze pobrań",
-  "downloadsMarkCaching": "Zapisywanie w pamięci podręcznej offline",
-  "downloadsMarkCachingProgress": "Zapisywanie w pamięci podręcznej offline, {percent}%",
   "downloadsMarkDone": "Pobrano",
   "downloadsMarkFailed": "Nie udało się pobrać: {reason}",
   "downloadsMarkProgress": "Pobieranie, {percent}%",

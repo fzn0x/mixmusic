@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "آهنگ‌های پسندیده",
   "downloadsMarkCached": "ذخیره‌شده در حافظه پنهان آفلاین",
   "downloadsMarkCachedMerged": "ذخیره‌شده در حافظه پنهان آفلاین در پوشه دانلودها",
-  "downloadsMarkCaching": "در حال ذخیره در حافظه پنهان آفلاین",
-  "downloadsMarkCachingProgress": "در حال ذخیره در حافظه پنهان آفلاین، {percent}%",
   "downloadsMarkDone": "دانلودشده",
   "downloadsMarkFailed": "دانلود نشد: {reason}",
   "downloadsMarkProgress": "در حال دانلود، {percent}%",

@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Gillade låtar",
   "downloadsMarkCached": "Cachad offline",
   "downloadsMarkCachedMerged": "Cachad offline i hämtningsmappen",
-  "downloadsMarkCaching": "Cachar offline",
-  "downloadsMarkCachingProgress": "Cachar offline, {percent} %",
   "downloadsMarkDone": "Nedladdad",
   "downloadsMarkFailed": "Det gick inte att ladda ner: {reason}",
   "downloadsMarkProgress": "Laddar ner, {percent}%",

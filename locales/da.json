@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Likede sange",
   "downloadsMarkCached": "Gemt i cache offline",
   "downloadsMarkCachedMerged": "Gemt i cache offline i mappen med downloads",
-  "downloadsMarkCaching": "Gemmer i cache offline",
-  "downloadsMarkCachingProgress": "Gemmer i cache offline, {percent}%",
   "downloadsMarkDone": "Downloadet",
   "downloadsMarkFailed": "Kunne ikke downloade: {reason}",
   "downloadsMarkProgress": "Downloader, {percent} %",

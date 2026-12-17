@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "લાઇક કરેલાં ગીતો",
   "downloadsMarkCached": "ઑફલાઇન કૅશમાં સાચવેલ",
   "downloadsMarkCachedMerged": "ડાઉનલોડ ફોલ્ડરમાં ઑફલાઇન કૅશમાં સાચવેલ",
-  "downloadsMarkCaching": "ઑફલાઇન કૅશ થઈ રહ્યું છે",
-  "downloadsMarkCachingProgress": "ઑફલાઇન કૅશ થઈ રહ્યું છે, {percent}%",
   "downloadsMarkDone": "ડાઉનલોડ થયું",
   "downloadsMarkFailed": "ડાઉનલોડ થઈ શક્યું નહીં: {reason}",
   "downloadsMarkProgress": "ડાઉનલોડ થઈ રહ્યું છે, {percent}%",

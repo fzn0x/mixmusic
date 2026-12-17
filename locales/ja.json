@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "いいねした曲",
   "downloadsMarkCached": "オフラインキャッシュ済み",
   "downloadsMarkCachedMerged": "ダウンロードフォルダーにオフラインキャッシュ済み",
-  "downloadsMarkCaching": "オフラインキャッシュ中",
-  "downloadsMarkCachingProgress": "オフラインキャッシュ中、{percent}%",
   "downloadsMarkDone": "ダウンロード済み",
   "downloadsMarkFailed": "ダウンロードできませんでした: {reason}",
   "downloadsMarkProgress": "ダウンロード中、{percent}%",

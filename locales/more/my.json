@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "ကြိုက်ထားသော သီချင်းများ",
   "downloadsMarkCached": "အော့ဖ်လိုင်းကက်ရှ်တွင် သိမ်းထားသည်",
   "downloadsMarkCachedMerged": "ဒေါင်းလုဒ်ဖိုဒါတွင် အော့ဖ်လိုင်းကက်ရှ်ဖြင့် သိမ်းထားသည်",
-  "downloadsMarkCaching": "အော့ဖ်လိုင်းကက်ရှ် သိမ်းနေသည်",
-  "downloadsMarkCachingProgress": "အော့ဖ်လိုင်းကက်ရှ် သိမ်းနေသည်၊ {percent}%",
   "downloadsMarkDone": "ဒေါင်းလုဒ်လုပ်ပြီး",
   "downloadsMarkFailed": "ဒေါင်းလုဒ်လုပ်၍ မရပါ - {reason}",
   "downloadsMarkProgress": "ဒေါင်းလုဒ်လုပ်နေသည်၊ {percent}%",

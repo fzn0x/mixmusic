@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Všečkane pesmi",
   "downloadsMarkCached": "V predpomnilniku brez povezave",
   "downloadsMarkCachedMerged": "V predpomnilniku brez povezave v mapi prenosov",
-  "downloadsMarkCaching": "Shranjevanje v predpomnilnik brez povezave",
-  "downloadsMarkCachingProgress": "Shranjevanje v predpomnilnik brez povezave, {percent}%",
   "downloadsMarkDone": "Preneseno",
   "downloadsMarkFailed": "Prenos ni uspel: {reason}",
   "downloadsMarkProgress": "Prenašanje, {percent} %",

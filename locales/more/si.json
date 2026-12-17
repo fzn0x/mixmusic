@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "කැමති ගීත",
   "downloadsMarkCached": "නොබැඳි හැඹිලියේ සුරකින ලදී",
   "downloadsMarkCachedMerged": "බාගැනීම් ෆෝල්ඩරයේ නොබැඳි හැඹිලියේ සුරකින ලදී",
-  "downloadsMarkCaching": "නොබැඳි හැඹිලිගත වෙමින් පවතී",
-  "downloadsMarkCachingProgress": "නොබැඳි හැඹිලිගත වෙමින් පවතී, {percent}%",
   "downloadsMarkDone": "බාගන්නා ලදී",
   "downloadsMarkFailed": "බාගත නොහැකි විය: {reason}",
   "downloadsMarkProgress": "බාගනිමින්, {percent}%",

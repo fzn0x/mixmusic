@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "Lagu yang disukai",
   "downloadsMarkCached": "Tersimpan di cache luring",
   "downloadsMarkCachedMerged": "Tersimpan di cache luring di folder unduhan",
-  "downloadsMarkCaching": "Menyimpan ke cache luring",
-  "downloadsMarkCachingProgress": "Menyimpan ke cache luring, {percent}%",
   "downloadsMarkDone": "Terunduh",
   "downloadsMarkFailed": "Tidak bisa mengunduh: {reason}",
   "downloadsMarkProgress": "Mengunduh, {percent}%",

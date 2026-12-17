@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "ലൈക്ക് ചെയ്ത പാട്ടുകൾ",
   "downloadsMarkCached": "ഓഫ്‌ലൈൻ കാഷെയിൽ സംരക്ഷിച്ചു",
   "downloadsMarkCachedMerged": "ഡൗൺലോഡ് ഫോൾഡറിൽ ഓഫ്‌ലൈൻ കാഷെയിൽ സംരക്ഷിച്ചു",
-  "downloadsMarkCaching": "ഓഫ്‌ലൈൻ കാഷെ ചെയ്യുന്നു",
-  "downloadsMarkCachingProgress": "ഓഫ്‌ലൈൻ കാഷെ ചെയ്യുന്നു, {percent}%",
   "downloadsMarkDone": "ഡൗൺലോഡ് ചെയ്തു",
   "downloadsMarkFailed": "ഡൗൺലോഡ് ചെയ്യാനായില്ല: {reason}",
   "downloadsMarkProgress": "ഡൗൺലോഡ് ചെയ്യുന്നു, {percent}%",

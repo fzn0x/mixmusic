@@ -1136,8 +1136,6 @@
   "downloadsLikedSongs": "ಲೈಕ್ ಮಾಡಿದ ಹಾಡುಗಳು",
   "downloadsMarkCached": "ಆಫ್‌ಲೈನ್ ಕ್ಯಾಶ್‌ನಲ್ಲಿ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ",
   "downloadsMarkCachedMerged": "ಡೌನ್‌ಲೋಡ್‌ಗಳ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಆಫ್‌ಲೈನ್ ಕ್ಯಾಶ್‌ನಲ್ಲಿ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ",
-  "downloadsMarkCaching": "ಆಫ್‌ಲೈನ್ ಕ್ಯಾಶ್ ಮಾಡಲಾಗುತ್ತಿದೆ",
-  "downloadsMarkCachingProgress": "ಆಫ್‌ಲೈನ್ ಕ್ಯಾಶ್ ಮಾಡಲಾಗುತ್ತಿದೆ, {percent}%",
   "downloadsMarkDone": "ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ",
   "downloadsMarkFailed": "ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {reason}",
   "downloadsMarkProgress": "ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ, {percent}%",

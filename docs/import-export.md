@@ -89,4 +89,6 @@ Its playlists, and the songs of your YouTube Music library as Your Library, name
 - **M3U8:** `#EXTM3U`, then each list's `#PLAYLIST` and its songs, an `#EXTINF` line each, then the song's file, or its link on its service.
 - **JSON:** the same 9 fields for each song.
 
+On a phone or a tablet, **Export the list…** opens these formats to choose from, and the library goes as CSV. The system's save picker then asks where the file goes: Files on an iPhone or an iPad, or any folder or cloud drive the phone has on Android. The equalizer's presets and the songs an import didn't find go the same way.
+
 MixMusic imports its own files back as they were, every song in its list and its order, without a search.

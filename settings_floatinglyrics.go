@@ -7,7 +7,10 @@ package main
 
 import (
 	"math"
+	"os"
+	"runtime"
 	"slices"
+	"strings"
 
 	"github.com/egoist/mygo/ui"
 
@@ -34,7 +37,7 @@ func (s *shell) floatingLyricsRows(c *ui.Context) {
 			}
 		}, floatingWords)
 	}
-	toggle("floating-lyrics", locales.FloatingLyricsTitle(), locales.FloatingLyricsAbout(), &s.set.FloatingLyrics)
+	toggle("floating-lyrics", locales.FloatingLyricsTitle(), floatingLyricsAbout(runtime.GOOS, os.Getenv), &s.set.FloatingLyrics)
 	if !s.set.FloatingLyrics {
 		return
 	}
@@ -56,6 +59,35 @@ func (s *shell) floatingLyricsRows(c *ui.Context) {
 	slider("floating-lyrics-backdrop", locales.FloatingLyricsBackdrop(), locales.LyricStyleSettingsSizePercent(s.set.FloatingLyricsBackdrop),
 		&s.set.FloatingLyricsBackdrop, 0, 100, settings.FloatingLyricsOpacityStep)
 	s.row(c, locales.LibraryTagsColour(), locales.FloatingLyricsColourAbout(), func() { s.floatingColorControl(c) }, floatingWords)
+}
+
+// floatingLyricsAbout describes the switch: on GNOME under Wayland it
+// adds that other windows can cover the strip.
+func floatingLyricsAbout(goos string, getenv func(string) string) string {
+	if noLayerShell(goos, getenv) {
+		return locales.FloatingLyricsAboutGnome()
+	}
+	return locales.FloatingLyricsAbout()
+}
+
+// noLayerShell tells whether the session is GNOME's under Wayland, whose
+// compositor has no layer shell: the strip there is a window as any, which
+// others cover. Other Wayland desktops (KDE Plasma, Sway, Hyprland,
+// COSMIC) have it, and X11 keeps the strip on top without it.
+func noLayerShell(goos string, getenv func(string) string) bool {
+	if goos != "linux" {
+		return false
+	}
+	wayland := strings.EqualFold(getenv("XDG_SESSION_TYPE"), "wayland") || getenv("WAYLAND_DISPLAY") != ""
+	if !wayland {
+		return false
+	}
+	for _, d := range strings.Split(getenv("XDG_CURRENT_DESKTOP"), ":") {
+		if strings.EqualFold(d, "GNOME") {
+			return true
+		}
+	}
+	return false
 }
 
 // floatingColorControl chooses the colour of the floating lyrics' words

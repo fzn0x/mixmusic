@@ -1014,7 +1014,7 @@
   },
   "appearanceTypefaceDescriptionDevice": "The face of the text, and that of the titles: the theme's, one MixMusic comes with, one this device has, or a .ttf or .otf file of yours. Letters a face lacks come from the system's font.",
   "@appearanceTypefaceDescriptionDevice": {
-    "description": "Under Typeface in Settings 窶ｺ Appearance 窶ｺ Colour and type, on a phone or a tablet, as appearanceTypefaceDescription is on a computer."
+    "description": "Under Typeface in Settings › Appearance › Colour and type, on a phone or a tablet, as appearanceTypefaceDescription is on a computer."
   },
   "appearanceTypefaceFile": "Font file…",
   "@appearanceTypefaceFile": {
@@ -4705,7 +4705,7 @@
   },
   "downloadDeletePlayedDescDevice": "Removes a downloaded episode from this device once you have heard it to its end, or marked it played. Off, episodes stay until you remove them.",
   "@downloadDeletePlayedDescDevice": {
-    "description": "Under Delete once played, in Settings 窶ｺ Playback 窶ｺ Downloads, on a phone or a tablet, as downloadDeletePlayedDesc is on a computer."
+    "description": "Under Delete once played, in Settings › Playback › Downloads, on a phone or a tablet, as downloadDeletePlayedDesc is on a computer."
   },
   "downloadDeletePlayedTitle": "Delete once played",
   "@downloadDeletePlayedTitle": {
@@ -6278,7 +6278,7 @@
   },
   "equalizerSpotifyNoteDevice": "The equalizer, its sound effects, balance and mono work only on what MixMusic plays itself: YouTube Music, Spotify tracks played from it, and the music on this device. They don't reach a cast device, or Spotify played by Spotify. For Spotify, use a system-wide equalizer: {link} that its audio settings can't change while another device plays it.",
   "@equalizerSpotifyNoteDevice": {
-    "description": "Under the equalizer, in Settings 窶ｺ Playback 窶ｺ Equalizer, on a phone or a tablet, as equalizerSpotifyNote is on a computer. {link} is equalizerSpotifyNotes, a link to Spotify's page that says so.",
+    "description": "Under the equalizer, in Settings › Playback › Equalizer, on a phone or a tablet, as equalizerSpotifyNote is on a computer. {link} is equalizerSpotifyNotes, a link to Spotify's page that says so.",
     "placeholders": {
       "link": {
         "type": "String",

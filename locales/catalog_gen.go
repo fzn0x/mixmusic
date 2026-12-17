@@ -4109,8 +4109,8 @@ func (msgs Messages) AppearanceTypefaceDescription() string {
 // AppearanceTypefaceDescriptionDevice says "The face of the text, and that of the titles: the theme's, one MixMusic comes with, one this device has, or a .ttf or…"
 // in the language the app shows.
 //
-// Under Typeface in Settings 窶ｺ Appearance 窶ｺ Colour and type, on a
-// phone or a tablet, as appearanceTypefaceDescription is on a computer.
+// Under Typeface in Settings › Appearance › Colour and type, on a phone
+// or a tablet, as appearanceTypefaceDescription is on a computer.
 func AppearanceTypefaceDescriptionDevice() string {
 	return In(i18n.Locale()).AppearanceTypefaceDescriptionDevice()
 }
@@ -4118,8 +4118,8 @@ func AppearanceTypefaceDescriptionDevice() string {
 // AppearanceTypefaceDescriptionDevice says "The face of the text, and that of the titles: the theme's, one MixMusic comes with, one this device has, or a .ttf or…"
 // in the language of msgs.
 //
-// Under Typeface in Settings 窶ｺ Appearance 窶ｺ Colour and type, on a
-// phone or a tablet, as appearanceTypefaceDescription is on a computer.
+// Under Typeface in Settings › Appearance › Colour and type, on a phone
+// or a tablet, as appearanceTypefaceDescription is on a computer.
 func (msgs Messages) AppearanceTypefaceDescriptionDevice() string {
 	return Catalog.Format(msgs.locale, "appearanceTypefaceDescriptionDevice", nil)
 }
@@ -15515,8 +15515,8 @@ func (msgs Messages) DownloadDeletePlayedDesc() string {
 // DownloadDeletePlayedDescDevice says "Removes a downloaded episode from this device once you have heard it to its end, or marked it played. Off, episodes s…"
 // in the language the app shows.
 //
-// Under Delete once played, in Settings 窶ｺ Playback 窶ｺ Downloads,
-// on a phone or a tablet, as downloadDeletePlayedDesc is on a computer.
+// Under Delete once played, in Settings › Playback › Downloads, on a
+// phone or a tablet, as downloadDeletePlayedDesc is on a computer.
 func DownloadDeletePlayedDescDevice() string {
 	return In(i18n.Locale()).DownloadDeletePlayedDescDevice()
 }
@@ -15524,8 +15524,8 @@ func DownloadDeletePlayedDescDevice() string {
 // DownloadDeletePlayedDescDevice says "Removes a downloaded episode from this device once you have heard it to its end, or marked it played. Off, episodes s…"
 // in the language of msgs.
 //
-// Under Delete once played, in Settings 窶ｺ Playback 窶ｺ Downloads,
-// on a phone or a tablet, as downloadDeletePlayedDesc is on a computer.
+// Under Delete once played, in Settings › Playback › Downloads, on a
+// phone or a tablet, as downloadDeletePlayedDesc is on a computer.
 func (msgs Messages) DownloadDeletePlayedDescDevice() string {
 	return Catalog.Format(msgs.locale, "downloadDeletePlayedDescDevice", nil)
 }
@@ -19907,8 +19907,8 @@ func (msgs Messages) EqualizerSpotifyNote(link string) string {
 // EqualizerSpotifyNoteDevice says "The equalizer, its sound effects, balance and mono work only on what MixMusic plays itself: YouTube Music, Spotify tr…"
 // in the language the app shows.
 //
-// Under the equalizer, in Settings 窶ｺ Playback 窶ｺ Equalizer, on a
-// phone or a tablet, as equalizerSpotifyNote is on a computer. {link} is
+// Under the equalizer, in Settings › Playback › Equalizer, on a phone
+// or a tablet, as equalizerSpotifyNote is on a computer. {link} is
 // equalizerSpotifyNotes, a link to Spotify's page that says so.
 func EqualizerSpotifyNoteDevice(link string) string {
 	return In(i18n.Locale()).EqualizerSpotifyNoteDevice(link)
@@ -19917,8 +19917,8 @@ func EqualizerSpotifyNoteDevice(link string) string {
 // EqualizerSpotifyNoteDevice says "The equalizer, its sound effects, balance and mono work only on what MixMusic plays itself: YouTube Music, Spotify tr…"
 // in the language of msgs.
 //
-// Under the equalizer, in Settings 窶ｺ Playback 窶ｺ Equalizer, on a
-// phone or a tablet, as equalizerSpotifyNote is on a computer. {link} is
+// Under the equalizer, in Settings › Playback › Equalizer, on a phone
+// or a tablet, as equalizerSpotifyNote is on a computer. {link} is
 // equalizerSpotifyNotes, a link to Spotify's page that says so.
 func (msgs Messages) EqualizerSpotifyNoteDevice(link string) string {
 	return Catalog.Format(msgs.locale, "equalizerSpotifyNoteDevice", map[string]any{"link": link})

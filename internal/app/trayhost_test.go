@@ -239,3 +239,70 @@ func TestBackgroundDeniedIsTold(t *testing.T) {
 		t.Error("Close to the tray stayed on after the desktop refused")
 	}
 }
+
+// A refusal of a request that a newer change of Close to the tray
+// superseded, off and on again, leaves the newer choice on and says
+// nothing: the newer request answers it (#1294).
+func TestSupersededRefusalKeepsTheNewerChoice(t *testing.T) {
+	useFakeDesktop(t, true)
+	dir := t.TempDir()
+	a, err := New(Options{DataDir: filepath.Join(dir, "data"), CacheDir: filepath.Join(dir, "cache"), Version: "test", ProblemWait: -1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(a.Close)
+	asked := make(chan bool, 4)
+	answers := make(chan portal.Answer)
+	over := make(chan struct{})
+	askBackground = func(autostart bool) (portal.Answer, error) {
+		asked <- autostart
+		select {
+		case answer := <-answers:
+			return answer, nil
+		case <-over:
+			return portal.Answer{}, errors.New("the test is over")
+		}
+	}
+	// Before a.Close: a request still waiting gives up.
+	t.Cleanup(func() { close(over) })
+	told := make(chan player.Notice, 4)
+	savedTell := tellDesktop
+	tellDesktop = func(_ *App, n player.Notice) { told <- n }
+	t.Cleanup(func() { tellDesktop = savedTell })
+	set := func(on bool) {
+		t.Helper()
+		if _, err := (&Preferences{a}).Update(func(s *settings.Settings) { s.CloseToTray = on }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	waitAsked := func() {
+		t.Helper()
+		select {
+		case <-asked:
+		case <-time.After(10 * time.Second):
+			t.Fatal("the portal wasn't asked")
+		}
+	}
+	set(true)
+	waitAsked()
+	set(false)
+	set(true)
+	answers <- portal.Answer{} // the first request refused
+	// The second request asks once the first one's answer was taken.
+	waitAsked()
+	if !a.settings.Get().CloseToTray {
+		t.Error("an older request's refusal turned the newer choice off")
+	}
+	select {
+	case n := <-told:
+		t.Errorf("an older request's refusal told %+v", n)
+	default:
+	}
+	answers <- portal.Answer{Background: true}
+	// The second request's answer is taken once it lets the portal go.
+	background.Lock()
+	defer background.Unlock()
+	if !a.settings.Get().CloseToTray || len(told) != 0 {
+		t.Errorf("the newer request let MixMusic run in the background: Close to the tray %v, %d notices", a.settings.Get().CloseToTray, len(told))
+	}
+}

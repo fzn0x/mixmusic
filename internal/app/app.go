@@ -406,6 +406,9 @@ type App struct {
 	// trayHide hides the main window in the tray, out of full screen first
 	// on macOS (#84).
 	trayHide trayHide
+	// backgroundAsks is what became of asking the desktop to let MixMusic
+	// run in the background (background.go).
+	backgroundAsks backgroundAsks
 	// global holds the user's global shortcuts as registered (#80).
 	global globalShortcuts
 	// metered is set while the system tells the connection is metered.

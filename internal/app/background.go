@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -99,11 +100,16 @@ var errBackgroundDenied = errors.New("the desktop doesn't let MixMusic run in th
 // keepInBackground asks the desktop to let MixMusic play on in the tray,
 // with no window, in a Flatpak. It waits for the answer.
 func keepInBackground() error {
+	background.Lock()
+	defer background.Unlock()
+	return keepInBackgroundLocked()
+}
+
+// keepInBackgroundLocked is keepInBackground, with background held.
+func keepInBackgroundLocked() error {
 	if !inFlatpak() {
 		return nil
 	}
-	background.Lock()
-	defer background.Unlock()
 	answer, err := askBackground(openAtLogin())
 	switch {
 	case errors.Is(err, portal.ErrNoBackground):
@@ -124,20 +130,40 @@ var tellDesktop = func(a *App, n player.Notice) {
 	}
 }
 
+// backgroundAsks is what became of asking the desktop to let MixMusic
+// run in the background (#1294).
+type backgroundAsks struct {
+	// gen counts the changes of Close to the tray: the answer to a request
+	// that a newer change of the setting superseded leaves it as it is.
+	gen atomic.Uint64
+}
+
 // runInBackground asks, beside the main thread, to let MixMusic play on in
 // the tray, where close to the tray is on. A desktop that refuses is told
 // to the listener, and the setting goes back off: a window closed to the
-// tray would stop the music (#1294).
+// tray would stop the music (#1294). A refusal that comes once the user
+// turned the setting off, or off and on again, changes nothing: the
+// request of the newer choice answers it.
 func (a *App) runInBackground() {
+	gen := a.backgroundAsks.gen.Add(1)
 	go func() {
-		err := keepInBackground()
+		// The answer is taken before the next request asks, so that
+		// answers are taken in the order asked.
+		background.Lock()
+		defer background.Unlock()
+		err := keepInBackgroundLocked()
 		if err == nil {
 			return
 		}
 		log.Printf("mixmusic: %v", err)
-		if errors.Is(err, errBackgroundDenied) {
-			a.backgroundDenied()
+		if !errors.Is(err, errBackgroundDenied) {
+			return
 		}
+		if a.backgroundAsks.gen.Load() != gen {
+			log.Printf("mixmusic: Close to the tray changed since it asked: the refusal is left to the newer request")
+			return
+		}
+		a.backgroundDenied()
 	}()
 }
 

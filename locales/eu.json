@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Letraren lerroen arteko tartea, hemen eta pantaila osoko letran: 1× lehen zegoen bezala da.",
   "lyricsLooking": "Letra bilatzen…",
   "lyricsNotFound": "Ez da letrarik aurkitu pista honetarako.",
+  "lyricsOnLockScreenAbout": "Kantatzen ari den lerroa erakusten du blokeo-pantailan, jakinarazpenean eta aurikularren eta autoen pantailetan, artistaren edo izenburuaren ordez, behean aukeratzen duzunaren arabera. Iturriak lotutako kreditua eskatzen duen letrak kanpoan geratzen dira, eta pista horiek izenburu eta artista soilak mantentzen dituzte. Erreproduzitzen den pista bakoitzaren letra bilatzen du MixMusic-ek.",
+  "lyricsOnLockScreenTitle": "Erakutsi letraren lerroa blokeo-pantailan",
   "lyricsPlainText": "testu soila",
   "lyricsPlayToSee": "Erreproduzitu pista bat bere letra ikusteko.",
   "lyricsPreferWords": "Hobetsi hitzez hitzeko letrak",

@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Ruang antara baris lirik, di sini dan dalam lirik skrin penuh: 1× ialah seperti asal.",
   "lyricsLooking": "Mencari lirik…",
   "lyricsNotFound": "Tiada lirik ditemui untuk lagu ini.",
+  "lyricsOnLockScreenAbout": "Menunjukkan baris yang sedang dinyanyikan pada skrin kunci, dalam pemberitahuan dan pada skrin fon kepala serta kereta, menggantikan artis atau tajuk, mengikut pilihan anda di bawah. Lirik yang sumbernya meminta kredit berpaut tidak dipaparkan, dan trek itu mengekalkan tajuk serta artis biasa. MixMusic mencari lirik bagi setiap trek yang dimainkan.",
+  "lyricsOnLockScreenTitle": "Tunjuk baris lirik pada skrin kunci",
   "lyricsPlainText": "teks biasa",
   "lyricsPlayToSee": "Mainkan lagu untuk melihat liriknya.",
   "lyricsPreferWords": "Utamakan lirik perkataan demi perkataan",

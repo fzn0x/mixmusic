@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Avstanden mellom linjene i sangteksten, her og i sangteksten i fullskjerm: 1× er som før.",
   "lyricsLooking": "Leter etter sangteksten …",
   "lyricsNotFound": "Fant ingen sangtekst for denne låten.",
+  "lyricsOnLockScreenAbout": "Viser linjen som synges, på låseskjermen, i varselet og på hodetelefon- og bilskjermer, i stedet for artisten eller tittelen, slik du velger nedenfor. Sangtekster der kilden krever en lenket kreditering, vises ikke, og de sporene beholder vanlig tittel og artist. MixMusic slår opp sangteksten til hvert spor som spilles.",
+  "lyricsOnLockScreenTitle": "Vis sangtekstlinjen på låseskjermen",
   "lyricsPlainText": "ren tekst",
   "lyricsPlayToSee": "Spill en låt for å se sangteksten.",
   "lyricsPreferWords": "Foretrekk sangtekster ord for ord",

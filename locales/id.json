@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Jarak antarbaris lirik, di sini dan di lirik layar penuh: 1× sama seperti semula.",
   "lyricsLooking": "Mencari lirik…",
   "lyricsNotFound": "Tidak ada lirik untuk lagu ini.",
+  "lyricsOnLockScreenAbout": "Menampilkan baris yang sedang dinyanyikan di layar kunci, di notifikasi, serta di layar headphone dan mobil, menggantikan artis atau judul, sesuai pilihan Anda di bawah. Lirik yang sumbernya meminta kredit bertaut tidak ditampilkan, dan lagu-lagu itu tetap memakai judul dan artis biasa. MixMusic mencari lirik setiap lagu yang diputar.",
+  "lyricsOnLockScreenTitle": "Tampilkan baris lirik di layar kunci",
   "lyricsPlainText": "teks biasa",
   "lyricsPlayToSee": "Putar lagu untuk melihat liriknya.",
   "lyricsPreferWords": "Utamakan lirik per kata",

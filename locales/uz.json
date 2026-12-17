@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Qoʻshiq matni satrlari orasidagi joy, bu yerda va butun ekran qoʻshiq matnida: 1× avvalgidek.",
   "lyricsLooking": "Qoʻshiq matni qidirilmoqda…",
   "lyricsNotFound": "Bu trek uchun qoʻshiq matni topilmadi.",
+  "lyricsOnLockScreenAbout": "Hozir kuylanayotgan qatorni qulflangan ekranda, bildirishnomada hamda quloqchin va avtomobil ekranlarida, quyida tanlaganingizga qarab ijrochi yoki nom oʻrnida koʻrsatadi. Manbasi havolali tilga olishni talab qiladigan matnlar chiqarilmaydi, bunday treklar oddiy nomi va ijrochisini saqlab qoladi. MixMusic ijro etilayotgan har bir trekning matnini qidiradi.",
+  "lyricsOnLockScreenTitle": "Qoʻshiq matni qatorini qulflangan ekranda koʻrsatish",
   "lyricsPlainText": "oddiy matn",
   "lyricsPlayToSee": "Qoʻshiq matnini koʻrish uchun trekni ijro eting.",
   "lyricsPreferWords": "Soʻzma-soʻz qoʻshiq matnini afzal koʻrish",

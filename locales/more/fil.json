@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Ang pagitan ng mga linya ng lyrics, dito at sa full-screen na lyrics: 1× ang dati.",
   "lyricsLooking": "Hinahanap ang lyrics…",
   "lyricsNotFound": "Walang nakitang lyrics para sa track na ito.",
+  "lyricsOnLockScreenAbout": "Ipinapakita ang linyang kinakanta sa lock screen, sa notification, at sa mga screen ng headphone at kotse, kapalit ng artist o ng pamagat, ayon sa pipiliin mo sa ibaba. Hindi kasama ang lyrics na ang pinagmulan ay humihingi ng naka-link na credit, at pinananatili ng mga track na iyon ang kanilang payak na pamagat at artist. Hinahanap ng MixMusic ang lyrics ng bawat track na tumutugtog.",
+  "lyricsOnLockScreenTitle": "Ipakita ang linya ng lyrics sa lock screen",
   "lyricsPlainText": "plain text",
   "lyricsPlayToSee": "Mag-play ng track para makita ang lyrics nito.",
   "lyricsPreferWords": "Mas piliin ang lyrics na kada salita",

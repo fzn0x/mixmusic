@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Odstęp między wierszami tekstu piosenki, tutaj i w tekście piosenki na pełnym ekranie: 1× to tak jak było.",
   "lyricsLooking": "Szukanie tekstu piosenki…",
   "lyricsNotFound": "Nie znaleziono tekstu tego utworu.",
+  "lyricsOnLockScreenAbout": "Pokazuje śpiewany właśnie wers na ekranie blokady, w powiadomieniu oraz na ekranach słuchawek i samochodów, zamiast wykonawcy lub tytułu, zgodnie z wyborem poniżej. Teksty, których źródło wymaga podlinkowanego autorstwa, są pomijane, a te utwory zachowują zwykły tytuł i wykonawcę. MixMusic wyszukuje tekst każdego odtwarzanego utworu.",
+  "lyricsOnLockScreenTitle": "Pokazuj wers piosenki na ekranie blokady",
   "lyricsPlainText": "zwykły tekst",
   "lyricsPlayToSee": "Odtwórz utwór, aby zobaczyć jego tekst.",
   "lyricsPreferWords": "Preferuj teksty słowo po słowie",

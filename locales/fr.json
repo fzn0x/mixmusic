@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "L’espace entre les lignes des paroles, ici et dans les paroles en plein écran : 1× correspond à l’espacement d’origine.",
   "lyricsLooking": "Recherche des paroles…",
   "lyricsNotFound": "Aucune parole trouvée pour ce titre.",
+  "lyricsOnLockScreenAbout": "Affiche la ligne chantée sur l’écran de verrouillage, dans la notification et sur les écrans de casque et de voiture, à la place de l’artiste ou du titre, selon votre choix ci-dessous. Les paroles dont la source demande un crédit avec lien sont exclues, et ces morceaux gardent leur titre et leur artiste habituels. MixMusic cherche les paroles de chaque morceau lu.",
+  "lyricsOnLockScreenTitle": "Afficher la ligne des paroles sur l’écran de verrouillage",
   "lyricsPlainText": "texte brut",
   "lyricsPlayToSee": "Lancez un titre pour voir ses paroles.",
   "lyricsPreferWords": "Préférer les paroles mot par mot",

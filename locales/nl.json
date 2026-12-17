@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "De ruimte tussen de regels van de songtekst, hier en in de songtekst op volledig scherm: 1× is zoals het was.",
   "lyricsLooking": "Zoeken naar de songtekst…",
   "lyricsNotFound": "Geen songtekst gevonden voor dit nummer.",
+  "lyricsOnLockScreenAbout": "Toont de regel die wordt gezongen op het vergrendelscherm, in de melding en op koptelefoon- en autoschermen, in plaats van de artiest of de titel, zoals je hieronder kiest. Songteksten waarvan de bron een gelinkte vermelding vraagt, blijven buiten beeld, en die nummers houden hun gewone titel en artiest. MixMusic zoekt de songtekst op van elk nummer dat speelt.",
+  "lyricsOnLockScreenTitle": "Songtekstregel tonen op het vergrendelscherm",
   "lyricsPlainText": "platte tekst",
   "lyricsPlayToSee": "Speel een nummer af om de songtekst te zien.",
   "lyricsPreferWords": "Songteksten woord voor woord verkiezen",

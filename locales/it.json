@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Lo spazio tra le righe dei testi, qui e nei testi a schermo intero: 1× è come erano prima.",
   "lyricsLooking": "Ricerca dei testi…",
   "lyricsNotFound": "Nessun testo trovato per questo brano.",
+  "lyricsOnLockScreenAbout": "Mostra la riga cantata sulla schermata di blocco, nella notifica e sugli schermi di cuffie e auto, al posto dell’artista o del titolo, come scegli qui sotto. I testi la cui fonte richiede un credito con link restano esclusi, e quei brani mantengono titolo e artista semplici. MixMusic cerca il testo di ogni brano in riproduzione.",
+  "lyricsOnLockScreenTitle": "Mostra la riga del testo sulla schermata di blocco",
   "lyricsPlainText": "testo semplice",
   "lyricsPlayToSee": "Riproduci un brano per vederne i testi.",
   "lyricsPreferWords": "Preferisci i testi parola per parola",

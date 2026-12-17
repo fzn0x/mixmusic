@@ -469,7 +469,9 @@ Media keys, and turning it off puts the plain artist or title back at once.
   `xesam:asText`, for lyrics that ask for no credit.
 - **Car and headset screens** show the line only where the system passes the
   media controls on over Bluetooth (AVRCP), as BlueZ's `mpris-proxy` does on
-  Linux. Phones' lock screens and notifications show it as well.
+  Linux. Phones' lock screens and notifications show it as well, with
+  **Show the lyric line on the lock screen** in Settings › Playback ›
+  Lyrics, which is the same setting.
 - The lyrics are looked up for every track that plays while the switch is
   on, not only while a lyrics view is open, from the same sources and memory
   cache as the [lyrics panel](lyrics.md#where-lyrics-show).

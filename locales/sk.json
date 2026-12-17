@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Medzera medzi riadkami textov, tu aj v textoch na celú obrazovku: 1× je ako predtým.",
   "lyricsLooking": "Hľadajú sa texty…",
   "lyricsNotFound": "Pre túto skladbu sa nenašli žiadne texty.",
+  "lyricsOnLockScreenAbout": "Zobrazuje práve spievaný riadok na zamknutej obrazovke, v upozornení a na obrazovkách slúchadiel a áut, namiesto interpreta alebo názvu, podľa vášho výberu nižšie. Texty, ktorých zdroj vyžaduje odkazované uvedenie autorstva, sa nezobrazia a tieto skladby si ponechajú bežný názov a interpreta. MixMusic vyhľadáva text každej prehrávanej skladby.",
+  "lyricsOnLockScreenTitle": "Zobraziť riadok textu na zamknutej obrazovke",
   "lyricsPlainText": "obyčajný text",
   "lyricsPlayToSee": "Prehrajte skladbu, aby ste videli jej text.",
   "lyricsPreferWords": "Uprednostniť texty po slovách",

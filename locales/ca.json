@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "L’espai entre les línies de la lletra, aquí i a la lletra a pantalla completa: 1× és com eren abans.",
   "lyricsLooking": "Cercant la lletra…",
   "lyricsNotFound": "No s’ha trobat cap lletra per a aquesta cançó.",
+  "lyricsOnLockScreenAbout": "Mostra la línia que s’està cantant a la pantalla de bloqueig, a la notificació i a les pantalles d’auriculars i cotxes, en lloc de l’artista o del títol, segons el que triïs a sota. Les lletres amb una font que demana un crèdit enllaçat queden fora, i aquestes pistes conserven el títol i l’artista senzills. MixMusic busca la lletra de cada pista que sona.",
+  "lyricsOnLockScreenTitle": "Mostra la línia de la lletra a la pantalla de bloqueig",
   "lyricsPlainText": "text sense format",
   "lyricsPlayToSee": "Reprodueix una cançó per veure’n la lletra.",
   "lyricsPreferWords": "Prefereix la lletra paraula per paraula",

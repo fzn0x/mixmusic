@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "O espaço entre as linhas da letra, aqui e na letra em tela cheia: 1× é como era antes.",
   "lyricsLooking": "Procurando a letra…",
   "lyricsNotFound": "Nenhuma letra encontrada para esta faixa.",
+  "lyricsOnLockScreenAbout": "Mostra o verso que está sendo cantado na tela de bloqueio, na notificação e nas telas de fone de ouvido e de carro, no lugar do artista ou do título, como você escolher abaixo. Letras cuja fonte pede um crédito com link ficam de fora, e essas faixas mantêm o título e o artista normais. O MixMusic busca a letra de cada faixa que toca.",
+  "lyricsOnLockScreenTitle": "Mostrar o verso da letra na tela de bloqueio",
   "lyricsPlainText": "texto simples",
   "lyricsPlayToSee": "Toque uma faixa para ver a letra dela.",
   "lyricsPreferWords": "Preferir letras palavra por palavra",

@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "A dalszöveg sorai közötti hely, itt és a teljes képernyős dalszövegben: 1× az eddigi sorköz.",
   "lyricsLooking": "A dalszöveg keresése…",
   "lyricsNotFound": "Ehhez a számhoz nem található dalszöveg.",
+  "lyricsOnLockScreenAbout": "Az éppen énekelt sort jeleníti meg a zárolt képernyőn, az értesítésben, valamint a fejhallgatók és autók kijelzőin az előadó vagy a cím helyett, ahogy lent kiválasztod. Azok a dalszövegek, amelyek forrása hivatkozott jóváírást kér, kimaradnak, és ezek a számok megtartják egyszerű címüket és előadójukat. A MixMusic minden lejátszott szám dalszövegét megkeresi.",
+  "lyricsOnLockScreenTitle": "Dalszövegsor megjelenítése a zárolt képernyőn",
   "lyricsPlainText": "egyszerű szöveg",
   "lyricsPlayToSee": "Játsszon le egy számot a dalszövegének megtekintéséhez.",
   "lyricsPreferWords": "Szavanként időzített dalszöveg előnyben részesítése",

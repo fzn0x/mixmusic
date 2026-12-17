@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Razmik med vrsticami besedila pesmi, tukaj in v besedilu čez ves zaslon: 1× je tako kot prej.",
   "lyricsLooking": "Iskanje besedila …",
   "lyricsNotFound": "Za to skladbo ni bilo najdenega besedila.",
+  "lyricsOnLockScreenAbout": "Prikaže vrstico, ki se trenutno poje, na zaklenjenem zaslonu, v obvestilu ter na zaslonih slušalk in avtomobilov, namesto izvajalca ali naslova, kot izberete spodaj. Besedila, katerih vir zahteva povezano navedbo, so izpuščena, te skladbe pa obdržijo navaden naslov in izvajalca. MixMusic poišče besedilo vsake skladbe, ki se predvaja.",
+  "lyricsOnLockScreenTitle": "Pokaži vrstico besedila na zaklenjenem zaslonu",
   "lyricsPlainText": "navadno besedilo",
   "lyricsPlayToSee": "Predvajajte skladbo, da vidite njeno besedilo.",
   "lyricsPreferWords": "Raje besedilo po besedah",

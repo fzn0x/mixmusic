@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Razmak između redaka teksta pjesme, ovdje i u tekstu pjesme na cijelom zaslonu: 1× je kao prije.",
   "lyricsLooking": "Traženje teksta pjesme…",
   "lyricsNotFound": "Za ovu skladbu nije pronađen tekst.",
+  "lyricsOnLockScreenAbout": "Prikazuje redak koji se trenutačno pjeva na zaključanom zaslonu, u obavijesti i na zaslonima slušalica i automobila, umjesto izvođača ili naslova, kako odaberete u nastavku. Tekstovi čiji izvor traži povezano navođenje izostavljaju se, a te pjesme zadržavaju običan naslov i izvođača. MixMusic traži tekst svake pjesme koja svira.",
+  "lyricsOnLockScreenTitle": "Prikaži redak teksta na zaključanom zaslonu",
   "lyricsPlainText": "običan tekst",
   "lyricsPlayToSee": "Reproducirajte skladbu da vidite njezin tekst.",
   "lyricsPreferWords": "Preferiraj tekst po riječima",

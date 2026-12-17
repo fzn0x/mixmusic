@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Atstarpe starp dziesmas vārdu rindām, šeit un pilnekrāna dziesmas vārdos: 1× ir tā, kā bija.",
   "lyricsLooking": "Meklē dziesmas vārdus…",
   "lyricsNotFound": "Šai dziesmai dziesmas vārdi netika atrasti.",
+  "lyricsOnLockScreenAbout": "Bloķēšanas ekrānā, paziņojumā un austiņu un automašīnu ekrānos rāda pašlaik dziedāto rindiņu izpildītāja vai nosaukuma vietā, kā izvēlaties zemāk. Dziesmu vārdi, kuru avots prasa saistītu norādi, netiek rādīti, un šiem ierakstiem paliek parastais nosaukums un izpildītājs. MixMusic meklē katra atskaņotā ieraksta dziesmas vārdus.",
+  "lyricsOnLockScreenTitle": "Rādīt dziesmas vārdu rindiņu bloķēšanas ekrānā",
   "lyricsPlainText": "vienkāršs teksts",
   "lyricsPlayToSee": "Atskaņo dziesmu, lai redzētu tās vārdus.",
   "lyricsPreferWords": "Dot priekšroku dziesmas vārdiem pa vārdiem",

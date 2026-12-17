@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Der Abstand zwischen den Zeilen des Songtextes, hier und im Vollbild-Songtext: 1× ist der bisherige Abstand.",
   "lyricsLooking": "Songtext wird gesucht…",
   "lyricsNotFound": "Kein Songtext für diesen Titel gefunden.",
+  "lyricsOnLockScreenAbout": "Zeigt die gerade gesungene Zeile auf dem Sperrbildschirm, in der Benachrichtigung und auf Kopfhörer- und Autodisplays an, anstelle von Künstler oder Titel, wie du unten wählst. Songtexte, deren Quelle eine verlinkte Nennung verlangt, bleiben außen vor, und diese Songs behalten ihren schlichten Titel und Künstler. MixMusic sucht die Songtexte jedes abgespielten Songs.",
+  "lyricsOnLockScreenTitle": "Songtextzeile auf dem Sperrbildschirm anzeigen",
   "lyricsPlainText": "Nur Text",
   "lyricsPlayToSee": "Spiele einen Titel ab, um seinen Songtext zu sehen.",
   "lyricsPreferWords": "Wortgenaue Songtexte bevorzugen",

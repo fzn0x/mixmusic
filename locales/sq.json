@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Hapësira mes rreshtave të tekstit, këtu dhe te teksti në ekran të plotë: 1× është si ishin më parë.",
   "lyricsLooking": "Po kërkohet teksti…",
   "lyricsNotFound": "Nuk u gjet tekst për këtë këngë.",
+  "lyricsOnLockScreenAbout": "Shfaq rreshtin që këndohet në ekranin e kyçjes, në njoftim dhe në ekranet e kufjeve e të makinave, në vend të artistit ose titullit, siç zgjidhni më poshtë. Tekstet që burimi i tyre kërkon kredit me lidhje lihen jashtë, dhe ato këngë ruajnë titullin dhe artistin e zakonshëm. MixMusic kërkon tekstin e çdo kënge që luhet.",
+  "lyricsOnLockScreenTitle": "Shfaq rreshtin e tekstit në ekranin e kyçjes",
   "lyricsPlainText": "tekst i thjeshtë",
   "lyricsPlayToSee": "Luani një këngë për të parë tekstin e saj.",
   "lyricsPreferWords": "Parapëlqe tekstin fjalë për fjalë",

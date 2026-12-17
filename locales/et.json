@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Ruum sõnade ridade vahel, siin ja täisekraani sõnades: 1× on endine reavahe.",
   "lyricsLooking": "Otsin sõnu…",
   "lyricsNotFound": "Selle loo sõnu ei leitud.",
+  "lyricsOnLockScreenAbout": "Näitab parajasti lauldavat rida lukustuskuval, teatises ning kõrvaklappide ja autode ekraanidel esitaja või pealkirja asemel, nii nagu allpool valid. Sõnad, mille allikas nõuab lingitud viidet, jäävad välja ja need lood säilitavad lihtsa pealkirja ja esitaja. MixMusic otsib sõnad igale mängivale loole.",
+  "lyricsOnLockScreenTitle": "Näita sõnaderida lukustuskuval",
   "lyricsPlainText": "lihttekst",
   "lyricsPlayToSee": "Sõnade nägemiseks mängi lugu.",
   "lyricsPreferWords": "Eelista sõna haaval sõnu",

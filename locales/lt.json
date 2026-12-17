@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Tarpas tarp dainos žodžių eilučių, čia ir viso ekrano dainos žodžiuose: 1× yra kaip buvo.",
   "lyricsLooking": "Ieškoma dainos žodžių…",
   "lyricsNotFound": "Šio takelio dainos žodžių nerasta.",
+  "lyricsOnLockScreenAbout": "Užrakinimo ekrane, pranešime ir ausinių bei automobilių ekranuose rodo dabar dainuojamą eilutę vietoje atlikėjo ar pavadinimo, kaip pasirinksite žemiau. Dainų žodžiai, kurių šaltinis reikalauja susieto autorystės nurodymo, neįtraukiami, o tų takelių pavadinimas ir atlikėjas lieka įprasti. MixMusic ieško kiekvieno grojamo takelio dainos žodžių.",
+  "lyricsOnLockScreenTitle": "Rodyti dainos žodžių eilutę užrakinimo ekrane",
   "lyricsPlainText": "paprastas tekstas",
   "lyricsPlayToSee": "Paleiskite takelį, kad pamatytumėte jo dainos žodžius.",
   "lyricsPreferWords": "Teikti pirmenybę dainos žodžiams žodis po žodžio",

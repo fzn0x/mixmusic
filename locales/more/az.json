@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "Sözlərin sətirləri arasındakı məsafə, burada və tam ekran sözlərdə: 1× əvvəlki kimidir.",
   "lyricsLooking": "Sözlər axtarılır…",
   "lyricsNotFound": "Bu mahnı üçün söz tapılmadı.",
+  "lyricsOnLockScreenAbout": "İfa olunan sətri kilid ekranında, bildirişdə, həmçinin qulaqlıq və avtomobil ekranlarında ifaçının və ya adın yerinə, aşağıda seçdiyiniz kimi göstərir. Mənbəyi bağlantılı kredit tələb edən sözlər kənarda qalır, həmin treklər sadə ad və ifaçını saxlayır. MixMusic səslənən hər trekin sözlərini axtarır.",
+  "lyricsOnLockScreenTitle": "Söz sətrini kilid ekranında göstər",
   "lyricsPlainText": "sadə mətn",
   "lyricsPlayToSee": "Sözlərini görmək üçün mahnı oxudun.",
   "lyricsPreferWords": "Sözbəsöz sözlərə üstünlük ver",

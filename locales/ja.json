@@ -2258,6 +2258,8 @@
   "lyricsLookSpacingDesc": "歌詞の行と行の間隔です。ここと全画面歌詞に適用されます。1×で元の間隔です。",
   "lyricsLooking": "歌詞を探しています…",
   "lyricsNotFound": "この曲の歌詞は見つかりませんでした。",
+  "lyricsOnLockScreenAbout": "いま歌われている行を、ロック画面、通知、ヘッドホンや車の画面に、アーティストまたはタイトルの代わりとして、下の設定に従って表示します。提供元がリンク付きのクレジットを求める歌詞は表示せず、その曲は通常のタイトルとアーティストのままです。MixMusicは再生中のすべての曲の歌詞を検索します。",
+  "lyricsOnLockScreenTitle": "ロック画面に歌詞の行を表示",
   "lyricsPlainText": "テキスト",
   "lyricsPlayToSee": "曲を再生すると歌詞が表示されます。",
   "lyricsPreferWords": "単語ごとの歌詞を優先",

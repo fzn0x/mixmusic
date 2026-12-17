@@ -274,6 +274,7 @@ See [translating lyrics](lyrics.md#translate).
   - **Line spacing**, from 1× to 4×.
   - **Other lines** (Unchanged, Dim or Blur).
   - **Show duet singers apart**, on at first.
+- **[Show the lyric line on the lock screen](desktop.md#lyrics-in-the-media-controls)**, on phones and tablets only (computers have it in Settings › Desktop): the line sung in place of the artist or the title, chosen with **In place of**. Off at first.
 
 #### Offline cache
 

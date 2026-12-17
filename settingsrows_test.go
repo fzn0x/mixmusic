@@ -23,7 +23,7 @@ func TestPhoneSettingsRows(t *testing.T) {
 		s := newTestShell(t)
 		tt := testerOf(t, s, size[0], size[1])
 		show(s, tt, settingsPath("appearance", ""))
-		desc, ok := tt.Find(locales.LanguageDescription())
+		desc, ok := tt.Find(deviceWords(locales.LanguageDescription, locales.LanguageDescriptionDevice))
 		if !ok {
 			t.Fatalf("%v: no language row: %q", size, tt.Texts())
 		}
@@ -37,7 +37,7 @@ func TestPhoneSettingsRows(t *testing.T) {
 		if sel.Y < desc.Y+desc.H || sel.X > desc.X+20 {
 			t.Errorf("%v: the select at %v isn't under the description at %v", size, sel, desc)
 		}
-		follow, ok := tt.Find(locales.AppearanceFollowComputerDescription())
+		follow, ok := tt.Find(deviceWords(locales.AppearanceFollowComputerDescription, locales.AppearanceFollowDeviceDescription))
 		if !ok {
 			t.Fatalf("%v: no row of following the computer", size)
 		}
@@ -51,7 +51,7 @@ func TestPhoneSettingsRows(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 1800)
 	show(s, tt, settingsPath("appearance", ""))
-	desc, _ := tt.Find(locales.LanguageDescription())
+	desc, _ := tt.Find(deviceWords(locales.LanguageDescription, locales.LanguageDescriptionDevice))
 	sel, _ := tt.Find(locales.LanguageSystem())
 	if sel.Y >= desc.Y+desc.H || sel.X <= desc.X+desc.W {
 		t.Errorf("a wide window's select at %v isn't beside the description at %v", sel, desc)

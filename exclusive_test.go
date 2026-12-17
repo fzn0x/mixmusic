@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"runtime"
 	"slices"
 	"testing"
 
@@ -165,11 +166,12 @@ func TestExclusiveSetting(t *testing.T) {
 	s.refresh()
 	s.drain()
 	tt.Frame()
-	if !tt.HasText(locales.ExclusiveDescription()) {
+	description := exclusiveDescription(runtime.GOOS, onPhone)
+	if !tt.HasText(description) {
 		t.Fatalf("no exclusive mode on the DAC: %q", tt.Texts())
 	}
 	const label = "Exclusive mode"
-	focused := func() bool { return tt.Focused(label) && !tt.Focused(locales.ExclusiveDescription()) }
+	focused := func() bool { return tt.Focused(label) && !tt.Focused(description) }
 	for i := 0; i < 200 && !focused(); i++ {
 		tt.Key(0, ui.KeyTab)
 	}

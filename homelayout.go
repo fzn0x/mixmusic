@@ -137,8 +137,23 @@ func withAdded(layout []settings.HomeShelf, key, title string) []settings.HomeSh
 
 // addedKind reports whether key names a shelf only the user adds, which
 // shows only where they put it, and which they remove rather than hide.
+// Picked for you is Home's own (pickedShelf), which they hide.
 func addedKind(key string) bool {
-	return key == homeTopMonth || key == homeDownloads || key == homePicked || key == homeNotPlayed || strings.HasPrefix(key, homePlaylist) || strings.HasPrefix(key, homeArtist)
+	return key == homeTopMonth || key == homeDownloads || key == homeNotPlayed || strings.HasPrefix(key, homePlaylist) || strings.HasPrefix(key, homeArtist)
+}
+
+// withPicked returns layout with Picked for you shown after the user's own
+// shelves it places, Recently played and Your mixes, as Home's own order
+// has it, or first when it places neither.
+func withPicked(layout []settings.HomeShelf, title string) []settings.HomeShelf {
+	out := withoutShelf(layout, homePicked)
+	at := 0
+	for i, e := range out {
+		if e.Key == homeRecent || e.Key == homeMixes {
+			at = i + 1
+		}
+	}
+	return slices.Insert(out, at, settings.HomeShelf{Key: homePicked, Title: title})
 }
 
 // keySource returns the source of the shelves key names: a service's, or

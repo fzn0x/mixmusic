@@ -1,7 +1,8 @@
 package app
 
-// The shelves the taste profile fills on Home (#593), which the user adds
-// through Edit home › Add a shelf, and hiding a song from suggestions.
+// The shelves the taste profile fills on Home (#593), and hiding a song from
+// suggestions. Picked for you shows on Home of its own once it has songs
+// (#1283); the user adds Not played lately through Edit home › Add a shelf.
 //
 // Picked for you holds up to 40 songs the profile chooses from the radios
 // of 3 of its songs, the related songs of the song it scores highest, and

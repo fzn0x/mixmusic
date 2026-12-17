@@ -73,6 +73,15 @@ func (s *shell) homeGroups(layout []settings.HomeShelf) []*homeGroup {
 		sh := local[i]
 		yours.shelves = append(yours.shelves, homeShelf{key: key, ui: "home-yours-" + count(i), title: sh.Title, source: sh.Source, shelf: sh})
 	}
+	if sh, ok := s.pickedShelf(); ok {
+		yours.shelves = append(yours.shelves, sh)
+		// An arrangement made before Home showed it of its own would put
+		// it last, after the shelves it names: it goes after the user's
+		// own once, and stays where they put it after, or hidden.
+		if len(layout) > 0 && shelfAt(layout, homePicked) < 0 {
+			s.setHomeShelves(withPicked(layout, sh.title))
+		}
+	}
 	// The new releases of the artists followed show at once too, as the
 	// last run found them, until this run's look comes.
 	if len(s.newReleases()) > 0 {
@@ -215,13 +224,6 @@ func (s *shell) addedGroup(e settings.HomeShelf) *homeGroup {
 		title, items = locales.ShelvesDownloads(), s.downloadedItems()
 	case e.Key == homeNotPlayed:
 		title, items = locales.ShelvesNotPlayedLately(), s.notPlayedItems()
-	case e.Key == homePicked:
-		title = locales.ShelvesPicked()
-		l := fetch(s, e.Key, s.svc.Collection.Picked)
-		g.done, g.err = l.done, l.err
-		if l.done && l.err == nil {
-			items = s.pickedItems(l.value)
-		}
 	case strings.HasPrefix(e.Key, homePlaylist):
 		id := strings.TrimPrefix(e.Key, homePlaylist)
 		if g.source == media.SourceLocal {
@@ -329,6 +331,24 @@ func (s *shell) notPlayedItems() []media.Item {
 	return s.memo(homeNotPlayed, s.svc.Collection.Version(), func() homeMemo {
 		return homeMemo{items: trackItems(s.svc.Collection.NotPlayedLately()), ok: true}
 	}).items
+}
+
+// pickedShelf is Picked for you, which Home shows of its own, after the
+// user's own shelves, once the taste profile counted enough plays and found
+// songs, and not before: it never holds back the shelves after it as it
+// comes (#1283). The user hides it as they hide Home's other shelves.
+func (s *shell) pickedShelf() (homeShelf, bool) {
+	l := fetch(s, homePicked, s.svc.Collection.Picked)
+	if !l.done || l.err != nil {
+		return homeShelf{}, false
+	}
+	items := s.pickedItems(l.value)
+	if len(items) == 0 {
+		return homeShelf{}, false
+	}
+	title := locales.ShelvesPicked()
+	return homeShelf{key: homePicked, ui: "home-picked", title: title, source: media.SourceLocal,
+		shelf: media.Shelf{Title: title, Source: media.SourceLocal, Items: items}}, true
 }
 
 // pickedItems are the songs of Picked for you, each with the line that says

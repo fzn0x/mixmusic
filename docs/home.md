@@ -6,7 +6,7 @@ Home is where MixMusic opens: your own tiles first, then shelves of what you pla
 ## What it shows
 
 - **Your tiles.** Jump back in plays the track you played last; Liked songs and Your mixes open them; Add Spotify signs you in while you aren't.
-- **Your shelves.** Recently played, Your mixes, and [New from artists you follow](library.md#new-releases).
+- **Your shelves.** Recently played, Your mixes, Picked for you and [New from artists you follow](library.md#new-releases). Picked for you shows once [what autoplay learns](playing-music.md#what-autoplay-learns) counted 20 plays and found songs for you: up to 40 songs it chooses from the radios of 3 songs you play, the related songs of your top song and the newest releases of 2 followed artists, in turn. It is built in the background and kept for an hour, or until your likes, dislikes or follows change. Each card says why it is there: One of your likes, By an artist you follow, Because you play an artist, Back from your history, New artist for you, or Like a song, for one of that song's radio. A song's menu has **Hide from suggestions**. If you arranged Home before it first showed, it goes after Recently played and Your mixes once; hide it as any shelf.
 - **Spotify's**, once you [signed in](accounts.md): what you played there lately, your top tracks, your playlists and your saved albums.
 - **YouTube Music's** home: its own shelves, as Quick picks, mixes and new releases, which are yours once you signed in.
 
@@ -28,10 +28,9 @@ Your own shelves show at once. A service's shelves that are still coming show a 
   - one of your [mixes](library.md#mixes);
   - a playlist of your library on YouTube Music or Spotify, once you signed in to it;
   - an artist's new releases: the newest albums and singles of an artist you follow;
-  - Recently played, if you hid it;
+  - Recently played or Picked for you, if you hid it;
   - Most played this month: the tracks you played most these 30 days, as [Stats](library.md#stats) count them;
   - your [downloads](library.md#downloads), the last downloaded first;
-  - Picked for you: up to 40 songs [what autoplay learns](playing-music.md#what-autoplay-learns) chooses from the radios of 3 songs you play, the related songs of your top song and the newest releases of 2 followed artists, in turn. It is built in the background and kept for an hour, or until your likes, dislikes or follows change, and shows nothing before 20 plays counted. Each card says why it is there: One of your likes, By an artist you follow, Because you play an artist, Back from your history, New artist for you, or Like a song, for one of that song's radio. A song's menu has **Hide from suggestions**;
   - Not played lately: up to 40 songs you played often before and rarely in the last 30 days (under a fifth of their plays before, with 3 plays at least), as the play log counts them by month.
 
   The menu checks those Home shows already; choosing one again takes it off. A shelf you added has a bin on its row instead of the ×, which removes it.

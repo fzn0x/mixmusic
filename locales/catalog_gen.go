@@ -52264,6 +52264,102 @@ func (msgs Messages) ShareSendStory() string {
 	return Catalog.Format(msgs.locale, "shareSendStory", nil)
 }
 
+// ShelfLess says "less"
+// in the language the app shows.
+//
+// Button on an expanded shelf that collapses it back into a single row.
+// Lowercase, as the labels of buttons are.
+func ShelfLess() string { return In(i18n.Locale()).ShelfLess() }
+
+// ShelfLess says "less"
+// in the language of msgs.
+//
+// Button on an expanded shelf that collapses it back into a single row.
+// Lowercase, as the labels of buttons are.
+func (msgs Messages) ShelfLess() string {
+	return Catalog.Format(msgs.locale, "shelfLess", nil)
+}
+
+// ShelfLessLabel says "Show less of {title}"
+// in the language the app shows.
+//
+// Accessible name for the shelfLess button, telling screen readers which
+// shelf it collapses. {title} is the shelf's title.
+func ShelfLessLabel(title string) string { return In(i18n.Locale()).ShelfLessLabel(title) }
+
+// ShelfLessLabel says "Show less of {title}"
+// in the language of msgs.
+//
+// Accessible name for the shelfLess button, telling screen readers which
+// shelf it collapses. {title} is the shelf's title.
+func (msgs Messages) ShelfLessLabel(title string) string {
+	return Catalog.Format(msgs.locale, "shelfLessLabel", map[string]any{"title": title})
+}
+
+// ShelfMore says "more"
+// in the language the app shows.
+//
+// Button in a shelf's title row that expands the shelf to show more items,
+// or opens its playlist. Lowercase, as the labels of buttons are.
+func ShelfMore() string { return In(i18n.Locale()).ShelfMore() }
+
+// ShelfMore says "more"
+// in the language of msgs.
+//
+// Button in a shelf's title row that expands the shelf to show more items,
+// or opens its playlist. Lowercase, as the labels of buttons are.
+func (msgs Messages) ShelfMore() string {
+	return Catalog.Format(msgs.locale, "shelfMore", nil)
+}
+
+// ShelfMoreLabel says "More from {title}"
+// in the language the app shows.
+//
+// Accessible name for the shelfMore button, telling screen readers which
+// shelf it expands or opens. {title} is the shelf's title.
+func ShelfMoreLabel(title string) string { return In(i18n.Locale()).ShelfMoreLabel(title) }
+
+// ShelfMoreLabel says "More from {title}"
+// in the language of msgs.
+//
+// Accessible name for the shelfMore button, telling screen readers which
+// shelf it expands or opens. {title} is the shelf's title.
+func (msgs Messages) ShelfMoreLabel(title string) string {
+	return Catalog.Format(msgs.locale, "shelfMoreLabel", map[string]any{"title": title})
+}
+
+// ShelfShowAll says "show all"
+// in the language the app shows.
+//
+// Button under an expanded shelf that reveals all remaining items in the
+// shelf. Lowercase, as the labels of buttons are.
+func ShelfShowAll() string { return In(i18n.Locale()).ShelfShowAll() }
+
+// ShelfShowAll says "show all"
+// in the language of msgs.
+//
+// Button under an expanded shelf that reveals all remaining items in the
+// shelf. Lowercase, as the labels of buttons are.
+func (msgs Messages) ShelfShowAll() string {
+	return Catalog.Format(msgs.locale, "shelfShowAll", nil)
+}
+
+// ShelfShowAllLabel says "Show all from {title}"
+// in the language the app shows.
+//
+// Accessible name for the shelfShowAll button, telling screen readers which
+// shelf it reveals completely. {title} is the shelf's title.
+func ShelfShowAllLabel(title string) string { return In(i18n.Locale()).ShelfShowAllLabel(title) }
+
+// ShelfShowAllLabel says "Show all from {title}"
+// in the language of msgs.
+//
+// Accessible name for the shelfShowAll button, telling screen readers which
+// shelf it reveals completely. {title} is the shelf's title.
+func (msgs Messages) ShelfShowAllLabel(title string) string {
+	return Catalog.Format(msgs.locale, "shelfShowAllLabel", map[string]any{"title": title})
+}
+
 // ShellGoHome says "go home"
 // in the language the app shows.
 func ShellGoHome() string { return In(i18n.Locale()).ShellGoHome() }

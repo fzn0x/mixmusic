@@ -12,7 +12,7 @@ Home is where MixMusic opens: your own tiles first, then shelves of what you pla
 
 A shelf of songs, on Home, Explore and the now playing page, has **Play** and **Shuffle** buttons in its title row, before the arrows that scroll it. Play queues the shelf's songs in the order shown and starts at the first one the queue doesn't pass over; Shuffle queues the same songs with shuffle on, from one at random. Shuffle shows from two songs on. Songs that Hide explicit content leaves out stay out. A shelf that mixes songs with albums, playlists, artists or podcasts plays only its songs, and a shelf with no songs has no buttons; its tiles keep their own play circle.
 
-Recently played (when you have more visible plays than its row holds) and YouTube Music shelves that carry a browse page show a **More** button in their title row. Clicking **More** expands a browse shelf in place into a wrapping grid or nested rows, keeping the existing items visible while the rest load; **Show all** reveals the full list when it is long, **Open** jumps to an artist's page on artist shelves, and **Less** folds the shelf back. When a YouTube Music shelf's button points to a playlist (such as Trending on Explore), **More** opens that playlist page directly.
+On Home, Explore, mood and genre pages and the now playing page's related shelves, Recently played (when you have more visible plays than its row holds) and YouTube Music shelves that carry a browse page show a **More** button in their title row. Clicking **More** expands a browse shelf in place into a wrapping grid or nested rows, keeping the existing items visible while the rest load; **Show all** reveals the full list when it is long, **Open** jumps to an artist's page on artist shelves, and **Less** folds the shelf back. When a YouTube Music shelf's button points to a playlist (such as Trending on Explore), **More** opens that playlist page directly.
 
 The pivots at the top keep Everything, only Yours, only Spotify's or only YouTube Music's.
 
@@ -53,5 +53,7 @@ Explore is YouTube Music's own pages of what's new and what's popular. It's YouT
 - **New:** the shelves of YouTube Music's explore page: new albums and singles, and trending songs.
 - **Charts:** the shelves of YouTube Music's charts.
 - **Moods & genres:** a grid of tiles, by YouTube Music's groups. A tile opens a page of that mood's or genre's playlists, headed with its name, in YouTube Music's own shelves.
+
+YouTube Music shelves on Explore and on mood and genre pages use the same **More** button as [Home's shelves](#what-it-shows) to expand in place or open a backing playlist.
 
 [Hide explicit content](playing-music.md#hiding-explicit-content) keeps explicit songs out of its shelves. When YouTube Music has nothing to show, the page says "YouTube Music shows nothing here right now." When it can't be reached, the page shows the reason with a way to try again, and Refresh this page (F5, ⇧⌘R on macOS) asks again.

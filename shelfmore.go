@@ -36,14 +36,27 @@ const (
 	morePagePlaylist = "MUSIC_PAGE_TYPE_PLAYLIST"
 )
 
+// moreRowKey is the part of look that sets an art tile row's height, so a
+// measured row height resets when the layout, text size or font changes.
+type moreRowKey struct {
+	cover, gap, scale float32
+	cards             bool
+	body              string
+	headings          headingStyle
+}
+
 // shelfMoreState is which shelves show all they hold, by page and shelf,
 // as shelfScroll is: expanded are those opened in place, and showAll those
-// of them that show past moreInitialCap. recent are the tracks played last
-// that Recently played shows once opened, of the library at recentVersion,
-// once recentBuilt.
+// of them that show past moreInitialCap. rowHeight keeps the measured height
+// of a grid tile row for rowKey. recent are the tracks played last that
+// Recently played shows once opened, of the library at recentVersion, once
+// recentBuilt.
 type shelfMoreState struct {
 	expanded map[string]bool
 	showAll  map[string]bool
+
+	rowKey    moreRowKey
+	rowHeight float32
 
 	recent        []media.Item
 	recentVersion uint64
@@ -131,6 +144,15 @@ func (s *shell) shelfMoreAt(key string, sh media.Shelf) string {
 	}
 }
 
+// shelfActionLabel returns the accessible name for a shelf action button,
+// naming the shelf when it has a title and falling back to plain otherwise.
+func shelfActionLabel(title string, withTitle func(string) string, plain string) string {
+	if title = strings.TrimSpace(title); title == "" {
+		return plain
+	}
+	return withTitle(title)
+}
+
 // moreLink returns links, the buttons of the header of the shelf keyed
 // key, with the button after them that opens the shelf in place (or opens
 // its playlist page when its More endpoint is a playlist).
@@ -140,7 +162,7 @@ func (s *shell) moreLink(c *ui.Context, key string, sh media.Shelf, links func()
 		if links != nil {
 			links()
 		}
-		if s.moreButton(c, key+"-more", locales.CollectionMore()) {
+		if s.moreButton(c, key+"-more", locales.ShelfMore(), shelfActionLabel(sh.Title, locales.ShelfMoreLabel, locales.ShelfMore())) {
 			if pid, ok := morePlaylistID(sh); ok {
 				s.navigate(playlistPath(media.ID(media.SourceYouTube, pid)))
 				return
@@ -150,12 +172,13 @@ func (s *shell) moreLink(c *ui.Context, key string, sh media.Shelf, links func()
 	}
 }
 
-// moreButton is a compact 32px pill button saying label (such as More, less,
-// Open, or show all) so it aligns evenly beside the 32px shelf header icons
-// instead of towering over them. It reports whether it was clicked.
-func (s *shell) moreButton(c *ui.Context, key, label string) bool {
+// moreButton is a compact 32px pill button displaying text (such as More,
+// less, Open, or show all) with accessible name label so it aligns evenly
+// beside the 32px shelf header icons instead of towering over them. It
+// reports whether it was clicked.
+func (s *shell) moreButton(c *ui.Context, key, text, label string) bool {
 	k := &s.lk
-	text := k.sentence(k.words(label))
+	shown := k.sentence(k.words(text))
 	b := s.buttonBase(c.Key(key)).Height(32).PaddingX(14).Radius(k.round(32)).
 		Label(label).Cursor(ui.CursorPointer)
 	ink := k.text
@@ -189,7 +212,7 @@ func (s *shell) moreButton(c *ui.Context, key, label string) bool {
 		b.Scale(0.97, 0.97)
 	}
 	b.Children(func() {
-		t := ui.Text(c, text).FontSize(k.smallSize()).TextColor(ink).NoWrap().Shrink(0)
+		t := ui.Text(c, shown).FontSize(k.smallSize()).TextColor(ink).NoWrap().Shrink(0)
 		k.labelWeight(t)
 	})
 	return b.Clicked()
@@ -248,6 +271,7 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 	} else {
 		tracks = appendTracks(tracks, items)
 	}
+	lessLabel := shelfActionLabel(sh.Title, locales.ShelfLessLabel, locales.ShelfLess())
 	links := func() {
 		// The buttons play all the shelf holds now, as its row's play
 		// the row.
@@ -259,10 +283,10 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 				s.shuffled(tracks)
 			}
 		}
-		if sh.MorePageType == morePageArtist && s.moreButton(c, key+"-open", locales.TilesOpen()) {
+		if sh.MorePageType == morePageArtist && s.moreButton(c, key+"-open", locales.TilesOpen(), locales.TilesOpen()) {
 			s.navigate(artistPath(media.ID(media.SourceYouTube, sh.MoreID)))
 		}
-		if s.moreButton(c, key+"-less", locales.LyricsSearchPreviewLess()) {
+		if s.moreButton(c, key+"-less", locales.ShelfLess(), lessLabel) {
 			s.shelfMore.shut(at)
 		}
 	}
@@ -303,10 +327,10 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 			s.moreGrid(c, key, shown, tracks)
 			if len(shown) < len(items) || len(shown) > 12 {
 				ui.Row(c).Gap(8).Margin(k.gap, 0, 0).Children(func() {
-					if len(shown) < len(items) && s.moreButton(c, key+"-all", locales.DownloadsShowAll()) {
+					if len(shown) < len(items) && s.moreButton(c, key+"-all", locales.ShelfShowAll(), shelfActionLabel(sh.Title, locales.ShelfShowAllLabel, locales.ShelfShowAll())) {
 						s.shelfMore.all(at)
 					}
-					if len(shown) > 12 && s.moreButton(c, key+"-less-bottom", locales.LyricsSearchPreviewLess()) {
+					if len(shown) > 12 && s.moreButton(c, key+"-less-bottom", locales.ShelfLess(), lessLabel) {
 						s.shelfMore.shut(at)
 					}
 				})
@@ -315,10 +339,31 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 	})
 }
 
+// moreGridTile builds one tile of an expanded shelf's grid; tests override it
+// to verify which items are built on each frame.
+var moreGridTile = func(s *shell, c *ui.Context, key string, it media.Item, tracks []media.Track) {
+	s.itemTile(c, key, it, tracks)
+}
+
+// moreRowHeightEstimate estimates one artTile row's height before layout
+// measures a rendered row: cover, gap to text, single-line title and subtitle
+// (leaving room for the 10px source mark), and card padding when cards are on.
+func moreRowHeightEstimate(k *look) float32 {
+	h := k.cover + 8 + 1.25*k.bodySize() + 2 + max(1.25*k.smallSize(), 10)
+	if pad := k.cardPad(); pad > 0 {
+		h += 2*pad + 4
+	}
+	return h
+}
+
 // moreGrid shows items, of the shelf keyed key, as tiles in a grid of as
-// many columns as the pane has room for; tracks are the shelf's, which
-// play in order.
+// many columns as the pane has room for, building only the rows near the view
+// (nearRows) and leaving spacer boxes for the omitted rows; tracks are the
+// shelf's, which play in order.
 func (s *shell) moreGrid(c *ui.Context, key string, items []media.Item, tracks []media.Track) {
+	if len(items) == 0 {
+		return
+	}
 	k := &s.lk
 	avail := max(s.paneWidth(c)-2*k.gutter, k.tileWidth())
 	tile := k.tileWidth()
@@ -328,10 +373,64 @@ func (s *shell) moreGrid(c *ui.Context, key string, items []media.Item, tracks [
 		extra := (avail - float32(cols)*tile - float32(cols-1)*k.gap) / float32(cols-1)
 		gapX += min(max(extra, 0), k.gap)
 	}
+	gapY := k.gap * 1.25
 	width := float32(cols)*tile + float32(cols-1)*gapX
-	ui.Grid(c.Key(key + "-grid")).Columns(cols).GapX(gapX).GapY(k.gap * 1.25).MaxWidth(width).Children(func() {
-		for i, it := range items {
-			s.itemTile(c, key+"-"+count(i), it, tracks)
+	rows := (len(items) + cols - 1) / cols
+
+	m := &s.shelfMore
+	rk := moreRowKey{cover: k.cover, gap: k.gap, scale: k.scale, cards: k.cards, body: k.body, headings: k.headings}
+	if m.rowKey != rk {
+		m.rowKey, m.rowHeight = rk, 0
+	}
+	measured := m.rowHeight > 0
+	rowH := m.rowHeight
+	if !measured {
+		rowH = moreRowHeightEstimate(k)
+	}
+	step := rowH + gapY
+
+	gridKey := "more-grid " + s.pagePath + " " + key
+	grid := ui.Column(c.Key(key + "-grid")).MaxWidth(width)
+	// Before its first layout, grid.Bounds() is empty; nearRows starts at the
+	// top and another frame applies the true position and measured row height.
+	if grid.Bounds() == (ui.Rect{}) {
+		c.Invalidate()
+	}
+	from, to := s.nearRows(c, gridKey, grid, rows, step)
+	grid.Children(func() {
+		if from == to {
+			ui.Box(c.Key(key + "-space")).Height(float32(rows)*step - gapY)
+			return
+		}
+		if from > 0 {
+			ui.Box(c.Key(key + "-top")).Height(float32(from) * step)
+		}
+		var maxH float32
+		for r := from; r < to; r++ {
+			rowEl := ui.Row(c.Key(key + "-row-" + count(r))).Gap(gapX).AlignItems(ui.Start)
+			if measured {
+				rowEl.MinHeight(rowH)
+			}
+			if r < to-1 {
+				rowEl.Margin(0, 0, gapY)
+			}
+			if h := rowEl.LayoutBounds().H; h > maxH {
+				maxH = h
+			}
+			start := r * cols
+			end := min(start+cols, len(items))
+			rowEl.Children(func() {
+				for i := start; i < end; i++ {
+					moreGridTile(s, c, key+"-"+count(i), items[i], tracks)
+				}
+			})
+		}
+		if to < rows {
+			ui.Box(c.Key(key + "-bot")).Height(float32(rows-to) * step)
+		}
+		if maxH > 0 && (!measured || maxH > m.rowHeight+0.5) {
+			m.rowHeight = maxH
+			c.Invalidate()
 		}
 	})
 }

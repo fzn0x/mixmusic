@@ -17194,6 +17194,48 @@
   "@shareSendStory": {
     "description": "On a phone or a tablet, the item of the Share menu that opens the system's share sheet with a tall image for a story, as shareSaveStory saves it on a computer."
   },
+  "shelfLess": "less",
+  "@shelfLess": {
+    "description": "Button on an expanded shelf that collapses it back into a single row. Lowercase, as the labels of buttons are."
+  },
+  "shelfLessLabel": "Show less of {title}",
+  "@shelfLessLabel": {
+    "description": "Accessible name for the shelfLess button, telling screen readers which shelf it collapses. {title} is the shelf's title.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Listen again"
+      }
+    }
+  },
+  "shelfMore": "more",
+  "@shelfMore": {
+    "description": "Button in a shelf's title row that expands the shelf to show more items, or opens its playlist. Lowercase, as the labels of buttons are."
+  },
+  "shelfMoreLabel": "More from {title}",
+  "@shelfMoreLabel": {
+    "description": "Accessible name for the shelfMore button, telling screen readers which shelf it expands or opens. {title} is the shelf's title.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Listen again"
+      }
+    }
+  },
+  "shelfShowAll": "show all",
+  "@shelfShowAll": {
+    "description": "Button under an expanded shelf that reveals all remaining items in the shelf. Lowercase, as the labels of buttons are."
+  },
+  "shelfShowAllLabel": "Show all from {title}",
+  "@shelfShowAllLabel": {
+    "description": "Accessible name for the shelfShowAll button, telling screen readers which shelf it reveals completely. {title} is the shelf's title.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "New releases"
+      }
+    }
+  },
   "shellGoHome": "go home",
   "shellLost": "Lost",
   "shellLostWhy": "This page isn't one of MixMusic's.",

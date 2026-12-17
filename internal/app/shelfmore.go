@@ -10,7 +10,7 @@ import (
 // YouTubeShelfMore returns the shelves of the page the More button of a
 // shelf of YouTube Music opens, by the shelf's MoreID and MoreParams: one
 // grid of all the shelf holds, or the shelves of an artist's or a mood's
-// page. Home shows them in the shelf's place.
+// page. Shelves show them in place.
 func (c *Catalog) YouTubeShelfMore(ctx context.Context, browseID, params string) ([]media.Shelf, error) {
 	if browseID == "" {
 		return nil, errors.New("no page to open for the shelf")

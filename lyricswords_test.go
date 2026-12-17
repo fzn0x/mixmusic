@@ -449,3 +449,26 @@ func TestSungStretches(t *testing.T) {
 		}
 	}
 }
+
+// TestSungLayoutFollowsWords lays a line out again when its words change
+// and its text doesn't, as when another source splits the same line into
+// fewer words: painted with the layout of the words before, the line read
+// past the end of the new ones, and MixMusic crashed (#1324).
+func TestSungLayoutFollowsWords(t *testing.T) {
+	key := sungKey{"Lanterns drifting home", ui.Font{Size: 32}, 800, ui.LeftToRight}
+	three := []lyrics.Word{word("Lanterns", 1000, 2000), word("drifting", 2000, 3000), word("home", 3000, 4000)}
+	two := []lyrics.Word{word("Lanterns drifting", 1000, 3000), word("home", 3000, 4000)}
+	var l sungLine
+	l.layout(key, sungLook{}, three)
+	g := l.layout(key, sungLook{}, two)
+	if len(g.width) != len(two) {
+		t.Fatalf("the layout of %d words has %d", len(two), len(g.width))
+	}
+	fill, _ := l.light(two, ms(2000), false)
+	for i := range g.rows {
+		g.stretchesOf(i, fill, 0, &l.buf)
+	}
+	if again := l.layout(key, sungLook{}, two); again != g {
+		t.Error("the same words laid the line out again")
+	}
+}

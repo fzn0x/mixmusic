@@ -218,10 +218,25 @@ func (l *sungLine) light(words []lyrics.Word, at time.Duration, still bool) ([]f
 // layout returns the layout of the line, set as look says, made again when
 // what it's made of changed.
 func (l *sungLine) layout(key sungKey, look sungLook, words []lyrics.Word) *sungLayout {
-	if l.shaped == nil || l.shaped.key != key || l.shaped.look != look {
+	if !l.shaped.lays(key, look, words) {
 		l.shaped = shapeSungWith(key, look, words)
 	}
 	return l.shaped
+}
+
+// lays tells whether g is the layout of key, set as look says, with words:
+// their texts too, as another source may split the same line into other
+// words (#1324).
+func (g *sungLayout) lays(key sungKey, look sungLook, words []lyrics.Word) bool {
+	if g == nil || g.key != key || g.look != look || len(g.words) != len(words) {
+		return false
+	}
+	for i, w := range words {
+		if g.words[i] != w.Text {
+			return false
+		}
+	}
+	return true
 }
 
 // sungLook is how a line sung word by word is set beside its font: the
@@ -249,6 +264,8 @@ type sungLayout struct {
 	look sungLook
 	tl   *ui.TextLayout
 	rows []sungRow
+	// words is the text of each word it lays out.
+	words []string
 	// width is that of each word, on all its rows, and rise how high the
 	// tallest letter of each stands over its row's baseline, against the size
 	// of the font.
@@ -279,8 +296,9 @@ func shapeSung(key sungKey, words []lyrics.Word) *sungLayout {
 
 // shapeSungWith is shapeSung of a line set as look says.
 func shapeSungWith(key sungKey, look sungLook, words []lyrics.Word) *sungLayout {
-	g := &sungLayout{key: key, look: look, width: make([]float32, len(words)), rise: make([]float32, len(words))}
+	g := &sungLayout{key: key, look: look, words: make([]string, len(words)), width: make([]float32, len(words)), rise: make([]float32, len(words))}
 	for i, w := range words {
+		g.words[i] = w.Text
 		g.rise[i] = glyphRise(w.Text)
 	}
 	g.tl = ui.ShapeRichTextWith([]ui.Span{{Text: key.text, Shadow: look.shadow}}, key.font, ui.TextShape{Width: key.width, Direction: key.dir, Align: look.align})

@@ -1,6 +1,8 @@
 package main
 
 import (
+	"runtime"
+
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -16,9 +18,25 @@ func (s *shell) batteryRow(c *ui.Context) {
 	if s.svc.System.OnBattery() {
 		state = "battery"
 	}
-	s.row(c, locales.LighterBatteryTitle(), locales.LighterBatteryDescription(state), func() {
+	s.row(c, locales.LighterBatteryTitle(), batteryWords(state), func() {
 		if s.switchOf(c.Key("lighter-battery"), &s.set.LighterOnBattery).Label(locales.LighterBatteryTitle()).Changed() {
 			s.save()
 		}
 	}, "battery", "power", "saver", "motion", "blur", "visualizer")
 }
+
+// batteryWords describes what the row eases off: on a phone or a tablet it
+// says this device, on a Mac it names the notch's bars, which no other
+// system has, and elsewhere it says this computer (#1300).
+func batteryWords(state string) string {
+	switch {
+	case onPhone:
+		return locales.LighterBatteryDescriptionDevice(state)
+	case onAMac():
+		return locales.LighterBatteryDescriptionNotch(state)
+	}
+	return locales.LighterBatteryDescription(state)
+}
+
+// onAMac tells whether MixMusic runs on a Mac, the one system with a notch.
+func onAMac() bool { return runtime.GOOS == "darwin" }

@@ -1,4 +1,6 @@
 - Track rows and the player bar now show a muted cached mark when a
   track's chosen version is kept in the offline cache, distinct from
-  downloads even while Merge with downloads is on, without reserving a
-  blank column on uncached rows when you have no downloads (#1363).
+  downloads even while Merge with downloads is on. Without downloads,
+  track and episode lists reserve the mark's column only when a nearby row
+  is cached so rows stay aligned without adding a blank column to uncached
+  lists (#1363).

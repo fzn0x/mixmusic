@@ -314,17 +314,30 @@ func (s *shell) downloadPlaylist(id string) {
 	}()
 }
 
+// offlineMarkOptions adjust how downloadMarkWith reserves space. Its zero
+// value reserves the 14 px column only when downloads hold at least one track.
+type offlineMarkOptions struct {
+	// reserve keeps the 14 px column on rows with no offline mark even while
+	// downloads are empty, so columnar lists stay aligned when another nearby
+	// row is cached.
+	reserve bool
+}
+
 // downloadMark tells, after a track's source mark, where its offline copy is:
 // downloaded, waiting, downloading as a ring that fills, failed, or cached
-// offline. It takes its room in every row only while downloads hold anything,
-// so that download columns stay in line without adding a blank column when
-// only the offline cache holds tracks.
+// offline. It takes its room in every row while downloads hold anything, and
+// none otherwise.
 func (s *shell) downloadMark(c *ui.Context, key string, t media.Track, on bool) {
+	s.downloadMarkWith(c, key, t, on, offlineMarkOptions{})
+}
+
+// downloadMarkWith is downloadMark with extra column-reservation options.
+func (s *shell) downloadMarkWith(c *ui.Context, key string, t media.Track, on bool, o offlineMarkOptions) {
 	var now *player.Source
 	if on {
 		now = s.playingSource(t)
 	}
-	s.drawOfflineMark(c, key, t, now, on, s.kept.Any())
+	s.drawOfflineMark(c, key, t, now, on, o.reserve || s.kept.Any())
 }
 
 // downloadMarkInline draws the same offline mark as downloadMark without
@@ -333,24 +346,50 @@ func (s *shell) downloadMarkInline(c *ui.Context, key string, t media.Track, on 
 	s.drawOfflineMark(c, key, t, s.playingSource(t), on, false)
 }
 
+// downloadMarkRoom reports whether a columnar list showing tracks should
+// reserve the offline-mark column: always when downloads exist, and otherwise
+// only when at least one track in tracks has an offline mark.
+func (s *shell) downloadMarkRoom(tracks []media.Track, curID string, hasCur bool) bool {
+	if s.kept.Any() {
+		return true
+	}
+	if !s.cacheSnap.Any() {
+		return false
+	}
+	for _, t := range tracks {
+		var now *player.Source
+		if hasCur && curID == t.ID {
+			now = s.playingSource(t)
+		}
+		st, sharedDone, cachedDone := s.offlineMark(t, now)
+		if st.Kind != downloads.None || sharedDone || cachedDone {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *shell) offlineMark(t media.Track, now *player.Source) (st downloads.TrackState, sharedDone, cachedDone bool) {
+	st = s.kept.State(t.ID)
+	if st.Kind != downloads.None {
+		return st, false, false
+	}
+	audioKey, cacheKey := s.svc.System.TrackCacheKeys(t, now, s.cacheSnap, s.set)
+	switch {
+	case audioKey != "" && s.kept.HasVideo(audioKey):
+		return st, true, false
+	case cacheKey != "" && s.cacheSnap.Has(cacheKey):
+		return st, false, true
+	default:
+		return st, false, false
+	}
+}
+
 func (s *shell) drawOfflineMark(c *ui.Context, key string, t media.Track, now *player.Source, on, reserve bool) {
 	if !s.kept.Any() && !s.cacheSnap.Any() {
 		return
 	}
-	st := s.kept.State(t.ID)
-	var (
-		sharedDone bool
-		cachedDone bool
-	)
-	if st.Kind == downloads.None {
-		audioKey, cacheKey := s.svc.System.TrackCacheKeys(t, now, s.cacheSnap, s.set)
-		switch {
-		case audioKey != "" && s.kept.HasVideo(audioKey):
-			sharedDone = true
-		case cacheKey != "" && s.cacheSnap.Has(cacheKey):
-			cachedDone = true
-		}
-	}
+	st, sharedDone, cachedDone := s.offlineMark(t, now)
 	if !reserve && st.Kind == downloads.None && !sharedDone && !cachedDone {
 		return
 	}

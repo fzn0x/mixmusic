@@ -211,6 +211,45 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 	if x := measureAfter(func(ctx *ui.Context) { cacheOnly.downloadMark(ctx, "m", cached, false) }); x <= baseline {
 		t.Errorf("cached row did not draw mark: after.X=%v, baseline=%v", x, baseline)
 	}
+	if x := measureAfter(func(ctx *ui.Context) {
+		cacheOnly.downloadMarkWith(ctx, "m", uncached, false, offlineMarkOptions{reserve: true})
+	}); x <= baseline {
+		t.Errorf("reserved uncached row did not keep mark width: after.X=%v, baseline=%v", x, baseline)
+	}
+
+	// Columnar lists reserve room without downloads only when a nearby row is cached.
+	uncached2 := testTrack("yt:fffffffffff", "Exchange", "Massive Attack", "UncachedTwo", media.SourceYouTube)
+	if cacheOnly.downloadMarkRoom([]media.Track{uncached, uncached2}, "", false) {
+		t.Errorf("downloadMarkRoom returned true for all-uncached list")
+	}
+	if !cacheOnly.downloadMarkRoom([]media.Track{uncached, cached}, "", false) {
+		t.Errorf("downloadMarkRoom returned false for list containing cached track")
+	}
+	albumCached := testTrack("yt:ccccccccccc", "Risingson", "Massive Attack", "AlbumCached", media.SourceYouTube)
+	albumUncached := testTrack("yt:ddddddddddd", "Inertia Creeps", "Massive Attack", "AlbumUncached", media.SourceYouTube)
+	albumPlain := testTrack("yt:fffffffffff", "Exchange", "Massive Attack", "AlbumPlain", media.SourceYouTube)
+	measureAlbumX := func(key string, list []media.Track, label string) float32 {
+		t.Helper()
+		tt := ui.NewTester(func(ctx *ui.Context) {
+			cacheOnly.trackList(ctx, key, list, trackListOptions{album: true})
+		}, 900, 300)
+		tt.Frame()
+		tt.Frame()
+		r, ok := tt.Find(label)
+		if !ok {
+			t.Fatalf("missing album text %q", label)
+		}
+		return r.X
+	}
+	xMixedCached := measureAlbumX("mix", []media.Track{albumCached, albumUncached}, "AlbumCached")
+	xMixedUncached := measureAlbumX("mix", []media.Track{albumCached, albumUncached}, "AlbumUncached")
+	xPlain := measureAlbumX("plain", []media.Track{albumUncached, albumPlain}, "AlbumPlain")
+	if xMixedCached != xMixedUncached {
+		t.Errorf("cache-only trackList album columns misaligned: cached.X=%v uncached.X=%v", xMixedCached, xMixedUncached)
+	}
+	if xPlain <= xMixedUncached {
+		t.Errorf("all-uncached trackList reserved mark column: plain.X=%v mixed.X=%v", xPlain, xMixedUncached)
+	}
 
 	// With downloads, rows still reserve the column so icons stay aligned.
 	dlDir := seedDownloads(t, keptTracks[0])

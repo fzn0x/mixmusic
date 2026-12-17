@@ -94,37 +94,27 @@ func Browse(ctx context.Context, service string, opts BrowseOptions) ([]Instance
 		return nil, err
 	}
 	found := newFindings(service)
-	deadline := time.Now().Add(wait)
-	// Halfway, the instances whose answers were in part are asked again
-	// for the rest: a responder may answer the first question alone.
-	again := time.Now().Add(wait / 2)
-	asked := false
+	conn.SetReadDeadline(time.Now().Add(wait))
 	buf := make([]byte, 9000)
 	for {
-		until := deadline
-		if !asked {
-			until = again
-		}
-		conn.SetReadDeadline(until)
 		n, addr, err := conn.ReadFromUDP(buf)
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
 		if err != nil {
 			var ne net.Error
-			if !errors.As(err, &ne) || !ne.Timeout() {
-				return nil, err
-			}
-			if asked || time.Now().After(deadline) {
+			if errors.As(err, &ne) && ne.Timeout() {
 				break
 			}
-			asked = true
-			if qs := found.missing(); len(qs) > 0 {
-				_ = send(qs)
-			}
-			continue
+			return nil, err
 		}
 		found.read(buf[:n], addr.IP)
+		// A responder may answer the first question alone: what its
+		// answer left out is asked for at once, while the wait lasts,
+		// however late it answered (#1208).
+		if qs := found.missing(); len(qs) > 0 {
+			_ = send(qs)
+		}
 	}
 	return found.instances(ownNets()), nil
 }
@@ -218,11 +208,13 @@ type findings struct {
 	// from is the address each instance's answer came from, which is the
 	// host's own when no record tells its address.
 	from map[string]net.IP
+	// asked are the questions asked of the instances found in part.
+	asked map[question]bool
 }
 
 func newFindings(service string) *findings {
 	return &findings{service: service, shown: map[string]string{}, srv: map[string]record{},
-		txt: map[string][]string{}, hosts: map[string][]net.IP{}, from: map[string]net.IP{}}
+		txt: map[string][]string{}, hosts: map[string][]net.IP{}, from: map[string]net.IP{}, asked: map[question]bool{}}
 }
 
 // read takes in an answer from the address from: a responder may put its
@@ -266,19 +258,27 @@ func (f *findings) read(msg []byte, from net.IP) {
 }
 
 // missing returns the questions that would tell the rest of the instances
-// found in part: where they are, and what they say of themselves.
+// found in part, each asked once: where they are, and what they say of
+// themselves. The address of an instance's host is asked once its SRV
+// record has named the host.
 func (f *findings) missing() []question {
 	var qs []question
+	ask := func(q question) {
+		if !f.asked[q] {
+			f.asked[q] = true
+			qs = append(qs, q)
+		}
+	}
 	for _, name := range f.names {
 		srv, ok := f.srv[name]
 		if !ok {
-			qs = append(qs, question{name: name, qtype: typeSRV})
+			ask(question{name: name, qtype: typeSRV})
 		}
 		if _, ok := f.txt[name]; !ok {
-			qs = append(qs, question{name: name, qtype: typeTXT})
+			ask(question{name: name, qtype: typeTXT})
 		}
 		if ok && len(f.hosts[srv.target]) == 0 {
-			qs = append(qs, question{name: srv.target, qtype: typeA})
+			ask(question{name: srv.target, qtype: typeA})
 		}
 	}
 	return qs

@@ -1006,9 +1006,20 @@ func (f ytFormat) stream(duration float64) Stream {
 		s.Header.Set(k, v)
 	}
 	if f.AvailableAt > 0 {
-		s.Available = time.UnixMilli(int64(math.Round(f.AvailableAt * 1000)))
+		s.Available = monotonic(time.UnixMilli(int64(math.Round(f.AvailableAt * 1000))))
 	}
 	return s
+}
+
+// monotonic returns t, a time the wall clock tells, with a reading of the
+// monotonic clock too, which timers run on: the waits for it (served) and
+// the checks of it (SurroundReady) both read that one then. The wall clock
+// can run behind it, as Windows slews it to the network's time, and a
+// timer for the wall clock's distance to t would end before the wall clock
+// tells t came.
+func monotonic(t time.Time) time.Time {
+	now := time.Now()
+	return now.Add(t.Sub(now.Round(0)))
 }
 
 // parseInfo reads the stream of yt-dlp's -J output.

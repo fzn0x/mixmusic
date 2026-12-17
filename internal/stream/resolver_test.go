@@ -67,6 +67,21 @@ func TestResolveParsesAndCaches(t *testing.T) {
 	}
 }
 
+// TestAvailableOnTimersClock keeps when YouTube serves a stream, as yt-dlp
+// tells it, on the clock timers run on too: a wait for it ends as the
+// proxy tells it is served, while the wall clock runs behind that one.
+func TestAvailableOnTimersClock(t *testing.T) {
+	at := time.Now().Add(time.Second).Truncate(time.Millisecond)
+	s := ytFormat{URL: "https://example.com/a", AvailableAt: float64(at.UnixMilli()) / 1000}.stream(0)
+	if !s.Available.Equal(at) {
+		t.Errorf("available at %s, want %s", s.Available, at)
+	}
+	// Its string tells the monotonic clock's reading, as m=.
+	if !strings.Contains(s.Available.String(), " m=") {
+		t.Errorf("available at %s, on the wall clock alone", s.Available)
+	}
+}
+
 func TestResolverFresh(t *testing.T) {
 	var runs atomic.Int32
 	r := NewResolver(nil, "")

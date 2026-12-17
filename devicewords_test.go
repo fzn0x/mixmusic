@@ -133,3 +133,17 @@ func TestDeviceWordsPick(t *testing.T) {
 		}
 	}
 }
+
+// TestCopiesFindPlaceholderNamesTheDevice has the box that finds a song of
+// the device say so while empty on a phone, as its label does (#1300).
+func TestCopiesFindPlaceholderNamesTheDevice(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	if got := deviceWords(locales.CopiesFindPlaceholder, locales.CopiesFindPlaceholderDevice); strings.Contains(got, "computer") {
+		t.Errorf("a phone's placeholder says %q", got)
+	}
+	onPhone = false
+	if got := deviceWords(locales.CopiesFindPlaceholder, locales.CopiesFindPlaceholderDevice); got != locales.CopiesFindPlaceholder() {
+		t.Errorf("a computer's placeholder says %q", got)
+	}
+}

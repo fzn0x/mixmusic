@@ -21,8 +21,8 @@ pkg=$("$aapt2" dump packagename "$apk")
 # MyGo makes its EGL surface anew on each new size, which a phone's GPU
 # and the emulator's on a computer with one take. That is no failure of
 # MixMusic's: crashed says so, and leaves emulator-crashed for ci.yml,
-# which runs this check again on a new emulator. MixMusic's own failures
-# still fail, the emulator alive.
+# which runs this check again on a new emulator, up to twice. MixMusic's
+# own failures still fail, the emulator alive.
 rm -f emulator-crashed
 system=$(adb shell pidof system_server | tr -d '\r')
 crashed() {

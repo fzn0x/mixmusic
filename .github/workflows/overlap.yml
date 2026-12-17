@@ -2,10 +2,12 @@ name: Overlap
 
 # A pull request that conflicts with another open one conflicts with main
 # once the other merges, and two that pass alone can fail together. This
-# check merges the pull request with each of the other open ones, while
-# both are open, and where both change Go code, vets the packages either
-# changes and runs the tests of those both change, so that the one pushed
-# last makes room before either merges. tools/overlap tells how.
+# check merges the pull request with each of the other open ones, as text,
+# in seconds. Then it merges it with all of them at once, vets the
+# packages the whole set changes and runs their tests, once, however many
+# are open, and bisects a failure to the pull request that brings it. So
+# the one pushed last makes room before either merges. tools/overlap tells
+# how.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -26,6 +28,8 @@ jobs:
     name: Merges with the other pull requests
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    # One build of the set, not one for each pair.
+    timeout-minutes: 60
     steps:
       # The pull request merged into the base, as GitHub merges it: the
       # workflow comes from that merge, so the tool it runs comes from it
@@ -53,7 +57,11 @@ jobs:
       # them, unless go.sum changed.
       - name: Go's modules
         run: bash .github/scripts/retry.sh 45 go mod download
-      - name: Merge with each of them
+      # The community plugins compile to JavaScript that tests run, as in
+      # CI's Go jobs: -prepare compiles them in the merged tree before its
+      # tests, since git holds their TypeScript only.
+      - uses: oven-sh/setup-bun@v2
+      - name: Merge with each of them, and with all of them
         # bash itself, not the default bash -e: with pipefail, the step
         # fails when the tool does, not only when tee does.
         shell: bash
@@ -63,5 +71,7 @@ jobs:
           args=()
           while read -r n; do args+=("#$n=refs/overlap/$n"); done < "$RUNNER_TEMP/others"
           # A test that fails now and then runs again, as in CI's Go jobs.
-          go run ./tools/overlap -build -test "go run ./tools/gotest" -base "$BASE" -head HEAD "${args[@]}" |
+          go run ./tools/overlap -build -test "go run ./tools/gotest -timeout 20m" \
+            -prepare "bash .github/scripts/retry.sh 45 bun install --frozen-lockfile && bun run build:plugins" \
+            -base "$BASE" -head HEAD "${args[@]}" |
             tee -a "$GITHUB_STEP_SUMMARY"

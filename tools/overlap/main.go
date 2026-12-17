@@ -4,23 +4,32 @@
 // the other merges. Two that pass alone can fail together too: one changes
 // a function the other's new code calls, or both add the same name to a
 // package. So CI asks it while both are open, and the one pushed last
-// makes room. It merges the pull request's head into the base, as merging
-// it would, then each other pull request into that, in a worktree of its
-// own that it removes after, without the resolutions git rerere recorded,
-// and prints the files of each conflict:
+// makes room.
+//
+// It works in two parts, in a worktree of its own that it removes after,
+// without the resolutions git rerere recorded. First it merges the pull
+// request's head into the base, as merging it would, then each other pull
+// request into that, one at a time, and prints the files of each conflict.
+// That is text only and takes seconds, however many are open:
 //
 //	go run ./tools/overlap -base origin/main -head HEAD '#217=refs/overlap/217' '#218=refs/overlap/218'
 //
-// With -build, where both change Go code, it runs go vet for Linux,
-// Windows and macOS on the packages either changes, on every package when
-// either changes go.mod or go.sum, then the tests of the packages both
-// change, with the command -test gives. A step two fail together counts
-// only when each passes it alone. It vets the pull request alone first:
-// when that fails, its own checks tell why, and it isn't built with the
-// others.
+// With -build, it then merges the pull request with all the others that
+// merged cleanly, onto the base, in one tree, and builds that once: go vet
+// for Linux, Windows and macOS on the packages the whole set changes, on
+// every package when it changes go.mod or go.sum, then the tests of those
+// packages, with the command -test gives. The cost doesn't grow with the
+// number of open pull requests, but with the size of what they change. A
+// pull request that changes no Go code isn't built.
+//
+// When the set fails a step, it bisects the set to name the pull request
+// that brings the failure, and the one it fails with. A failure that the
+// culprits have without this pull request, or that one of them has alone,
+// is theirs: it's left out of the set and the set is built again, so that
+// a broken pull request doesn't fail every other.
 //
 // It exits 1 when the pull request conflicts with the base or with
-// another, or fails a step with another.
+// another, or fails a step with the others.
 package main
 
 import (
@@ -33,6 +42,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -48,14 +58,28 @@ type conflict struct {
 	files []string
 }
 
-// clash is a merge that went, but fails a step that each of the two
-// passes alone: whose, which step, and the end of what it printed.
-type clash struct{ name, step, out string }
+// failure is a step the whole set fails: which, the end of what it
+// printed, and the pull requests that bring it, the last to join the set
+// first.
+type failure struct {
+	step     string
+	out      string
+	culprits []string
+	own      bool // the pull request fails it without the others too
+}
 
 // options are what check does beside merging.
 type options struct {
-	build bool     // vet each merge where both change Go code, and test it
+	build bool     // build the whole set once, and test it
 	test  []string // the command that runs tests, as go test does
+
+	// prepare is a shell command run in the worktree before its tests,
+	// for what they read that git doesn't hold: the plugins' JavaScript.
+	prepare string
+
+	// runStep, when set, runs a step in the worktree at dir in place of
+	// go: it returns the end of what it printed, and whether it passed.
+	runStep func(dir string, s step) (string, bool)
 }
 
 // report is what the merges came to.
@@ -63,17 +87,21 @@ type report struct {
 	base    []string // the files the pull request conflicts with the base in
 	merged  int      // the other pull requests it merges with
 	others  []conflict
-	alone   string // with -build, the step the pull request fails on its own
-	built   int    // the other pull requests it was built with
-	clashes []clash
+	alone   string   // with -build, the step the pull request fails on its own
+	built   int      // the other pull requests the set was built with
+	ignored []string // those it left out of the set: they fail without it
+	left    []string // those that merged with it, but not with the rest of the set
+	onBase  string   // a step the set failed that the base fails too, without any pull request
+	fail    *failure
 }
 
 func main() {
 	base := flag.String("base", "origin/main", "the branch the pull requests merge into")
 	head := flag.String("head", "HEAD", "the pull request's head")
 	repo := flag.String("repo", ".", "the repository")
-	build := flag.Bool("build", false, "vet each merge where both change Go code, and test the packages both change")
+	build := flag.Bool("build", false, "build the pull request merged with all the others once, vet it and test the packages they change")
 	test := flag.String("test", "go test", "the command that runs the tests, with -build")
+	prepare := flag.String("prepare", "", "a shell command run in the worktree before its tests, with -build")
 	flag.Parse()
 	var others []other
 	for _, a := range flag.Args() {
@@ -83,17 +111,18 @@ func main() {
 		}
 		others = append(others, other{name, ref})
 	}
-	r, err := check(*repo, *base, *head, others, options{*build, strings.Fields(*test)})
+	r, err := check(*repo, *base, *head, others, options{build: *build, test: strings.Fields(*test), prepare: *prepare})
 	if err != nil {
 		log.Fatal(err)
 	}
 	fmt.Print(r)
-	if len(r.base) > 0 || len(r.others) > 0 || len(r.clashes) > 0 {
+	if len(r.base) > 0 || len(r.others) > 0 || r.fail != nil {
 		os.Exit(1)
 	}
 }
 
-// check merges head into base, then each of others into that.
+// check merges head into base, then each of others into that, and with
+// o.build, all of them together.
 func check(repo, base, head string, others []other, o options) (report, error) {
 	// The worktree has a HEAD of its own, at the base: CI's HEAD, the
 	// pull request, is the repository's. Name each commit as the
@@ -130,15 +159,7 @@ func check(repo, base, head string, others []other, o options) (report, error) {
 	if err != nil {
 		return r, err
 	}
-	var b *builder
-	if o.build {
-		if b, err = newBuilder(dir, base, head, o.test); err != nil {
-			return r, err
-		}
-		if b != nil {
-			r.alone = b.alone()
-		}
-	}
+	var clean []other
 	for _, o := range others {
 		files, err := merge(dir, o.ref, false)
 		if err != nil {
@@ -148,24 +169,20 @@ func check(repo, base, head string, others []other, o options) (report, error) {
 			r.others = append(r.others, conflict{o.name, files})
 		} else {
 			r.merged++
-			if b != nil && r.alone == "" {
-				built, c, err := b.with(o, merged)
-				if err != nil {
-					return r, err
-				}
-				if built {
-					r.built++
-				}
-				if c != nil {
-					r.clashes = append(r.clashes, *c)
-				}
-			}
+			clean = append(clean, o)
 		}
 		if err := reset(dir, merged); err != nil {
 			return r, err
 		}
 	}
-	return r, nil
+	if !o.build || len(r.others) > 0 {
+		return r, nil
+	}
+	b := &builder{dir: dir, base: base, head: head, merged: merged, test: o.test, prepare: o.prepare, runStep: o.runStep}
+	if len(b.test) == 0 {
+		b.test = []string{"go", "test"}
+	}
+	return r, b.set(&r, clean)
 }
 
 // commit names the commit ref is, in repo.
@@ -206,12 +223,14 @@ func merge(dir, ref string, commit bool) ([]string, error) {
 	return strings.Split(out, "\n"), nil
 }
 
-// builder vets and tests the pull request merged with each other one, in
-// the worktree at dir.
+// builder vets and tests the pull request merged with the others, in the
+// worktree at dir.
 type builder struct {
-	dir, base string
-	test      []string
-	head      change
+	dir, base, head, merged string // merged is the pull request merged into the base
+	test                    []string
+	prepare                 string
+	runStep                 func(dir string, s step) (string, bool)
+	changes                 map[string]change // by ref
 }
 
 // change is the Go code a pull request changes.
@@ -227,6 +246,7 @@ func (c change) none() bool { return len(c.packages) == 0 && !c.modules }
 type step struct {
 	goos     string
 	packages []string
+	run      []string // the tests, when not all of them
 }
 
 // all is every package of the module, as go names them.
@@ -239,20 +259,26 @@ func (s step) String() string {
 	if s.goos != "" {
 		return "go vet for " + s.goos
 	}
+	if len(s.run) > 0 {
+		return strings.Join(s.run, ", ") + " of " + strings.Join(s.packages, " ")
+	}
 	return "the tests of " + strings.Join(s.packages, " ")
 }
 
-// newBuilder returns a builder for the pull request at head, or nil when
-// it changes no Go code.
-func newBuilder(dir, base, head string, test []string) (*builder, error) {
-	if len(test) == 0 {
-		test = []string{"go", "test"}
+// changed tells the Go code that ref changes since it left base.
+func (b *builder) changed(ref string) (change, error) {
+	if c, ok := b.changes[ref]; ok {
+		return c, nil
 	}
-	c, err := changed(dir, base, head)
-	if err != nil || c.none() {
-		return nil, err
+	c, err := changed(b.dir, b.base, ref)
+	if err != nil {
+		return c, err
 	}
-	return &builder{dir: dir, base: base, test: test, head: c}, nil
+	if b.changes == nil {
+		b.changes = map[string]change{}
+	}
+	b.changes[ref] = c
+	return c, nil
 }
 
 // changed tells the Go code that ref changes since it left base.
@@ -279,84 +305,243 @@ func changed(dir, base, ref string) (change, error) {
 	return c, nil
 }
 
-// vets returns the steps that vet the packages of c, for each system:
-// those of the module when it changes go.mod or go.sum.
-func vets(c change) []step {
-	pkgs := c.packages
+// steps returns what to check of a set of pull requests: go vet for each
+// system, on the packages they change, or those of the module when one
+// changes go.mod or go.sum, then the tests of the packages they change.
+func steps(cs []change) []step {
+	var c change
+	for _, x := range cs {
+		c.modules = c.modules || x.modules
+		for _, p := range x.packages {
+			if !slices.Contains(c.packages, p) {
+				c.packages = append(c.packages, p)
+			}
+		}
+	}
+	slices.Sort(c.packages)
+	vet := c.packages
 	if c.modules {
-		pkgs = all
+		vet = all
 	}
-	var steps []step
+	var ss []step
+	if len(vet) == 0 {
+		return nil
+	}
 	for _, goos := range vetted {
-		steps = append(steps, step{goos, pkgs})
+		ss = append(ss, step{goos: goos, packages: vet})
 	}
-	return steps
+	if len(c.packages) > 0 {
+		ss = append(ss, step{packages: c.packages})
+	}
+	return ss
 }
 
-// alone vets the pull request merged into the base, as the worktree holds
-// it now, and returns the step it fails, if one.
-func (b *builder) alone() string {
-	for _, s := range vets(b.head) {
-		if _, ok := b.run(s); !ok {
-			return s.String()
-		}
+// set merges the pull request with all of clean, the others that merge
+// with it, onto the base, and builds that once. When it fails a step, it
+// names the pull requests that bring it.
+func (b *builder) set(r *report, clean []other) error {
+	hc, err := b.changed(b.head)
+	if err != nil || hc.none() {
+		return err
 	}
-	return ""
-}
-
-// with vets and tests the pull request merged with o, which the worktree
-// holds, uncommitted, over merged, the pull request merged into the base.
-// It tells whether o changes Go code, so that the two were built, and the
-// step they fail together when each passes it alone.
-func (b *builder) with(o other, merged string) (bool, *clash, error) {
-	c, err := changed(b.dir, b.base, o.ref)
-	if err != nil || c.none() {
-		return false, nil, err
+	// It must pass alone first: when it doesn't, its own checks tell why,
+	// and it isn't built with the others.
+	if err := reset(b.dir, b.merged); err != nil {
+		return err
 	}
-	either := change{packages: slices.Clone(b.head.packages), modules: b.head.modules || c.modules}
-	var both []string
-	for _, p := range c.packages {
-		if slices.Contains(b.head.packages, p) {
-			both = append(both, p)
-		} else {
-			either.packages = append(either.packages, p)
-		}
-	}
-	steps := vets(either)
-	if len(both) > 0 {
-		steps = append(steps, step{packages: both})
-	}
-	for _, s := range steps {
-		log.Printf("%s with %s", s, o.name)
-		out, ok := b.run(s)
-		if ok {
+	for _, s := range steps([]change{hc}) {
+		if s.goos == "" {
 			continue
 		}
-		// The failure is theirs together only when each passes alone.
-		if err := reset(b.dir, merged); err != nil {
-			return true, nil, err
-		}
 		if _, ok := b.run(s); !ok {
-			return true, nil, nil
+			r.alone = s.String()
+			return nil
 		}
-		if err := reset(b.dir, b.base); err != nil {
-			return true, nil, err
-		}
-		if files, err := merge(b.dir, o.ref, false); err != nil || len(files) > 0 {
-			return true, nil, err
-		}
-		if _, ok := b.run(s); !ok {
-			return true, nil, nil
-		}
-		return true, &clash{o.name, s.String(), out}, nil
 	}
-	return true, nil, nil
+	in := clean
+	for {
+		in, r.left, err = b.join(in)
+		if err != nil {
+			return err
+		}
+		r.built = len(in)
+		cs := []change{hc}
+		for _, o := range in {
+			c, err := b.changed(o.ref)
+			if err != nil {
+				return err
+			}
+			cs = append(cs, c)
+		}
+		var failed *step
+		var out string
+		for _, s := range steps(cs) {
+			log.Printf("%s of the pull request with %d others", s, len(in))
+			var ok bool
+			if out, ok = b.run(s); !ok {
+				failed = &s
+				break
+			}
+		}
+		if failed == nil {
+			return nil
+		}
+		// From here on only the tests that failed run: each build of
+		// what follows takes a fraction of the whole suite's time.
+		s := b.narrow(*failed, out)
+		out = tail(out)
+		// A failure the pull request has without the others is its own,
+		// or the base's: the base's own checks tell why, not this one.
+		own, err := b.fails(s, nil, true)
+		if err != nil {
+			return err
+		}
+		if own {
+			onBase, err := b.fails(s, nil, false)
+			if err != nil {
+				return err
+			}
+			if onBase {
+				r.onBase = s.String()
+				return nil
+			}
+			r.fail = &failure{step: s.String(), out: out, own: true}
+			return nil
+		}
+		culprits, err := b.bisect(s, in)
+		if err != nil {
+			return err
+		}
+		if len(culprits) == 0 {
+			// The bisect found nothing: a failure that comes and goes.
+			r.fail = &failure{step: s.String(), out: out}
+			return nil
+		}
+		// A failure that they have without the pull request is theirs.
+		theirs, err := b.fails(s, culprits, false)
+		if err != nil {
+			return err
+		}
+		if !theirs {
+			r.fail = &failure{step: s.String(), out: out, culprits: names(culprits)}
+			return nil
+		}
+		last := culprits[len(culprits)-1]
+		r.ignored = append(r.ignored, last.name)
+		in = slices.DeleteFunc(slices.Clone(in), func(o other) bool { return o.ref == last.ref })
+	}
+}
+
+func names(in []other) []string {
+	var ns []string
+	for _, o := range in {
+		ns = append(ns, o.name)
+	}
+	return ns
+}
+
+// join merges each of in into the worktree, over the pull request merged
+// into the base, and returns those that merge, and those that don't.
+func (b *builder) join(in []other) (joined []other, left []string, err error) {
+	if err := reset(b.dir, b.merged); err != nil {
+		return nil, nil, err
+	}
+	for _, o := range in {
+		files, err := merge(b.dir, o.ref, true)
+		if err != nil {
+			return nil, nil, err
+		}
+		if len(files) > 0 {
+			left = append(left, o.name)
+			continue
+		}
+		joined = append(joined, o)
+	}
+	return joined, left, nil
+}
+
+// fails tells whether s fails with the pull requests of in merged: with
+// the pull request itself when withHead is set, or over the base alone.
+func (b *builder) fails(s step, in []other, withHead bool) (bool, error) {
+	start := b.base
+	if withHead {
+		start = b.merged
+	}
+	if err := reset(b.dir, start); err != nil {
+		return false, err
+	}
+	for _, o := range in {
+		if _, err := merge(b.dir, o.ref, true); err != nil {
+			return false, err
+		}
+	}
+	log.Printf("%s with %s", s, strings.Join(names(in), " "))
+	_, ok := b.run(s)
+	return !ok, nil
+}
+
+// bisect finds, in the pull requests of in, which bring the failure of s
+// that the whole of in has with the pull request: the first prefix of in
+// to fail ends in the one that brings it, and the first prefix that fails
+// with that one ends in the one it fails with, if it doesn't fail alone.
+// It takes about two builds of s for each doubling of in.
+func (b *builder) bisect(s step, in []other) ([]other, error) {
+	var err error
+	failsWith := func(sub []other) bool {
+		var f bool
+		if err == nil {
+			f, err = b.fails(s, sub, true)
+		}
+		return f
+	}
+	// The smallest k that fails with in[:k].
+	lo, hi := 0, len(in)
+	for lo < hi {
+		mid := (lo + hi) / 2
+		if failsWith(in[:mid]) {
+			hi = mid
+		} else {
+			lo = mid + 1
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	if lo == 0 || lo > len(in) {
+		// It fails with the pull request alone, or never.
+		return nil, nil
+	}
+	last := in[lo-1]
+	before := in[:lo-1]
+	if failsWith([]other{last}) {
+		return []other{last}, err
+	}
+	// The smallest j that fails with in[:j] and last.
+	lo, hi = 0, len(before)
+	for lo < hi {
+		mid := (lo + hi) / 2
+		if failsWith(append(slices.Clone(before[:mid]), last)) {
+			hi = mid
+		} else {
+			lo = mid + 1
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	if lo == 0 || lo > len(before) {
+		return []other{last}, nil
+	}
+	return []other{before[lo-1], last}, nil
 }
 
 // run runs s in the worktree, on those of its packages that it holds for
 // the system, and returns the end of what it printed and whether it
 // passed.
 func (b *builder) run(s step) (string, bool) {
+	if b.runStep != nil {
+		return b.runStep(b.dir, s)
+	}
 	goos := s.goos
 	if goos == "" {
 		goos = runtime.GOOS
@@ -368,21 +553,95 @@ func (b *builder) run(s step) (string, bool) {
 			return "", true
 		}
 	}
-	args := slices.Concat(b.test, pkgs)
+	var run []string
+	if len(s.run) > 0 {
+		run = []string{"-run", "^(" + strings.Join(s.run, "|") + ")$"}
+	}
+	args := slices.Concat(b.test, run, pkgs)
 	var env []string
 	if s.goos != "" {
 		args = slices.Concat([]string{"go", "vet"}, pkgs)
 		env = []string{"GOOS=" + s.goos}
+	} else if b.prepare != "" {
+		cmd := exec.Command("sh", "-c", b.prepare)
+		cmd.Dir = b.dir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			return fmt.Sprintf("%s: %v\n%s", b.prepare, err, out), false
+		}
 	}
 	cmd := exec.Command(args[0], args[1:]...)
 	cmd.Dir = b.dir
 	cmd.Env = append(os.Environ(), env...)
 	out, err := cmd.CombinedOutput()
-	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+	return strings.TrimSpace(string(out)), err == nil
+}
+
+// tail is the end of what a step printed, for the report.
+func tail(out string) string {
+	lines := strings.Split(out, "\n")
 	if len(lines) > 40 {
 		lines = lines[len(lines)-40:]
 	}
-	return strings.Join(lines, "\n"), err == nil
+	return strings.Join(lines, "\n")
+}
+
+var (
+	failedTest    = regexp.MustCompile(`(?m)^[ \t]*--- FAIL: (Test[^\s/]*)[ \t]`)
+	failedPackage = regexp.MustCompile(`(?m)^[ \t]*FAIL[ \t]+(\S+)[ \t]`)
+	module        = regexp.MustCompile(`(?m)^module[ \t]+(\S+)`)
+)
+
+// narrow returns the part of s that failed, from what it printed: the
+// tests that failed, in the packages they failed in. A step that isn't
+// the tests, or a failure it can't name, a panic or a timeout, stays
+// whole.
+func (b *builder) narrow(s step, out string) step {
+	if s.goos != "" || strings.Contains(out, "panic:") {
+		return s
+	}
+	var names []string
+	for _, m := range failedTest.FindAllStringSubmatch(out, -1) {
+		if !slices.Contains(names, m[1]) {
+			names = append(names, m[1])
+		}
+	}
+	if len(names) == 0 {
+		return s
+	}
+	slices.Sort(names)
+	n := step{packages: s.packages, run: names}
+	mod, err := os.ReadFile(filepath.Join(b.dir, "go.mod"))
+	m := module.FindSubmatch(mod)
+	if err != nil || m == nil {
+		return n
+	}
+	var pkgs []string
+	for _, f := range failedPackage.FindAllStringSubmatch(out, -1) {
+		p, ok := local(string(m[1]), f[1])
+		if !ok {
+			return n
+		}
+		if !slices.Contains(pkgs, p) {
+			pkgs = append(pkgs, p)
+		}
+	}
+	if len(pkgs) > 0 {
+		slices.Sort(pkgs)
+		n.packages = pkgs
+	}
+	return n
+}
+
+// local is the package of the module mod at the import path p, as go
+// names it from the module's root.
+func local(mod, p string) (string, bool) {
+	if p == mod {
+		return ".", true
+	}
+	if rest, ok := strings.CutPrefix(p, mod+"/"); ok {
+		return "./" + rest, true
+	}
+	return "", false
 }
 
 // holds tells whether the worktree holds the package p with a Go file for
@@ -434,21 +693,38 @@ func (r report) String() string {
 	if len(r.others) > 0 {
 		b.WriteString("Change it so they don't touch the same lines, or wait for the other to merge and merge the base in.\n")
 	}
-	for _, c := range r.clashes {
-		fmt.Fprintf(&b, "This pull request merges with %s, but together they fail %s, which each passes alone:\n\n", c.name, c.step)
-		for _, l := range strings.Split(c.out, "\n") {
+	if f := r.fail; f != nil {
+		fmt.Fprintf(&b, "This pull request merged with all the others open fails %s", f.step)
+		switch len(f.culprits) {
+		case 0:
+			if f.own {
+				b.WriteString(", and fails it without them too")
+			}
+		case 1:
+			fmt.Fprintf(&b, ", which it passes without %s", f.culprits[0])
+		default:
+			fmt.Fprintf(&b, ", which it passes without %s", strings.Join(f.culprits, " or "))
+		}
+		b.WriteString(":\n\n")
+		for _, l := range strings.Split(f.out, "\n") {
 			fmt.Fprintf(&b, "    %s\n", l)
 		}
-		b.WriteString("\n")
-	}
-	if len(r.clashes) > 0 {
-		b.WriteString("Change it so they pass together, or wait for the other to merge and merge the base in.\n")
+		b.WriteString("\nChange it so they pass together, or wait for the other to merge and merge the base in.\n")
 	}
 	fmt.Fprintf(&b, "It merges with %d other open pull requests.\n", r.merged)
+	if len(r.ignored) > 0 {
+		fmt.Fprintf(&b, "Left out of the set, since they fail without it: %s.\n", strings.Join(r.ignored, ", "))
+	}
+	if len(r.left) > 0 {
+		fmt.Fprintf(&b, "Left out of the set, since they don't merge with the others in it: %s.\n", strings.Join(r.left, ", "))
+	}
+	if r.onBase != "" {
+		fmt.Fprintf(&b, "The set failed %s, which the base fails too, without any pull request: the base's own checks tell why.\n", r.onBase)
+	}
 	if r.alone != "" {
 		fmt.Fprintf(&b, "It fails %s on its own, so it wasn't built with them: its own checks tell why.\n", r.alone)
-	} else if r.built > 0 {
-		fmt.Fprintf(&b, "It was built with the %d of them that change Go code too.\n", r.built)
+	} else if r.built > 0 && r.fail == nil {
+		fmt.Fprintf(&b, "It was built once with the %d of them that merge with it, and passed.\n", r.built)
 	}
 	return b.String()
 }

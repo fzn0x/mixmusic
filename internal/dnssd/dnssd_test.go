@@ -156,7 +156,7 @@ func TestBrowseAsksLate(t *testing.T) {
 }
 
 // partResponder answers each question alone, as some responders do, the
-// first one late by late, and returns where it listens.
+// first one after waiting for late, and returns where it listens.
 func partResponder(t *testing.T, late time.Duration) string {
 	t.Helper()
 	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})

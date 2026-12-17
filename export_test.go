@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -136,5 +137,53 @@ func TestExportOnlyKept(t *testing.T) {
 	until(t, s, tt, "the dialog's failure", func() bool { return tt.HasText("the dialog couldn't open") })
 	if got := exportedFiles(dir); len(got) != 0 {
 		t.Errorf("the folder holds %q", got)
+	}
+}
+
+// TestPhoneExportToThePicker exports on a phone (#1286): no folder is
+// asked for, as MyGo's folder dialog gives Android a tree no file can be
+// copied to; each file goes to the system's save picker under its export
+// name, from a temporary folder that goes as the picker answers. Canceling
+// a picker leaves the others unasked.
+func TestPhoneExportToThePicker(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	s, tt, _, _ := exportShell(t)
+	chooseExportFolder = func(*shell) (string, error) {
+		t.Error("the folder dialog is asked on a phone")
+		return "", nil
+	}
+	var names, temps []string
+	var cancelAt int
+	defer func(was func(string, string) (string, error)) { saveCopy = was }(saveCopy)
+	saveCopy = func(path, name string) (string, error) {
+		if _, err := os.Stat(path); err != nil {
+			t.Error(err)
+		}
+		names, temps = append(names, name), append(temps, path)
+		if len(names) == cancelAt {
+			return "", nil
+		}
+		return "/saved/" + name, nil
+	}
+
+	s.exportTracks(exportTracks)
+	until(t, s, tt, "the export", func() bool { return tt.HasText("Saved 2 tracks") })
+	want := []string{"Ola Brine - Lighthouse Keeper.opus", "Ola Brine - Gulls at Dawn.opus"}
+	if !slices.Equal(names, want) {
+		t.Fatalf("the picker was asked for %q, want %q", names, want)
+	}
+	for _, p := range temps {
+		if _, err := os.Stat(p); err == nil {
+			t.Errorf("%s stays", p)
+		}
+	}
+
+	names, temps, cancelAt = nil, nil, 1
+	s.exportTracks(exportTracks)
+	until(t, s, tt, "the picker", func() bool { return len(names) > 0 })
+	time.Sleep(300 * time.Millisecond)
+	if !slices.Equal(names, want[:1]) {
+		t.Errorf("after a cancel the picker was asked for %q", names)
 	}
 }

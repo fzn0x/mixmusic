@@ -2,17 +2,15 @@ package settings
 
 import "unicode/utf8"
 
-// SkippedYTDLPMissing is stored in Home.SkippedYTDLP when the user
-// dismisses the home page's offer to install a missing yt-dlp.
-const SkippedYTDLPMissing = "missing"
-
 // Home is what the home page keeps: what it told the user, and how the
 // user arranged its shelves.
 type Home struct {
-	// SkippedYTDLP is the release of yt-dlp the home page told of, or
-	// SkippedYTDLPMissing when the user dismissed the missing yt-dlp
-	// notice: it doesn't tell of it again.
+	// SkippedYTDLP is the release of yt-dlp the home page told of, which
+	// the user put off: it doesn't tell of it again.
 	SkippedYTDLP string `json:"skippedYtdlp"`
+	// SkippedYTDLPMissing tells whether the user dismissed the home page's
+	// offer to install a missing yt-dlp; it clears once yt-dlp is found.
+	SkippedYTDLPMissing bool `json:"skippedYtdlpMissing"`
 	// HomeShelves are Home's shelves as the user put them in order, hid
 	// and added, by their keys; none leaves Home as it comes. The shelves
 	// it doesn't name show after those it does, in their own order, as a

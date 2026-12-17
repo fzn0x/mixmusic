@@ -1,3 +1,4 @@
-- Home's notice that yt-dlp is missing can now be dismissed with **Not
-  now**, remembered across restarts as `skippedYtdlp: "missing"`, and
-  clears automatically once yt-dlp is installed.
+- Home's notice that yt-dlp is missing now has a Not now button to keep it
+  hidden across restarts. Settings › Playback › Tools still offers to
+  install yt-dlp, and once yt-dlp is installed or found, the notice comes
+  back if it later goes missing.

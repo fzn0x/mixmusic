@@ -41,7 +41,7 @@ func TestMediaLyricsRows(t *testing.T) {
 // lock screen, where a computer keeps it in Desktop and shows none there.
 func TestPhoneMediaLyricsRows(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
-	title := locales.LyricsLockScreenTitle()
+	title := locales.LyricsOnLockScreenTitle()
 	onPhone = false
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 4000)

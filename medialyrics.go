@@ -34,7 +34,7 @@ func (s *shell) phoneMediaLyricsRows(c *ui.Context) {
 func (s *shell) mediaLyricsRows(c *ui.Context) {
 	title, about := locales.DesktopSettingsLyricsControlsTitle(), locales.DesktopSettingsLyricsControlsAbout()
 	if onPhone {
-		title, about = locales.LyricsLockScreenTitle(), locales.LyricsLockScreenAbout()
+		title, about = locales.LyricsOnLockScreenTitle(), locales.LyricsOnLockScreenAbout()
 	}
 	s.row(c, title, about, func() {
 		if s.switchOf(c.Key("media-lyrics"), &s.set.MediaLyrics).Label(title).Changed() {

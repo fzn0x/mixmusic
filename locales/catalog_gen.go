@@ -32758,44 +32758,6 @@ func (msgs Messages) LyricsLocalTip() string {
 	return Catalog.Format(msgs.locale, "lyricsLocalTip", nil)
 }
 
-// LyricsLockScreenAbout says "Shows the line being sung on the lock screen, in the notification and on headphone and car screens, in place of the a…"
-// in the language the app shows.
-//
-// Under Show the lyric line on the lock screen (lyricsLockScreenTitle), in
-// Settings › Playback › Lyrics, on a phone or a tablet: what the switch
-// does, as desktopSettingsLyricsControlsAbout says it for computers.
-func LyricsLockScreenAbout() string { return In(i18n.Locale()).LyricsLockScreenAbout() }
-
-// LyricsLockScreenAbout says "Shows the line being sung on the lock screen, in the notification and on headphone and car screens, in place of the a…"
-// in the language of msgs.
-//
-// Under Show the lyric line on the lock screen (lyricsLockScreenTitle), in
-// Settings › Playback › Lyrics, on a phone or a tablet: what the switch
-// does, as desktopSettingsLyricsControlsAbout says it for computers.
-func (msgs Messages) LyricsLockScreenAbout() string {
-	return Catalog.Format(msgs.locale, "lyricsLockScreenAbout", nil)
-}
-
-// LyricsLockScreenTitle says "Show the lyric line on the lock screen"
-// in the language the app shows.
-//
-// The switch in Settings › Playback › Lyrics, on a phone or a tablet,
-// that shows the line sung now in the phone's media controls: on the lock
-// screen and in the notification. A computer's Settings › Desktop has
-// desktopSettingsLyricsControlsTitle.
-func LyricsLockScreenTitle() string { return In(i18n.Locale()).LyricsLockScreenTitle() }
-
-// LyricsLockScreenTitle says "Show the lyric line on the lock screen"
-// in the language of msgs.
-//
-// The switch in Settings › Playback › Lyrics, on a phone or a tablet,
-// that shows the line sung now in the phone's media controls: on the lock
-// screen and in the notification. A computer's Settings › Desktop has
-// desktopSettingsLyricsControlsTitle.
-func (msgs Messages) LyricsLockScreenTitle() string {
-	return Catalog.Format(msgs.locale, "lyricsLockScreenTitle", nil)
-}
-
 // LyricsLookAlign says "Alignment"
 // in the language the app shows.
 //
@@ -33102,6 +33064,44 @@ func LyricsNotFound() string { return In(i18n.Locale()).LyricsNotFound() }
 // In the lyrics' place, where no source has lyrics of the track.
 func (msgs Messages) LyricsNotFound() string {
 	return Catalog.Format(msgs.locale, "lyricsNotFound", nil)
+}
+
+// LyricsOnLockScreenAbout says "Shows the line being sung on the lock screen, in the notification and on headphone and car screens, in place of the a…"
+// in the language the app shows.
+//
+// Under Show the lyric line on the lock screen (lyricsOnLockScreenTitle),
+// in Settings › Playback › Lyrics, on a phone or a tablet: what the
+// switch does, as desktopSettingsLyricsControlsAbout says it for computers.
+func LyricsOnLockScreenAbout() string { return In(i18n.Locale()).LyricsOnLockScreenAbout() }
+
+// LyricsOnLockScreenAbout says "Shows the line being sung on the lock screen, in the notification and on headphone and car screens, in place of the a…"
+// in the language of msgs.
+//
+// Under Show the lyric line on the lock screen (lyricsOnLockScreenTitle),
+// in Settings › Playback › Lyrics, on a phone or a tablet: what the
+// switch does, as desktopSettingsLyricsControlsAbout says it for computers.
+func (msgs Messages) LyricsOnLockScreenAbout() string {
+	return Catalog.Format(msgs.locale, "lyricsOnLockScreenAbout", nil)
+}
+
+// LyricsOnLockScreenTitle says "Show the lyric line on the lock screen"
+// in the language the app shows.
+//
+// The switch in Settings › Playback › Lyrics, on a phone or a tablet,
+// that shows the line sung now in the phone's media controls: on the lock
+// screen and in the notification. A computer's Settings › Desktop has
+// desktopSettingsLyricsControlsTitle.
+func LyricsOnLockScreenTitle() string { return In(i18n.Locale()).LyricsOnLockScreenTitle() }
+
+// LyricsOnLockScreenTitle says "Show the lyric line on the lock screen"
+// in the language of msgs.
+//
+// The switch in Settings › Playback › Lyrics, on a phone or a tablet,
+// that shows the line sung now in the phone's media controls: on the lock
+// screen and in the notification. A computer's Settings › Desktop has
+// desktopSettingsLyricsControlsTitle.
+func (msgs Messages) LyricsOnLockScreenTitle() string {
+	return Catalog.Format(msgs.locale, "lyricsOnLockScreenTitle", nil)
 }
 
 // LyricsPlainText says "plain text"

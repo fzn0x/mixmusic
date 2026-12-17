@@ -270,7 +270,7 @@ func TestRefreshShown(t *testing.T) {
 		}
 	}
 	for path, want := range map[string][]string{
-		"/":               {"home:spotify", "home:youtube", "releases", "tools"},
+		"/":               {"home:spotify", "home:youtube", "local:picked", "releases", "tools"},
 		"/settings/about": {"release"},
 		"/explore/charts": {"charts"},
 	} {

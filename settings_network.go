@@ -150,11 +150,14 @@ func proxyModeAbout(mode string) string {
 
 // webProxyNote tells how the web pages, as Google's sign-in, take the
 // proxy: on Windows from the next start, once the choice changed; on
-// macOS and Linux they keep the system's, as MyGo can't set theirs yet.
+// macOS, Linux and phones they keep the system's, as MyGo can't set
+// theirs yet.
 func (s *shell) webProxyNote() string {
 	switch {
 	case onPhone:
-		// Phones say nothing of the web pages' proxy.
+		if s.set.Proxy != settings.ProxySystem {
+			return locales.NetworkWebSystemDevice()
+		}
 	case runtime.GOOS == "windows":
 		if s.a.WebProxyChanged() {
 			return locales.NetworkWebNextStart()

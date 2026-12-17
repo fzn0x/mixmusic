@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -58,6 +59,33 @@ func TestPhoneProxyLinkOpensPlayback(t *testing.T) {
 		tt.Frame()
 		if got := s.router.Path(); got != want {
 			t.Errorf("on a phone %v, the proxy settings open %q, not %q", phone, got, want)
+		}
+	}
+}
+
+// TestPhoneWebProxyNote tells a phone that web pages, as Spotify's
+// sign-in, keep the system's proxy while No proxy or Manual is chosen, as
+// MyGo can't set a web view's on phones, and says nothing under System.
+func TestPhoneWebProxyNote(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	s := newTestShell(t)
+	tt := testerOf(t, s, 390, 14000)
+	for _, c := range []struct {
+		mode  string
+		shown bool
+	}{
+		{settings.ProxyManual, true},
+		{settings.ProxyNone, true},
+		{settings.ProxySystem, false},
+	} {
+		s.set.Proxy = c.mode
+		show(s, tt, "/settings/playback")
+		if got := tt.HasText(locales.NetworkWebSystemDevice()); got != c.shown {
+			t.Errorf("Proxy %q: the note on web pages shows %v, want %v", c.mode, got, c.shown)
+		}
+		if tt.HasText(locales.NetworkWebSystem()) {
+			t.Errorf("Proxy %q: a phone's note names this computer", c.mode)
 		}
 	}
 }

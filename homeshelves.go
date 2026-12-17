@@ -346,9 +346,10 @@ func (s *shell) pickedShelf() (homeShelf, bool) {
 		// None came, as the profile counted too few plays when asked, or
 		// found none: once it's ready, Picked for you is asked again as the
 		// library changes, a play recorded among it, once each time, so the
-		// shelf comes as the plays do, with no refresh.
+		// shelf comes as the plays do, with no refresh. It stays loaded
+		// meanwhile, as a refresh keeps it: nothing else of Home moves.
 		s.memo(homePickedAgain, s.svc.Collection.Version(), func() homeMemo {
-			s.forget(homePicked)
+			l.askAgain()
 			return homeMemo{ok: true}
 		})
 		return homeShelf{}, false

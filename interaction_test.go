@@ -1439,7 +1439,9 @@ func TestSettingsKeep(t *testing.T) {
 	}
 	click(t, s, tt, "playback")
 	click(t, s, tt, "in mixmusic, from youtube music")
-	if got := s.svc.Preferences.Get().SpotifyPlayback; got != settings.SpotifyPlaybackMatch {
+	// Where MixMusic can't play Spotify itself, "here" already plays from
+	// YouTube Music, and shows so: the choice is the one that takes effect.
+	if got := s.svc.Preferences.Get().SpotifyPlayback; app.EffectiveSpotifyPlayback(got) != settings.SpotifyPlaybackMatch {
 		t.Errorf("choosing YouTube Music made Spotify playback %q", got)
 	}
 }

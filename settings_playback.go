@@ -46,7 +46,7 @@ func (s *shell) spotifyTrackSettings(c *ui.Context) {
 			// isn't a phone's, and named WebKitGTK on Android (#1048).
 			modes, choices = modes[1:], choices[1:]
 		}
-		mode := slices.Index(modes, s.set.SpotifyPlayback)
+		mode := slices.Index(modes, app.EffectiveSpotifyPlayback(s.set.SpotifyPlayback))
 		if s.choices(c, "spotify-mode", locales.PlaybackHowSpotifyPlays(), &mode, choices) {
 			s.set.SpotifyPlayback = modes[mode]
 			s.save()

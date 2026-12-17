@@ -5,6 +5,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -45,10 +46,11 @@ func (s *shell) controlRows(c *ui.Context) {
 		ui.Text(c, base+"/control/state").TextColor(k.text)
 		ui.Text(c, locales.ControlAddressNote())
 	}, func() {
-		for _, a := range []struct{ key, kind, label string }{
-			{"control-curl", "curl", locales.ControlCopyCurl()},
-			{"control-powershell", "powershell", locales.ControlCopyPowerShell()},
-		} {
+		for _, kind := range app.ControlExampleKinds() {
+			a := struct{ key, kind, label string }{"control-curl", kind, locales.ControlCopyCurl()}
+			if kind == "powershell" {
+				a.key, a.label = "control-powershell", locales.ControlCopyPowerShell()
+			}
 			if !s.button(c, a.key, a.label, false).Clicked() {
 				continue
 			}

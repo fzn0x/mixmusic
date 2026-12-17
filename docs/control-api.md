@@ -83,8 +83,9 @@ With the token `control.json` keeps, `curl` sends a command:
 curl -X POST -H "Authorization: Bearer $(jq -r .token control.json)" http://127.0.0.1:8284/control/next
 ```
 
-PowerShell sends the same, as **Copy a PowerShell example** in the settings
-does:
+PowerShell sends the same. On Windows the settings offer it as **Copy a
+PowerShell example**, and their curl example is `curl.exe` with double
+quotes:
 
 ```powershell
 Invoke-RestMethod -Method Post -Headers @{Authorization="Bearer $(Get-Content control.json | ConvertFrom-Json).token"} http://127.0.0.1:8284/control/next

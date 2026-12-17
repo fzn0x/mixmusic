@@ -15,6 +15,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/volume"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -38,6 +39,21 @@ func SpotifyPlaysHere() bool { return spotifyPlaysHere }
 // its webview decrypts Spotify's audio, WebView2 with Widevine on Windows,
 // WKWebView with FairPlay on macOS. WebKitGTK has no EME (#295).
 func playsSpotifyOn(goos string) bool { return goos == "windows" || goos == "darwin" }
+
+// EffectiveSpotifyPlayback is the choice that takes effect: where MixMusic
+// can't play Spotify itself, "In MixMusic" falls back to YouTube Music
+// (player/playback.go), as a settings file from Windows or macOS still says
+// "here" on Linux.
+func EffectiveSpotifyPlayback(mode settings.SpotifyPlayback) settings.SpotifyPlayback {
+	return effectiveSpotifyPlayback(spotifyPlaysHere, mode)
+}
+
+func effectiveSpotifyPlayback(playsHere bool, mode settings.SpotifyPlayback) settings.SpotifyPlayback {
+	if mode == settings.SpotifyPlaybackHere && !playsHere {
+		return settings.SpotifyPlaybackMatch
+	}
+	return mode
+}
 
 // herePage is how the page of the device runs on goos. On macOS the page
 // of a hidden window is hidden, and WebKit slows its timers to once a

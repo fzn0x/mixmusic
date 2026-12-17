@@ -173,7 +173,7 @@ func (p *Player) pastEnd(m *move) {
 		// Round the whole queue, nothing played.
 		p.stopMove(m, locales.PlayerRestPassedOver(m.what()))
 		return
-	case !p.svc.Settings().Autoplay:
+	case !p.svc.Settings().Autoplay || m.ended && m.paused:
 		p.stopMove(m, locales.PlayerRestPassedOver(m.what()))
 		return
 	case p.passing.radios >= maxEmptyRadios:

@@ -97,6 +97,10 @@ func (a *App) librarySig() string {
 	return fmt.Sprint(len(liked), newest(liked), len(disliked), newest(disliked), len(artists), last)
 }
 
+// PickedReady reports whether the taste profile counted enough plays for
+// Picked for you (affinity.MinPlays): until then Picked returns none.
+func (c *Collection) PickedReady() bool { return c.a.taste != nil && c.a.taste.Ready() }
+
 // Picked returns the songs of Picked for you, built in the background and
 // kept for an hour; none until the profile counted enough plays. Songs the
 // user hid since leave it at once.

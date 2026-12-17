@@ -5,7 +5,7 @@ package app
 import (
 	"context"
 	"path/filepath"
-	"sync/atomic"
+	"sync"
 
 	"github.com/egoist/mygo"
 
@@ -42,23 +42,32 @@ func (a *App) openDownloads(folder string) {
 // file stays at the same path and enters the downloads index right after
 // Cache.Take; Version ignores per-tick progress updates.
 func (a *App) watchDownloads(dl *downloads.Manager) {
-	var lastVersion atomic.Uint64
-	lastVersion.Store(dl.Snapshot().Version())
-	stop := dl.Watch(func() {
-		v := dl.Snapshot().Version()
-		for {
-			cur := lastVersion.Load()
-			if v <= cur {
-				return
-			}
-			if lastVersion.CompareAndSwap(cur, v) {
-				break
-			}
+	var (
+		mu          sync.Mutex
+		lastVersion = dl.Snapshot().Version()
+		stopped     bool
+	)
+	cancel := dl.Watch(func() {
+		mu.Lock()
+		defer mu.Unlock()
+		if stopped {
+			return
 		}
+		v := dl.Snapshot().Version()
+		if v <= lastVersion {
+			return
+		}
+		lastVersion = v
 		if a.cache != nil && a.settings != nil && a.settings.Get().Clean().CacheWithDownloads {
 			a.cache.Invalidate()
 		}
 	})
+	stop := func() {
+		cancel()
+		mu.Lock()
+		stopped = true
+		mu.Unlock()
+	}
 	a.mu.Lock()
 	prev := a.stopDownloads
 	a.stopDownloads = stop

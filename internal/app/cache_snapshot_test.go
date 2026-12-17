@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -189,7 +190,12 @@ func TestOpenDownloadsWatcherLifecycleAndProgress(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	var scans atomic.Int32
+	var (
+		scans   atomic.Int32
+		gateMu  sync.Mutex
+		entered chan struct{}
+		release chan struct{}
+	)
 	scanCh := make(chan int32, 32)
 	a.cache.SetProtected(func(_, name string) bool {
 		if name == "zzzzzzzzzzz.webm" {
@@ -197,6 +203,14 @@ func TestOpenDownloadsWatcherLifecycleAndProgress(t *testing.T) {
 			select {
 			case scanCh <- n:
 			default:
+			}
+			gateMu.Lock()
+			en, rel := entered, release
+			entered, release = nil, nil
+			gateMu.Unlock()
+			if en != nil {
+				en <- struct{}{}
+				<-rel
 			}
 		}
 		return false
@@ -212,6 +226,44 @@ func TestOpenDownloadsWatcherLifecycleAndProgress(t *testing.T) {
 			}
 		}
 	}
+	// flushCache guarantees every in-flight cache scan has finished before
+	// returning. Writing marker and invalidating while a scan is paused after
+	// os.ReadDir forces runScan to loop into one final scan that publishes
+	// marker and exits with no pending scan left behind.
+	flushCache := func(marker string) {
+		t.Helper()
+		en := make(chan struct{}, 1)
+		rel := make(chan struct{})
+		gateMu.Lock()
+		entered, release = en, rel
+		gateMu.Unlock()
+		a.cache.Invalidate()
+		select {
+		case <-en:
+		case <-time.After(5 * time.Second):
+			gateMu.Lock()
+			entered, release = nil, nil
+			gateMu.Unlock()
+			close(rel)
+			t.Fatalf("timed out waiting for scan before flushing %s", marker)
+		}
+		if err := os.WriteFile(filepath.Join(a.cache.Folder(), marker+".webm"), audio, 0o644); err != nil {
+			close(rel)
+			t.Fatal(err)
+		}
+		a.cache.Invalidate()
+		close(rel)
+		waitAppCache(t, sys, "flush "+marker, func(s *stream.CacheSnapshot) bool {
+			return s.Has(marker)
+		})
+		for {
+			select {
+			case <-scanCh:
+			default:
+				return
+			}
+		}
+	}
 
 	_ = sys.CacheSnapshot()
 	waitScanAtLeast(1)
@@ -222,30 +274,33 @@ func TestOpenDownloadsWatcherLifecycleAndProgress(t *testing.T) {
 	a.openDownloads(filepath.Join(dir, "downloads-2"))
 	dl2 := a.downloads
 	t.Cleanup(dl2.Close)
+	// Drain the cold-start scan and any invalidation queued by dl1's startup
+	// SetMetered calls before openDownloads detached dl1's watcher.
+	flushCache("mmmarker000")
 
 	before := scans.Load()
-	dl1.SetPaused(true)
-	waitDownloads(t, dl1, "dl1 paused", func(s *downloads.Snapshot) bool { return s.Status().Paused })
-	// Confirm dl1's watcher slice ran (Wait on another observer registered after).
 	dl1Seen := make(chan struct{}, 1)
 	stop1 := dl1.Watch(func() {
-		select {
-		case dl1Seen <- struct{}{}:
-		default:
+		if dl1.Snapshot().Status().Paused {
+			select {
+			case dl1Seen <- struct{}{}:
+			default:
+			}
 		}
 	})
-	dl1.SetPaused(false)
+	defer stop1()
+	dl1.SetPaused(true)
 	select {
 	case <-dl1Seen:
 	case <-time.After(5 * time.Second):
 		t.Fatal("dl1 observer did not fire")
 	}
 	stop1()
-	// Give the new manager a structural change to verify it still invalidates.
 	if scans.Load() != before {
 		t.Fatalf("cancelled dl1 watcher triggered cache scan: %d -> %d", before, scans.Load())
 	}
 
+	// Give the new manager a structural change to verify it still invalidates.
 	dl2.SetPaused(true)
 	waitScanAtLeast(before + 1)
 
@@ -258,21 +313,6 @@ func TestOpenDownloadsWatcherLifecycleAndProgress(t *testing.T) {
 	}
 	dl3 := downloads.Open(filepath.Join(dir, "downloads-3"), downloads.Options{Fetcher: f, Cache: a.cache})
 	t.Cleanup(dl3.Close)
-	// Watcher registered after watchDownloads confirms watchDownloads has
-	// already processed each downloads snapshot version.
-	var seenVer atomic.Uint64
-	a.watchDownloads(dl3)
-
-	dl3Notified := make(chan struct{}, 16)
-	stop3 := dl3.Watch(func() {
-		seenVer.Store(dl3.Snapshot().Version())
-		select {
-		case dl3Notified <- struct{}{}:
-		default:
-		}
-	})
-	t.Cleanup(stop3)
-
 	tr := ytTrack("ddddddddddd")
 	dl3.Add([]media.Track{tr}, "best")
 	dl3.Start()
@@ -281,44 +321,34 @@ func TestOpenDownloadsWatcherLifecycleAndProgress(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("download did not start")
 	}
-	// Wait until watchDownloads has processed verBefore, then flush any
-	// in-flight scan with a sentinel file so indexDirty is clean before ticks.
+	// Attach once running so initial Add/pick/resume version bumps are already
+	// in lastVersion, then drain dl2's scan before sending progress ticks.
 	verBefore := dl3.Snapshot().Version()
-	deadline := time.After(5 * time.Second)
-	for seenVer.Load() < verBefore {
-		select {
-		case <-dl3Notified:
-		case <-deadline:
-			t.Fatalf("timed out waiting for dl3 watcher at version %d (got %d)", verBefore, seenVer.Load())
-		}
-	}
-	if err := os.WriteFile(filepath.Join(a.cache.Folder(), "mmmarker001.webm"), audio, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	a.cache.Invalidate()
-	waitAppCache(t, sys, "sentinel flushed", func(s *stream.CacheSnapshot) bool {
-		return s.Has("mmmarker001")
-	})
-	for len(dl3Notified) > 0 {
-		<-dl3Notified
-	}
-	for len(scanCh) > 0 {
-		<-scanCh
-	}
+	a.watchDownloads(dl3)
+	flushCache("mmmarker001")
 	beforeProgress := scans.Load()
 
-	f.tick <- 10
-	select {
-	case <-dl3Notified:
-	case <-time.After(5 * time.Second):
-		t.Fatal("progress tick did not notify dl3 watchers")
+	sendTick := func(n int64, want float64, desc string) {
+		t.Helper()
+		notified := make(chan struct{}, 1)
+		stop := dl3.Watch(func() {
+			if dl3.Snapshot().State(tr.ID).Progress >= want {
+				select {
+				case notified <- struct{}{}:
+				default:
+				}
+			}
+		})
+		defer stop()
+		f.tick <- n
+		select {
+		case <-notified:
+		case <-time.After(5 * time.Second):
+			t.Fatalf("progress tick did not notify dl3 watchers: %s", desc)
+		}
 	}
-	f.tick <- int64(len(audio) / 2)
-	select {
-	case <-dl3Notified:
-	case <-time.After(5 * time.Second):
-		t.Fatal("second progress tick did not notify dl3 watchers")
-	}
+	sendTick(10, float64(10)/float64(len(audio))-1e-9, "first tick")
+	sendTick(int64(len(audio)/2), 0.45, "second tick")
 	if dl3.Snapshot().Version() != verBefore {
 		t.Fatalf("progress tick changed downloads Version: %d -> %d", verBefore, dl3.Snapshot().Version())
 	}
@@ -338,22 +368,20 @@ func TestOpenDownloadsWatcherLifecycleAndProgress(t *testing.T) {
 
 	// stopDownloadsWatch stops further invalidations on dl3.
 	a.stopDownloadsWatch()
-	if err := os.WriteFile(filepath.Join(a.cache.Folder(), "mmmarker002.webm"), audio, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	a.cache.Invalidate()
-	waitAppCache(t, sys, "second sentinel flushed", func(s *stream.CacheSnapshot) bool {
-		return s.Has("mmmarker002")
+	flushCache("mmmarker002")
+	dl3Paused := make(chan struct{}, 1)
+	stop3 := dl3.Watch(func() {
+		if dl3.Snapshot().Status().Paused {
+			select {
+			case dl3Paused <- struct{}{}:
+			default:
+			}
+		}
 	})
-	for len(dl3Notified) > 0 {
-		<-dl3Notified
-	}
-	for len(scanCh) > 0 {
-		<-scanCh
-	}
+	defer stop3()
 	dl3.SetPaused(true)
 	select {
-	case <-dl3Notified:
+	case <-dl3Paused:
 	case <-time.After(5 * time.Second):
 		t.Fatal("dl3 pause did not notify")
 	}

@@ -29,11 +29,14 @@ func TestPowerFollowed(t *testing.T) {
 	if s.OnBattery() || told.Load() != 0 {
 		t.Fatalf("plugged in, but on battery %v, told %d times", s.OnBattery(), told.Load())
 	}
+	// wait waits for the answer want, and for the windows to be told of it:
+	// the answer shows a moment before they are, as the watchers are told
+	// after it changed, one after another.
 	wait := func(want bool) {
 		t.Helper()
-		for deadline := time.Now().Add(5 * time.Second); s.OnBattery() != want; time.Sleep(time.Millisecond) {
+		for deadline := time.Now().Add(5 * time.Second); s.OnBattery() != want || told.Load() == 0; time.Sleep(time.Millisecond) {
 			if time.Now().After(deadline) {
-				t.Fatalf("on battery stays %v, not %v", !want, want)
+				t.Fatalf("on battery %v, told %d times, waiting for %v, told", s.OnBattery(), told.Load(), want)
 			}
 		}
 	}
@@ -45,11 +48,9 @@ func TestPowerFollowed(t *testing.T) {
 	if n := told.Load(); n != 0 {
 		t.Errorf("told %d times of no change", n)
 	}
+	// The plug is told.
 	on.Store(false)
 	wait(false)
-	if told.Load() == 0 {
-		t.Error("the windows were not told of the plug")
-	}
 	// A check on its own, as waking runs it.
 	on.Store(true)
 	stop()

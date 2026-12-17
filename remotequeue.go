@@ -67,14 +67,15 @@ func (s *shell) remoteQueueRow(c *ui.Context, id, name string, t remote.Track) {
 	if hovers(c, row) {
 		row.Background(k.hover)
 	}
-	row.ContextMenu(func(m *ui.Menu) {
+	menu := func(m *ui.Menu) {
 		if m.Item(locales.PlayerPlay()).Chosen() {
 			play()
 		}
 		if m.Item(locales.RemoteQueueRemove()).Chosen() {
 			remove()
 		}
-	})
+	}
+	row.ContextMenu(menu)
 	if row.DoubleClicked() {
 		play()
 	}
@@ -124,6 +125,12 @@ func (s *shell) remoteQueueRow(c *ui.Context, id, name string, t remote.Track) {
 			if s.iconButton(c, "rq-remove-"+t.Entry, "close", locales.RemoteQueueRemoveOn(t.Title, name), false, 14).Clicked() {
 				remove()
 			}
+		}
+		// A finger has no right click, and holding a row drags it: on a
+		// phone or a tablet the menu has a button, as the queue's rows
+		// here have (panel.go).
+		if onPhone {
+			s.rowMenu(c, s.iconButton(c, "rq-more-"+t.Entry, "more", locales.TracksMoreFor(t.Title), false, 18), "rq-more-"+t.Entry, menu)
 		}
 	})
 }

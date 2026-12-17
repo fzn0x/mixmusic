@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -664,9 +665,23 @@ func TestDirectStreamOfAVideoOnlyInAAC(t *testing.T) {
 
 func TestDirectChecksTheMediaServer(t *testing.T) {
 	f := newFakeTube(t)
+	var mu sync.Mutex
+	var ranges []string
+	checked := func() []string {
+		mu.Lock()
+		defer mu.Unlock()
+		r := ranges
+		ranges = nil
+		return r
+	}
 	f.serves(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("Range") != "bytes=0-0" || r.Header.Get("User-Agent") != visionAgent {
-			t.Errorf("checked with Range %q, User-Agent %q", r.Header.Get("Range"), r.Header.Get("User-Agent"))
+		if r.URL.Query().Get("hop") == "" {
+			mu.Lock()
+			ranges = append(ranges, r.Header.Get("Range"))
+			mu.Unlock()
+		}
+		if r.Header.Get("User-Agent") != visionAgent {
+			t.Errorf("checked with User-Agent %q", r.Header.Get("User-Agent"))
 		}
 		if r.URL.Query().Get("hop") == "" {
 			http.Redirect(w, r, r.URL.String()+"&hop=1", http.StatusFound)
@@ -682,6 +697,19 @@ func TestDirectChecksTheMediaServer(t *testing.T) {
 	if err != nil || s.Size != song251 {
 		t.Errorf("after a redirect: size %d, %v", s.Size, err)
 	}
+	// Its first byte, which tells its size, then its last.
+	last := fmt.Sprintf("bytes=%d-%d", song251-1, song251-1)
+	if got := checked(); !slices.Equal(got, []string{"bytes=0-0", last}) {
+		t.Errorf("checked %q", got)
+	}
+	// A format of its size has its last byte asked for alone.
+	f.answersWith("")
+	if _, err := f.direct().Stream(context.Background(), songID, QualityBest); err != nil {
+		t.Error(err)
+	}
+	if got := checked(); !slices.Equal(got, []string{last}) {
+		t.Errorf("checked %q", got)
+	}
 
 	f.refuses(http.StatusForbidden)
 	if _, err := f.direct().Stream(context.Background(), songID, QualityBest); !errors.Is(err, errRefused) {
@@ -691,6 +719,33 @@ func TestDirectChecksTheMediaServer(t *testing.T) {
 	_, err = f.direct().Stream(context.Background(), songID, QualityBest)
 	if status := statusError(0); !errors.As(err, &status) || status != http.StatusServiceUnavailable {
 		t.Errorf("unavailable: %v", err)
+	}
+}
+
+// servesFirst serves the bytes asked for of a stream, as serveClen does,
+// up to its byte n: past it, the media server refuses, as YouTube does of
+// the streams it gave some visitor IDs, past their first minute or so
+// (#1323).
+func servesFirst(n int64) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, spec, _ := strings.Cut(r.Header.Get("Range"), "=")
+		_, to, _ := strings.Cut(spec, "-")
+		if end, err := strconv.ParseInt(to, 10, 64); err != nil || end >= n {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		serveClen(w, r)
+	}
+}
+
+// TestDirectChecksTheStreamPastItsFirstMinute finds no stream the media
+// server serves only the first minute or so of, which the player would
+// have refused from its first request, of the first megabytes (#1323).
+func TestDirectChecksTheStreamPastItsFirstMinute(t *testing.T) {
+	f := newFakeTube(t)
+	f.serves(servesFirst(1 << 20))
+	if s, err := f.direct().Stream(context.Background(), songID, QualityBest); !errors.Is(err, errRefused) {
+		t.Errorf("found a stream of %d bytes refused past its first megabyte: %v", s.Size, err)
 	}
 }
 

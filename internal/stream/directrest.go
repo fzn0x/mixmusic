@@ -36,11 +36,12 @@ type restState struct {
 
 // Stream returns the audio stream of an audio key in quality q, of the
 // video's track the key asks for (AudioKey), once the media server
-// answered for it. After pauseAfter refusals in a row, the route
-// asks once more with a new visitor ID, then rests: restFirst, and twice
-// as long each time it is refused again after a rest, up to restMax,
-// until it finds a stream. A try that doesn't answer in time counts as a
-// refusal, and the next one waits slowTimeout at most.
+// answered for it. A stream the media server refused is asked for once
+// more at once, with a new visitor ID. After pauseAfter refusals in a
+// row, the route asks once more with a new visitor ID, then rests:
+// restFirst, and twice as long each time it is refused again after a
+// rest, up to restMax, until it finds a stream. A try that doesn't answer
+// in time counts as a refusal, and the next one waits slowTimeout at most.
 func (d *Direct) Stream(ctx context.Context, key string, q Quality) (Stream, error) {
 	d.mu.Lock()
 	resting := d.now().Before(d.rest.until)
@@ -67,10 +68,12 @@ func (d *Direct) Stream(ctx context.Context, key string, q Quality) (Stream, err
 
 // count takes in how a try of finding a stream went, retried when it was
 // the one asked again with a new visitor ID, and tells whether to ask
-// again so. The refusal that makes pauseAfter in a row since a stream was
-// last found, and each one after, rest the route once asked again; a try
-// that ran out of its time rests it at once, as a new visitor ID wouldn't
-// make an answer come.
+// again so: of a stream the media server refused, at once, as YouTube
+// refuses the streams of some visitor IDs past their first minute or so,
+// for hours, and those of a new one play (#1323). The refusal that makes
+// pauseAfter in a row since a stream was last found, and each one after,
+// rest the route once asked again; a try that ran out of its time rests
+// it at once, as a new visitor ID wouldn't make an answer come.
 func (d *Direct) count(ctx context.Context, err error, retried bool) (retry bool) {
 	// A route that finds streams alone, on a phone, never rests for being
 	// slow: no other way finds them meanwhile.
@@ -90,6 +93,8 @@ func (d *Direct) count(ctx context.Context, err error, retried bool) (retry bool
 		r.refused++
 	}
 	switch {
+	case !late && !retried && errors.Is(err, errRefused):
+		return true
 	case r.refused < pauseAfter:
 		return false
 	case !late && !retried:

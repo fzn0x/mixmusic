@@ -41,6 +41,11 @@
   follows from near its live edge: it loads the playlist again about once
   per target duration, fetches each new segment once, and finds the
   stream again before its URL expires, never caching it.
+  The direct route checks the last byte of the stream it picked
+  (`Direct.check`): YouTube serves the streams it gave some visitor IDs
+  only for their first minute or so, and refuses the rest with HTTP 403
+  (#1323). A stream the media server refused is asked for once more at
+  once, with a new visitor ID (`Direct.count`).
   After `pauseAfter` refusals of the player API in a row, the direct
   route asks for the last once more with a new visitor ID, then rests
   (`Direct.Stream`, `directrest.go`): `restFirst`, 2 minutes, then twice

@@ -81,10 +81,10 @@ func TestDirectRestsAfterRefusals(t *testing.T) {
 		}
 	}
 
-	// A refusal of the media server, URLs that need yt-dlp, a bot check a
-	// new visitor ID doesn't pass, and an HTTP error each count.
+	// URLs that need yt-dlp, a bot check a new visitor ID doesn't pass,
+	// and an HTTP error each count; a refusal of the media server too
+	// (TestDirectAsksAgainOfEachRefusedStream).
 	for name, refuse := range map[string]func(){
-		"media server": func() { f.refuses(http.StatusForbidden) },
 		"signatures": func() {
 			f.answers(func(playerRequest) []byte {
 				return []byte(strings.ReplaceAll(string(f.recorded("")), "&expire=", "&n=AbCdEfGhIjKl&expire="))
@@ -145,9 +145,51 @@ func TestDirectRestsAfterRefusals(t *testing.T) {
 		t.Errorf("after refusals that a stream found came between: %v", err)
 	}
 
-	if n := strings.Count(logs.String(), restLog(pauseAfter, 2)); n != 4 || strings.Contains(logs.String(), "videoplayback") ||
+	if n := strings.Count(logs.String(), restLog(pauseAfter, 2)); n != 3 || strings.Contains(logs.String(), "videoplayback") ||
 		strings.Contains(logs.String(), testVisitor) {
 		t.Errorf("%d rests logged, or a stream URL or the visitor ID:\n%s", n, logs.String())
+	}
+}
+
+// TestDirectAsksAgainOfEachRefusedStream asks YouTube's player API again
+// at once, with a new visitor ID, of each stream the media server refused:
+// of the streams it gave some visitor IDs, YouTube serves only the first
+// minute or so, for hours, and those of a new one play (#1323). Refused
+// with the new one too, the stream counts as one refusal, and pauseAfter
+// in a row rest the route.
+func TestDirectAsksAgainOfEachRefusedStream(t *testing.T) {
+	logs := captureLog(t)
+	f := newFakeTube(t)
+	clk := &clock{t: time.Now()}
+	d := clocked(f, clk)
+	firstOnly := servesFirst(1 << 20)
+	f.serves(func(w http.ResponseWriter, r *http.Request) {
+		if f.visitorCount() < 2 {
+			firstOnly(w, r)
+			return
+		}
+		serveClen(w, r)
+	})
+	s, err := d.Stream(context.Background(), songID, QualityBest)
+	if err != nil || s.Size != song251 || f.visitorCount() != 2 || len(f.players()) != 2 {
+		t.Fatalf("%v, after %d visitor IDs and %d player requests", err, f.visitorCount(), len(f.players()))
+	}
+
+	f.refuses(http.StatusForbidden)
+	for i := range pauseAfter {
+		visitors, before := f.visitorCount(), len(f.players())
+		if _, err := d.Stream(context.Background(), songID, QualityBest); !errors.Is(err, errRefused) {
+			t.Fatalf("refusal %d: %v", i+1, err)
+		}
+		if f.visitorCount() != visitors+1 || len(f.players()) != before+2 {
+			t.Errorf("refusal %d: %d visitor IDs and %d player requests", i+1, f.visitorCount()-visitors, len(f.players())-before)
+		}
+	}
+	if _, err := d.Stream(context.Background(), songID, QualityBest); !errors.Is(err, errDirectPaused) {
+		t.Fatalf("not resting after %d refusals: %v", pauseAfter, err)
+	}
+	if n := strings.Count(logs.String(), restLog(pauseAfter, 2)); n != 1 {
+		t.Errorf("%d rests logged:\n%s", n, logs.String())
 	}
 }
 

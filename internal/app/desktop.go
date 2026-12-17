@@ -378,7 +378,8 @@ func registersScheme(goos string, packaged bool) bool {
 }
 
 // trayHost tells whether the desktop shows the tray icon now: it asks at
-// once, as a window closes or MixMusic starts hidden, rarely both.
+// once, as a window closes or MixMusic starts hidden, rarely both, and
+// waits a moment at most.
 var trayHost = TrayHostNow
 
 // applyMediaKeys registers the media keys as global shortcuts, or

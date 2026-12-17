@@ -3,6 +3,7 @@ package app
 import (
 	"errors"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -42,13 +43,7 @@ func TestHostShowsTray(t *testing.T) {
 // whose answer the settings page still keeps, has the window quit, and
 // the settings page then reads the new answer too (#1294).
 func TestTrayHostNowAsksAtOnce(t *testing.T) {
-	savedAsk := trayHostAsk
-	t.Cleanup(func() {
-		trayHostAsk = savedAsk
-		trayHostCache.Lock()
-		trayHostCache.at = time.Time{}
-		trayHostCache.Unlock()
-	})
+	useTrayHost(t)
 	trayHostCache.Lock()
 	trayHostCache.answer, trayHostCache.at = true, time.Now()
 	trayHostCache.Unlock()
@@ -64,6 +59,94 @@ func TestTrayHostNowAsksAtOnce(t *testing.T) {
 	}
 	if !trayHostNow("windows") {
 		t.Error("Windows has no tray host to ask, and its icon shows")
+	}
+}
+
+// useTrayHost has the test ask a bus of its own, and forgets its answers
+// once it ends.
+func useTrayHost(t *testing.T) {
+	t.Helper()
+	savedAsk, savedWait := trayHostAsk, trayHostNowWait
+	t.Cleanup(func() {
+		trayHostCache.Lock()
+		asking := trayHostCache.asking
+		trayHostCache.Unlock()
+		if asking != nil {
+			<-asking
+		}
+		trayHostAsk, trayHostNowWait = savedAsk, savedWait
+		trayHostCache.Lock()
+		trayHostCache.at, trayHostCache.answer, trayHostCache.changed = time.Time{}, false, nil
+		trayHostCache.Unlock()
+	})
+}
+
+// hungBus is a session bus that answers owned once let go.
+func hungBus(owned bool) (ask func() (bool, error), asked chan struct{}, letGo func()) {
+	asked = make(chan struct{}, 8)
+	release := make(chan struct{})
+	ask = func() (bool, error) {
+		asked <- struct{}{}
+		<-release
+		return owned, nil
+	}
+	return ask, asked, sync.OnceFunc(func() { close(release) })
+}
+
+// The settings page never waits for the bus, which may hang: it reads the
+// answer kept, the icon shown before the first, and the ask in the
+// background redraws it once the answer changes (#1294).
+func TestTrayHostPresentNeverWaits(t *testing.T) {
+	useTrayHost(t)
+	ask, asked, letGo := hungBus(false)
+	t.Cleanup(letGo)
+	trayHostAsk = ask
+	redrawn := make(chan struct{}, 8)
+	redraw := func() { redrawn <- struct{}{} }
+	start := time.Now()
+	for range 3 {
+		if !trayHostPresent("linux", redraw) {
+			t.Error("before the bus answered, the page said no tray")
+		}
+	}
+	if took := time.Since(start); took > time.Second {
+		t.Errorf("the page waited %v for a bus that hangs", took)
+	}
+	<-asked
+	letGo()
+	select {
+	case <-redrawn:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the answer that changed redrew nothing")
+	}
+	if trayHostPresent("linux", redraw) {
+		t.Error("the page kept the icon shown once the bus said no host")
+	}
+	if n := len(asked); n != 0 {
+		t.Errorf("the bus was asked %d more times while one ask was in flight or its answer fresh", n)
+	}
+	if !trayHostPresent("windows", redraw) {
+		t.Error("Windows has no tray host to ask, and its icon shows")
+	}
+}
+
+// Closing the window waits a moment at most for a bus that hangs, and
+// takes the answer the bus gave before (#1294).
+func TestTrayHostNowWaitsAMoment(t *testing.T) {
+	useTrayHost(t)
+	trayHostNowWait = 50 * time.Millisecond
+	trayHostCache.Lock()
+	trayHostCache.answer, trayHostCache.at = false, time.Now().Add(-time.Minute)
+	trayHostCache.Unlock()
+	ask, _, letGo := hungBus(true)
+	t.Cleanup(letGo)
+	trayHostAsk = ask
+	start := time.Now()
+	if trayHostNow("linux") {
+		t.Error("a bus that hangs brought back a host it said wasn't there")
+	}
+	if took := time.Since(start); took > 5*time.Second {
+		t.Errorf("closing the window waited %v for a bus that hangs", took)
 	}
 }
 

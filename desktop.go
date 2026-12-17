@@ -28,7 +28,9 @@ func (s *shell) desktopSettings(c *ui.Context) {
 			}, words...)
 		}
 		about := locales.DesktopSettingsTrayAbout()
-		if !app.TrayHostPresent() {
+		// The bus answers beside the frame, which it redraws once the
+		// answer changes.
+		if !app.TrayHostPresent(c.Services().Invalidate) {
 			// Closing quits where nothing shows the tray icon (#1294).
 			about = locales.DesktopSettingsTrayNone()
 		}

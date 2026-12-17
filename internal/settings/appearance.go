@@ -160,8 +160,10 @@ type Appearance struct {
 	// It is off at first.
 	WavyProgress bool `json:"wavyProgress"`
 	// LongTitles chooses how hovering a truncated track title or artist line
-	// reveals the full text: "scroll" (smooth marquee animation, default),
-	// "tooltip" (floating card with the full text), or "off" (stay clipped).
+	// in the queue reveals the full text: "tooltip" (floating tooltip, the
+	// default), "scroll" (scroll once across and back on hover), or "off"
+	// (stay clipped). Under Reduced motion or while saving battery, "scroll"
+	// falls back to "tooltip".
 	LongTitles string `json:"longTitles"`
 	// Background is the picture or GIF of the user's own behind the app
 	// (#667).
@@ -185,7 +187,7 @@ func defaultAppearance() Appearance {
 	a.DarkTheme = "mix"
 	a.ThemeOptions = map[string]map[string]string{}
 	a.DynamicAccent = true
-	a.LongTitles = LongTitlesScroll
+	a.LongTitles = LongTitlesTooltip
 	a.LighterOnBattery = true
 	a.Density = DensityComfortable
 	a.Layout = LayoutBlend
@@ -231,7 +233,9 @@ func (a Appearance) clean(d Appearance) Appearance {
 	if a.Density != DensityCompact {
 		a.Density = DensityComfortable
 	}
-	if a.LongTitles != LongTitlesTooltip && a.LongTitles != LongTitlesOff {
+	switch a.LongTitles {
+	case LongTitlesScroll, LongTitlesTooltip, LongTitlesOff:
+	default:
 		a.LongTitles = d.LongTitles
 	}
 	if !slices.Contains(Layouts, a.Layout) {

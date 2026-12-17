@@ -18,7 +18,7 @@
   "groundUnderBar": false,
   "sidebarCollapsed": false,
   "wavyProgress": false,
-  "longTitles": "scroll",
+  "longTitles": "tooltip",
   "background": {
     "file": "",
     "on": true,

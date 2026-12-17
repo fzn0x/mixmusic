@@ -10,12 +10,16 @@ import (
 func init() { addSettings(colorTypeRows, 75, (*shell).longTitlesRow) }
 
 // longTitlesRow picks how hovering a truncated song title or artist reveals its
-// full text, in Settings › Appearance › Colour and type.
+// full text, in Settings › Appearance › Colour and type. Phones have no hover,
+// so they leave the row out.
 func (s *shell) longTitlesRow(c *ui.Context) {
-	chosen := 0
+	if onPhone {
+		return
+	}
+	chosen := 1
 	switch s.longTitlesMode() {
-	case settings.LongTitlesTooltip:
-		chosen = 1
+	case settings.LongTitlesScroll:
+		chosen = 0
 	case settings.LongTitlesOff:
 		chosen = 2
 	}
@@ -26,12 +30,12 @@ func (s *shell) longTitlesRow(c *ui.Context) {
 			locales.AppearanceLongTitlesOff(),
 		) {
 			switch chosen {
-			case 1:
-				s.set.LongTitles = settings.LongTitlesTooltip
+			case 0:
+				s.set.LongTitles = settings.LongTitlesScroll
 			case 2:
 				s.set.LongTitles = settings.LongTitlesOff
 			default:
-				s.set.LongTitles = settings.LongTitlesScroll
+				s.set.LongTitles = settings.LongTitlesTooltip
 			}
 			s.save()
 		}

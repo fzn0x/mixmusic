@@ -22,7 +22,7 @@
   "groundUnderBar": true,
   "sidebarCollapsed": true,
   "wavyProgress": true,
-  "longTitles": "tooltip",
+  "longTitles": "scroll",
   "background": {
     "file": "picture-0123456789ab.gif",
     "on": false,

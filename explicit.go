@@ -211,15 +211,14 @@ func (s *shell) artistLine(c *ui.Context, key string, t media.Track, ink ui.Colo
 
 // queueTitle is the title of an entry of the queue, with its "e" while the
 // settings hide it, revealing truncated text on hover per settings.LongTitles.
-// It reports whether the title overflows its slot while hovered.
-func (s *shell) queueTitle(c *ui.Context, key string, t media.Track, hidden bool, ink, sub ui.Color, hovered bool) bool {
+func (s *shell) queueTitle(c *ui.Context, key string, t media.Track, hidden bool, ink, sub ui.Color, hovered bool) {
 	k := &s.lk
-	var truncated bool
-	ui.Row(c).Gap(6).MinWidth(0).AlignItems(ui.Center).Children(func() {
-		truncated = s.hoverScrollText(c, key+"-title", t.Title, k.bodySize(), 0, ink, hovered)
-		if hidden {
-			s.explicitBadge(c, sub)
-		}
+	if !hidden {
+		s.hoverScrollText(c, key+"-title", t.Title, k.bodySize(), 0, ink, hovered)
+		return
+	}
+	ui.Row(c).Gap(6).MinWidth(0).Children(func() {
+		s.hoverScrollText(c, key+"-title", t.Title, k.bodySize(), 0, ink, hovered)
+		s.explicitBadge(c, sub)
 	})
-	return truncated
 }

@@ -4091,6 +4091,10 @@
     "description": "The label of the box that finds a song of the device, on a phone or a tablet, as copiesFindLabel is on a computer."
   },
   "copiesFindPlaceholder": "find a song of this computer",
+  "copiesFindPlaceholderDevice": "find a song of this device",
+  "@copiesFindPlaceholderDevice": {
+    "description": "The placeholder of the box that finds a song of the device, on a phone or a tablet, as copiesFindPlaceholder is on a computer."
+  },
   "copiesInfoTitle": "its copies",
   "copiesLink": "Link a copy…",
   "copiesLinkAnother": "link another copy",

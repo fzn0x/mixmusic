@@ -13186,6 +13186,22 @@ func (msgs Messages) CopiesFindPlaceholder() string {
 	return Catalog.Format(msgs.locale, "copiesFindPlaceholder", nil)
 }
 
+// CopiesFindPlaceholderDevice says "find a song of this device"
+// in the language the app shows.
+//
+// The placeholder of the box that finds a song of the device, on a phone or
+// a tablet, as copiesFindPlaceholder is on a computer.
+func CopiesFindPlaceholderDevice() string { return In(i18n.Locale()).CopiesFindPlaceholderDevice() }
+
+// CopiesFindPlaceholderDevice says "find a song of this device"
+// in the language of msgs.
+//
+// The placeholder of the box that finds a song of the device, on a phone or
+// a tablet, as copiesFindPlaceholder is on a computer.
+func (msgs Messages) CopiesFindPlaceholderDevice() string {
+	return Catalog.Format(msgs.locale, "copiesFindPlaceholderDevice", nil)
+}
+
 // CopiesInfoTitle says "its copies"
 // in the language the app shows.
 func CopiesInfoTitle() string { return In(i18n.Locale()).CopiesInfoTitle() }

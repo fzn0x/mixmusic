@@ -915,6 +915,7 @@
   "copiesFindLabel": "Etsi kappale tältä tietokoneelta",
   "copiesFindLabelDevice": "Etsi kappale tältä laitteelta",
   "copiesFindPlaceholder": "etsi kappale tältä tietokoneelta",
+  "copiesFindPlaceholderDevice": "etsi kappale tältä laitteelta",
   "copiesInfoTitle": "sen kopiot",
   "copiesLink": "Linkitä kopio…",
   "copiesLinkAnother": "linkitä toinen kopio",

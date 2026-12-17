@@ -915,6 +915,7 @@
   "copiesFindLabel": "Buscar una canción de este equipo",
   "copiesFindLabelDevice": "Buscar una canción de este dispositivo",
   "copiesFindPlaceholder": "buscar una canción de este equipo",
+  "copiesFindPlaceholderDevice": "buscar una canción de este dispositivo",
   "copiesInfoTitle": "sus copias",
   "copiesLink": "Vincular una copia…",
   "copiesLinkAnother": "vincular otra copia",

@@ -49,3 +49,43 @@ func TestDownloadsEpisode(t *testing.T) {
 		t.Errorf("the details stayed with the download removed: %v", err)
 	}
 }
+
+// TestWriteDetails writes an episode's details beside its audio while the
+// downloads hold it, and nothing once it is removed, or the downloads
+// closed: details that load as the download goes don't stay behind it.
+func TestWriteDetails(t *testing.T) {
+	dir := t.TempDir()
+	e := episode("eeeeeeeeeee", "Chapter one", "The Show", "2026-10-30")
+	m := open(t, dir, Options{Fetcher: &fetcher{}})
+	m.Start()
+	m.Add([]media.Track{e}, "best")
+	until(t, "the download", func() bool { return kind(m, e.ID) == Done })
+	path := filepath.Join(dir, "audio", "eeeeeeeeeee"+detailsExt)
+	if held, err := m.WriteDetails("eeeeeeeeeee", []byte(`{}`)); !held || err != nil {
+		t.Fatalf("writing the details of a download: %v, %v", held, err)
+	}
+	if _, err := os.Stat(path); err != nil {
+		t.Fatalf("the details weren't written: %v", err)
+	}
+	if held, _ := m.WriteDetails("bbbbbbbbbbb", []byte(`{}`)); held {
+		t.Error("details written of a video not downloaded")
+	}
+
+	m.Remove(e.ID)
+	if held, _ := m.WriteDetails("eeeeeeeeeee", []byte(`{}`)); held {
+		t.Error("details written of a download removed")
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Errorf("the details stayed with the download removed: %v", err)
+	}
+
+	m.Add([]media.Track{e}, "best")
+	until(t, "the download again", func() bool { return kind(m, e.ID) == Done })
+	m.Close()
+	if held, _ := m.WriteDetails("eeeeeeeeeee", []byte(`{}`)); held {
+		t.Error("details written once the downloads closed")
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Errorf("details written once the downloads closed: %v", err)
+	}
+}

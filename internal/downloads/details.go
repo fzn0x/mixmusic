@@ -9,6 +9,8 @@ package downloads
 import (
 	"path/filepath"
 	"strings"
+
+	"github.com/fzn0x/mixmusic/internal/store"
 )
 
 // detailsExt ends the name of the file of a video's details, in place of
@@ -28,4 +30,29 @@ func (s *Snapshot) DetailsFile(video string) (string, bool) {
 		return "", false
 	}
 	return strings.TrimSuffix(p, filepath.Ext(p)) + detailsExt, true
+}
+
+// WriteDetails writes data, the details of a video, beside its audio, as
+// DetailsFile names it, and reports whether the downloads hold that audio:
+// when they don't, or once they closed, nothing is written.
+func (m *Manager) WriteDetails(video string, data []byte) (bool, error) {
+	return m.writeBeside(video, detailsOf, data)
+}
+
+// writeBeside writes data to the file beside the audio of video that name
+// names, as detailsOf does, while the downloads hold that audio and
+// haven't closed, and reports whether it did. It holds mu throughout, so
+// that the audio removed meanwhile doesn't leave the file behind
+// (dropVideo), nor the downloads closed have it written after.
+func (m *Manager) writeBeside(video string, name func(string) string, data []byte) (bool, error) {
+	if m == nil {
+		return false, nil
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	f, ok := m.idx.Files[video]
+	if !ok || m.ctx.Err() != nil {
+		return false, nil
+	}
+	return true, store.WriteFile(filepath.Join(m.dir, filepath.FromSlash(name(f.Path))), data)
 }

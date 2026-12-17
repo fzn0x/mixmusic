@@ -12,49 +12,25 @@ import (
 const maxHomePages = 6
 
 // Home returns the shelves of YouTube Music's home page: quick picks,
-// mixes, albums and playlists. Signed in, they are the user's own, keeping
-// the session's persistent X-Goog-Visitor-Id so recommendations stay aligned
-// with the account. Signed out, each call omits the cached visitor ID on the
-// first page and carries the response's visitorData across continuations.
+// mixes, albums and playlists. Signed in, they are the user's own.
 func (c *Client) Home(ctx context.Context) ([]media.Shelf, error) {
-	visitor := ""
-	opts := c.feedOptions(&visitor)
-	n, err := c.callWith(ctx, musicClient, "browse", map[string]any{"browseId": "FEmusic_home"}, nil, opts)
+	n, err := c.browse(ctx, "FEmusic_home")
 	if err != nil {
 		return nil, err
 	}
-	if opts.visitor != nil {
-		visitor = n.get("responseContext", "visitorData").str()
-	}
 	shelves := parseShelves(n)
 	list := n.get("contents", "singleColumnBrowseResultsRenderer", "tabs", 0, "tabRenderer", "content", "sectionListRenderer")
-	token := homeContinuation(list)
+	token := list.get("continuations", 0, "nextContinuationData", "continuation").str()
 	for page := 1; token != "" && page < maxHomePages; page++ {
-		more, err := c.callWith(ctx, musicClient, "browse", map[string]any{"continuation": token}, nil, opts)
+		more, err := c.call(ctx, "browse", map[string]any{"continuation": token}, nil)
 		if err != nil {
 			break // keep the shelves read so far
 		}
-		if opts.visitor != nil {
-			if v := more.get("responseContext", "visitorData").str(); v != "" {
-				visitor = v
-			}
-		}
 		next := more.get("continuationContents", "sectionListContinuation")
 		shelves = append(shelves, sectionShelves(next.get("contents"))...)
-		token = homeContinuation(next)
+		token = next.get("continuations", 0, "nextContinuationData", "continuation").str()
 	}
 	return shelves, nil
-}
-
-// homeContinuation returns the next-page continuation token of a home
-// sectionListRenderer or sectionListContinuation.
-func homeContinuation(list node) string {
-	for _, c := range list.get("continuations").list() {
-		if t := c.get("nextContinuationData", "continuation").str(); t != "" {
-			return t
-		}
-	}
-	return ""
 }
 
 // parseShelves reads the carousels and grids of a browse page.

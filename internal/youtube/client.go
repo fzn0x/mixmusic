@@ -174,21 +174,6 @@ type callOptions struct {
 	// answer as signed out tells of that account alone, so it doesn't end
 	// the session.
 	probe bool
-	// visitor, when non-nil, overrides the client's visitor ID for this
-	// request without reading or writing c.visitor or updating session
-	// cookies: pointing to "" omits X-Goog-Visitor-Id so signed-out calls
-	// start without the session's cached visitor ID.
-	visitor *string
-}
-
-// feedOptions returns callOptions for Home, Related, and RadioOf.
-// Signed-in calls keep the session's persistent X-Goog-Visitor-Id;
-// signed-out calls omit it and carry the response's visitorData in visitor.
-func (c *Client) feedOptions(visitor *string) callOptions {
-	if c.SignedIn() {
-		return callOptions{}
-	}
-	return callOptions{visitor: visitor}
 }
 
 // callWith is callAs, asking as o says.
@@ -247,14 +232,8 @@ func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, 
 	for k, vs := range o.header {
 		req.Header[http.CanonicalHeaderKey(k)] = vs
 	}
-	if !o.anonymous {
-		v := visitor
-		if o.visitor != nil {
-			v = *o.visitor
-		}
-		if v != "" {
-			req.Header.Set("X-Goog-Visitor-Id", v)
-		}
+	if visitor != "" && !o.anonymous {
+		req.Header.Set("X-Goog-Visitor-Id", visitor)
 	}
 	session := ""
 	if !o.anonymous {
@@ -275,7 +254,7 @@ func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, 
 		return node{}, fmt.Errorf("youtube music: %w", err)
 	}
 	defer res.Body.Close()
-	if signed && o.visitor == nil {
+	if signed {
 		c.keepCookies(session, res.Cookies(), now)
 	}
 	if signed && deniedStatus(res.StatusCode) && !refusable[endpoint] && !o.probe {
@@ -296,7 +275,7 @@ func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, 
 	if res.StatusCode != http.StatusOK {
 		return node{}, &APIError{Status: res.StatusCode, Message: n.get("error", "message").str()}
 	}
-	if v := n.get("responseContext", "visitorData").str(); v != "" && !o.anonymous && o.visitor == nil && !o.probe && o.account == nil {
+	if v := n.get("responseContext", "visitorData").str(); v != "" && !o.anonymous && !o.probe && o.account == nil {
 		c.setVisitorIDIfGen(v, visitorGen)
 	}
 	if signed && accountEndpoints[endpoint] && loggedOut(n) && !o.probe {

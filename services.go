@@ -76,16 +76,25 @@ func (s *shell) searchScopesShown() []string {
 	return labels
 }
 
-// navShown are the rail's entries: Explore is YouTube Music's.
+// remoteNav is the rail's entry of the computers a phone, a tablet or a TV
+// controls (#900).
+var remoteNav = navItem{"remote", locales.RemoteTitle, "devices", remoteComputersPath}
+
+// navShown are the rail's entries: Explore is YouTube Music's, and on a
+// phone's system, where the page of the computers it controls works, a
+// window with the rail, a tablet's or the TV's, has that page before
+// Settings (#1288); the phone's own layout has it in More (morePages).
 func (s *shell) navShown() []navItem {
-	if s.set.YouTubeMusicOn {
-		return nav
-	}
-	shown := make([]navItem, 0, len(nav))
+	remote := onPhone && !s.phoneWindow()
+	shown := make([]navItem, 0, len(nav)+1)
 	for _, n := range nav {
-		if n.id != "explore" {
-			shown = append(shown, n)
+		switch {
+		case n.id == "explore" && !s.set.YouTubeMusicOn:
+			continue
+		case n.id == "settings" && remote:
+			shown = append(shown, remoteNav)
 		}
+		shown = append(shown, n)
 	}
 	return shown
 }

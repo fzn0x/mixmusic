@@ -49,7 +49,9 @@ The two computers remember each other from then on, and pair no more.
 ### From a phone or a tablet
 
 MixMusic on a phone or a tablet controls MixMusic on a computer; nothing
-controls the phone. Open the **More** tab, then **Remote control**: it lists
+controls the phone. On a phone, open the **More** tab, then **Remote
+control**; on a tablet or a TV, which have the sidebar, open **Remote
+control** there. It lists
 the computers with remote control on that it finds on the same network.
 Choose one to pair with it as above.
 

@@ -126,7 +126,12 @@ func (s *shell) commentsButton(c *ui.Context, room *outputSlot) {
 	default:
 		room.comments = !waits && room.free >= roomComments+4
 	}
-	room.commentsWait = !room.comments || !was
+	room.commentsWait = !room.comments
+	if room.comments && !was {
+		// It comes in this frame, which the room measured knows nothing
+		// of yet: it takes its room from what the buttons after it have.
+		room.free -= roomComments
+	}
 	if !room.comments {
 		// Without the gap before it.
 		ui.Row(c.Key("comments-slot")).Shrink(0).MarginEnd(-4)

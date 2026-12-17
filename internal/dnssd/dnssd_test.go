@@ -134,16 +134,41 @@ func TestAnswerWhere(t *testing.T) {
 // TestBrowseAsksForTheRest asks again for the SRV, TXT and A records of an
 // instance whose responder answered the first question alone.
 func TestBrowseAsksForTheRest(t *testing.T) {
+	found := browse(t, partResponder(t, 0))
+	want := []Instance{{Name: "Laptop", Host: "127.0.0.1", Port: 7000, Text: map[string]string{"id": "lap"}}}
+	if !reflect.DeepEqual(found, want) {
+		t.Errorf("found %+v, want %+v", found, want)
+	}
+}
+
+// TestBrowseAsksLate asks an instance that answered the first question
+// alone, past half the wait, for the rest at once. Browse asked again only
+// at half the wait, for what had come by then: it missed such an instance,
+// as an FCast receiver that answers late (#1208).
+func TestBrowseAsksLate(t *testing.T) {
+	found, err := Browse(context.Background(), testService, BrowseOptions{Wait: time.Second, To: partResponder(t, 600*time.Millisecond), From: "127.0.0.1:0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(found) != 1 || found[0].Name != "Laptop" || found[0].Port != 7000 {
+		t.Errorf("found %+v", found)
+	}
+}
+
+// partResponder answers each question alone, as some responders do, the
+// first one late by late, and returns where it listens.
+func partResponder(t *testing.T, late time.Duration) string {
+	t.Helper()
 	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer conn.Close()
+	t.Cleanup(func() { conn.Close() })
 	inst := "Laptop._mixmusic._tcp.local."
 	host := "laptop.local."
 	go func() {
 		buf := make([]byte, 9000)
-		for {
+		for first := true; ; first = false {
 			n, from, err := conn.ReadFromUDP(buf)
 			if err != nil {
 				return
@@ -151,6 +176,9 @@ func TestBrowseAsksForTheRest(t *testing.T) {
 			m, err := parse(buf[:n])
 			if err != nil {
 				continue
+			}
+			if first {
+				time.Sleep(late)
 			}
 			var answers []record
 			for _, q := range m.questions {
@@ -171,11 +199,7 @@ func TestBrowseAsksForTheRest(t *testing.T) {
 			}
 		}
 	}()
-	found := browse(t, conn.LocalAddr().String())
-	want := []Instance{{Name: "Laptop", Host: "127.0.0.1", Port: 7000, Text: map[string]string{"id": "lap"}}}
-	if !reflect.DeepEqual(found, want) {
-		t.Errorf("found %+v, want %+v", found, want)
-	}
+	return conn.LocalAddr().String()
 }
 
 // TestNames writes names with dots and backslashes in a label, and reads

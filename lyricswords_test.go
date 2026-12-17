@@ -3,6 +3,7 @@ package main
 import (
 	"image"
 	"image/color"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -470,5 +471,10 @@ func TestSungLayoutFollowsWords(t *testing.T) {
 	}
 	if again := l.layout(key, sungLook{}, two); again != g {
 		t.Error("the same words laid the line out again")
+	}
+	// As many words, split elsewhere, are other words: their own layout.
+	elsewhere := []lyrics.Word{word("Lanterns", 1000, 2000), word("drifting home", 2000, 4000)}
+	if moved := l.layout(key, sungLook{}, elsewhere); moved == g || slices.Equal(moved.words, g.words) {
+		t.Errorf("the words split elsewhere kept the layout of %q", g.words)
 	}
 }

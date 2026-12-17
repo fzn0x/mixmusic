@@ -338,8 +338,19 @@ func (s *shell) notPlayedItems() []media.Item {
 // songs, and not before: it never holds back the shelves after it as it
 // comes (#1283). The user hides it as they hide Home's other shelves.
 func (s *shell) pickedShelf() (homeShelf, bool) {
-	l := fetch(s, homePicked, s.svc.Collection.Picked)
+	l := fetch(s, homePicked, func(ctx context.Context) ([]app.Pick, error) { return pickedOf(s, ctx) })
 	if !l.done || l.err != nil {
+		return homeShelf{}, false
+	}
+	if len(l.value) == 0 && s.svc.Collection.PickedReady() {
+		// None came, as the profile counted too few plays when asked, or
+		// found none: once it's ready, Picked for you is asked again as the
+		// library changes, a play recorded among it, once each time, so the
+		// shelf comes as the plays do, with no refresh.
+		s.memo(homePickedAgain, s.svc.Collection.Version(), func() homeMemo {
+			s.forget(homePicked)
+			return homeMemo{ok: true}
+		})
 		return homeShelf{}, false
 	}
 	items := s.pickedItems(l.value)
@@ -350,6 +361,14 @@ func (s *shell) pickedShelf() (homeShelf, bool) {
 	return homeShelf{key: homePicked, ui: "home-picked", title: title, source: media.SourceLocal,
 		shelf: media.Shelf{Title: title, Source: media.SourceLocal, Items: items}}, true
 }
+
+// homePickedAgain is the memo of when Home asked for Picked for you
+// again, as the profile got ready: no shelf's key.
+const homePickedAgain = "picked-again"
+
+// pickedOf asks for the songs of Picked for you; tests replace it, as its
+// songs come of the services' radios.
+var pickedOf = func(s *shell, ctx context.Context) ([]app.Pick, error) { return s.svc.Collection.Picked(ctx) }
 
 // pickedItems are the songs of Picked for you, each with the line that says
 // why it is there, but those the user hid since.

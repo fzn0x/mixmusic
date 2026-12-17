@@ -10,6 +10,7 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/export"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -86,16 +87,30 @@ func TestPhoneExportsToThePicker(t *testing.T) {
 	until(t, s, tt, "the presets' export", func() bool { return tt.HasText("Exported 1 preset as Equalizer presets.json") })
 	holds("Equalizer presets.json", "Desk")
 
+	// An import of Sea Songs.csv whose Salt Wind YouTube Music hasn't.
+	s.importsOf().UseServices(app.ImportServices{Search: &importYT{songs: importSongs}, Song: (&importYT{}).Song})
+	csv := filepath.Join(t.TempDir(), "Sea Songs.csv")
+	if err := os.WriteFile(csv, []byte(importCSV), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.importsOf().Open([]string{csv}); err != nil {
+		t.Fatal(err)
+	}
+	until(t, s, tt, "the import's look", func() bool {
+		m := s.importsOf().Misses()
+		return len(m) == 1 && len(m[0].Rows) == 1
+	})
 	misses := export.Name(nil, locales.PlaylistImportMissesFile("Sea Songs")) + ".csv"
 	s.saveImportMisses("Sea Songs")
 	until(t, s, tt, "the songs not found", func() bool { return tt.HasText(locales.PlaylistImportMissesSaved(misses)) })
+	holds(misses, "Salt Wind")
 
 	if want := []string{"Sea Songs.m3u8", "Liked songs.json", "MixMusic library.csv", "Equalizer presets.json", misses}; !slices.Equal(names, want) {
 		t.Errorf("the picker was handed %q, want %q", names, want)
 	}
 	for _, p := range temps {
-		if _, err := os.Stat(p); err == nil {
-			t.Errorf("the temporary %s stays", p)
+		if _, err := os.Stat(p); !os.IsNotExist(err) {
+			t.Errorf("the temporary %s stays, or can't be looked at: %v", p, err)
 		}
 	}
 }

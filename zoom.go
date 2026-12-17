@@ -37,7 +37,7 @@ func (s *shell) room(w, h float32) float64 {
 	if s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect {
 		width = roomWidthDevices
 	}
-	if s.castShown() {
+	if s.castShown() && !onPhone {
 		width += roomCast
 	}
 	height := float32(roomHeight + roomPerPage*len(s.plugins.SidebarItems()))

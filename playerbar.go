@@ -438,7 +438,11 @@ func (s *shell) barButton(c *ui.Context, key string, room *outputSlot) {
 	case barComments:
 		s.commentsButton(c, room)
 	case barCast:
-		s.castButton(c)
+		// A phone's and a tablet's button is in the now playing sheet, and
+		// their bar editor lists none (#1296, #1303).
+		if !onPhone {
+			s.castButton(c)
+		}
 	case barDevices:
 		if s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect {
 			s.devicesButton(c)

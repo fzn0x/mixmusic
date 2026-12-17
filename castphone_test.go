@@ -55,3 +55,34 @@ func TestPhoneCastMenu(t *testing.T) {
 		t.Errorf("menu %q, want %q", got, want)
 	}
 }
+
+// TestTabletBarNoCast keeps the cast button out of a tablet's player bar
+// (#1303), at two panes' width and the computer's: its bar editor lists no
+// Cast (#1296), so a button there couldn't be hidden. A tablet casts from
+// the now playing sheet, as a phone does.
+func TestTabletBarNoCast(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	s := newTestShellWith(t, func(o *app.Options) {
+		o.CastBrowse = func(context.Context) ([]cast.Device, error) {
+			return []cast.Device{{ID: "tv", Name: "Living Room TV", Model: "Chromecast", Host: "192.0.2.1", Port: 8009}}, nil
+		}
+	}, func(a *app.App) player.Services { return testPlayer{a: a} },
+		player.Saved{Tracks: []media.Track{testTracks[0], testTracks[1]}})
+	s.svc.Player.FindCastDevices()
+	for deadline := time.Now().Add(5 * time.Second); len(s.svc.Player.CastDevices()) < 1; time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("found %+v", s.svc.Player.CastDevices())
+		}
+	}
+	if !s.castShown() {
+		t.Fatal("a tablet offers no cast with a device on the network")
+	}
+	for _, w := range []int{700, 1180} {
+		tt := testerOf(t, s, w, 820)
+		show(s, tt, "/library")
+		if _, ok := tt.Find(locales.CastToDevice()); ok {
+			t.Errorf("%d wide, the player bar has a cast button", w)
+		}
+	}
+}

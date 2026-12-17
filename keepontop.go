@@ -1,6 +1,9 @@
 package main
 
 import (
+	"os"
+	"runtime"
+
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
@@ -20,8 +23,26 @@ func keepOnTopTitle() string { return locales.KeepOnTopTitle() }
 
 func keepOnTopDescription() string { return locales.KeepOnTopDescription() }
 
+// waylandSession tells whether goos and the session's environment are a
+// Wayland desktop that MixMusic's window is on: a Wayland session, unless
+// GDK_BACKEND puts the window on XWayland, which honours keep-above.
+func waylandSession(goos string, env func(string) string) bool {
+	if goos != "linux" || env("GDK_BACKEND") == "x11" {
+		return false
+	}
+	return env("XDG_SESSION_TYPE") == "wayland" || env("WAYLAND_DISPLAY") != ""
+}
+
+// canKeepOnTop tells whether the desktop lets a window stay above the
+// others: Wayland ignores that for an ordinary window (#1292), so the row
+// and the command are left out there. Tests replace it.
+var canKeepOnTop = func() bool { return !waylandSession(runtime.GOOS, os.Getenv) }
+
 // keepOnTopRow turns keeping the main window on top on and off.
 func (s *shell) keepOnTopRow(c *ui.Context) {
+	if !canKeepOnTop() {
+		return
+	}
 	s.row(c, keepOnTopTitle(), keepOnTopDescription(), func() {
 		if s.switchOf(c.Key("keep-on-top"), &s.set.KeepOnTop).Label(keepOnTopTitle()).Changed() {
 			s.save()

@@ -16,7 +16,7 @@ windows, unless you unpin it, with what plays and the buttons to control
 it. Open it with:
 
 - the mini player button at the end of the player bar;
-- <kbd>Ctrl</kbd> <kbd>M</kbd> (<kbd>⌘</kbd> <kbd>M</kbd> on macOS), or
+- <kbd>Ctrl</kbd> <kbd>M</kbd> (<kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>M</kbd> on macOS, where <kbd>⌘</kbd> <kbd>M</kbd> stays the system's Minimize), or
   **Mini player** in the command palette;
 - **Mini player** in the tray icon's menu.
 
@@ -489,7 +489,9 @@ Desktop to keep it to MixMusic's name.
 
 **Keep on top**, in Settings › Desktop and off at first, keeps MixMusic's
 main window above your other windows, for when you work beside it.
-MixMusic remembers it between starts. Turn it on or off with:
+MixMusic remembers it between starts. A Wayland desktop keeps no ordinary
+window above the others, so there the switch and the command are left out.
+Turn it on or off with:
 
 - the **Keep on top** switch in Settings › Desktop;
 - **Keep the window on top, or not** in the command palette, which has no

@@ -209,8 +209,9 @@ func (l *sungLine) publishBall(p *ui.Painter, g *sungLayout, x, y float32, font 
 	col := f.col.Bounds()
 	if f.hasNext && len(stops) > 0 && f.nextWord.Text != "" && col.W > 0 {
 		key := sungKey{f.nextText, font, g.key.width, dir}
-		if l.nextShaped == nil || l.nextShaped.key != key {
-			l.nextShaped = shapeSung(key, []lyrics.Word{f.nextWord})
+		next := []lyrics.Word{f.nextWord}
+		if !l.nextShaped.lays(key, sungLook{}, next) {
+			l.nextShaped = shapeSung(key, next)
 		}
 		l.nextSpots = l.nextShaped.spots(l.nextSpots)
 		if len(l.nextSpots) > 0 && l.nextSpots[0].x >= 0 {

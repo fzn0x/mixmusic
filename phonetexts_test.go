@@ -1,6 +1,7 @@
 package main
 
 import (
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -22,6 +23,10 @@ func namesKeys(text string) bool {
 	return false
 }
 
+// macKeysIn is text with its keys named as this computer's keyboard
+// names them, as the window shows them: Option for Alt on macOS (#1299).
+func macKeysIn(text string) string { return nameKeys(runtime.GOOS, text) }
+
 // showsWhole tells whether the window shows text, whole: a text that
 // holds it, as the zoom's with its keys holds the one without, isn't it.
 func showsWhole(tt *ui.Tester, text string) bool { return slices.Contains(tt.Texts(), text) }
@@ -36,11 +41,11 @@ type keysText struct{ path, keys, touch string }
 // of playlists, which a phone takes no files dropped on.
 func keysTexts(s *shell) []keysText {
 	return []keysText{
-		{"/", locales.HomeEditHint(), locales.HomeEditHintTouch()},
-		{"/library", locales.LibraryEditTabsHint(), locales.LibraryEditTabsHintTouch()},
-		{"/settings/playback", locales.LyricsSourcesAbout(), locales.LyricsSourcesAboutTouch()},
-		{"/settings/playback", locales.SpeedSkipBackAbout(), locales.SpeedSkipBackAboutTouch()},
-		{"/settings/playback", locales.SpeedSkipForwardAbout(), locales.SpeedSkipForwardAboutTouch()},
+		{"/", macKeysIn(locales.HomeEditHint()), locales.HomeEditHintTouch()},
+		{"/library", macKeysIn(locales.LibraryEditTabsHint()), locales.LibraryEditTabsHintTouch()},
+		{"/settings/playback", macKeysIn(locales.LyricsSourcesAbout()), locales.LyricsSourcesAboutTouch()},
+		{"/settings/playback", macKeysIn(locales.SpeedSkipBackAbout()), locales.SpeedSkipBackAboutTouch()},
+		{"/settings/playback", macKeysIn(locales.SpeedSkipForwardAbout()), locales.SpeedSkipForwardAboutTouch()},
 		{"/settings/appearance", locales.MenuZoomDescription() + " " + s.zoomKeys(), locales.MenuZoomDescription()},
 		{importPagePath, locales.PlaylistImportIntro(), locales.PlaylistImportIntroPhone()},
 	}
@@ -93,7 +98,7 @@ func TestPhoneManageTagsNameNoKeys(t *testing.T) {
 		show(s, tt, "/library/mixes")
 		s.openManageTags()
 		tt.Frame()
-		want, not := locales.LibraryTagsManageHint(), locales.LibraryTagsManageHintTouch()
+		want, not := macKeysIn(locales.LibraryTagsManageHint()), locales.LibraryTagsManageHintTouch()
 		if phone {
 			want, not = not, want
 		}

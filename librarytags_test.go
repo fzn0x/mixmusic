@@ -253,7 +253,7 @@ func TestManageTags(t *testing.T) {
 	tt := testerOf(t, s, 1280, 1400)
 	show(s, tt, "/library/mixes")
 	click(t, s, tt, "Manage tags")
-	if !tt.HasText("Drag a tag onto another, or move it with Alt and the arrows, to change the order of the chips. Choose one to rename it, change its colour, tag many items at once or delete it.") {
+	if !tt.HasText(macKeysIn("Drag a tag onto another, or move it with Alt and the arrows, to change the order of the chips. Choose one to rename it, change its colour, tag many items at once or delete it.")) {
 		t.Fatalf("Manage tags shows %q", tt.Texts())
 	}
 	clickRole(t, s, tt, ui.RoleTextField, "New tag")

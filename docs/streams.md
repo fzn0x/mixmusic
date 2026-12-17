@@ -28,8 +28,14 @@ YouTube's own apps do: as YouTube's app for visionOS, signed out.
 - **A visitor ID.** YouTube gives each visitor an ID, which MixMusic keeps
   and sends back, as a browser would.
 - **Checked before it plays.** MixMusic asks YouTube's server for the
-  first byte of the stream it picked before the player gets it, so that a
+  last byte of the stream it picked before the player gets it, so that a
   stream YouTube refuses goes to yt-dlp rather than failing in the player.
+  The first byte wouldn't tell: YouTube sends some visitors only the
+  first minute or so of a stream, and refuses the rest. Such a stream is
+  asked for once more at once with a new visitor ID, whose streams mostly
+  play. Before 0.5.15, MixMusic asked for the first byte, and kept such a
+  visitor ID for hours, so that every track failed with "YouTube refused
+  to send its audio" (#1323).
 - **Fast.** It takes a fraction of the time yt-dlp takes, which is why
   tracks start in a moment since 0.5.6.
 

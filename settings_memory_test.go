@@ -80,3 +80,26 @@ func TestRecordMemoryRow(t *testing.T) {
 		t.Error("memory.log went once off")
 	}
 }
+
+// TestMemoryFilesOnPhone offers the memory log to the system's save picker
+// in place of the logs folder's button, which a phone can't open (#1287).
+// The picker itself is faked in internal/app's TestSaveLogCopy.
+func TestMemoryFilesOnPhone(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	s := newTestShell(t)
+	t.Cleanup(func() { _ = s.svc.System.RecordMemory(false) })
+	if err := s.svc.System.RecordMemory(true); err != nil {
+		t.Fatal(err)
+	}
+	tt := testerOf(t, s, 1280, 2400)
+	show(s, tt, "/settings/about")
+	for _, want := range []string{locales.MemorySaveLog(), locales.MemorySaveHeap()} {
+		if !tt.HasText(want) {
+			t.Errorf("the phone doesn't show %q: %q", want, tt.Texts())
+		}
+	}
+	if tt.HasText(locales.MemoryOpenLogs()) {
+		t.Error("the phone offers the logs folder it can't open")
+	}
+}

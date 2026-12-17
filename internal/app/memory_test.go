@@ -84,3 +84,34 @@ func TestRecordMemoryWithoutLogs(t *testing.T) {
 		t.Errorf("the report's note %q", note)
 	}
 }
+
+// TestSaveLogCopy hands a file of the logs folder to the save picker under
+// its own name, which a phone's report needs (#1287), and passes on a
+// canceled pick and an app that keeps no log.
+func TestSaveLogCopy(t *testing.T) {
+	logs := filepath.Join(t.TempDir(), "logs")
+	a := newQuietApp(t, func(o *Options) { o.LogsDir = logs })
+	s := &System{a}
+	var gotPath, gotName string
+	defer func(was func(string, string) (string, error)) { saveCopy = was }(saveCopy)
+	saveCopy = func(path, name string) (string, error) {
+		gotPath, gotName = path, name
+		return "content://saved/" + name, nil
+	}
+	// A name with a folder in it stays inside the logs folder.
+	where, err := s.SaveLogCopy("../crash-1.log")
+	if err != nil || where != "content://saved/crash-1.log" {
+		t.Fatalf("saved to %q, %v", where, err)
+	}
+	if gotPath != filepath.Join(logs, "crash-1.log") || gotName != "crash-1.log" {
+		t.Errorf("the picker got %q as %q", gotPath, gotName)
+	}
+	saveCopy = func(string, string) (string, error) { return "", nil }
+	if where, err := s.SaveLogCopy("memory.log"); where != "" || err != nil {
+		t.Errorf("a canceled pick is (%q, %v)", where, err)
+	}
+	none := &System{newQuietApp(t, func(o *Options) { o.LogsDir = "" })}
+	if _, err := none.SaveLogCopy("memory.log"); !errors.Is(err, errNoLogs) {
+		t.Errorf("with no log: %v", err)
+	}
+}

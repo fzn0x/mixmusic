@@ -40,8 +40,13 @@ type dialogScroll struct {
 func (s *shell) dialogFrame(c *ui.Context, open *bool, o dialogOptions, fn func(panel ui.Element)) {
 	k := &s.lk
 	w, h := c.Size()
+	// What the system draws over the window, as a phone's bars and the keyboard
+	// its text fields raise, is not the dialog's room: it lays out in the rest,
+	// so its actions stay in reach.
+	top, right, bottom, left := c.SafeArea()
+	w, h = max(w-left-right, 0), max(h-top-bottom, 0)
 	ui.DialogBase(c, open, func(back, panel ui.Element) {
-		back.Background(ui.RGBA(0, 0, 0, 0.4))
+		back.Background(ui.RGBA(0, 0, 0, 0.4)).Padding(top, right, bottom, left)
 		if o.alert && back.Clicked() {
 			// DialogBase closed it for the click outside, which an alert
 			// doesn't heed.

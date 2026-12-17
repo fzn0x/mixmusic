@@ -89,6 +89,17 @@ waitstate() {
 	return 1
 }
 
+# notified waits up to $1 seconds for Android to list MixMusic's
+# notification. A service in the foreground has one, but adb at times
+# loses the emulator for a moment, and a dumpsys then tells nothing.
+notified() {
+	for _ in $(seq "$1"); do
+		grep -q "pkg=$pkg" <<<"$(adb shell dumpsys notification --noredact || true)" && return 0
+		sleep 1
+	done
+	return 1
+}
+
 # A tablet's window, resized as split screen and free-form windows resize
 # it, and a display's density changed (#897): MixMusic lays the window out
 # again by its width, in the same process, as MyGo's manifest keeps the
@@ -203,8 +214,7 @@ if waitstate 3 90; then
 	grep -q 'description=Tone' <<<"$(session)" || fail "The phone's media session doesn't show the song."
 	grep -q 'isForeground=true' <<<"$(adb shell dumpsys activity services "$pkg")" ||
 		fail "MixMusic plays with no service in the foreground."
-	grep -q "pkg=$pkg" <<<"$(adb shell dumpsys notification --noredact)" ||
-		fail "Android shows no notification of MixMusic's media session."
+	notified 15 || fail "Android shows no notification of MixMusic's media session."
 	adb shell cmd statusbar expand-notifications || true
 	sleep 2
 	adb exec-out screencap -p >mixmusic-android-session.png || echo "::warning::No screenshot of the notification."

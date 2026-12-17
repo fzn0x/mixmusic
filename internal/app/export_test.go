@@ -101,15 +101,16 @@ func TestExport(t *testing.T) {
 	dir := t.TempDir()
 	var asked []string
 	var progress [][2]int
+	album := func(_ context.Context, id string) (media.Album, error) {
+		asked = append(asked, id)
+		if id != "yt:al-harbour" {
+			return media.Album{}, errors.New("offline")
+		}
+		return media.Album{ID: id, Year: "2019-04-02", Artists: []media.Ref{{Name: "Ola Brine"}},
+			Tracks: []media.Track{{ID: "yt:zzzzzzzzzzz", Title: "Paper Lanterns"}, exportTracks[0]}}, nil
+	}
 	res := d.Export(context.Background(), append(slices.Clone(exportTracks), song, gone), dir, ExportOptions{
-		Album: func(_ context.Context, id string) (media.Album, error) {
-			asked = append(asked, id)
-			if id != "yt:al-harbour" {
-				return media.Album{}, errors.New("offline")
-			}
-			return media.Album{ID: id, Year: "2019-04-02", Artists: []media.Ref{{Name: "Ola Brine"}},
-				Tracks: []media.Track{{ID: "yt:zzzzzzzzzzz", Title: "Paper Lanterns"}, exportTracks[0]}}, nil
-		},
+		Album:    album,
 		Progress: func(done, total int) { progress = append(progress, [2]int{done, total}) },
 	})
 	var names []string
@@ -149,6 +150,23 @@ func TestExport(t *testing.T) {
 	kept, _ := a.downloads.Lookup(exportTracks[0].ID)
 	if got, _ := os.ReadFile(kept.Path); !bytes.Equal(got, audio) {
 		t.Error("the download changed")
+	}
+
+	// Exports of one track each that share their lookups, as a phone's
+	// are (#1286), ask for each album once, as one export of them all
+	// does, the one that failed too.
+	asked = nil
+	lookups := &ExportLookups{}
+	for range 2 {
+		for _, tr := range exportTracks {
+			one := d.Export(context.Background(), []media.Track{tr}, t.TempDir(), ExportOptions{Album: album, Lookups: lookups})
+			if len(one.Files) != 1 {
+				t.Fatalf("the export of %s alone wrote %q; failed %+v", tr.Title, one.Files, one.Failed)
+			}
+		}
+	}
+	if want := []string{"yt:al-harbour", "sp:al-tin"}; !slices.Equal(asked, want) {
+		t.Errorf("exports sharing their lookups asked for the albums %q, want %q", asked, want)
 	}
 }
 

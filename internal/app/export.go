@@ -44,6 +44,18 @@ type ExportOptions struct {
 	// Stopped, when set, tells whether the user stopped the export: it
 	// ends before the next track (#550).
 	Stopped func() bool
+	// Lookups, when set, are those of exports before, which this one goes
+	// on with: see ExportLookups.
+	Lookups *ExportLookups
+}
+
+// ExportLookups are what an export asked beside its copies: the pages of
+// albums, each asked for once, and whether lookups failed twice in a row,
+// which stops them. Exports of one track each that share them, as a
+// phone's are (#1286), ask as one export of them all does.
+type ExportLookups struct {
+	albums albumPages
+	parts  partLookups
 }
 
 // ExportResult is what an export came to: the files it wrote, those of the
@@ -133,8 +145,11 @@ func dirExists(path string) bool {
 func (d *Downloads) Export(ctx context.Context, tracks []media.Track, dir string, o ExportOptions) ExportResult {
 	a := d.a
 	var res ExportResult
-	albums := albumPages{get: o.Album}
-	var parts partLookups
+	l := o.Lookups
+	if l == nil {
+		l = &ExportLookups{}
+	}
+	l.albums.get = o.Album
 	layout := export.Layout(a.settings.Get().Clean().ExportLayout)
 	for i, t := range tracks {
 		if o.Stopped != nil && o.Stopped() {
@@ -145,7 +160,7 @@ func (d *Downloads) Export(ctx context.Context, tracks []media.Track, dir string
 			res.Failed = append(res.Failed, ExportFailure{t, ctx.Err()})
 			continue
 		}
-		c, err := a.exportOne(ctx, t, dir, exportPlace{layout, o.Playlist}, &albums, &parts)
+		c, err := a.exportOne(ctx, t, dir, exportPlace{layout, o.Playlist}, &l.albums, &l.parts)
 		switch {
 		case err != nil:
 			res.Failed = append(res.Failed, ExportFailure{t, err})

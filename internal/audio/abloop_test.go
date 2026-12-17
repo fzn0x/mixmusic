@@ -174,7 +174,11 @@ func TestEngineLoopsToTheTracksEnd(t *testing.T) {
 	if err := e.Play(); err != nil {
 		t.Fatal(err)
 	}
-	dev.play(t, int(frames(500*time.Millisecond))+quantum)
+	// The part plays to its end, and no further: the engine's loop seeks
+	// the deck back as soon as its ring runs dry, by then or a moment
+	// later, and a device that asked past the end would have played the
+	// first frames of the next pass before the test looks for them.
+	dev.play(t, int(frames(500*time.Millisecond)))
 	// The engine's loop seeks the deck back to the part's start.
 	d := e.decks[e.active]
 	waitFor(t, func() bool { return d.ring.Load().readable() > ringFrames/4 && d.ring.Load().start == frames(from) })

@@ -77,7 +77,7 @@ func TestIdentifySettings(t *testing.T) {
 		t.Fatalf("kept %+v", got)
 	}
 	tt.Frame()
-	if !tt.HasText("Your key, ending in 1234, is kept in the system's credential store. Takes send their sound to AudD.") {
+	if !tt.HasText("Your key, ending in 1234, is kept " + secretWhere() + ". Takes send their sound to AudD.") {
 		t.Errorf("no word of the key kept: %q", tt.Texts())
 	}
 	if s.identifyDraft(identifyTokenKey).text != "" {

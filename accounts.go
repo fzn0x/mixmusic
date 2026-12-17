@@ -348,7 +348,7 @@ func (s *shell) youtubeSignInWays(c *ui.Context) {
 		s.youtubeComputerSignIn(c, busy)
 		return
 	}
-	s.found(c, locales.AccountSettingsYouTubeSignInTitle(), locales.AccountSettingsYouTubeForm(), func() {
+	s.found(c, locales.AccountSettingsYouTubeSignInTitle(), locales.AccountSettingsYouTubeForm(secretWhere()), func() {
 		s.hint(c, locales.AccountSettingsYouTubeHint())
 		label := locales.AccountSettingsYouTubeSignInButton()
 		if s.signingIn == "youtube" {
@@ -361,7 +361,7 @@ func (s *shell) youtubeSignInWays(c *ui.Context) {
 				return err
 			})
 		}
-		s.hint(c, locales.AccountSettingsYouTubeSession())
+		s.hint(c, locales.AccountSettingsYouTubeSession(secretWhere()))
 	})
 	s.youtubeBrowserSignIn(c, busy)
 	s.youtubeCookieSignIn(c, busy)
@@ -383,7 +383,7 @@ func (s *shell) youtubeCookieSignIn(c *ui.Context, busy bool) {
 		yc.browser = yc.names[0]
 		yc.words = strings.Join(yc.names, " ")
 	}
-	if !s.findable(locales.AccountSettingsYouTubeCookieTitle(), locales.AccountSettingsYouTubeCookieForm(), yc.words, yc.problem) {
+	if !s.findable(locales.AccountSettingsYouTubeCookieTitle(), locales.AccountSettingsYouTubeCookieForm(secretWhere()), yc.words, yc.problem) {
 		return
 	}
 	s.show(c, func() {
@@ -413,7 +413,7 @@ func (s *shell) youtubeCookieSignIn(c *ui.Context, busy bool) {
 				})
 			}
 		})
-		s.hint(c, locales.AccountSettingsYouTubeImportHint())
+		s.hint(c, locales.AccountSettingsYouTubeImportHint(secretWhere()))
 		ui.Column(c).Gap(8).Padding(14, 0).Children(func() {
 			ui.Text(c, locales.AccountSettingsYouTubePasteTitle()).FontSize(k.bodySize())
 			ui.Text(c, locales.AccountSettingsYouTubePasteDesc()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(720)
@@ -628,7 +628,7 @@ func (s *shell) lastfmAccount(c *ui.Context, lf app.LastfmAccount) {
 			return
 		}
 		// The form shows whole, as its button needs its fields.
-		s.found(c, locales.AccountSettingsConnectLastfm(), locales.AccountSettingsLastfmForm(), func() {
+		s.found(c, locales.AccountSettingsConnectLastfm(), locales.AccountSettingsLastfmForm(secretWhere()), func() {
 			// Last.fm asks for Pro to make a key: say so before the steps.
 			ui.Text(c, locales.AccountSettingsLastfmPro()).FontSize(s.lk.bodySize()).MaxWidth(720).Padding(12, 0)
 			s.steps(c,
@@ -673,7 +673,7 @@ func (s *shell) lastfmAccount(c *ui.Context, lf app.LastfmAccount) {
 					})
 				}
 			})
-			s.hint(c, locales.AccountSettingsLastfmHint())
+			s.hint(c, locales.AccountSettingsLastfmHint(secretWhere()))
 		})
 	})
 }

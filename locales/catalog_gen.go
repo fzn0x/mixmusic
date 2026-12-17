@@ -805,7 +805,9 @@ func (msgs Messages) AccountSettingsLastfmDropped(count int) string {
 // and labels, then words people search for, as "Scrobble, scrobbling. Sign
 // in, log in.". Translate it, and give the words and synonyms people search
 // for in your language.
-func AccountSettingsLastfmForm() string { return In(i18n.Locale()).AccountSettingsLastfmForm() }
+func AccountSettingsLastfmForm(where string) string {
+	return In(i18n.Locale()).AccountSettingsLastfmForm(where)
+}
 
 // AccountSettingsLastfmForm says "Create an API account on Last.fm: it needs Last.fm Pro, the paid plan; a key made during Pro keeps scrobbling after i…"
 // in the language of msgs.
@@ -814,8 +816,8 @@ func AccountSettingsLastfmForm() string { return In(i18n.Locale()).AccountSettin
 // and labels, then words people search for, as "Scrobble, scrobbling. Sign
 // in, log in.". Translate it, and give the words and synonyms people search
 // for in your language.
-func (msgs Messages) AccountSettingsLastfmForm() string {
-	return Catalog.Format(msgs.locale, "accountSettingsLastfmForm", nil)
+func (msgs Messages) AccountSettingsLastfmForm(where string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmForm", map[string]any{"where": where})
 }
 
 // AccountSettingsLastfmGone says "Last.fm no longer accepts this connection"
@@ -828,14 +830,16 @@ func (msgs Messages) AccountSettingsLastfmGone() string {
 	return Catalog.Format(msgs.locale, "accountSettingsLastfmGone", nil)
 }
 
-// AccountSettingsLastfmHint says "MixMusic keeps them in your system's credential store, with the connection."
+// AccountSettingsLastfmHint says "MixMusic keeps them {where}, with the connection."
 // in the language the app shows.
-func AccountSettingsLastfmHint() string { return In(i18n.Locale()).AccountSettingsLastfmHint() }
+func AccountSettingsLastfmHint(where string) string {
+	return In(i18n.Locale()).AccountSettingsLastfmHint(where)
+}
 
-// AccountSettingsLastfmHint says "MixMusic keeps them in your system's credential store, with the connection."
+// AccountSettingsLastfmHint says "MixMusic keeps them {where}, with the connection."
 // in the language of msgs.
-func (msgs Messages) AccountSettingsLastfmHint() string {
-	return Catalog.Format(msgs.locale, "accountSettingsLastfmHint", nil)
+func (msgs Messages) AccountSettingsLastfmHint(where string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsLastfmHint", map[string]any{"where": where})
 }
 
 // AccountSettingsLastfmKeyRefused says "Last.fm does not accept this API key: copy it again from your API accounts page"
@@ -2659,8 +2663,8 @@ func (msgs Messages) AccountSettingsYouTubeComputerWaiting(name string) string {
 // browser's YouTube Music session by, its steps and labels, then words
 // people search for. Translate it, and give the words and synonyms people
 // search for in your language.
-func AccountSettingsYouTubeCookieForm() string {
-	return In(i18n.Locale()).AccountSettingsYouTubeCookieForm()
+func AccountSettingsYouTubeCookieForm(where string) string {
+	return In(i18n.Locale()).AccountSettingsYouTubeCookieForm(where)
 }
 
 // AccountSettingsYouTubeCookieForm says "Import from a browser. Sign in with the session of a browser you signed in to YouTube Music with. Browser. Profile. A…"
@@ -2670,8 +2674,8 @@ func AccountSettingsYouTubeCookieForm() string {
 // browser's YouTube Music session by, its steps and labels, then words
 // people search for. Translate it, and give the words and synonyms people
 // search for in your language.
-func (msgs Messages) AccountSettingsYouTubeCookieForm() string {
-	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCookieForm", nil)
+func (msgs Messages) AccountSettingsYouTubeCookieForm(where string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeCookieForm", map[string]any{"where": where})
 }
 
 // AccountSettingsYouTubeCookieLabel says "Cookie header"
@@ -2795,7 +2799,9 @@ func (msgs Messages) AccountSettingsYouTubeEnded() string {
 // its steps and labels, then words people search for, as "Log in. Google
 // account.". Translate it, and give the words and synonyms people search
 // for in your language.
-func AccountSettingsYouTubeForm() string { return In(i18n.Locale()).AccountSettingsYouTubeForm() }
+func AccountSettingsYouTubeForm(where string) string {
+	return In(i18n.Locale()).AccountSettingsYouTubeForm(where)
+}
 
 // AccountSettingsYouTubeForm says "Sign in to YouTube Music. Log in. Google account. YouTube Music needs no account: search, artists, albums, playlists …"
 // in the language of msgs.
@@ -2804,8 +2810,8 @@ func AccountSettingsYouTubeForm() string { return In(i18n.Locale()).AccountSetti
 // its steps and labels, then words people search for, as "Log in. Google
 // account.". Translate it, and give the words and synonyms people search
 // for in your language.
-func (msgs Messages) AccountSettingsYouTubeForm() string {
-	return Catalog.Format(msgs.locale, "accountSettingsYouTubeForm", nil)
+func (msgs Messages) AccountSettingsYouTubeForm(where string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeForm", map[string]any{"where": where})
 }
 
 // AccountSettingsYouTubeHint says "YouTube Music needs no account: search, artists, albums, playlists and radios work signed out. Signed in, MixMusic sh…"
@@ -2878,16 +2884,16 @@ func (msgs Messages) AccountSettingsYouTubeImportDesc() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeImportDesc", nil)
 }
 
-// AccountSettingsYouTubeImportHint says "MixMusic reads the browser's cookies with yt-dlp, keeps YouTube's alone, encrypted on this computer, and deletes the …"
+// AccountSettingsYouTubeImportHint says "MixMusic reads the browser's cookies with yt-dlp, keeps YouTube's alone, {where}, and deletes the rest at once. Close…"
 // in the language the app shows.
-func AccountSettingsYouTubeImportHint() string {
-	return In(i18n.Locale()).AccountSettingsYouTubeImportHint()
+func AccountSettingsYouTubeImportHint(where string) string {
+	return In(i18n.Locale()).AccountSettingsYouTubeImportHint(where)
 }
 
-// AccountSettingsYouTubeImportHint says "MixMusic reads the browser's cookies with yt-dlp, keeps YouTube's alone, encrypted on this computer, and deletes the …"
+// AccountSettingsYouTubeImportHint says "MixMusic reads the browser's cookies with yt-dlp, keeps YouTube's alone, {where}, and deletes the rest at once. Close…"
 // in the language of msgs.
-func (msgs Messages) AccountSettingsYouTubeImportHint() string {
-	return Catalog.Format(msgs.locale, "accountSettingsYouTubeImportHint", nil)
+func (msgs Messages) AccountSettingsYouTubeImportHint(where string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeImportHint", map[string]any{"where": where})
 }
 
 // AccountSettingsYouTubeImportTitle says "Import from a browser"
@@ -3068,28 +3074,30 @@ func (msgs Messages) AccountSettingsYouTubeRefused() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeRefused", nil)
 }
 
-// AccountSettingsYouTubeRenewAsk says "YouTube ended the session MixMusic imported from {browser}. Read {browser} again? macOS may ask for your password fir…"
+// AccountSettingsYouTubeRenewAsk says "YouTube ended the session MixMusic imported from {browser}. Read {browser} again?{system, select, macos { macOS may a…"
 // in the language the app shows.
 //
-// On macOS, as a toast and under the session in Settings › Accounts ›
-// YouTube Music, once YouTube ended a session imported from a browser made
-// from Chromium: MixMusic asks before it reads the browser's cookies again,
-// as the Keychain may ask for the user's password. {browser} is the
-// browser's name, as Chrome.
-func AccountSettingsYouTubeRenewAsk(browser string) string {
-	return In(i18n.Locale()).AccountSettingsYouTubeRenewAsk(browser)
+// As a toast and under the session in Settings › Accounts › YouTube
+// Music, once YouTube ended a session imported from a browser made from
+// Chromium: MixMusic asks before it reads the browser's cookies again.
+// {browser} is the browser's name, as Chrome. {system} is macos on a Mac,
+// where the Keychain may ask for the user's password, else other: the
+// sentence about the password shows on macOS only.
+func AccountSettingsYouTubeRenewAsk(browser string, system string) string {
+	return In(i18n.Locale()).AccountSettingsYouTubeRenewAsk(browser, system)
 }
 
-// AccountSettingsYouTubeRenewAsk says "YouTube ended the session MixMusic imported from {browser}. Read {browser} again? macOS may ask for your password fir…"
+// AccountSettingsYouTubeRenewAsk says "YouTube ended the session MixMusic imported from {browser}. Read {browser} again?{system, select, macos { macOS may a…"
 // in the language of msgs.
 //
-// On macOS, as a toast and under the session in Settings › Accounts ›
-// YouTube Music, once YouTube ended a session imported from a browser made
-// from Chromium: MixMusic asks before it reads the browser's cookies again,
-// as the Keychain may ask for the user's password. {browser} is the
-// browser's name, as Chrome.
-func (msgs Messages) AccountSettingsYouTubeRenewAsk(browser string) string {
-	return Catalog.Format(msgs.locale, "accountSettingsYouTubeRenewAsk", map[string]any{"browser": browser})
+// As a toast and under the session in Settings › Accounts › YouTube
+// Music, once YouTube ended a session imported from a browser made from
+// Chromium: MixMusic asks before it reads the browser's cookies again.
+// {browser} is the browser's name, as Chrome. {system} is macos on a Mac,
+// where the Keychain may ask for the user's password, else other: the
+// sentence about the password shows on macOS only.
+func (msgs Messages) AccountSettingsYouTubeRenewAsk(browser string, system string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeRenewAsk", map[string]any{"browser": browser, "system": system})
 }
 
 // AccountSettingsYouTubeRenewButton says "read again"
@@ -3112,14 +3120,16 @@ func (msgs Messages) AccountSettingsYouTubeRenewButton() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeRenewButton", nil)
 }
 
-// AccountSettingsYouTubeSession says "You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session e…"
+// AccountSettingsYouTubeSession says "You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session {…"
 // in the language the app shows.
-func AccountSettingsYouTubeSession() string { return In(i18n.Locale()).AccountSettingsYouTubeSession() }
+func AccountSettingsYouTubeSession(where string) string {
+	return In(i18n.Locale()).AccountSettingsYouTubeSession(where)
+}
 
-// AccountSettingsYouTubeSession says "You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session e…"
+// AccountSettingsYouTubeSession says "You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session {…"
 // in the language of msgs.
-func (msgs Messages) AccountSettingsYouTubeSession() string {
-	return Catalog.Format(msgs.locale, "accountSettingsYouTubeSession", nil)
+func (msgs Messages) AccountSettingsYouTubeSession(where string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeSession", map[string]any{"where": where})
 }
 
 // AccountSettingsYouTubeSessionEnded says "YouTube Music did not accept the session: it may have ended, as when you sign out of Google. Sign in to YouTube Music…"
@@ -25894,24 +25904,24 @@ func (msgs Messages) IdentifySettingsHost() string {
 	return Catalog.Format(msgs.locale, "identifySettingsHost", nil)
 }
 
-// IdentifySettingsKept says "Your key, ending in {hint}, is kept in the system's credential store. Takes send their sound to {service}."
+// IdentifySettingsKept says "Your key, ending in {hint}, is kept {where}. Takes send their sound to {service}."
 // in the language the app shows.
 //
 // Settings › Playback › Identify a song once a key is kept, beside
 // Remove. {hint} is the key's last characters; {service} is AudD or
 // ACRCloud.
-func IdentifySettingsKept(hint string, service string) string {
-	return In(i18n.Locale()).IdentifySettingsKept(hint, service)
+func IdentifySettingsKept(hint string, service string, where string) string {
+	return In(i18n.Locale()).IdentifySettingsKept(hint, service, where)
 }
 
-// IdentifySettingsKept says "Your key, ending in {hint}, is kept in the system's credential store. Takes send their sound to {service}."
+// IdentifySettingsKept says "Your key, ending in {hint}, is kept {where}. Takes send their sound to {service}."
 // in the language of msgs.
 //
 // Settings › Playback › Identify a song once a key is kept, beside
 // Remove. {hint} is the key's last characters; {service} is AudD or
 // ACRCloud.
-func (msgs Messages) IdentifySettingsKept(hint string, service string) string {
-	return Catalog.Format(msgs.locale, "identifySettingsKept", map[string]any{"hint": hint, "service": service})
+func (msgs Messages) IdentifySettingsKept(hint string, service string, where string) string {
+	return Catalog.Format(msgs.locale, "identifySettingsKept", map[string]any{"hint": hint, "service": service, "where": where})
 }
 
 // IdentifySettingsMissing says "Fill in every field of the key."
@@ -28634,18 +28644,18 @@ func (msgs Messages) LibrefmSettingsGone(server string) string {
 	return Catalog.Format(msgs.locale, "librefmSettingsGone", map[string]any{"server": server})
 }
 
-// LibrefmSettingsHint says "MixMusic keeps the connection in your system's credential store, with the server."
+// LibrefmSettingsHint says "MixMusic keeps the connection {where}, with the server."
 // in the language the app shows.
 //
 // Under the connect button of Settings › Accounts › Libre.fm.
-func LibrefmSettingsHint() string { return In(i18n.Locale()).LibrefmSettingsHint() }
+func LibrefmSettingsHint(where string) string { return In(i18n.Locale()).LibrefmSettingsHint(where) }
 
-// LibrefmSettingsHint says "MixMusic keeps the connection in your system's credential store, with the server."
+// LibrefmSettingsHint says "MixMusic keeps the connection {where}, with the server."
 // in the language of msgs.
 //
 // Under the connect button of Settings › Accounts › Libre.fm.
-func (msgs Messages) LibrefmSettingsHint() string {
-	return Catalog.Format(msgs.locale, "librefmSettingsHint", nil)
+func (msgs Messages) LibrefmSettingsHint(where string) string {
+	return Catalog.Format(msgs.locale, "librefmSettingsHint", map[string]any{"where": where})
 }
 
 // LibrefmSettingsLovesDesc says "A like loves the song on {server}, and an unlike takes the love back."
@@ -29102,14 +29112,16 @@ func (msgs Messages) ListenBrainzSettingsForm() string {
 	return Catalog.Format(msgs.locale, "listenBrainzSettingsForm", nil)
 }
 
-// ListenBrainzSettingsHint says "MixMusic keeps your token in your system's credential store, with the connection."
+// ListenBrainzSettingsHint says "MixMusic keeps your token {where}, with the connection."
 // in the language the app shows.
-func ListenBrainzSettingsHint() string { return In(i18n.Locale()).ListenBrainzSettingsHint() }
+func ListenBrainzSettingsHint(where string) string {
+	return In(i18n.Locale()).ListenBrainzSettingsHint(where)
+}
 
-// ListenBrainzSettingsHint says "MixMusic keeps your token in your system's credential store, with the connection."
+// ListenBrainzSettingsHint says "MixMusic keeps your token {where}, with the connection."
 // in the language of msgs.
-func (msgs Messages) ListenBrainzSettingsHint() string {
-	return Catalog.Format(msgs.locale, "listenBrainzSettingsHint", nil)
+func (msgs Messages) ListenBrainzSettingsHint(where string) string {
+	return Catalog.Format(msgs.locale, "listenBrainzSettingsHint", map[string]any{"where": where})
 }
 
 // ListenBrainzSettingsLoves says "A like loves the song on ListenBrainz, and an unlike takes the love back."
@@ -51630,6 +51642,34 @@ func (msgs Messages) SearchYouTubeOnly(link string) string {
 	return Catalog.Format(msgs.locale, "searchYouTubeOnly", map[string]any{"link": link})
 }
 
+// SecretWhere says "{place, select, windows {in the Windows Credential Manager} windowsfile {in a file sealed for your Windows account} m…"
+// in the language the app shows.
+//
+// Said in place of {where} in the texts of Settings that tell where
+// MixMusic keeps a sign-in, token or key: a place with its preposition, as
+// a phrase that goes after a verb ("MixMusic keeps your token in the macOS
+// Keychain, with the connection."). windows is the Credential Manager;
+// windowsfile a file sealed with the Windows account where the Credential
+// Manager isn't available; linux the keyring (GNOME Keyring, KWallet) that
+// the Secret Service reaches; file Linux without a keyring, where a file
+// only the user can read keeps it, not encrypted.
+func SecretWhere(place string) string { return In(i18n.Locale()).SecretWhere(place) }
+
+// SecretWhere says "{place, select, windows {in the Windows Credential Manager} windowsfile {in a file sealed for your Windows account} m…"
+// in the language of msgs.
+//
+// Said in place of {where} in the texts of Settings that tell where
+// MixMusic keeps a sign-in, token or key: a place with its preposition, as
+// a phrase that goes after a verb ("MixMusic keeps your token in the macOS
+// Keychain, with the connection."). windows is the Credential Manager;
+// windowsfile a file sealed with the Windows account where the Credential
+// Manager isn't available; linux the keyring (GNOME Keyring, KWallet) that
+// the Secret Service reaches; file Linux without a keyring, where a file
+// only the user can read keeps it, not encrypted.
+func (msgs Messages) SecretWhere(place string) string {
+	return Catalog.Format(msgs.locale, "secretWhere", map[string]any{"place": place})
+}
+
 // SeekHighlightTip says "{kind}, {time}"
 // in the language the app shows.
 func SeekHighlightTip(kind string, time_ string) string {
@@ -51808,14 +51848,14 @@ func (msgs Messages) ServerErrorUser() string {
 // in the language the app shows.
 //
 // Settings › Accounts › Music server, above the sign-in form.
-func ServerSettingsAbout() string { return In(i18n.Locale()).ServerSettingsAbout() }
+func ServerSettingsAbout(where string) string { return In(i18n.Locale()).ServerSettingsAbout(where) }
 
 // ServerSettingsAbout says "Play the music of your own server: Navidrome or another Subsonic server, or Jellyfin. MixMusic talks to its address a…"
 // in the language of msgs.
 //
 // Settings › Accounts › Music server, above the sign-in form.
-func (msgs Messages) ServerSettingsAbout() string {
-	return Catalog.Format(msgs.locale, "serverSettingsAbout", nil)
+func (msgs Messages) ServerSettingsAbout(where string) string {
+	return Catalog.Format(msgs.locale, "serverSettingsAbout", map[string]any{"where": where})
 }
 
 // ServerSettingsAddressHint says "On your own network, as http://192.168.1.10:4533, or anywhere over https, as https://music.example.com."
@@ -60786,7 +60826,7 @@ func (msgs Messages) YoutubeBrowserDidntSignIn() string {
 // Never shown: what Settings' search finds the browser sign-in to YouTube
 // Music by, its steps and labels, then words people search for. Translate
 // it, and give the words and synonyms people search for in your language.
-func YoutubeBrowserForm() string { return In(i18n.Locale()).YoutubeBrowserForm() }
+func YoutubeBrowserForm(where string) string { return In(i18n.Locale()).YoutubeBrowserForm(where) }
 
 // YoutubeBrowserForm says "MixMusic opens the browser with a new, empty profile of its own, at YouTube Music's sign-in. Sign in there as in any …"
 // in the language of msgs.
@@ -60794,8 +60834,8 @@ func YoutubeBrowserForm() string { return In(i18n.Locale()).YoutubeBrowserForm()
 // Never shown: what Settings' search finds the browser sign-in to YouTube
 // Music by, its steps and labels, then words people search for. Translate
 // it, and give the words and synonyms people search for in your language.
-func (msgs Messages) YoutubeBrowserForm() string {
-	return Catalog.Format(msgs.locale, "youtubeBrowserForm", nil)
+func (msgs Messages) YoutubeBrowserForm(where string) string {
+	return Catalog.Format(msgs.locale, "youtubeBrowserForm", map[string]any{"where": where})
 }
 
 // YoutubeBrowserGone says "MixMusic no longer finds {browser} on this computer"
@@ -60816,12 +60856,12 @@ func (msgs Messages) YoutubeBrowserGone(browser string) string {
 
 // YoutubeBrowserHint says "Closing the browser, or cancel, ends the sign-in, as do 10 minutes without one. MixMusic reads the new profile alone,…"
 // in the language the app shows.
-func YoutubeBrowserHint() string { return In(i18n.Locale()).YoutubeBrowserHint() }
+func YoutubeBrowserHint(where string) string { return In(i18n.Locale()).YoutubeBrowserHint(where) }
 
 // YoutubeBrowserHint says "Closing the browser, or cancel, ends the sign-in, as do 10 minutes without one. MixMusic reads the new profile alone,…"
 // in the language of msgs.
-func (msgs Messages) YoutubeBrowserHint() string {
-	return Catalog.Format(msgs.locale, "youtubeBrowserHint", nil)
+func (msgs Messages) YoutubeBrowserHint(where string) string {
+	return Catalog.Format(msgs.locale, "youtubeBrowserHint", map[string]any{"where": where})
 }
 
 // YoutubeBrowserNone says "MixMusic signs in through Firefox or Zen, and found neither. Google refuses a sign-in in Chrome, Edge and the others …"

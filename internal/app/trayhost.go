@@ -24,9 +24,10 @@ const statusNotifierWatcher = "org.kde.StatusNotifierWatcher"
 // trayHostAsk asks the session bus whether a watcher is there.
 var trayHostAsk = func() (bool, error) { return portal.NameHasOwner(statusNotifierWatcher) }
 
-// trayHostWait is how long an answer holds: the settings page and the
-// close of a window ask often, and the watcher comes and goes with the
-// shell, so an answer is never kept for long.
+// trayHostWait is how long an answer holds for the settings page, which
+// asks every frame: the watcher comes and goes with the shell, so an
+// answer is never kept for long. Closing the window asks at once
+// (TrayHostNow).
 const trayHostWait = 3 * time.Second
 
 var trayHostCache struct {
@@ -61,6 +62,24 @@ func TrayHostPresent() bool {
 	trayHostCache.answer = hostShowsTray(runtime.GOOS, trayHostAsk)
 	trayHostCache.at = time.Now()
 	return trayHostCache.answer
+}
+
+// TrayHostNow tells whether the desktop shows tray icons now, asking the
+// session bus at once rather than taking the answer TrayHostPresent keeps:
+// a window that closes a moment after the watcher went must quit, not hide
+// with no icon to bring it back (#1294). The answer is kept for
+// TrayHostPresent too.
+func TrayHostNow() bool { return trayHostNow(runtime.GOOS) }
+
+func trayHostNow(goos string) bool {
+	if goos != "linux" {
+		return true
+	}
+	answer := hostShowsTray(goos, trayHostAsk)
+	trayHostCache.Lock()
+	trayHostCache.answer, trayHostCache.at = answer, time.Now()
+	trayHostCache.Unlock()
+	return answer
 }
 
 // onWayland tells whether the session is Wayland's, the way MyGo tells:

@@ -38,6 +38,35 @@ func TestHostShowsTray(t *testing.T) {
 	}
 }
 
+// Closing the window asks the bus at once: a watcher gone a moment ago,
+// whose answer the settings page still keeps, has the window quit, and
+// the settings page then reads the new answer too (#1294).
+func TestTrayHostNowAsksAtOnce(t *testing.T) {
+	savedAsk := trayHostAsk
+	t.Cleanup(func() {
+		trayHostAsk = savedAsk
+		trayHostCache.Lock()
+		trayHostCache.at = time.Time{}
+		trayHostCache.Unlock()
+	})
+	trayHostCache.Lock()
+	trayHostCache.answer, trayHostCache.at = true, time.Now()
+	trayHostCache.Unlock()
+	trayHostAsk = func() (bool, error) { return false, nil }
+	if trayHostNow("linux") {
+		t.Error("the host gone a moment ago still shows the icon")
+	}
+	trayHostCache.Lock()
+	kept := trayHostCache.answer
+	trayHostCache.Unlock()
+	if kept {
+		t.Error("the settings page still reads the host there")
+	}
+	if !trayHostNow("windows") {
+		t.Error("Windows has no tray host to ask, and its icon shows")
+	}
+}
+
 // A Wayland session is one with WAYLAND_DISPLAY set, as MyGo tells.
 func TestOnWayland(t *testing.T) {
 	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }

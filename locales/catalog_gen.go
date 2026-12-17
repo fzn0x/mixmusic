@@ -40164,6 +40164,90 @@ func (msgs Messages) PhoneMusicSettingsGroup() string {
 	return Catalog.Format(msgs.locale, "phoneMusicSettingsGroup", nil)
 }
 
+// PhoneNotifyAbout says "Tell of a request in your room while MixMusic is in the background. What plays already shows in the media notification."
+// in the language the app shows.
+//
+// Under Alerts (phoneNotifyTitle), in Settings › Playback ›
+// Notifications on a phone or a tablet.
+func PhoneNotifyAbout() string { return In(i18n.Locale()).PhoneNotifyAbout() }
+
+// PhoneNotifyAbout says "Tell of a request in your room while MixMusic is in the background. What plays already shows in the media notification."
+// in the language of msgs.
+//
+// Under Alerts (phoneNotifyTitle), in Settings › Playback ›
+// Notifications on a phone or a tablet.
+func (msgs Messages) PhoneNotifyAbout() string {
+	return Catalog.Format(msgs.locale, "phoneNotifyAbout", nil)
+}
+
+// PhoneNotifyEpisodesAbout says "Tell of each show you follow that has a new episode. MixMusic checks while it is open or playing, not once the system…"
+// in the language the app shows.
+//
+// Under New episodes, in Settings › Playback › Notifications on a phone
+// or a tablet.
+func PhoneNotifyEpisodesAbout() string { return In(i18n.Locale()).PhoneNotifyEpisodesAbout() }
+
+// PhoneNotifyEpisodesAbout says "Tell of each show you follow that has a new episode. MixMusic checks while it is open or playing, not once the system…"
+// in the language of msgs.
+//
+// Under New episodes, in Settings › Playback › Notifications on a phone
+// or a tablet.
+func (msgs Messages) PhoneNotifyEpisodesAbout() string {
+	return Catalog.Format(msgs.locale, "phoneNotifyEpisodesAbout", nil)
+}
+
+// PhoneNotifyGroup says "Notifications"
+// in the language the app shows.
+//
+// Title of the group of Settings › Playback, on a phone or a tablet, for
+// the notifications MixMusic shows.
+func PhoneNotifyGroup() string { return In(i18n.Locale()).PhoneNotifyGroup() }
+
+// PhoneNotifyGroup says "Notifications"
+// in the language of msgs.
+//
+// Title of the group of Settings › Playback, on a phone or a tablet, for
+// the notifications MixMusic shows.
+func (msgs Messages) PhoneNotifyGroup() string {
+	return Catalog.Format(msgs.locale, "phoneNotifyGroup", nil)
+}
+
+// PhoneNotifyRefused says "The system doesn't let MixMusic show notifications. Allow them in its settings for MixMusic, then turn this on again."
+// in the language the app shows.
+//
+// Toast, on a phone or a tablet, after the user turned on a switch of
+// Settings › Playback › Notifications and the system refused
+// notifications; the switch turns back off.
+func PhoneNotifyRefused() string { return In(i18n.Locale()).PhoneNotifyRefused() }
+
+// PhoneNotifyRefused says "The system doesn't let MixMusic show notifications. Allow them in its settings for MixMusic, then turn this on again."
+// in the language of msgs.
+//
+// Toast, on a phone or a tablet, after the user turned on a switch of
+// Settings › Playback › Notifications and the system refused
+// notifications; the switch turns back off.
+func (msgs Messages) PhoneNotifyRefused() string {
+	return Catalog.Format(msgs.locale, "phoneNotifyRefused", nil)
+}
+
+// PhoneNotifyTitle says "Alerts"
+// in the language the app shows.
+//
+// Title of a switch of Settings › Playback › Notifications on a phone
+// or a tablet: a notification of a request in the user's room while
+// MixMusic is in the background.
+func PhoneNotifyTitle() string { return In(i18n.Locale()).PhoneNotifyTitle() }
+
+// PhoneNotifyTitle says "Alerts"
+// in the language of msgs.
+//
+// Title of a switch of Settings › Playback › Notifications on a phone
+// or a tablet: a notification of a request in the user's room while
+// MixMusic is in the background.
+func (msgs Messages) PhoneNotifyTitle() string {
+	return Catalog.Format(msgs.locale, "phoneNotifyTitle", nil)
+}
+
 // PhonePageBusy says "Another phone is pairing with {name}. Try again in a moment."
 // in the language the app shows.
 //

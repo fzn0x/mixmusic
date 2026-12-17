@@ -5,6 +5,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/store"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // Preferences reads and changes the user's settings.
@@ -97,3 +98,21 @@ func (p *Preferences) OpenAtLogin() bool { return mygo.App.OpenAtLogin() }
 // SetOpenAtLogin makes MixMusic start when the user logs in, or not. In a
 // Flatpak, it waits for the desktop's answer, which may be the user's.
 func (p *Preferences) SetOpenAtLogin(open bool) error { return setLogin(open) }
+
+// AllowNotifications asks the system to let MixMusic show notifications, as
+// the listener turns one on in the settings of a phone, where Android 13
+// and later and iOS ask in a sheet of their own. It shows a silent
+// notification, which the system asks for, and takes it away at once. It
+// returns an error when the system doesn't allow them.
+func (p *Preferences) AllowNotifications() error {
+	n := mygo.NewNotification(mygo.NotificationOptions{ID: "allow-notifications", Title: locales.DesktopSettingsNotificationsTitle(), Silent: true})
+	if err := showNote(n); err != nil {
+		return err
+	}
+	removeNote(n)
+	return nil
+}
+
+// removeNote takes a notification away; tests, which run no MyGo loop for
+// it, replace it.
+var removeNote = (*mygo.Notification).Close

@@ -402,6 +402,8 @@ The **On the desktop** group:
 
 [On the desktop](desktop.md) tells what each does.
 
+Phones and tablets show the two notification switches in a **Notifications** group at the end of Playback instead: **Alerts**, which tells of a request in your room while MixMusic is in the background, and **New episodes**. Turning one on asks Android or iOS to allow notifications; if they refuse, the switch turns back off. What plays has no notification there, as the media notification shows it.
+
 The **Backups** group: **Back up…** saves your library, settings and
 add-ons in a file, and **Restore…** brings a backup back, after a
 preview, and restarts MixMusic; **Undo the last restore**, after one,

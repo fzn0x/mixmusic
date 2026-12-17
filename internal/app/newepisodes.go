@@ -459,10 +459,12 @@ func (a *App) followedShows(ctx context.Context) (shows []media.Podcast, lost ma
 }
 
 // tellNewEpisodes shows a notification of a show's new episodes, while
-// New episodes is on in Settings › Desktop: a phone has no such section,
-// and tells of none. A click opens the show's page.
+// New episodes is on in Settings › Desktop, or on a phone Settings ›
+// Playback › Notifications (#1304). A phone's checks run while the app
+// runs or plays, which keeps it alive, so the notification tells then. A
+// click opens the show's page.
 func (a *App) tellNewEpisodes(show media.Ref, found []media.Track) {
-	if onPhone || !a.settings.Get().NewEpisodeNotices || len(found) == 0 {
+	if !a.settings.Get().NewEpisodeNotices || len(found) == 0 {
 		return
 	}
 	n := mygo.NewNotification(mygo.NotificationOptions{ID: "new-episodes:" + show.ID,

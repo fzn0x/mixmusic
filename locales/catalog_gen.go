@@ -1366,7 +1366,7 @@ func (msgs Messages) AccountSettingsSpotifyBrowserWith(browser string) string {
 	return Catalog.Format(msgs.locale, "accountSettingsSpotifyBrowserWith", map[string]any{"browser": browser})
 }
 
-// AccountSettingsSpotifyComputerDesc says "MixMusic on a computer paired with this phone gives it its Spotify sign-in, once you allow it there. It goes encrypte…"
+// AccountSettingsSpotifyComputerDesc says "MixMusic on a computer paired with this device gives it its Spotify sign-in, once you allow it there. It goes encrypt…"
 // in the language the app shows.
 //
 // Under the title that signs a phone in to Spotify with the sign-in of
@@ -1375,7 +1375,7 @@ func AccountSettingsSpotifyComputerDesc() string {
 	return In(i18n.Locale()).AccountSettingsSpotifyComputerDesc()
 }
 
-// AccountSettingsSpotifyComputerDesc says "MixMusic on a computer paired with this phone gives it its Spotify sign-in, once you allow it there. It goes encrypte…"
+// AccountSettingsSpotifyComputerDesc says "MixMusic on a computer paired with this device gives it its Spotify sign-in, once you allow it there. It goes encrypt…"
 // in the language of msgs.
 //
 // Under the title that signs a phone in to Spotify with the sign-in of
@@ -2580,7 +2580,7 @@ func (msgs Messages) AccountSettingsYouTubeComputerButton(name string) string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeComputerButton", map[string]any{"name": name})
 }
 
-// AccountSettingsYouTubeComputerDesc says "MixMusic on a computer paired with this phone gives it its YouTube Music sign-in, once you allow it there. It goes en…"
+// AccountSettingsYouTubeComputerDesc says "MixMusic on a computer paired with this device gives it its YouTube Music sign-in, once you allow it there. It goes e…"
 // in the language the app shows.
 //
 // On a phone or a tablet, under the title of the way to sign in with
@@ -2589,7 +2589,7 @@ func AccountSettingsYouTubeComputerDesc() string {
 	return In(i18n.Locale()).AccountSettingsYouTubeComputerDesc()
 }
 
-// AccountSettingsYouTubeComputerDesc says "MixMusic on a computer paired with this phone gives it its YouTube Music sign-in, once you allow it there. It goes en…"
+// AccountSettingsYouTubeComputerDesc says "MixMusic on a computer paired with this device gives it its YouTube Music sign-in, once you allow it there. It goes e…"
 // in the language of msgs.
 //
 // On a phone or a tablet, under the title of the way to sign in with
@@ -2598,7 +2598,7 @@ func (msgs Messages) AccountSettingsYouTubeComputerDesc() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeComputerDesc", nil)
 }
 
-// AccountSettingsYouTubeComputerNone says "No computer is paired with this phone yet. Pair one in Remote control, then sign in from it here."
+// AccountSettingsYouTubeComputerNone says "No computer is paired with this device yet. Pair one in Remote control, then sign in from it here."
 // in the language the app shows.
 //
 // On a phone or a tablet with no computer paired, in place of the buttons
@@ -2607,7 +2607,7 @@ func AccountSettingsYouTubeComputerNone() string {
 	return In(i18n.Locale()).AccountSettingsYouTubeComputerNone()
 }
 
-// AccountSettingsYouTubeComputerNone says "No computer is paired with this phone yet. Pair one in Remote control, then sign in from it here."
+// AccountSettingsYouTubeComputerNone says "No computer is paired with this device yet. Pair one in Remote control, then sign in from it here."
 // in the language of msgs.
 //
 // On a phone or a tablet with no computer paired, in place of the buttons
@@ -3622,6 +3622,40 @@ func (msgs Messages) AppearanceFollowComputerOneModeDescription() string {
 	return Catalog.Format(msgs.locale, "appearanceFollowComputerOneModeDescription", nil)
 }
 
+// AppearanceFollowDevice says "Follow the device"
+// in the language the app shows.
+//
+// The label of the switch that follows the device's light or dark mode, on
+// a phone or a tablet, as appearanceFollowComputer is on a computer.
+func AppearanceFollowDevice() string { return In(i18n.Locale()).AppearanceFollowDevice() }
+
+// AppearanceFollowDevice says "Follow the device"
+// in the language of msgs.
+//
+// The label of the switch that follows the device's light or dark mode, on
+// a phone or a tablet, as appearanceFollowComputer is on a computer.
+func (msgs Messages) AppearanceFollowDevice() string {
+	return Catalog.Format(msgs.locale, "appearanceFollowDevice", nil)
+}
+
+// AppearanceFollowDeviceDescription says "Show one theme while the device is in light mode and another in dark mode. The theme you pick below is the one for th…"
+// in the language the app shows.
+//
+// The description under appearanceFollowDevice, on a phone or a tablet, as
+// appearanceFollowComputerDescription is on a computer.
+func AppearanceFollowDeviceDescription() string {
+	return In(i18n.Locale()).AppearanceFollowDeviceDescription()
+}
+
+// AppearanceFollowDeviceDescription says "Show one theme while the device is in light mode and another in dark mode. The theme you pick below is the one for th…"
+// in the language of msgs.
+//
+// The description under appearanceFollowDevice, on a phone or a tablet, as
+// appearanceFollowComputerDescription is on a computer.
+func (msgs Messages) AppearanceFollowDeviceDescription() string {
+	return Catalog.Format(msgs.locale, "appearanceFollowDeviceDescription", nil)
+}
+
 // AppearanceGetMoreThemes says "get more themes"
 // in the language the app shows.
 func AppearanceGetMoreThemes() string { return In(i18n.Locale()).AppearanceGetMoreThemes() }
@@ -4070,6 +4104,24 @@ func AppearanceTypefaceDescription() string { return In(i18n.Locale()).Appearanc
 // Under Typeface in Settings › Appearance › Colour and type.
 func (msgs Messages) AppearanceTypefaceDescription() string {
 	return Catalog.Format(msgs.locale, "appearanceTypefaceDescription", nil)
+}
+
+// AppearanceTypefaceDescriptionDevice says "The face of the text, and that of the titles: the theme's, one MixMusic comes with, one this device has, or a .ttf or…"
+// in the language the app shows.
+//
+// Under Typeface in Settings 窶ｺ Appearance 窶ｺ Colour and type, on a
+// phone or a tablet, as appearanceTypefaceDescription is on a computer.
+func AppearanceTypefaceDescriptionDevice() string {
+	return In(i18n.Locale()).AppearanceTypefaceDescriptionDevice()
+}
+
+// AppearanceTypefaceDescriptionDevice says "The face of the text, and that of the titles: the theme's, one MixMusic comes with, one this device has, or a .ttf or…"
+// in the language of msgs.
+//
+// Under Typeface in Settings 窶ｺ Appearance 窶ｺ Colour and type, on a
+// phone or a tablet, as appearanceTypefaceDescription is on a computer.
+func (msgs Messages) AppearanceTypefaceDescriptionDevice() string {
+	return Catalog.Format(msgs.locale, "appearanceTypefaceDescriptionDevice", nil)
 }
 
 // AppearanceTypefaceFile says "Font file…"
@@ -13108,6 +13160,22 @@ func (msgs Messages) CopiesFindLabel() string {
 	return Catalog.Format(msgs.locale, "copiesFindLabel", nil)
 }
 
+// CopiesFindLabelDevice says "Find a song of this device"
+// in the language the app shows.
+//
+// The label of the box that finds a song of the device, on a phone or a
+// tablet, as copiesFindLabel is on a computer.
+func CopiesFindLabelDevice() string { return In(i18n.Locale()).CopiesFindLabelDevice() }
+
+// CopiesFindLabelDevice says "Find a song of this device"
+// in the language of msgs.
+//
+// The label of the box that finds a song of the device, on a phone or a
+// tablet, as copiesFindLabel is on a computer.
+func (msgs Messages) CopiesFindLabelDevice() string {
+	return Catalog.Format(msgs.locale, "copiesFindLabelDevice", nil)
+}
+
 // CopiesFindPlaceholder says "find a song of this computer"
 // in the language the app shows.
 func CopiesFindPlaceholder() string { return In(i18n.Locale()).CopiesFindPlaceholder() }
@@ -15442,6 +15510,24 @@ func DownloadDeletePlayedDesc() string { return In(i18n.Locale()).DownloadDelete
 // Under Delete once played, in Settings › Playback › Downloads.
 func (msgs Messages) DownloadDeletePlayedDesc() string {
 	return Catalog.Format(msgs.locale, "downloadDeletePlayedDesc", nil)
+}
+
+// DownloadDeletePlayedDescDevice says "Removes a downloaded episode from this device once you have heard it to its end, or marked it played. Off, episodes s…"
+// in the language the app shows.
+//
+// Under Delete once played, in Settings 窶ｺ Playback 窶ｺ Downloads,
+// on a phone or a tablet, as downloadDeletePlayedDesc is on a computer.
+func DownloadDeletePlayedDescDevice() string {
+	return In(i18n.Locale()).DownloadDeletePlayedDescDevice()
+}
+
+// DownloadDeletePlayedDescDevice says "Removes a downloaded episode from this device once you have heard it to its end, or marked it played. Off, episodes s…"
+// in the language of msgs.
+//
+// Under Delete once played, in Settings 窶ｺ Playback 窶ｺ Downloads,
+// on a phone or a tablet, as downloadDeletePlayedDesc is on a computer.
+func (msgs Messages) DownloadDeletePlayedDescDevice() string {
+	return Catalog.Format(msgs.locale, "downloadDeletePlayedDescDevice", nil)
 }
 
 // DownloadDeletePlayedTitle says "Delete once played"
@@ -19816,6 +19902,26 @@ func EqualizerSpotifyNote(link string) string { return In(i18n.Locale()).Equaliz
 // equalizerSpotifyNotes, a link to Spotify's page that says so.
 func (msgs Messages) EqualizerSpotifyNote(link string) string {
 	return Catalog.Format(msgs.locale, "equalizerSpotifyNote", map[string]any{"link": link})
+}
+
+// EqualizerSpotifyNoteDevice says "The equalizer, its sound effects, balance and mono work only on what MixMusic plays itself: YouTube Music, Spotify tr…"
+// in the language the app shows.
+//
+// Under the equalizer, in Settings 窶ｺ Playback 窶ｺ Equalizer, on a
+// phone or a tablet, as equalizerSpotifyNote is on a computer. {link} is
+// equalizerSpotifyNotes, a link to Spotify's page that says so.
+func EqualizerSpotifyNoteDevice(link string) string {
+	return In(i18n.Locale()).EqualizerSpotifyNoteDevice(link)
+}
+
+// EqualizerSpotifyNoteDevice says "The equalizer, its sound effects, balance and mono work only on what MixMusic plays itself: YouTube Music, Spotify tr…"
+// in the language of msgs.
+//
+// Under the equalizer, in Settings 窶ｺ Playback 窶ｺ Equalizer, on a
+// phone or a tablet, as equalizerSpotifyNote is on a computer. {link} is
+// equalizerSpotifyNotes, a link to Spotify's page that says so.
+func (msgs Messages) EqualizerSpotifyNoteDevice(link string) string {
+	return Catalog.Format(msgs.locale, "equalizerSpotifyNoteDevice", map[string]any{"link": link})
 }
 
 // EqualizerSpotifyNotes says "Spotify notes"
@@ -26172,6 +26278,22 @@ func (msgs Messages) LanguageDescription() string {
 	return Catalog.Format(msgs.locale, "languageDescription", nil)
 }
 
+// LanguageDescriptionDevice says "The language MixMusic shows its words in. System takes the first of the device's languages MixMusic has, else English."
+// in the language the app shows.
+//
+// The description under Language in Settings, on a phone or a tablet, as
+// languageDescription is on a computer.
+func LanguageDescriptionDevice() string { return In(i18n.Locale()).LanguageDescriptionDevice() }
+
+// LanguageDescriptionDevice says "The language MixMusic shows its words in. System takes the first of the device's languages MixMusic has, else English."
+// in the language of msgs.
+//
+// The description under Language in Settings, on a phone or a tablet, as
+// languageDescription is on a computer.
+func (msgs Messages) LanguageDescriptionDevice() string {
+	return Catalog.Format(msgs.locale, "languageDescriptionDevice", nil)
+}
+
 // LanguageName says "English"
 // in the language the app shows.
 //
@@ -26650,11 +26772,11 @@ func (msgs Messages) LibraryLiked() string {
 	return Catalog.Format(msgs.locale, "libraryLiked", nil)
 }
 
-// LibraryLikedHint says "Tap the heart on any track, from Spotify or YouTube Music: they all gather here, in one list."
+// LibraryLikedHint says "Press the heart on any track, from Spotify or YouTube Music: they all gather here, in one list."
 // in the language the app shows.
 func LibraryLikedHint() string { return In(i18n.Locale()).LibraryLikedHint() }
 
-// LibraryLikedHint says "Tap the heart on any track, from Spotify or YouTube Music: they all gather here, in one list."
+// LibraryLikedHint says "Press the heart on any track, from Spotify or YouTube Music: they all gather here, in one list."
 // in the language of msgs.
 func (msgs Messages) LibraryLikedHint() string {
 	return Catalog.Format(msgs.locale, "libraryLikedHint", nil)
@@ -28878,9 +29000,10 @@ func (msgs Messages) LibrefmSettingsWaiting(server string) string {
 // in the language the app shows.
 //
 // Under the switch Lighter effects on battery in Settings › Appearance
-// › Colour and type: what eases off on battery. {state} is battery while
-// the computer runs on battery now, which adds the sentence On now (with
-// the space before it), and anything else otherwise.
+// › Colour and type, on a computer other than a Mac: what eases off on
+// battery. {state} is battery while the computer runs on battery now, which
+// adds the sentence On now (with the space before it), and anything else
+// otherwise.
 func LighterBatteryDescription(state string) string {
 	return In(i18n.Locale()).LighterBatteryDescription(state)
 }
@@ -28889,11 +29012,58 @@ func LighterBatteryDescription(state string) string {
 // in the language of msgs.
 //
 // Under the switch Lighter effects on battery in Settings › Appearance
-// › Colour and type: what eases off on battery. {state} is battery while
-// the computer runs on battery now, which adds the sentence On now (with
-// the space before it), and anything else otherwise.
+// › Colour and type, on a computer other than a Mac: what eases off on
+// battery. {state} is battery while the computer runs on battery now, which
+// adds the sentence On now (with the space before it), and anything else
+// otherwise.
 func (msgs Messages) LighterBatteryDescription(state string) string {
 	return Catalog.Format(msgs.locale, "lighterBatteryDescription", map[string]any{"state": state})
+}
+
+// LighterBatteryDescriptionDevice says "While this device runs on battery, what moves on its own holds still, as under Reduced motion: drifting lights, spark…"
+// in the language the app shows.
+//
+// The description under the switch Lighter effects on battery, on a phone
+// or a tablet, as lighterBatteryDescription is on a computer. {state} is
+// battery while the device runs on battery now, which adds the sentence On
+// now (with the space before it), and anything else otherwise.
+func LighterBatteryDescriptionDevice(state string) string {
+	return In(i18n.Locale()).LighterBatteryDescriptionDevice(state)
+}
+
+// LighterBatteryDescriptionDevice says "While this device runs on battery, what moves on its own holds still, as under Reduced motion: drifting lights, spark…"
+// in the language of msgs.
+//
+// The description under the switch Lighter effects on battery, on a phone
+// or a tablet, as lighterBatteryDescription is on a computer. {state} is
+// battery while the device runs on battery now, which adds the sentence On
+// now (with the space before it), and anything else otherwise.
+func (msgs Messages) LighterBatteryDescriptionDevice(state string) string {
+	return Catalog.Format(msgs.locale, "lighterBatteryDescriptionDevice", map[string]any{"state": state})
+}
+
+// LighterBatteryDescriptionNotch says "While this computer runs on battery, what moves on its own holds still, as under Reduced motion: drifting lights, spa…"
+// in the language the app shows.
+//
+// The description under the switch Lighter effects on battery on a Mac,
+// which names the notch's bars among what holds still;
+// lighterBatteryDescription is that on the other computers. {state} is
+// battery while the computer runs on battery now, which adds the sentence
+// On now (with the space before it), and anything else otherwise.
+func LighterBatteryDescriptionNotch(state string) string {
+	return In(i18n.Locale()).LighterBatteryDescriptionNotch(state)
+}
+
+// LighterBatteryDescriptionNotch says "While this computer runs on battery, what moves on its own holds still, as under Reduced motion: drifting lights, spa…"
+// in the language of msgs.
+//
+// The description under the switch Lighter effects on battery on a Mac,
+// which names the notch's bars among what holds still;
+// lighterBatteryDescription is that on the other computers. {state} is
+// battery while the computer runs on battery now, which adds the sentence
+// On now (with the space before it), and anything else otherwise.
+func (msgs Messages) LighterBatteryDescriptionNotch(state string) string {
+	return Catalog.Format(msgs.locale, "lighterBatteryDescriptionNotch", map[string]any{"state": state})
 }
 
 // LighterBatteryTitle says "Lighter effects on battery"
@@ -32758,6 +32928,22 @@ func (msgs Messages) LyricsLocalTip() string {
 	return Catalog.Format(msgs.locale, "lyricsLocalTip", nil)
 }
 
+// LyricsLocalTipDevice says "Shows the lyrics in Latin letters too, made on this device: nothing is sent."
+// in the language the app shows.
+//
+// The tip of the switch that shows lyrics in Latin letters too, on a phone
+// or a tablet, as lyricsLocalTip is on a computer.
+func LyricsLocalTipDevice() string { return In(i18n.Locale()).LyricsLocalTipDevice() }
+
+// LyricsLocalTipDevice says "Shows the lyrics in Latin letters too, made on this device: nothing is sent."
+// in the language of msgs.
+//
+// The tip of the switch that shows lyrics in Latin letters too, on a phone
+// or a tablet, as lyricsLocalTip is on a computer.
+func (msgs Messages) LyricsLocalTipDevice() string {
+	return Catalog.Format(msgs.locale, "lyricsLocalTipDevice", nil)
+}
+
 // LyricsLookAlign says "Alignment"
 // in the language the app shows.
 //
@@ -33184,6 +33370,22 @@ func LyricsRomajiTip() string { return In(i18n.Locale()).LyricsRomajiTip() }
 // in the language of msgs.
 func (msgs Messages) LyricsRomajiTip() string {
 	return Catalog.Format(msgs.locale, "lyricsRomajiTip", nil)
+}
+
+// LyricsRomajiTipDevice says "Shows the lyrics in romaji too, made on this device: nothing is sent. The first time, it downloads the dictionary of …"
+// in the language the app shows.
+//
+// The tip of the switch that shows lyrics in romaji too, on a phone or a
+// tablet, as lyricsRomajiTip is on a computer.
+func LyricsRomajiTipDevice() string { return In(i18n.Locale()).LyricsRomajiTipDevice() }
+
+// LyricsRomajiTipDevice says "Shows the lyrics in romaji too, made on this device: nothing is sent. The first time, it downloads the dictionary of …"
+// in the language of msgs.
+//
+// The tip of the switch that shows lyrics in romaji too, on a phone or a
+// tablet, as lyricsRomajiTip is on a computer.
+func (msgs Messages) LyricsRomajiTipDevice() string {
+	return Catalog.Format(msgs.locale, "lyricsRomajiTipDevice", nil)
 }
 
 // LyricsRomajiUnder says "romaji under"
@@ -34548,6 +34750,24 @@ func LyricsTimeVideosDescription() string { return In(i18n.Locale()).LyricsTimeV
 // in the language of msgs.
 func (msgs Messages) LyricsTimeVideosDescription() string {
 	return Catalog.Format(msgs.locale, "lyricsTimeVideosDescription", nil)
+}
+
+// LyricsTimeVideosDescriptionDevice says "When a music video's lyrics are its song's, MixMusic finds where the song starts in the video, comparing the audio of…"
+// in the language the app shows.
+//
+// The description under Time the lyrics of music videos on a phone or a
+// tablet, as lyricsTimeVideosDescription is on a computer.
+func LyricsTimeVideosDescriptionDevice() string {
+	return In(i18n.Locale()).LyricsTimeVideosDescriptionDevice()
+}
+
+// LyricsTimeVideosDescriptionDevice says "When a music video's lyrics are its song's, MixMusic finds where the song starts in the video, comparing the audio of…"
+// in the language of msgs.
+//
+// The description under Time the lyrics of music videos on a phone or a
+// tablet, as lyricsTimeVideosDescription is on a computer.
+func (msgs Messages) LyricsTimeVideosDescriptionDevice() string {
+	return Catalog.Format(msgs.locale, "lyricsTimeVideosDescriptionDevice", nil)
 }
 
 // LyricsTimeVideosNoteTimed says "Timed to this video ({shift} s)"
@@ -37664,6 +37884,22 @@ func MovingCoversDesc() string { return In(i18n.Locale()).MovingCoversDesc() }
 // in the language of msgs.
 func (msgs Messages) MovingCoversDesc() string {
 	return Catalog.Format(msgs.locale, "movingCoversDesc", nil)
+}
+
+// MovingCoversDescDevice says "A GIF cover, of a mix or of music on this device, moves on the now playing page, pausing with the music, and on the m…"
+// in the language the app shows.
+//
+// The description under Moving covers on a phone or a tablet, as
+// movingCoversDesc is on a computer.
+func MovingCoversDescDevice() string { return In(i18n.Locale()).MovingCoversDescDevice() }
+
+// MovingCoversDescDevice says "A GIF cover, of a mix or of music on this device, moves on the now playing page, pausing with the music, and on the m…"
+// in the language of msgs.
+//
+// The description under Moving covers on a phone or a tablet, as
+// movingCoversDesc is on a computer.
+func (msgs Messages) MovingCoversDescDevice() string {
+	return Catalog.Format(msgs.locale, "movingCoversDescDevice", nil)
 }
 
 // MovingCoversGroup says "Moving covers"
@@ -47214,6 +47450,22 @@ func RemotePageAway(name string) string { return In(i18n.Locale()).RemotePageAwa
 // in the language of msgs.
 func (msgs Messages) RemotePageAway(name string) string {
 	return Catalog.Format(msgs.locale, "remotePageAway", map[string]any{"name": name})
+}
+
+// RemotePageAwayDevice says "{name} isn't on the network now. It shows here while MixMusic runs there, with Settings › Desktop › Remote contro…"
+// in the language the app shows.
+//
+// Why a paired computer shows no controls, on a phone or a tablet, as
+// remotePageAway is on a computer.
+func RemotePageAwayDevice(name string) string { return In(i18n.Locale()).RemotePageAwayDevice(name) }
+
+// RemotePageAwayDevice says "{name} isn't on the network now. It shows here while MixMusic runs there, with Settings › Desktop › Remote contro…"
+// in the language of msgs.
+//
+// Why a paired computer shows no controls, on a phone or a tablet, as
+// remotePageAway is on a computer.
+func (msgs Messages) RemotePageAwayDevice(name string) string {
+	return Catalog.Format(msgs.locale, "remotePageAwayDevice", map[string]any{"name": name})
 }
 
 // RemotePageChecking says "Checking the code with {name}…"
@@ -60692,6 +60944,22 @@ func WelcomeLead() string { return In(i18n.Locale()).WelcomeLead() }
 // Music.
 func (msgs Messages) WelcomeLead() string {
 	return Catalog.Format(msgs.locale, "welcomeLead", nil)
+}
+
+// WelcomeLeadDevice says "Choose the music services MixMusic shows. With neither, it plays the music on your device."
+// in the language the app shows.
+//
+// Under welcomeTitle on a phone or a tablet, above a tickbox for Spotify
+// and one for YouTube Music, as welcomeLead is on a computer.
+func WelcomeLeadDevice() string { return In(i18n.Locale()).WelcomeLeadDevice() }
+
+// WelcomeLeadDevice says "Choose the music services MixMusic shows. With neither, it plays the music on your device."
+// in the language of msgs.
+//
+// Under welcomeTitle on a phone or a tablet, above a tickbox for Spotify
+// and one for YouTube Music, as welcomeLead is on a computer.
+func (msgs Messages) WelcomeLeadDevice() string {
+	return Catalog.Format(msgs.locale, "welcomeLeadDevice", nil)
 }
 
 // WelcomeTitle says "Welcome to MixMusic"

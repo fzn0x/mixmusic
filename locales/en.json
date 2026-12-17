@@ -364,7 +364,7 @@
       }
     }
   },
-  "accountSettingsSpotifyComputerDesc": "MixMusic on a computer paired with this phone gives it its Spotify sign-in, once you allow it there. It goes encrypted, between the two alone.",
+  "accountSettingsSpotifyComputerDesc": "MixMusic on a computer paired with this device gives it its Spotify sign-in, once you allow it there. It goes encrypted, between the two alone.",
   "@accountSettingsSpotifyComputerDesc": {
     "description": "Under the title that signs a phone in to Spotify with the sign-in of MixMusic on a computer paired with it: what it does."
   },
@@ -676,11 +676,11 @@
       }
     }
   },
-  "accountSettingsYouTubeComputerDesc": "MixMusic on a computer paired with this phone gives it its YouTube Music sign-in, once you allow it there. It goes encrypted, between the two alone.",
+  "accountSettingsYouTubeComputerDesc": "MixMusic on a computer paired with this device gives it its YouTube Music sign-in, once you allow it there. It goes encrypted, between the two alone.",
   "@accountSettingsYouTubeComputerDesc": {
     "description": "On a phone or a tablet, under the title of the way to sign in with MixMusic on a computer."
   },
-  "accountSettingsYouTubeComputerNone": "No computer is paired with this phone yet. Pair one in Remote control, then sign in from it here.",
+  "accountSettingsYouTubeComputerNone": "No computer is paired with this device yet. Pair one in Remote control, then sign in from it here.",
   "@accountSettingsYouTubeComputerNone": {
     "description": "On a phone or a tablet with no computer paired, in place of the buttons that sign in from one. Remote control is the page's name, as remoteTitle."
   },
@@ -905,6 +905,14 @@
   "appearanceFollowComputer": "Follow the computer",
   "appearanceFollowComputerDescription": "Show one theme while the computer is in light mode and another in dark mode. The theme you pick below is the one for the mode it is in now.",
   "appearanceFollowComputerOneModeDescription": "Show one theme in light mode and another in dark mode. Your colour file's colours are light or dark, so the theme of their mode shows.",
+  "appearanceFollowDevice": "Follow the device",
+  "@appearanceFollowDevice": {
+    "description": "The label of the switch that follows the device's light or dark mode, on a phone or a tablet, as appearanceFollowComputer is on a computer."
+  },
+  "appearanceFollowDeviceDescription": "Show one theme while the device is in light mode and another in dark mode. The theme you pick below is the one for the mode it is in now.",
+  "@appearanceFollowDeviceDescription": {
+    "description": "The description under appearanceFollowDevice, on a phone or a tablet, as appearanceFollowComputerDescription is on a computer."
+  },
   "appearanceGetMoreThemes": "get more themes",
   "appearanceGround": "Now playing ground",
   "@appearanceGround": {
@@ -1003,6 +1011,10 @@
   "appearanceTypefaceDescription": "The face of the text, and that of the titles: the theme's, one MixMusic comes with, one this computer has, or a .ttf or .otf file of yours. Letters a face lacks come from the system's font.",
   "@appearanceTypefaceDescription": {
     "description": "Under Typeface in Settings › Appearance › Colour and type."
+  },
+  "appearanceTypefaceDescriptionDevice": "The face of the text, and that of the titles: the theme's, one MixMusic comes with, one this device has, or a .ttf or .otf file of yours. Letters a face lacks come from the system's font.",
+  "@appearanceTypefaceDescriptionDevice": {
+    "description": "Under Typeface in Settings 窶ｺ Appearance 窶ｺ Colour and type, on a phone or a tablet, as appearanceTypefaceDescription is on a computer."
   },
   "appearanceTypefaceFile": "Font file…",
   "@appearanceTypefaceFile": {
@@ -4074,6 +4086,10 @@
     }
   },
   "copiesFindLabel": "Find a song of this computer",
+  "copiesFindLabelDevice": "Find a song of this device",
+  "@copiesFindLabelDevice": {
+    "description": "The label of the box that finds a song of the device, on a phone or a tablet, as copiesFindLabel is on a computer."
+  },
   "copiesFindPlaceholder": "find a song of this computer",
   "copiesInfoTitle": "its copies",
   "copiesLink": "Link a copy…",
@@ -4686,6 +4702,10 @@
   "downloadDeletePlayedDesc": "Removes a downloaded episode from this computer once you have heard it to its end, or marked it played. Off, episodes stay until you remove them.",
   "@downloadDeletePlayedDesc": {
     "description": "Under Delete once played, in Settings › Playback › Downloads."
+  },
+  "downloadDeletePlayedDescDevice": "Removes a downloaded episode from this device once you have heard it to its end, or marked it played. Off, episodes stay until you remove them.",
+  "@downloadDeletePlayedDescDevice": {
+    "description": "Under Delete once played, in Settings 窶ｺ Playback 窶ｺ Downloads, on a phone or a tablet, as downloadDeletePlayedDesc is on a computer."
   },
   "downloadDeletePlayedTitle": "Delete once played",
   "@downloadDeletePlayedTitle": {
@@ -6249,6 +6269,16 @@
   "equalizerSpotifyNote": "The equalizer, its sound effects, balance and mono work only on what MixMusic plays itself: YouTube Music, Spotify tracks played from it, and the music on this computer. They don't reach a cast device, or Spotify played by Spotify. For Spotify, use a system-wide equalizer: {link} that its audio settings can't change while another device plays it.",
   "@equalizerSpotifyNote": {
     "description": "Under the equalizer, in Settings › Playback › Equalizer. {link} is equalizerSpotifyNotes, a link to Spotify's page that says so.",
+    "placeholders": {
+      "link": {
+        "type": "String",
+        "example": "Spotify notes"
+      }
+    }
+  },
+  "equalizerSpotifyNoteDevice": "The equalizer, its sound effects, balance and mono work only on what MixMusic plays itself: YouTube Music, Spotify tracks played from it, and the music on this device. They don't reach a cast device, or Spotify played by Spotify. For Spotify, use a system-wide equalizer: {link} that its audio settings can't change while another device plays it.",
+  "@equalizerSpotifyNoteDevice": {
+    "description": "Under the equalizer, in Settings 窶ｺ Playback 窶ｺ Equalizer, on a phone or a tablet, as equalizerSpotifyNote is on a computer. {link} is equalizerSpotifyNotes, a link to Spotify's page that says so.",
     "placeholders": {
       "link": {
         "type": "String",
@@ -8364,6 +8394,10 @@
     "description": "Title and switch of a row of Settings › Playback › Speed, under Pitch: on, songs played faster or slower keep their own pitch; off, their speed moves their pitch too, as a record's speed does. On at first."
   },
   "languageDescription": "The language MixMusic shows its words in. System takes the first of the computer's languages MixMusic has, else English.",
+  "languageDescriptionDevice": "The language MixMusic shows its words in. System takes the first of the device's languages MixMusic has, else English.",
+  "@languageDescriptionDevice": {
+    "description": "The description under Language in Settings, on a phone or a tablet, as languageDescription is on a computer."
+  },
   "languageName": "English",
   "@languageName": {
     "description": "The name of this language, as its speakers write it, as Deutsch or 日本語. The Language setting names the language so where the computer has no name of it."
@@ -8511,7 +8545,7 @@
   "@libraryLiked": {
     "description": "Library pivot: the songs the user liked."
   },
-  "libraryLikedHint": "Tap the heart on any track, from Spotify or YouTube Music: they all gather here, in one list.",
+  "libraryLikedHint": "Press the heart on any track, from Spotify or YouTube Music: they all gather here, in one list.",
   "libraryLikedOnSpotify": "Liked on Spotify",
   "@libraryLikedOnSpotify": {
     "description": "Heading of the liked songs on Spotify."
@@ -9288,9 +9322,27 @@
       }
     }
   },
-  "lighterBatteryDescription": "While this computer runs on battery, what moves on its own holds still, as under Reduced motion: drifting lights, sparkles, speed lines, the wavy bar, the notch's bars and the word-by-word fill. Music videos and moving covers wait for you, dialogs are solid in place of frosted glass, and the visualizer draws at most 15 frames a second. Off, MixMusic looks on battery as it does plugged in.{state, select, battery { On now: this computer runs on battery.} other {}}",
+  "lighterBatteryDescription": "While this computer runs on battery, what moves on its own holds still, as under Reduced motion: drifting lights, sparkles, speed lines, the wavy bar and the word-by-word fill. Music videos and moving covers wait for you, dialogs are solid in place of frosted glass, and the visualizer draws at most 15 frames a second. Off, MixMusic looks on battery as it does plugged in.{state, select, battery { On now: this computer runs on battery.} other {}}",
   "@lighterBatteryDescription": {
-    "description": "Under the switch Lighter effects on battery in Settings › Appearance › Colour and type: what eases off on battery. {state} is battery while the computer runs on battery now, which adds the sentence On now (with the space before it), and anything else otherwise.",
+    "description": "Under the switch Lighter effects on battery in Settings › Appearance › Colour and type, on a computer other than a Mac: what eases off on battery. {state} is battery while the computer runs on battery now, which adds the sentence On now (with the space before it), and anything else otherwise.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "lighterBatteryDescriptionDevice": "While this device runs on battery, what moves on its own holds still, as under Reduced motion: drifting lights, sparkles, speed lines, the wavy bar and the word-by-word fill. Music videos and moving covers wait for you, dialogs are solid in place of frosted glass, and the visualizer draws at most 15 frames a second. Off, MixMusic looks on battery as it does plugged in.{state, select, battery { On now: this device runs on battery.} other {}}",
+  "@lighterBatteryDescriptionDevice": {
+    "description": "The description under the switch Lighter effects on battery, on a phone or a tablet, as lighterBatteryDescription is on a computer. {state} is battery while the device runs on battery now, which adds the sentence On now (with the space before it), and anything else otherwise.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "lighterBatteryDescriptionNotch": "While this computer runs on battery, what moves on its own holds still, as under Reduced motion: drifting lights, sparkles, speed lines, the wavy bar, the notch's bars and the word-by-word fill. Music videos and moving covers wait for you, dialogs are solid in place of frosted glass, and the visualizer draws at most 15 frames a second. Off, MixMusic looks on battery as it does plugged in.{state, select, battery { On now: this computer runs on battery.} other {}}",
+  "@lighterBatteryDescriptionNotch": {
+    "description": "The description under the switch Lighter effects on battery on a Mac, which names the notch's bars among what holds still; lighterBatteryDescription is that on the other computers. {state} is battery while the computer runs on battery now, which adds the sentence On now (with the space before it), and anything else otherwise.",
     "placeholders": {
       "state": {
         "type": "String"
@@ -10266,6 +10318,10 @@
     "description": "A language lyrics translate to, by its code zu: a choice of Translate lyrics to and of Caption language, in Settings › Playback › Lyrics, and the language of a caption track in the menu of the lyrics' sources. Its name in the language shown, as lyricsLangGerman."
   },
   "lyricsLocalTip": "Shows the lyrics in Latin letters too, made on this computer: nothing is sent.",
+  "lyricsLocalTipDevice": "Shows the lyrics in Latin letters too, made on this device: nothing is sent.",
+  "@lyricsLocalTipDevice": {
+    "description": "The tip of the switch that shows lyrics in Latin letters too, on a phone or a tablet, as lyricsLocalTip is on a computer."
+  },
   "lyricsLookAlign": "Alignment",
   "@lyricsLookAlign": {
     "description": "The title of a row of Settings › Playback › Lyrics: the side the lines of the lyrics line up on. Its choices are lyricsLookAlignStart, lyricsLookAlignCenter and lyricsLookAlignEnd."
@@ -10351,6 +10407,10 @@
   "lyricsRomaji": "romaji",
   "lyricsRomajiOnly": "romaji only",
   "lyricsRomajiTip": "Shows the lyrics in romaji too, made on this computer: nothing is sent. The first time, it downloads the dictionary of the readings of kanji, 11.7 MB, from GitHub.",
+  "lyricsRomajiTipDevice": "Shows the lyrics in romaji too, made on this device: nothing is sent. The first time, it downloads the dictionary of the readings of kanji, 11.7 MB, from GitHub.",
+  "@lyricsRomajiTipDevice": {
+    "description": "The tip of the switch that shows lyrics in romaji too, on a phone or a tablet, as lyricsRomajiTip is on a computer."
+  },
   "lyricsRomajiUnder": "romaji under",
   "lyricsRomajiWaiting": "Romaji is on its way…",
   "lyricsRomanizationFailed": "Romanization isn't available right now.",
@@ -10774,6 +10834,10 @@
   "lyricsStyleSpotlightAbout": "Very big letters. Only the line sung is sharp: the others blur.",
   "lyricsSynced": "synced",
   "lyricsTimeVideosDescription": "When a music video's lyrics are its song's, MixMusic finds where the song starts in the video, comparing the audio of the two from YouTube on this computer, and moves the lines there. Off, they keep the song's times, and show without them when the video is longer or shorter than the song.",
+  "lyricsTimeVideosDescriptionDevice": "When a music video's lyrics are its song's, MixMusic finds where the song starts in the video, comparing the audio of the two from YouTube on this device, and moves the lines there. Off, they keep the song's times, and show without them when the video is longer or shorter than the song.",
+  "@lyricsTimeVideosDescriptionDevice": {
+    "description": "The description under Time the lyrics of music videos on a phone or a tablet, as lyricsTimeVideosDescription is on a computer."
+  },
   "lyricsTimeVideosNoteTimed": "Timed to this video ({shift} s)",
   "@lyricsTimeVideosNoteTimed": {
     "placeholders": {
@@ -11808,6 +11872,10 @@
   "movingClipsUnlimited": "Unlimited",
   "movingClipsUnlimitedDesc": "Unlimited: every clip that played stays.",
   "movingCoversDesc": "A GIF cover, of a mix or of music on this computer, moves on the now playing page, pausing with the music, and on the mix's page. Elsewhere, and while the system asks for less motion, it stays still.",
+  "movingCoversDescDevice": "A GIF cover, of a mix or of music on this device, moves on the now playing page, pausing with the music, and on the mix's page. Elsewhere, and while the system asks for less motion, it stays still.",
+  "@movingCoversDescDevice": {
+    "description": "The description under Moving covers on a phone or a tablet, as movingCoversDesc is on a computer."
+  },
   "movingCoversGroup": "Moving covers",
   "movingCoversShow": "Show moving covers",
   "musicServer": "Music server",
@@ -15241,6 +15309,15 @@
   },
   "remotePageAway": "{name} isn't on the network now. It shows here while MixMusic runs there, with Settings › Desktop › Remote control on, on the same network as this computer.",
   "@remotePageAway": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remotePageAwayDevice": "{name} isn't on the network now. It shows here while MixMusic runs there, with Settings › Desktop › Remote control on, on the same network as this device.",
+  "@remotePageAwayDevice": {
+    "description": "Why a paired computer shows no controls, on a phone or a tablet, as remotePageAway is on a computer.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -19954,6 +20031,10 @@
   "welcomeLead": "Choose the music services MixMusic shows. With neither, it plays the music on your computer.",
   "@welcomeLead": {
     "description": "Under welcomeTitle, above a tickbox for Spotify and one for YouTube Music."
+  },
+  "welcomeLeadDevice": "Choose the music services MixMusic shows. With neither, it plays the music on your device.",
+  "@welcomeLeadDevice": {
+    "description": "Under welcomeTitle on a phone or a tablet, above a tickbox for Spotify and one for YouTube Music, as welcomeLead is on a computer."
   },
   "welcomeTitle": "Welcome to MixMusic",
   "@welcomeTitle": {

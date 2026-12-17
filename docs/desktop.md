@@ -409,7 +409,8 @@ closing the window quits MixMusic.
   effect at once, and the **Close to the tray** row says when there is no
   tray.
 - In the Flatpak, if your desktop refuses to let MixMusic run in the
-  background, MixMusic tells you and turns **Close to the tray** off.
+  background, MixMusic tells you and turns **Close to the tray** off. A
+  window hidden in the tray comes back, and closing it quits MixMusic.
 
 ## Media keys and the system's media controls
 

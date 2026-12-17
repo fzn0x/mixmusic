@@ -177,9 +177,10 @@ func (a *App) runInBackground() {
 	}()
 }
 
-// backgroundDenied turns Close to the tray off, and says why. Where the
-// settings can't be saved, the setting stays on, and the notice says so:
-// closing the window quits all the same (refused).
+// backgroundDenied turns Close to the tray off, says why, and shows the
+// main window where it hid in the tray. Where the settings can't be saved,
+// the setting stays on, and the notice says so: closing the window quits
+// all the same (refused).
 func (a *App) backgroundDenied() {
 	message := locales.DesktopSettingsBackgroundDenied()
 	if _, err := (&Preferences{a}).Update(func(s *settings.Settings) { s.CloseToTray = false }); err != nil {
@@ -187,4 +188,31 @@ func (a *App) backgroundDenied() {
 		message = locales.DesktopSettingsBackgroundDeniedUnsaved(ErrorText(err))
 	}
 	tellDesktop(a, player.Notice{Message: message, Error: true})
+	a.showRefused()
 }
+
+// showRefused shows the main window hidden in the tray, as by a start at
+// login or a close, once the desktop refused to let MixMusic run in the
+// background: the desktop may stop an app with no window then, and the
+// notice shows in the window. A window shown stays as it is, and a closed
+// one closed. It runs on the main thread, where MyGo still runs and
+// MixMusic doesn't quit.
+func (a *App) showRefused() {
+	mainLater(func() {
+		if a.quitting.Load() {
+			return
+		}
+		a.mu.Lock()
+		win := a.main
+		a.mu.Unlock()
+		if win == nil || win.IsVisible() && !a.trayHide.pending() {
+			return
+		}
+		a.showMain()
+	})
+}
+
+// mainLater runs fn on the main thread, once MyGo is ready: WhenReady
+// posts it there, and drops it once the loop stopped. Tests count what it
+// gets.
+var mainLater = func(fn func()) { mygo.App.WhenReady(fn) }

@@ -84,6 +84,17 @@ func useTrayHost(t *testing.T) {
 	})
 }
 
+// useShowRefused keeps what a refusal leaves the main thread to do, to
+// show the main window.
+func useShowRefused(t *testing.T) chan func() {
+	t.Helper()
+	shown := make(chan func(), 4)
+	saved := mainLater
+	mainLater = func(fn func()) { shown <- fn }
+	t.Cleanup(func() { mainLater = saved })
+	return shown
+}
+
 // hungBus is a session bus that answers owned once let go.
 func hungBus(owned bool) (ask func() (bool, error), asked chan struct{}, letGo func()) {
 	asked = make(chan struct{}, 8)
@@ -227,6 +238,7 @@ func TestRefusalUnsavedSaysSo(t *testing.T) {
 	savedTell := tellDesktop
 	tellDesktop = func(_ *App, n player.Notice) { told <- n }
 	t.Cleanup(func() { tellDesktop = savedTell })
+	shown := useShowRefused(t)
 	dir := filepath.Join(t.TempDir(), "data")
 	on := settings.Default()
 	on.CloseToTray = true
@@ -255,12 +267,19 @@ func TestRefusalUnsavedSaysSo(t *testing.T) {
 	if a.closeHides() {
 		t.Error("closing hid the window the desktop won't let run in the background")
 	}
+	if len(shown) != 1 {
+		t.Fatal("the main window hidden in the tray stayed hidden")
+	}
+	// With no main window, which closed, none opens.
+	(<-shown)()
 }
 
 // A desktop that refuses to let MixMusic run in the background turns
-// Close to the tray off and tells the listener in words.
+// Close to the tray off and tells the listener in words, in the main
+// window, which shows where it hid in the tray.
 func TestBackgroundDeniedIsTold(t *testing.T) {
 	d := useFakeDesktop(t, true)
+	shown := useShowRefused(t)
 	d.answer = portal.Answer{}
 	dir := t.TempDir()
 	a, err := New(Options{DataDir: filepath.Join(dir, "data"), CacheDir: filepath.Join(dir, "cache"), Version: "test", ProblemWait: -1})
@@ -286,6 +305,11 @@ func TestBackgroundDeniedIsTold(t *testing.T) {
 	}
 	if a.settings.Get().CloseToTray {
 		t.Error("Close to the tray stayed on after the desktop refused")
+	}
+	select {
+	case <-shown:
+	case <-time.After(10 * time.Second):
+		t.Error("the main window hidden in the tray stayed hidden")
 	}
 }
 
@@ -314,6 +338,7 @@ func TestSupersededRefusalKeepsTheNewerChoice(t *testing.T) {
 	}
 	// Before a.Close: a request still waiting gives up.
 	t.Cleanup(func() { close(over) })
+	shown := useShowRefused(t)
 	told := make(chan player.Notice, 4)
 	savedTell := tellDesktop
 	tellDesktop = func(_ *App, n player.Notice) { told <- n }
@@ -356,6 +381,9 @@ func TestSupersededRefusalKeepsTheNewerChoice(t *testing.T) {
 	defer background.Unlock()
 	if a.backgroundAsks.refused.Load() {
 		t.Error("closing still quits once the desktop let MixMusic run in the background")
+	}
+	if len(shown) != 0 {
+		t.Error("an older request's refusal showed the main window")
 	}
 	if !a.settings.Get().CloseToTray || len(told) != 0 {
 		t.Errorf("the newer request let MixMusic run in the background: Close to the tray %v, %d notices", a.settings.Get().CloseToTray, len(told))

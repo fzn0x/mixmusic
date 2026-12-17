@@ -17,6 +17,10 @@ func TestParseArtist(t *testing.T) {
 	if len(a.TopTracks) == 0 {
 		t.Error("no top tracks")
 	}
+	// The page's top songs carry the plays YouTube Music counts: "21K plays".
+	if a.TopTracks[0].Plays != 21_000 {
+		t.Errorf("top song plays = %d, want 21000", a.TopTracks[0].Plays)
+	}
 	if len(a.Albums) != 1 || a.Albums[0].Title != "Q-ENA II" || a.Albums[0].Year != "2021" {
 		t.Errorf("albums = %+v", a.Albums)
 	}

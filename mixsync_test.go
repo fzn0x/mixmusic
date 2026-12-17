@@ -174,7 +174,12 @@ func TestSaveAsCopiesOnce(t *testing.T) {
 	save()
 	click(t, s, tt, "Keep it in step")
 	click(t, s, tt, "create")
-	until(t, s, tt, "the copy", func() bool { return len(saves.all()) == 1 })
+	// The copy ends as the playlist it made opens, after the save was asked:
+	// the mix's page, shown before that, would give way to it.
+	until(t, s, tt, "the copy", func() bool { return s.router.Path() == playlistPath("yt:PLkept") })
+	if got := saves.all(); len(got) != 1 {
+		t.Errorf("saved %q", got)
+	}
 	if got := asks.got(); len(got) != 0 {
 		t.Errorf("copied once, it asked %q", got)
 	}

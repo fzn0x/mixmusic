@@ -663,13 +663,26 @@ func (d *Direct) call(ctx context.Context, c apiClient, endpoint string, body ma
 	return nil
 }
 
-// check asks the media server for the first byte of a stream, so that a
+// check asks the media server for the last byte of a stream, so that a
 // URL it refuses fails here, where yt-dlp can still find the stream, and
-// not in the player. It reads the stream's size when its format didn't
-// tell it. When the stream's server can't be reached, it asks the
-// stream's other servers, and the stream goes on with the one that
-// answered.
+// not in the player. The first byte wouldn't tell: of the streams it gave
+// some visitor IDs, YouTube serves only the first minute or so, and
+// refuses the rest (#1323). A stream whose format didn't tell its size
+// has its first byte asked for first, whose answer tells it. When the
+// stream's server can't be reached, it asks the stream's other servers,
+// and the stream goes on with the one that answered.
 func (d *Direct) check(ctx context.Context, s *Stream) error {
+	if s.Size == 0 {
+		if err := d.checkByte(ctx, s, 0); err != nil || s.Size <= 1 {
+			return err
+		}
+	}
+	return d.checkByte(ctx, s, s.Size-1)
+}
+
+// checkByte asks the media server for the byte at off of a stream, for
+// check, and reads the stream's size of its answer when it has none.
+func (d *Direct) checkByte(ctx context.Context, s *Stream, off int64) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.URL, nil)
 	if err != nil {
 		return fmt.Errorf("%w: a stream URL that doesn't parse", errBadAnswer)
@@ -677,7 +690,7 @@ func (d *Direct) check(ctx context.Context, s *Stream) error {
 	for k, v := range s.Header {
 		req.Header[k] = v
 	}
-	req.Header.Set("Range", "bytes=0-0")
+	req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", off, off))
 	res, moved, err := d.media.do(d.HTTP, req)
 	if err != nil {
 		// The error quotes the URL, which carries the user's IP address.

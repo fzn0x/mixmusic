@@ -24410,12 +24410,20 @@ func (msgs Messages) HomeEditReset() string {
 	return Catalog.Format(msgs.locale, "homeEditReset", nil)
 }
 
-// HomeEditResetBody says "Put Home's shelves back in their own order, show those you hid, and take off those you added?"
+// HomeEditResetBody says "Put Home's shelves back in their own order, show those you hid, bring back the top tiles and the Add Spotify tile, an…"
 // in the language the app shows.
+//
+// The question the Reset home button asks in Edit home. Resetting puts
+// shelves back in their own order, shows hidden shelves, brings back the
+// top tiles and the Add Spotify tile, and removes shelves the user added.
 func HomeEditResetBody() string { return In(i18n.Locale()).HomeEditResetBody() }
 
-// HomeEditResetBody says "Put Home's shelves back in their own order, show those you hid, and take off those you added?"
+// HomeEditResetBody says "Put Home's shelves back in their own order, show those you hid, bring back the top tiles and the Add Spotify tile, an…"
 // in the language of msgs.
+//
+// The question the Reset home button asks in Edit home. Resetting puts
+// shelves back in their own order, shows hidden shelves, brings back the
+// top tiles and the Add Spotify tile, and removes shelves the user added.
 func (msgs Messages) HomeEditResetBody() string {
 	return Catalog.Format(msgs.locale, "homeEditResetBody", nil)
 }
@@ -24480,6 +24488,24 @@ func HomeEditSpotifyPlaylist() string { return In(i18n.Locale()).HomeEditSpotify
 // in the language of msgs.
 func (msgs Messages) HomeEditSpotifyPlaylist() string {
 	return Catalog.Format(msgs.locale, "homeEditSpotifyPlaylist", nil)
+}
+
+// HomeEditTopTiles says "Top tiles"
+// in the language the app shows.
+//
+// The title of the row in Edit home that hides or brings back Home's top
+// tiles (Jump back in or Start here, Add Spotify, Liked songs and Your
+// mixes) at once.
+func HomeEditTopTiles() string { return In(i18n.Locale()).HomeEditTopTiles() }
+
+// HomeEditTopTiles says "Top tiles"
+// in the language of msgs.
+//
+// The title of the row in Edit home that hides or brings back Home's top
+// tiles (Jump back in or Start here, Add Spotify, Liked songs and Your
+// mixes) at once.
+func (msgs Messages) HomeEditTopTiles() string {
+	return Catalog.Format(msgs.locale, "homeEditTopTiles", nil)
 }
 
 // HomeEditYouTubePlaylist says "A YouTube Music playlist"

@@ -5,7 +5,7 @@ Home is where MixMusic opens: your own tiles first, then shelves of what you pla
 
 ## What it shows
 
-- **Your tiles.** Jump back in plays the track you played last; Liked songs and Your mixes open them; Add Spotify signs you in while you aren't, on the Everything and Spotify pivots, with an × to hide it while keeping Spotify turned on. You can also hide all of your tiles in Edit home so shelves start at the top.
+- **Your tiles.** Jump back in plays the track you played last; Liked songs and Your mixes open them; Add Spotify signs you in while you aren't, on the Everything and Spotify pivots, with an × to hide it while keeping Spotify turned on, or from its own row in Edit home. You can also hide all of your tiles in Edit home so shelves start at the top.
 - **Your shelves.** Recently played, Your mixes, and [New from artists you follow](library.md#new-releases).
 - **Spotify's**, once you [signed in](accounts.md): what you played there lately, your top tracks, your playlists and your saved albums.
 - **YouTube Music's** home: its own shelves, as Quick picks, mixes and new releases, which are yours once you signed in.
@@ -35,8 +35,8 @@ Your own shelves show at once. A service's shelves that are still coming show a 
   - Not played lately: up to 40 songs you played often before and rarely in the last 30 days (under a fifth of their plays before, with 3 plays at least), as the play log counts them by month.
 
   The menu checks those Home shows already; choosing one again takes it off. A shelf you added has a bin on its row instead of the ×, which removes it.
-- **Hide your tiles:** the top row in Edit home hides or brings back the shortcut tiles (Jump back in, Liked songs, Your mixes and Add Spotify) so shelves start at the top.
-- **Reset home** puts Home back as it comes, once you said so: its shelves in their own order, those you hid shown, your tiles and Add Spotify shown again, and those you added taken off.
+- **Hide the top tiles:** **Top tiles**, at the top of Edit home, hides all of the shortcut tiles (Jump back in or Start here, Liked songs, Your mixes and Add Spotify) so shelves start at the top. While they are shown and Spotify is turned on without signing in, **Add Spotify** has its own row below it to hide or bring back that tile alone without changing your shelves. Once hidden, either row waits under Hidden, and **Show** brings it back.
+- **Reset home** puts Home back as it comes, once you said so: its shelves in their own order, those you hid shown, the top tiles and the Add Spotify tile brought back, and those you added taken off.
 
 ## How Home keeps your order
 

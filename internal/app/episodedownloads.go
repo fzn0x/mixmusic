@@ -27,7 +27,6 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
-	"github.com/fzn0x/mixmusic/internal/store"
 )
 
 // keptDetails returns the details kept of the episode t, beside its
@@ -50,21 +49,21 @@ func (a *App) keptDetails(t media.Track) (media.EpisodeDetails, bool) {
 }
 
 // keepDetails keeps the details d of the episode t beside its download,
-// when the downloads hold its audio.
+// when the downloads hold its audio. The downloads write them, so that a
+// download removed as they load doesn't leave them behind.
 func (a *App) keepDetails(t media.Track, d media.EpisodeDetails) {
 	_, video, err := media.ParseID(t.ID)
 	if err != nil {
 		return
 	}
-	path, ok := a.downloads.Snapshot().DetailsFile(video)
-	if !ok {
+	if _, ok := a.downloads.Snapshot().DetailsFile(video); !ok {
 		return
 	}
 	data, err := json.Marshal(d)
 	if err != nil {
 		return
 	}
-	if err := store.WriteFile(path, data); err != nil {
+	if _, err := a.downloads.WriteDetails(video, data); err != nil {
 		log.Printf("mixmusic: keeping the details of %s: %v", t.ID, err)
 	}
 }

@@ -110,6 +110,10 @@ var (
 	// which a safe write writes the new file in.
 	ErrReadOnly       = errors.New("the file is read-only")
 	ErrFolderReadOnly = errors.New("MixMusic can't write in its folder")
+	// ErrNotAllowed is returned for a file of another app on a phone, which
+	// the system lets only that app change unless the user allows it, and
+	// the user didn't, or the system can't ask (#1237).
+	ErrNotAllowed = errors.New("the system didn't allow MixMusic to change the file")
 	// ErrCover is returned for a cover that isn't a JPEG or PNG image, or
 	// is larger than MaxCover.
 	ErrCover = errors.New("the cover must be a JPEG or PNG image of at most 10 MB")
@@ -270,6 +274,19 @@ func numeric(genre string) bool {
 // when they can: a file read-only, a folder MixMusic can't write the new
 // file in, or a file of a kind whose tags aren't written.
 func Writable(path string) error {
+	return writable(path, true)
+}
+
+// Rewritable is Writable without the permissions of the file and its
+// folder: whether the file is one whose tags are written. A phone asks
+// its system's leave for a file of another app instead, and writes the
+// new file elsewhere (#1237).
+func Rewritable(path string) error {
+	return writable(path, false)
+}
+
+// writable is Writable, checking the permissions when perms.
+func writable(path string, perms bool) error {
 	info, err := os.Stat(path)
 	if err != nil {
 		return describe(err)
@@ -277,11 +294,13 @@ func Writable(path string) error {
 	if info.IsDir() {
 		return errors.New("it's a folder")
 	}
-	if err := writableFile(path, info); err != nil {
-		return err
-	}
-	if err := writableDir(filepath.Dir(path)); err != nil {
-		return err
+	if perms {
+		if err := writableFile(path, info); err != nil {
+			return err
+		}
+		if err := writableDir(filepath.Dir(path)); err != nil {
+			return err
+		}
 	}
 	f, err := os.Open(path)
 	if err != nil {

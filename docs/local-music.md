@@ -223,6 +223,12 @@ under the wrong album can be put right in MixMusic:
   once all its songs have the album artist it shows, which the dialog
   says it writes to them too.
 
+On an Android phone, the songs in the shared storage belong to the app
+that put them there, and Android lets only that app change them. When you
+save, Android asks once to let MixMusic change the songs of the edit:
+choose Allow. If you don't, or the phone's version of Android can't ask,
+the songs stay as they were, and MixMusic says so before the dialog opens.
+
 The mini player's menus leave them out: its window is too small for
 their dialogs. The library shows the new tags at once, and so do the queue and the
 player. Your mixes and liked songs keep the title they had until you add

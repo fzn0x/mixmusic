@@ -23,3 +23,19 @@ type Access interface {
 	// permission the user turned down twice: it reports false at once.
 	Ask(ctx context.Context) (bool, error)
 }
+
+// Edits is the leave to change the songs other apps put in the phone's
+// shared storage, which Android lets only those apps change, unless the
+// user allows it (#1237). On Android 11 and later the system asks once for
+// all the songs of a call, as MediaStore's write request; on Android 10 it
+// asks as each song is written.
+//
+//mygo:native
+type Edits interface {
+	// Ask has the system ask the user to let MixMusic change the songs
+	// at paths, and reports whether they do.
+	Ask(ctx context.Context, paths []string) (bool, error)
+	// Replace writes the file at from over the song at path, which the
+	// user let MixMusic change.
+	Replace(ctx context.Context, path string, from string) error
+}

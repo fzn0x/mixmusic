@@ -20,6 +20,7 @@ import (
 	"math"
 	"os"
 	"runtime"
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -148,9 +149,11 @@ var miniCanStayOnTop = func() bool { return !miniWayland(runtime.GOOS, os.Getenv
 
 // miniWayland tells whether goos and the session's environment are a Wayland
 // desktop the window is on: a Wayland session, unless GDK_BACKEND puts it on
-// XWayland, which honours keep-above.
+// XWayland, which honours keep-above. GDK_BACKEND is a list GTK tries in
+// order, as x11,wayland: the first is the one it takes.
 func miniWayland(goos string, env func(string) string) bool {
-	if goos != "linux" || env("GDK_BACKEND") == "x11" {
+	first, _, _ := strings.Cut(env("GDK_BACKEND"), ",")
+	if goos != "linux" || strings.TrimSpace(first) == "x11" {
 		return false
 	}
 	return env("XDG_SESSION_TYPE") == "wayland" || env("WAYLAND_DISPLAY") != ""

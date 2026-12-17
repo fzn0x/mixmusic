@@ -457,7 +457,15 @@ func TestEditHomeMoveButtons(t *testing.T) {
 		if got, want := homeRowOrder(tt, titles...), []string{"Shelf 1", "Shelf 0", "Shelf 2"}; !slices.Equal(got, want) {
 			t.Errorf("after Move down on the first row, the edit lists %q, want %q", got, want)
 		}
-		if got, want := keysOf(homeKept(t, s)), []string{"youtube:title:Shelf 1", "youtube:title:Shelf 0", "youtube:title:Shelf 2"}; !slices.Equal(got, want) {
+		// The button keeps the focus, so OK again moves the shelf on.
+		tt.Frame()
+		tt.Key(0, ui.KeyEnter)
+		s.drain()
+		tt.Frame()
+		if got, want := homeRowOrder(tt, titles...), []string{"Shelf 1", "Shelf 2", "Shelf 0"}; !slices.Equal(got, want) {
+			t.Errorf("after OK again, the edit lists %q, want %q", got, want)
+		}
+		if got, want := keysOf(homeKept(t, s)), []string{"youtube:title:Shelf 1", "youtube:title:Shelf 2", "youtube:title:Shelf 0"}; !slices.Equal(got, want) {
 			t.Errorf("settings.json keeps %q, want %q", got, want)
 		}
 	})

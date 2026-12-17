@@ -224,4 +224,12 @@ func TestLyricsSourcesMoveButtons(t *testing.T) {
 	if got, want := keptSources(s), []string{"unison", "betterlyrics", "lrcred", "spotify", "lrclib", "qqmusic", "youtube", "captions", "youtubepage"}; !slices.Equal(got, want) {
 		t.Errorf("after Move down on the first row, settings.json keeps %q, want %q", got, want)
 	}
+	// The button keeps the focus, so OK again moves the source on.
+	tt.Frame()
+	tt.Key(0, ui.KeyEnter)
+	s.drain()
+	tt.Frame()
+	if got, want := keptSources(s), []string{"unison", "lrcred", "betterlyrics", "spotify", "lrclib", "qqmusic", "youtube", "captions", "youtubepage"}; !slices.Equal(got, want) {
+		t.Errorf("after OK again, settings.json keeps %q, want %q", got, want)
+	}
 }

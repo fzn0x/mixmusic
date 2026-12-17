@@ -224,7 +224,8 @@ func (s *shell) arrangeRow(c *ui.Context, a arrangement, i int, e settings.Arran
 				ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
 			}
 		})
-		s.moveButtons(c, a.list+"-"+e.Key, i, len(a.shown), func(by int) { step(i + by) })
+		// The button keeps the focus, not the row, so OK again moves it on.
+		s.moveButtons(c, a.list+"-"+e.Key, i, len(a.shown), func(by int) { step(i + by); *a.focus = "" })
 		end()
 	})
 }

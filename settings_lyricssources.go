@@ -166,7 +166,8 @@ func (s *shell) lyricsSourceRow(c *ui.Context, i int, order []settings.LyricsSou
 			next[i].Off = !lit
 			s.setLyricsSources(next)
 		}
-		s.moveButtons(c, "lyrics-source-"+src.Key, i, len(order), func(by int) { step(i + by) })
+		// The button keeps the focus, not the row, so OK again moves it on.
+		s.moveButtons(c, "lyrics-source-"+src.Key, i, len(order), func(by int) { step(i + by); *focus = "" })
 		label := text.name
 		if last {
 			label = locales.LyricsSourceLastOn(text.name)

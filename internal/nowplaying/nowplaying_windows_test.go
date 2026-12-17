@@ -249,6 +249,30 @@ func find(t *testing.T, title string) unsafe.Pointer {
 	}
 }
 
+// played waits for the test's session that shows title with its playback
+// and its timeline, and returns it. The session learns the track, its
+// playback and its timeline apart, any first: on a busy runner, it showed
+// the title while still opened. The session find returns is read from a
+// manager made the moment the session showed, as the other two were on
+// their way, and one such kept neither for 5 s: each look finds the session
+// again, from a new manager, which reads what the system holds then.
+func played(t *testing.T, title string) unsafe.Pointer {
+	t.Helper()
+	s := find(t, title)
+	for deadline := time.Now().Add(5 * time.Second); ; {
+		f := read(t, s)
+		if f.status >= sessionStopped && f.end > 0 {
+			return s
+		}
+		release(s)
+		if time.Now().After(deadline) {
+			t.Fatalf("the playback and the timeline didn't show: %+v", f)
+		}
+		time.Sleep(50 * time.Millisecond)
+		s = find(t, title)
+	}
+}
+
 // try calls the session's method at slot i, which asks the controls
 // something, as its button does, and waits for it.
 func try(t *testing.T, s unsafe.Pointer, i int) {
@@ -313,14 +337,8 @@ func TestMediaFlyout(t *testing.T) {
 		Playing:  true,
 	}
 	c.Show(&info)
-	s := find(t, info.Title)
+	s := played(t, info.Title)
 	defer release(s)
-	// The session learns the track, its playback and its timeline apart,
-	// any first: on a busy runner, it showed the title while still opened.
-	eventually(t, "the playback and the timeline", func() bool {
-		f := read(t, s)
-		return f.status >= sessionStopped && f.end > 0
-	})
 	f := read(t, s)
 	if f.artist != "Ann, Bo" || f.album != "Album" {
 		t.Errorf("the flyout shows %+v", f)

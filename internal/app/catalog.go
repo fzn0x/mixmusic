@@ -182,7 +182,7 @@ func (c *Catalog) Album(ctx context.Context, id string) (media.Album, error) {
 		if a, ok := c.a.localFiles.Album(id); ok {
 			return a, nil
 		}
-		return media.Album{}, errors.New(locales.LocalAlbumGone())
+		return media.Album{}, errors.New(localAlbumGone())
 	}
 	if apiSource(source) {
 		return fromSource(c.a, source, func(s sources.Source) (media.Album, error) { return s.Album(ctx, native) })
@@ -209,7 +209,7 @@ func (c *Catalog) Artist(ctx context.Context, id string) (media.Artist, error) {
 		if a, ok := c.a.localFiles.Artist(id); ok {
 			return a, nil
 		}
-		return media.Artist{}, errors.New(locales.LocalArtistGone())
+		return media.Artist{}, errors.New(localArtistGone())
 	}
 	if apiSource(source) {
 		return fromSource(c.a, source, func(s sources.Source) (media.Artist, error) { return s.Artist(ctx, native) })
@@ -714,4 +714,21 @@ func (c *Catalog) Related(ctx context.Context, track media.Track) ([]media.Shelf
 	}
 	c.a.related.put(seed.ID, shelves)
 	return shelves, nil
+}
+
+// localAlbumGone and localArtistGone say why a local album or artist
+// doesn't open, naming the phone or tablet, or the computer, its files
+// were on.
+func localAlbumGone() string {
+	if onPhone {
+		return locales.LocalAlbumGoneDevice()
+	}
+	return locales.LocalAlbumGone()
+}
+
+func localArtistGone() string {
+	if onPhone {
+		return locales.LocalArtistGoneDevice()
+	}
+	return locales.LocalArtistGone()
 }

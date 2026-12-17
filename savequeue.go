@@ -313,7 +313,11 @@ func saveReasons(saved app.Saved, err error) string {
 		why = append(why, locales.SaveQueueWhyNotFound(saved.NotFound))
 	}
 	if saved.Files > 0 {
-		why = append(why, locales.SaveQueueWhyFiles(saved.Files))
+		if onPhone {
+			why = append(why, locales.SaveQueueWhyFilesDevice(saved.Files))
+		} else {
+			why = append(why, locales.SaveQueueWhyFiles(saved.Files))
+		}
 	}
 	if saved.Others > 0 {
 		why = append(why, locales.SaveQueueWhyOthers(saved.Others))

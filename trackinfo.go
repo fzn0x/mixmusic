@@ -322,6 +322,9 @@ func formatOf(info app.TrackInfo) (audio.Format, bool) { return app.FormatOf(inf
 // from its download, or this computer, or the user's music server.
 func sourceLine(t media.Track, info app.TrackInfo) string {
 	if t.Source == media.SourceFile {
+		if onPhone {
+			return locales.TrackInfoFileSourceDevice()
+		}
 		return locales.TrackInfoFileSource()
 	}
 	if sv := info.Server; sv != nil {

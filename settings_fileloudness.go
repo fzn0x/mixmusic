@@ -26,12 +26,16 @@ func init() { addSettings(soundRows, 37, (*shell).measureLoudnessRow) }
 
 // measureLoudnessRow measures, in the background, how loud the files on
 // this computer are whose tags tell no loudness, for Even loudness, under
-// it while it's on (#923).
+// it while it's on (#923). A phone or a tablet says this device (#1267).
 func (s *shell) measureLoudnessRow(c *ui.Context) {
 	if !s.set.Loudness {
 		return
 	}
-	s.row(c, locales.LoudnessMeasure(), locales.LoudnessMeasureDesc(), func() {
+	desc := locales.LoudnessMeasureDesc()
+	if onPhone {
+		desc = locales.LoudnessMeasureDescDevice()
+	}
+	s.row(c, locales.LoudnessMeasure(), desc, func() {
 		if s.switchOf(c.Key("measure-loudness"), &s.set.MeasureLoudness).Label(locales.LoudnessMeasure()).Changed() {
 			s.save()
 		}

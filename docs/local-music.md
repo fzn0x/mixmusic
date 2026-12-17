@@ -88,6 +88,9 @@ this device shows their songs:
   iPhone or On My iPad. Put songs there, or use Add songs in MixMusic,
   which copies the songs you pick into it.
 
+A song there says it comes from this device, in its row, in Track info and
+in a failure's details, where a computer says this computer.
+
 Settings › Playback › Music on this device shows each folder, with how
 many tracks it holds, how many files it skipped and how many folders in
 it can't be read, as on a computer, and the same ways. There is no folder

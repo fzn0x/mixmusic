@@ -257,8 +257,6 @@ func (a *App) useYouTubeAccount(id string, authUser int, pageID string) error {
 	// the streams found as the account before it go (#643).
 	a.resolver.ForgetRefusals()
 	a.resolver.ForgetAccountStreams()
-	if a.related != nil {
-		a.related.clear()
-	}
+	a.related.clear()
 	return nil
 }

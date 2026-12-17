@@ -273,7 +273,7 @@ func (c *Client) SetChannel(pageID string) {
 	defer c.mu.Unlock()
 	if c.pageID != pageID {
 		c.pageID = pageID
-		c.visitor = ""
+		c.clearVisitor()
 	}
 }
 
@@ -295,7 +295,7 @@ func (c *Client) SetAuthUser(i int) {
 	i = max(i, 0)
 	if c.authUser != i {
 		c.authUser = i
-		c.visitor = ""
+		c.clearVisitor()
 	}
 }
 
@@ -308,7 +308,7 @@ func (c *Client) SetAccount(authUser int, pageID string) {
 	authUser = max(authUser, 0)
 	if c.authUser != authUser || c.pageID != pageID {
 		c.authUser, c.pageID = authUser, pageID
-		c.visitor = ""
+		c.clearVisitor()
 	}
 }
 

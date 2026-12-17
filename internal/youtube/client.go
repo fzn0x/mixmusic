@@ -50,10 +50,13 @@ type Client struct {
 	// session, so that the app asks the user to sign in again.
 	OnRejected func()
 
-	mu       sync.Mutex
-	visitor  string         // the visitor ID YouTube assigned, sent back to it
-	cookies  []*http.Cookie // the signed-in session, if any
-	rejected bool           // YouTube answered the session as a visitor
+	mu      sync.Mutex
+	visitor string // the visitor ID YouTube assigned, sent back to it
+	// visitorGen advances on each identity change so an in-flight call
+	// cannot write the previous identity's visitor ID back.
+	visitorGen uint64
+	cookies    []*http.Cookie // the signed-in session, if any
+	rejected   bool           // YouTube answered the session as a visitor
 	// off is set while the user turned YouTube Music off (#951): the
 	// client asks as a visitor, keeping cookies for when it's on again.
 	off    bool
@@ -173,14 +176,13 @@ type callOptions struct {
 	probe bool
 	// visitor, when non-nil, overrides the client's visitor ID for this
 	// request without reading or writing c.visitor or updating session
-	// cookies: pointing to "" asks without X-Goog-Visitor-Id so signed-out
-	// feeds rotate instead of pinning to the session's first slice.
+	// cookies: pointing to "" omits X-Goog-Visitor-Id so signed-out calls
+	// start without the session's cached visitor ID.
 	visitor *string
 }
 
-// feedOptions returns callOptions for recommendation feeds (Home, Explore,
-// Related, RadioOf). Signed-in calls keep the session's persistent
-// X-Goog-Visitor-Id so InnerTube doesn't mint a cold-start visitor bucket;
+// feedOptions returns callOptions for Home, Related, and RadioOf.
+// Signed-in calls keep the session's persistent X-Goog-Visitor-Id;
 // signed-out calls omit it and carry the response's visitorData in visitor.
 func (c *Client) feedOptions(visitor *string) callOptions {
 	if c.SignedIn() {
@@ -192,9 +194,18 @@ func (c *Client) feedOptions(visitor *string) callOptions {
 // callWith is callAs, asking as o says.
 func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, body map[string]any, query url.Values, o callOptions) (node, error) {
 	version := ic.version(time.Now())
+	var (
+		visitor    string
+		visitorGen uint64
+	)
 	user := map[string]any{}
-	if page := c.Channel(); page != "" && c.SignedIn() && !o.anonymous && o.account == nil {
-		user["onBehalfOfUser"] = page
+	if !o.anonymous {
+		c.mu.Lock()
+		if c.pageID != "" && !c.off && signingCookie(c.cookies) != "" && o.account == nil {
+			user["onBehalfOfUser"] = c.pageID
+		}
+		visitor, visitorGen = c.visitor, c.visitorGen
+		c.mu.Unlock()
 	}
 	payload := map[string]any{
 		"context": map[string]any{
@@ -237,12 +248,9 @@ func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, 
 		req.Header[http.CanonicalHeaderKey(k)] = vs
 	}
 	if !o.anonymous {
-		v := ""
-		switch {
-		case o.visitor != nil:
+		v := visitor
+		if o.visitor != nil {
 			v = *o.visitor
-		case !o.probe && o.account == nil:
-			v = c.visitorID()
 		}
 		if v != "" {
 			req.Header.Set("X-Goog-Visitor-Id", v)
@@ -289,7 +297,7 @@ func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, 
 		return node{}, &APIError{Status: res.StatusCode, Message: n.get("error", "message").str()}
 	}
 	if v := n.get("responseContext", "visitorData").str(); v != "" && !o.anonymous && o.visitor == nil && !o.probe && o.account == nil {
-		c.setVisitorID(v)
+		c.setVisitorIDIfGen(v, visitorGen)
 	}
 	if signed && accountEndpoints[endpoint] && loggedOut(n) && !o.probe {
 		c.reject(session)
@@ -355,4 +363,21 @@ func (c *Client) setVisitorID(v string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.visitor = v
+}
+
+// setVisitorIDIfGen stores v only when the identity generation still matches gen.
+func (c *Client) setVisitorIDIfGen(v string, gen uint64) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.visitorGen == gen {
+		c.visitor = v
+	}
+}
+
+// clearVisitor drops the cached visitor ID and bumps visitorGen so an
+// in-flight request from the previous identity cannot write it back. The
+// caller holds c.mu.
+func (c *Client) clearVisitor() {
+	c.visitor = ""
+	c.visitorGen++
 }

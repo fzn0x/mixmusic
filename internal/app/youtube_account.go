@@ -553,9 +553,7 @@ func (a *App) youtubeSignInFrom(ctx context.Context, cookies []*http.Cookie, bro
 	// nor the streams found as it (#643).
 	a.resolver.ForgetRefusals()
 	a.resolver.ForgetAccountStreams()
-	if a.related != nil {
-		a.related.clear()
-	}
+	a.related.clear()
 	status := a.accountsStatus(ctx)
 	notify()
 	return status, nil
@@ -601,9 +599,7 @@ func (s *Accounts) YouTubeLogout(ctx context.Context) error {
 	s.a.youtube.SetCookies(nil)
 	err := s.a.youtubeStore.Clear()
 	k.mu.Unlock()
-	if s.a.related != nil {
-		s.a.related.clear()
-	}
+	s.a.related.clear()
 	s.a.mu.Lock()
 	s.a.youtubeMe, s.a.profileErrs.youtube = nil, nil
 	s.a.mu.Unlock()

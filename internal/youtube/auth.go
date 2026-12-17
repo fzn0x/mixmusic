@@ -28,7 +28,7 @@ func (c *Client) SetCookies(cookies []*http.Cookie) {
 		c.pageID, c.authUser = "", 0
 	}
 	c.cookies = nil
-	c.visitor = ""
+	c.clearVisitor()
 	c.rejected = false
 	for _, ck := range cookies {
 		if ck != nil && ck.Name != "" {
@@ -59,7 +59,7 @@ func (c *Client) SetOff(off bool) {
 	defer c.mu.Unlock()
 	if c.off != off {
 		c.off = off
-		c.visitor = ""
+		c.clearVisitor()
 	}
 }
 

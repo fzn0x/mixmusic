@@ -263,7 +263,7 @@ Where the credential store can't keep a secret:
 
 | Feature | Goes to | What it sends |
 |---|---|---|
-| Browsing YouTube Music: search, home, explore, pages | YouTube Music (`music.youtube.com`) | what you search and open, with a visitor ID YouTube gave, and the country of [Settings › Accounts › YouTube Music](accounts.md#the-country-of-its-content), your computer's region at first; signed in, your session's cookies |
+| Browsing YouTube Music: search, home, explore, pages | YouTube Music (`music.youtube.com`) | what you search and open, with a visitor ID YouTube gave (cleared when you sign in or out, switch accounts or channels, or turn YouTube Music off), and the country of [Settings › Accounts › YouTube Music](accounts.md#the-country-of-its-content), your computer's region at first; signed in, your session's cookies; signed out, home, related tracks and radios start without the cached visitor ID, using the one YouTube answers with only for that load's own follow-up requests |
 | Searching YouTube itself, with the YouTube choice of search | YouTube (`www.youtube.com`) | what you search, as a visitor with no account: no cookies and no visitor ID |
 | Your YouTube Music library, once you sign in | YouTube Music | the likes, dislikes, saves, playlists and follows you make |
 | [Signing in to YouTube Music with a code](accounts.md#sign-in-with-a-code), on a phone or a tablet | Google (`oauth2.googleapis.com`) | your OAuth client's ID and secret, to get the code and to renew the session's access token while it's signed in; the access token then goes to YouTube Music in place of cookies |

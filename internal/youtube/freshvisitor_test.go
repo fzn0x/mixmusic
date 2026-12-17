@@ -7,7 +7,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 )
 
@@ -230,10 +232,11 @@ func TestSignedInFeedsKeepSessionVisitor(t *testing.T) {
 	}
 }
 
-// TestExploreRelatedRadioUseFreshVisitor omits the cached visitor ID on
-// Explore, Related (carrying next's visitorData to its browse call), and
+// TestSignedOutExploreKeepsAndRelatedRadioOmitVisitor keeps sending and
+// storing the cached visitor ID on signed-out Explore, while omitting it on
+// signed-out Related (carrying next's visitorData to its browse call) and
 // RadioOf without overwriting c.visitor.
-func TestExploreRelatedRadioUseFreshVisitor(t *testing.T) {
+func TestSignedOutExploreKeepsAndRelatedRadioOmitVisitor(t *testing.T) {
 	var (
 		mu       sync.Mutex
 		visitors []string
@@ -285,28 +288,19 @@ func TestExploreRelatedRadioUseFreshVisitor(t *testing.T) {
 	if _, err := c.Radio(ctx, "vid1"); err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"", "", "REL-V", ""}
+	want := []string{"PINNED-V", "", "REL-V", ""}
 	if !slices.Equal(visitors, want) {
 		t.Errorf("visitor headers = %q, want %q", visitors, want)
 	}
-	if got := c.visitorID(); got != "PINNED-V" {
-		t.Errorf("c.visitor = %q, want PINNED-V", got)
+	if got := c.visitorID(); got != "EXPLORE-V" {
+		t.Errorf("c.visitor = %q, want EXPLORE-V", got)
 	}
 }
 
 // TestVisitorClearedOnIdentityChange drops c.visitor when cookies, account,
-// brand channel, or off state change, and keeps account probes isolated from
-// c.visitor.
+// brand channel, or off state change, and ignores no-op updates.
 func TestVisitorClearedOnIdentityChange(t *testing.T) {
-	var seen string
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		seen = r.Header.Get("X-Goog-Visitor-Id")
-		_ = json.NewEncoder(w).Encode(map[string]any{"responseContext": map[string]any{"visitorData": "PROBE-V"}})
-	}))
-	defer srv.Close()
-
 	c := New()
-	c.BaseURL = srv.URL
 	c.setVisitorID("V0")
 	c.SetCookies(session)
 	if c.visitorID() != "" {
@@ -353,13 +347,269 @@ func TestVisitorClearedOnIdentityChange(t *testing.T) {
 		t.Errorf("SetOff kept %q", c.visitorID())
 	}
 	c.SetOff(false)
+}
 
-	c.setVisitorID("V5")
+// TestProbeAndAccountCallsSendCachedVisitor verifies that probe and account
+// calls still send the cached X-Goog-Visitor-Id (signed in and out), while
+// probe and alternate-account calls leave c.visitor untouched and Account
+// updates it.
+func TestProbeAndAccountCallsSendCachedVisitor(t *testing.T) {
+	var (
+		mu   sync.Mutex
+		seen string
+		resp string
+	)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		seen = r.Header.Get("X-Goog-Visitor-Id")
+		body := resp
+		mu.Unlock()
+		_, _ = io.WriteString(w, body)
+	}))
+	defer srv.Close()
+
 	acct := 1
-	if _, err := c.callWith(context.Background(), musicClient, "account/account_menu", map[string]any{}, nil, callOptions{account: &acct, probe: true}); err != nil {
+	cases := []struct {
+		name     string
+		signedIn bool
+		opts     callOptions
+	}{
+		{name: "signed-in probe", signedIn: true, opts: callOptions{probe: true}},
+		{name: "signed-in account override", signedIn: true, opts: callOptions{account: &acct}},
+		{name: "signed-in probe account override", signedIn: true, opts: callOptions{account: &acct, probe: true}},
+		{name: "signed-out probe", signedIn: false, opts: callOptions{probe: true}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			c := New()
+			c.BaseURL = srv.URL
+			if tc.signedIn {
+				c.SetCookies(session)
+			}
+			c.setVisitorID("V5")
+			mu.Lock()
+			seen = ""
+			resp = `{"responseContext":{"visitorData":"PROBE-V"}}`
+			mu.Unlock()
+			if _, err := c.callWith(context.Background(), musicClient, "account/account_menu", map[string]any{}, nil, tc.opts); err != nil {
+				t.Fatal(err)
+			}
+			mu.Lock()
+			gotSeen := seen
+			mu.Unlock()
+			if gotSeen != "V5" || c.visitorID() != "V5" {
+				t.Errorf("sent %q and left c.visitor = %q, want V5 and V5", gotSeen, c.visitorID())
+			}
+		})
+	}
+
+	c := New()
+	c.BaseURL = srv.URL
+	c.SetCookies(session)
+	c.setVisitorID("V5")
+	mu.Lock()
+	seen = ""
+	resp = `{"responseContext":{"visitorData":"PROBE-V"},"actions":[{"openPopupAction":{"popup":{"multiPageMenuRenderer":{"header":{"activeAccountHeaderRenderer":{"accountName":{"simpleText":"Ada"}}}}}}}]}`
+	mu.Unlock()
+	if _, err := c.probeAccount(context.Background(), &acct); err != nil {
 		t.Fatal(err)
 	}
-	if seen != "" || c.visitorID() != "V5" {
-		t.Errorf("probe sent %q and left c.visitor = %q, want \"\" and V5", seen, c.visitorID())
+	mu.Lock()
+	gotSeen := seen
+	mu.Unlock()
+	if gotSeen != "V5" || c.visitorID() != "V5" {
+		t.Errorf("probeAccount sent %q and left c.visitor = %q, want V5 and V5", gotSeen, c.visitorID())
 	}
+
+	mu.Lock()
+	seen = ""
+	resp = `{"responseContext":{"visitorData":"ACCT-V"},"actions":[{"openPopupAction":{"popup":{"multiPageMenuRenderer":{"header":{"activeAccountHeaderRenderer":{"accountName":{"simpleText":"Ada"}}}}}}}]}`
+	mu.Unlock()
+	if _, err := c.Account(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	mu.Lock()
+	gotSeen = seen
+	mu.Unlock()
+	if gotSeen != "V5" || c.visitorID() != "ACCT-V" {
+		t.Errorf("Account sent %q and left c.visitor = %q, want V5 and ACCT-V", gotSeen, c.visitorID())
+	}
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func jsonResponse(req *http.Request, body string) *http.Response {
+	return &http.Response{
+		StatusCode: http.StatusOK,
+		Header:     http.Header{"Content-Type": {"application/json"}},
+		Body:       io.NopCloser(strings.NewReader(body)),
+		Request:    req,
+	}
+}
+
+// TestInFlightRequestDoesNotRestoreStaleVisitor ensures a request that started
+// before an identity change cannot write the old identity's visitorData back
+// after the switch, and cannot overwrite a newer identity's visitor ID.
+func TestInFlightRequestDoesNotRestoreStaleVisitor(t *testing.T) {
+	other := []*http.Cookie{{Name: "SAPISID", Value: "other-session-cookie"}}
+	cases := []struct {
+		name      string
+		mutate    func(*Client)
+		wantAfter string
+	}{
+		{
+			name: "SetChannel same cookies",
+			mutate: func(c *Client) {
+				c.SetChannel("brand-2")
+			},
+			wantAfter: "",
+		},
+		{
+			name: "SetChannel switch and back",
+			mutate: func(c *Client) {
+				c.SetChannel("brand-2")
+				c.SetChannel("brand-1")
+			},
+			wantAfter: "",
+		},
+		{
+			name: "SetAccount",
+			mutate: func(c *Client) {
+				c.SetAccount(1, "brand-2")
+			},
+			wantAfter: "",
+		},
+		{
+			name: "SetAuthUser",
+			mutate: func(c *Client) {
+				c.SetAuthUser(2)
+			},
+			wantAfter: "",
+		},
+		{
+			name: "SetCookies new session",
+			mutate: func(c *Client) {
+				c.SetCookies(other)
+			},
+			wantAfter: "",
+		},
+		{
+			name: "SetCookies sign out",
+			mutate: func(c *Client) {
+				c.SetCookies(nil)
+			},
+			wantAfter: "",
+		},
+		{
+			name: "SetOff",
+			mutate: func(c *Client) {
+				c.SetOff(true)
+			},
+			wantAfter: "",
+		},
+		{
+			name: "no-op SetChannel keeps write",
+			mutate: func(c *Client) {
+				c.SetChannel("brand-1")
+			},
+			wantAfter: "STALE-V",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			started := make(chan string, 1)
+			release := make(chan struct{})
+			var seq atomic.Int32
+			c := New()
+			c.HTTP = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				if seq.Add(1) == 1 {
+					started <- r.Header.Get("X-Goog-Visitor-Id")
+					<-release
+					return jsonResponse(r, `{"responseContext":{"visitorData":"STALE-V"}}`), nil
+				}
+				return jsonResponse(r, `{"responseContext":{"visitorData":"NEW-V"}}`), nil
+			})}
+			c.SetCookies(session)
+			c.SetChannel("brand-1")
+			c.setVisitorID("OLD-V")
+
+			done := make(chan error, 1)
+			go func() {
+				_, err := c.call(context.Background(), "browse", map[string]any{"browseId": "FEmusic_home"}, nil)
+				done <- err
+			}()
+
+			if sent := <-started; sent != "OLD-V" {
+				close(release)
+				t.Fatalf("in-flight request sent %q, want OLD-V", sent)
+			}
+			tc.mutate(c)
+			if tc.wantAfter == "" && c.visitorID() != "" {
+				close(release)
+				t.Fatalf("c.visitor immediately after switch = %q, want empty", c.visitorID())
+			}
+			close(release)
+			if err := <-done; err != nil {
+				t.Fatalf("in-flight call error: %v", err)
+			}
+			if got := c.visitorID(); got != tc.wantAfter {
+				t.Errorf("c.visitor after stale response = %q, want %q", got, tc.wantAfter)
+			}
+			if tc.wantAfter == "" {
+				if _, err := c.call(context.Background(), "browse", map[string]any{"browseId": "FEmusic_home"}, nil); err != nil {
+					t.Fatalf("follow-up call error: %v", err)
+				}
+				if got := c.visitorID(); got != "NEW-V" {
+					t.Errorf("c.visitor after follow-up = %q, want NEW-V", got)
+				}
+			}
+		})
+	}
+
+	t.Run("stale response does not overwrite newer identity visitor", func(t *testing.T) {
+		started := make(chan struct{})
+		release := make(chan struct{})
+		var seq atomic.Int32
+		c := New()
+		c.HTTP = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			if seq.Add(1) == 1 {
+				close(started)
+				<-release
+				return jsonResponse(r, `{"responseContext":{"visitorData":"STALE-V"}}`), nil
+			}
+			if got := r.Header.Get("X-Goog-Visitor-Id"); got != "" {
+				t.Errorf("new identity request sent stale visitor %q", got)
+			}
+			return jsonResponse(r, `{"responseContext":{"visitorData":"NEW-V"}}`), nil
+		})}
+		c.SetCookies(session)
+		c.SetChannel("brand-1")
+		c.setVisitorID("OLD-V")
+
+		done := make(chan error, 1)
+		go func() {
+			_, err := c.Home(context.Background())
+			done <- err
+		}()
+		<-started
+		c.SetChannel("brand-2")
+		if _, err := c.Home(context.Background()); err != nil {
+			close(release)
+			t.Fatalf("new identity Home error: %v", err)
+		}
+		if got := c.visitorID(); got != "NEW-V" {
+			close(release)
+			t.Fatalf("c.visitor before stale release = %q, want NEW-V", got)
+		}
+		close(release)
+		if err := <-done; err != nil {
+			t.Fatalf("stale Home error: %v", err)
+		}
+		if got := c.visitorID(); got != "NEW-V" {
+			t.Errorf("c.visitor after stale release = %q, want NEW-V", got)
+		}
+	})
 }

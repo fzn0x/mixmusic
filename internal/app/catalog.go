@@ -711,7 +711,7 @@ func (c *Catalog) related(ctx context.Context, track media.Track, fresh bool) ([
 	if err != nil {
 		return nil, err
 	}
-	if !fresh && c.a.related != nil {
+	if !fresh {
 		if shelves, ok := c.a.related.get(seed.ID); ok {
 			return shelves, nil
 		}
@@ -724,8 +724,6 @@ func (c *Catalog) related(ctx context.Context, track media.Track, fresh bool) ([
 	if err != nil {
 		return nil, err
 	}
-	if c.a.related != nil {
-		c.a.related.put(seed.ID, shelves)
-	}
+	c.a.related.put(seed.ID, shelves)
 	return shelves, nil
 }

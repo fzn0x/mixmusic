@@ -436,6 +436,9 @@ jobs:
           fi
           echo "::warning::The emulator crashed, not MixMusic: the check runs again on a new emulator."
           echo crashed=true >>"$GITHUB_OUTPUT"
+          # Told, the mark goes: one the next emulator leaves is its own,
+          # not this one's, should it fail before android-check.sh starts.
+          rm -f emulator-crashed
       - name: Open MixMusic in a new emulator, as the first crashed
         id: emulator2
         if: ${{ steps.crash.outputs.crashed == 'true' }}
@@ -459,6 +462,9 @@ jobs:
           fi
           echo "::warning::The new emulator crashed too, not MixMusic: the check runs once more on a third."
           echo crashed=true >>"$GITHUB_OUTPUT"
+          # Told, the mark goes: one the next emulator leaves is its own,
+          # not this one's, should it fail before android-check.sh starts.
+          rm -f emulator-crashed
       - name: Open MixMusic in a third emulator, as the second crashed too
         if: ${{ steps.crash2.outputs.crashed == 'true' }}
         timeout-minutes: 30

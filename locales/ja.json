@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "デスクトップがログイン時のMixMusicの起動を許可しませんでした。システムのアプリ設定でバックグラウンドでの実行を許可してから、もう一度オンにしてください",
   "desktopSettingsAutostartStays": "デスクトップは引き続きログイン時にMixMusicを起動します",
   "desktopSettingsBackgroundDenied": "デスクトップがMixMusicのバックグラウンド実行を許可しないため、「閉じるとトレイに格納」は再びオフになりました。システムのアプリ設定で許可してから、オンにしてください。",
+  "desktopSettingsBackgroundDeniedUnsaved": "デスクトップがMixMusicのバックグラウンド実行を許可しないため、ウィンドウを閉じるとMixMusicが終了します。「閉じるとトレイに格納」をオフにできませんでした: {error}",
   "desktopSettingsBackgroundReason": "ウィンドウを閉じても、MixMusicはトレイで再生を続けます",
   "desktopSettingsDiscordAbout": "Discordの実行中は、プロフィールに聴いている曲が表示されます。行、カバー、時間、ボタンを選べます。",
   "desktopSettingsDiscordAboutFlatpak": "Discordの実行中は、プロフィールに聴いている曲が表示されます。行、カバー、時間、ボタンを選べます。Flatpakでは、ほかの方法でインストールしたDiscordは、MixMusicの起動時にすでに動いていた場合にだけ見つかります。",

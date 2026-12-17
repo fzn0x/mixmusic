@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "darbalaukis neleido MixMusic pasileisti prisijungus: sistemos programų nustatymuose leiskite jai veikti fone, tada vėl tai įjunkite",
   "desktopSettingsAutostartStays": "darbalaukis vis tiek paleidžia MixMusic prisijungus",
   "desktopSettingsBackgroundDenied": "Darbalaukis neleidžia MixMusic veikti fone, todėl „Uždarant sutraukti į pranešimų sritį“ vėl išjungta. Leiskite tai sistemos programų nustatymuose, tada įjunkite iš naujo.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Darbalaukis neleidžia MixMusic veikti fone, todėl uždarius langą MixMusic išsijungia. Nepavyko išjungti „Uždarant sutraukti į pranešimų sritį“: {error}",
   "desktopSettingsBackgroundReason": "MixMusic toliau groja pranešimų srityje, kai uždarote jos langą",
   "desktopSettingsDiscordAbout": "Kol veikia Discord, jūsų profilis rodo, ko klausotės: jūs pasirenkate jo eilutes, viršelį, laiką ir mygtuką.",
   "desktopSettingsDiscordAboutFlatpak": "Kol veikia Discord, jūsų profilis rodo, ko klausotės: jūs pasirenkate jo eilutes, viršelį, laiką ir mygtuką. „Flatpak“ kitaip įdiegtas „Discord“ pasiekiamas tik tada, jei jis jau veikė, kai buvo paleista „MixMusic“.",

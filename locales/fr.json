@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "le bureau n’a pas laissé MixMusic se lancer à l’ouverture de session : autorisez-le à s’exécuter en arrière-plan dans les réglages des apps de votre système, puis réactivez cette option",
   "desktopSettingsAutostartStays": "le bureau lance toujours MixMusic à l’ouverture de session",
   "desktopSettingsBackgroundDenied": "Le bureau n’autorise pas MixMusic à s’exécuter en arrière-plan, donc « Réduire dans la zone de notification à la fermeture » est de nouveau désactivé. Autorisez-le dans les réglages des apps de votre système, puis réactivez-le.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Le bureau n’autorise pas MixMusic à s’exécuter en arrière-plan, donc fermer la fenêtre quitte MixMusic. Impossible de désactiver « Réduire dans la zone de notification à la fermeture » : {error}",
   "desktopSettingsBackgroundReason": "MixMusic continue de jouer dans la zone de notification quand vous fermez sa fenêtre",
   "desktopSettingsDiscordAbout": "Tant que Discord est lancé, votre profil indique ce que vous écoutez : vous choisissez ses lignes, la pochette, la durée et le bouton.",
   "desktopSettingsDiscordAboutFlatpak": "Tant que Discord est lancé, votre profil indique ce que vous écoutez : vous choisissez ses lignes, la pochette, la durée et le bouton. Dans le Flatpak, un Discord installé autrement n'est joignable que s'il tournait déjà au démarrage de MixMusic.",

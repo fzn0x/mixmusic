@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "l’escriptori no ha deixat que MixMusic s’iniciï en iniciar la sessió: permet-li executar-se en segon pla a la configuració d’aplicacions del sistema i torna a activar-ho",
   "desktopSettingsAutostartStays": "l’escriptori encara inicia MixMusic en iniciar la sessió",
   "desktopSettingsBackgroundDenied": "L’escriptori no deixa que MixMusic s’executi en segon pla, així que «Tanca a la safata» s’ha desactivat de nou. Permet-li-ho a la configuració d’aplicacions del sistema i després activa-ho.",
+  "desktopSettingsBackgroundDeniedUnsaved": "L’escriptori no deixa que MixMusic s’executi en segon pla, així que tancar la finestra surt de MixMusic. No s’ha pogut desactivar «Tanca a la safata»: {error}",
   "desktopSettingsBackgroundReason": "MixMusic continua sonant a la safata quan en tanques la finestra",
   "desktopSettingsDiscordAbout": "Mentre Discord s’executa, el teu perfil diu què escoltes: tu tries les línies, la portada, el temps i el botó.",
   "desktopSettingsDiscordAboutFlatpak": "Mentre Discord s’executa, el teu perfil diu què escoltes: tu tries les línies, la portada, el temps i el botó. Al Flatpak, un Discord instal·lat de qualsevol altra manera només s'hi arriba si ja s'executava quan MixMusic ha començat.",

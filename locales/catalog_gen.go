@@ -13648,6 +13648,32 @@ func (msgs Messages) DesktopSettingsBackgroundDenied() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsBackgroundDenied", nil)
 }
 
+// DesktopSettingsBackgroundDeniedUnsaved says "The desktop doesn't let MixMusic run in the background, so closing the window quits it. Close to the tray couldn't be…"
+// in the language the app shows.
+//
+// A notice in place of desktopSettingsBackgroundDenied when the desktop
+// (the Background portal in a Flatpak) refused to let MixMusic run in the
+// background, and the settings couldn't be saved with Close to the tray
+// (desktopSettingsTrayTitle) off: the setting stays on, and closing the
+// window quits MixMusic all the same. {error} is why the settings weren't
+// saved.
+func DesktopSettingsBackgroundDeniedUnsaved(error string) string {
+	return In(i18n.Locale()).DesktopSettingsBackgroundDeniedUnsaved(error)
+}
+
+// DesktopSettingsBackgroundDeniedUnsaved says "The desktop doesn't let MixMusic run in the background, so closing the window quits it. Close to the tray couldn't be…"
+// in the language of msgs.
+//
+// A notice in place of desktopSettingsBackgroundDenied when the desktop
+// (the Background portal in a Flatpak) refused to let MixMusic run in the
+// background, and the settings couldn't be saved with Close to the tray
+// (desktopSettingsTrayTitle) off: the setting stays on, and closing the
+// window quits MixMusic all the same. {error} is why the settings weren't
+// saved.
+func (msgs Messages) DesktopSettingsBackgroundDeniedUnsaved(error string) string {
+	return Catalog.Format(msgs.locale, "desktopSettingsBackgroundDeniedUnsaved", map[string]any{"error": error})
+}
+
 // DesktopSettingsBackgroundReason says "MixMusic plays on in the tray when you close its window"
 // in the language the app shows.
 //

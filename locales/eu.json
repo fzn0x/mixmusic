@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "mahaigainak ez dio utzi MixMusic-i saioa hastean abiarazten: baimendu atzeko planoan exekutatzea zure sistemaren aplikazio-ezarpenetan, eta aktibatu hau berriro",
   "desktopSettingsAutostartStays": "mahaigainak MixMusic abiarazten jarraitzen du saioa hastean",
   "desktopSettingsBackgroundDenied": "Mahaigainak ez dio MixMusic-i atzeko planoan lan egiten uzten, beraz, „Itxi ataza-barrara“ berriro desaktibatu da. Baimendu sistemaren aplikazio-ezarpenetan, eta gero aktibatu.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Mahaigainak ez dio MixMusic-i atzeko planoan lan egiten uzten, beraz leihoa ixteak MixMusic itxi egiten du. Ezin izan da „Itxi ataza-barrara“ desaktibatu: {error}",
   "desktopSettingsBackgroundReason": "MixMusic-ek ataza-barran jotzen jarraitzen du leihoa ixten duzunean",
   "desktopSettingsDiscordAbout": "Discord martxan dagoen bitartean, zure profilak zer entzuten ari zaren erakusten du: lerroak, azala, denbora eta botoia zuk aukeratzen dituzu.",
   "desktopSettingsDiscordAboutFlatpak": "Discord martxan dagoen bitartean, zure profilak zer entzuten ari zaren erakusten du: lerroak, azala, denbora eta botoia zuk aukeratzen dituzu. Flatpak-ean, beste modu batean instalatutako Discord bat MixMusic abiarazi zenean jada martxan bazegoen soilik aurkitzen da.",

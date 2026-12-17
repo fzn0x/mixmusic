@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "het bureaublad liet MixMusic niet starten bij inloggen: sta toe dat het op de achtergrond draait in de app-instellingen van je systeem en zet dit daarna opnieuw aan",
   "desktopSettingsAutostartStays": "het bureaublad start MixMusic nog steeds bij inloggen",
   "desktopSettingsBackgroundDenied": "Het bureaublad laat MixMusic niet op de achtergrond draaien, dus Sluiten naar het systeemvak staat weer uit. Sta dat toe in de app-instellingen van je systeem en zet het daarna aan.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Het bureaublad laat MixMusic niet op de achtergrond draaien, dus als je het venster sluit, stopt MixMusic. Sluiten naar het systeemvak kon niet worden uitgezet: {error}",
   "desktopSettingsBackgroundReason": "MixMusic speelt door in het systeemvak wanneer je het venster sluit",
   "desktopSettingsDiscordAbout": "Zolang Discord draait, laat je profiel zien waarnaar je luistert: je kiest de regels, de hoes, de tijd en de knop.",
   "desktopSettingsDiscordAboutFlatpak": "Zolang Discord draait, laat je profiel zien waarnaar je luistert: je kiest de regels, de hoes, de tijd en de knop. In de Flatpak wordt een op een andere manier geïnstalleerde Discord alleen bereikt als die al draaide toen MixMusic startte.",

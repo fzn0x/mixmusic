@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "o ambiente de desktop não deixou o MixMusic iniciar com o sistema: permita que ele seja executado em segundo plano nas configurações de apps do seu sistema e ative isto de novo",
   "desktopSettingsAutostartStays": "o ambiente de desktop ainda inicia o MixMusic com o sistema",
   "desktopSettingsBackgroundDenied": "A área de trabalho não deixa o MixMusic rodar em segundo plano, então Fechar para a bandeja foi desligado de novo. Permita isso nas configurações de aplicativos do seu sistema e ative a opção.",
+  "desktopSettingsBackgroundDeniedUnsaved": "A área de trabalho não deixa o MixMusic rodar em segundo plano, então fechar a janela encerra o MixMusic. Não foi possível desligar Fechar para a bandeja: {error}",
   "desktopSettingsBackgroundReason": "O MixMusic continua tocando na bandeja quando você fecha a janela dele",
   "desktopSettingsDiscordAbout": "Enquanto o Discord está aberto, seu perfil diz o que você ouve: você escolhe as linhas, a capa, o tempo e o botão.",
   "desktopSettingsDiscordAboutFlatpak": "Enquanto o Discord está aberto, seu perfil diz o que você ouve: você escolhe as linhas, a capa, o tempo e o botão. No Flatpak, um Discord instalado de outra forma só é alcançado se já estava em execução quando o MixMusic iniciou.",

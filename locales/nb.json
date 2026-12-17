@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "skrivebordet lot ikke MixMusic starte ved innlogging: tillat det å kjøre i bakgrunnen i systemets innstillinger for apper, og slå dette på igjen",
   "desktopSettingsAutostartStays": "skrivebordet starter fortsatt MixMusic ved innlogging",
   "desktopSettingsBackgroundDenied": "Skrivebordet lar ikke MixMusic kjøre i bakgrunnen, så Lukk til systemkurven er slått av igjen. Tillat det i systemets innstillinger for apper, og slå den så på.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Skrivebordet lar ikke MixMusic kjøre i bakgrunnen, så når du lukker vinduet, avslutter du MixMusic. Lukk til systemkurven kunne ikke slås av: {error}",
   "desktopSettingsBackgroundReason": "MixMusic fortsetter å spille i systemkurven når du lukker vinduet",
   "desktopSettingsDiscordAbout": "Mens Discord kjører, forteller profilen din hva du hører på: du velger linjene, omslaget, tiden og knappen.",
   "desktopSettingsDiscordAboutFlatpak": "Mens Discord kjører, forteller profilen din hva du hører på: du velger linjene, omslaget, tiden og knappen. I Flatpak nås en Discord som er installert på andre måter, bare hvis den allerede kjørte da MixMusic startet.",

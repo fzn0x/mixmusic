@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "เดสก์ท็อปไม่ให้ MixMusic เริ่มเมื่อเข้าสู่ระบบ: อนุญาตให้ทำงานในเบื้องหลังในการตั้งค่าแอปของระบบ แล้วเปิดตัวเลือกนี้อีกครั้ง",
   "desktopSettingsAutostartStays": "เดสก์ท็อปยังคงเริ่ม MixMusic เมื่อเข้าสู่ระบบ",
   "desktopSettingsBackgroundDenied": "เดสก์ท็อปไม่อนุญาตให้ MixMusic ทำงานในเบื้องหลัง ปิดไปที่ถาดระบบจึงปิดอีกครั้ง อนุญาตในการตั้งค่าแอปของระบบ แล้วเปิดตัวเลือกนี้ใหม่",
+  "desktopSettingsBackgroundDeniedUnsaved": "เดสก์ท็อปไม่อนุญาตให้ MixMusic ทำงานในเบื้องหลัง การปิดหน้าต่างจึงจะออกจาก MixMusic ปิดตัวเลือก “ปิดไปที่ถาดระบบ” ไม่ได้: {error}",
   "desktopSettingsBackgroundReason": "MixMusic เล่นต่อในถาดระบบเมื่อคุณปิดหน้าต่าง",
   "desktopSettingsDiscordAbout": "ขณะที่ Discord ทำงานอยู่ โปรไฟล์ของคุณจะบอกว่าคุณฟังอะไรอยู่ โดยคุณเลือกบรรทัด ปก เวลา และปุ่มได้",
   "desktopSettingsDiscordAboutFlatpak": "ขณะที่ Discord ทำงานอยู่ โปรไฟล์ของคุณจะบอกว่าคุณฟังอะไรอยู่ โดยคุณเลือกบรรทัด ปก เวลา และปุ่มได้ ใน Flatpak จะเชื่อมต่อกับ Discord ที่ติดตั้งด้วยวิธีอื่นได้ก็ต่อเมื่อมันทำงานอยู่แล้วตอน MixMusic เริ่ม",

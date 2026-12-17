@@ -953,6 +953,7 @@
   "desktopSettingsAutostartRefused": "桌面环境不允许 MixMusic 在登录时启动：请在系统的应用设置中允许它在后台运行，然后重新开启此项",
   "desktopSettingsAutostartStays": "桌面环境仍会在登录时启动 MixMusic",
   "desktopSettingsBackgroundDenied": "桌面不允许 MixMusic 在后台运行，因此关闭时保留在托盘已再次关闭。请在系统的应用设置中允许它，然后重新开启此项。",
+  "desktopSettingsBackgroundDeniedUnsaved": "桌面不允许 MixMusic 在后台运行，因此关闭窗口会退出 MixMusic。无法关闭“关闭时保留在托盘”：{error}",
   "desktopSettingsBackgroundReason": "关闭窗口后，MixMusic 会在托盘中继续播放",
   "desktopSettingsDiscordAbout": "Discord 运行时，你的个人资料会显示你在听什么：文字、封面、时间和按钮都由你选择。",
   "desktopSettingsDiscordAboutFlatpak": "Discord 运行时，你的个人资料会显示你在听什么：文字、封面、时间和按钮都由你选择。在 Flatpak 中，以其他方式安装的 Discord 只有在 MixMusic 启动时已在运行才能连上。",

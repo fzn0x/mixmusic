@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "desktop tidak mengizinkan MixMusic berjalan saat login: izinkan MixMusic berjalan di latar belakang di pengaturan aplikasi sistem Anda, lalu nyalakan lagi opsi ini",
   "desktopSettingsAutostartStays": "desktop masih menjalankan MixMusic saat login",
   "desktopSettingsBackgroundDenied": "Desktop tidak mengizinkan MixMusic berjalan di latar belakang, jadi „Tutup ke tray“ kembali dimatikan. Izinkan di pengaturan aplikasi sistem Anda, lalu nyalakan lagi.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Desktop tidak mengizinkan MixMusic berjalan di latar belakang, jadi menutup jendela akan keluar dari MixMusic. „Tutup ke tray“ tidak bisa dimatikan: {error}",
   "desktopSettingsBackgroundReason": "MixMusic tetap memutar di tray saat Anda menutup jendelanya",
   "desktopSettingsDiscordAbout": "Selama Discord berjalan, profil Anda menunjukkan apa yang Anda dengarkan: Anda memilih barisnya, sampul, waktu, dan tombolnya.",
   "desktopSettingsDiscordAboutFlatpak": "Selama Discord berjalan, profil Anda menunjukkan apa yang Anda dengarkan: Anda memilih barisnya, sampul, waktu, dan tombolnya. Di Flatpak, Discord yang dipasang dengan cara lain hanya terjangkau jika sudah berjalan saat MixMusic dimulai.",

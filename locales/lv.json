@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "darbvirsma neļāva MixMusic palaisties pierakstoties: atļauj tam darboties fonā savas sistēmas lietotņu iestatījumos un ieslēdz šo vēlreiz",
   "desktopSettingsAutostartStays": "darbvirsma joprojām palaiž MixMusic pierakstoties",
   "desktopSettingsBackgroundDenied": "Darbvirsma neļauj MixMusic darboties fonā, tāpēc „Aizvērt teknē“ atkal ir izslēgts. Atļaujiet to sistēmas lietotņu iestatījumos un tad ieslēdziet vēlreiz.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Darbvirsma neļauj MixMusic darboties fonā, tāpēc, aizverot logu, MixMusic aizveras. Neizdevās izslēgt „Aizvērt teknē“: {error}",
   "desktopSettingsBackgroundReason": "MixMusic turpina skanēt teknē, kad aizver tā logu",
   "desktopSettingsDiscordAbout": "Kamēr darbojas Discord, tavā profilā redzams, ko klausies: tu izvēlies tā rindas, vāciņu, laiku un pogu.",
   "desktopSettingsDiscordAboutFlatpak": "Kamēr darbojas Discord, tavā profilā redzams, ko klausies: tu izvēlies tā rindas, vāciņu, laiku un pogu. Flatpak vidē citādi instalētu Discord var sasniegt tikai tad, ja tas jau darbojās, kad tika palaists MixMusic.",

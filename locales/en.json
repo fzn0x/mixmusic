@@ -4222,6 +4222,15 @@
   "@desktopSettingsBackgroundDenied": {
     "description": "A notice at the start or on turning on Close to the tray, when the desktop (the Background portal in a Flatpak) refused to let MixMusic run in the background, which turns the setting off."
   },
+  "desktopSettingsBackgroundDeniedUnsaved": "The desktop doesn't let MixMusic run in the background, so closing the window quits it. Close to the tray couldn't be turned off: {error}",
+  "@desktopSettingsBackgroundDeniedUnsaved": {
+    "description": "A notice in place of desktopSettingsBackgroundDenied when the desktop (the Background portal in a Flatpak) refused to let MixMusic run in the background, and the settings couldn't be saved with Close to the tray (desktopSettingsTrayTitle) off: the setting stays on, and closing the window quits MixMusic all the same. {error} is why the settings weren't saved.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "desktopSettingsBackgroundReason": "MixMusic plays on in the tray when you close its window",
   "@desktopSettingsBackgroundReason": {
     "description": "Why MixMusic asks to run in the background, which the Linux desktop shows as it asks the user."

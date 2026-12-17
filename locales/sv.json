@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "skrivbordsmiljön lät inte MixMusic starta vid inloggning: tillåt den att köras i bakgrunden i systemets inställningar för appar och slå sedan på det här igen",
   "desktopSettingsAutostartStays": "skrivbordsmiljön startar fortfarande MixMusic vid inloggning",
   "desktopSettingsBackgroundDenied": "Skrivbordet låter inte MixMusic köras i bakgrunden, så Stäng till systemfältet är avstängt igen. Tillåt det i systemets appinställningar och slå sedan på det igen.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Skrivbordet låter inte MixMusic köras i bakgrunden, så om du stänger fönstret avslutas MixMusic. Stäng till systemfältet gick inte att stänga av: {error}",
   "desktopSettingsBackgroundReason": "MixMusic fortsätter spela i systemfältet när du stänger fönstret",
   "desktopSettingsDiscordAbout": "Medan Discord körs visar din profil vad du lyssnar på: du väljer rader, omslag, tid och knapp.",
   "desktopSettingsDiscordAboutFlatpak": "Medan Discord körs visar din profil vad du lyssnar på: du väljer rader, omslag, tid och knapp. I Flatpak nås en Discord som installerats på annat sätt bara om den redan körde när MixMusic startade.",

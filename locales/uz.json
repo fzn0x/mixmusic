@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "ish stoli MixMusic-ga kirishda ishga tushishga ruxsat bermadi: tizimingizning ilovalar sozlamalarida unga fonda ishlashga ruxsat bering, soʻng buni qayta yoqing",
   "desktopSettingsAutostartStays": "ish stoli MixMusic-ni hali ham kirishda ishga tushiradi",
   "desktopSettingsBackgroundDenied": "Ish stoli MixMusic-ni fonda ishlashiga ruxsat bermaydi, shuning uchun Tizim tepsisiga yopish yana oʻchirildi. Tizimingizning ilova sozlamalarida ruxsat bering, soʻng uni yoqing.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Ish stoli MixMusic-ni fonda ishlashiga ruxsat bermaydi, shuning uchun oynani yopsangiz MixMusic chiqib ketadi. Tizim tepsisiga yopish oʻchirilmadi: {error}",
   "desktopSettingsBackgroundReason": "Oynasini yopganingizda MixMusic tizim tepsisida ijroni davom ettiradi",
   "desktopSettingsDiscordAbout": "Discord ishlab turganda profilingizda nima tinglayotganingiz koʻrinadi: qatorlarini, muqovasini, vaqtini va tugmasini oʻzingiz tanlaysiz.",
   "desktopSettingsDiscordAboutFlatpak": "Discord ishlab turganda profilingizda nima tinglayotganingiz koʻrinadi: qatorlarini, muqovasini, vaqtini va tugmasini oʻzingiz tanlaysiz. Flatpak'da boshqacha o'rnatilgan Discord'ga faqat MixMusic ishga tushganda u allaqachon ishlayotgan bo'lsa ulanadi.",

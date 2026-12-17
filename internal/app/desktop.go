@@ -305,11 +305,12 @@ func (a *App) trayMenu() []*mygo.MenuItem {
 }
 
 // closeHides tells whether closing the main window hides it in the tray:
-// with close to the tray on, a tray, and a desktop that shows its icon,
-// where the window comes back. The host may come and go, so it is asked
-// as the window closes (#1294).
+// with close to the tray on, a tray, a desktop that lets MixMusic run in
+// the background, and one that shows its icon, where the window comes
+// back. The host may come and go, so it is asked as the window closes
+// (#1294).
 func (a *App) closeHides() bool {
-	return a.hasTray() && a.settings.Get().CloseToTray && !a.quitting.Load() && trayHost()
+	return a.hasTray() && a.settings.Get().CloseToTray && !a.backgroundAsks.refused.Load() && !a.quitting.Load() && trayHost()
 }
 
 // hasTray tells whether the tray icon was added.

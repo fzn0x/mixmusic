@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "töölaud ei lubanud MixMusicul sisselogimisel käivituda: luba sellel süsteemi rakenduseseadetes taustal töötada ja lülita see uuesti sisse",
   "desktopSettingsAutostartStays": "töölaud käivitab MixMusicu sisselogimisel endiselt",
   "desktopSettingsBackgroundDenied": "Töölaud ei luba MixMusicul taustal töötada, seega on valik „Sulge salvealale“ jälle välja lülitatud. Luba see süsteemi rakenduseseadetes ja lülita siis uuesti sisse.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Töölaud ei luba MixMusicul taustal töötada, seega akna sulgemine sulgeb MixMusicu. Valikut „Sulge salvealale“ ei saanud välja lülitada: {error}",
   "desktopSettingsBackgroundReason": "MixMusic mängib akna sulgemisel salvealal edasi",
   "desktopSettingsDiscordAbout": "Kui Discord töötab, ütleb sinu profiil, mida kuulad: sina valid selle read, kaanepildi, aja ja nupu.",
   "desktopSettingsDiscordAboutFlatpak": "Kui Discord töötab, ütleb sinu profiil, mida kuulad: sina valid selle read, kaanepildi, aja ja nupu. Flatpakis leitakse muul viisil paigaldatud Discord ainult siis, kui see töötas juba MixMusicu käivitumisel.",

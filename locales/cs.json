@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "pracovní prostředí nedovolilo spouštět MixMusic při přihlášení: povolte mu běh na pozadí v nastavení aplikací vašeho systému a pak tuto možnost zapněte znovu",
   "desktopSettingsAutostartStays": "pracovní prostředí stále spouští MixMusic při přihlášení",
   "desktopSettingsBackgroundDenied": "Pracovní prostředí nedovoluje MixMusic běžet na pozadí, takže volba „Zavřít do oznamovací oblasti“ se zase vypnula. Povolte mu to v nastavení aplikací systému a pak ji znovu zapněte.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Pracovní prostředí nedovoluje MixMusic běžet na pozadí, takže zavření okna ukončí MixMusic. Volbu „Zavřít do oznamovací oblasti“ se nepodařilo vypnout: {error}",
   "desktopSettingsBackgroundReason": "MixMusic po zavření okna hraje dál v oznamovací oblasti",
   "desktopSettingsDiscordAbout": "Dokud běží Discord, váš profil ukazuje, co posloucháte: řádky, obal, čas i tlačítko si zvolíte sami.",
   "desktopSettingsDiscordAboutFlatpak": "Dokud běží Discord, váš profil ukazuje, co posloucháte: řádky, obal, čas i tlačítko si zvolíte sami. Ve Flatpaku se k Discordu nainstalovanému jinak dostane jen tehdy, pokud už běžel, když se MixMusic spustil.",

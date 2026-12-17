@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "o ambiente de trabalho não deixou o MixMusic iniciar com o sistema: permita que seja executado em segundo plano nas definições de aplicações do seu sistema e ative esta opção novamente",
   "desktopSettingsAutostartStays": "o ambiente de trabalho continua a iniciar o MixMusic com o sistema",
   "desktopSettingsBackgroundDenied": "O ambiente de trabalho não deixa o MixMusic correr em segundo plano, por isso Fechar para a área de notificação voltou a ficar desativado. Permita-o nas definições de aplicações do sistema e depois active-o.",
+  "desktopSettingsBackgroundDeniedUnsaved": "O ambiente de trabalho não deixa o MixMusic correr em segundo plano, por isso fechar a janela encerra o MixMusic. Não foi possível desativar Fechar para a área de notificação: {error}",
   "desktopSettingsBackgroundReason": "O MixMusic continua a reproduzir na área de notificação quando fecha a janela",
   "desktopSettingsDiscordAbout": "Enquanto o Discord estiver em execução, o seu perfil diz o que ouve: escolhe as linhas, a capa, o tempo e o botão.",
   "desktopSettingsDiscordAboutFlatpak": "Enquanto o Discord estiver em execução, o seu perfil diz o que ouve: escolhe as linhas, a capa, o tempo e o botão. No Flatpak, um Discord instalado de outra forma só é alcançado se já estava em execução quando o MixMusic arrancou.",

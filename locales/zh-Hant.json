@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "桌面環境不允許 MixMusic 在登入時啟動：請在系統的應用程式設定中允許它在背景執行，然後再次開啟這項設定",
   "desktopSettingsAutostartStays": "桌面環境仍會在登入時啟動 MixMusic",
   "desktopSettingsBackgroundDenied": "桌面環境不允許 MixMusic 在背景執行，因此關閉時縮到系統匣已再次關閉。請在系統的應用程式設定中允許它，然後再次開啟此項。",
+  "desktopSettingsBackgroundDeniedUnsaved": "桌面環境不允許 MixMusic 在背景執行，因此關閉視窗會結束 MixMusic。無法關閉「關閉時縮到系統匣」：{error}",
   "desktopSettingsBackgroundReason": "關閉 MixMusic 的視窗後，它會在系統匣中繼續播放",
   "desktopSettingsDiscordAbout": "Discord 執行時，你的個人檔案會顯示你在聽什麼：顯示的文字、封面、時間和按鈕都由你決定。",
   "desktopSettingsDiscordAboutFlatpak": "Discord 執行時，你的個人檔案會顯示你在聽什麼：顯示的文字、封面、時間和按鈕都由你決定。在 Flatpak 中，以其他方式安裝的 Discord 只有在 MixMusic 啟動時已在執行才能連上。",

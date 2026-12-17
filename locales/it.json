@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "il desktop non ha consentito a MixMusic di avviarsi all’accesso: consentigli di funzionare in background nelle impostazioni delle app del sistema, poi riattiva questa opzione",
   "desktopSettingsAutostartStays": "il desktop avvia ancora MixMusic all’accesso",
   "desktopSettingsBackgroundDenied": "Il desktop non consente a MixMusic di funzionare in background, quindi «Chiudi nell’area di notifica» è di nuovo disattivato. Consentilo nelle impostazioni delle app del sistema, poi riattivalo.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Il desktop non consente a MixMusic di funzionare in background, quindi chiudere la finestra chiude MixMusic. Impossibile disattivare «Chiudi nell’area di notifica»: {error}",
   "desktopSettingsBackgroundReason": "MixMusic continua a suonare nell’area di notifica quando ne chiudi la finestra",
   "desktopSettingsDiscordAbout": "Mentre Discord è in esecuzione, il tuo profilo dice cosa ascolti: scegli tu le righe, la copertina, il tempo e il pulsante.",
   "desktopSettingsDiscordAboutFlatpak": "Mentre Discord è in esecuzione, il tuo profilo dice cosa ascolti: scegli tu le righe, la copertina, il tempo e il pulsante. Nel Flatpak, un Discord installato in altro modo si raggiunge solo se era già in esecuzione all'avvio di MixMusic.",

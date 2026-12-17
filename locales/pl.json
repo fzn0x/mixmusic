@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "środowisko pulpitu nie pozwoliło uruchamiać MixMusic przy logowaniu: zezwól mu na działanie w tle w ustawieniach aplikacji systemu, a potem włącz to ponownie",
   "desktopSettingsAutostartStays": "środowisko pulpitu nadal uruchamia MixMusic przy logowaniu",
   "desktopSettingsBackgroundDenied": "Pulpit nie pozwala MixMusic działać w tle, więc Zamykaj do zasobnika znów jest wyłączone. Zezwól na to w ustawieniach aplikacji systemu, a potem włącz tę opcję.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Pulpit nie pozwala MixMusic działać w tle, więc zamknięcie okna zakończy MixMusic. Nie udało się wyłączyć opcji Zamykaj do zasobnika: {error}",
   "desktopSettingsBackgroundReason": "MixMusic gra dalej w zasobniku po zamknięciu jego okna",
   "desktopSettingsDiscordAbout": "Gdy Discord działa, twój profil pokazuje, czego słuchasz: wybierasz jego wiersze, okładkę, czas i przycisk.",
   "desktopSettingsDiscordAboutFlatpak": "Gdy Discord działa, twój profil pokazuje, czego słuchasz: wybierasz jego wiersze, okładkę, czas i przycisk. We Flatpaku Discord zainstalowany w inny sposób jest osiągalny tylko wtedy, gdy działał już w chwili uruchomienia MixMusic.",

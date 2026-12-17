@@ -2,7 +2,9 @@ package app
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -12,6 +14,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/portal"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/store"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -202,9 +205,55 @@ func TestCloseHidesWhereTheTrayShows(t *testing.T) {
 		t.Error("closing hid the window while no host shows the tray icon")
 	}
 	host = true
+	a.backgroundAsks.refused.Store(true)
+	if a.closeHides() {
+		t.Error("closing hid the window while the desktop refused to let MixMusic run in the background")
+	}
+	a.backgroundAsks.refused.Store(false)
 	a.quitting.Store(true)
 	if a.closeHides() {
 		t.Error("closing hid the window as MixMusic quits")
+	}
+}
+
+// A refusal whose setting can't be saved off leaves Close to the tray on,
+// and says so, with why: closing the window quits all the same (#1294).
+func TestRefusalUnsavedSaysSo(t *testing.T) {
+	host := true
+	saved := trayHost
+	trayHost = func() bool { return host }
+	t.Cleanup(func() { trayHost = saved })
+	told := make(chan player.Notice, 4)
+	savedTell := tellDesktop
+	tellDesktop = func(_ *App, n player.Notice) { told <- n }
+	t.Cleanup(func() { tellDesktop = savedTell })
+	dir := filepath.Join(t.TempDir(), "data")
+	on := settings.Default()
+	on.CloseToTray = true
+	file, err := store.Open(filepath.Join(dir, "settings.json"), on)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A file where the folder of settings.json was: nothing saves there.
+	if err := os.RemoveAll(dir); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dir, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	a := &App{settings: file, tray: &mygo.Tray{}}
+	a.backgroundAsks.refused.Store(true)
+	a.backgroundDenied()
+	n := <-told
+	unsaved := locales.DesktopSettingsBackgroundDeniedUnsaved("")
+	if !n.Error || n.Message == unsaved || !strings.HasPrefix(n.Message, unsaved) {
+		t.Errorf("told %+v, want %q and why", n, unsaved)
+	}
+	if !a.settings.Get().CloseToTray {
+		t.Error("Close to the tray went off, unsaved")
+	}
+	if a.closeHides() {
+		t.Error("closing hid the window the desktop won't let run in the background")
 	}
 }
 
@@ -293,6 +342,9 @@ func TestSupersededRefusalKeepsTheNewerChoice(t *testing.T) {
 	if !a.settings.Get().CloseToTray {
 		t.Error("an older request's refusal turned the newer choice off")
 	}
+	if !a.backgroundAsks.refused.Load() {
+		t.Error("closing hides the window while the desktop's last answer was no")
+	}
 	select {
 	case n := <-told:
 		t.Errorf("an older request's refusal told %+v", n)
@@ -302,6 +354,9 @@ func TestSupersededRefusalKeepsTheNewerChoice(t *testing.T) {
 	// The second request's answer is taken once it lets the portal go.
 	background.Lock()
 	defer background.Unlock()
+	if a.backgroundAsks.refused.Load() {
+		t.Error("closing still quits once the desktop let MixMusic run in the background")
+	}
 	if !a.settings.Get().CloseToTray || len(told) != 0 {
 		t.Errorf("the newer request let MixMusic run in the background: Close to the tray %v, %d notices", a.settings.Get().CloseToTray, len(told))
 	}

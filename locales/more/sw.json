@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "eneo-kazi halikuiruhusu MixMusic kuanza unapoingia kwenye kompyuta: iruhusu ifanye kazi chinichini katika mipangilio ya programu ya mfumo wako, kisha uwashe hii tena",
   "desktopSettingsAutostartStays": "eneo-kazi bado huanzisha MixMusic unapoingia kwenye kompyuta",
   "desktopSettingsBackgroundDenied": "Eneo-kazi halikuiruhusu MixMusic kufanya kazi chinichini, kwa hiyo Funga hadi kwenye trei imezimwa tena. Iruhusu katika mipangilio ya programu ya mfumo wako, kisha uiwashe.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Eneo-kazi halikuiruhusu MixMusic kufanya kazi chinichini, kwa hiyo kufunga dirisha kutaondoa MixMusic. Imeshindwa kuzima Funga hadi kwenye trei: {error}",
   "desktopSettingsBackgroundReason": "MixMusic huendelea kucheza kwenye trei unapofunga dirisha lake",
   "desktopSettingsDiscordAbout": "Discord ikiwa inafanya kazi, wasifu wako unaonyesha unachosikiliza: unachagua mistari yake, jalada, muda na kitufe.",
   "desktopSettingsDiscordAboutFlatpak": "Discord ikiwa inafanya kazi, wasifu wako unaonyesha unachosikiliza: unachagua mistari yake, jalada, muda na kitufe. Katika Flatpak, Discord iliyosakinishwa kwa njia nyingine hufikiwa tu ikiwa ilikuwa inaendeshwa tayari MixMusic ilipoanza.",

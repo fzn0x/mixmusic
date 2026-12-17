@@ -136,12 +136,17 @@ type backgroundAsks struct {
 	// gen counts the changes of Close to the tray: the answer to a request
 	// that a newer change of the setting superseded leaves it as it is.
 	gen atomic.Uint64
+	// refused is set while the desktop's last answer was no. Closing the
+	// window quits then, whatever the setting says: one that couldn't be
+	// saved off stays on.
+	refused atomic.Bool
 }
 
 // runInBackground asks, beside the main thread, to let MixMusic play on in
 // the tray, where close to the tray is on. A desktop that refuses is told
-// to the listener, and the setting goes back off: a window closed to the
-// tray would stop the music (#1294). A refusal that comes once the user
+// to the listener, closing the window quits until it allows it, and the
+// setting goes back off: a window closed to the tray would stop the music
+// (#1294). A refusal that comes once the user
 // turned the setting off, or off and on again, changes nothing: the
 // request of the newer choice answers it.
 func (a *App) runInBackground() {
@@ -152,11 +157,16 @@ func (a *App) runInBackground() {
 		background.Lock()
 		defer background.Unlock()
 		err := keepInBackgroundLocked()
+		denied := errors.Is(err, errBackgroundDenied)
+		if err == nil || denied {
+			// The desktop's last answer holds, whichever choice asked.
+			a.backgroundAsks.refused.Store(denied)
+		}
 		if err == nil {
 			return
 		}
 		log.Printf("mixmusic: %v", err)
-		if !errors.Is(err, errBackgroundDenied) {
+		if !denied {
 			return
 		}
 		if a.backgroundAsks.gen.Load() != gen {
@@ -167,11 +177,14 @@ func (a *App) runInBackground() {
 	}()
 }
 
-// backgroundDenied turns Close to the tray off, and says why.
+// backgroundDenied turns Close to the tray off, and says why. Where the
+// settings can't be saved, the setting stays on, and the notice says so:
+// closing the window quits all the same (refused).
 func (a *App) backgroundDenied() {
-	p := &Preferences{a}
-	if _, err := p.Update(func(s *settings.Settings) { s.CloseToTray = false }); err != nil {
+	message := locales.DesktopSettingsBackgroundDenied()
+	if _, err := (&Preferences{a}).Update(func(s *settings.Settings) { s.CloseToTray = false }); err != nil {
 		log.Printf("mixmusic: turning close to the tray off: %v", err)
+		message = locales.DesktopSettingsBackgroundDeniedUnsaved(ErrorText(err))
 	}
-	tellDesktop(a, player.Notice{Message: locales.DesktopSettingsBackgroundDenied(), Error: true})
+	tellDesktop(a, player.Notice{Message: message, Error: true})
 }

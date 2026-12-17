@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "desktopul nu i-a permis lui MixMusic să pornească la conectare: permite-i să ruleze în fundal în setările sistemului pentru aplicații, apoi activează din nou opțiunea",
   "desktopSettingsAutostartStays": "desktopul încă pornește MixMusic la conectare",
   "desktopSettingsBackgroundDenied": "Desktopul nu îi permite lui MixMusic să ruleze în fundal, așa că Închide în zona de notificare este din nou dezactivat. Permite-i asta în setările aplicațiilor din sistem, apoi activează-l.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Desktopul nu îi permite lui MixMusic să ruleze în fundal, așa că închiderea ferestrei oprește MixMusic. Închide în zona de notificare nu a putut fi dezactivat: {error}",
   "desktopSettingsBackgroundReason": "MixMusic continuă să redea în zona de notificare când îi închizi fereastra",
   "desktopSettingsDiscordAbout": "Cât timp rulează Discord, profilul tău spune ce asculți: tu alegi rândurile, coperta, ora și butonul.",
   "desktopSettingsDiscordAboutFlatpak": "Cât timp rulează Discord, profilul tău spune ce asculți: tu alegi rândurile, coperta, ora și butonul. În Flatpak, un Discord instalat în alt mod este găsit doar dacă rula deja când a pornit MixMusic.",

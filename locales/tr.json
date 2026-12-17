@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "masaüstü, MixMusic'in oturum açıldığında başlamasına izin vermedi: sisteminizin uygulama ayarlarında arka planda çalışmasına izin verin, sonra bunu yeniden açın",
   "desktopSettingsAutostartStays": "masaüstü MixMusic'i oturum açıldığında hâlâ başlatıyor",
   "desktopSettingsBackgroundDenied": "Masaüstü MixMusic'in arka planda çalışmasına izin vermiyor, bu yüzden Tepsiye kapat yeniden kapandı. Sisteminizin uygulama ayarlarında buna izin verin, sonra açın.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Masaüstü MixMusic'in arka planda çalışmasına izin vermiyor, bu yüzden pencereyi kapatmak MixMusic'ten çıkar. “Tepsiye kapat” ayarı kapatılamadı: {error}",
   "desktopSettingsBackgroundReason": "MixMusic, penceresini kapattığınızda tepside çalmaya devam eder",
   "desktopSettingsDiscordAbout": "Discord çalışırken profiliniz ne dinlediğinizi söyler: satırlarını, kapağını, süresini ve düğmesini siz seçersiniz.",
   "desktopSettingsDiscordAboutFlatpak": "Discord çalışırken profiliniz ne dinlediğinizi söyler: satırlarını, kapağını, süresini ve düğmesini siz seçersiniz. Flatpak'te başka yolla kurulmuş bir Discord'a yalnızca MixMusic başladığında zaten çalışıyorsa ulaşılır.",

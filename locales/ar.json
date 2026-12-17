@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "لم يسمح سطح المكتب لـ MixMusic بالبدء عند تسجيل الدخول: اسمح له بالعمل في الخلفية من إعدادات التطبيقات في نظامك، ثم فعّل هذا مجددًا",
   "desktopSettingsAutostartStays": "لا يزال سطح المكتب يبدأ MixMusic عند تسجيل الدخول",
   "desktopSettingsBackgroundDenied": "سطح المكتب لا يسمح لـ MixMusic بالعمل في الخلفية، لذا أُطفئ «الإغلاق إلى صينية النظام» مجددًا. اسمح له بذلك في إعدادات التطبيقات في نظامك، ثم فعّله.",
+  "desktopSettingsBackgroundDeniedUnsaved": "سطح المكتب لا يسمح لـ MixMusic بالعمل في الخلفية، فإغلاق النافذة يُنهي MixMusic. تعذّر إطفاء «الإغلاق إلى صينية النظام»: {error}",
   "desktopSettingsBackgroundReason": "يواصل MixMusic التشغيل في صينية النظام عند إغلاق نافذته",
   "desktopSettingsDiscordAbout": "ما دام Discord يعمل، يعرض ملفك الشخصي ما تستمع إليه: وتختار سطوره وغلافه ووقته وزره.",
   "desktopSettingsDiscordAboutFlatpak": "ما دام Discord يعمل، يعرض ملفك الشخصي ما تستمع إليه: وتختار سطوره وغلافه ووقته وزره. في Flatpak، لا يصل MixMusic إلى Discord المثبّت بأي طريقة أخرى إلا إذا كان يعمل قبل بدء MixMusic.",

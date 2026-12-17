@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "ڈیسک ٹاپ نے MixMusic کو لاگ اِن پر شروع ہونے نہیں دیا: اپنے سسٹم کی ایپس کی ترتیبات میں اسے بیک گراؤنڈ میں چلنے کی اجازت دیں، پھر اسے دوبارہ آن کریں",
   "desktopSettingsAutostartStays": "ڈیسک ٹاپ اب بھی MixMusic کو لاگ اِن پر شروع کرتا ہے",
   "desktopSettingsBackgroundDenied": "ڈیسک ٹاپ MixMusic کو بیک گراؤنڈ میں چلنے نہیں دیتا، اس لیے ٹرے میں بند کریں دوبارہ بند ہو گیا ہے۔ اپنے سسٹم کی ایپس کی ترتیبات میں اسے اجازت دیں، پھر اسے آن کریں۔",
+  "desktopSettingsBackgroundDeniedUnsaved": "ڈیسک ٹاپ MixMusic کو بیک گراؤنڈ میں چلنے نہیں دیتا، اس لیے ونڈو بند کرنے سے MixMusic بند ہو جائے گا۔ ٹرے میں بند کریں کو بند نہیں کیا جا سکا: {error}",
   "desktopSettingsBackgroundReason": "ونڈو بند کرنے پر MixMusic ٹرے میں چلتا رہتا ہے",
   "desktopSettingsDiscordAbout": "جب تک Discord چل رہا ہو، آپ کی پروفائل بتاتی ہے کہ آپ کیا سن رہے ہیں: اس کی سطریں، کور، وقت اور بٹن آپ چنتے ہیں۔",
   "desktopSettingsDiscordAboutFlatpak": "جب تک Discord چل رہا ہو، آپ کی پروفائل بتاتی ہے کہ آپ کیا سن رہے ہیں: اس کی سطریں، کور، وقت اور بٹن آپ چنتے ہیں۔ Flatpak میں کسی اور طریقے سے انسٹال کیا گیا Discord صرف تب ملتا ہے جب MixMusic کے شروع ہونے پر وہ پہلے سے چل رہا ہو۔",

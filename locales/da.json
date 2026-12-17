@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "skrivebordet lod ikke MixMusic starte ved login: tillad, at den kører i baggrunden, i systemets indstillinger for apps, og slå så dette til igen",
   "desktopSettingsAutostartStays": "skrivebordet starter stadig MixMusic ved login",
   "desktopSettingsBackgroundDenied": "Skrivebordet tillader ikke, at MixMusic kører i baggrunden, så „Luk til meddelelsesområdet“ er slået fra igen. Tillad det i systemets indstillinger for apps, og slå det så til.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Skrivebordet tillader ikke, at MixMusic kører i baggrunden, så når du lukker vinduet, afslutter du MixMusic. „Luk til meddelelsesområdet“ kunne ikke slås fra: {error}",
   "desktopSettingsBackgroundReason": "MixMusic fortsætter med at spille i meddelelsesområdet, når du lukker vinduet",
   "desktopSettingsDiscordAbout": "Mens Discord kører, fortæller din profil, hvad du lytter til: du vælger linjer, cover, tid og knap.",
   "desktopSettingsDiscordAboutFlatpak": "Mens Discord kører, fortæller din profil, hvad du lytter til: du vælger linjer, cover, tid og knap. I Flatpak nås en Discord, der er installeret på anden vis, kun hvis den allerede kørte, da MixMusic startede.",

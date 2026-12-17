@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "tebur bai bar MixMusic ya fara idan an shiga kwamfuta ba: ba shi izinin aiki a bayan fage a saitunan manhajoji na tsarinka, sannan ka sake kunna wannan",
   "desktopSettingsAutostartStays": "tebur yana ci gaba da fara MixMusic idan an shiga kwamfuta",
   "desktopSettingsBackgroundDenied": "Tebur ba ya barin MixMusic ya yi aiki a bayan fage, don haka “Rufe zuwa tray” ya sake kashewa. Ba shi izini a saitunan manhajoji na tsarinka, sannan ka sake kunna shi.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Tebur ba ya barin MixMusic ya yi aiki a bayan fage, don haka rufe taga zai fitar da MixMusic. Ba a iya kashe “Rufe zuwa tray” ba: {error}",
   "desktopSettingsBackgroundReason": "MixMusic yana ci gaba da kunnawa a tray idan ka rufe tagarsa",
   "desktopSettingsDiscordAbout": "Yayin da Discord yake aiki, bayananka suna faɗin abin da kake saurare: kai ne kake zaɓar layukansa, murfi, lokaci da maɓalli.",
   "desktopSettingsDiscordAboutFlatpak": "Yayin da Discord yake aiki, bayananka suna faɗin abin da kake saurare: kai ne kake zaɓar layukansa, murfi, lokaci da maɓalli. A cikin Flatpak, Discord da aka shigar ta wata hanya ana samunsa ne kawai idan yana gudana tun kafin MixMusic ya fara.",

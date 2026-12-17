@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "hindi pinayagan ng desktop na magsimula ang MixMusic sa pag-login: payagan itong tumakbo sa background sa mga setting ng app ng system mo, saka i-on ulit ito",
   "desktopSettingsAutostartStays": "sinisimulan pa rin ng desktop ang MixMusic sa pag-login",
   "desktopSettingsBackgroundDenied": "Hindi pinapayagan ng desktop na tumakbo sa background ang MixMusic, kaya naka-off muli ang Isara sa tray. Payagan ito sa mga setting ng app ng system mo, saka i-on ulit.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Hindi pinapayagan ng desktop na tumakbo sa background ang MixMusic, kaya isasara ng pagsara ng window ang MixMusic. Hindi ma-off ang Isara sa tray: {error}",
   "desktopSettingsBackgroundReason": "Patuloy na tumutugtog ang MixMusic sa tray kapag isinara mo ang window nito",
   "desktopSettingsDiscordAbout": "Habang tumatakbo ang Discord, sinasabi ng profile mo kung ano ang pinakikinggan mo: ikaw ang pipili ng mga linya, cover, oras at button nito.",
   "desktopSettingsDiscordAboutFlatpak": "Habang tumatakbo ang Discord, sinasabi ng profile mo kung ano ang pinakikinggan mo: ikaw ang pipili ng mga linya, cover, oras at button nito. Sa Flatpak, ang Discord na ini-install sa ibang paraan ay maaabot lang kung tumatakbo na ito nang magsimula ang MixMusic.",

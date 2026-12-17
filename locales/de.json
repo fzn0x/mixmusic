@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "der Desktop hat MixMusic nicht erlaubt, bei der Anmeldung zu starten: Erlaube es in den App-Einstellungen deines Systems, im Hintergrund zu laufen, und schalte das dann erneut ein",
   "desktopSettingsAutostartStays": "der Desktop startet MixMusic weiterhin bei der Anmeldung",
   "desktopSettingsBackgroundDenied": "Der Desktop erlaubt MixMusic nicht, im Hintergrund zu laufen, daher ist „In den Infobereich schließen“ wieder aus. Erlaube es in den App-Einstellungen deines Systems und schalte es dann wieder ein.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Der Desktop erlaubt MixMusic nicht, im Hintergrund zu laufen, daher beendet das Schließen des Fensters MixMusic. „In den Infobereich schließen“ ließ sich nicht ausschalten: {error}",
   "desktopSettingsBackgroundReason": "MixMusic spielt im Infobereich weiter, wenn du sein Fenster schließt",
   "desktopSettingsDiscordAbout": "Solange Discord läuft, zeigt dein Profil, was du hörst: Du wählst Zeilen, Cover, Zeit und Button.",
   "desktopSettingsDiscordAboutFlatpak": "Solange Discord läuft, zeigt dein Profil, was du hörst: Du wählst Zeilen, Cover, Zeit und Button. Im Flatpak wird ein anders installiertes Discord nur erreicht, wenn es schon lief, als MixMusic gestartet wurde.",

@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "namizje MixMusic ni dovolilo zagona ob prijavi: v sistemskih nastavitvah za aplikacije mu dovolite izvajanje v ozadju, nato to znova vklopite",
   "desktopSettingsAutostartStays": "namizje še vedno zažene MixMusic ob prijavi",
   "desktopSettingsBackgroundDenied": "Namizje ne dovoli, da MixMusic teče v ozadju, zato je Zapri v sistemsko vrstico spet izklopljeno. Dovolite mu to v sistemskih nastavitvah za aplikacije in nato to znova vklopite.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Namizje ne dovoli, da MixMusic teče v ozadju, zato zaprtje okna zapre MixMusic. Zapri v sistemsko vrstico ni bilo mogoče izklopiti: {error}",
   "desktopSettingsBackgroundReason": "MixMusic po zaprtju okna še naprej predvaja v sistemski vrstici",
   "desktopSettingsDiscordAbout": "Medtem ko Discord teče, vaš profil pove, kaj poslušate: izberete njegove vrstice, naslovnico, čas in gumb.",
   "desktopSettingsDiscordAboutFlatpak": "Medtem ko Discord teče, vaš profil pove, kaj poslušate: izberete njegove vrstice, naslovnico, čas in gumb. V Flatpaku je Discord, nameščen na drug način, dosegljiv le, če je že deloval, ko se je MixMusic zagnal.",

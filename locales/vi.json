@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "môi trường máy tính không cho MixMusic khởi động khi đăng nhập: hãy cho phép nó chạy nền trong cài đặt ứng dụng của hệ thống, rồi bật lại mục này",
   "desktopSettingsAutostartStays": "môi trường máy tính vẫn khởi động MixMusic khi đăng nhập",
   "desktopSettingsBackgroundDenied": "Môi trường máy tính không cho MixMusic chạy nền, nên Đóng xuống khay hệ thống lại bị tắt. Hãy cho phép trong cài đặt ứng dụng của hệ thống, rồi bật lại.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Môi trường máy tính không cho MixMusic chạy nền, nên đóng cửa sổ sẽ thoát MixMusic. Không thể tắt Đóng xuống khay hệ thống: {error}",
   "desktopSettingsBackgroundReason": "MixMusic tiếp tục phát ở khay hệ thống khi bạn đóng cửa sổ của nó",
   "desktopSettingsDiscordAbout": "Khi Discord đang chạy, hồ sơ của bạn cho biết bạn đang nghe gì: bạn chọn các dòng, ảnh bìa, thời gian và nút của nó.",
   "desktopSettingsDiscordAboutFlatpak": "Khi Discord đang chạy, hồ sơ của bạn cho biết bạn đang nghe gì: bạn chọn các dòng, ảnh bìa, thời gian và nút của nó. Trong Flatpak, Discord cài theo cách khác chỉ kết nối được nếu nó đã chạy từ trước khi MixMusic khởi động.",

@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "데스크톱에서 MixMusic이 로그인 시 시작되도록 허용하지 않았습니다. 시스템의 앱 설정에서 백그라운드 실행을 허용한 후 이 기능을 다시 켜세요",
   "desktopSettingsAutostartStays": "데스크톱에서 여전히 로그인 시 MixMusic을 시작합니다",
   "desktopSettingsBackgroundDenied": "데스크톱이 MixMusic의 백그라운드 실행을 허용하지 않아 “트레이로 닫기”가 다시 꺼졌습니다. 시스템의 앱 설정에서 허용한 후 이 기능을 다시 켜 주세요.",
+  "desktopSettingsBackgroundDeniedUnsaved": "데스크톱이 MixMusic의 백그라운드 실행을 허용하지 않아 창을 닫으면 MixMusic이 종료됩니다. “트레이로 닫기”를 끄지 못했습니다: {error}",
   "desktopSettingsBackgroundReason": "창을 닫아도 MixMusic이 트레이에서 계속 재생됩니다",
   "desktopSettingsDiscordAbout": "Discord가 실행되는 동안 프로필에 듣고 있는 음악이 표시됩니다. 표시할 줄, 커버, 시간, 버튼을 선택할 수 있습니다.",
   "desktopSettingsDiscordAboutFlatpak": "Discord가 실행되는 동안 프로필에 듣고 있는 음악이 표시됩니다. 표시할 줄, 커버, 시간, 버튼을 선택할 수 있습니다. Flatpak에서는 다른 방식으로 설치한 Discord가 MixMusic이 시작될 때 이미 실행 중이었을 때만 연결됩니다.",

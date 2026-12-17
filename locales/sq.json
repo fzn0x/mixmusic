@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "desktopi nuk e lejoi MixMusic të niset me hyrjen në sistem: lejojeni të punojë në sfond te cilësimet e sistemit tuaj për aplikacionet, pastaj aktivizojeni sërish këtë",
   "desktopSettingsAutostartStays": "desktopi ende e nis MixMusic me hyrjen në sistem",
   "desktopSettingsBackgroundDenied": "Desktopi nuk e lejon MixMusic të punojë në sfond, ndaj Mbylle në tabaka u çaktivizua sërish. Lejojeni te cilësimet e aplikacioneve të sistemit tuaj, pastaj aktivizojeni.",
+  "desktopSettingsBackgroundDeniedUnsaved": "Desktopi nuk e lejon MixMusic të punojë në sfond, ndaj mbyllja e dritares e mbyll MixMusic. Mbylle në tabaka nuk u çaktivizua dot: {error}",
   "desktopSettingsBackgroundReason": "MixMusic vazhdon të luajë në tabaka kur mbyllni dritaren e tij",
   "desktopSettingsDiscordAbout": "Sa kohë Discord është në punë, profili juaj tregon çfarë dëgjoni: ju zgjidhni rreshtat, kopertinën, kohën dhe butonin e tij.",
   "desktopSettingsDiscordAboutFlatpak": "Sa kohë Discord është në punë, profili juaj tregon çfarë dëgjoni: ju zgjidhni rreshtat, kopertinën, kohën dhe butonin e tij. Në Flatpak, një Discord i instaluar në mënyrë tjetër arrihet vetëm nëse po punonte kur nisi MixMusic.",

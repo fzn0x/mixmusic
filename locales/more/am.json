@@ -951,6 +951,7 @@
   "desktopSettingsAutostartRefused": "ዴስክቶፑ MixMusic ሲገቡ እንዲጀምር አልፈቀደም፦ በሲስተምዎ የመተግበሪያዎች ቅንብሮች ውስጥ ከበስተጀርባ እንዲሠራ ይፍቀዱለት፣ ከዚያ ይህን እንደገና ያብሩ",
   "desktopSettingsAutostartStays": "ዴስክቶፑ አሁንም MixMusic ን ሲገቡ ያስጀምረዋል",
   "desktopSettingsBackgroundDenied": "ዴስክቶፑ MixMusic በበስተጀርባ እንዲሠራ አይፈቅድም፤ ስለዚህ «ወደ ትሬይ ዝጋ» እንደገና ጠፍቷል። በሲስተምዎ የመተግበሪያዎች ቅንብሮች ይፍቀዱለት፣ ከዚያ መልሰው ያብሩት።",
+  "desktopSettingsBackgroundDeniedUnsaved": "ዴስክቶፑ MixMusic በበስተጀርባ እንዲሠራ አይፈቅድም፤ ስለዚህ መስኮቱን መዝጋት MixMusic ን ያቋርጣል። «ወደ ትሬይ ዝጋ»ን ማጥፋት አልተቻለም፦ {error}",
   "desktopSettingsBackgroundReason": "መስኮቱን ሲዘጉ MixMusic በትሬይ ውስጥ መጫወቱን ይቀጥላል",
   "desktopSettingsDiscordAbout": "Discord እየሠራ ሳለ መገለጫዎ የሚያዳምጡትን ይናገራል፦ መስመሮቹን፣ ሽፋኑን፣ ሰዓቱንና አዝራሩን እርስዎ ይመርጣሉ።",
   "desktopSettingsDiscordAboutFlatpak": "Discord እየሠራ ሳለ መገለጫዎ የሚያዳምጡትን ይናገራል፦ መስመሮቹን፣ ሽፋኑን፣ ሰዓቱንና አዝራሩን እርስዎ ይመርጣሉ። በFlatpak ውስጥ በሌላ መንገድ የተጫነ Discord የሚደረስበት MixMusic ሲጀምር ቀድሞውኑ እየሮጠ ከነበረ ብቻ ነው።",

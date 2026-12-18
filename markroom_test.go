@@ -2,11 +2,14 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/stream"
@@ -229,5 +232,43 @@ func TestMarkColumnKeptAcrossSongs(t *testing.T) {
 	}
 	if s.markRooms[at] != kept {
 		t.Errorf("a new song changed the list's kept answer: %+v, want %+v", s.markRooms[at], kept)
+	}
+}
+
+// TestMarkColumnWhenMatchesChange draws a list of Spotify songs, one of
+// whose recordings is cached, as matches.json keeps it (#1370), then drops
+// that match, as the song menu's item that finds another match does: the
+// matches change with no change to the cache, and the list looks again and
+// lets the column go. Matches learned, as saving the list to YouTube Music
+// learns them, move the same version the other way.
+func TestMarkColumnWhenMatchesChange(t *testing.T) {
+	s := newTestShellOf(t, func(o *app.Options) {
+		found := `{"spotify:cached": {"id": "yt:ccccccccccc", "source": "youtube", "title": "Cached"}}`
+		if err := os.WriteFile(filepath.Join(o.CacheDir, "matches.json"), []byte(found), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	})
+	c := stream.NewCache(t.TempDir(), 1<<20)
+	t.Cleanup(c.Close)
+	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
+	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+		return snap.Has("ccccccccccc")
+	})
+	list := markRoomList(-1)
+	for i := range list {
+		list[i].ID = fmt.Sprintf("spotify:%011d", i)
+		list[i].Source = media.SourceSpotify
+	}
+	list[200] = testTrack("spotify:cached", "Cached song", "Artist", "Cached album", media.SourceSpotify)
+	none := firstAlbumX(t, s, "none", markRoomList(-1), false)
+	if marked := firstAlbumX(t, s, "spotify", list, false); marked >= none {
+		t.Fatalf("a list with a matched, cached song kept no mark column: album at %v, as with none (%v)", marked, none)
+	}
+
+	if err := s.svc.Player.ForgetMatch("spotify:cached"); err != nil {
+		t.Fatal(err)
+	}
+	if x := firstAlbumX(t, s, "spotify", list, false); x != none {
+		t.Errorf("a list whose only cached song lost its match kept the mark column: album at %v, want %v", x, none)
 	}
 }

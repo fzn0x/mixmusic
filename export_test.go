@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -105,6 +106,26 @@ func TestExportFromBar(t *testing.T) {
 	slices.Sort(got)
 	if want := []string{"Ola Brine - Gulls at Dawn.opus", "Ola Brine - Lighthouse Keeper.opus"}; !slices.Equal(got, want) {
 		t.Errorf("the folder holds %q, want %q", got, want)
+	}
+}
+
+// TestExportCountInSpanish tells a computer's export of two tracks in
+// words that agree with the count, in Spanish "Exportando 2 pistas a …"
+// and "2 pistas exportadas a …", not the messages for a track's title,
+// "2 pistas exportado a …" (#1384).
+func TestExportCountInSpanish(t *testing.T) {
+	s, tt, dir, _ := exportShell(t)
+	was := i18n.Locale()
+	i18n.SetLocaleFunc(func() string { return "es" })
+	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
+
+	s.exportTo(exportTracks, dir, "")
+	if got, want := s.keyedToasts[len(s.keyedToasts)-1].Title, "Exportando 2 pistas a "+dir+"…"; got != want {
+		t.Errorf("the export starts with %q, want %q", got, want)
+	}
+	until(t, s, tt, "the export", func() bool { return tt.HasText("2 pistas exportadas a " + dir) })
+	if tt.HasText("2 pistas exportado ") {
+		t.Error("the toast says 2 pistas exportado")
 	}
 }
 

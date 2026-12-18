@@ -467,3 +467,40 @@ func TestTrackCacheKeysVariants(t *testing.T) {
 		})
 	}
 }
+
+// TestMatchesVersion counts the matches learned: a new one moves it, and
+// TrackCacheKeys then reads the recording matched; a System with no app
+// says 0.
+func TestMatchesVersion(t *testing.T) {
+	if v := (*System)(nil).MatchesVersion(); v != 0 {
+		t.Errorf("no System: version %d, want 0", v)
+	}
+	dir := t.TempDir()
+	a, err := New(Options{
+		DataDir:     filepath.Join(dir, "data"),
+		CacheDir:    filepath.Join(dir, "cache"),
+		Builtin:     builtin.FS,
+		Version:     "test",
+		ProblemWait: -1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(a.Close)
+	sys := &System{a}
+
+	sp := media.Track{ID: "spotify:one", Source: media.SourceSpotify, Title: "One"}
+	before := sys.MatchesVersion()
+	if _, key := sys.TrackCacheKeys(sp, nil, nil, settings.Settings{}); key != "" {
+		t.Fatalf("an unmatched track has the cache key %q", key)
+	}
+	if err := a.matcher.Known.Set(map[string]media.Track{sp.ID: {ID: "yt:ccccccccccc", Source: media.SourceYouTube}}); err != nil {
+		t.Fatal(err)
+	}
+	if after := sys.MatchesVersion(); after == before {
+		t.Errorf("a match learned left the version at %d", after)
+	}
+	if _, key := sys.TrackCacheKeys(sp, nil, nil, settings.Settings{}); key != "ccccccccccc" {
+		t.Errorf("the matched track has the cache key %q, want ccccccccccc", key)
+	}
+}

@@ -1547,7 +1547,7 @@
   "exportSummary": "{dir} ਵਿੱਚ ਐਕਸਪੋਰਟ ਪੂਰਾ ਹੋਇਆ। ਐਕਸਪੋਰਟ ਹੋਏ: {exported}, ਪਹਿਲਾਂ ਤੋਂ ਮੌਜੂਦ: {there}, ਅਸਫਲ: {failed}",
   "exportTracks": "{count, plural, one {# ਗੀਤ} other {# ਗੀਤ}}",
   "exportedPartial": "{total, plural, one {# ਗੀਤ} other {# ਗੀਤਾਂ}} ਵਿੱਚੋਂ {n} {dir} ਵਿੱਚ ਐਕਸਪੋਰਟ ਕੀਤੇ",
-  "exportedTo": "{what} {dir} ਵਿੱਚ ਐਕਸਪੋਰਟ ਕੀਤਾ",
+  "exportedTo": "{what} ਨੂੰ {dir} ਵਿੱਚ ਐਕਸਪੋਰਟ ਕੀਤਾ",
   "exportedTracksTo": "{count, plural, one {# ਗੀਤ {dir} ਵਿੱਚ ਐਕਸਪੋਰਟ ਕੀਤਾ} other {# ਗੀਤ {dir} ਵਿੱਚ ਐਕਸਪੋਰਟ ਕੀਤੇ}}",
   "exportingTo": "{what} {dir} ਵਿੱਚ ਐਕਸਪੋਰਟ ਹੋ ਰਿਹਾ ਹੈ…",
   "exportingTracksTo": "{count, plural, one {# ਗੀਤ {dir} ਵਿੱਚ ਐਕਸਪੋਰਟ ਹੋ ਰਿਹਾ ਹੈ} other {# ਗੀਤ {dir} ਵਿੱਚ ਐਕਸਪੋਰਟ ਹੋ ਰਹੇ ਹਨ}}…",

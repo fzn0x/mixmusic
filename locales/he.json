@@ -1547,7 +1547,7 @@
   "exportSummary": "הייצוא אל {dir} הסתיים. יוצאו: {exported}, כבר היו שם: {there}, נכשלו: {failed}",
   "exportTracks": "{count, plural, one {רצועה אחת} two {# רצועות} other {# רצועות}}",
   "exportedPartial": "יוצאו {n} מתוך {total, plural, one {רצועה אחת} two {# רצועות} other {# רצועות}} אל {dir}",
-  "exportedTo": "{what} יוצא אל {dir}",
+  "exportedTo": "הייצוא של {what} אל {dir} הושלם",
   "exportedTracksTo": "{count, plural, one {רצועה אחת יוצאה} two {# רצועות יוצאו} other {# רצועות יוצאו}} אל {dir}",
   "exportingTo": "מייצא את {what} אל {dir}…",
   "exportingTracksTo": "מייצא {count, plural, one {רצועה אחת} two {# רצועות} other {# רצועות}} אל {dir}…",

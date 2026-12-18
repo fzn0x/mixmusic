@@ -1547,7 +1547,7 @@
   "exportSummary": "{dir} मध्ये एक्सपोर्ट पूर्ण झाले. एक्सपोर्ट झाले: {exported}, आधीपासून होते: {there}, अयशस्वी: {failed}",
   "exportTracks": "{count, plural, one {# ट्रॅक} other {# ट्रॅक}}",
   "exportedPartial": "{total, plural, one {# ट्रॅकपैकी} other {# ट्रॅकपैकी}} {n} {dir} मध्ये एक्सपोर्ट केले",
-  "exportedTo": "{what} {dir} मध्ये एक्सपोर्ट केले",
+  "exportedTo": "{what} चे {dir} मध्ये एक्सपोर्ट पूर्ण झाले",
   "exportedTracksTo": "{count, plural, one {# ट्रॅक} other {# ट्रॅक}} {dir} मध्ये एक्सपोर्ट केले",
   "exportingTo": "{what} {dir} मध्ये एक्सपोर्ट करत आहे…",
   "exportingTracksTo": "{count, plural, one {# ट्रॅक} other {# ट्रॅक}} {dir} मध्ये एक्सपोर्ट करत आहे…",

@@ -1547,7 +1547,7 @@
   "exportSummary": "Экспорт в {dir} завершён. Экспортировано: {exported}, уже было: {there}, ошибок: {failed}",
   "exportTracks": "{count, plural, one {# трек} few {# трека} many {# треков} other {# трека}}",
   "exportedPartial": "Экспортировано {n} из {total, plural, one {# трека} few {# треков} many {# треков} other {# трека}} в {dir}",
-  "exportedTo": "{what} экспортировано в {dir}",
+  "exportedTo": "Экспорт в {dir} завершён: {what}",
   "exportedTracksTo": "{count, plural, one {Экспортирован # трек} few {Экспортировано # трека} many {Экспортировано # треков} other {Экспортировано # трека}} в {dir}",
   "exportingTo": "Экспорт {what} в {dir}…",
   "exportingTracksTo": "{count, plural, one {Экспортируется # трек} few {Экспортируются # трека} many {Экспортируется # треков} other {Экспортируется # трека}} в {dir}…",

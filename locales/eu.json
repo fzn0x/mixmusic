@@ -1547,7 +1547,7 @@
   "exportSummary": "{dir} karpetarako esportazioa amaituta. Esportatuak: {exported}, lehendik zeudenak: {there}, huts egindakoak: {failed}",
   "exportTracks": "{count, plural, one {# pista} other {# pista}}",
   "exportedPartial": "{total, plural, one {# pistatik} other {# pistatik}} {n} esportatu dira hona: {dir}",
-  "exportedTo": "{what} esportatu da hona: {dir}",
+  "exportedTo": "Esportazioa amaituta: {what}, hona: {dir}",
   "exportedTracksTo": "{count, plural, one {# pista esportatu da} other {# pista esportatu dira}} hona: {dir}",
   "exportingTo": "{what} esportatzen hona: {dir}…",
   "exportingTracksTo": "{count, plural, one {# pista} other {# pista}} esportatzen hona: {dir}…",

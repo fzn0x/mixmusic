@@ -1547,7 +1547,7 @@
   "exportSummary": "Export vers {dir} terminé. Exportés : {exported}, déjà présents : {there}, échecs : {failed}",
   "exportTracks": "{count, plural, one {# titre} other {# titres} many {# de titres}}",
   "exportedPartial": "{n} sur {total, plural, one {# titre exporté} other {# titres exportés} many {# de titres exportés}} vers {dir}",
-  "exportedTo": "{what} exporté vers {dir}",
+  "exportedTo": "Exportation de {what} vers {dir} terminée",
   "exportedTracksTo": "{count, plural, one {# titre exporté} other {# titres exportés} many {# de titres exportés}} vers {dir}",
   "exportingTo": "Exportation de {what} vers {dir}…",
   "exportingTracksTo": "Exportation de {count, plural, one {# titre} other {# titres} many {# de titres}} vers {dir}…",

@@ -1547,7 +1547,7 @@
   "exportSummary": "Exportación a {dir} terminada. Exportadas: {exported}, ya estaban: {there}, fallidas: {failed}",
   "exportTracks": "{count, plural, one {# pista} many {# pistas} other {# pistas}}",
   "exportedPartial": "Se exportaron {n} de {total, plural, one {# pista} many {# pistas} other {# pistas}} a {dir}",
-  "exportedTo": "{what} exportado a {dir}",
+  "exportedTo": "Se terminó de exportar {what} a {dir}",
   "exportedTracksTo": "{count, plural, one {# pista exportada} many {# pistas exportadas} other {# pistas exportadas}} a {dir}",
   "exportingTo": "Exportando {what} a {dir}…",
   "exportingTracksTo": "Exportando {count, plural, one {# pista} many {# pistas} other {# pistas}} a {dir}…",

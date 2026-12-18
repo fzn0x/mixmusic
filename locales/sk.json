@@ -1547,7 +1547,7 @@
   "exportSummary": "Export do {dir} dokončený. Exportované: {exported}, už v priečinku: {there}, neúspešné: {failed}",
   "exportTracks": "{count, plural, one {# skladba} few {# skladby} many {# skladby} other {# skladieb}}",
   "exportedPartial": "Exportované: {n} z {total, plural, one {# skladby} few {# skladieb} many {# skladby} other {# skladieb}} do {dir}",
-  "exportedTo": "{what} exportované do {dir}",
+  "exportedTo": "Export do {dir} dokončený: {what}",
   "exportedTracksTo": "{count, plural, one {Exportovaná # skladba} few {Exportované # skladby} many {Exportované # skladby} other {Exportovaných # skladieb}} do {dir}",
   "exportingTo": "Exportuje sa {what} do {dir}…",
   "exportingTracksTo": "{count, plural, one {Exportuje sa # skladba} few {Exportujú sa # skladby} many {Exportuje sa # skladby} other {Exportuje sa # skladieb}} do {dir}…",

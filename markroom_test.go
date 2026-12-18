@@ -12,10 +12,48 @@ import (
 	"github.com/fzn0x/mixmusic/internal/stream"
 )
 
+// markRoomList is 300 tracks, with the cached song at cachedAt when it's
+// not negative.
+func markRoomList(cachedAt int) []media.Track {
+	tracks := make([]media.Track, 300)
+	for i := range tracks {
+		album := "Album " + count(i)
+		if i == 0 {
+			album = "First album"
+		}
+		tracks[i] = testTrack(fmt.Sprintf("yt:%011d", i), "Song "+count(i), "Artist", album, media.SourceYouTube)
+	}
+	if cachedAt >= 0 {
+		tracks[cachedAt] = testTrack("yt:ccccccccccc", "Cached song", "Artist", "Cached album", media.SourceYouTube)
+	}
+	return tracks
+}
+
+// firstAlbumX draws the list keyed key, showing tracks, and tells where
+// its first row's album starts. The column takes its room from the
+// title's, before the album's, so a smaller X tells of the column.
+func firstAlbumX(t *testing.T, s *shell, key string, tracks []media.Track, cachedBuilt bool) float32 {
+	t.Helper()
+	tt := ui.NewTester(func(ctx *ui.Context) {
+		s.trackList(ctx, key, tracks, trackListOptions{album: true})
+	}, 900, 300)
+	tt.Frame()
+	tt.Frame()
+	if _, ok := tt.Find("Cached album"); ok != cachedBuilt {
+		t.Fatalf("the cached row built: %v, want %v", ok, cachedBuilt)
+	}
+	r, ok := tt.Find("First album")
+	if !ok {
+		t.Fatal("the first row's album isn't shown")
+	}
+	return r.X
+}
+
 // TestMarkColumnFromTheWholeList lists 300 tracks with nothing downloaded,
 // of which only the 201st is in the offline cache (#1370): at the top, far
-// from that row, the list keeps the mark column already, so the columns
-// don't move as it scrolls there; a list with none cached keeps none.
+// from that row, the list keeps the mark column already, where a list
+// whose cached row is near the view keeps it, so the columns don't move
+// as it scrolls there; a list with none cached keeps none.
 func TestMarkColumnFromTheWholeList(t *testing.T) {
 	s := newTestShell(t)
 	c := stream.NewCache(t.TempDir(), 1<<20)
@@ -25,45 +63,50 @@ func TestMarkColumnFromTheWholeList(t *testing.T) {
 		return snap.Has("ccccccccccc")
 	})
 
-	list := func(cachedAt int) []media.Track {
-		tracks := make([]media.Track, 300)
-		for i := range tracks {
-			album := "Album " + count(i)
-			if i == 0 {
-				album = "First album"
-			}
-			tracks[i] = testTrack(fmt.Sprintf("yt:%011d", i), "Song "+count(i), "Artist", album, media.SourceYouTube)
-		}
-		if cachedAt >= 0 {
-			tracks[cachedAt] = testTrack("yt:ccccccccccc", "Cached song", "Artist", "Cached album", media.SourceYouTube)
-		}
-		return tracks
+	near := firstAlbumX(t, s, "near", markRoomList(1), true)
+	none := firstAlbumX(t, s, "none", markRoomList(-1), false)
+	if near >= none {
+		t.Fatalf("a list whose cached row is in view kept no mark column: album at %v, as with none cached (%v)", near, none)
 	}
-	firstAlbumX := func(key string, tracks []media.Track) float32 {
-		t.Helper()
-		tt := ui.NewTester(func(ctx *ui.Context) {
-			s.trackList(ctx, key, tracks, trackListOptions{album: true})
-		}, 900, 300)
-		tt.Frame()
-		tt.Frame()
-		if _, ok := tt.Find("Cached album"); ok {
-			t.Fatal("the cached row, 200 rows down, was built at the top of the list")
-		}
-		r, ok := tt.Find("First album")
-		if !ok {
-			t.Fatal("the first row's album isn't shown")
-		}
-		return r.X
+	if far := firstAlbumX(t, s, "far", markRoomList(200), false); far != near {
+		t.Errorf("a list whose only cached row is far from the view has its album at %v, not at %v as when that row is near", far, near)
+	}
+	if again := firstAlbumX(t, s, "none", markRoomList(-1), false); again != none {
+		t.Errorf("a list with none cached moved its album column, %v then %v", none, again)
+	}
+}
+
+// TestMarkColumnAnswerRefreshes draws a list whose 201st song isn't cached,
+// then caches it (#1370): the list, under the same key, takes the mark
+// column; with 5.1 on, a stereo copy is no copy of what plays, and the
+// column goes again.
+func TestMarkColumnAnswerRefreshes(t *testing.T) {
+	s := newTestShell(t)
+	c := stream.NewCache(t.TempDir(), 1<<20)
+	t.Cleanup(c.Close)
+	// Another song keeps the cache from being empty, which needs no look.
+	c.Put("eeeeeeeeeee", "audio/webm", []byte("audio"))
+	s.cacheSnap = waitLocalCache(t, c, "other track", func(snap *stream.CacheSnapshot) bool {
+		return snap.Has("eeeeeeeeeee")
+	})
+
+	none := firstAlbumX(t, s, "none", markRoomList(-1), false)
+	list := markRoomList(200)
+	if before := firstAlbumX(t, s, "far", list, false); before != none {
+		t.Fatalf("a list with none of its songs cached has its album at %v, not at %v", before, none)
 	}
 
-	none := firstAlbumX("none", list(-1))
-	far := firstAlbumX("far", list(200))
-	// The column takes its room from the title's, before the album's.
-	if far >= none {
-		t.Errorf("a list whose only cached row is far from the view kept no mark column at its top: album at %v, as with none cached (%v)", far, none)
+	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
+	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+		return snap.Has("ccccccccccc")
+	})
+	if after := firstAlbumX(t, s, "far", list, false); after >= none {
+		t.Errorf("a list whose 201st song came to be cached kept no mark column: album at %v, as with none cached (%v)", after, none)
 	}
-	if again := firstAlbumX("none", list(-1)); again != none {
-		t.Errorf("a list with none cached moved its album column, %v then %v", none, again)
+
+	s.set.Surround = true
+	if surround := firstAlbumX(t, s, "far", list, false); surround != none {
+		t.Errorf("with 5.1 on, a list whose only cached copy is stereo kept the mark column: album at %v, not %v", surround, none)
 	}
 }
 

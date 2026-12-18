@@ -18,6 +18,9 @@ package main
 
 import (
 	"math"
+	"os"
+	"runtime"
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -126,9 +129,10 @@ func (s *shell) miniVideoItems(m *ui.Menu) {
 // miniPinButton is the pin beside the close button: Keep on top, which
 // lets the mini player and its video window go behind other windows, and
 // is remembered. On an iPad the window is the system's own, which has no
-// such thing.
+// such thing, and Wayland ignores it for a window like this one, so the pin
+// is left out there as Keep on top is.
 func (s *shell) miniPinButton(c *ui.Context, size, glyph float32) {
-	if miniScene() {
+	if miniScene() || !miniCanStayOnTop() {
 		return
 	}
 	on := s.set.MiniOnTop
@@ -137,6 +141,24 @@ func (s *shell) miniPinButton(c *ui.Context, size, glyph float32) {
 		s.set.MiniOnTop = !on
 		s.save()
 	}
+}
+
+// miniCanStayOnTop tells whether the desktop lets the mini player stay above
+// the other windows: Wayland doesn't for an ordinary window. Tests replace it.
+var miniCanStayOnTop = func() bool { return !miniWayland(runtime.GOOS, os.Getenv) }
+
+// miniWayland tells whether goos and the session's environment are a Wayland
+// desktop the window is on: a Wayland session, unless GDK_BACKEND puts it on
+// XWayland, which honours keep-above. GDK_BACKEND is a list GTK tries in
+// order, as x11,wayland: it takes the first that opens, and X11 opens
+// only with a DISPLAY to open, else GTK goes on to Wayland.
+func miniWayland(goos string, env func(string) string) bool {
+	first, rest, list := strings.Cut(env("GDK_BACKEND"), ",")
+	onX11 := strings.TrimSpace(first) == "x11" && (env("DISPLAY") != "" || !list || strings.TrimSpace(rest) == "")
+	if goos != "linux" || onX11 {
+		return false
+	}
+	return env("XDG_SESSION_TYPE") == "wayland" || env("WAYLAND_DISPLAY") != ""
 }
 
 // followMiniOnTop has the window keep above the others, or go behind them,

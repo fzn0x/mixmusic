@@ -55,8 +55,8 @@ mini player always stayed on top. Press it and the mini player, and its
 [video window](#the-video-window), can go behind other windows; press it
 again to keep it above them. MixMusic remembers it, apart from the main
 window's [Keep on top](#keep-the-window-on-top). An iPad's mini player is
-a window of the system's own, which has no pin. On Linux, your desktop
-decides: one on Wayland may keep no window on top.
+a window of the system's own, which has no pin. On Linux under Wayland
+no window can keep itself on top, so the pin isn't shown there.
 
 Drag the mini player anywhere but its buttons to move it, and drag its
 edges to resize it: in the bar the cover takes its height, and grows up to
@@ -96,7 +96,7 @@ which it has at first. The sizes here are at 100% zoom.
 Pick a shape in the right-click menu (**Shape**), with a command of the
 [command palette](settings.md#the-command-palette) (**Mini player shape: Strip**,
 **Bar** or **Card**), or in **Settings › On the desktop › Mini player
-shape**. The window changes its shape where it stands, at the size that
+shape** (on an iPad, in **Settings › Appearance › Mini player**). The window changes its shape where it stands, at the size that
 shape had last, and a command picked while the mini player is closed opens
 it in that shape. Dragging the edge of the window changes the shape too:
 up to 80 high is a strip, from 200 high is a card when it is no more than
@@ -111,7 +111,8 @@ the shape is the player's part of the window, not the panel's.
 
 ### The video in the mini player
 
-**Video in the mini player**, in Settings › On the desktop, is off at
+**Video in the mini player**, in Settings › On the desktop (on an iPad,
+in Settings › Appearance › Mini player), is off at
 first. Turned on, and with **Show the video of music videos** on in
 Settings › Playback › Music videos, the cover of the bar and of the card
 plays the picture of a music video, muted and in time with the sound, as

@@ -14,6 +14,21 @@ import (
 
 func init() { addSettings(desktopRows, 11, (*shell).miniShapeRow) }
 
+func init() { addSettings("appearance", 45, (*shell).miniSceneSettings) }
+
+// miniSceneSettings are the mini player's rows on an iPad, whose Settings
+// have no On the desktop for them (#913): its shape and its video, in a
+// group of their own. A computer finds them in On the desktop.
+func (s *shell) miniSceneSettings(c *ui.Context) {
+	if !miniScene() {
+		return
+	}
+	s.group(c, locales.CmdViewMini(), func() {
+		s.miniShapeRow(c)
+		s.miniVideoRow(c)
+	})
+}
+
 // The shapes of the mini player (#608): a strip without the cover, the bar
 // it always was, and a card led by the cover. The window takes the shape
 // it is sized for: the shape goes by the size of the player's part of the

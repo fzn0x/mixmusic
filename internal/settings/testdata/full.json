@@ -499,6 +499,7 @@
   "overlayPort": 9000,
   "ytdlpPath": "/usr/local/bin/yt-dlp",
   "jsRuntime": "deno",
+  "ffmpegPath": "/usr/local/bin/ffmpeg",
   "shortcuts": {
     "player.next": "Mod+N"
   },

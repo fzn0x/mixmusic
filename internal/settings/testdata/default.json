@@ -373,6 +373,7 @@
   "overlayPort": 8284,
   "ytdlpPath": "",
   "jsRuntime": "",
+  "ffmpegPath": "",
   "shortcuts": {},
   "globalShortcuts": {},
   "enabledPlugins": [],

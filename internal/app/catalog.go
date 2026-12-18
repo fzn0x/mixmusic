@@ -722,11 +722,15 @@ func (c *Catalog) related(ctx context.Context, track media.Track, fresh bool) ([
 	if err != nil {
 		return nil, err
 	}
+	// A switch of identity while YouTube Music answers clears the memo
+	// after it changed who asks: the answer, made for the identity before,
+	// isn't kept then (#1369).
+	mark := c.a.related.mark()
 	shelves, err := c.a.youtube.Related(ctx, videoID)
 	if err != nil {
 		return nil, err
 	}
-	c.a.related.put(seed.ID, shelves)
+	c.a.related.putSince(seed.ID, shelves, mark)
 	return shelves, nil
 }
 

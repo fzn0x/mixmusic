@@ -53,14 +53,17 @@ func (c *Client) Cookies() []*http.Cookie {
 
 // SetOff has the client ask as a visitor while off is set, as while the
 // user turned YouTube Music off: it signs nothing, and keeps the session,
-// which Cookies still gives, for when it's on again.
-func (c *Client) SetOff(off bool) {
+// which Cookies still gives, for when it's on again. It reports whether
+// that changed what the client asks as.
+func (c *Client) SetOff(off bool) (changed bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.off != off {
-		c.off = off
-		c.clearVisitor()
+	if c.off == off {
+		return false
 	}
+	c.off = off
+	c.clearVisitor()
+	return true
 }
 
 // SignedIn reports whether the client signs requests in: it has the cookie

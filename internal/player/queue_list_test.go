@@ -37,6 +37,8 @@ func TestPlayListInOrder(t *testing.T) {
 	if !l.Add(tracks("f")) {
 		t.Fatal("the list isn't in the queue")
 	}
+	// Add returns a moment before the player publishes the state it left.
+	h.on(func(*Player) {})
 	if got := queueIDs(h.p.State()); !slices.Equal(got, []string{"a", "x", "f", "r*"}) {
 		t.Fatalf("queue %v", got)
 	}
@@ -67,6 +69,9 @@ func TestPlayListShuffled(t *testing.T) {
 			t.Fatal("the list isn't in the queue")
 		}
 	}
+	// Add returns once the part is in, a moment before the player
+	// publishes the state it left.
+	h.on(func(*Player) {})
 	s := h.p.State()
 	got := queueIDs(s)
 	if len(got) != 12 || got[0] != first || current(s) != first || got[11] != "r*" {

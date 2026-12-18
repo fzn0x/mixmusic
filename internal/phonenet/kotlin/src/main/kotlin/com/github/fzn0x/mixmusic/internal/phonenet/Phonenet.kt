@@ -99,12 +99,23 @@ private class DialogSignInPage : SignInPage {
                 k.resume(false)
                 return@post
             }
-            try {
-                page = SignInDialog(a, url, done) { signed -> if (k.isActive) k.resume(signed) }.also { it.show() }
+            val d = try {
+                SignInDialog(a, url, done) { signed -> if (k.isActive) k.resume(signed) }
             } catch (e: Exception) {
-                // No web view to make, as while the system updates it, or an
-                // Activity going: the sign-in fails, the app goes on.
+                // No web view to make, as while the system updates it: the
+                // sign-in fails, the app goes on.
                 if (k.isActive) k.resumeWithException(e)
+                return@post
+            }
+            page = d
+            try {
+                d.show()
+            } catch (e: Exception) {
+                // An Activity going: the sign-in fails, the app goes on, and
+                // the dialog, never shown, keeps neither its callback, which
+                // its onStart registered, nor its web view.
+                if (k.isActive) k.resumeWithException(e)
+                d.close()
             }
         }
         // After the post that shows it, on the same thread.

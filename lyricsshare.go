@@ -103,6 +103,9 @@ func (s *shell) lyricsShareBar(c *ui.Context, t media.Track, ly lyrics.Lyrics, w
 			if s.button(c, "lyrics-share-story-"+where, story, false).Clicked() {
 				s.saveLyricsCard(t, ly, sharecard.Story)
 			}
+			if s.canShareVideo(ly) && s.button(c, "lyrics-share-video-"+where, locales.LyricsShareVideo(), false).Clicked() {
+				s.openShareVideo(t, ly)
+			}
 		}
 		if s.button(c, "lyrics-share-cancel-"+where, locales.LyricsShareDone(), false).Clicked() {
 			*pick = lyricsPick{}
@@ -131,14 +134,8 @@ func (s *shell) saveLyricsCard(t media.Track, ly lyrics.Lyrics, size sharecard.S
 	lines := s.lyricPick.chosen()
 	colors := s.lk.cardColors()
 	artist := names(t.Artists)
-	credit := ""
-	switch {
-	case ly.Source == "":
-	case ly.By == "":
-		credit = locales.LyricsShareCredit(lyricsSourceName(ly.Source))
-	default:
-		credit = locales.LyricsShareCreditBy(lyricsSourceName(ly.Source), ly.By)
-	}
+	credit := lyricsCredit(ly)
+	mark := s.set.LyricsCardMark
 	s.keepCard(t.Title, t.Artwork, size, func(cover image.Image, size sharecard.Size) sharecard.Card {
 		c := sharecard.Card{Size: size, Colors: colors, Cover: cover, CoverAt: sharecard.CoverFoot}
 		for n, text := range lines {
@@ -155,7 +152,7 @@ func (s *shell) saveLyricsCard(t media.Track, ly lyrics.Lyrics, size sharecard.S
 		if credit != "" {
 			c.Foot = append(c.Foot, sharecard.Line{Text: credit, Size: 26, Weight: 400, Ink: colors.Muted, MaxLines: 2})
 		}
-		c.Mark = &sharecard.Mark{Logo: cardLogo(), Name: sharecard.Line{Text: "mixmusic", Size: 30, Weight: 700}}
+		c.Mark = cardMark(mark)
 		return c
 	})
 }

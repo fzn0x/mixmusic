@@ -30,3 +30,10 @@ func (s *Snapshot) LyricsFile(video string) (string, bool) {
 	}
 	return strings.TrimSuffix(p, filepath.Ext(p)) + lyricsExt, true
 }
+
+// WriteLyrics writes data, the lyrics of a video, beside its audio, as
+// LyricsFile names it, and reports whether the downloads hold that audio:
+// when they don't, or once they closed, nothing is written.
+func (m *Manager) WriteLyrics(video string, data []byte) (bool, error) {
+	return m.writeBeside(video, lyricsOf, data)
+}

@@ -26,7 +26,6 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/media"
-	"github.com/fzn0x/mixmusic/internal/store"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
@@ -121,11 +120,14 @@ func (a *App) keepLyrics(t media.Track, video string, l *lyrics.Lyrics) bool {
 		if err != nil {
 			return false
 		}
-		if err := store.WriteFile(path, data); err != nil {
+		// The downloads write them, so that a download removed as they
+		// load doesn't leave them behind.
+		held, err := a.downloads.WriteLyrics(video, data)
+		if err != nil {
 			log.Printf("mixmusic: keeping the lyrics of %s: %v", t.ID, err)
 			return false
 		}
-		return true
+		return held
 	}
 	r, ok := a.record(video)
 	if !ok {

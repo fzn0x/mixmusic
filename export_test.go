@@ -15,7 +15,6 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/tags"
-	"github.com/fzn0x/mixmusic/locales"
 )
 
 // exportTracks are the made-up tracks the downloads of these tests hold.
@@ -210,21 +209,48 @@ func TestPhoneExportToThePicker(t *testing.T) {
 
 // TestPhoneExportSavedCount tells how many tracks a phone's export saved
 // in words that agree with the count, in Spanish "2 pistas guardadas", not
-// the backup's message for a file's name, "2 pistas guardado" (#1381).
+// the backup's message for a file's name, "2 pistas guardado" (#1381). One
+// saved of two, as the user canceled the second picker, counts one; an
+// export of a single track names it, as before.
 func TestPhoneExportSavedCount(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true
 	s, tt, _, _ := exportShell(t)
+	var (
+		mu       sync.Mutex
+		calls    int
+		cancelAt int
+	)
 	defer func(was func(string, string) (string, error)) { saveCopy = was }(saveCopy)
-	saveCopy = func(path, name string) (string, error) { return "/saved/" + name, nil }
+	saveCopy = func(path, name string) (string, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		if calls++; calls == cancelAt {
+			return "", nil
+		}
+		return "/saved/" + name, nil
+	}
 	was := i18n.Locale()
 	i18n.SetLocaleFunc(func() string { return "es" })
 	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
 
-	s.exportTracks(exportTracks)
-	want := locales.In("es").ExportSavedTracks(2)
-	until(t, s, tt, "the export", func() bool { return tt.HasText(want) })
-	if wrong := locales.In("es").BackupSaved(locales.In("es").ExportTracks(2)); wrong != want && tt.HasText(wrong) {
-		t.Errorf("the notice says %q", wrong)
+	for _, c := range []struct {
+		name   string
+		tracks []media.Track
+		cancel int
+		want   string
+	}{
+		{"both saved", exportTracks, 0, "2 pistas guardadas"},
+		{"the second canceled", exportTracks, 2, "1 pista guardada"},
+		{"a single track", exportTracks[:1], 0, exportTracks[0].Title + " guardado"},
+	} {
+		mu.Lock()
+		calls, cancelAt = 0, c.cancel
+		mu.Unlock()
+		s.exportTracks(c.tracks)
+		until(t, s, tt, c.name, func() bool { return tt.HasText(c.want) })
+	}
+	if tt.HasText("2 pistas guardado") {
+		t.Error("the notice says 2 pistas guardado")
 	}
 }

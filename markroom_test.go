@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -102,5 +103,47 @@ func TestMarkColumnWhenThePlayingSourceComes(t *testing.T) {
 	}
 	if a.X != b.X {
 		t.Errorf("the playing row, marked once its source came, is out of line: album at %v, the other row's at %v", a.X, b.X)
+	}
+}
+
+// TestMarkColumnWhenTheListsMiddleChanges draws a list of ten songs, none
+// cached, then the same list with a cached song in its middle: the same
+// length and ends, as a top ten that reloads may have (#1370). The second
+// list keeps the mark column.
+func TestMarkColumnWhenTheListsMiddleChanges(t *testing.T) {
+	s := newTestShell(t)
+	c := stream.NewCache(t.TempDir(), 1<<20)
+	t.Cleanup(c.Close)
+	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
+	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+		return snap.Has("ccccccccccc")
+	})
+	tracks := make([]media.Track, 10)
+	for i := range tracks {
+		tracks[i] = testTrack(fmt.Sprintf("yt:%011d", i), "Song "+count(i), "Artist", "Album "+count(i), media.SourceYouTube)
+	}
+	shown := tracks
+	tt := ui.NewTester(func(ctx *ui.Context) {
+		s.trackList(ctx, "top", shown, trackListOptions{album: true})
+	}, 900, 600)
+	tt.Frame()
+	tt.Frame()
+	before, ok := tt.Find("Album 0")
+	if !ok {
+		t.Fatal("the first row's album isn't shown")
+	}
+
+	// The list reloads, into a new slice, as callers that build it each
+	// frame do, with another song in its middle.
+	shown = slices.Clone(tracks)
+	shown[5] = testTrack("yt:ccccccccccc", "Cached song", "Artist", "Cached album", media.SourceYouTube)
+	tt.Frame()
+	tt.Frame()
+	after, ok := tt.Find("Album 0")
+	if !ok {
+		t.Fatal("the first row's album isn't shown")
+	}
+	if after.X >= before.X {
+		t.Errorf("a list that came to hold a cached song in its middle kept no mark column: album at %v, as before (%v)", after.X, before.X)
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"hash/maphash"
 	"image"
 	"math"
 	"os"
@@ -347,19 +348,26 @@ func (s *shell) downloadMarkInline(c *ui.Context, key string, t media.Track, on 
 }
 
 // markRoom is whether a list keeps the offline-mark column, of all its rows,
-// and what that answer came of: the list, as its length and its ends tell,
-// the cache as its version tells, the track playing and its own mark, which
-// changes as the player learns how it plays, and the settings that pick
-// which copy of a track plays, which TrackCacheKeys reads.
+// and what that answer came of: the list, as its length and the hash of its
+// IDs tell, the cache as its version tells, the track playing and its own
+// mark, which changes as the player learns how it plays, and the settings
+// that pick which copy of a track plays, which TrackCacheKeys reads.
+//
+// The list is hashed, not known by its slice: some callers build theirs
+// each frame (the history, the stats' top songs), and a new slice would
+// look every row up again each frame; and a list of the same length and
+// ends, as a top ten that reloads, may hold other songs between them.
+// Hashing IDs costs far less than looking a row's copies up.
 type markRoom struct {
-	n                int
-	first, last, cur string
-	curMark          bool
-	cache            uint64
-	language         string
-	surround         bool
-	serverQuality    int
-	room             bool
+	n             int
+	ids           uint64
+	cur           string
+	curMark       bool
+	cache         uint64
+	language      string
+	surround      bool
+	serverQuality int
+	room          bool
 }
 
 // markRoomsMax is how many lists' markRoom the shell keeps; past it, it
@@ -381,13 +389,11 @@ func (s *shell) downloadMarkRoom(key string, tracks []media.Track, curID string,
 	}
 	want := markRoom{
 		n:             len(tracks),
+		ids:           trackIDsHash(tracks),
 		cache:         s.cacheSnap.Version(),
 		language:      s.set.AudioLanguage,
 		surround:      s.set.Surround,
 		serverQuality: s.set.ServerQuality,
-	}
-	if len(tracks) > 0 {
-		want.first, want.last = tracks[0].ID, tracks[len(tracks)-1].ID
 	}
 	if hasCur {
 		want.cur = curID
@@ -410,6 +416,20 @@ func (s *shell) downloadMarkRoom(key string, tracks []media.Track, curID string,
 	}
 	s.markRooms[at] = want
 	return want.room
+}
+
+// markRoomSeed seeds trackIDsHash.
+var markRoomSeed = maphash.MakeSeed()
+
+// trackIDsHash is a hash of the IDs of tracks, in order.
+func trackIDsHash(tracks []media.Track) uint64 {
+	var h maphash.Hash
+	h.SetSeed(markRoomSeed)
+	for _, t := range tracks {
+		h.WriteString(t.ID)
+		h.WriteByte(0)
+	}
+	return h.Sum64()
 }
 
 // anyOfflineMark reports whether any of tracks has an offline mark.

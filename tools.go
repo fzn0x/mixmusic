@@ -12,10 +12,19 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
+// toolsOf reads the status of yt-dlp and the JavaScript runtime; tests
+// replace it to avoid probing the host or network.
+var toolsOf = func(s *shell, ctx context.Context) tools.Status { return s.svc.System.Tools(ctx) }
+
+// installYTDLP installs the latest yt-dlp; tests replace it.
+var installYTDLP = func(s *shell, ctx context.Context, progress func(done, total int64)) (tools.Status, error) {
+	return s.a.InstallYTDLP(ctx, progress)
+}
+
 // toolStatus is what MixMusic knows of yt-dlp and the JavaScript runtime,
 // kept until an install changes it.
 func (s *shell) toolStatus() *loaded[tools.Status] {
-	return fetch(s, "tools", func(ctx context.Context) (tools.Status, error) { return s.svc.System.Tools(ctx), nil })
+	return fetch(s, "tools", func(ctx context.Context) (tools.Status, error) { return toolsOf(s, ctx), nil })
 }
 
 // outdated tells whether yt-dlp is the user's own, and older than the
@@ -41,7 +50,7 @@ func (s *shell) installButton(c *ui.Context, key, label string) {
 		go func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 			defer cancel()
-			st, err := s.a.InstallYTDLP(ctx, func(done, total int64) {
+			st, err := installYTDLP(s, ctx, func(done, total int64) {
 				s.update(func() { s.installDone, s.installTotal = done, total })
 			})
 			s.update(func() {
@@ -51,9 +60,17 @@ func (s *shell) installButton(c *ui.Context, key, label string) {
 					s.notes = append(s.notes, noticeOf(errors.New(locales.ToolsInstallFailed(errorText(err)))))
 					return
 				}
+				changed := false
 				if s.set.YTDLPPath != "" {
 					// The yt-dlp the user chose would go on running instead.
 					s.set.YTDLPPath = ""
+					changed = true
+				}
+				if s.set.Home.SkippedYTDLPMissing {
+					s.set.Home.SkippedYTDLPMissing = false
+					changed = true
+				}
+				if changed {
 					s.save()
 				}
 				s.notes = append(s.notes, notice(locales.ToolsReady(st.YTDLP.Version)))
@@ -73,11 +90,21 @@ func (s *shell) toolProblems(c *ui.Context) {
 		return
 	}
 	y := st.value.YTDLP
+	if y.Found && s.set.Home.SkippedYTDLPMissing {
+		s.set.Home.SkippedYTDLPMissing = false
+		s.save()
+	}
 	panel := func(title, message string, actions func()) { s.alert(c, title, message, actions).Margin(0, 0, 32) }
 	switch {
-	case !y.Found:
+	case !y.Found && !s.set.Home.SkippedYTDLPMissing:
 		panel(locales.ToolsNeedTitle(), locales.ToolsNeedMessage(),
-			func() { s.installButton(c, "install-ytdlp", locales.ToolSettingsInstall()) })
+			func() {
+				s.installButton(c, "install-ytdlp", locales.ToolSettingsInstall())
+				if s.button(c, "not-now-missing", locales.ToolsNotNow(), false).Clicked() {
+					s.set.Home.SkippedYTDLPMissing = true
+					s.save()
+				}
+			})
 	case outdated(y) && s.set.SkippedYTDLP != y.Latest:
 		how := locales.ToolsHowInstalled()
 		if y.UpdateCommand != "" {

@@ -53,6 +53,7 @@
   "lyricsTranslateMode": "under",
   "lyricsRomanize": {},
   "skippedYtdlp": "",
+  "skippedYtdlpMissing": false,
   "homeShelves": [],
   "mixesSort": "order",
   "mixesDescending": false,

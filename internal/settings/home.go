@@ -8,6 +8,9 @@ type Home struct {
 	// SkippedYTDLP is the release of yt-dlp the home page told of, which
 	// the user put off: it doesn't tell of it again.
 	SkippedYTDLP string `json:"skippedYtdlp"`
+	// SkippedYTDLPMissing tells whether the user dismissed the home page's
+	// offer to install a missing yt-dlp; it clears once yt-dlp is found.
+	SkippedYTDLPMissing bool `json:"skippedYtdlpMissing"`
 	// HomeShelves are Home's shelves as the user put them in order, hid
 	// and added, by their keys; none leaves Home as it comes. The shelves
 	// it doesn't name show after those it does, in their own order, as a

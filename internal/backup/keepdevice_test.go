@@ -62,6 +62,8 @@ func TestApplyKeepsTheDeviceAsItIsNow(t *testing.T) {
 	now := staged
 	now.Proxy, now.ProxyAddress, now.DoH = settings.ProxyNone, "", settings.DoHQuad9
 	now.DownloadsFolder = filepath.Join(here, "moved-downloads")
+	// Dismissed since the restore was staged: the start keeps it (#1371).
+	now.Home.SkippedYTDLPMissing = true
 	writeFiles(t, here, map[string]string{"settings.json": marshal(t, now)})
 
 	s := appliedSettings(t, here)
@@ -70,6 +72,9 @@ func TestApplyKeepsTheDeviceAsItIsNow(t *testing.T) {
 	}
 	if s.Proxy != now.Proxy || s.ProxyAddress != now.ProxyAddress || s.DoH != now.DoH || s.DownloadsFolder != now.DownloadsFolder {
 		t.Errorf("after the start: proxy %q %q, DoH %q, downloads %q; want this device's as they are now", s.Proxy, s.ProxyAddress, s.DoH, s.DownloadsFolder)
+	}
+	if !s.Home.SkippedYTDLPMissing {
+		t.Error("after the start, the offer of a missing yt-dlp dismissed since the staging shows again")
 	}
 }
 

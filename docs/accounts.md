@@ -113,8 +113,8 @@ settings.json, the switches are `spotifyOn` and `youtubeMusicOn`.
 
 Settings › Accounts › YouTube Music offers four ways to sign in. The
 first is the simplest; the others are for when it can't open, or Google
-refuses it. A phone or a tablet signs in
-[with a code](#sign-in-with-a-code), or
+refuses it. A phone or a tablet signs in in
+[the sign-in window](#the-sign-in-window) too, or
 [from MixMusic on your computer](#on-a-phone-or-a-tablet). Signed in, **add account** offers them again, to
 sign in with another Google account beside the first:
 [Several Google accounts and brand channels](#several-google-accounts-and-brand-channels)
@@ -127,12 +127,14 @@ tells how.
 Choose **sign in to youtube music**. A window of MixMusic opens on Google's
 own sign-in page: sign in there as you would in a browser. What you type
 goes to Google only, so MixMusic never sees your password, and it keeps
-the session encrypted on your computer. The window closes once you're in.
+the session encrypted on your computer, or your phone. The window closes
+once you're in.
 
 The window needs the system's web view: WebView2 on Windows, which Windows
-11 includes, and WebKitGTK 4.1 on Linux. Google sometimes refuses it with
-"This browser or app may not be secure". That's Google's decision: try
-again later or from another network, or use one of the ways below.
+11 includes, WebKitGTK 4.1 on Linux, Android's WebView, and WebKit on an
+iPhone or iPad. Google sometimes refuses it with "This browser or app may
+not be secure". That's Google's decision: try again later or from another
+network, or use one of the ways below.
 
 ### Sign in with your browser
 
@@ -224,11 +226,11 @@ one copied from a private window that you then close lasts longest.
 
 ### On a phone or a tablet
 
-A phone or a tablet can't open Google's sign-in in a window of MixMusic, nor
-read a browser's session, nor copy a cookie header to paste: its browser
-has no developer tools. So it offers two ways of its own:
-[a code](#sign-in-with-a-code), with no computer, or the sign-in of
-MixMusic on your computer, once the two are paired by
+A phone or a tablet can't read a browser's session, nor copy a cookie
+header to paste: its browser has no developer tools. So, after
+[the sign-in window](#the-sign-in-window), it offers a way of its own for
+when Google refuses that: the sign-in of MixMusic on your computer, once
+the two are paired by
 [remote control](remote-control.md#from-a-phone-or-a-tablet):
 
 1. Sign in to YouTube Music on the computer, any way above, and turn
@@ -243,49 +245,7 @@ The computer hands the phone the cookies of its YouTube Music session,
 encrypted, to the phone paired alone, and the phone keeps them as it keeps
 its own, as the same Google account. The two share the session from then
 on: signing out on either signs that one out alone, but signing out of
-Google, or YouTube ending the session, ends it on both. A phone without a
-computer signs in with a code, below.
-
-### Sign in with a code
-
-A phone or a tablet signs in as a TV does: MixMusic shows a code, you type
-it at Google's page in your browser, and allow MixMusic there. Google's
-page is your browser's own, not a window of MixMusic, so Google doesn't
-refuse it, and MixMusic never sees your password.
-
-The code needs an OAuth client of your own, from Google Cloud: as with
-[Spotify's Client ID](spotify.md#developer-api-optional), MixMusic has none
-of its own to lend. Making one is free, and Google Cloud's console opens in
-a phone's browser too:
-
-1. In the [Google Cloud console](https://console.cloud.google.com/), make a
-   project, then turn on the **YouTube Data API v3** for it, under APIs &
-   Services › Library.
-2. Under **Google Auth Platform**, make the app's branding with any name,
-   such as MixMusic, and your email; choose **External** as its audience.
-3. Under **Audience**, choose **Publish app**, so its publishing status
-   reads **In production**. While it reads **Testing**, Google ends the
-   sign-in after 7 days, and takes only the accounts you add as test
-   users.
-4. Under **Clients**, make a client of the type **TVs and Limited Input
-   devices**, and copy its **Client ID** and **Client secret**.
-5. On the phone, in Settings › Accounts › YouTube Music, under **Sign in
-   with a code**, paste the two, and choose **get a code**.
-6. Choose **copy and open the page**: MixMusic copies the code and opens
-   Google's page, google.com/device, in your browser. Paste the code there,
-   choose the account, or one of its brand channels, and allow it. Google
-   says that it hasn't verified the app, as it's your own: choose
-   **Advanced**, then go on to it. MixMusic signs in as soon as you allow
-   it, and waits for you as long as the code lasts, about 30 minutes.
-
-MixMusic keeps the session as it keeps the others, encrypted on the phone,
-with the client's ID and secret: never in settings.json or a backup.
-**Add account** offers the code again, with the same client filled in. A
-session of a code is of the account, or the brand channel, you chose at
-Google's page: to use another, add it with a new code. Taking MixMusic's
-access back, in your Google account's security settings, or deleting the
-client, ends the session, as
-[YouTube ending it](#when-youtube-ends-the-session) does.
+Google, or YouTube ending the session, ends it on both.
 
 ### Several Google accounts and brand channels
 

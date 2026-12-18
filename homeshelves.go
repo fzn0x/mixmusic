@@ -3,7 +3,8 @@ package main
 // Home's shelves, in groups that come at once, and the order Home shows
 // them in: the user's arrangement first (homelayout.go), then the rest of
 // each group in its own order. Picked for you, of the user's own, comes
-// later, as it is asked for, and keeps its place meanwhile (pickedShelf).
+// later, as it is asked for: when Home opens, it keeps its place until the
+// first answer (pickedShelf).
 
 import (
 	"cmp"
@@ -337,11 +338,14 @@ func (s *shell) notPlayedItems() []media.Item {
 
 // pickedShelf is Picked for you, which Home shows of its own, after the
 // user's own shelves, once the taste profile counted enough plays and found
-// songs, and not before (#1283). While its songs are asked for, once the
-// profile is ready, it keeps its place (pickedPlace), so that the shelves
-// after it show meanwhile and don't move as it comes (#1380). An answer
-// with no songs, or one that failed, gives the place up: the shelves after
-// it move up, once. The user hides it as they hide Home's other shelves.
+// songs, and not before (#1283). When Home opens, once the profile is
+// ready, it keeps its place until the first answer (pickedPlace), so that
+// the shelves after it show meanwhile and don't move as it comes (#1380).
+// An answer with no songs, or one that failed, gives the place up: the
+// shelves after it move up, once. An ask again, as by a refresh or as the
+// profile got ready, keeps what came before, and holds no place: a shelf
+// that comes then, as on its first showing, moves those after it down.
+// The user hides it as they hide Home's other shelves.
 func (s *shell) pickedShelf() (homeShelf, bool) {
 	l := fetch(s, homePicked, func(ctx context.Context) ([]app.Pick, error) { return pickedOf(s, ctx) })
 	if !l.done || l.err != nil {
@@ -355,7 +359,8 @@ func (s *shell) pickedShelf() (homeShelf, bool) {
 		// found none: once it's ready, Picked for you is asked again as the
 		// library changes, a play recorded among it, once each time, so the
 		// shelf comes as the plays do, with no refresh. It stays loaded
-		// meanwhile, as a refresh keeps it: nothing else of Home moves.
+		// meanwhile, as a refresh keeps it, with no place held: the shelf
+		// that comes moves those after it down, once.
 		s.memo(homePickedAgain, s.svc.Collection.Version(), func() homeMemo {
 			l.askAgain()
 			return homeMemo{ok: true}

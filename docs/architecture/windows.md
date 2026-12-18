@@ -15,11 +15,13 @@ belongs to its main thread: what finishes elsewhere comes back through
   `homeedit.go`). Home's shelves come in groups: the user's own, at once,
   then Spotify's and YouTube Music's, each as its fetch answers, then
   each shelf the user added, on its own. Picked for you, of the user's
-  own, comes as its fetch answers: once the taste profile is ready, its
-  place shows meanwhile (`pickedPlace`), its shelf drawn by the same code
-  with tiles of no song, which take no input and read as loading, so that
-  nothing after it moves as it comes; an answer with no songs, or one that
-  failed, gives the place up. A shelf's key stays the same in
+  own, comes as its fetch answers: when Home opens, once the taste
+  profile is ready, its place shows until the first answer
+  (`pickedPlace`), its shelf drawn by the same code with tiles of no song,
+  which take no input and read as loading, so that nothing after it moves
+  as it comes; an answer with no songs, or one that failed, gives the
+  place up. An ask again, by a refresh or as the profile got ready, keeps
+  the answer before and holds no place. A shelf's key stays the same in
   every language and from day to day (`shelfKeys`): its source and
   `media.Shelf.Key`, which YouTube Music's parser takes from the browse
   ID its header opens, with the parameters of a page of its own (`FE…`),

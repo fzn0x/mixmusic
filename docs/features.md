@@ -80,7 +80,7 @@ The pages that suggest music before you search.
 - **[Edit home](home.md#arrange-home).** Drags Home's shelves into your order, hides the ones you don't want and brings them back. *Home* · since 0.5.11
 - **[Add a shelf to Home](home.md#arrange-home).** Adds a shelf of one of your mixes, a library playlist, an artist's new releases, Most played this month or your downloads. *Home* · since 0.5.11
 - **[Reset home](home.md#arrange-home).** Puts Home back as it comes, with the shelves you hid shown and those you added taken off. *Home* · since 0.5.11
-- **[Home says when shelves fail](home.md#what-it-shows).** Shows your own shelves at once, and says why a service's shelves couldn't load, with a try again button. *Home* · since 0.5.8
+- **[Home says when shelves fail](home.md#what-it-shows).** Shows your own shelves at once, with Picked for you's place held until its songs come as Home opens, and says why a service's shelves couldn't load, with a try again button. *Home* · since 0.5.8
 - **[Explore: New](home.md#explore).** Shows YouTube Music's new albums and singles and its trending songs, with no sign-in. *Explore* · since 0.2.0
 - **[Explore: Charts](home.md#explore).** Shows YouTube Music's charts. *Explore* · since 0.2.0
 - **[Explore: Moods and genres](home.md#explore).** Opens a grid of moods and genres, each with its own playlists. *Explore* · since 0.2.0

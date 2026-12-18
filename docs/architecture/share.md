@@ -98,17 +98,26 @@ go to the services' pages, and cards are drawn on this computer.
   `shareVideoCards` makes the card of each line lit, a sticker (`Card.Lit`)
   or the poster in the theme's colours, and the panel's preview draws them
   with the same code, shrunk, lit on the song's clock (`shareVideoLit`).
-  `Player.LyricsVideoAudio` opens the song's audio (`songAudio`: its file,
-  else its YouTube Music song's download or `Proxy.OpenRanges`), and
+  The timeline takes the song's own shift of its lyrics only
+  (`trackShift`); the preview adds Settings' timing of every song, a delay
+  of the output. `Player.LyricsVideoAudio` opens the song's audio
+  (`songAudio`: its file, else its YouTube Music song, matched when it
+  has no match yet, from a whole download or cached copy, else
+  `Proxy.OpenRanges`: never the stream playing, whose bytes not fetched
+  yet `Downloaded` doesn't read), and
   `sharevideo.WriteAudio` writes its stretches back to back, faded over 10
   ms at each end, as a WAV of floats exactly as long as the timeline.
   `sharevideo.Encode` gives ffmpeg each frame raw on its input, the card of
   the line lit 4 frames later, as `tmix` averages 9 to fade them, with the
   WAV, for H.264 (`Encoder` takes the first of `Encoders` that encodes a
-  frame here) and AAC, BT.709, CRF 18 capped at 10 Mbit/s, with no edit
-  lists. `tools.Manager.FFmpeg` finds ffmpeg as it does yt-dlp, and
+  frame here, checked before the file is asked for: one of the system's
+  that can't is offered MixMusic's) and AAC, BT.709, CRF 18 capped at 10
+  Mbit/s, with no edit lists, into a `.part.mp4` beside the file, renamed
+  over it once whole. `tools.Manager.FFmpeg` finds ffmpeg as it does yt-dlp, and
   `InstallFFmpeg` downloads the fixed build of `ffmpegBuilds` for the
-  system, checked by its SHA-256, with a README of its licence and source.
+  system (Windows on Arm the x64 one), checked by its SHA-256, with a
+  README of its licence and source, through a client that gives it an
+  hour rather than yt-dlp's 5 minutes.
 - **The yearly recap** (`recap.go`, `internal/library/recap.go`):
   `Library.Recap(year)` sums the play log for one calendar year in the
   user's time zone, and `RecapYears` lists the years it has plays in.

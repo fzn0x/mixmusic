@@ -65,7 +65,7 @@ panes, the computer's layout and the phone's, in the same process. The
 runner's emulator draws with a software GPU, which at times crashes the
 emulator, or Android's system server, as MyGo makes its EGL surface anew
 on a new size: `android-check.sh` tells that apart from a failure of
-MixMusic's, and the job runs the check once more on a new emulator. Android's emulator then plays a song of the
+MixMusic's, and the job runs the check again on a new emulator, up to twice. Android's emulator then plays a song of the
 phone's own music, and `android-check.sh` checks
 the phone's media session (#888): it shows the song, playing, from a
 service in the foreground, with its notification, whose screenshot the

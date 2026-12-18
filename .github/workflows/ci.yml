@@ -417,8 +417,9 @@ jobs:
       - run: go install github.com/egoist/mygo/plugins/automation/cmd/mygo-automation
       # The emulator's software GPU at times crashes the emulator, or
       # Android's system server, as MixMusic's window resizes: then
-      # android-check.sh leaves emulator-crashed, and the check runs again,
-      # once, on a new emulator. A failure of MixMusic's fails the job.
+      # android-check.sh leaves emulator-crashed, and the check runs again
+      # on a new emulator, up to twice: about 1 job in 6 crashes once, and
+      # at times one crashes twice. A failure of MixMusic's fails the job.
       # Each step stops within 30 minutes, should the emulator hang: the
       # check takes about 4.
       - name: Open MixMusic in the emulator
@@ -443,8 +444,37 @@ jobs:
           fi
           echo "::warning::The emulator crashed, not MixMusic: the check runs again on a new emulator."
           echo crashed=true >>"$GITHUB_OUTPUT"
+          # Told, the mark goes: one the next emulator leaves is its own,
+          # not this one's, should it fail before android-check.sh starts.
+          rm -f emulator-crashed
       - name: Open MixMusic in a new emulator, as the first crashed
+        id: emulator2
         if: ${{ steps.crash.outputs.crashed == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 30
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/android-check.sh mixmusic-e2e.apk
+      - name: Did the new emulator crash too, or MixMusic fail
+        id: crash2
+        if: ${{ steps.emulator2.outcome == 'failure' }}
+        run: |
+          if [ ! -e emulator-crashed ]; then
+            echo "::error::MixMusic failed in the emulator: the step \"Open MixMusic in a new emulator, as the first crashed\" says how."
+            exit 1
+          fi
+          echo "::warning::The new emulator crashed too, not MixMusic: the check runs once more on a third."
+          echo crashed=true >>"$GITHUB_OUTPUT"
+          # Told, the mark goes: one the next emulator leaves is its own,
+          # not this one's, should it fail before android-check.sh starts.
+          rm -f emulator-crashed
+      - name: Open MixMusic in a third emulator, as the second crashed too
+        if: ${{ steps.crash2.outputs.crashed == 'true' }}
         timeout-minutes: 30
         uses: reactivecircus/android-emulator-runner@v2
         with:

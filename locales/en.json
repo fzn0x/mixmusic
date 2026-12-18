@@ -12124,9 +12124,9 @@
   "@networkPassword": {
     "description": "Settings › Desktop › Network, under Proxy's Manual: the title of the row, and the label of the field, of the password of the proxy's sign-in."
   },
-  "networkPasswordDesc": "Kept in your system's credential store, never in settings.json. It signs in with the user name, from the next request.",
+  "networkPasswordDesc": "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the user name, from the next request.",
   "@networkPasswordDesc": {
-    "description": "Under networkPassword. settings.json is a file's name."
+    "description": "Under networkPassword: the password is kept in the system's credential store where the system has one, and never in MixMusic's settings or a backup."
   },
   "networkPasswordKept": "kept",
   "@networkPasswordKept": {
@@ -12136,7 +12136,7 @@
   "@networkPasswordRemove": {
     "description": "What screen readers say of the remove button beside the password field of Settings › Desktop › Network."
   },
-  "networkPasswordSaved": "The proxy's password is kept in your system's credential store",
+  "networkPasswordSaved": "The proxy's password is kept, apart from your settings",
   "@networkPasswordSaved": {
     "description": "A toast, once the password typed in Settings › Desktop › Network is kept."
   },
@@ -12257,6 +12257,10 @@
   "networkWebSystem": "Web pages, such as Google's sign-in, keep your system's proxy on this computer: MixMusic can't set theirs yet.",
   "@networkWebSystem": {
     "description": "Settings › Desktop › Network, under Proxy, on macOS and Linux, while No proxy or Manual is chosen."
+  },
+  "networkWebSystemDevice": "Web pages, such as Google's sign-in, keep your system's proxy on this device: MixMusic can't set theirs yet.",
+  "@networkWebSystemDevice": {
+    "description": "Settings › Playback › Network, under Proxy, on a phone or a tablet, while No proxy or Manual is chosen, as networkWebSystem is on a computer."
   },
   "notchDescription": "While a track is loaded, the black around the camera shows its cover, and bars that move with the music. Click it for the player and the lyrics, over any app and on every Space.",
   "notchPanelClosePlayer": "Close the player",

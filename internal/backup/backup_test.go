@@ -82,6 +82,10 @@ func sourceData(t *testing.T) string {
 	s.Theme = "midnight"
 	s.DownloadsFolder = filepath.Join(dir, "there-downloads")
 	s.EnabledPlugins = []string{"spectrum"}
+	// A computer's own network, which no other device takes (#1290).
+	s.Proxy, s.ProxyAddress, s.ProxyUser = settings.ProxyManual, "http://127.0.0.1:7890", "them"
+	s.IPVersion, s.DoH = settings.IPv6Only, settings.DoHCloudflare
+	s.ProxyBypass, s.ProxyDirectStreams, s.DoHAddress = "*.lan", true, "https://them.example/dns-query"
 	writeFiles(t, dir, map[string]string{
 		"library.json":                        marshal(t, lib),
 		"plays.jsonl":                         `{"at":"2026-11-01T10:00:00Z","id":"yt:a","title":"A"}` + "\n" + `{"at":"2026-11-02T10:00:00Z","id":"yt:b","title":"B"}` + "\n",
@@ -361,6 +365,8 @@ func TestStageApplyUndo(t *testing.T) {
 	mine.MusicFolders = []string{filepath.Join(here, "Music")}
 	mine.SpotifyDevice = "laptop"
 	mine.EnabledPlugins = []string{"mine"}
+	mine.ProxyAddress, mine.DoH = "socks5://192.168.1.2:1080", settings.DoHGoogle
+	mine.ProxyBypass, mine.ProxyDirectStreams, mine.DoHAddress = "*.home", false, "https://mine.example/dns-query"
 	writeFiles(t, here, map[string]string{
 		"library.json":                        marshal(t, library.Data{Liked: []media.Track{track("yt:z", "Z")}}),
 		"settings.json":                       marshal(t, mine),
@@ -404,6 +410,12 @@ func TestStageApplyUndo(t *testing.T) {
 	if s.Theme != "midnight" || s.DownloadsFolder != mine.DownloadsFolder || !slices.Equal(s.MusicFolders, mine.MusicFolders) ||
 		s.SpotifyDevice != "laptop" || len(s.EnabledPlugins) != 0 {
 		t.Errorf("settings after: theme %q, downloads %q, music %q, device %q, plugins %q", s.Theme, s.DownloadsFolder, s.MusicFolders, s.SpotifyDevice, s.EnabledPlugins)
+	}
+	if s.Proxy != mine.Proxy || s.ProxyAddress != mine.ProxyAddress || s.ProxyUser != mine.ProxyUser || s.IPVersion != mine.IPVersion || s.DoH != mine.DoH {
+		t.Errorf("network settings after: proxy %q %q %q, IP %q, DoH %q, which are not those here", s.Proxy, s.ProxyAddress, s.ProxyUser, s.IPVersion, s.DoH)
+	}
+	if s.ProxyBypass != mine.ProxyBypass || s.ProxyDirectStreams != mine.ProxyDirectStreams || s.DoHAddress != mine.DoHAddress {
+		t.Errorf("network settings after: bypass %q, direct streams %v, DoH address %q, which are not those here", s.ProxyBypass, s.ProxyDirectStreams, s.DoHAddress)
 	}
 	if _, err := os.Stat(filepath.Join(here, "addons", "plugins", "spectrum", "plugin.json")); err != nil {
 		t.Error("the add-ons didn't come")

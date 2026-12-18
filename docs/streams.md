@@ -499,9 +499,10 @@ free one you don't know may be unsafe.
 the choice from the next start on Windows, where WebView2 is given it as
 it starts, and MixMusic answers an HTTP proxy's sign-in. WebView2 speaks
 SOCKS4 without its 4a extension, so it resolves the names itself
-through a SOCKS4a proxy, and signs in to no SOCKS5 proxy. On macOS and
-Linux, web pages keep the system's proxy settings: MixMusic can't set
-theirs until MyGo has a way to.
+through a SOCKS4a proxy, and signs in to no SOCKS5 proxy. On macOS,
+Linux, Android and iOS, web pages keep the system's proxy settings:
+MixMusic can't set theirs until MyGo has a way to, and says so under
+Proxy while No proxy or Manual is chosen.
 
 ### The system's proxy
 

@@ -38530,16 +38530,20 @@ func (msgs Messages) NetworkPassword() string {
 	return Catalog.Format(msgs.locale, "networkPassword", nil)
 }
 
-// NetworkPasswordDesc says "Kept in your system's credential store, never in settings.json. It signs in with the user name, from the next request."
+// NetworkPasswordDesc says "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the use…"
 // in the language the app shows.
 //
-// Under networkPassword. settings.json is a file's name.
+// Under networkPassword: the password is kept in the system's credential
+// store where the system has one, and never in MixMusic's settings or a
+// backup.
 func NetworkPasswordDesc() string { return In(i18n.Locale()).NetworkPasswordDesc() }
 
-// NetworkPasswordDesc says "Kept in your system's credential store, never in settings.json. It signs in with the user name, from the next request."
+// NetworkPasswordDesc says "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the use…"
 // in the language of msgs.
 //
-// Under networkPassword. settings.json is a file's name.
+// Under networkPassword: the password is kept in the system's credential
+// store where the system has one, and never in MixMusic's settings or a
+// backup.
 func (msgs Messages) NetworkPasswordDesc() string {
 	return Catalog.Format(msgs.locale, "networkPasswordDesc", nil)
 }
@@ -38576,14 +38580,14 @@ func (msgs Messages) NetworkPasswordRemove() string {
 	return Catalog.Format(msgs.locale, "networkPasswordRemove", nil)
 }
 
-// NetworkPasswordSaved says "The proxy's password is kept in your system's credential store"
+// NetworkPasswordSaved says "The proxy's password is kept, apart from your settings"
 // in the language the app shows.
 //
 // A toast, once the password typed in Settings › Desktop › Network is
 // kept.
 func NetworkPasswordSaved() string { return In(i18n.Locale()).NetworkPasswordSaved() }
 
-// NetworkPasswordSaved says "The proxy's password is kept in your system's credential store"
+// NetworkPasswordSaved says "The proxy's password is kept, apart from your settings"
 // in the language of msgs.
 //
 // A toast, once the password typed in Settings › Desktop › Network is
@@ -38932,6 +38936,22 @@ func NetworkWebSystem() string { return In(i18n.Locale()).NetworkWebSystem() }
 // No proxy or Manual is chosen.
 func (msgs Messages) NetworkWebSystem() string {
 	return Catalog.Format(msgs.locale, "networkWebSystem", nil)
+}
+
+// NetworkWebSystemDevice says "Web pages, such as Google's sign-in, keep your system's proxy on this device: MixMusic can't set theirs yet."
+// in the language the app shows.
+//
+// Settings › Playback › Network, under Proxy, on a phone or a tablet,
+// while No proxy or Manual is chosen, as networkWebSystem is on a computer.
+func NetworkWebSystemDevice() string { return In(i18n.Locale()).NetworkWebSystemDevice() }
+
+// NetworkWebSystemDevice says "Web pages, such as Google's sign-in, keep your system's proxy on this device: MixMusic can't set theirs yet."
+// in the language of msgs.
+//
+// Settings › Playback › Network, under Proxy, on a phone or a tablet,
+// while No proxy or Manual is chosen, as networkWebSystem is on a computer.
+func (msgs Messages) NetworkWebSystemDevice() string {
+	return Catalog.Format(msgs.locale, "networkWebSystemDevice", nil)
 }
 
 // NotchDescription says "While a track is loaded, the black around the camera shows its cover, and bars that move with the music. Click it for…"

@@ -400,9 +400,23 @@ func settingsHere(dataDir, files string, withSettings, withAddons bool) (bool, e
 // KeepLocal returns s, settings from a backup, with the values of here,
 // this computer's settings, of those that belong to it: the folders of
 // downloads, music and backups, yt-dlp and the JavaScript runtime, the
-// colour file, the output device and the Spotify device, and the plugins
-// switched on.
+// colour file, the output device and the Spotify device, the network
+// settings (the proxy, the version of IP and DNS over HTTPS: a computer's
+// proxy, as 127.0.0.1:7890, would govern a phone with no row to undo it,
+// #1290), and the plugins switched on.
 func KeepLocal(s, here settings.Settings) settings.Settings {
+	s = keepDevice(s, here)
+	s.EnabledPlugins = slices.Clone(here.EnabledPlugins)
+	s.PluginPorts = make(map[string]map[int]bool, len(here.PluginPorts))
+	for id, answers := range here.PluginPorts {
+		s.PluginPorts[id] = maps.Clone(answers)
+	}
+	return s
+}
+
+// keepDevice is KeepLocal but for the plugins switched on, which a restore
+// of the add-ons turns off as it is staged.
+func keepDevice(s, here settings.Settings) settings.Settings {
 	s.CacheFolder, s.CacheWithDownloads = here.CacheFolder, here.CacheWithDownloads
 	s.DownloadsFolder = here.DownloadsFolder
 	s.MusicFolders = slices.Clone(here.MusicFolders)
@@ -411,12 +425,37 @@ func KeepLocal(s, here settings.Settings) settings.Settings {
 	s.ColorSource, s.ColorFile = here.ColorSource, here.ColorFile
 	s.OutputDevice = here.OutputDevice
 	s.SpotifyDevice = here.SpotifyDevice
-	s.EnabledPlugins = slices.Clone(here.EnabledPlugins)
-	s.PluginPorts = make(map[string]map[int]bool, len(here.PluginPorts))
-	for id, answers := range here.PluginPorts {
-		s.PluginPorts[id] = maps.Clone(answers)
-	}
+	s.Proxy, s.ProxyAddress, s.ProxyUser = here.Proxy, here.ProxyAddress, here.ProxyUser
+	s.ProxyBypass, s.ProxyDirectStreams = here.ProxyBypass, here.ProxyDirectStreams
+	s.IPVersion, s.DoH, s.DoHAddress = here.IPVersion, here.DoH, here.DoHAddress
 	return s
+}
+
+// keepDeviceNow gives the settings a restore staged, at staged, this
+// device's own settings as they are in the data folder dataDir now, as
+// MixMusic starts: MixMusic runs on between the restore and the start, and
+// a proxy or a folder put right meanwhile stays (#1290). So do the
+// settings here that couldn't be read as the restore was staged, and can
+// now. Settings here that still can't be read leave those staged alone.
+func keepDeviceNow(dataDir, staged string) {
+	data, err := store.ReadFile(filepath.Join(dataDir, "settings.json"))
+	if err != nil {
+		return
+	}
+	here, err := settings.Decode(data)
+	if err != nil {
+		return
+	}
+	if data, err = os.ReadFile(staged); err != nil {
+		return
+	}
+	s, err := settings.Decode(data)
+	if err != nil {
+		return
+	}
+	if err := writeJSON(staged, keepDevice(s, here)); err != nil {
+		log.Printf("mixmusic: keeping this device's own settings in the restore: %v", err)
+	}
 }
 
 // Added counts what restoring the library of the backup with Merge would
@@ -506,6 +545,9 @@ func Apply(dataDir string) Applied {
 		return Applied{Err: err}
 	}
 	out := Applied{Backup: pl.Backup, Undo: pl.Undo}
+	if !pl.Undo && slices.Contains(pl.Paths, "settings.json") {
+		keepDeviceNow(dataDir, filepath.Join(next, filesDir, "settings.json"))
+	}
 	aside := filepath.Join(restore, asideDir)
 	if err := swap(dataDir, next, aside, pl.Paths); err != nil {
 		os.RemoveAll(next)

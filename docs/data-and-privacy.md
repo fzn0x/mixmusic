@@ -469,7 +469,9 @@ recent apps and open it again to swap it in.
   last restore replaced, as it was then.
 - This computer keeps its own folders of downloads, music and backups,
   its yt-dlp and JavaScript runtime, its colours, its output device and
-  its Spotify device. Plugins come back switched off, for you to trust
+  its Spotify device, and its network settings (the proxy, the IP version
+  and DNS over HTTPS), so a computer's proxy never lands on a phone.
+  Plugins come back switched off, for you to trust
   them again. Sign in to your accounts again on another computer: sign-ins
   stay in the credential store of the computer they were made on.
 - **Music on another computer**: your songs are known by where their

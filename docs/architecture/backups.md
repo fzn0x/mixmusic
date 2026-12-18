@@ -34,7 +34,7 @@ ask for them.
   the files chosen to play for tracks of a service as well, #680), the
   library is merged with this one's for Add to my library
   (`library.MergeData`, `library.MergePlays`), and the settings keep this
-  computer's folders, tools and devices, with no plugin on
+  computer's folders, tools, devices and network settings, with no plugin on
   (`backup.KeepLocal`). `restore/next/plan.json`, written last, lists the
   paths it replaces. MixMusic restarts, and `main` calls `backup.Apply`
   before `app.New` opens anything: each path moves to `restore/aside`,

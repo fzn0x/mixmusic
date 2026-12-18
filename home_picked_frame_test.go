@@ -4,13 +4,17 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/egoist/mygo/i18n"
+
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestPickedItemsOnce makes Picked for you's songs once for each answer,
 // not on each frame Home draws, and again at once as a song is hidden or
-// shown again (#1383).
+// shown again, or the language changes, whose words the lines of why each
+// song is there are in (#1383).
 func TestPickedItemsOnce(t *testing.T) {
 	s := newTestShell(t)
 	first := media.Track{ID: "yt:pick0000001", Source: media.SourceYouTube, Title: "Picked Song", Artists: []media.Ref{{Name: "Band"}}}
@@ -41,11 +45,25 @@ func TestPickedItemsOnce(t *testing.T) {
 		t.Error("a song shown again doesn't come back to Picked for you")
 	}
 
-	// Another answer, even of the same songs, is made again.
-	made = s.home.picked.items
-	s.loads[homePicked] = &loaded[[]app.Pick]{done: true, value: slices.Clone(picks)[:1]}
+	// The language changes in place: the lines of why each song is there
+	// are made again in it.
+	was := i18n.Locale()
+	i18n.SetLocaleFunc(func() string { return i18n.PseudoAccents })
+	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
 	tt.Frame()
-	if sameItems(s.home.picked.items, made) || tt.HasText("Other Pick") {
+	if !tt.HasText(locales.In(i18n.PseudoAccents).PickedReasonLike()) {
+		t.Error("Picked for you's lines stay in the language before")
+	}
+	i18n.SetLocaleFunc(func() string { return was })
+
+	// Another answer, of the same songs, is made again, so what it tells
+	// of them now, as a title, shows.
+	made = s.home.picked.items
+	again := slices.Clone(picks)
+	again[0].Track.Title = "Picked Again"
+	s.loads[homePicked] = &loaded[[]app.Pick]{done: true, value: again}
+	tt.Frame()
+	if sameItems(s.home.picked.items, made) || !tt.HasText("Picked Again") || tt.HasText("Picked Song") {
 		t.Error("Picked for you keeps the songs of the answer before")
 	}
 }

@@ -1,0 +1,66 @@
+package main
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/stream"
+)
+
+// TestMarkColumnFromTheWholeList lists 300 tracks with nothing downloaded,
+// of which only the 201st is in the offline cache (#1370): at the top, far
+// from that row, the list keeps the mark column already, so the columns
+// don't move as it scrolls there; a list with none cached keeps none.
+func TestMarkColumnFromTheWholeList(t *testing.T) {
+	s := newTestShell(t)
+	c := stream.NewCache(t.TempDir(), 1<<20)
+	t.Cleanup(c.Close)
+	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
+	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+		return snap.Has("ccccccccccc")
+	})
+
+	list := func(cachedAt int) []media.Track {
+		tracks := make([]media.Track, 300)
+		for i := range tracks {
+			album := "Album " + count(i)
+			if i == 0 {
+				album = "First album"
+			}
+			tracks[i] = testTrack(fmt.Sprintf("yt:%011d", i), "Song "+count(i), "Artist", album, media.SourceYouTube)
+		}
+		if cachedAt >= 0 {
+			tracks[cachedAt] = testTrack("yt:ccccccccccc", "Cached song", "Artist", "Cached album", media.SourceYouTube)
+		}
+		return tracks
+	}
+	firstAlbumX := func(key string, tracks []media.Track) float32 {
+		t.Helper()
+		tt := ui.NewTester(func(ctx *ui.Context) {
+			s.trackList(ctx, key, tracks, trackListOptions{album: true})
+		}, 900, 300)
+		tt.Frame()
+		tt.Frame()
+		if _, ok := tt.Find("Cached album"); ok {
+			t.Fatal("the cached row, 200 rows down, was built at the top of the list")
+		}
+		r, ok := tt.Find("First album")
+		if !ok {
+			t.Fatal("the first row's album isn't shown")
+		}
+		return r.X
+	}
+
+	none := firstAlbumX("none", list(-1))
+	far := firstAlbumX("far", list(200))
+	// The column takes its room from the title's, before the album's.
+	if far >= none {
+		t.Errorf("a list whose only cached row is far from the view kept no mark column at its top: album at %v, as with none cached (%v)", far, none)
+	}
+	if again := firstAlbumX("none", list(-1)); again != none {
+		t.Errorf("a list with none cached moved its album column, %v then %v", none, again)
+	}
+}

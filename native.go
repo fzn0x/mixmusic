@@ -154,6 +154,9 @@ type shell struct {
 	st        player.State
 	kept      *downloads.Snapshot
 	cacheSnap *stream.CacheSnapshot
+	// markRooms are the lists' answers of whether they keep the
+	// offline-mark column, by page and list (downloadMarkRoom).
+	markRooms map[string]markRoom
 	// artURL is the artwork the accent follows, and artColor its colour,
 	// once known: the colour Greenroom's and Glasshouse's grounds take
 	// too.

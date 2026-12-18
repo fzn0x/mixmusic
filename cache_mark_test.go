@@ -217,12 +217,12 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 		t.Errorf("reserved uncached row did not keep mark width: after.X=%v, baseline=%v", x, baseline)
 	}
 
-	// Columnar lists reserve room without downloads only when a nearby row is cached.
+	// Columnar lists reserve room without downloads only when a row is cached.
 	uncached2 := testTrack("yt:fffffffffff", "Exchange", "Massive Attack", "UncachedTwo", media.SourceYouTube)
-	if cacheOnly.downloadMarkRoom([]media.Track{uncached, uncached2}, "", false) {
+	if cacheOnly.downloadMarkRoom("room-a", []media.Track{uncached, uncached2}, "", false) {
 		t.Errorf("downloadMarkRoom returned true for all-uncached list")
 	}
-	if !cacheOnly.downloadMarkRoom([]media.Track{uncached, cached}, "", false) {
+	if !cacheOnly.downloadMarkRoom("room-b", []media.Track{uncached, cached}, "", false) {
 		t.Errorf("downloadMarkRoom returned false for list containing cached track")
 	}
 	albumCached := testTrack("yt:ccccccccccc", "Risingson", "Massive Attack", "AlbumCached", media.SourceYouTube)

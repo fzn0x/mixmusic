@@ -26,7 +26,8 @@ type trackListOptions struct {
 	// search of the library (#922).
 	where func(t media.Track) string
 	empty string
-	// markRoom reserves the offline-mark column when any near row shows a mark.
+	// markRoom reserves the offline-mark column when any row of the list
+	// shows a mark.
 	markRoom bool
 }
 
@@ -46,7 +47,7 @@ func (s *shell) trackList(c *ui.Context, key string, tracks []media.Track, o tra
 	list := ui.Column(c.Key(key))
 	s.pickList(list, key, tracks)
 	from, to := s.nearRows(c, key, list, len(tracks), s.lk.row)
-	o.markRoom = s.downloadMarkRoom(tracks[from:to], cur.Track.ID, hasCur)
+	o.markRoom = s.downloadMarkRoom(key, tracks, cur.Track.ID, hasCur)
 	list.Children(func() {
 		// The rows far from the view take their room, and build nothing.
 		if from > 0 {

@@ -346,16 +346,67 @@ func (s *shell) downloadMarkInline(c *ui.Context, key string, t media.Track, on 
 	s.drawOfflineMark(c, key, t, s.playingSource(t), on, false)
 }
 
-// downloadMarkRoom reports whether a columnar list showing tracks should
-// reserve the offline-mark column: always when downloads exist, and otherwise
-// only when at least one track in tracks has an offline mark.
-func (s *shell) downloadMarkRoom(tracks []media.Track, curID string, hasCur bool) bool {
+// markRoom is whether a list keeps the offline-mark column, of all its rows,
+// and what that answer came of: the list, as its length and its ends tell,
+// the cache as its version tells, the track playing, and the settings that
+// pick which copy of a track plays, which TrackCacheKeys reads.
+type markRoom struct {
+	n                int
+	first, last, cur string
+	cache            uint64
+	language         string
+	surround         bool
+	serverQuality    int
+	room             bool
+}
+
+// markRoomsMax is how many lists' markRoom the shell keeps; past it, it
+// starts again.
+const markRoomsMax = 64
+
+// downloadMarkRoom reports whether the columnar list keyed key, showing
+// tracks, should reserve the offline-mark column: always when downloads
+// exist, and otherwise only when at least one of all its tracks, not only
+// those near the view, has an offline mark, so the column doesn't come and
+// go as the list scrolls (#1370). The answer is kept while what it came of
+// stays the same (markRoom).
+func (s *shell) downloadMarkRoom(key string, tracks []media.Track, curID string, hasCur bool) bool {
 	if s.kept.Any() {
 		return true
 	}
 	if !s.cacheSnap.Any() {
 		return false
 	}
+	want := markRoom{
+		n:             len(tracks),
+		cache:         s.cacheSnap.Version(),
+		language:      s.set.AudioLanguage,
+		surround:      s.set.Surround,
+		serverQuality: s.set.ServerQuality,
+	}
+	if len(tracks) > 0 {
+		want.first, want.last = tracks[0].ID, tracks[len(tracks)-1].ID
+	}
+	if hasCur {
+		want.cur = curID
+	}
+	at := s.pagePath + " " + key
+	if had, ok := s.markRooms[at]; ok {
+		room := had.room
+		if had.room = false; had == want {
+			return room
+		}
+	}
+	want.room = s.anyOfflineMark(tracks, curID, hasCur)
+	if s.markRooms == nil || len(s.markRooms) >= markRoomsMax {
+		s.markRooms = map[string]markRoom{}
+	}
+	s.markRooms[at] = want
+	return want.room
+}
+
+// anyOfflineMark reports whether any of tracks has an offline mark.
+func (s *shell) anyOfflineMark(tracks []media.Track, curID string, hasCur bool) bool {
 	for _, t := range tracks {
 		var now *player.Source
 		if hasCur && curID == t.ID {

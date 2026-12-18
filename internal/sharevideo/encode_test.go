@@ -4,30 +4,31 @@ import (
 	"context"
 	"image"
 	"image/color"
-	"image/png"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 )
 
-func TestPickEncoder(t *testing.T) {
+func TestListed(t *testing.T) {
 	list := ` V....D libx264rgb           libx264 H.264 RGB
+ V....D h264_amf             AMD AMF H.264 Encoder (codec h264)
  V....D h264_mf              H264 via MediaFoundation (codec h264)
  A....D aac                  AAC (Advanced Audio Coding)
 `
-	if got, err := pickEncoder(list); err != nil || got != "h264_mf" {
-		t.Errorf("without x264: %q, %v", got, err)
+	if got := listed(list); !slices.Equal(got, []string{"h264_mf", "h264_amf"}) {
+		t.Errorf("without x264: %q", got)
 	}
-	if got, err := pickEncoder(list + " V....D libx264              libx264 H.264\n"); err != nil || got != "libx264" {
-		t.Errorf("with x264: %q, %v", got, err)
+	if got := listed(list + " V....D libx264              libx264 H.264\n"); len(got) == 0 || got[0] != "libx264" {
+		t.Errorf("with x264: %q", got)
 	}
-	if _, err := pickEncoder(" V....D libx264  x264\n"); err != ErrNoEncoder {
-		t.Errorf("without aac: %v", err)
+	if got := listed(" V....D libx264  x264\n"); got != nil {
+		t.Errorf("without aac: %q", got)
 	}
 }
 
@@ -39,53 +40,59 @@ func threeLines() Timeline {
 	}
 }
 
+// solid is a card of one colour.
+func solid(w, h int, c color.NRGBA) *image.NRGBA {
+	img := image.NewNRGBA(image.Rect(0, 0, w, h))
+	for i := 0; i < len(img.Pix); i += 4 {
+		img.Pix[i], img.Pix[i+1], img.Pix[i+2], img.Pix[i+3] = c.R, c.G, c.B, c.A
+	}
+	return img
+}
+
+func TestFrames(t *testing.T) {
+	f := Frames(threeLines())
+	if len(f) != 180 {
+		t.Fatalf("%d frames", len(f))
+	}
+	// Each change comes lead frames early, so that the fade is centred on
+	// it: the second line from frame 60-4, the third from 105-4.
+	for n, want := range map[int]int{0: 0, 55: 0, 56: 1, 100: 1, 101: 2, 179: 2} {
+		if f[n] != want {
+			t.Errorf("frame %d shows card %d, want %d", n, f[n], want)
+		}
+	}
+}
+
 func TestArgs(t *testing.T) {
-	j := Job{Timeline: threeLines(), Cards: []string{"a.png", "b.png", "c.png"}, Audio: "a.wav", Out: "out.mp4", Encoder: "libx264"}
+	cards := []*image.NRGBA{solid(108, 192, color.NRGBA{A: 255}), solid(108, 192, color.NRGBA{A: 255}), solid(108, 192, color.NRGBA{A: 255})}
+	j := Job{Timeline: threeLines(), Cards: cards, Audio: "a.wav", Out: "out.mp4", Encoder: "libx264"}
 	args, err := Args(j)
 	if err != nil {
 		t.Fatal(err)
 	}
 	joined := strings.Join(args, " ")
-	graph := args[indexOf(args, "-filter_complex")+1]
-	// Each card shows for its frames and half a crossfade where it meets
-	// another: 60+3, 45+6, 75+3; the crossfades start 3 frames before each
-	// line.
 	for _, want := range []string{
-		"[0:v]loop=loop=62:size=1:start=0,setpts=N/30/TB,fps=30[c0]",
-		"[1:v]loop=loop=50:size=1:start=0,setpts=N/30/TB,fps=30[c1]",
-		"[2:v]loop=loop=77:size=1:start=0,setpts=N/30/TB,fps=30[c2]",
-		"[c0][c1]xfade=transition=fade:duration=0.200000:offset=1.900000[x1]",
-		"[x1][c2]xfade=transition=fade:duration=0.200000:offset=3.400000[x2]",
-		"[x2]scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p[v]",
-	} {
-		if !strings.Contains(graph, want) {
-			t.Errorf("the graph lacks %s:\n%s", want, graph)
-		}
-	}
-	for _, want := range []string{
-		"-framerate 30 -i a.png -framerate 30 -i b.png -framerate 30 -i c.png -i a.wav",
-		"-map [v] -map 3:a", "-c:v libx264 -preset veryfast -profile:v high -b:v 10M",
-		"-c:a aac -b:a 192k -ac 2 -ar 48000", "-frames:v 180", "-movflags +faststart out.mp4",
+		"-f rawvideo -pix_fmt rgba -video_size 108x192 -framerate 30 -i pipe:0 -i a.wav -map 0:v:0 -map 1:a:0",
+		"-vf scale=trunc(iw/2)*2:trunc(ih/2)*2:out_color_matrix=bt709:out_range=tv,format=yuv420p,tmix=frames=9",
+		"-c:v libx264 -preset veryfast -profile:v high -crf 18 -maxrate 10M -bufsize 20M",
+		"-colorspace bt709", "-c:a aac -b:a 192k -ar 48000 -ac 2", "-t 6.000000",
+		"-use_editlist 0 -movflags +faststart+negative_cts_offsets out.mp4",
 	} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("the arguments lack %q:\n%s", want, joined)
 		}
 	}
-
-	one := Job{Timeline: Timeline{Stretches: []Stretch{{0, 2 * s}}, Lit: []Lit{{4, 0, 2 * s}}}, Cards: []string{"a.png"}, Audio: "a.wav", Out: "o.mp4", Encoder: "h264_mf"}
-	args, err = Args(one)
-	if err != nil {
-		t.Fatal(err)
+	j.Encoder = "h264_mf"
+	args, _ = Args(j)
+	if joined := strings.Join(args, " "); !strings.Contains(joined, "-c:v h264_mf -profile:v 100 -b:v 8M") {
+		t.Errorf("Media Foundation: %s", joined)
 	}
-	if graph := args[indexOf(args, "-filter_complex")+1]; graph != "[0:v]loop=loop=59:size=1:start=0,setpts=N/30/TB,fps=30[c0];[c0]scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p[v]" {
-		t.Errorf("one line's graph: %s", graph)
-	}
-	if joined := strings.Join(args, " "); !strings.Contains(joined, "-c:v h264_mf -b:v 10M -r 30") {
-		t.Errorf("another encoder: %s", joined)
-	}
-
-	if _, err := Args(Job{Timeline: threeLines(), Cards: []string{"a.png"}}); err == nil {
+	if _, err := Args(Job{Timeline: threeLines(), Cards: cards[:1]}); err == nil {
 		t.Error("a card for three lines")
+	}
+	j.Cards = []*image.NRGBA{cards[0], cards[1], solid(10, 10, color.NRGBA{})}
+	if _, err := Args(j); err == nil {
+		t.Error("cards of different sizes")
 	}
 }
 
@@ -96,15 +103,6 @@ func TestReadProgress(t *testing.T) {
 	if len(got) != 3 || got[0] != 0.25 || got[1] != 0.75 || got[2] != 1 {
 		t.Errorf("progress %v", got)
 	}
-}
-
-func indexOf(args []string, v string) int {
-	for i, a := range args {
-		if a == v {
-			return i
-		}
-	}
-	return -1
 }
 
 // TestLiveEncode makes a video with the ffmpeg on the PATH and reads it
@@ -121,23 +119,7 @@ func TestLiveEncode(t *testing.T) {
 	}
 	dir := t.TempDir()
 	tl := threeLines()
-	var cards []string
-	for k, c := range []color.NRGBA{{200, 30, 30, 255}, {30, 200, 30, 255}, {30, 30, 200, 255}} {
-		img := image.NewNRGBA(image.Rect(0, 0, 108, 192))
-		for i := 0; i < len(img.Pix); i += 4 {
-			img.Pix[i], img.Pix[i+1], img.Pix[i+2], img.Pix[i+3] = c.R, c.G, c.B, c.A
-		}
-		path := filepath.Join(dir, "card"+strconv.Itoa(k)+".png")
-		f, err := os.Create(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := png.Encode(f, img); err != nil {
-			t.Fatal(err)
-		}
-		f.Close()
-		cards = append(cards, path)
-	}
+	cards := []*image.NRGBA{solid(108, 192, color.NRGBA{200, 30, 30, 255}), solid(108, 192, color.NRGBA{30, 200, 30, 255}), solid(108, 192, color.NRGBA{30, 30, 200, 255})}
 	wav, err := os.Create(filepath.Join(dir, "audio.wav"))
 	if err != nil {
 		t.Fatal(err)
@@ -172,7 +154,7 @@ func TestLiveEncode(t *testing.T) {
 	if d, _ := strconv.ParseFloat(m[1], 64); d < 5.9 || d > 6.1 {
 		t.Errorf("the video lasts %v s, want 6", d)
 	}
-	for _, want := range []string{"Video: h264", "yuv420p", "108x192", "30 fps", "Audio: aac", "48000 Hz", "stereo"} {
+	for _, want := range []string{"Video: h264", "yuv420p", "bt709", "108x192", "30 fps", "Audio: aac", "48000 Hz", "stereo"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the video lacks %q:\n%s", want, text)
 		}

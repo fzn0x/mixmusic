@@ -9,10 +9,8 @@ package main
 // that draws the video's cards. Computers only: phones keep the image.
 
 import (
-	"bytes"
 	"context"
 	"errors"
-	"fmt"
 	"image"
 	"os"
 	"path/filepath"
@@ -420,9 +418,9 @@ func (s *shell) makeShareVideo(v *shareVideo) {
 	}()
 }
 
-// writeShareVideo makes the video of w at path: a PNG of the card of each
-// line, the WAV of the song's stretches, then ffmpeg's MP4 of them, in a
-// folder of its own it removes after.
+// writeShareVideo makes the video of w at path: the card of each line,
+// the WAV of the song's stretches in a folder of its own it removes after,
+// then ffmpeg's MP4 of them.
 func (s *shell) writeShareVideo(ctx context.Context, w shareVideoWork, path string, progress func(float64)) error {
 	enc, err := sharevideo.Encoder(ctx, w.ffmpeg)
 	if err != nil {
@@ -433,17 +431,13 @@ func (s *shell) writeShareVideo(ctx context.Context, w shareVideoWork, path stri
 		return err
 	}
 	defer os.RemoveAll(dir)
-	var cards []string
+	var cards []*image.NRGBA
 	for k := range w.tl.Lit {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		var buf bytes.Buffer
-		if err := w.cards(w.cover, k).PNG(&buf, w.fam); err != nil {
-			return err
-		}
-		card := filepath.Join(dir, fmt.Sprintf("card%02d.png", k))
-		if err := os.WriteFile(card, buf.Bytes(), 0o644); err != nil {
+		card, err := w.cards(w.cover, k).Render(w.fam)
+		if err != nil {
 			return err
 		}
 		cards = append(cards, card)

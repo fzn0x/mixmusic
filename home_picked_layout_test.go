@@ -96,3 +96,29 @@ func TestHomeAsksNoHiddenPicked(t *testing.T) {
 		t.Error("Picked for you, shown again, isn't asked for")
 	}
 }
+
+// TestHomeHidesPickedInPrivate hides Picked for you during a private
+// session that keeps the plays, as Recently played: its lines tell what
+// the user plays (#1382).
+func TestHomeHidesPickedInPrivate(t *testing.T) {
+	s := pickedHome(t)
+	tt := homeWindow(t, s, nil)
+	if !tt.HasText("Picked Song") {
+		t.Fatal("Picked for you doesn't show")
+	}
+	s.set.Private = settings.Private{On: true, Plays: true}
+	tt.Frame()
+	if tt.HasText("Picked Song") || tt.HasText("Picked for you") {
+		t.Error("Picked for you shows in a private session")
+	}
+	s.set.Private = settings.Private{On: true, Searches: true}
+	tt.Frame()
+	if !tt.HasText("Picked Song") {
+		t.Error("Picked for you hides in a private session that doesn't keep the plays")
+	}
+	s.set.Private = settings.Private{Plays: true}
+	tt.Frame()
+	if !tt.HasText("Picked Song") {
+		t.Error("Picked for you doesn't show once the private session ended")
+	}
+}

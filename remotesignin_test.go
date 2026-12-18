@@ -107,10 +107,10 @@ func TestRemoteSignInDialog(t *testing.T) {
 }
 
 // TestPhoneYouTubeComputerSignIn signs a phone in to YouTube Music from a
-// computer it controls, paired (#901), in place of the sign-in window, a
-// browser's cookies, which a phone can't read, and a Cookie header pasted,
-// which its browser can't copy (#1216). With no computer paired, it says to
-// pair one, in Remote control.
+// computer it controls, paired (#901), after the sign-in window (#1398), in
+// place of a browser's cookies, which a phone can't read, and a Cookie
+// header pasted, which its browser can't copy (#1216). With no computer
+// paired, it says to pair one, in Remote control.
 func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true
@@ -127,11 +127,16 @@ func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 	if !tt.HasText(button) || tt.HasText(locales.AccountSettingsYouTubeComputerButton("Other phone")) {
 		t.Fatalf("the phone offers %q", tt.Texts())
 	}
-	for _, gone := range []string{s.lk.words(locales.AccountSettingsYouTubeSignInButton()), locales.AccountSettingsYouTubeImportDesc(),
-		locales.AccountSettingsYouTubePasteTitle()} {
+	for _, gone := range []string{locales.AccountSettingsYouTubeImportDesc(), locales.AccountSettingsYouTubePasteTitle(),
+		locales.AccountSettingsYouTubeHint()} {
 		if tt.HasText(gone) {
 			t.Errorf("a phone shows %q", gone)
 		}
+	}
+	// The sign-in window comes first, its words of Google's own page with it.
+	window, ok := tt.Find(s.lk.words(locales.AccountSettingsYouTubeSignInButton()))
+	if !ok || !tt.HasText(locales.AccountSettingsYouTubeSession(secretWhere())) {
+		t.Fatalf("a phone offers no sign-in window: %q", tt.Texts())
 	}
 	// YouTube Music's button, under its words: Spotify has one too (#1041).
 	desc, ok := tt.Find(locales.AccountSettingsYouTubeComputerDesc())
@@ -143,6 +148,9 @@ func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 		if a.Name == button && a.Bounds.Y > desc.Y && (at.H == 0 || a.Bounds.Y < at.Y) {
 			at = a.Bounds
 		}
+	}
+	if at.Y < window.Y {
+		t.Errorf("the computer's sign-in at y %v comes before the window's at %v", at.Y, window.Y)
 	}
 	tt.ClickAt(at.X+at.W/2, at.Y+at.H/2)
 	waiting := locales.AccountSettingsYouTubeComputerWaiting("Desktop")

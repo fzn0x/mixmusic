@@ -468,6 +468,7 @@ recent apps and open it again to swap it in.
   and a notice says why. **Undo the last restore** puts back what the
   last restore replaced, as it was then.
 - This computer keeps its own folders of downloads, music and backups,
+  whether you dismissed Home's offer to install a missing yt-dlp,
   its yt-dlp and JavaScript runtime, its colours, its output device and
   its Spotify device, and its network settings (the proxy, the IP version
   and DNS over HTTPS), so a computer's proxy never lands on a phone.

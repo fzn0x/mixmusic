@@ -422,6 +422,9 @@ func keepDevice(s, here settings.Settings) settings.Settings {
 	s.MusicFolders = slices.Clone(here.MusicFolders)
 	s.BackupFolder = here.BackupFolder
 	s.YTDLPPath, s.JSRuntime = here.YTDLPPath, here.JSRuntime
+	// Whether yt-dlp is missing is this computer's, as its path, and so
+	// is whether the user dismissed Home's offer of it (#1371).
+	s.Home.SkippedYTDLPMissing = here.Home.SkippedYTDLPMissing
 	s.ColorSource, s.ColorFile = here.ColorSource, here.ColorFile
 	s.OutputDevice = here.OutputDevice
 	s.SpotifyDevice = here.SpotifyDevice

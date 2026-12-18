@@ -348,11 +348,13 @@ func (s *shell) downloadMarkInline(c *ui.Context, key string, t media.Track, on 
 
 // markRoom is whether a list keeps the offline-mark column, of all its rows,
 // and what that answer came of: the list, as its length and its ends tell,
-// the cache as its version tells, the track playing, and the settings that
-// pick which copy of a track plays, which TrackCacheKeys reads.
+// the cache as its version tells, the track playing and its own mark, which
+// changes as the player learns how it plays, and the settings that pick
+// which copy of a track plays, which TrackCacheKeys reads.
 type markRoom struct {
 	n                int
 	first, last, cur string
+	curMark          bool
 	cache            uint64
 	language         string
 	surround         bool
@@ -389,6 +391,11 @@ func (s *shell) downloadMarkRoom(key string, tracks []media.Track, curID string,
 	}
 	if hasCur {
 		want.cur = curID
+		// Its source is nil until the player knows it, and its mark may
+		// change when it comes.
+		if cur, ok := s.st.Current(); ok && cur.Track.ID == curID {
+			want.curMark = s.hasOfflineMark(cur.Track, s.playingSource(cur.Track))
+		}
 	}
 	at := s.pagePath + " " + key
 	if had, ok := s.markRooms[at]; ok {
@@ -412,12 +419,18 @@ func (s *shell) anyOfflineMark(tracks []media.Track, curID string, hasCur bool) 
 		if hasCur && curID == t.ID {
 			now = s.playingSource(t)
 		}
-		st, sharedDone, cachedDone := s.offlineMark(t, now)
-		if st.Kind != downloads.None || sharedDone || cachedDone {
+		if s.hasOfflineMark(t, now) {
 			return true
 		}
 	}
 	return false
+}
+
+// hasOfflineMark reports whether t, playing as now tells, has an offline
+// mark.
+func (s *shell) hasOfflineMark(t media.Track, now *player.Source) bool {
+	st, sharedDone, cachedDone := s.offlineMark(t, now)
+	return st.Kind != downloads.None || sharedDone || cachedDone
 }
 
 func (s *shell) offlineMark(t media.Track, now *player.Source) (st downloads.TrackState, sharedDone, cachedDone bool) {

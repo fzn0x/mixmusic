@@ -7,6 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/stream"
 )
 
@@ -62,5 +63,44 @@ func TestMarkColumnFromTheWholeList(t *testing.T) {
 	}
 	if again := firstAlbumX("none", list(-1)); again != none {
 		t.Errorf("a list with none cached moved its album column, %v then %v", none, again)
+	}
+}
+
+// TestMarkColumnWhenThePlayingSourceComes plays a cached stereo song with
+// 5.1 on (#1370): until the player knows its source, the song asks for the
+// 5.1 copy, which isn't cached, and the list keeps no mark column; once the
+// stereo stream is known the song shows its mark, and the list makes room
+// for it in every row, so the playing row stays in line with the others.
+func TestMarkColumnWhenThePlayingSourceComes(t *testing.T) {
+	s := newTestShell(t)
+	c := stream.NewCache(t.TempDir(), 1<<20)
+	t.Cleanup(c.Close)
+	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
+	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+		return snap.Has("ccccccccccc")
+	})
+	s.set.Surround = true
+
+	playing := testTrack("yt:ccccccccccc", "Playing", "Artist", "Playing album", media.SourceYouTube)
+	other := testTrack("yt:ddddddddddd", "Other", "Artist", "Other album", media.SourceYouTube)
+	list := []media.Track{playing, other}
+	// The song just started: the player doesn't know its source yet.
+	s.st = player.State{Queue: []player.Item{{UID: "1", Track: playing}}, Index: 0}
+	tt := ui.NewTester(func(ctx *ui.Context) {
+		s.trackList(ctx, "list", list, trackListOptions{album: true})
+	}, 900, 300)
+	tt.Frame()
+	tt.Frame()
+
+	s.st.Source = &player.Source{Mode: player.ModeStream, URL: "http://stream.localhost/yt/ccccccccccc", Track: playing}
+	tt.Frame()
+	tt.Frame()
+	a, ok := tt.Find("Playing album")
+	b, ok2 := tt.Find("Other album")
+	if !ok || !ok2 {
+		t.Fatal("the rows' albums aren't shown")
+	}
+	if a.X != b.X {
+		t.Errorf("the playing row, marked once its source came, is out of line: album at %v, the other row's at %v", a.X, b.X)
 	}
 }

@@ -10070,6 +10070,8 @@
   "lyricsCaptionLanguage": "Caption language",
   "lyricsCaptionLanguageDescription": "Lyrics from YouTube captions come in this language when the video has captions in it, and in the video's own else.",
   "lyricsCaptionLanguageOriginal": "Original",
+  "lyricsCardMark": "MixMusic's mark",
+  "lyricsCardMarkHelp": "Sets MixMusic's mark and name in a corner of the cards and videos Share lines saves.",
   "lyricsCreditFrom": "lyrics from {source}",
   "@lyricsCreditFrom": {
     "description": "Under the lyrics: where they come from. {source} is the name of the lyrics' source, a link to it where its licence asks for one.",
@@ -10770,6 +10772,7 @@
     "description": "On a phone or a tablet, the button that opens the system's share sheet with a tall image for a story, of the lyrics' lines chosen or of a recap, as lyricsShareStory and recapSaveStory save it on a computer."
   },
   "lyricsShareStory": "save for a story",
+  "lyricsShareVideo": "make a video",
   "lyricsShowAs": "Show lyrics as",
   "lyricsShowInLatin": "Show lyrics in Latin letters",
   "lyricsSource": "source",
@@ -17586,12 +17589,14 @@
   "shareKindPlaylist": "Playlist",
   "shareKindSingle": "Single",
   "shareKindSong": "Song",
+  "shareMP4Video": "MP4 video",
   "shareMenu": "Share",
   "sharePNGImage": "PNG image",
   "shareSaveButton": "Save",
   "shareSaveImage": "Save image…",
   "shareSaveStory": "Save image for a story…",
   "shareSaveTitle": "Save the image",
+  "shareSaveVideoTitle": "Save the video",
   "shareSaved": "Saved the image as {file}",
   "@shareSaved": {
     "placeholders": {
@@ -17621,6 +17626,51 @@
   "@shareSendStory": {
     "description": "On a phone or a tablet, the item of the Share menu that opens the system's share sheet with a tall image for a story, as shareSaveStory saves it on a computer."
   },
+  "shareVideoAbout": "{count, plural, one {# line, {length}} other {# lines, {length}}}",
+  "@shareVideoAbout": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "shareVideoFailed": "Couldn't make the video: {error}",
+  "@shareVideoFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shareVideoGround": "Background",
+  "shareVideoGroundCover": "Cover",
+  "shareVideoGroundTheme": "Theme",
+  "shareVideoMaking": "Making the video… {percent}%",
+  "@shareVideoMaking": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "shareVideoNeedsFFmpeg": "MixMusic makes videos with ffmpeg, a free program it hasn't found on this computer.",
+  "shareVideoNoAudio": "MixMusic has no audio of this song to cut. Play it once, then try again.",
+  "shareVideoNoEncoder": "This ffmpeg can't make H.264 videos with AAC sound. Choose another in Settings › Playback, or leave its path empty to use the one MixMusic downloads.",
+  "shareVideoNoLines": "None of the lines chosen is sung long enough for a video.",
+  "shareVideoNotSynced": "These lyrics have no times, which a video needs.",
+  "shareVideoSave": "save video",
+  "shareVideoSaved": "Saved the video as {file}",
+  "@shareVideoSaved": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "shareVideoTitle": "Lyrics video",
   "shelfLess": "less",
   "@shelfLess": {
     "description": "Button on an expanded shelf that collapses it back into a single row. Lowercase, as the labels of buttons are."
@@ -18894,6 +18944,18 @@
       }
     }
   },
+  "toolSettingsFFmpegFound": "Version {version}, at {path}. It makes the videos of lyrics Share lines saves.",
+  "@toolSettingsFFmpegFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "toolSettingsFFmpegNone": "It makes the videos of lyrics Share lines saves. MixMusic offers to download it the first time you make one.",
   "toolSettingsFindOne": "Find one",
   "toolSettingsFound": "yt-dlp {version} at {path}{managed, select, yes {, MixMusic's own, which it keeps up to date} other {}}{bundled, select, yes {, which comes with MixMusic and updates with it} other {}}{outdated, select, yes {. {latest} is out.} other {}}",
   "@toolSettingsFound": {
@@ -18943,6 +19005,8 @@
   "toolSettingsJSRuntimeNone": "yt-dlp needs Deno, Node.js, Bun or QuickJS to read most YouTube streams. Install one, and MixMusic finds it.",
   "toolSettingsNotFound": "Not found. Some YouTube Music tracks play only with it.",
   "toolSettingsOwn": "Own yt-dlp",
+  "toolSettingsOwnFFmpeg": "Own ffmpeg",
+  "toolSettingsOwnFFmpegPath": "path to ffmpeg",
   "toolSettingsOwnFlatpak": "Use a yt-dlp of your own instead. The Flatpak sees only its own folders: put it in ~/.var/app/io.github.fzn0x.mixmusic.",
   "toolSettingsOwnHelp": "Use a yt-dlp of your own, such as your package manager's, instead.",
   "toolSettingsOwnPath": "path to yt-dlp",

@@ -38,6 +38,10 @@ func (p *Player) LyricsVideoAudio(ctx context.Context, t media.Track, stretches 
 	return sharevideo.WriteAudio(w, s, audio.Rate, stretches)
 }
 
+// FFmpeg returns the path of the ffmpeg that makes videos of lyrics: the
+// user's own, the one MixMusic downloaded, or the system's.
+func (a *App) FFmpeg() (string, error) { return a.tools.FFmpeg() }
+
 // songAudio opens the audio of the song t: its file, or its YouTube Music
 // song's, as LyricsVideoAudio says.
 func (a *App) songAudio(ctx context.Context, t media.Track) (io.ReadSeekCloser, error) {

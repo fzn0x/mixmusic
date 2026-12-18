@@ -221,7 +221,7 @@ func (s *shell) exportToPicker(tracks []media.Track, playlist string) {
 				s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.ExportProgress(i+1, len(tracks)), Timeout: -1,
 					Action: locales.ExportStop(), OnAction: stop})
 			})
-			kept, canceled, err := s.exportOnePhone(t, playlist, lookups)
+			kept, canceled, err := s.exportOnePhone(t, playlist, lookups, stopped.Load)
 			if err != nil {
 				failed = append(failed, app.ExportFailure{Track: t, Err: err})
 				continue
@@ -257,11 +257,12 @@ func (s *shell) exportToPicker(tracks []media.Track, playlist string) {
 
 // exportOnePhone writes the export of t in a temporary folder, going on
 // with lookups, hands it to the system's picker, then its .lrc file when
-// the settings ask for one, and removes them: whether the song was saved,
-// and whether the user canceled a picker. Its copy is named as one
-// folder names it, "Artist - Title", whatever Export layout asks: the
-// picker saves a file, without the folders a layout puts it in (#1379).
-func (s *shell) exportOnePhone(t media.Track, playlist string, lookups *app.ExportLookups) (saved, canceled bool, err error) {
+// the settings ask for one (handToPicker), and removes them: whether the
+// song was saved, and whether the export ends there, as the user canceled
+// a picker or stopped it. Its copy is named as one folder names it,
+// "Artist - Title", whatever Export layout asks: the picker saves a file,
+// without the folders a layout puts it in (#1379).
+func (s *shell) exportOnePhone(t media.Track, playlist string, lookups *app.ExportLookups, stopped func() bool) (saved, canceled bool, err error) {
 	dir, err := os.MkdirTemp("", "mixmusic-export-")
 	if err != nil {
 		return false, false, err
@@ -280,11 +281,26 @@ func (s *shell) exportOnePhone(t media.Track, playlist string, lookups *app.Expo
 	if len(files) == 0 {
 		return false, false, errors.New("nothing was written")
 	}
-	where, err := saveCopy(files[0], filepath.Base(files[0]))
+	return handToPicker(t, files[0], res.LRC, stopped)
+}
+
+// handToPicker hands the copy of t at song to the system's picker, then
+// each of its .lrc files: whether the song was saved, and whether the
+// export ends there, as the user canceled a picker. A stop, which the
+// toast takes while a track is copied, as a picker covers the app, asks
+// for no picker after it.
+func handToPicker(t media.Track, song string, lrcs []string, stopped func() bool) (saved, ended bool, err error) {
+	if stopped() {
+		return false, true, nil
+	}
+	where, err := saveCopy(song, filepath.Base(song))
 	if err != nil || where == "" {
 		return false, err == nil, err
 	}
-	for _, lrc := range res.LRC {
+	for _, lrc := range lrcs {
+		if stopped() {
+			return true, true, nil
+		}
 		where, err := saveCopy(lrc, filepath.Base(lrc))
 		if err != nil {
 			// The song is saved: its lyrics are in its tags all the same.

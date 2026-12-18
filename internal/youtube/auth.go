@@ -28,6 +28,7 @@ func (c *Client) SetCookies(cookies []*http.Cookie) {
 		c.pageID, c.authUser = "", 0
 	}
 	c.cookies = nil
+	c.clearVisitor()
 	c.rejected = false
 	for _, ck := range cookies {
 		if ck != nil && ck.Name != "" {
@@ -56,7 +57,10 @@ func (c *Client) Cookies() []*http.Cookie {
 func (c *Client) SetOff(off bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.off = off
+	if c.off != off {
+		c.off = off
+		c.clearVisitor()
+	}
 }
 
 // SignedIn reports whether the client signs requests in: it has the cookie

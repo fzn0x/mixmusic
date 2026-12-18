@@ -53,6 +53,8 @@
   "lyricsTranslate": [],
   "lyricsTranslateMode": "under",
   "lyricsRomanize": {},
+  "lyricsCardMark": true,
+  "lyricsVideoGround": "cover",
   "skippedYtdlp": "",
   "skippedYtdlpMissing": false,
   "homeShelves": [],

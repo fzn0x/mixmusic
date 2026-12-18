@@ -255,7 +255,18 @@ type Lyrics struct {
 	// RomanizeUnder or RomanizeOnly, by the language's code; lyrics of
 	// other languages show as they are written.
 	LyricsRomanize map[string]string `json:"lyricsRomanize"`
+	// LyricsCardMark sets MixMusic's mark and name in a corner of the
+	// cards and videos Share lines saves (#1378).
+	LyricsCardMark bool `json:"lyricsCardMark"`
+	// LyricsVideoGround is what a video of lyrics shows behind them:
+	// "cover", the song's cover blurred, or "theme", the theme's colours
+	// (LyricsVideoGrounds).
+	LyricsVideoGround string `json:"lyricsVideoGround"`
 }
+
+// LyricsVideoGrounds are the grounds of a video of lyrics, the first the
+// default.
+var LyricsVideoGrounds = []string{"cover", "theme"}
 
 // defaultLyrics is how a new install shows the lyrics.
 func defaultLyrics() Lyrics {
@@ -274,12 +285,17 @@ func defaultLyrics() Lyrics {
 	l.LyricsTranslate = []string{}
 	l.LyricsTranslateMode = TranslateUnder
 	l.LyricsRomanize = map[string]string{}
+	l.LyricsCardMark = true
+	l.LyricsVideoGround = LyricsVideoGrounds[0]
 	return l
 }
 
 // clean is l without the languages that aren't one.
 func (l Lyrics) clean() Lyrics {
 	l.LyricsSources = cleanSources(l.LyricsSources)
+	if !slices.Contains(LyricsVideoGrounds, l.LyricsVideoGround) {
+		l.LyricsVideoGround = LyricsVideoGrounds[0]
+	}
 	if !languageRe.MatchString(l.LyricsCaptionLanguage) {
 		l.LyricsCaptionLanguage = ""
 	}

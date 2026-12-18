@@ -73,6 +73,8 @@
   "lyricsRomanize": {
     "ja": "under"
   },
+  "lyricsCardMark": false,
+  "lyricsVideoGround": "theme",
   "skippedYtdlp": "2026.10.22",
   "skippedYtdlpMissing": true,
   "homeShelves": [

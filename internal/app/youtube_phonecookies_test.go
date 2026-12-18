@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"net/http"
 	"slices"
 	"testing"
 	"time"
@@ -170,6 +171,19 @@ func TestYouTubePageLogin(t *testing.T) {
 	// Its copy kept, the phone forgets the web view's, in the clear.
 	if f.forgets != 1 || !slices.Equal(f.forgot, googleOrigins) {
 		t.Errorf("forgot %v, %d times, once signed in", f.forgot, f.forgets)
+	}
+
+	// YouTube Music unreachable: the web view keeps its session, for the
+	// next try to need no password.
+	down, _ := cookieApp(t, func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "down", http.StatusServiceUnavailable)
+	})
+	f.forgets = 0
+	if _, err := (&Accounts{down}).youtubePageLogin(context.Background(), &fakeSignInPage{signed: true}); err == nil {
+		t.Error("signed in with YouTube Music down")
+	}
+	if f.forgets != 0 {
+		t.Errorf("forgot the web view's session after a failed sign-in, %d times", f.forgets)
 	}
 
 	closed := locales.AccountSettingsYouTubeWindowClosed()

@@ -474,13 +474,12 @@ func (s *Accounts) YouTubeLogin(ctx context.Context) (AccountsStatus, error) {
 	var cookies []*http.Cookie
 	select {
 	case cookies = <-done:
-		forgetPhoneWindowSession()
 	case <-closed:
 		return AccountsStatus{}, worded("the sign-in window closed before signing in", locales.AccountSettingsYouTubeWindowClosed(), nil)
 	case <-ctx.Done():
 		return AccountsStatus{}, worded("signing in to YouTube Music took too long; try again", locales.AccountSettingsYouTubeTooLong(), nil)
 	}
-	return s.a.youtubeSignIn(ctx, cookies)
+	return s.windowSignIn(ctx, cookies)
 }
 
 // youtubeSignIn signs MixMusic in to YouTube Music with the cookies of a
@@ -628,15 +627,27 @@ func (s *Accounts) youtubePageLogin(ctx context.Context, page phonenet.SignInPag
 		// YouTube Music opened signed out.
 		return AccountsStatus{}, worded("the sign-in window closed before signing in", locales.AccountSettingsYouTubeWindowClosed(), nil)
 	}
-	forgetPhoneWindowSession()
-	return s.a.youtubeSignIn(ctx, cookies)
+	return s.windowSignIn(ctx, cookies)
+}
+
+// windowSignIn signs in with the session the sign-in window holds. A phone
+// then forgets the window's own, once MixMusic keeps its copy, or once
+// YouTube Music refused it; a sign-in that failed otherwise, as on the
+// network, leaves it, so that trying again needs no password
+// (forgetPhoneWindowSession).
+func (s *Accounts) windowSignIn(ctx context.Context, cookies []*http.Cookie) (AccountsStatus, error) {
+	status, err := s.a.youtubeSignIn(ctx, cookies)
+	if err == nil || errors.Is(err, youtube.ErrSessionRejected) {
+		forgetPhoneWindowSession()
+	}
+	return status, err
 }
 
 // forgetPhoneWindowSession forgets, on a phone, the Google session its
-// sign-in window signed in to, once MixMusic has its own copy: that one is
-// encrypted, the web view's cookie store isn't, and Android's backup takes
-// it (#1398). Forgetting it signs nothing out: the next sign-in, as add
-// account, asks Google again.
+// sign-in window signed in to: MixMusic's own copy is encrypted, the web
+// view's cookie store isn't, and Android's backup takes it (#1398).
+// Forgetting it signs nothing out: the next sign-in, as add account, asks
+// Google again.
 func forgetPhoneWindowSession() {
 	if !onPhone {
 		return

@@ -347,6 +347,7 @@ Take your downloads, and the music on this computer, to a phone or another playe
 - With [Leave marked parts out of exports](playing-music.md#skipping-parts-of-videos) on, an Opus copy leaves out the parts SponsorBlock marks that the player skips: one at the start or the end to the sample, one between to the nearest 10 ms, without changing the sound. An export asks SponsorBlock of the downloads whose parts MixMusic doesn't know yet, as playing them would, and a copy whose parts can't be found goes whole. M4A copies keep their parts.
 - A song on this computer is copied as it is, with its own tags and cover; of a song with copies, its best copy.
 - The downloads and your files stay as they are. While it exports, a toast says "Exporting 12 of 240", with **stop**, which ends it before the next track. As it ends, the toast tells how many were exported, how many were there already and how many failed, with show, which shows them in their folder.
+- **On a phone or a tablet**, which can't choose a folder to write in, Export… hands each copy to the system's save picker in turn, as the backup does: you choose where each goes, and canceling one ends the export. As the picker saves a file, not folders, each copy is named as One folder names it, "Artist - Title", and Export layout shows on computers only. With Also write .lrc files on, each song's `.lrc` file comes to the picker after its song. A toast says "Exporting 2 of 10" meanwhile, with **stop**, and Export does nothing while one runs. As it ends, a notice tells how many tracks you saved.
 
 ### Where they are
 
@@ -358,7 +359,7 @@ Settings › Playback › Downloads shows how many tracks the downloads hold and
 - **Download songs as you like them:** off by default.
 - **Check downloaded playlists for new songs:** off by default; once on, [every 12 hours](#checking-for-them-in-the-background). Greyed out while Download songs added later is off.
 - **Download quality:** Follow playback by default, as [how they download](#how-they-download) tells.
-- **Export layout:** One folder by default, as [export to a folder](#export-to-a-folder) tells.
+- **Export layout:** One folder by default, as [export to a folder](#export-to-a-folder) tells. Phones and tablets don't show it, as their exports name each copy as one folder does.
 - **Also write .lrc files:** off by default, as [export to a folder](#export-to-a-folder) tells.
 
 The folder holds the tracks' audio as WebM or M4A files, their lyrics, their covers and an index of what it holds, which MixMusic reads. It moves whole. [Where the audio streams come from](streams.md#downloads-and-the-cache) tells what a download fetches, and [the library's part of the architecture](architecture/library.md) how the folder is kept.

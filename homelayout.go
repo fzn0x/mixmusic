@@ -144,16 +144,41 @@ func addedKind(key string) bool {
 
 // withPicked returns layout with Picked for you shown after the user's own
 // shelves it places, Recently played and Your mixes, as Home's own order
-// has it, or first when it places neither.
-func withPicked(layout []settings.HomeShelf, title string) []settings.HomeShelf {
-	out := withoutShelf(layout, homePicked)
-	at := 0
-	for i, e := range out {
-		if e.Key == homeRecent || e.Key == homeMixes {
+// has it, and whether it placed it. own are the keys of the user's own
+// shelves Home shows. It doesn't when layout places it already, or places
+// neither, or leaves out one of them that Home shows, as when it was saved
+// in a private session, which shows no Recently played: Home's own order
+// puts it after them then (#1382). It reads layout once, and allocates
+// only as it places it.
+func withPicked(layout []settings.HomeShelf, title string, own []string) ([]settings.HomeShelf, bool) {
+	at, placed := -1, 0
+	for i, e := range layout {
+		switch e.Key {
+		case homePicked:
+			return layout, false
+		case homeRecent, homeMixes:
 			at = i + 1
+			if slices.Contains(own, e.Key) {
+				placed++
+			}
 		}
 	}
-	return slices.Insert(out, at, settings.HomeShelf{Key: homePicked, Title: title})
+	shown := 0
+	for _, key := range own {
+		if key == homeRecent || key == homeMixes {
+			shown++
+		}
+	}
+	if at < 0 || placed < shown {
+		return layout, false
+	}
+	return slices.Insert(slices.Clone(layout), at, settings.HomeShelf{Key: homePicked, Title: title}), true
+}
+
+// pickedHidden reports whether layout hides Picked for you.
+func pickedHidden(layout []settings.HomeShelf) bool {
+	i := shelfAt(layout, homePicked)
+	return i >= 0 && layout[i].Hidden
 }
 
 // keySource returns the source of the shelves key names: a service's, or

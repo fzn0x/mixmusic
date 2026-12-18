@@ -72,17 +72,24 @@ type homeShelf struct {
 func (s *shell) homeGroups(layout []settings.HomeShelf) []*homeGroup {
 	yours := &homeGroup{key: "home-yours", done: true}
 	local := s.localShelves()
-	for i, key := range shelfKeys(local) {
+	own := shelfKeys(local)
+	for i, key := range own {
 		sh := local[i]
 		yours.shelves = append(yours.shelves, homeShelf{key: key, ui: "home-yours-" + count(i), title: sh.Title, source: sh.Source, shelf: sh})
 	}
-	if sh, ok := s.pickedShelf(); ok {
-		yours.shelves = append(yours.shelves, sh)
-		// An arrangement made before Home showed it of its own would put
-		// it last, after the shelves it names: it goes after the user's
-		// own once, and stays where they put it after, or hidden.
-		if len(layout) > 0 && shelfAt(layout, homePicked) < 0 {
-			s.setHomeShelves(withPicked(layout, sh.title))
+	// Picked for you, hidden, isn't asked for, and a refresh doesn't wait
+	// for it. It hides in a private session that covers the plays, as
+	// Recently played does: its lines tell what the user plays (#1382).
+	if !pickedHidden(layout) && !s.set.Private.CoversPlays() {
+		if sh, ok := s.pickedShelf(); ok {
+			yours.shelves = append(yours.shelves, sh)
+			// An arrangement made before Home showed it of its own would
+			// put it last, after the shelves it names: it goes after
+			// Recently played and Your mixes once, where the arrangement
+			// places them, and stays where they put it after, or hidden.
+			if placed, ok := withPicked(layout, sh.title, own); ok {
+				s.setHomeShelves(placed)
+			}
 		}
 	}
 	// The new releases of the artists followed show at once too, as the

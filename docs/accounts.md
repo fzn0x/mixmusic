@@ -44,7 +44,8 @@ at first:
   for you, and your account's search history keeps none of it.
 
 What it covers hides too: the recent searches, on the search page and in
-the search box, and Home's Recently played and Jump back in.
+the search box, and Home's Recently played, Picked for you and Jump back
+in.
 
 **Still saved** during the session: likes, which still go to your
 services and, with Send likes as loves on, as loves to the scrobbling

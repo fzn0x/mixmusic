@@ -73,6 +73,15 @@ func (s *shell) homeGroups(layout []settings.HomeShelf) []*homeGroup {
 		sh := local[i]
 		yours.shelves = append(yours.shelves, homeShelf{key: key, ui: "home-yours-" + count(i), title: sh.Title, source: sh.Source, shelf: sh})
 	}
+	if sh, ok := s.pickedShelf(); ok {
+		yours.shelves = append(yours.shelves, sh)
+		// An arrangement made before Home showed it of its own would put
+		// it last, after the shelves it names: it goes after the user's
+		// own once, and stays where they put it after, or hidden.
+		if len(layout) > 0 && shelfAt(layout, homePicked) < 0 {
+			s.setHomeShelves(withPicked(layout, sh.title))
+		}
+	}
 	// The new releases of the artists followed show at once too, as the
 	// last run found them, until this run's look comes.
 	if len(s.newReleases()) > 0 {
@@ -215,13 +224,6 @@ func (s *shell) addedGroup(e settings.HomeShelf) *homeGroup {
 		title, items = locales.ShelvesDownloads(), s.downloadedItems()
 	case e.Key == homeNotPlayed:
 		title, items = locales.ShelvesNotPlayedLately(), s.notPlayedItems()
-	case e.Key == homePicked:
-		title = locales.ShelvesPicked()
-		l := fetch(s, e.Key, s.svc.Collection.Picked)
-		g.done, g.err = l.done, l.err
-		if l.done && l.err == nil {
-			items = s.pickedItems(l.value)
-		}
 	case strings.HasPrefix(e.Key, homePlaylist):
 		id := strings.TrimPrefix(e.Key, homePlaylist)
 		if g.source == media.SourceLocal {
@@ -330,6 +332,44 @@ func (s *shell) notPlayedItems() []media.Item {
 		return homeMemo{items: trackItems(s.svc.Collection.NotPlayedLately()), ok: true}
 	}).items
 }
+
+// pickedShelf is Picked for you, which Home shows of its own, after the
+// user's own shelves, once the taste profile counted enough plays and found
+// songs, and not before: it never holds back the shelves after it as it
+// comes (#1283). The user hides it as they hide Home's other shelves.
+func (s *shell) pickedShelf() (homeShelf, bool) {
+	l := fetch(s, homePicked, func(ctx context.Context) ([]app.Pick, error) { return pickedOf(s, ctx) })
+	if !l.done || l.err != nil {
+		return homeShelf{}, false
+	}
+	if len(l.value) == 0 && s.svc.Collection.PickedReady() {
+		// None came, as the profile counted too few plays when asked, or
+		// found none: once it's ready, Picked for you is asked again as the
+		// library changes, a play recorded among it, once each time, so the
+		// shelf comes as the plays do, with no refresh. It stays loaded
+		// meanwhile, as a refresh keeps it: nothing else of Home moves.
+		s.memo(homePickedAgain, s.svc.Collection.Version(), func() homeMemo {
+			l.askAgain()
+			return homeMemo{ok: true}
+		})
+		return homeShelf{}, false
+	}
+	items := s.pickedItems(l.value)
+	if len(items) == 0 {
+		return homeShelf{}, false
+	}
+	title := locales.ShelvesPicked()
+	return homeShelf{key: homePicked, ui: "home-picked", title: title, source: media.SourceLocal,
+		shelf: media.Shelf{Title: title, Source: media.SourceLocal, Items: items}}, true
+}
+
+// homePickedAgain is the memo of when Home asked for Picked for you
+// again, as the profile got ready: no shelf's key.
+const homePickedAgain = "picked-again"
+
+// pickedOf asks for the songs of Picked for you; tests replace it, as its
+// songs come of the services' radios.
+var pickedOf = func(s *shell, ctx context.Context) ([]app.Pick, error) { return s.svc.Collection.Picked(ctx) }
 
 // pickedItems are the songs of Picked for you, each with the line that says
 // why it is there, but those the user hid since.

@@ -52,11 +52,16 @@ type moreRowKey struct {
 // Recently played shows once opened, of the library at recentVersion, once
 // recentBuilt. reveal is the shelf, by page and key as shelfWith keeps its
 // place, that the less under its grid turned back into its row, whose
-// header comes back into view in the next frame (#1372).
+// header comes back into view in the next frame (#1372). focus is the
+// shelf, by page and key too, whose less had the focus as it turned the
+// shelf back into its row: its More takes the focus the less left, once
+// it's built, or Tab and a TV remote's arrows would start over from the
+// window's first control.
 type shelfMoreState struct {
 	expanded map[string]bool
 	showAll  map[string]bool
 	reveal   string
+	focus    string
 
 	rowKey    moreRowKey
 	rowHeight float32
@@ -165,7 +170,14 @@ func (s *shell) moreLink(c *ui.Context, key string, sh media.Shelf, links func()
 		if links != nil {
 			links()
 		}
-		if s.moreButton(c, key+"-more", locales.ShelfMore(), shelfActionLabel(sh.Title, locales.ShelfMoreLabel, locales.ShelfMore())) {
+		b := s.moreButtonOf(c, key+"-more", locales.ShelfMore(), shelfActionLabel(sh.Title, locales.ShelfMoreLabel, locales.ShelfMore()))
+		if s.shelfMore.focus == s.pagePath+" "+key {
+			// The less that turned the shelf back into its row had the
+			// focus: the More it turned into takes it (#1372).
+			s.shelfMore.focus = ""
+			b.Focus()
+		}
+		if b.Clicked() {
 			if pid, ok := morePlaylistID(sh); ok {
 				s.navigate(playlistPath(media.ID(media.SourceYouTube, pid)))
 				return
@@ -180,6 +192,12 @@ func (s *shell) moreLink(c *ui.Context, key string, sh media.Shelf, links func()
 // beside the 32px shelf header icons instead of towering over them. It
 // reports whether it was clicked.
 func (s *shell) moreButton(c *ui.Context, key, text, label string) bool {
+	return s.moreButtonOf(c, key, text, label).Clicked()
+}
+
+// moreButtonOf is moreButton's button, for what asks more of it than a
+// click, as its focus.
+func (s *shell) moreButtonOf(c *ui.Context, key, text, label string) ui.Element {
 	k := &s.lk
 	shown := k.sentence(k.words(text))
 	b := s.buttonBase(c.Key(key)).Height(32).PaddingX(14).Radius(k.round(32)).
@@ -218,7 +236,21 @@ func (s *shell) moreButton(c *ui.Context, key, text, label string) bool {
 		t := ui.Text(c, shown).FontSize(k.smallSize()).TextColor(ink).NoWrap().Shrink(0)
 		k.labelWeight(t)
 	})
-	return b.Clicked()
+	return b
+}
+
+// lessShuts turns the shelf at, keyed key, back into its row when less, a
+// less button of its, was clicked, and gives its More the focus when less
+// had it (#1372).
+func (s *shell) lessShuts(key, at string, less ui.Element) bool {
+	if !less.Clicked() {
+		return false
+	}
+	s.shelfMore.shut(at)
+	if less.Focused() {
+		s.shelfMore.focus = s.pagePath + " " + key
+	}
+	return true
 }
 
 // expandedShelf shows the shelf sh, keyed key, opened in place: all it
@@ -289,9 +321,7 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 		if sh.MorePageType == morePageArtist && s.moreButton(c, key+"-open", locales.TilesOpen(), locales.TilesOpen()) {
 			s.navigate(artistPath(media.ID(media.SourceYouTube, sh.MoreID)))
 		}
-		if s.moreButton(c, key+"-less", locales.ShelfLess(), lessLabel) {
-			s.shelfMore.shut(at)
-		}
+		s.lessShuts(key, at, s.moreButtonOf(c, key+"-less", locales.ShelfLess(), lessLabel))
 	}
 	col := ui.Column(c.Key(key))
 	if !several {
@@ -333,10 +363,10 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 					if len(shown) < len(items) && s.moreButton(c, key+"-all", locales.ShelfShowAll(), shelfActionLabel(sh.Title, locales.ShelfShowAllLabel, locales.ShelfShowAll())) {
 						s.shelfMore.all(at)
 					}
-					if len(shown) > 12 && s.moreButton(c, key+"-less-bottom", locales.ShelfLess(), lessLabel) {
-						// The row it turns into is far above the view, which
-						// the grid held: it comes back into view.
-						s.shelfMore.shut(at)
+					if len(shown) > 12 && s.lessShuts(key, at, s.moreButtonOf(c, key+"-less-bottom", locales.ShelfLess(), lessLabel)) {
+						// The row it turns into may be above the view,
+						// which the grid held; it comes back into view
+						// when it is.
 						s.shelfMore.reveal = s.pagePath + " " + key
 					}
 				})

@@ -305,7 +305,8 @@ func (s *shell) shelfWith(c *ui.Context, key, title string, links, tiles func())
 	col := ui.Column(c.Key(key)).Margin(0, 0, k.sections())
 	if s.shelfMore.reveal == at {
 		// A shelf turned back into its row from under its grid shows
-		// again, scrolled to as little as shows it (#1372).
+		// again, scrolled to as little as shows it whole (#1372); its
+		// More, when it takes the focus, shows with it.
 		s.shelfMore.reveal = ""
 		col.ScrollIntoView()
 	}

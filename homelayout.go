@@ -144,16 +144,23 @@ func addedKind(key string) bool {
 
 // withPicked returns layout with Picked for you shown after the user's own
 // shelves it places, Recently played and Your mixes, as Home's own order
-// has it, or first when it places neither.
-func withPicked(layout []settings.HomeShelf, title string) []settings.HomeShelf {
-	out := withoutShelf(layout, homePicked)
-	at := 0
-	for i, e := range out {
-		if e.Key == homeRecent || e.Key == homeMixes {
+// has it, and whether it placed it: not when layout places it already, or
+// places neither, where Home's own order puts it after them (#1382). It
+// reads layout once, and allocates only as it places it.
+func withPicked(layout []settings.HomeShelf, title string) ([]settings.HomeShelf, bool) {
+	at := -1
+	for i, e := range layout {
+		switch e.Key {
+		case homePicked:
+			return layout, false
+		case homeRecent, homeMixes:
 			at = i + 1
 		}
 	}
-	return slices.Insert(out, at, settings.HomeShelf{Key: homePicked, Title: title})
+	if at < 0 {
+		return layout, false
+	}
+	return slices.Insert(slices.Clone(layout), at, settings.HomeShelf{Key: homePicked, Title: title}), true
 }
 
 // keySource returns the source of the shelves key names: a service's, or

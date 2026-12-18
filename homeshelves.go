@@ -76,10 +76,11 @@ func (s *shell) homeGroups(layout []settings.HomeShelf) []*homeGroup {
 	if sh, ok := s.pickedShelf(); ok {
 		yours.shelves = append(yours.shelves, sh)
 		// An arrangement made before Home showed it of its own would put
-		// it last, after the shelves it names: it goes after the user's
-		// own once, and stays where they put it after, or hidden.
-		if len(layout) > 0 && shelfAt(layout, homePicked) < 0 {
-			s.setHomeShelves(withPicked(layout, sh.title))
+		// it last, after the shelves it names: it goes after Recently
+		// played and Your mixes once, where the arrangement places them,
+		// and stays where they put it after, or hidden (#1382).
+		if placed, ok := withPicked(layout, sh.title); ok {
+			s.setHomeShelves(placed)
 		}
 	}
 	// The new releases of the artists followed show at once too, as the

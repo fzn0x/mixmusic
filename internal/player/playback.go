@@ -437,6 +437,10 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 	p.s.Error = ""
 	p.s.Buffering = true
 	p.s.Loading = autoplay
+	p.paused = !autoplay
+	if !autoplay {
+		p.s.Playing = false
+	}
 	p.s.Source = nil
 	p.clearParts()
 	// What the engine played stops now: finding the track's stream may take
@@ -463,7 +467,7 @@ func (p *Player) playAt(i int, start time.Duration, autoplay bool) {
 				return
 			}
 			if !p.offline(err, start, autoplay) {
-				p.failWith(err)
+				p.failWith(err, failOptions{paused: !autoplay})
 			}
 			return
 		}
@@ -553,7 +557,7 @@ func (p *Player) streamInstead(token int, entry Item, start time.Duration, autop
 					return
 				}
 				if !p.offline(err, start, autoplay) {
-					p.failWith(err)
+					p.failWith(err, failOptions{paused: !autoplay})
 				}
 				return
 			}
@@ -622,12 +626,20 @@ func (p *Player) fellBack(why error) {
 	})
 }
 
+// failOptions change how failWith handles a track that can't play. Its zero
+// value tells the user and moves on after failDelay.
+type failOptions struct {
+	// paused keeps the current track paused with its error instead of
+	// counting a failure or moving on to the next track.
+	paused bool
+}
+
 // failWith tells that a track can't play, for err, and moves on after a
 // moment: to the next track, or to a radio when it was the last. After
 // maxFailures in a row it stops, as nothing seems to play. Its notice
 // says err as the windows do, in their words, and offers the playback
 // settings when they change it: its log and the state keep its English.
-func (p *Player) failWith(err error) {
+func (p *Player) failWith(err error, o failOptions) {
 	message, said, settings := err.Error(), p.errorWords.say(err), p.errorWords.inSettings(err)
 	asAccount, atProxy := p.errorWords.asAccount(err), p.errorWords.atProxy(err)
 	cur, ok := p.s.Current()
@@ -637,9 +649,20 @@ func (p *Player) failWith(err error) {
 	p.s.Buffering = false
 	p.s.Loading = false
 	p.s.Playing = false
+	if o.paused {
+		p.paused = true
+	}
 	// The app last heard of the track as loading: it hears it stopped.
 	p.report()
 	p.emit(StateChange)
+	if o.paused {
+		// Never auto-advance and start playback while the user had it paused;
+		// pressing Play later retries from the saved position.
+		if ok {
+			log.Printf("mixmusic: couldn't play %s while paused: %s", cur.Track.ID, message)
+		}
+		return
+	}
 	p.failures++
 	stop := p.failures >= maxFailures
 	why := said
@@ -733,7 +756,7 @@ func (p *Player) retryStream(why error) {
 		if p.standIn(p.loadToken, entry, p.s.Position, !p.paused, why) {
 			return
 		}
-		p.failWith(why)
+		p.failWith(why, failOptions{paused: p.paused})
 		return
 	}
 	if waits {
@@ -1127,10 +1150,23 @@ func (p *Player) seek(t time.Duration) {
 	p.emit(Progress)
 }
 
+// advanceOptions change how advanceWith moves on from the current track. Its
+// zero value plays the next entry.
+type advanceOptions struct {
+	// paused holds the next entry (or the current one on repeat one) paused
+	// at its start instead of playing it, or stops at the end when nothing
+	// follows.
+	paused bool
+}
+
 // advance moves on from the current track: ended tells an end from a skip.
 // It goes to the next entry, round to the first on repeat all, or to a
 // radio with autoplay, past the entries the queue passes over.
 func (p *Player) advance(ended bool) {
+	p.advanceWith(ended, advanceOptions{})
+}
+
+func (p *Player) advanceWith(ended bool, o advanceOptions) {
 	if len(p.s.Queue) == 0 {
 		return
 	}
@@ -1140,13 +1176,18 @@ func (p *Player) advance(ended bool) {
 		return
 	}
 	if ended && p.s.Repeat == RepeatOne {
-		p.playAt(p.s.Index, 0, true)
+		p.playAt(p.s.Index, 0, !o.paused)
 		return
 	}
 	if !ended {
 		p.leaving()
 	}
+	if o.paused && p.s.nextIndex() < 0 {
+		p.stopAtEnd(ended)
+		return
+	}
 	m, at := p.moveOn(ended)
+	m.paused = o.paused
 	p.step(m, at+1)
 }
 
@@ -1359,7 +1400,7 @@ func (p *Player) onEnded() {
 		p.retryStream(p.retry.why)
 		return
 	}
-	p.advance(true)
+	p.advanceWith(true, advanceOptions{paused: p.paused})
 }
 
 // endsNear reports whether at is within retryHold of the end of the
@@ -1428,6 +1469,11 @@ func (p *Player) onTime(position, duration time.Duration) {
 
 func (p *Player) onPlaying(playing bool) {
 	p.s.Playing = playing
+	// An output that resumes on its own, as a cast device from its remote,
+	// is no longer paused; ignore stale events while no stream is loaded.
+	if playing && p.loaded {
+		p.paused = false
+	}
 	// A stream not heard yet still loads, until its time moves (onTime).
 	if playing && !p.unsounded {
 		p.s.Buffering = false

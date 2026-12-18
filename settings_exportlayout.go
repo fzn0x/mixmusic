@@ -28,9 +28,10 @@ func exportLayoutLabel(l settings.ExportLayout) string {
 	return locales.ExportLayoutOne()
 }
 
-// exportLayoutRow chooses how an export lays its copies out. A phone has
-// no row: its export has the system's picker save each copy, which makes
-// no folders, under the name one folder gives it (#1379).
+// exportLayoutRow chooses how an export lays its copies out. A phone, a
+// tablet or a TV has no row: its export has the system's picker save each
+// copy, which makes no folders, under the name one folder gives it
+// (#1379).
 func (s *shell) exportLayoutRow(c *ui.Context) {
 	if onPhone {
 		return

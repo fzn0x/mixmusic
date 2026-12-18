@@ -143,7 +143,8 @@ type shell struct {
 	// closeToasts are the IDs of toasts to close, as a phone's export's
 	// once it ends (#1379).
 	closeToasts []string
-	// phoneExport is set while a phone's export runs: one runs at a time.
+	// phoneExport is set while the export of a phone, a tablet or a TV
+	// runs: one runs at a time.
 	phoneExport bool
 	stop        []func()
 	// clearingCovers is set while the covers kept on disk are removed.

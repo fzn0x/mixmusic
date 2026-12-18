@@ -65,8 +65,9 @@ type ExportLookups struct {
 // ExportResult is what an export came to: the files it wrote, those of the
 // tracks it found there already, of an export before, the tracks that
 // couldn't be, with why, and how many it left as it stopped. LRC are the
-// .lrc files beside the copies, when the settings ask for them (#679),
-// which a phone's export hands to the picker too (#1379).
+// .lrc files the export wrote beside the copies, when the settings ask
+// for them (#679), not those there already: a phone's export hands them
+// to the picker too (#1379).
 type ExportResult struct {
 	Files  []string
 	There  []string

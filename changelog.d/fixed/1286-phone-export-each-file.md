@@ -1,4 +1,4 @@
-- On phones and tablets, Export… sends each file through the system's save
+- On phones, tablets and TVs, Export… sends each file through the system's save
   picker, as the backup does, instead of asking for a folder, which
   Android turned into an error (#1286). Each copy is named "Artist - Title",
   as the picker saves no folders, so Export layout shows on computers only;

@@ -180,6 +180,21 @@ func (s *shell) toolSettings(c *ui.Context) {
 			})
 			in.Placeholder(locales.ToolSettingsOwnPath()).Width(260).Label(locales.ToolSettingsOwn())
 		}, "path to yt-dlp")
+		// ffmpeg makes the videos of lyrics (#1378).
+		f := st.value.FFmpeg
+		ffDesc := locales.ToolSettingsFFmpegNone()
+		if f.Found {
+			ffDesc = locales.ToolSettingsFFmpegFound(f.Version, f.Path)
+		}
+		s.row(c, "ffmpeg", ffDesc, func() {}, "video", "lyrics", "share")
+		s.row(c, locales.ToolSettingsOwnFFmpeg(), "", func() {
+			in, _ := s.settingInput(c, "ffmpeg-path", s.set.FFmpegPath, func(path string) {
+				s.set.FFmpegPath = path
+				s.save()
+				s.refetch("tools")
+			})
+			in.Placeholder(locales.ToolSettingsOwnFFmpegPath()).Width(260).Label(locales.ToolSettingsOwnFFmpeg())
+		}, "path to ffmpeg")
 		_ = k
 	})
 }

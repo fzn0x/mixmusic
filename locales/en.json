@@ -7229,6 +7229,15 @@
       }
     }
   },
+  "exportSavedTracks": "Saved {count, plural, one {# track} other {# tracks}}",
+  "@exportSavedTracks": {
+    "description": "The notice as an export on a phone or tablet ends: how many tracks the user saved, each through the system's save picker. A single track asked for shows backupSaved with its title instead.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportSelected": "Export the selected tracks",
   "exportShow": "show",
   "exportStop": "stop",

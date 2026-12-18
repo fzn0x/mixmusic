@@ -10,10 +10,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/tags"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // exportTracks are the made-up tracks the downloads of these tests hold.
@@ -203,5 +205,26 @@ func TestPhoneExportToThePicker(t *testing.T) {
 	time.Sleep(300 * time.Millisecond)
 	if got, _ := asked(); !slices.Equal(got, want[:1]) {
 		t.Errorf("after a cancel the picker was asked for %q", got)
+	}
+}
+
+// TestPhoneExportSavedCount tells how many tracks a phone's export saved
+// in words that agree with the count, in Spanish "2 pistas guardadas", not
+// the backup's message for a file's name, "2 pistas guardado" (#1381).
+func TestPhoneExportSavedCount(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	s, tt, _, _ := exportShell(t)
+	defer func(was func(string, string) (string, error)) { saveCopy = was }(saveCopy)
+	saveCopy = func(path, name string) (string, error) { return "/saved/" + name, nil }
+	was := i18n.Locale()
+	i18n.SetLocaleFunc(func() string { return "es" })
+	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
+
+	s.exportTracks(exportTracks)
+	want := locales.In("es").ExportSavedTracks(2)
+	until(t, s, tt, "the export", func() bool { return tt.HasText(want) })
+	if wrong := locales.In("es").BackupSaved(locales.In("es").ExportTracks(2)); wrong != want && tt.HasText(wrong) {
+		t.Errorf("the notice says %q", wrong)
 	}
 }

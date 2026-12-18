@@ -215,11 +215,13 @@ func (s *shell) exportToPicker(tracks []media.Track, playlist string) {
 		}
 		s.update(func() {
 			if saved > 0 {
-				what := exportNoun(tracks)
-				if saved < len(tracks) {
-					what = locales.ExportTracks(saved)
+				// A count has a message of its own, whose words agree
+				// with it (#1381); a single track is named by its title.
+				msg := locales.ExportSavedTracks(saved)
+				if len(tracks) == 1 {
+					msg = locales.BackupSaved(exportNoun(tracks))
 				}
-				s.notes = append(s.notes, notice(locales.BackupSaved(what)))
+				s.notes = append(s.notes, notice(msg))
 			}
 			switch n := len(failed); {
 			case n == 1:

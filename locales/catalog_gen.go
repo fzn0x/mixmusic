@@ -22698,6 +22698,24 @@ func (msgs Messages) ExportProgress(done int, total int) string {
 	return Catalog.Format(msgs.locale, "exportProgress", map[string]any{"done": done, "total": total})
 }
 
+// ExportSavedTracks says "Saved {count, plural, one {# track} other {# tracks}}"
+// in the language the app shows.
+//
+// The notice as an export on a phone or tablet ends: how many tracks the
+// user saved, each through the system's save picker. A single track asked
+// for shows backupSaved with its title instead.
+func ExportSavedTracks(count int) string { return In(i18n.Locale()).ExportSavedTracks(count) }
+
+// ExportSavedTracks says "Saved {count, plural, one {# track} other {# tracks}}"
+// in the language of msgs.
+//
+// The notice as an export on a phone or tablet ends: how many tracks the
+// user saved, each through the system's save picker. A single track asked
+// for shows backupSaved with its title instead.
+func (msgs Messages) ExportSavedTracks(count int) string {
+	return Catalog.Format(msgs.locale, "exportSavedTracks", map[string]any{"count": count})
+}
+
 // ExportSelected says "Export the selected tracks"
 // in the language the app shows.
 func ExportSelected() string { return In(i18n.Locale()).ExportSelected() }

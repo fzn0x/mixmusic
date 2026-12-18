@@ -131,10 +131,14 @@ type fakeSignInPage struct {
 	err       error
 	wait      bool
 	url, done string
+	opened    func()
 }
 
 func (f *fakeSignInPage) Open(ctx context.Context, url, done string) (bool, error) {
 	f.url, f.done = url, done
+	if f.opened != nil {
+		f.opened()
+	}
 	if f.wait {
 		<-ctx.Done()
 		return false, ctx.Err()
@@ -163,6 +167,10 @@ func TestYouTubePageLogin(t *testing.T) {
 	if !status.YouTube.SignedIn || !youtube.HasSigningCookie(a.youtube.Cookies()) {
 		t.Errorf("not signed in: %+v", status.YouTube)
 	}
+	// Its copy kept, the phone forgets the web view's, in the clear.
+	if f.forgets != 1 || !slices.Equal(f.forgot, googleOrigins) {
+		t.Errorf("forgot %v, %d times, once signed in", f.forgot, f.forgets)
+	}
 
 	closed := locales.AccountSettingsYouTubeWindowClosed()
 	if _, err := s.youtubePageLogin(context.Background(), &fakeSignInPage{}); ErrorText(err) != closed {
@@ -180,5 +188,39 @@ func TestYouTubePageLogin(t *testing.T) {
 	defer cancel()
 	if _, err := s.youtubePageLogin(ctx, &fakeSignInPage{wait: true}); ErrorText(err) != locales.AccountSettingsYouTubeTooLong() {
 		t.Errorf("a page that took too long: %v", err)
+	}
+}
+
+// TestPhoneYouTubeLogin signs a phone in to YouTube Music in the plain web
+// view, not MyGo's window: with a session kept, as add account, it forgets
+// the window's Google session first, so Google asks again; then it opens
+// Google's sign-in until YouTube Music, and forgets the session it read
+// once it has its own copy (#1398).
+func TestPhoneYouTubeLogin(t *testing.T) {
+	a, _ := cookieApp(t, premiumMenu(true))
+	s := &Accounts{a}
+	if _, err := s.YouTubePasteCookies(context.Background(), "SAPISID=kept-sapisid; LOGIN_INFO=kept-login"); err != nil {
+		t.Fatal(err)
+	}
+	onPhoneWith(t, &fakeWebCookies{header: "SAPISID=madeup-sapisid; LOGIN_INFO=madeup-login"}, nil)
+	var steps []string
+	page := &fakeSignInPage{signed: true, opened: func() { steps = append(steps, "open") }}
+	wasForget, wasAvailable, wasPage := forgetWindowSession, webViewAvailable, newSignInPage
+	t.Cleanup(func() { forgetWindowSession, webViewAvailable, newSignInPage = wasForget, wasAvailable, wasPage })
+	forgetWindowSession = func() error { steps = append(steps, "forget"); return nil }
+	webViewAvailable = func() bool { return true }
+	newSignInPage = func() (phonenet.SignInPage, error) { return page, nil }
+	status, err := s.YouTubeLogin(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"forget", "open", "forget"}; !slices.Equal(steps, want) {
+		t.Errorf("steps %v, want %v", steps, want)
+	}
+	if page.url != youtubeSignInURL || page.done != "https://music.youtube.com" {
+		t.Errorf("opened %q until %q", page.url, page.done)
+	}
+	if !status.YouTube.SignedIn {
+		t.Errorf("not signed in: %+v", status.YouTube)
 	}
 }

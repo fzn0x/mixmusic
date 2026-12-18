@@ -474,6 +474,7 @@ func (s *Accounts) YouTubeLogin(ctx context.Context) (AccountsStatus, error) {
 	var cookies []*http.Cookie
 	select {
 	case cookies = <-done:
+		forgetPhoneWindowSession()
 	case <-closed:
 		return AccountsStatus{}, worded("the sign-in window closed before signing in", locales.AccountSettingsYouTubeWindowClosed(), nil)
 	case <-ctx.Done():
@@ -599,9 +600,9 @@ func windowSession() ([]*http.Cookie, error) {
 }
 
 // newSignInPage shows a sign-in page in a plain web view of the system's
-// own, which Android's phones sign in in: phonenet's native module. It is
-// ErrUnsupported elsewhere, where MyGo's web window shows it. A variable
-// for tests.
+// own, which Android's phones, tablets and TVs sign in in: phonenet's
+// native module. It is ErrUnsupported elsewhere, where MyGo's web window
+// shows it. A variable for tests.
 var newSignInPage = phonenet.NewSignInPage
 
 // youtubePageLogin is YouTubeLogin in page, a plain web view: Google
@@ -627,7 +628,22 @@ func (s *Accounts) youtubePageLogin(ctx context.Context, page phonenet.SignInPag
 		// YouTube Music opened signed out.
 		return AccountsStatus{}, worded("the sign-in window closed before signing in", locales.AccountSettingsYouTubeWindowClosed(), nil)
 	}
+	forgetPhoneWindowSession()
 	return s.a.youtubeSignIn(ctx, cookies)
+}
+
+// forgetPhoneWindowSession forgets, on a phone, the Google session its
+// sign-in window signed in to, once MixMusic has its own copy: that one is
+// encrypted, the web view's cookie store isn't, and Android's backup takes
+// it (#1398). Forgetting it signs nothing out: the next sign-in, as add
+// account, asks Google again.
+func forgetPhoneWindowSession() {
+	if !onPhone {
+		return
+	}
+	if err := forgetWindowSession(); err != nil {
+		log.Printf("mixmusic: the sign-in window keeps a Google session: %v", err)
+	}
 }
 
 // newWebCookies reads the cookies of the web views on a phone, where

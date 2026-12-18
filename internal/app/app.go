@@ -726,12 +726,12 @@ func needWebView(what string) error {
 	return webViewMissing(what, runtime.GOOS)
 }
 
-// webViewAvailable is mygo.WebViewAvailable, asked on the main thread. On
-// Linux the first call loads WebKitGTK and keeps its cookies in a file,
-// which creates WebKit's default web context on the calling thread. Created
-// on another thread than GTK's, the context makes the web view of the next
-// window abort as GTK's thread creates it (#51).
-func webViewAvailable() bool {
+// webViewAvailable is mygo.WebViewAvailable, asked on the main thread: a
+// variable for tests. On Linux the first call loads WebKitGTK and keeps its
+// cookies in a file, which creates WebKit's default web context on the
+// calling thread. Created on another thread than GTK's, the context makes
+// the web view of the next window abort as GTK's thread creates it (#51).
+var webViewAvailable = func() bool {
 	var available bool
 	mygo.RunOnMain(func() { available = mygo.WebViewAvailable() })
 	return available

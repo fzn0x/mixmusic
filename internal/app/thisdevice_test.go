@@ -31,3 +31,22 @@ func TestLocalFileErrorsNameTheDevice(t *testing.T) {
 		}
 	}
 }
+
+// TestRemotePageAwayNamesTheDevice has a phone or a tablet say a paired
+// computer shares the network with this device, and a computer with this
+// computer (#1300).
+func TestRemotePageAwayNamesTheDevice(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, tc := range []struct {
+		phone bool
+		want  string
+	}{
+		{false, locales.RemotePageAway("Studio")},
+		{true, locales.RemotePageAwayDevice("Studio")},
+	} {
+		onPhone = tc.phone
+		if got := remotePageAwayWords("Studio"); got != tc.want {
+			t.Errorf("phone %v: %q, want %q", tc.phone, got, tc.want)
+		}
+	}
+}

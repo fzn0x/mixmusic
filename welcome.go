@@ -33,7 +33,7 @@ func (s *shell) welcomePage(c *ui.Context) {
 	s.pageScroll(c, func() {
 		s.pageHeader(c, locales.WelcomeTitle(), nil, nil)
 		ui.Column(c).Gap(20).MaxWidth(560).Children(func() {
-			ui.Text(c, locales.WelcomeLead()).FontSize(k.bodySize())
+			ui.Text(c, deviceWords(locales.WelcomeLead, locales.WelcomeLeadDevice)).FontSize(k.bodySize())
 			for _, m := range s.musicServices() {
 				ui.Column(c).Gap(4).Children(func() {
 					if s.pointerKeys(ui.Checkbox(c.Key("welcome-"+m.key), m.on, m.name)).Changed() {

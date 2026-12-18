@@ -43,7 +43,7 @@ func TestSettingsRowsFitPhones(t *testing.T) {
 				tt := testerOf(t, s, w, tallPage)
 				at := fmt.Sprintf("phone %v, %s, %d wide", phone, layout, w)
 				show(s, tt, settingsPath("appearance", ""))
-				lang, ok := tt.Find(locales.LanguageDescription())
+				lang, ok := tt.Find(deviceWords(locales.LanguageDescription, locales.LanguageDescriptionDevice))
 				if !ok {
 					t.Fatalf("%s: no language row: %q", at, tt.Texts())
 				}

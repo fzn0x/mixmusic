@@ -24,7 +24,7 @@ func init() { addSettings(downloadRows, 40, (*shell).deletePlayedRow) }
 // goes once it counts as played. Turned on, it removes those played
 // already.
 func (s *shell) deletePlayedRow(c *ui.Context) {
-	s.row(c, locales.DownloadDeletePlayedTitle(), locales.DownloadDeletePlayedDesc(), func() {
+	s.row(c, locales.DownloadDeletePlayedTitle(), deviceWords(locales.DownloadDeletePlayedDesc, locales.DownloadDeletePlayedDescDevice), func() {
 		if s.switchOf(c.Key("download-delete-played"), &s.set.DeletePlayedEpisodes).Label(locales.DownloadDeletePlayedTitle()).Changed() {
 			s.save()
 			if s.set.DeletePlayedEpisodes {

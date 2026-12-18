@@ -20,7 +20,7 @@ func TestWelcome(t *testing.T) {
 	s.offerServices()
 	tt.Frame()
 	tt.Advance(time.Second)
-	if !tt.HasText(locales.WelcomeTitle()) || !tt.HasText(locales.WelcomeLead()) || !tt.HasText(locales.WelcomeChange()) {
+	if !tt.HasText(locales.WelcomeTitle()) || !tt.HasText(deviceWords(locales.WelcomeLead, locales.WelcomeLeadDevice)) || !tt.HasText(locales.WelcomeChange()) {
 		t.Fatalf("the first start shows %q", tt.Texts())
 	}
 	if !s.svc.Preferences.Get().ServicesOffered {

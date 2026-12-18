@@ -485,11 +485,11 @@ func (s *shell) lyricsSwitches(c *ui.Context, t media.Track, ly lyrics.Lyrics, l
 			as, tip := lang, locales.LyricsRomanizeTip()
 			switch {
 			case x.ja:
-				as, tip = "ja", locales.LyricsRomajiTip()
+				as, tip = "ja", deviceWords(locales.LyricsRomajiTip, locales.LyricsRomajiTipDevice)
 			case unisonFirst[x.local]:
 				as, tip = x.local, locales.LyricsUnisonFirstTip()
 			case x.local != "":
-				as, tip = x.local, locales.LyricsLocalTip()
+				as, tip = x.local, deviceWords(locales.LyricsLocalTip, locales.LyricsLocalTipDevice)
 			}
 			names := romanizeNames(as == "ja")
 			on := x.romanize != ""

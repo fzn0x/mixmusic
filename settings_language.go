@@ -18,7 +18,7 @@ func init() { addSettings("appearance", 5, (*shell).languageSettings) }
 // locales/more), each named in itself. MyGo keeps the choice.
 func (s *shell) languageSettings(c *ui.Context) {
 	s.group(c, locales.LanguageTitle(), func() {
-		s.row(c, locales.LanguageTitle(), locales.LanguageDescription(), func() {
+		s.row(c, locales.LanguageTitle(), deviceWords(locales.LanguageDescription, locales.LanguageDescriptionDevice), func() {
 			tags := append([]string{""}, mygo.App.Languages()...)
 			names := []string{locales.LanguageSystem()}
 			for _, t := range tags[1:] {

@@ -23,7 +23,7 @@ func (s *shell) movingCoverSettings(c *ui.Context) {
 
 // movingCoversRow is Show moving covers.
 func (s *shell) movingCoversRow(c *ui.Context) {
-	s.row(c, locales.MovingCoversShow(), locales.MovingCoversDesc(), func() {
+	s.row(c, locales.MovingCoversShow(), deviceWords(locales.MovingCoversDesc, locales.MovingCoversDescDevice), func() {
 		if s.switchOf(c.Key("moving-covers"), &s.set.MovingCovers).Label(locales.MovingCoversShow()).Changed() {
 			s.save()
 		}

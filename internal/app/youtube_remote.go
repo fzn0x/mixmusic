@@ -69,7 +69,7 @@ func (rc *Remote) signInFrom(ctx context.Context, id, service string) (remote.Si
 	r.mu.Unlock()
 	if !found {
 		rc.Find()
-		return remote.SignIn{}, wordedLater(name+" isn't on the network now", func() string { return locales.RemotePageAway(name) }, nil)
+		return remote.SignIn{}, wordedLater(name+" isn't on the network now", func() string { return remotePageAwayWords(name) }, nil)
 	}
 	key, err := remote.ParseFingerprint(kept.Key)
 	if err != nil {
@@ -110,4 +110,13 @@ func remoteSignInError(name, service string, err error) error {
 		return wordedLater(name+" asks its user about another sign-in", func() string { return locales.RemoteProblemSignInBusy(name) }, err)
 	}
 	return wordedLater(err.Error(), func() string { return remoteProblem(name, err) }, err)
+}
+
+// remotePageAwayWords says that a paired computer isn't on the network,
+// naming this device on a phone or a tablet and this computer elsewhere.
+func remotePageAwayWords(name string) string {
+	if onPhone {
+		return locales.RemotePageAwayDevice(name)
+	}
+	return locales.RemotePageAway(name)
 }

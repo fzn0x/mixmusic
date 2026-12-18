@@ -128,7 +128,7 @@ func (s *shell) ownFileDialog(c *ui.Context) {
 		if o := s.svc.LocalFiles.OwnFile(t.ID); o.Status != localfiles.OwnNone {
 			s.ownFileChosen(c, o.Path, o.Status)
 		}
-		keyboard(ui.TextInput(c.Key("own-file-find"), &v.query), fieldFind).Label(locales.CopiesFindLabel()).
+		keyboard(ui.TextInput(c.Key("own-file-find"), &v.query), fieldFind).Label(deviceWords(locales.CopiesFindLabel, locales.CopiesFindLabelDevice)).
 			Placeholder(k.sentence(locales.CopiesFindPlaceholder())).Width(400).Margin(8, 0, 0)
 		found := s.ownFileFound(v)
 		ui.Column(c).Gap(4).Children(func() {

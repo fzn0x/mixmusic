@@ -5,8 +5,6 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-
-	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestBatteryRow turns Lighter effects on battery on and off from Settings
@@ -22,7 +20,7 @@ func TestBatteryRow(t *testing.T) {
 		t.Fatal("off at first")
 	}
 	focused := func() bool {
-		return tt.Focused("Lighter effects on battery") && !tt.Focused(locales.LighterBatteryDescription(""))
+		return tt.Focused("Lighter effects on battery") && !tt.Focused(batteryWords(""))
 	}
 	for i := 0; i < 300 && !focused(); i++ {
 		tt.Key(0, ui.KeyTab)
@@ -32,20 +30,20 @@ func TestBatteryRow(t *testing.T) {
 	}
 	tt.Advance(time.Second)
 	var above float32
-	for _, text := range []string{"Wavy progress bar", "Lighter effects on battery", locales.LighterBatteryDescription("")} {
+	for _, text := range []string{"Wavy progress bar", "Lighter effects on battery", batteryWords("")} {
 		r, ok := tt.Find(text)
 		if !ok || r.H <= 0 || r.Y <= above {
 			t.Fatalf("Settings › Appearance shows %q out of place, at %v: %q", text, r, tt.Texts())
 		}
 		above = r.Y
 	}
-	if tt.HasText(locales.LighterBatteryDescription("battery")) {
+	if tt.HasText(batteryWords("battery")) {
 		t.Error("the description says the computer runs on battery while it is plugged in")
 	}
 	plug(true)
 	s.drain()
 	tt.Frame()
-	if !tt.HasText(locales.LighterBatteryDescription("battery")) || !s.saving() {
+	if !tt.HasText(batteryWords("battery")) || !s.saving() {
 		t.Errorf("on battery, the description doesn't say so: %q", tt.Texts())
 	}
 	for _, want := range []bool{false, true} {

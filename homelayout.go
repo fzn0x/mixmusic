@@ -163,6 +163,12 @@ func withPicked(layout []settings.HomeShelf, title string) ([]settings.HomeShelf
 	return slices.Insert(slices.Clone(layout), at, settings.HomeShelf{Key: homePicked, Title: title}), true
 }
 
+// pickedHidden reports whether layout hides Picked for you.
+func pickedHidden(layout []settings.HomeShelf) bool {
+	i := shelfAt(layout, homePicked)
+	return i >= 0 && layout[i].Hidden
+}
+
 // keySource returns the source of the shelves key names: a service's, or
 // MixMusic's own for the user's shelves.
 func keySource(key string) media.Source {

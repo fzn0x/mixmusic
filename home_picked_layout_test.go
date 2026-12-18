@@ -74,3 +74,25 @@ func TestWithPicked(t *testing.T) {
 		}
 	}
 }
+
+// TestHomeAsksNoHiddenPicked doesn't ask for Picked for you while the user
+// hides it, nor has a refresh wait for it (#1382).
+func TestHomeAsksNoHiddenPicked(t *testing.T) {
+	s := newTestShell(t)
+	s.loads["releases"] = &loaded[[]media.Release]{done: true}
+	arrangeHome(s, settings.HomeShelf{Key: homePicked, Title: "Picked for you", Hidden: true})
+	tt := homeWindow(t, s, nil)
+	tt.Frame()
+	if _, asked := s.loads[homePicked]; asked {
+		t.Error("Picked for you, hidden, was asked for")
+	}
+	if s.shown[homePicked] {
+		t.Error("a refresh of Home asks for Picked for you, hidden")
+	}
+
+	arrangeHome(s, withHidden(s.set.HomeShelves, homePicked, false)...)
+	tt.Frame()
+	if _, asked := s.loads[homePicked]; !asked {
+		t.Error("Picked for you, shown again, isn't asked for")
+	}
+}

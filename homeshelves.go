@@ -73,14 +73,18 @@ func (s *shell) homeGroups(layout []settings.HomeShelf) []*homeGroup {
 		sh := local[i]
 		yours.shelves = append(yours.shelves, homeShelf{key: key, ui: "home-yours-" + count(i), title: sh.Title, source: sh.Source, shelf: sh})
 	}
-	if sh, ok := s.pickedShelf(); ok {
-		yours.shelves = append(yours.shelves, sh)
-		// An arrangement made before Home showed it of its own would put
-		// it last, after the shelves it names: it goes after Recently
-		// played and Your mixes once, where the arrangement places them,
-		// and stays where they put it after, or hidden (#1382).
-		if placed, ok := withPicked(layout, sh.title); ok {
-			s.setHomeShelves(placed)
+	// Picked for you, hidden, isn't asked for, and a refresh doesn't wait
+	// for it (#1382).
+	if !pickedHidden(layout) {
+		if sh, ok := s.pickedShelf(); ok {
+			yours.shelves = append(yours.shelves, sh)
+			// An arrangement made before Home showed it of its own would
+			// put it last, after the shelves it names: it goes after
+			// Recently played and Your mixes once, where the arrangement
+			// places them, and stays where they put it after, or hidden.
+			if placed, ok := withPicked(layout, sh.title); ok {
+				s.setHomeShelves(placed)
+			}
 		}
 	}
 	// The new releases of the artists followed show at once too, as the

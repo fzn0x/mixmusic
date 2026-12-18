@@ -10,7 +10,10 @@ package main
 
 import (
 	"context"
+	"errors"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 
@@ -85,6 +88,10 @@ func (s *shell) exportTracks(tracks []media.Track) {
 		return
 	}
 	playlist := s.exportPlaylist()
+	if onPhone {
+		s.exportToPicker(out, playlist)
+		return
+	}
 	go func() {
 		dir, err := chooseExportFolder(s)
 		s.update(func() {
@@ -180,4 +187,77 @@ func (s *shell) exported(id string, tracks []media.Track, dir string, res app.Ex
 		f := res.Failed[0]
 		s.notes = append(s.notes, player.Notice{Message: locales.ExportFailedSeveral(n, f.Track.Title, errorText(f.Err)), Error: true})
 	}
+}
+
+// exportToPicker exports tracks on a phone, where no folder can be chosen
+// to write to (#1286): each is written, under its export file name, in
+// the app's own temporary folder, beside the main thread, and has the
+// user choose where a copy of it goes, in the system's picker of places,
+// as the backup does (#1229). Once the user cancels a picker, the others
+// aren't asked for. The temporary files go as each answer comes. The
+// exports share their lookups, so an album's page is asked for once, and
+// none after two failed in a row, as when a computer exports them all.
+func (s *shell) exportToPicker(tracks []media.Track, playlist string) {
+	go func() {
+		var saved int
+		var failed []app.ExportFailure
+		lookups := &app.ExportLookups{}
+		for _, t := range tracks {
+			name, err := s.exportOnePhone(t, playlist, lookups)
+			if err != nil {
+				failed = append(failed, app.ExportFailure{Track: t, Err: err})
+				continue
+			}
+			if name == "" {
+				break
+			}
+			saved++
+		}
+		s.update(func() {
+			if saved > 0 {
+				what := exportNoun(tracks)
+				if saved < len(tracks) {
+					what = locales.ExportTracks(saved)
+				}
+				s.notes = append(s.notes, notice(locales.BackupSaved(what)))
+			}
+			switch n := len(failed); {
+			case n == 1:
+				f := failed[0]
+				s.notes = append(s.notes, player.Notice{Message: locales.ExportFailed(f.Track.Title, errorText(f.Err)), Error: true})
+			case n > 1:
+				f := failed[0]
+				s.notes = append(s.notes, player.Notice{Message: locales.ExportFailedSeveral(n, f.Track.Title, errorText(f.Err)), Error: true})
+			}
+		})
+	}()
+}
+
+// exportOnePhone writes the export of t in a temporary folder, going on
+// with lookups, hands it to the system's picker, and removes it: the name
+// it was written under, or "" when the user canceled.
+func (s *shell) exportOnePhone(t media.Track, playlist string, lookups *app.ExportLookups) (string, error) {
+	dir, err := os.MkdirTemp("", "mixmusic-export-")
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(dir)
+	res := s.svc.Downloads.Export(context.Background(), []media.Track{t}, dir, app.ExportOptions{
+		Album:    func(ctx context.Context, id string) (media.Album, error) { return exportAlbum(s, ctx, id) },
+		Playlist: playlist,
+		Lookups:  lookups,
+	})
+	if len(res.Failed) > 0 {
+		return "", res.Failed[0].Err
+	}
+	files := append(res.Files, res.There...)
+	if len(files) == 0 {
+		return "", errors.New("nothing was written")
+	}
+	name := filepath.Base(files[0])
+	saved, err := saveCopy(files[0], name)
+	if err != nil || saved == "" {
+		return "", err
+	}
+	return name, nil
 }

@@ -122,7 +122,7 @@ func TestHomeAsksNoHiddenPicked(t *testing.T) {
 }
 
 // TestHomeHidesPickedInPrivate hides Picked for you during a private
-// session that keeps the plays, as Recently played: its lines tell what
+// session that covers the plays, as Recently played: its lines tell what
 // the user plays (#1382).
 func TestHomeHidesPickedInPrivate(t *testing.T) {
 	s := pickedHome(t)

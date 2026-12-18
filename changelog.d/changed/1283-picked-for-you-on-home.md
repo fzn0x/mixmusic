@@ -2,4 +2,4 @@
   mixes, once MixMusic counted enough of your plays to choose songs for
   you: you no longer add it under Edit home first. Hide it as any shelf,
   and it isn't asked for while hidden. It hides during a private session
-  that keeps your plays, as Recently played does (#1283).
+  that covers your plays, as Recently played does (#1283).

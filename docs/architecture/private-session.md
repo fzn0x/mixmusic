@@ -32,7 +32,7 @@ or a search checks it where it would record or send.
   no now-playing update goes, and the queue of the plays before still
   goes out. Discord hears of no track (`privateNow`), which clears the
   status, and Home's own shelves leave Recently played and Picked for
-  you out (`homeGroups`).
+  you out (`Catalog.LocalShelves`, `homeGroups`).
 - **Searches.** `Catalog.Search` keeps no recent search, `Collection.Searches`
   and the search box's suggestions show none, `endTake` keeps the song
   named out of Identified, and the YouTube Music client asks `search`

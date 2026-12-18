@@ -75,7 +75,7 @@ func (s *shell) homeGroups(layout []settings.HomeShelf) []*homeGroup {
 		yours.shelves = append(yours.shelves, homeShelf{key: key, ui: "home-yours-" + count(i), title: sh.Title, source: sh.Source, shelf: sh})
 	}
 	// Picked for you, hidden, isn't asked for, and a refresh doesn't wait
-	// for it. It hides in a private session that keeps the plays, as
+	// for it. It hides in a private session that covers the plays, as
 	// Recently played does: its lines tell what the user plays (#1382).
 	if !pickedHidden(layout) && !s.set.Private.CoversPlays() {
 		if sh, ok := s.pickedShelf(); ok {

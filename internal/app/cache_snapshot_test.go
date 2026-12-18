@@ -15,6 +15,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/sources"
 	"github.com/fzn0x/mixmusic/internal/stream"
 )
 
@@ -503,4 +504,38 @@ func TestMatchesVersion(t *testing.T) {
 	if _, key := sys.TrackCacheKeys(sp, nil, nil, settings.Settings{}); key != "ccccccccccc" {
 		t.Errorf("the matched track has the cache key %q, want ccccccccccc", key)
 	}
+}
+
+// TestSourcesVersion counts what TrackCacheKeys reads of the music server
+// and of plugins: a sign-in and a sign-out, a plugin's source as it comes
+// and goes, and a stream it found each move it; a System with no app says
+// 0.
+func TestSourcesVersion(t *testing.T) {
+	if v := (*System)(nil).SourcesVersion(); v != 0 {
+		t.Errorf("no System: version %d, want 0", v)
+	}
+	a := newQuietApp(t, nil)
+	sys := &System{a}
+	moved := func(what string, do func()) {
+		t.Helper()
+		before := sys.SourcesVersion()
+		do()
+		if after := sys.SourcesVersion(); after == before {
+			t.Errorf("%s left the version at %d", what, after)
+		}
+	}
+	moved("a sign-in to the server", func() {
+		a.startServer(serverCredentials{Server: "http://127.0.0.1:1", User: "alice", Password: "sesame"})
+	})
+	moved("a sign-out", func() {
+		if _, err := (&Accounts{a}).ServerLogout(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	})
+	var remove func()
+	moved("a plugin's source coming", func() { remove = a.AddMusicSource(archiveSource(nil, nil)) })
+	moved("a stream found", func() {
+		a.musicPlugins.keep(media.Track{ID: archiveID("one"), Source: archive}, "one", sources.Stream{}, true)
+	})
+	moved("a plugin's source going", func() { remove() })
 }

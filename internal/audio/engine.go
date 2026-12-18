@@ -1066,8 +1066,10 @@ func (e *Engine) report() {
 		passes = d.passed()
 		r := d.ring.Load()
 		// A stretch plays what it holds after the ring ran out; a deck cut
-		// at a part that ends its track ends there.
-		if cut := d.cut.Load(); cut || r.done.Load() && r.readable() == 0 && !d.pending(r) {
+		// at a part that ends its track ends there. One that repeats a part
+		// up to its track's end doesn't, when its ring ran dry after
+		// passOver looked: the next report seeks it back to the part's start.
+		if cut := d.cut.Load(); cut || r.done.Load() && r.readable() == 0 && !d.pending(r) && !d.endsInLoop() {
 			if failure = d.failure(); failure != nil && !cut {
 				failed = e.reported.failed != r
 				e.reported.failed = r

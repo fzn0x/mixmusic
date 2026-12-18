@@ -65,6 +65,7 @@ func (m *musicPlugins) keep(t media.Track, native string, s sources.Stream, none
 		m.found = map[string]foundStream{}
 	}
 	m.found[pluginTrackKey(t.Source, native)] = foundStream{stream: s, track: t, none: none, at: time.Now()}
+	m.version.Add(1)
 }
 
 // lastFound returns what the source answered last for the audio of the

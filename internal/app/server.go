@@ -109,6 +109,9 @@ type serverState struct {
 	// api and streams call the server: its API with a bound, and its
 	// audio without one. Tests replace them.
 	api, streams *http.Client
+	// version counts the sign-ins and sign-outs, which change the names
+	// the offline cache keeps the server's tracks by (SourcesVersion).
+	version atomic.Uint64
 }
 
 // serverConn is the connection to the user's music server: its client,
@@ -225,6 +228,7 @@ func (a *App) startServer(c serverCredentials) {
 	a.mu.Lock()
 	old := a.server.conn
 	a.server.conn = conn
+	a.server.version.Add(1)
 	a.mu.Unlock()
 	if old != nil {
 		old.sends.stop()
@@ -388,6 +392,7 @@ func (s *Accounts) ServerLogout(ctx context.Context) (AccountsStatus, error) {
 	s.a.mu.Lock()
 	c := s.a.server.conn
 	s.a.server.conn = nil
+	s.a.server.version.Add(1)
 	s.a.mu.Unlock()
 	if c != nil {
 		c.sends.stop() // before its files go

@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -70,6 +71,10 @@ type musicPlugins struct {
 	// found are the streams found last of the tracks of the sources, by
 	// pluginTrackKey, for the engine to open and Track info to tell.
 	found map[string]foundStream
+	// version counts the changes to sources and found, which tell
+	// whether a track plays from the cache's copy of its recording
+	// (SourcesVersion).
+	version atomic.Uint64
 }
 
 // foundStream is what a source answered last for the audio of a track: a
@@ -90,6 +95,7 @@ func (a *App) AddMusicSource(src PluginMusicSource) (remove func()) {
 	m.sources = slices.DeleteFunc(m.sources, func(o *PluginMusicSource) bool { return o.Plugin == s.Plugin && o.ID == s.ID })
 	m.sources = append(m.sources, s)
 	m.forget(s.Source())
+	m.version.Add(1)
 	m.mu.Unlock()
 	return func() {
 		m.mu.Lock()
@@ -97,6 +103,7 @@ func (a *App) AddMusicSource(src PluginMusicSource) (remove func()) {
 		if i := slices.Index(m.sources, s); i >= 0 {
 			m.sources = slices.Delete(m.sources, i, i+1)
 			m.forget(s.Source())
+			m.version.Add(1)
 		}
 	}
 }

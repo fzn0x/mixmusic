@@ -18,6 +18,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 )
 
 // File holds a value of type T, kept in a JSON file.
@@ -28,8 +29,9 @@ type File[T any] struct {
 	mu     sync.RWMutex
 	value  T
 	// version counts the changes made to value, by this process or, for
-	// a File OpenWith opened, read from the file.
-	version uint64
+	// a File OpenWith opened, read from the file. It changes under mu, and
+	// is read without it, so that a reader never waits on a write's save.
+	version atomic.Uint64
 	// Of a File OpenWith opened: disk is the file's bytes as this process
 	// last read or wrote them, nil when it had none; synced is what they
 	// last decoded to, the base that edits are merged from; held is why
@@ -144,7 +146,7 @@ func (f *File[T]) Update(fn func(v *T) error) error {
 		// can't be read for a moment while it doesn't, waits.
 		if f.held != nil && !errors.Is(err, fs.ErrNotExist) {
 			f.value = next
-			f.version++
+			f.version.Add(1)
 			return nil
 		}
 	}
@@ -152,11 +154,11 @@ func (f *File[T]) Update(fn func(v *T) error) error {
 }
 
 // Version counts the changes made to the value since the file opened, so
-// that what a reader made of the value can be kept until it changes.
+// that what a reader made of the value can be kept until it changes. It
+// takes no lock, so it never waits on a write while it saves: a write's
+// new value comes with, or before, its new version.
 func (f *File[T]) Version() uint64 {
-	f.mu.RLock()
-	defer f.mu.RUnlock()
-	return f.version
+	return f.version.Load()
 }
 
 // Set replaces the value and saves it.
@@ -231,7 +233,7 @@ func (f *File[T]) take(data []byte) (unsaved bool, err error) {
 		return false, err
 	}
 	f.disk, f.held, f.synced, f.value = data, nil, theirs, merged
-	f.version++
+	f.version.Add(1)
 	return !same(merged, theirs), nil
 }
 
@@ -319,7 +321,7 @@ func (f *File[T]) save(v T) error {
 		return err
 	}
 	f.value = v
-	f.version++
+	f.version.Add(1)
 	if f.decode != nil {
 		f.disk, f.synced, f.held = data, v, nil
 	}

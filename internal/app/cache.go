@@ -116,6 +116,27 @@ func (s *System) CacheSnapshot() *stream.CacheSnapshot { return s.a.cache.Snapsh
 // cancel is called.
 func (s *System) WatchCache(fn func()) (cancel func()) { return s.a.cache.Watch(fn) }
 
+// MatchesVersion counts the changes to the recordings matched to tracks of
+// other services, which TrackCacheKeys reads, so that what was made of
+// them can be kept until it changes: 0 with no matcher.
+func (s *System) MatchesVersion() uint64 {
+	if s == nil || s.a == nil || s.a.matcher == nil || s.a.matcher.Known == nil {
+		return 0
+	}
+	return s.a.matcher.Known.Version()
+}
+
+// SourcesVersion counts the changes to what TrackCacheKeys reads of the
+// user's music server and of plugins: sign-ins and sign-outs, plugins'
+// sources as they come and go, and the streams they found last. It takes
+// no lock, so that a frame may read it: 0 with no app.
+func (s *System) SourcesVersion() uint64 {
+	if s == nil || s.a == nil {
+		return 0
+	}
+	return s.a.server.version.Load() + s.a.musicPlugins.version.Load()
+}
+
 // TrackCacheKeys returns, using only in-memory state, the audio key checked
 // against downloads and the exact offline cache key that playback would use
 // for t under set (and now when t is the actively playing entry).

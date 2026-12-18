@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"hash/maphash"
 	"image"
 	"math"
 	"os"
@@ -318,8 +319,8 @@ func (s *shell) downloadPlaylist(id string) {
 // value reserves the 14 px column only when downloads hold at least one track.
 type offlineMarkOptions struct {
 	// reserve keeps the 14 px column on rows with no offline mark even while
-	// downloads are empty, so columnar lists stay aligned when another nearby
-	// row is cached.
+	// downloads are empty, so columnar lists stay aligned when any row of
+	// the list is cached.
 	reserve bool
 }
 
@@ -346,18 +347,41 @@ func (s *shell) downloadMarkInline(c *ui.Context, key string, t media.Track, on 
 	s.drawOfflineMark(c, key, t, s.playingSource(t), on, false)
 }
 
-// markRoom is whether a list keeps the offline-mark column, of all its rows,
-// and what that answer came of: the list, as its length and its ends tell,
-// the cache as its version tells, the track playing, and the settings that
-// pick which copy of a track plays, which TrackCacheKeys reads.
+// markRoom is whether a list keeps the offline-mark column, of all its rows
+// as they are while they don't play, and what that answer came of: the
+// list, as its length and the hash of its IDs tell, the cache as its
+// version tells, the recordings matched to other services' tracks as their
+// version tells, the sign-in to the music server and the plugins' sources
+// and what they found last as their version tells, and the settings that
+// pick which copy of a track plays: what TrackCacheKeys reads.
+//
+// The list is hashed, not known by its slice: some callers build theirs
+// each frame (the history, the stats' top songs), and a new slice would
+// look every row up again each frame; and a list of the same length and
+// ends, as a top ten that reloads, may hold other songs between them.
+// Hashing IDs costs more than looking up only the rows near the view, in a
+// very long list, but far less than looking every row's copies up.
+//
+// The track playing is left out of it, so that a new song looks no row up
+// again: downloadMarkRoom adds its mark, as it plays, each frame. When it's
+// the only row with a mark as it doesn't play, and has none as it plays,
+// the column stays, blank, which keeps the rows in line.
+//
+// One more thing TrackCacheKeys reads is left out: with an Audio language
+// set, the streams the resolver knows, which it learns as songs play. An
+// answer may be late for it until the cache, the list or the settings
+// change: a song newly cached changes the cache's version, but one played
+// from a copy cached already changes nothing.
 type markRoom struct {
-	n                int
-	first, last, cur string
-	cache            uint64
-	language         string
-	surround         bool
-	serverQuality    int
-	room             bool
+	n             int
+	ids           uint64
+	cache         uint64
+	matches       uint64
+	sources       uint64
+	language      string
+	surround      bool
+	serverQuality int
+	room          bool
 }
 
 // markRoomsMax is how many lists' markRoom the shell keeps; past it, it
@@ -368,8 +392,9 @@ const markRoomsMax = 64
 // tracks, should reserve the offline-mark column: always when downloads
 // exist, and otherwise only when at least one of all its tracks, not only
 // those near the view, has an offline mark, so the column doesn't come and
-// go as the list scrolls (#1370). The answer is kept while what it came of
-// stays the same (markRoom).
+// go as the list scrolls (#1370). The answer of the rows as they don't
+// play is kept while what it came of stays the same (markRoom); the track
+// playing, when the list has it, adds its mark as it plays.
 func (s *shell) downloadMarkRoom(key string, tracks []media.Track, curID string, hasCur bool) bool {
 	if s.kept.Any() {
 		return true
@@ -377,47 +402,76 @@ func (s *shell) downloadMarkRoom(key string, tracks []media.Track, curID string,
 	if !s.cacheSnap.Any() {
 		return false
 	}
+	ids, hasCurRow := trackIDsHash(tracks, curID, hasCur)
 	want := markRoom{
 		n:             len(tracks),
+		ids:           ids,
 		cache:         s.cacheSnap.Version(),
+		matches:       s.svc.System.MatchesVersion(),
+		sources:       s.svc.System.SourcesVersion(),
 		language:      s.set.AudioLanguage,
 		surround:      s.set.Surround,
 		serverQuality: s.set.ServerQuality,
 	}
-	if len(tracks) > 0 {
-		want.first, want.last = tracks[0].ID, tracks[len(tracks)-1].ID
-	}
-	if hasCur {
-		want.cur = curID
+	// The playing track's source is nil until the player knows it, and its
+	// mark may change when it comes.
+	curMark := false
+	if hasCurRow {
+		if cur, ok := s.st.Current(); ok && cur.Track.ID == curID {
+			curMark = s.hasOfflineMark(cur.Track, s.playingSource(cur.Track))
+		}
 	}
 	at := s.pagePath + " " + key
 	if had, ok := s.markRooms[at]; ok {
 		room := had.room
 		if had.room = false; had == want {
-			return room
+			return room || curMark
 		}
 	}
-	want.room = s.anyOfflineMark(tracks, curID, hasCur)
+	want.room = s.anyOfflineMark(tracks)
 	if s.markRooms == nil || len(s.markRooms) >= markRoomsMax {
 		s.markRooms = map[string]markRoom{}
 	}
 	s.markRooms[at] = want
-	return want.room
+	return want.room || curMark
 }
 
-// anyOfflineMark reports whether any of tracks has an offline mark.
-func (s *shell) anyOfflineMark(tracks []media.Track, curID string, hasCur bool) bool {
+// markRoomSeed seeds trackIDsHash.
+var markRoomSeed = maphash.MakeSeed()
+
+// trackIDsHash is a hash of the IDs of tracks, in order, and whether one of
+// them is curID, while hasCur.
+//
+// Each ID is hashed alone, and the hashes are folded in order as FNV-1a
+// folds bytes, which costs less than streaming the IDs through one hash.
+func trackIDsHash(tracks []media.Track, curID string, hasCur bool) (hash uint64, hasCurRow bool) {
+	const offset, prime = 14695981039346656037, 1099511628211
+	hash = offset
 	for _, t := range tracks {
-		var now *player.Source
-		if hasCur && curID == t.ID {
-			now = s.playingSource(t)
+		hash = (hash ^ maphash.String(markRoomSeed, t.ID)) * prime
+		if hasCur && t.ID == curID {
+			hasCurRow = true
 		}
-		st, sharedDone, cachedDone := s.offlineMark(t, now)
-		if st.Kind != downloads.None || sharedDone || cachedDone {
+	}
+	return hash, hasCurRow
+}
+
+// anyOfflineMark reports whether any of tracks has an offline mark, as it
+// has while it doesn't play.
+func (s *shell) anyOfflineMark(tracks []media.Track) bool {
+	for _, t := range tracks {
+		if s.hasOfflineMark(t, nil) {
 			return true
 		}
 	}
 	return false
+}
+
+// hasOfflineMark reports whether t, playing as now tells, has an offline
+// mark.
+func (s *shell) hasOfflineMark(t media.Track, now *player.Source) bool {
+	st, sharedDone, cachedDone := s.offlineMark(t, now)
+	return st.Kind != downloads.None || sharedDone || cachedDone
 }
 
 func (s *shell) offlineMark(t media.Track, now *player.Source) (st downloads.TrackState, sharedDone, cachedDone bool) {

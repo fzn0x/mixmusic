@@ -47,6 +47,10 @@ type ExportOptions struct {
 	// Lookups, when set, are those of exports before, which this one goes
 	// on with: see ExportLookups.
 	Lookups *ExportLookups
+	// OneFolder puts the copies in dir itself, named "Artist - Title",
+	// whatever Export layout asks: a phone's export, whose picker saves a
+	// file, never a folder (#1379).
+	OneFolder bool
 }
 
 // ExportLookups are what an export asked beside its copies: the pages of
@@ -60,12 +64,16 @@ type ExportLookups struct {
 
 // ExportResult is what an export came to: the files it wrote, those of the
 // tracks it found there already, of an export before, the tracks that
-// couldn't be, with why, and how many it left as it stopped.
+// couldn't be, with why, and how many it left as it stopped. LRC are the
+// .lrc files the export wrote beside the copies, when the settings ask
+// for them (#679), not those there already: a phone's export hands them
+// to the picker too (#1379).
 type ExportResult struct {
 	Files  []string
 	There  []string
 	Failed []ExportFailure
 	Left   int
+	LRC    []string
 }
 
 // ExportFailure is a track that couldn't be exported, and why.
@@ -151,6 +159,9 @@ func (d *Downloads) Export(ctx context.Context, tracks []media.Track, dir string
 	}
 	l.albums.get = o.Album
 	layout := export.Layout(a.settings.Get().Clean().ExportLayout)
+	if o.OneFolder {
+		layout = export.OneFolder
+	}
 	for i, t := range tracks {
 		if o.Stopped != nil && o.Stopped() {
 			res.Left = len(tracks) - i
@@ -168,6 +179,9 @@ func (d *Downloads) Export(ctx context.Context, tracks []media.Track, dir string
 			res.There = append(res.There, c.Path)
 		default:
 			res.Files = append(res.Files, c.Path)
+		}
+		if c.LRC != "" {
+			res.LRC = append(res.LRC, c.LRC)
 		}
 		if o.Progress != nil {
 			o.Progress(i+1, len(tracks))

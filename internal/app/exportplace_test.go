@@ -149,3 +149,26 @@ func TestExportStopped(t *testing.T) {
 		t.Errorf("stopped after one: %d written, %d left, %+v failed", len(res.Files), res.Left, res.Failed)
 	}
 }
+
+// TestExportOneFolder puts the copies in the folder itself, named "Artist -
+// Title", whatever Export layout asks, when the export asks for one
+// folder, as a phone's does, whose picker saves files, not folders
+// (#1379).
+func TestExportOneFolder(t *testing.T) {
+	tracks := []media.Track{
+		{ID: "yt:aaaaaaaaaaa", Source: media.SourceYouTube, Title: "Slow Ferry", Artists: []media.Ref{{Name: "Tam Reed"}},
+			Album: &media.Ref{ID: "yt:al-harbour", Name: "Harbour Lights"}},
+	}
+	a := downloadedForExport(t, tracks)
+	if _, err := (&Preferences{a}).Update(func(s *settings.Settings) { s.ExportLayout = settings.ExportByAlbum }); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	res := (&Downloads{a}).Export(context.Background(), tracks, dir, ExportOptions{OneFolder: true,
+		Album: func(_ context.Context, id string) (media.Album, error) {
+			return media.Album{ID: id, Artists: []media.Ref{{Name: "Various Artists"}}, Tracks: tracks}, nil
+		}})
+	if got, want := relative(t, dir, res.Files), []string{"Tam Reed - Slow Ferry.opus"}; !slices.Equal(got, want) || len(res.Failed) > 0 {
+		t.Fatalf("exported %q, want %q; failed %+v", got, want, res.Failed)
+	}
+}

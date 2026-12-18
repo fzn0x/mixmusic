@@ -101,3 +101,13 @@ stay as they are.
   the export went: how many were exported, there already and failed,
   with show, which shows the first copy in its folder, and why the
   others failed.
+- **Phones** (`exportToPicker`, #1286, #1379): no folder can be chosen,
+  so each track is exported alone to a temporary folder, with
+  `ExportOptions.OneFolder` (named "Artist - Title" whatever Export layout
+  asks, as the picker saves a file, not folders) and the lookups of the
+  tracks before (`ExportOptions.Lookups`), then handed to the system's
+  save picker, then its `.lrc` file (`ExportResult.LRC`) when the
+  settings ask. A canceled picker ends the export. A keyed toast says
+  which track it is at, with stop, and closes as it ends
+  (`shell.closeToasts`); `shell.phoneExport` has Export do nothing while
+  one runs. The Export layout row shows on computers only.

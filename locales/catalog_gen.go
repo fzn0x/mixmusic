@@ -22685,7 +22685,8 @@ func (msgs Messages) ExportOnlyDownloaded() string {
 //
 // The toast of an export under way, as each track is done: {done} tracks of
 // {total} were exported, found there already, or failed. Its button is
-// exportStop.
+// exportStop. On a phone, a tablet or a TV, which hand each track to the
+// system's save picker, {done} is the track the export is at.
 func ExportProgress(done int, total int) string { return In(i18n.Locale()).ExportProgress(done, total) }
 
 // ExportProgress says "Exporting {done} of {total}"
@@ -22693,7 +22694,8 @@ func ExportProgress(done int, total int) string { return In(i18n.Locale()).Expor
 //
 // The toast of an export under way, as each track is done: {done} tracks of
 // {total} were exported, found there already, or failed. Its button is
-// exportStop.
+// exportStop. On a phone, a tablet or a TV, which hand each track to the
+// system's save picker, {done} is the track the export is at.
 func (msgs Messages) ExportProgress(done int, total int) string {
 	return Catalog.Format(msgs.locale, "exportProgress", map[string]any{"done": done, "total": total})
 }

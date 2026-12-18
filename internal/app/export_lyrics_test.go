@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -68,6 +69,11 @@ func TestExportLyrics(t *testing.T) {
 	}
 	if want := "[00:00.50]<00:00.50>Slow <00:00.90>ferry\n[00:02.00]Over the harbour\n"; string(lrc) != want {
 		t.Errorf("the .lrc file reads %q, want %q", lrc, want)
+	}
+	// The result names it, for a phone's export to hand to the picker
+	// (#1379).
+	if want := []string{strings.TrimSuffix(res.Files[0], filepath.Ext(res.Files[0])) + ".lrc"}; !slices.Equal(res.LRC, want) {
+		t.Errorf("the result names the .lrc files %q, want %q", res.LRC, want)
 	}
 	for _, p := range res.Files[1:] {
 		if _, err := os.Stat(strings.TrimSuffix(p, filepath.Ext(p)) + ".lrc"); err == nil {

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -294,5 +295,41 @@ func TestMarkColumnPlayingElsewhere(t *testing.T) {
 	}
 	if x := firstAlbumX(t, s, "other", markRoomList(-1), false); x != none {
 		t.Errorf("a list without the playing song took the mark column for it: album at %v, want %v", x, none)
+	}
+}
+
+// TestMarkColumnWhenSourcesChange lists a plugin's song whose recording is
+// cached, as matches.json keeps it (#1370): while its plugin's source
+// isn't there, the song doesn't play from the recording, and the list
+// keeps no column; once the source comes, the same list, with the cache
+// as it was, takes the column.
+func TestMarkColumnWhenSourcesChange(t *testing.T) {
+	seaside := seasideSource()
+	song := media.ID(seaside.Source(), "t1")
+	s := newTestShellOf(t, func(o *app.Options) {
+		found, err := json.Marshal(map[string]media.Track{song: {ID: "yt:ccccccccccc", Source: media.SourceYouTube, Title: "Cached"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(o.CacheDir, "matches.json"), found, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	})
+	c := stream.NewCache(t.TempDir(), 1<<20)
+	t.Cleanup(c.Close)
+	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
+	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+		return snap.Has("ccccccccccc")
+	})
+	list := markRoomList(-1)
+	list[200] = testTrack(song, "Cached song", "Artist", "Cached album", seaside.Source())
+	none := firstAlbumX(t, s, "none", markRoomList(-1), false)
+	if x := firstAlbumX(t, s, "plugin", list, false); x != none {
+		t.Fatalf("without its plugin's source, a list with its song took the mark column: album at %v, want %v", x, none)
+	}
+
+	s.a.AddMusicSource(seaside)
+	if x := firstAlbumX(t, s, "plugin", list, false); x >= none {
+		t.Errorf("a plugin's source that came left its song's list without the mark column: album at %v, as with none (%v)", x, none)
 	}
 }

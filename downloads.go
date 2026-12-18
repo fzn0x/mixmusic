@@ -351,8 +351,9 @@ func (s *shell) downloadMarkInline(c *ui.Context, key string, t media.Track, on 
 // as they are while they don't play, and what that answer came of: the
 // list, as its length and the hash of its IDs tell, the cache as its
 // version tells, the recordings matched to other services' tracks as their
-// version tells, and the settings that pick which copy of a track plays,
-// which TrackCacheKeys reads.
+// version tells, the sign-in to the music server and the plugins' sources
+// and what they found last as their version tells, and the settings that
+// pick which copy of a track plays: what TrackCacheKeys reads.
 //
 // The list is hashed, not known by its slice: some callers build theirs
 // each frame (the history, the stats' top songs), and a new slice would
@@ -366,16 +367,17 @@ func (s *shell) downloadMarkInline(c *ui.Context, key string, t media.Track, on 
 // the only row with a mark as it doesn't play, and has none as it plays,
 // the column stays, blank, which keeps the rows in line.
 //
-// What else TrackCacheKeys reads is left out too, and an answer may be
-// late for it until the cache or the list changes: the streams the
-// resolver knows, with an Audio language set, and what a plugin found
-// last. Both come with playing, and the next song's copy, as it's cached,
-// changes the cache's version.
+// One more thing TrackCacheKeys reads is left out: with an Audio language
+// set, the streams the resolver knows, which it learns as songs play. An
+// answer may be late for it until the cache, the list or the settings
+// change: a song newly cached changes the cache's version, but one played
+// from a copy cached already changes nothing.
 type markRoom struct {
 	n             int
 	ids           uint64
 	cache         uint64
 	matches       uint64
+	sources       uint64
 	language      string
 	surround      bool
 	serverQuality int
@@ -406,6 +408,7 @@ func (s *shell) downloadMarkRoom(key string, tracks []media.Track, curID string,
 		ids:           ids,
 		cache:         s.cacheSnap.Version(),
 		matches:       s.svc.System.MatchesVersion(),
+		sources:       s.svc.System.SourcesVersion(),
 		language:      s.set.AudioLanguage,
 		surround:      s.set.Surround,
 		serverQuality: s.set.ServerQuality,

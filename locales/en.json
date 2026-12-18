@@ -2319,7 +2319,7 @@
   },
   "backupSaved": "Saved {name}",
   "@backupSaved": {
-    "description": "The toast of a backup made by hand, once saved, with a button that shows it in its folder: {name} is the file's name.",
+    "description": "The toast of a backup made by hand, once saved, with a button that shows it in its folder: {name} is the file's name. Also the notice as an export of one track on a phone, tablet or TV ends: {name} is the track's title.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7231,7 +7231,7 @@
   },
   "exportSavedTracks": "Saved {count, plural, one {# track} other {# tracks}}",
   "@exportSavedTracks": {
-    "description": "The notice as an export on a phone or tablet ends: how many tracks the user saved, each through the system's save picker. A single track asked for shows backupSaved with its title instead.",
+    "description": "The notice as an export on a phone, tablet or TV ends: how many tracks the user saved, each through the system's save picker. A single track asked for shows backupSaved with its title instead.",
     "placeholders": {
       "count": {
         "type": "int"

@@ -285,6 +285,8 @@ type shell struct {
 	localPrivate bool
 	localBuilt   bool
 	searchPivot  int
+	// shelfMore is which shelves show all they hold in place (shelfmore.go).
+	shelfMore shelfMoreState
 	// shelfScroll is where the shelves scrolled, by page and shelf.
 	shelfScroll map[string]*ui.ScrollState
 	// songTile is the song whose tile is being built, whose play circle

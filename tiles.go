@@ -565,6 +565,12 @@ func (s *shell) itemShelf(c *ui.Context, key string, sh media.Shelf) {
 	if !shows {
 		return
 	}
+	// A shelf that holds more than it shows opens the rest in place, or
+	// opens its playlist page (shelfmore.go).
+	more := canExpandShelf(s, sh)
+	if !more && isRecentShelf(sh) {
+		s.shelfMore.shut(s.shelfMoreAt(key, sh))
+	}
 	var tracks []media.Track
 	for _, it := range sh.Items {
 		if it.Track != nil {
@@ -582,6 +588,13 @@ func (s *shell) itemShelf(c *ui.Context, key string, sh media.Shelf) {
 				s.shuffled(tracks)
 			}
 		}
+	}
+	if more {
+		if _, isPL := morePlaylistID(sh); !isPL && s.shelfMore.expanded[s.shelfMoreAt(key, sh)] {
+			s.expandedShelf(c, key, sh)
+			return
+		}
+		links = s.moreLink(c, key, sh, links)
 	}
 	s.shelfWith(c, key, sh.Title, links, func() {
 		// The tiles far to either side take their room, and build nothing.

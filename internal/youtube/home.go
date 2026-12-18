@@ -74,17 +74,18 @@ func readShelf(s node) (sh media.Shelf, ok bool) {
 	var (
 		title, subtitle, key string
 		contents             []node
+		head                 node // the shelf's header, whose More button opens its page (shelfmore.go)
 	)
 	if carousel := s.get("musicCarouselShelfRenderer"); carousel.exists() {
 		header := carousel.get("header", "musicCarouselShelfBasicHeaderRenderer")
-		title, subtitle, key = header.get("title").text(), header.get("strapline").text(), shelfKey(header)
+		title, subtitle, key, head = header.get("title").text(), header.get("strapline").text(), shelfKey(header), header
 		contents = carousel.get("contents").list()
 	} else if grid := s.get("gridRenderer"); grid.exists() {
 		header := grid.get("header", "gridHeaderRenderer")
-		title, key = header.get("title").text(), shelfKey(header)
+		title, key, head = header.get("title").text(), shelfKey(header), header
 		contents = grid.get("items").list()
 	} else if list := s.get("musicShelfRenderer"); list.exists() {
-		title, key = list.get("title").text(), shelfKey(list)
+		title, key, head = list.get("title").text(), shelfKey(list), list
 		contents = list.get("contents").list()
 	} else {
 		return media.Shelf{}, false
@@ -93,5 +94,7 @@ func readShelf(s node) (sh media.Shelf, ok bool) {
 	if len(items) == 0 {
 		return media.Shelf{}, false
 	}
-	return media.Shelf{Title: title, Subtitle: subtitle, Source: media.SourceYouTube, Items: items, Key: key}, true
+	sh = media.Shelf{Title: title, Subtitle: subtitle, Source: media.SourceYouTube, Items: items, Key: key}
+	sh.MoreID, sh.MoreParams, sh.MorePageType = shelfMore(head)
+	return sh, true
 }

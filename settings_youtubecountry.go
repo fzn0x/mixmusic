@@ -84,7 +84,7 @@ func youtubeCountryKey(key string) bool {
 	case "home:youtube", "explore", "charts", "moods":
 		return true
 	}
-	return strings.HasPrefix(key, "mood:")
+	return strings.HasPrefix(key, "mood:") || strings.HasPrefix(key, "more:")
 }
 
 // followCountry has the pages of YouTube Music ask again once the country

@@ -1550,7 +1550,7 @@
   "exportedTo": "{what} יוצא אל {dir}",
   "exportedTracksTo": "{count, plural, one {רצועה אחת יוצאה} two {# רצועות יוצאו} other {# רצועות יוצאו}} אל {dir}",
   "exportingTo": "מייצא את {what} אל {dir}…",
-  "exportingTracksTo": "מייצא את {count, plural, one {רצועה אחת} two {# רצועות} other {# רצועות}} אל {dir}…",
+  "exportingTracksTo": "מייצא {count, plural, one {רצועה אחת} two {# רצועות} other {# רצועות}} אל {dir}…",
   "failureClose": "סגירה",
   "failureCopied": "הפרטים הועתקו, בלי שמות החשבונות שלך",
   "failureCopyLabel": "העתקת הפרטים",

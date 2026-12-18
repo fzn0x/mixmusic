@@ -22801,9 +22801,11 @@ func (msgs Messages) ExportedPartial(n int, total int, dir string) string {
 //
 // The toast as a computer's export of one track ends with it exported, with
 // a button that shows it in its folder: {what} is the track's title. Also
-// the toast or notice once playlists are saved to a file: {what} is the
-// name of the playlist or of the library, {dir} the file. A count of tracks
-// shows exportedTracksTo instead.
+// the toast or notice once a list is saved to a file: {what} is the name of
+// the playlist, mix or album, of Liked songs, or of the library, {dir} the
+// file. As {what} may be any of these, of any gender and number, word it so
+// that nothing agrees with it. A count of tracks shows exportedTracksTo
+// instead.
 func ExportedTo(what string, dir string) string { return In(i18n.Locale()).ExportedTo(what, dir) }
 
 // ExportedTo says "Exported {what} to {dir}"
@@ -22811,9 +22813,11 @@ func ExportedTo(what string, dir string) string { return In(i18n.Locale()).Expor
 //
 // The toast as a computer's export of one track ends with it exported, with
 // a button that shows it in its folder: {what} is the track's title. Also
-// the toast or notice once playlists are saved to a file: {what} is the
-// name of the playlist or of the library, {dir} the file. A count of tracks
-// shows exportedTracksTo instead.
+// the toast or notice once a list is saved to a file: {what} is the name of
+// the playlist, mix or album, of Liked songs, or of the library, {dir} the
+// file. As {what} may be any of these, of any gender and number, word it so
+// that nothing agrees with it. A count of tracks shows exportedTracksTo
+// instead.
 func (msgs Messages) ExportedTo(what string, dir string) string {
 	return Catalog.Format(msgs.locale, "exportedTo", map[string]any{"what": what, "dir": dir})
 }

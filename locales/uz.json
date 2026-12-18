@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "bu trek yuklab olinmagan va shu kompyuterda ham yoʻq",
   "exportOnlyDownloaded": "Faqat yuklab olingan yoki shu kompyuterdagi treklar eksport qilinadi",
   "exportProgress": "Eksport qilinmoqda: {done} / {total}",
+  "exportSavedTracks": "{count, plural, one {# trek saqlandi} other {# trek saqlandi}}",
   "exportSelected": "Tanlangan treklarni eksport qilish",
   "exportShow": "koʻrsatish",
   "exportStop": "toʻxtatish",

@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "den här låten är varken nedladdad eller på den här datorn",
   "exportOnlyDownloaded": "Bara nedladdade låtar och låtar på den här datorn kan exporteras",
   "exportProgress": "Exporterar {done} av {total}",
+  "exportSavedTracks": "{count, plural, one {Sparade # låt} other {Sparade # låtar}}",
   "exportSelected": "Exportera de markerade låtarna",
   "exportShow": "visa",
   "exportStop": "stoppa",

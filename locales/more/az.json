@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "bu mahnı nə endirilib, nə də bu kompüterdədir",
   "exportOnlyDownloaded": "Yalnız endirilmiş və ya bu kompüterdəki mahnılar ixrac olunur",
   "exportProgress": "İxrac edilir: {done} / {total}",
+  "exportSavedTracks": "{count, plural, one {# mahnı saxlanıldı} other {# mahnı saxlanıldı}}",
   "exportSelected": "Seçilmiş mahnıları ixrac et",
   "exportShow": "göstər",
   "exportStop": "dayandır",

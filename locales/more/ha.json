@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "ba a zazzage wannan waƙa ba, kuma ba ta kan wannan kwamfuta",
   "exportOnlyDownloaded": "Waƙoƙin da aka zazzage ko waɗanda suke a wannan kwamfuta kaɗai ake fitarwa",
   "exportProgress": "Ana fitar da {done} daga cikin {total}",
+  "exportSavedTracks": "{count, plural, one {An adana waƙa #} other {An adana waƙoƙi #}}",
   "exportSelected": "Fitar da waƙoƙin da aka zaɓa",
   "exportShow": "nuna",
   "exportStop": "dakatar",

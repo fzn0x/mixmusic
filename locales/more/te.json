@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "ఈ ట్రాక్ డౌన్‌లోడ్ కాలేదు, ఈ కంప్యూటర్‌లోనూ లేదు",
   "exportOnlyDownloaded": "డౌన్‌లోడ్ అయిన లేదా ఈ కంప్యూటర్‌లోని ట్రాక్‌లు మాత్రమే ఎగుమతి అవుతాయి",
   "exportProgress": "{total}లో {done} ఎగుమతి అవుతోంది",
+  "exportSavedTracks": "{count, plural, one {# ట్రాక్ సేవ్ చేయబడింది} other {# ట్రాక్‌లు సేవ్ చేయబడ్డాయి}}",
   "exportSelected": "ఎంచుకున్న ట్రాక్‌లను ఎగుమతి చేయండి",
   "exportShow": "చూపండి",
   "exportStop": "ఆపండి",

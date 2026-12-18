@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "הרצועה הזו לא הורדה, וגם לא נמצאת במחשב הזה",
   "exportOnlyDownloaded": "אפשר לייצא רק רצועות שהורדו או נמצאות במחשב הזה",
   "exportProgress": "מייצא {done} מתוך {total}",
+  "exportSavedTracks": "{count, plural, one {רצועה אחת נשמרה} two {# רצועות נשמרו} other {# רצועות נשמרו}}",
   "exportSelected": "ייצוא הרצועות שנבחרו",
   "exportShow": "הצגה",
   "exportStop": "עצירה",

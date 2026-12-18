@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "оваа песна не е преземена, ниту е на овој компјутер",
   "exportOnlyDownloaded": "Се извезуваат само песни што се преземени или се на овој компјутер",
   "exportProgress": "Се извезува {done} од {total}",
+  "exportSavedTracks": "{count, plural, one {Зачувана е # песна} other {Зачувани се # песни}}",
   "exportSelected": "Извези ги избраните песни",
   "exportShow": "прикажи",
   "exportStop": "запри",

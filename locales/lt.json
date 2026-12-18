@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "šis takelis neatsisiųstas ir nėra šiame kompiuteryje",
   "exportOnlyDownloaded": "Eksportuojami tik atsisiųsti arba šiame kompiuteryje esantys takeliai",
   "exportProgress": "Eksportuojama: {done} iš {total}",
+  "exportSavedTracks": "{count, plural, one {Įrašytas # takelis} few {Įrašyti # takeliai} many {Įrašyta # takelio} other {Įrašyta # takelių}}",
   "exportSelected": "Eksportuoti pasirinktus takelius",
   "exportShow": "rodyti",
   "exportStop": "sustabdyti",

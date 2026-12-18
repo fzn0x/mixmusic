@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "បទនេះមិនត្រូវបានទាញយក ហើយក៏មិននៅលើកុំព្យូទ័រនេះដែរ",
   "exportOnlyDownloaded": "មានតែបទដែលបានទាញយក ឬនៅលើកុំព្យូទ័រនេះប៉ុណ្ណោះដែលនាំចេញបាន",
   "exportProgress": "កំពុងនាំចេញ {done} នៃ {total}",
+  "exportSavedTracks": "{count, plural, other {បានរក្សាទុក # បទ}}",
   "exportSelected": "នាំចេញបទដែលបានជ្រើស",
   "exportShow": "បង្ហាញ",
   "exportStop": "បញ្ឈប់",

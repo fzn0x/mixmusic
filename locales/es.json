@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "esta pista no está descargada ni en este equipo",
   "exportOnlyDownloaded": "Solo se exportan las pistas descargadas o de este equipo",
   "exportProgress": "Exportando {done} de {total}",
+  "exportSavedTracks": "{count, plural, one {# pista guardada} many {# pistas guardadas} other {# pistas guardadas}}",
   "exportSelected": "Exportar las pistas seleccionadas",
   "exportShow": "mostrar",
   "exportStop": "detener",

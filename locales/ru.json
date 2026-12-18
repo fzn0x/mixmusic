@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "этот трек не скачан и не хранится на этом компьютере",
   "exportOnlyDownloaded": "Экспортируются только скачанные треки и треки с этого компьютера",
   "exportProgress": "Экспорт: {done} из {total}",
+  "exportSavedTracks": "{count, plural, one {Сохранён # трек} few {Сохранено # трека} many {Сохранено # треков} other {Сохранено # трека}}",
   "exportSelected": "Экспортировать выбранные треки",
   "exportShow": "показать",
   "exportStop": "остановить",

@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "یہ ٹریک نہ ڈاؤن لوڈ ہوا ہے، نہ اس کمپیوٹر پر ہے",
   "exportOnlyDownloaded": "صرف ڈاؤن لوڈ شدہ یا اس کمپیوٹر پر موجود ٹریکس ایکسپورٹ ہوتے ہیں",
   "exportProgress": "ایکسپورٹ جاری: {total} میں سے {done}",
+  "exportSavedTracks": "{count, plural, one {# ٹریک محفوظ ہو گیا} other {# ٹریکس محفوظ ہو گئے}}",
   "exportSelected": "منتخب ٹریکس ایکسپورٹ کریں",
   "exportShow": "دکھائیں",
   "exportStop": "روکیں",

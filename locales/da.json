@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "dette nummer er hverken downloadet eller på denne computer",
   "exportOnlyDownloaded": "Kun numre, der er downloadet eller ligger på denne computer, kan eksporteres",
   "exportProgress": "Eksporterer {done} af {total}",
+  "exportSavedTracks": "{count, plural, one {Gemte # nummer} other {Gemte # numre}}",
   "exportSelected": "Eksportér de valgte numre",
   "exportShow": "vis",
   "exportStop": "stop",

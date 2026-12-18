@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "tato skladba není stažená ani není v tomto počítači",
   "exportOnlyDownloaded": "Exportovat lze jen stažené skladby nebo skladby z tohoto počítače",
   "exportProgress": "Exportování: {done} z {total}",
+  "exportSavedTracks": "{count, plural, one {Uložena # skladba} few {Uloženy # skladby} many {Uloženo # skladby} other {Uloženo # skladeb}}",
   "exportSelected": "Exportovat vybrané skladby",
   "exportShow": "zobrazit",
   "exportStop": "zastavit",

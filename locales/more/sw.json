@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "wimbo huu haujapakuliwa, wala haupo kwenye kompyuta hii",
   "exportOnlyDownloaded": "Nyimbo zilizopakuliwa au zilizo kwenye kompyuta hii pekee ndizo huhamishwa nje",
   "exportProgress": "Inahamisha nje {done} kati ya {total}",
+  "exportSavedTracks": "{count, plural, one {Wimbo # umehifadhiwa} other {Nyimbo # zimehifadhiwa}}",
   "exportSelected": "Hamisha nje nyimbo ulizochagua",
   "exportShow": "onyesha",
   "exportStop": "simamisha",

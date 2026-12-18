@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "kjo këngë nuk është e shkarkuar, as në këtë kompjuter",
   "exportOnlyDownloaded": "Eksportohen vetëm këngët e shkarkuara ose në këtë kompjuter",
   "exportProgress": "Po eksportohen {done} nga {total}",
+  "exportSavedTracks": "{count, plural, one {U ruajt # këngë} other {U ruajtën # këngë}}",
   "exportSelected": "Eksporto këngët e përzgjedhura",
   "exportShow": "shfaq",
   "exportStop": "ndalo",

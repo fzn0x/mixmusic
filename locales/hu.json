@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "ez a szám nincs letöltve, és nincs is ezen a számítógépen",
   "exportOnlyDownloaded": "Csak a letöltött vagy a számítógépen lévő számok exportálhatók",
   "exportProgress": "Exportálás: {done}/{total}",
+  "exportSavedTracks": "{count, plural, one {# szám mentve} other {# szám mentve}}",
   "exportSelected": "A kijelölt számok exportálása",
   "exportShow": "megjelenítés",
   "exportStop": "leállítás",

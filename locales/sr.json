@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "ова нумера није преузета, нити је на овом рачунару",
   "exportOnlyDownloaded": "Извозе се само преузете нумере или оне на овом рачунару",
   "exportProgress": "Извоз: {done} од {total}",
+  "exportSavedTracks": "{count, plural, one {Сачувана је # нумера} few {Сачуване су # нумере} other {Сачувано је # нумера}}",
   "exportSelected": "Извези изабране нумере",
   "exportShow": "прикажи",
   "exportStop": "заустави",

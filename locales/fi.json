@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "tätä kappaletta ei ole ladattu eikä se ole tällä tietokoneella",
   "exportOnlyDownloaded": "Vain ladatut tai tällä tietokoneella olevat kappaleet voi viedä",
   "exportProgress": "Viedään {done}/{total}",
+  "exportSavedTracks": "{count, plural, one {# kappale tallennettu} other {# kappaletta tallennettu}}",
   "exportSelected": "Vie valitut kappaleet",
   "exportShow": "näytä",
   "exportStop": "pysäytä",

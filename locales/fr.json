@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "ce titre n’est ni téléchargé, ni sur cet ordinateur",
   "exportOnlyDownloaded": "Seuls les titres téléchargés ou présents sur cet ordinateur s’exportent",
   "exportProgress": "Exportation : {done} sur {total}",
+  "exportSavedTracks": "{count, plural, one {# titre enregistré} other {# titres enregistrés} many {# de titres enregistrés}}",
   "exportSelected": "Exporter les titres sélectionnés",
   "exportShow": "afficher",
   "exportStop": "arrêter",

@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "see lugu pole alla laaditud ega ka selles arvutis",
   "exportOnlyDownloaded": "Eksporditakse ainult alla laaditud või sellel arvutil olevad lood",
   "exportProgress": "Eksportimine: {done} / {total}",
+  "exportSavedTracks": "{count, plural, one {Salvestatud # lugu} other {Salvestatud # lugu}}",
   "exportSelected": "Ekspordi valitud lood",
   "exportShow": "näita",
   "exportStop": "peata",

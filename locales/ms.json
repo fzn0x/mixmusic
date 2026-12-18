@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "lagu ini tidak dimuat turun, dan tiada pada komputer ini",
   "exportOnlyDownloaded": "Hanya lagu yang dimuat turun atau pada komputer ini boleh dieksport",
   "exportProgress": "Mengeksport {done} daripada {total}",
+  "exportSavedTracks": "{count, plural, other {# lagu disimpan}}",
   "exportSelected": "Eksport lagu yang dipilih",
   "exportShow": "tunjuk",
   "exportStop": "henti",

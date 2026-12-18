@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "denne låten er verken lastet ned eller på denne datamaskinen",
   "exportOnlyDownloaded": "Bare låter som er lastet ned eller ligger på denne datamaskinen, kan eksporteres",
   "exportProgress": "Eksporterer {done} av {total}",
+  "exportSavedTracks": "{count, plural, one {Lagret # låt} other {Lagret # låter}}",
   "exportSelected": "Eksporter de valgte låtene",
   "exportShow": "vis",
   "exportStop": "stopp",

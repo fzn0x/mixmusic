@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "pista hau ez dago deskargatuta, ezta ordenagailu honetan ere",
   "exportOnlyDownloaded": "Deskargatutako edo ordenagailu honetako pistak bakarrik esporta daitezke",
   "exportProgress": "Esportatzen: {done}/{total}",
+  "exportSavedTracks": "{count, plural, one {# pista gorde da} other {# pista gorde dira}}",
   "exportSelected": "Esportatu hautatutako pistak",
   "exportShow": "erakutsi",
   "exportStop": "gelditu",

@@ -4,7 +4,8 @@ package app
 // library, then YouTube Music, 4 searches at once at most, each starting
 // 100 ms after the one before at least, so that playback, which asks the
 // same services, isn't held back. The looking stops when the service
-// refuses for asking too often, or after 3 failures in a row. What it
+// refuses for asking too often, or after 3 failures in a row of the
+// songs asked of the network. What it
 // finds by searching is kept 90 days, for the next import of the same
 // songs.
 
@@ -372,7 +373,7 @@ func (a *App) runImport(ctx context.Context, run *importRun, svc ImportServices,
 		go func() {
 			defer wg.Done()
 			for t := range queue {
-				row, err := a.findImportRow(ctx, svc, p, finder, cache, lib, t.own, t.entry)
+				row, asked, err := a.findImportRow(ctx, svc, p, finder, cache, lib, t.own, t.entry)
 				im.mu.Lock()
 				switch {
 				case ctx.Err() != nil:
@@ -387,7 +388,9 @@ func (a *App) runImport(ctx context.Context, run *importRun, svc ImportServices,
 						run.cancel()
 					}
 				default:
-					failures = 0
+					if asked {
+						failures = 0
+					}
 					if j := im.data.Job; j != nil && t.list < len(j.Lists) && t.row < len(j.Lists[t.list].Rows) {
 						j.Lists[t.list].Rows[t.row] = row
 						if time.Since(im.saved) >= importSaveEvery {
@@ -452,11 +455,14 @@ func haltOf(err error, failures int) string {
 // MixMusic's own lists as it is; a file on this computer; a YouTube video
 // or a Spotify track by its ID; else the song by its title and artists,
 // in the library, then on YouTube Music. Of own lists, nothing is asked
-// of the network.
+// of the network. It tells whether it asked the network, as only an
+// answer of the network tells how the network is doing: a song found
+// without asking breaks no run of failures.
 func (a *App) findImportRow(ctx context.Context, svc ImportServices, p *pacer, finder *match.Matcher, cache *importCache,
-	lib *importLibrary, own bool, e playlistio.Entry) (ImportRow, error) {
+	lib *importLibrary, own bool, e playlistio.Entry) (ImportRow, bool, error) {
 	row := ImportRow{Entry: e}
-	found := func(t media.Track, v match.Verdict) (ImportRow, error) {
+	asked := false
+	found := func(t media.Track, v match.Verdict) (ImportRow, bool, error) {
 		t = a.asSong(t)
 		row.Track = &t
 		row.InLibrary = lib.ids[t.ID] || t.Source == media.SourceFile
@@ -468,7 +474,7 @@ func (a *App) findImportRow(ctx context.Context, svc ImportServices, p *pacer, f
 		default:
 			row.State, row.Track, row.InLibrary = ImportMissing, nil, false
 		}
-		return row, nil
+		return row, asked, nil
 	}
 	if own && e.MixMusicID != "" {
 		if t, ok := a.ownImportTrack(lib, e); ok {
@@ -486,6 +492,7 @@ func (a *App) findImportRow(ctx context.Context, svc ImportServices, p *pacer, f
 	case e.VideoID != "" && svc.Song == nil:
 		return found(media.Track{}, match.NotFound)
 	case e.VideoID != "":
+		asked = true
 		var t media.Track
 		err := p.do(ctx, func() error {
 			var err error
@@ -496,12 +503,13 @@ func (a *App) findImportRow(ctx context.Context, svc ImportServices, p *pacer, f
 		case errors.Is(err, youtube.ErrNotFound):
 			return found(media.Track{}, match.NotFound)
 		case err != nil:
-			return row, err
+			return row, asked, err
 		}
 		return found(t, match.Sure)
 	case e.SpotifyID != "" && e.Title != "":
 		return found(entryTrack(e, media.ID(media.SourceSpotify, e.SpotifyID)), match.Sure)
 	case e.SpotifyID != "" && svc.SpotifyTrack != nil:
+		asked = true
 		var t media.Track
 		err := p.do(ctx, func() error {
 			var err error
@@ -509,7 +517,7 @@ func (a *App) findImportRow(ctx context.Context, svc ImportServices, p *pacer, f
 			return err
 		})
 		if err != nil {
-			return row, err
+			return row, asked, err
 		}
 		return found(t, match.Sure)
 	}
@@ -526,8 +534,10 @@ func (a *App) findImportRow(ctx context.Context, svc ImportServices, p *pacer, f
 		return found(c.Track, c.Verdict)
 	}
 	f, err := finder.Find(ctx, entryTrack(e, ""), match.FindOptions{Library: lib.byTitle[match.TitleKey(e.Title)]})
+	// Find searches unless a song of the library is surely this one.
+	asked = !(f.Library && f.Verdict == match.Sure)
 	if err != nil {
-		return row, err
+		return row, asked, err
 	}
 	if f.Verdict != match.NotFound && !f.Library {
 		cache.put(key, cachedMatch{Track: f.Track, Verdict: f.Verdict, At: time.Now()})

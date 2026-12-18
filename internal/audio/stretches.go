@@ -50,6 +50,20 @@ func (s *Stretches) Read(from, to time.Duration, fn func(mono []float32)) error 
 	})
 }
 
+// ReadChannels decodes the audio from from to to as Read does, and
+// gives fn its frames as they come, of ch channels interleaved, not
+// mixed down: the audio of a video of lyrics, which keeps the song's
+// channels (#1378). fn must not keep the slice.
+func (s *Stretches) ReadChannels(from, to time.Duration, fn func(pcm []float32, ch int)) error {
+	return s.each(from, to, func(pcm []float32, ch int) bool {
+		fn(pcm, ch)
+		return true
+	})
+}
+
+// Channels is how many channels the audio has.
+func (s *Stretches) Channels() int { return s.tr.channels() }
+
 // each decodes the audio from from to to as Read does, and gives fn its
 // frames as they come, of ch channels interleaved, until fn returns false:
 // as a deck reads ahead in a silence, to find whether it lasts to the end

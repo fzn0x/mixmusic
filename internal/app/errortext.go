@@ -13,6 +13,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/librefm"
 	"github.com/fzn0x/mixmusic/internal/listenbrainz"
 	"github.com/fzn0x/mixmusic/internal/localfiles"
+	"github.com/fzn0x/mixmusic/internal/sharevideo"
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/internal/tagwrite"
@@ -101,6 +102,14 @@ func asSpotify(err error, sp **spotify.APIError) bool {
 func serviceErrorText(err error) (string, bool) {
 	var sp *spotify.APIError
 	switch {
+	case err == ErrNoSongAudio:
+		return locales.ShareVideoNoAudio(), true
+	case err == sharevideo.ErrNoEncoder:
+		return locales.ShareVideoNoEncoder(), true
+	case err == sharevideo.ErrNotSynced:
+		return locales.ShareVideoNotSynced(), true
+	case err == sharevideo.ErrNoLines:
+		return locales.ShareVideoNoLines(), true
 	case err == spotify.ErrNoClientID:
 		return locales.ErrorSpotifyNoClientID(), true
 	case err == spotify.ErrInvalidSPDC:

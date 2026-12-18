@@ -107,6 +107,11 @@ type Card struct {
 	Align   Align
 	// Style is how the card is laid out; the zero one is the poster.
 	Style Style
+	// Lit is the line of Lines a sticker draws in its panel's ink, the
+	// others muted: the first when 0, none when out of Lines. A video of
+	// lyrics lights each in its turn (#1378). The poster draws each line
+	// in its own Ink.
+	Lit int
 	// Mark is set at the bottom right; nil sets none.
 	Mark *Mark
 }

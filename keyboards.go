@@ -61,4 +61,5 @@ var settingKeyboards = map[string]fieldKind{
 	"room-address": fieldURL,
 	"part-server":  fieldURL,
 	"ytdlp-path":   fieldCode,
+	"ffmpeg-path":  fieldCode,
 }

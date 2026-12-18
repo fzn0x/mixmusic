@@ -31356,6 +31356,26 @@ func (msgs Messages) LyricsCaptionLanguageOriginal() string {
 	return Catalog.Format(msgs.locale, "lyricsCaptionLanguageOriginal", nil)
 }
 
+// LyricsCardMark says "MixMusic's mark"
+// in the language the app shows.
+func LyricsCardMark() string { return In(i18n.Locale()).LyricsCardMark() }
+
+// LyricsCardMark says "MixMusic's mark"
+// in the language of msgs.
+func (msgs Messages) LyricsCardMark() string {
+	return Catalog.Format(msgs.locale, "lyricsCardMark", nil)
+}
+
+// LyricsCardMarkHelp says "Sets MixMusic's mark and name in a corner of the cards and videos Share lines saves."
+// in the language the app shows.
+func LyricsCardMarkHelp() string { return In(i18n.Locale()).LyricsCardMarkHelp() }
+
+// LyricsCardMarkHelp says "Sets MixMusic's mark and name in a corner of the cards and videos Share lines saves."
+// in the language of msgs.
+func (msgs Messages) LyricsCardMarkHelp() string {
+	return Catalog.Format(msgs.locale, "lyricsCardMarkHelp", nil)
+}
+
 // LyricsCreditFrom says "lyrics from {source}"
 // in the language the app shows.
 //
@@ -34454,6 +34474,16 @@ func LyricsShareStory() string { return In(i18n.Locale()).LyricsShareStory() }
 // in the language of msgs.
 func (msgs Messages) LyricsShareStory() string {
 	return Catalog.Format(msgs.locale, "lyricsShareStory", nil)
+}
+
+// LyricsShareVideo says "make a video"
+// in the language the app shows.
+func LyricsShareVideo() string { return In(i18n.Locale()).LyricsShareVideo() }
+
+// LyricsShareVideo says "make a video"
+// in the language of msgs.
+func (msgs Messages) LyricsShareVideo() string {
+	return Catalog.Format(msgs.locale, "lyricsShareVideo", nil)
 }
 
 // LyricsShowAs says "Show lyrics as"
@@ -53496,6 +53526,16 @@ func (msgs Messages) ShareKindSong() string {
 	return Catalog.Format(msgs.locale, "shareKindSong", nil)
 }
 
+// ShareMP4Video says "MP4 video"
+// in the language the app shows.
+func ShareMP4Video() string { return In(i18n.Locale()).ShareMP4Video() }
+
+// ShareMP4Video says "MP4 video"
+// in the language of msgs.
+func (msgs Messages) ShareMP4Video() string {
+	return Catalog.Format(msgs.locale, "shareMP4Video", nil)
+}
+
 // ShareMenu says "Share"
 // in the language the app shows.
 func ShareMenu() string { return In(i18n.Locale()).ShareMenu() }
@@ -53554,6 +53594,16 @@ func ShareSaveTitle() string { return In(i18n.Locale()).ShareSaveTitle() }
 // in the language of msgs.
 func (msgs Messages) ShareSaveTitle() string {
 	return Catalog.Format(msgs.locale, "shareSaveTitle", nil)
+}
+
+// ShareSaveVideoTitle says "Save the video"
+// in the language the app shows.
+func ShareSaveVideoTitle() string { return In(i18n.Locale()).ShareSaveVideoTitle() }
+
+// ShareSaveVideoTitle says "Save the video"
+// in the language of msgs.
+func (msgs Messages) ShareSaveVideoTitle() string {
+	return Catalog.Format(msgs.locale, "shareSaveVideoTitle", nil)
 }
 
 // ShareSaved says "Saved the image as {file}"
@@ -53636,6 +53686,204 @@ func ShareSendStory() string { return In(i18n.Locale()).ShareSendStory() }
 // saves it on a computer.
 func (msgs Messages) ShareSendStory() string {
 	return Catalog.Format(msgs.locale, "shareSendStory", nil)
+}
+
+// ShareVideoAbout says "{count, plural, one {# line, {length}} other {# lines, {length}}}"
+// in the language the app shows.
+func ShareVideoAbout(count int, length string) string {
+	return In(i18n.Locale()).ShareVideoAbout(count, length)
+}
+
+// ShareVideoAbout says "{count, plural, one {# line, {length}} other {# lines, {length}}}"
+// in the language of msgs.
+func (msgs Messages) ShareVideoAbout(count int, length string) string {
+	return Catalog.Format(msgs.locale, "shareVideoAbout", map[string]any{"count": count, "length": length})
+}
+
+// ShareVideoDownloadFFmpeg says "download ffmpeg"
+// in the language the app shows.
+func ShareVideoDownloadFFmpeg() string { return In(i18n.Locale()).ShareVideoDownloadFFmpeg() }
+
+// ShareVideoDownloadFFmpeg says "download ffmpeg"
+// in the language of msgs.
+func (msgs Messages) ShareVideoDownloadFFmpeg() string {
+	return Catalog.Format(msgs.locale, "shareVideoDownloadFFmpeg", nil)
+}
+
+// ShareVideoDownloadFailed says "Couldn't download ffmpeg: {error}"
+// in the language the app shows.
+func ShareVideoDownloadFailed(error string) string {
+	return In(i18n.Locale()).ShareVideoDownloadFailed(error)
+}
+
+// ShareVideoDownloadFailed says "Couldn't download ffmpeg: {error}"
+// in the language of msgs.
+func (msgs Messages) ShareVideoDownloadFailed(error string) string {
+	return Catalog.Format(msgs.locale, "shareVideoDownloadFailed", map[string]any{"error": error})
+}
+
+// ShareVideoDownloading says "Downloading ffmpeg… {percent}%"
+// in the language the app shows.
+func ShareVideoDownloading(percent int) string {
+	return In(i18n.Locale()).ShareVideoDownloading(percent)
+}
+
+// ShareVideoDownloading says "Downloading ffmpeg… {percent}%"
+// in the language of msgs.
+func (msgs Messages) ShareVideoDownloading(percent int) string {
+	return Catalog.Format(msgs.locale, "shareVideoDownloading", map[string]any{"percent": percent})
+}
+
+// ShareVideoFFmpegNoH264 says "The ffmpeg on this computer can't make H.264 videos with AAC sound."
+// in the language the app shows.
+func ShareVideoFFmpegNoH264() string { return In(i18n.Locale()).ShareVideoFFmpegNoH264() }
+
+// ShareVideoFFmpegNoH264 says "The ffmpeg on this computer can't make H.264 videos with AAC sound."
+// in the language of msgs.
+func (msgs Messages) ShareVideoFFmpegNoH264() string {
+	return Catalog.Format(msgs.locale, "shareVideoFFmpegNoH264", nil)
+}
+
+// ShareVideoFFmpegOffer says "ffmpeg is free software by the FFmpeg developers, under the GNU GPL. MixMusic downloads a build of it from {site}, {s…"
+// in the language the app shows.
+func ShareVideoFFmpegOffer(site string, size int) string {
+	return In(i18n.Locale()).ShareVideoFFmpegOffer(site, size)
+}
+
+// ShareVideoFFmpegOffer says "ffmpeg is free software by the FFmpeg developers, under the GNU GPL. MixMusic downloads a build of it from {site}, {s…"
+// in the language of msgs.
+func (msgs Messages) ShareVideoFFmpegOffer(site string, size int) string {
+	return Catalog.Format(msgs.locale, "shareVideoFFmpegOffer", map[string]any{"site": site, "size": size})
+}
+
+// ShareVideoFailed says "Couldn't make the video: {error}"
+// in the language the app shows.
+func ShareVideoFailed(error string) string { return In(i18n.Locale()).ShareVideoFailed(error) }
+
+// ShareVideoFailed says "Couldn't make the video: {error}"
+// in the language of msgs.
+func (msgs Messages) ShareVideoFailed(error string) string {
+	return Catalog.Format(msgs.locale, "shareVideoFailed", map[string]any{"error": error})
+}
+
+// ShareVideoGround says "Background"
+// in the language the app shows.
+func ShareVideoGround() string { return In(i18n.Locale()).ShareVideoGround() }
+
+// ShareVideoGround says "Background"
+// in the language of msgs.
+func (msgs Messages) ShareVideoGround() string {
+	return Catalog.Format(msgs.locale, "shareVideoGround", nil)
+}
+
+// ShareVideoGroundCover says "Cover"
+// in the language the app shows.
+func ShareVideoGroundCover() string { return In(i18n.Locale()).ShareVideoGroundCover() }
+
+// ShareVideoGroundCover says "Cover"
+// in the language of msgs.
+func (msgs Messages) ShareVideoGroundCover() string {
+	return Catalog.Format(msgs.locale, "shareVideoGroundCover", nil)
+}
+
+// ShareVideoGroundTheme says "Theme"
+// in the language the app shows.
+func ShareVideoGroundTheme() string { return In(i18n.Locale()).ShareVideoGroundTheme() }
+
+// ShareVideoGroundTheme says "Theme"
+// in the language of msgs.
+func (msgs Messages) ShareVideoGroundTheme() string {
+	return Catalog.Format(msgs.locale, "shareVideoGroundTheme", nil)
+}
+
+// ShareVideoMaking says "Making the video… {percent}%"
+// in the language the app shows.
+func ShareVideoMaking(percent int) string { return In(i18n.Locale()).ShareVideoMaking(percent) }
+
+// ShareVideoMaking says "Making the video… {percent}%"
+// in the language of msgs.
+func (msgs Messages) ShareVideoMaking(percent int) string {
+	return Catalog.Format(msgs.locale, "shareVideoMaking", map[string]any{"percent": percent})
+}
+
+// ShareVideoNeedsFFmpeg says "MixMusic makes videos with ffmpeg, a free program it hasn't found on this computer."
+// in the language the app shows.
+func ShareVideoNeedsFFmpeg() string { return In(i18n.Locale()).ShareVideoNeedsFFmpeg() }
+
+// ShareVideoNeedsFFmpeg says "MixMusic makes videos with ffmpeg, a free program it hasn't found on this computer."
+// in the language of msgs.
+func (msgs Messages) ShareVideoNeedsFFmpeg() string {
+	return Catalog.Format(msgs.locale, "shareVideoNeedsFFmpeg", nil)
+}
+
+// ShareVideoNoAudio says "MixMusic found no audio of this song to cut."
+// in the language the app shows.
+func ShareVideoNoAudio() string { return In(i18n.Locale()).ShareVideoNoAudio() }
+
+// ShareVideoNoAudio says "MixMusic found no audio of this song to cut."
+// in the language of msgs.
+func (msgs Messages) ShareVideoNoAudio() string {
+	return Catalog.Format(msgs.locale, "shareVideoNoAudio", nil)
+}
+
+// ShareVideoNoEncoder says "This ffmpeg can't make H.264 videos with AAC sound. Choose another in Settings › Playback, or leave its path empty …"
+// in the language the app shows.
+func ShareVideoNoEncoder() string { return In(i18n.Locale()).ShareVideoNoEncoder() }
+
+// ShareVideoNoEncoder says "This ffmpeg can't make H.264 videos with AAC sound. Choose another in Settings › Playback, or leave its path empty …"
+// in the language of msgs.
+func (msgs Messages) ShareVideoNoEncoder() string {
+	return Catalog.Format(msgs.locale, "shareVideoNoEncoder", nil)
+}
+
+// ShareVideoNoLines says "None of the lines chosen is sung long enough for a video."
+// in the language the app shows.
+func ShareVideoNoLines() string { return In(i18n.Locale()).ShareVideoNoLines() }
+
+// ShareVideoNoLines says "None of the lines chosen is sung long enough for a video."
+// in the language of msgs.
+func (msgs Messages) ShareVideoNoLines() string {
+	return Catalog.Format(msgs.locale, "shareVideoNoLines", nil)
+}
+
+// ShareVideoNotSynced says "These lyrics have no times, which a video needs."
+// in the language the app shows.
+func ShareVideoNotSynced() string { return In(i18n.Locale()).ShareVideoNotSynced() }
+
+// ShareVideoNotSynced says "These lyrics have no times, which a video needs."
+// in the language of msgs.
+func (msgs Messages) ShareVideoNotSynced() string {
+	return Catalog.Format(msgs.locale, "shareVideoNotSynced", nil)
+}
+
+// ShareVideoSave says "save video"
+// in the language the app shows.
+func ShareVideoSave() string { return In(i18n.Locale()).ShareVideoSave() }
+
+// ShareVideoSave says "save video"
+// in the language of msgs.
+func (msgs Messages) ShareVideoSave() string {
+	return Catalog.Format(msgs.locale, "shareVideoSave", nil)
+}
+
+// ShareVideoSaved says "Saved the video as {file}"
+// in the language the app shows.
+func ShareVideoSaved(file string) string { return In(i18n.Locale()).ShareVideoSaved(file) }
+
+// ShareVideoSaved says "Saved the video as {file}"
+// in the language of msgs.
+func (msgs Messages) ShareVideoSaved(file string) string {
+	return Catalog.Format(msgs.locale, "shareVideoSaved", map[string]any{"file": file})
+}
+
+// ShareVideoTitle says "Lyrics video"
+// in the language the app shows.
+func ShareVideoTitle() string { return In(i18n.Locale()).ShareVideoTitle() }
+
+// ShareVideoTitle says "Lyrics video"
+// in the language of msgs.
+func (msgs Messages) ShareVideoTitle() string {
+	return Catalog.Format(msgs.locale, "shareVideoTitle", nil)
 }
 
 // ShelfLess says "less"
@@ -57520,6 +57768,28 @@ func (msgs Messages) TilesTracks(count int) string {
 	return Catalog.Format(msgs.locale, "tilesTracks", map[string]any{"count": count})
 }
 
+// ToolSettingsFFmpegFound says "Version {version}, at {path}. It makes the videos of lyrics Share lines saves."
+// in the language the app shows.
+func ToolSettingsFFmpegFound(version string, path string) string {
+	return In(i18n.Locale()).ToolSettingsFFmpegFound(version, path)
+}
+
+// ToolSettingsFFmpegFound says "Version {version}, at {path}. It makes the videos of lyrics Share lines saves."
+// in the language of msgs.
+func (msgs Messages) ToolSettingsFFmpegFound(version string, path string) string {
+	return Catalog.Format(msgs.locale, "toolSettingsFFmpegFound", map[string]any{"version": version, "path": path})
+}
+
+// ToolSettingsFFmpegNone says "It makes the videos of lyrics Share lines saves. MixMusic offers to download it the first time you make one."
+// in the language the app shows.
+func ToolSettingsFFmpegNone() string { return In(i18n.Locale()).ToolSettingsFFmpegNone() }
+
+// ToolSettingsFFmpegNone says "It makes the videos of lyrics Share lines saves. MixMusic offers to download it the first time you make one."
+// in the language of msgs.
+func (msgs Messages) ToolSettingsFFmpegNone() string {
+	return Catalog.Format(msgs.locale, "toolSettingsFFmpegNone", nil)
+}
+
 // ToolSettingsFindOne says "Find one"
 // in the language the app shows.
 func ToolSettingsFindOne() string { return In(i18n.Locale()).ToolSettingsFindOne() }
@@ -57624,6 +57894,26 @@ func ToolSettingsOwn() string { return In(i18n.Locale()).ToolSettingsOwn() }
 // in the language of msgs.
 func (msgs Messages) ToolSettingsOwn() string {
 	return Catalog.Format(msgs.locale, "toolSettingsOwn", nil)
+}
+
+// ToolSettingsOwnFFmpeg says "Own ffmpeg"
+// in the language the app shows.
+func ToolSettingsOwnFFmpeg() string { return In(i18n.Locale()).ToolSettingsOwnFFmpeg() }
+
+// ToolSettingsOwnFFmpeg says "Own ffmpeg"
+// in the language of msgs.
+func (msgs Messages) ToolSettingsOwnFFmpeg() string {
+	return Catalog.Format(msgs.locale, "toolSettingsOwnFFmpeg", nil)
+}
+
+// ToolSettingsOwnFFmpegPath says "path to ffmpeg"
+// in the language the app shows.
+func ToolSettingsOwnFFmpegPath() string { return In(i18n.Locale()).ToolSettingsOwnFFmpegPath() }
+
+// ToolSettingsOwnFFmpegPath says "path to ffmpeg"
+// in the language of msgs.
+func (msgs Messages) ToolSettingsOwnFFmpegPath() string {
+	return Catalog.Format(msgs.locale, "toolSettingsOwnFFmpegPath", nil)
 }
 
 // ToolSettingsOwnFlatpak says "Use a yt-dlp of your own instead. The Flatpak sees only its own folders: put it in ~/.var/app/io.github.fzn0x.mixmusic."

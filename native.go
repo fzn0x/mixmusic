@@ -412,6 +412,10 @@ type shell struct {
 	headphones headphonesPicker
 	// lyricPick is the lines of lyrics being chosen to share (lyricsshare.go).
 	lyricPick lyricsPick
+	// shareVideo is the panel of a video of the lines chosen (sharevideo.go).
+	shareVideo shareVideo
+	// ffmpegGet is a download of ffmpeg (sharevideo.go).
+	ffmpegGet ffmpegGet
 	// spotifyLiked are the liked songs on Spotify the library shows: the
 	// first page, of answer spotifyLikedAt of spotifyLikedOf, then those
 	// loaded past it, while loadingMore.

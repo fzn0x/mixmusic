@@ -93,12 +93,13 @@ type Manager struct {
 	// and nothing installs. It is set before the manager is used.
 	Phone bool
 
-	mu        sync.Mutex
-	ytdlpPath string    // a path the user chose, overriding the search
-	jsRuntime string    // a runtime the user chose: "deno", "node", "bun" or "quickjs"
-	latest    string    // the latest yt-dlp release, as last found
-	checked   time.Time // when GitHub was last asked for it
-	versions  map[versionKey]knownVersion
+	mu         sync.Mutex
+	ytdlpPath  string    // a path the user chose, overriding the search
+	jsRuntime  string    // a runtime the user chose: "deno", "node", "bun" or "quickjs"
+	ffmpegPath string    // an ffmpeg the user chose, overriding the search
+	latest     string    // the latest yt-dlp release, as last found
+	checked    time.Time // when GitHub was last asked for it
+	versions   map[versionKey]knownVersion
 }
 
 // versionKey is a program's path and the flag that has it print its
@@ -304,6 +305,8 @@ type Tool struct {
 type Status struct {
 	YTDLP     Tool `json:"ytdlp"`
 	JSRuntime Tool `json:"jsRuntime"`
+	// FFmpeg makes videos of lyrics (#1378).
+	FFmpeg Tool `json:"ffmpeg"`
 }
 
 // Status finds the tools and asks them their versions, and GitHub the
@@ -319,6 +322,9 @@ func (m *Manager) Status(ctx context.Context) Status {
 			flag = "-h"
 		}
 		s.JSRuntime = Tool{Found: true, Name: name, Path: p, Version: m.version(ctx, p, flag)}
+	}
+	if p, err := m.FFmpeg(); err == nil {
+		s.FFmpeg = m.ffmpegTool(ctx, p)
 	}
 	return s
 }
@@ -732,13 +738,18 @@ var (
 // in all while ctx lasts. Each new try reports progress from zero, and
 // the log says how many tries it took.
 func (m *Manager) fetch(ctx context.Context, url string, progress Progress) ([]byte, error) {
+	return m.fetchVia(ctx, m.HTTP, url, progress)
+}
+
+// fetchVia fetches url as fetch does, through client.
+func (m *Manager) fetchVia(ctx context.Context, client *http.Client, url string, progress Progress) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}
 	start, wait := retryNow(), firstRetryWait
 	for tries := 1; ; tries++ {
-		data, err := m.fetchOnce(req, progress)
+		data, err := m.fetchOnce(client, req, progress)
 		if err == nil {
 			if tries > 1 {
 				log.Printf("mixmusic: downloaded %s after %d tries", url, tries)
@@ -781,8 +792,8 @@ func retryable(err error) bool {
 
 // fetchOnce downloads what req asks into memory, reporting progress from
 // zero.
-func (m *Manager) fetchOnce(req *http.Request, progress Progress) ([]byte, error) {
-	res, err := m.HTTP.Do(req)
+func (m *Manager) fetchOnce(client *http.Client, req *http.Request, progress Progress) ([]byte, error) {
+	res, err := client.Do(req)
 	if err != nil {
 		return nil, err
 	}

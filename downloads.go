@@ -441,17 +441,19 @@ var markRoomSeed = maphash.MakeSeed()
 
 // trackIDsHash is a hash of the IDs of tracks, in order, and whether one of
 // them is curID, while hasCur.
+//
+// Each ID is hashed alone, and the hashes are folded in order as FNV-1a
+// folds bytes, which costs less than streaming the IDs through one hash.
 func trackIDsHash(tracks []media.Track, curID string, hasCur bool) (hash uint64, hasCurRow bool) {
-	var h maphash.Hash
-	h.SetSeed(markRoomSeed)
+	const offset, prime = 14695981039346656037, 1099511628211
+	hash = offset
 	for _, t := range tracks {
-		h.WriteString(t.ID)
-		h.WriteByte(0)
+		hash = (hash ^ maphash.String(markRoomSeed, t.ID)) * prime
 		if hasCur && t.ID == curID {
 			hasCurRow = true
 		}
 	}
-	return h.Sum64(), hasCurRow
+	return hash, hasCurRow
 }
 
 // anyOfflineMark reports whether any of tracks has an offline mark, as it

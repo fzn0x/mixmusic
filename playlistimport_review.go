@@ -396,12 +396,30 @@ func (s *shell) importReplaceDialog(c *ui.Context) {
 }
 
 // saveImportMisses asks where to save the songs an import didn't find,
-// beside the main thread, and saves them there as CSV.
+// beside the main thread, and saves them there as CSV. A phone hands the
+// file to the system's save picker (#1285).
 func (s *shell) saveImportMisses(name string) {
+	file := export.Name(nil, locales.PlaylistImportMissesFile(name)) + ".csv"
+	if onPhone {
+		go func() {
+			saved, err := savePhoneCopy(file, s.importsOf().SaveMisses)
+			if err == nil && !saved {
+				return
+			}
+			s.update(func() {
+				if err != nil {
+					s.notes = append(s.notes, noticeOf(err))
+					return
+				}
+				s.notes = append(s.notes, notice(locales.PlaylistImportMissesSaved(file)))
+			})
+		}()
+		return
+	}
 	win := s.win
 	go func() {
 		path, err := saveFileDialog(mygo.SaveDialogOptions{Parent: win, Title: locales.PlaylistImportMissesDialog(),
-			DefaultPath: export.Name(nil, locales.PlaylistImportMissesFile(name)) + ".csv", CreateDirectories: true,
+			DefaultPath: file, CreateDirectories: true,
 			Filters: []mygo.FileFilter{{Name: locales.PlaylistExportCsv(), Extensions: []string{"csv"}}}})
 		if err == nil && path == "" {
 			return

@@ -192,31 +192,43 @@ func presetFileName(name string) string {
 
 // exportEqPresets asks where to save presets, beside the main thread, and
 // writes them there as a JSON file, at first named name, or after what it
-// holds.
+// holds. A phone hands the file to the system's save picker (#1285).
 func (s *shell) exportEqPresets(name string, presets []settings.EqualizerPreset) {
 	presets = slices.Clone(presets)
 	if name == "" {
 		name = locales.EqualizerPresetsFilter()
 	}
+	write := func(path string) error { return s.svc.Preferences.ExportEqualizerPresets(path, presets) }
 	win := s.win
 	go func() {
-		path, err := saveFileDialog(mygo.SaveDialogOptions{Parent: win, Title: locales.EqualizerExportTitle(), DefaultPath: presetFileName(name),
-			Filters: []mygo.FileFilter{{Name: locales.EqualizerPresetsFilter(), Extensions: []string{"json"}}}, CreateDirectories: true})
-		if err == nil && path == "" {
-			return
-		}
-		if err == nil {
-			if !strings.EqualFold(filepath.Ext(path), ".json") {
-				path += ".json"
+		file := presetFileName(name)
+		var err error
+		if onPhone {
+			var saved bool
+			if saved, err = savePhoneCopy(file, write); err == nil && !saved {
+				return
 			}
-			err = s.svc.Preferences.ExportEqualizerPresets(path, presets)
+		} else {
+			var path string
+			path, err = saveFileDialog(mygo.SaveDialogOptions{Parent: win, Title: locales.EqualizerExportTitle(), DefaultPath: file,
+				Filters: []mygo.FileFilter{{Name: locales.EqualizerPresetsFilter(), Extensions: []string{"json"}}}, CreateDirectories: true})
+			if err == nil && path == "" {
+				return
+			}
+			if err == nil {
+				if !strings.EqualFold(filepath.Ext(path), ".json") {
+					path += ".json"
+				}
+				err = write(path)
+			}
+			file = filepath.Base(path)
 		}
 		s.update(func() {
 			if err != nil {
 				s.notes = append(s.notes, player.Notice{Message: locales.EqualizerExportFailed(errorText(err)), Error: true})
 				return
 			}
-			s.notes = append(s.notes, notice(locales.EqualizerExported(len(presets), filepath.Base(path))))
+			s.notes = append(s.notes, notice(locales.EqualizerExported(len(presets), file)))
 		})
 	}()
 }

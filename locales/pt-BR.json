@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "esta faixa não foi baixada nem está neste computador",
   "exportOnlyDownloaded": "Só as faixas baixadas ou neste computador são exportadas",
   "exportProgress": "Exportando {done} de {total}",
+  "exportSavedTracks": "{count, plural, one {# faixa salva} many {# de faixas salvas} other {# faixas salvas}}",
   "exportSelected": "Exportar as faixas selecionadas",
   "exportShow": "mostrar",
   "exportStop": "parar",

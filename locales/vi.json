@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "bài hát này chưa được tải xuống, cũng không có trên máy tính này",
   "exportOnlyDownloaded": "Chỉ xuất được các bài đã tải xuống hoặc có trên máy tính này",
   "exportProgress": "Đang xuất {done}/{total}",
+  "exportSavedTracks": "{count, plural, other {Đã lưu # bài hát}}",
   "exportSelected": "Xuất các bài hát đã chọn",
   "exportShow": "hiện",
   "exportStop": "dừng",

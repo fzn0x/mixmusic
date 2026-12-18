@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "questo brano non è né scaricato né su questo computer",
   "exportOnlyDownloaded": "Si esportano solo i brani scaricati o presenti su questo computer",
   "exportProgress": "Esportazione di {done} su {total}",
+  "exportSavedTracks": "{count, plural, one {# brano salvato} many {# brani salvati} other {# brani salvati}}",
   "exportSelected": "Esporta i brani selezionati",
   "exportShow": "mostra",
   "exportStop": "interrompi",

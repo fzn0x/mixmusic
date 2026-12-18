@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "hindi na-download ang track na ito, at wala rin sa computer na ito",
   "exportOnlyDownloaded": "Mga track lang na na-download o nasa computer na ito ang nae-export",
   "exportProgress": "Ine-export ang {done} sa {total}",
+  "exportSavedTracks": "{count, plural, one {Na-save ang # track} other {Na-save ang # track}}",
   "exportSelected": "I-export ang mga napiling track",
   "exportShow": "ipakita",
   "exportStop": "ihinto",

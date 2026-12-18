@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "цей трек не завантажено, і його немає на цьому комп'ютері",
   "exportOnlyDownloaded": "Експортуються лише завантажені треки або треки з цього комп'ютера",
   "exportProgress": "Експорт: {done} із {total}",
+  "exportSavedTracks": "{count, plural, one {Збережено # трек} few {Збережено # треки} many {Збережено # треків} other {Збережено # треку}}",
   "exportSelected": "Експортувати вибрані треки",
   "exportShow": "показати",
   "exportStop": "зупинити",

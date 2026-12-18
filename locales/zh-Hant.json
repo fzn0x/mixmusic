@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "這首曲目沒有下載，也不在這部電腦上",
   "exportOnlyDownloaded": "只能匯出已下載或位於這部電腦上的曲目",
   "exportProgress": "正在匯出 {done}/{total}",
+  "exportSavedTracks": "{count, plural, other {已儲存 # 首曲目}}",
   "exportSelected": "匯出選取的曲目",
   "exportShow": "顯示",
   "exportStop": "停止",

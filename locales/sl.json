@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "ta skladba ni prenesena in ni v tem računalniku",
   "exportOnlyDownloaded": "Izvozijo se samo prenesene skladbe ali skladbe v tem računalniku",
   "exportProgress": "Izvažanje {done} od {total}",
+  "exportSavedTracks": "{count, plural, one {Shranjena # skladba} two {Shranjeni # skladbi} few {Shranjene # skladbe} other {Shranjenih # skladb}}",
   "exportSelected": "Izvozi izbrane skladbe",
   "exportShow": "pokaži",
   "exportStop": "ustavi",

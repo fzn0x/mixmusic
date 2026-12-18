@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "bu parça indirilmemiş, bu bilgisayarda da yok",
   "exportOnlyDownloaded": "Yalnızca indirilen veya bu bilgisayardaki parçalar dışa aktarılır",
   "exportProgress": "Dışa aktarılıyor: {done}/{total}",
+  "exportSavedTracks": "{count, plural, one {# parça kaydedildi} other {# parça kaydedildi}}",
   "exportSelected": "Seçili parçaları dışa aktar",
   "exportShow": "göster",
   "exportStop": "durdur",

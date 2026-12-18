@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "ten utwór nie jest pobrany ani nie ma go na tym komputerze",
   "exportOnlyDownloaded": "Eksportować można tylko utwory pobrane lub z tego komputera",
   "exportProgress": "Eksportowanie: {done} z {total}",
+  "exportSavedTracks": "{count, plural, one {Zapisano # utwór} few {Zapisano # utwory} many {Zapisano # utworów} other {Zapisano # utworu}}",
   "exportSelected": "Eksportuj zaznaczone utwory",
   "exportShow": "pokaż",
   "exportStop": "zatrzymaj",

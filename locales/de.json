@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "dieser Titel ist weder heruntergeladen noch auf diesem Computer",
   "exportOnlyDownloaded": "Nur heruntergeladene Titel oder Titel auf diesem Computer lassen sich exportieren",
   "exportProgress": "Export läuft: {done} von {total}",
+  "exportSavedTracks": "{count, plural, one {# Titel gespeichert} other {# Titel gespeichert}}",
   "exportSelected": "Ausgewählte Titel exportieren",
   "exportShow": "anzeigen",
   "exportStop": "stoppen",

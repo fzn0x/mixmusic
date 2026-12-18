@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "այս երգը ներբեռնված չէ և այս համակարգչում էլ չէ",
   "exportOnlyDownloaded": "Արտահանվում են միայն ներբեռնված կամ այս համակարգչում գտնվող երգերը",
   "exportProgress": "Արտահանվում է {done} / {total}",
+  "exportSavedTracks": "{count, plural, one {Պահվեց # երգ} other {Պահվեց # երգ}}",
   "exportSelected": "Արտահանել ընտրված երգերը",
   "exportShow": "ցույց տալ",
   "exportStop": "դադարեցնել",

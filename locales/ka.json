@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "ეს ტრეკი არც ჩამოტვირთულია და არც ამ კომპიუტერზეა",
   "exportOnlyDownloaded": "ექსპორტდება მხოლოდ ჩამოტვირთული ან ამ კომპიუტერზე არსებული ტრეკები",
   "exportProgress": "ექსპორტდება: {done} / {total}",
+  "exportSavedTracks": "{count, plural, one {შენახულია # ტრეკი} other {შენახულია # ტრეკი}}",
   "exportSelected": "არჩეული ტრეკების ექსპორტი",
   "exportShow": "ჩვენება",
   "exportStop": "შეჩერება",

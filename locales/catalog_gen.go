@@ -7946,14 +7946,16 @@ func (msgs Messages) BackupSaveTitle() string {
 // in the language the app shows.
 //
 // The toast of a backup made by hand, once saved, with a button that shows
-// it in its folder: {name} is the file's name.
+// it in its folder: {name} is the file's name. Also the notice as an export
+// of one track on a phone, tablet or TV ends: {name} is the track's title.
 func BackupSaved(name string) string { return In(i18n.Locale()).BackupSaved(name) }
 
 // BackupSaved says "Saved {name}"
 // in the language of msgs.
 //
 // The toast of a backup made by hand, once saved, with a button that shows
-// it in its folder: {name} is the file's name.
+// it in its folder: {name} is the file's name. Also the notice as an export
+// of one track on a phone, tablet or TV ends: {name} is the track's title.
 func (msgs Messages) BackupSaved(name string) string {
 	return Catalog.Format(msgs.locale, "backupSaved", map[string]any{"name": name})
 }
@@ -22698,6 +22700,24 @@ func ExportProgress(done int, total int) string { return In(i18n.Locale()).Expor
 // system's save picker, {done} is the track the export is at.
 func (msgs Messages) ExportProgress(done int, total int) string {
 	return Catalog.Format(msgs.locale, "exportProgress", map[string]any{"done": done, "total": total})
+}
+
+// ExportSavedTracks says "Saved {count, plural, one {# track} other {# tracks}}"
+// in the language the app shows.
+//
+// The notice as an export on a phone, tablet or TV ends: how many tracks
+// the user saved, each through the system's save picker. A single track
+// asked for shows backupSaved with its title instead.
+func ExportSavedTracks(count int) string { return In(i18n.Locale()).ExportSavedTracks(count) }
+
+// ExportSavedTracks says "Saved {count, plural, one {# track} other {# tracks}}"
+// in the language of msgs.
+//
+// The notice as an export on a phone, tablet or TV ends: how many tracks
+// the user saved, each through the system's save picker. A single track
+// asked for shows backupSaved with its title instead.
+func (msgs Messages) ExportSavedTracks(count int) string {
+	return Catalog.Format(msgs.locale, "exportSavedTracks", map[string]any{"count": count})
 }
 
 // ExportSelected says "Export the selected tracks"

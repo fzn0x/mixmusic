@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "هذه الأغنية ليست منزَّلة، ولا موجودة على هذا الكمبيوتر",
   "exportOnlyDownloaded": "لا تُصدَّر إلا الأغاني المنزَّلة أو الموجودة على هذا الكمبيوتر",
   "exportProgress": "جارٍ التصدير: {done} من {total}",
+  "exportSavedTracks": "{count, plural, zero {لم تُحفظ أي أغنية} one {تم حفظ أغنية واحدة} two {تم حفظ أغنيتين} few {تم حفظ # أغانٍ} many {تم حفظ # أغنية} other {تم حفظ # أغنية}}",
   "exportSelected": "تصدير الأغاني المحددة",
   "exportShow": "إظهار",
   "exportStop": "إيقاف",

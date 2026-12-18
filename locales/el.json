@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "αυτό το κομμάτι δεν έχει ληφθεί ούτε βρίσκεται σε αυτόν τον υπολογιστή",
   "exportOnlyDownloaded": "Εξάγονται μόνο κομμάτια που έχουν κατέβει ή βρίσκονται σε αυτόν τον υπολογιστή",
   "exportProgress": "Εξαγωγή {done} από {total}",
+  "exportSavedTracks": "{count, plural, one {Αποθηκεύτηκε # κομμάτι} other {Αποθηκεύτηκαν # κομμάτια}}",
   "exportSelected": "Εξαγωγή των επιλεγμένων κομματιών",
   "exportShow": "εμφάνιση",
   "exportStop": "διακοπή",

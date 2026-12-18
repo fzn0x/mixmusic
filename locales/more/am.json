@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "ይህ ትራክ አልወረደም፣ በዚህ ኮምፒውተር ላይም የለም",
   "exportOnlyDownloaded": "የሚላኩት የወረዱ ወይም በዚህ ኮምፒውተር ላይ ያሉ ትራኮች ብቻ ናቸው",
   "exportProgress": "ከ{total} {done} በመላክ ላይ",
+  "exportSavedTracks": "{count, plural, one {# ትራክ ተቀምጧል} other {# ትራኮች ተቀምጠዋል}}",
   "exportSelected": "የተመረጡትን ትራኮች ላክ",
   "exportShow": "አሳይ",
   "exportStop": "አቁም",

@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -203,5 +204,53 @@ func TestPhoneExportToThePicker(t *testing.T) {
 	time.Sleep(300 * time.Millisecond)
 	if got, _ := asked(); !slices.Equal(got, want[:1]) {
 		t.Errorf("after a cancel the picker was asked for %q", got)
+	}
+}
+
+// TestPhoneExportSavedCount tells how many tracks a phone's export saved
+// in words that agree with the count, in Spanish "2 pistas guardadas", not
+// the backup's message for a file's name, "2 pistas guardado" (#1381). One
+// saved of two, as the user canceled the second picker, counts one; an
+// export of a single track names it, as before.
+func TestPhoneExportSavedCount(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	s, tt, _, _ := exportShell(t)
+	var (
+		mu       sync.Mutex
+		calls    int
+		cancelAt int
+	)
+	defer func(was func(string, string) (string, error)) { saveCopy = was }(saveCopy)
+	saveCopy = func(path, name string) (string, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		if calls++; calls == cancelAt {
+			return "", nil
+		}
+		return "/saved/" + name, nil
+	}
+	was := i18n.Locale()
+	i18n.SetLocaleFunc(func() string { return "es" })
+	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
+
+	for _, c := range []struct {
+		name   string
+		tracks []media.Track
+		cancel int
+		want   string
+	}{
+		{"both saved", exportTracks, 0, "2 pistas guardadas"},
+		{"the second canceled", exportTracks, 2, "1 pista guardada"},
+		{"a single track", exportTracks[:1], 0, exportTracks[0].Title + " guardado"},
+	} {
+		mu.Lock()
+		calls, cancelAt = 0, c.cancel
+		mu.Unlock()
+		s.exportTracks(c.tracks)
+		until(t, s, tt, c.name, func() bool { return tt.HasText(c.want) })
+	}
+	if tt.HasText("2 pistas guardado") {
+		t.Error("the notice says 2 pistas guardado")
 	}
 }

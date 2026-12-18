@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "бұл трек жүктеп алынбаған және осы компьютерде де жоқ",
   "exportOnlyDownloaded": "Тек жүктелген немесе осы компьютердегі тректер экспортталады",
   "exportProgress": "Экспортталуда: {done} / {total}",
+  "exportSavedTracks": "{count, plural, one {# трек сақталды} other {# трек сақталды}}",
   "exportSelected": "Таңдалған тректерді экспорттау",
   "exportShow": "көрсету",
   "exportStop": "тоқтату",

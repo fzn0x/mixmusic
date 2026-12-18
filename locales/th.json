@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "เพลงนี้ยังไม่ได้ดาวน์โหลด และไม่อยู่ในคอมพิวเตอร์เครื่องนี้",
   "exportOnlyDownloaded": "ส่งออกได้เฉพาะเพลงที่ดาวน์โหลดไว้หรืออยู่ในคอมพิวเตอร์เครื่องนี้",
   "exportProgress": "กำลังส่งออก {done}/{total}",
+  "exportSavedTracks": "{count, plural, other {บันทึก # เพลงแล้ว}}",
   "exportSelected": "ส่งออกเพลงที่เลือก",
   "exportShow": "แสดง",
   "exportStop": "หยุด",

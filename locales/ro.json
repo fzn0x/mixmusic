@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "această piesă nu este descărcată și nici nu este pe acest computer",
   "exportOnlyDownloaded": "Se exportă doar piesele descărcate sau de pe acest computer",
   "exportProgress": "Se exportă {done} din {total}",
+  "exportSavedTracks": "{count, plural, one {S-a salvat # piesă} few {S-au salvat # piese} other {S-au salvat # de piese}}",
   "exportSelected": "Exportă piesele selectate",
   "exportShow": "arată",
   "exportStop": "oprește",

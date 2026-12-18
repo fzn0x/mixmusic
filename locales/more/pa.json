@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "ਇਹ ਗੀਤ ਡਾਊਨਲੋਡ ਨਹੀਂ ਕੀਤਾ ਗਿਆ, ਅਤੇ ਇਸ ਕੰਪਿਊਟਰ ਉੱਤੇ ਵੀ ਨਹੀਂ ਹੈ",
   "exportOnlyDownloaded": "ਸਿਰਫ਼ ਡਾਊਨਲੋਡ ਕੀਤੇ ਜਾਂ ਇਸ ਕੰਪਿਊਟਰ ਉੱਤੇ ਮੌਜੂਦ ਗੀਤ ਐਕਸਪੋਰਟ ਹੁੰਦੇ ਹਨ",
   "exportProgress": "ਐਕਸਪੋਰਟ ਜਾਰੀ: {total} ਵਿੱਚੋਂ {done}",
+  "exportSavedTracks": "{count, plural, one {# ਗੀਤ ਰੱਖਿਅਤ ਕੀਤਾ} other {# ਗੀਤ ਰੱਖਿਅਤ ਕੀਤੇ}}",
   "exportSelected": "ਚੁਣੇ ਗੀਤ ਐਕਸਪੋਰਟ ਕਰੋ",
   "exportShow": "ਦਿਖਾਓ",
   "exportStop": "ਰੋਕੋ",

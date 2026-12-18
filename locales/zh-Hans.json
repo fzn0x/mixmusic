@@ -1542,6 +1542,7 @@
   "exportNotOnComputer": "这首歌曲既未下载，也不在这台电脑上",
   "exportOnlyDownloaded": "只有已下载或在这台电脑上的歌曲可以导出",
   "exportProgress": "正在导出 {done}/{total}",
+  "exportSavedTracks": "{count, plural, other {已保存 # 首歌曲}}",
   "exportSelected": "导出所选歌曲",
   "exportShow": "显示",
   "exportStop": "停止",

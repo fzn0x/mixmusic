@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "šī dziesma nav lejupielādēta un nav arī šajā datorā",
   "exportOnlyDownloaded": "Eksportēt var tikai lejupielādētās vai šajā datorā esošās dziesmas",
   "exportProgress": "Eksportē: {done} no {total}",
+  "exportSavedTracks": "{count, plural, zero {Saglabātas # dziesmas} one {Saglabāta # dziesma} other {Saglabātas # dziesmas}}",
   "exportSelected": "Eksportēt atlasītās dziesmas",
   "exportShow": "rādīt",
   "exportStop": "apturēt",

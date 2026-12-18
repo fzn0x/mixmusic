@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "हा ट्रॅक डाउनलोड केलेला नाही, आणि या संगणकावरही नाही",
   "exportOnlyDownloaded": "फक्त डाउनलोड केलेले किंवा या संगणकावरील ट्रॅक एक्सपोर्ट होतात",
   "exportProgress": "एक्सपोर्ट सुरू: {total} पैकी {done}",
+  "exportSavedTracks": "{count, plural, one {# ट्रॅक जतन केला} other {# ट्रॅक जतन केले}}",
   "exportSelected": "निवडलेले ट्रॅक एक्सपोर्ट करा",
   "exportShow": "दाखवा",
   "exportStop": "थांबवा",

@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "esta canción non está descargada nin está neste ordenador",
   "exportOnlyDownloaded": "Só se exportan as cancións descargadas ou deste ordenador",
   "exportProgress": "Exportando {done} de {total}",
+  "exportSavedTracks": "{count, plural, one {# canción gardada} other {# cancións gardadas}}",
   "exportSelected": "Exportar as cancións seleccionadas",
   "exportShow": "amosar",
   "exportStop": "deter",

@@ -1540,6 +1540,7 @@
   "exportNotOnComputer": "ဤသီချင်းကို ဒေါင်းလုဒ်မလုပ်ထားသလို ဤကွန်ပျူတာပေါ်တွင်လည်း မရှိပါ",
   "exportOnlyDownloaded": "ဒေါင်းလုဒ်လုပ်ထားသော သို့မဟုတ် ဤကွန်ပျူတာပေါ်ရှိ သီချင်းများကိုသာ ထုတ်ယူနိုင်သည်",
   "exportProgress": "{total} အနက် {done} ကို ထုတ်ယူနေသည်",
+  "exportSavedTracks": "{count, plural, other {သီချင်း # ပုဒ်ကို သိမ်းပြီးပါပြီ}}",
   "exportSelected": "ရွေးထားသော သီချင်းများကို ထုတ်ယူရန်",
   "exportShow": "ပြရန်",
   "exportStop": "ရပ်ရန်",

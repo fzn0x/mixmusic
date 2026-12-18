@@ -11,6 +11,14 @@ permissions:
   contents: read
   pull-requests: read # the files a pull request changes, for "What changed"
 
+# A pull request's newer push replaces its older run, whose jobs would
+# otherwise still wait for runners: an account runs 5 macOS jobs at a time,
+# and each run has 3. Each push to main and each merge queue runs to its
+# end, so that every commit on main shows how it went.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # What a pull request changes, so that the jobs below check that alone
   # (.github/scripts/changes.sh): one that changes only the website, the

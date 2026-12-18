@@ -53610,6 +53610,52 @@ func (msgs Messages) ShareVideoAbout(count int, length string) string {
 	return Catalog.Format(msgs.locale, "shareVideoAbout", map[string]any{"count": count, "length": length})
 }
 
+// ShareVideoDownloadFFmpeg says "download ffmpeg"
+// in the language the app shows.
+func ShareVideoDownloadFFmpeg() string { return In(i18n.Locale()).ShareVideoDownloadFFmpeg() }
+
+// ShareVideoDownloadFFmpeg says "download ffmpeg"
+// in the language of msgs.
+func (msgs Messages) ShareVideoDownloadFFmpeg() string {
+	return Catalog.Format(msgs.locale, "shareVideoDownloadFFmpeg", nil)
+}
+
+// ShareVideoDownloadFailed says "Couldn't download ffmpeg: {error}"
+// in the language the app shows.
+func ShareVideoDownloadFailed(error string) string {
+	return In(i18n.Locale()).ShareVideoDownloadFailed(error)
+}
+
+// ShareVideoDownloadFailed says "Couldn't download ffmpeg: {error}"
+// in the language of msgs.
+func (msgs Messages) ShareVideoDownloadFailed(error string) string {
+	return Catalog.Format(msgs.locale, "shareVideoDownloadFailed", map[string]any{"error": error})
+}
+
+// ShareVideoDownloading says "Downloading ffmpeg… {percent}%"
+// in the language the app shows.
+func ShareVideoDownloading(percent int) string {
+	return In(i18n.Locale()).ShareVideoDownloading(percent)
+}
+
+// ShareVideoDownloading says "Downloading ffmpeg… {percent}%"
+// in the language of msgs.
+func (msgs Messages) ShareVideoDownloading(percent int) string {
+	return Catalog.Format(msgs.locale, "shareVideoDownloading", map[string]any{"percent": percent})
+}
+
+// ShareVideoFFmpegOffer says "ffmpeg is free software by the FFmpeg developers, under the GNU GPL. MixMusic downloads a build of it from {site}, {s…"
+// in the language the app shows.
+func ShareVideoFFmpegOffer(site string, size int) string {
+	return In(i18n.Locale()).ShareVideoFFmpegOffer(site, size)
+}
+
+// ShareVideoFFmpegOffer says "ffmpeg is free software by the FFmpeg developers, under the GNU GPL. MixMusic downloads a build of it from {site}, {s…"
+// in the language of msgs.
+func (msgs Messages) ShareVideoFFmpegOffer(site string, size int) string {
+	return Catalog.Format(msgs.locale, "shareVideoFFmpegOffer", map[string]any{"site": site, "size": size})
+}
+
 // ShareVideoFailed says "Couldn't make the video: {error}"
 // in the language the app shows.
 func ShareVideoFailed(error string) string { return In(i18n.Locale()).ShareVideoFailed(error) }

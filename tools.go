@@ -186,7 +186,21 @@ func (s *shell) toolSettings(c *ui.Context) {
 		if f.Found {
 			ffDesc = locales.ToolSettingsFFmpegFound(f.Version, f.Path)
 		}
-		s.row(c, "ffmpeg", ffDesc, func() {}, "video", "lyrics", "share")
+		s.row(c, "ffmpeg", ffDesc, func() {
+			g := &s.ffmpegGet
+			_, _, canGet := ffmpegDownload(s)
+			switch {
+			case g.busy:
+				ui.Text(c, locales.ShareVideoDownloading(g.percent)).FontSize(k.smallSize()).Role(ui.RoleStatus)
+			case !f.Found && canGet:
+				if s.button(c, "ffmpeg-download", locales.ShareVideoDownloadFFmpeg(), false).Clicked() {
+					s.getFFmpeg(nil)
+				}
+			}
+			if g.failed != "" && !f.Found {
+				ui.Text(c, g.failed).FontSize(k.smallSize()).TextColor(k.danger)
+			}
+		}, "video", "lyrics", "share")
 		s.row(c, locales.ToolSettingsOwnFFmpeg(), "", func() {
 			in, _ := s.settingInput(c, "ffmpeg-path", s.set.FFmpegPath, func(path string) {
 				s.set.FFmpegPath = path

@@ -35,9 +35,26 @@ func TestShareVideo(t *testing.T) {
 	out := filepath.Join(dir, "kites.mp4")
 	asked := savesTo(t, out)
 
-	was, wasFF := shareVideoMaker, shareVideoFFmpeg
-	t.Cleanup(func() { shareVideoMaker, shareVideoFFmpeg = was, wasFF })
-	shareVideoFFmpeg = func(*shell) (string, error) { return "", tools.ErrNoFFmpeg }
+	was, wasFF, wasGet, wasDL := shareVideoMaker, shareVideoFFmpeg, installFFmpeg, ffmpegDownload
+	t.Cleanup(func() { shareVideoMaker, shareVideoFFmpeg, installFFmpeg, ffmpegDownload = was, wasFF, wasGet, wasDL })
+	// No ffmpeg until it is downloaded.
+	installed := make(chan bool, 1)
+	installed <- false
+	shareVideoFFmpeg = func(*shell) (string, error) {
+		ok := <-installed
+		installed <- ok
+		if !ok {
+			return "", tools.ErrNoFFmpeg
+		}
+		return "ffmpeg", nil
+	}
+	ffmpegDownload = func(*shell) (string, int64, bool) { return "example.com", 50 << 20, true }
+	installFFmpeg = func(_ *shell, _ context.Context, progress func(done, total int64)) error {
+		progress(50, 100)
+		<-installed
+		installed <- true
+		return nil
+	}
 	made := make(chan shareVideoWork, 1)
 	shareVideoMaker = func(_ *shell, _ context.Context, w shareVideoWork, path string, progress func(float64)) error {
 		progress(0.5)
@@ -70,18 +87,18 @@ func TestShareVideo(t *testing.T) {
 		tt.Frame()
 	}
 
-	// Without ffmpeg, the panel says so.
-	click(t, s, tt, "save video")
-	if !v.needFFmpeg || !tt.HasText("MixMusic makes videos with ffmpeg, a free program it hasn't found on this computer.") {
-		t.Fatalf("no word of ffmpeg: %q", tt.Texts())
-	}
-
-	shareVideoFFmpeg = func(*shell) (string, error) { return "ffmpeg", nil }
 	click(t, s, tt, "theme")
 	if s.set.LyricsVideoGround != "theme" {
 		t.Errorf("the ground is %q", s.set.LyricsVideoGround)
 	}
+	// Without ffmpeg, the panel says so, and offers to download it, which
+	// goes on to save the video.
 	click(t, s, tt, "save video")
+	if !v.needFFmpeg || !tt.HasText("MixMusic makes videos with ffmpeg, a free program it hasn't found on this computer.") ||
+		!tt.HasText("ffmpeg is free software by the FFmpeg developers, under the GNU GPL. MixMusic downloads a build of it from example.com, 50 MB, into its own folder.") {
+		t.Fatalf("no word of ffmpeg: %q", tt.Texts())
+	}
+	click(t, s, tt, "download ffmpeg")
 	select {
 	case <-asked:
 	case <-time.After(5 * time.Second):

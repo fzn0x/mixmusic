@@ -321,6 +321,7 @@ func (s *shell) shareVideoPanel(c *ui.Context) {
 				}
 				if v.needFFmpeg {
 					ui.Text(c, locales.ShareVideoNeedsFFmpeg()).FontSize(k.bodySize())
+					s.ffmpegOffer(c)
 				}
 				if v.failed != "" {
 					ui.Text(c, v.failed).FontSize(k.bodySize()).TextColor(k.danger).Role(ui.RoleAlert)
@@ -334,8 +335,25 @@ func (s *shell) shareVideoPanel(c *ui.Context) {
 			}
 			return
 		}
-		if len(v.tl.Lit) > 0 && s.dialogButton(c, "share-video-save", locales.ShareVideoSave(), true).AutoFocus().Clicked() {
-			s.makeShareVideo(v)
+		g := &s.ffmpegGet
+		switch _, _, canGet := ffmpegDownload(s); {
+		case v.needFFmpeg && g.busy:
+			if s.dialogButton(c, "share-video-stop-download", locales.ShortcutsCancel(), false).Clicked() && g.cancel != nil {
+				g.cancel()
+			}
+		case v.needFFmpeg && canGet:
+			if s.dialogButton(c, "share-video-get-ffmpeg", locales.ShareVideoDownloadFFmpeg(), true).AutoFocus().Clicked() {
+				gen := v.gen
+				s.getFFmpeg(func() {
+					if v.open && v.gen == gen {
+						s.makeShareVideo(v)
+					}
+				})
+			}
+		case len(v.tl.Lit) > 0 && !v.needFFmpeg:
+			if s.dialogButton(c, "share-video-save", locales.ShareVideoSave(), true).AutoFocus().Clicked() {
+				s.makeShareVideo(v)
+			}
 		}
 		if s.dialogButton(c, "share-video-close", locales.TrackInfoClose(), false).Clicked() {
 			v.open = false
@@ -457,4 +475,77 @@ func (s *shell) writeShareVideo(ctx context.Context, w shareVideoWork, path stri
 	progress(0.3)
 	return sharevideo.Encode(ctx, w.ffmpeg, sharevideo.Job{Timeline: w.tl, Cards: cards, Audio: wav.Name(), Out: path, Encoder: enc},
 		func(p float64) { progress(0.3 + 0.7*p) })
+}
+
+// installFFmpeg downloads ffmpeg, and ffmpegDownload tells where from and
+// how large it is; tests replace them.
+var (
+	installFFmpeg = func(s *shell, ctx context.Context, progress func(done, total int64)) error {
+		return s.a.InstallFFmpeg(ctx, progress)
+	}
+	ffmpegDownload = func(s *shell) (site string, size int64, ok bool) { return s.a.FFmpegDownload() }
+)
+
+// ffmpegGet is a download of ffmpeg under way, or why the last one failed:
+// the video panel and Settings › Playback › Tools show the same.
+type ffmpegGet struct {
+	busy    bool
+	percent int
+	failed  string
+	cancel  context.CancelFunc
+}
+
+// getFFmpeg downloads ffmpeg beside the main thread, unless a download is
+// under way, then runs done once it is there.
+func (s *shell) getFFmpeg(done func()) {
+	g := &s.ffmpegGet
+	if g.busy {
+		return
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	*g = ffmpegGet{busy: true, cancel: cancel}
+	go func() {
+		defer cancel()
+		last := -1
+		err := installFFmpeg(s, ctx, func(got, total int64) {
+			if total <= 0 {
+				return
+			}
+			if p := int(got * 100 / total); p != last {
+				last = p
+				s.update(func() {
+					if g.busy {
+						g.percent = p
+					}
+				})
+			}
+		})
+		s.update(func() {
+			g.busy, g.cancel = false, nil
+			s.refetch("tools")
+			switch {
+			case errors.Is(err, context.Canceled):
+			case err != nil:
+				g.failed = locales.ShareVideoDownloadFailed(errorText(err))
+			case done != nil:
+				done()
+			}
+		})
+	}()
+}
+
+// ffmpegOffer tells, under a want of ffmpeg, what downloading it brings,
+// and how a download goes.
+func (s *shell) ffmpegOffer(c *ui.Context) {
+	k := &s.lk
+	if site, size, ok := ffmpegDownload(s); ok {
+		ui.Text(c, locales.ShareVideoFFmpegOffer(site, int((size+(1<<20)-1)>>20))).FontSize(k.smallSize()).TextColor(k.muted)
+	}
+	g := &s.ffmpegGet
+	if g.busy {
+		ui.Text(c, locales.ShareVideoDownloading(g.percent)).FontSize(k.bodySize()).Role(ui.RoleStatus)
+	}
+	if g.failed != "" {
+		ui.Text(c, g.failed).FontSize(k.bodySize()).TextColor(k.danger).Role(ui.RoleAlert)
+	}
 }

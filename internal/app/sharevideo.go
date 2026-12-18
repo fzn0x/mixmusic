@@ -65,3 +65,13 @@ func (a *App) songAudio(ctx context.Context, t media.Track) (io.ReadSeekCloser, 
 	}
 	return a.proxy.OpenRanges(ctx, videoID)
 }
+
+// InstallFFmpeg downloads the ffmpeg that makes videos of lyrics, telling
+// progress how far its download went.
+func (a *App) InstallFFmpeg(ctx context.Context, progress func(done, total int64)) error {
+	return a.tools.InstallFFmpeg(ctx, progress)
+}
+
+// FFmpegDownload tells the site InstallFFmpeg downloads ffmpeg from, and
+// its size in bytes; false on a computer it has no build for.
+func (a *App) FFmpegDownload() (site string, size int64, ok bool) { return a.tools.FFmpegDownload() }

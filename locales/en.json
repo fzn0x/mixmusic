@@ -17637,6 +17637,34 @@
       }
     }
   },
+  "shareVideoDownloadFFmpeg": "download ffmpeg",
+  "shareVideoDownloadFailed": "Couldn't download ffmpeg: {error}",
+  "@shareVideoDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shareVideoDownloading": "Downloading ffmpeg… {percent}%",
+  "@shareVideoDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "shareVideoFFmpegOffer": "ffmpeg is free software by the FFmpeg developers, under the GNU GPL. MixMusic downloads a build of it from {site}, {size} MB, into its own folder.",
+  "@shareVideoFFmpegOffer": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      },
+      "size": {
+        "type": "int"
+      }
+    }
+  },
   "shareVideoFailed": "Couldn't make the video: {error}",
   "@shareVideoFailed": {
     "placeholders": {

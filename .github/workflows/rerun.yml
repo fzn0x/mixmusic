@@ -6,6 +6,12 @@ name: Rerun
 # commit of main red, nor wait for someone to press "Re-run". A failure
 # that stays after 5 hours of reruns is left red, as it is likely real.
 #
+# A job GitHub never started is no failure of the app: when its runners run
+# short, as macOS's did in December 2026, a job waits hours in the queue and
+# is then cancelled, "not acquired by Runner", with no runner and no step
+# run. A run whose failed jobs are all such jobs is rerun a minute later,
+# past the 5 hours too, up to 40 attempts.
+#
 # Each rerun waits longer than the one before: 1, 2, 4, 8, 16 minutes, then
 # 30 minutes at most. That is about 12 reruns in 5 hours, under GitHub's 50
 # reruns of a run.
@@ -65,7 +71,13 @@ jobs:
           set -euo pipefail
           budget=$((5 * 3600))
           age=$(( $(date +%s) - $(date -d "$STARTED" +%s) ))
-          if [ "$ATTEMPT" -ge 40 ] || [ "$age" -ge "$budget" ]; then
+
+          # unstarted is true when every failed job of this attempt is one
+          # GitHub cancelled before any runner took it.
+          unstarted="$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" --jq '
+            [.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled")]
+            | length > 0 and all(.conclusion == "cancelled" and (.runner_name // "") == "")' || echo false)"
+          if [ "$ATTEMPT" -ge 40 ] || { [ "$age" -ge "$budget" ] && [ "$unstarted" != true ]; }; then
             echo "::warning::$NAME failed $ATTEMPT times over $((age / 60)) minutes: it isn't rerun again."
             exit 0
           fi
@@ -106,6 +118,11 @@ jobs:
           n=$((ATTEMPT - 1)); [ "$n" -gt 5 ] && n=5
           wait=$((60 << n)); [ "$wait" -gt 1800 ] && wait=1800
           left=$((budget - age)); [ "$wait" -gt "$left" ] && wait=$left
+          if [ "$unstarted" = true ]; then
+            # Its jobs waited in GitHub's queue already, and wait there again.
+            wait=60
+            echo "::notice::GitHub never started the failed jobs of $NAME: they aren't the app's failures."
+          fi
           echo "$NAME failed (attempt $ATTEMPT, $((age / 60)) minutes in): its failed jobs run again in $((wait / 60)) minutes."
           still || exit 0
           sleep "$wait"

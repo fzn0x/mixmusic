@@ -12,6 +12,8 @@ package main
 // while empty.
 
 import (
+	"runtime"
+
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -88,9 +90,12 @@ func (s *shell) tabsEditor(c *ui.Context, applies func(id string) bool) {
 	// Over a screen that only fingers touch, or in a window without the
 	// sidebar, the hint names neither the keys nor the sidebar's Liked
 	// songs.
-	hint := locales.LibraryEditTabsHint()
+	hint := nameKeys(runtime.GOOS, locales.LibraryEditTabsHint())
 	if !s.showsKeys() || !s.hasSidebar() {
 		hint = locales.LibraryEditTabsHintTouch()
+		if television() && !s.showsKeys() {
+			hint = locales.LibraryEditTabsHintRemote()
+		}
 	}
 	ui.Text(c, hint).FontSize(k.bodySize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 24)
 	ui.Column(c.Key("library-tabs")).Gap(4).Margin(0, 0, k.sections()).Children(func() {

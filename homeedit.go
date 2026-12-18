@@ -136,7 +136,7 @@ func (s *shell) homeEditor(c *ui.Context) {
 			s.home.resetting = true
 		}
 	})
-	ui.Text(c, s.keysOr(locales.HomeEditHint, locales.HomeEditHintTouch)).
+	ui.Text(c, s.hintFor(locales.HomeEditHint, locales.HomeEditHintTouch, locales.HomeEditHintRemote)).
 		FontSize(k.bodySize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 24)
 	shownTiles, hiddenTiles := s.homeTileToggles()
 	if len(shownTiles) > 0 {
@@ -329,8 +329,26 @@ func (s *shell) arrangeRow(c *ui.Context, a arrangement, i int, e settings.Arran
 				ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
 			}
 		})
+		// The button keeps the focus, not the row, so OK again moves it on.
+		s.moveButtons(c, a.list+"-"+e.Key, i, len(a.shown), func(by int) { step(i + by); *a.focus = "" })
 		end()
 	})
+}
+
+// moveButtons are the Move up and Move down buttons of the item at i of n,
+// on a TV, where a remote can't drag it nor press Alt+Up: step moves it by
+// one place, -1 up or 1 down, and does nothing past either end. Elsewhere
+// they don't show (#1299).
+func (s *shell) moveButtons(c *ui.Context, key string, i, n int, step func(by int)) {
+	if !television() {
+		return
+	}
+	if s.iconButton(c, key+"-up", "chevronUp", locales.PhonePageMoveUp(), false, 16).Shrink(0).Disabled(i == 0).Clicked() {
+		step(-1)
+	}
+	if s.iconButton(c, key+"-down", "chevronDown", locales.PhonePageMoveDown(), false, 16).Shrink(0).Disabled(i == n-1).Clicked() {
+		step(1)
+	}
 }
 
 // arrangeHiddenRow is the row of e, which the user hid of the list a, and

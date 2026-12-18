@@ -709,7 +709,7 @@ func (s *shell) tagListView(c *ui.Context, open *bool, tags []library.Tag) {
 		if len(tags) == 0 {
 			ui.Text(c, locales.LibraryTagsNone()).FontSize(k.bodySize()).TextColor(k.muted)
 		} else {
-			ui.Text(c, s.keysOr(locales.LibraryTagsManageHint, locales.LibraryTagsManageHintTouch)).FontSize(k.smallSize()).TextColor(k.muted)
+			ui.Text(c, s.hintFor(locales.LibraryTagsManageHint, locales.LibraryTagsManageHintTouch, locales.LibraryTagsManageHintRemote)).FontSize(k.smallSize()).TextColor(k.muted)
 			ui.Column(c.Key("manage-tags-list")).Gap(2).Children(func() {
 				for _, t := range tags {
 					s.tagRow(c, t, keys)
@@ -728,9 +728,31 @@ func (s *shell) tagListView(c *ui.Context, open *bool, tags []library.Tag) {
 // its colour, its name and how many items it's on. A click, or Enter,
 // opens it.
 func (s *shell) tagRow(c *ui.Context, t library.Tag, keys []string) {
+	if !television() {
+		s.tagRowButton(c, t, keys, false)
+		return
+	}
+	// A Move up and a Move down button follow the row.
+	i := slices.Index(keys, t.ID)
+	ui.Row(c.Key("tag-line-" + t.ID)).Gap(4).AlignItems(ui.Center).Children(func() {
+		s.tagRowButton(c, t, keys, true)
+		s.moveButtons(c, "tag-"+t.ID, i, len(keys), func(by int) {
+			if err := s.svc.Collection.MoveTag(t.ID, keys[i+by], nil); err != nil {
+				s.notes = append(s.notes, noticeOf(err))
+			}
+		})
+	})
+}
+
+// tagRowButton is the button of the row of the tag t, which opens the tag,
+// and grows to its line if grow.
+func (s *shell) tagRowButton(c *ui.Context, t library.Tag, keys []string, grow bool) {
 	k := &s.lk
 	row := s.buttonBase(c.Key("tag-row-" + t.ID)).Row().Gap(12).AlignItems(ui.Center).PaddingY(10).PaddingX(12).
 		Radius(k.radiusSm).Label(locales.LibraryTagsRow(t.Name, len(t.Items))).Cursor(ui.CursorPointer)
+	if grow {
+		row.Grow(1)
+	}
 	if row.Hovered() {
 		row.Background(k.hover)
 	}

@@ -87,9 +87,9 @@ func (s *shell) songTiming(c *ui.Context, ly lyrics.Lyrics, where string) {
 	set := func(v time.Duration) { s.svc.Catalog.SetLyricsOffset(t, ly, v) }
 	// Reset goes under the rest where there's no room beside it.
 	ui.Row(c).GapX(4).GapY(8).Wrap().AlignItems(ui.Center).MinWidth(0).Children(func() {
-		s.timingStep(c, "lyrics-earlier-"+where, "back", locales.LyricsTimingEarlier(), s.keysOr(locales.LyricsTimingEarlierTip, locales.LyricsTimingEarlierTipTouch), d, 1, set)
+		s.timingStep(c, "lyrics-earlier-"+where, "back", locales.LyricsTimingEarlier(), s.hintFor(locales.LyricsTimingEarlierTip, locales.LyricsTimingEarlierTipTouch, locales.LyricsTimingEarlierTipRemote), d, 1, set)
 		s.timingField(c, "lyrics-timing-"+where, locales.LyricsTimingField(), d, set).Width(100).FontSize(s.lk.smallSize())
-		s.timingStep(c, "lyrics-later-"+where, "forward", locales.LyricsTimingLater(), s.keysOr(locales.LyricsTimingLaterTip, locales.LyricsTimingLaterTipTouch), d, -1, set)
+		s.timingStep(c, "lyrics-later-"+where, "forward", locales.LyricsTimingLater(), s.hintFor(locales.LyricsTimingLaterTip, locales.LyricsTimingLaterTipTouch, locales.LyricsTimingLaterTipRemote), d, -1, set)
 		if d != 0 && s.link(c, "lyrics-timing-reset-"+where, locales.LyricsTimingReset()) {
 			set(0)
 		}

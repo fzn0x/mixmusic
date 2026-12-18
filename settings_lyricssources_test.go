@@ -8,6 +8,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
@@ -206,5 +207,29 @@ func TestLyricsSourcesLookAgain(t *testing.T) {
 	clickSwitch(t, s, tt, "Unison")
 	if l, ok := s.loads[key]; ok && l == any(kept) {
 		t.Error("the lyrics kept of the track that plays stay")
+	}
+}
+
+// TestLyricsSourcesMoveButtons moves a source by the Move down button of
+// its row on a TV, where a remote neither drags nor presses Alt+Down
+// (#1299); a computer's rows have no such buttons.
+func TestLyricsSourcesMoveButtons(t *testing.T) {
+	s, tt := lyricsSourcesShell(t)
+	if err := tt.Click(locales.PhonePageMoveDown()); err == nil {
+		t.Error("a computer's rows have Move down buttons")
+	}
+	asTV(t)
+	s, tt = lyricsSourcesShell(t)
+	click(t, s, tt, locales.PhonePageMoveDown())
+	if got, want := keptSources(s), []string{"unison", "betterlyrics", "lrcred", "spotify", "lrclib", "qqmusic", "youtube", "captions", "youtubepage"}; !slices.Equal(got, want) {
+		t.Errorf("after Move down on the first row, settings.json keeps %q, want %q", got, want)
+	}
+	// The button keeps the focus, so OK again moves the source on.
+	tt.Frame()
+	tt.Key(0, ui.KeyEnter)
+	s.drain()
+	tt.Frame()
+	if got, want := keptSources(s), []string{"unison", "lrcred", "betterlyrics", "spotify", "lrclib", "qqmusic", "youtube", "captions", "youtubepage"}; !slices.Equal(got, want) {
+		t.Errorf("after OK again, settings.json keeps %q, want %q", got, want)
 	}
 }

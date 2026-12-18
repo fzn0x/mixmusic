@@ -49,7 +49,7 @@ func (s *shell) sourceText(key string) struct{ name, sent string } {
 // lyricsSourcesAbout describes the list of the sources of lyrics, with
 // the keys that move a source where the window shows keys.
 func (s *shell) lyricsSourcesAbout() string {
-	return s.keysOr(locales.LyricsSourcesAbout, locales.LyricsSourcesAboutTouch)
+	return s.hintFor(locales.LyricsSourcesAbout, locales.LyricsSourcesAboutTouch, locales.LyricsSourcesAboutRemote)
 }
 
 // lyricsSourceDrag is a source of lyrics dragged, by its key.
@@ -166,6 +166,8 @@ func (s *shell) lyricsSourceRow(c *ui.Context, i int, order []settings.LyricsSou
 			next[i].Off = !lit
 			s.setLyricsSources(next)
 		}
+		// The button keeps the focus, not the row, so OK again moves it on.
+		s.moveButtons(c, "lyrics-source-"+src.Key, i, len(order), func(by int) { step(i + by); *focus = "" })
 		label := text.name
 		if last {
 			label = locales.LyricsSourceLastOn(text.name)

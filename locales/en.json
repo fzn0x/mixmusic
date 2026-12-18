@@ -1163,6 +1163,10 @@
   "@arrangeHint": {
     "description": "Under the title of each list of Settings › Appearance › Player bar and sidebar, on a computer with a keyboard: how to move the rows, and where those hidden wait."
   },
+  "arrangeHintRemote": "Press OK on a row's Move up or Move down to move it, or on its × to hide it. A row you hide waits under Hidden, to show again.",
+  "@arrangeHintRemote": {
+    "description": "On a TV, under the title of each list of Settings › Appearance › Player bar and sidebar: arrangeHint without drags or keys, which a remote doesn't have."
+  },
   "arrangeHintTouch": "Drag a row onto another to move it there. A row you hide waits under Hidden, to show again.",
   "@arrangeHintTouch": {
     "description": "On a phone, or a tablet without a keyboard, under the title of each list of Settings › Appearance › Player bar and sidebar: arrangeHint without its keys, which a finger doesn't press."
@@ -8034,6 +8038,10 @@
     }
   },
   "homeEditHint": "Drag a shelf onto another to move it there, or press Alt+Up or Alt+Down on it. A shelf you hide waits under them, to show again.",
+  "homeEditHintRemote": "Press OK on a shelf's Move up or Move down to move it, or on its × to hide it. A shelf you hide waits under them, to show again.",
+  "@homeEditHintRemote": {
+    "description": "On a TV, above the shelves of Home while the user edits them: homeEditHint without drags or keys, which a remote doesn't have."
+  },
   "homeEditHintTouch": "Drag a shelf onto another to move it there. A shelf you hide waits under them, to show again.",
   "@homeEditHintTouch": {
     "description": "On a phone, or a tablet without a keyboard, under the buttons of Edit home, over the list of Home's shelves: homeEditHint without its keys, which a finger doesn't press."
@@ -8604,6 +8612,10 @@
   "@libraryEditTabsHint": {
     "description": "Under the buttons of Edit tabs, over the list of the Library's tabs."
   },
+  "libraryEditTabsHintRemote": "Press OK on a tab's Move up or Move down to move it, or on its × to hide it. A tab you hide waits under them, and still opens from its links.",
+  "@libraryEditTabsHintRemote": {
+    "description": "On a TV, above the tabs of Library while the user edits them: libraryEditTabsHint without drags or keys, which a remote doesn't have."
+  },
   "libraryEditTabsHintTouch": "Drag a tab onto another to move it there. A tab you hide waits under them, and still opens from its links.",
   "@libraryEditTabsHintTouch": {
     "description": "On a phone or a tablet without a keyboard, or in a window too narrow for the sidebar, under the buttons of Edit tabs, over the list of the Library's tabs: libraryEditTabsHint without its keys and without the sidebar, which a phone's tabs along the foot replace."
@@ -9089,6 +9101,10 @@
   "libraryTagsManageHint": "Drag a tag onto another, or move it with Alt and the arrows, to change the order of the chips. Choose one to rename it, change its colour, tag many items at once or delete it.",
   "@libraryTagsManageHint": {
     "description": "Under the title of Manage tags (libraryTagsManage), over the list of the user's tags."
+  },
+  "libraryTagsManageHintRemote": "Press OK on a tag's Move up or Move down to change the order of the chips. Choose a tag to rename it, change its colour, tag many items at once or delete it.",
+  "@libraryTagsManageHintRemote": {
+    "description": "On a TV, above the tags in the dialog that manages them: libraryTagsManageHint without drags or keys, which a remote doesn't have."
   },
   "libraryTagsManageHintTouch": "Drag a tag onto another to change the order of the chips. Choose one to rename it, change its colour, tag many items at once or delete it.",
   "@libraryTagsManageHintTouch": {
@@ -10731,6 +10747,10 @@
   },
   "lyricsShareDone": "done",
   "lyricsShareHint": "Click the lines to share.",
+  "lyricsShareHintRemote": "Press OK on the lines to share.",
+  "@lyricsShareHintRemote": {
+    "description": "On a TV, above the lyrics while the user chooses the lines to share, as lyricsShareHint says on a computer."
+  },
   "lyricsShareHintTap": "Tap the lines to share.",
   "@lyricsShareHintTap": {
     "description": "On a phone or a tablet, above the lyrics while the user chooses the lines to share, as lyricsShareHint says on a computer."
@@ -10934,6 +10954,10 @@
     "description": "Under YouTube video & comments in Settings › Playback › Lyrics sources: describes what the source provides and sends."
   },
   "lyricsSourcesAbout": "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics. Drag a source onto another to move it there, or press Alt+Up or Alt+Down on it.",
+  "lyricsSourcesAboutRemote": "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics. Press OK on a source's Move up or Move down to move it.",
+  "@lyricsSourcesAboutRemote": {
+    "description": "On a TV, under the title of the list of lyrics sources in Settings: lyricsSourcesAbout without drags or keys, which a remote doesn't have."
+  },
   "lyricsSourcesAboutTouch": "MixMusic asks the sources that are on, one at a time, from the top, until one has synced lyrics. Drag a source onto another to move it there.",
   "@lyricsSourcesAboutTouch": {
     "description": "On a phone, or a tablet without a keyboard, under Lyrics sources (lyricsSourcesTitle), in Settings › Playback › Lyrics, over the list of the sources: lyricsSourcesAbout without its keys."
@@ -11024,6 +11048,10 @@
   "@lyricsTimingEarlierTip": {
     "description": "The tip of lyricsTimingEarlier, above synced lyrics. Shift is the key of the keyboard."
   },
+  "lyricsTimingEarlierTipRemote": "Show the lyrics earlier: 0.05 s a press of OK",
+  "@lyricsTimingEarlierTipRemote": {
+    "description": "On a TV, the tip of lyricsTimingEarlier, above synced lyrics, which screen readers read: lyricsTimingEarlierTip without Shift."
+  },
   "lyricsTimingEarlierTipTouch": "Show the lyrics earlier: 0.05 s a tap",
   "@lyricsTimingEarlierTipTouch": {
     "description": "On a phone, or a tablet without a keyboard, the tip of lyricsTimingEarlier, above synced lyrics, which screen readers read: lyricsTimingEarlierTip without Shift."
@@ -11061,6 +11089,10 @@
   "lyricsTimingLaterTip": "Show the lyrics later: 0.05 s a press, or 1 s with Shift",
   "@lyricsTimingLaterTip": {
     "description": "The tip of lyricsTimingLater, above synced lyrics. Shift is the key of the keyboard."
+  },
+  "lyricsTimingLaterTipRemote": "Show the lyrics later: 0.05 s a press of OK",
+  "@lyricsTimingLaterTipRemote": {
+    "description": "On a TV, the tip of lyricsTimingLater, above synced lyrics, which screen readers read: lyricsTimingLaterTip without Shift."
   },
   "lyricsTimingLaterTipTouch": "Show the lyrics later: 0.05 s a tap",
   "@lyricsTimingLaterTipTouch": {
@@ -12838,11 +12870,11 @@
   },
   "phonePageMoveDown": "Move down",
   "@phonePageMoveDown": {
-    "description": "The phone's page: the button that moves a track of the queue one place later."
+    "description": "The phone's page: the button that moves a track of the queue one place later. Also on a TV, the button that moves a row of an editor, as Edit home, one place later."
   },
   "phonePageMoveUp": "Move up",
   "@phonePageMoveUp": {
-    "description": "The phone's page: the button that moves a track of the queue one place earlier."
+    "description": "The phone's page: the button that moves a track of the queue one place earlier. Also on a TV, the button that moves a row of an editor, as Edit home, one place earlier."
   },
   "phonePageName": "Name this phone",
   "@phonePageName": {

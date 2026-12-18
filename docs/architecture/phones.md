@@ -482,7 +482,10 @@ bar or side panel:
   Until then, a text that names keys tells the touch way, or leaves the
   keys out (#1106, `keysOr`): Edit home's, Edit tabs' and Lyrics
   sources' hints tell to drag a row, with no Alt+Up, and the zoom's row
-  names no Ctrl+=. A phone's import of playlists asks for no files
+  names no Ctrl+=. A TV's remote has neither drag, tap, Alt nor Shift:
+  `hintFor` takes a third text there, that names OK (#1299), the editors that reorder by drag give each row
+  Move up and Move down buttons (`moveButtons`), and macOS's
+  keyboards name Alt Option (`nameKeys`). A phone's import of playlists asks for no files
   dropped on the window, which MyGo doesn't take there.
 - In the phone's layout, Settings › Appearance has no Icons only in the
   sidebar, nor Edit tabs' hint the sidebar's Liked songs (#1106,

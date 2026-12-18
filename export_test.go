@@ -127,6 +127,16 @@ func TestExportCountInSpanish(t *testing.T) {
 	if tt.HasText("2 pistas exportado ") {
 		t.Error("the toast says 2 pistas exportado")
 	}
+
+	// In Czech the start differs too: the title's message reads
+	// "Exportování 2 skladby do …".
+	i18n.SetLocaleFunc(func() string { return "cs" })
+	again := t.TempDir()
+	s.exportTo(exportTracks, again, "")
+	if got, want := s.keyedToasts[len(s.keyedToasts)-1].Title, "Exportují se 2 skladby do "+again+"…"; got != want {
+		t.Errorf("the export starts with %q, want %q", got, want)
+	}
+	until(t, s, tt, "the export in Czech", func() bool { return tt.HasText("Exportovány 2 skladby do " + again) })
 }
 
 // TestExportOnlyKept offers Export… only of a track downloaded or on this

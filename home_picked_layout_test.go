@@ -46,28 +46,52 @@ func TestHomePicksAfterYourShelves(t *testing.T) {
 	}
 }
 
+// TestHomePicksAfterRecentUnplaced keeps Picked for you after Recently
+// played when an arrangement places Your mixes but not Recently played, as
+// one saved in a private session, which shows no Recently played: Home's
+// own order puts it after both, and the arrangement stays (#1382).
+func TestHomePicksAfterRecentUnplaced(t *testing.T) {
+	s := pickedHome(t)
+	yt := string(media.SourceYouTube) + ":title:Shelf 0"
+	arrangeHome(s, settings.HomeShelf{Key: homeMixes, Title: "Your mixes"}, settings.HomeShelf{Key: yt, Title: "Shelf 0"})
+	tt := homeWindow(t, s, shelves(2, 2))
+	tt.Frame()
+	titles := []string{"Your mixes", "Shelf 0", "Recently played", "Picked for you"}
+	if got := homeShelfOrder(tt, titles...); !slices.Equal(got, titles) {
+		t.Errorf("Home shows %q, want %q", got, titles)
+	}
+	if kept := keysOf(homeKept(t, s)); !slices.Equal(kept, []string{homeMixes, yt}) {
+		t.Errorf("the arrangement became %q", kept)
+	}
+}
+
 // TestWithPicked places Picked for you after Recently played and Your
 // mixes where an arrangement places them, and not where it places it
 // already or places neither (#1382).
 func TestWithPicked(t *testing.T) {
 	yt := string(media.SourceYouTube) + ":title:Shelf 0"
+	both := []string{homeRecent, homeMixes}
 	for _, c := range []struct {
-		layout, want []string
+		layout, own, want []string
 	}{
-		{[]string{homeMixes, yt, homeRecent}, []string{homeMixes, yt, homeRecent, homePicked}},
-		{[]string{homeRecent, yt}, []string{homeRecent, homePicked, yt}},
-		{[]string{yt}, nil},
-		{nil, nil},
-		{[]string{yt, homePicked, homeRecent}, nil},
+		{[]string{homeMixes, yt, homeRecent}, both, []string{homeMixes, yt, homeRecent, homePicked}},
+		{[]string{homeRecent, yt}, []string{homeRecent}, []string{homeRecent, homePicked, yt}},
+		{[]string{homeMixes, yt}, []string{homeMixes}, []string{homeMixes, homePicked, yt}},
+		// Saved in a private session, which shows no Recently played.
+		{[]string{homeMixes, yt}, both, nil},
+		{[]string{homeRecent, yt}, both, nil},
+		{[]string{yt}, both, nil},
+		{nil, both, nil},
+		{[]string{yt, homePicked, homeRecent}, both, nil},
 	} {
 		var layout []settings.HomeShelf
 		for _, key := range c.layout {
 			layout = append(layout, settings.HomeShelf{Key: key})
 		}
 		was := slices.Clone(layout)
-		got, ok := withPicked(layout, "Picked for you")
+		got, ok := withPicked(layout, "Picked for you", c.own)
 		if ok != (c.want != nil) || ok && !slices.Equal(keysOf(got), c.want) {
-			t.Errorf("withPicked(%q) = %q, %v; want %q", c.layout, keysOf(got), ok, c.want)
+			t.Errorf("withPicked(%q, %q) = %q, %v; want %q", c.layout, c.own, keysOf(got), ok, c.want)
 		}
 		if !slices.Equal(layout, was) {
 			t.Errorf("withPicked(%q) changed its layout", c.layout)

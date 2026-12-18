@@ -69,7 +69,8 @@ type homeShelf struct {
 func (s *shell) homeGroups(layout []settings.HomeShelf) []*homeGroup {
 	yours := &homeGroup{key: "home-yours", done: true}
 	local := s.localShelves()
-	for i, key := range shelfKeys(local) {
+	own := shelfKeys(local)
+	for i, key := range own {
 		sh := local[i]
 		yours.shelves = append(yours.shelves, homeShelf{key: key, ui: "home-yours-" + count(i), title: sh.Title, source: sh.Source, shelf: sh})
 	}
@@ -83,7 +84,7 @@ func (s *shell) homeGroups(layout []settings.HomeShelf) []*homeGroup {
 			// put it last, after the shelves it names: it goes after
 			// Recently played and Your mixes once, where the arrangement
 			// places them, and stays where they put it after, or hidden.
-			if placed, ok := withPicked(layout, sh.title); ok {
+			if placed, ok := withPicked(layout, sh.title, own); ok {
 				s.setHomeShelves(placed)
 			}
 		}

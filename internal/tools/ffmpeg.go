@@ -14,6 +14,7 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // ffmpeg makes the videos of lyrics Share lines saves (#1378): MixMusic
@@ -42,6 +43,10 @@ func (m *Manager) ConfigureFFmpeg(path string) {
 func (m *Manager) ffmpegManaged() string {
 	return filepath.Join(m.Dir, "ffmpeg", exe("ffmpeg"))
 }
+
+// FFmpegIsOurs reports whether path is the ffmpeg InstallFFmpeg put
+// there.
+func (m *Manager) FFmpegIsOurs(path string) bool { return path == m.ffmpegManaged() }
 
 // FFmpeg returns the path of ffmpeg: the one the user chose, else the one
 // MixMusic installed, else one installed on the system.
@@ -112,6 +117,10 @@ var ffmpegBuilds = map[string]ffmpegBuild{
 	"linux/arm64": {url: "https://github.com/shaka-project/static-ffmpeg-binaries/releases/download/n8.1.2-2/ffmpeg-linux-arm64",
 		sha256: "6e7b1d7d1aa8c35e3fedd78a140aa0968717aeb7386ecfb0ee00773d9f0a4503", size: 36523320,
 		version: "8.1.2", source: "https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.xz", builder: "https://github.com/shaka-project/static-ffmpeg-binaries/tree/n8.1.2-2"},
+	// Windows on Arm runs the x64 build, as it emulates x64.
+	"windows/arm64": {url: "https://github.com/shaka-project/static-ffmpeg-binaries/releases/download/n8.1.2-2/ffmpeg-win-x64.exe",
+		sha256: "e86f2793c73ae6ab4256428a7b5a75a3d323fcd743a7272a948e77f916a87da0", size: 53738496,
+		version: "8.1.2", source: "https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.xz", builder: "https://github.com/shaka-project/static-ffmpeg-binaries/tree/n8.1.2-2"},
 	"darwin/arm64": {url: "https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip", zip: true,
 		sha256: "1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1", size: 28623086,
 		version: "9.1", source: "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz", builder: "https://git.martin-riedl.de/ffmpeg/build-script"},
@@ -138,6 +147,9 @@ func (m *Manager) FFmpegDownload() (site string, size int64, ok bool) {
 	return u.Host, b.size, true
 }
 
+// ffmpegTimeout is how long a download of ffmpeg may take.
+const ffmpegTimeout = time.Hour
+
 // ffmpegMaxSize is the most an ffmpeg unpacked from a zip may be.
 const ffmpegMaxSize = 300 << 20
 
@@ -149,7 +161,11 @@ func (m *Manager) InstallFFmpeg(ctx context.Context, progress Progress) error {
 	if m.Phone || !ok {
 		return ErrNoFFmpegBuild
 	}
-	data, err := m.fetch(ctx, b.url, progress)
+	// 30 to 55 MB: as long as an hour, which a slow connection takes,
+	// rather than the 5 minutes of yt-dlp's.
+	client := *m.HTTP
+	client.Timeout = ffmpegTimeout
+	data, err := m.fetchVia(ctx, &client, b.url, progress)
 	if err != nil {
 		return fetchError{fmt.Errorf("downloading ffmpeg: %w", err)}
 	}

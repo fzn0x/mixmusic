@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // TestFFmpegPrefersChosenThenManaged runs the ffmpeg the user chose, else
@@ -159,7 +160,7 @@ func TestInstallFFmpegWithoutABuild(t *testing.T) {
 // TestFFmpegBuildsArePinned keeps every build at a fixed address with a
 // SHA-256 of its own.
 func TestFFmpegBuildsArePinned(t *testing.T) {
-	for _, p := range []string{"windows/amd64", "linux/amd64", "linux/arm64", "darwin/arm64", "darwin/amd64"} {
+	for _, p := range []string{"windows/amd64", "windows/arm64", "linux/amd64", "linux/arm64", "darwin/arm64", "darwin/amd64"} {
 		b, ok := ffmpegBuilds[p]
 		if !ok {
 			t.Errorf("no build for %s", p)
@@ -196,4 +197,27 @@ func TestLiveInstallFFmpeg(t *testing.T) {
 		t.Errorf("status %+v", st.FFmpeg)
 	}
 	t.Logf("ffmpeg %s at %s", st.FFmpeg.Version, p)
+}
+
+// TestInstallFFmpegTakesItsTime downloads ffmpeg past the time yt-dlp's
+// downloads may take, as a slow connection needs for 50 MB.
+func TestInstallFFmpegTakesItsTime(t *testing.T) {
+	body := []byte("a slow ffmpeg")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write(body[:4])
+		w.(http.Flusher).Flush()
+		time.Sleep(300 * time.Millisecond)
+		w.Write(body[4:])
+	}))
+	t.Cleanup(srv.Close)
+	h := sha256.Sum256(body)
+	savedBuilds, savedOS, savedArch := ffmpegBuilds, goos, goarch
+	t.Cleanup(func() { ffmpegBuilds, goos, goarch = savedBuilds, savedOS, savedArch })
+	goos, goarch = "test", "cpu"
+	ffmpegBuilds = map[string]ffmpegBuild{"test/cpu": {url: srv.URL + "/ffmpeg", sha256: hex.EncodeToString(h[:]), size: int64(len(body))}}
+	m := New(t.TempDir())
+	m.HTTP.Timeout = 100 * time.Millisecond
+	if err := m.InstallFFmpeg(context.Background(), nil); err != nil {
+		t.Fatalf("InstallFFmpeg() = %v", err)
+	}
 }

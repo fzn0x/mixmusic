@@ -738,13 +738,18 @@ var (
 // in all while ctx lasts. Each new try reports progress from zero, and
 // the log says how many tries it took.
 func (m *Manager) fetch(ctx context.Context, url string, progress Progress) ([]byte, error) {
+	return m.fetchVia(ctx, m.HTTP, url, progress)
+}
+
+// fetchVia fetches url as fetch does, through client.
+func (m *Manager) fetchVia(ctx context.Context, client *http.Client, url string, progress Progress) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}
 	start, wait := retryNow(), firstRetryWait
 	for tries := 1; ; tries++ {
-		data, err := m.fetchOnce(req, progress)
+		data, err := m.fetchOnce(client, req, progress)
 		if err == nil {
 			if tries > 1 {
 				log.Printf("mixmusic: downloaded %s after %d tries", url, tries)
@@ -787,8 +792,8 @@ func retryable(err error) bool {
 
 // fetchOnce downloads what req asks into memory, reporting progress from
 // zero.
-func (m *Manager) fetchOnce(req *http.Request, progress Progress) ([]byte, error) {
-	res, err := m.HTTP.Do(req)
+func (m *Manager) fetchOnce(client *http.Client, req *http.Request, progress Progress) ([]byte, error) {
+	res, err := client.Do(req)
 	if err != nil {
 		return nil, err
 	}

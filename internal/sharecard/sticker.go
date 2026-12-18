@@ -68,7 +68,7 @@ func (c Card) renderSticker(fam Family) (*image.NRGBA, stickerLayout, error) {
 	copy(lines, c.Lines)
 	for i := range lines {
 		lines[i].Ink = mutedInk
-		if i == 0 {
+		if i == c.Lit {
 			lines[i].Ink = panelInk
 		}
 	}

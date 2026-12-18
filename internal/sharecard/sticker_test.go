@@ -151,3 +151,54 @@ func TestStickerGroundFollowsCover(t *testing.T) {
 		t.Errorf("ground corners %v and %v do not follow the covers", pa, pb)
 	}
 }
+
+// TestStickerLightsTheLineAsked draws the line Lit asks in the panel's
+// ink, and the others muted, as a video of lyrics lights each in its turn
+// (#1378).
+func TestStickerLightsTheLineAsked(t *testing.T) {
+	fam := family(t)
+	c := stickerCard(flatCover(600, color.NRGBA{30, 40, 110, 255}), "First line", "")
+	c.Lines = append(c.Lines,
+		Line{Text: "Second line", Size: 60, Weight: 700, Gap: 14},
+		Line{Text: "Third line", Size: 60, Weight: 700, Gap: 14})
+	// brightest is the most luminous pixel of each line's rows: the panel
+	// is dark, so a lit line's letters are near white.
+	brightest := func(lit int) []uint8 {
+		c.Lit = lit
+		img, lay, err := c.renderSticker(fam)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if lay.light || len(lay.text) != 3 {
+			t.Fatalf("light %v, %d lines", lay.light, len(lay.text))
+		}
+		var most []uint8
+		for _, r := range lay.text {
+			m := uint8(0)
+			for y := r.Min.Y; y < r.Max.Y; y++ {
+				for x := r.Min.X; x < r.Max.X; x++ {
+					p := img.NRGBAAt(x, y)
+					m = max(m, uint8((uint32(p.R)*299+uint32(p.G)*587+uint32(p.B)*114)/1000))
+				}
+			}
+			most = append(most, m)
+		}
+		return most
+	}
+	for _, lit := range []int{0, 1, 2} {
+		most := brightest(lit)
+		for i, m := range most {
+			if i == lit && m < 230 {
+				t.Errorf("lit %d: line %d's brightest is %d, not near white", lit, i, m)
+			}
+			if i != lit && m >= 230 {
+				t.Errorf("lit %d: line %d is as bright as the lit one (%d)", lit, i, m)
+			}
+		}
+	}
+	for i, m := range brightest(-1) {
+		if m >= 230 {
+			t.Errorf("none lit: line %d is lit (%d)", i, m)
+		}
+	}
+}

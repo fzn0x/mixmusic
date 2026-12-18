@@ -7219,7 +7219,7 @@
   "exportOnlyDownloaded": "Only tracks downloaded or on this computer export",
   "exportProgress": "Exporting {done} of {total}",
   "@exportProgress": {
-    "description": "The toast of an export under way, as each track is done: {done} tracks of {total} were exported, found there already, or failed. Its button is exportStop.",
+    "description": "The toast of an export under way, as each track is done: {done} tracks of {total} were exported, found there already, or failed. Its button is exportStop. On a phone, a tablet or a TV, which hand each track to the system's save picker, {done} is the track the export is at.",
     "placeholders": {
       "done": {
         "type": "int"

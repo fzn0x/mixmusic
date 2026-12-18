@@ -6,11 +6,13 @@ package main
 // tags and cover, beside the main thread, laid out as Export layout asks
 // (#550). internal/app's Downloads.Export makes the copies. A toast tells
 // how far it came, with Stop, and then how it went, with a way to the
-// files.
+// files. A phone, where no folder can be chosen, has the system's picker
+// save each copy instead (exportToPicker).
 
 import (
 	"context"
 	"errors"
+	"log"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -75,7 +77,8 @@ func (s *shell) exportPicked(c *ui.Context, tracks []media.Track) {
 // exportTracks asks for a folder, and exports there those of tracks that
 // are downloaded or on this computer: from the page of a playlist or a
 // mix, in a folder of its name while Export layout lays them out by
-// playlist.
+// playlist. A phone has the picker save each instead, one export at a
+// time.
 func (s *shell) exportTracks(tracks []media.Track) {
 	var out []media.Track
 	for _, t := range tracks {
@@ -89,7 +92,9 @@ func (s *shell) exportTracks(tracks []media.Track) {
 	}
 	playlist := s.exportPlaylist()
 	if onPhone {
-		s.exportToPicker(out, playlist)
+		if !s.phoneExport {
+			s.exportToPicker(out, playlist)
+		}
 		return
 	}
 	go func() {
@@ -197,23 +202,40 @@ func (s *shell) exported(id string, tracks []media.Track, dir string, res app.Ex
 // aren't asked for. The temporary files go as each answer comes. The
 // exports share their lookups, so an album's page is asked for once, and
 // none after two failed in a row, as when a computer exports them all.
+// One runs at a time, and a toast tells which track it is at, with Stop,
+// which ends it before the next, as on a computer (#1379).
 func (s *shell) exportToPicker(tracks []media.Track, playlist string) {
+	s.phoneExport = true
+	id := "export-" + count(int(exports.Add(1)))
+	var stopped atomic.Bool
+	stop := func() { stopped.Store(true) }
 	go func() {
 		var saved int
 		var failed []app.ExportFailure
 		lookups := &app.ExportLookups{}
-		for _, t := range tracks {
-			name, err := s.exportOnePhone(t, playlist, lookups)
+		for i, t := range tracks {
+			if stopped.Load() {
+				break
+			}
+			s.update(func() {
+				s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.ExportProgress(i+1, len(tracks)), Timeout: -1,
+					Action: locales.ExportStop(), OnAction: stop})
+			})
+			kept, canceled, err := s.exportOnePhone(t, playlist, lookups)
 			if err != nil {
 				failed = append(failed, app.ExportFailure{Track: t, Err: err})
 				continue
 			}
-			if name == "" {
+			if kept {
+				saved++
+			}
+			if canceled {
 				break
 			}
-			saved++
 		}
 		s.update(func() {
+			s.phoneExport = false
+			s.closeToasts = append(s.closeToasts, id)
 			if saved > 0 {
 				what := exportNoun(tracks)
 				if saved < len(tracks) {
@@ -234,30 +256,44 @@ func (s *shell) exportToPicker(tracks []media.Track, playlist string) {
 }
 
 // exportOnePhone writes the export of t in a temporary folder, going on
-// with lookups, hands it to the system's picker, and removes it: the name
-// it was written under, or "" when the user canceled.
-func (s *shell) exportOnePhone(t media.Track, playlist string, lookups *app.ExportLookups) (string, error) {
+// with lookups, hands it to the system's picker, then its .lrc file when
+// the settings ask for one, and removes them: whether the song was saved,
+// and whether the user canceled a picker. Its copy is named as one
+// folder names it, "Artist - Title", whatever Export layout asks: the
+// picker saves a file, without the folders a layout puts it in (#1379).
+func (s *shell) exportOnePhone(t media.Track, playlist string, lookups *app.ExportLookups) (saved, canceled bool, err error) {
 	dir, err := os.MkdirTemp("", "mixmusic-export-")
 	if err != nil {
-		return "", err
+		return false, false, err
 	}
 	defer os.RemoveAll(dir)
 	res := s.svc.Downloads.Export(context.Background(), []media.Track{t}, dir, app.ExportOptions{
-		Album:    func(ctx context.Context, id string) (media.Album, error) { return exportAlbum(s, ctx, id) },
-		Playlist: playlist,
-		Lookups:  lookups,
+		Album:     func(ctx context.Context, id string) (media.Album, error) { return exportAlbum(s, ctx, id) },
+		Playlist:  playlist,
+		Lookups:   lookups,
+		OneFolder: true,
 	})
 	if len(res.Failed) > 0 {
-		return "", res.Failed[0].Err
+		return false, false, res.Failed[0].Err
 	}
 	files := append(res.Files, res.There...)
 	if len(files) == 0 {
-		return "", errors.New("nothing was written")
+		return false, false, errors.New("nothing was written")
 	}
-	name := filepath.Base(files[0])
-	saved, err := saveCopy(files[0], name)
-	if err != nil || saved == "" {
-		return "", err
+	where, err := saveCopy(files[0], filepath.Base(files[0]))
+	if err != nil || where == "" {
+		return false, err == nil, err
 	}
-	return name, nil
+	for _, lrc := range res.LRC {
+		where, err := saveCopy(lrc, filepath.Base(lrc))
+		if err != nil {
+			// The song is saved: its lyrics are in its tags all the same.
+			log.Printf("mixmusic: saving the .lrc file of %s: %v", t.ID, err)
+			continue
+		}
+		if where == "" {
+			return true, true, nil
+		}
+	}
+	return true, false, nil
 }

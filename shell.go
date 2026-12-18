@@ -286,6 +286,10 @@ func (s *shell) toasts(c *ui.Context) {
 		c.AddToast(t)
 	}
 	s.keyedToasts = s.keyedToasts[:0]
+	for _, id := range s.closeToasts {
+		c.CloseToast(id)
+	}
+	s.closeToasts = s.closeToasts[:0]
 }
 
 // actionToast is a toast with an action, as "use it" once a theme

@@ -140,7 +140,12 @@ type shell struct {
 	hiding       filterMemo
 	actionToasts []actionToast
 	keyedToasts  []ui.Toast
-	stop         []func()
+	// closeToasts are the IDs of toasts to close, as a phone's export's
+	// once it ends (#1379).
+	closeToasts []string
+	// phoneExport is set while a phone's export runs: one runs at a time.
+	phoneExport bool
+	stop        []func()
 	// clearingCovers is set while the covers kept on disk are removed.
 	clearingCovers bool
 	// pending holds what update ran without a window, which pendingMu

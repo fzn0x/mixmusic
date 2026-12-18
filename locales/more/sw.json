@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Vipakuliwa vilivyo katika {folder} haviwezi kusomwa: {error}",
   "downloadsHoldWiFi": "Inasubiri Wi-Fi, kama ilivyowekwa katika Mipangilio › Uchezaji",
   "downloadsLikedSongs": "Nyimbo ulizopenda",
+  "downloadsMarkCached": "Imehifadhiwa kwenye akiba ya nje ya mtandao",
+  "downloadsMarkCachedMerged": "Imehifadhiwa kwenye akiba ya nje ya mtandao katika folda ya vipakuliwa",
   "downloadsMarkDone": "Imepakuliwa",
   "downloadsMarkFailed": "Imeshindwa kupakua: {reason}",
   "downloadsMarkProgress": "Inapakua, {percent}%",

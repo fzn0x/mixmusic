@@ -5,6 +5,7 @@ package app
 import (
 	"context"
 	"path/filepath"
+	"sync"
 
 	"github.com/egoist/mygo"
 
@@ -20,6 +21,7 @@ type Downloads struct{ a *App }
 // openDownloads opens the downloads in the folder of the settings, else
 // opts.DownloadsDir, else the data folder's.
 func (a *App) openDownloads(folder string) {
+	a.stopDownloadsWatch()
 	// A folder the user chose must be there: it may be on a drive that
 	// isn't plugged in.
 	chosen := folder != ""
@@ -31,7 +33,58 @@ func (a *App) openDownloads(folder string) {
 		Hides: a.hidesExplicit, Done: a.downloadDone, Language: a.audioLanguage}
 	a.downloads = downloads.Open(folder, o)
 	a.proxy.Kept = a.downloads
+	a.watchDownloads(a.downloads)
 	keepOutOfBackup(folder)
+}
+
+// watchDownloads invalidates the offline cache snapshot when dl's snapshot
+// version changes while sharing the downloads audio folder. A promoted cache
+// file stays at the same path and enters the downloads index right after
+// Cache.Take; Version ignores per-tick progress updates.
+func (a *App) watchDownloads(dl *downloads.Manager) {
+	var (
+		mu          sync.Mutex
+		lastVersion = dl.Snapshot().Version()
+		stopped     bool
+	)
+	cancel := dl.Watch(func() {
+		mu.Lock()
+		defer mu.Unlock()
+		if stopped {
+			return
+		}
+		v := dl.Snapshot().Version()
+		if v <= lastVersion {
+			return
+		}
+		lastVersion = v
+		if a.cache != nil && a.settings != nil && a.settings.Get().Clean().CacheWithDownloads {
+			a.cache.Invalidate()
+		}
+	})
+	stop := func() {
+		cancel()
+		mu.Lock()
+		stopped = true
+		mu.Unlock()
+	}
+	a.mu.Lock()
+	prev := a.stopDownloads
+	a.stopDownloads = stop
+	a.mu.Unlock()
+	if prev != nil {
+		prev()
+	}
+}
+
+func (a *App) stopDownloadsWatch() {
+	a.mu.Lock()
+	stop := a.stopDownloads
+	a.stopDownloads = nil
+	a.mu.Unlock()
+	if stop != nil {
+		stop()
+	}
 }
 
 // hidesExplicit reports whether the settings hide t, an explicit song or

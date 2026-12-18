@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Kaustas {folder} olevaid allalaadimisi ei saa lugeda: {error}",
   "downloadsHoldWiFi": "Ootab Wi-Fi-t, nagu jaotises Seaded › Esitus määratud",
   "downloadsLikedSongs": "Meeldivad laulud",
+  "downloadsMarkCached": "Võrguühenduseta vahemälus",
+  "downloadsMarkCachedMerged": "Võrguühenduseta vahemälus allalaadimiste kaustas",
   "downloadsMarkDone": "Alla laaditud",
   "downloadsMarkFailed": "Allalaadimine ebaõnnestus: {reason}",
   "downloadsMarkProgress": "Allalaadimine, {percent}%",

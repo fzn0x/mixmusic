@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Nie można odczytać pobranych plików w {folder}: {error}",
   "downloadsHoldWiFi": "Oczekiwanie na Wi-Fi, zgodnie z ustawieniem w Ustawienia › Odtwarzanie",
   "downloadsLikedSongs": "Polubione piosenki",
+  "downloadsMarkCached": "W pamięci podręcznej offline",
+  "downloadsMarkCachedMerged": "W pamięci podręcznej offline w folderze pobrań",
   "downloadsMarkDone": "Pobrano",
   "downloadsMarkFailed": "Nie udało się pobrać: {reason}",
   "downloadsMarkProgress": "Pobieranie, {percent}%",

@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Nedlastingene i {folder} kan ikke leses: {error}",
   "downloadsHoldWiFi": "Venter på Wi-Fi, slik det er stilt inn under Innstillinger › Avspilling",
   "downloadsLikedSongs": "Likte låter",
+  "downloadsMarkCached": "Hurtigbufret frakoblet",
+  "downloadsMarkCachedMerged": "Hurtigbufret frakoblet i nedlastingsmappen",
   "downloadsMarkDone": "Lastet ned",
   "downloadsMarkFailed": "Kunne ikke laste ned: {reason}",
   "downloadsMarkProgress": "Laster ned, {percent} %",

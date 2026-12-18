@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "በ{folder} ውስጥ ያሉ ውርዶች ሊነበቡ አይችሉም፦ {error}",
   "downloadsHoldWiFi": "በቅንብሮች › መልሶ ማጫወት እንደተዘጋጀው Wi-Fiን በመጠበቅ ላይ",
   "downloadsLikedSongs": "የተወደዱ ዘፈኖች",
+  "downloadsMarkCached": "ከመስመር ውጭ በመሸጎጫ ተቀምጧል",
+  "downloadsMarkCachedMerged": "ከመስመር ውጭ በውርዶች አቃፊ ውስጥ በመሸጎጫ ተቀምጧል",
   "downloadsMarkDone": "ወርዷል",
   "downloadsMarkFailed": "ማውረድ አልተቻለም፦ {reason}",
   "downloadsMarkProgress": "በማውረድ ላይ፣ {percent}%",

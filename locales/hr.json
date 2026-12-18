@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Preuzimanja u mapi {folder} nije moguće pročitati: {error}",
   "downloadsHoldWiFi": "Čeka se Wi-Fi, kako je postavljeno u Postavke › Reprodukcija",
   "downloadsLikedSongs": "Pjesme koje mi se sviđaju",
+  "downloadsMarkCached": "Predmemorirano izvan mreže",
+  "downloadsMarkCachedMerged": "Predmemorirano izvan mreže u mapi preuzimanja",
   "downloadsMarkDone": "Preuzeto",
   "downloadsMarkFailed": "Preuzimanje nije uspjelo: {reason}",
   "downloadsMarkProgress": "Preuzimanje, {percent} %",

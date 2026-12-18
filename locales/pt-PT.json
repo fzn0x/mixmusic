@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Não é possível ler as transferências em {folder}: {error}",
   "downloadsHoldWiFi": "A aguardar Wi-Fi, como definido em Definições › Reprodução",
   "downloadsLikedSongs": "Músicas de que gosta",
+  "downloadsMarkCached": "Em cache offline",
+  "downloadsMarkCachedMerged": "Em cache offline na pasta de transferências",
   "downloadsMarkDone": "Transferido",
   "downloadsMarkFailed": "Não foi possível transferir: {reason}",
   "downloadsMarkProgress": "A transferir, {percent}%",

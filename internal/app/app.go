@@ -456,6 +456,9 @@ type App struct {
 	flushers []*func()
 	// stopWatch stops the watch of settings.json, as MixMusic quits.
 	stopWatch context.CancelFunc
+	// stopDownloads stops the downloads watcher that invalidates the cache
+	// snapshot when merged with downloads.
+	stopDownloads func()
 
 	// fileMu guards file, what the windows are told of settings.json;
 	// watcher is its watch, while one runs.

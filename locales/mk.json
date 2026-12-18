@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Преземањата во {folder} не можат да се прочитаат: {error}",
   "downloadsHoldWiFi": "Се чека Wi-Fi, како што е поставено во „Поставки › Пуштање“",
   "downloadsLikedSongs": "Омилени песни",
+  "downloadsMarkCached": "Кеширано офлајн",
+  "downloadsMarkCachedMerged": "Кеширано офлајн во папката за преземања",
   "downloadsMarkDone": "Преземено",
   "downloadsMarkFailed": "Не успеа преземањето: {reason}",
   "downloadsMarkProgress": "Се презема, {percent}%",

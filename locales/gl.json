@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Non se poden ler as descargas de {folder}: {error}",
   "downloadsHoldWiFi": "Agardando unha wifi, como se indicou en Configuración › Reprodución",
   "downloadsLikedSongs": "Cancións que che gustan",
+  "downloadsMarkCached": "Na caché sen conexión",
+  "downloadsMarkCachedMerged": "Na caché sen conexión no cartafol de descargas",
   "downloadsMarkDone": "Descargada",
   "downloadsMarkFailed": "Non se puido descargar: {reason}",
   "downloadsMarkProgress": "Descargando, {percent}%",

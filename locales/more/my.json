@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "{folder} ရှိ ဒေါင်းလုဒ်များကို ဖတ်၍ မရပါ - {error}",
   "downloadsHoldWiFi": "ဆက်တင်များ › ဖွင့်ခြင်း တွင် သတ်မှတ်ထားသည့်အတိုင်း Wi-Fi ကို စောင့်နေသည်",
   "downloadsLikedSongs": "ကြိုက်ထားသော သီချင်းများ",
+  "downloadsMarkCached": "အော့ဖ်လိုင်းကက်ရှ်တွင် သိမ်းထားသည်",
+  "downloadsMarkCachedMerged": "ဒေါင်းလုဒ်ဖိုဒါတွင် အော့ဖ်လိုင်းကက်ရှ်ဖြင့် သိမ်းထားသည်",
   "downloadsMarkDone": "ဒေါင်းလုဒ်လုပ်ပြီး",
   "downloadsMarkFailed": "ဒေါင်းလုဒ်လုပ်၍ မရပါ - {reason}",
   "downloadsMarkProgress": "ဒေါင်းလုဒ်လုပ်နေသည်၊ {percent}%",

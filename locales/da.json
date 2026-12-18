@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Dine downloads i {folder} kan ikke læses: {error}",
   "downloadsHoldWiFi": "Venter på Wi-Fi, som valgt under Indstillinger › Afspilning",
   "downloadsLikedSongs": "Likede sange",
+  "downloadsMarkCached": "Gemt i cache offline",
+  "downloadsMarkCachedMerged": "Gemt i cache offline i mappen med downloads",
   "downloadsMarkDone": "Downloadet",
   "downloadsMarkFailed": "Kunne ikke downloade: {reason}",
   "downloadsMarkProgress": "Downloader, {percent} %",

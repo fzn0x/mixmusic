@@ -26,6 +26,8 @@ type trackListOptions struct {
 	// search of the library (#922).
 	where func(t media.Track) string
 	empty string
+	// markRoom reserves the offline-mark column when any near row shows a mark.
+	markRoom bool
 }
 
 // trackList lists tracks: number or art, title and artists, album, source,
@@ -44,6 +46,7 @@ func (s *shell) trackList(c *ui.Context, key string, tracks []media.Track, o tra
 	list := ui.Column(c.Key(key))
 	s.pickList(list, key, tracks)
 	from, to := s.nearRows(c, key, list, len(tracks), s.lk.row)
+	o.markRoom = s.downloadMarkRoom(tracks[from:to], cur.Track.ID, hasCur)
 	list.Children(func() {
 		// The rows far from the view take their room, and build nothing.
 		if from > 0 {
@@ -264,7 +267,7 @@ func (s *shell) trackRowBody(c *ui.Context, key string, i int, t media.Track, tr
 				Width(88).TextAlign(ui.End).Shrink(0)
 		}
 		s.sourceMark(c, t.Source, current)
-		s.downloadMark(c, key+"-dl-"+count(i), t, current)
+		s.downloadMarkWith(c, key+"-dl-"+count(i), t, current, offlineMarkOptions{reserve: o.markRoom})
 		// The thumb takes the heart's place on a disliked song. A phone
 		// keeps no room for a heart it doesn't show: a finger likes with a
 		// swipe (#912), and the title needs the room.

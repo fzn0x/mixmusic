@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Unduhan di {folder} tidak bisa dibaca: {error}",
   "downloadsHoldWiFi": "Menunggu Wi-Fi, sesuai yang diatur di Pengaturan › Pemutaran",
   "downloadsLikedSongs": "Lagu yang disukai",
+  "downloadsMarkCached": "Tersimpan di cache luring",
+  "downloadsMarkCachedMerged": "Tersimpan di cache luring di folder unduhan",
   "downloadsMarkDone": "Terunduh",
   "downloadsMarkFailed": "Tidak bisa mengunduh: {reason}",
   "downloadsMarkProgress": "Mengunduh, {percent}%",

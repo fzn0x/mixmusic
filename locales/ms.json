@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Muat turun dalam {folder} tidak dapat dibaca: {error}",
   "downloadsHoldWiFi": "Menunggu Wi-Fi, seperti yang ditetapkan dalam Tetapan › Main balik",
   "downloadsLikedSongs": "Lagu disukai",
+  "downloadsMarkCached": "Dicache luar talian",
+  "downloadsMarkCachedMerged": "Dicache luar talian dalam folder muat turun",
   "downloadsMarkDone": "Dimuat turun",
   "downloadsMarkFailed": "Tidak dapat memuat turun: {reason}",
   "downloadsMarkProgress": "Memuat turun, {percent}%",

@@ -5054,6 +5054,14 @@
   "@downloadsLikedSongs": {
     "description": "The title of the download of the liked songs, on the downloads page and in its notices."
   },
+  "downloadsMarkCached": "Cached offline",
+  "@downloadsMarkCached": {
+    "description": "Mark on a track's row and its tooltip when kept in the offline cache."
+  },
+  "downloadsMarkCachedMerged": "Cached offline in downloads folder",
+  "@downloadsMarkCachedMerged": {
+    "description": "Mark on a track's row and its tooltip when kept in the offline cache while merged with downloads."
+  },
   "downloadsMarkDone": "Downloaded",
   "@downloadsMarkDone": {
     "description": "Mark on a track's row and its tooltip."

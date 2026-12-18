@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "อ่านการดาวน์โหลดใน {folder} ไม่ได้: {error}",
   "downloadsHoldWiFi": "กำลังรอ Wi-Fi ตามที่ตั้งไว้ในการตั้งค่า › การเล่น",
   "downloadsLikedSongs": "เพลงที่ถูกใจ",
+  "downloadsMarkCached": "แคชไว้แบบออฟไลน์แล้ว",
+  "downloadsMarkCachedMerged": "แคชไว้แบบออฟไลน์ในโฟลเดอร์ดาวน์โหลด",
   "downloadsMarkDone": "ดาวน์โหลดแล้ว",
   "downloadsMarkFailed": "ดาวน์โหลดไม่ได้: {reason}",
   "downloadsMarkProgress": "กำลังดาวน์โหลด {percent}%",

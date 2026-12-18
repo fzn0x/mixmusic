@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Kansion {folder} latauksia ei voi lukea: {error}",
   "downloadsHoldWiFi": "Odotetaan Wi-Fi-yhteyttä, kuten kohdassa Asetukset › Toisto on asetettu",
   "downloadsLikedSongs": "Tykätyt kappaleet",
+  "downloadsMarkCached": "Välimuistissa ilman verkkoa",
+  "downloadsMarkCachedMerged": "Välimuistissa ilman verkkoa latauskansiossa",
   "downloadsMarkDone": "Ladattu",
   "downloadsMarkFailed": "Lataus ei onnistunut: {reason}",
   "downloadsMarkProgress": "Ladataan, {percent} %",

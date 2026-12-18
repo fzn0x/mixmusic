@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Lejupielādes mapē {folder} nevar nolasīt: {error}",
   "downloadsHoldWiFi": "Gaida Wi-Fi, kā iestatīts sadaļā Iestatījumi › Atskaņošana",
   "downloadsLikedSongs": "Dziesmas, kas patīk",
+  "downloadsMarkCached": "Kešatmiņā bezsaistē",
+  "downloadsMarkCachedMerged": "Kešatmiņā bezsaistē lejupielāžu mapē",
   "downloadsMarkDone": "Lejupielādēts",
   "downloadsMarkFailed": "Neizdevās lejupielādēt: {reason}",
   "downloadsMarkProgress": "Lejupielādē, {percent}%",

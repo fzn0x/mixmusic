@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "{folder} හි බාගැනීම් කියවිය නොහැක: {error}",
   "downloadsHoldWiFi": "සැකසීම් › වාදනය හි සකසා ඇති පරිදි, Wi-Fi සඳහා රැඳී සිටී",
   "downloadsLikedSongs": "කැමති ගීත",
+  "downloadsMarkCached": "නොබැඳි හැඹිලියේ සුරකින ලදී",
+  "downloadsMarkCachedMerged": "බාගැනීම් ෆෝල්ඩරයේ නොබැඳි හැඹිලියේ සුරකින ලදී",
   "downloadsMarkDone": "බාගන්නා ලදී",
   "downloadsMarkFailed": "බාගත නොහැකි විය: {reason}",
   "downloadsMarkProgress": "බාගනිමින්, {percent}%",

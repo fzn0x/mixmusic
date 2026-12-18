@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "{folder} എന്നതിലെ ഡൗൺലോഡുകൾ വായിക്കാനാകുന്നില്ല: {error}",
   "downloadsHoldWiFi": "ക്രമീകരണങ്ങൾ › പ്ലേബാക്ക് എന്നതിൽ സജ്ജമാക്കിയതുപോലെ, വൈഫൈക്കായി കാത്തിരിക്കുന്നു",
   "downloadsLikedSongs": "ലൈക്ക് ചെയ്ത പാട്ടുകൾ",
+  "downloadsMarkCached": "ഓഫ്‌ലൈൻ കാഷെയിൽ സംരക്ഷിച്ചു",
+  "downloadsMarkCachedMerged": "ഡൗൺലോഡ് ഫോൾഡറിൽ ഓഫ്‌ലൈൻ കാഷെയിൽ സംരക്ഷിച്ചു",
   "downloadsMarkDone": "ഡൗൺലോഡ് ചെയ്തു",
   "downloadsMarkFailed": "ഡൗൺലോഡ് ചെയ്യാനായില്ല: {reason}",
   "downloadsMarkProgress": "ഡൗൺലോഡ് ചെയ്യുന്നു, {percent}%",

@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Endirmələri oxumaq olmur ({folder}): {error}",
   "downloadsHoldWiFi": "Ayarlar › Oxutma bölməsində seçildiyi kimi, Wi-Fi gözlənilir",
   "downloadsLikedSongs": "Bəyənilən mahnılar",
+  "downloadsMarkCached": "Oflayn keşdə saxlanılıb",
+  "downloadsMarkCachedMerged": "Endirmələr qovluğunda oflayn keşdə saxlanılıb",
   "downloadsMarkDone": "Endirilib",
   "downloadsMarkFailed": "Endirmək alınmadı: {reason}",
   "downloadsMarkProgress": "Endirilir, {percent}%",

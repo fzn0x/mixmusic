@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "{folder} मा भएका डाउनलोडहरू पढ्न सकिँदैन: {error}",
   "downloadsHoldWiFi": "सेटिङहरू › प्लेब्याकमा सेट गरिएअनुसार, Wi-Fi पर्खँदै",
   "downloadsLikedSongs": "मन परेका गीतहरू",
+  "downloadsMarkCached": "अफलाइन क्यासमा सुरक्षित",
+  "downloadsMarkCachedMerged": "डाउनलोड फोल्डरमा अफलाइन क्यासमा सुरक्षित",
   "downloadsMarkDone": "डाउनलोड भयो",
   "downloadsMarkFailed": "डाउनलोड गर्न सकिएन: {reason}",
   "downloadsMarkProgress": "डाउनलोड हुँदैछ, {percent}%",

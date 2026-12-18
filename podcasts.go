@@ -335,6 +335,8 @@ type episodeListOptions struct {
 	// the list shows some of them, or in another order: a show's page,
 	// searched (podcastview.go).
 	all []media.Track
+	// markRoom reserves the offline-mark column when any near row shows a mark.
+	markRoom bool
 }
 
 // episodeList lists episodes: their artwork, title, day, length and what
@@ -349,6 +351,7 @@ func (s *shell) episodeList(c *ui.Context, key string, episodes []media.Track, o
 	cur, hasCur := s.st.Current()
 	list := ui.Column(c.Key(key))
 	from, to := s.nearRows(c, key, list, len(episodes), row)
+	o.markRoom = s.downloadMarkRoom(episodes[from:to], cur.Track.ID, hasCur)
 	now := time.Now()
 	list.Children(func() {
 		if from > 0 {
@@ -429,7 +432,7 @@ func (s *shell) episodeRow(c *ui.Context, key string, i int, episodes []media.Tr
 			ui.Text(c, s.episodeLine(t, o.show, now)).FontSize(k.smallSize()).TextColor(sub).SingleLine().MinWidth(0)
 		})
 		s.sourceMark(c, t.Source, current)
-		s.downloadMark(c, key+"-dl-"+count(i), t, current)
+		s.downloadMarkWith(c, key+"-dl-"+count(i), t, current, offlineMarkOptions{reserve: o.markRoom})
 		duration := ""
 		if t.DurationMs > 0 {
 			duration = clockLength(ms(t.DurationMs))

@@ -21,6 +21,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -313,17 +314,86 @@ func (s *shell) downloadPlaylist(id string) {
 	}()
 }
 
-// downloadMark tells, after a track's source mark, where its download is:
-// downloaded, waiting, downloading as a ring that fills, or failed, with
-// the reason in its label and tooltip. It takes its room in every row
-// while the downloads hold anything, so that the columns stay in line, and
+// offlineMarkOptions adjust how downloadMarkWith reserves space. Its zero
+// value reserves the 14 px column only when downloads hold at least one track.
+type offlineMarkOptions struct {
+	// reserve keeps the 14 px column on rows with no offline mark even while
+	// downloads are empty, so columnar lists stay aligned when another nearby
+	// row is cached.
+	reserve bool
+}
+
+// downloadMark tells, after a track's source mark, where its offline copy is:
+// downloaded, waiting, downloading as a ring that fills, failed, or cached
+// offline. It takes its room in every row while downloads hold anything, and
 // none otherwise.
 func (s *shell) downloadMark(c *ui.Context, key string, t media.Track, on bool) {
-	if !s.kept.Any() {
+	s.downloadMarkWith(c, key, t, on, offlineMarkOptions{})
+}
+
+// downloadMarkWith is downloadMark with extra column-reservation options.
+func (s *shell) downloadMarkWith(c *ui.Context, key string, t media.Track, on bool, o offlineMarkOptions) {
+	var now *player.Source
+	if on {
+		now = s.playingSource(t)
+	}
+	s.drawOfflineMark(c, key, t, now, on, o.reserve || s.kept.Any())
+}
+
+// downloadMarkInline draws the same offline mark as downloadMark without
+// reserving space when the track has no download or cache status.
+func (s *shell) downloadMarkInline(c *ui.Context, key string, t media.Track, on bool) {
+	s.drawOfflineMark(c, key, t, s.playingSource(t), on, false)
+}
+
+// downloadMarkRoom reports whether a columnar list showing tracks should
+// reserve the offline-mark column: always when downloads exist, and otherwise
+// only when at least one track in tracks has an offline mark.
+func (s *shell) downloadMarkRoom(tracks []media.Track, curID string, hasCur bool) bool {
+	if s.kept.Any() {
+		return true
+	}
+	if !s.cacheSnap.Any() {
+		return false
+	}
+	for _, t := range tracks {
+		var now *player.Source
+		if hasCur && curID == t.ID {
+			now = s.playingSource(t)
+		}
+		st, sharedDone, cachedDone := s.offlineMark(t, now)
+		if st.Kind != downloads.None || sharedDone || cachedDone {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *shell) offlineMark(t media.Track, now *player.Source) (st downloads.TrackState, sharedDone, cachedDone bool) {
+	st = s.kept.State(t.ID)
+	if st.Kind != downloads.None {
+		return st, false, false
+	}
+	audioKey, cacheKey := s.svc.System.TrackCacheKeys(t, now, s.cacheSnap, s.set)
+	switch {
+	case audioKey != "" && s.kept.HasVideo(audioKey):
+		return st, true, false
+	case cacheKey != "" && s.cacheSnap.Has(cacheKey):
+		return st, false, true
+	default:
+		return st, false, false
+	}
+}
+
+func (s *shell) drawOfflineMark(c *ui.Context, key string, t media.Track, now *player.Source, on, reserve bool) {
+	if !s.kept.Any() && !s.cacheSnap.Any() {
+		return
+	}
+	st, sharedDone, cachedDone := s.offlineMark(t, now)
+	if !reserve && st.Kind == downloads.None && !sharedDone && !cachedDone {
 		return
 	}
 	k := &s.lk
-	st := s.kept.State(t.ID)
 	box := ui.Box(c.Key(key)).Size(14, 14).Shrink(0).Center()
 	// The current row is flooded with the accent, or, with tonal controls,
 	// filled quieter: the mark takes the inks that read there, as the
@@ -335,18 +405,18 @@ func (s *shell) downloadMark(c *ui.Context, key string, t media.Track, on bool) 
 	case on:
 		ink, track, accent, danger = k.accentText, k.accentText.Alpha(0.4), k.accentText, k.accentText
 	}
-	switch st.Kind {
-	case downloads.Done:
+	switch {
+	case st.Kind == downloads.Done:
 		box.Label(locales.DownloadsMarkDone()).Tooltip(locales.DownloadsMarkDone()).Children(func() {
 			ui.Icon(c, icon("download")).FontSize(13).TextColor(ink)
 		})
-	case downloads.Waiting:
+	case st.Kind == downloads.Waiting:
 		box.Label(locales.DownloadsMarkWaiting()).Tooltip(locales.DownloadsMarkWaiting()).Draw(func(p *ui.Painter, r ui.Rect) {
 			var ring ui.Path
 			ring.Circle(r.X+7, r.Y+7, 5.5)
 			p.StrokePath(&ring, 1.5, track)
 		})
-	case downloads.Downloading:
+	case st.Kind == downloads.Downloading:
 		label := locales.DownloadsDownloading()
 		if st.Progress >= 0 {
 			label = locales.DownloadsMarkProgress(int(math.Round(st.Progress * 100)))
@@ -360,10 +430,22 @@ func (s *shell) downloadMark(c *ui.Context, key string, t media.Track, on bool) 
 			arc.Trim(0, v)
 			p.StrokePath(&arc, 1.5, accent)
 		})
-	case downloads.Failed:
+	case st.Kind == downloads.Failed:
 		label := locales.DownloadsMarkFailed(downloadReason(st.Reason, st.Why))
 		box.Label(label).Tooltip(label).Children(func() {
 			ui.Icon(c, icon("alert")).FontSize(13).TextColor(danger)
+		})
+	case sharedDone:
+		box.Label(locales.DownloadsMarkDone()).Tooltip(locales.DownloadsMarkDone()).Children(func() {
+			ui.Icon(c, icon("download")).FontSize(13).TextColor(ink.Alpha(0.8))
+		})
+	case cachedDone:
+		label := locales.DownloadsMarkCached()
+		if s.set.CacheWithDownloads {
+			label = locales.DownloadsMarkCachedMerged()
+		}
+		box.Label(label).Tooltip(label).Children(func() {
+			ui.Icon(c, icon("cached")).FontSize(13).TextColor(ink.Alpha(0.8))
 		})
 	}
 }

@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "ჩამოტვირთვები საქაღალდეში „{folder}“ ვერ იკითხება: {error}",
   "downloadsHoldWiFi": "ელოდება Wi-Fi-ს, როგორც დაყენებულია აქ: პარამეტრები › დაკვრა",
   "downloadsLikedSongs": "მოწონებული სიმღერები",
+  "downloadsMarkCached": "ოფლაინ კეშშია",
+  "downloadsMarkCachedMerged": "ოფლაინ კეშშია ჩამოტვირთვების საქაღალდეში",
   "downloadsMarkDone": "ჩამოტვირთულია",
   "downloadsMarkFailed": "ვერ ჩამოიტვირთა: {reason}",
   "downloadsMarkProgress": "იტვირთება, {percent}%",

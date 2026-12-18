@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "{folder}のダウンロードを読み取れません: {error}",
   "downloadsHoldWiFi": "「設定 › 再生」の設定に従い、Wi-Fiを待っています",
   "downloadsLikedSongs": "いいねした曲",
+  "downloadsMarkCached": "オフラインキャッシュ済み",
+  "downloadsMarkCachedMerged": "ダウンロードフォルダーにオフラインキャッシュ済み",
   "downloadsMarkDone": "ダウンロード済み",
   "downloadsMarkFailed": "ダウンロードできませんでした: {reason}",
   "downloadsMarkProgress": "ダウンロード中、{percent}%",

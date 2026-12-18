@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "دانلودهای {folder} خوانده نمی‌شوند: {error}",
   "downloadsHoldWiFi": "در انتظار Wi-Fi، طبق آنچه در تنظیمات › پخش تعیین شده است",
   "downloadsLikedSongs": "آهنگ‌های پسندیده",
+  "downloadsMarkCached": "ذخیره‌شده در حافظه پنهان آفلاین",
+  "downloadsMarkCachedMerged": "ذخیره‌شده در حافظه پنهان آفلاین در پوشه دانلودها",
   "downloadsMarkDone": "دانلودشده",
   "downloadsMarkFailed": "دانلود نشد: {reason}",
   "downloadsMarkProgress": "در حال دانلود، {percent}%",

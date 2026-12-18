@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Prenosov v {folder} ni mogoče prebrati: {error}",
   "downloadsHoldWiFi": "Čakanje na Wi-Fi, kot je nastavljeno v Nastavitve › Predvajanje",
   "downloadsLikedSongs": "Všečkane pesmi",
+  "downloadsMarkCached": "V predpomnilniku brez povezave",
+  "downloadsMarkCachedMerged": "V predpomnilniku brez povezave v mapi prenosov",
   "downloadsMarkDone": "Preneseno",
   "downloadsMarkFailed": "Prenos ni uspel: {reason}",
   "downloadsMarkProgress": "Prenašanje, {percent} %",

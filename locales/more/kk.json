@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "{folder} қалтасындағы жүктелген файлдарды оқу мүмкін емес: {error}",
   "downloadsHoldWiFi": "Параметрлер › Ойнату бөлімінде орнатылғандай, Wi-Fi күтілуде",
   "downloadsLikedSongs": "Ұнатқан әндер",
+  "downloadsMarkCached": "Офлайн кэште сақталған",
+  "downloadsMarkCachedMerged": "Жүктеулер қалтасында офлайн кэште сақталған",
   "downloadsMarkDone": "Жүктелді",
   "downloadsMarkFailed": "Жүктеп алу мүмкін болмады: {reason}",
   "downloadsMarkProgress": "Жүктелуде, {percent}%",

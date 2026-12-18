@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "{folder} ನಲ್ಲಿರುವ ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು ಓದಲು ಸಾಧ್ಯವಿಲ್ಲ: {error}",
   "downloadsHoldWiFi": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು › ಪ್ಲೇಬ್ಯಾಕ್ ನಲ್ಲಿ ಹೊಂದಿಸಿದಂತೆ, ವೈ-ಫೈಗಾಗಿ ಕಾಯುತ್ತಿದೆ",
   "downloadsLikedSongs": "ಲೈಕ್ ಮಾಡಿದ ಹಾಡುಗಳು",
+  "downloadsMarkCached": "ಆಫ್‌ಲೈನ್ ಕ್ಯಾಶ್‌ನಲ್ಲಿ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ",
+  "downloadsMarkCachedMerged": "ಡೌನ್‌ಲೋಡ್‌ಗಳ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಆಫ್‌ಲೈನ್ ಕ್ಯಾಶ್‌ನಲ್ಲಿ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ",
   "downloadsMarkDone": "ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ",
   "downloadsMarkFailed": "ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {reason}",
   "downloadsMarkProgress": "ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ, {percent}%",

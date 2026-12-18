@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Không đọc được các bản tải xuống trong {folder}: {error}",
   "downloadsHoldWiFi": "Đang chờ Wi-Fi, như đã đặt trong Cài đặt › Phát nhạc",
   "downloadsLikedSongs": "Bài hát đã thích",
+  "downloadsMarkCached": "Đã lưu vào bộ nhớ đệm ngoại tuyến",
+  "downloadsMarkCachedMerged": "Đã lưu vào bộ nhớ đệm ngoại tuyến trong thư mục tải xuống",
   "downloadsMarkDone": "Đã tải xuống",
   "downloadsMarkFailed": "Không tải xuống được: {reason}",
   "downloadsMarkProgress": "Đang tải xuống, {percent}%",

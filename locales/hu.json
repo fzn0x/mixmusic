@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "A(z) {folder} mappában lévő letöltések nem olvashatók: {error}",
   "downloadsHoldWiFi": "Várakozás Wi-Fi-re, a Beállítások › Lejátszás beállítása szerint",
   "downloadsLikedSongs": "Kedvelt dalok",
+  "downloadsMarkCached": "Offline gyorsítótárban",
+  "downloadsMarkCachedMerged": "Offline gyorsítótárban a letöltések mappájában",
   "downloadsMarkDone": "Letöltve",
   "downloadsMarkFailed": "A letöltés nem sikerült: {reason}",
   "downloadsMarkProgress": "Letöltés, {percent}%",

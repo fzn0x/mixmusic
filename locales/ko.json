@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "{folder}의 다운로드를 읽을 수 없습니다: {error}",
   "downloadsHoldWiFi": "설정 › 재생에서 지정한 대로 와이파이를 기다리는 중",
   "downloadsLikedSongs": "좋아요 표시한 곡",
+  "downloadsMarkCached": "오프라인 캐시됨",
+  "downloadsMarkCachedMerged": "다운로드 폴더에 오프라인 캐시됨",
   "downloadsMarkDone": "다운로드됨",
   "downloadsMarkFailed": "다운로드하지 못했습니다: {reason}",
   "downloadsMarkProgress": "다운로드 중, {percent}%",

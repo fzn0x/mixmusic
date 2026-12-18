@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Nepavyksta perskaityti atsisiuntimų aplanke {folder}: {error}",
   "downloadsHoldWiFi": "Laukiama Wi-Fi ryšio, kaip nustatyta skiltyje Nustatymai › Atkūrimas",
   "downloadsLikedSongs": "Patinkančios dainos",
+  "downloadsMarkCached": "Talpykloje neprisijungus",
+  "downloadsMarkCachedMerged": "Talpykloje neprisijungus atsisiuntimų aplanke",
   "downloadsMarkDone": "Atsisiųsta",
   "downloadsMarkFailed": "Nepavyko atsisiųsti: {reason}",
   "downloadsMarkProgress": "Atsisiunčiama, {percent} %",

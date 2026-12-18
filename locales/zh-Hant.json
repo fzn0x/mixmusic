@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "無法讀取 {folder} 中的下載內容：{error}",
   "downloadsHoldWiFi": "正在等待 Wi-Fi，依照「設定 › 播放」中的設定",
   "downloadsLikedSongs": "喜歡的歌曲",
+  "downloadsMarkCached": "已離線快取",
+  "downloadsMarkCachedMerged": "已離線快取在下載資料夾中",
   "downloadsMarkDone": "已下載",
   "downloadsMarkFailed": "無法下載：{reason}",
   "downloadsMarkProgress": "正在下載，{percent}%",

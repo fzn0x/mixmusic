@@ -137,6 +137,7 @@ func (c *Cache) Move(ctx context.Context, dir string, opts MoveOptions) (string,
 		os.Remove(cur) // succeeds only when empty
 	}
 	c.prune()
+	c.Invalidate()
 	return target, nil
 }
 

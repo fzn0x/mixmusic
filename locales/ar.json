@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "تعذّرت قراءة التنزيلات في {folder}: {error}",
   "downloadsHoldWiFi": "في انتظار شبكة Wi-Fi، كما هو مضبوط في الإعدادات › التشغيل",
   "downloadsLikedSongs": "الأغاني المعجب بها",
+  "downloadsMarkCached": "مخزّن مؤقتًا دون اتصال",
+  "downloadsMarkCachedMerged": "مخزّن مؤقتًا دون اتصال في مجلد التنزيلات",
   "downloadsMarkDone": "تم التنزيل",
   "downloadsMarkFailed": "تعذّر التنزيل: {reason}",
   "downloadsMarkProgress": "جارٍ التنزيل، {percent}%",

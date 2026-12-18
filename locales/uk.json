@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Не вдається прочитати завантаження в {folder}: {error}",
   "downloadsHoldWiFi": "Очікування Wi-Fi, як задано в розділі Налаштування › Відтворення",
   "downloadsLikedSongs": "Вподобані пісні",
+  "downloadsMarkCached": "В офлайн-кеші",
+  "downloadsMarkCachedMerged": "В офлайн-кеші в папці завантажень",
   "downloadsMarkDone": "Завантажено",
   "downloadsMarkFailed": "Не вдалося завантажити: {reason}",
   "downloadsMarkProgress": "Завантаження, {percent}%",

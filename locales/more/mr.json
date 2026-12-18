@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "{folder} मधील डाउनलोड वाचता येत नाहीत: {error}",
   "downloadsHoldWiFi": "सेटिंग्ज › प्लेबॅक मध्ये सेट केल्यानुसार, वाय-फायची वाट पाहत आहे",
   "downloadsLikedSongs": "लाइक केलेली गाणी",
+  "downloadsMarkCached": "ऑफलाइन कॅशमध्ये जतन केले",
+  "downloadsMarkCachedMerged": "डाउनलोड फोल्डरमध्ये ऑफलाइन कॅशमध्ये जतन केले",
   "downloadsMarkDone": "डाउनलोड केले",
   "downloadsMarkFailed": "डाउनलोड करता आले नाही: {reason}",
   "downloadsMarkProgress": "डाउनलोड करत आहे, {percent}%",

@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Die Downloads in {folder} können nicht gelesen werden: {error}",
   "downloadsHoldWiFi": "Warten auf WLAN, wie unter Einstellungen › Wiedergabe eingestellt",
   "downloadsLikedSongs": "Songs mit „Gefällt mir“",
+  "downloadsMarkCached": "Offline zwischengespeichert",
+  "downloadsMarkCachedMerged": "Offline im Downloads-Ordner zwischengespeichert",
   "downloadsMarkDone": "Heruntergeladen",
   "downloadsMarkFailed": "Download nicht möglich: {reason}",
   "downloadsMarkProgress": "Wird heruntergeladen, {percent} %",

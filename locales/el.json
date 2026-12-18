@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Δεν είναι δυνατή η ανάγνωση των λήψεων στο {folder}: {error}",
   "downloadsHoldWiFi": "Αναμονή για Wi-Fi, όπως έχει οριστεί στις Ρυθμίσεις › Αναπαραγωγή",
   "downloadsLikedSongs": "Τραγούδια που μου αρέσουν",
+  "downloadsMarkCached": "Στην προσωρινή μνήμη εκτός σύνδεσης",
+  "downloadsMarkCachedMerged": "Στην προσωρινή μνήμη εκτός σύνδεσης στον φάκελο λήψεων",
   "downloadsMarkDone": "Έγινε λήψη",
   "downloadsMarkFailed": "Η λήψη δεν ήταν δυνατή: {reason}",
   "downloadsMarkProgress": "Λήψη, {percent}%",

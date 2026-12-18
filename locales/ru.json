@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Не удаётся прочитать загрузки в {folder}: {error}",
   "downloadsHoldWiFi": "Ожидание Wi-Fi, как задано в Настройки › Воспроизведение",
   "downloadsLikedSongs": "Понравившиеся песни",
+  "downloadsMarkCached": "В офлайн-кэше",
+  "downloadsMarkCachedMerged": "В офлайн-кэше в папке загрузок",
   "downloadsMarkDone": "Скачано",
   "downloadsMarkFailed": "Не удалось скачать: {reason}",
   "downloadsMarkProgress": "Скачивается, {percent}%",

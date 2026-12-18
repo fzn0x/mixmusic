@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Հնարավոր չէ կարդալ «{folder}» թղթապանակի ներբեռնումները՝ {error}",
   "downloadsHoldWiFi": "Սպասում է Wi-Fi-ի, ինչպես սահմանված է «Կարգավորումներ › Նվագարկում» բաժնում",
   "downloadsLikedSongs": "Հավանած երգեր",
+  "downloadsMarkCached": "Պահված է անցանց քեշում",
+  "downloadsMarkCachedMerged": "Պահված է անցանց քեշում՝ ներբեռնումների պանակում",
   "downloadsMarkDone": "Ներբեռնված է",
   "downloadsMarkFailed": "Չհաջողվեց ներբեռնել՝ {reason}",
   "downloadsMarkProgress": "Ներբեռնվում է, {percent}%",

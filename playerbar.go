@@ -100,6 +100,7 @@ func (s *shell) nowPlayingInfo(c *ui.Context) {
 		}
 		ui.Row(c).Gap(6).MinWidth(0).Children(func() {
 			s.sourceMark(c, t.Source, false)
+			s.downloadMarkInline(c, "player-dl", t, false)
 			ui.Text(c, s.artistsLine(t)).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0)
 			s.moodName(c)
 		})

@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Não é possível ler os downloads em {folder}: {error}",
   "downloadsHoldWiFi": "Aguardando Wi-Fi, como definido em Configurações › Reprodução",
   "downloadsLikedSongs": "Músicas curtidas",
+  "downloadsMarkCached": "Em cache offline",
+  "downloadsMarkCachedMerged": "Em cache offline na pasta de downloads",
   "downloadsMarkDone": "Baixada",
   "downloadsMarkFailed": "Não foi possível baixar: {reason}",
   "downloadsMarkProgress": "Baixando, {percent}%",

@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Descărcările din {folder} nu pot fi citite: {error}",
   "downloadsHoldWiFi": "Se așteaptă Wi-Fi, cum este setat în Setări › Redare",
   "downloadsLikedSongs": "Melodii apreciate",
+  "downloadsMarkCached": "În cache offline",
+  "downloadsMarkCachedMerged": "În cache offline în dosarul de descărcări",
   "downloadsMarkDone": "Descărcată",
   "downloadsMarkFailed": "Nu s-a putut descărca: {reason}",
   "downloadsMarkProgress": "Se descarcă, {percent}%",

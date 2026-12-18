@@ -1137,6 +1137,8 @@
   "downloadsHoldUnreadable": "Stažené skladby ve složce {folder} nelze přečíst: {error}",
   "downloadsHoldWiFi": "Čekání na Wi-Fi, jak je nastaveno v Nastavení › Přehrávání",
   "downloadsLikedSongs": "Oblíbené skladby",
+  "downloadsMarkCached": "V mezipaměti offline",
+  "downloadsMarkCachedMerged": "V mezipaměti offline ve složce stažených",
   "downloadsMarkDone": "Staženo",
   "downloadsMarkFailed": "Stažení se nepodařilo: {reason}",
   "downloadsMarkProgress": "Stahování, {percent} %",

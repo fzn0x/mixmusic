@@ -42,7 +42,8 @@ library write any list to a file other players read (#613).
   MixMusic's own lists, a file, a video's ID, and a Spotify track's ID
   with its title become tracks with no search; the rest go to the cache
   of `import-matches.json`, then `Find`. A 429 of either service, or 3
-  failures in a row, halts the run; a quit keeps it at `ImportMatching`,
+  failures in a row of the songs asked of the network, halts the run (a
+  song found with no search breaks no run of failures); a quit keeps it at `ImportMatching`,
   which `resumeImport` takes up as the app starts. `ImportServices` let
   tests look for songs without the network.
 - **The windows** (`playlistimport.go`, `playlistimport_review.go`,

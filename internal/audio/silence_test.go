@@ -374,6 +374,47 @@ type aheadMem struct {
 
 func (s aheadMem) Ahead() (io.ReadSeekCloser, error) { return memSource{bytes.NewReader(s.b)}, nil }
 
+// heldAheads opens sources as open does, whose reads ahead keep reading
+// above zero while one is open.
+func heldAheads(open Opener, reading *atomic.Int32) Opener {
+	return func(ctx context.Context, url string, interrupted func() bool) (Source, error) {
+		src, err := open(ctx, url, interrupted)
+		if err != nil {
+			return nil, err
+		}
+		return heldAhead{src.(aheadMem), reading}, nil
+	}
+}
+
+type heldAhead struct {
+	aheadMem
+	reading *atomic.Int32
+}
+
+func (s heldAhead) Ahead() (io.ReadSeekCloser, error) {
+	r, err := s.aheadMem.Ahead()
+	if err != nil {
+		return nil, err
+	}
+	s.reading.Add(1)
+	return &heldRead{ReadSeekCloser: r, reading: s.reading}, nil
+}
+
+// heldRead is a read ahead, which counts itself out of reading as it
+// closes.
+type heldRead struct {
+	io.ReadSeekCloser
+	reading *atomic.Int32
+	closed  atomic.Bool
+}
+
+func (r *heldRead) Close() error {
+	if !r.closed.Swap(true) {
+		r.reading.Add(-1)
+	}
+	return r.ReadSeekCloser.Close()
+}
+
 // TestDeckSkipsSilence plays a track through a deck that passes over its
 // silences, and starts over at a seek into one.
 func TestDeckSkipsSilence(t *testing.T) {
@@ -410,14 +451,22 @@ func TestDeckSkipsSilence(t *testing.T) {
 
 // paced reads a deck's ring to the end of its track at speed times the
 // rate it plays at, as an output would play it faster: the deck decodes
-// ahead of it no further than its ring holds.
-func paced(t *testing.T, d *deck, speed float64) []float32 {
+// ahead of it no further than its ring holds. While held, it reads
+// nothing, and its pace starts again from where it was after.
+func paced(t *testing.T, d *deck, speed float64, held func() bool) []float32 {
 	t.Helper()
 	var out []float32
 	buf := make([]float32, 2*1024)
 	start := time.Now()
 	deadline := start.Add(10 * time.Second)
 	for {
+		if held() {
+			from := time.Now()
+			for held() && time.Since(from) < 10*time.Second {
+				time.Sleep(time.Millisecond)
+			}
+			start, deadline = start.Add(time.Since(from)), deadline.Add(time.Since(from))
+		}
 		due := int64(time.Since(start).Seconds()*Rate*speed) - int64(len(out)/2)
 		r := d.ring.Load()
 		n := r.readTo(buf[:2*min(1024, max(due, 0))])
@@ -436,16 +485,20 @@ func paced(t *testing.T, d *deck, speed float64) []float32 {
 
 // TestDeckSkipsSilenceAtTheEnds plays a track through a deck that passes
 // over only the silences at its ends: the one at its end once it read
-// ahead in it, as it played what its ring held.
+// ahead in it, as it played what its ring held. The output waits while
+// the deck reads ahead: as fast as it plays, on a busy runner it would
+// play the silence as recorded for as long as the read takes, which
+// isn't the deck's to tell.
 func TestDeckSkipsSilenceAtTheEnds(t *testing.T) {
 	in := trackOf(2, part{false, 2 * time.Second}, part{true, time.Second}, part{false, 5 * time.Second},
 		part{true, time.Second}, part{false, 30 * time.Second})
-	d := newDeckSilent("a", 0, nil, SilenceAtEnds, wavOpener(map[string][]byte{"a": wavOf(Rate, 2, in)}), func() {})
+	var reading atomic.Int32
+	d := newDeckSilent("a", 0, nil, SilenceAtEnds, heldAheads(wavOpener(map[string][]byte{"a": wavOf(Rate, 2, in)}), &reading), func() {})
 	defer d.close()
-	got := paced(t, d, 20)
+	got := paced(t, d, 20, func() bool { return reading.Load() > 0 })
 	// The start's half second, the sound and the silence within, and of
-	// the end, a quarter of a second, what played as it read ahead, and a
-	// quarter of a second.
+	// the end, a quarter of a second, what played before the read ahead
+	// told it lasts, and a quarter of a second.
 	lo := frames(time.Second/2 + 7*time.Second + time.Second/2)
 	if n := int64(len(got) / 2); n < lo || n > lo+frames(4*time.Second) {
 		t.Errorf("%v played, want %v to %v", duration(n), duration(lo), duration(lo+frames(4*time.Second)))

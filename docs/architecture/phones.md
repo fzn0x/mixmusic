@@ -274,9 +274,11 @@ MyGo's `WKWebView` uses. `windowSession`
 takes music.youtube.com's as a Cookie header, names and values alone, and
 makes them the session as a pasted header's are; `forgetWindowSession`
 forgets those of Google's and YouTube's origins alone, as the store keeps
-the other sign-ins' too. A phone forgets them as soon as MixMusic has its
-own copy (`forgetPhoneWindowSession`): that one is encrypted, the web
-view's cookie store isn't, and Android's backup takes it. A sign-in by a code (#1216), Google's device flow
+the other sign-ins' too. A phone forgets them once MixMusic keeps its own
+copy, or YouTube Music refused it (`windowSignIn`): that copy is
+encrypted, the web view's cookie store isn't, and Android's backup takes
+it. A sign-in that failed on the network leaves them, so that trying again
+needs no password. A sign-in by a code (#1216), Google's device flow
 for OAuth, came out again: YouTube Music refuses its tokens on the web
 client with HTTP 400, as ytmusicapi has found since 2025-08-29.
 

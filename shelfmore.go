@@ -56,12 +56,16 @@ type moreRowKey struct {
 // button, by page and key too, that takes the focus a button of the shelf
 // left as it went with what it did, as the less that turns the shelf back
 // into its row, once it's built (focusTo): else Tab and a TV remote's
-// arrows would start over from the window's first control.
+// arrows would start over from the window's first control. focusAge is
+// how many frames began since focus was set: a mark its button didn't
+// take within focusFrames, as when the page changed or the shelves' keys
+// did, goes, so that it never takes the focus later, unasked.
 type shelfMoreState struct {
 	expanded map[string]bool
 	showAll  map[string]bool
 	reveal   string
 	focus    string
+	focusAge int
 
 	rowKey    moreRowKey
 	rowHeight float32
@@ -246,20 +250,39 @@ func (s *shell) lessShuts(key, at string, less ui.Element) bool {
 	return true
 }
 
+// focusFrames is how many frames a focus mark waits for its button: the
+// less under a grid's More builds two frames on, once the frame between
+// scrolled its shelf back into view.
+const focusFrames = 2
+
 // passFocus has the button keyed to, of this page, take the focus from b,
-// a button of a shelf that goes with what it did, when b has it (#1372).
+// a button of a shelf that goes with what it did, when b has it from the
+// keyboard or a TV remote, which shows its ring (#1372). A click focuses
+// the button it presses too, with no ring: what it opens shows where the
+// pointer is, and the view stays.
 func (s *shell) passFocus(b ui.Element, to string) {
-	if b.Focused() {
-		s.shelfMore.focus = s.pagePath + " " + to
+	if b.FocusVisible() {
+		s.shelfMore.focus, s.shelfMore.focusAge = s.pagePath+" "+to, 0
+	}
+}
+
+// focusFrame ages the focus mark as a frame begins, and drops it once
+// its button had focusFrames frames to take it.
+func (m *shelfMoreState) focusFrame() {
+	if m.focus == "" {
+		return
+	}
+	if m.focusAge++; m.focusAge > focusFrames {
+		m.focus = ""
 	}
 }
 
 // focusTo gives b, the button keyed key, the focus that passFocus passed
-// it, and returns it.
-func (s *shell) focusTo(key string, b ui.Element) ui.Element {
+// it, as options say, and returns it.
+func (s *shell) focusTo(key string, b ui.Element, options ...ui.FocusOptions) ui.Element {
 	if s.shelfMore.focus == s.pagePath+" "+key {
 		s.shelfMore.focus = ""
-		b.Focus()
+		b.Focus(options...)
 	}
 	return b
 }
@@ -374,11 +397,13 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 					if len(shown) < len(items) {
 						if all := s.moreButtonOf(c, key+"-all", locales.ShelfShowAll(), shelfActionLabel(sh.Title, locales.ShelfShowAllLabel, locales.ShelfShowAll())); all.Clicked() {
 							s.shelfMore.all(at)
-							// It goes, and the less beside it stays.
+							// It goes, and the less beside it stays, under
+							// the albums it shows, which it scrolls past
+							// none of: they start where the view is.
 							s.passFocus(all, key+"-less-bottom")
 						}
 					}
-					if len(shown) > 12 && s.lessShuts(key, at, s.focusTo(key+"-less-bottom", s.moreButtonOf(c, key+"-less-bottom", locales.ShelfLess(), lessLabel))) {
+					if len(shown) > 12 && s.lessShuts(key, at, s.focusTo(key+"-less-bottom", s.moreButtonOf(c, key+"-less-bottom", locales.ShelfLess(), lessLabel), ui.FocusOptions{PreventScroll: true})) {
 						// The row it turns into may be above the view,
 						// which the grid held; it comes back into view
 						// when it is.

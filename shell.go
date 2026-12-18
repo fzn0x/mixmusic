@@ -16,6 +16,7 @@ import (
 func (s *shell) view(c *ui.Context) {
 	s.art.startFrame()
 	s.moving.frameAt = s.moving.clock()
+	s.shelfMore.focusFrame()
 	s.st = s.p.State()
 	s.startPage()
 	s.kept = s.svc.Downloads.Snapshot()

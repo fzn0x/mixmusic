@@ -64,3 +64,17 @@ type WebCookies interface {
 	// as "https://accounts.google.com": those of other sites stay.
 	Forget(ctx context.Context, origins []string) error
 }
+
+// SignInPage is a site's sign-in page in a plain web view of the system's
+// own, which keeps its cookies where WebCookies reads them: on Android, an
+// Activity of this module's. MyGo's web window adds its bridge and a
+// script to every page it shows, and Google's sign-in refuses such a page
+// ("Something went wrong") (#1398).
+//
+//mygo:native
+type SignInPage interface {
+	// Open shows url, full screen, until a page whose URL begins with done
+	// has loaded, then returns true; false once the user left it. ctx's
+	// end closes it.
+	Open(ctx context.Context, url, done string) (bool, error)
+}

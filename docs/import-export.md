@@ -36,7 +36,7 @@ An import reads 20,000 songs and 50 MB of text at most; past that, the page says
 
 MixMusic searches 4 songs at once at most, each starting 100 ms after the one before at least, so that playback, which asks the same services, isn't held back. The page shows "Matching 120 of 480…", with **Stop and review**, which shows what was found so far, and Cancel.
 
-- **It stops** when YouTube Music asks it to slow down, or after 3 failures in a row, and says why, with Try again and Review what was found.
+- **It stops** when YouTube Music asks it to slow down, or after 3 searches in a row fail (a song it finds without searching, by its ID or in your library, doesn't count), and says why, with Try again and Review what was found.
 - **What searches found** is kept 90 days, 20,000 songs at most, in `import-matches.json` in your [cache folder](data-and-privacy.md#the-cache-folder): importing the same songs again asks nothing.
 - **An import under way** is kept in `import.json` in your [data folder](data-and-privacy.md#the-data-folder), and goes on after a restart.
 

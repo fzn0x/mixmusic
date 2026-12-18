@@ -11,11 +11,13 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/youtube"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // importYT is YouTube Music as these tests have it: songs by the queries
@@ -296,4 +298,26 @@ func TestPlaylistExport(t *testing.T) {
 	saveFileDialog = func(mygo.SaveDialogOptions) (string, error) { return "", errors.New("the dialog couldn't open") }
 	s.exportLibrary()
 	until(t, s, tt, "the dialog's failure", func() bool { return tt.HasText("the dialog couldn't open") })
+}
+
+// TestPlaylistExportNameInSpanish exports Liked songs in Spanish: the
+// toast names the list in words that don't agree with it, as a list's
+// name may be of any gender and number, not "Canciones que te gustan
+// exportado a …" (#1386).
+func TestPlaylistExportNameInSpanish(t *testing.T) {
+	s, tt, _ := importShell(t)
+	if err := s.svc.Collection.SetLiked(context.Background(), importSongs["Salt Wind"][0], true); err != nil {
+		t.Fatal(err)
+	}
+	was := i18n.Locale()
+	i18n.SetLocaleFunc(func() string { return "es" })
+	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
+	m3u := filepath.Join(t.TempDir(), "liked.m3u8")
+	saveTo(t, m3u)
+	show(s, tt, "/library/liked")
+	until(t, s, tt, "Liked songs", func() bool { return tt.HasText("Salt Wind") })
+	click(t, s, tt, locales.PlaylistExportList())
+	until(t, s, tt, "the export", func() bool {
+		return tt.HasText("Se terminó de exportar Canciones que te gustan a " + m3u)
+	})
 }

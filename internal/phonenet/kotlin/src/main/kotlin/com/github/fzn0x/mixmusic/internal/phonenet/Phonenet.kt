@@ -1,6 +1,7 @@
 package com.github.fzn0x.mixmusic.internal.phonenet
 
 import android.app.Activity
+import android.app.Application
 import android.app.Dialog
 import android.content.Context
 import android.net.Uri
@@ -94,14 +95,20 @@ private class DialogSignInPage : SignInPage {
         main.post {
             if (!k.isActive) return@post
             val a = PluginHost.activity
-            if (a == null) {
+            if (a == null || a.isFinishing || a.isDestroyed) {
                 k.resume(false)
                 return@post
             }
-            page = SignInDialog(a, url, done) { signed -> if (k.isActive) k.resume(signed) }.also { it.show() }
+            try {
+                page = SignInDialog(a, url, done) { signed -> if (k.isActive) k.resume(signed) }.also { it.show() }
+            } catch (e: Exception) {
+                // No web view to make, as while the system updates it, or an
+                // Activity going: the sign-in fails, the app goes on.
+                if (k.isActive) k.resumeWithException(e)
+            }
         }
         // After the post that shows it, on the same thread.
-        k.invokeOnCancellation { main.post { page?.dismiss() } }
+        k.invokeOnCancellation { main.post { page?.close() } }
     }
 }
 
@@ -113,13 +120,30 @@ private class DialogSignInPage : SignInPage {
  * and with false once the user leaves it: back goes back a page first.
  */
 private class SignInDialog(
-    activity: Activity,
+    private val activity: Activity,
     private val url: String,
     private val done: String,
     private val ended: (Boolean) -> Unit,
 ) : Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar) {
     private val web = WebView(activity)
     private var signed = false
+    private var over = false
+
+    // The Activity going, as when the app is swiped away from Recents while
+    // it plays, closes the page: its window would go without a dismiss, and
+    // the sign-in wait for nothing. This comes in its onDestroy, before the
+    // windows close.
+    private val gone = object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityDestroyed(x: Activity) {
+            if (x === activity) close()
+        }
+        override fun onActivityCreated(x: Activity, state: Bundle?) {}
+        override fun onActivityStarted(x: Activity) {}
+        override fun onActivityResumed(x: Activity) {}
+        override fun onActivityPaused(x: Activity) {}
+        override fun onActivityStopped(x: Activity) {}
+        override fun onActivitySaveInstanceState(x: Activity, state: Bundle) {}
+    }
 
     init {
         web.settings.javaScriptEnabled = true
@@ -129,7 +153,7 @@ private class SignInDialog(
                 if (!signed && at != null && at.startsWith(done)) {
                     signed = true
                     CookieManager.getInstance().flush()
-                    dismiss()
+                    close()
                 }
             }
         }
@@ -145,10 +169,26 @@ private class SignInDialog(
             insets
         }
         setContentView(web)
-        setOnDismissListener {
-            web.destroy()
-            ended(signed)
-        }
+        setOnDismissListener { end() }
+    }
+
+    /** Closes the page: dismissed while its window shows, else ended alone. */
+    fun close() {
+        if (isShowing && window?.decorView?.isAttachedToWindow == true) dismiss() else end()
+    }
+
+    /** Ends the page, once: its web view gone, the wait told. */
+    private fun end() {
+        if (over) return
+        over = true
+        activity.application.unregisterActivityLifecycleCallbacks(gone)
+        web.destroy()
+        ended(signed)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        activity.application.registerActivityLifecycleCallbacks(gone)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

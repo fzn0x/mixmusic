@@ -7295,6 +7295,7 @@
   },
   "exportedTo": "Exported {what} to {dir}",
   "@exportedTo": {
+    "description": "The toast as a computer's export of one track ends with it exported, with a button that shows it in its folder: {what} is the track's title. Also the toast or notice once playlists are saved to a file: {what} is the name of the playlist or of the library, {dir} the file. A count of tracks shows exportedTracksTo instead.",
     "placeholders": {
       "what": {
         "type": "String"
@@ -7304,11 +7305,36 @@
       }
     }
   },
+  "exportedTracksTo": "Exported {count, plural, one {# track} other {# tracks}} to {dir}",
+  "@exportedTracksTo": {
+    "description": "The toast as a computer's export of several tracks ends with all of them exported, with a button that shows them in their folder: {count} is how many, {dir} the folder. One track shows exportedTo with its title instead.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
   "exportingTo": "Exporting {what} to {dir}…",
   "@exportingTo": {
+    "description": "The toast as a computer's export of one track starts, with exportStop: {what} is the track's title, {dir} the folder. A count of tracks shows exportingTracksTo instead.",
     "placeholders": {
       "what": {
         "type": "String"
+      },
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
+  "exportingTracksTo": "Exporting {count, plural, one {# track} other {# tracks}} to {dir}…",
+  "@exportingTracksTo": {
+    "description": "The toast as a computer's export of several tracks starts, with exportStop: {count} is how many, {dir} the folder. exportProgress takes its place as each track is done. One track shows exportingTo with its title instead.",
+    "placeholders": {
+      "count": {
+        "type": "int"
       },
       "dir": {
         "type": "String"

@@ -1,20 +1,20 @@
 package com.github.fzn0x.mixmusic.internal.phonenet
 
 import android.app.Activity
+import android.app.Dialog
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.ViewGroup
 import android.view.WindowInsets
+import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.window.OnBackInvokedCallback
-import android.window.OnBackInvokedDispatcher
 import dev.mygo.*
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -81,62 +81,60 @@ private class ProcessWebCookies : WebCookies {
     }
 }
 
-fun makeSignInPage(): SignInPage = ActivitySignInPage()
+fun makeSignInPage(): SignInPage = DialogSignInPage()
 
-// A sign-in page in SignInActivity, which the app's Activity starts for its
-// result: done is RESULT_OK.
-private class ActivitySignInPage : SignInPage {
+// A sign-in page in a dialog over the app's Activity, the whole screen. An
+// Activity of its own would close as MyGo's, which is singleTask, comes
+// back to the front by its icon or a notification, as when the user goes
+// for a code in another app.
+private class DialogSignInPage : SignInPage {
     override suspend fun open(url: String, done: String): Boolean = suspendCancellableCoroutine { k ->
-        Handler(Looper.getMainLooper()).post {
-            val intent = Intent(Native.context, SignInActivity::class.java)
-                .putExtra(SignInActivity.URL, url)
-                .putExtra(SignInActivity.DONE, done)
-            try {
-                PluginHost.startForResult(intent) { code, _ ->
-                    if (k.isActive) k.resume(code == Activity.RESULT_OK)
-                }
-            } catch (e: Exception) {
-                if (k.isActive) k.resumeWithException(e)
+        val main = Handler(Looper.getMainLooper())
+        var page: SignInDialog? = null
+        main.post {
+            if (!k.isActive) return@post
+            val a = PluginHost.activity
+            if (a == null) {
+                k.resume(false)
+                return@post
             }
+            page = SignInDialog(a, url, done) { signed -> if (k.isActive) k.resume(signed) }.also { it.show() }
         }
-        k.invokeOnCancellation { Handler(Looper.getMainLooper()).post { SignInActivity.shown?.finish() } }
+        // After the post that shows it, on the same thread.
+        k.invokeOnCancellation { main.post { page?.dismiss() } }
     }
 }
 
 /**
  * A site's sign-in page in a plain web view, with JavaScript and DOM storage
  * alone, as a browser's: MyGo's web window adds its bridge and a script to
- * every page, and Google's sign-in refuses such a page. It finishes with
- * RESULT_OK once a page whose URL begins with its DONE has loaded, its
- * cookies flushed; back goes back a page, or leaves it.
+ * every page, and Google's sign-in refuses such a page. It ends with true
+ * once a page whose URL begins with done has loaded, its cookies flushed,
+ * and with false once the user leaves it: back goes back a page first.
  */
-class SignInActivity : Activity() {
-    private var web: WebView? = null
+private class SignInDialog(
+    activity: Activity,
+    private val url: String,
+    private val done: String,
+    private val ended: (Boolean) -> Unit,
+) : Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar) {
+    private val web = WebView(activity)
+    private var signed = false
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val url = intent.getStringExtra(URL)
-        val done = intent.getStringExtra(DONE).orEmpty()
-        if (url == null || done.isEmpty()) {
-            setResult(RESULT_CANCELED)
-            finish()
-            return
-        }
-        val view = WebView(this)
-        view.settings.javaScriptEnabled = true
-        view.settings.domStorageEnabled = true
-        view.webViewClient = object : WebViewClient() {
+    init {
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(v: WebView, at: String?) {
-                if (at != null && at.startsWith(done) && !isFinishing) {
+                if (!signed && at != null && at.startsWith(done)) {
+                    signed = true
                     CookieManager.getInstance().flush()
-                    setResult(RESULT_OK)
-                    finish()
+                    dismiss()
                 }
             }
         }
-        // Android 15 draws the app under the system's bars and the
-        // keyboard: the page keeps clear of them.
-        view.setOnApplyWindowInsetsListener { v, insets ->
+        // The page keeps clear of the system's bars and the keyboard.
+        web.setOnApplyWindowInsetsListener { v, insets ->
             if (Build.VERSION.SDK_INT >= 30) {
                 val i = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime() or WindowInsets.Type.displayCutout())
                 v.setPadding(i.left, i.top, i.right, i.bottom)
@@ -146,41 +144,31 @@ class SignInActivity : Activity() {
             }
             insets
         }
-        setContentView(view)
-        web = view
-        shown = this
-        if (Build.VERSION.SDK_INT >= 33) {
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, OnBackInvokedCallback { back() })
+        setContentView(web)
+        setOnDismissListener {
+            web.destroy()
+            ended(signed)
         }
-        view.loadUrl(url)
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window?.let { w ->
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            if (Build.VERSION.SDK_INT >= 30) {
+                w.setDecorFitsSystemWindows(false)
+            } else {
+                @Suppress("DEPRECATION")
+                w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            }
+        }
+        web.loadUrl(url)
+    }
+
+    // A dialog's back comes here on every Android, the predictive one too.
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() = back()
-
-    private fun back() {
-        val v = web
-        if (v != null && v.canGoBack()) {
-            v.goBack()
-        } else {
-            setResult(RESULT_CANCELED)
-            finish()
-        }
-    }
-
-    override fun onDestroy() {
-        if (shown === this) shown = null
-        web?.destroy()
-        web = null
-        super.onDestroy()
-    }
-
-    companion object {
-        const val URL = "url"
-        const val DONE = "done"
-
-        /** The page on screen, which the end of its wait closes. */
-        var shown: SignInActivity? = null
+    override fun onBackPressed() {
+        if (web.canGoBack()) web.goBack() else super.onBackPressed()
     }
 }
 

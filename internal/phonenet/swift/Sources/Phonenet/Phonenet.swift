@@ -149,8 +149,9 @@ private final class Once: @unchecked Sendable {
 
 func makeWebCookies() throws -> any WebCookies { WebKitCookies() }
 
-// iOS signs in in MyGo's web window, whose cookies WebCookies reads: it
-// adds no script to every page there, as Android's does.
+// iOS signs in in MyGo's web window, whose cookies WebCookies reads: its
+// bridge there replaces neither fetch nor XMLHttpRequest, as Android's
+// does. Google's sign-in in it is untried.
 func makeSignInPage() throws -> any SignInPage { throw NativeError.unsupported }
 
 // The cookies of MyGo's web views: a WKWebView keeps them in WebKit's

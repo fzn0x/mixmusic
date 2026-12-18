@@ -66,10 +66,11 @@ type WebCookies interface {
 }
 
 // SignInPage is a site's sign-in page in a plain web view of the system's
-// own, which keeps its cookies where WebCookies reads them: on Android, an
-// Activity of this module's. MyGo's web window adds its bridge and a
-// script to every page it shows, and Google's sign-in refuses such a page
-// ("Something went wrong") (#1398).
+// own, which keeps its cookies where WebCookies reads them: on Android, a
+// dialog over the app's Activity, the whole screen. MyGo's web window
+// there adds its bridge and a script that replaces fetch and
+// XMLHttpRequest to every page it shows, and Google's sign-in refuses such
+// a page ("Something went wrong", egoist/mygo#4091) (#1398).
 //
 //mygo:native
 type SignInPage interface {

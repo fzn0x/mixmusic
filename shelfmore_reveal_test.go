@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"testing"
 
@@ -132,11 +133,13 @@ func focusedName(tt *ui.Tester) string {
 
 // TestShelfMoreLessKeepsTheFocus: on a TV, OK on a button of a shelf that
 // goes with what it did gives the focus to the button that takes its
-// place, and the remote's Down goes on from there inside the shelf rather
-// than from the window's first control (#1372). The less under the grid
-// and the one of the header give it to the More of the row they turn the
-// shelf back into, the More to the header's less of the shelf it opens,
-// and Show all to the less beside it.
+// place (#1372). The less under the grid and the one of the header give
+// it to the More of the row they turn the shelf back into, and the More
+// to the header's less of the shelf it opens: the remote's Down goes on
+// from there inside the shelf rather than from the window's first
+// control. Show all gives it to the less beside it, under the albums it
+// shows, and the view stays where they start; the case checks the focus
+// and the view only.
 func TestShelfMoreLessKeepsTheFocus(t *testing.T) {
 	more := locales.ShelfMoreLabel("New releases")
 	less := locales.ShelfLessLabel("New releases")
@@ -146,11 +149,12 @@ func TestShelfMoreLessKeepsTheFocus(t *testing.T) {
 		name   string
 		open   bool
 		press  func(t *testing.T, tt *ui.Tester) ui.Rect // what OK presses
-		gone   string                                    // labels what it turns into
 		takes  func(tt *ui.Tester) bool                  // whether the focus went where it should
 		next   string                                    // what Down focuses then, if anything
 		shows  []string                                  // labels that show once pressed
 		hidden []string                                  // labels that don't
+		albums int                                       // the albums the shelf opens on, 60 if 0
+		stays  bool                                      // whether the view stays where it is
 	}{
 		{
 			name: "under", open: true,
@@ -203,11 +207,12 @@ func TestShelfMoreLessKeepsTheFocus(t *testing.T) {
 				return n == 2 && under.Focused
 			},
 			shows: []string{less}, hidden: []string{all},
+			albums: 200, stays: true,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			tabs, _ := asTV(t)
-			s, tt := lessFeed(t, 60)
+			s, tt := lessFeed(t, cmp.Or(tc.albums, 60))
 			if tc.open {
 				click(t, s, tt, more)
 			}
@@ -221,6 +226,7 @@ func TestShelfMoreLessKeepsTheFocus(t *testing.T) {
 			if was == "<none>" || !tt.Focused(was) {
 				t.Fatalf("the button at %v didn't take the focus", r)
 			}
+			before := s.here.scroll.Y
 			tt.Key(0, ui.KeyEnter)
 			s.drain()
 			tt.Frame()
@@ -241,6 +247,9 @@ func TestShelfMoreLessKeepsTheFocus(t *testing.T) {
 			if s.shelfMore.focus != "" {
 				t.Errorf("the button to focus stays %q once focused", s.shelfMore.focus)
 			}
+			if tc.stays && s.here.scroll.Y != before {
+				t.Errorf("OK on %q scrolled the page from %v to %v", was, before, s.here.scroll.Y)
+			}
 			if tc.next == "" {
 				return
 			}
@@ -256,5 +265,90 @@ func TestShelfMoreLessKeepsTheFocus(t *testing.T) {
 				t.Errorf("Down after OK on %q focused %q, not the shelf's %q", was, focusedName(tt), tc.next)
 			}
 		})
+	}
+}
+
+// TestShelfMoreClicksKeepTheView: a click focuses the button it presses,
+// with no ring, and passes no focus on (#1372). Show all, clicked, leaves
+// the view where the albums it shows start, rather than scrolling to the
+// less under them, and More leaves the focus to no button of the shelf.
+func TestShelfMoreClicksKeepTheView(t *testing.T) {
+	t.Run("show all", func(t *testing.T) {
+		s, tt, _, less := lessHome(t, 200)
+		all := locales.ShelfShowAllLabel("New releases")
+		b := tt.Image().Bounds()
+		w, h := float32(b.Dx()), float32(b.Dy())
+		var r ui.Rect
+		for range 120 {
+			if a, ok := tt.Access(all); ok && a.Bounds.H > 0 && a.Bounds.Y > 0 && a.Bounds.Y+a.Bounds.H < h {
+				r = a.Bounds
+				break
+			}
+			tt.Scroll(w/2, h/2, 0, revealStep)
+		}
+		if r.H == 0 {
+			t.Fatalf("Show all didn't come into view: %q", tt.Texts())
+		}
+		before := s.here.scroll.Y
+		tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+		s.drain()
+		tt.Frame()
+		tt.Frame()
+		if labeled(tt, all) {
+			t.Fatalf("the click on Show all showed no more: %q", tt.Texts())
+		}
+		if s.here.scroll.Y != before {
+			t.Errorf("the click on Show all scrolled the page from %v to %v", before, s.here.scroll.Y)
+		}
+		if first, ok := tt.Find("Jam 48"); !ok || first.H == 0 || first.Y+first.H < 0 || first.Y > h {
+			t.Errorf("the first album Show all showed, at %v (built: %v), isn't in the view of height %v", first, ok, h)
+		}
+		if focusedName(tt) == less {
+			t.Errorf("the click on Show all gave the focus to a less")
+		}
+	})
+	t.Run("more", func(t *testing.T) {
+		s, tt, _, less := lessHome(t, 60)
+		s.drain()
+		tt.Frame()
+		if !labeled(tt, less) {
+			t.Fatalf("the click on More didn't open the shelf: %q", tt.Texts())
+		}
+		if focusedName(tt) == less {
+			t.Errorf("the click on More gave the focus to the shelf's less")
+		}
+	})
+}
+
+// TestShelfMoreFocusMarkGoes: the focus passed to a button that isn't
+// built within focusFrames, as when the page changed in between, goes,
+// and the button doesn't take it when its page shows again (#1372).
+func TestShelfMoreFocusMarkGoes(t *testing.T) {
+	asTV(t)
+	more := locales.ShelfMoreLabel("New releases")
+	s, tt := lessFeed(t, 60)
+	home := s.pagePath
+	mark := home + " home:youtube-" + count(0) + "-more"
+	show(s, tt, "/stats")
+	s.shelfMore.focus, s.shelfMore.focusAge = mark, 0
+	for range focusFrames + 1 {
+		tt.Frame()
+	}
+	show(s, tt, "/")
+	tt.Frame()
+	if s.pagePath != home {
+		t.Fatalf("Home's path is %q, not %q", s.pagePath, home)
+	}
+	if focusedName(tt) == more {
+		t.Errorf("the More took the focus passed to it pages ago")
+	}
+	if s.shelfMore.focus != "" {
+		t.Errorf("the focus mark %q stays", s.shelfMore.focus)
+	}
+	// The mark's key is the More's: built at once, it takes the focus.
+	s.shelfMore.focus, s.shelfMore.focusAge = mark, 0
+	tt.Frame()
+	if focusedName(tt) != more {
+		t.Errorf("the More keyed %q didn't take the focus passed to it now", mark)
 	}
 }

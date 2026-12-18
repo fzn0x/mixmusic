@@ -663,7 +663,11 @@ func (a *App) apply(s settings.Settings) {
 	}
 	// A service that's off acts signed out, keeping its sign-in (#951).
 	a.spotify.SetOff(!s.SpotifyOn)
-	a.youtube.SetOff(!s.YouTubeMusicOn)
+	if a.youtube.SetOff(!s.YouTubeMusicOn) {
+		// Related was asked as the identity before: signed in, or a
+		// visitor (#1369).
+		a.related.clear()
+	}
 	// A private session keeps the plays and the searches from the
 	// accounts and the tray shows it (private.go).
 	a.applyPrivate(s)
@@ -748,12 +752,15 @@ func schemeURLOn(goos, scheme string) string {
 	return scheme + "://localhost/"
 }
 
-// memo remembers the results of lookups, up to a number of keys.
+// memo remembers the results of lookups, up to a number of keys. cleared
+// counts its clears, so that a lookup that ran across one can tell (mark,
+// putSince).
 type memo[T any] struct {
-	mu    sync.Mutex
-	max   int
-	order []string
-	items map[string]T
+	mu      sync.Mutex
+	max     int
+	order   []string
+	items   map[string]T
+	cleared uint64
 }
 
 func newMemo[T any](max int) *memo[T] {
@@ -767,17 +774,43 @@ func (m *memo[T]) get(key string) (T, bool) {
 	return v, ok
 }
 
-// clear forgets every result.
+// clear forgets every result, and those of the lookups running, which
+// putSince then leaves out.
 func (m *memo[T]) clear() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	clear(m.items)
 	m.order = nil
+	m.cleared++
+}
+
+// mark is the memo's count of clears, which a lookup takes before it asks
+// and gives putSince with its result.
+func (m *memo[T]) mark() uint64 {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.cleared
+}
+
+// putSince remembers v for key, unless the memo was cleared since mark: a
+// result asked for before a clear answers for what the clear forgot, as
+// the shelves of the YouTube Music identity before a switch (#1369).
+func (m *memo[T]) putSince(key string, v T, mark uint64) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.cleared != mark {
+		return
+	}
+	m.putLocked(key, v)
 }
 
 func (m *memo[T]) put(key string, v T) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.putLocked(key, v)
+}
+
+func (m *memo[T]) putLocked(key string, v T) {
 	if _, ok := m.items[key]; !ok {
 		m.order = append(m.order, key)
 		if len(m.order) > m.max {

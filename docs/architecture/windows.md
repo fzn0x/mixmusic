@@ -38,7 +38,9 @@ belongs to its main thread: what finishes elsewhere comes back through
   keep the focus on the row moved. A playlist and an artist added are
   fetched by their pages' keys; a mix, the month's most played and the
   downloads are made of the library or the downloads, and kept until
-  they change (`memo`).
+  they change (`memo`); Picked for you's songs once for each answer, and
+  kept until the taste profile, which hides songs, or the language
+  changes (`pickedItems`).
 - **Pull to refresh** (`pullrefresh.go`): the scroll container of the
   page shown (`pageScroll`) takes its scrolling first, with
   `HandleInput`, before MyGo scrolls anything. A pull starts only on a

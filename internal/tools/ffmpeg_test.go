@@ -174,3 +174,26 @@ func TestFFmpegBuildsArePinned(t *testing.T) {
 		}
 	}
 }
+
+// TestLiveInstallFFmpeg downloads this computer's build of ffmpeg and
+// runs it. It runs with MIXMUSIC_LIVE=1:
+//
+//	MIXMUSIC_LIVE=1 go test ./internal/tools -run LiveInstallFFmpeg -v
+func TestLiveInstallFFmpeg(t *testing.T) {
+	if os.Getenv("MIXMUSIC_LIVE") == "" {
+		t.Skip("set MIXMUSIC_LIVE=1 to download ffmpeg")
+	}
+	m := New(t.TempDir())
+	if err := m.InstallFFmpeg(context.Background(), nil); err != nil {
+		t.Fatal(err)
+	}
+	p, err := m.FFmpeg()
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := m.Status(context.Background())
+	if !st.FFmpeg.Found || !st.FFmpeg.Managed || st.FFmpeg.Version == "" {
+		t.Errorf("status %+v", st.FFmpeg)
+	}
+	t.Logf("ffmpeg %s at %s", st.FFmpeg.Version, p)
+}

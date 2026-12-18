@@ -64,44 +64,72 @@ func (s *shell) homePage(c *ui.Context) {
 		if s.set.Private.CoversPlays() {
 			last = nil // a private session hides it (privatesession.go)
 		}
+		source := homeFilters[s.homeFilter].source
 		ui.Row(c).Justify(ui.End).Margin(0, 0, 16).Children(func() {
 			if s.button(c, "home-edit", locales.HomeEditButton(), false).Clicked() {
 				s.home.editing = true
 			}
 		})
-		s.tileGrid(c, func(columns int) {
-			title, caption, label := locales.HomeStartHere(), k.words(locales.HomeStartCaption()), locales.HomeSearchMusic()
-			var art []media.Image
-			if last != nil {
-				title, caption, label = locales.HomeJumpBack(), trackLine(*last), locales.HomePlayAgain(last.Title)
-				art = last.Artwork
-			}
-			if s.flatTile(c, "tile-last", 0, tileLarge, columns, title, caption, label, icon("search"), art) {
+		if !s.set.HideHomeTiles {
+			s.tileGrid(c, func(columns int) {
+				title, caption, label := locales.HomeStartHere(), k.words(locales.HomeStartCaption()), locales.HomeSearchMusic()
+				var art []media.Image
 				if last != nil {
-					s.p.PlayTracks([]media.Track{*last}, 0)
-				} else {
-					s.navigate("/search")
+					title, caption, label = locales.HomeJumpBack(), trackLine(*last), locales.HomePlayAgain(last.Title)
+					art = last.Artwork
 				}
-			}
-			offer := accounts.done && !accounts.value.Spotify.SignedIn && s.set.SpotifyOn
-			span := tileWide
-			if offer {
-				span = tileSmall
-				if s.flatTile(c, "tile-spotify", 3, tileTall, columns, locales.HomeAddSpotify(), k.words(locales.HomeAddSpotifyCaption()), locales.HomeAddSpotify(), icon("plus"), nil) {
-					s.navigate("/settings/accounts")
+				if s.flatTile(c, "tile-last", 0, tileLarge, columns, title, caption, label, icon("search"), art) {
+					if last != nil {
+						s.p.PlayTracks([]media.Track{*last}, 0)
+					} else {
+						s.navigate("/search")
+					}
 				}
-			}
-			if s.flatTile(c, "tile-liked", 1, span, columns, locales.RailLikedSongs(), locales.HomeTrackCount(len(s.svc.Collection.Liked())), locales.RailLikedSongs(), solidIcons["heart"], nil) {
-				s.navigate("/library/liked")
-			}
-			if s.flatTile(c, "tile-mixes", 2, span, columns, locales.RailYourMixes(), locales.HomeMixCount(len(s.svc.Collection.Playlists())), locales.RailYourMixes(), icon("queue"), nil) {
-				s.navigate("/library/mixes")
-			}
-		})
+				offer := accounts.done && !accounts.value.Spotify.SignedIn && s.set.SpotifyOn &&
+					!s.set.HideSpotifyTile && (source == "" || source == media.SourceSpotify)
+				span := tileWide
+				if offer {
+					span = tileSmall
+					var opened, dismissed bool
+					wrap := ui.Grid(c.Key("tile-spotify-wrap")).Columns(1).ColumnSpan(tileTall.cols).RowSpan(tileTall.rows).MinHeight(150)
+					wrap.Children(func() {
+						opened = s.flatTile(c, "tile-spotify", 3, tileSmall, columns, locales.HomeAddSpotify(), k.words(locales.HomeAddSpotifyCaption()), locales.HomeAddSpotify(), icon("plus"), nil)
+						var dismiss ui.Element
+						if k.cards {
+							dismiss = s.iconButton(c, "tile-spotify-hide", "close", locales.HomeEditHide(locales.HomeAddSpotify()), false, 14)
+						} else {
+							dismiss = s.buttonBase(c.Key("tile-spotify-hide")).Size(28, 28).Radius(k.round(28)).
+								Label(locales.HomeEditHide(locales.HomeAddSpotify())).Tooltip(locales.HomeEditHide(locales.HomeAddSpotify())).
+								Cursor(ui.CursorPointer)
+							if hovers(c, dismiss) {
+								dismiss.Background(k.tileText.Alpha(0.18))
+							}
+							dismiss.Children(func() { ui.Icon(c, lineIcon(c, "close")).FontSize(14).TextColor(k.tileText) })
+						}
+						dismiss.Absolute().Top(8).End(8)
+						if dismiss.Clicked() {
+							dismissed = true
+						}
+					})
+					switch {
+					case dismissed:
+						s.set.HideSpotifyTile = true
+						s.save()
+					case opened:
+						s.navigate("/settings/accounts")
+					}
+				}
+				if s.flatTile(c, "tile-liked", 1, span, columns, locales.RailLikedSongs(), locales.HomeTrackCount(len(s.svc.Collection.Liked())), locales.RailLikedSongs(), solidIcons["heart"], nil) {
+					s.navigate("/library/liked")
+				}
+				if s.flatTile(c, "tile-mixes", 2, span, columns, locales.RailYourMixes(), locales.HomeMixCount(len(s.svc.Collection.Playlists())), locales.RailYourMixes(), icon("queue"), nil) {
+					s.navigate("/library/mixes")
+				}
+			})
+		}
 		// The user's own shelves show at once, then those of each service
 		// once they came: one that still loads holds back those after it,
 		// which would move once it came (homePlaces).
-		source := homeFilters[s.homeFilter].source
 		layout := s.set.HomeShelves
 		shown, failed := 0, false
 		for _, p := range homePlaces(layout, s.homeGroups(layout), source) {

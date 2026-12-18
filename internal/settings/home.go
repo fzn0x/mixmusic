@@ -16,6 +16,12 @@ type Home struct {
 	// it doesn't name show after those it does, in their own order, as a
 	// service's new shelves do.
 	HomeShelves []HomeShelf `json:"homeShelves"`
+	// HideHomeTiles hides the top shortcut tiles (Jump back in, Add Spotify,
+	// Liked songs and Your mixes) on Home so shelves start at the top.
+	HideHomeTiles bool `json:"hideHomeTiles"`
+	// HideSpotifyTile hides the Add Spotify tile on Home while keeping
+	// Spotify turned on as a service.
+	HideSpotifyTile bool `json:"hideSpotifyTile"`
 }
 
 // HomeShelf is a shelf of Home, where the user put it. Its Key names the

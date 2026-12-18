@@ -10,8 +10,11 @@ package main
 // with the same rows (librarytabs.go).
 
 import (
+	"context"
+
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -129,12 +132,20 @@ func (s *shell) homeEditor(c *ui.Context) {
 			s.home.editing = false
 		}
 		s.button(c, "home-add", locales.HomeEditAddShelf(), false).Menu(func(m *ui.Menu) { s.addShelfMenu(m, full) })
-		if s.button(c, "home-reset", locales.HomeEditReset(), false).Disabled(len(layout) == 0).Clicked() {
+		if s.button(c, "home-reset", locales.HomeEditReset(), false).Disabled(len(layout) == 0 && !s.set.HideHomeTiles && !s.set.HideSpotifyTile).Clicked() {
 			s.home.resetting = true
 		}
 	})
 	ui.Text(c, s.keysOr(locales.HomeEditHint, locales.HomeEditHintTouch)).
 		FontSize(k.bodySize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 24)
+	shownTiles, hiddenTiles := s.homeTileToggles()
+	if len(shownTiles) > 0 {
+		ui.Column(c.Key("home-tiles")).Gap(4).Margin(0, 0, 12).Children(func() {
+			for _, t := range shownTiles {
+				s.homeTileEditRow(c, t)
+			}
+		})
+	}
 	a := arrangement{list: "home", full: full, shown: shown, set: s.setHomeShelves, focus: &s.home.focus}
 	ui.Column(c.Key("home-shelves")).Gap(4).Margin(0, 0, k.sections()).Children(func() {
 		for i, e := range shown {
@@ -147,9 +158,12 @@ func (s *shell) homeEditor(c *ui.Context) {
 			break
 		}
 	}
-	if len(hidden) > 0 {
+	if len(hiddenTiles) > 0 || len(hidden) > 0 {
 		s.sectionTitle(c, locales.HomeEditHidden())
 		ui.Column(c.Key("home-hidden")).Gap(4).Children(func() {
+			for _, t := range hiddenTiles {
+				s.homeTileHiddenRow(c, t)
+			}
 			for _, e := range hidden {
 				s.arrangeHiddenRow(c, a, e, []string{homeSourceLabel(keySource(e.Key))})
 			}
@@ -157,9 +171,100 @@ func (s *shell) homeEditor(c *ui.Context) {
 	}
 	if s.confirm(c, "home-reset", &s.home.resetting, locales.HomeEditReset(),
 		locales.HomeEditResetBody(), locales.HomeEditResetButton()) {
+		s.set.HideHomeTiles = false
+		s.set.HideSpotifyTile = false
 		s.setHomeShelves(nil)
 		c.Announce(locales.ArrangeResetDone(locales.RailHome()))
 	}
+}
+
+// homeToggle is a fixed tile control in Edit home (all top tiles, or the
+// Add Spotify tile alone) that hides or brings back its tiles without
+// changing HomeShelves.
+type homeToggle struct {
+	key, title string
+	source     media.Source
+	hidden     bool
+	set        func(bool)
+}
+
+// homeTileToggles returns the fixed tile controls Edit home lists, split into
+// those shown now and those under Hidden. Add Spotify is listed only while the
+// tile can appear on Home (Spotify turned on, not signed in, once accounts
+// have loaded) and the top tiles are shown, since hiding all top tiles hides
+// Add Spotify with them.
+func (s *shell) homeTileToggles() (shown, hidden []homeToggle) {
+	add := func(t homeToggle) {
+		if t.hidden {
+			hidden = append(hidden, t)
+		} else {
+			shown = append(shown, t)
+		}
+	}
+	add(homeToggle{
+		key:    "tiles",
+		title:  locales.HomeEditTopTiles(),
+		source: media.SourceLocal,
+		hidden: s.set.HideHomeTiles,
+		set:    func(hide bool) { s.set.HideHomeTiles = hide; s.save() },
+	})
+	if s.spotifyTileEligible() && !s.set.HideHomeTiles {
+		add(homeToggle{
+			key:    "spotify-tile",
+			title:  locales.HomeAddSpotify(),
+			source: media.SourceSpotify,
+			hidden: s.set.HideSpotifyTile,
+			set:    func(hide bool) { s.set.HideSpotifyTile = hide; s.save() },
+		})
+	}
+	return shown, hidden
+}
+
+// spotifyTileEligible reports whether Home can offer the Add Spotify tile:
+// Spotify is turned on, and the user is not signed in to it, matching homePage.
+func (s *shell) spotifyTileEligible() bool {
+	if !s.set.SpotifyOn {
+		return false
+	}
+	accounts := fetch(s, "accounts", func(ctx context.Context) (app.AccountsStatus, error) { return s.svc.Accounts.Status(ctx), nil })
+	return accounts.done && !accounts.value.Spotify.SignedIn
+}
+
+// homeTileEditRow is the row of a shown fixed tile control in Edit home,
+// styled like arrangeFixedRow: it stays at the top of Home and can only be
+// hidden.
+func (s *shell) homeTileEditRow(c *ui.Context, t homeToggle) {
+	k := &s.lk
+	sub := homeSourceLabel(t.source)
+	ui.Row(c.Key("home-row-" + t.key)).Height(56).PaddingStart(16).PaddingEnd(8).Gap(12).Radius(k.radiusSm).
+		Background(k.surface2).Label(locales.HomeEditRowLabel(t.title, sub)).Children(func() {
+		ui.Box(c).Size(10, 16).Shrink(0)
+		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
+			ui.Text(c, t.title).FontSize(k.bodySize()).SingleLine().MinWidth(0)
+			ui.Text(c, sub).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+		})
+		if s.iconButton(c, "home-hide-"+t.key, "close", locales.HomeEditHide(t.title), false, 16).Clicked() {
+			t.set(true)
+			c.Announce(locales.ArrangeHidden(t.title))
+		}
+	})
+}
+
+// homeTileHiddenRow is the row of a hidden fixed tile control under Hidden in
+// Edit home, styled like arrangeHiddenRow.
+func (s *shell) homeTileHiddenRow(c *ui.Context, t homeToggle) {
+	k := &s.lk
+	sub := homeSourceLabel(t.source)
+	ui.Row(c.Key("home-hidden-" + t.key)).Height(56).PaddingStart(16).PaddingEnd(8).Gap(12).Children(func() {
+		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
+			ui.Text(c, t.title).FontSize(k.bodySize()).TextColor(k.muted).SingleLine().MinWidth(0)
+			ui.Text(c, sub).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+		})
+		if s.button(c, "home-show-"+t.key, locales.HomeEditShow(), false).Label(locales.HomeEditShowTitle(t.title)).Clicked() {
+			t.set(false)
+			c.Announce(locales.ArrangeShown(t.title))
+		}
+	})
 }
 
 // homeEditRow is the row of the shelf e, at i of the shelves a shows,

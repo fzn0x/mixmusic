@@ -8007,7 +8007,10 @@
     }
   },
   "homeEditReset": "reset home",
-  "homeEditResetBody": "Put Home's shelves back in their own order, show those you hid, and take off those you added?",
+  "homeEditResetBody": "Put Home's shelves back in their own order, show those you hid, bring back the top tiles and the Add Spotify tile, and take off those you added?",
+  "@homeEditResetBody": {
+    "description": "The question the Reset home button asks in Edit home. Resetting puts shelves back in their own order, shows hidden shelves, brings back the top tiles and the Add Spotify tile, and removes shelves the user added."
+  },
   "homeEditResetButton": "reset",
   "homeEditRowLabel": "{title}, {source}",
   "@homeEditRowLabel": {
@@ -8031,6 +8034,10 @@
   },
   "homeEditSpotifyHidden": "Spotify shows apps the tracks of your own and shared playlists only",
   "homeEditSpotifyPlaylist": "A Spotify playlist",
+  "homeEditTopTiles": "Top tiles",
+  "@homeEditTopTiles": {
+    "description": "The title of the row in Edit home that hides or brings back Home's top tiles (Jump back in or Start here, Add Spotify, Liked songs and Your mixes) at once."
+  },
   "homeEditYouTubePlaylist": "A YouTube Music playlist",
   "homeFilterEverything": "Everything",
   "homeFilterYours": "Yours",

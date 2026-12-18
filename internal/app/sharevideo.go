@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"os"
 
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/localfiles"
@@ -42,6 +43,9 @@ func (p *Player) LyricsVideoAudio(ctx context.Context, t media.Track, stretches 
 // user's own, the one MixMusic downloaded, or the system's.
 func (a *App) FFmpeg() (string, error) { return a.tools.FFmpeg() }
 
+// FFmpegIsOurs reports whether path is the ffmpeg MixMusic downloaded.
+func (a *App) FFmpegIsOurs(path string) bool { return a.tools.FFmpegIsOurs(path) }
+
 // songAudio opens the audio of the song t: its file, or its YouTube Music
 // song's, as LyricsVideoAudio says.
 func (a *App) songAudio(ctx context.Context, t media.Track) (io.ReadSeekCloser, error) {
@@ -53,6 +57,15 @@ func (a *App) songAudio(ctx context.Context, t media.Track) (io.ReadSeekCloser, 
 		return store.OpenShared(path)
 	}
 	yt, ok := a.matcher.Matched(t)
+	if !ok {
+		// A song played elsewhere, as a Spotify song on Spotify itself,
+		// has no match yet: one is looked for, as a download does.
+		if m, err := a.matcher.Match(ctx, t); err == nil {
+			yt, ok = m, true
+		} else if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+	}
 	if !ok || yt.Source != media.SourceYouTube || a.proxy == nil {
 		return nil, ErrNoSongAudio
 	}
@@ -60,8 +73,13 @@ func (a *App) songAudio(ctx context.Context, t media.Track) (io.ReadSeekCloser, 
 	if err != nil {
 		return nil, ErrNoSongAudio
 	}
+	// A download or the cache's copy, whole; not the song playing, whose
+	// bytes not fetched yet Downloaded doesn't read.
 	if f, err := a.proxy.Downloaded(videoID); err == nil {
-		return f, nil
+		if _, whole := f.(*os.File); whole {
+			return f, nil
+		}
+		f.Close()
 	}
 	return a.proxy.OpenRanges(ctx, videoID)
 }

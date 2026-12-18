@@ -160,7 +160,9 @@ a red check means something is wrong:
   (`nix-retry.sh` and the install-nix action).
 - **Whole runs.** A run of CI, Linux app, Site pages, Pages, Cloudflare or
   Flathub that fails runs its failed jobs again by itself, waiting longer
-  each time, for up to 5 hours (`rerun.yml`).
+  each time, for up to 5 hours (`rerun.yml`). Jobs GitHub cancelled before
+  any runner took them, as when its macOS runners run short, run again
+  past the 5 hours.
 
 A failure that's left after all that is real: a test or a step that
 fails every time it's tried. Fix it rather than run it again.

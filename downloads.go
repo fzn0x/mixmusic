@@ -319,8 +319,8 @@ func (s *shell) downloadPlaylist(id string) {
 // value reserves the 14 px column only when downloads hold at least one track.
 type offlineMarkOptions struct {
 	// reserve keeps the 14 px column on rows with no offline mark even while
-	// downloads are empty, so columnar lists stay aligned when another nearby
-	// row is cached.
+	// downloads are empty, so columnar lists stay aligned when any row of
+	// the list is cached.
 	reserve bool
 }
 

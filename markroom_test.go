@@ -272,3 +272,27 @@ func TestMarkColumnWhenMatchesChange(t *testing.T) {
 		t.Errorf("a list whose only cached song lost its match kept the mark column: album at %v, want %v", x, none)
 	}
 }
+
+// TestMarkColumnPlayingElsewhere plays a cached song that a list doesn't
+// hold (#1370): the playing song's mark counts only in the lists that show
+// it, so a list with none of its rows cached keeps no column.
+func TestMarkColumnPlayingElsewhere(t *testing.T) {
+	s := newTestShell(t)
+	c := stream.NewCache(t.TempDir(), 1<<20)
+	t.Cleanup(c.Close)
+	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
+	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+		return snap.Has("ccccccccccc")
+	})
+	none := firstAlbumX(t, s, "none", markRoomList(-1), false)
+
+	playing := testTrack("yt:ccccccccccc", "Playing", "Artist", "Playing album", media.SourceYouTube)
+	s.st = player.State{Queue: []player.Item{{UID: "1", Track: playing}}, Index: 0,
+		Source: &player.Source{Mode: player.ModeStream, URL: "http://stream.localhost/yt/ccccccccccc", Track: playing}}
+	if !s.hasOfflineMark(playing, s.playingSource(playing)) {
+		t.Fatal("the playing song has no mark")
+	}
+	if x := firstAlbumX(t, s, "other", markRoomList(-1), false); x != none {
+		t.Errorf("a list without the playing song took the mark column for it: album at %v, want %v", x, none)
+	}
+}

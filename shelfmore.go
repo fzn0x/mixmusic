@@ -53,10 +53,10 @@ type moreRowKey struct {
 // recentBuilt. reveal is the shelf, by page and key as shelfWith keeps its
 // place, that the less under its grid turned back into its row, whose
 // header comes back into view in the next frame (#1372). focus is the
-// shelf, by page and key too, whose less had the focus as it turned the
-// shelf back into its row: its More takes the focus the less left, once
-// it's built, or Tab and a TV remote's arrows would start over from the
-// window's first control.
+// button, by page and key too, that takes the focus a button of the shelf
+// left as it went with what it did, as the less that turns the shelf back
+// into its row, once it's built (focusTo): else Tab and a TV remote's
+// arrows would start over from the window's first control.
 type shelfMoreState struct {
 	expanded map[string]bool
 	showAll  map[string]bool
@@ -170,19 +170,14 @@ func (s *shell) moreLink(c *ui.Context, key string, sh media.Shelf, links func()
 		if links != nil {
 			links()
 		}
-		b := s.moreButtonOf(c, key+"-more", locales.ShelfMore(), shelfActionLabel(sh.Title, locales.ShelfMoreLabel, locales.ShelfMore()))
-		if s.shelfMore.focus == s.pagePath+" "+key {
-			// The less that turned the shelf back into its row had the
-			// focus: the More it turned into takes it (#1372).
-			s.shelfMore.focus = ""
-			b.Focus()
-		}
+		b := s.focusTo(key+"-more", s.moreButtonOf(c, key+"-more", locales.ShelfMore(), shelfActionLabel(sh.Title, locales.ShelfMoreLabel, locales.ShelfMore())))
 		if b.Clicked() {
 			if pid, ok := morePlaylistID(sh); ok {
 				s.navigate(playlistPath(media.ID(media.SourceYouTube, pid)))
 				return
 			}
 			s.shelfMore.open(at)
+			s.passFocus(b, key+"-less")
 		}
 	}
 }
@@ -247,10 +242,26 @@ func (s *shell) lessShuts(key, at string, less ui.Element) bool {
 		return false
 	}
 	s.shelfMore.shut(at)
-	if less.Focused() {
-		s.shelfMore.focus = s.pagePath + " " + key
-	}
+	s.passFocus(less, key+"-more")
 	return true
+}
+
+// passFocus has the button keyed to, of this page, take the focus from b,
+// a button of a shelf that goes with what it did, when b has it (#1372).
+func (s *shell) passFocus(b ui.Element, to string) {
+	if b.Focused() {
+		s.shelfMore.focus = s.pagePath + " " + to
+	}
+}
+
+// focusTo gives b, the button keyed key, the focus that passFocus passed
+// it, and returns it.
+func (s *shell) focusTo(key string, b ui.Element) ui.Element {
+	if s.shelfMore.focus == s.pagePath+" "+key {
+		s.shelfMore.focus = ""
+		b.Focus()
+	}
+	return b
 }
 
 // expandedShelf shows the shelf sh, keyed key, opened in place: all it
@@ -321,7 +332,7 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 		if sh.MorePageType == morePageArtist && s.moreButton(c, key+"-open", locales.TilesOpen(), locales.TilesOpen()) {
 			s.navigate(artistPath(media.ID(media.SourceYouTube, sh.MoreID)))
 		}
-		s.lessShuts(key, at, s.moreButtonOf(c, key+"-less", locales.ShelfLess(), lessLabel))
+		s.lessShuts(key, at, s.focusTo(key+"-less", s.moreButtonOf(c, key+"-less", locales.ShelfLess(), lessLabel)))
 	}
 	col := ui.Column(c.Key(key))
 	if !several {
@@ -360,10 +371,14 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 			s.moreGrid(c, key, shown, tracks)
 			if len(shown) < len(items) || len(shown) > 12 {
 				ui.Row(c).Gap(8).Margin(k.gap, 0, 0).Children(func() {
-					if len(shown) < len(items) && s.moreButton(c, key+"-all", locales.ShelfShowAll(), shelfActionLabel(sh.Title, locales.ShelfShowAllLabel, locales.ShelfShowAll())) {
-						s.shelfMore.all(at)
+					if len(shown) < len(items) {
+						if all := s.moreButtonOf(c, key+"-all", locales.ShelfShowAll(), shelfActionLabel(sh.Title, locales.ShelfShowAllLabel, locales.ShelfShowAll())); all.Clicked() {
+							s.shelfMore.all(at)
+							// It goes, and the less beside it stays.
+							s.passFocus(all, key+"-less-bottom")
+						}
 					}
-					if len(shown) > 12 && s.lessShuts(key, at, s.moreButtonOf(c, key+"-less-bottom", locales.ShelfLess(), lessLabel)) {
+					if len(shown) > 12 && s.lessShuts(key, at, s.focusTo(key+"-less-bottom", s.moreButtonOf(c, key+"-less-bottom", locales.ShelfLess(), lessLabel))) {
 						// The row it turns into may be above the view,
 						// which the grid held; it comes back into view
 						// when it is.

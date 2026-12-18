@@ -135,6 +135,10 @@ func TestMarkColumnWhenThePlayingSourceComes(t *testing.T) {
 	}, 900, 300)
 	tt.Frame()
 	tt.Frame()
+	before, ok := tt.Find("Playing album")
+	if !ok {
+		t.Fatal("the playing row's album isn't shown")
+	}
 
 	s.st.Source = &player.Source{Mode: player.ModeStream, URL: "http://stream.localhost/yt/ccccccccccc", Track: playing}
 	tt.Frame()
@@ -143,6 +147,10 @@ func TestMarkColumnWhenThePlayingSourceComes(t *testing.T) {
 	b, ok2 := tt.Find("Other album")
 	if !ok || !ok2 {
 		t.Fatal("the rows' albums aren't shown")
+	}
+	// The column takes its room from the title's, before the album's.
+	if a.X >= before.X {
+		t.Errorf("the playing row took no mark once its source came: album at %v, as before (%v)", a.X, before.X)
 	}
 	if a.X != b.X {
 		t.Errorf("the playing row, marked once its source came, is out of line: album at %v, the other row's at %v", a.X, b.X)
@@ -188,5 +196,38 @@ func TestMarkColumnWhenTheListsMiddleChanges(t *testing.T) {
 	}
 	if after.X >= before.X {
 		t.Errorf("a list that came to hold a cached song in its middle kept no mark column: album at %v, as before (%v)", after.X, before.X)
+	}
+}
+
+// TestMarkColumnKeptAcrossSongs draws a long list, then plays a song it
+// doesn't have (#1370): the list's kept answer stands, and no row is
+// looked up again. The answer kept is set to true by hand, which no look
+// would give, to tell a kept answer from a new one.
+func TestMarkColumnKeptAcrossSongs(t *testing.T) {
+	s := newTestShell(t)
+	c := stream.NewCache(t.TempDir(), 1<<20)
+	t.Cleanup(c.Close)
+	// Another song keeps the cache from being empty, which needs no look.
+	c.Put("eeeeeeeeeee", "audio/webm", []byte("audio"))
+	s.cacheSnap = waitLocalCache(t, c, "other track", func(snap *stream.CacheSnapshot) bool {
+		return snap.Has("eeeeeeeeeee")
+	})
+	list := markRoomList(-1)
+	none := firstAlbumX(t, s, "long", list, false)
+	at := s.pagePath + " long"
+	kept, ok := s.markRooms[at]
+	if !ok || kept.room {
+		t.Fatalf("the list's answer kept is %+v, %v; want one without room", kept, ok)
+	}
+	kept.room = true
+	s.markRooms[at] = kept
+
+	elsewhere := testTrack("yt:eeeeeeeeeee", "Elsewhere", "Artist", "Elsewhere album", media.SourceYouTube)
+	s.st = player.State{Queue: []player.Item{{UID: "1", Track: elsewhere}}, Index: 0}
+	if x := firstAlbumX(t, s, "long", list, false); x >= none {
+		t.Errorf("a new song looked the list up again: album at %v, as with no column (%v)", x, none)
+	}
+	if s.markRooms[at] != kept {
+		t.Errorf("a new song changed the list's kept answer: %+v, want %+v", s.markRooms[at], kept)
 	}
 }

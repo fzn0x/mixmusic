@@ -276,6 +276,7 @@ See [translating lyrics](lyrics.md#translate).
   - **Other lines** (Unchanged, Dim or Blur).
   - **Show duet singers apart**, on at first.
 - **[Show the lyric line on the lock screen](desktop.md#lyrics-in-the-media-controls)**, on phones and tablets only (computers have it in Settings › Desktop): the line sung in place of the artist or the title, chosen with **In place of**. Off at first.
+- **[MixMusic's mark](lyrics.md#a-video-of-the-lines)** on the cards and videos of Share lines, on at first.
 
 #### Offline cache
 
@@ -339,6 +340,8 @@ See [yt-dlp and the JavaScript runtime](how-it-works.md#yt-dlp-and-the-javascrip
 - **yt-dlp**, which MixMusic installs and keeps up to date.
 - The **JavaScript runtime** it runs with (found by itself, or Deno, Node.js, Bun or QuickJS).
 - **Own yt-dlp**, the path to one of yours.
+- **ffmpeg**, which makes [videos of lyrics](lyrics.md#a-video-of-the-lines): MixMusic offers to download it the first time one is made, and here.
+- **Own ffmpeg**, the path to one of yours.
 
 #### Network
 

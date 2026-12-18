@@ -271,6 +271,16 @@ For lyrics in another script that MixMusic doesn't romanize itself, the Romanize
 
 Share lines, above the lyrics, saves lines you choose as an image card. Click Share lines, then click each line to choose it: it shows tinted, and a second click lets it go. Up to 12 lines fit a card. While you choose, a click on a line doesn't play the song from there. Save image saves a square card and Save for a story a tall one, as a PNG, where the system's dialog says. The card sets the lines large, with the song's cover, title and artist at its foot, in the colours of your theme, and ends with where the lyrics come from, as their licence asks. MixMusic's logo and name sit at its bottom right. Done stops choosing. What a line shows, in Latin letters or translated, is what the card holds: the line as the lyrics show it, with no line under it.
 
+### A video of the lines
+
+On a computer, with lyrics synced and shown with their times, **Make a video** turns the lines chosen into a video of 1080 by 1920 pixels for a story: the stretches of the song they're sung in, back to back, under their card, each line lit as it's sung and the others dim, with a short fade from one to the next. Lines that follow one another make one stretch, a line sung for less than 0.3 s goes to the line before it, and a video lasts 3 minutes at most. The panel shows the card lit as the song plays, and lets you choose what's behind the lines: the song's **cover**, blurred, under a panel as the story card has it, or your **theme**'s colours. **Save video** saves an MP4 (H.264 and AAC) where the system's dialog says, and its toast shows it in its folder. Nothing is posted for you: upload the file where you like.
+
+The sound is the song as MixMusic plays it: a file of this computer, or the YouTube Music song, a Spotify song's match too, from its download when there is one, else reading only its stretches from YouTube. A song MixMusic has no sound of, such as a plugin's, makes no video.
+
+MixMusic makes the video with **ffmpeg**: yours, when one is on the PATH or **Own ffmpeg** in [Settings › Playback › Tools](settings.md#tools) names one, else it offers to download a build of 30 to 55 MB into its own folder, from the shaka project's releases on GitHub for Windows and Linux, and Martin Riedl's site for macOS, checked against a hash MixMusic holds. FFmpeg is free software under the GNU GPL: a README beside it says where its source is. Phones and tablets keep the image cards.
+
+**MixMusic's mark**, in Settings › Playback › Lyrics, on at first, leaves MixMusic's logo and name off the cards and the videos when switched off.
+
 ## Find in the lyrics
 
 Find a line by its words, and play the song from it.

@@ -129,7 +129,8 @@ func (s *shell) homePage(c *ui.Context) {
 		}
 		// The user's own shelves show at once, then those of each service
 		// once they came: one that still loads holds back those after it,
-		// which would move once it came (homePlaces).
+		// which would move once it came (homePlaces). Picked for you, which
+		// comes later, keeps its place meanwhile (pickedShelf).
 		layout := s.set.HomeShelves
 		shown, failed := 0, false
 		for _, p := range homePlaces(layout, s.homeGroups(layout), source) {

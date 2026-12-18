@@ -2,7 +2,9 @@ package main
 
 // Home's shelves, in groups that come at once, and the order Home shows
 // them in: the user's arrangement first (homelayout.go), then the rest of
-// each group in its own order.
+// each group in its own order. Picked for you, of the user's own, comes
+// later, as it is asked for: when Home opens, it keeps its place until the
+// first answer (pickedShelf).
 
 import (
 	"cmp"
@@ -35,8 +37,9 @@ var (
 const homeAddedItems = 40
 
 // homeGroup is a group of Home's shelves that come at once: the user's
-// own, a service's, or a shelf the user added, which comes on its own and
-// shows only where they put it.
+// own, but Picked for you, which keeps its place until it comes; a
+// service's; or a shelf the user added, which comes on its own and shows
+// only where they put it.
 type homeGroup struct {
 	// key is what it fetches: a refresh or try again asks for it again.
 	key string
@@ -335,11 +338,20 @@ func (s *shell) notPlayedItems() []media.Item {
 
 // pickedShelf is Picked for you, which Home shows of its own, after the
 // user's own shelves, once the taste profile counted enough plays and found
-// songs, and not before: it never holds back the shelves after it as it
-// comes (#1283). The user hides it as they hide Home's other shelves.
+// songs, and not before (#1283). When Home opens, once the profile is
+// ready, it keeps its place until the first answer (pickedPlace), so that
+// the shelves after it show meanwhile and don't move as it comes (#1380).
+// An answer with no songs, or one that failed, gives the place up: the
+// shelves after it move up, once. An ask again, as by a refresh or as the
+// profile got ready, keeps what came before, and holds no place: a shelf
+// that comes then, as on its first showing, moves those after it down.
+// The user hides it as they hide Home's other shelves.
 func (s *shell) pickedShelf() (homeShelf, bool) {
 	l := fetch(s, homePicked, func(ctx context.Context) ([]app.Pick, error) { return pickedOf(s, ctx) })
 	if !l.done || l.err != nil {
+		if !l.done && s.svc.Collection.PickedReady() {
+			return s.pickedPlace(), true
+		}
 		return homeShelf{}, false
 	}
 	if len(l.value) == 0 && s.svc.Collection.PickedReady() {
@@ -347,7 +359,8 @@ func (s *shell) pickedShelf() (homeShelf, bool) {
 		// found none: once it's ready, Picked for you is asked again as the
 		// library changes, a play recorded among it, once each time, so the
 		// shelf comes as the plays do, with no refresh. It stays loaded
-		// meanwhile, as a refresh keeps it: nothing else of Home moves.
+		// meanwhile, as a refresh keeps it, with no place held: the shelf
+		// that comes moves those after it down, once.
 		s.memo(homePickedAgain, s.svc.Collection.Version(), func() homeMemo {
 			l.askAgain()
 			return homeMemo{ok: true}
@@ -362,6 +375,31 @@ func (s *shell) pickedShelf() (homeShelf, bool) {
 	return homeShelf{key: homePicked, ui: "home-picked", title: title, source: media.SourceLocal,
 		shelf: media.Shelf{Title: title, Source: media.SourceLocal, Items: items}}, true
 }
+
+// pickedPlace is the place of Picked for you while its songs are asked
+// for: its shelf as it will show, titled and as high, drawn by the same
+// code, of tiles with no song. It takes no click and no focus, plays
+// nothing, and reads as loading to assistive technology. It counts as
+// shown: Home isn't empty while it loads.
+func (s *shell) pickedPlace() homeShelf {
+	title := locales.ShelvesPicked()
+	sh := media.Shelf{Title: title, Source: media.SourceLocal, Items: make([]media.Item, pickedPlaceTiles)}
+	for i := range sh.Items {
+		sh.Items[i] = media.Item{Kind: media.ItemTrack, Track: &media.Track{}}
+	}
+	return homeShelf{key: homePicked, ui: "home-picked", title: title, source: media.SourceLocal,
+		build: func(c *ui.Context, key string, _ media.Source) int {
+			ui.Column(c.Key(key + "-place")).Disabled(true).IgnoreInput(true).Busy(true).Role(ui.RoleStatus).
+				Label(locales.WidgetsLoading()).Children(func() {
+				ui.Column(c).AccessHidden(true).Children(func() { s.itemShelf(c, key, sh) })
+			})
+			return 1
+		}}
+}
+
+// pickedPlaceTiles is how many tiles with no song Picked for you's place
+// has: a row of most windows.
+const pickedPlaceTiles = 8
 
 // homePickedAgain is the memo of when Home asked for Picked for you
 // again, as the profile got ready: no shelf's key.

@@ -50,10 +50,13 @@ type moreRowKey struct {
 // of them that show past moreInitialCap. rowHeight keeps the measured height
 // of a grid tile row for rowKey. recent are the tracks played last that
 // Recently played shows once opened, of the library at recentVersion, once
-// recentBuilt.
+// recentBuilt. reveal is the shelf, by page and key as shelfWith keeps its
+// place, that the less under its grid turned back into its row, whose
+// header comes back into view in the next frame (#1372).
 type shelfMoreState struct {
 	expanded map[string]bool
 	showAll  map[string]bool
+	reveal   string
 
 	rowKey    moreRowKey
 	rowHeight float32
@@ -331,7 +334,10 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 						s.shelfMore.all(at)
 					}
 					if len(shown) > 12 && s.moreButton(c, key+"-less-bottom", locales.ShelfLess(), lessLabel) {
+						// The row it turns into is far above the view, which
+						// the grid held: it comes back into view.
 						s.shelfMore.shut(at)
+						s.shelfMore.reveal = s.pagePath + " " + key
 					}
 				})
 			}

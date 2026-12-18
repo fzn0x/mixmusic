@@ -303,6 +303,12 @@ func (s *shell) shelfWith(c *ui.Context, key, title string, links, tiles func())
 	}
 	step := 0.8 * (s.paneWidth(c) - 2*k.gutter)
 	col := ui.Column(c.Key(key)).Margin(0, 0, k.sections())
+	if s.shelfMore.reveal == at {
+		// A shelf turned back into its row from under its grid shows
+		// again, scrolled to as little as shows it (#1372).
+		s.shelfMore.reveal = ""
+		col.ScrollIntoView()
+	}
 	if h, far := s.farFromView(c, "shelf "+at, col); far {
 		col.Height(h) // its tiles build once it nears the view
 		return

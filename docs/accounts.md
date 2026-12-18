@@ -113,7 +113,7 @@ settings.json, the switches are `spotifyOn` and `youtubeMusicOn`.
 
 Settings › Accounts › YouTube Music offers four ways to sign in. The
 first is the simplest; the others are for when it can't open, or Google
-refuses it. A phone or a tablet signs in in
+refuses it. A phone, a tablet or an Android TV signs in in
 [the sign-in window](#the-sign-in-window) too, or
 [from MixMusic on your computer](#on-a-phone-or-a-tablet). Signed in, **add account** offers them again, to
 sign in with another Google account beside the first:
@@ -128,7 +128,8 @@ Choose **sign in to youtube music**. A window of MixMusic opens on Google's
 own sign-in page: sign in there as you would in a browser. What you type
 goes to Google only, so MixMusic never sees your password, and it keeps
 the session encrypted on your computer, or your phone. The window closes
-once you're in.
+once you're in. A phone keeps no other copy: its window forgets Google's
+session once MixMusic has its own.
 
 The window needs the system's web view: WebView2 on Windows, which Windows
 11 includes, WebKitGTK 4.1 on Linux, Android's WebView, and WebKit on an

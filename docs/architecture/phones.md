@@ -252,14 +252,19 @@ computer's, or a computer's own (#901): a phone's browser can't copy a
 Cookie header to paste, and a phone reads no browser's session. So
 Settings › Accounts on a phone offers those two (`youtubeSignInWays`).
 
-On Android the window is an Activity of MixMusic's own, `SignInActivity`
-in its native module `internal/phonenet` (#1398): a plain `WebView`, with
-JavaScript and DOM storage alone. MyGo's web window puts its `mygoAndroid`
-bridge and a script that replaces `fetch` and `XMLHttpRequest` into every
-page it shows, and Google's sign-in refuses such a page ("Something went
-wrong", egoist/mygo#4091). `youtubePageLogin` opens it on Google's page and
-waits until Google sends it on to music.youtube.com. iOS shows the page in
-MyGo's web window, which adds no such script there.
+On Android the window is MixMusic's own, `SignInPage` in its native module
+`internal/phonenet` (#1398): a plain `WebView`, with JavaScript and DOM
+storage alone, in a dialog over MyGo's Activity, the whole screen. MyGo's
+web window puts its `mygoAndroid` bridge and a script that replaces `fetch`
+and `XMLHttpRequest` into every page it shows, and Google's sign-in refuses
+such a page ("Something went wrong", egoist/mygo#4091). A dialog, not an
+Activity of its own: MyGo's Activity is `singleTask`, so coming back to it
+by its icon or a notification, as from another app with a 2-step code,
+would close an Activity above it. `youtubePageLogin` opens it on Google's
+page and waits until Google sends it on to music.youtube.com. Android TV
+signs in the same way, with its remote. iOS shows the page in MyGo's web
+window, whose bridge there replaces neither `fetch` nor `XMLHttpRequest`:
+Google's sign-in in it is untried.
 
 `mygo.Cookies` reads no web view's cookies on phones (egoist/mygo#2108), so
 MixMusic reads them itself, in `internal/phonenet` too: `WebCookies` is
@@ -269,7 +274,9 @@ MyGo's `WKWebView` uses. `windowSession`
 takes music.youtube.com's as a Cookie header, names and values alone, and
 makes them the session as a pasted header's are; `forgetWindowSession`
 forgets those of Google's and YouTube's origins alone, as the store keeps
-the other sign-ins' too. A sign-in by a code (#1216), Google's device flow
+the other sign-ins' too. A phone forgets them as soon as MixMusic has its
+own copy (`forgetPhoneWindowSession`): that one is encrypted, the web
+view's cookie store isn't, and Android's backup takes it. A sign-in by a code (#1216), Google's device flow
 for OAuth, came out again: YouTube Music refuses its tokens on the web
 client with HTTP 400, as ytmusicapi has found since 2025-08-29.
 

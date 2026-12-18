@@ -71,7 +71,8 @@ Settings › Playback; its details stay in Settings › About.
   [import the session](accounts.md#import-from-a-browser) of a browser you
   signed in to YouTube Music with, or
   [paste the Cookie header](accounts.md#paste-a-cookie-header) of a request
-  of a signed-in music.youtube.com tab.
+  of a signed-in music.youtube.com tab. On a phone, a tablet or a TV, sign
+  in [from MixMusic on your computer](accounts.md#on-a-phone-or-a-tablet).
 - **Importing a browser's session fails.** Close the browser first: while
   it runs, it may hold its cookies, or not have saved a new sign-in yet.
   Recent Chrome on Windows seals its cookies against other programs:

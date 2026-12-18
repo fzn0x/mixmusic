@@ -3,5 +3,4 @@
   Signing in or out of YouTube Music, switching sessions, accounts or
   channels, or renewing or removing the active session clears previously
   loaded related shelves and stops MixMusic from continuing as the same
-  visitor on YouTube Music, even when an earlier request finishes late
-  (#1362).
+  visitor on YouTube Music (#1362).

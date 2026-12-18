@@ -560,6 +560,9 @@ func (a *App) youtubeSignInFrom(ctx context.Context, cookies []*http.Cookie, bro
 	a.resolver.ForgetRefusals()
 	a.resolver.ForgetAccountStreams()
 	a.related.clear()
+	// A phone keeps no other copy, whichever way it signed in, as from a
+	// computer after its window's sign-in failed on the network.
+	forgetPhoneWindowSession()
 	status := a.accountsStatus(ctx)
 	notify()
 	return status, nil
@@ -630,14 +633,16 @@ func (s *Accounts) youtubePageLogin(ctx context.Context, page phonenet.SignInPag
 	return s.windowSignIn(ctx, cookies)
 }
 
-// windowSignIn signs in with the session the sign-in window holds. A phone
-// then forgets the window's own, once MixMusic keeps its copy, or once
-// YouTube Music refused it; a sign-in that failed otherwise, as on the
-// network, leaves it, so that trying again needs no password
-// (forgetPhoneWindowSession).
+// windowSignIn signs in with the session the sign-in window holds. Signed
+// in, a phone forgets the window's own once MixMusic keeps its copy
+// (youtubeSignInFrom). It forgets it too once YouTube Music refused it, and
+// after any failure while a session is kept, as add account forgets it
+// before Google's page anyway (YouTubeLogin). A first sign-in that failed
+// otherwise, as on the network, leaves it, so that trying again needs no
+// password (forgetPhoneWindowSession).
 func (s *Accounts) windowSignIn(ctx context.Context, cookies []*http.Cookie) (AccountsStatus, error) {
 	status, err := s.a.youtubeSignIn(ctx, cookies)
-	if err == nil || errors.Is(err, youtube.ErrSessionRejected) {
+	if err != nil && (errors.Is(err, youtube.ErrSessionRejected) || len(s.a.youtubeSessionsNow().list) > 0) {
 		forgetPhoneWindowSession()
 	}
 	return status, err

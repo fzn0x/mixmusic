@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"slices"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -184,6 +185,45 @@ func TestYouTubePageLogin(t *testing.T) {
 	}
 	if f.forgets != 0 {
 		t.Errorf("forgot the web view's session after a failed sign-in, %d times", f.forgets)
+	}
+
+	// Refused by YouTube Music, the session is of no use to keep.
+	refused, _ := cookieApp(t, signedIn(false))
+	f.forgets = 0
+	if _, err := (&Accounts{refused}).youtubePageLogin(context.Background(), &fakeSignInPage{signed: true}); !errors.Is(err, youtube.ErrSessionRejected) {
+		t.Errorf("a refused session: %v", err)
+	}
+	if f.forgets != 1 {
+		t.Errorf("forgot a refused session %d times", f.forgets)
+	}
+
+	// Signed in another way, as from a computer after the window's sign-in
+	// failed on the network, the phone forgets the window's session too.
+	var unreachable atomic.Bool
+	kept, _ := cookieApp(t, func(w http.ResponseWriter, r *http.Request) {
+		if unreachable.Load() {
+			http.Error(w, "down", http.StatusServiceUnavailable)
+			return
+		}
+		premiumMenu(true)(w, r)
+	})
+	f.forgets = 0
+	if _, err := kept.youtubeSignIn(context.Background(), pastedCookies("SAPISID=other-sapisid; LOGIN_INFO=other-login", time.Now())); err != nil {
+		t.Fatal(err)
+	}
+	if f.forgets != 1 {
+		t.Errorf("forgot the web view's session %d times once signed in another way", f.forgets)
+	}
+
+	// A session kept, a failure forgets it too: add account forgets it
+	// before Google's page anyway, so keeping it saves no password.
+	unreachable.Store(true)
+	f.forgets = 0
+	if _, err := (&Accounts{kept}).youtubePageLogin(context.Background(), &fakeSignInPage{signed: true}); err == nil {
+		t.Error("added an account with YouTube Music down")
+	}
+	if f.forgets != 1 {
+		t.Errorf("forgot the web view's session %d times after a failed add account", f.forgets)
 	}
 
 	closed := locales.AccountSettingsYouTubeWindowClosed()

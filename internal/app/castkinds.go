@@ -167,8 +167,7 @@ func (receiverDevice) attach(a *App, link castLink, server *castServer, out *cas
 func (a *App) browseFar(ctx context.Context) []farDevice {
 	search, browse := a.opts.RendererSearch, a.opts.FCastBrowse
 	if a.opts.CastBrowse == nil && search == nil && browse == nil {
-		search = func(ctx context.Context) ([]upnp.Renderer, error) { return upnp.Search(ctx, upnp.SearchOptions{}) }
-		browse = func(ctx context.Context) ([]fcast.Receiver, error) { return fcast.Browse(ctx, fcast.BrowseOptions{}) }
+		search, browse = defaultFarSearch, defaultFarBrowse
 	}
 	var mu sync.Mutex
 	var out []farDevice

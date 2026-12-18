@@ -295,3 +295,38 @@ func firstLabel(name string) string {
 	}
 	return sb.String()
 }
+
+// Instance is an instance of the cast service that a phone's own Bonjour
+// found: its name, where it is, and its TXT record by lowercase key.
+type Instance struct {
+	Name string
+	Host string
+	Port int
+	Text map[string]string
+}
+
+// DevicesOf makes the devices of the instances found, as Browse makes them
+// of what the devices answer: each by its ID, its name and its model, and
+// whether it is a group. They come sorted by name.
+func DevicesOf(insts []Instance) []Device {
+	var out []Device
+	for _, in := range insts {
+		if in.Host == "" || in.Port == 0 {
+			continue
+		}
+		d := Device{ID: in.Text["id"], Name: in.Text["fn"], Model: in.Text["md"], Host: in.Host, Port: in.Port}
+		d.Group = d.Model == groupModel
+		if d.ID == "" {
+			d.ID = in.Name
+		}
+		if d.Name == "" {
+			d.Name = in.Name
+		}
+		if slices.ContainsFunc(out, func(o Device) bool { return o.ID == d.ID }) {
+			continue
+		}
+		out = append(out, d)
+	}
+	slices.SortFunc(out, func(a, b Device) int { return strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)) })
+	return out
+}

@@ -638,6 +638,7 @@
   "castStoppedTaken": "{device} gailurako igorpena gelditu da: {why}",
   "castTakenBy": "{app} ari da gailuan erreproduzitzen orain",
   "castThisComputer": "Ordenagailu hau",
+  "castThisPhone": "Telefono hau",
   "castToDevice": "Igorri gailu batera",
   "castUnreachable": "igorpen-gailua ezin izan da MixMusic-era iritsi: utzi MixMusic-i zure sareko konexioak onartzen suebakian",
   "castUnreachableFirewall": "igorpen-gailua ezin izan da MixMusic-era iritsi: Ezarpenak › Mahaigaina › Windows Firewall atalak esaten du zergatik, eta bertan konexioa baimen daiteke",

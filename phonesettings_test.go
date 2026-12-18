@@ -1,11 +1,15 @@
 package main
 
 import (
+	"context"
 	"slices"
 	"testing"
 	"time"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/cast"
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -142,9 +146,9 @@ func TestPhoneSharesFiles(t *testing.T) {
 	}
 }
 
-// TestPhoneNoRooms shows a phone no cast button, whose menu holds the rooms
-// of Listen with friends, and tells on the rooms' page, which a link to a
-// room opens, that they aren't on phones yet.
+// TestPhoneNoRooms tells on the rooms' page, which a link to a room opens,
+// that they aren't on phones yet, and has a phone's cast menu hold no
+// rooms of Listen with friends.
 func TestPhoneNoRooms(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	for _, phone := range []bool{false, true} {
@@ -158,10 +162,15 @@ func TestPhoneNoRooms(t *testing.T) {
 			}
 		}
 	}
-	// With a cast device on the network, which a computer casts to.
+	// With a cast device on the network, which both cast to (#1303).
 	for _, phone := range []bool{false, true} {
 		onPhone = phone
-		s := newCastShell(t, cast.Device{ID: "tv", Name: "Living Room TV", Model: "Chromecast", Host: "192.0.2.1", Port: 8009})
+		// A track to open the now playing sheet on.
+		s := newTestShellWith(t, func(o *app.Options) {
+			o.CastBrowse = func(context.Context) ([]cast.Device, error) {
+				return []cast.Device{{ID: "tv", Name: "Living Room TV", Model: "Chromecast", Host: "192.0.2.1", Port: 8009}}, nil
+			}
+		}, func(a *app.App) player.Services { return testPlayer{a: a} }, player.Saved{Tracks: []media.Track{testTracks[0]}})
 		s.svc.Player.FindCastDevices()
 		for deadline := time.Now().Add(5 * time.Second); len(s.svc.Player.CastDevices()) == 0; time.Sleep(time.Millisecond) {
 			if time.Now().After(deadline) {
@@ -169,8 +178,19 @@ func TestPhoneNoRooms(t *testing.T) {
 			}
 		}
 		tt := tester(t, s)
-		if _, got := tt.Find("Cast to a device"); got == phone {
-			t.Errorf("on a phone %v, the cast button shows %v", phone, got)
+		if phone {
+			// A phone's cast button is in the now playing sheet.
+			tt = testerOf(t, s, 390, 844)
+			show(s, tt, "/")
+			tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
+			settle(tt)
+		}
+		if err := tt.Click("Cast to a device"); err != nil {
+			t.Fatalf("on a phone %v, no cast button: %v", phone, err)
+		}
+		join := slices.Contains(tt.Menu(), "Join a room…")
+		if join == phone {
+			t.Errorf("on a phone %v, the menu offers to join a room %v", phone, join)
 		}
 	}
 }

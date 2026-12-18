@@ -638,6 +638,7 @@
   "castStoppedTaken": "Castingen til {device} stoppet: {why}",
   "castTakenBy": "{app} spiller på enheten nå",
   "castThisComputer": "Denne datamaskinen",
+  "castThisPhone": "Denne telefonen",
   "castToDevice": "Cast til en enhet",
   "castUnreachable": "cast-enheten nådde ikke MixMusic: la MixMusic ta imot tilkoblinger fra nettverket ditt i brannmuren",
   "castUnreachableFirewall": "cast-enheten nådde ikke MixMusic: Innstillinger › Skrivebord › Windows-brannmur viser hvorfor, og lar deg tillate tilkoblingen",

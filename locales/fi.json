@@ -638,6 +638,7 @@
   "castStoppedTaken": "Suoratoisto laitteeseen {device} loppui: {why}",
   "castTakenBy": "{app} toistaa nyt laitteessa",
   "castThisComputer": "Tämä tietokone",
+  "castThisPhone": "Tämä puhelin",
   "castToDevice": "Suoratoista laitteeseen",
   "castUnreachable": "suoratoistolaite ei saanut yhteyttä MixMusiciin: salli palomuurissa MixMusicin ottaa vastaan yhteyksiä verkostasi",
   "castUnreachableFirewall": "suoratoistolaite ei saanut yhteyttä MixMusiciin: Asetukset › Työpöytä › Windowsin palomuuri kertoo syyn, ja siellä voi sallia yhteyden",

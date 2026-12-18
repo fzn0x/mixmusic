@@ -638,6 +638,7 @@
   "castStoppedTaken": "Đã dừng truyền tới {device}: {why}",
   "castTakenBy": "{app} hiện đang phát trên thiết bị",
   "castThisComputer": "Máy tính này",
+  "castThisPhone": "Điện thoại này",
   "castToDevice": "Truyền tới thiết bị",
   "castUnreachable": "thiết bị truyền không kết nối được tới MixMusic: hãy cho phép MixMusic nhận kết nối từ mạng của bạn trong tường lửa",
   "castUnreachableFirewall": "thiết bị truyền không kết nối được tới MixMusic: Cài đặt › Máy tính › Windows Firewall cho biết lý do và để bạn cho phép kết nối",

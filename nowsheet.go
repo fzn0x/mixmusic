@@ -157,6 +157,8 @@ func (s *shell) sheetPlayingPage(c *ui.Context) {
 			ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
 				s.likeButton(c, "sheet-like", t, 20)
 				s.dislikeButton(c, "sheet-dislike", t, 20)
+				// Where the music plays: the cast devices found (#1303).
+				s.castButton(c)
 				// The speed and the sleep timer, which no player bar of a
 				// phone or of two panes has room for (#892).
 				s.speedButton(c)

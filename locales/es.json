@@ -638,6 +638,7 @@
   "castStoppedTaken": "Se detuvo la transmisión a {device}: {why}",
   "castTakenBy": "ahora {app} reproduce en el dispositivo",
   "castThisComputer": "Este equipo",
+  "castThisPhone": "Este teléfono",
   "castToDevice": "Enviar a un dispositivo",
   "castUnreachable": "el dispositivo de transmisión no pudo acceder a MixMusic: permite en el firewall que MixMusic acepte conexiones de tu red",
   "castUnreachableFirewall": "el dispositivo de transmisión no pudo acceder a MixMusic: Ajustes › Escritorio › Firewall de Windows explica por qué y permite autorizar la conexión",

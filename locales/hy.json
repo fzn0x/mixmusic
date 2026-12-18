@@ -638,6 +638,7 @@
   "castStoppedTaken": "Հեռարձակումը «{device}» սարքին դադարեց՝ {why}",
   "castTakenBy": "{app}-ն այժմ նվագարկում է սարքում",
   "castThisComputer": "Այս համակարգիչը",
+  "castThisPhone": "Այս հեռախոսը",
   "castToDevice": "Հեռարձակել սարքին",
   "castUnreachable": "հեռարձակման սարքը չկարողացավ հասնել MixMusic-ին. firewall-ում թույլ տվեք MixMusic-ին միացումներ ընդունել Ձեր ցանցից",
   "castUnreachableFirewall": "հեռարձակման սարքը չկարողացավ հասնել MixMusic-ին. «Կարգավորումներ › Աշխատասեղան › Windows Firewall» բաժինը ցույց է տալիս պատճառը, և այնտեղ կարելի է թույլատրել կապը",

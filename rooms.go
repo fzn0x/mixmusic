@@ -42,6 +42,9 @@ func roomPath(id string) string { return roomsPath + "/" + url.PathEscape(id) }
 // roomsShown reports whether the devices menu shows rooms: while this
 // computer hosts one or is a guest of one, or one is on the network.
 func (s *shell) roomsShown() bool {
+	if onPhone {
+		return false
+	}
 	rs := s.a.Rooms()
 	if _, ok := rs.Hosted(); ok {
 		return true

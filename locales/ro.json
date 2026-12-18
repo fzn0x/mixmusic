@@ -638,6 +638,7 @@
   "castStoppedTaken": "Proiectarea pe {device} s-a oprit: {why}",
   "castTakenBy": "{app} redă acum pe dispozitiv",
   "castThisComputer": "Acest computer",
+  "castThisPhone": "Acest telefon",
   "castToDevice": "Proiectează pe un dispozitiv",
   "castUnreachable": "dispozitivul de proiectare nu a putut ajunge la MixMusic: permite în firewall ca MixMusic să primească conexiuni din rețeaua ta",
   "castUnreachableFirewall": "dispozitivul de proiectare nu a putut ajunge la MixMusic: Setări › Desktop › Windows Firewall spune de ce și vă lasă să autorizați conexiunea",

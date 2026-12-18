@@ -638,6 +638,7 @@
   "castStoppedTaken": "Kutuma kwenye {device} kumesimama: {why}",
   "castTakenBy": "{app} inacheza kwenye kifaa sasa",
   "castThisComputer": "Kompyuta hii",
+  "castThisPhone": "Simu hii",
   "castToDevice": "Tuma kwenye kifaa",
   "castUnreachable": "kifaa cha kutuma hakikuweza kuifikia MixMusic: iruhusu MixMusic kupokea miunganisho kutoka kwenye mtandao wako katika firewall",
   "castUnreachableFirewall": "kifaa cha kutuma hakikuweza kuifikia MixMusic: Mipangilio › Eneo-kazi › Windows Firewall inaeleza sababu, na hukuwezesha kuruhusu muunganisho",

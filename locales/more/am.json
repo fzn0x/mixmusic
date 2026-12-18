@@ -638,6 +638,7 @@
   "castStoppedTaken": "ወደ {device} ማስተላለፍ ቆሟል፦ {why}",
   "castTakenBy": "አሁን {app} በመሣሪያው ላይ ይጫወታል",
   "castThisComputer": "ይህ ኮምፒውተር",
+  "castThisPhone": "ይህ ስልክ",
   "castToDevice": "ወደ መሣሪያ አስተላልፍ",
   "castUnreachable": "የማስተላለፊያ መሣሪያው MixMusic ን መድረስ አልቻለም፦ በፋየርዎሉ ውስጥ MixMusic ከአውታረ መረብዎ ግንኙነቶችን እንዲቀበል ይፍቀዱ",
   "castUnreachableFirewall": "የማስተላለፊያ መሣሪያው MixMusic ን መድረስ አልቻለም፦ ቅንብሮች › ዴስክቶፕ › Windows Firewall ምክንያቱን ይነግራል፣ ግንኙነቱንም ለመፍቀድ ያስችላል",

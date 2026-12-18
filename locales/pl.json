@@ -638,6 +638,7 @@
   "castStoppedTaken": "Przesyłanie na {device} zatrzymane: {why}",
   "castTakenBy": "na urządzeniu gra teraz {app}",
   "castThisComputer": "Ten komputer",
+  "castThisPhone": "Ten telefon",
   "castToDevice": "Prześlij na urządzenie",
   "castUnreachable": "urządzenie do przesyłania nie mogło połączyć się z MixMusic: zezwól MixMusic w zaporze na połączenia z twojej sieci",
   "castUnreachableFirewall": "urządzenie do przesyłania nie mogło połączyć się z MixMusic: Ustawienia › Pulpit › Zapora Windows pokazuje dlaczego i pozwala zezwolić na połączenie",

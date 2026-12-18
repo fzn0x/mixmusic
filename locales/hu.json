@@ -638,6 +638,7 @@
   "castStoppedTaken": "Az átküldés leállt ide: {device}. {why}",
   "castTakenBy": "Most a(z) {app} játszik az eszközön",
   "castThisComputer": "Ez a számítógép",
+  "castThisPhone": "Ez a telefon",
   "castToDevice": "Átküldés eszközre",
   "castUnreachable": "az átküldési eszköz nem érte el a MixMusicot: engedélyezze a tűzfalban, hogy a MixMusic kapcsolatokat fogadjon a hálózatáról",
   "castUnreachableFirewall": "az átküldési eszköz nem érte el a MixMusicot: a Beállítások › Asztal › Windows tűzfal megmutatja, miért, és ott engedélyezhető a kapcsolat",

@@ -130,13 +130,19 @@ func (a *App) browseCast() {
 	browse := a.opts.CastBrowse
 	c.mu.Unlock()
 	if browse == nil {
-		browse = func(ctx context.Context) ([]cast.Device, error) { return cast.Browse(ctx, cast.BrowseOptions{}) }
+		browse = defaultCastBrowse
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	farc := make(chan []farDevice, 1)
-	go func() { farc <- a.browseFar(ctx) }()
-	devices, err := browse(ctx)
-	far := <-farc
+	var devices []cast.Device
+	var far []farDevice
+	var err error
+	// On Android the looks hold Wi-Fi's multicast lock (#1303).
+	withMulticast(func() {
+		farc := make(chan []farDevice, 1)
+		go func() { farc <- a.browseFar(ctx) }()
+		devices, err = browse(ctx)
+		far = <-farc
+	})
 	cancel()
 	if err != nil {
 		log.Printf("mixmusic: looking for cast devices: %v", err)

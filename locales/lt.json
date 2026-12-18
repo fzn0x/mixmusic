@@ -638,6 +638,7 @@
   "castStoppedTaken": "Transliavimas į {device} sustabdytas: {why}",
   "castTakenBy": "dabar įrenginyje groja {app}",
   "castThisComputer": "Šis kompiuteris",
+  "castThisPhone": "Šis telefonas",
   "castToDevice": "Transliuoti į įrenginį",
   "castUnreachable": "transliavimo įrenginys negalėjo pasiekti MixMusic: užkardoje leiskite MixMusic priimti ryšius iš jūsų tinklo",
   "castUnreachableFirewall": "transliavimo įrenginys negalėjo pasiekti MixMusic: skiltyje Nustatymai › Darbalaukis › Windows užkarda sužinosite kodėl ir galėsite leisti ryšį",

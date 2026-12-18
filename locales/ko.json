@@ -638,6 +638,7 @@
   "castStoppedTaken": "{device}(으)로 캐스트가 중지되었습니다: {why}",
   "castTakenBy": "지금 기기에서 {app} 재생 중입니다",
   "castThisComputer": "이 컴퓨터",
+  "castThisPhone": "이 휴대전화",
   "castToDevice": "기기로 캐스트",
   "castUnreachable": "캐스트 기기가 MixMusic에 연결할 수 없습니다. 방화벽에서 MixMusic이 네트워크의 연결을 받도록 허용하세요",
   "castUnreachableFirewall": "캐스트 기기가 MixMusic에 연결할 수 없습니다. 설정 › 데스크톱 › Windows 방화벽에서 이유를 확인하고 연결을 허용할 수 있습니다",

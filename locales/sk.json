@@ -638,6 +638,7 @@
   "castStoppedTaken": "Prenos do zariadenia {device} sa zastavil: {why}",
   "castTakenBy": "na zariadení teraz hrá {app}",
   "castThisComputer": "Tento počítač",
+  "castThisPhone": "Tento telefón",
   "castToDevice": "Prenášať na zariadenie",
   "castUnreachable": "zariadenie na prenos sa nemohlo spojiť s MixMusic: povoľte v bráne firewall MixMusic prijímať pripojenia z vašej siete",
   "castUnreachableFirewall": "zariadenie na prenos sa nemohlo spojiť s MixMusic: Nastavenia › Plocha › Brána Windows Firewall ukáže prečo a umožní povoliť pripojenie",

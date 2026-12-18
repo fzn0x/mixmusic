@@ -638,6 +638,7 @@
   "castStoppedTaken": "Transmetimi në {device} u ndal: {why}",
   "castTakenBy": "{app} po luan tani në pajisje",
   "castThisComputer": "Ky kompjuter",
+  "castThisPhone": "Ky telefon",
   "castToDevice": "Transmeto në një pajisje",
   "castUnreachable": "pajisja e transmetimit nuk e arriti dot MixMusic: lejojeni MixMusic të pranojë lidhje nga rrjeti juaj te firewall-i",
   "castUnreachableFirewall": "pajisja e transmetimit nuk e arriti dot MixMusic: Cilësimet › Desktopi › Windows Firewall tregon pse dhe ju mundëson të lejoni lidhjen",

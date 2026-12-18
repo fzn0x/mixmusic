@@ -638,6 +638,7 @@
   "castStoppedTaken": "გადაცემა მოწყობილობაზე „{device}“ შეწყდა: {why}",
   "castTakenBy": "მოწყობილობაზე ახლა {app} უკრავს",
   "castThisComputer": "ეს კომპიუტერი",
+  "castThisPhone": "ეს ტელეფონი",
   "castToDevice": "მოწყობილობაზე გადაცემა",
   "castUnreachable": "გადაცემის მოწყობილობამ MixMusic-ს ვერ მიაღწია: ფაირვოლში მიეცით MixMusic-ს თქვენი ქსელიდან კავშირების მიღების ნება",
   "castUnreachableFirewall": "გადაცემის მოწყობილობამ MixMusic-ს ვერ მიაღწია: პარამეტრები › სამუშაო მაგიდა › Windows Firewall გეტყვით მიზეზს და იქ შეგიძლიათ კავშირის დაშვება",

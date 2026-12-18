@@ -638,6 +638,7 @@
   "castStoppedTaken": "{device} သို့ ကာစ့်လုပ်ခြင်း ရပ်သွားသည် - {why}",
   "castTakenBy": "ယခု စက်ပစ္စည်းပေါ်တွင် {app} ဖွင့်နေသည်",
   "castThisComputer": "ဤကွန်ပျူတာ",
+  "castThisPhone": "ဤဖုန်း",
   "castToDevice": "စက်ပစ္စည်းတစ်ခုသို့ ကာစ့်လုပ်ရန်",
   "castUnreachable": "ကာစ့်စက်ပစ္စည်းသည် MixMusic သို့ မရောက်နိုင်ပါ - firewall တွင် သင့်ကွန်ရက်မှ ချိတ်ဆက်မှုများကို MixMusic လက်ခံခွင့် ပြုပါ",
   "castUnreachableFirewall": "ကာစ့်စက်ပစ္စည်းသည် MixMusic သို့ မရောက်နိုင်ပါ - ဆက်တင်များ › ဒက်စ်တော့ပ် › Windows Firewall က အကြောင်းရင်းကို ပြောပြပြီး ချိတ်ဆက်မှုကို ခွင့်ပြုနိုင်စေသည်",

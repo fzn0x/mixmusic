@@ -638,6 +638,7 @@
   "castStoppedTaken": "Emitiranje na uređaj {device} zaustavljeno je: {why}",
   "castTakenBy": "na uređaju sada svira {app}",
   "castThisComputer": "Ovo računalo",
+  "castThisPhone": "Ovaj telefon",
   "castToDevice": "Emitiraj na uređaj",
   "castUnreachable": "uređaj za emitiranje nije mogao doći do MixMusica: u vatrozidu dopustite MixMusicu primanje veza iz vaše mreže",
   "castUnreachableFirewall": "uređaj za emitiranje nije mogao doći do MixMusica: Postavke › Radna površina › Vatrozid sustava Windows pokazuju zašto i ondje se veza može dopustiti",

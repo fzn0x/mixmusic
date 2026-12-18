@@ -140,10 +140,11 @@ export default defineConfig({
     // which tools/phoneicons draws from brand/icon.png (#908).
     launchScreen: { background: "#000000", image: "brand/launch.png" },
     infoPlist: {
-      // MixMusic on a phone controls MixMusic on a computer, which it finds
-      // on the network: iOS asks first, with this reason. It hides the
-      // services NSBonjourServices doesn't name, as macOS does.
-      NSLocalNetworkUsageDescription: "MixMusic finds MixMusic on your computers on the network, to control it.",
+      // MixMusic on a phone controls MixMusic on a computer, and plays on
+      // the Chromecasts and FCast receivers (#1303), which it finds on the
+      // network: iOS asks first, with this reason. It hides the services
+      // NSBonjourServices doesn't name, as macOS does.
+      NSLocalNetworkUsageDescription: "MixMusic finds the Chromecasts, Nest speakers and FCast receivers on your network, to play on them, and MixMusic on your computers, to control it.",
       NSBonjourServices: ["_googlecast._tcp", "_mixmusic._tcp", "_fcast._tcp"],
       // The pages of web views reach those over plain HTTP.
       NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
@@ -190,7 +191,8 @@ export default defineConfig({
       // READ_EXTERNAL_STORAGE on 8 to 12, which later ones ignore.
       "READ_MEDIA_AUDIO",
       "READ_EXTERNAL_STORAGE",
-      // Finding MixMusic on computers, and speakers, with multicast DNS.
+      // Finding MixMusic on computers, and cast speakers and TVs, with
+      // multicast DNS and SSDP.
       "CHANGE_WIFI_MULTICAST_STATE",
       // Exclusive mode on a USB DAC, bit-perfect (#1198): Android 14's
       // setPreferredMixerAttributes needs it, which Android grants without

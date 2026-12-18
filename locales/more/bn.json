@@ -638,6 +638,7 @@
   "castStoppedTaken": "{device}-এ কাস্টিং থেমেছে: {why}",
   "castTakenBy": "এখন ডিভাইসে {app} বাজছে",
   "castThisComputer": "এই কম্পিউটার",
+  "castThisPhone": "এই ফোন",
   "castToDevice": "ডিভাইসে কাস্ট করুন",
   "castUnreachable": "কাস্ট ডিভাইস MixMusic-এ পৌঁছাতে পারেনি: ফায়ারওয়ালে MixMusic-কে আপনার নেটওয়ার্ক থেকে কানেকশন নিতে দিন",
   "castUnreachableFirewall": "কাস্ট ডিভাইস MixMusic-এ পৌঁছাতে পারেনি: সেটিংস › ডেস্কটপ › Windows ফায়ারওয়াল কারণ জানায়, আর সেখানে সংযোগের অনুমতি দেওয়া যায়",

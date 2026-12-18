@@ -638,6 +638,7 @@
   "castStoppedTaken": "ارسال به {device} متوقف شد: {why}",
   "castTakenBy": "اکنون {app} روی دستگاه پخش می‌کند",
   "castThisComputer": "این رایانه",
+  "castThisPhone": "این تلفن",
   "castToDevice": "ارسال به دستگاه",
   "castUnreachable": "دستگاه ارسال نتوانست به MixMusic برسد: در فایروال به MixMusic اجازه دهید اتصال‌ها را از شبکهٔ شما بپذیرد",
   "castUnreachableFirewall": "دستگاه ارسال نتوانست به MixMusic برسد: تنظیمات › دسکتاپ › فایروال Windows علت را می‌گوید و در آنجا می‌توان اتصال را مجاز کرد",

@@ -638,6 +638,7 @@
   "castStoppedTaken": "Cast zuwa {device} ya tsaya: {why}",
   "castTakenBy": "{app} ne ke kunnawa a naʼurar yanzu",
   "castThisComputer": "Wannan kwamfuta",
+  "castThisPhone": "Wannan wayar",
   "castToDevice": "Yi cast zuwa naʼura",
   "castUnreachable": "naʼurar cast ba ta iya isa ga MixMusic ba: bar MixMusic ya karɓi haɗi daga hanyar sadarwarka a firewall",
   "castUnreachableFirewall": "naʼurar cast ba ta iya isa ga MixMusic ba: Saituna › Tebur › Windows Firewall yana faɗin dalili, kuma a can za a iya ba da izinin haɗin",

@@ -638,6 +638,7 @@
   "castStoppedTaken": "S’ha aturat l’emissió a {device}: {why}",
   "castTakenBy": "ara {app} reprodueix al dispositiu",
   "castThisComputer": "Aquest ordinador",
+  "castThisPhone": "Aquest telèfon",
   "castToDevice": "Emet a un dispositiu",
   "castUnreachable": "el dispositiu d’emissió no ha pogut accedir a MixMusic: permet al tallafoc les connexions de la teva xarxa a MixMusic",
   "castUnreachableFirewall": "el dispositiu d’emissió no ha pogut accedir a MixMusic: Configuració › Escriptori › Tallafoc de Windows explica per què i permet autoritzar la connexió",

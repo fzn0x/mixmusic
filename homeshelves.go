@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -372,8 +373,16 @@ const homePickedAgain = "picked-again"
 var pickedOf = func(s *shell, ctx context.Context) ([]app.Pick, error) { return s.svc.Collection.Picked(ctx) }
 
 // pickedItems are the songs of Picked for you, each with the line that says
-// why it is there, but those the user hid since.
+// why it is there, but those the user hid since. They're made once for each
+// answer, and again as the taste profile, which hides songs, or the
+// language changes, not on each frame Home draws: telling a song hidden
+// takes the profile's lock and reads its hidden songs (#1383).
 func (s *shell) pickedItems(picks []app.Pick) []media.Item {
+	m := &s.home.picked
+	version, locale := s.svc.Collection.TasteVersion(), i18n.Locale()
+	if m.built && sameAnswer(m.picks, picks) && m.version == version && m.locale == locale {
+		return m.items
+	}
 	var items []media.Item
 	for _, p := range picks {
 		if s.svc.Collection.SuggestionHidden(p.Track) {
@@ -382,7 +391,25 @@ func (s *shell) pickedItems(picks []app.Pick) []media.Item {
 		t := p.Track
 		items = append(items, media.Item{Kind: media.ItemTrack, Track: &t, Note: pickReason(p)})
 	}
+	*m = pickedMemo{built: true, picks: picks, version: version, locale: locale, items: items}
 	return items
+}
+
+// pickedMemo is what pickedItems made last: the items of the answer picks,
+// as the taste profile of version hid its songs, in the language of
+// locale. It keeps picks, so that no other answer takes its place in
+// memory and passes for it.
+type pickedMemo struct {
+	built   bool
+	picks   []app.Pick
+	version uint64
+	locale  string
+	items   []media.Item
+}
+
+// sameAnswer reports whether a and b are the same answer, not only equal.
+func sameAnswer(a, b []app.Pick) bool {
+	return len(a) == len(b) && (len(a) == 0 || &a[0] == &b[0])
 }
 
 // pickReason is the line of a song of Picked for you.

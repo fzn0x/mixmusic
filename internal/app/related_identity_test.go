@@ -8,11 +8,28 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/fzn0x/mixmusic/internal/match"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
-	"github.com/fzn0x/mixmusic/internal/youtube"
 )
+
+// signedInCookies are a session as far as the client signs requests in with
+// it, made up.
+func signedInCookies() []*http.Cookie {
+	return []*http.Cookie{{Name: "SAPISID", Value: "madeup-sapisid"}, {Name: "SID", Value: "madeup-sid"}}
+}
+
+// setYouTubeMusic turns YouTube Music on or off in the settings and applies
+// them, as the settings page does.
+func setYouTubeMusic(t *testing.T, a *App, on bool) {
+	t.Helper()
+	if err := a.settings.Update(func(s *settings.Settings) error {
+		s.YouTubeMusicOn = on
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	a.apply(a.settings.Get())
+}
 
 // TestRelatedAskedAcrossASwitchIsNotKept holds YouTube Music's answer to
 // Related while the identity changes, which clears the memo (#1369): the
@@ -45,9 +62,9 @@ func TestRelatedAskedAcrossASwitchIsNotKept(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	yt := youtube.New()
-	yt.BaseURL = srv.URL
-	a := &App{youtube: yt, matcher: match.New(yt, nil), related: newMemo[[]media.Shelf](4)}
+	a := newQuietApp(t, nil)
+	a.youtube.BaseURL = srv.URL
+	a.youtube.SetCookies(signedInCookies())
 	c := &Catalog{a: a}
 	ctx := context.Background()
 	track := media.Track{ID: "yt:seed1", Source: media.SourceYouTube, Title: "Seed"}
@@ -62,8 +79,8 @@ func TestRelatedAskedAcrossASwitchIsNotKept(t *testing.T) {
 		first <- result{shelves, err}
 	}()
 	<-asked
-	// As a switch of account does, after it changed who asks.
-	a.related.clear()
+	// The user turns YouTube Music off, which changes who asks.
+	setYouTubeMusic(t, a, false)
 	close(answer)
 	got := <-first
 	if got.err != nil || len(got.shelves) != 1 || got.shelves[0].Title != "Shelf of the identity before" {
@@ -89,17 +106,12 @@ func TestRelatedAskedAcrossASwitchIsNotKept(t *testing.T) {
 // it was keep them.
 func TestYouTubeOffForgetsRelated(t *testing.T) {
 	a := newQuietApp(t, nil)
-	shelves := []media.Shelf{{Title: "Signed in pick"}}
-	setOn := func(on bool) {
-		t.Helper()
-		if err := a.settings.Update(func(s *settings.Settings) error {
-			s.YouTubeMusicOn = on
-			return nil
-		}); err != nil {
-			t.Fatal(err)
-		}
-		a.apply(a.settings.Get())
+	a.youtube.SetCookies(signedInCookies())
+	if !a.youtube.SignedIn() {
+		t.Fatal("the client isn't signed in")
 	}
+	shelves := []media.Shelf{{Title: "Signed in pick"}}
+	setOn := func(on bool) { setYouTubeMusic(t, a, on) }
 	kept := func() bool {
 		_, ok := a.related.get("yt:seed1")
 		return ok

@@ -143,7 +143,13 @@ func (s *shell) exportTo(tracks []media.Track, dir, playlist string) {
 	id := "export-" + count(int(exports.Add(1)))
 	var stopped atomic.Bool
 	stop := func() { stopped.Store(true) }
-	s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.ExportingTo(exportNoun(tracks), dir), Timeout: -1,
+	// A count has a message of its own, whose words agree with it
+	// (#1384); a single track is named by its title.
+	title := locales.ExportingTracksTo(len(tracks), dir)
+	if len(tracks) == 1 {
+		title = locales.ExportingTo(tracks[0].Title, dir)
+	}
+	s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: title, Timeout: -1,
 		Action: locales.ExportStop(), OnAction: stop})
 	go func() {
 		res := s.svc.Downloads.Export(context.Background(), tracks, dir, app.ExportOptions{
@@ -176,8 +182,10 @@ func (s *shell) exported(id string, tracks []media.Track, dir string, res app.Ex
 		toast.Title = locales.ExportSummary(dir, len(res.Files), len(res.There), len(res.Failed))
 	case len(res.Failed) > 0:
 		toast.Title = locales.ExportedPartial(len(res.Files), len(tracks), dir)
+	case len(tracks) == 1:
+		toast.Title = locales.ExportedTo(tracks[0].Title, dir)
 	default:
-		toast.Title = locales.ExportedTo(exportNoun(tracks), dir)
+		toast.Title = locales.ExportedTracksTo(len(tracks), dir)
 	}
 	if files := append(append([]string(nil), res.Files...), res.There...); len(files) > 0 {
 		first := files[0]

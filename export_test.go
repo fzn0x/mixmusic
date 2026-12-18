@@ -109,6 +109,36 @@ func TestExportFromBar(t *testing.T) {
 	}
 }
 
+// TestExportCountInSpanish tells a computer's export of two tracks in
+// words that agree with the count, in Spanish "Exportando 2 pistas a …"
+// and "2 pistas exportadas a …", not the messages for a track's title,
+// "2 pistas exportado a …" (#1384).
+func TestExportCountInSpanish(t *testing.T) {
+	s, tt, dir, _ := exportShell(t)
+	was := i18n.Locale()
+	i18n.SetLocaleFunc(func() string { return "es" })
+	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
+
+	s.exportTo(exportTracks, dir, "")
+	if got, want := s.keyedToasts[len(s.keyedToasts)-1].Title, "Exportando 2 pistas a "+dir+"…"; got != want {
+		t.Errorf("the export starts with %q, want %q", got, want)
+	}
+	until(t, s, tt, "the export", func() bool { return tt.HasText("2 pistas exportadas a " + dir) })
+	if tt.HasText("2 pistas exportado ") {
+		t.Error("the toast says 2 pistas exportado")
+	}
+
+	// In Czech the start differs too: the title's message reads
+	// "Exportování 2 skladby do …".
+	i18n.SetLocaleFunc(func() string { return "cs" })
+	again := t.TempDir()
+	s.exportTo(exportTracks, again, "")
+	if got, want := s.keyedToasts[len(s.keyedToasts)-1].Title, "Exportují se 2 skladby do "+again+"…"; got != want {
+		t.Errorf("the export starts with %q, want %q", got, want)
+	}
+	until(t, s, tt, "the export in Czech", func() bool { return tt.HasText("Exportovány 2 skladby do " + again) })
+}
+
 // TestExportOnlyKept offers Export… only of a track downloaded or on this
 // computer, and an export the user didn't choose a folder for, or whose
 // folder can't be chosen, writes nothing.

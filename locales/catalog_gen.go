@@ -22820,22 +22820,90 @@ func (msgs Messages) ExportedPartial(n int, total int, dir string) string {
 
 // ExportedTo says "Exported {what} to {dir}"
 // in the language the app shows.
+//
+// The toast as a computer's export of one track ends with it exported, with
+// a button that shows it in its folder: {what} is the track's title. Also
+// the toast or notice once a list is saved to a file: {what} is the name of
+// the playlist, mix or album, of Liked songs, or of the library, {dir} the
+// file. As {what} may be any of these, of any gender and number, word it so
+// that nothing agrees with it. A count of tracks shows exportedTracksTo
+// instead.
 func ExportedTo(what string, dir string) string { return In(i18n.Locale()).ExportedTo(what, dir) }
 
 // ExportedTo says "Exported {what} to {dir}"
 // in the language of msgs.
+//
+// The toast as a computer's export of one track ends with it exported, with
+// a button that shows it in its folder: {what} is the track's title. Also
+// the toast or notice once a list is saved to a file: {what} is the name of
+// the playlist, mix or album, of Liked songs, or of the library, {dir} the
+// file. As {what} may be any of these, of any gender and number, word it so
+// that nothing agrees with it. A count of tracks shows exportedTracksTo
+// instead.
 func (msgs Messages) ExportedTo(what string, dir string) string {
 	return Catalog.Format(msgs.locale, "exportedTo", map[string]any{"what": what, "dir": dir})
 }
 
+// ExportedTracksTo says "Exported {count, plural, one {# track} other {# tracks}} to {dir}"
+// in the language the app shows.
+//
+// The toast as a computer's export of several tracks ends with all of them
+// exported, with a button that shows them in their folder: {count} is how
+// many, {dir} the folder. One track shows exportedTo with its title
+// instead.
+func ExportedTracksTo(count int, dir string) string {
+	return In(i18n.Locale()).ExportedTracksTo(count, dir)
+}
+
+// ExportedTracksTo says "Exported {count, plural, one {# track} other {# tracks}} to {dir}"
+// in the language of msgs.
+//
+// The toast as a computer's export of several tracks ends with all of them
+// exported, with a button that shows them in their folder: {count} is how
+// many, {dir} the folder. One track shows exportedTo with its title
+// instead.
+func (msgs Messages) ExportedTracksTo(count int, dir string) string {
+	return Catalog.Format(msgs.locale, "exportedTracksTo", map[string]any{"count": count, "dir": dir})
+}
+
 // ExportingTo says "Exporting {what} to {dir}…"
 // in the language the app shows.
+//
+// The toast as a computer's export of one track starts, with exportStop:
+// {what} is the track's title, {dir} the folder. A count of tracks shows
+// exportingTracksTo instead.
 func ExportingTo(what string, dir string) string { return In(i18n.Locale()).ExportingTo(what, dir) }
 
 // ExportingTo says "Exporting {what} to {dir}…"
 // in the language of msgs.
+//
+// The toast as a computer's export of one track starts, with exportStop:
+// {what} is the track's title, {dir} the folder. A count of tracks shows
+// exportingTracksTo instead.
 func (msgs Messages) ExportingTo(what string, dir string) string {
 	return Catalog.Format(msgs.locale, "exportingTo", map[string]any{"what": what, "dir": dir})
+}
+
+// ExportingTracksTo says "Exporting {count, plural, one {# track} other {# tracks}} to {dir}…"
+// in the language the app shows.
+//
+// The toast as a computer's export of several tracks starts, with
+// exportStop: {count} is how many, {dir} the folder. exportProgress takes
+// its place as each track is done. One track shows exportingTo with its
+// title instead.
+func ExportingTracksTo(count int, dir string) string {
+	return In(i18n.Locale()).ExportingTracksTo(count, dir)
+}
+
+// ExportingTracksTo says "Exporting {count, plural, one {# track} other {# tracks}} to {dir}…"
+// in the language of msgs.
+//
+// The toast as a computer's export of several tracks starts, with
+// exportStop: {count} is how many, {dir} the folder. exportProgress takes
+// its place as each track is done. One track shows exportingTo with its
+// title instead.
+func (msgs Messages) ExportingTracksTo(count int, dir string) string {
+	return Catalog.Format(msgs.locale, "exportingTracksTo", map[string]any{"count": count, "dir": dir})
 }
 
 // FailureClose says "close"

@@ -134,3 +134,40 @@ func TestStretchesOfOpusPlayAsTheWholeTrack(t *testing.T) {
 		t.Errorf("the stretch is the track %d frames on, and differs by %g", best, differs(best))
 	}
 }
+
+// TestStretchesReadChannels reads a stretch with its channels apart, as a
+// video of lyrics keeps them (#1378).
+func TestStretchesReadChannels(t *testing.T) {
+	const n = 2 * Rate
+	pcm := make([]float32, 2*n)
+	ramp := func(i int) float32 { return float32(i%1000)/1000 - 0.5 }
+	for i := range n {
+		pcm[2*i], pcm[2*i+1] = ramp(i), -ramp(i)
+	}
+	s, err := OpenStretches(bytes.NewReader(wavOf(Rate, 2, pcm)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Channels() != 2 {
+		t.Fatalf("%d channels", s.Channels())
+	}
+	var got []float32
+	err = s.ReadChannels(500*time.Millisecond, time.Second, func(p []float32, ch int) {
+		if ch != 2 {
+			t.Fatalf("%d channels", ch)
+		}
+		got = append(got, p...)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != Rate {
+		t.Fatalf("%d samples, want %d", len(got), Rate)
+	}
+	for i := 0; i < len(got); i += 2 {
+		want := ramp(Rate/2 + i/2)
+		if math.Abs(float64(got[i]-want)) > 2.0/32767 || math.Abs(float64(got[i+1]+want)) > 2.0/32767 {
+			t.Fatalf("frame %d = %v, %v; want %v, %v", i/2, got[i], got[i+1], want, -want)
+		}
+	}
+}

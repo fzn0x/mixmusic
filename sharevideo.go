@@ -26,6 +26,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/sharecard"
 	"github.com/fzn0x/mixmusic/internal/sharevideo"
+	"github.com/fzn0x/mixmusic/internal/tools"
 	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
@@ -60,8 +61,14 @@ type shareVideo struct {
 	cancel  context.CancelFunc
 	// failed is why the video wasn't made, or no line can be.
 	failed string
-	// needFFmpeg is set when there is no ffmpeg to make the video with.
-	needFFmpeg bool
+	// needFFmpeg is set when there is no ffmpeg to make the video with,
+	// and noH264 when the one found can't make H.264: either way, MixMusic
+	// offers its own.
+	needFFmpeg, noH264 bool
+	// trackShift is how much the lyrics of this song move, as the song's
+	// own timing has them: the video's. Settings' timing of every song,
+	// a delay of this computer's output, moves only the preview.
+	trackShift time.Duration
 }
 
 // shareVideoKey is a card of the panel: its ground, whether it carries the
@@ -90,13 +97,14 @@ func (s *shell) canShareVideo(ly lyrics.Lyrics) bool {
 }
 
 // openShareVideo opens the panel of a video of the lines chosen of the
-// lyrics ly of t, timed as the lyrics view plays them (lyricsShift).
+// lyrics ly of t, timed by the song's own timing of them (trackShift).
 func (s *shell) openShareVideo(t media.Track, ly lyrics.Lyrics) {
 	pick := &s.lyricPick
 	v := &s.shareVideo
 	gen := v.gen + 1
 	*v = shareVideo{open: true, track: t, ly: ly, gen: gen, frames: map[shareVideoKey]*ui.Bitmap{}, drawing: map[shareVideoKey]bool{}}
-	tl, err := sharevideo.Of(ly, pick.indexes(), s.lyricsShift(t, ly), time.Duration(t.DurationMs)*time.Millisecond)
+	v.trackShift = s.svc.Catalog.LyricsOffset(t, ly)
+	tl, err := sharevideo.Of(ly, pick.indexes(), v.trackShift, time.Duration(t.DurationMs)*time.Millisecond)
 	if err != nil {
 		v.failed = errorText(err)
 		return
@@ -210,7 +218,8 @@ func (s *shell) shareVideoLit(c *ui.Context, v *shareVideo) int {
 		return 0
 	}
 	clock := s.songNow(c.Now())
-	pos := clock.at(c.Now()) + lyricsLead(s.st.Speed)
+	// As the lyrics view lights them, with this computer's delay too.
+	pos := clock.at(c.Now()) + lyricsLead(s.st.Speed) + s.lyricsShift(v.track, v.ly) - v.trackShift
 	at, in := v.tl.VideoAt(pos)
 	if !in {
 		// Between stretches, or out of them: the line of the stretch to
@@ -320,7 +329,11 @@ func (s *shell) shareVideoPanel(c *ui.Context) {
 					ui.Text(c, locales.ShareVideoMaking(v.percent)).FontSize(k.bodySize()).Role(ui.RoleStatus)
 				}
 				if v.needFFmpeg {
-					ui.Text(c, locales.ShareVideoNeedsFFmpeg()).FontSize(k.bodySize())
+					need := locales.ShareVideoNeedsFFmpeg()
+					if v.noH264 {
+						need = locales.ShareVideoFFmpegNoH264()
+					}
+					ui.Text(c, need).FontSize(k.bodySize())
 					s.ffmpegOffer(c)
 				}
 				if v.failed != "" {
@@ -350,7 +363,8 @@ func (s *shell) shareVideoPanel(c *ui.Context) {
 					}
 				})
 			}
-		case len(v.tl.Lit) > 0 && !v.needFFmpeg:
+		// Once the cover is known, so that the video is the preview.
+		case len(v.tl.Lit) > 0 && !v.needFFmpeg && v.covered:
 			if s.dialogButton(c, "share-video-save", locales.ShareVideoSave(), true).AutoFocus().Clicked() {
 				s.makeShareVideo(v)
 			}
@@ -361,9 +375,16 @@ func (s *shell) shareVideoPanel(c *ui.Context) {
 	})
 }
 
-// shareVideoFFmpeg finds the ffmpeg that makes the video; tests replace
-// it.
-var shareVideoFFmpeg = func(s *shell) (string, error) { return s.a.FFmpeg() }
+// shareVideoFFmpeg finds the ffmpeg that makes the video, and tells
+// whether it is the one MixMusic downloaded; shareVideoEncoder the
+// encoder of H.264 it makes it with. Tests replace them.
+var (
+	shareVideoFFmpeg = func(s *shell) (path string, ours bool, err error) {
+		path, err = s.a.FFmpeg()
+		return path, err == nil && s.a.FFmpegIsOurs(path), err
+	}
+	shareVideoEncoder = func(ctx context.Context, path string) (string, error) { return sharevideo.Encoder(ctx, path) }
+)
 
 // shareVideoMaker makes the video of a song's lines at path, telling how
 // much of it is made; tests replace it.
@@ -375,21 +396,30 @@ var shareVideoMaker = func(s *shell, ctx context.Context, w shareVideoWork, path
 // main thread.
 type shareVideoWork struct {
 	ffmpeg string
-	track  media.Track
-	tl     sharevideo.Timeline
-	cover  image.Image
-	cards  func(cover image.Image, lit int) sharecard.Card
-	fam    sharecard.Family
+	// enc is the encoder of H.264 to make it with.
+	enc   string
+	track media.Track
+	tl    sharevideo.Timeline
+	cover image.Image
+	cards func(cover image.Image, lit int) sharecard.Card
+	fam   sharecard.Family
 }
 
 // makeShareVideo asks where to save the video of v, beside the main
 // thread, and makes it there, in the panel's ground and mark, telling in
 // the panel how far it came; a toast says where it went.
 func (s *shell) makeShareVideo(v *shareVideo) {
-	v.failed, v.needFFmpeg = "", false
-	ffmpeg, err := shareVideoFFmpeg(s)
-	if err != nil {
+	v.failed, v.needFFmpeg, v.noH264 = "", false, false
+	ffmpeg, ours, err := shareVideoFFmpeg(s)
+	own := s.set.FFmpegPath != ""
+	switch {
+	case errors.Is(err, tools.ErrNoFFmpeg) && !own:
 		v.needFFmpeg = true
+		return
+	case err != nil:
+		// The user's own isn't where they said: its path wants fixing,
+		// which a download wouldn't.
+		v.failed = locales.ShareVideoFailed(errorText(err))
 		return
 	}
 	w := shareVideoWork{ffmpeg: ffmpeg, track: v.track, tl: v.tl, cover: v.cover,
@@ -406,6 +436,26 @@ func (s *shell) makeShareVideo(v *shareVideo) {
 	}
 	go func() {
 		defer cancel()
+		// An ffmpeg that can't make H.264 says so before the file is asked
+		// for: one of the system's is offered MixMusic's instead.
+		enc, err := shareVideoEncoder(ctx, w.ffmpeg)
+		if err != nil {
+			s.update(func() {
+				if v.gen != gen {
+					return
+				}
+				v.making, v.cancel = false, nil
+				switch {
+				case errors.Is(err, context.Canceled):
+				case errors.Is(err, sharevideo.ErrNoEncoder) && !own && !ours:
+					v.needFFmpeg, v.noH264 = true, true
+				default:
+					v.failed = locales.ShareVideoFailed(errorText(err))
+				}
+			})
+			return
+		}
+		w.enc = enc
 		path, err := saveFileDialog(mygo.SaveDialogOptions{Parent: win, Title: locales.ShareSaveVideoTitle(),
 			DefaultPath: strings.TrimSuffix(cardFileName(w.track.Title), ".png") + ".mp4", ButtonLabel: locales.ShareSaveButton(),
 			Filters: []mygo.FileFilter{{Name: locales.ShareMP4Video(), Extensions: []string{"mp4"}}}, CreateDirectories: true})
@@ -413,9 +463,7 @@ func (s *shell) makeShareVideo(v *shareVideo) {
 			if !strings.EqualFold(filepath.Ext(path), ".mp4") {
 				path += ".mp4"
 			}
-			if err = shareVideoMaker(s, ctx, w, path, progress); err != nil {
-				os.Remove(path)
-			}
+			err = shareVideoMaker(s, ctx, w, path, progress)
 		}
 		s.update(func() {
 			if v.gen == gen {
@@ -438,12 +486,9 @@ func (s *shell) makeShareVideo(v *shareVideo) {
 
 // writeShareVideo makes the video of w at path: the card of each line,
 // the WAV of the song's stretches in a folder of its own it removes after,
-// then ffmpeg's MP4 of them.
+// then ffmpeg's MP4 of them, beside path until it is whole: a video that
+// fails, or is stopped, leaves a file already at path as it was.
 func (s *shell) writeShareVideo(ctx context.Context, w shareVideoWork, path string, progress func(float64)) error {
-	enc, err := sharevideo.Encoder(ctx, w.ffmpeg)
-	if err != nil {
-		return err
-	}
 	dir, err := os.MkdirTemp("", "mixmusic-video-")
 	if err != nil {
 		return err
@@ -473,8 +518,14 @@ func (s *shell) writeShareVideo(ctx context.Context, w shareVideoWork, path stri
 		return err
 	}
 	progress(0.3)
-	return sharevideo.Encode(ctx, w.ffmpeg, sharevideo.Job{Timeline: w.tl, Cards: cards, Audio: wav.Name(), Out: path, Encoder: enc},
+	part := filepath.Join(filepath.Dir(path), "."+strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))+".part.mp4")
+	err = sharevideo.Encode(ctx, w.ffmpeg, sharevideo.Job{Timeline: w.tl, Cards: cards, Audio: wav.Name(), Out: part, Encoder: w.enc},
 		func(p float64) { progress(0.3 + 0.7*p) })
+	if err != nil {
+		os.Remove(part)
+		return err
+	}
+	return os.Rename(part, path)
 }
 
 // installFFmpeg downloads ffmpeg, and ffmpegDownload tells where from and
@@ -527,8 +578,12 @@ func (s *shell) getFFmpeg(done func()) {
 			case errors.Is(err, context.Canceled):
 			case err != nil:
 				g.failed = locales.ShareVideoDownloadFailed(errorText(err))
-			case done != nil:
-				done()
+			default:
+				// MixMusic's ffmpeg is there: the panel asks for it no more.
+				s.shareVideo.needFFmpeg, s.shareVideo.noH264 = false, false
+				if done != nil {
+					done()
+				}
 			}
 		})
 	}()

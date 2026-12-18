@@ -53644,6 +53644,16 @@ func (msgs Messages) ShareVideoDownloading(percent int) string {
 	return Catalog.Format(msgs.locale, "shareVideoDownloading", map[string]any{"percent": percent})
 }
 
+// ShareVideoFFmpegNoH264 says "The ffmpeg on this computer can't make H.264 videos with AAC sound."
+// in the language the app shows.
+func ShareVideoFFmpegNoH264() string { return In(i18n.Locale()).ShareVideoFFmpegNoH264() }
+
+// ShareVideoFFmpegNoH264 says "The ffmpeg on this computer can't make H.264 videos with AAC sound."
+// in the language of msgs.
+func (msgs Messages) ShareVideoFFmpegNoH264() string {
+	return Catalog.Format(msgs.locale, "shareVideoFFmpegNoH264", nil)
+}
+
 // ShareVideoFFmpegOffer says "ffmpeg is free software by the FFmpeg developers, under the GNU GPL. MixMusic downloads a build of it from {site}, {s…"
 // in the language the app shows.
 func ShareVideoFFmpegOffer(site string, size int) string {
@@ -53716,11 +53726,11 @@ func (msgs Messages) ShareVideoNeedsFFmpeg() string {
 	return Catalog.Format(msgs.locale, "shareVideoNeedsFFmpeg", nil)
 }
 
-// ShareVideoNoAudio says "MixMusic has no audio of this song to cut. Play it once, then try again."
+// ShareVideoNoAudio says "MixMusic found no audio of this song to cut."
 // in the language the app shows.
 func ShareVideoNoAudio() string { return In(i18n.Locale()).ShareVideoNoAudio() }
 
-// ShareVideoNoAudio says "MixMusic has no audio of this song to cut. Play it once, then try again."
+// ShareVideoNoAudio says "MixMusic found no audio of this song to cut."
 // in the language of msgs.
 func (msgs Messages) ShareVideoNoAudio() string {
 	return Catalog.Format(msgs.locale, "shareVideoNoAudio", nil)

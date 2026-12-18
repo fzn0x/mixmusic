@@ -192,7 +192,7 @@ func (s *shell) toolSettings(c *ui.Context) {
 			switch {
 			case g.busy:
 				ui.Text(c, locales.ShareVideoDownloading(g.percent)).FontSize(k.smallSize()).Role(ui.RoleStatus)
-			case !f.Found && canGet:
+			case !f.Found && canGet && s.set.FFmpegPath == "":
 				if s.button(c, "ffmpeg-download", locales.ShareVideoDownloadFFmpeg(), false).Clicked() {
 					s.getFFmpeg(nil)
 				}

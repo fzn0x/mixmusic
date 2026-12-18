@@ -17654,6 +17654,7 @@
       }
     }
   },
+  "shareVideoFFmpegNoH264": "The ffmpeg on this computer can't make H.264 videos with AAC sound.",
   "shareVideoFFmpegOffer": "ffmpeg is free software by the FFmpeg developers, under the GNU GPL. MixMusic downloads a build of it from {site}, {size} MB, into its own folder.",
   "@shareVideoFFmpegOffer": {
     "placeholders": {
@@ -17685,7 +17686,7 @@
     }
   },
   "shareVideoNeedsFFmpeg": "MixMusic makes videos with ffmpeg, a free program it hasn't found on this computer.",
-  "shareVideoNoAudio": "MixMusic has no audio of this song to cut. Play it once, then try again.",
+  "shareVideoNoAudio": "MixMusic found no audio of this song to cut.",
   "shareVideoNoEncoder": "This ffmpeg can't make H.264 videos with AAC sound. Choose another in Settings › Playback, or leave its path empty to use the one MixMusic downloads.",
   "shareVideoNoLines": "None of the lines chosen is sung long enough for a video.",
   "shareVideoNotSynced": "These lyrics have no times, which a video needs.",

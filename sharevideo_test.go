@@ -2,10 +2,11 @@ package main
 
 import (
 	"context"
-	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -35,18 +36,18 @@ func TestShareVideo(t *testing.T) {
 	out := filepath.Join(dir, "kites.mp4")
 	asked := savesTo(t, out)
 
-	was, wasFF, wasGet, wasDL := shareVideoMaker, shareVideoFFmpeg, installFFmpeg, ffmpegDownload
-	t.Cleanup(func() { shareVideoMaker, shareVideoFFmpeg, installFFmpeg, ffmpegDownload = was, wasFF, wasGet, wasDL })
+	keepShareVideoHooks(t)
+	shareVideoEncoder = func(context.Context, string) (string, error) { return "libx264", nil }
 	// No ffmpeg until it is downloaded.
 	installed := make(chan bool, 1)
 	installed <- false
-	shareVideoFFmpeg = func(*shell) (string, error) {
+	shareVideoFFmpeg = func(*shell) (string, bool, error) {
 		ok := <-installed
 		installed <- ok
 		if !ok {
-			return "", tools.ErrNoFFmpeg
+			return "", false, tools.ErrNoFFmpeg
 		}
-		return "ffmpeg", nil
+		return "ffmpeg", true, nil
 	}
 	ffmpegDownload = func(*shell) (string, int64, bool) { return "example.com", 50 << 20, true }
 	installFFmpeg = func(_ *shell, _ context.Context, progress func(done, total int64)) error {
@@ -110,7 +111,7 @@ func TestShareVideo(t *testing.T) {
 	case <-time.After(10 * time.Second):
 		t.Fatal("no video made")
 	}
-	if w.ffmpeg != "ffmpeg" || w.track.ID != testTracks[0].ID || len(w.tl.Lit) != 2 {
+	if w.ffmpeg != "ffmpeg" || w.enc != "libx264" || w.track.ID != testTracks[0].ID || len(w.tl.Lit) != 2 {
 		t.Errorf("made %+v", w)
 	}
 	// The cards are the theme's poster, the line lit in the text's colour.
@@ -184,7 +185,104 @@ func TestShareVideoSaysWhyNoLine(t *testing.T) {
 	ly.Lines[1].TimeMs = 3900 // a glitch of 100 ms
 	s.lyricPick = lyricsPick{on: true, track: testTracks[0].ID, lines: map[int]string{1: "Over the river"}}
 	s.openShareVideo(testTracks[0], ly)
-	if s.shareVideo.failed != errorText(sharevideo.ErrNoLines) || !errors.Is(sharevideo.ErrNoLines, sharevideo.ErrNoLines) {
+	if s.shareVideo.failed != errorText(sharevideo.ErrNoLines) {
 		t.Errorf("failed %q", s.shareVideo.failed)
+	}
+}
+
+// keepShareVideoHooks puts back what a test of the video replaces.
+func keepShareVideoHooks(t *testing.T) {
+	t.Helper()
+	was, wasFF, wasEnc, wasGet, wasDL := shareVideoMaker, shareVideoFFmpeg, shareVideoEncoder, installFFmpeg, ffmpegDownload
+	t.Cleanup(func() {
+		shareVideoMaker, shareVideoFFmpeg, shareVideoEncoder, installFFmpeg, ffmpegDownload = was, wasFF, wasEnc, wasGet, wasDL
+	})
+}
+
+// openedKites opens the panel of a video of the first two lines of
+// syncedKites, its cover known.
+func openedKites(t *testing.T, s *shell) *shareVideo {
+	t.Helper()
+	s.lyricPick = lyricsPick{on: true, track: testTracks[0].ID, lines: map[int]string{0: "Paper kites", 1: "Over the river"}}
+	s.openShareVideo(testTracks[0], syncedKites())
+	v := &s.shareVideo
+	for deadline := time.Now().Add(10 * time.Second); !v.covered; time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the cover never came")
+		}
+		s.drain()
+	}
+	return v
+}
+
+// TestShareVideoKeepsTheSongsOwnTiming times the video by the song's own
+// timing of its lyrics, not by Settings' timing of every song, which is a
+// delay of this computer's output.
+func TestShareVideoKeepsTheSongsOwnTiming(t *testing.T) {
+	s := newTestShell(t)
+	s.set.LyricsOffset = -300
+	v := openedKites(t, s)
+	if got := v.tl.Stretches[0].From; got != 0 {
+		t.Errorf("the video starts at %v of the song, want its first line's 0s", got)
+	}
+}
+
+// TestShareVideoWaitsForTheCover offers Save video only once the cover is
+// known, so that the video is the preview.
+func TestShareVideoWaitsForTheCover(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 900)
+	v := openedKites(t, s)
+	tt.Frame()
+	if !tt.HasText("save video") {
+		t.Fatalf("no save once the cover is known: %q", tt.Texts())
+	}
+	v.covered = false
+	tt.Frame()
+	if tt.HasText("save video") {
+		t.Error("save video offered before the cover is known")
+	}
+}
+
+// TestShareVideoOwnFFmpegMissing says the user's own ffmpeg isn't where
+// they said, and offers no download, which wouldn't run while their path
+// is set.
+func TestShareVideoOwnFFmpegMissing(t *testing.T) {
+	s := newTestShell(t)
+	keepShareVideoHooks(t)
+	s.set.FFmpegPath = `C:\gone\ffmpeg.exe`
+	shareVideoFFmpeg = func(*shell) (string, bool, error) {
+		return "", false, fmt.Errorf("ffmpeg not found at C:\\gone\\ffmpeg.exe: %w", tools.ErrNoFFmpeg)
+	}
+	v := openedKites(t, s)
+	s.makeShareVideo(v)
+	if v.needFFmpeg || !strings.Contains(v.failed, "ffmpeg not found at") {
+		t.Errorf("need %v, failed %q", v.needFFmpeg, v.failed)
+	}
+}
+
+// TestShareVideoOffersOursForAnFFmpegWithoutH264 offers MixMusic's ffmpeg
+// when the system's can't make H.264, before asking where to save.
+func TestShareVideoOffersOursForAnFFmpegWithoutH264(t *testing.T) {
+	s := newTestShell(t)
+	keepShareVideoHooks(t)
+	shareVideoFFmpeg = func(*shell) (string, bool, error) { return "/usr/bin/ffmpeg", false, nil }
+	shareVideoEncoder = func(context.Context, string) (string, error) { return "", sharevideo.ErrNoEncoder }
+	asked := savesTo(t, filepath.Join(t.TempDir(), "v.mp4"))
+	v := openedKites(t, s)
+	s.makeShareVideo(v)
+	for deadline := time.Now().Add(10 * time.Second); v.making; time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("still checking the encoder")
+		}
+		s.drain()
+	}
+	if !v.needFFmpeg || !v.noH264 || v.failed != "" {
+		t.Errorf("need %v, no H.264 %v, failed %q", v.needFFmpeg, v.noH264, v.failed)
+	}
+	select {
+	case <-asked:
+		t.Error("asked where to save a video it can't make")
+	default:
 	}
 }

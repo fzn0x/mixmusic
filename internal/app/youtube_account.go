@@ -21,6 +21,7 @@ import (
 	"github.com/egoist/mygo"
 
 	"github.com/fzn0x/mixmusic/internal/browser"
+	"github.com/fzn0x/mixmusic/internal/phonenet"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/store"
 	"github.com/fzn0x/mixmusic/internal/youtube"
@@ -435,6 +436,11 @@ func (s *Accounts) YouTubeLogin(ctx context.Context) (AccountsStatus, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, loginTimeout)
 	defer cancel()
+	if onPhone {
+		if page, err := newSignInPage(); err == nil {
+			return s.youtubePageLogin(ctx, page)
+		}
+	}
 	done := make(chan []*http.Cookie, 1)
 	closed := make(chan struct{})
 	win := mygo.NewWindow(mygo.WindowOptions{
@@ -572,6 +578,9 @@ func (a *App) youtubeClient() *youtube.Client {
 // windowSession returns the cookies of the sign-in window that a request to
 // YouTube Music sends, when they hold a signed-in session.
 func windowSession() ([]*http.Cookie, error) {
+	if onPhone {
+		return phoneWindowSession()
+	}
 	list, err := mygo.Cookies.List(mygo.CookieFilter{URL: "https://music.youtube.com/"})
 	if err != nil {
 		return nil, err
@@ -588,6 +597,76 @@ func windowSession() ([]*http.Cookie, error) {
 		return nil, nil
 	}
 	return cookies, nil
+}
+
+// newSignInPage shows a sign-in page in a plain web view of the system's
+// own, which Android's phones sign in in: phonenet's native module. It is
+// ErrUnsupported elsewhere, where MyGo's web window shows it. A variable
+// for tests.
+var newSignInPage = phonenet.NewSignInPage
+
+// youtubePageLogin is YouTubeLogin in page, a plain web view: Google
+// refuses its sign-in in MyGo's web window on Android, which adds its
+// bridge and a script to every page it shows (#1398). The page closes as
+// Google sends it on to YouTube Music, signed in, and its cookies are the
+// session, as the window's are.
+func (s *Accounts) youtubePageLogin(ctx context.Context, page phonenet.SignInPage) (AccountsStatus, error) {
+	signedIn, err := page.Open(ctx, youtubeSignInURL, "https://music.youtube.com")
+	switch {
+	case ctx.Err() != nil:
+		return AccountsStatus{}, worded("signing in to YouTube Music took too long; try again", locales.AccountSettingsYouTubeTooLong(), nil)
+	case err != nil:
+		return AccountsStatus{}, err
+	case !signedIn:
+		return AccountsStatus{}, worded("the sign-in window closed before signing in", locales.AccountSettingsYouTubeWindowClosed(), nil)
+	}
+	cookies, err := windowSession()
+	if err != nil {
+		return AccountsStatus{}, err
+	}
+	if cookies == nil {
+		// YouTube Music opened signed out.
+		return AccountsStatus{}, worded("the sign-in window closed before signing in", locales.AccountSettingsYouTubeWindowClosed(), nil)
+	}
+	return s.a.youtubeSignIn(ctx, cookies)
+}
+
+// newWebCookies reads the cookies of the web views on a phone, where
+// mygo.Cookies reads none (egoist/mygo#2108): phonenet's native module. A
+// variable for tests.
+var newWebCookies = phonenet.NewWebCookies
+
+// webCookiesWait is how long a phone's cookie store has to answer.
+const webCookiesWait = 10 * time.Second
+
+// phoneWindowSession is windowSession on a phone or a tablet, whose web
+// view's cookies MixMusic reads itself (#1398). They come as a Cookie
+// header, names and values alone, so the session is of music.youtube.com,
+// as a pasted header's is.
+func phoneWindowSession() ([]*http.Cookie, error) {
+	wc, err := newWebCookies()
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), webCookiesWait)
+	defer cancel()
+	header, err := wc.Header(ctx, "https://music.youtube.com/")
+	if err != nil {
+		return nil, err
+	}
+	cookies := pastedCookies(header, time.Now())
+	if !youtube.HasSigningCookie(cookies) {
+		return nil, nil
+	}
+	return cookies, nil
+}
+
+// googleOrigins are the origins whose cookies hold a Google session the
+// sign-in window signed in to: a phone forgets theirs alone, as the
+// cookies of the other sign-ins share its store.
+var googleOrigins = []string{
+	"https://music.youtube.com", "https://www.youtube.com", "https://youtube.com",
+	"https://accounts.google.com", "https://www.google.com", "https://google.com",
 }
 
 // YouTubeLogout signs MixMusic out of YouTube Music, of every session it
@@ -612,6 +691,15 @@ func (s *Accounts) YouTubeLogout(ctx context.Context) error {
 // view keeps, of youtube.com and google.com. It is a variable for tests,
 // which have no web view to ask.
 var forgetWindowSession = func() error {
+	if onPhone {
+		wc, err := newWebCookies()
+		if err != nil {
+			return err
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), webCookiesWait)
+		defer cancel()
+		return wc.Forget(ctx, googleOrigins)
+	}
 	var err error
 	for _, domain := range []string{"youtube.com", "google.com"} {
 		list, lerr := mygo.Cookies.List(mygo.CookieFilter{Domain: domain})

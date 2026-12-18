@@ -210,15 +210,15 @@ func (s *shell) artistLine(c *ui.Context, key string, t media.Track, ink ui.Colo
 }
 
 // queueTitle is the title of an entry of the queue, with its "e" while the
-// settings hide it.
-func (s *shell) queueTitle(c *ui.Context, t media.Track, hidden bool, ink, sub ui.Color) {
+// settings hide it, revealing truncated text on hover per settings.LongTitles.
+func (s *shell) queueTitle(c *ui.Context, key string, t media.Track, hidden bool, ink, sub ui.Color, hovered bool) {
 	k := &s.lk
 	if !hidden {
-		ui.Text(c, t.Title).FontSize(k.bodySize()).TextColor(ink).SingleLine()
+		s.hoverScrollText(c, key+"-title", t.Title, k.bodySize(), 0, ink, hovered)
 		return
 	}
 	ui.Row(c).Gap(6).MinWidth(0).Children(func() {
-		ui.Text(c, t.Title).FontSize(k.bodySize()).TextColor(ink).SingleLine().MinWidth(0)
+		s.hoverScrollText(c, key+"-title", t.Title, k.bodySize(), 0, ink, hovered)
 		s.explicitBadge(c, sub)
 	})
 }

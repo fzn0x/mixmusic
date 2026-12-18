@@ -91,6 +91,14 @@ const maxFontName = 256
 // maxColorFile bounds the length of Settings.ColorFile, in bytes.
 const maxColorFile = 4096
 
+// LongTitles modes for hovering truncated track titles and artist lines
+// (settings.Appearance.LongTitles).
+const (
+	LongTitlesScroll  = "scroll"
+	LongTitlesTooltip = "tooltip"
+	LongTitlesOff     = "off"
+)
+
 // colorRe matches a colour of the accent, as "#ff8800" or "#f80".
 var colorRe = regexp.MustCompile(`^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$`)
 
@@ -151,6 +159,12 @@ type Appearance struct {
 	// moves while the track plays and lies flat while it doesn't (#382).
 	// It is off at first.
 	WavyProgress bool `json:"wavyProgress"`
+	// LongTitles chooses how hovering a truncated track title or artist line
+	// in the queue reveals the full text: "tooltip" (floating tooltip, the
+	// default), "scroll" (scroll once across and back on hover), or "off"
+	// (stay clipped). Under Reduced motion or while saving battery, "scroll"
+	// falls back to "tooltip".
+	LongTitles string `json:"longTitles"`
 	// Background is the picture or GIF of the user's own behind the app
 	// (#667).
 	Background Background `json:"background"`
@@ -173,6 +187,7 @@ func defaultAppearance() Appearance {
 	a.DarkTheme = "mix"
 	a.ThemeOptions = map[string]map[string]string{}
 	a.DynamicAccent = true
+	a.LongTitles = LongTitlesTooltip
 	a.LighterOnBattery = true
 	a.Density = DensityComfortable
 	a.Layout = LayoutBlend
@@ -217,6 +232,11 @@ func (a Appearance) clean(d Appearance) Appearance {
 	}
 	if a.Density != DensityCompact {
 		a.Density = DensityComfortable
+	}
+	switch a.LongTitles {
+	case LongTitlesScroll, LongTitlesTooltip, LongTitlesOff:
+	default:
+		a.LongTitles = d.LongTitles
 	}
 	if !slices.Contains(Layouts, a.Layout) {
 		a.Layout = d.Layout

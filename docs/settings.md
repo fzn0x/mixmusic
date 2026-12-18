@@ -89,6 +89,7 @@ See [full-screen lyrics](lyrics.md#full-screen-lyrics).
 - **[Show tag filters](library.md#tags)**.
 - **Wavy progress bar**.
 - **[Lighter effects on battery](look-and-feel.md#battery)**.
+- **[Long titles on hover](look-and-feel.md#density-text-size-and-zoom)** (Tooltip at first, Scroll for a single pass on hover, or Off; Scroll falls back to Tooltip under Reduced motion and while easing effects on battery), which a phone leaves out.
 
 #### Player bar and sidebar
 

@@ -3958,6 +3958,88 @@ func (msgs Messages) AppearanceLayoutTitle() string {
 	return Catalog.Format(msgs.locale, "appearanceLayoutTitle", nil)
 }
 
+// AppearanceLongTitles says "Long titles on hover"
+// in the language the app shows.
+//
+// Row label in Settings › Appearance › Colour and type for how
+// truncated track titles and artists reveal their full text on hover.
+func AppearanceLongTitles() string { return In(i18n.Locale()).AppearanceLongTitles() }
+
+// AppearanceLongTitles says "Long titles on hover"
+// in the language of msgs.
+//
+// Row label in Settings › Appearance › Colour and type for how
+// truncated track titles and artists reveal their full text on hover.
+func (msgs Messages) AppearanceLongTitles() string {
+	return Catalog.Format(msgs.locale, "appearanceLongTitles", nil)
+}
+
+// AppearanceLongTitlesDescription says "How truncated song and artist names reveal their full text when you point at them in the queue."
+// in the language the app shows.
+//
+// Under Long titles on hover in Settings › Appearance › Colour and
+// type.
+func AppearanceLongTitlesDescription() string {
+	return In(i18n.Locale()).AppearanceLongTitlesDescription()
+}
+
+// AppearanceLongTitlesDescription says "How truncated song and artist names reveal their full text when you point at them in the queue."
+// in the language of msgs.
+//
+// Under Long titles on hover in Settings › Appearance › Colour and
+// type.
+func (msgs Messages) AppearanceLongTitlesDescription() string {
+	return Catalog.Format(msgs.locale, "appearanceLongTitlesDescription", nil)
+}
+
+// AppearanceLongTitlesOff says "off"
+// in the language the app shows.
+//
+// Option of Long titles on hover: keep truncated names clipped with an
+// ellipsis.
+func AppearanceLongTitlesOff() string { return In(i18n.Locale()).AppearanceLongTitlesOff() }
+
+// AppearanceLongTitlesOff says "off"
+// in the language of msgs.
+//
+// Option of Long titles on hover: keep truncated names clipped with an
+// ellipsis.
+func (msgs Messages) AppearanceLongTitlesOff() string {
+	return Catalog.Format(msgs.locale, "appearanceLongTitlesOff", nil)
+}
+
+// AppearanceLongTitlesScroll says "scroll"
+// in the language the app shows.
+//
+// Option of Long titles on hover: smoothly scroll truncated names while
+// hovering.
+func AppearanceLongTitlesScroll() string { return In(i18n.Locale()).AppearanceLongTitlesScroll() }
+
+// AppearanceLongTitlesScroll says "scroll"
+// in the language of msgs.
+//
+// Option of Long titles on hover: smoothly scroll truncated names while
+// hovering.
+func (msgs Messages) AppearanceLongTitlesScroll() string {
+	return Catalog.Format(msgs.locale, "appearanceLongTitlesScroll", nil)
+}
+
+// AppearanceLongTitlesTooltip says "tooltip"
+// in the language the app shows.
+//
+// Option of Long titles on hover: show the full name in a floating tooltip
+// while hovering.
+func AppearanceLongTitlesTooltip() string { return In(i18n.Locale()).AppearanceLongTitlesTooltip() }
+
+// AppearanceLongTitlesTooltip says "tooltip"
+// in the language of msgs.
+//
+// Option of Long titles on hover: show the full name in a floating tooltip
+// while hovering.
+func (msgs Messages) AppearanceLongTitlesTooltip() string {
+	return Catalog.Format(msgs.locale, "appearanceLongTitlesTooltip", nil)
+}
+
 // AppearanceOpenThemesFolder says "open themes folder"
 // in the language the app shows.
 func AppearanceOpenThemesFolder() string { return In(i18n.Locale()).AppearanceOpenThemesFolder() }

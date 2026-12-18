@@ -1009,6 +1009,26 @@
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "Flat tiles, giant light lowercase words and outlined boxes, as MixMusic first was.",
   "appearanceLayoutTitle": "Layout",
+  "appearanceLongTitles": "Long titles on hover",
+  "@appearanceLongTitles": {
+    "description": "Row label in Settings › Appearance › Colour and type for how truncated track titles and artists reveal their full text on hover."
+  },
+  "appearanceLongTitlesDescription": "How truncated song and artist names reveal their full text when you point at them in the queue.",
+  "@appearanceLongTitlesDescription": {
+    "description": "Under Long titles on hover in Settings › Appearance › Colour and type."
+  },
+  "appearanceLongTitlesOff": "off",
+  "@appearanceLongTitlesOff": {
+    "description": "Option of Long titles on hover: keep truncated names clipped with an ellipsis."
+  },
+  "appearanceLongTitlesScroll": "scroll",
+  "@appearanceLongTitlesScroll": {
+    "description": "Option of Long titles on hover: smoothly scroll truncated names while hovering."
+  },
+  "appearanceLongTitlesTooltip": "tooltip",
+  "@appearanceLongTitlesTooltip": {
+    "description": "Option of Long titles on hover: show the full name in a floating tooltip while hovering."
+  },
   "appearanceOpenThemesFolder": "open themes folder",
   "appearanceTextSize": "Text size",
   "appearanceThemeBuiltIn": "built in",

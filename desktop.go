@@ -27,7 +27,14 @@ func (s *shell) desktopSettings(c *ui.Context) {
 				}
 			}, words...)
 		}
-		toggle("tray", locales.DesktopSettingsTrayTitle(), locales.DesktopSettingsTrayAbout(), &s.set.CloseToTray, "minimize background")
+		about := locales.DesktopSettingsTrayAbout()
+		// The bus answers beside the frame, which it redraws once the
+		// answer changes.
+		if !app.TrayHostPresent(c.Services().Invalidate) {
+			// Closing quits where nothing shows the tray icon (#1294).
+			about = locales.DesktopSettingsTrayNone()
+		}
+		toggle("tray", locales.DesktopSettingsTrayTitle(), about, &s.set.CloseToTray, "minimize background")
 		// On macOS the media keys reach MixMusic through Now Playing,
 		// switch or not.
 		if app.MediaKeysAsShortcuts(runtime.GOOS) {

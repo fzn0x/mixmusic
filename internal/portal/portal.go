@@ -45,6 +45,12 @@ func RequestBackground(ctx context.Context, b Background) (Answer, error) {
 	return requestBackground(ctx, b)
 }
 
+// NameHasOwner asks the session bus whether a program owns the well-known
+// name now, as the StatusNotifierWatcher that shows tray icons is one.
+// The error tells that the bus couldn't be asked: ErrUnsupported
+// off Linux, or without GIO.
+func NameHasOwner(name string) (bool, error) { return nameHasOwner(name) }
+
 // requestPath returns the object path of the request of token made by the
 // connection whose unique name is sender: portals build it so, which lets
 // a client subscribe to its Response before it asks.

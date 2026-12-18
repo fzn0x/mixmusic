@@ -60,7 +60,11 @@ func (a *App) Start() {
 	followRegion()
 	// YouTube Music's country, which may be the computer's region (#650).
 	a.followCountry()
-	if a.openMain(mygo.App.WasOpenedAtLogin()) == nil {
+	// A start at login hides the window in the tray: where the desktop
+	// shows no tray icon, it opens as any start does (#1294).
+	atLogin := mygo.App.WasOpenedAtLogin()
+	hidden := atLogin && trayHost()
+	if a.openMain(hidden) == nil {
 		return
 	}
 	// Edits of settings.json apply while MixMusic runs. The watch starts
@@ -73,9 +77,13 @@ func (a *App) Start() {
 	a.watchPower(ctx)
 	a.tellStart()
 	a.setupTray()
+	if hidden && !a.hasTray() {
+		// No tray came up: the window it hid has no other way back.
+		a.showMain()
+	}
 	a.followLanguage()
 	if a.settings.Get().CloseToTray && !onPhone {
-		runInBackground()
+		a.runInBackground()
 	}
 	a.applyMediaKeys(a.settings.Get().MediaKeys)
 	// The colour file New read: from now on, as it changes.
@@ -146,10 +154,7 @@ func (a *App) openMain(hidden bool) *mygo.Window {
 		a.attachTaskbar(win)
 	}
 	win.OnClose(func(e *mygo.CloseEvent) {
-		a.mu.Lock()
-		tray := a.tray
-		a.mu.Unlock()
-		if tray != nil && a.settings.Get().CloseToTray && !a.quitting.Load() {
+		if a.closeHides() {
 			e.PreventDefault()
 			a.trayHide.hide(win) // keep playing in the tray
 		}
@@ -299,6 +304,22 @@ func (a *App) trayMenu() []*mygo.MenuItem {
 	return append(items, mygo.Separator(), &mygo.MenuItem{Role: mygo.RoleQuit})
 }
 
+// closeHides tells whether closing the main window hides it in the tray:
+// with close to the tray on, a tray, a desktop that lets MixMusic run in
+// the background, and one that shows its icon, where the window comes
+// back. The host may come and go, so it is asked as the window closes
+// (#1294).
+func (a *App) closeHides() bool {
+	return a.hasTray() && a.settings.Get().CloseToTray && !a.backgroundAsks.refused.Load() && !a.quitting.Load() && trayHost()
+}
+
+// hasTray tells whether the tray icon was added.
+func (a *App) hasTray() bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.tray != nil
+}
+
 // setupTray adds the tray icon, whose menu controls the player. Phones
 // have no tray.
 func (a *App) setupTray() {
@@ -334,9 +355,19 @@ func (a *App) setupTray() {
 // MixMusic as global shortcuts on goos, which the Media keys switch turns
 // on and off. On macOS they reach it through Now Playing, as the buttons
 // of headphones do (nowplaying_darwin.go): its global shortcuts take no
-// media keys, and each one failed to register at every start. Phones have
-// no global shortcuts.
-func MediaKeysAsShortcuts(goos string) bool { return goos != "darwin" && !phoneOS(goos) }
+// media keys, and each one failed to register at every start. On Wayland
+// the desktop hands them to the player through MPRIS (nowplaying), as it
+// does to every player, and a shortcut for them would only ask the user to
+// confirm keys nobody set (#1294). Phones have no global shortcuts.
+func MediaKeysAsShortcuts(goos string) bool {
+	return mediaKeysAsShortcuts(goos, OnWayland())
+}
+
+// mediaKeysAsShortcuts is MediaKeysAsShortcuts, told whether the session
+// is Wayland's.
+func mediaKeysAsShortcuts(goos string, wayland bool) bool {
+	return goos != "darwin" && !phoneOS(goos) && !(goos == "linux" && wayland)
+}
 
 // registersScheme tells whether MixMusic registers its links with the
 // system as it starts on goos: a copy that isn't packaged does, as a
@@ -346,6 +377,11 @@ func MediaKeysAsShortcuts(goos string) bool { return goos != "darwin" && !phoneO
 func registersScheme(goos string, packaged bool) bool {
 	return goos != "darwin" && !phoneOS(goos) && !packaged
 }
+
+// trayHost tells whether the desktop shows the tray icon now: it asks at
+// once, as a window closes or MixMusic starts hidden, rarely both, and
+// waits a moment at most.
+var trayHost = TrayHostNow
 
 // applyMediaKeys registers the media keys as global shortcuts, or
 // unregisters them.

@@ -12,6 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // testHotkeys registers global shortcuts for the presses the test makes,
@@ -303,4 +304,18 @@ func TestRenderGlobalShortcuts(t *testing.T) {
 	tt := testerOf(t, s, 1280, 1500)
 	show(s, tt, "/settings/shortcuts")
 	renderTo(t, s, tt, dir, "settings-shortcuts")
+}
+
+// On Wayland the group says what the desktop must offer for the keys, and
+// that the media keys need none, up front; elsewhere it keeps its hint.
+func TestGlobalHintOnWayland(t *testing.T) {
+	if got := globalHintOn("linux", true); got != locales.GlobalKeysHintWayland() {
+		t.Errorf("on Wayland: %q", got)
+	}
+	if got := globalHintOn("linux", false); got != locales.GlobalKeysHintLinux() {
+		t.Errorf("on X11: %q", got)
+	}
+	if got := globalHintOn("windows", true); got != locales.GlobalKeysHint() {
+		t.Errorf("on Windows: %q", got)
+	}
 }

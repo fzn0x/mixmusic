@@ -128,9 +128,14 @@ func (s *shell) homeEditor(c *ui.Context) {
 			shown = append(shown, e)
 		}
 	}
-	ui.Row(c).Gap(8).Wrap().Margin(0, 0, 16).Children(func() {
+	if systemBarNames(s, c) {
+		ui.Box(c).Height(16).Shrink(0)
+	}
+	bar, _ := s.pinRow(c, "home-edit-bar")
+	bar.Gap(8).Wrap().Children(func() {
 		if s.button(c, "home-done", locales.HomeEditDone(), true).Clicked() {
 			s.home.editing = false
+			s.pageScrolled().Y = 0
 		}
 		s.button(c, "home-add", locales.HomeEditAddShelf(), false).Menu(func(m *ui.Menu) { s.addShelfMenu(m, full) })
 		if s.button(c, "home-reset", locales.HomeEditReset(), false).Disabled(len(layout) == 0 && !s.set.HideHomeTiles && !s.set.HideSpotifyTile).Clicked() {
@@ -231,15 +236,26 @@ func (s *shell) spotifyTileEligible() bool {
 	return accounts.done && !accounts.value.Spotify.SignedIn
 }
 
+// arrangeLead returns the start padding, gap, and leading spacer width for
+// non-draggable rows so their titles align with arrangeRow on every form
+// factor (#1244).
+func arrangeLead() (padStart, gap, leadW float32) {
+	if onPhone {
+		return 0, 4, 44
+	}
+	return 16, 12, 10
+}
+
 // homeTileEditRow is the row of a shown fixed tile control in Edit home,
 // styled like arrangeFixedRow: it stays at the top of Home and can only be
 // hidden.
 func (s *shell) homeTileEditRow(c *ui.Context, t homeToggle) {
 	k := &s.lk
 	sub := homeSourceLabel(t.source)
-	ui.Row(c.Key("home-row-" + t.key)).Height(56).PaddingStart(16).PaddingEnd(8).Gap(12).Radius(k.radiusSm).
+	padStart, gap, leadW := arrangeLead()
+	ui.Row(c.Key("home-row-" + t.key)).Height(56).PaddingStart(padStart).PaddingEnd(8).Gap(gap).Radius(k.radiusSm).
 		Background(k.surface2).Label(locales.HomeEditRowLabel(t.title, sub)).Children(func() {
-		ui.Box(c).Size(10, 16).Shrink(0)
+		ui.Box(c).Size(leadW, 16).Shrink(0)
 		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
 			ui.Text(c, t.title).FontSize(k.bodySize()).SingleLine().MinWidth(0)
 			ui.Text(c, sub).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
@@ -289,14 +305,21 @@ func (s *shell) homeEditRow(c *ui.Context, a arrangement, i int, e settings.Home
 // anything, and end builds its buttons.
 func (s *shell) arrangeRow(c *ui.Context, a arrangement, i int, e settings.Arranged, label string, sub []string, end func()) {
 	k := &s.lk
-	row := ui.Row(c.Key(a.list + "-row-" + e.Key)).Height(rowHeight(sub)).PaddingStart(16).PaddingEnd(8).Gap(12).Radius(k.radiusSm).
-		Background(k.surface2).Label(label).Focusable().Cursor(ui.CursorGrab)
+	row := ui.Row(c.Key(a.list + "-row-" + e.Key)).Height(rowHeight(sub)).PaddingEnd(8).Radius(k.radiusSm).
+		Background(k.surface2).Label(label).Focusable()
+	if onPhone {
+		// On phones, tablets and TVs, only the grip handle starts a drag so
+		// swiping the card body scrolls the list (#1244).
+		row.PaddingStart(0).Gap(4)
+	} else {
+		row.PaddingStart(16).Gap(12).Cursor(ui.CursorGrab)
+		row.Drag(arrangeDrag{a.list, e.Key})
+		if row.Dragging() {
+			row.Opacity(0.4)
+		}
+	}
 	if row.Hovered() {
 		row.Background(k.surface2.Mix(k.text, 0.06))
-	}
-	row.Drag(arrangeDrag{a.list, e.Key})
-	if row.Dragging() {
-		row.Opacity(0.4)
 	}
 	if d, over := ui.DragOver[arrangeDrag](row); over && d.list == a.list && d.key != e.Key {
 		// The accent's line shows where it goes: below, from above, and
@@ -323,7 +346,17 @@ func (s *shell) arrangeRow(c *ui.Context, a arrangement, i int, e settings.Arran
 		row.Focus().ScrollIntoView()
 	}
 	row.Children(func() {
-		s.grip(c)
+		if onPhone {
+			grip := ui.Box(c.Key(a.list+"-grip-"+e.Key)).Size(44, rowHeight(sub)).Shrink(0).Center().Cursor(ui.CursorGrab)
+			grip.Drag(arrangeDrag{a.list, e.Key})
+			if grip.Dragging() {
+				row.Opacity(0.4)
+				grip.Background(k.surface3).Radius(k.radiusSm)
+			}
+			grip.Children(func() { s.grip(c) })
+		} else {
+			s.grip(c)
+		}
 		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
 			ui.Text(c, e.Title).FontSize(k.bodySize()).SingleLine().MinWidth(0)
 			for _, line := range sub {

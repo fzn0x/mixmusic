@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -245,14 +246,14 @@ func (s *Accounts) spotifyPageLogin(ctx context.Context, page phonenet.SignInPag
 	for {
 		select {
 		case <-ticker.C:
-			if dc, key, spt := spotifyWindowSession(); dc != "" {
+			if dc, key, spt := spotifyWindowSession(); dc != "" && !refusedSpotifySession(dc) {
 				closePage()
 				<-ended
 				return s.spotifyWindowSignIn(ctx, spotifySession{dc, key, spt})
 			}
 		case o := <-ended:
 			dc, key, spt, err := phoneSpotifySession()
-			if dc != "" {
+			if dc != "" && !refusedSpotifySession(dc) {
 				return s.spotifyWindowSignIn(ctx, spotifySession{dc, key, spt})
 			}
 			switch {
@@ -293,6 +294,7 @@ func spotifyWindowClosedWords() string {
 func (s *Accounts) spotifyWindowSignIn(ctx context.Context, sess spotifySession) (AccountsStatus, error) {
 	status, err := s.a.spotifySignInSPDC(ctx, sess.spDC, sess.spKey, sess.spT)
 	if errors.Is(err, spotify.ErrInvalidSPDC) {
+		refuseSpotifySession(sess.spDC)
 		forgetPhoneSpotifyWindow()
 		if onPhone {
 			err = wordedLater("Spotify refused the sign-in on its page", locales.AccountSettingsSpotifyPageRefused, err)
@@ -469,4 +471,25 @@ func (s *Accounts) SpotifyPasteSPDC(ctx context.Context, text string) (AccountsS
 			locales.AccountSettingsSpotifyBadSPDC(), nil)
 	}
 	return s.a.spotifySignInSPDC(ctx, dc, key, spt)
+}
+
+// refusedSpotify is the sp_dc Spotify last refused from the sign-in page.
+// The page forgets it, but should that fail, the next sign-in would read it
+// again at once and be refused again: so the page passes over it, and waits
+// for the session of a new sign-in (#1420).
+var refusedSpotify struct {
+	sync.Mutex
+	dc string
+}
+
+func refuseSpotifySession(dc string) {
+	refusedSpotify.Lock()
+	refusedSpotify.dc = dc
+	refusedSpotify.Unlock()
+}
+
+func refusedSpotifySession(dc string) bool {
+	refusedSpotify.Lock()
+	defer refusedSpotify.Unlock()
+	return dc != "" && dc == refusedSpotify.dc
 }

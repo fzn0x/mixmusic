@@ -61,6 +61,9 @@ func (f *spotifyWebCookies) forgotten() (int, []string) {
 func spotifyOnPhone(t *testing.T, f *spotifyWebCookies, page phonenet.SignInPage) {
 	t.Helper()
 	onPhoneWith(t, f, nil)
+	// No session refused by an earlier test (#1420).
+	refuseSpotifySession("")
+	t.Cleanup(func() { refuseSpotifySession("") })
 	wasEvery, wasAvailable, wasPage := spotifyCookiesEvery, webViewAvailable, newSignInPage
 	t.Cleanup(func() { spotifyCookiesEvery, webViewAvailable, newSignInPage = wasEvery, wasAvailable, wasPage })
 	spotifyCookiesEvery = 5 * time.Millisecond

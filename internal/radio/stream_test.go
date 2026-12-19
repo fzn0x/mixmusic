@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -173,6 +174,8 @@ func TestOpenRefusesWhatIsNoStream(t *testing.T) {
 }
 
 func TestStreamReconnectsAfterADropAndSaysSo(t *testing.T) {
+	defer func(was time.Duration) { stableFor = was }(stableFor)
+	stableFor = 50 * time.Millisecond
 	var conns atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		n := conns.Add(1)
@@ -189,6 +192,8 @@ func TestStreamReconnectsAfterADropAndSaysSo(t *testing.T) {
 				b[i] = 1
 			}
 			w.Write(b)
+			w.(http.Flusher).Flush()
+			<-r.Context().Done()
 		}
 	}))
 	defer srv.Close()
@@ -206,6 +211,17 @@ func TestStreamReconnectsAfterADropAndSaysSo(t *testing.T) {
 	if r := s.Restarts(); len(r) < 1 || r[0] != 100 {
 		t.Errorf("restarts = %v, want the first at 100", r)
 	}
+	// It is back once the connection held for a while.
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		mu.Lock()
+		n := len(states)
+		mu.Unlock()
+		if n >= 3 || time.Now().After(deadline) {
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 	mu.Lock()
 	defer mu.Unlock()
 	if len(states) < 3 || !states[0].Dropped || states[0].Attempt != 1 || !states[1].Dropped || states[1].Attempt != 2 || states[2].Dropped {
@@ -213,6 +229,188 @@ func TestStreamReconnectsAfterADropAndSaysSo(t *testing.T) {
 	}
 	if states[0].Err == nil || states[0].Wait <= 0 {
 		t.Errorf("a drop tells its cause and wait: %+v", states[0])
+	}
+}
+
+// TestAFlappingStationIsNotBackEachTime has a station that connects and
+// drops at once tell it was lost, and never that it is back, and give up
+// after the tries: the attempts aren't counted anew by each short
+// connection.
+func TestAFlappingStationIsNotBackEachTime(t *testing.T) {
+	var conns atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conns.Add(1)
+		w.Header().Set("Content-Type", "audio/mpeg")
+		w.Write([]byte("abc"))
+	}))
+	defer srv.Close()
+	var mu sync.Mutex
+	back := 0
+	s, err := Open(context.Background(), srv.URL, Options{Wait: func(int) time.Duration { return 0 }, OnState: func(st State) {
+		if !st.Dropped {
+			mu.Lock()
+			back++
+			mu.Unlock()
+		}
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	buf := make([]byte, 64)
+	var last error
+	for last == nil {
+		_, last = s.Read(buf)
+	}
+	if !errors.Is(last, ErrGone) {
+		t.Fatalf("err = %v, want ErrGone: a station that drops at once is given up", last)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if back != 0 {
+		t.Errorf("told it was back %d times", back)
+	}
+	if n := conns.Load(); n > 2+maxAttempts {
+		t.Errorf("connections = %d", n)
+	}
+}
+
+// TestPausedPlayerIsNoLostStation has a stream whose reader paused longer
+// than the stall timeout stay as it is: the buffer's wait is not the
+// station's silence, and a drop meanwhile is a quiet restart.
+func TestPausedPlayerIsNoLostStation(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "audio/mpeg")
+		chunk := make([]byte, 16<<10)
+		for r.Context().Err() == nil {
+			if _, err := w.Write(chunk); err != nil {
+				return
+			}
+			w.(http.Flusher).Flush()
+			time.Sleep(5 * time.Millisecond)
+		}
+	}))
+	defer srv.Close()
+	var mu sync.Mutex
+	var states []State
+	s, err := Open(context.Background(), srv.URL, Options{Wait: instant, Stall: 150 * time.Millisecond,
+		OnState: func(st State) { mu.Lock(); states = append(states, st); mu.Unlock() }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	readN(t, s, 1000)
+	// Paused for well past the stall timeout, the buffer full.
+	time.Sleep(600 * time.Millisecond)
+	readN(t, s, 600<<10)
+	mu.Lock()
+	defer mu.Unlock()
+	if len(states) != 0 {
+		t.Errorf("states after a pause: %+v, want none", states)
+	}
+}
+
+// TestAPlaylistOfUnreachableStationsIsTriedAFewTimes has a .pls of a
+// thousand entries fail within the opening's deadline, after the few it
+// tries.
+func TestAPlaylistOfUnreachableStationsIsTriedAFewTimes(t *testing.T) {
+	var hits atomic.Int32
+	mux := http.NewServeMux()
+	mux.HandleFunc("/big.pls", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "audio/x-scpls")
+		var b strings.Builder
+		b.WriteString("[playlist]\n")
+		for i := range 1000 {
+			fmt.Fprintf(&b, "File%d=http://%s/dead%d\n", i+1, r.Host, i)
+		}
+		io.WriteString(w, b.String())
+	})
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(http.StatusBadGateway)
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	start := time.Now()
+	_, err := Open(context.Background(), srv.URL+"/big.pls", Options{Wait: instant, Timeout: 5 * time.Second})
+	if err == nil {
+		t.Fatal("a playlist of dead stations opened")
+	}
+	if n := hits.Load(); n > maxEntries {
+		t.Errorf("%d entries tried, want at most %d", n, maxEntries)
+	}
+	if time.Since(start) > 5*time.Second {
+		t.Errorf("took %v", time.Since(start))
+	}
+}
+
+// TestAPlaylistThatNeverEndsIsGivenUp has the body of a playlist, which a
+// server drips for ever, end within the deadline of the opening.
+func TestAPlaylistThatNeverEndsIsGivenUp(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "audio/x-scpls")
+		io.WriteString(w, "[playlist]\n")
+		w.(http.Flusher).Flush()
+		<-r.Context().Done()
+	}))
+	defer srv.Close()
+	// The server's handler only ends once the client gives up.
+	start := time.Now()
+	_, err := Open(context.Background(), srv.URL+"/x.pls", Options{Wait: instant, Timeout: 300 * time.Millisecond})
+	if err == nil || time.Since(start) > 3*time.Second {
+		t.Fatalf("err = %v after %v", err, time.Since(start))
+	}
+}
+
+// TestICYStationIsNotReachedAroundAProxy has a station that answers "ICY
+// 200 OK" refused, rather than connected to around the proxy the system
+// chose, and one whose headers go on without end refused too.
+func TestICYStationIsNotReachedAroundAProxy(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	var dialed atomic.Int32
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			dialed.Add(1)
+			go func() {
+				defer c.Close()
+				br := bufio.NewReader(c)
+				for {
+					line, err := br.ReadString('\n')
+					if err != nil || strings.TrimSpace(line) == "" {
+						break
+					}
+				}
+				io.WriteString(c, "ICY 200 OK\r\n")
+				for range 20000 {
+					if _, err := io.WriteString(c, "icy-notice1: "+strings.Repeat("x", 100)+"\r\n"); err != nil {
+						return
+					}
+				}
+			}()
+		}
+	}()
+	address := "http://" + ln.Addr().String() + "/"
+	proxy := func(*http.Request) (*url.URL, error) { return url.Parse("http://proxy.example:3128") }
+	_, err = Open(context.Background(), address, Options{Wait: instant, Proxy: proxy, Timeout: 2 * time.Second})
+	if err == nil || !errors.Is(err, errICYProxy) && !strings.Contains(err.Error(), "ICY") {
+		t.Errorf("err = %v, want the proxy refusal", err)
+	}
+	before := dialed.Load()
+	// Direct, a header of endless lines is refused at its limit.
+	_, err = Open(context.Background(), address, Options{Wait: instant, Timeout: 5 * time.Second})
+	if err == nil || !errors.Is(err, ErrNotStream) {
+		t.Errorf("err = %v, want ErrNotStream for headers without end", err)
+	}
+	if dialed.Load() <= before {
+		t.Error("the direct request made no connection")
 	}
 }
 

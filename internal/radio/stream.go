@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -32,6 +33,14 @@ const (
 	// maxAttempts is how many times in a row the stream connects again,
 	// after a drop, before it gives up.
 	maxAttempts = 10
+	// openTimeout bounds opening a stream, the playlists it goes through
+	// and their bodies included; maxEntries is how many streams of a
+	// playlist are tried.
+	openTimeout = 30 * time.Second
+	maxEntries  = 5
+	// maxHeader bounds the answer of an "ICY 200 OK" server before its
+	// audio.
+	maxHeader = 64 << 10
 	// maxPlaylistDepth is how many playlists in a row point to another
 	// playlist.
 	maxPlaylistDepth = 3
@@ -96,6 +105,14 @@ type Options struct {
 	// Dial opens the connection of a station that answers as "ICY 200 OK",
 	// which net/http can't read; net.Dialer's where nil.
 	Dial func(ctx context.Context, network, addr string) (net.Conn, error)
+	// Proxy tells the proxy the system chooses for a request, as
+	// http.Transport's does: an "ICY 200 OK" answer can't come through one,
+	// and its connection is refused rather than made around it.
+	Proxy func(*http.Request) (*url.URL, error)
+	// Stall is how long a connection may give no bytes before it is taken
+	// as dropped, stallTimeout where 0, and Timeout how long Open may take,
+	// openTimeout where 0.
+	Stall, Timeout time.Duration
 	// UserAgent names MixMusic to the servers.
 	UserAgent string
 	// OnTitle is told what is on air, as the audio of it comes to the
@@ -109,6 +126,11 @@ type Options struct {
 	// (from 1); Backoff where nil.
 	Wait func(attempt int) time.Duration
 }
+
+// stableFor is how long a connection that was made after a drop must hold,
+// for it to count as back: a station that drops every second is not, and
+// is not told as one.
+var stableFor = 10 * time.Second
 
 // Backoff is how long to wait before the attempt-th try, from 1: 1 s, then
 // twice as long each time, up to 30 s.
@@ -156,6 +178,8 @@ type Stream struct {
 	// at, until the reader gets there.
 	titles []onAir
 	last   *Meta
+	// stable is set once the connection after a drop held for stableFor.
+	stable atomic.Bool
 }
 
 type onAir struct {
@@ -179,7 +203,7 @@ func Open(ctx context.Context, address string, o Options) (*Stream, error) {
 	s := &Stream{o: o, client: client, ctx: ctx, cancel: cancel}
 	s.cond = sync.NewCond(&s.mu)
 	context.AfterFunc(ctx, s.Wake)
-	c, err := s.dial(ctx, address, 0)
+	c, err := s.dial(ctx, address, 0, s.deadline())
 	if err != nil {
 		cancel()
 		return nil, err
@@ -187,6 +211,23 @@ func Open(ctx context.Context, address string, o Options) (*Stream, error) {
 	s.info = c.info
 	go s.run(c)
 	return s, nil
+}
+
+// deadline is when an opening that starts now must be done.
+func (s *Stream) deadline() time.Time {
+	d := s.o.Timeout
+	if d <= 0 {
+		d = openTimeout
+	}
+	return time.Now().Add(d)
+}
+
+// stall is how long a connection may be silent.
+func (s *Stream) stall() time.Duration {
+	if s.o.Stall > 0 {
+		return s.o.Stall
+	}
+	return stallTimeout
 }
 
 // Info returns what the station told when it answered.
@@ -211,8 +252,8 @@ func (s *Stream) Restarts() []int64 {
 
 // dial connects to the stream at address, follows the playlists that name
 // it, and returns the connection once its headers came.
-func (s *Stream) dial(ctx context.Context, address string, depth int) (*conn, error) {
-	c, body, err := s.request(ctx, address)
+func (s *Stream) dial(ctx context.Context, address string, depth int, by time.Time) (*conn, error) {
+	c, body, err := s.request(ctx, address, by)
 	if err != nil {
 		return nil, err
 	}
@@ -233,8 +274,11 @@ func (s *Stream) dial(ctx context.Context, address string, depth int) (*conn, er
 		return nil, ErrNotStream
 	}
 	var first error
-	for _, next := range streams {
-		c, err := s.dial(ctx, next, depth+1)
+	for i, next := range streams {
+		if i >= maxEntries || !time.Now().Before(by) {
+			break
+		}
+		c, err := s.dial(ctx, next, depth+1, by)
 		if err == nil {
 			return c, nil
 		}
@@ -245,18 +289,25 @@ func (s *Stream) dial(ctx context.Context, address string, depth int) (*conn, er
 			first = err
 		}
 	}
+	if first == nil {
+		first = context.DeadlineExceeded
+	}
 	return nil, first
 }
 
 // request asks the station at address for its stream: the connection, or,
 // when the address answered a playlist, the playlist's bytes.
-func (s *Stream) request(ctx context.Context, address string) (*conn, []byte, error) {
+func (s *Stream) request(ctx context.Context, address string, by time.Time) (*conn, []byte, error) {
 	u, err := url.Parse(address)
 	if err != nil || u.Host == "" || u.Scheme != "http" && u.Scheme != "https" {
 		return nil, nil, fmt.Errorf("%w: %q", ErrNotStream, address)
 	}
+	wait := min(connectTimeout, time.Until(by))
+	if wait <= 0 {
+		return nil, nil, context.DeadlineExceeded
+	}
 	ctx, cancel := context.WithCancel(ctx)
-	timer := time.AfterFunc(connectTimeout, cancel)
+	timer := time.AfterFunc(wait, cancel)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
 	if err != nil {
 		timer.Stop()
@@ -273,19 +324,22 @@ func (s *Stream) request(ctx context.Context, address string) (*conn, []byte, er
 		// Shoutcast's older servers answer "ICY 200 OK".
 		resp, err = s.rawICY(ctx, req)
 	}
-	timer.Stop()
 	if err != nil {
+		timer.Stop()
 		cancel()
 		return nil, nil, err
 	}
 	if resp.StatusCode != http.StatusOK {
+		timer.Stop()
 		resp.Body.Close()
 		cancel()
 		return nil, nil, &StatusError{resp.StatusCode}
 	}
 	ct := resp.Header.Get("Content-Type")
 	if LooksLikePlaylist(address, ct) || mediaType(ct) == "text/plain" && resp.Header.Get("Icy-Name") == "" && resp.Header.Get("Icy-Metaint") == "" {
+		// The playlist's body is read under the same deadline as its headers.
 		body, err := io.ReadAll(io.LimitReader(resp.Body, maxPlaylist))
+		timer.Stop()
 		resp.Body.Close()
 		cancel()
 		if err != nil {
@@ -296,6 +350,7 @@ func (s *Stream) request(ctx context.Context, address string) (*conn, []byte, er
 		}
 		return nil, body, nil
 	}
+	timer.Stop()
 	if t := mediaType(ct); strings.HasPrefix(t, "text/") || t == "application/json" || t == "application/xhtml+xml" {
 		resp.Body.Close()
 		cancel()
@@ -329,6 +384,12 @@ func (s *Stream) rawICY(ctx context.Context, req *http.Request) (*http.Response,
 	if port == "" {
 		port = map[string]string{"http": "80", "https": "443"}[req.URL.Scheme]
 	}
+	if s.o.Proxy != nil {
+		if p, err := s.o.Proxy(req); err == nil && p != nil {
+			// The connection of the system's choice isn't one to make around.
+			return nil, errICYProxy
+		}
+	}
 	addr := net.JoinHostPort(req.URL.Hostname(), port)
 	dial := s.o.Dial
 	if dial == nil {
@@ -355,13 +416,28 @@ func (s *Stream) rawICY(ctx context.Context, req *http.Request) (*http.Response,
 		return nil, err
 	}
 	br := bufio.NewReaderSize(nc, 16<<10)
-	line, err := br.ReadString('\n')
-	if err != nil {
-		nc.Close()
-		return nil, err
+	// The answer's headers, which a server of any kind may make as long as
+	// it likes: read to a limit.
+	var head strings.Builder
+	for {
+		line, err := br.ReadString('\n')
+		if err != nil {
+			nc.Close()
+			return nil, err
+		}
+		if head.Len() == 0 {
+			line = strings.Replace(line, "ICY ", "HTTP/1.0 ", 1)
+		}
+		head.WriteString(line)
+		if head.Len() > maxHeader {
+			nc.Close()
+			return nil, fmt.Errorf("%w: its headers are too long", ErrNotStream)
+		}
+		if strings.TrimSpace(line) == "" {
+			break
+		}
 	}
-	rest := io.MultiReader(strings.NewReader(strings.Replace(line, "ICY ", "HTTP/1.0 ", 1)), br)
-	resp, err := http.ReadResponse(bufio.NewReader(rest), req)
+	resp, err := http.ReadResponse(bufio.NewReader(io.MultiReader(strings.NewReader(head.String()), br)), req)
 	if err != nil {
 		nc.Close()
 		return nil, err
@@ -369,6 +445,10 @@ func (s *Stream) rawICY(ctx context.Context, req *http.Request) (*http.Response,
 	resp.Body = &closing{Reader: resp.Body, c: nc}
 	return resp, nil
 }
+
+// errICYProxy is why an "ICY 200 OK" station isn't reached through the
+// proxy the settings choose, which net/http can't read it through.
+var errICYProxy = errors.New("radio: this station's server can't be reached through a proxy")
 
 // closing closes a connection along with the body read from it.
 type closing struct {
@@ -382,31 +462,42 @@ func (c *closing) Close() error { return c.c.Close() }
 // drop, until the stream is closed or can't be reached.
 func (s *Stream) run(c *conn) {
 	attempt := 0
+	reconnected := false
 	for {
-		got, err := s.pump(c)
+		since := time.Now()
+		s.stable.Store(false)
+		paused, err := s.pump(c, reconnected)
 		c.close()
 		if s.ctx.Err() != nil {
 			return
 		}
-		if got {
+		// A connection that held, or told it was back, starts the count over.
+		if s.stable.Load() || !reconnected && time.Since(since) >= stableFor {
 			attempt = 0
 		}
 		if err == nil || errors.Is(err, io.EOF) {
 			err = io.ErrUnexpectedEOF
 		}
+		// A station the player stopped reading, as while it was paused,
+		// drops the listener who doesn't listen: that is no loss to tell of,
+		// and connecting again at once is no wait.
+		quiet := paused
 		for {
 			attempt++
 			if attempt > maxAttempts {
 				s.fail(fmt.Errorf("%w (%v)", ErrGone, err))
 				return
 			}
-			wait := s.o.Wait(attempt)
-			s.tell(State{Dropped: true, Attempt: attempt, Wait: wait, Err: err})
-			if !s.sleep(wait) {
-				return
+			if !quiet {
+				wait := s.o.Wait(attempt)
+				s.tell(State{Dropped: true, Attempt: attempt, Wait: wait, Err: err})
+				if !s.sleep(wait) {
+					return
+				}
 			}
+			quiet = false
 			var next *conn
-			if next, err = s.dial(s.ctx, s.reconnectAddress(), 0); err == nil {
+			if next, err = s.dial(s.ctx, s.reconnectAddress(), 0, s.deadline()); err == nil {
 				c = next
 				break
 			}
@@ -422,7 +513,7 @@ func (s *Stream) run(c *conn) {
 		s.mu.Lock()
 		s.restarts = append(s.restarts, s.base+int64(len(s.data)))
 		s.mu.Unlock()
-		s.tell(State{})
+		reconnected = true
 	}
 }
 
@@ -453,31 +544,43 @@ func (s *Stream) sleep(d time.Duration) bool {
 	}
 }
 
-// pump reads c to its end into the buffer, and tells whether any bytes
-// came, and why it ended.
-func (s *Stream) pump(c *conn) (bool, error) {
+// pump reads c to its end into the buffer, and tells whether it waited for
+// the reader, as a player paused doesn't read, and why it ended. A
+// connection made after a drop tells the stream is back once it holds for
+// stableFor.
+func (s *Stream) pump(c *conn, reconnected bool) (paused bool, err error) {
 	s.mu.Lock()
 	if s.info.Address == "" {
 		s.info.Address = c.info.Address
 	}
 	s.mu.Unlock()
+	if reconnected {
+		back := time.AfterFunc(stableFor, func() {
+			s.stable.Store(true)
+			s.tell(State{})
+		})
+		defer back.Stop()
+	}
 	// A connection that stalls is cut.
-	watch := time.AfterFunc(stallTimeout, c.cancel)
+	stall := s.stall()
+	watch := time.AfterFunc(stall, c.cancel)
 	defer watch.Stop()
 	r := newICYReader(c.body, c.info.MetaInt, func(m Meta) { s.title(m) })
 	buf := make([]byte, readSize)
-	got := false
 	for {
 		n, err := r.Read(buf)
 		if n > 0 {
-			got = true
-			watch.Reset(stallTimeout)
-			if !s.put(buf[:n]) {
-				return got, errClosed
+			// The wait for room in the buffer isn't the station's silence.
+			watch.Stop()
+			waited, ok := s.put(buf[:n])
+			paused = paused || waited
+			if !ok {
+				return paused, errClosed
 			}
+			watch.Reset(stall)
 		}
 		if err != nil {
-			return got, err
+			return paused, err
 		}
 	}
 }
@@ -495,19 +598,20 @@ func (s *Stream) title(m Meta) {
 }
 
 // put adds bytes to the buffer, waiting for room while the reader is far
-// behind; false once the stream is closed.
-func (s *Stream) put(b []byte) bool {
+// behind, which it tells; false once the stream is closed.
+func (s *Stream) put(b []byte) (waited, ok bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for !s.closed && s.base+int64(len(s.data))-s.pos >= maxAhead {
+		waited = true
 		s.cond.Wait()
 	}
 	if s.closed {
-		return false
+		return waited, false
 	}
 	s.data = append(s.data, b...)
 	s.cond.Broadcast()
-	return true
+	return waited, true
 }
 
 // fail ends the stream for good, for its reader to hear.
@@ -566,6 +670,10 @@ func (s *Stream) trim() {
 	if drop := s.pos - s.base - keepBehind; drop > 0 {
 		s.data = s.data[drop:]
 		s.base += drop
+		// A restart behind the window is behind the reader too.
+		for len(s.restarts) > 0 && s.restarts[0] <= s.base {
+			s.restarts = s.restarts[1:]
+		}
 	}
 }
 

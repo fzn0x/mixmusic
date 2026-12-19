@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Поки Discord запущено, ваш профіль показує, що ви слухаєте: ви самі вибираєте рядки, обкладинку, час і кнопку. У Flatpak Discord, встановлений іншим способом, доступний, лише якщо він уже працював, коли запустився MixMusic.",
   "desktopSettingsDiscordAppID": "Ідентифікатор застосунку Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord показує назву застосунку MixMusic. Щоб показати іншу, створіть застосунок на {link} і вставте його ідентифікатор.",
-  "desktopSettingsDiscordAppIDNeeded": "Ця копія MixMusic не має власного застосунку Discord, тож Discord поки нічого не показує. Створіть застосунок на {link} з назвою, яку має показувати Discord, і вставте його ідентифікатор.",
+  "desktopSettingsDiscordAppIDNeeded": "Ця копія MixMusic не має власного застосунку Discord: Discord показує, що грає, від імені застосунку, який ви створите на {link}, щойно ви вставите сюди його ідентифікатор.",
   "desktopSettingsDiscordPlaceholder": "MixMusic",
   "desktopSettingsDiscordPlaceholderNeeded": "Ідентифікатор вашого застосунку",
   "desktopSettingsDiscordPortal": "порталі розробників",

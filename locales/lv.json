@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Kamēr darbojas Discord, tavā profilā redzams, ko klausies: tu izvēlies tā rindas, vāciņu, laiku un pogu. Flatpak vidē citādi instalētu Discord var sasniegt tikai tad, ja tas jau darbojās, kad tika palaists MixMusic.",
   "desktopSettingsDiscordAppID": "Discord lietojumprogrammas ID",
   "desktopSettingsDiscordAppIDAbout": "Discord rāda MixMusic lietojumprogrammas nosaukumu. Lai rādītu citu, izveido to {link} un ielīmē tās lietojumprogrammas ID.",
-  "desktopSettingsDiscordAppIDNeeded": "Šai MixMusic kopijai nav savas Discord lietojumprogrammas, tāpēc Discord vēl neko nerāda. Izveido to {link} ar nosaukumu, kas jārāda Discord, un ielīmē tās lietojumprogrammas ID.",
+  "desktopSettingsDiscordAppIDNeeded": "Šai MixMusic kopijai nav savas Discord lietojumprogrammas: Discord rāda, kas skan, kā lietojumprogrammu, ko izveido {link}, tiklīdz šeit ielīmē tās lietojumprogrammas ID.",
   "desktopSettingsDiscordPlaceholder": "MixMusic",
   "desktopSettingsDiscordPlaceholderNeeded": "Tavas lietojumprogrammas ID",
   "desktopSettingsDiscordPortal": "izstrādātāju portālā",

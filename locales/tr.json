@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Discord çalışırken profiliniz ne dinlediğinizi söyler: satırlarını, kapağını, süresini ve düğmesini siz seçersiniz. Flatpak'te başka yolla kurulmuş bir Discord'a yalnızca MixMusic başladığında zaten çalışıyorsa ulaşılır.",
   "desktopSettingsDiscordAppID": "Discord uygulama kimliği",
   "desktopSettingsDiscordAppIDAbout": "Discord, MixMusic'in uygulamasının adını gösterir. Başka birini göstermek için {link} üzerinde bir tane oluşturun ve uygulama kimliğini yapıştırın.",
-  "desktopSettingsDiscordAppIDNeeded": "MixMusic'in bu kopyasının kendi Discord uygulaması yok, bu yüzden Discord henüz hiçbir şey göstermiyor. {link} üzerinde Discord'un göstermesi gereken adla bir tane oluşturun ve uygulama kimliğini yapıştırın.",
+  "desktopSettingsDiscordAppIDNeeded": "MixMusic'in bu kopyasının kendi Discord uygulaması yok: {link} üzerinde oluşturduğunuz bir uygulamanın kimliğini buraya yapıştırdığınızda Discord, çalanı o uygulama olarak gösterir.",
   "desktopSettingsDiscordPlaceholder": "MixMusic'inki",
   "desktopSettingsDiscordPlaceholderNeeded": "Uygulamanızın kimliği",
   "desktopSettingsDiscordPortal": "geliştirici portalı",

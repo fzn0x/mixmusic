@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Discord እየሠራ ሳለ መገለጫዎ የሚያዳምጡትን ይናገራል፦ መስመሮቹን፣ ሽፋኑን፣ ሰዓቱንና አዝራሩን እርስዎ ይመርጣሉ። በFlatpak ውስጥ በሌላ መንገድ የተጫነ Discord የሚደረስበት MixMusic ሲጀምር ቀድሞውኑ እየሮጠ ከነበረ ብቻ ነው።",
   "desktopSettingsDiscordAppID": "የDiscord መተግበሪያ ID",
   "desktopSettingsDiscordAppIDAbout": "Discord የMixMusic ን መተግበሪያ ስም ያሳያል። ሌላ ለማሳየት በ{link} ውስጥ አንድ ይፍጠሩና የመተግበሪያ IDውን ይለጥፉ።",
-  "desktopSettingsDiscordAppIDNeeded": "ይህ የMixMusic ቅጂ የራሱ የDiscord መተግበሪያ የለውም፣ ስለዚህ Discord ገና ምንም አያሳይም። Discord እንዲያሳየው በሚፈልጉት ስም በ{link} ውስጥ አንድ ይፍጠሩና የመተግበሪያ IDውን ይለጥፉ።",
+  "desktopSettingsDiscordAppIDNeeded": "ይህ የMixMusic ቅጂ የራሱ የDiscord መተግበሪያ የለውም፦ በ{link} ውስጥ የሚፈጥሩትን መተግበሪያ ID እዚህ ሲለጥፉ Discord የሚጫወተውን በዚያ መተግበሪያ ስም ያሳያል።",
   "desktopSettingsDiscordPlaceholder": "የMixMusic",
   "desktopSettingsDiscordPlaceholderNeeded": "የመተግበሪያዎ ID",
   "desktopSettingsDiscordPortal": "ገንቢ ፖርታል",

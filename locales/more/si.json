@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Discord ධාවනය වන අතරතුර, ඔබ සවන් දෙන දේ ඔබේ පැතිකඩ පවසයි: එහි පේළි, කවරය, වේලාව සහ බොත්තම ඔබ තෝරයි. Flatpak තුළ, වෙනත් ආකාරයකින් ස්ථාපනය කළ Discord ලබා ගත හැක්කේ MixMusic ආරම්භ වන විට එය දැනටමත් ධාවනය වුවහොත් පමණි.",
   "desktopSettingsDiscordAppID": "Discord යෙදුම් ID",
   "desktopSettingsDiscordAppIDAbout": "Discord, MixMusic හි යෙදුමේ නම පෙන්වයි. වෙනත් එකක් පෙන්වීමට, {link} තුළ එකක් සාදා එහි යෙදුම් ID අලවන්න.",
-  "desktopSettingsDiscordAppIDNeeded": "MixMusic හි මෙම පිටපතට තමන්ගේම Discord යෙදුමක් නැති නිසා, Discord තවම කිසිවක් නොපෙන්වයි. Discord පෙන්විය යුතු නමින් {link} තුළ එකක් සාදා එහි යෙදුම් ID අලවන්න.",
+  "desktopSettingsDiscordAppIDNeeded": "MixMusic හි මෙම පිටපතට තමන්ගේම Discord යෙදුමක් නැත: {link} තුළ ඔබ සාදන යෙදුමක ID මෙහි ඇලවූ විගස, Discord වාදනය වන දේ එම යෙදුම ලෙස පෙන්වයි.",
   "desktopSettingsDiscordPlaceholder": "MixMusic හි",
   "desktopSettingsDiscordPlaceholderNeeded": "ඔබගේ යෙදුමේ ID",
   "desktopSettingsDiscordPortal": "සංවර්ධක ද්වාරය",

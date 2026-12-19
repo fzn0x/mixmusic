@@ -277,11 +277,12 @@ func TestDiscordStatusName(t *testing.T) {
 
 // TestDiscordApplicationNeeded asks for the ID of the user's own Discord
 // application in a copy built without MixMusic's, as Flathub's, Nix's and
-// those built from the source, where Discord shows nothing until it is
-// pasted, and the preview names the user's application; a release's copy
-// says MixMusic's application shows, and previews it (#1151).
+// those built from the source, and says what it does without claiming that
+// nothing shows, as it says the same once an ID is pasted; the preview
+// names the user's application. A release's copy says MixMusic's application
+// shows, and previews it (#1151).
 func TestDiscordApplicationNeeded(t *testing.T) {
-	const needed = "This copy of MixMusic has no Discord application of its own, so Discord shows nothing yet. Create one in the developer portal, with the name Discord should show, and paste its application ID."
+	const needed = "This copy of MixMusic has no Discord application of its own: Discord shows what plays as one you create in the developer portal, once you paste its application ID here."
 	const shown = "Discord shows the name of MixMusic's application. To show another, create one in the developer portal and paste its application ID."
 	for _, c := range []struct {
 		built, about, placeholder, header string
@@ -311,12 +312,21 @@ func TestDiscordApplicationNeeded(t *testing.T) {
 		if _, ok := tt.Find(c.about); !ok {
 			t.Errorf("built with %q, searching the application ID doesn't find its row: %q", c.built, tt.Texts())
 		}
-		// The user's own application shows as theirs either way.
+		// The user's own application shows as theirs either way, and the
+		// row claims nothing of what Discord shows that is no longer so.
 		s.set.DiscordAppID = "123456789012345678"
 		s.save()
 		show(s, tt, "/settings/desktop")
 		if _, ok := tt.Find("Listening to your application"); !ok {
 			t.Errorf("built with %q, the user's application previews as %q", c.built, tt.Texts())
+		}
+		if _, ok := tt.Find(c.about); !ok {
+			t.Errorf("built with %q and the user's application, the row says %q", c.built, tt.Texts())
+		}
+		for _, text := range tt.Texts() {
+			if strings.Contains(text, "Discord shows nothing") {
+				t.Errorf("built with %q and the user's application, Settings › Desktop says %q", c.built, text)
+			}
 		}
 	}
 }

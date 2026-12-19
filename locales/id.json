@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Selama Discord berjalan, profil Anda menunjukkan apa yang Anda dengarkan: Anda memilih barisnya, sampul, waktu, dan tombolnya. Di Flatpak, Discord yang dipasang dengan cara lain hanya terjangkau jika sudah berjalan saat MixMusic dimulai.",
   "desktopSettingsDiscordAppID": "ID aplikasi Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord menampilkan nama aplikasi MixMusic. Untuk menampilkan nama lain, buat aplikasi di {link} dan tempel ID aplikasinya.",
-  "desktopSettingsDiscordAppIDNeeded": "Salinan MixMusic ini tidak punya aplikasi Discord sendiri, jadi Discord belum menampilkan apa pun. Buat aplikasi di {link} dengan nama yang harus ditampilkan Discord, lalu tempel ID aplikasinya.",
+  "desktopSettingsDiscordAppIDNeeded": "Salinan MixMusic ini tidak punya aplikasi Discord sendiri: Discord menampilkan apa yang diputar sebagai aplikasi yang Anda buat di {link}, setelah Anda menempel ID aplikasinya di sini.",
   "desktopSettingsDiscordPlaceholder": "milik MixMusic",
   "desktopSettingsDiscordPlaceholderNeeded": "ID aplikasi Anda",
   "desktopSettingsDiscordPortal": "portal developer",

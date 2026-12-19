@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Habang tumatakbo ang Discord, sinasabi ng profile mo kung ano ang pinakikinggan mo: ikaw ang pipili ng mga linya, cover, oras at button nito. Sa Flatpak, ang Discord na ini-install sa ibang paraan ay maaabot lang kung tumatakbo na ito nang magsimula ang MixMusic.",
   "desktopSettingsDiscordAppID": "Application ID ng Discord",
   "desktopSettingsDiscordAppIDAbout": "Ipinapakita ng Discord ang pangalan ng application ng MixMusic. Para magpakita ng iba, gumawa ng isa sa {link} at i-paste ang application ID nito.",
-  "desktopSettingsDiscordAppIDNeeded": "Walang sariling Discord application ang kopyang ito ng MixMusic, kaya wala pang ipinapakita ang Discord. Gumawa ng isa sa {link}, na may pangalang dapat ipakita ng Discord, at i-paste ang application ID nito.",
+  "desktopSettingsDiscordAppIDNeeded": "Walang sariling Discord application ang kopyang ito ng MixMusic: ipinapakita ng Discord ang tumutugtog bilang application na gagawin mo sa {link}, kapag na-paste mo na rito ang application ID nito.",
   "desktopSettingsDiscordPlaceholder": "ang sa MixMusic",
   "desktopSettingsDiscordPlaceholderNeeded": "ID ng iyong application",
   "desktopSettingsDiscordPortal": "developer portal",

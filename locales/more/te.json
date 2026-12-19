@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Discord రన్ అవుతున్నప్పుడు, మీరు ఏమి వింటున్నారో మీ ప్రొఫైల్ చెబుతుంది: దాని లైన్‌లు, కవర్, సమయం మరియు బటన్‌ను మీరు ఎంచుకుంటారు. Flatpak లో, వేరే విధంగా ఇన్‌స్టాల్ చేసిన Discord, MixMusic మొదలైనప్పుడు అది అప్పటికే నడుస్తుంటేనే దొరుకుతుంది.",
   "desktopSettingsDiscordAppID": "Discord అప్లికేషన్ ID",
   "desktopSettingsDiscordAppIDAbout": "Discord MixMusic అప్లికేషన్ పేరును చూపుతుంది. వేరేది చూపడానికి, {link}లో ఒకదాన్ని సృష్టించి, దాని అప్లికేషన్ IDని పేస్ట్ చేయండి.",
-  "desktopSettingsDiscordAppIDNeeded": "MixMusic యొక్క ఈ కాపీకి సొంత Discord అప్లికేషన్ లేదు, కాబట్టి Discord ఇంకా ఏమీ చూపదు. Discord చూపాల్సిన పేరుతో {link}లో ఒకదాన్ని సృష్టించి, దాని అప్లికేషన్ IDని పేస్ట్ చేయండి.",
+  "desktopSettingsDiscordAppIDNeeded": "MixMusic యొక్క ఈ కాపీకి సొంత Discord అప్లికేషన్ లేదు: {link}లో మీరు సృష్టించే అప్లికేషన్ IDని ఇక్కడ పేస్ట్ చేయగానే, ప్లే అవుతున్నదాన్ని Discord ఆ అప్లికేషన్‌గా చూపుతుంది.",
   "desktopSettingsDiscordPlaceholder": "MixMusicది",
   "desktopSettingsDiscordPlaceholderNeeded": "మీ అప్లికేషన్ ID",
   "desktopSettingsDiscordPortal": "డెవలపర్ పోర్టల్",

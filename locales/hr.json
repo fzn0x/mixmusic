@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Dok Discord radi, vaš profil kaže što slušate: sami birate retke, naslovnicu, vrijeme i gumb. U Flatpaku se Discord instaliran na drugi način pronalazi samo ako je već radio kad se MixMusic pokrenuo.",
   "desktopSettingsDiscordAppID": "ID Discord aplikacije",
   "desktopSettingsDiscordAppIDAbout": "Discord prikazuje naziv MixMusicove aplikacije. Da prikažete drugi, izradite aplikaciju na {link} i zalijepite ID njezine aplikacije.",
-  "desktopSettingsDiscordAppIDNeeded": "Ova kopija MixMusica nema vlastitu Discord aplikaciju, pa Discord zasad ništa ne prikazuje. Izradite aplikaciju na {link} s nazivom koji Discord treba prikazati i zalijepite njezin ID aplikacije.",
+  "desktopSettingsDiscordAppIDNeeded": "Ova kopija MixMusica nema vlastitu Discord aplikaciju: Discord prikazuje što svira kao aplikaciju koju izradite na {link}, čim ovdje zalijepite njezin ID aplikacije.",
   "desktopSettingsDiscordPlaceholder": "MixMusicov",
   "desktopSettingsDiscordPlaceholderNeeded": "ID vaše aplikacije",
   "desktopSettingsDiscordPortal": "portalu za razvojne programere",

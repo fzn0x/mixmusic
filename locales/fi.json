@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Kun Discord on käynnissä, profiilisi kertoo, mitä kuuntelet: valitset sen rivit, kannen, ajan ja painikkeen. Flatpakissa muulla tavalla asennettu Discord löytyy vain, jos se oli jo käynnissä, kun MixMusic käynnistyi.",
   "desktopSettingsDiscordAppID": "Discord-sovellustunnus",
   "desktopSettingsDiscordAppIDAbout": "Discord näyttää MixMusicin sovelluksen nimen. Jos haluat näyttää toisen, luo sellainen täällä: {link} ja liitä sen sovellustunnus.",
-  "desktopSettingsDiscordAppIDNeeded": "Tässä MixMusicin kopiossa ei ole omaa Discord-sovellusta, joten Discord ei vielä näytä mitään. Luo sovellus täällä: {link}, anna sille nimi, jonka Discordin pitää näyttää, ja liitä sen sovellustunnus.",
+  "desktopSettingsDiscordAppIDNeeded": "Tässä MixMusicin kopiossa ei ole omaa Discord-sovellusta: Discord näyttää, mitä soi, sovelluksena, jonka luot täällä: {link}, kun liität sen sovellustunnuksen tähän.",
   "desktopSettingsDiscordPlaceholder": "MixMusicin",
   "desktopSettingsDiscordPlaceholderNeeded": "Sovelluksesi tunnus",
   "desktopSettingsDiscordPortal": "kehittäjäportaali",

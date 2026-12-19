@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Khi Discord đang chạy, hồ sơ của bạn cho biết bạn đang nghe gì: bạn chọn các dòng, ảnh bìa, thời gian và nút của nó. Trong Flatpak, Discord cài theo cách khác chỉ kết nối được nếu nó đã chạy từ trước khi MixMusic khởi động.",
   "desktopSettingsDiscordAppID": "ID ứng dụng Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord hiển thị tên ứng dụng của MixMusic. Để hiển thị tên khác, hãy tạo một ứng dụng trong {link} và dán ID ứng dụng của nó.",
-  "desktopSettingsDiscordAppIDNeeded": "Bản MixMusic này không có ứng dụng Discord riêng, nên Discord chưa hiển thị gì. Hãy tạo một ứng dụng trong {link} với tên mà Discord cần hiển thị, rồi dán ID ứng dụng của nó.",
+  "desktopSettingsDiscordAppIDNeeded": "Bản MixMusic này không có ứng dụng Discord riêng: Discord hiển thị bài đang phát dưới tên một ứng dụng bạn tạo trong {link}, ngay khi bạn dán ID ứng dụng của nó vào đây.",
   "desktopSettingsDiscordPlaceholder": "của MixMusic",
   "desktopSettingsDiscordPlaceholderNeeded": "ID ứng dụng của bạn",
   "desktopSettingsDiscordPortal": "cổng nhà phát triển",

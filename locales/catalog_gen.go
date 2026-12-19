@@ -14096,26 +14096,30 @@ func (msgs Messages) DesktopSettingsDiscordAppIDAbout(link string) string {
 	return Catalog.Format(msgs.locale, "desktopSettingsDiscordAppIDAbout", map[string]any{"link": link})
 }
 
-// DesktopSettingsDiscordAppIDNeeded says "This copy of MixMusic has no Discord application of its own, so Discord shows nothing yet. Create one in the {link}, …"
+// DesktopSettingsDiscordAppIDNeeded says "This copy of MixMusic has no Discord application of its own: Discord shows what plays as one you create in the {link}…"
 // in the language the app shows.
 //
 // Under Settings › Desktop › Discord application ID, in a copy built
 // without MixMusic's own Discord application, as Flathub's, Nix's or one
-// built from the source: Discord shows nothing until the user pastes the ID
-// of an application of their own, whose name Discord shows after "Listening
-// to". {link} is desktopSettingsDiscordPortal, a link to Discord's page.
+// built from the source, before and after the user pastes the ID of an
+// application of their own, so it says nothing of whether one is pasted:
+// Discord shows what plays as that application, whose name follows
+// "Listening to". {link} is desktopSettingsDiscordPortal, a link to
+// Discord's page.
 func DesktopSettingsDiscordAppIDNeeded(link string) string {
 	return In(i18n.Locale()).DesktopSettingsDiscordAppIDNeeded(link)
 }
 
-// DesktopSettingsDiscordAppIDNeeded says "This copy of MixMusic has no Discord application of its own, so Discord shows nothing yet. Create one in the {link}, …"
+// DesktopSettingsDiscordAppIDNeeded says "This copy of MixMusic has no Discord application of its own: Discord shows what plays as one you create in the {link}…"
 // in the language of msgs.
 //
 // Under Settings › Desktop › Discord application ID, in a copy built
 // without MixMusic's own Discord application, as Flathub's, Nix's or one
-// built from the source: Discord shows nothing until the user pastes the ID
-// of an application of their own, whose name Discord shows after "Listening
-// to". {link} is desktopSettingsDiscordPortal, a link to Discord's page.
+// built from the source, before and after the user pastes the ID of an
+// application of their own, so it says nothing of whether one is pasted:
+// Discord shows what plays as that application, whose name follows
+// "Listening to". {link} is desktopSettingsDiscordPortal, a link to
+// Discord's page.
 func (msgs Messages) DesktopSettingsDiscordAppIDNeeded(link string) string {
 	return Catalog.Format(msgs.locale, "desktopSettingsDiscordAppIDNeeded", map[string]any{"link": link})
 }

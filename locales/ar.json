@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "ما دام Discord يعمل، يعرض ملفك الشخصي ما تستمع إليه: وتختار سطوره وغلافه ووقته وزره. في Flatpak، لا يصل MixMusic إلى Discord المثبّت بأي طريقة أخرى إلا إذا كان يعمل قبل بدء MixMusic.",
   "desktopSettingsDiscordAppID": "معرّف تطبيق Discord",
   "desktopSettingsDiscordAppIDAbout": "يعرض Discord اسم تطبيق MixMusic. لعرض اسم آخر، أنشئ تطبيقًا في {link} والصق معرّف تطبيقه.",
-  "desktopSettingsDiscordAppIDNeeded": "لا يأتي هذا الإصدار من MixMusic مع تطبيق Discord خاص به، لذا لا يعرض Discord شيئًا بعد. أنشئ تطبيقًا في {link} بالاسم الذي تريد أن يعرضه Discord، والصق معرّف تطبيقه.",
+  "desktopSettingsDiscordAppIDNeeded": "لا يأتي هذا الإصدار من MixMusic مع تطبيق Discord خاص به: يعرض Discord ما يُشغَّل باسم تطبيق تنشئه في {link}، بعد أن تلصق معرّف تطبيقه هنا.",
   "desktopSettingsDiscordPlaceholder": "تطبيق MixMusic",
   "desktopSettingsDiscordPlaceholderNeeded": "معرّف تطبيقك",
   "desktopSettingsDiscordPortal": "بوابة المطورين",

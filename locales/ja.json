@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Discordの実行中は、プロフィールに聴いている曲が表示されます。行、カバー、時間、ボタンを選べます。Flatpakでは、ほかの方法でインストールしたDiscordは、MixMusicの起動時にすでに動いていた場合にだけ見つかります。",
   "desktopSettingsDiscordAppID": "DiscordのアプリケーションID",
   "desktopSettingsDiscordAppIDAbout": "Discordには、MixMusicのアプリケーション名が表示されます。別の名前にするには、{link}でアプリケーションを作成し、そのアプリケーションIDを貼り付けてください。",
-  "desktopSettingsDiscordAppIDNeeded": "このMixMusicには専用のDiscordアプリケーションがないため、Discordにはまだ何も表示されません。{link}で、Discordに表示する名前のアプリケーションを作成し、そのアプリケーションIDを貼り付けてください。",
+  "desktopSettingsDiscordAppIDNeeded": "このMixMusicには専用のDiscordアプリケーションがありません。{link}で作成したアプリケーションのIDをここに貼り付けると、Discordにそのアプリケーションとして再生中の曲が表示されます。",
   "desktopSettingsDiscordPlaceholder": "MixMusicの名前",
   "desktopSettingsDiscordPlaceholderNeeded": "自分のアプリケーションのID",
   "desktopSettingsDiscordPortal": "開発者ポータル",

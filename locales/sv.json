@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Medan Discord körs visar din profil vad du lyssnar på: du väljer rader, omslag, tid och knapp. I Flatpak nås en Discord som installerats på annat sätt bara om den redan körde när MixMusic startade.",
   "desktopSettingsDiscordAppID": "Discord-program-ID",
   "desktopSettingsDiscordAppIDAbout": "Discord visar namnet på MixMusics program. Om du vill visa ett annat skapar du ett i {link} och klistrar in dess program-ID.",
-  "desktopSettingsDiscordAppIDNeeded": "Den här kopian av MixMusic har inget eget Discord-program, så Discord visar inget ännu. Skapa ett i {link} med det namn Discord ska visa och klistra in dess program-ID.",
+  "desktopSettingsDiscordAppIDNeeded": "Den här kopian av MixMusic har inget eget Discord-program: Discord visar vad som spelas som ett program du skapar i {link}, så snart du klistrar in dess program-ID här.",
   "desktopSettingsDiscordPlaceholder": "MixMusics",
   "desktopSettingsDiscordPlaceholderNeeded": "Ditt programs ID",
   "desktopSettingsDiscordPortal": "developer portal",

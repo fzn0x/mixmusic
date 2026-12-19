@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Discord ಚಾಲನೆಯಲ್ಲಿರುವಾಗ, ನೀವು ಏನನ್ನು ಆಲಿಸುತ್ತಿದ್ದೀರಿ ಎಂದು ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಹೇಳುತ್ತದೆ: ಅದರ ಸಾಲುಗಳು, ಕವರ್, ಸಮಯ ಮತ್ತು ಬಟನ್ ಅನ್ನು ನೀವು ಆಯ್ಕೆಮಾಡುತ್ತೀರಿ. Flatpak ನಲ್ಲಿ ಬೇರೆ ವಿಧಾನದಿಂದ ಸ್ಥಾಪಿಸಿದ Discord, MixMusic ಆರಂಭವಾದಾಗ ಈಗಾಗಲೇ ಚಾಲನೆಯಲ್ಲಿದ್ದರೆ ಮಾತ್ರ ಸಿಗುತ್ತದೆ.",
   "desktopSettingsDiscordAppID": "Discord ಅಪ್ಲಿಕೇಶನ್ ID",
   "desktopSettingsDiscordAppIDAbout": "Discord, MixMusic ನ ಅಪ್ಲಿಕೇಶನ್‌ನ ಹೆಸರನ್ನು ತೋರಿಸುತ್ತದೆ. ಬೇರೊಂದನ್ನು ತೋರಿಸಲು, {link} ನಲ್ಲಿ ಒಂದನ್ನು ರಚಿಸಿ ಮತ್ತು ಅದರ ಅಪ್ಲಿಕೇಶನ್ ID ಅಂಟಿಸಿ.",
-  "desktopSettingsDiscordAppIDNeeded": "MixMusic ನ ಈ ಪ್ರತಿಗೆ ತನ್ನದೇ ಆದ Discord ಅಪ್ಲಿಕೇಶನ್ ಇಲ್ಲ, ಆದ್ದರಿಂದ Discord ಇನ್ನೂ ಏನನ್ನೂ ತೋರಿಸುವುದಿಲ್ಲ. Discord ತೋರಿಸಬೇಕಾದ ಹೆಸರಿನೊಂದಿಗೆ {link} ನಲ್ಲಿ ಒಂದನ್ನು ರಚಿಸಿ ಮತ್ತು ಅದರ ಅಪ್ಲಿಕೇಶನ್ ID ಅಂಟಿಸಿ.",
+  "desktopSettingsDiscordAppIDNeeded": "MixMusic ನ ಈ ಪ್ರತಿಗೆ ತನ್ನದೇ ಆದ Discord ಅಪ್ಲಿಕೇಶನ್ ಇಲ್ಲ: {link} ನಲ್ಲಿ ನೀವು ರಚಿಸುವ ಅಪ್ಲಿಕೇಶನ್‌ನ ID ಅನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿದ ಕೂಡಲೇ, Discord ಏನು ಪ್ಲೇ ಆಗುತ್ತಿದೆ ಎಂಬುದನ್ನು ಆ ಅಪ್ಲಿಕೇಶನ್ ಆಗಿ ತೋರಿಸುತ್ತದೆ.",
   "desktopSettingsDiscordPlaceholder": "MixMusic ನದು",
   "desktopSettingsDiscordPlaceholderNeeded": "ನಿಮ್ಮ ಅಪ್ಲಿಕೇಶನ್‌ನ ID",
   "desktopSettingsDiscordPortal": "ಡೆವಲಪರ್ ಪೋರ್ಟಲ್",

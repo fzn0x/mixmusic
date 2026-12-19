@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Gdy Discord działa, twój profil pokazuje, czego słuchasz: wybierasz jego wiersze, okładkę, czas i przycisk. We Flatpaku Discord zainstalowany w inny sposób jest osiągalny tylko wtedy, gdy działał już w chwili uruchomienia MixMusic.",
   "desktopSettingsDiscordAppID": "Identyfikator aplikacji Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord pokazuje nazwę aplikacji MixMusic. Aby pokazać inną, utwórz ją w {link} i wklej jej identyfikator aplikacji.",
-  "desktopSettingsDiscordAppIDNeeded": "Ta kopia MixMusic nie ma własnej aplikacji Discord, więc Discord jeszcze nic nie pokazuje. Utwórz ją w {link} z nazwą, którą ma pokazywać Discord, i wklej jej identyfikator aplikacji.",
+  "desktopSettingsDiscordAppIDNeeded": "Ta kopia MixMusic nie ma własnej aplikacji Discord: Discord pokazuje, co gra, jako aplikację, którą utworzysz w {link}, gdy tylko wkleisz tu jej identyfikator aplikacji.",
   "desktopSettingsDiscordPlaceholder": "MixMusic",
   "desktopSettingsDiscordPlaceholderNeeded": "Identyfikator twojej aplikacji",
   "desktopSettingsDiscordPortal": "portalu deweloperskim",

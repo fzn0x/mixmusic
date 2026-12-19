@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Пока Discord запущен, ваш профиль показывает, что вы слушаете: вы выбираете его строки, обложку, время и кнопку. Во Flatpak Discord, установленный иначе, виден только если он уже работал при запуске MixMusic.",
   "desktopSettingsDiscordAppID": "ID приложения Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord показывает название приложения MixMusic. Чтобы показать другое, создайте своё на {link} и вставьте его ID приложения.",
-  "desktopSettingsDiscordAppIDNeeded": "У этой копии MixMusic нет своего приложения Discord, поэтому Discord пока ничего не показывает. Создайте приложение на {link} с названием, которое должен показывать Discord, и вставьте его ID приложения.",
+  "desktopSettingsDiscordAppIDNeeded": "У этой копии MixMusic нет своего приложения Discord: Discord показывает, что играет, от имени приложения, которое вы создадите на {link}, как только вы вставите сюда его ID приложения.",
   "desktopSettingsDiscordPlaceholder": "MixMusic",
   "desktopSettingsDiscordPlaceholderNeeded": "ID вашего приложения",
   "desktopSettingsDiscordPortal": "портале разработчиков",

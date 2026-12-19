@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Discord चलिरहेको बेला, तपाईंको प्रोफाइलले तपाईं के सुन्दै हुनुहुन्छ भन्छ: त्यसका पङ्क्ति, कभर, समय र बटन तपाईं छान्नुहुन्छ। Flatpak मा अर्कै तरिकाले इन्स्टल गरिएको Discord MixMusic सुरु हुँदा पहिल्यै चलिरहेको भए मात्र भेटिन्छ।",
   "desktopSettingsDiscordAppID": "Discord application ID",
   "desktopSettingsDiscordAppIDAbout": "Discord ले MixMusic को एप्लिकेसनको नाम देखाउँछ। अर्को देखाउन, {link} मा एउटा बनाउनुहोस् र त्यसको एप्लिकेसन ID टाँस्नुहोस्।",
-  "desktopSettingsDiscordAppIDNeeded": "MixMusic को यो प्रतिसँग आफ्नै Discord एप्लिकेसन छैन, त्यसैले Discord ले अझै केही देखाउँदैन। Discord ले देखाउनुपर्ने नाममा {link} मा एउटा बनाउनुहोस् र त्यसको एप्लिकेसन ID टाँस्नुहोस्।",
+  "desktopSettingsDiscordAppIDNeeded": "MixMusic को यो प्रतिसँग आफ्नै Discord एप्लिकेसन छैन: {link} मा तपाईंले बनाएको एप्लिकेसनको ID यहाँ टाँस्नेबित्तिकै, Discord ले के बजिरहेको छ त्यो एप्लिकेसनको नाममा देखाउँछ।",
   "desktopSettingsDiscordPlaceholder": "MixMusic को",
   "desktopSettingsDiscordPlaceholderNeeded": "तपाईंको एप्लिकेसनको ID",
   "desktopSettingsDiscordPortal": "डेभलपर पोर्टल",

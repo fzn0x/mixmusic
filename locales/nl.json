@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Zolang Discord draait, laat je profiel zien waarnaar je luistert: je kiest de regels, de hoes, de tijd en de knop. In de Flatpak wordt een op een andere manier geïnstalleerde Discord alleen bereikt als die al draaide toen MixMusic startte.",
   "desktopSettingsDiscordAppID": "Discord-applicatie-ID",
   "desktopSettingsDiscordAppIDAbout": "Discord toont de naam van de applicatie van MixMusic. Wil je een andere tonen, maak er dan een aan in het {link} en plak de applicatie-ID ervan.",
-  "desktopSettingsDiscordAppIDNeeded": "Deze kopie van MixMusic heeft geen eigen Discord-applicatie, dus Discord toont nog niets. Maak er een aan in het {link}, met de naam die Discord moet tonen, en plak de applicatie-ID ervan.",
+  "desktopSettingsDiscordAppIDNeeded": "Deze kopie van MixMusic heeft geen eigen Discord-applicatie: Discord toont wat er speelt als een applicatie die je aanmaakt in het {link}, zodra je de applicatie-ID ervan hier plakt.",
   "desktopSettingsDiscordPlaceholder": "die van MixMusic",
   "desktopSettingsDiscordPlaceholderNeeded": "ID van je applicatie",
   "desktopSettingsDiscordPortal": "ontwikkelaarsportaal",

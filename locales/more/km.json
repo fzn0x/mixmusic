@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "ខណៈ Discord ដំណើរការ ប្រវត្តិរូបរបស់អ្នកប្រាប់ពីអ្វីដែលអ្នកស្ដាប់៖ អ្នកជ្រើសរើសបន្ទាត់ គម្រប ពេលវេលា និងប៊ូតុងរបស់វា។ នៅក្នុង Flatpak Discord ដែលដំឡើងតាមវិធីផ្សេងអាចភ្ជាប់បានលុះត្រាតែវាកំពុងដំណើរការរួចហើយ ពេល MixMusic ចាប់ផ្តើម។",
   "desktopSettingsDiscordAppID": "Discord application ID",
   "desktopSettingsDiscordAppIDAbout": "Discord បង្ហាញឈ្មោះកម្មវិធីរបស់ MixMusic។ ដើម្បីបង្ហាញឈ្មោះផ្សេង បង្កើតមួយនៅក្នុង{link} ហើយបិទភ្ជាប់ application ID របស់វា។",
-  "desktopSettingsDiscordAppIDNeeded": "ច្បាប់ MixMusic នេះមិនមានកម្មវិធី Discord ផ្ទាល់ខ្លួនទេ ដូច្នេះ Discord មិនទាន់បង្ហាញអ្វីនៅឡើយ។ បង្កើតមួយនៅក្នុង{link} ដោយដាក់ឈ្មោះដែល Discord គួរបង្ហាញ ហើយបិទភ្ជាប់ application ID របស់វា។",
+  "desktopSettingsDiscordAppIDNeeded": "ច្បាប់ MixMusic នេះមិនមានកម្មវិធី Discord ផ្ទាល់ខ្លួនទេ៖ Discord បង្ហាញអ្វីដែលកំពុងចាក់ជាកម្មវិធីដែលអ្នកបង្កើតនៅក្នុង{link} នៅពេលអ្នកបិទភ្ជាប់ application ID របស់វានៅទីនេះ។",
   "desktopSettingsDiscordPlaceholder": "របស់ MixMusic",
   "desktopSettingsDiscordPlaceholderNeeded": "ID កម្មវិធីរបស់អ្នក",
   "desktopSettingsDiscordPortal": "វិបផតថលអ្នកអភិវឌ្ឍ",

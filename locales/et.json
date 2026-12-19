@@ -975,7 +975,7 @@
   "desktopSettingsDiscordAboutFlatpak": "Kui Discord töötab, ütleb sinu profiil, mida kuulad: sina valid selle read, kaanepildi, aja ja nupu. Flatpakis leitakse muul viisil paigaldatud Discord ainult siis, kui see töötas juba MixMusicu käivitumisel.",
   "desktopSettingsDiscordAppID": "Discordi rakenduse ID",
   "desktopSettingsDiscordAppIDAbout": "Discord näitab MixMusicu rakenduse nime. Muu nime näitamiseks loo rakendus siin: {link} ja kleebi selle rakenduse ID.",
-  "desktopSettingsDiscordAppIDNeeded": "Sellel MixMusicu koopial pole oma Discordi rakendust, seega Discord ei näita veel midagi. Loo rakendus siin: {link}, andes sellele nime, mida Discord peab näitama, ja kleebi selle rakenduse ID.",
+  "desktopSettingsDiscordAppIDNeeded": "Sellel MixMusicu koopial pole oma Discordi rakendust: Discord näitab, mis mängib, rakendusena, mille lood siin: {link}, kui kleebid selle rakenduse ID siia.",
   "desktopSettingsDiscordPlaceholder": "MixMusicu oma",
   "desktopSettingsDiscordPlaceholderNeeded": "Sinu rakenduse ID",
   "desktopSettingsDiscordPortal": "arendajaportaal",

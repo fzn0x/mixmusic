@@ -228,6 +228,9 @@ func (c *vorbisCodec) guard(fn func() error) (err error) {
 	return nil
 }
 
+// chainAt tells where the stream chained after this one starts (radio.go).
+func (c *vorbisCodec) chainAt() (int64, bool) { return c.r.ChainAt() }
+
 // seek moves to the packet after the last that ends at or before frame f.
 // A packet's audio overlaps the one before it, which a seek doesn't have:
 // the first after a seek gives none, and where the next starts only a
@@ -235,9 +238,6 @@ func (c *vorbisCodec) guard(fn func() error) (err error) {
 // page. From the start of the stream, the audio starts at 0. The last
 // page's granule position tells where the audio ends, short of its last
 // packet's end, which places the audio before it only roughly.
-// chainAt tells where the stream chained after this one starts (radio.go).
-func (c *vorbisCodec) chainAt() (int64, bool) { return c.r.ChainAt() }
-
 func (c *vorbisCodec) seek(f int64) (int64, error) {
 	start, err := c.r.SeekGranule(f)
 	if err != nil {
@@ -379,9 +379,16 @@ func commentTitle(b []byte) string {
 			}
 		}
 	}
-	switch {
-	case artist != "" && title != "":
-		return artist + " - " + title
+	text := title
+	if artist != "" && title != "" {
+		text = artist + " - " + title
 	}
-	return title
+	// A station's words show in the player: of a bounded length.
+	if r := []rune(text); len(r) > maxComment {
+		return string(r[:maxComment])
+	}
+	return text
 }
+
+// maxComment bounds the title a stream's comments give, in characters.
+const maxComment = 300

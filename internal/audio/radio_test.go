@@ -8,6 +8,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -354,6 +355,7 @@ func TestCommentTitle(t *testing.T) {
 		{comments("ENCODER=x"), ""},
 		{nil, ""},
 		{[]byte{255, 255, 255, 255}, ""},
+		{comments("TITLE=" + strings.Repeat("é", 1000)), strings.Repeat("é", maxComment)},
 		{comments("TITLE=A")[:20], ""},
 	} {
 		if got := commentTitle(c.in); got != c.want {

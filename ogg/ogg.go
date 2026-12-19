@@ -96,10 +96,11 @@ type Reader struct {
 	header [headerSize]byte
 }
 
-// ChainAt returns where the stream chained after this one starts, the
-// offset of its first page, once ReadPacket returned io.EOF at the end of
-// this one: a station's mount starts one for each song. It is false when
-// the end was the end of the file.
+// ChainAt returns where the stream chained after this one may start, once
+// ReadPacket returned io.EOF: the offset after its last page, or of the first
+// page of a stream that starts after its audio, whatever its serial, as a
+// station's mount starts one for each song. At the end of a file the offset
+// is its size: nothing is there to read. A seek forgets it.
 func (r *Reader) ChainAt() (int64, bool) { return r.chain, r.chained }
 
 // NewReader reads the first page of a file, which starts its first
@@ -135,6 +136,7 @@ func (r *Reader) StartAudio() { r.audio = r.off }
 
 // seekTo moves to offset off of the file.
 func (r *Reader) seekTo(off int64) error {
+	r.chained = false
 	if _, err := r.r.Seek(off, io.SeekStart); err != nil {
 		return err
 	}
@@ -225,12 +227,12 @@ func (r *Reader) nextPage() error {
 		case err != nil:
 			return err
 		}
+		if p.flags&first != 0 && p.offset > 0 && r.audio > 0 {
+			// A chained stream starts after this one, whatever its serial.
+			r.chain, r.chained = p.offset, true
+			return io.EOF
+		}
 		if p.serial != r.serial {
-			if p.flags&first != 0 && p.offset > 0 && r.audio > 0 {
-				// A chained stream starts after this one.
-				r.chain, r.chained = p.offset, true
-				return io.EOF
-			}
 			continue
 		}
 		r.take(p)

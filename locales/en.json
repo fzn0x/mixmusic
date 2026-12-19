@@ -4119,6 +4119,13 @@
   },
   "copiesLinkedByHand": "Linked by hand",
   "copiesNoMatch": "No other song of this computer matches that.",
+  "@copiesNoMatch": {
+    "description": "In the dialog of a song's copies, under the search, when no other song matches the words typed, on a computer."
+  },
+  "copiesNoMatchDevice": "No other song of this device matches that.",
+  "@copiesNoMatchDevice": {
+    "description": "In the dialog of a song's copies, under the search, when no other song matches the words typed, on a phone, a tablet or a TV."
+  },
   "copiesPlayButton": "play",
   "copiesPlayThis": "Play this copy",
   "copiesPlays": "Plays",
@@ -12502,7 +12509,11 @@
   "overlayTitle": "Now playing for overlays",
   "ownFileAbout": "Choose a file of the music on this computer. It plays for this song wherever the song shows: the queue, playlists, mixes, liked songs and search. A Spotify song plays in MixMusic's own engine then, as files do. The song stays the service's, so its likes, plays and scrobbles stay with it. Nothing is sent to any service.",
   "@ownFileAbout": {
-    "description": "The text at the top of the dialog Play my own file…, from the menu of a YouTube Music or Spotify track: what choosing a file does."
+    "description": "The text at the top of the dialog Play my own file…, from the menu of a YouTube Music or Spotify track: what choosing a file does on a computer."
+  },
+  "ownFileAboutDevice": "Choose a file of the music on this device. It plays for this song wherever the song shows: the queue, playlists, mixes, liked songs and search. A Spotify song plays in MixMusic's own engine then, as files do. The song stays the service's, so its likes, plays and scrobbles stay with it. Nothing is sent to any service.",
+  "@ownFileAboutDevice": {
+    "description": "The text at the top of the dialog Play my own file…, from the menu of a YouTube Music or Spotify track: what choosing a file does on a phone, a tablet or a TV."
   },
   "ownFileChoiceLabel": "Play {title}, {artists} for this song",
   "@ownFileChoiceLabel": {
@@ -12548,11 +12559,25 @@
   },
   "ownFileNoMatch": "No file of this computer matches that.",
   "@ownFileNoMatch": {
-    "description": "In the dialog Play my own file…, under the search, when no file of the music on this computer matches the words typed."
+    "description": "In the dialog Play my own file…, under the search, when no file of the music on this computer matches the words typed, on a computer."
+  },
+  "ownFileNoMatchDevice": "No file of this device matches that.",
+  "@ownFileNoMatchDevice": {
+    "description": "In the dialog Play my own file…, under the search, when no file of the music on this device matches the words typed, on a phone, a tablet or a TV."
   },
   "ownFileStandInNote": "{title} couldn't play from its stream, so a file of yours on this computer plays instead.",
   "@ownFileStandInNote": {
-    "description": "A notice when the stream of a YouTube Music or Spotify track fails, or the network is gone, and the one file of this computer that is the same song plays instead, as Use my own files when a stream fails asks. {title} is the track's title.",
+    "description": "A notice when the stream of a YouTube Music or Spotify track fails, or the network is gone, and the one file of this computer that is the same song plays instead, as Use my own files when a stream fails asks. {title} is the track's title. Shown on a computer.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Paper Kites"
+      }
+    }
+  },
+  "ownFileStandInNoteDevice": "{title} couldn't play from its stream, so a file of yours on this device plays instead.",
+  "@ownFileStandInNoteDevice": {
+    "description": "A notice when the stream of a YouTube Music or Spotify track fails, or the network is gone, and the one file of this device that is the same song plays instead, as Use my own files when a stream fails asks. {title} is the track's title. Shown on a phone, a tablet or a TV.",
     "placeholders": {
       "title": {
         "type": "String",
@@ -12580,7 +12605,11 @@
   },
   "ownFilesDesc": "When the stream of a YouTube Music or Spotify track fails, or the network is gone and the track isn't downloaded, a file of this computer plays instead, but only when exactly one file is that song: the same title and artists, a length within 0.5%, and the same album when both name one. Nothing is sent to any service.",
   "@ownFilesDesc": {
-    "description": "Under the switch Use my own files when a stream fails in Settings › Playback › Music on this computer: when a file plays by itself, and how strictly it is matched."
+    "description": "Under the switch Use my own files when a stream fails in Settings › Playback › Music on this computer: when a file plays by itself, and how strictly it is matched on a computer."
+  },
+  "ownFilesDescDevice": "When the stream of a YouTube Music or Spotify track fails, or the network is gone and the track isn't downloaded, a file of this device plays instead, but only when exactly one file is that song: the same title and artists, a length within 0.5%, and the same album when both name one. Nothing is sent to any service.",
+  "@ownFilesDescDevice": {
+    "description": "Under the switch Use my own files when a stream fails in Settings › Playback › Music on this computer: when a file plays by itself, and how strictly it is matched on a phone, a tablet or a TV."
   },
   "ownFilesTitle": "Use my own files when a stream fails",
   "@ownFilesTitle": {

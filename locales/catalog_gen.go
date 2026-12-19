@@ -5627,7 +5627,7 @@ func (msgs Messages) AutoplayPlaysBalanced() string {
 //
 // Under the title of Autoplay plays in Settings › Playback › Sound:
 // what the three choices do, and that what is learned stays on this
-// computer.
+// computer, shown on a computer.
 func AutoplayPlaysDesc() string { return In(i18n.Locale()).AutoplayPlaysDesc() }
 
 // AutoplayPlaysDesc says "How many of the songs autoplay adds are by artists new to you: about 1 in 6 on Familiar, 1 in 3 on Balanced and 1 in …"
@@ -5635,9 +5635,27 @@ func AutoplayPlaysDesc() string { return In(i18n.Locale()).AutoplayPlaysDesc() }
 //
 // Under the title of Autoplay plays in Settings › Playback › Sound:
 // what the three choices do, and that what is learned stays on this
-// computer.
+// computer, shown on a computer.
 func (msgs Messages) AutoplayPlaysDesc() string {
 	return Catalog.Format(msgs.locale, "autoplayPlaysDesc", nil)
+}
+
+// AutoplayPlaysDescDevice says "How many of the songs autoplay adds are by artists new to you: about 1 in 6 on Familiar, 1 in 3 on Balanced and 1 in …"
+// in the language the app shows.
+//
+// Under the title of Autoplay plays in Settings › Playback › Sound, on
+// a phone, a tablet or a TV: what the three choices do, and that what is
+// learned stays on this device.
+func AutoplayPlaysDescDevice() string { return In(i18n.Locale()).AutoplayPlaysDescDevice() }
+
+// AutoplayPlaysDescDevice says "How many of the songs autoplay adds are by artists new to you: about 1 in 6 on Familiar, 1 in 3 on Balanced and 1 in …"
+// in the language of msgs.
+//
+// Under the title of Autoplay plays in Settings › Playback › Sound, on
+// a phone, a tablet or a TV: what the three choices do, and that what is
+// learned stays on this device.
+func (msgs Messages) AutoplayPlaysDescDevice() string {
+	return Catalog.Format(msgs.locale, "autoplayPlaysDescDevice", nil)
 }
 
 // AutoplayPlaysDiscover says "Discover"
@@ -33316,14 +33334,14 @@ func (msgs Messages) LyricsLookOthersDesc() string {
 	return Catalog.Format(msgs.locale, "lyricsLookOthersDesc", nil)
 }
 
-// LyricsLookOthersDescDevice says "How the lines of synced lyrics away from the line sung show, in the panel and on the now playing page: as they are, d…"
+// LyricsLookOthersDescDevice says "How the lines of synced lyrics away from the line sung show: as they are, dimmer and smaller the farther they are, or…"
 // in the language the app shows.
 //
 // Under lyricsLookOthers, in Settings › Playback › Lyrics, on a phone,
 // a tablet or a TV, as lyricsLookOthersDesc is on a computer.
 func LyricsLookOthersDescDevice() string { return In(i18n.Locale()).LyricsLookOthersDescDevice() }
 
-// LyricsLookOthersDescDevice says "How the lines of synced lyrics away from the line sung show, in the panel and on the now playing page: as they are, d…"
+// LyricsLookOthersDescDevice says "How the lines of synced lyrics away from the line sung show: as they are, dimmer and smaller the farther they are, or…"
 // in the language of msgs.
 //
 // Under lyricsLookOthers, in Settings › Playback › Lyrics, on a phone,
@@ -34074,12 +34092,34 @@ func (msgs Messages) LyricsSearchUseFrom(source string) string {
 
 // LyricsSettingsDesc says "The translate switch beside the lyrics shows them in this language. While it's on, the lyrics of the track playing an…"
 // in the language the app shows.
+//
+// Under the Translate lyrics to row in Settings › Playback › Lyrics, on
+// a computer.
 func LyricsSettingsDesc() string { return In(i18n.Locale()).LyricsSettingsDesc() }
 
 // LyricsSettingsDesc says "The translate switch beside the lyrics shows them in this language. While it's on, the lyrics of the track playing an…"
 // in the language of msgs.
+//
+// Under the Translate lyrics to row in Settings › Playback › Lyrics, on
+// a computer.
 func (msgs Messages) LyricsSettingsDesc() string {
 	return Catalog.Format(msgs.locale, "lyricsSettingsDesc", nil)
+}
+
+// LyricsSettingsDescDevice says "The translate switch beside the lyrics shows them in this language. While it's on, the lyrics of the track playing an…"
+// in the language the app shows.
+//
+// Under the Translate lyrics to row in Settings › Playback › Lyrics, on
+// a phone, a tablet or a TV, as lyricsSettingsDesc is on a computer.
+func LyricsSettingsDescDevice() string { return In(i18n.Locale()).LyricsSettingsDescDevice() }
+
+// LyricsSettingsDescDevice says "The translate switch beside the lyrics shows them in this language. While it's on, the lyrics of the track playing an…"
+// in the language of msgs.
+//
+// Under the Translate lyrics to row in Settings › Playback › Lyrics, on
+// a phone, a tablet or a TV, as lyricsSettingsDesc is on a computer.
+func (msgs Messages) LyricsSettingsDescDevice() string {
+	return Catalog.Format(msgs.locale, "lyricsSettingsDescDevice", nil)
 }
 
 // LyricsSettingsGroup says "Lyrics"

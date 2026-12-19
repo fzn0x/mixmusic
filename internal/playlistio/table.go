@@ -65,7 +65,9 @@ var fieldNames = map[string]Field{
 
 // localNames are the words of the Music app's columns in other languages
 // of its system, as ordinary words for a title, an artist, a length and a
-// place. They are not read from Apple's lists of each language: a text
+// place. They are not read from Apple's lists of each language, and they
+// name the columns of tables of tabs alone, which Apple's text exports
+// are: a CSV file of such words has its columns named by the user. A text
 // export whose names are none of these still reads by where Apple puts its
 // columns (appleColumns).
 var localNames = map[string]Field{
@@ -74,20 +76,12 @@ var localNames = map[string]Field{
 	"künstler": FieldArtists, "interpret": FieldArtists, "artiste": FieldArtists, "artista": FieldArtists,
 	"artiest": FieldArtists, "kunstner": FieldArtists, "esittäjä": FieldArtists, "wykonawca": FieldArtists,
 	"dauer": FieldDuration, "zeit": FieldDuration, "durée": FieldDuration, "temps": FieldDuration,
-	"duración": FieldDuration, "tiempo": FieldDuration, "durata": FieldDuration, "tempo": FieldDuration,
+	"duración": FieldDuration, "tiempo": FieldDuration, "durata": FieldDuration,
 	"duur": FieldDuration, "tijd": FieldDuration, "duração": FieldDuration, "tid": FieldDuration,
 	"aika": FieldDuration, "czas": FieldDuration,
 	"standort": FieldLocation, "speicherort": FieldLocation, "emplacement": FieldLocation,
 	"ubicación": FieldLocation, "posizione": FieldLocation, "locatie": FieldLocation, "plats": FieldLocation,
 	"sted": FieldLocation, "sijainti": FieldLocation, "lokalizacja": FieldLocation,
-}
-
-func init() {
-	for n, f := range localNames {
-		if _, ok := fieldNames[n]; !ok {
-			fieldNames[n] = f
-		}
-	}
 }
 
 // ownHeader is the header of MixMusic's own CSV files (WriteCSV).
@@ -140,6 +134,7 @@ func readTable(name, text string) (*Table, error) {
 	text = strings.TrimPrefix(text, "\ufeff")
 	r := csv.NewReader(strings.NewReader(text))
 	r.Comma = delimiter(text)
+	tabs := r.Comma == '\t'
 	r.LazyQuotes = true
 	r.FieldsPerRecord = -1
 	var rows [][]string
@@ -159,7 +154,7 @@ func readTable(name, text string) (*Table, error) {
 	t := &Table{Name: name, Rows: rows, Header: -1}
 	best := 0
 	for i := range min(len(rows), 10) {
-		fields, millis := fieldsOf(rows[i])
+		fields, millis := fieldsOf(rows[i], tabs)
 		score := 0
 		for _, f := range fields {
 			switch f {
@@ -179,7 +174,9 @@ func readTable(name, text string) (*Table, error) {
 			best, t.Header, t.Fields, t.millis = score, i, fields, millis
 		}
 	}
-	appleColumns(t)
+	if tabs {
+		appleColumns(t)
+	}
 	if t.Header >= 0 {
 		t.own = equalFold(rows[t.Header], ownHeader)
 	}
@@ -194,18 +191,21 @@ func readTable(name, text string) (*Table, error) {
 // length only where its cells read as one.
 func appleColumns(t *Table) {
 	const minWidth = 27
-	if len(t.Rows) < 2 || len(t.Rows[0]) < minWidth || (t.Header > 0) {
+	if len(t.Rows) < 2 || len(t.Rows[0]) < minWidth || t.Header > 0 {
 		return
 	}
 	w := len(t.Rows[0])
-	if t.Header < 0 {
-		t.Fields = make([]Field, w)
-	}
 	// Apple ends a line's tabs even when its last cells are empty.
 	for _, r := range t.Rows[1:min(len(t.Rows), 11)] {
 		if len(r) != w {
 			return
 		}
+	}
+	if !appleSignature(t.Rows[1:min(len(t.Rows), 11)], w-11) {
+		return
+	}
+	if t.Header < 0 {
+		t.Fields = make([]Field, w)
 	}
 	set := func(i int, f Field) {
 		if i >= 0 && i < w && t.Fields[i] == FieldNone && !slices.Contains(t.Fields, f) {
@@ -234,6 +234,26 @@ func appleColumns(t *Table) {
 	if slices.Contains(t.Fields, FieldTitle) {
 		t.Header = 0
 	}
+}
+
+// appleSignature reports whether the column at i, where Apple puts the
+// sample rate, holds one: whole numbers of 8,000 to 384,000, or none, in
+// at least one row. A table of tabs that is no export of Apple's has
+// other numbers there.
+func appleSignature(rows [][]string, i int) bool {
+	found := false
+	for _, r := range rows {
+		s := strings.TrimSpace(r[i])
+		if s == "" || s == "0" {
+			continue
+		}
+		n, err := strconv.Atoi(s)
+		if err != nil || n < 8000 || n > 384000 {
+			return false
+		}
+		found = true
+	}
+	return found
 }
 
 func equalFold(a, b []string) bool {
@@ -274,13 +294,16 @@ func delimiter(text string) rune {
 // fieldsOf is what each column holds, by its name in row, and whether the
 // durations count milliseconds. Each field goes to the first column of
 // its names, but for the artists, which several columns may name.
-func fieldsOf(row []string) ([]Field, bool) {
+func fieldsOf(row []string, local bool) ([]Field, bool) {
 	fields := make([]Field, len(row))
 	millis := false
 	seen := map[Field]bool{}
 	for i, cell := range row {
 		n := columnName(cell)
 		f := fieldNames[n]
+		if f == FieldNone && local {
+			f = localNames[n]
+		}
 		if f == FieldNone || (seen[f] && f != FieldArtists) {
 			continue
 		}

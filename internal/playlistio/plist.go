@@ -13,6 +13,9 @@ import (
 // libraries nest 4 levels.
 const maxPlistDepth = 12
 
+// maxPlistMillis is the longest song a plist may name: 1,000,000 seconds.
+const maxPlistMillis = 1e9
+
 // pv is a value of an XML property list: a string, a number or a flag as
 // its text, a dictionary, or an array.
 type pv struct {
@@ -47,7 +50,7 @@ func (v *pv) int(key string) int64 {
 		return 0
 	}
 	n, err := strconv.ParseFloat(strings.TrimSpace(c.text), 64)
-	if err != nil || n < 0 || n > 1e15 {
+	if err != nil || n < 0 || n > 1e12 {
 		return 0
 	}
 	return int64(n)
@@ -58,9 +61,11 @@ func (v *pv) int(key string) int64 {
 // playlist's songs, or the library's (Library.xml, "iTunes Music
 // Library.xml"), whose Playlists the user picks from. The library's own
 // playlists (Music, Movies, Podcasts, Downloaded and the like) and its
-// folders are left out, as are the songs that are movies, shows and
-// podcasts. A song's file is its Location, kept for those on this
-// computer to play as they are. dir is where the file is.
+// folders are left out, as are the songs that are movies, shows, podcasts
+// and audiobooks. A file with no playlist of the user's, as the export of
+// the library's own Music or Purchased, gives its own one instead. A song's
+// file is its Location, kept for those on this computer to play as they
+// are.
 func readPlist(name, dir, text string) ([]List, error) {
 	root, err := parsePlist(text)
 	if err != nil || root == nil || root.kind != "dict" {
@@ -93,8 +98,14 @@ func readPlist(name, dir, text string) ([]List, error) {
 	if playlists.kind != "array" {
 		return nil, ErrNotAList
 	}
+	// built are the library's own playlists, which an export of one of
+	// them, or a library of no playlist of the user's, has alone.
+	var built []List
+	var master *List
 	for _, p := range playlists.arr {
-		if p.kind != "dict" || p.flag("Master") || p.flag("Folder") || p.get("Distinguished Kind") != nil {
+		isMaster := p.kind == "dict" && p.flag("Master")
+		own := p.kind == "dict" && !isMaster && !p.flag("Folder") && p.get("Distinguished Kind") == nil
+		if p.kind != "dict" || p.flag("Folder") {
 			continue
 		}
 		items := p.get("Playlist Items")
@@ -111,9 +122,24 @@ func readPlist(name, dir, text string) ([]List, error) {
 				l.Entries = append(l.Entries, e)
 			}
 		}
-		if len(l.Entries) > 0 {
+		switch {
+		case len(l.Entries) == 0:
+		case own:
 			lists = append(lists, l)
+		case isMaster:
+			master = &l
+		default:
+			built = append(built, l)
 		}
+	}
+	switch {
+	case len(lists) > 0:
+	case len(built) == 1 && master == nil:
+		lists = built
+	case master != nil:
+		lists = []List{*master}
+	default:
+		lists = built
 	}
 	return lists, nil
 }
@@ -133,7 +159,7 @@ func plistEntry(t *pv) (Entry, bool) {
 	} else if a := t.str("Album Artist"); a != "" {
 		e.Artists = []string{a}
 	}
-	if ms := t.int("Total Time"); ms > 0 {
+	if ms := t.int("Total Time"); ms > 0 && ms <= maxPlistMillis {
 		e.Duration = time.Duration(ms) * time.Millisecond
 	}
 	if loc := t.str("Location"); loc != "" {

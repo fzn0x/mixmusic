@@ -1,10 +1,9 @@
 package playlistio
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
-	"runtime"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -37,7 +36,7 @@ func appleRow(title, artist, album, time, location string) string {
 	}
 	cells[0], cells[1], cells[2], cells[3] = title, artist, "", album
 	cells[4], cells[5], cells[8], cells[9] = "", "", "", "Pop"
-	cells[11], cells[30] = time, location
+	cells[11], cells[20], cells[30] = time, "44100", location
 	cells[17], cells[18], cells[26], cells[28] = "12/3/25, 9:41 AM", "12/3/25, 9:41 AM", "", ""
 	cells[22], cells[23], cells[24] = "Apple Music AAC audio file", "", ""
 	return strings.Join(cells, "\t")
@@ -86,8 +85,7 @@ func TestReadAppleTextExportWindows(t *testing.T) {
 	if len(l.Entries) != 1 || l.Entries[0].Duration != 215*time.Second {
 		t.Fatalf("reads %+v", l.Entries)
 	}
-	if got := l.Entries[0].Path; runtime.GOOS == "windows" && got != `C:\Users\Ola\Music\iTunes\Harbour Lights.mp3` ||
-		runtime.GOOS != "windows" && got != `C:\Users\Ola\Music\iTunes\Harbour Lights.mp3` {
+	if got := l.Entries[0].Path; got != `C:\Users\Ola\Music\iTunes\Harbour Lights.mp3` {
 		t.Errorf("path %q", got)
 	}
 }
@@ -116,8 +114,7 @@ func TestReadAppleLocalizedHeader(t *testing.T) {
 		t.Fatalf("positional header reads %+v", l.Entries)
 	}
 
-	de := strings.NewReplacer("Name", "Titel", "Artist", "Interpret", "Time", "Zeit", "Location", "Speicherort").Replace(appleExportHeader)
-	l = only(t, mustRead(t, "de.txt", utf16le(de+"\r"+row+"\r")))
+	l = only(t, mustRead(t, "de.txt", utf16le("Titel\tInterpret\tZeit\tSpeicherort\rHarbour Lights\tOla Brine\t3:35\t/Users/ola/a.mp3\r")))
 	if len(l.Entries) != 1 || l.Entries[0].Title != "Harbour Lights" || l.Entries[0].Duration != 215*time.Second ||
 		l.Entries[0].Path == "" {
 		t.Fatalf("German header reads %+v", l.Entries)
@@ -207,7 +204,113 @@ func TestLocationPath(t *testing.T) {
 			t.Errorf("locationPath(%q) = %q, want %q", in, got, want)
 		}
 	}
-	if !slices.Equal([]string{"a"}, []string{"a"}) {
-		t.Fatal()
+}
+
+// wideTable is a table of w columns and rows rows of numbers, its second
+// column the songs' titles, separated by sep.
+func wideTable(sep string, w, rows int, header func(i int) string) string {
+	var b strings.Builder
+	for r := 0; r <= rows; r++ {
+		cells := make([]string, w)
+		for i := range cells {
+			switch {
+			case r == 0:
+				cells[i] = header(i)
+			case i == 1:
+				cells[i] = fmt.Sprintf("Lighthouse %d", r)
+			default:
+				cells[i] = fmt.Sprint(r * (i + 1))
+			}
+		}
+		b.WriteString(strings.Join(cells, sep) + "\n")
+	}
+	return b.String()
+}
+
+// TestAppleColumnsNeedApple's signature: a wide table that isn't an
+// export of Apple's keeps its columns for the user to name, whether it is a
+// CSV, or a table of tabs whose sample rate column holds other numbers, and
+// whatever its header names say.
+func TestAppleColumnsNeedApple(t *testing.T) {
+	unknown := func(i int) string { return fmt.Sprintf("項目%d", i) }
+	for name, text := range map[string]string{
+		"csv":  wideTable(",", 28, 3, unknown),
+		"tabs": wideTable("\t", 28, 3, unknown),
+	} {
+		src, err := Read("wide.csv", []byte(text))
+		if err != nil || len(src.Tables) != 1 || len(src.Lists) != 0 {
+			t.Errorf("%s: %d tables, %d lists, %v", name, len(src.Tables), len(src.Lists), err)
+		}
+	}
+	// A header named by its words keeps its own columns: Year isn't a length.
+	named := func(i int) string {
+		switch i {
+		case 0:
+			return "Title"
+		case 10:
+			return "Year"
+		}
+		return fmt.Sprintf("x%d", i)
+	}
+	src, err := Read("named.csv", []byte(wideTable(",", 30, 3, named)))
+	if err != nil || len(src.Lists) != 1 {
+		t.Fatalf("%d lists, %v", len(src.Lists), err)
+	}
+	for _, e := range src.Lists[0].Entries {
+		if e.Duration != 0 || e.Path != "" {
+			t.Errorf("entry %+v", e)
+		}
+	}
+}
+
+// TestLocalWordsOfTabsOnly takes the words of other languages for the
+// columns of a table of tabs alone, and not "tempo" for a length.
+func TestLocalWordsOfTabsOnly(t *testing.T) {
+	src, err := Read("liste.csv", []byte("Titel,Künstler,Länge\nHarbour Lights,Ola Brine,3:35\n"))
+	if err != nil || len(src.Tables) != 1 {
+		t.Errorf("a CSV of German words: %d tables, %v", len(src.Tables), err)
+	}
+	src, err = Read("dj.csv", []byte("Artist,Title,Tempo,Key\nOla Brine,Harbour Lights,128,8A\n"))
+	if err != nil || len(src.Lists) != 1 || src.Lists[0].Entries[0].Duration != 0 {
+		t.Errorf("BPM read as a length: %+v, %v", src.Lists, err)
+	}
+	src, err = Read("dj.tsv", []byte("Artist\tTitle\tTempo\tKey\nOla Brine\tHarbour Lights\t128\t8A\n"))
+	if err != nil || len(src.Lists) != 1 || src.Lists[0].Entries[0].Duration != 0 {
+		t.Errorf("BPM of tabs read as a length: %+v, %v", src.Lists, err)
+	}
+}
+
+// TestReadAppleMacRoman reads Plain Text of a Mac: 8 bits of Mac OS Roman,
+// lines that end with a carriage return alone. 0x8E is "é", which
+// Windows-1252 has as "Ž".
+func TestReadAppleMacRoman(t *testing.T) {
+	l := only(t, mustRead(t, "Road Trip.txt", []byte("Name\tArtist\rBeyonc\x8e\tX\rSt\x8ephane\tY\r")))
+	if len(l.Entries) != 2 || l.Entries[0].Title != "Beyoncé" || l.Entries[1].Title != "Stéphane" {
+		t.Fatalf("reads %+v", l.Entries)
+	}
+}
+
+// TestReadAppleXMLBuiltIn reads the export of a playlist of the library's
+// own, which holds no playlist of the user's, and a library of such alone.
+func TestReadAppleXMLBuiltIn(t *testing.T) {
+	head := `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>Tracks</key><dict>` +
+		`<key>1</key><dict><key>Track ID</key><integer>1</integer><key>Name</key><string>A</string></dict></dict>`
+	items := `<key>Playlist Items</key><array><dict><key>Track ID</key><integer>1</integer></dict></array>`
+	for name, lists := range map[string]string{
+		"purchased": `<dict><key>Name</key><string>Purchased</string><key>Distinguished Kind</key><integer>19</integer>` + items + `</dict>`,
+		"library": `<dict><key>Name</key><string>Library</string><key>Master</key><true/>` + items + `</dict>` +
+			`<dict><key>Name</key><string>Music</string><key>Distinguished Kind</key><integer>4</integer>` + items + `</dict>`,
+	} {
+		src, err := Read("x.xml", []byte(head+`<key>Playlists</key><array>`+lists+`</array></dict></plist>`))
+		if err != nil || len(src.Lists) != 1 || len(src.Lists[0].Entries) != 1 {
+			t.Errorf("%s: %+v, %v", name, src.Lists, err)
+		}
+	}
+	// A song of no sane length has none.
+	src, err := Read("x.xml", []byte(strings.Replace(head, "<string>A</string>",
+		"<string>A</string><key>Total Time</key><integer>10000000000000</integer>", 1)+
+		`<key>Playlists</key><array><dict><key>Name</key><string>P</string>`+items+`</dict></array></dict></plist>`))
+	if err != nil || only(t, src).Entries[0].Duration != 0 {
+		t.Errorf("a huge length reads %+v, %v", src.Lists, err)
 	}
 }

@@ -27,7 +27,7 @@ A phone or a tablet can't read the `sp_dc` cookie from Spotify's sign-in page, n
 3. On the phone, in Settings › Accounts › Spotify, choose **Sign in from** the computer.
 4. The computer asks whether the phone may have its Spotify sign-in: **Allow** it there. It waits two minutes for you.
 
-The computer hands the phone its `sp_dc`, encrypted, to the phone paired alone, and the phone signs in with it as with one pasted, as the same Spotify account. A phone without a computer signs in by its own Client ID, as [below](#developer-api-optional): that way needs no cookie, and its sign-in page opens in a window of MixMusic. The Spotify section of Settings › Accounts says so at its top on a phone, above both ways. Signing in on the phone's own Spotify page comes once the system allows it.
+The computer hands the phone its `sp_dc`, encrypted, to the phone paired alone, and the phone signs in with it as with one pasted, as the same Spotify account. A phone without a computer signs in by its own Client ID, as [below](#developer-api-optional): that way needs no cookie, and its sign-in page opens inside MixMusic. The Spotify section of Settings › Accounts says so at its top on a phone, above both ways. Signing in on the phone's own Spotify page comes once the system allows it.
 
 ### Developer API (optional)
 
@@ -48,8 +48,8 @@ If you want to stream Spotify's own audio directly (via the Web Playback SDK or 
 4. Copy the app's **Client ID**.
 5. In MixMusic, open [Settings › Accounts](accounts.md#spotify), paste the
    Client ID and choose **sign in to spotify**. Your browser opens Spotify's
-   sign-in page; once you agree, it sends you back to MixMusic. On phones
-   and tablets the page opens in a window of MixMusic, which closes once
+   sign-in page; once you agree, it sends you back to MixMusic. On phones,
+   tablets and TVs the page opens inside MixMusic, which closes once
    you agree, so you never leave MixMusic.
 
 To let a friend sign in with your app, add their name and Spotify e-mail

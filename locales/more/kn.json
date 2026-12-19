@@ -3256,6 +3256,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# ಹಾಡನ್ನು} other {# ಹಾಡುಗಳನ್ನು}} {mixes, plural, one {# ಮಿಕ್ಸ್‌ಗೆ} other {# ಮಿಕ್ಸ್‌ಗಳಿಗೆ}} ಸೇರಿಸಲಾಗಿದೆ",
   "playlistImportErrArchiveFiles": "ಆರ್ಕೈವ್‌ನಲ್ಲಿ 1,000 ಕ್ಕಿಂತ ಹೆಚ್ಚು ಫೈಲ್‌ಗಳಿವೆ",
   "playlistImportErrArchiveTooBig": "ಆರ್ಕೈವ್ 100 MB ಗಿಂತ ದೊಡ್ಡದಾಗಿದೆ",
+  "playlistImportErrLibraryTooBig": "ಅದು 200 MB ಗಿಂತ ದೊಡ್ಡದಾಗಿದೆ",
   "playlistImportErrNoSongs": "ಅದರಲ್ಲಿ ಯಾವುದೇ ಹಾಡುಗಳಿಲ್ಲ",
   "playlistImportErrNotAList": "ಇದು MixMusic ಓದುವ ಹಾಡುಗಳ ಪಟ್ಟಿಯಲ್ಲ",
   "playlistImportErrNotDataDownload": "ಆರ್ಕೈವ್ Spotify ಅಥವಾ Google ನ ಡೇಟಾ ಡೌನ್‌ಲೋಡ್ ಅಲ್ಲ",

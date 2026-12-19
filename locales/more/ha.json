@@ -3256,6 +3256,7 @@
   "playlistImportDoneMixes": "An ƙara {count, plural, one {waƙa #} other {waƙoƙi #}} zuwa {mixes, plural, one {haɗin waƙoƙi #} other {haɗin waƙoƙi #}}",
   "playlistImportErrArchiveFiles": "rumbun yana da fayiloli fiye da 1,000",
   "playlistImportErrArchiveTooBig": "rumbun ya fi 100 MB girma",
+  "playlistImportErrLibraryTooBig": "ya fi 200 MB girma",
   "playlistImportErrNoSongs": "babu waƙa a cikinsa",
   "playlistImportErrNotAList": "ba jerin waƙoƙi ne da MixMusic yake karantawa ba",
   "playlistImportErrNotDataDownload": "rumbun ba bayanan da aka zazzage daga Spotify ko Google ba ne",

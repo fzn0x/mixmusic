@@ -14159,6 +14159,10 @@
   "@playlistImportErrArchiveTooBig": {
     "description": "Why a ZIP file couldn't be imported, in the {error} of playlistImportFailed."
   },
+  "playlistImportErrLibraryTooBig": "it's bigger than 200 MB",
+  "@playlistImportErrLibraryTooBig": {
+    "description": "Why a library XML of Apple's Music app or iTunes couldn't be imported, in the {error} of playlistImportFailed: on a computer such a file may be up to 200 MB."
+  },
   "playlistImportErrNoSongs": "it holds no songs",
   "@playlistImportErrNoSongs": {
     "description": "Why a file couldn't be imported, in the {error} of playlistImportFailed."

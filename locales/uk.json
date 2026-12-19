@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "До {mixes, plural, one {# міксу} few {# міксів} many {# міксів} other {# міксу}} {count, plural, one {додано # пісню} few {додано # пісні} many {додано # пісень} other {додано # пісні}}",
   "playlistImportErrArchiveFiles": "в архіві понад 1000 файлів",
   "playlistImportErrArchiveTooBig": "архів більший за 100 MB",
+  "playlistImportErrLibraryTooBig": "він більший за 200 MB",
   "playlistImportErrNoSongs": "у ньому немає пісень",
   "playlistImportErrNotAList": "це не список пісень, який MixMusic уміє читати",
   "playlistImportErrNotDataDownload": "архів не є завантаженням даних зі Spotify чи Google",

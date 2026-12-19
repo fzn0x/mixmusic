@@ -3256,6 +3256,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# പാട്ട്} other {# പാട്ടുകൾ}} {mixes, plural, one {# മിക്സിലേക്ക്} other {# മിക്സുകളിലേക്ക്}} ചേർത്തു",
   "playlistImportErrArchiveFiles": "ആർക്കൈവിൽ 1,000-ൽ കൂടുതൽ ഫയലുകളുണ്ട്",
   "playlistImportErrArchiveTooBig": "ആർക്കൈവ് 100 MB-യിൽ കൂടുതലാണ്",
+  "playlistImportErrLibraryTooBig": "അത് 200 MB-യിൽ കൂടുതലാണ്",
   "playlistImportErrNoSongs": "അതിൽ പാട്ടുകളൊന്നുമില്ല",
   "playlistImportErrNotAList": "ഇത് MixMusic വായിക്കുന്ന പാട്ടുകളുടെ ലിസ്റ്റല്ല",
   "playlistImportErrNotDataDownload": "ആർക്കൈവ് Spotify-യുടെയോ Google-ന്റെയോ ഡാറ്റ ഡൗൺലോഡല്ല",

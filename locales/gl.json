@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {Engadiuse # canción} other {Engadíronse # cancións}} a {mixes, plural, one {# mestura} other {# mesturas}}",
   "playlistImportErrArchiveFiles": "o arquivo comprimido contén máis de 1000 ficheiros",
   "playlistImportErrArchiveTooBig": "o arquivo comprimido ocupa máis de 100 MB",
+  "playlistImportErrLibraryTooBig": "ocupa máis de 200 MB",
   "playlistImportErrNoSongs": "non contén cancións",
   "playlistImportErrNotAList": "non é unha lista de cancións que MixMusic saiba ler",
   "playlistImportErrNotDataDownload": "o arquivo comprimido non é unha descarga de datos de Spotify nin de Google",

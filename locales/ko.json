@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{mixes, plural, other {믹스 #개}}에 {count, plural, other {곡 #개}} 추가됨",
   "playlistImportErrArchiveFiles": "압축 파일에 파일이 1,000개를 넘습니다",
   "playlistImportErrArchiveTooBig": "압축 파일이 100 MB보다 큽니다",
+  "playlistImportErrLibraryTooBig": "200 MB보다 큽니다",
   "playlistImportErrNoSongs": "곡이 없습니다",
   "playlistImportErrNotAList": "MixMusic이 읽을 수 있는 곡 목록이 아닙니다",
   "playlistImportErrNotDataDownload": "압축 파일이 Spotify 또는 Google의 데이터 다운로드가 아닙니다",

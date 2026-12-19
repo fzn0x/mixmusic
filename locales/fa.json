@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# آهنگ} other {# آهنگ}} به {mixes, plural, one {# میکس} other {# میکس}} افزوده شد",
   "playlistImportErrArchiveFiles": "بایگانی بیش از ۱٬۰۰۰ فایل دارد",
   "playlistImportErrArchiveTooBig": "بایگانی بزرگ‌تر از 100 MB است",
+  "playlistImportErrLibraryTooBig": "بزرگ‌تر از 200 MB است",
   "playlistImportErrNoSongs": "هیچ آهنگی ندارد",
   "playlistImportErrNotAList": "فهرست آهنگی نیست که MixMusic بخواند",
   "playlistImportErrNotDataDownload": "بایگانی، بارگیری داده‌های Spotify یا Google نیست",

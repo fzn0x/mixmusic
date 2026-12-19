@@ -3256,6 +3256,7 @@
   "playlistImportDoneMixes": "{mixes, plural, one {# ਮਿਕਸ ਵਿੱਚ} other {# ਮਿਕਸਾਂ ਵਿੱਚ}} {count, plural, one {# ਗੀਤ ਸ਼ਾਮਲ ਕੀਤਾ} other {# ਗੀਤ ਸ਼ਾਮਲ ਕੀਤੇ}}",
   "playlistImportErrArchiveFiles": "ਆਰਕਾਈਵ ਵਿੱਚ 1,000 ਤੋਂ ਵੱਧ ਫ਼ਾਈਲਾਂ ਹਨ",
   "playlistImportErrArchiveTooBig": "ਆਰਕਾਈਵ 100 MB ਤੋਂ ਵੱਡਾ ਹੈ",
+  "playlistImportErrLibraryTooBig": "ਇਹ 200 MB ਤੋਂ ਵੱਡੀ ਹੈ",
   "playlistImportErrNoSongs": "ਇਸ ਵਿੱਚ ਕੋਈ ਗੀਤ ਨਹੀਂ ਹੈ",
   "playlistImportErrNotAList": "ਇਹ ਗੀਤਾਂ ਦੀ ਅਜਿਹੀ ਸੂਚੀ ਨਹੀਂ ਜੋ MixMusic ਪੜ੍ਹਦਾ ਹੈ",
   "playlistImportErrNotDataDownload": "ਆਰਕਾਈਵ Spotify ਜਾਂ Google ਦਾ ਡਾਟਾ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੈ",

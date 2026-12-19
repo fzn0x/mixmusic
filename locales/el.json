@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {Προστέθηκε # τραγούδι} other {Προστέθηκαν # τραγούδια}} σε {mixes, plural, one {# μίξη} other {# μίξεις}}",
   "playlistImportErrArchiveFiles": "το αρχείο συμπίεσης περιέχει πάνω από 1.000 αρχεία",
   "playlistImportErrArchiveTooBig": "το αρχείο συμπίεσης ξεπερνά τα 100 MB",
+  "playlistImportErrLibraryTooBig": "ξεπερνά τα 200 MB",
   "playlistImportErrNoSongs": "δεν περιέχει τραγούδια",
   "playlistImportErrNotAList": "δεν είναι λίστα τραγουδιών που διαβάζει το MixMusic",
   "playlistImportErrNotDataDownload": "το αρχείο συμπίεσης δεν είναι λήψη δεδομένων από το Spotify ή το Google",

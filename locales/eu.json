@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# abesti gehitu da} other {# abesti gehitu dira}} {mixes, plural, one {# mixera} other {# mixetara}}",
   "playlistImportErrArchiveFiles": "artxiboak 1.000 fitxategi baino gehiago ditu",
   "playlistImportErrArchiveTooBig": "artxiboa 100 MB baino handiagoa da",
+  "playlistImportErrLibraryTooBig": "200 MB baino handiagoa da",
   "playlistImportErrNoSongs": "ez du abestirik",
   "playlistImportErrNotAList": "ez da MixMusic-ek irakurtzen duen abesti-zerrenda bat",
   "playlistImportErrNotDataDownload": "artxiboa ez da Spotify-ren edo Google-ren datu-deskarga bat",

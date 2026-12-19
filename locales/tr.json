@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# şarkı} other {# şarkı}} {mixes, plural, one {# mix'e} other {# mix'e}} eklendi",
   "playlistImportErrArchiveFiles": "arşivde 1.000'den fazla dosya var",
   "playlistImportErrArchiveTooBig": "arşiv 100 MB'tan büyük",
+  "playlistImportErrLibraryTooBig": "200 MB'tan büyük",
   "playlistImportErrNoSongs": "hiç şarkı içermiyor",
   "playlistImportErrNotAList": "MixMusic'in okuyabildiği bir şarkı listesi değil",
   "playlistImportErrNotDataDownload": "arşiv, Spotify veya Google'ın veri indirmesi değil",

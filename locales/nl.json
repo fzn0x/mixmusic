@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# nummer} other {# nummers}} toegevoegd aan {mixes, plural, one {# mix} other {# mixen}}",
   "playlistImportErrArchiveFiles": "het archief bevat meer dan 1000 bestanden",
   "playlistImportErrArchiveTooBig": "het archief is groter dan 100 MB",
+  "playlistImportErrLibraryTooBig": "het is groter dan 200 MB",
   "playlistImportErrNoSongs": "het bevat geen nummers",
   "playlistImportErrNotAList": "het is geen lijst met nummers die MixMusic kan lezen",
   "playlistImportErrNotDataDownload": "het archief is geen gegevensdownload van Spotify of Google",

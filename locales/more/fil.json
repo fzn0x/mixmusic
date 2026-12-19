@@ -3256,6 +3256,7 @@
   "playlistImportDoneMixes": "Naidagdag ang {count, plural, one {# kanta} other {# kanta}} sa {mixes, plural, one {# mix} other {# mix}}",
   "playlistImportErrArchiveFiles": "may higit sa 1,000 file ang archive",
   "playlistImportErrArchiveTooBig": "mas malaki sa 100 MB ang archive",
+  "playlistImportErrLibraryTooBig": "mas malaki ito sa 200 MB",
   "playlistImportErrNoSongs": "wala itong kanta",
   "playlistImportErrNotAList": "hindi ito listahan ng mga kanta na nababasa ng MixMusic",
   "playlistImportErrNotDataDownload": "hindi data download ng Spotify o Google ang archive",

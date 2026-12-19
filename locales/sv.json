@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "Lade till {count, plural, one {# låt} other {# låtar}} i {mixes, plural, one {# mix} other {# mixar}}",
   "playlistImportErrArchiveFiles": "arkivet innehåller fler än 1 000 filer",
   "playlistImportErrArchiveTooBig": "arkivet är större än 100 MB",
+  "playlistImportErrLibraryTooBig": "den är större än 200 MB",
   "playlistImportErrNoSongs": "den innehåller inga låtar",
   "playlistImportErrNotAList": "det är ingen låtlista som MixMusic kan läsa",
   "playlistImportErrNotDataDownload": "arkivet är ingen datanedladdning från Spotify eller Google",

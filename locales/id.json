@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, other {# lagu}} ditambahkan ke {mixes, plural, other {# mix}}",
   "playlistImportErrArchiveFiles": "arsip berisi lebih dari 1.000 file",
   "playlistImportErrArchiveTooBig": "arsip lebih besar dari 100 MB",
+  "playlistImportErrLibraryTooBig": "lebih besar dari 200 MB",
   "playlistImportErrNoSongs": "tidak berisi lagu",
   "playlistImportErrNotAList": "bukan daftar lagu yang dapat dibaca MixMusic",
   "playlistImportErrNotDataDownload": "arsip bukan unduhan data dari Spotify atau Google",

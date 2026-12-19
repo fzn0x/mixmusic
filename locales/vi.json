@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "Đã thêm {count, plural, other {# bài hát}} vào {mixes, plural, other {# mix}}",
   "playlistImportErrArchiveFiles": "tệp nén chứa hơn 1.000 tệp",
   "playlistImportErrArchiveTooBig": "tệp nén lớn hơn 100 MB",
+  "playlistImportErrLibraryTooBig": "tệp lớn hơn 200 MB",
   "playlistImportErrNoSongs": "không có bài hát nào",
   "playlistImportErrNotAList": "đây không phải danh sách bài hát mà MixMusic đọc được",
   "playlistImportErrNotDataDownload": "tệp nén không phải dữ liệu tải xuống từ Spotify hay Google",

@@ -3256,6 +3256,7 @@
   "playlistImportDoneMixes": "{count, plural, other {သီချင်း # ပုဒ်}} ကို {mixes, plural, other {မစ်ခ်စ် # ခု}}သို့ ထည့်ပြီး",
   "playlistImportErrArchiveFiles": "မှတ်တမ်းဖိုင်တွင် ဖိုင် 1,000 ထက်ပိုပါသည်",
   "playlistImportErrArchiveTooBig": "မှတ်တမ်းဖိုင်သည် 100 MB ထက် ကြီးသည်",
+  "playlistImportErrLibraryTooBig": "၎င်းသည် 200 MB ထက် ကြီးသည်",
   "playlistImportErrNoSongs": "၎င်းတွင် သီချင်း မပါပါ",
   "playlistImportErrNotAList": "၎င်းသည် MixMusic ဖတ်နိုင်သော သီချင်းစာရင်း မဟုတ်ပါ",
   "playlistImportErrNotDataDownload": "မှတ်တမ်းဖိုင်သည် Spotify သို့မဟုတ် Google ၏ ဒေတာဒေါင်းလုဒ် မဟုတ်ပါ",

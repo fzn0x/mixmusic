@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {S’ha afegit # cançó} many {S’han afegit # cançons} other {S’han afegit # cançons}} a {mixes, plural, one {# mix} many {# mixos} other {# mixos}}",
   "playlistImportErrArchiveFiles": "l’arxiu comprimit conté més de 1.000 fitxers",
   "playlistImportErrArchiveTooBig": "l’arxiu comprimit ocupa més de 100 MB",
+  "playlistImportErrLibraryTooBig": "ocupa més de 200 MB",
   "playlistImportErrNoSongs": "no conté cap cançó",
   "playlistImportErrNotAList": "no és una llista de cançons que MixMusic sàpiga llegir",
   "playlistImportErrNotDataDownload": "l’arxiu comprimit no és una baixada de dades de Spotify ni de Google",

@@ -3256,6 +3256,7 @@
   "playlistImportDoneMixes": "{mixes, plural, one {# మిక్స్‌కు} other {# మిక్స్‌లకు}} {count, plural, one {# పాట జోడించబడింది} other {# పాటలు జోడించబడ్డాయి}}",
   "playlistImportErrArchiveFiles": "ఆర్కైవ్‌లో 1,000 కంటే ఎక్కువ ఫైల్‌లు ఉన్నాయి",
   "playlistImportErrArchiveTooBig": "ఆర్కైవ్ 100 MB కంటే పెద్దది",
+  "playlistImportErrLibraryTooBig": "ఇది 200 MB కంటే పెద్దది",
   "playlistImportErrNoSongs": "దానిలో పాటలు ఏవీ లేవు",
   "playlistImportErrNotAList": "ఇది MixMusic చదివే పాటల జాబితా కాదు",
   "playlistImportErrNotDataDownload": "ఆర్కైవ్ Spotify లేదా Google డేటా డౌన్‌లోడ్ కాదు",

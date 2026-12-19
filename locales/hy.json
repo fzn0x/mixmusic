@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# երգ} other {# երգ}} ավելացվեց {mixes, plural, one {# միքսի} other {# միքսի}}",
   "playlistImportErrArchiveFiles": "արխիվը պարունակում է ավելի քան 1000 ֆայլ",
   "playlistImportErrArchiveTooBig": "արխիվը 100 MB-ից մեծ է",
+  "playlistImportErrLibraryTooBig": "այն 200 MB-ից մեծ է",
   "playlistImportErrNoSongs": "այն երգեր չի պարունակում",
   "playlistImportErrNotAList": "այն երգերի ցանկ չէ, որը MixMusic-ը կարդում է",
   "playlistImportErrNotDataDownload": "արխիվը Spotify-ի կամ Google-ի տվյալների ներբեռնում չէ",

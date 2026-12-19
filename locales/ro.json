@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "S-au adăugat {count, plural, one {# melodie} few {# melodii} other {# de melodii}} în {mixes, plural, one {# mix} few {# mixuri} other {# de mixuri}}",
   "playlistImportErrArchiveFiles": "arhiva conține peste 1.000 de fișiere",
   "playlistImportErrArchiveTooBig": "arhiva depășește 100 MB",
+  "playlistImportErrLibraryTooBig": "depășește 200 MB",
   "playlistImportErrNoSongs": "nu conține nicio melodie",
   "playlistImportErrNotAList": "nu este o listă de melodii pe care MixMusic o poate citi",
   "playlistImportErrNotDataDownload": "arhiva nu este o descărcare de date de la Spotify sau Google",

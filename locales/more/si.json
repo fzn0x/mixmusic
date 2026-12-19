@@ -3256,6 +3256,7 @@
   "playlistImportDoneMixes": "{count, plural, one {ගීත #ක්} other {ගීත #ක්}} {mixes, plural, one {මිශ්‍රණ #කට} other {මිශ්‍රණ #කට}} එක් කළා",
   "playlistImportErrArchiveFiles": "සංරක්ෂිතයේ ගොනු 1,000කට වඩා ඇත",
   "playlistImportErrArchiveTooBig": "සංරක්ෂිතය 100 MB ට වඩා විශාලය",
+  "playlistImportErrLibraryTooBig": "එය 200 MB ට වඩා විශාලය",
   "playlistImportErrNoSongs": "එහි ගීත කිසිවක් නැත",
   "playlistImportErrNotAList": "එය MixMusic කියවන ගීත ලැයිස්තුවක් නොවේ",
   "playlistImportErrNotDataDownload": "සංරක්ෂිතය Spotify හෝ Google හි දත්ත බාගැනීමක් නොවේ",

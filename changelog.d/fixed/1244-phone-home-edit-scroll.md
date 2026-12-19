@@ -1,1 +1,1 @@
-On phones and tablets, Edit home and Edit tabs now scroll when swiping across cards, reorder from the grip handle, and keep their action buttons spaced and pinned under the page header (#1244).
+Edit home and Edit tabs now pin their action buttons under the header while scrolling, add top spacing under the phone system bar, and drag by the grip handle on phones, tablets and TVs so swiping cards scrolls (#1244).

@@ -166,7 +166,7 @@ func Read(path string, data []byte) (Source, error) {
 	if len(data) > MaxText {
 		return Source{}, ErrTooBig
 	}
-	text := Decode(data)
+	text := lineBreaks(Decode(data))
 	src := Source{Name: name}
 	var err error
 	switch ext {
@@ -174,6 +174,8 @@ func Read(path string, data []byte) (Source, error) {
 		src.Lists, src.Tables, err = readJSON(name, text)
 	case ".m3u", ".m3u8":
 		src.Lists = readM3U(name, filepath.Dir(path), text)
+	case ".xml", ".plist":
+		src.Lists, err = readPlist(name, filepath.Dir(path), text)
 	case ".csv", ".tsv":
 		var t *Table
 		if t, err = readTable(name, text); err == nil {
@@ -199,7 +201,7 @@ func ReadText(name, text string) (Source, error) {
 	}
 	src := Source{Name: name}
 	var err error
-	src.Lists, src.Tables, err = readAny(name, "", strings.TrimPrefix(text, "\ufeff"))
+	src.Lists, src.Tables, err = readAny(name, "", lineBreaks(strings.TrimPrefix(text, "\ufeff")))
 	if err == nil && src.Count() == 0 && len(src.Tables) == 0 {
 		err = ErrNoEntries
 	}
@@ -214,6 +216,9 @@ func readAny(name, dir, text string) ([]List, []*Table, error) {
 	switch {
 	case strings.HasPrefix(trimmed, "#EXTM3U") || strings.Contains(trimmed, "#EXTINF"):
 		return readM3U(name, dir, text), nil, nil
+	case strings.HasPrefix(trimmed, "<?xml") || strings.HasPrefix(trimmed, "<!DOCTYPE plist") || strings.HasPrefix(trimmed, "<plist"):
+		lists, err := readPlist(name, dir, text)
+		return lists, nil, err
 	case strings.HasPrefix(trimmed, "{") || strings.HasPrefix(trimmed, "["):
 		lists, tables, err := readJSON(name, text)
 		if err == nil {
@@ -225,6 +230,16 @@ func readAny(name, dir, text string) ([]List, []*Table, error) {
 		return lists, nil, nil
 	}
 	return readLines(name, dir, text), nil, nil
+}
+
+// lineBreaks makes every line break of text a line feed: the Music app's
+// text exports end their lines with a carriage return alone, as Mac
+// systems did before OS X, which CSV readers and line splitters don't part.
+func lineBreaks(text string) string {
+	if !strings.Contains(text, "\r") {
+		return text
+	}
+	return strings.ReplaceAll(strings.ReplaceAll(text, "\r\n", "\n"), "\r", "\n")
 }
 
 // splitTitle reads "Artist - Title", as M3U lists and text files name

@@ -404,7 +404,7 @@ func TestPlaylistImportColumns(t *testing.T) {
 	dir := t.TempDir()
 	a := importApp(t, dir, seaYT())
 	im := (&Collection{a}).Imports()
-	path := writeImportFile(t, dir, "Liste.csv", "Titel,Künstler\nHarbour Lights,Ola Brine\nSalt Wind,Nobody Known\n")
+	path := writeImportFile(t, dir, "Liste.csv", "曲名,歌手\nHarbour Lights,Ola Brine\nSalt Wind,Nobody Known\n")
 	if _, err := im.Open([]string{path}); err != nil {
 		t.Fatal(err)
 	}

@@ -33,7 +33,7 @@ const importHelp = "https://fzn0x.github.io/mixmusic/docs/import-export/#data-do
 // importExtensions are those of the files a drop imports, rather than
 // plays.
 var importExtensions = map[string]bool{".csv": true, ".tsv": true, ".m3u": true, ".m3u8": true, ".json": true,
-	".txt": true, ".zip": true}
+	".txt": true, ".zip": true, ".xml": true}
 
 // importView is what the page that imports playlists keeps between
 // frames.
@@ -132,7 +132,7 @@ func (s *shell) chooseImportFiles() {
 	go func() {
 		paths, err := openFileDialog(mygo.OpenDialogOptions{Parent: win, Title: locales.PlaylistImportFilesDialog(), Multiple: true,
 			Filters: []mygo.FileFilter{
-				{Name: locales.PlaylistImportFilesPlaylists(), Extensions: []string{"csv", "tsv", "m3u", "m3u8", "json", "txt", "zip"}},
+				{Name: locales.PlaylistImportFilesPlaylists(), Extensions: []string{"csv", "tsv", "m3u", "m3u8", "json", "txt", "xml", "zip"}},
 				{Name: locales.PlaylistImportFilesAll(), Extensions: []string{"*"}},
 			}})
 		s.update(func() {

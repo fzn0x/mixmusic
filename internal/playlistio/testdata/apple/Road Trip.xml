@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Major Version</key><integer>1</integer>
+	<key>Minor Version</key><integer>1</integer>
+	<key>Application Version</key><string>1.4.2.5</string>
+	<key>Music Folder</key><string>file://localhost/Users/ola/Music/Music/Media.localized/</string>
+	<key>Library Persistent ID</key><string>0A1B2C3D4E5F6A7B</string>
+	<key>Tracks</key>
+	<dict>
+		<key>1201</key>
+		<dict>
+			<key>Track ID</key><integer>1201</integer>
+			<key>Name</key><string>Harbour Lights &amp; Fog</string>
+			<key>Artist</key><string>Ola Brine</string>
+			<key>Album</key><string>Coastline</string>
+			<key>Total Time</key><integer>215000</integer>
+			<key>Persistent ID</key><string>AB12CD34EF56AB78</string>
+			<key>Location</key><string>file://localhost/Users/ola/Music/Music/Media.localized/Ola%20Brine/Coastline/01%20Harbour%20Lights.m4a</string>
+		</dict>
+		<key>1203</key>
+		<dict>
+			<key>Track ID</key><integer>1203</integer>
+			<key>Name</key><string>灯台守</string>
+			<key>Artist</key><string>海野</string>
+			<key>Total Time</key><integer>241500</integer>
+			<key>Persistent ID</key><string>AB12CD34EF56AB79</string>
+		</dict>
+		<key>1207</key>
+		<dict>
+			<key>Track ID</key><integer>1207</integer>
+			<key>Name</key><string>Tin Roof Rain &lt;Live&gt; "Take 2"</string>
+			<key>Album Artist</key><string>Tam Reed</string>
+			<key>Album</key><string>Rooftops</string>
+			<key>Total Time</key><integer>198000</integer>
+		</dict>
+		<key>1210</key>
+		<dict>
+			<key>Track ID</key><integer>1210</integer>
+			<key>Name</key><string>A Podcast Episode</string>
+			<key>Podcast</key><true/>
+		</dict>
+	</dict>
+	<key>Playlists</key>
+	<array>
+		<dict>
+			<key>Name</key><string>Library</string>
+			<key>Master</key><true/>
+			<key>Playlist ID</key><integer>100</integer>
+			<key>All Items</key><true/>
+			<key>Playlist Items</key>
+			<array>
+				<dict><key>Track ID</key><integer>1201</integer></dict>
+				<dict><key>Track ID</key><integer>1203</integer></dict>
+			</array>
+		</dict>
+		<dict>
+			<key>Name</key><string>Music</string>
+			<key>Distinguished Kind</key><integer>4</integer>
+			<key>Playlist Items</key>
+			<array><dict><key>Track ID</key><integer>1201</integer></dict></array>
+		</dict>
+		<dict>
+			<key>Name</key><string>Road Trip</string>
+			<key>Playlist ID</key><integer>2001</integer>
+			<key>Playlist Persistent ID</key><string>00AA11BB22CC33DD</string>
+			<key>All Items</key><true/>
+			<key>Playlist Items</key>
+			<array>
+				<dict><key>Track ID</key><integer>1207</integer></dict>
+				<dict><key>Track ID</key><integer>1201</integer></dict>
+				<dict><key>Track ID</key><integer>1210</integer></dict>
+				<dict><key>Track ID</key><integer>9999</integer></dict>
+				<dict><key>Track ID</key><integer>1203</integer></dict>
+			</array>
+		</dict>
+		<dict>
+			<key>Name</key><string>Folder of lists</string>
+			<key>Folder</key><true/>
+			<key>Playlist Items</key><array><dict><key>Track ID</key><integer>1201</integer></dict></array>
+		</dict>
+		<dict>
+			<key>Name</key><string>Rainy</string>
+			<key>Playlist ID</key><integer>2002</integer>
+			<key>Playlist Items</key>
+			<array><dict><key>Track ID</key><integer>1207</integer></dict></array>
+		</dict>
+		<dict>
+			<key>Name</key><string>Empty one</string>
+			<key>Playlist ID</key><integer>2003</integer>
+		</dict>
+	</array>
+</dict>
+</plist>

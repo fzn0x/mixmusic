@@ -30,6 +30,9 @@ const (
 	FieldPlaylist
 	FieldService
 	FieldMixMusicID
+	// FieldLocation is where the song's file is: Apple's exports name it
+	// Location, as a path or a file:// link of the computer that made them.
+	FieldLocation
 )
 
 // Fields are the fields the user gives a table's columns by hand, in the
@@ -57,6 +60,34 @@ var fieldNames = map[string]Field{
 	"playlist": FieldPlaylist, "playlistname": FieldPlaylist, "playlisttitle": FieldPlaylist,
 	"service": FieldService, "source": FieldService,
 	"mixmusicid": FieldMixMusicID,
+	"location":   FieldLocation, "filelocation": FieldLocation, "path": FieldLocation, "filepath": FieldLocation,
+}
+
+// localNames are the words of the Music app's columns in other languages
+// of its system, as ordinary words for a title, an artist, a length and a
+// place. They are not read from Apple's lists of each language: a text
+// export whose names are none of these still reads by where Apple puts its
+// columns (appleColumns).
+var localNames = map[string]Field{
+	"titel": FieldTitle, "nom": FieldTitle, "nombre": FieldTitle, "nome": FieldTitle, "naam": FieldTitle,
+	"namn": FieldTitle, "navn": FieldTitle, "nimi": FieldTitle, "nazwa": FieldTitle,
+	"künstler": FieldArtists, "interpret": FieldArtists, "artiste": FieldArtists, "artista": FieldArtists,
+	"artiest": FieldArtists, "kunstner": FieldArtists, "esittäjä": FieldArtists, "wykonawca": FieldArtists,
+	"dauer": FieldDuration, "zeit": FieldDuration, "durée": FieldDuration, "temps": FieldDuration,
+	"duración": FieldDuration, "tiempo": FieldDuration, "durata": FieldDuration, "tempo": FieldDuration,
+	"duur": FieldDuration, "tijd": FieldDuration, "duração": FieldDuration, "tid": FieldDuration,
+	"aika": FieldDuration, "czas": FieldDuration,
+	"standort": FieldLocation, "speicherort": FieldLocation, "emplacement": FieldLocation,
+	"ubicación": FieldLocation, "posizione": FieldLocation, "locatie": FieldLocation, "plats": FieldLocation,
+	"sted": FieldLocation, "sijainti": FieldLocation, "lokalizacja": FieldLocation,
+}
+
+func init() {
+	for n, f := range localNames {
+		if _, ok := fieldNames[n]; !ok {
+			fieldNames[n] = f
+		}
+	}
 }
 
 // ownHeader is the header of MixMusic's own CSV files (WriteCSV).
@@ -148,10 +179,61 @@ func readTable(name, text string) (*Table, error) {
 			best, t.Header, t.Fields, t.millis = score, i, fields, millis
 		}
 	}
+	appleColumns(t)
 	if t.Header >= 0 {
 		t.own = equalFold(rows[t.Header], ownHeader)
 	}
 	return t, nil
+}
+
+// appleColumns names the columns of a text export of the Music app or
+// iTunes by where Apple puts them, for those whose names the system's
+// language changed: Name, Artist, Composer and Album come first, then 20
+// columns end with the Time and Location, whichever of Work, Movement and
+// the like come between. It names only a column nothing names yet, and the
+// length only where its cells read as one.
+func appleColumns(t *Table) {
+	const minWidth = 27
+	if len(t.Rows) < 2 || len(t.Rows[0]) < minWidth || (t.Header > 0) {
+		return
+	}
+	w := len(t.Rows[0])
+	if t.Header < 0 {
+		t.Fields = make([]Field, w)
+	}
+	// Apple ends a line's tabs even when its last cells are empty.
+	for _, r := range t.Rows[1:min(len(t.Rows), 11)] {
+		if len(r) != w {
+			return
+		}
+	}
+	set := func(i int, f Field) {
+		if i >= 0 && i < w && t.Fields[i] == FieldNone && !slices.Contains(t.Fields, f) {
+			t.Fields[i] = f
+		}
+	}
+	if t.Header < 0 {
+		set(0, FieldTitle)
+		set(1, FieldArtists)
+		set(3, FieldAlbum)
+	}
+	set(w-1, FieldLocation)
+	if i := w - 20; i >= 0 && !slices.Contains(t.Fields, FieldDuration) {
+		ok, any := true, false
+		for _, r := range t.Rows[1:min(len(t.Rows), 11)] {
+			if strings.TrimSpace(r[i]) == "" {
+				continue
+			}
+			any = true
+			ok = ok && parseDuration(r[i], false) > 0
+		}
+		if ok && any {
+			set(i, FieldDuration)
+		}
+	}
+	if slices.Contains(t.Fields, FieldTitle) {
+		t.Header = 0
+	}
 }
 
 func equalFold(a, b []string) bool {
@@ -286,6 +368,12 @@ func (t *Table) entry(row []string, fields []Field, millis bool) (e Entry, playl
 			}
 			v, s := link(cell, false)
 			e.VideoID, e.SpotifyID = or(e.VideoID, v), or(e.SpotifyID, s)
+		case FieldLocation:
+			if v, s := link(cell, false); v != "" || s != "" {
+				e.VideoID, e.SpotifyID = or(e.VideoID, v), or(e.SpotifyID, s)
+			} else if !isLink(cell) {
+				e.Path = or(e.Path, locationPath(cell))
+			}
 		case FieldPlaylist:
 			playlist = cell
 		case FieldService:

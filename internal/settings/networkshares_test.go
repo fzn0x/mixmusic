@@ -31,6 +31,9 @@ func TestNetworkSharesClean(t *testing.T) {
 			t.Errorf("Name of %s = %q, want %q", n.Address, got, name)
 		}
 	}
+	if h := ok.Host(); h != "nas.local" {
+		t.Errorf("Host = %q", h)
+	}
 	s, err := Decode([]byte(`{"musicFolders": []}`))
 	if err != nil || s.NetworkShares == nil || len(s.NetworkShares) != 0 {
 		t.Errorf("a file from before: %#v, %v", s.NetworkShares, err)

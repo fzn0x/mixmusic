@@ -53,6 +53,14 @@ func (n NetworkShare) Name() string {
 	return u.Host + "/" + p
 }
 
+// Host is the share's host, as its address names it: "nas.local:8080".
+func (n NetworkShare) Host() string {
+	if u, err := url.Parse(n.Address); err == nil && u.Host != "" {
+		return u.Host
+	}
+	return n.Address
+}
+
 // cleanShares is shares each of a valid ID, once, of a kind it knows and
 // an address of http or https, at most maxNetworkShares of them.
 func cleanShares(shares []NetworkShare) []NetworkShare {

@@ -154,7 +154,7 @@ func sameLook(a, b media.Track) bool {
 // episode, or a track of the user's music server, or of a plugin's source
 // that plays its audio, by the name the cache keeps its audio by.
 func (a *App) noteCached(t media.Track, src PlaybackSource, err error) {
-	if err != nil || src.Mode != PlaybackStream || src.Live || src.File || t.IsEpisode() || t.Source == media.SourceFile {
+	if err != nil || src.Mode != PlaybackStream || src.Live || src.File || src.NoCache || t.IsEpisode() || t.Source == media.SourceFile {
 		return
 	}
 	if t.Source == media.SourceServer {
@@ -164,7 +164,9 @@ func (a *App) noteCached(t media.Track, src PlaybackSource, err error) {
 		return
 	}
 	if source, native, perr := media.ParseID(src.Track.ID); perr == nil && source.FromPlugin() {
-		a.recordBeside(pluginCacheKey(source, native), t)
+		if !a.pluginNoCache(source, native) {
+			a.recordBeside(pluginCacheKey(source, native), t)
+		}
 		return
 	}
 	source, video, perr := media.ParseID(src.Track.ID)
@@ -233,6 +235,11 @@ func (a *App) cachedTracks() []media.Track {
 		if !ok {
 			continue
 		}
+		if r.Track.Source.FromPlugin() {
+			if _, native, err := media.ParseID(r.Track.ID); err == nil && a.pluginNoCache(r.Track.Source, native) {
+				continue
+			}
+		}
 		var played time.Time
 		if info, err := os.Stat(path); err == nil {
 			played = info.ModTime()
@@ -245,6 +252,16 @@ func (a *App) cachedTracks() []media.Track {
 		tracks[i] = f.track
 	}
 	return tracks
+}
+
+// deleteRecord removes the offline-tracks record for key and drops its memo.
+func (a *App) deleteRecord(key string) {
+	dir := a.recordsDir()
+	if dir == "" || key == "" {
+		return
+	}
+	os.Remove(filepath.Join(dir, key+".json"))
+	a.keptOffline.records.forget(key)
 }
 
 // forget drops what was read of the record of a video.

@@ -62,6 +62,7 @@ export default function activate(api) {
     stream(id, track) {
       if (id === "t2") return null;
       if (id === "t3") return { url: "http://audio.example/t3.flac" };
+      if (id === "t4") return { url: "https://audio.example/t4.m3u8", format: "hls", noCache: true };
       return {
         url: "https://audio.example/" + id + ".flac?title=" + encodeURIComponent(track.title),
         headers: { Authorization: "Bearer " + this.key, Range: "bytes=5-" },
@@ -181,6 +182,12 @@ func TestMusicSourceStreams(t *testing.T) {
 	}
 	if _, err := src.Stream(ctx, "t3", low); err == nil || !strings.Contains(err.Error(), "isn't an https address") {
 		t.Errorf("a stream at http: %v", err)
+	}
+	if s.NoCache {
+		t.Errorf("NoCache defaulted to true for t1: %+v", s)
+	}
+	if s4, err := src.Stream(ctx, "t4", low); err != nil || !s4.NoCache || s4.Format != "hls" {
+		t.Errorf("t4 Stream = %+v, %v", s4, err)
 	}
 
 	svc := h.a.Services()

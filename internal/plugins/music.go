@@ -503,6 +503,7 @@ func streamOf(data []byte) (sources.Stream, error) {
 		Format     string            `json:"format"`
 		Bitrate    float64           `json:"bitrate"`
 		SampleRate float64           `json:"sampleRate"`
+		NoCache    bool              `json:"noCache"`
 	}
 	if ok, err := decode(data, &in, "a stream"); !ok {
 		if err == nil {
@@ -524,7 +525,7 @@ func streamOf(data []byte) (sources.Stream, error) {
 		}
 	}
 	s := sources.Stream{URL: u, Format: strings.ToLower(strings.TrimPrefix(strings.TrimSpace(in.Format), ".")),
-		Bitrate: whole(in.Bitrate), SampleRate: whole(in.SampleRate)}
+		Bitrate: whole(in.Bitrate), SampleRate: whole(in.SampleRate), NoCache: in.NoCache}
 	if len(headers) > 0 {
 		s.Authorize = func(req *http.Request) {
 			for k, vs := range headers {

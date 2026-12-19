@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/egoist/mygo/ui"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -86,6 +87,32 @@ func TestPhoneWebProxyNote(t *testing.T) {
 		}
 		if tt.HasText(locales.NetworkWebSystem()) {
 			t.Errorf("Proxy %q: a phone's note names this computer", c.mode)
+		}
+	}
+}
+
+// TestProxyPasswordSaysWhere has the note of the proxy's password, and the
+// toast once one is kept, name where it's kept as the other sign-ins do,
+// on a phone and on a computer (#1400).
+func TestProxyPasswordSaysWhere(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for phone, path := range map[bool]string{true: "/settings/playback", false: "/settings/desktop"} {
+		onPhone = phone
+		s := newTestShell(t)
+		tt := testerOf(t, s, 390, 14000)
+		s.set.Proxy = settings.ProxyManual
+		show(s, tt, path)
+		where := secretWhere()
+		if note := locales.NetworkPasswordDesc(where); !strings.Contains(note, where) || !tt.HasText(note) {
+			t.Errorf("phone %v: the password's note isn't %q: %q", phone, note, tt.Texts())
+		}
+		clickRole(t, s, tt, ui.RoleTextField, locales.NetworkPassword())
+		tt.Type("hunter2")
+		tt.Key(0, ui.KeyEnter)
+		s.drain()
+		tt.Frame()
+		if toast := locales.NetworkPasswordSaved(where); !tt.HasText(toast) {
+			t.Errorf("phone %v: no toast %q: %q", phone, toast, tt.Texts())
 		}
 	}
 }

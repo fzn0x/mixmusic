@@ -257,10 +257,11 @@ func (s *shell) networkDraft(key string) *draft {
 
 // proxyPasswordRow takes the password of the proxy's sign-in, which the
 // credential store keeps, never settings.json: typed, it's kept as the
-// user presses Enter or leaves the field, and the field empties.
+// user presses Enter or leaves the field, and the field empties. Its note
+// and toast name the store as the other sign-ins do (#1400).
 func (s *shell) proxyPasswordRow(c *ui.Context) {
 	kept := s.a.ProxyPasswordKept()
-	s.row(c, locales.NetworkPassword(), locales.NetworkPasswordDesc(), func() {
+	s.row(c, locales.NetworkPassword(), locales.NetworkPasswordDesc(secretWhere()), func() {
 		d := s.networkDraft(proxyPasswordKey)
 		in := keyboard(ui.TextInput(c.Key(proxyPasswordKey), &d.text), fieldCode).Password().Width(200).Label(locales.NetworkPassword())
 		if kept {
@@ -273,7 +274,7 @@ func (s *shell) proxyPasswordRow(c *ui.Context) {
 			if err := s.a.SetProxyPassword(d.text); err != nil {
 				s.notes = append(s.notes, noticeOf(err))
 			} else {
-				s.notes = append(s.notes, notice(locales.NetworkPasswordSaved()))
+				s.notes = append(s.notes, notice(locales.NetworkPasswordSaved(secretWhere())))
 			}
 			// The password stays no longer than this.
 			d.text = ""

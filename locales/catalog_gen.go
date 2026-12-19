@@ -22357,25 +22357,63 @@ func (msgs Messages) ExportMenu() string {
 // ExportNotOnComputer says "this track isn't downloaded, nor on this computer"
 // in the language the app shows.
 //
-// Why a track didn't export, in the {error} of exportFailed.
+// Why a track didn't export, on a computer, in the {error} of exportFailed.
 func ExportNotOnComputer() string { return In(i18n.Locale()).ExportNotOnComputer() }
 
 // ExportNotOnComputer says "this track isn't downloaded, nor on this computer"
 // in the language of msgs.
 //
-// Why a track didn't export, in the {error} of exportFailed.
+// Why a track didn't export, on a computer, in the {error} of exportFailed.
 func (msgs Messages) ExportNotOnComputer() string {
 	return Catalog.Format(msgs.locale, "exportNotOnComputer", nil)
 }
 
+// ExportNotOnComputerDevice says "this track isn't downloaded, nor on this device"
+// in the language the app shows.
+//
+// Why a track didn't export, on a phone, a tablet or a TV, in the {error}
+// of exportFailed.
+func ExportNotOnComputerDevice() string { return In(i18n.Locale()).ExportNotOnComputerDevice() }
+
+// ExportNotOnComputerDevice says "this track isn't downloaded, nor on this device"
+// in the language of msgs.
+//
+// Why a track didn't export, on a phone, a tablet or a TV, in the {error}
+// of exportFailed.
+func (msgs Messages) ExportNotOnComputerDevice() string {
+	return Catalog.Format(msgs.locale, "exportNotOnComputerDevice", nil)
+}
+
 // ExportOnlyDownloaded says "Only tracks downloaded or on this computer export"
 // in the language the app shows.
+//
+// A toast, on a computer, when none of the tracks chosen to export is
+// downloaded or a file of this computer.
 func ExportOnlyDownloaded() string { return In(i18n.Locale()).ExportOnlyDownloaded() }
 
 // ExportOnlyDownloaded says "Only tracks downloaded or on this computer export"
 // in the language of msgs.
+//
+// A toast, on a computer, when none of the tracks chosen to export is
+// downloaded or a file of this computer.
 func (msgs Messages) ExportOnlyDownloaded() string {
 	return Catalog.Format(msgs.locale, "exportOnlyDownloaded", nil)
+}
+
+// ExportOnlyDownloadedDevice says "Only tracks downloaded or on this device export"
+// in the language the app shows.
+//
+// A toast, on a phone, a tablet or a TV, when none of the tracks chosen to
+// export is downloaded or a file of this device.
+func ExportOnlyDownloadedDevice() string { return In(i18n.Locale()).ExportOnlyDownloadedDevice() }
+
+// ExportOnlyDownloadedDevice says "Only tracks downloaded or on this device export"
+// in the language of msgs.
+//
+// A toast, on a phone, a tablet or a TV, when none of the tracks chosen to
+// export is downloaded or a file of this device.
+func (msgs Messages) ExportOnlyDownloadedDevice() string {
+	return Catalog.Format(msgs.locale, "exportOnlyDownloadedDevice", nil)
 }
 
 // ExportProgress says "Exporting {done} of {total}"
@@ -30171,17 +30209,33 @@ func (msgs Messages) LocalTagsNone() string {
 // LocalTagsNotOnComputer says "this song isn't a file on this computer"
 // in the language the app shows.
 //
-// Why a song's tags didn't change, as a toast: it isn't one of the files on
-// this computer.
+// Why a song's tags didn't change, on a computer, as a toast: it isn't one
+// of the files on this computer.
 func LocalTagsNotOnComputer() string { return In(i18n.Locale()).LocalTagsNotOnComputer() }
 
 // LocalTagsNotOnComputer says "this song isn't a file on this computer"
 // in the language of msgs.
 //
-// Why a song's tags didn't change, as a toast: it isn't one of the files on
-// this computer.
+// Why a song's tags didn't change, on a computer, as a toast: it isn't one
+// of the files on this computer.
 func (msgs Messages) LocalTagsNotOnComputer() string {
 	return Catalog.Format(msgs.locale, "localTagsNotOnComputer", nil)
+}
+
+// LocalTagsNotOnComputerDevice says "this song isn't a file on this device"
+// in the language the app shows.
+//
+// Why a song's tags didn't change, on a phone, a tablet or a TV, as a
+// toast: it isn't one of the files on this device.
+func LocalTagsNotOnComputerDevice() string { return In(i18n.Locale()).LocalTagsNotOnComputerDevice() }
+
+// LocalTagsNotOnComputerDevice says "this song isn't a file on this device"
+// in the language of msgs.
+//
+// Why a song's tags didn't change, on a phone, a tablet or a TV, as a
+// toast: it isn't one of the files on this device.
+func (msgs Messages) LocalTagsNotOnComputerDevice() string {
+	return Catalog.Format(msgs.locale, "localTagsNotOnComputerDevice", nil)
 }
 
 // LocalTagsRemoveCover says "remove the cover"
@@ -38543,15 +38597,15 @@ func (msgs Messages) NetworkIPv6Only() string {
 // NetworkOptional says "optional"
 // in the language the app shows.
 //
-// The placeholder of the empty user name and password fields of Settings
-// › Desktop › Network.
+// The placeholder of the empty user name and password fields of the Network
+// group of settings.
 func NetworkOptional() string { return In(i18n.Locale()).NetworkOptional() }
 
 // NetworkOptional says "optional"
 // in the language of msgs.
 //
-// The placeholder of the empty user name and password fields of Settings
-// › Desktop › Network.
+// The placeholder of the empty user name and password fields of the Network
+// group of settings.
 func (msgs Messages) NetworkOptional() string {
 	return Catalog.Format(msgs.locale, "networkOptional", nil)
 }
@@ -38559,49 +38613,47 @@ func (msgs Messages) NetworkOptional() string {
 // NetworkPassword says "Password"
 // in the language the app shows.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// The Network group of settings, under Proxy's Manual: the title of the
 // row, and the label of the field, of the password of the proxy's sign-in.
 func NetworkPassword() string { return In(i18n.Locale()).NetworkPassword() }
 
 // NetworkPassword says "Password"
 // in the language of msgs.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// The Network group of settings, under Proxy's Manual: the title of the
 // row, and the label of the field, of the password of the proxy's sign-in.
 func (msgs Messages) NetworkPassword() string {
 	return Catalog.Format(msgs.locale, "networkPassword", nil)
 }
 
-// NetworkPasswordDesc says "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the use…"
+// NetworkPasswordDesc says "Kept {where}, never in your settings or a backup. It signs in with the user name, from the next request."
 // in the language the app shows.
 //
-// Under networkPassword: the password is kept in the system's credential
-// store where the system has one, and never in MixMusic's settings or a
-// backup.
-func NetworkPasswordDesc() string { return In(i18n.Locale()).NetworkPasswordDesc() }
+// Under networkPassword: where the password is kept, {where} as secretWhere
+// says it, and never in MixMusic's settings or a backup.
+func NetworkPasswordDesc(where string) string { return In(i18n.Locale()).NetworkPasswordDesc(where) }
 
-// NetworkPasswordDesc says "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the use…"
+// NetworkPasswordDesc says "Kept {where}, never in your settings or a backup. It signs in with the user name, from the next request."
 // in the language of msgs.
 //
-// Under networkPassword: the password is kept in the system's credential
-// store where the system has one, and never in MixMusic's settings or a
-// backup.
-func (msgs Messages) NetworkPasswordDesc() string {
-	return Catalog.Format(msgs.locale, "networkPasswordDesc", nil)
+// Under networkPassword: where the password is kept, {where} as secretWhere
+// says it, and never in MixMusic's settings or a backup.
+func (msgs Messages) NetworkPasswordDesc(where string) string {
+	return Catalog.Format(msgs.locale, "networkPasswordDesc", map[string]any{"where": where})
 }
 
 // NetworkPasswordKept says "kept"
 // in the language the app shows.
 //
-// The placeholder of the empty password field of Settings › Desktop ›
-// Network while a password is kept: typing replaces it.
+// The placeholder of the empty password field of the Network group of
+// settings while a password is kept: typing replaces it.
 func NetworkPasswordKept() string { return In(i18n.Locale()).NetworkPasswordKept() }
 
 // NetworkPasswordKept says "kept"
 // in the language of msgs.
 //
-// The placeholder of the empty password field of Settings › Desktop ›
-// Network while a password is kept: typing replaces it.
+// The placeholder of the empty password field of the Network group of
+// settings while a password is kept: typing replaces it.
 func (msgs Messages) NetworkPasswordKept() string {
 	return Catalog.Format(msgs.locale, "networkPasswordKept", nil)
 }
@@ -38610,32 +38662,32 @@ func (msgs Messages) NetworkPasswordKept() string {
 // in the language the app shows.
 //
 // What screen readers say of the remove button beside the password field of
-// Settings › Desktop › Network.
+// the Network group of settings.
 func NetworkPasswordRemove() string { return In(i18n.Locale()).NetworkPasswordRemove() }
 
 // NetworkPasswordRemove says "Remove the proxy's password"
 // in the language of msgs.
 //
 // What screen readers say of the remove button beside the password field of
-// Settings › Desktop › Network.
+// the Network group of settings.
 func (msgs Messages) NetworkPasswordRemove() string {
 	return Catalog.Format(msgs.locale, "networkPasswordRemove", nil)
 }
 
-// NetworkPasswordSaved says "The proxy's password is kept, apart from your settings"
+// NetworkPasswordSaved says "The proxy's password is kept {where}, apart from your settings"
 // in the language the app shows.
 //
-// A toast, once the password typed in Settings › Desktop › Network is
-// kept.
-func NetworkPasswordSaved() string { return In(i18n.Locale()).NetworkPasswordSaved() }
+// A toast, once the password typed in the Network group of settings is
+// kept: {where} is where, as secretWhere says it.
+func NetworkPasswordSaved(where string) string { return In(i18n.Locale()).NetworkPasswordSaved(where) }
 
-// NetworkPasswordSaved says "The proxy's password is kept, apart from your settings"
+// NetworkPasswordSaved says "The proxy's password is kept {where}, apart from your settings"
 // in the language of msgs.
 //
-// A toast, once the password typed in Settings › Desktop › Network is
-// kept.
-func (msgs Messages) NetworkPasswordSaved() string {
-	return Catalog.Format(msgs.locale, "networkPasswordSaved", nil)
+// A toast, once the password typed in the Network group of settings is
+// kept: {where} is where, as secretWhere says it.
+func (msgs Messages) NetworkPasswordSaved(where string) string {
+	return Catalog.Format(msgs.locale, "networkPasswordSaved", map[string]any{"where": where})
 }
 
 // NetworkProxy says "Proxy"
@@ -38921,14 +38973,14 @@ func (msgs Messages) NetworkType() string {
 // NetworkUser says "User name"
 // in the language the app shows.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// The Network group of settings, under Proxy's Manual: the title of the
 // row, and the label of the field, of the user name of the proxy's sign-in.
 func NetworkUser() string { return In(i18n.Locale()).NetworkUser() }
 
 // NetworkUser says "User name"
 // in the language of msgs.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// The Network group of settings, under Proxy's Manual: the title of the
 // row, and the label of the field, of the user name of the proxy's sign-in.
 func (msgs Messages) NetworkUser() string {
 	return Catalog.Format(msgs.locale, "networkUser", nil)

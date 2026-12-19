@@ -7140,9 +7140,20 @@
   "exportMenu": "Export…",
   "exportNotOnComputer": "this track isn't downloaded, nor on this computer",
   "@exportNotOnComputer": {
-    "description": "Why a track didn't export, in the {error} of exportFailed."
+    "description": "Why a track didn't export, on a computer, in the {error} of exportFailed."
+  },
+  "exportNotOnComputerDevice": "this track isn't downloaded, nor on this device",
+  "@exportNotOnComputerDevice": {
+    "description": "Why a track didn't export, on a phone, a tablet or a TV, in the {error} of exportFailed."
   },
   "exportOnlyDownloaded": "Only tracks downloaded or on this computer export",
+  "@exportOnlyDownloaded": {
+    "description": "A toast, on a computer, when none of the tracks chosen to export is downloaded or a file of this computer."
+  },
+  "exportOnlyDownloadedDevice": "Only tracks downloaded or on this device export",
+  "@exportOnlyDownloadedDevice": {
+    "description": "A toast, on a phone, a tablet or a TV, when none of the tracks chosen to export is downloaded or a file of this device."
+  },
   "exportProgress": "Exporting {done} of {total}",
   "@exportProgress": {
     "description": "The toast of an export under way, as each track is done: {done} tracks of {total} were exported, found there already, or failed. Its button is exportStop. On a phone, a tablet or a TV, which hand each track to the system's save picker, {done} is the track the export is at.",
@@ -9772,7 +9783,11 @@
   },
   "localTagsNotOnComputer": "this song isn't a file on this computer",
   "@localTagsNotOnComputer": {
-    "description": "Why a song's tags didn't change, as a toast: it isn't one of the files on this computer."
+    "description": "Why a song's tags didn't change, on a computer, as a toast: it isn't one of the files on this computer."
+  },
+  "localTagsNotOnComputerDevice": "this song isn't a file on this device",
+  "@localTagsNotOnComputerDevice": {
+    "description": "Why a song's tags didn't change, on a phone, a tablet or a TV, as a toast: it isn't one of the files on this device."
   },
   "localTagsRemoveCover": "remove the cover",
   "@localTagsRemoveCover": {
@@ -12139,27 +12154,39 @@
   },
   "networkOptional": "optional",
   "@networkOptional": {
-    "description": "The placeholder of the empty user name and password fields of Settings › Desktop › Network."
+    "description": "The placeholder of the empty user name and password fields of the Network group of settings."
   },
   "networkPassword": "Password",
   "@networkPassword": {
-    "description": "Settings › Desktop › Network, under Proxy's Manual: the title of the row, and the label of the field, of the password of the proxy's sign-in."
+    "description": "The Network group of settings, under Proxy's Manual: the title of the row, and the label of the field, of the password of the proxy's sign-in."
   },
-  "networkPasswordDesc": "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the user name, from the next request.",
+  "networkPasswordDesc": "Kept {where}, never in your settings or a backup. It signs in with the user name, from the next request.",
   "@networkPasswordDesc": {
-    "description": "Under networkPassword: the password is kept in the system's credential store where the system has one, and never in MixMusic's settings or a backup."
+    "description": "Under networkPassword: where the password is kept, {where} as secretWhere says it, and never in MixMusic's settings or a backup.",
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in Android's keystore"
+      }
+    }
   },
   "networkPasswordKept": "kept",
   "@networkPasswordKept": {
-    "description": "The placeholder of the empty password field of Settings › Desktop › Network while a password is kept: typing replaces it."
+    "description": "The placeholder of the empty password field of the Network group of settings while a password is kept: typing replaces it."
   },
   "networkPasswordRemove": "Remove the proxy's password",
   "@networkPasswordRemove": {
-    "description": "What screen readers say of the remove button beside the password field of Settings › Desktop › Network."
+    "description": "What screen readers say of the remove button beside the password field of the Network group of settings."
   },
-  "networkPasswordSaved": "The proxy's password is kept, apart from your settings",
+  "networkPasswordSaved": "The proxy's password is kept {where}, apart from your settings",
   "@networkPasswordSaved": {
-    "description": "A toast, once the password typed in Settings › Desktop › Network is kept."
+    "description": "A toast, once the password typed in the Network group of settings is kept: {where} is where, as secretWhere says it.",
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in Android's keystore"
+      }
+    }
   },
   "networkProxy": "Proxy",
   "@networkProxy": {
@@ -12265,7 +12292,7 @@
   },
   "networkUser": "User name",
   "@networkUser": {
-    "description": "Settings › Desktop › Network, under Proxy's Manual: the title of the row, and the label of the field, of the user name of the proxy's sign-in."
+    "description": "The Network group of settings, under Proxy's Manual: the title of the row, and the label of the field, of the user name of the proxy's sign-in."
   },
   "networkUserDesc": "Signs in to HTTP and SOCKS5 proxies, with the password, and SOCKS4 takes it as its user ID. Both are optional.",
   "@networkUserDesc": {

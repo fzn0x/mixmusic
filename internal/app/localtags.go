@@ -28,11 +28,21 @@ type FileTags struct {
 	CoverURL string
 }
 
+// notAFileWords says why the tags of a song that isn't a local file didn't
+// change: on a phone, a tablet or a TV as not a file of this device, on a
+// computer as not a file of this computer (#1400).
+func notAFileWords() string {
+	if onPhone {
+		return locales.LocalTagsNotOnComputerDevice()
+	}
+	return locales.LocalTagsNotOnComputer()
+}
+
 // pathOf is the path of the file of a local track, by its ID.
 func pathOf(id string) (string, error) {
 	path, ok := localfiles.PathOf(id)
 	if !ok {
-		return "", wordedLater("it isn't a song on this computer", locales.LocalTagsNotOnComputer, nil)
+		return "", wordedLater("it isn't a song on this computer", notAFileWords, nil)
 	}
 	return path, nil
 }

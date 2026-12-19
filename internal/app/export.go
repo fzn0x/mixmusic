@@ -190,12 +190,22 @@ func (d *Downloads) Export(ctx context.Context, tracks []media.Track, dir string
 	return res
 }
 
+// exportNotHereWords says why a track that is neither downloaded nor a
+// local file didn't export: on a phone, a tablet or a TV as not on this
+// device, on a computer as not on this computer (#1400).
+func exportNotHereWords() string {
+	if onPhone {
+		return locales.ExportNotOnComputerDevice()
+	}
+	return locales.ExportNotOnComputer()
+}
+
 // exportOne writes the copy of t to dir, in its place there, unless it's
 // there already.
 func (a *App) exportOne(ctx context.Context, t media.Track, dir string, place exportPlace, albums *albumPages, parts *partLookups) (export.Copy, error) {
 	path, own := a.exportFile(t)
 	if path == "" {
-		return export.Copy{}, wordedLater("it isn't downloaded, nor on this computer", locales.ExportNotOnComputer, nil)
+		return export.Copy{}, wordedLater("it isn't downloaded, nor on this computer", exportNotHereWords, nil)
 	}
 	names := make([]string, 0, len(t.Artists))
 	for _, ar := range t.Artists {

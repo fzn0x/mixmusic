@@ -53206,14 +53206,16 @@ func (msgs Messages) SearchSortNewest() string {
 // in the language the app shows.
 //
 // A choice of Sort by on the search page, when Your library is chosen: the
-// newest of each list first.
+// songs by the time they were added, the last first, where it is known,
+// then the newest of each list first.
 func SearchSortRecent() string { return In(i18n.Locale()).SearchSortRecent() }
 
 // SearchSortRecent says "Recently added"
 // in the language of msgs.
 //
 // A choice of Sort by on the search page, when Your library is chosen: the
-// newest of each list first.
+// songs by the time they were added, the last first, where it is known,
+// then the newest of each list first.
 func (msgs Messages) SearchSortRecent() string {
 	return Catalog.Format(msgs.locale, "searchSortRecent", nil)
 }

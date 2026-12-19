@@ -12,6 +12,9 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
+// quietTrack's stream sounds only once a test tells its time (testStream).
+var quietTrack = testTrack("yt:quiet1", "Held back", "M83", "Hurry Up, We're Dreaming", media.SourceYouTube)
+
 // seekSheet is an Android phone's window, w by h, with the system's bars
 // when insets is set, playing track, its now playing sheet open: and the
 // sheet's seek bar.
@@ -20,6 +23,8 @@ func seekSheet(t *testing.T, w, h int, insets bool, track media.Track) (*shell, 
 	asDevice(t, "android", w, h)
 	s := newTestShell(t)
 	s.p.PlayTracks([]media.Track{track}, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	s.p.Time(250*time.Millisecond, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
 	tt := testerOf(t, s, w, h)
 	if insets {
@@ -103,13 +108,14 @@ func TestPhoneSeekHoldsTheFinger(t *testing.T) {
 // finger, and went back to where the track played. A finger that goes
 // down on the bar while the track loads drags nothing.
 func TestPhoneSeekHoldsThroughALoad(t *testing.T) {
-	s, tt, bar := seekSheet(t, 393, 873, false, testTracks[0])
+	s, tt, bar := seekSheet(t, 393, 873, false, quietTrack)
 	x, y := bar.X+bar.W/2, bar.Y+bar.H/2
 	tt.FingerDown(x, y)
 	for i := float32(1); i <= 4; i++ {
 		tt.FingerMove(x+i*12, y)
 		tt.Advance(16 * time.Millisecond)
 	}
+	// The stream tried again doesn't sound until the test says.
 	s.p.Error(errors.New("the stream broke off"))
 	s.settle(t, func(st player.State) bool { return st.Loading })
 	tt.Frame()
@@ -126,30 +132,37 @@ func TestPhoneSeekHoldsThroughALoad(t *testing.T) {
 	tt.FingerUp(x-60, y)
 	tt.Frame()
 	s.drain()
-	if st := s.p.State(); !st.Loading || !s.seeking || s.seekTo != last {
-		t.Fatalf("let go as the track loads, at %.1f s: loading %v, the bar held %v at %.1f s", last, st.Loading, s.seeking, s.seekTo)
+	if st := s.p.State(); !st.Loading || !s.seeking || s.seekTo != last || st.Position.Seconds() > 1 {
+		t.Fatalf("let go as the track loads, at %.1f s: loading %v at %v, the bar held %v at %.1f s",
+			last, st.Loading, st.Position, s.seeking, s.seekTo)
 	}
-	// Once the stream comes back, the track sounds, and seeks.
-	s.settle(t, func(st player.State) bool { return !st.Loading })
+	// Once the stream is back, and sounds, the track seeks there.
+	tick := 500 * time.Millisecond
 	for deadline := time.Now().Add(5 * time.Second); ; {
+		if s.p.State().Loading {
+			tick += 10 * time.Millisecond
+			s.p.Time(tick, 0)
+		}
+		s.drain()
 		tt.Frame()
 		s.drain()
 		if got := s.p.State().Position.Seconds(); got >= last-1 && got <= last+1 && !s.seeking {
 			break
 		}
 		if time.Now().After(deadline) {
-			t.Fatalf("let go at %.1f s, the track sounded at %.1f s, the bar held %v", last, s.p.State().Position.Seconds(), s.seeking)
+			st := s.p.State()
+			t.Fatalf("let go at %.1f s, the track sounded at %v, loading %v, the bar held %v", last, st.Position, st.Loading, s.seeking)
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
 
 	// A track that loads, and doesn't sound yet, doesn't move.
-	held := testTrack("yt:quiet1", "Held back", "M83", "Hurry Up, We're Dreaming", media.SourceYouTube)
-	s.p.PlayTracks([]media.Track{held}, 0)
+	s.p.PlayTracks([]media.Track{quietTrack}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && st.Loading })
 	tt.Frame()
 	settle(tt)
 	fingerSwipe(tt, x, y, x+48, y)
+	s.drain()
 	if st := s.p.State(); st.Position != 0 || s.seeking {
 		t.Errorf("a drag on the bar of a track that loads moved it to %v, the bar held %v", st.Position, s.seeking)
 	}

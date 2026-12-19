@@ -68,7 +68,7 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 		*sp = shownPage{path: s.pagePath, pins: map[string]*pin{}, fresh: true}
 		sp.scroll.Handle = handle
 	}
-	sp.built, sp.bar, sp.room = true, nil, 0
+	sp.built, sp.bar, sp.room, sp.inset = true, nil, 0, sectionInset{}
 	if h := page.LayoutBounds().H; h > 0 {
 		sp.view = h
 	}

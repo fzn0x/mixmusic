@@ -79,9 +79,14 @@ func (s *shell) tabsEditor(c *ui.Context, applies func(id string) bool) {
 		}
 	}
 	a := arrangement{list: "tabs", full: full, shown: shown, set: s.setLibraryTabs, focus: &s.tabs.focus}
-	ui.Row(c).Gap(8).Wrap().Margin(0, 0, 16).Children(func() {
+	if systemBarNames(s, c) {
+		ui.Box(c).Height(16).Shrink(0)
+	}
+	bar, _ := s.pinRow(c, "tabs-edit-bar")
+	bar.Gap(8).Wrap().Children(func() {
 		if s.button(c, "tabs-done", locales.HomeEditDone(), true).Clicked() {
 			s.tabs.editing = false
+			s.here.scroll.Y = 0
 		}
 		if s.button(c, "tabs-reset", locales.LibraryEditTabsReset(), false).Disabled(len(s.set.LibraryTabs) == 0).Clicked() {
 			s.tabs.resetting = true

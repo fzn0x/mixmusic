@@ -20225,9 +20225,9 @@ func (msgs Messages) ErrorColorFileUnknown() string {
 //
 // Why a request failed, as a toast, in a page's error, in Test connection's
 // result after a capital, or as {error} of playerCouldntPlay: the
-// DNS-over-HTTPS resolver chosen in Settings › Desktop › Network
-// failed, and MixMusic doesn't fall back to the system's DNS. {resolver} is
-// the resolver's name, as Cloudflare, or the host of a custom one.
+// DNS-over-HTTPS resolver chosen in the Network group of settings failed,
+// and MixMusic doesn't fall back to the system's DNS. {resolver} is the
+// resolver's name, as Cloudflare, or the host of a custom one.
 func ErrorDoHFailed(resolver string) string { return In(i18n.Locale()).ErrorDoHFailed(resolver) }
 
 // ErrorDoHFailed says "the DNS-over-HTTPS resolver {resolver} could not look the name up"
@@ -20235,9 +20235,9 @@ func ErrorDoHFailed(resolver string) string { return In(i18n.Locale()).ErrorDoHF
 //
 // Why a request failed, as a toast, in a page's error, in Test connection's
 // result after a capital, or as {error} of playerCouldntPlay: the
-// DNS-over-HTTPS resolver chosen in Settings › Desktop › Network
-// failed, and MixMusic doesn't fall back to the system's DNS. {resolver} is
-// the resolver's name, as Cloudflare, or the host of a custom one.
+// DNS-over-HTTPS resolver chosen in the Network group of settings failed,
+// and MixMusic doesn't fall back to the system's DNS. {resolver} is the
+// resolver's name, as Cloudflare, or the host of a custom one.
 func (msgs Messages) ErrorDoHFailed(resolver string) string {
 	return Catalog.Format(msgs.locale, "errorDoHFailed", map[string]any{"resolver": resolver})
 }
@@ -38555,14 +38555,14 @@ func (msgs Messages) NativeCrashTitle() string {
 // NetworkAddress says "Address"
 // in the language the app shows.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// The Network group of settings, under Proxy's Manual: the title of the
 // row, and the label of the field, that takes the proxy's address.
 func NetworkAddress() string { return In(i18n.Locale()).NetworkAddress() }
 
 // NetworkAddress says "Address"
 // in the language of msgs.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// The Network group of settings, under Proxy's Manual: the title of the
 // row, and the label of the field, that takes the proxy's address.
 func (msgs Messages) NetworkAddress() string {
 	return Catalog.Format(msgs.locale, "networkAddress", nil)
@@ -38571,13 +38571,13 @@ func (msgs Messages) NetworkAddress() string {
 // NetworkAddressDesc says "The proxy MixMusic connects through: an empty field connects directly. A proxy sees every address MixMusic reaches, s…"
 // in the language the app shows.
 //
-// Under networkAddress, in Settings › Desktop › Network.
+// Under networkAddress, in the Network group of settings.
 func NetworkAddressDesc() string { return In(i18n.Locale()).NetworkAddressDesc() }
 
 // NetworkAddressDesc says "The proxy MixMusic connects through: an empty field connects directly. A proxy sees every address MixMusic reaches, s…"
 // in the language of msgs.
 //
-// Under networkAddress, in Settings › Desktop › Network.
+// Under networkAddress, in the Network group of settings.
 func (msgs Messages) NetworkAddressDesc() string {
 	return Catalog.Format(msgs.locale, "networkAddressDesc", nil)
 }
@@ -38585,9 +38585,9 @@ func (msgs Messages) NetworkAddressDesc() string {
 // NetworkAddressInvalid says "Not a proxy's address: write one as {first} or {second}, with a host and a port from 1 to 65535, in at most 200 chara…"
 // in the language the app shows.
 //
-// Under the address field of Settings › Desktop › Network as one types
-// an address that isn't a proxy's, and as a toast when it isn't saved.
-// {first} and {second} are example addresses, which stay as they are.
+// Under the address field of the Network group of settings as one types an
+// address that isn't a proxy's, and as a toast when it isn't saved. {first}
+// and {second} are example addresses, which stay as they are.
 func NetworkAddressInvalid(first string, second string) string {
 	return In(i18n.Locale()).NetworkAddressInvalid(first, second)
 }
@@ -38595,9 +38595,9 @@ func NetworkAddressInvalid(first string, second string) string {
 // NetworkAddressInvalid says "Not a proxy's address: write one as {first} or {second}, with a host and a port from 1 to 65535, in at most 200 chara…"
 // in the language of msgs.
 //
-// Under the address field of Settings › Desktop › Network as one types
-// an address that isn't a proxy's, and as a toast when it isn't saved.
-// {first} and {second} are example addresses, which stay as they are.
+// Under the address field of the Network group of settings as one types an
+// address that isn't a proxy's, and as a toast when it isn't saved. {first}
+// and {second} are example addresses, which stay as they are.
 func (msgs Messages) NetworkAddressInvalid(first string, second string) string {
 	return Catalog.Format(msgs.locale, "networkAddressInvalid", map[string]any{"first": first, "second": second})
 }
@@ -38605,7 +38605,7 @@ func (msgs Messages) NetworkAddressInvalid(first string, second string) string {
 // NetworkBypass says "Bypass"
 // in the language the app shows.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// The Network group of settings, under Proxy's Manual: the title of the
 // row, and the label of the field, of the addresses that don't take the
 // proxy.
 func NetworkBypass() string { return In(i18n.Locale()).NetworkBypass() }
@@ -38613,7 +38613,7 @@ func NetworkBypass() string { return In(i18n.Locale()).NetworkBypass() }
 // NetworkBypass says "Bypass"
 // in the language of msgs.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// The Network group of settings, under Proxy's Manual: the title of the
 // row, and the label of the field, of the addresses that don't take the
 // proxy.
 func (msgs Messages) NetworkBypass() string {
@@ -38623,30 +38623,46 @@ func (msgs Messages) NetworkBypass() string {
 // NetworkBypassDesc says "The addresses that connect directly, separated by semicolons, as Windows writes them: <local> for the names without a…"
 // in the language the app shows.
 //
-// Under networkBypass. Keep <local>, *.example.com, 10.0.0.0/8 and
-// host:port as they are written.
+// On a computer, under networkBypass. Keep <local>, *.example.com,
+// 10.0.0.0/8 and host:port as they are written.
 func NetworkBypassDesc() string { return In(i18n.Locale()).NetworkBypassDesc() }
 
 // NetworkBypassDesc says "The addresses that connect directly, separated by semicolons, as Windows writes them: <local> for the names without a…"
 // in the language of msgs.
 //
-// Under networkBypass. Keep <local>, *.example.com, 10.0.0.0/8 and
-// host:port as they are written.
+// On a computer, under networkBypass. Keep <local>, *.example.com,
+// 10.0.0.0/8 and host:port as they are written.
 func (msgs Messages) NetworkBypassDesc() string {
 	return Catalog.Format(msgs.locale, "networkBypassDesc", nil)
+}
+
+// NetworkBypassDescDevice says "The addresses that connect directly, separated by semicolons: <local> for the names without a dot, *.example.com, 10.…"
+// in the language the app shows.
+//
+// Under networkBypass, on a phone, a tablet or a TV. Keep <local>,
+// *.example.com, 10.0.0.0/8 and host:port as they are written.
+func NetworkBypassDescDevice() string { return In(i18n.Locale()).NetworkBypassDescDevice() }
+
+// NetworkBypassDescDevice says "The addresses that connect directly, separated by semicolons: <local> for the names without a dot, *.example.com, 10.…"
+// in the language of msgs.
+//
+// Under networkBypass, on a phone, a tablet or a TV. Keep <local>,
+// *.example.com, 10.0.0.0/8 and host:port as they are written.
+func (msgs Messages) NetworkBypassDescDevice() string {
+	return Catalog.Format(msgs.locale, "networkBypassDescDevice", nil)
 }
 
 // NetworkDirectStreams says "Streams connect directly"
 // in the language the app shows.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of a
+// The Network group of settings, under Proxy's Manual: the title of a
 // switch, off at first.
 func NetworkDirectStreams() string { return In(i18n.Locale()).NetworkDirectStreams() }
 
 // NetworkDirectStreams says "Streams connect directly"
 // in the language of msgs.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of a
+// The Network group of settings, under Proxy's Manual: the title of a
 // switch, off at first.
 func (msgs Messages) NetworkDirectStreams() string {
 	return Catalog.Format(msgs.locale, "networkDirectStreams", nil)
@@ -38655,21 +38671,37 @@ func (msgs Messages) NetworkDirectStreams() string {
 // NetworkDirectStreamsDesc says "yt-dlp, the player's requests and the audio skip the proxy together, as a stream found from one address may be refuse…"
 // in the language the app shows.
 //
-// Under networkDirectStreams. yt-dlp is a program's name.
+// On a computer, under networkDirectStreams. yt-dlp is a program's name.
 func NetworkDirectStreamsDesc() string { return In(i18n.Locale()).NetworkDirectStreamsDesc() }
 
 // NetworkDirectStreamsDesc says "yt-dlp, the player's requests and the audio skip the proxy together, as a stream found from one address may be refuse…"
 // in the language of msgs.
 //
-// Under networkDirectStreams. yt-dlp is a program's name.
+// On a computer, under networkDirectStreams. yt-dlp is a program's name.
 func (msgs Messages) NetworkDirectStreamsDesc() string {
 	return Catalog.Format(msgs.locale, "networkDirectStreamsDesc", nil)
+}
+
+// NetworkDirectStreamsDescDevice says "The player's requests and the audio skip the proxy together, as a stream found from one address may be refused from a…"
+// in the language the app shows.
+//
+// Under networkDirectStreams, on a phone, a tablet or a TV.
+func NetworkDirectStreamsDescDevice() string {
+	return In(i18n.Locale()).NetworkDirectStreamsDescDevice()
+}
+
+// NetworkDirectStreamsDescDevice says "The player's requests and the audio skip the proxy together, as a stream found from one address may be refused from a…"
+// in the language of msgs.
+//
+// Under networkDirectStreams, on a phone, a tablet or a TV.
+func (msgs Messages) NetworkDirectStreamsDescDevice() string {
+	return Catalog.Format(msgs.locale, "networkDirectStreamsDescDevice", nil)
 }
 
 // NetworkDoH says "DNS over HTTPS"
 // in the language the app shows.
 //
-// Settings › Desktop › Network: the title of the row that chooses the
+// The Network group of settings: the title of the row that chooses the
 // resolver MixMusic looks names up with, off or one of four or a custom
 // one, and the label of its list.
 func NetworkDoH() string { return In(i18n.Locale()).NetworkDoH() }
@@ -38677,7 +38709,7 @@ func NetworkDoH() string { return In(i18n.Locale()).NetworkDoH() }
 // NetworkDoH says "DNS over HTTPS"
 // in the language of msgs.
 //
-// Settings › Desktop › Network: the title of the row that chooses the
+// The Network group of settings: the title of the row that chooses the
 // resolver MixMusic looks names up with, off or one of four or a custom
 // one, and the label of its list.
 func (msgs Messages) NetworkDoH() string {
@@ -38687,15 +38719,15 @@ func (msgs Messages) NetworkDoH() string {
 // NetworkDoHAddressDesc says "The resolver's address, https://…/dns-query. Its own name is looked up through the system's DNS."
 // in the language the app shows.
 //
-// Under the address field of Settings › Desktop › Network, shown when
-// DNS over HTTPS is Custom. "https://…/dns-query" stays as it is.
+// Under the address field of the Network group of settings, shown when DNS
+// over HTTPS is Custom. "https://…/dns-query" stays as it is.
 func NetworkDoHAddressDesc() string { return In(i18n.Locale()).NetworkDoHAddressDesc() }
 
 // NetworkDoHAddressDesc says "The resolver's address, https://…/dns-query. Its own name is looked up through the system's DNS."
 // in the language of msgs.
 //
-// Under the address field of Settings › Desktop › Network, shown when
-// DNS over HTTPS is Custom. "https://…/dns-query" stays as it is.
+// Under the address field of the Network group of settings, shown when DNS
+// over HTTPS is Custom. "https://…/dns-query" stays as it is.
 func (msgs Messages) NetworkDoHAddressDesc() string {
 	return Catalog.Format(msgs.locale, "networkDoHAddressDesc", nil)
 }
@@ -38703,8 +38735,8 @@ func (msgs Messages) NetworkDoHAddressDesc() string {
 // NetworkDoHAddressInvalid says "Not a resolver's address: write one as {example}, starting with https://, in at most 300 characters, with no spaces, …"
 // in the language the app shows.
 //
-// Under the custom DNS-over-HTTPS address field of Settings › Desktop ›
-// Network as one types an address that isn't a resolver's, and as a toast
+// Under the custom DNS-over-HTTPS address field of the Network group of
+// settings as one types an address that isn't a resolver's, and as a toast
 // when it isn't saved. {example} is an example address, which stays as it
 // is.
 func NetworkDoHAddressInvalid(example string) string {
@@ -38714,8 +38746,8 @@ func NetworkDoHAddressInvalid(example string) string {
 // NetworkDoHAddressInvalid says "Not a resolver's address: write one as {example}, starting with https://, in at most 300 characters, with no spaces, …"
 // in the language of msgs.
 //
-// Under the custom DNS-over-HTTPS address field of Settings › Desktop ›
-// Network as one types an address that isn't a resolver's, and as a toast
+// Under the custom DNS-over-HTTPS address field of the Network group of
+// settings as one types an address that isn't a resolver's, and as a toast
 // when it isn't saved. {example} is an example address, which stays as it
 // is.
 func (msgs Messages) NetworkDoHAddressInvalid(example string) string {
@@ -38725,29 +38757,43 @@ func (msgs Messages) NetworkDoHAddressInvalid(example string) string {
 // NetworkDoHDesc says "Looks up the names MixMusic connects to with this resolver, which sees every one of them, instead of the system's DNS…"
 // in the language the app shows.
 //
-// Under networkDoH. "yt-dlp" stays as it is.
+// On a computer, under networkDoH. "yt-dlp" stays as it is.
 func NetworkDoHDesc() string { return In(i18n.Locale()).NetworkDoHDesc() }
 
 // NetworkDoHDesc says "Looks up the names MixMusic connects to with this resolver, which sees every one of them, instead of the system's DNS…"
 // in the language of msgs.
 //
-// Under networkDoH. "yt-dlp" stays as it is.
+// On a computer, under networkDoH. "yt-dlp" stays as it is.
 func (msgs Messages) NetworkDoHDesc() string {
 	return Catalog.Format(msgs.locale, "networkDoHDesc", nil)
+}
+
+// NetworkDoHDescDevice says "Looks up the names MixMusic connects to with this resolver, which sees every one of them, instead of the system's DNS…"
+// in the language the app shows.
+//
+// Under networkDoH, on a phone, a tablet or a TV.
+func NetworkDoHDescDevice() string { return In(i18n.Locale()).NetworkDoHDescDevice() }
+
+// NetworkDoHDescDevice says "Looks up the names MixMusic connects to with this resolver, which sees every one of them, instead of the system's DNS…"
+// in the language of msgs.
+//
+// Under networkDoH, on a phone, a tablet or a TV.
+func (msgs Messages) NetworkDoHDescDevice() string {
+	return Catalog.Format(msgs.locale, "networkDoHDescDevice", nil)
 }
 
 // NetworkIPAutomatic says "Automatic"
 // in the language the app shows.
 //
-// Settings › Desktop › Network › IP version: the segment that takes
-// both IPv4 and IPv6, as at first.
+// The Network group of settings › IP version: the segment that takes both
+// IPv4 and IPv6, as at first.
 func NetworkIPAutomatic() string { return In(i18n.Locale()).NetworkIPAutomatic() }
 
 // NetworkIPAutomatic says "Automatic"
 // in the language of msgs.
 //
-// Settings › Desktop › Network › IP version: the segment that takes
-// both IPv4 and IPv6, as at first.
+// The Network group of settings › IP version: the segment that takes both
+// IPv4 and IPv6, as at first.
 func (msgs Messages) NetworkIPAutomatic() string {
 	return Catalog.Format(msgs.locale, "networkIPAutomatic", nil)
 }
@@ -38755,14 +38801,14 @@ func (msgs Messages) NetworkIPAutomatic() string {
 // NetworkIPVersion says "IP version"
 // in the language the app shows.
 //
-// Settings › Desktop › Network: the title of the row that chooses IPv4,
+// The Network group of settings: the title of the row that chooses IPv4,
 // IPv6 or both.
 func NetworkIPVersion() string { return In(i18n.Locale()).NetworkIPVersion() }
 
 // NetworkIPVersion says "IP version"
 // in the language of msgs.
 //
-// Settings › Desktop › Network: the title of the row that chooses IPv4,
+// The Network group of settings: the title of the row that chooses IPv4,
 // IPv6 or both.
 func (msgs Messages) NetworkIPVersion() string {
 	return Catalog.Format(msgs.locale, "networkIPVersion", nil)
@@ -38771,29 +38817,45 @@ func (msgs Messages) NetworkIPVersion() string {
 // NetworkIPVersionDesc says "For every request and yt-dlp, from the next connection. IPv4 only or IPv6 only helps where the other is broken."
 // in the language the app shows.
 //
-// Under networkIPVersion. "IPv4 only" and "IPv6 only" are networkIPv4Only
-// and networkIPv6Only.
+// On a computer, under networkIPVersion. "IPv4 only" and "IPv6 only" are
+// networkIPv4Only and networkIPv6Only.
 func NetworkIPVersionDesc() string { return In(i18n.Locale()).NetworkIPVersionDesc() }
 
 // NetworkIPVersionDesc says "For every request and yt-dlp, from the next connection. IPv4 only or IPv6 only helps where the other is broken."
 // in the language of msgs.
 //
-// Under networkIPVersion. "IPv4 only" and "IPv6 only" are networkIPv4Only
-// and networkIPv6Only.
+// On a computer, under networkIPVersion. "IPv4 only" and "IPv6 only" are
+// networkIPv4Only and networkIPv6Only.
 func (msgs Messages) NetworkIPVersionDesc() string {
 	return Catalog.Format(msgs.locale, "networkIPVersionDesc", nil)
+}
+
+// NetworkIPVersionDescDevice says "For every request, from the next connection. IPv4 only or IPv6 only helps where the other is broken."
+// in the language the app shows.
+//
+// Under networkIPVersion, on a phone, a tablet or a TV. "IPv4 only" and
+// "IPv6 only" are networkIPv4Only and networkIPv6Only.
+func NetworkIPVersionDescDevice() string { return In(i18n.Locale()).NetworkIPVersionDescDevice() }
+
+// NetworkIPVersionDescDevice says "For every request, from the next connection. IPv4 only or IPv6 only helps where the other is broken."
+// in the language of msgs.
+//
+// Under networkIPVersion, on a phone, a tablet or a TV. "IPv4 only" and
+// "IPv6 only" are networkIPv4Only and networkIPv6Only.
+func (msgs Messages) NetworkIPVersionDescDevice() string {
+	return Catalog.Format(msgs.locale, "networkIPVersionDescDevice", nil)
 }
 
 // NetworkIPv4Only says "IPv4 only"
 // in the language the app shows.
 //
-// Settings › Desktop › Network › IP version: a segment.
+// The Network group of settings › IP version: a segment.
 func NetworkIPv4Only() string { return In(i18n.Locale()).NetworkIPv4Only() }
 
 // NetworkIPv4Only says "IPv4 only"
 // in the language of msgs.
 //
-// Settings › Desktop › Network › IP version: a segment.
+// The Network group of settings › IP version: a segment.
 func (msgs Messages) NetworkIPv4Only() string {
 	return Catalog.Format(msgs.locale, "networkIPv4Only", nil)
 }
@@ -38801,13 +38863,13 @@ func (msgs Messages) NetworkIPv4Only() string {
 // NetworkIPv6Only says "IPv6 only"
 // in the language the app shows.
 //
-// Settings › Desktop › Network › IP version: a segment.
+// The Network group of settings › IP version: a segment.
 func NetworkIPv6Only() string { return In(i18n.Locale()).NetworkIPv6Only() }
 
 // NetworkIPv6Only says "IPv6 only"
 // in the language of msgs.
 //
-// Settings › Desktop › Network › IP version: a segment.
+// The Network group of settings › IP version: a segment.
 func (msgs Messages) NetworkIPv6Only() string {
 	return Catalog.Format(msgs.locale, "networkIPv6Only", nil)
 }
@@ -38911,15 +38973,15 @@ func (msgs Messages) NetworkPasswordSaved(where string) string {
 // NetworkProxy says "Proxy"
 // in the language the app shows.
 //
-// Settings › Desktop › Network: the title of the row that chooses
-// System, No proxy or Manual.
+// The Network group of settings: the title of the row that chooses System,
+// No proxy or Manual.
 func NetworkProxy() string { return In(i18n.Locale()).NetworkProxy() }
 
 // NetworkProxy says "Proxy"
 // in the language of msgs.
 //
-// Settings › Desktop › Network: the title of the row that chooses
-// System, No proxy or Manual.
+// The Network group of settings: the title of the row that chooses System,
+// No proxy or Manual.
 func (msgs Messages) NetworkProxy() string {
 	return Catalog.Format(msgs.locale, "networkProxy", nil)
 }
@@ -38927,15 +38989,15 @@ func (msgs Messages) NetworkProxy() string {
 // NetworkProxyManual says "Manual"
 // in the language the app shows.
 //
-// Settings › Desktop › Network › Proxy: the segment of a proxy of
-// one's own, whose address the rows under it take.
+// The Network group of settings › Proxy: the segment of a proxy of one's
+// own, whose address the rows under it take.
 func NetworkProxyManual() string { return In(i18n.Locale()).NetworkProxyManual() }
 
 // NetworkProxyManual says "Manual"
 // in the language of msgs.
 //
-// Settings › Desktop › Network › Proxy: the segment of a proxy of
-// one's own, whose address the rows under it take.
+// The Network group of settings › Proxy: the segment of a proxy of one's
+// own, whose address the rows under it take.
 func (msgs Messages) NetworkProxyManual() string {
 	return Catalog.Format(msgs.locale, "networkProxyManual", nil)
 }
@@ -38943,30 +39005,44 @@ func (msgs Messages) NetworkProxyManual() string {
 // NetworkProxyManualDesc says "Connects through the proxy below, whatever your system's settings or HTTPS_PROXY name, from the next request on."
 // in the language the app shows.
 //
-// Under networkProxy while Manual is chosen. HTTPS_PROXY is the name of a
-// variable of the environment, which stays as it is.
+// On a computer, under networkProxy while Manual is chosen. HTTPS_PROXY is
+// the name of a variable of the environment, which stays as it is.
 func NetworkProxyManualDesc() string { return In(i18n.Locale()).NetworkProxyManualDesc() }
 
 // NetworkProxyManualDesc says "Connects through the proxy below, whatever your system's settings or HTTPS_PROXY name, from the next request on."
 // in the language of msgs.
 //
-// Under networkProxy while Manual is chosen. HTTPS_PROXY is the name of a
-// variable of the environment, which stays as it is.
+// On a computer, under networkProxy while Manual is chosen. HTTPS_PROXY is
+// the name of a variable of the environment, which stays as it is.
 func (msgs Messages) NetworkProxyManualDesc() string {
 	return Catalog.Format(msgs.locale, "networkProxyManualDesc", nil)
+}
+
+// NetworkProxyManualDescDevice says "Connects through the proxy below, whatever your device's settings name, from the next request on."
+// in the language the app shows.
+//
+// Under networkProxy while Manual is chosen, on a phone, a tablet or a TV.
+func NetworkProxyManualDescDevice() string { return In(i18n.Locale()).NetworkProxyManualDescDevice() }
+
+// NetworkProxyManualDescDevice says "Connects through the proxy below, whatever your device's settings name, from the next request on."
+// in the language of msgs.
+//
+// Under networkProxy while Manual is chosen, on a phone, a tablet or a TV.
+func (msgs Messages) NetworkProxyManualDescDevice() string {
+	return Catalog.Format(msgs.locale, "networkProxyManualDescDevice", nil)
 }
 
 // NetworkProxyNone says "No proxy"
 // in the language the app shows.
 //
-// Settings › Desktop › Network › Proxy: the segment that connects
+// The Network group of settings › Proxy: the segment that connects
 // directly.
 func NetworkProxyNone() string { return In(i18n.Locale()).NetworkProxyNone() }
 
 // NetworkProxyNone says "No proxy"
 // in the language of msgs.
 //
-// Settings › Desktop › Network › Proxy: the segment that connects
+// The Network group of settings › Proxy: the segment that connects
 // directly.
 func (msgs Messages) NetworkProxyNone() string {
 	return Catalog.Format(msgs.locale, "networkProxyNone", nil)
@@ -38975,28 +39051,46 @@ func (msgs Messages) NetworkProxyNone() string {
 // NetworkProxyNoneDesc says "Connects directly, whatever your system's settings or HTTPS_PROXY name, from the next request on."
 // in the language the app shows.
 //
-// Under networkProxy while No proxy is chosen. HTTPS_PROXY stays as it is.
+// On a computer, under networkProxy while No proxy is chosen. HTTPS_PROXY
+// stays as it is.
 func NetworkProxyNoneDesc() string { return In(i18n.Locale()).NetworkProxyNoneDesc() }
 
 // NetworkProxyNoneDesc says "Connects directly, whatever your system's settings or HTTPS_PROXY name, from the next request on."
 // in the language of msgs.
 //
-// Under networkProxy while No proxy is chosen. HTTPS_PROXY stays as it is.
+// On a computer, under networkProxy while No proxy is chosen. HTTPS_PROXY
+// stays as it is.
 func (msgs Messages) NetworkProxyNoneDesc() string {
 	return Catalog.Format(msgs.locale, "networkProxyNoneDesc", nil)
+}
+
+// NetworkProxyNoneDescDevice says "Connects directly, whatever your device's settings name, from the next request on."
+// in the language the app shows.
+//
+// Under networkProxy while No proxy is chosen, on a phone, a tablet or a
+// TV.
+func NetworkProxyNoneDescDevice() string { return In(i18n.Locale()).NetworkProxyNoneDescDevice() }
+
+// NetworkProxyNoneDescDevice says "Connects directly, whatever your device's settings name, from the next request on."
+// in the language of msgs.
+//
+// Under networkProxy while No proxy is chosen, on a phone, a tablet or a
+// TV.
+func (msgs Messages) NetworkProxyNoneDescDevice() string {
+	return Catalog.Format(msgs.locale, "networkProxyNoneDescDevice", nil)
 }
 
 // NetworkProxySystem says "System"
 // in the language the app shows.
 //
-// Settings › Desktop › Network › Proxy: the segment that follows the
+// The Network group of settings › Proxy: the segment that follows the
 // system's proxy settings, as at first.
 func NetworkProxySystem() string { return In(i18n.Locale()).NetworkProxySystem() }
 
 // NetworkProxySystem says "System"
 // in the language of msgs.
 //
-// Settings › Desktop › Network › Proxy: the segment that follows the
+// The Network group of settings › Proxy: the segment that follows the
 // system's proxy settings, as at first.
 func (msgs Messages) NetworkProxySystem() string {
 	return Catalog.Format(msgs.locale, "networkProxySystem", nil)
@@ -39005,28 +39099,44 @@ func (msgs Messages) NetworkProxySystem() string {
 // NetworkProxySystemDesc says "Connects through the proxy that HTTPS_PROXY and the like name, else the one of your system's settings, as browsers do."
 // in the language the app shows.
 //
-// Under networkProxy while System is chosen. HTTPS_PROXY stays as it is.
+// On a computer, under networkProxy while System is chosen. HTTPS_PROXY
+// stays as it is.
 func NetworkProxySystemDesc() string { return In(i18n.Locale()).NetworkProxySystemDesc() }
 
 // NetworkProxySystemDesc says "Connects through the proxy that HTTPS_PROXY and the like name, else the one of your system's settings, as browsers do."
 // in the language of msgs.
 //
-// Under networkProxy while System is chosen. HTTPS_PROXY stays as it is.
+// On a computer, under networkProxy while System is chosen. HTTPS_PROXY
+// stays as it is.
 func (msgs Messages) NetworkProxySystemDesc() string {
 	return Catalog.Format(msgs.locale, "networkProxySystemDesc", nil)
+}
+
+// NetworkProxySystemDescDevice says "Connects through the proxy of your device's settings, as browsers do."
+// in the language the app shows.
+//
+// Under networkProxy while System is chosen, on a phone, a tablet or a TV.
+func NetworkProxySystemDescDevice() string { return In(i18n.Locale()).NetworkProxySystemDescDevice() }
+
+// NetworkProxySystemDescDevice says "Connects through the proxy of your device's settings, as browsers do."
+// in the language of msgs.
+//
+// Under networkProxy while System is chosen, on a phone, a tablet or a TV.
+func (msgs Messages) NetworkProxySystemDescDevice() string {
+	return Catalog.Format(msgs.locale, "networkProxySystemDescDevice", nil)
 }
 
 // NetworkTest says "Test connection"
 // in the language the app shows.
 //
-// Settings › Desktop › Network: the title of the row that asks YouTube
+// The Network group of settings: the title of the row that asks YouTube
 // Music through the proxy, and what screen readers say of its button.
 func NetworkTest() string { return In(i18n.Locale()).NetworkTest() }
 
 // NetworkTest says "Test connection"
 // in the language of msgs.
 //
-// Settings › Desktop › Network: the title of the row that asks YouTube
+// The Network group of settings: the title of the row that asks YouTube
 // Music through the proxy, and what screen readers say of its button.
 func (msgs Messages) NetworkTest() string {
 	return Catalog.Format(msgs.locale, "networkTest", nil)
@@ -39157,15 +39267,15 @@ func (msgs Messages) NetworkTesting() string {
 // NetworkTitle says "Network"
 // in the language the app shows.
 //
-// The title of the group of Settings › Desktop that chooses the proxy and
-// the IP version.
+// The title of the Network group of settings, which chooses the proxy, the
+// IP version and DNS over HTTPS.
 func NetworkTitle() string { return In(i18n.Locale()).NetworkTitle() }
 
 // NetworkTitle says "Network"
 // in the language of msgs.
 //
-// The title of the group of Settings › Desktop that chooses the proxy and
-// the IP version.
+// The title of the Network group of settings, which chooses the proxy, the
+// IP version and DNS over HTTPS.
 func (msgs Messages) NetworkTitle() string {
 	return Catalog.Format(msgs.locale, "networkTitle", nil)
 }
@@ -39173,16 +39283,16 @@ func (msgs Messages) NetworkTitle() string {
 // NetworkType says "Type of proxy"
 // in the language the app shows.
 //
-// What screen readers say of the list beside the address of Settings ›
-// Desktop › Network, whose items are HTTP, HTTPS, SOCKS4, SOCKS4a, SOCKS5
+// What screen readers say of the list beside the address of the Network
+// group of settings, whose items are HTTP, HTTPS, SOCKS4, SOCKS4a, SOCKS5
 // and SOCKS5h.
 func NetworkType() string { return In(i18n.Locale()).NetworkType() }
 
 // NetworkType says "Type of proxy"
 // in the language of msgs.
 //
-// What screen readers say of the list beside the address of Settings ›
-// Desktop › Network, whose items are HTTP, HTTPS, SOCKS4, SOCKS4a, SOCKS5
+// What screen readers say of the list beside the address of the Network
+// group of settings, whose items are HTTP, HTTPS, SOCKS4, SOCKS4a, SOCKS5
 // and SOCKS5h.
 func (msgs Messages) NetworkType() string {
 	return Catalog.Format(msgs.locale, "networkType", nil)
@@ -39253,15 +39363,17 @@ func (msgs Messages) NetworkWebSystem() string {
 // NetworkWebSystemDevice says "Web pages, such as Google's sign-in, keep your system's proxy on this device: MixMusic can't set theirs yet."
 // in the language the app shows.
 //
-// Settings › Playback › Network, under Proxy, on a phone or a tablet,
-// while No proxy or Manual is chosen, as networkWebSystem is on a computer.
+// Settings › Playback › Network, under Proxy, on a phone, a tablet or a
+// TV, while No proxy or Manual is chosen, as networkWebSystem is on a
+// computer.
 func NetworkWebSystemDevice() string { return In(i18n.Locale()).NetworkWebSystemDevice() }
 
 // NetworkWebSystemDevice says "Web pages, such as Google's sign-in, keep your system's proxy on this device: MixMusic can't set theirs yet."
 // in the language of msgs.
 //
-// Settings › Playback › Network, under Proxy, on a phone or a tablet,
-// while No proxy or Manual is chosen, as networkWebSystem is on a computer.
+// Settings › Playback › Network, under Proxy, on a phone, a tablet or a
+// TV, while No proxy or Manual is chosen, as networkWebSystem is on a
+// computer.
 func (msgs Messages) NetworkWebSystemDevice() string {
 	return Catalog.Format(msgs.locale, "networkWebSystemDevice", nil)
 }

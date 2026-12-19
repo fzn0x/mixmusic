@@ -124,7 +124,6 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Στα εργαλεία προγραμματιστή του προγράμματος περιήγησης, στο open.spotify.com, αντιγράψτε την τιμή του cookie sp_dc (ή μια κεφαλίδα Cookie που περιέχει sp_dc=…) και επικολλήστε την εδώ.",
   "accountSettingsSpotifyPasteSPDCLabel": "Cookie sp_dc του Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Επικολλήστε το cookie sp_dc",
-  "accountSettingsSpotifyPhoneWhy": "Ο πιο εύκολος τρόπος σύνδεσης στο Spotify σε αυτή τη συσκευή είναι από υπολογιστή: ζευγοποιήστε έναν στον «Τηλεχειρισμός» και συνδεθείτε από αυτόν. Αλλιώς, χρησιμοποιήστε δικό σας Αναγνωριστικό πελάτη. Η σύνδεση στην ίδια τη συσκευή θα έρθει όταν το επιτρέψει το σύστημα.",
   "accountSettingsSpotifyRedirect": "Προσθέστε σε αυτήν αυτό το URI ανακατεύθυνσης: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Το Spotify αρνήθηκε τη σύνδεση",
   "accountSettingsSpotifySignIn": "Σύνδεση στο Spotify",

@@ -124,7 +124,6 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Naršyklės kūrėjo įrankiuose svetainėje open.spotify.com nukopijuokite savo slapuko sp_dc reikšmę (arba antraštę Cookie, kurioje yra sp_dc=…) ir įklijuokite ją čia.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotify slapukas sp_dc",
   "accountSettingsSpotifyPasteSPDCTitle": "Įklijuokite savo slapuką sp_dc",
-  "accountSettingsSpotifyPhoneWhy": "Lengviausias būdas prisijungti prie Spotify šiame įrenginyje yra iš kompiuterio: susiekite vieną skiltyje „Nuotolinis valdymas“ ir prisijunkite per jį. Kitaip naudokite savo Kliento ID. Prisijungimas pačiame įrenginyje atsiras, kai sistema tai leis.",
   "accountSettingsSpotifyRedirect": "Pridėkite prie jos šį peradresavimo URI: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify atmetė prisijungimą",
   "accountSettingsSpotifySignIn": "Prisijungti prie Spotify",

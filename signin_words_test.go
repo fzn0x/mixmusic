@@ -1,7 +1,6 @@
 package main
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -41,14 +40,6 @@ func TestYouTubeSignInSaysPageOnPhones(t *testing.T) {
 				t.Errorf("the button wants %q, not %q: %q", tc.waiting, tc.otherWaiting, tt.Texts())
 			}
 		})
-	}
-}
-
-// TestSpotifyPhoneWhyNamesNoPhone has the hint of Settings › Accounts
-// say this device, as it shows on tablets and TVs too (#1401).
-func TestSpotifyPhoneWhyNamesNoPhone(t *testing.T) {
-	if why := locales.AccountSettingsSpotifyPhoneWhy(); strings.Contains(why, "phone") || !strings.Contains(why, "this device") {
-		t.Errorf("the hint says %q, not this device", why)
 	}
 }
 

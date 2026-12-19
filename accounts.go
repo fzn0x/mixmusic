@@ -116,7 +116,7 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 				s.rowOf(c, locales.AccountSettingsSpotifyWebSignInTitle(), locales.AccountSettingsSpotifyWebHint(), func() {
 					label := locales.AccountSettingsSpotifyWebButton()
 					if s.signingIn == "spotify-web" {
-						label = locales.AccountSettingsWaitingWindow()
+						label = deviceWords(locales.AccountSettingsWaitingWindow, locales.AccountSettingsWaitingWindowDevice)
 					}
 					if s.button(c, "spotify-web-in", label, true).Disabled(busy).Clicked() {
 						s.spotifyCookies.problem, s.spotifyWebProblem = "", ""
@@ -347,7 +347,7 @@ func (s *shell) youtubeSignInWays(c *ui.Context) {
 		}
 		label := locales.AccountSettingsYouTubeSignInButton()
 		if s.signingIn == "youtube" {
-			label = locales.AccountSettingsWaitingWindow()
+			label = deviceWords(locales.AccountSettingsWaitingWindow, locales.AccountSettingsWaitingWindowDevice)
 		}
 		if s.button(c, "youtube-in", label, true).Disabled(busy).Clicked() {
 			s.youtubeCookies.problem, s.youtubePick = "", false
@@ -356,7 +356,8 @@ func (s *shell) youtubeSignInWays(c *ui.Context) {
 				return err
 			})
 		}
-		s.hint(c, locales.AccountSettingsYouTubeSession(secretWhere()))
+		s.hint(c, deviceWords(func() string { return locales.AccountSettingsYouTubeSession(secretWhere()) },
+			func() string { return locales.AccountSettingsYouTubeSessionDevice(secretWhere()) }))
 	})
 	if onPhone {
 		// A phone reads no browser's session, and its browser can't copy a

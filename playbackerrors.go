@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -105,6 +106,17 @@ func (s *shell) failureDetails(c *ui.Context, f player.Failure) ui.Element {
 				ui.Text(c, locales.FailureStopped()).FontSize(k.smallSize()).TextColor(k.muted)
 			}
 		})
+		if isBotFailure(f) {
+			ui.Column(c).Gap(6).Children(func() {
+				ui.Text(c, locales.FailureBotTryTitle()).FontSize(k.smallSize()).FontWeight(k.leadWeight())
+				for _, tip := range botTips(f) {
+					ui.Row(c).Gap(6).AlignItems(ui.Start).Children(func() {
+						ui.Text(c, "•").FontSize(k.smallSize()).TextColor(k.muted)
+						ui.Text(c, tip).FontSize(k.smallSize()).Grow(1).MinWidth(0).Selectable()
+					})
+				}
+			})
+		}
 		copied = s.button(c, "failure-copy-"+strconv.Itoa(f.ID), locales.OverlayCopy(), false).Label(locales.FailureCopyLabel())
 		if copied.Clicked() {
 			copyText(failureReport(f, s.svc.System.Info(), pr))
@@ -112,6 +124,48 @@ func (s *shell) failureDetails(c *ui.Context, f player.Failure) ui.Element {
 		}
 	})
 	return copied
+}
+
+// isBotFailure reports whether f ended on a YouTube bot check, ignoring
+// trailing skipped or failed account steps from asking as the account (#1415).
+func isBotFailure(f player.Failure) bool {
+	for i := len(f.Steps) - 1; i >= 0; i-- {
+		st := f.Steps[i]
+		if strings.Contains(strings.ToLower(st.Why), "not a bot") {
+			return true
+		}
+		if strings.HasPrefix(st.Why, "not asked: ") || st.What == "as your account" || st.What == "as your account, tried again" {
+			continue
+		}
+		return false
+	}
+	return false
+}
+
+// botTips lists what to try after a YouTube bot check (#1415). Phones,
+// tablets and TVs have no yt-dlp or Play audio as your account. When an
+// account step shows the user is already signed in or already has the
+// switch on, those redundant tips are omitted.
+func botTips(f player.Failure) []string {
+	if onPhone {
+		return []string{locales.FailureBotNetwork()}
+	}
+	showSignIn, showAsAccount := true, true
+	for _, st := range f.Steps {
+		if st.What != "as your account" && st.What != "as your account, tried again" {
+			continue
+		}
+		showSignIn = strings.Contains(st.Why, "isn't signed in") || strings.Contains(st.Why, "ended the session")
+		showAsAccount = st.Why == "not asked: Play audio as your account is off"
+	}
+	var tips []string
+	if showSignIn {
+		tips = append(tips, locales.FailureBotSignIn())
+	}
+	if showAsAccount {
+		tips = append(tips, locales.FailureBotAsAccount())
+	}
+	return append(tips, locales.FailureBotUpdateYTDLP(), locales.FailureBotNetwork())
 }
 
 // privacy is what the details of failures leave out: the names of the

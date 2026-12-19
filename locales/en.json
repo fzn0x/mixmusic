@@ -6704,9 +6704,13 @@
   "@errorStreamBadVideoID": {
     "description": "An error, as a toast or inside a message that leads it: what was given isn't the ID of a YouTube video."
   },
-  "errorStreamBot": "YouTube asks to confirm this is not a bot; try again in a while",
+  "errorStreamBot": "YouTube asks to confirm this is not a bot: sign in to YouTube Music in Settings › Accounts and turn on Play audio as your account for sign-in prompts, update yt-dlp in Settings › Playback › Tools, or wait a while, change network or turn off a VPN",
   "@errorStreamBot": {
-    "description": "Why a track's audio wasn't found, as a toast or inside a message that leads it, as playerCouldntPlay."
+    "description": "Why a track's audio wasn't found on a computer, as a toast or inside a message that leads it, as playerCouldntPlay. Name Play audio as your account as audioAsAccountTitle does, Settings › Playback › Tools as errorStreamAccountNoTools does, and keep yt-dlp."
+  },
+  "errorStreamBotDevice": "YouTube asks to confirm this is not a bot: wait a while, change network or turn off a VPN",
+  "@errorStreamBotDevice": {
+    "description": "Why a track's audio wasn't found on a phone, a tablet or a TV, as a toast or inside a message that leads it, as playerCouldntPlay, as errorStreamBot is on a computer. Phones have no yt-dlp or Play audio as your account."
   },
   "errorStreamCountry": "this track is not available in your country",
   "@errorStreamCountry": {
@@ -7378,6 +7382,26 @@
         "type": "String"
       }
     }
+  },
+  "failureBotAsAccount": "Turn on Play audio as your account in Settings › Playback for sign-in prompts.",
+  "@failureBotAsAccount": {
+    "description": "Bullet under failureBotTryTitle in the failure details dialog on a computer. Name Play audio as your account as audioAsAccountTitle does."
+  },
+  "failureBotNetwork": "Wait a while, change network or turn off a VPN.",
+  "@failureBotNetwork": {
+    "description": "Bullet under failureBotTryTitle in the failure details dialog on every device."
+  },
+  "failureBotSignIn": "Sign in to YouTube Music in Settings › Accounts.",
+  "@failureBotSignIn": {
+    "description": "Bullet under failureBotTryTitle in the failure details dialog on a computer."
+  },
+  "failureBotTryTitle": "What to try",
+  "@failureBotTryTitle": {
+    "description": "Heading in the failure details dialog above the steps to try after a YouTube bot check."
+  },
+  "failureBotUpdateYTDLP": "Update yt-dlp in Settings › Playback › Tools.",
+  "@failureBotUpdateYTDLP": {
+    "description": "Bullet under failureBotTryTitle in the failure details dialog on a computer. Keep yt-dlp and name Settings › Playback › Tools as errorStreamAccountNoTools does."
   },
   "failureClose": "close",
   "failureCopied": "Copied the details, without your accounts' names",

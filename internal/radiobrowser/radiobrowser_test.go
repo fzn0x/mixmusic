@@ -206,3 +206,25 @@ func TestLookupServersFindsTheDirectorysServersByDNS(t *testing.T) {
 		}
 	}
 }
+
+func TestServersOverHTTPTakesOnlyTheDirectorysNames(t *testing.T) {
+	var ua string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ua = r.Header.Get("User-Agent")
+		w.Write([]byte(`[{"ip":"1.1.1.1","name":"de1.api.radio-browser.info"},{"ip":"2.2.2.2","name":"EVIL.example.com"},{"ip":"3.3.3.3","name":"fr1.api.radio-browser.info."},{"ip":"1.1.1.1","name":"de1.api.radio-browser.info"}]`))
+	}))
+	defer srv.Close()
+	got, err := ServersOverHTTP(context.Background(), srv.Client(), srv.URL, "MixMusic/test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"https://de1.api.radio-browser.info", "https://fr1.api.radio-browser.info"}
+	if !slices.Equal(got, want) || ua != "MixMusic/test" {
+		t.Errorf("servers %v, User-Agent %q", got, ua)
+	}
+	empty := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(`[]`)) }))
+	defer empty.Close()
+	if _, err := ServersOverHTTP(context.Background(), empty.Client(), empty.URL, "x"); !errors.Is(err, ErrNoServers) {
+		t.Errorf("err = %v", err)
+	}
+}

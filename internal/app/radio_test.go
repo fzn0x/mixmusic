@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
@@ -15,7 +16,9 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/netdial"
 	"github.com/fzn0x/mixmusic/internal/radiobrowser"
+	"github.com/fzn0x/mixmusic/internal/sysproxy"
 )
 
 const radioUUID = "960e57c5-0601-11e8-ae97-52543be04c81"
@@ -304,4 +307,37 @@ func TestRadioLyricsFollowTheSongOnAir(t *testing.T) {
 			t.Errorf("lyrics of %q were found without a song", words.Title)
 		}
 	}
+}
+
+// TestDirectoryServersGoByTheProxyAndDoH has the servers of the directory
+// found through the client, not by a DNS lookup of the system's, while the
+// settings choose a proxy or DNS over HTTPS: the lookup would go around
+// them.
+func TestDirectoryServersGoByTheProxyAndDoH(t *testing.T) {
+	var asked atomic.Int32
+	list := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		asked.Add(1)
+		w.Write([]byte(`[{"name":"de1.api.radio-browser.info"}]`))
+	}))
+	defer list.Close()
+	proxy, _ := url.Parse("http://proxy.example:3128")
+	t.Run("proxy", func(t *testing.T) {
+		sysproxy.Choose(sysproxy.Choice{Mode: sysproxy.Manual, Proxy: proxy})
+		defer sysproxy.Choose(sysproxy.Choice{Mode: sysproxy.None})
+		got, err := directoryServers(context.Background(), list.Client(), "MixMusic/test", list.URL)
+		if err != nil || len(got) != 1 || got[0] != "https://de1.api.radio-browser.info" {
+			t.Errorf("servers %v, %v", got, err)
+		}
+	})
+	t.Run("doh", func(t *testing.T) {
+		netdial.SetDoH(&netdial.DoH{URL: "https://dns.example/dns-query"})
+		defer netdial.SetDoH(nil)
+		before := asked.Load()
+		if _, err := directoryServers(context.Background(), list.Client(), "MixMusic/test", list.URL); err != nil {
+			t.Fatal(err)
+		}
+		if asked.Load() != before+1 {
+			t.Error("the list wasn't asked with DNS over HTTPS set")
+		}
+	})
 }

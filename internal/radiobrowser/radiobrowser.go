@@ -156,6 +156,54 @@ func LookupServers(ctx context.Context) ([]string, error) {
 	return lookupServers(ctx, net.DefaultResolver)
 }
 
+// ServersURL is the page of the directory that lists its servers, for a
+// client that can't do the DNS lookup itself or must not: one that connects
+// through a proxy, or resolves by DNS over HTTPS, as MixMusic's settings
+// say.
+const ServersURL = "https://" + DNSName + "/json/servers"
+
+// ServersOverHTTP finds the directory's servers by asking url, which lists
+// them, through client, as the documentation allows a client that can't
+// look up DNS. Only names of the directory are taken.
+func ServersOverHTTP(ctx context.Context, client *http.Client, url, userAgent string) ([]string, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", userAgent)
+	if client == nil {
+		client = http.DefaultClient
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, &StatusError{resp.StatusCode}
+	}
+	var list []struct {
+		Name string `json:"name"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&list); err != nil {
+		return nil, err
+	}
+	var out []string
+	seen := map[string]bool{}
+	for _, e := range list {
+		n := strings.TrimSuffix(strings.ToLower(strings.TrimSpace(e.Name)), ".")
+		if strings.HasSuffix(n, ".api.radio-browser.info") && !seen[n] {
+			seen[n] = true
+			out = append(out, "https://"+n)
+		}
+	}
+	if len(out) == 0 {
+		return nil, ErrNoServers
+	}
+	return out, nil
+}
+
 type resolver interface {
 	LookupHost(ctx context.Context, host string) ([]string, error)
 	LookupAddr(ctx context.Context, addr string) ([]string, error)

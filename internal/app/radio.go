@@ -85,7 +85,11 @@ func (a *App) directory() *radiobrowser.Client {
 	a.radio.mu.Lock()
 	defer a.radio.mu.Unlock()
 	if a.radio.dir == nil {
-		a.radio.dir = &radiobrowser.Client{UserAgent: a.userAgent(), HTTP: &http.Client{Timeout: 20 * time.Second}}
+		client := &http.Client{Timeout: 20 * time.Second}
+		ua := a.userAgent()
+		a.radio.dir = &radiobrowser.Client{UserAgent: ua, HTTP: client, Servers: func(ctx context.Context) ([]string, error) {
+			return directoryServers(ctx, client, ua, radiobrowser.ServersURL)
+		}}
 	}
 	return a.radio.dir
 }
@@ -468,4 +472,24 @@ func (c *Catalog) radioLyrics(ctx context.Context, track media.Track) (lyrics.Ly
 	}
 	l.Lines = lines
 	return l, nil
+}
+
+// directoryServers finds the servers of Radio Browser: by the DNS lookup its
+// documentation asks, unless the settings send MixMusic's requests through a
+// proxy or resolve names by DNS over HTTPS, which that lookup would go
+// around: then, and when the lookup fails, by the page that lists them, which
+// the client asks as it asks the rest.
+func directoryServers(ctx context.Context, client *http.Client, userAgent, serversURL string) ([]string, error) {
+	_, doh := netdial.CurrentDoH()
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, radiobrowser.ServersURL, nil) // the host the proxy is chosen for
+	proxied := false
+	if p, err := sysproxy.Proxy(req); err == nil && p != nil {
+		proxied = true
+	}
+	if !doh && !proxied {
+		if servers, err := radiobrowser.LookupServers(ctx); err == nil {
+			return servers, nil
+		}
+	}
+	return radiobrowser.ServersOverHTTP(ctx, client, serversURL, userAgent)
 }

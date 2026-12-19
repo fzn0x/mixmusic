@@ -60,7 +60,7 @@ func (rc *Remote) signInFrom(ctx context.Context, id, service string) (remote.Si
 	a := rc.a
 	kept, ok := a.paired(id)
 	if !ok {
-		return remote.SignIn{}, wordedLater(remote.ErrNotPaired.Error(), func() string { return locales.RemoteProblemNotPaired(locales.RemoteThatComputer()) }, remote.ErrNotPaired)
+		return remote.SignIn{}, wordedLater(remote.ErrNotPaired.Error(), func() string { return notPairedWords(locales.RemoteThatComputer()) }, remote.ErrNotPaired)
 	}
 	name := kept.Name
 	r := &a.remote

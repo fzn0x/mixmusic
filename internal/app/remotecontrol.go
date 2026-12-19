@@ -392,7 +392,7 @@ func (a *App) connectRemote(ctl *remoteControl, addr string, kept PairedComputer
 				a.dropControlled(key)
 			}
 			a.relistRemote()
-			a.notifyRemote(locales.RemoteProblemNotPaired(kept.Name))
+			a.notifyRemote(notPairedWords(kept.Name))
 			return
 		}
 		// The computer may listen elsewhere since it started again: it is
@@ -645,6 +645,16 @@ func (rc *Remote) CancelPairing(id string) {
 	}
 }
 
+// notPairedWords says remoteProblemNotPaired on a phone, a tablet or a TV as
+// the computer having removed this device, and on a computer as this
+// computer.
+func notPairedWords(name string) string {
+	if onPhone {
+		return locales.RemoteProblemNotPairedDevice(name)
+	}
+	return locales.RemoteProblemNotPaired(name)
+}
+
 // remoteProblem tells why remote control with the computer named name
 // failed, in the interface's words.
 func remoteProblem(name string, err error) string {
@@ -660,7 +670,7 @@ func remoteProblem(name string, err error) string {
 	case errors.Is(err, remote.ErrNotKept):
 		return locales.RemoteProblemNotKept(name)
 	case errors.Is(err, remote.ErrNotPaired):
-		return locales.RemoteProblemNotPaired(name)
+		return notPairedWords(name)
 	case errors.Is(err, remote.ErrNotSame):
 		return locales.RemoteProblemNotSame(name)
 	case errors.Is(err, remote.ErrVersion):

@@ -620,7 +620,7 @@ func (s *Accounts) youtubePageLogin(ctx context.Context, page phonenet.SignInPag
 	case err != nil:
 		return AccountsStatus{}, err
 	case !signedIn:
-		return AccountsStatus{}, worded("the sign-in window closed before signing in", locales.AccountSettingsYouTubeWindowClosed(), nil)
+		return AccountsStatus{}, worded("the sign-in page closed before signing in", locales.AccountSettingsYouTubeWindowClosedDevice(), nil)
 	}
 	cookies, err := windowSession()
 	if err != nil {
@@ -628,7 +628,7 @@ func (s *Accounts) youtubePageLogin(ctx context.Context, page phonenet.SignInPag
 	}
 	if cookies == nil {
 		// YouTube Music opened signed out.
-		return AccountsStatus{}, worded("the sign-in window closed before signing in", locales.AccountSettingsYouTubeWindowClosed(), nil)
+		return AccountsStatus{}, worded("the sign-in page closed before signing in", locales.AccountSettingsYouTubeWindowClosedDevice(), nil)
 	}
 	return s.windowSignIn(ctx, cookies)
 }

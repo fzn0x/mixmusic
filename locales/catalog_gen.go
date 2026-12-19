@@ -31042,12 +31042,34 @@ func (msgs Messages) LyricStyleSettingsSizePercent(percent int) string {
 
 // LyricStyleSettingsStageDesc says "Cover the window with the lyrics of what plays, over its blurred cover."
 // in the language the app shows.
+//
+// Under the stage row of the lyric style settings, on a computer.
 func LyricStyleSettingsStageDesc() string { return In(i18n.Locale()).LyricStyleSettingsStageDesc() }
 
 // LyricStyleSettingsStageDesc says "Cover the window with the lyrics of what plays, over its blurred cover."
 // in the language of msgs.
+//
+// Under the stage row of the lyric style settings, on a computer.
 func (msgs Messages) LyricStyleSettingsStageDesc() string {
 	return Catalog.Format(msgs.locale, "lyricStyleSettingsStageDesc", nil)
+}
+
+// LyricStyleSettingsStageDescDevice says "Cover the screen with the lyrics of what plays, over its blurred cover."
+// in the language the app shows.
+//
+// Under the stage row of the lyric style settings, on a phone, a tablet or
+// a TV, as lyricStyleSettingsStageDesc is on a computer.
+func LyricStyleSettingsStageDescDevice() string {
+	return In(i18n.Locale()).LyricStyleSettingsStageDescDevice()
+}
+
+// LyricStyleSettingsStageDescDevice says "Cover the screen with the lyrics of what plays, over its blurred cover."
+// in the language of msgs.
+//
+// Under the stage row of the lyric style settings, on a phone, a tablet or
+// a TV, as lyricStyleSettingsStageDesc is on a computer.
+func (msgs Messages) LyricStyleSettingsStageDescDevice() string {
+	return Catalog.Format(msgs.locale, "lyricStyleSettingsStageDescDevice", nil)
 }
 
 // LyricStyleSettingsStageShow says "show"
@@ -33281,15 +33303,33 @@ func (msgs Messages) LyricsLookOthersBlur() string {
 // LyricsLookOthersDesc says "How the lines of synced lyrics away from the line sung show, in the panel and on the now playing page: as they are, d…"
 // in the language the app shows.
 //
-// Under lyricsLookOthers, in Settings › Playback › Lyrics.
+// Under lyricsLookOthers, in Settings › Playback › Lyrics, on a
+// computer.
 func LyricsLookOthersDesc() string { return In(i18n.Locale()).LyricsLookOthersDesc() }
 
 // LyricsLookOthersDesc says "How the lines of synced lyrics away from the line sung show, in the panel and on the now playing page: as they are, d…"
 // in the language of msgs.
 //
-// Under lyricsLookOthers, in Settings › Playback › Lyrics.
+// Under lyricsLookOthers, in Settings › Playback › Lyrics, on a
+// computer.
 func (msgs Messages) LyricsLookOthersDesc() string {
 	return Catalog.Format(msgs.locale, "lyricsLookOthersDesc", nil)
+}
+
+// LyricsLookOthersDescDevice says "How the lines of synced lyrics away from the line sung show, in the panel and on the now playing page: as they are, d…"
+// in the language the app shows.
+//
+// Under lyricsLookOthers, in Settings › Playback › Lyrics, on a phone,
+// a tablet or a TV, as lyricsLookOthersDesc is on a computer.
+func LyricsLookOthersDescDevice() string { return In(i18n.Locale()).LyricsLookOthersDescDevice() }
+
+// LyricsLookOthersDescDevice says "How the lines of synced lyrics away from the line sung show, in the panel and on the now playing page: as they are, d…"
+// in the language of msgs.
+//
+// Under lyricsLookOthers, in Settings › Playback › Lyrics, on a phone,
+// a tablet or a TV, as lyricsLookOthersDesc is on a computer.
+func (msgs Messages) LyricsLookOthersDescDevice() string {
+	return Catalog.Format(msgs.locale, "lyricsLookOthersDescDevice", nil)
 }
 
 // LyricsLookOthersDim says "Dim"
@@ -35700,12 +35740,36 @@ func (msgs Messages) LyricsTranslatorWaiting(translator string) string {
 
 // LyricsUnisonFirstTip says "Shows the lyrics in Latin letters too. While it's on, the lyrics of the track playing and its video ID go to Unison, …"
 // in the language the app shows.
+//
+// The tip of the switch that shows lyrics in Latin letters too, for
+// languages Unison romanizes first, on a computer.
 func LyricsUnisonFirstTip() string { return In(i18n.Locale()).LyricsUnisonFirstTip() }
 
 // LyricsUnisonFirstTip says "Shows the lyrics in Latin letters too. While it's on, the lyrics of the track playing and its video ID go to Unison, …"
 // in the language of msgs.
+//
+// The tip of the switch that shows lyrics in Latin letters too, for
+// languages Unison romanizes first, on a computer.
 func (msgs Messages) LyricsUnisonFirstTip() string {
 	return Catalog.Format(msgs.locale, "lyricsUnisonFirstTip", nil)
+}
+
+// LyricsUnisonFirstTipDevice says "Shows the lyrics in Latin letters too. While it's on, the lyrics of the track playing and its video ID go to Unison, …"
+// in the language the app shows.
+//
+// The tip of the switch that shows lyrics in Latin letters too, for
+// languages Unison romanizes first, on a phone, a tablet or a TV, as
+// lyricsUnisonFirstTip is on a computer.
+func LyricsUnisonFirstTipDevice() string { return In(i18n.Locale()).LyricsUnisonFirstTipDevice() }
+
+// LyricsUnisonFirstTipDevice says "Shows the lyrics in Latin letters too. While it's on, the lyrics of the track playing and its video ID go to Unison, …"
+// in the language of msgs.
+//
+// The tip of the switch that shows lyrics in Latin letters too, for
+// languages Unison romanizes first, on a phone, a tablet or a TV, as
+// lyricsUnisonFirstTip is on a computer.
+func (msgs Messages) LyricsUnisonFirstTipDevice() string {
+	return Catalog.Format(msgs.locale, "lyricsUnisonFirstTipDevice", nil)
 }
 
 // LyricsVersionNotSynced says "Not synced: the synced lyrics found are of another version of this song."

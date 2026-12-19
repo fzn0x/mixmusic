@@ -10038,6 +10038,13 @@
     }
   },
   "lyricStyleSettingsStageDesc": "Cover the window with the lyrics of what plays, over its blurred cover.",
+  "@lyricStyleSettingsStageDesc": {
+    "description": "Under the stage row of the lyric style settings, on a computer."
+  },
+  "lyricStyleSettingsStageDescDevice": "Cover the screen with the lyrics of what plays, over its blurred cover.",
+  "@lyricStyleSettingsStageDescDevice": {
+    "description": "Under the stage row of the lyric style settings, on a phone, a tablet or a TV, as lyricStyleSettingsStageDesc is on a computer."
+  },
   "lyricStyleSettingsStageShow": "show",
   "lyricsCantLoad": "Lyrics can't be loaded right now. Check your connection, or try again in a moment.",
   "@lyricsCantLoad": {
@@ -10482,7 +10489,11 @@
   },
   "lyricsLookOthersDesc": "How the lines of synced lyrics away from the line sung show, in the panel and on the now playing page: as they are, dimmer and smaller the farther they are, or blurred. Blur can slow down a computer whose graphics card doesn't help draw.",
   "@lyricsLookOthersDesc": {
-    "description": "Under lyricsLookOthers, in Settings › Playback › Lyrics."
+    "description": "Under lyricsLookOthers, in Settings › Playback › Lyrics, on a computer."
+  },
+  "lyricsLookOthersDescDevice": "How the lines of synced lyrics away from the line sung show, in the panel and on the now playing page: as they are, dimmer and smaller the farther they are, or blurred. Blur can slow down a device whose graphics chip doesn't help draw.",
+  "@lyricsLookOthersDescDevice": {
+    "description": "Under lyricsLookOthers, in Settings › Playback › Lyrics, on a phone, a tablet or a TV, as lyricsLookOthersDesc is on a computer."
   },
   "lyricsLookOthersDim": "Dim",
   "@lyricsLookOthersDim": {
@@ -11173,6 +11184,13 @@
     }
   },
   "lyricsUnisonFirstTip": "Shows the lyrics in Latin letters too. While it's on, the lyrics of the track playing and its video ID go to Unison, which has Google romanize them with the vowels their script leaves out; until they come, or when they can't, they're made on this computer.",
+  "@lyricsUnisonFirstTip": {
+    "description": "The tip of the switch that shows lyrics in Latin letters too, for languages Unison romanizes first, on a computer."
+  },
+  "lyricsUnisonFirstTipDevice": "Shows the lyrics in Latin letters too. While it's on, the lyrics of the track playing and its video ID go to Unison, which has Google romanize them with the vowels their script leaves out; until they come, or when they can't, they're made on this device.",
+  "@lyricsUnisonFirstTipDevice": {
+    "description": "The tip of the switch that shows lyrics in Latin letters too, for languages Unison romanizes first, on a phone, a tablet or a TV, as lyricsUnisonFirstTip is on a computer."
+  },
   "lyricsVersionNotSynced": "Not synced: the synced lyrics found are of another version of this song.",
   "@lyricsVersionNotSynced": {
     "description": "Above the lyrics of a track, when the only synced lyrics found are of another version of the song (the original's for an acoustic version) and show without their times."

@@ -6,5 +6,5 @@
   the desktop shows no tray or MixMusic couldn't add its icon, and says menu
   bar on macOS, as the floating lyrics row does. A Nix build says updates
   come with your Nix configuration, and a tarball's copy says to put
-  install.sh beside the file and run it, not the file. Windows' Proxy
-  settings open Windows' proxy page again without a toast (#1291).
+  install.sh beside the file and run it, not the file. Proxy settings on
+  Windows now open Windows' proxy page (#1291).

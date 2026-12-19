@@ -845,15 +845,21 @@ func (s *shell) downloadSettings(c *ui.Context) {
 			}
 		}, "offline")
 		folder, def := st.Folder, s.svc.Downloads.Default()
-		// A phone's downloads folder is MixMusic's own: its path says
-		// nothing, so only a problem shows (#1401).
-		if opensFolders() || st.Problem != "" {
+		// The downloads folder of a phone, a tablet or a TV is MixMusic's
+		// own: its path says nothing, so only a problem or a move shows
+		// (#1401).
+		if opensFolders() || st.Problem != "" || s.movingDownloads {
 			s.rowWith(c, locales.DownloadSettingsFolder(), func() {
 				if opensFolders() {
 					ui.Text(c, folder)
 				}
-				if st.Problem != "" {
+				switch {
+				case st.Problem == "":
+				case opensFolders():
 					ui.Text(c, locales.DownloadSettingsProblem(downloadHold(st)))
+				default:
+					// Without the path before it, the problem is a sentence.
+					ui.Text(c, downloadHold(st))
 				}
 			}, func() {
 				if s.movingDownloads {

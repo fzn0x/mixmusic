@@ -149,9 +149,10 @@ func (s *shell) cacheLocationRows(c *ui.Context) {
 	k := &s.lk
 	folder, def := s.svc.System.CacheFolder(), s.svc.System.DefaultCacheFolder()
 	problem := s.svc.System.CacheProblem()
-	// A phone's cache folder is MixMusic's own, where no file manager goes:
-	// its path says nothing, so only a problem shows (#1401).
-	if !opensFolders() && problem == "" {
+	// The cache folder of a phone, a tablet or a TV is MixMusic's own,
+	// where no file manager goes: its path says nothing, so only a problem
+	// or a move shows (#1401).
+	if !opensFolders() && problem == "" && !s.cache.moving {
 		s.cacheMerge(c)
 		return
 	}
@@ -159,8 +160,13 @@ func (s *shell) cacheLocationRows(c *ui.Context) {
 		if opensFolders() {
 			ui.Text(c, folder)
 		}
-		if problem != "" {
+		switch {
+		case problem == "":
+		case opensFolders():
 			ui.Text(c, locales.CacheSettingsProblem(problem))
+		default:
+			// Without the path before it, the problem is a sentence.
+			ui.Text(c, problem)
 		}
 	}, func() {
 		if s.cache.moving {

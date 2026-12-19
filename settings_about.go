@@ -15,7 +15,8 @@ import (
 func init() { addSettings("about", 10, (*shell).mixmusicSettings) }
 
 // aboutDescriptionWords say what MixMusic is, and on a computer where its
-// data lives: a phone keeps it in a folder no file manager shows (#1401).
+// data lives: a phone, a tablet or a TV keeps it in a folder no file
+// manager shows (#1401).
 func aboutDescriptionWords(dataDir string) string {
 	if onPhone {
 		return locales.AboutDescriptionDevice()

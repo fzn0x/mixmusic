@@ -112,6 +112,30 @@ func TestOrders(t *testing.T) {
 	}
 }
 
+// TestRecentGoesByTheRecordedTime is #1249: the songs with a time come
+// first, the last added first, whatever list keeps them; those without
+// come after, in the order of their lists. A mix's tracks have no time,
+// and a song in two lists came at the earlier of their times.
+func TestRecentGoesByTheRecordedTime(t *testing.T) {
+	at := func(id string, sec int64) media.Track {
+		tr := song(id, "Drive "+id, "X", "")
+		tr.Added = sec * 1000
+		return tr
+	}
+	x := New()
+	x.SetTracks(Part{Key: "liked", Kind: KindLiked}, []media.Track{at("1", 300), song("2", "Drive 2", "X", ""), at("3", 100)})
+	x.SetTracks(Part{Key: "spotify:liked", Kind: KindSaved, Name: "S"}, []media.Track{at("4", 200), song("5", "Drive 5", "X", "")})
+	x.SetTracks(Part{Key: "downloads", Kind: KindDownloaded}, []media.Track{at("3", 900), at("6", 250)})
+	x.SetTracks(Part{Key: "mix", Kind: KindMix}, []media.Track{at("7", 1000), song("8", "Drive 8", "X", "")})
+	hits, _ := x.Tracks(Query{Text: "drive", Order: Recent})
+	// 1:300, 6:250, 4:200, 3:100 (liked at 100, downloaded at 900: the
+	// earlier), then those without a time, as before: by their place in
+	// their lists, the mix's 7 first of its list, then 2, 5 and 8.
+	if got, want := ids(hits), []string{"1", "6", "4", "3", "7", "2", "5", "8"}; !slices.Equal(got, want) {
+		t.Errorf("recent = %v, want %v", got, want)
+	}
+}
+
 func TestItemsAreSearchedByNameAndReplacedByTheirPart(t *testing.T) {
 	x := New()
 	p := Part{Key: "spotify:playlists", Kind: KindPlaylist, Name: "Spotify"}

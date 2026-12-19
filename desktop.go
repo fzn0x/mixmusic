@@ -324,6 +324,9 @@ func buildName(kind string) (name string, ok bool) {
 		return locales.UpdatesBuildAppImage(), true
 	case "flatpak":
 		return locales.UpdatesBuildFlatpak(), true
+	case "nix":
+		// A name of its own, as Flatpak's and Flathub's are.
+		return "Nix", true
 	case "flathub":
 		return locales.UpdatesBuildFlathub(), true
 	case "android":
@@ -513,6 +516,17 @@ func replacing(kind, file string) string {
 			return locales.UpdatesReplaceTv(file)
 		}
 		return locales.UpdatesReplaceApk(file)
+	case "archive":
+		// The tarball and install.sh side by side, as the release's notes
+		// have it, not the tarball run (#1291).
+		if file == "" {
+			return ""
+		}
+		return locales.UpdatesReplaceArchive(file)
+	case "nix":
+		// The store is read-only: the configuration the build came from
+		// updates it (#1291).
+		return locales.UpdatesReplaceNix()
 	}
 	if file == "" {
 		return ""

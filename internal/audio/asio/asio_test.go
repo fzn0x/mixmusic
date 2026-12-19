@@ -72,15 +72,23 @@ func TestSDKNumbers(t *testing.T) {
 		"GetLatencies", "GetBufferSize", "CanSampleRate", "GetSampleRate", "SetSampleRate", "GetClockSources",
 		"SetClockSource", "GetSamplePosition", "GetChannelInfo", "CreateBuffers", "DisposeBuffers",
 		"ControlPanel", "Future", "OutputReady"}
-	vt := reflect.TypeFor[Vtbl]()
-	if vt.NumField() != len(slots) {
-		t.Fatalf("Vtbl has %d slots, want %d", vt.NumField(), len(slots))
-	}
+	ptr := unsafe.Sizeof(uintptr(0))
+	vtbl := make([]field, len(slots))
 	for i, name := range slots {
-		if f := vt.Field(i); f.Name != name || f.Offset != uintptr(i)*unsafe.Sizeof(uintptr(0)) {
-			t.Errorf("slot %d is %s at %d, want %s", i, f.Name, f.Offset, name)
-		}
+		vtbl[i] = field{name, uintptr(i) * ptr}
 	}
+	checkFields(t, reflect.TypeFor[Vtbl](), vtbl)
+	// The structures' fields, in asio.h's order, at the offsets of its
+	// 4-byte packing.
+	checkFields(t, reflect.TypeFor[Callbacks](), []field{ // asio.h:410-443
+		{"BufferSwitch", 0}, {"SampleRateDidChange", ptr}, {"Message", 2 * ptr}, {"BufferSwitchTimeInfo", 3 * ptr},
+	})
+	checkFields(t, reflect.TypeFor[ChannelInfo](), []field{ // asio.h:792-800
+		{"Channel", 0}, {"IsInput", 4}, {"IsActive", 8}, {"ChannelGroup", 12}, {"Type", 16}, {"Name", 20},
+	})
+	checkFields(t, reflect.TypeFor[BufferInfo](), []field{ // asio.h:841-846
+		{"IsInput", 0}, {"ChannelNum", 4}, {"Buffers", 8},
+	})
 	// The selectors of asioMessage (asio.h:448-483).
 	for _, c := range []struct {
 		name      string
@@ -132,6 +140,26 @@ func TestSDKNumbers(t *testing.T) {
 	} {
 		if int32(c.got) != c.want {
 			t.Errorf("%v = %d, want %d", c.got, int32(c.got), c.want)
+		}
+	}
+}
+
+// field is a field of a structure, by its name, at its offset.
+type field struct {
+	name   string
+	offset uintptr
+}
+
+// checkFields checks typ has the fields want, in order.
+func checkFields(t *testing.T, typ reflect.Type, want []field) {
+	t.Helper()
+	if typ.NumField() != len(want) {
+		t.Errorf("%s has %d fields, want %d", typ.Name(), typ.NumField(), len(want))
+		return
+	}
+	for i, w := range want {
+		if f := typ.Field(i); f.Name != w.name || f.Offset != w.offset {
+			t.Errorf("%s's field %d is %s at %d, want %s at %d", typ.Name(), i, f.Name, f.Offset, w.name, w.offset)
 		}
 	}
 }

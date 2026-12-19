@@ -209,7 +209,7 @@ func (r *Reader) request(ctx context.Context, d *download, ready func()) (lost b
 		if stalled(ctx, stall) {
 			err = errStalled
 		}
-		return true, err
+		return !errors.Is(err, errHLS), err
 	}
 	defer res.Body.Close()
 	r.mu.Lock()

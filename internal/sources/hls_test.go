@@ -252,6 +252,49 @@ func TestReaderHLSByteRangeAndMaster(t *testing.T) {
 			}
 		})
 	}
+	t.Run("muxed default audio", func(t *testing.T) {
+		var requested []string
+		var mu sync.Mutex
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			mu.Lock()
+			requested = append(requested, r.URL.Path)
+			mu.Unlock()
+			switch r.URL.Path {
+			case "/master.m3u8":
+				w.Header().Set("Content-Type", "application/vnd.apple.mpegurl")
+				io.WriteString(w, strings.Join([]string{
+					"#EXTM3U",
+					`#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="Main",DEFAULT=YES`,
+					`#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="Alt",DEFAULT=NO,URI="alt.m3u8"`,
+					`#EXT-X-STREAM-INF:BANDWIDTH=160000,AUDIO="a"`,
+					"video-hi.m3u8",
+				}, "\n"))
+			case "/video-hi.m3u8":
+				w.Header().Set("Content-Type", "application/vnd.apple.mpegurl")
+				io.WriteString(w, "#EXTM3U\n#EXTINF:1,\nmain.mp3\n#EXT-X-ENDLIST\n")
+			case "/main.mp3":
+				w.Write([]byte("muxed-audio"))
+			case "/alt.m3u8":
+				http.Error(w, "picked alt instead of muxed default", http.StatusBadRequest)
+			default:
+				http.NotFound(w, r)
+			}
+		}))
+		defer srv.Close()
+
+		r := open(t, Stream{URL: srv.URL + "/master.m3u8"}, Options{})
+		got, err := io.ReadAll(r)
+		if err != nil || string(got) != "muxed-audio" {
+			t.Fatalf("got %q (%v), want muxed-audio", got, err)
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		for _, p := range requested {
+			if p == "/alt.m3u8" {
+				t.Errorf("requested alternate audio rendition %q instead of muxed default", p)
+			}
+		}
+	})
 }
 
 func TestReaderHLSCredentialIsolationAndSameOrigin(t *testing.T) {
@@ -359,6 +402,7 @@ func TestReaderHLSRejections(t *testing.T) {
 		{"empty", "#EXTM3U\n#EXT-X-ENDLIST\n", "no segments"},
 		{"switching map", "#EXTM3U\n#EXT-X-MAP:URI=\"i1.mp4\"\n#EXTINF:1,\na.m4s\n#EXT-X-MAP:URI=\"i2.mp4\"\n#EXTINF:1,\nb.m4s\n#EXT-X-ENDLIST\n", "switch initialization"},
 		{"nested master", "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=128000\nchild.m3u8\n", "nested master"},
+		{"byte range overflow", "#EXTM3U\n#EXT-X-BYTERANGE:10@9223372036854775805\na.mp4\n#EXT-X-ENDLIST\n", "overflows"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -449,6 +493,77 @@ func TestReaderHLSRejections(t *testing.T) {
 		_, err := Open(context.Background(), client, Stream{URL: "https://api.test/list.m3u8"}, Options{})
 		if err == nil || !strings.Contains(err.Error(), "scheme isn't allowed") {
 			t.Fatalf("err = %v, want scheme rejection", err)
+		}
+	})
+
+	t.Run("oversized 200 byte range discard", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/p.m3u8" {
+				w.Header().Set("Content-Type", "application/vnd.apple.mpegurl")
+				io.WriteString(w, "#EXTM3U\n#EXT-X-BYTERANGE:10@600000000\nall.mp4\n#EXT-X-ENDLIST\n")
+				return
+			}
+			w.Write([]byte("0123456789"))
+		}))
+		defer srv.Close()
+		start := time.Now()
+		_, err := Open(context.Background(), http.DefaultClient, Stream{URL: srv.URL + "/p.m3u8"}, Options{})
+		if err == nil || !strings.Contains(err.Error(), "byte-range fallback exceeds") {
+			t.Fatalf("err = %v, want byte-range fallback cap", err)
+		}
+		if d := time.Since(start); d > 500*time.Millisecond {
+			t.Errorf("oversized discard took %v, expected immediate failure", d)
+		}
+	})
+
+	t.Run("range jump redirect downgrade fails fast", func(t *testing.T) {
+		data := audio(2 << 20)
+		var calls int
+		var mu sync.Mutex
+		client := &http.Client{Transport: roundTrip(func(req *http.Request) (*http.Response, error) {
+			mu.Lock()
+			calls++
+			mu.Unlock()
+			if req.Header.Get("Range") != "" {
+				return &http.Response{
+					StatusCode: http.StatusFound,
+					Header:     http.Header{"Location": {"http://evil.test/song.flac"}},
+					Body:       io.NopCloser(strings.NewReader("")),
+					Request:    req,
+				}, nil
+			}
+			return &http.Response{
+				StatusCode:    http.StatusOK,
+				Header:        http.Header{"Content-Type": {"audio/flac"}, "Accept-Ranges": {"bytes"}},
+				ContentLength: int64(len(data)),
+				Body:          io.NopCloser(bytes.NewReader(data)),
+				Request:       req,
+			}, nil
+		})}
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		r, err := Open(ctx, client, Stream{URL: "https://api.test/song.flac", Original: true}, Options{})
+		if err != nil {
+			t.Fatalf("Open: %v", err)
+		}
+		defer r.Close()
+		if _, err := r.Seek(1<<20+512<<10, io.SeekStart); err != nil {
+			t.Fatal(err)
+		}
+		start := time.Now()
+		buf := make([]byte, 8)
+		_, err = r.Read(buf)
+		if err == nil || !strings.Contains(err.Error(), "isn't allowed") {
+			t.Fatalf("Read err = %v, want redirect rejection", err)
+		}
+		if d := time.Since(start); d > 500*time.Millisecond {
+			t.Errorf("range redirect downgrade took %v, expected no retries", d)
+		}
+		mu.Lock()
+		gotCalls := calls
+		mu.Unlock()
+		if gotCalls != 2 {
+			t.Errorf("calls = %d, want 2 (initial + single range jump)", gotCalls)
 		}
 	})
 }

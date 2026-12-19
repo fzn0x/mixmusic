@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"mime"
 	"net/http"
 	"net/url"
@@ -144,7 +145,7 @@ func (r *Reader) downloadHLS(ctx context.Context, d *download, ready func(), ini
 		if err != nil || !validScheme(mediaURL, requireHTTPS) {
 			return fmt.Errorf("%w: invalid media playlist URL", errHLS)
 		}
-		data, finalURL, err := r.fetchHLSPart(ctx, client, initialURL, hlsPart{uri: parsed.master}, maxHLSPlaylist)
+		data, finalURL, _, err := r.fetchHLSPart(ctx, client, initialURL, hlsPart{uri: parsed.master}, maxHLSPlaylist, 0)
 		if err != nil {
 			return err
 		}
@@ -166,12 +167,15 @@ func (r *Reader) downloadHLS(ctx context.Context, d *download, ready func(), ini
 	parts = append(parts, parsed.segments...)
 
 	var total int64
+	var discarded int64
 	answered := false
 	for i, part := range parts {
-		data, _, err := r.fetchHLSPart(ctx, client, initialURL, part, maxHLSSegmentBytes)
+		maxDiscard := maxHLSBytes - total - discarded
+		data, _, discardedNow, err := r.fetchHLSPart(ctx, client, initialURL, part, maxHLSSegmentBytes, maxDiscard)
 		if err != nil {
 			return err
 		}
+		discarded += discardedNow
 		total += int64(len(data))
 		if total > maxHLSBytes {
 			return fmt.Errorf("%w: stream is larger than %d MB", errHLS, maxHLSBytes>>20)
@@ -199,33 +203,36 @@ func (r *Reader) downloadHLS(ctx context.Context, d *download, ready func(), ini
 // fetchHLSPart fetches one playlist, initialization map, or segment with
 // stall timeout and retries for transient errors. Authorize runs only when
 // the target shares origin with initialURL.
-func (r *Reader) fetchHLSPart(ctx context.Context, client *http.Client, initialURL *url.URL, part hlsPart, limit int64) ([]byte, *url.URL, error) {
+func (r *Reader) fetchHLSPart(ctx context.Context, client *http.Client, initialURL *url.URL, part hlsPart, limit, maxDiscard int64) ([]byte, *url.URL, int64, error) {
 	var err error
+	var totalDiscarded int64
 	for try := 0; ; try++ {
 		var data []byte
 		var finalURL *url.URL
 		var lost bool
-		data, finalURL, lost, err = r.requestHLSPart(ctx, client, initialURL, part, limit)
+		var discarded int64
+		data, finalURL, discarded, lost, err = r.requestHLSPart(ctx, client, initialURL, part, limit, maxDiscard-totalDiscarded)
+		totalDiscarded += discarded
 		if err == nil {
-			return data, finalURL, nil
+			return data, finalURL, totalDiscarded, nil
 		}
 		if ctx.Err() != nil || !lost || try == reconnectTries {
-			return nil, nil, err
+			return nil, nil, totalDiscarded, err
 		}
 		select {
 		case <-time.After(time.Duration(try+1) * time.Second):
 		case <-ctx.Done():
-			return nil, nil, ctx.Err()
+			return nil, nil, totalDiscarded, ctx.Err()
 		}
 	}
 }
 
-func (r *Reader) requestHLSPart(ctx context.Context, client *http.Client, initialURL *url.URL, part hlsPart, limit int64) ([]byte, *url.URL, bool, error) {
+func (r *Reader) requestHLSPart(ctx context.Context, client *http.Client, initialURL *url.URL, part hlsPart, limit, maxDiscard int64) ([]byte, *url.URL, int64, bool, error) {
 	pctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	req, err := http.NewRequestWithContext(pctx, http.MethodGet, part.uri, nil)
 	if err != nil {
-		return nil, nil, false, err
+		return nil, nil, 0, false, err
 	}
 	if r.s.Authorize != nil && sameOrigin(req.URL, initialURL) {
 		r.s.Authorize(req)
@@ -241,47 +248,53 @@ func (r *Reader) requestHLSPart(ctx context.Context, client *http.Client, initia
 		if stalled(pctx, stall) {
 			err = errStalled
 		}
-		return nil, nil, !errors.Is(err, errHLS), err
+		return nil, nil, 0, !errors.Is(err, errHLS), err
 	}
 	defer res.Body.Close()
 	sr := stallResetReader{r: res.Body, stall: stall}
 	switch res.StatusCode {
 	case http.StatusPartialContent:
 		if part.rangeLen <= 0 {
-			return nil, nil, false, &StatusError{Status: res.StatusCode}
+			return nil, nil, 0, false, &StatusError{Status: res.StatusCode}
 		}
 		start, _, ok := contentRange(res.Header.Get("Content-Range"))
 		if !ok || start != part.rangeStart {
-			return nil, nil, false, &StatusError{Status: res.StatusCode}
+			return nil, nil, 0, false, &StatusError{Status: res.StatusCode}
 		}
 		if part.rangeLen > limit {
-			return nil, nil, false, fmt.Errorf("%w: segment is larger than %d MB", errHLS, limit>>20)
+			return nil, nil, 0, false, fmt.Errorf("%w: segment is larger than %d MB", errHLS, limit>>20)
 		}
 		data, rerr := io.ReadAll(io.LimitReader(sr, part.rangeLen+1))
 		if rerr != nil {
 			if stalled(pctx, stall) {
 				rerr = errStalled
 			}
-			return nil, nil, true, rerr
+			return nil, nil, 0, true, rerr
 		}
 		if int64(len(data)) != part.rangeLen {
-			return nil, nil, true, io.ErrUnexpectedEOF
+			return nil, nil, 0, true, io.ErrUnexpectedEOF
 		}
-		return data, res.Request.URL, false, nil
+		return data, res.Request.URL, 0, false, nil
 	case http.StatusOK:
 		if part.rangeLen > 0 {
 			if part.rangeLen > limit {
-				return nil, nil, false, fmt.Errorf("%w: segment is larger than %d MB", errHLS, limit>>20)
+				return nil, nil, 0, false, fmt.Errorf("%w: segment is larger than %d MB", errHLS, limit>>20)
+			}
+			if part.rangeStart > maxDiscard {
+				return nil, nil, 0, false, fmt.Errorf("%w: byte-range fallback exceeds %d MB", errHLS, maxHLSBytes>>20)
 			}
 			if res.ContentLength >= 0 && res.ContentLength < part.rangeStart+part.rangeLen {
-				return nil, nil, true, io.ErrUnexpectedEOF
+				return nil, nil, 0, true, io.ErrUnexpectedEOF
 			}
+			var discarded int64
 			if part.rangeStart > 0 {
-				if _, rerr := io.CopyN(io.Discard, sr, part.rangeStart); rerr != nil {
+				var rerr error
+				discarded, rerr = io.CopyN(io.Discard, sr, part.rangeStart)
+				if rerr != nil {
 					if stalled(pctx, stall) {
 						rerr = errStalled
 					}
-					return nil, nil, true, rerr
+					return nil, nil, discarded, true, rerr
 				}
 			}
 			data, rerr := io.ReadAll(io.LimitReader(sr, part.rangeLen))
@@ -289,26 +302,26 @@ func (r *Reader) requestHLSPart(ctx context.Context, client *http.Client, initia
 				if stalled(pctx, stall) {
 					rerr = errStalled
 				}
-				return nil, nil, true, rerr
+				return nil, nil, discarded, true, rerr
 			}
 			if int64(len(data)) != part.rangeLen {
-				return nil, nil, true, io.ErrUnexpectedEOF
+				return nil, nil, discarded, true, io.ErrUnexpectedEOF
 			}
-			return data, res.Request.URL, false, nil
+			return data, res.Request.URL, discarded, false, nil
 		}
 		data, rerr := io.ReadAll(io.LimitReader(sr, limit+1))
 		if rerr != nil {
 			if stalled(pctx, stall) {
 				rerr = errStalled
 			}
-			return nil, nil, true, rerr
+			return nil, nil, 0, true, rerr
 		}
 		if int64(len(data)) > limit {
-			return nil, nil, false, fmt.Errorf("%w: segment is larger than %d MB", errHLS, limit>>20)
+			return nil, nil, 0, false, fmt.Errorf("%w: segment is larger than %d MB", errHLS, limit>>20)
 		}
-		return data, res.Request.URL, false, nil
+		return data, res.Request.URL, 0, false, nil
 	default:
-		return nil, nil, false, &StatusError{Status: res.StatusCode}
+		return nil, nil, 0, false, &StatusError{Status: res.StatusCode}
 	}
 }
 
@@ -358,10 +371,14 @@ func parseHLSPlaylist(text string, base *url.URL, requireHTTPS bool) (hlsParsed,
 			case "#EXT-X-MEDIA":
 				isMaster = true
 				attrs := hlsAttributes(value)
-				if attrs["TYPE"] == "AUDIO" && attrs["URI"] != "" {
-					uri, err := resolveHLSURL(base, attrs["URI"], requireHTTPS)
-					if err != nil {
-						return hlsParsed{}, err
+				if attrs["TYPE"] == "AUDIO" {
+					var uri string
+					if attrs["URI"] != "" {
+						var err error
+						uri, err = resolveHLSURL(base, attrs["URI"], requireHTTPS)
+						if err != nil {
+							return hlsParsed{}, err
+						}
 					}
 					audioTracks = append(audioTracks, audioRendition{
 						groupID:   attrs["GROUP-ID"],
@@ -434,6 +451,9 @@ func parseHLSPlaylist(text string, base *url.URL, requireHTTPS bool) (hlsParsed,
 					return hlsParsed{}, fmt.Errorf("%w: byte range has no offset", errHLS)
 				}
 				part.rangeLen = pendingRange.length
+				if part.rangeStart > math.MaxInt64-part.rangeLen {
+					return hlsParsed{}, fmt.Errorf("%w: byte range overflows", errHLS)
+				}
 				lastRangeEnd[uri] = part.rangeStart + part.rangeLen
 				pendingRange = nil
 			}
@@ -458,9 +478,12 @@ func parseHLSPlaylist(text string, base *url.URL, requireHTTPS bool) (hlsParsed,
 						continue
 					}
 					if a.isDefault {
-						return hlsParsed{master: a.uri}, nil
+						if a.uri != "" {
+							return hlsParsed{master: a.uri}, nil
+						}
+						return hlsParsed{master: best.uri}, nil
 					}
-					if pick == "" {
+					if pick == "" && a.uri != "" {
 						pick = a.uri
 					}
 				}
@@ -472,6 +495,9 @@ func parseHLSPlaylist(text string, base *url.URL, requireHTTPS bool) (hlsParsed,
 		}
 		var pick string
 		for _, a := range audioTracks {
+			if a.uri == "" {
+				continue
+			}
 			if a.isDefault {
 				return hlsParsed{master: a.uri}, nil
 			}
@@ -505,6 +531,9 @@ func parseHLSByteRange(s string) (hlsRange, error) {
 		off, err := strconv.ParseInt(offStr, 10, 64)
 		if err != nil || off < 0 {
 			return hlsRange{}, fmt.Errorf("%w: invalid byte range offset", errHLS)
+		}
+		if off > math.MaxInt64-length {
+			return hlsRange{}, fmt.Errorf("%w: byte range overflows", errHLS)
 		}
 		out.offset = off
 		out.hasOffset = true

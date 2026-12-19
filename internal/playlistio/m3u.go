@@ -159,3 +159,24 @@ func stem(path string) string {
 	}
 	return name
 }
+
+// locationPath is the file a table's Location cell names: a path, a
+// file:// URL, or, as iTunes of Mac systems before OS X 10.9 wrote them, a
+// path of colons that starts with the volume's name, "Macintosh HD:Users:
+// me:Music:song.mp3", which reads as the path of the startup volume. A
+// cell that isn't a file's gives "".
+func locationPath(cell string) string {
+	cell = strings.TrimSpace(cell)
+	switch {
+	case cell == "":
+		return ""
+	case strings.HasPrefix(strings.ToLower(cell), "file:"), strings.HasPrefix(cell, "/"), windowsPath.MatchString(cell):
+		return ResolvePath("", cell)
+	case strings.ContainsAny(cell, `/\`):
+		return ""
+	}
+	if _, rest, ok := strings.Cut(cell, ":"); ok && rest != "" {
+		return ResolvePath("", "/"+strings.ReplaceAll(rest, ":", "/"))
+	}
+	return ""
+}

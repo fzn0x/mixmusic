@@ -16,7 +16,8 @@ import (
 // Decode reads the text of a file: UTF-8, with a byte order mark or
 // without; UTF-16 of either order, with a mark or without one; else the
 // code page of Windows the computer uses, or Windows-1252 off Windows,
-// as spreadsheets save CSV files there.
+// as spreadsheets save CSV files there; but Mac OS Roman for a file whose
+// lines end with a carriage return alone, as the Music app's Plain Text.
 func Decode(data []byte) string {
 	switch {
 	case bytes.HasPrefix(data, []byte{0xEF, 0xBB, 0xBF}):
@@ -31,6 +32,11 @@ func Decode(data []byte) string {
 	}
 	if utf8.Valid(data) {
 		return string(data)
+	}
+	if bytes.IndexByte(data, '\r') >= 0 && bytes.IndexByte(data, '\n') < 0 {
+		// Lines that end with a carriage return alone are a Mac's: the
+		// Music app's Plain Text export is Mac OS Roman.
+		return decodeWith(charmap.Macintosh, data)
 	}
 	return decodeWith(codePage(systemCodePage()), data)
 }

@@ -305,7 +305,7 @@ func objects(name string, arr []any) ([]List, []*Table, error) {
 		rows = append(rows, row)
 	}
 	t := &Table{Name: name, Rows: rows, Header: -1}
-	if fields, millis := fieldsOf(keys); slices.ContainsFunc(fields, func(f Field) bool {
+	if fields, millis := fieldsOf(keys, false); slices.ContainsFunc(fields, func(f Field) bool {
 		return f == FieldTitle || f == FieldVideoID || f == FieldURL || f == FieldSpotifyURI
 	}) {
 		t.Header, t.Fields, t.millis = 0, fields, millis

@@ -458,6 +458,57 @@ func TestPlaylistImportFiles(t *testing.T) {
 	}
 }
 
+// TestPlaylistImportFileNameAlone doesn't take a file of another computer
+// for the song its name shares: Apple names the files "01 Intro.m4a" on
+// every album, so a list's other song by another artist isn't that file.
+func TestPlaylistImportFileNameAlone(t *testing.T) {
+	a, _ := localApp(t)
+	scanned(t, a)
+	im := (&Collection{a}).Imports()
+	im.UseServices(ImportServices{Search: &fakeImportYT{fail: errors.New("no network in this test")}})
+	list := "#EXTM3U\n#EXTINF:100,Somebody Else - Another Song\nD:\\Elsewhere\\Shore\\01 Slow Tide.flac\n" +
+		"#EXTINF:100,\\\\attacker.example\\share\\a.flac\n\\\\attacker.example\\share\\01 Slow Tide.flac\n"
+	if _, err := im.Open([]string{writeImportFile(t, t.TempDir(), "names.m3u", list)}); err != nil {
+		t.Fatal(err)
+	}
+	untilStep(t, im, ImportReview)
+	for k, r := range im.Lists()[0].Rows {
+		if r.State == ImportSure && r.Track != nil && r.Track.Source == media.SourceFile && k == 0 {
+			t.Errorf("row %d is sure: %+v", k, r)
+		}
+	}
+}
+
+// TestPlaylistImportNeverStatsShares keeps a list from making this
+// computer call another's server: a Location that is a network share is
+// never looked at, while a path of this computer is.
+func TestPlaylistImportNeverStatsShares(t *testing.T) {
+	a, _ := localApp(t)
+	var asked []string
+	old := statPath
+	statPath = func(p string) (os.FileInfo, error) {
+		asked = append(asked, p)
+		return old(p)
+	}
+	t.Cleanup(func() { statPath = old })
+	lib := &importLibrary{}
+	for _, loc := range []string{`\\host\share\x.mp3`, "file://host/share/x.mp3", "//host/share/x.mp3"} {
+		p := loc
+		if strings.HasPrefix(loc, "file:") {
+			p = playlistio.ResolvePath("", loc)
+		}
+		a.importPath(lib, p)
+	}
+	if len(asked) != 0 {
+		t.Fatalf("a share was looked at: %q", asked)
+	}
+	here := filepath.Join(t.TempDir(), "x.mp3")
+	a.importPath(lib, here)
+	if len(asked) != 1 || asked[0] != here {
+		t.Errorf("a path of this computer was looked at as %q", asked)
+	}
+}
+
 // TestPlaylistImportRefuses tells the files it couldn't read, and refuses more
 // than 100 at once.
 func TestPlaylistImportRefuses(t *testing.T) {

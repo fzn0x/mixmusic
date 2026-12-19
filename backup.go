@@ -287,7 +287,7 @@ func partAbout(p backup.Part) string {
 	case backup.Library:
 		return locales.BackupPartLibraryAbout()
 	case backup.Settings:
-		return locales.BackupPartSettingsAbout()
+		return deviceWords(locales.BackupPartSettingsAbout, locales.BackupPartSettingsAboutDevice)
 	case backup.Addons:
 		return locales.BackupPartAddonsAbout()
 	case backup.Queue:
@@ -324,7 +324,9 @@ func (s *shell) backupDialogs(c *ui.Context) {
 	s.backupDialog(c)
 	s.restoreDialog(c)
 	b := &s.backups
-	if s.confirm(c, "backup-undo", &b.undoing, locales.BackupUndoConfirmTitle(), locales.BackupUndoConfirm(), locales.BackupUndoGo()) {
+	if s.confirm(c, "backup-undo", &b.undoing, locales.BackupUndoConfirmTitle(),
+		deviceWords(locales.BackupUndoConfirm, locales.BackupUndoConfirmDevice),
+		deviceWords(locales.BackupUndoGo, locales.BackupUndoGoDevice)) {
 		go func() {
 			err := s.a.Backups().StageUndo()
 			s.update(func() {
@@ -384,7 +386,7 @@ func (s *shell) backupDialog(c *ui.Context) {
 			s.partBox(c, "backup-part-"+string(p), partName(p), partAbout(p), &on, nil)
 			b.parts[p] = on
 		}
-		ui.Text(c, locales.BackupNever()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(540)
+		ui.Text(c, deviceWords(locales.BackupNever, locales.BackupNeverDevice)).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(540)
 		ui.Text(c, locales.BackupPrivate()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(540)
 	}, func() {
 		if s.dialogButton(c, "backup-cancel", locales.ShortcutsCancel(), false).Clicked() {
@@ -583,7 +585,7 @@ func (s *shell) restoreDialog(c *ui.Context) {
 						}
 					})
 			case backup.Settings:
-				s.partBox(c, "restore-part-settings", partName(p), locales.BackupRestoreSettingsAbout(), &on, nil)
+				s.partBox(c, "restore-part-settings", partName(p), deviceWords(locales.BackupRestoreSettingsAbout, locales.BackupRestoreSettingsAboutDevice), &on, nil)
 			case backup.Addons:
 				s.partBox(c, "restore-part-addons", partName(p), locales.BackupRestoreAddons(n.Addons), &on, nil)
 			case backup.Queue:
@@ -602,7 +604,7 @@ func (s *shell) restoreDialog(c *ui.Context) {
 		if len(r.Moved) > 0 && len(r.Here) > 0 && (ticked(backup.Library) || ticked(backup.Queue)) {
 			s.restoreFolders(c, r)
 		}
-		ui.Text(c, locales.BackupRestoreWarning()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(580)
+		ui.Text(c, deviceWords(locales.BackupRestoreWarning, locales.BackupRestoreWarningDevice)).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(580)
 	}, func() {
 		if s.dialogButton(c, "restore-cancel", locales.ShortcutsCancel(), false).Clicked() {
 			b.restoring = false
@@ -611,7 +613,7 @@ func (s *shell) restoreDialog(c *ui.Context) {
 		for _, p := range backup.Parts {
 			some = some || p != backup.Downloads && ticked(p)
 		}
-		label := locales.BackupRestoreGo()
+		label := deviceWords(locales.BackupRestoreGo, locales.BackupRestoreGoDevice)
 		if b.staging && !onPhone {
 			label = locales.BackupRestarting()
 		}

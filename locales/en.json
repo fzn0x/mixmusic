@@ -1975,7 +1975,11 @@
   },
   "backupNever": "Never in a backup: your sign-ins, remote control's pairings, the scrobbles still to send, the index of your music, yt-dlp, the cache, the logs and any audio.",
   "@backupNever": {
-    "description": "the Back up MixMusic dialog, which ticks what a backup holds: under the parts, what no backup holds."
+    "description": "the Back up MixMusic dialog, which ticks what a backup holds: under the parts, what no backup holds, on a computer."
+  },
+  "backupNeverDevice": "Never in a backup: your sign-ins, remote control's pairings, the scrobbles still to send, the index of your music, the cache, the logs and any audio.",
+  "@backupNeverDevice": {
+    "description": "the Back up MixMusic dialog, which ticks what a backup holds: under the parts, what no backup holds, on a phone, a tablet or a TV."
   },
   "backupNoFolder": "no folder is chosen for the backups",
   "@backupNoFolder": {
@@ -2027,7 +2031,11 @@
   },
   "backupPartSettingsAbout": "A restore keeps the folders, yt-dlp, colours and devices of the computer it's restored on.",
   "@backupPartSettingsAbout": {
-    "description": "the Back up MixMusic dialog, which ticks what a backup holds: what becomes of the Settings part, under its box."
+    "description": "the Back up MixMusic dialog, which ticks what a backup holds: what becomes of the Settings part, under its box, on a computer."
+  },
+  "backupPartSettingsAboutDevice": "A restore keeps the output device, Spotify device and network settings of the device it's restored on.",
+  "@backupPartSettingsAboutDevice": {
+    "description": "the Back up MixMusic dialog, which ticks what a backup holds: what becomes of the Settings part, under its box, on a phone, a tablet or a TV."
   },
   "backupPhoneRestart": "Close MixMusic in your recent apps and open it again to finish restoring.",
   "@backupPhoneRestart": {
@@ -2057,9 +2065,9 @@
   "@backupRestoreAbout": {
     "description": "Settings › Desktop › Backups: what the Restore row does, under its title."
   },
-  "backupRestoreAboutPhone": "Brings back what a backup holds, in place of what's here. You choose the backup file in your phone's list of places, such as your cloud drive.",
+  "backupRestoreAboutPhone": "Brings back what a backup holds, in place of what's here. You choose the backup file in this device's list of places, such as your cloud drive.",
   "@backupRestoreAboutPhone": {
-    "description": "Settings › About › Backups, on a phone: what the Restore row does, under its title."
+    "description": "Settings › About › Backups, on a phone, a tablet or a TV: what the Restore row does, under its title."
   },
   "backupRestoreAddons": "{count, plural, one {# add-on} other {# add-ons}}. Plugins come back switched off, to be trusted again.",
   "@backupRestoreAddons": {
@@ -2166,7 +2174,11 @@
   },
   "backupRestoreGo": "Restore and restart",
   "@backupRestoreGo": {
-    "description": "The button of the Restore a backup dialog, which previews a backup before it's restored: it restores the parts ticked and restarts MixMusic."
+    "description": "The button of the Restore a backup dialog, which previews a backup before it's restored: it restores the parts ticked and restarts MixMusic, on a computer."
+  },
+  "backupRestoreGoDevice": "Restore",
+  "@backupRestoreGoDevice": {
+    "description": "The button of the Restore a backup dialog, which previews a backup before it's restored: it restores the parts ticked, on a phone, a tablet or a TV, which don't restart MixMusic."
   },
   "backupRestoreLibraryHolds": "{liked, plural, one {# liked song} other {# liked songs}}, {disliked, plural, one {# dislike} other {# dislikes}}, {mixes, plural, one {# mix} other {# mixes}}, {plays, plural, one {# play} other {# plays}}, {artists, plural, one {# followed artist} other {# followed artists}} and {podcasts, plural, one {# followed podcast} other {# followed podcasts}}",
   "@backupRestoreLibraryHolds": {
@@ -2211,7 +2223,11 @@
   },
   "backupRestoreSettingsAbout": "This computer keeps its folders of downloads, music and backups, its yt-dlp and JavaScript runtime, its colours, its output device and its Spotify device.",
   "@backupRestoreSettingsAbout": {
-    "description": "the Restore a backup dialog, which previews a backup before it's restored: what stays of this computer's settings, under the Settings box."
+    "description": "the Restore a backup dialog, which previews a backup before it's restored: what stays of this computer's settings, under the Settings box, on a computer."
+  },
+  "backupRestoreSettingsAboutDevice": "This device keeps its output device, its Spotify device and its network settings.",
+  "@backupRestoreSettingsAboutDevice": {
+    "description": "the Restore a backup dialog, which previews a backup before it's restored: what stays of this device's settings, under the Settings box, on a phone, a tablet or a TV."
   },
   "backupRestoreTitle": "Restore",
   "@backupRestoreTitle": {
@@ -2219,7 +2235,11 @@
   },
   "backupRestoreWarning": "What you tick replaces what's on this computer, and MixMusic restarts to swap it in. Sign-ins aren't in a backup: on another computer, sign in again.",
   "@backupRestoreWarning": {
-    "description": "the Restore a backup dialog, which previews a backup before it's restored: above its buttons."
+    "description": "the Restore a backup dialog, which previews a backup before it's restored: above its buttons, on a computer."
+  },
+  "backupRestoreWarningDevice": "What you tick replaces what's on this device. Close MixMusic and open it again to swap it in. Sign-ins aren't in a backup: on another device, sign in again.",
+  "@backupRestoreWarningDevice": {
+    "description": "the Restore a backup dialog, which previews a backup before it's restored: above its buttons, on a phone, a tablet or a TV, which don't restart MixMusic."
   },
   "backupRestored": "Restored the backup of {time, date, ::yMMMd}",
   "@backupRestored": {
@@ -2284,7 +2304,11 @@
   },
   "backupUndoConfirm": "MixMusic puts back what the restore replaced, as it was then, and restarts. What changed in it since goes.",
   "@backupUndoConfirm": {
-    "description": "The text of the dialog that asks before the last restore is undone."
+    "description": "The text of the dialog that asks before the last restore is undone, on a computer."
+  },
+  "backupUndoConfirmDevice": "MixMusic puts back what the restore replaced, as it was then. Close MixMusic and open it again to swap it in. What changed in it since goes.",
+  "@backupUndoConfirmDevice": {
+    "description": "The text of the dialog that asks before the last restore is undone, on a phone, a tablet or a TV."
   },
   "backupUndoConfirmTitle": "Undo the last restore?",
   "@backupUndoConfirmTitle": {
@@ -2301,7 +2325,11 @@
   },
   "backupUndoGo": "Undo and restart",
   "@backupUndoGo": {
-    "description": "The button of the dialog that asks before the last restore is undone, which undoes it and restarts MixMusic."
+    "description": "The button of the dialog that asks before the last restore is undone, which undoes it and restarts MixMusic, on a computer."
+  },
+  "backupUndoGoDevice": "Undo",
+  "@backupUndoGoDevice": {
+    "description": "The button of the dialog that asks before the last restore is undone, on a phone, a tablet or a TV, where MixMusic does not restart itself."
   },
   "backupUndoTitle": "Undo the last restore",
   "@backupUndoTitle": {
@@ -11393,9 +11421,23 @@
     }
   },
   "memoryHeapAbout": "Saves where MixMusic's Go code holds memory now, as heap-<time>.pprof beside memory.log. The newest five are kept.",
+  "@memoryHeapAbout": {
+    "description": "Settings › About › Memory use: what Heap profile does, under its title, on a computer."
+  },
+  "memoryHeapAboutDevice": "Saves where MixMusic's Go code holds memory now, as heap-<time>.pprof, and offers it to the save picker. The newest five are kept.",
+  "@memoryHeapAboutDevice": {
+    "description": "Settings › About › Memory use: what Heap profile does, under its title, on a phone, a tablet or a TV, which have no logs folder to open."
+  },
   "memoryHeapTitle": "Heap profile",
   "memoryOpenLogs": "open logs folder",
   "memoryRecordAbout": "Writes how MixMusic uses its memory to memory.log in the logs folder, once a minute, and saves a heap profile there once it passes 1 GB, for a report of a problem. They hold only how MixMusic uses its memory, nothing of your music or accounts. It's off again at the next start.",
+  "@memoryRecordAbout": {
+    "description": "Settings › About › Memory use: what Record memory use does, under its title, on a computer."
+  },
+  "memoryRecordAboutDevice": "Writes how MixMusic uses its memory to memory.log, once a minute, and saves a heap profile once it passes 1 GB, for a report of a problem. They hold only how MixMusic uses its memory, nothing of your music or accounts. Save the memory log below to share it. It's off again at the next start.",
+  "@memoryRecordAboutDevice": {
+    "description": "Settings › About › Memory use: what Record memory use does, under its title, on a phone, a tablet or a TV, which have no logs folder to open."
+  },
   "memoryRecordTitle": "Record memory use",
   "memorySaveHeap": "save a heap profile",
   "memorySaveLog": "save the memory log",

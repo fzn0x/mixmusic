@@ -6900,16 +6900,32 @@ func (msgs Messages) BackupKeepTitle() string {
 // in the language the app shows.
 //
 // the Back up MixMusic dialog, which ticks what a backup holds: under the
-// parts, what no backup holds.
+// parts, what no backup holds, on a computer.
 func BackupNever() string { return In(i18n.Locale()).BackupNever() }
 
 // BackupNever says "Never in a backup: your sign-ins, remote control's pairings, the scrobbles still to send, the index of your music, yt…"
 // in the language of msgs.
 //
 // the Back up MixMusic dialog, which ticks what a backup holds: under the
-// parts, what no backup holds.
+// parts, what no backup holds, on a computer.
 func (msgs Messages) BackupNever() string {
 	return Catalog.Format(msgs.locale, "backupNever", nil)
+}
+
+// BackupNeverDevice says "Never in a backup: your sign-ins, remote control's pairings, the scrobbles still to send, the index of your music, th…"
+// in the language the app shows.
+//
+// the Back up MixMusic dialog, which ticks what a backup holds: under the
+// parts, what no backup holds, on a phone, a tablet or a TV.
+func BackupNeverDevice() string { return In(i18n.Locale()).BackupNeverDevice() }
+
+// BackupNeverDevice says "Never in a backup: your sign-ins, remote control's pairings, the scrobbles still to send, the index of your music, th…"
+// in the language of msgs.
+//
+// the Back up MixMusic dialog, which ticks what a backup holds: under the
+// parts, what no backup holds, on a phone, a tablet or a TV.
+func (msgs Messages) BackupNeverDevice() string {
+	return Catalog.Format(msgs.locale, "backupNeverDevice", nil)
 }
 
 // BackupNoFolder says "no folder is chosen for the backups"
@@ -7116,16 +7132,34 @@ func (msgs Messages) BackupPartSettings() string {
 // in the language the app shows.
 //
 // the Back up MixMusic dialog, which ticks what a backup holds: what
-// becomes of the Settings part, under its box.
+// becomes of the Settings part, under its box, on a computer.
 func BackupPartSettingsAbout() string { return In(i18n.Locale()).BackupPartSettingsAbout() }
 
 // BackupPartSettingsAbout says "A restore keeps the folders, yt-dlp, colours and devices of the computer it's restored on."
 // in the language of msgs.
 //
 // the Back up MixMusic dialog, which ticks what a backup holds: what
-// becomes of the Settings part, under its box.
+// becomes of the Settings part, under its box, on a computer.
 func (msgs Messages) BackupPartSettingsAbout() string {
 	return Catalog.Format(msgs.locale, "backupPartSettingsAbout", nil)
+}
+
+// BackupPartSettingsAboutDevice says "A restore keeps the output device, Spotify device and network settings of the device it's restored on."
+// in the language the app shows.
+//
+// the Back up MixMusic dialog, which ticks what a backup holds: what
+// becomes of the Settings part, under its box, on a phone, a tablet or a
+// TV.
+func BackupPartSettingsAboutDevice() string { return In(i18n.Locale()).BackupPartSettingsAboutDevice() }
+
+// BackupPartSettingsAboutDevice says "A restore keeps the output device, Spotify device and network settings of the device it's restored on."
+// in the language of msgs.
+//
+// the Back up MixMusic dialog, which ticks what a backup holds: what
+// becomes of the Settings part, under its box, on a phone, a tablet or a
+// TV.
+func (msgs Messages) BackupPartSettingsAboutDevice() string {
+	return Catalog.Format(msgs.locale, "backupPartSettingsAboutDevice", nil)
 }
 
 // BackupPhoneRestart says "Close MixMusic in your recent apps and open it again to finish restoring."
@@ -7212,18 +7246,18 @@ func (msgs Messages) BackupRestoreAbout() string {
 	return Catalog.Format(msgs.locale, "backupRestoreAbout", nil)
 }
 
-// BackupRestoreAboutPhone says "Brings back what a backup holds, in place of what's here. You choose the backup file in your phone's list of places, …"
+// BackupRestoreAboutPhone says "Brings back what a backup holds, in place of what's here. You choose the backup file in this device's list of places,…"
 // in the language the app shows.
 //
-// Settings › About › Backups, on a phone: what the Restore row does,
-// under its title.
+// Settings › About › Backups, on a phone, a tablet or a TV: what the
+// Restore row does, under its title.
 func BackupRestoreAboutPhone() string { return In(i18n.Locale()).BackupRestoreAboutPhone() }
 
-// BackupRestoreAboutPhone says "Brings back what a backup holds, in place of what's here. You choose the backup file in your phone's list of places, …"
+// BackupRestoreAboutPhone says "Brings back what a backup holds, in place of what's here. You choose the backup file in this device's list of places,…"
 // in the language of msgs.
 //
-// Settings › About › Backups, on a phone: what the Restore row does,
-// under its title.
+// Settings › About › Backups, on a phone, a tablet or a TV: what the
+// Restore row does, under its title.
 func (msgs Messages) BackupRestoreAboutPhone() string {
 	return Catalog.Format(msgs.locale, "backupRestoreAboutPhone", nil)
 }
@@ -7460,16 +7494,36 @@ func (msgs Messages) BackupRestoreFrom(time_ time.Time, version string, system s
 // in the language the app shows.
 //
 // The button of the Restore a backup dialog, which previews a backup before
-// it's restored: it restores the parts ticked and restarts MixMusic.
+// it's restored: it restores the parts ticked and restarts MixMusic, on a
+// computer.
 func BackupRestoreGo() string { return In(i18n.Locale()).BackupRestoreGo() }
 
 // BackupRestoreGo says "Restore and restart"
 // in the language of msgs.
 //
 // The button of the Restore a backup dialog, which previews a backup before
-// it's restored: it restores the parts ticked and restarts MixMusic.
+// it's restored: it restores the parts ticked and restarts MixMusic, on a
+// computer.
 func (msgs Messages) BackupRestoreGo() string {
 	return Catalog.Format(msgs.locale, "backupRestoreGo", nil)
+}
+
+// BackupRestoreGoDevice says "Restore"
+// in the language the app shows.
+//
+// The button of the Restore a backup dialog, which previews a backup before
+// it's restored: it restores the parts ticked, on a phone, a tablet or a
+// TV, which don't restart MixMusic.
+func BackupRestoreGoDevice() string { return In(i18n.Locale()).BackupRestoreGoDevice() }
+
+// BackupRestoreGoDevice says "Restore"
+// in the language of msgs.
+//
+// The button of the Restore a backup dialog, which previews a backup before
+// it's restored: it restores the parts ticked, on a phone, a tablet or a
+// TV, which don't restart MixMusic.
+func (msgs Messages) BackupRestoreGoDevice() string {
+	return Catalog.Format(msgs.locale, "backupRestoreGoDevice", nil)
 }
 
 // BackupRestoreLibraryHolds says "{liked, plural, one {# liked song} other {# liked songs}}, {disliked, plural, one {# dislike} other {# dislikes}}, {m…"
@@ -7546,16 +7600,38 @@ func (msgs Messages) BackupRestoreReplace() string {
 // in the language the app shows.
 //
 // the Restore a backup dialog, which previews a backup before it's
-// restored: what stays of this computer's settings, under the Settings box.
+// restored: what stays of this computer's settings, under the Settings box,
+// on a computer.
 func BackupRestoreSettingsAbout() string { return In(i18n.Locale()).BackupRestoreSettingsAbout() }
 
 // BackupRestoreSettingsAbout says "This computer keeps its folders of downloads, music and backups, its yt-dlp and JavaScript runtime, its colours, its …"
 // in the language of msgs.
 //
 // the Restore a backup dialog, which previews a backup before it's
-// restored: what stays of this computer's settings, under the Settings box.
+// restored: what stays of this computer's settings, under the Settings box,
+// on a computer.
 func (msgs Messages) BackupRestoreSettingsAbout() string {
 	return Catalog.Format(msgs.locale, "backupRestoreSettingsAbout", nil)
+}
+
+// BackupRestoreSettingsAboutDevice says "This device keeps its output device, its Spotify device and its network settings."
+// in the language the app shows.
+//
+// the Restore a backup dialog, which previews a backup before it's
+// restored: what stays of this device's settings, under the Settings box,
+// on a phone, a tablet or a TV.
+func BackupRestoreSettingsAboutDevice() string {
+	return In(i18n.Locale()).BackupRestoreSettingsAboutDevice()
+}
+
+// BackupRestoreSettingsAboutDevice says "This device keeps its output device, its Spotify device and its network settings."
+// in the language of msgs.
+//
+// the Restore a backup dialog, which previews a backup before it's
+// restored: what stays of this device's settings, under the Settings box,
+// on a phone, a tablet or a TV.
+func (msgs Messages) BackupRestoreSettingsAboutDevice() string {
+	return Catalog.Format(msgs.locale, "backupRestoreSettingsAboutDevice", nil)
 }
 
 // BackupRestoreTitle says "Restore"
@@ -7578,16 +7654,34 @@ func (msgs Messages) BackupRestoreTitle() string {
 // in the language the app shows.
 //
 // the Restore a backup dialog, which previews a backup before it's
-// restored: above its buttons.
+// restored: above its buttons, on a computer.
 func BackupRestoreWarning() string { return In(i18n.Locale()).BackupRestoreWarning() }
 
 // BackupRestoreWarning says "What you tick replaces what's on this computer, and MixMusic restarts to swap it in. Sign-ins aren't in a backup: on …"
 // in the language of msgs.
 //
 // the Restore a backup dialog, which previews a backup before it's
-// restored: above its buttons.
+// restored: above its buttons, on a computer.
 func (msgs Messages) BackupRestoreWarning() string {
 	return Catalog.Format(msgs.locale, "backupRestoreWarning", nil)
+}
+
+// BackupRestoreWarningDevice says "What you tick replaces what's on this device. Close MixMusic and open it again to swap it in. Sign-ins aren't in a ba…"
+// in the language the app shows.
+//
+// the Restore a backup dialog, which previews a backup before it's
+// restored: above its buttons, on a phone, a tablet or a TV, which don't
+// restart MixMusic.
+func BackupRestoreWarningDevice() string { return In(i18n.Locale()).BackupRestoreWarningDevice() }
+
+// BackupRestoreWarningDevice says "What you tick replaces what's on this device. Close MixMusic and open it again to swap it in. Sign-ins aren't in a ba…"
+// in the language of msgs.
+//
+// the Restore a backup dialog, which previews a backup before it's
+// restored: above its buttons, on a phone, a tablet or a TV, which don't
+// restart MixMusic.
+func (msgs Messages) BackupRestoreWarningDevice() string {
+	return Catalog.Format(msgs.locale, "backupRestoreWarningDevice", nil)
 }
 
 // BackupRestored says "Restored the backup of {time, date, ::yMMMd}"
@@ -7737,15 +7831,33 @@ func (msgs Messages) BackupUndoButton() string {
 // BackupUndoConfirm says "MixMusic puts back what the restore replaced, as it was then, and restarts. What changed in it since goes."
 // in the language the app shows.
 //
-// The text of the dialog that asks before the last restore is undone.
+// The text of the dialog that asks before the last restore is undone, on a
+// computer.
 func BackupUndoConfirm() string { return In(i18n.Locale()).BackupUndoConfirm() }
 
 // BackupUndoConfirm says "MixMusic puts back what the restore replaced, as it was then, and restarts. What changed in it since goes."
 // in the language of msgs.
 //
-// The text of the dialog that asks before the last restore is undone.
+// The text of the dialog that asks before the last restore is undone, on a
+// computer.
 func (msgs Messages) BackupUndoConfirm() string {
 	return Catalog.Format(msgs.locale, "backupUndoConfirm", nil)
+}
+
+// BackupUndoConfirmDevice says "MixMusic puts back what the restore replaced, as it was then. Close MixMusic and open it again to swap it in. What ch…"
+// in the language the app shows.
+//
+// The text of the dialog that asks before the last restore is undone, on a
+// phone, a tablet or a TV.
+func BackupUndoConfirmDevice() string { return In(i18n.Locale()).BackupUndoConfirmDevice() }
+
+// BackupUndoConfirmDevice says "MixMusic puts back what the restore replaced, as it was then. Close MixMusic and open it again to swap it in. What ch…"
+// in the language of msgs.
+//
+// The text of the dialog that asks before the last restore is undone, on a
+// phone, a tablet or a TV.
+func (msgs Messages) BackupUndoConfirmDevice() string {
+	return Catalog.Format(msgs.locale, "backupUndoConfirmDevice", nil)
 }
 
 // BackupUndoConfirmTitle says "Undo the last restore?"
@@ -7782,16 +7894,32 @@ func (msgs Messages) BackupUndoFailed(error string) string {
 // in the language the app shows.
 //
 // The button of the dialog that asks before the last restore is undone,
-// which undoes it and restarts MixMusic.
+// which undoes it and restarts MixMusic, on a computer.
 func BackupUndoGo() string { return In(i18n.Locale()).BackupUndoGo() }
 
 // BackupUndoGo says "Undo and restart"
 // in the language of msgs.
 //
 // The button of the dialog that asks before the last restore is undone,
-// which undoes it and restarts MixMusic.
+// which undoes it and restarts MixMusic, on a computer.
 func (msgs Messages) BackupUndoGo() string {
 	return Catalog.Format(msgs.locale, "backupUndoGo", nil)
+}
+
+// BackupUndoGoDevice says "Undo"
+// in the language the app shows.
+//
+// The button of the dialog that asks before the last restore is undone, on
+// a phone, a tablet or a TV, where MixMusic does not restart itself.
+func BackupUndoGoDevice() string { return In(i18n.Locale()).BackupUndoGoDevice() }
+
+// BackupUndoGoDevice says "Undo"
+// in the language of msgs.
+//
+// The button of the dialog that asks before the last restore is undone, on
+// a phone, a tablet or a TV, where MixMusic does not restart itself.
+func (msgs Messages) BackupUndoGoDevice() string {
+	return Catalog.Format(msgs.locale, "backupUndoGoDevice", nil)
 }
 
 // BackupUndoTitle says "Undo the last restore"
@@ -36306,12 +36434,34 @@ func (msgs Messages) MemoryCantSaveProfile(error string) string {
 
 // MemoryHeapAbout says "Saves where MixMusic's Go code holds memory now, as heap-<time>.pprof beside memory.log. The newest five are kept."
 // in the language the app shows.
+//
+// Settings › About › Memory use: what Heap profile does, under its
+// title, on a computer.
 func MemoryHeapAbout() string { return In(i18n.Locale()).MemoryHeapAbout() }
 
 // MemoryHeapAbout says "Saves where MixMusic's Go code holds memory now, as heap-<time>.pprof beside memory.log. The newest five are kept."
 // in the language of msgs.
+//
+// Settings › About › Memory use: what Heap profile does, under its
+// title, on a computer.
 func (msgs Messages) MemoryHeapAbout() string {
 	return Catalog.Format(msgs.locale, "memoryHeapAbout", nil)
+}
+
+// MemoryHeapAboutDevice says "Saves where MixMusic's Go code holds memory now, as heap-<time>.pprof, and offers it to the save picker. The newest f…"
+// in the language the app shows.
+//
+// Settings › About › Memory use: what Heap profile does, under its
+// title, on a phone, a tablet or a TV, which have no logs folder to open.
+func MemoryHeapAboutDevice() string { return In(i18n.Locale()).MemoryHeapAboutDevice() }
+
+// MemoryHeapAboutDevice says "Saves where MixMusic's Go code holds memory now, as heap-<time>.pprof, and offers it to the save picker. The newest f…"
+// in the language of msgs.
+//
+// Settings › About › Memory use: what Heap profile does, under its
+// title, on a phone, a tablet or a TV, which have no logs folder to open.
+func (msgs Messages) MemoryHeapAboutDevice() string {
+	return Catalog.Format(msgs.locale, "memoryHeapAboutDevice", nil)
 }
 
 // MemoryHeapTitle says "Heap profile"
@@ -36336,12 +36486,34 @@ func (msgs Messages) MemoryOpenLogs() string {
 
 // MemoryRecordAbout says "Writes how MixMusic uses its memory to memory.log in the logs folder, once a minute, and saves a heap profile there o…"
 // in the language the app shows.
+//
+// Settings › About › Memory use: what Record memory use does, under its
+// title, on a computer.
 func MemoryRecordAbout() string { return In(i18n.Locale()).MemoryRecordAbout() }
 
 // MemoryRecordAbout says "Writes how MixMusic uses its memory to memory.log in the logs folder, once a minute, and saves a heap profile there o…"
 // in the language of msgs.
+//
+// Settings › About › Memory use: what Record memory use does, under its
+// title, on a computer.
 func (msgs Messages) MemoryRecordAbout() string {
 	return Catalog.Format(msgs.locale, "memoryRecordAbout", nil)
+}
+
+// MemoryRecordAboutDevice says "Writes how MixMusic uses its memory to memory.log, once a minute, and saves a heap profile once it passes 1 GB, for a…"
+// in the language the app shows.
+//
+// Settings › About › Memory use: what Record memory use does, under its
+// title, on a phone, a tablet or a TV, which have no logs folder to open.
+func MemoryRecordAboutDevice() string { return In(i18n.Locale()).MemoryRecordAboutDevice() }
+
+// MemoryRecordAboutDevice says "Writes how MixMusic uses its memory to memory.log, once a minute, and saves a heap profile once it passes 1 GB, for a…"
+// in the language of msgs.
+//
+// Settings › About › Memory use: what Record memory use does, under its
+// title, on a phone, a tablet or a TV, which have no logs folder to open.
+func (msgs Messages) MemoryRecordAboutDevice() string {
+	return Catalog.Format(msgs.locale, "memoryRecordAboutDevice", nil)
 }
 
 // MemoryRecordTitle says "Record memory use"

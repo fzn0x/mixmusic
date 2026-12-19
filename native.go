@@ -223,7 +223,8 @@ type shell struct {
 	// seekPin its offset as a Draggable, which never moves (holdSeek).
 	// seekBy is the bar that holds the seek, in the window of seekWin,
 	// and seekSeen that the window's pass built it (ownSeek). seekLoad is
-	// the queue entry whose load a seek let go of waits for (seekFrame).
+	// the queue entry whose load a seek let go of waits for, as the track
+	// stood at seekAt (seekFrame).
 	seeking  bool
 	seekTo   float64
 	seekPin  ui.Point
@@ -231,6 +232,7 @@ type shell struct {
 	seekWin  *ui.Context
 	seekSeen bool
 	seekLoad string
+	seekAt   time.Duration
 	// loopDrag is the loop's handle dragged on a seek bar (abloop.go).
 	loopDrag loopDrag
 	volume   float64

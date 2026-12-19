@@ -452,7 +452,7 @@ func (s *shell) letGoSeek(cur player.Item, ok, ended, letGo bool) {
 	switch {
 	case ended || !ok || onPhone && !letGo:
 	case onPhone && s.st.Loading:
-		s.seeking, s.seekLoad = true, cur.UID
+		s.seeking, s.seekLoad, s.seekAt = true, cur.UID, s.st.Position
 	default:
 		s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
 	}
@@ -460,7 +460,8 @@ func (s *shell) letGoSeek(cur player.Item, ok, ended, letGo bool) {
 
 // seekFrame keeps the seek between the frames of a window: a seek let go
 // of while the track loaded seeks once it sounds, unless another track
-// plays, or it failed; a seek whose bar the window c built no more in its last pass, as the sheet
+// plays, it failed, or it moved meanwhile, as Previous starts it over; a
+// seek whose bar the window c built no more in its last pass, as the sheet
 // closed under the finger, ends without seeking. Each window calls it as
 // its view starts.
 func (s *shell) seekFrame(c *ui.Context) {
@@ -475,7 +476,7 @@ func (s *shell) seekFrame(c *ui.Context) {
 	}
 	cur, ok := s.st.Current()
 	switch {
-	case !ok || cur.UID != s.seekLoad || s.st.Error != "" || s.st.Live:
+	case !ok || cur.UID != s.seekLoad || s.st.Error != "" || s.st.Live || s.st.Loading && s.st.Position != s.seekAt:
 		s.seekLoad, s.seeking = "", false
 	case !s.st.Loading:
 		s.seekLoad, s.seeking = "", false

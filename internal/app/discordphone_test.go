@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -384,6 +385,37 @@ func TestPhonePresenceHungClose(t *testing.T) {
 	}
 	if got := f.got(); len(got) != 22 || slices.Contains(got, "close") {
 		t.Errorf("the module was called %q", got)
+	}
+}
+
+// TestPhonePresenceMakeFails leaves the module alone a minute after it
+// couldn't make its Presence, which counts as built, and tells it once:
+// five reports make it once, and a minute later it is made again (#1151).
+func TestPhonePresenceMakeFails(t *testing.T) {
+	onPhoneWithDiscord(t, &fakePhoneDiscord{})
+	var made atomic.Int32
+	newPhoneDiscord = func() (discordphone.Presence, error) {
+		made.Add(1)
+		return nil, errors.New("the SDK's library didn't load")
+	}
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	track := statusYouTube
+	p := &presence{}
+	report := func(i int) {
+		p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 60_000 + 1000*i})
+		waitPresence(t, p)
+	}
+	for i := range 5 {
+		report(i)
+	}
+	if got := made.Load(); got != 1 {
+		t.Errorf("five reports made the Presence %d times", got)
+	}
+	now = now.Add(phoneDiscordRetry)
+	report(5)
+	if got := made.Load(); got != 2 {
+		t.Errorf("a minute later, the Presence was made %d times in all", got)
 	}
 }
 

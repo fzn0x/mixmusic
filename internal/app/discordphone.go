@@ -160,7 +160,7 @@ func (c *phonePresence) Close() error {
 // turn. A Discord app missing or signed out is discord.ErrNotRunning, which
 // presence tries again without a word, as on a computer without Discord;
 // the module is left alone meanwhile, for phoneDiscordRetry, as it is after
-// ctx ended before the turn came.
+// its Presence couldn't be made, and after ctx ended before the turn came.
 func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) error) error {
 	c.mu.Lock()
 	closed, quiet := c.closed, phoneNow().Before(c.quietUntil)
@@ -193,6 +193,7 @@ func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) 
 	if p == nil {
 		var err error
 		if p, err = newPhoneDiscord(); err != nil {
+			c.quiet()
 			return err
 		}
 		c.mu.Lock()

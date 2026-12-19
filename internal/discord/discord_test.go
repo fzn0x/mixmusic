@@ -525,6 +525,74 @@ func TestClose(t *testing.T) {
 	}
 }
 
+// TestCloseBeforeACallReadsTheClient: a call that starts before Close, and
+// reads the client only after it, as the app's presence does when the
+// Discord switch goes off right after a track starts playing, neither
+// connects nor sets its activity. Before, it connected and showed the
+// track on the person's profile, over a connection that nothing closed.
+func TestCloseBeforeACallReadsTheClient(t *testing.T) {
+	c, f := newFake(t)
+	c.busy <- struct{}{} // the call waits here, before it reads the client
+	done := async(func() error { return c.SetActivity(context.Background(), track("Song")) })
+	if err := c.Close(); err != nil {
+		t.Fatal(err)
+	}
+	<-c.busy
+
+	select {
+	case server := <-f.conns:
+		p := &peer{t: t, conn: server}
+		p.handshake()
+		cmd := p.command()
+		wait(t, done)
+		t.Fatalf("after Close the call connected and set the activity %s", cmd.Args.Activity)
+	case err := <-done:
+		if !errors.Is(err, errClosed) {
+			t.Errorf("err = %v, want errClosed", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the call did not return")
+	}
+	if n := f.dials.Load(); n != 0 {
+		t.Errorf("%d dials, want none", n)
+	}
+}
+
+// TestCloseWhileACallConnects: a call that Close interrupts while it
+// dials closes the connection it made, without setting its activity.
+func TestCloseWhileACallConnects(t *testing.T) {
+	c, f := newFake(t)
+	dialing, carryOn := make(chan struct{}), make(chan struct{})
+	dial := c.dial
+	c.dial = func(ctx context.Context) (io.ReadWriteCloser, error) {
+		close(dialing)
+		select {
+		case <-carryOn:
+		case <-time.After(5 * time.Second):
+		}
+		return dial(ctx)
+	}
+	done := async(func() error { return c.SetActivity(context.Background(), track("Song")) })
+	select {
+	case <-dialing:
+	case <-time.After(3 * time.Second):
+		t.Fatal("the call did not dial")
+	}
+	if err := c.Close(); err != nil {
+		t.Fatal(err)
+	}
+	close(carryOn)
+
+	p := f.accept(t)
+	p.handshake()
+	if !p.closed() {
+		t.Error("the call kept the connection it made while Close ran")
+	}
+	if err := wait(t, done); err == nil {
+		t.Error("the interrupted call succeeded")
+	}
+}
+
 func TestCloseInterruptsACall(t *testing.T) {
 	c, f := newFake(t)
 	done := async(func() error { return c.SetActivity(context.Background(), track("Song")) })

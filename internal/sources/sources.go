@@ -120,6 +120,9 @@ type Stream struct {
 	Format     string
 	Bitrate    int
 	SampleRate int
+	// NoCache forbids keeping the track's audio in the offline cache, for
+	// services whose terms disallow offline copies.
+	NoCache bool
 }
 
 // Playable reports whether MixMusic's engine plays a file of the kind of

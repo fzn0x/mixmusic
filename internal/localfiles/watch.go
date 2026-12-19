@@ -8,7 +8,8 @@ package localfiles
 // (watch_darwin.go) and inotify on Linux (watch_linux.go). A folder that
 // can't be watched, as one on a network drive, whose changes made from
 // other computers the system doesn't hear of, is read as MixMusic starts
-// and when asked, as before, and Settings tells why.
+// and when asked, as before, and Settings tells why; one on a network
+// drive is read again on a timer too (#925).
 
 import (
 	"context"
@@ -71,6 +72,18 @@ var (
 	maxChanges = 10000
 )
 
+// probeFor bounds how long the timer of the folders on a network drive
+// waits for each to answer a look at it (probeStat) before it has them
+// scanned: one that doesn't answer, as a server gone quiet behind a hard
+// NFS mount or SMB's long wait to connect, isn't scanned, so that the
+// scan, which holds the index's work, doesn't keep the watch's updates
+// and the edits of tags waiting. Tests shorten it, and give their own
+// probeStat.
+var (
+	probeFor  = 5 * time.Second
+	probeStat = func(path string) error { _, err := os.Stat(path); return err }
+)
+
 // WatcherOptions are how a Watcher watches.
 type WatcherOptions struct {
 	// Watch watches a folder, as the system does when it's nil.
@@ -78,6 +91,13 @@ type WatcherOptions struct {
 	// Rescan scans the folders of music, as when a watch lost track of
 	// what changed, or a folder went or came back.
 	Rescan func()
+	// RescanNetwork scans again the folders of music of folders, those on
+	// a network drive, which can't be watched, as Every has them: it
+	// starts the scan, and doesn't wait for it.
+	RescanNetwork func(folders []string)
+	// Offline tells whether the network is gone, as the system tells: the
+	// folders on a network drive aren't scanned meanwhile.
+	Offline func() bool
 }
 
 // Watcher watches the folders of music while MixMusic runs, and has the
@@ -88,8 +108,15 @@ type Watcher struct {
 	rescan func()
 	ctx    context.Context
 	cancel context.CancelFunc
+	// rescanNetwork and offline are WatcherOptions' RescanNetwork and
+	// Offline.
+	rescanNetwork func(folders []string)
+	offline       func() bool
 	// kick wakes run: the folders to watch, or the changes, changed.
+	// late tells it of a folder on a network drive whose look answered
+	// after probeFor.
 	kick chan struct{}
+	late chan string
 	wg   sync.WaitGroup
 
 	mu sync.Mutex
@@ -107,6 +134,14 @@ type Watcher struct {
 	// updating is set while the index reads the changes, and check when
 	// a folder of music may have gone.
 	updating, check bool
+	// every is how often the folders on a network drive are scanned
+	// again: never while it's 0. probing are those whose look, before
+	// such a scan, hasn't returned yet, and owed those whose look
+	// answered late while a scan ran, which would drop theirs: they're
+	// scanned once it ends (scanOwed).
+	every   time.Duration
+	probing map[string]bool
+	owed    map[string]bool
 }
 
 // watched is a folder of music, as the watch has it.
@@ -115,19 +150,29 @@ type watched struct {
 	// as why tells, or while it isn't there, when it's looked for again.
 	stop func()
 	why  string
+	// network is set when it can't be watched as it's on a network
+	// drive.
+	network bool
 	// ended is why its watch stopped by itself, until run takes it in.
 	ended error
 }
 
 // NewWatcher watches nothing, until Set names the folders to watch.
 func NewWatcher(x *Index, opts WatcherOptions) *Watcher {
-	w := &Watcher{x: x, watch: opts.Watch, rescan: opts.Rescan, kick: make(chan struct{}, 1),
-		folders: map[string]*watched{}, changes: map[string]bool{}}
+	w := &Watcher{x: x, watch: opts.Watch, rescan: opts.Rescan, rescanNetwork: opts.RescanNetwork, offline: opts.Offline,
+		kick: make(chan struct{}, 1), late: make(chan string, 16), folders: map[string]*watched{}, changes: map[string]bool{}, probing: map[string]bool{},
+		owed: map[string]bool{}}
 	if w.watch == nil {
 		w.watch = watchFolder
 	}
 	if w.rescan == nil {
 		w.rescan = func() {}
+	}
+	if w.rescanNetwork == nil {
+		w.rescanNetwork = func([]string) {}
+	}
+	if w.offline == nil {
+		w.offline = func() bool { return false }
 	}
 	w.ctx, w.cancel = context.WithCancel(context.Background())
 	w.wg.Add(1)
@@ -141,6 +186,32 @@ func (w *Watcher) Set(folders []string) {
 	w.want = slices.Clone(folders)
 	w.mu.Unlock()
 	w.poke()
+}
+
+// Every has the folders on a network drive, whose changes the system
+// doesn't tell, scanned again every d, while the network is there: never
+// while d is 0.
+func (w *Watcher) Every(d time.Duration) {
+	w.mu.Lock()
+	changed := w.every != d
+	w.every = d
+	w.mu.Unlock()
+	if changed {
+		w.poke()
+	}
+}
+
+// OnNetwork reports whether folder can't be watched as it's on a network
+// drive, which Every has scanned again.
+func (w *Watcher) OnNetwork(folder string) bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	for path, f := range w.folders {
+		if settings.SamePath(path, folder) {
+			return f.network
+		}
+	}
+	return false
 }
 
 // Close stops the watches, and waits for an update under way.
@@ -172,14 +243,28 @@ func (w *Watcher) poke() {
 }
 
 // run follows the folders to watch, and has the index read the changes
-// once they settle, until Close.
+// once they settle, and the folders on a network drive scanned as Every
+// has them, until Close.
 func (w *Watcher) run() {
 	defer w.wg.Done()
 	timer := time.NewTimer(time.Hour)
 	timer.Stop()
 	retry := time.NewTicker(retryEvery)
 	defer retry.Stop()
+	// network ticks as Every has the folders on a network drive scanned,
+	// every: nil while it's 0.
+	var network *time.Ticker
+	var every time.Duration
+	defer func() {
+		if network != nil {
+			network.Stop()
+		}
+	}()
 	for {
+		var tick <-chan time.Time
+		if network != nil {
+			tick = network.C
+		}
 		select {
 		case <-w.ctx.Done():
 			timer.Stop()
@@ -191,6 +276,21 @@ func (w *Watcher) run() {
 			w.apply()
 		case <-retry.C:
 			w.lookAgain()
+			w.scanOwed()
+		case <-tick:
+			w.scanNetwork()
+		case path := <-w.late:
+			w.scanLate(path)
+		}
+		if d := w.interval(); d != every {
+			every = d
+			if network != nil {
+				network.Stop()
+				network = nil
+			}
+			if d > 0 {
+				network = time.NewTicker(d)
+			}
 		}
 		if d, ok := w.due(); ok {
 			timer.Reset(d)
@@ -198,6 +298,151 @@ func (w *Watcher) run() {
 			timer.Stop()
 		}
 	}
+}
+
+// interval is how often the folders on a network drive are scanned, as
+// Every has them.
+func (w *Watcher) interval() time.Duration {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.every
+}
+
+// scanNetwork has the folders on a network drive scanned again, beside
+// run, while the network is there: their changes, which no watch tells,
+// show without a rescan. Only those that answer a look within probeFor
+// are scanned, and one whose last look hasn't returned isn't looked at
+// again.
+func (w *Watcher) scanNetwork() {
+	if w.offline() {
+		return
+	}
+	w.mu.Lock()
+	var folders []string
+	for _, path := range w.want {
+		if f := w.folders[path]; f != nil && f.network && !w.probing[path] {
+			folders = append(folders, path)
+			w.probing[path] = true
+		}
+	}
+	w.mu.Unlock()
+	if len(folders) == 0 {
+		return
+	}
+	w.wg.Add(1)
+	go func() {
+		defer w.wg.Done()
+		if answered := w.probe(folders); len(answered) > 0 && w.ctx.Err() == nil {
+			w.mu.Lock()
+			for _, path := range answered {
+				delete(w.owed, path)
+			}
+			w.mu.Unlock()
+			w.rescanNetwork(answered)
+		}
+	}()
+}
+
+// probe looks at each of folders, which scanNetwork marked as probing,
+// at once, and returns those that answered within probeFor, whether
+// they're there or not: the scan tells of one that isn't. A look that
+// doesn't return goes on alone, as the system may never end it, and keeps
+// its folder from being looked at again until it does; one that returns
+// late, there, has its folder scanned then (scanLate), as a server
+// waking slowly would else never be scanned on the timer.
+func (w *Watcher) probe(folders []string) []string {
+	answers := make(chan string, len(folders))
+	stat := probeStat
+	// gaveUp is set, under w.mu, once probe stops waiting.
+	gaveUp := false
+	for _, path := range folders {
+		go func() {
+			err := stat(path)
+			w.mu.Lock()
+			delete(w.probing, path)
+			late := gaveUp
+			if !late {
+				answers <- path // it has room for each
+			}
+			w.mu.Unlock()
+			if late && err == nil {
+				select {
+				case w.late <- path:
+				default: // the next tick looks again
+				}
+			}
+		}()
+	}
+	timeout := time.NewTimer(probeFor)
+	defer timeout.Stop()
+	stop := func() {
+		w.mu.Lock()
+		gaveUp = true
+		w.mu.Unlock()
+	}
+	var answered []string
+	for len(answered) < len(folders) {
+		select {
+		case path := <-answers:
+			answered = append(answered, path)
+		case <-timeout.C:
+			stop()
+			// With those that answered as it gave up.
+			for {
+				select {
+				case path := <-answers:
+					answered = append(answered, path)
+				default:
+					return answered
+				}
+			}
+		case <-w.ctx.Done():
+			stop()
+			return nil
+		}
+	}
+	return answered
+}
+
+// scanLate has scanned the folder on a network drive at path, whose look
+// answered after probeFor: now, or once the scan that runs ends, as
+// ScanSome drops a scan asked for meanwhile (scanOwed).
+func (w *Watcher) scanLate(path string) {
+	w.mu.Lock()
+	w.owed[path] = true
+	w.mu.Unlock()
+	w.scanOwed()
+}
+
+// scanOwed has the folders owed a scan scanned, once the index scans
+// none: while the timer is on, the network is there, and each is still
+// one of the folders on a network drive. One that no longer is, or with
+// the timer off, owes nothing.
+func (w *Watcher) scanOwed() {
+	w.mu.Lock()
+	var folders []string
+	for path := range w.owed {
+		if f := w.folders[path]; w.every == 0 || f == nil || !f.network || !slices.Contains(w.want, path) {
+			delete(w.owed, path)
+			continue
+		}
+		folders = append(folders, path)
+	}
+	w.mu.Unlock()
+	if len(folders) == 0 || w.ctx.Err() != nil || w.offline() || w.x.scanningNow() {
+		return
+	}
+	w.mu.Lock()
+	for _, path := range folders {
+		delete(w.owed, path)
+	}
+	w.mu.Unlock()
+	slices.Sort(folders)
+	w.wg.Add(1)
+	go func() {
+		defer w.wg.Done()
+		w.rescanNetwork(folders)
+	}()
 }
 
 // due tells how long until the changes are read, false without any, or
@@ -319,7 +564,7 @@ func (w *Watcher) open(path string) bool {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	if err != nil {
-		f.why = whyUnwatched(err)
+		f.why, f.network = whyUnwatched(err), errors.Is(err, ErrNetworkDrive)
 		log.Printf("mixmusic: watching %s for changes: %v", path, err)
 		return false
 	}
@@ -328,7 +573,9 @@ func (w *Watcher) open(path string) bool {
 }
 
 // lookAgain watches the folders that weren't there, or whose watch
-// stopped as they went, once they're back, and has them scanned.
+// stopped as they went, once they're back, and has them scanned: those
+// that can't be watched too, as on a network drive, whose return no watch
+// tells of.
 func (w *Watcher) lookAgain() {
 	w.mu.Lock()
 	var back []string
@@ -338,13 +585,14 @@ func (w *Watcher) lookAgain() {
 		}
 	}
 	w.mu.Unlock()
-	watched := false
+	came := false
 	for _, path := range back {
-		if _, err := os.Stat(path); err == nil && w.open(path) {
-			watched = true
+		if _, err := os.Stat(path); err == nil {
+			w.open(path)
+			came = true
 		}
 	}
-	if watched {
+	if came {
 		w.x.changed()
 		w.rescan()
 	}

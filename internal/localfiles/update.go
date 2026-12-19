@@ -20,11 +20,12 @@ import (
 // that went. A scan and an update don't change the entries at once: each
 // holds work.
 
-// scanAlone scans the folders while no update runs.
-func (x *Index) scanAlone(ctx context.Context, folders []string) error {
+// scanAlone scans the folders of some, of folders, or all of them while
+// some is nil, while no update runs.
+func (x *Index) scanAlone(ctx context.Context, folders, some []string) error {
 	x.work.Lock()
 	defer x.work.Unlock()
-	return x.scan(ctx, folders)
+	return x.scan(ctx, folders, some)
 }
 
 // update reads again what changed at the paths of changed, each true when

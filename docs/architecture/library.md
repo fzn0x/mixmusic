@@ -207,7 +207,33 @@
   watch would keep from being ejected), past inotify's limits, or on
   another system isn't watched, and is scanned as before:
   `LocalFiles.Unwatched` tells why, which Settings shows. Tests give
-  their own watch (`Options.WatchMusic`).
+  their own watch (`Options.WatchMusic`). A folder that comes back is
+  scanned, whether its watch starts or not.
+- **The folders on a network drive** (`localnetwork.go` in
+  `internal/app`, #925): those whose watch failed with
+  `ErrNetworkDrive` (`Watcher.OnNetwork`) are scanned on the Watcher's
+  timer, `Watcher.Every`, which the settings' `networkRescan` sets in
+  minutes (0 is off, 15 at first), and not while `localScans.offline`,
+  which MyGo's `Network` sets in `watchNetwork`, says the system has no
+  network (on Linux, while there's no default route). Before a scan,
+  each folder is looked at (`os.Stat`) beside the index's work, for 5
+  seconds at most (`probeFor`): only those that answer are scanned. One
+  whose look hasn't returned, as behind a hard NFS mount already gone
+  quiet at the tick, isn't looked at again until it does, so the index's
+  work, which the scan holds, doesn't wait on it; one whose look returns
+  late, as a server waking slowly, is scanned then (`scanLate`), or, as
+  `ScanSome` drops a scan asked for while another runs, is owed its scan
+  until that one ends (`scanOwed`, every 30 seconds), while the timer is
+  on, the folder still on a network drive and the network there. A server
+  that goes quiet during a scan still holds the index's work until its
+  calls return, as it does for a rescan. The scan is `Index.ScanSome`: it walks
+  only the folders asked for, and keeps the others, their files, why one
+  can't be read and the files found gone, as the last scan found them, so
+  no local disk wakes every 15 minutes; one that finds nothing changed
+  bumps no version, so no view is built again, and writes no index file.
+  One asked for while a scan runs is dropped, so scans longer than the
+  timer don't follow each other without end; a scan of them all reads
+  those folders too.
 - **`internal/downloads`** keeps the tracks the user downloads, apart from
   the offline cache: a folder of their audio (`audio/<video id>.webm`, or
   `.m4a` for a track YouTube has only in AAC) and covers (`art/`), with

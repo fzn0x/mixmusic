@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/egoist/mygo"
 
@@ -70,6 +71,10 @@ type localScans struct {
 	cancel  context.CancelFunc
 	wg      sync.WaitGroup
 	watch   *localfiles.Watcher
+	// offline is set while the system tells the network is gone: the
+	// folders on a network drive aren't scanned on their timer meanwhile
+	// (localnetwork.go).
+	offline atomic.Bool
 }
 
 // openLocalFiles opens the index of the music on the computer, in the
@@ -110,6 +115,7 @@ func (a *App) followLocalFiles(s settings.Settings) {
 	if started && (!same || left) {
 		a.scanLocalFiles(folders, left)
 	}
+	a.followNetworkRescan(s)
 }
 
 // scanLocalFiles scans folders beside the caller; again when force is set,

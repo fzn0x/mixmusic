@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -25,9 +26,39 @@ const workers = 4
 // MixMusic isn't allowed to read, until a scan reads it. A scan asked for
 // while one runs runs after it, of the folders asked for last.
 func (x *Index) Scan(ctx context.Context, folders []string) error {
+	return x.scanSome(ctx, folders, nil)
+}
+
+// scanningNow reports whether a scan runs.
+func (x *Index) scanningNow() bool {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	return x.scanning
+}
+
+// ScanSome scans the folders of some again, of folders, the folders of
+// music, as Scan does: the others, and their files, stay as the last scan
+// found them, unread, so that a rescan of the folders on a network drive
+// (#925) wakes no disk of the computer's. A folder of folders that the
+// last scan didn't read is read too. One asked for while a scan runs is
+// dropped: the scans on a timer would else follow each other without end
+// when one takes longer than the timer, and a scan of them all reads
+// those folders too.
+func (x *Index) ScanSome(ctx context.Context, folders, some []string) error {
+	if len(some) == 0 {
+		return nil
+	}
+	return x.scanSome(ctx, folders, slices.Clone(some))
+}
+
+// scanSome scans the folders of some, of folders, or all of them while
+// some is nil.
+func (x *Index) scanSome(ctx context.Context, folders, some []string) error {
 	x.mu.Lock()
 	if x.scanning {
-		x.again, x.next = true, folders
+		if some == nil {
+			x.again, x.next = true, folders
+		}
 		x.mu.Unlock()
 		return nil
 	}
@@ -35,10 +66,11 @@ func (x *Index) Scan(ctx context.Context, folders []string) error {
 	x.mu.Unlock()
 	x.changed()
 	for {
-		err := x.scanAlone(ctx, folders)
+		err := x.scanAlone(ctx, folders, some)
 		x.mu.Lock()
 		again := x.again && ctx.Err() == nil
-		folders, x.again, x.next = x.next, false, nil
+		// What runs after is a scan of them all.
+		folders, some, x.again, x.next = x.next, nil, false, nil
 		if !again {
 			x.scanning = false
 		}
@@ -58,7 +90,7 @@ type found struct {
 	info fs.FileInfo
 }
 
-func (x *Index) scan(ctx context.Context, folders []string) error {
+func (x *Index) scan(ctx context.Context, folders, some []string) error {
 	var files []found
 	left := x.leftOutFolders()
 	status := make([]Folder, len(folders))
@@ -66,8 +98,16 @@ func (x *Index) scan(ctx context.Context, folders []string) error {
 	// same is the earlier folder a folder is the same as, reached by
 	// another path: it isn't walked again, and counts what that one does.
 	same := map[int]int{}
+	// passed are the folders not of some, which stay as the last scan
+	// found them.
+	passed := x.passedOver(folders, some)
 	for i, root := range folders {
 		status[i].Path = root
+		if last, ok := passed[i]; ok {
+			status[i] = last
+			status[i].Path = root
+			continue
+		}
 		if _, err := os.Stat(root); err != nil {
 			status[i].Problem = problemOf(err)
 			continue
@@ -113,7 +153,7 @@ func (x *Index) scan(ctx context.Context, folders []string) error {
 	// A drive unplugged while the scan read it isn't there at its end:
 	// what the scan found of it doesn't count.
 	for i := range status {
-		if status[i].Problem != "" {
+		if _, ok := passed[i]; ok || status[i].Problem != "" {
 			continue
 		}
 		if _, err := os.Stat(status[i].Path); err != nil {
@@ -134,9 +174,10 @@ func (x *Index) scan(ctx context.Context, folders []string) error {
 		}
 	}
 	// The files of folders that can't be read stay, as they were: they
-	// aren't gone until a scan reads their folder.
+	// aren't gone until a scan reads their folder. So do those of the
+	// folders passed over.
 	for path, e := range old {
-		if !seen[path] && kept(path, status) {
+		if !seen[path] && (kept(path, status) || stays(path, status, passed)) {
 			next[path] = e
 		}
 	}
@@ -148,6 +189,9 @@ func (x *Index) scan(ctx context.Context, folders []string) error {
 	for i := range status {
 		if _, dup := same[i]; dup {
 			continue
+		}
+		if _, ok := passed[i]; ok {
+			continue // counted as the last scan found it
 		}
 		for path, e := range next {
 			if within(path, status[i].Path) {
@@ -163,10 +207,27 @@ func (x *Index) scan(ctx context.Context, folders []string) error {
 		status[i].Tracks, status[i].Skipped, status[i].LeftOut = status[j].Tracks, status[j].Skipped, status[j].LeftOut
 	}
 	x.mu.Lock()
+	// The files found missing stay so, but those the scan read.
+	gone := map[string]bool{}
+	for path := range x.gone {
+		if stays(path, status, passed) {
+			gone[path] = true
+		}
+	}
+	// A scan of some folders that found nothing changed, as most timed
+	// scans of those on a network drive do, bumps no version, so no view
+	// is built again, and writes no index file.
+	still := some != nil && len(read) == 0 && len(next) == len(old) && len(gone) == len(x.gone) &&
+		reflect.DeepEqual(status, x.folders)
 	x.entries, x.folders = next, status
-	x.gone, x.stats = map[string]bool{}, map[string]stat{}
-	x.version++
+	x.gone, x.stats = gone, map[string]stat{}
+	if !still {
+		x.version++
+	}
 	x.mu.Unlock()
+	if still {
+		return nil
+	}
 	if err := x.save(); err != nil {
 		log.Printf("mixmusic: keeping the index of the music on this computer: %v", err)
 	}
@@ -265,6 +326,45 @@ func kept(path string, status []Folder) bool {
 		}
 	}
 	return false
+}
+
+// passedOver are the folders of folders, by their places, that a scan of
+// those of some passes over, with what the last scan found of each: none
+// while some is nil, as a scan of them all reads them all, and none the
+// last scan didn't read.
+func (x *Index) passedOver(folders, some []string) map[int]Folder {
+	if some == nil {
+		return nil
+	}
+	x.mu.Lock()
+	last := slices.Clone(x.folders)
+	x.mu.Unlock()
+	passed := map[int]Folder{}
+	for i, root := range folders {
+		if slices.ContainsFunc(some, func(s string) bool { return settings.SamePath(s, root) }) {
+			continue
+		}
+		if j := slices.IndexFunc(last, func(f Folder) bool { return settings.SamePath(f.Path, root) }); j >= 0 {
+			passed[i] = last[j]
+		}
+	}
+	return passed
+}
+
+// stays reports whether the entry of a file a scan didn't find stays, as
+// it was, for it's in a folder the scan passed over, and in none it read.
+func stays(path string, status []Folder, passed map[int]Folder) bool {
+	in := false
+	for i, f := range status {
+		if !within(path, f.Path) {
+			continue
+		}
+		if _, ok := passed[i]; !ok {
+			return false
+		}
+		in = true
+	}
+	return in
 }
 
 // readAll reads the files, a few at a time.

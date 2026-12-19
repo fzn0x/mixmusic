@@ -672,7 +672,7 @@ func (s *shell) miniOutputDevices(c *ui.Context) {
 }
 
 // miniCastDevices are the cast devices on the network, beside this
-// computer, as the cast button lists them.
+// computer (or this device on a tablet), as the cast button lists them.
 func (s *shell) miniCastDevices(c *ui.Context) {
 	casting, on := s.svc.Player.CastingTo()
 	starting, connecting := s.svc.Player.CastStarting()

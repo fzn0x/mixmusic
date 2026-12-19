@@ -337,7 +337,7 @@ the firewall, the AI assistants, the backups or settings.json; About
 resets the settings instead. Shortcuts lists no global ones, and the
 command palette no mini player, window on top, settings.json or backups
 (`computerCommands`). A phone casts (#1303): the now playing sheet has the
-cast button, whose menu starts with "This phone" and holds no rooms, and a
+cast button, whose menu starts with "This device" and holds no rooms, and a
 link to a room says rooms aren't on phones yet. Android finds the devices
 as a computer does, with Wi-Fi's multicast lock held (`browseCast` runs
 its looks in `withMulticast`), mDNS for Google Cast and FCast and SSDP for

@@ -248,7 +248,9 @@ func TestNetworkShare(t *testing.T) {
 	if _, err := p.Prepare(ctx, spring); !errors.As(err, &down) || down.Message != locales.ComputerShareUnreachable() || !down.Down(spring) || down.Down(gulls) {
 		t.Errorf("Prepare of the other = %v", err)
 	}
-	if !a.playsOffline(gulls) || a.playsOffline(spring) {
+	// Both play while the internet is gone: the one from the cache, the
+	// other from its share, of the local network, once it answers.
+	if !a.playsOffline(gulls) || !a.playsOffline(spring) {
 		t.Errorf("plays offline: the cached track %v, the other %v", a.playsOffline(gulls), a.playsOffline(spring))
 	}
 }

@@ -27,6 +27,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/egoist/mygo"
 
@@ -137,6 +138,9 @@ type shareConn struct {
 
 	mu  sync.Mutex
 	dav *webdav.Client
+	// lan is set once it's known whether the share's host is of the local
+	// network, as local is.
+	lan, local bool
 }
 
 // client is the share's client: made of its password, once the
@@ -159,6 +163,19 @@ func (c *shareConn) client(ctx context.Context) (*webdav.Client, error) {
 	}
 	c.dav = dav
 	return dav, nil
+}
+
+// onLAN reports whether the share's host is of the local network, as a
+// NAS is, which answers while the internet is gone: looked up once.
+func (c *shareConn) onLAN(ctx context.Context) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.lan {
+		ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		defer cancel()
+		c.local, c.lan = listenbrainz.Local(ctx, c.share.Address, c.a.shares.resolve), true
+	}
+	return c.local
 }
 
 // errSharePlain is why a share of plain http isn't read off the local

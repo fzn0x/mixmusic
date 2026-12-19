@@ -84,6 +84,15 @@ func (a *App) shareProblemOf(id string) string {
 // didn't reach it waits for it to answer now.
 const shareLooks = 5 * time.Second
 
+// shareOnLAN reports whether the track of id is of a share of the local
+// network, as a NAS.
+func (a *App) shareOnLAN(id string) bool {
+	p, ok := localfiles.SharePathOf(id)
+	shareID, _, _ := localfiles.ShareOf(p)
+	c := a.shareConnOf(shareID)
+	return ok && c != nil && c.onLAN(context.Background())
+}
+
 // errShareDown is why a track of a share that doesn't answer doesn't play.
 var errShareDown = errors.New("can't reach the share")
 
@@ -97,8 +106,9 @@ func fileGoneFromShare() error {
 // cache's copy of its file, else from the share. One of a share that
 // doesn't answer, or refuses the sign-in, fails with a player.SourceDown,
 // so that the queue passes over its other tracks the cache doesn't hold;
-// while the network is gone, with player.ErrOffline. A share the last
-// scan didn't reach is looked at once: one that answers
+// while the network is gone, with player.ErrOffline, but of a share of
+// the local network, as a NAS, which answers without the internet. A
+// share the last scan didn't reach is looked at once: one that answers
 // now plays, and is scanned again, as the timer may be off or wait for
 // the network.
 func (a *App) prepareShareFile(ctx context.Context, track media.Track) (PlaybackSource, error) {
@@ -114,7 +124,7 @@ func (a *App) prepareShareFile(ctx context.Context, track media.Track) (Playback
 	}
 	shareID, _, _ := localfiles.ShareOf(e.Path)
 	c := a.shareConnOf(shareID)
-	if a.offline() {
+	if a.offline() && (c == nil || !c.onLAN(ctx)) {
 		return PlaybackSource{}, player.ErrOffline
 	}
 	problem := a.localFiles.ShareProblem(track.ID)

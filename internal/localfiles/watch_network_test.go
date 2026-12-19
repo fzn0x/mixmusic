@@ -187,11 +187,14 @@ func TestWatchNetworkStuck(t *testing.T) {
 	ti.write(t, "other/1.mp3", "High Water|Ada Field", time.Hour)
 	ti.scan(t, here, network, other)
 	stuck := make(chan struct{})
-	var looks atomic.Int32
+	var looks, otherLooks atomic.Int32
 	fastProbe(t, 50*time.Millisecond, func(path string) error {
-		if path == network {
+		switch path {
+		case network:
 			looks.Add(1)
 			<-stuck
+		case other:
+			otherLooks.Add(1)
 		}
 		return nil
 	})
@@ -216,7 +219,16 @@ func TestWatchNetworkStuck(t *testing.T) {
 	}
 	n := &networkScans{}
 	folders := []string{here, network, other}
+	// The first scan, and how many looks at the folder that answers came
+	// before it.
+	var first []string
+	firstAfter := int32(-1)
 	w := NewWatcher(ti.Index, WatcherOptions{Watch: watch, Offline: n.offline, RescanNetwork: func(some []string) {
+		mu.Lock()
+		if first == nil {
+			first, firstAfter = some, otherLooks.Load()
+		}
+		mu.Unlock()
 		n.scan(some)
 		go ti.ScanSome(context.Background(), folders, some)
 	}})
@@ -227,11 +239,18 @@ func TestWatchNetworkStuck(t *testing.T) {
 	w.Set(folders)
 	waitFor(t, "the folders watched", func() bool { return w.watching(here) && w.OnNetwork(network) && w.OnNetwork(other) },
 		func() any { return w.Unwatched(network) })
-	w.Every(20 * time.Millisecond)
+	// A tick longer than probeFor: the first tick looks at both, and its
+	// scan, of the folder that answers, comes once probeFor passed.
+	w.Every(150 * time.Millisecond)
 	waitFor(t, "a look at the network drive", func() bool { return looks.Load() > 0 }, func() any { return n.checked.Load() })
 	waitFor(t, "a scan of the folder that answers", func() bool { return len(n.asked()) > 0 }, func() any { return n.checked.Load() })
+	mu.Lock()
+	if want := []string{other}; !reflect.DeepEqual(first, want) || firstAfter != 1 {
+		t.Errorf("the first scan: %q after %d looks at the folder that answers, want %q after 1", first, firstAfter, want)
+	}
+	mu.Unlock()
 	// Some ticks pass while the look doesn't return.
-	time.Sleep(200 * time.Millisecond)
+	time.Sleep(400 * time.Millisecond)
 	if got := looks.Load(); got != 1 {
 		t.Errorf("a folder that doesn't answer was looked at %d times", got)
 	}

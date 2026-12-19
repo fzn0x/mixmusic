@@ -8179,7 +8179,7 @@
   },
   "identifyAboutMicrophonePhone": "Hears the room through this device's microphone, only while the take runs: a song in a shop, a car or on another device. MixMusic pauses what it plays during the take, and the take ends if you leave the app.",
   "@identifyAboutMicrophonePhone": {
-    "description": "At the top of song recognition's sheet on a phone or tablet, which hears its microphone alone: what a take hears and when it ends."
+    "description": "At the top of song recognition's sheet on a phone, a tablet or a TV, which hears its microphone alone: what a take hears and when it ends."
   },
   "identifyAboutMixMusic": "Hears the last 12 seconds MixMusic played, as a DJ mix or an untitled upload. Spotify tracks that Spotify plays never reach it.",
   "@identifyAboutMixMusic": {
@@ -8255,7 +8255,7 @@
   },
   "identifyErrorMicrophoneRefusedPhone": "MixMusic isn't allowed to use the microphone. Allow it in this device's settings, then try again.",
   "@identifyErrorMicrophoneRefusedPhone": {
-    "description": "Why a take of the microphone named no song on a phone or tablet: the user refused MixMusic the microphone. Above a button that opens the app's page in the system's settings."
+    "description": "Why a take of the microphone named no song on a phone, a tablet or a TV: the user refused MixMusic the microphone. Above a button that opens the app's page in the system's settings."
   },
   "identifyErrorMicrophoneRefusedWindows": "Windows keeps the microphone from MixMusic. Turn on Let desktop apps access your microphone in Settings › Privacy & security › Microphone, then try again.",
   "@identifyErrorMicrophoneRefusedWindows": {
@@ -8277,7 +8277,7 @@
   "@identifyErrorNoMicrophone": {
     "description": "Why a take of the microphone named no song: the computer has no microphone to hear. Shown on a computer."
   },
-  "identifyErrorNoMicrophoneDevice": "No microphone found on this device.",
+  "identifyErrorNoMicrophoneDevice": "No microphone found on this device. Plug one in, then try again.",
   "@identifyErrorNoMicrophoneDevice": {
     "description": "Why a take of the microphone named no song: the device has no microphone to hear, and a take there has no other source to choose. Shown on a phone, a tablet or a TV."
   },

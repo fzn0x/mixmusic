@@ -124,12 +124,13 @@ tells how.
 
 ### The sign-in window
 
-Choose **sign in to youtube music**. A window of MixMusic opens on Google's
-own sign-in page: sign in there as you would in a browser. What you type
-goes to Google only, so MixMusic never sees your password, and it keeps
-the session encrypted on your computer, or your phone. The window closes
-once you're in. A phone, a tablet or a TV keeps no other copy: once
-MixMusic keeps its own, the window forgets Google's session.
+Choose **sign in to youtube music**. On a computer, a window of MixMusic
+opens on Google's own sign-in page; on a phone, a tablet or a TV, the page
+opens inside MixMusic. Either way, sign in there as you would in a
+browser. What you type goes to Google only, so MixMusic never sees your
+password, and it keeps the session encrypted on your computer, or your
+phone. It closes once you're in. A phone, a tablet or a TV keeps no other
+copy: once MixMusic keeps its own, the window forgets Google's session.
 
 The window needs the system's web view: WebView2 on Windows, which Windows
 11 includes, WebKitGTK 4.1 on Linux, Android's WebView, and WebKit on an

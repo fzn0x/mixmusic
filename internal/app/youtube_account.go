@@ -475,7 +475,7 @@ func (s *Accounts) YouTubeLogin(ctx context.Context) (AccountsStatus, error) {
 	select {
 	case cookies = <-done:
 	case <-closed:
-		return AccountsStatus{}, worded("the sign-in window closed before signing in", locales.AccountSettingsYouTubeWindowClosed(), nil)
+		return AccountsStatus{}, worded("the sign-in window closed before signing in", youtubeWindowClosedWords(), nil)
 	case <-ctx.Done():
 		return AccountsStatus{}, worded("signing in to YouTube Music took too long; try again", locales.AccountSettingsYouTubeTooLong(), nil)
 	}
@@ -607,6 +607,16 @@ func windowSession() ([]*http.Cookie, error) {
 // shows it. A variable for tests.
 var newSignInPage = phonenet.NewSignInPage
 
+// youtubeWindowClosedWords says the sign-in closed early as a page on a
+// phone, a tablet or a TV, whose window is MyGo's when no plain web view
+// opens, and as a window on a computer (#1401).
+func youtubeWindowClosedWords() string {
+	if onPhone {
+		return locales.AccountSettingsYouTubeWindowClosedDevice()
+	}
+	return locales.AccountSettingsYouTubeWindowClosed()
+}
+
 // youtubePageLogin is YouTubeLogin in page, a plain web view: Google
 // refuses its sign-in in MyGo's web window on Android, which adds its
 // bridge and a script to every page it shows (#1398). The page closes as
@@ -620,7 +630,7 @@ func (s *Accounts) youtubePageLogin(ctx context.Context, page phonenet.SignInPag
 	case err != nil:
 		return AccountsStatus{}, err
 	case !signedIn:
-		return AccountsStatus{}, worded("the sign-in window closed before signing in", locales.AccountSettingsYouTubeWindowClosed(), nil)
+		return AccountsStatus{}, worded("the sign-in page closed before signing in", locales.AccountSettingsYouTubeWindowClosedDevice(), nil)
 	}
 	cookies, err := windowSession()
 	if err != nil {
@@ -628,7 +638,7 @@ func (s *Accounts) youtubePageLogin(ctx context.Context, page phonenet.SignInPag
 	}
 	if cookies == nil {
 		// YouTube Music opened signed out.
-		return AccountsStatus{}, worded("the sign-in window closed before signing in", locales.AccountSettingsYouTubeWindowClosed(), nil)
+		return AccountsStatus{}, worded("the sign-in page closed before signing in", locales.AccountSettingsYouTubeWindowClosedDevice(), nil)
 	}
 	return s.windowSignIn(ctx, cookies)
 }

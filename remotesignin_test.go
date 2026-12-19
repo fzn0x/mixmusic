@@ -135,7 +135,7 @@ func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 	}
 	// The sign-in window comes first, its words of Google's own page with it.
 	window, ok := tt.Find(s.lk.words(locales.AccountSettingsYouTubeSignInButton()))
-	if !ok || !tt.HasText(locales.AccountSettingsYouTubeSession(secretWhere())) {
+	if !ok || !tt.HasText(locales.AccountSettingsYouTubeSessionDevice(secretWhere())) {
 		t.Fatalf("a phone offers no sign-in window: %q", tt.Texts())
 	}
 	// YouTube Music's button, under its words: Spotify has one too (#1041).

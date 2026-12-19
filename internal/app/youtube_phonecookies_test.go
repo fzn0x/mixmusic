@@ -226,7 +226,7 @@ func TestYouTubePageLogin(t *testing.T) {
 		t.Errorf("forgot the web view's session %d times after a failed add account", f.forgets)
 	}
 
-	closed := locales.AccountSettingsYouTubeWindowClosed()
+	closed := locales.AccountSettingsYouTubeWindowClosedDevice()
 	if _, err := s.youtubePageLogin(context.Background(), &fakeSignInPage{}); ErrorText(err) != closed {
 		t.Errorf("a page left: %v", err)
 	}

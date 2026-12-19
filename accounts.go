@@ -116,7 +116,7 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 				s.rowOf(c, locales.AccountSettingsSpotifyWebSignInTitle(), locales.AccountSettingsSpotifyWebHint(), func() {
 					label := locales.AccountSettingsSpotifyWebButton()
 					if s.signingIn == "spotify-web" {
-						label = locales.AccountSettingsWaitingWindow()
+						label = deviceWords(locales.AccountSettingsWaitingWindow, locales.AccountSettingsWaitingWindowDevice)
 					}
 					if s.button(c, "spotify-web-in", label, true).Disabled(busy).Clicked() {
 						s.spotifyCookies.problem, s.spotifyWebProblem = "", ""
@@ -171,7 +171,7 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 				})
 				label := locales.AccountSettingsSignInSpotify()
 				if s.signingIn == "spotify" {
-					label = locales.AccountSettingsWaitingBrowser()
+					label = deviceWords(locales.AccountSettingsWaitingBrowser, locales.AccountSettingsWaitingWindowDevice)
 				}
 				ui.Row(c).Gap(8).Padding(12, 0).Children(func() {
 					// The Client ID's draft, which its row's control made, unless
@@ -188,7 +188,10 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 							s.set.SpotifyClientID = id
 							s.save()
 						}
-						s.notes = append(s.notes, notice(locales.AccountSettingsFinishSpotify()))
+						if !onPhone {
+							// A phone's page of MixMusic is already in front.
+							s.notes = append(s.notes, notice(locales.AccountSettingsFinishSpotify()))
+						}
 						s.account("spotify", locales.AccountSettingsSignedInSpotify(), func(ctx context.Context) error {
 							_, err := s.svc.Accounts.SpotifyLogin(ctx)
 							return err
@@ -347,7 +350,7 @@ func (s *shell) youtubeSignInWays(c *ui.Context) {
 		}
 		label := locales.AccountSettingsYouTubeSignInButton()
 		if s.signingIn == "youtube" {
-			label = locales.AccountSettingsWaitingWindow()
+			label = deviceWords(locales.AccountSettingsWaitingWindow, locales.AccountSettingsWaitingWindowDevice)
 		}
 		if s.button(c, "youtube-in", label, true).Disabled(busy).Clicked() {
 			s.youtubeCookies.problem, s.youtubePick = "", false
@@ -356,7 +359,8 @@ func (s *shell) youtubeSignInWays(c *ui.Context) {
 				return err
 			})
 		}
-		s.hint(c, locales.AccountSettingsYouTubeSession(secretWhere()))
+		s.hint(c, deviceWords(func() string { return locales.AccountSettingsYouTubeSession(secretWhere()) },
+			func() string { return locales.AccountSettingsYouTubeSessionDevice(secretWhere()) }))
 	})
 	if onPhone {
 		// A phone reads no browser's session, and its browser can't copy a

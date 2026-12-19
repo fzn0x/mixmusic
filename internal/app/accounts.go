@@ -213,8 +213,8 @@ func (s *Accounts) SpotifyLogin(ctx context.Context) (AccountsStatus, error) {
 	t, err := s.a.auth.Login(ctx, in.open)
 	if err != nil {
 		if in.closedEarly.Load() {
-			return AccountsStatus{}, worded("the Spotify sign-in window closed before signing in",
-				locales.AccountSettingsSpotifyWindowClosed(), nil)
+			return AccountsStatus{}, worded("the Spotify sign-in page closed before signing in",
+				locales.AccountSettingsSpotifyWindowClosedDevice(), nil)
 		}
 		return AccountsStatus{}, err
 	}

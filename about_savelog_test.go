@@ -41,5 +41,14 @@ func TestPhoneSavesMemoryLogNotRecording(t *testing.T) {
 		if got := slices.Contains(texts, locales.MemorySaveLogTitle()); got != phone {
 			t.Errorf("on a phone %v, not recording, About shows the memory log row %v", phone, got)
 		}
+		if !phone {
+			continue
+		}
+		// Pressed with no memory.log, it says so: the save goes through
+		// SaveLogCopy, whose check answers before any picker opens.
+		tt := testerOf(t, s, 1280, 2400)
+		show(s, tt, "/settings/about")
+		click(t, s, tt, locales.MemorySaveLog())
+		until(t, s, tt, "the notice", func() bool { return tt.HasText(locales.MemoryNoLog()) })
 	}
 }

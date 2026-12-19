@@ -64,14 +64,20 @@ func TestReportNotesOnAPhone(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(logs, "memory.log"), []byte("Recording\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	// The profile recording saved past 1 GB: a computer's report names it,
+	// a phone's can't, as it stays on the device.
+	profile := filepath.Join(logs, "heap-20261219-120000.pprof")
+	if err := os.WriteFile(profile, []byte("pprof"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	a := &App{opts: Options{Version: "9.9.9", LogsDir: logs}, settings: file, tools: tools.New(filepath.Join(dir, "bin"))}
 	t.Setenv("PATH", "")
 	for _, tc := range []struct {
 		phone       bool
 		want, wrong []string
 	}{
-		{false, []string{"the folder Settings › About opens", "in the same folder"}, []string{"save the log"}},
-		{true, []string{"Settings › About › save the log", "Recording memory use left memory.log on this device", "Memory use › save the memory log"}, []string{"folder"}},
+		{false, []string{"the folder Settings › About opens", "in the same folder", "heap-20261219-120000.pprof"}, []string{"save the log"}},
+		{true, []string{"Settings › About › save the log", "Recording memory use left memory.log on this device", "Memory use › save the memory log"}, []string{"folder", "heap-", ".pprof"}},
 	} {
 		onPhone = tc.phone
 		u, err := url.Parse((&System{a}).ReportURL(context.Background()))
@@ -89,6 +95,14 @@ func TestReportNotesOnAPhone(t *testing.T) {
 				t.Errorf("phone %v: the report says %q:\n%s", tc.phone, w, more)
 			}
 		}
+	}
+	// With only the profile left, a phone's report has no memory note.
+	if err := os.Remove(filepath.Join(logs, "memory.log")); err != nil {
+		t.Fatal(err)
+	}
+	onPhone = true
+	if note := (&System{a}).memoryNote(); note != "" {
+		t.Errorf("a phone with only a profile left notes %q", note)
 	}
 }
 
@@ -127,6 +141,11 @@ func TestRemoteKeyFailsOnAPhone(t *testing.T) {
 // was recorded, which a phone's Memory use offers while it isn't recording
 // (#1418).
 func TestSaveMemoryLogMissing(t *testing.T) {
+	defer func(was func(string, string) (string, error)) { saveCopy = was }(saveCopy)
+	saveCopy = func(path, _ string) (string, error) {
+		t.Errorf("the picker opened for %s, which isn't there", path)
+		return "", nil
+	}
 	s := &System{newQuietApp(t, func(o *Options) { o.LogsDir = t.TempDir() })}
 	_, err := s.SaveLogCopy("memory.log")
 	if !errors.Is(err, errNoMemoryLog) || ErrorText(err) != locales.MemoryNoLog() {

@@ -173,16 +173,19 @@ func receive(t *testing.T, what string, ch <-chan struct{}) {
 }
 
 // TestWatchNetworkStuck scans no folder on a network drive that doesn't
-// answer a look, as a server gone quiet behind a hard NFS mount, and looks
-// at it once until that look returns: the index's work stays free, so a
-// change the watch of another folder tells lands meanwhile.
+// answer a look, as a server already gone quiet behind a hard NFS mount,
+// and looks at it once until that look returns: the index's work stays
+// free, so a change the watch of another folder tells lands meanwhile,
+// and another folder on a network drive that answers is scanned, past
+// probeFor. Close doesn't wait for the look.
 func TestWatchNetworkStuck(t *testing.T) {
 	fastWatch(t, 20*time.Millisecond, time.Second)
 	ti := newIndex(t)
-	here, network := filepath.Join(ti.dir, "here"), filepath.Join(ti.dir, "network")
+	here, network, other := filepath.Join(ti.dir, "here"), filepath.Join(ti.dir, "network"), filepath.Join(ti.dir, "other")
 	ti.write(t, "here/1.mp3", "Slow Tide|Orin Vale", time.Hour)
 	ti.write(t, "network/1.mp3", "Low Water|Ada Field", time.Hour)
-	ti.scan(t, here, network)
+	ti.write(t, "other/1.mp3", "High Water|Ada Field", time.Hour)
+	ti.scan(t, here, network, other)
 	stuck := make(chan struct{})
 	var looks atomic.Int32
 	fastProbe(t, 50*time.Millisecond, func(path string) error {
@@ -203,7 +206,7 @@ func TestWatchNetworkStuck(t *testing.T) {
 	var mu sync.Mutex
 	var tellHere Changes
 	watch := func(folder string, tell Changes) (func(), error) {
-		if folder == network {
+		if folder == network || folder == other {
 			return nil, ErrNetworkDrive
 		}
 		mu.Lock()
@@ -212,7 +215,7 @@ func TestWatchNetworkStuck(t *testing.T) {
 		return func() {}, nil
 	}
 	n := &networkScans{}
-	folders := []string{here, network}
+	folders := []string{here, network, other}
 	w := NewWatcher(ti.Index, WatcherOptions{Watch: watch, Offline: n.offline, RescanNetwork: func(some []string) {
 		n.scan(some)
 		go ti.ScanSome(context.Background(), folders, some)
@@ -222,13 +225,20 @@ func TestWatchNetworkStuck(t *testing.T) {
 	unstick := func() { once.Do(func() { close(stuck) }) }
 	t.Cleanup(unstick)
 	w.Set(folders)
-	waitFor(t, "the folders watched", func() bool { return w.watching(here) && w.OnNetwork(network) }, func() any { return w.Unwatched(network) })
+	waitFor(t, "the folders watched", func() bool { return w.watching(here) && w.OnNetwork(network) && w.OnNetwork(other) },
+		func() any { return w.Unwatched(network) })
 	w.Every(20 * time.Millisecond)
 	waitFor(t, "a look at the network drive", func() bool { return looks.Load() > 0 }, func() any { return n.checked.Load() })
+	waitFor(t, "a scan of the folder that answers", func() bool { return len(n.asked()) > 0 }, func() any { return n.checked.Load() })
 	// Some ticks pass while the look doesn't return.
 	time.Sleep(200 * time.Millisecond)
-	if got := looks.Load(); got != 1 || len(n.asked()) > 0 {
-		t.Errorf("a folder that doesn't answer: looked at %d times, scans %q", got, n.asked())
+	if got := looks.Load(); got != 1 {
+		t.Errorf("a folder that doesn't answer was looked at %d times", got)
+	}
+	for _, some := range n.asked() {
+		if want := []string{other}; !reflect.DeepEqual(some, want) {
+			t.Errorf("scanned %q, want %q", some, want)
+		}
 	}
 	added := ti.write(t, "here/2.mp3", "Spring Rain|Orin Vale", time.Hour)
 	mu.Lock()
@@ -237,9 +247,12 @@ func TestWatchNetworkStuck(t *testing.T) {
 	tell.Moved(added)
 	waitFor(t, "the change of the folder watched", func() bool { return slices.Contains(heldTitles(ti.Index), "Spring Rain") },
 		func() any { return heldTitles(ti.Index) })
-	// It's scanned once it answers.
-	unstick()
-	waitFor(t, "a scan once it answers", func() bool { return len(n.asked()) > 0 }, func() any { return looks.Load() })
+	closed := make(chan struct{})
+	go func() {
+		w.Close()
+		close(closed)
+	}()
+	receive(t, "the watcher's close, with a look under way", closed)
 }
 
 // TestWatchNetworkLate scans a folder on a network drive whose look

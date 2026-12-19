@@ -15,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -435,7 +437,8 @@ func sentenceOf(text string) string {
 	if text == "" {
 		return text
 	}
-	text = strings.ToUpper(text[:1]) + text[1:]
+	r, n := utf8.DecodeRuneInString(text)
+	text = string(unicode.ToUpper(r)) + text[n:]
 	if !strings.HasSuffix(text, ".") {
 		text += "."
 	}
@@ -522,7 +525,7 @@ func (s *shell) moveDialog(c *ui.Context) {
 	var in ui.Element
 	query := strings.TrimSpace(mv.query)
 	s.dialog(c, &mv.open, dialogOptions{key: "move-album", title: locales.LocalTagsMoveTitle(), width: 520, alert: mv.saving}, func() {
-		ui.Text(c, locales.LocalTagsMoveAbout(mv.track.Title)).
+		ui.Text(c, deviceWords(func() string { return locales.LocalTagsMoveAbout(mv.track.Title) }, func() string { return locales.LocalTagsMoveAboutDevice(mv.track.Title) })).
 			FontSize(k.bodySize()).TextColor(k.muted)
 		in = keyboard(ui.TextInput(c.Key("move-album-find"), &mv.query), fieldFind).AutoFocus().Label(locales.LocalTagsAlbum()).
 			Placeholder(k.sentence(locales.LocalTagsFindAlbum())).Width(400)
@@ -552,7 +555,7 @@ func (s *shell) moveDialog(c *ui.Context) {
 			}
 		})
 		if len(found) == 0 && query != "" {
-			ui.Text(c, locales.LocalTagsNoAlbum()).FontSize(k.smallSize()).TextColor(k.muted)
+			ui.Text(c, deviceWords(locales.LocalTagsNoAlbum, locales.LocalTagsNoAlbumDevice)).FontSize(k.smallSize()).TextColor(k.muted)
 		}
 		if mv.note != "" {
 			ui.Text(c, mv.note).FontSize(k.smallSize()).TextColor(k.muted)

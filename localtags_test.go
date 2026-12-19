@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/egoist/mygo"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/tags"
 	"github.com/fzn0x/mixmusic/internal/tagwrite"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // The songs of these tests are made up; their files are FLAC of the flac
@@ -259,6 +261,24 @@ func TestMoveToAlbum(t *testing.T) {
 	}
 }
 
+// TestSentenceOfKeepsLetters has a sentence of any language take its
+// capital on its first letter, whole, never cutting a character of more
+// than one byte (#1401).
+func TestSentenceOfKeepsLetters(t *testing.T) {
+	for in, want := range map[string]string{
+		"the album is gone":   "The album is gone.",
+		"альбом больше нет":   "Альбом больше нет.",
+		"アルバムはもうありません":        "アルバムはもうありません.",
+		"άλμπουμ δεν υπάρχει": "Άλμπουμ δεν υπάρχει.",
+		"":                    "",
+	} {
+		got := sentenceOf(in)
+		if got != want || !utf8.ValidString(got) {
+			t.Errorf("sentenceOf(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 // TestTagForm reads the form back: only what changed, several artists
 // apart by ";", and why a number isn't one.
 func TestTagForm(t *testing.T) {
@@ -281,5 +301,42 @@ func TestTagForm(t *testing.T) {
 	}
 	if sentenceOf("couldn't save x: the disk is full") != "Couldn't save x: the disk is full." {
 		t.Error(sentenceOf("couldn't save x: the disk is full"))
+	}
+}
+
+// TestMoveToAlbumNamesTheDevice has the Move to album dialog of a phone,
+// a tablet or a TV say the albums are of this device, where a computer
+// says this computer (#1401).
+func TestMoveToAlbumNamesTheDevice(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		phone        bool
+		width        int
+		about, empty string
+	}{
+		{"computer", false, 1280, locales.LocalTagsMoveAbout("Paper Kites"), locales.LocalTagsNoAlbum()},
+		{"phone", true, 390, locales.LocalTagsMoveAboutDevice("Paper Kites"), locales.LocalTagsNoAlbumDevice()},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			defer func(was bool) { onPhone = was }(onPhone)
+			onPhone = tc.phone
+			s, _ := tagShell(t)
+			tt := testerOf(t, s, tc.width, 1400)
+			show(s, tt, "/library/computer")
+			choose(t, s, tt, "Paper Kites", "Move to album…")
+			mv := &s.tagDialogs.move
+			until(t, s, tt, "the dialog", func() bool { return mv.open && tt.HasText("move to album") })
+			tt.Frame()
+			tt.Type("Odds and Ends")
+			until(t, s, tt, "no album found", func() bool { return tt.HasText(tc.empty) })
+			other := locales.LocalTagsMoveAboutDevice("Paper Kites")
+			otherEmpty := locales.LocalTagsNoAlbumDevice()
+			if tc.phone {
+				other, otherEmpty = locales.LocalTagsMoveAbout("Paper Kites"), locales.LocalTagsNoAlbum()
+			}
+			if !tt.HasText(tc.about) || tt.HasText(other) || tt.HasText(otherEmpty) {
+				t.Errorf("the dialog wants %q and %q, not %q: %q", tc.about, tc.empty, other, tt.Texts())
+			}
+		})
 	}
 }

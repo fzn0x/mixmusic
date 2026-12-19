@@ -6433,6 +6433,10 @@
   "@errorListenBrainzNotServer": {
     "description": "An error of ListenBrainz, as a toast or inside a message that leads it. Keep the example address as it is."
   },
+  "errorLocalFilesAlreadyOnAlbum": "the song is on that album already",
+  "@errorLocalFilesAlreadyOnAlbum": {
+    "description": "Why Move to album can't move a song: it is on the chosen album already. Shown as a sentence, its first letter capitalized."
+  },
   "errorLocalFilesCantWatch": "this system doesn't tell of changes to folders",
   "@errorLocalFilesCantWatch": {
     "description": "Why a folder of music isn't watched for changes, inside a message that leads it."
@@ -9602,11 +9606,11 @@
   "listenBrainzSettingsYourServer": "Your server",
   "localAlbumGone": "this album is no longer on this computer",
   "@localAlbumGone": {
-    "description": "Why an album of the music on this computer doesn't open: its files went. Shown as a sentence, its first letter capitalized."
+    "description": "Why an album of the music on this computer doesn't open, or Move to album can't take a song into it: its files went. On a computer. Shown as a sentence, its first letter capitalized."
   },
   "localAlbumGoneDevice": "this album is no longer on this device",
   "@localAlbumGoneDevice": {
-    "description": "Why an album of the music on this device doesn't open, on a phone or a tablet: its files went. Shown as a sentence, its first letter capitalized."
+    "description": "Why an album of the music on this device doesn't open, or Move to album can't take a song into it: its files went. On a phone, a tablet or a TV. Shown as a sentence, its first letter capitalized."
   },
   "localArtistGone": "this artist's music is no longer on this computer",
   "@localArtistGone": {
@@ -9738,6 +9742,16 @@
   },
   "localTagsMoveAbout": "Choose an album of this computer for {title}, or name a new one. MixMusic writes it into the song's file.",
   "@localTagsMoveAbout": {
+    "description": "What the Move to album dialog does, above its search, on a computer.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "localTagsMoveAboutDevice": "Choose an album of this device for {title}, or name a new one. MixMusic writes it into the song's file.",
+  "@localTagsMoveAboutDevice": {
+    "description": "What the Move to album dialog does, above its search, on a phone, a tablet or a TV.",
     "placeholders": {
       "title": {
         "type": "String"
@@ -9780,6 +9794,13 @@
   },
   "localTagsMoving": "moving…",
   "localTagsNoAlbum": "No album of this computer is called that: Move makes a new one.",
+  "@localTagsNoAlbum": {
+    "description": "Under the Move to album search when no album matches, on a computer."
+  },
+  "localTagsNoAlbumDevice": "No album of this device is called that: Move makes a new one.",
+  "@localTagsNoAlbumDevice": {
+    "description": "Under the Move to album search when no album matches, on a phone, a tablet or a TV."
+  },
   "localTagsNoSongs": "the album has no songs",
   "@localTagsNoSongs": {
     "description": "Why an album's tags can't be edited. Lowercase."

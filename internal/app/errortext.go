@@ -284,6 +284,10 @@ func systemErrorText(err error) (string, bool) {
 		return locales.ErrorLocalFilesNetworkDrive(), true
 	case err == localfiles.ErrRemovableDrive:
 		return locales.ErrorLocalFilesRemovableDrive(), true
+	case err == localfiles.ErrAlreadyOnAlbum:
+		return locales.ErrorLocalFilesAlreadyOnAlbum(), true
+	case err == localfiles.ErrAlbumGone:
+		return localAlbumGone(), true
 	case err == localfiles.ErrWatchLimit:
 		return locales.ErrorLocalFilesWatchLimit(), true
 	case err == localfiles.ErrCantWatch:

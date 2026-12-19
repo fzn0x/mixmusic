@@ -1,6 +1,7 @@
 package localfiles
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -81,8 +82,11 @@ func TestMoveTo(t *testing.T) {
 			t.Errorf("%s: %+v, %v; want %+v", c.what, got, err, c.want)
 		}
 	}
-	if _, err := ti.MoveTo(shore1, album("Shore")); err == nil {
-		t.Error("moved to its own album")
+	if _, err := ti.MoveTo(shore1, album("Shore")); !errors.Is(err, ErrAlreadyOnAlbum) {
+		t.Errorf("moved to its own album: %v", err)
+	}
+	if _, err := ti.MoveTo(shore1, "album:gone"); !errors.Is(err, ErrAlbumGone) {
+		t.Errorf("moved to an album the index doesn't hold: %v", err)
 	}
 }
 

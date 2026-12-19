@@ -1,9 +1,10 @@
 name: Release
 
 # Pushing a tag such as v0.2.0 builds MixMusic for macOS, Windows, Linux
-# and Android and publishes the release: the version's section of
-# CHANGELOG.md, the downloads of .github/release-notes.md, the installers
-# and SHA256SUMS.
+# and Android and publishes the release: its page, .github/releases/<tag>.md,
+# with the install, links and build sections of .github/release-notes.md,
+# the installers and SHA256SUMS (.github/releases/README.md tells how a
+# page is written).
 # Nix builds: every job runs in the shell of flake.nix, whose tools
 # flake.lock pins, but the Flatpak's, which packs the Linux build in
 # Flathub's container with flatpak-builder. GoReleaser publishes, with
@@ -56,12 +57,18 @@ jobs:
             echo "CHANGELOG.md has no \"## [$version] - <date>\" section" >&2
             exit 1
           fi
-          # The release notes come from CHANGELOG.md alone. A dry run builds
-          # a branch, whose changes are still there.
+          # CHANGELOG.md holds every change. A dry run builds a branch, whose
+          # changes are still there.
           if [ "$DRY_RUN" != true ] && ls changelog.d/*/*.md >/dev/null 2>&1; then
             echo "changelog.d has entries CHANGELOG.md lacks: run go run ./tools/changelog" >&2
             ls changelog.d/*/*.md >&2
             exit 1
+          fi
+          # The release's page, written in the release PR, checked before
+          # anything builds. A tag from before the pages has no
+          # .github/releases; a dry run may have no page yet.
+          if [ -d .github/releases ] && { [ "$DRY_RUN" != true ] || [ -f ".github/releases/$TAG.md" ]; }; then
+            bash .github/scripts/release-page.sh check "$TAG"
           fi
       - uses: actions/setup-go@v6
         with:
@@ -601,7 +608,7 @@ jobs:
       - name: Release notes
         env:
           # With these secrets, the builds sign or fail.
-          MACOS_NOTARIZED: ${{ secrets.MACOS_CERTIFICATE != '' }}
+          MACOS_NOTARIZED: ${{ secrets.MACOS_CERTIFICATE != '' && secrets.APPLE_API_KEY != '' }}
           WINDOWS_SIGNED: ${{ secrets.WINDOWS_CERTIFICATE != '' }}
         run: |
           set -euo pipefail
@@ -638,15 +645,27 @@ jobs:
           if [ "$WINDOWS_SIGNED" = true ]; then
             sed -i '/^\*\*First launch on Windows\.\*\*/d' "$downloads"
           fi
-          {
-            # The version's section of CHANGELOG.md, without its link
-            # references, with each wrapped paragraph and bullet on one line:
-            # release pages break lines where the file does.
-            awk -v want="[$v]" '
+          commit="$(git rev-parse HEAD)"
+          page=".github/releases/$TAG.md"
+          if [ -f "$page" ]; then
+            # Checked again, with its images from the tag's own commit.
+            top="$(bash .github/scripts/release-page.sh render "$TAG" "$commit")"
+          elif [ -d .github/releases ] && [ "$DRY_RUN" != true ]; then
+            echo "::error::$page is missing: write it as .github/releases/README.md tells" >&2
+            exit 1
+          else
+            # A tag from before the pages, or a dry run without one: the
+            # version's section of CHANGELOG.md, without its link references.
+            top="$(awk -v want="[$v]" '
               /^## \[/ { if (found) exit; if (index($0, want) == 4) { found = 1; next } }
               /^\[[^]]+\]: / { next }
               found { print }
-            ' CHANGELOG.md |
+            ' CHANGELOG.md)"
+          fi
+          {
+            # Each wrapped paragraph and bullet on one line: release pages
+            # break lines where the file does.
+            printf '%s\n' "$top" |
               awk '
                 function flush() { if (buf != "") print buf; buf = "" }
                 /^```/ { flush(); code = !code; print; next }
@@ -658,7 +677,7 @@ jobs:
               '
             echo
             sed -e "s|{version}|$v|g" -e "s|{tag}|$TAG|g" -e "s|{repo}|$GITHUB_REPOSITORY|g" \
-              "$downloads"
+              -e "s|{run}|$GITHUB_RUN_ID|g" -e "s|{commit}|${commit:0:7}|g" "$downloads"
             echo
             echo "**Full Changelog**: $link"
           } | awk 'NF { p = 1 } p' | cat -s > "$RUNNER_TEMP/notes.md"

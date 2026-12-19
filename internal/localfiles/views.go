@@ -44,6 +44,9 @@ type views struct {
 	// added ranks the tracks by when their files came (added.go).
 	short int
 	added map[string]int
+	// addedMs is the time each track's file came, in Unix milliseconds,
+	// as the tracks are ordered, which Search gives them (#1249).
+	addedMs []int64
 	// folders are the folders of the tracks (folders.go), made of shown,
 	// the entries the views show, up to roots, the music folders, when
 	// first asked for.
@@ -188,6 +191,10 @@ func (x *Index) view() *views {
 		ids[i] = t.ID
 	}
 	v.added = addedRanks(ids, leads)
+	v.addedMs = make([]int64, len(leads))
+	for i, e := range leads {
+		v.addedMs[i] = e.addedAt() / 1e6
+	}
 	x.views = v
 	return v
 }
@@ -346,6 +353,11 @@ func (x *Index) Search(q string, limit int) media.SearchResults {
 	v := x.view()
 	for i, t := range v.tracks {
 		if len(res.Tracks) < limit && allIn(words, v.text[i]) {
+			// A found track says when its file came, for a search that
+			// sorts by it (#1249).
+			if i < len(v.addedMs) {
+				t.Added = v.addedMs[i]
+			}
 			res.Tracks = append(res.Tracks, t)
 		}
 	}

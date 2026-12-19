@@ -7,6 +7,7 @@ package main
 // by their own index (computer.go).
 
 import (
+	"cmp"
 	"context"
 	"hash/maphash"
 	"slices"
@@ -393,11 +394,14 @@ func (s *shell) libraryFind(q string, order libsearch.Order) *libraryFound {
 	}
 	onFiles := s.computerSearch(q)
 	have := map[string]bool{}
+	// came is when each song came, by ID, for the order Recently added.
+	came := map[string]int64{}
 	add := func(hits []libsearch.Hit) []media.Track {
 		out := make([]media.Track, 0, len(hits))
 		for _, h := range hits {
 			out = append(out, h.Track)
 			have[h.Track.ID] = true
+			came[h.Track.ID] = h.Added
 			f.where[h.Track.ID] = s.whereLine(h.Where)
 		}
 		return out
@@ -414,7 +418,13 @@ func (s *shell) libraryFind(q string, order libsearch.Order) *libraryFound {
 			continue
 		}
 		f.where[t.ID] = onThisDevice()
+		came[t.ID] = t.Added
 		f.songs = append(f.songs, t)
+	}
+	if order == libsearch.Recent {
+		// The music on this computer comes by when its files came, among
+		// the songs of the library, the undated after them all (#1249).
+		slices.SortStableFunc(f.songs, func(a, b media.Track) int { return cmp.Compare(came[b.ID], came[a.ID]) })
 	}
 	if order == libsearch.MostPlayed {
 		plays := query.Plays

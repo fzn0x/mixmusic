@@ -340,6 +340,9 @@ type Where struct {
 type Hit struct {
 	Track media.Track
 	Where Where
+	// Added is when the track came, in Unix milliseconds, as Recent
+	// orders by it: the earliest time a list says, 0 when none does.
+	Added int64
 }
 
 // Tracks searches the tracks: every word of the query in a track's title,
@@ -397,7 +400,7 @@ func (x *Index) Tracks(q Query) (hits []Hit, total int) {
 	hits = make([]Hit, len(got))
 	for n, f := range got {
 		e := &x.entries[f.i]
-		hits[n] = Hit{Track: e.track, Where: x.where(e)}
+		hits[n] = Hit{Track: e.track, Where: x.where(e), Added: int64(addedOf(e)) * 1000}
 	}
 	return hits, total
 }

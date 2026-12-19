@@ -79,3 +79,17 @@ func TestAdded(t *testing.T) {
 		t.Errorf("of files indexed before %q, want %q", got, want)
 	}
 }
+
+// TestSearchSaysWhenFilesCame is #1249: the tracks a search finds carry the
+// time their files came, in milliseconds.
+func TestSearchSaysWhenFilesCame(t *testing.T) {
+	ti := newIndex(t)
+	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	ti.now = func() time.Time { return now }
+	ti.write(t, "a.mp3", "Slow Tide|Orin Vale", 3*time.Hour)
+	ti.scan(t)
+	got := ti.Search("slow", 10).Tracks
+	if len(got) != 1 || got[0].Added != now.UnixMilli() {
+		t.Errorf("found %+v, want the time %d", got, now.UnixMilli())
+	}
+}

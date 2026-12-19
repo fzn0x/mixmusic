@@ -45,7 +45,14 @@ computers change; on Windows, one on a removable drive, which a watch
 would keep from being ejected; on Linux, one past the system's limit on
 watched folders, `fs.inotify.max_user_watches`. For such a folder,
 rescan, or start MixMusic again, to see what
-you added. Hidden folders, whose names start with a dot, are passed
+you added. A folder on a network drive is read again on a timer too,
+every 15 minutes at first: **Rescan network folders**, which shows under
+the folders once one is on a network drive, sets it to every 5, 15 or 60
+minutes, or Off. Like a rescan, it reads only the files that changed,
+and only in the folders on a network drive, so the drives of this
+computer aren't woken; it waits while your system says the network is
+gone. A folder on a network drive that wasn't there, as when its server
+was off, is read as soon as it's back. Hidden folders, whose names start with a dot, are passed
 over. Files and folders play whatever their names hold, even names that
 aren't valid UTF-8, as on some Linux drives: MixMusic keeps their paths
 in base64, so that they name the same files after a restart.

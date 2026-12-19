@@ -186,7 +186,19 @@
   watch would keep from being ejected), past inotify's limits, or on
   another system isn't watched, and is scanned as before:
   `LocalFiles.Unwatched` tells why, which Settings shows. Tests give
-  their own watch (`Options.WatchMusic`).
+  their own watch (`Options.WatchMusic`). A folder that comes back is
+  scanned, whether its watch starts or not.
+- **The folders on a network drive** (`localnetwork.go` in
+  `internal/app`, #925): those whose watch failed with
+  `ErrNetworkDrive` (`Watcher.OnNetwork`) are scanned on the Watcher's
+  timer, `Watcher.Every`, which the settings' `networkRescan` sets in
+  minutes (0 is off, 15 at first), and not while `localScans.offline`,
+  which MyGo's `Network` sets in `watchNetwork`, says the system has no
+  network. The scan is `Index.ScanSome`: it walks only the folders asked
+  for, and keeps the others, their files, why one can't be read and the
+  files found gone, as the last scan found them, so no local disk wakes
+  every 15 minutes. One asked for while a scan runs runs after it, merged
+  with what waits; a scan of them all asked for meanwhile wins.
 - **`internal/downloads`** keeps the tracks the user downloads, apart from
   the offline cache: a folder of their audio (`audio/<video id>.webm`, or
   `.m4a` for a track YouTube has only in AAC) and covers (`art/`), with

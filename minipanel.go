@@ -520,7 +520,7 @@ func (s *shell) miniLyrics(c *ui.Context) {
 			words = lines[at].Words
 		}
 		side := s.lineSide(ly, sung, text, dir)
-		s.lyricsTextWith(c, text, words, lyricsTextOptions{size: k.size(1.25) * scale, ink: k.accent, shift: s.lyricsShift(t, ly), side: side}).MinWidth(0)
+		s.lyricsTextWith(c, text, words, lyricsTextOptions{size: k.size(1.25) * scale, ink: k.lyricsLitInk(), shift: s.lyricsShift(t, ly), side: side}).MinWidth(0)
 		if under := notchUnder(latin, how, at); under != "" {
 			textAlign(ui.Text(c, under).FontSize(k.smallSize()*scale).TextColor(k.muted).MinWidth(0), side)
 		}

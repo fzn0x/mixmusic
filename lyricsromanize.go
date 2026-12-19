@@ -144,7 +144,7 @@ func (s *shell) lyricsRoman(c *ui.Context, text string, size float32, words []ly
 	k := &s.lk
 	e := textAlign(ui.Text(c, text).FontSize(size).TextColor(k.muted), side)
 	if len(words) > 0 {
-		s.sungTextWith(c, e, text, ui.Font{Family: k.body, Size: size, Weight: 400}, k.accent, k.muted, words, 0, 0, sungOptions{shift: shift, look: sungLook{align: side}})
+		s.sungTextWith(c, e, text, ui.Font{Family: k.body, Size: size, Weight: 400}, k.lyricsLitInk(), k.lyricsDimInk(), words, 0, 0, sungOptions{shift: shift, look: sungLook{align: side}})
 	}
 }
 

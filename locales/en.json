@@ -2033,7 +2033,7 @@
   "@backupPartSettingsAbout": {
     "description": "the Back up MixMusic dialog, which ticks what a backup holds: what becomes of the Settings part, under its box, on a computer."
   },
-  "backupPartSettingsAboutDevice": "A restore keeps the colours and the output device of the device it's restored on.",
+  "backupPartSettingsAboutDevice": "A restore keeps the output device, Spotify device and network settings of the device it's restored on.",
   "@backupPartSettingsAboutDevice": {
     "description": "the Back up MixMusic dialog, which ticks what a backup holds: what becomes of the Settings part, under its box, on a phone, a tablet or a TV."
   },
@@ -2225,7 +2225,7 @@
   "@backupRestoreSettingsAbout": {
     "description": "the Restore a backup dialog, which previews a backup before it's restored: what stays of this computer's settings, under the Settings box, on a computer."
   },
-  "backupRestoreSettingsAboutDevice": "This device keeps its colours, its output device and its Spotify device.",
+  "backupRestoreSettingsAboutDevice": "This device keeps its output device, its Spotify device and its network settings.",
   "@backupRestoreSettingsAboutDevice": {
     "description": "the Restore a backup dialog, which previews a backup before it's restored: what stays of this device's settings, under the Settings box, on a phone, a tablet or a TV."
   },
@@ -2304,7 +2304,11 @@
   },
   "backupUndoConfirm": "MixMusic puts back what the restore replaced, as it was then, and restarts. What changed in it since goes.",
   "@backupUndoConfirm": {
-    "description": "The text of the dialog that asks before the last restore is undone."
+    "description": "The text of the dialog that asks before the last restore is undone, on a computer."
+  },
+  "backupUndoConfirmDevice": "MixMusic puts back what the restore replaced, as it was then. Close MixMusic and open it again to swap it in. What changed in it since goes.",
+  "@backupUndoConfirmDevice": {
+    "description": "The text of the dialog that asks before the last restore is undone, on a phone, a tablet or a TV."
   },
   "backupUndoConfirmTitle": "Undo the last restore?",
   "@backupUndoConfirmTitle": {
@@ -2321,7 +2325,11 @@
   },
   "backupUndoGo": "Undo and restart",
   "@backupUndoGo": {
-    "description": "The button of the dialog that asks before the last restore is undone, which undoes it and restarts MixMusic."
+    "description": "The button of the dialog that asks before the last restore is undone, which undoes it and restarts MixMusic, on a computer."
+  },
+  "backupUndoGoDevice": "Undo",
+  "@backupUndoGoDevice": {
+    "description": "The button of the dialog that asks before the last restore is undone, on a phone, a tablet or a TV, where MixMusic does not restart itself."
   },
   "backupUndoTitle": "Undo the last restore",
   "@backupUndoTitle": {

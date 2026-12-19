@@ -7144,7 +7144,7 @@ func (msgs Messages) BackupPartSettingsAbout() string {
 	return Catalog.Format(msgs.locale, "backupPartSettingsAbout", nil)
 }
 
-// BackupPartSettingsAboutDevice says "A restore keeps the colours and the output device of the device it's restored on."
+// BackupPartSettingsAboutDevice says "A restore keeps the output device, Spotify device and network settings of the device it's restored on."
 // in the language the app shows.
 //
 // the Back up MixMusic dialog, which ticks what a backup holds: what
@@ -7152,7 +7152,7 @@ func (msgs Messages) BackupPartSettingsAbout() string {
 // TV.
 func BackupPartSettingsAboutDevice() string { return In(i18n.Locale()).BackupPartSettingsAboutDevice() }
 
-// BackupPartSettingsAboutDevice says "A restore keeps the colours and the output device of the device it's restored on."
+// BackupPartSettingsAboutDevice says "A restore keeps the output device, Spotify device and network settings of the device it's restored on."
 // in the language of msgs.
 //
 // the Back up MixMusic dialog, which ticks what a backup holds: what
@@ -7614,7 +7614,7 @@ func (msgs Messages) BackupRestoreSettingsAbout() string {
 	return Catalog.Format(msgs.locale, "backupRestoreSettingsAbout", nil)
 }
 
-// BackupRestoreSettingsAboutDevice says "This device keeps its colours, its output device and its Spotify device."
+// BackupRestoreSettingsAboutDevice says "This device keeps its output device, its Spotify device and its network settings."
 // in the language the app shows.
 //
 // the Restore a backup dialog, which previews a backup before it's
@@ -7624,7 +7624,7 @@ func BackupRestoreSettingsAboutDevice() string {
 	return In(i18n.Locale()).BackupRestoreSettingsAboutDevice()
 }
 
-// BackupRestoreSettingsAboutDevice says "This device keeps its colours, its output device and its Spotify device."
+// BackupRestoreSettingsAboutDevice says "This device keeps its output device, its Spotify device and its network settings."
 // in the language of msgs.
 //
 // the Restore a backup dialog, which previews a backup before it's
@@ -7831,15 +7831,33 @@ func (msgs Messages) BackupUndoButton() string {
 // BackupUndoConfirm says "MixMusic puts back what the restore replaced, as it was then, and restarts. What changed in it since goes."
 // in the language the app shows.
 //
-// The text of the dialog that asks before the last restore is undone.
+// The text of the dialog that asks before the last restore is undone, on a
+// computer.
 func BackupUndoConfirm() string { return In(i18n.Locale()).BackupUndoConfirm() }
 
 // BackupUndoConfirm says "MixMusic puts back what the restore replaced, as it was then, and restarts. What changed in it since goes."
 // in the language of msgs.
 //
-// The text of the dialog that asks before the last restore is undone.
+// The text of the dialog that asks before the last restore is undone, on a
+// computer.
 func (msgs Messages) BackupUndoConfirm() string {
 	return Catalog.Format(msgs.locale, "backupUndoConfirm", nil)
+}
+
+// BackupUndoConfirmDevice says "MixMusic puts back what the restore replaced, as it was then. Close MixMusic and open it again to swap it in. What ch…"
+// in the language the app shows.
+//
+// The text of the dialog that asks before the last restore is undone, on a
+// phone, a tablet or a TV.
+func BackupUndoConfirmDevice() string { return In(i18n.Locale()).BackupUndoConfirmDevice() }
+
+// BackupUndoConfirmDevice says "MixMusic puts back what the restore replaced, as it was then. Close MixMusic and open it again to swap it in. What ch…"
+// in the language of msgs.
+//
+// The text of the dialog that asks before the last restore is undone, on a
+// phone, a tablet or a TV.
+func (msgs Messages) BackupUndoConfirmDevice() string {
+	return Catalog.Format(msgs.locale, "backupUndoConfirmDevice", nil)
 }
 
 // BackupUndoConfirmTitle says "Undo the last restore?"
@@ -7876,16 +7894,32 @@ func (msgs Messages) BackupUndoFailed(error string) string {
 // in the language the app shows.
 //
 // The button of the dialog that asks before the last restore is undone,
-// which undoes it and restarts MixMusic.
+// which undoes it and restarts MixMusic, on a computer.
 func BackupUndoGo() string { return In(i18n.Locale()).BackupUndoGo() }
 
 // BackupUndoGo says "Undo and restart"
 // in the language of msgs.
 //
 // The button of the dialog that asks before the last restore is undone,
-// which undoes it and restarts MixMusic.
+// which undoes it and restarts MixMusic, on a computer.
 func (msgs Messages) BackupUndoGo() string {
 	return Catalog.Format(msgs.locale, "backupUndoGo", nil)
+}
+
+// BackupUndoGoDevice says "Undo"
+// in the language the app shows.
+//
+// The button of the dialog that asks before the last restore is undone, on
+// a phone, a tablet or a TV, where MixMusic does not restart itself.
+func BackupUndoGoDevice() string { return In(i18n.Locale()).BackupUndoGoDevice() }
+
+// BackupUndoGoDevice says "Undo"
+// in the language of msgs.
+//
+// The button of the dialog that asks before the last restore is undone, on
+// a phone, a tablet or a TV, where MixMusic does not restart itself.
+func (msgs Messages) BackupUndoGoDevice() string {
+	return Catalog.Format(msgs.locale, "backupUndoGoDevice", nil)
 }
 
 // BackupUndoTitle says "Undo the last restore"

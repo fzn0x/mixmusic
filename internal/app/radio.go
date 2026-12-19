@@ -36,6 +36,9 @@ import (
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
+// The stream of a station is what the engine reads of one.
+var _ audio.Radio = (*radio.Stream)(nil)
+
 // radioPath is the start of the path of a station's stream, which the
 // engine opens: /radio/ and the native part of its ID in base64.
 const radioPath = "/radio/"

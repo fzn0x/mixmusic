@@ -376,6 +376,9 @@ func TestRadioPlaysChainedOggAndTellsEachTitle(t *testing.T) {
 				b = retagOpus(t, b, "ARTIST=First Artist", "TITLE=First")
 			}
 			second := reserial(t, b, 0x5eed1234)
+			if path == oggOpus {
+				second = reserial(t, retagOpus(t, readFile(t, path), "ARTIST=Second Artist", "TITLE=Second"), 0x5eed1234)
+			}
 			s := connections(append(append([]byte{}, b...), second...))
 			_, got := playRadio(t, s)
 			if sec := seconds(got); sec < want*1.8 || sec > want*2.2 {
@@ -383,7 +386,7 @@ func TestRadioPlaysChainedOggAndTellsEachTitle(t *testing.T) {
 			}
 			s.mu.Lock()
 			defer s.mu.Unlock()
-			if path == oggOpus && (len(s.told) < 2 || s.told[0] != "First Artist - First" || s.told[1] != "First Artist - First") {
+			if path == oggOpus && (len(s.told) != 2 || s.told[0] != "First Artist - First" || s.told[1] != "Second Artist - Second") {
 				t.Errorf("titles told: %q, want the comments of each song", s.told)
 			}
 		})

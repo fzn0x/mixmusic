@@ -618,7 +618,8 @@ func lyricsQuery(t media.Track) lyrics.Query {
 	if len(t.Artists) > 0 {
 		q.Artist = t.Artists[0].Name
 	}
-	if t.Album != nil {
+	// A station's album is the station: no album's name.
+	if t.Album != nil && t.Source != media.SourceRadio {
 		q.Album = t.Album.Name
 	}
 	if t.Source == media.SourceSpotify {

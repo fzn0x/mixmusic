@@ -19,6 +19,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/netdial"
 	"github.com/fzn0x/mixmusic/internal/radiobrowser"
 	"github.com/fzn0x/mixmusic/internal/sysproxy"
+	"github.com/fzn0x/mixmusic/lyrics"
 )
 
 const radioUUID = "960e57c5-0601-11e8-ae97-52543be04c81"
@@ -291,16 +292,26 @@ func TestRadioIsNoSongToLikeOrCount(t *testing.T) {
 }
 
 // TestRadioLyricsFollowTheSongOnAir has the lyrics of a station be those of
-// the song it says is on air, looked up once it says "Artist - Title"
-// and kept by that song, shown with no times; the station's own words
-// look up nothing.
+// the song it says is on air, looked up as "Artist - Title" and kept by
+// that song, shown with no times; the station's own words look up nothing.
 func TestRadioLyricsFollowTheSongOnAir(t *testing.T) {
 	a := radioApp(t, http.NotFoundHandler())
-	a.settings = nil
+	a.settings = testSettings(t)
+	a.lyricsMemo = newMemo[lyrics.Lyrics](10)
 	st := media.Station{ID: media.StationID(radioUUID), Name: "Jazz FM"}
 	songA, songB := st.OnAir("Miles Davis - So What"), st.OnAir("John Coltrane - Naima")
 	if lyricsID(songA) == lyricsID(songB) || lyricsID(songA) == lyricsID(st.Track()) {
 		t.Fatalf("the songs of one station share a key: %q %q", lyricsID(songA), lyricsID(songB))
+	}
+	if q := lyricsQuery(songA); q.Artist != "Miles Davis" || q.Title != "So What" || q.Album != "" {
+		t.Errorf("the query is %+v, want the artist and the title on air", q)
+	}
+	// A song whose lyrics were found, synced, shows without their times.
+	kept := lyrics.Lyrics{Synced: true, Source: "test", Lines: []lyrics.Line{{TimeMs: 1000, Text: "one", Words: []lyrics.Word{{Text: "one"}}}, {TimeMs: 5000, Text: "two"}}}
+	a.lyricsMemo.put(lyricsID(songA)+" "+a.lyricsSetup(a.settings.Get().Lyrics), kept)
+	got, err := (&Catalog{a}).Lyrics(context.Background(), songA)
+	if err != nil || got.Synced || len(got.Lines) != 2 || got.Lines[1].TimeMs != 0 || got.Lines[0].Words != nil || got.Lines[1].Text != "two" {
+		t.Errorf("lyrics = %+v, %v: want the lines with no times", got, err)
 	}
 	for _, words := range []media.Track{st.Track(), st.OnAir("The news at nine")} {
 		if _, err := (&Catalog{a}).Lyrics(context.Background(), words); err == nil {
@@ -323,7 +334,7 @@ func TestDirectoryServersGoByTheProxyAndDoH(t *testing.T) {
 	proxy, _ := url.Parse("http://proxy.example:3128")
 	t.Run("proxy", func(t *testing.T) {
 		sysproxy.Choose(sysproxy.Choice{Mode: sysproxy.Manual, Proxy: proxy})
-		defer sysproxy.Choose(sysproxy.Choice{Mode: sysproxy.None})
+		defer sysproxy.Choose(sysproxy.Choice{Mode: sysproxy.System})
 		got, err := directoryServers(context.Background(), list.Client(), "MixMusic/test", list.URL)
 		if err != nil || len(got) != 1 || got[0] != "https://de1.api.radio-browser.info" {
 			t.Errorf("servers %v, %v", got, err)

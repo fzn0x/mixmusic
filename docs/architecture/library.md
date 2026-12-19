@@ -273,13 +273,27 @@
   (`stream.Long`) plays from a `webdav.File`. Neither is `audio.Local`,
   so a failed read is the network's. `prepareShareFile` fails a share
   that doesn't answer with a `player.SourceDown`, so the queue passes over
-  its uncached tracks, and while offline with `player.ErrOffline`;
-  `LocalFiles.Missing` and `playsOffline` count a cached file as there.
-  The password is in the credential store under `network-share-<id>`,
-  read once a scan needs it (`shareConn.client`), rewritten alone by
-  `SetSharePassword`, and cleared by `ForgetShare`; a backup's restore
-  keeps this computer's shares. Plain http is checked to be on the local
-  network as a share is added, and again as each run first connects.
+  its uncached tracks, and while offline with `player.ErrOffline`, unless
+  its host is of the local network (`shareConn.onLAN`); a share whose last
+  scan failed is looked at once as a track of it is prepared, and one that
+  answers plays and is scanned (`ScanSome`). `LocalFiles.Missing` and
+  `playsOffline` count a cached file as there. A share that refused the
+  sign-in isn't asked again by a timed scan or the timer's look
+  (`Index.refused`), until it's given again (`SetShares`, as a password
+  changed) or a scan of all the folders asks. The problems name their
+  cause (`ProblemCertificate`, `ProblemRedirect`, `ProblemPlain`), which
+  `ShareProblemWords` words with the share's host. The password is in the
+  credential store under `network-share-<id>`, read once a scan needs it
+  (`shareConn.client`), rewritten alone by `SetSharePassword` while the
+  share is still the settings', and cleared once `followShares` sees its
+  ID leave the settings, as on a reset; a backup's restore keeps this
+  computer's shares. A share of plain http has a transport of its own
+  (`shareTransport`): no proxy, and a dial that resolves the host for each
+  connection and refuses any address off the local network
+  (`listenbrainz.LocalAddr`), so a computer that moved networks sends no
+  password to the name's new address. Nextcloud's files are found at
+  `remote.php/dav/files/<user>/`, else at `remote.php/webdav/`, which
+  names no user, for a sign-in by another name than the user's ID.
 - **`internal/downloads`** keeps the tracks the user downloads, apart from
   the offline cache: a folder of their audio (`audio/<video id>.webm`, or
   `.m4a` for a track YouTube has only in AAC) and covers (`art/`), with

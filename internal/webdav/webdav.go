@@ -410,7 +410,7 @@ func (c *Client) parse(r io.Reader, req *url.URL, root string) ([]Item, error) {
 				if len(items) >= maxItems {
 					return nil, ErrTooBig
 				}
-				cur = &response{}
+				cur = &response{item: Item{Size: -1}}
 			case cur != nil && at(stack, "multistatus", "response", "propstat"):
 				cur.stat, cur.statDir, cur.status = Item{Size: -1}, false, ""
 			case cur != nil && at(stack, "multistatus", "response", "propstat", "prop", "resourcetype", "collection"):

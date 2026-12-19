@@ -411,3 +411,25 @@ func TestAuthorize(t *testing.T) {
 		t.Errorf("URL = %s", u)
 	}
 }
+
+// TestListWithoutSizes tells a file whose listing gives no size as of a
+// size unknown, -1, not of none: a reader of it learns its size as it
+// reads.
+func TestListWithoutSizes(t *testing.T) {
+	body := `<?xml version="1.0"?><d:multistatus xmlns:d="DAV:">` +
+		`<d:response><d:href>/music/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop>` +
+		`<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>` +
+		`<d:response><d:href>/music/a.flac</d:href><d:propstat><d:prop><d:resourcetype/><d:getetag>"e"</d:getetag></d:prop>` +
+		`<d:status>HTTP/1.1 200 OK</d:status></d:propstat>` +
+		`<d:propstat><d:prop><d:getcontentlength/></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat></d:response>` +
+		`</d:multistatus>`
+	srv, _ := multistatus(t, body)
+	c, _ := New(srv.URL+"/music", "", "", nil)
+	items, err := c.List(testCtx(t), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 1 || items[0].Size != -1 || items[0].ETag != `"e"` {
+		t.Errorf("List = %+v, want a.flac of a size unknown", items)
+	}
+}

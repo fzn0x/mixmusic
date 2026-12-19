@@ -597,6 +597,10 @@ func (a *App) ownImportTrack(lib *importLibrary, e playlistio.Entry) (media.Trac
 	return entryTrack(e, e.MixMusicID), true
 }
 
+// statPath looks at the file of a list's song; a seam for the tests, which
+// count what it is asked.
+var statPath = os.Stat
+
 // importPath is the track of a file a list names: as the music on this
 // computer has it, by its path or, failing that, by its name, of one file
 // of that name alone; else the file, read, while it's there. A path of
@@ -613,7 +617,7 @@ func (a *App) importPath(lib *importLibrary, p string) (t media.Track, byName, o
 	// stat would call, with the user's sign-in on Windows: it's found by
 	// its name only.
 	if a.localFiles != nil && filepath.IsAbs(p) && !isUNC(p) && localfiles.Plays(p) {
-		if info, err := os.Stat(p); err == nil && !info.IsDir() {
+		if info, err := statPath(p); err == nil && !info.IsDir() {
 			if e, err := a.localFiles.ReadFile(p); err == nil {
 				return localfiles.TrackOf(e), false, true
 			}

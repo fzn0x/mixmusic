@@ -367,6 +367,21 @@ cache's, the themes', the plugins' or the logs' folder, nor picks another
 phone shares it: `Shell.ShowItemInFolder` opens the share sheet there, and
 the item says Share.
 
+Discord's status on a phone (#1151) goes through `internal/discordphone`,
+a native module over Discord's Social SDK, of which only the Go side is
+there: `NewPresence` answers `errors.ErrUnsupported` everywhere, so
+`app.PhoneDiscord` is false, `presence.update` makes no client on a phone,
+and the Discord group of Settings › Accounts (`discordphone.go`, below
+Libre.fm's) stays hidden. Where a build has the module, presence's client
+on a phone is its `Presence`, given the activity a computer's Discord gets,
+fitted the same way (`discord.Activity.Fitted`) and always named, as the
+SDK calls a status without a name "Game"; the module's `ErrNoDiscord`, the
+Discord app missing or signed out, retries quietly as `discord.ErrNotRunning`
+does. A file there is on "my device". Android's implementation comes next:
+Kotlin, with a C shim over the SDK's C API, built only where the builder
+gives it the SDK, which Discord's terms keep out of the repository. iOS's
+needs the user's Discord account linked first.
+
 Colour and type has no Colours from a file on a phone (#1105,
 `colorsFromFile`). pywal and matugen run on computers, and write nowhere
 a phone's MixMusic reads: their paths there were in its own data and

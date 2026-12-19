@@ -611,6 +611,31 @@ code. Whether Libre.fm's own server runs that code as it's published
 isn't known yet: a sign-in with a real Libre.fm account is still to be
 checked.
 
+## Discord on a phone or a tablet
+
+Coming (#1151): a phone or a tablet doesn't show what plays on Discord
+yet. Once it does, its rows are here in Settings › Accounts, below
+Libre.fm's, as a phone has no Settings › Desktop: **Show what plays on
+Discord**, and the same rows of
+[what your Discord status shows](desktop.md#what-your-discord-status-shows)
+that a computer has, the preview, the activity, the lines, the pictures,
+the time and the buttons.
+
+- **Android** shows it through Discord's own Social SDK, by the Discord
+  app on the phone, which must be installed and signed in. MixMusic asks
+  for no Discord sign-in of its own. The release's APKs will carry the
+  SDK; a copy built from the source carries it only when its builder
+  downloads the SDK with a Discord developer account.
+- **iPhone and iPad** need your Discord account linked to MixMusic once,
+  as Discord's SDK asks there, and you build MixMusic with the SDK
+  yourself, as you build MixMusic for them already.
+- **A TV** shows none: there's no Discord app for TVs.
+
+A track on the phone shows as on "my device", where a computer's says "my
+computer". Until then, Discord's own Spotify connection may show the
+Spotify tracks a phone plays, which the Spotify app plays for it, as
+"Listening to Spotify", if you linked Spotify in Discord's Connections.
+
 ## Signing out
 
 Each account has its button in Settings › Accounts, which asks first:

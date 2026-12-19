@@ -463,6 +463,10 @@
       }
     }
   },
+  "accountSettingsSpotifyPageRefused": "Spotify refused the sign-in on its page: press open Spotify sign-in to try again, or sign in from a computer.",
+  "@accountSettingsSpotifyPageRefused": {
+    "description": "Why signing in to Spotify at its own page inside MixMusic failed on a phone, a tablet or a TV, when Spotify refused the session the page held, in Settings › Accounts. The page has forgotten that session; open Spotify sign-in (accountSettingsSpotifyWebButton) opens it again. A computer, and a pasted sp_dc cookie, keep accountSettingsSpotifyInvalidSPDC."
+  },
   "accountSettingsSpotifyPaste": "Paste the app's Client ID here, and sign in.",
   "accountSettingsSpotifyPasteSPDCButton": "use sp_dc cookie",
   "@accountSettingsSpotifyPasteSPDCButton": {

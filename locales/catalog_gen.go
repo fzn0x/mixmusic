@@ -1754,6 +1754,32 @@ func (msgs Messages) AccountSettingsSpotifyNoBrowserSession(browser string) stri
 	return Catalog.Format(msgs.locale, "accountSettingsSpotifyNoBrowserSession", map[string]any{"browser": browser})
 }
 
+// AccountSettingsSpotifyPageRefused says "Spotify refused the sign-in on its page: press open Spotify sign-in to try again, or sign in from a computer."
+// in the language the app shows.
+//
+// Why signing in to Spotify at its own page inside MixMusic failed on a
+// phone, a tablet or a TV, when Spotify refused the session the page held,
+// in Settings › Accounts. The page has forgotten that session; open
+// Spotify sign-in (accountSettingsSpotifyWebButton) opens it again. A
+// computer, and a pasted sp_dc cookie, keep
+// accountSettingsSpotifyInvalidSPDC.
+func AccountSettingsSpotifyPageRefused() string {
+	return In(i18n.Locale()).AccountSettingsSpotifyPageRefused()
+}
+
+// AccountSettingsSpotifyPageRefused says "Spotify refused the sign-in on its page: press open Spotify sign-in to try again, or sign in from a computer."
+// in the language of msgs.
+//
+// Why signing in to Spotify at its own page inside MixMusic failed on a
+// phone, a tablet or a TV, when Spotify refused the session the page held,
+// in Settings › Accounts. The page has forgotten that session; open
+// Spotify sign-in (accountSettingsSpotifyWebButton) opens it again. A
+// computer, and a pasted sp_dc cookie, keep
+// accountSettingsSpotifyInvalidSPDC.
+func (msgs Messages) AccountSettingsSpotifyPageRefused() string {
+	return Catalog.Format(msgs.locale, "accountSettingsSpotifyPageRefused", nil)
+}
+
 // AccountSettingsSpotifyPaste says "Paste the app's Client ID here, and sign in."
 // in the language the app shows.
 func AccountSettingsSpotifyPaste() string { return In(i18n.Locale()).AccountSettingsSpotifyPaste() }

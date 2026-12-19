@@ -287,11 +287,16 @@ func spotifyWindowClosedWords() string {
 // holds. Signed in, a phone forgets the window's own once MixMusic keeps
 // its copy (spotifySignInSPDC). It forgets it too once Spotify refused it.
 // A sign-in that failed otherwise, as on the network, leaves it, so that
-// trying again needs no password.
+// trying again needs no password. A phone, a tablet or a TV says a refusal
+// in its own words: it has no cookie to copy and nowhere to paste one, and
+// opening Spotify's page again is the way on (#1420).
 func (s *Accounts) spotifyWindowSignIn(ctx context.Context, sess spotifySession) (AccountsStatus, error) {
 	status, err := s.a.spotifySignInSPDC(ctx, sess.spDC, sess.spKey, sess.spT)
 	if errors.Is(err, spotify.ErrInvalidSPDC) {
 		forgetPhoneSpotifyWindow()
+		if onPhone {
+			err = wordedLater("Spotify refused the sign-in on its page", locales.AccountSettingsSpotifyPageRefused, err)
+		}
 	}
 	return status, err
 }

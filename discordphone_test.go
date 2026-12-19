@@ -10,37 +10,39 @@ import (
 )
 
 // withPhoneDiscord has the test run on a phone, or a computer, whose build
-// has discordphone's module or not.
-func withPhoneDiscord(t *testing.T, phone, module bool) {
+// has discordphone's module or not, and is the TV's or not.
+func withPhoneDiscord(t *testing.T, phone, module, tv bool) {
 	t.Helper()
-	wasPhone, wasModule := onPhone, discordOnPhone
-	t.Cleanup(func() { onPhone, discordOnPhone = wasPhone, wasModule })
+	wasPhone, wasModule, wasTV := onPhone, discordOnPhone, onTVBuild
+	t.Cleanup(func() { onPhone, discordOnPhone, onTVBuild = wasPhone, wasModule, wasTV })
 	onPhone = phone
 	discordOnPhone = func() bool { return module }
+	onTVBuild = func() bool { return tv }
 }
 
 // TestPhoneDiscordRows shows a phone's Discord status in Settings ›
 // Accounts, below the scrobblers, only where its build has discordphone's
 // module (#1151): the switch, with what it needs on a phone, and the rows
 // of what the status shows, as a computer has them, which the switch hides.
-// A phone without the module, as every build is for now, shows none, and a
-// computer keeps its own in On the desktop.
+// A phone without the module, as every build is for now, shows none, nor
+// does the TV build, and a computer keeps its own in On the desktop.
 func TestPhoneDiscordRows(t *testing.T) {
 	title, about := locales.DesktopSettingsDiscordTitle(), locales.DesktopSettingsDiscordAboutDevice()
 	rows := []string{"Preview", "Activity", "Member list shows", "First line", "Second line", "Large picture", "Time left", "Button 1", "Keep while paused"}
 	for _, c := range []struct {
-		phone, module, shown bool
+		phone, module, tv, shown bool
 	}{
-		{true, false, false},
-		{false, true, false},
-		{true, true, true},
+		{true, false, false, false},
+		{false, true, false, false},
+		{true, true, true, false},
+		{true, true, false, true},
 	} {
-		withPhoneDiscord(t, c.phone, c.module)
+		withPhoneDiscord(t, c.phone, c.module, c.tv)
 		s := newTestShell(t)
 		tt := testerOf(t, s, 1280, 9000)
 		show(s, tt, "/settings/accounts")
 		if got := tt.HasText(about); got != c.shown {
-			t.Errorf("on a phone %v with the module %v, Accounts shows Discord's switch %v: %q", c.phone, c.module, got, tt.Texts())
+			t.Errorf("on a phone %v with the module %v, the TV's %v, Accounts shows Discord's switch %v: %q", c.phone, c.module, c.tv, got, tt.Texts())
 			continue
 		}
 		if !c.shown {
@@ -73,7 +75,7 @@ func TestPhoneDiscordRows(t *testing.T) {
 // settings once its build has the module, and none without (#1151).
 func TestPhoneDiscordFind(t *testing.T) {
 	for _, module := range []bool{false, true} {
-		withPhoneDiscord(t, true, module)
+		withPhoneDiscord(t, true, module, false)
 		s := newTestShell(t)
 		const q = "show what plays on discord"
 		none := slices.Contains(paneTexts(t, s, settingsPath("", q)), locales.SettingsNoMatch(q))

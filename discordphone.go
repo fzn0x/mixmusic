@@ -11,7 +11,8 @@ import (
 // Accounts, below the scrobblers (Libre.fm's group, at 30), as a phone has
 // no On the desktop section: the switch, and the rows of what the status
 // shows that a computer has (discordstatus.go). They show only where the
-// build has discordphone's module, which no build has yet.
+// build has discordphone's module, which no build has yet, and never in
+// the TV build: there's no Discord app for TVs.
 func init() { addSettings("accounts", 40, (*shell).phoneDiscordSettings) }
 
 // discordOnPhone tells whether this phone or tablet can show what plays on
@@ -20,7 +21,7 @@ var discordOnPhone = app.PhoneDiscord
 
 // phoneDiscordSettings are the rows of a phone's Discord status.
 func (s *shell) phoneDiscordSettings(c *ui.Context) {
-	if !onPhone || !discordOnPhone() {
+	if !onPhone || onTVBuild() || !discordOnPhone() {
 		return
 	}
 	s.group(c, "Discord", func() {

@@ -12,8 +12,9 @@ import (
 // Discord application into DefaultDiscordAppID (#1151): -X of a variable
 // the program doesn't have sets nothing, silently, and the release would
 // show nothing on Discord until each user pasted an ID. The script names
-// this package's variable, both build scripts source it, and each step of
-// the release's and the beta's workflows that builds passes it the secret.
+// this package's variable, both build scripts source it, the release checks
+// the secret with it before anything builds, and each step of the release's
+// and the beta's workflows that builds passes it the secret.
 func TestDiscordAppLinkedIn(t *testing.T) {
 	root := filepath.Join("..", "..")
 	read := func(name string) string {
@@ -32,6 +33,10 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 		if !strings.Contains(read(name), `. "$(dirname "$0")/discordapp.sh"`) {
 			t.Errorf("%s doesn't source discordapp.sh", name)
 		}
+	}
+	// The release checks the secret before anything builds.
+	if !strings.Contains(read(".github/workflows/release.yml"), "( . .github/scripts/discordapp.sh )") {
+		t.Error("release.yml doesn't check DISCORD_APP_ID with discordapp.sh before the builds")
 	}
 	const secret = "DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}"
 	for _, name := range []string{".github/workflows/release.yml", ".github/workflows/beta.yml"} {

@@ -73,13 +73,18 @@ jobs:
       # MixMusic's Discord application, which the builds link in
       # (.github/scripts/discordapp.sh): the source holds no ID of it, as
       # Discord's Developer Terms ask. A release without it would show
-      # nothing on Discord until each user pasted an application's ID. A
-      # tag from before the script has the ID in its source.
+      # nothing on Discord until each user pasted an application's ID, and
+      # a value that is no ID would stop every build later. A tag from
+      # before the script has the ID in its source.
       - name: MixMusic's Discord application
         env:
           DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
         run: |
-          if [ -n "$DISCORD_APP_ID" ] || [ ! -f .github/scripts/discordapp.sh ]; then
+          if [ ! -f .github/scripts/discordapp.sh ]; then
+            exit 0
+          fi
+          if [ -n "$DISCORD_APP_ID" ]; then
+            ( . .github/scripts/discordapp.sh )
             exit 0
           fi
           if [ "$DRY_RUN" = true ]; then

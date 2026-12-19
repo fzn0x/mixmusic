@@ -149,6 +149,22 @@ func (a Activity) wire() *activity {
 	return w
 }
 
+// Fitted returns a as SetActivity sends it, which the Social SDK of
+// phones takes too (#1151): its texts fitted to Discord's limits, without
+// a picture or a button Discord wouldn't take, and with the member list
+// showing the name where what it would show is empty.
+func (a Activity) Fitted() Activity {
+	w := a.wire()
+	f := Activity{Type: w.Type, Name: w.Name, Details: w.Details, State: w.State, StatusDisplay: w.StatusDisplay, Start: a.Start, End: a.End}
+	if w.Assets != nil {
+		f.LargeImage, f.LargeText, f.SmallImage, f.SmallText = w.Assets.LargeImage, w.Assets.LargeText, w.Assets.SmallImage, w.Assets.SmallText
+	}
+	for _, b := range w.Buttons {
+		f.Buttons = append(f.Buttons, Button{Label: b.Label, URL: b.URL})
+	}
+	return f
+}
+
 // imageOf is an image as Discord takes it: without surrounding spaces, and
 // none when it is longer than Discord takes.
 func imageOf(s string) string {

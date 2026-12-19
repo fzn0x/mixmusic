@@ -46,7 +46,7 @@ func (s *shell) episodeDetailsOf(t media.Track) (string, *loaded[media.EpisodeDe
 
 // openWebPage opens a link of a description in the browser; tests replace
 // it.
-var openWebPage = func(s *shell, u string) { go s.svc.System.OpenExternal(u) }
+var openWebPage = func(s *shell, u string) { s.openExternal(u) }
 
 // episodeDetails shows the details of the episode t, which plays: what it
 // is of, then its description, line by line, the line of the chapter that

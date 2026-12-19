@@ -3,8 +3,10 @@ package app
 import (
 	"context"
 	"errors"
+	"log"
 	"net/url"
 	"runtime"
+	"strings"
 
 	"github.com/egoist/mygo"
 
@@ -83,13 +85,49 @@ func (s *System) ArtworkColor(ctx context.Context, url string) (string, error) {
 	return c, nil
 }
 
+// ErrNotWebPage is OpenExternal's error for an address that isn't a web
+// page, and ErrNoWebApp for one the device has no app to open, as a TV
+// without a browser: the windows say them in the user's language, without
+// the system's own words (#1291).
+var (
+	ErrNotWebPage = errors.New("only web pages open in the browser")
+	ErrNoWebApp   = errors.New("no app opens web pages")
+)
+
+// openShell opens an address in the system's way: tests replace it.
+var openShell = func(address string) error { return mygo.Shell.OpenExternal(address) }
+
 // OpenExternal opens a web page in the default browser.
 func (s *System) OpenExternal(rawURL string) error {
 	u, err := url.Parse(rawURL)
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") {
-		return errors.New("only web pages open in the browser")
+		return ErrNotWebPage
 	}
-	return mygo.Shell.OpenExternal(u.String())
+	if err := openShell(u.String()); err != nil {
+		// The system's words name the address, which can hold what the user
+		// typed or a prefilled report: only the log keeps them.
+		log.Printf("mixmusic: opening a web page: %v", err)
+		return ErrNoWebApp
+	}
+	return nil
+}
+
+// HasTray tells whether the tray icon was added: where it wasn't, as on a
+// desktop whose tray library is missing, closing the window quits.
+func (s *System) HasTray() bool { return s.a.hasTray() }
+
+// OpenSystemSettings opens a page of Windows' settings, as
+// ms-settings:network-proxy, which OpenExternal doesn't: it opens web pages
+// only. Other systems have none (#1291).
+func (s *System) OpenSystemSettings(uri string) error {
+	if runtime.GOOS != "windows" || !strings.HasPrefix(uri, "ms-settings:") {
+		return ErrNotWebPage
+	}
+	if err := openShell(uri); err != nil {
+		log.Printf("mixmusic: opening Windows' settings: %v", err)
+		return ErrNoWebApp
+	}
+	return nil
 }
 
 // Notice is the license of code MixMusic includes from another project.

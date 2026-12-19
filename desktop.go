@@ -3,6 +3,7 @@ package main
 import (
 	"cmp"
 	"context"
+	"errors"
 	"runtime"
 	"time"
 
@@ -13,6 +14,16 @@ import (
 )
 
 func init() { addSettings("desktop", 10, (*shell).desktopSettings) }
+
+// trayShown tells whether closing the window can hide it in a tray: the
+// desktop shows tray icons (trayHostShown) and MixMusic added its icon,
+// which a missing tray library prevents (#1291). trayOS is the system it
+// is on. Tests set them.
+var (
+	trayHostShown = app.TrayHostPresent
+	trayShown     = func(s *shell, changed func()) bool { return trayHostShown(changed) && s.svc.System.HasTray() }
+	trayOS        = runtime.GOOS
+)
 
 // desktopRows are the rows of Settings › On the desktop that register
 // from their features' files, below Discord's.
@@ -27,14 +38,17 @@ func (s *shell) desktopSettings(c *ui.Context) {
 				}
 			}, words...)
 		}
-		about := locales.DesktopSettingsTrayAbout()
 		// The bus answers beside the frame, which it redraws once the
-		// answer changes.
-		if !app.TrayHostPresent(c.Services().Invalidate) {
-			// Closing quits where nothing shows the tray icon (#1294).
-			about = locales.DesktopSettingsTrayNone()
+		// answer changes. Where nothing shows the tray icon, closing
+		// quits and the row has nothing to switch (#1294, #1291).
+		if trayShown(s, c.Services().Invalidate) {
+			title, about := locales.DesktopSettingsTrayTitle(), locales.DesktopSettingsTrayAbout()
+			if trayOS == "darwin" {
+				// The icon is in the menu bar there, not a tray.
+				title, about = locales.DesktopSettingsTrayMenuBarTitle(), locales.DesktopSettingsTrayMenuBarAbout()
+			}
+			toggle("tray", title, about, &s.set.CloseToTray, "minimize background tray menu bar")
 		}
-		toggle("tray", locales.DesktopSettingsTrayTitle(), about, &s.set.CloseToTray, "minimize background")
 		// On macOS the media keys reach MixMusic through Now Playing,
 		// switch or not.
 		if app.MediaKeysAsShortcuts(runtime.GOOS) {
@@ -286,6 +300,9 @@ func newVersionDoes(u app.UpdateStatus) string {
 		return locales.UpdatesAsks()
 	case u.Kind == "flathub":
 		return locales.UpdatesFlathub()
+	case u.Kind == "nix" || u.Kind == "pacman":
+		// Their updates come with the system's, not as a download.
+		return ""
 	case !u.Enabled:
 		return locales.UpdatesOffers()
 	}
@@ -314,6 +331,9 @@ func buildName(kind string) (name string, ok bool) {
 		return locales.UpdatesBuildAppImage(), true
 	case "flatpak":
 		return locales.UpdatesBuildFlatpak(), true
+	case "nix":
+		// A name of its own, as Flatpak's and Flathub's are.
+		return "Nix", true
 	case "flathub":
 		return locales.UpdatesBuildFlathub(), true
 	case "android":
@@ -369,10 +389,15 @@ func (s *shell) releaseRow(c *ui.Context, u app.UpdateStatus) {
 		case !u.Enabled:
 			describe = replacing(u.Kind, rel.File)
 		}
+		// A TV's row is found by the address's words too, as the address is.
+		rowWords := words
+		if rel.Download != "" && onTVBuild() {
+			rowWords += sideloadWords
+		}
 		s.row(c, locales.UpdatesOut(rel.Version), describe, func() {
 			again()
 			if rel.Page != "" && s.button(c, "release-notes", locales.UpdatesWhatsNew(), false).Clicked() {
-				go s.svc.System.OpenExternal(rel.Page)
+				s.openExternal(rel.Page)
 			}
 			switch {
 			case u.Enabled:
@@ -386,15 +411,79 @@ func (s *shell) releaseRow(c *ui.Context, u app.UpdateStatus) {
 				if s.button(c, "release-install", label, true).Disabled(s.updating).Clicked() {
 					s.installUpdate()
 				}
-			case rel.Download != "":
+			case rel.Download != "" && !onTVBuild():
 				if s.button(c, "release-download", downloadLabel(u.Kind), true).Clicked() {
-					go s.svc.System.OpenExternal(rel.Download)
+					s.openExternal(rel.Download)
 				}
 			}
-		}, words)
+		}, rowWords)
+		// A TV has no browser to open the download: the address and its
+		// code are for another device (#1291).
+		if rel.Download != "" && onTVBuild() {
+			// Found as the row is, or it shows in every search.
+			s.found(c, locales.UpdatesOut(rel.Version), describe+" "+rowWords, func() { s.sideloadAddress(c, rel.Download) })
+		}
 	default:
 		s.row(c, locales.UpdatesNewest(), "", again, words)
 	}
+}
+
+// sideloadWords find the TV build's row of a new version and its address.
+const sideloadWords = " address qr code sideload"
+
+// onTVBuild tells whether this is the TV build (#1013), which shows the
+// download's address in place of opening it. Tests set it.
+var onTVBuild = func() bool { return tvBuild }
+
+// openExternal opens address in the system's way, beside the frame, and
+// tells where that fails: a TV mostly has no browser, and a computer may
+// have no default one (#1291).
+func (s *shell) openExternal(address string) {
+	go func() { s.opened(s.svc.System.OpenExternal(address)) }()
+}
+
+// opened tells the user where opening an address failed, from any
+// goroutine.
+func (s *shell) opened(err error) {
+	if err == nil {
+		return
+	}
+	n := noticeOf(err)
+	// In the interface's language, without the system's own words, which
+	// name the address (#1291).
+	switch {
+	case errors.Is(err, app.ErrNotWebPage):
+		n.Message = locales.ShellOpenNotWebPage()
+	case errors.Is(err, app.ErrNoWebApp):
+		// A TV or a phone has no app for it; a computer has many reasons,
+		// which the log keeps.
+		n.Message = deviceWords(locales.ShellOpenFailedComputer, locales.ShellOpenNoAppDevice)
+	}
+	s.update(func() { s.notes = append(s.notes, n) })
+}
+
+// sideloadAddress shows the address of a release's file and its QR code,
+// which a phone's or a computer's camera and browser take to the TV.
+func (s *shell) sideloadAddress(c *ui.Context, address string) {
+	k := &s.lk
+	// One code per address, as About and the offer's dialog show it.
+	qr, ok := s.tvQR[address]
+	if !ok {
+		if s.tvQR == nil {
+			s.tvQR = map[string]*ui.SVG{}
+		}
+		qr = qrSVG(address)
+		s.tvQR[address] = qr
+	}
+	ui.Row(c.Key("sideload")).Gap(18).AlignItems(ui.Center).Padding(8, 0).Children(func() {
+		if qr != nil {
+			// The code stays dark on light, as cameras read it, in any theme.
+			ui.Box(c).Size(184, 184).Padding(8).Radius(k.radiusSm).Background(ui.RGBA(255, 255, 255, 1)).Shrink(0).Children(func() {
+				ui.Image(c, qr).Size(168, 168).Label(address)
+			})
+		}
+		ui.Text(c, address).FontSize(k.smallSize()).Grow(1).MinWidth(0).Selectable()
+	})
 }
 
 // downloadLabel names the download that replaces a copy of kind, as
@@ -452,11 +541,26 @@ func replacing(kind, file string) string {
 		return locales.UpdatesReplaceDevelopment()
 	case "android":
 		// The browser downloads the APK, and Android installs it over
-		// this copy, which the same key signs (#894, #906).
+		// this copy, which the same key signs (#894, #906). A TV has no
+		// browser to do it: the file comes by another device (#1291).
 		if file == "" {
 			return ""
 		}
+		if onTVBuild() {
+			return locales.UpdatesReplaceTv(file)
+		}
 		return locales.UpdatesReplaceApk(file)
+	case "archive":
+		// The tarball and install.sh side by side, as the release's notes
+		// have it, not the tarball run (#1291).
+		if file == "" {
+			return ""
+		}
+		return locales.UpdatesReplaceArchive(file)
+	case "nix":
+		// The store is read-only: the configuration the build came from
+		// updates it (#1291).
+		return locales.UpdatesReplaceNix()
 	}
 	if file == "" {
 		return ""
@@ -488,6 +592,9 @@ func (s *shell) updateOffer(c *ui.Context) {
 				hint = locales.UpdateOfferHave(s.svc.System.Info().Version, replacing(u.Kind, offer.File))
 			}
 			ui.Text(c, hint).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(520)
+			if offer.Download != "" && onTVBuild() {
+				s.sideloadAddress(c, offer.Download)
+			}
 		}
 		if s.updating {
 			v := -1.0
@@ -515,7 +622,7 @@ func (s *shell) updateOffer(c *ui.Context) {
 			s.dismissOffer(true)
 		}
 		if offer.Page != "" && s.dialogButton(c, "offer-notes", locales.UpdatesWhatsNew(), false).Clicked() {
-			go s.svc.System.OpenExternal(offer.Page)
+			s.openExternal(offer.Page)
 		}
 		if s.dialogButton(c, "offer-later", locales.UpdateOfferLater(), false).AutoFocus().Clicked() {
 			s.dismissOffer(false)
@@ -525,9 +632,9 @@ func (s *shell) updateOffer(c *ui.Context) {
 			if s.dialogButton(c, "offer-install", locales.UpdateOfferInstall(offer.Version), true).Clicked() {
 				s.installUpdate()
 			}
-		case offer.Download != "":
+		case offer.Download != "" && !onTVBuild():
 			if s.dialogButton(c, "offer-download", downloadLabel(u.Kind), true).Clicked() {
-				go s.svc.System.OpenExternal(offer.Download)
+				s.openExternal(offer.Download)
 			}
 		}
 	}

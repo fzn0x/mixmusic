@@ -103,7 +103,7 @@ func (s *shell) missingFontToast() {
 			Title:    missingFontMessage(g, distro),
 			Timeout:  20 * time.Second,
 			Action:   locales.MissingFontHow(),
-			OnAction: func() { go s.svc.System.OpenExternal(missingFontHelp) },
+			OnAction: func() { s.openExternal(missingFontHelp) },
 		})
 	}
 }

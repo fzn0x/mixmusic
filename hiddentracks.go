@@ -74,7 +74,7 @@ func (s *shell) hiddenTracksPage(c *ui.Context, key string, res *loaded[media.Pl
 			}}
 		if p.URL != "" {
 			h.playLabel = locales.HiddenOpenOn(sourceName(p.Source))
-			h.play = func() { go s.svc.System.OpenExternal(p.URL) }
+			h.play = func() { s.openExternal(p.URL) }
 		}
 		if s.signedIn(p.Source) {
 			h.keep, h.keepLabel, h.keptLabel, h.keeping = &res.value.Saved, "save", "saved", s.keeping[key]

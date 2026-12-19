@@ -418,7 +418,7 @@ func (s *shell) identifiedActions(c *ui.Context, e app.Identified) {
 			s.shareItem(m, s.identifiedShare(e, t, found))
 			s.copySongItems(m, card)
 			if u := e.Song.Link; u != "" && m.Item(locales.PanelOpenIn(e.Song.LinkName)).Chosen() {
-				go s.svc.System.OpenExternal(u)
+				s.openExternal(u)
 			}
 		})
 		if e.Source == settings.IdentifyFile && s.identify.file != "" && filepath.Base(s.identify.file) == e.File {

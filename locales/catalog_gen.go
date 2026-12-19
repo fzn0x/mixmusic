@@ -14406,22 +14406,42 @@ func (msgs Messages) DesktopSettingsTrayAbout() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsTrayAbout", nil)
 }
 
-// DesktopSettingsTrayNone says "This desktop shows no tray icon, so closing the window quits MixMusic. Add a tray extension, such as AppIndicator on …"
+// DesktopSettingsTrayMenuBarAbout says "Closing the window keeps the music playing; quit from the menu bar icon."
 // in the language the app shows.
 //
-// The description of Close to the tray (desktopSettingsTrayTitle) in
-// Settings › Desktop, in place of its usual one, on a Linux desktop that
-// shows no tray icon.
-func DesktopSettingsTrayNone() string { return In(i18n.Locale()).DesktopSettingsTrayNone() }
+// The description of Close to the menu bar
+// (desktopSettingsTrayMenuBarTitle) in Settings › Desktop, on macOS.
+func DesktopSettingsTrayMenuBarAbout() string {
+	return In(i18n.Locale()).DesktopSettingsTrayMenuBarAbout()
+}
 
-// DesktopSettingsTrayNone says "This desktop shows no tray icon, so closing the window quits MixMusic. Add a tray extension, such as AppIndicator on …"
+// DesktopSettingsTrayMenuBarAbout says "Closing the window keeps the music playing; quit from the menu bar icon."
 // in the language of msgs.
 //
-// The description of Close to the tray (desktopSettingsTrayTitle) in
-// Settings › Desktop, in place of its usual one, on a Linux desktop that
-// shows no tray icon.
-func (msgs Messages) DesktopSettingsTrayNone() string {
-	return Catalog.Format(msgs.locale, "desktopSettingsTrayNone", nil)
+// The description of Close to the menu bar
+// (desktopSettingsTrayMenuBarTitle) in Settings › Desktop, on macOS.
+func (msgs Messages) DesktopSettingsTrayMenuBarAbout() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsTrayMenuBarAbout", nil)
+}
+
+// DesktopSettingsTrayMenuBarTitle says "Close to the menu bar"
+// in the language the app shows.
+//
+// The title of the switch in Settings › Desktop that has closing the
+// window keep MixMusic running in the background, on macOS, where its icon
+// is in the menu bar.
+func DesktopSettingsTrayMenuBarTitle() string {
+	return In(i18n.Locale()).DesktopSettingsTrayMenuBarTitle()
+}
+
+// DesktopSettingsTrayMenuBarTitle says "Close to the menu bar"
+// in the language of msgs.
+//
+// The title of the switch in Settings › Desktop that has closing the
+// window keep MixMusic running in the background, on macOS, where its icon
+// is in the menu bar.
+func (msgs Messages) DesktopSettingsTrayMenuBarTitle() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsTrayMenuBarTitle", nil)
 }
 
 // DesktopSettingsTrayTitle says "Close to the tray"
@@ -23856,6 +23876,22 @@ func FloatingLyricsAboutGnome() string { return In(i18n.Locale()).FloatingLyrics
 // other windows can cover the strip.
 func (msgs Messages) FloatingLyricsAboutGnome() string {
 	return Catalog.Format(msgs.locale, "floatingLyricsAboutGnome", nil)
+}
+
+// FloatingLyricsAboutMenuBar says "While a track is loaded, the words sung show in a see-through strip above your other windows, also while MixMusic is …"
+// in the language the app shows.
+//
+// The description of the Floating lyrics switch in Settings › Desktop on
+// macOS, where MixMusic's icon is in the menu bar, not a tray.
+func FloatingLyricsAboutMenuBar() string { return In(i18n.Locale()).FloatingLyricsAboutMenuBar() }
+
+// FloatingLyricsAboutMenuBar says "While a track is loaded, the words sung show in a see-through strip above your other windows, also while MixMusic is …"
+// in the language of msgs.
+//
+// The description of the Floating lyrics switch in Settings › Desktop on
+// macOS, where MixMusic's icon is in the menu bar, not a tray.
+func (msgs Messages) FloatingLyricsAboutMenuBar() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsAboutMenuBar", nil)
 }
 
 // FloatingLyricsBackdrop says "Backdrop opacity"
@@ -54924,6 +54960,54 @@ func (msgs Messages) ShellNothingHere() string {
 	return Catalog.Format(msgs.locale, "shellNothingHere", nil)
 }
 
+// ShellOpenFailedComputer says "The web page didn't open. The log says why."
+// in the language the app shows.
+//
+// The toast when a web page doesn't open on a computer, for a reason the
+// system gives and the log keeps, as an app that failed to start.
+func ShellOpenFailedComputer() string { return In(i18n.Locale()).ShellOpenFailedComputer() }
+
+// ShellOpenFailedComputer says "The web page didn't open. The log says why."
+// in the language of msgs.
+//
+// The toast when a web page doesn't open on a computer, for a reason the
+// system gives and the log keeps, as an app that failed to start.
+func (msgs Messages) ShellOpenFailedComputer() string {
+	return Catalog.Format(msgs.locale, "shellOpenFailedComputer", nil)
+}
+
+// ShellOpenNoAppDevice says "No app on this device opens web pages."
+// in the language the app shows.
+//
+// The toast when a web page doesn't open on a phone, a tablet or a TV: no
+// app on the device opens web pages, as on a TV with no browser.
+func ShellOpenNoAppDevice() string { return In(i18n.Locale()).ShellOpenNoAppDevice() }
+
+// ShellOpenNoAppDevice says "No app on this device opens web pages."
+// in the language of msgs.
+//
+// The toast when a web page doesn't open on a phone, a tablet or a TV: no
+// app on the device opens web pages, as on a TV with no browser.
+func (msgs Messages) ShellOpenNoAppDevice() string {
+	return Catalog.Format(msgs.locale, "shellOpenNoAppDevice", nil)
+}
+
+// ShellOpenNotWebPage says "Only web pages open from here."
+// in the language the app shows.
+//
+// The toast when an address that isn't a web page, as one that starts with
+// ftp: or mailto:, is asked to open from a button or a menu.
+func ShellOpenNotWebPage() string { return In(i18n.Locale()).ShellOpenNotWebPage() }
+
+// ShellOpenNotWebPage says "Only web pages open from here."
+// in the language of msgs.
+//
+// The toast when an address that isn't a web page, as one that starts with
+// ftp: or mailto:, is asked to open from a button or a menu.
+func (msgs Messages) ShellOpenNotWebPage() string {
+	return Catalog.Format(msgs.locale, "shellOpenNotWebPage", nil)
+}
+
 // ShellTitleHome says "Home"
 // in the language the app shows.
 func ShellTitleHome() string { return In(i18n.Locale()).ShellTitleHome() }
@@ -62248,6 +62332,24 @@ func (msgs Messages) UpdatesReplaceAppImage(file string) string {
 	return Catalog.Format(msgs.locale, "updatesReplaceAppImage", map[string]any{"file": file})
 }
 
+// UpdatesReplaceArchive says "Put the release's install.sh beside {file}, then run sh install.sh. Your library and settings stay."
+// in the language the app shows.
+//
+// On Linux, installed from the release's tarball or with install.sh: how
+// the new version's tarball, the file named {file}, replaces this copy,
+// with the release's install.sh beside it.
+func UpdatesReplaceArchive(file string) string { return In(i18n.Locale()).UpdatesReplaceArchive(file) }
+
+// UpdatesReplaceArchive says "Put the release's install.sh beside {file}, then run sh install.sh. Your library and settings stay."
+// in the language of msgs.
+//
+// On Linux, installed from the release's tarball or with install.sh: how
+// the new version's tarball, the file named {file}, replaces this copy,
+// with the release's install.sh beside it.
+func (msgs Messages) UpdatesReplaceArchive(file string) string {
+	return Catalog.Format(msgs.locale, "updatesReplaceArchive", map[string]any{"file": file})
+}
+
 // UpdatesReplaceDeb says "Open {file} with your software center, or run sudo apt install ./{file}. Your library and settings stay."
 // in the language the app shows.
 func UpdatesReplaceDeb(file string) string { return In(i18n.Locale()).UpdatesReplaceDeb(file) }
@@ -62288,6 +62390,22 @@ func (msgs Messages) UpdatesReplaceFlatpak(file string) string {
 	return Catalog.Format(msgs.locale, "updatesReplaceFlatpak", map[string]any{"file": file})
 }
 
+// UpdatesReplaceNix says "Updates come with your Nix configuration: update the flake input or channel MixMusic comes from, then rebuild. Your l…"
+// in the language the app shows.
+//
+// On Linux, for a build of Nix's store: where updates come from, as the
+// store is read-only, with no file to download.
+func UpdatesReplaceNix() string { return In(i18n.Locale()).UpdatesReplaceNix() }
+
+// UpdatesReplaceNix says "Updates come with your Nix configuration: update the flake input or channel MixMusic comes from, then rebuild. Your l…"
+// in the language of msgs.
+//
+// On Linux, for a build of Nix's store: where updates come from, as the
+// store is read-only, with no file to download.
+func (msgs Messages) UpdatesReplaceNix() string {
+	return Catalog.Format(msgs.locale, "updatesReplaceNix", nil)
+}
+
 // UpdatesReplaceOther says "MixMusic can't write where it is installed, so it can't replace itself: run {file}. Your library and settings stay."
 // in the language the app shows.
 func UpdatesReplaceOther(file string) string { return In(i18n.Locale()).UpdatesReplaceOther(file) }
@@ -62316,6 +62434,26 @@ func UpdatesReplaceRpm(file string) string { return In(i18n.Locale()).UpdatesRep
 // in the language of msgs.
 func (msgs Messages) UpdatesReplaceRpm(file string) string {
 	return Catalog.Format(msgs.locale, "updatesReplaceRpm", map[string]any{"file": file})
+}
+
+// UpdatesReplaceTv says "Download {file} on another device from the address below or by scanning the code, copy it to this TV, then install it…"
+// in the language the app shows.
+//
+// On the TV build for Android TV and Google TV: how the new version's APK,
+// the file named {file}, reaches the TV that has no browser: downloaded on
+// another device from the address and QR code shown below, copied over, and
+// installed with a file manager that installs apps or adb install.
+func UpdatesReplaceTv(file string) string { return In(i18n.Locale()).UpdatesReplaceTv(file) }
+
+// UpdatesReplaceTv says "Download {file} on another device from the address below or by scanning the code, copy it to this TV, then install it…"
+// in the language of msgs.
+//
+// On the TV build for Android TV and Google TV: how the new version's APK,
+// the file named {file}, reaches the TV that has no browser: downloaded on
+// another device from the address and QR code shown below, copied over, and
+// installed with a file manager that installs apps or adb install.
+func (msgs Messages) UpdatesReplaceTv(file string) string {
+	return Catalog.Format(msgs.locale, "updatesReplaceTv", map[string]any{"file": file})
 }
 
 // UpdatesRestartHint says "It runs once MixMusic restarts."

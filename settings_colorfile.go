@@ -102,7 +102,7 @@ func (s *shell) colorFileRow(c *ui.Context, source settings.ColorSource, shown, 
 			ui.Text(c, note).FontSize(k.smallSize()).TextColor(ink)
 			ui.Row(c).Gap(16).Padding(4, 0, 0).Children(func() {
 				if s.link(c, "color-file-help", locales.ColorFileHelpLink()) {
-					go s.svc.System.OpenExternal(colorFileHelp)
+					s.openExternal(colorFileHelp)
 				}
 				if source == settings.ColorsMatugen && s.link(c, "copy-template", locales.ColorFileCopyTemplate()) {
 					copyText(colorfile.MatugenTemplate)

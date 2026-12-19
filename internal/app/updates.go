@@ -59,8 +59,10 @@ type UpdateStatus struct {
 	Enabled bool `json:"enabled"`
 	// Kind is how this copy was installed, which decides the download of
 	// a release that replaces it: "installer", "portable", "app",
-	// "archive", "deb", "rpm", "pacman" (the AUR's mixmusic-bin, which
-	// pacman updates, and no download replaces), "appimage", "flatpak",
+	// "archive", "nix" (a build in the Nix store, which the user's Nix
+	// configuration updates), "deb", "rpm", "pacman" (the AUR's
+	// mixmusic-bin, which pacman updates, and no download replaces),
+	// "appimage", "flatpak",
 	// "flathub" (Flathub's, which the software center updates), "android"
 	// (the release's APK, which the user installs over it), "ios" (built
 	// from the source, which nothing replaces) or "development".
@@ -557,7 +559,9 @@ func installKind() string {
 // has /.flatpak-info at the root of its sandbox, Flathub's build
 // flathubMarker too, and the .deb, the .rpm and the AUR's mixmusic-bin
 // put it in /opt/mixmusic, which dpkg keeps a list of for the .deb, and
-// which pacman's database tells the AUR's by.
+// which pacman's database tells the AUR's by. A Nix build runs from its
+// own folder of the store, which nothing writes to and no release's file
+// replaces: its updates come with the user's Nix configuration.
 func kindOf(goos, dir string, appImage bool, exists func(string) bool) string {
 	switch goos {
 	case "windows":
@@ -577,6 +581,8 @@ func kindOf(goos, dir string, appImage bool, exists func(string) bool) string {
 		return "ios"
 	}
 	switch {
+	case inNixStore(dir):
+		return "nix"
 	case exists(flathubMarker):
 		return "flathub"
 	case exists("/.flatpak-info"):
@@ -592,6 +598,15 @@ func kindOf(goos, dir string, appImage bool, exists func(string) bool) string {
 	}
 	return "archive"
 }
+
+// nixStore is where Nix keeps what it builds, each in a folder of its own.
+const nixStore = "/nix/store/"
+
+// inNixStore tells whether dir is in the Nix store. The executable's path,
+// with its links followed, is what tells: every way to run a Nix build
+// (nix run, nix profile, NixOS, home-manager) starts it from there, and
+// nothing else is installed there.
+func inNixStore(dir string) bool { return strings.HasPrefix(filepath.ToSlash(dir)+"/", nixStore) }
 
 // newerVersion reports whether version a comes after b: their numbers one
 // by one, then a release after its pre-releases.

@@ -349,6 +349,8 @@ func (a *App) setupTray() {
 	a.mu.Lock()
 	a.tray = tray
 	a.mu.Unlock()
+	// The settings page shows Close to the tray only with a tray (#1291).
+	notify()
 }
 
 // MediaKeysAsShortcuts reports whether the keyboard's media keys reach

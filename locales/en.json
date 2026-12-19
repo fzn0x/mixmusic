@@ -15154,6 +15154,130 @@
   "@queuesUntitled": {
     "description": "How the Queues menu names a queue that is empty and has no name: one that no album, playlist, mix or radio filled."
   },
+  "radioAbout": "Play the streams of Icecast and Shoutcast stations, and find stations in Radio Browser, a free directory its community makes. What a station says is on air shows as the title.",
+  "@radioAbout": {
+    "description": "The intro of the Radio page, which opens a stream's address and searches the directory of stations."
+  },
+  "radioAddressLabel": "Address of a stream, a .pls or an .m3u file",
+  "@radioAddressLabel": {
+    "description": "The label and placeholder of the field of the Radio page where the user types or pastes the address of a radio stream."
+  },
+  "radioBack": "{name} is back on air.",
+  "@radioBack": {
+    "description": "A notice once a radio station that was lost plays again. {name} is the station's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "radioBadAddress": "That isn't the web address of a stream. It starts with http:// or https://.",
+  "@radioBadAddress": {
+    "description": "A notice when the address typed on the Radio page isn't one of the web."
+  },
+  "radioDirectoryDown": "Can't reach Radio Browser.",
+  "@radioDirectoryDown": {
+    "description": "Shown where the Radio page's search found no answer. Radio Browser is the free directory of radio stations."
+  },
+  "radioFieldCodec": "Codec",
+  "@radioFieldCodec": {
+    "description": "Placeholder of a field of the Radio page's search: the codec of the stream, as MP3 or AAC."
+  },
+  "radioFieldCountry": "Country",
+  "@radioFieldCountry": {
+    "description": "Placeholder of a field of the Radio page's search: the country of the station."
+  },
+  "radioFieldLanguage": "Language",
+  "@radioFieldLanguage": {
+    "description": "Placeholder of a field of the Radio page's search: the language a station speaks."
+  },
+  "radioFieldName": "Name",
+  "@radioFieldName": {
+    "description": "Placeholder of a field of the Radio page's search: words of the station's name."
+  },
+  "radioFieldTag": "Tag",
+  "@radioFieldTag": {
+    "description": "Placeholder of a field of the Radio page's search: a tag of the station, as jazz or news."
+  },
+  "radioFound": "Stations found",
+  "@radioFound": {
+    "description": "The title of the list of the stations a search of the Radio page found."
+  },
+  "radioNoMatch": "No station matches. Try fewer words.",
+  "@radioNoMatch": {
+    "description": "Shown when a search of the Radio page found no station."
+  },
+  "radioNotAStream": "That address isn't an audio stream MixMusic plays: MP3, Ogg Vorbis or Opus, or AAC.",
+  "@radioNotAStream": {
+    "description": "Why an address can't play as radio: it answers with a page, or a kind of stream MixMusic doesn't play."
+  },
+  "radioNothingSaved": "No stations saved",
+  "@radioNothingSaved": {
+    "description": "Library › Radio when the user saved no station."
+  },
+  "radioNothingSavedHint": "Find stations on the Radio page, or open the address of a stream, and save the ones you like.",
+  "@radioNothingSavedHint": {
+    "description": "Library › Radio when the user saved no station: where to find some."
+  },
+  "radioOnAir": "On air: {song}",
+  "@radioOnAir": {
+    "description": "A line of a radio station's page while it plays: what the station says is on air, as Artist - Title. {song} is that.",
+    "placeholders": {
+      "song": {
+        "type": "String"
+      }
+    }
+  },
+  "radioOpenAddress": "Open a stream address…",
+  "@radioOpenAddress": {
+    "description": "A command of the command palette: it opens the Radio page with the cursor in the field for the address of a radio stream."
+  },
+  "radioPopular": "Popular stations",
+  "@radioPopular": {
+    "description": "The title of the list of the most played stations of Radio Browser, which the Radio page shows before the user searches."
+  },
+  "radioReconnecting": "Lost {name}. Connecting again…",
+  "@radioReconnecting": {
+    "description": "A notice when the stream of a radio station dropped, and MixMusic tries again, with a growing wait. {name} is the station's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "radioRemove": "Remove from Library",
+  "@radioRemove": {
+    "description": "A menu item and a button of a radio station: it takes the station out of Library › Radio."
+  },
+  "radioSave": "Save to Library",
+  "@radioSave": {
+    "description": "A menu item and a button of a radio station: it keeps the station in Library › Radio."
+  },
+  "radioScrobbleAbout": "Send the songs a station says are on air, written as Artist - Title, to the services you connected. Off until you turn it on.",
+  "@radioScrobbleAbout": {
+    "description": "The line under the Scrobble radio switch of the Radio page."
+  },
+  "radioScrobbleSwitch": "Scrobble radio",
+  "@radioScrobbleSwitch": {
+    "description": "A switch of the Radio page: the songs a radio station says are on air go to Last.fm, ListenBrainz and Libre.fm, like the songs of other sources."
+  },
+  "radioSearch": "Search stations",
+  "@radioSearch": {
+    "description": "A button of the Radio page that searches the directory of radio stations by the words typed in its fields, and of Library › Radio, which opens that page."
+  },
+  "radioTitle": "Radio",
+  "@radioTitle": {
+    "description": "The name of internet radio: the page, the Library tab, the command and the source of its tracks."
+  },
+  "radioUnreachable": "Can't reach {name}.",
+  "@radioUnreachable": {
+    "description": "Why a radio station can't play: its server doesn't answer. {name} is the station's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "railCollapse": "Collapse the sidebar",
   "railCreate": "create",
   "railDownloads": "Downloads",

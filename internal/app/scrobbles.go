@@ -44,8 +44,14 @@ func (a *App) scrobble(np NowPlaying) {
 		return
 	}
 	s := a.settings.Get()
-	id, t := scrobbleTrack(np)
 	private := s.Private.CoversPlays()
+	np, radio := radioPlay(np, s.ScrobbleRadio)
+	id, t := scrobbleTrack(np)
+	if radio == radioSong && id != "" {
+		// Each song on air is a play of its own.
+		id += "\x00" + np.Track.ArtistNames() + " - " + np.Track.Title
+		t.ID = id
+	}
 	if lf != nil && s.Scrobbling {
 		lf.scrobbler.SetNowPlaying(s.LastfmNowPlaying)
 		a.feed(&lf.scrobbling, np, id, t, private)
@@ -261,4 +267,40 @@ func (a *App) stopScrobbling() {
 	if fm != nil {
 		fm.sends.stop()
 	}
+}
+
+// What a radio station's play is to the scrobbling services (#924).
+const (
+	// radioNone: the play is no station's.
+	radioNone = iota
+	// radioOff: a station's, which is not scrobbled: the user didn't ask for
+	// it, or what is on air is no song.
+	radioOff
+	// radioSong: a station's, and a song on air by an artist, as a
+	// scrobble counts one.
+	radioSong
+)
+
+// radioNominal is how long a song on air counts as long, for a scrobble
+// to be due: a station tells no length, and the services count a play
+// after half of one, up to 4 minutes.
+const radioNominal = 4 * time.Minute
+
+// radioPlay tells what a play is to the scrobbling services if it is of a
+// radio station: of one, only the song it says is on air counts, as
+// "Artist - Title", while on is set (Scrobble radio). The play returned is
+// the song with a length, as a play of a file has, not a live stream's.
+func radioPlay(np NowPlaying, on bool) (NowPlaying, int) {
+	if np.Track == nil || np.Track.Source != media.SourceRadio {
+		return np, radioNone
+	}
+	// The track holds an artist and the station as its album once the
+	// station said "Artist - Title" (media.Station.OnAir).
+	if !on || np.Track.Album == nil || len(np.Track.Artists) != 1 || np.Track.Title == "" {
+		// Nothing plays, to the scrobblers: what they counted so far ends.
+		np.Track = nil
+		return np, radioOff
+	}
+	np.Live, np.DurationMs, np.PositionMs = false, int(radioNominal/time.Millisecond), 0
+	return np, radioSong
 }

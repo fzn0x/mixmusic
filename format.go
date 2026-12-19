@@ -127,6 +127,8 @@ func sourceName(s media.Source) string {
 		return locales.FormatThisComputer()
 	case media.SourceServer:
 		return locales.MusicServer()
+	case media.SourceRadio:
+		return locales.RadioTitle()
 	}
 	if s.FromPlugin() {
 		return pluginSourceName(s)

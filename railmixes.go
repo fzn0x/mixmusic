@@ -94,6 +94,8 @@ func (s *shell) sideEntries() []sideEntry {
 			e.to = albumPath(m.ID)
 		case library.MarkArtist:
 			e.to = artistPath(m.ID)
+		case library.MarkStation:
+			e.to = stationPath(m.ID)
 		default:
 			e.to = playlistPath(m.ID)
 		}

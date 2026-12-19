@@ -809,6 +809,10 @@ func (s *shell) trackMenu(m *ui.Menu, t media.Track) { s.trackMenuAt(m, t, -1) }
 // of another track when queued is -1: in the queue, Play plays that entry,
 // and the entry can be taken out, but the current one.
 func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
+	if t.Source == media.SourceRadio {
+		s.radioTrackMenu(m, t, queued)
+		return
+	}
 	one := []media.Track{t}
 	switch {
 	case queued >= 0:

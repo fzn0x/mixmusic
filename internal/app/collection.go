@@ -46,6 +46,9 @@ func (c *Collection) LikedIDs() []string {
 // disliked track takes the dislike back; the player hears of that from
 // the caller.
 func (c *Collection) SetLiked(ctx context.Context, track media.Track, liked bool) error {
+	if track.Source == media.SourceRadio {
+		return nil // a station is no song to like (#924)
+	}
 	track = c.a.asSong(track)
 	if err := c.a.library.SetLiked(track, liked); err != nil {
 		return err
@@ -88,6 +91,9 @@ func (c *Collection) Disliked() []media.Track { return c.a.library.Disliked() }
 // the user's Spotify library, as an unlike does. The player hears of the
 // dislike from the caller, which tells it as the user asks.
 func (c *Collection) SetDisliked(ctx context.Context, track media.Track, disliked bool) error {
+	if track.Source == media.SourceRadio {
+		return nil
+	}
 	track = c.a.asSong(track)
 	unliked, err := c.a.library.SetDisliked(track, disliked)
 	if err != nil {
@@ -246,7 +252,9 @@ func (c *Collection) RecordPlay(track media.Track) error { return c.RecordPlayHe
 // RecordPlayHeard is RecordPlay of a play that sounded for heard so far,
 // 0 when unknown (#544).
 func (c *Collection) RecordPlayHeard(track media.Track, heard time.Duration) error {
-	if !c.a.countsPlay(track) {
+	// A station plays on for hours, and what it plays is its own: no
+	// history, no Stats (#924).
+	if track.Source == media.SourceRadio || !c.a.countsPlay(track) {
 		return nil
 	}
 	err := c.a.library.RecordPlayHeard(c.a.asSong(track), heard)

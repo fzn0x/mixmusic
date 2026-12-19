@@ -5,6 +5,7 @@ package app
 import (
 	"context"
 	"path/filepath"
+	"slices"
 	"sync"
 
 	"github.com/egoist/mygo"
@@ -126,18 +127,26 @@ func (d *Downloads) OnNetwork(fn func(online bool)) (cancel func()) {
 
 // Add downloads tracks, in the quality of the settings, and returns how
 // many it added.
-func (d *Downloads) Add(tracks []media.Track) int { return d.a.downloads.Add(tracks, d.a.quality()) }
+func (d *Downloads) Add(tracks []media.Track) int {
+	return d.a.downloads.Add(withoutRadio(tracks), d.a.quality())
+}
+
+// withoutRadio is tracks without those of radio stations, which are live
+// streams, with nothing to download (#924).
+func withoutRadio(tracks []media.Track) []media.Track {
+	return slices.DeleteFunc(slices.Clone(tracks), func(t media.Track) bool { return t.Source == media.SourceRadio })
+}
 
 // AddCollection downloads the tracks of an album, a playlist, a mix or the
 // liked songs, and returns how many it added.
 func (d *Downloads) AddCollection(c downloads.Collection, tracks []media.Track) int {
-	return d.a.downloads.AddCollection(c, tracks, d.a.quality())
+	return d.a.downloads.AddCollection(c, withoutRadio(tracks), d.a.quality())
 }
 
 // SyncCollection downloads the tracks added to a collection downloaded
 // before, of tracks, those it holds now, and returns how many it added.
 func (d *Downloads) SyncCollection(c downloads.Collection, tracks []media.Track) int {
-	return d.a.downloads.SyncCollection(c, tracks, d.a.quality())
+	return d.a.downloads.SyncCollection(c, withoutRadio(tracks), d.a.quality())
 }
 
 // Synced is what SyncAdded did for a collection downloaded.

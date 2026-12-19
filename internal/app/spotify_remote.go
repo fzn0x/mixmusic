@@ -1,9 +1,7 @@
 package app
 
 // A phone's sign-in to Spotify from a computer it controls, paired
-// (#1041): MyGo reads no web view's cookies on phones, so the sp_dc of a
-// web session never came out of the phone's own sign-in window. The phone
-// asks the computer for its Spotify web session (remote.ServiceSpotify),
+// (#1041), beside its own sign-in window (#1251). The phone asks the computer for its Spotify web session (remote.ServiceSpotify),
 // which its user allows there (remotesignin.go), and signs in with its
 // sp_dc as with one pasted (spotifySignInSPDC), as the Spotify account the
 // computer uses.

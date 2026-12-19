@@ -83,9 +83,8 @@ func (s *shell) youtubeComputerSignIn(c *ui.Context, busy bool) {
 
 // spotifyComputerSignIn is a phone's way to sign in to Spotify: with the web
 // session of MixMusic on a computer paired with it, which its user allows
-// there (#1041). A phone's own sign-in window never got the session, as
-// MyGo reads no web view's cookies on phones. busy is set while a sign-in
-// waits.
+// there (#1041), under the phone's own sign-in window (#1251). busy is set
+// while a sign-in waits.
 func (s *shell) spotifyComputerSignIn(c *ui.Context, busy bool) {
 	s.computerSignIn(c, "spotify-computer", locales.AccountSettingsSpotifyComputerDesc(), busy, func(kind string, do func(context.Context) error) {
 		s.spotifyCookies.problem, s.spotifyWebProblem = "", ""

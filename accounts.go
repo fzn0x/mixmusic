@@ -114,10 +114,10 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 				})
 			})
 			if onPhone {
-				// A phone has no browser to sign in through or import from,
-				// nor can its browser copy an sp_dc to paste: a computer's web
-				// session comes in their place (#1041). Its window's cookies
-				// MixMusic reads itself (#1251).
+				// A phone, a tablet or a TV has no browser to sign in through
+				// or import from, nor can its browser copy an sp_dc to paste:
+				// a computer's web session comes in their place (#1041). Its
+				// window's cookies MixMusic reads itself (#1251).
 				s.spotifyComputerSignIn(c, busy)
 			} else {
 				s.spotifyBrowserSignIn(c, busy)

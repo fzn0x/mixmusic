@@ -302,11 +302,13 @@ Cookie header of a request to open.spotify.com. Android opens Spotify's
 page in `SignInPage` (`spotifyPageLogin`), which reads the cookies each
 second, as the window's are, and closes the page once sp_dc is there: the
 page Spotify ends on may put a language in its address, so no page is
-waited for. A phone forgets Spotify's origins (`spotifyOrigins`) once
-MixMusic keeps its own copy, whichever way it signed in
-(`spotifySignInSPDC`, or a Client ID's `SpotifyLogin`, whose window leaves
-Spotify's session behind too), and once Spotify refused the window's
-(`spotifyWindowSignIn`); a sign-in that failed on the network leaves them.
+waited for. A phone forgets Spotify's origins, with Apple's and
+Facebook's sign-in pages (`spotifyOrigins`), once MixMusic keeps its own
+copy, whichever way it signed in (`spotifySignInSPDC`, or a Client ID's
+`SpotifyLogin`, whose window leaves Spotify's session behind too), once
+Spotify refused the window's (`spotifyWindowSignIn`), and on any sign-out
+(`signOutSpotify`); a sign-in that failed on the network leaves them, and
+a computer's session Spotify refused leaves the phone's own.
 It comes from a computer the same way as YouTube Music's too (#1041):
 Settings › Accounts on a phone offers, by Web session (sp_dc), a computer
 it controls, paired, under the sign-in window, in place of a browser's

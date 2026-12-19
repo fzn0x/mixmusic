@@ -482,8 +482,16 @@ func (a *App) findImportRow(ctx context.Context, svc ImportServices, p *pacer, f
 		}
 	}
 	if e.Path != "" {
-		if t, ok := a.importPath(lib, e.Path); ok {
-			return found(t, match.Sure)
+		if t, byName, ok := a.importPath(lib, e.Path); ok {
+			verdict := match.Sure
+			if byName && e.Title != "" && len(e.Artists) > 0 {
+				// A name alone is no proof when the list names the song's artists: Apple names files "01 Intro.m4a"
+				// on every album.
+				verdict = match.Judge(entryTrack(e, ""), t)
+			}
+			if verdict != match.NotFound {
+				return found(t, verdict)
+			}
 		}
 	}
 	switch {
@@ -583,7 +591,8 @@ func (a *App) ownImportTrack(lib *importLibrary, e playlistio.Entry) (media.Trac
 		if !ok {
 			return media.Track{}, false
 		}
-		return a.importPath(lib, p)
+		t, _, ok := a.importPath(lib, p)
+		return t, ok
 	}
 	return entryTrack(e, e.MixMusicID), true
 }
@@ -593,24 +602,27 @@ func (a *App) ownImportTrack(lib *importLibrary, e playlistio.Entry) (media.Trac
 // of that name alone; else the file, read, while it's there. A path of
 // another computer, or one the sandbox of the Flatpak can't read, is
 // found by its words instead.
-func (a *App) importPath(lib *importLibrary, p string) (media.Track, bool) {
+func (a *App) importPath(lib *importLibrary, p string) (t media.Track, byName, ok bool) {
 	if strings.HasPrefix(strings.ToLower(p), "file:") {
 		p = playlistio.ResolvePath("", p)
 	}
 	if t, ok := lib.files[pathKey(p)]; ok {
-		return t, true
+		return t, false, true
 	}
-	if a.localFiles != nil && filepath.IsAbs(p) && localfiles.Plays(p) {
+	// A path of a network share names another computer, whose server a
+	// stat would call, with the user's sign-in on Windows: it's found by
+	// its name only.
+	if a.localFiles != nil && filepath.IsAbs(p) && !isUNC(p) && localfiles.Plays(p) {
 		if info, err := os.Stat(p); err == nil && !info.IsDir() {
 			if e, err := a.localFiles.ReadFile(p); err == nil {
-				return localfiles.TrackOf(e), true
+				return localfiles.TrackOf(e), false, true
 			}
 		}
 	}
 	if ts := lib.names[pathKey(playlistio.PathName(p))]; len(ts) == 1 {
-		return ts[0], true
+		return ts[0], true, true
 	}
-	return media.Track{}, false
+	return media.Track{}, false, false
 }
 
 // Search looks for a track to replace the one an import found: the
@@ -661,4 +673,10 @@ func (i *Imports) Search(ctx context.Context, query string) ([]media.Track, erro
 		return nil, errors.Join(errs...)
 	}
 	return out, nil
+}
+
+// isUNC reports whether p is a path of a network share, \\host\share or
+// //host/share.
+func isUNC(p string) bool {
+	return strings.HasPrefix(p, `\\`) || strings.HasPrefix(p, "//")
 }

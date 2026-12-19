@@ -404,7 +404,7 @@ func TestPlaylistImportColumns(t *testing.T) {
 	dir := t.TempDir()
 	a := importApp(t, dir, seaYT())
 	im := (&Collection{a}).Imports()
-	path := writeImportFile(t, dir, "Liste.csv", "曲名,歌手\nHarbour Lights,Ola Brine\nSalt Wind,Nobody Known\n")
+	path := writeImportFile(t, dir, "Liste.csv", "Titel,Künstler\nHarbour Lights,Ola Brine\nSalt Wind,Nobody Known\n")
 	if _, err := im.Open([]string{path}); err != nil {
 		t.Fatal(err)
 	}
@@ -455,6 +455,27 @@ func TestPlaylistImportFiles(t *testing.T) {
 	}
 	if p, _ := a.localFiles.FileOf(rows[1].Track.ID); filepath.Base(p) != cafe {
 		t.Errorf("the far file is %q", p)
+	}
+}
+
+// TestPlaylistImportFileNameAlone doesn't take a file of another computer
+// for the song its name shares: Apple names the files "01 Intro.m4a" on
+// every album, so a list's other song by another artist isn't that file.
+func TestPlaylistImportFileNameAlone(t *testing.T) {
+	a, _ := localApp(t)
+	scanned(t, a)
+	im := (&Collection{a}).Imports()
+	im.UseServices(ImportServices{Search: &fakeImportYT{fail: errors.New("no network in this test")}})
+	list := "#EXTM3U\n#EXTINF:100,Somebody Else - Another Song\nD:\\Elsewhere\\Shore\\01 Slow Tide.flac\n" +
+		"#EXTINF:100,\\\\attacker.example\\share\\a.flac\n\\\\attacker.example\\share\\01 Slow Tide.flac\n"
+	if _, err := im.Open([]string{writeImportFile(t, t.TempDir(), "names.m3u", list)}); err != nil {
+		t.Fatal(err)
+	}
+	untilStep(t, im, ImportReview)
+	for k, r := range im.Lists()[0].Rows {
+		if r.State == ImportSure && r.Track != nil && r.Track.Source == media.SourceFile && k == 0 {
+			t.Errorf("row %d is sure: %+v", k, r)
+		}
 	}
 }
 

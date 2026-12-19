@@ -1,0 +1,131 @@
+package main
+
+import (
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/fzn0x/mixmusic/internal/library"
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// testStations are stations as Radio Browser lists them, which the tests
+// give the Radio page, as its search is the network's.
+var testStations = []media.Station{
+	{ID: media.StationID("960e57c5-0601-11e8-ae97-52543be04c81"), Name: "Jazz FM", URL: "http://jazz.example/live", Country: "France", Codec: "MP3", Bitrate: 128, Tags: []string{"jazz", "lounge"}},
+	{ID: media.StationID("11111111-2222-3333-4444-555555555555"), Name: "Radio Nord", URL: "http://nord.example/live", Country: "Norway", Codec: "AAC+", Bitrate: 64},
+}
+
+// radioShell is a window whose Radio page lists testStations as its first
+// results, before any search.
+func radioShell(t *testing.T) *shell {
+	t.Helper()
+	s := newTestShell(t)
+	s.loads["radio:"] = &loaded[[]media.Station]{done: true, value: testStations}
+	return s
+}
+
+func TestRadioPageListsStationsAndFacts(t *testing.T) {
+	s := radioShell(t)
+	tt := testerOf(t, s, 1280, 1400)
+	show(s, tt, radioPagePath)
+	for _, want := range []string{"Radio", "Popular stations", "Jazz FM", "Radio Nord", "France · MP3 128 kbit/s", "Scrobble radio", "Search stations"} {
+		if !showsText(tt.Texts(), want) {
+			t.Errorf("the Radio page lacks %q: %q", want, tt.Texts())
+		}
+	}
+	if s.set.ScrobbleRadio {
+		t.Error("Scrobble radio is on at first")
+	}
+}
+
+func TestRadioPageOnAPhone(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	s := radioShell(t)
+	tt := testerOf(t, s, 390, 1400)
+	show(s, tt, radioPagePath)
+	if !showsText(tt.Texts(), "Jazz FM") || !showsText(tt.Texts(), "Scrobble radio") {
+		t.Errorf("the Radio page on a phone: %q", tt.Texts())
+	}
+}
+
+func TestSavedStationsShowInLibraryAndTheSidebar(t *testing.T) {
+	s := radioShell(t)
+	st := testStations[0]
+	tt := testerOf(t, s, 1280, 1400)
+	show(s, tt, "/library/radio")
+	if !showsText(tt.Texts(), locales.RadioNothingSaved()) {
+		t.Errorf("Library › Radio with none saved: %q", tt.Texts())
+	}
+	s.saveStation(st, true)
+	if err := s.svc.Collection.SetPinned(library.Mark{ID: st.ID, Kind: library.MarkStation, Title: st.Name}, true); err != nil {
+		t.Fatal(err)
+	}
+	show(s, tt, "/library/radio")
+	if !showsText(tt.Texts(), "Jazz FM") {
+		t.Errorf("Library › Radio: %q", tt.Texts())
+	}
+	// The sidebar lists the pin, and it opens the station's page.
+	var found bool
+	for _, e := range s.sideEntries() {
+		if e.key == sidePin+st.ID {
+			found = true
+			if e.to != stationPath(st.ID) || e.title != "Jazz FM" {
+				t.Errorf("pin = %+v", e)
+			}
+		}
+	}
+	if !found {
+		t.Error("the sidebar lacks the pinned station")
+	}
+	// Unsaving takes the pin with it.
+	s.saveStation(st, false)
+	if s.pinned(st.ID) || len(s.svc.Radio.Stations()) != 0 {
+		t.Error("an unsaved station stays saved or pinned")
+	}
+}
+
+func TestStationPage(t *testing.T) {
+	s := radioShell(t)
+	st := testStations[1]
+	s.svc.Radio.Known(st)
+	s.saveStation(st, true)
+	tt := testerOf(t, s, 1280, 1000)
+	show(s, tt, stationPath(st.ID))
+	for _, want := range []string{"Radio Nord", "Norway · AAC+ 64 kbit/s", "Remove from Library"} {
+		if !showsText(tt.Texts(), want) {
+			t.Errorf("the station's page lacks %q: %q", want, tt.Texts())
+		}
+	}
+}
+
+func TestRadioCommands(t *testing.T) {
+	s := radioShell(t)
+	var ids []string
+	for _, c := range s.commands() {
+		ids = append(ids, c.id)
+	}
+	for _, want := range []string{"go.radio", "radio.openAddress"} {
+		if !slices.Contains(ids, want) {
+			t.Errorf("no command %s", want)
+		}
+	}
+	tt := testerOf(t, s, 1280, 1000)
+	show(s, tt, "/")
+	s.openAddressPage()
+	s.drain()
+	if s.router.Path() != radioPagePath {
+		t.Errorf("Open a stream address… opened %s", s.router.Path())
+	}
+}
+
+func TestOpenStreamAddressRefusesWhatIsNoAddress(t *testing.T) {
+	s := radioShell(t)
+	before := len(s.notes)
+	s.openStreamAddress("not an address")
+	if len(s.notes) != before+1 || !strings.Contains(s.notes[len(s.notes)-1].Message, "http") {
+		t.Errorf("notes = %+v", s.notes)
+	}
+}

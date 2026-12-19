@@ -171,7 +171,7 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 				})
 				label := locales.AccountSettingsSignInSpotify()
 				if s.signingIn == "spotify" {
-					label = locales.AccountSettingsWaitingBrowser()
+					label = deviceWords(locales.AccountSettingsWaitingBrowser, locales.AccountSettingsWaitingWindowDevice)
 				}
 				ui.Row(c).Gap(8).Padding(12, 0).Children(func() {
 					// The Client ID's draft, which its row's control made, unless
@@ -188,7 +188,10 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 							s.set.SpotifyClientID = id
 							s.save()
 						}
-						s.notes = append(s.notes, notice(locales.AccountSettingsFinishSpotify()))
+						if !onPhone {
+							// A phone's page of MixMusic is already in front.
+							s.notes = append(s.notes, notice(locales.AccountSettingsFinishSpotify()))
+						}
 						s.account("spotify", locales.AccountSettingsSignedInSpotify(), func(ctx context.Context) error {
 							_, err := s.svc.Accounts.SpotifyLogin(ctx)
 							return err

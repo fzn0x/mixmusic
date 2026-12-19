@@ -196,7 +196,7 @@ func videoOf(rawURL string) (videoID string, surround bool, err error) {
 		return "", false, worded(errLive.Error(), locales.CastLiveNotYet(), errLive)
 	}
 	if strings.HasPrefix(u.Path, "/file/") {
-		return "", false, worded(errLocalCast.Error(), locales.CastLocalFiles(), errLocalCast)
+		return "", false, wordedLater(errLocalCast.Error(), castLocalFilesWords, errLocalCast)
 	}
 	id, ok := strings.CutPrefix(u.Path, "/yt/")
 	// A track that started with the stream found signed out casts its
@@ -302,10 +302,29 @@ func (o *castOut) load(gen int, m cast.Media, speed float64, first castItem, ahe
 	})
 }
 
+// castLocalFilesWords says a local track doesn't cast, of this device on a
+// phone, a tablet or a TV, and of this computer on a computer (#1401).
+func castLocalFilesWords() string {
+	if onPhone {
+		return locales.CastLocalFilesDevice()
+	}
+	return locales.CastLocalFiles()
+}
+
+// castUnreachableWords says the cast device couldn't reach a phone, a
+// tablet or a TV, which has no firewall to allow it in (#1401).
+func castUnreachableWords() string { return locales.CastUnreachableDevice() }
+
 // castUnreachable tells of a cast device that couldn't reach MixMusic, as
 // a firewall keeps it out: on Windows, Settings › Desktop › Windows
 // Firewall tells why, and lets the user allow the connection (#496).
 func castUnreachable() error {
+	if onPhone {
+		// A phone has no firewall to change: the network may keep the
+		// cast device out (a guest network, a VPN) (#1401).
+		return wordedLater("The cast device couldn't reach MixMusic: check that this device and the cast device are on the same Wi-Fi network",
+			castUnreachableWords, nil)
+	}
 	if firewall.Supported {
 		return worded("The cast device couldn't reach MixMusic: Settings › Desktop › Windows Firewall tells why, and lets you allow the connection",
 			locales.CastUnreachableFirewall(), nil)

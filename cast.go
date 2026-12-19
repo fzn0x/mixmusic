@@ -102,10 +102,8 @@ func (s *shell) followCast() func() {
 }
 
 // castHere is the cast menu's first choice, where the player plays when it
-// plays on no cast device: this computer, or this phone.
+// plays on no cast device: this computer, or this device on a phone, a
+// tablet or a TV (#1401).
 func castHere() string {
-	if onPhone {
-		return locales.CastThisPhone()
-	}
-	return locales.CastThisComputer()
+	return deviceWords(locales.CastThisComputer, locales.CastThisPhone)
 }

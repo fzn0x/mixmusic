@@ -2709,7 +2709,17 @@
   },
   "castCouldntConnect": "Couldn't connect to {device}: check that it's on, on this computer's network",
   "@castCouldntConnect": {
-    "description": "A notice, as casting to a device starts.",
+    "description": "A notice, as casting to a device starts, on a computer.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Living Room speaker"
+      }
+    }
+  },
+  "castCouldntConnectDevice": "Couldn't connect to {device}: check that it's on, on this device's network",
+  "@castCouldntConnectDevice": {
+    "description": "A notice, as casting to a device starts, on a phone, a tablet or a TV.",
     "placeholders": {
       "device": {
         "type": "String",
@@ -2768,7 +2778,11 @@
   },
   "castLocalFiles": "tracks on this computer don't play on cast devices",
   "@castLocalFiles": {
-    "description": "Why a track couldn't play: {error} of playerCouldntPlay, and a step of a failure's details. The track is a file on this computer, and MixMusic casts to a device."
+    "description": "Why a track couldn't play: {error} of playerCouldntPlay, and a step of a failure's details. The track is a file on this computer, and MixMusic casts to a device, on a computer."
+  },
+  "castLocalFilesDevice": "tracks on this device don't play on cast devices",
+  "@castLocalFilesDevice": {
+    "description": "Why a track couldn't play: {error} of playerCouldntPlay, and a step of a failure's details. The track is a file on this device, and MixMusic casts to a device, on a phone, a tablet or a TV."
   },
   "castNoAnswer": "the cast device didn't answer",
   "@castNoAnswer": {
@@ -2878,14 +2892,18 @@
     }
   },
   "castThisComputer": "This computer",
-  "castThisPhone": "This phone",
+  "castThisPhone": "This device",
   "@castThisPhone": {
-    "description": "The cast menu's first choice on a phone or tablet, which plays on the phone itself, as castThisComputer does on a computer."
+    "description": "The cast menu's first choice on a phone, a tablet or a TV, which plays on the device itself, as castThisComputer does on a computer."
   },
   "castToDevice": "Cast to a device",
   "castUnreachable": "the cast device couldn't reach MixMusic: let MixMusic take connections from your network in the firewall",
   "@castUnreachable": {
     "description": "Why a track couldn't play: {error} of playerCouldntPlay, and a step of a failure's details. On macOS and Linux, the cast device never fetched the audio from this computer, as a firewall may keep it out."
+  },
+  "castUnreachableDevice": "the cast device couldn't reach MixMusic: check that this device and the cast device are on the same Wi-Fi network, with no VPN or guest network between them",
+  "@castUnreachableDevice": {
+    "description": "Why a track couldn't play: {error} of playerCouldntPlay, and a step of a failure's details. The cast device never fetched the audio from this device, as the network may keep it out, on a phone, a tablet or a TV."
   },
   "castUnreachableFirewall": "the cast device couldn't reach MixMusic: Settings › Desktop › Windows Firewall tells why, and lets you allow the connection",
   "@castUnreachableFirewall": {

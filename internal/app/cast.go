@@ -320,7 +320,7 @@ func (a *App) castTo(ctx context.Context, id string) error {
 		log.Printf("mixmusic: connecting to a cast device: %v", err)
 		var ne net.Error
 		if errors.As(err, &ne) || errors.Is(err, context.DeadlineExceeded) {
-			return errors.New(locales.CastCouldntConnect(d.Name))
+			return errors.New(castCouldntConnectWords(d.Name))
 		}
 		return errors.New(locales.CastCouldntCast(d.Name, castWhy(err)))
 	}
@@ -438,3 +438,13 @@ func (e castEvents) Ended()                                { e.to().Ended() }
 func (e castEvents) Error(err error)                       { e.to().Error(err) }
 func (e castEvents) Playing(playing bool)                  { e.to().Playing(playing) }
 func (e castEvents) Buffering(buffering bool)              { e.to().Buffering(buffering) }
+
+// castCouldntConnectWords tells a cast device didn't answer, on this
+// device's network on a phone, a tablet or a TV, and on this computer's on
+// a computer (#1401).
+func castCouldntConnectWords(device string) string {
+	if onPhone {
+		return locales.CastCouldntConnectDevice(device)
+	}
+	return locales.CastCouldntConnect(device)
+}

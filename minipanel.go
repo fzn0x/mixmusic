@@ -677,7 +677,7 @@ func (s *shell) miniCastDevices(c *ui.Context) {
 	casting, on := s.svc.Player.CastingTo()
 	starting, connecting := s.svc.Player.CastStarting()
 	s.miniSection(c, "mini-cast", locales.MiniPanelCast(), func() {
-		if s.miniChoice(c, "mini-cast-here", locales.CastThisComputer(), "", !on, connecting) && on {
+		if s.miniChoice(c, "mini-cast-here", castHere(), "", !on, connecting) && on {
 			go s.svc.Player.StopCasting()
 		}
 		for _, d := range s.svc.Player.CastDevices() {

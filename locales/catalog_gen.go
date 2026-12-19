@@ -8965,15 +8965,31 @@ func (msgs Messages) CastCouldntCast(device string, error string) string {
 // CastCouldntConnect says "Couldn't connect to {device}: check that it's on, on this computer's network"
 // in the language the app shows.
 //
-// A notice, as casting to a device starts.
+// A notice, as casting to a device starts, on a computer.
 func CastCouldntConnect(device string) string { return In(i18n.Locale()).CastCouldntConnect(device) }
 
 // CastCouldntConnect says "Couldn't connect to {device}: check that it's on, on this computer's network"
 // in the language of msgs.
 //
-// A notice, as casting to a device starts.
+// A notice, as casting to a device starts, on a computer.
 func (msgs Messages) CastCouldntConnect(device string) string {
 	return Catalog.Format(msgs.locale, "castCouldntConnect", map[string]any{"device": device})
+}
+
+// CastCouldntConnectDevice says "Couldn't connect to {device}: check that it's on, on this device's network"
+// in the language the app shows.
+//
+// A notice, as casting to a device starts, on a phone, a tablet or a TV.
+func CastCouldntConnectDevice(device string) string {
+	return In(i18n.Locale()).CastCouldntConnectDevice(device)
+}
+
+// CastCouldntConnectDevice says "Couldn't connect to {device}: check that it's on, on this device's network"
+// in the language of msgs.
+//
+// A notice, as casting to a device starts, on a phone, a tablet or a TV.
+func (msgs Messages) CastCouldntConnectDevice(device string) string {
+	return Catalog.Format(msgs.locale, "castCouldntConnectDevice", map[string]any{"device": device})
 }
 
 // CastCouldntPlay says "the cast device couldn't play the track: {error}"
@@ -9099,7 +9115,7 @@ func (msgs Messages) CastLiveNotYet() string {
 //
 // Why a track couldn't play: {error} of playerCouldntPlay, and a step of a
 // failure's details. The track is a file on this computer, and MixMusic
-// casts to a device.
+// casts to a device, on a computer.
 func CastLocalFiles() string { return In(i18n.Locale()).CastLocalFiles() }
 
 // CastLocalFiles says "tracks on this computer don't play on cast devices"
@@ -9107,9 +9123,27 @@ func CastLocalFiles() string { return In(i18n.Locale()).CastLocalFiles() }
 //
 // Why a track couldn't play: {error} of playerCouldntPlay, and a step of a
 // failure's details. The track is a file on this computer, and MixMusic
-// casts to a device.
+// casts to a device, on a computer.
 func (msgs Messages) CastLocalFiles() string {
 	return Catalog.Format(msgs.locale, "castLocalFiles", nil)
+}
+
+// CastLocalFilesDevice says "tracks on this device don't play on cast devices"
+// in the language the app shows.
+//
+// Why a track couldn't play: {error} of playerCouldntPlay, and a step of a
+// failure's details. The track is a file on this device, and MixMusic casts
+// to a device, on a phone, a tablet or a TV.
+func CastLocalFilesDevice() string { return In(i18n.Locale()).CastLocalFilesDevice() }
+
+// CastLocalFilesDevice says "tracks on this device don't play on cast devices"
+// in the language of msgs.
+//
+// Why a track couldn't play: {error} of playerCouldntPlay, and a step of a
+// failure's details. The track is a file on this device, and MixMusic casts
+// to a device, on a phone, a tablet or a TV.
+func (msgs Messages) CastLocalFilesDevice() string {
+	return Catalog.Format(msgs.locale, "castLocalFilesDevice", nil)
 }
 
 // CastNoAnswer says "the cast device didn't answer"
@@ -9370,18 +9404,18 @@ func (msgs Messages) CastThisComputer() string {
 	return Catalog.Format(msgs.locale, "castThisComputer", nil)
 }
 
-// CastThisPhone says "This phone"
+// CastThisPhone says "This device"
 // in the language the app shows.
 //
-// The cast menu's first choice on a phone or tablet, which plays on the
-// phone itself, as castThisComputer does on a computer.
+// The cast menu's first choice on a phone, a tablet or a TV, which plays on
+// the device itself, as castThisComputer does on a computer.
 func CastThisPhone() string { return In(i18n.Locale()).CastThisPhone() }
 
-// CastThisPhone says "This phone"
+// CastThisPhone says "This device"
 // in the language of msgs.
 //
-// The cast menu's first choice on a phone or tablet, which plays on the
-// phone itself, as castThisComputer does on a computer.
+// The cast menu's first choice on a phone, a tablet or a TV, which plays on
+// the device itself, as castThisComputer does on a computer.
 func (msgs Messages) CastThisPhone() string {
 	return Catalog.Format(msgs.locale, "castThisPhone", nil)
 }
@@ -9412,6 +9446,24 @@ func CastUnreachable() string { return In(i18n.Locale()).CastUnreachable() }
 // audio from this computer, as a firewall may keep it out.
 func (msgs Messages) CastUnreachable() string {
 	return Catalog.Format(msgs.locale, "castUnreachable", nil)
+}
+
+// CastUnreachableDevice says "the cast device couldn't reach MixMusic: check that this device and the cast device are on the same Wi-Fi network, wi…"
+// in the language the app shows.
+//
+// Why a track couldn't play: {error} of playerCouldntPlay, and a step of a
+// failure's details. The cast device never fetched the audio from this
+// device, as the network may keep it out, on a phone, a tablet or a TV.
+func CastUnreachableDevice() string { return In(i18n.Locale()).CastUnreachableDevice() }
+
+// CastUnreachableDevice says "the cast device couldn't reach MixMusic: check that this device and the cast device are on the same Wi-Fi network, wi…"
+// in the language of msgs.
+//
+// Why a track couldn't play: {error} of playerCouldntPlay, and a step of a
+// failure's details. The cast device never fetched the audio from this
+// device, as the network may keep it out, on a phone, a tablet or a TV.
+func (msgs Messages) CastUnreachableDevice() string {
+	return Catalog.Format(msgs.locale, "castUnreachableDevice", nil)
 }
 
 // CastUnreachableFirewall says "the cast device couldn't reach MixMusic: Settings › Desktop › Windows Firewall tells why, and lets you allow the …"

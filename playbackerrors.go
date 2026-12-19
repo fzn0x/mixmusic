@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -105,6 +106,17 @@ func (s *shell) failureDetails(c *ui.Context, f player.Failure) ui.Element {
 				ui.Text(c, locales.FailureStopped()).FontSize(k.smallSize()).TextColor(k.muted)
 			}
 		})
+		if isBotFailure(f) {
+			ui.Column(c).Gap(6).Children(func() {
+				ui.Text(c, locales.FailureBotTryTitle()).FontSize(k.smallSize()).FontWeight(k.leadWeight())
+				for _, tip := range botTips() {
+					ui.Row(c).Gap(6).AlignItems(ui.Start).Children(func() {
+						ui.Text(c, "•").FontSize(k.smallSize()).TextColor(k.muted)
+						ui.Text(c, tip).FontSize(k.smallSize()).Grow(1).MinWidth(0).Selectable()
+					})
+				}
+			})
+		}
 		copied = s.button(c, "failure-copy-"+strconv.Itoa(f.ID), locales.OverlayCopy(), false).Label(locales.FailureCopyLabel())
 		if copied.Clicked() {
 			copyText(failureReport(f, s.svc.System.Info(), pr))
@@ -112,6 +124,33 @@ func (s *shell) failureDetails(c *ui.Context, f player.Failure) ui.Element {
 		}
 	})
 	return copied
+}
+
+// isBotFailure reports whether f ended on a YouTube bot check, ignoring
+// trailing "not asked: ..." steps from asking as the account (#1416).
+func isBotFailure(f player.Failure) bool {
+	for i := len(f.Steps) - 1; i >= 0; i-- {
+		why := f.Steps[i].Why
+		if strings.HasPrefix(why, "not asked: ") {
+			continue
+		}
+		return strings.Contains(strings.ToLower(why), "not a bot")
+	}
+	return false
+}
+
+// botTips lists what to try after a YouTube bot check (#1416). Phones,
+// tablets and TVs have no yt-dlp or Play audio as your account.
+func botTips() []string {
+	if onPhone {
+		return []string{locales.FailureBotNetwork()}
+	}
+	return []string{
+		locales.FailureBotSignIn(),
+		locales.FailureBotAsAccount(),
+		locales.FailureBotUpdateYTDLP(),
+		locales.FailureBotNetwork(),
+	}
 }
 
 // privacy is what the details of failures leave out: the names of the

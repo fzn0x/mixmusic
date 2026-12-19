@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Ši sistema neleidžia MixMusic girdėti to, kas joje groja: macOS tai leidžia nuo 14.2 versijos. Verčiau pasirinkite Ką groja MixMusic arba Failas.",
   "identifyErrorNoMatch": "Jokia daina neatitinka to, ką išgirdo atpažinimas. Bandykite dar kartą arčiau priedainio arba garsiau.",
   "identifyErrorNoMicrophone": "Mikrofonas nerastas. Prijunkite mikrofoną arba pasirinkite kitą šaltinį.",
-  "identifyErrorNoMicrophoneDevice": "Šiame įrenginyje mikrofonas nerastas.",
+  "identifyErrorNoMicrophoneDevice": "Šiame įrenginyje mikrofonas nerastas. Prijunkite mikrofoną ir bandykite dar kartą.",
   "identifyErrorNoSoundServer": "MixMusic girdi šį kompiuterį per PulseAudio arba PipeWire, ir nė vienas neatsako. Verčiau pasirinkite Ką groja MixMusic arba Failas.",
   "identifyErrorOffline": "{service} neatsakė. Patikrinkite ryšį ir bandykite dar kartą.",
   "identifyErrorRefused": "macOS neleidžia MixMusic girdėti kitų programų. Leiskite tai skiltyje Sistemos nustatymai › Privatumas ir saugumas › Screen & System Audio Recording, tada bandykite dar kartą.",

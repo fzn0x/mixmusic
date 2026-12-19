@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Hindi hinahayaan ng system na ito na marinig ng MixMusic ang pine-play nito: puwede ito sa macOS mula 14.2. Piliin na lang ang Pine-play ng MixMusic o Isang file.",
   "identifyErrorNoMatch": "Walang kantang tugma sa narinig ng pakikinig. Subukan ulit malapit sa chorus, o mas malakas.",
   "identifyErrorNoMicrophone": "Walang nakitang mikropono. Magsaksak ng isa, o pumili ng ibang source.",
-  "identifyErrorNoMicrophoneDevice": "Walang nakitang mikropono sa device na ito.",
+  "identifyErrorNoMicrophoneDevice": "Walang nakitang mikropono sa device na ito. Magsaksak ng isa, tapos subukan ulit.",
   "identifyErrorNoSoundServer": "Naririnig ng MixMusic ang computer na ito sa pamamagitan ng PulseAudio o PipeWire, at walang sumasagot sa dalawa. Piliin na lang ang Pine-play ng MixMusic o Isang file.",
   "identifyErrorOffline": "Hindi sumagot ang {service}. Tingnan ang koneksyon mo, at subukan ulit.",
   "identifyErrorRefused": "Hindi hinahayaan ng macOS na marinig ng MixMusic ang ibang app. Payagan ito sa \"System Settings\" › \"Privacy & Security\" › \"Screen & System Audio Recording\", saka subukan ulit.",

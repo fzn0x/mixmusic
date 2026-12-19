@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "මෙම පද්ධතිය තමා වාදනය කරන දේ ඇසීමට MixMusic හට ඉඩ නොදේ: macOS 14.2 සිට ඉඩ දෙයි. ඒ වෙනුවට MixMusic වාදනය කරන දේ හෝ ගොනුවක් තෝරන්න.",
   "identifyErrorNoMatch": "සවන්දීමට ඇසුණු දේට කිසිදු ගීතයක් නොගැළපේ. කෝරස් අසල, හෝ වඩා හයියෙන් නැවත උත්සාහ කරන්න.",
   "identifyErrorNoMicrophone": "මයික්‍රොෆෝනයක් හමු නොවීය. එකක් සම්බන්ධ කරන්න, නැතහොත් වෙනත් මූලාශ්‍රයක් තෝරන්න.",
-  "identifyErrorNoMicrophoneDevice": "මෙම උපාංගයේ මයික්‍රොෆෝනයක් හමු නොවීය.",
+  "identifyErrorNoMicrophoneDevice": "මෙම උපාංගයේ මයික්‍රොෆෝනයක් හමු නොවීය. එකක් සම්බන්ධ කර, නැවත උත්සාහ කරන්න.",
   "identifyErrorNoSoundServer": "MixMusic මෙම පරිගණකයට PulseAudio හෝ PipeWire හරහා සවන් දෙයි, දෙකම ප්‍රතිචාර නොදක්වයි. ඒ වෙනුවට MixMusic වාදනය කරන දේ හෝ ගොනුවක් තෝරන්න.",
   "identifyErrorOffline": "{service} ප්‍රතිචාර නොදැක්වීය. ඔබේ සම්බන්ධතාවය පරීක්ෂා කර, නැවත උත්සාහ කරන්න.",
   "identifyErrorRefused": "macOS විසින් වෙනත් යෙදුම්වලට සවන් දීමට MixMusic හට ඉඩ නොදේ. \"System Settings › Privacy & Security › Screen & System Audio Recording\" හි එයට ඉඩ දී, නැවත උත්සාහ කරන්න.",

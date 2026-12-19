@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Այս համակարգը թույլ չի տալիս MixMusic-ին լսել իր նվագարկածը. macOS-ը թույլ է տալիս 14.2-ից սկսած։ Փոխարենը ընտրեք «Ինչ է նվագարկում MixMusic-ը» կամ «Ֆայլ»։",
   "identifyErrorNoMatch": "Ոչ մի երգ չի համապատասխանում լսման ընթացքում լսվածին։ Նորից փորձեք կրկներգի մոտ կամ ավելի բարձր։",
   "identifyErrorNoMicrophone": "Խոսափող չի գտնվել։ Միացրեք որևէ մեկը կամ ընտրեք այլ աղբյուր։",
-  "identifyErrorNoMicrophoneDevice": "Այս սարքում խոսափող չի գտնվել։",
+  "identifyErrorNoMicrophoneDevice": "Այս սարքում խոսափող չի գտնվել։ Միացրեք որևէ մեկը, ապա փորձեք կրկին։",
   "identifyErrorNoSoundServer": "MixMusic-ը լսում է այս համակարգիչը PulseAudio-ի կամ PipeWire-ի միջոցով, և դրանցից ոչ մեկը չի պատասխանում։ Փոխարենը ընտրեք «Ինչ է նվագարկում MixMusic-ը» կամ «Ֆայլ»։",
   "identifyErrorOffline": "{service}-ը չպատասխանեց։ Ստուգեք Ձեր կապը և նորից փորձեք։",
   "identifyErrorRefused": "macOS-ը թույլ չի տալիս MixMusic-ին լսել այլ հավելվածներ։ Թույլատրեք դա «System Settings › Privacy & Security › Screen & System Audio Recording» բաժնում, ապա նորից փորձեք։",

@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Este sistema no deja que MixMusic oiga lo que reproduce: macOS lo permite desde 14.2. Elige Lo que reproduce MixMusic o Un archivo en su lugar.",
   "identifyErrorNoMatch": "Ninguna canción coincide con lo que oyó el reconocimiento. Vuelve a intentarlo cerca del estribillo o con más volumen.",
   "identifyErrorNoMicrophone": "No se encontró ningún micrófono. Conecta uno o elige otra fuente.",
-  "identifyErrorNoMicrophoneDevice": "No se encontró ningún micrófono en este dispositivo.",
+  "identifyErrorNoMicrophoneDevice": "No se encontró ningún micrófono en este dispositivo. Conecta uno y vuelve a intentarlo.",
   "identifyErrorNoSoundServer": "MixMusic oye este ordenador a través de PulseAudio o PipeWire, y ninguno responde. Elige Lo que reproduce MixMusic o Un archivo en su lugar.",
   "identifyErrorOffline": "{service} no respondió. Comprueba tu conexión y vuelve a intentarlo.",
   "identifyErrorRefused": "macOS no deja que MixMusic oiga otras aplicaciones. Permítelo en Ajustes del Sistema › Privacidad y seguridad › Screen & System Audio Recording y vuelve a intentarlo.",

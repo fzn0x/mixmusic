@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Dieses System lässt MixMusic nicht hören, was es abspielt: macOS kann das ab 14.2. Wähle stattdessen „Was MixMusic spielt“ oder „Eine Datei“.",
   "identifyErrorNoMatch": "Kein Song passt zu dem, was die Erkennung gehört hat. Versuche es noch einmal beim Refrain oder lauter.",
   "identifyErrorNoMicrophone": "Kein Mikrofon gefunden. Schließe eines an oder wähle eine andere Quelle.",
-  "identifyErrorNoMicrophoneDevice": "Kein Mikrofon auf diesem Gerät gefunden.",
+  "identifyErrorNoMicrophoneDevice": "Kein Mikrofon auf diesem Gerät gefunden. Schließe eines an und versuche es erneut.",
   "identifyErrorNoSoundServer": "MixMusic hört diesen Computer über PulseAudio oder PipeWire, und keins von beiden antwortet. Wähle stattdessen „Was MixMusic spielt“ oder „Eine Datei“.",
   "identifyErrorOffline": "{service} hat nicht geantwortet. Prüfe deine Verbindung und versuche es noch einmal.",
   "identifyErrorRefused": "macOS lässt MixMusic andere Apps nicht hören. Erlaube es unter Systemeinstellungen › Datenschutz & Sicherheit › Bildschirm- & Systemaudioaufnahme und versuche es dann noch einmal.",

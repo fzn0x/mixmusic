@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Hệ thống này không cho MixMusic nghe những gì đang phát: macOS cho phép từ 14.2 trở đi. Hãy chọn Nội dung MixMusic phát hoặc Một tệp.",
   "identifyErrorNoMatch": "Không có bài hát nào khớp với những gì lượt nhận dạng nghe được. Hãy thử lại gần đoạn điệp khúc, hoặc mở to hơn.",
   "identifyErrorNoMicrophone": "Không tìm thấy micrô. Hãy cắm một micrô, hoặc chọn nguồn khác.",
-  "identifyErrorNoMicrophoneDevice": "Không tìm thấy micrô trên thiết bị này.",
+  "identifyErrorNoMicrophoneDevice": "Không tìm thấy micrô trên thiết bị này. Hãy cắm một micrô rồi thử lại.",
   "identifyErrorNoSoundServer": "MixMusic nghe máy tính này qua PulseAudio hoặc PipeWire, nhưng cả hai đều không phản hồi. Hãy chọn Nội dung MixMusic phát hoặc Một tệp.",
   "identifyErrorOffline": "{service} không phản hồi. Hãy kiểm tra kết nối rồi thử lại.",
   "identifyErrorRefused": "macOS không cho MixMusic nghe các ứng dụng khác. Hãy cho phép trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Screen & System Audio Recording, rồi thử lại.",

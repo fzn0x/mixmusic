@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "このシステムでは、MixMusicは再生中の音を聴き取れません。macOSは14.2以降で対応しています。代わりに「MixMusicの再生音」か「ファイル」を選んでください。",
   "identifyErrorNoMatch": "聴き取った音に一致する曲はありません。サビの近くか、もっと大きな音でもう一度お試しください。",
   "identifyErrorNoMicrophone": "マイクが見つかりません。マイクを接続するか、別のソースを選んでください。",
-  "identifyErrorNoMicrophoneDevice": "このデバイスにマイクが見つかりません。",
+  "identifyErrorNoMicrophoneDevice": "このデバイスにマイクが見つかりません。マイクを接続してから、もう一度お試しください。",
   "identifyErrorNoSoundServer": "MixMusicはPulseAudioかPipeWireを通してこのコンピューターの音を聴き取りますが、どちらも応答しません。代わりに「MixMusicの再生音」か「ファイル」を選んでください。",
   "identifyErrorOffline": "{service}から応答がありませんでした。接続を確認して、もう一度お試しください。",
   "identifyErrorRefused": "macOSにより、MixMusicはほかのアプリの音を聴き取れません。「システム設定 › プライバシーとセキュリティ › 画面収録とシステムオーディオ録音」で許可してから、もう一度お試しください。",

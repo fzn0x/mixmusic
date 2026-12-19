@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Tento systém nedovoluje MixMusic slyšet, co přehrává: macOS to umí od verze 14.2. Vyberte místo toho Co přehrává MixMusic nebo Soubor.",
   "identifyErrorNoMatch": "Tomu, co pokus zaslechl, neodpovídá žádná skladba. Zkuste to znovu u refrénu nebo hlasitěji.",
   "identifyErrorNoMicrophone": "Nebyl nalezen žádný mikrofon. Připojte nějaký, nebo vyberte jiný zdroj.",
-  "identifyErrorNoMicrophoneDevice": "V tomto zařízení nebyl nalezen žádný mikrofon.",
+  "identifyErrorNoMicrophoneDevice": "V tomto zařízení nebyl nalezen žádný mikrofon. Připojte nějaký a zkuste to znovu.",
   "identifyErrorNoSoundServer": "MixMusic poslouchá tento počítač přes PulseAudio nebo PipeWire a ani jeden neodpovídá. Vyberte místo toho Co přehrává MixMusic nebo Soubor.",
   "identifyErrorOffline": "Služba {service} neodpověděla. Zkontrolujte připojení a zkuste to znovu.",
   "identifyErrorRefused": "macOS nedovoluje MixMusic slyšet jiné aplikace. Povolte to v Nastavení systému › Soukromí a zabezpečení › Screen & System Audio Recording a pak to zkuste znovu.",

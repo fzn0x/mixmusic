@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Aquest sistema no deixa que MixMusic senti el que s’hi reprodueix: macOS ho permet a partir de la 14.2. Tria Què reprodueix MixMusic o Un fitxer.",
   "identifyErrorNoMatch": "Cap cançó coincideix amb el que ha sentit l’escolta. Torna-ho a provar a prop de la tornada, o amb més volum.",
   "identifyErrorNoMicrophone": "No s’ha trobat cap micròfon. Connecta’n un, o tria una altra font.",
-  "identifyErrorNoMicrophoneDevice": "No s’ha trobat cap micròfon en aquest dispositiu.",
+  "identifyErrorNoMicrophoneDevice": "No s’ha trobat cap micròfon en aquest dispositiu. Connecta’n un i torna-ho a provar.",
   "identifyErrorNoSoundServer": "MixMusic escolta aquest ordinador a través de PulseAudio o PipeWire, i cap dels dos respon. Tria Què reprodueix MixMusic o Un fitxer.",
   "identifyErrorOffline": "{service} no ha respost. Comprova la connexió i torna-ho a provar.",
   "identifyErrorRefused": "macOS no deixa que MixMusic senti altres aplicacions. Permet-ho a Configuració del Sistema › Privacitat i seguretat › Screen & System Audio Recording i torna-ho a provar.",

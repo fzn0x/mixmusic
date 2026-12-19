@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Bu sistem MixMusic'ə çalınanı eşitməyə imkan vermir: macOS buna 14.2 versiyasından imkan verir. Əvəzində “MixMusic'in oxutduğu” və ya “Fayl” seçin.",
   "identifyErrorNoMatch": "Dinləmənin eşitdiyinə uyğun mahnı yoxdur. Nəqarətə yaxın yerdə və ya daha ucadan yenidən cəhd edin.",
   "identifyErrorNoMicrophone": "Mikrofon tapılmadı. Birini qoşun və ya başqa mənbə seçin.",
-  "identifyErrorNoMicrophoneDevice": "Bu cihazda mikrofon tapılmadı.",
+  "identifyErrorNoMicrophoneDevice": "Bu cihazda mikrofon tapılmadı. Birini qoşun, sonra yenidən cəhd edin.",
   "identifyErrorNoSoundServer": "MixMusic bu kompüteri PulseAudio və ya PipeWire vasitəsilə eşidir və heç biri cavab vermir. Əvəzində “MixMusic'in oxutduğu” və ya “Fayl” seçin.",
   "identifyErrorOffline": "{service} cavab vermədi. Bağlantınızı yoxlayın və yenidən cəhd edin.",
   "identifyErrorRefused": "macOS MixMusic'ə digər tətbiqləri eşitməyə imkan vermir. “System Settings › Privacy & Security › Screen & System Audio Recording” bölməsində icazə verin, sonra yenidən cəhd edin.",

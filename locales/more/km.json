@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "ប្រព័ន្ធនេះមិនអនុញ្ញាតឱ្យ MixMusic ឮអ្វីដែលវាចាក់ទេ៖ macOS អនុញ្ញាតចាប់ពី 14.2 ឡើងទៅ។ សូមជ្រើស អ្វីដែល MixMusic ចាក់ ឬ ឯកសារមួយ ជំនួសវិញ។",
   "identifyErrorNoMatch": "គ្មានបទចម្រៀងណាត្រូវនឹងអ្វីដែលការស្ដាប់បានឮទេ។ សូមព្យាយាមម្ដងទៀតនៅជិតបន្ទរ ឬឱ្យខ្លាំងជាងនេះ។",
   "identifyErrorNoMicrophone": "រកមិនឃើញមីក្រូហ្វូនទេ។ សូមដោតមួយ ឬជ្រើសប្រភពផ្សេង។",
-  "identifyErrorNoMicrophoneDevice": "រកមិនឃើញមីក្រូហ្វូននៅលើឧបករណ៍នេះទេ។",
+  "identifyErrorNoMicrophoneDevice": "រកមិនឃើញមីក្រូហ្វូននៅលើឧបករណ៍នេះទេ។ សូមដោតមួយ រួចព្យាយាមម្ដងទៀត។",
   "identifyErrorNoSoundServer": "MixMusic ស្ដាប់កុំព្យូទ័រនេះតាមរយៈ PulseAudio ឬ PipeWire ហើយគ្មានមួយណាឆ្លើយតបទេ។ សូមជ្រើស អ្វីដែល MixMusic ចាក់ ឬ ឯកសារមួយ ជំនួសវិញ។",
   "identifyErrorOffline": "{service} មិនបានឆ្លើយតបទេ។ ពិនិត្យការតភ្ជាប់របស់អ្នក ហើយព្យាយាមម្ដងទៀត។",
   "identifyErrorRefused": "macOS មិនអនុញ្ញាតឱ្យ MixMusic ឮកម្មវិធីផ្សេងទៀតទេ។ អនុញ្ញាតវានៅក្នុង System Settings › Privacy & Security › Screen & System Audio Recording រួចព្យាយាមម្ដងទៀត។",

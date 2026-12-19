@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Ez a rendszer nem engedi, hogy a MixMusic hallja, ami rajta szól: a macOS a 14.2-es verziótól engedi. Válassza helyette az Amit a MixMusic játszik vagy az Egy fájl lehetőséget.",
   "identifyErrorNoMatch": "Egy dal sem egyezik azzal, amit a felismerés hallott. Próbálja újra a refrén közelében, vagy hangosabban.",
   "identifyErrorNoMicrophone": "Nem található mikrofon. Csatlakoztasson egyet, vagy válasszon másik forrást.",
-  "identifyErrorNoMicrophoneDevice": "Nem található mikrofon ezen az eszközön.",
+  "identifyErrorNoMicrophoneDevice": "Nem található mikrofon ezen az eszközön. Csatlakoztasson egyet, majd próbálja újra.",
   "identifyErrorNoSoundServer": "A MixMusic a PulseAudio vagy a PipeWire révén hallja ezt a számítógépet, és egyik sem válaszol. Válassza helyette az Amit a MixMusic játszik vagy az Egy fájl lehetőséget.",
   "identifyErrorOffline": "{service}: a szolgáltatás nem válaszolt. Ellenőrizze a kapcsolatát, és próbálja újra.",
   "identifyErrorRefused": "A macOS nem engedi, hogy a MixMusic más alkalmazásokat halljon. Engedélyezze a Rendszerbeállítások › Adatvédelem és biztonság › Screen & System Audio Recording alatt, majd próbálja újra.",

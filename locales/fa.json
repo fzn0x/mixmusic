@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "این سیستم اجازه نمی‌دهد MixMusic آنچه را پخش می‌کند بشنود: macOS از نسخهٔ ۱۴٫۲ به بعد این اجازه را می‌دهد. به‌جای آن «آنچه MixMusic پخش می‌کند» یا «یک فایل» را انتخاب کنید.",
   "identifyErrorNoMatch": "هیچ آهنگی با آنچه تلاش شنید جور نیست. نزدیک ترجیع‌بند یا با صدای بلندتر دوباره امتحان کنید.",
   "identifyErrorNoMicrophone": "میکروفونی پیدا نشد. یکی وصل کنید، یا منبع دیگری انتخاب کنید.",
-  "identifyErrorNoMicrophoneDevice": "میکروفونی روی این دستگاه پیدا نشد.",
+  "identifyErrorNoMicrophoneDevice": "میکروفونی روی این دستگاه پیدا نشد. یکی وصل کنید و دوباره امتحان کنید.",
   "identifyErrorNoSoundServer": "MixMusic صدای این رایانه را از طریق PulseAudio یا PipeWire می‌شنود و هیچ‌کدام پاسخ نمی‌دهند. به‌جای آن «آنچه MixMusic پخش می‌کند» یا «یک فایل» را انتخاب کنید.",
   "identifyErrorOffline": "{service} پاسخ نداد. اتصال خود را بررسی کنید و دوباره امتحان کنید.",
   "identifyErrorRefused": "macOS اجازه نمی‌دهد MixMusic صدای برنامه‌های دیگر را بشنود. در «تنظیمات سیستم › حریم خصوصی و امنیت › Screen & System Audio Recording» اجازه دهید، سپس دوباره امتحان کنید.",

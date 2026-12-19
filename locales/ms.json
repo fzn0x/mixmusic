@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Sistem ini tidak membenarkan MixMusic mendengar apa yang dimainkannya: macOS membenarkannya mulai 14.2. Pilih Yang dimainkan MixMusic atau Satu fail.",
   "identifyErrorNoMatch": "Tiada lagu yang sepadan dengan apa yang didengar pengesanan. Cuba lagi berhampiran korus, atau lebih kuat.",
   "identifyErrorNoMicrophone": "Tiada mikrofon ditemui. Pasangkan satu, atau pilih sumber lain.",
-  "identifyErrorNoMicrophoneDevice": "Tiada mikrofon ditemui pada peranti ini.",
+  "identifyErrorNoMicrophoneDevice": "Tiada mikrofon ditemui pada peranti ini. Pasangkan satu, kemudian cuba lagi.",
   "identifyErrorNoSoundServer": "MixMusic mendengar komputer ini melalui PulseAudio atau PipeWire, dan kedua-duanya tidak menjawab. Pilih Yang dimainkan MixMusic atau Satu fail.",
   "identifyErrorOffline": "{service} tidak menjawab. Semak sambungan anda, kemudian cuba lagi.",
   "identifyErrorRefused": "macOS tidak membenarkan MixMusic mendengar apl lain. Benarkannya dalam Seting Sistem › Privasi & Keselamatan › Rakaman Skrin & Audio Sistem, kemudian cuba lagi.",

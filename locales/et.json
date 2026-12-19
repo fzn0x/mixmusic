@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "See süsteem ei lase MixMusicul kuulda, mida see mängib: macOS laseb alates versioonist 14.2. Vali selle asemel Mida MixMusic mängib või Fail.",
   "identifyErrorNoMatch": "Ükski laul ei vasta sellele, mida tuvastus kuulis. Proovi uuesti refräänile lähemal või valjemalt.",
   "identifyErrorNoMicrophone": "Mikrofoni ei leitud. Ühenda mõni või vali muu allikas.",
-  "identifyErrorNoMicrophoneDevice": "Selles seadmes mikrofoni ei leitud.",
+  "identifyErrorNoMicrophoneDevice": "Selles seadmes mikrofoni ei leitud. Ühenda mõni ja proovi uuesti.",
   "identifyErrorNoSoundServer": "MixMusic kuulab seda arvutit PulseAudio või PipeWire kaudu ja kumbki ei vasta. Vali selle asemel Mida MixMusic mängib või Fail.",
   "identifyErrorOffline": "{service} ei vastanud. Kontrolli ühendust ja proovi uuesti.",
   "identifyErrorRefused": "macOS ei lase MixMusicul teisi rakendusi kuulda. Luba see jaotises Süsteemiseaded › Privaatsus ja turvalisus › Screen & System Audio Recording ning proovi uuesti.",

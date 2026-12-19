@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Αυτό το σύστημα δεν επιτρέπει στο MixMusic να ακούσει ό,τι παίζει: το macOS το επιτρέπει από την έκδοση 14.2. Επιλέξτε «Ό,τι παίζει το MixMusic» ή «Ένα αρχείο».",
   "identifyErrorNoMatch": "Κανένα τραγούδι δεν ταιριάζει με όσα άκουσε η ακρόαση. Δοκιμάστε ξανά κοντά στο ρεφρέν ή πιο δυνατά.",
   "identifyErrorNoMicrophone": "Δεν βρέθηκε μικρόφωνο. Συνδέστε ένα ή επιλέξτε άλλη πηγή.",
-  "identifyErrorNoMicrophoneDevice": "Δεν βρέθηκε μικρόφωνο σε αυτή τη συσκευή.",
+  "identifyErrorNoMicrophoneDevice": "Δεν βρέθηκε μικρόφωνο σε αυτή τη συσκευή. Συνδέστε ένα και δοκιμάστε ξανά.",
   "identifyErrorNoSoundServer": "Το MixMusic ακούει αυτόν τον υπολογιστή μέσω PulseAudio ή PipeWire, και κανένα από τα δύο δεν απαντά. Επιλέξτε «Ό,τι παίζει το MixMusic» ή «Ένα αρχείο».",
   "identifyErrorOffline": "Το {service} δεν απάντησε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
   "identifyErrorRefused": "Το macOS δεν επιτρέπει στο MixMusic να ακούσει άλλες εφαρμογές. Επιτρέψτε το στις Ρυθμίσεις συστήματος › Απόρρητο και ασφάλεια › Screen & System Audio Recording και δοκιμάστε ξανά.",

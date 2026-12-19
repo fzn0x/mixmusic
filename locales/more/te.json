@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "ఈ సిస్టమ్ తాను ప్లే చేసేదాన్ని MixMusic వినడానికి అనుమతించదు: macOS 14.2 నుండి అనుమతిస్తుంది. బదులుగా MixMusic ప్లే చేసేది లేదా ఒక ఫైల్‌ను ఎంచుకోండి.",
   "identifyErrorNoMatch": "ప్రయత్నం విన్నదానికి ఏ పాటా సరిపోలలేదు. కోరస్ దగ్గర, లేదా ఎక్కువ సౌండ్‌తో మళ్లీ ప్రయత్నించండి.",
   "identifyErrorNoMicrophone": "మైక్రోఫోన్ ఏదీ కనుగొనబడలేదు. ఒకదాన్ని కనెక్ట్ చేయండి, లేదా వేరే సోర్స్‌ను ఎంచుకోండి.",
-  "identifyErrorNoMicrophoneDevice": "ఈ పరికరంలో మైక్రోఫోన్ ఏదీ కనుగొనబడలేదు.",
+  "identifyErrorNoMicrophoneDevice": "ఈ పరికరంలో మైక్రోఫోన్ ఏదీ కనుగొనబడలేదు. ఒకదాన్ని కనెక్ట్ చేసి, మళ్లీ ప్రయత్నించండి.",
   "identifyErrorNoSoundServer": "MixMusic ఈ కంప్యూటర్‌ను PulseAudio లేదా PipeWire ద్వారా వింటుంది, రెండూ స్పందించడం లేదు. బదులుగా MixMusic ప్లే చేసేది లేదా ఒక ఫైల్‌ను ఎంచుకోండి.",
   "identifyErrorOffline": "{service} స్పందించలేదు. మీ కనెక్షన్‌ను తనిఖీ చేసి, మళ్లీ ప్రయత్నించండి.",
   "identifyErrorRefused": "macOS ఇతర యాప్‌లను వినడానికి MixMusicను అనుమతించడం లేదు. \"System Settings › Privacy & Security › Screen & System Audio Recording\"లో దాన్ని అనుమతించి, మళ్లీ ప్రయత్నించండి.",

@@ -1759,7 +1759,7 @@
   "identifyErrorNoLoopback": "此系统不允许 MixMusic 收听正在播放的声音：macOS 从 14.2 起支持。请改选“MixMusic 播放的内容”或“文件”。",
   "identifyErrorNoMatch": "没有与识别时收听到的声音相匹配的歌曲。请在副歌附近或调大音量后重试。",
   "identifyErrorNoMicrophone": "未找到麦克风。请连接一个麦克风，或选择其他来源。",
-  "identifyErrorNoMicrophoneDevice": "这台设备上未找到麦克风。",
+  "identifyErrorNoMicrophoneDevice": "这台设备上未找到麦克风。请连接一个麦克风，然后重试。",
   "identifyErrorNoSoundServer": "MixMusic 通过 PulseAudio 或 PipeWire 收听这台电脑的声音，但两者都没有响应。请改选“MixMusic 播放的内容”或“文件”。",
   "identifyErrorOffline": "{service} 没有响应。请检查网络连接，然后重试。",
   "identifyErrorRefused": "macOS 不允许 MixMusic 收听其他应用的声音。请在“系统设置 › 隐私与安全性 › 录屏与系统录音”中允许，然后重试。",

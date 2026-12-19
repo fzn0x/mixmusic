@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "ეს სისტემა MixMusic-ს არ აძლევს საშუალებას, გაიგონოს, რას უკრავს: macOS ამას 14.2-დან უშვებს. სანაცვლოდ აირჩიეთ „რას უკრავს MixMusic“ ან „ფაილი“.",
   "identifyErrorNoMatch": "არცერთი სიმღერა არ ემთხვევა იმას, რაც მოსმენამ გაიგონა. კვლავ სცადეთ მისამღერთან ახლოს ან უფრო ხმამაღლა.",
   "identifyErrorNoMicrophone": "მიკროფონი ვერ მოიძებნა. შეაერთეთ რომელიმე ან აირჩიეთ სხვა წყარო.",
-  "identifyErrorNoMicrophoneDevice": "ამ მოწყობილობაზე მიკროფონი ვერ მოიძებნა.",
+  "identifyErrorNoMicrophoneDevice": "ამ მოწყობილობაზე მიკროფონი ვერ მოიძებნა. შეაერთეთ რომელიმე და ხელახლა სცადეთ.",
   "identifyErrorNoSoundServer": "MixMusic ამ კომპიუტერს PulseAudio-ს ან PipeWire-ის მეშვეობით ისმენს და არცერთი არ პასუხობს. სანაცვლოდ აირჩიეთ „რას უკრავს MixMusic“ ან „ფაილი“.",
   "identifyErrorOffline": "{service} არ პასუხობს. შეამოწმეთ კავშირი და კვლავ სცადეთ.",
   "identifyErrorRefused": "macOS არ აძლევს MixMusic-ს სხვა აპების მოსმენის საშუალებას. დაუშვით ეს აქ: „System Settings › Privacy & Security › Screen & System Audio Recording“, შემდეგ კვლავ სცადეთ.",

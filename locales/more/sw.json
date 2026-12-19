@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Mfumo huu hauruhusu MixMusic kusikia kinachocheza: macOS huruhusu kuanzia 14.2. Badala yake chagua Inachocheza MixMusic au Faili.",
   "identifyErrorNoMatch": "Hakuna wimbo unaolingana na kile jaribio lilisikia. Jaribu tena karibu na kiitikio, au kwa sauti kubwa zaidi.",
   "identifyErrorNoMicrophone": "Hakuna maikrofoni iliyopatikana. Chomeka moja, au chagua chanzo kingine.",
-  "identifyErrorNoMicrophoneDevice": "Hakuna maikrofoni iliyopatikana kwenye kifaa hiki.",
+  "identifyErrorNoMicrophoneDevice": "Hakuna maikrofoni iliyopatikana kwenye kifaa hiki. Chomeka moja, kisha jaribu tena.",
   "identifyErrorNoSoundServer": "MixMusic husikia kompyuta hii kupitia PulseAudio au PipeWire, na hakuna kati yao inayojibu. Badala yake chagua Inachocheza MixMusic au Faili.",
   "identifyErrorOffline": "{service} haikujibu. Angalia muunganisho wako, kisha jaribu tena.",
   "identifyErrorRefused": "macOS hairuhusu MixMusic kusikia programu nyingine. Iruhusu katika \"System Settings › Privacy & Security › Screen & System Audio Recording\", kisha jaribu tena.",

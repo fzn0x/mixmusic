@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "המערכת הזו לא מאפשרת ל-MixMusic לשמוע את מה שהיא משמיעה: macOS מאפשרת זאת מגרסה 14.2. במקום זאת יש לבחור ב\"מה ש-MixMusic משמיעה\" או ב\"קובץ\".",
   "identifyErrorNoMatch": "אף שיר לא תואם למה שההאזנה שמעה. יש לנסות שוב קרוב לפזמון, או בעוצמה גבוהה יותר.",
   "identifyErrorNoMicrophone": "לא נמצא מיקרופון. יש לחבר מיקרופון, או לבחור מקור אחר.",
-  "identifyErrorNoMicrophoneDevice": "לא נמצא מיקרופון במכשיר הזה.",
+  "identifyErrorNoMicrophoneDevice": "לא נמצא מיקרופון במכשיר הזה. יש לחבר מיקרופון ולנסות שוב.",
   "identifyErrorNoSoundServer": "MixMusic שומעת את המחשב הזה דרך PulseAudio או PipeWire, ואף אחד מהם לא עונה. במקום זאת יש לבחור ב\"מה ש-MixMusic משמיעה\" או ב\"קובץ\".",
   "identifyErrorOffline": "{service} לא ענה. יש לבדוק את החיבור ולנסות שוב.",
   "identifyErrorRefused": "macOS לא מאפשרת ל-MixMusic לשמוע אפליקציות אחרות. יש לאשר זאת ב\"הגדרות המערכת › פרטיות ואבטחה › Screen & System Audio Recording\", ואז לנסות שוב.",

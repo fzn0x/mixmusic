@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Wannan tsarin bai bar MixMusic ya ji abin da yake kunnawa ba: macOS yana bari daga 14.2. Zaɓi Abin da MixMusic ke kunnawa ko Fayil maimakon haka.",
   "identifyErrorNoMatch": "Babu waƙar da ta dace da abin da sauraren ya ji. Sake gwadawa kusa da amshi, ko da ƙarfi.",
   "identifyErrorNoMicrophone": "Ba a sami makirufo ba. Saka ɗaya, ko zaɓi wata majiya.",
-  "identifyErrorNoMicrophoneDevice": "Ba a sami makirufo a wannan naʼura ba.",
+  "identifyErrorNoMicrophoneDevice": "Ba a sami makirufo a wannan naʼura ba. Saka ɗaya, sannan ka sake gwadawa.",
   "identifyErrorNoSoundServer": "MixMusic yana jin wannan kwamfutar ta PulseAudio ko PipeWire, kuma babu ɗayansu da ke amsawa. Zaɓi Abin da MixMusic ke kunnawa ko Fayil maimakon haka.",
   "identifyErrorOffline": "{service} bai amsa ba. Duba haɗinka, sannan ka sake gwadawa.",
   "identifyErrorRefused": "macOS bai bar MixMusic ya ji wasu manhajoji ba. Ba da izini a “System Settings” › “Privacy & Security” › “Screen & System Audio Recording”, sannan ka sake gwadawa.",

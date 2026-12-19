@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Sistem ini tidak mengizinkan MixMusic mendengar apa yang diputarnya: macOS mengizinkannya mulai versi 14.2. Pilih Yang diputar MixMusic atau Sebuah file.",
   "identifyErrorNoMatch": "Tidak ada lagu yang cocok dengan yang didengar deteksi. Coba lagi di dekat reff, atau lebih keras.",
   "identifyErrorNoMicrophone": "Mikrofon tidak ditemukan. Colokkan satu, atau pilih sumber lain.",
-  "identifyErrorNoMicrophoneDevice": "Mikrofon tidak ditemukan di perangkat ini.",
+  "identifyErrorNoMicrophoneDevice": "Mikrofon tidak ditemukan di perangkat ini. Colokkan satu, lalu coba lagi.",
   "identifyErrorNoSoundServer": "MixMusic mendengar komputer ini lewat PulseAudio atau PipeWire, dan keduanya tidak menjawab. Pilih Yang diputar MixMusic atau Sebuah file.",
   "identifyErrorOffline": "{service} tidak menjawab. Periksa koneksi Anda, lalu coba lagi.",
   "identifyErrorRefused": "macOS tidak mengizinkan MixMusic mendengar aplikasi lain. Izinkan di Pengaturan Sistem › Privasi & Keamanan › Perekaman Layar & Audio Sistem, lalu coba lagi.",

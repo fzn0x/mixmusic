@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "ဤစနစ်သည် ၎င်းဖွင့်သည်ကို MixMusic အား ကြားခွင့်မပေးပါ - macOS သည် 14.2 မှစ၍ ခွင့်ပေးသည်။ ၎င်းအစား MixMusic ဖွင့်နေသည့်အရာ သို့မဟုတ် ဖိုင်တစ်ခု ကို ရွေးပါ။",
   "identifyErrorNoMatch": "နားထောင်မှု ကြားခဲ့သည်နှင့် ကိုက်ညီသော သီချင်း မရှိပါ။ သံပြိုင်အပိုင်းအနီးတွင် သို့မဟုတ် ပိုကျယ်ကျယ်ဖြင့် ထပ်စမ်းကြည့်ပါ။",
   "identifyErrorNoMicrophone": "မိုက်ခရိုဖုန်း မတွေ့ပါ။ တစ်ခု တပ်ဆင်ပါ၊ သို့မဟုတ် အခြားရင်းမြစ်ကို ရွေးပါ။",
-  "identifyErrorNoMicrophoneDevice": "ဤစက်ပစ္စည်းပေါ်တွင် မိုက်ခရိုဖုန်း မတွေ့ပါ။",
+  "identifyErrorNoMicrophoneDevice": "ဤစက်ပစ္စည်းပေါ်တွင် မိုက်ခရိုဖုန်း မတွေ့ပါ။ တစ်ခု တပ်ဆင်ပြီး ထပ်စမ်းကြည့်ပါ။",
   "identifyErrorNoSoundServer": "MixMusic သည် ဤကွန်ပျူတာကို PulseAudio သို့မဟုတ် PipeWire မှတစ်ဆင့် နားထောင်ပြီး နှစ်ခုစလုံး မတုံ့ပြန်ပါ။ ၎င်းအစား MixMusic ဖွင့်နေသည့်အရာ သို့မဟုတ် ဖိုင်တစ်ခု ကို ရွေးပါ။",
   "identifyErrorOffline": "{service} မတုံ့ပြန်ပါ။ သင့်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်စမ်းကြည့်ပါ။",
   "identifyErrorRefused": "macOS သည် MixMusic အား အခြားအက်ပ်များကို ကြားခွင့်မပေးပါ။ “System Settings › Privacy & Security › Screen & System Audio Recording” တွင် ခွင့်ပြုပြီးနောက် ထပ်စမ်းကြည့်ပါ။",

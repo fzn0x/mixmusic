@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Det här systemet låter inte MixMusic höra det som spelas: macOS gör det från 14.2. Välj Det MixMusic spelar eller En fil i stället.",
   "identifyErrorNoMatch": "Ingen låt matchar det igenkänningen hörde. Försök igen nära refrängen, eller högre.",
   "identifyErrorNoMicrophone": "Ingen mikrofon hittades. Anslut en, eller välj en annan källa.",
-  "identifyErrorNoMicrophoneDevice": "Ingen mikrofon hittades på den här enheten.",
+  "identifyErrorNoMicrophoneDevice": "Ingen mikrofon hittades på den här enheten. Anslut en och försök igen.",
   "identifyErrorNoSoundServer": "MixMusic hör den här datorn via PulseAudio eller PipeWire, och ingen av dem svarar. Välj Det MixMusic spelar eller En fil i stället.",
   "identifyErrorOffline": "{service} svarade inte. Kontrollera anslutningen och försök igen.",
   "identifyErrorRefused": "macOS låter inte MixMusic höra andra appar. Tillåt det under Systeminställningar › Integritet och säkerhet › Screen & System Audio Recording och försök sedan igen.",

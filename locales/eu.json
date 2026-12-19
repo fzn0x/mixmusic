@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Sistema honek ez dio uzten MixMusic-i erreproduzitzen duena entzuten: macOS-ek 14.2 bertsiotik aurrera uzten du. Aukeratu horren ordez MixMusic-ek jotzen duena edo Fitxategi bat.",
   "identifyErrorNoMatch": "Ez dago entzunaldiak entzundakoarekin bat datorren abestirik. Saiatu berriro errepikatik gertu, edo ozenago.",
   "identifyErrorNoMicrophone": "Ez da mikrofonorik aurkitu. Konektatu bat, edo aukeratu beste iturburu bat.",
-  "identifyErrorNoMicrophoneDevice": "Ez da mikrofonorik aurkitu gailu honetan.",
+  "identifyErrorNoMicrophoneDevice": "Ez da mikrofonorik aurkitu gailu honetan. Konektatu bat eta saiatu berriro.",
   "identifyErrorNoSoundServer": "MixMusic-ek ordenagailu hau PulseAudio edo PipeWire bidez entzuten du, eta bietako batek ere ez du erantzuten. Aukeratu horren ordez MixMusic-ek jotzen duena edo Fitxategi bat.",
   "identifyErrorOffline": "{service} zerbitzuak ez du erantzun. Egiaztatu konexioa, eta saiatu berriro.",
   "identifyErrorRefused": "macOS-ek ez dio uzten MixMusic-i beste aplikazioak entzuten. Baimendu hemen: \"System Settings\" › \"Privacy & Security\" › \"Screen & System Audio Recording\"; gero, saiatu berriro.",

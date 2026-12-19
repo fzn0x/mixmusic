@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Ky sistem nuk e lejon MixMusic të dëgjojë çfarë luan: macOS e lejon nga 14.2 e tutje. Zgjidhni në vend të kësaj “Çfarë luan MixMusic” ose “Një skedar”.",
   "identifyErrorNoMatch": "Asnjë këngë nuk përputhet me atë që kapi dëgjimi. Provoni sërish pranë refrenit, ose më fort.",
   "identifyErrorNoMicrophone": "Nuk u gjet asnjë mikrofon. Lidhni një, ose zgjidhni një burim tjetër.",
-  "identifyErrorNoMicrophoneDevice": "Nuk u gjet asnjë mikrofon në këtë pajisje.",
+  "identifyErrorNoMicrophoneDevice": "Nuk u gjet asnjë mikrofon në këtë pajisje. Lidhni një dhe provoni sërish.",
   "identifyErrorNoSoundServer": "MixMusic e dëgjon këtë kompjuter përmes PulseAudio ose PipeWire, dhe asnjëri nuk përgjigjet. Zgjidhni në vend të kësaj “Çfarë luan MixMusic” ose “Një skedar”.",
   "identifyErrorOffline": "{service} nuk u përgjigj. Kontrolloni lidhjen tuaj dhe provoni sërish.",
   "identifyErrorRefused": "macOS nuk e lejon MixMusic të dëgjojë aplikacione të tjera. Lejojeni te “System Settings › Privacy & Security › Screen & System Audio Recording”, pastaj provoni sërish.",

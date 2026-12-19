@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Šī sistēma neļauj MixMusic dzirdēt, ko tā atskaņo: macOS to ļauj, sākot ar 14.2. Tā vietā izvēlies Ko atskaņo MixMusic vai Fails.",
   "identifyErrorNoMatch": "Neviena dziesma neatbilst tam, ko dzirdēja atpazīšana. Mēģini vēlreiz piedziedājuma tuvumā vai skaļāk.",
   "identifyErrorNoMicrophone": "Mikrofons netika atrasts. Pievieno kādu vai izvēlies citu avotu.",
-  "identifyErrorNoMicrophoneDevice": "Šajā ierīcē mikrofons netika atrasts.",
+  "identifyErrorNoMicrophoneDevice": "Šajā ierīcē mikrofons netika atrasts. Pievieno kādu un mēģini vēlreiz.",
   "identifyErrorNoSoundServer": "MixMusic dzird šo datoru caur PulseAudio vai PipeWire, un neviens no tiem neatbild. Tā vietā izvēlies Ko atskaņo MixMusic vai Fails.",
   "identifyErrorOffline": "{service} neatbildēja. Pārbaudi savienojumu un mēģini vēlreiz.",
   "identifyErrorRefused": "macOS neļauj MixMusic dzirdēt citas lietotnes. Atļauj to sadaļā Sistēmas iestatījumi › Konfidencialitāte un drošība › Screen & System Audio Recording un mēģini vēlreiz.",

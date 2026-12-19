@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "Tämä järjestelmä ei anna MixMusicin kuulla, mitä se toistaa: macOS antaa versiosta 14.2 alkaen. Valitse sen sijaan MixMusicin toistama tai Tiedosto.",
   "identifyErrorNoMatch": "Mikään kappale ei vastaa sitä, mitä tunnistus kuuli. Yritä uudelleen kertosäkeen kohdalla tai kovemmalla äänellä.",
   "identifyErrorNoMicrophone": "Mikrofonia ei löytynyt. Liitä sellainen, tai valitse toinen lähde.",
-  "identifyErrorNoMicrophoneDevice": "Tästä laitteesta ei löytynyt mikrofonia.",
+  "identifyErrorNoMicrophoneDevice": "Tästä laitteesta ei löytynyt mikrofonia. Liitä sellainen ja yritä uudelleen.",
   "identifyErrorNoSoundServer": "MixMusic kuulee tämän tietokoneen PulseAudion tai PipeWiren kautta, eikä kumpikaan vastaa. Valitse sen sijaan MixMusicin toistama tai Tiedosto.",
   "identifyErrorOffline": "{service} ei vastannut. Tarkista yhteytesi ja yritä uudelleen.",
   "identifyErrorRefused": "macOS ei anna MixMusicin kuulla muita appeja. Salli se kohdassa Järjestelmäasetukset › Tietosuoja ja suojaus › Screen & System Audio Recording ja yritä sitten uudelleen.",

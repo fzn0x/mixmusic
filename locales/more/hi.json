@@ -1757,7 +1757,7 @@
   "identifyErrorNoLoopback": "यह सिस्टम MixMusic को वह नहीं सुनने देता जो वह चलाता है: macOS 14.2 से सुनने देता है। इसकी जगह “MixMusic जो चलाता है” या “कोई फ़ाइल” चुनें।",
   "identifyErrorNoMatch": "पहचान ने जो सुना उससे कोई गाना मेल नहीं खाता। कोरस के पास, या ज़्यादा आवाज़ में दोबारा कोशिश करें।",
   "identifyErrorNoMicrophone": "कोई माइक्रोफ़ोन नहीं मिला। एक लगाएँ, या कोई दूसरा स्रोत चुनें।",
-  "identifyErrorNoMicrophoneDevice": "इस डिवाइस पर कोई माइक्रोफ़ोन नहीं मिला।",
+  "identifyErrorNoMicrophoneDevice": "इस डिवाइस पर कोई माइक्रोफ़ोन नहीं मिला। एक लगाएँ, फिर दोबारा कोशिश करें।",
   "identifyErrorNoSoundServer": "MixMusic इस कंप्यूटर को PulseAudio या PipeWire से सुनता है, और दोनों में से कोई जवाब नहीं देता। इसकी जगह “MixMusic जो चलाता है” या “कोई फ़ाइल” चुनें।",
   "identifyErrorOffline": "{service} ने जवाब नहीं दिया। अपना कनेक्शन जाँचें, और दोबारा कोशिश करें।",
   "identifyErrorRefused": "macOS, MixMusic को दूसरे ऐप नहीं सुनने देता। “System Settings › Privacy & Security › Screen & System Audio Recording” में इसकी अनुमति दें, फिर दोबारा कोशिश करें।",

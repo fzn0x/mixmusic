@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/url"
 	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/egoist/mygo"
@@ -39,6 +40,10 @@ type Info struct {
 	// Flatpak is set inside a Flatpak, whose sandbox sees only its own
 	// folders, and has Node.js for yt-dlp.
 	Flatpak bool `json:"flatpak"`
+	// GPL is set on a build under the GNU GPL, version 3, as a whole, as it
+	// includes code under it only: on Windows on x64, the ASIO host's
+	// definitions (internal/audio/asio), but with -tags noasio.
+	GPL bool `json:"gpl"`
 }
 
 // System is what the windows need of the desktop and the app.
@@ -56,6 +61,7 @@ func (s *System) Info() Info {
 		RedirectURI: spotify.RedirectURI,
 		NativeAudio: settings.NativeAudio && output.Available() == nil,
 		Flatpak:     inFlatpak(),
+		GPL:         gplBuild,
 	}
 }
 
@@ -136,22 +142,27 @@ type Notice struct {
 	Text string `json:"text"`
 }
 
+// ASIONotice names the notice of Steinberg's ASIO SDK, which the builds for
+// Windows on x64 include the definitions of (notices_asio_windows.go).
+const ASIONotice = "Steinberg's ASIO® SDK, for playing through ASIO drivers on Windows"
+
 // Notices returns the licenses of the code MixMusic includes from other
 // projects, which its copies must reproduce.
 func (s *System) Notices() []Notice {
-	return []Notice{
+	return slices.Concat([]Notice{
 		{Name: "libopus, which decodes Opus audio", Text: opus.License},
 		{Name: "SharpJaad, which decodes AAC audio", Text: aac.License},
 		{Name: "go-mp3, which decodes MP3 audio", Text: audio.MP3License},
 		{Name: "jfreymuth/vorbis, which decodes Vorbis audio", Text: audio.VorbisLicense},
 		{Name: "Chromium's Web Audio, which shapes the sound", Text: audio.License},
+	}, outputNotices, []Notice{
 		{Name: "Material Color Utilities, which make the Material themes' colours", Text: hct.License},
 		{Name: "SponsorBlock's data, the parts of videos MixMusic skips", Text: sponsorblock.License},
 		{Name: "Unihan, whose readings of Chinese characters write Chinese lyrics in pinyin", Text: romanize.UnihanLicense},
 		{Name: "pinyin-data and phrase-pinyin-data, the readings of Chinese characters and words in pinyin", Text: romanize.PinyinLicense},
 		{Name: "kagome, which reads the kanji of Japanese lyrics for their romaji", Text: romaji.License},
 		{Name: "The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on", Text: romaji.DictionaryNotice},
-	}
+	})
 }
 
 // CacheUsage is what the audio cache holds.

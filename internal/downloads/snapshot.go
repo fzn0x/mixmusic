@@ -386,6 +386,11 @@ func (m *Manager) publish() {
 	s.tracks = make([]media.Track, len(done))
 	for i, e := range done {
 		s.tracks[i] = e.Track
+		// The time it was asked for is when it joined the downloads
+		// (#1249): an index of an older MixMusic holds it too.
+		if !e.Added.IsZero() {
+			s.tracks[i].Added = e.Added.UnixMilli()
+		}
 	}
 	cols := make([]*Collection, 0, len(m.idx.Collections))
 	for _, c := range m.idx.Collections {

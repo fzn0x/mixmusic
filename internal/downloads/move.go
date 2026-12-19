@@ -361,6 +361,9 @@ func merge(theirs, ours *index) *index {
 			if have.Art == "" {
 				have.Art = e.Art
 			}
+			if !e.Added.IsZero() && (have.Added.IsZero() || e.Added.Before(have.Added)) {
+				have.Added = e.Added
+			}
 			continue
 		}
 		x.Seq++

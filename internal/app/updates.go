@@ -454,17 +454,28 @@ func latestRelease(ctx context.Context, client *http.Client, api, kind, arch, ru
 // markdownLink matches a link of Markdown, its text first.
 var markdownLink = regexp.MustCompile(`\[([^\]]*)\]\([^)]*\)`)
 
+// markdownImage is a picture in Markdown, ![alt](address).
+var markdownImage = regexp.MustCompile(`!\[[^\]]*\]\([^)]*\)`)
+
 // summary returns what release notes tell before their first heading, the
-// first paragraph, in plain text: the summary of the changelog's section.
+// first paragraph, in plain text: the summary at the top of a release's
+// page (.github/releases). A paragraph that is only a picture, as a
+// banner, says nothing here and is passed over (#1422).
 func summary(notes string) string {
 	notes = strings.TrimSpace(strings.ReplaceAll(notes, "\r\n", "\n"))
-	first, _, _ := strings.Cut(notes, "\n\n")
-	if strings.HasPrefix(first, "#") {
-		return ""
+	for _, para := range strings.Split(notes, "\n\n") {
+		para = strings.TrimSpace(markdownImage.ReplaceAllString(para, ""))
+		if para == "" {
+			continue
+		}
+		if strings.HasPrefix(para, "#") {
+			return ""
+		}
+		para = markdownLink.ReplaceAllString(para, "$1")
+		para = strings.NewReplacer("**", "", "`", "").Replace(para)
+		return strings.Join(strings.Fields(para), " ")
 	}
-	first = markdownLink.ReplaceAllString(first, "$1")
-	first = strings.NewReplacer("**", "", "`", "").Replace(first)
-	return strings.Join(strings.Fields(first), " ")
+	return ""
 }
 
 // releaseFile names the file of a release that replaces a copy installed

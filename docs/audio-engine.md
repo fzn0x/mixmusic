@@ -43,7 +43,7 @@ decoders, as it comes, with no length:
 | Stream | Decoder | Notes |
 |---|---|---|
 | MP3 | go-mp3 | read from its first frame, past bytes a station sends before it |
-| Ogg Vorbis and Opus | `ogg`, [jfreymuth/vorbis](https://github.com/jfreymuth/vorbis), `opus` | a drop that connects again starts the new connection's Ogg headers anew |
+| Ogg Vorbis and Opus | `ogg`, [jfreymuth/vorbis](https://github.com/jfreymuth/vorbis), `opus` | a station's mount chains a stream for each song, which the engine reads on into, taking each song's `ARTIST` and `TITLE` comments as what is on air; a drop that connects again starts the new connection's headers anew |
 | AAC and HE-AAC in ADTS frames | `aac` | SBR and parametric stereo are found in the first frame, as for a .aac file |
 
 - **Metadata.** The blocks of metadata a station puts every `icy-metaint`

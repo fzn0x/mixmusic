@@ -234,6 +234,52 @@
   One asked for while a scan runs is dropped, so scans longer than the
   timer don't follow each other without end; a scan of them all reads
   those folders too.
+- **Network shares** (`internal/webdav`, `internal/localfiles/share.go`,
+  `networkshares.go` and `shareplay.go` in `internal/app`, #925): a
+  WebDAV folder, as a Nextcloud's files, read without the system
+  mounting it. `internal/webdav` is a client of `net/http` and
+  `encoding/xml` alone: `List` is a PROPFIND of depth 1 (size, time of
+  change, ETag, folder or file), `Stat` one of depth 0, and a `File`
+  reads by ranged GETs of 256 KiB blocks, the next one ahead when read in
+  order, the last eight kept, so tags, covers and lengths fetch a file's
+  head and tail alone. It trusts no answer: certificates are verified,
+  the sign-in goes to the folder's host alone, a redirect to another host
+  or from https to http isn't followed (a PROPFIND's is followed by hand,
+  as Go would turn it into a GET), XML with a DTD or nested past 32 is
+  refused, a listing is bounded (32 MiB, 50,000 items), and an item named
+  beyond the folder, of another host, or with `.` or `..` in its path
+  isn't one. Each share of the settings' `networkShares` (its ID, kind,
+  address and user) is a music folder of its own, `share:<id>`, which
+  `musicFolders` adds on computers; its files' paths are
+  `share:<id>/<path>` with the system's separators, so the views and the
+  folders hold them as files, with an `Entry.ETag` beside the size and
+  time that tell a scan what changed. `Index.SetShares` gives the index
+  each share (`localfiles.Share`: Stat, List, Open), which a scan walks
+  (`walkShare`, bounded to 64 folders deep and 250,000 items) and reads
+  through (`readShareFile`): a read the network breaks leaves the entry
+  as it was, to be read again, not skipped as broken. A share that doesn't
+  answer, refuses the sign-in or lost its folder is its folder's
+  `Problem`, as an unplugged drive is, and its tracks stay, missing. The
+  Watcher takes a share as a folder on a network drive, unwatched, looked
+  at by a PROPFIND, so the timer and `ScanSome` serve it. Its tracks'
+  IDs are `file:share:<path>`, the path with slashes in base64, so
+  `PathOf` passes over them, and with it the ~20 callers that edit, show,
+  measure, cast or export a file; the songs with copies, `Match` and
+  `Unmeasured` leave them out. They play at `stream:share/<native>`
+  (`openShareFile`): from the offline cache, by `stream.TrackKey` of the
+  share, the path and the ETag (else the size and time), else through
+  `sources.Reader`, the music server's, which keeps the whole file for
+  the cache once read from its start; a file the cache leaves out as long
+  (`stream.Long`) plays from a `webdav.File`. Neither is `audio.Local`,
+  so a failed read is the network's. `prepareShareFile` fails a share
+  that doesn't answer with a `player.SourceDown`, so the queue passes over
+  its uncached tracks, and while offline with `player.ErrOffline`;
+  `LocalFiles.Missing` and `playsOffline` count a cached file as there.
+  The password is in the credential store under `network-share-<id>`,
+  read once a scan needs it (`shareConn.client`), rewritten alone by
+  `SetSharePassword`, and cleared by `ForgetShare`; a backup's restore
+  keeps this computer's shares. Plain http is checked to be on the local
+  network as it's added and before each connection.
 - **`internal/downloads`** keeps the tracks the user downloads, apart from
   the offline cache: a folder of their audio (`audio/<video id>.webm`, or
   `.m4a` for a track YouTube has only in AAC) and covers (`art/`), with

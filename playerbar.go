@@ -253,6 +253,11 @@ func (s *shell) restoreLiked(t media.Track) {
 	}()
 }
 
+// dislikeBeside runs the work of a dislike beside the main thread: the
+// library keeps it, and YouTube Music hears of it. A test runs it at once,
+// before setDisliked goes on, as a busy computer can.
+var dislikeBeside = func(work func()) { go work() }
+
 // setDisliked dislikes a track or no longer. The player hears of it at
 // once, and moves on from the track if it plays, while the settings skip
 // disliked songs; the library keeps it, and YouTube Music hears of it,
@@ -263,8 +268,17 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 	if t.Source == media.SourceRadio {
 		return
 	}
+	// The undo gives back the like the dislike takes, with the like's time
+	// (#1249): read before the dislike goes beside the main thread, which
+	// can take the like back from the library before this goes on. The
+	// undo likes a copy of the track: t itself is read by the goroutine.
+	liked := on && s.a.IsLiked(t.ID)
+	again := t
+	if liked {
+		again.Added = s.svc.Collection.LikedTime(t.ID)
+	}
 	s.p.Disliked(t.ID, on)
-	go func() {
+	dislikeBeside(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		err := s.svc.Collection.SetDisliked(ctx, t, on)
@@ -275,15 +289,10 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 				s.notes = append(s.notes, noticeOf(err))
 			}
 		})
-	}()
+	})
 	if !on {
 		return
 	}
-	liked := s.a.IsLiked(t.ID)
-	// The undo likes a copy of the track with the like's time, which it
-	// gives back (#1249): t itself is read by the goroutine above.
-	again := t
-	again.Added = s.svc.Collection.LikedTime(t.ID)
 	back := func() {}
 	if cur, ok := s.st.Current(); ok && cur.Track.ID == t.ID && s.set.SkipDisliked {
 		uid, at := cur.UID, s.st.Position

@@ -263,6 +263,15 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 	if t.Source == media.SourceRadio {
 		return
 	}
+	// The undo gives back the like the dislike takes, with the like's time
+	// (#1249): read before the dislike goes beside the main thread, which
+	// can take the like back from the library before this goes on. The
+	// undo likes a copy of the track: t itself is read by the goroutine.
+	liked := on && s.a.IsLiked(t.ID)
+	again := t
+	if liked {
+		again.Added = s.svc.Collection.LikedTime(t.ID)
+	}
 	s.p.Disliked(t.ID, on)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -279,11 +288,6 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 	if !on {
 		return
 	}
-	liked := s.a.IsLiked(t.ID)
-	// The undo likes a copy of the track with the like's time, which it
-	// gives back (#1249): t itself is read by the goroutine above.
-	again := t
-	again.Added = s.svc.Collection.LikedTime(t.ID)
 	back := func() {}
 	if cur, ok := s.st.Current(); ok && cur.Track.ID == t.ID && s.set.SkipDisliked {
 		uid, at := cur.UID, s.st.Position

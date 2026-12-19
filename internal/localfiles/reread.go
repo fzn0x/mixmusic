@@ -63,6 +63,10 @@ type Move struct {
 	Others []string
 }
 
+// ErrAlbumGone is why an album can't take a song: it, or its files, went.
+// The windows say it in the words of the device (#1401).
+var ErrAlbumGone = errors.New("the album is no longer on this computer")
+
 // MoveTo tells what the tags of the file at path are to say for it to
 // join the album of id, as the index groups albums: by their titles and
 // album artists, or, without album artists, by the folder their files are
@@ -72,7 +76,7 @@ type Move struct {
 func (x *Index) MoveTo(path, id string) (Move, error) {
 	a, ok := x.Album(id)
 	if !ok || len(a.Tracks) == 0 {
-		return Move{}, errors.New("the album is no longer on this computer")
+		return Move{}, ErrAlbumGone
 	}
 	// A file opened, which no folder of the index holds, can join one of
 	// its albums too.
@@ -90,7 +94,7 @@ func (x *Index) MoveTo(path, id string) (Move, error) {
 		}
 	}
 	if len(entries) == 0 {
-		return Move{}, errors.New("the album is no longer on this computer")
+		return Move{}, ErrAlbumGone
 	}
 	m := Move{Album: entries[0].Album}
 	for _, ae := range entries {

@@ -84,3 +84,21 @@ func TestPhoneDiscordFind(t *testing.T) {
 		}
 	}
 }
+
+// TestPhoneDiscordPreviewName names a phone's preview MixMusic while what
+// follows "Listening to" is empty, whatever the application, as the phone's
+// status says it: the SDK would say "Game" (#1151).
+func TestPhoneDiscordPreviewName(t *testing.T) {
+	withPhoneDiscord(t, true, true, false)
+	s := newTestShell(t)
+	s.set.DiscordAppID = "123456789012345678"
+	s.save()
+	tt := testerOf(t, s, 1280, 9000)
+	show(s, tt, "/settings/accounts")
+	if _, ok := tt.Find("Listening to MixMusic"); !ok {
+		t.Errorf("a phone with its own application previews %q", tt.Texts())
+	}
+	if _, ok := tt.Find("Listening to your application"); ok {
+		t.Error("a phone previews the name of its own application, which its status doesn't show")
+	}
+}

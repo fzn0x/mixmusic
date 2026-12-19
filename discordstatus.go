@@ -336,6 +336,10 @@ func (s *shell) discordPreview(c *ui.Context, d settings.Desktop) {
 		return
 	}
 	header := a.Name
+	// A phone's status is always named, whatever its application (#1151).
+	if header == "" && onPhone {
+		header = app.PhoneStatusName
+	}
 	if header == "" {
 		header = "MixMusic"
 		if d.DiscordAppID != "" {

@@ -640,8 +640,15 @@ export interface AlbumClipRendition {
   url: string;
   /** Its type: "video/mp4", which is all MixMusic plays here. */
   type?: "video/mp4";
-  /** "avc1" or "h264" for H.264, which an empty codec is, "hvc1", "hevc" or "h265" for HEVC. */
-  codec?: "avc1" | "h264" | "hvc1" | "hevc" | "h265";
+  /**
+   * "avc1", "avc3", "h264" or "H.264" for H.264, which a missing codec is, "hvc1", "hev1", "hevc", "h265" or
+   * "H.265" for HEVC, as RFC 6381 writes them, with their parameters, as "avc1.64001f". Case doesn't matter. A
+   * rendition in another codec, or not at an https address, is left out; the answer fails only when none is usable.
+   * Apple's web views play HEVC only as "hvc1", and MixMusic leaves "hev1" there.
+   */
+  codec?:
+    | "avc1" | "avc3" | "h264" | "H.264" | "hvc1" | "hev1" | "hevc" | "h265" | "H.265"
+    | `avc1.${string}` | `avc3.${string}` | `hvc1.${string}` | `hev1.${string}`;
   /** In pixels. */
   width?: number;
   height?: number;

@@ -298,9 +298,13 @@ api.clips.addSource({
 It answers with one rendition, or a list of them, or `null` for none, at
 once or as a promise. A rendition is `{ url, type?, codec?, width?,
 height?, bitrate? }`: an MP4 at an https address, with its `codec`,
-`"avc1"` or `"h264"` for H.264 (which a missing one is), `"hvc1"`,
-`"hevc"` or `"h265"` for HEVC; its `width` and `height` in pixels and its
-`bitrate` in bits a second. There is no file of the plugin's folder here.
+`"avc1"`, `"avc3"`, `"h264"` or `"H.264"` for H.264 (which a missing one
+is), `"hvc1"`, `"hev1"`, `"hevc"`, `"h265"` or `"H.265"` for HEVC, with
+RFC 6381's parameters if you like, as `"avc1.64001f"`, and in any case;
+Apple's web views play HEVC only as `"hvc1"`, so MixMusic leaves `"hev1"`
+out there. A rendition that isn't one of these, or isn't at an https
+address, is skipped, and the answer fails only when none is usable. Its
+`width` and `height` are in pixels and its `bitrate` in bits a second. There is no file of the plugin's folder here.
 MixMusic takes the narrowest H.264 rendition as wide as the sleeve of at
 most 3 Mbps, else the widest of those, and HEVC alone when none is H.264,
 and fetches it whole, up to 24 MB, as songs' clips are.
@@ -316,7 +320,8 @@ and fetches it whole, up to 24 MB, as songs' clips are.
   or offline, and what it answers is kept, `null` too, until **Find the
   moving cover again** or the plugin's next version. A clip the player
   can't play, as HEVC in a web view that doesn't, or one MixMusic can't
-  fetch because its host refuses it or it is too large, is kept as the
+  fetch because it is gone from its host (HTTP 404 or 410) or too large,
+  with no other rendition to try, is kept as the
   album's having none, so that no song of the album asks again. A plugin
   is never asked while moving covers are off. A redirect to an address
   that isn't https is refused, for songs' clips too.

@@ -4012,7 +4012,7 @@
   "shellLost": "Eksinud",
   "shellLostWhy": "See leht ei ole MixMusicu oma.",
   "shellNothingHere": "Siin pole midagi",
-  "shellOpenNoAppComputer": "Ükski selle arvuti rakendus ei ava veebilehti.",
+  "shellOpenFailedComputer": "Veebilehte ei avatud. Logi ütleb, miks.",
   "shellOpenNoAppDevice": "Ükski selle seadme rakendus ei ava veebilehti.",
   "shellOpenNotWebPage": "Siit avanevad ainult veebilehed.",
   "shellTitleHome": "Avaleht",

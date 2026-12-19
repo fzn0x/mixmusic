@@ -4012,7 +4012,7 @@
   "shellLost": "Faret vild",
   "shellLostWhy": "Denne side er ikke en af MixMusics.",
   "shellNothingHere": "Der er intet her",
-  "shellOpenNoAppComputer": "Ingen app på denne computer åbner websider.",
+  "shellOpenFailedComputer": "Websiden blev ikke åbnet. Loggen siger hvorfor.",
   "shellOpenNoAppDevice": "Ingen app på denne enhed åbner websider.",
   "shellOpenNotWebPage": "Herfra åbner kun websider.",
   "shellTitleHome": "Startside",

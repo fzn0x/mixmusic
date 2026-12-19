@@ -4011,7 +4011,7 @@
   "shellLost": "İtirilib",
   "shellLostWhy": "Bu səhifə MixMusic səhifələrindən deyil.",
   "shellNothingHere": "Burada heç nə yoxdur",
-  "shellOpenNoAppComputer": "Bu kompüterdə veb səhifələri açan tətbiq yoxdur.",
+  "shellOpenFailedComputer": "Veb səhifə açılmadı. Səbəbi jurnal göstərir.",
   "shellOpenNoAppDevice": "Bu cihazda veb səhifələri açan tətbiq yoxdur.",
   "shellOpenNotWebPage": "Buradan yalnız veb səhifələr açılır.",
   "shellTitleHome": "Ana səhifə",

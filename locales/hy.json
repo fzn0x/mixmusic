@@ -4012,7 +4012,7 @@
   "shellLost": "Կորած է",
   "shellLostWhy": "Այս էջը MixMusic-ինը չէ։",
   "shellNothingHere": "Այստեղ ոչինչ չկա",
-  "shellOpenNoAppComputer": "Այս համակարգչում ոչ մի ծրագիր չի բացում վեբ էջեր։",
+  "shellOpenFailedComputer": "Վեբ էջը չբացվեց։ Պատճառը նշված է մատյանում։",
   "shellOpenNoAppDevice": "Այս սարքում ոչ մի ծրագիր չի բացում վեբ էջեր։",
   "shellOpenNotWebPage": "Այստեղից բացվում են միայն վեբ էջեր։",
   "shellTitleHome": "Գլխավոր",

@@ -4012,7 +4012,7 @@
   "shellLost": "დაიკარგა",
   "shellLostWhy": "ეს გვერდი MixMusic-ს არ ეკუთვნის.",
   "shellNothingHere": "აქ არაფერია",
-  "shellOpenNoAppComputer": "ამ კომპიუტერზე არცერთი აპი არ ხსნის ვებგვერდებს.",
+  "shellOpenFailedComputer": "ვებგვერდი არ გაიხსნა. მიზეზი ჟურნალშია.",
   "shellOpenNoAppDevice": "ამ მოწყობილობაზე არცერთი აპი არ ხსნის ვებგვერდებს.",
   "shellOpenNotWebPage": "აქედან მხოლოდ ვებგვერდები იხსნება.",
   "shellTitleHome": "მთავარი",

@@ -4012,7 +4012,7 @@
   "shellLost": "Pierdut",
   "shellLostWhy": "Această pagină nu este una din MixMusic.",
   "shellNothingHere": "Nimic nu locuiește aici",
-  "shellOpenNoAppComputer": "Nicio aplicație de pe acest computer nu deschide pagini web.",
+  "shellOpenFailedComputer": "Pagina web nu s-a deschis. Jurnalul spune de ce.",
   "shellOpenNoAppDevice": "Nicio aplicație de pe acest dispozitiv nu deschide pagini web.",
   "shellOpenNotWebPage": "De aici se deschid doar pagini web.",
   "shellTitleHome": "Acasă",

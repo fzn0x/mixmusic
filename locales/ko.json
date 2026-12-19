@@ -4012,7 +4012,7 @@
   "shellLost": "길을 잃음",
   "shellLostWhy": "이 페이지는 MixMusic의 페이지가 아닙니다.",
   "shellNothingHere": "여기에는 아무것도 없습니다",
-  "shellOpenNoAppComputer": "이 컴퓨터에는 웹 페이지를 여는 앱이 없습니다.",
+  "shellOpenFailedComputer": "웹 페이지를 열지 못했습니다. 이유는 로그에 있습니다.",
   "shellOpenNoAppDevice": "이 기기에는 웹 페이지를 여는 앱이 없습니다.",
   "shellOpenNotWebPage": "여기서는 웹 페이지만 열 수 있습니다.",
   "shellTitleHome": "홈",

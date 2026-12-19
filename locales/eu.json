@@ -4012,7 +4012,7 @@
   "shellLost": "Galduta",
   "shellLostWhy": "Orri hau ez da MixMusic-en orrietako bat.",
   "shellNothingHere": "Hemen ez dago ezer",
-  "shellOpenNoAppComputer": "Ordenagailu honetako ezein aplikaziok ez ditu web orriak irekitzen.",
+  "shellOpenFailedComputer": "Web orria ez da ireki. Erregistroak dio zergatik.",
   "shellOpenNoAppDevice": "Gailu honetako ezein aplikaziok ez ditu web orriak irekitzen.",
   "shellOpenNotWebPage": "Hemendik web orriak bakarrik irekitzen dira.",
   "shellTitleHome": "Hasiera",

@@ -4012,7 +4012,7 @@
   "shellLost": "Χαθήκατε",
   "shellLostWhy": "Αυτή η σελίδα δεν ανήκει στο MixMusic.",
   "shellNothingHere": "Δεν υπάρχει τίποτα εδώ",
-  "shellOpenNoAppComputer": "Καμία εφαρμογή σε αυτόν τον υπολογιστή δεν ανοίγει ιστοσελίδες.",
+  "shellOpenFailedComputer": "Η ιστοσελίδα δεν άνοιξε. Το αρχείο καταγραφής λέει γιατί.",
   "shellOpenNoAppDevice": "Καμία εφαρμογή σε αυτήν τη συσκευή δεν ανοίγει ιστοσελίδες.",
   "shellOpenNotWebPage": "Από εδώ ανοίγουν μόνο ιστοσελίδες.",
   "shellTitleHome": "Αρχική",

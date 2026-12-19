@@ -4012,7 +4012,7 @@
   "shellLost": "Pasiklydote",
   "shellLostWhy": "Šis puslapis nėra MixMusic puslapis.",
   "shellNothingHere": "Čia nieko nėra",
-  "shellOpenNoAppComputer": "Jokia šio kompiuterio programa neatidaro žiniatinklio puslapių.",
+  "shellOpenFailedComputer": "Žiniatinklio puslapis neatsidarė. Priežastis nurodyta žurnale.",
   "shellOpenNoAppDevice": "Jokia šio įrenginio programa neatidaro žiniatinklio puslapių.",
   "shellOpenNotWebPage": "Iš čia atsidaro tik žiniatinklio puslapiai.",
   "shellTitleHome": "Pradžia",

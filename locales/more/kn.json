@@ -4011,7 +4011,7 @@
   "shellLost": "ದಾರಿ ತಪ್ಪಿದೆ",
   "shellLostWhy": "ಈ ಪುಟ MixMusic ನದಲ್ಲ.",
   "shellNothingHere": "ಇಲ್ಲಿ ಏನೂ ಇಲ್ಲ",
-  "shellOpenNoAppComputer": "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ವೆಬ್ ಪುಟಗಳನ್ನು ತೆರೆಯುವ ಯಾವುದೇ ಅಪ್ಲಿಕೇಶನ್ ಇಲ್ಲ.",
+  "shellOpenFailedComputer": "ವೆಬ್ ಪುಟ ತೆರೆಯಲಿಲ್ಲ. ಕಾರಣವನ್ನು ಲಾಗ್ ಹೇಳುತ್ತದೆ.",
   "shellOpenNoAppDevice": "ಈ ಸಾಧನದಲ್ಲಿ ವೆಬ್ ಪುಟಗಳನ್ನು ತೆರೆಯುವ ಯಾವುದೇ ಅಪ್ಲಿಕೇಶನ್ ಇಲ್ಲ.",
   "shellOpenNotWebPage": "ಇಲ್ಲಿಂದ ವೆಬ್ ಪುಟಗಳು ಮಾತ್ರ ತೆರೆಯುತ್ತವೆ.",
   "shellTitleHome": "ಮುಖಪುಟ",

@@ -4011,7 +4011,7 @@
   "shellLost": "අතරමං",
   "shellLostWhy": "මෙම පිටුව MixMusic හි පිටුවක් නොවේ.",
   "shellNothingHere": "මෙහි කිසිවක් නැත",
-  "shellOpenNoAppComputer": "මෙම පරිගණකයේ වෙබ් පිටු විවෘත කරන යෙදුමක් නැත.",
+  "shellOpenFailedComputer": "වෙබ් පිටුව විවෘත නොවීය. හේතුව ලොගයේ ඇත.",
   "shellOpenNoAppDevice": "මෙම උපාංගයේ වෙබ් පිටු විවෘත කරන යෙදුමක් නැත.",
   "shellOpenNotWebPage": "මෙතැනින් විවෘත වන්නේ වෙබ් පිටු පමණි.",
   "shellTitleHome": "මුල් පිටුව",

@@ -4012,7 +4012,7 @@
   "shellLost": "صفحة غير موجودة",
   "shellLostWhy": "هذه الصفحة ليست من صفحات MixMusic.",
   "shellNothingHere": "لا شيء هنا",
-  "shellOpenNoAppComputer": "لا يوجد تطبيق على هذا الحاسوب يفتح صفحات الويب.",
+  "shellOpenFailedComputer": "لم تُفتح صفحة الويب. يذكر السجل السبب.",
   "shellOpenNoAppDevice": "لا يوجد تطبيق على هذا الجهاز يفتح صفحات الويب.",
   "shellOpenNotWebPage": "تُفتح من هنا صفحات الويب فقط.",
   "shellTitleHome": "الرئيسية",

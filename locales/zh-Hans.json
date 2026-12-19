@@ -4014,7 +4014,7 @@
   "shellLost": "迷路",
   "shellLostWhy": "这不是 MixMusic 的页面。",
   "shellNothingHere": "这里什么也没有",
-  "shellOpenNoAppComputer": "这台电脑上没有能打开网页的应用。",
+  "shellOpenFailedComputer": "网页没有打开。原因见日志。",
   "shellOpenNoAppDevice": "这台设备上没有能打开网页的应用。",
   "shellOpenNotWebPage": "从这里只能打开网页。",
   "shellTitleHome": "首页",

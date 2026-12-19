@@ -8,7 +8,6 @@ package main
 import (
 	"math"
 	"os"
-	"runtime"
 	"slices"
 	"strings"
 
@@ -37,7 +36,7 @@ func (s *shell) floatingLyricsRows(c *ui.Context) {
 			}
 		}, floatingWords)
 	}
-	toggle("floating-lyrics", locales.FloatingLyricsTitle(), floatingLyricsAbout(runtime.GOOS, os.Getenv), &s.set.FloatingLyrics)
+	toggle("floating-lyrics", locales.FloatingLyricsTitle(), floatingLyricsAbout(trayOS, os.Getenv), &s.set.FloatingLyrics)
 	if !s.set.FloatingLyrics {
 		return
 	}

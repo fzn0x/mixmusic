@@ -4012,7 +4012,7 @@
   "shellLost": "Perdido",
   "shellLostWhy": "Esta página não pertence ao MixMusic.",
   "shellNothingHere": "Não há nada aqui",
-  "shellOpenNoAppComputer": "Nenhuma aplicação neste computador abre páginas web.",
+  "shellOpenFailedComputer": "A página web não abriu. O registo diz porquê.",
   "shellOpenNoAppDevice": "Nenhuma aplicação neste dispositivo abre páginas web.",
   "shellOpenNotWebPage": "A partir daqui só se abrem páginas web.",
   "shellTitleHome": "Início",

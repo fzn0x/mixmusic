@@ -4012,7 +4012,7 @@
   "shellLost": "گم شده‌اید",
   "shellLostWhy": "این صفحه از MixMusic نیست.",
   "shellNothingHere": "اینجا چیزی نیست",
-  "shellOpenNoAppComputer": "هیچ برنامه‌ای در این رایانه صفحه‌های وب را باز نمی‌کند.",
+  "shellOpenFailedComputer": "صفحه وب باز نشد. گزارش علت را می‌گوید.",
   "shellOpenNoAppDevice": "هیچ برنامه‌ای در این دستگاه صفحه‌های وب را باز نمی‌کند.",
   "shellOpenNotWebPage": "از اینجا فقط صفحه‌های وب باز می‌شوند.",
   "shellTitleHome": "صفحهٔ اصلی",

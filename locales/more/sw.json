@@ -4011,7 +4011,7 @@
   "shellLost": "Umepotea",
   "shellLostWhy": "Ukurasa huu si mmojawapo wa kurasa za MixMusic.",
   "shellNothingHere": "Hakuna kitu hapa",
-  "shellOpenNoAppComputer": "Hakuna programu kwenye kompyuta hii inayofungua kurasa za wavuti.",
+  "shellOpenFailedComputer": "Ukurasa wa wavuti haukufunguka. Kumbukumbu inasema sababu.",
   "shellOpenNoAppDevice": "Hakuna programu kwenye kifaa hiki kinachofungua kurasa za wavuti.",
   "shellOpenNotWebPage": "Kurasa za wavuti pekee ndizo hufunguka kutoka hapa.",
   "shellTitleHome": "Mwanzo",

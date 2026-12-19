@@ -4012,7 +4012,7 @@
   "shellLost": "Pazudis",
   "shellLostWhy": "Šī lapa nav MixMusic lapa.",
   "shellNothingHere": "Šeit nekā nav",
-  "shellOpenNoAppComputer": "Neviena šī datora lietotne neatver tīmekļa lapas.",
+  "shellOpenFailedComputer": "Tīmekļa lapa neatvērās. Žurnāls norāda iemeslu.",
   "shellOpenNoAppDevice": "Neviena šīs ierīces lietotne neatver tīmekļa lapas.",
   "shellOpenNotWebPage": "No šejienes atveras tikai tīmekļa lapas.",
   "shellTitleHome": "Sākums",

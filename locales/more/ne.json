@@ -4011,7 +4011,7 @@
   "shellLost": "बाटो बिरियो",
   "shellLostWhy": "यो पृष्ठ MixMusic को होइन।",
   "shellNothingHere": "यहाँ केही छैन",
-  "shellOpenNoAppComputer": "यो कम्प्युटरमा वेब पेज खोल्ने कुनै एप छैन।",
+  "shellOpenFailedComputer": "वेब पेज खुलेन। कारण लगमा छ।",
   "shellOpenNoAppDevice": "यो उपकरणमा वेब पेज खोल्ने कुनै एप छैन।",
   "shellOpenNotWebPage": "यहाँबाट वेब पेज मात्र खुल्छन्।",
   "shellTitleHome": "गृहपृष्ठ",

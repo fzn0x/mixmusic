@@ -4012,7 +4012,7 @@
   "shellLost": "迷子になりました",
   "shellLostWhy": "このページはMixMusicのものではありません。",
   "shellNothingHere": "ここには何もありません",
-  "shellOpenNoAppComputer": "このコンピューターには、Webページを開けるアプリがありません。",
+  "shellOpenFailedComputer": "Webページを開けませんでした。理由はログに記録されています。",
   "shellOpenNoAppDevice": "このデバイスには、Webページを開けるアプリがありません。",
   "shellOpenNotWebPage": "ここから開けるのはWebページだけです。",
   "shellTitleHome": "ホーム",

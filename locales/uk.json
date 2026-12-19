@@ -4012,7 +4012,7 @@
   "shellLost": "Сторінку не знайдено",
   "shellLostWhy": "Ця сторінка не належить MixMusic.",
   "shellNothingHere": "Тут нічого немає",
-  "shellOpenNoAppComputer": "На цьому комп’ютері немає застосунку, який відкриває вебсторінки.",
+  "shellOpenFailedComputer": "Вебсторінка не відкрилась. Причину вказано в журналі.",
   "shellOpenNoAppDevice": "На цьому пристрої немає застосунку, який відкриває вебсторінки.",
   "shellOpenNotWebPage": "Звідси відкриваються лише вебсторінки.",
   "shellTitleHome": "Головна",

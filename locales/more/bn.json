@@ -4011,7 +4011,7 @@
   "shellLost": "হারিয়ে গেছে",
   "shellLostWhy": "এই পেজটি MixMusic-এর নয়।",
   "shellNothingHere": "এখানে কিছু নেই",
-  "shellOpenNoAppComputer": "এই কম্পিউটারে ওয়েব পেজ খোলার মতো কোনো অ্যাপ নেই।",
+  "shellOpenFailedComputer": "ওয়েব পেজটি খোলেনি। কারণ লগে আছে।",
   "shellOpenNoAppDevice": "এই ডিভাইসে ওয়েব পেজ খোলার মতো কোনো অ্যাপ নেই।",
   "shellOpenNotWebPage": "এখান থেকে শুধু ওয়েব পেজ খোলে।",
   "shellTitleHome": "হোম",

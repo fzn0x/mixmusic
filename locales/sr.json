@@ -4012,7 +4012,7 @@
   "shellLost": "Изгубљено",
   "shellLostWhy": "Ова страница није једна од MixMusic страница.",
   "shellNothingHere": "Овде ништа не живи",
-  "shellOpenNoAppComputer": "Ниједна апликација на овом рачунару не отвара веб-странице.",
+  "shellOpenFailedComputer": "Веб-страница се није отворила. Дневник каже зашто.",
   "shellOpenNoAppDevice": "Ниједна апликација на овом уређају не отвара веб-странице.",
   "shellOpenNotWebPage": "Одавде се отварају само веб-странице.",
   "shellTitleHome": "Почетна",

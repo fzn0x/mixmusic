@@ -4012,7 +4012,7 @@
   "shellLost": "Eltévedt",
   "shellLostWhy": "Ez az oldal nem a MixMusic oldala.",
   "shellNothingHere": "Itt nincs semmi",
-  "shellOpenNoAppComputer": "Ezen a számítógépen egyetlen alkalmazás sem nyit meg weboldalakat.",
+  "shellOpenFailedComputer": "A weboldal nem nyílt meg. A napló megmondja, miért.",
   "shellOpenNoAppDevice": "Ezen az eszközön egyetlen alkalmazás sem nyit meg weboldalakat.",
   "shellOpenNotWebPage": "Innen csak weboldalak nyílnak meg.",
   "shellTitleHome": "Kezdőlap",

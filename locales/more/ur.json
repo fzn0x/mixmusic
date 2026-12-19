@@ -4011,7 +4011,7 @@
   "shellLost": "گم",
   "shellLostWhy": "یہ صفحہ MixMusic کا نہیں۔",
   "shellNothingHere": "یہاں کچھ نہیں رہتا",
-  "shellOpenNoAppComputer": "اس کمپیوٹر پر ویب صفحات کھولنے والی کوئی ایپ نہیں ہے۔",
+  "shellOpenFailedComputer": "ویب صفحہ نہیں کھلا۔ وجہ لاگ میں ہے۔",
   "shellOpenNoAppDevice": "اس آلے پر ویب صفحات کھولنے والی کوئی ایپ نہیں ہے۔",
   "shellOpenNotWebPage": "یہاں سے صرف ویب صفحات کھلتے ہیں۔",
   "shellTitleHome": "ہوم",

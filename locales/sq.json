@@ -4012,7 +4012,7 @@
   "shellLost": "I humbur",
   "shellLostWhy": "Kjo faqe nuk është një nga ato të MixMusic.",
   "shellNothingHere": "Këtu nuk jeton asgjë",
-  "shellOpenNoAppComputer": "Asnjë aplikacion në këtë kompjuter nuk hap faqe uebi.",
+  "shellOpenFailedComputer": "Faqja e uebit nuk u hap. Regjistri thotë pse.",
   "shellOpenNoAppDevice": "Asnjë aplikacion në këtë pajisje nuk hap faqe uebi.",
   "shellOpenNotWebPage": "Që këtu hapen vetëm faqe uebi.",
   "shellTitleHome": "Kryefaqja",

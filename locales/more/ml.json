@@ -4011,7 +4011,7 @@
   "shellLost": "വഴി തെറ്റി",
   "shellLostWhy": "ഈ പേജ് MixMusic-ന്റേതല്ല.",
   "shellNothingHere": "ഇവിടെ ഒന്നുമില്ല",
-  "shellOpenNoAppComputer": "ഈ കമ്പ്യൂട്ടറിൽ വെബ് പേജുകൾ തുറക്കുന്ന ആപ്പ് ഒന്നുമില്ല.",
+  "shellOpenFailedComputer": "വെബ് പേജ് തുറന്നില്ല. കാരണം ലോഗിൽ ഉണ്ട്.",
   "shellOpenNoAppDevice": "ഈ ഉപകരണത്തിൽ വെബ് പേജുകൾ തുറക്കുന്ന ആപ്പ് ഒന്നുമില്ല.",
   "shellOpenNotWebPage": "ഇവിടെ നിന്ന് വെബ് പേജുകൾ മാത്രമേ തുറക്കൂ.",
   "shellTitleHome": "ഹോം",

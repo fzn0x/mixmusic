@@ -54818,20 +54818,20 @@ func (msgs Messages) ShellNothingHere() string {
 	return Catalog.Format(msgs.locale, "shellNothingHere", nil)
 }
 
-// ShellOpenNoAppComputer says "No app on this computer opens web pages."
+// ShellOpenFailedComputer says "The web page didn't open. The log says why."
 // in the language the app shows.
 //
-// The toast when a web page doesn't open on a computer: no app there opens
-// web pages.
-func ShellOpenNoAppComputer() string { return In(i18n.Locale()).ShellOpenNoAppComputer() }
+// The toast when a web page doesn't open on a computer, for a reason the
+// system gives and the log keeps, as an app that failed to start.
+func ShellOpenFailedComputer() string { return In(i18n.Locale()).ShellOpenFailedComputer() }
 
-// ShellOpenNoAppComputer says "No app on this computer opens web pages."
+// ShellOpenFailedComputer says "The web page didn't open. The log says why."
 // in the language of msgs.
 //
-// The toast when a web page doesn't open on a computer: no app there opens
-// web pages.
-func (msgs Messages) ShellOpenNoAppComputer() string {
-	return Catalog.Format(msgs.locale, "shellOpenNoAppComputer", nil)
+// The toast when a web page doesn't open on a computer, for a reason the
+// system gives and the log keeps, as an app that failed to start.
+func (msgs Messages) ShellOpenFailedComputer() string {
+	return Catalog.Format(msgs.locale, "shellOpenFailedComputer", nil)
 }
 
 // ShellOpenNoAppDevice says "No app on this device opens web pages."

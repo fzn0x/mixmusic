@@ -4012,7 +4012,7 @@
   "shellLost": "Yoʻqolgan",
   "shellLostWhy": "Bu sahifa MixMusic sahifalaridan biri emas.",
   "shellNothingHere": "Bu yerda hech narsa yoʻq",
-  "shellOpenNoAppComputer": "Bu kompyuterda veb-sahifalarni ochadigan ilova yoʻq.",
+  "shellOpenFailedComputer": "Veb-sahifa ochilmadi. Sababi jurnalda.",
   "shellOpenNoAppDevice": "Bu qurilmada veb-sahifalarni ochadigan ilova yoʻq.",
   "shellOpenNotWebPage": "Bu yerdan faqat veb-sahifalar ochiladi.",
   "shellTitleHome": "Bosh sahifa",

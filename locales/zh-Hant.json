@@ -4012,7 +4012,7 @@
   "shellLost": "迷路了",
   "shellLostWhy": "這個頁面不屬於 MixMusic。",
   "shellNothingHere": "這裡什麼都沒有",
-  "shellOpenNoAppComputer": "這台電腦上沒有能開啟網頁的應用程式。",
+  "shellOpenFailedComputer": "網頁沒有開啟。原因見記錄檔。",
   "shellOpenNoAppDevice": "這台裝置上沒有能開啟網頁的應用程式。",
   "shellOpenNotWebPage": "從這裡只能開啟網頁。",
   "shellTitleHome": "首頁",

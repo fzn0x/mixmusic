@@ -4011,7 +4011,7 @@
   "shellLost": "Naligaw",
   "shellLostWhy": "Hindi isa sa mga page ng MixMusic ang page na ito.",
   "shellNothingHere": "Walang nakatira rito",
-  "shellOpenNoAppComputer": "Walang app sa computer na ito na nagbubukas ng mga web page.",
+  "shellOpenFailedComputer": "Hindi nabuksan ang web page. Nasa log kung bakit.",
   "shellOpenNoAppDevice": "Walang app sa device na ito na nagbubukas ng mga web page.",
   "shellOpenNotWebPage": "Mga web page lang ang nabubuksan mula rito.",
   "shellTitleHome": "Home",

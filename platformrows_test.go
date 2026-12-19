@@ -2,14 +2,12 @@ package main
 
 import (
 	"fmt"
-	"runtime"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/app"
-	"github.com/fzn0x/mixmusic/internal/sysproxy"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -62,7 +60,7 @@ func TestNoAppToastWords(t *testing.T) {
 		onPhone = phone
 		s := newTestShell(t)
 		s.opened(fmt.Errorf("mygo: no app opens https://example.com: %w", app.ErrNoWebApp))
-		want := deviceWords(locales.ShellOpenNoAppComputer, locales.ShellOpenNoAppDevice)
+		want := deviceWords(locales.ShellOpenFailedComputer, locales.ShellOpenNoAppDevice)
 		s.drain()
 		if !told(s, want, true) || len(s.notes) != 1 {
 			t.Errorf("on a phone %v, the toasts say %+v, want %q", phone, s.notes, want)
@@ -74,24 +72,36 @@ func TestNoAppToastWords(t *testing.T) {
 // of its settings, not as a web page, whose scheme OpenExternal refuses:
 // every Proxy settings action toasted that (#1291).
 func TestProxySettingsOpenSystemSettings(t *testing.T) {
-	if runtime.GOOS != "windows" || !sysproxy.Systems() {
-		t.Skip("only Windows' proxy settings open Windows' settings")
-	}
-	defer func(was func(*shell, string) error) { openSystemSettings = was }(openSystemSettings)
-	var opened []string
-	openSystemSettings = func(_ *shell, uri string) error { opened = append(opened, uri); return nil }
+	defer func(was func(*shell, string) error, follows func() bool) {
+		openSystemSettings, followsWindowsProxy = was, follows
+	}(openSystemSettings, followsWindowsProxy)
+	opened := make(chan string, 4)
+	openSystemSettings = func(_ *shell, uri string) error { opened <- uri; return nil }
+	followsWindowsProxy = func() bool { return true }
 	s := newTestShell(t)
 	s.openProxySettings()
-	for deadline := time.Now().Add(5 * time.Second); len(opened) == 0 && time.Now().Before(deadline); {
-		time.Sleep(10 * time.Millisecond)
+	select {
+	case uri := <-opened:
+		if uri != windowsProxySettings {
+			t.Errorf("opened %q", uri)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Proxy settings opened nothing")
 	}
 	s.drain()
-	if len(opened) != 1 || opened[0] != windowsProxySettings || len(s.notes) != 0 {
-		t.Errorf("opened %v, toasts %+v", opened, s.notes)
+	if len(s.notes) != 0 {
+		t.Errorf("toasts %+v", s.notes)
 	}
-	// Only pages of Windows' settings open that way.
-	if err := s.svc.System.OpenSystemSettings("https://example.com"); err == nil {
-		t.Error("OpenSystemSettings opened a web page")
+}
+
+// TestOpenSystemSettingsRefusesWebPages opens only pages of Windows'
+// settings, so no address of a web page opens a browser through it.
+func TestOpenSystemSettingsRefusesWebPages(t *testing.T) {
+	s := newTestShell(t)
+	for _, uri := range []string{"https://example.com", "file:///C:/Windows/notepad.exe", "ms-settings"} {
+		if err := s.svc.System.OpenSystemSettings(uri); err == nil {
+			t.Errorf("OpenSystemSettings opened %q", uri)
+		}
 	}
 }
 
@@ -115,7 +125,7 @@ func TestTVUpdateIsSideloaded(t *testing.T) {
 			t.Errorf("on a TV %v, a new version says %q, want %q", tv, got, want)
 		}
 		s := newTestShell(t)
-		s.loads["release"] = &loaded[app.Release]{done: true, value: app.Release{Version: "9.9.9", Newer: true, Download: url, File: apk}}
+		s.loads["release"] = &loaded[app.Release]{done: true, value: app.Release{Version: "9.9.9", Newer: true, Date: "2026-10-12T09:00:00Z", Download: url, File: apk}}
 		tt := testerOf(t, s, 1280, 2400)
 		show(s, tt, "/settings/about")
 		if got := tt.HasText(url); got != tv {
@@ -144,10 +154,35 @@ func TestTVUpdateIsSideloaded(t *testing.T) {
 		if got := slices.Contains(paneTexts(t, s, settingsPath("", "sideload")), url); got != tv {
 			t.Errorf("on a TV %v, a search for sideload shows the address %v", tv, got)
 		}
+		// The row's description finds the address with the row.
+		if got := slices.Contains(paneTexts(t, s, settingsPath("", "since")), url); got != tv {
+			t.Errorf("on a TV %v, a search for since shows the address %v", tv, got)
+		}
+		if !slices.Contains(paneTexts(t, s, settingsPath("", "sideload")), locales.UpdatesOut("9.9.9")) && tv {
+			t.Errorf("on a TV, a search for sideload doesn't show the row")
+		}
 	}
+}
+
+// TestTVQRCodePerAddress draws one QR code for an address, whichever shows
+// it, About or the offer, and another for a second address.
+func TestTVQRCodePerAddress(t *testing.T) {
+	defer func(was func() bool) { onTVBuild = was }(onTVBuild)
+	onTVBuild = func() bool { return true }
 	s := newTestShell(t)
-	if len(s.tvQR) != 0 {
-		t.Errorf("a window that showed no TV update drew QR codes of %v", s.tvQR)
+	tt := testerOf(t, s, 1280, 2400)
+	const one, two = "https://example.com/one.apk", "https://example.com/two.apk"
+	s.loads["release"] = &loaded[app.Release]{done: true, value: app.Release{Version: "9.9.9", Newer: true, Download: one, File: "one.apk"}}
+	show(s, tt, "/settings/about")
+	s.offer = &app.Release{Version: "9.9.9", Newer: true, Download: one, File: "one.apk"}
+	show(s, tt, "/settings/about")
+	if len(s.tvQR) != 1 || s.tvQR[one] == nil {
+		t.Errorf("About and the offer drew %d codes: %v", len(s.tvQR), s.tvQR)
+	}
+	s.offer = &app.Release{Version: "9.9.9", Newer: true, Download: two, File: "two.apk"}
+	show(s, tt, "/settings/about")
+	if len(s.tvQR) != 2 || s.tvQR[two] == nil {
+		t.Errorf("a second address drew %d codes: %v", len(s.tvQR), s.tvQR)
 	}
 }
 

@@ -4012,7 +4012,7 @@
   "shellLost": "Eksyksissä",
   "shellLostWhy": "Tämä sivu ei ole MixMusicin.",
   "shellNothingHere": "Täällä ei ole mitään",
-  "shellOpenNoAppComputer": "Mikään tämän tietokoneen sovellus ei avaa verkkosivuja.",
+  "shellOpenFailedComputer": "Verkkosivua ei avattu. Loki kertoo syyn.",
   "shellOpenNoAppDevice": "Mikään tämän laitteen sovellus ei avaa verkkosivuja.",
   "shellOpenNotWebPage": "Täältä aukeavat vain verkkosivut.",
   "shellTitleHome": "Etusivu",

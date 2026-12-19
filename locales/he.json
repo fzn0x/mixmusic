@@ -4012,7 +4012,7 @@
   "shellLost": "אבוד",
   "shellLostWhy": "הדף הזה אינו של MixMusic.",
   "shellNothingHere": "אין כאן כלום",
-  "shellOpenNoAppComputer": "אין במחשב הזה אפליקציה שפותחת דפי אינטרנט.",
+  "shellOpenFailedComputer": "דף האינטרנט לא נפתח. היומן אומר מדוע.",
   "shellOpenNoAppDevice": "אין במכשיר הזה אפליקציה שפותחת דפי אינטרנט.",
   "shellOpenNotWebPage": "מכאן נפתחים רק דפי אינטרנט.",
   "shellTitleHome": "בית",

@@ -4012,7 +4012,7 @@
   "shellLost": "หลงทาง",
   "shellLostWhy": "หน้านี้ไม่ใช่หน้าของ MixMusic",
   "shellNothingHere": "ไม่มีอะไรที่นี่",
-  "shellOpenNoAppComputer": "ไม่มีแอปในคอมพิวเตอร์เครื่องนี้ที่เปิดหน้าเว็บได้",
+  "shellOpenFailedComputer": "เปิดหน้าเว็บไม่ได้ บันทึกบอกสาเหตุ",
   "shellOpenNoAppDevice": "ไม่มีแอปในอุปกรณ์นี้ที่เปิดหน้าเว็บได้",
   "shellOpenNotWebPage": "จากที่นี่เปิดได้เฉพาะหน้าเว็บ",
   "shellTitleHome": "หน้าหลัก",

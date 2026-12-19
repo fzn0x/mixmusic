@@ -4011,7 +4011,7 @@
   "shellLost": "దారి తప్పింది",
   "shellLostWhy": "ఈ పేజీ MixMusicది కాదు.",
   "shellNothingHere": "ఇక్కడ ఏమీ లేదు",
-  "shellOpenNoAppComputer": "ఈ కంప్యూటర్‌లో వెబ్ పేజీలను తెరిచే యాప్ ఏదీ లేదు.",
+  "shellOpenFailedComputer": "వెబ్ పేజీ తెరుచుకోలేదు. కారణాన్ని లాగ్ చెబుతుంది.",
   "shellOpenNoAppDevice": "ఈ పరికరంలో వెబ్ పేజీలను తెరిచే యాప్ ఏదీ లేదు.",
   "shellOpenNotWebPage": "ఇక్కడినుండి వెబ్ పేజీలు మాత్రమే తెరుచుకుంటాయి.",
   "shellTitleHome": "హోమ్",

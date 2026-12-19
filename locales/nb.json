@@ -4012,7 +4012,7 @@
   "shellLost": "Bortkommet",
   "shellLostWhy": "Denne siden hører ikke til MixMusic.",
   "shellNothingHere": "Ingenting bor her",
-  "shellOpenNoAppComputer": "Ingen app på denne datamaskinen åpner nettsider.",
+  "shellOpenFailedComputer": "Nettsiden ble ikke åpnet. Loggen sier hvorfor.",
   "shellOpenNoAppDevice": "Ingen app på denne enheten åpner nettsider.",
   "shellOpenNotWebPage": "Herfra åpnes bare nettsider.",
   "shellTitleHome": "Hjem",

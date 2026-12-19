@@ -4012,7 +4012,7 @@
   "shellLost": "Kayıp",
   "shellLostWhy": "Bu sayfa MixMusic'e ait değil.",
   "shellNothingHere": "Burada hiçbir şey yok",
-  "shellOpenNoAppComputer": "Bu bilgisayardaki hiçbir uygulama web sayfalarını açmıyor.",
+  "shellOpenFailedComputer": "Web sayfası açılmadı. Günlük nedenini söyler.",
   "shellOpenNoAppDevice": "Bu cihazdaki hiçbir uygulama web sayfalarını açmıyor.",
   "shellOpenNotWebPage": "Buradan yalnızca web sayfaları açılır.",
   "shellTitleHome": "Ana sayfa",

@@ -4011,7 +4011,7 @@
   "shellLost": "Жоғалды",
   "shellLostWhy": "Бұл бет MixMusic беттерінің бірі емес.",
   "shellNothingHere": "Мұнда ештеңе жоқ",
-  "shellOpenNoAppComputer": "Бұл компьютерде веб-беттерді ашатын қолданба жоқ.",
+  "shellOpenFailedComputer": "Веб-бет ашылмады. Себебін журнал айтады.",
   "shellOpenNoAppDevice": "Бұл құрылғыда веб-беттерді ашатын қолданба жоқ.",
   "shellOpenNotWebPage": "Мұнда тек веб-беттер ашылады.",
   "shellTitleHome": "Басты бет",

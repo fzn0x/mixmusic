@@ -389,6 +389,11 @@ func (s *shell) releaseRow(c *ui.Context, u app.UpdateStatus) {
 		case !u.Enabled:
 			describe = replacing(u.Kind, rel.File)
 		}
+		// A TV's row is found by the address's words too, as the address is.
+		rowWords := words
+		if rel.Download != "" && onTVBuild() {
+			rowWords += sideloadWords
+		}
 		s.row(c, locales.UpdatesOut(rel.Version), describe, func() {
 			again()
 			if rel.Page != "" && s.button(c, "release-notes", locales.UpdatesWhatsNew(), false).Clicked() {
@@ -411,17 +416,20 @@ func (s *shell) releaseRow(c *ui.Context, u app.UpdateStatus) {
 					s.openExternal(rel.Download)
 				}
 			}
-		}, words)
+		}, rowWords)
 		// A TV has no browser to open the download: the address and its
 		// code are for another device (#1291).
 		if rel.Download != "" && onTVBuild() {
 			// Found as the row is, or it shows in every search.
-			s.found(c, locales.UpdatesOut(rel.Version), words+" address qr code sideload", func() { s.sideloadAddress(c, rel.Download) })
+			s.found(c, locales.UpdatesOut(rel.Version), describe+" "+rowWords, func() { s.sideloadAddress(c, rel.Download) })
 		}
 	default:
 		s.row(c, locales.UpdatesNewest(), "", again, words)
 	}
 }
+
+// sideloadWords find the TV build's row of a new version and its address.
+const sideloadWords = " address qr code sideload"
 
 // onTVBuild tells whether this is the TV build (#1013), which shows the
 // download's address in place of opening it. Tests set it.
@@ -447,7 +455,9 @@ func (s *shell) opened(err error) {
 	case errors.Is(err, app.ErrNotWebPage):
 		n.Message = locales.ShellOpenNotWebPage()
 	case errors.Is(err, app.ErrNoWebApp):
-		n.Message = deviceWords(locales.ShellOpenNoAppComputer, locales.ShellOpenNoAppDevice)
+		// A TV or a phone has no app for it; a computer has many reasons,
+		// which the log keeps.
+		n.Message = deviceWords(locales.ShellOpenFailedComputer, locales.ShellOpenNoAppDevice)
 	}
 	s.update(func() { s.notes = append(s.notes, n) })
 }

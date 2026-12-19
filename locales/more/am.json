@@ -4011,7 +4011,7 @@
   "shellLost": "ጠፍቷል",
   "shellLostWhy": "ይህ ገጽ የMixMusic ገጽ አይደለም።",
   "shellNothingHere": "እዚህ ምንም የለም",
-  "shellOpenNoAppComputer": "በዚህ ኮምፒውተር ላይ ድረ-ገጾችን የሚከፍት መተግበሪያ የለም።",
+  "shellOpenFailedComputer": "ድረ-ገጹ አልተከፈተም። ምክንያቱን መዝገቡ ይናገራል።",
   "shellOpenNoAppDevice": "በዚህ መሣሪያ ላይ ድረ-ገጾችን የሚከፍት መተግበሪያ የለም።",
   "shellOpenNotWebPage": "ከዚህ የሚከፈቱት ድረ-ገጾች ብቻ ናቸው።",
   "shellTitleHome": "መነሻ",

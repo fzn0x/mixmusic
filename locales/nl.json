@@ -4012,7 +4012,7 @@
   "shellLost": "Verdwaald",
   "shellLostWhy": "Deze pagina hoort niet bij MixMusic.",
   "shellNothingHere": "Hier is niets",
-  "shellOpenNoAppComputer": "Geen app op deze computer opent webpagina’s.",
+  "shellOpenFailedComputer": "De webpagina is niet geopend. Het logboek zegt waarom.",
   "shellOpenNoAppDevice": "Geen app op dit apparaat opent webpagina’s.",
   "shellOpenNotWebPage": "Vanaf hier openen alleen webpagina’s.",
   "shellTitleHome": "Start",

@@ -4012,7 +4012,7 @@
   "shellLost": "Lạc đường",
   "shellLostWhy": "Trang này không thuộc MixMusic.",
   "shellNothingHere": "Không có gì ở đây",
-  "shellOpenNoAppComputer": "Không có ứng dụng nào trên máy tính này mở được trang web.",
+  "shellOpenFailedComputer": "Không mở được trang web. Nhật ký cho biết lý do.",
   "shellOpenNoAppDevice": "Không có ứng dụng nào trên thiết bị này mở được trang web.",
   "shellOpenNotWebPage": "Từ đây chỉ mở được trang web.",
   "shellTitleHome": "Trang chủ",

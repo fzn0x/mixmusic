@@ -4011,7 +4011,7 @@
   "shellLost": "វង្វេង",
   "shellLostWhy": "ទំព័រនេះមិនមែនជាទំព័ររបស់ MixMusic ទេ។",
   "shellNothingHere": "គ្មានអ្វីនៅទីនេះទេ",
-  "shellOpenNoAppComputer": "គ្មានកម្មវិធីណានៅលើកុំព្យូទ័រនេះដែលបើកទំព័រគេហទំព័រទេ។",
+  "shellOpenFailedComputer": "ទំព័រគេហទំព័រមិនបានបើកទេ។ កំណត់ហេតុប្រាប់មូលហេតុ។",
   "shellOpenNoAppDevice": "គ្មានកម្មវិធីណានៅលើឧបករណ៍នេះដែលបើកទំព័រគេហទំព័រទេ។",
   "shellOpenNotWebPage": "មានតែទំព័រគេហទំព័រប៉ុណ្ណោះដែលបើកពីទីនេះ។",
   "shellTitleHome": "ទំព័រដើម",

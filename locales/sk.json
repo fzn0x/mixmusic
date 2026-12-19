@@ -4012,7 +4012,7 @@
   "shellLost": "Stratené",
   "shellLostWhy": "Táto stránka nie je jednou zo stránok MixMusic.",
   "shellNothingHere": "Nič tu nie je",
-  "shellOpenNoAppComputer": "Žiadna aplikácia v tomto počítači neotvára webové stránky.",
+  "shellOpenFailedComputer": "Webová stránka sa neotvorila. Dôvod uvádza záznam.",
   "shellOpenNoAppDevice": "Žiadna aplikácia v tomto zariadení neotvára webové stránky.",
   "shellOpenNotWebPage": "Odtiaľto sa otvárajú len webové stránky.",
   "shellTitleHome": "Domov",

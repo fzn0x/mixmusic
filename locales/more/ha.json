@@ -4011,7 +4011,7 @@
   "shellLost": "An ɓace",
   "shellLostWhy": "Wannan shafi ba na MixMusic ba ne.",
   "shellNothingHere": "Babu komai a nan",
-  "shellOpenNoAppComputer": "Babu manhajar da ke buɗe shafukan yanar gizo a wannan kwamfutar.",
+  "shellOpenFailedComputer": "Shafin yanar gizon bai buɗe ba. Rajistar tana faɗin dalili.",
   "shellOpenNoAppDevice": "Babu manhajar da ke buɗe shafukan yanar gizo a wannan na’urar.",
   "shellOpenNotWebPage": "Shafukan yanar gizo kawai ake buɗewa daga nan.",
   "shellTitleHome": "Gida",

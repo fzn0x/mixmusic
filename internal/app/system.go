@@ -94,13 +94,16 @@ var (
 	ErrNoWebApp   = errors.New("no app opens web pages")
 )
 
+// openShell opens an address in the system's way: tests replace it.
+var openShell = func(address string) error { return mygo.Shell.OpenExternal(address) }
+
 // OpenExternal opens a web page in the default browser.
 func (s *System) OpenExternal(rawURL string) error {
 	u, err := url.Parse(rawURL)
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") {
 		return ErrNotWebPage
 	}
-	if err := mygo.Shell.OpenExternal(u.String()); err != nil {
+	if err := openShell(u.String()); err != nil {
 		// The system's words name the address, which can hold what the user
 		// typed or a prefilled report: only the log keeps them.
 		log.Printf("mixmusic: opening a web page: %v", err)
@@ -120,7 +123,11 @@ func (s *System) OpenSystemSettings(uri string) error {
 	if runtime.GOOS != "windows" || !strings.HasPrefix(uri, "ms-settings:") {
 		return ErrNotWebPage
 	}
-	return mygo.Shell.OpenExternal(uri)
+	if err := openShell(uri); err != nil {
+		log.Printf("mixmusic: opening Windows' settings: %v", err)
+		return ErrNoWebApp
+	}
+	return nil
 }
 
 // Notice is the license of code MixMusic includes from another project.

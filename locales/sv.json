@@ -4012,7 +4012,7 @@
   "shellLost": "Vilse",
   "shellLostWhy": "Den här sidan finns inte i MixMusic.",
   "shellNothingHere": "Inget bor här",
-  "shellOpenNoAppComputer": "Ingen app på den här datorn öppnar webbsidor.",
+  "shellOpenFailedComputer": "Webbsidan öppnades inte. Loggen säger varför.",
   "shellOpenNoAppDevice": "Ingen app på den här enheten öppnar webbsidor.",
   "shellOpenNotWebPage": "Härifrån öppnas bara webbsidor.",
   "shellTitleHome": "Startsida",

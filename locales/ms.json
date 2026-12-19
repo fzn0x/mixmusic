@@ -4012,7 +4012,7 @@
   "shellLost": "Sesat",
   "shellLostWhy": "Halaman ini bukan milik MixMusic.",
   "shellNothingHere": "Tiada apa-apa di sini",
-  "shellOpenNoAppComputer": "Tiada apl pada komputer ini yang membuka halaman web.",
+  "shellOpenFailedComputer": "Halaman web tidak dibuka. Log menyatakan sebabnya.",
   "shellOpenNoAppDevice": "Tiada apl pada peranti ini yang membuka halaman web.",
   "shellOpenNotWebPage": "Hanya halaman web yang dibuka dari sini.",
   "shellTitleHome": "Laman Utama",

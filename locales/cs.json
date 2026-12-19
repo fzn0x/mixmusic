@@ -4012,7 +4012,7 @@
   "shellLost": "Ztraceno",
   "shellLostWhy": "Tato stránka nepatří MixMusic.",
   "shellNothingHere": "Nic tu není",
-  "shellOpenNoAppComputer": "V tomto počítači žádná aplikace neotevírá webové stránky.",
+  "shellOpenFailedComputer": "Webová stránka se neotevřela. Důvod uvádí protokol.",
   "shellOpenNoAppDevice": "V tomto zařízení žádná aplikace neotevírá webové stránky.",
   "shellOpenNotWebPage": "Odsud se otevírají jen webové stránky.",
   "shellTitleHome": "Domů",

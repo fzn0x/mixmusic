@@ -232,12 +232,13 @@ type Playback struct {
 	MusicVideoLyrics bool `json:"musicVideoLyrics"`
 	// MovingCovers plays the covers that move on the now playing page and
 	// a mix's page: the GIF of a mix or of the music on the computer, and
-	// an album's clip once a source of them is chosen (#569). It is off
-	// at first, as MusicVideos is.
+	// the clip of a song or an album a plugin gives (#569, #635, #927). It
+	// is off at first, as MusicVideos is.
 	MovingCovers bool `json:"movingCovers"`
-	// SongClips lets the plugins that give songs' own clips, as Spotify's
-	// Canvas, loop them in place of the cover while MovingCovers is on
-	// (#635). It is on at first: enabling such a plugin asks already.
+	// SongClips lets the plugins that give songs' or albums' own clips, as
+	// Spotify's Canvas, loop them in place of the cover while MovingCovers
+	// is on (#635, #927). It is on at first: enabling such a plugin asks
+	// already.
 	SongClips bool `json:"songClips"`
 	// SleepTimer is how the sleep timer stops the music, and when it
 	// starts by itself (#594).

@@ -14,7 +14,7 @@ func init() { addSettings(cacheRows, 10, (*shell).movingClipsRow) }
 
 // movingClipsRow shows the clips of moving covers kept, in Settings ›
 // Playback › Offline cache, with Clear moving covers, and bounds them,
-// once a source of clips is set (movingclip.go): until then none is kept.
+// once a plugin gives clips (movingclip.go): until then none is kept.
 func (s *shell) movingClipsRow(c *ui.Context) {
 	if !s.svc.Player.HasClips() {
 		return

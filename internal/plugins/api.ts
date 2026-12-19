@@ -7,6 +7,7 @@
 
 type API = import("../../sdk").MixMusicAPI;
 type Track = import("../../sdk").Track;
+type AlbumClipQuery = import("../../sdk").AlbumClipQuery;
 type LyricsSource = import("../../sdk").LyricsSource;
 type LyricsTranslator = import("../../sdk").LyricsTranslator;
 type PlaylistSource = import("../../sdk").PlaylistSource;
@@ -61,7 +62,11 @@ interface Natives {
   addPage(name: string, title: string, render: Parameters<API["ui"]["addPage"]>[0]["render"]): () => void;
   addTrackAction(id: string, label: string, run: (track: Track) => void): () => void;
   addWidget(id: string, title: string, render: Parameters<API["ui"]["addWidget"]>[0]["render"]): () => void;
-  addClipSource(id: string, clip: Parameters<API["clips"]["addSource"]>[0]["clip"]): () => void;
+  addClipSource(
+    id: string,
+    clip: ((track: Track) => unknown) | undefined,
+    album: ((query: AlbumClipQuery) => unknown) | undefined,
+  ): () => void;
   registerCommand(id: string, title: string, shortcut: string, run: () => void): () => void;
   settings(): ReturnType<API["settings"]["get"]>;
   storageGet(key: string): Promise<string | undefined>;
@@ -207,9 +212,15 @@ interface NativeSocket {
     }),
     clips: Object.freeze({
       addSource: (source: Parameters<API["clips"]["addSource"]>[0]) => {
-        const clip = source.clip;
-        if (typeof clip !== "function") throw new TypeError("the source's clip is not a function");
-        return native.addClipSource(String(source.id), (track) => clip.call(source, track));
+        const { clip, album } = source;
+        if (clip !== undefined && typeof clip !== "function") throw new TypeError("the source's clip is not a function");
+        if (album !== undefined && typeof album !== "function") throw new TypeError("the source's album is not a function");
+        if (clip === undefined && album === undefined) throw new TypeError("the source has neither a clip nor an album function");
+        return native.addClipSource(
+          String(source.id),
+          clip && ((track) => clip.call(source, track)),
+          album && ((query) => album.call(source, query)),
+        );
       },
     }),
     net: Object.freeze({

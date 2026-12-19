@@ -18,6 +18,8 @@ type fakeSongClips []SongClipSource
 
 func (f fakeSongClips) SongClipSources() []SongClipSource { return f }
 
+func (f fakeSongClips) AlbumClipSources() []AlbumClipSource { return nil }
+
 // fakeSongSource gives clip, or err, for every song, and counts what it
 // was asked.
 type fakeSongSource struct {

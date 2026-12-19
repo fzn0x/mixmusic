@@ -130,10 +130,14 @@
         }),
         clips: Object.freeze({
             addSource: (source) => {
-                const clip = source.clip;
-                if (typeof clip !== "function")
+                const { clip, album } = source;
+                if (clip !== undefined && typeof clip !== "function")
                     throw new TypeError("the source's clip is not a function");
-                return native.addClipSource(String(source.id), (track) => clip.call(source, track));
+                if (album !== undefined && typeof album !== "function")
+                    throw new TypeError("the source's album is not a function");
+                if (clip === undefined && album === undefined)
+                    throw new TypeError("the source has neither a clip nor an album function");
+                return native.addClipSource(String(source.id), clip && ((track) => clip.call(source, track)), album && ((query) => album.call(source, query)));
             },
         }),
         net: Object.freeze({

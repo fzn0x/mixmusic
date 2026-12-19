@@ -28,6 +28,9 @@ type SongClips interface {
 	// SongClipSources returns the sources to ask, in the order they're
 	// asked.
 	SongClipSources() []SongClipSource
+	// AlbumClipSources returns the sources of albums' clips to ask, in the
+	// order they're asked (albumclips.go).
+	AlbumClipSources() []AlbumClipSource
 }
 
 // A SongClipSource gives the clips of songs: a plugin's.
@@ -56,7 +59,7 @@ type SongClip struct {
 func (a *App) SetSongClips(c SongClips) { a.songClips.Store(&c) }
 
 // songClipSources returns the sources of songs' clips to ask: none while
-// the settings don't let songs' clips show.
+// the settings don't let plugins' clips show.
 func (a *App) songClipSources() []SongClipSource {
 	c := a.songClips.Load()
 	if c == nil || *c == nil || !a.settings.Get().SongClips {
@@ -73,6 +76,7 @@ func (p *Player) ClipSources() string {
 	for _, src := range p.a.songClipSources() {
 		keys = append(keys, src.Key())
 	}
+	keys = append(keys, p.a.albumClipKeys()...)
 	return strings.Join(keys, "\n")
 }
 

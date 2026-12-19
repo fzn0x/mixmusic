@@ -8,14 +8,15 @@
   them apart by what they hold; `internal/app/colorfile.go` follows the
   file the settings name with MyGo's file watch, and keeps the colours it
   read last while the file is half written.
-- **Songs' clips from plugins** (#635): the sources of songs' clips
-  plugins add (`internal/plugins/clips.go`) are the app's `SongClips`,
+- **Songs' and albums' clips from plugins** (#635, #927): the sources of
+  clips plugins add (`internal/plugins/clips.go`) are the app's `SongClips`,
   which `plugins.New` hands it (`internal/app/songclips.go`): the app asks
-  a plugin's `clip` function on its loop, awaits the promise it returns,
-  30 seconds at most, checks the answer, an https address or a file of the
-  plugin's folder, and keeps the clip in the store of moving covers; a
-  source that fails three times in a row isn't asked again until its
-  plugin starts again.
+  a plugin's `clip` function on its loop, or its `album` function for an
+  album's renditions (`internal/app/albumclips.go`), awaits the promise it
+  returns, 30 seconds at most, checks the answer, an https address, or a
+  file of the plugin's folder for a song's, and keeps the clip in the
+  store of moving covers; a source that fails three times in a row, in
+  either function, isn't asked again by it until its plugin starts again.
 - **Playlists from plugins** (#654): the sources of playlists plugins
   add (`internal/plugins/playlists.go`) join the app's
   (`internal/app/playlistplugins.go`) as they start and leave as they

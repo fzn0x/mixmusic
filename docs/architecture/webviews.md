@@ -45,9 +45,9 @@ Three web pages still show, and only while they're needed:
   One the page can't play steps down to the next lower height once
   (`videoBroke`).
   Its loop mode plays the clip of an album's moving cover
-  (`movingclip.go`, `internal/app/movingcovers.go`), once a source of
-  clips is set (`Options.Clips`), and before it a song's own, which
-  plugins give (`internal/app/songclips.go`,
+  (`movingclip.go`, `internal/app/movingcovers.go`), which plugins give
+  (`internal/app/albumclips.go`), and before it a song's own, which
+  plugins give too (`internal/app/songclips.go`,
   `internal/plugins/clips.go`): the page fetches the clip whole from
   the stream scheme, which serves it from the store of clips, as a blob,
   loops it muted and cut to the sleeve's square, follows no clock, and

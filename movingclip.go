@@ -1,9 +1,9 @@
 package main
 
 // The clips of albums' moving covers on the now playing page (#569). With
-// Show moving covers on and a source of clips set, which waits for its
-// choice (internal/app/movingcovers.go), the sleeve loops the clip of the
-// album that plays, muted and cut to fill its square, wherever the track
+// Show moving covers on and a plugin that gives albums' clips
+// (internal/app/albumclips.go), the sleeve loops the clip of the album
+// that plays, muted and cut to fill its square, wherever the track
 // plays: a loop follows no clock. It plays in the loop mode of the page
 // of the picture of music videos (video.go, public/video.js), whose web
 // view, link and fade it shares, and pauses with the music.
@@ -155,7 +155,7 @@ func (s *shell) clipTold(st videoStatus) bool {
 		if !m.broken[t.ID] {
 			m.broken[t.ID] = true
 			log.Printf("mixmusic: the moving cover of %s doesn't play: %s", t.ID, st.Failed)
-			s.svc.Player.ForgetMovingCover(t)
+			s.svc.Player.BreakMovingCover(t, st.Src)
 		}
 		return true
 	}

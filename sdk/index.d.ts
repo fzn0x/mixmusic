@@ -619,7 +619,44 @@ export interface Clip {
   type?: "video/mp4" | "video/webm";
 }
 
-/** A source of songs' own clips, which api.clips.addSource adds. */
+/** The album whose own clip album asks for: the track that plays, as its album's clip is looked for by it. */
+export interface AlbumClipQuery {
+  title: string;
+  /** Every artist of the track. */
+  artists: string[];
+  /** Its album's name, "" for a single. */
+  album: string;
+  /** Its length in milliseconds, 0 when unknown. */
+  length: number;
+}
+
+/**
+ * A rendition of an album's own clip, a short video that loops muted in place of its cover: an MP4 at an https
+ * address, which MixMusic fetches whole once, then keeps. MixMusic takes the narrowest H.264 rendition as wide as
+ * the sleeve of at most 3 Mbps, else the widest of those, and HEVC only when none is H.264.
+ */
+export interface AlbumClipRendition {
+  /** Its https address. */
+  url: string;
+  /** Its type: "video/mp4", which is all MixMusic plays here. */
+  type?: "video/mp4";
+  /**
+   * "avc1", "avc3", "h264" or "H.264" for H.264, which a missing codec is, "hvc1", "hev1", "hevc", "h265" or
+   * "H.265" for HEVC, as RFC 6381 writes them, with their parameters, as "avc1.64001f". Case doesn't matter. A
+   * rendition in another codec, or not at an https address, is left out; the answer fails only when none is usable.
+   * Apple's web views play HEVC only as "hvc1", and MixMusic leaves "hev1" there.
+   */
+  codec?:
+    | "avc1" | "avc3" | "h264" | "H.264" | "hvc1" | "hev1" | "hevc" | "h265" | "H.265"
+    | `avc1.${string}` | `avc3.${string}` | `hvc1.${string}` | `hev1.${string}`;
+  /** In pixels. */
+  width?: number;
+  height?: number;
+  /** In bits a second. */
+  bitrate?: number;
+}
+
+/** A source of songs' own clips, albums' or both, which api.clips.addSource adds. At least one of clip and album. */
 export interface ClipSource {
   /** Lowercase letters, digits and dashes, unique among the plugin's sources. */
   id: string;
@@ -629,7 +666,16 @@ export interface ClipSource {
    * Throw, or reject, when it can't tell, as when the service is down: after 3 failures in a row, MixMusic stops
    * asking the source until the plugin starts again, and Settings says why. It's called with the source as this.
    */
-  clip(track: Track): Clip | null | undefined | Promise<Clip | null | undefined>;
+  clip?(track: Track): Clip | null | undefined | Promise<Clip | null | undefined>;
+  /**
+   * The renditions of the clip of the album query names, one or a list, or null when it has none, asked once
+   * an album, after the song's own clip, and kept and failing as clip is. Only a track of an album or a single
+   * asks, never a podcast's episode, nor while Show moving covers or plugins' clips are off, data saver is on,
+   * the connection is metered or the computer is offline. It's called with the source as this.
+   */
+  album?(
+    query: AlbumClipQuery,
+  ): AlbumClipRendition | AlbumClipRendition[] | null | undefined | Promise<AlbumClipRendition | AlbumClipRendition[] | null | undefined>;
 }
 
 export interface MixMusicAPI {
@@ -761,11 +807,11 @@ export interface MixMusicAPI {
   };
 
   /**
-   * Songs' own clips, as Spotify's Canvas, which loop muted in place of the cover on the now playing page while
-   * Settings › Playback shows moving covers and songs' clips.
+   * Songs' own clips, as Spotify's Canvas, and albums' own, which loop muted in place of the cover on the now
+   * playing page while Settings › Playback shows moving covers and plugins' clips.
    */
   clips: {
-    /** Adds a source of songs' clips, asked after those added before it, until one gives a clip. */
+    /** Adds a source of songs' or albums' clips, asked after those added before it, until one gives a clip. */
     addSource(source: ClipSource): () => void;
   };
 

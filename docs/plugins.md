@@ -129,7 +129,7 @@ its artists name the show.
 | `api.playlists` | `addSource`, a source that reads the playlists someone else made on Spotify, which the user copies into a mix: see [Playlists someone else made](#playlists-someone-else-made) |
 | `api.music` | `addSource`, a source of music: a service's search, albums, artists, playlists and the audio of its tracks, with its user's own keys: see [Music sources](#music-sources) |
 | `api.ui` | `toast`, `navigate`, `theme`, `addSidebarItem`, `addPage`, `addTrackAction`, `addWidget`, and the elements pages show |
-| `api.clips` | `addSource`, a source of songs' own clips, which loop on the now playing page: see [Songs' clips](#songs-clips) |
+| `api.clips` | `addSource`, a source of songs' or albums' own clips, which loop on the now playing page: see [Songs' clips](#songs-clips) and [Albums' clips](#albums-clips) |
 | `api.commands` | `register` a command of the command palette, with an optional shortcut |
 | `api.net` | `connect`, a TCP socket to an app on this computer, and to no other computer: see [Lighting your devices with OpenRGB](#lighting-your-devices-with-openrgb) |
 | `api.settings` | the user's settings, read only |
@@ -252,7 +252,7 @@ folder, `{ file: "clips/loop.mp4" }`, which `plugin.json`'s `files` list.
 out.
 
 - **When MixMusic asks:** while Settings › Playback shows moving covers
-  and songs' clips, for the track the now playing page shows, a song, not
+  and plugins' clips, for the track the now playing page shows, a song, not
   a podcast's episode, once. What the source answers is kept: the clip,
   in the moving covers of Settings › Playback › Offline cache, and `null`
   too, until **Find the moving cover again** in the track's menu, or the
@@ -271,6 +271,69 @@ out.
 - **What it gets** is the track, as `api.player.state()` gives it.
   Settings names the plugins that give clips; say in your plugin's
   description what it sends its service.
+
+### Albums' clips
+
+An album can have a clip of its own too, which loops in the sleeve in
+place of its cover after the song's own clip, if the song has one.
+MixMusic ships no source of them and uses no unofficial one: a source
+adds an `album` function, beside `clip` or instead of it, and MixMusic
+calls it with the album of the track that plays, the source as `this`:
+
+```js
+api.clips.addSource({
+  id: "albums",
+  async album({ title, artists, album, length }) {
+    if (!album) return null; // a single has no album's clip
+    const q = (s) => encodeURIComponent(s ?? "");
+    const res = await fetch(`https://clips.example.com/v1/album?album=${q(album)}&artist=${q(artists[0])}`);
+    if (res.status === 404) return null; // the album has none
+    if (!res.ok) throw new Error(`clips.example.com answered HTTP ${res.status}`);
+    const { renditions } = await res.json();
+    return renditions.map((r) => ({ url: r.url, codec: "h264", width: r.width, height: r.height, bitrate: r.bitrate }));
+  },
+});
+```
+
+It answers with one rendition, or a list of them, or `null` for none, at
+once or as a promise. A rendition is `{ url, type?, codec?, width?,
+height?, bitrate? }`: an MP4 at an https address, with its `codec`,
+`"avc1"`, `"avc3"`, `"h264"` or `"H.264"` for H.264 (which a missing one
+is), `"hvc1"`, `"hev1"`, `"hevc"`, `"h265"` or `"H.265"` for HEVC, with
+RFC 6381's parameters if you like, as `"avc1.64001f"`, and in any case;
+Apple's web views play HEVC only as `"hvc1"`, so MixMusic leaves `"hev1"`
+out there. A rendition that isn't one of these, or isn't at an https
+address, is skipped, and the answer fails only when none is usable. Its
+`width` and `height` are in pixels and its `bitrate` in bits a second. There is no file of the plugin's folder here.
+MixMusic takes the narrowest H.264 rendition as wide as the sleeve of at
+most 3 Mbps, else the widest of those, and HEVC alone when none is H.264,
+and fetches it whole, up to 24 MB, as songs' clips are.
+
+- **What it gets** is `{ title, artists, album, length }`: the track's
+  title, the names of all its artists, its album's name, `""` for a
+  single, and its length in milliseconds, `0` when unknown. Match the
+  album by those: no clip of a compilation, nor one cut from a music
+  video.
+- **When MixMusic asks** is as for songs' clips: while Settings › Playback
+  shows moving covers and plugins' clips, once an album per source, never
+  for a podcast's episode, never on data saver, on a metered connection
+  or offline, and what it answers is kept, `null` too, until **Find the
+  moving cover again** or the plugin's next version. A clip the player
+  can't play, as HEVC in a web view that doesn't, or one MixMusic can't
+  fetch because it is gone from its host (HTTP 404 or 410) or too large,
+  with no other rendition to try, is kept as the
+  album's having none, so that no song of the album asks again. A plugin
+  is never asked while moving covers are off. A redirect to an address
+  that isn't https is refused, for songs' clips too.
+- **When it can't tell,** it throws, or rejects, as for songs' clips:
+  the cover stays, 30 seconds is the longest wait, and a source that
+  fails 3 times in a row isn't asked again until its plugin starts. Each
+  function counts its own failures.
+- **Motion and battery:** the sleeve plays a clip only when the system
+  doesn't ask for less motion and the battery saver is off; otherwise it
+  shows a button that plays it.
+- **Say what it sends:** the album's title, artists and length, which the
+  plugin passes to its own service, and in your plugin's description.
 
 ### Playlists someone else made
 

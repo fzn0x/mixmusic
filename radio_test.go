@@ -144,3 +144,58 @@ func TestPseudoLocaleRadio(t *testing.T) {
 		checkPseudo(t, "radio "+path, tt.Texts(), "Jazz FM", "Radio Nord", "France", "Norway", "MP3", "AAC+", "kbit/s", "jazz", "lounge")
 	}
 }
+
+// TestRadioIsOnThePhonesMorePage has the More page of a phone, a tablet
+// and a TV list Radio, which opens its page: the command palette is not
+// the only way there, and Library › Radio shows only once a station is
+// saved (#924).
+func TestRadioIsOnThePhonesMorePage(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	s := radioShell(t)
+	tt := testerOf(t, s, 390, 844)
+	show(s, tt, morePath)
+	if !showsText(tt.Texts(), locales.RadioTitle()) {
+		t.Fatalf("the More page lacks Radio: %q", tt.Texts())
+	}
+	if err := tt.Click(s.lk.words(locales.RadioTitle())); err != nil {
+		t.Fatal(err)
+	}
+	s.drain()
+	if s.router.Path() != radioPagePath {
+		t.Fatalf("Radio opened %s", s.router.Path())
+	}
+	settle(tt)
+	if !showsText(tt.Texts(), "Scrobble radio") {
+		t.Errorf("the switch of Scrobble radio is not on the page: %q", tt.Texts())
+	}
+}
+
+// TestAStationNotSavedOpensItsPage has the page of a station the user
+// found and didn't save show it, with Save to Library, from the Radio
+// page's tile and after Remove from Library.
+func TestAStationNotSavedOpensItsPage(t *testing.T) {
+	s := radioShell(t)
+	st := testStations[1]
+	tt := testerOf(t, s, 1280, 1000)
+	show(s, tt, radioPagePath)
+	if err := tt.Click(st.Name); err != nil {
+		t.Fatal(err)
+	}
+	s.drain()
+	if s.router.Path() != stationPath(st.ID) {
+		t.Fatalf("the tile opened %s", s.router.Path())
+	}
+	settle(tt)
+	for _, want := range []string{"Radio Nord", "Save to Library"} {
+		if !showsText(tt.Texts(), want) {
+			t.Errorf("the page of a station not saved lacks %q: %q", want, tt.Texts())
+		}
+	}
+	s.saveStation(st, true)
+	s.saveStation(st, false)
+	show(s, tt, stationPath(st.ID))
+	if !showsText(tt.Texts(), "Save to Library") {
+		t.Errorf("after Remove from Library: %q", tt.Texts())
+	}
+}

@@ -29,6 +29,7 @@ var nav = []navItem{
 	{"search", locales.RailSearch, "search", "/search"},
 	{"explore", locales.ExploreTitle, "compass", "/explore"},
 	{"library", locales.RailLibrary, "library", "/library"},
+	{"radio", locales.RadioTitle, "radio", radioPagePath},
 	{"stats", locales.RailStats, "stats", "/stats"},
 	{"marketplace", locales.RailMarketplace, "store", "/marketplace"},
 	{"settings", locales.RailSettings, "settings", "/settings"},

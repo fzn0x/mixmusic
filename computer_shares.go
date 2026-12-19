@@ -131,8 +131,9 @@ func (s *shell) addShare(address, user, password string) {
 				return
 			}
 			if slices.ContainsFunc(s.set.NetworkShares, func(o settings.NetworkShare) bool { return o.Address == n.Address && o.User == n.User }) {
-				// Its password is the new one's: the one kept stays.
-				s.svc.LocalFiles.ForgetShare(n.ID)
+				// The password kept for the new one goes, beside the main
+				// thread: the folder's own stays.
+				go s.svc.LocalFiles.ForgetShare(n.ID)
 				s.notes = append(s.notes, notice(locales.ComputerInLibrary(n.Name())))
 				return
 			}
@@ -199,6 +200,7 @@ func (s *shell) removeShare(n settings.NetworkShare) {
 		locales.LibraryRemove(), func() {
 			s.set.NetworkShares = slices.DeleteFunc(slices.Clone(s.set.NetworkShares), func(o settings.NetworkShare) bool { return o.ID == n.ID })
 			s.save()
-			s.svc.LocalFiles.ForgetShare(n.ID)
+			// The credential store, beside the main thread.
+			go s.svc.LocalFiles.ForgetShare(n.ID)
 		})
 }

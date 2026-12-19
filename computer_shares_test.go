@@ -131,8 +131,7 @@ func TestComputerShares(t *testing.T) {
 	click(t, s, tt, "remove")
 	until(t, s, tt, "the question", func() bool { return tt.HasText(locales.ComputerRemoveFolderQuestion(name)) })
 	click(t, s, tt, locales.LibraryRemove())
-	until(t, s, tt, "the folder taken out", func() bool { return len(s.svc.Preferences.Get().NetworkShares) == 0 })
-	if keep.has("sesame") {
-		t.Error("the password of the folder taken out is kept")
-	}
+	until(t, s, tt, "the folder taken out, its password forgotten", func() bool {
+		return len(s.svc.Preferences.Get().NetworkShares) == 0 && !keep.has("sesame")
+	})
 }

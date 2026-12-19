@@ -36,6 +36,7 @@ type computerPage struct {
 	tiles int
 
 	searched bool
+	newest   bool
 	q        string
 	version  uint64
 	found    media.SearchResults
@@ -157,7 +158,7 @@ func (s *shell) moreTiles(c *ui.Context, n int) {
 // the services' results: its songs, of all its pivot the first few, its
 // albums or its artists.
 func (s *shell) computerResults(c *ui.Context, q, pivot string) {
-	found := s.computerSearch(q)
+	found := s.computerSearch(q, false)
 	switch pivot {
 	case "all", "songs":
 		tracks := found.Tracks
@@ -192,11 +193,16 @@ func (s *shell) computerResults(c *ui.Context, q, pivot string) {
 
 // computerSearch is what the music on this computer holds of q: searched
 // again only once q or the index changed, not in each frame.
-func (s *shell) computerSearch(q string) media.SearchResults {
+func (s *shell) computerSearch(q string, newest bool) media.SearchResults {
 	p := &s.computer
 	v := s.svc.LocalFiles.Version()
-	if !p.searched || p.q != q || p.version != v {
-		p.found, p.q, p.version, p.searched = s.svc.LocalFiles.Search(q, 50), q, v, true
+	if !p.searched || p.q != q || p.version != v || p.newest != newest {
+		if newest {
+			p.found = s.svc.LocalFiles.SearchNewest(q, 50)
+		} else {
+			p.found = s.svc.LocalFiles.Search(q, 50)
+		}
+		p.q, p.version, p.searched, p.newest = q, v, true, newest
 	}
 	return p.found
 }

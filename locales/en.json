@@ -17545,7 +17545,7 @@
   "searchSortNewest": "Newest",
   "searchSortRecent": "Recently added",
   "@searchSortRecent": {
-    "description": "A choice of Sort by on the search page, when Your library is chosen: the newest of each list first."
+    "description": "A choice of Sort by on the search page, when Your library is chosen: the songs by the time they were added, the last first, where it is known, then the newest of each list first."
   },
   "searchSortSpotifyNote": "Spotify gives apps no play counts, so its results come after YouTube Music's.",
   "searchSpotifyPlaylists": "Spotify shows apps the tracks of the playlists you own or collaborate on only, so only those are listed.",

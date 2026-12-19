@@ -16,6 +16,7 @@ package libsearch
 
 import (
 	"cmp"
+	"math"
 	"slices"
 	"strings"
 	"sync"
@@ -50,6 +51,18 @@ type Part struct {
 type member struct {
 	part uint32
 	pos  uint32
+	// added is when the track joined the part, in Unix seconds, 0 when
+	// it isn't known (media.Track.Added, #1249). A mix keeps none: the
+	// time a song was put in a mix isn't recorded.
+	added uint32
+}
+
+// addedSeconds is a track's time of adding in the seconds a member keeps.
+func addedSeconds(ms int64) uint32 {
+	if ms <= 0 {
+		return 0
+	}
+	return uint32(min(ms/1000, math.MaxUint32))
 }
 
 // entry is a track the index holds, with what it matches by.
@@ -163,7 +176,11 @@ func (x *Index) SetTracks(p Part, tracks []media.Track) {
 			}
 			x.byID[t.ID] = i
 		}
-		x.entries[i].in = append(x.entries[i].in, member{part: id, pos: uint32(len(d.ids))})
+		m := member{part: id, pos: uint32(len(d.ids))}
+		if p.Kind != KindMix {
+			m.added = addedSeconds(t.Added)
+		}
+		x.entries[i].in = append(x.entries[i].in, m)
 		d.ids = append(d.ids, t.ID)
 	}
 	d.size = len(d.ids)
@@ -276,7 +293,10 @@ const (
 	// BestMatch puts a title that starts with the query first, then one
 	// that holds it, then the rest, each in the order of the lists.
 	BestMatch Order = iota
-	// Recent puts the newest of each list first, the lists alternating.
+	// Recent puts the songs by the time they were added, the last first,
+	// where it is known (media.Track.Added): a song liked, downloaded or
+	// kept on Spotify since the times were recorded. Those without a time
+	// come after, the newest of each list first, the lists alternating.
 	Recent
 	// MostPlayed puts the songs played most first, by the plays asked.
 	MostPlayed
@@ -320,6 +340,9 @@ type Where struct {
 type Hit struct {
 	Track media.Track
 	Where Where
+	// Added is when the track came, in Unix milliseconds, as Recent
+	// orders by it: the earliest time a list says, 0 when none does.
+	Added int64
 }
 
 // Tracks searches the tracks: every word of the query in a track's title,
@@ -333,9 +356,10 @@ func (x *Index) Tracks(q Query) (hits []Hit, total int) {
 	x.mu.RLock()
 	defer x.mu.RUnlock()
 	type found struct {
-		i    int32
-		tier int
-		rank float32
+		i     int32
+		tier  int
+		rank  float32
+		added uint32
 	}
 	var got []found
 	whole := strings.Join(w, " ")
@@ -357,10 +381,11 @@ func (x *Index) Tracks(q Query) (hits []Hit, total int) {
 	switch q.Order {
 	case Recent:
 		for n := range got {
-			got[n].rank = x.rank(&x.entries[got[n].i])
+			e := &x.entries[got[n].i]
+			got[n].rank, got[n].added = x.rank(e), addedOf(e)
 		}
 		slices.SortStableFunc(got, func(a, b found) int {
-			return cmp.Or(cmp.Compare(a.rank, b.rank), cmp.Compare(a.i, b.i))
+			return cmp.Or(cmp.Compare(b.added, a.added), cmp.Compare(a.rank, b.rank), cmp.Compare(a.i, b.i))
 		})
 	case MostPlayed:
 		slices.SortStableFunc(got, func(a, b found) int {
@@ -375,9 +400,22 @@ func (x *Index) Tracks(q Query) (hits []Hit, total int) {
 	hits = make([]Hit, len(got))
 	for n, f := range got {
 		e := &x.entries[f.i]
-		hits[n] = Hit{Track: e.track, Where: x.where(e)}
+		hits[n] = Hit{Track: e.track, Where: x.where(e), Added: int64(addedOf(e)) * 1000}
 	}
 	return hits, total
+}
+
+// addedOf is the earliest time any list that holds a track says it was
+// added to it: a song liked in March and downloaded in June came in March.
+// 0 is unknown.
+func addedOf(e *entry) uint32 {
+	var at uint32
+	for _, m := range e.in {
+		if m.added != 0 && (at == 0 || m.added < at) {
+			at = m.added
+		}
+	}
+	return at
 }
 
 // rank is how near the top of its lists a track is: 0 for the first of a

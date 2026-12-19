@@ -47,7 +47,26 @@ func (c *Collection) LikedIDs() []string {
 // the caller.
 func (c *Collection) SetLiked(ctx context.Context, track media.Track, liked bool) error {
 	track = c.a.asSong(track)
-	if err := c.a.library.SetLiked(track, liked); err != nil {
+	return c.afterLike(ctx, track, liked, c.a.library.SetLiked(track, liked))
+}
+
+// LikedTime is when the liked song of the track ID id was liked, in Unix
+// milliseconds, 0 where it isn't known: for a copy of a song, the song's.
+func (c *Collection) LikedTime(id string) int64 { return c.a.library.LikedTime(c.a.songID(id)) }
+
+// RestoreLiked likes a track again as an undo does, keeping the time of
+// its like (media.Track.Added) when track has one (#1249).
+func (c *Collection) RestoreLiked(ctx context.Context, track media.Track) error {
+	added := track.Added
+	track = c.a.asSong(track)
+	track.Added = added
+	return c.afterLike(ctx, track, true, c.a.library.LikeAgain(track))
+}
+
+// afterLike tells what hears of a like, once the library kept it, as err
+// says.
+func (c *Collection) afterLike(ctx context.Context, track media.Track, liked bool, err error) error {
+	if err != nil {
 		return err
 	}
 	c.a.teach(func(p *affinity.Profile) { p.Liked(track, liked) })

@@ -8,8 +8,8 @@ import (
 
 // LikeAll likes the tracks an import brings at once (#613), in their
 // order, first among the liked songs, and returns those it liked: a track
-// liked already keeps its place. Liking takes their dislikes back, as
-// SetLiked does.
+// liked already keeps its place and its time. Liking takes their dislikes
+// back, as SetLiked does, and records the time, the same for all.
 func (l *Library) LikeAll(tracks []media.Track) ([]media.Track, error) {
 	var added []media.Track
 	err := l.file.Update(func(d *Data) error {
@@ -18,9 +18,11 @@ func (l *Library) LikeAll(tracks []media.Track) ([]media.Track, error) {
 		for _, t := range d.Liked {
 			seen[t.ID] = true
 		}
+		at := l.now().UnixMilli()
 		for _, t := range tracks {
 			if !seen[t.ID] {
 				seen[t.ID] = true
+				t.Added = at
 				added = append(added, t)
 			}
 		}

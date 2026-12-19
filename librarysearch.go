@@ -7,9 +7,11 @@ package main
 // by their own index (computer.go).
 
 import (
+	"cmp"
 	"context"
 	"hash/maphash"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/egoist/mygo/i18n"
@@ -113,13 +115,17 @@ func loadedValue[T any](s *shell, key string) (T, *loaded[T]) {
 	return l.value, l
 }
 
-// hashTracks tells a list of tracks by its length and a hash of its IDs in
-// order.
+// hashTracks tells a list of tracks by its length and a hash of its IDs and
+// times added, in order.
 func (l *libraryIndex) hashTracks(tracks []media.Track) (n int, sum uint64) {
 	var h maphash.Hash
 	h.SetSeed(l.seed)
 	for _, t := range tracks {
 		h.WriteString(t.ID)
+		h.WriteByte(0)
+		// The time it was added too (#1249): a like made again moves
+		// a song to the head of its list under the same ID.
+		h.WriteString(strconv.FormatInt(t.Added, 10))
 		h.WriteByte(0)
 	}
 	return len(tracks), h.Sum64()
@@ -391,13 +397,16 @@ func (s *shell) libraryFind(q string, order libsearch.Order) *libraryFound {
 	if order == libsearch.MostPlayed {
 		query.Plays = s.svc.Collection.PlayCounts()
 	}
-	onFiles := s.computerSearch(q)
+	onFiles := s.computerSearch(q, order == libsearch.Recent)
 	have := map[string]bool{}
+	// came is when each song came, by ID, for the order Recently added.
+	came := map[string]int64{}
 	add := func(hits []libsearch.Hit) []media.Track {
 		out := make([]media.Track, 0, len(hits))
 		for _, h := range hits {
 			out = append(out, h.Track)
 			have[h.Track.ID] = true
+			came[h.Track.ID] = h.Added
 			f.where[h.Track.ID] = s.whereLine(h.Where)
 		}
 		return out
@@ -410,11 +419,22 @@ func (s *shell) libraryFind(q string, order libsearch.Order) *libraryFound {
 	f.videos = add(hits)
 	for _, t := range onFiles.Tracks {
 		if have[t.ID] {
+			// A liked file came when the earlier of its like and its file
+			// did (#1249).
+			if t.Added != 0 && (came[t.ID] == 0 || t.Added < came[t.ID]) {
+				came[t.ID] = t.Added
+			}
 			f.where[t.ID] = joinWhere(f.where[t.ID], onThisDevice())
 			continue
 		}
 		f.where[t.ID] = onThisDevice()
+		came[t.ID] = t.Added
 		f.songs = append(f.songs, t)
+	}
+	if order == libsearch.Recent {
+		// The music on this computer comes by when its files came, among
+		// the songs of the library, the undated after them all (#1249).
+		slices.SortStableFunc(f.songs, func(a, b media.Track) int { return cmp.Compare(came[b.ID], came[a.ID]) })
 	}
 	if order == libsearch.MostPlayed {
 		plays := query.Plays

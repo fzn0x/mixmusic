@@ -90,6 +90,10 @@ func retargetList(list []media.Track, to map[string]media.Track) []media.Track {
 		n, ok := to[t.ID]
 		if !ok {
 			n = t
+		} else {
+			// The song keeps the time it was liked, whatever file it
+			// became (#1249).
+			n.Added = t.Added
 		}
 		if seen[n.ID] && (ok || moved[n.ID]) {
 			continue

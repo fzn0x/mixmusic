@@ -530,10 +530,10 @@ func (a *App) takeRestored() {
 // it added.
 func (a *App) downloadAgain(l backup.DownloadList) int {
 	q := a.quality()
-	n := a.downloads.Add(l.Tracks, q)
+	n := a.downloads.AddRestored(l.Tracks, q)
 	for _, c := range l.Collections {
 		col := downloads.Collection{ID: c.ID, Kind: c.Kind, Title: c.Title, Source: c.Source, Artwork: c.Artwork, Total: c.Total}
-		n += a.downloads.AddCollection(col, c.Tracks, q)
+		n += a.downloads.AddCollectionRestored(col, c.Tracks, q)
 	}
 	return n
 }

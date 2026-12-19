@@ -41,9 +41,16 @@ func TestLocalNetworkRescan(t *testing.T) {
 	}
 	add("03 Gulls at Noon")
 	waitLocal(t, "the file added, on the timer", func() bool { return slices.Contains(localTitles(a), "03 Gulls at Noon") }, saw)
+	// settled waits out a tick that was under way, and its scan.
+	settled := func() {
+		t.Helper()
+		time.Sleep(3 * networkRescanEvery(a.settings.Get()))
+		waitLocal(t, "the end of the scan", func() bool { return !l.Status().Scanning }, func() any { return l.Status() })
+	}
 
 	// Not while the network is gone.
 	a.localScans.offline.Store(true)
+	settled()
 	add("04 Spring Rain")
 	if waitUntil(300*time.Millisecond, func() bool { return slices.Contains(localTitles(a), "04 Spring Rain") }) {
 		t.Error("a file added shows while the network is gone")
@@ -53,11 +60,14 @@ func TestLocalNetworkRescan(t *testing.T) {
 
 	// Nor once it's off.
 	st = a.settings.Get()
+	every := networkRescanEvery(st)
 	st.NetworkRescan = 0
 	if err := a.settings.Set(st); err != nil {
 		t.Fatal(err)
 	}
 	a.apply(a.settings.Get())
+	time.Sleep(3 * every)
+	waitLocal(t, "the end of the scan", func() bool { return !l.Status().Scanning }, func() any { return l.Status() })
 	add("05 High Water")
 	if waitUntil(300*time.Millisecond, func() bool { return slices.Contains(localTitles(a), "05 High Water") }) {
 		t.Error("a file added shows once the timer is off")

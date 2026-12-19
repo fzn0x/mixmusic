@@ -509,7 +509,7 @@ func TestClose(t *testing.T) {
 		t.Errorf("closing twice: %v", err)
 	}
 	// A closed client connects no more: nothing would close it again.
-	if err := c.SetActivity(context.Background(), track("Song")); !errors.Is(err, errClosed) || f.dials.Load() != 1 {
+	if err := c.SetActivity(context.Background(), track("Song")); !errors.Is(err, errClosed) || !errors.Is(err, ErrNotRunning) || f.dials.Load() != 1 {
 		t.Errorf("after Close: err = %v, %d dials, want errClosed and 1", err, f.dials.Load())
 	}
 	if err := c.Clear(context.Background()); err != nil {

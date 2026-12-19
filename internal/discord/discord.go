@@ -32,8 +32,10 @@ var errNoAppID = errors.New("discord: no application ID")
 // while it connected.
 var errInterrupted = errors.New("discord: the connection was closed")
 
-// errClosed is returned by calls of a client after Close.
-var errClosed = errors.New("discord: the client is closed")
+// errClosed is returned by SetActivity after Close; a Clear after it has
+// nothing to clear and returns nil. It is ErrNotRunning, as presence tells
+// nothing of a client it has let go.
+var errClosed = fmt.Errorf("discord: the client is closed: %w", ErrNotRunning)
 
 // Error is an error Discord answered with, such as for an unknown
 // application ID or an activity it does not take.

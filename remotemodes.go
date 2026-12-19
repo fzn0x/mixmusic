@@ -152,9 +152,10 @@ func (s *shell) bring(id, name string) {
 func broughtNote(name string, got app.HandedOver) string {
 	switch {
 	case got.Kept == 0:
-		return locales.RemoteBroughtNone(name)
+		return deviceWords(func() string { return locales.RemoteBroughtNone(name) }, func() string { return locales.RemoteBroughtNoneDevice(name) })
 	case got.Left == 0:
 		return locales.RemoteBroughtPaused(name)
 	}
-	return locales.RemoteBroughtLeft(name, got.Left, yesNo(got.CurrentLeft))
+	next := yesNo(got.CurrentLeft)
+	return deviceWords(func() string { return locales.RemoteBroughtLeft(name, got.Left, next) }, func() string { return locales.RemoteBroughtLeftDevice(name, got.Left, next) })
 }

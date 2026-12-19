@@ -37,12 +37,16 @@ var prefixes = map[Source]string{
 	SourceLocal:   "mx",
 	SourceFile:    "file",
 	SourceServer:  "srv",
+	SourceRadio:   "radio",
 }
 
 // Owned reports whether items of source are the user's own music, kept on
-// their computer or on their own server, rather than in a service's
-// catalog: MixMusic asks no service of them, as for a radio.
-func Owned(source Source) bool { return source == SourceFile || source == SourceServer }
+// their computer or on their own server, or a radio station's stream,
+// rather than in a service's catalog: MixMusic asks no service of them,
+// as for a radio.
+func Owned(source Source) bool {
+	return source == SourceFile || source == SourceServer || source == SourceRadio
+}
 
 // ErrBadID is returned for IDs that name no source.
 var ErrBadID = errors.New("media: malformed id")

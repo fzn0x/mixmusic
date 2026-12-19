@@ -30,30 +30,12 @@ func TestParseMeta(t *testing.T) {
 	}
 }
 
-func TestSplitTitle(t *testing.T) {
-	for _, c := range []struct {
-		in, artist, title string
-		ok                bool
-	}{
-		{"Daft Punk - Around the World", "Daft Punk", "Around the World", true},
-		{"  A  -  B  ", "A", "B", true},
-		{"A - B - C", "A", "B - C", true},
-		{"Station jingle", "", "", false},
-		{"A-B", "", "", false},
-		{" - B", "", "", false},
-		{"A - ", "", "", false},
-		{"", "", "", false},
-	} {
-		a, ti, ok := SplitTitle(c.in)
-		if a != c.artist || ti != c.title || ok != c.ok {
-			t.Errorf("SplitTitle(%q) = %q, %q, %v; want %q, %q, %v", c.in, a, ti, ok, c.artist, c.title, c.ok)
-		}
-	}
-}
-
 // icyBody makes a response body of audio chunks of interval bytes, a block
 // of metadata after each, as blocks give them (nil for an empty one).
 func icyBody(interval int, audio []byte, blocks []string) []byte {
+	if interval <= 0 {
+		panic("icyBody: the interval must be positive")
+	}
 	var out bytes.Buffer
 	for i := 0; len(audio) > 0; i++ {
 		n := min(interval, len(audio))

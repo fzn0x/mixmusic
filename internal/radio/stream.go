@@ -531,7 +531,15 @@ func (s *Stream) Read(b []byte) (int, error) {
 			return 0, errClosed
 		}
 		if end := s.base + int64(len(s.data)); s.pos < end {
-			n := copy(b, s.data[s.pos-s.base:])
+			avail := s.data[s.pos-s.base:]
+			// Never across the start of a new connection's bytes.
+			for _, r := range s.restarts {
+				if r > s.pos {
+					avail = avail[:min(int64(len(avail)), r-s.pos)]
+					break
+				}
+			}
+			n := copy(b, avail)
 			s.pos += int64(n)
 			s.trim()
 			told := s.reached()

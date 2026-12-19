@@ -108,19 +108,6 @@ var windows1252 = [32]rune{
 	0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x9D, 0x017E, 0x0178,
 }
 
-// SplitTitle reads what is on air as an artist and a title, as stations
-// write it, "Artist - Title". It is false when the text has no such split,
-// or an empty side: a station's own words, as its name or an ad, are not a
-// song, and scrobbling counts only songs.
-func SplitTitle(on string) (artist, title string, ok bool) {
-	artist, title, ok = strings.Cut(on, " - ")
-	artist, title = strings.TrimSpace(artist), strings.TrimSpace(title)
-	if !ok || artist == "" || title == "" {
-		return "", "", false
-	}
-	return artist, title, true
-}
-
 // icyReader passes the audio of a response that carries metadata every
 // interval bytes, and hands the blocks of metadata to onMeta.
 type icyReader struct {

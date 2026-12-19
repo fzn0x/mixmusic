@@ -177,6 +177,9 @@ type Manager struct {
 	mu  sync.Mutex
 	dir string
 	idx *index
+	// restoring is set while a backup's tracks are added, which keep
+	// the time they were first asked for (AddRestored).
+	restoring bool
 	// err is why the folder can't be used, or nil.
 	err   error
 	holds map[string]hold
@@ -500,11 +503,24 @@ func (m *Manager) wake() {
 // returns how many it added; those it holds already stay as they are,
 // but those that failed, which it tries again.
 func (m *Manager) Add(tracks []media.Track, quality string) int {
+	return m.add(tracks, quality, false)
+}
+
+// AddRestored is Add for the tracks of a backup's list of downloads, which
+// say when they were first asked for (media.Track.Added): they keep that
+// time, rather than the time of the restore (#1249).
+func (m *Manager) AddRestored(tracks []media.Track, quality string) int {
+	return m.add(tracks, quality, true)
+}
+
+func (m *Manager) add(tracks []media.Track, quality string, restored bool) int {
 	if m == nil {
 		return 0
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.restoring = restored
+	defer func() { m.restoring = false }()
 	n := 0
 	for _, t := range tracks {
 		if m.pin(t, pinTrack, quality) {
@@ -540,6 +556,9 @@ func (m *Manager) pin(t media.Track, pin, quality string) bool {
 	}
 	m.idx.Seq++
 	e := &entry{Track: t, Quality: cmp.Or(quality, "best"), Pins: []string{pin}, Seq: m.idx.Seq, Added: time.Now()}
+	if m.restoring && t.Added > 0 {
+		e.Added = time.UnixMilli(t.Added)
+	}
 	if m.opts.Language != nil {
 		if lang := m.opts.Language(); stream.ValidTrack(lang) {
 			e.Language = lang
@@ -555,7 +574,13 @@ func (m *Manager) pin(t media.Track, pin, quality string) bool {
 // longer holds that are downloaded with it, until its download is
 // removed. It returns how many tracks it added.
 func (m *Manager) AddCollection(c Collection, tracks []media.Track, quality string) int {
-	return m.collect(c, tracks, quality, false)
+	return m.collect(c, tracks, quality, false, false)
+}
+
+// AddCollectionRestored is AddCollection for a backup's list of downloads,
+// as AddRestored is of Add.
+func (m *Manager) AddCollectionRestored(c Collection, tracks []media.Track, quality string) int {
+	return m.collect(c, tracks, quality, false, true)
 }
 
 // SyncCollection downloads the tracks added to c, a collection downloaded
@@ -566,17 +591,19 @@ func (m *Manager) AddCollection(c Collection, tracks []media.Track, quality stri
 // it. A collection not downloaded stays so. It returns how many tracks it
 // added.
 func (m *Manager) SyncCollection(c Collection, tracks []media.Track, quality string) int {
-	return m.collect(c, tracks, quality, true)
+	return m.collect(c, tracks, quality, true, false)
 }
 
 // collect takes in tracks, those of the collection c, as AddCollection,
 // or, when added, as SyncCollection.
-func (m *Manager) collect(c Collection, tracks []media.Track, quality string, added bool) int {
+func (m *Manager) collect(c Collection, tracks []media.Track, quality string, added, restored bool) int {
 	if m == nil || c.ID == "" {
 		return 0
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.restoring = restored
+	defer func() { m.restoring = false }()
 	old, held := m.idx.Collections[c.ID]
 	var had map[string]bool
 	switch {

@@ -18,6 +18,16 @@ type Listing struct {
 	Collections []ListedCollection
 }
 
+// listed is the track of e with the time it was first asked for, which a
+// backup keeps, and its restore takes (AddRestored).
+func (e *entry) listed() media.Track {
+	t := e.Track
+	if !e.Added.IsZero() {
+		t.Added = e.Added.UnixMilli()
+	}
+	return t
+}
+
 // ListedCollection is a collection downloaded whole, with its tracks in
 // its order: Collection.Tracks are their IDs.
 type ListedCollection struct {
@@ -44,7 +54,7 @@ func (m *Manager) Listing() Listing {
 	}
 	slices.SortFunc(own, func(a, b *entry) int { return cmp.Compare(a.Seq, b.Seq) })
 	for _, e := range own {
-		l.Tracks = append(l.Tracks, e.Track)
+		l.Tracks = append(l.Tracks, e.listed())
 	}
 	for _, c := range m.idx.Collections {
 		lc := ListedCollection{Collection: *c}
@@ -52,7 +62,7 @@ func (m *Manager) Listing() Listing {
 		lc.Art = ""
 		for _, id := range c.Tracks {
 			if e, ok := m.idx.Tracks[id]; ok {
-				lc.Items = append(lc.Items, e.Track)
+				lc.Items = append(lc.Items, e.listed())
 			}
 		}
 		l.Collections = append(l.Collections, lc)

@@ -40,3 +40,38 @@ func TestMergeKeepsTheEarlierDownloadTime(t *testing.T) {
 		t.Errorf("the merged time is %v, want %v", got, early)
 	}
 }
+
+// TestRestoredDownloadsKeepTheirTime: a backup's list says when each track
+// was first asked for, and downloading it again into a fresh folder keeps
+// that time, where Add stamps the moment.
+func TestRestoredDownloadsKeepTheirTime(t *testing.T) {
+	old := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	src := open(t, t.TempDir(), Options{Fetcher: &fetcher{}})
+	src.Add([]media.Track{yt("aaaaaaaaaaa", "One")}, "best")
+	src.AddCollection(Collection{ID: "playlist:p", Kind: "playlist"}, []media.Track{yt("bbbbbbbbbbb", "Two")}, "best")
+	src.mu.Lock()
+	for _, e := range src.idx.Tracks {
+		e.Added = old
+	}
+	src.mu.Unlock()
+	l := src.Listing()
+	if len(l.Tracks) != 1 || l.Tracks[0].Added != old.UnixMilli() || len(l.Collections) != 1 || l.Collections[0].Items[0].Added != old.UnixMilli() {
+		t.Fatalf("the listing holds %+v", l)
+	}
+
+	fresh := open(t, t.TempDir(), Options{Fetcher: &fetcher{}})
+	fresh.AddRestored(l.Tracks, "best")
+	fresh.AddCollectionRestored(Collection{ID: "playlist:p", Kind: "playlist"}, l.Collections[0].Items, "best")
+	fresh.Add([]media.Track{yt("ccccccccccc", "Three")}, "best")
+	fresh.mu.Lock()
+	defer fresh.mu.Unlock()
+	for id, e := range fresh.idx.Tracks {
+		restored := id != "yt:ccccccccccc"
+		if restored != e.Added.Equal(old) {
+			t.Errorf("%s was added at %v, restored %v", id, e.Added, restored)
+		}
+	}
+	if fresh.restoring {
+		t.Error("restoring stayed on")
+	}
+}

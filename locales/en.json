@@ -7666,6 +7666,10 @@
   "@floatingLyricsAboutGnome": {
     "description": "The description of the Floating lyrics switch in Settings › Desktop on GNOME under Wayland, which has no layer shell: the usual text, and that other windows can cover the strip."
   },
+  "floatingLyricsAboutMenuBar": "While a track is loaded, the words sung show in a see-through strip above your other windows, also while MixMusic is in the menu bar. Drag the strip to move it, and its edges to resize it.",
+  "@floatingLyricsAboutMenuBar": {
+    "description": "The description of the Floating lyrics switch in Settings › Desktop on macOS, where MixMusic's icon is in the menu bar, not a tray."
+  },
   "floatingLyricsBackdrop": "Backdrop opacity",
   "@floatingLyricsBackdrop": {
     "description": "A row under Floating lyrics in Settings › Desktop, and the label of a slider in the floating lyrics' toolbar: how opaque the dark backdrop behind their words is, from 0% (only the words show) to 100%."
@@ -18044,6 +18048,18 @@
   "shellLost": "Lost",
   "shellLostWhy": "This page isn't one of MixMusic's.",
   "shellNothingHere": "Nothing lives here",
+  "shellOpenNoAppComputer": "No app on this computer opens web pages.",
+  "@shellOpenNoAppComputer": {
+    "description": "The toast when a web page doesn't open on a computer: no app there opens web pages."
+  },
+  "shellOpenNoAppDevice": "No app on this device opens web pages.",
+  "@shellOpenNoAppDevice": {
+    "description": "The toast when a web page doesn't open on a phone, a tablet or a TV: no app on the device opens web pages, as on a TV with no browser."
+  },
+  "shellOpenNotWebPage": "Only web pages open from here.",
+  "@shellOpenNotWebPage": {
+    "description": "The toast when an address that isn't a web page, as one that starts with ftp: or mailto:, is asked to open from a button or a menu."
+  },
   "shellTitleHome": "Home",
   "shellTitleSearch": "Search",
   "shellToastAsAccount": "play as your account",
@@ -20488,7 +20504,7 @@
       }
     }
   },
-  "updatesReplaceArchive": "Put {file} and install.sh side by side, then run sh install.sh. Your library and settings stay.",
+  "updatesReplaceArchive": "Put the release's install.sh beside {file}, then run sh install.sh. Your library and settings stay.",
   "@updatesReplaceArchive": {
     "description": "On Linux, installed from the release's tarball or with install.sh: how the new version's tarball, the file named {file}, replaces this copy, with the release's install.sh beside it.",
     "placeholders": {
@@ -20536,9 +20552,9 @@
       }
     }
   },
-  "updatesReplaceTv": "Download {file} on another device from the address below or by scanning the code, copy it to this TV with a USB drive or adb install, and open it there to install over this copy. Your library and settings stay.",
+  "updatesReplaceTv": "Download {file} on another device from the address below or by scanning the code, copy it to this TV, then install it with a file manager that installs apps, or with adb install from a computer. It installs over this copy. Your library and settings stay.",
   "@updatesReplaceTv": {
-    "description": "On the TV build for Android TV and Google TV: how the new version's APK, the file named {file}, reaches the TV that has no browser: downloaded on another device from the address and QR code shown below, copied over and opened on the TV.",
+    "description": "On the TV build for Android TV and Google TV: how the new version's APK, the file named {file}, reaches the TV that has no browser: downloaded on another device from the address and QR code shown below, copied over, and installed with a file manager that installs apps or adb install.",
     "placeholders": {
       "file": {
         "type": "String"

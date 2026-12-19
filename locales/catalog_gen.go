@@ -23860,6 +23860,22 @@ func (msgs Messages) FloatingLyricsAboutGnome() string {
 	return Catalog.Format(msgs.locale, "floatingLyricsAboutGnome", nil)
 }
 
+// FloatingLyricsAboutMenuBar says "While a track is loaded, the words sung show in a see-through strip above your other windows, also while MixMusic is …"
+// in the language the app shows.
+//
+// The description of the Floating lyrics switch in Settings › Desktop on
+// macOS, where MixMusic's icon is in the menu bar, not a tray.
+func FloatingLyricsAboutMenuBar() string { return In(i18n.Locale()).FloatingLyricsAboutMenuBar() }
+
+// FloatingLyricsAboutMenuBar says "While a track is loaded, the words sung show in a see-through strip above your other windows, also while MixMusic is …"
+// in the language of msgs.
+//
+// The description of the Floating lyrics switch in Settings › Desktop on
+// macOS, where MixMusic's icon is in the menu bar, not a tray.
+func (msgs Messages) FloatingLyricsAboutMenuBar() string {
+	return Catalog.Format(msgs.locale, "floatingLyricsAboutMenuBar", nil)
+}
+
 // FloatingLyricsBackdrop says "Backdrop opacity"
 // in the language the app shows.
 //
@@ -54802,6 +54818,54 @@ func (msgs Messages) ShellNothingHere() string {
 	return Catalog.Format(msgs.locale, "shellNothingHere", nil)
 }
 
+// ShellOpenNoAppComputer says "No app on this computer opens web pages."
+// in the language the app shows.
+//
+// The toast when a web page doesn't open on a computer: no app there opens
+// web pages.
+func ShellOpenNoAppComputer() string { return In(i18n.Locale()).ShellOpenNoAppComputer() }
+
+// ShellOpenNoAppComputer says "No app on this computer opens web pages."
+// in the language of msgs.
+//
+// The toast when a web page doesn't open on a computer: no app there opens
+// web pages.
+func (msgs Messages) ShellOpenNoAppComputer() string {
+	return Catalog.Format(msgs.locale, "shellOpenNoAppComputer", nil)
+}
+
+// ShellOpenNoAppDevice says "No app on this device opens web pages."
+// in the language the app shows.
+//
+// The toast when a web page doesn't open on a phone, a tablet or a TV: no
+// app on the device opens web pages, as on a TV with no browser.
+func ShellOpenNoAppDevice() string { return In(i18n.Locale()).ShellOpenNoAppDevice() }
+
+// ShellOpenNoAppDevice says "No app on this device opens web pages."
+// in the language of msgs.
+//
+// The toast when a web page doesn't open on a phone, a tablet or a TV: no
+// app on the device opens web pages, as on a TV with no browser.
+func (msgs Messages) ShellOpenNoAppDevice() string {
+	return Catalog.Format(msgs.locale, "shellOpenNoAppDevice", nil)
+}
+
+// ShellOpenNotWebPage says "Only web pages open from here."
+// in the language the app shows.
+//
+// The toast when an address that isn't a web page, as one that starts with
+// ftp: or mailto:, is asked to open from a button or a menu.
+func ShellOpenNotWebPage() string { return In(i18n.Locale()).ShellOpenNotWebPage() }
+
+// ShellOpenNotWebPage says "Only web pages open from here."
+// in the language of msgs.
+//
+// The toast when an address that isn't a web page, as one that starts with
+// ftp: or mailto:, is asked to open from a button or a menu.
+func (msgs Messages) ShellOpenNotWebPage() string {
+	return Catalog.Format(msgs.locale, "shellOpenNotWebPage", nil)
+}
+
 // ShellTitleHome says "Home"
 // in the language the app shows.
 func ShellTitleHome() string { return In(i18n.Locale()).ShellTitleHome() }
@@ -62126,7 +62190,7 @@ func (msgs Messages) UpdatesReplaceAppImage(file string) string {
 	return Catalog.Format(msgs.locale, "updatesReplaceAppImage", map[string]any{"file": file})
 }
 
-// UpdatesReplaceArchive says "Put {file} and install.sh side by side, then run sh install.sh. Your library and settings stay."
+// UpdatesReplaceArchive says "Put the release's install.sh beside {file}, then run sh install.sh. Your library and settings stay."
 // in the language the app shows.
 //
 // On Linux, installed from the release's tarball or with install.sh: how
@@ -62134,7 +62198,7 @@ func (msgs Messages) UpdatesReplaceAppImage(file string) string {
 // with the release's install.sh beside it.
 func UpdatesReplaceArchive(file string) string { return In(i18n.Locale()).UpdatesReplaceArchive(file) }
 
-// UpdatesReplaceArchive says "Put {file} and install.sh side by side, then run sh install.sh. Your library and settings stay."
+// UpdatesReplaceArchive says "Put the release's install.sh beside {file}, then run sh install.sh. Your library and settings stay."
 // in the language of msgs.
 //
 // On Linux, installed from the release's tarball or with install.sh: how
@@ -62230,22 +62294,22 @@ func (msgs Messages) UpdatesReplaceRpm(file string) string {
 	return Catalog.Format(msgs.locale, "updatesReplaceRpm", map[string]any{"file": file})
 }
 
-// UpdatesReplaceTv says "Download {file} on another device from the address below or by scanning the code, copy it to this TV with a USB drive…"
+// UpdatesReplaceTv says "Download {file} on another device from the address below or by scanning the code, copy it to this TV, then install it…"
 // in the language the app shows.
 //
 // On the TV build for Android TV and Google TV: how the new version's APK,
 // the file named {file}, reaches the TV that has no browser: downloaded on
-// another device from the address and QR code shown below, copied over and
-// opened on the TV.
+// another device from the address and QR code shown below, copied over, and
+// installed with a file manager that installs apps or adb install.
 func UpdatesReplaceTv(file string) string { return In(i18n.Locale()).UpdatesReplaceTv(file) }
 
-// UpdatesReplaceTv says "Download {file} on another device from the address below or by scanning the code, copy it to this TV with a USB drive…"
+// UpdatesReplaceTv says "Download {file} on another device from the address below or by scanning the code, copy it to this TV, then install it…"
 // in the language of msgs.
 //
 // On the TV build for Android TV and Google TV: how the new version's APK,
 // the file named {file}, reaches the TV that has no browser: downloaded on
-// another device from the address and QR code shown below, copied over and
-// opened on the TV.
+// another device from the address and QR code shown below, copied over, and
+// installed with a file manager that installs apps or adb install.
 func (msgs Messages) UpdatesReplaceTv(file string) string {
 	return Catalog.Format(msgs.locale, "updatesReplaceTv", map[string]any{"file": file})
 }

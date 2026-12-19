@@ -46,7 +46,7 @@ func (s *shell) japanese(ly lyrics.Lyrics) bool {
 }
 
 // romajiKey is the key fetch keeps the romaji of a track's lyrics under.
-func romajiKey(t media.Track) string { return "lyrics-romaji:" + t.ID }
+func romajiKey(t media.Track) string { return "lyrics-romaji:" + lyricsTrackKey(t) }
 
 // lyricsRomaji returns the lines of Japanese lyrics in romaji, made once,
 // nil until they are, and the romaji of the words of each line synced word

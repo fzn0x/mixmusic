@@ -272,3 +272,23 @@ func TestDislikingWhatPlaysLeavesAStation(t *testing.T) {
 		t.Errorf("a toast or a rating: %d toasts", len(s.actionToasts)-toasts)
 	}
 }
+
+// TestTranslationsOfAStationAreKeptBySong has the translation, romaji and
+// romanization of the lyrics of a station's songs kept apart, so that a
+// song's does not show for the next when both have as many lines (#924).
+func TestTranslationsOfAStationAreKeptBySong(t *testing.T) {
+	st := testStations[0]
+	a, b := st.OnAir("Miles Davis - So What"), st.OnAir("John Coltrane - Naima")
+	for name, key := range map[string]func(media.Track) string{
+		"translation": func(t media.Track) string { return translationKey(t, "fr") },
+		"romaji":      romajiKey,
+		"romanized":   func(t media.Track) string { return romanizedKey(t, "ru") },
+	} {
+		if key(a) == key(b) {
+			t.Errorf("the %s of two songs of one station share %q", name, key(a))
+		}
+	}
+	if translationKey(testTracks[0], "fr") != "lyrics-translation:"+testTracks[0].ID+":fr" {
+		t.Error("a song's translation key changed")
+	}
+}

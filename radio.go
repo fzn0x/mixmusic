@@ -341,9 +341,13 @@ func (s *shell) radioTrackMenu(m *ui.Menu, t media.Track, queued int) {
 // lyricsKey is what the lyrics of a track are kept by in the window: its
 // ID, and, for a station, the song on air too, as the station's ID stays
 // the same while its songs change (#924).
-func lyricsKey(t media.Track) string {
+func lyricsKey(t media.Track) string { return "lyrics:" + lyricsTrackKey(t) }
+
+// lyricsTrackKey is the track as what is kept of its lyrics names it: the
+// translation, the romaji, the place they were scrolled to.
+func lyricsTrackKey(t media.Track) string {
 	if t.Source == media.SourceRadio && t.Album != nil {
-		return "lyrics:" + t.ID + "\x00" + trackLine2(t)
+		return t.ID + "\x00" + trackLine2(t)
 	}
-	return "lyrics:" + t.ID
+	return t.ID
 }

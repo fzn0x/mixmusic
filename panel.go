@@ -539,8 +539,8 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 		return
 	}
 	ly := l.value
-	if ls.track != t.ID {
-		ls.track, ls.panel.scrolled, ls.page.scrolled, ls.stage.scrolled = t.ID, -1, -1, -1
+	if ls.track != lyricsTrackKey(t) {
+		ls.track, ls.panel.scrolled, ls.page.scrolled, ls.stage.scrolled = lyricsTrackKey(t), -1, -1, -1
 		ls.full.scrolled = -1
 	}
 	synced := ly.Synced && !s.set.LyricsPlain

@@ -25,6 +25,19 @@ bun run dev
 Development builds keep their data apart from an installed MixMusic, under
 the name `MixMusic Dev`.
 
+A copy you build has no Discord application of MixMusic's: Discord's
+Developer Terms keep an application's ID out of open-source code, so only
+the release's builds link one in, from the `DISCORD_APP_ID` secret (see
+[Signing and Homebrew](#signing-and-homebrew)). Your copy shows nothing on
+Discord until you paste the ID of an application of your own in Settings ›
+Desktop, as [docs/desktop.md](docs/desktop.md#your-own-discord-application)
+tells. To link yours into a build instead, set `DISCORD_APP_ID` to its ID
+for `.github/scripts/build.sh` or `.github/scripts/android-build.sh`,
+which pass it on as
+`MYGO_LDFLAGS="-X github.com/fzn0x/mixmusic/internal/settings.DefaultDiscordAppID=<ID>"`;
+`bun run build` takes that `MYGO_LDFLAGS` as it is, and `bun run dev` none.
+Never commit an application's ID.
+
 For phones and tablets, `bunx mygo doctor` says which tools a computer
 has, and how to get those it lacks. On any system with the Android SDK,
 its NDK and a JDK from 17 on, `bun run dev -- -platform android` runs
@@ -280,6 +293,7 @@ workflow.
 | `ANDROID_KEY_PASSWORD` | the key's own password, if it has one apart from the keystore's |
 | `HOMEBREW_TAP_TOKEN` | a token that can write to `fzn0x/homebrew-tap` |
 | `AUR_SSH_PRIVATE_KEY` | the private SSH key of the AUR account that maintains `mixmusic-bin` |
+| `DISCORD_APP_ID` | the ID of MixMusic's Discord application, which the release's and the beta's builds link in, as Discord's status names it; the release stops without it |
 
 What only the maintainer can do, once:
 
@@ -376,6 +390,21 @@ What only the maintainer can do, once:
    few countries, not APKs from a release page; Google plans to widen it
    in 2027.
 
+6. **Discord.** The status on Discord names MixMusic's Discord
+   application, whose ID the source never holds (Discord's Developer
+   Terms, 2(d)). Copy the **Application ID** from its General Information
+   page in Discord's
+   [developer portal](https://discord.com/developers/applications), then:
+
+   ```sh
+   gh secret set DISCORD_APP_ID
+   ```
+
+   `.github/scripts/discordapp.sh` links it into every build of the
+   release and the beta. A release stops without it, as its apps would
+   show nothing on Discord; a dry run says so in a notice and builds
+   without it.
+
 The first signed release: check on a Mac and on Windows that it opens
 without a warning, and that `brew install`, `brew upgrade` and
 `brew uninstall` work, and on Arch that `yay -S mixmusic-bin` installs a
@@ -398,7 +427,8 @@ gh workflow run beta.yml -f ref=<branch, tag or commit>
 [beta.yml](.github/workflows/beta.yml) builds the phone APKs as the release
 does, signed with the same upload key (`ANDROID_KEYSTORE` and
 `ANDROID_KEYSTORE_PASSWORD`, see [Signing and Homebrew](#signing-and-homebrew)),
-so a beta installs over the app and keeps its data. It publishes a GitHub
+so a beta installs over the app and keeps its data, and with MixMusic's
+Discord application (`DISCORD_APP_ID`). It publishes a GitHub
 pre-release tagged `beta-<date>-<short commit>`, never marked Latest, with
 the APKs, SHA256SUMS and notes that name the ref, the commit and the pull
 requests since the latest release. The tag doesn't start the release
@@ -581,7 +611,9 @@ changes, and weekly. After a change of `go.mod` or `go.sum`, run
 again; the workflow fails until it's current. Its
 [README](packaging/flathub/README.md) tells what the build needs, why it
 asks for each permission, and how MixMusic is submitted to Flathub and
-kept up to date there.
+kept up to date there. Flathub builds without the repository's secrets,
+so its copy has no Discord application of MixMusic's: Discord shows what
+plays once the user pastes the ID of their own.
 
 ## Reports
 

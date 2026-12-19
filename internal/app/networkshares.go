@@ -286,7 +286,8 @@ func (a *App) checkShare(ctx context.Context, address, user, password string) (s
 	}
 	found, err := try(u.String())
 	kind := settings.ShareWebDAV
-	if (errors.Is(err, webdav.ErrNotWebDAV) || errors.Is(err, webdav.ErrNotFound)) && user != "" && !strings.Contains(u.Path, "/remote.php/") {
+	if (errors.Is(err, webdav.ErrNotWebDAV) || errors.Is(err, webdav.ErrNotFound) || errors.Is(err, webdav.ErrRefused)) &&
+		user != "" && !strings.Contains(u.Path, "/remote.php/") {
 		// A Nextcloud's own address: the user's files there.
 		if addr, nerr := try(nextcloudFiles(u, user)); nerr == nil || !errors.Is(nerr, webdav.ErrNotWebDAV) && !errors.Is(nerr, webdav.ErrNotFound) {
 			found, err = addr, nerr

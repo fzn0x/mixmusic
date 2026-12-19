@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/audio"
+	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -186,6 +187,17 @@ func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Sourc
 	st := a.settings.Get()
 	info := TrackInfo{Plays: PlaysEngine, Playing: now != nil, EvenLoudness: st.Loudness, Levelling: st.Normalize,
 		LoudnessLevel: float64(st.LoudnessLevel)}
+	if t.Source == media.SourceFile && localfiles.IsShareTrack(t.ID) {
+		// A file of a network share streams from it, unless the offline
+		// cache holds it (#925).
+		if e, ok := a.shareEntry(t.ID); ok && a.cache != nil {
+			if p, _, ok := a.cache.Find(shareCacheKey(e)); ok {
+				info.File = readTrackFile(FileCache, p, true)
+			}
+		}
+		info.engine(a, now)
+		return info, ctx.Err()
+	}
 	if t.Source == media.SourceFile {
 		path, ok := a.localFiles.FileOf(t.ID)
 		if !ok {

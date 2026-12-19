@@ -393,6 +393,14 @@
     "/home/me/Music/Albums",
     "/media/me/Records"
   ],
+  "networkShares": [
+    {
+      "id": "0123456789abcdef",
+      "kind": "nextcloud",
+      "address": "https://cloud.example.com/remote.php/dav/files/alice/",
+      "user": "alice"
+    }
+  ],
   "leftOutFolders": [
     "/home/me/Music/Albums/Samples"
   ],

@@ -82,7 +82,7 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 		return p.a.prepareRadio(ctx, track)
 	}
 	if track.Source == media.SourceFile {
-		return p.a.prepareFile(track)
+		return p.a.prepareFile(ctx, track)
 	}
 	// A plugin's source of music plays in the engine, or from its
 	// recording (#918).
@@ -140,7 +140,7 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 		return p.a.prepareRadio(ctx, track)
 	}
 	if track.Source == media.SourceFile {
-		return p.a.prepareFile(track)
+		return p.a.prepareFile(ctx, track)
 	}
 	if src, ok := p.a.ownSource(ctx, track); ok {
 		return src, nil

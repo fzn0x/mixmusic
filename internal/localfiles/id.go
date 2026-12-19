@@ -21,9 +21,22 @@ const (
 
 var b64 = base64.RawURLEncoding
 
-// TrackID returns the ID of the track of the file at path.
+// TrackID returns the ID of the track of the file at path: of a file of a
+// network share, one of its own (share.go).
 func TrackID(path string) string {
+	if IsShare(path) {
+		return shareTrackID(filepath.Clean(path))
+	}
 	return media.ID(media.SourceFile, b64.EncodeToString([]byte(filepath.Clean(path))))
+}
+
+// filePathOf returns the path of the file of a track's ID, of the
+// computer or of a share.
+func filePathOf(id string) (string, bool) {
+	if p, ok := SharePathOf(id); ok {
+		return p, true
+	}
+	return PathOf(id)
 }
 
 // PathOf returns the path of the file of a local track's ID, and false

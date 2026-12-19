@@ -234,6 +234,75 @@
   One asked for while a scan runs is dropped, so scans longer than the
   timer don't follow each other without end; a scan of them all reads
   those folders too.
+- **Network shares** (`internal/webdav`, `internal/localfiles/share.go`,
+  `networkshares.go` and `shareplay.go` in `internal/app`, #925): a
+  WebDAV folder, as a Nextcloud's files, read without the system
+  mounting it. `internal/webdav` is a client of `net/http` and
+  `encoding/xml` alone: `List` is a PROPFIND of depth 1 (size, time of
+  change, ETag, folder or file), `Stat` one of depth 0, and a `File`
+  reads by ranged GETs of 256 KiB blocks, the next one ahead when read in
+  order, the last eight kept, so tags, covers and lengths fetch a file's
+  head and tail alone. It trusts no answer: certificates are verified,
+  the sign-in goes to the folder's host alone, a redirect to another host
+  or from https to http isn't followed (a PROPFIND's is followed by hand,
+  as Go would turn it into a GET), XML with a DTD or nested past 32 is
+  refused, a listing is bounded (32 MiB, 50,000 items), and an item named
+  beyond the folder, of another host, or with `.` or `..` in its path
+  isn't one. Each share of the settings' `networkShares` (its ID, kind,
+  address and user) is a music folder of its own, `share:<id>`, which
+  `musicFolders` adds on computers; its files' paths are
+  `share:<id>/<path>` with the system's separators, so the views and the
+  folders hold them as files, with an `Entry.ETag` beside the size and
+  time that tell a scan what changed. `Index.SetShares` gives the index
+  each share (`localfiles.Share`: Stat, List, Open), which a scan walks
+  (`walkShare`, bounded to 64 folders deep and 250,000 items) and reads
+  through (`readShareFile`): a read the network breaks leaves the entry
+  as it was, to be read again, not skipped as broken. A share that doesn't
+  answer, refuses the sign-in or lost its folder is its folder's
+  `Problem`, as an unplugged drive is, and its tracks stay, missing. The
+  Watcher takes a share as a folder on a network drive, unwatched, looked
+  at by a PROPFIND, so the timer and `ScanSome` serve it. Its tracks'
+  IDs are `file:share:<path>`, the path with slashes in base64, so
+  `PathOf` passes over them, and with it the ~20 callers that edit, show,
+  measure, cast or export a file; the songs with copies, `Match` and
+  `Unmeasured` leave them out. They play at `stream:share/<native>`
+  (`openShareFile`): from the offline cache, by `stream.TrackKey` of the
+  share, the path and the ETag (else the size and time), else through
+  `sources.Reader`, the music server's, which keeps the whole file for
+  the cache once read from its start; a file the cache leaves out as long
+  (`stream.Long`), or whose size the share didn't tell, plays from a
+  `webdav.File`, a part at a time. Neither is `audio.Local`,
+  so a failed read is the network's. `prepareShareFile` fails a share
+  that doesn't answer with a `player.SourceDown`, so the queue passes over
+  its uncached tracks, and while offline with `player.ErrOffline`, unless
+  its host is of the local network (`shareConn.onLAN`) and it answers a
+  look, which `playsOffline` counts while offline alone, so online a
+  failure is the network's, which the player retries; a share whose last
+  scan failed is looked at once as a track of it is prepared, and one that
+  answers plays and is scanned (`ScanSome`). `LocalFiles.Missing` and
+  `playsOffline` count a cached file as there. A share that refused the
+  sign-in isn't asked again by a timed scan or the timer's look
+  (`Index.refused`), until it's given again (`SetShares`, as a password
+  changed) or a scan of all the folders asks, as its row tells
+  (`computerShareRefusedProblem`). The problems name their
+  cause (`ProblemCertificate`, `ProblemRedirect`, `ProblemPlain`), which
+  `ShareProblemWords` words with the share's host. The password is in the
+  credential store under `network-share-<id>`, read once a scan needs it
+  (`shareConn.client`), rewritten alone by `SetSharePassword` while the
+  share is still the settings' (saved outside the shares' lock, as the
+  store may ask the user, and cleared again for a share taken out
+  meanwhile), and cleared once `followShares` sees its
+  ID leave the settings, as on a reset; a backup's restore keeps this
+  computer's shares. A share of plain http has a transport of its own
+  (`shareTransport`): no proxy, and a dial that resolves the host for each
+  connection and dials only its private addresses (`listenbrainz.LocalAddr`),
+  of the version of IP set, with the dial's 30 s timeout, failing with
+  `errSharePlain` when it has none. So the password goes to no address
+  outside a local network, nor to a proxy; a device of another local
+  network that answers to the name or the address still can receive it,
+  which https alone prevents. Nextcloud's files are found at
+  `remote.php/dav/files/<user>/`, else at `remote.php/webdav/`, which
+  names no user, for a sign-in by another name than the user's ID.
 - **`internal/downloads`** keeps the tracks the user downloads, apart from
   the offline cache: a folder of their audio (`audio/<video id>.webm`, or
   `.m4a` for a track YouTube has only in AAC) and covers (`art/`), with

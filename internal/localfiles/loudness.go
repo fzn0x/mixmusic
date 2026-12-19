@@ -271,7 +271,9 @@ func (x *Index) Unmeasured() []string {
 	x.mu.Lock()
 	var todo []Entry
 	for _, e := range x.entries {
-		if e.Skipped == "" && e.Gain == nil {
+		// A file of a network share isn't fetched whole to be measured:
+		// its tags tell its loudness, or nothing does.
+		if e.Skipped == "" && e.Gain == nil && !IsShare(e.Path) {
 			todo = append(todo, e)
 		}
 	}

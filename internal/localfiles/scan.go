@@ -5,7 +5,6 @@ import (
 	"errors"
 	"io/fs"
 	"log"
-	"os"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -108,11 +107,11 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 			status[i].Path = root
 			continue
 		}
-		if _, err := os.Stat(root); err != nil {
-			status[i].Problem = problemOf(err)
+		if err := x.lookAt(ctx, root, some == nil); err != nil {
+			status[i].Problem = problemAt(root, err)
 			continue
 		}
-		if j := slices.IndexFunc(folders[:i], func(o string) bool { return sameFolder(o, root) }); j >= 0 && status[j].Problem == "" {
+		if j := slices.IndexFunc(folders[:i], func(o string) bool { return !IsShare(o) && !IsShare(root) && sameFolder(o, root) }); j >= 0 && status[j].Problem == "" {
 			same[i] = j
 			continue
 		}
@@ -121,7 +120,7 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 			return ctx.Err()
 		}
 		if err != nil {
-			status[i].Problem = problemOf(err)
+			status[i].Problem = problemAt(root, err)
 			x.mu.Lock()
 			x.found -= len(w.files)
 			x.mu.Unlock()
@@ -133,31 +132,35 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 	}
 	x.changed()
 
-	// The files read again: those new or changed, and those whose cover
-	// the cache lost.
+	// The files read again: those new or changed, a file of a share by
+	// its ETag too, and those whose cover the cache lost.
 	x.mu.Lock()
 	old := x.entries
 	x.mu.Unlock()
 	var todo []found
 	for _, f := range files {
 		e, ok := old[f.path]
-		if !ok || e.Size != f.info.Size() || e.Modified != f.info.ModTime().UnixNano() || !x.hasArt(e.Art) {
+		if !ok || e.Size != f.info.Size() || e.Modified != f.info.ModTime().UnixNano() || e.ETag != etagOf(f.info) || !x.hasArt(e.Art) {
 			todo = append(todo, f)
 		}
 	}
 	read := x.readAll(ctx, todo)
+	x.mu.Lock()
+	x.shareCovers = nil
+	x.mu.Unlock()
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
 	stamp(read, old, x.now())
-	// A drive unplugged while the scan read it isn't there at its end:
-	// what the scan found of it doesn't count.
+	// A drive unplugged while the scan read it, or a share that stopped
+	// answering, isn't there at its end: what the scan found of it
+	// doesn't count.
 	for i := range status {
 		if _, ok := passed[i]; ok || status[i].Problem != "" {
 			continue
 		}
-		if _, err := os.Stat(status[i].Path); err != nil {
-			status[i].Problem, status[i].Unread = problemOf(err), nil
+		if err := x.lookAt(ctx, status[i].Path, some == nil); err != nil {
+			status[i].Problem, status[i].Unread = problemAt(status[i].Path, err), nil
 		}
 	}
 	seen := map[string]bool{}
@@ -220,6 +223,7 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 	still := some != nil && len(read) == 0 && len(next) == len(old) && len(gone) == len(x.gone) &&
 		reflect.DeepEqual(status, x.folders)
 	x.entries, x.folders = next, status
+	x.keepRefusedLocked(status)
 	x.gone, x.stats = gone, map[string]stat{}
 	if !still {
 		x.version++
@@ -253,7 +257,10 @@ type walked struct {
 // err is why root itself can't be read.
 func (x *Index) walkFolder(ctx context.Context, i int, root string, left map[string]bool) (w walked, err error) {
 	walk := x.walk
-	if walk == nil {
+	switch {
+	case IsShare(root):
+		walk = func(root string, fn fs.WalkDirFunc) error { return x.walkShare(ctx, root, fn) }
+	case walk == nil:
 		walk = WalkRoot
 	}
 	unread := map[string]bool{}
@@ -378,9 +385,11 @@ func (x *Index) readAll(ctx context.Context, files []found) map[string]Entry {
 		go func() {
 			defer wg.Done()
 			for f := range work {
-				e := x.readFile(f.path, f.info)
+				e, ok := x.readAny(ctx, f)
 				mu.Lock()
-				out[f.path] = e
+				if ok {
+					out[f.path] = e
+				}
 				mu.Unlock()
 				x.mu.Lock()
 				x.read++
@@ -404,6 +413,15 @@ func (x *Index) readAll(ctx context.Context, files []found) map[string]Entry {
 	close(work)
 	wg.Wait()
 	return out
+}
+
+// readAny reads the file f, of the computer or of a share: false when a
+// share failed as it was read, which leaves the file as it was.
+func (x *Index) readAny(ctx context.Context, f found) (Entry, bool) {
+	if IsShare(f.path) {
+		return x.readShareFile(ctx, f.path, f.info)
+	}
+	return x.readFile(f.path, f.info), true
 }
 
 // within reports whether path is in the folder root, or below it.

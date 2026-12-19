@@ -49,9 +49,11 @@ type views struct {
 	addedMs []int64
 	// folders are the folders of the tracks (folders.go), made of shown,
 	// the entries the views show, up to roots, the music folders, when
-	// first asked for.
+	// first asked for; names are the names of the shares' folders, by
+	// their paths.
 	shown       []Entry
 	roots       []string
+	names       map[string]string
 	foldersOnce sync.Once
 	folders     *folderTree
 }
@@ -82,6 +84,7 @@ func (x *Index) view() *views {
 	for _, f := range x.folders {
 		v.roots = append(v.roots, f.Path)
 	}
+	v.names = x.shareNamesLocked()
 	shown := make(map[string]bool, len(entries))
 	for _, e := range entries {
 		shown[e.Path] = true

@@ -399,7 +399,7 @@ func settingsHere(dataDir, files string, withSettings, withAddons bool) (bool, e
 
 // KeepLocal returns s, settings from a backup, with the values of here,
 // this computer's settings, of those that belong to it: the folders of
-// downloads, music and backups, yt-dlp and the JavaScript runtime, and
+// downloads, music and backups, the network shares, yt-dlp and the JavaScript runtime, and
 // whether Home's offer of a missing yt-dlp was dismissed, the colour file, the output device and the Spotify device, the network
 // settings (the proxy, the version of IP and DNS over HTTPS: a computer's
 // proxy, as 127.0.0.1:7890, would govern a phone with no row to undo it,
@@ -420,6 +420,9 @@ func keepDevice(s, here settings.Settings) settings.Settings {
 	s.CacheFolder, s.CacheWithDownloads = here.CacheFolder, here.CacheWithDownloads
 	s.DownloadsFolder = here.DownloadsFolder
 	s.MusicFolders = slices.Clone(here.MusicFolders)
+	// A network share's password is in this computer's credential store
+	// alone (#925).
+	s.NetworkShares = slices.Clone(here.NetworkShares)
 	s.BackupFolder = here.BackupFolder
 	s.YTDLPPath, s.JSRuntime = here.YTDLPPath, here.JSRuntime
 	// Whether yt-dlp is missing is this computer's, as its path, and so

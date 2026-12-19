@@ -116,6 +116,48 @@ func TestRestoreRowNamesNoPhoneOnATablet(t *testing.T) {
 	}
 }
 
+// TestUndoDialogSaysTheDevice has the Undo confirmation dialog tell a
+// phone, a tablet or a TV not to expect a restart, where a computer says
+// MixMusic restarts (#1401).
+func TestUndoDialogSaysTheDevice(t *testing.T) {
+	for _, tc := range backupDeviceCases {
+		t.Run(tc.name, func(t *testing.T) {
+			defer func(was bool) { onPhone = was }(onPhone)
+			onPhone = tc.phone
+			s := newTestShell(t)
+			tt := testerOf(t, s, 390, 4000)
+			show(s, tt, backupSettingsPath(tc.phone))
+			s.backups.undoing = true
+			tt.Frame()
+			body, btn := locales.BackupUndoConfirm(), locales.BackupUndoGo()
+			otherBody, otherBtn := locales.BackupUndoConfirmDevice(), locales.BackupUndoGoDevice()
+			if tc.phone {
+				body, otherBody = otherBody, body
+				btn, otherBtn = otherBtn, btn
+			}
+			for _, want := range []string{body, btn} {
+				if !tt.HasText(want) {
+					t.Errorf("the Undo dialog doesn't show %q: %q", want, tt.Texts())
+				}
+			}
+			for _, other := range []string{otherBody, otherBtn} {
+				if other == locales.BackupUndoGoDevice() {
+					// "Undo" is a substring of "Undo and restart" and "Undo the last restore?".
+					for _, got := range tt.Texts() {
+						if got == other {
+							t.Errorf("the Undo dialog shows exact button %q: %q", other, tt.Texts())
+						}
+					}
+					continue
+				}
+				if tt.HasText(other) {
+					t.Errorf("the Undo dialog shows %q: %q", other, tt.Texts())
+				}
+			}
+		})
+	}
+}
+
 // TestMemoryRowsSayTheDevice has a phone, a tablet or a TV tell of the
 // memory log it can save, in place of a logs folder it can't open, where a
 // computer says it writes to the logs folder (#1401).

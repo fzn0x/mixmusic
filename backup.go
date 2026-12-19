@@ -324,7 +324,9 @@ func (s *shell) backupDialogs(c *ui.Context) {
 	s.backupDialog(c)
 	s.restoreDialog(c)
 	b := &s.backups
-	if s.confirm(c, "backup-undo", &b.undoing, locales.BackupUndoConfirmTitle(), locales.BackupUndoConfirm(), locales.BackupUndoGo()) {
+	if s.confirm(c, "backup-undo", &b.undoing, locales.BackupUndoConfirmTitle(),
+		deviceWords(locales.BackupUndoConfirm, locales.BackupUndoConfirmDevice),
+		deviceWords(locales.BackupUndoGo, locales.BackupUndoGoDevice)) {
 		go func() {
 			err := s.a.Backups().StageUndo()
 			s.update(func() {

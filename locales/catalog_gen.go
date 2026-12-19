@@ -12820,6 +12820,42 @@ func (msgs Messages) ComputerSettingsAddFolderLabel() string {
 	return Catalog.Format(msgs.locale, "computerSettingsAddFolderLabel", nil)
 }
 
+// ComputerSettingsAddShare says "add a network folder"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: the button beside add a
+// folder that opens the form to add a folder of music on a WebDAV server,
+// as a NAS's, or the user's files on a Nextcloud server, which MixMusic
+// reads over the network. Lowercase, as the buttons of Settings are.
+func ComputerSettingsAddShare() string { return In(i18n.Locale()).ComputerSettingsAddShare() }
+
+// ComputerSettingsAddShare says "add a network folder"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: the button beside add a
+// folder that opens the form to add a folder of music on a WebDAV server,
+// as a NAS's, or the user's files on a Nextcloud server, which MixMusic
+// reads over the network. Lowercase, as the buttons of Settings are.
+func (msgs Messages) ComputerSettingsAddShare() string {
+	return Catalog.Format(msgs.locale, "computerSettingsAddShare", nil)
+}
+
+// ComputerSettingsAddShareLabel says "Add a folder of music on a WebDAV server, or your files on Nextcloud"
+// in the language the app shows.
+//
+// What a screen reader says of the add a network folder button of Settings
+// › Playback › Music on this computer.
+func ComputerSettingsAddShareLabel() string { return In(i18n.Locale()).ComputerSettingsAddShareLabel() }
+
+// ComputerSettingsAddShareLabel says "Add a folder of music on a WebDAV server, or your files on Nextcloud"
+// in the language of msgs.
+//
+// What a screen reader says of the add a network folder button of Settings
+// › Playback › Music on this computer.
+func (msgs Messages) ComputerSettingsAddShareLabel() string {
+	return Catalog.Format(msgs.locale, "computerSettingsAddShareLabel", nil)
+}
+
 // ComputerSettingsFolders says "Folders"
 // in the language the app shows.
 func ComputerSettingsFolders() string { return In(i18n.Locale()).ComputerSettingsFolders() }
@@ -12934,6 +12970,100 @@ func ComputerSettingsUnread(count int) string { return In(i18n.Locale()).Compute
 // in the language of msgs.
 func (msgs Messages) ComputerSettingsUnread(count int) string {
 	return Catalog.Format(msgs.locale, "computerSettingsUnread", map[string]any{"count": count})
+}
+
+// ComputerShareAbout says "A folder of music on a WebDAV server, as a NAS's, or your files on Nextcloud. MixMusic reads its music over the netwo…"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: at the top of the form
+// that adds a network folder. WebDAV and Nextcloud are names. {where} is
+// where MixMusic keeps passwords, as secretWhere says it, as "in Windows'
+// Credential Manager".
+func ComputerShareAbout(where string) string { return In(i18n.Locale()).ComputerShareAbout(where) }
+
+// ComputerShareAbout says "A folder of music on a WebDAV server, as a NAS's, or your files on Nextcloud. MixMusic reads its music over the netwo…"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: at the top of the form
+// that adds a network folder. WebDAV and Nextcloud are names. {where} is
+// where MixMusic keeps passwords, as secretWhere says it, as "in Windows'
+// Credential Manager".
+func (msgs Messages) ComputerShareAbout(where string) string {
+	return Catalog.Format(msgs.locale, "computerShareAbout", map[string]any{"where": where})
+}
+
+// ComputerShareAddressHint says "A WebDAV folder's address, as https://nas.example.com/dav/music, or http://192.168.1.10/dav/music on your own network…"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: under the Address field. Keep the addresses as they are.
+func ComputerShareAddressHint() string { return In(i18n.Locale()).ComputerShareAddressHint() }
+
+// ComputerShareAddressHint says "A WebDAV folder's address, as https://nas.example.com/dav/music, or http://192.168.1.10/dav/music on your own network…"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: under the Address field. Keep the addresses as they are.
+func (msgs Messages) ComputerShareAddressHint() string {
+	return Catalog.Format(msgs.locale, "computerShareAddressHint", nil)
+}
+
+// ComputerShareAppPassword says "For Nextcloud, make an app password in its Settings › Security, and type it here."
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: under the Password field. Nextcloud asks apps other than
+// its own to sign in with an app password, which its web page's Settings
+// › Security makes; name its menus as Nextcloud does in the language.
+func ComputerShareAppPassword() string { return In(i18n.Locale()).ComputerShareAppPassword() }
+
+// ComputerShareAppPassword says "For Nextcloud, make an app password in its Settings › Security, and type it here."
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: under the Password field. Nextcloud asks apps other than
+// its own to sign in with an app password, which its web page's Settings
+// › Security makes; name its menus as Nextcloud does in the language.
+func (msgs Messages) ComputerShareAppPassword() string {
+	return Catalog.Format(msgs.locale, "computerShareAppPassword", nil)
+}
+
+// ComputerShareChangePassword says "change password"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: the button of a network
+// folder that opens a field to type its password again, as when the server
+// refused it. Lowercase, as the buttons of Settings are.
+func ComputerShareChangePassword() string { return In(i18n.Locale()).ComputerShareChangePassword() }
+
+// ComputerShareChangePassword says "change password"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: the button of a network
+// folder that opens a field to type its password again, as when the server
+// refused it. Lowercase, as the buttons of Settings are.
+func (msgs Messages) ComputerShareChangePassword() string {
+	return Catalog.Format(msgs.locale, "computerShareChangePassword", nil)
+}
+
+// ComputerShareChangePasswordLabel says "Change the password of {share}"
+// in the language the app shows.
+//
+// What a screen reader says of the change password button of a network
+// folder in Settings › Playback › Music on this computer. {share} names
+// the folder by its server and path, as nas.example.com/music.
+func ComputerShareChangePasswordLabel(share string) string {
+	return In(i18n.Locale()).ComputerShareChangePasswordLabel(share)
+}
+
+// ComputerShareChangePasswordLabel says "Change the password of {share}"
+// in the language of msgs.
+//
+// What a screen reader says of the change password button of a network
+// folder in Settings › Playback › Music on this computer. {share} names
+// the folder by its server and path, as nas.example.com/music.
+func (msgs Messages) ComputerShareChangePasswordLabel(share string) string {
+	return Catalog.Format(msgs.locale, "computerShareChangePasswordLabel", map[string]any{"share": share})
 }
 
 // ComputerShareGone says "The server has no folder at its address now"

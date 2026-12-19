@@ -13,7 +13,8 @@ import (
 // (#925), as Rescan network folders, which shows then, sets. The others
 // are watched, and show what changes in them within a few seconds.
 func (s *shell) unwatchedFolders(c *ui.Context) {
-	network := false
+	// The network shares are read on the timer too (#925).
+	network := len(s.set.NetworkShares) > 0
 	for _, folder := range s.set.MusicFolders {
 		if why := s.svc.LocalFiles.Unwatched(folder); why != "" {
 			on := s.svc.LocalFiles.OnNetworkDrive(folder)

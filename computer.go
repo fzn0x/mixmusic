@@ -62,7 +62,7 @@ func (s *shell) computerLibrary(c *ui.Context) {
 		switch {
 		case st.Scanning:
 			title, text = locales.ComputerScanningTitle(), scanLine(st)
-		case len(s.set.MusicFolders) > 0:
+		case len(s.set.MusicFolders) > 0 || len(s.set.NetworkShares) > 0:
 			title, text = locales.ComputerNoMusicTitle(), locales.ComputerNoMusicText()
 		}
 		ui.Text(c, k.words(title)).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
@@ -246,11 +246,13 @@ func (s *shell) computerSettings(c *ui.Context) {
 			if s.button(c, "computer-folder-add", locales.ComputerSettingsAddFolder(), false).Label(locales.ComputerSettingsAddFolderLabel()).Clicked() {
 				s.addMusicFolder()
 			}
-			if len(s.set.MusicFolders) > 0 && s.button(c, "computer-rescan", locales.ComputerSettingsRescan(), false).Disabled(st.Scanning).
+			// A folder of a WebDAV server or of Nextcloud (#925).
+			s.addShareButton(c)
+			if len(s.set.MusicFolders)+len(s.set.NetworkShares) > 0 && s.button(c, "computer-rescan", locales.ComputerSettingsRescan(), false).Disabled(st.Scanning).
 				Label(locales.ComputerSettingsRescanLabel()).Clicked() {
 				s.svc.LocalFiles.Rescan()
 			}
-		}, "local", "files", "library", "music", "mp3", "flac")
+		}, "local", "files", "library", "music", "mp3", "flac", "webdav", "nextcloud", "nas")
 		for i, folder := range s.set.MusicFolders {
 			f := folderStatus(st, folder)
 			s.rowWith(c, folder, func() { s.folderLine(c, st, f) }, func() {
@@ -261,6 +263,7 @@ func (s *shell) computerSettings(c *ui.Context) {
 			}, folder)
 			s.leftOutRows(c, st, folder)
 		}
+		s.shareRows(c, st)
 		s.unwatchedFolders(c)
 		s.leaveOutRows(c)
 		s.ownFilesRow(c)
@@ -453,6 +456,12 @@ func folderProblem(problem string) string {
 		return locales.ComputerFolderDenied()
 	case localfiles.ProblemUnreadable:
 		return locales.ComputerFolderUnreadable()
+	case localfiles.ProblemUnreachable:
+		return locales.ComputerShareUnreachable()
+	case localfiles.ProblemRefused:
+		return locales.ComputerShareRefused()
+	case localfiles.ProblemShareGone:
+		return locales.ComputerShareGone()
 	}
 	return problem
 }

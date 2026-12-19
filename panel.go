@@ -267,6 +267,8 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 					line = locales.PanelRadioLine(line)
 				}
 				switch {
+				case missing && s.svc.LocalFiles.ShareProblem(t.ID) != "":
+					line = s.svc.LocalFiles.ShareProblem(t.ID)
 				case missing:
 					line = locales.PanelFileNotFound()
 				case skipped && it.Skip == player.SkipMadeWithAI:

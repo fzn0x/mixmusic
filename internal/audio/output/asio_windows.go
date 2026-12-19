@@ -233,12 +233,13 @@ type asioHost struct {
 	clsid guid
 	// first is the first of the two outputs the stream plays on.
 	first int
-	// driver, created and started are the driver's state, which only the
-	// apartment's thread touches.
+	// driver, created and started are the driver's state, and loadErr why
+	// CoCreateInstance failed, which only the apartment's thread writes: the
+	// stream's goroutine reads loadErr once that call returned, and the
+	// buffer switches driver while bound.
 	driver           *asio.Driver
 	created, started bool
-	// loadErr is why CoCreateInstance failed, on the apartment's thread.
-	loadErr error
+	loadErr          error
 
 	// What setup chose, which the stream reads between calls, and the
 	// callbacks while running: the rate, the frames of each half, the
@@ -349,7 +350,6 @@ func (h *asioHost) load() error {
 		return err
 	}
 	if err := h.loadErr; err != nil {
-		h.driver = nil
 		if errors.Is(err, hresult(regdbEClassNotReg)) {
 			return fmt.Errorf("%w (%w)", ErrASIOMissing, err)
 		}

@@ -44,11 +44,15 @@ func (rc *Remote) SpotifySignIn(ctx context.Context, id string) (AccountsStatus,
 	if errors.Is(err, spotify.ErrInvalidSPDC) {
 		// The session Spotify refused is the computer's: it signs in again
 		// there, as this device has no cookie to copy (#1420).
-		name := id
-		if kept, ok := rc.a.paired(id); ok && kept.Name != "" {
+		name := ""
+		if kept, ok := rc.a.paired(id); ok {
 			name = kept.Name
 		}
-		err = wordedLater("Spotify refused the sign-in "+name+" gave", func() string {
+		err = wordedLater("Spotify refused the sign-in the computer gave", func() string {
+			if name == "" {
+				// Unpaired while it waited for Allow, or nameless.
+				return locales.AccountSettingsSpotifyHandOverRefused(locales.RemoteThatComputer())
+			}
 			return locales.AccountSettingsSpotifyHandOverRefused(name)
 		}, err)
 	}

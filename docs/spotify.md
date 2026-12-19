@@ -29,7 +29,7 @@ If Spotify refuses the session the page held, Settings › Accounts says so and 
 3. On the phone, in Settings › Accounts › Spotify, choose **Sign in from** the computer.
 4. The computer asks whether the phone may have its Spotify sign-in: **Allow** it there. It waits two minutes for you.
 
-The computer hands the phone its `sp_dc`, encrypted, to the phone paired alone, and the phone signs in with it as with one pasted, as the same Spotify account. A phone can also sign in by its own Client ID, as [below](#developer-api-optional): its sign-in page opens inside MixMusic.
+The computer hands the phone its `sp_dc`, encrypted, to the phone paired alone, and the phone signs in with it as with one pasted, as the same Spotify account. If Spotify has ended that session, the phone says so and names the computer: sign in to Spotify again in MixMusic there, then try again. A phone can also sign in by its own Client ID, as [below](#developer-api-optional): its sign-in page opens inside MixMusic.
 
 ### Developer API (optional)
 

@@ -1,0 +1,1 @@
+- Plugins can now stream VOD HLS music-source playlists (`.m3u8` of fragmented MP4, MP3 or ADTS segments; encrypted playlists don't play), opt tracks out of the offline cache with `noCache: true` for services whose terms forbid offline copies, and mask secrets in page inputs with `password: true` (drafts clear on submit and when leaving the page).

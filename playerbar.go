@@ -381,19 +381,21 @@ func (s *shell) progress(c *ui.Context) {
 	})
 }
 
-// pinAcross keeps a finger dragging slider sl across on it, on a phone or
-// a tablet, rather than on the pages around it: the now playing sheet's
-// pages slide across too (#1038). Past the slop, a finger drags the
-// innermost Draggable along its way, and a slider is none, so the sheet's
-// pages took the finger from the seek bar and slid to the lyrics. As a
-// Draggable across that never moves, at pin, the slider is that
-// innermost one, and follows the finger as it does.
+// pinAcross keeps a finger dragging slider sl on it, on a phone, a tablet or
+// a TV (onPhone), rather than on the sheet or pages around it: the now
+// playing sheet's pages slide across (#1038), and its panel and scroll view
+// drag vertically. Past the slop, a finger drags the innermost Draggable
+// along its way, and a slider is none; because every move re-checks the axis
+// from where the finger went down, scrubbing back and forth with vertical
+// drift flipped the axis to vertical and handed the press to the sheet or
+// scroller (#1222). As a Draggable on both axes that never moves, at pin, the
+// slider stays that innermost one and follows the finger.
 func pinAcross(sl ui.Element, pin *ui.Point) {
 	if !onPhone {
 		return
 	}
 	*pin = ui.Point{}
-	sl.Draggable(pin, ui.DraggableOptions{Axis: ui.Horizontal, Bounds: &ui.Rect{}, Rigid: true})
+	sl.Draggable(pin, ui.DraggableOptions{Axis: ui.Horizontal | ui.Vertical, Bounds: &ui.Rect{}, Rigid: true})
 }
 
 // playerSide is the buttons at the end of the player bar, in the order the

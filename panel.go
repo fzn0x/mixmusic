@@ -268,7 +268,8 @@ func (s *shell) queueRow(c *ui.Context, i int, it player.Item, current bool) {
 				}
 				switch {
 				case missing && s.svc.LocalFiles.ShareProblem(t.ID) != "":
-					line = s.svc.LocalFiles.ShareProblem(t.ID)
+					// Plain http's words start as a toast's, in lowercase.
+					line = k.sentence(s.svc.LocalFiles.ShareProblem(t.ID))
 				case missing:
 					line = locales.PanelFileNotFound()
 				case skipped && it.Skip == player.SkipMadeWithAI:

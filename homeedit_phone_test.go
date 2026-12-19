@@ -1,0 +1,224 @@
+package main
+
+import (
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// dragHomeGrip drags the shelf row titled from onto onto by its leading
+// grip handle on a phone, in Edit home.
+func dragHomeGrip(t *testing.T, s *shell, tt *ui.Tester, from, onto string) {
+	t.Helper()
+	a, ok := tt.Find(from + ", YouTube Music")
+	b, ok2 := tt.Find(onto + ", YouTube Music")
+	if !ok || !ok2 {
+		t.Fatalf("the edit doesn't list %q and %q: %q", from, onto, tt.Texts())
+	}
+	x := a.X + 22
+	y0 := a.Y + a.H/2
+	y1 := b.Y + b.H/2
+	tt.FingerDown(x, y0)
+	for step := float32(1); step <= 8; step++ {
+		tt.FingerMove(x, y0+(y1-y0)*step/8)
+		tt.Advance(16 * time.Millisecond)
+	}
+	tt.FingerUp(x, y1)
+	settle(tt)
+	s.drain()
+	tt.Frame()
+}
+
+// TestPhoneEditHomeScrollsOverCardsAndDragsByGrip scrolls Edit home by
+// swiping vertically over shelf cards on a phone without reordering them,
+// and still reorders shelves when dragged by their grip handle (#1244).
+func TestPhoneEditHomeScrollsOverCardsAndDragsByGrip(t *testing.T) {
+	wasPhone := onPhone
+	onPhone = true
+	t.Cleanup(func() { onPhone = wasPhone })
+	s := newTestShell(t)
+	tt := testerOf(t, s, 390, 844)
+	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: shelves(16, 2)}
+	show(s, tt, "/")
+	openHomeEdit(t, s, tt, "Shelf 0", "Shelf 1", "Shelf 2")
+	before := homeRowOrder(tt, "Shelf 0", "Shelf 1", "Shelf 2", "Shelf 3", "Shelf 4", "Shelf 5")
+
+	// Swipe up from the middle of a shelf card.
+	row, ok := tt.Find("Shelf 3, YouTube Music")
+	if !ok {
+		t.Fatalf("Shelf 3 doesn't show: %q", tt.Texts())
+	}
+	fingerSwipe(tt, row.X+row.W/2, row.Y+row.H/2, row.X+row.W/2, row.Y+row.H/2-260)
+	s.drain()
+	tt.Frame()
+	if s.here.scroll.Y <= 100 {
+		t.Fatalf("swiping the middle of a card scrolled to %v, want > 100", s.here.scroll.Y)
+	}
+	if got := homeKept(t, s); len(got) != 0 {
+		t.Fatalf("swiping the middle of a card reordered shelves: %v", keysOf(got))
+	}
+
+	// Swipe back down from the right side of a visible card (clear of Hide).
+	beforeY := s.here.scroll.Y
+	row, ok = tt.Find("Shelf 10, YouTube Music")
+	if !ok {
+		t.Fatalf("Shelf 10 doesn't show after scrolling to %v: %q", beforeY, tt.Texts())
+	}
+	fingerSwipe(tt, row.X+row.W*0.65, row.Y+row.H/2, row.X+row.W*0.65, row.Y+row.H/2+220)
+	s.drain()
+	tt.Frame()
+	if s.here.scroll.Y >= beforeY-60 {
+		t.Fatalf("swiping the right side of a card scrolled from %v to %v", beforeY, s.here.scroll.Y)
+	}
+	if got := homeKept(t, s); len(got) != 0 {
+		t.Fatalf("swiping the right side of a card reordered shelves: %v", keysOf(got))
+	}
+
+	// Return to the top and drag by the leading grip handle.
+	s.here.scroll.Y = 0
+	tt.Frame()
+	tt.Advance(time.Second)
+	dragHomeGrip(t, s, tt, "Shelf 2", "Shelf 0")
+	want := []string{"Shelf 2", "Shelf 0", "Shelf 1"}
+	if got := homeRowOrder(tt, "Shelf 0", "Shelf 1", "Shelf 2"); !slices.Equal(got, want) {
+		t.Errorf("grip drag gave %q (before %q), want %q", got, before[:3], want)
+	}
+	if got := keysOf(homeKept(t, s)); len(got) < 3 || !slices.Equal(got[:3], []string{"youtube:title:Shelf 2", "youtube:title:Shelf 0", "youtube:title:Shelf 1"}) {
+		t.Errorf("settings.json keeps %q after grip drag", got)
+	}
+}
+
+// TestPhoneEditHomeHeaderSpacingAndPin adds top spacing under the system
+// header in Edit home and pins the action buttons while scrolling (#1244).
+func TestPhoneEditHomeHeaderSpacingAndPin(t *testing.T) {
+	wasPhone, wasBar := onPhone, systemBarNames
+	onPhone = true
+	systemBarNames = func(*shell, *ui.Context) bool { return true }
+	t.Cleanup(func() { onPhone, systemBarNames = wasPhone, wasBar })
+	s := newTestShell(t)
+	tt := testerOf(t, s, 390, 844)
+	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: shelves(16, 2)}
+	show(s, tt, "/")
+	openHomeEdit(t, s, tt, "Shelf 0", "Shelf 1", "Shelf 2")
+
+	done, ok := tt.Find(locales.HomeEditDone())
+	if !ok {
+		t.Fatalf("no Done button: %q", tt.Texts())
+	}
+	if done.Y < 16 {
+		t.Errorf("at top of Edit home under system bar, Done starts at y=%v, want >= 16", done.Y)
+	}
+
+	row, ok := tt.Find("Shelf 3, YouTube Music")
+	if !ok {
+		t.Fatalf("Shelf 3 doesn't show: %q", tt.Texts())
+	}
+	fingerSwipe(tt, row.X+row.W/2, row.Y+row.H/2, row.X+row.W/2, row.Y+row.H/2-300)
+	s.drain()
+	tt.Frame()
+	if s.here.scroll.Y <= 150 {
+		t.Fatalf("scrolled to %v, want > 150", s.here.scroll.Y)
+	}
+	pinned, ok := tt.Find(locales.HomeEditDone())
+	if !ok || pinned.Y < pinPad-1 || pinned.Y > pinPad+1 {
+		t.Errorf("scrolled, Done is at %v (ok=%v), want y near %d", pinned, ok, pinPad)
+	}
+	tapOn(t, s, tt, locales.HomeEditDone())
+	if s.home.editing {
+		t.Error("tapping pinned Done left Edit home open")
+	}
+	if s.here.scroll.Y != 0 {
+		t.Errorf("exiting Edit home left scroll.Y=%v, want 0", s.here.scroll.Y)
+	}
+}
+
+// TestPhoneEditTabsScrollsAndPins verifies the same spacing, pinned action
+// bar, card-body non-drag and grip-handle drag on Library Edit tabs (#1244).
+func TestPhoneEditTabsScrollsAndPins(t *testing.T) {
+	wasPhone, wasBar := onPhone, systemBarNames
+	onPhone = true
+	systemBarNames = func(*shell, *ui.Context) bool { return true }
+	t.Cleanup(func() { onPhone, systemBarNames = wasPhone, wasBar })
+	s := libraryShell(t)
+	tt := testerOf(t, s, 390, 520)
+	s.toTab("/library")
+	s.drain()
+	tt.Frame()
+	settle(tt)
+	openEditTabs(t, s, tt)
+
+	done, ok := tt.Find(locales.HomeEditDone())
+	if !ok {
+		t.Fatalf("no Done button: %q", tt.Texts())
+	}
+	if done.Y < 16 {
+		t.Errorf("at top of Edit tabs under system bar, Done starts at y=%v, want >= 16", done.Y)
+	}
+
+	// Touch-dragging the middle of a tab card must not reorder it.
+	a, ok := tt.Find("Mixes")
+	b, ok2 := tt.Find("Liked")
+	if !ok || !ok2 {
+		t.Fatalf("Edit tabs missing Mixes or Liked: %q", tt.Texts())
+	}
+	tt.FingerDown(a.X+a.W/2, a.Y+a.H/2)
+	for step := float32(1); step <= 8; step++ {
+		tt.FingerMove(a.X+a.W/2, a.Y+a.H/2+(b.Y-a.Y)*step/8)
+		tt.Advance(16 * time.Millisecond)
+	}
+	tt.FingerUp(a.X+a.W/2, b.Y+b.H/2)
+	settle(tt)
+	s.drain()
+	tt.Frame()
+	if got := tabsKept(s); len(got) != 0 {
+		t.Fatalf("touch-dragging the middle of Mixes reordered tabs: %v", got)
+	}
+
+	// Return to the top, then drag from the leading grip handle to reorder.
+	s.here.scroll.Y = 0
+	tt.Frame()
+	tt.Advance(time.Second)
+	a, _ = tt.Find("Mixes")
+	b, _ = tt.Find("Liked")
+	x := a.X + 22
+	tt.FingerDown(x, a.Y+a.H/2)
+	for step := float32(1); step <= 8; step++ {
+		tt.FingerMove(x, a.Y+a.H/2+(b.Y-a.Y)*step/8)
+		tt.Advance(16 * time.Millisecond)
+	}
+	tt.FingerUp(x, b.Y+b.H/2)
+	settle(tt)
+	s.drain()
+	tt.Frame()
+	if got := tabsKept(s); len(got) < 2 || !slices.Equal(got[:2], []string{"mixes", "liked"}) {
+		t.Errorf("grip drag kept %q, want mixes then liked first", got)
+	}
+
+	// Scroll down over a tab card so the action bar pins, then tap Done.
+	row, ok := tt.Find("Artists")
+	if !ok {
+		t.Fatalf("Artists doesn't show: %q", tt.Texts())
+	}
+	fingerSwipe(tt, row.X+row.W/2, row.Y+row.H/2, row.X+row.W/2, row.Y+row.H/2-260)
+	s.drain()
+	tt.Frame()
+	if s.here.scroll.Y <= 40 {
+		t.Fatalf("swiping Artists scrolled to %v, want > 40", s.here.scroll.Y)
+	}
+	pinned, ok := tt.Find(locales.HomeEditDone())
+	if !ok || pinned.Y < pinPad-1 || pinned.Y > pinPad+1 {
+		t.Errorf("scrolled, Done is at %v (ok=%v), want y near %d", pinned, ok, pinPad)
+	}
+	tapOn(t, s, tt, locales.HomeEditDone())
+	if s.tabs.editing {
+		t.Error("tapping pinned Done left Edit tabs open")
+	}
+	if s.here.scroll.Y != 0 {
+		t.Errorf("exiting Edit tabs left scroll.Y=%v, want 0", s.here.scroll.Y)
+	}
+}

@@ -318,9 +318,9 @@ func (l *LocalFiles) Open(paths []string) Opened {
 // without the network; a song with copies, from its best copy that's
 // there. One whose file is gone doesn't, and shows as missing from then
 // on.
-func (a *App) prepareFile(track media.Track) (PlaybackSource, error) {
+func (a *App) prepareFile(ctx context.Context, track media.Track) (PlaybackSource, error) {
 	if localfiles.IsShareTrack(track.ID) {
-		return a.prepareShareFile(track)
+		return a.prepareShareFile(ctx, track)
 	}
 	for {
 		path, ok := a.localFiles.FileOf(track.ID)

@@ -80,6 +80,10 @@ func (a *App) shareProblemOf(id string) string {
 	return ShareProblemWords(problem, host)
 }
 
+// shareLooks bounds how long playing a track of a share whose last scan
+// didn't reach it waits for it to answer now.
+const shareLooks = 5 * time.Second
+
 // errShareDown is why a track of a share that doesn't answer doesn't play.
 var errShareDown = errors.New("can't reach the share")
 
@@ -93,8 +97,11 @@ func fileGoneFromShare() error {
 // cache's copy of its file, else from the share. One of a share that
 // doesn't answer, or refuses the sign-in, fails with a player.SourceDown,
 // so that the queue passes over its other tracks the cache doesn't hold;
-// while the network is gone, with player.ErrOffline.
-func (a *App) prepareShareFile(track media.Track) (PlaybackSource, error) {
+// while the network is gone, with player.ErrOffline. A share the last
+// scan didn't reach is looked at once: one that answers
+// now plays, and is scanned again, as the timer may be off or wait for
+// the network.
+func (a *App) prepareShareFile(ctx context.Context, track media.Track) (PlaybackSource, error) {
 	e, ok := a.shareEntry(track.ID)
 	if !ok {
 		return PlaybackSource{}, fileGoneFromShare()
@@ -105,19 +112,32 @@ func (a *App) prepareShareFile(track media.Track) (PlaybackSource, error) {
 		src.Cached = true
 		return src, nil
 	}
+	shareID, _, _ := localfiles.ShareOf(e.Path)
+	c := a.shareConnOf(shareID)
 	if a.offline() {
 		return PlaybackSource{}, player.ErrOffline
 	}
-	if problem := a.localFiles.ShareProblem(track.ID); problem != "" {
-		shareID, _, _ := localfiles.ShareOf(e.Path)
-		down := func(t media.Track) bool {
-			p, ok := localfiles.SharePathOf(t.ID)
-			id, _, _ := localfiles.ShareOf(p)
-			return ok && id == shareID && !a.shareCached(t.ID)
-		}
-		return PlaybackSource{}, &player.SourceDown{Message: a.shareProblemOf(track.ID), Down: down, Err: errShareDown}
+	problem := a.localFiles.ShareProblem(track.ID)
+	if problem == "" {
+		return src, nil
 	}
-	return src, nil
+	// A share that refused the sign-in isn't asked again with the same
+	// password (localfiles.lookAt).
+	if c != nil && problem != localfiles.ProblemRefused {
+		look, cancel := context.WithTimeout(ctx, shareLooks)
+		_, err := c.Stat(look, "")
+		cancel()
+		if err == nil {
+			a.scanNetworkFolders([]string{localfiles.ShareRoot(shareID)})
+			return src, nil
+		}
+	}
+	down := func(t media.Track) bool {
+		p, ok := localfiles.SharePathOf(t.ID)
+		id, _, _ := localfiles.ShareOf(p)
+		return ok && id == shareID && !a.shareCached(t.ID)
+	}
+	return PlaybackSource{}, &player.SourceDown{Message: a.shareProblemOf(track.ID), Down: down, Err: errShareDown}
 }
 
 // openShareFile opens, for the engine, the file of the track of a share

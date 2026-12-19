@@ -414,3 +414,32 @@ func TestNetworkShareNoSizes(t *testing.T) {
 		t.Errorf("the track's length = %d ms", tr.DurationMs)
 	}
 }
+
+// TestNetworkShareBack plays a track of a share the last scan didn't
+// reach once it answers again, without a rescan, and has it scanned.
+func TestNetworkShareBack(t *testing.T) {
+	srv := newShareServer(t, false)
+	srv.put(t, "music/03 Gulls at Noon.flac", testFLAC(t))
+	a, _ := shareApp(t)
+	a.startLocalFiles()
+	addShare(t, a, srv.URL+"/dav/music", "03 Gulls at Noon")
+	gulls := shareTrack(t, a, "03 Gulls at Noon")
+	l := &LocalFiles{a}
+	srv.down.Store(true)
+	scanned(t, a)
+	if l.ShareProblem(gulls.ID) == "" {
+		t.Fatal("the share that doesn't answer has no problem")
+	}
+	srv.down.Store(false)
+	src, err := (&Player{a}).Prepare(shareCtx(t), gulls)
+	if err != nil {
+		t.Fatalf("Prepare once the share answers = %v", err)
+	}
+	r, err := a.openNative(shareCtx(t), src.URL, func() bool { return false })
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Close()
+	waitLocal(t, "the share scanned again", func() bool { return l.ShareProblem(gulls.ID) == "" && !l.Missing(gulls.ID) },
+		func() any { return l.ShareProblem(gulls.ID) })
+}

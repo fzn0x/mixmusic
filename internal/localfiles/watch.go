@@ -304,15 +304,19 @@ func (w *Watcher) interval() time.Duration {
 // are scanned, and one whose last look hasn't returned isn't looked at
 // again.
 func (w *Watcher) scanNetwork() {
+	if w.offline() {
+		return
+	}
 	w.mu.Lock()
 	var folders []string
 	for _, path := range w.want {
 		if f := w.folders[path]; f != nil && f.network && !w.probing[path] {
 			folders = append(folders, path)
+			w.probing[path] = true
 		}
 	}
 	w.mu.Unlock()
-	if len(folders) == 0 || w.offline() {
+	if len(folders) == 0 {
 		return
 	}
 	w.wg.Add(1)
@@ -324,7 +328,8 @@ func (w *Watcher) scanNetwork() {
 	}()
 }
 
-// probe looks at each of folders, at once, and returns those that
+// probe looks at each of folders, which scanNetwork marked as probing,
+// at once, and returns those that
 // answered within probeFor, whether they're there or not: the scan tells
 // of one that isn't. A look that doesn't return goes on alone, as the
 // system may never end it, and keeps its folder from being looked at
@@ -332,11 +337,6 @@ func (w *Watcher) scanNetwork() {
 func (w *Watcher) probe(folders []string) []string {
 	answers := make(chan string, len(folders))
 	stat := probeStat
-	w.mu.Lock()
-	for _, path := range folders {
-		w.probing[path] = true
-	}
-	w.mu.Unlock()
 	for _, path := range folders {
 		go func() {
 			stat(path)

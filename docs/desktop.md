@@ -645,7 +645,8 @@ of your own; the row under the switch says so there. Those are:
 
 - a copy built from the source, with `bun run dev`, `bun run build` or
   `nix build`, and `nix run github:fzn0x/mixmusic`;
-- a copy built as Flathub builds it, from `packaging/flathub`.
+- a copy built as Flathub builds it, from `packaging/flathub`;
+- the builds that CI keeps as artifacts, of pull requests and of main.
 
 To make one, free, with your Discord account:
 

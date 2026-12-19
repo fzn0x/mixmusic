@@ -226,8 +226,9 @@ don't edit CHANGELOG.md itself, so they never conflict over it;
 
 The tag runs [the release workflow](.github/workflows/release.yml). Before
 anything builds, it checks that the tag, package.json and CHANGELOG.md agree,
-and that the release has a page that names no issue and links nothing a
-release page can't reach. Then it builds the apps of every system, and
+that the release has a page that names no issue and links nothing a
+release page can't reach, and that the `DISCORD_APP_ID` secret is set and
+is an ID. Then it builds the apps of every system, and
 publishes the release with its page, the install, links and build sections
 of [.github/release-notes.md](.github/release-notes.md), and `SHA256SUMS`. To
 build a tag again, run the workflow from the Actions tab with the tag.
@@ -236,7 +237,8 @@ A dry run tries the workflow of a branch, before it holds a release, on
 the branch's own code: it builds and signs every download as a release
 would, keeps them as the run's artifacts, and publishes nothing. Give it
 package.json's version as the tag. Without the upload key, it signs the
-APK with a key of its own, which it throws away.
+APK with a key of its own, which it throws away, and without
+`DISCORD_APP_ID` it builds without MixMusic's Discord application.
 
 ```sh
 gh workflow run release.yml --ref <branch> -f tag=v<version> -f dry_run=true
@@ -271,7 +273,8 @@ release has no update files and apps stay on the version they have.
 The workflow signs and notarizes the macOS app, signs the Windows apps and
 installers, makes the Android APKs, signed with MixMusic's upload key, and
 updates the Homebrew cask, each once its secrets are in the repository;
-without them it says so in a notice and skips that part: the apps go out
+without them it says so in a notice and skips that part, but
+`DISCORD_APP_ID`, without which a tag's release stops: the apps go out
 unsigned, as before, and the release has no APK, which the debug key must
 never sign. The macOS certificate signs alone, with a
 certificate of our own, or with the notary key, with a Developer ID; any

@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "שינוי הסיסמה של {share}",
   "computerShareGone": "לשרת כבר אין תיקייה בכתובת שלו",
   "computerShareRefused": "הוא דחה את שם המשתמש או את הסיסמה",
+  "computerShareRefusedProblem": "{problem}. הרצועות שלה מוצגות באפור עד שתשנו את הסיסמה שלה או תסרקו מחדש.",
   "computerShareUnreachable": "אין גישה לתיקייה המשותפת",
   "computerShowInExplorer": "הצגה ב-Explorer",
   "computerShowInFinder": "הצגה ב-Finder",

@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Alterar a senha de {share}",
   "computerShareGone": "O servidor não tem mais uma pasta no endereço dele",
   "computerShareRefused": "Ele recusou o nome de usuário ou a senha",
+  "computerShareRefusedProblem": "{problem}. As faixas dela aparecem esmaecidas até você alterar a senha dela ou reler.",
   "computerShareUnreachable": "Não é possível acessar a pasta compartilhada",
   "computerShowInExplorer": "Mostrar no Explorador de Arquivos",
   "computerShowInFinder": "Mostrar no Finder",

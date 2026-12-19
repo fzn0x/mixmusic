@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Промени лозинку за {share}",
   "computerShareGone": "Сервер више нема фасциклу на својој адреси",
   "computerShareRefused": "Одбио је корисничко име или лозинку",
+  "computerShareRefusedProblem": "{problem}. Њене нумере су засивљене док не промените њену лозинку или је поново не претражите.",
   "computerShareUnreachable": "Дељена фасцикла није доступна",
   "computerShowInExplorer": "Прикажи у Explorer-у",
   "computerShowInFinder": "Прикажи у Finder-у",

@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Ubah kata sandi {share}",
   "computerShareGone": "Server tidak lagi punya folder di alamatnya",
   "computerShareRefused": "Server menolak nama pengguna atau kata sandinya",
+  "computerShareRefusedProblem": "{problem}. Lagu-lagunya tampil abu-abu sampai Anda mengubah kata sandinya atau memindai ulang.",
   "computerShareUnreachable": "Folder bersama tidak dapat dijangkau",
   "computerShowInExplorer": "Tampilkan di Explorer",
   "computerShowInFinder": "Tampilkan di Finder",

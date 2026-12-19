@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Vaihda kohteen {share} salasana",
   "computerShareGone": "Palvelimella ei ole enää kansiota osoitteessaan",
   "computerShareRefused": "Se hylkäsi käyttäjänimen tai salasanan",
+  "computerShareRefusedProblem": "{problem}. Sen kappaleet näkyvät harmaina, kunnes vaihdat sen salasanan tai luet uudelleen.",
   "computerShareUnreachable": "Jaettuun kansioon ei saada yhteyttä",
   "computerShowInExplorer": "Näytä Resurssienhallinnassa",
   "computerShowInFinder": "Näytä Finderissa",

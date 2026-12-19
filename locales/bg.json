@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Смяна на паролата на {share}",
   "computerShareGone": "Сървърът вече няма папка на адреса си",
   "computerShareRefused": "Отказа потребителското име или паролата",
+  "computerShareRefusedProblem": "{problem}. Песните му са засивени, докато не смените паролата му или не сканирате отново.",
   "computerShareUnreachable": "Споделената папка е недостъпна",
   "computerShowInExplorer": "Показване в Explorer",
   "computerShowInFinder": "Показване във Finder",

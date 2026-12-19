@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Tukar kata laluan {share}",
   "computerShareGone": "Pelayan tiada lagi folder pada alamatnya",
   "computerShareRefused": "Ia menolak nama pengguna atau kata laluan",
+  "computerShareRefusedProblem": "{problem}. Lagunya ditunjukkan dalam warna kelabu sehingga anda menukar kata laluannya atau mengimbas semula.",
   "computerShareUnreachable": "Folder kongsi tidak dapat dicapai",
   "computerShowInExplorer": "Tunjuk dalam Explorer",
   "computerShowInFinder": "Tunjuk dalam Finder",

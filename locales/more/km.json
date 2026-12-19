@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "ប្ដូរពាក្យសម្ងាត់របស់ {share}",
   "computerShareGone": "ម៉ាស៊ីនមេលែងមានថតនៅអាសយដ្ឋានរបស់វាទៀតហើយ",
   "computerShareRefused": "វាបានបដិសេធឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់",
+  "computerShareRefusedProblem": "{problem}។ បទរបស់វាបង្ហាញជាពណ៌ប្រផេះរហូតដល់អ្នកប្ដូរពាក្យសម្ងាត់របស់វា ឬស្កេនឡើងវិញ។",
   "computerShareUnreachable": "មិនអាចភ្ជាប់ទៅថតដែលបានចែករំលែកបានទេ",
   "computerShowInExplorer": "បង្ហាញក្នុងកម្មវិធីរុករកឯកសារ",
   "computerShowInFinder": "បង្ហាញក្នុង Finder",

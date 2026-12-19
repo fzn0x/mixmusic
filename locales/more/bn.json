@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share}-এর পাসওয়ার্ড বদলান",
   "computerShareGone": "সার্ভারের ঠিকানায় এখন আর কোনো ফোল্ডার নেই",
   "computerShareRefused": "এটি ইউজার নেম বা পাসওয়ার্ড প্রত্যাখ্যান করেছে",
+  "computerShareRefusedProblem": "{problem}। এর পাসওয়ার্ড না বদলানো বা আবার স্ক্যান না করা পর্যন্ত এর গানগুলো ধূসর দেখায়।",
   "computerShareUnreachable": "শেয়ার করা ফোল্ডারে পৌঁছানো যাচ্ছে না",
   "computerShowInExplorer": "এক্সপ্লোরারে দেখান",
   "computerShowInFinder": "Finder-এ দেখান",

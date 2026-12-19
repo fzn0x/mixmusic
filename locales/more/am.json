@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "የ{share} የይለፍ ቃል ቀይር",
   "computerShareGone": "ሰርቨሩ በአድራሻው ላይ ከእንግዲህ ፎልደር የለውም",
   "computerShareRefused": "የተጠቃሚ ስሙን ወይም የይለፍ ቃሉን አልተቀበለም",
+  "computerShareRefusedProblem": "{problem}። የይለፍ ቃሉን እስኪቀይሩ ወይም እንደገና እስኪቃኙ ድረስ ትራኮቹ ደብዝዘው ይታያሉ።",
   "computerShareUnreachable": "የተጋራው ፎልደር ሊደረስበት አልቻለም",
   "computerShowInExplorer": "በExplorer ውስጥ አሳይ",
   "computerShowInFinder": "በFinder ውስጥ አሳይ",

@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share} ਦਾ ਪਾਸਵਰਡ ਬਦਲੋ",
   "computerShareGone": "ਸਰਵਰ ਦੇ ਪਤੇ ਉੱਤੇ ਹੁਣ ਕੋਈ ਫ਼ੋਲਡਰ ਨਹੀਂ ਹੈ",
   "computerShareRefused": "ਇਸਨੇ ਯੂਜ਼ਰ ਨਾਮ ਜਾਂ ਪਾਸਵਰਡ ਨਾਮਨਜ਼ੂਰ ਕੀਤਾ",
+  "computerShareRefusedProblem": "{problem}। ਇਸਦਾ ਪਾਸਵਰਡ ਬਦਲਣ ਜਾਂ ਮੁੜ ਸਕੈਨ ਕਰਨ ਤੱਕ ਇਸਦੇ ਗੀਤ ਸਲੇਟੀ ਦਿਖਦੇ ਹਨ।",
   "computerShareUnreachable": "ਸਾਂਝੇ ਫ਼ੋਲਡਰ ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕਦੇ",
   "computerShowInExplorer": "Explorer ਵਿੱਚ ਦਿਖਾਓ",
   "computerShowInFinder": "Finder ਵਿੱਚ ਦਿਖਾਓ",

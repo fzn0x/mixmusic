@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Mainīt {share} paroli",
   "computerShareGone": "Serverim savā adresē vairs nav mapes",
   "computerShareRefused": "Tas noraidīja lietotājvārdu vai paroli",
+  "computerShareRefusedProblem": "{problem}. Tās dziesmas tiek rādītas pelēkotas, līdz nomainīsi tās paroli vai pārlasīsi.",
   "computerShareUnreachable": "Koplietoto mapi nevar sasniegt",
   "computerShowInExplorer": "Rādīt programmā Explorer",
   "computerShowInFinder": "Rādīt programmā Finder",

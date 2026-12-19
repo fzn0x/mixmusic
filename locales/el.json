@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Αλλαγή του κωδικού πρόσβασης του {share}",
   "computerShareGone": "Ο διακομιστής δεν έχει πια φάκελο στη διεύθυνσή του",
   "computerShareRefused": "Αρνήθηκε το όνομα χρήστη ή τον κωδικό πρόσβασης",
+  "computerShareRefusedProblem": "{problem}. Τα κομμάτια του εμφανίζονται γκριζαρισμένα μέχρι να αλλάξετε τον κωδικό του ή να κάνετε νέα σάρωση.",
   "computerShareUnreachable": "Ο κοινόχρηστος φάκελος δεν είναι προσβάσιμος",
   "computerShowInExplorer": "Εμφάνιση στην Εξερεύνηση",
   "computerShowInFinder": "Εμφάνιση στο Finder",

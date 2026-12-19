@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Muuda kausta {share} parooli",
   "computerShareGone": "Serveril pole oma aadressil enam kausta",
   "computerShareRefused": "See keeldus kasutajanimest või paroolist",
+  "computerShareRefusedProblem": "{problem}. Selle lood kuvatakse hallina, kuni muudad selle parooli või skaneerid uuesti.",
   "computerShareUnreachable": "Jagatud kausta ei saa kätte",
   "computerShowInExplorer": "Näita Exploreris",
   "computerShowInFinder": "Näita Finderis",

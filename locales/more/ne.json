@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share} को पासवर्ड बदल्नुहोस्",
   "computerShareGone": "सर्भरको ठेगानामा अब कुनै फोल्डर छैन",
   "computerShareRefused": "यसले प्रयोगकर्ता नाम वा पासवर्ड अस्वीकार गर्‍यो",
+  "computerShareRefusedProblem": "{problem}। यसको पासवर्ड नबदलेसम्म वा फेरि स्क्यान नगरेसम्म यसका ट्र्याकहरू धमिलो देखिन्छन्।",
   "computerShareUnreachable": "साझा फोल्डरसम्म पुग्न सकिएन",
   "computerShowInExplorer": "Explorer मा देखाउनुहोस्",
   "computerShowInFinder": "Finder मा देखाउनुहोस्",

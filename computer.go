@@ -277,6 +277,10 @@ func (s *shell) computerSettings(c *ui.Context) {
 func (s *shell) folderLine(c *ui.Context, st localfiles.Status, f localfiles.Folder) {
 	k := &s.lk
 	switch {
+	case f.Problem == localfiles.ProblemRefused:
+		// A network folder that refused the password isn't asked again
+		// by itself (#925).
+		ui.Text(c, locales.ComputerShareRefusedProblem(s.problemWords(f))).TextColor(k.danger)
 	case f.Problem != "":
 		ui.Text(c, locales.ComputerSettingsProblem(s.problemWords(f))).TextColor(k.danger)
 	case st.Scanning && f.Tracks == 0:

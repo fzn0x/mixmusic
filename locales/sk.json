@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Zmeniť heslo k {share}",
   "computerShareGone": "Server už na svojej adrese priečinok nemá",
   "computerShareRefused": "Odmietol používateľské meno alebo heslo",
+  "computerShareRefusedProblem": "{problem}. Jeho skladby sa zobrazujú zosivené, kým nezmeníte jeho heslo alebo ho znova neprehľadáte.",
   "computerShareUnreachable": "Zdieľaný priečinok nie je dostupný",
   "computerShowInExplorer": "Zobraziť v Prieskumníkovi",
   "computerShowInFinder": "Zobraziť vo Finderi",

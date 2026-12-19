@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Promijeni lozinku za {share}",
   "computerShareGone": "Poslužitelj više nema mapu na svojoj adresi",
   "computerShareRefused": "Odbio je korisničko ime ili lozinku",
+  "computerShareRefusedProblem": "{problem}. Njegove skladbe prikazuju se zasivljeno dok ne promijenite njegovu lozinku ili ponovno ne pretražite.",
   "computerShareUnreachable": "Dijeljena mapa nije dostupna",
   "computerShowInExplorer": "Prikaži u Exploreru",
   "computerShowInFinder": "Prikaži u Finderu",

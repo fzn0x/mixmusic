@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Đổi mật khẩu của {share}",
   "computerShareGone": "Máy chủ không còn thư mục ở địa chỉ của nó",
   "computerShareRefused": "Nó đã từ chối tên người dùng hoặc mật khẩu",
+  "computerShareRefusedProblem": "{problem}. Các bài hát của nó bị làm mờ cho đến khi bạn đổi mật khẩu của nó hoặc quét lại.",
   "computerShareUnreachable": "Không kết nối được thư mục chia sẻ",
   "computerShowInExplorer": "Hiện trong Explorer",
   "computerShowInFinder": "Hiện trong Finder",

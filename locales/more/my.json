@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share} ၏ စကားဝှက်ကို ပြောင်းရန်",
   "computerShareGone": "ဆာဗာ၏ လိပ်စာတွင် ဖိုင်တွဲ မရှိတော့ပါ",
   "computerShareRefused": "၎င်းက အသုံးပြုသူအမည် သို့မဟုတ် စကားဝှက်ကို ငြင်းပယ်ခဲ့သည်",
+  "computerShareRefusedProblem": "{problem}။ ၎င်း၏ စကားဝှက်ကို ပြောင်းသည် သို့မဟုတ် ပြန်စစ်သည်အထိ ၎င်း၏သီချင်းများကို မီးခိုးရောင်ဖြင့် ပြသည်။",
   "computerShareUnreachable": "မျှဝေထားသော ဖိုင်တွဲသို့ မရောက်နိုင်ပါ",
   "computerShowInExplorer": "File Explorer တွင် ပြရန်",
   "computerShowInFinder": "Finder တွင် ပြရန်",

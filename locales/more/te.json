@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share} పాస్‌వర్డ్‌ను మార్చండి",
   "computerShareGone": "సర్వర్ చిరునామాలో ఇప్పుడు ఫోల్డర్ లేదు",
   "computerShareRefused": "అది వినియోగదారు పేరును లేదా పాస్‌వర్డ్‌ను తిరస్కరించింది",
+  "computerShareRefusedProblem": "{problem}. మీరు దాని పాస్‌వర్డ్ మార్చే వరకు లేదా మళ్లీ స్కాన్ చేసే వరకు దాని ట్రాక్‌లు బూడిద రంగులో కనిపిస్తాయి.",
   "computerShareUnreachable": "షేర్ చేసిన ఫోల్డర్‌ను చేరుకోలేకపోతున్నాం",
   "computerShowInExplorer": "Explorerలో చూపండి",
   "computerShowInFinder": "Finderలో చూపండి",

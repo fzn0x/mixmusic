@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share} ನ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಿಸಿ",
   "computerShareGone": "ಸರ್ವರ್‌ನ ವಿಳಾಸದಲ್ಲಿ ಈಗ ಫೋಲ್ಡರ್ ಇಲ್ಲ",
   "computerShareRefused": "ಅದು ಬಳಕೆದಾರ ಹೆಸರು ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ನಿರಾಕರಿಸಿತು",
+  "computerShareRefusedProblem": "{problem}. ನೀವು ಅದರ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಿಸುವವರೆಗೆ ಅಥವಾ ಮರುಸ್ಕ್ಯಾನ್ ಮಾಡುವವರೆಗೆ ಅದರ ಹಾಡುಗಳು ಬೂದುಬಣ್ಣದಲ್ಲಿ ತೋರಿಸುತ್ತವೆ.",
   "computerShareUnreachable": "ಹಂಚಿಕೊಂಡ ಫೋಲ್ಡರ್ ತಲುಪಲು ಆಗುತ್ತಿಲ್ಲ",
   "computerShowInExplorer": "ಫೈಲ್ ಎಕ್ಸ್‌ಪ್ಲೋರರ್‌ನಲ್ಲಿ ತೋರಿಸಿ",
   "computerShowInFinder": "Finder ನಲ್ಲಿ ತೋರಿಸಿ",

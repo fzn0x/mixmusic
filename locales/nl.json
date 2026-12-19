@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Het wachtwoord van {share} wijzigen",
   "computerShareGone": "De server heeft op zijn adres geen map meer",
   "computerShareRefused": "Die heeft de gebruikersnaam of het wachtwoord geweigerd",
+  "computerShareRefusedProblem": "{problem}. De nummers ervan staan grijs tot je het wachtwoord wijzigt of opnieuw scant.",
   "computerShareUnreachable": "Kan de gedeelde map niet bereiken",
   "computerShowInExplorer": "Tonen in Verkenner",
   "computerShowInFinder": "Tonen in Finder",

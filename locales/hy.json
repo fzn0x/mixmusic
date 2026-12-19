@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Փոխել {share}-ի գաղտնաբառը",
   "computerShareGone": "Սերվերն այլևս թղթապանակ չունի իր հասցեում",
   "computerShareRefused": "Այն մերժեց օգտանունը կամ գաղտնաբառը",
+  "computerShareRefusedProblem": "{problem}։ Դրա երգերը մոխրագույն են, մինչև փոխեք դրա գաղտնաբառը կամ կրկին սկանավորեք։",
   "computerShareUnreachable": "Հնարավոր չէ հասնել ընդհանուր թղթապանակին",
   "computerShowInExplorer": "Ցույց տալ Explorer-ում",
   "computerShowInFinder": "Ցույց տալ Finder-ում",

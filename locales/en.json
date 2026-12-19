@@ -4082,6 +4082,16 @@
   "@computerShareRefused": {
     "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence: its server refused the sign-in. It is the folder's server that refused."
   },
+  "computerShareRefusedProblem": "{problem}. Its tracks show greyed until you change its password or rescan.",
+  "@computerShareRefusedProblem": {
+    "description": "Settings › Playback › Music on this computer: the line of a network folder whose server refused the user name or the password, in place of computerSettingsProblem's: MixMusic doesn't ask the server again by itself, so that it doesn't send the same password over and over, until the user types the password again (change password) or rescans (rescan). {problem} is computerShareRefused's words.",
+    "placeholders": {
+      "problem": {
+        "type": "String",
+        "example": "It refused the user name or the password"
+      }
+    }
+  },
   "computerShareUnreachable": "Can't reach the share",
   "@computerShareUnreachable": {
     "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence; also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast. The share is the network folder."

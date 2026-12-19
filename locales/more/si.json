@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share} හි මුරපදය වෙනස් කරන්න",
   "computerShareGone": "සේවාදායකයේ ලිපිනයේ තවදුරටත් ෆෝල්ඩරයක් නැත",
   "computerShareRefused": "එය පරිශීලක නාමය හෝ මුරපදය ප්‍රතික්ෂේප කළේය",
+  "computerShareRefusedProblem": "{problem}. ඔබ එහි මුරපදය වෙනස් කරන තුරු හෝ නැවත පරිලෝකනය කරන තුරු එහි ගීත අළු පැහැයෙන් පෙන්වයි.",
   "computerShareUnreachable": "බෙදාගත් ෆෝල්ඩරයට ළඟා විය නොහැක",
   "computerShowInExplorer": "ගවේෂකයේ පෙන්වන්න",
   "computerShowInFinder": "Finder හි පෙන්වන්න",

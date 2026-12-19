@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share}のパスワードを変更",
   "computerShareGone": "サーバーのアドレスにフォルダーがもうありません",
   "computerShareRefused": "ユーザー名またはパスワードが拒否されました",
+  "computerShareRefusedProblem": "{problem}。パスワードを変更するか再スキャンするまで、曲はグレー表示になります。",
   "computerShareUnreachable": "共有フォルダーに接続できません",
   "computerShowInExplorer": "エクスプローラーで表示",
   "computerShowInFinder": "Finderで表示",

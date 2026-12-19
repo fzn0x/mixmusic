@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Changer le mot de passe de {share}",
   "computerShareGone": "Le serveur n’a plus de dossier à son adresse",
   "computerShareRefused": "Il a refusé le nom d’utilisateur ou le mot de passe",
+  "computerShareRefusedProblem": "{problem}. Ses titres restent grisés jusqu’à ce que vous changiez son mot de passe ou relisiez.",
   "computerShareUnreachable": "Impossible de joindre le partage",
   "computerShowInExplorer": "Afficher dans l’Explorateur",
   "computerShowInFinder": "Afficher dans le Finder",

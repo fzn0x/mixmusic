@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share} құпиясөзін өзгерту",
   "computerShareGone": "Сервердің мекенжайында енді қалта жоқ",
   "computerShareRefused": "Ол пайдаланушы атын немесе құпиясөзді қабылдамады",
+  "computerShareRefusedProblem": "{problem}. Оның құпиясөзін өзгерткенше не қайта қарағанша оның тректері сұр болып көрсетіледі.",
   "computerShareUnreachable": "Ортақ қалтаға қосылу мүмкін емес",
   "computerShowInExplorer": "Explorer-де көрсету",
   "computerShowInFinder": "Finder-де көрсету",

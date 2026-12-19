@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share} parolasını değiştir",
   "computerShareGone": "Sunucunun adresinde artık bir klasör yok",
   "computerShareRefused": "Kullanıcı adını ya da parolayı reddetti",
+  "computerShareRefusedProblem": "{problem}. Parolasını değiştirene ya da yeniden tarayana kadar parçaları gri görünür.",
   "computerShareUnreachable": "Paylaşılan klasöre ulaşılamıyor",
   "computerShowInExplorer": "Dosya Gezgini'nde göster",
   "computerShowInFinder": "Finder'da göster",

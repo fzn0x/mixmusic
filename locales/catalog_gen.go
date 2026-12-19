@@ -13106,6 +13106,32 @@ func (msgs Messages) ComputerShareRefused() string {
 	return Catalog.Format(msgs.locale, "computerShareRefused", nil)
 }
 
+// ComputerShareRefusedProblem says "{problem}. Its tracks show greyed until you change its password or rescan."
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: the line of a network
+// folder whose server refused the user name or the password, in place of
+// computerSettingsProblem's: MixMusic doesn't ask the server again by
+// itself, so that it doesn't send the same password over and over, until
+// the user types the password again (change password) or rescans (rescan).
+// {problem} is computerShareRefused's words.
+func ComputerShareRefusedProblem(problem string) string {
+	return In(i18n.Locale()).ComputerShareRefusedProblem(problem)
+}
+
+// ComputerShareRefusedProblem says "{problem}. Its tracks show greyed until you change its password or rescan."
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: the line of a network
+// folder whose server refused the user name or the password, in place of
+// computerSettingsProblem's: MixMusic doesn't ask the server again by
+// itself, so that it doesn't send the same password over and over, until
+// the user types the password again (change password) or rescans (rescan).
+// {problem} is computerShareRefused's words.
+func (msgs Messages) ComputerShareRefusedProblem(problem string) string {
+	return Catalog.Format(msgs.locale, "computerShareRefusedProblem", map[string]any{"problem": problem})
+}
+
 // ComputerShareUnreachable says "Can't reach the share"
 // in the language the app shows.
 //

@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Spremeni geslo za {share}",
   "computerShareGone": "Strežnik na svojem naslovu nima več mape",
   "computerShareRefused": "Zavrnil je uporabniško ime ali geslo",
+  "computerShareRefusedProblem": "{problem}. Njene skladbe so sive, dokler ne spremenite njenega gesla ali je znova ne preberete.",
   "computerShareUnreachable": "Deljena mapa ni dosegljiva",
   "computerShowInExplorer": "Pokaži v Raziskovalcu",
   "computerShowInFinder": "Pokaži v Finderju",

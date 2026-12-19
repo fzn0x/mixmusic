@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Alterar a palavra-passe de {share}",
   "computerShareGone": "O servidor já não tem uma pasta no endereço dele",
   "computerShareRefused": "Recusou o nome de utilizador ou a palavra-passe",
+  "computerShareRefusedProblem": "{problem}. As suas faixas aparecem a cinzento até alterar a palavra-passe ou analisar novamente.",
   "computerShareUnreachable": "Não é possível aceder à pasta partilhada",
   "computerShowInExplorer": "Mostrar no Explorador de Ficheiros",
   "computerShowInFinder": "Mostrar no Finder",

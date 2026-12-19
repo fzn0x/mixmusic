@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Змінити пароль {share}",
   "computerShareGone": "На сервері більше немає теки за його адресою",
   "computerShareRefused": "Він відхилив ім'я користувача або пароль",
+  "computerShareRefusedProblem": "{problem}. Її треки будуть сірими, доки ви не зміните її пароль або не переглянете знову.",
   "computerShareUnreachable": "Не вдається під'єднатися до спільної теки",
   "computerShowInExplorer": "Показати в Провіднику",
   "computerShowInFinder": "Показати у Finder",

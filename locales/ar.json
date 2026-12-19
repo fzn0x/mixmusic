@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "تغيير كلمة مرور {share}",
   "computerShareGone": "لم يعد على الخادم مجلد في عنوانه",
   "computerShareRefused": "رفض اسم المستخدم أو كلمة المرور",
+  "computerShareRefusedProblem": "{problem}. تظهر أغانيه باهتة إلى أن تغيّر كلمة مروره أو تعيد الفحص.",
   "computerShareUnreachable": "تعذّر الوصول إلى المجلد المشترك",
   "computerShowInExplorer": "إظهار في مستكشف الملفات",
   "computerShowInFinder": "إظهار في Finder",

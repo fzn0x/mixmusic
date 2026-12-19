@@ -904,6 +904,7 @@
   "computerShareChangePasswordLabel": "更改 {share} 的密码",
   "computerShareGone": "服务器的地址上已没有这个文件夹",
   "computerShareRefused": "它拒绝了用户名或密码",
+  "computerShareRefusedProblem": "{problem}。在你更改它的密码或重新扫描之前，它的歌曲会显示为灰色。",
   "computerShareUnreachable": "无法连接共享文件夹",
   "computerShowInExplorer": "在资源管理器中显示",
   "computerShowInFinder": "在访达中显示",

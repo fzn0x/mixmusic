@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share} parolunu dəyiş",
   "computerShareGone": "Serverin ünvanında artıq qovluq yoxdur",
   "computerShareRefused": "O, istifadəçi adını və ya parolu rədd etdi",
+  "computerShareRefusedProblem": "{problem}. Parolunu dəyişənə və ya yenidən yoxlayana qədər mahnıları solğun görünür.",
   "computerShareUnreachable": "Paylaşılan qovluğa çatmaq olmur",
   "computerShowInExplorer": "Explorer'də göstər",
   "computerShowInFinder": "Finder'də göstər",

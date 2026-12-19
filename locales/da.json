@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Skift adgangskoden til {share}",
   "computerShareGone": "Serveren har ikke længere en mappe på sin adresse",
   "computerShareRefused": "Den afviste brugernavnet eller adgangskoden",
+  "computerShareRefusedProblem": "{problem}. Dens numre vises nedtonede, til du skifter dens adgangskode eller gennemgår igen.",
   "computerShareUnreachable": "Kan ikke nå den delte mappe",
   "computerShowInExplorer": "Vis i Stifinder",
   "computerShowInFinder": "Vis i Finder",

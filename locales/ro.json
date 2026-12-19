@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Schimbă parola pentru {share}",
   "computerShareGone": "Serverul nu mai are niciun folder la adresa sa",
   "computerShareRefused": "A refuzat numele de utilizator sau parola",
+  "computerShareRefusedProblem": "{problem}. Piesele lui apar estompate până îi schimbi parola sau rescanezi.",
   "computerShareUnreachable": "Folderul partajat nu poate fi accesat",
   "computerShowInExplorer": "Arată în Explorer",
   "computerShowInFinder": "Arată în Finder",

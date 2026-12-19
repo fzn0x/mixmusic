@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share} parolini oʻzgartirish",
   "computerShareGone": "Serverning manzilida endi jild yoʻq",
   "computerShareRefused": "U foydalanuvchi nomi yoki parolni rad etdi",
+  "computerShareRefusedProblem": "{problem}. Parolini oʻzgartirmaguningizcha yoki qayta koʻrmaguningizcha uning treklari kulrang koʻrinadi.",
   "computerShareUnreachable": "Umumiy jildga ulanib boʻlmayapti",
   "computerShowInExplorer": "Explorer-da koʻrsatish",
   "computerShowInFinder": "Finder-da koʻrsatish",

@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share}-ის პაროლის შეცვლა",
   "computerShareGone": "სერვერს მის მისამართზე საქაღალდე აღარ აქვს",
   "computerShareRefused": "მან მომხმარებლის სახელი ან პაროლი უარყო",
+  "computerShareRefusedProblem": "{problem}. მისი ტრეკები ნაცრისფრად ჩანს, სანამ მის პაროლს არ შეცვლით ან ხელახლა არ დაასკანირებთ.",
   "computerShareUnreachable": "გაზიარებულ საქაღალდესთან დაკავშირება ვერ ხერხდება",
   "computerShowInExplorer": "ჩვენება Explorer-ში",
   "computerShowInFinder": "ჩვენება Finder-ში",

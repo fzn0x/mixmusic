@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Промени ја лозинката на {share}",
   "computerShareGone": "Серверот повеќе нема папка на својата адреса",
   "computerShareRefused": "Ги одби корисничкото име или лозинката",
+  "computerShareRefusedProblem": "{problem}. Нејзините песни се прикажуваат посивени додека не ја промените нејзината лозинка или не прочитате повторно.",
   "computerShareUnreachable": "Споделената папка е недостапна",
   "computerShowInExplorer": "Прикажи во Explorer",
   "computerShowInFinder": "Прикажи во Finder",

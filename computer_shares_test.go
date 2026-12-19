@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo"
 	xwebdav "golang.org/x/net/webdav"
@@ -134,4 +135,32 @@ func TestComputerShares(t *testing.T) {
 	until(t, s, tt, "the folder taken out, its password forgotten", func() bool {
 		return len(s.svc.Preferences.Get().NetworkShares) == 0 && !keep.has("sesame")
 	})
+}
+
+// TestComputerShareRefused tells of a network folder whose server refused
+// the password that it isn't asked again by itself: its tracks come back
+// once the password is typed again, or a rescan.
+func TestComputerShareRefused(t *testing.T) {
+	keep := &shareKeeper{kept: map[string][]byte{}}
+	s := newTestShellOf(t, func(o *app.Options) { o.ShareSecrets = keep })
+	srv := davOf(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	n, err := s.svc.LocalFiles.AddShare(ctx, srv.URL+"/dav/music", "alice", "sesame")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The password changed on the server's side.
+	keep.Set("network-share-"+n.ID, []byte(`{"password":"stale"}`))
+	st := s.svc.Preferences.Get()
+	st.NetworkShares = append(st.NetworkShares, n)
+	if _, err := s.svc.Preferences.Set(st); err != nil {
+		t.Fatal(err)
+	}
+	s.refresh()
+	s.svc.LocalFiles.Rescan()
+	tt := testerOf(t, s, 1280, 4000)
+	show(s, tt, "/settings/playback")
+	want := locales.ComputerShareRefusedProblem(locales.ComputerShareRefused())
+	until(t, s, tt, "the folder that refused the password", func() bool { return tt.HasText(want) })
 }

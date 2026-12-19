@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Změnit heslo k {share}",
   "computerShareGone": "Server už na své adrese složku nemá",
   "computerShareRefused": "Odmítl uživatelské jméno nebo heslo",
+  "computerShareRefusedProblem": "{problem}. Její skladby zůstanou zašedlé, dokud nezměníte její heslo nebo ji znovu neprohledáte.",
   "computerShareUnreachable": "Sdílená složka není dostupná",
   "computerShowInExplorer": "Zobrazit v Průzkumníku",
   "computerShowInFinder": "Zobrazit ve Finderu",

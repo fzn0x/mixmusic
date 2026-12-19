@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Byt lösenordet till {share}",
   "computerShareGone": "Servern har inte längre någon mapp på sin adress",
   "computerShareRefused": "Den avvisade användarnamnet eller lösenordet",
+  "computerShareRefusedProblem": "{problem}. Dess låtar visas nedtonade tills du byter dess lösenord eller söker igen.",
   "computerShareUnreachable": "Det går inte att nå den delade mappen",
   "computerShowInExplorer": "Visa i Utforskaren",
   "computerShowInFinder": "Visa i Finder",

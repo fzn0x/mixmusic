@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Passwort von {share} ändern",
   "computerShareGone": "Der Server hat an seiner Adresse keinen Ordner mehr",
   "computerShareRefused": "Er hat den Benutzernamen oder das Passwort abgelehnt",
+  "computerShareRefusedProblem": "{problem}. Seine Titel erscheinen ausgegraut, bis du sein Passwort änderst oder neu einliest.",
   "computerShareUnreachable": "Die Freigabe ist nicht erreichbar",
   "computerShowInExplorer": "Im Explorer anzeigen",
   "computerShowInFinder": "Im Finder anzeigen",

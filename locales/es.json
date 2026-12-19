@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Cambiar la contraseña de {share}",
   "computerShareGone": "El servidor ya no tiene ninguna carpeta en su dirección",
   "computerShareRefused": "Rechazó el nombre de usuario o la contraseña",
+  "computerShareRefusedProblem": "{problem}. Sus pistas se muestran atenuadas hasta que cambies su contraseña o vuelvas a examinar.",
   "computerShareUnreachable": "No se puede acceder a la carpeta compartida",
   "computerShowInExplorer": "Mostrar en el Explorador",
   "computerShowInFinder": "Mostrar en el Finder",

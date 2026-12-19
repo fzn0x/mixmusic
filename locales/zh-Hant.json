@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "變更 {share} 的密碼",
   "computerShareGone": "伺服器的位址上已沒有這個資料夾",
   "computerShareRefused": "它拒絕了使用者名稱或密碼",
+  "computerShareRefusedProblem": "{problem}。在你變更它的密碼或重新掃描之前，其中的曲目會以灰色顯示。",
   "computerShareUnreachable": "無法連線至共用資料夾",
   "computerShowInExplorer": "在檔案總管中顯示",
   "computerShowInFinder": "在 Finder 中顯示",

@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Cambiar o contrasinal de {share}",
   "computerShareGone": "O servidor xa non ten ningún cartafol no seu enderezo",
   "computerShareRefused": "Rexeitou o nome de usuario ou o contrasinal",
+  "computerShareRefusedProblem": "{problem}. As súas cancións amósanse en gris ata que cambies o seu contrasinal ou volvas ler.",
   "computerShareUnreachable": "Non se pode acceder ao cartafol compartido",
   "computerShowInExplorer": "Amosar no Explorador",
   "computerShowInFinder": "Amosar no Finder",

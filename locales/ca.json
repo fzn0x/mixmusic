@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Canvia la contrasenya de {share}",
   "computerShareGone": "El servidor ja no té cap carpeta a la seva adreça",
   "computerShareRefused": "Ha rebutjat el nom d’usuari o la contrasenya",
+  "computerShareRefusedProblem": "{problem}. Les seves cançons es mostren en gris fins que en canviïs la contrasenya o tornis a llegir.",
   "computerShareUnreachable": "No es pot accedir a la carpeta compartida",
   "computerShowInExplorer": "Mostra a l’Explorador de fitxers",
   "computerShowInFinder": "Mostra al Finder",

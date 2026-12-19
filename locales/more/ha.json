@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Canza kalmar sirrin {share}",
   "computerShareGone": "Sabar ba ta da babban fayil a adireshinta yanzu",
   "computerShareRefused": "Ta ƙi sunan mai amfani ko kalmar sirri",
+  "computerShareRefusedProblem": "{problem}. Waƙoƙinsa suna fitowa a dushe har sai ka canza kalmar sirrinsa ko ka sake dubawa.",
   "computerShareUnreachable": "Ba a iya isa ga babban fayil ɗin da aka raba ba",
   "computerShowInExplorer": "Nuna a Explorer",
   "computerShowInFinder": "Nuna a Finder",

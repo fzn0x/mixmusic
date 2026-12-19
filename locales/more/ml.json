@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share}-ന്റെ പാസ്‌വേഡ് മാറ്റുക",
   "computerShareGone": "സെർവറിന്റെ വിലാസത്തിൽ ഇപ്പോൾ ഫോൾഡറില്ല",
   "computerShareRefused": "അത് ഉപയോക്തൃനാമമോ പാസ്‌വേഡോ നിരസിച്ചു",
+  "computerShareRefusedProblem": "{problem}. അതിന്റെ പാസ്‌വേഡ് മാറ്റുകയോ വീണ്ടും സ്കാൻ ചെയ്യുകയോ ചെയ്യുന്നത് വരെ അതിലെ പാട്ടുകൾ ചാരനിറത്തിൽ കാണിക്കും.",
   "computerShareUnreachable": "പങ്കിട്ട ഫോൾഡറിലേക്ക് എത്താനാകുന്നില്ല",
   "computerShowInExplorer": "Explorer-ൽ കാണിക്കുക",
   "computerShowInFinder": "Finder-ൽ കാണിക്കുക",

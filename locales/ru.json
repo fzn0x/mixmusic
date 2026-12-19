@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Сменить пароль {share}",
   "computerShareGone": "На сервере больше нет папки по его адресу",
   "computerShareRefused": "Он отклонил имя пользователя или пароль",
+  "computerShareRefusedProblem": "{problem}. Пока вы не смените её пароль или не перечитаете, её треки показываются серыми.",
   "computerShareUnreachable": "Не удаётся подключиться к общей папке",
   "computerShowInExplorer": "Показать в Проводнике",
   "computerShowInFinder": "Показать в Finder",

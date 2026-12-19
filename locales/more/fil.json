@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Palitan ang password ng {share}",
   "computerShareGone": "Wala nang folder ang server sa address nito",
   "computerShareRefused": "Tinanggihan nito ang username o ang password",
+  "computerShareRefusedProblem": "{problem}. Kulay-abo ang mga track nito hanggang palitan mo ang password nito o mag-rescan.",
   "computerShareUnreachable": "Hindi maabot ang share",
   "computerShowInExplorer": "Ipakita sa Explorer",
   "computerShowInFinder": "Ipakita sa Finder",

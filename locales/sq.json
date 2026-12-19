@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Ndrysho fjalëkalimin e {share}",
   "computerShareGone": "Serveri nuk ka më dosje në adresën e tij",
   "computerShareRefused": "Ai refuzoi emrin e përdoruesit ose fjalëkalimin",
+  "computerShareRefusedProblem": "{problem}. Këngët e saj shfaqen të zbehta derisa t’i ndryshoni fjalëkalimin ose të skanoni sërish.",
   "computerShareUnreachable": "Dosja e përbashkët nuk arrihet",
   "computerShowInExplorer": "Shfaq në Explorer",
   "computerShowInFinder": "Shfaq në Finder",

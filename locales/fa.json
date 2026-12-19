@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "تغییر گذرواژهٔ {share}",
   "computerShareGone": "سرور دیگر پوشه‌ای در نشانی خود ندارد",
   "computerShareRefused": "نام کاربری یا گذرواژه را نپذیرفت",
+  "computerShareRefusedProblem": "{problem}. آهنگ‌های آن تا وقتی گذرواژه‌اش را تغییر دهید یا دوباره اسکن کنید خاکستری نشان داده می‌شوند.",
   "computerShareUnreachable": "دسترسی به پوشهٔ اشتراکی ممکن نیست",
   "computerShowInExplorer": "نمایش در Explorer",
   "computerShowInFinder": "نمایش در Finder",

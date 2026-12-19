@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Keisti {share} slaptažodį",
   "computerShareGone": "Serveris savo adresu aplanko nebeturi",
   "computerShareRefused": "Jis atmetė naudotojo vardą arba slaptažodį",
+  "computerShareRefusedProblem": "{problem}. Jo takeliai rodomi pilkai, kol pakeisite jo slaptažodį arba skenuosite iš naujo.",
   "computerShareUnreachable": "Nepavyksta pasiekti bendrinamo aplanko",
   "computerShowInExplorer": "Rodyti Explorer",
   "computerShowInFinder": "Rodyti Finder",

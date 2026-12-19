@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Aldatu {share} karpetaren pasahitza",
   "computerShareGone": "Zerbitzariak ez du jada karpetarik bere helbidean",
   "computerShareRefused": "Erabiltzaile-izena edo pasahitza ukatu ditu",
+  "computerShareRefusedProblem": "{problem}. Bere pistak grisez ageri dira pasahitza aldatu edo berriro arakatu arte.",
   "computerShareUnreachable": "Ezin da partekatutako karpetara iritsi",
   "computerShowInExplorer": "Erakutsi Explorer-en",
   "computerShowInFinder": "Erakutsi Finder-en",

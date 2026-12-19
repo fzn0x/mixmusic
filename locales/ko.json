@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share}의 비밀번호 변경",
   "computerShareGone": "서버의 주소에 더 이상 폴더가 없습니다",
   "computerShareRefused": "사용자 이름 또는 비밀번호를 거부했습니다",
+  "computerShareRefusedProblem": "{problem}. 비밀번호를 변경하거나 다시 읽을 때까지 해당 곡은 회색으로 표시됩니다.",
   "computerShareUnreachable": "공유 폴더에 연결할 수 없습니다",
   "computerShowInExplorer": "탐색기에서 보기",
   "computerShowInFinder": "Finder에서 보기",

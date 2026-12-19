@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share} کا پاس ورڈ بدلیں",
   "computerShareGone": "سرور کے پتے پر اب کوئی فولڈر نہیں",
   "computerShareRefused": "اس نے صارف نام یا پاس ورڈ مسترد کر دیا",
+  "computerShareRefusedProblem": "{problem}۔ اس کا پاس ورڈ بدلنے یا دوبارہ اسکین کرنے تک اس کے ٹریکس دھندلے دکھتے ہیں۔",
   "computerShareUnreachable": "مشترکہ فولڈر تک رسائی نہیں ہو پا رہی",
   "computerShowInExplorer": "Explorer میں دکھائیں",
   "computerShowInFinder": "Finder میں دکھائیں",

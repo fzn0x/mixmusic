@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share} இன் கடவுச்சொல்லை மாற்று",
   "computerShareGone": "சர்வரின் முகவரியில் இப்போது கோப்புறை இல்லை",
   "computerShareRefused": "அது பயனர்பெயரை அல்லது கடவுச்சொல்லை மறுத்தது",
+  "computerShareRefusedProblem": "{problem}. அதன் கடவுச்சொல்லை மாற்றும் வரை அல்லது மீண்டும் ஸ்கேன் செய்யும் வரை அதன் பாடல்கள் சாம்பல் நிறத்தில் காட்டப்படும்.",
   "computerShareUnreachable": "பகிர்ந்த கோப்புறையை அணுக முடியவில்லை",
   "computerShowInExplorer": "Explorer-இல் காட்டு",
   "computerShowInFinder": "Finder-இல் காட்டு",

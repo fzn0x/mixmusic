@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "เปลี่ยนรหัสผ่านของ {share}",
   "computerShareGone": "เซิร์ฟเวอร์ไม่มีโฟลเดอร์ที่ที่อยู่ของมันแล้ว",
   "computerShareRefused": "ปฏิเสธชื่อผู้ใช้หรือรหัสผ่าน",
+  "computerShareRefusedProblem": "{problem} เพลงของโฟลเดอร์จะเป็นสีเทาจนกว่าคุณจะเปลี่ยนรหัสผ่านหรือสแกนใหม่",
   "computerShareUnreachable": "เข้าถึงโฟลเดอร์ที่แชร์ไม่ได้",
   "computerShowInExplorer": "แสดงใน Explorer",
   "computerShowInFinder": "แสดงใน Finder",

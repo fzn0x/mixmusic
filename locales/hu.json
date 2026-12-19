@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "{share} jelszavának módosítása",
   "computerShareGone": "A szerveren már nincs mappa a címén",
   "computerShareRefused": "Elutasította a felhasználónevet vagy a jelszót",
+  "computerShareRefusedProblem": "{problem}. A számai szürkítve látszanak, amíg meg nem változtatja a jelszavát, vagy újra nem olvassa.",
   "computerShareUnreachable": "A megosztott mappa nem érhető el",
   "computerShowInExplorer": "Megjelenítés a Fájlkezelőben",
   "computerShowInFinder": "Megjelenítés a Finderben",

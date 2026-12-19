@@ -902,6 +902,7 @@
   "computerShareChangePasswordLabel": "Badilisha nenosiri la {share}",
   "computerShareGone": "Seva haina tena folda kwenye anwani yake",
   "computerShareRefused": "Imekataa jina la mtumiaji au nenosiri",
+  "computerShareRefusedProblem": "{problem}. Nyimbo zake huonyeshwa kwa rangi ya kijivu hadi ubadilishe nenosiri lake au uchanganue upya.",
   "computerShareUnreachable": "Haiwezi kufikia folda iliyoshirikiwa",
   "computerShowInExplorer": "Onyesha katika Explorer",
   "computerShowInFinder": "Onyesha katika Finder",

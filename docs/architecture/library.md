@@ -197,8 +197,10 @@
   network. The scan is `Index.ScanSome`: it walks only the folders asked
   for, and keeps the others, their files, why one can't be read and the
   files found gone, as the last scan found them, so no local disk wakes
-  every 15 minutes. One asked for while a scan runs runs after it, merged
-  with what waits; a scan of them all asked for meanwhile wins.
+  every 15 minutes; one that finds nothing changed bumps no version and
+  writes no index file, so the windows don't redraw. One asked for while a
+  scan runs runs after it, merged with what waits; a scan of them all
+  asked for meanwhile wins.
 - **`internal/downloads`** keeps the tracks the user downloads, apart from
   the offline cache: a folder of their audio (`audio/<video id>.webm`, or
   `.m4a` for a track YouTube has only in AAC) and covers (`art/`), with

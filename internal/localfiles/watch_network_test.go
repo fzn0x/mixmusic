@@ -1,6 +1,7 @@
 package localfiles
 
 import (
+	"os"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -116,4 +117,35 @@ func TestWatchNetworkNone(t *testing.T) {
 	if w.OnNetwork(ti.dir) || len(n.asked()) > 0 {
 		t.Errorf("a folder on a removable drive: on a network drive %v, scans %q", w.OnNetwork(ti.dir), n.asked())
 	}
+}
+
+// tried reports whether the watcher tried to watch folder.
+func (w *Watcher) tried(folder string) bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.folders[folder] != nil
+}
+
+// TestWatchNetworkBack scans a folder on a network drive that wasn't there
+// as the watch began, once it's back, though it can't be watched: no
+// watch tells of it.
+func TestWatchNetworkBack(t *testing.T) {
+	fastWatch(t, 50*time.Millisecond, time.Second)
+	ti := newIndex(t)
+	ti.write(t, "1.mp3", "Slow Tide|Orin Vale", time.Hour)
+	ti.scan(t)
+	away := ti.dir + "-away"
+	if err := os.Rename(ti.dir, away); err != nil {
+		t.Fatal(err)
+	}
+	var rescans atomic.Int32
+	w := NewWatcher(ti.Index, WatcherOptions{Watch: newFakeWatch(ErrNetworkDrive).watch, Rescan: func() { rescans.Add(1) }})
+	t.Cleanup(w.Close)
+	w.Set([]string{ti.dir})
+	waitFor(t, "the watch tried", func() bool { return w.tried(ti.dir) }, func() any { return w.Unwatched(ti.dir) })
+	if err := os.Rename(away, ti.dir); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "a scan of the folder back", func() bool { return rescans.Load() > 0 && w.OnNetwork(ti.dir) },
+		func() any { return []any{rescans.Load(), w.Unwatched(ti.dir)} })
 }

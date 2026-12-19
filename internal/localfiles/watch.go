@@ -430,7 +430,9 @@ func (w *Watcher) open(path string) bool {
 }
 
 // lookAgain watches the folders that weren't there, or whose watch
-// stopped as they went, once they're back, and has them scanned.
+// stopped as they went, once they're back, and has them scanned: those
+// that can't be watched too, as on a network drive, whose return no watch
+// tells of.
 func (w *Watcher) lookAgain() {
 	w.mu.Lock()
 	var back []string
@@ -440,13 +442,14 @@ func (w *Watcher) lookAgain() {
 		}
 	}
 	w.mu.Unlock()
-	watched := false
+	came := false
 	for _, path := range back {
-		if _, err := os.Stat(path); err == nil && w.open(path) {
-			watched = true
+		if _, err := os.Stat(path); err == nil {
+			w.open(path)
+			came = true
 		}
 	}
-	if watched {
+	if came {
 		w.x.changed()
 		w.rescan()
 	}

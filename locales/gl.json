@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "O escritorio non permite que MixMusic se execute en segundo plano, así que pechar a xanela fai saír de MixMusic. Non se puido desactivar «Pechar á bandexa»: {error}",
   "desktopSettingsBackgroundReason": "MixMusic segue reproducindo na bandexa cando pechas a súa xanela",
   "desktopSettingsDiscordAbout": "Mentres Discord se executa, o teu perfil di o que escoitas: ti escolles as súas liñas, a portada, o tempo e o botón.",
+  "desktopSettingsDiscordAboutDevice": "Mentres a app de Discord estea instalada e coa sesión iniciada neste dispositivo, o teu perfil di o que escoitas: ti escolles as súas liñas, a portada, o tempo e o botón.",
   "desktopSettingsDiscordAboutFlatpak": "Mentres Discord se executa, o teu perfil di o que escoitas: ti escolles as súas liñas, a portada, o tempo e o botón. No Flatpak, un Discord instalado doutro xeito só se atopa se xa estaba en marcha cando se iniciou MixMusic.",
   "desktopSettingsDiscordAppID": "ID de aplicación de Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord amosa o nome da aplicación de MixMusic. Para amosar outro, crea unha no {link} e pega o seu ID de aplicación.",

@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Skrivbordet låter inte MixMusic köras i bakgrunden, så om du stänger fönstret avslutas MixMusic. Stäng till systemfältet gick inte att stänga av: {error}",
   "desktopSettingsBackgroundReason": "MixMusic fortsätter spela i systemfältet när du stänger fönstret",
   "desktopSettingsDiscordAbout": "Medan Discord körs visar din profil vad du lyssnar på: du väljer rader, omslag, tid och knapp.",
+  "desktopSettingsDiscordAboutDevice": "Medan Discord-appen är installerad och inloggad på den här enheten visar din profil vad du lyssnar på: du väljer rader, omslag, tid och knapp.",
   "desktopSettingsDiscordAboutFlatpak": "Medan Discord körs visar din profil vad du lyssnar på: du väljer rader, omslag, tid och knapp. I Flatpak nås en Discord som installerats på annat sätt bara om den redan körde när MixMusic startade.",
   "desktopSettingsDiscordAppID": "Discord-program-ID",
   "desktopSettingsDiscordAppIDAbout": "Discord visar namnet på MixMusics program. Om du vill visa ett annat skapar du ett i {link} och klistrar in dess program-ID.",

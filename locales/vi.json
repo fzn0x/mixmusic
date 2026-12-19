@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Môi trường máy tính không cho MixMusic chạy nền, nên đóng cửa sổ sẽ thoát MixMusic. Không thể tắt Đóng xuống khay hệ thống: {error}",
   "desktopSettingsBackgroundReason": "MixMusic tiếp tục phát ở khay hệ thống khi bạn đóng cửa sổ của nó",
   "desktopSettingsDiscordAbout": "Khi Discord đang chạy, hồ sơ của bạn cho biết bạn đang nghe gì: bạn chọn các dòng, ảnh bìa, thời gian và nút của nó.",
+  "desktopSettingsDiscordAboutDevice": "Khi ứng dụng Discord được cài đặt và đăng nhập trên thiết bị này, hồ sơ của bạn cho biết bạn đang nghe gì: bạn chọn các dòng, ảnh bìa, thời gian và nút của nó.",
   "desktopSettingsDiscordAboutFlatpak": "Khi Discord đang chạy, hồ sơ của bạn cho biết bạn đang nghe gì: bạn chọn các dòng, ảnh bìa, thời gian và nút của nó. Trong Flatpak, Discord cài theo cách khác chỉ kết nối được nếu nó đã chạy từ trước khi MixMusic khởi động.",
   "desktopSettingsDiscordAppID": "ID ứng dụng Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord hiển thị tên ứng dụng của MixMusic. Để hiển thị tên khác, hãy tạo một ứng dụng trong {link} và dán ID ứng dụng của nó.",

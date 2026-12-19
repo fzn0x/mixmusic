@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "سطح المكتب لا يسمح لـ MixMusic بالعمل في الخلفية، فإغلاق النافذة يُنهي MixMusic. تعذّر إطفاء «الإغلاق إلى صينية النظام»: {error}",
   "desktopSettingsBackgroundReason": "يواصل MixMusic التشغيل في صينية النظام عند إغلاق نافذته",
   "desktopSettingsDiscordAbout": "ما دام Discord يعمل، يعرض ملفك الشخصي ما تستمع إليه: وتختار سطوره وغلافه ووقته وزره.",
+  "desktopSettingsDiscordAboutDevice": "ما دام تطبيق Discord مثبتًا ومسجَّل الدخول على هذا الجهاز، يعرض ملفك الشخصي ما تستمع إليه: وتختار سطوره وغلافه ووقته وزره.",
   "desktopSettingsDiscordAboutFlatpak": "ما دام Discord يعمل، يعرض ملفك الشخصي ما تستمع إليه: وتختار سطوره وغلافه ووقته وزره. في Flatpak، لا يصل MixMusic إلى Discord المثبّت بأي طريقة أخرى إلا إذا كان يعمل قبل بدء MixMusic.",
   "desktopSettingsDiscordAppID": "معرّف تطبيق Discord",
   "desktopSettingsDiscordAppIDAbout": "يعرض Discord اسم تطبيق MixMusic. لعرض اسم آخر، أنشئ تطبيقًا في {link} والصق معرّف تطبيقه.",

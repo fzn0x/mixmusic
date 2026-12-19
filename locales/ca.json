@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "L’escriptori no deixa que MixMusic s’executi en segon pla, així que tancar la finestra surt de MixMusic. No s’ha pogut desactivar «Tanca a la safata»: {error}",
   "desktopSettingsBackgroundReason": "MixMusic continua sonant a la safata quan en tanques la finestra",
   "desktopSettingsDiscordAbout": "Mentre Discord s’executa, el teu perfil diu què escoltes: tu tries les línies, la portada, el temps i el botó.",
+  "desktopSettingsDiscordAboutDevice": "Mentre l’app de Discord estigui instal·lada i amb la sessió iniciada en aquest dispositiu, el teu perfil diu què escoltes: tu tries les línies, la portada, el temps i el botó.",
   "desktopSettingsDiscordAboutFlatpak": "Mentre Discord s’executa, el teu perfil diu què escoltes: tu tries les línies, la portada, el temps i el botó. Al Flatpak, un Discord instal·lat de qualsevol altra manera només s'hi arriba si ja s'executava quan MixMusic ha començat.",
   "desktopSettingsDiscordAppID": "ID d’aplicació de Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord mostra el nom de l’aplicació de MixMusic. Per mostrar-ne una altra, crea’n una al {link} i enganxa’n l’ID d’aplicació.",

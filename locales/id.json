@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Desktop tidak mengizinkan MixMusic berjalan di latar belakang, jadi menutup jendela akan keluar dari MixMusic. „Tutup ke tray“ tidak bisa dimatikan: {error}",
   "desktopSettingsBackgroundReason": "MixMusic tetap memutar di tray saat Anda menutup jendelanya",
   "desktopSettingsDiscordAbout": "Selama Discord berjalan, profil Anda menunjukkan apa yang Anda dengarkan: Anda memilih barisnya, sampul, waktu, dan tombolnya.",
+  "desktopSettingsDiscordAboutDevice": "Selama aplikasi Discord terpasang dan masuk di perangkat ini, profil Anda menunjukkan apa yang Anda dengarkan: Anda memilih barisnya, sampul, waktu, dan tombolnya.",
   "desktopSettingsDiscordAboutFlatpak": "Selama Discord berjalan, profil Anda menunjukkan apa yang Anda dengarkan: Anda memilih barisnya, sampul, waktu, dan tombolnya. Di Flatpak, Discord yang dipasang dengan cara lain hanya terjangkau jika sudah berjalan saat MixMusic dimulai.",
   "desktopSettingsDiscordAppID": "ID aplikasi Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord menampilkan nama aplikasi MixMusic. Untuk menampilkan nama lain, buat aplikasi di {link} dan tempel ID aplikasinya.",

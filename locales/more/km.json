@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "ផ្ទៃតុមិនអនុញ្ញាតឱ្យ MixMusic ដំណើរការនៅផ្ទៃខាងក្រោយទេ ដូច្នេះការបិទបង្អួចនឹងបិទ MixMusic។ មិនអាចបិទ បិទទៅថាសប្រព័ន្ធ បានទេ៖ {error}",
   "desktopSettingsBackgroundReason": "MixMusic បន្តចាក់នៅក្នុងថាសប្រព័ន្ធ នៅពេលអ្នកបិទបង្អួចរបស់វា",
   "desktopSettingsDiscordAbout": "ខណៈ Discord ដំណើរការ ប្រវត្តិរូបរបស់អ្នកប្រាប់ពីអ្វីដែលអ្នកស្ដាប់៖ អ្នកជ្រើសរើសបន្ទាត់ គម្រប ពេលវេលា និងប៊ូតុងរបស់វា។",
+  "desktopSettingsDiscordAboutDevice": "ខណៈកម្មវិធី Discord ត្រូវបានដំឡើង និងចូលគណនីនៅលើឧបករណ៍នេះ ប្រវត្តិរូបរបស់អ្នកប្រាប់ពីអ្វីដែលអ្នកស្ដាប់៖ អ្នកជ្រើសរើសបន្ទាត់ គម្រប ពេលវេលា និងប៊ូតុងរបស់វា។",
   "desktopSettingsDiscordAboutFlatpak": "ខណៈ Discord ដំណើរការ ប្រវត្តិរូបរបស់អ្នកប្រាប់ពីអ្វីដែលអ្នកស្ដាប់៖ អ្នកជ្រើសរើសបន្ទាត់ គម្រប ពេលវេលា និងប៊ូតុងរបស់វា។ នៅក្នុង Flatpak Discord ដែលដំឡើងតាមវិធីផ្សេងអាចភ្ជាប់បានលុះត្រាតែវាកំពុងដំណើរការរួចហើយ ពេល MixMusic ចាប់ផ្តើម។",
   "desktopSettingsDiscordAppID": "Discord application ID",
   "desktopSettingsDiscordAppIDAbout": "Discord បង្ហាញឈ្មោះកម្មវិធីរបស់ MixMusic។ ដើម្បីបង្ហាញឈ្មោះផ្សេង បង្កើតមួយនៅក្នុង{link} ហើយបិទភ្ជាប់ application ID របស់វា។",

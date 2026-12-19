@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Radna površina ne dopušta MixMusicu rad u pozadini, pa zatvaranje prozora zatvara MixMusic. „Zatvori u paletu sustava“ nije bilo moguće isključiti: {error}",
   "desktopSettingsBackgroundReason": "MixMusic nastavlja svirati u paleti sustava kad zatvorite njegov prozor",
   "desktopSettingsDiscordAbout": "Dok Discord radi, vaš profil kaže što slušate: sami birate retke, naslovnicu, vrijeme i gumb.",
+  "desktopSettingsDiscordAboutDevice": "Dok je aplikacija Discord instalirana i prijavljena na ovom uređaju, vaš profil kaže što slušate: sami birate retke, naslovnicu, vrijeme i gumb.",
   "desktopSettingsDiscordAboutFlatpak": "Dok Discord radi, vaš profil kaže što slušate: sami birate retke, naslovnicu, vrijeme i gumb. U Flatpaku se Discord instaliran na drugi način pronalazi samo ako je već radio kad se MixMusic pokrenuo.",
   "desktopSettingsDiscordAppID": "ID Discord aplikacije",
   "desktopSettingsDiscordAppIDAbout": "Discord prikazuje naziv MixMusicove aplikacije. Da prikažete drugi, izradite aplikaciju na {link} i zalijepite ID njezine aplikacije.",

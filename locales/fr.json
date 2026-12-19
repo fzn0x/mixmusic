@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Le bureau n’autorise pas MixMusic à s’exécuter en arrière-plan, donc fermer la fenêtre quitte MixMusic. Impossible de désactiver « Réduire dans la zone de notification à la fermeture » : {error}",
   "desktopSettingsBackgroundReason": "MixMusic continue de jouer dans la zone de notification quand vous fermez sa fenêtre",
   "desktopSettingsDiscordAbout": "Tant que Discord est lancé, votre profil indique ce que vous écoutez : vous choisissez ses lignes, la pochette, la durée et le bouton.",
+  "desktopSettingsDiscordAboutDevice": "Tant que l’app Discord est installée et connectée sur cet appareil, votre profil indique ce que vous écoutez : vous choisissez ses lignes, la pochette, la durée et le bouton.",
   "desktopSettingsDiscordAboutFlatpak": "Tant que Discord est lancé, votre profil indique ce que vous écoutez : vous choisissez ses lignes, la pochette, la durée et le bouton. Dans le Flatpak, un Discord installé autrement n'est joignable que s'il tournait déjà au démarrage de MixMusic.",
   "desktopSettingsDiscordAppID": "ID d’application Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord affiche le nom de l’application de MixMusic. Pour en afficher une autre, créez-en une dans le {link} et collez son ID d’application.",

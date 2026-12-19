@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "பின்னணியில் இயங்க டெஸ்க்டாப் MixMusic-ஐ அனுமதிக்கவில்லை, எனவே சாளரத்தை மூடினால் MixMusic நின்றுவிடும். அறிவிப்புப் பகுதிக்கு மூடு என்பதை அணைக்க முடியவில்லை: {error}",
   "desktopSettingsBackgroundReason": "அதன் சாளரத்தை மூடும்போது MixMusic அறிவிப்புப் பகுதியில் தொடர்ந்து இயங்கும்",
   "desktopSettingsDiscordAbout": "Discord இயங்கும்போது, நீங்கள் கேட்பதை உங்கள் சுயவிவரம் சொல்லும்: அதன் வரிகள், அட்டைப்படம், நேரம், பொத்தானை நீங்கள் தேர்ந்தெடுக்கலாம்.",
+  "desktopSettingsDiscordAboutDevice": "இந்தச் சாதனத்தில் Discord ஆப் நிறுவப்பட்டு உள்நுழைந்திருக்கும் வரை, நீங்கள் கேட்பதை உங்கள் சுயவிவரம் சொல்லும்: அதன் வரிகள், அட்டைப்படம், நேரம், பொத்தானை நீங்கள் தேர்ந்தெடுக்கலாம்.",
   "desktopSettingsDiscordAboutFlatpak": "Discord இயங்கும்போது, நீங்கள் கேட்பதை உங்கள் சுயவிவரம் சொல்லும்: அதன் வரிகள், அட்டைப்படம், நேரம், பொத்தானை நீங்கள் தேர்ந்தெடுக்கலாம். Flatpak-இல், வேறு வழியில் நிறுவிய Discord, MixMusic தொடங்கியபோது ஏற்கனவே இயங்கிக்கொண்டிருந்தால் மட்டுமே கிடைக்கும்.",
   "desktopSettingsDiscordAppID": "Discord Application ID",
   "desktopSettingsDiscordAppIDAbout": "Discord MixMusic-இன் அப்ளிகேஷன் பெயரைக் காட்டும். வேறொன்றைக் காட்ட, {link}-இல் ஒன்றை உருவாக்கி, அதன் Application ID-ஐ ஒட்டவும்.",

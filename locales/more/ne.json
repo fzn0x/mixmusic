@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "डेस्कटपले MixMusic लाई पृष्ठभूमिमा चल्न दिँदैन, त्यसैले विन्डो बन्द गर्दा MixMusic बन्द हुन्छ। ट्रेमा बन्द गर्नुहोस् निष्क्रिय गर्न सकिएन: {error}",
   "desktopSettingsBackgroundReason": "तपाईंले विन्डो बन्द गर्दा MixMusic ट्रेमा बजिरहन्छ",
   "desktopSettingsDiscordAbout": "Discord चलिरहेको बेला, तपाईंको प्रोफाइलले तपाईं के सुन्दै हुनुहुन्छ भन्छ: त्यसका पङ्क्ति, कभर, समय र बटन तपाईं छान्नुहुन्छ।",
+  "desktopSettingsDiscordAboutDevice": "यो डिभाइसमा Discord एप इन्स्टल र साइन इन भएसम्म, तपाईंको प्रोफाइलले तपाईं के सुन्दै हुनुहुन्छ भन्छ: त्यसका पङ्क्ति, कभर, समय र बटन तपाईं छान्नुहुन्छ।",
   "desktopSettingsDiscordAboutFlatpak": "Discord चलिरहेको बेला, तपाईंको प्रोफाइलले तपाईं के सुन्दै हुनुहुन्छ भन्छ: त्यसका पङ्क्ति, कभर, समय र बटन तपाईं छान्नुहुन्छ। Flatpak मा अर्कै तरिकाले इन्स्टल गरिएको Discord MixMusic सुरु हुँदा पहिल्यै चलिरहेको भए मात्र भेटिन्छ।",
   "desktopSettingsDiscordAppID": "Discord application ID",
   "desktopSettingsDiscordAppIDAbout": "Discord ले MixMusic को एप्लिकेसनको नाम देखाउँछ। अर्को देखाउन, {link} मा एउटा बनाउनुहोस् र त्यसको एप्लिकेसन ID टाँस्नुहोस्।",

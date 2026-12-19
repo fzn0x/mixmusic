@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "A área de trabalho não deixa o MixMusic rodar em segundo plano, então fechar a janela encerra o MixMusic. Não foi possível desligar Fechar para a bandeja: {error}",
   "desktopSettingsBackgroundReason": "O MixMusic continua tocando na bandeja quando você fecha a janela dele",
   "desktopSettingsDiscordAbout": "Enquanto o Discord está aberto, seu perfil diz o que você ouve: você escolhe as linhas, a capa, o tempo e o botão.",
+  "desktopSettingsDiscordAboutDevice": "Enquanto o app do Discord estiver instalado e conectado neste dispositivo, seu perfil diz o que você ouve: você escolhe as linhas, a capa, o tempo e o botão.",
   "desktopSettingsDiscordAboutFlatpak": "Enquanto o Discord está aberto, seu perfil diz o que você ouve: você escolhe as linhas, a capa, o tempo e o botão. No Flatpak, um Discord instalado de outra forma só é alcançado se já estava em execução quando o MixMusic iniciou.",
   "desktopSettingsDiscordAppID": "ID do aplicativo do Discord",
   "desktopSettingsDiscordAppIDAbout": "O Discord mostra o nome do aplicativo do MixMusic. Para mostrar outro, crie um no {link} e cole o ID do aplicativo dele.",

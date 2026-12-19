@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Pracovné prostredie nedovoľuje MixMusic bežať na pozadí, takže zatvorenie okna ukončí MixMusic. Zatvoriť do oblasti oznámení sa nepodarilo vypnúť: {error}",
   "desktopSettingsBackgroundReason": "MixMusic hrá ďalej v oblasti oznámení, keď zavriete jeho okno",
   "desktopSettingsDiscordAbout": "Kým beží Discord, váš profil hovorí, čo počúvate: riadky, obal, čas a tlačidlo si vyberiete sami.",
+  "desktopSettingsDiscordAboutDevice": "Kým je na tomto zariadení nainštalovaná aplikácia Discord a ste v nej prihlásení, váš profil hovorí, čo počúvate: riadky, obal, čas a tlačidlo si vyberiete sami.",
   "desktopSettingsDiscordAboutFlatpak": "Kým beží Discord, váš profil hovorí, čo počúvate: riadky, obal, čas a tlačidlo si vyberiete sami. Vo Flatpaku sa k Discordu nainštalovanému inak dostane len vtedy, ak už bežal, keď sa MixMusic spustil.",
   "desktopSettingsDiscordAppID": "ID aplikácie Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord zobrazuje názov aplikácie MixMusic. Ak chcete zobraziť iný, vytvorte ho v časti {link} a vložte ID jej aplikácie.",

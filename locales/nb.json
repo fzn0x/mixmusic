@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Skrivebordet lar ikke MixMusic kjøre i bakgrunnen, så når du lukker vinduet, avslutter du MixMusic. Lukk til systemkurven kunne ikke slås av: {error}",
   "desktopSettingsBackgroundReason": "MixMusic fortsetter å spille i systemkurven når du lukker vinduet",
   "desktopSettingsDiscordAbout": "Mens Discord kjører, forteller profilen din hva du hører på: du velger linjene, omslaget, tiden og knappen.",
+  "desktopSettingsDiscordAboutDevice": "Så lenge Discord-appen er installert og pålogget på denne enheten, forteller profilen din hva du hører på: du velger linjene, omslaget, tiden og knappen.",
   "desktopSettingsDiscordAboutFlatpak": "Mens Discord kjører, forteller profilen din hva du hører på: du velger linjene, omslaget, tiden og knappen. I Flatpak nås en Discord som er installert på andre måter, bare hvis den allerede kjørte da MixMusic startet.",
   "desktopSettingsDiscordAppID": "Discord-applikasjons-ID",
   "desktopSettingsDiscordAppIDAbout": "Discord viser navnet på MixMusics applikasjon. Hvis du vil vise en annen, oppretter du en i {link} og limer inn applikasjons-ID-en.",

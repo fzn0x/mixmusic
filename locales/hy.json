@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Աշխատասեղանը թույլ չի տալիս MixMusic-ին աշխատել ֆոնում, ուստի պատուհանը փակելով MixMusic-ը կփակվի։ Չհաջողվեց անջատել «Փակել սկուտեղի մեջ»-ը՝ {error}",
   "desktopSettingsBackgroundReason": "MixMusic-ը շարունակում է հնչել սկուտեղում, երբ փակում եք դրա պատուհանը",
   "desktopSettingsDiscordAbout": "Քանի դեռ Discord-ն աշխատում է, Ձեր պրոֆիլը ցույց է տալիս, թե ինչ եք լսում. Դուք եք ընտրում դրա տողերը, շապիկը, ժամանակը և կոճակը։",
+  "desktopSettingsDiscordAboutDevice": "Քանի դեռ Discord հավելվածը տեղադրված է այս սարքում, և Դուք մուտք եք գործել դրանում, Ձեր պրոֆիլը ցույց է տալիս, թե ինչ եք լսում. Դուք եք ընտրում դրա տողերը, շապիկը, ժամանակը և կոճակը։",
   "desktopSettingsDiscordAboutFlatpak": "Քանի դեռ Discord-ն աշխատում է, Ձեր պրոֆիլը ցույց է տալիս, թե ինչ եք լսում. Դուք եք ընտրում դրա տողերը, շապիկը, ժամանակը և կոճակը։ Flatpak-ում այլ կերպ տեղադրված Discord-ը գտնվում է միայն եթե արդեն աշխատում էր, երբ MixMusic-ը մեկնարկեց։",
   "desktopSettingsDiscordAppID": "Discord հավելվածի ID",
   "desktopSettingsDiscordAppIDAbout": "Discord-ը ցույց է տալիս MixMusic-ի հավելվածի անունը։ Այլ անուն ցույց տալու համար ստեղծեք հավելված Discord-ի {link} և տեղադրեք դրա հավելվածի ID-ն։",

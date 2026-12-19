@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "ڈیسک ٹاپ MixMusic کو بیک گراؤنڈ میں چلنے نہیں دیتا، اس لیے ونڈو بند کرنے سے MixMusic بند ہو جائے گا۔ ٹرے میں بند کریں کو بند نہیں کیا جا سکا: {error}",
   "desktopSettingsBackgroundReason": "ونڈو بند کرنے پر MixMusic ٹرے میں چلتا رہتا ہے",
   "desktopSettingsDiscordAbout": "جب تک Discord چل رہا ہو، آپ کی پروفائل بتاتی ہے کہ آپ کیا سن رہے ہیں: اس کی سطریں، کور، وقت اور بٹن آپ چنتے ہیں۔",
+  "desktopSettingsDiscordAboutDevice": "جب تک اس ڈیوائس پر Discord ایپ انسٹال اور سائن اِن ہو، آپ کی پروفائل بتاتی ہے کہ آپ کیا سن رہے ہیں: اس کی سطریں، کور، وقت اور بٹن آپ چنتے ہیں۔",
   "desktopSettingsDiscordAboutFlatpak": "جب تک Discord چل رہا ہو، آپ کی پروفائل بتاتی ہے کہ آپ کیا سن رہے ہیں: اس کی سطریں، کور، وقت اور بٹن آپ چنتے ہیں۔ Flatpak میں کسی اور طریقے سے انسٹال کیا گیا Discord صرف تب ملتا ہے جب MixMusic کے شروع ہونے پر وہ پہلے سے چل رہا ہو۔",
   "desktopSettingsDiscordAppID": "Discord application ID",
   "desktopSettingsDiscordAppIDAbout": "Discord، MixMusic کی ایپلیکیشن کا نام دکھاتا ہے۔ کوئی اور نام دکھانے کے لیے {link} میں ایک ایپلیکیشن بنائیں اور اس کی application ID پیسٹ کریں۔",

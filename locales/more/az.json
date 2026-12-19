@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "İş masası MixMusic'in arxa fonda işləməsinə icazə vermir, ona görə pəncərəni bağlamaq MixMusic-i bağlayır. „Bildiriş sahəsinə bağla“ söndürülə bilmədi: {error}",
   "desktopSettingsBackgroundReason": "Pəncərəsini bağladığınız zaman MixMusic bildiriş sahəsində oxumağa davam edir",
   "desktopSettingsDiscordAbout": "Discord işləyərkən profiliniz nə dinlədiyinizi göstərir: sətirlərini, üz qabığını, vaxtı və düyməni siz seçirsiniz.",
+  "desktopSettingsDiscordAboutDevice": "Discord tətbiqi bu cihazda quraşdırılıb və ona daxil olunubsa, profiliniz nə dinlədiyinizi göstərir: sətirlərini, üz qabığını, vaxtı və düyməni siz seçirsiniz.",
   "desktopSettingsDiscordAboutFlatpak": "Discord işləyərkən profiliniz nə dinlədiyinizi göstərir: sətirlərini, üz qabığını, vaxtı və düyməni siz seçirsiniz. Flatpak-da başqa üsulla quraşdırılmış Discord yalnız MixMusic başlayanda artıq işləyirdisə tapılır.",
   "desktopSettingsDiscordAppID": "Discord tətbiq ID-si",
   "desktopSettingsDiscordAppIDAbout": "Discord MixMusic tətbiqinin adını göstərir. Başqasını göstərmək üçün {link} bölməsində birini yaradın və onun tətbiq ID-sini yapışdırın.",

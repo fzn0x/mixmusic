@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "ਡੈਸਕਟਾਪ MixMusic ਨੂੰ ਪਿਛੋਕੜ ਵਿੱਚ ਚੱਲਣ ਨਹੀਂ ਦਿੰਦਾ, ਇਸ ਲਈ ਵਿੰਡੋ ਬੰਦ ਕਰਨ ਨਾਲ MixMusic ਬੰਦ ਹੋ ਜਾਵੇਗਾ। ਟ੍ਰੇ ਵਿੱਚ ਬੰਦ ਕਰੋ ਨੂੰ ਬੰਦ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ: {error}",
   "desktopSettingsBackgroundReason": "ਜਦੋਂ ਤੁਸੀਂ ਇਸਦੀ ਵਿੰਡੋ ਬੰਦ ਕਰਦੇ ਹੋ ਤਾਂ MixMusic ਟ੍ਰੇ ਵਿੱਚ ਚੱਲਦਾ ਰਹਿੰਦਾ ਹੈ",
   "desktopSettingsDiscordAbout": "Discord ਦੇ ਚੱਲਦੇ ਸਮੇਂ, ਤੁਹਾਡੀ ਪ੍ਰੋਫ਼ਾਈਲ ਦੱਸਦੀ ਹੈ ਕਿ ਤੁਸੀਂ ਕੀ ਸੁਣ ਰਹੇ ਹੋ: ਇਸਦੀਆਂ ਲਾਈਨਾਂ, ਕਵਰ, ਸਮਾਂ ਅਤੇ ਬਟਨ ਤੁਸੀਂ ਚੁਣਦੇ ਹੋ।",
+  "desktopSettingsDiscordAboutDevice": "ਜਦੋਂ ਤੱਕ ਇਸ ਡੀਵਾਈਸ ਉੱਤੇ Discord ਐਪ ਇੰਸਟਾਲ ਅਤੇ ਸਾਈਨ ਇਨ ਹੈ, ਤੁਹਾਡੀ ਪ੍ਰੋਫ਼ਾਈਲ ਦੱਸਦੀ ਹੈ ਕਿ ਤੁਸੀਂ ਕੀ ਸੁਣ ਰਹੇ ਹੋ: ਇਸਦੀਆਂ ਲਾਈਨਾਂ, ਕਵਰ, ਸਮਾਂ ਅਤੇ ਬਟਨ ਤੁਸੀਂ ਚੁਣਦੇ ਹੋ।",
   "desktopSettingsDiscordAboutFlatpak": "Discord ਦੇ ਚੱਲਦੇ ਸਮੇਂ, ਤੁਹਾਡੀ ਪ੍ਰੋਫ਼ਾਈਲ ਦੱਸਦੀ ਹੈ ਕਿ ਤੁਸੀਂ ਕੀ ਸੁਣ ਰਹੇ ਹੋ: ਇਸਦੀਆਂ ਲਾਈਨਾਂ, ਕਵਰ, ਸਮਾਂ ਅਤੇ ਬਟਨ ਤੁਸੀਂ ਚੁਣਦੇ ਹੋ। Flatpak ਵਿੱਚ ਕਿਸੇ ਹੋਰ ਤਰੀਕੇ ਨਾਲ ਇੰਸਟਾਲ ਕੀਤਾ Discord ਤਾਂ ਹੀ ਮਿਲਦਾ ਹੈ ਜੇ MixMusic ਸ਼ੁਰੂ ਹੋਣ ਵੇਲੇ ਉਹ ਪਹਿਲਾਂ ਹੀ ਚੱਲ ਰਿਹਾ ਹੋਵੇ।",
   "desktopSettingsDiscordAppID": "Discord ਐਪਲੀਕੇਸ਼ਨ ID",
   "desktopSettingsDiscordAppIDAbout": "Discord, MixMusic ਦੀ ਐਪਲੀਕੇਸ਼ਨ ਦਾ ਨਾਂ ਦਿਖਾਉਂਦਾ ਹੈ। ਕੋਈ ਹੋਰ ਦਿਖਾਉਣ ਲਈ, {link} ਵਿੱਚ ਇੱਕ ਐਪਲੀਕੇਸ਼ਨ ਬਣਾਓ ਅਤੇ ਉਸਦੀ ਐਪਲੀਕੇਸ਼ਨ ID ਪੇਸਟ ਕਰੋ।",

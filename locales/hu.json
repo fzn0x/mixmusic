@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Az asztali környezet nem engedi, hogy a MixMusic a háttérben fusson, ezért az ablak bezárása kilépteti a MixMusicot. Nem sikerült kikapcsolni a „Bezárás a tálcára” beállítást: {error}",
   "desktopSettingsBackgroundReason": "A MixMusic tovább szól a tálcán, amikor bezárja az ablakát",
   "desktopSettingsDiscordAbout": "Amíg a Discord fut, a profilja mutatja, mit hallgat: Ön választja a sorokat, a borítót, az időt és a gombot.",
+  "desktopSettingsDiscordAboutDevice": "Amíg a Discord alkalmazás telepítve van és be van jelentkezve ezen az eszközön, a profilja mutatja, mit hallgat: Ön választja a sorokat, a borítót, az időt és a gombot.",
   "desktopSettingsDiscordAboutFlatpak": "Amíg a Discord fut, a profilja mutatja, mit hallgat: Ön választja a sorokat, a borítót, az időt és a gombot. A Flatpakban a más módon telepített Discordot csak akkor éri el, ha már futott, amikor a MixMusic elindult.",
   "desktopSettingsDiscordAppID": "Discord-alkalmazásazonosító",
   "desktopSettingsDiscordAppIDAbout": "A Discord a MixMusic alkalmazásának nevét mutatja. Másik megjelenítéséhez hozzon létre egyet itt: {link}, és illessze be az alkalmazásazonosítóját.",

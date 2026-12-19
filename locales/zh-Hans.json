@@ -974,6 +974,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "桌面不允许 MixMusic 在后台运行，因此关闭窗口会退出 MixMusic。无法关闭“关闭时保留在托盘”：{error}",
   "desktopSettingsBackgroundReason": "关闭窗口后，MixMusic 会在托盘中继续播放",
   "desktopSettingsDiscordAbout": "Discord 运行时，你的个人资料会显示你在听什么：文字、封面、时间和按钮都由你选择。",
+  "desktopSettingsDiscordAboutDevice": "只要这台设备上安装并登录了 Discord 应用，你的个人资料就会显示你在听什么：文字、封面、时间和按钮都由你选择。",
   "desktopSettingsDiscordAboutFlatpak": "Discord 运行时，你的个人资料会显示你在听什么：文字、封面、时间和按钮都由你选择。在 Flatpak 中，以其他方式安装的 Discord 只有在 MixMusic 启动时已在运行才能连上。",
   "desktopSettingsDiscordAppID": "Discord 应用 ID",
   "desktopSettingsDiscordAppIDAbout": "Discord 显示的是 MixMusic 应用的名称。如需显示其他名称，请在{link}中创建应用并粘贴其应用 ID。",

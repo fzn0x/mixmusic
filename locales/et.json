@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Töölaud ei luba MixMusicul taustal töötada, seega akna sulgemine sulgeb MixMusicu. Valikut „Sulge salvealale“ ei saanud välja lülitada: {error}",
   "desktopSettingsBackgroundReason": "MixMusic mängib akna sulgemisel salvealal edasi",
   "desktopSettingsDiscordAbout": "Kui Discord töötab, ütleb sinu profiil, mida kuulad: sina valid selle read, kaanepildi, aja ja nupu.",
+  "desktopSettingsDiscordAboutDevice": "Kui Discordi rakendus on selles seadmes installitud ja sisse logitud, ütleb sinu profiil, mida kuulad: sina valid selle read, kaanepildi, aja ja nupu.",
   "desktopSettingsDiscordAboutFlatpak": "Kui Discord töötab, ütleb sinu profiil, mida kuulad: sina valid selle read, kaanepildi, aja ja nupu. Flatpakis leitakse muul viisil paigaldatud Discord ainult siis, kui see töötas juba MixMusicu käivitumisel.",
   "desktopSettingsDiscordAppID": "Discordi rakenduse ID",
   "desktopSettingsDiscordAppIDAbout": "Discord näitab MixMusicu rakenduse nime. Muu nime näitamiseks loo rakendus siin: {link} ja kleebi selle rakenduse ID.",

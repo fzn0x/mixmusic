@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "डेस्कटॉप MixMusic ला बॅकग्राउंडमध्ये चालू देत नाही, त्यामुळे विंडो बंद केल्यास MixMusic बंद होईल. ट्रेमध्ये बंद करा हे बंद करता आले नाही: {error}",
   "desktopSettingsBackgroundReason": "तुम्ही विंडो बंद केल्यावर MixMusic ट्रेमध्ये वाजत राहते",
   "desktopSettingsDiscordAbout": "Discord चालू असताना, तुम्ही काय ऐकत आहात ते तुमचे प्रोफाइल सांगते: त्याच्या ओळी, कव्हर, वेळ आणि बटण तुम्ही निवडता.",
+  "desktopSettingsDiscordAboutDevice": "या डिव्हाइसवर Discord ॲप इन्स्टॉल आणि साइन इन असेपर्यंत, तुम्ही काय ऐकत आहात ते तुमचे प्रोफाइल सांगते: त्याच्या ओळी, कव्हर, वेळ आणि बटण तुम्ही निवडता.",
   "desktopSettingsDiscordAboutFlatpak": "Discord चालू असताना, तुम्ही काय ऐकत आहात ते तुमचे प्रोफाइल सांगते: त्याच्या ओळी, कव्हर, वेळ आणि बटण तुम्ही निवडता. Flatpak मध्ये दुसऱ्या मार्गाने इंस्टॉल केलेला Discord, MixMusic सुरू झाले तेव्हा तो आधीपासून चालू असेल तरच मिळतो.",
   "desktopSettingsDiscordAppID": "Discord ॲप्लिकेशन ID",
   "desktopSettingsDiscordAppIDAbout": "Discord MixMusic च्या ॲप्लिकेशनचे नाव दाखवते. दुसरे दाखवण्यासाठी, {link} मध्ये एक तयार करा आणि त्याचा ॲप्लिकेशन ID पेस्ट करा.",

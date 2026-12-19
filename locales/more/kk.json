@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Жұмыс үстелі MixMusic-ке фонда жұмыс істеуге рұқсат бермейді, сондықтан терезені жапсаңыз, MixMusic өшеді. Жапқанда трейге жасыру параметрін өшіру мүмкін болмады: {error}",
   "desktopSettingsBackgroundReason": "Терезесін жапқанда MixMusic трейде ойнай береді",
   "desktopSettingsDiscordAbout": "Discord жұмыс істеп тұрғанда профиліңіз не тыңдап жатқаныңызды көрсетеді: жолдарын, мұқабасын, уақытын және түймесін өзіңіз таңдайсыз.",
+  "desktopSettingsDiscordAboutDevice": "Discord қолданбасы осы құрылғыда орнатылып, оған кірген кезде профиліңіз не тыңдап жатқаныңызды көрсетеді: жолдарын, мұқабасын, уақытын және түймесін өзіңіз таңдайсыз.",
   "desktopSettingsDiscordAboutFlatpak": "Discord жұмыс істеп тұрғанда профиліңіз не тыңдап жатқаныңызды көрсетеді: жолдарын, мұқабасын, уақытын және түймесін өзіңіз таңдайсыз. Flatpak-та басқа жолмен орнатылған Discord MixMusic іске қосылғанда ол әлдеқашан жұмыс істеп тұрса ғана табылады.",
   "desktopSettingsDiscordAppID": "Discord application ID",
   "desktopSettingsDiscordAppIDAbout": "Discord MixMusic қолданбасының атын көрсетеді. Басқасын көрсету үшін {link} ішінде қолданба жасап, оның application ID мәнін қойыңыз.",

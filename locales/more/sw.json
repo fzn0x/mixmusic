@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Eneo-kazi halikuiruhusu MixMusic kufanya kazi chinichini, kwa hiyo kufunga dirisha kutaondoa MixMusic. Imeshindwa kuzima Funga hadi kwenye trei: {error}",
   "desktopSettingsBackgroundReason": "MixMusic huendelea kucheza kwenye trei unapofunga dirisha lake",
   "desktopSettingsDiscordAbout": "Discord ikiwa inafanya kazi, wasifu wako unaonyesha unachosikiliza: unachagua mistari yake, jalada, muda na kitufe.",
+  "desktopSettingsDiscordAboutDevice": "Programu ya Discord ikiwa imesakinishwa na umeingia kwenye kifaa hiki, wasifu wako unaonyesha unachosikiliza: unachagua mistari yake, jalada, muda na kitufe.",
   "desktopSettingsDiscordAboutFlatpak": "Discord ikiwa inafanya kazi, wasifu wako unaonyesha unachosikiliza: unachagua mistari yake, jalada, muda na kitufe. Katika Flatpak, Discord iliyosakinishwa kwa njia nyingine hufikiwa tu ikiwa ilikuwa inaendeshwa tayari MixMusic ilipoanza.",
   "desktopSettingsDiscordAppID": "Application ID ya Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord huonyesha jina la programu ya MixMusic. Ili kuonyesha jingine, unda programu katika {link} kisha ubandike application ID yake.",

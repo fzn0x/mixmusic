@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Työpöytä ei salli MixMusicin toimia taustalla, joten ikkunan sulkeminen lopettaa MixMusicin. Asetusta ”Sulje ilmaisinalueelle” ei voitu poistaa käytöstä: {error}",
   "desktopSettingsBackgroundReason": "MixMusic jatkaa soittamista ilmaisinalueella, kun suljet sen ikkunan",
   "desktopSettingsDiscordAbout": "Kun Discord on käynnissä, profiilisi kertoo, mitä kuuntelet: valitset sen rivit, kannen, ajan ja painikkeen.",
+  "desktopSettingsDiscordAboutDevice": "Kun Discord-sovellus on asennettu tälle laitteelle ja olet kirjautunut siihen, profiilisi kertoo, mitä kuuntelet: valitset sen rivit, kannen, ajan ja painikkeen.",
   "desktopSettingsDiscordAboutFlatpak": "Kun Discord on käynnissä, profiilisi kertoo, mitä kuuntelet: valitset sen rivit, kannen, ajan ja painikkeen. Flatpakissa muulla tavalla asennettu Discord löytyy vain, jos se oli jo käynnissä, kun MixMusic käynnistyi.",
   "desktopSettingsDiscordAppID": "Discord-sovellustunnus",
   "desktopSettingsDiscordAppIDAbout": "Discord näyttää MixMusicin sovelluksen nimen. Jos haluat näyttää toisen, luo sellainen täällä: {link} ja liitä sen sovellustunnus.",

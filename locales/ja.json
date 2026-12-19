@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "デスクトップがMixMusicのバックグラウンド実行を許可しないため、ウィンドウを閉じるとMixMusicが終了します。「閉じるとトレイに格納」をオフにできませんでした: {error}",
   "desktopSettingsBackgroundReason": "ウィンドウを閉じても、MixMusicはトレイで再生を続けます",
   "desktopSettingsDiscordAbout": "Discordの実行中は、プロフィールに聴いている曲が表示されます。行、カバー、時間、ボタンを選べます。",
+  "desktopSettingsDiscordAboutDevice": "このデバイスにDiscordアプリがインストールされ、サインインしている間は、プロフィールに聴いている曲が表示されます。行、カバー、時間、ボタンを選べます。",
   "desktopSettingsDiscordAboutFlatpak": "Discordの実行中は、プロフィールに聴いている曲が表示されます。行、カバー、時間、ボタンを選べます。Flatpakでは、ほかの方法でインストールしたDiscordは、MixMusicの起動時にすでに動いていた場合にだけ見つかります。",
   "desktopSettingsDiscordAppID": "DiscordのアプリケーションID",
   "desktopSettingsDiscordAppIDAbout": "Discordには、MixMusicのアプリケーション名が表示されます。別の名前にするには、{link}でアプリケーションを作成し、そのアプリケーションIDを貼り付けてください。",

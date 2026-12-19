@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Darbalaukis neleidžia MixMusic veikti fone, todėl uždarius langą MixMusic išsijungia. Nepavyko išjungti „Uždarant sutraukti į pranešimų sritį“: {error}",
   "desktopSettingsBackgroundReason": "MixMusic toliau groja pranešimų srityje, kai uždarote jos langą",
   "desktopSettingsDiscordAbout": "Kol veikia Discord, jūsų profilis rodo, ko klausotės: jūs pasirenkate jo eilutes, viršelį, laiką ir mygtuką.",
+  "desktopSettingsDiscordAboutDevice": "Kol šiame įrenginyje įdiegta Discord programėlė ir esate prisijungę, jūsų profilis rodo, ko klausotės: jūs pasirenkate jo eilutes, viršelį, laiką ir mygtuką.",
   "desktopSettingsDiscordAboutFlatpak": "Kol veikia Discord, jūsų profilis rodo, ko klausotės: jūs pasirenkate jo eilutes, viršelį, laiką ir mygtuką. „Flatpak“ kitaip įdiegtas „Discord“ pasiekiamas tik tada, jei jis jau veikė, kai buvo paleista „MixMusic“.",
   "desktopSettingsDiscordAppID": "Discord programos ID",
   "desktopSettingsDiscordAppIDAbout": "Discord rodo MixMusic programos pavadinimą. Norėdami parodyti kitą, sukurkite ją {link} ir įklijuokite jos programos ID.",

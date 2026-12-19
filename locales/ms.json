@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Desktop tidak membenarkan MixMusic berjalan di latar belakang, jadi menutup tetingkap akan keluar daripada MixMusic. Tutup ke dulang tidak dapat dimatikan: {error}",
   "desktopSettingsBackgroundReason": "MixMusic terus dimainkan dalam dulang apabila anda menutup tetingkapnya",
   "desktopSettingsDiscordAbout": "Semasa Discord berjalan, profil anda menyatakan apa yang anda dengar: anda memilih barisnya, kulit, masa dan butangnya.",
+  "desktopSettingsDiscordAboutDevice": "Selagi aplikasi Discord dipasang dan dilog masuk pada peranti ini, profil anda menyatakan apa yang anda dengar: anda memilih barisnya, kulit, masa dan butangnya.",
   "desktopSettingsDiscordAboutFlatpak": "Semasa Discord berjalan, profil anda menyatakan apa yang anda dengar: anda memilih barisnya, kulit, masa dan butangnya. Dalam Flatpak, Discord yang dipasang dengan cara lain hanya dapat dicapai jika ia sudah berjalan semasa MixMusic bermula.",
   "desktopSettingsDiscordAppID": "ID aplikasi Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord menunjukkan nama aplikasi MixMusic. Untuk menunjukkan yang lain, cipta satu dalam {link} dan tampal ID aplikasinya.",

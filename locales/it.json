@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Il desktop non consente a MixMusic di funzionare in background, quindi chiudere la finestra chiude MixMusic. Impossibile disattivare «Chiudi nell’area di notifica»: {error}",
   "desktopSettingsBackgroundReason": "MixMusic continua a suonare nell’area di notifica quando ne chiudi la finestra",
   "desktopSettingsDiscordAbout": "Mentre Discord è in esecuzione, il tuo profilo dice cosa ascolti: scegli tu le righe, la copertina, il tempo e il pulsante.",
+  "desktopSettingsDiscordAboutDevice": "Finché l’app Discord è installata e con l’accesso effettuato su questo dispositivo, il tuo profilo dice cosa ascolti: scegli tu le righe, la copertina, il tempo e il pulsante.",
   "desktopSettingsDiscordAboutFlatpak": "Mentre Discord è in esecuzione, il tuo profilo dice cosa ascolti: scegli tu le righe, la copertina, il tempo e il pulsante. Nel Flatpak, un Discord installato in altro modo si raggiunge solo se era già in esecuzione all'avvio di MixMusic.",
   "desktopSettingsDiscordAppID": "ID applicazione di Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord mostra il nome dell’applicazione di MixMusic. Per mostrarne un’altra, creane una nel {link} e incolla il suo ID applicazione.",

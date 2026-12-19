@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Робочий стіл не дозволяє MixMusic працювати у фоновому режимі, тож закриття вікна завершить MixMusic. Не вдалося вимкнути «Закривати в трей»: {error}",
   "desktopSettingsBackgroundReason": "MixMusic далі грає в треї, коли ви закриваєте його вікно",
   "desktopSettingsDiscordAbout": "Поки Discord запущено, ваш профіль показує, що ви слухаєте: ви самі вибираєте рядки, обкладинку, час і кнопку.",
+  "desktopSettingsDiscordAboutDevice": "Поки застосунок Discord встановлено на цьому пристрої й ви в ньому ввійшли, ваш профіль показує, що ви слухаєте: ви самі вибираєте рядки, обкладинку, час і кнопку.",
   "desktopSettingsDiscordAboutFlatpak": "Поки Discord запущено, ваш профіль показує, що ви слухаєте: ви самі вибираєте рядки, обкладинку, час і кнопку. У Flatpak Discord, встановлений іншим способом, доступний, лише якщо він уже працював, коли запустився MixMusic.",
   "desktopSettingsDiscordAppID": "Ідентифікатор застосунку Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord показує назву застосунку MixMusic. Щоб показати іншу, створіть застосунок на {link} і вставте його ідентифікатор.",

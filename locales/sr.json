@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Радна површина не дозвољава MixMusic-у да ради у позадини, па затварање прозора затвара MixMusic. Затвори у системску траку није било могуће искључити: {error}",
   "desktopSettingsBackgroundReason": "MixMusic наставља да пушта из системске траке када затворите његов прозор",
   "desktopSettingsDiscordAbout": "Док Discord ради, ваш профил показује шта слушате: ви бирате његове редове, омот, време и дугме.",
+  "desktopSettingsDiscordAboutDevice": "Док је апликација Discord инсталирана и пријављена на овом уређају, ваш профил показује шта слушате: ви бирате његове редове, омот, време и дугме.",
   "desktopSettingsDiscordAboutFlatpak": "Док Discord ради, ваш профил показује шта слушате: ви бирате његове редове, омот, време и дугме. У Flatpak-у се Discord инсталиран на други начин налази само ако је већ радио када се MixMusic покренуо.",
   "desktopSettingsDiscordAppID": "ID апликације за Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord приказује назив MixMusic апликације. Да бисте приказали други, направите га на {link} и налепите ID његове апликације.",

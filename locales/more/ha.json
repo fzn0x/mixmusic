@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Tebur ba ya barin MixMusic ya yi aiki a bayan fage, don haka rufe taga zai fitar da MixMusic. Ba a iya kashe “Rufe zuwa tray” ba: {error}",
   "desktopSettingsBackgroundReason": "MixMusic yana ci gaba da kunnawa a tray idan ka rufe tagarsa",
   "desktopSettingsDiscordAbout": "Yayin da Discord yake aiki, bayananka suna faɗin abin da kake saurare: kai ne kake zaɓar layukansa, murfi, lokaci da maɓalli.",
+  "desktopSettingsDiscordAboutDevice": "Yayin da manhajar Discord take a kan wannan naʼura kuma ka shiga cikinta, bayananka suna faɗin abin da kake saurare: kai ne kake zaɓar layukansa, murfi, lokaci da maɓalli.",
   "desktopSettingsDiscordAboutFlatpak": "Yayin da Discord yake aiki, bayananka suna faɗin abin da kake saurare: kai ne kake zaɓar layukansa, murfi, lokaci da maɓalli. A cikin Flatpak, Discord da aka shigar ta wata hanya ana samunsa ne kawai idan yana gudana tun kafin MixMusic ya fara.",
   "desktopSettingsDiscordAppID": "Application ID na Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord yana nuna sunan manhajar MixMusic. Don nuna wani, ƙirƙiri ɗaya a {link} sannan ka liƙa application ID ɗinta.",

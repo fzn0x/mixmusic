@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "桌面環境不允許 MixMusic 在背景執行，因此關閉視窗會結束 MixMusic。無法關閉「關閉時縮到系統匣」：{error}",
   "desktopSettingsBackgroundReason": "關閉 MixMusic 的視窗後，它會在系統匣中繼續播放",
   "desktopSettingsDiscordAbout": "Discord 執行時，你的個人檔案會顯示你在聽什麼：顯示的文字、封面、時間和按鈕都由你決定。",
+  "desktopSettingsDiscordAboutDevice": "只要這部裝置上安裝並登入了 Discord 應用程式，你的個人檔案就會顯示你在聽什麼：顯示的文字、封面、時間和按鈕都由你決定。",
   "desktopSettingsDiscordAboutFlatpak": "Discord 執行時，你的個人檔案會顯示你在聽什麼：顯示的文字、封面、時間和按鈕都由你決定。在 Flatpak 中，以其他方式安裝的 Discord 只有在 MixMusic 啟動時已在執行才能連上。",
   "desktopSettingsDiscordAppID": "Discord 應用程式 ID",
   "desktopSettingsDiscordAppIDAbout": "Discord 會顯示 MixMusic 應用程式的名稱。若要顯示其他名稱，請到{link}建立一個，並貼上它的應用程式 ID。",

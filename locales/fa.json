@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "میز کار اجازه نمی‌دهد MixMusic در پس‌زمینه اجرا شود، پس بستن پنجره MixMusic را می‌بندد. خاموش کردن «بستن به سینی» ممکن نشد: {error}",
   "desktopSettingsBackgroundReason": "وقتی پنجرهٔ MixMusic را می‌بندید، در سینی به پخش ادامه می‌دهد",
   "desktopSettingsDiscordAbout": "تا وقتی Discord اجراست، نمایهٔ شما می‌گوید به چه گوش می‌دهید: خطوط، جلد، زمان و دکمهٔ آن را شما انتخاب می‌کنید.",
+  "desktopSettingsDiscordAboutDevice": "تا وقتی برنامهٔ Discord روی این دستگاه نصب است و وارد آن شده‌اید، نمایهٔ شما می‌گوید به چه گوش می‌دهید: خطوط، جلد، زمان و دکمهٔ آن را شما انتخاب می‌کنید.",
   "desktopSettingsDiscordAboutFlatpak": "تا وقتی Discord اجراست، نمایهٔ شما می‌گوید به چه گوش می‌دهید: خطوط، جلد، زمان و دکمهٔ آن را شما انتخاب می‌کنید. در Flatpak، دیسکوردی که به شیوه‌ی دیگری نصب شده فقط وقتی پیدا می‌شود که هنگام شروع MixMusic از قبل اجرا می‌شد.",
   "desktopSettingsDiscordAppID": "شناسهٔ برنامهٔ Discord",
   "desktopSettingsDiscordAppIDAbout": "Discord نام برنامهٔ MixMusic را نشان می‌دهد. برای نشان دادن نام دیگر، یکی در {link} بسازید و شناسهٔ برنامهٔ آن را جایگذاری کنید.",

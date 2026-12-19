@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "Masaüstü MixMusic'in arka planda çalışmasına izin vermiyor, bu yüzden pencereyi kapatmak MixMusic'ten çıkar. “Tepsiye kapat” ayarı kapatılamadı: {error}",
   "desktopSettingsBackgroundReason": "MixMusic, penceresini kapattığınızda tepside çalmaya devam eder",
   "desktopSettingsDiscordAbout": "Discord çalışırken profiliniz ne dinlediğinizi söyler: satırlarını, kapağını, süresini ve düğmesini siz seçersiniz.",
+  "desktopSettingsDiscordAboutDevice": "Discord uygulaması bu cihazda yüklü ve oturum açık olduğu sürece profiliniz ne dinlediğinizi söyler: satırlarını, kapağını, süresini ve düğmesini siz seçersiniz.",
   "desktopSettingsDiscordAboutFlatpak": "Discord çalışırken profiliniz ne dinlediğinizi söyler: satırlarını, kapağını, süresini ve düğmesini siz seçersiniz. Flatpak'te başka yolla kurulmuş bir Discord'a yalnızca MixMusic başladığında zaten çalışıyorsa ulaşılır.",
   "desktopSettingsDiscordAppID": "Discord uygulama kimliği",
   "desktopSettingsDiscordAppIDAbout": "Discord, MixMusic'in uygulamasının adını gösterir. Başka birini göstermek için {link} üzerinde bir tane oluşturun ve uygulama kimliğini yapıştırın.",

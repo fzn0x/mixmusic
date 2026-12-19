@@ -972,6 +972,7 @@
   "desktopSettingsBackgroundDeniedUnsaved": "სამუშაო მაგიდა MixMusic-ს ფონში მუშაობის უფლებას არ აძლევს, ამიტომ ფანჯრის დახურვა MixMusic-ს გამოიყვანს. „სისტემურ უჯრაში დახურვის“ გამორთვა ვერ მოხერხდა: {error}",
   "desktopSettingsBackgroundReason": "ფანჯრის დახურვისას MixMusic სისტემურ უჯრაში აგრძელებს დაკვრას",
   "desktopSettingsDiscordAbout": "სანამ Discord მუშაობს, თქვენი პროფილი აჩვენებს, რას უსმენთ: მის სტრიქონებს, გარეკანს, დროსა და ღილაკს თქვენ ირჩევთ.",
+  "desktopSettingsDiscordAboutDevice": "სანამ Discord-ის აპი ამ მოწყობილობაზე დაინსტალირებულია და მასში შესული ხართ, თქვენი პროფილი აჩვენებს, რას უსმენთ: მის სტრიქონებს, გარეკანს, დროსა და ღილაკს თქვენ ირჩევთ.",
   "desktopSettingsDiscordAboutFlatpak": "სანამ Discord მუშაობს, თქვენი პროფილი აჩვენებს, რას უსმენთ: მის სტრიქონებს, გარეკანს, დროსა და ღილაკს თქვენ ირჩევთ. Flatpak-ში სხვაგვარად დაყენებული Discord მოიძებნება მხოლოდ თუ MixMusic-ის გაშვებისას უკვე მუშაობდა.",
   "desktopSettingsDiscordAppID": "Discord-ის აპლიკაციის ID",
   "desktopSettingsDiscordAppIDAbout": "Discord აჩვენებს MixMusic-ის აპლიკაციის სახელს. სხვის საჩვენებლად შექმენით აპლიკაცია აქ: {link}, და ჩასვით მისი აპლიკაციის ID.",

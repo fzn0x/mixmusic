@@ -1,7 +1,8 @@
 // Package playlistio reads lists of songs from files people bring from
 // elsewhere, and writes MixMusic's lists to files other players read
-// (#613): CSV and TSV, M3U and M3U8, plain text, JSON, and the archives of
-// Spotify's and Google's data downloads. It knows nothing of the
+// (#613): CSV and TSV, M3U and M3U8, plain text, JSON, the XML of Apple's
+// Music app and iTunes, and the archives of Spotify's and Google's data
+// downloads. It knows nothing of the
 // services: what it reads are entries, which internal/app finds the
 // tracks of.
 package playlistio
@@ -147,7 +148,7 @@ func ReadFile(path string) (Source, error) {
 func isArchiveName(path string) bool { return strings.EqualFold(filepath.Ext(path), ".zip") }
 
 // Read reads the lists of data, the content of the file at path: an
-// archive, JSON, M3U, a table or lines of text. The path's folder is where
+// archive, JSON, Apple's XML, M3U, a table or lines of text. The path's folder is where
 // the relative paths of an M3U list start.
 func Read(path string, data []byte) (Source, error) {
 	name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
@@ -208,7 +209,7 @@ func ReadText(name, text string) (Source, error) {
 	return src, err
 }
 
-// readAny reads text that no extension tells: M3U, JSON, a table whose
+// readAny reads text that no extension tells: M3U, Apple's XML, JSON, a table whose
 // columns have names MixMusic knows, else lines of links and "Artist -
 // Title".
 func readAny(name, dir, text string) ([]List, []*Table, error) {

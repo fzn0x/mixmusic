@@ -35,6 +35,27 @@ own. It uses no FFmpeg and no codec of the system.
   HE-AAC files on this computer play. A track in no format the engine
   decodes fails, naming its format.
 
+### Radio streams
+
+The stream of an [internet radio station](radio.md) plays through the same
+decoders, as it comes, with no length:
+
+| Stream | Decoder | Notes |
+|---|---|---|
+| MP3 | go-mp3 | read from its first frame, past bytes a station sends before it |
+| Ogg Vorbis and Opus | `ogg`, [jfreymuth/vorbis](https://github.com/jfreymuth/vorbis), `opus` | a drop that connects again starts the new connection's Ogg headers anew |
+| AAC and HE-AAC in ADTS frames | `aac` | SBR and parametric stereo are found in the first frame, as for a .aac file |
+
+- **Metadata.** The blocks of metadata a station puts every `icy-metaint`
+  bytes are taken out before the decoder reads, and tell what is on air.
+- **A live stream.** It can't seek or change speed, and has no Even
+  loudness measure, as a live video's.
+- **After a drop** the stream connects again and its bytes go on. Each
+  connection's bytes are a stream of their own to the decoder, which
+  starts at the new connection's first frame.
+- **What it doesn't play.** Streams of HLS, FLAC, WAV, AAC in LATM and
+  Ogg FLAC.
+
 These decoders are Go packages anyone can import, documented on
 [pkg.go.dev](https://pkg.go.dev/github.com/fzn0x/mixmusic): `opus`, `aac`,
 `ac3`, `flac`, `ogg`, `webm`, `mp4` and `resample`. Among the module's

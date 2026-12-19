@@ -409,7 +409,7 @@ export interface MusicResults {
 /**
  * Where the audio of a track is: an https address, which MixMusic fetches with the headers given and plays in its
  * engine, so that the equalizer, crossfades, Even loudness, the visualizer and the offline cache work. FLAC, WAV, MP3,
- * Opus and Vorbis in Ogg, AAC in MP4, and VOD HLS playlists (.m3u8 of fragmented MP4, MP3 or ADTS segments) play;
+ * Opus and Vorbis in Ogg, AAC in MP4, and VOD HLS playlists (.m3u8 of fragmented MP4 or MP3 segments) play;
  * encrypted playlists and audio under DRM don't.
  */
 export interface MusicStream {

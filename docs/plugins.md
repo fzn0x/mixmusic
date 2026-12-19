@@ -494,11 +494,10 @@ api.music.addSource({
   audio, with the `headers` to fetch it with, as the user's sign-in, and
   what Track info tells of it: `format`, `bitrate` in kbit/s and
   `sampleRate` in Hz. FLAC, WAV, MP3, Opus and Vorbis in Ogg, AAC in
-  MP4, and VOD HLS playlists (`.m3u8` of fragmented MP4, MP3 or ADTS
-  segments) play; encrypted playlists and audio under DRM can't come this
-  way. MixMusic asks as the track starts, and asks again for an address
-  more than a minute old, as a service's last minutes; it sets `Range`
-  itself. Redirects stay on https when the address is https, and
+  MP4, and VOD HLS playlists (`.m3u8` of fragmented MP4 or MP3 segments)
+  play; encrypted playlists and audio under DRM can't come this way.
+  MixMusic asks as the track starts, and asks again for an address more
+  than a minute old, as a service's last minutes; it sets `Range` itself. Redirects stay on https when the address is https, and
   cross-origin redirects drop sign-in headers. Once the audio came whole,
   the [offline cache](library.md#the-offline-cache) keeps it, and it plays
   from there next, without the network or the plugin, unless the stream

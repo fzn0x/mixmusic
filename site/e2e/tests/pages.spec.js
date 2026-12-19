@@ -39,9 +39,13 @@ for (const { name, path } of pages) {
       // Before the images' check, which scrolls: axe sees the page as it
       // loaded, back at the top.
       await test.step("has no accessibility violations", async () => {
-        const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).disableRules(off).analyze();
-        const found = result.violations.map((v) => `${v.id} (${v.impact}): ${v.help}\n    ${v.nodes.slice(0, 4).map((n) => n.target.join(" ")).join("\n    ")}`);
-        expect.soft(found, "axe violations").toEqual([]);
+        try {
+          const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).disableRules(off).analyze();
+          const found = result.violations.map((v) => `${v.id} (${v.impact}): ${v.help}\n    ${v.nodes.slice(0, 4).map((n) => n.target.join(" ")).join("\n    ")}`);
+          expect.soft(found, "axe violations").toEqual([]);
+        } catch (err) {
+          expect.soft(String(err), "axe failed to run").toBe("");
+        }
       });
 
       await test.step("every image has an alt and loads", async () => {

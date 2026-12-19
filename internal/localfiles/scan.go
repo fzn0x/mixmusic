@@ -208,8 +208,8 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 		}
 	}
 	// A scan of some folders that found nothing changed, as most timed
-	// scans of those on a network drive do, changes nothing the windows
-	// show, nor the index file.
+	// scans of those on a network drive do, bumps no version, so no view
+	// is built again, and writes no index file.
 	still := some != nil && len(read) == 0 && len(next) == len(old) && len(gone) == len(x.gone) &&
 		reflect.DeepEqual(status, x.folders)
 	x.entries, x.folders = next, status

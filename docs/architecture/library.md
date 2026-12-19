@@ -194,13 +194,19 @@
   timer, `Watcher.Every`, which the settings' `networkRescan` sets in
   minutes (0 is off, 15 at first), and not while `localScans.offline`,
   which MyGo's `Network` sets in `watchNetwork`, says the system has no
-  network. The scan is `Index.ScanSome`: it walks only the folders asked
-  for, and keeps the others, their files, why one can't be read and the
-  files found gone, as the last scan found them, so no local disk wakes
-  every 15 minutes; one that finds nothing changed bumps no version and
-  writes no index file, so the windows don't redraw. One asked for while a
-  scan runs runs after it, merged with what waits; a scan of them all
-  asked for meanwhile wins.
+  network (on Linux, while there's no default route). Before a scan,
+  each folder is looked at (`os.Stat`) beside the index's work, for 5
+  seconds at most (`probeFor`): only those that answer are scanned, and
+  one whose look hasn't returned, as behind a hard NFS mount gone quiet,
+  isn't looked at again until it does, so the index's work, which the
+  scan holds, never waits on it. The scan is `Index.ScanSome`: it walks
+  only the folders asked for, and keeps the others, their files, why one
+  can't be read and the files found gone, as the last scan found them, so
+  no local disk wakes every 15 minutes; one that finds nothing changed
+  bumps no version, so no view is built again, and writes no index file.
+  One asked for while a scan runs is dropped, so scans longer than the
+  timer don't follow each other without end; a scan of them all reads
+  those folders too.
 - **`internal/downloads`** keeps the tracks the user downloads, apart from
   the offline cache: a folder of their audio (`audio/<video id>.webm`, or
   `.m4a` for a track YouTube has only in AAC) and covers (`art/`), with

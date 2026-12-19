@@ -50,9 +50,13 @@ every 15 minutes at first: **Rescan network folders**, which shows under
 the folders once one is on a network drive, sets it to every 5, 15 or 60
 minutes, or Off. Like a rescan, it reads only the files that changed,
 and only in the folders on a network drive, so the drives of this
-computer aren't woken; it waits while your system says the network is
-gone. A folder on a network drive that wasn't there, as when its server
-was off, is read as soon as it's back. Hidden folders, whose names start with a dot, are passed
+computer aren't woken. It waits while your system says it has no
+network: on Linux, that's while there's no default route, as on a
+network without a gateway. A folder whose server doesn't answer within 5
+seconds is left for the next time. A folder on a network drive that
+wasn't there as MixMusic started, or as you added it, as when its server
+was off, is read within 30 seconds of its return; one that goes away
+later is read again at its next timed scan. Hidden folders, whose names start with a dot, are passed
 over. Files and folders play whatever their names hold, even names that
 aren't valid UTF-8, as on some Linux drives: MixMusic keeps their paths
 in base64, so that they name the same files after a restart.

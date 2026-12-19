@@ -194,8 +194,8 @@ func TestScanSomeWhileScanning(t *testing.T) {
 	}
 }
 
-// TestScanSomeStill changes nothing the windows show, nor the index file,
-// when the folders scanned didn't change: a timed scan of those on a
+// TestScanSomeStill bumps no version, so no view is built again, and
+// writes no index file, when the folders scanned didn't change: a timed scan of those on a
 // network drive mostly finds nothing.
 func TestScanSomeStill(t *testing.T) {
 	ti, here, network := twoFolders(t)

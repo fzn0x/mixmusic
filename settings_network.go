@@ -62,7 +62,7 @@ const windowsProxySettings = "ms-settings:network-proxy"
 // settings, else the group Network of Settings › Desktop.
 func (s *shell) openProxySettings() {
 	if runtime.GOOS == "windows" && sysproxy.Systems() {
-		go s.svc.System.OpenExternal(windowsProxySettings)
+		s.openExternal(windowsProxySettings)
 		return
 	}
 	s.find.reveal = locales.NetworkTitle()

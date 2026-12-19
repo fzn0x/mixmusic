@@ -989,7 +989,7 @@ func (s *shell) offerCrashReport() {
 		run: func() {
 			s.svc.System.DismissCrash()
 			go func() {
-				_ = s.svc.System.OpenExternal(s.svc.System.ReportURL(context.Background()))
+				s.opened(s.svc.System.OpenExternal(s.svc.System.ReportURL(context.Background())))
 				if opensFolders() {
 					_ = s.svc.System.OpenLogsFolder()
 					return

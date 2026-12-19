@@ -891,7 +891,7 @@ func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
 	if t.URL != "" {
 		u := t.URL
 		if m.Item(locales.PanelOpenIn(sourceName(t.Source))).Chosen() {
-			go s.svc.System.OpenExternal(u)
+			s.openExternal(u)
 		}
 	}
 	s.copySongItems(m, t)

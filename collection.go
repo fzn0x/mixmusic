@@ -654,7 +654,7 @@ func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string
 		}
 		if rawURL != "" {
 			if m.Item(locales.LibraryOpenOn(sourceName(source))).Chosen() {
-				go s.svc.System.OpenExternal(rawURL)
+				s.openExternal(rawURL)
 			}
 			s.copyLinkItem(m, rawURL)
 		}
@@ -732,7 +732,7 @@ func (s *shell) artistPage(c *ui.Context, id string) {
 					s.startRadio(a.TopTracks[0])
 				}
 				if a.URL != "" && m.Item(locales.LibraryOpenOn(sourceName(a.Source))).Chosen() {
-					go s.svc.System.OpenExternal(a.URL)
+					s.openExternal(a.URL)
 				}
 				s.copyLinkItem(m, a.URL)
 			},

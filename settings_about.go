@@ -45,13 +45,13 @@ func (s *shell) mixmusicSettings(c *ui.Context) {
 				ui.Row(c).Gap(8).Wrap().Margin(12, 0, 0).Children(func() {
 					const repo = "https://github.com/fzn0x/mixmusic"
 					if s.button(c, "source", locales.AboutSourceCode(), false).Clicked() {
-						go s.svc.System.OpenExternal(repo)
+						s.openExternal(repo)
 					}
 					if s.button(c, "contribute", locales.AboutContribute(), false).Clicked() {
-						go s.svc.System.OpenExternal(repo + "/blob/main/CONTRIBUTING.md")
+						s.openExternal(repo + "/blob/main/CONTRIBUTING.md")
 					}
 					if s.button(c, "report", locales.AboutReport(), false).Clicked() {
-						go func() { _ = s.svc.System.OpenExternal(s.svc.System.ReportURL(context.Background())) }()
+						go func() { s.opened(s.svc.System.OpenExternal(s.svc.System.ReportURL(context.Background()))) }()
 					}
 					if opensFolders() && s.button(c, "logs", locales.AboutOpenLogs(), false).Clicked() {
 						if err := s.svc.System.OpenLogsFolder(); err != nil {

@@ -372,7 +372,7 @@ func (s *shell) releaseRow(c *ui.Context, u app.UpdateStatus) {
 		s.row(c, locales.UpdatesOut(rel.Version), describe, func() {
 			again()
 			if rel.Page != "" && s.button(c, "release-notes", locales.UpdatesWhatsNew(), false).Clicked() {
-				go s.svc.System.OpenExternal(rel.Page)
+				s.openExternal(rel.Page)
 			}
 			switch {
 			case u.Enabled:
@@ -388,12 +388,27 @@ func (s *shell) releaseRow(c *ui.Context, u app.UpdateStatus) {
 				}
 			case rel.Download != "":
 				if s.button(c, "release-download", downloadLabel(u.Kind), true).Clicked() {
-					go s.svc.System.OpenExternal(rel.Download)
+					s.openExternal(rel.Download)
 				}
 			}
 		}, words)
 	default:
 		s.row(c, locales.UpdatesNewest(), "", again, words)
+	}
+}
+
+// openExternal opens address in the system's way, beside the frame, and
+// tells where that fails: a TV mostly has no browser, and a computer may
+// have no default one (#1291).
+func (s *shell) openExternal(address string) {
+	go func() { s.opened(s.svc.System.OpenExternal(address)) }()
+}
+
+// opened tells the user where opening an address failed, from any
+// goroutine.
+func (s *shell) opened(err error) {
+	if err != nil {
+		s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
 	}
 }
 
@@ -515,7 +530,7 @@ func (s *shell) updateOffer(c *ui.Context) {
 			s.dismissOffer(true)
 		}
 		if offer.Page != "" && s.dialogButton(c, "offer-notes", locales.UpdatesWhatsNew(), false).Clicked() {
-			go s.svc.System.OpenExternal(offer.Page)
+			s.openExternal(offer.Page)
 		}
 		if s.dialogButton(c, "offer-later", locales.UpdateOfferLater(), false).AutoFocus().Clicked() {
 			s.dismissOffer(false)
@@ -527,7 +542,7 @@ func (s *shell) updateOffer(c *ui.Context) {
 			}
 		case offer.Download != "":
 			if s.dialogButton(c, "offer-download", downloadLabel(u.Kind), true).Clicked() {
-				go s.svc.System.OpenExternal(offer.Download)
+				s.openExternal(offer.Download)
 			}
 		}
 	}

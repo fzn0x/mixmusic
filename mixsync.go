@@ -160,7 +160,7 @@ func (s *shell) withMixSync(menu func(m *ui.Menu), p media.Playlist, tracks []me
 			return
 		}
 		if m.Item(locales.LibraryOpenOn(sourceName(media.SourceYouTube))).Chosen() {
-			go s.svc.System.OpenExternal(link.URL)
+			s.openExternal(link.URL)
 		}
 		if m.Item(locales.MixSyncStopItem()).Chosen() {
 			if err := unlinkOnYouTube(s, p.ID); err != nil {

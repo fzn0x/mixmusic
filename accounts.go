@@ -647,7 +647,7 @@ func (s *shell) lastfmAccount(c *ui.Context, lf app.LastfmAccount) {
 			)
 			ui.Row(c).Padding(4, 0).Children(func() {
 				if s.button(c, "lastfm-open", locales.AccountSettingsLastfmOpenPage(), false).Clicked() {
-					go s.svc.System.OpenExternal("https://www.last.fm/api/account/create")
+					s.openExternal("https://www.last.fm/api/account/create")
 				}
 			})
 			// A block copied whole from Last.fm's page fills both boxes.

@@ -409,6 +409,10 @@ func (s *shell) progress(c *ui.Context) {
 		g := holdSeek(seek, &s.seekPin, cur.UID, !ok, s.st.Loading)
 		switch {
 		case s.ownSeek(c, g.h, g.held):
+			if !g.held && (g.gone || onPhone && !g.letGo) {
+				// Nor does a handle of the loop the press took move.
+				s.loopDrag.grab = 0
+			}
 			grabbed := s.dragLoop(c, seek, g.held, dur, s.seekTo)
 			if g.held {
 				s.seeking = true

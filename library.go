@@ -43,7 +43,7 @@ func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
 	applies := func(id string) bool {
 		return (id != "spotify" || accounts.Spotify.SignedIn) && (id != "youtube" || accounts.YouTube.SignedIn) &&
 			(id != "server" || accounts.Server.SignedIn) && (id != "disliked" || len(disliked) > 0) && (id != "tags" || len(tags) > 0) &&
-			(id != "identified" || len(identified) > 0)
+			(id != "identified" || len(identified) > 0) && (id != "radio" || len(s.svc.Radio.Stations()) > 0 || tab == "radio")
 	}
 	if s.tabs.editing {
 		s.pageScroll(c, func() {

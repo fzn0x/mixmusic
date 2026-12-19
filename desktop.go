@@ -10,6 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -62,8 +63,9 @@ func (s *shell) desktopSettings(c *ui.Context) {
 		toggle("title", locales.DesktopSettingsTitleTitle(), locales.DesktopSettingsTitleAbout(), &s.set.ShowInTitle)
 		toggle("discord", locales.DesktopSettingsDiscordTitle(), discordAbout(s.svc.System.Info().Flatpak), &s.set.DiscordPresence)
 		if s.set.DiscordPresence {
+			about, placeholder := discordAppWords()
 			describe := func() {
-				inlineMessage(c, locales.DesktopSettingsDiscordAppIDAbout(mark(0, locales.DesktopSettingsDiscordPortal())), func(text string) {
+				inlineMessage(c, about(mark(0, locales.DesktopSettingsDiscordPortal())), func(text string) {
 					s.linkOf(c, text, "https://discord.com/developers/applications")
 				})
 			}
@@ -72,8 +74,8 @@ func (s *shell) desktopSettings(c *ui.Context) {
 					s.set.DiscordAppID = id
 					s.save()
 				})
-				in.Placeholder(locales.DesktopSettingsDiscordPlaceholder()).Width(260).Label(locales.DesktopSettingsDiscordAppID())
-			}, locales.DesktopSettingsDiscordAppIDAbout(locales.DesktopSettingsDiscordPortal()))
+				in.Placeholder(placeholder).Width(260).Label(locales.DesktopSettingsDiscordAppID())
+			}, about(locales.DesktopSettingsDiscordPortal()))
 		}
 		s.settingsOf(c, desktopRows)
 		s.row(c, locales.DesktopSettingsLogin(), "", func() {
@@ -104,6 +106,18 @@ func (s *shell) desktopSettings(c *ui.Context) {
 		s.resetRow(c)
 	})
 	s.resetDialog(c)
+}
+
+// discordAppWords are what the row of the Discord application's ID says,
+// with the link to Discord's portal, and its field while empty: in a copy
+// built without MixMusic's own application, as Flathub's, Nix's and those
+// built from the source, that Discord shows nothing until the user pastes
+// the ID of theirs (#1151).
+func discordAppWords() (about func(link string) string, placeholder string) {
+	if settings.OwnDiscordApp() == "" {
+		return locales.DesktopSettingsDiscordAppIDNeeded, locales.DesktopSettingsDiscordPlaceholderNeeded()
+	}
+	return locales.DesktopSettingsDiscordAppIDAbout, locales.DesktopSettingsDiscordPlaceholder()
 }
 
 // resetRow puts back the settings of a new install, once the user says so

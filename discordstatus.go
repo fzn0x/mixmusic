@@ -338,7 +338,9 @@ func (s *shell) discordPreview(c *ui.Context, d settings.Desktop) {
 	header := a.Name
 	if header == "" {
 		header = "MixMusic"
-		if d.DiscordAppID != "" {
+		// The user's application: the one they pasted, or the one to
+		// come in a copy built without MixMusic's own (#1151).
+		if d.DiscordAppID != "" || settings.OwnDiscordApp() == "" {
 			header = locales.DiscordYourApplication()
 		}
 	}

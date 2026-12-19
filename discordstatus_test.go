@@ -19,6 +19,23 @@ func discordSwitch(t *testing.T, s *shell, tt *ui.Tester, label string) {
 	tt.Frame()
 }
 
+// builtApp stands for the Discord application a release's build links in,
+// which the source never holds (#1151).
+const builtApp = "111122223333444455"
+
+// The tests run as the release's copies do, built with MixMusic's own
+// Discord application, unless a test says otherwise.
+func init() { settings.DefaultDiscordAppID = builtApp }
+
+// builtWith has the test run as a copy built with MixMusic's own Discord
+// application id, or without one for "", as the release's -X sets it.
+func builtWith(t *testing.T, id string) {
+	t.Helper()
+	was := settings.DefaultDiscordAppID
+	settings.DefaultDiscordAppID = id
+	t.Cleanup(func() { settings.DefaultDiscordAppID = was })
+}
+
 // TestDiscordStatusRows chooses what the Discord status shows from
 // Settings › On the desktop (#352, #682): under Discord's switch and its
 // application ID, a preview of the status, its activity, its lines, its
@@ -255,6 +272,52 @@ func TestDiscordStatusName(t *testing.T) {
 	tt.Frame()
 	if _, ok := tt.Find("Listening to MixMusic"); !ok {
 		t.Errorf("after clearing custom app ID, the preview header shows %q", tt.Texts())
+	}
+}
+
+// TestDiscordApplicationNeeded asks for the ID of the user's own Discord
+// application in a copy built without MixMusic's, as Flathub's, Nix's and
+// those built from the source, where Discord shows nothing until it is
+// pasted, and the preview names the user's application; a release's copy
+// says MixMusic's application shows, and previews it (#1151).
+func TestDiscordApplicationNeeded(t *testing.T) {
+	const needed = "This copy of MixMusic has no Discord application of its own, so Discord shows nothing yet. Create one in the developer portal, with the name Discord should show, and paste its application ID."
+	const shown = "Discord shows the name of MixMusic's application. To show another, create one in the developer portal and paste its application ID."
+	for _, c := range []struct {
+		built, about, placeholder, header string
+	}{
+		{"", needed, "Your application's ID", "Listening to your application"},
+		{builtApp, shown, "MixMusic's", "Listening to MixMusic"},
+	} {
+		builtWith(t, c.built)
+		if about, placeholder := discordAppWords(); about("developer portal") != c.about || placeholder != c.placeholder {
+			t.Errorf("built with %q, the row says %q, its field %q", c.built, about("developer portal"), placeholder)
+		}
+		s := newTestShell(t)
+		tt := testerOf(t, s, 1280, 2400)
+		show(s, tt, "/settings/desktop")
+		for _, text := range []string{c.about, c.header} {
+			if _, ok := tt.Find(text); !ok {
+				t.Errorf("built with %q, Settings › Desktop doesn't show %q: %q", c.built, text, tt.Texts())
+			}
+		}
+		for _, text := range []string{needed, shown} {
+			if _, ok := tt.Find(text); ok && text != c.about {
+				t.Errorf("built with %q, Settings › Desktop says %q", c.built, text)
+			}
+		}
+		// The search finds the row by the words it shows.
+		show(s, tt, settingsPath("", "application id"))
+		if _, ok := tt.Find(c.about); !ok {
+			t.Errorf("built with %q, searching the application ID doesn't find its row: %q", c.built, tt.Texts())
+		}
+		// The user's own application shows as theirs either way.
+		s.set.DiscordAppID = "123456789012345678"
+		s.save()
+		show(s, tt, "/settings/desktop")
+		if _, ok := tt.Find("Listening to your application"); !ok {
+			t.Errorf("built with %q, the user's application previews as %q", c.built, tt.Texts())
+		}
 	}
 }
 

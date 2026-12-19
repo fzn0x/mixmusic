@@ -200,7 +200,10 @@
   whose look hasn't returned, as behind a hard NFS mount already gone
   quiet at the tick, isn't looked at again until it does, so the index's
   work, which the scan holds, doesn't wait on it; one whose look returns
-  late, as a server waking slowly, is scanned then (`scanLate`). A server
+  late, as a server waking slowly, is scanned then (`scanLate`), or, as
+  `ScanSome` drops a scan asked for while another runs, is owed its scan
+  until that one ends (`scanOwed`, every 30 seconds), while the timer is
+  on, the folder still on a network drive and the network there. A server
   that goes quiet during a scan still holds the index's work until its
   calls return, as it does for a rescan. The scan is `Index.ScanSome`: it walks
   only the folders asked for, and keeps the others, their files, why one

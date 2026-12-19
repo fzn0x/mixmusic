@@ -57,6 +57,7 @@ rules keep the project healthy:
   that `GOOS=windows go vet -tags noasio ./...` builds MixMusic without it,
   under either licence. ASIO is a registered trademark of Steinberg Media
   Technologies GmbH.
+  <img src="docs/trademarks/ASIO-compatible-logo-Steinberg-TM-BW.svg" width="150" class="trademark" alt="The ASIO Compatible logo. ASIO is a registered trademark of Steinberg Media Technologies GmbH.">
 - **The theme contract is public.** Community themes set the tokens of
   [docs/themes.md](docs/themes.md): colors, fonts and a radius. Rename or
   remove one only with a plan for the themes that set it, and document new

@@ -16,6 +16,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
+	"slices"
 	"sync"
 
 	"github.com/fzn0x/mixmusic/internal/clips"
@@ -87,10 +89,11 @@ func (e clipStatusError) Error() string {
 }
 
 // clipGone reports whether err says the clip will not come, however often
-// it is asked: too large, or refused by its host as missing or forbidden.
+// it is asked: too large, or gone from its host (404, 410). Any other
+// answer, as 401, 403, 408, 429 or a 5xx, may pass.
 func clipGone(err error) bool {
 	var st clipStatusError
-	return errors.Is(err, clips.ErrTooLarge) || errors.As(err, &st) && st.code >= 400 && st.code < 500
+	return errors.Is(err, clips.ErrTooLarge) || errors.As(err, &st) && (st.code == http.StatusNotFound || st.code == http.StatusGone)
 }
 
 // clipFlight shares one ask of a source, and the fetch it leads to, among
@@ -98,6 +101,8 @@ func clipGone(err error) bool {
 type clipFlight struct {
 	mu    sync.Mutex
 	calls map[string]*clipCall
+	// waiting counts the callers that wait for another's answer.
+	waiting int
 }
 
 type clipCall struct {
@@ -111,7 +116,13 @@ type clipCall struct {
 func (f *clipFlight) do(ctx context.Context, key string, fn func() (VideoSource, error)) (VideoSource, error) {
 	f.mu.Lock()
 	if c, ok := f.calls[key]; ok {
+		f.waiting++
 		f.mu.Unlock()
+		defer func() {
+			f.mu.Lock()
+			f.waiting--
+			f.mu.Unlock()
+		}()
 		select {
 		case <-c.done:
 			return c.v, c.err
@@ -172,7 +183,10 @@ func (a *App) albumClip(ctx context.Context, t media.Track, o CoverClipOptions) 
 			continue
 		}
 		v, err := a.clipFlight.do(ctx, key, func() (VideoSource, error) {
-			if m, ok := a.clips.Match(key); ok && !m.Miss() {
+			if m, ok := a.clips.Match(key); ok {
+				if m.Miss() {
+					return VideoSource{}, ErrNoClip
+				}
 				return coverClip(m), nil
 			}
 			rs, err := src.clips(ctx, clipQuery(t))
@@ -182,21 +196,27 @@ func (a *App) albumClip(ctx context.Context, t media.Track, o CoverClipOptions) 
 				}
 				return VideoSource{}, err
 			}
-			r, ok := pickRendition(rs, o.Px, tried)
-			if !ok {
-				if len(tried) == 0 || src.prefix != "" {
-					a.clips.Miss(key)
+			// A rendition that is gone leaves the next to be tried, and the
+			// album has none once all are.
+			tried := slices.Clone(tried)
+			for {
+				r, ok := pickRendition(rs, o.Px, tried)
+				if !ok {
+					if len(tried) == 0 || src.prefix != "" {
+						a.clips.Miss(key)
+					}
+					return VideoSource{}, ErrNoClip
 				}
-				return VideoSource{}, ErrNoClip
-			}
-			m, err := a.fetchClip(ctx, key, r)
-			if err != nil {
-				if src.prefix != "" && clipGone(err) {
-					a.clips.Miss(key)
+				m, err := a.fetchClip(ctx, key, r)
+				switch {
+				case err == nil:
+					return coverClip(m), nil
+				case src.prefix != "" && clipGone(err):
+					tried = append(tried, r.URL)
+				default:
+					return VideoSource{}, err
 				}
-				return VideoSource{}, err
 			}
-			return coverClip(m), nil
 		})
 		switch {
 		case errors.Is(err, ErrNoClip):

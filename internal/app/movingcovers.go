@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"net/http"
 	"path"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -58,7 +59,7 @@ type ClipQuery struct {
 type ClipRendition struct {
 	URL string
 	// Mime is its type, as video/mp4, and Codec the family of its codec:
-	// "avc1" (H.264) or "hvc1" (HEVC).
+	// "avc1" (H.264), "hvc1" or "hev1" (HEVC).
 	Mime  string
 	Codec string
 	// Width and Height are in pixels, Bitrate in bits a second.
@@ -155,12 +156,21 @@ func coverClip(m clips.Match) VideoSource {
 		Width: m.Width, Height: m.Height, Loop: true}
 }
 
+// hev1Unplayable is whether the web view plays no HEVC of the "hev1" tag:
+// Apple's plays only "hvc1".
+var hev1Unplayable = runtime.GOOS == "darwin" || runtime.GOOS == "ios"
+
 // pickRendition chooses the rendition of a clip to fetch for a sleeve px
 // pixels wide, of those its source gives but those tried: H.264, the
 // narrowest at least px wide of at most clipBitrate, else the widest of
-// those, and HEVC alone when there is no H.264.
+// those, and HEVC alone when there is no H.264: "hvc1", then "hev1" last,
+// which Apple's web views don't play.
 func pickRendition(rs []ClipRendition, px int, tried []string) (ClipRendition, bool) {
-	for _, codec := range []string{"avc1", "hvc1"} {
+	families := []string{"avc1", "hvc1"}
+	if !hev1Unplayable {
+		families = append(families, "hev1")
+	}
+	for _, codec := range families {
 		var fit []ClipRendition
 		for _, r := range rs {
 			if r.URL != "" && r.Codec == codec && r.Bitrate <= clipBitrate && !slices.Contains(tried, r.URL) {

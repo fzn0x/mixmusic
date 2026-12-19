@@ -97,6 +97,8 @@ func TestPickRendition(t *testing.T) {
 		{"HEVC without H.264", rs[4:], 600, nil, "hevc-720"},
 		{"H.264 all tried", rs[:4], 600, []string{"avc-1080", "avc-720", "avc-480"}, ""},
 		{"none", nil, 600, nil, ""},
+		{"hvc1 before hev1", []ClipRendition{{URL: "hev", Codec: "hev1", Width: 720}, {URL: "hvc", Codec: "hvc1", Width: 720}}, 600, nil, "hvc"},
+		{"hev1 alone", []ClipRendition{{URL: "hev", Codec: "hev1", Width: 720}}, 600, nil, "hev"},
 	} {
 		got, ok := pickRendition(c.rs, c.px, c.tried)
 		if got.URL != c.want || ok != (c.want != "") {

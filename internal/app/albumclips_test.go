@@ -195,6 +195,10 @@ func hitCounter(t *testing.T) (*httptest.Server, *atomic.Int32) {
 		switch r.URL.Path {
 		case "/gone":
 			http.NotFound(w, r)
+		case "/busy":
+			http.Error(w, "busy", http.StatusTooManyRequests)
+		case "/down":
+			http.Error(w, "down", http.StatusServiceUnavailable)
 		case "/redirect":
 			http.Redirect(w, r, "http://"+r.Host+"/loop.mp4", http.StatusFound)
 		default:
@@ -269,12 +273,47 @@ func TestAlbumClipFailureIsTheAlbums(t *testing.T) {
 		showClips(t, a, true)
 		a.SetSongClips(fakeAlbumClips{albums: []AlbumClipSource{src}})
 		p := &Player{a}
-		if _, err := p.MovingCover(ctx, clipTrack(), CoverClipOptions{Px: 600}); err == nil || errors.Is(err, ErrNoClip) {
+		if _, err := p.MovingCover(ctx, clipTrack(), CoverClipOptions{Px: 600}); !errors.Is(err, ErrNoClip) {
 			t.Fatalf("a missing clip: %v", err)
 		}
 		got := hits.Load()
 		if _, err := p.MovingCover(ctx, other, CoverClipOptions{Px: 600}); !errors.Is(err, ErrNoClip) || hits.Load() != got || src.asks() != 1 {
 			t.Errorf("another song of the album: %v, %d hits more, %d asks", err, hits.Load()-got, src.asks())
+		}
+	})
+
+	t.Run("a host that is busy or down isn't the album having none", func(t *testing.T) {
+		for _, path := range []string{"/busy", "/down"} {
+			a, _ := clipApp(t, nil)
+			srv, hits := hitCounter(t)
+			src := &fakeAlbumSource{key: "busy@1.0.0/a", rs: []ClipRendition{{URL: srv.URL + path, Codec: "avc1", Width: 720}}}
+			showClips(t, a, true)
+			a.SetSongClips(fakeAlbumClips{albums: []AlbumClipSource{src}})
+			p := &Player{a}
+			if _, err := p.MovingCover(ctx, clipTrack(), CoverClipOptions{Px: 600}); err == nil || errors.Is(err, ErrNoClip) {
+				t.Fatalf("%s: %v", path, err)
+			}
+			got := hits.Load()
+			if _, err := p.MovingCover(ctx, other, CoverClipOptions{Px: 600}); err == nil || errors.Is(err, ErrNoClip) || hits.Load() != got+1 || src.asks() != 2 {
+				t.Errorf("%s, the next song of the album: %v, %d hits more, %d asks", path, err, hits.Load()-got, src.asks())
+			}
+		}
+	})
+
+	t.Run("a rendition that is gone leaves the next", func(t *testing.T) {
+		a, _ := clipApp(t, nil)
+		srv, hits := hitCounter(t)
+		src := &fakeAlbumSource{key: "stale@1.0.0/a", rs: []ClipRendition{
+			{URL: srv.URL + "/gone", Codec: "avc1", Width: 720}, {URL: srv.URL + "/loop.mp4", Codec: "avc1", Width: 1080}}}
+		showClips(t, a, true)
+		a.SetSongClips(fakeAlbumClips{albums: []AlbumClipSource{src}})
+		p := &Player{a}
+		clip, err := p.MovingCover(ctx, clipTrack(), CoverClipOptions{Px: 600})
+		if err != nil || hits.Load() != 2 || src.asks() != 1 {
+			t.Fatalf("the album's clip: %v, %d hits, %d asks", err, hits.Load(), src.asks())
+		}
+		if again, err := p.MovingCover(ctx, other, CoverClipOptions{Px: 600}); err != nil || again.Src != clip.Src || hits.Load() != 2 {
+			t.Errorf("another song of the album: %+v, %v, %d hits", again, err, hits.Load())
 		}
 	})
 
@@ -342,8 +381,18 @@ func TestAlbumClipAskedOnce(t *testing.T) {
 			<-src.started
 		}
 	}
-	// The second is in flight behind the first once the source is released.
-	time.Sleep(50 * time.Millisecond)
+	// The second waits behind the first until the source is released.
+	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		a.clipFlight.mu.Lock()
+		n := a.clipFlight.waiting
+		a.clipFlight.mu.Unlock()
+		if n == 1 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the second song never waited for the first's ask")
+		}
+	}
 	close(src.release)
 	wg.Wait()
 	if results[0] == "" || results[0] != results[1] || src.asks() != 1 || hits.Load() != 1 {

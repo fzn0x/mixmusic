@@ -9,7 +9,6 @@ import (
 	"context"
 	"errors"
 	"slices"
-	"strings"
 
 	"github.com/egoist/mygo/ui"
 
@@ -107,7 +106,7 @@ func (s *shell) signInWithBrowser() {
 			case err != nil:
 				msg := app.ErrorWords(err)
 				if msg != "" {
-					msg = strings.ToUpper(msg[:1]) + msg[1:]
+					msg = upperFirst(msg)
 				}
 				yb.problem = msg
 				s.forget("accounts")
@@ -190,7 +189,7 @@ func (s *shell) signInSpotifyWithBrowser() {
 			case err != nil:
 				msg := app.ErrorWords(err)
 				if msg != "" {
-					msg = strings.ToUpper(msg[:1]) + msg[1:]
+					msg = upperFirst(msg)
 				}
 				sb.problem = msg
 				s.forget("accounts")

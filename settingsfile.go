@@ -118,11 +118,21 @@ func and(words []string) string {
 
 // sentence is text as a sentence: its first letter up, and a full stop.
 func sentence(text string) string {
-	r, n := utf8.DecodeRuneInString(text)
-	if n == 0 {
+	if text == "" {
 		return ""
 	}
-	return string(unicode.ToUpper(r)) + text[n:] + "."
+	return upperFirst(text) + "."
+}
+
+// upperFirst is text with its first letter up, whatever its script: the
+// first letter, not the first byte, which would break one of several
+// bytes, as Arabic and Greek letters are (#1420).
+func upperFirst(text string) string {
+	r, n := utf8.DecodeRuneInString(text)
+	if n == 0 || r == utf8.RuneError {
+		return text
+	}
+	return string(unicode.ToUpper(r)) + text[n:]
 }
 
 // settingsFileProblem is the problem panel at the top of the settings,

@@ -145,6 +145,9 @@ type Index struct {
 	// listed, by their paths, until it ends (share.go).
 	shares      map[string]ShareFolder
 	shareCovers map[string][]RemoteFile
+	// refused are the shares whose folders refused the sign-in at the
+	// last scan, as they were given then, which lookAt doesn't ask again.
+	refused map[string]Share
 }
 
 // stat is whether a file was there, and when it was looked at.

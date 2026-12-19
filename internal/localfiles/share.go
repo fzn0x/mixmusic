@@ -67,8 +67,16 @@ type ShareFolder struct {
 	Name  string
 }
 
-// ErrShareRefused is a share refusing the user name or the password.
-var ErrShareRefused = errors.New("the share refused the user name or the password")
+// The errors of a share that tell its folder's problem: it refuses the
+// user name or the password, its certificate isn't trusted, it sends to
+// another address, which the sign-in doesn't follow, or its address of
+// plain http isn't of the local network.
+var (
+	ErrShareRefused     = errors.New("the share refused the user name or the password")
+	ErrShareCertificate = errors.New("the share's certificate isn't trusted")
+	ErrShareRedirect    = errors.New("the share sent to another address")
+	ErrSharePlain       = errors.New("plain http is for a share on the local network alone")
+)
 
 // The problems of a share's folder, as Folder.Problem says them in
 // English; the windows word each in their language.
@@ -76,6 +84,9 @@ const (
 	ProblemUnreachable = "Can't reach the share"
 	ProblemRefused     = "It refused the user name or the password"
 	ProblemShareGone   = "The server has no folder at its address now"
+	ProblemCertificate = "Its certificate isn't one this computer trusts"
+	ProblemRedirect    = "It sent MixMusic to another address"
+	ProblemPlain       = "Plain http is for the local network alone"
 )
 
 // shareTimeout bounds a look at a share's folder, and maxShareDepth and
@@ -206,8 +217,12 @@ func (x *Index) shareNamesLocked() map[string]string {
 }
 
 // lookAt looks at the folder at root: a share's, at the share, else on the
-// computer. It fails as the folder can't be read.
-func (x *Index) lookAt(ctx context.Context, root string) error {
+// computer. It fails as the folder can't be read. A share that refused the
+// sign-in at the last scan isn't asked again, so that a password gone
+// stale isn't sent on each tick of the timer, which a server counts as
+// guesses: until it's given again (SetShares), or a scan of all the
+// folders, as a rescan, asks, which full is set for.
+func (x *Index) lookAt(ctx context.Context, root string, full bool) error {
 	if !IsShare(root) {
 		_, err := os.Stat(root)
 		return err
@@ -215,6 +230,9 @@ func (x *Index) lookAt(ctx context.Context, root string) error {
 	sh, rel, err := x.shareAt(root)
 	if err != nil {
 		return err
+	}
+	if id, _, _ := ShareOf(root); !full && x.refusedBy(id, sh) {
+		return ErrShareRefused
 	}
 	ctx, cancel := context.WithTimeout(ctx, shareTimeout)
 	defer cancel()
@@ -234,10 +252,43 @@ func problemAt(root string, err error) string {
 	switch {
 	case errors.Is(err, ErrShareRefused):
 		return ProblemRefused
+	case errors.Is(err, ErrShareCertificate):
+		return ProblemCertificate
+	case errors.Is(err, ErrShareRedirect):
+		return ProblemRedirect
+	case errors.Is(err, ErrSharePlain):
+		return ProblemPlain
 	case errors.Is(err, fs.ErrNotExist):
 		return ProblemShareGone
 	}
 	return ProblemUnreachable
+}
+
+// refusedBy reports whether the share of id, sh as the index has it,
+// refused the sign-in at the last scan.
+func (x *Index) refusedBy(id string, sh Share) bool {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	return x.refused[id] == sh && sh != nil
+}
+
+// keepRefused keeps the shares whose folders refused the sign-in, of
+// status, as the scan found them: the caller holds mu.
+func (x *Index) keepRefusedLocked(status []Folder) {
+	for _, f := range status {
+		id, rel, ok := ShareOf(f.Path)
+		if !ok || rel != "" {
+			continue
+		}
+		if s, ok := x.shares[id]; ok && f.Problem == ProblemRefused {
+			if x.refused == nil {
+				x.refused = map[string]Share{}
+			}
+			x.refused[id] = s.Share
+		} else {
+			delete(x.refused, id)
+		}
+	}
 }
 
 // walkShare walks root, a share's folder, as filepath.WalkDir walks one of

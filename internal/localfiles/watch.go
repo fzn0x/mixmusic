@@ -359,7 +359,7 @@ func (w *Watcher) probe(folders []string) []string {
 	for _, path := range folders {
 		look := stat
 		if IsShare(path) {
-			look = func(p string) error { return w.x.lookAt(w.ctx, p) }
+			look = func(p string) error { return w.x.lookAt(w.ctx, p, false) }
 		}
 		go func() {
 			err := look(path)

@@ -107,7 +107,7 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 			status[i].Path = root
 			continue
 		}
-		if err := x.lookAt(ctx, root); err != nil {
+		if err := x.lookAt(ctx, root, some == nil); err != nil {
 			status[i].Problem = problemAt(root, err)
 			continue
 		}
@@ -159,7 +159,7 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 		if _, ok := passed[i]; ok || status[i].Problem != "" {
 			continue
 		}
-		if err := x.lookAt(ctx, status[i].Path); err != nil {
+		if err := x.lookAt(ctx, status[i].Path, some == nil); err != nil {
 			status[i].Problem, status[i].Unread = problemAt(status[i].Path, err), nil
 		}
 	}
@@ -223,6 +223,7 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 	still := some != nil && len(read) == 0 && len(next) == len(old) && len(gone) == len(x.gone) &&
 		reflect.DeepEqual(status, x.folders)
 	x.entries, x.folders = next, status
+	x.keepRefusedLocked(status)
 	x.gone, x.stats = gone, map[string]stat{}
 	if !still {
 		x.version++

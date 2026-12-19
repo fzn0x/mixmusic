@@ -28,6 +28,8 @@ type fakeShare struct {
 	down     error
 	failRead string
 	opens    atomic.Int32
+	// calls counts the calls of the share, each a request of a server.
+	calls atomic.Int32
 	// listed are the folders listed, which items lists as holding what
 	// it says, whatever its paths; sizes are the sizes files were opened
 	// with.
@@ -65,6 +67,7 @@ func (s *fakeShare) fail(err error) {
 }
 
 func (s *fakeShare) Stat(_ context.Context, p string) (RemoteFile, error) {
+	s.calls.Add(1)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.down != nil {
@@ -82,6 +85,7 @@ func (s *fakeShare) Stat(_ context.Context, p string) (RemoteFile, error) {
 }
 
 func (s *fakeShare) List(_ context.Context, p string) ([]RemoteFile, error) {
+	s.calls.Add(1)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.listed = append(s.listed, p)
@@ -398,5 +402,52 @@ func TestWatchShare(t *testing.T) {
 	waitFor(t, "a scan of the share", func() bool { return len(n.asked()) >= 2 }, func() any { return n.asked() })
 	if got := n.asked()[0]; !slices.Equal(got, []string{root}) {
 		t.Errorf("scanned %q", got)
+	}
+}
+
+// TestShareRefusedHeld asks a share that refused the sign-in nothing more
+// on the timer, whose stale password a server would count as guesses,
+// until a rescan of all the folders, or the share given again, as with a
+// password typed again; its folder tells why meanwhile, and other
+// problems name their cause.
+func TestShareRefusedHeld(t *testing.T) {
+	sh := newShare(map[string]string{"Hill.mp3": "Hill|Bo Lane"})
+	ti, root := shareIndex(t, sh)
+	ti.scan(t, root)
+	sh.fail(ErrShareRefused)
+	ti.scan(t, root)
+	calls := sh.calls.Load()
+	for range 3 {
+		if err := ti.ScanSome(context.Background(), []string{root}, []string{root}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n := sh.calls.Load() - calls; n != 0 {
+		t.Errorf("timed scans of a share that refused the sign-in asked it %d times", n)
+	}
+	if f := folderOf(ti.Status(), root); f.Problem != ProblemRefused {
+		t.Errorf("the folder = %+v", f)
+	}
+	// A rescan asks it again.
+	ti.scan(t, root)
+	if n := sh.calls.Load() - calls; n == 0 {
+		t.Error("a rescan didn't ask the share")
+	}
+	// Given again, as with a password typed again, the timer asks it.
+	again := newShare(map[string]string{"Hill.mp3": "Hill|Bo Lane"})
+	ti.SetShares(map[string]ShareFolder{"nas1": {Share: again, Name: "nas.local/music"}})
+	if err := ti.ScanSome(context.Background(), []string{root}, []string{root}); err != nil {
+		t.Fatal(err)
+	}
+	if f := folderOf(ti.Status(), root); f.Problem != "" || again.calls.Load() == 0 {
+		t.Errorf("the share given again: %+v, asked %d times", f, again.calls.Load())
+	}
+
+	for err, want := range map[error]string{ErrShareCertificate: ProblemCertificate, ErrShareRedirect: ProblemRedirect, ErrSharePlain: ProblemPlain} {
+		again.fail(errors.Join(err, errors.New("detail")))
+		ti.scan(t, root)
+		if f := folderOf(ti.Status(), root); f.Problem != want {
+			t.Errorf("of %v, the problem = %q, want %q", err, f.Problem, want)
+		}
 	}
 }

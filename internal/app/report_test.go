@@ -72,6 +72,7 @@ func (f *fakeDiscord) Close() error { return nil }
 // the next shows as it loads, with no Clear between them, and a pause
 // clears it (#145).
 func TestPresenceBetweenTracks(t *testing.T) {
+	builtWith(t, builtApp)
 	f := &fakeDiscord{calls: make(chan string, 8)}
 	was := newPresenceClient
 	newPresenceClient = func(string) presenceClient { return f }

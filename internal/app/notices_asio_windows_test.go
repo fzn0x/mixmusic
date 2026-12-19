@@ -21,9 +21,12 @@ func TestASIONotice(t *testing.T) {
 		t.Fatalf("%d notices of the ASIO SDK, want 1", len(found))
 	}
 	for _, want := range []string{
+		// The package's own license.
 		"General Public License, version 3 only",
-		"Steinberg ASIO License",
 		"ASIO is a registered trademark of Steinberg Media Technologies GmbH.",
+		// The SDK's, which only it has.
+		"This Software Development Kit is licensed under the terms of the Steinberg ASIO License",
+		"a) Proprietary Steinberg ASIO License",
 	} {
 		if !strings.Contains(found[0].Text, want) {
 			t.Errorf("the notice lacks %q", want)

@@ -162,8 +162,22 @@ func (l *Library) IsLiked(id string) bool {
 // time a song was liked is the time of the last like, as its place at the
 // head of the list is.
 func (l *Library) SetLiked(t media.Track, liked bool) error {
-	t = l.lengths.fill(t)
 	t.Added = l.now().UnixMilli()
+	return l.setLiked(t, liked)
+}
+
+// LikeAgain likes a track the user liked before, which an undo takes
+// back, with the time it carries (media.Track.Added) when it has one:
+// the like keeps the time it was made, not the time of the undo.
+func (l *Library) LikeAgain(t media.Track) error {
+	if t.Added <= 0 {
+		t.Added = l.now().UnixMilli()
+	}
+	return l.setLiked(t, true)
+}
+
+func (l *Library) setLiked(t media.Track, liked bool) error {
+	t = l.lengths.fill(t)
 	err := l.file.Update(func(d *Data) error {
 		d.Liked = slices.DeleteFunc(d.Liked, func(x media.Track) bool { return x.ID == t.ID })
 		if liked {

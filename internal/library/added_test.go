@@ -103,3 +103,29 @@ func TestRetargetKeepsTheTimeOfALike(t *testing.T) {
 		t.Errorf("liked = %+v, want the song liked at %d", got, at.UnixMilli())
 	}
 }
+
+// TestLikeAgainKeepsTheTimeOfTheLike: the undo of a dislike gives a like its
+// time back, where a new like takes the time of its moment.
+func TestLikeAgainKeepsTheTimeOfTheLike(t *testing.T) {
+	l := open(t)
+	at := time.Date(2026, 12, 19, 10, 0, 0, 0, time.UTC)
+	l.now = func() time.Time { return at }
+	song := tr("yt:a", media.SourceYouTube, "A")
+	if err := l.SetLiked(song, true); err != nil {
+		t.Fatal(err)
+	}
+	liked := l.Liked()[0]
+	if _, err := l.SetDisliked(song, true); err != nil {
+		t.Fatal(err)
+	}
+	at = at.Add(time.Hour)
+	if err := l.LikeAgain(liked); err != nil {
+		t.Fatal(err)
+	}
+	if got := l.Liked()[0].Added; got != liked.Added {
+		t.Errorf("the undo made the time %d, want %d", got, liked.Added)
+	}
+	if err := l.LikeAgain(song); err != nil || l.Liked()[0].Added != at.UnixMilli() {
+		t.Errorf("a like with no time took %d, %v", l.Liked()[0].Added, err)
+	}
+}

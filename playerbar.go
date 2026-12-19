@@ -228,6 +228,22 @@ func (s *shell) setLiked(t media.Track, on bool) {
 	}()
 }
 
+// restoreLiked likes a track again, as an undo does, with the time it was
+// first liked at (media.Track.Added), when t has it.
+func (s *shell) restoreLiked(t media.Track) {
+	tick(feelLight)
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		err := s.svc.Collection.RestoreLiked(ctx, t)
+		s.update(func() {
+			if err != nil {
+				s.notes = append(s.notes, noticeOf(err))
+			}
+		})
+	}()
+}
+
 // setDisliked dislikes a track or no longer. The player hears of it at
 // once, and moves on from the track if it plays, while the settings skip
 // disliked songs; the library keeps it, and YouTube Music hears of it,
@@ -252,6 +268,13 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 		return
 	}
 	liked := s.a.IsLiked(t.ID)
+	// The like's time, which the undo gives back to it (#1249).
+	for _, k := range s.svc.Collection.Liked() {
+		if k.ID == t.ID {
+			t.Added = k.Added
+			break
+		}
+	}
 	back := func() {}
 	if cur, ok := s.st.Current(); ok && cur.Track.ID == t.ID && s.set.SkipDisliked {
 		uid, at := cur.UID, s.st.Position
@@ -261,7 +284,7 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 	s.actionToasts = append(s.actionToasts, actionToast{locales.PlayerDisliked(t.Title), locales.PlayerUndo(), func() {
 		s.p.Disliked(t.ID, false)
 		if liked {
-			s.setLiked(t, true)
+			s.restoreLiked(t)
 		} else {
 			s.setDisliked(t, false)
 		}

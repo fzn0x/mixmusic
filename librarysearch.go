@@ -11,6 +11,7 @@ import (
 	"context"
 	"hash/maphash"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/egoist/mygo/i18n"
@@ -114,13 +115,17 @@ func loadedValue[T any](s *shell, key string) (T, *loaded[T]) {
 	return l.value, l
 }
 
-// hashTracks tells a list of tracks by its length and a hash of its IDs in
-// order.
+// hashTracks tells a list of tracks by its length and a hash of its IDs and
+// times added, in order.
 func (l *libraryIndex) hashTracks(tracks []media.Track) (n int, sum uint64) {
 	var h maphash.Hash
 	h.SetSeed(l.seed)
 	for _, t := range tracks {
 		h.WriteString(t.ID)
+		h.WriteByte(0)
+		// The time it was added too (#1249): a like made again moves
+		// a song to the head of its list under the same ID.
+		h.WriteString(strconv.FormatInt(t.Added, 10))
 		h.WriteByte(0)
 	}
 	return len(tracks), h.Sum64()

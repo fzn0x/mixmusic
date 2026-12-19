@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"hash/maphash"
 	"slices"
 	"testing"
 
@@ -50,5 +51,16 @@ func TestLibrarySearchRecentMixesFilesByTheirTime(t *testing.T) {
 	i := func(id string) int { return slices.Index(order, id) }
 	if i("file-new") != 0 || i("file-older") < i("yt-like") || len(order) != 4 {
 		t.Errorf("order %v: want file-new first and file-older after yt-like", order)
+	}
+}
+
+// TestHashTracksSeesANewTime: a song liked again keeps its place but takes a
+// new time, which the index must take in.
+func TestHashTracksSeesANewTime(t *testing.T) {
+	l := libraryIndex{seed: maphash.MakeSeed()}
+	_, sa := l.hashTracks([]media.Track{{ID: "x", Added: 1}})
+	_, sb := l.hashTracks([]media.Track{{ID: "x", Added: 2}})
+	if sa == sb {
+		t.Error("a new time hashes as the old one")
 	}
 }

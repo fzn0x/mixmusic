@@ -75,10 +75,10 @@ type Mode struct {
 	// while Float.
 	Exclusive bool
 	// Bits is the bits of a sample the device takes while Exclusive: 16,
-	// 24 or 32.
+	// 24 or 32, or, on an ASIO driver, 18, 20, or 64 for floats.
 	Bits int
 	// Float is set while the device takes floating-point samples, of 32
-	// bits.
+	// bits, or of 64 on an ASIO driver.
 	Float bool
 	// Rate is the stream's sample rate, in Hz, which render makes: the
 	// one Options ask for, or, on a device to itself that doesn't take
@@ -125,8 +125,15 @@ var (
 	int32Samples    = sampleFormat{bits: 32, size: 32}
 	float32Samples  = sampleFormat{bits: 32, size: 32, float: true}
 	// low24Samples are 24 bits in the bottom of 32, as ALSA's S24_LE has
-	// them.
+	// them; low16Samples, low18Samples and low20Samples 16, 18 and 20,
+	// as some ASIO drivers take them (#928).
 	low24Samples = sampleFormat{bits: 24, size: 32, low: true}
+	low16Samples = sampleFormat{bits: 16, size: 32, low: true}
+	low18Samples = sampleFormat{bits: 18, size: 32, low: true}
+	low20Samples = sampleFormat{bits: 20, size: 32, low: true}
+	// float64Samples are floating-point samples of 64 bits, as some ASIO
+	// drivers take them.
+	float64Samples = sampleFormat{bits: 64, size: 64, float: true}
 )
 
 // bytes is the size of a sample, in bytes.
@@ -264,9 +271,15 @@ func onGrid(src []float32) bool {
 // pack writes the samples of src into dst, in format f: rounded to the
 // nearest step of its bits, and clipped, but for 16 bits that don't hold
 // them, which are dithered first, as a cut to 16 bits is. Floats are
-// copied as they are. dst holds f.bytes() for each sample of src.
+// copied as they are, widened for 64 bits. Samples in the bottom of 32
+// bits fill the top ones with their sign. dst holds f.bytes() for each
+// sample of src.
 func pack(dst []byte, src []float32, f sampleFormat, d *dither) {
 	switch {
+	case f.float && f.size == 64:
+		for i, v := range src {
+			binary.LittleEndian.PutUint64(dst[8*i:], math.Float64bits(float64(v)))
+		}
 	case f.float:
 		for i, v := range src {
 			binary.LittleEndian.PutUint32(dst[4*i:], math.Float32bits(v))
@@ -278,11 +291,17 @@ func pack(dst []byte, src []float32, f sampleFormat, d *dither) {
 			if !exact {
 				x += d.tpdf()
 			}
-			binary.LittleEndian.PutUint16(dst[2*i:], uint16(int16(quantize(x, 16))))
+			n := quantize(x, 16)
+			if f.low {
+				binary.LittleEndian.PutUint32(dst[4*i:], uint32(n))
+			} else {
+				binary.LittleEndian.PutUint16(dst[2*i:], uint16(int16(n)))
+			}
 		}
 	case f.low:
+		scale := float64(int64(1) << (f.bits - 1))
 		for i, v := range src {
-			binary.LittleEndian.PutUint32(dst[4*i:], uint32(quantize(float64(v)*(1<<23), 24)))
+			binary.LittleEndian.PutUint32(dst[4*i:], uint32(quantize(float64(v)*scale, f.bits)))
 		}
 	case f.bits == 24 && f.size == 24:
 		for i, v := range src {
@@ -298,6 +317,19 @@ func pack(dst []byte, src []float32, f sampleFormat, d *dither) {
 			binary.LittleEndian.PutUint32(dst[4*i:], uint32(quantize(float64(v)*(1<<31), 32)))
 		}
 	}
+}
+
+// packChannel packs the samples of the channel ch of frames, of channels
+// interleaved, into dst, in format f, as pack does those of a channel,
+// through scratch, which holds those samples: as an ASIO driver takes
+// them, a buffer for each channel (#928).
+func packChannel(dst []byte, frames []float32, ch, channels int, f sampleFormat, scratch []float32, d *dither) {
+	n := len(frames) / channels
+	scratch = scratch[:n]
+	for i := range scratch {
+		scratch[i] = frames[i*channels+ch]
+	}
+	pack(dst, scratch, f, d)
 }
 
 // quantize rounds x to the nearest integer of bits, clipped.

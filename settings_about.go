@@ -38,7 +38,7 @@ func (s *shell) mixmusicSettings(c *ui.Context) {
 		s.releaseRow(c, u)
 		// Its links go under it, as they are many.
 		about := aboutDescriptionWords(info.DataDir)
-		s.found(c, "MixMusic", about+" source code, contribute, report a problem, a bug, open logs folder", func() {
+		s.found(c, "MixMusic", about+" source code, contribute, report a problem, a bug, open logs folder, save the log", func() {
 			ui.Column(c).Gap(4).Padding(14, 0).Children(func() {
 				ui.Text(c, "MixMusic").FontSize(k.bodySize())
 				ui.Text(c, about).FontSize(k.smallSize()).TextColor(k.muted)
@@ -57,6 +57,11 @@ func (s *shell) mixmusicSettings(c *ui.Context) {
 						if err := s.svc.System.OpenLogsFolder(); err != nil {
 							s.notes = append(s.notes, noticeOf(err))
 						}
+					}
+					// A phone's logs folder can't be opened: the log goes to
+					// the system's save picker, to attach to a report (#1418).
+					if !opensFolders() && s.button(c, "save-log", locales.AboutSaveLog(), false).Clicked() {
+						s.saveLogCopy(app.LogName)
 					}
 				})
 			})

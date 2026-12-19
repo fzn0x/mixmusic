@@ -7,9 +7,11 @@ the reports of any crash, in
 [the logs folder](data-and-privacy.md#the-logs-folder). Settings › About ›
 report a problem opens a new issue on GitHub with your version, system,
 tools, theme and plugins filled in; attach the log after reading it. After
-a crash, MixMusic offers to report it the next time it starts. On a
-phone, which can't open the logs folder, it asks where to save the
-crash report, to attach it to the issue.
+a crash, MixMusic offers to report it the next time it starts. A
+phone, a tablet or a TV can't open the logs folder: Settings › About ›
+save the log asks where to save `mixmusic.log`, and after a crash
+MixMusic asks where to save the crash report, to attach them to the
+issue.
 
 ![Settings › About: the version of MixMusic and whether it's the newest, with the Report a problem and Open logs folder buttons under it, and the Updates group below](shots/about.webp)
 

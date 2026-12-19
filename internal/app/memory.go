@@ -94,6 +94,12 @@ func (s *System) memoryNote() string {
 	if len(files) == 0 {
 		return ""
 	}
+	if onPhone {
+		// A phone saves memory.log from Settings › About › Memory use, and
+		// each heap profile as it is made (#1418).
+		return "Recording memory use left " + strings.Join(files, ", ") +
+			" on this device: save memory.log from Settings › About › Memory use › save the memory log. It holds only how MixMusic uses its memory, nothing of your music or accounts. Attach it too.\n"
+	}
 	return "Recording memory use left " + strings.Join(files, ", ") +
 		" in the same folder: they hold only how MixMusic uses its memory, nothing of your music or accounts. Attach them too.\n"
 }

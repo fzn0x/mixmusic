@@ -33,6 +33,10 @@
   "aboutNoticeWebAudio": "Chromium's Web Audio, which shapes the sound",
   "aboutOpenLogs": "open logs folder",
   "aboutReport": "report a problem",
+  "aboutSaveLog": "save the log",
+  "@aboutSaveLog": {
+    "description": "Button of Settings › About on a phone, a tablet or a TV, which have no logs folder to open: it hands mixmusic.log to the system's save picker, to attach to a report of a problem. Lowercase, as aboutOpenLogs."
+  },
   "aboutShow": "show",
   "aboutSourceCode": "source code",
   "aboutTranslation": "Translation",

@@ -250,6 +250,24 @@ func (msgs Messages) AboutReport() string {
 	return Catalog.Format(msgs.locale, "aboutReport", nil)
 }
 
+// AboutSaveLog says "save the log"
+// in the language the app shows.
+//
+// Button of Settings › About on a phone, a tablet or a TV, which have no
+// logs folder to open: it hands mixmusic.log to the system's save picker,
+// to attach to a report of a problem. Lowercase, as aboutOpenLogs.
+func AboutSaveLog() string { return In(i18n.Locale()).AboutSaveLog() }
+
+// AboutSaveLog says "save the log"
+// in the language of msgs.
+//
+// Button of Settings › About on a phone, a tablet or a TV, which have no
+// logs folder to open: it hands mixmusic.log to the system's save picker,
+// to attach to a report of a problem. Lowercase, as aboutOpenLogs.
+func (msgs Messages) AboutSaveLog() string {
+	return Catalog.Format(msgs.locale, "aboutSaveLog", nil)
+}
+
 // AboutShow says "show"
 // in the language the app shows.
 func AboutShow() string { return In(i18n.Locale()).AboutShow() }

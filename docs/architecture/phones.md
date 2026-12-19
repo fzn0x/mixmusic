@@ -295,13 +295,24 @@ cookies of its session, cleaned, with the Google account it uses, to a
 computer still paired; the phone signs in with them as with any session
 (`youtubeSignIn`), as that account, and keeps them in its own store.
 
-Spotify's web session comes from a computer the same way (#1041): the
-phone's own sign-in window never got its sp_dc, as MyGo reads no cookies
-there. Settings › Accounts on a phone offers, by Web session (sp_dc), a
-computer it controls, paired, in place of the sign-in window, a
-browser's, and a pasted sp_dc, which a phone's browser can't copy (#1217);
-without a computer, a phone signs in by its Client ID, which needs no
-cookie. `youtubeBrowsers` lists no browser on a phone. `Remote.SpotifySignIn`
+Spotify's web session comes from the sign-in window first (#1251), whose
+cookies MixMusic reads itself on a phone as YouTube Music's:
+`spotifyWindowSession` takes sp_dc, sp_key and sp_t from `WebCookies`'
+Cookie header of a request to open.spotify.com. Android opens Spotify's
+page in `SignInPage` (`spotifyPageLogin`), which reads the cookies each
+second, as the window's are, and closes the page once sp_dc is there: the
+page Spotify ends on may put a language in its address, so no page is
+waited for. A phone forgets Spotify's origins (`spotifyOrigins`) once
+MixMusic keeps its own copy, whichever way it signed in
+(`spotifySignInSPDC`, or a Client ID's `SpotifyLogin`, whose window leaves
+Spotify's session behind too), and once Spotify refused the window's
+(`spotifyWindowSignIn`); a sign-in that failed on the network leaves them.
+It comes from a computer the same way as YouTube Music's too (#1041):
+Settings › Accounts on a phone offers, by Web session (sp_dc), a computer
+it controls, paired, under the sign-in window, in place of a browser's
+and a pasted sp_dc, which a phone's browser can't copy (#1217); a phone
+also signs in by its Client ID. `youtubeBrowsers` lists no browser on a
+phone. `Remote.SpotifySignIn`
 (`internal/app/spotify_remote.go`) asks for the session with
 `remote.Session.SignInTo(ctx, remote.ServiceSpotify)`, which a computer
 whose welcome tells `FeatureSignInSpotify` answers: an older one would hand

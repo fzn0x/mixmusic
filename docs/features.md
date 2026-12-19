@@ -514,6 +514,7 @@ MixMusic on Android phones and tablets, iPhone and iPad, and Android TV, laid ou
 - **[YouTube Music sign-in window](accounts.md#the-sign-in-window).** Signs in to YouTube Music on Google's own page inside MixMusic, as on a computer, without a computer. *Settings › Accounts › YouTube Music* · Phones, tablets and Android TV · since 0.5.15
 - **[YouTube Music sign-in from your computer](accounts.md#on-a-phone-or-a-tablet).** Signs in to YouTube Music with the sign-in of MixMusic on your computer, paired by remote control, once you allow it there. *Settings › Accounts › YouTube Music* · Phones and tablets · since 0.5.13
 - **Spotify sign-in in a page.** Opens Spotify's page for a Client ID's sign-in inside MixMusic, which closes once you agree, rather than in the browser. *Settings › Accounts › Spotify* · Phones and tablets · since 0.5.13
+- **[Spotify sign-in on the phone](spotify.md#on-a-phone-or-a-tablet).** Signs in to Spotify at Spotify's own page inside MixMusic and reads its web session (`sp_dc`), with no computer and no Client ID. *Settings › Accounts › Spotify* · Phones, tablets and Android TV · since 0.5.15
 - **[Spotify sign-in from your computer](spotify.md#on-a-phone-or-a-tablet).** Signs in to Spotify with the web session (`sp_dc`) of MixMusic on your computer, paired by remote control, once you allow it there. *Settings › Accounts › Spotify* · Phones and tablets · since 0.5.14
 
 ## Settings, languages and accessibility

@@ -57,18 +57,26 @@ var asioHung atomic.Bool
 // asioCreate makes the driver of the class clsid, on an apartment's
 // thread: tests make others.
 var asioCreate = func(clsid *guid) (*asio.Driver, error) {
-	// On the heap, as the driver may call back into Go as it loads, which
-	// may move the goroutine's stack.
-	d := new(*asio.Driver)
-	r, _, _ := syscall.SyscallN(procCoCreateInstance.Addr(), uintptr(unsafe.Pointer(clsid)), 0, clsctxInprocServer,
-		uintptr(unsafe.Pointer(clsid)), uintptr(unsafe.Pointer(d)))
-	if err := check(r); err != nil {
+	var d *asio.Driver
+	if err := check(coCreate(uintptr(unsafe.Pointer(clsid)), uintptr(unsafe.Pointer(&d)))); err != nil {
 		return nil, err
 	}
-	if *d == nil {
+	if d == nil {
 		return nil, hresult(eNoInterface)
 	}
-	return *d, nil
+	return d, nil
+}
+
+// coCreate makes the object of the class clsid in this process, with
+// clsid as the ID of its interface too, and writes it to out. The
+// directive moves what clsid and out point to to the heap, which Go never
+// moves, for the call: the driver may call the host back as it loads,
+// which may move the goroutine's stack.
+//
+//go:uintptrescapes
+func coCreate(clsid, out uintptr) uintptr {
+	r, _, _ := syscall.SyscallN(procCoCreateInstance.Addr(), clsid, 0, clsctxInprocServer, clsid, out)
+	return r
 }
 
 // parseGUID reads a CLSID as the registry writes it,
@@ -228,6 +236,8 @@ type asioHost struct {
 	// apartment's thread touches.
 	driver           *asio.Driver
 	created, started bool
+	// loadErr is why CoCreateInstance failed, on the apartment's thread.
+	loadErr error
 
 	// What setup chose, which the stream reads between calls, and the
 	// callbacks while running: the rate, the frames of each half, the
@@ -303,20 +313,27 @@ func openASIO(clsid string, first, rate int) (*asioHost, error) {
 		return nil, fmt.Errorf("output: ASIO: CreateEvent: %w", errno)
 	}
 	h := &asioHost{apt: apt, clsid: g, first: first, wake: syscall.Handle(ev)}
-	var setupErr error
-	if err := apt.do(func() {
-		if setupErr = h.load(); setupErr == nil {
-			setupErr = h.setup(rate)
-		}
-	}); err != nil {
-		setupErr = err
+	err = h.load()
+	if err == nil {
+		err = h.setup(rate)
 	}
-	if setupErr != nil {
+	if err != nil {
 		h.close()
-		return nil, setupErr
+		return nil, err
 	}
 	h.prepare()
 	return h, nil
+}
+
+// on runs f, a call of the driver, on the apartment's thread, and returns
+// its error, or ErrASIOHung once it went asioCallWait without returning:
+// each call has its own time.
+func (h *asioHost) on(f func(d *asio.Driver) error) error {
+	var err error
+	if aerr := h.apt.do(func() { err = f(h.driver) }); aerr != nil {
+		return aerr
+	}
+	return err
 }
 
 // failure is why the driver's method call failed with err, in its own
@@ -325,38 +342,51 @@ func (h *asioHost) failure(call string, err error) error {
 	return &ASIOFailure{Call: call, Err: err, Message: h.driver.ErrorMessage()}
 }
 
-// load makes the driver, and inits it, on the apartment's thread.
+// load makes the driver, and inits it.
 func (h *asioHost) load() error {
-	d, err := asioCreate(&h.clsid)
-	if err != nil {
+	if err := h.apt.do(func() { h.driver, h.loadErr = asioCreate(&h.clsid) }); err != nil {
+		return err
+	}
+	if err := h.loadErr; err != nil {
+		h.driver = nil
 		if errors.Is(err, hresult(regdbEClassNotReg)) {
 			return fmt.Errorf("%w (%w)", ErrASIOMissing, err)
 		}
 		return &ASIOFailure{Call: "CoCreateInstance", Err: err}
 	}
-	h.driver = d
-	if !d.Init(h.apt.window) {
-		return &ASIOFailure{Call: "init", Message: d.ErrorMessage()}
-	}
-	return nil
+	return h.on(func(d *asio.Driver) error {
+		if !d.Init(h.apt.window) {
+			return &ASIOFailure{Call: "init", Message: d.ErrorMessage()}
+		}
+		return nil
+	})
 }
 
-// setup readies the driver's buffers for a stream at rate, on the
-// apartment's thread: the format of each output, the rate, the size of
-// buffer, and the buffers, whose callbacks serve h from then on.
+// setup readies the driver's buffers for a stream at rate: the format of
+// each output, the rate, the size of buffer, and the buffers, whose
+// callbacks serve h from then on.
 func (h *asioHost) setup(rate int) error {
-	d := h.driver
-	_, outputs, err := d.Channels()
-	if err != nil {
-		return h.failure("getChannels", err)
+	var outputs int
+	if err := h.on(func(d *asio.Driver) (err error) {
+		if _, outputs, err = d.Channels(); err != nil {
+			return h.failure("getChannels", err)
+		}
+		return nil
+	}); err != nil {
+		return err
 	}
 	if outputs < h.first+2 {
 		return fmt.Errorf("%w: outputs %d and %d of %d", ErrASIOOutputs, h.first+1, h.first+2, outputs)
 	}
 	for ch := range 2 {
-		info, err := d.ChannelInfo(h.first+ch, false)
-		if err != nil {
-			return h.failure("getChannelInfo", err)
+		var info asio.ChannelInfo
+		if err := h.on(func(d *asio.Driver) (err error) {
+			if info, err = d.ChannelInfo(h.first+ch, false); err != nil {
+				return h.failure("getChannelInfo", err)
+			}
+			return nil
+		}); err != nil {
+			return err
 		}
 		f, ok := asioFormat(info.Type)
 		if !ok {
@@ -364,12 +394,18 @@ func (h *asioHost) setup(rate int) error {
 		}
 		h.formats[ch] = f
 	}
+	var err error
 	if h.rate, err = h.chooseRate(rate); err != nil {
 		return err
 	}
-	sizes, err := d.BufferSize()
-	if err != nil {
-		return h.failure("getBufferSize", err)
+	var sizes asio.BufferSizes
+	if err := h.on(func(d *asio.Driver) (err error) {
+		if sizes, err = d.BufferSize(); err != nil {
+			return h.failure("getBufferSize", err)
+		}
+		return nil
+	}); err != nil {
+		return err
 	}
 	h.frames = asioBufferFrames(sizes.Min, sizes.Max, sizes.Preferred, sizes.Granularity, h.rate)
 	if h.frames <= 0 {
@@ -377,10 +413,15 @@ func (h *asioHost) setup(rate int) error {
 	}
 	h.infos = []asio.BufferInfo{{ChannelNum: int32(h.first)}, {ChannelNum: int32(h.first + 1)}}
 	asioActive.Store(h)
-	if err := d.CreateBuffers(h.infos, h.frames, callbacks()); err != nil {
-		return h.failure("createBuffers", err)
+	if err := h.on(func(d *asio.Driver) error {
+		if err := d.CreateBuffers(h.infos, h.frames, callbacks()); err != nil {
+			return h.failure("createBuffers", err)
+		}
+		h.created = true
+		return nil
+	}); err != nil {
+		return err
 	}
-	h.created = true
 	for ch, info := range h.infos {
 		for half, p := range info.Buffers {
 			if p == nil {
@@ -391,32 +432,52 @@ func (h *asioHost) setup(rate int) error {
 	}
 	h.bound.Store(true)
 	h.latency.Store(int64(h.frames))
-	if _, out, err := d.Latencies(); err == nil && out > 0 {
-		h.latency.Store(int64(out))
-	}
-	h.ready = d.OutputReady() == nil
-	return nil
+	return h.on(func(d *asio.Driver) error {
+		if _, out, err := d.Latencies(); err == nil && out > 0 {
+			h.latency.Store(int64(out))
+		}
+		h.ready = d.OutputReady() == nil
+		return nil
+	})
 }
 
 // chooseRate sets the driver to the first rate of exclusiveRates(rate) it
 // takes, and returns it, or else, as on an external clock, the rate it
 // plays at.
 func (h *asioHost) chooseRate(rate int) (int, error) {
-	d := h.driver
-	now, nowErr := d.SampleRate()
+	var (
+		now    float64
+		nowErr error
+	)
+	if err := h.on(func(d *asio.Driver) error { now, nowErr = d.SampleRate(); return nil }); err != nil {
+		return 0, err
+	}
 	for _, r := range exclusiveRates(rate) {
-		if d.CanSampleRate(float64(r)) != nil {
+		var takes bool
+		if err := h.on(func(d *asio.Driver) error { takes = d.CanSampleRate(float64(r)) == nil; return nil }); err != nil {
+			return 0, err
+		}
+		if !takes {
 			continue
 		}
 		if nowErr == nil && now == float64(r) {
 			return r, nil
 		}
-		if d.SetSampleRate(float64(r)) == nil {
+		var set bool
+		if err := h.on(func(d *asio.Driver) error { set = d.SetSampleRate(float64(r)) == nil; return nil }); err != nil {
+			return 0, err
+		}
+		if set {
 			return r, nil
 		}
 	}
-	if now, nowErr = d.SampleRate(); nowErr != nil {
-		return 0, h.failure("getSampleRate", nowErr)
+	if err := h.on(func(d *asio.Driver) error {
+		if now, nowErr = d.SampleRate(); nowErr != nil {
+			return h.failure("getSampleRate", nowErr)
+		}
+		return nil
+	}); err != nil {
+		return 0, err
 	}
 	if now < 1 || math.IsNaN(now) || now > 1e7 {
 		return 0, &ASIOFailure{Call: "getSampleRate", Err: asio.NoClock}

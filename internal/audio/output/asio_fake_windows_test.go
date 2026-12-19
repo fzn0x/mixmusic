@@ -58,6 +58,8 @@ type fakeASIO struct {
 	// that waits for release to close before it returns.
 	fail, hang string
 	release    chan struct{}
+	// slow are the methods that take long, and how long.
+	slow map[string]time.Duration
 	// switchesMost is the buffer switches it makes, 0 for no end; silent
 	// has it make none.
 	switchesMost int
@@ -126,6 +128,7 @@ func (f *fakeASIO) called(method string) bool {
 	if method == f.hang {
 		<-f.release
 	}
+	time.Sleep(f.slow[method])
 	return method == f.fail
 }
 

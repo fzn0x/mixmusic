@@ -18,6 +18,8 @@ import (
 	"slices"
 	"syscall"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/audio/asio"
 )
 
 // asioWait is how long a stream on a driver waits for a buffer switch at a
@@ -161,14 +163,12 @@ func (s *Stream) serveASIO(h *asioHost) (bool, error) {
 		return false, ErrASIOResets
 	}
 	h.running.Store(false)
-	var err error
-	if aerr := h.apt.do(func() {
-		h.unload()
-		if err = h.load(); err == nil {
-			err = h.setup(s.rate)
-		}
-	}); aerr != nil {
-		return false, aerr
+	if err := h.on(func(*asio.Driver) error { h.unload(); return nil }); err != nil {
+		return false, err
+	}
+	err := h.load()
+	if err == nil {
+		err = h.setup(s.rate)
 	}
 	if err != nil {
 		return false, err

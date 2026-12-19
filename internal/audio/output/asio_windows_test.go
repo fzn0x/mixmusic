@@ -448,6 +448,23 @@ func TestASIOFallsBack(t *testing.T) {
 	}
 }
 
+// TestASIOSlowSteps plays on a driver whose init, rate and buffers each
+// take most of asioCallWait: each call has the whole time, not the steps
+// together.
+func TestASIOSlowSteps(t *testing.T) {
+	callWait(t, 500*time.Millisecond)
+	f := newFakeASIO()
+	f.slow = map[string]time.Duration{"init": 300 * time.Millisecond, "setSampleRate": 300 * time.Millisecond,
+		"createBuffers": 300 * time.Millisecond}
+	s, told, goroutines := openFake(t, f, "", 44100)
+	played(t, f, 4)
+	s.Stop()
+	checkClean(t, f, goroutines)
+	if moved, _, reasons := told.told(); !slices.Equal(moved, []bool{false}) || len(reasons) != 0 {
+		t.Errorf("told moved %v, reasons %v", moved, reasons)
+	}
+}
+
 // TestASIOFallsBackFrom32Bit falls back from a driver the registry has for
 // 32-bit apps only, without loading it.
 func TestASIOFallsBackFrom32Bit(t *testing.T) {

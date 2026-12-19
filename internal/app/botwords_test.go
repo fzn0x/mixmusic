@@ -40,7 +40,7 @@ func resolveBotError(t *testing.T) error {
 
 // TestBotCheckErrorNamesDeviceSteps checks that YouTube's bot-check alert
 // lists sign-in, Play audio as your account, yt-dlp and network steps on a
-// computer, and only network steps on a phone, tablet or TV (#1416).
+// computer, and only network steps on a phone, tablet or TV (#1415).
 func TestBotCheckErrorNamesDeviceSteps(t *testing.T) {
 	wasLocale := i18n.Locale()
 	i18n.SetLocaleFunc(func() string { return "en" })

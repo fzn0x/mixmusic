@@ -127,7 +127,7 @@ func (s *shell) failureDetails(c *ui.Context, f player.Failure) ui.Element {
 }
 
 // isBotFailure reports whether f ended on a YouTube bot check, ignoring
-// trailing skipped or failed account steps from asking as the account (#1416).
+// trailing skipped or failed account steps from asking as the account (#1415).
 func isBotFailure(f player.Failure) bool {
 	for i := len(f.Steps) - 1; i >= 0; i-- {
 		st := f.Steps[i]
@@ -142,7 +142,7 @@ func isBotFailure(f player.Failure) bool {
 	return false
 }
 
-// botTips lists what to try after a YouTube bot check (#1416). Phones,
+// botTips lists what to try after a YouTube bot check (#1415). Phones,
 // tablets and TVs have no yt-dlp or Play audio as your account. When an
 // account step shows the user is already signed in or already has the
 // switch on, those redundant tips are omitted.

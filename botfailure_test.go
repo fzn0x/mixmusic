@@ -42,7 +42,7 @@ func resolveBotError(t *testing.T) error {
 // and the device-appropriate What to try checklist in failure details,
 // while keeping Copy focused and the copied report in plain English.
 // The phone alert text is covered by TestBotCheckErrorNamesDeviceSteps,
-// because root tests cannot flip internal/app's unexported onPhone (#1416).
+// because root tests cannot flip internal/app's unexported onPhone (#1415).
 func TestBotCheckFailureToastAndDetails(t *testing.T) {
 	botErr := resolveBotError(t)
 	err := bothFailed{
@@ -152,7 +152,7 @@ func TestBotCheckFailureToastAndDetails(t *testing.T) {
 }
 
 // TestIsBotFailure checks which step sequences show the bot-check checklist,
-// skipping trailing skipped or failed account steps (#1416).
+// skipping trailing skipped or failed account steps (#1415).
 func TestIsBotFailure(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
@@ -222,7 +222,7 @@ func TestIsBotFailure(t *testing.T) {
 
 // TestBotTipsFiltersByAccountState omits sign-in and switch bullets when
 // the account step shows they are already satisfied, and keeps only the
-// network bullet on phones, tablets and TVs (#1416).
+// network bullet on phones, tablets and TVs (#1415).
 func TestBotTipsFiltersByAccountState(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	want := func(a, b []string) bool {

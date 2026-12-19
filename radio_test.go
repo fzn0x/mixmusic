@@ -129,3 +129,18 @@ func TestOpenStreamAddressRefusesWhatIsNoAddress(t *testing.T) {
 		t.Errorf("notes = %+v", s.notes)
 	}
 }
+
+// TestPseudoLocaleRadio shows the Radio page, a station's page and
+// Library › Radio in en-XA: every text of them is the catalogs'.
+func TestPseudoLocaleRadio(t *testing.T) {
+	usePseudoLocale(t)
+	for _, path := range []string{radioPagePath, stationPath(testStations[0].ID), "/library/radio"} {
+		s := radioShell(t)
+		s.svc.Radio.Known(testStations[0])
+		s.saveStation(testStations[0], path != "/library/radio")
+		tt := testerOf(t, s, 1280, 1400)
+		tt.SetLocale("en-XA")
+		show(s, tt, path)
+		checkPseudo(t, "radio "+path, tt.Texts(), "Jazz FM", "Radio Nord", "France", "Norway", "MP3", "AAC+", "kbit/s", "jazz", "lounge")
+	}
+}

@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "hindi pa inaaprubahan ng Last.fm ang pag-sign in",
   "errorLibrefmNotServer": "hindi ito address ng server: isulat ito bilang https://gnufm.example.com",
   "errorListenBrainzNotServer": "hindi ito address ng server: isulat ito bilang https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "nasa album na iyon na ang kanta",
   "errorLocalFilesCantWatch": "hindi nagsasabi ang system na ito ng mga pagbabago sa mga folder",
   "errorLocalFilesMissing": "wala na sa computer na ito ang file",
   "errorLocalFilesMissingDevice": "wala na sa device na ito ang file",

@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm עדיין לא אישרה את ההתחברות",
   "errorLibrefmNotServer": "זו לא כתובת של שרת: יש לכתוב אותה כך: https://gnufm.example.com",
   "errorListenBrainzNotServer": "זו לא כתובת של שרת: יש לכתוב אותה כך: https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "השיר כבר נמצא באלבום הזה",
   "errorLocalFilesCantWatch": "המערכת הזו לא מדווחת על שינויים בתיקיות",
   "errorLocalFilesMissing": "הקובץ כבר לא נמצא במחשב הזה",
   "errorLocalFilesMissingDevice": "הקובץ כבר לא נמצא במכשיר הזה",

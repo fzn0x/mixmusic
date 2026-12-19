@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm bai amince da shigar ba tukuna",
   "errorLibrefmNotServer": "wannan ba adireshin sabar ba ne: rubuta shi kamar https://gnufm.example.com",
   "errorListenBrainzNotServer": "wannan ba adireshin sabar ba ne: rubuta shi kamar https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "waƙar tana kan wannan kundi tuni",
   "errorLocalFilesCantWatch": "wannan tsarin ba ya sanar da sauye-sauye a manyan fayiloli",
   "errorLocalFilesMissing": "fayil ɗin ba ya kan wannan kwamfuta kuma",
   "errorLocalFilesMissingDevice": "fayil ɗin ba ya kan wannan naʼura kuma",

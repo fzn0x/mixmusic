@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm ఇంకా సైన్ ఇన్‌ను ఆమోదించలేదు",
   "errorLibrefmNotServer": "ఇది సర్వర్ చిరునామా కాదు: దాన్ని https://gnufm.example.com లాగా రాయండి",
   "errorListenBrainzNotServer": "ఇది సర్వర్ చిరునామా కాదు: దాన్ని https://listenbrainz.example.com లాగా రాయండి",
+  "errorLocalFilesAlreadyOnAlbum": "పాట ఇప్పటికే ఆ ఆల్బమ్‌లో ఉంది",
   "errorLocalFilesCantWatch": "ఈ సిస్టమ్ ఫోల్డర్‌లలోని మార్పులను తెలియజేయదు",
   "errorLocalFilesMissing": "ఫైల్ ఇకపై ఈ కంప్యూటర్‌లో లేదు",
   "errorLocalFilesMissingDevice": "ఫైల్ ఇకపై ఈ పరికరంలో లేదు",

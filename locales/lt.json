@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm dar nepatvirtino prisijungimo",
   "errorLibrefmNotServer": "tai ne serverio adresas: rašykite taip: https://gnufm.example.com",
   "errorListenBrainzNotServer": "tai ne serverio adresas: rašykite taip: https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "daina jau yra tame albume",
   "errorLocalFilesCantWatch": "ši sistema nepraneša apie aplankų pakeitimus",
   "errorLocalFilesMissing": "failo šiame kompiuteryje nebėra",
   "errorLocalFilesMissingDevice": "failo šiame įrenginyje nebėra",

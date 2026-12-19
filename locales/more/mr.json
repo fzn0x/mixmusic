@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm ने अद्याप साइन इनला मंजुरी दिलेली नाही",
   "errorLibrefmNotServer": "हा सर्व्हरचा पत्ता नाही: तो https://gnufm.example.com असा लिहा",
   "errorListenBrainzNotServer": "हा सर्व्हरचा पत्ता नाही: तो https://listenbrainz.example.com असा लिहा",
+  "errorLocalFilesAlreadyOnAlbum": "गाणे आधीच त्या अल्बममध्ये आहे",
   "errorLocalFilesCantWatch": "ही सिस्टम फोल्डरमधील बदल कळवत नाही",
   "errorLocalFilesMissing": "फाइल आता या संगणकावर नाही",
   "errorLocalFilesMissingDevice": "फाइल आता या डिव्हाइसवर नाही",

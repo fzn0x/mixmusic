@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "o Last.fm ainda não aprovou o login",
   "errorLibrefmNotServer": "este não é o endereço de um servidor: escreva-o como https://gnufm.example.com",
   "errorListenBrainzNotServer": "este não é o endereço de um servidor: escreva-o como https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "a música já está nesse álbum",
   "errorLocalFilesCantWatch": "este sistema não informa as alterações em pastas",
   "errorLocalFilesMissing": "o arquivo não está mais neste computador",
   "errorLocalFilesMissingDevice": "o arquivo não está mais neste dispositivo",

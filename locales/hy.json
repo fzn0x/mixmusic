@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm-ը դեռ չի հաստատել մուտքը",
   "errorLibrefmNotServer": "սա սերվերի հասցե չէ. գրեք այն այսպես՝ https://gnufm.example.com",
   "errorListenBrainzNotServer": "սա սերվերի հասցե չէ. գրեք այն այսպես՝ https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "երգն արդեն այդ ալբոմում է",
   "errorLocalFilesCantWatch": "այս համակարգը չի հայտնում թղթապանակների փոփոխությունների մասին",
   "errorLocalFilesMissing": "ֆայլն այլևս այս համակարգչում չէ",
   "errorLocalFilesMissingDevice": "ֆայլն այլևս այս սարքում չէ",

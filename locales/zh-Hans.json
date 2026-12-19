@@ -1393,6 +1393,7 @@
   "errorLastfmNotAuthorized": "Last.fm 尚未批准登录",
   "errorLibrefmNotServer": "这不是服务器地址：请写成 https://gnufm.example.com 的形式",
   "errorListenBrainzNotServer": "这不是服务器地址：请写成 https://listenbrainz.example.com 的形式",
+  "errorLocalFilesAlreadyOnAlbum": "这首歌已在该专辑中",
   "errorLocalFilesCantWatch": "此系统不会通知文件夹的变化",
   "errorLocalFilesMissing": "该文件已不在这台电脑上",
   "errorLocalFilesMissingDevice": "该文件已不在这台设备上",

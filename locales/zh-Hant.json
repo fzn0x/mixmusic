@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm 尚未核准登入",
   "errorLibrefmNotServer": "這不是伺服器的位址：請寫成 https://gnufm.example.com",
   "errorListenBrainzNotServer": "這不是伺服器的位址：請寫成 https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "這首歌已在該專輯中",
   "errorLocalFilesCantWatch": "這個系統不會通知資料夾的變更",
   "errorLocalFilesMissing": "該檔案已不在這部電腦上",
   "errorLocalFilesMissingDevice": "該檔案已不在這部裝置上",

@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm har ikke godkendt login endnu",
   "errorLibrefmNotServer": "det er ikke adressen på en server: skriv den som https://gnufm.example.com",
   "errorListenBrainzNotServer": "det er ikke adressen på en server: skriv den som https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "sangen er allerede på det album",
   "errorLocalFilesCantWatch": "dette system melder ikke om ændringer i mapper",
   "errorLocalFilesMissing": "filen er ikke længere på denne computer",
   "errorLocalFilesMissingDevice": "filen er ikke længere på denne enhed",

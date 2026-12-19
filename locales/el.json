@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "το Last.fm δεν έχει εγκρίνει ακόμη τη σύνδεση",
   "errorLibrefmNotServer": "αυτή δεν είναι διεύθυνση διακομιστή: γράψτε τη ως https://gnufm.example.com",
   "errorListenBrainzNotServer": "αυτή δεν είναι διεύθυνση διακομιστή: γράψτε τη ως https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "το τραγούδι βρίσκεται ήδη σε εκείνο το άλμπουμ",
   "errorLocalFilesCantWatch": "αυτό το σύστημα δεν ειδοποιεί για αλλαγές σε φακέλους",
   "errorLocalFilesMissing": "το αρχείο δεν βρίσκεται πια σε αυτόν τον υπολογιστή",
   "errorLocalFilesMissingDevice": "το αρχείο δεν βρίσκεται πια σε αυτή τη συσκευή",

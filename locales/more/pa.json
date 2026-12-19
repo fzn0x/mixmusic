@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm ਨੇ ਹਾਲੇ ਸਾਈਨ ਇਨ ਨੂੰ ਮਨਜ਼ੂਰੀ ਨਹੀਂ ਦਿੱਤੀ",
   "errorLibrefmNotServer": "ਇਹ ਕਿਸੇ ਸਰਵਰ ਦਾ ਪਤਾ ਨਹੀਂ: ਇਸਨੂੰ https://gnufm.example.com ਵਾਂਗ ਲਿਖੋ",
   "errorListenBrainzNotServer": "ਇਹ ਕਿਸੇ ਸਰਵਰ ਦਾ ਪਤਾ ਨਹੀਂ: ਇਸਨੂੰ https://listenbrainz.example.com ਵਾਂਗ ਲਿਖੋ",
+  "errorLocalFilesAlreadyOnAlbum": "ਗੀਤ ਪਹਿਲਾਂ ਹੀ ਉਸ ਐਲਬਮ ਵਿੱਚ ਹੈ",
   "errorLocalFilesCantWatch": "ਇਹ ਸਿਸਟਮ ਫ਼ੋਲਡਰਾਂ ਵਿੱਚ ਹੋਏ ਬਦਲਾਅ ਨਹੀਂ ਦੱਸਦਾ",
   "errorLocalFilesMissing": "ਫ਼ਾਈਲ ਹੁਣ ਇਸ ਕੰਪਿਊਟਰ ਉੱਤੇ ਨਹੀਂ ਹੈ",
   "errorLocalFilesMissingDevice": "ਫ਼ਾਈਲ ਹੁਣ ਇਸ ਡੀਵਾਈਸ ਉੱਤੇ ਨਹੀਂ ਹੈ",

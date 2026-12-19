@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm nuk e ka miratuar ende hyrjen",
   "errorLibrefmNotServer": "kjo nuk është adresë serveri: shkruajeni si https://gnufm.example.com",
   "errorListenBrainzNotServer": "kjo nuk është adresë serveri: shkruajeni si https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "kënga është tashmë në atë album",
   "errorLocalFilesCantWatch": "ky sistem nuk njofton për ndryshimet në dosje",
   "errorLocalFilesMissing": "skedari nuk është më në këtë kompjuter",
   "errorLocalFilesMissingDevice": "skedari nuk është më në këtë pajisje",

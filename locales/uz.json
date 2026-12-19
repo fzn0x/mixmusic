@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm hali kirishni tasdiqlamadi",
   "errorLibrefmNotServer": "bu server manzili emas: uni https://gnufm.example.com koʻrinishida yozing",
   "errorListenBrainzNotServer": "bu server manzili emas: uni https://listenbrainz.example.com koʻrinishida yozing",
+  "errorLocalFilesAlreadyOnAlbum": "qoʻshiq allaqachon oʻsha albomda",
   "errorLocalFilesCantWatch": "bu tizim jildlardagi oʻzgarishlar haqida xabar bermaydi",
   "errorLocalFilesMissing": "fayl endi shu kompyuterda yoʻq",
   "errorLocalFilesMissingDevice": "fayl endi shu qurilmada yoʻq",

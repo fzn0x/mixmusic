@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm এখনও সাইন ইন অনুমোদন করেনি",
   "errorLibrefmNotServer": "এটি কোনো সার্ভারের ঠিকানা নয়: এভাবে লিখুন: https://gnufm.example.com",
   "errorListenBrainzNotServer": "এটি কোনো সার্ভারের ঠিকানা নয়: এভাবে লিখুন: https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "গানটি আগে থেকেই সেই অ্যালবামে আছে",
   "errorLocalFilesCantWatch": "এই সিস্টেম ফোল্ডারের পরিবর্তন জানায় না",
   "errorLocalFilesMissing": "ফাইলটি আর এই কম্পিউটারে নেই",
   "errorLocalFilesMissingDevice": "ফাইলটি আর এই ডিভাইসে নেই",

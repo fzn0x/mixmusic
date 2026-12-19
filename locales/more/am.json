@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm መግቢያውን ገና አላጸደቀም",
   "errorLibrefmNotServer": "ይህ የሰርቨር አድራሻ አይደለም፦ እንደ https://gnufm.example.com ይጻፉት",
   "errorListenBrainzNotServer": "ይህ የሰርቨር አድራሻ አይደለም፦ እንደ https://listenbrainz.example.com ይጻፉት",
+  "errorLocalFilesAlreadyOnAlbum": "ዘፈኑ አስቀድሞ በዚያ አልበም ውስጥ አለ",
   "errorLocalFilesCantWatch": "ይህ ሲስተም በፎልደሮች ላይ ያሉ ለውጦችን አያሳውቅም",
   "errorLocalFilesMissing": "ፋይሉ ከእንግዲህ በዚህ ኮምፒውተር ላይ የለም",
   "errorLocalFilesMissingDevice": "ፋይሉ ከእንግዲህ በዚህ መሣሪያ ላይ የለም",

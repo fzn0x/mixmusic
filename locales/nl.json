@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm heeft het inloggen nog niet goedgekeurd",
   "errorLibrefmNotServer": "dit is geen adres van een server: schrijf het als https://gnufm.example.com",
   "errorListenBrainzNotServer": "dit is geen adres van een server: schrijf het als https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "het nummer staat al op dat album",
   "errorLocalFilesCantWatch": "dit systeem meldt geen wijzigingen in mappen",
   "errorLocalFilesMissing": "het bestand staat niet meer op deze computer",
   "errorLocalFilesMissingDevice": "het bestand staat niet meer op dit apparaat",

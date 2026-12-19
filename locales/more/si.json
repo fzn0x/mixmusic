@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm තවම පුරනය වීම අනුමත කර නැත",
   "errorLibrefmNotServer": "මෙය සේවාදායකයක ලිපිනයක් නොවේ: එය https://gnufm.example.com ලෙස ලියන්න",
   "errorListenBrainzNotServer": "මෙය සේවාදායකයක ලිපිනයක් නොවේ: එය https://listenbrainz.example.com ලෙස ලියන්න",
+  "errorLocalFilesAlreadyOnAlbum": "ගීතය දැනටමත් එම ඇල්බමයේ ඇත",
   "errorLocalFilesCantWatch": "මෙම පද්ධතිය ෆෝල්ඩරවල වෙනස්කම් ගැන නොකියයි",
   "errorLocalFilesMissing": "ගොනුව තවදුරටත් මෙම පරිගණකයේ නැත",
   "errorLocalFilesMissingDevice": "ගොනුව තවදුරටත් මෙම උපාංගයේ නැත",

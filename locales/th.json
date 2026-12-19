@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm ยังไม่ได้อนุมัติการเข้าสู่ระบบ",
   "errorLibrefmNotServer": "นี่ไม่ใช่ที่อยู่ของเซิร์ฟเวอร์: ให้เขียนในรูปแบบ https://gnufm.example.com",
   "errorListenBrainzNotServer": "นี่ไม่ใช่ที่อยู่ของเซิร์ฟเวอร์: ให้เขียนในรูปแบบ https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "เพลงนี้อยู่ในอัลบั้มนั้นแล้ว",
   "errorLocalFilesCantWatch": "ระบบนี้ไม่แจ้งการเปลี่ยนแปลงของโฟลเดอร์",
   "errorLocalFilesMissing": "ไฟล์ไม่อยู่ในคอมพิวเตอร์เครื่องนี้แล้ว",
   "errorLocalFilesMissingDevice": "ไฟล์ไม่อยู่ในอุปกรณ์เครื่องนี้แล้ว",

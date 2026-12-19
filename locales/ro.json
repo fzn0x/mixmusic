@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm nu a aprobat încă conectarea",
   "errorLibrefmNotServer": "aceasta nu este adresa unui server: scrie-o ca https://gnufm.example.com",
   "errorListenBrainzNotServer": "aceasta nu este adresa unui server: scrie-o ca https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "melodia este deja pe acel album",
   "errorLocalFilesCantWatch": "acest sistem nu anunță schimbările din foldere",
   "errorLocalFilesMissing": "fișierul nu mai este pe acest computer",
   "errorLocalFilesMissingDevice": "fișierul nu mai este pe acest dispozitiv",

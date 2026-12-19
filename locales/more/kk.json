@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm кіруді әлі мақұлдаған жоқ",
   "errorLibrefmNotServer": "бұл сервер мекенжайы емес: оны https://gnufm.example.com түрінде жазыңыз",
   "errorListenBrainzNotServer": "бұл сервер мекенжайы емес: оны https://listenbrainz.example.com түрінде жазыңыз",
+  "errorLocalFilesAlreadyOnAlbum": "ән сол альбомда бұрыннан бар",
   "errorLocalFilesCantWatch": "бұл жүйе қалталардағы өзгерістер туралы хабарламайды",
   "errorLocalFilesMissing": "файл енді осы компьютерде жоқ",
   "errorLocalFilesMissingDevice": "файл енді осы құрылғыда жоқ",

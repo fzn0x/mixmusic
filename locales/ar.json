@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "لم يوافق Last.fm على تسجيل الدخول بعد",
   "errorLibrefmNotServer": "هذا ليس عنوان خادم: اكتبه بالشكل https://gnufm.example.com",
   "errorListenBrainzNotServer": "هذا ليس عنوان خادم: اكتبه بالشكل https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "الأغنية موجودة في ذلك الألبوم بالفعل",
   "errorLocalFilesCantWatch": "لا يُبلغ هذا النظام عن التغييرات في المجلدات",
   "errorLocalFilesMissing": "لم يعد الملف على هذا الكمبيوتر",
   "errorLocalFilesMissingDevice": "لم يعد الملف على هذا الجهاز",

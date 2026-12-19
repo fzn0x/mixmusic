@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm-ს შესვლა ჯერ არ დაუდასტურებია",
   "errorLibrefmNotServer": "ეს სერვერის მისამართი არ არის: ჩაწერეთ ასე: https://gnufm.example.com",
   "errorListenBrainzNotServer": "ეს სერვერის მისამართი არ არის: ჩაწერეთ ასე: https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "სიმღერა უკვე არის იმ ალბომში",
   "errorLocalFilesCantWatch": "ეს სისტემა საქაღალდეების ცვლილებებს არ ატყობინებს",
   "errorLocalFilesMissing": "ფაილი ამ კომპიუტერზე აღარ არის",
   "errorLocalFilesMissingDevice": "ფაილი ამ მოწყობილობაზე აღარ არის",

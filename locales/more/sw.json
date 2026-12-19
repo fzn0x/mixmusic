@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm bado haijaidhinisha kuingia",
   "errorLibrefmNotServer": "hii si anwani ya seva: iandike kama https://gnufm.example.com",
   "errorListenBrainzNotServer": "hii si anwani ya seva: iandike kama https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "wimbo tayari uko kwenye albamu hiyo",
   "errorLocalFilesCantWatch": "mfumo huu hauarifu kuhusu mabadiliko katika folda",
   "errorLocalFilesMissing": "faili halipo tena kwenye kompyuta hii",
   "errorLocalFilesMissingDevice": "faili halipo tena kwenye kifaa hiki",

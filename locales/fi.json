@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm ei ole vielä hyväksynyt kirjautumista",
   "errorLibrefmNotServer": "tämä ei ole palvelimen osoite: kirjoita se muodossa https://gnufm.example.com",
   "errorListenBrainzNotServer": "tämä ei ole palvelimen osoite: kirjoita se muodossa https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "kappale on jo siinä albumissa",
   "errorLocalFilesCantWatch": "tämä järjestelmä ei ilmoita kansioiden muutoksista",
   "errorLocalFilesMissing": "tiedostoa ei ole enää tällä tietokoneella",
   "errorLocalFilesMissingDevice": "tiedostoa ei ole enää tällä laitteella",

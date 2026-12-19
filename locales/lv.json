@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm vēl nav apstiprinājis pierakstīšanos",
   "errorLibrefmNotServer": "šī nav servera adrese: raksti to šādi: https://gnufm.example.com",
   "errorListenBrainzNotServer": "šī nav servera adrese: raksti to šādi: https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "dziesma jau ir tajā albumā",
   "errorLocalFilesCantWatch": "šī sistēma neziņo par izmaiņām mapēs",
   "errorLocalFilesMissing": "fails vairs nav šajā datorā",
   "errorLocalFilesMissingDevice": "fails vairs nav šajā ierīcē",

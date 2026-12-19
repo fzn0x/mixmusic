@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm chưa phê duyệt việc đăng nhập",
   "errorLibrefmNotServer": "đây không phải địa chỉ của một máy chủ: hãy viết dưới dạng https://gnufm.example.com",
   "errorListenBrainzNotServer": "đây không phải địa chỉ của một máy chủ: hãy viết dưới dạng https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "bài hát đã có trong album đó",
   "errorLocalFilesCantWatch": "hệ thống này không thông báo thay đổi trong thư mục",
   "errorLocalFilesMissing": "tệp không còn trên máy tính này",
   "errorLocalFilesMissingDevice": "tệp không còn trên thiết bị này",

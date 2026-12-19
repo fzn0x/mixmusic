@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "a Last.fm még nem hagyta jóvá a bejelentkezést",
   "errorLibrefmNotServer": "ez nem egy kiszolgáló címe: így írja: https://gnufm.example.com",
   "errorListenBrainzNotServer": "ez nem egy kiszolgáló címe: így írja: https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "a dal már azon az albumon van",
   "errorLocalFilesCantWatch": "ez a rendszer nem jelzi a mappák változásait",
   "errorLocalFilesMissing": "a fájl már nincs ezen a számítógépen",
   "errorLocalFilesMissingDevice": "a fájl már nincs ezen az eszközön",

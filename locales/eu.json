@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm-k ez du saio-hasiera onartu oraindik",
   "errorLibrefmNotServer": "hau ez da zerbitzari baten helbidea: idatzi honela: https://gnufm.example.com",
   "errorListenBrainzNotServer": "hau ez da zerbitzari baten helbidea: idatzi honela: https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "abestia album horretan dago jada",
   "errorLocalFilesCantWatch": "sistema honek ez du karpeten aldaketen berri ematen",
   "errorLocalFilesMissing": "fitxategia ez dago jada ordenagailu honetan",
   "errorLocalFilesMissingDevice": "fitxategia ez dago jada gailu honetan",

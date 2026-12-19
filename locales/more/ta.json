@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm இன்னும் உள்நுழைவை அனுமதிக்கவில்லை",
   "errorLibrefmNotServer": "இது ஒரு சர்வரின் முகவரி அல்ல: https://gnufm.example.com என எழுதவும்",
   "errorListenBrainzNotServer": "இது ஒரு சர்வரின் முகவரி அல்ல: https://listenbrainz.example.com என எழுதவும்",
+  "errorLocalFilesAlreadyOnAlbum": "பாடல் ஏற்கெனவே அந்த ஆல்பத்தில் உள்ளது",
   "errorLocalFilesCantWatch": "கோப்புறைகளில் ஏற்படும் மாற்றங்களை இந்த சிஸ்டம் தெரிவிப்பதில்லை",
   "errorLocalFilesMissing": "கோப்பு இப்போது இந்தக் கணினியில் இல்லை",
   "errorLocalFilesMissingDevice": "கோப்பு இப்போது இந்தச் சாதனத்தில் இல்லை",

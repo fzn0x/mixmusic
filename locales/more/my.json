@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm သည် လက်မှတ်ထိုးဝင်ခြင်းကို မခွင့်ပြုရသေးပါ",
   "errorLibrefmNotServer": "ဤအရာသည် ဆာဗာတစ်ခု၏ လိပ်စာ မဟုတ်ပါ - https://gnufm.example.com ကဲ့သို့ ရေးပါ",
   "errorListenBrainzNotServer": "ဤအရာသည် ဆာဗာတစ်ခု၏ လိပ်စာ မဟုတ်ပါ - https://listenbrainz.example.com ကဲ့သို့ ရေးပါ",
+  "errorLocalFilesAlreadyOnAlbum": "သီချင်းသည် ထိုအယ်လ်ဘမ်တွင် ရှိပြီးသားဖြစ်သည်",
   "errorLocalFilesCantWatch": "ဤစနစ်သည် ဖိုင်တွဲများ၏ ပြောင်းလဲမှုများကို အသိမပေးပါ",
   "errorLocalFilesMissing": "ဖိုင်သည် ဤကွန်ပျူတာပေါ်တွင် မရှိတော့ပါ",
   "errorLocalFilesMissingDevice": "ဖိုင်သည် ဤစက်ပစ္စည်းပေါ်တွင် မရှိတော့ပါ",

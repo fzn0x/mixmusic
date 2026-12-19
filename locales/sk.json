@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm ešte neschválil prihlásenie",
   "errorLibrefmNotServer": "toto nie je adresa servera: zadajte ju ako https://gnufm.example.com",
   "errorListenBrainzNotServer": "toto nie je adresa servera: zadajte ju ako https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "skladba už v tom albume je",
   "errorLocalFilesCantWatch": "tento systém neoznamuje zmeny v priečinkoch",
   "errorLocalFilesMissing": "súbor už v tomto počítači nie je",
   "errorLocalFilesMissingDevice": "súbor už v tomto zariadení nie je",

@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm pole sisselogimist veel kinnitanud",
   "errorLibrefmNotServer": "see pole serveri aadress: kirjuta see kujul https://gnufm.example.com",
   "errorListenBrainzNotServer": "see pole serveri aadress: kirjuta see kujul https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "lugu on juba selles albumis",
   "errorLocalFilesCantWatch": "see süsteem ei teavita kaustade muutustest",
   "errorLocalFilesMissing": "faili pole enam selles arvutis",
   "errorLocalFilesMissingDevice": "faili pole enam selles seadmes",

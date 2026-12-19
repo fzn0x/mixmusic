@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm girişi hələ təsdiqləməyib",
   "errorLibrefmNotServer": "bu, server ünvanı deyil: onu https://gnufm.example.com kimi yazın",
   "errorListenBrainzNotServer": "bu, server ünvanı deyil: onu https://listenbrainz.example.com kimi yazın",
+  "errorLocalFilesAlreadyOnAlbum": "mahnı artıq o albomdadır",
   "errorLocalFilesCantWatch": "bu sistem qovluqlardakı dəyişikliklər barədə xəbər vermir",
   "errorLocalFilesMissing": "fayl artıq bu kompüterdə deyil",
   "errorLocalFilesMissingDevice": "fayl artıq bu cihazda deyil",

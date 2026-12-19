@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm에서 아직 로그인을 승인하지 않았습니다",
   "errorLibrefmNotServer": "서버 주소가 아닙니다. https://gnufm.example.com 형식으로 입력하세요",
   "errorListenBrainzNotServer": "서버 주소가 아닙니다. https://listenbrainz.example.com 형식으로 입력하세요",
+  "errorLocalFilesAlreadyOnAlbum": "노래가 이미 그 앨범에 있습니다",
   "errorLocalFilesCantWatch": "이 시스템은 폴더의 변경 사항을 알려 주지 않습니다",
   "errorLocalFilesMissing": "파일이 더 이상 이 컴퓨터에 없습니다",
   "errorLocalFilesMissingDevice": "파일이 더 이상 이 기기에 없습니다",

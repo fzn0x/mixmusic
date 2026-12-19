@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm نے ابھی سائن اِن منظور نہیں کیا",
   "errorLibrefmNotServer": "یہ کسی سرور کا پتا نہیں: اسے https://gnufm.example.com کی طرح لکھیں",
   "errorListenBrainzNotServer": "یہ کسی سرور کا پتا نہیں: اسے https://listenbrainz.example.com کی طرح لکھیں",
+  "errorLocalFilesAlreadyOnAlbum": "گانا پہلے سے اس البم میں ہے",
   "errorLocalFilesCantWatch": "یہ سسٹم فولڈرز میں تبدیلیوں کی خبر نہیں دیتا",
   "errorLocalFilesMissing": "فائل اب اس کمپیوٹر پر نہیں",
   "errorLocalFilesMissingDevice": "فائل اب اس ڈیوائس پر نہیں",

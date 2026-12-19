@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm prijave še ni odobril",
   "errorLibrefmNotServer": "to ni naslov strežnika: zapišite ga kot https://gnufm.example.com",
   "errorListenBrainzNotServer": "to ni naslov strežnika: zapišite ga kot https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "skladba je že na tem albumu",
   "errorLocalFilesCantWatch": "ta sistem ne sporoča sprememb v mapah",
   "errorLocalFilesMissing": "datoteke ni več v tem računalniku",
   "errorLocalFilesMissingDevice": "datoteke ni več v tej napravi",

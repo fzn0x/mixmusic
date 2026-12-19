@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm belum meluluskan log masuk",
   "errorLibrefmNotServer": "ini bukan alamat pelayan: tuliskannya sebagai https://gnufm.example.com",
   "errorListenBrainzNotServer": "ini bukan alamat pelayan: tuliskannya sebagai https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "lagu ini sudah ada dalam album itu",
   "errorLocalFilesCantWatch": "sistem ini tidak memberitahu tentang perubahan pada folder",
   "errorLocalFilesMissing": "fail ini sudah tiada pada komputer ini",
   "errorLocalFilesMissingDevice": "fail ini sudah tiada pada peranti ini",

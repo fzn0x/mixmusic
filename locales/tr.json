@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm oturum açmayı henüz onaylamadı",
   "errorLibrefmNotServer": "bu bir sunucu adresi değil: https://gnufm.example.com biçiminde yazın",
   "errorListenBrainzNotServer": "bu bir sunucu adresi değil: https://listenbrainz.example.com biçiminde yazın",
+  "errorLocalFilesAlreadyOnAlbum": "şarkı zaten o albümde",
   "errorLocalFilesCantWatch": "bu sistem klasörlerdeki değişiklikleri bildirmiyor",
   "errorLocalFilesMissing": "dosya artık bu bilgisayarda değil",
   "errorLocalFilesMissingDevice": "dosya artık bu cihazda değil",

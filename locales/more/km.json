@@ -1391,6 +1391,7 @@
   "errorLastfmNotAuthorized": "Last.fm មិនទាន់យល់ព្រមការចូលនៅឡើយទេ",
   "errorLibrefmNotServer": "នេះមិនមែនជាអាសយដ្ឋាននៃម៉ាស៊ីនមេទេ៖ សរសេរវាជា https://gnufm.example.com",
   "errorListenBrainzNotServer": "នេះមិនមែនជាអាសយដ្ឋាននៃម៉ាស៊ីនមេទេ៖ សរសេរវាជា https://listenbrainz.example.com",
+  "errorLocalFilesAlreadyOnAlbum": "បទចម្រៀងមាននៅក្នុងអាល់ប៊ុមនោះរួចហើយ",
   "errorLocalFilesCantWatch": "ប្រព័ន្ធនេះមិនប្រាប់ពីការផ្លាស់ប្ដូរនៃថតទេ",
   "errorLocalFilesMissing": "ឯកសារលែងនៅលើកុំព្យូទ័រនេះទៀតហើយ",
   "errorLocalFilesMissingDevice": "ឯកសារលែងនៅលើឧបករណ៍នេះទៀតហើយ",

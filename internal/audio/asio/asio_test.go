@@ -7,6 +7,7 @@ package asio
 
 import (
 	"errors"
+	"reflect"
 	"testing"
 	"unsafe"
 )
@@ -57,5 +58,80 @@ func TestErrorsAndTypesName(t *testing.T) {
 	}
 	if got := SampleType(99).String(); got != "type 99" {
 		t.Errorf("SampleType(99) = %q", got)
+	}
+}
+
+// TestSDKNumbers checks the definitions against the numbers of the SDK,
+// written out here apart from them, so that a slot or a constant typed
+// wrong fails, which the fake driver of the output's tests, built of the
+// same definitions, wouldn't catch.
+func TestSDKNumbers(t *testing.T) {
+	// IASIO's methods, after IUnknown's, in iasiodrv.h's order (lines 29-53).
+	slots := []string{"QueryInterface", "AddRef", "Release",
+		"Init", "GetDriverName", "GetDriverVersion", "GetErrorMessage", "Start", "Stop", "GetChannels",
+		"GetLatencies", "GetBufferSize", "CanSampleRate", "GetSampleRate", "SetSampleRate", "GetClockSources",
+		"SetClockSource", "GetSamplePosition", "GetChannelInfo", "CreateBuffers", "DisposeBuffers",
+		"ControlPanel", "Future", "OutputReady"}
+	vt := reflect.TypeFor[Vtbl]()
+	if vt.NumField() != len(slots) {
+		t.Fatalf("Vtbl has %d slots, want %d", vt.NumField(), len(slots))
+	}
+	for i, name := range slots {
+		if f := vt.Field(i); f.Name != name || f.Offset != uintptr(i)*unsafe.Sizeof(uintptr(0)) {
+			t.Errorf("slot %d is %s at %d, want %s", i, f.Name, f.Offset, name)
+		}
+	}
+	// The selectors of asioMessage (asio.h:448-483).
+	for _, c := range []struct {
+		name      string
+		got, want int
+	}{
+		{"SelectorSupported", SelectorSupported, 1},
+		{"EngineVersion", EngineVersion, 2},
+		{"ResetRequest", ResetRequest, 3},
+		{"BufferSizeChange", BufferSizeChange, 4},
+		{"ResyncRequest", ResyncRequest, 5},
+		{"LatenciesChanged", LatenciesChanged, 6},
+		{"SupportsTimeInfo", SupportsTimeInfo, 7},
+		{"SupportsTimeCode", SupportsTimeCode, 8},
+		{"Overload", Overload, 15},
+		{"False", False, 0},
+		{"True", True, 1},
+		{"DriverNameLength", DriverNameLength, 32},
+		{"ErrorMessageLength", ErrorMessageLength, 124},
+		{"ChannelNameLength", ChannelNameLength, 32},
+		{"TimeSize", TimeSize, 148},
+	} {
+		if c.got != c.want {
+			t.Errorf("%s = %d, want %d", c.name, c.got, c.want)
+		}
+	}
+	// The sample types (asio.h:154-183).
+	types := map[SampleType]int32{
+		Int16MSB: 0, Int24MSB: 1, Int32MSB: 2, Float32MSB: 3, Float64MSB: 4,
+		Int32MSB16: 8, Int32MSB18: 9, Int32MSB20: 10, Int32MSB24: 11,
+		Int16LSB: 16, Int24LSB: 17, Int32LSB: 18, Float32LSB: 19, Float64LSB: 20,
+		Int32LSB16: 24, Int32LSB18: 25, Int32LSB20: 26, Int32LSB24: 27,
+		DSDInt8LSB1: 32, DSDInt8MSB1: 33, DSDInt8NER8: 40,
+	}
+	if len(types) != 21 {
+		t.Errorf("%d sample types, want 21", len(types))
+	}
+	for typ, want := range types {
+		if int32(typ) != want {
+			t.Errorf("%v = %d, want %d", typ, int32(typ), want)
+		}
+	}
+	// The errors (asio.h:231-239).
+	for _, c := range []struct {
+		got  Error
+		want int32
+	}{
+		{OK, 0}, {Success, 0x3f4847a0}, {NotPresent, -1000}, {HWMalfunction, -999}, {InvalidParameter, -998},
+		{InvalidMode, -997}, {SPNotAdvancing, -996}, {NoClock, -995}, {NoMemory, -994},
+	} {
+		if int32(c.got) != c.want {
+			t.Errorf("%v = %d, want %d", c.got, int32(c.got), c.want)
+		}
 	}
 }

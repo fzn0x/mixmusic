@@ -1528,6 +1528,28 @@ func (msgs Messages) AccountSettingsSpotifyForm() string {
 	return Catalog.Format(msgs.locale, "accountSettingsSpotifyForm", nil)
 }
 
+// AccountSettingsSpotifyHandOverRefused says "Spotify refused the sign-in {name} gave: sign in to Spotify again in MixMusic on {name}, then try again."
+// in the language the app shows.
+//
+// Why signing in to Spotify from a paired computer failed on a phone, a
+// tablet or a TV, in Settings › Accounts: Spotify refused the session
+// {name}, that computer, handed over, so MixMusic there signs in to Spotify
+// again first.
+func AccountSettingsSpotifyHandOverRefused(name string) string {
+	return In(i18n.Locale()).AccountSettingsSpotifyHandOverRefused(name)
+}
+
+// AccountSettingsSpotifyHandOverRefused says "Spotify refused the sign-in {name} gave: sign in to Spotify again in MixMusic on {name}, then try again."
+// in the language of msgs.
+//
+// Why signing in to Spotify from a paired computer failed on a phone, a
+// tablet or a TV, in Settings › Accounts: Spotify refused the session
+// {name}, that computer, handed over, so MixMusic there signs in to Spotify
+// again first.
+func (msgs Messages) AccountSettingsSpotifyHandOverRefused(name string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsSpotifyHandOverRefused", map[string]any{"name": name})
+}
+
 // AccountSettingsSpotifyHint says "Spotify lets an app in development mode serve up to five accounts added under Users Management, while its owner has P…"
 // in the language the app shows.
 func AccountSettingsSpotifyHint() string { return In(i18n.Locale()).AccountSettingsSpotifyHint() }
@@ -1613,8 +1635,11 @@ func (msgs Messages) AccountSettingsSpotifyImportTitle() string {
 // AccountSettingsSpotifyInvalidSPDC says "Spotify rejected that sp_dc token: sign in to open.spotify.com again and copy a fresh sp_dc cookie."
 // in the language the app shows.
 //
-// Why signing in to Spotify with a pasted or imported sp_dc cookie failed
-// when Spotify rejected the cookie, in Settings › Accounts.
+// Why signing in to Spotify failed when Spotify rejected the sp_dc cookie,
+// in Settings › Accounts: one pasted or imported, or on a computer the
+// sign-in window's. A phone, a tablet or a TV says
+// accountSettingsSpotifyPageRefused or
+// accountSettingsSpotifyHandOverRefused instead, as it can't copy a cookie.
 func AccountSettingsSpotifyInvalidSPDC() string {
 	return In(i18n.Locale()).AccountSettingsSpotifyInvalidSPDC()
 }
@@ -1622,8 +1647,11 @@ func AccountSettingsSpotifyInvalidSPDC() string {
 // AccountSettingsSpotifyInvalidSPDC says "Spotify rejected that sp_dc token: sign in to open.spotify.com again and copy a fresh sp_dc cookie."
 // in the language of msgs.
 //
-// Why signing in to Spotify with a pasted or imported sp_dc cookie failed
-// when Spotify rejected the cookie, in Settings › Accounts.
+// Why signing in to Spotify failed when Spotify rejected the sp_dc cookie,
+// in Settings › Accounts: one pasted or imported, or on a computer the
+// sign-in window's. A phone, a tablet or a TV says
+// accountSettingsSpotifyPageRefused or
+// accountSettingsSpotifyHandOverRefused instead, as it can't copy a cookie.
 func (msgs Messages) AccountSettingsSpotifyInvalidSPDC() string {
 	return Catalog.Format(msgs.locale, "accountSettingsSpotifyInvalidSPDC", nil)
 }

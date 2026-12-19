@@ -409,6 +409,16 @@
   "@accountSettingsSpotifyForm": {
     "description": "Never shown: what Settings' search finds the Spotify sign-in form by, its steps and labels, then words people search for, as \"Sign in, log in.\". Translate it, and give the words and synonyms people search for in your language."
   },
+  "accountSettingsSpotifyHandOverRefused": "Spotify refused the sign-in {name} gave: sign in to Spotify again in MixMusic on {name}, then try again.",
+  "@accountSettingsSpotifyHandOverRefused": {
+    "description": "Why signing in to Spotify from a paired computer failed on a phone, a tablet or a TV, in Settings › Accounts: Spotify refused the session {name}, that computer, handed over, so MixMusic there signs in to Spotify again first.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Studio PC"
+      }
+    }
+  },
   "accountSettingsSpotifyHint": "Spotify lets an app in development mode serve up to five accounts added under Users Management, while its owner has Premium. Search shows ten results of each kind, and the tracks of playlists you do not own stay hidden to apps.",
   "accountSettingsSpotifyImportButton": "import Spotify session",
   "@accountSettingsSpotifyImportButton": {
@@ -428,7 +438,7 @@
   },
   "accountSettingsSpotifyInvalidSPDC": "Spotify rejected that sp_dc token: sign in to open.spotify.com again and copy a fresh sp_dc cookie.",
   "@accountSettingsSpotifyInvalidSPDC": {
-    "description": "Why signing in to Spotify with a pasted or imported sp_dc cookie failed when Spotify rejected the cookie, in Settings › Accounts."
+    "description": "Why signing in to Spotify failed when Spotify rejected the sp_dc cookie, in Settings › Accounts: one pasted or imported, or on a computer the sign-in window's. A phone, a tablet or a TV says accountSettingsSpotifyPageRefused or accountSettingsSpotifyHandOverRefused instead, as it can't copy a cookie."
   },
   "accountSettingsSpotifyMethodClientID": "Client ID (Developer API)",
   "@accountSettingsSpotifyMethodClientID": {

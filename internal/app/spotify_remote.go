@@ -8,8 +8,11 @@ package app
 
 import (
 	"context"
+	"errors"
 
 	"github.com/fzn0x/mixmusic/internal/remote"
+	"github.com/fzn0x/mixmusic/internal/spotify"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // SpotifySignIn signs MixMusic in to Spotify with the web session of the
@@ -37,5 +40,17 @@ func (rc *Remote) SpotifySignIn(ctx context.Context, id string) (AccountsStatus,
 		// A computer that handed over another sign-in in its place.
 		return AccountsStatus{}, remote.ErrNotSignedIn
 	}
-	return rc.a.spotifySignInSPDC(ctx, spDC, spKey, spT)
+	status, err := rc.a.spotifySignInSPDC(ctx, spDC, spKey, spT)
+	if errors.Is(err, spotify.ErrInvalidSPDC) {
+		// The session Spotify refused is the computer's: it signs in again
+		// there, as this device has no cookie to copy (#1420).
+		name := id
+		if kept, ok := rc.a.paired(id); ok && kept.Name != "" {
+			name = kept.Name
+		}
+		err = wordedLater("Spotify refused the sign-in "+name+" gave", func() string {
+			return locales.AccountSettingsSpotifyHandOverRefused(name)
+		}, err)
+	}
+	return status, err
 }

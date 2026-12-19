@@ -14,13 +14,15 @@ func init() { addSettings("playback", 97, (*shell).phoneNoticeSettings) }
 // ask the user in a sheet of their own. Tests replace it.
 var allowNotifications = func(s *shell) error { return s.svc.Preferences.AllowNotifications() }
 
-// phoneNoticeSettings are the notifications' switches on a phone (#1304),
-// which has no Settings › Desktop to hold them: the same two settings
-// computers have. Turning one on asks the system's leave for notifications,
-// and when it is refused, the switch turns back off and says why. The track
-// that starts has no notification here, for the media notification shows
-// it, so the first switch covers what else notifies: a room's asks and a
-// like from outside the app.
+// phoneNoticeSettings are the notifications' switches on a phone, a tablet
+// or a TV (#1304), which have no Settings › Desktop to hold them. Turning
+// one on asks the system's leave for notifications, and when it is
+// refused, the switch turns back off and says why. Only New episodes shows
+// here: nothing a phone does notifies through the computer's other switch
+// (#1401). Its track starts show in the media notification; likes from
+// outside the app come from global shortcuts, songs named in the
+// background from the tray or a global shortcut, and requests from rooms,
+// none of which a phone has.
 func (s *shell) phoneNoticeSettings(c *ui.Context) {
 	if !onPhone {
 		return
@@ -38,8 +40,6 @@ func (s *shell) phoneNoticeSettings(c *ui.Context) {
 				}
 			}, words...)
 		}
-		switchRow("notifications", locales.PhoneNotifyTitle(), locales.PhoneNotifyAbout(), &s.set.Notifications,
-			"notifications likes rooms background")
 		switchRow("new-episodes", locales.DesktopSettingsNewEpisodesTitle(), locales.PhoneNotifyEpisodesAbout(), &s.set.NewEpisodeNotices,
 			"podcasts shows notifications")
 	})

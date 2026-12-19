@@ -412,7 +412,7 @@ The **On the desktop** group:
 
 [On the desktop](desktop.md) tells what each does.
 
-Phones and tablets show the two notification switches in a **Notifications** group at the end of Playback instead: **Alerts**, which tells of a request in your room while MixMusic is in the background, and **New episodes**. Turning one on asks Android or iOS to allow notifications; if they refuse, the switch turns back off. What plays has no notification there, as the media notification shows it.
+Phones, tablets and TVs show **New episodes** in a **Notifications** group at the end of Playback instead. Turning it on asks Android or iOS to allow notifications; if they refuse, the switch turns back off. They have no switch for the other notifications: what plays shows in the media notification, and the rest come from rooms, the tray and global shortcuts, which they don't have.
 
 The **Backups** group: **Back up…** saves your library, settings and
 add-ons in a file, and **Restore…** brings a backup back, after a

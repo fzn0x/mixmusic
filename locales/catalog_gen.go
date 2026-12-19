@@ -22357,25 +22357,63 @@ func (msgs Messages) ExportMenu() string {
 // ExportNotOnComputer says "this track isn't downloaded, nor on this computer"
 // in the language the app shows.
 //
-// Why a track didn't export, in the {error} of exportFailed.
+// Why a track didn't export, on a computer, in the {error} of exportFailed.
 func ExportNotOnComputer() string { return In(i18n.Locale()).ExportNotOnComputer() }
 
 // ExportNotOnComputer says "this track isn't downloaded, nor on this computer"
 // in the language of msgs.
 //
-// Why a track didn't export, in the {error} of exportFailed.
+// Why a track didn't export, on a computer, in the {error} of exportFailed.
 func (msgs Messages) ExportNotOnComputer() string {
 	return Catalog.Format(msgs.locale, "exportNotOnComputer", nil)
 }
 
+// ExportNotOnComputerDevice says "this track isn't downloaded, nor on this device"
+// in the language the app shows.
+//
+// Why a track didn't export, on a phone, a tablet or a TV, in the {error}
+// of exportFailed.
+func ExportNotOnComputerDevice() string { return In(i18n.Locale()).ExportNotOnComputerDevice() }
+
+// ExportNotOnComputerDevice says "this track isn't downloaded, nor on this device"
+// in the language of msgs.
+//
+// Why a track didn't export, on a phone, a tablet or a TV, in the {error}
+// of exportFailed.
+func (msgs Messages) ExportNotOnComputerDevice() string {
+	return Catalog.Format(msgs.locale, "exportNotOnComputerDevice", nil)
+}
+
 // ExportOnlyDownloaded says "Only tracks downloaded or on this computer export"
 // in the language the app shows.
+//
+// A toast, on a computer, when none of the tracks chosen to export is
+// downloaded or a file of this computer.
 func ExportOnlyDownloaded() string { return In(i18n.Locale()).ExportOnlyDownloaded() }
 
 // ExportOnlyDownloaded says "Only tracks downloaded or on this computer export"
 // in the language of msgs.
+//
+// A toast, on a computer, when none of the tracks chosen to export is
+// downloaded or a file of this computer.
 func (msgs Messages) ExportOnlyDownloaded() string {
 	return Catalog.Format(msgs.locale, "exportOnlyDownloaded", nil)
+}
+
+// ExportOnlyDownloadedDevice says "Only tracks downloaded or on this device export"
+// in the language the app shows.
+//
+// A toast, on a phone, a tablet or a TV, when none of the tracks chosen to
+// export is downloaded or a file of this device.
+func ExportOnlyDownloadedDevice() string { return In(i18n.Locale()).ExportOnlyDownloadedDevice() }
+
+// ExportOnlyDownloadedDevice says "Only tracks downloaded or on this device export"
+// in the language of msgs.
+//
+// A toast, on a phone, a tablet or a TV, when none of the tracks chosen to
+// export is downloaded or a file of this device.
+func (msgs Messages) ExportOnlyDownloadedDevice() string {
+	return Catalog.Format(msgs.locale, "exportOnlyDownloadedDevice", nil)
 }
 
 // ExportProgress says "Exporting {done} of {total}"
@@ -30171,17 +30209,33 @@ func (msgs Messages) LocalTagsNone() string {
 // LocalTagsNotOnComputer says "this song isn't a file on this computer"
 // in the language the app shows.
 //
-// Why a song's tags didn't change, as a toast: it isn't one of the files on
-// this computer.
+// Why a song's tags didn't change, on a computer, as a toast: it isn't one
+// of the files on this computer.
 func LocalTagsNotOnComputer() string { return In(i18n.Locale()).LocalTagsNotOnComputer() }
 
 // LocalTagsNotOnComputer says "this song isn't a file on this computer"
 // in the language of msgs.
 //
-// Why a song's tags didn't change, as a toast: it isn't one of the files on
-// this computer.
+// Why a song's tags didn't change, on a computer, as a toast: it isn't one
+// of the files on this computer.
 func (msgs Messages) LocalTagsNotOnComputer() string {
 	return Catalog.Format(msgs.locale, "localTagsNotOnComputer", nil)
+}
+
+// LocalTagsNotOnComputerDevice says "this song isn't a file on this device"
+// in the language the app shows.
+//
+// Why a song's tags didn't change, on a phone, a tablet or a TV, as a
+// toast: it isn't one of the files on this device.
+func LocalTagsNotOnComputerDevice() string { return In(i18n.Locale()).LocalTagsNotOnComputerDevice() }
+
+// LocalTagsNotOnComputerDevice says "this song isn't a file on this device"
+// in the language of msgs.
+//
+// Why a song's tags didn't change, on a phone, a tablet or a TV, as a
+// toast: it isn't one of the files on this device.
+func (msgs Messages) LocalTagsNotOnComputerDevice() string {
+	return Catalog.Format(msgs.locale, "localTagsNotOnComputerDevice", nil)
 }
 
 // LocalTagsRemoveCover says "remove the cover"

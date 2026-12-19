@@ -78,3 +78,24 @@ func TestMeasureLoudnessSaysTheDevice(t *testing.T) {
 		})
 	}
 }
+
+// TestExportOnlyDownloadedSaysTheDevice has a phone, a tablet or a TV
+// tell that only tracks downloaded or on this device export, where a
+// computer says this computer (#1400).
+func TestExportOnlyDownloadedSaysTheDevice(t *testing.T) {
+	other := testTrack("yt:expcccccccc", "Tin Roof Rain", "Tam Reed", "Rooftops", media.SourceYouTube)
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, phone := range []bool{false, true} {
+		onPhone = phone
+		s, tt, _, _ := exportShell(t)
+		s.exportTracks([]media.Track{other})
+		tt.Frame()
+		want, not := locales.ExportOnlyDownloaded(), locales.ExportOnlyDownloadedDevice()
+		if phone {
+			want, not = not, want
+		}
+		if !tt.HasText(want) || tt.HasText(not) {
+			t.Errorf("phone %v: want %q, not %q: %q", phone, want, not, tt.Texts())
+		}
+	}
+}

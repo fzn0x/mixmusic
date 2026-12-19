@@ -7140,9 +7140,20 @@
   "exportMenu": "Export…",
   "exportNotOnComputer": "this track isn't downloaded, nor on this computer",
   "@exportNotOnComputer": {
-    "description": "Why a track didn't export, in the {error} of exportFailed."
+    "description": "Why a track didn't export, on a computer, in the {error} of exportFailed."
+  },
+  "exportNotOnComputerDevice": "this track isn't downloaded, nor on this device",
+  "@exportNotOnComputerDevice": {
+    "description": "Why a track didn't export, on a phone, a tablet or a TV, in the {error} of exportFailed."
   },
   "exportOnlyDownloaded": "Only tracks downloaded or on this computer export",
+  "@exportOnlyDownloaded": {
+    "description": "A toast, on a computer, when none of the tracks chosen to export is downloaded or a file of this computer."
+  },
+  "exportOnlyDownloadedDevice": "Only tracks downloaded or on this device export",
+  "@exportOnlyDownloadedDevice": {
+    "description": "A toast, on a phone, a tablet or a TV, when none of the tracks chosen to export is downloaded or a file of this device."
+  },
   "exportProgress": "Exporting {done} of {total}",
   "@exportProgress": {
     "description": "The toast of an export under way, as each track is done: {done} tracks of {total} were exported, found there already, or failed. Its button is exportStop. On a phone, a tablet or a TV, which hand each track to the system's save picker, {done} is the track the export is at.",
@@ -9772,7 +9783,11 @@
   },
   "localTagsNotOnComputer": "this song isn't a file on this computer",
   "@localTagsNotOnComputer": {
-    "description": "Why a song's tags didn't change, as a toast: it isn't one of the files on this computer."
+    "description": "Why a song's tags didn't change, on a computer, as a toast: it isn't one of the files on this computer."
+  },
+  "localTagsNotOnComputerDevice": "this song isn't a file on this device",
+  "@localTagsNotOnComputerDevice": {
+    "description": "Why a song's tags didn't change, on a phone, a tablet or a TV, as a toast: it isn't one of the files on this device."
   },
   "localTagsRemoveCover": "remove the cover",
   "@localTagsRemoveCover": {

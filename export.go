@@ -87,7 +87,7 @@ func (s *shell) exportTracks(tracks []media.Track) {
 		}
 	}
 	if len(out) == 0 {
-		s.notes = append(s.notes, notice(locales.ExportOnlyDownloaded()))
+		s.notes = append(s.notes, notice(deviceWords(locales.ExportOnlyDownloaded, locales.ExportOnlyDownloadedDevice)))
 		return
 	}
 	playlist := s.exportPlaylist()

@@ -78,7 +78,7 @@ type folderTree struct {
 // shows, made the first time it's asked for of a version of the index.
 func (x *Index) folderTree() *folderTree {
 	v := x.view()
-	v.foldersOnce.Do(func() { v.folders = buildFolders(v.shown, v.roots) })
+	v.foldersOnce.Do(func() { v.folders = buildFolders(v.shown, v.roots, v.names) })
 	return v.folders
 }
 
@@ -110,10 +110,11 @@ func (x *Index) Folder(id string) (FolderPage, bool) {
 }
 
 // buildFolders makes the tree of the folders of entries, those the
-// library shows, up to roots, the music folders. A file of no music
-// folder, as of one removed before a scan took it in, counts its own
-// folder as its music folder.
-func buildFolders(entries []Entry, roots []string) *folderTree {
+// library shows, up to roots, the music folders, named by their names, or
+// as names names a share's folder. A file of no music folder, as of one
+// removed before a scan took it in, counts its own folder as its music
+// folder.
+func buildFolders(entries []Entry, roots []string, names map[string]string) *folderTree {
 	t := &folderTree{byID: map[string]*folderNode{}}
 	byPath := map[string]*folderNode{}
 	var tops []*folderNode
@@ -123,6 +124,9 @@ func buildFolders(entries []Entry, roots []string) *folderTree {
 			return n
 		}
 		n := &folderNode{TrackFolder: TrackFolder{ID: FolderID(path), Path: path, Name: filepath.Base(path)}}
+		if name := names[path]; name != "" {
+			n.Name = name
+		}
 		byPath[path] = n
 		t.byID[n.ID] = n
 		if !within(path, root) {

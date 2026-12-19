@@ -9,7 +9,8 @@ package localfiles
 // can't be watched, as one on a network drive, whose changes made from
 // other computers the system doesn't hear of, is read as MixMusic starts
 // and when asked, as before, and Settings tells why; one on a network
-// drive is read again on a timer too (#925).
+// drive is read again on a timer too (#925), as is a network share, which
+// no system watches (share.go).
 
 import (
 	"context"
@@ -151,8 +152,8 @@ type watched struct {
 	stop func()
 	why  string
 	// network is set when it can't be watched as it's on a network
-	// drive.
-	network bool
+	// drive, or is a network share, as share is then.
+	network, share bool
 	// ended is why its watch stopped by itself, until run takes it in.
 	ended error
 }
@@ -356,8 +357,12 @@ func (w *Watcher) probe(folders []string) []string {
 	// gaveUp is set, under w.mu, once probe stops waiting.
 	gaveUp := false
 	for _, path := range folders {
+		look := stat
+		if IsShare(path) {
+			look = func(p string) error { return w.x.lookAt(w.ctx, p) }
+		}
 		go func() {
-			err := stat(path)
+			err := look(path)
 			w.mu.Lock()
 			delete(w.probing, path)
 			late := gaveUp
@@ -557,6 +562,14 @@ func (w *Watcher) open(path string) bool {
 	if old != nil && old.stop != nil {
 		old.stop()
 	}
+	if IsShare(path) {
+		// A network share, which no system watches: it's scanned on the
+		// timer of the folders on a network drive.
+		w.mu.Lock()
+		f.network, f.share = true, true
+		w.mu.Unlock()
+		return false
+	}
 	if _, err := os.Stat(path); err != nil {
 		return false
 	}
@@ -580,7 +593,7 @@ func (w *Watcher) lookAgain() {
 	w.mu.Lock()
 	var back []string
 	for path, f := range w.folders {
-		if f.stop == nil && f.why == "" && f.ended == nil {
+		if f.stop == nil && f.why == "" && f.ended == nil && !f.share {
 			back = append(back, path)
 		}
 	}

@@ -29,12 +29,17 @@ import (
 const version = 4
 
 // Entry is a file of the index: where it is, its size and time of change,
-// which tell a scan whether it changed, and what its tags tell.
+// which tell a scan whether it changed, and what its tags tell. A file of
+// a network share (share.go) has a path of its own, "share:<id>/<path>".
 type Entry struct {
 	Path string `json:"path"`
 	Size int64  `json:"size"`
 	// Modified is the file's time of change, in nanoseconds since 1970.
-	Modified     int64    `json:"modified"`
+	Modified int64 `json:"modified"`
+	// ETag tells the versions of a file of a share apart, as its server
+	// tells them, with its size and time of change: "" of a file of the
+	// computer.
+	ETag         string   `json:"etag,omitempty"`
 	Title        string   `json:"title,omitempty"`
 	Artists      []string `json:"artists,omitempty"`
 	Album        string   `json:"album,omitempty"`
@@ -135,6 +140,11 @@ type Index struct {
 	// (loudness.go).
 	measures   measures
 	albumFiles albumFiles
+	// shares are the network shares the index reads, by their IDs, and
+	// shareCovers what may be the covers of the folders of theirs a scan
+	// listed, by their paths, until it ends (share.go).
+	shares      map[string]ShareFolder
+	shareCovers map[string][]RemoteFile
 }
 
 // stat is whether a file was there, and when it was looked at.
@@ -156,7 +166,7 @@ func Open(path, art string, probe func(io.ReadSeeker) (time.Duration, error)) (*
 	if s := f.Get(); s.Version == version {
 		for _, e := range s.Files {
 			// A path that isn't UTF-8 is kept in base64, as save keeps it.
-			if e.Path = store.DecodePath(e.Path); filepath.IsAbs(e.Path) {
+			if e.Path = store.DecodePath(e.Path); filepath.IsAbs(e.Path) || IsShare(e.Path) {
 				x.entries[e.Path] = e
 			}
 		}
@@ -234,6 +244,11 @@ func (x *Index) Missing(id string) bool {
 		_, ok := x.FileOf(id)
 		return !ok
 	}
+	if p, ok := SharePathOf(id); ok {
+		x.mu.Lock()
+		defer x.mu.Unlock()
+		return x.shareMissingLocked(p)
+	}
 	path, ok := PathOf(id)
 	if !ok {
 		return false
@@ -271,7 +286,7 @@ func (x *Index) Missing(id string) bool {
 // Gone takes in that the file of a local track was found missing, as it
 // was to play: it shows so until a scan, or Found, finds it.
 func (x *Index) Gone(id string) {
-	path, ok := PathOf(id)
+	path, ok := filePathOf(id)
 	if !ok {
 		return
 	}
@@ -289,7 +304,7 @@ func (x *Index) Gone(id string) {
 
 // Found takes in that the file of a local track is there, as it played.
 func (x *Index) Found(id string) {
-	path, ok := PathOf(id)
+	path, ok := filePathOf(id)
 	if !ok {
 		return
 	}

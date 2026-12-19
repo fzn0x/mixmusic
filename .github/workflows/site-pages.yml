@@ -10,7 +10,7 @@ name: Site pages
 # The site is built once, then five jobs at once each check a fifth of the
 # checks, Playwright's shards, so that a project added to the checks can't
 # be left out of every job (#1207). They took 35 to 40 minutes in one job.
-# The last job, Site pages, passes only when all five have.
+# The last job, Site pages, passes only when the build and all five have.
 on:
   push:
     branches: [main]
@@ -69,7 +69,7 @@ jobs:
           path: site/public
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
 
   check:
     name: Site pages (${{ matrix.shard }}/5)

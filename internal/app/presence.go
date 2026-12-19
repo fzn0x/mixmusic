@@ -66,8 +66,15 @@ type presenceClient interface {
 	Close() error
 }
 
-// newPresenceClient connects to Discord as the app appID.
-var newPresenceClient = func(appID string) presenceClient { return discord.New(appID) }
+// newPresenceClient connects to Discord as the app appID: over the Discord
+// app's IPC on a computer, and through discordphone's module on a phone or
+// a tablet (discordphone.go).
+var newPresenceClient = func(appID string) presenceClient {
+	if onPhone {
+		return newPhonePresence(appID)
+	}
+	return discord.New(appID)
+}
 
 // update tells Discord what plays now, as d chooses, when it changed:
 // another track, play or pause, a seek, or what d chooses. A paused or
@@ -78,7 +85,8 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	appID := d.DiscordApp()
-	if !d.DiscordPresence || appID == "" {
+	// A phone without discordphone's module tells Discord nothing (#1151).
+	if !d.DiscordPresence || appID == "" || (onPhone && !PhoneDiscord()) {
 		if p.client != nil {
 			p.client.Close() // Discord clears the presence of a closed connection
 			p.client, p.trackID, p.playing = nil, "", false

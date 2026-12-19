@@ -4505,6 +4505,10 @@
   "@discordBadgeFile": {
     "description": "What the small mark on the cover of the Discord status says as it is hovered, for a file on the listener's computer. Others read it on the listener's profile."
   },
+  "discordBadgeFileDevice": "A file on my device",
+  "@discordBadgeFileDevice": {
+    "description": "What the small mark on the cover of the Discord status says as it is hovered, for a file on the listener's phone or tablet: discordBadgeFile on a phone or a tablet. Others read it on the listener's profile."
+  },
   "discordBadgePaused": "Paused",
   "@discordBadgePaused": {
     "description": "What the small mark on the cover of the Discord status says as it is hovered, while the track is paused."
@@ -4710,6 +4714,10 @@
   "discordMyComputer": "my computer",
   "@discordMyComputer": {
     "description": "The service of a file on the listener's computer, as {service} of a line of the Discord status says it, as in \"on my computer\". Others read it on the listener's profile."
+  },
+  "discordMyDevice": "my device",
+  "@discordMyDevice": {
+    "description": "The service of a file on the listener's phone or tablet, as {service} of a line of the Discord status says it, as in \"on my device\": discordMyComputer on a phone or a tablet. Others read it on the listener's profile."
   },
   "discordName": "Listening to",
   "@discordName": {

@@ -397,7 +397,7 @@ func (s *shell) libraryFind(q string, order libsearch.Order) *libraryFound {
 	if order == libsearch.MostPlayed {
 		query.Plays = s.svc.Collection.PlayCounts()
 	}
-	onFiles := s.computerSearch(q)
+	onFiles := s.computerSearch(q, order == libsearch.Recent)
 	have := map[string]bool{}
 	// came is when each song came, by ID, for the order Recently added.
 	came := map[string]int64{}
@@ -419,6 +419,11 @@ func (s *shell) libraryFind(q string, order libsearch.Order) *libraryFound {
 	f.videos = add(hits)
 	for _, t := range onFiles.Tracks {
 		if have[t.ID] {
+			// A liked file came when the earlier of its like and its file
+			// did (#1249).
+			if t.Added != 0 && (came[t.ID] == 0 || t.Added < came[t.ID]) {
+				came[t.ID] = t.Added
+			}
 			f.where[t.ID] = joinWhere(f.where[t.ID], onThisDevice())
 			continue
 		}

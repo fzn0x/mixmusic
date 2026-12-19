@@ -183,6 +183,11 @@ func (l *LocalFiles) Search(q string, limit int) media.SearchResults {
 	return l.a.localFiles.Search(q, limit)
 }
 
+// SearchNewest is Search with the tracks whose files came last.
+func (l *LocalFiles) SearchNewest(q string, limit int) media.SearchResults {
+	return l.a.localFiles.SearchNewest(q, limit)
+}
+
 // Missing reports whether the file of a local track isn't there, as when
 // it moved, or its drive is unplugged: the windows show it greyed.
 func (l *LocalFiles) Missing(id string) bool { return l.a.localFiles.Missing(id) }

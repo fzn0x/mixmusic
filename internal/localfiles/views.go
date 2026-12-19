@@ -344,22 +344,37 @@ func TrackOf(e Entry) media.Track { return e.track() }
 // Search returns what the index holds of q: the tracks whose titles,
 // artists or albums hold each of its words, regardless of case and
 // accents, up to limit, and the albums and artists whose names do.
-func (x *Index) Search(q string, limit int) media.SearchResults {
+func (x *Index) Search(q string, limit int) media.SearchResults { return x.search(q, limit, false) }
+
+// SearchNewest is Search with the tracks whose files came last, the newest
+// first, rather than the first in the order of the albums (#1249).
+func (x *Index) SearchNewest(q string, limit int) media.SearchResults { return x.search(q, limit, true) }
+
+func (x *Index) search(q string, limit int, newest bool) media.SearchResults {
 	words := strings.Fields(fold(q))
 	var res media.SearchResults
 	if len(words) == 0 {
 		return res
 	}
 	v := x.view()
-	for i, t := range v.tracks {
-		if len(res.Tracks) < limit && allIn(words, v.text[i]) {
-			// A found track says when its file came, for a search that
-			// sorts by it (#1249).
-			if i < len(v.addedMs) {
-				t.Added = v.addedMs[i]
-			}
-			res.Tracks = append(res.Tracks, t)
+	var found []int
+	for i := range v.tracks {
+		if (newest || len(found) < limit) && allIn(words, v.text[i]) {
+			found = append(found, i)
 		}
+	}
+	if newest {
+		slices.SortStableFunc(found, func(a, b int) int { return cmp.Compare(v.addedMs[b], v.addedMs[a]) })
+		found = found[:min(len(found), limit)]
+	}
+	for _, i := range found {
+		// A found track says when its file came, for a search that
+		// sorts by it (#1249).
+		t := v.tracks[i]
+		if i < len(v.addedMs) {
+			t.Added = v.addedMs[i]
+		}
+		res.Tracks = append(res.Tracks, t)
 	}
 	for _, a := range v.albums {
 		if len(res.Albums) < limit && allIn(words, fold(a.Title+" "+names(a.Artists))) {

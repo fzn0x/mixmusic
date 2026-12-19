@@ -2,6 +2,7 @@ package localfiles
 
 import (
 	"context"
+	"fmt"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -91,5 +92,27 @@ func TestSearchSaysWhenFilesCame(t *testing.T) {
 	got := ti.Search("slow", 10).Tracks
 	if len(got) != 1 || got[0].Added != now.UnixMilli() {
 		t.Errorf("found %+v, want the time %d", got, now.UnixMilli())
+	}
+}
+
+// TestSearchNewestPicksTheLatestFiles: of more matches than the limit, the
+// newest comes, though it sorts last by its title, and first.
+func TestSearchNewestPicksTheLatestFiles(t *testing.T) {
+	ti := newIndex(t)
+	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	ti.now = func() time.Time { return now }
+	for i := 0; i < 59; i++ {
+		ti.write(t, fmt.Sprintf("t%02d.mp3", i), fmt.Sprintf("Tune %02d|Orin Vale", i), time.Hour)
+	}
+	ti.scan(t)
+	now = now.Add(24 * time.Hour)
+	ti.write(t, "t59.mp3", "Tune 59|Orin Vale", time.Hour)
+	ti.scan(t)
+	if got := ti.Search("tune", 50).Tracks; len(got) != 50 || got[len(got)-1].Title == "Tune 59" {
+		t.Fatalf("Search holds the last title: %d tracks", len(got))
+	}
+	got := ti.SearchNewest("tune", 50).Tracks
+	if len(got) != 50 || got[0].Title != "Tune 59" || got[0].Added != now.UnixMilli() {
+		t.Errorf("SearchNewest found %d tracks, the first %+v", len(got), got[0])
 	}
 }

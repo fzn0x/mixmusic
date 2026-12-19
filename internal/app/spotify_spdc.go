@@ -251,7 +251,8 @@ func (s *Accounts) spotifyPageLogin(ctx context.Context, page phonenet.SignInPag
 				return s.spotifyWindowSignIn(ctx, spotifySession{dc, key, spt})
 			}
 		case o := <-ended:
-			if dc, key, spt := spotifyWindowSession(); dc != "" {
+			dc, key, spt, err := phoneSpotifySession()
+			if dc != "" {
 				return s.spotifyWindowSignIn(ctx, spotifySession{dc, key, spt})
 			}
 			switch {
@@ -260,6 +261,9 @@ func (s *Accounts) spotifyPageLogin(ctx context.Context, page phonenet.SignInPag
 					locales.AccountSettingsSpotifyTooLong(), nil)
 			case o.err != nil:
 				return AccountsStatus{}, o.err
+			case err != nil:
+				// The page may have signed in: its cookies couldn't be read.
+				return AccountsStatus{}, err
 			default:
 				// Left, or at Spotify's page signed out.
 				return AccountsStatus{}, worded("the Spotify sign-in window closed before signing in",
@@ -283,12 +287,13 @@ func (s *Accounts) spotifyWindowSignIn(ctx context.Context, sess spotifySession)
 }
 
 // spotifyWindowSession returns the web session of Spotify that the sign-in
-// window's cookies hold: on a phone, those its web views keep, which
-// MixMusic reads itself (#1251), as mygo.Cookies reads none there
-// (egoist/mygo#2108).
+// window's cookies hold: on a phone, a tablet or a TV, those its web views
+// keep, which MixMusic reads itself (#1251), as mygo.Cookies reads none
+// there (egoist/mygo#2108).
 func spotifyWindowSession() (spDC, spKey, spT string) {
 	if onPhone {
-		return phoneSpotifySession()
+		spDC, spKey, spT, _ = phoneSpotifySession()
+		return spDC, spKey, spT
 	}
 	var all []*http.Cookie
 	for _, filter := range []mygo.CookieFilter{
@@ -309,32 +314,36 @@ func spotifyWindowSession() (spDC, spKey, spT string) {
 	return spotifyCookiesFromList(all, time.Now())
 }
 
-// phoneSpotifySession is spotifyWindowSession on a phone: the cookies a
-// request to open.spotify.com sends, as sp_dc and the rest are of
-// .spotify.com.
-func phoneSpotifySession() (spDC, spKey, spT string) {
+// phoneSpotifySession is spotifyWindowSession on a phone, a tablet or a TV:
+// the cookies a request to open.spotify.com sends, as sp_dc and the rest
+// are of .spotify.com, or why the store couldn't say.
+func phoneSpotifySession() (spDC, spKey, spT string, err error) {
 	wc, err := newWebCookies()
 	if err != nil {
-		return "", "", ""
+		return "", "", "", err
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), webCookiesWait)
 	defer cancel()
 	header, err := wc.Header(ctx, "https://open.spotify.com/")
 	if err != nil || !strings.Contains(header, "=") {
-		return "", "", ""
+		return "", "", "", err
 	}
-	return parseSPDC(header)
+	spDC, spKey, spT = parseSPDC(header)
+	return spDC, spKey, spT, nil
 }
 
 // spotifyOrigins are the origins whose cookies hold the Spotify session a
-// phone's sign-in window signed in to: a phone forgets theirs alone, as the
-// cookies of the other sign-ins share its store.
+// phone's sign-in window signed in to, and the sessions of Apple and
+// Facebook that Spotify's page signs in with: a phone, a tablet or a TV
+// forgets theirs alone, as the cookies of the other sign-ins share its
+// store. Google refuses its sign-in in an app's web view.
 var spotifyOrigins = []string{
 	"https://accounts.spotify.com", "https://open.spotify.com", "https://www.spotify.com", "https://spotify.com",
+	"https://appleid.apple.com", "https://www.facebook.com",
 }
 
-// forgetPhoneSpotifyWindow forgets, on a phone, the Spotify session its
-// sign-in window signed in to (#1251): MixMusic's own copy is encrypted,
+// forgetPhoneSpotifyWindow forgets, on a phone, a tablet or a TV, the
+// Spotify session its sign-in window signed in to (#1251): MixMusic's own copy is encrypted,
 // the web view's cookie store isn't, and Android's backup takes it.
 // Forgetting it signs nothing out.
 func forgetPhoneSpotifyWindow() {
@@ -344,7 +353,7 @@ func forgetPhoneSpotifyWindow() {
 }
 
 // clearSpotifyWindowCookies forgets the Spotify session of the sign-in
-// window: on a phone, of its web views' cookie store.
+// window: on a phone, a tablet or a TV, of its web views' cookie store.
 func clearSpotifyWindowCookies() {
 	if onPhone {
 		wc, err := newWebCookies()

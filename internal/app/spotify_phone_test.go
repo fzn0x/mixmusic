@@ -175,12 +175,47 @@ func TestPhoneSpotifyPageLogin(t *testing.T) {
 		t.Errorf("forgot the window's session after a failed sign-in, %d times in all", n)
 	}
 
-	// From a computer, the phone forgets what the window left.
+	// A computer's session Spotify refused leaves the phone's own.
 	a.auth.WebTokenURL = tokenURL
+	if _, err := a.spotifySignInSPDC(context.Background(), "wrong-cookie-value", "", ""); !errors.Is(err, spotify.ErrInvalidSPDC) {
+		t.Errorf("a computer's refused session: %v", err)
+	}
+	if n, _ := f.forgotten(); n != 1 {
+		t.Errorf("forgot the window's session for a computer's refused one, %d times in all", n)
+	}
+
+	// From a computer, the phone forgets what the window left.
 	if _, err := a.spotifySignInSPDC(context.Background(), "valid-spdc-token", "", ""); err != nil {
 		t.Fatal(err)
 	}
 	if n, _ := f.forgotten(); n != 2 {
 		t.Errorf("forgot the window's session %d times in all once signed in another way", n)
+	}
+
+	// The store failing, the page's sign-in fails with why, not as left.
+	failing := &spotifyWebCookies{err: errors.New("no cookie store")}
+	onPhoneWith(t, failing, nil)
+	if _, err := accts.spotifyPageLogin(context.Background(), &fakeSignInPage{signed: true}); !errors.Is(err, failing.err) {
+		t.Errorf("a store that failed: %v", err)
+	}
+}
+
+// TestPhoneSpotifySignOut forgets the window's session on a phone however
+// it signed in: a Client ID's sign-in page leaves Spotify's session in the
+// same store, as one of before 0.5.15 does, which the sign-in window would
+// otherwise take at once as the account (#1251).
+func TestPhoneSpotifySignOut(t *testing.T) {
+	a, _ := spdcTestApp(t)
+	f := &spotifyWebCookies{header: "sp_dc=left-by-a-client-id-sign-in"}
+	onPhoneWith(t, f, nil)
+	a.spotify.SetToken(spotify.Token{AccessToken: "oauth", RefreshToken: "r", Expiry: time.Now().Add(time.Hour)})
+	if a.spotify.IsWebSession() {
+		t.Fatal("a Client ID's token is a web session")
+	}
+	if err := a.signOutSpotify(); err != nil {
+		t.Fatal(err)
+	}
+	if n, origins := f.forgotten(); n != 1 || !slices.Equal(origins, spotifyOrigins) {
+		t.Errorf("forgot %v, %d times, signing out of a Client ID's sign-in", origins, n)
 	}
 }

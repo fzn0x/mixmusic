@@ -32,6 +32,9 @@ var errNoAppID = errors.New("discord: no application ID")
 // while it connected.
 var errInterrupted = errors.New("discord: the connection was closed")
 
+// errClosed is returned by calls of a client after Close.
+var errClosed = errors.New("discord: the client is closed")
+
 // Error is an error Discord answered with, such as for an unknown
 // application ID or an activity it does not take.
 type Error struct {
@@ -53,18 +56,20 @@ func (e *Error) Error() string {
 // are safe for concurrent use.
 //
 // A Client connects on its first call, and again on the call after a
-// connection fails. Discord clears the presence when the connection closes.
+// connection fails, until Close. Discord clears the presence when the
+// connection closes.
 type Client struct {
 	// dial opens a pipe or socket of the Discord app, replaced in tests.
 	dial func(ctx context.Context) (io.ReadWriteCloser, error)
 	// busy is held by the call that talks to Discord, one at a time.
 	busy chan struct{}
 
-	mu    sync.Mutex
-	appID string
-	conn  *conn  // nil until connected, and after a failure
-	shown []byte // the activity last set over conn, as JSON
-	gen   int    // counts Close and SetAppID, which interrupt connecting
+	mu     sync.Mutex
+	appID  string
+	conn   *conn  // nil until connected, and after a failure
+	shown  []byte // the activity last set over conn, as JSON
+	gen    int    // counts Close and SetAppID, which interrupt connecting
+	closed bool   // set by Close, after which no call connects
 }
 
 // New returns a client that shows presence as the Discord application whose
@@ -112,11 +117,16 @@ func (c *Client) SetAppID(appID string) {
 	c.disconnect()
 }
 
-// Close closes the connection to Discord, which clears the presence. A
-// later call connects again.
+// Close closes the connection to Discord, which clears the presence, and
+// ends the client: a later call connects no more, and a call that Close
+// interrupts closes the connection it made. A call that started before
+// Close would otherwise connect after it and show its activity over a
+// connection nothing closes, as when the Discord switch goes off right
+// after a track starts.
 func (c *Client) Close() error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	c.closed = true
 	return c.disconnect()
 }
 
@@ -155,7 +165,7 @@ func (c *Client) set(ctx context.Context, a *activity) error {
 	}
 
 	c.mu.Lock()
-	cn, appID, gen := c.conn, c.appID, c.gen
+	cn, appID, gen, closed := c.conn, c.appID, c.gen, c.closed
 	shown := []byte("null") // without a connection, nothing is shown
 	if cn != nil {
 		shown = c.shown
@@ -166,7 +176,10 @@ func (c *Client) set(ctx context.Context, a *activity) error {
 	}
 
 	if cn == nil {
-		if appID == "" {
+		switch {
+		case closed:
+			return errClosed
+		case appID == "":
 			return errNoAppID
 		}
 		if cn, err = c.connect(ctx, appID); err != nil {

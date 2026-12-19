@@ -493,9 +493,6 @@ func TestSetAppID(t *testing.T) {
 
 func TestClose(t *testing.T) {
 	c, f := newFake(t)
-	if err := c.Close(); err != nil {
-		t.Fatalf("closing unconnected: %v", err)
-	}
 	done := async(func() error { return c.SetActivity(context.Background(), track("Song")) })
 	p := f.accept(t)
 	p.handshake()
@@ -511,12 +508,20 @@ func TestClose(t *testing.T) {
 	if err := c.Close(); err != nil {
 		t.Errorf("closing twice: %v", err)
 	}
-	done = async(func() error { return c.SetActivity(context.Background(), track("Song")) })
-	p = f.accept(t)
-	p.handshake()
-	p.command()
-	if err := wait(t, done); err != nil || f.dials.Load() != 2 {
-		t.Errorf("err = %v, %d dials", err, f.dials.Load())
+	// A closed client connects no more: nothing would close it again.
+	if err := c.SetActivity(context.Background(), track("Song")); !errors.Is(err, errClosed) || f.dials.Load() != 1 {
+		t.Errorf("after Close: err = %v, %d dials, want errClosed and 1", err, f.dials.Load())
+	}
+	if err := c.Clear(context.Background()); err != nil {
+		t.Errorf("clearing after Close: %v", err)
+	}
+
+	c, f = newFake(t)
+	if err := c.Close(); err != nil {
+		t.Fatalf("closing unconnected: %v", err)
+	}
+	if err := c.SetActivity(context.Background(), track("Song")); !errors.Is(err, errClosed) || f.dials.Load() != 0 {
+		t.Errorf("after closing unconnected: err = %v, %d dials, want errClosed and none", err, f.dials.Load())
 	}
 }
 

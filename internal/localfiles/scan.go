@@ -33,9 +33,10 @@ func (x *Index) Scan(ctx context.Context, folders []string) error {
 // music, as Scan does: the others, and their files, stay as the last scan
 // found them, unread, so that a rescan of the folders on a network drive
 // (#925) wakes no disk of the computer's. A folder of folders that the
-// last scan didn't read is read too. One asked for while a scan runs runs
-// after it, of the folders asked for last: all of them, once a scan of
-// them all was asked for.
+// last scan didn't read is read too. One asked for while a scan runs is
+// dropped: the scans on a timer would else follow each other without end
+// when one takes longer than the timer, and a scan of them all reads
+// those folders too.
 func (x *Index) ScanSome(ctx context.Context, folders, some []string) error {
 	if len(some) == 0 {
 		return nil
@@ -48,17 +49,9 @@ func (x *Index) ScanSome(ctx context.Context, folders, some []string) error {
 func (x *Index) scanSome(ctx context.Context, folders, some []string) error {
 	x.mu.Lock()
 	if x.scanning {
-		switch {
-		case some == nil || x.again && x.nextSome == nil:
-			some = nil // all of them
-		case x.again:
-			for _, f := range x.nextSome {
-				if !slices.ContainsFunc(some, func(g string) bool { return settings.SamePath(f, g) }) {
-					some = append(some, f)
-				}
-			}
+		if some == nil {
+			x.again, x.next = true, folders
 		}
-		x.again, x.next, x.nextSome = true, folders, some
 		x.mu.Unlock()
 		return nil
 	}
@@ -69,7 +62,8 @@ func (x *Index) scanSome(ctx context.Context, folders, some []string) error {
 		err := x.scanAlone(ctx, folders, some)
 		x.mu.Lock()
 		again := x.again && ctx.Err() == nil
-		folders, some, x.again, x.next, x.nextSome = x.next, x.nextSome, false, nil, nil
+		// What runs after is a scan of them all.
+		folders, some, x.again, x.next = x.next, nil, false, nil
 		if !again {
 			x.scanning = false
 		}

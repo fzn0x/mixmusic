@@ -128,36 +128,48 @@ func TestScanSomeNew(t *testing.T) {
 	}
 }
 
-// TestScanSomeWhileScanning runs a scan of some folders asked for while
-// one runs after it, and one of them all once one is asked for.
+// TestScanSomeWhileScanning drops a scan of some folders asked for while
+// a scan runs: the scans on a timer would else follow each other without
+// end when one takes longer than the timer. One of them all asked for
+// meanwhile runs after it, and reads every folder.
 func TestScanSomeWhileScanning(t *testing.T) {
 	for _, all := range []bool{false, true} {
 		ti, here, network := twoFolders(t)
-		started, release := make(chan struct{}), make(chan struct{})
+		// The first scan waits once it walked the network drive, so that
+		// what's written then is new to it.
+		walked, release := make(chan struct{}), make(chan struct{})
 		var once sync.Once
+		var mu sync.Mutex
+		walks := 0
 		ti.walk = func(root string, fn fs.WalkDirFunc) error {
-			once.Do(func() {
-				close(started)
-				<-release
-			})
-			return WalkRoot(root, fn)
+			err := WalkRoot(root, fn)
+			if root == network {
+				mu.Lock()
+				walks++
+				mu.Unlock()
+				once.Do(func() {
+					close(walked)
+					<-release
+				})
+			}
+			return err
 		}
+		folders := []string{here, network}
 		done := make(chan error, 1)
-		go func() { done <- ti.ScanSome(context.Background(), []string{here, network}, []string{network}) }()
-		<-started
+		go func() { done <- ti.ScanSome(context.Background(), folders, []string{network}) }()
+		<-walked
 		ti.write(t, "network/2.mp3", "High Water|Ada Field", time.Hour)
 		ti.write(t, "here/2.mp3", "Spring Rain|Orin Vale", time.Hour)
-		folders := []string{here, network}
 		if err := ti.ScanSome(context.Background(), folders, []string{network}); err != nil {
+			t.Fatal(err)
+		}
+		if err := ti.ScanSome(context.Background(), folders, []string{here}); err != nil {
 			t.Fatal(err)
 		}
 		if all {
 			if err := ti.Scan(context.Background(), folders); err != nil {
 				t.Fatal(err)
 			}
-		}
-		if err := ti.ScanSome(context.Background(), folders, []string{network}); err != nil {
-			t.Fatal(err)
 		}
 		close(release)
 		select {
@@ -168,12 +180,16 @@ func TestScanSomeWhileScanning(t *testing.T) {
 		case <-time.After(30 * time.Second):
 			t.Fatal("the scans didn't end")
 		}
-		want := []string{"High Water", "Low Water", "Slow Tide"}
+		want, wantWalks := []string{"Low Water", "Slow Tide"}, 1
 		if all {
-			want = []string{"High Water", "Low Water", "Slow Tide", "Spring Rain"}
+			want, wantWalks = []string{"High Water", "Low Water", "Slow Tide", "Spring Rain"}, 2
 		}
-		if got := heldTitles(ti.Index); !reflect.DeepEqual(got, want) {
-			t.Errorf("all %v: tracks %q, want %q", all, got, want)
+		mu.Lock()
+		got := walks
+		mu.Unlock()
+		if titles := heldTitles(ti.Index); !reflect.DeepEqual(titles, want) || got != wantWalks || ti.Status().Scanning {
+			t.Errorf("all %v: tracks %q, want %q; the network drive walked %d times, want %d; scanning %v",
+				all, titles, want, got, wantWalks, ti.Status().Scanning)
 		}
 	}
 }

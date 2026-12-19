@@ -110,12 +110,10 @@ type Index struct {
 	entries map[string]Entry // by path
 	folders []Folder
 	// scanning is set while a scan runs; again when one more was asked for
-	// meanwhile, to the folders of next: only those of nextSome, when it
-	// isn't nil, as ScanSome reads them.
+	// meanwhile, to the folders of next.
 	scanning    bool
 	again       bool
 	next        []string
-	nextSome    []string
 	read, found int
 	// work is held by a scan, and by an update of what the watch of the
 	// folders told changed, so that one changes the entries at a time.

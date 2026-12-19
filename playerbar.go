@@ -375,11 +375,15 @@ func pulses(st player.State) bool { return st.Buffering || st.Waiting && st.Will
 
 // progress shows where the track is, and seeks once the user lets go. A
 // live stream shows that it is, in place of a time and a length, and has
-// no seeking; nor has a track that loads, as it can't be paused either.
+// no seeking; nor has a track that loads, as it can't be paused either,
+// but on a phone or a tablet, a drag the load came in the middle of seeks
+// once it sounds (holdSeek, seekFrame). Of the seek bars that show
+// at once, as the player bar's under the now playing sheet's, or beside
+// the Now playing page's, the one pressed holds the seek (ownSeek).
 func (s *shell) progress(c *ui.Context) {
 	k := &s.lk
 	if s.st.Live {
-		s.seeking = false
+		s.seeking, s.seekBy, s.seekLoad = false, nil, ""
 		ui.Row(c).Direction(ui.LeftToRight).Gap(8).FillWidth().MaxWidth(640).Children(func() {
 			ui.Text(c, k.sentence(locales.PlayerLive())).FontSize(k.captionSize()).TextColor(k.accent).Width(44).TextAlign(ui.End)
 			edge := 1.0
@@ -401,34 +405,189 @@ func (s *shell) progress(c *ui.Context) {
 		ui.Text(c, clock(time.Duration(s.seekTo*float64(time.Second)))).FontSize(k.captionSize()).TextColor(k.muted).
 			FontFeatures("tnum").Width(44).TextAlign(ui.End)
 		seek := s.seekSlider(c, &s.seekTo, max(dur.Seconds(), 1)).Grow(1).MinWidth(0).KeepFocus().
-			Label(locales.PlayerSeek()).Disabled(!ok || s.st.Loading)
-		pinAcross(seek, &s.seekPin)
-		_, _, held := seek.Dragged()
-		grabbed := s.dragLoop(c, seek, held, dur, s.seekTo)
-		if ok && !held && !grabbed && (s.seeking || seek.Changed()) {
+			Label(locales.PlayerSeek())
+		g := holdSeek(seek, &s.seekPin, cur.UID, !ok, s.st.Loading)
+		switch {
+		case s.ownSeek(g.h, g.held):
+			if !g.held && (g.gone || onPhone && !g.letGo) {
+				// Nor does a handle of the loop the press took move.
+				s.loopDrag.grab = 0
+			}
+			grabbed := s.dragLoop(c, seek, g.held, dur, s.seekTo)
+			if g.held {
+				s.seeking = true
+			} else {
+				s.letGoSeek(cur, ok, grabbed || g.gone, g.letGo)
+			}
+		case s.seekBy == nil && ok && seek.Changed():
+			// The keys' steps, on a bar no press holds.
 			s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
 		}
-		s.seeking = held
 		ui.Text(c, clockLength(dur)).FontSize(k.captionSize()).TextColor(k.muted).FontFeatures("tnum").Width(44)
 	})
 }
 
-// pinAcross keeps a finger dragging slider sl on it, on a phone, a tablet or
-// a TV (onPhone), rather than on the sheet or pages around it: the now
-// playing sheet's pages slide across (#1038), and its panel and scroll view
-// drag vertically. A slider sets flagDraggable with no dragRec, so
-// draggableAlong skips it and an ancestor Draggable takes the press unless
-// pinAcross registers both axes; and a Horizontal-only dragRec made
-// dragsPress(Vertical) return false, handing vertical drift to an ancestor
-// Scroll (#1222). As a Draggable on both axes that never moves, at pin, the
-// slider stays that innermost one and follows the finger.
-func pinAcross(sl ui.Element, pin *ui.Point) {
-	if !onPhone {
+// ownSeek reports whether the seek bar of h, which a finger or the pointer
+// holds while held, holds the seek, and only then may set s.seeking and
+// seek: the bars that show at once share it. A press takes it from any
+// other bar, and from a seek that waited for the track to load (seekFrame);
+// the bar that held it keeps it to the frame it lets go in.
+func (s *shell) ownSeek(h *seekHold, held bool) bool {
+	if held && s.seekBy != h {
+		s.seekBy, s.seekLoad, s.seeking = h, "", false
+	}
+	if s.seekBy != h {
+		return false
+	}
+	s.seekSeen = true
+	return true
+}
+
+// letGoSeek ends the seek of the bar that held it, let go of in this frame:
+// it seeks where the bar was let go. Nothing seeks when ended says the
+// loop's handle took the release, or the track the press began on went,
+// nor on a phone or a tablet when the sheet or the page took the finger,
+// which went up or down from the bar at first (#1222): the bar went to
+// where the finger landed, and isn't let go (letGo). Let go there while
+// the track loads, the bar holds where it was let go until the track
+// sounds (seekFrame): the player moves no track that loads.
+func (s *shell) letGoSeek(cur player.Item, ok, ended, letGo bool) {
+	s.seekBy, s.seeking = nil, false
+	switch {
+	case ended || !ok || onPhone && !letGo:
+	case onPhone && s.st.Loading:
+		s.seeking, s.seekLoad, s.seekAt = true, cur.UID, s.st.Position
+	default:
+		s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
+	}
+}
+
+// seekFrame keeps the seek between the main window's frames: a seek let go
+// of while the track loaded seeks once it sounds, unless another track
+// plays, it failed, or it went back meanwhile, as Previous starts it over,
+// or on, as it played without frames, the phone locked (seekStray). A
+// seek whose bar the view built no more in its last pass, as the sheet
+// closed under the finger, ends without seeking. The view calls it as it
+// starts.
+func (s *shell) seekFrame() {
+	if s.seekLoad == "" {
+		if s.seekBy != nil {
+			if !s.seekSeen {
+				s.seekBy, s.seeking = nil, false
+			}
+			s.seekSeen = false
+		}
 		return
 	}
-	*pin = ui.Point{}
-	sl.Draggable(pin, ui.DraggableOptions{Axis: ui.Horizontal | ui.Vertical, Bounds: &ui.Rect{}, Rigid: true})
+	cur, ok := s.st.Current()
+	off := s.st.Position - s.seekAt
+	switch {
+	case !ok || cur.UID != s.seekLoad || s.st.Error != "" || s.st.Live || off < -seekStray || off > 3*seekStray:
+		s.seekLoad, s.seeking = "", false
+	case !s.st.Loading:
+		s.seekLoad, s.seeking = "", false
+		s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
+	}
 }
+
+// seekStray is how far the track may go back from where it stood as a
+// seek let go of while it loaded waits (seekFrame): the engine tells the
+// time it opens the stream again at, less what its output holds, before
+// it sounds, while Previous goes back to the start, at least restartAfter
+// in. Thrice it, on, the track played on without the window's frames.
+const seekStray = time.Second
+
+// seekGrip is what a seek bar tells of the press on it in a frame
+// (holdSeek): h, its own, which ownSeek knows it by; whether a finger or
+// the pointer drags it (held); whether the press that ended let go of it,
+// rather than the sheet or the page taking the finger (letGo); and whether
+// the track it began on no longer plays (gone).
+type seekGrip struct {
+	h                 *seekHold
+	held, letGo, gone bool
+}
+
+// holdSeek disables seek bar sl while no track plays (none) or the track
+// loads, and tells of the press on it, as uid plays. A press that outlives
+// the track it began on drags nothing. On a phone or a tablet, the finger
+// that drags it keeps it:
+//
+//   - Past the slop, a finger drags the innermost Draggable along its way,
+//     and a slider is none, so the now playing sheet's pages took the finger
+//     from the seek bar and slid to the lyrics (#1038). As a Draggable that
+//     never moves, at pin, the slider is that innermost one.
+//   - It is one across, at first, so that a finger going up or down from
+//     it scrolls the page, or takes the sheet down. Once the finger went
+//     across, past the slop, it is one both ways, as Android's seek bars
+//     hold the finger that drags them (#1222): until a finger pans, MyGo
+//     weighs each move from where it went down, so a finger dragging back
+//     over there, a little up or down, went to the page or the sheet, which
+//     ended the drag, and the bar went back to where the track played.
+//   - A drag goes on while the track loads again, as when its stream broke
+//     off: disabled, the bar let go of the finger (#1222). A finger that
+//     went down while the track loaded drags nothing until it sounds, as a
+//     track that loads doesn't move.
+//
+// TVs, which onPhone covers, have no finger: their remote's arrows step
+// the bar, as a computer's keys do.
+func holdSeek(sl ui.Element, pin *ui.Point, uid string, none, loading bool) seekGrip {
+	dx, dy, pressed := sl.Dragged()
+	h := ui.Local(sl, "hold", func() seekHold { return seekHold{} })
+	g := seekGrip{h: h}
+	switch {
+	case !pressed:
+		g.gone = h.down && h.uid != uid
+		if h.live && onPhone {
+			// Let go, the press drags or clicks; the sheet or the page
+			// taking the finger ends it with neither.
+			_, _, g.letGo = sl.DragEnded()
+			g.letGo = g.letGo || sl.Clicked()
+		}
+		*h = seekHold{}
+	case !h.down:
+		h.down, h.uid = true, uid
+	case h.uid != uid:
+		h.gone = true
+	}
+	g.gone = g.gone || h.gone
+	if !onPhone {
+		g.held = pressed && !h.gone
+		sl.Disabled(none || loading || h.gone)
+		return g
+	}
+	if pressed && !none && !loading {
+		h.live = true
+	}
+	g.held = pressed && h.live && !h.gone
+	if g.held && !h.across {
+		h.x, h.y = h.x+dx, h.y+dy
+		h.across = h.x*h.x+h.y*h.y >= touchSlop*touchSlop && abs32(h.x) > abs32(h.y)
+	}
+	sl.Disabled(none || h.gone || loading && !g.held)
+	*pin = ui.Point{}
+	axis := ui.Horizontal
+	if g.held && h.across {
+		axis |= ui.Vertical
+	}
+	sl.Draggable(pin, ui.DraggableOptions{Axis: axis, Bounds: &ui.Rect{}, Rigid: true})
+	return g
+}
+
+// seekHold is what a seek bar keeps of the press on it (holdSeek): whether
+// one went down, and on the track of uid; whether that track went since;
+// on a phone or a tablet, whether the bar took presses since it went down,
+// and how far the finger went until it went across.
+type seekHold struct {
+	down       bool
+	uid        string
+	gone, live bool
+	x, y       float32
+	across     bool
+}
+
+// touchSlop is how far a finger moves, in DIPs, before MyGo pans or drags
+// what is under it, rather than press it: its own touchSlop.
+const touchSlop = 8
 
 // playerSide is the buttons at the end of the player bar, in the order the
 // user put them in (barShown), but for the private session's mark, which

@@ -39049,15 +39049,15 @@ func (msgs Messages) NetworkTesting() string {
 // NetworkTitle says "Network"
 // in the language the app shows.
 //
-// The title of the group of Settings › Desktop that chooses the proxy and
-// the IP version.
+// The title of the Network group of settings, which chooses the proxy, the
+// IP version and DNS over HTTPS.
 func NetworkTitle() string { return In(i18n.Locale()).NetworkTitle() }
 
 // NetworkTitle says "Network"
 // in the language of msgs.
 //
-// The title of the group of Settings › Desktop that chooses the proxy and
-// the IP version.
+// The title of the Network group of settings, which chooses the proxy, the
+// IP version and DNS over HTTPS.
 func (msgs Messages) NetworkTitle() string {
 	return Catalog.Format(msgs.locale, "networkTitle", nil)
 }
@@ -39145,15 +39145,17 @@ func (msgs Messages) NetworkWebSystem() string {
 // NetworkWebSystemDevice says "Web pages, such as Google's sign-in, keep your system's proxy on this device: MixMusic can't set theirs yet."
 // in the language the app shows.
 //
-// Settings › Playback › Network, under Proxy, on a phone or a tablet,
-// while No proxy or Manual is chosen, as networkWebSystem is on a computer.
+// Settings › Playback › Network, under Proxy, on a phone, a tablet or a
+// TV, while No proxy or Manual is chosen, as networkWebSystem is on a
+// computer.
 func NetworkWebSystemDevice() string { return In(i18n.Locale()).NetworkWebSystemDevice() }
 
 // NetworkWebSystemDevice says "Web pages, such as Google's sign-in, keep your system's proxy on this device: MixMusic can't set theirs yet."
 // in the language of msgs.
 //
-// Settings › Playback › Network, under Proxy, on a phone or a tablet,
-// while No proxy or Manual is chosen, as networkWebSystem is on a computer.
+// Settings › Playback › Network, under Proxy, on a phone, a tablet or a
+// TV, while No proxy or Manual is chosen, as networkWebSystem is on a
+// computer.
 func (msgs Messages) NetworkWebSystemDevice() string {
 	return Catalog.Format(msgs.locale, "networkWebSystemDevice", nil)
 }

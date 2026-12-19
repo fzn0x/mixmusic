@@ -512,7 +512,7 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 		}
 		return
 	}
-	l := fetch(s, "lyrics:"+t.ID, func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
+	l := fetch(s, lyricsKey(t), func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
 	switch {
 	case !l.done:
 		s.lyricsEmpty(c, o, locales.LyricsLooking())
@@ -525,7 +525,7 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 		if o.stage == nil {
 			ui.Row(c).Padding(0, 24, 8).GapX(16).GapY(8).Wrap().AlignItems(ui.Center).Children(func() {
 				if !errors.Is(l.err, lyrics.ErrNotFound) && s.button(c, "lyrics-retry-"+where, locales.WidgetsTryAgain(), false).Clicked() {
-					s.forget("lyrics:" + t.ID)
+					s.forget(lyricsKey(t))
 				}
 				s.lyricsSourceButton(c, t, nil, where)
 			})

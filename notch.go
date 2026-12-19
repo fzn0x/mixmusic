@@ -536,7 +536,7 @@ func (n *notch) lyrics(c *ui.Context, t media.Track) {
 	note := func(text string) {
 		ui.Text(c, text).FontSize(12).TextColor(notchMuted).MaxLines(3)
 	}
-	l := fetch(s, "lyrics:"+t.ID, func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
+	l := fetch(s, lyricsKey(t), func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
 	switch {
 	case !l.done:
 		note(locales.NotchPanelLyricsLooking())
@@ -550,7 +550,7 @@ func (n *notch) lyrics(c *ui.Context, t media.Track) {
 			n.buttonLook(again, false, false)
 			again.Children(func() { ui.Text(c, locales.WidgetsTryAgain()).FontSize(12).TextColor(notchWhite) })
 			if again.Clicked() {
-				s.forget("lyrics:" + t.ID)
+				s.forget(lyricsKey(t))
 			}
 		}
 		return

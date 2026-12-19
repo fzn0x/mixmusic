@@ -286,3 +286,22 @@ func TestRadioIsNoSongToLikeOrCount(t *testing.T) {
 		t.Errorf("withoutRadio kept %d", n)
 	}
 }
+
+// TestRadioLyricsFollowTheSongOnAir has the lyrics of a station be those of
+// the song it says is on air, looked up once it says "Artist - Title"
+// and kept by that song, shown with no times; the station's own words
+// look up nothing.
+func TestRadioLyricsFollowTheSongOnAir(t *testing.T) {
+	a := radioApp(t, http.NotFoundHandler())
+	a.settings = nil
+	st := media.Station{ID: media.StationID(radioUUID), Name: "Jazz FM"}
+	songA, songB := st.OnAir("Miles Davis - So What"), st.OnAir("John Coltrane - Naima")
+	if lyricsID(songA) == lyricsID(songB) || lyricsID(songA) == lyricsID(st.Track()) {
+		t.Fatalf("the songs of one station share a key: %q %q", lyricsID(songA), lyricsID(songB))
+	}
+	for _, words := range []media.Track{st.Track(), st.OnAir("The news at nine")} {
+		if _, err := (&Catalog{a}).Lyrics(context.Background(), words); err == nil {
+			t.Errorf("lyrics of %q were found without a song", words.Title)
+		}
+	}
+}

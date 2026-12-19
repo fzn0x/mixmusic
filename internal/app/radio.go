@@ -33,6 +33,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/radiobrowser"
 	"github.com/fzn0x/mixmusic/internal/sysproxy"
 	"github.com/fzn0x/mixmusic/locales"
+	"github.com/fzn0x/mixmusic/lyrics"
 )
 
 // radioPath is the start of the path of a station's stream, which the
@@ -436,4 +437,35 @@ func (a *App) stationList() ExportList {
 		l.Tracks = append(l.Tracks, t)
 	}
 	return l
+}
+
+// lyricsID is what the lyrics of a track are asked and kept by: its ID,
+// and, for a station, the song on air too, as its ID stays the same while
+// its songs change (#924).
+func lyricsID(t media.Track) string {
+	if t.Source == media.SourceRadio {
+		return t.ID + "\x00" + t.ArtistNames() + " - " + t.Title
+	}
+	return t.ID
+}
+
+// radioLyrics is the lyrics of the song a station says is on air, which
+// are looked up once it says "Artist - Title", and nothing before: the
+// station's name or its words are no song. The station plays on from where
+// it is, not from the start of the song, so the lyrics show with no times.
+func (c *Catalog) radioLyrics(ctx context.Context, track media.Track) (lyrics.Lyrics, error) {
+	if track.Album == nil || len(track.Artists) != 1 || track.Title == "" {
+		return lyrics.Lyrics{}, lyricsError{locales.LyricsNotFound(), lyrics.ErrNotFound}
+	}
+	l, err := c.onlineLyrics(ctx, track, c.askedOf(track, c.a.settings.Get().Lyrics))
+	if err != nil {
+		return l, err
+	}
+	l.Synced, l.Note = false, ""
+	lines := make([]lyrics.Line, len(l.Lines))
+	for i, ln := range l.Lines {
+		lines[i] = lyrics.Line{Text: ln.Text}
+	}
+	l.Lines = lines
+	return l, nil
 }

@@ -230,3 +230,16 @@ func TestAStationHasNoLikeButtons(t *testing.T) {
 		t.Error("a station has a Dislike button")
 	}
 }
+
+// TestLyricsOfAStationAreKeptBySong has the window keep the lyrics of each
+// song a station says is on air apart (#924).
+func TestLyricsOfAStationAreKeptBySong(t *testing.T) {
+	st := testStations[0]
+	a, b := st.OnAir("Miles Davis - So What"), st.OnAir("John Coltrane - Naima")
+	if lyricsKey(a) == lyricsKey(b) || lyricsKey(a) == lyricsKey(st.Track()) {
+		t.Errorf("keys %q %q %q", lyricsKey(a), lyricsKey(b), lyricsKey(st.Track()))
+	}
+	if got := lyricsKey(testTracks[0]); got != "lyrics:"+testTracks[0].ID {
+		t.Errorf("a song's key is %q", got)
+	}
+}

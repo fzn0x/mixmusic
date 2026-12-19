@@ -471,7 +471,7 @@ func (s *shell) miniLyrics(c *ui.Context) {
 		s.miniChapters(c, t)
 		return
 	}
-	l := fetch(s, "lyrics:"+t.ID, func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
+	l := fetch(s, lyricsKey(t), func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
 	switch {
 	case !l.done:
 		s.miniNote(c, locales.MiniPanelLyricsLooking())
@@ -482,7 +482,7 @@ func (s *shell) miniLyrics(c *ui.Context) {
 		if !errors.Is(l.err, lyrics.ErrNotFound) {
 			ui.Row(c).Padding(0, 12).Children(func() {
 				if s.link(c, "mini-lyrics-retry", locales.WidgetsTryAgain()) {
-					s.forget("lyrics:" + t.ID)
+					s.forget(lyricsKey(t))
 				}
 			})
 		}

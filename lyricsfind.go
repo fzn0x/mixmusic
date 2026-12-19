@@ -259,7 +259,7 @@ func lyricsFold(text string) string {
 
 // findableLyrics tells whether the lyrics of t came, with lines to find.
 func (s *shell) findableLyrics(t media.Track) bool {
-	l, ok := s.loads["lyrics:"+t.ID].(*loaded[lyrics.Lyrics])
+	l, ok := s.loads[lyricsKey(t)].(*loaded[lyrics.Lyrics])
 	return ok && l.done && l.err == nil && !l.value.Instrumental && len(l.value.Lines) > 0
 }
 

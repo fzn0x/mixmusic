@@ -632,11 +632,15 @@ bot", which it asks of a visitor it doesn't trust.
   in Settings › Accounts and turn on Play audio as your account for
   sign-in prompts, update yt-dlp in Settings › Playback › Tools, or wait
   a while, change network or turn off a VPN. **details** lists those
-  steps under **What to try**. Phones, tablets and TVs show only waiting,
-  changing network or turning off a VPN, since they have no yt-dlp or
-  Play audio as your account. When yt-dlp hears "try again later", the
-  track says "YouTube is turning down requests from this network for
-  now".
+  steps under **What to try**, leaving out sign-in or the switch when
+  an account step shows it is already done. Signed-in users with **Play
+  audio as your account** off get **play as your account** on the toast
+  and can open **details** from Settings › About › Recent playback
+  errors. When yt-dlp hears "try again later", the track says "YouTube is
+  turning down requests from this network for now".
+- **On phones, tablets and TVs** (which have no yt-dlp or Play audio as
+  your account), the player API's bot-check alert and **What to try**
+  show only waiting, changing network or turning off a VPN.
 - **What to do.** Wait a while and play the track again. Signing in to
   YouTube Music alone doesn't change it, as MixMusic asks for streams
   signed out. With Play audio as your account on Every track, yt-dlp asks

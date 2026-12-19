@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/egoist/mygo/i18n"
+
 	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/internal/tools"
 	"github.com/fzn0x/mixmusic/locales"
@@ -40,6 +42,9 @@ func resolveBotError(t *testing.T) error {
 // lists sign-in, Play audio as your account, yt-dlp and network steps on a
 // computer, and only network steps on a phone, tablet or TV (#1416).
 func TestBotCheckErrorNamesDeviceSteps(t *testing.T) {
+	wasLocale := i18n.Locale()
+	i18n.SetLocaleFunc(func() string { return "en" })
+	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return wasLocale }) })
 	defer func(was bool) { onPhone = was }(onPhone)
 	botErr := resolveBotError(t)
 

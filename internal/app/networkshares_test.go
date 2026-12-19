@@ -35,12 +35,15 @@ import (
 // kind when nextcloud is set, at remote.php/dav/files/alice/, with its
 // pages elsewhere. gets counts the GETs of its files, and signed the
 // requests with a sign-in; while down is set, it drops each request, and
-// while noSizes is, its listings tell no sizes.
+// while noSizes is, its listings tell no sizes. While hold holds a
+// channel, a listing waits for it to close, telling held first.
 type shareServer struct {
 	*httptest.Server
 	fs            xwebdav.FileSystem
 	gets, signed  atomic.Int32
 	down, noSizes atomic.Bool
+	hold          atomic.Pointer[chan struct{}]
+	held          chan struct{}
 }
 
 func newShareServer(t *testing.T, nextcloud bool) *shareServer {
@@ -55,7 +58,7 @@ func newShareServer(t *testing.T, nextcloud bool) *shareServer {
 // holding the same files.
 func newShareServerAt(t *testing.T, prefixes ...string) *shareServer {
 	t.Helper()
-	s := &shareServer{fs: xwebdav.NewMemFS()}
+	s := &shareServer{fs: xwebdav.NewMemFS(), held: make(chan struct{}, 16)}
 	locks := xwebdav.NewMemLS()
 	s.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if s.down.Load() {
@@ -65,6 +68,13 @@ func newShareServerAt(t *testing.T, prefixes ...string) *shareServer {
 		w.Header().Set("Connection", "close")
 		if _, _, ok := r.BasicAuth(); ok {
 			s.signed.Add(1)
+		}
+		if h := s.hold.Load(); h != nil && r.Method == "PROPFIND" {
+			s.held <- struct{}{}
+			select {
+			case <-*h:
+			case <-r.Context().Done():
+			}
 		}
 		i := slices.IndexFunc(prefixes, func(p string) bool { return strings.HasPrefix(r.URL.Path, p+"/") })
 		if i < 0 {
@@ -568,4 +578,43 @@ func TestNetworkShareOffline(t *testing.T) {
 	if _, err := p.Prepare(ctx, gulls); !errors.Is(err, player.ErrOffline) {
 		t.Errorf("Prepare while the share doesn't answer either = %v, want ErrOffline", err)
 	}
+}
+
+// TestNetworkSharePasswordTakenOut keeps no password typed again for a
+// share taken out while the server checked it, as by a reset.
+func TestNetworkSharePasswordTakenOut(t *testing.T) {
+	srv := newShareServer(t, false)
+	srv.put(t, "music/03 Gulls at Noon.flac", testFLAC(t))
+	a, keep := shareApp(t)
+	a.startLocalFiles()
+	addShare(t, a, srv.URL+"/dav/music", "03 Gulls at Noon")
+	id := a.settings.Get().NetworkShares[0].ID
+	release := make(chan struct{})
+	srv.hold.Store(&release)
+	done := make(chan error, 1)
+	go func() { done <- (&LocalFiles{a}).SetSharePassword(shareCtx(t), id, "sesame") }()
+	select {
+	case <-srv.held:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the password wasn't checked")
+	}
+	if _, err := (&Preferences{a}).Reset(); err != nil {
+		t.Fatal(err)
+	}
+	srv.hold.Store(nil)
+	close(release)
+	select {
+	case err := <-done:
+		if !errors.Is(err, errShareTakenOut) {
+			t.Errorf("SetSharePassword of a share taken out meanwhile = %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("SetSharePassword didn't return")
+	}
+	waitLocal(t, "no password kept", func() bool {
+		keep.mu.Lock()
+		defer keep.mu.Unlock()
+		_, ok := keep.kept[shareSecret+id]
+		return !ok
+	}, func() any { return keep.kept })
 }

@@ -371,6 +371,17 @@ func nextcloudFiles(u *url.URL, user string) string {
 	return v.String()
 }
 
+// nextcloudLegacy is Nextcloud's older WebDAV address of the files of the
+// user signed in, remote.php/webdav/, at u.
+func nextcloudLegacy(u *url.URL) string {
+	v, err := url.Parse(nextcloudFiles(u, "x"))
+	if err != nil {
+		return ""
+	}
+	v.Path = strings.TrimSuffix(v.Path, "dav/files/x/") + "webdav/"
+	return v.String()
+}
+
 // checkShare finds the folder at the address the user wrote, as user with
 // password: a WebDAV folder there, or, of a Nextcloud's address, the
 // user's files there. It returns the share to keep, of a new ID. Plain
@@ -397,11 +408,21 @@ func (a *App) checkShare(ctx context.Context, address, user, password string) (s
 	}
 	found, err := try(u.String())
 	kind := settings.ShareWebDAV
-	if (errors.Is(err, webdav.ErrNotWebDAV) || errors.Is(err, webdav.ErrNotFound) || errors.Is(err, webdav.ErrRefused)) &&
-		user != "" && !strings.Contains(u.Path, "/remote.php/") {
-		// A Nextcloud's own address: the user's files there.
-		if addr, nerr := try(nextcloudFiles(u, user)); nerr == nil || !errors.Is(nerr, webdav.ErrNotWebDAV) && !errors.Is(nerr, webdav.ErrNotFound) {
-			found, err = addr, nerr
+	missed := func(err error) bool {
+		return errors.Is(err, webdav.ErrNotWebDAV) || errors.Is(err, webdav.ErrNotFound) || errors.Is(err, webdav.ErrRefused)
+	}
+	if missed(err) && user != "" && !strings.Contains(u.Path, "/remote.php/") {
+		// A Nextcloud's own address: the user's files there, by the user
+		// name, else at its older address, which a sign-in by another
+		// name than the user's ID, as an email, needs.
+		for _, addr := range []string{nextcloudFiles(u, user), nextcloudLegacy(u)} {
+			got, nerr := try(addr)
+			if nerr == nil || !errors.Is(nerr, webdav.ErrNotWebDAV) && !errors.Is(nerr, webdav.ErrNotFound) {
+				found, err = got, nerr
+			}
+			if !missed(nerr) {
+				break
+			}
 		}
 	}
 	if err != nil {

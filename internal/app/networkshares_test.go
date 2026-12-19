@@ -473,3 +473,21 @@ func TestNetworkShareReset(t *testing.T) {
 		t.Error("the password of a share taken out is kept again")
 	}
 }
+
+// TestNextcloudShareByID finds the files of a Nextcloud user who signs in
+// by another name than their ID, as an email, at Nextcloud's older
+// address, which names no user.
+func TestNextcloudShareByID(t *testing.T) {
+	srv := newShareServerAt(t, "/cloud/remote.php/dav/files/u123", "/cloud/remote.php/webdav")
+	srv.put(t, "Music/05 High Water.flac", testFLAC(t))
+	a, _ := shareApp(t)
+	a.startLocalFiles()
+	addShare(t, a, srv.URL+"/cloud", "05 High Water")
+	n := a.settings.Get().NetworkShares[0]
+	if n.Kind != "nextcloud" || n.Address != srv.URL+"/cloud/remote.php/webdav/" {
+		t.Errorf("the share = %+v", n)
+	}
+	if name := n.Name(); name != strings.TrimPrefix(srv.URL, "http://")+"/cloud/alice" {
+		t.Errorf("the share is named %q", name)
+	}
+}

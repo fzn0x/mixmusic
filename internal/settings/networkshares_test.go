@@ -26,7 +26,8 @@ func TestNetworkSharesClean(t *testing.T) {
 		t.Errorf("clean = %+v, want %+v", got, want)
 	}
 	for n, name := range map[NetworkShare]string{ok: "nas.local/dav/music", cloud: "cloud.example.com/alice", want[2]: "192.168.1.10/dav",
-		{Address: "https://nas.local:8443/"}: "nas.local:8443"} {
+		{Address: "https://nas.local:8443/"}: "nas.local:8443",
+		{Kind: ShareNextcloud, Address: "https://cloud.example.com/remote.php/webdav/", User: "bo@example.com"}: "cloud.example.com/bo@example.com"} {
 		if got := n.Name(); got != name {
 			t.Errorf("Name of %s = %q, want %q", n.Address, got, name)
 		}

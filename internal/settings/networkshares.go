@@ -46,6 +46,10 @@ func (n NetworkShare) Name() string {
 	p := strings.Trim(u.Path, "/")
 	if i := strings.Index(p, "remote.php/dav/files/"); n.Kind == ShareNextcloud && i >= 0 {
 		p = p[:i] + p[i+len("remote.php/dav/files/"):]
+	} else if i := strings.Index(p, "remote.php/webdav"); n.Kind == ShareNextcloud && i >= 0 {
+		// Nextcloud's older address of the user's files, which names no
+		// user.
+		p = p[:i] + n.User + p[i+len("remote.php/webdav"):]
 	}
 	if p == "" {
 		return u.Host

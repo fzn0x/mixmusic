@@ -460,7 +460,8 @@ func (s *shell) letGoSeek(cur player.Item, ok, ended, letGo bool) {
 
 // seekFrame keeps the seek between the frames of a window: a seek let go
 // of while the track loaded seeks once it sounds, unless another track
-// plays, it failed, or it moved meanwhile, as Previous starts it over; a
+// plays, it failed, or it went back meanwhile, as Previous starts it over,
+// or on, as it played without frames, the phone locked (seekStray). A
 // seek whose bar the window c built no more in its last pass, as the sheet
 // closed under the finger, ends without seeking. Each window calls it as
 // its view starts.
@@ -475,14 +476,22 @@ func (s *shell) seekFrame(c *ui.Context) {
 		return
 	}
 	cur, ok := s.st.Current()
+	off := s.st.Position - s.seekAt
 	switch {
-	case !ok || cur.UID != s.seekLoad || s.st.Error != "" || s.st.Live || s.st.Loading && s.st.Position != s.seekAt:
+	case !ok || cur.UID != s.seekLoad || s.st.Error != "" || s.st.Live || off < -seekStray || off > 3*seekStray:
 		s.seekLoad, s.seeking = "", false
 	case !s.st.Loading:
 		s.seekLoad, s.seeking = "", false
 		s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
 	}
 }
+
+// seekStray is how far the track may go back from where it stood as a
+// seek let go of while it loaded waits (seekFrame): the engine tells the
+// time it opens the stream again at, less what its output holds, before
+// it sounds, while Previous goes back to the start, at least restartAfter
+// in. Thrice it, on, the track played on without the window's frames.
+const seekStray = time.Second
 
 // seekGrip is what a seek bar tells of the press on it in a frame
 // (holdSeek): h, its own, which ownSeek knows it by; whether a finger or

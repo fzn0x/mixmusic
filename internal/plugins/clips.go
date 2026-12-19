@@ -91,10 +91,20 @@ func (c *ClipSource) Key() string { return c.key }
 func (c *ClipSource) Failed() string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.failed[songKind] != "" {
-		return c.failed[songKind]
+	// A source that still gives one of its kinds of clips is asked.
+	why := ""
+	for kind, fn := range [2]jsFunc{songKind: c.clip, albumKind: c.album} {
+		if fn == nil {
+			continue
+		}
+		if c.failed[kind] == "" {
+			return ""
+		}
+		if why == "" {
+			why = c.failed[kind]
+		}
 	}
-	return c.failed[albumKind]
+	return why
 }
 
 // failedAt tells why MixMusic stopped asking the function of a kind, or ""
@@ -207,8 +217,10 @@ func (c *ClipSource) AlbumClips(ctx context.Context, q app.ClipQuery) ([]app.Cli
 
 // albumRenditions reads a plugin's answer, one rendition or a list of
 // them: those at an https address, of MP4, in H.264 (as "avc1", "avc3" or
-// "h264", also with the parameters of RFC 6381, as "avc1.64001f", which an
-// empty codec is) or HEVC ("hvc1", "hev1", "hevc" or "h265"). A rendition
+// "h264" or "H.264", also with the parameters of RFC 6381, as
+// "avc1.64001f", which an empty codec is) or HEVC ("hvc1", "hev1", "hevc",
+// "h265" or "H.265"; "hev1" is kept apart, as Apple's web views play only
+// "hvc1"). A rendition
 // that isn't one of them is left out, and the answer fails only when none
 // is.
 func albumRenditions(raw string) ([]app.ClipRendition, error) {
@@ -254,13 +266,22 @@ func albumRendition1(r albumRendition) (app.ClipRendition, error) {
 	if r.Type != "" && r.Type != "video/mp4" {
 		return app.ClipRendition{}, fmt.Errorf("its album's clip is %q: MixMusic plays video/mp4 in H.264 or HEVC", r.Type)
 	}
-	family, _, _ := strings.Cut(strings.ToLower(strings.TrimSpace(r.Codec)), ".")
+	name := strings.ToLower(strings.TrimSpace(r.Codec))
+	family, _, _ := strings.Cut(name, ".")
+	switch name {
+	case "h.264":
+		family = "h264"
+	case "h.265":
+		family = "h265"
+	}
 	var codec string
 	switch family {
 	case "", "avc1", "avc3", "h264":
 		codec = "avc1"
-	case "hvc1", "hev1", "hevc", "h265":
+	case "hvc1", "hevc", "h265":
 		codec = "hvc1"
+	case "hev1":
+		codec = "hev1"
 	default:
 		return app.ClipRendition{}, fmt.Errorf("its album's clip is in %q: MixMusic plays H.264 and HEVC", r.Codec)
 	}

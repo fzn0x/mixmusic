@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/grafana/sobek"
+
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 )
@@ -190,6 +192,7 @@ export default function activate(api) {
         case "vp9": return { url: "https://clips.example/a.mp4", codec: "vp9" };
         case "string": return "https://clips.example/a.mp4";
         case "mixed": return [{ url: "http://clips.example/a.mp4" }, { url: "https://clips.example/b.mp4", codec: "vp9" }, { url: "https://clips.example/c.mp4", codec: "avc1.64001f", width: 719.6, height: 404.4, bitrate: 1500000.5 }, { url: "https://clips.example/d.mp4", codec: "hev1.1.6.L93.B0" }];
+        case "spelled": return [{ url: "https://clips.example/a.mp4", codec: "H.264" }, { url: "https://clips.example/b.mp4", codec: "H.265" }, { url: "https://clips.example/c.mp4", codec: "hev1.1.6.L93.B0" }];
         case "allbad": return [{ url: "http://clips.example/a.mp4" }, { url: "https://clips.example/b.mp4", codec: "vp9" }];
       }
     },
@@ -277,11 +280,14 @@ func TestAlbumClipsMixed(t *testing.T) {
 	ask := func(title string) ([]app.ClipRendition, error) {
 		return src.AlbumClips(ctx, app.ClipQuery{Title: title, Album: "Paper"})
 	}
+	if rs, err := ask("spelled"); err != nil || len(rs) != 3 || rs[0].Codec != "avc1" || rs[1].Codec != "hvc1" || rs[2].Codec != "hev1" {
+		t.Errorf("codecs as H.264, H.265 and hev1: %+v, %v", rs, err)
+	}
 	rs, err := ask("mixed")
 	if err != nil || len(rs) != 2 {
 		t.Fatalf("a list with two usable renditions: %+v, %v", rs, err)
 	}
-	if rs[0].URL != "https://clips.example/c.mp4" || rs[0].Codec != "avc1" || rs[0].Width != 720 || rs[0].Height != 404 || rs[0].Bitrate != 1500001 || rs[1].Codec != "hvc1" {
+	if rs[0].URL != "https://clips.example/c.mp4" || rs[0].Codec != "avc1" || rs[0].Width != 720 || rs[0].Height != 404 || rs[0].Bitrate != 1500001 || rs[1].Codec != "hev1" {
 		t.Errorf("the renditions are %+v", rs)
 	}
 	if _, err := ask("allbad"); err == nil || !strings.Contains(err.Error(), "https") {
@@ -299,5 +305,23 @@ func TestAlbumClipsMixed(t *testing.T) {
 	}
 	if src.failedAt(albumKind) == "" || len(h.AlbumClipSources()) != 0 {
 		t.Error("albums' function that failed is asked")
+	}
+	if src.Failed() == "" {
+		t.Error("a source whose every function stopped isn't said to have")
+	}
+}
+
+// TestClipSourceFailedWhenAllStopped says a source failed only once every
+// function it has stopped.
+func TestClipSourceFailedWhenAllStopped(t *testing.T) {
+	stub := func(sobek.Value, ...sobek.Value) (sobek.Value, error) { return nil, nil }
+	c := &ClipSource{clip: stub, album: stub, pl: &plugin{h: &Host{}}}
+	c.failed[albumKind] = "its album service moved"
+	if c.Failed() != "" {
+		t.Errorf("failed with songs' function asked: %q", c.Failed())
+	}
+	c.failed[songKind] = "its song service moved"
+	if c.Failed() != "its song service moved" {
+		t.Errorf("failed with both stopped: %q", c.Failed())
 	}
 }

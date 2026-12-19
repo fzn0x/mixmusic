@@ -1,7 +1,7 @@
 # License
 <!-- docs: group=project order=30 -->
 
-MixMusic is free and open source, under the MIT license or the GNU GPL version 3, whichever you choose; its builds for Windows are under the GPL version 3. Here is what that means, and what else it includes.
+MixMusic is free and open source, under the MIT license or the GNU GPL version 3, whichever you choose; its builds for Windows on x64 are under the GPL version 3. Here is what that means, and what else it includes.
 
 MixMusic's own code is dual-licensed: use it under the
 [MIT license](../LICENSE-MIT) or under the
@@ -50,16 +50,17 @@ ASIO License, or under the GPL, version 3. MixMusic takes the GPL, so the
 package is under the GPL, version 3 only, never the MIT license, as
 [its notice](../internal/audio/asio/LICENSE) says.
 
-- **The builds for Windows** are under the GPL, version 3, as a whole: what
-  you share of them comes with its source code, this repository at the
-  release's tag, under the GPL too.
+- **The builds for Windows on x64** are under the GPL, version 3, as a
+  whole: what you share of them comes with its source code, this
+  repository at the release's tag, under the GPL too.
 - **The source code** stays under both licences but for that package: you
   may take any other file under the MIT license or the GPL, version 3.
 - **Without the package.** Building with the `noasio` tag, as
   `go build -tags noasio` or `GOFLAGS=-tags=noasio bun run build` do,
   leaves it out. Such a build plays on no ASIO driver, and comes under
-  either licence, as the builds for macOS, Linux, Android, iPhone and iPad
-  do, which never include it.
+  either licence, as the builds for Windows on Arm do, which don't include
+  it yet, and those for macOS, Linux, Android, iPhone and iPad, which never
+  do.
 
 ## Parts with licences of their own
 

@@ -93,6 +93,14 @@ func (a *App) shareOnLAN(id string) bool {
 	return ok && c != nil && c.onLAN(context.Background())
 }
 
+// answers reports whether the share answers a look, within shareLooks.
+func (c *shareConn) answers(ctx context.Context) bool {
+	ctx, cancel := context.WithTimeout(ctx, shareLooks)
+	defer cancel()
+	_, err := c.Stat(ctx, "")
+	return err == nil
+}
+
 // errShareDown is why a track of a share that doesn't answer doesn't play.
 var errShareDown = errors.New("can't reach the share")
 
@@ -107,10 +115,10 @@ func fileGoneFromShare() error {
 // doesn't answer, or refuses the sign-in, fails with a player.SourceDown,
 // so that the queue passes over its other tracks the cache doesn't hold;
 // while the network is gone, with player.ErrOffline, but of a share of
-// the local network, as a NAS, which answers without the internet. A
-// share the last scan didn't reach is looked at once: one that answers
-// now plays, and is scanned again, as the timer may be off or wait for
-// the network.
+// the local network, as a NAS, which answers without the internet, once
+// a look finds it answering. A share the last scan didn't reach is looked
+// at once: one that answers now plays, and is scanned again, as the timer
+// may be off or wait for the network.
 func (a *App) prepareShareFile(ctx context.Context, track media.Track) (PlaybackSource, error) {
 	e, ok := a.shareEntry(track.ID)
 	if !ok {
@@ -124,8 +132,15 @@ func (a *App) prepareShareFile(ctx context.Context, track media.Track) (Playback
 	}
 	shareID, _, _ := localfiles.ShareOf(e.Path)
 	c := a.shareConnOf(shareID)
-	if a.offline() && (c == nil || !c.onLAN(ctx)) {
-		return PlaybackSource{}, player.ErrOffline
+	if a.offline() {
+		// Of a share of the local network, one that answers plays: a
+		// laptop away from it skips its tracks quietly, as tracks of
+		// the network's.
+		refused := a.localFiles.ShareProblem(track.ID) == localfiles.ProblemRefused
+		if c == nil || refused || !c.onLAN(ctx) || !c.answers(ctx) {
+			return PlaybackSource{}, player.ErrOffline
+		}
+		return src, nil
 	}
 	problem := a.localFiles.ShareProblem(track.ID)
 	if problem == "" {
@@ -134,10 +149,7 @@ func (a *App) prepareShareFile(ctx context.Context, track media.Track) (Playback
 	// A share that refused the sign-in isn't asked again with the same
 	// password (localfiles.lookAt).
 	if c != nil && problem != localfiles.ProblemRefused {
-		look, cancel := context.WithTimeout(ctx, shareLooks)
-		_, err := c.Stat(look, "")
-		cancel()
-		if err == nil {
+		if c.answers(ctx) {
 			a.scanNetworkFolders([]string{localfiles.ShareRoot(shareID)})
 			return src, nil
 		}

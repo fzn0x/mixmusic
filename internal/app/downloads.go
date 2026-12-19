@@ -294,9 +294,11 @@ func (a *App) offline() bool { return a.online != nil && a.online.Offline() }
 // is on this computer.
 func (a *App) playsOffline(t media.Track) bool {
 	if t.Source == media.SourceFile {
-		// From its file; a network share's, from the offline cache, or
-		// from a share of the local network (#925).
-		return !localfiles.IsShareTrack(t.ID) || a.shareCached(t.ID) || a.shareOnLAN(t.ID)
+		// From its file; a network share's, from the offline cache, or,
+		// while the internet is gone, from a share of the local network
+		// (#925): online, one that fails is the network's, which the
+		// player retries and waits for.
+		return !localfiles.IsShareTrack(t.ID) || a.shareCached(t.ID) || a.offline() && a.shareOnLAN(t.ID)
 	}
 	if apiSource(t.Source) && !a.playsRecording(t) {
 		return a.sourcedOffline(t)

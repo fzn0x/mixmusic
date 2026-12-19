@@ -21,6 +21,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/online"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/webdav"
@@ -248,9 +249,9 @@ func TestNetworkShare(t *testing.T) {
 	if _, err := p.Prepare(ctx, spring); !errors.As(err, &down) || down.Message != locales.ComputerShareUnreachable() || !down.Down(spring) || down.Down(gulls) {
 		t.Errorf("Prepare of the other = %v", err)
 	}
-	// Both play while the internet is gone: the one from the cache, the
-	// other from its share, of the local network, once it answers.
-	if !a.playsOffline(gulls) || !a.playsOffline(spring) {
+	// Online, the other's failures are the network's, which the player
+	// retries, not a file's (TestNetworkShareOffline).
+	if !a.playsOffline(gulls) || a.playsOffline(spring) {
 		t.Errorf("plays offline: the cached track %v, the other %v", a.playsOffline(gulls), a.playsOffline(spring))
 	}
 }
@@ -520,5 +521,33 @@ func TestNetworkSharePlainMixed(t *testing.T) {
 	}
 	if n := srv.signed.Load() - signed; n != 0 {
 		t.Errorf("%d requests went to a name of no local address", n)
+	}
+}
+
+// TestNetworkShareOffline plays a track of a share of the local network,
+// as a NAS, while the internet is gone, once it answers, and skips it
+// quietly, as a stream's, while it doesn't, as away from home.
+func TestNetworkShareOffline(t *testing.T) {
+	srv := newShareServer(t, false)
+	srv.put(t, "music/03 Gulls at Noon.flac", testFLAC(t))
+	a, _ := shareApp(t)
+	a.online = online.New(func(context.Context) error { return errors.New("no network") })
+	a.startLocalFiles()
+	addShare(t, a, srv.URL+"/dav/music", "03 Gulls at Noon")
+	gulls := shareTrack(t, a, "03 Gulls at Noon")
+	ctx := shareCtx(t)
+	if a.online.Check(ctx) || !a.offline() {
+		t.Fatal("the network answers")
+	}
+	if !a.playsOffline(gulls) {
+		t.Error("a track of a share of the local network doesn't play while the internet is gone")
+	}
+	p := &Player{a}
+	if _, err := p.Prepare(ctx, gulls); err != nil {
+		t.Errorf("Prepare while the internet is gone = %v", err)
+	}
+	srv.down.Store(true)
+	if _, err := p.Prepare(ctx, gulls); !errors.Is(err, player.ErrOffline) {
+		t.Errorf("Prepare while the share doesn't answer either = %v, want ErrOffline", err)
 	}
 }

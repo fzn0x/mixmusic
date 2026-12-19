@@ -29,9 +29,11 @@ type fakeShare struct {
 	failRead string
 	opens    atomic.Int32
 	// listed are the folders listed, which items lists as holding what
-	// it says, whatever its paths.
+	// it says, whatever its paths; sizes are the sizes files were opened
+	// with.
 	listed []string
 	items  map[string][]RemoteFile
+	sizes  map[string]int64
 }
 
 type fakeRemote struct {
@@ -115,10 +117,14 @@ func (s *fakeShare) List(_ context.Context, p string) ([]RemoteFile, error) {
 	return out, nil
 }
 
-func (s *fakeShare) Open(_ context.Context, p string, _ int64) (io.ReadSeekCloser, error) {
+func (s *fakeShare) Open(_ context.Context, p string, size int64) (io.ReadSeekCloser, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.opens.Add(1)
+	if s.sizes == nil {
+		s.sizes = map[string]int64{}
+	}
+	s.sizes[p] = size
 	f, ok := s.files[p]
 	switch {
 	case s.down != nil:
@@ -315,7 +321,8 @@ func TestShareProblems(t *testing.T) {
 func TestShareStaysInFolder(t *testing.T) {
 	sh := newShare(map[string]string{"Hill.mp3": "Hill|Bo Lane"})
 	sh.items = map[string][]RemoteFile{"": {
-		{Path: "Hill.mp3", Size: 12, ETag: `"1"`},
+		// Its size untold, it is read to its end.
+		{Path: "Hill.mp3", Size: -1, ETag: `"1"`},
 		{Path: "../secret.mp3", Size: 1},
 		{Path: "a/../../b.mp3", Size: 1},
 		{Path: "Deep/inside.mp3", Size: 1},
@@ -325,6 +332,9 @@ func TestShareStaysInFolder(t *testing.T) {
 	ti.scan(t, root)
 	if got := heldTitles(ti.Index); !slices.Equal(got, []string{"Hill"}) {
 		t.Errorf("the tracks = %q", got)
+	}
+	if size := sh.sizes["Hill.mp3"]; size != -1 {
+		t.Errorf("a file of a size untold was opened as of %d bytes", size)
 	}
 	for _, p := range sh.listed {
 		if p != "" {

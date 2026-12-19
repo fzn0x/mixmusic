@@ -380,7 +380,13 @@ func (x *Index) readShareFile(ctx context.Context, p string, info fs.FileInfo) (
 	if err != nil {
 		return e, false
 	}
-	f, err := sh.Open(ctx, rel, info.Size())
+	// The size the share told, -1 when it told none, which the file
+	// learns as it's read.
+	size := info.Size()
+	if rf, ok := info.Sys().(RemoteFile); ok {
+		size = rf.Size
+	}
+	f, err := sh.Open(ctx, rel, size)
 	if err != nil {
 		return e, false
 	}

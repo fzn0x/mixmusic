@@ -29,8 +29,8 @@ seconds, and again as you open the cast menu: Google Cast devices and FCast
 receivers by mDNS, DLNA renderers by SSDP. A device stays listed for three
 minutes after it was last seen.
 
-On a phone or tablet the cast button is in the now playing sheet, beside
-the sleep timer, and its menu starts with **This phone**. Android finds
+On a phone, tablet or TV the cast button is in the now playing sheet, beside
+the sleep timer, and its menu starts with **This device**. Android finds
 every kind of device. iPhone and iPad find Chromecasts and FCast receivers
 but no DLNA renderers, and ask first to let MixMusic use your local
 network: allow it, or MixMusic finds nothing. The phone serves the music

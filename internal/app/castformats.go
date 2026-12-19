@@ -139,7 +139,7 @@ func castFile(native, rawURL string, server *castServer, name string, plays func
 	file, ok := localfiles.PathOf(media.ID(media.SourceFile, native))
 	f, known := fileFormats[strings.ToLower(filepath.Ext(file))]
 	if !ok || !known {
-		return "", "", errLocalCast
+		return "", "", wordedLater(errLocalCast.Error(), castLocalFilesWords, errLocalCast)
 	}
 	t := plays(f)
 	if t == "" {

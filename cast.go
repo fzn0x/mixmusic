@@ -17,8 +17,8 @@ const roomCast = 40
 // castShown reports whether the player bar shows the cast button: while a
 // cast device, or a computer with MixMusic's remote control on, is on the
 // network, or the player plays on a cast device, or a room of Listen with
-// friends runs or is found. A phone or a tablet casts as a computer does
-// (#1303), but its button is in the now playing sheet only, not the
+// friends runs or is found. A phone, a tablet or a TV casts as a computer
+// does (#1303), but its button is in the now playing sheet only, not the
 // player bar, and it has no rooms: they come to phones later (#893).
 func (s *shell) castShown() bool {
 	if len(s.svc.Player.CastDevices()) > 0 || len(s.a.Remote().Computers()) > 0 || s.roomsShown() {
@@ -28,7 +28,8 @@ func (s *shell) castShown() bool {
 	return on
 }
 
-// castButton chooses where the player's tracks play: on this computer, or
+// castButton chooses where the player's tracks play: on this computer (or
+// this device on a phone, a tablet or a TV), or
 // on a cast device on the network, a Google Cast device, a DLNA or UPnP
 // renderer or an FCast receiver, listed by its name, which tells its room,
 // and its model. Choosing one moves what plays there, from where it
@@ -102,10 +103,8 @@ func (s *shell) followCast() func() {
 }
 
 // castHere is the cast menu's first choice, where the player plays when it
-// plays on no cast device: this computer, or this phone.
+// plays on no cast device: this computer, or this device on a phone, a
+// tablet or a TV (#1401).
 func castHere() string {
-	if onPhone {
-		return locales.CastThisPhone()
-	}
-	return locales.CastThisComputer()
+	return deviceWords(locales.CastThisComputer, locales.CastThisPhone)
 }

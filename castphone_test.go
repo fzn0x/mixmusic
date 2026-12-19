@@ -16,7 +16,7 @@ import (
 )
 
 // TestPhoneCastMenu offers Cast on a phone (#1303): the now playing sheet's
-// cast button lists the devices found, with this phone first, and no rooms.
+// cast button lists the devices found, with this device first, and no rooms.
 func TestPhoneCastMenu(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true
@@ -50,7 +50,7 @@ func TestPhoneCastMenu(t *testing.T) {
 	if err := tt.Click(locales.CastToDevice()); err != nil {
 		t.Fatalf("no cast button in the sheet: %v", err)
 	}
-	want := []string{"This phone", "Bedroom TV · FCast receiver", "Living Room TV · Chromecast", "Study · DLNA renderer"}
+	want := []string{"This device", "Bedroom TV · FCast receiver", "Living Room TV · Chromecast", "Study · DLNA renderer"}
 	if got := tt.Menu(); !slices.Equal(got, want) {
 		t.Errorf("menu %q, want %q", got, want)
 	}

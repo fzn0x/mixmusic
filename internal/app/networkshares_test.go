@@ -399,3 +399,18 @@ func TestNetworkSharePlainRoams(t *testing.T) {
 		t.Error("a share of plain http may go through a proxy")
 	}
 }
+
+// TestNetworkShareNoSizes reads a share whose listings tell no sizes, as
+// some servers' don't: its files are read to their ends, not skipped as
+// empty.
+func TestNetworkShareNoSizes(t *testing.T) {
+	srv := newShareServer(t, false)
+	srv.noSizes.Store(true)
+	srv.put(t, "music/03 Gulls at Noon.flac", testFLAC(t))
+	a, _ := shareApp(t)
+	a.startLocalFiles()
+	addShare(t, a, srv.URL+"/dav/music", "03 Gulls at Noon")
+	if tr := shareTrack(t, a, "03 Gulls at Noon"); tr.DurationMs <= 0 {
+		t.Errorf("the track's length = %d ms", tr.DurationMs)
+	}
+}

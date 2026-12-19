@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 )
@@ -308,17 +309,26 @@ func (c *Client) SavedTracks(ctx context.Context, offset int) ([]media.Track, in
 		return c.gqlSavedTracks(ctx, offset)
 	}
 	var res paging[struct {
-		Track *track `json:"track"`
+		AddedAt string `json:"added_at"`
+		Track   *track `json:"track"`
 	}]
 	q := url.Values{"limit": {strconv.Itoa(pageLimit)}, "offset": {strconv.Itoa(offset)}}
 	if err := c.get(ctx, "/me/tracks", q, &res); err != nil {
 		return nil, 0, err
 	}
-	tracks := make([]*track, len(res.Items))
-	for i, it := range res.Items {
-		tracks[i] = it.Track
+	out := []media.Track{}
+	for _, it := range res.Items {
+		mt, ok := toTrack(it.Track, nil)
+		if !ok {
+			continue
+		}
+		// The time the user saved it, which Spotify tells (#1249).
+		if at, err := time.Parse(time.RFC3339, it.AddedAt); err == nil {
+			mt.Added = at.UnixMilli()
+		}
+		out = append(out, mt)
 	}
-	return toTracks(tracks, nil), res.Total, nil
+	return out, res.Total, nil
 }
 
 // SavedAlbums returns the albums the user saved, all of them: those of a

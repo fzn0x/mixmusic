@@ -190,9 +190,14 @@ func (a *App) openShareFile(ctx context.Context, native string, interrupted func
 	if err != nil {
 		return nil, a.shareFileErr(id, err)
 	}
-	if stream.Long(e.Size) {
-		// Too long to hold whole, as the cache doesn't keep it.
-		f, err := dav.Open(ctx, rel, e.Size)
+	if e.Size <= 0 || stream.Long(e.Size) {
+		// Too long to hold whole, as the cache doesn't keep it, or of a
+		// size the share didn't tell, which may be as long.
+		size := e.Size
+		if size <= 0 {
+			size = -1
+		}
+		f, err := dav.Open(ctx, rel, size)
 		if err != nil {
 			return nil, err
 		}

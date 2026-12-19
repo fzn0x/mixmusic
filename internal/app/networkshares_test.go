@@ -413,8 +413,26 @@ func TestNetworkShareNoSizes(t *testing.T) {
 	a, _ := shareApp(t)
 	a.startLocalFiles()
 	addShare(t, a, srv.URL+"/dav/music", "03 Gulls at Noon")
-	if tr := shareTrack(t, a, "03 Gulls at Noon"); tr.DurationMs <= 0 {
+	tr := shareTrack(t, a, "03 Gulls at Noon")
+	if tr.DurationMs <= 0 {
 		t.Errorf("the track's length = %d ms", tr.DurationMs)
+	}
+	// It plays a part at a time, as it may be too long to hold whole.
+	ctx := shareCtx(t)
+	src, err := (&Player{a}).Prepare(ctx, tr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := a.openNative(ctx, src.URL, func() bool { return false })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	if _, ok := r.(*webdav.File); !ok {
+		t.Errorf("a file of a size untold plays from %T, not a part at a time", r)
+	}
+	if got, err := io.ReadAll(r); err != nil || !bytes.Equal(got, testFLAC(t)) {
+		t.Errorf("read %d bytes, %v", len(got), err)
 	}
 }
 

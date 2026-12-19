@@ -40709,15 +40709,15 @@ func (msgs Messages) PhoneMusicSettingsGroup() string {
 // PhoneNotifyEpisodesAbout says "Tell of each show you follow that has a new episode. MixMusic checks while it is open or playing, not once the system…"
 // in the language the app shows.
 //
-// Under New episodes, in Settings › Playback › Notifications on a phone
-// or a tablet.
+// Under New episodes, in Settings › Playback › Notifications on a
+// phone, a tablet or a TV.
 func PhoneNotifyEpisodesAbout() string { return In(i18n.Locale()).PhoneNotifyEpisodesAbout() }
 
 // PhoneNotifyEpisodesAbout says "Tell of each show you follow that has a new episode. MixMusic checks while it is open or playing, not once the system…"
 // in the language of msgs.
 //
-// Under New episodes, in Settings › Playback › Notifications on a phone
-// or a tablet.
+// Under New episodes, in Settings › Playback › Notifications on a
+// phone, a tablet or a TV.
 func (msgs Messages) PhoneNotifyEpisodesAbout() string {
 	return Catalog.Format(msgs.locale, "phoneNotifyEpisodesAbout", nil)
 }
@@ -40741,7 +40741,7 @@ func (msgs Messages) PhoneNotifyGroup() string {
 // PhoneNotifyRefused says "The system doesn't let MixMusic show notifications. Allow them in its settings for MixMusic, then turn this on again."
 // in the language the app shows.
 //
-// Toast, on a phone or a tablet, after the user turned on a switch of
+// Toast, on a phone, a tablet or a TV, after the user turned on a switch of
 // Settings › Playback › Notifications and the system refused
 // notifications; the switch turns back off.
 func PhoneNotifyRefused() string { return In(i18n.Locale()).PhoneNotifyRefused() }
@@ -40749,7 +40749,7 @@ func PhoneNotifyRefused() string { return In(i18n.Locale()).PhoneNotifyRefused()
 // PhoneNotifyRefused says "The system doesn't let MixMusic show notifications. Allow them in its settings for MixMusic, then turn this on again."
 // in the language of msgs.
 //
-// Toast, on a phone or a tablet, after the user turned on a switch of
+// Toast, on a phone, a tablet or a TV, after the user turned on a switch of
 // Settings › Playback › Notifications and the system refused
 // notifications; the switch turns back off.
 func (msgs Messages) PhoneNotifyRefused() string {

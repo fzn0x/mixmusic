@@ -22,7 +22,7 @@ var allowNotifications = func(s *shell) error { return s.svc.Preferences.AllowNo
 // (#1401). Its track starts show in the media notification; likes from
 // outside the app come from global shortcuts, songs named in the
 // background from the tray or a global shortcut, and requests from rooms,
-// none of which a phone has.
+// none of which a phone has, and download checks skip phones.
 func (s *shell) phoneNoticeSettings(c *ui.Context) {
 	if !onPhone {
 		return

@@ -12810,7 +12810,7 @@
   },
   "phoneNotifyEpisodesAbout": "Tell of each show you follow that has a new episode. MixMusic checks while it is open or playing, not once the system has closed it.",
   "@phoneNotifyEpisodesAbout": {
-    "description": "Under New episodes, in Settings › Playback › Notifications on a phone or a tablet."
+    "description": "Under New episodes, in Settings › Playback › Notifications on a phone, a tablet or a TV."
   },
   "phoneNotifyGroup": "Notifications",
   "@phoneNotifyGroup": {
@@ -12818,7 +12818,7 @@
   },
   "phoneNotifyRefused": "The system doesn't let MixMusic show notifications. Allow them in its settings for MixMusic, then turn this on again.",
   "@phoneNotifyRefused": {
-    "description": "Toast, on a phone or a tablet, after the user turned on a switch of Settings › Playback › Notifications and the system refused notifications; the switch turns back off."
+    "description": "Toast, on a phone, a tablet or a TV, after the user turned on a switch of Settings › Playback › Notifications and the system refused notifications; the switch turns back off."
   },
   "phonePageBusy": "Another phone is pairing with {name}. Try again in a moment.",
   "@phonePageBusy": {

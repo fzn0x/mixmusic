@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/egoist/mygo"
 
@@ -257,6 +258,24 @@ func TestMoveToAlbum(t *testing.T) {
 	until(t, s, tt, "the move", func() bool { return tt.HasText("Moved Paper Kites to Odds and Ends") })
 	if got := fileTags(t, filepath.Join(music, "Ada Field", "Kites", "01.flac")); got.Album != "Odds and Ends" {
 		t.Errorf("the song holds %+v", got)
+	}
+}
+
+// TestSentenceOfKeepsLetters has a sentence of any language take its
+// capital on its first letter, whole, never cutting a character of more
+// than one byte (#1401).
+func TestSentenceOfKeepsLetters(t *testing.T) {
+	for in, want := range map[string]string{
+		"the album is gone":   "The album is gone.",
+		"альбом больше нет":   "Альбом больше нет.",
+		"アルバムはもうありません":        "アルバムはもうありません.",
+		"άλμπουμ δεν υπάρχει": "Άλμπουμ δεν υπάρχει.",
+		"":                    "",
+	} {
+		got := sentenceOf(in)
+		if got != want || !utf8.ValidString(got) {
+			t.Errorf("sentenceOf(%q) = %q, want %q", in, got, want)
+		}
 	}
 }
 

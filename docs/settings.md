@@ -501,7 +501,7 @@ To be named, a translator adds `"@@x-translators": ["Name"]` after `"@@locale"` 
 
 #### Memory use
 
-- **Record memory use**, for a report of MixMusic taking too much memory: while it's on, MixMusic writes how it uses its memory to `memory.log` in [the logs folder](data-and-privacy.md#the-logs-folder) each minute, and saves a heap profile there once it passes 1 GB. It's off again at the next start.
+- **Record memory use**, for a report of MixMusic taking too much memory: while it's on, MixMusic writes how it uses its memory to `memory.log` in [the logs folder](data-and-privacy.md#the-logs-folder) each minute, and saves a heap profile there once it passes 1 GB. It's off again at the next start. A phone, a tablet or a TV, which can't open the folder, saves `memory.log` with **save the memory log**, there while it records and after, under **Memory log**.
 - **save a heap profile** saves one at once; on a phone it then asks where to save it, and **save the memory log** does the same for `memory.log`.
 
 #### Updates

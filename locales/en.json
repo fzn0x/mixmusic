@@ -11501,6 +11501,10 @@
     "description": "Settings › About › Memory use: what Heap profile does, under its title, on a phone, a tablet or a TV, which have no logs folder to open."
   },
   "memoryHeapTitle": "Heap profile",
+  "memoryNoLog": "No memory use was recorded: turn on Record memory use, and save its log once the problem shows",
+  "@memoryNoLog": {
+    "description": "Notice on a phone, a tablet or a TV when save the memory log finds no memory.log: memory use was never recorded, or its log went."
+  },
   "memoryOpenLogs": "open logs folder",
   "memoryRecordAbout": "Writes how MixMusic uses its memory to memory.log in the logs folder, once a minute, and saves a heap profile there once it passes 1 GB, for a report of a problem. They hold only how MixMusic uses its memory, nothing of your music or accounts. It's off again at the next start.",
   "@memoryRecordAbout": {
@@ -11515,6 +11519,14 @@
   "memorySaveLog": "save the memory log",
   "@memorySaveLog": {
     "description": "The button, on a phone, under Settings › About › Memory use › Heap profile, that hands memory.log to the system save picker; phones can not open the logs folder."
+  },
+  "memorySaveLogAbout": "The log that recording memory use left, for a report of a problem. It holds only how MixMusic uses its memory, nothing of your music or accounts.",
+  "@memorySaveLogAbout": {
+    "description": "Under memorySaveLogTitle in Settings › About › Memory use on a phone, a tablet or a TV, shown while memory use isn't being recorded: its button, memorySaveLog, hands memory.log to the system's save picker."
+  },
+  "memorySaveLogTitle": "Memory log",
+  "@memorySaveLogTitle": {
+    "description": "Title of a row of Settings › About › Memory use on a phone, a tablet or a TV, shown while memory use isn't being recorded, whose button saves the log a recording left."
   },
   "memorySaved": "Saved {name} in the logs folder",
   "@memorySaved": {

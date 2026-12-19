@@ -22,6 +22,8 @@ import (
 const (
 	// memoryName is the file of the lines of memory use.
 	memoryName = "memory.log"
+	// MemoryLogName is memoryName, for the code that saves the file.
+	MemoryLogName = memoryName
 	// maxMemorySize is the size at which memory.log starts anew, as a
 	// recording starts: some two weeks of lines.
 	maxMemorySize = 1 << 20

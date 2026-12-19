@@ -36754,6 +36754,22 @@ func (msgs Messages) MemoryHeapTitle() string {
 	return Catalog.Format(msgs.locale, "memoryHeapTitle", nil)
 }
 
+// MemoryNoLog says "No memory use was recorded: turn on Record memory use, and save its log once the problem shows"
+// in the language the app shows.
+//
+// Notice on a phone, a tablet or a TV when save the memory log finds no
+// memory.log: memory use was never recorded, or its log went.
+func MemoryNoLog() string { return In(i18n.Locale()).MemoryNoLog() }
+
+// MemoryNoLog says "No memory use was recorded: turn on Record memory use, and save its log once the problem shows"
+// in the language of msgs.
+//
+// Notice on a phone, a tablet or a TV when save the memory log finds no
+// memory.log: memory use was never recorded, or its log went.
+func (msgs Messages) MemoryNoLog() string {
+	return Catalog.Format(msgs.locale, "memoryNoLog", nil)
+}
+
 // MemoryOpenLogs says "open logs folder"
 // in the language the app shows.
 func MemoryOpenLogs() string { return In(i18n.Locale()).MemoryOpenLogs() }
@@ -36832,6 +36848,42 @@ func MemorySaveLog() string { return In(i18n.Locale()).MemorySaveLog() }
 // open the logs folder.
 func (msgs Messages) MemorySaveLog() string {
 	return Catalog.Format(msgs.locale, "memorySaveLog", nil)
+}
+
+// MemorySaveLogAbout says "The log that recording memory use left, for a report of a problem. It holds only how MixMusic uses its memory, nothin…"
+// in the language the app shows.
+//
+// Under memorySaveLogTitle in Settings › About › Memory use on a phone,
+// a tablet or a TV, shown while memory use isn't being recorded: its
+// button, memorySaveLog, hands memory.log to the system's save picker.
+func MemorySaveLogAbout() string { return In(i18n.Locale()).MemorySaveLogAbout() }
+
+// MemorySaveLogAbout says "The log that recording memory use left, for a report of a problem. It holds only how MixMusic uses its memory, nothin…"
+// in the language of msgs.
+//
+// Under memorySaveLogTitle in Settings › About › Memory use on a phone,
+// a tablet or a TV, shown while memory use isn't being recorded: its
+// button, memorySaveLog, hands memory.log to the system's save picker.
+func (msgs Messages) MemorySaveLogAbout() string {
+	return Catalog.Format(msgs.locale, "memorySaveLogAbout", nil)
+}
+
+// MemorySaveLogTitle says "Memory log"
+// in the language the app shows.
+//
+// Title of a row of Settings › About › Memory use on a phone, a tablet
+// or a TV, shown while memory use isn't being recorded, whose button saves
+// the log a recording left.
+func MemorySaveLogTitle() string { return In(i18n.Locale()).MemorySaveLogTitle() }
+
+// MemorySaveLogTitle says "Memory log"
+// in the language of msgs.
+//
+// Title of a row of Settings › About › Memory use on a phone, a tablet
+// or a TV, shown while memory use isn't being recorded, whose button saves
+// the log a recording left.
+func (msgs Messages) MemorySaveLogTitle() string {
+	return Catalog.Format(msgs.locale, "memorySaveLogTitle", nil)
 }
 
 // MemorySaved says "Saved {name} in the logs folder"

@@ -2,8 +2,11 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io/fs"
 	"net/url"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -55,7 +58,13 @@ func (s *System) SaveLogCopy(name string) (string, error) {
 		return "", errNoLogs
 	}
 	name = filepath.Base(name)
-	return saveCopy(filepath.Join(s.a.opts.LogsDir, name), name)
+	path := filepath.Join(s.a.opts.LogsDir, name)
+	if name == diag.MemoryLogName {
+		if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
+			return "", errNoMemoryLog
+		}
+	}
+	return saveCopy(path, name)
 }
 
 // LastCrash returns the name of the crash report of the run before, when

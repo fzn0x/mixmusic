@@ -26,6 +26,16 @@ func (s *shell) memorySettings(c *ui.Context) {
 			}
 		}, "memory ram heap profile leak usage report problem")
 		if !sys.RecordingMemory() {
+			// Recording stops at the next start, or by the switch, but a
+			// report still asks a phone for the memory.log it left, which
+			// its folder keeps out of reach (#1418).
+			if !opensFolders() {
+				s.row(c, locales.MemorySaveLogTitle(), locales.MemorySaveLogAbout(), func() {
+					if s.button(c, "memory-save-left-log", locales.MemorySaveLog(), false).Clicked() {
+						s.saveLogCopy("memory.log")
+					}
+				}, "memory log save report")
+			}
 			return
 		}
 		s.row(c, locales.MemoryHeapTitle(), deviceWords(locales.MemoryHeapAbout, locales.MemoryHeapAboutDevice), func() {

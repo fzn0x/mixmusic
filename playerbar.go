@@ -375,11 +375,13 @@ func pulses(st player.State) bool { return st.Buffering || st.Waiting && st.Will
 
 // progress shows where the track is, and seeks once the user lets go. A
 // live stream shows that it is, in place of a time and a length, and has
-// no seeking; nor has a track that loads, as it can't be paused either.
+// no seeking; nor has a track that loads, as it can't be paused either,
+// but on a phone, a tablet or a TV, a drag the load came in the middle of
+// seeks once it sounds (holdSeek, seekWaits).
 func (s *shell) progress(c *ui.Context) {
 	k := &s.lk
 	if s.st.Live {
-		s.seeking = false
+		s.seeking, s.seekLoad = false, ""
 		ui.Row(c).Direction(ui.LeftToRight).Gap(8).FillWidth().MaxWidth(640).Children(func() {
 			ui.Text(c, k.sentence(locales.PlayerLive())).FontSize(k.captionSize()).TextColor(k.accent).Width(44).TextAlign(ui.End)
 			edge := 1.0
@@ -404,12 +406,42 @@ func (s *shell) progress(c *ui.Context) {
 			Label(locales.PlayerSeek())
 		held := holdSeek(seek, &s.seekPin, !ok, s.st.Loading)
 		grabbed := s.dragLoop(c, seek, held, dur, s.seekTo)
-		if ok && !held && !grabbed && (s.seeking || seek.Changed()) {
+		waits := s.seekWaits(cur, ok, held, grabbed)
+		if ok && !held && !grabbed && !waits && (s.seeking || seek.Changed()) {
 			s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
 		}
-		s.seeking = held
+		s.seeking = held || waits
 		ui.Text(c, clockLength(dur)).FontSize(k.captionSize()).TextColor(k.muted).FontFeatures("tnum").Width(44)
 	})
+}
+
+// seekWaits reports whether the seek bar, let go of on a phone, a tablet
+// or a TV while the track that plays, cur if ok, loads again, holds where
+// the finger let go until the track sounds, to seek there then: the player
+// moves no track that loads (#1222). held tells that a finger drags the
+// bar, and grabbed that it let go of a handle of the loop. Another track,
+// or the track failing, drops the seek.
+func (s *shell) seekWaits(cur player.Item, ok, held, grabbed bool) bool {
+	switch {
+	case held || grabbed || !onPhone || !ok:
+		s.seekLoad = ""
+		return false
+	case s.seeking && s.st.Loading && s.seekLoad == "":
+		s.seekLoad = cur.UID
+	}
+	switch {
+	case s.seekLoad == "":
+		return false
+	case cur.UID != s.seekLoad || s.st.Error != "":
+		// Nothing for the bar to seek.
+		s.seekLoad, s.seeking = "", false
+		return false
+	case s.st.Loading:
+		return true
+	}
+	// It sounds: s.seeking still set, the bar seeks.
+	s.seekLoad = ""
+	return false
 }
 
 // holdSeek disables seek bar sl while no track plays (none) or the track
@@ -427,20 +459,29 @@ func (s *shell) progress(c *ui.Context) {
 //     weighs each move from where it went down, so a finger dragging back
 //     over there, a little up or down, went to the page or the sheet, which
 //     ended the drag, and the bar went back to where the track played.
+//   - A drag goes on while the track loads again, as when its stream broke
+//     off: disabled, the bar let go of the finger (#1222). A finger that
+//     went down while the track loaded drags nothing until it sounds, as a
+//     track that loads doesn't move.
 func holdSeek(sl ui.Element, pin *ui.Point, none, loading bool) bool {
 	dx, dy, held := sl.Dragged()
-	sl.Disabled(none || loading)
 	if !onPhone {
+		sl.Disabled(none || loading)
 		return held
 	}
 	h := ui.Local(sl, "hold", func() seekHold { return seekHold{} })
-	if !held {
+	switch {
+	case !held:
 		*h = seekHold{}
+	case !none && !loading:
+		h.live = true
 	}
+	held = held && h.live
 	if held && !h.across {
 		h.x, h.y = h.x+dx, h.y+dy
 		h.across = h.x*h.x+h.y*h.y >= touchSlop*touchSlop && abs32(h.x) > abs32(h.y)
 	}
+	sl.Disabled(none || loading && !held)
 	*pin = ui.Point{}
 	axis := ui.Horizontal
 	if held && h.across {
@@ -451,8 +492,10 @@ func holdSeek(sl ui.Element, pin *ui.Point, none, loading bool) bool {
 }
 
 // seekHold is what a seek bar keeps of the finger pressing it (holdSeek):
-// how far it went until it went across.
+// whether the bar took presses since it went down, and how far it went
+// until it went across.
 type seekHold struct {
+	live   bool
 	x, y   float32
 	across bool
 }

@@ -221,9 +221,12 @@ type shell struct {
 	queueList   ui.ListState
 	// seeking and seekTo are the seek bar while the user drags it, and
 	// seekPin its offset as a Draggable, which never moves (holdSeek).
-	seeking bool
-	seekTo  float64
-	seekPin ui.Point
+	// seekLoad is the queue entry whose load the bar, let go of, waits for
+	// to seek (seekWaits).
+	seeking  bool
+	seekTo   float64
+	seekPin  ui.Point
+	seekLoad string
 	// loopDrag is the loop's handle dragged on a seek bar (abloop.go).
 	loopDrag loopDrag
 	volume   float64

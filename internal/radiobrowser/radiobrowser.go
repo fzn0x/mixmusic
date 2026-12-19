@@ -192,8 +192,8 @@ func ServersOverHTTP(ctx context.Context, client *http.Client, url, userAgent st
 	var out []string
 	seen := map[string]bool{}
 	for _, e := range list {
-		n := strings.TrimSuffix(strings.ToLower(strings.TrimSpace(e.Name)), ".")
-		if strings.HasSuffix(n, ".api.radio-browser.info") && !seen[n] {
+		n, ok := serverName(e.Name)
+		if ok && !seen[n] {
 			seen[n] = true
 			out = append(out, "https://"+n)
 		}
@@ -222,8 +222,8 @@ func lookupServers(ctx context.Context, r resolver) ([]string, error) {
 			continue
 		}
 		for _, n := range names {
-			n = strings.TrimSuffix(strings.ToLower(n), ".")
-			if strings.HasSuffix(n, ".api.radio-browser.info") && !seen[n] {
+			n, ok := serverName(n)
+			if ok && !seen[n] {
 				seen[n] = true
 				out = append(out, "https://"+n)
 			}
@@ -441,4 +441,23 @@ func shuffled(s []string) []string {
 	out := append([]string(nil), s...)
 	rand.Shuffle(len(out), func(i, j int) { out[i], out[j] = out[j], out[i] })
 	return out
+}
+
+// serverName reads the name of a server of the directory: a host of
+// letters, digits, dots and hyphens under api.radio-browser.info, in lower
+// case without its last dot. Nothing else is asked, whatever a lookup or a
+// list says: a name with a slash or an at sign would name another host.
+func serverName(n string) (string, bool) {
+	const suffix = ".api.radio-browser.info"
+	n = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(n)), ".")
+	host, ok := strings.CutSuffix(n, suffix)
+	if !ok || host == "" {
+		return "", false
+	}
+	for _, c := range host {
+		if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-' || c == '.') {
+			return "", false
+		}
+	}
+	return n, true
 }

@@ -186,7 +186,7 @@ func TestLookupServersFindsTheDirectorysServersByDNS(t *testing.T) {
 	r := fakeResolver{hosts: []string{"1.1.1.1", "2.2.2.2", "3.3.3.3", "4.4.4.4"}, names: map[string][]string{
 		"1.1.1.1": {"de1.api.radio-browser.info."},
 		"2.2.2.2": {"FR1.api.radio-browser.info."},
-		"3.3.3.3": {"evil.example.com."},
+		"3.3.3.3": {"evil.example.com.", "evil.com/.api.radio-browser.info.", "a@b.api.radio-browser.info", ".api.radio-browser.info"},
 		// 4.4.4.4 has no name.
 	}}
 	got, err := lookupServers(context.Background(), r)
@@ -211,7 +211,7 @@ func TestServersOverHTTPTakesOnlyTheDirectorysNames(t *testing.T) {
 	var ua string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ua = r.Header.Get("User-Agent")
-		w.Write([]byte(`[{"ip":"1.1.1.1","name":"de1.api.radio-browser.info"},{"ip":"2.2.2.2","name":"EVIL.example.com"},{"ip":"3.3.3.3","name":"fr1.api.radio-browser.info."},{"ip":"1.1.1.1","name":"de1.api.radio-browser.info"}]`))
+		w.Write([]byte(`[{"ip":"1.1.1.1","name":"de1.api.radio-browser.info"},{"ip":"2.2.2.2","name":"EVIL.example.com"},{"ip":"3.3.3.3","name":"fr1.api.radio-browser.info."},{"name":"evil.com/.api.radio-browser.info"},{"name":"x:80@evil.com#.api.radio-browser.info"},{"ip":"1.1.1.1","name":"de1.api.radio-browser.info"}]`))
 	}))
 	defer srv.Close()
 	got, err := ServersOverHTTP(context.Background(), srv.Client(), srv.URL, "MixMusic/test")

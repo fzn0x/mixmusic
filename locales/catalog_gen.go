@@ -20248,6 +20248,22 @@ func (msgs Messages) ErrorListenBrainzNotServer() string {
 	return Catalog.Format(msgs.locale, "errorListenBrainzNotServer", nil)
 }
 
+// ErrorLocalFilesAlreadyOnAlbum says "the song is on that album already"
+// in the language the app shows.
+//
+// Why Move to album can't move a song: it is on the chosen album already.
+// Shown as a sentence, its first letter capitalized.
+func ErrorLocalFilesAlreadyOnAlbum() string { return In(i18n.Locale()).ErrorLocalFilesAlreadyOnAlbum() }
+
+// ErrorLocalFilesAlreadyOnAlbum says "the song is on that album already"
+// in the language of msgs.
+//
+// Why Move to album can't move a song: it is on the chosen album already.
+// Shown as a sentence, its first letter capitalized.
+func (msgs Messages) ErrorLocalFilesAlreadyOnAlbum() string {
+	return Catalog.Format(msgs.locale, "errorLocalFilesAlreadyOnAlbum", nil)
+}
+
 // ErrorLocalFilesCantWatch says "this system doesn't tell of changes to folders"
 // in the language the app shows.
 //
@@ -29689,15 +29705,17 @@ func (msgs Messages) ListenBrainzSettingsYourServer() string {
 // LocalAlbumGone says "this album is no longer on this computer"
 // in the language the app shows.
 //
-// Why an album of the music on this computer doesn't open: its files went.
-// Shown as a sentence, its first letter capitalized.
+// Why an album of the music on this computer doesn't open, or Move to album
+// can't take a song into it: its files went. On a computer. Shown as a
+// sentence, its first letter capitalized.
 func LocalAlbumGone() string { return In(i18n.Locale()).LocalAlbumGone() }
 
 // LocalAlbumGone says "this album is no longer on this computer"
 // in the language of msgs.
 //
-// Why an album of the music on this computer doesn't open: its files went.
-// Shown as a sentence, its first letter capitalized.
+// Why an album of the music on this computer doesn't open, or Move to album
+// can't take a song into it: its files went. On a computer. Shown as a
+// sentence, its first letter capitalized.
 func (msgs Messages) LocalAlbumGone() string {
 	return Catalog.Format(msgs.locale, "localAlbumGone", nil)
 }
@@ -29705,17 +29723,17 @@ func (msgs Messages) LocalAlbumGone() string {
 // LocalAlbumGoneDevice says "this album is no longer on this device"
 // in the language the app shows.
 //
-// Why an album of the music on this device doesn't open, on a phone or a
-// tablet: its files went. Shown as a sentence, its first letter
-// capitalized.
+// Why an album of the music on this device doesn't open, or Move to album
+// can't take a song into it: its files went. On a phone, a tablet or a TV.
+// Shown as a sentence, its first letter capitalized.
 func LocalAlbumGoneDevice() string { return In(i18n.Locale()).LocalAlbumGoneDevice() }
 
 // LocalAlbumGoneDevice says "this album is no longer on this device"
 // in the language of msgs.
 //
-// Why an album of the music on this device doesn't open, on a phone or a
-// tablet: its files went. Shown as a sentence, its first letter
-// capitalized.
+// Why an album of the music on this device doesn't open, or Move to album
+// can't take a song into it: its files went. On a phone, a tablet or a TV.
+// Shown as a sentence, its first letter capitalized.
 func (msgs Messages) LocalAlbumGoneDevice() string {
 	return Catalog.Format(msgs.locale, "localAlbumGoneDevice", nil)
 }

@@ -735,7 +735,8 @@ func (c *Catalog) related(ctx context.Context, track media.Track, fresh bool) ([
 }
 
 // localAlbumGone and localArtistGone say why a local album or artist
-// doesn't open, naming the phone or tablet, or the computer, its files
+// doesn't open (and, for the album, why Move to album can't take a song
+// into it), naming the phone or tablet, or the computer, its files
 // were on.
 func localAlbumGone() string {
 	if onPhone {

@@ -401,9 +401,8 @@ func (s *shell) progress(c *ui.Context) {
 		ui.Text(c, clock(time.Duration(s.seekTo*float64(time.Second)))).FontSize(k.captionSize()).TextColor(k.muted).
 			FontFeatures("tnum").Width(44).TextAlign(ui.End)
 		seek := s.seekSlider(c, &s.seekTo, max(dur.Seconds(), 1)).Grow(1).MinWidth(0).KeepFocus().
-			Label(locales.PlayerSeek()).Disabled(!ok || s.st.Loading)
-		pinAcross(seek, &s.seekPin)
-		_, _, held := seek.Dragged()
+			Label(locales.PlayerSeek())
+		held := holdSeek(seek, &s.seekPin, !ok, s.st.Loading)
 		grabbed := s.dragLoop(c, seek, held, dur, s.seekTo)
 		if ok && !held && !grabbed && (s.seeking || seek.Changed()) {
 			s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
@@ -413,22 +412,54 @@ func (s *shell) progress(c *ui.Context) {
 	})
 }
 
-// pinAcross keeps a finger dragging slider sl on it, on a phone, a tablet or
-// a TV (onPhone), rather than on the sheet or pages around it: the now
-// playing sheet's pages slide across (#1038), and its panel and scroll view
-// drag vertically. A slider sets flagDraggable with no dragRec, so
-// draggableAlong skips it and an ancestor Draggable takes the press unless
-// pinAcross registers both axes; and a Horizontal-only dragRec made
-// dragsPress(Vertical) return false, handing vertical drift to an ancestor
-// Scroll (#1222). As a Draggable on both axes that never moves, at pin, the
-// slider stays that innermost one and follows the finger.
-func pinAcross(sl ui.Element, pin *ui.Point) {
+// holdSeek disables seek bar sl while no track plays (none) or the track
+// loads, and reports whether the pointer or a finger drags it. On a phone,
+// a tablet or a TV, the finger that drags it keeps it:
+//
+//   - Past the slop, a finger drags the innermost Draggable along its way,
+//     and a slider is none, so the now playing sheet's pages took the finger
+//     from the seek bar and slid to the lyrics (#1038). As a Draggable that
+//     never moves, at pin, the slider is that innermost one.
+//   - It is one across, at first, so that a finger going up or down from
+//     it scrolls the page, or takes the sheet down. Once the finger went
+//     across, past the slop, it is one both ways, as Android's seek bars
+//     hold the finger that drags them (#1222): until a finger pans, MyGo
+//     weighs each move from where it went down, so a finger dragging back
+//     over there, a little up or down, went to the page or the sheet, which
+//     ended the drag, and the bar went back to where the track played.
+func holdSeek(sl ui.Element, pin *ui.Point, none, loading bool) bool {
+	dx, dy, held := sl.Dragged()
+	sl.Disabled(none || loading)
 	if !onPhone {
-		return
+		return held
+	}
+	h := ui.Local(sl, "hold", func() seekHold { return seekHold{} })
+	if !held {
+		*h = seekHold{}
+	}
+	if held && !h.across {
+		h.x, h.y = h.x+dx, h.y+dy
+		h.across = h.x*h.x+h.y*h.y >= touchSlop*touchSlop && abs32(h.x) > abs32(h.y)
 	}
 	*pin = ui.Point{}
-	sl.Draggable(pin, ui.DraggableOptions{Axis: ui.Horizontal | ui.Vertical, Bounds: &ui.Rect{}, Rigid: true})
+	axis := ui.Horizontal
+	if held && h.across {
+		axis |= ui.Vertical
+	}
+	sl.Draggable(pin, ui.DraggableOptions{Axis: axis, Bounds: &ui.Rect{}, Rigid: true})
+	return held
 }
+
+// seekHold is what a seek bar keeps of the finger pressing it (holdSeek):
+// how far it went until it went across.
+type seekHold struct {
+	x, y   float32
+	across bool
+}
+
+// touchSlop is how far a finger moves, in DIPs, before MyGo pans or drags
+// what is under it, rather than press it: its own touchSlop.
+const touchSlop = 8
 
 // playerSide is the buttons at the end of the player bar, in the order the
 // user put them in (barShown), but for the private session's mark, which

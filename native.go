@@ -220,7 +220,7 @@ type shell struct {
 	searchAway  ui.Handle
 	queueList   ui.ListState
 	// seeking and seekTo are the seek bar while the user drags it, and
-	// seekPin its offset as a Draggable, which never moves (pinAcross).
+	// seekPin its offset as a Draggable, which never moves (holdSeek).
 	seeking bool
 	seekTo  float64
 	seekPin ui.Point

@@ -196,10 +196,13 @@
   which MyGo's `Network` sets in `watchNetwork`, says the system has no
   network (on Linux, while there's no default route). Before a scan,
   each folder is looked at (`os.Stat`) beside the index's work, for 5
-  seconds at most (`probeFor`): only those that answer are scanned, and
-  one whose look hasn't returned, as behind a hard NFS mount gone quiet,
-  isn't looked at again until it does, so the index's work, which the
-  scan holds, never waits on it. The scan is `Index.ScanSome`: it walks
+  seconds at most (`probeFor`): only those that answer are scanned. One
+  whose look hasn't returned, as behind a hard NFS mount already gone
+  quiet at the tick, isn't looked at again until it does, so the index's
+  work, which the scan holds, doesn't wait on it; one whose look returns
+  late, as a server waking slowly, is scanned then (`scanLate`). A server
+  that goes quiet during a scan still holds the index's work until its
+  calls return, as it does for a rescan. The scan is `Index.ScanSome`: it walks
   only the folders asked for, and keeps the others, their files, why one
   can't be read and the files found gone, as the last scan found them, so
   no local disk wakes every 15 minutes; one that finds nothing changed

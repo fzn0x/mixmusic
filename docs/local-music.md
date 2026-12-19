@@ -52,8 +52,9 @@ minutes, or Off. Like a rescan, it reads only the files that changed,
 and only in the folders on a network drive, so the drives of this
 computer aren't woken. It waits while your system says it has no
 network: on Linux, that's while there's no default route, as on a
-network without a gateway. A folder whose server doesn't answer within 5
-seconds is left for the next time. A folder on a network drive that
+network without a gateway. A folder whose server takes longer than 5
+seconds to answer, as one waking up, is read once it answers, and the
+library doesn't wait on one that doesn't. A folder on a network drive that
 wasn't there as MixMusic started, or as you added it, as when its server
 was off, is read within 30 seconds of its return; one that goes away
 later is read again at its next timed scan. Hidden folders, whose names start with a dot, are passed

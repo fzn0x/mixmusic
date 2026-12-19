@@ -68,6 +68,7 @@ func (s *shell) homePage(c *ui.Context) {
 		ui.Row(c).Justify(ui.End).Margin(0, 0, 16).Children(func() {
 			if s.button(c, "home-edit", locales.HomeEditButton(), false).Clicked() {
 				s.home.editing = true
+				s.pageScrolled().Y = 0
 			}
 		})
 		if !s.set.HideHomeTiles {

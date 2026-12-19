@@ -193,10 +193,11 @@ func (s *shell) hideButton(c *ui.Context, a arrangement, e settings.Arranged) {
 // the user can only hide.
 func (s *shell) arrangeFixedRow(c *ui.Context, a arrangement, e settings.Arranged, label string, sub []string) {
 	k := &s.lk
-	row := ui.Row(c.Key(a.list + "-row-" + e.Key)).Height(rowHeight(sub)).PaddingStart(16).PaddingEnd(8).Gap(12).Radius(k.radiusSm).
+	padStart, gap, leadW := arrangeLead()
+	row := ui.Row(c.Key(a.list + "-row-" + e.Key)).Height(rowHeight(sub)).PaddingStart(padStart).PaddingEnd(8).Gap(gap).Radius(k.radiusSm).
 		Background(k.surface2).Label(label)
 	row.Children(func() {
-		ui.Box(c).Size(10, 16).Shrink(0)
+		ui.Box(c).Size(leadW, 16).Shrink(0)
 		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
 			ui.Text(c, e.Title).FontSize(k.bodySize()).SingleLine().MinWidth(0)
 			for _, line := range sub {

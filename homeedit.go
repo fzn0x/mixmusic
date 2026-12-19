@@ -135,7 +135,7 @@ func (s *shell) homeEditor(c *ui.Context) {
 	bar.Gap(8).Wrap().Children(func() {
 		if s.button(c, "home-done", locales.HomeEditDone(), true).Clicked() {
 			s.home.editing = false
-			s.here.scroll.Y = 0
+			s.pageScrolled().Y = 0
 		}
 		s.button(c, "home-add", locales.HomeEditAddShelf(), false).Menu(func(m *ui.Menu) { s.addShelfMenu(m, full) })
 		if s.button(c, "home-reset", locales.HomeEditReset(), false).Disabled(len(layout) == 0 && !s.set.HideHomeTiles && !s.set.HideSpotifyTile).Clicked() {
@@ -236,16 +236,23 @@ func (s *shell) spotifyTileEligible() bool {
 	return accounts.done && !accounts.value.Spotify.SignedIn
 }
 
+// arrangeLead returns the start padding, gap, and leading spacer width for
+// non-draggable rows so their titles align with arrangeRow on every form
+// factor (#1244).
+func arrangeLead() (padStart, gap, leadW float32) {
+	if onPhone {
+		return 0, 4, 44
+	}
+	return 16, 12, 10
+}
+
 // homeTileEditRow is the row of a shown fixed tile control in Edit home,
 // styled like arrangeFixedRow: it stays at the top of Home and can only be
 // hidden.
 func (s *shell) homeTileEditRow(c *ui.Context, t homeToggle) {
 	k := &s.lk
 	sub := homeSourceLabel(t.source)
-	padStart, gap, leadW := float32(16), float32(12), float32(10)
-	if onPhone {
-		padStart, gap, leadW = 0, 4, 44
-	}
+	padStart, gap, leadW := arrangeLead()
 	ui.Row(c.Key("home-row-" + t.key)).Height(56).PaddingStart(padStart).PaddingEnd(8).Gap(gap).Radius(k.radiusSm).
 		Background(k.surface2).Label(locales.HomeEditRowLabel(t.title, sub)).Children(func() {
 		ui.Box(c).Size(leadW, 16).Shrink(0)

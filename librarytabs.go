@@ -60,6 +60,7 @@ func (s *shell) setLibraryTabs(layout []settings.Arranged) {
 func (s *shell) editTabsButton(c *ui.Context) {
 	if s.iconButton(c, "library-edit-tabs", "edit", locales.LibraryEditTabs(), false, 18).Clicked() {
 		s.tabs.editing = true
+		s.pageScrolled().Y = 0
 	}
 }
 
@@ -86,7 +87,7 @@ func (s *shell) tabsEditor(c *ui.Context, applies func(id string) bool) {
 	bar.Gap(8).Wrap().Children(func() {
 		if s.button(c, "tabs-done", locales.HomeEditDone(), true).Clicked() {
 			s.tabs.editing = false
-			s.here.scroll.Y = 0
+			s.pageScrolled().Y = 0
 		}
 		if s.button(c, "tabs-reset", locales.LibraryEditTabsReset(), false).Disabled(len(s.set.LibraryTabs) == 0).Clicked() {
 			s.tabs.resetting = true

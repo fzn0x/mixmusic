@@ -22,7 +22,7 @@ func (a *App) watchLocalFiles(folders []string) {
 			Watch: a.opts.WatchMusic,
 			// A watch that lost track of what changed, or a folder that
 			// went or came back, has the folders of the settings scanned.
-			Rescan: func() { a.scanLocalFiles(a.settings.Get().Clean().MusicFolders, true) },
+			Rescan: func() { a.scanLocalFiles(a.musicFolders(a.settings.Get()), true) },
 			// Those on a network drive are scanned on a timer.
 			RescanNetwork: a.scanNetworkFolders,
 			Offline:       sc.offline.Load,

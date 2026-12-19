@@ -12936,6 +12936,68 @@ func (msgs Messages) ComputerSettingsUnread(count int) string {
 	return Catalog.Format(msgs.locale, "computerSettingsUnread", map[string]any{"count": count})
 }
 
+// ComputerShareGone says "The server has no folder at its address now"
+// in the language the app shows.
+//
+// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read, in Settings › Playback › Music on this computer, followed by
+// computerSettingsProblem's sentence: the server answers, but the folder
+// isn't there.
+func ComputerShareGone() string { return In(i18n.Locale()).ComputerShareGone() }
+
+// ComputerShareGone says "The server has no folder at its address now"
+// in the language of msgs.
+//
+// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read, in Settings › Playback › Music on this computer, followed by
+// computerSettingsProblem's sentence: the server answers, but the folder
+// isn't there.
+func (msgs Messages) ComputerShareGone() string {
+	return Catalog.Format(msgs.locale, "computerShareGone", nil)
+}
+
+// ComputerShareRefused says "It refused the user name or the password"
+// in the language the app shows.
+//
+// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read, in Settings › Playback › Music on this computer, followed by
+// computerSettingsProblem's sentence: its server refused the sign-in. It is
+// the folder's server that refused.
+func ComputerShareRefused() string { return In(i18n.Locale()).ComputerShareRefused() }
+
+// ComputerShareRefused says "It refused the user name or the password"
+// in the language of msgs.
+//
+// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read, in Settings › Playback › Music on this computer, followed by
+// computerSettingsProblem's sentence: its server refused the sign-in. It is
+// the folder's server that refused.
+func (msgs Messages) ComputerShareRefused() string {
+	return Catalog.Format(msgs.locale, "computerShareRefused", nil)
+}
+
+// ComputerShareUnreachable says "Can't reach the share"
+// in the language the app shows.
+//
+// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read, in Settings › Playback › Music on this computer, followed by
+// computerSettingsProblem's sentence; also the line of a track of it in the
+// queue, greyed, and why it doesn't play, as a toast. The share is the
+// network folder.
+func ComputerShareUnreachable() string { return In(i18n.Locale()).ComputerShareUnreachable() }
+
+// ComputerShareUnreachable says "Can't reach the share"
+// in the language of msgs.
+//
+// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read, in Settings › Playback › Music on this computer, followed by
+// computerSettingsProblem's sentence; also the line of a track of it in the
+// queue, greyed, and why it doesn't play, as a toast. The share is the
+// network folder.
+func (msgs Messages) ComputerShareUnreachable() string {
+	return Catalog.Format(msgs.locale, "computerShareUnreachable", nil)
+}
+
 // ComputerShowInExplorer says "Show in Explorer"
 // in the language the app shows.
 //
@@ -20930,6 +20992,76 @@ func ErrorProxyStatus(proxy string, status string) string {
 // port, {status} the code, as digits.
 func (msgs Messages) ErrorProxyStatus(proxy string, status string) string {
 	return Catalog.Format(msgs.locale, "errorProxyStatus", map[string]any{"proxy": proxy, "status": status})
+}
+
+// ErrorShareCertificate says "{host}'s certificate isn't one this computer trusts"
+// in the language the app shows.
+//
+// Why adding a network folder of music, of a WebDAV or Nextcloud server,
+// failed, as a toast: the server's https certificate isn't trusted by the
+// system, as a self-signed one. {host} is the server's address.
+func ErrorShareCertificate(host string) string { return In(i18n.Locale()).ErrorShareCertificate(host) }
+
+// ErrorShareCertificate says "{host}'s certificate isn't one this computer trusts"
+// in the language of msgs.
+//
+// Why adding a network folder of music, of a WebDAV or Nextcloud server,
+// failed, as a toast: the server's https certificate isn't trusted by the
+// system, as a self-signed one. {host} is the server's address.
+func (msgs Messages) ErrorShareCertificate(host string) string {
+	return Catalog.Format(msgs.locale, "errorShareCertificate", map[string]any{"host": host})
+}
+
+// ErrorShareFileMissing says "the file isn't on the share anymore"
+// in the language the app shows.
+//
+// Why a track of a network folder of music, a WebDAV or Nextcloud folder,
+// doesn't play, as a toast: the server has no such file now.
+func ErrorShareFileMissing() string { return In(i18n.Locale()).ErrorShareFileMissing() }
+
+// ErrorShareFileMissing says "the file isn't on the share anymore"
+// in the language of msgs.
+//
+// Why a track of a network folder of music, a WebDAV or Nextcloud folder,
+// doesn't play, as a toast: the server has no such file now.
+func (msgs Messages) ErrorShareFileMissing() string {
+	return Catalog.Format(msgs.locale, "errorShareFileMissing", nil)
+}
+
+// ErrorShareNotWebDAV says "{host} has no WebDAV folder at this address"
+// in the language the app shows.
+//
+// Why adding a network folder of music failed, as a toast: the server at
+// the address the user typed doesn't answer as a WebDAV server does, or has
+// no folder there. {host} is the server's address. WebDAV is a name.
+func ErrorShareNotWebDAV(host string) string { return In(i18n.Locale()).ErrorShareNotWebDAV(host) }
+
+// ErrorShareNotWebDAV says "{host} has no WebDAV folder at this address"
+// in the language of msgs.
+//
+// Why adding a network folder of music failed, as a toast: the server at
+// the address the user typed doesn't answer as a WebDAV server does, or has
+// no folder there. {host} is the server's address. WebDAV is a name.
+func (msgs Messages) ErrorShareNotWebDAV(host string) string {
+	return Catalog.Format(msgs.locale, "errorShareNotWebDAV", map[string]any{"host": host})
+}
+
+// ErrorShareRedirect says "{host} sent MixMusic to another address, which it doesn't follow with your password"
+// in the language the app shows.
+//
+// Why adding or reading a network folder of music failed, as a toast: the
+// server redirected to another server, or from https to plain http, where
+// MixMusic won't send the password. {host} is the server's address.
+func ErrorShareRedirect(host string) string { return In(i18n.Locale()).ErrorShareRedirect(host) }
+
+// ErrorShareRedirect says "{host} sent MixMusic to another address, which it doesn't follow with your password"
+// in the language of msgs.
+//
+// Why adding or reading a network folder of music failed, as a toast: the
+// server redirected to another server, or from https to plain http, where
+// MixMusic won't send the password. {host} is the server's address.
+func (msgs Messages) ErrorShareRedirect(host string) string {
+	return Catalog.Format(msgs.locale, "errorShareRedirect", map[string]any{"host": host})
 }
 
 // ErrorSpotifyInvalidSPDC says "invalid or expired Spotify sp_dc session cookie"

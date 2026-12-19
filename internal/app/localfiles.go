@@ -96,6 +96,7 @@ func (a *App) startLocalFiles() {
 	a.localScans.mu.Lock()
 	a.localScans.started = true
 	a.localScans.mu.Unlock()
+	a.followShares(a.settings.Get())
 	a.scanLocalFiles(a.musicFolders(a.settings.Get()), false)
 	a.startMeasures()
 }
@@ -107,6 +108,7 @@ func (a *App) followLocalFiles(s settings.Settings) {
 	if a.localFiles == nil {
 		return
 	}
+	a.followShares(s)
 	left := a.leaveOut(s)
 	folders := a.musicFolders(s)
 	a.localScans.mu.Lock()
@@ -195,8 +197,20 @@ func (l *LocalFiles) SearchNewest(q string, limit int) media.SearchResults {
 }
 
 // Missing reports whether the file of a local track isn't there, as when
-// it moved, or its drive is unplugged: the windows show it greyed.
-func (l *LocalFiles) Missing(id string) bool { return l.a.localFiles.Missing(id) }
+// it moved, or its drive is unplugged, or its share doesn't answer, unless
+// the offline cache holds it: the windows show it greyed.
+func (l *LocalFiles) Missing(id string) bool {
+	return l.a.localFiles.Missing(id) && !(localfiles.IsShareTrack(id) && l.a.shareCached(id))
+}
+
+// ShareProblem tells why the share of the track of id can't be read, in
+// the windows' words: "" while it answers, and of a track of no share.
+func (l *LocalFiles) ShareProblem(id string) string {
+	if p := l.a.localFiles.ShareProblem(id); p != "" {
+		return shareProblemWords(p)
+	}
+	return ""
+}
 
 // ArtworkFile returns the file of a cover the index keeps, by its address.
 func (l *LocalFiles) ArtworkFile(url string) (string, bool) { return l.a.localFiles.ArtFile(url) }
@@ -310,6 +324,9 @@ func (l *LocalFiles) Open(paths []string) Opened {
 // there. One whose file is gone doesn't, and shows as missing from then
 // on.
 func (a *App) prepareFile(track media.Track) (PlaybackSource, error) {
+	if localfiles.IsShareTrack(track.ID) {
+		return a.prepareShareFile(track)
+	}
 	for {
 		path, ok := a.localFiles.FileOf(track.ID)
 		switch {

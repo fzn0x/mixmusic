@@ -1,0 +1,192 @@
+package app
+
+// Playing the tracks of a network share (#925) in MixMusic's own engine:
+// from the offline cache when it holds the file as the share has it now,
+// else from the share, which isn't a file of this computer (audio.Local):
+// a read that fails is the network's, which the engine waits through. A
+// file read whole from its start joins the cache, by its share, its path
+// and its version, so that it plays while the share doesn't answer; a long
+// one, which the cache doesn't keep, is read in blocks, as a scan reads
+// it, rather than held whole in memory.
+
+import (
+	"context"
+	"errors"
+	"io/fs"
+	"os"
+	"path"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/fzn0x/mixmusic/internal/audio"
+	"github.com/fzn0x/mixmusic/internal/localfiles"
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/sources"
+	"github.com/fzn0x/mixmusic/internal/store"
+	"github.com/fzn0x/mixmusic/internal/stream"
+	"github.com/fzn0x/mixmusic/internal/webdav"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// sharePath starts the path of the audio of a track of a share, which the
+// engine opens: /share/<the native part of its ID>.
+const sharePath = "/share/"
+
+// shareCacheKey is the name the offline cache keeps the file of e, of a
+// share, by: of its share, its path and its version, its ETag, else its
+// size and time of change.
+func shareCacheKey(e localfiles.Entry) string {
+	id, rel, _ := localfiles.ShareOf(e.Path)
+	version := e.ETag
+	if version == "" {
+		version = strconv.FormatInt(e.Size, 10) + "/" + strconv.FormatInt(e.Modified, 10)
+	}
+	return stream.TrackKey("share", id+"\x00"+rel+"\x00"+version)
+}
+
+// shareEntry is the entry of the file of the track of id, of a share.
+func (a *App) shareEntry(id string) (localfiles.Entry, bool) {
+	p, ok := localfiles.SharePathOf(id)
+	if !ok || a.localFiles == nil {
+		return localfiles.Entry{}, false
+	}
+	e, ok := a.localFiles.Entry(p)
+	return e, ok && e.Skipped == ""
+}
+
+// shareCached reports whether the offline cache holds the file of the
+// track of id, of a share, as the share has it now: from what it knows,
+// without looking at the disk, as the rows ask each frame.
+func (a *App) shareCached(id string) bool {
+	e, ok := a.shareEntry(id)
+	return ok && a.cache != nil && a.cache.Snapshot().Has(shareCacheKey(e))
+}
+
+// shareProblemWords is the problem of a share's folder, in the windows'
+// words.
+func shareProblemWords(problem string) string {
+	switch problem {
+	case localfiles.ProblemRefused:
+		return locales.ComputerShareRefused()
+	case localfiles.ProblemShareGone:
+		return locales.ComputerShareGone()
+	}
+	return locales.ComputerShareUnreachable()
+}
+
+// errShareDown is why a track of a share that doesn't answer doesn't play.
+var errShareDown = errors.New("can't reach the share")
+
+// fileGoneFromShare is why a track of a share whose file is gone from it
+// doesn't play.
+func fileGoneFromShare() error {
+	return wordedLater("the file isn't on the share anymore", locales.ErrorShareFileMissing, fs.ErrNotExist)
+}
+
+// prepareShareFile is how a track of a share plays: from the offline
+// cache's copy of its file, else from the share. One of a share that
+// doesn't answer, or refuses the sign-in, fails with a player.SourceDown,
+// so that the queue passes over its other tracks the cache doesn't hold;
+// while the network is gone, with player.ErrOffline.
+func (a *App) prepareShareFile(track media.Track) (PlaybackSource, error) {
+	e, ok := a.shareEntry(track.ID)
+	if !ok {
+		return PlaybackSource{}, fileGoneFromShare()
+	}
+	_, native, _ := media.ParseID(track.ID)
+	src := PlaybackSource{Mode: PlaybackStream, URL: schemeURL(streamScheme) + strings.TrimPrefix(sharePath, "/") + native, Track: track}
+	if a.shareCached(track.ID) {
+		src.Cached = true
+		return src, nil
+	}
+	if a.offline() {
+		return PlaybackSource{}, player.ErrOffline
+	}
+	if problem := a.localFiles.ShareProblem(track.ID); problem != "" {
+		shareID, _, _ := localfiles.ShareOf(e.Path)
+		down := func(t media.Track) bool {
+			p, ok := localfiles.SharePathOf(t.ID)
+			id, _, _ := localfiles.ShareOf(p)
+			return ok && id == shareID && !a.shareCached(t.ID)
+		}
+		return PlaybackSource{}, &player.SourceDown{Message: shareProblemWords(problem), Down: down, Err: errShareDown}
+	}
+	return src, nil
+}
+
+// openShareFile opens, for the engine, the file of the track of a share
+// whose ID's native part is native: the offline cache's copy, else the
+// share's file, which joins the cache once it came whole.
+func (a *App) openShareFile(ctx context.Context, native string, interrupted func() bool) (audio.Source, error) {
+	id := media.ID(media.SourceFile, native)
+	e, ok := a.shareEntry(id)
+	if !ok {
+		return nil, fileGoneFromShare()
+	}
+	key := shareCacheKey(e)
+	if a.cache != nil {
+		if p, _, ok := a.cache.Find(key); ok {
+			if f, err := store.OpenShared(p); err == nil {
+				now := time.Now()
+				os.Chtimes(p, now, now) // played again: the last to go
+				return newFileSource(f), nil
+			}
+		}
+	}
+	shareID, rel, _ := localfiles.ShareOf(e.Path)
+	c := a.shareConnOf(shareID)
+	if c == nil {
+		return nil, wordedLater("can't reach the share", locales.ComputerShareUnreachable, errShareDown)
+	}
+	dav, err := c.client(ctx)
+	if err != nil {
+		return nil, a.shareFileErr(id, err)
+	}
+	if stream.Long(e.Size) {
+		// Too long to hold whole, as the cache doesn't keep it.
+		f, err := dav.Open(ctx, rel, e.Size)
+		if err != nil {
+			return nil, err
+		}
+		return f, nil
+	}
+	u, err := dav.URL(rel)
+	if err != nil {
+		return nil, err
+	}
+	r, err := sources.Open(ctx, dav.HTTP(), sources.Stream{URL: u, Authorize: dav.Authorize, Original: true,
+		Format: strings.TrimPrefix(strings.ToLower(path.Ext(rel)), ".")}, sources.Options{
+		Interrupted: interrupted,
+		Keep: func(data []byte, mime string) {
+			if a.cache != nil && mime != "" {
+				a.cache.Put(key, mime, data)
+			}
+		},
+	})
+	if err != nil {
+		return nil, a.shareFileErr(id, err)
+	}
+	return r, nil
+}
+
+// shareFileErr is err, of opening the file of the track of id, of a
+// share, in the windows' words: a file gone from the share shows as
+// missing from then on.
+func (a *App) shareFileErr(id string, err error) error {
+	var se *sources.StatusError
+	if errors.As(err, &se) {
+		switch se.Status {
+		case 404, 410:
+			a.localFiles.Gone(id)
+			return fileGoneFromShare()
+		case 401, 403:
+			return wordedLater("the share refused the user name or the password", locales.ComputerShareRefused, webdav.ErrRefused)
+		}
+	}
+	if errors.Is(err, webdav.ErrRedirect) || errors.Is(err, webdav.ErrCertificate) || errors.Is(err, errSharePlain) || unreachable(err) {
+		return wordedLater("can't reach the share", locales.ComputerShareUnreachable, err)
+	}
+	return err
+}

@@ -237,9 +237,11 @@ type App struct {
 	// localFiles is the index of the music on the computer, localScans
 	// its scans, and fileMeasures the measures of how loud its files are
 	// (fileloudness.go); phoneMedia the permission to read a phone's
-	// (phonemusic.go).
+	// (phonemusic.go), and shares the network shares it reads
+	// (networkshares.go).
 	localFiles   *localfiles.Index
 	localScans   localScans
+	shares       shareState
 	fileMeasures fileMeasures
 	phoneMedia   phoneMedia
 	phoneEdits   phoneEdits

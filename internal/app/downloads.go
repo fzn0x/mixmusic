@@ -11,6 +11,7 @@ import (
 	"github.com/egoist/mygo"
 
 	"github.com/fzn0x/mixmusic/internal/downloads"
+	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -293,7 +294,8 @@ func (a *App) offline() bool { return a.online != nil && a.online.Offline() }
 // is on this computer.
 func (a *App) playsOffline(t media.Track) bool {
 	if t.Source == media.SourceFile {
-		return true // from its file
+		// From its file; a network share's, from the offline cache (#925).
+		return !localfiles.IsShareTrack(t.ID) || a.shareCached(t.ID)
 	}
 	if apiSource(t.Source) && !a.playsRecording(t) {
 		return a.sourcedOffline(t)

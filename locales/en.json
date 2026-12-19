@@ -4034,6 +4034,18 @@
       }
     }
   },
+  "computerShareGone": "The server has no folder at its address now",
+  "@computerShareGone": {
+    "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence: the server answers, but the folder isn't there."
+  },
+  "computerShareRefused": "It refused the user name or the password",
+  "@computerShareRefused": {
+    "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence: its server refused the sign-in. It is the folder's server that refused."
+  },
+  "computerShareUnreachable": "Can't reach the share",
+  "@computerShareUnreachable": {
+    "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence; also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast. The share is the network folder."
+  },
   "computerShowInExplorer": "Show in Explorer",
   "@computerShowInExplorer": {
     "description": "Menu item that shows a file on Windows."
@@ -6625,6 +6637,40 @@
       "status": {
         "type": "String",
         "example": "403"
+      }
+    }
+  },
+  "errorShareCertificate": "{host}'s certificate isn't one this computer trusts",
+  "@errorShareCertificate": {
+    "description": "Why adding a network folder of music, of a WebDAV or Nextcloud server, failed, as a toast: the server's https certificate isn't trusted by the system, as a self-signed one. {host} is the server's address.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "nas.example.com"
+      }
+    }
+  },
+  "errorShareFileMissing": "the file isn't on the share anymore",
+  "@errorShareFileMissing": {
+    "description": "Why a track of a network folder of music, a WebDAV or Nextcloud folder, doesn't play, as a toast: the server has no such file now."
+  },
+  "errorShareNotWebDAV": "{host} has no WebDAV folder at this address",
+  "@errorShareNotWebDAV": {
+    "description": "Why adding a network folder of music failed, as a toast: the server at the address the user typed doesn't answer as a WebDAV server does, or has no folder there. {host} is the server's address. WebDAV is a name.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "nas.example.com"
+      }
+    }
+  },
+  "errorShareRedirect": "{host} sent MixMusic to another address, which it doesn't follow with your password",
+  "@errorShareRedirect": {
+    "description": "Why adding or reading a network folder of music failed, as a toast: the server redirected to another server, or from https to plain http, where MixMusic won't send the password. {host} is the server's address.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "nas.example.com"
       }
     }
   },

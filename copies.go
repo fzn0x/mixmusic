@@ -206,7 +206,7 @@ func (s *shell) copiesDialog(c *ui.Context) {
 			}
 		})
 		if len(found) == 0 && strings.TrimSpace(v.query) != "" {
-			ui.Text(c, locales.CopiesNoMatch()).FontSize(k.smallSize()).TextColor(k.muted)
+			ui.Text(c, deviceWords(locales.CopiesNoMatch, locales.CopiesNoMatchDevice)).FontSize(k.smallSize()).TextColor(k.muted)
 		}
 		if v.problem != "" {
 			ui.Text(c, v.problem).FontSize(k.smallSize()).TextColor(k.danger)

@@ -124,12 +124,12 @@ func (s *shell) ownFileDialog(c *ui.Context) {
 	k := &s.lk
 	t := v.track
 	s.dialog(c, &v.open, dialogOptions{key: "own-file", title: locales.OwnFileTitle(t.Title), width: 600}, func() {
-		ui.Text(c, locales.OwnFileAbout()).FontSize(k.smallSize()).TextColor(k.muted)
+		ui.Text(c, deviceWords(locales.OwnFileAbout, locales.OwnFileAboutDevice)).FontSize(k.smallSize()).TextColor(k.muted)
 		if o := s.svc.LocalFiles.OwnFile(t.ID); o.Status != localfiles.OwnNone {
 			s.ownFileChosen(c, o.Path, o.Status)
 		}
 		keyboard(ui.TextInput(c.Key("own-file-find"), &v.query), fieldFind).Label(deviceWords(locales.CopiesFindLabel, locales.CopiesFindLabelDevice)).
-			Placeholder(k.sentence(locales.CopiesFindPlaceholder())).Width(400).Margin(8, 0, 0)
+			Placeholder(k.sentence(deviceWords(locales.CopiesFindPlaceholder, locales.CopiesFindPlaceholderDevice))).Width(400).Margin(8, 0, 0)
 		found := s.ownFileFound(v)
 		ui.Column(c).Gap(4).Children(func() {
 			for i, f := range found {
@@ -137,7 +137,7 @@ func (s *shell) ownFileDialog(c *ui.Context) {
 			}
 		})
 		if len(found) == 0 && strings.TrimSpace(v.query) != "" {
-			ui.Text(c, locales.OwnFileNoMatch()).FontSize(k.smallSize()).TextColor(k.muted)
+			ui.Text(c, deviceWords(locales.OwnFileNoMatch, locales.OwnFileNoMatchDevice)).FontSize(k.smallSize()).TextColor(k.muted)
 		}
 		if v.problem != "" {
 			ui.Text(c, v.problem).FontSize(k.smallSize()).TextColor(k.danger)
@@ -221,7 +221,7 @@ func (s *shell) ownFileLength(c *ui.Context, f media.Track) {
 // a YouTube Music or Spotify track fails, or the network is gone and the
 // track isn't downloaded, but only when exactly one file is that song.
 func (s *shell) ownFilesRow(c *ui.Context) {
-	s.row(c, locales.OwnFilesTitle(), locales.OwnFilesDesc(), func() {
+	s.row(c, locales.OwnFilesTitle(), deviceWords(locales.OwnFilesDesc, locales.OwnFilesDescDevice), func() {
 		if s.switchOf(c.Key("own-files"), &s.set.OwnFiles).Label(locales.OwnFilesTitle()).Changed() {
 			s.save()
 		}

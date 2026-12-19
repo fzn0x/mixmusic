@@ -3,6 +3,7 @@ package app
 import (
 	"errors"
 
+	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -86,8 +87,20 @@ func WordsOf(err error) (string, bool) {
 		return locales.LibrarySignInToKeep(), true
 	case ErrNoJSONApp:
 		return locales.DesktopSettingsNoJsonApp(), true
+	case localfiles.ErrNotOwnFile:
+		return notOwnFileWords(), true
 	}
 	return "", false
+}
+
+// notOwnFileWords is the error of a file chosen for a track that isn't one
+// of the music the app knows: a phone, a tablet or a TV says this device,
+// a computer this computer (#1401).
+func notOwnFileWords() string {
+	if onPhone {
+		return locales.OwnFileNotMusicDevice()
+	}
+	return locales.OwnFileNotMusic()
 }
 
 // What needs a webview, which needWebView names.

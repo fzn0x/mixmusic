@@ -12987,15 +12987,15 @@ func (msgs Messages) CopiesFindLabel() string {
 // CopiesFindLabelDevice says "Find a song of this device"
 // in the language the app shows.
 //
-// The label of the box that finds a song of the device, on a phone or a
-// tablet, as copiesFindLabel is on a computer.
+// The label of the box that finds a song of the device, on a phone, a
+// tablet or a TV, as copiesFindLabel is on a computer.
 func CopiesFindLabelDevice() string { return In(i18n.Locale()).CopiesFindLabelDevice() }
 
 // CopiesFindLabelDevice says "Find a song of this device"
 // in the language of msgs.
 //
-// The label of the box that finds a song of the device, on a phone or a
-// tablet, as copiesFindLabel is on a computer.
+// The label of the box that finds a song of the device, on a phone, a
+// tablet or a TV, as copiesFindLabel is on a computer.
 func (msgs Messages) CopiesFindLabelDevice() string {
 	return Catalog.Format(msgs.locale, "copiesFindLabelDevice", nil)
 }
@@ -13013,15 +13013,15 @@ func (msgs Messages) CopiesFindPlaceholder() string {
 // CopiesFindPlaceholderDevice says "find a song of this device"
 // in the language the app shows.
 //
-// The placeholder of the box that finds a song of the device, on a phone or
-// a tablet, as copiesFindPlaceholder is on a computer.
+// The placeholder of the box that finds a song of the device, on a phone, a
+// tablet or a TV, as copiesFindPlaceholder is on a computer.
 func CopiesFindPlaceholderDevice() string { return In(i18n.Locale()).CopiesFindPlaceholderDevice() }
 
 // CopiesFindPlaceholderDevice says "find a song of this device"
 // in the language of msgs.
 //
-// The placeholder of the box that finds a song of the device, on a phone or
-// a tablet, as copiesFindPlaceholder is on a computer.
+// The placeholder of the box that finds a song of the device, on a phone, a
+// tablet or a TV, as copiesFindPlaceholder is on a computer.
 func (msgs Messages) CopiesFindPlaceholderDevice() string {
 	return Catalog.Format(msgs.locale, "copiesFindPlaceholderDevice", nil)
 }
@@ -13090,12 +13090,34 @@ func (msgs Messages) CopiesLinkedByHand() string {
 
 // CopiesNoMatch says "No other song of this computer matches that."
 // in the language the app shows.
+//
+// In the dialog of a song's copies, under the search, when no other song
+// matches the words typed, on a computer.
 func CopiesNoMatch() string { return In(i18n.Locale()).CopiesNoMatch() }
 
 // CopiesNoMatch says "No other song of this computer matches that."
 // in the language of msgs.
+//
+// In the dialog of a song's copies, under the search, when no other song
+// matches the words typed, on a computer.
 func (msgs Messages) CopiesNoMatch() string {
 	return Catalog.Format(msgs.locale, "copiesNoMatch", nil)
+}
+
+// CopiesNoMatchDevice says "No other song of this device matches that."
+// in the language the app shows.
+//
+// In the dialog of a song's copies, under the search, when no other song
+// matches the words typed, on a phone, a tablet or a TV.
+func CopiesNoMatchDevice() string { return In(i18n.Locale()).CopiesNoMatchDevice() }
+
+// CopiesNoMatchDevice says "No other song of this device matches that."
+// in the language of msgs.
+//
+// In the dialog of a song's copies, under the search, when no other song
+// matches the words typed, on a phone, a tablet or a TV.
+func (msgs Messages) CopiesNoMatchDevice() string {
+	return Catalog.Format(msgs.locale, "copiesNoMatchDevice", nil)
 }
 
 // CopiesPlayButton says "play"
@@ -39872,16 +39894,34 @@ func (msgs Messages) OverlayTitle() string {
 // in the language the app shows.
 //
 // The text at the top of the dialog Play my own file…, from the menu of a
-// YouTube Music or Spotify track: what choosing a file does.
+// YouTube Music or Spotify track: what choosing a file does on a computer.
 func OwnFileAbout() string { return In(i18n.Locale()).OwnFileAbout() }
 
 // OwnFileAbout says "Choose a file of the music on this computer. It plays for this song wherever the song shows: the queue, playlists, mi…"
 // in the language of msgs.
 //
 // The text at the top of the dialog Play my own file…, from the menu of a
-// YouTube Music or Spotify track: what choosing a file does.
+// YouTube Music or Spotify track: what choosing a file does on a computer.
 func (msgs Messages) OwnFileAbout() string {
 	return Catalog.Format(msgs.locale, "ownFileAbout", nil)
+}
+
+// OwnFileAboutDevice says "Choose a file of the music on this device. It plays for this song wherever the song shows: the queue, playlists, mixe…"
+// in the language the app shows.
+//
+// The text at the top of the dialog Play my own file…, from the menu of a
+// YouTube Music or Spotify track: what choosing a file does on a phone, a
+// tablet or a TV.
+func OwnFileAboutDevice() string { return In(i18n.Locale()).OwnFileAboutDevice() }
+
+// OwnFileAboutDevice says "Choose a file of the music on this device. It plays for this song wherever the song shows: the queue, playlists, mixe…"
+// in the language of msgs.
+//
+// The text at the top of the dialog Play my own file…, from the menu of a
+// YouTube Music or Spotify track: what choosing a file does on a phone, a
+// tablet or a TV.
+func (msgs Messages) OwnFileAboutDevice() string {
+	return Catalog.Format(msgs.locale, "ownFileAboutDevice", nil)
 }
 
 // OwnFileChoiceLabel says "Play {title}, {artists} for this song"
@@ -39964,16 +40004,68 @@ func (msgs Messages) OwnFileMenu() string {
 // in the language the app shows.
 //
 // In the dialog Play my own file…, under the search, when no file of the
-// music on this computer matches the words typed.
+// music on this computer matches the words typed, on a computer.
 func OwnFileNoMatch() string { return In(i18n.Locale()).OwnFileNoMatch() }
 
 // OwnFileNoMatch says "No file of this computer matches that."
 // in the language of msgs.
 //
 // In the dialog Play my own file…, under the search, when no file of the
-// music on this computer matches the words typed.
+// music on this computer matches the words typed, on a computer.
 func (msgs Messages) OwnFileNoMatch() string {
 	return Catalog.Format(msgs.locale, "ownFileNoMatch", nil)
+}
+
+// OwnFileNoMatchDevice says "No file of this device matches that."
+// in the language the app shows.
+//
+// In the dialog Play my own file…, under the search, when no file of the
+// music on this device matches the words typed, on a phone, a tablet or a
+// TV.
+func OwnFileNoMatchDevice() string { return In(i18n.Locale()).OwnFileNoMatchDevice() }
+
+// OwnFileNoMatchDevice says "No file of this device matches that."
+// in the language of msgs.
+//
+// In the dialog Play my own file…, under the search, when no file of the
+// music on this device matches the words typed, on a phone, a tablet or a
+// TV.
+func (msgs Messages) OwnFileNoMatchDevice() string {
+	return Catalog.Format(msgs.locale, "ownFileNoMatchDevice", nil)
+}
+
+// OwnFileNotMusic says "It isn't a file of the music on this computer."
+// in the language the app shows.
+//
+// The problem under the search of the dialog Play my own file…, when the
+// file chosen isn't one of the music the app knows, on a computer.
+func OwnFileNotMusic() string { return In(i18n.Locale()).OwnFileNotMusic() }
+
+// OwnFileNotMusic says "It isn't a file of the music on this computer."
+// in the language of msgs.
+//
+// The problem under the search of the dialog Play my own file…, when the
+// file chosen isn't one of the music the app knows, on a computer.
+func (msgs Messages) OwnFileNotMusic() string {
+	return Catalog.Format(msgs.locale, "ownFileNotMusic", nil)
+}
+
+// OwnFileNotMusicDevice says "It isn't a file of the music on this device."
+// in the language the app shows.
+//
+// The problem under the search of the dialog Play my own file…, when the
+// file chosen isn't one of the music the app knows, on a phone, a tablet or
+// a TV.
+func OwnFileNotMusicDevice() string { return In(i18n.Locale()).OwnFileNotMusicDevice() }
+
+// OwnFileNotMusicDevice says "It isn't a file of the music on this device."
+// in the language of msgs.
+//
+// The problem under the search of the dialog Play my own file…, when the
+// file chosen isn't one of the music the app knows, on a phone, a tablet or
+// a TV.
+func (msgs Messages) OwnFileNotMusicDevice() string {
+	return Catalog.Format(msgs.locale, "ownFileNotMusicDevice", nil)
 }
 
 // OwnFileStandInNote says "{title} couldn't play from its stream, so a file of yours on this computer plays instead."
@@ -39982,7 +40074,7 @@ func (msgs Messages) OwnFileNoMatch() string {
 // A notice when the stream of a YouTube Music or Spotify track fails, or
 // the network is gone, and the one file of this computer that is the same
 // song plays instead, as Use my own files when a stream fails asks. {title}
-// is the track's title.
+// is the track's title. Shown on a computer.
 func OwnFileStandInNote(title string) string { return In(i18n.Locale()).OwnFileStandInNote(title) }
 
 // OwnFileStandInNote says "{title} couldn't play from its stream, so a file of yours on this computer plays instead."
@@ -39991,9 +40083,31 @@ func OwnFileStandInNote(title string) string { return In(i18n.Locale()).OwnFileS
 // A notice when the stream of a YouTube Music or Spotify track fails, or
 // the network is gone, and the one file of this computer that is the same
 // song plays instead, as Use my own files when a stream fails asks. {title}
-// is the track's title.
+// is the track's title. Shown on a computer.
 func (msgs Messages) OwnFileStandInNote(title string) string {
 	return Catalog.Format(msgs.locale, "ownFileStandInNote", map[string]any{"title": title})
+}
+
+// OwnFileStandInNoteDevice says "{title} couldn't play from its stream, so a file of yours on this device plays instead."
+// in the language the app shows.
+//
+// A notice when the stream of a YouTube Music or Spotify track fails, or
+// the network is gone, and the one file of this device that is the same
+// song plays instead, as Use my own files when a stream fails asks. {title}
+// is the track's title. Shown on a phone, a tablet or a TV.
+func OwnFileStandInNoteDevice(title string) string {
+	return In(i18n.Locale()).OwnFileStandInNoteDevice(title)
+}
+
+// OwnFileStandInNoteDevice says "{title} couldn't play from its stream, so a file of yours on this device plays instead."
+// in the language of msgs.
+//
+// A notice when the stream of a YouTube Music or Spotify track fails, or
+// the network is gone, and the one file of this device that is the same
+// song plays instead, as Use my own files when a stream fails asks. {title}
+// is the track's title. Shown on a phone, a tablet or a TV.
+func (msgs Messages) OwnFileStandInNoteDevice(title string) string {
+	return Catalog.Format(msgs.locale, "ownFileStandInNoteDevice", map[string]any{"title": title})
 }
 
 // OwnFileTitle says "your own file of {title}"
@@ -40053,7 +40167,7 @@ func (msgs Messages) OwnFileUseStreamGone() string {
 //
 // Under the switch Use my own files when a stream fails in Settings ›
 // Playback › Music on this computer: when a file plays by itself, and how
-// strictly it is matched.
+// strictly it is matched on a computer.
 func OwnFilesDesc() string { return In(i18n.Locale()).OwnFilesDesc() }
 
 // OwnFilesDesc says "When the stream of a YouTube Music or Spotify track fails, or the network is gone and the track isn't downloaded, a f…"
@@ -40061,9 +40175,27 @@ func OwnFilesDesc() string { return In(i18n.Locale()).OwnFilesDesc() }
 //
 // Under the switch Use my own files when a stream fails in Settings ›
 // Playback › Music on this computer: when a file plays by itself, and how
-// strictly it is matched.
+// strictly it is matched on a computer.
 func (msgs Messages) OwnFilesDesc() string {
 	return Catalog.Format(msgs.locale, "ownFilesDesc", nil)
+}
+
+// OwnFilesDescDevice says "When the stream of a YouTube Music or Spotify track fails, or the network is gone and the track isn't downloaded, a f…"
+// in the language the app shows.
+//
+// Under the switch Use my own files when a stream fails in Settings ›
+// Playback › Music on this device: when a file plays by itself, and how
+// strictly it is matched, on a phone, a tablet or a TV.
+func OwnFilesDescDevice() string { return In(i18n.Locale()).OwnFilesDescDevice() }
+
+// OwnFilesDescDevice says "When the stream of a YouTube Music or Spotify track fails, or the network is gone and the track isn't downloaded, a f…"
+// in the language of msgs.
+//
+// Under the switch Use my own files when a stream fails in Settings ›
+// Playback › Music on this device: when a file plays by itself, and how
+// strictly it is matched, on a phone, a tablet or a TV.
+func (msgs Messages) OwnFilesDescDevice() string {
+	return Catalog.Format(msgs.locale, "ownFilesDescDevice", nil)
 }
 
 // OwnFilesTitle says "Use my own files when a stream fails"

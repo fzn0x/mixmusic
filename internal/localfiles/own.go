@@ -50,7 +50,9 @@ type OwnFile struct {
 
 var (
 	errOwnTrack = errors.New("only a track of a service can play a file of its own")
-	errOwnFile  = errors.New("it isn't a file of the music on this computer")
+	// ErrNotOwnFile is the error of a file that isn't one of the music the
+	// app knows: the windows word it in their language (#1401).
+	ErrNotOwnFile = errors.New("it isn't a file of the music on this computer")
 )
 
 // ownable reports whether a track of id can have a file chosen for it: a
@@ -96,14 +98,14 @@ func (x *Index) SetOwn(id, fileID string) error {
 	}
 	path, ok := x.FileOf(fileID)
 	if !ok {
-		return errOwnFile
+		return ErrNotOwnFile
 	}
 	x.mu.Lock()
 	e, indexed := x.entries[path]
 	x.mu.Unlock()
 	info, err := os.Stat(path)
 	if !indexed || e.Skipped != "" || err != nil || info.IsDir() {
-		return errOwnFile
+		return ErrNotOwnFile
 	}
 	return x.keepOwn(func(own []savedOwn) []savedOwn {
 		own = slices.DeleteFunc(own, func(s savedOwn) bool { return s.Track == id })

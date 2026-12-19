@@ -92,10 +92,10 @@ func TestOwnRefuses(t *testing.T) {
 	if err := ti.SetOwn(TrackID(a), TrackID(a)); err != errOwnTrack {
 		t.Errorf("a file given a file: %v", err)
 	}
-	if err := ti.SetOwn(spotifyID, TrackID(filepath.Join(t.TempDir(), "outside.mp3"))); err != errOwnFile {
+	if err := ti.SetOwn(spotifyID, TrackID(filepath.Join(t.TempDir(), "outside.mp3"))); err != ErrNotOwnFile {
 		t.Errorf("a file beyond the folders: %v", err)
 	}
-	if err := ti.SetOwn(spotifyID, TrackID(b)); err != errOwnFile {
+	if err := ti.SetOwn(spotifyID, TrackID(b)); err != ErrNotOwnFile {
 		t.Errorf("a file that can't play: %v", err)
 	}
 	if o := ti.Own(spotifyID); o.Status != OwnNone {

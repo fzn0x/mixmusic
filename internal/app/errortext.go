@@ -174,6 +174,9 @@ func serviceErrorText(err error) (string, bool) {
 func streamReasonText(reason string) (string, bool) {
 	switch reason {
 	case stream.ReasonBot:
+		if onPhone {
+			return locales.ErrorStreamBotDevice(), true
+		}
 		return locales.ErrorStreamBot(), true
 	case stream.ReasonThrottled:
 		return locales.ErrorStreamThrottled(), true

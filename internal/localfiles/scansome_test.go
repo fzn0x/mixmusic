@@ -1,0 +1,179 @@
+package localfiles
+
+import (
+	"context"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+// The songs here are made up, as in index_test.go.
+
+// twoFolders is a test index of two folders of music, each of a song,
+// scanned: one on this computer, and one on a network drive, as the
+// watch tells it.
+func twoFolders(t *testing.T) (ti *testIndex, here, network string) {
+	t.Helper()
+	ti = newIndex(t)
+	here, network = filepath.Join(ti.dir, "here"), filepath.Join(ti.dir, "network")
+	ti.write(t, "here/1.mp3", "Slow Tide|Orin Vale", time.Hour)
+	ti.write(t, "network/1.mp3", "Low Water|Ada Field", time.Hour)
+	ti.scan(t, here, network)
+	return ti, here, network
+}
+
+// TestScanSome reads again only the folders asked for (#925): what
+// changed in the others shows at the next scan of them all, and their
+// files aren't looked at.
+func TestScanSome(t *testing.T) {
+	ti, here, network := twoFolders(t)
+	ti.write(t, "here/2.mp3", "Spring Rain|Orin Vale", time.Hour)
+	if err := os.Remove(filepath.Join(here, "1.mp3")); err != nil {
+		t.Fatal(err)
+	}
+	ti.write(t, "network/2.mp3", "High Water|Ada Field", time.Hour)
+	ti.write(t, "network/1.mp3", "Low Water (live)|Ada Field", time.Hour)
+	var walked []string
+	ti.walk = func(root string, fn fs.WalkDirFunc) error {
+		walked = append(walked, root)
+		return WalkRoot(root, fn)
+	}
+	before := ti.reads.Load()
+	if err := ti.ScanSome(context.Background(), []string{here, network}, []string{network}); err != nil {
+		t.Fatal(err)
+	}
+	if n := ti.reads.Load() - before; n != 2 {
+		t.Errorf("read %d files, want the 2 of the network drive that changed", n)
+	}
+	if want := []string{network}; !reflect.DeepEqual(walked, want) {
+		t.Errorf("walked %q, want %q", walked, want)
+	}
+	if got, want := heldTitles(ti.Index), []string{"High Water", "Low Water (live)", "Slow Tide"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("tracks %q, want %q", got, want)
+	}
+	st := ti.Status()
+	if len(st.Folders) != 2 || st.Folders[0].Path != here || st.Folders[0].Tracks != 1 || st.Folders[1].Tracks != 2 {
+		t.Errorf("status %+v", st.Folders)
+	}
+	// A scan of them all reads the rest.
+	ti.walk = nil
+	ti.scan(t, here, network)
+	if got, want := heldTitles(ti.Index), []string{"High Water", "Low Water (live)", "Spring Rain"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("after a scan of them all, tracks %q, want %q", got, want)
+	}
+}
+
+// TestScanSomeKeeps keeps of the folders passed over what the last scan
+// found: why one can't be read, and the files the player found gone.
+func TestScanSomeKeeps(t *testing.T) {
+	ti, here, network := twoFolders(t)
+	gone := TrackID(filepath.Join(here, "1.mp3"))
+	ti.Gone(gone)
+	away := here + "-away"
+	if err := os.Rename(here, away); err != nil {
+		t.Fatal(err)
+	}
+	ti.scan(t, here, network)
+	if err := os.Rename(away, here); err != nil {
+		t.Fatal(err)
+	}
+	if err := ti.ScanSome(context.Background(), []string{here, network}, []string{network}); err != nil {
+		t.Fatal(err)
+	}
+	if f := ti.Status().Folders[0]; !strings.HasPrefix(f.Problem, "It isn't there") || f.Tracks != 1 {
+		t.Errorf("the folder passed over: %+v", f)
+	}
+	if !ti.Missing(gone) {
+		t.Error("the folder passed over has its tracks back")
+	}
+	ti.scan(t, here, network)
+	ti.Gone(gone)
+	if err := ti.ScanSome(context.Background(), []string{here, network}, []string{network}); err != nil {
+		t.Fatal(err)
+	}
+	if !ti.Missing(gone) {
+		t.Error("a file the player found gone, in a folder passed over, isn't missing")
+	}
+	// A scan of the folder reads it.
+	if err := ti.ScanSome(context.Background(), []string{here, network}, []string{here}); err != nil {
+		t.Fatal(err)
+	}
+	if ti.Missing(gone) {
+		t.Error("a file of the folder scanned is still missing")
+	}
+}
+
+// TestScanSomeNew reads a folder the last scan didn't, and drops those no
+// longer named, whatever folders it's asked for.
+func TestScanSomeNew(t *testing.T) {
+	ti, here, network := twoFolders(t)
+	more := filepath.Join(ti.dir, "more")
+	ti.write(t, "more/1.mp3", "Spring Rain|Orin Vale", time.Hour)
+	if err := ti.ScanSome(context.Background(), []string{here, more}, []string{network}); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := heldTitles(ti.Index), []string{"Slow Tide", "Spring Rain"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("tracks %q, want %q", got, want)
+	}
+	// None asked for reads none.
+	before := ti.reads.Load()
+	ti.write(t, "more/2.mp3", "High Water|Ada Field", time.Hour)
+	if err := ti.ScanSome(context.Background(), []string{here, more}, nil); err != nil || ti.reads.Load() != before {
+		t.Errorf("a scan of none: %v, read %d files", err, ti.reads.Load()-before)
+	}
+}
+
+// TestScanSomeWhileScanning runs a scan of some folders asked for while
+// one runs after it, and one of them all once one is asked for.
+func TestScanSomeWhileScanning(t *testing.T) {
+	for _, all := range []bool{false, true} {
+		ti, here, network := twoFolders(t)
+		started, release := make(chan struct{}), make(chan struct{})
+		var once sync.Once
+		ti.walk = func(root string, fn fs.WalkDirFunc) error {
+			once.Do(func() {
+				close(started)
+				<-release
+			})
+			return WalkRoot(root, fn)
+		}
+		done := make(chan error, 1)
+		go func() { done <- ti.ScanSome(context.Background(), []string{here, network}, []string{network}) }()
+		<-started
+		ti.write(t, "network/2.mp3", "High Water|Ada Field", time.Hour)
+		ti.write(t, "here/2.mp3", "Spring Rain|Orin Vale", time.Hour)
+		folders := []string{here, network}
+		if err := ti.ScanSome(context.Background(), folders, []string{network}); err != nil {
+			t.Fatal(err)
+		}
+		if all {
+			if err := ti.Scan(context.Background(), folders); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := ti.ScanSome(context.Background(), folders, []string{network}); err != nil {
+			t.Fatal(err)
+		}
+		close(release)
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Fatal(err)
+			}
+		case <-time.After(30 * time.Second):
+			t.Fatal("the scans didn't end")
+		}
+		want := []string{"High Water", "Low Water", "Slow Tide"}
+		if all {
+			want = []string{"High Water", "Low Water", "Slow Tide", "Spring Rain"}
+		}
+		if got := heldTitles(ti.Index); !reflect.DeepEqual(got, want) {
+			t.Errorf("all %v: tracks %q, want %q", all, got, want)
+		}
+	}
+}

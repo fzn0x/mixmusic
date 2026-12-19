@@ -46,6 +46,10 @@ type Autoplaying interface {
 // track of a service has its radio; one of the user's own music has
 // songs of theirs where the app gives them.
 func (p *Player) radioFor(t media.Track) bool {
+	// A radio station plays on: nothing follows it (#924).
+	if t.Source == media.SourceRadio {
+		return false
+	}
 	if !media.Owned(t.Source) {
 		return true
 	}

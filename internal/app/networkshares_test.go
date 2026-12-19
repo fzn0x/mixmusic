@@ -296,3 +296,28 @@ func TestNextcloudShare(t *testing.T) {
 		t.Errorf("the share is named %q", name)
 	}
 }
+
+// TestShareProblemWords tells the index the cause of a share's problem,
+// as its client tells it, and names it in the window's words: a
+// certificate, a redirect, a sign-in refused.
+func TestShareProblemWords(t *testing.T) {
+	for _, c := range []struct {
+		err, as error
+		problem string
+		want    string
+	}{
+		{webdav.ErrCertificate, localfiles.ErrShareCertificate, localfiles.ProblemCertificate, locales.ErrorShareCertificate("nas.local")},
+		{webdav.ErrRedirect, localfiles.ErrShareRedirect, localfiles.ProblemRedirect, locales.ErrorShareRedirect("nas.local")},
+		{webdav.ErrRefused, localfiles.ErrShareRefused, localfiles.ProblemRefused, locales.ComputerShareRefused()},
+	} {
+		if !errors.Is(shareErr(c.err), c.as) {
+			t.Errorf("%v isn't told as %v", c.err, c.as)
+		}
+		if got := ShareProblemWords(c.problem, "nas.local"); got != c.want {
+			t.Errorf("the problem %q says %q, want %q", c.problem, got, c.want)
+		}
+	}
+	if got := ShareProblemWords(localfiles.ProblemPlain, "nas.local"); got != locales.ServerErrorPlain() {
+		t.Errorf("plain http says %q", got)
+	}
+}

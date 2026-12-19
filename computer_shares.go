@@ -18,6 +18,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -203,4 +204,17 @@ func (s *shell) removeShare(n settings.NetworkShare) {
 			// The credential store, beside the main thread.
 			go s.svc.LocalFiles.ForgetShare(n.ID)
 		})
+}
+
+// problemWords words why the music folder f can't be read: a network
+// folder's problem names its server.
+func (s *shell) problemWords(f localfiles.Folder) string {
+	if id, rel, ok := localfiles.ShareOf(f.Path); ok && rel == "" {
+		for _, n := range s.set.NetworkShares {
+			if n.ID == id {
+				return s.lk.sentence(app.ShareProblemWords(f.Problem, n.Host()))
+			}
+		}
+	}
+	return folderProblem(f.Problem)
 }

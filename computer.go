@@ -278,7 +278,7 @@ func (s *shell) folderLine(c *ui.Context, st localfiles.Status, f localfiles.Fol
 	k := &s.lk
 	switch {
 	case f.Problem != "":
-		ui.Text(c, locales.ComputerSettingsProblem(folderProblem(f.Problem))).TextColor(k.danger)
+		ui.Text(c, locales.ComputerSettingsProblem(s.problemWords(f))).TextColor(k.danger)
 	case st.Scanning && f.Tracks == 0:
 		ui.Text(c, locales.ComputerSettingsReading())
 	default:
@@ -456,12 +456,6 @@ func folderProblem(problem string) string {
 		return locales.ComputerFolderDenied()
 	case localfiles.ProblemUnreadable:
 		return locales.ComputerFolderUnreadable()
-	case localfiles.ProblemUnreachable:
-		return locales.ComputerShareUnreachable()
-	case localfiles.ProblemRefused:
-		return locales.ComputerShareRefused()
-	case localfiles.ProblemShareGone:
-		return locales.ComputerShareGone()
 	}
 	return problem
 }

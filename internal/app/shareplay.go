@@ -64,16 +64,20 @@ func (a *App) shareCached(id string) bool {
 	return ok && a.cache != nil && a.cache.Snapshot().Has(shareCacheKey(e))
 }
 
-// shareProblemWords is the problem of a share's folder, in the windows'
-// words.
-func shareProblemWords(problem string) string {
-	switch problem {
-	case localfiles.ProblemRefused:
-		return locales.ComputerShareRefused()
-	case localfiles.ProblemShareGone:
-		return locales.ComputerShareGone()
+// shareProblemOf words the problem of the share of the track of id, as
+// the last scan found it: "" while it answers.
+func (a *App) shareProblemOf(id string) string {
+	problem := a.localFiles.ShareProblem(id)
+	if problem == "" {
+		return ""
 	}
-	return locales.ComputerShareUnreachable()
+	p, _ := localfiles.SharePathOf(id)
+	shareID, _, _ := localfiles.ShareOf(p)
+	host := shareID
+	if c := a.shareConnOf(shareID); c != nil {
+		host = c.share.Host()
+	}
+	return ShareProblemWords(problem, host)
 }
 
 // errShareDown is why a track of a share that doesn't answer doesn't play.
@@ -111,7 +115,7 @@ func (a *App) prepareShareFile(track media.Track) (PlaybackSource, error) {
 			id, _, _ := localfiles.ShareOf(p)
 			return ok && id == shareID && !a.shareCached(t.ID)
 		}
-		return PlaybackSource{}, &player.SourceDown{Message: shareProblemWords(problem), Down: down, Err: errShareDown}
+		return PlaybackSource{}, &player.SourceDown{Message: a.shareProblemOf(track.ID), Down: down, Err: errShareDown}
 	}
 	return src, nil
 }

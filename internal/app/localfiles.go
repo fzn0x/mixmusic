@@ -205,12 +205,7 @@ func (l *LocalFiles) Missing(id string) bool {
 
 // ShareProblem tells why the share of the track of id can't be read, in
 // the windows' words: "" while it answers, and of a track of no share.
-func (l *LocalFiles) ShareProblem(id string) string {
-	if p := l.a.localFiles.ShareProblem(id); p != "" {
-		return shareProblemWords(p)
-	}
-	return ""
-}
+func (l *LocalFiles) ShareProblem(id string) string { return l.a.shareProblemOf(id) }
 
 // ArtworkFile returns the file of a cover the index keeps, by its address.
 func (l *LocalFiles) ArtworkFile(url string) (string, bool) { return l.a.localFiles.ArtFile(url) }

@@ -161,13 +161,37 @@ func remoteOf(it webdav.Item) localfiles.RemoteFile {
 	return localfiles.RemoteFile{Path: it.Path, Dir: it.Dir, Size: it.Size, Modified: it.Modified, ETag: it.ETag}
 }
 
-// shareErr is err, of a share's client, with a refused sign-in as the
-// index tells it: its folder's problem then says so.
+// shareErr is err, of a share's client, as the index tells the problems
+// of its folder: a refused sign-in, an untrusted certificate, a redirect
+// not followed; plain http off the local network is the index's own.
 func shareErr(err error) error {
-	if errors.Is(err, webdav.ErrRefused) {
+	switch {
+	case errors.Is(err, webdav.ErrRefused):
 		return errors.Join(localfiles.ErrShareRefused, err)
+	case errors.Is(err, webdav.ErrCertificate):
+		return errors.Join(localfiles.ErrShareCertificate, err)
+	case errors.Is(err, webdav.ErrRedirect):
+		return errors.Join(localfiles.ErrShareRedirect, err)
 	}
 	return err
+}
+
+// ShareProblemWords words the problem of the folder of a share of host,
+// as the index tells it, in the windows' words.
+func ShareProblemWords(problem, host string) string {
+	switch problem {
+	case localfiles.ProblemRefused:
+		return locales.ComputerShareRefused()
+	case localfiles.ProblemShareGone:
+		return locales.ComputerShareGone()
+	case localfiles.ProblemCertificate:
+		return locales.ErrorShareCertificate(host)
+	case localfiles.ProblemRedirect:
+		return locales.ErrorShareRedirect(host)
+	case localfiles.ProblemPlain:
+		return locales.ServerErrorPlain()
+	}
+	return locales.ComputerShareUnreachable()
 }
 
 // shareRoots are the music folders of shares, as the index scans them.

@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "yt-dlpの完全実行で、YouTube Musicアカウントのセッションを使用",
   "trackInfoRouteFull": "yt-dlpの完全実行で、既定のクライアントとJavaScriptランタイムを使用",
   "trackInfoRoutePlayerAPI": "yt-dlpなしで、YouTubeのプレーヤーAPIで高速に取得",
+  "trackInfoRoutePlayerAPIDevice": "YouTubeのプレーヤーAPIで高速に取得",
   "trackInfoRouteQuick": "yt-dlpの高速実行で、YouTubeのvisionOSアプリのみを使用",
   "trackInfoSampleRate": "サンプルレート",
   "trackInfoServerOriginal": "{name}が保存しているままのファイル",

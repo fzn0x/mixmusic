@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "Dengan eksekusi penuh yt-dlp, dengan sesi akun YouTube Music Anda",
   "trackInfoRouteFull": "Dengan eksekusi penuh yt-dlp, dengan klien bawaannya dan runtime JavaScript",
   "trackInfoRoutePlayerAPI": "Cepat, lewat API pemutar YouTube, tanpa yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Cepat, lewat API pemutar YouTube",
   "trackInfoRouteQuick": "Dengan eksekusi cepat yt-dlp, hanya sebagai aplikasi visionOS YouTube",
   "trackInfoSampleRate": "Sample rate",
   "trackInfoServerOriginal": "File seperti yang disimpan {name}",

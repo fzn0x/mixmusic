@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "Dengan larian penuh yt-dlp, dengan sesi akaun YouTube Music anda",
   "trackInfoRouteFull": "Dengan larian penuh yt-dlp, dengan klien lalainya dan masa jalan JavaScript",
   "trackInfoRoutePlayerAPI": "Dengan pantas, melalui API pemain YouTube, tanpa yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Dengan pantas, melalui API pemain YouTube",
   "trackInfoRouteQuick": "Dengan larian pantas yt-dlp, sebagai apl visionOS YouTube sahaja",
   "trackInfoSampleRate": "Kadar sampel",
   "trackInfoServerOriginal": "Fail seperti yang disimpan oleh {name}",

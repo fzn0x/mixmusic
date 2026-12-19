@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "Pilnu yt-dlp paleidimu, su jūsų YouTube Music paskyros sesija",
   "trackInfoRouteFull": "Pilnu yt-dlp paleidimu, su numatytaisiais klientais ir JavaScript vykdymo aplinka",
   "trackInfoRoutePlayerAPI": "Greitai, per YouTube grotuvo API, be yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Greitai, per YouTube grotuvo API",
   "trackInfoRouteQuick": "Greitu yt-dlp paleidimu, tik kaip YouTube visionOS programa",
   "trackInfoSampleRate": "Mėginių dažnis",
   "trackInfoServerOriginal": "Failas toks, kokį jį laiko {name}",

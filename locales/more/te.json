@@ -4370,6 +4370,7 @@
   "trackInfoRouteAccount": "yt-dlp పూర్తి రన్‌తో, మీ YouTube Music ఖాతా సెషన్‌తో",
   "trackInfoRouteFull": "yt-dlp పూర్తి రన్‌తో, దాని డిఫాల్ట్ క్లయింట్‌లు మరియు JavaScript రన్‌టైమ్‌తో",
   "trackInfoRoutePlayerAPI": "త్వరగా, YouTube ప్లేయర్ API ద్వారా, yt-dlp లేకుండా",
+  "trackInfoRoutePlayerAPIDevice": "త్వరగా, YouTube ప్లేయర్ API ద్వారా",
   "trackInfoRouteQuick": "yt-dlp త్వరిత రన్‌తో, YouTube visionOS యాప్‌గా మాత్రమే",
   "trackInfoSampleRate": "శాంపిల్ రేట్",
   "trackInfoServerOriginal": "{name} ఉంచినట్లే ఫైల్",

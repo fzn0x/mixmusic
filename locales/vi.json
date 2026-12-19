@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "Với lượt chạy đầy đủ của yt-dlp, bằng phiên của tài khoản YouTube Music của bạn",
   "trackInfoRouteFull": "Với lượt chạy đầy đủ của yt-dlp, với các ứng dụng khách mặc định và một môi trường chạy JavaScript",
   "trackInfoRoutePlayerAPI": "Nhanh, qua API trình phát của YouTube, không dùng yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Nhanh, qua API trình phát của YouTube",
   "trackInfoRouteQuick": "Với lượt chạy nhanh của yt-dlp, chỉ dưới danh nghĩa ứng dụng visionOS của YouTube",
   "trackInfoSampleRate": "Tần số lấy mẫu",
   "trackInfoServerOriginal": "Tệp đúng như {name} lưu",

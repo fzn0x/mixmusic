@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "Med yt-dlps fulle kjøring, med økten til YouTube Music-kontoen din",
   "trackInfoRouteFull": "Med yt-dlps fulle kjøring, med standardklientene og en JavaScript-kjøretid",
   "trackInfoRoutePlayerAPI": "Raskt, gjennom YouTubes spiller-API, uten yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Raskt, gjennom YouTubes spiller-API",
   "trackInfoRouteQuick": "Med yt-dlps raske kjøring, som bare YouTubes visionOS-app",
   "trackInfoSampleRate": "Samplingsfrekvens",
   "trackInfoServerOriginal": "Filen slik {name} lagrer den",

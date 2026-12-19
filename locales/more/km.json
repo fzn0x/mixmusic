@@ -4370,6 +4370,7 @@
   "trackInfoRouteAccount": "ដោយការដំណើរការពេញលេញរបស់ yt-dlp ជាមួយវគ្គនៃគណនី YouTube Music របស់អ្នក",
   "trackInfoRouteFull": "ដោយការដំណើរការពេញលេញរបស់ yt-dlp ជាមួយ client លំនាំដើមរបស់វា និងកម្មវិធីដំណើរការ JavaScript",
   "trackInfoRoutePlayerAPI": "យ៉ាងរហ័ស តាមរយៈ player API របស់ YouTube ដោយគ្មាន yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "យ៉ាងរហ័ស តាមរយៈ player API របស់ YouTube",
   "trackInfoRouteQuick": "ដោយការដំណើរការរហ័សរបស់ yt-dlp ជាកម្មវិធី visionOS របស់ YouTube តែប៉ុណ្ណោះ",
   "trackInfoSampleRate": "អត្រាគំរូ",
   "trackInfoServerOriginal": "ឯកសារដូចដែល {name} រក្សាទុក",

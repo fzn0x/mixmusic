@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "A yt-dlp teljes futtatásával, a YouTube Music-fiók munkamenetével",
   "trackInfoRouteFull": "A yt-dlp teljes futtatásával, az alapértelmezett klienseivel és egy JavaScript-futtatókörnyezettel",
   "trackInfoRoutePlayerAPI": "Gyorsan, a YouTube lejátszó-API-ján keresztül, yt-dlp nélkül",
+  "trackInfoRoutePlayerAPIDevice": "Gyorsan, a YouTube lejátszó-API-ján keresztül",
   "trackInfoRouteQuick": "A yt-dlp gyors futtatásával, csak a YouTube visionOS-alkalmazásának klienseként",
   "trackInfoSampleRate": "Mintavételi frekvencia",
   "trackInfoServerOriginal": "A fájl úgy, ahogy a(z) {name} tárolja",

@@ -4370,6 +4370,7 @@
   "trackInfoRouteAccount": "Kwa uendeshaji kamili wa yt-dlp, kwa kipindi cha akaunti yako ya YouTube Music",
   "trackInfoRouteFull": "Kwa uendeshaji kamili wa yt-dlp, kwa wateja wake chaguomsingi na mazingira ya JavaScript",
   "trackInfoRoutePlayerAPI": "Haraka, kupitia API ya kicheza ya YouTube, bila yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Haraka, kupitia API ya kicheza ya YouTube",
   "trackInfoRouteQuick": "Kwa uendeshaji wa haraka wa yt-dlp, kama programu ya visionOS ya YouTube pekee",
   "trackInfoSampleRate": "Kiwango cha sampuli",
   "trackInfoServerOriginal": "Faili kama {name} inavyolihifadhi",

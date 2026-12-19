@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "yt-dlp:n täydellä ajolla, YouTube Music -tilisi istunnolla",
   "trackInfoRouteFull": "yt-dlp:n täydellä ajolla, sen oletusasiakkailla ja JavaScript-ajoympäristöllä",
   "trackInfoRoutePlayerAPI": "Nopeasti, YouTuben soitin-API:n kautta, ilman yt-dlp:tä",
+  "trackInfoRoutePlayerAPIDevice": "Nopeasti, YouTuben soitin-API:n kautta",
   "trackInfoRouteQuick": "yt-dlp:n nopealla ajolla, vain YouTuben visionOS-sovelluksena",
   "trackInfoSampleRate": "Näytteenottotaajuus",
   "trackInfoServerOriginal": "Tiedosto sellaisenaan kuin {name} sen säilyttää",

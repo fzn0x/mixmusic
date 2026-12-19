@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "Coa execución completa de yt-dlp, coa sesión da túa conta de YouTube Music",
   "trackInfoRouteFull": "Coa execución completa de yt-dlp, cos seus clientes predeterminados e un entorno de execución de JavaScript",
   "trackInfoRoutePlayerAPI": "Rapidamente, pola API do reprodutor de YouTube, sen yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Rapidamente, pola API do reprodutor de YouTube",
   "trackInfoRouteQuick": "Coa execución rápida de yt-dlp, só como a aplicación de visionOS de YouTube",
   "trackInfoSampleRate": "Taxa de mostraxe",
   "trackInfoServerOriginal": "O ficheiro tal como o garda {name}",

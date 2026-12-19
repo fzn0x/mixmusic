@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "Ar yt-dlp pilno izpildi, izmantojot tava YouTube Music konta sesiju",
   "trackInfoRouteFull": "Ar yt-dlp pilno izpildi, izmantojot tā noklusējuma klientus un JavaScript izpildvidi",
   "trackInfoRoutePlayerAPI": "Ātri, izmantojot YouTube atskaņotāja API, bez yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Ātri, izmantojot YouTube atskaņotāja API",
   "trackInfoRouteQuick": "Ar yt-dlp ātro izpildi, tikai kā YouTube visionOS lietotne",
   "trackInfoSampleRate": "Diskretizācijas frekvence",
   "trackInfoServerOriginal": "Fails tāds, kādu to glabā {name}",

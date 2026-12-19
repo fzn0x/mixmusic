@@ -4370,6 +4370,7 @@
   "trackInfoRouteAccount": "በyt-dlp ሙሉ ሂደት፣ በYouTube Music መለያዎ ክፍለ ጊዜ",
   "trackInfoRouteFull": "በyt-dlp ሙሉ ሂደት፣ በነባሪ ደንበኞቹና በJavaScript ማስኬጃ",
   "trackInfoRoutePlayerAPI": "በፍጥነት፣ በYouTube የማጫወቻ API በኩል፣ ያለ yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "በፍጥነት፣ በYouTube የማጫወቻ API በኩል",
   "trackInfoRouteQuick": "በyt-dlp ፈጣን ሂደት፣ እንደ YouTube የvisionOS መተግበሪያ ብቻ",
   "trackInfoSampleRate": "የናሙና መጠን",
   "trackInfoServerOriginal": "{name} እንደሚያስቀምጠው ፋይሉ",

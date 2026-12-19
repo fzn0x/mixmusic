@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "yt-dlp'nin tam çalıştırmasıyla, YouTube Music hesabınızın oturumuyla",
   "trackInfoRouteFull": "yt-dlp'nin tam çalıştırmasıyla, varsayılan istemcileri ve bir JavaScript çalışma zamanıyla",
   "trackInfoRoutePlayerAPI": "Hızlıca, YouTube'un oynatıcı API'si üzerinden, yt-dlp olmadan",
+  "trackInfoRoutePlayerAPIDevice": "Hızlıca, YouTube'un oynatıcı API'si üzerinden",
   "trackInfoRouteQuick": "yt-dlp'nin hızlı çalıştırmasıyla, yalnızca YouTube'un visionOS uygulaması olarak",
   "trackInfoSampleRate": "Örnekleme hızı",
   "trackInfoServerOriginal": "{name} sunucusunun sakladığı haliyle dosya",

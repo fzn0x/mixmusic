@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "以 yt-dlp 完整執行，使用你的 YouTube Music 帳號的工作階段",
   "trackInfoRouteFull": "以 yt-dlp 完整執行，使用預設用戶端和 JavaScript 執行階段",
   "trackInfoRoutePlayerAPI": "透過 YouTube 的播放器 API 快速取得，不使用 yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "透過 YouTube 的播放器 API 快速取得",
   "trackInfoRouteQuick": "以 yt-dlp 快速執行，僅以 YouTube 的 visionOS 應用程式身分",
   "trackInfoSampleRate": "取樣率",
   "trackInfoServerOriginal": "{name} 保存的原始檔案",

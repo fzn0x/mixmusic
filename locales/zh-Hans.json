@@ -4373,6 +4373,7 @@
   "trackInfoRouteAccount": "使用 yt-dlp 的完整运行，采用你的 YouTube Music 账户会话",
   "trackInfoRouteFull": "使用 yt-dlp 的完整运行，采用其默认客户端及 JavaScript 运行时",
   "trackInfoRoutePlayerAPI": "快速获取，通过 YouTube 的播放器 API，不使用 yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "快速获取，通过 YouTube 的播放器 API",
   "trackInfoRouteQuick": "使用 yt-dlp 的快速运行，仅模拟 YouTube 的 visionOS 应用",
   "trackInfoSampleRate": "采样率",
   "trackInfoServerOriginal": "{name} 保存的原始文件",

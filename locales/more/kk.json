@@ -4370,6 +4370,7 @@
   "trackInfoRouteAccount": "yt-dlp толық іске қосылуымен, YouTube Music тіркелгіңіздің сеансымен",
   "trackInfoRouteFull": "yt-dlp толық іске қосылуымен, әдепкі клиенттерімен және JavaScript орындау ортасымен",
   "trackInfoRoutePlayerAPI": "Жылдам, YouTube плеер API арқылы, yt-dlp-сіз",
+  "trackInfoRoutePlayerAPIDevice": "Жылдам, YouTube плеер API арқылы",
   "trackInfoRouteQuick": "yt-dlp жылдам іске қосылуымен, тек YouTube visionOS қолданбасы ретінде",
   "trackInfoSampleRate": "Дискретизация жиілігі",
   "trackInfoServerOriginal": "Файл {name} сақтағандай",

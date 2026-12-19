@@ -4370,6 +4370,7 @@
   "trackInfoRouteAccount": "yt-dlp-এর পূর্ণ রানে, আপনার YouTube Music অ্যাকাউন্টের সেশন দিয়ে",
   "trackInfoRouteFull": "yt-dlp-এর পূর্ণ রানে, এর ডিফল্ট ক্লায়েন্ট ও একটি JavaScript রানটাইম দিয়ে",
   "trackInfoRoutePlayerAPI": "দ্রুত, YouTube-এর প্লেয়ার API দিয়ে, yt-dlp ছাড়াই",
+  "trackInfoRoutePlayerAPIDevice": "দ্রুত, YouTube-এর প্লেয়ার API দিয়ে",
   "trackInfoRouteQuick": "yt-dlp-এর দ্রুত রানে, শুধু YouTube-এর visionOS অ্যাপ হিসেবে",
   "trackInfoSampleRate": "স্যাম্পল রেট",
   "trackInfoServerOriginal": "{name}-এ যেমন রাখা আছে তেমন ফাইল",

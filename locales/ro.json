@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "Cu rularea completă a yt-dlp, cu sesiunea contului tău YouTube Music",
   "trackInfoRouteFull": "Cu rularea completă a yt-dlp, cu clienții lui impliciți și un mediu de execuție JavaScript",
   "trackInfoRoutePlayerAPI": "Rapid, prin API-ul de player al YouTube, fără yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Rapid, prin API-ul de player al YouTube",
   "trackInfoRouteQuick": "Cu rularea rapidă a yt-dlp, doar ca aplicația YouTube pentru visionOS",
   "trackInfoSampleRate": "Rată de eșantionare",
   "trackInfoServerOriginal": "Fișierul așa cum îl păstrează {name}",

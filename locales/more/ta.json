@@ -4370,6 +4370,7 @@
   "trackInfoRouteAccount": "yt-dlp-இன் முழு ஓட்டத்துடன், உங்கள் YouTube Music கணக்கின் அமர்வுடன்",
   "trackInfoRouteFull": "yt-dlp-இன் முழு ஓட்டத்துடன், அதன் இயல்புநிலை கிளையன்ட்களுடனும் JavaScript இயக்கச்சூழலுடனும்",
   "trackInfoRoutePlayerAPI": "விரைவாக, YouTube-இன் பிளேயர் API வழியாக, yt-dlp இல்லாமல்",
+  "trackInfoRoutePlayerAPIDevice": "விரைவாக, YouTube-இன் பிளேயர் API வழியாக",
   "trackInfoRouteQuick": "yt-dlp-இன் விரைவு ஓட்டத்துடன், YouTube-இன் visionOS ஆப்ஸாக மட்டும்",
   "trackInfoSampleRate": "மாதிரி விகிதம்",
   "trackInfoServerOriginal": "{name} வைத்திருக்கும் அதே கோப்பு",

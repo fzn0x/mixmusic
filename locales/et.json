@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "yt-dlp täisjooksuga, sinu YouTube Music-i konto seansiga",
   "trackInfoRouteFull": "yt-dlp täisjooksuga, selle vaikekliendite ja JavaScripti käitusajaga",
   "trackInfoRoutePlayerAPI": "Kiiresti, YouTube'i pleieri API kaudu, ilma yt-dlp-ta",
+  "trackInfoRoutePlayerAPIDevice": "Kiiresti, YouTube'i pleieri API kaudu",
   "trackInfoRouteQuick": "yt-dlp kiirjooksuga, ainult YouTube'i visionOS-i rakendusena",
   "trackInfoSampleRate": "Diskreetimissagedus",
   "trackInfoServerOriginal": "Fail nii, nagu {name} seda hoiab",

@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "yt-dlp-ren exekuzio osoarekin, zure YouTube Music kontuaren saioarekin",
   "trackInfoRouteFull": "yt-dlp-ren exekuzio osoarekin, bere bezero lehenetsiekin eta JavaScript exekuzio-ingurunearekin",
   "trackInfoRoutePlayerAPI": "Azkar, YouTube-ren erreproduzitzaile APIaren bidez, yt-dlp gabe",
+  "trackInfoRoutePlayerAPIDevice": "Azkar, YouTube-ren erreproduzitzaile APIaren bidez",
   "trackInfoRouteQuick": "yt-dlp-ren exekuzio azkarrarekin, YouTube-ren visionOS aplikazio gisa bakarrik",
   "trackInfoSampleRate": "Lagin-maiztasuna",
   "trackInfoServerOriginal": "Fitxategia, {name} zerbitzariak gordetzen duen bezala",

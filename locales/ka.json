@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "yt-dlp-ის სრული გაშვებით, თქვენი YouTube Music-ანგარიშის სესიით",
   "trackInfoRouteFull": "yt-dlp-ის სრული გაშვებით, მისი ნაგულისხმევი კლიენტებით და JavaScript-ის გარემოთი",
   "trackInfoRoutePlayerAPI": "სწრაფად, YouTube-ის ფლეერის API-ით, yt-dlp-ის გარეშე",
+  "trackInfoRoutePlayerAPIDevice": "სწრაფად, YouTube-ის ფლეერის API-ით",
   "trackInfoRouteQuick": "yt-dlp-ის სწრაფი გაშვებით, მხოლოდ როგორც YouTube-ის visionOS აპი",
   "trackInfoSampleRate": "დისკრეტიზაციის სიხშირე",
   "trackInfoServerOriginal": "ფაილი ისე, როგორც მას {name} ინახავს",

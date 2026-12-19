@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "Пуним извршењем yt-dlp-а, са сесијом вашег YouTube Music налога",
   "trackInfoRouteFull": "Пуним извршењем yt-dlp-а, са његовим подразумеваним клијентима и JavaScript извршним окружењем",
   "trackInfoRoutePlayerAPI": "Брзо, преко YouTube-овог API-ја плејера, без yt-dlp-а",
+  "trackInfoRoutePlayerAPIDevice": "Брзо, преко YouTube-овог API-ја плејера",
   "trackInfoRouteQuick": "Брзим извршењем yt-dlp-а, само као YouTube-ова visionOS апликација",
   "trackInfoSampleRate": "Учестаност узорковања",
   "trackInfoServerOriginal": "Датотека онако како је {name} чува",

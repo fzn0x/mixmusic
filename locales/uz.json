@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "yt-dlp-ning toʻliq ishga tushirilishi bilan, YouTube Music hisobingiz seansi bilan",
   "trackInfoRouteFull": "yt-dlp-ning toʻliq ishga tushirilishi bilan, standart mijozlari va JavaScript muhiti bilan",
   "trackInfoRoutePlayerAPI": "Tez, YouTube pleyer API orqali, yt-dlp-siz",
+  "trackInfoRoutePlayerAPIDevice": "Tez, YouTube pleyer API orqali",
   "trackInfoRouteQuick": "yt-dlp-ning tez ishga tushirilishi bilan, faqat YouTube visionOS ilovasi sifatida",
   "trackInfoSampleRate": "Diskretlash chastotasi",
   "trackInfoServerOriginal": "{name} saqlagan holidagi fayl",

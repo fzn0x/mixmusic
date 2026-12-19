@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "S polnim zagonom yt-dlp, s sejo vašega računa YouTube Music",
   "trackInfoRouteFull": "S polnim zagonom yt-dlp, z njegovimi privzetimi odjemalci in izvajalnim okoljem JavaScript",
   "trackInfoRoutePlayerAPI": "Hitro, prek vmesnika API predvajalnika YouTube, brez yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Hitro, prek vmesnika API predvajalnika YouTube",
   "trackInfoRouteQuick": "S hitrim zagonom yt-dlp, samo kot aplikacija YouTube za visionOS",
   "trackInfoSampleRate": "Vzorčna frekvenca",
   "trackInfoServerOriginal": "Datoteka, kot jo hrani {name}",

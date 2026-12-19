@@ -4370,6 +4370,7 @@
   "trackInfoRouteAccount": "Da cikakken aikin yt-dlp, da zaman asusunka na YouTube Music",
   "trackInfoRouteFull": "Da cikakken aikin yt-dlp, da clients ɗinsa na asali da JavaScript runtime",
   "trackInfoRoutePlayerAPI": "Da sauri, ta player API na YouTube, ba tare da yt-dlp ba",
+  "trackInfoRoutePlayerAPIDevice": "Da sauri, ta player API na YouTube",
   "trackInfoRouteQuick": "Da gajeren aikin yt-dlp, a matsayin manhajar visionOS ta YouTube kaɗai",
   "trackInfoSampleRate": "Sample rate",
   "trackInfoServerOriginal": "Fayil ɗin kamar yadda {name} yake adana shi",

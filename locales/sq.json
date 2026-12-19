@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "Me ekzekutimin e plotë të yt-dlp, me sesionin e llogarisë suaj të YouTube Music",
   "trackInfoRouteFull": "Me ekzekutimin e plotë të yt-dlp, me klientët e tij të parazgjedhur dhe një mjedis JavaScript",
   "trackInfoRoutePlayerAPI": "Shpejt, përmes API-t të luajtësit të YouTube, pa yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Shpejt, përmes API-t të luajtësit të YouTube",
   "trackInfoRouteQuick": "Me ekzekutimin e shpejtë të yt-dlp, vetëm si aplikacioni visionOS i YouTube",
   "trackInfoSampleRate": "Frekuenca e mostrës",
   "trackInfoServerOriginal": "Skedari ashtu siç e ruan {name}",

@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "Amb l’execució completa de yt-dlp, amb la sessió del teu compte de YouTube Music",
   "trackInfoRouteFull": "Amb l’execució completa de yt-dlp, amb els seus clients predeterminats i un entorn d’execució de JavaScript",
   "trackInfoRoutePlayerAPI": "Ràpidament, mitjançant l’API del reproductor de YouTube, sense yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Ràpidament, mitjançant l’API del reproductor de YouTube",
   "trackInfoRouteQuick": "Amb l’execució ràpida de yt-dlp, només fent-se passar per l’aplicació de YouTube per a visionOS",
   "trackInfoSampleRate": "Freqüència de mostreig",
   "trackInfoServerOriginal": "El fitxer tal com el desa {name}",

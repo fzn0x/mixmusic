@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "Úplným spustením yt-dlp s reláciou vášho účtu YouTube Music",
   "trackInfoRouteFull": "Úplným spustením yt-dlp s jeho predvolenými klientmi a prostredím JavaScript",
   "trackInfoRoutePlayerAPI": "Rýchlo, cez API prehrávača YouTube, bez yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Rýchlo, cez API prehrávača YouTube",
   "trackInfoRouteQuick": "Rýchlym spustením yt-dlp, iba ako aplikácia YouTube pre visionOS",
   "trackInfoSampleRate": "Vzorkovacia frekvencia",
   "trackInfoServerOriginal": "Súbor tak, ako ho uchováva {name}",

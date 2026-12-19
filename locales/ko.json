@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "yt-dlp 전체 실행, YouTube Music 계정의 세션 사용",
   "trackInfoRouteFull": "yt-dlp 전체 실행, 기본 클라이언트와 JavaScript 런타임 사용",
   "trackInfoRoutePlayerAPI": "yt-dlp 없이 YouTube 플레이어 API로 빠르게",
+  "trackInfoRoutePlayerAPIDevice": "YouTube 플레이어 API로 빠르게",
   "trackInfoRouteQuick": "yt-dlp 빠른 실행, YouTube visionOS 앱만 사용",
   "trackInfoSampleRate": "샘플링 레이트",
   "trackInfoServerOriginal": "{name}에 저장된 그대로의 파일",

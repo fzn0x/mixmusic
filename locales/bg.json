@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "С пълното изпълнение на yt-dlp, със сесията на Вашия акаунт в YouTube Music",
   "trackInfoRouteFull": "С пълното изпълнение на yt-dlp, със стандартните му клиенти и JavaScript среда за изпълнение",
   "trackInfoRoutePlayerAPI": "Бързо, през API на плейъра на YouTube, без yt-dlp",
+  "trackInfoRoutePlayerAPIDevice": "Бързо, през API на плейъра на YouTube",
   "trackInfoRouteQuick": "С бързото изпълнение на yt-dlp, само като приложението на YouTube за visionOS",
   "trackInfoSampleRate": "Честота на дискретизация",
   "trackInfoServerOriginal": "Файлът, както го пази {name}",

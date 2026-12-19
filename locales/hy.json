@@ -4371,6 +4371,7 @@
   "trackInfoRouteAccount": "yt-dlp-ի ամբողջական գործարկմամբ՝ Ձեր YouTube Music հաշվի սեսիայով",
   "trackInfoRouteFull": "yt-dlp-ի ամբողջական գործարկմամբ՝ դրա լռելյայն կլիենտներով և JavaScript միջավայրով",
   "trackInfoRoutePlayerAPI": "Արագ՝ YouTube-ի նվագարկչի API-ով, առանց yt-dlp-ի",
+  "trackInfoRoutePlayerAPIDevice": "Արագ՝ YouTube-ի նվագարկչի API-ով",
   "trackInfoRouteQuick": "yt-dlp-ի արագ գործարկմամբ՝ միայն որպես YouTube-ի visionOS հավելված",
   "trackInfoSampleRate": "Ընտրահաճախություն",
   "trackInfoServerOriginal": "Ֆայլն այնպես, ինչպես այն պահում է {name}-ը",

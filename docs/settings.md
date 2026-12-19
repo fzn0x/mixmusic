@@ -382,7 +382,7 @@ is at the foot of Playback.
 
 The **On the desktop** group:
 
-- [Close to the tray](desktop.md#close-to-the-tray): closing the window keeps the music playing; quit from the tray icon. Off at first.
+- [Close to the tray](desktop.md#close-to-the-tray): closing the window keeps the music playing; quit from the tray icon. Off at first. Only where a tray shows, and **Close to the menu bar** on macOS.
 - Media keys: the keyboard's play, next and previous keys control MixMusic. On at first. Windows and Linux: on macOS, they reach MixMusic through Now Playing.
 - [Notifications](desktop.md#notifications): tells what starts playing while neither MixMusic's window nor the mini player is in front. On at first.
 - [New episodes](podcasts.md#new-episodes): tells of each show you follow that has a new episode. On at first.
@@ -529,10 +529,12 @@ Without Install updates without asking, a new version asks in a pop-up:
 **install** it, **later**, which asks again at the next start, or **skip
 this version**. The `.deb`, the `.rpm`, the AppImage and the Flatpak can't
 replace their own files, so they offer the new version's download instead.
+A build in the Nix store and the AUR package offer none: they update with
+your Nix configuration or your system.
 
 The MixMusic group's version row follows the check. It says "Looking for a newer version…", then "This is the newest version" with **check again**, or "MixMusic {version} is out" with when it came out, **check again**, **what's new**, which opens the release page, and **install {version}**. While it installs the button reads "downloading {percent}%". Once it's installed the row says "MixMusic {version} is installed" and "It runs once MixMusic restarts.", with **restart now**; the pop-up has **restart now** too. A check that fails says "Couldn't look for a newer version" and why, as "GitHub limits how often it answers: try again in an hour" or "GitHub didn't answer".
 
-A copy that can't replace itself has a button named for it, as **download the .deb**, **download the .rpm**, **download the AppImage**, **download the Flatpak**, **download the installer**, **download the portable zip**, **download the disk image** or **download the archive**. The button opens the file's address in your browser, and the row says how to install it: for the `.deb`, open it with your software center or run `sudo apt install ./{file}`; for the `.rpm`, `sudo dnf install ./{file}`; for the AppImage, make it executable and use it in place of the old one; for the Flatpak bundle, `flatpak install ./{file}`. Each adds that your library and settings stay. Two copies offer no download. The AUR package updates with your system, with your AUR helper, as `yay -Syu`, or with `makepkg -si` in its AUR folder. A Flathub build updates through your software center, as GNOME Software or KDE Discover, once Flathub has built it, or with `flatpak update`.
+A copy that can't replace itself has a button named for it, as **download the .deb**, **download the .rpm**, **download the AppImage**, **download the Flatpak**, **download the installer**, **download the portable zip**, **download the disk image** or **download the archive**. The button opens the file's address in your browser, and the row says how to install it: for the `.deb`, open it with your software center or run `sudo apt install ./{file}`; for the `.rpm`, `sudo dnf install ./{file}`; for the AppImage, make it executable and use it in place of the old one; for the Flatpak bundle, `flatpak install ./{file}`; for the archive, put the release's `install.sh` beside it and run `sh install.sh`. Each adds that your library and settings stay. Three copies offer no download. A Nix build updates with your Nix configuration: update the flake input or channel MixMusic comes from, then rebuild. The AUR package updates with your system, with your AUR helper, as `yay -Syu`, or with `makepkg -si` in its AUR folder. On the Android TV and Google TV build there is no button, as a TV mostly has no browser: the row shows the file's address and a QR code to scan with a phone, and says to copy the file to the TV and install it with a file manager that installs apps, or with `adb install` from a computer. A link that can't open anywhere tells why in a toast. A Flathub build updates through your software center, as GNOME Software or KDE Discover, once Flathub has built it, or with `flatpak update`.
 
 **report a problem** opens a new issue on GitHub with your version,
 system, theme and plugins filled in.

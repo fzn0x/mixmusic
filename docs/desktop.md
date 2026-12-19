@@ -302,7 +302,7 @@ it's drawn.
 **Floating lyrics**, in Settings › Desktop and off at first, shows the
 [lyrics](lyrics.md) sung in a see-through strip above your other windows,
 over a game, a video or your work, while a track is loaded, also while
-MixMusic is in the tray.
+MixMusic is in the tray (the menu bar on macOS).
 
 - It shows the line sung now, which lights up word by word where the
   lyrics have the words' times, and the line after it at half its size
@@ -389,6 +389,9 @@ floating lyrics** and **Lock or unlock floating lyrics**).
 
 ### Close to the tray
 
+On macOS this row is **Close to the menu bar**, as the icon is in the menu
+bar there.
+
 With **Close to the tray** on, in Settings › Desktop, closing the main
 window keeps the music playing: MixMusic hides in the tray until you show
 it again from the tray icon, by starting MixMusic again, or with a global
@@ -407,8 +410,9 @@ closing the window quits MixMusic.
   a tray icon, closing the window quits MixMusic, and a start at login
   opens the window. MixMusic asks your desktop whether it shows tray icons
   each time the window closes, so adding or removing the extension takes
-  effect at once, and the **Close to the tray** row says when there is no
-  tray.
+  effect at once, and the **Close to the tray** row shows only while there
+  is a tray: without one, or where MixMusic couldn't add its icon, the row
+  is gone.
 - In the Flatpak, if your desktop refuses to let MixMusic run in the
   background, MixMusic tells you and turns **Close to the tray** off. A
   window hidden in the tray comes back, and closing it quits MixMusic.

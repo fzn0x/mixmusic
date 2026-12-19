@@ -278,12 +278,15 @@ func TestDiscordStatusName(t *testing.T) {
 // TestDiscordApplicationNeeded asks for the ID of the user's own Discord
 // application in a copy built without MixMusic's, as Flathub's, Nix's and
 // those built from the source, and says what it does without claiming that
-// nothing shows, as it says the same once an ID is pasted; the preview
-// names the user's application. A release's copy says MixMusic's application
+// nothing shows, as it says the same once an ID is pasted; the field asks
+// for the ID, the search finds the row by those words, and the preview names
+// the user's application. A release's copy says MixMusic's application
 // shows, and previews it (#1151).
 func TestDiscordApplicationNeeded(t *testing.T) {
 	const needed = "This copy of MixMusic has no Discord application of its own: Discord shows what plays as one you create in the developer portal, once you paste its application ID here."
 	const shown = "Discord shows the name of MixMusic's application. To show another, create one in the developer portal and paste its application ID."
+	// Words only the text of a copy without an application has.
+	const neededWords = "this copy discord application"
 	for _, c := range []struct {
 		built, about, placeholder, header string
 	}{
@@ -307,10 +310,18 @@ func TestDiscordApplicationNeeded(t *testing.T) {
 				t.Errorf("built with %q, Settings › Desktop says %q", c.built, text)
 			}
 		}
-		// The search finds the row by the words it shows.
+		if field, ok := tt.AccessByRole(ui.RoleTextField, "Discord application ID"); !ok || field.Placeholder != c.placeholder {
+			t.Errorf("built with %q, the field of the application ID shows %q while empty", c.built, field.Placeholder)
+		}
+		// The search finds the row by the words it shows, and not by
+		// those of the other copy's.
 		show(s, tt, settingsPath("", "application id"))
 		if _, ok := tt.Find(c.about); !ok {
 			t.Errorf("built with %q, searching the application ID doesn't find its row: %q", c.built, tt.Texts())
+		}
+		show(s, tt, settingsPath("", neededWords))
+		if _, ok := tt.Find(needed); ok != (c.built == "") {
+			t.Errorf("built with %q, searching %q finds the row %v", c.built, neededWords, ok)
 		}
 		// The user's own application shows as theirs either way, and the
 		// row claims nothing of what Discord shows that is no longer so.

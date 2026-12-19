@@ -25,6 +25,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -33,6 +34,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/listenbrainz"
 	"github.com/fzn0x/mixmusic/internal/localfiles"
+	"github.com/fzn0x/mixmusic/internal/netdial"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/webdav"
 	"github.com/fzn0x/mixmusic/locales"
@@ -70,9 +72,10 @@ func (a *App) shareTransport(address string) http.RoundTripper {
 	return t
 }
 
-// dialLocal connects to address, of the local network: an address of
-// another network, or a name of which one resolves to one, fails with
-// errSharePlain, unconnected.
+// dialLocal connects to address at its addresses of a local network
+// alone, of the version of IP the settings keep to: a name of a NAS that
+// resolves to a global IPv6 address too dials its local one, and an
+// address, or a name, of none fails with errSharePlain, unconnected.
 func (a *App) dialLocal(ctx context.Context, network, address string) (net.Conn, error) {
 	host, port, err := net.SplitHostPort(address)
 	if err != nil {
@@ -82,12 +85,19 @@ func (a *App) dialLocal(ctx context.Context, network, address string) (net.Conn,
 	if err != nil {
 		return nil, err
 	}
-	for _, ip := range ips {
-		if !listenbrainz.LocalAddr(ip) {
-			return nil, errSharePlain
-		}
+	ips = slices.DeleteFunc(ips, func(ip netip.Addr) bool { return !listenbrainz.LocalAddr(ip) })
+	if len(ips) == 0 {
+		return nil, errSharePlain
 	}
-	var d net.Dialer
+	family := netdial.CurrentFamily()
+	ips = slices.DeleteFunc(ips, func(ip netip.Addr) bool {
+		ip = ip.Unmap()
+		return family == netdial.V4 && !ip.Is4() || family == netdial.V6 && !ip.Is6()
+	})
+	if len(ips) == 0 {
+		return nil, &net.OpError{Op: "dial", Net: network, Err: errors.New("no address of the version of IP the settings keep to")}
+	}
+	d := net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second}
 	for _, ip := range ips {
 		var c net.Conn
 		if c, err = d.DialContext(ctx, network, net.JoinHostPort(ip.Unmap().String(), port)); err == nil {

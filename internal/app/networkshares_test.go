@@ -491,3 +491,34 @@ func TestNextcloudShareByID(t *testing.T) {
 		t.Errorf("the share is named %q", name)
 	}
 }
+
+// TestNetworkSharePlainMixed dials a share of plain http whose name
+// resolves to a global IPv6 address beside its local one, as a NAS's
+// .local name does, at the local one; one whose name resolves to no
+// local address is refused, with no request.
+func TestNetworkSharePlainMixed(t *testing.T) {
+	srv := newShareServer(t, false)
+	srv.put(t, "music/03 Gulls at Noon.flac", testFLAC(t))
+	a, _ := shareApp(t)
+	_, port, _ := strings.Cut(strings.TrimPrefix(srv.URL, "http://"), ":")
+	l := &LocalFiles{a}
+	a.shares.resolve = func(context.Context, string) ([]netip.Addr, error) {
+		return []netip.Addr{netip.MustParseAddr("2001:db8::10"), netip.MustParseAddr("127.0.0.1")}, nil
+	}
+	if _, err := l.AddShare(shareCtx(t), "http://nas.local:"+port+"/dav/music", "alice", "sesame"); err != nil {
+		t.Errorf("AddShare of a name of a global and a local address = %v", ErrorWords(err))
+	}
+	if srv.signed.Load() == 0 {
+		t.Error("the server heard nothing")
+	}
+	a.shares.resolve = func(context.Context, string) ([]netip.Addr, error) {
+		return []netip.Addr{netip.MustParseAddr("93.184.215.14")}, nil
+	}
+	signed := srv.signed.Load()
+	if _, err := l.AddShare(shareCtx(t), "http://nas.local:"+port+"/dav/music", "alice", "sesame"); ErrorWords(err) != locales.ServerErrorPlain() {
+		t.Errorf("AddShare of a name of a global address alone = %v", ErrorWords(err))
+	}
+	if n := srv.signed.Load() - signed; n != 0 {
+		t.Errorf("%d requests went to a name of no local address", n)
+	}
+}

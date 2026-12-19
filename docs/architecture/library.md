@@ -270,28 +270,37 @@
   share, the path and the ETag (else the size and time), else through
   `sources.Reader`, the music server's, which keeps the whole file for
   the cache once read from its start; a file the cache leaves out as long
-  (`stream.Long`) plays from a `webdav.File`. Neither is `audio.Local`,
+  (`stream.Long`), or whose size the share didn't tell, plays from a
+  `webdav.File`, a part at a time. Neither is `audio.Local`,
   so a failed read is the network's. `prepareShareFile` fails a share
   that doesn't answer with a `player.SourceDown`, so the queue passes over
   its uncached tracks, and while offline with `player.ErrOffline`, unless
-  its host is of the local network (`shareConn.onLAN`); a share whose last
+  its host is of the local network (`shareConn.onLAN`) and it answers a
+  look, which `playsOffline` counts while offline alone, so online a
+  failure is the network's, which the player retries; a share whose last
   scan failed is looked at once as a track of it is prepared, and one that
   answers plays and is scanned (`ScanSome`). `LocalFiles.Missing` and
   `playsOffline` count a cached file as there. A share that refused the
   sign-in isn't asked again by a timed scan or the timer's look
   (`Index.refused`), until it's given again (`SetShares`, as a password
-  changed) or a scan of all the folders asks. The problems name their
+  changed) or a scan of all the folders asks, as its row tells
+  (`computerShareRefusedProblem`). The problems name their
   cause (`ProblemCertificate`, `ProblemRedirect`, `ProblemPlain`), which
   `ShareProblemWords` words with the share's host. The password is in the
   credential store under `network-share-<id>`, read once a scan needs it
   (`shareConn.client`), rewritten alone by `SetSharePassword` while the
-  share is still the settings', and cleared once `followShares` sees its
+  share is still the settings' (saved outside the shares' lock, as the
+  store may ask the user, and cleared again for a share taken out
+  meanwhile), and cleared once `followShares` sees its
   ID leave the settings, as on a reset; a backup's restore keeps this
   computer's shares. A share of plain http has a transport of its own
   (`shareTransport`): no proxy, and a dial that resolves the host for each
-  connection and refuses any address off the local network
-  (`listenbrainz.LocalAddr`), so a computer that moved networks sends no
-  password to the name's new address. Nextcloud's files are found at
+  connection and dials only its private addresses (`listenbrainz.LocalAddr`),
+  of the version of IP set, with the dial's 30 s timeout, failing with
+  `errSharePlain` when it has none. So the password goes to no address
+  outside a local network, nor to a proxy; a device of another local
+  network that answers to the name or the address still can receive it,
+  which https alone prevents. Nextcloud's files are found at
   `remote.php/dav/files/<user>/`, else at `remote.php/webdav/`, which
   names no user, for a sign-in by another name than the user's ID.
 - **`internal/downloads`** keeps the tracks the user downloads, apart from

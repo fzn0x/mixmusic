@@ -9731,6 +9731,16 @@
   },
   "localTagsMoveAbout": "Choose an album of this computer for {title}, or name a new one. MixMusic writes it into the song's file.",
   "@localTagsMoveAbout": {
+    "description": "What the Move to album dialog does, above its search, on a computer.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "localTagsMoveAboutDevice": "Choose an album of this device for {title}, or name a new one. MixMusic writes it into the song's file.",
+  "@localTagsMoveAboutDevice": {
+    "description": "What the Move to album dialog does, above its search, on a phone, a tablet or a TV.",
     "placeholders": {
       "title": {
         "type": "String"
@@ -9773,6 +9783,13 @@
   },
   "localTagsMoving": "moving…",
   "localTagsNoAlbum": "No album of this computer is called that: Move makes a new one.",
+  "@localTagsNoAlbum": {
+    "description": "Under the Move to album search when no album matches, on a computer."
+  },
+  "localTagsNoAlbumDevice": "No album of this device is called that: Move makes a new one.",
+  "@localTagsNoAlbumDevice": {
+    "description": "Under the Move to album search when no album matches, on a phone, a tablet or a TV."
+  },
   "localTagsNoSongs": "the album has no songs",
   "@localTagsNoSongs": {
     "description": "Why an album's tags can't be edited. Lowercase."

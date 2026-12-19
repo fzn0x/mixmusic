@@ -30084,12 +30084,34 @@ func (msgs Messages) LocalTagsMove() string {
 
 // LocalTagsMoveAbout says "Choose an album of this computer for {title}, or name a new one. MixMusic writes it into the song's file."
 // in the language the app shows.
+//
+// What the Move to album dialog does, above its search, on a computer.
 func LocalTagsMoveAbout(title string) string { return In(i18n.Locale()).LocalTagsMoveAbout(title) }
 
 // LocalTagsMoveAbout says "Choose an album of this computer for {title}, or name a new one. MixMusic writes it into the song's file."
 // in the language of msgs.
+//
+// What the Move to album dialog does, above its search, on a computer.
 func (msgs Messages) LocalTagsMoveAbout(title string) string {
 	return Catalog.Format(msgs.locale, "localTagsMoveAbout", map[string]any{"title": title})
+}
+
+// LocalTagsMoveAboutDevice says "Choose an album of this device for {title}, or name a new one. MixMusic writes it into the song's file."
+// in the language the app shows.
+//
+// What the Move to album dialog does, above its search, on a phone, a
+// tablet or a TV.
+func LocalTagsMoveAboutDevice(title string) string {
+	return In(i18n.Locale()).LocalTagsMoveAboutDevice(title)
+}
+
+// LocalTagsMoveAboutDevice says "Choose an album of this device for {title}, or name a new one. MixMusic writes it into the song's file."
+// in the language of msgs.
+//
+// What the Move to album dialog does, above its search, on a phone, a
+// tablet or a TV.
+func (msgs Messages) LocalTagsMoveAboutDevice(title string) string {
+	return Catalog.Format(msgs.locale, "localTagsMoveAboutDevice", map[string]any{"title": title})
 }
 
 // LocalTagsMoveNew says "move to a new album"
@@ -30170,12 +30192,32 @@ func (msgs Messages) LocalTagsMoving() string {
 
 // LocalTagsNoAlbum says "No album of this computer is called that: Move makes a new one."
 // in the language the app shows.
+//
+// Under the Move to album search when no album matches, on a computer.
 func LocalTagsNoAlbum() string { return In(i18n.Locale()).LocalTagsNoAlbum() }
 
 // LocalTagsNoAlbum says "No album of this computer is called that: Move makes a new one."
 // in the language of msgs.
+//
+// Under the Move to album search when no album matches, on a computer.
 func (msgs Messages) LocalTagsNoAlbum() string {
 	return Catalog.Format(msgs.locale, "localTagsNoAlbum", nil)
+}
+
+// LocalTagsNoAlbumDevice says "No album of this device is called that: Move makes a new one."
+// in the language the app shows.
+//
+// Under the Move to album search when no album matches, on a phone, a
+// tablet or a TV.
+func LocalTagsNoAlbumDevice() string { return In(i18n.Locale()).LocalTagsNoAlbumDevice() }
+
+// LocalTagsNoAlbumDevice says "No album of this device is called that: Move makes a new one."
+// in the language of msgs.
+//
+// Under the Move to album search when no album matches, on a phone, a
+// tablet or a TV.
+func (msgs Messages) LocalTagsNoAlbumDevice() string {
+	return Catalog.Format(msgs.locale, "localTagsNoAlbumDevice", nil)
 }
 
 // LocalTagsNoSongs says "the album has no songs"

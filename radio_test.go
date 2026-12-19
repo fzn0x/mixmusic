@@ -5,8 +5,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -197,5 +200,33 @@ func TestAStationNotSavedOpensItsPage(t *testing.T) {
 	show(s, tt, stationPath(st.ID))
 	if !showsText(tt.Texts(), "Save to Library") {
 		t.Errorf("after Remove from Library: %q", tt.Texts())
+	}
+}
+
+// TestAStationHasNoLikeButtons has the player bar offer a song its Like
+// and Dislike buttons and a station neither (#924).
+func TestAStationHasNoLikeButtons(t *testing.T) {
+	s := radioShell(t)
+	tt := testerOf(t, s, 1280, 800)
+	play := func(tr media.Track) {
+		s.p.PlayTracks([]media.Track{tr}, 0)
+		s.settle(t, func(st player.State) bool {
+			cur, ok := st.Current()
+			return ok && cur.Track.ID == tr.ID && st.Playing && !st.Loading
+		})
+		s.st = s.p.State()
+		show(s, tt, "/")
+		settle(tt)
+	}
+	play(testTracks[0])
+	if _, ok := tt.AccessByRole(ui.RoleButton, locales.PlayerLike()); !ok {
+		t.Fatalf("a song has no Like button: %q", tt.Texts())
+	}
+	play(testStations[0].Track())
+	if _, ok := tt.AccessByRole(ui.RoleButton, locales.PlayerLike()); ok {
+		t.Error("a station has a Like button")
+	}
+	if _, ok := tt.AccessByRole(ui.RoleButton, locales.PlayerDislike()); ok {
+		t.Error("a station has a Dislike button")
 	}
 }

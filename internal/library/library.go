@@ -73,6 +73,10 @@ type Data struct {
 	// the last followed first.
 	Podcasts []media.Podcast `json:"podcasts,omitempty"`
 
+	// Stations are the radio stations the user saved, the last saved first
+	// (stations.go).
+	Stations []media.Station `json:"stations,omitempty"`
+
 	// Pins are what the user pinned to the top of their lists, in the
 	// order they put them (order.go).
 	Pins []Mark `json:"pins,omitempty"`

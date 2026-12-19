@@ -22,6 +22,8 @@ const (
 	MarkPlaylist = "playlist"
 	MarkAlbum    = "album"
 	MarkArtist   = "artist"
+	// MarkStation is a radio station the user saved (#924).
+	MarkStation = "station"
 )
 
 // The sorts of the mixes, as settings.json names them: the user's own

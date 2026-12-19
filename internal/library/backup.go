@@ -15,7 +15,7 @@ import (
 
 // Added counts what a merge added to the library here.
 type Added struct {
-	Liked, Disliked, Mixes, Plays, Artists, Podcasts int
+	Liked, Disliked, Mixes, Plays, Artists, Podcasts, Stations int
 }
 
 // MergeData returns the library here with what file, a backup's, adds to
@@ -33,6 +33,7 @@ func MergeData(here, file Data) (Data, Added) {
 		Searches:  slices.Clone(here.Searches),
 		Artists:   slices.Clone(here.Artists),
 		Podcasts:  slices.Clone(here.Podcasts),
+		Stations:  slices.Clone(here.Stations),
 
 		BlockedArtists: slices.Clone(here.BlockedArtists),
 	}
@@ -98,6 +99,12 @@ func MergeData(here, file Data) (Data, Added) {
 		if !slices.ContainsFunc(out.Podcasts, func(x media.Podcast) bool { return x.ID == p.ID }) {
 			out.Podcasts = append(out.Podcasts, p)
 			a.Podcasts++
+		}
+	}
+	for _, st := range file.Stations {
+		if !slices.ContainsFunc(out.Stations, func(x media.Station) bool { return x.ID == st.ID }) {
+			out.Stations = append(out.Stations, st)
+			a.Stations++
 		}
 	}
 	return out, a

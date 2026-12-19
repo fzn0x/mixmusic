@@ -149,8 +149,16 @@ func (s *shell) cacheLocationRows(c *ui.Context) {
 	k := &s.lk
 	folder, def := s.svc.System.CacheFolder(), s.svc.System.DefaultCacheFolder()
 	problem := s.svc.System.CacheProblem()
+	// A phone's cache folder is MixMusic's own, where no file manager goes:
+	// its path says nothing, so only a problem shows (#1401).
+	if !opensFolders() && problem == "" {
+		s.cacheMerge(c)
+		return
+	}
 	s.rowWith(c, locales.CacheSettingsFolder(), func() {
-		ui.Text(c, folder)
+		if opensFolders() {
+			ui.Text(c, folder)
+		}
 		if problem != "" {
 			ui.Text(c, locales.CacheSettingsProblem(problem))
 		}
@@ -180,7 +188,11 @@ func (s *shell) cacheLocationRows(c *ui.Context) {
 			}
 		}
 	}, folder, problem)
+	s.cacheMerge(c)
+}
 
+// cacheMerge renders the Merge with downloads toggle.
+func (s *shell) cacheMerge(c *ui.Context) {
 	merged := s.set.CacheWithDownloads
 	s.row(c, locales.CacheMergeDownloads(), locales.CacheMergeDownloadsDesc(), func() {
 		if s.switchOf(c.Key("cache-merge-downloads"), &merged).Label(locales.CacheMergeDownloads()).Disabled(s.cache.moving || s.movingDownloads).Changed() {

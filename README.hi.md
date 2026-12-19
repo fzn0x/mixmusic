@@ -930,16 +930,13 @@ Color Utilities का पोर्ट है, [उसके Apache लाइस
 Chromium के Web Audio के फ़िल्टर, go-mp3, jfreymuth/vorbis, kagome और Unihan
 डेटा: [License](docs/license.md) हर एक को गिनाता है।
 
-x64 पर Windows के लिए MixMusic के बिल्ड में `internal/audio/asio` शामिल है, जो
-ASIO ड्राइवरों के ज़रिए चलाने के लिए Steinberg के ASIO® SDK की परिभाषाओं का Go
-में अनुवाद करता है, और जो केवल GPL, संस्करण 3 के तहत है, जैसे Steinberg उस SDK
-को लाइसेंस देता है: [उसकी सूचना](internal/audio/asio/LICENSE)। इसलिए ये बिल्ड
-पूरे के पूरे GPL, संस्करण 3 के तहत हैं। `noasio` बिल्ड टैग इस पैकेज को छोड़
-देता है।
+x64 पर Windows के लिए MixMusic के बिल्ड में एक ऐसा पैकेज शामिल है जो केवल GPL,
+संस्करण 3 के तहत है, इसलिए ये बिल्ड पूरे के पूरे GPL, संस्करण 3 के तहत हैं:
+[License](docs/license.md) बताता है कि वह कौन सा पैकेज है, और उसके बिना कैसे
+बिल्ड करें।
 
 MixMusic का Spotify या Google से कोई संबंध नहीं है, और न ही इन्होंने इसे
 समर्थन या प्रायोजित किया है। यह वही चलाता है जो ये सेवाएँ अपने उपयोगकर्ताओं को
 देती हैं, सेवाओं के अपने इंटरफ़ेस के ज़रिए; इसे वैसे ही इस्तेमाल करें जैसा उनकी
 शर्तें अनुमति देती हैं। Spotify और YouTube Music अपने-अपने मालिकों के ट्रेडमार्क
 हैं।
-ASIO is a registered trademark of Steinberg Media Technologies GmbH.

@@ -973,15 +973,12 @@ SharpJaad под [его лицензией MIT](aac/LICENSE.sharpjaad), а цв
 фильтры Web Audio в Chromium, go-mp3, jfreymuth/vorbis, kagome и данные
 Unihan: [Лицензия](docs/license.md) перечисляет каждую.
 
-Сборки MixMusic для Windows на x64 включают `internal/audio/asio`, который
-переводит на Go определения из ASIO® SDK компании Steinberg, чтобы играть
-через драйверы ASIO, и который распространяется только под GPL версии 3, как
-Steinberg лицензирует этот SDK: [его уведомление](internal/audio/asio/LICENSE).
-Поэтому эти сборки в целом распространяются под GPL версии 3. Тег сборки
-`noasio` исключает этот пакет.
+Сборки MixMusic для Windows на x64 включают пакет, который
+распространяется только под GPL версии 3, поэтому эти сборки в целом
+распространяются под GPL версии 3: [Лицензия](docs/license.md) объясняет,
+какой это пакет и как собрать без него.
 
 MixMusic не связан со Spotify и Google, не одобрен и не спонсируется ими.
 Он воспроизводит то, что эти сервисы предлагают своим пользователям, через
 их собственные интерфейсы; пользуйтесь им так, как позволяют их условия.
 Spotify и YouTube Music это товарные знаки их владельцев.
-ASIO is a registered trademark of Steinberg Media Technologies GmbH.

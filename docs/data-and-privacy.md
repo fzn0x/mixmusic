@@ -169,9 +169,8 @@ AppImage or archive copy's.
   Downloads. A record goes with its track.
 - `artwork/`: the covers you saw, and the pictures of the authors of the
   comments you read, up to 256 MB.
-- `moving-covers/`: the clips of albums' moving covers that played, once
-  a source of them is chosen, and of songs, from the plugins that give
-  them, as much as Settings › Playback › Offline cache allows (256 MB by
+- `moving-covers/`: the clips of albums' and songs' moving covers that
+  played, from the plugins that give them, as much as Settings › Playback › Offline cache allows (256 MB by
   default), and which albums and songs have one.
 - `local-art/`: a copy of the covers of the music on this computer, which
   a file holds or that is beside it, by its hash.
@@ -340,7 +339,15 @@ Where the credential store can't keep a secret:
   artists, album, length, cover and ID, as plugins see what plays, and
   fetches the clip once a song from the server of the https address the
   plugin gives. What the plugin sends its own service is up to it. Settings › Playback › Moving covers names the plugins, and
-  Show songs' clips turns them off.
+  Show songs' and albums' clips turns them off.
+- **Albums' own clips**, from a plugin that gives them, with Show moving
+  covers on: MixMusic hands the plugin the title, artists, album and
+  length of the song that plays, once an album, and fetches the clip once
+  from the server of the https address the plugin gives. It sends nothing
+  with moving covers off, nor on data saver, a metered connection or
+  offline, and ships no source of albums' clips itself. What the plugin
+  sends its own service is up to it. The same row names the plugins and
+  turns them off.
 - **A playlist someone else made on Spotify**, when you copy it into a
   mix through a plugin that reads such playlists: MixMusic hands the
   plugin the playlist's ID and link, and its name, owner and number of

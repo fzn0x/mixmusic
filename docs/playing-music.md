@@ -478,16 +478,25 @@ A cover that's a GIF can move. Turn on "Show moving covers" in Settings › Play
 - **What it costs:** a GIF is read once, and its frames are drawn as they come due, with no web view. A GIF of 60 frames of 600 pixels square, the largest a mix keeps, takes about 22 MB while its page shows, and about half a millisecond of the processor a frame. A GIF no page showed for half a minute is let go.
 - **The picture of music videos** shows in place of the cover, moving or not, while it plays.
 
-Albums' own moving covers, the short clips that loop in place of their cover, wait for a source of them to be chosen. Once one is, they loop muted in the sleeve, or in a phone's now playing sheet, in a loop mode of the picture of music videos, and keep in **Moving covers kept**, in Settings › Playback › Offline cache.
+Albums' own moving covers, the short clips that loop in place of their cover, come from [plugins](plugins.md#albums-clips) alone: MixMusic ships no source of them, and with no plugin that gives them, nothing changes. When one does, they loop muted in the sleeve, or in a phone's now playing sheet, in a loop mode of the picture of music videos, and keep in **Moving covers kept**, in Settings › Playback › Offline cache. See [Albums' own clips](#albums-own-clips).
 
 ### Songs' own clips
 
-A song can have a short clip of its own, as Spotify's Canvas, which loops muted in the sleeve in place of its cover, cut to fill the square, as albums' clips do. MixMusic finds none itself: [plugins](plugins.md#songs-clips) give them, from a service of their choice or their own folder. With such a plugin enabled and Show moving covers on, **Show songs' clips**, under it in Settings › Playback › Moving covers, lets them loop. It's on at first, and shows only while a plugin gives clips.
+A song can have a short clip of its own, as Spotify's Canvas, which loops muted in the sleeve in place of its cover, cut to fill the square, as albums' clips do. MixMusic finds none itself: [plugins](plugins.md#songs-clips) give them, from a service of their choice or their own folder. With such a plugin enabled and Show moving covers on, **Show songs' and albums' clips**, under it in Settings › Playback › Moving covers, lets them loop. It's on at first, and shows only while a plugin gives clips.
 
 - **What the plugin gets:** the song that plays, its title, artists, album, length, cover and ID, as plugins see what plays. MixMusic then fetches the clip whole from the address the plugin gives, or copies it from the plugin's folder. The row names the plugins that give clips.
 - **Once a song:** a clip, or a song with none, is kept, in **Moving covers kept**, and asked for again only with **Find the moving cover again** in the track's menu, or after the plugin updates. With data saver on, on a metered connection or offline, only the clips kept play.
 - **Which wins:** the picture of a music video, then the song's clip, then its album's, then the cover, moving or not.
 - **When it fails:** the cover stays. A plugin that fails three times in a row, as when its service changed its addresses, isn't asked again until it starts again, or MixMusic does, and the row says why. A clip that doesn't play is asked for once more, then the song keeps its cover until MixMusic starts again.
+
+### Albums' own clips
+
+A plugin can give an album a clip of its own, which loops muted in the sleeve in place of its cover, after the song's own clip. **Show songs' and albums' clips**, under Show moving covers in Settings › Playback › Moving covers, lets the plugins' clips loop, songs' and albums' alike: on at first, and shown only while a plugin gives clips.
+
+- **What the plugin gets:** the title, artists, album and length of the song that plays, to look the album's clip up by, and no more. MixMusic then picks one rendition of those the plugin gives, an MP4 in H.264, or HEVC where there is no H.264, of 3 Mbps at most and as wide as the sleeve, and fetches it whole from its https address. The row names the plugins that give clips.
+- **Once an album:** a clip, or an album with none, is kept as a song's is, and asked for again only with **Find the moving cover again** or after the plugin updates. A clip that can't play or can't be fetched is kept as the album's having none, the same way. A plugin is never asked while Show moving covers is off, nor with data saver on, on a metered connection or offline: only the clips kept play.
+- **Motion and battery:** while your system asks for less motion or the battery saver is on, the sleeve shows its cover and a button that plays the clip.
+- **When it fails:** the cover stays, as for songs' clips.
 
 ## The output device
 

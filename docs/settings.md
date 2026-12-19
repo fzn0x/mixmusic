@@ -204,7 +204,7 @@ See [the picture of music videos](playing-music.md#the-picture-of-music-videos).
 See [moving covers](playing-music.md#moving-covers).
 
 - **Show moving covers**: GIF covers move on the now playing page and a mix's page. Off at first.
-  - **[Show songs' clips](playing-music.md#songs-own-clips)**, under it while a plugin gives songs' own clips: they loop in place of the cover. On at first; greyed while moving covers are off.
+  - **[Show songs' and albums' clips](playing-music.md#songs-own-clips)**, under it while a plugin gives songs' or [albums' own clips](playing-music.md#albums-own-clips): they loop in place of the cover. On at first; greyed while moving covers are off.
 
 #### Explicit content
 

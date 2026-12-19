@@ -546,6 +546,10 @@ type shell struct {
 	updating                bool
 	updateDone, updateTotal int64
 	updated                 string
+	// tvQRFor is the address tvQR, its QR code, was drawn of: the release's
+	// download on the TV build, which has no browser to open it.
+	tvQRFor string
+	tvQR    *ui.SVG
 	// The add-on installing, and the plugin whose install the user
 	// confirms.
 	installingAddon  string

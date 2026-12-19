@@ -396,16 +396,25 @@ func (s *shell) releaseRow(c *ui.Context, u app.UpdateStatus) {
 				if s.button(c, "release-install", label, true).Disabled(s.updating).Clicked() {
 					s.installUpdate()
 				}
-			case rel.Download != "":
+			case rel.Download != "" && !onTVBuild():
 				if s.button(c, "release-download", downloadLabel(u.Kind), true).Clicked() {
 					s.openExternal(rel.Download)
 				}
 			}
 		}, words)
+		// A TV has no browser to open the download: the address and its
+		// code are for another device (#1291).
+		if rel.Download != "" && onTVBuild() {
+			s.sideloadAddress(c, rel.Download)
+		}
 	default:
 		s.row(c, locales.UpdatesNewest(), "", again, words)
 	}
 }
+
+// onTVBuild tells whether this is the TV build (#1013), which shows the
+// download's address in place of opening it. Tests set it.
+var onTVBuild = func() bool { return tvBuild }
 
 // openExternal opens address in the system's way, beside the frame, and
 // tells where that fails: a TV mostly has no browser, and a computer may
@@ -420,6 +429,24 @@ func (s *shell) opened(err error) {
 	if err != nil {
 		s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
 	}
+}
+
+// sideloadAddress shows the address of a release's file and its QR code,
+// which a phone's or a computer's camera and browser take to the TV.
+func (s *shell) sideloadAddress(c *ui.Context, address string) {
+	k := &s.lk
+	if s.tvQRFor != address {
+		s.tvQRFor, s.tvQR = address, qrSVG(address)
+	}
+	ui.Row(c.Key("sideload")).Gap(18).AlignItems(ui.Center).Padding(8, 0).Children(func() {
+		if s.tvQR != nil {
+			// The code stays dark on light, as cameras read it, in any theme.
+			ui.Box(c).Size(184, 184).Padding(8).Radius(k.radiusSm).Background(ui.RGBA(255, 255, 255, 1)).Shrink(0).Children(func() {
+				ui.Image(c, s.tvQR).Size(168, 168).Label(address)
+			})
+		}
+		ui.Text(c, address).FontSize(k.smallSize()).Grow(1).MinWidth(0).Selectable()
+	})
 }
 
 // downloadLabel names the download that replaces a copy of kind, as
@@ -477,9 +504,13 @@ func replacing(kind, file string) string {
 		return locales.UpdatesReplaceDevelopment()
 	case "android":
 		// The browser downloads the APK, and Android installs it over
-		// this copy, which the same key signs (#894, #906).
+		// this copy, which the same key signs (#894, #906). A TV has no
+		// browser to do it: the file comes by another device (#1291).
 		if file == "" {
 			return ""
+		}
+		if onTVBuild() {
+			return locales.UpdatesReplaceTv(file)
 		}
 		return locales.UpdatesReplaceApk(file)
 	}
@@ -513,6 +544,9 @@ func (s *shell) updateOffer(c *ui.Context) {
 				hint = locales.UpdateOfferHave(s.svc.System.Info().Version, replacing(u.Kind, offer.File))
 			}
 			ui.Text(c, hint).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(520)
+			if offer.Download != "" && onTVBuild() {
+				s.sideloadAddress(c, offer.Download)
+			}
 		}
 		if s.updating {
 			v := -1.0
@@ -550,7 +584,7 @@ func (s *shell) updateOffer(c *ui.Context) {
 			if s.dialogButton(c, "offer-install", locales.UpdateOfferInstall(offer.Version), true).Clicked() {
 				s.installUpdate()
 			}
-		case offer.Download != "":
+		case offer.Download != "" && !onTVBuild():
 			if s.dialogButton(c, "offer-download", downloadLabel(u.Kind), true).Clicked() {
 				s.openExternal(offer.Download)
 			}

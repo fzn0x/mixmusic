@@ -125,6 +125,93 @@ func TestPhoneSheetSeekKeepsTheFinger(t *testing.T) {
 	}
 }
 
+// TestPhoneSheetSeekBackAndForth keeps a finger dragging the sheet's seek
+// bar when it scrubs back and forth across its start point with vertical
+// drift (#1222): before the fix, the sheet panel (tall phone) or
+// overflowing page scroller (short phone with insets) cancelled the press
+// mid-drag; on real async playback, dropping s.seeking snaps the bar back
+// before the seek completes.
+func TestPhoneSheetSeekBackAndForth(t *testing.T) {
+	for _, d := range []struct {
+		w, h   int
+		insets bool
+		dirY   float32
+	}{
+		{393, 873, false, 1},
+		{360, 640, true, -1},
+	} {
+		asDevice(t, "android", d.w, d.h)
+		s := newTestShell(t)
+		s.p.PlayTracks(testTracks[:1], 0)
+		s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
+		tt := testerOf(t, s, d.w, d.h)
+		if d.insets {
+			tt.SetInsets(24, 0, 48, 0)
+		}
+		s.openNowSheet()
+		tt.Frame()
+		settle(tt)
+		bar, ok := tt.Find(locales.PlayerSeek())
+		if !ok {
+			t.Fatalf("%dx%d: the sheet has no seek bar: %q", d.w, d.h, tt.Texts())
+		}
+		dur := ms(testTracks[0].DurationMs).Seconds()
+		midpoint := dur / 2
+		x, y := bar.X+bar.W/2, bar.Y+bar.H/2
+		move := func(px, py float32) {
+			tt.FingerMove(px, py)
+			tt.Advance(16 * time.Millisecond)
+		}
+		tt.FingerDown(x, y)
+		for i := float32(1); i <= 4; i++ {
+			move(x+i*20, y+d.dirY*i)
+		}
+		if !s.seeking || s.seekTo <= midpoint+20 {
+			t.Fatalf("%dx%d: dragging right, seeking=%v seekTo=%.1f (mid=%.1f)", d.w, d.h, s.seeking, s.seekTo, midpoint)
+		}
+		// Cross back over x0 with enough vertical drift that |dy| > |dx|
+		// and hypot(dx, dy) >= touchSlop (8 DIPs).
+		for _, pt := range [][2]float32{
+			{x + 40, y + d.dirY*8},
+			{x + 4, y + d.dirY*12},
+			{x, y + d.dirY*14},
+			{x - 40, y + d.dirY*14},
+			{x - 80, y + d.dirY*14},
+		} {
+			move(pt[0], pt[1])
+		}
+		moved, _ := tt.Find(locales.PlayerSeek())
+		if !s.seeking {
+			t.Errorf("%dx%d: dragging back with vertical drift cancelled the seek (seekTo=%.1f, pos=%.1f)", d.w, d.h, s.seekTo, s.st.Position.Seconds())
+		}
+		if s.seekTo >= midpoint-20 {
+			t.Errorf("%dx%d: dragging left sought %.1f s, want below %.1f s", d.w, d.h, s.seekTo, midpoint-20)
+		}
+		if !s.phone.sheet || s.phone.pages.Page != sheetPlaying || moved.X != bar.X || moved.Y < bar.Y-0.5 || moved.Y > bar.Y+0.5 {
+			t.Errorf("%dx%d: sheet=%v page=%d bar moved from %v to %v", d.w, d.h, s.phone.sheet, s.phone.pages.Page, bar, moved)
+		}
+		for _, pt := range [][2]float32{
+			{x - 20, y + d.dirY*16},
+			{x, y + d.dirY*17},
+			{x + 60, y + d.dirY*18},
+		} {
+			move(pt[0], pt[1])
+		}
+		if !s.seeking || s.seekTo <= midpoint+15 {
+			t.Errorf("%dx%d: dragging right again, seeking=%v seekTo=%.1f (mid=%.1f)", d.w, d.h, s.seeking, s.seekTo, midpoint)
+		}
+		want := s.seekTo
+		tt.FingerUp(x+60, y+d.dirY*18)
+		settle(tt)
+		if !s.phone.sheet {
+			t.Errorf("%dx%d: releasing the seek bar closed the sheet", d.w, d.h)
+		}
+		if got := s.st.Position.Seconds(); got < want-1 || got > want+1 {
+			t.Errorf("%dx%d: released at %.1f s, track moved to %.1f s", d.w, d.h, want, got)
+		}
+	}
+}
+
 // TestPhoneNowPlayingSheetCloses closes the sheet by a swipe down from its
 // top, by its button, as the window widens past a phone's, and as a link in
 // it opens another page.

@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -364,6 +365,45 @@ func TestPhoneSeekWaitDropsWhenLate(t *testing.T) {
 	s.drain()
 	if got := s.p.State().Position; got < 3*time.Minute || s.seeking {
 		t.Errorf("three minutes in, the first frame took the track to %v (let go at %.1f s), the bar held %v", got, held, s.seeking)
+	}
+}
+
+// testLoops has the test shells' streams loop a part as the player asks
+// (testStream.SetLoop): off, a loop fails, as on a stream that can't.
+var testLoops atomic.Bool
+
+// SetLoop loops the part from from to to, while testLoops is set.
+func (s *testStream) SetLoop(from, to time.Duration) bool { return testLoops.Load() }
+
+// ClearLoop ends the loop.
+func (s *testStream) ClearLoop() {}
+
+// TestPhoneSeekSwipeLeavesTheLoop leaves an A-B loop and where the track
+// is alone as a swipe down from the seek bar, by a handle of the loop,
+// takes the sheet down: the handle took the press, and set the loop again
+// where the finger landed as the sheet took it, which sought its start.
+func TestPhoneSeekSwipeLeavesTheLoop(t *testing.T) {
+	testLoops.Store(true)
+	t.Cleanup(func() { testLoops.Store(false) })
+	s, tt, bar := seekSheet(t, 393, 873, false, testTracks[0])
+	s.p.SetLoop(60*time.Second, 120*time.Second)
+	s.settle(t, func(st player.State) bool { return st.Loop.Active() })
+	s.p.Time(70*time.Second, 0)
+	s.settle(t, func(st player.State) bool { return st.Position == 70*time.Second })
+	tt.Frame()
+	settle(tt)
+	bar, _ = tt.Find(locales.PlayerSeek())
+	// Near A, the handle's reach from it.
+	pad := float32(10)
+	x := bar.X + pad + (bar.W-2*pad)*60/211 + 4
+	y := bar.Y + bar.H/2
+	fingerSwipe(tt, x, y, x+4, y+140)
+	s.drain()
+	tt.Frame()
+	s.drain()
+	st := s.p.State()
+	if s.phone.sheet || st.Loop == nil || *st.Loop != (player.Loop{From: 60 * time.Second, To: 120 * time.Second}) || st.Position != 70*time.Second {
+		t.Errorf("a swipe down by A: the sheet open %v, the loop %+v, the track at %v", s.phone.sheet, st.Loop, st.Position)
 	}
 }
 

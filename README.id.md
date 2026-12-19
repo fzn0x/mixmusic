@@ -1005,9 +1005,17 @@ lain mengikuti lisensi dari sumber turunannya, seperti filter Web Audio
 Chromium, go-mp3, jfreymuth/vorbis, kagome, dan data Unihan:
 [Lisensi](docs/license.md) mencantumkan masing-masing.
 
+Build MixMusic untuk Windows di x64 menyertakan `internal/audio/asio`, yang
+menerjemahkan definisi dari ASIO® SDK milik Steinberg ke Go untuk memutar
+melalui driver ASIO, dan yang berada di bawah GPL, versi 3 saja, sebagaimana
+Steinberg melisensikan SDK tersebut: [pemberitahuannya](internal/audio/asio/LICENSE).
+Karena itu, build tersebut secara keseluruhan berada di bawah GPL, versi 3.
+Tag build `noasio` tidak menyertakan paket itu.
+
 MixMusic tidak berafiliasi dengan, tidak didukung secara resmi oleh, dan
 tidak disponsori oleh Spotify maupun Google. MixMusic memutar apa yang
 disediakan layanan-layanan ini untuk penggunanya, melalui antarmuka milik
 layanan itu sendiri; gunakan MixMusic sesuai dengan yang diizinkan oleh
 ketentuan layanan tersebut. Spotify dan YouTube Music adalah merek dagang
 milik pemiliknya masing-masing.
+ASIO is a registered trademark of Steinberg Media Technologies GmbH.

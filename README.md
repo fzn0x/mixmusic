@@ -964,7 +964,15 @@ parts keep the licenses of what they derive from, such as the filters of
 Chromium's Web Audio, go-mp3, jfreymuth/vorbis, kagome and the Unihan
 data: [License](docs/license.md) lists each.
 
+MixMusic's builds for Windows on x64 include `internal/audio/asio`, which
+translates definitions of Steinberg's ASIO® SDK into Go, to play through
+ASIO drivers, and which is under the GPL, version 3 only, as Steinberg
+licenses the SDK: [its notice](internal/audio/asio/LICENSE). So those builds
+are under the GPL, version 3, as a whole. The `noasio` build tag leaves the
+package out.
+
 MixMusic is not affiliated with, endorsed by or sponsored by Spotify or
 Google. It plays what these services offer their users, through the
 services' own interfaces; use it as their terms allow. Spotify and YouTube
-Music are trademarks of their owners.
+Music are trademarks of their owners. ASIO is a registered trademark of
+Steinberg Media Technologies GmbH.

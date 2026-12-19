@@ -50,6 +50,13 @@ go run ./tools/registry -check
 rules keep the project healthy:
 
 - **Every system.** Changes must build for macOS, Windows and Linux; `GOOS=linux go vet ./...` and `GOOS=darwin go vet ./...` check them from Windows.
+- **The ASIO package is GPL only.** `internal/audio/asio` translates
+  Steinberg's ASIO® SDK under the GPL, version 3, and takes contributions
+  under it only, never under the MIT license: don't copy from it into other
+  files. Only files built for `windows && amd64 && !noasio` import it, so
+  that `GOOS=windows go vet -tags noasio ./...` builds MixMusic without it,
+  under either licence. ASIO is a registered trademark of Steinberg Media
+  Technologies GmbH.
 - **The theme contract is public.** Community themes set the tokens of
   [docs/themes.md](docs/themes.md): colors, fonts and a radius. Rename or
   remove one only with a plan for the themes that set it, and document new

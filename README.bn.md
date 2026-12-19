@@ -939,8 +939,15 @@ Material Color Utilities-এর পোর্ট, [এর Apache লাইসে�
 Audio-র ফিল্টার, go-mp3, jfreymuth/vorbis, kagome ও Unihan ডেটা:
 [License](docs/license.md) প্রতিটির তালিকা দেয়।
 
+x64-এ Windows-এর জন্য MixMusic-এর বিল্ডে `internal/audio/asio` আছে, যা ASIO
+ড্রাইভারের মাধ্যমে বাজানোর জন্য Steinberg-এর ASIO® SDK-এর সংজ্ঞাগুলো Go-তে
+অনুবাদ করে, এবং যা শুধু GPL, সংস্করণ 3-এর অধীনে, যেভাবে Steinberg SDK-টির
+লাইসেন্স দেয়: [এর নোটিশ](internal/audio/asio/LICENSE)। তাই এই বিল্ডগুলো
+সামগ্রিকভাবে GPL, সংস্করণ 3-এর অধীনে। `noasio` বিল্ড ট্যাগ প্যাকেজটি বাদ দেয়।
+
 MixMusic Spotify বা Google-এর সঙ্গে সম্পর্কিত নয়, তাদের দ্বারা সমর্থিত বা
 পৃষ্ঠপোষকতাপ্রাপ্তও নয়। এই সার্ভিসগুলো তাদের ব্যবহারকারীদের যা দেয়, এটি
 সেই সার্ভিসগুলোর নিজস্ব ইন্টারফেসের মাধ্যমে তা-ই বাজায়; তাদের শর্ত যতটা
 অনুমতি দেয় সেভাবেই ব্যবহার করুন। Spotify ও YouTube Music তাদের মালিকদের
 ট্রেডমার্ক।
+ASIO is a registered trademark of Steinberg Media Technologies GmbH.

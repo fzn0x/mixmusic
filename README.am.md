@@ -926,7 +926,15 @@ Public License፣ ስሪት 3](LICENSE-GPL) ከመረጡት ጋር ይጠቀሙ�
 go-mp3፣ jfreymuth/vorbis፣ kagome እና የUnihan ዳታ፦ [ፈቃድ](docs/license.md)
 እያንዳንዱን ይዘረዝራል።
 
+በx64 ላይ ለWindows የተሰሩት የMixMusic ግንባታዎች `internal/audio/asio`ን
+ያካትታሉ፤ እሱም በASIO ሾፌሮች በኩል ለማጫወት የSteinbergን ASIO® SDK
+ትርጓሜዎች ወደ Go ይተረጉማል፣ እና Steinberg SDKውን በሚሰጥበት መንገድ በGPL ስሪት
+3 ብቻ ስር ነው፦ [ማሳወቂያው](internal/audio/asio/LICENSE)። ስለዚህ እነዚህ
+ግንባታዎች በአጠቃላይ በGPL ስሪት 3 ስር ናቸው። የ`noasio` የግንባታ መለያ ጥቅሉን
+ያስቀራል።
+
 MixMusic ከSpotify ወይም ከGoogle ጋር የተቆራኘ፣ በእነሱ የተደገፈ ወይም
 የተስፋፋ አይደለም። እነዚህ አገልግሎቶች ለተጠቃሚዎቻቸው የሚያቀርቡትን
 በአገልግሎቶቹ የራሳቸው መገናኛዎች በኩል ያጫውታል፤ በውሎቻቸው በሚፈቅዱት መጠን
 ይጠቀሙበት። Spotify እና YouTube Music የባለቤቶቻቸው የንግድ ምልክቶች ናቸው።
+ASIO is a registered trademark of Steinberg Media Technologies GmbH.

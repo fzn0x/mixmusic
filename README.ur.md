@@ -1002,9 +1002,17 @@ Open Font License کے تحت ہیں: [Selawik کا](fonts/OFL.txt)،
 Web Audio کے فلٹرز، go-mp3، jfreymuth/vorbis، kagome اور Unihan کا ڈیٹا:
 [لائسنس](docs/license.md) ہر ایک کی فہرست دیتا ہے۔
 
+x64 پر Windows کے لیے MixMusic کے بلڈز میں `internal/audio/asio` شامل ہے، جو
+ASIO ڈرائیورز کے ذریعے چلانے کے لیے Steinberg کے ASIO® SDK کی تعریفوں کا Go میں
+ترجمہ کرتا ہے، اور جو صرف GPL، ورژن 3 کے تحت ہے، جیسے Steinberg اس SDK کا
+لائسنس دیتا ہے: [اس کا نوٹس](internal/audio/asio/LICENSE)۔ اس لیے یہ بلڈز
+مجموعی طور پر GPL، ورژن 3 کے تحت ہیں۔ `noasio` بلڈ ٹیگ اس پیکیج کو شامل نہیں
+کرتا۔
+
 MixMusic کا Spotify یا Google سے کوئی الحاق نہیں، نہ انھوں نے اسے تصدیق کیا ہے
 اور نہ ہی یہ ان کا اسپانسر کردہ ہے۔ یہ وہ چلاتا ہے جو یہ سروسز اپنے صارفین کو
 پیش کرتی ہیں، ان سروسز کے اپنے انٹرفیسز کے ذریعے؛ اسے ان کی شرائط کی اجازت کے
 مطابق استعمال کریں۔ Spotify اور YouTube Music اپنے مالکان کے ٹریڈ مارکس ہیں۔
+ASIO is a registered trademark of Steinberg Media Technologies GmbH.
 
 </div>

@@ -1,7 +1,7 @@
 # License
 <!-- docs: group=project order=30 -->
 
-MixMusic is free and open source, under the MIT license or the GNU GPL version 3, whichever you choose. Here is what that means, and what else it includes.
+MixMusic is free and open source, under the MIT license or the GNU GPL version 3, whichever you choose; its builds for Windows are under the GPL version 3. Here is what that means, and what else it includes.
 
 MixMusic's own code is dual-licensed: use it under the
 [MIT license](../LICENSE-MIT) or under the
@@ -31,11 +31,33 @@ typefaces and the code it ports, keep licences of their own, listed below.
   that is under the GPL itself.
 - **Contributions** are accepted under both licences, so that the whole of
   MixMusic stays under both. That includes the community's themes and
-  plugins: opening a pull request for one agrees to it.
+  plugins: opening a pull request for one agrees to it. Those to
+  `internal/audio/asio` are the exception: that package is under the GPL,
+  version 3 only, as below.
 
 The Go packages anyone can import, `opus`, `aac`, `ac3`, `webm`, `mp4`,
 `flac`, `ogg`, `resample`, `lyrics` and `brand`, come under the same
 choice, with the licences of the code they derive from, below.
+
+## MixMusic for Windows
+
+MixMusic's builds for Windows on x64 include `internal/audio/asio`, a
+package that translates definitions of Steinberg's ASIO® SDK 2.3.5 into
+Go, to play through ASIO drivers. Steinberg licenses the SDK under its own
+ASIO License, or under the GPL, version 3. MixMusic takes the GPL, so the
+package is under the GPL, version 3 only, never the MIT license, as
+[its notice](../internal/audio/asio/LICENSE) says.
+
+- **The builds for Windows** are under the GPL, version 3, as a whole: what
+  you share of them comes with its source code, this repository at the
+  release's tag, under the GPL too.
+- **The source code** stays under both licences but for that package: you
+  may take any other file under the MIT license or the GPL, version 3.
+- **Without the package.** Building with the `noasio` tag, as
+  `go build -tags noasio` or `GOFLAGS=-tags=noasio bun run build` do,
+  leaves it out. Such a build plays on no ASIO driver, and comes under
+  either licence, as the builds for macOS, Linux, Android, iPhone and iPad
+  do, which never include it.
 
 ## Parts with licences of their own
 
@@ -44,6 +66,7 @@ choice, with the licences of the code they derive from, below.
 | The Opus decoder, `opus` | a port of libopus 1.6.1's decoder, by Xiph.Org and others | libopus's BSD license | [opus/LICENSE.libopus](../opus/LICENSE.libopus) |
 | The AAC decoder, `aac` | derived from SharpJaad, the C# port of JAAD, whose authors placed it in the public domain | MIT | [aac/LICENSE.sharpjaad](../aac/LICENSE.sharpjaad) |
 | The equalizer's filters, the compressor and the analyser, in `internal/audio` | ports of Blink's biquad, DynamicsCompressor and AnalyserNode, of Chromium | Blink's BSD licenses | [internal/audio/LICENSE.blink](../internal/audio/LICENSE.blink) |
+| The definitions of ASIO, in `internal/audio/asio` | what a host needs of Steinberg's ASIO SDK 2.3.5, translated into Go | the GPL, version 3 only, under which Steinberg licenses the SDK | [LICENSE](../internal/audio/asio/LICENSE), [LICENSE.asiosdk](../internal/audio/asio/LICENSE.asiosdk) |
 | The colours of the Material themes, `internal/hct` | a port of Material Color Utilities, by Google | Apache 2.0 | [internal/hct/LICENSE.material-color-utilities](../internal/hct/LICENSE.material-color-utilities) |
 | The readings of Chinese, built in | made from the Unihan database of Unicode, and from mozillazg's pinyin-data and phrase-pinyin-data | the Unicode License v3, and MIT | [LICENSE.unicode](../internal/romanize/LICENSE.unicode), [LICENSE.pinyin-data](../internal/romanize/LICENSE.pinyin-data), [LICENSE.phrase-pinyin-data](../internal/romanize/LICENSE.phrase-pinyin-data) |
 | kagome, which reads kanji for romaji | a Go module, by ikawaha | MIT | [internal/romaji/LICENSE.kagome](../internal/romaji/LICENSE.kagome) |
@@ -95,3 +118,5 @@ MixMusic is not affiliated with, endorsed by or sponsored by Spotify or
 Google. It plays what these services offer their users, through the
 services' own interfaces; use it as their terms allow. Spotify and YouTube
 Music are trademarks of their owners.
+
+ASIO is a registered trademark of Steinberg Media Technologies GmbH.

@@ -976,7 +976,15 @@ partes mantêm as licenças daquilo de que derivam, como os filtros do Web
 Audio do Chromium, o go-mp3, o jfreymuth/vorbis, o kagome e os dados do
 Unihan: [Licença](docs/license.md) lista cada uma.
 
+As builds do MixMusic para Windows em x64 incluem o `internal/audio/asio`,
+que traduz para Go definições do ASIO® SDK da Steinberg, para tocar por
+drivers ASIO, e que está sob a GPL, versão 3 apenas, como a Steinberg
+licencia o SDK: [o aviso dele](internal/audio/asio/LICENSE). Por isso, essas
+builds estão sob a GPL, versão 3, como um todo. A tag de build `noasio` deixa
+o pacote de fora.
+
 O MixMusic não é afiliado, endossado nem patrocinado pelo Spotify ou pelo
 Google. Ele toca o que esses serviços oferecem a seus usuários, pelas
 interfaces dos próprios serviços; use-o como os termos deles permitirem.
 Spotify e YouTube Music são marcas registradas de seus donos.
+ASIO is a registered trademark of Steinberg Media Technologies GmbH.

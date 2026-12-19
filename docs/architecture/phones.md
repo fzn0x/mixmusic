@@ -378,10 +378,14 @@ fitted the same way (`discord.Activity.Fitted`) and always named, as the
 SDK calls a status without a name "Game"; the module's `ErrNoDiscord`, the
 Discord app missing or signed out, is `discord.ErrNotRunning`, which
 presence retries quietly, and the client then leaves the module alone for
-a minute (`phoneDiscordRetry`), where every report would call it. The
+a minute (`phoneDiscordRetry`), where every report would call it, as it
+does after its `Presence` couldn't be made; MixMusic coming back to the
+foreground (`mygo.Power.OnResume`, `presence.woke`) ends that wait. The
 module's calls, of every client, go in the order they are made
 (`phoneTurn`): a client turned off clears its status before the next
-client's first call, and a closed client's calls return at once. The TV
+client's first call, and a closed client's calls return at once. A
+module's `Close` that never returns holds that order `phoneCloseWait`, 5 s,
+at most. The TV
 build tells Discord nothing and shows no rows (`presence.tv`, `tvBuild`).
 The phone's preview names the status MixMusic as the status does
 (`app.PhoneStatusName`). A file there is on "my device". Android's

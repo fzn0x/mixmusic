@@ -12145,9 +12145,15 @@
   "@networkPassword": {
     "description": "Settings › Desktop › Network, under Proxy's Manual: the title of the row, and the label of the field, of the password of the proxy's sign-in."
   },
-  "networkPasswordDesc": "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the user name, from the next request.",
+  "networkPasswordDesc": "Kept {where}, never in your settings or a backup. It signs in with the user name, from the next request.",
   "@networkPasswordDesc": {
-    "description": "Under networkPassword: the password is kept in the system's credential store where the system has one, and never in MixMusic's settings or a backup."
+    "description": "Under networkPassword: where the password is kept, {where} as secretWhere says it, and never in MixMusic's settings or a backup.",
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in Android's keystore"
+      }
+    }
   },
   "networkPasswordKept": "kept",
   "@networkPasswordKept": {
@@ -12157,9 +12163,15 @@
   "@networkPasswordRemove": {
     "description": "What screen readers say of the remove button beside the password field of Settings › Desktop › Network."
   },
-  "networkPasswordSaved": "The proxy's password is kept, apart from your settings",
+  "networkPasswordSaved": "The proxy's password is kept {where}, apart from your settings",
   "@networkPasswordSaved": {
-    "description": "A toast, once the password typed in Settings › Desktop › Network is kept."
+    "description": "A toast, once the password typed in the Network group of settings is kept: {where} is where, as secretWhere says it.",
+    "placeholders": {
+      "where": {
+        "type": "String",
+        "example": "in Android's keystore"
+      }
+    }
   },
   "networkProxy": "Proxy",
   "@networkProxy": {

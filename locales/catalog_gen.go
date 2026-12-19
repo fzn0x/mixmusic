@@ -38572,22 +38572,20 @@ func (msgs Messages) NetworkPassword() string {
 	return Catalog.Format(msgs.locale, "networkPassword", nil)
 }
 
-// NetworkPasswordDesc says "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the use…"
+// NetworkPasswordDesc says "Kept {where}, never in your settings or a backup. It signs in with the user name, from the next request."
 // in the language the app shows.
 //
-// Under networkPassword: the password is kept in the system's credential
-// store where the system has one, and never in MixMusic's settings or a
-// backup.
-func NetworkPasswordDesc() string { return In(i18n.Locale()).NetworkPasswordDesc() }
+// Under networkPassword: where the password is kept, {where} as secretWhere
+// says it, and never in MixMusic's settings or a backup.
+func NetworkPasswordDesc(where string) string { return In(i18n.Locale()).NetworkPasswordDesc(where) }
 
-// NetworkPasswordDesc says "Kept in your system's credential store where it has one, never in your settings or a backup. It signs in with the use…"
+// NetworkPasswordDesc says "Kept {where}, never in your settings or a backup. It signs in with the user name, from the next request."
 // in the language of msgs.
 //
-// Under networkPassword: the password is kept in the system's credential
-// store where the system has one, and never in MixMusic's settings or a
-// backup.
-func (msgs Messages) NetworkPasswordDesc() string {
-	return Catalog.Format(msgs.locale, "networkPasswordDesc", nil)
+// Under networkPassword: where the password is kept, {where} as secretWhere
+// says it, and never in MixMusic's settings or a backup.
+func (msgs Messages) NetworkPasswordDesc(where string) string {
+	return Catalog.Format(msgs.locale, "networkPasswordDesc", map[string]any{"where": where})
 }
 
 // NetworkPasswordKept says "kept"
@@ -38622,20 +38620,20 @@ func (msgs Messages) NetworkPasswordRemove() string {
 	return Catalog.Format(msgs.locale, "networkPasswordRemove", nil)
 }
 
-// NetworkPasswordSaved says "The proxy's password is kept, apart from your settings"
+// NetworkPasswordSaved says "The proxy's password is kept {where}, apart from your settings"
 // in the language the app shows.
 //
-// A toast, once the password typed in Settings › Desktop › Network is
-// kept.
-func NetworkPasswordSaved() string { return In(i18n.Locale()).NetworkPasswordSaved() }
+// A toast, once the password typed in the Network group of settings is
+// kept: {where} is where, as secretWhere says it.
+func NetworkPasswordSaved(where string) string { return In(i18n.Locale()).NetworkPasswordSaved(where) }
 
-// NetworkPasswordSaved says "The proxy's password is kept, apart from your settings"
+// NetworkPasswordSaved says "The proxy's password is kept {where}, apart from your settings"
 // in the language of msgs.
 //
-// A toast, once the password typed in Settings › Desktop › Network is
-// kept.
-func (msgs Messages) NetworkPasswordSaved() string {
-	return Catalog.Format(msgs.locale, "networkPasswordSaved", nil)
+// A toast, once the password typed in the Network group of settings is
+// kept: {where} is where, as secretWhere says it.
+func (msgs Messages) NetworkPasswordSaved(where string) string {
+	return Catalog.Format(msgs.locale, "networkPasswordSaved", map[string]any{"where": where})
 }
 
 // NetworkProxy says "Proxy"

@@ -1,11 +1,16 @@
 name: Site pages
 
-# Loads the built website in Chromium, Firefox and WebKit, at a phone's and a
-# desktop's width, and fails on console errors, failed requests, sideways
-# scrolling, images without an alt and accessibility violations (axe). One
-# run in the light theme and one with reduced motion go with them. The
-# checks are in site/e2e; they and their libraries are for CI only, and
-# nothing of them ships to visitors.
+# Loads the built website in Chromium, Firefox and WebKit, at a phone's, a
+# tablet's and a desktop's width, and fails on console errors, failed
+# requests, sideways scrolling, images without an alt and accessibility
+# violations (axe). Runs in the light theme and with reduced motion go with
+# them. The checks are in site/e2e; they and their libraries are for CI
+# only, and nothing of them ships to visitors.
+#
+# The site is built once, then five jobs at once each check a fifth of the
+# checks, Playwright's shards, so that a project added to the checks can't
+# be left out of every job (#1207). They took 35 to 40 minutes in one job.
+# The last job, Site pages, passes only when all five have.
 on:
   push:
     branches: [main]
@@ -37,8 +42,8 @@ permissions:
   contents: read
 
 jobs:
-  pages:
-    name: Site pages
+  build:
+    name: Build the site
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -58,6 +63,30 @@ jobs:
       # llms.txt for AI agents (tools/sitefinish).
       - name: Finish the site
         run: nix develop --command go run ./tools/sitefinish
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-pages-site
+          path: site/public
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  check:
+    name: Site pages (${{ matrix.shard }}/5)
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      # Each shard runs to its end, so that a failure in one doesn't hide
+      # another's.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: site-pages-site
+          path: site/public
       # Playwright installs the browsers' libraries with apt, from the lists
       # it finds. On 2026-11-11 the runners' own mirror went unanswered over
       # HTTP for hours, and Playwright's apt waited on it until cancelled. So
@@ -71,7 +100,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: site/e2e/package-lock.json
-      # The checks and the browsers, again if a download breaks off.
+      # The checks and the browsers, again if a download breaks off. A shard
+      # holds checks of any project, so each installs all three.
       - name: Install the checks
         working-directory: site/e2e
         run: bash ../../.github/scripts/retry.sh 45 npm ci
@@ -85,13 +115,28 @@ jobs:
       - name: Check the pages
         if: env.APT_SKIPPED != '1'
         working-directory: site/e2e
-        run: npx playwright test
+        run: npx playwright test --shard=${{ matrix.shard }}/5
       - name: Keep the report of a failed run
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: site-pages-report
+          name: site-pages-report-${{ matrix.shard }}
           path: |
             site/e2e/playwright-report
             site/e2e/test-results
           retention-days: 7
+
+  # One result for the five shards, as the one job was.
+  pages:
+    name: Site pages
+    needs: [build, check]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every shard passed
+        env:
+          BUILD: ${{ needs.build.result }}
+          CHECK: ${{ needs.check.result }}
+        run: |
+          echo "the site's build: $BUILD; its checks: $CHECK"
+          test "$BUILD" = success && test "$CHECK" = success

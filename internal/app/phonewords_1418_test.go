@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -70,7 +71,7 @@ func TestReportNotesOnAPhone(t *testing.T) {
 		want, wrong []string
 	}{
 		{false, []string{"the folder Settings › About opens", "in the same folder"}, []string{"save the log"}},
-		{true, []string{"Settings › About › save the log", "Memory use › save the memory log"}, []string{"folder"}},
+		{true, []string{"Settings › About › save the log", "Recording memory use left memory.log on this device", "Memory use › save the memory log"}, []string{"folder"}},
 	} {
 		onPhone = tc.phone
 		u, err := url.Parse((&System{a}).ReportURL(context.Background()))
@@ -88,5 +89,47 @@ func TestReportNotesOnAPhone(t *testing.T) {
 				t.Errorf("phone %v: the report says %q:\n%s", tc.phone, w, more)
 			}
 		}
+	}
+}
+
+// TestRemoteKeyFailsOnAPhone reads and keeps a phone's remote control key
+// in a credential store that refuses, and words the failure as of this
+// device, through identity itself (#1418).
+func TestRemoteKeyFailsOnAPhone(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	for _, tc := range []struct {
+		name string
+		fail func(k *fakeKeeper)
+		want func(string) string
+	}{
+		{"read", func(k *fakeKeeper) { k.getErr = errRefused }, locales.RemoteErrorKeyReadDevice},
+		{"keep", func(k *fakeKeeper) { k.setErr = errRefused }, locales.RemoteErrorKeyKeepDevice},
+	} {
+		a := newQuietApp(t, nil)
+		k := newKeeper()
+		tc.fail(k)
+		a.remote.keys = &secretStore{key: remoteSecret, keep: k}
+		_, err := a.identity(false)
+		if err == nil {
+			t.Fatalf("%s: the key was %sed", tc.name, tc.name)
+		}
+		if got, want := RemoteErrorText(err), tc.want(ErrorText(errRefused)); got != want {
+			t.Errorf("%s: %q, want %q", tc.name, got, want)
+		}
+		if strings.Contains(RemoteErrorText(err), "computer") {
+			t.Errorf("%s names a computer: %q", tc.name, RemoteErrorText(err))
+		}
+	}
+}
+
+// TestSaveMemoryLogMissing words a save of memory.log where no memory use
+// was recorded, which a phone's Memory use offers while it isn't recording
+// (#1418).
+func TestSaveMemoryLogMissing(t *testing.T) {
+	s := &System{newQuietApp(t, func(o *Options) { o.LogsDir = t.TempDir() })}
+	_, err := s.SaveLogCopy("memory.log")
+	if !errors.Is(err, errNoMemoryLog) || ErrorText(err) != locales.MemoryNoLog() {
+		t.Errorf("saving a memory.log that isn't there: %v, %q", err, ErrorText(err))
 	}
 }

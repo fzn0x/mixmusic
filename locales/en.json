@@ -12154,11 +12154,11 @@
   },
   "networkOptional": "optional",
   "@networkOptional": {
-    "description": "The placeholder of the empty user name and password fields of Settings › Desktop › Network."
+    "description": "The placeholder of the empty user name and password fields of the Network group of settings."
   },
   "networkPassword": "Password",
   "@networkPassword": {
-    "description": "Settings › Desktop › Network, under Proxy's Manual: the title of the row, and the label of the field, of the password of the proxy's sign-in."
+    "description": "The Network group of settings, under Proxy's Manual: the title of the row, and the label of the field, of the password of the proxy's sign-in."
   },
   "networkPasswordDesc": "Kept {where}, never in your settings or a backup. It signs in with the user name, from the next request.",
   "@networkPasswordDesc": {
@@ -12172,11 +12172,11 @@
   },
   "networkPasswordKept": "kept",
   "@networkPasswordKept": {
-    "description": "The placeholder of the empty password field of Settings › Desktop › Network while a password is kept: typing replaces it."
+    "description": "The placeholder of the empty password field of the Network group of settings while a password is kept: typing replaces it."
   },
   "networkPasswordRemove": "Remove the proxy's password",
   "@networkPasswordRemove": {
-    "description": "What screen readers say of the remove button beside the password field of Settings › Desktop › Network."
+    "description": "What screen readers say of the remove button beside the password field of the Network group of settings."
   },
   "networkPasswordSaved": "The proxy's password is kept {where}, apart from your settings",
   "@networkPasswordSaved": {
@@ -12292,7 +12292,7 @@
   },
   "networkUser": "User name",
   "@networkUser": {
-    "description": "Settings › Desktop › Network, under Proxy's Manual: the title of the row, and the label of the field, of the user name of the proxy's sign-in."
+    "description": "The Network group of settings, under Proxy's Manual: the title of the row, and the label of the field, of the user name of the proxy's sign-in."
   },
   "networkUserDesc": "Signs in to HTTP and SOCKS5 proxies, with the password, and SOCKS4 takes it as its user ID. Both are optional.",
   "@networkUserDesc": {

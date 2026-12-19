@@ -38597,15 +38597,15 @@ func (msgs Messages) NetworkIPv6Only() string {
 // NetworkOptional says "optional"
 // in the language the app shows.
 //
-// The placeholder of the empty user name and password fields of Settings
-// › Desktop › Network.
+// The placeholder of the empty user name and password fields of the Network
+// group of settings.
 func NetworkOptional() string { return In(i18n.Locale()).NetworkOptional() }
 
 // NetworkOptional says "optional"
 // in the language of msgs.
 //
-// The placeholder of the empty user name and password fields of Settings
-// › Desktop › Network.
+// The placeholder of the empty user name and password fields of the Network
+// group of settings.
 func (msgs Messages) NetworkOptional() string {
 	return Catalog.Format(msgs.locale, "networkOptional", nil)
 }
@@ -38613,14 +38613,14 @@ func (msgs Messages) NetworkOptional() string {
 // NetworkPassword says "Password"
 // in the language the app shows.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// The Network group of settings, under Proxy's Manual: the title of the
 // row, and the label of the field, of the password of the proxy's sign-in.
 func NetworkPassword() string { return In(i18n.Locale()).NetworkPassword() }
 
 // NetworkPassword says "Password"
 // in the language of msgs.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// The Network group of settings, under Proxy's Manual: the title of the
 // row, and the label of the field, of the password of the proxy's sign-in.
 func (msgs Messages) NetworkPassword() string {
 	return Catalog.Format(msgs.locale, "networkPassword", nil)
@@ -38645,15 +38645,15 @@ func (msgs Messages) NetworkPasswordDesc(where string) string {
 // NetworkPasswordKept says "kept"
 // in the language the app shows.
 //
-// The placeholder of the empty password field of Settings › Desktop ›
-// Network while a password is kept: typing replaces it.
+// The placeholder of the empty password field of the Network group of
+// settings while a password is kept: typing replaces it.
 func NetworkPasswordKept() string { return In(i18n.Locale()).NetworkPasswordKept() }
 
 // NetworkPasswordKept says "kept"
 // in the language of msgs.
 //
-// The placeholder of the empty password field of Settings › Desktop ›
-// Network while a password is kept: typing replaces it.
+// The placeholder of the empty password field of the Network group of
+// settings while a password is kept: typing replaces it.
 func (msgs Messages) NetworkPasswordKept() string {
 	return Catalog.Format(msgs.locale, "networkPasswordKept", nil)
 }
@@ -38662,14 +38662,14 @@ func (msgs Messages) NetworkPasswordKept() string {
 // in the language the app shows.
 //
 // What screen readers say of the remove button beside the password field of
-// Settings › Desktop › Network.
+// the Network group of settings.
 func NetworkPasswordRemove() string { return In(i18n.Locale()).NetworkPasswordRemove() }
 
 // NetworkPasswordRemove says "Remove the proxy's password"
 // in the language of msgs.
 //
 // What screen readers say of the remove button beside the password field of
-// Settings › Desktop › Network.
+// the Network group of settings.
 func (msgs Messages) NetworkPasswordRemove() string {
 	return Catalog.Format(msgs.locale, "networkPasswordRemove", nil)
 }
@@ -38973,14 +38973,14 @@ func (msgs Messages) NetworkType() string {
 // NetworkUser says "User name"
 // in the language the app shows.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// The Network group of settings, under Proxy's Manual: the title of the
 // row, and the label of the field, of the user name of the proxy's sign-in.
 func NetworkUser() string { return In(i18n.Locale()).NetworkUser() }
 
 // NetworkUser says "User name"
 // in the language of msgs.
 //
-// Settings › Desktop › Network, under Proxy's Manual: the title of the
+// The Network group of settings, under Proxy's Manual: the title of the
 // row, and the label of the field, of the user name of the proxy's sign-in.
 func (msgs Messages) NetworkUser() string {
 	return Catalog.Format(msgs.locale, "networkUser", nil)

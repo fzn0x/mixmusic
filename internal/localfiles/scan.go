@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -205,7 +206,6 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 		status[i].Tracks, status[i].Skipped, status[i].LeftOut = status[j].Tracks, status[j].Skipped, status[j].LeftOut
 	}
 	x.mu.Lock()
-	x.entries, x.folders = next, status
 	// The files found missing stay so, but those the scan read.
 	gone := map[string]bool{}
 	for path := range x.gone {
@@ -213,9 +213,20 @@ func (x *Index) scan(ctx context.Context, folders, some []string) error {
 			gone[path] = true
 		}
 	}
+	// A scan of some folders that found nothing changed, as most timed
+	// scans of those on a network drive do, changes nothing the windows
+	// show, nor the index file.
+	still := some != nil && len(read) == 0 && len(next) == len(old) && len(gone) == len(x.gone) &&
+		reflect.DeepEqual(status, x.folders)
+	x.entries, x.folders = next, status
 	x.gone, x.stats = gone, map[string]stat{}
-	x.version++
+	if !still {
+		x.version++
+	}
 	x.mu.Unlock()
+	if still {
+		return nil
+	}
 	if err := x.save(); err != nil {
 		log.Printf("mixmusic: keeping the index of the music on this computer: %v", err)
 	}

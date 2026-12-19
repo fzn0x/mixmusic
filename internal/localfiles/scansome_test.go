@@ -177,3 +177,38 @@ func TestScanSomeWhileScanning(t *testing.T) {
 		}
 	}
 }
+
+// TestScanSomeStill changes nothing the windows show, nor the index file,
+// when the folders scanned didn't change: a timed scan of those on a
+// network drive mostly finds nothing.
+func TestScanSomeStill(t *testing.T) {
+	ti, here, network := twoFolders(t)
+	file := filepath.Join(filepath.Dir(ti.dir), "local-files.json")
+	if err := os.Remove(file); err != nil {
+		t.Fatal(err)
+	}
+	v := ti.Version()
+	if err := ti.ScanSome(context.Background(), []string{here, network}, []string{network}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(file); ti.Version() != v || err == nil {
+		t.Errorf("a scan of nothing changed: version %d, was %d; the index file written: %v", ti.Version(), v, err == nil)
+	}
+	ti.write(t, "network/2.mp3", "High Water|Ada Field", time.Hour)
+	if err := ti.ScanSome(context.Background(), []string{here, network}, []string{network}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(file); ti.Version() == v || err != nil {
+		t.Errorf("a scan of a file added: version %d, was %d; the index file: %v", ti.Version(), v, err)
+	}
+	// A file found gone, of the folder scanned, is there again.
+	id := TrackID(filepath.Join(network, "2.mp3"))
+	ti.Gone(id)
+	v = ti.Version()
+	if err := ti.ScanSome(context.Background(), []string{here, network}, []string{network}); err != nil {
+		t.Fatal(err)
+	}
+	if ti.Missing(id) || ti.Version() == v {
+		t.Errorf("a file found gone, scanned: missing %v, version %d, was %d", ti.Missing(id), ti.Version(), v)
+	}
+}

@@ -1,0 +1,27 @@
+MixMusic's asio package: the GNU General Public License, version 3 only
+
+The files of this folder, internal/audio/asio, are licensed under the GNU
+General Public License, version 3 only, as the Free Software Foundation
+published it: ../../../LICENSE-GPL holds its text. Unlike the rest of
+MixMusic, they are not offered under the MIT license.
+
+They derive from Steinberg's ASIO SDK 2.3.5, of 2026-12-10, whose interface
+files, common/asio.h and common/iasiodrv.h, Steinberg Media Technologies
+GmbH licenses under its Steinberg ASIO License or, alternatively, under the
+GNU General Public License, version 3: LICENSE.asiosdk, beside this file, is
+the SDK's own license. MixMusic takes them under the GPL, version 3. The
+SDK is (c) 2026 Steinberg Media Technologies GmbH. None of its files is
+copied here.
+
+Changes: on 2026-12-20, the definitions a host needs to play through an
+ASIO driver were translated from C++ to Go for MixMusic, and the others left
+out. Each definition names the file and the line of the SDK it translates.
+
+A program built with this package is a work based on it, which is conveyed
+under the GPL, version 3, with its Corresponding Source. MixMusic's
+builds for Windows on x64 include it, and so are under the GPL, version 3,
+as a whole. Building with -tags noasio leaves it out: such builds, as
+MixMusic's builds for the other systems, are under the MIT license or the
+GPL, version 3, as MixMusic's own code is.
+
+ASIO is a registered trademark of Steinberg Media Technologies GmbH.

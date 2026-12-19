@@ -3,9 +3,13 @@ package app
 import (
 	"context"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/fzn0x/mixmusic/internal/remote/remotetest"
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -13,10 +17,10 @@ import (
 // TestPhoneSpotifyPageRefused words a session Spotify refused, read from
 // its page inside MixMusic on a phone, in the phone's words: open Spotify's
 // sign-in again, or sign in from a computer, not copy a cookie it has no
-// way to copy. A cookie pasted or handed over from a computer keeps the
-// cookie's words (#1420).
+// way to copy. A cookie pasted keeps the cookie's words, on a phone too
+// (#1420).
 func TestPhoneSpotifyPageRefused(t *testing.T) {
-	a, accts := spdcTestApp(t)
+	_, accts := spdcTestApp(t)
 	f := &spotifyWebCookies{}
 	spotifyOnPhone(t, f, nil)
 
@@ -32,8 +36,85 @@ func TestPhoneSpotifyPageRefused(t *testing.T) {
 		t.Errorf("a phone's refused page asks to copy a cookie: %q", ErrorText(err))
 	}
 
-	_, err = a.spotifySignInSPDC(context.Background(), "wrong-cookie-value", "", "")
-	if got, want := ErrorText(err), locales.AccountSettingsSpotifyInvalidSPDC(); got != want {
-		t.Errorf("a pasted cookie Spotify refused says %q, want %q", got, want)
+	// The page couldn't forget the refused session: opening it again waits
+	// for a new sign-in rather than being refused at once.
+	f.set("sp_dc=wrong-cookie-value")
+	_, err = accts.spotifyPageLogin(context.Background(), &fakeSignInPage{signed: true})
+	if got, want := ErrorText(err), locales.AccountSettingsSpotifyWindowClosedDevice(); got != want {
+		t.Errorf("opened again over the refused session: %q, want %q", got, want)
+	}
+	f.set("sp_dc=valid-spdc-token")
+	if _, err := accts.spotifyPageLogin(context.Background(), &fakeSignInPage{signed: true}); err != nil {
+		t.Errorf("a new session after a refused one: %v", err)
+	}
+
+	if _, err := accts.SpotifyPasteSPDC(context.Background(), "sp_dc=wrong-cookie-value"); ErrorText(err) != locales.AccountSettingsSpotifyInvalidSPDC() {
+		t.Errorf("a pasted cookie Spotify refused says %q", ErrorText(err))
+	}
+}
+
+// TestComputerSpotifyWindowRefused keeps the cookie's words on a computer,
+// whose sign-in window's session Spotify refused (#1420).
+func TestComputerSpotifyWindowRefused(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = false
+	refuseSpotifySession("")
+	t.Cleanup(func() { refuseSpotifySession("") })
+	_, accts := spdcTestApp(t)
+	_, err := accts.spotifyWindowSignIn(context.Background(), spotifySession{spDC: "wrong-cookie-value"})
+	if !errors.Is(err, spotify.ErrInvalidSPDC) || ErrorText(err) != locales.AccountSettingsSpotifyInvalidSPDC() {
+		t.Errorf("a computer's refused window: %v, %q", err, ErrorText(err))
+	}
+}
+
+// TestRemoteSpotifySignInRefused tells a phone that Spotify refused the
+// session a paired computer handed over, naming the computer to sign in
+// again on, not a cookie to copy (#1420).
+func TestRemoteSpotifySignInRefused(t *testing.T) {
+	n := remotetest.New()
+	desk := newRemoteApp(t, n, "Desktop")
+	phone := newRemoteApp(t, n, "Laptop")
+	if err := desk.Remote().SetOn(true); err != nil {
+		t.Fatal(err)
+	}
+	pairApps(t, phone, desk)
+	fakeSpotifyWeb(t, desk)
+	fakeSpotifyWeb(t, phone)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	if _, err := (&Accounts{desk}).SpotifyPasteSPDC(ctx, "sp_dc=valid-spdc-token"); err != nil {
+		t.Fatal(err)
+	}
+	// Spotify has since ended that session: the phone's exchange of it is
+	// refused, as an anonymous token.
+	refusing := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"accessToken":"","isAnonymous":true}`))
+	}))
+	t.Cleanup(refusing.Close)
+	phone.auth.WebTokenURL = refusing.URL + "/api/token"
+
+	done := make(chan error, 1)
+	go func() {
+		_, err := phone.Remote().SpotifySignIn(ctx, idOf(desk))
+		done <- err
+	}()
+	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		if _, ok := desk.Remote().SignInAsk(); ok {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the computer never asked its user")
+		}
+	}
+	desk.Remote().AnswerSignIn(true)
+	err := <-done
+	if !errors.Is(err, spotify.ErrInvalidSPDC) {
+		t.Fatalf("a refused hand-over: %v", err)
+	}
+	if got, want := ErrorWords(err), locales.AccountSettingsSpotifyHandOverRefused("Desktop"); got != want {
+		t.Errorf("a refused hand-over says %q, want %q", got, want)
+	}
+	if strings.Contains(ErrorWords(err), "copy") {
+		t.Errorf("a refused hand-over asks to copy a cookie: %q", ErrorWords(err))
 	}
 }

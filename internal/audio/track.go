@@ -74,6 +74,10 @@ type timing struct {
 // frames as of HLS (onComputer), else the Opus of a WebM file. Its errors
 // are worded for the player.
 func openTrack(src io.ReadSeeker) (track, timing, error) {
+	// A radio station's stream plays on as it comes (radio.go).
+	if r, ok := src.(Radio); ok {
+		return openRadio(r)
+	}
 	kind, err := sniff(src)
 	if err != nil {
 		return nil, timing{}, readError(err)

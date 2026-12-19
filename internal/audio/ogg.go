@@ -22,7 +22,11 @@ var VorbisLicense string
 
 // openOgg returns the track of an Ogg file: Opus, or Vorbis. Its errors
 // are worded for the player.
-func openOgg(src io.ReadSeeker) (track, timing, error) {
+func openOgg(src io.ReadSeeker) (track, timing, error) { return openOggAs(src, false) }
+
+// openOggAs is openOgg of the first stream of a radio station when live
+// is set: it has no end to find, so no length.
+func openOggAs(src io.ReadSeeker, live bool) (track, timing, error) {
 	r, err := ogg.NewReader(src)
 	if err != nil {
 		return nil, timing{}, readError(err)
@@ -33,9 +37,9 @@ func openOgg(src io.ReadSeeker) (track, timing, error) {
 	}
 	switch {
 	case bytes.HasPrefix(head.Data, []byte("OpusHead")):
-		return openOggOpus(r, head.Data)
+		return openOggOpus(r, head.Data, live)
 	case bytes.HasPrefix(head.Data, []byte("\x01vorbis")):
-		return openVorbis(r, head.Data)
+		return openVorbis(r, head.Data, live)
 	}
 	return nil, timing{}, fmt.Errorf("%w (an Ogg file of another codec)", errUnsupported)
 }
@@ -58,7 +62,7 @@ type oggOpusTrack struct {
 }
 
 // openOggOpus returns the Opus track of r, whose OpusHead is head.
-func openOggOpus(r *ogg.Reader, head []byte) (track, timing, error) {
+func openOggOpus(r *ogg.Reader, head []byte, live bool) (track, timing, error) {
 	h, err := parseOpusHead(head)
 	if err != nil {
 		return nil, timing{}, err
@@ -67,16 +71,18 @@ func openOggOpus(r *ogg.Reader, head []byte) (track, timing, error) {
 		return nil, timing{}, fmt.Errorf("%w (%v: no OpusTags)", errUnsupported, ogg.ErrFormat)
 	}
 	r.StartAudio()
-	last, err := r.LastGranule()
-	if err != nil {
-		return nil, timing{}, readError(err)
+	var last int64
+	if !live {
+		if last, err = r.LastGranule(); err != nil {
+			return nil, timing{}, readError(err)
+		}
 	}
 	dec, err := opus.NewDecoder(Rate, 2)
 	if err != nil {
 		return nil, timing{}, errDecode
 	}
 	dec.SetGain(h.gain)
-	tm := timing{delay: time.Duration(h.preSkip) * time.Second / Rate, preRoll: 80 * time.Millisecond}
+	tm := timing{delay: time.Duration(h.preSkip) * time.Second / Rate, preRoll: 80 * time.Millisecond, live: live}
 	if last > 0 {
 		tm.total = duration(last)
 	}
@@ -159,7 +165,7 @@ var vorbisOrders = map[int][]int{
 
 // openVorbis returns the Vorbis track of r, whose identification header
 // is head.
-func openVorbis(r *ogg.Reader, head []byte) (track, timing, error) {
+func openVorbis(r *ogg.Reader, head []byte, live bool) (track, timing, error) {
 	c := &vorbisCodec{r: r, at: -1}
 	if err := c.guard(func() error { return c.dec.ReadHeader(head) }); err != nil {
 		return nil, timing{}, err
@@ -174,9 +180,12 @@ func openVorbis(r *ogg.Reader, head []byte) (track, timing, error) {
 		}
 	}
 	r.StartAudio()
-	last, err := r.LastGranule()
-	if err != nil {
-		return nil, timing{}, readError(err)
+	var last int64
+	if !live {
+		var err error
+		if last, err = r.LastGranule(); err != nil {
+			return nil, timing{}, readError(err)
+		}
 	}
 	rate, ch := c.dec.SampleRate(), c.dec.Channels()
 	if rate <= 0 || ch < 1 || ch > 8 {
@@ -188,7 +197,7 @@ func openVorbis(r *ogg.Reader, head []byte) (track, timing, error) {
 	if last > 0 {
 		total = time.Duration(last) * time.Second / time.Duration(rate)
 	}
-	return newPCMTrack(c, rate, ch, timing{total: total})
+	return newPCMTrack(c, rate, ch, timing{total: total, live: live})
 }
 
 // guard runs fn, which runs the Vorbis decoder: its errors, and its

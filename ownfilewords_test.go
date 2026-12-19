@@ -101,3 +101,31 @@ func TestOwnFilesRowNamesTheDevice(t *testing.T) {
 		})
 	}
 }
+
+// TestOwnFileSearchBoxNamesTheDevice has the empty search of the dialog
+// Play my own file… say a song of this device on a phone, and of this
+// computer on a computer (#1401).
+func TestOwnFileSearchBoxNamesTheDevice(t *testing.T) {
+	for _, phone := range []bool{false, true} {
+		name := "computer"
+		if phone {
+			name = "phone"
+		}
+		t.Run(name, func(t *testing.T) {
+			defer func(was bool) { onPhone = was }(onPhone)
+			onPhone = phone
+			s, _, sp := ownShell(t)
+			tt := testerOf(t, s, 1280, 1800)
+			s.ownFile = ownFileView{open: true, track: sp}
+			show(s, tt, "/")
+			label, place := locales.CopiesFindLabel(), s.lk.sentence(locales.CopiesFindPlaceholder())
+			if phone {
+				label, place = locales.CopiesFindLabelDevice(), s.lk.sentence(locales.CopiesFindPlaceholderDevice())
+			}
+			until(t, s, tt, "the box", func() bool { _, ok := tt.Access(label); return ok })
+			if info, _ := tt.Access(label); info.Placeholder != place {
+				t.Errorf("the box's placeholder is %q, want %q", info.Placeholder, place)
+			}
+		})
+	}
+}

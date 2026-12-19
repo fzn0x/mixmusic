@@ -36,14 +36,36 @@ func TestPhoneSpotifyPageRefused(t *testing.T) {
 		t.Errorf("a phone's refused page asks to copy a cookie: %q", ErrorText(err))
 	}
 
-	// The page couldn't forget the refused session: opening it again waits
-	// for a new sign-in rather than being refused at once.
+	// The page couldn't forget the refused session. Opened again, it waits
+	// for a new sign-in rather than taking the refused one at its first
+	// read: while it stays open, it signs nothing in.
+	f.set("sp_dc=wrong-cookie-value")
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Millisecond)
+	_, err = accts.spotifyPageLogin(ctx, &fakeSignInPage{wait: true})
+	cancel()
+	if got, want := ErrorText(err), locales.AccountSettingsSpotifyTooLong(); got != want {
+		t.Errorf("open over the refused session: %q, want %q", got, want)
+	}
+	// The window of an iPhone or iPad reads it the same way.
+	if dc, _, _ := freshSpotifyWindowSession(); dc != "" {
+		t.Errorf("the window takes the refused session %q", dc)
+	}
+	// Left signed out over it, the page says it closed; ended signed in,
+	// the session is tried, and its refusal said again.
+	_, err = accts.spotifyPageLogin(context.Background(), &fakeSignInPage{})
+	if got, want := ErrorText(err), locales.AccountSettingsSpotifyWindowClosedDevice(); got != want {
+		t.Errorf("left over the refused session: %q, want %q", got, want)
+	}
 	f.set("sp_dc=wrong-cookie-value")
 	_, err = accts.spotifyPageLogin(context.Background(), &fakeSignInPage{signed: true})
-	if got, want := ErrorText(err), locales.AccountSettingsSpotifyWindowClosedDevice(); got != want {
-		t.Errorf("opened again over the refused session: %q, want %q", got, want)
+	if got, want := ErrorText(err), locales.AccountSettingsSpotifyPageRefused(); got != want {
+		t.Errorf("ended signed in over the refused session: %q, want %q", got, want)
 	}
+	// A new sign-in brings a new session, which signs in.
 	f.set("sp_dc=valid-spdc-token")
+	if dc, _, _ := freshSpotifyWindowSession(); dc != "valid-spdc-token" {
+		t.Errorf("the window passes over a new session: %q", dc)
+	}
 	if _, err := accts.spotifyPageLogin(context.Background(), &fakeSignInPage{signed: true}); err != nil {
 		t.Errorf("a new session after a refused one: %v", err)
 	}
@@ -67,9 +89,9 @@ func TestComputerSpotifyWindowRefused(t *testing.T) {
 	}
 }
 
-// TestRemoteSpotifySignInRefused tells a phone that Spotify refused the
-// session a paired computer handed over, naming the computer to sign in
-// again on, not a cookie to copy (#1420).
+// TestRemoteSpotifySignInRefused tells the device that asked, a phone in
+// use, that Spotify refused the session a paired computer handed over,
+// naming the computer to sign in again on, not a cookie to copy (#1420).
 func TestRemoteSpotifySignInRefused(t *testing.T) {
 	n := remotetest.New()
 	desk := newRemoteApp(t, n, "Desktop")

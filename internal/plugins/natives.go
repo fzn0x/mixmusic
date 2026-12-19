@@ -240,7 +240,18 @@ func (pl *plugin) natives() *sobek.Object {
 	set("addClipSource", func(call sobek.FunctionCall) sobek.Value {
 		id := call.Argument(0).String()
 		name(id, "the source's id")
-		return remover(add(h, &h.clipSources, pl.clipSource(id, function(call.Argument(1), "the source's clip"))))
+		// A source gives songs' clips, albums' or both.
+		var clip, album jsFunc
+		if v := call.Argument(1); !sobek.IsUndefined(v) && !sobek.IsNull(v) {
+			clip = function(v, "the source's clip")
+		}
+		if v := call.Argument(2); !sobek.IsUndefined(v) && !sobek.IsNull(v) {
+			album = function(v, "the source's album")
+		}
+		if clip == nil && album == nil {
+			panic(vm.NewTypeError("the source has neither a clip nor an album function"))
+		}
+		return remover(add(h, &h.clipSources, pl.clipSource(id, clip, album)))
 	})
 	set("addTrackAction", func(call sobek.FunctionCall) sobek.Value {
 		id := call.Argument(0).String()

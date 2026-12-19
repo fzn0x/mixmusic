@@ -1,11 +1,14 @@
 package plugins
 
-// The sources of songs' clips plugins add (#635): a song's own short
-// video, as Spotify's Canvas, which loops muted in place of its cover on
-// the now playing page. MixMusic asks no service of its own for them: a
-// plugin's clip function gets the track that plays and answers with the
-// clip's https address, or a file of its own folder, or null for none,
-// and the app keeps what it gives (internal/app/songclips.go). A source
+// The sources of clips plugins add: a song's own short video (#635), as
+// Spotify's Canvas, which loops muted in place of its cover on the now
+// playing page, and an album's (#927), which does the same after the
+// song's. MixMusic asks no service of its own for them: a plugin's clip
+// function gets the track that plays and answers with the clip's https
+// address, or a file of its own folder, or null for none, and its album
+// function gets the album's title, artists and length and answers with
+// the renditions of the album's clip, at https addresses, or null; the
+// app keeps what they give (internal/app/songclips.go, albumclips.go). A source
 // that fails clipFailures times in a row, as when its service changed its
 // addresses, isn't asked again until its plugin starts again, and
 // Settings says why.
@@ -16,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/url"
 	"path"
 	"strings"
@@ -40,23 +44,32 @@ const (
 // errClipStopped is a clip asked of a plugin that stopped.
 var errClipStopped = errors.New("the plugin stopped")
 
-// ClipSource is a source of songs' clips a plugin adds.
+// ClipSource is a source of songs' clips, albums' or both a plugin adds.
 type ClipSource struct {
 	// ID is the plugin's ID and the source's, as "canvas.canvas"; Name
 	// is the plugin's name, which Settings shows.
 	Plugin, ID, Name string
 	pl               *plugin
-	clip             jsFunc
+	// clip gives songs' clips and album albums' (nil for none).
+	clip, album jsFunc
 	// key names the source in the store of clips: its plugin, the
 	// plugin's version and its ID.
 	key string
 
 	mu sync.Mutex
-	// fails counts the times in a row it failed, and failed is why it
-	// failed last, once they reached clipFailures.
-	fails  int
-	failed string
+	// fails counts the times in a row each of its functions failed, and
+	// failed is why it failed last, once they reached clipFailures: apart
+	// for songs' clips and albums', as a service that gives the one may
+	// not give the other.
+	fails  [2]int
+	failed [2]string
 }
+
+// The functions of a source, which count their failures apart.
+const (
+	songKind = iota
+	albumKind
+)
 
 // clipAnswer is what a plugin's clip function answers.
 type clipAnswer struct {
@@ -65,8 +78,8 @@ type clipAnswer struct {
 	Type string `json:"type"`
 }
 
-func (pl *plugin) clipSource(id string, clip jsFunc) *ClipSource {
-	return &ClipSource{Plugin: pl.id, ID: pl.id + "." + id, Name: pl.name, pl: pl, clip: clip,
+func (pl *plugin) clipSource(id string, clip, album jsFunc) *ClipSource {
+	return &ClipSource{Plugin: pl.id, ID: pl.id + "." + id, Name: pl.name, pl: pl, clip: clip, album: album,
 		key: pl.id + "@" + pl.version + "/" + id}
 }
 
@@ -78,12 +91,26 @@ func (c *ClipSource) Key() string { return c.key }
 func (c *ClipSource) Failed() string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.failed
+	if c.failed[songKind] != "" {
+		return c.failed[songKind]
+	}
+	return c.failed[albumKind]
+}
+
+// failedAt tells why MixMusic stopped asking the function of a kind, or ""
+// while it asks it.
+func (c *ClipSource) failedAt(kind int) string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.failed[kind]
 }
 
 // SongClip asks the plugin for the clip of the song t, clipWait at most:
 // app.ErrNoClip when it answers none.
 func (c *ClipSource) SongClip(ctx context.Context, t media.Track) (app.SongClip, error) {
+	if c.clip == nil {
+		return app.SongClip{}, app.ErrNoClip
+	}
 	wait, cancel := context.WithTimeout(ctx, clipWait)
 	defer cancel()
 	var answer clipAnswer
@@ -107,14 +134,149 @@ func (c *ClipSource) SongClip(ctx context.Context, t media.Track) (app.SongClip,
 	// What MixMusic stopped, as the plugin or the frame that asked, isn't
 	// the source's failure.
 	if !errors.Is(err, errClipStopped) && ctx.Err() == nil {
-		c.told(err)
+		c.told(songKind, err)
 	}
 	return clip, err
 }
 
+// albumQuery is what an album function gets: the track that plays, as the
+// album's clip is looked for by it.
+type albumQuery struct {
+	Title   string   `json:"title"`
+	Artists []string `json:"artists"`
+	Album   string   `json:"album"`
+	// Length is in milliseconds, 0 when unknown.
+	Length int64 `json:"length"`
+}
+
+// albumRendition is a rendition of an album's clip a plugin answers.
+type albumRendition struct {
+	URL   string `json:"url"`
+	Type  string `json:"type"`
+	Codec string `json:"codec"`
+	// Width, Height and Bitrate are numbers that may be fractions, as
+	// JavaScript's are; Bitrate is in bits a second.
+	Width   float64 `json:"width"`
+	Height  float64 `json:"height"`
+	Bitrate float64 `json:"bitrate"`
+}
+
+// AlbumClips asks the plugin for the renditions of the clip of the album
+// q names, clipWait at most: app.ErrNoClip when it answers none.
+func (c *ClipSource) AlbumClips(ctx context.Context, q app.ClipQuery) ([]app.ClipRendition, error) {
+	if c.album == nil {
+		return nil, app.ErrNoClip
+	}
+	wait, cancel := context.WithTimeout(ctx, clipWait)
+	defer cancel()
+	query := albumQuery{Title: q.Title, Artists: q.Artists, Album: q.Album, Length: q.Length.Milliseconds()}
+	if query.Artists == nil {
+		query.Artists = []string{}
+	}
+	var raw string
+	none := false
+	err := c.pl.askClip(wait, func() (sobek.Value, error) { return c.album(sobek.Undefined(), c.pl.fromGo(query)) }, func(v sobek.Value) error {
+		if v == nil || sobek.IsUndefined(v) || sobek.IsNull(v) {
+			none = true
+			return nil
+		}
+		if _, ok := v.(*sobek.Object); !ok {
+			return fmt.Errorf("its album's clip is %s, not a rendition or a list of them", c.pl.describe(v))
+		}
+		s, err := c.pl.stringify(sobek.Undefined(), v)
+		if err != nil {
+			return jsError(err)
+		}
+		raw = s.String()
+		return nil
+	})
+	var out []app.ClipRendition
+	switch {
+	case err == nil && none:
+		err = app.ErrNoClip
+	case err == nil:
+		out, err = albumRenditions(raw)
+	case errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil:
+		err = fmt.Errorf("it gave no clip in %v", clipWait)
+	}
+	if !errors.Is(err, errClipStopped) && ctx.Err() == nil {
+		c.told(albumKind, err)
+	}
+	return out, err
+}
+
+// albumRenditions reads a plugin's answer, one rendition or a list of
+// them: those at an https address, of MP4, in H.264 (as "avc1", "avc3" or
+// "h264", also with the parameters of RFC 6381, as "avc1.64001f", which an
+// empty codec is) or HEVC ("hvc1", "hev1", "hevc" or "h265"). A rendition
+// that isn't one of them is left out, and the answer fails only when none
+// is.
+func albumRenditions(raw string) ([]app.ClipRendition, error) {
+	var list []albumRendition
+	if strings.HasPrefix(strings.TrimSpace(raw), "[") {
+		if err := json.Unmarshal([]byte(raw), &list); err != nil {
+			return nil, fmt.Errorf("its album's clip isn't what MixMusic takes: %v", err)
+		}
+	} else {
+		var one albumRendition
+		if err := json.Unmarshal([]byte(raw), &one); err != nil {
+			return nil, fmt.Errorf("its album's clip isn't what MixMusic takes: %v", err)
+		}
+		list = []albumRendition{one}
+	}
+	if len(list) == 0 {
+		return nil, app.ErrNoClip
+	}
+	out := make([]app.ClipRendition, 0, len(list))
+	var first error
+	for _, r := range list {
+		got, err := albumRendition1(r)
+		if err != nil {
+			if first == nil {
+				first = err
+			}
+			continue
+		}
+		out = append(out, got)
+	}
+	if len(out) == 0 {
+		return nil, first
+	}
+	return out, nil
+}
+
+// albumRendition1 checks a rendition of an album's clip.
+func albumRendition1(r albumRendition) (app.ClipRendition, error) {
+	u, err := url.Parse(r.URL)
+	if err != nil || u.Scheme != "https" || u.Host == "" {
+		return app.ClipRendition{}, fmt.Errorf("its album's clip's url %q isn't an https address", r.URL)
+	}
+	if r.Type != "" && r.Type != "video/mp4" {
+		return app.ClipRendition{}, fmt.Errorf("its album's clip is %q: MixMusic plays video/mp4 in H.264 or HEVC", r.Type)
+	}
+	family, _, _ := strings.Cut(strings.ToLower(strings.TrimSpace(r.Codec)), ".")
+	var codec string
+	switch family {
+	case "", "avc1", "avc3", "h264":
+		codec = "avc1"
+	case "hvc1", "hev1", "hevc", "h265":
+		codec = "hvc1"
+	default:
+		return app.ClipRendition{}, fmt.Errorf("its album's clip is in %q: MixMusic plays H.264 and HEVC", r.Codec)
+	}
+	whole := func(f float64) int {
+		if f < 0 || f != f || f > 1<<31 {
+			return 0
+		}
+		return int(math.Round(f))
+	}
+	return app.ClipRendition{URL: u.String(), Mime: "video/mp4", Codec: codec,
+		Width: whole(r.Width), Height: whole(r.Height), Bitrate: whole(r.Bitrate)}, nil
+}
+
 // told counts what a source answered: a clip or none ends a run of
 // failures, and the source fails once clipFailures came in a row.
-func (c *ClipSource) told(err error) {
+func (c *ClipSource) told(kind int, err error) {
 	if err != nil && errors.Is(err, app.ErrNoClip) {
 		err = nil
 	}
@@ -122,11 +284,11 @@ func (c *ClipSource) told(err error) {
 	changed := false
 	switch {
 	case err == nil:
-		c.fails = 0
+		c.fails[kind] = 0
 	default:
-		c.fails++
-		if c.fails >= clipFailures && c.failed == "" {
-			c.failed = err.Error()
+		c.fails[kind]++
+		if c.fails[kind] >= clipFailures && c.failed[kind] == "" {
+			c.failed[kind] = err.Error()
 			changed = true
 		}
 	}
@@ -270,8 +432,8 @@ func (pl *plugin) askClip(ctx context.Context, call func() (sobek.Value, error),
 	}
 }
 
-// ClipSources returns the sources of songs' clips plugins add, in the
-// order they're asked, those MixMusic stopped asking too.
+// ClipSources returns the sources of songs' and albums' clips plugins add,
+// in the order they're asked, those MixMusic stopped asking too.
 func (h *Host) ClipSources() []*ClipSource {
 	if h == nil {
 		return nil
@@ -286,7 +448,19 @@ func (h *Host) ClipSources() []*ClipSource {
 func (h *Host) SongClipSources() []app.SongClipSource {
 	var out []app.SongClipSource
 	for _, c := range h.ClipSources() {
-		if c.Failed() == "" {
+		if c.clip != nil && c.failedAt(songKind) == "" {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// AlbumClipSources returns the sources of albums' clips MixMusic asks, in
+// their order: those that didn't fail.
+func (h *Host) AlbumClipSources() []app.AlbumClipSource {
+	var out []app.AlbumClipSource
+	for _, c := range h.ClipSources() {
+		if c.album != nil && c.failedAt(albumKind) == "" {
 			out = append(out, c)
 		}
 	}

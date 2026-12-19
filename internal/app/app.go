@@ -115,7 +115,8 @@ type Options struct {
 	// give their own.
 	AutoEqURL string
 	// Clips finds the clips of the albums' moving covers: none while it's
-	// nil, as until a source of them is chosen (#569).
+	// nil, as MixMusic ships no source of them: plugins give them
+	// (albumclips.go, #927). Tests set it.
 	Clips ClipSource
 	// CastBrowse, when set, finds the cast devices on the network in place
 	// of mDNS: tests set it.
@@ -294,6 +295,9 @@ type App struct {
 	// songClips gives the clips of songs, beside the clips of moving
 	// covers: the plugins' (songclips.go).
 	songClips atomic.Pointer[SongClips]
+	// clipFlight shares the ask of a source of albums' clips among the
+	// tracks of an album (albumclips.go).
+	clipFlight clipFlight
 	// colorFile follows the colour file the settings name.
 	colorFile colorFile
 	// episodeDetails keeps the details of the episodes the player showed.

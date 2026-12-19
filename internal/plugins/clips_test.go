@@ -158,3 +158,146 @@ func TestClipSourceFails(t *testing.T) {
 		t.Errorf("started again, it failed with %q", f)
 	}
 }
+
+// albumPlugin answers for the albums of its tests: a rendition, a list of
+// them, none, a throw, and answers MixMusic doesn't take. Its second
+// source gives songs' clips only, and its third albums' only.
+const albumPlugin = `
+export default function activate(api) {
+  try {
+    api.clips.addSource({ id: "neither" });
+  } catch (e) {
+    api.ui.toast(String(e));
+  }
+  try {
+    api.clips.addSource({ id: "bad", album: "no" });
+  } catch (e) {
+    api.ui.toast(String(e));
+  }
+  api.clips.addSource({
+    id: "albums",
+    host: "https://clips.example/",
+    album(query) {
+      switch (query.title) {
+        case "one": return { url: this.host + query.album + ".mp4", width: 720, height: 720, bitrate: 900000, codec: "h264" };
+        case "list": return [{ url: this.host + "a.mp4", width: 480, codec: "hevc" }, { url: this.host + "b.mp4", width: 1080 }];
+        case "none": return null;
+        case "empty": return [];
+        case "later": return new Promise((resolve) => setTimeout(() => resolve({ url: this.host + query.artists.join("+") + ".mp4", bitrate: query.length }), 10));
+        case "throws": throw new Error("the service changed its addresses");
+        case "http": return { url: "http://clips.example/a.mp4" };
+        case "webm": return { url: "https://clips.example/a.webm", type: "video/webm" };
+        case "vp9": return { url: "https://clips.example/a.mp4", codec: "vp9" };
+        case "string": return "https://clips.example/a.mp4";
+        case "mixed": return [{ url: "http://clips.example/a.mp4" }, { url: "https://clips.example/b.mp4", codec: "vp9" }, { url: "https://clips.example/c.mp4", codec: "avc1.64001f", width: 719.6, height: 404.4, bitrate: 1500000.5 }, { url: "https://clips.example/d.mp4", codec: "hev1.1.6.L93.B0" }];
+        case "allbad": return [{ url: "http://clips.example/a.mp4" }, { url: "https://clips.example/b.mp4", codec: "vp9" }];
+      }
+    },
+  });
+  api.clips.addSource({ id: "songs", clip: () => null });
+}`
+
+// TestAlbumClips asks a plugin's source for the renditions of an album's
+// clip: one or a list, at https addresses, of MP4 in H.264 or HEVC, with
+// the album's title, artists and length; none, and what MixMusic doesn't
+// take, fails, and a source gives songs' clips, albums', or both.
+func TestAlbumClips(t *testing.T) {
+	h := newTestHost(t)
+	h.install("albums", manifest("albums"), map[string]string{"index.js": albumPlugin})
+	h.enable("albums")
+	h.wait("the sources", func() bool { return len(h.ClipSources()) == 2 })
+	for _, want := range []string{"neither a clip", "album is not a function"} {
+		if !h.ui.said(want) {
+			t.Errorf("a source of %q is added", want)
+		}
+	}
+	songs, albums := h.SongClipSources(), h.AlbumClipSources()
+	if len(songs) != 1 || songs[0].Key() != "albums@1.0.0/songs" || len(albums) != 1 || albums[0].Key() != "albums@1.0.0/albums" {
+		t.Fatalf("songs' sources %v, albums' %v", songs, albums)
+	}
+	src := h.ClipSources()[0]
+	if _, err := src.SongClip(context.Background(), song("yt:any")); !errors.Is(err, app.ErrNoClip) {
+		t.Errorf("an album's source asked for a song's clip: %v", err)
+	}
+	ctx := context.Background()
+	ask := func(title string) ([]app.ClipRendition, error) {
+		return albums[0].AlbumClips(ctx, app.ClipQuery{Title: title, Artists: []string{"Ada Field", "Bo"}, Album: "Paper", Length: 211 * time.Second})
+	}
+	rs, err := ask("one")
+	want := app.ClipRendition{URL: "https://clips.example/Paper.mp4", Mime: "video/mp4", Codec: "avc1", Width: 720, Height: 720, Bitrate: 900000}
+	if err != nil || len(rs) != 1 || rs[0] != want {
+		t.Errorf("a rendition: %+v, %v", rs, err)
+	}
+	rs, err = ask("list")
+	if err != nil || len(rs) != 2 || rs[0].Codec != "hvc1" || rs[1].Codec != "avc1" || rs[1].Width != 1080 {
+		t.Errorf("a list: %+v, %v", rs, err)
+	}
+	rs, err = ask("later")
+	if err != nil || len(rs) != 1 || rs[0].URL != "https://clips.example/Ada%20Field+Bo.mp4" || rs[0].Bitrate != 211000 {
+		t.Errorf("the query of a promise: %+v, %v", rs, err)
+	}
+	for _, title := range []string{"none", "empty"} {
+		if _, err := ask(title); !errors.Is(err, app.ErrNoClip) {
+			t.Errorf("%s: %v", title, err)
+		}
+	}
+	for title, want := range map[string]string{
+		"throws": "changed its addresses",
+		"http":   "isn't an https address",
+		"webm":   "video/webm",
+		"vp9":    "vp9",
+		"string": "not a rendition",
+	} {
+		if _, err := ask(title); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: %v, not %q", title, err, want)
+		}
+		ask("none")
+	}
+	if f := src.Failed(); f != "" {
+		t.Errorf("failures apart failed it: %s", f)
+	}
+	for range 3 {
+		ask("throws")
+	}
+	if len(h.AlbumClipSources()) != 0 || len(h.SongClipSources()) != 1 {
+		t.Error("a source that failed is asked")
+	}
+}
+
+// TestAlbumClipsMixed leaves out the renditions MixMusic can't use, takes
+// codecs with RFC 6381's parameters and rounds fractions, and fails only
+// when none is usable; each function counts its failures apart.
+func TestAlbumClipsMixed(t *testing.T) {
+	h := newTestHost(t)
+	h.install("albums", manifest("albums"), map[string]string{"index.js": albumPlugin})
+	h.enable("albums")
+	h.wait("the sources", func() bool { return len(h.ClipSources()) == 2 })
+	src := h.ClipSources()[0]
+	ctx := context.Background()
+	ask := func(title string) ([]app.ClipRendition, error) {
+		return src.AlbumClips(ctx, app.ClipQuery{Title: title, Album: "Paper"})
+	}
+	rs, err := ask("mixed")
+	if err != nil || len(rs) != 2 {
+		t.Fatalf("a list with two usable renditions: %+v, %v", rs, err)
+	}
+	if rs[0].URL != "https://clips.example/c.mp4" || rs[0].Codec != "avc1" || rs[0].Width != 720 || rs[0].Height != 404 || rs[0].Bitrate != 1500001 || rs[1].Codec != "hvc1" {
+		t.Errorf("the renditions are %+v", rs)
+	}
+	if _, err := ask("allbad"); err == nil || !strings.Contains(err.Error(), "https") {
+		t.Errorf("none usable: %v", err)
+	}
+	// Songs' failures don't stop albums' function, nor albums' songs'.
+	for range 3 {
+		src.told(songKind, errors.New("its songs' service moved"))
+	}
+	if src.failedAt(songKind) == "" || src.failedAt(albumKind) != "" || len(h.AlbumClipSources()) != 1 {
+		t.Errorf("failed: albums %q, songs %q", src.failedAt(albumKind), src.failedAt(songKind))
+	}
+	for range 3 {
+		ask("throws")
+	}
+	if src.failedAt(albumKind) == "" || len(h.AlbumClipSources()) != 0 {
+		t.Error("albums' function that failed is asked")
+	}
+}

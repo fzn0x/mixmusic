@@ -2,14 +2,14 @@ package app
 
 // The clips of moving covers (#569): an album's short video, which loops
 // muted in place of its cover on the now playing page, in the page of
-// the picture of music videos (public/video.html). Where clips come from
-// waits for a choice of their source, which plugs in as a ClipSource of
-// Options: until then there is none, and only the GIF covers move. A clip
-// is one rendition of those its source gives, fetched whole into a store
-// of its own beside the covers' (package clips), which keeps each album's
-// match, a miss too, and which the stream scheme serves to the page. A
-// song's own clip, which plugins give, comes first, in the same store
-// (songclips.go).
+// the picture of music videos (public/video.html). MixMusic finds none
+// itself: they come from a ClipSource of Options, or from the plugins
+// that give albums' clips (albumclips.go), and without one, only the GIF
+// covers move. A clip is one rendition of those its source gives, fetched
+// whole into a store of its own beside the covers' (package clips), which
+// keeps each album's match, a miss too, and which the stream scheme serves
+// to the page. A song's own clip, which plugins give, comes first, in the
+// same store (songclips.go).
 
 import (
 	"context"
@@ -36,7 +36,7 @@ const (
 )
 
 // A ClipSource finds the clip of the moving cover of an album: none is
-// chosen yet (#569).
+// built in (#569), and plugins' sources are AlbumClipSources (#927).
 type ClipSource interface {
 	// Clips returns the renditions of the clip of the album q asks for, of
 	// a match of q's title, its every artist, its album when it has one,
@@ -82,7 +82,9 @@ type CoverClipOptions struct {
 // HasClips reports whether a source of clips is set, of albums' or of
 // songs' (songclips.go): until one is, no clip moves, and the settings
 // don't offer their store.
-func (p *Player) HasClips() bool { return p.a.opts.Clips != nil || len(p.a.songClipSources()) > 0 }
+func (p *Player) HasClips() bool {
+	return p.a.opts.Clips != nil || len(p.a.songClipSources()) > 0 || len(p.a.albumClipSources()) > 0
+}
 
 // MovingCover returns the clip of the moving cover of t: its song's own,
 // which a plugin gives (songclips.go), else its album's, the one kept,
@@ -94,48 +96,7 @@ func (p *Player) MovingCover(ctx context.Context, t media.Track, o CoverClipOpti
 	if clip, err := a.songClip(ctx, t, o); err == nil {
 		return clip, nil
 	}
-	key := clipKey(t)
-	if key == "" || a.opts.Clips == nil {
-		return VideoSource{}, ErrNoClip
-	}
-	var tried []string
-	if o.Failed != "" {
-		// The clip that failed may have been the song's.
-		if m, ok := a.clips.Match(key); ok && !m.Miss() && coverClip(m).Src == o.Failed {
-			tried = append(tried, m.Source)
-			a.clips.Forget(key)
-		}
-	}
-	if m, ok := a.clips.Match(key); ok {
-		if m.Miss() {
-			return VideoSource{}, ErrNoClip
-		}
-		a.clips.Played(key)
-		return coverClip(m), nil
-	}
-	if a.keptClipsOnly() {
-		return VideoSource{}, ErrNoClip
-	}
-	rs, err := a.opts.Clips.Clips(ctx, clipQuery(t))
-	switch {
-	case errors.Is(err, ErrNoClip):
-		a.clips.Miss(key)
-		return VideoSource{}, ErrNoClip
-	case err != nil:
-		return VideoSource{}, err
-	}
-	r, ok := pickRendition(rs, o.Px, tried)
-	if !ok {
-		if len(tried) == 0 {
-			a.clips.Miss(key)
-		}
-		return VideoSource{}, ErrNoClip
-	}
-	m, err := a.fetchClip(ctx, key, r)
-	if err != nil {
-		return VideoSource{}, err
-	}
-	return coverClip(m), nil
+	return a.albumClip(ctx, t, o)
 }
 
 // ForgetMovingCover forgets what was found of the clips of t's song and
@@ -144,8 +105,21 @@ func (p *Player) ForgetMovingCover(t media.Track) {
 	if key := clipKey(t); key != "" {
 		p.a.clips.Forget(key)
 	}
+	p.a.forgetAlbumClips(t)
 	p.a.forgetSongClips(t)
 }
+
+// clipClient fetches clips, and follows no redirect that leaves https: a
+// clip's address is https, and so is every hop to its file.
+var clipClient = &http.Client{CheckRedirect: func(req *http.Request, via []*http.Request) error {
+	if req.URL.Scheme != "https" {
+		return errors.New("the moving cover's host sent it to an address that isn't https")
+	}
+	if len(via) >= 10 {
+		return errors.New("the moving cover's host redirected it too often")
+	}
+	return nil
+}}
 
 // fetchClip fetches the rendition r of the clip of the album of key,
 // whole, into the store.
@@ -156,13 +130,13 @@ func (a *App) fetchClip(ctx context.Context, key string, r ClipRendition) (clips
 	if err != nil {
 		return clips.Match{}, err
 	}
-	res, err := http.DefaultClient.Do(req)
+	res, err := clipClient.Do(req)
 	if err != nil {
 		return clips.Match{}, fmt.Errorf("the moving cover didn't come: %w", err)
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return clips.Match{}, fmt.Errorf("the moving cover's host answered HTTP %d", res.StatusCode)
+		return clips.Match{}, clipStatusError{res.StatusCode}
 	}
 	if res.ContentLength > clips.MaxClip {
 		return clips.Match{}, clips.ErrTooLarge

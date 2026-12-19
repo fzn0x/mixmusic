@@ -475,7 +475,7 @@ func (s *Accounts) YouTubeLogin(ctx context.Context) (AccountsStatus, error) {
 	select {
 	case cookies = <-done:
 	case <-closed:
-		return AccountsStatus{}, worded("the sign-in window closed before signing in", locales.AccountSettingsYouTubeWindowClosed(), nil)
+		return AccountsStatus{}, worded("the sign-in window closed before signing in", youtubeWindowClosedWords(), nil)
 	case <-ctx.Done():
 		return AccountsStatus{}, worded("signing in to YouTube Music took too long; try again", locales.AccountSettingsYouTubeTooLong(), nil)
 	}
@@ -606,6 +606,16 @@ func windowSession() ([]*http.Cookie, error) {
 // native module. It is ErrUnsupported elsewhere, where MyGo's web window
 // shows it. A variable for tests.
 var newSignInPage = phonenet.NewSignInPage
+
+// youtubeWindowClosedWords says the sign-in closed early as a page on a
+// phone, a tablet or a TV, whose window is MyGo's when no plain web view
+// opens, and as a window on a computer (#1401).
+func youtubeWindowClosedWords() string {
+	if onPhone {
+		return locales.AccountSettingsYouTubeWindowClosedDevice()
+	}
+	return locales.AccountSettingsYouTubeWindowClosed()
+}
 
 // youtubePageLogin is YouTubeLogin in page, a plain web view: Google
 // refuses its sign-in in MyGo's web window on Android, which adds its

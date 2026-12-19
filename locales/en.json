@@ -820,11 +820,11 @@
   },
   "accountSettingsYouTubeWindowClosed": "the sign-in window closed before signing in",
   "@accountSettingsYouTubeWindowClosed": {
-    "description": "Why signing in to YouTube Music failed, in Settings › Accounts, on a computer. MixMusic makes its first letter a capital."
+    "description": "Why signing in to YouTube Music failed, in Settings › Accounts, when its sign-in window of MixMusic closed early, on a computer. MixMusic makes its first letter a capital."
   },
   "accountSettingsYouTubeWindowClosedDevice": "the sign-in page closed before signing in",
   "@accountSettingsYouTubeWindowClosedDevice": {
-    "description": "Why signing in to YouTube Music failed, in Settings › Accounts, on a phone, a tablet or a TV. MixMusic makes its first letter a capital."
+    "description": "Why signing in to YouTube Music failed, in Settings › Accounts, when its sign-in page closed early, on a phone, a tablet or a TV, whether the page is a plain web view or MixMusic's own window. MixMusic makes its first letter a capital."
   },
   "accountSettingsYouTubeWindowTitle": "Sign in to YouTube Music",
   "@accountSettingsYouTubeWindowTitle": {

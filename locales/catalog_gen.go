@@ -3113,8 +3113,9 @@ func (msgs Messages) AccountSettingsYouTubeUsingAs(name string) string {
 // AccountSettingsYouTubeWindowClosed says "the sign-in window closed before signing in"
 // in the language the app shows.
 //
-// Why signing in to YouTube Music failed, in Settings › Accounts, on a
-// computer. MixMusic makes its first letter a capital.
+// Why signing in to YouTube Music failed, in Settings › Accounts, when
+// its sign-in window of MixMusic closed early, on a computer. MixMusic
+// makes its first letter a capital.
 func AccountSettingsYouTubeWindowClosed() string {
 	return In(i18n.Locale()).AccountSettingsYouTubeWindowClosed()
 }
@@ -3122,8 +3123,9 @@ func AccountSettingsYouTubeWindowClosed() string {
 // AccountSettingsYouTubeWindowClosed says "the sign-in window closed before signing in"
 // in the language of msgs.
 //
-// Why signing in to YouTube Music failed, in Settings › Accounts, on a
-// computer. MixMusic makes its first letter a capital.
+// Why signing in to YouTube Music failed, in Settings › Accounts, when
+// its sign-in window of MixMusic closed early, on a computer. MixMusic
+// makes its first letter a capital.
 func (msgs Messages) AccountSettingsYouTubeWindowClosed() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeWindowClosed", nil)
 }
@@ -3131,8 +3133,10 @@ func (msgs Messages) AccountSettingsYouTubeWindowClosed() string {
 // AccountSettingsYouTubeWindowClosedDevice says "the sign-in page closed before signing in"
 // in the language the app shows.
 //
-// Why signing in to YouTube Music failed, in Settings › Accounts, on a
-// phone, a tablet or a TV. MixMusic makes its first letter a capital.
+// Why signing in to YouTube Music failed, in Settings › Accounts, when
+// its sign-in page closed early, on a phone, a tablet or a TV, whether the
+// page is a plain web view or MixMusic's own window. MixMusic makes its
+// first letter a capital.
 func AccountSettingsYouTubeWindowClosedDevice() string {
 	return In(i18n.Locale()).AccountSettingsYouTubeWindowClosedDevice()
 }
@@ -3140,8 +3144,10 @@ func AccountSettingsYouTubeWindowClosedDevice() string {
 // AccountSettingsYouTubeWindowClosedDevice says "the sign-in page closed before signing in"
 // in the language of msgs.
 //
-// Why signing in to YouTube Music failed, in Settings › Accounts, on a
-// phone, a tablet or a TV. MixMusic makes its first letter a capital.
+// Why signing in to YouTube Music failed, in Settings › Accounts, when
+// its sign-in page closed early, on a phone, a tablet or a TV, whether the
+// page is a plain web view or MixMusic's own window. MixMusic makes its
+// first letter a capital.
 func (msgs Messages) AccountSettingsYouTubeWindowClosedDevice() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeWindowClosedDevice", nil)
 }

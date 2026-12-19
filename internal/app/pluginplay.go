@@ -14,7 +14,9 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/audio"
@@ -41,8 +43,48 @@ const maxFoundKept = 64
 
 // pluginStreams fetches the audio of the plugins' sources, through the
 // system's proxy as http.DefaultTransport does: no timeout, as a track
-// takes minutes to come; the reader gives up on a stall.
-var pluginStreams = &http.Client{}
+// takes minutes to come; the reader gives up on a stall. Redirects stay
+// on https when the first request used https, and cross-origin hops drop
+// Authorization and Cookie headers.
+var pluginStreams = &http.Client{
+	CheckRedirect: func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return errors.New("stopped after 10 redirects")
+		}
+		if len(via) > 0 {
+			first := via[0].URL
+			if strings.EqualFold(first.Scheme, "https") && !strings.EqualFold(req.URL.Scheme, "https") {
+				return errors.New("redirect to non-https address isn't allowed")
+			}
+			if !sameOriginURL(req.URL, first) {
+				req.Header.Del("Authorization")
+				req.Header.Del("Cookie")
+			}
+		}
+		return nil
+	},
+}
+
+func sameOriginURL(a, b *url.URL) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	port := func(u *url.URL) string {
+		if p := u.Port(); p != "" {
+			return p
+		}
+		if strings.EqualFold(u.Scheme, "https") {
+			return "443"
+		}
+		if strings.EqualFold(u.Scheme, "http") {
+			return "80"
+		}
+		return ""
+	}
+	return strings.EqualFold(a.Scheme, b.Scheme) &&
+		strings.EqualFold(a.Hostname(), b.Hostname()) &&
+		port(a) == port(b)
+}
 
 // pluginTrackKey is what the streams found of the track native of source
 // are kept by.
@@ -105,11 +147,18 @@ func (a *App) playsRecording(t media.Track) bool {
 	return ok && f.none
 }
 
+// pluginNoCache reports whether the stream found last for the track native
+// of source forbids keeping its audio in the offline cache.
+func (a *App) pluginNoCache(source media.Source, native string) bool {
+	f, ok := a.musicPlugins.lastFound(source, native)
+	return ok && !f.none && f.stream.NoCache
+}
+
 // pluginOffline reports whether t, of a plugin's source, plays without the
 // network from the offline cache.
 func (a *App) pluginOffline(t media.Track) bool {
 	_, native, err := media.ParseID(t.ID)
-	if err != nil {
+	if err != nil || a.pluginNoCache(t.Source, native) {
 		return false
 	}
 	_, ok := a.pluginCached(t.Source, native)
@@ -128,9 +177,11 @@ func (a *App) preparePluginTrack(ctx context.Context, track media.Track) (Playba
 		return PlaybackSource{}, err
 	}
 	src := PlaybackSource{Mode: PlaybackStream, URL: sourcedURL(track.Source, native), Track: track}
-	if _, ok := a.pluginCached(track.Source, native); ok {
-		src.Cached = true
-		return src, nil
+	if !a.pluginNoCache(track.Source, native) {
+		if _, ok := a.pluginCached(track.Source, native); ok {
+			src.Cached = true
+			return src, nil
+		}
 	}
 	s, ok := a.musicPlugins.get(track.Source)
 	if !ok {
@@ -161,11 +212,13 @@ func (a *App) preparePluginTrack(ctx context.Context, track media.Track) (Playba
 // preparePluginTrack found, while it is fresh, or one the source finds
 // now, which joins the cache once it came whole.
 func (a *App) openPluginTrack(ctx context.Context, source media.Source, native string, interrupted func() bool) (audio.Source, error) {
-	if path, ok := a.pluginCached(source, native); ok {
-		if f, err := store.OpenShared(path); err == nil {
-			now := time.Now()
-			os.Chtimes(path, now, now) // played again: the last to go
-			return newFileSource(f), nil
+	if !a.pluginNoCache(source, native) {
+		if path, ok := a.pluginCached(source, native); ok {
+			if f, err := store.OpenShared(path); err == nil {
+				now := time.Now()
+				os.Chtimes(path, now, now) // played again: the last to go
+				return newFileSource(f), nil
+			}
 		}
 	}
 	f, ok := a.musicPlugins.lastFound(source, native)
@@ -189,14 +242,15 @@ func (a *App) openPluginTrack(ctx context.Context, source media.Source, native s
 		f.stream = st
 	}
 	key := pluginCacheKey(source, native)
-	r, err := sources.Open(ctx, pluginStreams, f.stream, sources.Options{
-		Interrupted: interrupted,
-		Keep: func(data []byte, mime string) {
+	opts := sources.Options{Interrupted: interrupted}
+	if !f.stream.NoCache {
+		opts.Keep = func(data []byte, mime string) {
 			if a.cache != nil && mime != "" {
 				a.cache.Put(key, mime, data)
 			}
-		},
-	})
+		}
+	}
+	r, err := sources.Open(ctx, pluginStreams, f.stream, opts)
 	if err != nil {
 		return nil, a.pluginSourceErr(source, err)
 	}
@@ -235,8 +289,10 @@ func (a *App) pluginTrackInfo(t media.Track, now *player.Source, info *TrackInfo
 		info.Plugin.Found, info.Plugin.Format = true, f.stream.Format
 		info.Plugin.Bitrate, info.Plugin.SampleRate = f.stream.Bitrate, f.stream.SampleRate
 	}
-	if path, ok := a.pluginCached(t.Source, native); ok {
-		info.File = readTrackFile(FileCache, path, false)
+	if !a.pluginNoCache(t.Source, native) {
+		if path, ok := a.pluginCached(t.Source, native); ok {
+			info.File = readTrackFile(FileCache, path, false)
+		}
 	}
 	info.engine(a, now)
 	return true

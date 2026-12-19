@@ -161,3 +161,69 @@ func TestRenderPlugins(t *testing.T) {
 	})
 	renderTo(t, s, tall, dir, "plugin-spectrum")
 }
+
+func TestPluginPasswordInput(t *testing.T) {
+	s := newTestShell(t)
+	id := "secret-input"
+	dst := filepath.Join(s.svc.System.Info().DataDir, "addons", "plugins", id)
+	if err := os.MkdirAll(dst, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	manifest := `{"id": "secret-input", "name": "Secret Input", "version": "1.0.0", "author": "A", "main": "index.js", "api": 2}`
+	script := `export default function activate(api) {
+  api.ui.addPage({
+    name: "auth",
+    title: "Auth",
+    render(view) {
+      view.set(api.ui.input({
+        placeholder: "Secret",
+        password: true,
+        onSubmit(text) {
+          api.ui.toast("got:" + text);
+        },
+      }));
+    },
+  });
+}`
+	if err := os.WriteFile(filepath.Join(dst, "plugin.json"), []byte(manifest), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dst, "index.js"), []byte(script), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	st := s.svc.Preferences.Get()
+	st.EnabledPlugins = []string{id}
+	if _, err := s.svc.Preferences.Set(st); err != nil {
+		t.Fatal(err)
+	}
+	s.svc.Addons.Reload()
+	s.refresh()
+	s.plugins = plugins.New(s.a, s.p)
+	s.plugins.SetUI(pluginUI{s})
+	t.Cleanup(s.plugins.Close)
+	s.restyle()
+	s.syncPlugins()
+
+	tt := tester(t, s)
+	show(s, tt, "/plugin/secret-input/auth")
+	until(t, s, tt, "the auth page", func() bool { return tt.HasText("Auth") && len(s.pluginInputs) == 1 })
+	click(t, s, tt, "Secret")
+	tt.Type("top-secret")
+	tt.Frame()
+	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "top-secret" {
+		t.Fatalf("draft before submit = %q, want top-secret", got)
+	}
+	tt.Key(0, ui.KeyEnter)
+	until(t, s, tt, "the submit toast", func() bool { return tt.HasText("got:top-secret") })
+	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "" {
+		t.Errorf("password draft after submit = %q, want empty", got)
+	}
+
+	// Leaving the page unmounts the view and drops its stored input drafts.
+	tt.Type("leftover")
+	tt.Frame()
+	show(s, tt, "/")
+	until(t, s, tt, "input drafts to clear", func() bool {
+		return len(s.mountedViews) == 0 && len(s.pluginInputs) == 0 && len(s.pluginInputViews) == 0
+	})
+}

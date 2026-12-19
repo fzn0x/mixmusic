@@ -100,6 +100,7 @@ func (s *shell) usePlugins() {
 		s.plugins.SetUI(nil)
 		for v := range s.mountedViews {
 			v.Unmount()
+			s.clearPluginInputs(v)
 		}
 		clear(s.mountedViews)
 	})
@@ -149,10 +150,20 @@ func (s *shell) sweepViews() {
 	for v := range s.mountedViews {
 		if !s.seenViews[v] {
 			v.Unmount()
+			s.clearPluginInputs(v)
 			delete(s.mountedViews, v)
 		}
 	}
 	clear(s.seenViews)
+}
+
+func (s *shell) clearPluginInputs(v *plugins.View) {
+	for k, owner := range s.pluginInputViews {
+		if owner == v {
+			delete(s.pluginInputs, k)
+			delete(s.pluginInputViews, k)
+		}
+	}
 }
 
 // pluginPage is a page a plugin adds, at path.
@@ -271,15 +282,27 @@ func (s *shell) pluginNode(c *ui.Context, key string, v *plugins.View, n plugins
 			ui.Text(c, n.Text).FontSize(k.bodySize())
 		})
 	case "input":
-		draft, ok := s.pluginInputs[key]
+		inputKey := key
+		if n.Password {
+			inputKey += ":pw"
+		}
+		draft, ok := s.pluginInputs[inputKey]
 		if !ok {
 			draft = new(string)
 			*draft = n.Value
-			s.pluginInputs[key] = draft
+			s.pluginInputs[inputKey] = draft
 		}
-		in := ui.TextInput(c.Key(key), draft).Placeholder(n.Text).Width(320).Label(n.Text)
+		s.pluginInputViews[inputKey] = v
+		in := ui.TextInput(c.Key(inputKey), draft).Placeholder(n.Text).Width(320).Label(n.Text)
+		if n.Password {
+			in.Password()
+		}
 		if in.Submitted() && n.Handler != 0 {
-			v.Submit(n.Handler, *draft)
+			text := *draft
+			if n.Password {
+				*draft = ""
+			}
+			v.Submit(n.Handler, text)
 		}
 	}
 }

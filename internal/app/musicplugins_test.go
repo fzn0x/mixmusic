@@ -5,9 +5,12 @@ import (
 	"context"
 	"encoding/binary"
 	"errors"
+	"fmt"
+	"io"
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -19,7 +22,6 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/sources"
-	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -192,7 +194,16 @@ func TestMusicSourcePlays(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	a := newQuietApp(t, nil)
-	a.cache = stream.NewCache(t.TempDir(), 1<<30)
+	st := a.settings.Get()
+	if st.CacheSizeMB == 0 {
+		st.CacheSizeMB = 512
+		if err := a.settings.Set(st); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if a.cache == nil {
+		t.Fatal("expected app cache to be initialized")
+	}
 	var asked atomic.Int32
 	remove := a.AddMusicSource(archiveSource(&asked, func(id string) (sources.Stream, error) {
 		key := "users-own-key"
@@ -290,5 +301,143 @@ func TestMusicSourceRecording(t *testing.T) {
 	a.AddMusicSource(archiveSource(&asked, nil))
 	if _, err := p.Prepare(ctx, archiveTrack("t4", "Neap Tide")); !recording(err) || asked.Load() != 1 {
 		t.Errorf("Prepare of a source of no streams = %v, the source asked %d times", err, asked.Load())
+	}
+}
+
+// TestMusicSourceHLSNoCache plays a fragmented MP4 AAC VOD HLS stream with
+// NoCache set through the audio engine and confirms nothing is written to the
+// offline cache or offline-tracks records, and TrackInfo reports no cache file.
+func TestMusicSourceHLSNoCache(t *testing.T) {
+	raw, err := os.ReadFile("../../mp4/testdata/fragmented.m4a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var init []byte
+	var segs [][]byte
+	for off, initEnd := 0, 0; off+8 <= len(raw); {
+		sz := int(binary.BigEndian.Uint32(raw[off : off+4]))
+		typ := string(raw[off+4 : off+8])
+		if sz < 8 || off+sz > len(raw) {
+			t.Fatalf("bad box %q size %d at %d", typ, sz, off)
+		}
+		end := off + sz
+		if initEnd == 0 {
+			if typ == "moov" {
+				initEnd = end
+				init = raw[:initEnd]
+			}
+			off = end
+			continue
+		}
+		if typ == "moof" {
+			segEnd := end
+			if segEnd+8 <= len(raw) && string(raw[segEnd+4:segEnd+8]) == "mdat" {
+				mdatSz := int(binary.BigEndian.Uint32(raw[segEnd : segEnd+4]))
+				if mdatSz >= 8 && segEnd+mdatSz <= len(raw) {
+					segEnd += mdatSz
+				}
+			}
+			segs = append(segs, raw[off:segEnd])
+			off = segEnd
+			continue
+		}
+		off = end
+	}
+	if len(init) == 0 || len(segs) < 2 {
+		t.Fatalf("fragmented.m4a split: init=%d segs=%d", len(init), len(segs))
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/playlist.m3u8":
+			w.Header().Set("Content-Type", "application/vnd.apple.mpegurl")
+			var b strings.Builder
+			b.WriteString("#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:1\n#EXT-X-MAP:URI=\"init.mp4\"\n")
+			for i := range segs {
+				fmt.Fprintf(&b, "#EXTINF:0.5,\nseg-%d.m4s\n", i)
+			}
+			b.WriteString("#EXT-X-ENDLIST\n")
+			io.WriteString(w, b.String())
+		case r.URL.Path == "/init.mp4":
+			w.Write(init)
+		case strings.HasPrefix(r.URL.Path, "/seg-") && strings.HasSuffix(r.URL.Path, ".m4s"):
+			var idx int
+			if _, err := fmt.Sscanf(r.URL.Path, "/seg-%d.m4s", &idx); err != nil || idx < 0 || idx >= len(segs) {
+				http.NotFound(w, r)
+				return
+			}
+			w.Write(segs[idx])
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(srv.Close)
+
+	a := newQuietApp(t, nil)
+	st := a.settings.Get()
+	if st.CacheSizeMB == 0 {
+		st.CacheSizeMB = 512
+		if err := a.settings.Set(st); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if a.cache == nil {
+		t.Fatal("expected app cache to be initialized")
+	}
+	var asked atomic.Int32
+	a.AddMusicSource(archiveSource(&asked, func(id string) (sources.Stream, error) {
+		return sources.Stream{URL: srv.URL + "/playlist.m3u8", Format: "hls", Bitrate: 160, NoCache: true}, nil
+	}))
+	p := &Player{a}
+	ctx := context.Background()
+	track := archiveTrack("hls1", "HLS Track")
+	src, err := p.Prepare(ctx, track)
+	if err != nil || src.Cached {
+		t.Fatalf("Prepare = %+v, %v", src, err)
+	}
+	a.noteCached(track, src, nil)
+	a.keptOffline.noting.Wait()
+
+	events := &engineHeard{}
+	e := audio.NewEngine(a.openNative, startSilent, events)
+	var closeEngine sync.Once
+	stopEngine := func() { closeEngine.Do(e.Close) }
+	t.Cleanup(stopEngine)
+	if err := e.Load(src.URL, audio.Cue{Autoplay: true}); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "the HLS track to play", func() bool { return e.Position() > 100*time.Millisecond })
+	// Read the stream to EOF and close it so any Keep callback would have completed.
+	rawSrc, err := a.openNative(ctx, src.URL, func() bool { return false })
+	if err != nil {
+		t.Fatalf("openNative: %v", err)
+	}
+	if _, err := io.ReadAll(rawSrc); err != nil {
+		t.Fatalf("ReadAll: %v", err)
+	}
+	rawSrc.Close()
+	stopEngine()
+	a.keptOffline.noting.Wait()
+
+	if a.pluginOffline(track) {
+		t.Error("NoCache track reported as playing offline")
+	}
+	key := pluginCacheKey(archive, "hls1")
+	if _, _, ok := a.cache.Find(key); ok {
+		t.Error("NoCache track was written to the offline cache")
+	}
+	if _, ok := a.record(key); ok {
+		t.Error("NoCache track was written to offline-tracks records")
+	}
+	if _, ck := a.trackCacheKeys(track, nil, nil, a.settings.Get()); ck != "" {
+		t.Errorf("trackCacheKeys returned %q for NoCache track", ck)
+	}
+	info, err := p.TrackInfo(ctx, track, nil)
+	if err != nil || info.Plugin == nil || !info.Plugin.Found || info.File != nil {
+		t.Errorf("TrackInfo = %+v (plugin=%+v, file=%+v), %v", info, info.Plugin, info.File, err)
+	}
+	events.mu.Lock()
+	defer events.mu.Unlock()
+	if len(events.errors) > 0 {
+		t.Errorf("the engine failed: %v", events.errors)
 	}
 }

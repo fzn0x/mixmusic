@@ -164,7 +164,9 @@ func (a *App) noteCached(t media.Track, src PlaybackSource, err error) {
 		return
 	}
 	if source, native, perr := media.ParseID(src.Track.ID); perr == nil && source.FromPlugin() {
-		a.recordBeside(pluginCacheKey(source, native), t)
+		if !a.pluginNoCache(source, native) {
+			a.recordBeside(pluginCacheKey(source, native), t)
+		}
 		return
 	}
 	source, video, perr := media.ParseID(src.Track.ID)

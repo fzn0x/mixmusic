@@ -396,6 +396,7 @@
   "leftOutFolders": [
     "/home/me/Music/Albums/Samples"
   ],
+  "networkRescan": 60,
   "skipShorter": 30,
   "hiddenFiles": [
     "/media/me/Records/Voice memo.m4a"

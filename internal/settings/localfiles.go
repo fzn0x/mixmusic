@@ -17,6 +17,10 @@ type LocalFiles struct {
 	// leaves out, as one of samples (#645): absolute paths, each once,
 	// none in another.
 	LeftOutFolders []string `json:"leftOutFolders"`
+	// NetworkRescan is how often, in minutes, the music folders on a
+	// network drive, which can't be watched for changes, are scanned
+	// again, one of NetworkRescanChoices (#925): 0 never.
+	NetworkRescan int `json:"networkRescan"`
 	// SkipShorter leaves out of the library the tracks shorter than this
 	// many seconds, one of SkipShorterChoices: 0 leaves none out.
 	SkipShorter int `json:"skipShorter"`
@@ -34,6 +38,10 @@ type LocalFiles struct {
 // Off, then 15 seconds to 3 minutes, every 15.
 var SkipShorterChoices = []int{0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180}
 
+// NetworkRescanChoices are the minutes NetworkRescan takes: Off, then
+// every 5, 15 or 60 minutes.
+var NetworkRescanChoices = []int{0, 5, 15, 60}
+
 // These bound the folders and the files left out, well past what a hand
 // picks.
 const (
@@ -47,14 +55,16 @@ func defaultLocalFiles() LocalFiles {
 	l.MusicFolders = []string{}
 	l.LeftOutFolders = []string{}
 	l.HiddenFiles = []string{}
+	l.NetworkRescan = 15
 	l.OwnFiles = true
 	return l
 }
 
 // clean is l with each folder cleaned and once, but relative ones, which
 // would follow the working directory; each folder left out once, none in
-// another, and the files hidden once; and the length skipped one of the
-// choices, the one below it of another.
+// another, and the files hidden once; the length skipped one of the
+// choices, the one below it of another, and so the minutes between the
+// scans of the folders on a network drive.
 func (l LocalFiles) clean() LocalFiles {
 	l.MusicFolders = cleanPaths(l.MusicFolders, -1)
 	left := []string{}
@@ -68,7 +78,20 @@ func (l LocalFiles) clean() LocalFiles {
 	l.HiddenFiles = cleanPaths(l.HiddenFiles, maxHiddenFiles)
 	l.SkipShorter = min(max(l.SkipShorter, 0), SkipShorterChoices[len(SkipShorterChoices)-1])
 	l.SkipShorter -= l.SkipShorter % 15
+	l.NetworkRescan = choiceBelow(NetworkRescanChoices, l.NetworkRescan)
 	return l
+}
+
+// choiceBelow is v when it's one of choices, which go up, else the one
+// below it: the first below them all.
+func choiceBelow(choices []int, v int) int {
+	out := choices[0]
+	for _, c := range choices {
+		if c <= v {
+			out = c
+		}
+	}
+	return out
 }
 
 // cleanPaths is paths cleaned, each once, without those that aren't

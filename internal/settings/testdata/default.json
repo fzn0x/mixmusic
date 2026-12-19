@@ -272,6 +272,7 @@
   "exportLrc": false,
   "musicFolders": [],
   "leftOutFolders": [],
+  "networkRescan": 15,
   "skipShorter": 0,
   "hiddenFiles": [],
   "ownFiles": true,

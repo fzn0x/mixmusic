@@ -14,6 +14,15 @@ import (
 
 func init() { addSettings("about", 10, (*shell).mixmusicSettings) }
 
+// aboutDescriptionWords say what MixMusic is, and on a computer where its
+// data lives: a phone keeps it in a folder no file manager shows (#1401).
+func aboutDescriptionWords(dataDir string) string {
+	if onPhone {
+		return locales.AboutDescriptionDevice()
+	}
+	return locales.AboutDescription(dataDir)
+}
+
 // mixmusicSettings tell of this copy of MixMusic, and of a newer one.
 func (s *shell) mixmusicSettings(c *ui.Context) {
 	k := &s.lk
@@ -27,7 +36,7 @@ func (s *shell) mixmusicSettings(c *ui.Context) {
 		s.row(c, locales.AboutVersion(), version, func() {})
 		s.releaseRow(c, u)
 		// Its links go under it, as they are many.
-		about := locales.AboutDescription(info.DataDir)
+		about := aboutDescriptionWords(info.DataDir)
 		s.found(c, "MixMusic", about+" source code, contribute, report a problem, a bug, open logs folder", func() {
 			ui.Column(c).Gap(4).Padding(14, 0).Children(func() {
 				ui.Text(c, "MixMusic").FontSize(k.bodySize())
@@ -98,8 +107,8 @@ func (s *shell) licenseSettings(c *ui.Context) {
 var noticeNames = map[string]func() string{
 	"libopus, which decodes Opus audio":                                                          locales.AboutNoticeOpus,
 	"SharpJaad, which decodes AAC audio":                                                         locales.AboutNoticeAac,
-	"go-mp3, which decodes the MP3 files on this computer":                                       locales.AboutNoticeMp3,
-	"jfreymuth/vorbis, which decodes the Vorbis files on this computer":                          locales.AboutNoticeVorbis,
+	"go-mp3, which decodes MP3 audio":                                                            locales.AboutNoticeMp3,
+	"jfreymuth/vorbis, which decodes Vorbis audio":                                               locales.AboutNoticeVorbis,
 	"Chromium's Web Audio, which shapes the sound":                                               locales.AboutNoticeWebAudio,
 	"Material Color Utilities, which make the Material themes' colours":                          locales.AboutNoticeMaterialColor,
 	"SponsorBlock's data, the parts of videos MixMusic skips":                                    locales.AboutNoticeSponsorBlock,

@@ -52,12 +52,36 @@ func (msgs Messages) AboutContribute() string {
 
 // AboutDescription says "Spotify and YouTube Music in one player, open source under the MIT license or the GNU GPL, version 3. Your data lives…"
 // in the language the app shows.
+//
+// Under MixMusic in Settings › About, on a computer, with the folder that
+// holds its data.
 func AboutDescription(dir string) string { return In(i18n.Locale()).AboutDescription(dir) }
 
 // AboutDescription says "Spotify and YouTube Music in one player, open source under the MIT license or the GNU GPL, version 3. Your data lives…"
 // in the language of msgs.
+//
+// Under MixMusic in Settings › About, on a computer, with the folder that
+// holds its data.
 func (msgs Messages) AboutDescription(dir string) string {
 	return Catalog.Format(msgs.locale, "aboutDescription", map[string]any{"dir": dir})
+}
+
+// AboutDescriptionDevice says "Spotify and YouTube Music in one player, open source under the MIT license or the GNU GPL, version 3."
+// in the language the app shows.
+//
+// Under MixMusic in Settings › About, on a phone, a tablet or a TV, which
+// keep their data where no file manager shows it, as aboutDescription is on
+// a computer.
+func AboutDescriptionDevice() string { return In(i18n.Locale()).AboutDescriptionDevice() }
+
+// AboutDescriptionDevice says "Spotify and YouTube Music in one player, open source under the MIT license or the GNU GPL, version 3."
+// in the language of msgs.
+//
+// Under MixMusic in Settings › About, on a phone, a tablet or a TV, which
+// keep their data where no file manager shows it, as aboutDescription is on
+// a computer.
+func (msgs Messages) AboutDescriptionDevice() string {
+	return Catalog.Format(msgs.locale, "aboutDescriptionDevice", nil)
 }
 
 // AboutHide says "hide"
@@ -136,11 +160,11 @@ func (msgs Messages) AboutNoticeMaterialColor() string {
 	return Catalog.Format(msgs.locale, "aboutNoticeMaterialColor", nil)
 }
 
-// AboutNoticeMp3 says "go-mp3, which decodes the MP3 files on this computer"
+// AboutNoticeMp3 says "go-mp3, which decodes MP3 audio"
 // in the language the app shows.
 func AboutNoticeMp3() string { return In(i18n.Locale()).AboutNoticeMp3() }
 
-// AboutNoticeMp3 says "go-mp3, which decodes the MP3 files on this computer"
+// AboutNoticeMp3 says "go-mp3, which decodes MP3 audio"
 // in the language of msgs.
 func (msgs Messages) AboutNoticeMp3() string {
 	return Catalog.Format(msgs.locale, "aboutNoticeMp3", nil)
@@ -186,11 +210,11 @@ func (msgs Messages) AboutNoticeUnihan() string {
 	return Catalog.Format(msgs.locale, "aboutNoticeUnihan", nil)
 }
 
-// AboutNoticeVorbis says "jfreymuth/vorbis, which decodes the Vorbis files on this computer"
+// AboutNoticeVorbis says "jfreymuth/vorbis, which decodes Vorbis audio"
 // in the language the app shows.
 func AboutNoticeVorbis() string { return In(i18n.Locale()).AboutNoticeVorbis() }
 
-// AboutNoticeVorbis says "jfreymuth/vorbis, which decodes the Vorbis files on this computer"
+// AboutNoticeVorbis says "jfreymuth/vorbis, which decodes Vorbis audio"
 // in the language of msgs.
 func (msgs Messages) AboutNoticeVorbis() string {
 	return Catalog.Format(msgs.locale, "aboutNoticeVorbis", nil)

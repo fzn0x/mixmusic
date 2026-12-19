@@ -3,11 +3,16 @@
   "aboutContribute": "contribute",
   "aboutDescription": "Spotify and YouTube Music in one player, open source under the MIT license or the GNU GPL, version 3. Your data lives in {dir}.",
   "@aboutDescription": {
+    "description": "Under MixMusic in Settings › About, on a computer, with the folder that holds its data.",
     "placeholders": {
       "dir": {
         "type": "String"
       }
     }
+  },
+  "aboutDescriptionDevice": "Spotify and YouTube Music in one player, open source under the MIT license or the GNU GPL, version 3.",
+  "@aboutDescriptionDevice": {
+    "description": "Under MixMusic in Settings › About, on a phone, a tablet or a TV, which keep their data where no file manager shows it, as aboutDescription is on a computer."
   },
   "aboutHide": "hide",
   "aboutLicenses": "Licenses",
@@ -19,12 +24,12 @@
   "aboutNoticeIpadic": "The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on",
   "aboutNoticeKagome": "kagome, which reads the kanji of Japanese lyrics for their romaji",
   "aboutNoticeMaterialColor": "Material Color Utilities, which make the Material themes' colours",
-  "aboutNoticeMp3": "go-mp3, which decodes the MP3 files on this computer",
+  "aboutNoticeMp3": "go-mp3, which decodes MP3 audio",
   "aboutNoticeOpus": "libopus, which decodes Opus audio",
   "aboutNoticePinyin": "pinyin-data and phrase-pinyin-data, the readings of Chinese characters and words in pinyin",
   "aboutNoticeSponsorBlock": "SponsorBlock's data, the parts of videos MixMusic skips",
   "aboutNoticeUnihan": "Unihan, whose readings of Chinese characters write Chinese lyrics in pinyin",
-  "aboutNoticeVorbis": "jfreymuth/vorbis, which decodes the Vorbis files on this computer",
+  "aboutNoticeVorbis": "jfreymuth/vorbis, which decodes Vorbis audio",
   "aboutNoticeWebAudio": "Chromium's Web Audio, which shapes the sound",
   "aboutOpenLogs": "open logs folder",
   "aboutReport": "report a problem",

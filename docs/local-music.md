@@ -86,10 +86,13 @@ certificate isn't: add it to your system's trusted certificates, or use
 its address of plain http on your network), it sends MixMusic to another
 address, or it has no WebDAV folder there. Plain http works only on your
 local network, as with a [music server](music-server.md#sign-in): the
-form warns that the password travels unencrypted. MixMusic checks it as
-it connects, each time: on another network, as a laptop away from home,
-where the server's name leads elsewhere, it sends nothing, and never
-through a proxy, which could read the password.
+form warns that the password travels unencrypted. Over plain http,
+MixMusic sends it only to a private address, of a local network, which
+it checks at each connection, and never through a proxy, which could
+read it. That isn't your own network alone: a device of another local
+network that answers to the server's name or address, as on a hotel's or
+a guest network, can still receive it. Use https where your server
+offers it.
 
 The folder then shows with the others, by its server and path, as
 `nas.example.com/dav/music`, with how many tracks it holds, and is read as
@@ -104,12 +107,14 @@ while the network is there, and when you rescan.
 Its tracks play from the server, streamed into the engine as a file is
 read, seeking by ranges. A song played whole goes into the
 [offline cache](library.md#the-offline-cache), if it's an MP3, FLAC, WAV,
-M4A, Ogg or Opus file and smaller than 96 MB (other kinds, as AIFF or
-WebM, and longer files, as a mix in FLAC of a quarter of an hour, play
-without being kept, a part at a time), as long as the server keeps that
-version of it, so it plays again, and shows, while the server doesn't
-answer. A server of your local network, as a NAS, plays while the
-internet is gone.
+M4A, Ogg or Opus file and smaller than 96 MB, as long as the server keeps
+that version of it, so it plays again, and shows, while the server
+doesn't answer. Other kinds, as AIFF or WebM, play without being kept.
+Files of 96 MB and more, as a mix in FLAC of a quarter of an hour, and
+those whose size the server doesn't tell, play a part at a time, without
+being kept. A server of your local network, as a NAS, plays while the
+internet is gone, once it answers; away from it, its tracks are passed
+over, as streams are.
 
 When the server doesn't answer, refuses the password, or its folder is
 gone, the folder's row says why, and its tracks the cache doesn't hold

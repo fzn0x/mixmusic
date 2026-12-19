@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log"
 	"runtime"
+	"slices"
 	"strings"
 
 	"github.com/fzn0x/mixmusic/internal/diag"
@@ -20,6 +21,10 @@ import (
 
 // errNoLogs is returned where MixMusic keeps no log.
 var errNoLogs = errors.New("MixMusic keeps no log here")
+
+// errNoMemoryLog is returned where memory.log isn't there to save: memory
+// use was never recorded, or its log went (#1418).
+var errNoMemoryLog = errors.New("no memory use was recorded")
 
 // memoryRecorder returns the recorder of the logs folder, made at its
 // first use, or nil where MixMusic keeps no log.
@@ -93,6 +98,16 @@ func (s *System) memoryNote() string {
 	files := s.MemoryFiles()
 	if len(files) == 0 {
 		return ""
+	}
+	if onPhone {
+		// A phone saves memory.log from Settings › About › Memory use, and
+		// a heap profile only as save a heap profile makes it: the one made
+		// past 1 GB stays on the device, so the note names memory.log alone
+		// (#1418).
+		if !slices.Contains(files, diag.MemoryLogName) {
+			return ""
+		}
+		return "Recording memory use left memory.log on this device: save it from Settings › About › Memory use › save the memory log. It holds only how MixMusic uses its memory, nothing of your music or accounts. Attach it too.\n"
 	}
 	return "Recording memory use left " + strings.Join(files, ", ") +
 		" in the same folder: they hold only how MixMusic uses its memory, nothing of your music or accounts. Attach them too.\n"

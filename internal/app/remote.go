@@ -362,14 +362,14 @@ func (a *App) identity(wait bool) (*remote.Identity, error) {
 		}
 		log.Printf("mixmusic: the remote control key doesn't read (%v): making another, which the computers paired don't know", err)
 	} else if !errors.Is(err, mygo.ErrSecretNotFound) {
-		return nil, wordedLater("reading this computer's key: "+err.Error(), func() string { return locales.RemoteErrorKeyRead(ErrorText(err)) }, err)
+		return nil, wordedLater("reading this computer's key: "+err.Error(), func() string { return remoteKeyReadWords(ErrorText(err)) }, err)
 	}
 	id, err := remote.NewIdentity()
 	if err != nil {
 		return nil, err
 	}
 	if err := keep.Save(remoteKey{Seed: id.Seed()}); err != nil {
-		return nil, wordedLater("keeping this computer's key: "+err.Error(), func() string { return locales.RemoteErrorKeyKeep(ErrorText(err)) }, err)
+		return nil, wordedLater("keeping this computer's key: "+err.Error(), func() string { return remoteKeyKeepWords(ErrorText(err)) }, err)
 	}
 	r.id.Store(id)
 	return id, nil

@@ -22,6 +22,10 @@ const (
 	// logName is the log file; older ones are logName with .1, .2… before
 	// the extension, the newest first.
 	logName = "mixmusic.log"
+
+	// LogName is the file of the log in the logs folder, for the texts and
+	// buttons that name it.
+	LogName = logName
 	// maxLogSize is the size at which the log starts a new file.
 	maxLogSize = 1 << 20
 	// keepLogs is how many older log files are kept.

@@ -7,9 +7,11 @@ the reports of any crash, in
 [the logs folder](data-and-privacy.md#the-logs-folder). Settings › About ›
 report a problem opens a new issue on GitHub with your version, system,
 tools, theme and plugins filled in; attach the log after reading it. After
-a crash, MixMusic offers to report it the next time it starts. On a
-phone, which can't open the logs folder, it asks where to save the
-crash report, to attach it to the issue.
+a crash, MixMusic offers to report it the next time it starts. A
+phone, a tablet or a TV can't open the logs folder: Settings › About ›
+save the log asks where to save `mixmusic.log`, and after a crash
+MixMusic asks where to save the crash report, to attach them to the
+issue.
 
 ![Settings › About: the version of MixMusic and whether it's the newest, with the Report a problem and Open logs folder buttons under it, and the Updates group below](shots/about.webp)
 
@@ -111,8 +113,11 @@ Settings › Playback; its details stay in Settings › About.
   passes 1 GB, or when you press save a heap profile. Report a problem
   then tells of them: attach them to the issue. They hold only how
   MixMusic uses its memory ([the logs folder](data-and-privacy.md#the-logs-folder)).
-  It's off again at the next start. On a phone, save a heap profile and
-  save the memory log ask where to save the file.
+  It's off again at the next start. On a phone, a tablet or a TV, save a
+  heap profile and save the memory log ask where to save the file, and
+  save the memory log stays under Memory log after recording stops; the
+  report names `memory.log` alone there, as the profile made past 1 GB
+  stays on the device.
 - **No tray icon on Linux.** The [tray](desktop.md#the-tray) needs
   `libayatana-appindicator3` and a desktop that shows AppIndicator icons;
   GNOME needs its AppIndicator extension. Without it, closing the window

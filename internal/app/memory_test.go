@@ -107,6 +107,13 @@ func TestSaveLogCopy(t *testing.T) {
 		t.Errorf("the picker got %q as %q", gotPath, gotName)
 	}
 	saveCopy = func(string, string) (string, error) { return "", nil }
+	// memory.log is there, as recording memory use left it (#1418).
+	if err := os.MkdirAll(logs, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(logs, "memory.log"), []byte("Recording\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if where, err := s.SaveLogCopy("memory.log"); where != "" || err != nil {
 		t.Errorf("a canceled pick is (%q, %v)", where, err)
 	}

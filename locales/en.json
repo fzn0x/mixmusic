@@ -33,6 +33,10 @@
   "aboutNoticeWebAudio": "Chromium's Web Audio, which shapes the sound",
   "aboutOpenLogs": "open logs folder",
   "aboutReport": "report a problem",
+  "aboutSaveLog": "save the log",
+  "@aboutSaveLog": {
+    "description": "Button of Settings › About on a phone, a tablet or a TV, which have no logs folder to open: it hands mixmusic.log to the system's save picker, to attach to a report of a problem. Lowercase, as aboutOpenLogs."
+  },
   "aboutShow": "show",
   "aboutSourceCode": "source code",
   "aboutTranslation": "Translation",
@@ -11517,6 +11521,10 @@
     "description": "Settings › About › Memory use: what Heap profile does, under its title, on a phone, a tablet or a TV, which have no logs folder to open."
   },
   "memoryHeapTitle": "Heap profile",
+  "memoryNoLog": "No memory use was recorded: turn on Record memory use, and save its log once the problem shows",
+  "@memoryNoLog": {
+    "description": "Notice on a phone, a tablet or a TV when save the memory log finds no memory.log: memory use was never recorded, or its log went."
+  },
   "memoryOpenLogs": "open logs folder",
   "memoryRecordAbout": "Writes how MixMusic uses its memory to memory.log in the logs folder, once a minute, and saves a heap profile there once it passes 1 GB, for a report of a problem. They hold only how MixMusic uses its memory, nothing of your music or accounts. It's off again at the next start.",
   "@memoryRecordAbout": {
@@ -11530,7 +11538,15 @@
   "memorySaveHeap": "save a heap profile",
   "memorySaveLog": "save the memory log",
   "@memorySaveLog": {
-    "description": "The button, on a phone, under Settings › About › Memory use › Heap profile, that hands memory.log to the system save picker; phones can not open the logs folder."
+    "description": "Button of Settings › About › Memory use on a phone, a tablet or a TV, which can't open the logs folder: it hands memory.log to the system's save picker. It shows in the Heap profile row while memory use is recorded, and in the Memory log row (memorySaveLogTitle) otherwise. Lowercase."
+  },
+  "memorySaveLogAbout": "The log that recording memory use left, for a report of a problem. It holds only how MixMusic uses its memory, nothing of your music or accounts.",
+  "@memorySaveLogAbout": {
+    "description": "Under memorySaveLogTitle in Settings › About › Memory use on a phone, a tablet or a TV, shown while memory use isn't being recorded: its button, memorySaveLog, hands memory.log to the system's save picker."
+  },
+  "memorySaveLogTitle": "Memory log",
+  "@memorySaveLogTitle": {
+    "description": "Title of a row of Settings › About › Memory use on a phone, a tablet or a TV, shown while memory use isn't being recorded, whose button saves the log a recording left."
   },
   "memorySaved": "Saved {name} in the logs folder",
   "@memorySaved": {
@@ -15609,23 +15625,47 @@
   },
   "remoteErrorKeyBusy": "This computer's key is being read: try again in a moment",
   "@remoteErrorKeyBusy": {
-    "description": "Toast when remote control waits for the key that tells this computer apart."
+    "description": "On a computer: toast when remote control waits for the key that tells this computer apart."
+  },
+  "remoteErrorKeyBusyDevice": "This device's key is being read: try again in a moment",
+  "@remoteErrorKeyBusyDevice": {
+    "description": "On a phone, a tablet or a TV: remote control can't start yet, as this device's own key is still being read from where it is kept."
   },
   "remoteErrorKeyKeep": "Couldn't keep this computer's key: {error}",
   "@remoteErrorKeyKeep": {
-    "description": "Toast or problem when remote control or a room couldn't start: the key that tells this computer apart couldn't be saved. {error} is the system's own words.",
+    "description": "On a computer: toast or problem when remote control or a room couldn't start: the key that tells this computer apart couldn't be saved. {error} is the system's own words.",
     "placeholders": {
       "error": {
         "type": "String"
       }
     }
   },
+  "remoteErrorKeyKeepDevice": "Couldn't keep this device's key: {error}",
+  "@remoteErrorKeyKeepDevice": {
+    "description": "On a phone, a tablet or a TV: remote control couldn't keep the key it made for this device; {error} says why.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "the keystore is locked"
+      }
+    }
+  },
   "remoteErrorKeyRead": "Couldn't read this computer's key: {error}",
   "@remoteErrorKeyRead": {
-    "description": "Toast or problem when remote control or a room couldn't start: the key that tells this computer apart couldn't be read. {error} is the system's own words.",
+    "description": "On a computer: toast or problem when remote control or a room couldn't start: the key that tells this computer apart couldn't be read. {error} is the system's own words.",
     "placeholders": {
       "error": {
         "type": "String"
+      }
+    }
+  },
+  "remoteErrorKeyReadDevice": "Couldn't read this device's key: {error}",
+  "@remoteErrorKeyReadDevice": {
+    "description": "On a phone, a tablet or a TV: remote control couldn't read this device's key; {error} says why.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "the keystore is locked"
       }
     }
   },
@@ -15654,7 +15694,11 @@
   },
   "remoteErrorNothingPlays": "Nothing plays on this computer",
   "@remoteErrorNothingPlays": {
-    "description": "Toast when there is nothing to move to another computer."
+    "description": "On a computer: toast when there is nothing to move to another computer."
+  },
+  "remoteErrorNothingPlaysDevice": "Nothing plays on this device",
+  "@remoteErrorNothingPlaysDevice": {
+    "description": "On a phone, a tablet or a TV: moving what plays to a paired computer finds nothing playing here."
   },
   "remoteFirewallHint": "Windows Firewall keeps the other computers from reaching this one. Windows Firewall, below, tells why, and how to let them in.",
   "remoteMoveHere": "move here",

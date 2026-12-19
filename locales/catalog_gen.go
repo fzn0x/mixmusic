@@ -250,6 +250,24 @@ func (msgs Messages) AboutReport() string {
 	return Catalog.Format(msgs.locale, "aboutReport", nil)
 }
 
+// AboutSaveLog says "save the log"
+// in the language the app shows.
+//
+// Button of Settings › About on a phone, a tablet or a TV, which have no
+// logs folder to open: it hands mixmusic.log to the system's save picker,
+// to attach to a report of a problem. Lowercase, as aboutOpenLogs.
+func AboutSaveLog() string { return In(i18n.Locale()).AboutSaveLog() }
+
+// AboutSaveLog says "save the log"
+// in the language of msgs.
+//
+// Button of Settings › About on a phone, a tablet or a TV, which have no
+// logs folder to open: it hands mixmusic.log to the system's save picker,
+// to attach to a report of a problem. Lowercase, as aboutOpenLogs.
+func (msgs Messages) AboutSaveLog() string {
+	return Catalog.Format(msgs.locale, "aboutSaveLog", nil)
+}
+
 // AboutShow says "show"
 // in the language the app shows.
 func AboutShow() string { return In(i18n.Locale()).AboutShow() }
@@ -36822,6 +36840,22 @@ func (msgs Messages) MemoryHeapTitle() string {
 	return Catalog.Format(msgs.locale, "memoryHeapTitle", nil)
 }
 
+// MemoryNoLog says "No memory use was recorded: turn on Record memory use, and save its log once the problem shows"
+// in the language the app shows.
+//
+// Notice on a phone, a tablet or a TV when save the memory log finds no
+// memory.log: memory use was never recorded, or its log went.
+func MemoryNoLog() string { return In(i18n.Locale()).MemoryNoLog() }
+
+// MemoryNoLog says "No memory use was recorded: turn on Record memory use, and save its log once the problem shows"
+// in the language of msgs.
+//
+// Notice on a phone, a tablet or a TV when save the memory log finds no
+// memory.log: memory use was never recorded, or its log went.
+func (msgs Messages) MemoryNoLog() string {
+	return Catalog.Format(msgs.locale, "memoryNoLog", nil)
+}
+
 // MemoryOpenLogs says "open logs folder"
 // in the language the app shows.
 func MemoryOpenLogs() string { return In(i18n.Locale()).MemoryOpenLogs() }
@@ -36887,19 +36921,59 @@ func (msgs Messages) MemorySaveHeap() string {
 // MemorySaveLog says "save the memory log"
 // in the language the app shows.
 //
-// The button, on a phone, under Settings › About › Memory use › Heap
-// profile, that hands memory.log to the system save picker; phones can not
-// open the logs folder.
+// Button of Settings › About › Memory use on a phone, a tablet or a TV,
+// which can't open the logs folder: it hands memory.log to the system's
+// save picker. It shows in the Heap profile row while memory use is
+// recorded, and in the Memory log row (memorySaveLogTitle) otherwise.
+// Lowercase.
 func MemorySaveLog() string { return In(i18n.Locale()).MemorySaveLog() }
 
 // MemorySaveLog says "save the memory log"
 // in the language of msgs.
 //
-// The button, on a phone, under Settings › About › Memory use › Heap
-// profile, that hands memory.log to the system save picker; phones can not
-// open the logs folder.
+// Button of Settings › About › Memory use on a phone, a tablet or a TV,
+// which can't open the logs folder: it hands memory.log to the system's
+// save picker. It shows in the Heap profile row while memory use is
+// recorded, and in the Memory log row (memorySaveLogTitle) otherwise.
+// Lowercase.
 func (msgs Messages) MemorySaveLog() string {
 	return Catalog.Format(msgs.locale, "memorySaveLog", nil)
+}
+
+// MemorySaveLogAbout says "The log that recording memory use left, for a report of a problem. It holds only how MixMusic uses its memory, nothin…"
+// in the language the app shows.
+//
+// Under memorySaveLogTitle in Settings › About › Memory use on a phone,
+// a tablet or a TV, shown while memory use isn't being recorded: its
+// button, memorySaveLog, hands memory.log to the system's save picker.
+func MemorySaveLogAbout() string { return In(i18n.Locale()).MemorySaveLogAbout() }
+
+// MemorySaveLogAbout says "The log that recording memory use left, for a report of a problem. It holds only how MixMusic uses its memory, nothin…"
+// in the language of msgs.
+//
+// Under memorySaveLogTitle in Settings › About › Memory use on a phone,
+// a tablet or a TV, shown while memory use isn't being recorded: its
+// button, memorySaveLog, hands memory.log to the system's save picker.
+func (msgs Messages) MemorySaveLogAbout() string {
+	return Catalog.Format(msgs.locale, "memorySaveLogAbout", nil)
+}
+
+// MemorySaveLogTitle says "Memory log"
+// in the language the app shows.
+//
+// Title of a row of Settings › About › Memory use on a phone, a tablet
+// or a TV, shown while memory use isn't being recorded, whose button saves
+// the log a recording left.
+func MemorySaveLogTitle() string { return In(i18n.Locale()).MemorySaveLogTitle() }
+
+// MemorySaveLogTitle says "Memory log"
+// in the language of msgs.
+//
+// Title of a row of Settings › About › Memory use on a phone, a tablet
+// or a TV, shown while memory use isn't being recorded, whose button saves
+// the log a recording left.
+func (msgs Messages) MemorySaveLogTitle() string {
+	return Catalog.Format(msgs.locale, "memorySaveLogTitle", nil)
 }
 
 // MemorySaved says "Saved {name} in the logs folder"
@@ -48467,53 +48541,105 @@ func (msgs Messages) RemoteErrorHandOverLate(name string) string {
 // RemoteErrorKeyBusy says "This computer's key is being read: try again in a moment"
 // in the language the app shows.
 //
-// Toast when remote control waits for the key that tells this computer
-// apart.
+// On a computer: toast when remote control waits for the key that tells
+// this computer apart.
 func RemoteErrorKeyBusy() string { return In(i18n.Locale()).RemoteErrorKeyBusy() }
 
 // RemoteErrorKeyBusy says "This computer's key is being read: try again in a moment"
 // in the language of msgs.
 //
-// Toast when remote control waits for the key that tells this computer
-// apart.
+// On a computer: toast when remote control waits for the key that tells
+// this computer apart.
 func (msgs Messages) RemoteErrorKeyBusy() string {
 	return Catalog.Format(msgs.locale, "remoteErrorKeyBusy", nil)
+}
+
+// RemoteErrorKeyBusyDevice says "This device's key is being read: try again in a moment"
+// in the language the app shows.
+//
+// On a phone, a tablet or a TV: remote control can't start yet, as this
+// device's own key is still being read from where it is kept.
+func RemoteErrorKeyBusyDevice() string { return In(i18n.Locale()).RemoteErrorKeyBusyDevice() }
+
+// RemoteErrorKeyBusyDevice says "This device's key is being read: try again in a moment"
+// in the language of msgs.
+//
+// On a phone, a tablet or a TV: remote control can't start yet, as this
+// device's own key is still being read from where it is kept.
+func (msgs Messages) RemoteErrorKeyBusyDevice() string {
+	return Catalog.Format(msgs.locale, "remoteErrorKeyBusyDevice", nil)
 }
 
 // RemoteErrorKeyKeep says "Couldn't keep this computer's key: {error}"
 // in the language the app shows.
 //
-// Toast or problem when remote control or a room couldn't start: the key
-// that tells this computer apart couldn't be saved. {error} is the system's
-// own words.
+// On a computer: toast or problem when remote control or a room couldn't
+// start: the key that tells this computer apart couldn't be saved. {error}
+// is the system's own words.
 func RemoteErrorKeyKeep(error string) string { return In(i18n.Locale()).RemoteErrorKeyKeep(error) }
 
 // RemoteErrorKeyKeep says "Couldn't keep this computer's key: {error}"
 // in the language of msgs.
 //
-// Toast or problem when remote control or a room couldn't start: the key
-// that tells this computer apart couldn't be saved. {error} is the system's
-// own words.
+// On a computer: toast or problem when remote control or a room couldn't
+// start: the key that tells this computer apart couldn't be saved. {error}
+// is the system's own words.
 func (msgs Messages) RemoteErrorKeyKeep(error string) string {
 	return Catalog.Format(msgs.locale, "remoteErrorKeyKeep", map[string]any{"error": error})
+}
+
+// RemoteErrorKeyKeepDevice says "Couldn't keep this device's key: {error}"
+// in the language the app shows.
+//
+// On a phone, a tablet or a TV: remote control couldn't keep the key it
+// made for this device; {error} says why.
+func RemoteErrorKeyKeepDevice(error string) string {
+	return In(i18n.Locale()).RemoteErrorKeyKeepDevice(error)
+}
+
+// RemoteErrorKeyKeepDevice says "Couldn't keep this device's key: {error}"
+// in the language of msgs.
+//
+// On a phone, a tablet or a TV: remote control couldn't keep the key it
+// made for this device; {error} says why.
+func (msgs Messages) RemoteErrorKeyKeepDevice(error string) string {
+	return Catalog.Format(msgs.locale, "remoteErrorKeyKeepDevice", map[string]any{"error": error})
 }
 
 // RemoteErrorKeyRead says "Couldn't read this computer's key: {error}"
 // in the language the app shows.
 //
-// Toast or problem when remote control or a room couldn't start: the key
-// that tells this computer apart couldn't be read. {error} is the system's
-// own words.
+// On a computer: toast or problem when remote control or a room couldn't
+// start: the key that tells this computer apart couldn't be read. {error}
+// is the system's own words.
 func RemoteErrorKeyRead(error string) string { return In(i18n.Locale()).RemoteErrorKeyRead(error) }
 
 // RemoteErrorKeyRead says "Couldn't read this computer's key: {error}"
 // in the language of msgs.
 //
-// Toast or problem when remote control or a room couldn't start: the key
-// that tells this computer apart couldn't be read. {error} is the system's
-// own words.
+// On a computer: toast or problem when remote control or a room couldn't
+// start: the key that tells this computer apart couldn't be read. {error}
+// is the system's own words.
 func (msgs Messages) RemoteErrorKeyRead(error string) string {
 	return Catalog.Format(msgs.locale, "remoteErrorKeyRead", map[string]any{"error": error})
+}
+
+// RemoteErrorKeyReadDevice says "Couldn't read this device's key: {error}"
+// in the language the app shows.
+//
+// On a phone, a tablet or a TV: remote control couldn't read this device's
+// key; {error} says why.
+func RemoteErrorKeyReadDevice(error string) string {
+	return In(i18n.Locale()).RemoteErrorKeyReadDevice(error)
+}
+
+// RemoteErrorKeyReadDevice says "Couldn't read this device's key: {error}"
+// in the language of msgs.
+//
+// On a phone, a tablet or a TV: remote control couldn't read this device's
+// key; {error} says why.
+func (msgs Messages) RemoteErrorKeyReadDevice(error string) string {
+	return Catalog.Format(msgs.locale, "remoteErrorKeyReadDevice", map[string]any{"error": error})
 }
 
 // RemoteErrorListen says "Remote control can't listen on the network: {error}"
@@ -48567,15 +48693,31 @@ func (msgs Messages) RemoteErrorNotConnected() string {
 // RemoteErrorNothingPlays says "Nothing plays on this computer"
 // in the language the app shows.
 //
-// Toast when there is nothing to move to another computer.
+// On a computer: toast when there is nothing to move to another computer.
 func RemoteErrorNothingPlays() string { return In(i18n.Locale()).RemoteErrorNothingPlays() }
 
 // RemoteErrorNothingPlays says "Nothing plays on this computer"
 // in the language of msgs.
 //
-// Toast when there is nothing to move to another computer.
+// On a computer: toast when there is nothing to move to another computer.
 func (msgs Messages) RemoteErrorNothingPlays() string {
 	return Catalog.Format(msgs.locale, "remoteErrorNothingPlays", nil)
+}
+
+// RemoteErrorNothingPlaysDevice says "Nothing plays on this device"
+// in the language the app shows.
+//
+// On a phone, a tablet or a TV: moving what plays to a paired computer
+// finds nothing playing here.
+func RemoteErrorNothingPlaysDevice() string { return In(i18n.Locale()).RemoteErrorNothingPlaysDevice() }
+
+// RemoteErrorNothingPlaysDevice says "Nothing plays on this device"
+// in the language of msgs.
+//
+// On a phone, a tablet or a TV: moving what plays to a paired computer
+// finds nothing playing here.
+func (msgs Messages) RemoteErrorNothingPlaysDevice() string {
+	return Catalog.Format(msgs.locale, "remoteErrorNothingPlaysDevice", nil)
 }
 
 // RemoteFirewallHint says "Windows Firewall keeps the other computers from reaching this one. Windows Firewall, below, tells why, and how to let…"

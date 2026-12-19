@@ -43,8 +43,9 @@ type HandedOver struct {
 	CurrentLeft bool
 }
 
-// errNothingPlays: there is nothing to hand over.
-var errNothingPlays = errors.New("Nothing plays on this computer")
+// errNothingPlays: there is nothing to hand over. It says so of this
+// device or this computer wherever it shows (#1418).
+var errNothingPlays = wordedLater("nothing plays here", remoteNothingPlaysWords, nil)
 
 // errNotConnected: this computer isn't connected to the one whose page
 // shows.

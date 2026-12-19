@@ -3,6 +3,7 @@ package audio
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
 	"errors"
 	"io"
 	"math"
@@ -20,6 +21,8 @@ type station struct {
 	data     []byte
 	restarts []int64
 	pos      int64
+	// told are the titles the decoders announced.
+	told []string
 }
 
 // connections joins what each connection of a station gave.
@@ -68,6 +71,11 @@ func (s *station) Seek(offset int64, whence int) (int64, error) {
 	return offset, nil
 }
 
+func (s *station) Announce(title string) {
+	s.mu.Lock()
+	s.told = append(s.told, title)
+	s.mu.Unlock()
+}
 func (s *station) Wake()             {}
 func (s *station) Close() error      { return nil }
 func (s *station) Live() bool        { return true }
@@ -237,6 +245,144 @@ func TestRadioRefusesWhatItCannotPlay(t *testing.T) {
 			}
 			if err := d.failure(); err == nil {
 				t.Fatal("the deck played what is no stream of MixMusic's")
+			}
+		})
+	}
+}
+
+// oggCRC is the checksum of an Ogg page, of its bytes with the checksum
+// field zero.
+func oggCRC(b []byte) uint32 {
+	var crc uint32
+	for _, c := range b {
+		crc ^= uint32(c) << 24
+		for range 8 {
+			if crc&0x80000000 != 0 {
+				crc = crc<<1 ^ 0x04c11db7
+			} else {
+				crc <<= 1
+			}
+		}
+	}
+	return crc
+}
+
+// oggPages splits an Ogg file into its pages.
+func oggPages(t *testing.T, b []byte) [][]byte {
+	t.Helper()
+	var pages [][]byte
+	for off := 0; off < len(b); {
+		if off+27 > len(b) || string(b[off:off+4]) != "OggS" {
+			t.Fatalf("no page at %d", off)
+		}
+		n := int(b[off+26])
+		size := 27 + n
+		for _, l := range b[off+27 : off+27+n] {
+			size += int(l)
+		}
+		pages = append(pages, b[off:off+size])
+		off += size
+	}
+	return pages
+}
+
+// reserial is b with every page's serial s, as a new chained stream has.
+func reserial(t *testing.T, b []byte, s uint32) []byte {
+	t.Helper()
+	var out []byte
+	for _, p := range oggPages(t, b) {
+		p = append([]byte(nil), p...)
+		binary.LittleEndian.PutUint32(p[14:], s)
+		binary.LittleEndian.PutUint32(p[22:], 0)
+		binary.LittleEndian.PutUint32(p[22:], oggCRC(p))
+		out = append(out, p...)
+	}
+	return out
+}
+
+// comments makes the packet body of a Vorbis comment header after its
+// signature: a vendor and the comments.
+func comments(kv ...string) []byte {
+	var b []byte
+	le := func(n int) []byte { return binary.LittleEndian.AppendUint32(nil, uint32(n)) }
+	b = append(b, le(4)...)
+	b = append(b, "test"...)
+	b = append(b, le(len(kv))...)
+	for _, c := range kv {
+		b = append(b, le(len(c))...)
+		b = append(b, c...)
+	}
+	return b
+}
+
+// retagOpus is an Opus file in Ogg with the comments of its OpusTags.
+func retagOpus(t *testing.T, b []byte, kv ...string) []byte {
+	t.Helper()
+	pages := oggPages(t, b)
+	body := append([]byte("OpusTags"), comments(kv...)...)
+	page := append([]byte(nil), pages[1][:26]...)
+	var lacing []byte
+	for n := len(body); ; n -= 255 {
+		if n >= 255 {
+			lacing = append(lacing, 255)
+			continue
+		}
+		lacing = append(lacing, byte(n))
+		break
+	}
+	page = append(page, byte(len(lacing)))
+	page = append(page, lacing...)
+	page = append(page, body...)
+	binary.LittleEndian.PutUint32(page[22:], 0)
+	binary.LittleEndian.PutUint32(page[22:], oggCRC(page))
+	out := append([]byte(nil), pages[0]...)
+	out = append(out, page...)
+	for _, p := range pages[2:] {
+		out = append(out, p...)
+	}
+	return out
+}
+
+func TestCommentTitle(t *testing.T) {
+	for _, c := range []struct {
+		in   []byte
+		want string
+	}{
+		{comments("ARTIST=Miles Davis", "TITLE=So What"), "Miles Davis - So What"},
+		{comments("title=Only a title"), "Only a title"},
+		{comments("ARTIST=Only an artist"), ""},
+		{comments("ENCODER=x"), ""},
+		{nil, ""},
+		{[]byte{255, 255, 255, 255}, ""},
+		{comments("TITLE=A")[:20], ""},
+	} {
+		if got := commentTitle(c.in); got != c.want {
+			t.Errorf("commentTitle(%q) = %q, want %q", c.in, got, c.want)
+		}
+	}
+}
+
+// TestRadioPlaysChainedOggAndTellsEachTitle has a station of Ogg streams,
+// which chains one stream for each song in the connection it already has,
+// play past the first song's end, each song's title told from its comments.
+func TestRadioPlaysChainedOggAndTellsEachTitle(t *testing.T) {
+	for _, path := range []string{oggOpus, oggVorbis} {
+		t.Run(path, func(t *testing.T) {
+			b := readFile(t, path)
+			want := fileSeconds(t, path)
+			if path == oggOpus {
+				b = retagOpus(t, b, "ARTIST=First Artist", "TITLE=First")
+			}
+			second := reserial(t, b, 0x5eed1234)
+			s := connections(append(append([]byte{}, b...), second...))
+			_, got := playRadio(t, s)
+			if sec := seconds(got); sec < want*1.8 || sec > want*2.2 {
+				t.Errorf("two chained songs played %.3f s, one plays %.3f s", sec, want)
+			}
+			s.mu.Lock()
+			defer s.mu.Unlock()
+			if path == oggOpus && (len(s.told) < 2 || s.told[0] != "First Artist - First" || s.told[1] != "First Artist - First") {
+				t.Errorf("titles told: %q, want the comments of each song", s.told)
 			}
 		})
 	}

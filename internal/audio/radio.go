@@ -1,6 +1,7 @@
 package audio
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"time"
@@ -24,6 +25,10 @@ type Radio interface {
 	Live() bool
 	// Pos is where the next Read reads, in the stream's bytes.
 	Pos() int64
+	// Announce tells the stream what a new stream of it says is on air, as
+	// the comments of an Ogg stream do, which have no ICY metadata beside
+	// them: "" says nothing.
+	Announce(title string)
 	// Restarts returns the offsets where the bytes of a connection made
 	// after a drop start, in order.
 	Restarts() []int64
@@ -45,7 +50,13 @@ func openRadio(src Radio) (track, timing, error) {
 		return nil, timing{}, readError(err)
 	}
 	if string(head[:]) == "OggS" {
-		return openChained(src, openOggAt)
+		return openChained(src, func(seg io.ReadSeeker) (track, timing, error) {
+			return openOggAs(seg, true, func(title string) {
+				if title != "" {
+					src.Announce(title)
+				}
+			})
+		})
 	}
 	_, kind, ok := firstFrame(src, 0)
 	if _, err := src.Seek(0, io.SeekStart); err != nil {
@@ -164,11 +175,32 @@ func (c *chained) channels() int { return c.cur.channels() }
 // seek does nothing: a live stream plays on from where it is.
 func (c *chained) seek(time.Duration) error { return nil }
 
+// chainer is a track that tells where a stream chained after its own
+// starts, as an Ogg stream's does once it ended: its offset from where the
+// track's segment starts.
+type chainer interface{ chainAt() (int64, bool) }
+
 func (c *chained) read() error {
 	for {
 		err := c.cur.read()
 		if err == nil {
 			return nil
+		}
+		// A station's mount of Ogg streams chains one for each song, in the
+		// same connection: the next starts where this one ended.
+		if ch, ok := c.cur.(chainer); ok {
+			if off, ok := ch.chainAt(); ok && errors.Is(err, io.EOF) {
+				// Whether another stream comes is told by its first byte,
+				// which a live stream waits for: the end of a stream that
+				// ended is the track's.
+				if err := c.await(c.from + off); err != nil {
+					return err
+				}
+				if _, rerr := c.reopen(c.from + off); rerr != nil {
+					return rerr
+				}
+				continue
+			}
 		}
 		// The segment ended, whether its last packet was cut short or not:
 		// the stream goes on in the next, once it connected, which a
@@ -183,6 +215,21 @@ func (c *chained) read() error {
 	}
 }
 
+// await waits for the byte at offset at of the stream, which is where the
+// next of a chain starts, and leaves the reader there: io.EOF when the
+// stream ends before.
+func (c *chained) await(at int64) error {
+	if _, err := c.src.Seek(at, io.SeekStart); err != nil {
+		return err
+	}
+	var b [1]byte
+	if _, err := io.ReadFull(c.src, b[:]); err != nil {
+		return err
+	}
+	_, err := c.src.Seek(at, io.SeekStart)
+	return err
+}
+
 func (c *chained) decode() (decoded, error) { return c.cur.decode() }
 
 func (c *chained) end() []float32 { return c.cur.end() }
@@ -191,9 +238,6 @@ func (c *chained) retune(rate int) error {
 	c.rate = rate
 	return c.cur.retune(rate)
 }
-
-// openOggAt returns the Opus or Vorbis track of the Ogg stream seg starts.
-func openOggAt(seg io.ReadSeeker) (track, timing, error) { return openOggAs(seg, true) }
 
 // openMP3At returns the track of the MP3 stream seg starts, from its first
 // frame on, with go-mp3, which reads it without finding where it ends.

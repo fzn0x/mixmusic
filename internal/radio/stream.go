@@ -230,6 +230,21 @@ func (s *Stream) stall() time.Duration {
 	return stallTimeout
 }
 
+// Announce tells what is on air, as the comments of an Ogg stream say it:
+// a station of Ogg streams sends no metadata between its audio.
+func (s *Stream) Announce(title string) {
+	if s.o.OnTitle == nil || title == "" {
+		return
+	}
+	s.mu.Lock()
+	same := s.last != nil && s.last.Title == title
+	s.last = &Meta{Title: title}
+	s.mu.Unlock()
+	if !same {
+		s.o.OnTitle(Meta{Title: title})
+	}
+}
+
 // Info returns what the station told when it answered.
 func (s *Stream) Info() Info {
 	s.mu.Lock()

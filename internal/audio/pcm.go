@@ -62,6 +62,15 @@ func newPCMTrack(codec pcmCodec, rate, in int, tm timing) (track, timing, error)
 
 func (t *pcmTrack) channels() int { return 2 }
 
+// chainAt tells where the stream chained after the codec's starts, of a
+// codec of Ogg (radio.go).
+func (t *pcmTrack) chainAt() (int64, bool) {
+	if c, ok := t.codec.(chainer); ok {
+		return c.chainAt()
+	}
+	return 0, false
+}
+
 func (t *pcmTrack) seek(at time.Duration) error {
 	first, err := t.codec.seek(framesAt(at, t.conv.rate))
 	if err != nil {

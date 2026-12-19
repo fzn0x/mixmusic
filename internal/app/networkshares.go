@@ -502,16 +502,20 @@ func (l *LocalFiles) SetSharePassword(ctx context.Context, id, password string) 
 	if _, err := dav.Stat(ctx, ""); err != nil {
 		return shareWords(u.Host, err)
 	}
-	// Kept only while the share is still the settings', as one taken out
+	// Kept, outside the lock, as the credential store may ask the user,
+	// only while the share is still the settings': one taken out
 	// meanwhile leaves no password behind.
+	if a.shareConnOf(id) != c {
+		return errShareTakenOut
+	}
+	if err := a.shareStore(id).Save(sharePassword{password}); err != nil {
+		return err
+	}
 	a.shares.mu.Lock()
 	if a.shares.conns[id] != c {
 		a.shares.mu.Unlock()
-		return errors.New("the network folder was taken out")
-	}
-	if err := a.shareStore(id).Save(sharePassword{password}); err != nil {
-		a.shares.mu.Unlock()
-		return err
+		a.shareStore(id).Clear()
+		return errShareTakenOut
 	}
 	conns := make(map[string]*shareConn, len(a.shares.conns))
 	for k, v := range a.shares.conns {
@@ -524,6 +528,10 @@ func (l *LocalFiles) SetSharePassword(ctx context.Context, id, password string) 
 	a.scanLocalFiles(a.musicFolders(a.settings.Get()), true)
 	return nil
 }
+
+// errShareTakenOut is why a password typed again isn't kept for a share
+// taken out meanwhile.
+var errShareTakenOut = errors.New("the network folder was taken out")
 
 // ForgetShare forgets the password of the share of id, as it is taken out
 // of the library.

@@ -50,7 +50,7 @@ func (s *shell) lyricsLookRows(c *ui.Context) {
 			s.save()
 		}
 	}, "line height", "gap", "room")
-	s.row(c, locales.LyricsLookOthers(), locales.LyricsLookOthersDesc(), func() {
+	s.row(c, locales.LyricsLookOthers(), deviceWords(locales.LyricsLookOthersDesc, locales.LyricsLookOthersDescDevice), func() {
 		way := max(slices.Index(settings.LyricOthersWays, s.set.LyricsOthers), 0)
 		if s.segmented(c, "lyrics-others", locales.LyricsLookOthers(), &way,
 			locales.LyricsLookOthersSame(), locales.LyricsLookOthersDim(), locales.LyricsLookOthersBlur()) {

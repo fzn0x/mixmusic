@@ -19,7 +19,7 @@ func init() { addSettings(soundRows, 61, (*shell).autoplayPlaysRow) }
 
 // autoplayPlaysRow chooses Familiar, Balanced or Discover.
 func (s *shell) autoplayPlaysRow(c *ui.Context) {
-	s.row(c, locales.AutoplayPlaysTitle(), locales.AutoplayPlaysDesc(), func() {
+	s.row(c, locales.AutoplayPlaysTitle(), deviceWords(locales.AutoplayPlaysDesc, locales.AutoplayPlaysDescDevice), func() {
 		choices := settings.AutoplayPlaysChoices
 		chosen := max(slices.Index(choices, s.set.AutoplayPlays), 0)
 		if s.segmented(c, "autoplay-plays", locales.AutoplayPlaysTitle(), &chosen,

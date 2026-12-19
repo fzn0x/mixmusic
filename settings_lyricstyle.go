@@ -75,7 +75,7 @@ func (s *shell) lyricStyleSettings(c *ui.Context) {
 				}
 			}, "boomerang", "loop", "motion", "animation")
 		}
-		s.row(c, locales.LyricsFullScreen(), locales.LyricStyleSettingsStageDesc(), func() {
+		s.row(c, locales.LyricsFullScreen(), deviceWords(locales.LyricStyleSettingsStageDesc, locales.LyricStyleSettingsStageDescDevice), func() {
 			if s.button(c, "lyric-stage-show", locales.LyricStyleSettingsStageShow(), false).Clicked() {
 				s.toggleStage()
 			}

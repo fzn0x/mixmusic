@@ -43,6 +43,19 @@ func MergeData(here, file Data) (Data, Added) {
 	for _, t := range here.Disliked {
 		rated[t.ID] = true
 	}
+	// A song liked in both keeps the earlier time: it has been in the
+	// library since the first of the two likes, on whichever computer.
+	// A time beats none, which is what a like kept before the times were
+	// recorded has.
+	fileAdded := make(map[string]int64, len(file.Liked))
+	for _, t := range file.Liked {
+		fileAdded[t.ID] = t.Added
+	}
+	for i, t := range out.Liked {
+		if at, ok := fileAdded[t.ID]; ok {
+			out.Liked[i].Added = earlierAdded(t.Added, at)
+		}
+	}
 	for _, t := range file.Liked {
 		if !rated[t.ID] {
 			rated[t.ID] = true
@@ -101,6 +114,18 @@ func MergeData(here, file Data) (Data, Added) {
 		}
 	}
 	return out, a
+}
+
+// earlierAdded is the earlier of two times a song was added, in Unix
+// milliseconds, 0 being unknown: a known time beats an unknown one.
+func earlierAdded(a, b int64) int64 {
+	switch {
+	case a == 0:
+		return b
+	case b == 0:
+		return a
+	}
+	return min(a, b)
 }
 
 // mergeHistory merges two histories, each the latest play first: by time,

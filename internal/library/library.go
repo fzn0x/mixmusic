@@ -158,9 +158,12 @@ func (l *Library) IsLiked(id string) bool {
 }
 
 // SetLiked likes or unlikes a track. Liking a disliked track takes the
-// dislike back.
+// dislike back, and records the time of the like (media.Track.Added): the
+// time a song was liked is the time of the last like, as its place at the
+// head of the list is.
 func (l *Library) SetLiked(t media.Track, liked bool) error {
 	t = l.lengths.fill(t)
+	t.Added = l.now().UnixMilli()
 	err := l.file.Update(func(d *Data) error {
 		d.Liked = slices.DeleteFunc(d.Liked, func(x media.Track) bool { return x.ID == t.ID })
 		if liked {

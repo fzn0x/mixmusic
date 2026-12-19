@@ -18,9 +18,11 @@ func (l *Library) LikeAll(tracks []media.Track) ([]media.Track, error) {
 		for _, t := range d.Liked {
 			seen[t.ID] = true
 		}
+		at := l.now().UnixMilli()
 		for _, t := range tracks {
 			if !seen[t.ID] {
 				seen[t.ID] = true
+				t.Added = at
 				added = append(added, t)
 			}
 		}

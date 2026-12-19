@@ -4420,9 +4420,13 @@
   "desktopSettingsTitleAbout": "The window's title names the track that plays, for the taskbar, the window switcher and screen readers.",
   "desktopSettingsTitleTitle": "Show what plays in the window title",
   "desktopSettingsTrayAbout": "Closing the window keeps the music playing; quit from the tray icon.",
-  "desktopSettingsTrayNone": "This desktop shows no tray icon, so closing the window quits MixMusic. Add a tray extension, such as AppIndicator on GNOME, to keep the music playing.",
-  "@desktopSettingsTrayNone": {
-    "description": "The description of Close to the tray (desktopSettingsTrayTitle) in Settings › Desktop, in place of its usual one, on a Linux desktop that shows no tray icon."
+  "desktopSettingsTrayMenuBarAbout": "Closing the window keeps the music playing; quit from the menu bar icon.",
+  "@desktopSettingsTrayMenuBarAbout": {
+    "description": "The description of Close to the menu bar (desktopSettingsTrayMenuBarTitle) in Settings › Desktop, on macOS."
+  },
+  "desktopSettingsTrayMenuBarTitle": "Close to the menu bar",
+  "@desktopSettingsTrayMenuBarTitle": {
+    "description": "The title of the switch in Settings › Desktop that has closing the window keep MixMusic running in the background, on macOS, where its icon is in the menu bar."
   },
   "desktopSettingsTrayTitle": "Close to the tray",
   "dialogMoreOf": "more of {title}",
@@ -20484,6 +20488,15 @@
       }
     }
   },
+  "updatesReplaceArchive": "Put {file} and install.sh side by side, then run sh install.sh. Your library and settings stay.",
+  "@updatesReplaceArchive": {
+    "description": "On Linux, installed from the release's tarball or with install.sh: how the new version's tarball, the file named {file}, replaces this copy, with the release's install.sh beside it.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
   "updatesReplaceDeb": "Open {file} with your software center, or run sudo apt install ./{file}. Your library and settings stay.",
   "@updatesReplaceDeb": {
     "placeholders": {
@@ -20502,6 +20515,10 @@
       }
     }
   },
+  "updatesReplaceNix": "Updates come with your Nix configuration: update the flake input or channel MixMusic comes from, then rebuild. Your library and settings stay.",
+  "@updatesReplaceNix": {
+    "description": "On Linux, for a build of Nix's store: where updates come from, as the store is read-only, with no file to download."
+  },
   "updatesReplaceOther": "MixMusic can't write where it is installed, so it can't replace itself: run {file}. Your library and settings stay.",
   "@updatesReplaceOther": {
     "placeholders": {
@@ -20513,6 +20530,15 @@
   "updatesReplacePacman": "Update it as you update your system, with your AUR helper, such as yay -Syu, or with makepkg -si in its AUR folder. Your library and settings stay.",
   "updatesReplaceRpm": "Open {file} with your software center, or run sudo dnf install ./{file}. Your library and settings stay.",
   "@updatesReplaceRpm": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesReplaceTv": "Download {file} on another device from the address below or by scanning the code, copy it to this TV with a USB drive or adb install, and open it there to install over this copy. Your library and settings stay.",
+  "@updatesReplaceTv": {
+    "description": "On the TV build for Android TV and Google TV: how the new version's APK, the file named {file}, reaches the TV that has no browser: downloaded on another device from the address and QR code shown below, copied over and opened on the TV.",
     "placeholders": {
       "file": {
         "type": "String"

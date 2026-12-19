@@ -14,6 +14,13 @@ import (
 
 func init() { addSettings("desktop", 10, (*shell).desktopSettings) }
 
+// trayShown tells whether the desktop shows the tray icon, and trayOS is
+// the system it is on: tests set both.
+var (
+	trayShown = app.TrayHostPresent
+	trayOS    = runtime.GOOS
+)
+
 // desktopRows are the rows of Settings › On the desktop that register
 // from their features' files, below Discord's.
 const desktopRows = "desktop › On the desktop"
@@ -27,14 +34,17 @@ func (s *shell) desktopSettings(c *ui.Context) {
 				}
 			}, words...)
 		}
-		about := locales.DesktopSettingsTrayAbout()
 		// The bus answers beside the frame, which it redraws once the
-		// answer changes.
-		if !app.TrayHostPresent(c.Services().Invalidate) {
-			// Closing quits where nothing shows the tray icon (#1294).
-			about = locales.DesktopSettingsTrayNone()
+		// answer changes. Where nothing shows the tray icon, closing
+		// quits and the row has nothing to switch (#1294, #1291).
+		if trayShown(c.Services().Invalidate) {
+			title, about := locales.DesktopSettingsTrayTitle(), locales.DesktopSettingsTrayAbout()
+			if trayOS == "darwin" {
+				// The icon is in the menu bar there, not a tray.
+				title, about = locales.DesktopSettingsTrayMenuBarTitle(), locales.DesktopSettingsTrayMenuBarAbout()
+			}
+			toggle("tray", title, about, &s.set.CloseToTray, "minimize background tray menu bar")
 		}
-		toggle("tray", locales.DesktopSettingsTrayTitle(), about, &s.set.CloseToTray, "minimize background")
 		// On macOS the media keys reach MixMusic through Now Playing,
 		// switch or not.
 		if app.MediaKeysAsShortcuts(runtime.GOOS) {

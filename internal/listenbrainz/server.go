@@ -102,6 +102,10 @@ func Local(ctx context.Context, server string, resolve Resolver) bool {
 	return true
 }
 
+// LocalAddr reports whether ip is an address of the local network, as the
+// network shares of plain http dial only (#925).
+func LocalAddr(ip netip.Addr) bool { return localAddr(ip) }
+
 // localAddr reports whether ip is an address of the local network.
 func localAddr(ip netip.Addr) bool {
 	ip = ip.Unmap()

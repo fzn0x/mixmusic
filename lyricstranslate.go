@@ -487,7 +487,7 @@ func (s *shell) lyricsSwitches(c *ui.Context, t media.Track, ly lyrics.Lyrics, l
 			case x.ja:
 				as, tip = "ja", deviceWords(locales.LyricsRomajiTip, locales.LyricsRomajiTipDevice)
 			case unisonFirst[x.local]:
-				as, tip = x.local, unisonFirstTip()
+				as, tip = x.local, deviceWords(locales.LyricsUnisonFirstTip, locales.LyricsUnisonFirstTipDevice)
 			case x.local != "":
 				as, tip = x.local, deviceWords(locales.LyricsLocalTip, locales.LyricsLocalTipDevice)
 			}
@@ -575,7 +575,7 @@ func init() { addSettings("playback", 60, (*shell).lyricsSettings) }
 // other rows of the lyrics.
 func (s *shell) lyricsSettings(c *ui.Context) {
 	s.group(c, locales.LyricsSettingsGroup(), func() {
-		s.row(c, locales.LyricsSettingsTranslate(), locales.LyricsSettingsDesc(), func() {
+		s.row(c, locales.LyricsSettingsTranslate(), deviceWords(locales.LyricsSettingsDesc, locales.LyricsSettingsDescDevice), func() {
 			options := s.translateOptions()
 			chosen := options[0]
 			for i, l := range translateLanguages {
@@ -593,11 +593,4 @@ func (s *shell) lyricsSettings(c *ui.Context) {
 		})
 		s.settingsOf(c, lyricsRows)
 	})
-}
-
-// unisonFirstTip is the tip of the Latin-letters switch of a language Unison
-// romanizes first: where its lines are made when they don't come, this
-// computer or this device (#1401).
-func unisonFirstTip() string {
-	return deviceWords(locales.LyricsUnisonFirstTip, locales.LyricsUnisonFirstTipDevice)
 }

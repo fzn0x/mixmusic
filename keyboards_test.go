@@ -20,7 +20,7 @@ func TestEveryFieldHasItsKeyboard(t *testing.T) {
 		`localtags.go "tags-"+key`:              true, // a tag's title, artists, album
 		`lyricsoffset.go key`:                   true, // a timing, signed, which iOS's number pads can't type
 		`lyricspick.go "lyrics-edit-text"`:      true, // lyrics
-		`pluginui.go key`:                       true, // a plugin's field
+		`pluginui.go inputKey`:                  true, // a plugin's field (password fields use fieldCode)
 		`settings.go key`:                       true, // settingInput: settingKeyboards
 		`settings_cache.go "cache-custom-size"`: true,
 		`topbar.go "search"`:                    true, // its box: keyboard(cb.Input, fieldFind)

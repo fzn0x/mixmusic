@@ -292,7 +292,7 @@ func (s *shell) pluginNode(c *ui.Context, key string, v *plugins.View, n plugins
 		s.seenPluginInputs[inputKey] = true
 		in := ui.TextInput(c.Key(inputKey), draft).Placeholder(n.Text).Width(320).Label(n.Text)
 		if n.Password {
-			in.Password()
+			keyboard(in, fieldCode).Password()
 		}
 		if in.Submitted() {
 			text := *draft

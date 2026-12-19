@@ -7,7 +7,7 @@ MixMusic brings in playlists from files and text, and from the data Spotify and 
 
 Open **Import a playlist** with its tile beside New mix in Library › Mixes, or with Import a playlist… in the [command palette](settings.md#the-command-palette). Then:
 
-- **Choose files…** opens up to 100 files at once: CSV and TSV, M3U and M3U8, JSON, text, and the ZIP archives of [data downloads](#data-downloads). Dropping them on the window does the same, wherever you are; music files dropped with them play as before.
+- **Choose files…** opens up to 100 files at once: CSV and TSV, M3U and M3U8, JSON, XML, text, and the ZIP archives of [data downloads](#data-downloads). Dropping them on the window does the same, wherever you are; music files dropped with them play as before.
 - **Paste** links, or "Artist - Title" lines, one a line, into the box, then **Import the text**.
 
 An import reads 20,000 songs and 50 MB of text at most; past that, the page says only the first 20,000 were read. Starting an import while one is under way asks first, since the new one replaces it.
@@ -18,6 +18,17 @@ An import reads 20,000 songs and 50 MB of text at most; past that, the page says
 - **Encodings:** UTF-8, with a byte order mark or without; UTF-16; or, as spreadsheets save CSV files on Windows, the code page of Windows your computer uses (Windows-1252 off Windows).
 - **Columns by name:** the title (Title, Track, Track name, Name, Song, Song title), the artists (Artist, Artists, Artist name, Artist names, Performer, Creator), the album, the length (Duration, Length, Time, in seconds, milliseconds, or as 3:45), the ISRC, a YouTube video ID, a link, a Spotify URI, and the playlist each song is in, which makes a list of each. Several artist columns, as Artist name 1 and Artist name 2, are all read.
 - **Columns by hand:** when no column has a name MixMusic knows, the page shows the first 5 rows, however many columns there are, with a menu above each to say what it holds, and **The first row names the columns**. Continue once one holds the titles, links or IDs; **Skip this file** leaves it out.
+
+### Apple's Music app and iTunes
+
+Playlists you keep in Apple's Music app, or in iTunes, come over as the files it exports. MixMusic reads no Apple account and plays nothing from Apple: each song is found as any import's, on your computer and on YouTube Music.
+
+- **On a Mac:** select the playlist, then File › Library › Export Playlist…. **On Windows**, in iTunes: File › Library › Export Playlist…, with Text files, M3U or XML as the type. To bring several playlists at once, File › Library › Export Library… saves them all as one XML file.
+- **Plain Text and Unicode Text** (`.txt`) are tables of tabs in UTF-16, one song a row, whose lines end with a carriage return on a Mac. MixMusic reads the name, artist, album, time and location of each song. A system in another language names the columns in its own words: those MixMusic knows by their meaning are read, and any other header is read by where Apple puts its columns, when the table has all of them.
+- **XML** (`.xml`) holds the playlist's songs and, of a whole library, all its playlists: MixMusic asks which to bring, and leaves out the library's own (Music, Downloaded, Podcasts and the like), its folders and the songs that are movies, shows and podcasts. A library file bigger than 50 MB is too big: export the playlists you want one at a time.
+- **M3U and M3U8** are read as any M3U.
+- **A song's file:** its location, a path of the computer that made the file, a `file://` link or, in the oldest exports of a Mac, `Macintosh HD:Users:…`, becomes the song on this computer when the file is there, or in your [music on this computer](local-music.md) by its name. Else the song is searched for.
+- **What doesn't come over:** a song only in Apple's catalogue has no file, so it is searched for by its title, artist, album and length, and may be not found or to check. Play counts, ratings, dates and the other columns are left out.
 
 ### M3U, M3U8 and text
 

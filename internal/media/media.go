@@ -133,12 +133,15 @@ type Track struct {
 	// and a file by its tags. The play log keeps it, for the decades of
 	// Stats (#544). "" is unknown.
 	Year string `json:"year,omitempty"`
-	// Added is when the user added the track to the list it was read
-	// from, in Unix milliseconds, where that is known: when they liked
-	// it in MixMusic, when it was asked for as a download, and what
-	// Spotify tells of a song it keeps. 0 is unknown, as for every track
-	// kept before MixMusic recorded it, and for what a service gives no
-	// time of. Search's Your library sorts by it (#1249).
+	// Added is when the track joined the list it was read from, in Unix
+	// milliseconds, where that is known: when the user liked it in
+	// MixMusic, when it was asked for as a download, when a music file
+	// came to this computer, and what Spotify's Web API tells of a song
+	// it keeps. A copy kept elsewhere, as in a mix, carries its source's
+	// time: only the lists the time is of read it (libsearch ignores a
+	// mix's). 0 is unknown, as for every track kept before MixMusic
+	// recorded it, and for what a service gives no time of. Search's Your
+	// library sorts by it (#1249).
 	Added int64 `json:"added,omitempty"`
 }
 

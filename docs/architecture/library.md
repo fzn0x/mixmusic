@@ -119,9 +119,11 @@
   sorts by `media.Track.Added`, Unix milliseconds, 0 for unknown (#1249):
   `Library.SetLiked` and `LikeAll` stamp a like, the downloads' snapshot
   stamps each track with its entry's `Added` (the time it was asked for),
-  and Spotify's Web API gives `added_at` of a saved song. YouTube Music's
-  lists and Spotify's web-session lists give no time, so their songs stay
-  undated; a song liked or downloaded in MixMusic is dated by that. A part
+  and Spotify's Web API (signed in with a Client ID) gives `added_at` of a
+  saved song; the music files of this computer give the time their file
+  came (`Index.Search` stamps it), which `libraryFind` merges among the
+  library's songs. MixMusic reads no time from YouTube Music's lists or
+  from Spotify's web-session (`sp_dc`) lists, so their songs stay undated; a song liked or downloaded in MixMusic is dated by that. A part
   keeps each member's time (a mix's, none), a song in several parts counts
   from the earliest, and the undated come after the dated by their place in
   their lists, as before. `library.json` has no version: the field is

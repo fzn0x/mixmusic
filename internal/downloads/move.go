@@ -338,7 +338,8 @@ func copyTo(ctx context.Context, src, dst string, wrote func(n int64)) error {
 }
 
 // merge returns the index of the downloads of ours joining theirs, those a
-// folder held already: theirs keep their places, and ours come after.
+// folder held already: theirs keep their places, and ours come after. A
+// track both hold keeps the earlier time it was asked for (#1249).
 func merge(theirs, ours *index) *index {
 	x := theirs
 	if x == nil {

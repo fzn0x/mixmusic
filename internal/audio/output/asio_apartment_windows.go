@@ -68,8 +68,11 @@ type apartment struct {
 var (
 	// apartmentsMu orders an apartment's end against what may still touch
 	// it from other goroutines: a wait that gives up on it, which sets
-	// asioHung, and a signal of its event.
-	apartmentsMu sync.Mutex
+	// asioHung, and a signal of its event. It guards hungApartments, the
+	// apartments marked hung whose threads haven't ended: asioHung is set
+	// while there is one.
+	apartmentsMu   sync.Mutex
+	hungApartments int
 	// apartmentEnding, when set, runs as an apartment's thread ends, after
 	// its window and COM: tests have it take long.
 	apartmentEnding atomic.Pointer[func()]
@@ -138,7 +141,10 @@ func (a *apartment) end() {
 	}
 	apartmentsMu.Lock()
 	a.ended = true
-	asioHung.Store(false)
+	if a.hung.Load() {
+		hungApartments--
+	}
+	asioHung.Store(hungApartments > 0)
 	syscall.CloseHandle(a.wake)
 	apartmentsMu.Unlock()
 	close(a.done)
@@ -216,8 +222,10 @@ func (a *apartment) stuck() {
 	if a.ended {
 		return
 	}
-	a.hung.Store(true)
-	asioHung.Store(true)
+	if !a.hung.Swap(true) {
+		hungApartments++
+	}
+	asioHung.Store(hungApartments > 0)
 }
 
 // close ends the thread once the work posted is done, and waits

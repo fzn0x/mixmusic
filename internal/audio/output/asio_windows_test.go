@@ -605,6 +605,33 @@ func TestASIOHungEndsWithItsThread(t *testing.T) {
 	}
 }
 
+// TestASIOHungUntilEveryApartmentEnds marks two apartments hung, as when
+// one hangs in its teardown while the next hangs in init: the end of one
+// leaves the driver of the other taken for hung.
+func TestASIOHungUntilEveryApartmentEnds(t *testing.T) {
+	var apts [2]*apartment
+	for i := range apts {
+		a, err := newApartment()
+		if err != nil {
+			t.Fatal(err)
+		}
+		apts[i] = a
+		a.stuck()
+		a.stuck()
+	}
+	for i, a := range apts {
+		a.close()
+		select {
+		case <-a.done:
+		case <-time.After(5 * time.Second):
+			t.Fatalf("apartment %d didn't end", i)
+		}
+		if hung, want := asioHung.Load(), i == 0; hung != want {
+			t.Errorf("after %d of 2 ended: hung %v, want %v", i+1, hung, want)
+		}
+	}
+}
+
 // TestASIOOneAtATime opens a second stream on a driver while the first
 // plays: drivers play for one at a time, so it plays on the default
 // device.

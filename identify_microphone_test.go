@@ -78,7 +78,7 @@ func TestIdentifyPhoneSheet(t *testing.T) {
 	s.identify.open = true
 	tt.Frame()
 	got := strings.Join(tt.Texts(), " ")
-	for _, want := range []string{"Hears the room through this phone's microphone",
+	for _, want := range []string{"Hears the room through this device's microphone",
 		"the take ends if you leave the app", "A Bluetooth headset may switch to its call mode"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the sheet lacks %q: %q", want, got)

@@ -59,7 +59,7 @@ func (s *shell) identifySettings(c *ui.Context) {
 				s.save()
 			}
 		}, "song recognition shazam")
-		s.row(c, locales.IdentifySettingsHistory(), locales.IdentifySettingsHistoryDesc(), func() {
+		s.row(c, locales.IdentifySettingsHistory(), deviceWords(locales.IdentifySettingsHistoryDesc, locales.IdentifySettingsHistoryDescDevice), func() {
 			if s.switchOf(c.Key("identify-history"), &id.History).Label(locales.IdentifySettingsHistory()).Changed() {
 				s.save()
 			}

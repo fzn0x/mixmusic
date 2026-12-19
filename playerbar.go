@@ -268,13 +268,10 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 		return
 	}
 	liked := s.a.IsLiked(t.ID)
-	// The like's time, which the undo gives back to it (#1249).
-	for _, k := range s.svc.Collection.Liked() {
-		if k.ID == t.ID {
-			t.Added = k.Added
-			break
-		}
-	}
+	// The undo likes a copy of the track with the like's time, which it
+	// gives back (#1249): t itself is read by the goroutine above.
+	again := t
+	again.Added = s.svc.Collection.LikedTime(t.ID)
 	back := func() {}
 	if cur, ok := s.st.Current(); ok && cur.Track.ID == t.ID && s.set.SkipDisliked {
 		uid, at := cur.UID, s.st.Position
@@ -284,7 +281,7 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 	s.actionToasts = append(s.actionToasts, actionToast{locales.PlayerDisliked(t.Title), locales.PlayerUndo(), func() {
 		s.p.Disliked(t.ID, false)
 		if liked {
-			s.restoreLiked(t)
+			s.restoreLiked(again)
 		} else {
 			s.setDisliked(t, false)
 		}

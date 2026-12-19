@@ -129,3 +129,25 @@ func TestLikeAgainKeepsTheTimeOfTheLike(t *testing.T) {
 		t.Errorf("a like with no time took %d, %v", l.Liked()[0].Added, err)
 	}
 }
+
+// TestLikeAgainKeepsTheLaterTime: an undo after a newer like of the song
+// doesn't take it back to the older time.
+func TestLikeAgainKeepsTheLaterTime(t *testing.T) {
+	l := open(t)
+	at := time.Date(2026, 12, 19, 10, 0, 0, 0, time.UTC)
+	l.now = func() time.Time { return at }
+	song := tr("yt:a", media.SourceYouTube, "A")
+	song.Added = at.Add(-time.Hour).UnixMilli()
+	if err := l.SetLiked(song, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := l.LikeAgain(song); err != nil {
+		t.Fatal(err)
+	}
+	if got := l.Liked(); len(got) != 1 || got[0].Added != at.UnixMilli() {
+		t.Errorf("liked = %+v, want the later time %d", got, at.UnixMilli())
+	}
+	if got := l.LikedTime("yt:a"); got != at.UnixMilli() || l.LikedTime("none") != 0 {
+		t.Errorf("LikedTime = %d", got)
+	}
+}

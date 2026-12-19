@@ -348,7 +348,9 @@ func (x *Index) Search(q string, limit int) media.SearchResults { return x.searc
 
 // SearchNewest is Search with the tracks whose files came last, the newest
 // first, rather than the first in the order of the albums (#1249).
-func (x *Index) SearchNewest(q string, limit int) media.SearchResults { return x.search(q, limit, true) }
+func (x *Index) SearchNewest(q string, limit int) media.SearchResults {
+	return x.search(q, limit, true)
+}
 
 func (x *Index) search(q string, limit int, newest bool) media.SearchResults {
 	words := strings.Fields(fold(q))

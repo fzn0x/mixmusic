@@ -387,3 +387,22 @@ func TestRadioPlaysChainedOggAndTellsEachTitle(t *testing.T) {
 		})
 	}
 }
+
+// TestRadioGoesOnWhenAConnectionDropsInTheNextHeaders has a station whose
+// connection ends inside the headers of the stream chained after the song
+// playing, and goes on in the connection made next, as a drop there does.
+func TestRadioGoesOnWhenAConnectionDropsInTheNextHeaders(t *testing.T) {
+	for _, path := range []string{oggOpus, oggVorbis} {
+		t.Run(path, func(t *testing.T) {
+			b := readFile(t, path)
+			want := fileSeconds(t, path)
+			next := reserial(t, b, 0x5eed1234)
+			for _, cut := range []int{5, 30, 60, 120} {
+				_, got := playRadio(t, connections(append(append([]byte{}, b...), next[:cut]...), b))
+				if sec := seconds(got); sec < want*1.8 {
+					t.Errorf("a drop %d bytes into the next headers: %.3f s played, want about %.3f", cut, sec, 2*want)
+				}
+			}
+		})
+	}
+}

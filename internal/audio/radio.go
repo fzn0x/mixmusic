@@ -196,7 +196,7 @@ func (c *chained) read() error {
 				if err := c.await(c.from + off); err != nil {
 					return err
 				}
-				if _, rerr := c.reopen(c.from + off); rerr != nil {
+				if rerr := c.advance(c.from + off); rerr != nil {
 					return rerr
 				}
 				continue
@@ -209,9 +209,33 @@ func (c *chained) read() error {
 		if !ok || c.src.Pos() < at {
 			return err
 		}
-		if _, rerr := c.reopen(at); rerr != nil {
+		if rerr := c.advance(at); rerr != nil {
 			return rerr
 		}
+	}
+}
+
+// advance opens the track of the stream that starts at at. A connection
+// that dropped inside the headers of the stream chained there has nothing to
+// open: the stream goes on in the next connection, the one after at.
+func (c *chained) advance(at int64) error {
+	for {
+		_, err := c.reopen(at)
+		if err == nil {
+			return nil
+		}
+		var next int64
+		found := false
+		for _, r := range c.src.Restarts() {
+			if r > at {
+				next, found = r, true
+				break
+			}
+		}
+		if !found {
+			return err
+		}
+		at = next
 	}
 }
 

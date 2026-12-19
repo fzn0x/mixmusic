@@ -77,7 +77,7 @@ func (s *shell) miniCardLine(c *ui.Context) {
 				words = lines[at].Words
 			}
 			side := s.lineSide(ly, lines[at], text, c.Direction())
-			s.lyricsTextWith(c, text, words, lyricsTextOptions{size: k.bodySize(), ink: k.accent, shift: s.lyricsShift(t, ly), side: side}).MinWidth(0)
+			s.lyricsTextWith(c, text, words, lyricsTextOptions{size: k.bodySize(), ink: k.lyricsLitInk(), shift: s.lyricsShift(t, ly), side: side}).MinWidth(0)
 		}
 		if left := miniCreditFor - s.st.Position; left > 0 && ly.Source != "" {
 			c.After(left)

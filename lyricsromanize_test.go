@@ -241,7 +241,7 @@ func TestSungWordsRomanizedHere(t *testing.T) {
 	if !ok {
 		t.Fatalf("no Latin letters under the line: %q", tt.Texts())
 	}
-	if img := tt.Image(); inkIn(img, under, s.lk.accent) == 0 {
+	if img := tt.Image(); inkIn(img, under, s.lk.lyricsLitInk()) == 0 {
 		t.Error("the Latin letters under the line don't light")
 	}
 }

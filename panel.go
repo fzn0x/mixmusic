@@ -11,6 +11,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
@@ -457,7 +458,7 @@ func readingLyrics(view *lyricsScroll) bool {
 // do (drawLine).
 const (
 	restScale   = 0.9
-	restOpacity = 0.75
+	restOpacity = 0.85
 	rankMotion  = 300 * time.Millisecond
 )
 
@@ -599,6 +600,7 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 	// The ball, and the room each line keeps for it, are for synced lyrics with
 	// words timed: the others have no ball to keep room for.
 	ball := o.stage != nil && s.set.LyricsBall && synced && slices.ContainsFunc(ly.Lines, func(l lyrics.Line) bool { return len(l.Words) > 0 })
+	litInk := k.lyricsLitInk()
 	n := len(ly.Lines) + 1
 	list := ui.List(c.Key("lyrics-"+where+"-"+t.ID), &view.list, n, func(i int) {
 		if i == len(ly.Lines) {
@@ -615,12 +617,24 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 			text = "♪"
 		}
 		ink := k.text
+		subInk := k.muted
 		switch {
 		case synced && i == lit:
-			ink = k.accent
-		case synced && (i < active || resting && i == active) && !finding:
-			// While words are found, no line dims.
-			ink = k.muted
+			ink = litInk
+			if !finding && !picking {
+				subInk = k.lyricsDimInk()
+			}
+		case synced && active >= 0 && !finding && !picking:
+			// Inactive synced lines stay softer than the sung line so they
+			// never invert its contrast (#1245). Under Dim, othersAt fades
+			// their opacity by distance, so muted ink avoids double-fading.
+			if s.set.LyricsOthers == settings.LyricOthersDim {
+				ink = k.muted
+			} else if i < active || resting && i == active {
+				ink, subInk = k.lyricsPastInk(), k.lyricsPastInk()
+			} else {
+				ink, subInk = k.lyricsDimInk(), k.lyricsDimInk()
+			}
 		}
 		// The line sung now lights word by word, when its words have times
 		// (lyricswords.go), and so does its romanization made on the
@@ -676,20 +690,28 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 			p = ui.Column(c).Padding(padY, 24).Gap(2).Children(func() {
 				above := dots && brk.before == i
 				if above {
-					s.breakDots(c, brk, shift, 0.4*size, k.accent, side, 0).PaddingBottom(0.3 * size)
+					s.breakDots(c, brk, shift, 0.4*size, litInk, side, 0).PaddingBottom(0.3 * size)
 				}
 				s.lyricsTextWith(c, text, words, lyricsTextOptions{size: size, ink: ink, shift: shift, side: side})
 				if vocal != nil {
-					s.vocalRow(c, vocal, size, synced && i == lit, k.accent, k.muted, k.body, shift, side)
+					vocalDim := subInk
+					if synced && i == lit && len(vocal.words) > 0 {
+						vocalDim = k.lyricsDimInk()
+					}
+					s.vocalRow(c, vocal, size, synced && i == lit, litInk, vocalDim, k.body, shift, side)
 				}
 				if roman != "" {
-					s.lyricsRoman(c, roman, sub, romanWords, shift, side)
+					romanDim := subInk
+					if synced && i == lit && len(romanWords) > 0 {
+						romanDim = k.lyricsDimInk()
+					}
+					s.lyricsRoman(c, roman, sub, romanWords, romanDim, shift, side)
 				}
 				if meaning != "" {
-					textAlign(ui.Text(c, meaning).FontSize(sub).TextColor(k.muted), side)
+					textAlign(ui.Text(c, meaning).FontSize(sub).TextColor(subInk), side)
 				}
 				if dots && !above {
-					s.breakDots(c, brk, shift, 0.4*size, k.accent, side, 0).PaddingTop(0.3 * size)
+					s.breakDots(c, brk, shift, 0.4*size, litInk, side, 0).PaddingTop(0.3 * size)
 				}
 			})
 		}

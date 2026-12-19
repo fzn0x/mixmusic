@@ -136,15 +136,15 @@ func (x lyricsExtra) words(i int, line lyrics.Line, text, roman string) (shown, 
 	return shown, under
 }
 
-// lyricsRoman shows a line in Latin letters under its line, smaller and
-// muted, lined up on its side; the words given, of the line sung now,
-// light up as they are sung, by the lyrics' time, which shift moves
+// lyricsRoman shows a line in Latin letters under its line, smaller and in
+// dim, lined up on its side; the words given, of the line sung now, light
+// up as they are sung, by the lyrics' time, which shift moves
 // (lyricsShift).
-func (s *shell) lyricsRoman(c *ui.Context, text string, size float32, words []lyrics.Word, shift time.Duration, side ui.Align) {
+func (s *shell) lyricsRoman(c *ui.Context, text string, size float32, words []lyrics.Word, dim ui.Color, shift time.Duration, side ui.Align) {
 	k := &s.lk
-	e := textAlign(ui.Text(c, text).FontSize(size).TextColor(k.muted), side)
+	e := textAlign(ui.Text(c, text).FontSize(size).TextColor(dim), side)
 	if len(words) > 0 {
-		s.sungTextWith(c, e, text, ui.Font{Family: k.body, Size: size, Weight: 400}, k.accent, k.muted, words, 0, 0, sungOptions{shift: shift, look: sungLook{align: side}})
+		s.sungTextWith(c, e, text, ui.Font{Family: k.body, Size: size, Weight: 400}, k.lyricsLitInk(), dim, words, 0, 0, sungOptions{shift: shift, look: sungLook{align: side}})
 	}
 }
 

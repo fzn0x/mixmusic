@@ -64,11 +64,11 @@ jobs:
             ls changelog.d/*/*.md >&2
             exit 1
           fi
-          # The release's page, written in the release PR. A tag from before
-          # the pages has no .github/releases.
-          if [ "$DRY_RUN" != true ] && [ -d .github/releases ] && [ ! -f ".github/releases/$TAG.md" ]; then
-            echo "The release has no page: write .github/releases/$TAG.md, as .github/releases/README.md tells" >&2
-            exit 1
+          # The release's page, written in the release PR, checked before
+          # anything builds. A tag from before the pages has no
+          # .github/releases; a dry run may have no page yet.
+          if [ -d .github/releases ] && { [ "$DRY_RUN" != true ] || [ -f ".github/releases/$TAG.md" ]; }; then
+            bash .github/scripts/release-page.sh check "$TAG"
           fi
       - uses: actions/setup-go@v6
         with:
@@ -648,13 +648,8 @@ jobs:
           commit="$(git rev-parse HEAD)"
           page=".github/releases/$TAG.md"
           if [ -f "$page" ]; then
-            # The page names no issue or pull request: CHANGELOG.md does.
-            if grep -n -E '(^|[^[:alnum:]&])#[0-9]+|/(pull|issues)/[0-9]+' "$page" >&2; then
-              echo "::error::$page names issues or pull requests, which a release page doesn't (.github/releases/README.md)" >&2
-              exit 1
-            fi
-            # Its images, named by file, from the tag's own commit.
-            top="$(sed -E "s#\]\(([A-Za-z0-9._-]+\.(webp|png|jpe?g|gif))\)#](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$commit/.github/releases/\1)#g" "$page")"
+            # Checked again, with its images from the tag's own commit.
+            top="$(bash .github/scripts/release-page.sh render "$TAG" "$commit")"
           elif [ -d .github/releases ] && [ "$DRY_RUN" != true ]; then
             echo "::error::$page is missing: write it as .github/releases/README.md tells" >&2
             exit 1

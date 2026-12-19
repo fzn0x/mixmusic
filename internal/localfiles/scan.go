@@ -29,6 +29,13 @@ func (x *Index) Scan(ctx context.Context, folders []string) error {
 	return x.scanSome(ctx, folders, nil)
 }
 
+// scanningNow reports whether a scan runs.
+func (x *Index) scanningNow() bool {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	return x.scanning
+}
+
 // ScanSome scans the folders of some again, of folders, the folders of
 // music, as Scan does: the others, and their files, stay as the last scan
 // found them, unread, so that a rescan of the folders on a network drive

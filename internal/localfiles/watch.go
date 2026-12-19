@@ -136,9 +136,12 @@ type Watcher struct {
 	updating, check bool
 	// every is how often the folders on a network drive are scanned
 	// again: never while it's 0. probing are those whose look, before
-	// such a scan, hasn't returned yet.
+	// such a scan, hasn't returned yet, and owed those whose look
+	// answered late while a scan ran, which would drop theirs: they're
+	// scanned once it ends (scanOwed).
 	every   time.Duration
 	probing map[string]bool
+	owed    map[string]bool
 }
 
 // watched is a folder of music, as the watch has it.
@@ -157,7 +160,8 @@ type watched struct {
 // NewWatcher watches nothing, until Set names the folders to watch.
 func NewWatcher(x *Index, opts WatcherOptions) *Watcher {
 	w := &Watcher{x: x, watch: opts.Watch, rescan: opts.Rescan, rescanNetwork: opts.RescanNetwork, offline: opts.Offline,
-		kick: make(chan struct{}, 1), late: make(chan string, 16), folders: map[string]*watched{}, changes: map[string]bool{}, probing: map[string]bool{}}
+		kick: make(chan struct{}, 1), late: make(chan string, 16), folders: map[string]*watched{}, changes: map[string]bool{}, probing: map[string]bool{},
+		owed: map[string]bool{}}
 	if w.watch == nil {
 		w.watch = watchFolder
 	}
@@ -272,6 +276,7 @@ func (w *Watcher) run() {
 			w.apply()
 		case <-retry.C:
 			w.lookAgain()
+			w.scanOwed()
 		case <-tick:
 			w.scanNetwork()
 		case path := <-w.late:
@@ -328,6 +333,11 @@ func (w *Watcher) scanNetwork() {
 	go func() {
 		defer w.wg.Done()
 		if answered := w.probe(folders); len(answered) > 0 && w.ctx.Err() == nil {
+			w.mu.Lock()
+			for _, path := range answered {
+				delete(w.owed, path)
+			}
+			w.mu.Unlock()
 			w.rescanNetwork(answered)
 		}
 	}()
@@ -395,20 +405,43 @@ func (w *Watcher) probe(folders []string) []string {
 }
 
 // scanLate has scanned the folder on a network drive at path, whose look
-// answered after probeFor, while the timer is on, the folder is one of
-// those on a network drive, and the network is there.
+// answered after probeFor: now, or once the scan that runs ends, as
+// ScanSome drops a scan asked for meanwhile (scanOwed).
 func (w *Watcher) scanLate(path string) {
 	w.mu.Lock()
-	f := w.folders[path]
-	ok := w.every > 0 && f != nil && f.network && slices.Contains(w.want, path)
+	w.owed[path] = true
 	w.mu.Unlock()
-	if !ok || w.ctx.Err() != nil || w.offline() {
+	w.scanOwed()
+}
+
+// scanOwed has the folders owed a scan scanned, once the index scans
+// none: while the timer is on, the network is there, and each is still
+// one of the folders on a network drive. One that no longer is, or with
+// the timer off, owes nothing.
+func (w *Watcher) scanOwed() {
+	w.mu.Lock()
+	var folders []string
+	for path := range w.owed {
+		if f := w.folders[path]; w.every == 0 || f == nil || !f.network || !slices.Contains(w.want, path) {
+			delete(w.owed, path)
+			continue
+		}
+		folders = append(folders, path)
+	}
+	w.mu.Unlock()
+	if len(folders) == 0 || w.ctx.Err() != nil || w.offline() || w.x.scanningNow() {
 		return
 	}
+	w.mu.Lock()
+	for _, path := range folders {
+		delete(w.owed, path)
+	}
+	w.mu.Unlock()
+	slices.Sort(folders)
 	w.wg.Add(1)
 	go func() {
 		defer w.wg.Done()
-		w.rescanNetwork([]string{path})
+		w.rescanNetwork(folders)
 	}()
 }
 

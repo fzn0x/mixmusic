@@ -279,6 +279,65 @@ func TestWatchNetworkLate(t *testing.T) {
 	}
 }
 
+// owes reports whether the watcher owes the folder at path a scan.
+func (w *Watcher) owes(path string) bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.owed[path]
+}
+
+// TestWatchNetworkLateWhileScanning scans a folder on a network drive
+// whose look answered late while the scan of another ran, which would
+// drop its scan, once that scan ends.
+func TestWatchNetworkLateWhileScanning(t *testing.T) {
+	fastWatch(t, 50*time.Millisecond, time.Second)
+	ti := newIndex(t)
+	slow, fast := filepath.Join(ti.dir, "slow"), filepath.Join(ti.dir, "fast")
+	ti.write(t, "slow/1.mp3", "Low Water|Ada Field", time.Hour)
+	ti.write(t, "fast/1.mp3", "High Water|Ada Field", time.Hour)
+	ti.scan(t, slow, fast)
+	fastProbe(t, 30*time.Millisecond, func(path string) error {
+		if path == slow {
+			time.Sleep(90 * time.Millisecond)
+		}
+		return nil
+	})
+	// The scan of the folder that answers at once is under way as the
+	// other answers.
+	release := make(chan struct{})
+	var once sync.Once
+	t.Cleanup(func() { once.Do(func() { close(release) }) })
+	var slowWalks atomic.Int32
+	ti.walk = func(root string, fn fs.WalkDirFunc) error {
+		switch root {
+		case fast:
+			<-release
+		case slow:
+			slowWalks.Add(1)
+		}
+		return WalkRoot(root, fn)
+	}
+	n := &networkScans{}
+	folders := []string{slow, fast}
+	w := NewWatcher(ti.Index, WatcherOptions{Watch: newFakeWatch(ErrNetworkDrive).watch, Offline: n.offline, RescanNetwork: func(some []string) {
+		n.scan(some)
+		go ti.ScanSome(context.Background(), folders, some)
+	}})
+	t.Cleanup(w.Close)
+	w.Set(folders)
+	waitFor(t, "the folders unwatched", func() bool { return w.OnNetwork(slow) && w.OnNetwork(fast) }, func() any { return w.Unwatched(slow) })
+	w.Every(2 * time.Second)
+	waitFor(t, "the late answer, owed a scan", func() bool { return w.owes(slow) }, func() any { return n.asked() })
+	if got, want := n.asked(), [][]string{{fast}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("while the other scans: scans %q, want %q", got, want)
+	}
+	once.Do(func() { close(release) })
+	waitFor(t, "the scan of the late folder", func() bool { return slowWalks.Load() > 0 }, func() any { return n.asked() })
+	if got, want := n.asked(), [][]string{{fast}, {slow}}; !reflect.DeepEqual(got, want) || w.owes(slow) {
+		t.Errorf("scans %q, want %q; still owed %v", got, want, w.owes(slow))
+	}
+}
+
 // TestWatchNetworkLongScan lets a timed scan that takes longer than its
 // timer end: the ticks meanwhile ask for no scan after it, and the next
 // tick scans the folder again.

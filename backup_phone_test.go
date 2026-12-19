@@ -74,7 +74,7 @@ func TestPhoneRestoreFromThePicker(t *testing.T) {
 	if _, err := os.Stat(file); err == nil {
 		t.Error("the picker's copy stays")
 	}
-	click(t, s, tt, "Restore and restart")
+	clickRole(t, s, tt, ui.RoleButton, locales.BackupRestoreGoDevice())
 	until(t, s, tt, "the notice", func() bool { return tt.HasText(locales.BackupPhoneRestart()) })
 	if *restarts != 0 {
 		t.Error("a phone restarts itself")

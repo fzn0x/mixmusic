@@ -18,7 +18,7 @@ func (s *shell) memorySettings(c *ui.Context) {
 	sys := s.svc.System
 	s.group(c, locales.MemoryUse(), func() {
 		on := sys.RecordingMemory()
-		s.row(c, locales.MemoryRecordTitle(), locales.MemoryRecordAbout(), func() {
+		s.row(c, locales.MemoryRecordTitle(), deviceWords(locales.MemoryRecordAbout, locales.MemoryRecordAboutDevice), func() {
 			if s.switchOf(c.Key("record-memory"), &on).Label(locales.MemoryRecordTitle()).Changed() {
 				if err := sys.RecordMemory(on); err != nil {
 					s.notes = append(s.notes, noticeOf(err))
@@ -28,7 +28,7 @@ func (s *shell) memorySettings(c *ui.Context) {
 		if !sys.RecordingMemory() {
 			return
 		}
-		s.row(c, locales.MemoryHeapTitle(), locales.MemoryHeapAbout(), func() {
+		s.row(c, locales.MemoryHeapTitle(), deviceWords(locales.MemoryHeapAbout, locales.MemoryHeapAboutDevice), func() {
 			if s.button(c, "heap-profile", locales.MemorySaveHeap(), false).Clicked() {
 				s.saveHeapProfile()
 			}

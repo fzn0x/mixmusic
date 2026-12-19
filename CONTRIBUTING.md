@@ -198,9 +198,12 @@ don't edit CHANGELOG.md itself, so they never conflict over it;
    into `## [Unreleased]` in CHANGELOG.md and deletes them. Rename
    `## [Unreleased]` to `## [x.y.z] - YYYY-MM-DD`, add an empty
    `## [Unreleased]` above it, and update the links at the foot of the file.
-2. Set `version` in package.json to `x.y.z`, and commit both as
+2. Write the release's page, `.github/releases/vx.y.z.md`: a banner and a
+   short summary in plain words, with no issue numbers, as
+   [.github/releases/README.md](.github/releases/README.md) tells.
+3. Set `version` in package.json to `x.y.z`, and commit them as
    `chore: release vx.y.z`.
-3. Tag the commit and push it with the tag:
+4. Tag the commit and push it with the tag:
 
    ```sh
    git tag -a vx.y.z -m "MixMusic vx.y.z"
@@ -208,10 +211,10 @@ don't edit CHANGELOG.md itself, so they never conflict over it;
    ```
 
 The tag runs [the release workflow](.github/workflows/release.yml). It
-checks that the tag, package.json and CHANGELOG.md agree, builds the apps of
-every system, and publishes the release with the version's section of
-CHANGELOG.md, the downloads of
-[.github/release-notes.md](.github/release-notes.md) and `SHA256SUMS`. To
+checks that the tag, package.json and CHANGELOG.md agree and that the release
+has its page, builds the apps of every system, and publishes the release
+with its page, the install, links and build sections of
+[.github/release-notes.md](.github/release-notes.md), and `SHA256SUMS`. To
 build a tag again, run the workflow from the Actions tab with the tag.
 
 A dry run tries the workflow of a branch, before it holds a release, on

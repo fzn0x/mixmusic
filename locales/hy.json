@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Մշակողի հավելված կամ Premium պետք չէ։ Լիարժեք որոնում, Spotify-ի Գլխավոր էջի դարակները և բոլոր երգացանկերը. ձայնը հնչում է YouTube Music-ից։",
   "accountSettingsSpotifyMethodWords": "sp_dc վեբ սեսիա սեսիա քուքի cookie client id հաճախորդի ID մշակող developer api oauth մուտք login եղանակ մեթոդ",
   "accountSettingsSpotifyNoBrowserSession": "{browser} դիտարկիչում Spotify-ի մուտք գործած սեսիա չկա. դրանում մուտք գործեք open.spotify.com, փակեք այն, ապա նորից ներմուծեք։",
+  "accountSettingsSpotifyPageRefused": "Spotify-ը մերժեց մուտքն իր էջում. սեղմեք բացել Spotify-ի մուտքը՝ նորից փորձելու համար, կամ մուտք գործեք համակարգչից։",
   "accountSettingsSpotifyPaste": "Տեղադրեք այստեղ հավելվածի Client ID-ն և մուտք գործեք։",
   "accountSettingsSpotifyPasteSPDCButton": "օգտագործել sp_dc քուքին",
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com-ում դիտարկիչի մշակողի գործիքներից պատճենեք Ձեր sp_dc քուքիի արժեքը (կամ sp_dc=… պարունակող Cookie վերնագիր) և տեղադրեք այստեղ։",

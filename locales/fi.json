@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Kehittäjäsovellusta tai Premiumia ei tarvita. Täysi haku, Spotifyn etusivun hyllyt ja kaikki soittolistat; ääni soi YouTube Musicista.",
   "accountSettingsSpotifyMethodWords": "sp_dc verkkoistunto istunto eväste cookie client id asiakastunnus kehittäjä developer api oauth kirjautuminen kirjautumistapa menetelmä",
   "accountSettingsSpotifyNoBrowserSession": "Selaimessa {browser} ei ole kirjautunutta Spotify-istuntoa: kirjaudu siinä osoitteeseen open.spotify.com, sulje se ja tuo uudelleen.",
+  "accountSettingsSpotifyPageRefused": "Spotify hylkäsi kirjautumisen sivullaan: yritä uudelleen painamalla avaa Spotify-kirjautuminen tai kirjaudu tietokoneelta.",
   "accountSettingsSpotifyPaste": "Liitä sovelluksen Client ID tähän ja kirjaudu sisään.",
   "accountSettingsSpotifyPasteSPDCButton": "käytä sp_dc-evästettä",
   "accountSettingsSpotifyPasteSPDCDesc": "Kopioi sivustolla open.spotify.com selaimesi kehittäjätyökaluista sp_dc-evästeesi arvo (tai Cookie-otsake, jossa on sp_dc=…) ja liitä se tähän.",

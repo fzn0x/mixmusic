@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Hakuna haja ya programu ya msanidi programu wala Premium. Utafutaji kamili, safu za Mwanzo za Spotify na orodha zote za kucheza; sauti hucheza kupitia YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc kipindi cha wavuti cookie client id msanidi programu developer api oauth ingia kuingia login njia",
   "accountSettingsSpotifyNoBrowserSession": "{browser} haina kipindi cha Spotify kilichoingiwa: ingia kwenye open.spotify.com ndani yake, kifunge, kisha ulete tena.",
+  "accountSettingsSpotifyPageRefused": "Spotify ilikataa kuingia kwenye ukurasa wake: bonyeza fungua ukurasa wa kuingia wa Spotify ujaribu tena, au uingie kutoka kwenye kompyuta.",
   "accountSettingsSpotifyPaste": "Bandika Client ID ya programu hapa, kisha ingia.",
   "accountSettingsSpotifyPasteSPDCButton": "tumia cookie ya sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "Katika zana za wasanidi programu za kivinjari chako kwenye open.spotify.com, nakili thamani ya cookie yako ya sp_dc (au kichwa cha Cookie chenye sp_dc=…) na uibandike hapa.",

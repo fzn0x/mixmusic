@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "ಡೆವಲಪರ್ ಆ್ಯಪ್ ಅಥವಾ Premium ಬೇಕಿಲ್ಲ. ಪೂರ್ಣ ಹುಡುಕಾಟ, Spotify ಮುಖಪುಟದ ಶೆಲ್ಫ್‌ಗಳು ಮತ್ತು ಎಲ್ಲಾ ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳು; ಆಡಿಯೊ YouTube Music ಮೂಲಕ ಪ್ಲೇ ಆಗುತ್ತದೆ.",
   "accountSettingsSpotifyMethodWords": "sp_dc ವೆಬ್ ಸೆಷನ್ ಕುಕೀ client id ಡೆವಲಪರ್ ಆ್ಯಪ್ developer api oauth ಸೈನ್ ಇನ್ ಲಾಗ್ ಇನ್ ಲಾಗಿನ್ ವಿಧಾನ",
   "accountSettingsSpotifyNoBrowserSession": "{browser} ನಲ್ಲಿ ಸೈನ್ ಇನ್ ಆದ Spotify ಸೆಷನ್ ಇಲ್ಲ: ಅದರಲ್ಲಿ open.spotify.com ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ, ಅದನ್ನು ಮುಚ್ಚಿ, ನಂತರ ಮತ್ತೆ ಆಮದು ಮಾಡಿ.",
+  "accountSettingsSpotifyPageRefused": "Spotify ತನ್ನ ಪುಟದಲ್ಲಿನ ಸೈನ್ ಇನ್ ಅನ್ನು ನಿರಾಕರಿಸಿದೆ: ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು Spotify ಸೈನ್ ಇನ್ ತೆರೆಯಿರಿ ಒತ್ತಿ, ಅಥವಾ ಕಂಪ್ಯೂಟರ್‌ನಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
   "accountSettingsSpotifyPaste": "ಆ್ಯಪ್‌ನ Client ID ಅನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ, ಮತ್ತು ಸೈನ್ ಇನ್ ಮಾಡಿ.",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc ಕುಕೀ ಬಳಸಿ",
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com ನಲ್ಲಿ ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನ ಡೆವಲಪರ್ ಪರಿಕರಗಳಲ್ಲಿ, ನಿಮ್ಮ sp_dc ಕುಕೀಯ ಮೌಲ್ಯವನ್ನು (ಅಥವಾ sp_dc=… ಇರುವ Cookie ಹೆಡರ್ ಅನ್ನು) ನಕಲಿಸಿ ಮತ್ತು ಇಲ್ಲಿ ಅಂಟಿಸಿ.",

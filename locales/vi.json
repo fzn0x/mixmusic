@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Không cần ứng dụng nhà phát triển hay Premium. Tìm kiếm đầy đủ, các hàng Trang chủ của Spotify và mọi danh sách phát; âm thanh phát qua YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc phiên web cookie client id nhà phát triển developer api oauth đăng nhập login phương thức",
   "accountSettingsSpotifyNoBrowserSession": "{browser} không có phiên Spotify nào đã đăng nhập: hãy đăng nhập vào open.spotify.com trong đó, đóng nó lại, rồi nhập lại.",
+  "accountSettingsSpotifyPageRefused": "Spotify đã từ chối đăng nhập trên trang của mình: hãy nhấn mở đăng nhập Spotify để thử lại, hoặc đăng nhập từ máy tính.",
   "accountSettingsSpotifyPaste": "Dán Client ID của ứng dụng vào đây, rồi đăng nhập.",
   "accountSettingsSpotifyPasteSPDCButton": "dùng cookie sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "Trong công cụ dành cho nhà phát triển của trình duyệt trên open.spotify.com, hãy sao chép giá trị cookie sp_dc của bạn (hoặc tiêu đề Cookie có chứa sp_dc=…) rồi dán vào đây.",

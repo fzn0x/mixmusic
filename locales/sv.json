@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Ingen utvecklarapp eller Premium behövs. Full sökning, Spotifys hyllor på Startsidan och alla spellistor; ljudet spelas via YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc webbsession session cookie kaka client id klient-id utvecklare developer api oauth inloggning inloggningsmetod metod",
   "accountSettingsSpotifyNoBrowserSession": "{browser} har ingen inloggad Spotify-session: logga in på open.spotify.com i den, stäng den och importera sedan igen.",
+  "accountSettingsSpotifyPageRefused": "Spotify avvisade inloggningen på sin sida: tryck på öppna Spotify-inloggning för att försöka igen, eller logga in från en dator.",
   "accountSettingsSpotifyPaste": "Klistra in appens Klient-ID här och logga in.",
   "accountSettingsSpotifyPasteSPDCButton": "använd sp_dc-cookie",
   "accountSettingsSpotifyPasteSPDCDesc": "Kopiera värdet för din sp_dc-cookie (eller en Cookie-header som innehåller sp_dc=…) i webbläsarens utvecklarverktyg på open.spotify.com och klistra in det här.",

@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Razvijalska aplikacija ali Premium ni potreben. Polno iskanje, police domače strani Spotify in vsi seznami predvajanja; zvok se predvaja prek YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc spletna seja piškotek cookie id odjemalca client id razvijalec razvijalska aplikacija developer api oauth prijava prijavi se vpis login",
   "accountSettingsSpotifyNoBrowserSession": "{browser} nima prijavljene seje Spotify: v njem se prijavite na open.spotify.com, ga zaprite in nato znova uvozite.",
+  "accountSettingsSpotifyPageRefused": "Spotify je zavrnil prijavo na svoji strani: pritisnite odpri prijavo v Spotify za nov poskus ali se prijavite z računalnika.",
   "accountSettingsSpotifyPaste": "Tukaj prilepite ID odjemalca aplikacije in se prijavite.",
   "accountSettingsSpotifyPasteSPDCButton": "uporabi piškotek sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "V razvijalskih orodjih brskalnika na open.spotify.com kopirajte vrednost svojega piškotka sp_dc (ali glavo Cookie, ki vsebuje sp_dc=…) in jo prilepite sem.",

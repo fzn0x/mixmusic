@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Не е потребна апликација за програмери ниту Premium. Целосно пребарување, полиците на Почетна на Spotify и сите плејлисти; звукот се пушта преку YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc веб-сесија колаче cookie client id програмер апликација за програмери developer api oauth најава најави се логирање вход",
   "accountSettingsSpotifyNoBrowserSession": "{browser} нема најавена сесија на Spotify: најавете се на open.spotify.com во него, затворете го, а потоа увезете повторно.",
+  "accountSettingsSpotifyPageRefused": "Spotify ја одби најавата на својата страница: притиснете отвори најава на Spotify за да се обидете повторно или најавете се од компјутер.",
   "accountSettingsSpotifyPaste": "Залепете го овде Client ID на апликацијата и најавете се.",
   "accountSettingsSpotifyPasteSPDCButton": "користи колаче sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "Во алатките за програмери на Вашиот прелистувач на open.spotify.com, копирајте ја вредноста на колачето sp_dc (или заглавие Cookie што содржи sp_dc=…) и залепете ја овде.",

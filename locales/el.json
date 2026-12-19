@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Δεν χρειάζεται εφαρμογή προγραμματιστή ούτε Premium. Πλήρης αναζήτηση, ράφια της Αρχικής του Spotify και όλες οι λίστες αναπαραγωγής· ο ήχος παίζει από το YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc συνεδρία web cookie client id αναγνωριστικό πελάτη προγραμματιστής developer api oauth σύνδεση είσοδος login μέθοδος",
   "accountSettingsSpotifyNoBrowserSession": "Το {browser} δεν έχει συνδεδεμένη συνεδρία Spotify: συνδεθείτε στο open.spotify.com σε αυτό, κλείστε το και κάντε ξανά εισαγωγή.",
+  "accountSettingsSpotifyPageRefused": "Το Spotify απέρριψε τη σύνδεση στη σελίδα του: πατήστε άνοιγμα σύνδεσης Spotify για να δοκιμάσετε ξανά ή συνδεθείτε από έναν υπολογιστή.",
   "accountSettingsSpotifyPaste": "Επικολλήστε εδώ το Client ID της εφαρμογής και συνδεθείτε.",
   "accountSettingsSpotifyPasteSPDCButton": "χρήση cookie sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "Στα εργαλεία προγραμματιστή του προγράμματος περιήγησης, στο open.spotify.com, αντιγράψτε την τιμή του cookie sp_dc (ή μια κεφαλίδα Cookie που περιέχει sp_dc=…) και επικολλήστε την εδώ.",

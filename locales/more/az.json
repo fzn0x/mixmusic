@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Tərtibatçı tətbiqi və ya Premium lazım deyil. Tam axtarış, Spotify'ın ana səhifə rəfləri və bütün pleylistlər; səs YouTube Music vasitəsilə oxudulur.",
   "accountSettingsSpotifyMethodWords": "sp_dc veb sessiya kuki cookie client id müştəri id tərtibatçı developer api oauth giriş daxil ol login üsul",
   "accountSettingsSpotifyNoBrowserSession": "{browser} brauzerində daxil olunmuş Spotify sessiyası yoxdur: orada open.spotify.com'a daxil olun, brauzeri bağlayın, sonra yenidən idxal edin.",
+  "accountSettingsSpotifyPageRefused": "Spotify öz səhifəsindəki girişi rədd etdi: yenidən cəhd etmək üçün Spotify girişini aç düyməsinə basın və ya kompüterdən daxil olun.",
   "accountSettingsSpotifyPaste": "Tətbiqin Client ID-sini bura yapışdırın və daxil olun.",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc kukisini istifadə et",
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com'da brauzerinizin tərtibatçı alətlərində sp_dc kukisinin dəyərini (və ya sp_dc=… olan Cookie başlığını) kopyalayın və bura yapışdırın.",

@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "डेवलपर ऐप या Premium की ज़रूरत नहीं। पूरी सर्च, Spotify होम की शेल्फ़ और सभी प्लेलिस्ट; ऑडियो YouTube Music से चलता है।",
   "accountSettingsSpotifyMethodWords": "sp_dc वेब सेशन सत्र कुकी client id डेवलपर ऐप developer api oauth साइन इन लॉग इन लॉगिन तरीका",
   "accountSettingsSpotifyNoBrowserSession": "{browser} में Spotify का कोई साइन इन किया हुआ सेशन नहीं है: उसमें open.spotify.com में साइन इन करें, उसे बंद करें, फिर दोबारा इंपोर्ट करें।",
+  "accountSettingsSpotifyPageRefused": "Spotify ने अपने पेज पर साइन इन अस्वीकार कर दिया: फिर से कोशिश करने के लिए Spotify साइन इन खोलें दबाएँ, या किसी कंप्यूटर से साइन इन करें।",
   "accountSettingsSpotifyPaste": "ऐप का Client ID यहाँ पेस्ट करें, और साइन इन करें।",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc कुकी इस्तेमाल करें",
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com पर अपने ब्राउज़र के डेवलपर टूल में, अपनी sp_dc कुकी की वैल्यू (या sp_dc=… वाला Cookie हेडर) कॉपी करें और यहाँ पेस्ट करें।",

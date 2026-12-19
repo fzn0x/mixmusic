@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Nav vajadzīga ne izstrādātāju lietotne, ne Premium. Pilna meklēšana, Spotify sākuma plaukti un visi atskaņošanas saraksti; audio skan no YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc tīmekļa sesija sīkfails cookie client id klienta ID izstrādātājs developer api oauth pierakstīšanās pieteikšanās veids metode",
   "accountSettingsSpotifyNoBrowserSession": "Pārlūkā {browser} nav pierakstījušās Spotify sesijas: pieraksties tajā vietnē open.spotify.com, aizver to un importē vēlreiz.",
+  "accountSettingsSpotifyPageRefused": "Spotify noraidīja pierakstīšanos savā lapā: nospied atvērt Spotify pierakstīšanos, lai mēģinātu vēlreiz, vai pieraksties no datora.",
   "accountSettingsSpotifyPaste": "Ielīmē šeit lietotnes Client ID un pieraksties.",
   "accountSettingsSpotifyPasteSPDCButton": "izmantot sīkfailu sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "Vietnē open.spotify.com atver pārlūka izstrādātāja rīkus, nokopē sava sīkfaila sp_dc vērtību (vai galveni Cookie, kurā ir sp_dc=…) un ielīmē to šeit.",

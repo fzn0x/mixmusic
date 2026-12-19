@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Ingen utviklerapp eller Premium trengs. Fullt søk, Spotifys hyller på Hjem og alle spillelister; lyden spilles via YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc nettøkt økt sesjon informasjonskapsel cookie client id klient-id utvikler developer api oauth innlogging pålogging metode",
   "accountSettingsSpotifyNoBrowserSession": "{browser} har ingen innlogget Spotify-økt: logg inn på open.spotify.com i den, lukk den, og importer på nytt.",
+  "accountSettingsSpotifyPageRefused": "Spotify avviste innloggingen på sin side: trykk på åpne Spotify-innlogging for å prøve igjen, eller logg inn fra en datamaskin.",
   "accountSettingsSpotifyPaste": "Lim inn appens Client ID her, og logg inn.",
   "accountSettingsSpotifyPasteSPDCButton": "bruk sp_dc-informasjonskapsel",
   "accountSettingsSpotifyPasteSPDCDesc": "Kopier verdien av sp_dc-informasjonskapselen din (eller en Cookie-header som inneholder sp_dc=…) i nettleserens utviklerverktøy på open.spotify.com, og lim den inn her.",

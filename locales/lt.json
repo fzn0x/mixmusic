@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Nereikia nei kūrėjo programos, nei Premium. Visa paieška, Spotify pradžios lentynos ir visi grojaraščiai; garsas groja per YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc žiniatinklio sesija slapukas cookie kliento id client id kūrėjas kūrėjo programa developer api oauth prisijungimas prisijungti login",
   "accountSettingsSpotifyNoBrowserSession": "Naršyklėje {browser} nėra prisijungusios Spotify sesijos: prisijunkite joje prie open.spotify.com, uždarykite ją ir importuokite dar kartą.",
+  "accountSettingsSpotifyPageRefused": "Spotify atmetė prisijungimą savo puslapyje: paspauskite atidaryti Spotify prisijungimą ir bandykite dar kartą arba prisijunkite iš kompiuterio.",
   "accountSettingsSpotifyPaste": "Čia įklijuokite programos Client ID ir prisijunkite.",
   "accountSettingsSpotifyPasteSPDCButton": "naudoti slapuką sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "Naršyklės kūrėjo įrankiuose svetainėje open.spotify.com nukopijuokite savo slapuko sp_dc reikšmę (arba antraštę Cookie, kurioje yra sp_dc=…) ir įklijuokite ją čia.",

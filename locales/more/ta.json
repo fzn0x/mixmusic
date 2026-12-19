@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "டெவலப்பர் ஆப்ஸோ Premium-ஓ தேவையில்லை. முழுத் தேடல், Spotify முகப்பின் அடுக்குகள், எல்லாப் பிளேலிஸ்ட்களும்; ஆடியோ YouTube Music மூலம் இயங்கும்.",
   "accountSettingsSpotifyMethodWords": "sp_dc வலை அமர்வு குக்கீ client id டெவலப்பர் ஆப்ஸ் developer api oauth உள்நுழைவு லாக் இன் முறை",
   "accountSettingsSpotifyNoBrowserSession": "{browser}-இல் உள்நுழைந்த Spotify அமர்வு இல்லை: அதில் open.spotify.com-இல் உள்நுழைந்து, அதை மூடி, பிறகு மீண்டும் இறக்குமதி செய்யவும்.",
+  "accountSettingsSpotifyPageRefused": "Spotify தனது பக்கத்தில் உள்நுழைவை நிராகரித்தது: மீண்டும் முயல Spotify உள்நுழைவைத் திற என்பதை அழுத்தவும், அல்லது ஒரு கணினியிலிருந்து உள்நுழையவும்.",
   "accountSettingsSpotifyPaste": "ஆப்ஸின் Client ID-ஐ இங்கே ஒட்டி, உள்நுழையவும்.",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc குக்கீயைப் பயன்படுத்து",
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com-இல் உங்கள் உலாவியின் டெவலப்பர் கருவிகளில், உங்கள் sp_dc குக்கீயின் மதிப்பை (அல்லது sp_dc=… உள்ள ஒரு Cookie தலைப்பை) நகலெடுத்து இங்கே ஒட்டவும்.",

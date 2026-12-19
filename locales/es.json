@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "No necesita aplicación de desarrollador ni Premium. Búsqueda completa, secciones de Inicio de Spotify y todas las listas; el audio se reproduce a través de YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc sesión web cookie client id ID de cliente desarrollador developer api oauth iniciar sesión acceder entrar login",
   "accountSettingsSpotifyNoBrowserSession": "{browser} no tiene una sesión iniciada en Spotify: inicia sesión en open.spotify.com en él, ciérralo y vuelve a importar.",
+  "accountSettingsSpotifyPageRefused": "Spotify rechazó el inicio de sesión en su página: pulsa abrir inicio de sesión de Spotify para volver a intentarlo, o inicia sesión desde un equipo.",
   "accountSettingsSpotifyPaste": "Pega aquí el ID de cliente de la aplicación e inicia sesión.",
   "accountSettingsSpotifyPasteSPDCButton": "usar cookie sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "En las herramientas de desarrollo de tu navegador en open.spotify.com, copia el valor de tu cookie sp_dc (o un encabezado Cookie que contenga sp_dc=…) y pégalo aquí.",

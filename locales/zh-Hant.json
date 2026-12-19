@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "不需要開發者應用程式或 Premium。完整搜尋、Spotify 首頁的各個區塊和所有播放清單；音訊透過 YouTube Music 播放。",
   "accountSettingsSpotifyMethodWords": "sp_dc 網頁工作階段 Cookie client id 用戶端 ID 開發者 developer api oauth 登入 登錄 方式",
   "accountSettingsSpotifyNoBrowserSession": "{browser} 中沒有已登入的 Spotify 工作階段：請在其中登入 open.spotify.com，關閉瀏覽器，然後重新匯入。",
+  "accountSettingsSpotifyPageRefused": "Spotify 拒絕了在其頁面上的登入：請按開啟 Spotify 登入重試，或在電腦上登入。",
   "accountSettingsSpotifyPaste": "在這裡貼上應用程式的 Client ID，然後登入。",
   "accountSettingsSpotifyPasteSPDCButton": "使用 sp_dc Cookie",
   "accountSettingsSpotifyPasteSPDCDesc": "在 open.spotify.com 開啟瀏覽器的開發人員工具，複製你的 sp_dc Cookie 值（或包含 sp_dc=… 的 Cookie 標頭），然後貼到這裡。",

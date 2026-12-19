@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Не потрібні ні застосунок розробника, ні Premium. Повний пошук, добірки головної Spotify і всі плейлисти; звук відтворюється через YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc вебсеанс сеанс сесія cookie куки client id розробник застосунок розробника developer api oauth вхід увійти авторизація логін",
   "accountSettingsSpotifyNoBrowserSession": "У {browser} не виконано вхід у Spotify: увійдіть у ньому на open.spotify.com, закрийте його, а тоді імпортуйте знову.",
+  "accountSettingsSpotifyPageRefused": "Spotify відхилив вхід на своїй сторінці: натисніть відкрити вхід у Spotify, щоб спробувати ще раз, або увійдіть з комп'ютера.",
   "accountSettingsSpotifyPaste": "Вставте сюди Client ID застосунку та увійдіть.",
   "accountSettingsSpotifyPasteSPDCButton": "використати cookie sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "В інструментах розробника браузера на open.spotify.com скопіюйте значення файлу cookie sp_dc (або заголовок Cookie, що містить sp_dc=…) і вставте його сюди.",

@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Keine Entwickler-App und kein Premium nötig. Volle Suche, die Regale der Spotify-Startseite und alle Playlists; die Wiedergabe läuft über YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc Web-Sitzung Websitzung Session Cookie Client ID Client-ID Entwickler Developer API OAuth Anmeldung Anmeldemethode Login Einloggen",
   "accountSettingsSpotifyNoBrowserSession": "{browser} hat keine angemeldete Sitzung bei Spotify: Melde dich darin bei open.spotify.com an, schließe ihn und importiere dann erneut.",
+  "accountSettingsSpotifyPageRefused": "Spotify hat die Anmeldung auf seiner Seite abgelehnt: Tippe auf Spotify-Anmeldung öffnen, um es erneut zu versuchen, oder melde dich an einem Computer an.",
   "accountSettingsSpotifyPaste": "Füge hier die Client-ID der App ein und melde dich an.",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc-Cookie verwenden",
   "accountSettingsSpotifyPasteSPDCDesc": "Kopiere in den Entwicklertools deines Browsers auf open.spotify.com den Wert deines sp_dc-Cookies (oder einen Cookie-Header mit sp_dc=…) und füge ihn hier ein.",

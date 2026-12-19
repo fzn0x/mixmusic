@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Hindi kailangan ng developer app o Premium. Buong paghahanap, mga hanay ng Home ng Spotify at lahat ng playlist; pinapatugtog ang audio sa pamamagitan ng YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc web session cookie client id developer api oauth mag-sign in mag-log in login paraan",
   "accountSettingsSpotifyNoBrowserSession": "Walang naka-sign in na Spotify session ang {browser}: mag-sign in sa open.spotify.com doon, isara ito, saka mag-import ulit.",
+  "accountSettingsSpotifyPageRefused": "Tinanggihan ng Spotify ang pag-sign in sa sarili nitong page: pindutin ang buksan ang pag-sign in sa Spotify para subukan ulit, o mag-sign in mula sa isang computer.",
   "accountSettingsSpotifyPaste": "I-paste dito ang Client ID ng app, at mag-sign in.",
   "accountSettingsSpotifyPasteSPDCButton": "gamitin ang sp_dc cookie",
   "accountSettingsSpotifyPasteSPDCDesc": "Sa developer tools ng browser mo sa open.spotify.com, kopyahin ang value ng sp_dc cookie mo (o isang Cookie header na may sp_dc=…) at i-paste ito dito.",

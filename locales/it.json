@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Non servono un’app per sviluppatori né Premium. Ricerca completa, sezioni della home di Spotify e tutte le playlist; l’audio viene riprodotto tramite YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc sessione web cookie client id ID client sviluppatori developer api oauth accesso accedi login",
   "accountSettingsSpotifyNoBrowserSession": "{browser} non ha una sessione di Spotify con accesso eseguito: accedi a open.spotify.com con quel browser, chiudilo, poi importa di nuovo.",
+  "accountSettingsSpotifyPageRefused": "Spotify ha rifiutato l’accesso sulla sua pagina: premi apri l’accesso a Spotify per riprovare, oppure accedi da un computer.",
   "accountSettingsSpotifyPaste": "Incolla qui l’ID client dell’app, poi accedi.",
   "accountSettingsSpotifyPasteSPDCButton": "usa il cookie sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "Negli strumenti per sviluppatori del tuo browser su open.spotify.com, copia il valore del tuo cookie sp_dc (o un’intestazione Cookie che contiene sp_dc=…) e incollalo qui.",

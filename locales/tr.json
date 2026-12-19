@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Geliştirici uygulaması ya da Premium gerekmez. Tam arama, Spotify Ana sayfa rafları ve tüm çalma listeleri; ses YouTube Music'ten çalar.",
   "accountSettingsSpotifyMethodWords": "sp_dc web oturumu oturum çerez cookie client id istemci kimliği geliştirici developer api oauth oturum açma giriş yöntem",
   "accountSettingsSpotifyNoBrowserSession": "{browser} içinde açık bir Spotify oturumu yok: orada open.spotify.com'da oturum açın, tarayıcıyı kapatın, sonra yeniden içe aktarın.",
+  "accountSettingsSpotifyPageRefused": "Spotify, kendi sayfasındaki oturum açmayı reddetti: yeniden denemek için Spotify oturum açma sayfasını aç düğmesine basın veya bir bilgisayardan oturum açın.",
   "accountSettingsSpotifyPaste": "Uygulamanın Client ID'sini buraya yapıştırın ve oturum açın.",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc çerezini kullan",
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com'da tarayıcınızın geliştirici araçlarından sp_dc çerezinizin değerini (ya da sp_dc=… içeren bir Cookie üstbilgisini) kopyalayın ve buraya yapıştırın.",

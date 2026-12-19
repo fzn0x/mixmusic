@@ -122,6 +122,7 @@
   "accountSettingsSpotifyMethodWebDesc": "无需开发者应用或 Premium。完整搜索、Spotify 首页的各个栏目和所有歌单；音频通过 YouTube Music 播放。",
   "accountSettingsSpotifyMethodWords": "sp_dc 网页会话 Cookie client id 客户端 ID 开发者 developer api oauth 登录 登入 方式",
   "accountSettingsSpotifyNoBrowserSession": "{browser} 中没有已登录的 Spotify 会话：请在其中登录 open.spotify.com，关闭浏览器，然后重新导入。",
+  "accountSettingsSpotifyPageRefused": "Spotify 拒绝了在其页面上的登录：请按打开 Spotify 登录重试，或在电脑上登录。",
   "accountSettingsSpotifyPaste": "在此粘贴应用的 Client ID，然后登录。",
   "accountSettingsSpotifyPasteSPDCButton": "使用 sp_dc Cookie",
   "accountSettingsSpotifyPasteSPDCDesc": "在 open.spotify.com 上打开浏览器的开发者工具，复制你的 sp_dc Cookie 值（或包含 sp_dc=… 的 Cookie 标头），然后粘贴到这里。",

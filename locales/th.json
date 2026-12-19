@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "ไม่ต้องใช้แอปนักพัฒนาหรือ Premium ค้นหาได้เต็มรูปแบบ มีแถวต่าง ๆ ในหน้าหลักของ Spotify และเพลย์ลิสต์ทั้งหมด เสียงเล่นผ่าน YouTube Music",
   "accountSettingsSpotifyMethodWords": "sp_dc เซสชันเว็บ คุกกี้ cookie client id ไคลเอนต์ไอดี นักพัฒนา developer api oauth เข้าสู่ระบบ ล็อกอิน วิธี",
   "accountSettingsSpotifyNoBrowserSession": "{browser} ไม่มีเซสชัน Spotify ที่เข้าสู่ระบบไว้: เข้าสู่ระบบ open.spotify.com ในเบราว์เซอร์นั้น ปิดเบราว์เซอร์ แล้วนำเข้าอีกครั้ง",
+  "accountSettingsSpotifyPageRefused": "Spotify ปฏิเสธการเข้าสู่ระบบในหน้าของ Spotify เอง: กด เปิดหน้าเข้าสู่ระบบ Spotify เพื่อลองอีกครั้ง หรือเข้าสู่ระบบจากคอมพิวเตอร์",
   "accountSettingsSpotifyPaste": "วาง Client ID ของแอปที่นี่ แล้วเข้าสู่ระบบ",
   "accountSettingsSpotifyPasteSPDCButton": "ใช้คุกกี้ sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "ในเครื่องมือสำหรับนักพัฒนาของเบราว์เซอร์บน open.spotify.com ให้คัดลอกค่าคุกกี้ sp_dc ของคุณ (หรือส่วนหัวคุกกี้ที่มี sp_dc=…) แล้ววางที่นี่",

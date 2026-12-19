@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "개발자 앱이나 Premium이 필요 없습니다. 전체 검색, Spotify 홈의 추천 목록, 모든 재생목록을 사용할 수 있으며, 오디오는 YouTube Music으로 재생됩니다.",
   "accountSettingsSpotifyMethodWords": "sp_dc 웹 세션 쿠키 cookie 클라이언트 ID client id 개발자 developer api oauth 로그인 사인인 방법",
   "accountSettingsSpotifyNoBrowserSession": "{browser}에 로그인된 Spotify 세션이 없습니다. 해당 브라우저에서 open.spotify.com에 로그인하고 브라우저를 닫은 다음 다시 가져오세요.",
+  "accountSettingsSpotifyPageRefused": "Spotify가 자체 페이지에서의 로그인을 거부했습니다. Spotify 로그인 열기를 눌러 다시 시도하거나 컴퓨터에서 로그인하세요.",
   "accountSettingsSpotifyPaste": "앱의 클라이언트 ID를 여기에 붙여넣고 로그인하세요.",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc 쿠키 사용",
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com에서 브라우저의 개발자 도구를 열고 sp_dc 쿠키 값(또는 sp_dc=…가 포함된 Cookie 헤더)을 복사해 여기에 붙여넣으세요.",

@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "developer အက်ပ် သို့မဟုတ် Premium မလိုပါ။ အပြည့်အစုံ ရှာဖွေမှု၊ Spotify ပင်မ၏ အတန်းများနှင့် ပလေးလစ်အားလုံး။ အသံကို YouTube Music မှတစ်ဆင့် ဖွင့်သည်။",
   "accountSettingsSpotifyMethodWords": "sp_dc ဝဘ်ဆက်ရှင် ကွတ်ကီး cookie client id developer api oauth လက်မှတ်ထိုးဝင် ဝင်ရောက် login နည်းလမ်း",
   "accountSettingsSpotifyNoBrowserSession": "{browser} တွင် လက်မှတ်ထိုးဝင်ထားသော Spotify ဆက်ရှင် မရှိပါ - ၎င်းထဲတွင် open.spotify.com သို့ လက်မှတ်ထိုးဝင်ပါ၊ ၎င်းကို ပိတ်ပါ၊ ထို့နောက် ထပ်မံတင်သွင်းပါ။",
+  "accountSettingsSpotifyPageRefused": "Spotify က ၎င်း၏ စာမျက်နှာပေါ်ရှိ လက်မှတ်ထိုးဝင်မှုကို ငြင်းပယ်ခဲ့သည် - ထပ်စမ်းရန် Spotify လက်မှတ်ထိုးဝင်ရန်ကို ဖွင့်ရန် ကို နှိပ်ပါ သို့မဟုတ် ကွန်ပျူတာမှ လက်မှတ်ထိုးဝင်ပါ။",
   "accountSettingsSpotifyPaste": "အက်ပ်၏ Client ID ကို ဤနေရာတွင် ကူးထည့်ပြီး လက်မှတ်ထိုးဝင်ပါ။",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc ကွတ်ကီးကို အသုံးပြုရန်",
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com ပေါ်ရှိ သင့်ဘရောက်ဇာ၏ developer tools တွင် သင့် sp_dc ကွတ်ကီးတန်ဖိုး (သို့မဟုတ် sp_dc=… ပါသော Cookie header) ကို ကူးယူပြီး ဤနေရာတွင် ကူးထည့်ပါ။",

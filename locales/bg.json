@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Не са нужни приложение за разработчици или Premium. Пълно търсене, рафтовете на Начало в Spotify и всички плейлисти; звукът се пуска през YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc уеб сесия бисквитка cookie client id разработчици приложение за разработчици developer api oauth вход влизане вписване логин",
   "accountSettingsSpotifyNoBrowserSession": "В {browser} няма сесия с влизане в Spotify: влезте в open.spotify.com в него, затворете го, после импортирайте отново.",
+  "accountSettingsSpotifyPageRefused": "Spotify отхвърли входа на своята страница: натиснете отвори вход в Spotify, за да опитате отново, или влезте от компютър.",
   "accountSettingsSpotifyPaste": "Поставете тук Client ID на приложението и влезте.",
   "accountSettingsSpotifyPasteSPDCButton": "използвай бисквитка sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "В инструментите за разработчици на браузъра Ви на open.spotify.com копирайте стойността на бисквитката sp_dc (или заглавка Cookie, съдържаща sp_dc=…) и я поставете тук.",

@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Nuk nevojitet aplikacion zhvilluesi as Premium. Kërkim i plotë, raftet e Kryefaqes së Spotify dhe të gjitha listat e dëgjimit; audioja luhet nga YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc sesion uebi sesion cookie client id ID e klientit zhvillues developer api oauth hyrje identifikim login mënyrë metodë",
   "accountSettingsSpotifyNoBrowserSession": "{browser} nuk ka sesion Spotify me hyrje: hyni në open.spotify.com në të, mbylleni, pastaj importoni sërish.",
+  "accountSettingsSpotifyPageRefused": "Spotify e refuzoi hyrjen në faqen e vet: shtypni hap hyrjen në Spotify për të provuar sërish, ose hyni nga një kompjuter.",
   "accountSettingsSpotifyPaste": "Ngjitni këtu Client ID të aplikacionit, dhe hyni.",
   "accountSettingsSpotifyPasteSPDCButton": "përdor cookie-n sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "Në mjetet e zhvilluesit të shfletuesit, te open.spotify.com, kopjoni vlerën e cookie-t tuaj sp_dc (ose një kreu Cookie që përmban sp_dc=…) dhe ngjiteni këtu.",

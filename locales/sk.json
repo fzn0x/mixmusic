@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Netreba aplikáciu pre vývojárov ani Premium. Úplné vyhľadávanie, sekcie domovskej stránky Spotify a všetky zoznamy skladieb; zvuk sa prehráva cez YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc webová relácia session súbor cookie cookies id klienta client id vývojár aplikácia pre vývojárov developer api oauth prihlásenie prihlásiť sa login",
   "accountSettingsSpotifyNoBrowserSession": "{browser} nemá prihlásenú reláciu Spotify: prihláste sa v ňom do open.spotify.com, zatvorte ho a potom importujte znova.",
+  "accountSettingsSpotifyPageRefused": "Spotify odmietol prihlásenie na svojej stránke: stlačte otvoriť prihlásenie do Spotify a skúste to znova, alebo sa prihláste z počítača.",
   "accountSettingsSpotifyPaste": "Sem vložte ID klienta aplikácie a prihláste sa.",
   "accountSettingsSpotifyPasteSPDCButton": "použiť súbor cookie sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "V nástrojoch pre vývojárov prehliadača na open.spotify.com skopírujte hodnotu súboru cookie sp_dc (alebo hlavičku Cookie obsahujúcu sp_dc=…) a vložte ju sem.",

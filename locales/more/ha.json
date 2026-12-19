@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Ba a buƙatar manhajar masu haɓaka ko Premium. Cikakken bincike, layukan shafin gida na Spotify da dukkan jerin waƙoƙi; sauti yana kunnawa ta YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc zaman yanar gizo kuki cookie client id masu haɓaka developer api oauth shiga login hanya",
   "accountSettingsSpotifyNoBrowserSession": "{browser} ba ta da zaman Spotify da aka shiga: shiga open.spotify.com a cikinta, rufe ta, sannan ka sake shigo da.",
+  "accountSettingsSpotifyPageRefused": "Spotify ya ƙi shigar da aka yi a shafinsa: danna buɗe shiga Spotify don sake gwadawa, ko ka shiga daga kwamfuta.",
   "accountSettingsSpotifyPaste": "Liƙa Client ID na manhajar a nan, sannan ka shiga.",
   "accountSettingsSpotifyPasteSPDCButton": "yi amfani da kukin sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "A kayan aikin masu haɓakawa na burauzarka a open.spotify.com, kwafi ƙimar kukin sp_dc ɗinka (ko kanun Cookie mai ɗauke da sp_dc=…) ka liƙa a nan.",

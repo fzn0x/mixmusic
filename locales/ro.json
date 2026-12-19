@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Nu e nevoie de aplicație pentru dezvoltatori sau de Premium. Căutare completă, rafturile paginii Acasă din Spotify și toate playlisturile; sunetul se redă prin YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc sesiune web cookie client id ID client dezvoltator developer api oauth conectare autentificare logare login",
   "accountSettingsSpotifyNoBrowserSession": "{browser} nu are nicio sesiune Spotify conectată: conectează-te la open.spotify.com în el, închide-l, apoi importă din nou.",
+  "accountSettingsSpotifyPageRefused": "Spotify a respins conectarea pe pagina sa: apasă deschide conectarea la Spotify pentru a încerca din nou sau conectează-te de pe un computer.",
   "accountSettingsSpotifyPaste": "Lipește aici Client ID-ul aplicației, apoi conectează-te.",
   "accountSettingsSpotifyPasteSPDCButton": "folosește cookie-ul sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "În instrumentele pentru dezvoltatori ale browserului, pe open.spotify.com, copiază valoarea cookie-ului sp_dc (sau un antet Cookie care conține sp_dc=…) și lipește-o aici.",

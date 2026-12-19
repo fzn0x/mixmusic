@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "ਡਿਵੈਲਪਰ ਐਪ ਜਾਂ Premium ਦੀ ਲੋੜ ਨਹੀਂ। ਪੂਰੀ ਖੋਜ, Spotify ਹੋਮ ਦੀਆਂ ਸ਼ੈਲਫ਼ਾਂ ਅਤੇ ਸਾਰੀਆਂ ਪਲੇਲਿਸਟਾਂ; ਆਡੀਓ YouTube Music ਰਾਹੀਂ ਚੱਲਦਾ ਹੈ।",
   "accountSettingsSpotifyMethodWords": "sp_dc ਵੈੱਬ ਸੈਸ਼ਨ ਕੂਕੀ client id ਡਿਵੈਲਪਰ ਐਪ developer api oauth ਸਾਈਨ ਇਨ ਲੌਗ ਇਨ ਲੌਗਇਨ ਤਰੀਕਾ",
   "accountSettingsSpotifyNoBrowserSession": "{browser} ਵਿੱਚ Spotify ਦਾ ਕੋਈ ਸਾਈਨ ਇਨ ਕੀਤਾ ਸੈਸ਼ਨ ਨਹੀਂ ਹੈ: ਉਸ ਵਿੱਚ open.spotify.com ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰੋ, ਉਸਨੂੰ ਬੰਦ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਇੰਪੋਰਟ ਕਰੋ।",
+  "accountSettingsSpotifyPageRefused": "Spotify ਨੇ ਆਪਣੇ ਪੰਨੇ 'ਤੇ ਸਾਈਨ ਇਨ ਨਾਮਨਜ਼ੂਰ ਕੀਤਾ: ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ Spotify ਸਾਈਨ ਇਨ ਖੋਲ੍ਹੋ ਦਬਾਓ, ਜਾਂ ਕਿਸੇ ਕੰਪਿਊਟਰ ਤੋਂ ਸਾਈਨ ਇਨ ਕਰੋ।",
   "accountSettingsSpotifyPaste": "ਐਪ ਦੀ Client ID ਇੱਥੇ ਪੇਸਟ ਕਰੋ, ਅਤੇ ਸਾਈਨ ਇਨ ਕਰੋ।",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc ਕੂਕੀ ਵਰਤੋ",
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com ਉੱਤੇ ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਦੇ ਡਿਵੈਲਪਰ ਟੂਲ ਵਿੱਚ, ਆਪਣੀ sp_dc ਕੂਕੀ ਦਾ ਮੁੱਲ (ਜਾਂ sp_dc=… ਵਾਲਾ Cookie ਹੈਡਰ) ਕਾਪੀ ਕਰੋ ਅਤੇ ਇੱਥੇ ਪੇਸਟ ਕਰੋ।",

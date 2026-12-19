@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Әзірлеуші қолданбасы немесе Premium керек емес. Толық іздеу, Spotify басты бетінің сөрелері және барлық ойнату тізімдері; дыбыс YouTube Music арқылы ойналады.",
   "accountSettingsSpotifyMethodWords": "sp_dc веб-сеанс сессия cookie client id әзірлеуші developer api oauth кіру логин әдіс",
   "accountSettingsSpotifyNoBrowserSession": "{browser} браузерінде Spotify-ға кірген сеанс жоқ: онда open.spotify.com сайтына кіріп, оны жабыңыз, содан кейін қайта импорттаңыз.",
+  "accountSettingsSpotifyPageRefused": "Spotify өз бетіндегі кіруді қабылдамады: қайта көру үшін Spotify-ға кіруді ашу түймесін басыңыз немесе компьютерден кіріңіз.",
   "accountSettingsSpotifyPaste": "Қолданбаның Client ID мәнін осында қойып, кіріңіз.",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc cookie файлын пайдалану",
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com сайтында браузеріңіздің әзірлеуші құралдарынан sp_dc cookie мәнін (немесе sp_dc=… бар Cookie тақырыбын) көшіріп, осында қойыңыз.",

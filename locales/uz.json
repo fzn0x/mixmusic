@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Dasturchi ilovasi yoki Premium kerak emas. Toʻliq qidiruv, Spotify bosh sahifasi javonlari va barcha pleylistlar; audio YouTube Music orqali ijro etiladi.",
   "accountSettingsSpotifyMethodWords": "sp_dc veb seans sessiya cookie client id dasturchi developer api oauth kirish login usul",
   "accountSettingsSpotifyNoBrowserSession": "{browser} brauzerida Spotify hisobiga kirilgan seans yoʻq: unda open.spotify.com-ga kiring, uni yoping, soʻng qayta import qiling.",
+  "accountSettingsSpotifyPageRefused": "Spotify o‘z sahifasidagi kirishni rad etdi: qayta urinish uchun Spotify kirishini ochish tugmasini bosing yoki kompyuterdan kiring.",
   "accountSettingsSpotifyPaste": "Ilovaning Client ID-sini shu yerga joylang va kiring.",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc cookie-dan foydalanish",
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com sahifasida brauzeringizning dasturchi vositalarida sp_dc cookie qiymatini (yoki sp_dc=… boʻlgan Cookie sarlavhasini) nusxalang va shu yerga joylang.",

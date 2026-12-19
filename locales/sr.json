@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Нису потребни апликација за програмере ни Premium. Потпуна претрага, полице Spotify почетне и све плејлисте; звук се пушта преко YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc веб сесија cookie колачић client id програмер апликација за програмере developer api oauth пријава пријави се логовање",
   "accountSettingsSpotifyNoBrowserSession": "{browser} нема пријављену Spotify сесију: пријавите се у њему на open.spotify.com, затворите га, па поново увезите.",
+  "accountSettingsSpotifyPageRefused": "Spotify је одбио пријаву на својој страници: притисните отвори пријаву на Spotify да покушате поново или се пријавите са рачунара.",
   "accountSettingsSpotifyPaste": "Налепите Client ID апликације овде и пријавите се.",
   "accountSettingsSpotifyPasteSPDCButton": "користи sp_dc cookie",
   "accountSettingsSpotifyPasteSPDCDesc": "У алаткама за програмере вашег прегледача на open.spotify.com копирајте вредност свог sp_dc cookie-ја (или заглавље Cookie које садржи sp_dc=…) и налепите је овде.",

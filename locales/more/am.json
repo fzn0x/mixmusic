@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "የገንቢ መተግበሪያ ወይም Premium አያስፈልግም። ሙሉ ፍለጋ፣ የSpotify መነሻ ረድፎችና ሁሉም ፕሌይሊስቶች፤ ድምፁ በYouTube Music በኩል ይጫወታል።",
   "accountSettingsSpotifyMethodWords": "sp_dc የድር ክፍለ ጊዜ ኩኪ cookie client id ገንቢ developer api oauth መግቢያ ግባ login ዘዴ",
   "accountSettingsSpotifyNoBrowserSession": "{browser} የገባ የSpotify ክፍለ ጊዜ የለውም፦ በእሱ ውስጥ ወደ open.spotify.com ይግቡ፣ ይዝጉት፣ ከዚያ እንደገና ያስመጡ።",
+  "accountSettingsSpotifyPageRefused": "Spotify በገጹ ላይ የተደረገውን መግቢያ አልተቀበለም፦ እንደገና ለመሞከር የSpotify መግቢያ ክፈት ይጫኑ፣ ወይም ከኮምፒውተር ይግቡ።",
   "accountSettingsSpotifyPaste": "የመተግበሪያውን Client ID እዚህ ይለጥፉና ይግቡ።",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc ኩኪ ተጠቀም",
   "accountSettingsSpotifyPasteSPDCDesc": "በopen.spotify.com ላይ በብሮውዘርዎ የገንቢ መሣሪያዎች ውስጥ የsp_dc ኩኪዎን እሴት (ወይም sp_dc=… የያዘ የCookie ራስጌ) ይቅዱና እዚህ ይለጥፉት።",

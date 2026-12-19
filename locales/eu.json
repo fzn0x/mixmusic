@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Ez da garatzaile-aplikaziorik ez Premium behar. Bilaketa osoa, Spotify-ren hasierako apalak eta erreprodukzio-zerrenda guztiak; audioa YouTube Music bidez erreproduzitzen da.",
   "accountSettingsSpotifyMethodWords": "sp_dc web saioa cookiea cookie client id Bezero IDa garatzailea developer api oauth saio-hasiera hasi saioa sartu login",
   "accountSettingsSpotifyNoBrowserSession": "{browser} nabigatzaileak ez du Spotify-n saiorik hasita: hasi saioa open.spotify.com-en bertan, itxi, eta inportatu berriro.",
+  "accountSettingsSpotifyPageRefused": "Spotify-k bere orrian saio-hasiera baztertu du: sakatu ireki Spotify-ren saio-hasiera berriro saiatzeko, edo hasi saioa ordenagailu batetik.",
   "accountSettingsSpotifyPaste": "Itsatsi hemen aplikazioaren Client ID-a, eta hasi saioa.",
   "accountSettingsSpotifyPasteSPDCButton": "erabili sp_dc cookiea",
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com-en, zure nabigatzailearen garatzailearen tresnetan, kopiatu zure sp_dc cookiearen balioa (edo sp_dc=… duen Cookie goiburu bat) eta itsatsi hemen.",

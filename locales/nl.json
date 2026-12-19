@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Geen ontwikkelaarsapp of Premium nodig. Volledig zoeken, de rijen van Start van Spotify en alle afspeellijsten; de audio speelt af via YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc websessie sessie cookie client id Client-ID ontwikkelaar developer api oauth inloggen aanmelden login",
   "accountSettingsSpotifyNoBrowserSession": "{browser} heeft geen ingelogde Spotify-sessie: log daarin in bij open.spotify.com, sluit de browser en importeer opnieuw.",
+  "accountSettingsSpotifyPageRefused": "Spotify heeft het inloggen op zijn pagina geweigerd: druk op Spotify-login openen om het opnieuw te proberen, of log in vanaf een computer.",
   "accountSettingsSpotifyPaste": "Plak het Client-ID van de app hier en log in.",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc-cookie gebruiken",
   "accountSettingsSpotifyPasteSPDCDesc": "Kopieer in de ontwikkelaarstools van je browser op open.spotify.com de waarde van je sp_dc-cookie (of een Cookie-header met sp_dc=…) en plak die hier.",

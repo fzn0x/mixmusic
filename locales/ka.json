@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "დეველოპერის აპი ან Premium არ არის საჭირო. სრული ძიება, Spotify-ის მთავარი გვერდის თაროები და ყველა დასაკრავი სია; აუდიო YouTube Music-ით უკრავს.",
   "accountSettingsSpotifyMethodWords": "sp_dc ვებ-სესია სესია ქუქი cookie client id დეველოპერი developer api oauth შესვლა ავტორიზაცია მეთოდი",
   "accountSettingsSpotifyNoBrowserSession": "{browser}-ში Spotify-ის აქტიური სესია არ არის: შედით მასში open.spotify.com-ზე, დახურეთ და ხელახლა გააკეთეთ იმპორტი.",
+  "accountSettingsSpotifyPageRefused": "Spotify-მა უარყო შესვლა თავის გვერდზე: ხელახლა საცდელად დააჭირეთ Spotify-ში შესვლის გახსნა-ს, ან შედით კომპიუტერიდან.",
   "accountSettingsSpotifyPaste": "ჩასვით აქ აპის Client ID და შედით.",
   "accountSettingsSpotifyPasteSPDCButton": "sp_dc ქუქის გამოყენება",
   "accountSettingsSpotifyPasteSPDCDesc": "open.spotify.com-ზე თქვენი ბრაუზერის დეველოპერის ხელსაწყოებში დააკოპირეთ sp_dc ქუქის მნიშვნელობა (ან Cookie სათაური, რომელიც sp_dc=…-ს შეიცავს) და ჩასვით აქ.",

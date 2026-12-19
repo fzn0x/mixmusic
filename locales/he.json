@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "אין צורך באפליקציית מפתחים או ב-Premium. חיפוש מלא, המדפים של דף הבית ב-Spotify וכל רשימות ההשמעה; השמע מושמע דרך YouTube Music.",
   "accountSettingsSpotifyMethodWords": "sp_dc הפעלת אינטרנט סשן עוגייה cookie client id מפתחים developer api oauth התחברות כניסה",
   "accountSettingsSpotifyNoBrowserSession": "ב-{browser} אין הפעלה מחוברת של Spotify: יש להתחבר בו ל-open.spotify.com, לסגור אותו ולייבא שוב.",
+  "accountSettingsSpotifyPageRefused": "Spotify דחתה את ההתחברות בדף שלה: יש ללחוץ על פתיחת ההתחברות ל-Spotify כדי לנסות שוב, או להתחבר ממחשב.",
   "accountSettingsSpotifyPaste": "יש להדביק כאן את ה-Client ID של האפליקציה ולהתחבר.",
   "accountSettingsSpotifyPasteSPDCButton": "שימוש בעוגיית sp_dc",
   "accountSettingsSpotifyPasteSPDCDesc": "בכלי המפתחים של הדפדפן ב-open.spotify.com, יש להעתיק את הערך של עוגיית sp_dc (או כותרת Cookie שמכילה sp_dc=…) ולהדביק אותו כאן.",

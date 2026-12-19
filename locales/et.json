@@ -120,6 +120,7 @@
   "accountSettingsSpotifyMethodWebDesc": "Arendajarakendust ega Premiumit pole vaja. Täielik otsing, Spotify avalehe riiulid ja kõik esitusloendid; heli mängib YouTube Music-ist.",
   "accountSettingsSpotifyMethodWords": "sp_dc veebiseanss seanss küpsis cookie client id kliendi ID arendaja developer api oauth sisselogimine viis meetod",
   "accountSettingsSpotifyNoBrowserSession": "Brauseris {browser} pole sisse logitud Spotify seanssi: logi selles open.spotify.com-i sisse, sulge see ja impordi uuesti.",
+  "accountSettingsSpotifyPageRefused": "Spotify lükkas oma lehel sisselogimise tagasi: vajuta ava Spotify sisselogimine, et uuesti proovida, või logi sisse arvutist.",
   "accountSettingsSpotifyPaste": "Kleebi rakenduse Client ID siia ja logi sisse.",
   "accountSettingsSpotifyPasteSPDCButton": "kasuta sp_dc küpsist",
   "accountSettingsSpotifyPasteSPDCDesc": "Kopeeri open.spotify.com-is brauseri arendaja tööriistadest oma sp_dc küpsise väärtus (või Cookie päis, milles on sp_dc=…) ja kleebi see siia.",

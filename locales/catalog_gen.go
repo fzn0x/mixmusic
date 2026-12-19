@@ -20836,20 +20836,44 @@ func (msgs Messages) ErrorStreamBadVideoID() string {
 	return Catalog.Format(msgs.locale, "errorStreamBadVideoID", nil)
 }
 
-// ErrorStreamBot says "YouTube asks to confirm this is not a bot; try again in a while"
+// ErrorStreamBot says "YouTube asks to confirm this is not a bot: sign in to YouTube Music in Settings › Accounts and turn on Play audio a…"
 // in the language the app shows.
 //
-// Why a track's audio wasn't found, as a toast or inside a message that
-// leads it, as playerCouldntPlay.
+// Why a track's audio wasn't found on a computer, as a toast or inside a
+// message that leads it, as playerCouldntPlay. Name Play audio as your
+// account as audioAsAccountTitle does, Settings › Playback › Tools as
+// errorStreamAccountNoTools does, and keep yt-dlp.
 func ErrorStreamBot() string { return In(i18n.Locale()).ErrorStreamBot() }
 
-// ErrorStreamBot says "YouTube asks to confirm this is not a bot; try again in a while"
+// ErrorStreamBot says "YouTube asks to confirm this is not a bot: sign in to YouTube Music in Settings › Accounts and turn on Play audio a…"
 // in the language of msgs.
 //
-// Why a track's audio wasn't found, as a toast or inside a message that
-// leads it, as playerCouldntPlay.
+// Why a track's audio wasn't found on a computer, as a toast or inside a
+// message that leads it, as playerCouldntPlay. Name Play audio as your
+// account as audioAsAccountTitle does, Settings › Playback › Tools as
+// errorStreamAccountNoTools does, and keep yt-dlp.
 func (msgs Messages) ErrorStreamBot() string {
 	return Catalog.Format(msgs.locale, "errorStreamBot", nil)
+}
+
+// ErrorStreamBotDevice says "YouTube asks to confirm this is not a bot: wait a while, change network or turn off a VPN"
+// in the language the app shows.
+//
+// Why a track's audio wasn't found on a phone, a tablet or a TV, as a toast
+// or inside a message that leads it, as playerCouldntPlay, as
+// errorStreamBot is on a computer. Phones have no yt-dlp or Play audio as
+// your account.
+func ErrorStreamBotDevice() string { return In(i18n.Locale()).ErrorStreamBotDevice() }
+
+// ErrorStreamBotDevice says "YouTube asks to confirm this is not a bot: wait a while, change network or turn off a VPN"
+// in the language of msgs.
+//
+// Why a track's audio wasn't found on a phone, a tablet or a TV, as a toast
+// or inside a message that leads it, as playerCouldntPlay, as
+// errorStreamBot is on a computer. Phones have no yt-dlp or Play audio as
+// your account.
+func (msgs Messages) ErrorStreamBotDevice() string {
+	return Catalog.Format(msgs.locale, "errorStreamBotDevice", nil)
 }
 
 // ErrorStreamCountry says "this track is not available in your country"
@@ -22638,6 +22662,88 @@ func ExportingTracksTo(count int, dir string) string {
 // title instead.
 func (msgs Messages) ExportingTracksTo(count int, dir string) string {
 	return Catalog.Format(msgs.locale, "exportingTracksTo", map[string]any{"count": count, "dir": dir})
+}
+
+// FailureBotAsAccount says "Turn on Play audio as your account in Settings › Playback for sign-in prompts."
+// in the language the app shows.
+//
+// Bullet under failureBotTryTitle in the failure details dialog on a
+// computer. Name Play audio as your account as audioAsAccountTitle does.
+func FailureBotAsAccount() string { return In(i18n.Locale()).FailureBotAsAccount() }
+
+// FailureBotAsAccount says "Turn on Play audio as your account in Settings › Playback for sign-in prompts."
+// in the language of msgs.
+//
+// Bullet under failureBotTryTitle in the failure details dialog on a
+// computer. Name Play audio as your account as audioAsAccountTitle does.
+func (msgs Messages) FailureBotAsAccount() string {
+	return Catalog.Format(msgs.locale, "failureBotAsAccount", nil)
+}
+
+// FailureBotNetwork says "Wait a while, change network or turn off a VPN."
+// in the language the app shows.
+//
+// Bullet under failureBotTryTitle in the failure details dialog on every
+// device.
+func FailureBotNetwork() string { return In(i18n.Locale()).FailureBotNetwork() }
+
+// FailureBotNetwork says "Wait a while, change network or turn off a VPN."
+// in the language of msgs.
+//
+// Bullet under failureBotTryTitle in the failure details dialog on every
+// device.
+func (msgs Messages) FailureBotNetwork() string {
+	return Catalog.Format(msgs.locale, "failureBotNetwork", nil)
+}
+
+// FailureBotSignIn says "Sign in to YouTube Music in Settings › Accounts."
+// in the language the app shows.
+//
+// Bullet under failureBotTryTitle in the failure details dialog on a
+// computer.
+func FailureBotSignIn() string { return In(i18n.Locale()).FailureBotSignIn() }
+
+// FailureBotSignIn says "Sign in to YouTube Music in Settings › Accounts."
+// in the language of msgs.
+//
+// Bullet under failureBotTryTitle in the failure details dialog on a
+// computer.
+func (msgs Messages) FailureBotSignIn() string {
+	return Catalog.Format(msgs.locale, "failureBotSignIn", nil)
+}
+
+// FailureBotTryTitle says "What to try"
+// in the language the app shows.
+//
+// Heading in the failure details dialog above the steps to try after a
+// YouTube bot check.
+func FailureBotTryTitle() string { return In(i18n.Locale()).FailureBotTryTitle() }
+
+// FailureBotTryTitle says "What to try"
+// in the language of msgs.
+//
+// Heading in the failure details dialog above the steps to try after a
+// YouTube bot check.
+func (msgs Messages) FailureBotTryTitle() string {
+	return Catalog.Format(msgs.locale, "failureBotTryTitle", nil)
+}
+
+// FailureBotUpdateYTDLP says "Update yt-dlp in Settings › Playback › Tools."
+// in the language the app shows.
+//
+// Bullet under failureBotTryTitle in the failure details dialog on a
+// computer. Keep yt-dlp and name Settings › Playback › Tools as
+// errorStreamAccountNoTools does.
+func FailureBotUpdateYTDLP() string { return In(i18n.Locale()).FailureBotUpdateYTDLP() }
+
+// FailureBotUpdateYTDLP says "Update yt-dlp in Settings › Playback › Tools."
+// in the language of msgs.
+//
+// Bullet under failureBotTryTitle in the failure details dialog on a
+// computer. Keep yt-dlp and name Settings › Playback › Tools as
+// errorStreamAccountNoTools does.
+func (msgs Messages) FailureBotUpdateYTDLP() string {
+	return Catalog.Format(msgs.locale, "failureBotUpdateYTDLP", nil)
 }
 
 // FailureClose says "close"

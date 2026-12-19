@@ -351,3 +351,39 @@ func lyricsTrackKey(t media.Track) string {
 	}
 	return t.ID
 }
+
+// radioNav is the entry of Radio in the navigation of a phone, a tablet and
+// a TV: the rail of a tablet's or a TV's window, and the More page of a
+// phone's. A computer's rail keeps its entries, and reaches Radio from
+// Library, the command palette and Library › Radio.
+var radioNav = navItem{"radio", locales.RadioTitle, "radio", radioPagePath}
+
+// radioTile opens the Radio page, beside the mixes' tiles, as New mix's tile
+// and Import a playlist's do.
+func (s *shell) radioTile(c *ui.Context) {
+	k := &s.lk
+	t := s.buttonBase(c.Key("radio-tile")).Width(k.tileWidth()).Shrink(0).Column().AlignItems(ui.Start).
+		Label(locales.RadioTitle()).Cursor(ui.CursorPointer)
+	if t.Clicked() {
+		s.navigate(radioPagePath)
+	}
+	if !k.cards {
+		t.Height(k.tileWidth()).Justify(ui.SpaceBetween).Padding(16).Background(k.tile(1)).Radius(k.radius).Children(func() {
+			ui.Text(c, k.words(locales.RadioTitle())).FontSize(k.size(1.5)).FontWeight(k.titleWeight()).Font(k.display).TextColor(k.tileText)
+		})
+		return
+	}
+	fill := k.surface
+	if t.Hovered() {
+		fill = k.surface2
+	}
+	pad := k.cardPad()
+	t.Gap(8).Padding(pad, pad, pad+4).Radius(k.radiusSm + pad).Background(fill).Children(func() {
+		ui.Box(c).Size(k.cover, k.cover).Radius(k.radiusSm).Background(k.tile(1)).Center().Children(func() {
+			ui.Icon(c, icon("radio")).FontSize(k.cover / 4).TextColor(k.tileText)
+		})
+		ui.Column(c).Width(k.cover).Gap(2).Children(func() {
+			k.labelWeight(ui.Text(c, locales.RadioTitle()).FontSize(k.bodySize()).SingleLine())
+		})
+	})
+}

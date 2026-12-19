@@ -292,3 +292,42 @@ func TestTranslationsOfAStationAreKeptBySong(t *testing.T) {
 		t.Error("a song's translation key changed")
 	}
 }
+
+// TestRadioIsReachedOnEachDevice tells where Radio lives: a computer's rail
+// keeps its entries and has Radio in Library › Mixes, a tablet's or a TV's
+// rail lists it, and so does a phone's More page (#924).
+func TestRadioIsReachedOnEachDevice(t *testing.T) {
+	ids := func(s *shell) (out []string) {
+		for _, n := range s.navShown() {
+			out = append(out, n.id)
+		}
+		return out
+	}
+	s := radioShell(t)
+	if slices.Contains(ids(s), "radio") {
+		t.Errorf("a computer's rail has Radio: %v", ids(s))
+	}
+	tt := testerOf(t, s, 1280, 1000)
+	show(s, tt, "/library/mixes")
+	if err := tt.Click(s.lk.words(locales.RadioTitle())); err != nil {
+		t.Fatalf("no Radio tile among the mixes: %v", err)
+	}
+	s.drain()
+	if s.router.Path() != radioPagePath {
+		t.Errorf("the tile opened %s", s.router.Path())
+	}
+
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	tv := radioShell(t)
+	if !slices.Contains(ids(tv), "radio") {
+		t.Errorf("a tablet's or a TV's rail lacks Radio: %v", ids(tv))
+	}
+	found := false
+	for _, n := range tv.morePages() {
+		found = found || n.id == "radio"
+	}
+	if !found {
+		t.Error("the More page lacks Radio")
+	}
+}

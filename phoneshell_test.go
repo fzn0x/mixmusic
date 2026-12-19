@@ -122,7 +122,7 @@ func TestPhoneTabs(t *testing.T) {
 		if s.router.Path() != morePath || s.phone.tab != 3 {
 			t.Fatalf("%dx%d: More's tab went to %q, tab %d", w, h, s.router.Path(), s.phone.tab)
 		}
-		for _, page := range []string{"explore", "radio", "podcasts", "stats", "marketplace", "settings"} {
+		for _, page := range []string{"explore", "podcasts", "stats", "marketplace", "settings"} {
 			if _, ok := tt.Find(page); !ok {
 				t.Errorf("%dx%d: More has no %s: %q", w, h, page, tt.Texts())
 			}
@@ -155,11 +155,11 @@ func TestPhoneMorePages(t *testing.T) {
 		return out
 	}
 	s.set.YouTubeMusicOn = true
-	if got, want := ids(), []string{"explore", "radio", "podcasts", "stats", "marketplace", "remote", "settings"}; !slices.Equal(got, want) {
+	if got, want := ids(), []string{"explore", "podcasts", "stats", "marketplace", "remote", "settings"}; !slices.Equal(got, want) {
 		t.Errorf("More lists %q, want %q", got, want)
 	}
 	s.set.YouTubeMusicOn = false
-	if got, want := ids(), []string{"radio", "podcasts", "stats", "marketplace", "remote", "settings"}; !slices.Equal(got, want) {
+	if got, want := ids(), []string{"podcasts", "stats", "marketplace", "remote", "settings"}; !slices.Equal(got, want) {
 		t.Errorf("without YouTube Music, More lists %q, want %q", got, want)
 	}
 }

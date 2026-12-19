@@ -190,7 +190,9 @@ func (s *shell) dislikedSongs(c *ui.Context, disliked []media.Track) {
 // layout, and in the layouts of cards a card as the mixes' beside it, a
 // plus where their covers are. It returns whether it was clicked.
 func (s *shell) newMixTile(c *ui.Context) bool {
-	// Import a playlist goes beside it (playlistimport.go).
+	// Import a playlist goes beside it (playlistimport.go), and Radio
+	// after it (radio.go).
+	defer s.radioTile(c)
 	defer s.importTile(c)
 	k := &s.lk
 	about := k.sentence(locales.LibraryNewMixAbout())

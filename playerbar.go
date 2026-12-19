@@ -253,6 +253,11 @@ func (s *shell) restoreLiked(t media.Track) {
 	}()
 }
 
+// dislikeBeside runs the work of a dislike beside the main thread: the
+// library keeps it, and YouTube Music hears of it. A test runs it at once,
+// before setDisliked goes on, as a busy computer can.
+var dislikeBeside = func(work func()) { go work() }
+
 // setDisliked dislikes a track or no longer. The player hears of it at
 // once, and moves on from the track if it plays, while the settings skip
 // disliked songs; the library keeps it, and YouTube Music hears of it,
@@ -273,7 +278,7 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 		again.Added = s.svc.Collection.LikedTime(t.ID)
 	}
 	s.p.Disliked(t.ID, on)
-	go func() {
+	dislikeBeside(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		err := s.svc.Collection.SetDisliked(ctx, t, on)
@@ -284,7 +289,7 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 				s.notes = append(s.notes, noticeOf(err))
 			}
 		})
-	}()
+	})
 	if !on {
 		return
 	}

@@ -10,6 +10,23 @@ import (
 // through one of its copies, and taken back, is liked at the time it was.
 // It runs the dislike beside the toast's undo, for -race.
 func TestUndoOfADislikeKeepsTheTimeOfTheLike(t *testing.T) {
+	undoOfADislike(t)
+}
+
+// TestUndoOfADislikeKeptFirst runs the dislike at once, as a busy computer
+// can: the library takes the like back before setDisliked goes on to its
+// toast. The undo still likes the song again, at the time it was liked.
+func TestUndoOfADislikeKeptFirst(t *testing.T) {
+	old := dislikeBeside
+	dislikeBeside = func(work func()) { work() }
+	t.Cleanup(func() { dislikeBeside = old })
+	undoOfADislike(t)
+}
+
+// undoOfADislike likes a song through one of its copies, dislikes it, and
+// takes the dislike back with the toast's undo.
+func undoOfADislike(t *testing.T) {
+	t.Helper()
 	s, _ := copiesShell(t)
 	song := kitesSong(t, s)
 	if len(song.Copies) != 2 {

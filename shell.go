@@ -18,7 +18,7 @@ func (s *shell) view(c *ui.Context) {
 	s.moving.frameAt = s.moving.clock()
 	s.shelfMore.focusFrame()
 	s.st = s.p.State()
-	s.seekFrame(c)
+	s.seekFrame()
 	s.startPage()
 	s.kept = s.svc.Downloads.Snapshot()
 	s.cacheSnap = s.svc.System.CacheSnapshot()

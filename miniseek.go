@@ -40,17 +40,10 @@ func (s *shell) miniSeek(c *ui.Context, w float32) {
 	seek := ui.SliderBase(c.Key("mini-seek"), &s.seekTo, 0, hi).Absolute().Left(0).Bottom(0).Size(w, miniSeekRoom).
 		Label(locales.PlayerSeek()).Value(locales.MiniSeekValue(clock(at), clockLength(dur))).Disabled(s.st.Loading).Cursor(ui.CursorPointer)
 	_, _, held := seek.Dragged()
-	// The main window's seek bars share the seek: the one pressed holds it
-	// (ownSeek).
-	switch h := ui.Local(seek, "hold", func() seekHold { return seekHold{} }); {
-	case s.ownSeek(c, h, held) && held:
-		s.seeking = true
-	case s.seekBy == h:
-		s.seekBy, s.seeking = nil, false
-		s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
-	case s.seekBy == nil && seek.Changed():
+	if !held && (s.seeking || seek.Changed()) {
 		s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
 	}
+	s.seeking = held
 	px, _, over := seek.PointerPosition()
 	over = over && !s.st.Loading
 	active := held || over || seek.FocusVisible()

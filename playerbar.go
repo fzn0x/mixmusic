@@ -408,7 +408,7 @@ func (s *shell) progress(c *ui.Context) {
 			Label(locales.PlayerSeek())
 		g := holdSeek(seek, &s.seekPin, cur.UID, !ok, s.st.Loading)
 		switch {
-		case s.ownSeek(c, g.h, g.held):
+		case s.ownSeek(g.h, g.held):
 			if !g.held && (g.gone || onPhone && !g.letGo) {
 				// Nor does a handle of the loop the press took move.
 				s.loopDrag.grab = 0
@@ -432,14 +432,14 @@ func (s *shell) progress(c *ui.Context) {
 // seek: the bars that show at once share it. A press takes it from any
 // other bar, and from a seek that waited for the track to load (seekFrame);
 // the bar that held it keeps it to the frame it lets go in.
-func (s *shell) ownSeek(c *ui.Context, h *seekHold, held bool) bool {
+func (s *shell) ownSeek(h *seekHold, held bool) bool {
 	if held && s.seekBy != h {
 		s.seekBy, s.seekLoad, s.seeking = h, "", false
 	}
 	if s.seekBy != h {
 		return false
 	}
-	s.seekWin, s.seekSeen = c, true
+	s.seekSeen = true
 	return true
 }
 
@@ -462,16 +462,16 @@ func (s *shell) letGoSeek(cur player.Item, ok, ended, letGo bool) {
 	}
 }
 
-// seekFrame keeps the seek between the frames of a window: a seek let go
+// seekFrame keeps the seek between the main window's frames: a seek let go
 // of while the track loaded seeks once it sounds, unless another track
 // plays, it failed, or it went back meanwhile, as Previous starts it over,
 // or on, as it played without frames, the phone locked (seekStray). A
-// seek whose bar the window c built no more in its last pass, as the sheet
-// closed under the finger, ends without seeking. Each window calls it as
-// its view starts.
-func (s *shell) seekFrame(c *ui.Context) {
+// seek whose bar the view built no more in its last pass, as the sheet
+// closed under the finger, ends without seeking. The view calls it as it
+// starts.
+func (s *shell) seekFrame() {
 	if s.seekLoad == "" {
-		if s.seekBy != nil && s.seekWin == c {
+		if s.seekBy != nil {
 			if !s.seekSeen {
 				s.seekBy, s.seeking = nil, false
 			}

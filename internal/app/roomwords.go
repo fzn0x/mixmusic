@@ -42,7 +42,7 @@ func RoomErrorText(err error) string {
 	case errors.Is(err, errRoomAnnounce):
 		return locales.RoomErrorAnnounce(causeOf(err, errRoomAnnounce))
 	case errors.Is(err, errKeyBusy):
-		return locales.RemoteErrorKeyBusy()
+		return remoteKeyBusyWords()
 	case err == nil:
 		return ""
 	}
@@ -75,9 +75,9 @@ func RemoteErrorText(err error) string {
 	case errors.Is(err, errNotConnected):
 		return locales.RemoteErrorNotConnected()
 	case errors.Is(err, errNothingPlays):
-		return locales.RemoteErrorNothingPlays()
+		return remoteNothingPlaysWords()
 	case errors.Is(err, errKeyBusy):
-		return locales.RemoteErrorKeyBusy()
+		return remoteKeyBusyWords()
 	case errors.Is(err, errRemoteListen):
 		return locales.RemoteErrorListen(causeOf(err, errRemoteListen))
 	case err == nil:
@@ -94,4 +94,36 @@ func causeOf(err, lead error) string {
 		return rest
 	}
 	return msg
+}
+
+// remoteKeyBusyWords, remoteKeyReadWords, remoteKeyKeepWords and
+// remoteNothingPlaysWords say remote control's errors of the device it
+// runs on: on a phone, a tablet or a TV as this device, which pairs with
+// computers too, and on a computer as this computer (#1418).
+func remoteKeyBusyWords() string {
+	if onPhone {
+		return locales.RemoteErrorKeyBusyDevice()
+	}
+	return locales.RemoteErrorKeyBusy()
+}
+
+func remoteKeyReadWords(err string) string {
+	if onPhone {
+		return locales.RemoteErrorKeyReadDevice(err)
+	}
+	return locales.RemoteErrorKeyRead(err)
+}
+
+func remoteKeyKeepWords(err string) string {
+	if onPhone {
+		return locales.RemoteErrorKeyKeepDevice(err)
+	}
+	return locales.RemoteErrorKeyKeep(err)
+}
+
+func remoteNothingPlaysWords() string {
+	if onPhone {
+		return locales.RemoteErrorNothingPlaysDevice()
+	}
+	return locales.RemoteErrorNothingPlays()
 }

@@ -15589,23 +15589,47 @@
   },
   "remoteErrorKeyBusy": "This computer's key is being read: try again in a moment",
   "@remoteErrorKeyBusy": {
-    "description": "Toast when remote control waits for the key that tells this computer apart."
+    "description": "On a computer: toast when remote control waits for the key that tells this computer apart."
+  },
+  "remoteErrorKeyBusyDevice": "This device's key is being read: try again in a moment",
+  "@remoteErrorKeyBusyDevice": {
+    "description": "On a phone, a tablet or a TV: remote control can't start yet, as this device's own key is still being read from where it is kept."
   },
   "remoteErrorKeyKeep": "Couldn't keep this computer's key: {error}",
   "@remoteErrorKeyKeep": {
-    "description": "Toast or problem when remote control or a room couldn't start: the key that tells this computer apart couldn't be saved. {error} is the system's own words.",
+    "description": "On a computer: toast or problem when remote control or a room couldn't start: the key that tells this computer apart couldn't be saved. {error} is the system's own words.",
     "placeholders": {
       "error": {
         "type": "String"
       }
     }
   },
+  "remoteErrorKeyKeepDevice": "Couldn't keep this device's key: {error}",
+  "@remoteErrorKeyKeepDevice": {
+    "description": "On a phone, a tablet or a TV: remote control couldn't keep the key it made for this device; {error} says why.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "the keystore is locked"
+      }
+    }
+  },
   "remoteErrorKeyRead": "Couldn't read this computer's key: {error}",
   "@remoteErrorKeyRead": {
-    "description": "Toast or problem when remote control or a room couldn't start: the key that tells this computer apart couldn't be read. {error} is the system's own words.",
+    "description": "On a computer: toast or problem when remote control or a room couldn't start: the key that tells this computer apart couldn't be read. {error} is the system's own words.",
     "placeholders": {
       "error": {
         "type": "String"
+      }
+    }
+  },
+  "remoteErrorKeyReadDevice": "Couldn't read this device's key: {error}",
+  "@remoteErrorKeyReadDevice": {
+    "description": "On a phone, a tablet or a TV: remote control couldn't read this device's key; {error} says why.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "the keystore is locked"
       }
     }
   },
@@ -15634,7 +15658,11 @@
   },
   "remoteErrorNothingPlays": "Nothing plays on this computer",
   "@remoteErrorNothingPlays": {
-    "description": "Toast when there is nothing to move to another computer."
+    "description": "On a computer: toast when there is nothing to move to another computer."
+  },
+  "remoteErrorNothingPlaysDevice": "Nothing plays on this device",
+  "@remoteErrorNothingPlaysDevice": {
+    "description": "On a phone, a tablet or a TV: moving what plays to a paired computer finds nothing playing here."
   },
   "remoteFirewallHint": "Windows Firewall keeps the other computers from reaching this one. Windows Firewall, below, tells why, and how to let them in.",
   "remoteMoveHere": "move here",

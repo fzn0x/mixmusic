@@ -48381,53 +48381,105 @@ func (msgs Messages) RemoteErrorHandOverLate(name string) string {
 // RemoteErrorKeyBusy says "This computer's key is being read: try again in a moment"
 // in the language the app shows.
 //
-// Toast when remote control waits for the key that tells this computer
-// apart.
+// On a computer: toast when remote control waits for the key that tells
+// this computer apart.
 func RemoteErrorKeyBusy() string { return In(i18n.Locale()).RemoteErrorKeyBusy() }
 
 // RemoteErrorKeyBusy says "This computer's key is being read: try again in a moment"
 // in the language of msgs.
 //
-// Toast when remote control waits for the key that tells this computer
-// apart.
+// On a computer: toast when remote control waits for the key that tells
+// this computer apart.
 func (msgs Messages) RemoteErrorKeyBusy() string {
 	return Catalog.Format(msgs.locale, "remoteErrorKeyBusy", nil)
+}
+
+// RemoteErrorKeyBusyDevice says "This device's key is being read: try again in a moment"
+// in the language the app shows.
+//
+// On a phone, a tablet or a TV: remote control can't start yet, as this
+// device's own key is still being read from where it is kept.
+func RemoteErrorKeyBusyDevice() string { return In(i18n.Locale()).RemoteErrorKeyBusyDevice() }
+
+// RemoteErrorKeyBusyDevice says "This device's key is being read: try again in a moment"
+// in the language of msgs.
+//
+// On a phone, a tablet or a TV: remote control can't start yet, as this
+// device's own key is still being read from where it is kept.
+func (msgs Messages) RemoteErrorKeyBusyDevice() string {
+	return Catalog.Format(msgs.locale, "remoteErrorKeyBusyDevice", nil)
 }
 
 // RemoteErrorKeyKeep says "Couldn't keep this computer's key: {error}"
 // in the language the app shows.
 //
-// Toast or problem when remote control or a room couldn't start: the key
-// that tells this computer apart couldn't be saved. {error} is the system's
-// own words.
+// On a computer: toast or problem when remote control or a room couldn't
+// start: the key that tells this computer apart couldn't be saved. {error}
+// is the system's own words.
 func RemoteErrorKeyKeep(error string) string { return In(i18n.Locale()).RemoteErrorKeyKeep(error) }
 
 // RemoteErrorKeyKeep says "Couldn't keep this computer's key: {error}"
 // in the language of msgs.
 //
-// Toast or problem when remote control or a room couldn't start: the key
-// that tells this computer apart couldn't be saved. {error} is the system's
-// own words.
+// On a computer: toast or problem when remote control or a room couldn't
+// start: the key that tells this computer apart couldn't be saved. {error}
+// is the system's own words.
 func (msgs Messages) RemoteErrorKeyKeep(error string) string {
 	return Catalog.Format(msgs.locale, "remoteErrorKeyKeep", map[string]any{"error": error})
+}
+
+// RemoteErrorKeyKeepDevice says "Couldn't keep this device's key: {error}"
+// in the language the app shows.
+//
+// On a phone, a tablet or a TV: remote control couldn't keep the key it
+// made for this device; {error} says why.
+func RemoteErrorKeyKeepDevice(error string) string {
+	return In(i18n.Locale()).RemoteErrorKeyKeepDevice(error)
+}
+
+// RemoteErrorKeyKeepDevice says "Couldn't keep this device's key: {error}"
+// in the language of msgs.
+//
+// On a phone, a tablet or a TV: remote control couldn't keep the key it
+// made for this device; {error} says why.
+func (msgs Messages) RemoteErrorKeyKeepDevice(error string) string {
+	return Catalog.Format(msgs.locale, "remoteErrorKeyKeepDevice", map[string]any{"error": error})
 }
 
 // RemoteErrorKeyRead says "Couldn't read this computer's key: {error}"
 // in the language the app shows.
 //
-// Toast or problem when remote control or a room couldn't start: the key
-// that tells this computer apart couldn't be read. {error} is the system's
-// own words.
+// On a computer: toast or problem when remote control or a room couldn't
+// start: the key that tells this computer apart couldn't be read. {error}
+// is the system's own words.
 func RemoteErrorKeyRead(error string) string { return In(i18n.Locale()).RemoteErrorKeyRead(error) }
 
 // RemoteErrorKeyRead says "Couldn't read this computer's key: {error}"
 // in the language of msgs.
 //
-// Toast or problem when remote control or a room couldn't start: the key
-// that tells this computer apart couldn't be read. {error} is the system's
-// own words.
+// On a computer: toast or problem when remote control or a room couldn't
+// start: the key that tells this computer apart couldn't be read. {error}
+// is the system's own words.
 func (msgs Messages) RemoteErrorKeyRead(error string) string {
 	return Catalog.Format(msgs.locale, "remoteErrorKeyRead", map[string]any{"error": error})
+}
+
+// RemoteErrorKeyReadDevice says "Couldn't read this device's key: {error}"
+// in the language the app shows.
+//
+// On a phone, a tablet or a TV: remote control couldn't read this device's
+// key; {error} says why.
+func RemoteErrorKeyReadDevice(error string) string {
+	return In(i18n.Locale()).RemoteErrorKeyReadDevice(error)
+}
+
+// RemoteErrorKeyReadDevice says "Couldn't read this device's key: {error}"
+// in the language of msgs.
+//
+// On a phone, a tablet or a TV: remote control couldn't read this device's
+// key; {error} says why.
+func (msgs Messages) RemoteErrorKeyReadDevice(error string) string {
+	return Catalog.Format(msgs.locale, "remoteErrorKeyReadDevice", map[string]any{"error": error})
 }
 
 // RemoteErrorListen says "Remote control can't listen on the network: {error}"
@@ -48481,15 +48533,31 @@ func (msgs Messages) RemoteErrorNotConnected() string {
 // RemoteErrorNothingPlays says "Nothing plays on this computer"
 // in the language the app shows.
 //
-// Toast when there is nothing to move to another computer.
+// On a computer: toast when there is nothing to move to another computer.
 func RemoteErrorNothingPlays() string { return In(i18n.Locale()).RemoteErrorNothingPlays() }
 
 // RemoteErrorNothingPlays says "Nothing plays on this computer"
 // in the language of msgs.
 //
-// Toast when there is nothing to move to another computer.
+// On a computer: toast when there is nothing to move to another computer.
 func (msgs Messages) RemoteErrorNothingPlays() string {
 	return Catalog.Format(msgs.locale, "remoteErrorNothingPlays", nil)
+}
+
+// RemoteErrorNothingPlaysDevice says "Nothing plays on this device"
+// in the language the app shows.
+//
+// On a phone, a tablet or a TV: moving what plays to a paired computer
+// finds nothing playing here.
+func RemoteErrorNothingPlaysDevice() string { return In(i18n.Locale()).RemoteErrorNothingPlaysDevice() }
+
+// RemoteErrorNothingPlaysDevice says "Nothing plays on this device"
+// in the language of msgs.
+//
+// On a phone, a tablet or a TV: moving what plays to a paired computer
+// finds nothing playing here.
+func (msgs Messages) RemoteErrorNothingPlaysDevice() string {
+	return Catalog.Format(msgs.locale, "remoteErrorNothingPlaysDevice", nil)
 }
 
 // RemoteFirewallHint says "Windows Firewall keeps the other computers from reaching this one. Windows Firewall, below, tells why, and how to let…"

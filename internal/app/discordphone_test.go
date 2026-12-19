@@ -348,6 +348,20 @@ func TestPhoneDiscordProbe(t *testing.T) {
 	}
 }
 
+// TestTVTellsDiscordNothing makes no client in the TV build, which has no
+// Discord app, module or not (#1151).
+func TestTVTellsDiscordNothing(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	track := statusYouTube
+	p := &presence{tv: true}
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true})
+	waitPresence(t, p)
+	if p.client != nil || len(f.got()) != 0 {
+		t.Errorf("a TV made a client and called the module %q", f.got())
+	}
+}
+
 // TestPhoneActivity gives the Social SDK what a computer's Discord gets,
 // fitted as SetActivity fits it, and named MixMusic when it has no name of
 // its own, as the SDK says "Game" otherwise (#1151).

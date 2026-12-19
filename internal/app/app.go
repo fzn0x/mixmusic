@@ -485,6 +485,7 @@ func New(opts Options) (*App, error) {
 	a.here.a = a
 	a.presence.artistOf = (&Catalog{a}).DiscordArtistImage
 	a.presence.qualityOf = (&Player{a}).DiscordQuality
+	a.presence.tv = opts.TVApp
 	a.global.repeats = runtime.GOOS == "linux"
 	var err error
 	// The brand channel settings.json kept before #684 goes into its

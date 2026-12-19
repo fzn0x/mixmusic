@@ -29,6 +29,9 @@ type presence struct {
 	look    presenceLook
 	warned  bool
 	busy    bool
+	// tv is set in the TV build, which tells Discord nothing: there's no
+	// Discord app for TVs (#1151).
+	tv bool
 
 	// artistOf and qualityOf find what the status shows that the player's
 	// report doesn't tell (discordextras.go): the artist's picture, which
@@ -85,8 +88,9 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	appID := d.DiscordApp()
-	// A phone without discordphone's module tells Discord nothing (#1151).
-	if !d.DiscordPresence || appID == "" || (onPhone && !PhoneDiscord()) {
+	// A phone without discordphone's module, and a TV, tell Discord
+	// nothing (#1151).
+	if !d.DiscordPresence || appID == "" || (onPhone && (p.tv || !PhoneDiscord())) {
 		if p.client != nil {
 			p.client.Close() // Discord clears the presence of a closed connection
 			p.client, p.trackID, p.playing = nil, "", false

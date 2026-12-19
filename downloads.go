@@ -845,36 +845,48 @@ func (s *shell) downloadSettings(c *ui.Context) {
 			}
 		}, "offline")
 		folder, def := st.Folder, s.svc.Downloads.Default()
-		s.rowWith(c, locales.DownloadSettingsFolder(), func() {
-			ui.Text(c, folder)
-			if st.Problem != "" {
-				ui.Text(c, locales.DownloadSettingsProblem(downloadHold(st)))
-			}
-		}, func() {
-			if s.movingDownloads {
-				v := -1.0
-				if s.moveTotal > 0 {
-					v = float64(s.moveDone) / float64(s.moveTotal)
+		// The downloads folder of a phone, a tablet or a TV is MixMusic's
+		// own: its path says nothing, so only a problem or a move shows
+		// (#1401).
+		if opensFolders() || st.Problem != "" || s.movingDownloads {
+			s.rowWith(c, locales.DownloadSettingsFolder(), func() {
+				if opensFolders() {
+					ui.Text(c, folder)
 				}
-				ui.Progress(c, v).Width(160).Label(locales.DownloadSettingsMoving())
-				ui.Text(c, k.sentence(locales.DownloadSettingsMovingNow())).FontSize(k.smallSize()).TextColor(k.muted)
-				return
-			}
-			// A phone keeps the downloads in MixMusic's own folder, which
-			// no file manager shows, and no picker gives another (#893).
-			if !opensFolders() {
-				return
-			}
-			if s.button(c, "downloads-folder-open", locales.DownloadSettingsOpen(), false).Label(locales.DownloadSettingsOpenLabel()).Clicked() {
-				s.openDownloads()
-			}
-			if s.button(c, "downloads-folder-change", locales.DownloadSettingsChange(), false).Label(locales.DownloadSettingsChangeLabel()).Disabled(s.cache.moving).Clicked() {
-				s.chooseDownloadsFolder(st)
-			}
-			if !samePath(folder, def) && !s.cache.moving && s.link(c, "downloads-folder-default", locales.DownloadSettingsUseDefault()) {
-				s.askMoveDownloads(def, st)
-			}
-		}, folder, st.Problem)
+				switch {
+				case st.Problem == "":
+				case opensFolders():
+					ui.Text(c, locales.DownloadSettingsProblem(downloadHold(st)))
+				default:
+					// Without the path before it, the problem is a sentence.
+					ui.Text(c, downloadHold(st))
+				}
+			}, func() {
+				if s.movingDownloads {
+					v := -1.0
+					if s.moveTotal > 0 {
+						v = float64(s.moveDone) / float64(s.moveTotal)
+					}
+					ui.Progress(c, v).Width(160).Label(locales.DownloadSettingsMoving())
+					ui.Text(c, k.sentence(locales.DownloadSettingsMovingNow())).FontSize(k.smallSize()).TextColor(k.muted)
+					return
+				}
+				// A phone keeps the downloads in MixMusic's own folder, which
+				// no file manager shows, and no picker gives another (#893).
+				if !opensFolders() {
+					return
+				}
+				if s.button(c, "downloads-folder-open", locales.DownloadSettingsOpen(), false).Label(locales.DownloadSettingsOpenLabel()).Clicked() {
+					s.openDownloads()
+				}
+				if s.button(c, "downloads-folder-change", locales.DownloadSettingsChange(), false).Label(locales.DownloadSettingsChangeLabel()).Disabled(s.cache.moving).Clicked() {
+					s.chooseDownloadsFolder(st)
+				}
+				if !samePath(folder, def) && !s.cache.moving && s.link(c, "downloads-folder-default", locales.DownloadSettingsUseDefault()) {
+					s.askMoveDownloads(def, st)
+				}
+			}, folder, st.Problem)
+		}
 		// A phone's metered connection is its mobile data, which its
 		// downloads wait out at first, for Wi-Fi (#905).
 		metered, meteredDesc := locales.DownloadSettingsMetered(), locales.DownloadSettingsMeteredDesc()

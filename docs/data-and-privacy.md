@@ -11,7 +11,7 @@ Spotify and Last.fm themselves. For the code, read
 ## Where MixMusic keeps its data
 
 MixMusic keeps its data in four folders, and your sign-ins in the
-system's credential store. Settings › About names the data folder, and
+system's credential store. Settings › About names the data folder on a computer, and
 opens the logs folder. A development copy, run with `bun run dev`, uses
 `MixMusic Dev` in place of `MixMusic` in these names, so it never touches
 an installed copy's data.

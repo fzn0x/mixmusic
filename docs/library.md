@@ -353,7 +353,7 @@ Take your downloads, and the music on this computer, to a phone or another playe
 
 Settings › Playback › Downloads shows how many tracks the downloads hold and their size, with Show, which opens Library › Downloads, and:
 
-- **Folder:** where they are, with open, change and, once you moved it, use the default. Moving the downloads asks first, and they wait meanwhile. By default, the folder is `%LocalAppData%\MixMusic\downloads` on Windows, `~/Library/Application Support/MixMusic/downloads` on macOS and `~/.local/share/MixMusic/downloads` on Linux: never a folder the system treats as a cache, whose files cleaning tools delete. A phone or a tablet keeps them in MixMusic's own storage, with no folder to change, and on iPhone and iPad out of iCloud's backup, as MixMusic can download them again.
+- **Folder:** where they are, with open, change and, once you moved it, use the default. Moving the downloads asks first, and they wait meanwhile. By default, the folder is `%LocalAppData%\MixMusic\downloads` on Windows, `~/Library/Application Support/MixMusic/downloads` on macOS and `~/.local/share/MixMusic/downloads` on Linux: never a folder the system treats as a cache, whose files cleaning tools delete. A phone, a tablet or a TV keeps them in MixMusic's own storage, with no folder to change or to show in Settings, and on iPhone and iPad out of iCloud's backup, as MixMusic can download them again.
 - **Download on metered connections:** off by default, so that downloads wait on a phone's hotspot and the like. On a phone or a tablet it's **Download on mobile data**: off at first, the downloads wait for Wi-Fi, and use none of your mobile data.
 - **Download songs added later:** on by default.
 - **Download songs as you like them:** off by default.

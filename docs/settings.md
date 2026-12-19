@@ -285,7 +285,7 @@ See [the offline cache](library.md#the-offline-cache).
 - **Tracks kept**, with **show** and **clear**.
 - **Covers kept**, with **clear**.
 - The cache's **Size** (off, 512 MB, 1 GB, 4 GB, 16 GB, Unlimited, or Custom).
-- Its **Folder** (with **open**, **change**, and **use the default**).
+- Its **Folder** (with **open**, **change**, and **use the default**). A phone, a tablet or a TV keeps the cache in MixMusic's own storage, which no file manager shows, so it has no Folder row, unless the folder can't be reached.
 - **Merge with downloads**.
 - **Fetch ahead** (the next track to 10 tracks).
 - **Fetch ahead on metered connections**.
@@ -314,7 +314,7 @@ See [skipping parts of videos](playing-music.md#skipping-parts-of-videos).
 See [where downloads are](library.md#where-they-are).
 
 - How many tracks are downloaded and how much room they take, with **show**.
-- Their **Folder**, with **open** and **change**.
+- Their **Folder**, with **open** and **change**. A phone, a tablet or a TV has no Folder row, unless the folder can't be reached: it keeps the downloads in MixMusic's own storage.
 - **Download on metered connections**.
 - **Download songs added later**.
 - **Download songs as you like them**.
@@ -488,7 +488,7 @@ settings.json or the backups, which belong to computers.
 
 - The **Version**, with the system and how this copy was [installed](getting-started.md#install).
 - Whether a newer version is out, with **what's new** and **install** (or its download, for a copy that can't replace itself).
-- The folder your [data](data-and-privacy.md#where-mixmusic-keeps-its-data) lives in.
+- The folder your [data](data-and-privacy.md#where-mixmusic-keeps-its-data) lives in. A phone, a tablet or a TV leaves it out: it keeps its data where no file manager shows it.
 - **source code**, **contribute**, **report a problem** and **open logs folder** (see [Troubleshooting](troubleshooting.md)).
 
 #### Translation
@@ -567,7 +567,7 @@ MixMusic keeps your settings in `settings.json`, in its
 
 Settings › Desktop › Settings file opens it, or shows it in its folder, and
 so does **Open the settings file** in the command palette. Settings › About
-names the data folder. You can keep the file with your dotfiles: a
+names the data folder on a computer. You can keep the file with your dotfiles: a
 `settings.json` that is a link to another file stays a link.
 
 ### Edit it while MixMusic runs

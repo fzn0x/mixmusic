@@ -46,8 +46,9 @@ type Options struct {
 	// While the device isn't there, or can't play, the stream plays on the
 	// default device, and it goes back to the device once it can. The ID of
 	// an ASIO driver, as ASIODrivers tells it, plays through the driver on
-	// Windows, as Exclusive does, and on the default device from where it
-	// can't (asio.go).
+	// Windows, as Exclusive does: the stream tries the driver once, and
+	// plays on the default device from where it can't, or stops, until it
+	// ends (asio.go).
 	Device string
 	// Moved, when set, is told whether the stream plays on the default
 	// device because Device isn't there or can't play: as the stream
